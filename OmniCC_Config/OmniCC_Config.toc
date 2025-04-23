@@ -1,0 +1,23 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r OmniCC_Config
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时-设置
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時-設置
+## X-Vendor: LNui
+## IconTexture: Interface/Icons/spell_nature_timestop
+## Notes: OmniCC's configuration menu
+## Notes-koKR: OmniCC의 설정 메뉴
+## Notes-esMX: Menú de configuración de OmniCC
+## Notes-esES: Menú de configuración de OmniCC
+## Notes-ptBR: Menu de configuração do OmniCC
+## Notes-frFR: Menu de configuration d'OmniCC
+## Notes-ruRU: Меню конфигурации OmniCC
+## Author: Tuller
+## Dependencies: OmniCC
+## LoadOnDemand: 1
+
+embeds.xml
+localization\localization.xml
+preview.lua
+themes.lua
+rules.lua
+options.lua

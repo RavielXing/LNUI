@@ -1,0 +1,19 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][聊天]|r DuowanChat
+## Title-zhCN:|cff19CCF9[LNui][聊天]|r 多玩聊天条
+## Title-zhTW:|cff19CCF9[LNui][聊天]|r 多玩聊天條
+## X-Vendor: LNui
+## IconTexture: Interface\ICONS\Achievement_halloween_smiley_01
+## Author: Terry, dugu@bigfoot
+## Version: v20240822
+## X-DuowanAddon: 介面聊天
+## SavedVariables: DuowanChatDB
+
+
+locale\locale.en.lua
+locale\locale.cn.lua
+locale\locale.tw.lua
+
+frame.xml
+ChatSimplify.lua
+

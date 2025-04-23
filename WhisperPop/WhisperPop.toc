@@ -1,0 +1,28 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][聊天]|r WhisperPop
+## Title-zhCN:|cff19CCF9[LNui][聊天]|r 密语管理
+## Title-zhTW:|cff19CCF9[LNui][聊天]|r 密語管理
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Letter_04
+## Notes-zhCN: 当你不在屏幕前的时候可以帮你记录M语,以防漏掉某些重要信息.通过图标闪烁的方式提醒你.
+## Version: 4.30
+## Author: Abin
+## X-Category: Chat/Communication
+## SavedVariables: WhisperPopDB
+
+Locales\enUS.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+
+..\!!!Libs\!External\abin\LibAddonManager.lua
+..\!!!Libs\!External\abin\InterfaceOptionPage-1.0.lua
+..\!!!Libs\!External\abin\VirtualScrollList-1.0.lua
+
+Core.lua
+Frames\Templates.lua
+Frames\MainFrame.lua
+Frames\MessageFrame.lua
+Frames\NotifyButton.lua
+Frames\OptionFrame.lua
+
+Broker\Embeds.xml

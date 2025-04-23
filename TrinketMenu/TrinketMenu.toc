@@ -1,0 +1,23 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][物品]|r TrinketMenu
+## Title-zhCN:|cff19CCF9[LNui][物品]|r 饰品管理
+## Title-zhTW:|cff19CCF9[LNui][物品]|r 飾品管理
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Jewelry_Talisman_13
+## DefaultState: Disabled
+## Version: 11.0.0
+## Author: Gello, Resike
+## Notes: Addon to manage trinkets.
+## SavedVariables: TrinketMenuOptions
+## SavedVariablesPerCharacter: TrinketMenuPerOptions, TrinketMenuQueue
+
+Libs\LibStub\LibStub.lua
+
+TrinketMenuGlobals.lua
+TrinketMenu.lua
+TrinketMenu.xml
+TrinketMenuOpt.lua
+TrinketMenuOpt.xml
+TrinketMenuQueue.lua
+TrinketMenuQueue.xml
+

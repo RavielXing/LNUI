@@ -1,0 +1,83 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Vanilla
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (地心之战)
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (地心之戰)
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category: DBM
+## LoadOnDemand: 1
+## RequiredDeps: DBM-Core
+## SavedVariables: DBMPartyWarWithin_AllSavedVars
+## SavedVariablesPerCharacter: DBMPartyWarWithin_SavedStats
+## X-DBM-Mod: 1
+## X-DBM-Mod-Type: PARTY
+## X-DBM-Mod-Category: WARWITHIN
+## X-DBM-StatTypes: follower,normal,heroic,mythic,challenge
+## X-DBM-Mod-SubCategoriesID: 2651, 2649, 2648, 2652, 2662, 2660, 2661, 2669, 2773
+## X-DBM-Mod-Name: Dungeons (War Within)
+## X-DBM-Mod-Name-koKR: 던전 (내부 전쟁)
+## X-DBM-Mod-Name-ruRU: Подземелья (Война Внутри)
+## X-DBM-Mod-Name-zhCN: 队伍首领 (地心之战)
+## X-DBM-Mod-Name-zhTW: 隊伍首領 (地心之戰)
+## X-DBM-Mod-Sort: 115
+## X-DBM-Mod-MapID: 2651, 2649, 2648, 2652, 2662, 2660, 2661, 2669, 2773
+## X-DBM-Mod-MinCoreRevision: 20230716000000
+## X-DBM-Mod-MinExpansion: 10
+## X-Curse-Project-ID: 314994
+## X-WoWI-ID: 24904
+## X-Wago-ID: xZKxZENk
+## Version: r195
+
+localization.en.lua
+localization.cn.lua
+localization.tw.lua
+
+DarkflameCleft\OlWaxbeard.lua
+DarkflameCleft\Blazikon.lua
+DarkflameCleft\TheCandleKing.lua
+DarkflameCleft\TheDarkness.lua
+DarkflameCleft\DarkflameCleftTrash.lua
+
+PrioryoftheSacredFlame\CaptainDailcry.lua
+PrioryoftheSacredFlame\BaronBraunpyke.lua
+PrioryoftheSacredFlame\PrioressMurrpray.lua
+PrioryoftheSacredFlame\SacredFlameTrash.lua
+
+TheRookery\Kyrioss.lua
+TheRookery\StormguardGorren.lua
+TheRookery\VoidstoneMonstrosity.lua
+TheRookery\TheRookeryTrash.lua
+
+TheStonevault\EDNA.lua
+TheStonevault\Skarmorak.lua
+TheStonevault\ForgeSpeakers.lua
+TheStonevault\HighSpeakerEirich.lua
+TheStonevault\TheStonevaultTrash.lua
+
+TheDawnbreaker\SpeakerShadowcrown.lua
+TheDawnbreaker\Anubikkaj.lua
+TheDawnbreaker\Rashanan.lua
+TheDawnbreaker\TheDawnbreakerTrash.lua
+
+ArakaraCityofEchoes\Avanoxx.lua
+ArakaraCityofEchoes\Anubzekt.lua
+ArakaraCityofEchoes\KikataltheHarvester.lua
+ArakaraCityofEchoes\AraKaraTrash.lua
+
+CinderbrewMeadery\BrewMasterAldryr.lua
+CinderbrewMeadery\Ipa.lua
+CinderbrewMeadery\BenkBuzzbee.lua
+CinderbrewMeadery\GoldieBaronbottom.lua
+CinderbrewMeadery\CinderbrewMeaderyTrash.lua
+
+CityofThreads\OratorKrixvizk.lua
+CityofThreads\FangsoftheQueen.lua
+CityofThreads\TheCoaglamation.lua
+CityofThreads\IzotheGrandSplicer.lua
+CityofThreads\CityofThreadsTrash.lua
+
+OperationFloodgate\BigMomma.lua
+OperationFloodgate\DemolitionDuo.lua
+OperationFloodgate\Swampface.lua
+OperationFloodgate\GeezNuts.lua
+OperationFloodgate\OperationFloodgateTrash.lua

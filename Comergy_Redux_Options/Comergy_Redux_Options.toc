@@ -1,0 +1,24 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r Comergy_Redux_Options
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 能量监控-设置
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 能量監控-設置
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Artifact_XP04
+## DefaultState: Disabled
+## Notes: Options module for Comergy Redux
+## Version: r32
+## Author: Asymptote
+## Dependencies: Comergy_Redux
+## LoadOnDemand: 1
+## Notes-zhCN: 轻量美观能量值及资源点数监视的插件
+## X-Curse-Packaged-Version: r32
+## X-Curse-Project-Name: Comergy Redux
+## X-Curse-Project-ID: comergy-redux
+## X-Curse-Repository-ID: wow/comergy-redux/mainline
+
+locales\localization.enUS.lua
+locales\localization.zhCN.lua
+
+comergyopt.xml
+
+

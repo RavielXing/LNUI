@@ -1,0 +1,33 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r OmniCC
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
+## X-Vendor: LNui
+## IconTexture: Interface/Icons/spell_nature_timestop
+## Notes: Cooldown count for everything
+## Notes-esMX: Contador de tiempo de reutilización
+## Notes-esES: Contador de tiempo de reutilización
+## Notes-ptBR: Contagem de tempo de recarga
+## Notes-frFR: Compte à rebours du temps de recharge
+## Notes-ruRU: Время восстановления способностей и т.п.
+## Author: Tuller
+## Category-enUS: Combat
+## Category-deDE: Kampf
+## Category-esES: Combate
+## Category-esMX: Combate
+## Category-frFR: Combat
+## Category-itIT: Combattimento
+## Category-koKR: 전투
+## Category-ptBR: Combate
+## Category-ruRU: Бой
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
+## Version: 11.0.8
+## SavedVariables: OmniCCDB, OmniCC4Config
+
+embeds.xml
+localization\localization.xml
+main.lua
+core\core.xml
+settings\settings.xml
+effects\effects.xml

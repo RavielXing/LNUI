@@ -1,0 +1,18 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r tullaRange
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能超距提示
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能超距提示
+## X-Vendor: LNui
+## IconTexture: Interface/Icons/Inv_misc_punchcards_red
+## Author: Tuller
+## Category: Action Bars
+## Notes: Out of range coloring based on RedRange
+## Notes-ruRU: Аддон, который позволяет полностью менять цвет кнопок действий
+## Version: 11.0.9
+## SavedVariables: TULLARANGE_COLORS
+
+attackFlash.lua
+actionState.lua
+updater.modern.lua
+updater.classic.lua
+tullaRange.lua

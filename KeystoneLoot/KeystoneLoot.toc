@@ -1,0 +1,56 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
+## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
+## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Relics_Hourglass_02
+## DefaultState: Disabled
+## Notes: Shows the items from the mythic plus instances in a compact overview
+## Notes-ruRU: Компактный аддон, который показывает уровни предметов из подземелий М+
+## Author: Selina Ruesch
+## X-Email: selina.ruesch@gmail.com
+## Version: 1.9.11
+## Category-enUS: Dungeons & Raids
+## Category-deDE: Dungeons & Schlachtzüge
+## Category-esES: Mazmorras y bandas
+## Category-esMX: Calabozos y bandas
+## Category-frFR: Donjons et raids
+## Category-itIT: Spedizioni e incursioni
+## Category-koKR: 던전 및 공격대
+## Category-ptBR: Masmorras e Raides
+## Category-ruRU: Подземелья и рейды
+## Category-zhCN: 地下城和团队副本
+## Category-zhTW: 地城與團隊
+## OptionalDeps: LibStub
+## SavedVariables: KeystoneLootDB
+## SavedVariablesPerCharacter: KeystoneLootCharDB
+
+locale\_controller.lua
+locale\enUS.lua
+locale\zhCN.lua
+locale\zhTW.lua
+
+database\items.lua
+database\dungeons.lua
+database\catalyst.lua
+database\raids.lua
+
+xui\overview_frame.lua
+xui\minimap_button.lua
+xui\dropdown_menu.lua
+xui\options_button.lua
+xui\tab_button.lua
+xui\filter_button.lua
+xui\dungeon_frame.lua
+xui\item_button.lua
+xui\loot_reminder_frame.lua
+xui\catalyst_frame.lua
+xui\dungeons_tab.lua
+xui\raid_frame.lua
+xui\raid_tab_button.lua
+xui\raids_tab.lua
+
+upgrade_item.lua
+database.lua
+keystone_tooltip.lua
+app.lua

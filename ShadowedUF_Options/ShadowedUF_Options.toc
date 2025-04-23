@@ -1,0 +1,20 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r ShadowedUF_Options
+## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强-设置
+## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強-設置
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
+## DefaultState: Disabled
+## Notes: Configuration for Shadowed Unit Frames.
+## Author: Shadowed
+## LoadOnDemand: true
+## Dependencies: ShadowedUnitFrames
+
+#@no-lib-strip@
+libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
+libs\AceGUI-3.0\AceGUI-3.0.xml
+libs\AceGUI-3.0-SharedMediaWidgets\widget.xml
+libs\AceConfig-3.0\AceConfig-3.0.xml
+#@end-no-lib-strip@
+
+config.lua

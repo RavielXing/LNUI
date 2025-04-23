@@ -1,0 +1,12 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][PVP]|r GladiatorlosSA_zhCN
+## Title-zhCN:|cff19CCF9[LNui][PVP]|r PVP语音提示-夏一可
+## Title-zhTW:|cff19CCF9[LNui][PVP]|r PVP語音提示-夏一可
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\Achievement_PVP_O_14
+## DefaultState: Disabled
+## Notes: GSA plugin for Chinese voice set
+## Author: Yike Xia, Mini_Dragon
+## Version: 20240114
+
+GladiatorlosSA_zhCN.lua

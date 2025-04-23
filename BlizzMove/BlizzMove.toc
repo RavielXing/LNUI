@@ -1,0 +1,34 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r BlizzMove
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 游戏界面移动
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 遊戲界面移動
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Helmet_01
+## Notes: Makes blizzard frames movable
+## Author: Kiatra, zaCade, Numy - github.com/Kiatra/BlizzMove/
+## X-WoWI-ID: 23875
+## X-Curse-Project-ID: 17809
+## Version: v3.6.15
+## OptionalDeps: Ace3
+## SavedVariables: BlizzMoveDB
+## Category-enUS: User Interface
+## Category-deDE: Benutzerinterface
+## Category-esES: Interfaz de usuario
+## Category-esMX: Interfaz de usuario
+## Category-frFR: Interface utilisateur
+## Category-itIT: Interfaccia utente
+## Category-koKR: 사용자 인터페이스
+## Category-ptBR: Interface do usuário
+## Category-ruRU: Интерфейс пользователя
+## Category-zhCN: 用户界面
+## Category-zhTW: 使用者介面
+
+# Libraries
+Libs\Libs.xml
+
+# Add-On
+Locale\Locale.xml
+BlizzMove.lua
+BlizzMoveAPI.lua
+BlizzMoveConfig.lua
+Frames.lua

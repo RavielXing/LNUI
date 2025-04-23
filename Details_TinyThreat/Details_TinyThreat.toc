@@ -1,0 +1,17 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][团队]|r Details_TinyThreat
+## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计-仇恨值
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計-仇恨值
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\Details\images\minimap
+## DefaultState: Disabled
+## Notes: Threat meter plugin, show threat for group members in the window. Select it from the Plugin menu in the Orange Cogwheel.
+## RequiredDeps: Details
+## OptionalDeps: Ace3
+## X-Wago-ID: Rn6VJW6d
+
+enUS.lua
+zhTW.lua
+zhCN.lua
+
+Details_TinyThreat.lua

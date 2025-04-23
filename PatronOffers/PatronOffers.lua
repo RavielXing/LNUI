@@ -1,0 +1,569 @@
+local ADDON_NAME, T = ...
+
+local EV, GameTooltip = T.Evie, T.NotGameTooltip
+
+local ORDER_COLUMN_WIDTH, REWARD_COLUMN_WIDTH, PATRON_COLUMN_WIDTH = 440, 130, 206
+local REWARD_COLUMN_XOFS, PATRON_COLUMN_XOFS = ORDER_COLUMN_WIDTH, ORDER_COLUMN_WIDTH + REWARD_COLUMN_WIDTH
+
+local DUMMY_SORT = {sortType = 0, reversed=false}
+local QUALITY_SLOT_ATLAS = {"Professions-Slot-Frame", "Professions-Slot-Frame-Green", "Professions-Slot-Frame-Blue", "Professions-Slot-Frame-Epic", "Professions-Slot-Frame-Legendary"}
+local DIFFICULTY_ATLAS = {[0]="Professions-Icon-Skill-High", "Professions-Icon-Skill-Medium", "Professions-Icon-Skill-Low"}
+local DIFFICULTY_COLOR_CODE = {[0]=DIFFICULT_DIFFICULTY_COLOR_CODE, FAIR_DIFFICULTY_COLOR_CODE, EASY_DIFFICULTY_COLOR_CODE}
+local KNOWLEDGE_ITEMS = {
+	[228729]=2, [228731]=2, [228727]=2, [228733]=2, [228739]=2, [228735]=2, [228725]=2, [228737]=2,
+	[228738]=1, [228730]=1, [228726]=1, [228732]=1, [228724]=1, [228734]=1, [228728]=1, [228736]=1,
+}
+local EXPIRE_THRESHOLDS = {"|cffa0a0a0", 6*3600, "|cffe8e800", 3600, "|cffd84000", -math.huge}
+
+local L, ui = newproxy(true), {syncID = 0} do
+	local TL = T.L
+	getmetatable(L).__call = function(_, k, a)
+		return TL and TL[k] or (a or k)
+	end
+end
+
+local function nextReagentOption(a, i)
+	i = (i or 0) + 1
+	local ri = a and a[i]
+	if not ri then return end
+	local iid, cid, cn, cq = ri.itemID, ri.currencyID
+	if iid then
+		cn = C_Item.GetItemCount(iid, false, false, true, true)
+		cq = C_TradeSkillUI.GetItemReagentQualityByItemInfo(iid) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(iid)
+		cq = cq and "|A:Professions-Icon-Quality-Tier" .. cq .. ":20:20:" .. (cq == 1 and "0" or "2").. ":1:|a" or nil
+	elseif cid then
+		cn = C_CurrencyInfo.GetCurrencyInfo(cid)
+		cn = cn and cn.quantity or 0
+	end
+	return i, cn, cq, iid, cid
+end
+
+local Acquire, Release do
+	local P, C, S, umeta = {}, {}, {}, {__metatable=false}
+	local function newArray()
+		local r = setmetatable({}, umeta)
+		return r, r
+	end
+	local function GetShadow(o)
+		return S[o]
+	end
+	local function SetShadow(o, s)
+		S[o], S[s] = s, o
+	end
+	local function ReleaseOwnedTooltip(self)
+		if GameTooltip:IsOwned(self) then
+			GameTooltip:Hide()
+		end
+	end
+	local function Order_OnClick(self)
+		ProfessionsFrame.OrdersPage:ViewOrder(GetShadow(self).orderInfo)
+	end
+	function C.OrderRow()
+		local f, s, t = CreateFrame("Button"), {}
+		f:Hide()
+		f:SetSize(770, 6+16+32)
+		t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		t:SetPoint("TOPLEFT", 8+48, -3)
+		t:SetJustifyV("TOP")
+		t, s.request, f.Request = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), t, t
+		t:SetPoint("TOPLEFT", REWARD_COLUMN_XOFS+4, -3)
+		t:SetJustifyV("TOP")
+		t, s.reward, f.Reward = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), t, t
+		t:SetPoint("TOPLEFT", PATRON_COLUMN_XOFS+4, -3)
+		t, s.patron, f.Patron = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), t, t
+		t:SetPoint("TOPLEFT", PATRON_COLUMN_XOFS+4, -3-18)
+		t, s.timeLeft, f.TimeLeft = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), t, t
+		t:SetPoint("LEFT", f, "TOPLEFT", 8+48+4, -18-32/2)
+		t:SetText("|A:Professions-Icon-Customer:19:21:|a |cffc8c8c8" .. PROFESSIONS_CUSTOMER_ORDER_REAGENTS_ALL)
+		t:SetJustifyV("MIDDLE")
+		t, s.artText, f.AllReagentsProvidedText = Acquire("IconButton", f), t, t
+		t.root:SetSize(48, 48)
+		t.root:SetPoint("TOPLEFT", 2, -2)
+		t, s.mainIcon, f.ProductIcon = f:CreateTexture(nil, "BACKGROUND", nil, -4), t, t.root
+		t:SetAllPoints()
+		t:SetColorTexture(1,1,1,0.025)
+		s.root, s.evenBG, s.reagents, s.rewards = f, t, {}, {}
+		s.reagentsW, f.Reagents = newArray()
+		s.rewardsW, f.Rewards = newArray()
+		f:SetHighlightAtlas("talents-pvpflyout-rowhighlight")
+		f:GetHighlightTexture():SetTextureSliceMargins(100, 10, 50, 10)
+		f:GetHighlightTexture():SetVertexColor(0.1, 0.6, 1)
+		f:SetScript("OnClick", Order_OnClick)
+		SetShadow(f, s)
+		return f
+	end
+	local function Icon_OnEnter(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT", -self:GetWidth(), -14)
+		local s, o = GetShadow(self), ""
+		if s.item then
+			GameTooltip:SetHyperlink(type(s.item) == "number" and "item:" .. s.item or s.item)
+		elseif s.currency then
+			GameTooltip:SetCurrencyByID(s.currency)
+		end
+		for _, cn, cq in nextReagentOption, s.altReagents do
+			if cn > 0 then
+				o = (o ~= "" and o .. " / " or "") .. cn .. (cq or "")
+			end
+		end
+		if o ~= "" or s.extraText then
+			GameTooltip:AddLine(" ")
+		end
+		if o ~= "" then
+			GameTooltip:AddLine(NORMAL_FONT_COLOR_CODE .. L"Available:" .. "|r " .. HIGHLIGHT_FONT_COLOR_CODE .. o, 1,1,1)
+		end
+		if s.extraText then
+			local nc = NORMAL_FONT_COLOR
+			GameTooltip:AddLine(s.extraText, nc.r, nc.g, nc.b, 1)
+		end
+		GameTooltip:Show()
+	end
+	function C.IconButton()
+		local f, s, t = CreateFrame("Frame"), {}
+		f:SetSize(32,32)
+		f:Hide()
+		t, s.root = f:CreateTexture(nil, "ARTWORK"), f
+		t:SetAllPoints()
+		t:SetTexture("Interface/Icons/Temp")
+		t, s.icon, f.icon = f:CreateFontString(nil, "ARTWORK", "NumberFontNormal"), t, t
+		t:SetJustifyH("RIGHT")
+		t:SetPoint("BOTTOMRIGHT", -2, 2)
+		t, s.count, f.count = f:CreateTexture(nil, "ARTWORK", nil, 2), t, t
+		t:SetAllPoints()
+		t:SetAtlas("Professions-Slot-Frame")
+		t, s.border, f.border = f:CreateMaskTexture(), t, t
+		t:SetTexture("Interface/FrameGeneral/UIFrameIconMask")
+		t:SetAllPoints(s.icon)
+		s.icon:AddMaskTexture(t)
+		f.mask = t
+		f:SetPropagateMouseMotion(true)
+		f:SetPropagateMouseClicks(true)
+		f:SetScript("OnEnter", Icon_OnEnter)
+		f:SetScript("OnLeave", ReleaseOwnedTooltip)
+		SetShadow(f, s)
+		return f
+	end
+	local function ColumnHeader_OnClick(self, b)
+		ui.cycleSortOrder(self:GetID(), b == "RightButton")
+	end
+	local function Root_ShowVersionTip(self)
+		GameTooltip:SetOwner(self, "ANCHOR_NONE")
+		GameTooltip:ClearAllPoints()
+		GameTooltip:SetPoint("TOPRIGHT", self, "BOTTOMRIGHT", 30, -2)
+		GameTooltip:SetText(C_AddOns.GetAddOnMetadata(ADDON_NAME, "Title") .. HIGHLIGHT_FONT_COLOR_CODE .. " v" .. C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version"))
+		GameTooltip:AddLine(C_AddOns.GetAddOnMetadata(ADDON_NAME, "X-Website"), 0.1, 0.6, 1)
+		GameTooltip:Show()
+	end
+	function C.RootUI()
+		local root, h, t = CreateFrame("Frame", "PatronOffersRoot", ProfessionsFrame.OrdersPage.BrowseFrame), {}
+		root:SetSize(800, 542.5)
+		root:Hide()
+		t = root:CreateTexture(nil, "BACKGROUND")
+		t:SetPoint("TOPLEFT", 3, -0.5)
+		t:SetPoint("BOTTOMRIGHT", -4, 0)
+		t:SetAtlas("auctionhouse-background-index", false)
+		t = CreateFrame("Button", nil, root)
+		t:SetPoint("TOPRIGHT", root:GetParent(), "TOPRIGHT", -50, -38)
+		t:SetSize(215, 36)
+		t:SetHitRectInsets(4,4,4,4)
+		t:SetNormalFontObject(GameFontNormal)
+		t:SetText("|cffa0a0a0" .. StripHyperlinks(C_AddOns.GetAddOnMetadata(ADDON_NAME, "Title")) .. " |cffe0e0e0v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
+		t:SetScript("OnEnter", Root_ShowVersionTip)
+		t:SetScript("OnLeave", ReleaseOwnedTooltip)
+		t, ui.version = t:CreateTexture(nil, "BACKGROUND"), t
+		t:SetAtlas("CraftingOrder-RemainingOrders-Frame", true)
+		t:SetTextureSliceMargins(8, 8, 8, 8)
+		t:SetAllPoints()
+		t:SetPoint("CENTER")
+		t = CreateFrame("Button", nil, root, "ColumnDisplayButtonShortTemplate", 1)
+		t:GetHighlightTexture():SetTextureSliceMargins(15, 0, 15, 0)
+		t:SetPoint("TOPLEFT", 2, 19)
+		t:SetSize(ORDER_COLUMN_WIDTH, 19)
+		t:SetText(L"You craft/provide:")
+		t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		t:SetScript("OnClick", ColumnHeader_OnClick)
+		t, h[1] = CreateFrame("Button", nil, root, "ColumnDisplayButtonShortTemplate", 2), t
+		t:GetHighlightTexture():SetTextureSliceMargins(15, 0, 15, 0)
+		t:SetPoint("TOPLEFT",REWARD_COLUMN_XOFS+1, 19)
+		t:SetSize(REWARD_COLUMN_WIDTH, 19)
+		t:SetText(L"You receive:")
+		t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		t:SetScript("OnClick", ColumnHeader_OnClick)
+		t, h[2] = CreateFrame("Button", nil, root, "ColumnDisplayButtonShortTemplate", 3), t
+		t:GetHighlightTexture():SetTextureSliceMargins(15, 0, 15, 0)
+		t:SetPoint("TOPLEFT", PATRON_COLUMN_XOFS, 19)
+		t:SetSize(PATRON_COLUMN_WIDTH, 19)
+		t:SetText(L"Patron / Time remaining:")
+		t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		t:SetScript("OnClick", ColumnHeader_OnClick)
+		t, h[3] = root:CreateTexture(nil, "ARTWORK", nil, 4), t
+		t:SetAtlas("auctionhouse-ui-sortarrow", true)
+		t:Hide()
+		t, ui.sortArrow = CreateFrame("Frame", nil, root), t
+		t:SetPoint("TOPLEFT", 4, -2)
+		t:SetPoint("BOTTOMRIGHT", -20, 0)
+		t:SetClipsChildren(true)
+		t, ui.clip, root.View = CreateFrame("Frame", nil, t), t, t
+		t:SetSize(1,1)
+		t:SetPoint("TOPLEFT")
+		t:Hide()
+		t, ui.origin, root.Origin = T.exUI:Create("ScrollBar", nil, root), t, t
+		t:SetPoint("TOPRIGHT", -6, 0)
+		t:SetPoint("BOTTOMRIGHT", -6, 0)
+		t:SetWheelScrollTarget(ui.clip)
+		t:SetCoverTarget(ui.clip)
+		t:SetValueStep(1)
+		t:SetStepsPerPage(10, 3)
+		t:SetWindowRange(10)
+		t:SetScript("OnValueChanged", function(_, nv)
+			ui.origin:SetPoint("TOPLEFT", 0, nv*54)
+		end)
+		root.ORDER_COLUMN_WIDTH, root.REWARD_COLUMN_WIDTH, root.PATRON_COLUMN_WIDTH = ORDER_COLUMN_WIDTH, REWARD_COLUMN_WIDTH, PATRON_COLUMN_WIDTH
+		ui.root, ui.bar, ui.headers, ui.rows, C.RootUI = root, t, h, {}, nil
+		ui.rowsW, root.Orders = newArray()
+		SetShadow(root, ui)
+		return root
+	end
+	function Acquire(kind, parent)
+		local pl = P[kind]
+		local w = pl and next(pl) or C[kind]()
+		if pl then
+			pl[w] = nil
+		end
+		if parent then
+			w:SetParent(parent)
+			w:Show()
+		end
+		return GetShadow(w)
+	end
+	function Release(kind, w)
+		local pl = P[kind] or {}
+		P[kind], pl[w] = pl, 1
+		w:Hide()
+		w:ClearAllPoints()
+		w:SetParent(nil)
+	end
+end
+local function releaseIconButtons(a, a2, ni)
+	for i=#a, ni, -1 do
+		a[i], a2[i] = Release("IconButton", a[i].root)
+	end
+end
+
+local prepareOrders, sortOrders, mangleOrderName do
+	local function itemLink(iid)
+		if iid then
+			local _, link = C_Item.GetItemInfo(iid)
+			return link
+		end
+	end
+	local function nameOrder(o)
+		local iid, sid = o.itemID, o.spellID
+		local si, qmin = o.recipeInfo, o.minQuality or 0
+		if qmin > 0 and si.qualityIDs then
+			local rg, reagents = o.reagents, {}
+			for i=1, rg and #rg or 0 do
+				reagents[i] = rg[i].reagent
+			end
+			local oi = C_TradeSkillUI.GetRecipeOutputItemData(sid, reagents, nil, si.qualityIDs[qmin], nil)
+			local it = oi and (oi.hyperlink or itemLink(oi.itemID))
+			if it then
+				o.productItem = it
+				return it
+			end
+		end
+		local qiid = qmin == 0 and iid or qmin and si.qualityItemIDs and si.qualityItemIDs[qmin] or iid
+		if qiid then
+			o.productItem = qiid
+			return itemLink(qiid)
+		end
+	end
+	function mangleOrderName(o)
+		local bad, nn = false, nameOrder(o)
+		if ((nn or "") == "" or nn:match("|h%[ |A")) and o.spellID then
+			bad, nn = true, C_Spell.GetSpellName(o.spellID)
+			if nn and (o.minQuality or 0) > 0 then
+				nn = nn .. " |A:Professions-Icon-Quality-Tier" .. o.minQuality .. "-Small:16:16:0:1:|a"
+			end
+		end
+		o.requestName = ((nn or "???"):gsub("|h%[(.*)%]|h", "|h%1|h"):gsub("(|A:[^:]+:[^:|]*:[^:|]*:[^:|]*):[^:|]*", "%1:4"))
+		o.badName, o.plainName = bad, StripHyperlinks(o.requestName)
+	end
+	local sortByFields, sortOrderData, sortBy = {"plainName", "rewardScore", "expirationTime"}
+	local function cmpOrder(a, b)
+		local oa, ob = sortOrderData[a], sortOrderData[b]
+		local ac, bc = oa[sortBy], ob[sortBy]
+		if ac ~= bc then
+			return (ac < bc) == ui.sortAsc
+		elseif oa.recipeInfo.learned ~= ob.recipeInfo.learned and not sortBy then
+			return not ob.recipeInfo.learned
+		elseif oa.rewardScore ~= ob.rewardScore then
+			return oa.rewardScore > ob.rewardScore
+		elseif oa.expirationTime ~= ob.expirationTime then
+			return oa.expirationTime < ob.expirationTime
+		end
+		return a < b
+	end
+	function prepareOrders(oa)
+		if oa and oa[1] and oa[1].orderType ~= 3 then
+			return {}
+		end
+		for i=1, oa and #oa or 0 do
+			local o, coveredReagentSlots, kp, ac = oa[i], {}, 0, 0
+			local si = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(o.skillLineAbilityID, 2)
+			local sm = C_TradeSkillUI.GetRecipeSchematic(si.recipeID, false)
+			o.recipeInfo, o.recipeSchematic = si, sm
+			mangleOrderName(o)
+			for i=1, #o.reagents do
+				local r = o.reagents[i]
+				coveredReagentSlots[r.slotIndex] = r
+			end
+			for i=1,#sm.reagentSlotSchematics do
+				local rs = sm.reagentSlotSchematics[i]
+				rs.cover = coveredReagentSlots[rs.slotIndex]
+			end
+			for i=1, o.npcOrderRewards and #o.npcOrderRewards or 0 do
+				local iid = (o.npcOrderRewards[i].itemLink or ""):match("|Hitem:(%d+)")
+				local c = iid and o.npcOrderRewards[i].count or 0
+				kp = kp + (iid and KNOWLEDGE_ITEMS[iid+0] or 0)*c
+				ac = ac + (iid == "210814" and c or 0)
+			end
+			local gold = (o.tipAmount - 0) - (o.consortiumCut or 0)
+			o.rewardScore = (kp * 1e3 + (kp == 0 and ac or 0)) * 1e9 + (kp == 0 and ac == 0 and gold or 0)
+			o.goldRewardString = gold > 0 and GetMoneyString(gold, true) or ""
+		end
+		return oa
+	end
+	function sortOrders(oa)
+		if oa and #oa > 1 then
+			local ia = {}
+			for i=1, #oa do ia[i] = i end
+			sortOrderData, sortBy = oa, sortByFields[ui.sortBy]
+			table.sort(ia, cmpOrder)
+			for i=1,#ia do
+				ia[i] = oa[ia[i]]
+			end
+			oa, sortOrderData = ia, nil
+		end
+		return oa
+	end
+end
+
+local function confIconButton(ws, data, count, altReagents, extraText)
+	local w, icon, qa, _ = ws.root
+	local item, cid = data.productItem or data.itemLink or data.itemID, data.currencyID
+	if data then
+		_,_,_,_, icon = C_Item.GetItemInfoInstant(item)
+		qa = QUALITY_SLOT_ATLAS[C_Item.GetItemQualityByID(item)]
+	elseif cid then
+		local ci = C_CurrencyInfo.GetBasicCurrencyInfo(cid, count)
+		icon, qa = ci and ci.icon, QUALITY_SLOT_ATLAS[ci and ci.quality]
+	end
+	ws.item, ws.currency, ws.altReagents, ws.extraText = item, cid, altReagents, extraText
+	w.item, w.currency = item, cid
+	local n = altReagents and 0 or count
+	for _, cn in nextReagentOption, altReagents do
+		n = n + cn
+	end
+	local showCount = (count or 0) > 1 or (count and n < count)
+	ws.icon:SetTexture(icon or "Interface/Icons/Temp")
+	ws.border:SetAtlas(qa or QUALITY_SLOT_ATLAS[1])
+	ws.count:SetText(showCount and count or "")
+	if count and n < count then
+		ws.count:SetTextColor(1, 0.15, 0)
+		ws.icon:SetVertexColor(0.7, 0.7, 0.7)
+	else
+		ws.count:SetTextColor(1,1,1)
+		ws.icon:SetVertexColor(1,1,1)
+	end
+end
+local function confOrderRowPatron(i, s, notify)
+	local oi = s.orderInfo
+	s.patron:SetText(tostring(oi.customerName))
+	local d, cc = oi.expirationTime - GetServerTime()
+	for i=2,#EXPIRE_THRESHOLDS,2 do
+		if d > EXPIRE_THRESHOLDS[i] then
+			cc = EXPIRE_THRESHOLDS[i-1]
+			break
+		end
+	end
+	local r,g,b = cc:match("(%x%x)(%x%x)(%x%x)$")
+	local ac = tonumber(r,16) .. ":" .. tonumber(g,16) .. ":" .. tonumber(b,16)
+	s.timeLeft:SetText(cc .. "|A:auctionhouse-icon-clock:14:14:0:0:" .. ac .. "|a " .. SecondsToTime(d, true, true))
+	if notify then
+		EV("POFF_ORDER_TICK", s.root, i, oi.orderID)
+	end
+end
+local function confOrderRow(s, oi, i)
+	local wr, orderName, rei, rs, et = s.root, oi.requestName, oi.recipeInfo, ""
+	if not rei.learned then
+		orderName = "|A:transmog-icon-remove:12:12:|a|cffa0a0a0 " .. orderName:gsub("|c%x%x%x%x%x%x%x%x", "")
+		et = "|A:transmog-icon-remove:12:12:|a|cffe01010 " .. PROFESSIONS_CRAFTER_CANT_CLAIM_UNLEARNED
+	elseif rei.firstCraft then
+		rs = (rs ~= "" and rs or "    ") .. "|A:Professions_Icon_FirstTimeCraft:14:12:0:1|a"
+		et = "|A:Professions_Icon_FirstTimeCraft:14:10:0:1|a " .. PROFESSIONS_FIRST_CRAFT
+	end
+	if DIFFICULTY_ATLAS[rei.relativeDifficulty] then
+		local d, sk = rei.relativeDifficulty, rei.numSkillUps
+		rs = (rs ~= "" and rs or "  ") .. "  |A:" .. DIFFICULTY_ATLAS[d] .. ":13:14:|a"
+		rs = (sk and sk > 1 and rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r" or rs)
+	end
+	s.orderInfo, wr.orderID, wr.skillLineAbilityID = oi, oi.orderID, oi.skillLineAbilityID
+	s.request:SetText(orderName .. rs)
+	s.reward:SetText(oi.goldRewardString)
+	s.evenBG:SetShown(i % 2 == 0)
+	confOrderRowPatron(i, s, false)
+	confIconButton(s.mainIcon, oi, nil, nil, et)
+	local rr, rrw = s.rewards, s.rewardsW
+	for i=1, #oi.npcOrderRewards do
+		local ri, rs = oi.npcOrderRewards[i], rr[i] or Acquire("IconButton", wr)
+		rs.root:SetPoint("TOPLEFT", REWARD_COLUMN_XOFS + 4 + 36*(i-1), -18)
+		confIconButton(rs, ri, ri.count)
+		rr[i], rrw[i] = rs, rs.root
+	end
+	releaseIconButtons(rr, rrw, #oi.npcOrderRewards+1)
+	local rr, rrw, sm, ni = s.reagents, s.reagentsW, oi.recipeSchematic, 1
+	for i=1, #sm.reagentSlotSchematics do
+		local rss = sm.reagentSlotSchematics[i]
+		if rss.required and not rss.cover then
+			local rs = rr[ni] or Acquire("IconButton", wr)
+			rs.root:SetPoint("TOPLEFT", 21 + 36*ni, -18)
+			rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+			confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents)
+		end
+	end
+	releaseIconButtons(rr, rrw, ni)
+	s.artText:SetShown(ni == 1)
+	EV("POFF_ORDER_INIT", wr, i, oi.orderID)
+end
+local function confOrderList(oa)
+	oa = sortOrders(oa)
+	ui.nextUpdateTick, ui.forceResync = GetTime() + 60, nil
+	ui.syncCount, ui.syncID, ui.orderList = oa and #oa or 0, ui.syncID + 1, oa
+	local rows, rowsW, clip, origin = ui.rows, ui.rowsW, ui.clip, ui.origin
+	for i=1,#oa do
+		local oi, s = oa[i], rows[i] or Acquire("OrderRow", clip)
+		s.root:SetPoint("TOPLEFT", origin, 0, -54 * (i-1))
+		rows[i], rowsW[i] = s, s.root
+		confOrderRow(s, oi, i)
+	end
+	ui.bar:SetMinMaxValues(0, math.max(0, #oa-10))
+	for i=#oa+1, #rows do
+		local s = rows[i]
+		releaseIconButtons(s.rewards, s.rewardsW, 1)
+		releaseIconButtons(s.reagents, s.reagentsW, 1)
+		rows[i], rowsW[i] = Release("OrderRow", s.root)
+	end
+end
+local function syncOrderList(cause)
+	local oa = prepareOrders(C_CraftingOrders.GetCrafterOrders())
+	if #oa ~= ui.orderCount and ui.orderCount ~= 0 and cause ~= "rco-callback" then
+		local info, syncID = C_TradeSkillUI.GetBaseProfessionInfo(), ui.syncID
+		if C_TradeSkillUI.IsNearProfessionSpellFocus(info.profession) then
+			C_CraftingOrders.RequestCrafterOrders{
+				orderType=3, searchFavorites=false, callback=function(res, ot)
+					if res == 0 and ot == 3 and ui.root:IsVisible() then
+						syncOrderList("rco-callback")
+					end
+				end,
+				profession=info.profession, offset=0, forCrafter=true,
+				primarySort=DUMMY_SORT, secondarySort=DUMMY_SORT,
+				initialNonPublicSearch=false,
+			}
+			if ui.syncID ~= syncID then
+				return
+			end
+		end
+	end
+	return confOrderList(oa)
+end
+
+do -- UI
+	local root = Acquire("RootUI", nil).root
+	root:SetPoint("BOTTOMRIGHT", -2, 3)
+	ui.clip:SetScript("OnShow", function()
+		ui.forceResync = "onshow-resync"
+	end)
+	ui.clip:SetScript("OnUpdate", function()
+		if ui.forceResync then
+			syncOrderList(ui.forceResync)
+		elseif ui.nextUpdateTick and ui.nextUpdateTick < GetTime() then
+			ui.nextUpdateTick = GetTime() + 60
+			for i=1, #ui.rows do
+				confOrderRowPatron(i, ui.rows[i], true)
+			end
+		end
+	end)
+	hooksecurefunc(ProfessionsFrame.OrdersPage, "SetCraftingOrderType", function(_, ot)
+		local show = ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM")
+		local bshow, bf = not show, ProfessionsFrame.OrdersPage.BrowseFrame
+		bf.OrderList:SetShown(bshow)
+		bf.SearchButton:SetShown(bshow)
+		bf.FavoritesSearchButton:SetShown(bshow)
+		ui.root:SetShown(show)
+	end)
+	function ui.cycleSortOrder(hid, reverse)
+		if ui.sortBy ~= hid then
+			ui.sortBy, ui.sortAsc = hid, not reverse
+		elseif ui.sortAsc ~= reverse then
+			ui.sortAsc = reverse
+		else
+			ui.sortBy = nil
+		end
+		if ui.sortBy then
+			ui.sortArrow:SetParent(ui.headers[hid])
+			ui.sortArrow:ClearAllPoints()
+			ui.sortArrow:SetPoint("LEFT", ui.headers[hid]:GetFontString(), "RIGHT", 3, 0)
+			ui.sortArrow:SetTexCoord(0, 1, ui.sortAsc and 1 or 0, ui.sortAsc and 0 or 1)
+		end
+		ui.sortArrow:SetShown(not not ui.sortBy)
+		confOrderList(ui.orderList)
+	end
+	function root:RegisterOrderCallback(fun, includeTicks)
+		assert(type(fun) == "function", 'Syntax: :RegisterOrderCallback(func[, includeTicks])')
+		EV.POFF_ORDER_INIT = fun
+		if includeTicks then
+			EV.POFF_ORDER_TICK = fun
+		end
+	end
+end
+
+function EV:CRAFTINGORDERS_UPDATE_ORDER_COUNT(ot, count)
+	if ot == 3 then
+		if ui.orderCount ~= count and ui.root:IsVisible() then
+			ui.forceResync = "cuoc-resync"
+		end
+		ui.orderCount = count
+	end
+end
+function EV:CRAFTINGORDERS_CAN_REQUEST()
+	if ui.syncCount ~= ui.orderCount and ui.root:IsVisible() then
+		ui.forceResync = "ccr-resync"
+	end
+end
+function EV:CRAFTINGORDERS_UPDATE_CUSTOMER_NAME(newCustomerName, orderID)
+	for i=1,#ui.rows do
+		local s = ui.rows[i]
+		if s.orderInfo.orderID == orderID then
+			s.orderInfo.customerName = newCustomerName
+			confOrderRowPatron(i, s, true)
+		end
+	end
+end
+function EV:CRAFTINGORDERS_UPDATE_REWARDS(newRewards, orderID)
+	for i=1,#ui.rows do
+		local s = ui.rows[i]
+		if s.orderInfo.orderID == orderID then
+			s.orderInfo.npcOrderRewards = newRewards
+			confOrderRow(s, s.orderInfo, i)
+		end
+	end
+end
+function EV:ITEM_DATA_LOAD_RESULT(iid, ok)
+	for i=1, ok and not ui.forceResync and ui.root:IsVisible() and #ui.rows or 0 do
+		local oi = ui.rows[i].orderInfo
+		if oi.itemID == iid and oi.badName then
+			mangleOrderName(oi)
+			confOrderRow(ui.rows[i], oi, i)
+		end
+	end
+end

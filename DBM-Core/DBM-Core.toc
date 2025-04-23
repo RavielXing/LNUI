@@ -1,0 +1,90 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][团队]|r DBM-Core
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-核心
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-核心
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## X-Min-Interface: 100207
+## Category: DBM
+## Group: DBM-Core
+## Notes: Deadly Boss Mods
+## Dependencies: DBM-StatusBarTimers
+## OptionalDependencies: LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibChatAnims, LibDBIcon-1.0, LibDeflate, LibSerialize, LibSpecialization, CustomNames, Masque, ChatThrottleLib
+## SavedVariables: DBM_AllSavedOptions, DBM_MinimapIcon, DBM_AnnoyingPopupDisables, DBM_ModsToLoadWithFullTestSupport
+## SavedVariablesPerCharacter: DBM_UsedProfile, DBM_UseDualProfile, DBM_CharSavedRevision
+## LoadOnDemand: 0
+## DefaultState: enabled
+## Author: MysticalOS, QartemisT
+## Version: 11.1.16
+## X-Curse-Project-ID: 3358
+## X-WoWI-ID: 8814
+## X-Wago-ID: qv633o6b
+## X-Website: https://deadlybossmods.com
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\ChatThrottleLib\ChatThrottleLib.lua
+Libs\LibChatAnims\LibChatAnims.xml
+Libs\LibSharedMedia-3.0\lib.xml
+Libs\LibLatency\LibLatency.xml
+Libs\LibDurability\LibDurability.xml
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\lib.xml
+Libs\LibDeflate\LibDeflate.lua
+Libs\LibSerialize\lib.xml
+Libs\LibSpecialization\LibSpecialization.xml
+Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.xml
+
+localization.en.lua
+localization.cn.lua
+localization.tw.lua
+
+commonlocal.en.lua
+commonlocal.tw.lua
+commonlocal.cn.lua
+
+# Pre-core modules
+modules\objects\PrototypeRegistry.lua
+modules\objects\Testing.lua
+modules\objects\GameVersion.lua
+modules\objects\StringUtils.lua
+modules\objects\TableUtils.lua
+modules\objects\StandardFont.lua
+modules\Modules.lua
+
+modules\SpecRole.lua
+modules\Scheduler.lua
+modules\DevTools.lua
+modules\Icons.lua
+modules\TargetScanning.lua
+
+# Core
+DBM-Core.lua
+DBM-Arrow.lua
+DBM-Flash.lua
+DBM-RangeCheck.lua
+DBM-InfoFrame.lua
+DBM-HudMap.lua
+DBM-Nameplate.lua
+
+# Modules
+modules\Commands.lua
+modules\Hyperlinks.lua
+modules\MinimapButton.lua
+modules\Notes.lua
+modules\Sounds.lua
+modules\UpdateReminder.lua
+modules\AnnoyingPopup.lua
+modules\ZoneCombatScanner.lua
+
+modules\objects\Difficulties.lua
+modules\objects\BossMod.lua
+modules\objects\BossModEventDispatcher.lua
+modules\objects\Localization.lua
+modules\objects\VoicePacks.lua
+modules\objects\Timer.lua
+modules\objects\EnrageTimer.lua
+modules\objects\Announce.lua
+modules\objects\SpecialWarning.lua
+modules\objects\Yell.lua
+modules\objects\Sorting.lua

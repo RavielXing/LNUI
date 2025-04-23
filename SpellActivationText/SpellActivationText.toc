@@ -1,0 +1,13 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r SpellActivationText
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 法术警报上计时
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 法術警報上計時
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\Spell_Misc_HellifrePVPCombatMorale
+## DefaultState: Disabled
+## Notes: 法术警报显示倒数文字|cff00FFFF(ESC-选项-战斗-法术警报不透明度)|r|n输入|cFF00FF55/SAT|r设置何时显示小数点|nshow countdown text on spell alert(|cff00FFFFESC-Setting-Combat-Spell Alert Transparency)|r|nInput |cFF00FF55/SAT|r setting
+## Author: CN-无尽之海-简繁丶-www.douyu.com/323075
+## SavedVariables: SpellActivationTextDB
+## Version: 11.0-7
+
+SpellActivationText.lua

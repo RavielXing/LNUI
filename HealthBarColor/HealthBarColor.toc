@@ -1,0 +1,40 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r HealthBarColor
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 头像血条颜色
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 頭像血條顏色
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\HealthBarColor\Media\Textures\Icon
+## Author: Slothpala
+## SavedVariables: HealthBarColorDB
+## OptionalDeps: Ace3, LibDeflate, LibDBIcon-1.0, LibDualSpec-1.0, LibSharedMedia-3.0, LibDDI-1.0, LibCanDispel-1.0
+## AddonCompartmentFunc: HealthBarColor_OnAddonCompartmentClick
+## X-Curse-Project-ID: 682398
+
+Init.lua
+
+embeds.xml
+locales.xml
+iFrame.lua
+Core.lua
+DB.lua
+
+Prototypes\HBC_Unit.lua
+
+Utils\AddonColors.lua
+Utils\Helper.lua
+Utils\HookRegistry.lua
+Utils\CombatLockdownRegistry.lua
+Utils\ProfileSharing.lua
+Utils\HealthValueColor.lua
+
+Options\OptionsFrame_retail.lua
+Options\HealthBarsTabOptions.lua
+Options\ModulesTabOptions.lua
+Options\ColorsTabOptions.lua
+Options\FontsTabOptions.lua
+Options\ProfilesTabOptions.lua
+
+UnitManager.lua
+Prototypes\HBC_UnitOverrides.lua
+
+modules.xml

@@ -1,0 +1,13 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r tullaRange_Config
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能超距提示-设置
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能超距提示-設置
+## X-Vendor: LNui
+## IconTexture: Interface/Icons/Inv_misc_punchcards_red
+## Author: Tuller
+## Notes: tullaRange's configuration interface
+## Dependencies: tullaRange
+## LoadOnDemand: 1
+
+localization\localization.xml
+ui.lua

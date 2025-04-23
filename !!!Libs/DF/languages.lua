@@ -1,0 +1,1358 @@
+local DF = _G["DetailsFramework"]
+if (not DF or not DetailsFrameworkCanLoad) then
+	return
+end
+
+local format = string.format
+local unpack = table.unpack or unpack
+local GetLocale = _G.GetLocale
+
+local CONST_LANGUAGEID_ENUS = "enUS"
+local gameLanguage = GetLocale()
+
+local addonNamespaceOptions = {
+    ChangeOnlyRegisteredFont = false,
+}
+local optionsHelp = {
+    ChangeOnlyRegisteredFont = "when changing the language, won't change the font if the font isn't registered for the language or region",
+}
+
+local debugElabled = false
+local printDebug = function(functionName, ...)
+    if (debugElabled) then
+        print("|cFFFFAA00Languages|r:", "|cFFFFFF00" .. functionName .. "|r", ...)
+    end
+end
+
+local supportedGameLanguages = {
+    ["deDE"] = true,
+    [CONST_LANGUAGEID_ENUS] = true,
+    ["esES"] = true,
+    ["esMX"] = true,
+    ["frFR"] = true,
+    ["itIT"] = true,
+    ["ptBR"] = true,
+    ["koKR"] = true,
+    ["ruRU"] = true,
+    ["zhCN"] = true,
+    ["zhTW"] = true,
+}
+
+local fontLanguageCompatibility = {
+    ["deDE"] = 1,
+    [CONST_LANGUAGEID_ENUS] = 1,
+    ["esES"] = 1,
+    ["esMX"] = 1,
+    ["frFR"] = 1,
+    ["itIT"] = 1,
+    ["ptBR"] = 1,
+    ["zhCN"] = 2,
+    ["zhTW"] = 3,
+    ["koKR"] = 4,
+    ["ruRU"] = 5,
+}
+
+local languagesAvailable = {
+    deDE = {text = "Deutsch", font = "Fonts\\FRIZQT__.TTF"},
+    enUS = {text = "English (US)", font = "Fonts\\FRIZQT__.TTF"},
+    esES = {text = "Español (ES)", font = "Fonts\\FRIZQT__.TTF"},
+    esMX = {text = "Español (MX)", font = "Fonts\\FRIZQT__.TTF"},
+    frFR = {text = "Français", font = "Fonts\\FRIZQT__.TTF"},
+    itIT = {text = "Italiano", font = "Fonts\\FRIZQT__.TTF"},
+    koKR = {text = "한국어", font = [[Fonts\2002.TTF]]},
+    ptBR = {text = "Português (BR)", font = "Fonts\\FRIZQT__.TTF"},
+    ruRU = {text = "Русский", font = "Fonts\\FRIZQT___CYR.TTF"},
+    zhCN = {text = "简体中文", font = [[Fonts\ARHei.ttf]]},
+    zhTW = {text = "繁體中文", font = [[Fonts\ARHei.ttf]]},
+}
+
+local ignoredCharacters = {}
+local punctuations = ".,;:!?-–—()[]{}'\"`/\\@_+*^%$#&~=<>|"
+for character in punctuations:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+    ignoredCharacters[character] = true
+end
+
+local accentedLetters = "áàâäãåæçéèêëíìîïñóòôöõøœúùûüýÿ"
+for character in accentedLetters:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+    ignoredCharacters[character] = true
+end
+
+DF.LanguageKnowledge = DF.LanguageKnowledge or {}
+
+local latinAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+for character in latinAlphabet:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+    DF.LanguageKnowledge[character] = CONST_LANGUAGEID_ENUS
+end
+
+local registerCharacters = function(languageId, languageTable)
+    for stringId, textString in pairs(languageTable) do
+        for character in textString:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+            if (not ignoredCharacters[character]) then
+                if (not DF.LanguageKnowledge[character]) then
+                    if (fontLanguageCompatibility[languageId] ~= 1) then
+                        DF.LanguageKnowledge[character] = languageId
+                    end
+                end
+            end
+        end
+    end
+end
+
+local getByteCodeForCharacter = function(character)
+    local byteCode = ""
+    local amountOfBytes = 0
+    for symbolPiece in character:gmatch(".") do --separate each byte, can one, two or three bytes
+        byteCode = byteCode .. string.byte(symbolPiece)
+        amountOfBytes = amountOfBytes + 1
+    end
+    return byteCode, amountOfBytes
+end
+
+local getQuickByteCodeForCharacter = function(character)
+    local byte1, byte2, byte3, byte4 = string.byte(character, 1, #character)
+    return (byte1 or "") .. "" .. (byte2 or "") .. "" .. (byte3 or "") .. "" .. (byte4 or "")
+end
+
+local registerCharacters = function(languageId, languageTable)
+    if (fontLanguageCompatibility[languageId] ~= 1) then
+        for stringId, textString in pairs(languageTable) do
+            for character in textString:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+                local byteCode, amountOfBytes = getByteCodeForCharacter(character)
+
+                if (amountOfBytes >= 2) then --at least 2 bytes
+                    if (not DF.LanguageKnowledge[byteCode]) then
+                        DF.LanguageKnowledge[byteCode] = languageId
+                    end
+                end
+            end
+        end
+    end
+end
+
+local functionSignature = {
+    ["RegisterLanguage"] = "RegisterLanguage(addonID, languageID[, gameLanguageOnly])",
+    ["SetCurrentLanguage"] = "SetCurrentLanguage(addonID, languageID)",
+    ["GetLanguageTable"] = "GetLanguageTable(addonID[, languageID])",
+    ["SetFontByAlphabetOrRegion"] = "SetFontByAlphabetOrRegion(addonId, latin, cyrillic, china, korean, taiwan)",
+    ["SetFontForLanguageId"] = "SetFontForLanguageId(addonId, languageId, fontPath)",
+    ["GetText"] = "GetText(addonID, phraseID[, silent])",
+
+    ["RegisterObject"] = "RegisterObject(addonID, object, phraseID[, silent[, ...]])",
+    ["UpdateObjectArguments"] = "UpdateObjectArguments(addonID, object, ...)",
+    ["RegisterTableKey"] = "RegisterTableKey(addonId, table, key, phraseId[[, silent[, ...]])",
+    ["UpdateTableKeyArguments"] = "UpdateTableKeyArguments(addonId, table, key, ...)",
+
+    ["RegisterObjectWithDefault"] = "RegisterObjectWithDefault(addonId, object, phraseId, defaultText[, ...])",
+    ["RegisterTableKeyWithDefault"] = "RegisterTableKeyWithDefault(addonId, table, key, phraseId, defaultText[, ...])",
+
+    ["SetOption"] = "SetOption(addonId, optionId, value)",
+
+    ["CreateLocTable"] = "CreateLocTable(addonId, phraseId, shouldRegister[, silent[, ...]])",
+    ["UnpackLocTable"] = "UnpackLocTable(locTable)",
+    ["IsLocTable"] = "IsLocTable(locTable)",
+    ["CanRegisterLocTable"] = "CanRegisterLocTable(locTable)",
+    ["RegisterObjectWithLocTable"] = "RegisterObjectWithLocTable(object, locTable[, silence])",
+    ["RegisterTableKeyWithLocTable"] = "RegisterTableKeyWithLocTable(table, key, locTable[, silence])",
+    ["SetTextWithLocTable"] = "SetTextWithLocTable(object, locTable)",
+    ["SetTextWithLocTableWithDefault"] = "SetTextWithLocTableWithDefault(object, locTable, defaultText)",
+    ["SetTextIfLocTableOrDefault"] = "SetTextIfLocTableOrDefault(object, locTable or string)",
+    ["CreateLanguageSelector"] = "DetailsFramework.Language.CreateLanguageSelector",
+}
+
+local functionCallPath = {
+    ["RegisterLanguage"] = "DetailsFramework.Language.RegisterLanguage",
+    ["SetCurrentLanguage"] = "DetailsFramework.Language.SetCurrentLanguage",
+    ["GetLanguageTable"] = "DetailsFramework.Language.GetLanguageTable",
+    ["SetFontByAlphabetOrRegion"] = "DetailsFramework.Language.SetFontByAlphabetOrRegion",
+    ["SetFontForLanguageId"] = "DetailsFramework.Language.SetFontForLanguageId",
+    ["GetText"] = "DetailsFramework.Language.GetText",
+
+    ["RegisterObject"] = "DetailsFramework.Language.RegisterObject",
+    ["UpdateObjectArguments"] = "DetailsFramework.Language.UpdateObjectArguments",
+    ["RegisterTableKey"] = "DetailsFramework.Language.RegisterTableKey",
+    ["UpdateTableKeyArguments"] = "DetailsFramework.Language.UpdateTableKeyArguments",
+
+    ["RegisterObjectWithDefault"] = "DetailsFramework.Language.RegisterObjectWithDefault",
+    ["RegisterTableKeyWithDefault"] = "DetailsFramework.Language.RegisterTableKeyWithDefault",
+
+    ["SetOption"] = "DetailsFramework.Language.SetOption",
+
+    ["CreateLocTable"] = "DetailsFramework.Language.CreateLocTable",
+    ["UnpackLocTable"] = "DetailsFramework.Language.UnpackLocTable",
+    ["CanRegisterLocTable"] = "DetailsFramework.Language.CanRegisterLocTable",
+    ["RegisterObjectWithLocTable"] = "DetailsFramework.Language.RegisterObjectWithLocTable",
+    ["SetTextWithLocTable"] = "DetailsFramework.Language.SetTextWithLocTable",
+    ["IsLocTable"] = "DetailsFramework.Language.IsLocTable",
+    ["SetTextWithLocTableWithDefault"] = "DetailsFramework.Language.SetTextWithLocTableWithDefault",
+    ["SetTextIfLocTableOrDefault"] = "DetailsFramework.Language.SetTextIfLocTableOrDefault",
+    ["RegisterTableKeyWithLocTable"] = "DetailsFramework.Language.RegisterTableKeyWithLocTable",
+    ["CreateLanguageSelector"] = "CreateLanguageSelector(addonId, parent, callback, selectedLanguage)",
+}
+
+local errorText = {
+    ["AddonID"] = "require a valid addonID (table or string) on #%d argument",
+    ["AddonIDInvalidOrNotRegistered"] = "invalid addonID or no languages registered",
+    ["LanguageID"] = "require a languageID supported by the game on #%d argument",
+    ["PhraseID"] = "require a string (phrase id) on #%d argument",
+    ["LanguageIDInvalid"] = "require a string (language id) on #%d argument",
+    ["FontPathInvalid"] = "require a string (font path) on #%d argument",
+    ["NoLanguages"] = "no languages registered for addonId",
+    ["LanguageIDNotRegistered"] = "languageID not registered",
+    ["PhraseIDNotRegistered"] = "phraseID not registered",
+    ["InvalidObject"] = "invalid object on #%d argument, object must have SetText method and be an UIObject or table",
+    ["ObjectNotRegistered"] = "Object not registered yet",
+    ["TableKeyNotRegistered"] = "table not registered yet",
+    ["KeyNotRegistered"] = "key not registered yet",
+    ["InvalidTable"] = "require a table on #%d argument",
+    ["InvalidTableKey"] = "require a table key on #%d argument",
+    ["TableKeyAlreadyRegistered"] = "table already registered", --not in use
+    ["InvalidLocTable"] = "invalid locTable on #%d argument",
+    ["LocTableCantRegister"] = "cannot register object or tableKey, locTable.register == false",
+    ["InvalidOptionId"] = "invalid option on #%d argument",
+}
+
+DF.Language = DF.Language or {version = 1}
+DF.Language.RegisteredNamespaces = DF.Language.RegisteredNamespaces or {}
+
+DF.Language.LanguageMixin = {
+    SetAddonID = function(self, addonId)
+        self.addonId = addonId
+    end,
+
+    GetAddonID = function(self, addonId)
+        return self.addonId
+    end,
+}
+
+--internal functions
+local isValid_AddonID = function(addonId)
+    if (type(addonId) ~= "string" and type(addonId) ~= "table") then
+        return false
+    end
+    return true
+end
+
+local isValid_LanguageID = function(languageId)
+    if (type(languageId) ~= "string") then
+        return false
+    end
+    return true
+end
+
+local isValid_PhraseID = function(phraseId)
+    return type(phraseId) == "string"
+end
+
+local isValid_Text = function(text)
+    return type(text) == "string"
+end
+
+local isValid_Object = function(object)
+    if (type(object) ~= "table" or not object.SetText) then
+        return false
+    end
+    return true
+end
+
+
+local getOrCreateAddonNamespace = function(addonId, languageId)
+    local addonNamespaceTable = DF.Language.RegisteredNamespaces[addonId]
+    if (not addonNamespaceTable) then
+        addonNamespaceTable = {
+            addonId = addonId,
+
+            --store registered functions to call when the language is changed
+            callbacks = {},
+
+            --by default, the current language is the first registered language
+            currentLanguageId = languageId,
+            languages = {},
+            registeredObjects = {},
+            tableKeys = setmetatable({}, {__mode = "k"}),
+            fonts = {},
+
+            --set when the first language table is registered
+            defaultLanguageTable = false,
+
+            options = {},
+        }
+
+        DF.table.copy(addonNamespaceTable.options, addonNamespaceOptions)
+        DF.Language.RegisteredNamespaces[addonId] = addonNamespaceTable
+
+        printDebug("getOrCreateAddonNamespace", "created new addon namespace for:", addonId)
+    end
+
+    local clientLanguage = GetLocale()
+    if (languageId == clientLanguage) then
+        addonNamespaceTable.currentLanguageId = languageId
+    end
+
+    return addonNamespaceTable
+end
+
+
+--just get the addon namespace returning nil if not registered yet
+local getAddonNamespace = function(addonId)
+    return DF.Language.RegisteredNamespaces[addonId]
+end
+
+local triggerRegisteredCallbacksForAddonId = function(addonId)
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        return
+    end
+
+    local callbacks = addonNamespaceTable.callbacks
+
+    for i = 1, #callbacks do
+        local callback = callbacks[i]
+        --trigger a secure callback using xpcall
+        xpcall(callback.callback, _G["geterrorhandler"](), addonId, addonNamespaceTable.currentLanguageId, unpack(callback.payload))
+    end
+end
+
+local setLanguageChangedCallback = function(addonNamespaceTable, callback)
+    printDebug("setLanguageChangedCallback", "addonId:", addonNamespaceTable.addonId, "callbackType:", type(callback))
+    addonNamespaceTable.onLanguageChangeCallback = callback
+end
+local getLanguageChangedCallback = function(addonNamespaceTable)
+    return addonNamespaceTable.onLanguageChangeCallback
+end
+
+local getLanguageTable = function(addonNamespaceTable, languageId)
+    local languageTable = addonNamespaceTable.languages[languageId]
+    if (not languageTable) then
+        return false
+    end
+    return languageTable
+end
+
+local getRegisteredLanguages = function(addonNamespaceTable)
+    return addonNamespaceTable.languages
+end
+
+local getCurrentLanguageId = function(addonNamespaceTable)
+    return addonNamespaceTable.currentLanguageId
+end
+
+local setOption = function(addonNamespaceTable, optionId, value)
+    printDebug("setOption", "addonId:", addonNamespaceTable.addonId, "optionId:", optionId, "value:", value, "valueType:", type(value))
+    addonNamespaceTable.options[optionId] = value
+end
+
+local getRegisteredObjects = function(addonNamespaceTable)
+    return addonNamespaceTable.registeredObjects
+end
+
+local getText = function(addonNamespaceTable, phraseId)
+    local currentLanguageId = getCurrentLanguageId(addonNamespaceTable)
+    local languageTable = getLanguageTable(addonNamespaceTable, currentLanguageId)
+
+    local text = phraseId
+
+    --embed phraseId is when the phraseId is within the string but is surrounded by @
+    local embedPhraseId = phraseId:match("@(.-)@")
+
+    --get the text from the current language table
+    if (languageTable) then
+        text = rawget(languageTable, embedPhraseId or phraseId)
+        if (isValid_Text(text)) then
+            if (embedPhraseId) then
+                --replace the embed phraseId with the translated text
+                text = phraseId:gsub("@" .. embedPhraseId .. "@", text)
+                return text, currentLanguageId
+            else
+                return text, currentLanguageId
+            end
+        end
+    end
+
+    local clientLanguage = GetLocale()
+    if (currentLanguageId ~= clientLanguage) then
+        languageTable = getLanguageTable(addonNamespaceTable, clientLanguage)
+        if (languageTable) then
+            text = rawget(languageTable, embedPhraseId or phraseId)
+            if (isValid_Text(text)) then
+                if (embedPhraseId) then
+                    --replace the embed phraseId with the translated text
+                    text = phraseId:gsub("@" .. embedPhraseId .. "@", text)
+                    return text, currentLanguageId
+                else
+                    return text, clientLanguage
+                end
+            end
+        end
+    end
+
+    --attempt to get from english
+    if (currentLanguageId ~= CONST_LANGUAGEID_ENUS and clientLanguage ~= CONST_LANGUAGEID_ENUS) then
+        languageTable = getLanguageTable(addonNamespaceTable, CONST_LANGUAGEID_ENUS)
+        if (languageTable) then
+            text = rawget(languageTable, embedPhraseId or phraseId)
+            if (isValid_Text(text)) then
+                if (embedPhraseId) then
+                    --replace the embed phraseId with the translated text
+                    text = phraseId:gsub("@" .. embedPhraseId .. "@", text)
+                    return text, CONST_LANGUAGEID_ENUS
+                else
+                    return text, CONST_LANGUAGEID_ENUS
+                end
+            end
+        end
+    end
+
+    return false, CONST_LANGUAGEID_ENUS
+end
+
+local setLanguageTableForLanguageId = function(addonNamespaceTable, languageId, languageTable)
+    local isFirstLanguage = not next(addonNamespaceTable.languages)
+    if (isFirstLanguage) then
+        printDebug("setLanguageTableForLanguageId", "(first to be registered) addonId:", addonNamespaceTable.addonId, "languageId:", languageId, "languageTable:", languageTable, "languageIdType:", type(languageId), "languageTableType:", type(languageTable))
+        addonNamespaceTable.defaultLanguageTable = languageTable
+    else
+        printDebug("setLanguageTableForLanguageId", "addonId:", addonNamespaceTable.addonId, "languageId:", languageId, "languageTable:", languageTable, "languageIdType:", type(languageId), "languageTableType:", type(languageTable))
+
+        local defaultLanguageMetatable = {__index = function(table, key)
+            local value = rawget(table, key)
+            if (value) then
+                return value
+            end
+
+            local defaultLanguageTable = addonNamespaceTable.defaultLanguageTable
+            value = defaultLanguageTable[key]
+            if (value) then
+                return value
+            end
+
+            return key
+        end}
+
+        setmetatable(languageTable, defaultLanguageMetatable)
+    end
+
+    addonNamespaceTable.languages[languageId] = languageTable
+    return languageTable
+end
+
+local setCurrentLanguageId = function(addonNamespaceTable, languageId)
+    printDebug("setCurrentLanguageId", "addonId:", addonNamespaceTable.addonId, "languageId:", languageId, "languageIdType:", type(languageId))
+
+    addonNamespaceTable.currentLanguageId = languageId
+
+    local callbackFunc = getLanguageChangedCallback(addonNamespaceTable)
+    if (callbackFunc) then
+        printDebug("setCurrentLanguageId", "addonId:", addonNamespaceTable.addonId, "calling callback", "callbackFuncType:", type(callbackFunc))
+        xpcall(callbackFunc, _G["geterrorhandler"](), languageId, addonNamespaceTable.addonId)
+    end
+
+    triggerRegisteredCallbacksForAddonId(addonNamespaceTable.addonId)
+end
+
+local parseArguments = function(...)
+    local argumentAmount = select("#", ...)
+    if (argumentAmount > 0) then
+        return {...}
+    else
+        return nil
+    end
+end
+
+--hold information about a localization, used by registered objects and keyTables, has .phraesId, .arguments and .key (on keyTables)
+local createPhraseInfoTable = function(phraseId, key, ...)
+    return {
+        phraseId = phraseId,
+        key = key,
+        arguments = parseArguments(...)
+    }
+end
+
+local updatePhraseInfo_PhraseId = function(phraseInfoTable, phraseId)
+    phraseInfoTable.phraseId = phraseId
+end
+
+local updatePhraseInfo_Arguments = function(phraseInfoTable, ...)
+    phraseInfoTable.arguments = parseArguments(...)
+end
+
+local getFontForLanguageIdFromAddonNamespace = function(addonNamespaceTable, languageId)
+    return addonNamespaceTable.fonts[languageId]
+end
+
+local shouldChangeFontForNewLanguage = function(addonNamespaceTable, oldLanguageId, newLanguageId)
+    --does it need to change the font?
+    local oldLanguageClusterId = fontLanguageCompatibility[oldLanguageId]
+    local newLanguageClusterId = fontLanguageCompatibility[newLanguageId]
+
+    if (oldLanguageClusterId == newLanguageClusterId) then
+        --does not require to change the font
+        return false
+    else
+        if (addonNamespaceTable.options.ChangeOnlyRegisteredFont) then
+            --can change only if the font was previously registered with SetFontForLanguageId() or SetFontByAlphabetOrRegion()
+            local languageFontPath = getFontForLanguageIdFromAddonNamespace(addonNamespaceTable, newLanguageId)
+            if (languageFontPath) then
+                --the font is registered
+                return true, languageFontPath
+            end
+        else
+            local languageFontPath = getFontForLanguageIdFromAddonNamespace(addonNamespaceTable, newLanguageId)
+            if (languageFontPath) then
+                --the font is registered
+                return true, languageFontPath
+            else
+                --the font is not registered for this language, get the default font from the framework
+                languageFontPath = DF.Language.GetFontForLanguageID(newLanguageId)
+                return true, languageFontPath
+            end
+        end
+    end
+end
+
+local getFormattedText = function(phraseInfoTable, text)
+    if (phraseInfoTable.arguments) then
+        return format(text, unpack(phraseInfoTable.arguments))
+    else
+        return text
+    end
+end
+
+local getObjectPhraseInfoTable = function(addonNamespaceTable, object)
+    return addonNamespaceTable.registeredObjects[object]
+end
+
+local setObject_InternalMembers = function(object, addonId, phraseId, arguments, languageId)
+    object.__languageAddonId = addonId or object.__languageAddonId
+    object.__languagePhraseId = phraseId or object.__languagePhraseId
+    object.__languageArguments = arguments or object.__languageArguments
+    object.__languageId = languageId or object.__languageId
+end
+
+local setObject_Text = function(addonNamespaceTable, object, phraseInfoTable, text, textLanguageId)
+    if (textLanguageId ~= object.__languageId) then
+        local bShouldChangeFont, fontPath = shouldChangeFontForNewLanguage(addonNamespaceTable, object.__languageId, textLanguageId)
+        if (bShouldChangeFont) then
+            if (object:GetObjectType() == "Button") then
+                local fontString = object:GetFontString()
+                if (fontString) then
+                    local font, size, flags = fontString:GetFont()
+                    fontString:SetFont(fontPath, size, flags)
+                end
+            else
+                local font, size, flags = object:GetFont()
+                object:SetFont(fontPath, size, flags)
+            end
+            setObject_InternalMembers(object, false, false, false, textLanguageId)
+        end
+    end
+
+    local formattedText = getFormattedText(phraseInfoTable, text)
+
+    object:SetText(formattedText)
+end
+
+--this method only exists on registered Objects
+local objectMethod_SetTextByPhraseID = function(object, phraseId, ...)
+    local addonId = object.__languageAddonId
+    local addonNamespaceTable = getAddonNamespace(addonId)
+
+    local phraseInfoTable = getObjectPhraseInfoTable(addonNamespaceTable, object)
+    updatePhraseInfo_PhraseId(phraseInfoTable, phraseId)
+    updatePhraseInfo_Arguments(phraseInfoTable, ...)
+
+    local currentLanguageId = getCurrentLanguageId(addonNamespaceTable)
+
+    --when registering a new object, consider the font already set on the obejct to be a font compatible with the client languageId
+    setObject_InternalMembers(object, addonId, phraseId, phraseInfoTable.arguments, currentLanguageId)
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+    setObject_Text(addonNamespaceTable, object, phraseInfoTable, text, textLanguageId)
+
+    return true
+end
+
+local registerObject = function(addonNamespaceTable, object, phraseId, ...)
+    local phraseInfoTable = getObjectPhraseInfoTable(addonNamespaceTable, object)
+
+    if (phraseInfoTable) then
+        --the object is already registered, update the phraseId and arguments
+        updatePhraseInfo_PhraseId(phraseInfoTable, phraseId)
+        updatePhraseInfo_Arguments(phraseInfoTable, ...)
+    else
+        phraseInfoTable = createPhraseInfoTable(phraseId, nil, ...)
+        addonNamespaceTable.registeredObjects[object] = phraseInfoTable
+    end
+
+    local currentLanguageId = getCurrentLanguageId(addonNamespaceTable)
+
+    --save internal information about the language directly in the object
+    setObject_InternalMembers(object, addonNamespaceTable.addonId, phraseId, phraseInfoTable.arguments, gameLanguage)
+
+    --give the object a new method
+    object.SetTextByPhraseID = objectMethod_SetTextByPhraseID
+
+    return phraseInfoTable
+end
+
+--iterate among all registered objects of an addon namespace and set the new text on them
+local updateAllRegisteredObjectsText = function(addonNamespaceTable)
+    local objects = getRegisteredObjects(addonNamespaceTable)
+    for object, phraseInfoTable in pairs(objects) do
+        local phraseId = phraseInfoTable.phraseId
+        --note: text is always valid when the callstack started at from DF.Language.SetCurrentLanguage
+        local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+        setObject_Text(addonNamespaceTable, object, phraseInfoTable, text, textLanguageId)
+    end
+end
+
+local setTableKey_Text = function(table, key, phraseInfoTable, text)
+    local formattedText = getFormattedText(phraseInfoTable, text)
+    table[key] = formattedText
+end
+
+local getTableKeyTable = function(addonNamespaceTable, table)
+    return addonNamespaceTable.tableKeys[table]
+end
+
+--get the phraseInfo from the addon namespace
+local getTableKeyPhraseInfoTable = function(addonNamespaceTable, table, key)
+    return addonNamespaceTable.tableKeys[table][key]
+end
+
+--get the phraseInfo from the tableKey
+local getPhraseInfoFromTableKey = function(tableKeyTable, key)
+    return tableKeyTable[key]
+end
+
+local isTableKeyRegistered = function(addonNamespaceTable, table)
+    return getTableKeyTable(addonNamespaceTable, table) and true
+end
+
+--return true if the phraseInfo is present in the tableKey
+local isKeyRegisteredInTableKey = function(tableKeyTable, key)
+    return getPhraseInfoFromTableKey(tableKeyTable, key) and true
+end
+
+local getRegisteredTableKeys = function(addonNamespaceTable)
+    return addonNamespaceTable.tableKeys
+end
+
+local registerTableKeyTable = function(addonNamespaceTable, table, tableKeyTable)
+    addonNamespaceTable.tableKeys[table] = tableKeyTable
+end
+
+local registerTableKey = function(addonNamespaceTable, table, key, phraseId, ...) --~registerTableKey
+    local tableKeyTable = getTableKeyTable(addonNamespaceTable, table)
+    if (not tableKeyTable) then
+        tableKeyTable = {}
+        registerTableKeyTable(addonNamespaceTable, table, tableKeyTable)
+    end
+
+    local phraseInfoTable = getPhraseInfoFromTableKey(tableKeyTable, key)
+
+    if (phraseInfoTable) then
+        phraseInfoTable.phraseId = phraseId
+        phraseInfoTable.arguments = parseArguments(...)
+    else
+        phraseInfoTable = createPhraseInfoTable(phraseId, key, ...)
+        tableKeyTable[key] = phraseInfoTable
+    end
+
+    return tableKeyTable
+end
+
+local updateAllRegisteredTableKeyText = function(addonNamespaceTable)
+    local tableKeys = getRegisteredTableKeys(addonNamespaceTable)
+    for table, tableKeyTable in pairs(tableKeys) do
+        for key, phraseInfoTable in pairs(tableKeyTable) do
+            local phraseId = phraseInfoTable.phraseId
+            local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+            setTableKey_Text(table, key, phraseInfoTable, text)
+        end
+    end
+end
+
+local updateTextOnAllObjectsAndTableKeys = function(addonNamespaceTable)
+    updateAllRegisteredObjectsText(addonNamespaceTable)
+    updateAllRegisteredTableKeyText(addonNamespaceTable)
+end
+
+local setFontForLanguageId = function(addonNamespaceTable, languageId, fontPath)
+    addonNamespaceTable.fonts[languageId] = fontPath
+    if (not fontLanguageCompatibility[languageId]) then
+        fontLanguageCompatibility[languageId] = fontPath
+    end
+end
+
+function DF.Language.RegisterCallback(addonId, callback, ...)
+    if (not isValid_AddonID(addonId)) then
+        error("RegisterCallback() param #1 'addonId' must be a string or a table, got: " .. type(addonId) .. ".")
+    end
+    if (type(callback) ~= "function") then
+        error("RegisterCallback() param #2 'callback' must be a function, got: " .. type(callback) .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        return false
+    end
+
+    addonNamespaceTable.callbacks[#addonNamespaceTable.callbacks+1] = {callback = callback, payload = {...}}
+    return true
+end
+
+function DF.Language.UnregisterCallback(addonId, callback)
+    if (not isValid_AddonID(addonId)) then
+        error("UnregisterCallback() param #1 'addonId' must be a string or a table, got: " .. type(addonId) .. ".")
+    end
+    if (type(callback) ~= "function") then
+        error("UnregisterCallback() param #2 'callback' must be a function, got: " .. type(callback) .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        return false
+    end
+
+    for i = 1, #addonNamespaceTable.callbacks do
+        local callbackTable = addonNamespaceTable.callbacks[i]
+        if (callbackTable.callback == callback) then
+            table.remove(addonNamespaceTable.callbacks, i)
+            return true
+        end
+    end
+    return false
+end
+
+function DF.Language.DetectLanguageId(text)
+    if (type(text) ~= "string") then
+        return "enUS"
+    end
+
+    for character in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        local byteCode, amountOfBytes = getByteCodeForCharacter(character)
+        local languageId = DF.LanguageKnowledge[byteCode]
+        if (languageId) then
+            return languageId
+        end
+    end
+    return "enUS"
+end
+
+function DF.Language.GetLanguageIdForAddonId(addonId)
+    if (not isValid_AddonID(addonId)) then
+        error("GetLanguageIdForAddonId() param #1 'addonId' must be a string or a table, got: " .. type(addonId) .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        return "enUS"
+    end
+
+    return addonNamespaceTable.currentLanguageId
+end
+
+function DF.Language.DoesPhraseIDExistsInDefaultLanguage(addonId, key)  --~DoesPhraseIDExistsInDefaultLanguage
+    if (not isValid_AddonID(addonId)) then
+        error("DoesPhraseIDExistsInDefaultLanguage() param #1 'addonId' must be a string or a table, got: " .. type(addonId) .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        return false
+    end
+
+    local defaultLanguageTable = addonNamespaceTable.defaultLanguageTable
+    if (not defaultLanguageTable) then
+        return false
+    end
+
+    return rawget(defaultLanguageTable, key) and true
+end
+
+function DF.Language.RegisterLanguage(addonId, languageId, bNotSupportedWoWLanguage, languageName, languageFont)  --~RegisterLanguage
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["RegisterLanguage"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+
+    elseif (not bNotSupportedWoWLanguage and not supportedGameLanguages[languageId]) then
+        error(functionCallPath["RegisterLanguage"] .. ": " .. format(errorText["LanguageID"], 2) .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+
+    elseif (bNotSupportedWoWLanguage) then
+        if (not languageName) then
+            error(functionCallPath["RegisterLanguage"] .. ": " .. "Invalid Language Name" .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+        end
+        if (not languageFont) then
+            error(functionCallPath["RegisterLanguage"] .. ": " .. "Invalid Language Font" .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+        end
+
+        if (not supportedGameLanguages[languageId]) then
+            languagesAvailable[languageId] = {text = languageName, font = languageFont}
+        end
+    end
+
+    local addonNamespaceTable = getOrCreateAddonNamespace(addonId, languageId)
+
+    if (bNotSupportedWoWLanguage) then
+        setFontForLanguageId(addonNamespaceTable, languageId, languageFont)
+        DF.registeredFontPaths[languageId] = languageFont
+    end
+
+    local languageTable = {}
+    setLanguageTableForLanguageId(addonNamespaceTable, languageId, languageTable)
+
+    C_Timer.After(0, function()
+        registerCharacters(languageId, languageTable)
+    end)
+
+    return languageTable
+end
+
+function DF.Language.SetOption(addonId, optionId, value)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["SetOption"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["SetOption"] .. ".")
+    end
+
+    if (not addonNamespaceOptions[optionId]) then
+        error(functionCallPath["SetOption"] .. ": " .. format(errorText["InvalidOptionId"], 2) .. ", use: " .. functionSignature["SetOption"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["SetOption"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    setOption(addonNamespaceTable, optionId, value)
+end
+
+function DF.Language.ShowOptionsHelp()
+    for optionId, descriptionString in pairs(optionsHelp) do
+        print(optionId .. ": " .. descriptionString)
+    end
+end
+
+function DF.Language.SetFontForLanguageId(addonId, languageId, fontPath)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["SetFontForLanguageId"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["SetFontForLanguageId"] .. ".")
+    end
+
+    if (not isValid_LanguageID(languageId)) then
+        error(functionCallPath["SetFontForLanguageId"] .. ": " .. format(errorText["LanguageIDInvalid"], 2) .. ", use: " .. functionSignature["SetFontForLanguageId"] .. ".")
+    end
+
+    if (type(fontPath) ~= "string") then
+        error(functionCallPath["SetFontForLanguageId"] .. ": " .. format(errorText["FontPathInvalid"], 3) .. ", use: " .. functionSignature["SetFontForLanguageId"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["SetFontForLanguageId"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    setFontForLanguageId(addonNamespaceTable, languageId, fontPath)
+end
+
+function DF.Language.SetFontByAlphabetOrRegion(addonId, latin, cyrillic, china, korean, taiwan)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["SetFontByAlphabetOrRegion"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["SetFontByAlphabetOrRegion"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["SetFontByAlphabetOrRegion"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    if (latin) then
+        local fontPath = latin
+        if (type(fontPath) == "string") then
+            setFontForLanguageId(addonNamespaceTable, "deDE", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "enUS", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "esES", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "esMX", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "frFR", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "itIT", fontPath)
+            setFontForLanguageId(addonNamespaceTable, "ptBR", fontPath)
+        end
+    end
+
+    if (cyrillic) then
+        local fontPath = cyrillic
+        if (type(fontPath) == "string") then
+            setFontForLanguageId(addonNamespaceTable, "ruRU", fontPath)
+        end
+    end
+
+    if (china) then
+        local fontPath = china
+        if (type(fontPath) == "string") then
+            setFontForLanguageId(addonNamespaceTable, "zhCN", fontPath)
+        end
+    end
+
+    if (korean) then
+        local fontPath = korean
+        if (type(fontPath) == "string") then
+            setFontForLanguageId(addonNamespaceTable, "zhTW", fontPath)
+        end
+    end
+
+    if (taiwan) then
+        local fontPath = taiwan
+        if (type(fontPath) == "string") then
+            local taiwanCountryLanguageId = "zhTW"
+            setFontForLanguageId(addonNamespaceTable, taiwanCountryLanguageId, fontPath)
+        end
+    end
+end
+
+function DF.Language.GetLanguageTable(addonId, languageId)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["GetLanguageTable"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["GetLanguageTable"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["GetLanguageTable"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    --if languageId was not been passed, use the current language
+    if (not languageId) then
+        languageId = getCurrentLanguageId(addonNamespaceTable)
+    end
+
+    local languageTable = getLanguageTable(addonNamespaceTable, languageId)
+    if (not languageTable) then
+        error(functionCallPath["GetLanguageTable"] .. ": " .. errorText["LanguageIDNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    return languageTable
+end
+
+function DF.Language.SetCurrentLanguage(addonId, newLanguageId)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["SetCurrentLanguage"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["SetCurrentLanguage"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["SetCurrentLanguage"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    local languageTable = getLanguageTable(addonNamespaceTable, newLanguageId)
+    if (not languageTable) then
+        error(functionCallPath["SetCurrentLanguage"] .. ": " .. errorText["LanguageIDNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    setCurrentLanguageId(addonNamespaceTable, newLanguageId)
+
+    updateTextOnAllObjectsAndTableKeys(addonNamespaceTable)
+
+    return true
+end
+
+function DF.Language.GetText(addonId, phraseId, silent)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["GetText"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["GetText"] .. ".")
+
+    elseif (not isValid_PhraseID(phraseId)) then
+        error(functionCallPath["GetText"] .. ": " .. format(errorText["PhraseID"], 2) .. ", use: " .. functionSignature["GetText"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["GetText"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+    if (isValid_Text(text)) then
+        return text, textLanguageId
+    end
+
+    if (not silent) then
+        error(functionCallPath["GetText"] .. ": " .. errorText["PhraseIDNotRegistered"] .. ", use: " .. functionSignature["GetLanguageTable"] .. "['PhraseID'] = 'translated text'.")
+    end
+
+    return phraseId
+end
+
+function DF.Language.RegisterObject(addonId, object, phraseId, silent, ...)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["RegisterObject"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["RegisterObject"] .. ".")
+    end
+
+    if (not isValid_PhraseID(phraseId)) then
+        error(functionCallPath["RegisterObject"] .. ": " .. format(errorText["PhraseID"], 3) .. ", use: " .. functionSignature["RegisterObject"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["RegisterObject"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    if (not isValid_Object(object)) then
+        error(functionCallPath["RegisterObject"] .. ": " .. format(errorText["InvalidObject"], 2) .. ", use: " .. functionSignature["RegisterObject"] .. ".")
+    end
+
+    local objectTable = registerObject(addonNamespaceTable, object, phraseId, ...)
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+    if (not isValid_Text(text)) then
+        if (not silent) then
+            error(functionCallPath["RegisterObject"] .. ": " .. errorText["PhraseIDNotRegistered"] .. ", use: " .. functionSignature["GetLanguageTable"] .. "['PhraseID'] = 'translated text'.")
+        else
+            text = phraseId
+        end
+    end
+
+    setObject_Text(addonNamespaceTable, object, objectTable, text, textLanguageId)
+    return true
+end
+
+function DF.Language.UpdateObjectArguments(addonId, object, ...)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["UpdateObjectArguments"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["UpdateObjectArguments"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["UpdateObjectArguments"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    if (not isValid_Object(object)) then
+        error(functionCallPath["UpdateObjectArguments"] .. ": " .. format(errorText["InvalidObject"], 2) .. ", use: " .. functionSignature["UpdateObjectArguments"] .. ".")
+    end
+
+    local phraseInfoTable = getObjectPhraseInfoTable(addonNamespaceTable, object)
+    if (not phraseInfoTable) then
+        error(functionCallPath["UpdateObjectArguments"] .. ": " .. errorText["ObjectNotRegistered"] .. ", use: " .. functionSignature["RegisterObject"] .. ".")
+    end
+    updatePhraseInfo_Arguments(phraseInfoTable, ...)
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseInfoTable.phraseId)
+    setObject_Text(addonNamespaceTable, object, phraseInfoTable, text, textLanguageId)
+    return true
+end
+
+function DF.Language.RegisterTableKey(addonId, table, key, phraseId, silent, ...) --~RegisterTableKey
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["RegisterTableKey"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    if (type(table) ~= "table") then
+        error(functionCallPath["RegisterTableKey"] .. ": " .. format(errorText["InvalidTable"], 2) .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    if (key == nil or type(key) == "boolean") then
+        error(functionCallPath["RegisterTableKey"] .. ": " .. format(errorText["InvalidTableKey"], 3) .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    if (not isValid_PhraseID(phraseId)) then
+        error(functionCallPath["RegisterTableKey"] .. ": " .. format(errorText["PhraseID"], 4) .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["RegisterTableKey"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    local tableKeyTable = registerTableKey(addonNamespaceTable, table, key, phraseId, ...)
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+    if (not isValid_Text(text)) then
+        if (not silent) then
+            error(functionCallPath["RegisterTableKey"] .. ": " .. errorText["PhraseIDNotRegistered"] .. ": " .. phraseId .. ", use: " .. functionSignature["GetLanguageTable"] .. "['PhraseID'] = 'translated text'.")
+        else
+            text = phraseId
+        end
+    end
+
+    setTableKey_Text(table, key, tableKeyTable, text)
+    return true
+end
+
+function DF.Language.UpdateTableKeyArguments(addonId, table, key, ...)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["UpdateTableKeyArguments"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    if (type(table) ~= "table") then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. format(errorText["InvalidTable"], 2) .. ", use: " .. functionSignature["UpdateTableKeyArguments"] .. ".")
+    end
+
+    if (key == nil or type(key) == "boolean") then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. format(errorText["InvalidTableKey"], 3) .. ", use: " .. functionSignature["UpdateTableKeyArguments"] .. ".")
+    end
+
+    if (not isTableKeyRegistered(addonNamespaceTable, table)) then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. errorText["TableKeyNotRegistered"] .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    local tableKeyTable = getTableKeyTable(addonNamespaceTable, table) --can't nil as the line above checked if it exists
+
+    if (not isKeyRegisteredInTableKey(tableKeyTable, key)) then
+        error(functionCallPath["UpdateTableKeyArguments"] .. ": " .. errorText["KeyNotRegistered"] .. ", use: " .. functionSignature["RegisterTableKey"] .. ".")
+    end
+
+    local phraseInfo = getPhraseInfoFromTableKey(tableKeyTable, key) --can't nil as the line above checked if it exists
+    updatePhraseInfo_Arguments(phraseInfo, key, ...)
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseInfo.phraseId)
+    setTableKey_Text(table, key, tableKeyTable, text)
+    return true
+end
+
+
+function DF.Language.RegisterTableKeyWithDefault(addonId, table, key, phraseId, defaultText, ...) --~RegisterTableKeyWithDefault
+    if (addonId and phraseId) then
+        DetailsFramework.Language.RegisterTableKey(addonId, table, key, phraseId, ...)
+    else
+        table[key] = defaultText
+    end
+end
+
+
+function DF.Language.RegisterObjectWithDefault(addonId, object, phraseId, defaultText, ...)
+    if (not isValid_Object(object)) then
+        error(functionCallPath["RegisterObjectWithDefault"] .. ": " .. format(errorText["InvalidObject"], 2) .. ", use: " .. functionSignature["RegisterObjectWithDefault"] .. ".")
+    end
+
+    if (phraseId) then
+        DetailsFramework.Language.RegisterObject(addonId, object, phraseId, ...)
+    else
+        object:SetText(defaultText)
+    end
+end
+
+
+function DF.Language.CreateLocTable(addonId, phraseId, shouldRegister, silent, ...)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["CreateLocTable"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["CreateLocTable"] .. ".")
+    end
+
+    if (not isValid_PhraseID(phraseId)) then
+        error(functionCallPath["CreateLocTable"] .. ": " .. format(errorText["PhraseID"], 2) .. ", use: " .. functionSignature["CreateLocTable"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["CreateLocTable"] .. ": " .. errorText["NoLanguages"] .. ", use: " .. functionSignature["CreateLocTable"] .. ".")
+    end
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+    if (not text) then
+        if (not silent) then
+            error(functionCallPath["CreateLocTable"] .. ": " .. errorText["PhraseIDNotRegistered"] .. ", use: " .. functionSignature["CreateLocTable"] .. ".")
+        end
+        return
+    end
+
+    if (type(shouldRegister) == "nil") then
+        shouldRegister = true
+    end
+
+    local newLocTable = {
+        addonId = addonId,
+        phraseId = phraseId,
+        shouldRegister = shouldRegister,
+        arguments = parseArguments(...),
+    }
+
+    return newLocTable
+end
+
+function DF.Language.IsLocTable(locTable)
+    if (type(locTable) ~= "table") then
+        return false
+
+    elseif (locTable.addonId and locTable.phraseId) then
+        return true
+    end
+
+    return false
+end
+
+
+function DF.Language.CanRegisterLocTable(locTable)
+    if (not DF.Language.IsLocTable(locTable)) then
+        error(functionCallPath["CanRegisterLocTable"] .. ": " .. format(errorText["InvalidLocTable"], 1) .. ", use: " .. functionSignature["CanRegisterLocTable"] .. ".")
+    end
+    return locTable.shouldRegister
+end
+
+
+function DF.Language.UnpackLocTable(locTable)
+    if (type(locTable) ~= "table") then
+        error(functionCallPath["UnpackLocTable"] .. ": " .. format(errorText["InvalidLocTable"], 1) .. ", use: " .. functionSignature["UnpackLocTable"] .. ".")
+    end
+    return locTable.addonId, locTable.phraseId, locTable.shouldRegister or false, locTable.arguments
+end
+
+
+function DF.Language.RegisterTableKeyWithLocTable(table, key, locTable, silence)
+    if (not DF.Language.IsLocTable(locTable)) then
+        error(functionCallPath["RegisterTableKeyWithLocTable"] .. ": " .. format(errorText["InvalidLocTable"], 3) .. ", use: " .. functionSignature["RegisterTableKeyWithLocTable"] .. ".")
+    end
+
+    local addonId, phraseId, shouldRegister, arguments = DF.Language.UnpackLocTable(locTable)
+
+    if (not shouldRegister) then
+        error(functionCallPath["RegisterTableKeyWithLocTable"] .. ": " .. errorText["LocTableCantRegister"] .. ", use: " .. functionSignature["RegisterTableKeyWithLocTable"] .. ".")
+    end
+
+    DF.Language.RegisterTableKey(addonId, table, key, phraseId, silence, arguments and unpack(arguments))
+end
+
+
+function DF.Language.RegisterObjectWithLocTable(object, locTable, silence)
+    if (not isValid_Object(object)) then
+        error(functionCallPath["RegisterObjectWithLocTable"] .. ": " .. format(errorText["InvalidObject"], 1) .. ", use: " .. functionSignature["RegisterObjectWithLocTable"] .. ".")
+    end
+
+    if (not DF.Language.IsLocTable(locTable)) then
+        error(functionCallPath["RegisterObjectWithLocTable"] .. ": " .. format(errorText["InvalidLocTable"], 2) .. ", use: " .. functionSignature["RegisterObjectWithLocTable"] .. ".")
+    end
+
+    local addonId, phraseId, shouldRegister, arguments = DF.Language.UnpackLocTable(locTable)
+
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["RegisterObjectWithLocTable"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["RegisterObjectWithLocTable"] .. ".")
+    end
+
+    if (not isValid_PhraseID(phraseId)) then
+        error(functionCallPath["RegisterObjectWithLocTable"] .. ": " .. format(errorText["PhraseID"], 2) .. ", use: " .. functionSignature["RegisterObjectWithLocTable"] .. ".")
+    end
+
+    if (not shouldRegister) then
+        error(functionCallPath["RegisterObjectWithLocTable"] .. ": " .. errorText["LocTableCantRegister"] .. ", use: " .. functionSignature["RegisterObjectWithLocTable"] .. ".")
+    end
+
+    DF.Language.RegisterObject(addonId, object, phraseId, silence, arguments and unpack(arguments))
+end
+
+
+function DF.Language.SetTextWithLocTable(object, locTable)
+    if (not isValid_Object(object)) then
+        error(functionCallPath["SetTextWithLocTable"] .. ": " .. format(errorText["InvalidObject"], 1) .. ", use: " .. functionSignature["SetTextWithLocTable"] .. ".")
+    end
+
+    if (not DF.Language.IsLocTable(locTable)) then
+        error(functionCallPath["SetTextWithLocTable"] .. ": " .. format(errorText["InvalidLocTable"], 2) .. ", use: " .. functionSignature["SetTextWithLocTable"] .. ".")
+    end
+
+    local addonId, phraseId, shouldRegister, arguments = DF.Language.UnpackLocTable(locTable)
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["SetTextWithLocTable"] .. ": " .. errorText["AddonIDInvalidOrNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    if (DF.Language.CanRegisterLocTable(locTable)) then
+        DF.Language.RegisterObjectWithLocTable(object, locTable)
+        return true
+    end
+
+    local text, textLanguageId = getText(addonNamespaceTable, phraseId)
+
+    setObject_Text(addonNamespaceTable, object, locTable, text, textLanguageId)
+    return true
+end
+
+function DF.Language.SetTextWithLocTableWithDefault(object, locTable, defaultText)
+    if (not isValid_Object(object)) then
+        error(functionCallPath["SetTextWithLocTableWithDefault"] .. ": " .. format(errorText["InvalidObject"], 1) .. ", use: " .. functionSignature["SetTextWithLocTableWithDefault"] .. ".")
+    end
+
+    if (not DF.Language.IsLocTable(locTable)) then
+        object:SetText(defaultText or "")
+    else
+        DF.Language.SetTextWithLocTable(object, locTable)
+    end
+end
+
+function DF.Language.SetTextIfLocTableOrDefault(object, locTable)
+    if (not isValid_Object(object)) then
+        error(functionCallPath["SetTextIfLocTableOrDefault"] .. ": " .. format(errorText["InvalidObject"], 1) .. ", use: " .. functionSignature["SetTextIfLocTableOrDefault"] .. ".")
+    end
+
+    if (not DF.Language.IsLocTable(locTable)) then
+        local textString = locTable
+        object:SetText(textString)
+    else
+        DF.Language.SetTextWithLocTable(object, locTable)
+    end
+end
+
+function DF.Language.CreateLanguageSelector(addonId, parent, callback, selectedLanguage)
+    if (not isValid_AddonID(addonId)) then
+        error(functionCallPath["CreateLanguageSelector"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["CreateLanguageSelector"] .. ".")
+    end
+
+    if (type(parent) ~= "table" or not parent.GetObjectType or not parent.CreateTexture) then
+        error(functionCallPath["CreateLanguageSelector"] .. ": " .. format("Require a frame on #%2 argument", 2) .. ", use: " .. functionSignature["CreateLanguageSelector"] .. ".")
+    end
+
+    local addonNamespaceTable = getAddonNamespace(addonId)
+    if (not addonNamespaceTable) then
+        error(functionCallPath["CreateLanguageSelector"] .. ": " .. errorText["AddonIDInvalidOrNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+    end
+
+    setLanguageChangedCallback(addonNamespaceTable, callback)
+
+    local allLanguagesRegistered = getRegisteredLanguages(addonNamespaceTable)
+
+    local onSelectLanguage = function(self, addonId, languageId)
+        DF.Language.SetCurrentLanguage(addonId, languageId)
+        C_Timer.After(0.5, function()
+            self:Select(languageId)
+        end)
+    end
+
+    local buildOptionsFunc = function()
+        local resultTable = {}
+
+        for languageId in pairs(allLanguagesRegistered) do
+            local languageIdInfo = languagesAvailable[languageId]
+            if (not languageIdInfo) then
+                print("DetailsFramework: languageId is registered but has no languageInfo:", languageId)
+            else
+                resultTable[#resultTable+1] = {value = languageId, label = languageIdInfo.text, onclick = onSelectLanguage, font = languageIdInfo.font}
+            end
+        end
+
+        return resultTable
+    end
+
+    local languageSelector = DF:CreateDropDown(parent, buildOptionsFunc, selectedLanguage or getCurrentLanguageId(addonNamespaceTable), 120, 20, nil, nil, DF:GetTemplate("dropdown", "OPTIONS_DROPDOWN_TEMPLATE"))
+    languageSelector:SetAddonID(addonId)
+    languageSelector:SetFixedParameter(addonId)
+
+    local languageLabel = DF:CreateLabel(parent, _G.LANGUAGE  .. ":", 10, "silver")
+    languageLabel:SetPoint("right", languageSelector, "left", -3, 0)
+    languageSelector.languageLabel = languageLabel
+
+    return languageSelector
+end
+
+function DF.Language.GetFontForLanguageID(languageId, addonId)
+    if (addonId) then
+        local addonNamespaceTable = getAddonNamespace(addonId)
+        if (not addonNamespaceTable) then
+            error(functionCallPath["CreateLanguageSelector"] .. ": " .. errorText["AddonIDInvalidOrNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
+        end
+
+        local fontPath = getFontForLanguageIdFromAddonNamespace(addonNamespaceTable, languageId)
+        if (fontPath) then
+            return fontPath
+        end
+    end
+
+    local languageIdInfo = languagesAvailable[languageId]
+    if (languageIdInfo) then
+        return languageIdInfo.font
+    end
+    return "Fonts\\FRIZQT__.TTF"
+end

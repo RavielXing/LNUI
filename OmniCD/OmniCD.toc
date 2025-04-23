@@ -1,0 +1,23 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][团队]|r OmniCD
+## Title-zhCN:|cff19CCF9[LNui][团队]|r 队友技能监控
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r 隊友技能監控
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\OmniCD\Media\omnicd-logo64-c
+## DefaultState: Disabled
+## Notes: Party cooldown tracker. /oc
+## Author: Treebonker
+## Version: v2.8.18
+## SavedVariables: OmniCDDB
+## OptionalDeps: Ace3, LibOmniCDC, LibDeflate, LibSharedMedia-3.0, UTF8, LibDualSpec-1.0
+## X-License: All Rights Reserved
+## X-Localizations: enUS, deDE, esMX, frFR, itIT, koKR, ruRU, zhCN, zhTW
+## X-Website: https://www.curseforge.com/wow/addons/omnicd
+## X-Curse-Project-ID: 306489
+
+Embeds.xml
+Locales\Locales.xml
+Core\Core.xml
+Modules\Spells\Spells_Mainline.xml
+Modules\Modules.xml
+Config\Config.xml

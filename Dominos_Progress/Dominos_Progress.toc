@@ -1,0 +1,22 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r Dominos_Progress
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条-进度条
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條-進度條
+## X-Vendor: LNui
+## IconTexture: Interface/AddOns/Dominos/Dominos
+## DefaultState: Disabled
+## Notes: Progress bars of all sorts
+## Notes-zhCN: 各种进度条
+## Author: Tuller
+## Dependencies: Dominos
+
+localization.xml
+config.lua
+main.lua
+progressBar.lua
+xpBar.lua
+reputationBar.lua
+artifactBar.lua
+azeriteBar.lua
+honorBar.lua
+goldBar.lua

@@ -1,0 +1,30 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r EventAlertMod
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能触发图标
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能觸發圖標
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\EventAlertMod\Images\eamico
+## Version: 20240905
+## X-WoWI-ID: 26550
+## X-Curse-Project-ID: 826042
+## Author: ziyuefan(死鬥)
+## Notes: To notice or warning the specific Spells/Skills in large icon for the player. Command: /eam opt. By |cff69ccf0ACDACD@TW-REALM|r
+## Notes-zhTW: 監控的法術觸發時, 以大型法術圖示來提示玩家, 法術設定指令:/eam opt. 指令說明:/eam help.
+## Notes-zhCN: 监控的法术触发时, 以大型法术图示来提示玩家, 法术设定指令:/eam opt. 指令说明:/eam help.
+## Notes-zhKR: 모니터링 된 주문이 발동되면 플레이어에게 큰 주문 아이콘이 표시됩니다. 주문 설정 명령 : / eam opt. 명령 설명 : / eam help.
+## Notes-enUS: To notice or warning the specific Spells/Skills in large icon for the player. Command: /eam opt. By |cff69ccf0ACDACD@TW-REALM|r
+## SavedVariables: EA_Config, EA_Position, EA_Items, EA_AltItems, EA_TarItems, EA_ScdItems, EA_GrpItems, EA_Pos
+
+locale\localization.comm.lua
+locale\localization.en.lua
+locale\localization.cn.lua
+locale\localization.tw.lua
+
+EventAlertMod.xml
+EAM_Options\EventAlert_Options.xml
+EAM_IconOptions\EventAlert_IconOptions.xml
+EAM_ClassAlerts\EventAlert_ClassAlerts.xml
+EAM_OtherAlerts\EventAlert_OtherAlerts.xml
+EAM_TargetAlerts\EventAlert_TargetAlerts.xml
+EAM_SCDAlerts\EventAlert_SCDAlerts.xml
+EAM_GroupAlerts\EventAlert_GroupAlerts.xml

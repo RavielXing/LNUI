@@ -1,0 +1,17 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][团队]|r DBM-VPYike
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-夏一可语音包
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-夏一可語音包
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## DefaultState: enabled
+## RequiredDeps: DBM-Core
+## Author: 夏一可, Mini_Dragon
+## Version: 20250409
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Notes: https://github.com/Mini-Dragon/DBM-VoicePack-Yike
+## X-DBM-Voice: 1
+## X-DBM-Voice-Name: 夏一可(普通话女)
+## X-DBM-Voice-ShortName: Yike
+## X-DBM-Voice-Version: 18
+## X-DBM-Voice-HasCount: 1

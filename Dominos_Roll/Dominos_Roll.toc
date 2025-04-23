@@ -1,0 +1,12 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r Dominos_Roll
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条-ROLL界面
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條-ROLL界面
+## X-Vendor: LNui
+## IconTexture: Interface/AddOns/Dominos/Dominos
+## DefaultState: Disabled
+## Notes: Makes the set of frames for rolling on items when in a group movable
+## Author: Tuller
+## Dependencies: Dominos
+
+rollBar.lua

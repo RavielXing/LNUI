@@ -1,0 +1,23 @@
+﻿## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][界面]|r PlateColor
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 源生血条增强
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 源生血條增強
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\PlateColor\texture\pc
+## Notes: /PC open the settings interface
+## Author: CN-无尽之海-简繁丶
+## SavedVariables: PlateColorDB
+## Version: 20250423
+
+DB\XML.xml
+Locales\XML.xml
+Options\XML.xml
+BarBorder.lua
+BarColor.lua
+Name.lua
+NamePlateUpdate.lua
+NameQuest.lua
+PlateColor.lua
+PlateAuras.lua
+PlateBlzBuff.lua
+Update.lua

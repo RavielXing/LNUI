@@ -1,0 +1,5 @@
+## Interface: 110100,110105
+## Title: Library Open Raid
+## Notes: This is a library used by addons.
+
+lib.xml

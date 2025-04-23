@@ -1,0 +1,21 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][战斗]|r Comergy_Redux
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 职业能量监控
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 職業能量監控
+## X-Vendor: LNui
+## IconTexture: Interface\Icons\INV_Artifact_XP04
+## DefaultState: Disabled
+## Version: r32
+## Notes-zhCN: 轻量美观能量值及资源点数监视的插件
+## Author: Asymptote & Allan
+## Notes: Simple, nice-looking power bar addon for all classes.
+## SavedVariablesPerCharacter: Comergy_Config
+
+locales\localization.enUS.lua
+locales\localization.zhCN.lua
+
+comergy.lua
+comergy_utils.lua
+
+comergy.xml
+
