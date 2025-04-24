@@ -49,3 +49,7 @@ L["Wago Desc"] = "显示 {addonName} 的 {wago} 插件页面链接"
 L["WoWInterface"] = true
 L["WoWInterface Desc"] = "显示 {addonName} 的 {woWInterface} 插件页面链接"
 L["Show Hide option"] = "显示隐藏设置"
+L["Recipes"] = "配方"
+L["Illusions"] = "幻化（实验）"
+L["Select All"] = "全选"
+L["Deselect All"] = "全不选"

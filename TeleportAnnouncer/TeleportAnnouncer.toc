@@ -1,0 +1,26 @@
+## Interface: 110100,110105
+## Title:|cff19CCF9[LNui][聊天]|r TeleportAnnouncer
+## Title-zhCN:|cff19CCF9[LNui][聊天]|r 传送门通报
+## Title-zhTW:|cff19CCF9[LNui][聊天]|r 傳送門通報
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\TeleportAnnouncer\icon.tga
+## Version: 1.4.3
+## Notes: 使用传送法术时，自动在队伍频道通报目的地
+## Author: 电视卫士（SGSwdzgr）
+## SavedVariables: TeleportAnnouncerDB
+## X-Curse-Project-ID: 1226712
+
+## Category-enUS: Chat
+## Category-deDE: Chat
+## Category-esES: Chat
+## Category-esMX: Chat
+## Category-frFR: Discussion
+## Category-itIT: Chat
+## Category-koKR: 대화
+## Category-ptBR: Bate-papo
+## Category-ruRU: Чат
+## Category-zhCN: 聊天
+## Category-zhTW: 對話
+
+Libs\libs.xml
+TeleportAnnouncer.lua

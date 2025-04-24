@@ -60,6 +60,7 @@ local NPCwhiteFunText = ns.AddSetClickB(ConFrame1,1,L["白色NPC功能文本"],L
 local TiText4 = ns.AddSetTiText(ConFrame1,1,L["指示器"])
 local nameQuest = ns.AddSetClickB(ConFrame1,1,L["显示任务标志"],L["显示任务标志鼠标提示"],"nameQuest")
 local arrow = ns.AddSetClickB(ConFrame1,1,L["右侧箭头指示器"],L["右侧箭头指示器鼠标提示"],"arrow")
+local healthBarArrow = ns.AddSetClickB(ConFrame1,1,L["目标血条内箭头"],L["目标血条内箭头"],"healthBarArrow")
 local focusTexture = ns.AddSetClickB(ConFrame1,1,L["焦点斜线材质"],L["焦点斜线材质鼠标提示"],"focusTexture")
 local mGlow = ns.AddSetClickB(ConFrame1,1,L["鼠标指向边框变色"],L["鼠标指向边框变色鼠标提示"],"mGlow")
 local levelText = ns.AddSetClickB(ConFrame1,1,L["等级文本"],L["等级文本鼠标提示"],"levelText")

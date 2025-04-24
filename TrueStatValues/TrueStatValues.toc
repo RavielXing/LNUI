@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Hunter_SilentHunter
 ## Author: .bastas (discord), tirain (discord), hinalover (discord)
-## Version: 1.4.9
+## Version: 1.4.5
 ## Notes: Show Secondary-Stat Diminishing Returns in Tooltips.
 ## Notes-zhCN: 在属性栏显示数值详细递减信息。
 ## DefaultState: Enabled

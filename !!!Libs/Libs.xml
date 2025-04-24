@@ -39,6 +39,7 @@
 <Include file="DF\load.xml"/>
 <Include file="LibButtonGlow-1.0\LibButtonGlow-1.0.lua"/>
 <Include file="Chomp\Chomp.xml"/>
-<Include file="LibBlzSettings-1.0\lib.xml"/>
+<Include file="LibBlzSettings-1.0\LibBlzSettings-1.0.xml"/>
+<Include file="LibBlzSettings-1.0\ExtraControls.xml"/>
 
 </Ui>

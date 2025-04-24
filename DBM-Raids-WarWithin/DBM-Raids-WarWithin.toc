@@ -1,11 +1,11 @@
 ## Interface: 110100,110105
-## Title:|cff19CCF9[LNui][团队]|r DBM-Raids-Dragonflight
-## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-团队 (地心之战)
-## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-團隊 (地心之戰)
+## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Vanilla
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (地心之战)
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (地心之戰)
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## X-Min-Interface: 100206
-## Version: 11.1.16
+## Version: 11.1.17
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1

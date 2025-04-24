@@ -1,5 +1,10 @@
 local name, addon = ...;
 
+
+--[[----------------------------------------------------------------------------
+	Stat conversion factors (data taken from simc)
+	https:--https://github.com/simulationcraft/simc/blob/dragonflight/engine/dbc/generated/sc_scale_data.inc
+------------------------------------------------------------------------------]]
 local hst_cnv =   {
     2.948095354,	2.948095354,	2.948095354,	2.948095354,	2.948095354,	--    5
     2.948095354,	2.948095354,	2.948095354,	2.948095354,	2.948095354,	--   10
@@ -156,6 +161,30 @@ local statIdMap = {
 	[CR_SPEED]={["conversionFactor"]="SpeedConv",["rating"]="BaseSpeedRating",["bracket"]="TertStatBrackets"},
 }
 
+
+--[[
+    https://www.wowhead.com/news=318435/update-on-diminishing-returns-for-secondary-stats-in-shadowlands-new-thresholds-
+
+    From 0 to 30%, there's no penalty.
+    From 30% to 39%, there's a 10% penalty.
+    From 39% to 47%, there's a 20% penalty.
+    From 47% to 54%, there's a 30% penalty.
+    From 54% to 66%, there's a 40% penalty.
+    From 66% to 126%, there's a 50% penalty.
+    You can't get more than 126% from gear rating.
+]]
+--[[
+Secondary Stats get their scaling from id 21024
+https://raw.githubusercontent.com/simulationcraft/simc/thewarwithin/engine/dbc/generated/item_scaling.inc
+  { 21024,  0,    0.00000f,    0.00000f,    0.00000f,    0.00000f },
+  { 21024,  1,   30.00000f,   30.00000f,    0.00000f,    0.00000f },
+  { 21024,  2,   40.00000f,   39.00000f,    0.00000f,    0.00000f },
+  { 21024,  3,   50.00000f,   47.00000f,    0.00000f,    0.00000f },
+  { 21024,  4,   60.00000f,   54.00000f,    0.00000f,    0.00000f },
+  { 21024,  5,   80.00000f,   66.00000f,    0.00000f,    0.00000f },
+  { 21024,  6,  100.00000f,   76.00000f,    0.00000f,    0.00000f },
+  { 21024,  7,  200.00000f,  126.00000f,    0.00000f,    0.00000f },
+]]
 addon.tsv.StatBrackets = {
     {["size"]=30,["penalty"]=0},
     {["size"]=10,["penalty"]=0.1},
@@ -165,7 +194,17 @@ addon.tsv.StatBrackets = {
     {["size"]=120,["penalty"]=0.5},
     {["size"]=100000,["penalty"]=1.0},
 };
-
+--[[
+Tertiary Stats get their scaling from id 21025
+https://raw.githubusercontent.com/simulationcraft/simc/thewarwithin/engine/dbc/generated/item_scaling.inc
+  { 21025,  0,    0.00000f,    0.00000f,    0.00000f,    0.00000f },
+  { 21025,  1,    0.50000f,    0.50000f,    0.00000f,    0.00000f },
+  { 21025,  2,   10.00000f,   10.00000f,    0.00000f,    0.00000f },
+  { 21025,  3,   15.00000f,   14.00000f,    0.00000f,    0.00000f },
+  { 21025,  4,   20.00000f,   17.00000f,    0.00000f,    0.00000f },
+  { 21025,  5,   25.00000f,   19.00000f,    0.00000f,    0.00000f },
+  { 21025,  6,  100.00000f,   49.00000f,    0.00000f,    0.00000f },
+]]
 addon.tsv.TertStatBrackets = {
     {["size"]=10,["penalty"]=0},
     {["size"]=5,["penalty"]=0.2},
@@ -174,6 +213,10 @@ addon.tsv.TertStatBrackets = {
     {["size"]=100000,["penalty"]=1.0},
 };
 
+--penalty is the % penalty currently
+--trueRating is how much stat you effectively have after accounting for diminishes
+--bracketRating is how far into the current bracket you are.
+--bracketMaxRating is the total rating in your current bracket
 function addon.tsv:GetStatDiminishBracket(statId,amount)
     local stat = statIdMap[statId];
     if ( not stat ) then

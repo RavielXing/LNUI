@@ -273,7 +273,7 @@
 			[330279] = "spellReflection", -- Overwatch PvP talent
 			[236273] = "duel",
 			[260708] = "sweepingStrikes", -- Sweeping Strikes
-			[351077] = "secondWind", -- Second Wind
+			-- [351077] = "secondWind", -- Second Wind
 			[12975] = "lastStand", -- Last Stand
 			[223658] = "safeguard", -- Safeguard
 			[199086] = "warpath", -- Warpath

@@ -7,9 +7,7 @@
 ## DefaultState: Disabled
 ## Author: StormFX, Tuller
 ## Version: 11.1.0
-
 ## Dependencies: Masque
-
 ## Notes: Dominos skin for Masque.
 ## Notes-deDE: Dominos-Skin für Masque.
 ## Notes-esMX: Skin Dominos para Masque.

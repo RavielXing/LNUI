@@ -1,3 +1,11 @@
+-- Simple Raid Target Icons
+--
+--------------------------------
+--                            --
+-- Concept originally by Qzot --
+--                            --
+--------------------------------
+
 local srti = {};
 srti.version = C_AddOns.GetAddOnMetadata("simpleraidtargeticons","version");
 
@@ -105,6 +113,9 @@ srti.defaults = {
 	["hovertime"] = 0.2,
 };
 
+-- srti.frame
+-- the main menu frame and event catcher
+
 srti.frame = CreateFrame("button", "SRTIRadialMenu", UIParent);
 
 srti.frame:RegisterForClicks("LeftButtonUp", "RightButtonUp");
@@ -163,7 +174,14 @@ function srti.frame:Show()
 					else
 						self.hiding = curtime;
 					end
-		                end
+--[[disable by ghostduke	elseif ( portrait ) then
+					if ( portrait == 0 and not ( UnitIsUnit("target","mouseover") or srti.nameplate) ) then -- temporarily disable for MoP beta
+                                        	self:Hide();
+						return;
+					end
+					PlaySound(igMainMenuOptionCheckBoxOn, "SPX");
+					SetPortraitTexture( srti.frame.p, "target" );
+--]]		                end
 
 				local x, y = GetCursorPosition();
 				local s = srti.frame:GetEffectiveScale();
@@ -199,6 +217,7 @@ function srti.frame:Show()
 						t:SetTexCoord(0,1,0,1);
 						t:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up");
 					else
+						-- check 3rd party modifications first
 						local PugLax = C_AddOns.IsAddOnLoaded("PugLax")
 						if (PugLax and _G["PugLax"].CreateRaidIcon) and SRTISaved.PugLax then
 							_G["PugLax"]:CreateRaidIcon(t,i)
@@ -344,7 +363,7 @@ function srti.UpdateSaved()
 			SRTISaved[k] = v;
 		end
 	end
-	if SRTISaved.thirdPartyFrames and next(SRTISaved.thirdPartyFrames) then
+	if SRTISaved.thirdPartyFrames and next(SRTISaved.thirdPartyFrames) then -- clean up v1.2 structure if found
 		SRTISaved.thirdPartyFrames = nil
 	end
 	SRTIExternalUF = SRTIExternalUF or {};
@@ -417,14 +436,25 @@ function srti.Show(frombinding)
 	srti.frame.index = nil;
 	srti.frame.lingering = nil;
 	srti.frame.test = nil;
-
+--[[        local mFocus = GetMouseFocus();
+if ( (not mFocus:GetAttribute("unit")))then
+  ChatFrame1:AddMessage("There is no mouse enabled frame under the cursor")
+else
+  local name = mFocus:GetName() --or tostring(mFocus)
+  ChatFrame1:AddMessage(name .. " has the mouse focus")
+--  ChatFrame1:AddMessage(mFocus.id .. " has the mouse focus")
+end
+--]]
+--king	if ( UnitExists("target") and (frombinding or UnitIsUnit("target","mouseover")) ) then
         if ( UnitExists("target") ) then
                 if ( frombinding ) then
 		   srti.frame.exists = nil;
 	        else
                    srti.frame.exists = 1;
                 end;
-
+--                if ( not ( mFocus= ) ) then
+--                    return;
+--                end;
         else
 	        return;	
 	end;
@@ -440,28 +470,30 @@ function srti.IsNameplateUnderMouse()
 	if numch > 0 then
 		for i=1,numch do
 			local f=select(i,WorldFrame:GetChildren());
-			if not f:IsForbidden() then
+			if not f:IsForbidden() then  -- Check for forbidden frames
+				-- filter out NamePlate%d before IsMouseOver call - 8.2.5
 				local fname = f:GetName();
 				if fname and string.find(fname, "NamePlate%d+") then
 					return 1;
 				end
 				if f:IsShown() and f:IsMouseOver() then
-					if f.aloftData then
+					-- 3rd party nameplate addons
+					if f.aloftData then -- Aloft
 						return 1;
 					end
-					if f.extended then
+					if f.extended then -- TidyPlates
 						return 1;
 					end 
-					if f.done then
+					if f.done then -- caelNameplates + clones (shNameplates, ...)
 						return 1;
 					end
-					if f.styled then
+					if f.styled then -- rNameplates (zork)
 						return 1;
 					end
-					if f.healthOriginal then
+					if f.healthOriginal then -- dNameplates + eNameplates
 						return 1;
 					end
-					if f.NPAHooked then
+					if f.NPAHooked then -- NPA (NamePlatesAdvanced)
 						return 1;
 					end
 				end
@@ -548,10 +580,12 @@ function srti.RegisterExternalUFPrebuilt()
 end
 
 function srti.RegisterExternalFrame(frameName, addon, prebuilt)
+	-- validate
 	local frameName = frameName or GetMouseFocus():GetName()
-	if not frameName or not _G[frameName] or not _G[frameName]:IsMouseEnabled() then return end
+	if not frameName or not _G[frameName] or not _G[frameName]:IsMouseEnabled() then return end -- no frame, not a global frame or not mouse enabled
 	if tContains(clickFrames,frameName) then return end
-	if (not prebuilt) and (not UnitExists("mouseover")) then return end
+	if (not prebuilt) and (not UnitExists("mouseover")) then return end -- no mouseover unit, so probably not a unitframe at all
+	-- check if already stored
 	SRTIExternalUF = SRTIExternalUF or {}
 	local found
 	for addon, frames in pairs(SRTIExternalUF) do
@@ -563,6 +597,7 @@ function srti.RegisterExternalFrame(frameName, addon, prebuilt)
 		end
 	end
 	if found then return end
+	-- check if addon to save frames under is loaded
 	if addon and C_AddOns.IsAddOnLoaded(strlower(addon)) then
 		SRTIExternalUF[strlower(addon)] = SRTIExternalUF[strlower(addon)] or {}
 		tinsert(SRTIExternalUF[strlower(addon)], frameName)
@@ -570,6 +605,7 @@ function srti.RegisterExternalFrame(frameName, addon, prebuilt)
 		return
 	end
 	if not addon then
+		-- static dialog to ask user to enter addonName
 		StaticPopupDialogs["SRTI_GET_ADDON_NAME"] = StaticPopupDialogs["SRTI_GET_ADDON_NAME"] or {
 			preferredIndex = 3,
 			text = YELLOW_FONT_COLOR_CODE.."SRTI"..FONT_COLOR_CODE_CLOSE.."\nSelect the addon "..GREEN_FONT_COLOR_CODE.."%s"..FONT_COLOR_CODE_CLOSE.." belongs to.\nNavigate to your \\Interface\\AddOns\\ folder and check for Addon Name.",
@@ -656,6 +692,7 @@ end
 
 SLASH_SRTI1 = "/srti";
 
+-- ugly quick hack to make old UIOptions style check box
 local function CreateCheckBox(name, parent)
 	local f = CreateFrame("CheckButton", name, parent, "InterfaceOptionsCheckButtonTemplate")
 	f:SetWidth(26)
@@ -674,6 +711,13 @@ function srti.Options()
 		category.ID = "SRTI"
 		Settings.RegisterAddOnCategory(category)
 	end
+--	srti.menu:SetWidth(460);
+--	srti.menu:SetHeight(31);
+--	srti.menu:SetPoint("TOP",0,-100);
+--	srti.menu:EnableMouse(1);
+--	srti.menu:SetMovable(1);
+
+--	tinsert(UISpecialFrames,"SRTIMenu");
 
 	srti.menu:SetBackdrop({
 		bgFile = "Interface/Tooltips/UI-Tooltip-Background",
@@ -684,14 +728,21 @@ function srti.Options()
 	srti.menu:SetBackdropBorderColor(0.4, 0.4, 0.4);
 	srti.menu:SetBackdropColor(0.15, 0.15, 0.15);
 
+--	srti.menu.titleregion = srti.menu:CreateTitleRegion(srti.menu);
+--	srti.menu.titleregion:SetAllPoints(srti.menu);
+
 	srti.menu.title = srti.menu:CreateFontString(nil,"ARTWORK","GameFontHighlight");
 	srti.menu.title:SetText(SRTI_HEADER);
 	srti.menu.title:SetPoint("TOPLEFT",srti.menu,"TOPLEFT",8,-8);
+
+--	srti.menu.close = CreateFrame("BUTTON",nil,srti.menu,"UIPanelCloseButton");
+--	srti.menu.close:SetPoint("TOPRIGHT",srti.menu,"TOPRIGHT");
 
 	srti.menu.options = CreateFrame("FRAME","SRTIMenuOptions",srti.menu, BackdropTemplateMixin and "BackdropTemplate");
 	srti.menu.options:SetWidth(292);
 	srti.menu.options:SetHeight(488);
 	srti.menu.options:SetPoint("TOPLEFT",srti.menu,"TOPLEFT",5,-30);
+--	srti.menu.options:EnableMouse(1);
 	srti.menu.options:SetBackdrop({
 		bgFile = "Interface/Tooltips/UI-Tooltip-Background",
 		edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
@@ -816,6 +867,7 @@ function srti.Options()
 	srti.menu.unbindingkey1:SetPoint("LEFT",srti.menu.bindingkey1,"RIGHT",-6,-1.5);
 	srti.menu.unbindingkey1:SetWidth(32);
 	srti.menu.unbindingkey1:SetHeight(32);
+	--clear:SetHitRectInsets(9,7,-7,10);
 	srti.menu.unbindingkey1:SetNormalTexture("Interface\\Buttons\\CancelButton-Up");
 	srti.menu.unbindingkey1:SetPushedTexture("Interface\\Buttons\\CancelButton-Down");
 	local h = srti.menu.unbindingkey1:CreateTexture(nil,"HIGHLIGHT");
@@ -837,6 +889,7 @@ function srti.Options()
 	srti.menu.unbindingkey2:SetPoint("LEFT",srti.menu.bindingkey2,"RIGHT",-6,-1.5);
 	srti.menu.unbindingkey2:SetWidth(32);
 	srti.menu.unbindingkey2:SetHeight(32);
+	--clear:SetHitRectInsets(9,7,-7,10);
 	srti.menu.unbindingkey2:SetNormalTexture("Interface\\Buttons\\CancelButton-Up");
 	srti.menu.unbindingkey2:SetPushedTexture("Interface\\Buttons\\CancelButton-Down");
 	h = srti.menu.unbindingkey2:CreateTexture(nil,"HIGHLIGHT");
@@ -884,6 +937,8 @@ function srti.Options()
 	SRTIsliderScaleHigh:SetText(SRTI_OPTIONS_RADIAL_SCALE_MAX:format(2.5*100));
 
 	srti.menu.test = CreateFrame("FRAME",nil,srti.menu, BackdropTemplateMixin and "BackdropTemplate");
+--	srti.menu.test:EnableMouse(1);
+--	srti.menu.test:SetMovable(1);
 	srti.menu.test:SetBackdrop({
 		bgFile = "Interface/Tooltips/UI-Tooltip-Background",
 		edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
@@ -962,13 +1017,15 @@ function srti.Options()
 	end
 	);
 	
-
+	-- prune addons that we support but are not actually loaded.
+	-- DEBUG: addons with spaces in the name will create problems.
+	-- revisit this part to add support for those at a later date.
 	for i,addonname in ipairs(thirdParty) do
 		if not C_AddOns.IsAddOnLoaded(addonname) then
 			tremove(thirdParty,i);
 		end
 	end
-
+	-- add integration options for those that are.
 	if next(thirdParty) then
 		srti.menu.Modifer3RDCB = function(self)
 			SRTISaved[self.option] = self:GetChecked() == 1;
@@ -990,6 +1047,7 @@ function srti.Options()
 		srti.menu.thirdpartytext = srti.menu.thirdparty:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall");
 		srti.menu.thirdpartytext:SetText(SRTI_OPTIONS_3RDPARTY);
 		srti.menu.thirdpartytext:SetPoint("TOPLEFT",srti.menu.thirdparty,"TOPLEFT",8,-8);
+		-- todo: horizontal scrollframe this section
 		for i,addonname in ipairs(thirdParty) do
 			srti.menu.thirdparty.addonname = CreateCheckBox("SRTIcb"..addonname,srti.menu.thirdparty);
 			if i == 1 then

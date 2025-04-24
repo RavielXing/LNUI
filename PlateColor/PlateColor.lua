@@ -127,7 +127,7 @@ function ns.UpdateHpTexture(unitFrame)
 	if not unitFrame or not unitFrame.unit then return end
 	
 	if PlateColorDB.focusTexture and UnitIsUnit(unitFrame.unit,"focus") then
-		unitFrame.healthBar:SetStatusBarTexture("Interface\\Addons\\PlateColor\\texture\\HP-focus")
+		unitFrame.healthBar:SetStatusBarTexture("Interface\\Addons\\PlateColor\\texture\\HP-focus.png")
 		
 	elseif ns.FindDotTexture(unitFrame) then--光环变网格材质
 		unitFrame.healthBar:SetStatusBarTexture("Interface\\Addons\\PlateColor\\texture\\HP-grid")
@@ -294,6 +294,7 @@ end)
 
 --血条右侧显示箭头
 function ns.RightArrow(frame)
+	if not PlateColorDB.arrow then return end
 	if frame:IsForbidden() then return end
 	if not frame or not frame.unit then return end
 	if string.match(frame.unit,"nameplate") then
@@ -301,7 +302,7 @@ function ns.RightArrow(frame)
 			frame.arrow = frame.healthBar:CreateTexture(nil, "ARTWORK")
 			frame.arrow:SetTexture("Interface\\Addons\\PlateColor\\texture\\blue.tga")
 			frame.arrow:SetSize(24, 24)										-- 箭头大小，lnui
-			frame.arrow:SetVertexColor(0.1,0.8,0.98)  -- 箭头颜色，lnui
+			frame.arrow:SetVertexColor(0, 1, 1, 1)  -- 箭头颜色，lnui
 			frame.arrow:Hide()
 		end
 		if not frame.arrow then return end
@@ -316,7 +317,7 @@ function ns.RightArrow(frame)
 			end
 		end
 		local needshow = UnitIsUnit(frame.displayedUnit, "target") and UnitCanAttack("player",frame.unit)
-		if PlateColorDB.arrow and not UnitIsUnit("player", frame.unit) and needshow then
+		if not UnitIsUnit("player", frame.unit) and needshow then
 			frame.arrow:Show()
 		else
 			frame.arrow:Hide()
@@ -324,6 +325,30 @@ function ns.RightArrow(frame)
 	end
 end
 hooksecurefunc("CompactUnitFrame_UpdateHealthBorder", ns.RightArrow)
+
+--血条内箭头
+function ns.healthBarArrow(frame)
+	if not PlateColorDB.healthBarArrow then return end
+	if frame:IsForbidden() then return end
+	if not frame or not frame.unit then return end
+	if string.match(frame.unit,"nameplate") then
+		if not frame.healthBarArrow then
+			frame.healthBarArrow = frame.healthBar:CreateTexture(nil, "OVERLAY")
+			frame.healthBarArrow:SetTexture("Interface\\Addons\\PlateColor\\texture\\HP-target.png")
+			frame.healthBarArrow:SetAllPoints(frame.healthBar)
+			frame.healthBarArrow:Hide()
+		end
+		if not frame.healthBarArrow then return end
+		
+		if UnitIsUnit("target", frame.unit) then
+			frame.healthBarArrow:Show()
+		else
+			frame.healthBarArrow:Hide()
+		end
+	end
+end
+hooksecurefunc("CompactUnitFrame_UpdateHealthBorder", ns.healthBarArrow)
+
 
 --施法目标
 local casttarget = CreateFrame("Frame")

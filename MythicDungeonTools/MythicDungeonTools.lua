@@ -4850,6 +4850,21 @@ function initFrames()
     main_frame.toolbar.widgetGroup.frame:Hide()
   end
 
+  --ping
+  --MDT.ping = CreateFrame("PlayerModel", nil, MDT.main_frame.mapPanelFrame)
+  --local ping = MDT.ping
+  --ping:SetModel("interface/minimap/ping/minimapping.m2")
+  --ping:SetModel(120590)
+  --ping:SetPortraitZoom(1)
+  --ping:SetCamera(1)
+  -- ping:SetFrameLevel(50)
+  -- ping:SetFrameStrata("DIALOG")
+  -- ping.mySize = 45
+  -- ping:SetSize(ping.mySize, ping.mySize)
+  -- ping:Hide()
+
+  --Set affix dropdown to preset week
+  --gotta set the list here, as affixes are not ready to be retrieved yet on login
   main_frame.sidePanel.affixDropdown:UpdateAffixList()
   main_frame.sidePanel.affixDropdown:SetAffixWeek(MDT:GetCurrentPreset().week or (MDT:GetCurrentAffixWeek() or 1))
   coroutine.yield()

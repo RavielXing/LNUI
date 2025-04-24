@@ -28,6 +28,7 @@
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
+
 TheNecroticWake\Blightbone.lua
 TheNecroticWake\Amarth.lua
 TheNecroticWake\SurgeonStitchflesh.lua

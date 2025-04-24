@@ -794,8 +794,7 @@ local function createAnchors()
 	buttonsFrame:SetSize(1, 1)
 	local buttonFrameYOffset = globalHeight / 2
 	buttonsFrame:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", -5, -buttonFrameYOffset-50)  --lnui，修改总体位置，原来GameMenuFrame
-	
-	
+
 	buttonsFrame.buttonAmount = 0
 	function buttonsFrame:IncrementButtons()
 		self.buttonAmount = self.buttonAmount + 1

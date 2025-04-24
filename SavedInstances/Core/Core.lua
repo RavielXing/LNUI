@@ -2517,7 +2517,7 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   --[==[@debug@
-  if versionString == "11.1.1" then
+  if versionString == "11.1.2" then
     versionString = "Dev"
   end
   --@end-debug@]==]

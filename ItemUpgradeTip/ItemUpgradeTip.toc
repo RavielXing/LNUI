@@ -11,7 +11,7 @@
 ## AddonCompartmentFunc: ItemUpgradeTip_OnAddonCompartmentClick
 ## SavedVariables: ItemUpgradeTipDB
 ## Author: Belazor
-## Version: v3.6.1
+## Version: v3.7.0
 ## Group: ItemUpgradeTip
 ## Category-enUS: Equipment
 ## Category-deDE: Ausrüstung

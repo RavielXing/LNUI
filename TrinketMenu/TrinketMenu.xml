@@ -6,53 +6,66 @@
 			<OnSizeChanged method = "OnBackdropSizeChanged"/>
 		</Scripts>
 	</Frame>
-<!-- Worn trinkets template -->
-<CheckButton name = "TrinketMenuMainTrinketTemplate" inherits = "ActionButtonTemplate,SecureActionButtonTemplate" virtual = "true">
-    <Scripts>
-        <OnLoad>
-            self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            self.TogglePopup = function() end -- 加了这一行
-        </OnLoad>
-        <PostClick>
-            TrinketMenu.MainTrinket_OnClick(self, button, down)
-            self.Arrow:Hide() -- 加了这一行
-        </PostClick>
-        <OnEnter>
-            if TrinketMenuOptions.MenuOnRight == "OFF" then
-                TrinketMenu.BuildMenu()
-            end
-            TrinketMenu.WornTrinketTooltip(self)
-        </OnEnter>
-        <OnLeave>
-            TrinketMenu.ClearTooltip()
-        </OnLeave>
-    </Scripts>
-</CheckButton>
-<!-- Menu trinkets template -->
-<CheckButton name = "TrinketMenuMenuTrinketTemplate" inherits = "ActionButtonTemplate" virtual = "true">
-    <Scripts>
-        <OnLoad>
-            self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            if self.cooldown then
-                self.cooldown:SetSwipeColor(0, 0, 0, 0.8)
-            end
-            if self.icon then
-                self.icon:SetAllPoints()
-            end
-            self.TogglePopup = function() end -- 加了这一行
-        </OnLoad>
-        <PostClick>
-            TrinketMenu.MenuTrinket_OnClick(self, button, down)
-            self.Arrow:Hide() -- 加了这一行
-        </PostClick>
-        <OnEnter>
-            TrinketMenu.MenuTrinketTooltip(self)
-        </OnEnter>
-        <OnLeave>
-            TrinketMenu.ClearTooltip()
-        </OnLeave>
-    </Scripts>
-</CheckButton>
+	<!-- Worn trinkets template -->
+	<CheckButton name = "TrinketMenuMainTrinketTemplate" inherits = "ActionButtonTemplate,SecureActionButtonTemplate" virtual = "true">
+		<Scripts>
+			<OnLoad>
+				self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+				if self.TogglePopup then
+					self.TogglePopup = function() end
+				end
+			</OnLoad>
+			<OnShow>
+				if self.Arrow then
+					self.Arrow:SetShown(false)
+				end
+			</OnShow>
+			<PostClick>
+				TrinketMenu.MainTrinket_OnClick(self, button, down)
+			</PostClick>
+			<OnEnter>
+				if TrinketMenuOptions.MenuOnRight == "OFF" then
+					TrinketMenu.BuildMenu()
+				end
+				TrinketMenu.WornTrinketTooltip(self)
+			</OnEnter>
+			<OnLeave>
+				TrinketMenu.ClearTooltip()
+			</OnLeave>
+		</Scripts>
+	</CheckButton>
+	<!-- Menu trinkets template -->
+	<CheckButton name = "TrinketMenuMenuTrinketTemplate" inherits = "ActionButtonTemplate" virtual = "true">
+		<Scripts>
+			<OnLoad>
+				self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+				if self.TogglePopup then
+					self.TogglePopup = function() end
+				end
+				if self.cooldown then
+					self.cooldown:SetHideCountdownNumbers(true)
+					self.cooldown:SetSwipeColor(0, 0, 0, 0.8)
+				end
+				if self.icon then
+					self.icon:SetAllPoints()
+				end
+			</OnLoad>
+			<OnShow>
+				if self.Arrow then
+					self.Arrow:SetShown(false)
+				end
+			</OnShow>
+			<PostClick>
+				TrinketMenu.MenuTrinket_OnClick(self, button, down)
+			</PostClick>
+			<OnEnter>
+				TrinketMenu.MenuTrinketTooltip(self)
+			</OnEnter>
+			<OnLeave>
+				TrinketMenu.ClearTooltip()
+			</OnLeave>
+		</Scripts>
+	</CheckButton>
 	<!-- Cooldown time text template -->
 	<Frame name = "TrinketMenuTimeTemplate" enableMouse = "false" virtual = "true">
 		<Size>
@@ -159,6 +172,7 @@
 						end
 						self:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonUp")
 						if self.cooldown then
+							self.cooldown:SetHideCountdownNumbers(true)
 							self.cooldown:SetSwipeColor(0, 0, 0, 0.8)
 						end
 						if self.icon then
@@ -187,6 +201,7 @@
 						end
 						self:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonUp")
 						if self.cooldown then
+							self.cooldown:SetHideCountdownNumbers(true)
 							self.cooldown:SetSwipeColor(0, 0, 0, 0.8)
 						end
 						if self.icon then

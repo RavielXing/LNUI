@@ -8,7 +8,7 @@
 ## Notes-zhCN: 三鹿李的物品信息显示插件
 ## Notes-zhTW: 
 ## Author: Sanluli36li (Olddruid@CN-Galakrond)
-## Version: 2.3.1
+## Version: 2.3.4-bugfix2
 ## SavedVariables: ItemInfoOverlayDB
 ## X-Curse-Project-ID: 1229101
 

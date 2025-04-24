@@ -4,7 +4,6 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備比較評分
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Pawn\Textures\PawnLogo
-## DefaultState: Disabled
 ## Version: 2.10.13
 ## Notes: Pawn helps you compare items and find upgrades.
 ## OptionalDependencies: Ace3, ArkInventoryRules, AtlasLoot, EQCompare, EquipCompare, LinkWrangler, MobInfo2, MultiTips, Outfitter

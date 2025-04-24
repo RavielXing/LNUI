@@ -6,7 +6,7 @@ CVar:SetScript("OnEvent", function()
     SetCVar("statusText",1)                                       --显示状态数值（上载具后载具两边的血量+蓝量 数值），0：只在鼠标移到上方时显示状态数字      1：永远显示 (注：7.0开始载具蓝量不能显示，是游戏的问题)
     SetCVar("screenshotQuality",10)                               --截图品质(10最高) 
     SetCVar("screenshotFormat", "jpg")                             --截图格式，tga或jpg 
-    SetCVar("weatherDensity",3)                                   --天气效果 1-3表示效果，0是关闭 
+    -- SetCVar("weatherDensity",3)                                   --天气效果 1-3表示效果，0是关闭 
     SetCVar("cameraTerrainTilt",0)                                --镜头跟随地形，爬坡时往上，下坡时往下     1:开启      0:关闭
     SetCVar("minimapTrackingShowAll",1) --追踪任务目标数据
     SetCVar("UberTooltips", 1)     -- 鼠标提示显示技能说明					启用：1		禁用：0

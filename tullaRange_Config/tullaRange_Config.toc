@@ -8,6 +8,5 @@
 ## Notes: tullaRange's configuration interface
 ## Dependencies: tullaRange
 ## LoadOnDemand: 1
-
 localization\localization.xml
 ui.lua

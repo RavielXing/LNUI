@@ -6,8 +6,10 @@
 ## IconTexture: Interface\AddOns\PlateColor\texture\pc
 ## Notes: /PC open the settings interface
 ## Author: CN-无尽之海-简繁丶
+## Category: NamePlates
+## Category-zhCN: 姓名版
 ## SavedVariables: PlateColorDB
-## Version: 20250423
+## Version: 20250424
 
 DB\XML.xml
 Locales\XML.xml

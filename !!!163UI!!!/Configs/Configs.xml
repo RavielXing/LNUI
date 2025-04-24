@@ -82,6 +82,7 @@
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
     <Include file="..\..\CooldownDone\CfgCooldownDone.lua"/>
     <Include file="..\..\PatronOffers\CfgPatronOffers.lua"/>
+    <Include file="..\..\TeleportAnnouncer\CfgTeleportAnnouncer.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

@@ -29,11 +29,11 @@ function U1CT_PlayBanner(enter)
         banner = CombatTimerEnterBanner
         CombatTimerLeaveBanner:Hide()
         title = U1GetCfgValue(addon, "enter_anim/title", true) or ""
-        label = U1GetCfgValue(addon, "enter_anim/label", true) or LOCALE_zhCN and "战斗开始" or "戰鬥開始"
+        label = U1GetCfgValue(addon, "enter_anim/label", true) or LOCALE_zhCN and "进入战斗" or "進入戰鬥"
     else
         banner = CombatTimerLeaveBanner
         CombatTimerEnterBanner:Hide()
-        title = U1GetCfgValue(addon, "leave_anim/title", true) or LOCALE_zhCN and "战斗结束" or "戰鬥結束"
+        title = U1GetCfgValue(addon, "leave_anim/title", true) or LOCALE_zhCN and "离开战斗" or "離開戰鬥"
     end
 
     banner:Show()

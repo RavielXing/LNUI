@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20250419" and now <= "20250425" then
+        if now >= "20250423" and now <= "20250429" then
             local greetings = {
                 {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}, {"老农插件中心-新增“插件指南”，全网最详细的老农整合包插件指南视频。由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作。"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20250419 + 1
+                local day = tonumber(now) - 20250423 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

@@ -30,7 +30,7 @@ end
 
 local function GetParentZone(uiMapID)
 	if uiMapID then
-		local zone = MapUtil.GetMapParentInfo(uiMapID, Enum.UIMapType.Zone, true)
+		local zone = MapUtil.GetMapParentInfo(uiMapID, Enum.UIMapType.Zone, uiMapID ~= 2346 and true or false)
 		if zone then
 			return zone.mapID
 		end

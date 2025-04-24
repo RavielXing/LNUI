@@ -1,12 +1,39 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r");
 -- 新增图片代码 --
-local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
-logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
-logo:SetSize(220, 220)
-logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+-- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+-- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+-- logo:SetSize(220, 220)
+-- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年4月24日更新内容][299版]：|r
+1.背包增强插件(Baganator)升级到676
+2.源生血条增强(PlateColor)升级到20250424
+3.拍卖小助手(Auctionator)升级到274
+4.背包增强插件(Baganator)升级到677
+5.团队报警(DBM-Core)升级到11.1.17
+6.DBM五人副本模块(DBM-Dungeons)升级到197
+7.多米诺动作条(Dominos)升级到11.1.4
+8.地图全笔记(HandyNotes_MapNotes)升级到2.8.0
+9.背包物品同步(Syndicator)升级到190
+10.属性溢出提示(TrueStatValues)升级到1.4.10
+11.技能超距提示(tullaRange)升级到11.1.0
+12.装备装等观察(ItemInfoOverlay)升级到2.3.4：可自定义装等颜色
+13.宠物战队(Rematch)升级到5.2.8
+14.老农小功能集(LNui)升级到20250423
+15.饰品管理(TrinketMenu)升级到11.1.5
+16.缓解卡动作条(TalentTreeTweaks)升级到1.12.39
+17.游戏界面移动(BlizzMove)升级到3.6.16
+18.大米路线规划(MythicDungeonTools)升级到5.4.1
+19.装备升級提示(ItemUpgradeTip)升级到3.7.0
+20.邮箱增强(Postal)升级到4.2.7
+21.快速标记助手(SimpleRaidTargetIcons)升级到2.3.2
+22.传送菜单(TeleportMenu)升级到10.5
+23.角色进度查询(SavedInstances)升级到11.1.2
+24.队友技能监控(omnicd)升级到2.8.19
+25.CD就绪(CooldownDone)升级到1.3.1
 
 |cff19CCF9[2025年4月21日更新内容][298版]：|r
 1.Hekili输出助手(Hekili)升级到11.1.0-1.0.24c
@@ -34,7 +61,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 6.背包增强插件(Baganator)升级到675
 7.装备装等观察(ItemInfoOverlay)升级到2.2.8
 8.背包物品同步(Syndicator)升级到189
-9.属性溢出提示(TrueStatValues)升级到1.4.99
+9.属性溢出提示(TrueStatValues)升级到1.4.9
 10.WA(WeakAuras)升级到5.19.8
 11.幻化装备提示(CanIMogIt)升级到2.6.1
 12.大脚工匠(BFCraftsman)升级到r9

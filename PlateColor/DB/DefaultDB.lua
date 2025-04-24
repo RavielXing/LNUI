@@ -21,6 +21,7 @@ ns.PlateColorDB = {
 	hideFlags = false,			--隐藏精英标志
 	petScale = true,			--宠物血条缩小
 	arrow = true,				--右侧箭头指示器
+	healthBarArrow = false,		--血条内箭头指示器,lnui
 	focusTexture = true,		--焦点斜线材质
 	mGlow = true,				--鼠标指向边框变色
 	classIcon = false,			--显示职业图标

@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_13
 ## DefaultState: Disabled
-## Version: 11.0.0
+## Version: 11.1.5
 ## Author: Gello, Resike
 ## Notes: Addon to manage trinkets.
 ## SavedVariables: TrinketMenuOptions
@@ -20,4 +20,3 @@ TrinketMenuOpt.lua
 TrinketMenuOpt.xml
 TrinketMenuQueue.lua
 TrinketMenuQueue.xml
-

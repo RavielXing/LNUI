@@ -97,16 +97,6 @@ U1RegisterAddon("LNui", {
     },
 
 {
-    var = "TeleportAnnouncer",
-    text = LOCALE_zhCN and "传送门通报" or "傳送門通報",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`使用传送法术时，自动在队伍频道通报目的地。" or "說明`使用傳送法術時，自動在隊伍頻道通報目的地。",
-},
-
-{
     var = "AddonProfilerToggle",
     text = LOCALE_zhCN and "修复11.1后掉帧问题" or "修復11.1後掉幀問題",
     default = true,

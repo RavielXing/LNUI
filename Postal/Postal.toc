@@ -4,10 +4,10 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 郵箱增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
-## Version: v4.2.6
-## X-Build: 646
-## X-ReleaseDate: 2025-04-09T14:35:08Z
-## X-Revision: 646
+## Version: v4.2.7
+## X-Build: 648
+## X-ReleaseDate: 2025-04-23T13:34:44Z
+## X-Revision: 648
 ## Author: Xinhuan
 ## X-Credits: Ammo, Rabbit, Grennon, Mikk, oscarucb, Jonny aka The_Original_Manbot
 ## X-Category: Mail
