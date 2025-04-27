@@ -57,7 +57,7 @@ function Addon:GetDBDefaults()
                     -- what font to use (an actual path)
                     fontFace = STANDARD_TEXT_FONT,
                     -- the default font size
-                    fontSize = 16,-- lnui
+                    fontSize = 16,--lnui
                     -- font outline settings (NONE, OUTLINE, THICKOUTLINE, MONOCHROME)
                     fontOutline = 'OUTLINE',
                     -- font shadow color and offsets

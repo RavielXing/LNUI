@@ -1,4 +1,17 @@
-﻿
+﻿-- Pawn by Vger-Azjol-Nerub
+-- www.vgermods.com
+-- © 2006-2025 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
+-- See Readme.htm for more information.
+--
+-- User interface code
+------------------------------------------------------------
+
+
+
+------------------------------------------------------------
+-- Globals
+------------------------------------------------------------
+
 PawnUICurrentScale = nil
 PawnUICurrentTabNumber = nil
 PawnUICurrentListIndex = 0
@@ -153,7 +166,8 @@ function PawnUI_AddInventoryTotalsToTooltip(Tooltip, Unit)
 			PawnAddValuesToTooltip(Tooltip, ItemValues, nil, nil, nil, nil, true)
 		end
 	end
-
+	-- Add average item level information to the inspect window.  (It's not necessary for the current player's
+	-- character sheet because that's part of the default UI now.)
 	if AverageItemLevel and AverageItemLevel > 0 and Unit ~= "player" then
 		if PawnCommon.AlignNumbersRight then
 			Tooltip:AddDoubleLine(PawnLocal.AverageItemLevelIgnoringRarityTooltipLine,  AverageItemLevel, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB, VgerCore.Color.OrangeR, VgerCore.Color.OrangeG, VgerCore.Color.OrangeB)
@@ -196,7 +210,9 @@ function PawnUI_HookArtifactUI()
 end
 
 function PawnUI_HookEncounterJournal()
-
+	-- aka the Adventure Guide
+	-- (This wouldn't be necessary if you hooked GameTooltip.ProcessInfo instead, but you can't do that until you go through and
+	-- disable all of the old GameTooltip.Set__ methods on Dragonflight because otherwise you'd do double the work!)
 	if EncounterJournal_SetTooltipWithCompare then
 		hooksecurefunc("EncounterJournal_SetTooltipWithCompare", function(Tooltip, ItemLink)
 			if Tooltip ~= GameTooltip then return end
@@ -251,6 +267,8 @@ function PawnUIFrame_ScaleSelector_Refresh()
 
 	PawnUIScaleSelectorScrollContent:SetHeight(PawnUIScaleLineHeight + PawnUIScaleLineHeight * PawnUITotalScaleLines + PawnUIScaleSelectorPaddingBottom)
 
+	-- If the scale that they previously selected isn't in the list, or they didn't have a previously-selected
+	-- scale, just select the first visible one, or the first one if there's no visible scale.
 	PawnUICurrentScale = NewSelectedScale or FirstScale or PawnLocal.NoScale
 	PawnUI_HighlightCurrentScale()
 
@@ -2403,6 +2421,9 @@ function PawnUI_LootUpgradeAdvisor_OnClick(self)
 end
 
 function PawnUI_LootHistoryFrame_UpdateItemFrame(self, ItemFrame, ...)
+	-- Figure out what item we're rolling for.  It's possible that we won't have an item link or item data yet; if that's true
+	-- then the loot roll window should get an update when the item information is available and this should thus be
+	-- called again later.
 	local RollID, ItemLink = C_LootHistory.GetItem(ItemFrame.itemIdx)
 	if ItemLink == nil then return end
 
@@ -2443,10 +2464,18 @@ function PawnUI_LootWonAlertFrame_SetUp(self, ItemLink, ...)
 	end
 end
 
+------------------------------------------------------------
+-- Quest Advisor
+------------------------------------------------------------
+
+-- When quest info is displayed, call other quest info hook functions as appropriate.
 function PawnUI_OnQuestInfo_Display(template)
 	if not PawnCommon or not PawnPlayerFullName then return end
 	VgerCore.Assert(QuestInfoFrame, "QuestInfoFrame should exist by the time that PawnUI_OnQuestInfo_Display is called.")
 
+	-- There are a variety of QUEST_TEMPLATE_* tables in QuestInfo.lua.  Instead of hooking QuestInfo_ShowRewards directly,
+	-- wait until after QuestInfo_Display is finished, and then call our QuestInfo_ShowRewards hook if QuestInfo_ShowRewards
+	-- was ever called.  (I don't remember why...)
 	local i = 1
 	while template.elements[i] do
 		if template.elements[i] == QuestInfo_ShowRewards then PawnUI_OnQuestInfo_ShowRewards() return end
@@ -2497,6 +2526,8 @@ function PawnUI_OnQuestInfo_ShowRewards()
 	local QuestRewards = { }
 	local Tooltip = _G[PawnPrivateTooltipName]
 	for i = 1, StaticRewards do
+		-- BUG: In 9.0, the "get the item link for a quest reward" functions return incorrect data for some Shadowlands quests, so
+		-- we work around this by calling the "show this quest reward on a tooltip" method and then getting the item link from THAT, which is correct.
 		Tooltip[SetQuestRewardFunctionName](Tooltip, "reward", i)
 		local _, ItemLink = Tooltip:GetItem()
 		local Item = PawnGetItemData(ItemLink)
@@ -2505,6 +2536,10 @@ function PawnUI_OnQuestInfo_ShowRewards()
 			local _, _, _, _, Usable = GetRewardInfoFunction(i)
 			tinsert(QuestRewards, { ["Item"] = Item, ["RewardType"] = "reward", ["Usable"] = Usable, ["Index"] = i + RewardChoices })
 		else
+			--VgerCore.Fail("Pawn can't display upgrade information because the server hasn't given us item stats for fixed rewards yet.")
+			-- TODO: Queue this up and retry these calculations later...
+			-- Important: Don't bail out if we didn't get stats for a static reward! You could, for example, get an item and a deprecated artifact power
+			-- item with no stats, and we want to make sure that the item that DOES have stats still shows up.
 		end
 	end
 	for i = 1, RewardChoices do
@@ -2559,6 +2594,10 @@ function PawnUI_OnQuestInfo_ShowRewards()
 	end
 end
 
+------------------------------------------------------------
+-- Interface Options
+------------------------------------------------------------
+
 function PawnInterfaceOptionsFrame_OnLoad()
 	if Settings and Settings.RegisterCanvasLayoutCategory then
 		local Category = Settings.RegisterCanvasLayoutCategory(PawnInterfaceOptionsFrame, "Pawn")
@@ -2569,10 +2608,18 @@ function PawnInterfaceOptionsFrame_OnLoad()
 	end
 end
 
+------------------------------------------------------------
+-- Other Pawn UI methods
+------------------------------------------------------------
+
+-- Causes a Button to respond to both left and right clicks.
+-- Usage: <OnLoad function="PawnUIRegisterRightClickOnLoad" />
 function PawnUIRegisterRightClickOnLoad(self)
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 end
 
+-- Create the tab strip under the Pawn UI.
+-- We need to do this in Lua because there's no tab template that exists in every version of the game.
 function PawnUICreateTabs()
 	local TabCount = #PawnUITabList
 	local TabTemplate
@@ -2628,6 +2675,9 @@ function PawnUISwitchToTab(Tab)
 	local ReloadingSameTab = (TabNumber == PawnUICurrentTabNumber)
 	PawnUICurrentTabNumber = TabNumber
 
+	-- Show/hide the scale selector as appropriate.
+	-- (This also gets called when turning Automatic mode on or off, so we need to still re-run this even
+	-- if the tab doesn't change.)
 	if PawnUIFrameNeedsScaleSelector[PawnUICurrentTabNumber] then
 		if PawnOptions.AutoSelectScales then
 			PawnUIScaleSelectorAuto:Show()
@@ -2667,6 +2717,8 @@ function PawnUIUpdateHeader()
 	PawnUIHeader:SetText(format(PawnUIHeaders[PawnUICurrentTabNumber], ColoredName))
 end
 
+-- Switches to a tab and shows the Pawn UI if not already visible.
+-- If Toggle is true, close the Pawn UI if it was already visible on that page.
 function PawnUIShowTab(Tab, Toggle)
 	if not PawnUIFrame:IsShown() then
 		PawnUIShow()
@@ -2683,6 +2735,7 @@ function PawnUIShowTab(Tab, Toggle)
 	end
 end
 
+-- Makes sure that all first-open initialization has been performed.
 function PawnUI_EnsureLoaded()
 	if not PawnUIOpenedYet then
 		PawnUIOpenedYet = true
@@ -2690,6 +2743,8 @@ function PawnUI_EnsureLoaded()
 		PawnUIFrame_ScaleSelector_Refresh()
 		PawnUIFrame_ShowScaleCheck_Label:SetText(format(PawnUIFrame_ShowScaleCheck_Label_Text, UnitName("player")))
 		if StandardGemsUnavailable then
+			-- WoW Classic Era doesn't have gems.
+			-- Timerunning season 1 (Mists of Pandaria Remix) didn't use standard gems, though future seasons may.
 			PawnUIFrameTab4:Hide()
 			PawnUIFrame_IgnoreGemsWhileLevelingCheck:Hide()
 			PawnUIFrame_ShowSocketingAdvisorCheck:Hide()
@@ -2709,6 +2764,11 @@ function PawnUI_EnsureLoaded()
 	end
 end
 
+-- Shows a tooltip for a given control if available.
+-- The tooltip used will be the string with the name of the control plus "_Tooltip" on the end.
+-- The title of the tooltip will be the text on a control with the same name plus "_Label" on the
+-- end if available, or otherwise the actual text on the control if there is any.  If the tooltip text
+-- OR title is missing, no tooltip is displayed.
 function PawnUIFrame_TooltipOn(self)
 	local TooltipText = getglobal(self:GetName() .. "_Tooltip")
 	if TooltipText then
@@ -2736,15 +2796,26 @@ function PawnUIFrame_TooltipOff()
 	GameTooltip:Hide()
 end
 
+------------------------------------------------------------
+-- PawnUIStringDialog methods
+------------------------------------------------------------
+
+-- Shows a dialog containing given prompt text, asking the user for a string.
+-- Calls OKCallbackFunction with the typed string as the only input if the user clicked OK.
+-- Calls CancelCallbackFunction if the user clicked Cancel.
 function PawnUIGetString(Prompt, DefaultValue, OKCallbackFunction, CancelCallbackFunction, IsMultiLine)
 	PawnUIGetStringCore(Prompt, DefaultValue, true, OKCallbackFunction, CancelCallbackFunction, IsMultiLine)
 end
 
+-- Shows a dialog with a copyable string.
+-- Calls CallbackFunction when the user closes the dialog.
+-- Note: Successfully tested with strings of about 900 characters.
 function PawnUIShowCopyableString(Prompt, Value, CallbackFunction, IsMultiLine)
 	PawnUIGetStringCore(Prompt, Value, false, CallbackFunction, nil, IsMultiLine)
 	PawnUIStringDialog.TextBox:HighlightText()
 end
 
+-- Core function called by PawnUIGetString.
 function PawnUIGetStringCore(Prompt, DefaultValue, Cancelable, OKCallbackFunction, CancelCallbackFunction, IsMultiLine)
 	if PawnUIStringDialog and PawnUIStringDialog:IsVisible() then
 		PawnUIStringDialog_CancelButton_OnClick()
@@ -2774,6 +2845,7 @@ function PawnUIGetStringCore(Prompt, DefaultValue, Cancelable, OKCallbackFunctio
 	PawnUIStringDialog.TextBox:SetFocus()
 end
 
+-- Cancels the string dialog if it's open.
 function PawnUIGetStringCancel()
 	if not PawnUIStringDialog or not PawnUIStringDialog:IsVisible() then return end
 	PawnUIStringDialog_CancelButton_OnClick()
@@ -2798,4 +2870,8 @@ function PawnUIStringDialog_TextBox_OnTextChanged()
 	end
 end
 
+
+------------------------------------------------------------
+
+-- Initialize the quest advisor.
 hooksecurefunc("QuestInfo_Display", PawnUI_OnQuestInfo_Display)

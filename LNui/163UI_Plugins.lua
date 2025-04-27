@@ -16,6 +16,7 @@ end
 --[[------------------------------------------------------------
 双击空格跳过动画
 ---------------------------------------------------------------]]
+U1PLUG["shuangjikongge"] = function()
 do
     local _f = CreateFrame("Frame")
     _f:SetFrameStrata("LOW")
@@ -42,7 +43,7 @@ do
                 local options = C_GossipInfo.GetOptions()
                 if #options == 1 then
                     self._count = (self._count or 0) + 1
-                    if self._count <= 2 then U1Message(LOCALE_zhCN and "你通过双击空格选择了唯一对话选项,这个小功能暂时没有开关" or "你通過雙擊空格選擇了唯一對話選項,這個小功能暫時沒有開關") end
+                    if self._count <= 2 then U1Message(LOCALE_zhCN and "你通过双击空格选择了唯一对话选项。" or "你通過雙擊空格選擇了唯一對話選項。") end
                     C_GossipInfo.SelectOption(options[1].gossipOptionID)
                 end
             end
@@ -63,6 +64,7 @@ do
             if TalkingHeadFrame then TalkingHeadFrame:RegisterEvent("TALKINGHEAD_REQUESTED"); else UIParent:RegisterEvent("TALKINGHEAD_REQUESTED"); end
         end
     end
+end
 end
 
 --[[------------------------------------------------------------

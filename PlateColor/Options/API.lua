@@ -2,7 +2,11 @@ local addonName,ns = ...
 local myVersion = C_AddOns.GetAddOnMetadata(addonName,"Version")
 local prefix = C_ChatInfo.RegisterAddonMessagePrefix(addonName)
 local MaxVersion = 21000000
-ns.fonts = STANDARD_TEXT_FONT--"Fonts\\ARKai_T.ttf"
+if GetLocale() == "zhCN" or GetLocale() == "zhTW" then
+	ns.fonts = "Fonts\\ARKai_T.ttf"
+else
+	ns.fonts = STANDARD_TEXT_FONT
+end
 
 --检查本地化
 ns.L = ns.L or {}

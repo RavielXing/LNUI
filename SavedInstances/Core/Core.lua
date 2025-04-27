@@ -212,19 +212,15 @@ SI.defaultDB = {
   -- item: linkstring or nil
 
   -- MythicKey
-  -- name: string
   -- ResetTime: expiry
   -- mapID: int
   -- level: int
-  -- color: string
   -- link: string
 
   -- TimewornMythicKey
-  -- name: string
   -- ResetTime: expiry
   -- mapID: int
   -- level: int
-  -- color: string
   -- link: string
 
   -- MythicKeyBest
@@ -2517,7 +2513,7 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   --[==[@debug@
-  if versionString == "11.1.2" then
+  if versionString == "11.1.3" then
     versionString = "Dev"
   end
   --@end-debug@]==]
@@ -3820,14 +3816,18 @@ function SI:ShowTooltip(anchorframe)
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.MythicKey and t.MythicKey.link then
         local col = columns[toon .. 1]
-        local name
-        if SI.db.Tooltip.AbbreviateKeystone then
-          name = SI.KeystoneAbbrev[t.MythicKey.mapID] or t.MythicKey.name
+        local mapName = C_ChallengeMode.GetMapUIInfo(t.MythicKey.mapID)
+        if mapName then
+          local name = SI.db.Tooltip.AbbreviateKeystone and SI.KeystoneAbbrev[t.MythicKey.mapID] or mapName
+          local color = C_ChallengeMode.GetKeystoneLevelRarityColor(t.MythicKey.level) or WHITE_FONT_COLOR
+          local text = color:WrapTextInColorCode(name .. " (" .. t.MythicKey.level .. ")")
+          tooltip:SetCell(show, col, text, "CENTER", maxcol)
+          tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.MythicKey.link)
         else
-          name = t.MythicKey.name
+          -- might be caused by corrupted keystone parsing
+          tooltip:SetCell(show, col, t.MythicKey.link, "CENTER", maxcol)
+          tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.MythicKey.link)
         end
-        tooltip:SetCell(show, col, "|c" .. t.MythicKey.color .. name .. " (" .. t.MythicKey.level .. ")" .. FONTEND, "CENTER", maxcol)
-        tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.MythicKey.link)
       end
     end
   end
@@ -3852,14 +3852,18 @@ function SI:ShowTooltip(anchorframe)
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.TimewornMythicKey and t.TimewornMythicKey.link then
         local col = columns[toon .. 1]
-        local name
-        if SI.db.Tooltip.AbbreviateKeystone then
-          name = SI.KeystoneAbbrev[t.TimewornMythicKey.mapID] or t.TimewornMythicKey.name
+        local mapName = C_ChallengeMode.GetMapUIInfo(t.TimewornMythicKey.mapID)
+        if mapName then
+          local name = SI.db.Tooltip.AbbreviateKeystone and SI.KeystoneAbbrev[t.TimewornMythicKey.mapID] or mapName
+          local color = C_ChallengeMode.GetKeystoneLevelRarityColor(t.TimewornMythicKey.level) or WHITE_FONT_COLOR
+          local text = color:WrapTextInColorCode(name .. " (" .. t.TimewornMythicKey.level .. ")")
+          tooltip:SetCell(show, col, text, "CENTER", maxcol)
+          tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.TimewornMythicKey.link)
         else
-          name = t.TimewornMythicKey.name
+          -- might be caused by corrupted keystone parsing
+          tooltip:SetCell(show, col, t.TimewornMythicKey.link, "CENTER", maxcol)
+          tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.TimewornMythicKey.link)
         end
-        tooltip:SetCell(show, col, "|c" .. t.TimewornMythicKey.color .. name .. " (" .. t.TimewornMythicKey.level .. ")" .. FONTEND, "CENTER", maxcol)
-        tooltip:SetCellScript(show, col, "OnMouseDown", ChatLink, t.TimewornMythicKey.link)
       end
     end
   end

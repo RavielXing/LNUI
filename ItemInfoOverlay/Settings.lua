@@ -207,7 +207,7 @@ local settings = {
             tooltip = L["itemInfoOverlay.itemLevel.color.tooltip"],
             key = "itemInfoOverlay.itemLevel.color",
             newFeature = true,
-            default = 2,
+            default = 1,--lnui
             options = {
                 L["itemInfoOverlay.itemLevel.color.customColor"],
                 L["itemInfoOverlay.itemLevel.color.itemQuality"]
@@ -225,7 +225,7 @@ local settings = {
                     name = L["itemInfoOverlay.itemLevel.color.custom.title"],
                     key = "itemInfoOverlay.itemLevel.color.custom",
                     newFeature = true,
-                    default = "#ffffff",
+                    default = "#ffd100",--lnui
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,

@@ -1,4 +1,4 @@
-﻿## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][物品]|r Pawn
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 装备比较评分
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備比較評分
@@ -17,6 +17,13 @@ VgerCore\VgerCore.lua
 
 Core.lua
 Localization.lua
+Localization.deDE.lua
+Localization.es.lua
+Localization.frFR.lua
+Localization.itIT.lua
+Localization.koKR.lua
+Localization.ptBR.lua
+Localization.ruRU.lua
 Localization.zhCN.lua
 Localization.zhTW.lua
 UIStrings.lua

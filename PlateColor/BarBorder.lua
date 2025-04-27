@@ -2,12 +2,11 @@
 
 local function CreateShadow(f)
 	if shadow then return end
-	local color = RAID_CLASS_COLORS[select(2, UnitClass("player"))]
 	local shadow = CreateFrame("Frame", nil, f, "BackdropTemplate")
-	shadow:SetFrameLevel(0)
+	shadow:SetFrameLevel(5)--源生边框是3
 	shadow:SetFrameStrata(f:GetFrameStrata())
-	shadow:SetPoint("TOPLEFT", -4, 4)
-	shadow:SetPoint("BOTTOMRIGHT", 4, -4)
+	shadow:SetPoint("TOPLEFT", -3, 3)
+	shadow:SetPoint("BOTTOMRIGHT", 3, -3)
 	shadow:SetBackdrop{edgeFile = 'Interface\\Buttons\\WHITE8x8',edgeSize = 2}--lnui
 	shadow:SetBackdropBorderColor(0, 1, 1, 1)
 	shadow:Hide()

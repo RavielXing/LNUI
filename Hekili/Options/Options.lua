@@ -10,13 +10,9 @@ local state = Hekili.State
 
 local format, lower, match = string.format, string.lower, string.match
 local insert, remove, sort, wipe = table.insert, table.remove, table.sort, table.wipe
-
-local UnitBuff, UnitDebuff = ns.UnitBuff, ns.UnitDebuff
-
+local UnitBuff, UnitDebuff, SkeletonHandler = ns.UnitBuff, ns.UnitDebuff, ns.SkeletonHandler
 local callHook = ns.callHook
-
 local SpaceOut = ns.SpaceOut
-
 local formatKey, orderedPairs, tableCopy, GetItemInfo, RangeType = ns.formatKey, ns.orderedPairs, ns.tableCopy, ns.CachedGetItemInfo, ns.RangeType
 
 -- Atlas/Textures
@@ -37,38 +33,9 @@ local BlizzBlue = "|cFF00B4FF"
 local Bullet = AtlasToString( "characterupdate_arrow-bullet-point" )
 local ClassColor = C_ClassColor.GetClassColor( class.file )
 
-local IsPassiveSpell = C_Spell.IsSpellPassive or _G.IsPassiveSpell
-local IsHarmfulSpell = C_Spell.IsSpellHarmful or _G.IsHarmfulSpell
-local IsHelpfulSpell = C_Spell.IsSpellHelpful or _G.IsHelpfulSpell
-local IsPressHoldReleaseSpell = C_Spell.IsPressHoldReleaseSpell or _G.IsPressHoldReleaseSpell
-
-local GetNumSpellTabs = C_SpellBook.GetNumSpellBookSkillLines
-
-local GetSpellTabInfo = function(index)
-    local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(index)
-    if skillLineInfo then
-        return	skillLineInfo.name,
-                skillLineInfo.iconID,
-                skillLineInfo.itemIndexOffset,
-                skillLineInfo.numSpellBookItems,
-                skillLineInfo.isGuild,
-                skillLineInfo.offSpecID,
-                skillLineInfo.shouldHide,
-                skillLineInfo.specID
-    end
-end
-
 local GetSpellInfo = ns.GetUnpackedSpellInfo
 
 local GetSpellDescription = C_Spell.GetSpellDescription
-
-local GetSpellCharges = function(spellID)
-    local spellChargeInfo = C_Spell.GetSpellCharges(spellID)
-    if spellChargeInfo then
-        return spellChargeInfo.currentCharges, spellChargeInfo.maxCharges, spellChargeInfo.cooldownStartTime, spellChargeInfo.cooldownDuration, spellChargeInfo.chargeModRate
-    end
-end
-
 
 -- One Time Fixes
 local oneTimeFixes = {
@@ -155,7 +122,6 @@ local oneTimeFixes = {
     end,
 }
 
-
 function Hekili:RunOneTimeFixes()
     local profile = Hekili.DB.profile
     if not profile then return end
@@ -171,6 +137,20 @@ function Hekili:RunOneTimeFixes()
                 profile.runOnce[ k ] = nil
             end
         end
+    end
+end
+
+function Hekili:LoadOptionModules()
+    local modules = {
+        "DevTools",
+        "ChatCommands",
+        -- "ControlBar",
+        -- "Displays",
+        -- etc.
+    }
+
+    for _, m in ipairs( modules ) do
+        require( "Hekili.Options." .. m )
     end
 end
 
@@ -208,6 +188,9 @@ local displayTemplate = {
 
         elvuiCooldown = false,
 
+        --[[ font = ElvUI and 'PT Sans Narrow' or 'Arial Narrow',
+        fontSize = 12,
+        fontStyle = "OUTLINE" ]]
     },
 
     visibility = {
@@ -382,7 +365,6 @@ local displayTemplate = {
 
 }
 
-
 local actionTemplate = {
     action = "heart_essence",
     enabled = true,
@@ -435,7 +417,6 @@ local actionTemplate = {
     sec = "1",
 }
 
-
 local packTemplate = {
     spec = 0,
     builtIn = false,
@@ -465,7 +446,6 @@ local packTemplate = {
 }
 
 local specTemplate = ns.specTemplate
-
 
 do
     local defaults
@@ -743,7 +723,6 @@ do
         return defaults
     end
 end
-
 
 do
     local shareDB = {
@@ -1467,6 +1446,45 @@ return "位置" end,
                                 order = 10,
 
                                 args = {
+                                    --[[
+                                    relativeTo = {
+                                        type = "select",
+                                        name = "锚定到",
+                                        values = {
+                                            SCREEN = "屏幕",
+                                            PERSONAL = "角色资源条",
+                                            CUSTOM = "自定义"
+                                        },
+                                        order = 1,
+                                        width = 1.49,
+                                    },
+
+                                    customFrame = {
+                                        type = "input",
+                                        name = "自定义框架",
+                                        desc = "指定该自定义锚定位置框架的名称。\n" ..
+                                                "如果框架不存在，则不会显示。",
+                                        order = 1.1,
+                                        width = 1.49,
+                                        hidden = function() return data.relativeTo ~= "CUSTOM" end,
+                                    },
+
+                                    setParent = {
+                                        type = "toggle",
+                                        name = "设置父对象为锚点",
+                                        desc = "如果勾选，则会在显示或隐藏锚点时同步显示隐藏。",
+                                        order = 3.9,
+                                        width = 1.49,
+                                        hidden = function() return data.relativeTo == "SCREEN" end,
+                                    },
+
+                                    preXY = {
+                                        type = "description",
+                                        name = " ",
+                                        width = "full",
+                                        order = 97
+                                    }, ]]
+
                                     x = {
                                         type = "range",
                                         name = "X",
@@ -3642,7 +3660,6 @@ break end
     end
 end
 
-
 do
     local impControl = {
         name = "",
@@ -3807,14 +3824,12 @@ do
     end
 end
 
-
 local snapshots = {
     snaps = {},
     empty = {},
 
     selected = 0
 }
-
 
 local config = {
     qsDisplay = 99999,
@@ -3837,7 +3852,6 @@ local config = {
     adding = {},
 }
 
-
 local specs = {}
 local activeSpec
 
@@ -3853,7 +3867,6 @@ end
 local function GetCurrentSpecList()
     return specs
 end
-
 
 do
     local packs = {}
@@ -3871,14 +3884,12 @@ do
         importStage = 0
     }
 
-
     function Hekili:GetPackShareOption( info )
         local n = #info
         local option = info[ n ]
 
         return shareDB[ option ]
     end
-
 
     function Hekili:SetPackShareOption( info, val, v2, v3, v4 )
         local n = #info
@@ -3894,7 +3905,6 @@ do
             shareDB.export = ""
         end
     end
-
 
     function Hekili:SetSpecOption( info, val )
         local n = #info
@@ -3919,7 +3929,6 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
         Hekili:UpdateDamageDetectionForCLEU()
     end
 
-
     function Hekili:GetSpecOption( info )
         local n = #info
         local spec, option = info[1], info[n]
@@ -3940,13 +3949,11 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
         return self.DB.profile.specs[ spec ][ option ]
     end
 
-
     function Hekili:SetSpecPref( info, val )
     end
 
     function Hekili:GetSpecPref( info )
     end
-
 
     function Hekili:SetAbilityOption( info, val )
         local n = #info
@@ -3967,7 +3974,6 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
         return self.DB.profile.specs[ spec ].abilities[ ability ][ option ]
     end
 
-
     function Hekili:SetItemOption( info, val )
         local n = #info
         local item, option = info[2], info[n]
@@ -3986,7 +3992,6 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
 
         return self.DB.profile.specs[ spec ].items[ item ][ option ]
     end
-
 
     function Hekili:EmbedAbilityOption( db, key )
         db = db or self.Options
@@ -4141,8 +4146,6 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
         db.args.abilities.plugins.actions[ v ] = option
     end
 
-
-
     local testFrame = CreateFrame( "Frame" )
     testFrame.Texture = testFrame:CreateTexture()
 
@@ -4241,7 +4244,7 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
                         desc = "如果勾选，|cFFFFD100同时|r 启用了爆发单独显示 |cFFFFD100和|r 激活了爆发，插件将 |cFFFF0000不会|r 假设你的爆发技能完全处于冷却状态。\n\n" ..
                             "这可能有助于解决由于爆发单独显示框和其他显示框显示不同步，导致的技能推荐不同步的问题。" ..
                             "\n\n" ..
-                            "请查阅 |cFFFFD100快捷切换|r > |cFFFFD100爆发|r 了解 |cFFFFD100爆发：单独显示|r 的功能细节。",
+                            "请查阅 |cFFFFD100快捷开关|r > |cFFFFD100爆发|r 了解 |cFFFFD100爆发：单独显示|r 的功能细节。",
                         set = function()
                             self.DB.profile.specs[ state.spec.id ].noFeignedCooldown = not self.DB.profile.specs[ state.spec.id ].noFeignedCooldown
                         end,
@@ -4432,7 +4435,6 @@ found = true end
             db.args.abilities.plugins.actions[ v ] = option
         end
     end
-
 
     function Hekili:EmbedItemOption( db, item )
         db = db or self.Options
@@ -4662,294 +4664,6 @@ found = true end
     local ToggleCount = {}
     local tAbilities = {}
     local tItems = {}
-
-
-    local function BuildToggleList( options, specID, section, useName, description, extraOptions )
-        local db = options.args.toggles.plugins[ section ]
-        local e
-
-        local function tlEntry( key )
-            if db[ key ] then
-                v.hidden = nil
-                return db[ key ]
-            end
-            db[ key ] = {}
-            return db[ key ]
-        end
-
-        if db then
-            for k, v in pairs( db ) do
-                v.hidden = true
-            end
-        else
-            db = {}
-        end
-
-        local nToggles = ToggleCount[ specID ] or 0
-        nToggles = nToggles + 1
-
-        local hider = function()
-            return not config.expanded[ section ]
-        end
-
-        local settings = Hekili.DB.profile.specs[ specID ]
-
-        wipe( tAbilities )
-        for k, v in pairs( class.abilityList ) do
-            local a = class.abilities[ k ]
-            if a and a.id and ( a.id > 0 or a.id < -100 ) and a.id ~= 61304 and not a.item then
-                if settings.abilities[ k ].toggle == section or a.toggle == section and settings.abilities[ k ].toggle == 'default' then
-                    tAbilities[ k ] = class.abilityList[ k ] or v
-                end
-            end
-        end
-
-        e = tlEntry( section .. "Spacer" )
-        e.type = "description"
-        e.name = ""
-        e.order = nToggles
-        e.width = "full"
-
-        e = tlEntry( section .. "Expander" )
-        e.type = "execute"
-        e.name = ""
-        e.order = nToggles + 0.01
-        e.width = 0.15
-        e.image = function ()
-            if not config.expanded[ section ] then return "Interface\\AddOns\\Hekili\\Textures\\WhiteRight" end
-            return "Interface\\AddOns\\Hekili\\Textures\\WhiteDown"
-        end
-        e.imageWidth = 20
-        e.imageHeight = 20
-        e.func = function( info )
-            config.expanded[ section ] = not config.expanded[ section ]
-        end
-
-        if type( useName ) == "function" then
-            useName = useName()
-        end
-
-        e = tlEntry( section .. "Label" )
-        e.type = "description"
-        e.name = useName or section
-        e.order = nToggles + 0.02
-        e.width = 2.85
-        e.fontSize = "large"
-
-        if description then
-            e = tlEntry( section .. "Description" )
-            e.type = "description"
-            e.name = description
-            e.order = nToggles + 0.05
-            e.width = "full"
-            e.hidden = hider
-        else
-            if db[ section .. "Description" ] then db[ section .. "Description" ].hidden = true end
-        end
-
-        local count, offset = 0, 0
-
-        for ability, isMember in orderedPairs( tAbilities ) do
-            if isMember then
-                if count % 2 == 0 then
-                    e = tlEntry( section .. "LB" .. count )
-                    e.type = "description"
-                    e.name = ""
-                    e.order = nToggles + 0.1 + offset
-                    e.width = "full"
-                    e.hidden = hider
-
-                    offset = offset + 0.001
-                end
-
-                e = tlEntry( section .. "Remove" .. ability )
-                e.type = "execute"
-                e.name = ""
-                e.desc = function ()
-                    local a = class.abilities[ ability ]
-                    local desc
-                    if a then
-                        if a.item then desc = a.link or a.name
-                        else desc = class.abilityList[ a.key ] or a.name end
-                    end
-                    desc = desc or ability
-
-                    return "Remove " .. desc .. " from " .. ( useName or section ) .. " toggle."
-                end
-                e.image = RedX
-                e.imageHeight = 16
-                e.imageWidth = 16
-                e.order = nToggles + 0.1 + offset
-                e.width = 0.15
-                e.func = function ()
-                    settings.abilities[ ability ].toggle = 'none'
-                    -- e.hidden = true
-                    Hekili:EmbedSpecOptions()
-                end
-                e.hidden = hider
-
-                offset = offset + 0.001
-
-
-                e = tlEntry( section .. ability .. "Name" )
-                e.type = "description"
-                e.name = function ()
-                    local a = class.abilities[ ability ]
-                    if a then
-                        if a.item then return a.link or a.name end
-                        return class.abilityList[ a.key ] or a.name
-                    end
-                    return ability
-                end
-                e.order = nToggles + 0.1 + offset
-                e.fontSize = "medium"
-                e.width = 1.35
-                e.hidden = hider
-
-                offset = offset + 0.001
-
-                count = count + 1
-            end
-        end
-
-
-        e = tlEntry( section .. "FinalLB" )
-        e.type = "description"
-        e.name = ""
-        e.order = nToggles + 0.993
-        e.width = "full"
-        e.hidden = hider
-
-        e = tlEntry( section .. "AddBtn" )
-        e.type = "execute"
-        e.name = ""
-        e.image = "Interface\\AddOns\\Hekili\\Textures\\GreenPlus"
-        e.imageHeight = 16
-        e.imageWidth = 16
-        e.order = nToggles + 0.995
-        e.width = 0.15
-        e.func = function ()
-            config.adding[ section ]  = true
-        end
-        e.hidden = hider
-
-
-        e = tlEntry( section .. "AddText" )
-        e.type = "description"
-        e.name = "添加技能"
-        e.fontSize = "medium"
-        e.width = 1.35
-        e.order = nToggles + 0.996
-        e.hidden = function ()
-            return hider() or config.adding[ section ]
-        end
-
-
-        e = tlEntry( section .. "Add" )
-        e.type = "select"
-        e.name = ""
-        e.values = function()
-            local list = {}
-
-            for k, v in pairs( class.abilityList ) do
-                local a = class.abilities[ k ]
-                if a and ( a.id > 0 or a.id < -100 ) and a.id ~= 61304 and not a.item then
-                    if settings.abilities[ k ].toggle == 'default' or settings.abilities[ k ].toggle == 'none' then
-                        list[ k ] = class.abilityList[ k ] or v
-                    end
-                end
-            end
-
-            return list
-        end
-        e.sorting = function()
-            local list = {}
-
-            for k, v in pairs( class.abilityList ) do
-                insert( list, {
-                    k, class.abilities[ k ].name or v or k
-                } )
-            end
-
-            sort( list, function( a, b ) return a[2] < b[2] end )
-
-            for i = 1, #list do
-                list[ i ] = list[ i ][ 1 ]
-            end
-
-            return list
-        end
-        e.order = nToggles + 0.997
-        e.width = 1.35
-        e.get = function () end
-        e.set = function ( info, val )
-            local a = class.abilities[ val ]
-            if a then
-                settings[ a.item and "items" or "abilities" ][ val ].toggle = section
-                config.adding[ section ] = false
-                Hekili:EmbedSpecOptions()
-            end
-        end
-        e.hidden = function ()
-            return hider() or not config.adding[ section ]
-        end
-
-
-        e = tlEntry( section .. "Reload" )
-        e.type = "execute"
-        e.name = ""
-        e.order = nToggles + 0.998
-        e.width = 0.15
-        e.image = GetAtlasFile( "transmog-icon-revert" )
-        e.imageCoords = GetAtlasCoords( "transmog-icon-revert" )
-        e.imageWidth = 16
-        e.imageHeight = 16
-        e.func = function ()
-            for k, v in pairs( settings.abilities ) do
-                local a = class.abilities[ k ]
-                if a and not a.item and v.toggle == section or ( class.abilities[ k ].toggle == section ) then v.toggle = 'default' end
-            end
-            for k, v in pairs( settings.items ) do
-                local a = class.abilities[ k ]
-                if a and a.item and v.toggle == section or ( class.abilities[ k ].toggle == section ) then v.toggle = 'default' end
-            end
-            Hekili:EmbedSpecOptions()
-        end
-        e.hidden = hider
-
-
-        e = tlEntry( section .. "ReloadText" )
-        e.type = "description"
-        e.name = "重载默认值"
-        e.fontSize = "medium"
-        e.order = nToggles + 0.999
-        e.width = 1.35
-        e.hidden = hider
-
-
-        if extraOptions then
-            for k, v in pairs( extraOptions ) do
-                e = tlEntry( section .. k )
-                e.type = v.type or "description"
-                e.name = v.name or ""
-                e.desc = v.desc or ""
-                e.order = v.order or ( nToggles + 1 )
-                e.width = v.width or 1.35
-                e.hidden = v.hidden or hider
-                e.get = v.get
-                e.set = v.set
-                for opt, val in pairs( v ) do
-                    if e[ opt ] == nil then
-                        e[ opt ] = val
-                    end
-                end
-            end
-        end
-
-        ToggleCount[ specID ] = nToggles
-        options.args.toggles.plugins[ section ] = db
-    end
-
 
     -- Options table constructors.
     function Hekili:EmbedSpecOptions( db )
@@ -5331,6 +5045,7 @@ found = true end
                                                 return not ( GetCVar( "nameplateShowEnemies" ) == "1" and GetCVar( "nameplateShowAll" ) == "1" )
                                             end,
                                         },
+
                                     }
                                 },
 
@@ -5459,7 +5174,6 @@ found = true end
 
     end
 
-
     local packControl = {
         listName = "default",
         actionID = "0001",
@@ -5473,7 +5187,6 @@ found = true end
         newPackSpec = "",
     }
 
-
     local nameMap = {
         call_action_list = "list_name",
         run_action_list = "list_name",
@@ -5481,12 +5194,10 @@ found = true end
         op = "op"
     }
 
-
     local defaultNames = {
         list_name = "default",
         var_name = "unnamed_var",
     }
-
 
     local toggleToNumber = {
         cycle_targets = true,
@@ -5497,7 +5208,6 @@ found = true end
         use_off_gcd = true,
         use_while_casting = true
     }
-
 
     local function GetListEntry( pack )
         local entry = rawget( Hekili.DB.profile.packs, pack )
@@ -5517,7 +5227,6 @@ found = true end
 
         return entry
     end
-
 
     function Hekili:GetActionOption( info )
         local n = #info
@@ -5558,7 +5267,6 @@ found = true end
         if toggleToNumber[ option ] then return data[ option ] == 1 end
         return data[ option ]
     end
-
 
     -- Options to nil if val is false.
     local review_options = {
@@ -5618,7 +5326,6 @@ found = true end
         end
     end
 
-
     function Hekili:GetPackOption( info )
         local n = #info
         local category, subcat, option = info[ 2 ], info[ 3 ], info[ n ]
@@ -5642,7 +5349,6 @@ found = true end
 
         return data[ option ]
     end
-
 
     function Hekili:SetPackOption( info, val )
         local n = #info
@@ -5670,7 +5376,6 @@ found = true end
 
         data[ option ] = val
     end
-
 
     function Hekili:EmbedPackOptions( db )
         db = db or self.Options
@@ -6822,674 +6527,674 @@ packControl.actionID = format( "%04d", id ) end
                                     hidden = function () return packControl.makingNew end,
                                 },
 
-                                                enabled = {
-                                                    type = "toggle",
-                                                    name = "启用",
-                                                    desc = "如果禁用此项，即使满足条件，也不会显示此项目。",
-                                                    order = 3.0,
-                                                    width = "full",
-                                                },
+                                enabled = {
+                                    type = "toggle",
+                                    name = "启用",
+                                    desc = "如果禁用，即使满足条件也不会显示此项。",
+                                    order = 3.0,
+                                    width = "full",
+                                },
 
-                                                action = {
-                                                    type = "select",
-                                                    name = "指令（技能）",
-                                                    desc = "选择满足项目条件时推荐进行的操作指令。",
-                                                    values = function()
-                                                        local list = {}
-                                                        local bypass = {
-                                                            trinket1 = actual_trinket1,
-                                                            trinket2 = actual_trinket2,
-                                                            main_hand = actual_main_hand
-                                                        }
+                                action = {
+                                    type = "select",
+                                    name = "指令（技能）",
+                                    desc = "选择满足项目条件时推荐进行的操作指令。",
+                                    values = function()
+                                        local list = {}
+                                        local bypass = {
+                                            trinket1 = actual_trinket1,
+                                            trinket2 = actual_trinket2,
+                                            main_hand = actual_main_hand
+                                        }
 
-                                                        for k, v in pairs( class.abilityList ) do
-                                                            list[ k ] = bypass[ k ] or v
-                                                        end
+                                        for k, v in pairs( class.abilityList ) do
+                                            list[ k ] = bypass[ k ] or v
+                                        end
 
-                                                        return list
-                                                    end,
-                                                    sorting = function( a, b )
-                                                        local list = {}
+                                        return list
+                                    end,
+                                    sorting = function( a, b )
+                                        local list = {}
 
-                                                        for k in pairs( class.abilityList ) do
-                                                            insert( list, k )
-                                                        end
+                                        for k in pairs( class.abilityList ) do
+                                            insert( list, k )
+                                        end
 
-                                                        sort( list, function( a, b )
-                                                            local bypass = {
-                                                                trinket1 = actual_trinket1,
-                                                                trinket2 = actual_trinket2,
-                                                                main_hand = actual_main_hand
-                                                            }
-                                                            local aName = bypass[ a ] or class.abilities[ a ].name
-                                                            local bName = bypass[ b ] or class.abilities[ b ].name
-                                                            if aName ~= nil and type( aName.name ) == "string" then aName = aName.name end
-                                                            if bName ~= nil and type( bName.name ) == "string" then bName = bName.name end
-                                                            return aName < bName
-                                                        end )
+                                        sort( list, function( a, b )
+                                            local bypass = {
+                                                trinket1 = actual_trinket1,
+                                                trinket2 = actual_trinket2,
+                                                main_hand = actual_main_hand
+                                            }
+                                            local aName = bypass[ a ] or class.abilities[ a ].name
+                                            local bName = bypass[ b ] or class.abilities[ b ].name
+                                            if aName ~= nil and type( aName.name ) == "string" then aName = aName.name end
+                                            if bName ~= nil and type( bName.name ) == "string" then bName = bName.name end
+                                            return aName < bName
+                                        end )
 
-                                                        return list
-                                                    end,
-                                                    order = 3.1,
-                                                    width = 1.5,
-                                                },
+                                        return list
+                                    end,
+                                    order = 3.1,
+                                    width = 1.5,
+                                },
 
-                                                list_name = {
-                                                    type = "select",
-                                                    name = "技能列表",
-                                                    values = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local v = {}
+                                list_name = {
+                                    type = "select",
+                                    name = "技能列表",
+                                    values = function ()
+                                        local e = GetListEntry( pack )
+                                        local v = {}
 
-                                                        local p = rawget( Hekili.DB.profile.packs, pack )
+                                        local p = rawget( Hekili.DB.profile.packs, pack )
 
-                                                        for k in pairs( p.lists ) do
-                                                            if k ~= packControl.listName then
-                                                                if k == 'precombat' or k == 'default' then
-                                                                    v[ k ] = "|cFF00B4FF" .. k .. "|r"
-                                                                else
-                                                                    v[ k ] = k
-                                                                end
-                                                            end
-                                                        end
+                                        for k in pairs( p.lists ) do
+                                            if k ~= packControl.listName then
+                                                if k == 'precombat' or k == 'default' then
+                                                    v[ k ] = "|cFF00B4FF" .. k .. "|r"
+                                                else
+                                                    v[ k ] = k
+                                                end
+                                            end
+                                        end
 
-                                                        return v
-                                                    end,
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return not ( e.action == "call_action_list" or e.action == "run_action_list" )
-                                                    end,
-                                                },
+                                        return v
+                                    end,
+                                    order = 3.2,
+                                    width = 1.5,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return not ( e.action == "call_action_list" or e.action == "run_action_list" )
+                                    end,
+                                },
 
-                                                buff_name = {
-                                                    type = "select",
-                                                    name = "Buff名称",
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    desc = "选择要取消的Buff。",
-                                                    values = class.auraList,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "cancel_buff"
-                                                    end,
-                                                },
+                                buff_name = {
+                                    type = "select",
+                                    name = "Buff名称",
+                                    order = 3.2,
+                                    width = 1.5,
+                                    desc = "选择要取消的Buff。",
+                                    values = class.auraList,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "cancel_buff"
+                                    end,
+                                },
 
-                                                action_name = {
-                                                    type = "select",
-                                                    name = "指令名称",
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    desc = "设定要取消的指令。插件将立即停止该指令的后续操作",
-                                                    values = class.abilityList,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "cancel_action"
-                                                    end,
-                                                },
+                                action_name = {
+                                    type = "select",
+                                    name = "指令名称",
+                                    order = 3.2,
+                                    width = 1.5,
+                                    desc = "设定要取消的指令。插件将立即停止该指令的后续操作",
+                                    values = class.abilityList,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "cancel_action"
+                                    end,
+                                },
 
-                                                potion = {
-                                                    type = "select",
-                                                    name = "药剂",
-                                                    order = 3.2,
-                                                    -- width = "full",
-                                                    values = class.potionList,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "potion"
-                                                    end,
-                                                    width = 1.5,
-                                                },
+                                potion = {
+                                    type = "select",
+                                    name = "药剂",
+                                    order = 3.2,
+                                    -- width = "full",
+                                    values = class.potionList,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "potion"
+                                    end,
+                                    width = 1.5,
+                                },
 
-                                                sec = {
-                                                    type = "input",
-                                                    name = "秒",
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "wait"
-                                                    end,
-                                                },
+                                sec = {
+                                    type = "input",
+                                    name = "秒",
+                                    order = 3.2,
+                                    width = 1.5,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "wait"
+                                    end,
+                                },
 
-                                                max_energy = {
-                                                    type = "toggle",
-                                                    name = "最大连击点数",
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    desc = "勾选后此项后，将要求玩家有足够大的连击点数激发凶猛撕咬的全部伤害加成。",
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "ferocious_bite"
-                                                    end,
-                                                },
+                                max_energy = {
+                                    type = "toggle",
+                                    name = "最大连击点数",
+                                    order = 3.2,
+                                    width = 1.5,
+                                    desc = "勾选后此项后，将要求玩家有足够大的连击点数激发凶猛撕咬的全部伤害加成。",
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "ferocious_bite"
+                                    end,
+                                },
 
-                                                empower_to = {
-                                                    type = "select",
-                                                    name = "授权给",
-                                                    order = 3.2,
-                                                    width = 1.5,
-                                                    desc = "被授权的技能，指定其使用的授权等级（默认为最大）。",
-                                                    values = {
-                                                        [1] = "I",
-                                                        [2] = "II",
-                                                        [3] = "III",
-                                                        [4] = "IV",
-                                                        max_empower = "最大"
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local action = e.action
-                                                        local ability = action and class.abilities[ action ]
-                                                        return not ( ability and ability.empowered )
-                                                    end,
-                                                },
+                                empower_to = {
+                                    type = "select",
+                                    name = "蓄力到",
+                                    order = 3.2,
+                                    width = 1.5,
+                                    desc = "对于蓄力技能，指定其使用的蓄力等级（默认为最大）。",
+                                    values = {
+                                        [1] = "I",
+                                        [2] = "II",
+                                        [3] = "III",
+                                        [4] = "IV",
+                                        max_empower = "最大"
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local action = e.action
+                                        local ability = action and class.abilities[ action ]
+                                        return not ( ability and ability.empowered )
+                                    end,
+                                },
 
-                                                lb00 = {
-                                                    type = "description",
-                                                    name = "",
-                                                    order = 3.201,
-                                                    width = "full",
-                                                },
+                                lb00 = {
+                                    type = "description",
+                                    name = "",
+                                    order = 3.201,
+                                    width = "full",
+                                },
 
-                                                caption = {
-                                                    type = "input",
-                                                    name = "标题",
-                                                    desc = "标题是出现在推荐技能图标上的|cFFFF0000简短|r的描述。\n\n" ..
-                                                        "这样做有助于理解为什么在此刻推荐这个技能。\n\n" ..
-                                                        "需要在每个显示框架上启用。",
-                                                    order = 3.202,
-                                                    width = 1.5,
-                                                    validate = function( info, val )
-                                                        val = val:trim()
-                                                        val = val:gsub( "||", "|" ):gsub( "|T.-:0|t", "" ) -- Don't count icons.
-                                                        if val:len() > 20 then return "Caption text should be 20 characters or less." end
-                                                        return true
-                                                    end,
-                                                    hidden = function()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
+                                caption = {
+                                    type = "input",
+                                    name = "标题",
+                                    desc = "标题是出现在推荐技能图标上的|cFFFF0000简短|r的描述。\n\n" ..
+                                        "这样做有助于理解为什么在此刻推荐这个技能。\n\n" ..
+                                        "需要在每个显示框架上启用。",
+                                    order = 3.202,
+                                    width = 1.5,
+                                    validate = function( info, val )
+                                        val = val:trim()
+                                        val = val:gsub( "||", "|" ):gsub( "|T.-:0|t", "" ) -- Don't count icons.
+                                        if val:len() > 20 then return "标题文本应等于或少于20个字符。" end
+                                        return true
+                                    end,
+                                    hidden = function()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
 
-                                                        return not ability or ( ability.id < 0 and ability.id > -10 )
-                                                    end,
-                                                },
+                                        return not ability or ( ability.id < 0 and ability.id > -10 )
+                                    end,
+                                },
 
-                                                description = {
-                                                    type = "input",
-                                                    name = "说明",
-                                                    desc = "这里允许你提供解释此项目的说明。当你暂停并用鼠标悬停时，将显示此处的文本，以便查看推荐此项目的原因。" ..
-                                                        "",
-                                                    order = 3.205,
-                                                    width = "full",
-                                                },
+                                description = {
+                                    type = "input",
+                                    name = "说明",
+                                    desc = "这里允许你提供解释此项目的说明。当你暂停并用鼠标悬停时，将显示此处的文本，以便查看推荐此项目的原因。" ..
+                                        "",
+                                    order = 3.205,
+                                    width = "full",
+                                },
 
-                                                lb01 = {
-                                                    type = "description",
-                                                    name = "",
-                                                    order = 3.21,
-                                                    width = "full"
-                                                },
+                                lb01 = {
+                                    type = "description",
+                                    name = "",
+                                    order = 3.21,
+                                    width = "full"
+                                },
 
-                                                var_name = {
-                                                    type = "input",
-                                                    name = "变量名",
-                                                    order = 3.3,
-                                                    width = 1.5,
-                                                    desc = "指定此变量的名称。变量名必须使用小写字母，且除了下划线之外不允许其他符号。",
-                                                    validate = function( info, val )
-                                                        if val:len() < 3 then return "变量名的长度必须不少于3个字符。" end
+                                var_name = {
+                                    type = "input",
+                                    name = "变量名",
+                                    order = 3.3,
+                                    width = 1.5,
+                                    desc = "指定此变量的名称。变量名必须使用小写字母，且除了下划线之外不允许其他符号。",
+                                    validate = function( info, val )
+                                        if val:len() < 3 then return "变量名的长度必须不少于3个字符。" end
 
-                                                        local check = formatKey( val )
-                                                        if check ~= val then return "输入的字符无效。请重试。" end
+                                        local check = formatKey( val )
+                                        if check ~= val then return "输入的字符无效。请重试。" end
 
-                                                        return true
-                                                    end,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "variable"
-                                                    end,
-                                                },
+                                        return true
+                                    end,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "variable"
+                                    end,
+                                },
 
-                                                op = {
-                                                    type = "select",
-                                                    name = "操作",
-                                                    values = {
-                                                        add = "增加数值",
-                                                        ceil = "数值向上取整",
-                                                        default = "设置默认值",
-                                                        div = "数值除法",
-                                                        floor = "数值向下取整",
-                                                        max = "最大值",
-                                                        min = "最小值",
-                                                        mod = "数值取余",
-                                                        mul = "数值乘法",
-                                                        pow = "数值幂运算",
-                                                        reset = "重置为默认值",
-                                                        set = "设置数值为",
-                                                        setif = "如果…设置数值为",
-                                                        sub = "数值减法",
-                                                    },
-                                                    order = 3.31,
-                                                    width = 1.5,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "variable"
-                                                    end,
-                                                },
+                                op = {
+                                    type = "select",
+                                    name = "操作",
+                                    values = {
+                                        add = "增加数值",
+                                        ceil = "数值向上取整",
+                                        default = "设置默认值",
+                                        div = "数值除法",
+                                        floor = "数值向下取整",
+                                        max = "最大值",
+                                        min = "最小值",
+                                        mod = "数值取余",
+                                        mul = "数值乘法",
+                                        pow = "数值幂运算",
+                                        reset = "重置为默认值",
+                                        set = "设置数值为",
+                                        setif = "如果…设置数值为",
+                                        sub = "数值减法",
+                                    },
+                                    order = 3.31,
+                                    width = 1.5,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "variable"
+                                    end,
+                                },
 
-                                                modPooling = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 3.5,
-                                                    args = {
-                                                        for_next = {
-                                                            type = "toggle",
-                                                            name = function ()
-                                                                local n = packControl.actionID
+                                modPooling = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 3.5,
+                                    args = {
+                                        for_next = {
+                                            type = "toggle",
+                                            name = function ()
+                                                local n = packControl.actionID
 n = tonumber( n ) + 1
-                                                                local e = Hekili.DB.profile.packs[ pack ].lists[ packControl.listName ][ n ]
+                                                local e = Hekili.DB.profile.packs[ pack ].lists[ packControl.listName ][ n ]
 
-                                                                local ability = e and e.action and class.abilities[ e.action ]
-                                                                ability = ability and ability.name or "未设置"
+                                                local ability = e and e.action and class.abilities[ e.action ]
+                                                ability = ability and ability.name or "未设置"
 
-                                                                return "归集到下一个项目(" .. ability ..")"
-                                                            end,
-                                                            desc = "如果勾选，插件将归集资源，直到下一个技能有足够的资源可供使用。",
-                                                            order = 5,
-                                                            width = 1.5,
-                                                            hidden = function ()
-                                                                local e = GetListEntry( pack )
-                                                                return e.action ~= "pool_resource"
-                                                            end,
-                                                        },
+                                                return "归集到下一个项目(" .. ability ..")"
+                                            end,
+                                            desc = "如果勾选，插件将归集资源，直到下一个技能有足够的资源可供使用。",
+                                            order = 5,
+                                            width = 1.5,
+                                            hidden = function ()
+                                                local e = GetListEntry( pack )
+                                                return e.action ~= "pool_resource"
+                                            end,
+                                        },
 
-                                                        wait = {
-                                                            type = "input",
-                                                            name = "归集时间",
-                                                            desc = "以秒为单位指定时间，需要是数字或计算结果为数字的表达式。\n" ..
-                                                            "默认值为|cFFFFD1000.5|r。表达式示例为|cFFFFD100energy.time_to_max|r。",
-                                                            order = 6,
-                                                            width = 1.5,
-                                                            multiline = 3,
-                                                            hidden = function ()
-                                                                local e = GetListEntry( pack )
-                                                                return e.action ~= "pool_resource" or e.for_next == 1
-                                                            end,
-                                                        },
+                                        wait = {
+                                            type = "input",
+                                            name = "归集时间",
+                                            desc = "以秒为单位指定时间，需要是数字或计算结果为数字的表达式。\n" ..
+                                            "默认值为|cFFFFD1000.5|r。表达式示例为|cFFFFD100energy.time_to_max|r。",
+                                            order = 6,
+                                            width = 1.5,
+                                            multiline = 3,
+                                            hidden = function ()
+                                                local e = GetListEntry( pack )
+                                                return e.action ~= "pool_resource" or e.for_next == 1
+                                            end,
+                                        },
 
-                                                        extra_amount = {
-                                                            type = "input",
-                                                            name = "额外归集",
-                                                            desc = "指定除了下一项目所需的资源外，还需要额外归集的资源量。",
-                                                            order = 6,
-                                                            width = 1.5,
-                                                            hidden = function ()
-                                                                local e = GetListEntry( pack )
-                                                                return e.action ~= "pool_resource" or e.for_next ~= 1
-                                                            end,
-                                                        },
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= 'pool_resource'
-                                                    end,
-                                                },
+                                        extra_amount = {
+                                            type = "input",
+                                            name = "额外归集",
+                                            desc = "指定除了下一项目所需的资源外，还需要额外归集的资源量。",
+                                            order = 6,
+                                            width = 1.5,
+                                            hidden = function ()
+                                                local e = GetListEntry( pack )
+                                                return e.action ~= "pool_resource" or e.for_next ~= 1
+                                            end,
+                                        },
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= 'pool_resource'
+                                    end,
+                                },
 
-                                                criteria = {
-                                                    type = "input",
-                                                    name = "条件",
-                                                    desc = "设置当前指令被推荐或用于生成推荐时必须满足的条件。",
-                                                    order = 3.6,
-                                                    width = "full",
-                                                    multiline = 6,
-                                                    dialogControl = "HekiliCustomEditor",
-                                                    arg = function( info )
-                                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
-                                                        local results = {}
+                                criteria = {
+                                    type = "input",
+                                    name = "条件",
+                                    desc = "设置当前指令被推荐或用于生成推荐时必须满足的条件。",
+                                    order = 3.6,
+                                    width = "full",
+                                    multiline = 6,
+                                    dialogControl = "HekiliCustomEditor",
+                                    arg = function( info )
+                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
+                                        local results = {}
 
-                                                        state.reset( "Primary", true )
+                                        state.reset( "Primary", true )
 
-                                                        local apack = rawget( self.DB.profile.packs, pack )
+                                        local apack = rawget( self.DB.profile.packs, pack )
 
-                                                        -- Let's load variables, just in case.
-                                                        for name, alist in pairs( apack.lists ) do
-                                                            state.this_list = name
+                                        -- Let's load variables, just in case.
+                                        for name, alist in pairs( apack.lists ) do
+                                            state.this_list = name
 
-                                                            for i, entry in ipairs( alist ) do
-                                                                if name ~= list or i ~= action then
-                                                                    if entry.action == "variable" and entry.var_name then
-                                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
-                                                                    end
-                                                                end
+                                            for i, entry in ipairs( alist ) do
+                                                if name ~= list or i ~= action then
+                                                    if entry.action == "variable" and entry.var_name then
+                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
+                                                    end
+                                                end
+                                            end
+                                        end
+
+                                        local entry = apack and apack.lists[ list ]
+                                        entry = entry and entry[ action ]
+
+                                        state.this_action = entry.action
+                                        state.this_list = list
+
+                                        local scriptID = pack .. ":" .. list .. ":" .. action
+                                        state.scriptID = scriptID
+                                        scripts:StoreValues( results, scriptID )
+
+                                        return results, list, action
+                                    end,
+                                },
+
+                                value = {
+                                    type = "input",
+                                    name = "数值",
+                                    desc = "提供调用此变量时要存储（或计算）的数值。\n\n"
+                                        .. "如果提供了条件，那么当这些条件满足时，此数值就会被设置。",
+                                    order = 3.61,
+                                    width = "full",
+                                    multiline = 3,
+                                    dialogControl = "HekiliCustomEditor",
+                                    arg = function( info )
+                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
+                                        local results = {}
+
+                                        state.reset( "Primary", true )
+
+                                        local apack = rawget( self.DB.profile.packs, pack )
+
+                                        -- Let's load variables, just in case.
+                                        for name, alist in pairs( apack.lists ) do
+                                            state.this_list = name
+                                            for i, entry in ipairs( alist ) do
+                                                if name ~= list or i ~= action then
+                                                    if entry.action == "variable" and entry.var_name then
+                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
+                                                    end
+                                                end
+                                            end
+                                        end
+
+                                        local entry = apack and apack.lists[ list ]
+                                        entry = entry and entry[ action ]
+
+                                        state.this_action = entry.action
+                                        state.this_list = list
+
+                                        local scriptID = pack .. ":" .. list .. ":" .. action
+                                        state.scriptID = scriptID
+                                        scripts:StoreValues( results, scriptID, "value" )
+
+                                        return results, list, action
+                                    end,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        return e.action ~= "variable" or e.op == "reset" or e.op == "ceil" or e.op == "floor"
+                                    end,
+                                },
+
+                                value_else = {
+                                    type = "input",
+                                    name = "不满足时数值",
+                                    desc = "提供不满足此变量条件时要存储（或计算）的数值。",
+                                    order = 3.62,
+                                    width = "full",
+                                    multiline = 3,
+                                    dialogControl = "HekiliCustomEditor",
+                                    arg = function( info )
+                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
+                                        local results = {}
+
+                                        state.reset( "Primary", true )
+
+                                        local apack = rawget( self.DB.profile.packs, pack )
+
+                                        -- Let's load variables, just in case.
+                                        for name, alist in pairs( apack.lists ) do
+                                            state.this_list = name
+                                            for i, entry in ipairs( alist ) do
+                                                if name ~= list or i ~= action then
+                                                    if entry.action == "variable" and entry.var_name then
+                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
+                                                    end
+                                                end
+                                            end
+                                        end
+
+                                        local entry = apack and apack.lists[ list ]
+                                        entry = entry and entry[ action ]
+
+                                        state.this_action = entry.action
+                                        state.this_list = list
+
+                                        local scriptID = pack .. ":" .. list .. ":" .. action
+                                        state.scriptID = scriptID
+                                        scripts:StoreValues( results, scriptID, "value_else" )
+
+                                        return results, list, action
+                                    end,
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        -- if not e.criteria or e.criteria:trim() == "" then return true end
+                                        return e.action ~= "variable" or e.op == "reset" or e.op == "ceil" or e.op == "floor"
+                                    end,
+                                },
+
+                                showModifiers = {
+                                    type = "toggle",
+                                    name = "显示设置项",
+                                    desc = "如果勾选，可以调整更多的设置项和条件。",
+                                    order = 20,
+                                    width = "full",
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
+
+                                        return not ability -- or ( ability.id < 0 and ability.id > -100 )
+                                    end,
+                                },
+
+                                modCycle = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 21,
+                                    args = {
+                                        cycle_targets = {
+                                            type = "toggle",
+                                            name = "切换目标",
+                                            desc = "如果勾选，插件将检查每个可用目标，并提示切换目标。",
+                                            order = 1,
+                                            width = "single",
+                                        },
+
+                                        max_cycle_targets = {
+                                            type = "input",
+                                            name = "最大循环目标数",
+                                            desc = "如果勾选循环目标，插件将监测指定数量的目标。",
+                                            order = 2,
+                                            width = "double",
+                                            disabled = function( info )
+                                                local e = GetListEntry( pack )
+                                                return e.cycle_targets ~= 1
+                                            end,
+                                        }
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
+
+                                        return not e.cycle_targets and
+                                            not e.max_cycle_targets and
+                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
+                                    end,
+                                },
+
+                                modMoving = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 22,
+                                    args = {
+                                        enable_moving = {
+                                            type = "toggle",
+                                            name = "监测移动",
+                                            desc = "如果勾选，仅当角色的移动状态与设置匹配时，才会推荐此项目。",
+                                            order = 1,
+                                        },
+
+                                        moving = {
+                                            type = "select",
+                                            name = "移动状态",
+                                            desc = "如果设置，仅当你的移动状态与设置匹配时，才会推荐此项目。",
+                                            order = 2,
+                                            width = "double",
+                                            values = {
+                                                 [0]  = "站立",
+                                                [1]  = "移动"
+                                            },
+                                            disabled = function( info )
+                                                local e = GetListEntry( pack )
+                                                return not e.enable_moving
+                                            end,
+                                        }
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
+
+                                        return not e.enable_moving and
+                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
+                                    end,
+                                },
+
+                                modAsyncUsage = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 22.1,
+                                    args = {
+                                        use_off_gcd = {
+                                            type = "toggle",
+                                            name = "GCD时可用",
+                                            desc = "如果勾选，即使处于全局冷却（GCD）中，也可以推荐使用此项。",
+                                            order = 1,
+                                            width = 0.99,
+                                        },
+                                        use_while_casting = {
+                                            type = "toggle",
+                                            name = "施法中可用",
+                                            desc = "如果勾选，即使已经在施法或引导中，也可以推荐使用此项。",
+                                            order = 2,
+                                            width = 0.99
+                                        },
+                                        only_cwc = {
+                                            type = "toggle",
+                                            name = "仅引导时使用",
+                                            desc = "如果勾选，只有在你引导其他技能时才能使用此项（如暗影牧师的灼烧梦魇）。",
+                                            order = 3,
+                                            width = 0.99
+                                        }
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
+
+                                        return not e.use_off_gcd and
+                                            not e.use_while_casting and
+                                            not e.only_cwc and
+                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
+                                    end,
+                                },
+
+                                modCooldown = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 23,
+                                    args = {
+
+                                        line_cd = {
+                                            type = "input",
+                                            name = "强制冷却时间",
+                                            desc = "如果设置，则强制在上次使用此项目后一定时间后，才会再次被推荐。",
+                                            order = 1,
+                                            width = "full",
+                                        },
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
+
+                                        return not e.line_cd and
+                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
+                                    end,
+                                },
+
+                                modAPL = {
+                                    type = "group",
+                                    inline = true,
+                                    name = "",
+                                    order = 24,
+                                    args = {
+                                        strict = {
+                                            type = "toggle",
+                                            name = "严谨/时间不敏感",
+                                            desc = "如果勾选，插件将认为此项目不在乎时间，并且在不满足条件时，不会尝试推荐链接的技能列表中的操作。",
+                                            order = 1,
+                                            width = "full",
+                                        },
+                                        strict_if = {
+                                            type = "input",
+                                            name = "额外即时条件",
+                                            desc = "如果填写了此处，则必须先满足即时条件，才会检测上述的常规条件。",
+                                            multiline = 3,
+                                            dialogControl = "HekiliCustomEditor",
+                                            arg = function( info )
+                                                local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
+                                                local results = {}
+
+                                                state.reset( "Primary", true )
+
+                                                local apack = rawget( self.DB.profile.packs, pack )
+
+                                                -- Let's load variables, just in case.
+                                                for name, alist in pairs( apack.lists ) do
+                                                    state.this_list = name
+
+                                                    for i, entry in ipairs( alist ) do
+                                                        if name ~= list or i ~= action then
+                                                            if entry.action == "variable" and entry.var_name then
+                                                                state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
                                                             end
                                                         end
+                                                    end
+                                                end
 
-                                                        local entry = apack and apack.lists[ list ]
-                                                        entry = entry and entry[ action ]
+                                                local entry = apack and apack.lists[ list ]
+                                                entry = entry and entry[ action ]
 
-                                                        state.this_action = entry.action
-                                                        state.this_list = list
+                                                state.this_action = entry.action
+                                                state.this_list = list
 
-                                                        local scriptID = pack .. ":" .. list .. ":" .. action
-                                                        state.scriptID = scriptID
-                                                        scripts:StoreValues( results, scriptID )
+                                                local scriptID = pack .. ":" .. list .. ":" .. action
+                                                state.scriptID = scriptID
+                                                scripts:StoreValues( results, scriptID, "strict_if" )
 
-                                                        return results, list, action
-                                                    end,
-                                                },
+                                                return results, list, action
+                                            end,
+                                            order = 2,
+                                            width = "full",
+                                        }
+                                    },
+                                    hidden = function ()
+                                        local e = GetListEntry( pack )
+                                        local ability = e.action and class.abilities[ e.action ]
 
-                                                value = {
-                                                    type = "input",
-                                                    name = "数值",
-                                                    desc = "提供调用此变量时要存储（或计算）的数值。\n\n"
-                                                        .. "如果提供了条件，那么当这些条件满足时，此数值就会被设置。",
-                                                    order = 3.61,
-                                                    width = "full",
-                                                    multiline = 3,
-                                                    dialogControl = "HekiliCustomEditor",
-                                                    arg = function( info )
-                                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
-                                                        local results = {}
-
-                                                        state.reset( "Primary", true )
-
-                                                        local apack = rawget( self.DB.profile.packs, pack )
-
-                                                        -- Let's load variables, just in case.
-                                                        for name, alist in pairs( apack.lists ) do
-                                                            state.this_list = name
-                                                            for i, entry in ipairs( alist ) do
-                                                                if name ~= list or i ~= action then
-                                                                    if entry.action == "variable" and entry.var_name then
-                                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
-                                                                    end
-                                                                end
-                                                            end
-                                                        end
-
-                                                        local entry = apack and apack.lists[ list ]
-                                                        entry = entry and entry[ action ]
-
-                                                        state.this_action = entry.action
-                                                        state.this_list = list
-
-                                                        local scriptID = pack .. ":" .. list .. ":" .. action
-                                                        state.scriptID = scriptID
-                                                        scripts:StoreValues( results, scriptID, "value" )
-
-                                                        return results, list, action
-                                                    end,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        return e.action ~= "variable" or e.op == "reset" or e.op == "ceil" or e.op == "floor"
-                                                    end,
-                                                },
-
-                                                value_else = {
-                                                    type = "input",
-                                                    name = "不满足时数值",
-                                                    desc = "提供不满足此变量条件时要存储（或计算）的数值。",
-                                                    order = 3.62,
-                                                    width = "full",
-                                                    multiline = 3,
-                                                    dialogControl = "HekiliCustomEditor",
-                                                    arg = function( info )
-                                                        local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
-                                                        local results = {}
-
-                                                        state.reset( "Primary", true )
-
-                                                        local apack = rawget( self.DB.profile.packs, pack )
-
-                                                        -- Let's load variables, just in case.
-                                                        for name, alist in pairs( apack.lists ) do
-                                                            state.this_list = name
-                                                            for i, entry in ipairs( alist ) do
-                                                                if name ~= list or i ~= action then
-                                                                    if entry.action == "variable" and entry.var_name then
-                                                                        state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
-                                                                    end
-                                                                end
-                                                            end
-                                                        end
-
-                                                        local entry = apack and apack.lists[ list ]
-                                                        entry = entry and entry[ action ]
-
-                                                        state.this_action = entry.action
-                                                        state.this_list = list
-
-                                                        local scriptID = pack .. ":" .. list .. ":" .. action
-                                                        state.scriptID = scriptID
-                                                        scripts:StoreValues( results, scriptID, "value_else" )
-
-                                                        return results, list, action
-                                                    end,
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        -- if not e.criteria or e.criteria:trim() == "" then return true end
-                                                        return e.action ~= "variable" or e.op == "reset" or e.op == "ceil" or e.op == "floor"
-                                                    end,
-                                                },
-
-                                                showModifiers = {
-                                                    type = "toggle",
-                                                    name = "显示设置项",
-                                                    desc = "如果勾选，可以调整更多的设置项和条件。",
-                                                    order = 20,
-                                                    width = "full",
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not ability -- or ( ability.id < 0 and ability.id > -100 )
-                                                    end,
-                                                },
-
-                                                modCycle = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 21,
-                                                    args = {
-                                                        cycle_targets = {
-                                                            type = "toggle",
-                                                            name = "循环目标",
-                                                            desc = "如果勾选，插件将检查每个可用目标，并提示切换目标。",
-                                                            order = 1,
-                                                            width = "single",
-                                                        },
-
-                                                        max_cycle_targets = {
-                                                            type = "input",
-                                                            name = "最大循环目标数",
-                                                            desc = "如果勾选循环目标，插件将监测指定数量的目标。",
-                                                            order = 2,
-                                                            width = "double",
-                                                            disabled = function( info )
-                                                                local e = GetListEntry( pack )
-                                                                return e.cycle_targets ~= 1
-                                                            end,
-                                                        }
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not e.cycle_targets and
-                                                            not e.max_cycle_targets and
-                                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
-                                                    end,
-                                                },
-
-                                                modMoving = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 22,
-                                                    args = {
-                                                        enable_moving = {
-                                                            type = "toggle",
-                                                            name = "监测移动",
-                                                            desc = "如果勾选，仅当角色的移动状态与设置匹配时，才会推荐此项目。",
-                                                            order = 1,
-                                                        },
-
-                                                        moving = {
-                                                            type = "select",
-                                                            name = "移动状态",
-                                                            desc = "如果设置，仅当你的移动状态与设置匹配时，才会推荐此项目。",
-                                                            order = 2,
-                                                            width = "double",
-                                                            values = {
-                                                                 [0]  = "站立",
-                                                                [1]  = "移动"
-                                                            },
-                                                            disabled = function( info )
-                                                                local e = GetListEntry( pack )
-                                                                return not e.enable_moving
-                                                            end,
-                                                        }
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not e.enable_moving and
-                                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
-                                                    end,
-                                                },
-
-                                                modAsyncUsage = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 22.1,
-                                                    args = {
-                                                        use_off_gcd = {
-                                                            type = "toggle",
-                                                            name = "GCD时可用",
-                                                            desc = "如果勾选，即使处于全局冷却（GCD）中，也可以推荐使用此项。",
-                                                            order = 1,
-                                                            width = 0.99,
-                                                        },
-                                                        use_while_casting = {
-                                                            type = "toggle",
-                                                            name = "施法中可用",
-                                                            desc = "如果勾选，即使已经在施法或引导中，也可以推荐使用此项。",
-                                                            order = 2,
-                                                            width = 0.99
-                                                        },
-                                                        only_cwc = {
-                                                            type = "toggle",
-                                                            name = "仅引导时使用",
-                                                            desc = "如果勾选，只有在你引导其他技能时才能使用此项（如暗影牧师的灼烧梦魇）。",
-                                                            order = 3,
-                                                            width = 0.99
-                                                        }
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not e.use_off_gcd and
-                                                            not e.use_while_casting and
-                                                            not e.only_cwc and
-                                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
-                                                    end,
-                                                },
-
-                                                modCooldown = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 23,
-                                                    args = {
-
-                                                        line_cd = {
-                                                            type = "input",
-                                                            name = "强制冷却时间",
-                                                            desc = "如果设置，则强制在上次使用此项目后一定时间后，才会再次被推荐。",
-                                                            order = 1,
-                                                            width = "full",
-                                                        },
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not e.line_cd and
-                                                            not packControl.showModifiers or ( not ability or ( ability.id < 0 and ability.id > -100 ) )
-                                                    end,
-                                                },
-
-                                                modAPL = {
-                                                    type = "group",
-                                                    inline = true,
-                                                    name = "",
-                                                    order = 24,
-                                                    args = {
-                                                        strict = {
-                                                            type = "toggle",
-                                                            name = "严谨/时间不敏感",
-                                                            desc = "如果勾选，插件将认为此项目不在乎时间，并且在不满足条件时，不会尝试推荐链接的技能列表中的操作。",
-                                                            order = 1,
-                                                            width = "full",
-                                                        },
-                                                        strict_if = {
-                                                            type = "input",
-                                                            name = "额外即时条件",
-                                                            desc = "如果填写了此处，则必须先满足即时条件，才会检测上述的常规条件。",
-                                                            multiline = 3,
-                                                            dialogControl = "HekiliCustomEditor",
-                                                            arg = function( info )
-                                                                local pack, list, action = info[ 2 ], packControl.listName, tonumber( packControl.actionID )
-                                                                local results = {}
-
-                                                                state.reset( "Primary", true )
-
-                                                                local apack = rawget( self.DB.profile.packs, pack )
-
-                                                                -- Let's load variables, just in case.
-                                                                for name, alist in pairs( apack.lists ) do
-                                                                    state.this_list = name
-
-                                                                    for i, entry in ipairs( alist ) do
-                                                                        if name ~= list or i ~= action then
-                                                                            if entry.action == "variable" and entry.var_name then
-                                                                                state:RegisterVariable( entry.var_name, pack .. ":" .. name .. ":" .. i, name )
-                                                                            end
-                                                                        end
-                                                                    end
-                                                                end
-
-                                                                local entry = apack and apack.lists[ list ]
-                                                                entry = entry and entry[ action ]
-
-                                                                state.this_action = entry.action
-                                                                state.this_list = list
-
-                                                                local scriptID = pack .. ":" .. list .. ":" .. action
-                                                                state.scriptID = scriptID
-                                                                scripts:StoreValues( results, scriptID, "strict_if" )
-
-                                                                return results, list, action
-                                                            end,
-                                                            order = 2,
-                                                            width = "full",
-                                                        }
-                                                    },
-                                                    hidden = function ()
-                                                        local e = GetListEntry( pack )
-                                                        local ability = e.action and class.abilities[ e.action ]
-
-                                                        return not e.strict and
-                                                            not e.strict_if and
-                                                            not packControl.showModifiers or ( not ability or not ( ability.key == "call_action_list" or ability.key == "run_action_list" ) )
-                                                    end,
-                                                },
+                                        return not e.strict and
+                                            not e.strict_if and
+                                            not packControl.showModifiers or ( not ability or not ( ability.key == "call_action_list" or ability.key == "run_action_list" ) )
+                                    end,
+                                },
 
                                 newListGroup = {
                                     type = "group",
@@ -7694,6 +7399,14 @@ n = tonumber( n ) + 1
                     },
                 }
 
+                --[[ wipe( opts.args.lists.plugins.lists )
+
+                local n = 10
+                for list in pairs( data.lists ) do
+                    opts.args.lists.plugins.lists[ list ] = EmbedActionListOptions( n, pack, list )
+                    n = n + 1
+                end ]]
+
                 packs.plugins.packages[ pack ] = opts
                 count = count + 1
             end
@@ -7793,8 +7506,8 @@ do
 
         db.args.toggles = db.args.toggles or {
             type = "group",
-            name = "快捷切换",
-            desc = "快捷切换是一种按键绑定，可用于控制哪些能力可以推荐以及在哪里显示。",
+            name = "快捷开关",
+            desc = "快捷开关是一种按键绑定，可用于控制哪些能力可以推荐以及在哪里显示。",
             order = 20,
             childGroups = "tab",
             get = GetToggle,
@@ -7817,8 +7530,8 @@ do
                             type = "toggle",
                             name = "启用主要爆发",
                             desc = "如果勾选，则可以推荐 |cFFFFD100主要爆发|r 中的技能和物品。\n\n"
-                                .. "此快捷切换一般适用于冷却时间为 60 秒以上的主要伤害技能。\n\n"
-                                .. "可以在|cFFFFD100技能|r和|cFFFFD100装备和物品|r部分添加/删除隶属于此快捷切换的内容。",
+                                .. "此快捷开关一般适用于冷却时间为 60 秒以上的主要伤害技能。\n\n"
+                                .. "可以在|cFFFFD100技能|r和|cFFFFD100装备和物品|r部分添加/删除隶属于此快捷开关的内容。",
                             order = 2,
                             width = 2,
                         },
@@ -7840,7 +7553,7 @@ do
                         separate = {
                             type = "toggle",
                             name = format( "在单独的 %s 主要爆发显示框中显示", AtlasToString( "chromietime-32x32" ) ),
-                            desc = format( "如果勾选，则在启用该快捷切换时，该快捷切换中的技能将单独显示在|W%s |cFFFFD100主要爆发|r|w 显示框中。"
+                            desc = format( "如果勾选，则在启用该快捷开关时，该快捷开关中的技能将单独显示在|W%s |cFFFFD100主要爆发|r|w 显示框中。"
                                 .. "\n\n"
                                 .. "这是一项试验功能，可能对某些专精效果不佳。", AtlasToString( "chromietime-32x32" ) ),
                             width = 2,
@@ -7909,9 +7622,9 @@ do
                                     type = "toggle",
                                     name = "启用次要爆发",
                                     desc = "如果勾选，则可以推荐 |cFFFFD100次要爆发|r 中的技能和物品。\n\n"
-                                        .. "此快捷切换一般适用于冷却时间为 30 - 60 秒的次要伤害技能，"
+                                        .. "此快捷开关一般适用于冷却时间为 30 - 60 秒的次要伤害技能，"
                                         .. "或者你希望和主要爆发技能区分开的技能。\n\n"
-                                        .. "可以在|cFFFFD100技能|r和|cFFFFD100装备和物品|r部分添加/删除隶属于此快捷切换的内容。",
+                                        .. "可以在|cFFFFD100技能|r和|cFFFFD100装备和物品|r部分添加/删除隶属于此快捷开关的内容。",
                                     width = 2,
                                     order = 2,
                                 },
@@ -8056,7 +7769,7 @@ do
                         separate = {
                             type = "toggle",
                             name = format( "在单独的 %s 中断显示框中显示", AtlasToString( "voicechat-icon-speaker-mute" ) ),
-                            desc = format( "如果勾选，快捷切换 |cFFFFD100打断|r 中的技能将在 %s 中断显示框中单独显示。",
+                            desc = format( "如果勾选，快捷开关 |cFFFFD100打断|r 中的技能将在 %s 中断显示框中单独显示。",
                                 AtlasToString( "voicechat-icon-speaker-mute" ) ),
                             width = 2,
                             order = 3,
@@ -8121,7 +7834,7 @@ do
                                     type = "keybinding",
                                     name = "防御",
                                     desc = "设置一个按键，用于打开或关闭防御技能的推荐。\n\n"
-                                        .. "此快捷切换主要适用于坦克专精。",
+                                        .. "此快捷开关主要适用于坦克专精。",
                                     order = 1,
                                 },
 
@@ -8129,7 +7842,7 @@ do
                                     type = "toggle",
                                     name = "启用防御",
                                     desc = "如果勾选，则允许推荐使用 |cFFFFD100防御|r 中的技能。\n\n"
-                                        .. "防御快捷切换主要适用于坦克专精。",
+                                        .. "防御快捷开关主要适用于坦克专精。",
                                     order = 2,
                                 },
 
@@ -8151,7 +7864,7 @@ do
                                     type = "toggle",
                                     name = format( "在单独的 %s 防御显示框中显示", AtlasToString( "nameplates-InterruptShield" ) ),
                                     desc = format( "如果勾选，防御/减伤技能将在|W%s |cFFFFD100防御|r|w显示框单独显示。\n\n"
-                                        .. "防御快捷切换主要适用于坦克专精。", AtlasToString( "nameplates-InterruptShield" ) ),
+                                        .. "防御快捷开关主要适用于坦克专精。", AtlasToString( "nameplates-InterruptShield" ) ),
                                     width = 2,
                                     order = 3,
                                 }
@@ -8493,775 +8206,46 @@ do
     end
 end
 
-
-do
-    -- Generate a spec skeleton.
-    local listener = CreateFrame( "Frame" )
-    Hekili:ProfileFrame( "SkeletonListener", listener )
-
-    local indent = ""
-    local output = {}
-
-    local key = formatKey
-
-    local function increaseIndent()
-        indent = indent .. "    "
-    end
-
-    local function decreaseIndent()
-        indent = indent:sub( 1, indent:len() - 4 )
-    end
-
-    local function append( s )
-        insert( output, indent .. s )
-    end
-
-    local function appendAttr( t, s )
-        if t[ s ] ~= nil then
-            if type( t[ s ] ) == 'string' then
-                insert( output, indent .. s .. ' = "' .. tostring( t[s] ) .. '",' )
-            else
-                insert( output, indent .. s .. ' = ' .. tostring( t[s] ) .. ',' )
-            end
-        end
-    end
-
-    local function CleanTooltip( tooltip )
-        if not tooltip then return nil end
-
-        -- Remove "X seconds remaining" or "X second remaining"
-        tooltip = tooltip:gsub( "%d+ second[s]? remaining", "" )
-
-        -- Remove "SpellID IconID" wherever it appears in the string
-        tooltip = tooltip:gsub( "%s*SpellID%s*", "" ) -- Matches "SpellID" with optional surrounding whitespace
-        tooltip = tooltip:gsub( "%s*IconID%s*", "" )  -- Matches "IconID" with optional surrounding whitespace
-
-        -- Trim extra whitespace
-        tooltip = tooltip:gsub( "%s+", " " ):trim()
-
-        return tooltip
-    end
-
-
-
-    local function GetBuffTooltip( unit, index, filter )
-        -- Create a tooltip for inspection if it doesn’t exist
-        local tooltip = HekiliTooltip or CreateFrame( "GameTooltip", "HekiliTooltip", UIParent, "GameTooltipTemplate" )
-        tooltip:SetOwner( UIParent, "ANCHOR_NONE" )
-
-        -- Set the tooltip to the buff or debuff
-        if filter == "HELPFUL" then
-            tooltip:SetUnitBuff( unit, index )
-        else
-            tooltip:SetUnitDebuff( unit, index )
-        end
-
-        -- Collect tooltip lines
-        local tooltipText = {}
-        for i = 1, tooltip:NumLines() do
-            local line = _G[ "HekiliTooltipTextLeft" .. i ]
-            if line then
-                table.insert( tooltipText, line:GetText() or "" )
-            end
-        end
-
-        return tooltipText
-    end
-
-
-    local spec = ""
-    local specID = 0
-
-    local mastery_spell = 0
-
-    local resources = {}
-    local talents = {}
-    local talentSpells = {}
-    local pvptalents = {}
-    local auras = {}
-    local abilities = {}
-
-    listener:RegisterEvent( "PLAYER_SPECIALIZATION_CHANGED" )
-    listener:RegisterEvent( "PLAYER_ENTERING_WORLD" )
-    listener:RegisterEvent( "UNIT_AURA" )
-    listener:RegisterEvent( "SPELLS_CHANGED" )
-    listener:RegisterEvent( "UNIT_SPELLCAST_SUCCEEDED" )
-    listener:RegisterEvent( "COMBAT_LOG_EVENT_UNFILTERED" )
-
-    local applications = {}
-    local removals = {}
-
-    local lastAbility = nil
-    local lastTime = 0
-
-    local run = 0
-
-    local function EmbedSpellData( spellID, token, talent, pvp )
-        local name, _, texture, castTime, minRange, maxRange = GetSpellInfo( spellID )
-
-        local haste = UnitSpellHaste( "player" )
-        haste = 1 + ( haste / 100 )
-
-        if name then
-            token = token or key( name )
-
-            if castTime % 10 ~= 0 then
-                castTime = castTime * haste * 0.001
-                castTime = tonumber( format( "%.2f", castTime ) )
-            else
-                castTime = castTime * 0.001
-            end
-
-            local cost, min_cost, max_cost, spendPerSec, cost_percent, resource
-
-            local costs = C_Spell.GetSpellPowerCost( spellID )
-
-            if costs then
-                for k, v in pairs( costs ) do
-                    if not v.hasRequiredAura or IsPlayerSpell( v.requiredAuraID ) then
-                        cost = v.costPercent > 0 and v.costPercent / 100 or v.cost
-                        spendPerSec = v.costPerSecond
-                        resource = key( v.name )
-                        break
-                    end
-                end
-            end
-
-            local passive = IsPassiveSpell( spellID )
-            local harmful = IsHarmfulSpell( name )
-            local helpful = IsHelpfulSpell( name )
-
-            local _, charges, _, recharge = GetSpellCharges( spellID )
-            local cooldown, gcd, icd
-                cooldown, gcd = GetSpellBaseCooldown( spellID )
-                if cooldown then cooldown = cooldown / 1000 end
-
-            if gcd == 1000 then gcd = "totem"
-            elseif gcd == 1500 then gcd = "spell"
-            elseif gcd == 0 then gcd = "off"
-            else
-                icd = gcd / 1000
-                gcd = "off"
-            end
-
-            if recharge and recharge > cooldown then
-                if ( recharge * 1000 ) % 10 ~= 0 then
-                    recharge = recharge * haste
-                    recharge = tonumber( format( "%.2f", recharge ) )
-                end
-                cooldown = recharge
-            end
-
-            local selfbuff = SpellIsSelfBuff( spellID )
-            talent = talent or ( C_Spell.IsClassTalentSpell( spellID ) )
-
-            if selfbuff or passive then
-                auras[ token ] = auras[ token ] or {}
-                auras[ token ].id = spellID
-            end
-
-            local empowered = IsPressHoldReleaseSpell( spellID )
-            -- SpellIsTargeting ?
-
-            if not passive then
-                local a = abilities[ token ] or {}
-
-                -- a.key = token
-                a.desc = GetSpellDescription( spellID ):gsub( "\r", " " ):gsub( "\n", " " ):gsub( "%s%s+", " " )
-                a.id = spellID
-                a.spend = cost
-                a.spendType = resource
-                a.spendPerSec = spendPerSec
-                a.cast = castTime
-                a.empowered = empowered
-                a.gcd = gcd or "spell"
-                a.icd = icd
-
-                a.texture = texture
-
-                if talent then a.talent = token end
-                if pvp then a.pvptalent = token end
-
-                a.startsCombat = harmful == true or helpful == false
-
-                a.cooldown = cooldown
-                a.charges = charges
-                a.recharge = recharge
-
-                abilities[ token ] = a
-            end
-        end
-    end
-
-    local function CLEU( event, _, subtype, _, sourceGUID, sourceName, _, _, destGUID, destName, destFlags, _, spellID, spellName )
-        if sourceName and UnitIsUnit( sourceName, "player" ) and type( spellName ) == 'string' then
-            local now = GetTime()
-            local token = key( spellName )
-
-            if subtype == "SPELL_AURA_APPLIED" or subtype == "SPELL_AURA_APPLIED_DOSE" or subtype == "SPELL_AURA_REFRESH" or
-               subtype == "SPELL_PERIODIC_AURA_APPLIED" or subtype == "SPELL_PERIODIC_AURA_APPLIED_DOSE" or subtype == "SPELL_PERIODIC_AURA_REFRESH" then
-                -- the last ability probably refreshed this aura.
-                if lastAbility and now - lastTime < 0.25 then
-                    -- Go ahead and attribute it to the last cast.
-                    local a = abilities[ lastAbility ]
-
-                    if a then
-                        a.applies = a.applies or {}
-                        a.applies[ token ] = spellID
-                    end
-                else
-                    insert( applications, { s = token, i = spellID, t = now } )
-                end
-            elseif subtype == "SPELL_AURA_REMOVED" or subtype == "SPELL_AURA_REMOVED_DOSE" or subtype == "SPELL_AURA_REMOVED" or
-                   subtype == "SPELL_PERIODIC_AURA_REMOVED" or subtype == "SPELL_PERIODIC_AURA_REMOVED_DOSE" or subtype == "SPELL_PERIODIC_AURA_BROKEN" then
-                if lastAbility and now - lastTime < 0.25 then
-                    -- Go ahead and attribute it to the last cast.
-                    local a = abilities[ lastAbility ]
-
-                    if a then
-                        a.applies = a.applies or {}
-                        a.applies[ token ] = spellID
-                    end
-                else
-                    insert( removals, { s = token, i = spellID, t = now } )
-                end
-            end
-        end
-    end
-
-    local function skeletonHandler( self, event, ... )
-        local unit = select( 1, ... )
-
-        if ( event == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" ) or event == "PLAYER_ENTERING_WORLD" then
-            -- Reset data structures
-            wipe( resources )
-            wipe( auras )
-            wipe( abilities )
-            wipe( talents )
-            wipe( pvptalents )
-
-            -- Fetch player specialization
-            local sID, s = GetSpecializationInfo( GetSpecialization() )
-            specID = sID
-            spec = s
-
-            -- Fetch active configuration
-            local configID = C_ClassTalents.GetActiveConfigID() or -1
-            local configInfo = C_Traits.GetConfigInfo( configID )
-
-            -- Fetch active hero tree ID
-            local activeHeroTreeID = C_ClassTalents.GetActiveHeroTalentSpec()
-
-            -- Fetch valid hero trees for this specialization
-            local validHeroTrees = {}
-            local heroTreeIDs = C_ClassTalents.GetHeroTalentSpecsForClassSpec( configID, specID )
-            if heroTreeIDs then
-                for _, treeID in ipairs( heroTreeIDs ) do
-                    validHeroTrees[ treeID ] = true
-                end
-            end
-
-            -- Process all talent trees
-            for _, treeID in ipairs( configInfo.treeIDs ) do
-                local treeCurrencyInfo = C_Traits.GetTreeCurrencyInfo( configID, treeID, false )
-                local classCurrencyID = treeCurrencyInfo[1].traitCurrencyID
-                local specCurrencyID = treeCurrencyInfo[2].traitCurrencyID
-
-                -- Process all nodes in the tree
-                local nodes = C_Traits.GetTreeNodes( treeID )
-                for _, nodeID in ipairs( nodes ) do
-                    local node = C_Traits.GetNodeInfo( configID, nodeID )
-                    if node and node.maxRanks > 0 then
-                        -- Determine talent type
-                        local isClassTalent = false
-                        local isSpecTalent = false
-                        local isHeroTalent = false
-                        local treeName = "Unknown"
-
-                        -- Check subtree for classification
-                        if node.subTreeID then
-                            local subTreeInfo = C_Traits.GetSubTreeInfo( configID, node.subTreeID )
-                            if subTreeInfo then
-                                if subTreeInfo.traitCurrencyID == classCurrencyID then
-                                    isClassTalent = true
-                                    treeName = "Class"
-                                elseif subTreeInfo.traitCurrencyID == specCurrencyID then
-                                    isSpecTalent = true
-                                    treeName = spec
-                                elseif validHeroTrees[ node.subTreeID ] then
-                                    isHeroTalent = true
-                                    treeName = subTreeInfo.name
-                                end
-                            end
-                        end
-
-                        -- If subtree classification is not definitive, use node costs to classify
-                        if not isClassTalent and not isSpecTalent and not isHeroTalent then
-                            for _, cost in ipairs( C_Traits.GetNodeCost( configID, nodeID ) or {} ) do
-                                if cost.ID == classCurrencyID then
-                                    isClassTalent = true
-                                    treeName = "Class"
-                                elseif cost.ID == specCurrencyID then
-                                    isSpecTalent = true
-                                    treeName = spec
-                                end
-                            end
-                        end
-
-                        -- Default to class talent if no specific type identified
-                        if not isClassTalent and not isSpecTalent and not isHeroTalent then
-                            isClassTalent = true
-                            treeName = "Class"
-                        end
-
-                        -- Ignore nodes from unavailable hero trees
-                        if isHeroTalent and not validHeroTrees[ node.subTreeID ] then
-                            isHeroTalent = false
-                        end
-
-                        -- Add talents to appropriate groups
-                        for _, entryID in ipairs( node.entryIDs ) do
-                            local entryInfo = C_Traits.GetEntryInfo( configID, entryID )
-                            if entryInfo and entryInfo.definitionID then
-                                local definitionInfo = C_Traits.GetDefinitionInfo( entryInfo.definitionID )
-                                local spellID = definitionInfo and definitionInfo.spellID
-
-                                if spellID then
-                                    local name = definitionInfo.overrideName or GetSpellInfo( spellID )
-                                    local token = key( name )
-
-                                    -- Attempt to fetch the tooltip description
-                                    local tooltipDescription = GetSpellDescription( spellID )
-                                    if not tooltipDescription or tooltipDescription == "" then
-                                        tooltipDescription = "这个技能没有可用的提示。"
-                                    end
-
-                                    -- Add talent data
-                                    insert( talents, {
-                                        name = token,
-                                        talent = nodeID,
-                                        spell = spellID,
-                                        ranks = node.maxRanks,
-                                        tooltip = tooltipDescription,
-                                        isSpec = isSpecTalent,
-                                        isHero = isHeroTalent,
-                                        specName = treeName
-                                    } )
-
-                                    -- Embed spell data if not passive
-                                    if not IsPassiveSpell( spellID ) then
-                                        EmbedSpellData( spellID, token, true )
-                                    end
-                                end
-                            end
-                        end
-
-                    end
-                end
-            end
-
-            -- Fetch and process PvP talents
-            local pvpTalentRow = C_SpecializationInfo.GetPvpTalentSlotInfo( 1 )
-            if pvpTalentRow then
-                for _, tID in ipairs( pvpTalentRow.availableTalentIDs ) do
-                    local _, name, _, _, _, sID = GetPvpTalentInfoByID( tID )
-                    name = key( name )
-                    insert( pvptalents, { name = name, talent = tID, spell = sID } )
-
-                    if not IsPassiveSpell( sID ) then
-                        EmbedSpellData( sID, name, nil, true )
-                    end
-                end
-
-                sort( pvptalents, function( a, b ) return a.name < b.name end )
-            end
-        elseif event == "SPELLS_CHANGED" then
-            for i = 1, GetNumSpellTabs() do
-                local tab, _, offset, n = GetSpellTabInfo( i )
-
-                if i == 2 or tab == spec then
-                    for j = offset + 1, offset + n do
-                        local name, _, texture, castTime, minRange, maxRange, spellID = GetSpellInfo( j, "spell" )
-                        if name then EmbedSpellData( spellID, key( name ) ) end
-                    end
-                end
-            end
-        elseif event == "UNIT_AURA" then
-            if UnitIsUnit( unit, "player" ) or UnitCanAttack( "player", unit ) then
-                -- Process Buffs
-                for i = 1, 40 do
-                    local name, icon, count, debuffType, duration, expirationTime, caster, canStealOrPurge, _, spellID = UnitBuff( unit, i, "PLAYER" )
-                    if not name then break end
-
-                    local tooltipData = GetBuffTooltip( "player", i, "HELPFUL" )
-                    local tooltip = table.concat( tooltipData, " " )
-                    tooltip = CleanTooltip( tooltip ) -- Clean the tooltip text
-
-                    local token = key( name )
-                    local a = auras[ token ] or {}
-
-                    a.id = spellID
-                    a.duration = duration
-                    a.max_stack = max( a.max_stack or 1, count )
-                    a.tooltip = tooltip
-
-                    auras[ token ] = a
-                end
-
-                -- Process Debuffs
-                for i = 1, 40 do
-                    local name, icon, count, debuffType, duration, expirationTime, caster, canStealOrPurge, _, spellID, canApplyAura, _, castByPlayer = UnitDebuff( unit, i, "PLAYER" )
-                    if not name then break end
-
-                    local token = key( name )
-                    local a = auras[ token ] or {}
-
-                    -- Set default duration for indefinite auras
-                    if duration == 0 then duration = 3600 end
-
-                    a.id = spellID
-                    a.duration = duration
-                    a.type = debuffType or "无"
-                    a.max_stack = max( a.max_stack or 1, count )
-
-                    auras[ token ] = a
-                end
-            end
-        elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-            if UnitIsUnit( "player", unit ) then
-                local spellID = select( 3, ... )
-                local token = spellID and class.abilities[ spellID ] and class.abilities[ spellID ].key
-
-                local now = GetTime()
-
-                if not token then return end
-
-                lastAbility = token
-                lastTime = now
-
-                local a = abilities[ token ]
-
-                if not a then
-                    return
-                end
-
-                for k, v in pairs( applications ) do
-                    if now - v.t < 0.5 then
-                        a.applies = a.applies or {}
-                        a.applies[ v.s ] = v.i
-                    end
-                    applications[ k ] = nil
-                end
-
-                for k, v in pairs( removals ) do
-                    if now - v.t < 0.5 then
-                        a.removes = a.removes or {}
-                        a.removes[v.s] = v.i
-                    end
-                    removals[ k ] = nil
-                end
-            end
-        elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
-            CLEU( event, CombatLogGetCurrentEventInfo() )
-        end
-    end
-
-    function Hekili:StartListeningForSkeleton()
-        listener:SetScript( "OnEvent", skeletonHandler )
-        skeletonHandler( listener, "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" )
-        skeletonHandler( listener, "SPELLS_CHANGED" )
-    end
-
-    function Hekili:EmbedSkeletonOptions( db )
-        db = db or self.Options
-        if not db then return end
-
-        db.args.skeleton = db.args.skeleton or {
-            type = "group",
-            name = "Skeleton",
-            order = 100,
-            args = {
-                spooky = {
-                    type = "input",
-                    name = "Skeleton",
-                    desc = "A rough skeleton of your current spec, for development purposes only.",
-                    order = 1,
-                    get = function( info )
-                        return Hekili.Skeleton or ""
-                    end,
-                    multiline = 25,
-                    width = "full"
-                },
-                regen = {
-                    type = "execute",
-                    name = "Generate Skeleton",
-                    order = 2,
-                    func = function()
-                        skeletonHandler( listener, "PLAYER_SPECIALIZATION_CHANGED", "player" )
-                        skeletonHandler( listener, "SPELLS_CHANGED" )
-
-                        run = run + 1
-
-                        indent = ""
-                        wipe( output )
-
-                        local playerClass = UnitClass( "player" ):gsub( " ", "" )
-                        local playerSpec = select( 2, GetSpecializationInfo( GetSpecialization() ) ):gsub( " ", "" )
-
-                        if run % 2 > 0 then
-                            append( "-- " .. playerClass .. playerSpec .. ".lua\n-- " .. date( "%B %Y" ) .. "\n" )
-                            append( [[if UnitClassBase( "player" ) ~= "]] .. UnitClassBase( "player" ) .. [[" then return end]] )
-
-                            append( "\nlocal addon, ns = ...\nlocal Hekili = _G[ addon ]\nlocal class, state = Hekili.Class, Hekili.State\n" )
-
-                            append( "local spec = Hekili:NewSpecialization( " .. specID .. " )\n" )
-
-                            for k, i in pairs( resources ) do
-                                append( "spec:RegisterResource( Enum.PowerType." .. k .. " )" )
-                            end
-
-                            table.sort( talents, function( a, b )
-                                return a.name < b.name
-                            end )
-
-                            local max_talent_length = 10
-
-                            for i, tal in ipairs( talents ) do
-                                local chars = tal.name:len()
-                                if chars > max_talent_length then max_talent_length = chars end
-                            end
-
-                            local classTalents = {}
-                            local specTalents = {}
-                            local hero1Talents = {}
-                            local hero2Talents = {}
-                            local specName = nil
-                            local firstHeroSpec = nil
-                            local secondHeroSpec = nil
-
-                            for i, tal in ipairs( talents) do
-                                if ( tal.isSpec == false and tal.isHero == false ) then
-                                    insert( classTalents, tal )
-                                end
-                                if ( tal.isSpec == true and tal.isHero == false ) then
-                                    if ( specName == nil ) then specName = tal.specName end
-                                    insert( specTalents, tal )
-                                end
-                                if ( tal.isSpec == false and tal.isHero == true ) then
-                                    if ( firstHeroSpec == nil ) then
-                                        firstHeroSpec = tal.specName
-                                    end
-
-                                    if ( tal.specName == firstHeroSpec ) then
-                                        insert( hero1Talents, tal )
-                                    else
-                                        if ( secondHeroSpec == nil ) then secondHeroSpec = tal.specName end
-                                        insert( hero2Talents, tal )
-                                    end
-                                end
-                            end
-
-                            append( "" )
-                            append( "-- Talents" )
-                            append( "spec:RegisterTalents( {" )
-                            increaseIndent()
-                            local formatStr = "%-" .. max_talent_length .. "s = { %6d, %6d, %d }, -- %s"
-
-                            -- Write Class Talents
-                            append( "-- " .. playerClass )
-                            for i, tal in ipairs( classTalents ) do
-                                local line = format( formatStr, tal.name, tal.talent, tal.spell, tal.ranks or 0, GetSpellDescription( tal.spell ):gsub( "\n", " " ):gsub( "\r", " " ):gsub( "%s%s+", " " ) )
-                                append( line )
-                            end
-
-                            -- Write Spec Talents
-                            append( "" )
-                            append( "-- " .. specName )
-                            for i, tal in ipairs( specTalents ) do
-                                local line = format( formatStr, tal.name, tal.talent, tal.spell, tal.ranks or 0, GetSpellDescription( tal.spell ):gsub( "\n", " " ):gsub( "\r", " " ):gsub( "%s%s+", " " ) )
-                                append( line )
-                            end
-
-                            -- Write Hero1 Talents
-                            append( "" )
-                            append( "-- " .. firstHeroSpec )
-                            for i, tal in ipairs( hero1Talents ) do
-                                local line = format( formatStr, tal.name, tal.talent, tal.spell, tal.ranks or 0, GetSpellDescription( tal.spell ):gsub( "\n", " " ):gsub( "\r", " " ):gsub( "%s%s+", " " ) )
-                                append( line )
-                            end
-
-                            -- Write Hero2 Talents
-                            append( "" )
-                            append( "-- " .. secondHeroSpec )
-                            for i, tal in ipairs( hero2Talents ) do
-                                local line = format( formatStr, tal.name, tal.talent, tal.spell, tal.ranks or 0, GetSpellDescription( tal.spell ):gsub( "\n", " " ):gsub( "\r", " " ):gsub( "%s%s+", " " ) )
-                                append( line )
-                            end
-                            decreaseIndent()
-                            append( "} )\n\n" )
-
-                            append( "-- PvP Talents" )
-                            append( "spec:RegisterPvpTalents( { " )
-                            increaseIndent()
-
-                            local max_pvptalent_length = 10
-                            for i, tal in ipairs( pvptalents ) do
-                                local chars = tal.name:len()
-                                if chars > max_pvptalent_length then max_pvptalent_length = chars end
-                            end
-
-                            local formatPvp = "%-" .. max_pvptalent_length .. "s = %4d, -- (%d) %s"
-
-                            for i, tal in ipairs( pvptalents ) do
-                                append( format( formatPvp, tal.name, tal.talent, tal.spell, GetSpellDescription( tal.spell ):gsub( "\n", " " ):gsub( "\r", " " ):gsub( "%s%s+", " " ) ) )
-                            end
-
-                            decreaseIndent()
-                            append( "} )\n\n" )
-
-
-                            append( "-- Auras" )
-                            append( "spec:RegisterAuras( {" )
-                            increaseIndent()
-
-                            for k, aura in orderedPairs( auras ) do
-                                -- Generate Wowhead link
-                                local wowheadLink = string.format( "-- https://www.wowhead.com/spell=%d", aura.id )
-                                append( wowheadLink )
-
-                                -- Add cleaned tooltip description
-                                if aura.tooltip then
-                                    local cleanedTooltip = CleanTooltip( aura.tooltip )
-                                    if cleanedTooltip and cleanedTooltip ~= "" then
-                                        append( "-- " .. cleanedTooltip )
-                                    end
-                                end
-
-                                -- Define the aura
-                                append( k .. " = {" )
-                                increaseIndent()
-                                append( "id = " .. aura.id .. "," )
-                                append( "duration = " .. (aura.duration or 0) .. "," )
-                                if aura.type and aura.type ~= "无" then -- Only include type if it's not "无"
-                                    append( "type = \"" .. aura.type .. "\"," )
-                                end
-                                if aura.max_stack then
-                                    append( "max_stack = " .. aura.max_stack .. "," )
-                                end
-                                decreaseIndent()
-                                append( "}," )
-                            end
-
-                            decreaseIndent()
-                            append( "} )" )
-
-
-                            append( "-- Abilities" )
-                            append( "spec:RegisterAbilities( {" )
-                            increaseIndent()
-
-                            local count = 1
-                            for k, a in orderedPairs( abilities ) do
-                                count = count + 1
-                                if a.desc then append( "-- " .. a.desc ) end
-                                append( k .. " = {" )
-                                increaseIndent()
-                                appendAttr( a, "id" )
-                                appendAttr( a, "cast" )
-                                appendAttr( a, "charges" )
-                                appendAttr( a, "cooldown" )
-                                appendAttr( a, "recharge" )
-                                appendAttr( a, "gcd" )
-                                if a.icd ~= nil then appendAttr( a, "icd" ) end
-                                append( "" )
-                                appendAttr( a, "spend" )
-                                appendAttr( a, "spendPerSec" )
-                                appendAttr( a, "spendType" )
-                                if a.spend ~= nil or a.spendPerSec ~= nil or a.spendType ~= nil then
-                                    append( "" )
-                                end
-                                appendAttr( a, "talent" )
-                                appendAttr( a, "pvptalent" )
-                                appendAttr( a, "startsCombat" )
-                                appendAttr( a, "texture" )
-                                append( "" )
-                                if a.cooldown >= 60 then append( "toggle = \"cooldowns\",\n" ) end
-                                append( "handler = function ()" )
-
-                                if a.applies or a.removes then
-                                    increaseIndent()
-                                    if a.applies then
-                                        for name, id in pairs( a.applies ) do
-                                            append( "-- applies " .. name .. " (" .. id .. ")" )
-                                        end
-                                    end
-                                    if a.removes then
-                                        for name, id in pairs( a.removes ) do
-                                            append( "-- removes " .. name .. " (" .. id .. ")" )
-                                        end
-                                    end
-                                    decreaseIndent()
-                                end
-                                append( "end," )
-                                decreaseIndent()
-                                append( "}," )
-                            end
-
-                            decreaseIndent()
-                            append( "} )" )
-
-                            append( "\nspec:RegisterPriority( \"" .. playerSpec .. "\", " .. date( "%Y%m%d" ) .. ",\n-- Notes\n" ..
-                                "[[\n\n" ..
-                                "]],\n-- Priority\n" ..
-                                "[[\n\n" ..
-                                "]] )" )
-                        else
-                            local aggregate = {}
-
-                            for k,v in pairs( auras ) do
-                                if not aggregate[k] then aggregate[k] = {} end
-                                aggregate[k].id = v.id
-                                aggregate[k].aura = true
-                            end
-
-                            for k,v in pairs( abilities ) do
-                                if not aggregate[k] then aggregate[k] = {} end
-                                aggregate[k].id = v.id
-                                aggregate[k].ability = true
-                            end
-
-                            for k,v in pairs( talents ) do
-                                if not aggregate[ v.name ] then aggregate[ v.name ] = {} end
-                                aggregate[ v.name ].id = v.spell
-                                aggregate[ v.name ].talent = true
-                            end
-
-                            for k,v in pairs( pvptalents ) do
-                                if not aggregate[ v.name] then aggregate[ v.name ] = {} end
-                                aggregate[ v.name ].id = v.spell
-                                aggregate[ v.name ].pvptalent = true
-                            end
-
-                            -- append( select( 2, GetSpecializationInfo(GetSpecialization())) .. "\nKey\tID\tIs Aura\tIs Ability\tIs Talent\tIs PvP" )
-                            for k,v in orderedPairs( aggregate ) do
-                                if v.id then
-                                    append( k .. "\t" .. v.id .. "\t" .. ( v.aura and "Yes" or "No" ) .. "\t" .. ( v.ability and "Yes" or "No" ) .. "\t" .. ( v.talent and "Yes" or "No" ) .. "\t" .. ( v.pvptalent and "Yes" or "No" ) .. "\t" .. ( v.desc or GetSpellDescription( v.id ) or "" ):gsub( "\r", " " ):gsub( "\n", " " ):gsub( "%s%s+", " " ) )
-                                end
-                            end
-                        end
-
-                        Hekili.Skeleton = table.concat( output, "\n" )
-                    end,
-                }
+function Hekili:EmbedSkeletonOptions( db )
+    db = db or self.Options
+    if not db then return end
+
+    db.args.skeleton = {
+        type = "group",
+        name = "Skeleton",
+        order = 100,
+        hidden = function()
+            return not Hekili.Skeleton  -- hide whole group until chat command sets this
+        end,
+        args = {
+            spooky = {
+                type = "input",
+                name = "开发框架",
+                desc = "当前专精的一个大致框架，仅用于开发目的。",
+                order = 1,
+                get = function() return Hekili.Skeleton or "" end,
+                multiline = 25,
+                width = "full",
             },
-            hidden = function()
-                return not Hekili.Skeleton
-            end,
-        }
+            regen = {
+                type = "execute",
+                name = "生成开发框架",
+                order = 2,
+                func = function()
+                    Hekili:StopSkeletonListener()
 
-    end
+                    local result = ns.SkeletonGen:Generate()
+                    Hekili.Skeleton = result or "-- 无法生成开发框架"
+
+                    C_Timer.After( 0.1, function()
+                        LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+                    end )
+                end
+            }
+
+        },
+    }
 end
-
 
 do
     local selectedError = nil
@@ -9695,18 +8679,18 @@ do
                     },
                     gettingStarted_toggles = {
                         type = "group",
-                        name = "如何使用快捷切换",
+                        name = "如何使用快捷开关",
                         order = 2,
                         width = "full",
                         args = {
                             gettingStarted_toggles_info = {
                         type = "description",
-                        name = "插件提供了多个 |cFFFFD100快捷切换|r，它们可以帮助你精准控制你在战斗中，愿意接收到的推荐技能的类型，这些快捷切换可以通过快捷键进行开关。具体内容请查看 |cFFFFD100快捷切换|r 部分。\n\n" ..
-                            "|cFFFFD100爆发技能|r：你的重要爆发技能被分配到了 |cFF00CCFF爆发|r 的快捷切换下。这允许你使用快捷键在战斗中启用/禁用这些技能，这可以防止插件在一些不值得的情况下推荐你的重要爆发技能，例如：\n" ..  
+                        name = "插件提供了多个 |cFFFFD100快捷开关|r，它们可以帮助你精准控制你在战斗中，愿意接收到的推荐技能的类型，这些快捷开关可以通过快捷键进行开关。具体内容请查看 |cFFFFD100快捷开关|r 部分。\n\n" ..
+                            "|cFFFFD100爆发技能|r：你的重要爆发技能被分配到了 |cFF00CCFF爆发|r 的快捷开关下。这允许你使用快捷键在战斗中启用/禁用这些技能，这可以防止插件在一些不值得的情况下推荐你的重要爆发技能，例如：\n" ..  
                             "• 在地下城战斗的收尾阶段\n" ..
                             "• 在团队首领的无敌阶段期间，或者在易伤阶段之前\n\n" ..
-                            "你可以在 |cFFFFD100技能|r 或者 |cFFFFD100装备和道具|r 页面中，添加/移除这些快捷切换中的技能。\n\n" ..
-                            "|cFF00CCFF学会在游戏过程中使用爆发技能快捷切换可以大幅提高你的DPS！|r\n\n",
+                            "你可以在 |cFFFFD100技能|r 或者 |cFFFFD100装备和道具|r 页面中，添加/移除这些快捷开关中的技能。\n\n" ..
+                            "|cFF00CCFF学会在游戏过程中使用爆发技能快捷开关可以大幅提高你的DPS！|r\n\n",
                         order = 2.1,
                         fontSize = "medium",
                         width = "full",
@@ -9726,7 +8710,7 @@ do
                                 "  - 你可以通过点击顶部的 |cFFFFD100Hekili " .. Hekili.Version .. " |r 标题然后拖动，把这个窗口移开后调整。\n" ..
                                 "  - 或者，你可以输入命令 |cFFFFD100/hek move|r 来允许拖动显示框架，而不需要打开选项。再次输入锁定显示框架。\n" ..
                                 "• 在每个 |cFFFFD100显示框架|r 的主页设置中，精确设置 |cFFFFD100图标|r 的X/Y位置。\n\n" ..
-                                "默认情况下，插件使用 |cFFFFD100自动|r 模式，根据检测到的敌对目标数量推荐 |cFF00CCFF单目标|r 还是 |cFF00CCFFAoE（多目标）|r 显示模式。 你可以在 |cFFFFD100快捷切换|r > |cFFFFD100显示模式控制|r 中启用其他类型的显示模式。" ..
+                                "默认情况下，插件使用 |cFFFFD100自动|r 模式，根据检测到的敌对目标数量推荐 |cFF00CCFF单目标|r 还是 |cFF00CCFFAoE（多目标）|r 显示模式。 你可以在 |cFFFFD100快捷开关|r > |cFFFFD100显示模式控制|r 中启用其他类型的显示模式。" ..
                                 " 在这里你可以使用其他显示类型，并且有选项将它们与你的 |cFF00CCFFPrimary|r 显示框架区分开来分别显示。\n" ..
                                 "\n其他显示框架：\n• |cFF00CCFF爆发|r\n" .. "• |cFF00CCFF打断|r\n" .. "• |cFF00CCFF防御|r\n\n",
                             order = 3.1,
@@ -9760,7 +8744,7 @@ do
             abilities = {
                 type = "group",
                 name = "技能",
-                desc = "编辑特定技能，例如禁用、分配至快捷切换、覆盖键位绑定文本或图标等。",
+                desc = "编辑特定技能，例如禁用、分配至快捷开关、覆盖键位绑定文本或图标等。",
                 order = 80,
                 childGroups = "select",
                 args = {
@@ -9783,7 +8767,7 @@ do
             items = {
                 type = "group",
                 name = "装备和道具",
-                desc = "编辑特定物品，例如禁用、分配至快捷切换、覆盖键位绑定文本等。",
+                desc = "编辑特定物品，例如禁用、分配至快捷开关、覆盖键位绑定文本等。",
                 order = 81,
                 childGroups = "select",
                 args = {
@@ -9970,7 +8954,8 @@ do
 
                     SnapshotInstructions = {
                         type = "description",
-                        name = "|cFF00CCFF点击上面的文本框，然后按 CTRL+A，CTRL+C 选择所有文本并将其复制到剪贴板，它应该有几百行。|r\n\n",
+                        name = "|cFF00CCFF点击上面的文本框，然后按 CTRL+A，CTRL+C 选择所有文本并将其复制到剪贴板。\n\n"
+                            .. "粘贴到文本文件或Pastebin.org时，快照应该有几百甚至上千行长。",
                         order = 30,
                         width = "full",
                         fontSize = "medium",
@@ -9988,6 +8973,16 @@ do
     function Hekili:GetOptions()
         self:EmbedToggleOptions( Options )
 
+        --[[ self:EmbedDisplayOptions( Options )
+
+        self:EmbedPackOptions( Options )
+
+        self:EmbedAbilityOptions( Options )
+
+        self:EmbedItemOptions( Options )
+
+        self:EmbedSpecOptions( Options ) ]]
+
         self:EmbedSkeletonOptions( Options )
 
         self:EmbedErrorOptions( Options )
@@ -9997,7 +8992,6 @@ do
         return Options
     end
 end
-
 
 function Hekili:TotalRefresh( noOptions )
     if Hekili.PLAYER_ENTERING_WORLD then
@@ -10047,7 +9041,6 @@ function Hekili:TotalRefresh( noOptions )
     if ns.UI.Minimap then ns.UI.Minimap:RefreshDataText() end
 end
 
-
 function Hekili:RefreshOptions()
     if not self.Options then return end
 
@@ -10062,7 +9055,6 @@ function Hekili:RefreshOptions()
     -- Until I feel like making this better at managing memory.
     collectgarbage()
 end
-
 
 function Hekili:GetOption( info, input )
     local category, depth, option = info[1], #info, info[#info]
@@ -10171,7 +9163,6 @@ function Hekili:GetOption( info, input )
 
 end
 
-
 local getUniqueName = function( category, name )
     local numChecked, suffix, original = 0, 1, name
 
@@ -10244,795 +9235,6 @@ function Hekili:SetOption( info, input, ... )
     end
 end
 
-
-do
-    local validCommands = {
-        makedefaults = true,
-        import = true,
-        skeleton = true,
-        recover = true,
-        center = true,
-
-        profile = true,
-        set = true,
-        enable = true,
-        disable = true,
-        move = true,
-        unlock = true,
-        lock = true,
-        dotinfo = true,
-    }
-
-    local toggleToIndex = {
-        cooldowns = 51,
-        interrupts = 52,
-        potions = 53,
-        defensives = 54,
-        covenants = 55,
-        essences = 55,
-        minorCDs = 55,
-        custom1 = 56,
-        custom2 = 57,
-        funnel = 58,
-    }
-
-    local indexToToggle = {
-        [51] = { "cooldowns", "主要爆发" },
-        [52] = { "interrupts", "打断" },
-        [53] = { "potions", "药剂" },
-        [54] = { "defensives", "防御" },
-        [55] = { "essences", "次要爆发" },
-        [56] = { "custom1", "自定义 #1" },
-        [57] = { "custom2", "自定义 #2" },
-        [58] = { "funnel", "漏斗" },
-    }
-
-    local toggleInstructions = {
-        "开启|r (启用)",
-        "关闭|r (禁用)",
-        "|r (切换)",
-    }
-
-    local info = {}
-    local priorities = {}
-
-end
-
-function Hekili:countPriorities()
-    local priorities = {}
-    local spec = state.spec.id
-
-    for priority, data in pairs( Hekili.DB.profile.packs ) do
-        if data.spec == spec then
-            table.insert( priorities, priority )
-        end
-    end
-
-    table.sort( priorities )
-    return priorities
-end
-
-function Hekili:CmdLine( input )
-    -- Trim the input once and handle empty or 'skeleton' input
-    input = input and input:trim() or ""
-
-    if input == "" or input == "skeleton" then
-        self:HandleSkeletonCommand( input )
-        return true  -- Ensure return true to close chat box
-    end
-
-    -- Parse arguments into a table
-    local args = {}
-    for arg in string.gmatch( input, "%S+" ) do
-        table.insert( args, arg )
-    end
-
-    -- Alias maps for argument substitutions
-    local arg1Aliases = {
-        prio        = "priority",
-        snap        = "snapshot"
-    }
-    local arg2Aliases = {
-        cd          = "cooldowns",
-        cds         = "cooldowns",
-        pot         = "potions",
-        display     = "mode",
-        target_swap = "cycle",
-        swap        = "cycle",
-        covenants   = "essences",
-        apl         = "pack",
-        rotation    = "pack",
-        lost        = "lostmyui",
-
-    }
-    local arg3Aliases = {
-        auto        = "automatic",
-        pi          = "infusion",
-    }
-
-    -- Apply aliases to arguments
-    if args[1] and arg1Aliases[ args[1]:lower() ] then args[1] = arg1Aliases[ args[1]:lower() ] end
-    if args[2] and arg2Aliases[ args[2]:lower() ] then args[2] = arg2Aliases[ args[2]:lower() ] end
-    if args[3] and arg3Aliases[ args[3]:lower() ] then args[3] = arg3Aliases[ args[3]:lower() ] end
-
-    local command = args[1]
-
-    -- Command handlers mapping
-    local commandHandlers = {
-        set      = function () self:HandleSetCommand( args ) end,
-        profile  = function () self:HandleProfileCommand( args ) end,
-        priority = function () self:HandlePriorityCommand( args ) end,
-        enable   = function () self:HandleEnableDisableCommand( args ) end,
-        disable  = function () self:HandleEnableDisableCommand( args ) end,
-        move     = function () self:HandleMoveCommand( args ) end,
-        unlock   = function () self:HandleMoveCommand( args ) end,
-        lock     = function () self:HandleMoveCommand( args ) end,
-        stress   = function () self:RunStressTest() end,
-        dotinfo  = function () self:DumpDotInfo( args[2] ) end,
-        recover  = function () self:HandleRecoverCommand() end,
-        fix      = function () self:HandleFixCommand( args ) end,
-        snapshot = function () self:MakeSnapshot() end
-    }
-
-    -- Execute the corresponding command handler or show error message
-    if commandHandlers[ command ] then
-        commandHandlers[ command ]()
-        self:UpdateDisplayVisibility()
-        return true
-    elseif command == "help" then
-        self:DisplayChatCommandList( "all" )
-    else
-        self:Print( "无效命令。输入 '/hekili help' 查看可用的命令。" )
-        return true
-    end
-end
-
-function Hekili:HandleSetCommand( args )
-    local profile = self.DB.profile
-    local mainToggle = args[2] and args[2]:lower()  -- Convert to lowercase
-    local subToggleOrState = args[3] and args[3]:lower()
-    local explicitState = args[4]
-
-    -- No Main Toggle Provided
-    if not mainToggle then
-        self:DisplayChatCommandList( "all" )
-        return true
-    end
-
-    -- Special Case for cycle
-    if mainToggle == "cycle" then
-        -- Check for whole number minimum time to die (from 0 to 20 seconds)
-        local cycleValue = tonumber( subToggleOrState )
-        if cycleValue and cycleValue >= 0 and cycleValue <= 20 and floor( cycleValue ) == cycleValue then
-            profile.specs[ state.spec.id ].cycle_min = cycleValue
-            self:Print( format( "目标切换的最小存活时间已设置为 % d 秒。", cycleValue ) )
-        elseif subToggleOrState == nil then
-            -- Toggle cycle if no state is provided
-            profile.specs[ state.spec.id ].cycle = not profile.specs[ state.spec.id ].cycle
-            local toggleStateText = profile.specs[ state.spec.id ].cycle and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-            self:Print( format( "目标切换状态已设置为 %s。", toggleStateText ) )
-        elseif subToggleOrState == "on" or subToggleOrState == "off" then
-            -- Explicitly set cycle to on or off
-            local toggleState = ( subToggleOrState == "on" )
-            profile.specs[ state.spec.id ].cycle = toggleState
-            local toggleStateText = toggleState and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-            self:Print( format( "目标切换状态已设置为 %s。", toggleStateText ) )
-        else
-            -- Invalid parameter handling
-            self:Print( "目标切换的指令无效。请使用“on”和“off”和留空进行操作，或者提供一个 0 到 20 之间的整数来设置目标最小存活时间。" )
-        end
-        self:ForceUpdate( "CLI_TOGGLE" )
-        return true
-    end
-
-    -- Handle display mode setting
-    if mainToggle == "mode" then
-        if subToggleOrState then
-            self:SetMode( subToggleOrState )
-            if WeakAuras and WeakAuras.ScanEvents then WeakAuras.ScanEvents( "HEKILI_TOGGLE", "mode", args[3] ) end
-            if ns.UI.Minimap then ns.UI.Minimap:RefreshDataText() end
-        return true
-        else
-            Hekili:FireToggle( "mode" )
-        end
-        return true
-    end
-
-    -- Handle specialization settings
-    if mainToggle == "spec" then
-        if self:HandleSpecSetting( subToggleOrState, explicitState) then
-            return true
-        else
-            self:Print( "指定的专精设置无效。" )
-            return true
-        end
-    end
-
-    -- Main Toggle and Sub-Toggle Handling
-    -- Explicit State Check for Main Toggle
-    local toggleCategory = profile.toggles[ mainToggle ]
-    if toggleCategory then
-        if subToggleOrState == "on" or subToggleOrState == "off" then
-            toggleCategory.value = ( subToggleOrState == "on" )
-            local stateText = toggleCategory.value and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-            self:Print( format( "|cFFFFD100%s|r 当前状态是 %s。", mainToggle, stateText ) )
-            self:ForceUpdate( "CLI_TOGGLE" )
-            return true
-        end
-
-        -- Sub-Toggle Handling with Validation
-        if subToggleOrState then
-            -- Convert keys of toggleCategory to lowercase to handle case-insensitivity
-            local lowerToggleCategory = {}
-            for k, v in pairs( toggleCategory) do
-                lowerToggleCategory[ k:lower() ] = v
-            end
-
-            -- Check if sub-toggle exists in main toggle
-            if lowerToggleCategory[ subToggleOrState ] ~= nil then
-                if explicitState == "on" or explicitState == "off" then
-                    lowerToggleCategory[ subToggleOrState ] = ( explicitState == "on" )
-                elseif explicitState == nil then
-                    lowerToggleCategory[ subToggleOrState ] = not lowerToggleCategory[ subToggleOrState ]
-                else
-                    self:Print( "你输入的状态无效，请使用 'on'（开启）或 'off'（关闭）。" )
-                    return true
-                end
-
-                toggleCategory[ subToggleOrState ] = lowerToggleCategory[ subToggleOrState ]  -- Update the original case-sensitive table
-                local stateText = lowerToggleCategory[ subToggleOrState ] and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-                self:Print( format( "|cFFFFD100%s_%s|r 当前状态是 %s。", mainToggle, subToggleOrState, stateText ) )
-                self:ForceUpdate("CLI_TOGGLE" )
-                return true
-            else
-                self:Print("你指定的开关设置无效。" )
-                return true
-            end
-        end
-
-        -- Default Toggle Behavior for Main Toggle (Toggle)
-        self:FireToggle( mainToggle, explicitState )
-        local mainToggleState = profile.toggles[ mainToggle ].value and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-        self:Print( format( "|cFFFFD100%s|r 当前状态是 %s。", mainToggle, mainToggleState ) )
-        self:ForceUpdate( "CLI_TOGGLE" )
-        return true
-    end
-    -- Invalid Toggle or Setting
-    self:Print( "你指定的切换或设置无效。" )
-    return true
-end
-
-function Hekili:HandleFixCommand( args )
-
-    local DB = Hekili.DB
-    local profile = DB.profile
-    local defaults = DB.defaults
-    profile.enabled = true
-
-    local fixType = args[2] and args[2]:lower()  -- Convert to lowercase
-
-    if fixType == "pack" then
-        local packName = state.system.packName
-        local pack = profile.packs[ packName ]
-
-        if not pack or not pack.builtIn then
-            return false
-        end
-
-        profile.packs[ packName ] = nil
-        Hekili:RestoreDefault( packName )
-        Hekili:EmbedPackOptions()
-        Hekili:LoadScripts()
-        ACD:SelectGroup( "Hekili", "packs", packName )
-        if profile.notifications.enabled then
-            Hekili:Notify( "Your pack has been reset to default", 6 )
-        end
-
-        return true
-    end
-
-    if fixType == "lostmyui" then
-        local displays = profile.displays
-        local displayDefaults = defaults.profile.displays
-
-        for name, display in pairs( displays ) do
-            if type( display ) == "table" then
-                -- Pull defaults if they exist
-                local def = displayDefaults[ name ]
-
-                display.enabled = true
-                display.frameStrata = "DIALOG"
-
-                -- Reset anchor and position (use defaults if available)
-                display.relativeTo = def and def.relativeTo or "SCREEN"
-                display.anchorPoint = def and def.anchorPoint or "BOTTOM"
-                display.displayPoint = def and def.displayPoint or "TOP"
-                display.x = def and def.x or 0
-                display.y = def and def.y or -200
-
-                -- Ensure visibility is sane
-                display.visibility = display.visibility or {}
-                display.visibility.pve = display.visibility.pve or {}
-                display.visibility.pvp = display.visibility.pvp or {}
-                display.visibility.pve.alpha = 1
-                display.visibility.pvp.alpha = 1
-            end
-        end
-
-        -- Reset display mode to automatic.
-        self:SetMode( "automatic" )
-
-        self:Print( "Your UI displays have been restored to default positions and visibility." )
-        self:BuildUI()
-        self:UpdateDisplayVisibility()
-        self:ForceUpdate( "CLI_TOGGLE" )
-        return true
-    end
-
-    if fixType == "toggles" then
-        for name, toggle in pairs( profile.toggles ) do
-            if type( toggle ) == "table" and toggle.value ~= nil then
-                if name == "mode" then
-                    -- Skip mode toggle.
-                elseif name == "funnel" then
-                    self:FireToggle( name, "off" )
-                else
-                    self:FireToggle( name, "on" )
-                end
-            end
-        end
-
-        self:Print( "All standard toggles have been fixed (enabled), except 'funnel' (disabled) and 'mode' (unchanged)." )
-        return true
-    end
-
-    if fixType == "interrupts" then
-        local interrupts = profile.toggles.interrupts
-        self:FireToggle( "interrupts", "on" )
-
-        if type( interrupts ) == "table" then
-            interrupts.separate = true
-        end
-
-        interrupts.castRemainingThreshold = defaults.profile.castRemainingThreshold
-        interrupts.filterCasts = defaults.profile.filterCasts
-
-        self:Print( "Interrupt display has been restored, set to separate mode, and interrupt tuning values reset." )
-        self:BuildUI()
-        self:UpdateDisplayVisibility()
-        self:ForceUpdate( "CLI_TOGGLE" )
-        return true
-    end
-
-end
-
-function Hekili:HandleSpecSetting( specSetting, specValue )
-    local profile = self.DB.profile
-    local settings = class.specs[ state.spec.id ].settings
-
-    -- Search for the spec setting within the settings table
-    for i, setting in ipairs( settings ) do
-        if setting.name:match( "^" .. specSetting ) then
-            if setting.info.type == "toggle" then
-                -- If specValue is nil, treat it as a toggle command
-                if specValue == nil or specValue == "toggle" then
-                    local newValue = not profile.specs[ state.spec.id ].settings[ setting.name ]
-                    profile.specs[ state.spec.id ].settings[ setting.name ] = newValue
-                    local stateText = newValue and "|cFF00FF00开启|r" or "|cFFFF0000关闭|r"
-                    self:Print( format( "%s 设置为 %s。", setting.name, stateText ) )
-                elseif specValue == "on" then
-                    profile.specs[state.spec.id].settings[setting.name] = true
-                    self:Print( format( "%s 设置为 |cFF00FF00开启|r。", setting.name ) )
-                elseif specValue == "off" then
-                    profile.specs[state.spec.id].settings[setting.name] = false
-                    self:Print( format( "%s 设置为 |cFFFF0000关闭|r。", setting.name ) )
-                else
-                    self:Print( "输入无效。对于开关设置，请使用 “on”（开启）、“off”（关闭），或者留空以进行切换操作。" )
-                end
-                return true
-
-            elseif setting.info.type == "range" then
-                -- Ensure specValue is a number within the allowed range
-                local newValue = tonumber( specValue )
-                if newValue and newValue >= ( setting.info.min or -math.huge ) and newValue <= ( setting.info.max or math.huge ) then
-                    profile.specs[ state.spec.id ].settings[ setting.name ] = newValue
-                    self:Print( format( "%s 设置为 |cFF00B4FF%.2f|r.", setting.name, newValue ) )
-                else
-                    self:Print( format( "%s 的值无效。必须使用 %.2f 和 %.2f 之间的值。", setting.name, setting.info.min or 0, setting.info.max or 100 ) )
-                end
-                return true
-            end
-        end
-    end
-
-    self:Print( "你指定的设置无效。" )
-    return false
-end
-
-function Hekili:DisplayChatCommandList( list )
-    local profile = self.DB.profile
-
-    -- Generate and print the "all" overview message.
-    if list == "all" then
-        self:Print( "使用 |cFFFFD100/hekili set|r 通过聊天命令或宏来调整切换、显示模式和专精设置。\n\n" ) 
-    end
-
-    -- Toggle Options Section
-    local function getTogglesChunk()
-        return "切换选项：\n" ..
-            " - |cFFFFD100cooldowns|r, |cFFFFD100potions|r, |cFFFFD100interrupts|r, 等等\n" ..
-            " - 命令示例：\n" ..
-            "   - 启用爆发： |cFFFFD100/hek set cooldowns on|r\n" ..
-            "   - 禁用打断： |cFFFFD100/hek set interrupts off|r\n" ..
-            "   - 切换防御： |cFFFFD100/hek set defensives|r\n\n"
-    end
-
-    -- Display Mode Control Section
-    local function getModesChunk()
-        return format( "显示模式控制 (当前为 |cFFFFD100%s|r)：\n", profile.toggles.mode.value or "unknown" ) ..
-            " - 切换模式：|cFFFFD100/hek set mode|r\n" ..
-            " - 设置指定模式：\n" ..
-            "   - |cFFFFD100/hek set mode automatic|r\n" ..
-            "   - |cFFFFD100/hek set mode single|r\n" ..
-            "   - |cFFFFD100/hek set mode aoe|r\n" ..
-            "   - |cFFFFD100/hek set mode dual|r\n" ..
-            "   - |cFFFFD100/hek set mode reactive|r\n\n"
-    end
-
-    -- Target Swap (Cycle) Setting Section
-    local function getCycleChunk()
-        return "目标切换设置：\n" ..
-            " - 切换目标切换： |cFFFFD100/hek set cycle|r\n" ..
-            " - 设置目标切换的最小剩余存活时间： |cFFFFD100/hek set cycle #|r (0-20)\n" ..
-            " - 启用： |cFFFFD100/hek set cycle on|r\n" ..
-            " - 禁用： |cFFFFD100/hek set cycle off|r\n\n"
-    end
-
-    -- Specialization Settings Section
-    local function getSpecializationChunk()
-        local output = "" .. ( state.spec.name or "你当前专精" ) .. "的专精设置：\n"
-        local hasToggle, hasNumber = false, false
-        local exToggle, exNumber, exMin, exMax, exStep
-
-        -- Loop through specialization settings if they exist
-        local settings = class.specs[ state.spec.id ] and class.specs[ state.spec.id ].settings or {}
-        for i, setting in ipairs( settings ) do
-            if not setting.info.arg or setting.info.arg() then
-                if setting.info.type == "toggle" then
-                    output = output .. format(
-                        " - |cFFFFD100%s|r = %s|r (%s)\n",
-                        setting.name,
-                        profile.specs[ state.spec.id ].settings[ setting.name ] and "|cFF00FF00开启" or "|cFFFF0000关闭",
-                        type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
-                    )
-                    hasToggle = true
-                    exToggle = setting.name
-                elseif setting.info.type == "range" then
-                    output = output .. format(
-                        " - |cFFFFD100%s|r = |cFF00FF00%.2f|r, 最小： %.2f, 最大： %.2f\n",
-                        setting.name,
-                        profile.specs[ state.spec.id ].settings[ setting.name ],
-                        setting.info.min and format( "%.2f", setting.info.min ) or "N/A",
-                        setting.info.max and format( "%.2f", setting.info.max ) or "N/A"
-                    )
-                    hasNumber = true
-                    exNumber = setting.name
-                    exMin = setting.info.min
-                    exMax = setting.info.max
-                    exStep = setting.info.step
-                end
-            end
-        end
-
-        -- Example Commands for Specialization Settings
-        if hasToggle then
-            output = output .. format(
-                "\n切换专精设置的命令示例：\n" ..
-                " - 切换 开启/关闭： |cFFFFD100/hek set spec %s|r\n" ..
-                " - 启用： |cFFFFD100/hek set spec %s on|r\n" ..
-                " - 禁用： |cFFFFD100/hek set spec %s off|r\n",
-                exToggle, exToggle, exToggle
-            )
-        end
-
-        if hasNumber then
-            -- Adjust range display based on step size
-            local rangeFormat = exStep and exStep >= 1 and "%d-%d" or "%.1f-%.1f"
-            output = output .. format(
-                "\n设置数值的示例命令:\n" ..
-                " - 设置一个在范围内的值： |cFFFFD100/hek set spec %s #|r ( " .. rangeFormat .. ")\n",
-                exNumber, exMin or 0, exMax or 100
-            )
-        end
-
-        return output .. "\n"
-    end
-
-    -- Other Commands Section (only included with "all")
-    local function getOtherCommandsChunk()
-        return "其他可用命令：\n" ..
-            " - |cFFFFD100/hekili priority|r - 查看或更改优先级设置\n" ..
-            " - |cFFFFD100/hekili profile|r - 查看或更改配置文件\n" ..
-            " - |cFFFFD100/hekili move|r - 解锁或锁定UI，进行位置调整。\n" ..
-            " - |cFFFFD100/hekili enable|r 或者 |cFFFFD100/hekili disable|r - 启用或者禁用插件\n"
-    end
-
-    -- Determine which sections to print based on the input
-    if list == "all" then
-        self:Print( getTogglesChunk() )
-        self:Print( getModesChunk() )
-        self:Print( getCycleChunk() )
-        self:Print( getSpecializationChunk() )
-        self:Print( getOtherCommandsChunk() )
-    elseif list == "toggles" then
-        self:Print( getTogglesChunk() )
-    elseif list == "modes" then
-        self:Print( getModesChunk() )
-    elseif list == "cycle" then
-        self:Print( getCycleChunk() )
-    elseif list == "specialization" then
-        self:Print( getSpecializationChunk() )
-    end
-end
-
-function Hekili:HandleSkeletonCommand( input )
-    if input == "skeleton" then
-        self:StartListeningForSkeleton()
-        self:Print( "插件现在将收集专精信息。为获得最佳效果，请选择所有天赋并使用所有技能。" )
-        self:Print( "查看Skeleton页签获取更多信息。" )
-        Hekili.Skeleton = ""
-    end
-    ns.StartConfiguration()
-    return
-end
-
-function Hekili:RunStressTest()
-    if InCombatLockdown() then
-        self:Print( "处于战斗状态时无法运行压力测试。" )
-        return true
-    end
-
-    local preErrorCount = 0
-    for _, v in pairs( self.ErrorDB ) do
-        preErrorCount = preErrorCount + v.n
-    end
-
-    local results, count, specs = "", 0, {}
-    for i in ipairs( class.specs ) do
-        if i ~= 0 then insert( specs, i ) end
-    end
-    sort( specs )
-
-    for i, specID in ipairs( specs ) do
-        local spec = class.specs[ specID ]
-        results = format( "%s专精： %s\n", results, spec.name )
-
-        for key, aura in ipairs( spec.auras ) do
-            local keyNamed = false
-            -- Avoid duplicates.
-            if aura.key == key then
-                for k, v in pairs( aura ) do
-                    if type( v ) == "function" then
-                        local ok, val = pcall( v )
-                        if not ok then
-                            if not keyNamed then results = format( "%s - 光环： %s\n", results, k )
-keyNamed = true end
-                            results = format( "%s    - %s = %s\n", results, tostring( val ) )
-                            count = count + 1
-                        end
-                    end
-                end
-                for k, v in pairs( aura.funcs ) do
-                    if type( v ) == "function" then
-                        local ok, val = pcall( v )
-                        if not ok then
-                            if not keyNamed then results = format( "%s - 光环： %s\n", results, k )
-keyNamed = true end
-                            results = format( "%s    - %s = %s\n", results, tostring( val ) )
-                            count = count + 1
-                        end
-                    end
-                end
-            end
-        end
-
-        for key, ability in ipairs( spec.abilities ) do
-            local keyNamed = false
-            -- Avoid duplicates.
-            if ability.key == key then
-                for k, v in pairs( ability ) do
-                    if type( v ) == "function" then
-                        local ok, val = pcall( v )
-                        if not ok then
-                            if not keyNamed then results = format( "%s - 技能： %s\n", results, k )
-keyNamed = true end
-                            results = format( "%s    - %s = %s\n", results, tostring( val ) )
-                            count = count + 1
-                        end
-                    end
-                end
-                for k, v in pairs( ability.funcs ) do
-                    if type( v ) == "function" then
-                        local ok, val = pcall( v )
-                        if not ok then
-                            if not keyNamed then results = format( "%s - 技能： %s\n", results, k )
-keyNamed = true end
-                            results = format( "%s    - %s = %s\n", results, tostring( val ) )
-                            count = count + 1
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    local postErrorCount = 0
-    for _, v in pairs( self.ErrorDB ) do
-        postErrorCount = postErrorCount + v.n
-    end
-
-    if count > 0 then
-        Hekili:Print( results )
-        Hekili:Error( results )
-        return results
-    end
-
-
-    if postErrorCount > preErrorCount then Hekili:Print( "新的警告信息已经添加到 /hekili > 警告中。" ) end
-    if count == 0 and postErrorCount == preErrorCount then
-        Hekili:Print( "压力测试已完成；未发现任何问题。" )
-        return "压力测试已完成；未发现任何问题。"
-    end
-
-    return true
-end
-
-function Hekili:HandleProfileCommand( args )
-    if not args[2] then
-        local output = "使用 |cFFFFD100/hekili 配置文件名|r 来切换配置文件。有效的配置文件名称为："
-        for name, prof in ns.orderedPairs( Hekili.DB.profiles ) do
-            output = output .. format( "\n - |cFFFFD100%s|r %s", name, Hekili.DB.profile == prof and "|cFF00FF00(current)|r" or "" )
-        end
-        self:Print( output )
-        return
-    end
-
-    local profileName = args[2]
-    if not rawget( Hekili.DB.profiles, profileName ) then
-        self:Print( "无效的配置文件名称。请选择一个有效的配置文件。" )
-        return
-    end
-
-    self:Print( format( "设置配置文件为： |cFF00FF00%s|r。", profileName ) )
-    self.DB:SetProfile( profileName )
-    return
-end
-
-function Hekili:HandleEnableDisableCommand( args )
-    local enable = args[1] == "enable"
-    self.DB.profile.enabled = enable
-
-    for _, buttons in ipairs( ns.UI.Buttons ) do
-        for _, button in ipairs( buttons ) do
-            if enable then button:Show() else button:Hide() end
-        end
-    end
-
-    if enable then
-        self:Print( "插件已启用。" )
-        self:Enable()
-    else
-        self:Print( "插件已禁用。" )
-        self:Disable()
-    end
-    return
-end
-
-function Hekili:HandleMoveCommand( args )
-    if InCombatLockdown() then
-        self:Print( "在战斗中无法解锁UI。" )
-        return
-    end
-
-    if args[1] == "lock" then
-        ns.StopConfiguration()
-        self:Print( "UI 已锁定。" )
-    else
-        ns.StartConfiguration()
-        self:Print( "UI 已解锁，可以移动。" )
-    end
-    return
-end
-
-function Hekili:HandleRecoverCommand()
-    local defaults = self:GetDefaults()
-    for k, v in pairs( self.DB.profile.displays ) do
-        local default = defaults.profile.displays[k]
-        if default then
-            for key, value in pairs( default ) do
-                v[ key ] = ( type( value) == "table" ) and tableCopy( value ) or value
-            end
-        end
-    end
-    self:RestoreDefaults()
-    self:RefreshOptions()
-    self:BuildUI()
-    self:Print( "默认显示设置和指令列表已恢复。" )
-    return
-end
-
-function Hekili:HandlePriorityCommand( args )
-    local priorities = self:countPriorities()
-    local spec = state.spec.id
-
-    -- Check for "default" keyword as the second argument
-    if args[2] == "default" then
-        local defaultPriority = nil
-
-        -- Search for the built-in default priority in the current spec
-        for _, priority in ipairs( priorities ) do
-            if Hekili.DB.profile.packs[ priority ].builtIn then
-                defaultPriority = priority
-                break
-            end
-        end
-
-        -- Set the default priority if found
-        if defaultPriority then
-            Hekili.DB.profile.specs[ spec ].package = defaultPriority
-            local output = format("已切换到你的专精的内置默认优先级：% s% s|r。", Hekili.DB.profile.packs[ defaultPriority ].builtIn and BlizzBlue or "|cFFFFD100", defaultPriority )
-            self:Print( output )
-            self:ForceUpdate( "CLI_TOGGLE" )
-        else
-            -- If no built-in default is found, display an error message
-            self:Print( "此专精没有可用的内置默认优先级。" )
-        end
-        return true
-    end
-
-    -- No additional argument provided, show available priorities
-    if not args[2] then
-        local output = "使用 |cFFFFD100/hekili 优先级名称|r 通过命令行或宏来更改你当前专精的优先级。"
-
-        if #priorities < 2 then
-            output = output .. "\n\n|cFFFF0000你必须为你的专精设置多个优先级才能使用此功能。|r"
-        else
-            output = output .. "\n有效的|cFFFFD100优先级名称|r如下："
-            for _, priority in ipairs( priorities ) do
-                local isCurrent = Hekili.DB.profile.specs[ spec ].package == priority
-                output = format( "%s\n - %s%s|r %s", output, Hekili.DB.profile.packs[ priority ].builtIn and BlizzBlue or "|cFFFFD100", priority, isCurrent and "|cFF00FF00(current)|r" or "" )
-            end
-        end
-
-        output = format( "%s\n\n如果想创建新的优先级，请查看 |cFFFFD100/hekili|r > |cFFFFD100优先级|r。", output )
-        self:Print( output )
-        return true
-    end
-
-    -- Combine args into full priority name (case-insensitive) if provided
-    local rawName = table.concat( args, " ", 2 ):lower()
-    local pattern = "^" .. rawName:gsub( "%%", "%%%%" ):gsub( "%^", "%%^" ):gsub( "%$", "%%$" ):gsub( "%(", "%%(" ):gsub( "%)", "%%)" ):gsub( "%.", "%%." ):gsub( "%[", "%%[" ):gsub( "%]", "%%]" ):gsub( "%*", "%%*" ):gsub( "%+", "%%+" ):gsub( "%-", "%%-" ):gsub( "%?", "%%?" )
-
-    for _, priority in ipairs( priorities ) do
-        if priority:lower():match( pattern ) then
-            Hekili.DB.profile.specs[ spec ].package = priority
-            local output = format( "优先级设置为 %s%s|r。", Hekili.DB.profile.packs[ priority ].builtIn and BlizzBlue or "|cFFFFD100", priority )
-            self:Print( output )
-            self:ForceUpdate( "CLI_TOGGLE" )
-            return true
-        end
-    end
-
-    -- If no matching priority found, display valid options
-    local output = format( "没找到匹配'%s'的优先级。\n有效的选项如下：", rawName )
-    for i, priority in ipairs( priorities ) do
-        output = output .. format( " %s%s|r%s", Hekili.DB.profile.packs[ priority ].builtIn and BlizzBlue or "|cFFFFD100", priority, i == #priorities and "." or "," )
-    end
-    self:Print( output )
-    return true
-end
-
-
 -- Import/Export
 -- Nicer string encoding from WeakAuras, thanks to Stanzilla.
 
@@ -11061,6 +9263,8 @@ local B64tobyte = {
     ["4"]=56,["5"]=57,["6"]=58,["7"]=59,["8"]=60,["9"]=61,["("]=62,[")"]=63
 }
 
+-- This code is based on the Encode7Bit algorithm from LibCompress
+-- Credit goes to Galmok (galmok@gmail.com)
 local encodeB64Table = {}
 
 local function encodeB64(str)
@@ -11116,7 +9320,6 @@ local function decodeB64(str)
     return table.concat(bit8, "", 1, decoded_size)
 end
 
-
 -- Import/Export Strings
 local Compresser = LibStub:GetLibrary("LibCompress")
 local Encoder = Compresser:GetChatEncodeTable()
@@ -11126,14 +9329,12 @@ local ldConfig = { level = 5 }
 
 local Serializer = LibStub:GetLibrary("AceSerializer-3.0")
 
-
 TableToString = function( inTable, forChat )
     local serialized = Serializer:Serialize( inTable )
     local compressed = LibDeflate:CompressDeflate( serialized, ldConfig )
 
     return format( "Hekili:%s", forChat and ( LibDeflate:EncodeForPrint( compressed ) ) or ( LibDeflate:EncodeForWoWAddonChannel( compressed ) ) )
 end
-
 
 StringToTable = function( inString, fromChat )
     local modern = false
@@ -11164,7 +9365,6 @@ StringToTable = function( inString, fromChat )
     return deserialized
 end
 
-
 SerializeDisplay = function( display )
     local serial = rawget( Hekili.DB.profile.displays, display )
     if not serial then return end
@@ -11172,12 +9372,10 @@ SerializeDisplay = function( display )
     return TableToString( serial, true )
 end
 
-
 DeserializeDisplay = function( str )
     local display = StringToTable( str, true )
     return display
 end
-
 
 SerializeActionPack = function( name )
     local pack = rawget( Hekili.DB.profile.packs, name )
@@ -11195,7 +9393,6 @@ SerializeActionPack = function( name )
     return TableToString( serial, true )
 end
 
-
 DeserializeActionPack = function( str )
     local serial = StringToTable( str, true )
 
@@ -11208,7 +9405,6 @@ DeserializeActionPack = function( str )
     return serial
 end
 Hekili.DeserializeActionPack = DeserializeActionPack
-
 
 SerializeStyle = function( ... )
     local serial = {
@@ -11233,7 +9429,6 @@ SerializeStyle = function( ... )
     return TableToString( serial, true )
 end
 
-
 DeserializeStyle = function( str )
     local serial = StringToTable( str, true )
 
@@ -11245,7 +9440,6 @@ DeserializeStyle = function( str )
 end
 
 -- End Import/Export Strings
-
 
 local Sanitize
 
@@ -11386,7 +9580,7 @@ do
                                 insert( warnings, "第" .. line .. "行：转换'" .. pre .. "'为'" .. token .. "'（" ..times .. "次）。" )
                             end
                         end
-                    elseif subs[3] then
+                    elseif subs[3] and type( subs[3] ) == "function" then
                         local val, v2, v3, v4, v5 = token:match( "^" .. subs[1] .. "$" )
                         if val ~= nil then
                             token = subs[3]( val, v2, v3, v4, v5 )
@@ -11645,7 +9839,6 @@ end
 
 -- End APL Parsing
 
-
 local warnOnce = false
 
 -- Begin Toggles
@@ -11680,7 +9873,6 @@ function Hekili:TogglePause( ... )
 
 end
 
-
 -- Key Bindings
 function Hekili:MakeSnapshot( isAuto )
     if isAuto and not Hekili.DB.profile.autoSnapshot then
@@ -11696,8 +9888,6 @@ function Hekili:MakeSnapshot( isAuto )
     HekiliDisplayPrimary.activeThread = nil
 end
 
-
-
 function Hekili:Notify( str, duration )
     if not self.DB.profile.notifications.enabled then
         self:Print( str )
@@ -11708,7 +9898,6 @@ function Hekili:Notify( str, duration )
     HekiliNotificationText:SetTextColor( 1, 0.8, 0, 1 )
     UIFrameFadeOut( HekiliNotificationText, duration or 3, 1, 0 )
 end
-
 
 do
     local modes = {
@@ -11742,7 +9931,6 @@ do
         end,
     } )
 
-
     function Hekili:SetMode( mode )
         mode = lower( mode:trim() )
 
@@ -11759,7 +9947,6 @@ do
             self:Print( modeIndex[ mode ][2] .. "模式已激活。" )
         end
     end
-
 
     function Hekili:FireToggle( name, explicitState )
         local toggle = name and self.DB.profile.toggles[ name ]
@@ -11831,12 +10018,9 @@ do
         self:ForceUpdate( "HEKILI_TOGGLE", true )
     end
 
-
     function Hekili:GetToggleState( name, class )
         local t = name and self.DB.profile.toggles[ name ]
 
         return t and t.value
     end
 end
-
--- End Toggles

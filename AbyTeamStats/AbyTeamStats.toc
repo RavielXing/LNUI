@@ -1,4 +1,4 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][团队]|r AbyTeamStats
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团员信息统计
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團員信息統計

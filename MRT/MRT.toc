@@ -1,4 +1,4 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][团队]|r MRT
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团长工具
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團長工具
@@ -8,14 +8,13 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5150
+## Version: 5160
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 
 core.lua
 Functions.lua
 embeds.xml
 ExLib.lua
-
 localization\localization.en.lua
 localization\localization.cn.lua
 localization\localization.tw.lua

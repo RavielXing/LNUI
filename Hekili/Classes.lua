@@ -1303,9 +1303,9 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #reverted == 1 then
-            msg = "The |cFFFFD100" .. reverted[1] .. "|r priority was reverted."
+            msg = "|cFFFFD100" .. reverted[1] .. "|r 优先级已更新。"
         elseif #reverted == 2 then
-            msg = "The |cFFFFD100" .. reverted[1] .. "|r and |cFFFFD100" .. reverted[2] .. "|r priorities were reverted."
+            msg = "|cFFFFD100" .. reverted[1] .. "|r 和 |cFFFFD100" .. reverted[2] .. "|r 优先级已更新。"
         else
             msg = "|cFFFFD100" .. reverted[1] .. "|r"
 
@@ -1313,7 +1313,7 @@ function Hekili:RestoreDefaults()
                 msg = msg .. ", |cFFFFD100" .. reverted[i] .. "|r"
             end
 
-            msg = "The " .. msg .. ", and |cFFFFD100" .. reverted[ #reverted ] .. "|r priorities were reverted."
+            msg = "|cFFFFD100" .. msg .. "|r 和 |cFFFFD100" .. reverted[ #reverted ] .. "|r 优先级已更新。"
         end
 
         if msg then
@@ -3684,6 +3684,34 @@ do
 end
 
 
+-- 8.3 Corrupted On-Use
+
+-- DNI, because potentially you have no enemies w/ Corruption w/in range.
+--[[
+    all:RegisterAbility( "corrupted_gladiators_breach", {
+        cast = 0,
+        cooldown = 120,
+        gcd = "off",
+
+        item = 174276,
+        toggle = "defensives",
+
+        handler = function ()
+            applyBuff( "void_jaunt" )
+            -- +Debuff?
+        end,
+
+        auras = {
+            void_jaunt = {
+                id = 314517,
+                duration = 6,
+                max_stack = 1,
+            }
+        }
+} )
+]]
+
+
 all:RegisterAbility( "corrupted_gladiators_spite", {
     cast = 0,
     cooldown = 60,
@@ -3914,6 +3942,22 @@ local function addItemSettings( key, itemID, options )
 
     options = options or {}
 
+    --[[ options.icon = {
+        type = "description",
+        name = function () return select( 2, GetItemInfo( itemID ) ) or format( "[%d]", itemID )  end,
+        order = 1,
+        image = function ()
+            local tex = select( 10, GetItemInfo( itemID ) )
+            if tex then
+                return tex, 50, 50
+            end
+            return nil
+        end,
+        imageCoords = { 0.1, 0.9, 0.1, 0.9 },
+        width = "full",
+        fontSize = "large"
+    } ]]
+
     options.disabled = {
         type = "toggle",
         name = function () return format( "禁用%s通过|cff00ccff[使用道具]使用|r", select( 2, GetItemInfo( itemID ) ) or ( "[" .. itemID .. "]" ) ) end,
@@ -3957,6 +4001,16 @@ local function addItemSettings( key, itemID, options )
     }
 
 end
+
+
+--[[ local function addUsableItem( key, id )
+    class.items = class.items or {}
+    class.items[ key ] = id
+
+    addGearSet( key, id )
+    addItemSettings( key, id )
+end
+ns.addUsableItem = addUsableItem ]]
 
 
 function Hekili:GetAbilityInfo( index )

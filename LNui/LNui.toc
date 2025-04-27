@@ -1,4 +1,4 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][管理]|r LNui
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 老农小功能集
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 老农小功能集
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB
-## Version: v20250423
+## Version: v20250424
 
 163UI_Plugins.lua
 BattleField.lua
@@ -55,3 +55,4 @@ AutoLootPlus.lua
 elong.lua
 AlreadyKnown.lua
 ConvertRatings.lua
+minimapdifficulty.lua

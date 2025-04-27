@@ -810,7 +810,7 @@ U1STAFF={
     ["芭万希-无尽之海"]="|c00fffc01★|r魔兽世界人美心善玩家|c00fffc01★|r",
     ["买买点穴-冰风岗"]="|c00fffc01★|r|cffFF6BED抖音主播-小鱼人买买（魔兽世界）|r|c00fffc01★|r",
     ["全体起立-蓝龙军团"]="|c00fffc01★|r|cffFF6BED抖音主播-黑黑的黑|r|c00fffc01★|r",
-    ["冰曦乄格格-死亡之翼"]="|c00fffc01★|r|cffFF6BED主播-yoyo（抖音号：156468423）|r|c00fffc01★|r",
+    ["冰曦乄格格-死亡之翼"]="|c00fffc01★|r|cffFF6BED主播-yoyo（抖音号：15646843）|r|c00fffc01★|r",
     ["斜月如霜-伊森利恩"]="|c00fffc01★|r|cffFF6BED抖音主播-just one|r|c00fffc01★|r",
     ["愛辣椒的熊寶-伊森利恩"]="|c00fffc01★|r明哥天天向上|c00fffc01★|r", ["熊寶丶愛辣椒-伊森利恩"]="|c00fffc01★|r明哥天天向上|c00fffc01★|r",
     ["离酱嘤嘤樱丶-国王之谷"]="|c00fffc01★|r|cffff5900单|r|cffffb300体|r|cfff0ff00矮|r|cff96ff00人|r|c00fffc01★|r",

@@ -395,6 +395,7 @@ Ld["YARD"] = "YARD"
 Ld["You can combine icons and text in a single indicator if you wish. Simply choose an icon, and insert the word ICON into the text field. Anywhere the word ICON is found, the icon you chose will be substituted in."] = "You can combine icons and text in a single indicator if you wish. Simply choose an icon, and insert the word ICON into the text field. Anywhere the word ICON is found, the icon you chose will be substituted in."
 Ld["Zurgaz Corebreaker"] = "Zurgaz Corebreaker"
 
+
 if locale == "zhCN" then
   La["|cffffff00Click|r to open weekly rewards"] = "|cffffff00点击|r 显示每周奖励"
 La["|cffffff00Left-click|r to detach tooltip"] = "|cffffff00左键点击|r 显示独立窗口"

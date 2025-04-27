@@ -93,6 +93,7 @@ if self:IsForbidden() then return end
 	local previousUnit = self.unit;
 	self.unit = unit;
 	self.filter = filterString;
+	self.showFriendlyBuffs = auraSettings.showFriendlyBuffs;
 
 	local aurasChanged = false;
 	if unitAuraUpdateInfo == nil or unitAuraUpdateInfo.isFullUpdate or unit ~= previousUnit or self.auras == nil or filterString ~= previousFilter then
@@ -174,47 +175,6 @@ if self:IsForbidden() then return end
 		return buffIndex >= BUFF_MAX_DISPLAY;
 
 	end);
-
-	--Add Cooldowns 
-	if(auraSettings.showPersonalCooldowns and buffIndex < BUFF_MAX_DISPLAY and UnitIsUnit(unit, "player")) then 
-		local nameplateSpells = C_SpellBook.GetTrackedNameplateCooldownSpells(); 
-		for _, spellID in ipairs(nameplateSpells) do 
-			if (not self:HasActiveBuff(spellID) and buffIndex < BUFF_MAX_DISPLAY) then
-				local locStart, locDuration = C_Spell.GetSpellLossOfControlCooldown(spellID);
-				local cooldownInfo = C_Spell.GetSpellCooldown(spellID);
-				if ((locDuration and locDuration ~= 0) or (cooldownInfo and cooldownInfo.duration ~= 0)) then
-					local spellInfo = C_Spell.GetSpellInfo(spellID);
-					if(spellInfo) then 
-						local buff = self.buffPool:Acquire();
-						buff.isBuff = true;
-						buff.layoutIndex = buffIndex;
-						buff.spellID = spellID; 
-						buff.auraInstanceID = nil;
-						buff.Icon:SetTexture(spellInfo.iconID); 
-
-						local chargeInfo = C_Spell.GetSpellCharges(spellID) or {};
-						local charges, maxCharges = chargeInfo.currentCharges, chargeInfo.maxCharges;
-						buff.Cooldown:SetSwipeColor(0, 0, 0);
-
-						if (cooldownInfo and cooldownInfo.duration ~= 0) then
-							CooldownFrame_Set(buff.Cooldown, cooldownInfo.startTime, cooldownInfo.duration, cooldownInfo.isEnabled, true, cooldownInfo.modRate);
-						else
-							CooldownFrame_Set(buff.Cooldown, locStart, locDuration, true, true);
-						end
-
-						if (maxCharges and maxCharges > 1) then
-							buff.CountFrame.Count:SetText(charges);
-							buff.CountFrame.Count:Show();
-						else
-							buff.CountFrame.Count:Hide();
-						end
-						buff:Show();
-						buffIndex = buffIndex + 1;
-					end
-				end
-			end
-		end 
-	end
 
 	self:Layout();
 end

@@ -1,4 +1,4 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes_MapNotes
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-全笔记
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-全筆記

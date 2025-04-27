@@ -335,6 +335,7 @@ function ns.healthBarArrow(frame)
 		if not frame.healthBarArrow then
 			frame.healthBarArrow = frame.healthBar:CreateTexture(nil, "OVERLAY")
 			frame.healthBarArrow:SetTexture("Interface\\Addons\\PlateColor\\texture\\HP-target.png")
+			frame.healthBarArrow:SetAlpha(0.9)
 			frame.healthBarArrow:SetAllPoints(frame.healthBar)
 			frame.healthBarArrow:Hide()
 		end

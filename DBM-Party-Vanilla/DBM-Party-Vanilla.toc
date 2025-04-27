@@ -1,4 +1,4 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Vanilla
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (经典旧世)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (經典舊世)

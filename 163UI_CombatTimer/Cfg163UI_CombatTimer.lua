@@ -54,6 +54,12 @@ U1RegisterAddon("163UI_CombatTimer", {
             CombatTimerEnterBanner.Anim.TitleTranslation:SetStartDelay(v)
             CombatTimerEnterBanner.Anim.BonusLabelTranslation:SetStartDelay(v)
             CombatTimerEnterBanner.Anim.IconTranslation:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.LeftFactionAlpha:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.LeftFactionScale:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.LeftFactionTranslation:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.RightFactionAlpha:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.RightFactionScale:SetStartDelay(v)
+            CombatTimerEnterBanner.Anim.RightFactionTranslation:SetStartDelay(v)
 
             CombatTimerLeaveBanner.Anim.BG1Alpha:SetStartDelay(v)
             CombatTimerLeaveBanner.Anim.TitleAlpha:SetStartDelay(v)
@@ -61,6 +67,12 @@ U1RegisterAddon("163UI_CombatTimer", {
             CombatTimerLeaveBanner.Anim.TitleScale:SetStartDelay(v)
             CombatTimerLeaveBanner.Anim.BG1Translation:SetStartDelay(v)
             CombatTimerLeaveBanner.Anim.TitleTranslation:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.LeftFactionAlpha:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.LeftFactionScale:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.LeftFactionTranslation:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.RightFactionAlpha:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.RightFactionScale:SetStartDelay(v)
+            CombatTimerLeaveBanner.Anim.RightFactionTranslation:SetStartDelay(v)
 
             if loading then return end
             U1CT_PlayBanner(true)

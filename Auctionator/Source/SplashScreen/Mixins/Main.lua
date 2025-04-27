@@ -52,6 +52,353 @@ local MESSAGES = {
       },
     },
   },
+  {
+    Version = "10.0.15",
+    Description = AUCTIONATOR_L_SPLASH_100015_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_1,
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_2,
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_3,
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_4,
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_5,
+          AUCTIONATOR_L_SPLASH_100015_ALL_VERSIONS_6,
+        },
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_100015_RETAIL_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_100015_RETAIL_1,
+          AUCTIONATOR_L_SPLASH_100015_RETAIL_2,
+          AUCTIONATOR_L_SPLASH_100015_RETAIL_3,
+        },
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_100015_CLASSIC_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_1,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_2,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_3,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_4,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_5,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_6,
+          AUCTIONATOR_L_SPLASH_100015_CLASSIC_7,
+        },
+      },
+    },
+  },
+  {
+    Version = "9.2.25",
+    Description = AUCTIONATOR_L_SPLASH_9225_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_1,
+          AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_2,
+          AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_3,
+          AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_4,
+          AUCTIONATOR_L_SPLASH_9225_ALL_VERSIONS_5,
+        },
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_9225_RETAIL_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9225_RETAIL_1,
+        },
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_9225_CLASSIC_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9225_CLASSIC_1,
+          AUCTIONATOR_L_SPLASH_9225_CLASSIC_2,
+          AUCTIONATOR_L_SPLASH_9225_CLASSIC_3,
+          AUCTIONATOR_L_SPLASH_9225_CLASSIC_4,
+          AUCTIONATOR_L_SPLASH_9225_CLASSIC_5,
+        },
+      },
+    },
+  },
+  {
+    Version = "9.1.8",
+    Description = AUCTIONATOR_L_SPLASH_9108_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_9108_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_2,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_3,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_4,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_5,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_6,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_7,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_8,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_9,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_10,
+          AUCTIONATOR_L_SPLASH_9108_FEATURES_11,
+        },
+      },
+    },
+  },
+  {
+    Version = "9.1.6",
+    Description = AUCTIONATOR_L_SPLASH_9106_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_9106_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9106_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_9106_FEATURES_2,
+          AUCTIONATOR_L_SPLASH_9106_FEATURES_3,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.1.5",
+    Description = "",
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_9105_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9105_FEATURES_2,
+          AUCTIONATOR_L_SPLASH_9105_FEATURES_3,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.10",
+    Description = AUCTIONATOR_L_SPLASH_9010_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_9010_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9010_FEATURES_1,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_9010_UNANNOUNCED_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_9010_UNANNOUNCED_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.7",
+    Description = AUCTIONATOR_L_SPLASH_907_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_907_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_907_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_907_FEATURES_2,
+          AUCTIONATOR_L_SPLASH_907_FEATURES_3,
+          AUCTIONATOR_L_SPLASH_907_FEATURES_4,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_907_UNANNOUNCED_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_907_UNANNOUNCED_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.5",
+    Description = AUCTIONATOR_L_SPLASH_905_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_905_UPDATES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_905_UPDATES_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.4",
+    Description = AUCTIONATOR_L_SPLASH_904_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_904_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_904_FEATURES_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.3",
+    Description = AUCTIONATOR_L_SPLASH_903_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_903_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_903_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_903_FEATURES_2,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.2",
+    Description = AUCTIONATOR_L_SPLASH_902_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_902_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_902_FEATURES_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "9.0.1",
+    Description = AUCTIONATOR_L_SPLASH_901_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_901_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_901_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_901_FEATURES_2,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_901_CHANGES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_901_CHANGES_1,
+          AUCTIONATOR_L_SPLASH_901_CHANGES_2,
+        }
+      },
+    }
+  },
+  {
+    Version = "8.3.4",
+    Description = AUCTIONATOR_L_SPLASH_834_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_834_SHOPPING_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_834_SHOPPING_1,
+          AUCTIONATOR_L_SPLASH_834_SHOPPING_2,
+          AUCTIONATOR_L_SPLASH_834_SHOPPING_3,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_834_SELLING_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_834_SELLING_1,
+          AUCTIONATOR_L_SPLASH_834_SELLING_2,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_834_MISCELLANEOUS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_834_MISCELLANEOUS_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "8.3.3",
+    Description = AUCTIONATOR_L_SPLASH_833_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_833_SELLING_IMPROVEMENTS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_833_SELLING_IMPROVEMENTS_1,
+          AUCTIONATOR_L_SPLASH_833_SELLING_IMPROVEMENTS_2,
+          AUCTIONATOR_L_SPLASH_833_SELLING_IMPROVEMENTS_3,
+          AUCTIONATOR_L_SPLASH_833_SELLING_IMPROVEMENTS_4,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_833_CONNECTED_REALMS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_833_CONNECTED_REALMS_1,
+        }
+      },
+    }
+  },
+  {
+    Version = "8.3.2",
+    Description = AUCTIONATOR_L_SPLASH_832_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_832_FEATURES_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_832_FEATURES_1,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_2,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_3,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_4,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_5,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_6,
+          AUCTIONATOR_L_SPLASH_832_FEATURES_7,
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_1,
+          AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_2,
+          AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_3,
+          AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_4,
+          AUCTIONATOR_L_SPLASH_832_CUSTOMISATION_5,
+        }
+      },
+    }
+  },
+  {
+    Version = "8.3.1",
+    Description = nil,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_831_CANCELLING,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_831_CANCELLING_1,
+          AUCTIONATOR_L_SPLASH_831_CANCELLING_2,
+          AUCTIONATOR_L_SPLASH_831_CANCELLING_3,
+        }
+      },
+    }
+  },
+  {
+    Version = "8.3.0",
+    Description = AUCTIONATOR_L_SPLASH_830_DESCRIPTION,
+    Sections = {
+      {
+        Title = AUCTIONATOR_L_SPLASH_830_BUGS_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_830_BUGS_1:format("https://tinyurl.com/AuctionatorDiscord"),
+          AUCTIONATOR_L_SPLASH_830_BUGS_2:format("https://tinyurl.com/AuctionatorBug"),
+          AUCTIONATOR_L_SPLASH_830_BUGS_3,
+          AUCTIONATOR_L_SPLASH_830_BUGS_4:format("https://tinyurl.com/Auctionator83Release")
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_830_DONE_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_830_DONE_1,
+          AUCTIONATOR_L_SPLASH_830_DONE_2,
+          AUCTIONATOR_L_SPLASH_830_DONE_3
+        }
+      },
+      {
+        Title = AUCTIONATOR_L_SPLASH_830_NOT_DONE_HEADER,
+        Entries = {
+          AUCTIONATOR_L_SPLASH_830_NOT_DONE_1,
+          AUCTIONATOR_L_SPLASH_830_NOT_DONE_2,
+          AUCTIONATOR_L_SPLASH_830_NOT_DONE_3
+        }
+      }
+    }
+  },
 }
 
 local NEW_MESSAGE_FONTS = {
@@ -123,7 +470,7 @@ function AuctionatorSplashScreenMixin:ShowIfNeeded()
   end
 
   if not Auctionator.Config.Get(Auctionator.Config.Options.HIDE_SPLASH_SCREEN) then
-    self:Hide() -- LNui
+    self:Show()
   end
 end
 

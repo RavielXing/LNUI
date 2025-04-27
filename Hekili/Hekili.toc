@@ -1,11 +1,11 @@
-## Interface: 110100,110105
+## Interface: 110105
 ## Title:|cff19CCF9[LNui][战斗]|r Hekili
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r Hekili 输出助手
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r Hekili 輸出助手
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Hekili\Textures\LOGO-ORANGE
 ## DefaultState: Disabled
-## Version: v11.1.0-1.0.24c
+## Version: v11.1.5-1.0.1
 ## Author: Hekili
 ## Notes: Priority helper based on SimulationCraft action lists.
 ## Notes-zhCN: 基于 SimulationCraft 动作列表的输出技能助手。
@@ -90,7 +90,9 @@ TheWarWithin\WarriorFury.lua
 TheWarWithin\WarriorProtection.lua
 
 Targets.lua
-Options.lua
+Options\DevTools.lua
+Options\ChatCommands.lua
+Options\Options.lua
 UI.lua
 Scripts.lua
 Core.lua

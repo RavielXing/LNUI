@@ -129,13 +129,25 @@ U1RegisterAddon("LNui", {
         }
     },
 
+{
+    var = "minimapdifficulty",
+    text = LOCALE_zhCN and "小地图副本难度" or "小地圖副本難度",
+    default = true,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
+    tip = LOCALE_zhCN and "说明`小地图显示副本难度。" or "说明`小地圖顯示副本難度。",
+},
+
     {
         var = "skipTalkingHead",
         default = false,
         text = LOCALE_zhCN and "完全屏蔽剧情台词窗口" or "完全屏蔽剧情台词窗口",
         confirm = LOCALE_zhCN and "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?" or "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?",
         tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。",
-        callback = function(cfg, v, loading) U1Toggle_SkipTalkingHead(v) end,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
     },
 
     {
@@ -168,6 +180,16 @@ U1RegisterAddon("LNui", {
         var = "QuestWatchSort", text = LOCALE_zhCN and "任务追踪按距离排序" or "任务追踪按距离排序", default = false, callback = load,
         tip = LOCALE_zhCN and "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案" or "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案",
     },
+
+{
+    var = "shuangjikongge",
+    text = LOCALE_zhCN and "双击空格跳过动画" or "雙擊空格跳過動畫",
+    default = true,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
+    tip = LOCALE_zhCN and "说明`你通过双击空格选择了唯一对话选项。" or "説明`你通過雙擊空格選擇了唯一對話選項。",
+},
 
 {
     var = "DejaPRFader",

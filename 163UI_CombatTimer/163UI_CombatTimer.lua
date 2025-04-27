@@ -2,18 +2,42 @@ local addon = ...
 --/run ObjectiveTrackerBonusBannerFrame_PlayBanner(ObjectiveTrackerBonusBannerFrame, 41318)
 local GetTime = GetTime
 
-local U1CT = WW:Frame("U1CT", UIParent):Size(90, 27):TOP(0, -23) --LNui位置
+local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23) -- 宽度改为130以容纳图标
 :CreateTexture():Key("bg"):ALL():SetAtlas("search-select"):up()
 :CreateFontString():Key("text"):CENTER():SetFont(NumberFontNormal:GetFont(), "18", "OUTLINE")
 :SetText("0.00"):SetTextColor(255,255,0):up()
+-- 新增阵营图标
+:CreateTexture():Key("LeftFaction"):Size(20,20):SetPoint("RIGHT", U1CT.text, "LEFT", -5, 0):up()
+:CreateTexture():Key("RightFaction"):Size(20,20):SetPoint("LEFT", U1CT.text, "RIGHT", 5, 0):up()
 :CreateAnimationGroup():Key("Anim"):SetLooping("BOUNCE")
 :CreateAnimation("Scale"):SetChildKey("bg"):SetDuration(0.2):SetScaleFrom(0.8, 1):SetScaleTo(1, 1):up()
 :CreateAnimation("Alpha"):SetChildKey("bg"):SetDuration(0.2):SetFromAlpha(0.5):SetToAlpha(1):up()
 :up():un()
+
+-- 设置阵营图标
+local faction = UnitFactionGroup("player")
+local factionTexture
+if faction == "Alliance" then
+	factionTexture = "Interface\\FriendsFrame\\PlusManz-Alliance"
+elseif faction == "Horde" then
+	factionTexture = "Interface\\FriendsFrame\\PlusManz-Horde"
+end
+U1CT.LeftFaction:SetTexture(factionTexture)
+U1CT.RightFaction:SetTexture(factionTexture)
+U1CT.LeftFaction:Show()
+U1CT.RightFaction:Show()
+CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
+CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
+CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
+CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
+CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
+CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
+CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
+CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
+
 CoreUIMakeMovable(U1CT)
 
 U1CT.onUpdate = function(self, elapsed)
-    --self.timer = self.timer + elapsed
     local now = GetTime()
     local combat = now - self.start
     if combat < 60 then
@@ -21,6 +45,9 @@ U1CT.onUpdate = function(self, elapsed)
     else
         self.text:SetFormattedText("%d:%04.1f", combat / 60, combat % 60)
     end
+    -- 确保图标始终可见
+    self.LeftFaction:Show()
+    self.RightFaction:Show()
 end
 
 function U1CT_PlayBanner(enter)
@@ -37,26 +64,26 @@ function U1CT_PlayBanner(enter)
     end
 
     banner:Show()
-	banner.Title:SetText(title);
-	banner.TitleFlash:SetText(title);
-	if label then banner.BonusLabel:SetText(label); end
+    banner.Title:SetText(title);
+    banner.TitleFlash:SetText(title);
+    if label then banner.BonusLabel:SetText(label); end
 
     local trackerFrame = U1CT:IsVisible() and U1CT or banner
-    -- offsets for anims
     local x, y = trackerFrame:GetCenter()
     local xb, yb = banner:GetCenter()
-	local xOffset = (x - xb) * 0.8
-	local yOffset = (y - yb) * 0.8
+    local xOffset = (x - xb) * 0.8
+    local yOffset = (y - yb) * 0.8
     banner.Anim.BG1Translation:SetOffset(xOffset, yOffset);
     banner.Anim.TitleTranslation:SetOffset(xOffset, yOffset);
+    banner.Anim.LeftFactionTranslation:SetOffset(xOffset, yOffset);
+    banner.Anim.RightFactionTranslation:SetOffset(xOffset, yOffset);
     if label then
         banner.Anim.BonusLabelTranslation:SetOffset(xOffset, yOffset);
         banner.Anim.IconTranslation:SetOffset(xOffset, yOffset);
     end
-	-- show and play
-	banner:Show();
-	banner.Anim:Stop();
-	banner.Anim:Play();
+    banner:Show();
+    banner.Anim:Stop();
+    banner.Anim:Play();
 end
 
 function U1CT_PlaySound(enter)
@@ -64,7 +91,7 @@ function U1CT_PlaySound(enter)
         local ogg = U1GetCfgValue(addon, "enter_sound/ogg")
         PlaySoundFile(ogg)
     else
-        PlaySound(7963) --("Sound\\Character\\EmoteCatCallWhistle02.ogg")
+        PlaySound(7963)
     end
 end
 
@@ -79,6 +106,9 @@ function U1CT_StartTimer(start)
         U1CT.text:SetTextColor(255,255,0)
         U1CT:SetScript("OnUpdate", nil)
         U1CT.Anim:Stop()
+        -- 离开战斗时保持图标显示
+        U1CT.LeftFaction:Show()
+        U1CT.RightFaction:Show()
     end
 end
 
@@ -98,7 +128,6 @@ U1CT_Enter = function(encounter)
 end
 
 function U1CT_IsSolo()
-    --ENCOUNTER_START 2059, 神后之怒没有END
     return not IsInGroup() or (GetNumGroupMembers() == 1 and not UnitExists("party1") and not UnitExists("raid1"))
 end
 
