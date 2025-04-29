@@ -246,7 +246,7 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 	if (WorldMapFrame:IsShown()) then
 		--� a primeira vez que � mostrado?
-		if (not WorldMapFrame.hadItsFirstRunAlready) then
+		if (not WorldMapFrame.hadItsFirstRunAlready and not InCombatLockdown()) then
 			local currentMapId = WorldMapFrame.mapID
 
 			if (WorldQuestTracker.DoesMapHasWorldQuests(currentMapId)) then
@@ -1368,7 +1368,7 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 			WQTPathFrame:SetScript("OnUpdate", function()
 				--check if the map is opened and if the player is flying
-				if (WorldMapFrame:IsShown() and IsFlying() and not IsInInstance() and WorldQuestTracker.db.profile.path.enabled and GetPlayerFacing()) then
+				if (WorldMapFrame:IsShown() and IsFlying() and not IsInInstance() and WorldQuestTracker.db.profile.path.enabled and GetPlayerFacing() and not InCombatLockdown()) then
 					--get the direction the player is facing
 					local direction = GetPlayerFacing()
 					--build a forward vector based on the the direction the player is facing
@@ -2533,11 +2533,18 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 			C_Timer.After(1, WorldQuestTracker.RefreshStatusBarButtons)
 
+			---------------------------------------------------------
+			-- ~map ~anchor ~�nchor
+			-- WorldQuestTracker.MapAnchorButton - need to remove all references of this button
+
+			---------------------------------------------------------
+
 			local button_onLeave = function(self)
 				GameCooltip:Hide()
 				button_onleave(self)
 			end
 
+			--build option menu
 
 			local BuildOptionsMenu = function() -- �ptions ~options
 				GameCooltip:Preset(2)
@@ -2546,6 +2553,29 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				local IconSize = 14
 
+				--create a sub menu for the map frame scale
+				--[=[ -- ~review
+				GameCooltip:AddLine(L["S_OPTIONS_MAPFRAME_SCALE"])
+				GameCooltip:AddIcon([[Interface\COMMON\UI-ModelControlPanel]], 1, 1, 16, 16, 20/64, 34/64, 38/128, 52/128)
+				--is enabled?
+				GameCooltip:AddLine(L["S_OPTIONS_MAPFRAME_SCALE_ENABLED"], "", 2)
+				add_checkmark_icon(WorldQuestTracker.db.profile.map_frame_scale_enabled)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_enabled", not WorldQuestTracker.db.profile.map_frame_scale_enabled)
+				--increase and decrease the map scale
+				GameCooltip:AddLine(L["S_INCREASESIZE"], "", 2)
+				GameCooltip:AddIcon([[Interface\BUTTONS\UI-MicroStream-Yellow]], 2, 1, 16, 16, 0, 1, 1, 0)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_mod", "incsize")
+				GameCooltip:AddLine(L["S_DECREASESIZE"], "", 2)
+				GameCooltip:AddIcon([[Interface\BUTTONS\UI-MicroStream-Yellow]], 2, 1, 16, 16, 0, 1, 0, 1)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_mod", "decsize")
+				--reset the scale setting
+				GameCooltip:AddLine("$div", nil, 2, nil, -5, -11)
+				GameCooltip:AddLine(L["S_OPTIONS_RESET"], "", 2)
+				GameCooltip:AddIcon([[Interface\GLUES\CharacterSelect\CharacterUndelete]], 2, 1, 16, 16, .1, .9, .1, .9)
+				GameCooltip:AddMenu(2, options_on_click, "reset_map_frame_scale_mod")
+				--]=]
+
+				--
 				if (TomTom and C_AddOns.IsAddOnLoaded("TomTom")) then
 					GameCooltip:AddLine("$div")
 

@@ -1,9 +1,37 @@
+-------------------------------------------------------------------------------
+---------------------------------- NAMESPACE ----------------------------------
+-------------------------------------------------------------------------------
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
 local Group = ns.Group
 local IsInstance = ns.IsInstance
 local Requirement = ns.requirement.Requirement
+
+-------------------------------------------------------------------------------
+------------------------------------ NODE -------------------------------------
+-------------------------------------------------------------------------------
+
+--[[
+
+Base class for all displayed nodes.
+
+    label (string): Tooltip title for this node
+    sublabel (string): Oneline string to display under label
+    group (Group): Options group for this node (display, scale, alpha)
+    fgroup (string): A category of nodes that should be focused together
+    icon (string|number): The icon texture to display
+    alpha (float): The default alpha value for this type
+    scale (float): The default scale value for this type
+    minimap (bool): Should the node be displayed on the minimap
+    parent (int|int[]): Parent map IDs to display the node on
+    quest (int|int[]): Quest IDs that cause this node to disappear
+    questAny (boolean): Hide node if *any* quests are true (default *all*)
+    questCount (boolean): Display completed quest count as rlabel
+    questDeps (int|int[]): Quest IDs that must be true to appear
+    requires (str|Requirement[]): Requirements to interact or unlock
+    rewards (Reward[]): Array of rewards for this node
+--]]
 
 local Node = Class('Node', nil, {
     label = UNKNOWN,
@@ -34,6 +62,11 @@ function Node:Initialize(attrs)
     end
 end
 
+--[[
+Return the associated texture, scale and alpha value to pass to HandyNotes
+for this node.
+--]]
+
 function Node:GetDisplayInfo(mapID, minimap)
     local icon = ns.GetIconPath(self.icon)
     local scale = self.scale * self.group[1]:GetScale(mapID) -- Get scale/alpha form first (main) group
@@ -46,6 +79,11 @@ function Node:GetDisplayInfo(mapID, minimap)
 
     return icon, scale, alpha
 end
+
+--[[
+Return the glow POI for this node. If the node is hovered or focused, a green
+glow is applyed to help highlight the node.
+--]]
 
 function Node:GetGlow(mapID, minimap, focused)
     if self.glow then
@@ -63,6 +101,11 @@ function Node:GetGlow(mapID, minimap, focused)
     end
 end
 
+--[[
+Return the "collected" status of this node. A node is collected if all
+associated rewards have been obtained (achievements, toys, pets, mounts).
+--]]
+
 function Node:IsCollected(type)
     for reward in self:IterateRewards() do
         if (not type or ns.IsInstance(reward, type)) and reward:IsEnabled() then
@@ -73,6 +116,17 @@ function Node:IsCollected(type)
     end
     return true
 end
+
+--[[
+Return the "completed" state of this node. A node is completed if any or all
+associated quests have been completed. The behavior of any vs all is switched
+with the `questAny` attribute (default: all).
+
+This method can also be overridden to check for some other form of completion,
+such as an achievement criteria.
+
+This method is *not* called if the "Show completed" setting is enabled.
+--]]
 
 function Node:IsCompleted()
     if self.quest and self.questAny then
@@ -93,6 +147,10 @@ function Node:IsCompleted()
     end
     return false
 end
+
+--[[
+Return true if this node should be displayed.
+--]]
 
 function Node:IsEnabled()
     -- Check prerequisites
@@ -118,6 +176,10 @@ function Node:IsEnabled()
     return true
 end
 
+--[[
+Iterate over rewards that are enabled for this character.
+--]]
+
 function Node:IterateRewards()
     local index, reward = 0, nil
     return function()
@@ -131,6 +193,12 @@ function Node:IterateRewards()
     end
 end
 
+--[[
+Return the prerequisite state of this node. A node has its prerequisites met if
+all quests defined in the `questDeps` attribute are completed. This method can
+be overridden to check for other prerequisite criteria.
+--]]
+
 function Node:PrerequisiteCompleted()
     -- Prerequisite not met if any dependent quest ids are false
     if not self.questDeps then return true end
@@ -141,6 +209,12 @@ function Node:PrerequisiteCompleted()
     end
     return true
 end
+
+--[[
+Prepare this node for display by fetching localization information for anything
+referenced in the text attributes of this node. This method is called when a
+world map containing this node is opened.
+--]]
 
 function Node:Prepare()
     -- verify chosen icon exists
@@ -175,6 +249,12 @@ function Node:Prepare()
         for i, reward in ipairs(self.rewards) do reward:Prepare() end
     end
 end
+
+--[[
+Render this node onto the given tooltip. Many features are optional depending
+on the attributes set on this specific node, such as setting an `rlabel` or
+`sublabel` value.
+--]]
 
 function Node:Render(tooltip, focusable)
     -- render the label text with NPC names resolved
@@ -470,6 +550,86 @@ function Rare:IsEnabled()
 end
 
 -------------------------------------------------------------------------------
+------------------------------- SKYRIDING RACE --------------------------------
+-------------------------------------------------------------------------------
+
+local SkyridingRace = Class('SkyridingRace', Collectible,
+    {icon = 1100022, group = ns.groups.SKYRIDING_RACE})
+
+local SKYRIDING_RACE_TYPES = {
+    [1] = {type = 'normal', label = L['sr_normal']},
+    [2] = {type = 'advanced', label = L['sr_advanced']},
+    [3] = {type = 'reverse', label = L['sr_reverse']},
+    [4] = {type = 'challenge', label = L['sr_challenge']},
+    [5] = {type = 'reverseChallenge', label = L['sr_reverse_challenge']},
+    [6] = {type = 'stormRace', label = L['sr_storm_race']}
+}
+
+-- DRAGONFLIGHT ONLY: Storm Races were unlocked once a player had the
+-- Algarian Stormrider mount from [Heroic Edition: Algarian Stormrider]
+function SkyridingRace.CanAddRace(raceType)
+    if raceType == 'stormRace' then
+        local unlocked = select(4, GetAchievementInfo(19027))
+        return unlocked and true or false
+    end
+    return true
+end
+
+function SkyridingRace.getters:sublabel()
+    local hasRaceType = false
+    local note = L['sr_best_time']
+    local txt = L['sr_your_best_time']
+    for _, race in ipairs(SKYRIDING_RACE_TYPES) do
+        if self[race.type] then
+            local currencyID = self[race.type][1]
+            local label = race.label
+            local time = currencyID and
+                             C_CurrencyInfo.GetCurrencyInfo(currencyID).quantity or
+                             0
+
+            txt = txt .. '\n' .. format(note, label, time / 1000)
+            hasRaceType = true
+        end
+    end
+    return hasRaceType and txt or nil
+end
+
+function SkyridingRace.getters:note()
+    local hasRaceType = false
+    local Silver = ns.color.Silver
+    local Gold = ns.color.Gold
+    local note = L['sr_target_time']
+    local txt = L['sr_your_target_time']
+    for _, race in ipairs(SKYRIDING_RACE_TYPES) do
+        if self[race.type] then
+            local label = race.label
+            -- SILVER
+            local hasSilverTime = false
+            local sTime = self[race.type][2]
+            if sTime ~= nil and sTime ~= 0 then
+                sTime = Silver(sTime)
+                hasSilverTime = true
+            end
+            -- GOLD
+            local hasGoldTime = false
+            local gTime = self[race.type][3]
+            if gTime ~= nil and gTime ~= 0 then
+                gTime = Gold(gTime)
+                hasGoldTime = true
+            end
+            if hasSilverTime and hasGoldTime then
+                if self.CanAddRace(race.type) then
+                    txt = txt .. '\n' .. format(note, label, sTime, gTime)
+                    hasRaceType = true
+                end
+            end
+        end
+    end
+    txt = txt .. '\n\n' .. L['sr_bronze']
+    return hasRaceType and txt or nil
+end
+
+-------------------------------------------------------------------------------
 ---------------------------------- TREASURE -----------------------------------
 -------------------------------------------------------------------------------
 
@@ -566,6 +726,7 @@ end
 
 ns.node = {
     Collectible = Collectible,
+    SkyridingRace = SkyridingRace,
     Intro = Intro,
     Item = Item,
     Node = Node,

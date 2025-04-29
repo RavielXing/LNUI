@@ -29,10 +29,6 @@ local PixelUtil = PixelUtil or DFPixelUtil  ---@diagnostic disable-line
 local UnitGroupRolesAssigned = detailsFramework.UnitGroupRolesAssigned
 local loadConditionsFrame
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---load conditions panel
-
---this is the table prototype to hold load conditions settings
 local default_load_conditions = {
 	class = {},
 	spec = {},
@@ -46,39 +42,6 @@ local default_load_conditions = {
 	map_ids = {},
 }
 
---[=[
-Skittish 135994 2
-Volcanic 451169 3
-Necrotic 1029009 4
-Teeming 136054 5
-Raging 132345 6
-Bolstering 132333 7
-Sanguine 136124 8
-Tyrannical 236401 9
-Fortified 463829 10
-Bursting 1035055 11
-Grievous 132090 12
-Explosive 2175503 13
-Quaking 136025 14
-Infested 2032223 16
-Reaping 2446016 117
-Beguiling 237565 119
-Awakened 442737 120
-Prideful 3528307 121
-Inspiring 135946 122
-Spiteful 135945 123
-Storming 136018 124
-Tormented 3528304 128
-Infernal 1394959 129
-Encrypted 4038106 130
-Shrouded 136177 131
-Thundering 1385910 132
-[PH] 0 133
-Entangling 134412 134
-Afflicted 237555 135
-Incorporeal 298642 136
-Shielding 535593 137
---]=]
 
 local deprecatedAffixes = {
 	[1] = true, --Overflowing
@@ -116,13 +79,6 @@ local deprecatedAffixes = {
 	[144] = true, --Thorned
 	[145] = true, --Reckless
 	[146] = true, --Attuned
-	--[147] = true, --Xal'atath's Guile
-	--[148] = true, --Xal'atath's Bargain: Ascendant
-	--[152] = true, --Challenger's Peril
-	--[153] = true, --Xal'atath's Bargain: Frenzied
-	--[158] = true, --Xal'atath's Bargain: Voidbound
-	--[159] = true, --Xal'atath's Bargain: Oblivion
-	--[160] = true, --Xal'atath's Bargain: Devour
 }
 
 local default_load_conditions_frame_options = {
@@ -530,22 +486,7 @@ function detailsFramework:OpenLoadConditionsPanel(optionsTable, callback, frameO
 
 		--create radio group for talents
 			if IS_WOW_PROJECT_MAINLINE then
-				--[=[ 7.0 to 9.0 talents schema
-				local talentList = {}
-				for _, talentTable in ipairs(detailsFramework:GetCharacterTalents()) do
-					if talentTable.ID then
-						table.insert(talentList, {
-							name = talentTable.Name:sub(1, 15),
-							set = loadConditionsFrame.OnRadioCheckboxClick,
-							param = talentTable.ID,
-							get = function() return loadConditionsFrame.OptionsTable.talent[talentTable.ID] or loadConditionsFrame.OptionsTable.talent[talentTable.ID .. ""] end,
-							texture = talentTable.Texture,
-						})
-					end
-				end
-				--]=]
 
-				--10.0 talents schema
 				local talentList = {}
 				local talentGroup = detailsFramework:CreateCheckboxGroup(loadConditionsFrame, talentList, nil, {width = 200, height = 200, title = "Character Talents", backdrop_color = {0, 0, 0, 0}}, {offset_x = 64, amount_per_line = 16})
 				talentGroup:SetPoint("topleft", loadConditionsFrame, "topleft", anchorPositions.talent[1], anchorPositions.talent[2])
@@ -620,22 +561,6 @@ function detailsFramework:OpenLoadConditionsPanel(optionsTable, callback, frameO
 						}
 						GameCooltip2:CoolTipInject(otherTalents)
 
-						--[=[
-						function loadConditionsFrame.CanShowTalentWarning() --not in use
-							local playerTalents = detailsFramework:GetCharacterTalents()
-							local indexedTalents = {}
-							for _, talentTable in ipairs(playerTalents) do
-								table.insert(indexedTalents, talentTable.ID)
-							end
-							for talentID, _ in pairs(loadConditionsFrame.OptionsTable.talent) do
-								if (type(talentID) == "number" and not detailsFramework.table.find(indexedTalents, talentID)) then
-									otherTalents:Show()
-									return
-								end
-							end
-							otherTalents:Hide()
-						end
-						--]=]
 					end
 				end
 			end
@@ -870,22 +795,6 @@ function detailsFramework:OpenLoadConditionsPanel(optionsTable, callback, frameO
 						})
 					end
 				end
-
-				--[=[]]
-				--update the talents(might have changed if the player changed its specializationid)
-				local talentList = {}
-				for _, talentTable in ipairs(detailsFramework:GetCharacterTalents()) do
-					if talentTable.ID then
-						table.insert(talentList, {
-							name = talentTable.Name,
-							set = loadConditionsFrame.OnRadioCheckboxClick,
-							param = talentTable.ID,
-							get = function() return loadConditionsFrame.OptionsTable.talent [talentTable.ID] or loadConditionsFrame.OptionsTable.talent [talentTable.ID .. ""] end,
-							texture = talentTable.Texture,
-						})
-					end
-				end
-				--]=]
 
 				loadConditionsFrame.TalentGroup:SetOptions(talentList)
 			end

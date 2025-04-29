@@ -953,13 +953,7 @@ function DF:CreateAuraConfigPanel(parent, name, db, changeCallback, options, tex
 				end
 
 				tinsert(newAuraPanel.db.aura_tracker.buff, spellID)
-				--[[
-				if not tonumber(text) then
-					tinsert(f.db.aura_tracker.buff, text)
-				else
-					tinsert(f.db.aura_tracker.buff, spellID)
-				end
-				]]--
+
 			end
 
 			buffs_added:Refresh()
@@ -980,13 +974,7 @@ function DF:CreateAuraConfigPanel(parent, name, db, changeCallback, options, tex
 
 					if (spellID) then
 						tinsert(newAuraPanel.db.aura_tracker.debuff, spellID)
-						--[[
-						if not tonumber(spellName) then
-							tinsert(f.db.aura_tracker.debuff, spellName)
-						else
-							tinsert(f.db.aura_tracker.debuff, spellID)
-						end
-						]]--
+
 					else
 						print("spellId not found for spell:", spellName)
 					end
@@ -1000,15 +988,7 @@ function DF:CreateAuraConfigPanel(parent, name, db, changeCallback, options, tex
 				end
 
 				tinsert(newAuraPanel.db.aura_tracker.debuff, spellID)
-				--[[
-				if not tonumber(text) then
-					print(text)
-					tinsert(f.db.aura_tracker.debuff, text)
-				else
-					print(spellID)
-					tinsert(f.db.aura_tracker.debuff, spellID)
-				end
-				]]--
+
 			end
 
 			debuffs_added:Refresh()

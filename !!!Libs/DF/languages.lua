@@ -1,3 +1,5 @@
+
+
 local DF = _G["DetailsFramework"]
 if (not DF or not DetailsFrameworkCanLoad) then
 	return
@@ -119,6 +121,7 @@ local registerCharacters = function(languageId, languageTable)
             for character in textString:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
                 local byteCode, amountOfBytes = getByteCodeForCharacter(character)
 
+                --latin letters and escape sequences always use one byte per character
                 if (amountOfBytes >= 2) then --at least 2 bytes
                     if (not DF.LanguageKnowledge[byteCode]) then
                         DF.LanguageKnowledge[byteCode] = languageId
@@ -211,6 +214,8 @@ local errorText = {
     ["InvalidOptionId"] = "invalid option on #%d argument",
 }
 
+
+--create language namespace
 DF.Language = DF.Language or {version = 1}
 DF.Language.RegisteredNamespaces = DF.Language.RegisteredNamespaces or {}
 
@@ -255,6 +260,7 @@ local isValid_Object = function(object)
 end
 
 
+--always create a new namespace if isn't registered yet
 local getOrCreateAddonNamespace = function(addonId, languageId)
     local addonNamespaceTable = DF.Language.RegisteredNamespaces[addonId]
     if (not addonNamespaceTable) then
@@ -283,6 +289,8 @@ local getOrCreateAddonNamespace = function(addonId, languageId)
         printDebug("getOrCreateAddonNamespace", "created new addon namespace for:", addonId)
     end
 
+    --if the language being register is the language being in use by the client, set this language as current language
+    --this can be changed later with DF.Language.SetCurrentLanguage(addonId, languageId)
     local clientLanguage = GetLocale()
     if (languageId == clientLanguage) then
         addonNamespaceTable.currentLanguageId = languageId
@@ -312,6 +320,8 @@ local triggerRegisteredCallbacksForAddonId = function(addonId)
     end
 end
 
+--these two are only used for the dropdown create the change the language
+--for custom callbacks use DF.Language.RegisterCallback()
 local setLanguageChangedCallback = function(addonNamespaceTable, callback)
     printDebug("setLanguageChangedCallback", "addonId:", addonNamespaceTable.addonId, "callbackType:", type(callback))
     addonNamespaceTable.onLanguageChangeCallback = callback
@@ -509,6 +519,7 @@ local shouldChangeFontForNewLanguage = function(addonNamespaceTable, oldLanguage
     end
 end
 
+--get a phraseInfo and text returning a formatted text using arguments if they exists
 local getFormattedText = function(phraseInfoTable, text)
     if (phraseInfoTable.arguments) then
         return format(text, unpack(phraseInfoTable.arguments))
@@ -651,6 +662,7 @@ local registerTableKey = function(addonNamespaceTable, table, key, phraseId, ...
     local phraseInfoTable = getPhraseInfoFromTableKey(tableKeyTable, key)
 
     if (phraseInfoTable) then
+        --the key is already registered for this table, update the phraseId and arguments
         phraseInfoTable.phraseId = phraseId
         phraseInfoTable.arguments = parseArguments(...)
     else
@@ -661,11 +673,13 @@ local registerTableKey = function(addonNamespaceTable, table, key, phraseId, ...
     return tableKeyTable
 end
 
+--iterate among all registered tableKey of an addon namespace and set the new text on them
 local updateAllRegisteredTableKeyText = function(addonNamespaceTable)
     local tableKeys = getRegisteredTableKeys(addonNamespaceTable)
     for table, tableKeyTable in pairs(tableKeys) do
         for key, phraseInfoTable in pairs(tableKeyTable) do
             local phraseId = phraseInfoTable.phraseId
+            --note: text is always valid when the callstack started at from DF.Language.SetCurrentLanguage
             local text, textLanguageId = getText(addonNamespaceTable, phraseId)
             setTableKey_Text(table, key, phraseInfoTable, text)
         end
@@ -679,6 +693,7 @@ end
 
 local setFontForLanguageId = function(addonNamespaceTable, languageId, fontPath)
     addonNamespaceTable.fonts[languageId] = fontPath
+    --add into the font combatibility table (which fonts can be used for a language)
     if (not fontLanguageCompatibility[languageId]) then
         fontLanguageCompatibility[languageId] = fontPath
     end
@@ -725,6 +740,7 @@ function DF.Language.UnregisterCallback(addonId, callback)
 end
 
 function DF.Language.DetectLanguageId(text)
+    --if the text is not a string, return the default languageId
     if (type(text) ~= "string") then
         return "enUS"
     end
@@ -797,6 +813,7 @@ function DF.Language.RegisterLanguage(addonId, languageId, bNotSupportedWoWLangu
         DF.registeredFontPaths[languageId] = languageFont
     end
 
+    --create a table to hold traslations for this languageId
     local languageTable = {}
     setLanguageTableForLanguageId(addonNamespaceTable, languageId, languageTable)
 
@@ -806,6 +823,7 @@ function DF.Language.RegisterLanguage(addonId, languageId, bNotSupportedWoWLangu
 
     return languageTable
 end
+
 
 function DF.Language.SetOption(addonId, optionId, value)
     if (not isValid_AddonID(addonId)) then
@@ -824,6 +842,7 @@ function DF.Language.SetOption(addonId, optionId, value)
     setOption(addonNamespaceTable, optionId, value)
 end
 
+--print to chat the available option
 function DF.Language.ShowOptionsHelp()
     for optionId, descriptionString in pairs(optionsHelp) do
         print(optionId .. ": " .. descriptionString)
@@ -944,6 +963,7 @@ function DF.Language.SetCurrentLanguage(addonId, newLanguageId)
 
     setCurrentLanguageId(addonNamespaceTable, newLanguageId)
 
+    --go into the registered objects and KeyTables and change their text
     updateTextOnAllObjectsAndTableKeys(addonNamespaceTable)
 
     return true
@@ -1257,6 +1277,7 @@ function DF.Language.SetTextWithLocTable(object, locTable)
 
     local text, textLanguageId = getText(addonNamespaceTable, phraseId)
 
+    --can use the locTable instead of the phraseInfoTable because both has the .arguments member
     setObject_Text(addonNamespaceTable, object, locTable, text, textLanguageId)
     return true
 end
@@ -1311,12 +1332,16 @@ function DF.Language.CreateLanguageSelector(addonId, parent, callback, selectedL
         end)
     end
 
+    ---build a table with the all languageIDs registered to show as options in the dropdown
+    ---@return table
     local buildOptionsFunc = function()
+        ---@type {value: string, label: string, onclick: function, font: string}
         local resultTable = {}
 
         for languageId in pairs(allLanguagesRegistered) do
             local languageIdInfo = languagesAvailable[languageId]
             if (not languageIdInfo) then
+                --for debug
                 print("DetailsFramework: languageId is registered but has no languageInfo:", languageId)
             else
                 resultTable[#resultTable+1] = {value = languageId, label = languageIdInfo.text, onclick = onSelectLanguage, font = languageIdInfo.font}
@@ -1339,6 +1364,7 @@ end
 
 function DF.Language.GetFontForLanguageID(languageId, addonId)
     if (addonId) then
+        ---@type addonNamespaceTable
         local addonNamespaceTable = getAddonNamespace(addonId)
         if (not addonNamespaceTable) then
             error(functionCallPath["CreateLanguageSelector"] .. ": " .. errorText["AddonIDInvalidOrNotRegistered"] .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")

@@ -97,7 +97,7 @@ function IIOItemInfoOverlayMixin:UpdateAppearance()
     end
 end
 
-function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
+function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
     local itemLevelText
     local itemTypeText
     local itemBondingText
@@ -125,15 +125,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
         if classID == Enum.ItemClass.Weapon or classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Profession then
             if itemLevel and itemLevel > 1 then
                 -- 物品等级为1的装备不显示, 如此可以过滤掉大部分的衬衣和战袍
-                local r, g, b = 1, 1, 1
-
-                if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-                    r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-                elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
-                    r, g, b = C_Item.GetItemQualityColor(itemQuality)
-                end
-
-                itemLevelText = format("|cff%02x%02x%02x%d|r", r * 255, g * 255, b * 255, itemLevel)
+                itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
             end
             -- 装备部位
             if classID == Enum.ItemClass.Armor then
@@ -150,15 +142,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
             end
         elseif classID == Enum.ItemClass.Reagent and subclassID == Enum.ItemReagentSubclass.ContextToken then
             -- 珍玩 套装兑换物(以及暗影国度的武器兑换物)
-            local r, g, b = 1, 1, 1
-
-            if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-                r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-            elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
-                r, g, b = C_Item.GetItemQualityColor(itemQuality)
-            end
-
-            itemLevelText = format("|cff%02x%02x%02x%d|r", r * 255, g * 255, b * 255, itemLevel)
+            itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
         elseif classID == Enum.ItemClass.Recipe then
             -- 配方
             if itemStackCount == 1 then
@@ -174,15 +158,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
         elseif classID == Enum.ItemClass.Miscellaneous then
             if subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic and itemLevel and itemLevel > 1 and itemStackCount then
                 -- 史诗品质垃圾 且只能堆叠一个 且物品等级大于1: 大概率是套装兑换物 显示装等
-                local r, g, b = 1, 1, 1
-
-                if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-                    r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-                elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
-                    r, g, b = C_Item.GetItemQualityColor(itemQuality)
-                end
-
-                itemLevelText = format("|cff%02x%02x%02x%d|r", r * 255, g * 255, b * 255, itemLevel)
+                itemLevelText = Utils.GetColoredItemLevelText(itemLevel, itemLink)
             elseif subclassID == Enum.ItemMiscellaneousSubclass.CompanionPet then
                 -- 战斗宠物
                 itemTypeText = PET
@@ -192,12 +168,12 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
             end
         elseif C_Item.IsItemKeystoneByID(id) then
             -- 史诗钥石 (偶尔有物品形式的：比如队友拾取的)
-            local _, itemID, mapID, level, affix1, affix2, affix3, affix4 = strsplit(":", itemLink)
+            local itemID, mapID, level, affix1, affix2, affix3, affix4 = strsplit(":", metaData)
             local r, g, b = 1, 1, 1
 
-            if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-                r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-            elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
+            if ItemInfoOverlay:GetConfig("color.itemLevel")  == 1 then
+                r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
+            elseif ItemInfoOverlay:GetConfig("color.itemLevel")  == 2 then
                 r, g, b = C_ChallengeMode.GetKeystoneLevelRarityColor(level):GetRGB()
             end
 
@@ -227,9 +203,9 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
         local itemID, mapID, level, affix1, affix2, affix3, affix4 = strsplit(":", metaData)
         local r, g, b = 1, 1, 1
 
-        if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-        elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
+        if ItemInfoOverlay:GetConfig("color.itemLevel")  == 1 then
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
+        elseif ItemInfoOverlay:GetConfig("color.itemLevel")  == 2 then
             r, g, b = C_ChallengeMode.GetKeystoneLevelRarityColor(level):GetRGB()
         end
 
@@ -237,12 +213,12 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
     elseif type == "battlepet" then
         itemTypeText = PET
 
-        local _, speciesID, level, breedQuality, maxHealth, power, speed, battlePetID = strsplit(":", itemLink)
+        local speciesID, level, breedQuality, maxHealth, power, speed, battlePetID = strsplit(":", metaData)
         local r, g, b = 1, 1, 1
 
-        if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-        elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
+        if ItemInfoOverlay:GetConfig("color.itemLevel")  == 1 then
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
+        elseif ItemInfoOverlay:GetConfig("color.itemLevel")  == 2 then
             r, g, b = C_Item.GetItemQualityColor(breedQuality)
         end
 
@@ -294,6 +270,9 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo)
     if Module:GetConfig(CONFIG_BONDING_TYPE) and itemBondingText then
         self.BondingType:SetText(itemBondingText)
         self.BondingType:Show()
+    elseif pvpItemLevel then
+        self.BondingType:SetText(Utils.GetColoredItemLevelText("("..pvpItemLevel..")", itemLink, true))
+        self.BondingType:Show()
     else
         self.BondingType:Hide()
     end
@@ -317,9 +296,13 @@ function IIOItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
             tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
         end
 
-        local itemLevel = C_Item.GetCurrentItemLevel(itemLocation)
+        local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
-        self:SetItemData(itemLevel, itemLink, tooltipInfo)
+        if not itemLevel then
+            itemLevel = C_Item.GetCurrentItemLevel(itemLocation)
+        end
+
+        self:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
 
         return itemLevel, itemLink, tooltipInfo
     else
@@ -334,9 +317,13 @@ function IIOItemInfoOverlayMixin:SetItemFromLink(itemLink)
 
         local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
 
-        local itemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo) or GetDetailedItemLevelInfo(itemLink)
+        local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
-        self:SetItemData(itemLevel, itemLink, tooltipInfo)
+        if not itemLevel then
+            itemLevel = GetDetailedItemLevelInfo(itemLink)
+        end
+
+        self:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
 
         return itemLevel, itemLink, tooltipInfo
     else
@@ -487,21 +474,27 @@ hooksecurefunc("BankFrameItemButton_Update", function(button)
     Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
 end)
 
-hooksecurefunc("GroupLootFrame_OnShow", function(self)
-    -- 队伍Roll点界面
-    local itemLink = GetLootRollItemLink(self.rollID)
-    local tooltipInfo = C_TooltipInfo.GetLootRollItem(self.rollID)
-    local itemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo) or GetDetailedItemLevelInfo(itemLink)
-
-    if itemLink then
-        Utils.GetItemInfoOverlay(self.IconFrame):SetItemData(itemLevel, itemLink, tooltipInfo)
-    end
-end)
-
-
 hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound)
     -- 商人界面
     Utils.GetItemInfoOverlay(button.ItemButton):SetItemFromLink(link)
+end)
+
+hooksecurefunc("GroupLootContainer_OpenNewFrame", function(rollID, rollTime)
+    -- roll点框体
+    for i = 1, 4 do
+        local frame = _G["GroupLootFrame"..i]
+        if frame and frame.rollID then
+            local overlay = Utils.GetItemInfoOverlay(frame.IconFrame)
+
+            local itemLink = GetLootRollItemLink(frame.rollID)
+            local tooltipInfo = C_TooltipInfo.GetLootRollItem(frame.rollID)
+
+            if itemLink then
+                local itemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo) or GetDetailedItemLevelInfo(itemLink)
+                overlay:SetItemData(itemLevel, itemLink, tooltipInfo)
+            end
+        end
+    end
 end)
 
 function Module:AfterLogin()

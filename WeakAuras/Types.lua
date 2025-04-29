@@ -284,6 +284,16 @@ local simpleFormatters = {
   },
 }
 
+---@alias optionAdder fun(name: string, option: table)
+---@alias optionGetter fun(name: string): any
+---@alias formatter fun(input: any): string
+
+---@class FormatType
+---@field display string
+---@field AddOptions fun(symbol: string, hidden: boolean, addOption: optionAdder, get: optionGetter)
+---@field CreateFormatter fun(symbol: string, get: optionGetter, withoutColor: boolean, data: table): formatter?, boolean?
+
+---@type table<string, FormatType>
 Private.format_types = {
   none = {
     display = L["None"],
@@ -424,6 +434,16 @@ Private.format_types = {
       local modRateProperty = {}
       local timePointProperty = {}
 
+      -- For the mod rate support, we need to know which state member is the modRate, as
+      -- different progressSources can have different modRates
+      -- Here, we only collect the names, so that the actual formatter can quickly lookup
+      -- the property
+      -- This is somewhat complicated by legacy behaviour (for %p, %t) and that %foo, can
+      -- be the foo of different triggers that might use different modRate properties
+      -- Similarly to distinguish between time formaters for durations and timepoints,
+      -- we maintain a lookup table for time points
+      -- Timepoint formatters need to run every frame, so we rturn true if we
+      -- are formatting a timepoint
       local triggerNum, sym = string.match(symbol, "(.+)%.(.+)")
       triggerNum = triggerNum and tonumber(triggerNum)
       sym = sym or symbol
@@ -513,7 +533,9 @@ Private.format_types = {
       end
 
       if sym == "p" or sym == "t" then
-
+        -- Special case %p and %t. Since due to how the formatting
+        -- work previously, the time formatter only formats %p and %t
+        -- if the progress type is timed!
         return function(value, state, trigger)
           if not state or state.progressType ~= "timed" then
             return value
@@ -844,6 +866,8 @@ Private.format_types = {
         end
       end
 
+      -- Do the checks on what is necessary here instead of inside the returned
+      -- formatter
       if colorFunc then
         if abbreviateFunc then
           return function(unit)
@@ -995,6 +1019,8 @@ Private.format_types = {
         end
       end
 
+      -- Do the checks on what is necessary here instead of inside the returned
+      -- formatter
       if colorFunc then
         if abbreviateFunc then
           return function(guid)
@@ -2473,7 +2499,21 @@ Private.texture_types = {
   }
 }
 
-if Private.AtlasList then
+if C_Texture and C_Texture.GetAtlasElements then
+  if WeakAuras.buildType == "dev" and Private.AtlasList then
+    WeakAuras.prettyPrint("Private.AtlasList can be removed now.")
+  end
+
+  Private.texture_types["Blizzard Atlas"] = function()
+    local atlasList = C_Texture.GetAtlasElements()
+    table.sort(atlasList)
+    local atlasTable = {}
+    for _, atlas in ipairs(atlasList) do
+      atlasTable[atlas] = atlas
+    end
+    return atlasTable
+  end
+elseif Private.AtlasList then
   Private.texture_types["Blizzard Atlas"] = {}
   for _, atlas in ipairs(Private.AtlasList) do
     Private.texture_types["Blizzard Atlas"][atlas] = atlas
@@ -2985,6 +3025,10 @@ end
 Private.instance_difficulty_types = {}
 
 if not WeakAuras.IsClassicEra() then
+  -- Fill out instance_difficulty_types automatically.
+  -- Unfortunately the names BLizzard gives are not entirely unique,
+  -- so try hard to disambiguate them via the type, and if nothing works by
+  -- including the plain id.
 
   local unused = {}
 
@@ -3135,6 +3179,26 @@ Private.classification_types = {
   trivial = L["Trivial (Low Level)"],
   minus = L["Minus (Small Nameplate)"]
 }
+
+if WeakAuras.IsRetail() then
+  ---@type table<number, string>
+  Private.creature_type_types = {}
+  for _, creatureID in ipairs(C_CreatureInfo.GetCreatureTypeIDs()) do
+    local creatureInfo = C_CreatureInfo.GetCreatureTypeInfo(creatureID)
+    if creatureInfo then
+      Private.creature_type_types[creatureID] = creatureInfo.name
+    end
+  end
+
+  ---@type table<number, string>
+  Private.creature_family_types = {}
+  for _, familyID in ipairs(C_CreatureInfo.GetCreatureFamilyIDs()) do
+    local familyInfo = C_CreatureInfo.GetCreatureFamilyInfo(familyID)
+    if familyInfo then
+      Private.creature_family_types[familyID] = familyInfo.name
+    end
+  end
+end
 
 ---@type table<string, string>
 Private.anim_start_preset_types = {
@@ -3761,6 +3825,9 @@ Private.update_categories = {
   },
 }
 
+-- fields that are handled as special cases when importing
+-- mismatch of internal fields is not counted as a difference
+---@type table<string, boolean>
 Private.internal_fields = {
   uid = true,
   internalVersion = true,
@@ -3771,6 +3838,9 @@ Private.internal_fields = {
   source = true
 }
 
+-- fields that are not included in exported data
+-- these represent information which is only meaningful inside the db,
+-- or are represented in other ways in exported
 Private.non_transmissable_fields = {
   controlledChildren = true,
   parent = true,
@@ -3796,6 +3866,8 @@ Private.non_transmissable_fields_v2000 = {
 
 ---@type table<string, any>
 Private.data_stub = {
+  -- note: this is the minimal data stub which prevents false positives in diff upon reimporting an aura.
+  -- pending a refactor of other code which adds unnecessary fields, it is possible to shrink it
   triggers = {
     {
       trigger = {

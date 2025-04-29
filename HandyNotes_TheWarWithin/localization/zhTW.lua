@@ -620,8 +620,8 @@ L['discarded_can_label'] = '{npc:237103}'
 L['discarded_can_note'] = nil
 L['discarded_can_suffix'] = nil
 
-L['options_icons_scrap_rewards'] = '廢料堆，別開，會卡頓'
-L['options_icons_scrap_rewards_desc'] = '顯示 {object:S.C.R.A.P.廢料堆} 的獎勵。別開啟，會造成卡頓。'
+L['options_icons_scrap_rewards'] = nil
+L['options_icons_scrap_rewards_desc'] = nil
 L['scrap_heap_suffix'] = nil
 
 L['options_icons_youre_my_friend_now'] = '{achievement:41708}'
@@ -636,9 +636,11 @@ L['undermine_clam_chowder_label'] = nil
 L['undermine_clam_chowder_location'] = nil
 L['undermine_clam_chowder_note'] = nil
 
+L['breakneck_race_note'] = nil
+L['upgrade_the_pozzik_standard'] = nil
+L['upgrade_22h_slicks'] = nil
+L['upgrade_turbo_handcrank'] = nil
+
 L['blazefeather_peacock_note'] = nil
 L['radioactive_subject_note'] = nil
 L['george_the_big_pinch_note'] = nil
-
-L['crumpled_schematic_note'] = nil
-L['crumpled_schematic_location'] = nil

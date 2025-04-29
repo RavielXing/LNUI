@@ -6,23 +6,6 @@ end
 
 local _
 
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---horizontal bar with 20 pixels height with many texts indicating the time in seconds, example: 0:10, 0:30, 1:45, 2:00, 2:30, 3:00, 3:30, 4:00
-
----@class df_elapsedtime_options : table
----@field backdrop backdrop
----@field backdrop_color number[]
----@field text_color number[]
----@field text_size number
----@field text_font string
----@field text_outline outline
----@field height number
----@field distance number
----@field distance_min number
----@field draw_line boolean
----@field draw_line_color number[]
----@field draw_line_thickness number
 local elapsedtime_frame_options = {
 	backdrop = {bgFile = [[Interface\Tooltips\UI-Tooltip-Background]], tileSize = 64, tile = true},
 	backdrop_color = {.3, .3, .3, .7},
@@ -41,13 +24,6 @@ local elapsedtime_frame_options = {
 	draw_line_thickness = 1,
 }
 
----@class df_elapsedtime_label : fontstring
----@field line texture
-
----@class df_elapsedtime_mixin : table
----@field GetLabel fun(self:df_elapsedtime, index:number):fontstring
----@field Reset fun(self:df_elapsedtime)
----@field Refresh fun(self:df_elapsedtime, elapsedTime:number, scale:number)
 detailsFramework.TimeLineElapsedTimeFunctions = {
 	--get a label and update its appearance
 	GetLabel = function(self, index)
@@ -131,15 +107,6 @@ detailsFramework.TimeLineElapsedTimeFunctions = {
 	end,
 }
 
----@class df_elapsedtime : frame, df_elapsedtime_mixin, df_optionsmixin
----@field labels table<number, df_elapsedtime_label>
----@field scrollChild frame
-
----creates a frame to show the elapsed time in a row
----@param parent frame
----@param name string?
----@param options df_elapsedtime_options?
----@return df_elapsedtime
 function detailsFramework:CreateElapsedTimeFrame(parent, name, options)
 	---@type df_elapsedtime
 	local elapsedTimeFrame = CreateFrame("frame", name, parent, "BackdropTemplate")

@@ -51,8 +51,6 @@ detailsFramework.TabContainerMixin = {
         end
     end,
 
-    ---create a underglow texture for the selected tab, this texture is a small yellow bright gradient below the button
-    ---@param self df_tabcontainerbutton
     CreateUnderlineGlow = function(self)
         local selectedGlow = self:CreateTexture(nil, "background", nil, -4)
         selectedGlow:SetPoint("topleft", self["widget"], "bottomleft", -7, 0)
@@ -66,8 +64,6 @@ detailsFramework.TabContainerMixin = {
         self.selectedUnderlineGlow = selectedGlow
     end,
 
-    ---@param tabContainer df_tabcontainer
-    ---@param menuIndex number
     SelectTabByIndex = function(tabContainer, menuIndex)
         ---@type df_tabcontainerbutton
         local tabButton = tabContainer.AllButtons[menuIndex]
@@ -216,8 +212,6 @@ function detailsFramework:CreateTabContainer(parent, title, frameName, tabList, 
 
 	detailsFramework:Mixin(tabContainer, detailsFramework.TabContainerMixin)
 
-    --create the fontstring which show the title
-    ---@type fontstring
 	local mainTitle = detailsFramework:CreateLabel(tabContainer, title, 24, "white")
 	mainTitle:SetPoint("topleft", tabContainer, "topleft", 10, -30 + yOffset)
 

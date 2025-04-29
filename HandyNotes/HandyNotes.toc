@@ -7,7 +7,7 @@
 ## Notes: Handy notes for your maps
 ## Notes-frFR: Notes pratiques pour vos cartes.
 ## Author: Xinhuan
-## Version: v1.6.23
+## Version: v1.6.24
 ## DefaultState: enabled
 ## X-Category: Map
 ## X-eMail: xinhuan @ gmail DOT com
@@ -15,8 +15,10 @@
 ## X-Curse-Project-ID: 14154
 ## X-WoWI-ID: 15716
 ## X-Wago-ID: mNwQMlKo
+
 ## LoadManagers: AddonLoader
 ## X-LoadOn-Always: delayed
+
 ## SavedVariables: HandyNotesDB, HandyNotes_HandyNotesDB
 
 # Library files

@@ -5,13 +5,12 @@
 ## X-Vendor: LNui
 ## IconTexture: 630787
 ## DefaultState: Disabled
-## Version: 117
+## Version: 118
 ## Notes: Wrath of the Lich King Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
 ## X-Embeds: Ace3
 ## SavedVariables: HandyNotes_WrathOfTheLichKingDB
-
 
 embeds.xml
 core\core.xml

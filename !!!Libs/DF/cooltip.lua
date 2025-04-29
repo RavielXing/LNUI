@@ -2027,17 +2027,6 @@ function DF:CreateCoolTip()
 				local chargesAvailable, maxCharges, chargeCooldownStart, rechargeTime, chargeModRate = GetSpellCharges(spellId)
 
 				local tResourceCost = C_Spell.GetSpellPowerCost(spellId)
-				--[=[
-					hasRequiredAura=false,
-					type=0,
-					name="MANA",
-					cost=7000,
-					minCost=7000,
-					requiredAuraID=0,
-					costPercent=3,
-					costPerSec=0
-				  }
-				--]=]
 
 				gameCooltip:Preset(2)
 				gameCooltip:SetOption("FixedWidth", 250)
@@ -3057,11 +3046,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-----------------------------------------------------------------------
-	--adds a statusbar to the last line added.
-	--only works with cooltip type2 (tooltip with bars)
-	--parameters: value [, color red, color green, color blue, color alpha [, glow]]
-	--can also use a table or html color name in color red and send glow in color green
 	function gameCooltip:AddStatusBar(statusbarValue, menuType, colorRed, colorGreen, colorBlue, colorAlpha, statusbarGlow, backgroundBar, barTexture)
 		--need a previous line
 		if (gameCooltip.Indexes == 0) then
@@ -3148,14 +3132,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-	---set an image as wallpaper for the cooltip frame
-	---@param menuType any
-	---@param texture any
-	---@param texcoord table
-	---@param color any
-	---@param bDesaturated boolean?
-	---@param desaturation number?
-	---@return nil
 	function gameCooltip:SetWallpaper(menuType, texture, texcoord, color, bDesaturated, desaturation)
 		if (gameCooltip.Indexes == 0) then
 			return gameCooltip:PrintDebug("SetWallpaper() requires an already added line (Cooltip:AddLine()).")

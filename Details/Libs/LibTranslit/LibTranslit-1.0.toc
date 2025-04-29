@@ -1,4 +1,4 @@
-## Interface: 110105
+## Interface: 80200
 ## Title: Lib: Translit
 ## Notes: Transliterate string
 ## Author: Vardex

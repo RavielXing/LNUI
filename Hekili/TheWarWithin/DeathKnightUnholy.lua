@@ -7,13 +7,11 @@ local addon, ns = ...
 local Hekili = _G[ addon ]
 local class, state = Hekili.Class, Hekili.State
 
-local roundUp = ns.roundUp
 local FindUnitBuffByID = ns.FindUnitBuffByID
-local PTR = ns.PTR
-
 local strformat = string.format
 
 local spec = Hekili:NewSpecialization( 252 )
+
 spec:RegisterResource( Enum.PowerType.Runes, {
     rune_regen = {
         last = function () return state.query_time end,
@@ -117,6 +115,12 @@ spec:RegisterResource( Enum.PowerType.Runes, {
             end
 
             return t.actual
+
+        elseif k == "current_fractional" then
+            local current = t.current
+            local fraction = t.cooldown and ( t.time_to_next / t.cooldown ) or 0
+
+            return current + fraction
 
         elseif k == "deficit" then
             return t.max - t.current
@@ -510,19 +514,18 @@ spec:RegisterAuras( {
         type = "Magic",
         max_stack = 3
     },
-    -- Inflicts $s1 Shadow damage every sec.
+    --[[ Inflicts $s1 Shadow damage every sec.
     death_and_decay = {
         id = 391988,
         duration = 3600,
         tick_time = 1.0,
         max_stack = 1
-    },
-    death_and_decay_cleave_buff = {
+    }, ]]
+    death_and_decay = {
         id = 188290,
         duration = 10,
-        type = "None",
         max_stack = 1,
-        copy = "death_and_decay"
+        copy = { "death_and_decay_cleave_buff", "defile_buff" }
     },
     -- [444347] $@spelldesc444010
     death_charge = {
@@ -555,12 +558,6 @@ spec:RegisterAuras( {
         duration = 10,
         tick_time = 1,
         max_stack = 1
-    },
-    defile_buff = {
-        id = 218100,
-        duration = 10,
-        max_stack = 8,
-        copy = "defile_mastery"
     },
     -- Haste increased by ${$W1}.1%. $?a434075[Damage of Death Strike and Death Coil increased by $W2%.][]
     essence_of_the_blood_queen = {
@@ -828,6 +825,12 @@ spec:RegisterAuras( {
         duration = 3600,
         max_stack = 1
     },
+    -- New: Tracking aura pops if all nearby enemies have Festering Wounds; but it is a LIAR.
+    scourge_strike = {
+        id = 1227017,
+        duration = 30,
+        max_stack = function() return true_active_enemies end,
+    },
     -- Talent: Afflicted by Soul Reaper, if the target is below $s3% health this effect will explode dealing an additional $343295s1 Shadowfrost damage.
     -- https://wowhead.com/spell=343294
     soul_reaper = {
@@ -894,7 +897,8 @@ spec:RegisterAuras( {
         id = 207289,
         duration = 20,
         type = "Magic",
-        max_stack = 1
+        max_stack = 1,
+        copy = "unholy_frenzy"
     },
     -- Talent: Surrounded by a vile swarm of insects, infecting enemies within $115994a1 yds with Virulent Plague and an unholy disease that deals damage to enemies.
     -- https://wowhead.com/spell=115989
@@ -1051,11 +1055,13 @@ spec:RegisterPets({
         id = 221632,
         spell = "army_of_the_dead",
         duration = 20,
+        copy = "mograine"
     },
     king_thoras_trollbane = {
         id = 221635,
         spell = "army_of_the_dead",
         duration = 20,
+        copy = "trollbane"
     },
     nazgrim = {
         id = 221634,
@@ -1066,6 +1072,7 @@ spec:RegisterPets({
         id = 221633,
         spell = "army_of_the_dead",
         duration = 20,
+        copy = "whitemane"
     },
     risen_skulker = {
         id = 99541,
@@ -1087,38 +1094,100 @@ spec:RegisterTotems( {
     abomination = {
         id = 298667,
     },
+    blood_beast = {
+        id = 2032221
+    }
 } )
 
-spec:RegisterStateTable( "death_and_decay",
-setmetatable( { onReset = function( self ) end },
-{ __index = function( t, k )
-    if k == "ticking" then
-        -- Disabled
-        -- if state.query_time - class.abilities.any_dnd.lastCast < 10 then return true end
-        return buff.death_and_decay.up
 
-    elseif k == "remains" then
-        return buff.death_and_decay.remains
 
+local dmg_events = {
+    SPELL_DAMAGE = 1,
+    SPELL_PERIODIC_DAMAGE = 1
+}
+
+local aura_removals = {
+    SPELL_AURA_REMOVED = 1,
+    SPELL_AURA_REMOVED_DOSE = 1
+}
+
+local dnd_damage_ids = {
+    [52212] = "death_and_decay",
+    [156000] = "defile"
+}
+
+local last_dnd_tick, dnd_spell = 0, "death_and_decay"
+
+local sd_consumers = {
+    death_coil = "doomed_bidding_magus_coil",
+    epidemic = "doomed_bidding_magus_epi"
+}
+
+local db_casts = {}
+local doomed_biddings = {}
+
+local last_bb_summon = 0
+
+-- 20250426: Decouple Death and Decay *buff* from dot.death_and_decay.ticking
+spec:RegisterCombatLogEvent( function( _, subtype, _, sourceGUID, sourceName, sourceFlags, _, destGUID, destName, destFlags, _, spellID, spellName )
+    if sourceGUID ~= state.GUID then return end
+
+    if dnd_damage_ids[ spellID ] and dmg_events[ subtype ] then
+        last_dnd_tick = GetTime()
+        dnd_spell = dnd_damage_ids[ spellID ]
+        return
     end
 
-    return false
-end } ) )
+    if state.talent.doomed_bidding.enabled then
+        if subtype == "SPELL_CAST_SUCCESS" then
+            local consumer = class.abilities[ spellID ]
+            if not consumer then return end
+            consumer = consumer and consumer.key
 
-spec:RegisterStateTable( "defile",
-setmetatable( { onReset = function( self ) end },
-{ __index = function( t, k )
-    if k == "ticking" then
-        if state.query_time - class.abilities.any_dnd.lastCast < 10 then return true end
-        return buff.death_and_decay.up
+            if sd_consumers[ consumer ] then
+                db_casts[ GetTime() ] = consumer
 
-    elseif k == "remains" then
-        return buff.death_and_decay.remains
+            end
+            return
+        end
 
+        if spellID == class.auras.sudden_doom.id and aura_removals[ subtype ] and #doomed_biddings > 0 then
+            local now = GetTime()
+            for time, consumer in pairs( db_casts ) do
+                if now - time < 0.5 then
+                    doomed_biddings[ now + 6 ] = sd_consumers[ consumer ]
+                    db_casts[ time ] = nil
+                end
+            end
+            return
+        end
     end
 
-    return false
-end } ) )
+    if subtype == "SPELL_SUMMON" and spellID == 434237 then
+        last_bb_summon = GetTime()
+        return
+    end
+end )
+
+
+local dnd_model = setmetatable( {}, {
+    __index = function( t, k )
+        if k == "ticking" then
+            -- Disabled
+            -- if state.query_time - class.abilities.any_dnd.lastCast < 10 then return true end
+            return debuff.death_and_decay.up
+
+        elseif k == "remains" then
+            return debuff.death_and_decay.remains
+
+        end
+
+        return false
+    end
+} )
+
+spec:RegisterStateTable( "death_and_decay", dnd_model )
+spec:RegisterStateTable( "defile", dnd_model )
 
 spec:RegisterStateExpr( "dnd_ticking", function ()
     return death_and_decay.ticking
@@ -1211,7 +1280,7 @@ spec:RegisterGear({
     }
 })
 
-local any_dnd_set, wound_spender_set = false, false
+local wound_spender_set = false
 
 local TriggerInflictionOfSorrow = setfenv( function ()
     applyBuff( "infliction_of_sorrow" )
@@ -1247,11 +1316,44 @@ local PopWounds = setfenv( function ( attemptedPop, targetCount )
 
 end, state )
 
-spec:RegisterHook( "reset_precast", function ()
-    --[[if buff.runic_corruption.up then
-        state:QueueAuraExpiration( "runic_corruption", ExpireRunicCorruption, buff.runic_corruption.expires )
-    end--]]
+spec:RegisterHook( "TALENTS_UPDATED", function()
+    class.abilityList.any_dnd = "|T136144:0|t |cff00ccff[Any " .. class.abilities.death_and_decay.name .. "]|r"
+    local dnd = talent.defile.enabled and "defile" or "death_and_decay"
 
+    class.abilities.any_dnd = class.abilities[ dnd ]
+    rawset( cooldown, "any_dnd", nil )
+    rawset( cooldown, "death_and_decay", nil )
+    rawset( cooldown, "defile", nil )
+
+    if dnd == "defile" then rawset( cooldown, "death_and_decay", cooldown.defile )
+    else rawset( cooldown, "defile", cooldown.death_and_decay ) end
+end )
+
+
+local ghoul_applicators = {
+    raise_abomination = {
+        abom_ghoul = { 30 },
+        abom_magus = { 30, "magus_of_the_dead" },
+    },
+
+    army_of_the_dead = {
+        army_ghoul = { 30 },
+        army_magus = { 30, "magus_of_the_dead" },
+
+    },
+
+    apocalypse = {
+        apoc_ghoul = { 20 },
+        apoc_magus = { 20, "magus_of_the_dead" }
+    },
+
+    summon_gargoyle = {
+        gargoyle = 25
+    }
+}
+
+
+spec:RegisterHook( "reset_precast", function ()
     if totem.dark_arbiter.remains > 0 then
         summonPet( "dark_arbiter", totem.dark_arbiter.remains )
     elseif totem.gargoyle.remains > 0 then
@@ -1263,49 +1365,63 @@ spec:RegisterHook( "reset_precast", function ()
         summonPet( "controlled_undead", control_expires - now )
     end
 
-    local apoc_expires = action.apocalypse.lastCast + 15
-    if pet.apoc_ghoul.down and apoc_expires > now then
-        summonPet( "apoc_ghoul", apoc_expires - now )
+    for spell, ghouls in pairs( ghoul_applicators ) do
+        local cast_time = action[ spell ].cast_time
 
-        if talent.magus_of_the_dead.enabled and pet.magus_of_the_dead.down then
-            summonPet( "magus_of_the_dead", apoc_expires - now )
+        for ghoul, info in pairs( ghouls ) do
+            dismissPet( ghoul )
+
+            if cast_time > 0 then
+                local expires = cast_time + info[ 1 ]
+                local required = info[ 2 ]
+
+                if expires > now and ( not required or talent[ required ].enabled ) then
+                    summonPet( ghoul, expires - now )
+                end
+            end
         end
+    end
 
-        -- TODO: Accommodate extensions from spending runes.
-        if set_bonus.tier31_2pc > 0 and pet.t31_magus.down then
-            summonPet( "t31_magus", apoc_expires - now )
+    if talent.doomed_bidding.enabled then
+        dismissPet( "doomed_bidding_magus_epi" )
+        dismissPet( "doomed_bidding_magus_coil" )
+
+        for time, magus in pairs( doomed_biddings ) do
+            local remains = time - now
+            if remains <= 0 then doomed_biddings[ time ] = nil
+            elseif remains > pet[ magus ].remains then summonPet( magus, remains ) end
         end
     end
 
-    local army_expires = action.army_of_the_dead.lastCast + 30
-    if pet.army_ghoul.down and army_expires > now then
-        summonPet( "army_ghoul", army_expires - now )
+    local bb_remains = last_bb_summon + 10 - now
+    if bb_remains > 0 then summonPet( "blood_beast", bb_remains )
+    else dismissPet( "blood_beast" ) end
+
+
+    if buff.death_and_decay.up then
+        local duration = buff.death_and_decay.duration
+        if duration > 4 then
+            if Hekili.ActiveDebug then Hekili:Debug( "Death and Decay buff extended by 4; %.2f to %.2f.", buff.death_and_decay.remains, buff.death_and_decay.remains + 4 ) end
+            -- Extend by 4 to support on-leave effect.
+            buff.death_and_decay.expires = buff.death_and_decay.expires + 4
+        else
+            if Hekili.ActiveDebug then Hekili:Debug( "Death and Decay buff with duration of %.2f not extended; %.2f remains.", duration, buff.death_and_decay.remains ) end
+        end
     end
 
-    if state:IsKnown( "deaths_due" ) then
-        class.abilities.any_dnd = class.abilities.deaths_due
-        cooldown.any_dnd = cooldown.deaths_due
-        setCooldown( "death_and_decay", cooldown.deaths_due.remains )
-    elseif state:IsKnown( "defile" ) then
-        class.abilities.any_dnd = class.abilities.defile
-        cooldown.any_dnd = cooldown.defile
-        setCooldown( "death_and_decay", cooldown.defile.remains )
-    else
-        class.abilities.any_dnd = class.abilities.death_and_decay
-        cooldown.any_dnd = cooldown.death_and_decay
+    -- Death and Decay tick time is 1s; if we haven't seen a tick in 2 seconds, it's not ticking.
+    local last_dnd = action[ dnd_spell ].lastCast
+    local dnd_expires = last_dnd + 10
+    if now - last_dnd_tick < 2 and dnd_expires > now then
+        applyDebuff( "target", "death_and_decay", dnd_expires - now )
+        debuff.death_and_decay.duration = 10
+        debuff.death_and_decay.applied = debuff.death_and_decay.expires - 10
     end
 
-    if buff.death_and_decay.up and buff.death_and_decay.duration == 10 then
-        -- Extend by 4 to support on-leave effect.
-        buff.death_and_decay.expires = buff.death_and_decay.expires + 4
+    if IsActiveSpell( 433899 ) or IsActiveSpell( 433895 ) or IsSpellKnownOrOverridesKnown( 433895 ) then
+        applyBuff( "vampiric_strike" )
+        if buff.gift_of_the_sanlayn.up then buff.vampiric_strike.expires = buff.gift_of_the_sanlayn.expires end
     end
-
-    if not any_dnd_set then
-        class.abilityList.any_dnd = "|T136144:0|t |cff00ccff[Any " .. class.abilities.death_and_decay.name .. "]|r"
-        any_dnd_set = true
-    end
-
-    if IsActiveSpell( 433899 ) or IsActiveSpell( 433895 ) then applyBuff( "vampiric_strike" ) end
 
     if not talent.clawing_shadows.enabled or buff.vampiric_strike.up or buff.gift_of_the_sanlayn.up then
         class.abilities.wound_spender = class.abilities.scourge_strike
@@ -1322,8 +1438,8 @@ spec:RegisterHook( "reset_precast", function ()
         wound_spender_set = true
     end
 
-    if state:IsKnown( "deaths_due" ) and cooldown.deaths_due.remains then setCooldown( "death_and_decay", cooldown.deaths_due.remains )
-    elseif talent.defile.enabled and cooldown.defile.remains then setCooldown( "death_and_decay", cooldown.defile.remains ) end
+    --[[ if state:IsKnown( "deaths_due" ) and cooldown.deaths_due.remains then setCooldown( "death_and_decay", cooldown.deaths_due.remains )
+    elseif talent.defile.enabled and cooldown.defile.remains then setCooldown( "death_and_decay", cooldown.defile.remains ) end ]]
 
     if talent.infliction_of_sorrow.enabled and buff.gift_of_the_sanlayn.up then
         state:QueueAuraExpiration( "gift_of_the_sanlayn", TriggerInflictionOfSorrow, buff.gift_of_the_sanlayn.expires )
@@ -1332,8 +1448,6 @@ spec:RegisterHook( "reset_precast", function ()
     if Hekili.ActiveDebug then Hekili:Debug( "Pet is %s.", pet.alive and "alive" or "dead" ) end
 
     if IsSpellKnownOrOverridesKnown( 458128 ) then applyBuff( "festering_scythe" ) end
-    if IsSpellKnownOrOverridesKnown( 433895 ) then applyBuff( "vampiric_strike" ) end
-
 end )
 
 local mt_runeforges = {
@@ -1442,6 +1556,7 @@ spec:RegisterAbilities( {
 
         talent = "apocalypse",
         startsCombat = true,
+        disabled = function() return not talent.apocalypse.enabled end,
 
         toggle = function () return not talent.army_of_the_damned.enabled and "cooldowns" or nil end,
 
@@ -1488,10 +1603,10 @@ spec:RegisterAbilities( {
             summonPet( "army_ghoul", 30 )
 
             if talent.apocalypse_now.enabled then
-                summonPet( "highlord_darion_mograine", 20 )
-                summonPet( "king_thoras_trollbane", 20 )
+                summonPet( "mograine", 20 )
+                summonPet( "trollbane", 20 )
                 summonPet( "nazgrim", 20 )
-                summonPet( "high_inquisitor_whitemane", 20 )
+                summonPet( "whitemane", 20 )
             end
         end,
 
@@ -1520,10 +1635,10 @@ spec:RegisterAbilities( {
             summonPet( "abomination", 30 )
 
             if talent.apocalypse_now.enabled then
-                summonPet( "highlord_darion_mograine", 20 )
-                summonPet( "king_thoras_trollbane", 20 )
+                summonPet( "mograine", 20 )
+                summonPet( "trollbane", 20 )
                 summonPet( "nazgrim", 20 )
-                summonPet( "high_inquisitor_whitemane", 20 )
+                summonPet( "whitemane", 20 )
             end
         end,
 
@@ -1591,6 +1706,7 @@ spec:RegisterAbilities( {
             return 207311
         end,
         known = 55090,
+        flash = { 55090, 207311, 433895 },
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -1601,7 +1717,7 @@ spec:RegisterAbilities( {
         talent = "clawing_shadows",
         startsCombat = true,
         max_targets = function()
-            if talent.cleaving_strikes.enabled and buff.death_and_decay_cleave_buff.up then return 8 end
+            if talent.cleaving_strikes.enabled and buff.death_and_decay.up then return 8 end
             return 1
         end,
 
@@ -1792,7 +1908,8 @@ spec:RegisterAbilities( {
         notalent = "defile",
 
         handler = function ()
-            applyBuff( "death_and_decay", 10 )
+            applyBuff( "death_and_decay" )
+            applyDebuff( "target", "death_and_decay" )
             if talent.grip_of_the_dead.enabled then applyDebuff( "target", "grip_of_the_dead" ) end
         end,
 
@@ -1814,20 +1931,26 @@ spec:RegisterAbilities( {
 
         startsCombat = true,
 
-        cycle = function() if talent.rotten_touch.enabled and buff.sudden_doom.up then return "rotten_touch" end end,
+        cycle = function()
+            if talent.rotten_touch.enabled and buff.sudden_doom.up then return "rotten_touch" end
+            return "requires_rotten_touch_sudden_doom"
+        end,
+        cycle_to = true,
 
         handler = function ()
+            if talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, debuff.death_rot.stack + ( buff.sudden_doom.up and 2 or 1 ) ) end
 
             if buff.sudden_doom.up then
                 PopWounds( 1 + ( 1 * pvptalent.doomburst.rank ) )
                 removeStack( "sudden_doom" )
-                if talent.doomed_bidding.enabled then summonPet( "magus_of_the_dead", 6 ) end
+                if talent.doomed_bidding.enabled then summonPet( "doomed_bidding_magus_coil", 6 ) end
                 if talent.rotten_touch.enabled then applyDebuff( "target", "rotten_touch" ) end
-                if talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, 2 ) end
-            elseif talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, 1 ) end
+            end
 
-            if buff.dark_transformation.up then buff.dark_transformation.expires = buff.dark_transformation.expires + 1 end
-            if buff.gift_of_the_sanlayn.up then buff.gift_of_the_sanlayn.expires = buff.gift_of_the_sanlayn.expires + 1 end
+            if talent.eternal_agony.enabled then
+                if buff.dark_transformation.up then buff.dark_transformation.expires = buff.dark_transformation.expires + 1 end
+                if buff.gift_of_the_sanlayn.up then buff.gift_of_the_sanlayn.expires = buff.gift_of_the_sanlayn.expires + 1 end
+            end
 
             -- Legacy
             if legendary.deadliest_coil.enabled and buff.dark_transformation.up then buff.dark_transformation.expires = buff.dark_transformation.expires + 2 end
@@ -1960,9 +2083,10 @@ spec:RegisterAbilities( {
         startsCombat = true,
 
         handler = function ()
-            applyBuff( "death_and_decay" )
             applyDebuff( "target", "defile" )
-            applyBuff( "defile_buff" )
+
+            applyBuff( "death_and_decay" )
+            applyDebuff( "target", "death_and_decay" )
         end,
 
         bind = { "defile", "any_dnd" }
@@ -1985,14 +2109,17 @@ spec:RegisterAbilities( {
         },
 
         usable = function() return active_dot.virulent_plague > 0, "requires active virulent_plague dots" end,
-        handler = function ()
 
-            if buff.sudden_doom.up then
-                removeStack( "sudden_doom" )
-                if talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, 2 ) end
-            elseif talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, 1 ) end
-            if buff.dark_transformation.up then buff.dark_transformation.expires = buff.dark_transformation.expires + 1 end
-            if buff.gift_of_the_sanlayn.up then buff.gift_of_the_sanlayn.expires = buff.gift_of_the_sanlayn.expires + 1 end
+        handler = function ()
+            if talent.death_rot.enabled then applyDebuff( "target", "death_rot", nil, debuff.death_rot.stack + ( buff.sudden_doom.up and 2 or 1 ) ) end
+
+            if buff.sudden_doom.up then removeStack( "sudden_doom" ) end
+
+            if talent.eternal_agony.enabled then
+                if buff.dark_transformation.up then buff.dark_transformation.expires = buff.dark_transformation.expires + 1 end
+                if buff.gift_of_the_sanlayn.up then buff.gift_of_the_sanlayn.expires = buff.gift_of_the_sanlayn.expires + 1 end
+            end
+
             if set_bonus.tier30_2pc > 0 then addStack( "master_of_death" ) end
         end
     },
@@ -2014,18 +2141,18 @@ spec:RegisterAbilities( {
         startsCombat = true,
         texture = function ()
             if IsSpellKnownOrOverridesKnown( 458128 ) or buff.festering_scythe.up then return 3997563 end
-            return 879926 end,
+            return 879926
+        end,
 
-        cycle = function() if debuff.festering_wound.stack_pct > 60 then return "festering_wound" end end,
+        cycle = function()
+            if debuff.festering_wound.stack_pct > 60 then return "festering_wound" end
+            return "disabled_below_stack_pct_60"
+        end,
         min_ttd = function() return min( cooldown.death_and_decay.remains + 3, 8 ) end, -- don't try to cycle onto targets that will die too fast to get consumed.
 
         handler = function ()
-
-            if buff.festering_scythe.up then
-                active_dot.festering_wound = active_enemies
-            end
+            if buff.festering_scythe.up then active_dot.festering_wound = active_enemies end
             removeBuff( "festering_scythe" )
-
             applyDebuff( "target", "festering_wound", nil, min( 6, debuff.festering_wound.stack + 2 ) )
         end,
 
@@ -2231,7 +2358,7 @@ spec:RegisterAbilities( {
         texture = function() return ( buff.vampiric_strike.up or buff.gift_of_the_sanlayn.up ) and 5927645 or 237530 end,
         startsCombat = true,
         max_targets = function ()
-            if talent.cleaving_strikes.enabled and buff.death_and_decay_cleave_buff.up then return 8 end
+            if talent.cleaving_strikes.enabled and buff.death_and_decay.up then return 8 end
             return 1 end,
 
         notalent = function ()
@@ -2249,9 +2376,11 @@ spec:RegisterAbilities( {
         handler = function ()
             PopWounds( 1, min( action.scourge_strike.max_targets, active_enemies, active_dot.festering_wound ) )
 
+            if debuff.rotten_touch.up then removeDebuff( "target", "rotten_touch" ) end
+
             if buff.vampiric_strike.up then
                 gain( 0.01 * health.max, "health" )
-                applyBuff( "essence_of_the_blood_queen" ) -- TODO: mod haste
+                addStack( "essence_of_the_blood_queen" )
 
                 if talent.infliction_of_sorrow.enabled and dot.virulent_plague.ticking then
                     dot.virulent_plague.expires = dot.virulent_plague.expires + 3
@@ -2260,6 +2389,9 @@ spec:RegisterAbilities( {
                 -- Vampiric Strike is consumed unless it's from Gift of the San'layn.
                 if not buff.gift_of_the_sanlayn.up then
                     removeBuff( "vampiric_strike" )
+                else
+                    -- Enforce Vampiric Strike expiration when GotS drops.
+                    buff.vampiric_strike.expires = buff.gift_of_the_sanlayn.expires
                 end
             end
 
@@ -2362,7 +2494,8 @@ spec:RegisterAbilities( {
 
         handler = function ()
             applyDebuff( "target", "festering_wound", nil, min( 6, debuff.festering_wound.stack + 4 ) )
-            applyBuff( "unholy_frenzy" )
+            applyBuff( "unholy_assault" )
+
         end
     },
     -- Talent: Inflict disease upon your enemies spreading Festering Wounds equal to the amount currently active on your target to $s1 nearby enemies.
@@ -2465,4 +2598,4 @@ spec:RegisterSetting( "ob_macro", nil, {
     set = function() end,
 } )
 
-spec:RegisterPack( "邪恶Simc", 20250415.2, [[Hekili:S3ZAVTnss(BXyXWifNilsz7XzGLaYo7Eh2blMBX6z)0HZu0IusCJePw(WoEGH(TFD1nF0nz1piLKtYG8LzIfBwV66vxv3nV3((F7(789YcU)xDg7C14lTVAKTZLFy8K7Vl75Db3F3oVfFYBf5Fe5TL8F)xrRJ38m8ZpVj2ZhE9048KfKhTolBx6pDXfRcZwN)WOfXBVinCB(gVSW4OfjElZG)EXf3F3d5HBY(Br3)aoUTjWCxWcYpFLdbSH((bSXgKU4(7GX((Xx(E7l)P9Z)lHPzHrRYdtxVF(hFiE7(5ltG)7ht2(8(Fz)VunAhYOVlC7pt(VphTq4rJfF08Z3ppijjoHaRWptGE9GN8ENBid()k8Z7NVlj4XW4809ZtPV1Or7N)uW(5(XrVjB)88uY)2J8Nb(HlimP)(5p6Le69Wg43xaYK9Z3qiFbOprcvsEKT0hzx)O8DGa9DeAYlAJ3ZeuSytG3JeuMMLVCz9B5W4KKacPSF(7NbVQWtVM80)zaJ1EImJYWW93bKCkDA3lYDjrUteqK)8xPAsbra)5F)F((7wKeMfq4xyAZlBT7NIcxToBK32uxVhsJtEWDxarTjIGDcYhVFUfHAYJcx4Ul(PaIS)29ZVC893XevK)Fuw4wVvKNNUoyZM7ZiQhsr5deEDuy0YnH032nEPlbLjXpnkFxniFkopY3LOQf5hKaaCIuaE2(5uyY4fpYR5hSW7zc4OeE5JF0B7UWeGgZsc)uGa28IE21pYhWZLQj80CqJ31poEBjcY82qevJGFkW39bIjbrSpQae7N)YlKj4Gm3hIJYthL90toUxUBb9nPqminniAraihYwh4(WM4yF3)tEqq0iVm3TEFMqWe78uECTmji63dbSbJoBDysAwngnKPzYRfXH0jSRKY3zEjRcYgToWBt26r7aDYBNUF(KROyAjO64MeS1lmkLQVCvnkiUF2qEM3o2C41ANdnNE)rPWAayytH2YGu43Iw5svNgrfKeAeOEIHfXpbHV8iEMcJOochbOcmij81I44n(Xpr(TDXl8288U0Gr8CzPdd6ZDj6)GZO5dzZ3A5LwQ33OWevfVCRAwPgJ1VpJCiinJ804axIYjH0u6MObfKU4zIQQadHa(w(aKowbLnQc(JHBcit1rzeVkeMHx1UAIPXyQMCiIKRkncKi8emSiO)zINyxMEEkihq83ycXl4nDjfveB0c4UF(0sFPk1TiK)Qf(Ji0hoH10bfUkvBfOfRb4dUzcjEBYsI3S5bViY0)McxVyiRPxbeBrrR4kZIDeEeKscXnSyHxFmWnikyByaJDRENGDH(KFErTiJf4jGfXbNev6url5Oa3GtUMuBd6PuCu(YQDmr1hfJrLfU4tuhheapGQXwya8qEcn7ji2yqAtF7ASsaxqA0fbFGmPzfVz4BDdBKjEH(UbpcKHNVpHc)mK8btc14r1Q2Kx32w9yMrTEbmOjUEzy3GLHW0hNaIndnJ6zCiAq(MEB)cOwpOG7AMqHbZci6Lg8wfZDdXTI(WRSv0xq2hZO1E8xunc85eB5bK1qasyY(eqwJy9wQuTmyB3M3KW1YI8knaN0STqapjNNf(KL5ehGLXtjQeDSAE2yGs2LIweG3TI0JX5xztk50vZ76LM6LVjJNgWGDPrLE6ZX4SOMu5hwt8gj(uKVKnvCGwkticHXrcrI5cpScBnhvdbbNFdFVKprYFYlkDzCYwA22Qx4OFmqGj5aL6UBJ3Q8akruZ5vPSIn0KaYY9sxdaUDEcfAjpSHA0jW3QhbVoachvZ)dBJusW70ax(vBGHyfJIh5ThwnQRf6X5zpqwi5NuLuAD20gPRvKihSyWUMzjU1DfDuZlUBc3(qHBhAXEuVolnziAKzd2Akenw4gbVjmsEsYRIJjralqx42DjXpgamuzS0s8kBX9Y9C09vwl3U0eE4SdHnKPOQkElkdctSLKdhjVJ5DNLrL26e4WvBIwRLNwSrZmdoCUq36FXRTICEeGfoTlFXyiIr5krfznWmHDt9ImOCjsw2YaLMHwffYb47vRJZ3uvskdmHlMFJtzkenQmhObm(aw7g86AdcQPSVybAkKlsFopfy78AYJnYatrrHeI80HA2ufvRr5l1Lfaxu2TXjpe6hM9SGsKQISZ7BonFxqcX8KW)cVpqbltItZCxseujTYbbEoRs1yKhskdN(8uiPfE9x0Svy5Lkjxy5LxVSmhRcxMv2eGIoe1Sfg8lwUO7qwco03sLDfVLMactRIiyafOWGJSQsnz(aDJkn7GY8ruhzvcLt6UoYTcDNWOeDuzjPiRdnzWG0gjPtbvuVq0dvTBQuLoolJGKS48fRBfMOQmMteuXy5)SGWH57QCpROfwc5lrSaUzmxwgQuOGNFsA9LQET9uyuurcleVUUm1jeCXT0aJOwEFatKLnOMol2oPwvwXLtlkLZC6cydPvaJdn8CvFlKAw03UmAGlQJtJi1wcfJBIJYgeoW4jgDCUyEHkHwvSr8Laux(vDXnSfwViwR)u2Dw1PXkuvMU28vldlcM62)wzyHztouH6T8U4AYAnliBMxdIZBmBRk1hzHr04VOYTVJynTe8ujVzaAKScnfRL0Pvr2nw8iHqlAGnTxzgSISJwdSL2uavoYzkxM1pG2jXkRFGCU4v0Yq9fXVj11Rx6TeFJJUSoEbwZDKP3QpZM6Ca2s(TfaNULS2dCHbEUpCU30yL1mljNEuLBnkeVQZVn61RrVZrE6L(ipYck9sZyPrNVjTzuhdC(1AK1L4YESSzUstx((H9vXoPqhYuM4NHn9sAj8WDK1fpvkk7wlrohfGeR0KYkQp1ehCcQzenzsFznmuD0LkPtkTCn01yuQ1RlnXBAMcNSCIAoRmRirmdQi2bu2UdH1QSAFlFPg6bB6OFjkDtmOVYE6KaDazCfhSJLcSynrK8BjkLXU(HST1cE5bRlsqh63yhl2OSYfoqtfdPUT1vYWEv1qgSEaCgqqA7L68fPmG6NaEBztLnjuHoDrl8ke2iYlsfcB9715X3YTe)WAlMB00cHcUzIL)qvRDPDflp4YrsISe9PGmu)6vbIEoXBdeFewmTpX2CBs7G0Kz6TGljsYaLJV5M6djC6vs81ryqBTC4LnL7swbl9zjBFwzJKuRVZnPbaQOWcKSg8By8q8qrjFBwfWzNhfPcqflTckm3I1bjX5Pm38BdjjYN0OccicoBCrAvqsRouJyYcvlybzKJIEbvOAzJA3w8qxBxqtpvWa9qR(gcs8ZtOJRi39FCsjcBn2DjHXeY95sjgDwL9SrzoJQD8vIWs1O6XS2l1TCCLo0HrPKUGW7nuXTyA)ed1nXzCYtfbplgJJszUZRHm3PVYCNgYCBdK52MlZD6Jm3r1cxW0ZpdD2wqSZZGWcbRCDmwiqMUYDQakdBjW9926TkW9KPRl6snnF7wsaNvKy6XpVjOZouTm0)S5y1euAAUs8(rBbq(KGkBeF3aP6eRCQxFVzC(XuEBCeK2mVksScMnhut4XOtiQE1qkJPRF1p2xH5pvwDbW8NIzB7iX225OyBJaLUzBFm8P(LrxZCSAck)UTDxiZV9TTDWAbxPTn8EUR9I8B3voLXUvA)R1mtGpneoyHIvdh7EqpMGoXoNEqjnoRQk1DZW0eT9US0oTaZs5kinchQwDkwcXctFQvsuAoWYeU0OOwHVAJCkzhCQQkP0B4GKWDS)4oVO3Wod))CHotQr1PPUlxFj29N9VuVhUE)TSDVPrK53RtlDu9VoTFFtHwiL7MBwJDSzsknh)I72XDiQSI8QEJI0RThAFkdRFWsQrDPF4Q8tcJ8Dj6nb)EqJog201v8oIl(GS6xTucc)Rn5bT7KjSEF6WCzL3JtsJ5CP7iywdeWF(GqCQOebvWOEpoXRUOR7BxPAwMT2gEnzrxTc5RCvb76gSb2G7JR4(jyk06fA6ADO0n4Lrrbl8wkV75MW13wNEOGJOYbY7maVKZaTwqec7ffZ2Mw63bBxQChSveMTTDPsTcy7duR3XDWyqkvG(P5cj3r5Q8O5Tp0KXIuA7DmgYkGki5WLQ1n5cviDtePCam)XYM8HxNJqPxGblcZQ05QuHRZvuXrpRCWikHocKk8sG3B)Gh9iQrIH0AUNzko5VORhLMrfwSMcRZkt3oD(0kuPz5TZ5Gg2zgUj7W2WiAMoRaHxevI5UTXXOMsok2u38uMOhq7k1fhSnxIEtJj0lYmtMDpNxpq9EF)TCYEbMMkwfa06COD5WKaYgOVCmEKCiHHr1AGj5w5s2udqyQR1ofs9oaT0BrJD0u5yVd(7faiQfReV)BCz)HlC1NXUa04M2lw5id1kp7jhBSlGz5l5QPBnNQ7ATI9UgxsujlG9ywgjHDcLsHR81cvUInM68Y8KNhv3(NZP23GATG9n)ktuviQbgvFoyKgv9RRh3SD2Tl4GvRNuhHyQEwT0vgY6QTuS1fmeYTsbSAdlj9anPBrWAXCTAr9qOQeYpJjvQeKL2fKa0XF8vjKZQhQkHAiFkvjKHzovIQHqvjKVGtkalsSforurRYwJU5Kr37pv5bW)u(m3WQks1l1eT6ErUTWlTwaPU)7C)vBlDfQ8a9yFZFO0TTV5q0FlF7tJoQ9nCrSi5vbvrAJleQKonj)ybjHCkMbGaI1jkdpR1YceFmvm3k45U8nSI7zl)G6u6NCzysa156F4DtkNt7VwMba(0OaQeX1kevJGQni)8oHSSk7srUu3NkPXYdjEL3AVv0fFKaf(LwLlzxfz7Iz)FXgrqsth0AqBdbMi2UT79JSQivUOOxbtgZOePJRcYv6FDwXEY4dr7v4TrQUIv7h169nqxDcRHmYxyYaUvVVDRhS3jL2RoZQho2(XvpSLOhPJfHtVlVpyXons5D5lnIV)GT6OtD5b5ViKqk2VKf0v5pwI(HOassHgnG956UuRofq5FLlHR38p1YcFALFF2CYN(D4pb2IUpU)U8uOQllDxTWVO1iokUc14pSAD6EkFIILuJCTLR6aQRwJsIGAs3lEqXfuiTl1anP8gUTNKLtVjlkjjprUEqp9NC4UqMaQsEwD9JQS7hvvsokVtvFnPiAVTKx6TJ08b7(TdqL8iAOwiuM9mf59XhER4sBriKM9yv0iJrClRtmIbkhxuFHOdmI8WtYzKbkyKQL)2CevDfs5zYfqYGwNLx62mVApVCeLdSZvpihKhMs5eQew9ysKuYtECdmtik1vy(zWTVHMeR88FwGDpG78gEvAZsNtCrnKyCglm7GGOvz1l)YIaIE5Xl1HXJwT2lUEPaQrEKsPuJwxX9GGaIH8t7scijx9Gx794alzqAwWCKBM8JfvRKNRboD)rx0jQUVbgYe33ZqszGAkZvf3ddthj9Ozv3ZNgBKpGK60wEqKKCursoDKKCQjjj7ybDnsSM5kRQGqggMiRWeRlHsiamjrjmfBaPHRIcQmoPBW9Nf7hj34bMKJ(AplRI4ElBZtEUgsu2WWiu2H)MUqxj7Gatf7oQf7Q0hWuDuj2D6Oy3rNyxnXHipXirzdtJyVJ7cI2A7RjzJ4wWrDuFxzBZ7z)8R1h0qy68q01(5BkHz7cFzU4jPhvTV6hOSodw7r3h71118hW3mv1dykDLXu9BgAWYOOF4ddsnr8WogkHBFMn6QQ5f2xgGMlHPJtmo6NyAEGMmBIXrNG6ipXOfF9zIXCZL2tmnxWxhNykp0wnwISsZgTtD18f(b6QwHS1HOvOeBsG)aDZhxO5u4oK6JgAp5OwE1fZ7PAKiWJ9rau1iQ9sYJZYneKiBeU5Xn09viV5k93gszi7XJll95qAn3AabupgyccBJeenZjvoBARvqy3bbHnIGWrQGqzSKwB(hdnnKCSg7Ifc2Z5vIBXAWcSBiduXBzSfG)kEV71N7kll1vCPW1RI7wT(SvLV3OBkUs2c)w4sCRuEQ(gd17Voc1Kp)vQwFVLZ61vQwF(WeOBxZJnBYv3ouvzt(WdycTP)l4aoUKDtQPtORBZXlrHx4Y4JcizxDXsoFtYmqY423KF)E55yCyq)(9YdphqvT609YtRNJD1HCMMKnXstK3EQyt)oqxlNT0S1kQ0T68(Dqz6zkE3zSnZcNEVwTslZvY73o)WiEb5Dlox2ClhZaQRh7neJOpjxrcniqjkjNaDGZlBQJAnHE6cRN66kTRkwfhYUUr3eWRXDpLA)ko6xKAJsQ8TIFfN)a5xbJx(AYVcg991GFfNVz8RGzx1b)koA9RCkUF1QE(3V0Z0JYbgIvRVFXiPl982m)xHxmsNIl9mJm4((nr23n46oN)TVb3xH3ezDcaybgLaaZV7XS0GaXQi15mUSn6tkGLMmHQicT93HGYpmwUCR1aBzAzCcDkR1LPWtlWSuwIoJWHSK4vDNKvUJV)k9ZspYIBr(kulTvlGORvbxz7vu9FA1LvsVV8FI8VUPUxh)e5Fu(OXp4yC5GDM(9VAvyMt91dMIghiQf3(7M1TTvZawxiVJt)1owvbmSmpLhJDUyywmxx2D6sRLV9)e6R7R8M6VHKD5dePCVFM2WYsa36RGN89sVOYhYh52Zu3lB5zma6wYIjv(S2P7XnDu)LYT3nmw0YT8I9rFkLJrBuoIoSPrdVTmyyJun5VVIOeLKg(Ux3h)sdu6n5JoVIpIMAe1YKyM(5PSR3BtY5bQzljyqk80F1zSZvJV0(Qr2Kr6LaNNrc))BRjkBHB3fNqSxjot3p)nf5rM(gIlMG)tEi9ioNgdnZ0lplM4Uf(bIny0QG0r7)L)Ei4hAYpbNd6ic6OpUekJeRCfbMzXCpnR1Jhy)5Hga0MjUJayKHCcb(jcSVo08LsaRT6jVwpwGwLduT0k6qoHa)eb2xhA(QJQordA(4cCda7b4T46JQ89KcCda7by59JhvA9KcCTGTFkAgsZ9d4AbB)efgsZ9d4AbB)efgsZ9d4AblsfXujl4gJruDFbVwaJuGovYJUs39f8eaV)xqsiK)2C8nhPKc7J(WRtUqNKezpUH(pPa3aWEaHMKf43U(ZnegrY9SVeGRFQuNuGBaypa9vzPL4OqU6ixU(kbU(PWFsbUbG9aSMmiYvhO1tkW1c2(zgyin3pGRfS9tuyin3pGRfS9tuyin3pGllXJQRzH3CuY6q8eTjXuJ7XgLTHQJulckuoyJIQ7OMlA9ydbAh4cnd2OGENmXMsekCO(XrtZHyoWXUkaWXHKrAiQ2LeVGDtmTlv1ctKnUJmAa1m3Ud(Vp9RC6xEgtDqW1fdvLiuTGdDiMdCJeCQgPHOYmfA5J7iJgL2nFF6VNt)YtMQdcUU4W5Mx7zQpOpDXovTQtm4pza(lpD3Hj4UOr1aHX7cyKukj94icqLT5hTgiDhhAPIv)HFO6NqUQuMo(LxkGRIRiftrGQ7gLPJhsqLHsmQ49Oljo1cIJTCOsNXES(fK1PAb3qN8Od)thK)AGY1R62lx)nXOExdoDWGaHzpUUguJaZnjmr(E0LeNAbXXwouR0yRSqcL4frXuvLhLc1dQEMkO1(zSEQHVjqgyy6U4Q87uHerDZXykLBk8LvtifGgUfIW8yX(zZGInouS7ku0pbzqwIhD4BcK1pbHpgtPCtHFNvaootDhKAuRqCNjnPpfU8X9P9YlNjXVeXlRCOnqLhHFqXjrE4Bhyp6QZLywsEkY7c3SA4pP(gvdG75cKfizFFJ5RH)G94XdhoCg3iXYrfr(kJbS1Ya2szaBfmGDdgWrGbk1K(kxt4IVE1eUWinH2mWxnAcfmaN3xNJIZhzqXqhH7)L)gT)vW7AFn7WWaN9o46jhApfCXHhVmeUSb)t)P9ZxNLTl9NU4IvHzRZFGmbS9I0WT5BOs4fjElZG)EXfWhjMWS0lYwh8KxYtKrhgDXhPW(FuCoN)7agUGUHZzFadCzhKHraa2)la2(x7yKVVxgHvbOSF(DHB)zcl)XDjHBiK8LWPq15k6DV4pUWly813amfJnshv1oUZNEr9LOo(ZBEc)EN4vM(uh8xRu54DWnn10g21VJQImTEsHxNRoVyvRyUly1bfRosWQQKX7cwRTXEx8UP0lRYw8TCm9w7AJY29ZO1tXQO6BDg)U67DsoSIwy73TioYpKU2etOVgZscuxJNHEZA3bbPJwbPQPmErv7cC36PDqqkPdbicsv0xdfpjcsP0wxeK8(NBkkD45q7oQm0fIW5qiIJNTjedRj6T5r)4rxXraDOaLw1sSJAzymeUgx1HJ3e6HklLxrhR6j(tJS8ivjRJLEz5TDIXgghsQZsZCUpjoFyRGcP2hhTCNBK6S01qDylHczX7hTKNBK7S4IOmr9sYDQZrqlR9tkvneP2ztfzgUSrju72WiF3Ljbb)Ea)plYeCF(gli8cYw8KQp1woi4oK0QaXmvGyx1fASiiMi4WJt4H5LQy)YD7vwsoxOWlyv9MI3qdLV9SRKtM1N(urQCGcQzw1CjhtcUfA6vEO1aP39X6i6BDgBjEcTlgGvZPXxEPajjXe3OrUzX5lGVmWYez57QEd0tz7SPx(E8tVnXdNWjMw(0s(ovI8wNGyrzp6DBrT8c)(XGqlCa82jJvyGuCyWBAwpOCgKxqwfDK)hTodxK)YliFIWjZKdHaamWeULKm8JbWzPV8SsBnOXuQtfsHhd5X6h8OhzYH6pLIKGBN8YliNJ(xEH5An33Nqx(XXBPKvT7NAfEzZDLkbCUmBlc9IOKUlzX7zg7EKIofFr6kXSC828g4O0NY5YLUNxk5j(nJ(9qYZOOmBDysA2BRKlcC0WQxADE0kMWH9cL2KR9sEieEeD2HiMTqK7dz1H4N92Sz)8pwuAeAHl45WMFC3QLWfHcsFh7tchrwgUSY6q8sqxparb2zYGgq3)tVfHEBeO1IVS9zXjeHzgabEJoIllQQPd)RWMGxMN8mm8buXu9VvLcX5tMnvqFUWU2crjNycuzR24cg7LxQ8ti5QhB21G5i6vUKf(TQ6TtLt0mJWw3bgw43ywQHuJGRtDSK8L9KW)WvyHLOZyfWwy(iijnibad38r1V9T08bgr3V5dCiDCMpWGn)8b9s)j19FN7VABHnf9fB)P(3QsiZCzVfEZch(C)sfZvC)0avFKyX66hwgDOjOL)ccHa8iUTHlIPnUGhgQ2J9nFfRLyFtx1gG34qN1TVbXH5UCsSqqI1c6eHc4ZSmzHztfYJP(Nj8ppCxgMeqn1RnIR(PVHSHXO5UoPPaqh6CPuql4q1BfnzMe46sR9C8uBRbsmOrr6vqwd7NFhjddORk)CHOxim8Uy4FHPpzBDOZIuAf)AA0AY4ztL(8cOum9zSEWKXDDcV6nATafRM)m37izkgwOaTzrPb7NFR3(5Rtcwo9nLDQ6PNEA0tXpTgUYgPTRAxWMntThp(6XxqTqFFy0YC4(g6nZ(hS7DQ)wXpC7fEZ2p)P1HB6aKV8doJV(c2e07lNGEZS)7I)fdMHP7NNV7D7N7r(hpfazxc)ltXHZpE11F4dxuVo13m7Jv)BggGdJgRHzMc0RNCfrKa6fVxuV4nZ(lKFC)8Ft4xlyKLMJadPAtbNrcAIj4(5rXz7lUQ8igKuLLAlXWOhJ)eX(7ZKOVrKiJG1r5YCjAdULAhsSvrCeBH5X(2Poo1vyOH9B5AsA2bYQ6e36M7RLDIgZhiU4zQbMX2723muoNCMmwrHxj5qt9lHj715I8C7XZQgd2CVR40EviJ2XIMO0vluIg8ivflQ8)9UNtcx()r7CDDrs5Q9hx1O5kN3q4CLUfwI8(5ltI3sVsu3egb3CLRdscEh0Y8yyq(5r(ErzIjZ0Of3qUhvvQy7wp4AytyAtzhcQI4vpdIdLwgo4(YNiuNVw6PuQTdsQ6iPnwDmjtj0awOLaucPkuEQgkBVdARzmrxA1cF2Y07gztvRqLKcwlhKS25kXvgqwZG3kqcToGT0aM6lBRzmYBBkzMino5b3DbjliyF24gLRdPYb41XG7Yl2G6I0IFMymgmPqjTaVHmWInbEp2tEWuC0pGBBeW7HSXiitflcaV78ov5iiJKGedoUiHENGfpEcuwxuNU1(XkUAsRJmo2mcI(f)S7e0ajeuXc5BFZSAjy3TKwr3a)YYLoB6a21MBbkE74rxjwMxPCq3P9ZKqIcoPZJWl95YW01qjQKHvsYtfADi3G0Olct(WTottykp)Nl4g8RRAlDf2UuBXKWHNBGhkqcvPoHANuXVDUoX6GR0sgZYl5J)p)1kCmIO3a1QOXLwBvjUWUTBB8Uc3WRVt4oFMrFYBWMmlKc6x8BWRvx73xtcTUHdyujF)xA19RgokVTASTUVXBGZYNRfd9vQQ5ANw7encKv1Lx8(QAQQIjyxvlV4s(OJIjvD3frDIKwxbx1(lzRLQlJ(stS4)6(5)zq9vGGzXyoe7TkiOrzwgTBQECDM1IgHvT9SHTPYyA3kI1onys8VlXAChAxuRwon83qBed99HCdk(1TbrElaAMKiCEkABJR67oJgjpQs1NOtu2yxNH4tkcw7YMcoQswHCfoLcw6p65UmaU)ZiEBGRh)u(nQaQad5Pmdz7X6KLMAz3fhGDg4yBmdjZR9Xm1uRr1ABg6IXCUKnfn1PhYobhG3bP4lceAw)hKdqPqaH)kZdQRBtLZKiy8YiUo(Slv(K2FYsPz60XQImbgv4i2uv6ozVuc8xJuNyLx4sCcW48OSKc)BByUPeFflIKIozR4uIJ860VfuVklxO019j4kx7OVH4(0l03n4rA1S89thf8zyFRy18NRlRRTSNndQVNMKXH2CUjGk0Mnz4xq1KbObTuBtjcC9cxj83Pql8li78AmDDGcYtKt2BVPSqsMjI7PlxPPkWcs(RXrV)oVO3a1OaRnYJw4dfbaPseaWXk4SLQnf7T3Gv(72T9qw9Kh3KWe31R9JMiXZERJz0LJQUfzknxJaz0RHaQ8JNfEEhWFWVlDMH)9yJcCPlOSSHbKmsgO575w1Qh4(wSXEjjFa2ionu81xBixRve(0NvHh278ayegKWn6w90PEzwT6kzLEH0VBzOInErZB5dfvmd34lfMu9YZKVqh(9QvzDQ4)n22GLZEI7HLBZM2BlIRW3b6AYcVuF8)V9U22TXTbI(T0xmIAacSuStBbs8llq)bsEoUED8gBuFjqwgPbyr)2lj1nEzUrzzNTTg9LUoIKJgoZHdpC4ih7X0myqetC3WijtlzmXnQKy3vWKhgna6mTGgjp4bGrcQNqti)QXpJn(9BBvZUprcKuYHU6iAmd9KXydn6HfBLZp(prZ7dOC3G)ONX4bqyWp4C3D(vrNz8jdtauBybRl1oZe(V1HnA3Buqiow9L(GI9)0NiX5ZhSA0IYchzxa(RgRuCHZdvJ3NLF)DY97RK0i9HeViCZhuv6ZKcyjBIvShqUGTYBJGxAI9J4VxIEhiyY4tguWK7sqNB7reH6ESZOcFXCO5OadTPAaU3k2UZbUOXYZ8fKqDJMAbVOJDFHc3Lary84H43g5ZzrQXnFiAe1Ec6a4HrxSA73wVYmGL0UNNB4PRVbp6BN(7oDo9J9ZVUNwQt321MYLZMzF83)Xxxu)by4f9NMHDBPMOb8QjrTd32G(YYxeUjb873zBO905SaAC)oGlWGkYw73zF6NaOeizskTbhjmrmIu)WkGauGprMb(pbUYjdvjb0SioQeedyarPWrJwGrqqvWhTVEM)91YoJdMTbhsOhi4aWGBX9mhhW1MKa3CyGo2Luwksypkz6NIsOKqynOCQ1YdI(QHFFgwo5ywQQ3fWyZyiQsfHKPua9ryq3)Ez(j22FwjT419qcrpAiwxdBcIa4IlFTENyb)JLJjy9PRboeSuLvTB(Z89VVFrX0VUB7H93u8(7zth92C2eQ05SYR7xOl4F0Vf6uprbfn7TsLB1sQlxmBDXYBEBEHAlCJDrdTkViKAKyLKGjAgomUfPQDeDQnMiinuCfvOeUGecbtwBC0unqFT5EYO(TC8CeatgJizHg3icEnxljIIi4(XaJ4r4b6N2oiokORexh6gCQObM0zn1lKkxHsuM5k57WBMxvn)BaUGwOrt(1HvMeDm)NL7UIHf8(ktSqA7lvWV116t3(TIHfwPP22)wXZTq5PjtoCbRPAMHGsd9sG4oULeNu3P51reAM8a)8H6qt3usOkMKqcbs6kcnh1BqBmJa)9eNJKZkugUIK09pKMiX85kOZEoAazo6RXGtrbYHK9ycqLoTmHY6ekhMGu1exFsQhgDCVv1l(8uEzLYbBzNIQ)UMTb1(9wvSyt5vN4BFKpBTE4m3MoLB3M8wbxPK2O9FvgG1pxBYEvoD1C(hJdYpHSuqocgvFEWat9GxlxQ7XBJPQ318ubATAZIjP1uJHOlEz3uKk7Oks)9)z4TASeNox9CAy8TZuGAVQEJ3SA)EouVM1CqBDdlkv(aZZ)qTC38PQFRi)q1BGKHaSH(9U69E9QxnRqTDXFDqxui11u7xnlb9YQ6)xrdO0(QrgeADIm5yqP8S2s9T)uODYIxkDiV0SF9UI6YrL75Lu9JTfnwwLfLSa0T1xh7FE4n)YTdclUK1v8rDv1R63Uj8Z3Rvja1T2GMavdqBh1jp449AOGno1vgO6k70OUYKRUYSlxUeQRuE1vwpQU8s1WaZllzU(lVUAF4Crta1OelTdsveTJ2uDOyjqqIjwFH1v4eIAfdNxJAILjB4rXAQQ9DPuriqIPoBjlH2FiBApwb0jtz8axBLGoTLXXzmNbBmduUI7GXCwSgZDZJVpNoVym)VrJz9JpD5SscBUQdfmzk7oJmZ3Wq0x4gMkBej7wMkQf3QYtshsDQueXSJ3gmBnKnmG2pyB8aQMDxPiXNBaTP0jGdmHGojMARLNyopWP1GABNIVEt(mtwPdDjGeL5DSYld1o989s9KLi2gC7XYvxOKHNDg6nertc8ObxbD4t434B)xkzhDtx1dCdw0hCMPYg7tXaSHme85)hPyWspCcOxqEzCI7YHqXWq)okszhO)gybwLNDQf4IvMHwbY99JUpm6Whay6LUa0fxrVKGwbK2mzS(I2eFGLXvo)yLRG2OcPj6GkWlSNSJpqO4wcax6O1L5JRVfDgre2Oq7hCZXe)VtdKAjxAv48SyyGIKIi0nfshF952Zk7huplF56C7z5p(NlpRSplpRqZrbEwzD1ZIJSswkzUWV4fkzqOKHZ2JJBrwBVl0bEX2lwBp9JEYOcusRcrj7gjGemagEFTzw9lfSokqUbTbKFB(E43gc(gB93teT45pmmmM88JZouSCx(Zp(yZxp6VO)6r)S()E(F(]] )
+spec:RegisterPack( "邪恶Simc", 20250426, [[Hekili:S3ZAVnUX1(BXOiALS3vwKYYztQLa2M2EBdkAlUUf9dfXuusuwSRePkFyhhyWF735mKC4mKN5bPKS9M7(H24vC459R5mp4Dw39pU72vUjE39xThzpz0v2xp0YEST9D3M80EV7UDV7Yp7Ep5pcC3r())NbBc3(e8ZpTn0Df82XHPrljpAtsY(4V)YlV3pzt6IHld3DzS)U0TUj(HblJCxNa)7LxE3Tls93M8NdUBbkQTiGCV3sYVoHqfB8xTYlFOEXlV7wyOFy0vFWEY3Nn)w)D)q284Ncw(BZMV2)NZM)P)2Fi7hZ(XYrzDfzu)E)4e)G7t9J3qgWIWDKXgb))FkA3tcJ2waM3D7wYBgt5r3aN1K3NagY)8VsLAEbUl26T6UF3D3UmYpXlY3fis3KnoFoW)(njdD3f74UiomAHZEpImkijB(SS5JYM3lBEuAG)sN9Hp6fLn)MS5xn6UBDxcYkY)niXFN79KNhVXB727sicdPOCr661d9dwV1N(2oHRDiOmk8XHP7Ra5JHPbRCic2GvEraahlfGNLnNcZCEXL8AR8w6(ebCucV8Xp4UBVFeqJjr(F2taBUbp5SkyfGNRut4XPG(1zvy4UseK4ULiQgc)K3kNfedaIyFybiYM)8Ze1JxIZIWG04Hjp(OTZv7xsFtke9IJ9cw6bYHKnEol2ggUY5)M65fm0nXzN7ptiyIrDmpUwh5f8l(a2GrNSXpkoPcJgY05YRLH(uf2eP8DIB09Ejd345UnzZW9ljwf3mnB(4jumTgmDCI8256hetTxMuHcIV2wYZC3NRdVwRo0C69BLcR(zZx5rH2AVy43cU3HAonKkij0iq9zZ)q289e(YL4H5hq96hcO6bpkFTmmC7QWhj)2(WLUBFAFS3qEU8bxcYiiN(ChI9pbnzZhKRV1YlnmV)Ocxuv8YnQzLkmw9(5KdbPjKNg65qmojKMYWe1OG4LprmvfyieW3igG0XkySrnWFWFRhrvhKqIQqygEtBMIP2yykhIizsPtGeHNGJfb9pTKaQC78yqoGeVXeIxiA6AkQi(OfWnB(0YyPkTTiK)9lxnKqF4ew9au4MunnGwUbGpeMXNeTjjkC72fUbe1)2IqVyiREubeFrrVyMBXEcpcsjH8geEp3U0XlWBNVxo7YEhV9(Ri)8YkrwEIhV8mo4KOYGkAjhf4gcYvNARrpLIJYxglWu9Cm0cdI83N)R)7)K3N936)tKS7Kelel81UGEbCTtJj4zHBm8RHbKy)(7i)qsy2CITbXiAdqOXVN8tB8jKg9)rg2sx49EkmnB(gxiywodrsc9O7EYyy(slstgoCOljvY7kE6EAmmMaaqf5h3(u28)yPvF28)fyNfpSfzG7tDfl8SxKgrlVbs67fxpPLg3Fi2QgNmi4EUzctPbV160TqMOCHMtUOKOdTZMFoZFZy4)X8rw34GKvWk3eX1FLJ3daN4UIiRQ8TjVSLMXmJg(cGVgXAzDhER9b7xobzUj6mAQHbyzxEfCJ7xWm1lGYaroIFObVvHIAaEuJV7foQXRi7JfKYA0RQfbUoXsEbiAiajmzxkarJy9gQuTS4I2P3KW1YQ0qAcDPvxIaEsnElxrMwxOhwfELOsmER5vFcgzxj6rabZkMoao)ktPKsNQUJBCSB62eEAad2Lov6PpBJRACmlSRM0qsIPiFkQQ4aTuMqcbJtqwLUiXF5NPzUHhYWw9rvtqWf3yLB0Nj1l6geVomAhD2fQNO8QqGaJsbk1z)w37t9OerfNZkrhBOrEKP3gVbaCZYhkSswSL60jW3QhbVnachvX)dAIusU6yph(zxHHyfJIh5nhwfQRe6HPjlitC(ZQkcVA2dgzRvu4km532wjnU3nJoQ4fNT(7wie2Xj2n4TAOhdeA9vudgwnG3m1q3hzr9Lhg0KgbirCWxVOIPwRbdTky61TB2RDi6V(OH9kvEi(7ffrl9588cPqcJMDCNcb23GOGCrz2fgTWFLFYtO977E)1jLDsK44T19PGAtxioDVhzgyKOq109HqBfdJtCwtMvsuJOWWZZ7njgbYh0ugVtZbPP4z8sDFHZaKNW9vmpaHaUMsassiupq9PkHG8ES21eceC4(G0Cc1kXvE7ekK0CTpJxetBfk0v273eMUL1uxXkOWE3YU3ggNpPTA92g6xWOop1F4L1MvqZYMC4bYE54WAr0vKYtWSTf5myUe1A()bhnv1su9Ygl9LmM31V2X8MiDMvYt0AqIVZqA9cXSbwhRsDDEfp7OYUI3YOAH47sNckqH7guAH6WMWA5gNOoC5zkM1xV62i3hr5K2BJCJWA7XTMPVGl2lAt06PqfWOEHmhQwS2st6WKecssctxUPrkc2IamwWelVLuljCy6EwWzy8swayHEOr8a(yrWxTguWZpjlCSQvQ(r)GGIMMrI66KBoHGlU6kmIA5JbmgTvKkB3GK2HPYlUuTOuoZzlGnKJ(SmyR6Nu3IUUg9geI64Sm(ABiNXlbQYLxVVXkgDCUynHkHgl3yn(JTy4LDFtxEdlH66Xw4CL7Tb1LWk0JV2U1f6zylvvV5jyowy(KduyElFpqyY6puq25rnibVX8TyMpYsJOjEblSVTylEeIujFPL0izfws5gsNglzJXIhjeAX2)GUGSgmBSJ22)q6smPkqEJ(SzW6nQFrN5cXRyDP1VKq1PUo9sNtIno8QQ8fylvOm7w9v2uvdWoYVTe40DK5EGlmWR9Hl8MgVS6vjzZh6UAduGptZQNKx38GUzaOlJhJyPXKhoQuo2mtO(S3NxgrODllKgB()FNjm9rUKjn7gNKpvH0TX1ZSAqa(gJSQh5wJAP1PkBWzNeBWUAawfHLFrWFtSDX0HmL1NJ5DWEyZEeItzYAzkEYO2eSPZTo1G2FJRsLTBEuVTg0vwQK14OE1mYuPY26bQRSGjmIPTQJo)YYOb6MIWhRx(US6HB42wueoVdEt)UdTHThcRXIlCoFBM6aBARE6N0kYBLyqFxD1jbAbY4AmClBdCX8HH95hPkgNv(57ho8wdx1GOt3Y2jRvX910TyA6mDTlUtDmohwlGGbeK2CAUVkTawVc48Y1x3K8p6Sf7H3D4AvKG0D4g)E1C4AewIFynfZ1wSkHMTAIN)GIs10gExRNNzTIMKzj4ZEjOX1zjIEkYDlKxfk5zfX3CxuZm)en9oiKePcJYXl006(O18prsSocdAPLdVQUCxs3lOplA3tkxar127CknaqfL)rQ2yvnNh6orgwCT8v)i)yRjvaQyA1qtzxUXlkmnopm)oFYK4IQ19iebNfUiLLKSxlwFaRrLSGmYrX6awyAzH63w8qhlhWspwWb9q78kcswLgrhxXCA(2XLiSXy3h5hsi3NkLyuTA(ZgMypSkWxjclnJQgZg3yNYXvgqhgLs6csVxZeVxU1pXrDBycN8urYZIXyRuMB)siZT7Qm3UMm3YazUL5YC7UiZTvnBim78Zq12cIDEgeMGml0XiHez6A1TcOmOHaFL7ox48sCQS1fdPgNUBhjHZ9KC6HpT1R1bu7zy8zZXQjO00AL4JJ2aG8fbvUfmAhivxyLDvFpmJZpMYBJZG0K5vrImywFq1HxoDcz1zdPmNU(z)ynblEQS(jGfpfZ32wIVT9rX3gbkTZ3(yet91XwZCSAck)QVDBiZV89TTX6DxPVn8EoBCHZWz9vKvzUBL()ADZe4tdHdwQy1WXQd0JjOtCvZpOIgNX6EF7CmnXAVntTtlW6PCgKgHdvZofRGyb1NAJeLUd5vcx6uuzWZ2aVAonhyDjv8apFRBW7G8wzZ)HcBMyJ6tt1kC(ASRF7EREpC7(BY33UgrMFTpT0r19(0(1neCHuUDHznoWMjL0C8BUBl3DWYAYR6njuN2AWDPnSR8wtDQlJdZQpXpyLdXUX7x84fuiHUc3tcX7Lu9QLsq4V2M61CfqH57thMtE794K0ybxApcMvdb8hSeKGkkradgv7VnEZfDR(2evA5852WBjlgQvOELjfSRJ3w4WnmIX9JXmO1l00T0Hs3CFgLfSiAP8LK3eU(MQYdfcevoq(Gb4TCgO1cIqyFiz2w0t)Ux8kL7EXI0Sn9lvAvaB7Gk7U9H7Z)9ySwfOxnxi5okxcs1V32gpsKsBUBbrMbubj7VwTTjxQcPBGmLdipESmLp86Cek9MpzPFcZMJzcxvRO)U9rHp4b7oKY95r953JyeAlqQWlbrVx59GlXmsmLw99suXDia68rPvuHLRPW7K56wz)yq(Mct68625cqd7mdNO9yByenQtgiCdOsmND1osUuYrXg6NNYeJaAXmxSX2Cj6DniY3lmt7EbVDG6Z9W5CYEbMMkwfa0Muy5YbLaYHNOCmUKAiHHrTAaLCJAjRBbiO6ASdJuV7FlJwuBBsvo2BH)9saevIvs0)To5)dh4sJm)QJKtTxmZXCuR8ChDSXUaMLpLR6H1Sz3sLf7PpUIOIwcBCTesb7ekLcx5ZfQCgB5MZRtJEAy1Y)Cb1)gmRf8V5NzIQgr13O(ZbJ0OUFD9O6lNDZgo0RXtQYqmvpRwgkdzE19uS1fmeYnkbKTHLKEy20njyTyUYSOAiutc5NViMjbzQDEraD8RFtc5S6HAsOgYNstczyMZKGneQjH8jCsbyrHTWPHl4(KnO7AB09(dRoa(NYx5gwxryVuD0Q7f5oNk0Ebe78FsxD)UYqHkpmxwF8xv22wF8qSFTKDT)DuSrT(ixglsDvqxK26aPkPQj57NyjKtHgasiwvOm8Sgtlq8XuXCJKN7t3M3Cpl5hsRY4KR9J8Obx)vFys5CA3TYmaWNgdqLiUYGGncQ1G8Z6gY0QSkf5sdFQKglVGayrRDVNo5JiOXV0UCj7snCFy()vCHiiLPdwnOldbMi2Qz49JSPivUOyTcgpkNsKoogKz2FT2WE8OdX6v4Tr6UsVMpQX7BGT648fKr(et6Zn79D7CH9oP01QZS(HJTFC1dBj2r6yr4KBZhdwCLgP8U8PgXV(GnwrNQ2dYFzaH0SFjtOJfpwI9HOassJgnG95wDPgRuaL)vofUoZ)uplC1k)(S5KR(T5p99IHpU720yORlRDUF5QILgXwXLXi)H4RvFHhgRyk1iFWhuD5eO2IsIGAC7BEa)DoiqtkVBW7izz3zYIssYlKRd0t3jhUlIlGQKxvx3OkRUrvLKJYBN5xskIU2wYB92rsFq1fuujpJgQhIy(RIBKhHCwwST8JKAdvrJ5mItzFIrCq54IQpLeaJip9KCgPVIcyzt)T5b(u8DvEHytgvT7gE6onFclKChSTaHCJBRVJGSm)EzaKLYt1jxwEMuX1XKiPKN8CpyUHuQRqmBWT3IMIZCx9Ka7Ea3zs8EnMvsO4eJi5jnwy2cbrJwZx(DDce9YZ5QdJhT(1xC9KbuJ8STsPgTHZ7abbed5N2h5rkqBHBZ9jrEbL0kP5i3e5hTQgfGxbC6ESUy1SA)MGirCVtdf2bMPfXIQEOF8qPhVRQ1nQ2MbeiPwTTjejjBvKKDljj7kssYUEq3IrwXCLDMqOkftKvyI11qBiaMKyegJnGy)7d8yoN0nj)tIRPj34bMKJ(AQLvrCNNVbmVqdjkByyeA(biNozzj7cbtf72Qf7QShWmDuj2TBPy3wNyxnXHipXirzdtJyVL7KIMw7BiLZ4uWrT0Ex5sV3X9eqL9GgctxeI2UNamLWSCY)wiwrspOAV53xzVk6LHUx4R6n63GVHSQgWu6SR5kTeRIIUHpmivhXdAzQeU9Q2Wjm9s(3PK6tdQLkgB9kM6hkkZum26euhzfJw81ffJ5Ulnvm1N0ylvmLh8RAtZwPBJwvxfFHFOWQmiBCqCfAtNe43xN(4snNK3b0y0WsCoSruDX6EyJebEGfT6rufLKhNLBQir2WF7dBP7nrE3v6VnGYqwJgv2(0b0(2vdcOrmWeewgjiQxtQC20sRGWQfcclebHTubHYCjn2arg6Ai5Or2gpeSNZBe3G1GjyxtgOI3sYNa(R(92i)9LgE3ryIH3cxrAT7c6tdZn7ngZvQPog3)Bs2)3Q6bxrIufxdHDzZRJRZED)WKIttD(lrkUMt2XqvNMRt3CFD5oLt35OatBY1jx0atT5kO7aUV7Kglq6hgrDsDDNxcjw8c3BLuaj7Mmx(xvhuojHBR0(1RQPJX5d(Rxvt8Ca10QvxvtnEo2TjZzAM7awv)8(tf7d8(62fc90SBBy2wTElWOSABfV7SYV6udQp)3JXD0q32mqgXliVBXr1NB21gqDDy7cze9j5wZOgbkXi5eydCr5A0P2sOJHW6OTUs)QIjLJSrS0PaEjUoYuhxXwFphQ1HSVuIRy)RO4ky8YBP4ky03BH4k2FXexbZVQfXvS1gx5uCL7XE(xVh80JY(gI1EF9UYsx55nz(3G3vwNI7bpJC4(6Lt3xD4ApN)LVd3BWlNUwbaSeJsaG5xhD90GaXUi16kUSm6RmrpnvcXicTlxhbLF3i5YTgdSHRLXf0PSxxMcpTaRNYw0zeoKveV0RPU8Tt9H8btTQZ11(Kz3xthD1BQWF2kn5lO6zgS0ffOtX1Hb6cKOCPVK0lAznehzo9TJho7qydzL9RAfcqzW8IdQfuQvxhl3WQpbFroOF5HnB9JoCUOBRqJCEeGfoTBW37iUBfjPgr0TnTAx3IZ4UKp1Pnx8u5FhtL70z6kPj1xqUFvHrU8VfZNP9GoijtgR1skwQKMLHGgo6WCLzdO8oisFPoJm1Zw76Uv5gEvP8sMVSCN0IRKhPoGkxS3wzWRWXrJOwMeZ0VIQTiMwXf5KCNwIB7dErXWt)R2JSNm6k7jdTiJ0nco6Le()FSHySrIShgr8xjfhLn)Df13e)US5rE)3uF6PXooewKn30Kqs5tWpq8bdU3lEy2p(x8HnJX4VhoY2be0rFCjugk2rfcmtc5EAsJh336NhyaqRxqjcGrgYje4NiW(YqZxjbSwQvEnESaTkhOAPv0HCcb(jcSVm08KJQnrnA(4cCda7beT46JQ89KcCda7b459ThvA9KcCTGTBgAgsZDd4AbB3efgsZDd4AbB3efgsZDd4AblsNAujl4gJruDxbVwaJ04ivYJ2s3Df8eaN9JifeYFXt(UJurHDXE4LPwOtsHSh3u)NuGBaypGutYs8Bv9LrcJi5E2Rb46Mj1jf4ga2dWEvwzj2kKR2YLRVqGRBg8NuGBaypaVjdYC1cA9KcCTGTBUbgsZDd4AbB3efgsZDd4AbB3efgsZDd4Yk8GDBo8UJsvhIhCojUACp2OQnuDYDrqHYbBuwDB1CrJhBiqBbxOzWgL07Kj2uIqH7oaC0uFiMdCSBCaCCizKgIQ9rHlZVtP2hRAIjYg3rgnGzMt7b)xv)kv)YRyQfcU24OQeHQfCOdXCGBKGt1inevMzqlFChz0O0V5RQ)oQ(LxmvleCTjGZhFP1uFN(YfBv3QoXG)Kb4xF6Ufk42yrvdHH79YjPys5XbeGkBt51RV0T3upvS638nSFI7nlF60rp)CbCvCtSykcuDfSmD0acQmuIrfVhDjXPwqCSLdmBgRr6NqwR6fCnBYJo8pDq(TaLR30TtH(RJr9HgSBHdbcZECdnOgbM7syI89Oljo1cIJTCOYOXszJekXlIHPQopkfQhu)mvqRDZz9udFtGmWW0DXv5NudjI66JXuk3u4lRNqkanCzhHfXk)Nndkw4qXQTqrVcYGQep6W3eiRxbHpgtPCtHFRnaooQUdYmQrkUZKw0NIq(4X0E(5ZKexIeLvo06RkIW3O4eYo48(wdNCHe3sYtrEx4cCd)jvxCBaCVqGSaj7hQPVg8nwJgnyWGzCJeRgve5RmgWsldyjLbSuWaw1yaBbgO0s6nULWLVDTeU0ilHMmWBglHcgGl6R9rj4JmOyyGWSF8ptx)k4DHV9a5Bm7S5WTGoS8uW9tE4AF4on838BYMVjjzF83F5L37NSjDbrbS7Yy)DPBPs4LrURtG)9YlHVNn(jXxMSX7r3OhjJ2p4YprH9FV483(xamCjDdNN)HwWj)Gmmeaq2pcy7FUpN8x5MqyvakzZV1F3pqy5pTpYFB2CBB40rApHEfpEL9QLxpEmWu5Sr8q2YXDX0lRUR2XFE9tE27fVz2NAJ)ALghVhUbKMwZV(9utKPvkfEBUQ6IvnJ52GvBuSAlbRQkgVnyTYh79H7NsVtmBW3YX05wvoLnxpJgpfRJQNBp69vxVLCyfTX2VFzyWkF6CtmH(QPLeOUApd9c8UfcsBTcsvQmErvZgC34PTqqkzfcqeKQOVAgEseKsPT2ii5JpxxuAZZHwT0yOneH9HqehpFtihwD0BXJ(rdNWraTObL9QKyh12WyiCnURdhpf6HklL3rNEvk(tJS8i1jRJLDz5TWHXoghsPZsRCUlfoFyZGcP3hhTANRv6S05qDytHczY7hTINRv7S4KOmX8sYD9YrWkR5tknneP2ztfzgUQrju7o)GvoRJ88(fp(FwKj4(stwq4fKD(jTT8Y6CQLCqWDzdOceZubIQZXTiigleWJt4HfLQy)YDZKEkoh49yVzXzz2no2nDl7lz(SjYjZQtFQiv2xb1mJPl5ysiSq9OYd61x6DYRoI(g7r9epH2fdOxD14ZpxGKOqsy0aNKW0LWhXyzIS09S3a9u2oB6vFa)0BtIWjCIPLRws3RsK34eelk7ly7hitBKeCniX9EitetEj(7CMiCa8MXJu4GuCyWR7w3VudYlizzh5)XENHlYF(zKVM5en5aibG07uIE9RPsTzifEmuh7kVhCjkhA8uks8Uz8ZpJCo6F(58qRPRwrORvHH7OKvv4NkdEz6UsJaUqMnfHUbus3Hm59eJdpsrNIp8DLywoERF9Nxgt5c5s3lkL8K4Mb)Ip5zuuMSXpko5CMCrGJgWEPnPb3NlCYFHsFYnUrl8Hhr1oeXCpe5(G8(q8dUB3Mn)tfTgH24cEoCzTVHCvs4IubXVp)lphrw6VM5DiEtBOhGOa7mzqdO7)x3L(UBfO1Ipc)jHreHzcabENosilQPPn)RKRGxNg9em8(uXu1VXkH4IXZMkypx4x3dXiN4cW8vRDXx98ZS4esUsSMDn4oIEva1d)2(8MPYj6CNWg3bg9WVjNudPAjxNA3tYndeH)HRWIEIbJvaBb9HxuSxeago9b73(ssFGr0DtFGdPJJ(ad286JTWlf78FsxD)UcFk6lwK1VSiziHotiNhYEh8Mfb85(fgZvC)0aDFK4X6SYVm7qDql)fesb4scBtEh3ToqegQ1J1hFdBLy9X2AnaVXHQ1T(isaZ9PKCHGeRb0jcfiMzzXcZMkuht1pt4FE4U2pYJ6Qx5eZ(PVG8HXO52Q0uaOdvxkf0cbuDVNwmdj95NJBQJNA1RVehAuKobQAiB(TKkmGvv5hke9cPH3hc)fM9KvVdvlsPv8RpWEJhnBQ0NxaLc1NX2bJh1wfo7nAmbLE1)zU3rIkgMOaDXII9YMFJB28nrERN(UYvQ6XhFC4JHpUbUkbPlx1EVTBNAnA01JUK6H(b)G1PW9n07M93ZV3P(Zf)Wnx6olB(JBitxXCiF13zp66lZvqFOub9Uz)pf)vom9JZMNU)9zZDj)XJEq1LWFzkoS)2jx)DF3LvZt9DZ(e7VZXaCy0YxWmtb61JNqejGDXheTlE3SFp5hZM)pe(1cgzT5iWqQ2uWzKGM4cMnpimjR4gbK4qsnwQ8e9dEi8Ze)VFMK9nGKze8okNMlXAWP06qIVksG4EyrSVzQTDvhgQ5)woNK6RajRpXnUvlB4NOX9bYlEMAGzS)U1hhiNtotgROiQKCOP(LWK96crEH1OzSXGP7Dev7SugnZfnwzOwOfn4zQkMu5)(2NI8x)t0vUUQjPC9(JRB0CTZBaCUs3btroB(6OWD0BQ)T(bWhVNnErEVhwY8qyqRsdw5gKiwmtTL4gQ9G1PID7CHRHnb1MYviGLXRsdIdLgoo4XYhl0NVg2PuQTfsQQmP1MDmPsj0ewOTaucPk0EQAgBVhwwZqIT09lxLpn92r2uZkujPG3YbjRTNioZaYCgCVhKqB8YNAqU5B(wZyO7UyIMiomAHZEVOLeSpBuT21H05a8(ySKWQUH0pGHg0xKg8ZyJXGjnkPb4nKbYVzG7gpyko6gWTmc4Dq2yeKPIfbG3EENAC4LqkqkhooiPEhJLpECv4QIBG0QeGJGw(IFnnBebr)uu2EcQVeKwmr(M3mRLVrHJ3AAlD9wv2V0zt7NFN5wGJZhnCYaw3MvRaVX6AXwclLBBpFEMe2riGEAaEBsx7hVbANLmSsk0QGbr(aOIoHn5dV3zAsP5U6PcUb)RTApDnbV0KZKuNxyq0mqcXm9q9Py8BR7PSo4kT9Y51W8P)2FGHJHe7gOVg1UGBzTdd7MXT27w1Z)3lCXqNtC08lxv3MMLcT(kl0tLoKKyMui7WrIjfNPBQXNBxNKlXQucC2RmbkCd7IjwLVaNYIqvyti(X5TxBxV12P85x)RgR(OX2eQ0EkXqxLQAU2V168GazvRYo(6ABQ7Njyx1soEZX04tL5eX5OGRA(vfONIVUTSWwH)HS5)oW8vGGZZXFiXWyqqJXSmA3u74Qz2i6eYkeOMVPYskUreRTAWKYpUcBHtrxfBw7mG)nSmU(RwrOXY4j78cCxc0mzIiPXOlBpBFpKtJKhXm9j2eLlSU9GIEYFZv1N1o8lWKHgyUO2OO09BBy6b42ncbKKzL8fQYN(JUoR9G7ipISe(ekeZVzwqvQipnpyJ1iu9nM29vnhmt3AAWW2KZO1ahBVejXot6uu6siptD307wi9vRzDAyODZfv5MDt7I2viXZTWuBfbcD2UhuIhPqaH)kRPVTBpRZKiyCtiHS)zhQ8jU7KLYqpthPQIaiqboIn1VOvoDLa)LOK182QDfobyC9R9K71uZ1KHpOf1)jVp7V1)NigUKq5qdNDbXc8D8ifwTTfUX0d8AqwXx0E4WArmfO3VHeOh)Bj)0gyXU8lolSlDH37PW0S5BCHpAm5ur284hD3tgd7RxZI0KHdh6g5f8UINUhkGBEzyckQi)42NYM)hlnUYM)VOBmUH4sRIEcrfw)FT31sVnUnq4Fl7f3Oeudlz7TPao6Yc0J9sY546NjcRFeil30ae0F7LK6fj18Gu2YzBBWEzJLi5WHZmCMpoCewSni7TwhiSHYrji)OG1yGvZ7VV(4g5xnOCUJ6wLnj6AHSBFbtJTVAMAdH9sNLSC6Q)ubz9sXeV(qAqFwSeTEMq7KjTWMvkrH4HbFGc)xb6EbTLcZoNNTIm)6cDRpWPZLy56ezKD0whtUTe6x3yXTCJeeVOk36)33V7NVF2UFs6CjusH0FXsjmDa(vA40J2Xh1Jkf3NCl0Hz18qmXoDOb2eMzoS3oAsyP76i3ORiQZ(1vAUEaWOxh7O9hZMNUA23H9Ms(h65CxmeeefDok8eLh)NWpRRGB)AX(qplNavb6D44lRe7sjm0VlVrRt3lMCRfg9tnBG8H5yu3S7c0oO0Iv55BYZmXIFnVnZLkHRs1E7gNqBDq7nYXGk5c0VXVGSnDwZ16BfvScx3nt3KSDoQC5xWdjvpZllr9u)3YtQDn9jThwM0CntYPXW3NeMylaLhdJGnIOIMa2sY0C83m9wX3yDIVBupOtOgAKSmpamsq9e61RPy8JyJkzynB28ncGOsoRRgKgZqhpgBOrt9dTm4Z(nQMpG0DL9h5kgVbeg7hCQ7g)QtzasNztaKBOzw3v5mvqnAPoGEVrzcXqQpxh0z9pjusxoDWIrZljCKOaAaA6DasLfJhVEpPfVHGtUEWiuWy7K1wXxB)KaKkH1(PCCb)z626HjspTb4SteB3NopzzsgZPEd4YbHhh9iD4qyTG4uAiINYowOZUHS4XDMPSy9KVWAT9mArRShBTvTVPsHhudBlQs8jCRnOGR0WHi7uepFbg01jex19auel)6nNknJV5e1J7y6fxKHOruXX0cdgkUqYU1Bsudy(H6KMQqm9CBW4CRO)1UtrFSDg((Gcd0nQc212zV93)X8vLFcywk)4WSFh1cnGMmPL6MH6ilxhzndSb)gMxhocDMqHgRIHbfydjU5VIb2cDG5diAYvOoorde(qsNhKmCWkWhiAg)NWUsNzvjauSWp4pC2GbemiNS1cmqnkC4OE6P(7BmpVgKiQHdFGcesqJdadUgE5C4wxkscu7ca6ytGKPao(KOPV4fr5ci7G0PKl3Z7ItXKiSSstTv1zNa9nN5OkwnUSKcWpA6O9VLN1Z19NwQqFZz4kzmAawxdlcIyWfN(4pnvSuycRpnfWHmlvivBMbzV)(HvztNVF3Xd9ZE91OPJEzbBAABK1cL9lujgX7zHmXMeMIM9soZTyl1NxnBt2Z9FzrMiSTXw5u0y34i(sjnwOzWBDisDdY7K7nanRIWivOuFHg6ieATsrt0a5f39bf7xtXZGau5UJlB0y6rWtPskXjpcMmgyepbnq7KTcrrbDN4sx3GtgtW0USQIfvOkKBLzHG(o(IAQkXmeqfuZAu8TdkejA5TQWD1vmBbVMO8fskFjC(TSAdB2VfOQWsnLY(dDETfktLzsjpyov1ke0LBj3qCldjXijQQMooznZDh)Sn1HMW1KMQyshmetsxrW5OMb1(mc88aJJruZvgUY02K7cdCr85kOZl3BdYCh1gM5uud5q0UpoOsN0VqzkdLctrIa7c)KKpm60MvLB(8qAET6cBBNSINlrBqeVxs2QT5xiR1VLoBJC4u3NxHA320AcxWK2k1FfcGLVx1(twLGo55pB(lXrHGyemQ8mSbw6blmauvsGkrvRlAUWOvY2vXHLqJHWlwUFksTLv4P)HV38EvNBNov8EsZ47MjmQ9KygVn5WboREv75G26kuuk0bwK(My7Uftf)ww6XIzGldbydT7DX8EtYtQDO2T6VokllTYQ6)tQTGwMu(FDAaDTVQObhLorwCuwPSK2cTL)ew7CZFPWb8uZHn7ZkliEMNrsXpwx2Qzzwu0cq3wwqiUEq)FzyVML32YAoRSUEw8B9B(bexRieBwDIdGQcX1JA8DgAVkiy9JDfbYUI6g2vK7SRi9c2nb7kKNDfDgzxwPhzdXlnAwEVwuM5gW6nbuJc04oi1X4wkt1IY1cbiMy9fwxHdiQMpCwnQYxMObNeQPI23MIvJdum1zlPr02dzv7XkHxrcHh4Q7g0PTm2pH5iyHzGcMEleMJ8vyUDA8NZLZpfM)3OWS81N(8SCaBUQfLSDk5ofnZ3WMwFHByOBJiz3Yut)42vooCa1Psr4ZoEBWK1qcyaTFWc8a6RgqbJeFTbuMsM0nWacAKmT1sEoJ5boSguHD68fnZgzYcEOjaK43JjKtgNkspBTulAXJWGRpwUYs1o8QZaRHWBqGh17kOdFcVMhypPC7OBAlFGBW8(GZu1wDBigGfKHmF()rig04dDa8cUxi54UqluimCEhfxrh48nWoivEXHwGZxzgyfiJ7hnomA3haq6LIT6Bz3LawbK2epwE5G83Xs)kOOS0vJ2iCPXBNkWlTWSJpGR4Aeax6O1M1JBgIUI4KTrhLFWfhdS)sXqYLmHvHtZIbbksiIqdkK2)6lTMv0pOAw201LwZYE8VuAwrFuAwnfhDqZkQTAwCGvYcjZN4l(jKmiqYWj7XHTiRS3NWb(PSNVYEYxTZGc0Lw10kz7abKabWM3XCMD)cbR9dKbO1J8Rd6D)6aWzS2ZdCAZZFyqym4X7NDm759PpE)9vF)6)M87x)JY)94)a]] )

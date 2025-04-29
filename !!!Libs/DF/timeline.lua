@@ -53,6 +53,7 @@ local timeline_options = {
 	on_leave = function(self)
 		self:SetBackdropColor(unpack(self.backdrop_color))
 	end,
+
 }
 
 local registerForDrag = function(auraLengthFrame)
@@ -127,8 +128,6 @@ detailsFramework.TimeLine_LineMixin = {
 
 		self.spellId = lineData.spellId
 
-		--if there's an icon, anchor the text at the right side of the icon
-		--this is the title and icon of the title
 		if (lineData.icon) then
 			self.icon:SetTexture(lineData.icon)
 			if (lineData.coords) then
@@ -783,6 +782,11 @@ detailsFramework.TimeLineMixin = {
 
 		return blocks
 	end,
+
+	--todo
+	--make the on enter and leave tooltips
+	--set icons and texts
+	--skin the sliders
 
 	GetEffectivePixelPerSecond = function(self)
 		return self.pixelPerSecond * self.currentScale

@@ -241,10 +241,7 @@ local cleanfunction = function() end
 	end
 
 	healthBarMetaFunctions.UpdateHealth = function(self)
-		-- update max health regardless to avoid weird wrong values on UpdateMaxHealth sometimes
-		-- local maxHealth = UnitHealthMax(self.displayedUnit)
-		-- self:SetMinMaxValues(0, maxHealth)
-		-- self.currentHealthMax = maxHealth
+
 
 		self.oldHealth = self.currentHealth
 		local health = UnitHealth(self.displayedUnit)
@@ -388,6 +385,9 @@ local cleanfunction = function() end
 			self:UpdateHealth()
 			self:UpdateHealPrediction()
 		end
+
+-- ~healthbar
+
 
 function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreateHealthBar parameter 'name' omitted and parent has no name.")
@@ -1377,9 +1377,7 @@ detailsFramework.CastFrameFunctions = {
 				end
 
 				stagePip:ClearAllPoints()
-				--stagePip:SetPoint("TOP", self, "TOPLEFT", offset, -1)
-				--stagePip:SetPoint("BOTTOM", self, "BOTTOMLEFT", offset, 1)
-				--stagePip.BasePip:SetVertexColor(1, 1, 1, 1)
+
 				stagePip:SetPoint("CENTER", self, "LEFT", offset, 0)
 				stagePip:SetVertexColor(1, 1, 1, 1)
 				stagePip:Show()
@@ -1703,6 +1701,12 @@ function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 	local castBar = CreateFrame("StatusBar", name or (parent:GetName() .. "CastBar"), parent, "BackdropTemplate")
 
 		do --layers
+
+			--these widgets was been made with back compatibility in mind
+			--they are using the same names as the retail game uses on the nameplate castbar
+			--this should make Plater core and Plater scripts made by users compatible with the new unit frame made on the framework
+
+			--background
 			castBar.background = castBar:CreateTexture(nil, "background", nil, -6)
 			castBar.extraBackground = castBar:CreateTexture(nil, "background", nil, -5)
 

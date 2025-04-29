@@ -145,12 +145,8 @@ private.NPC_INFO = {
 	[238119] = { zoneID = 0, displayID = 126342, factionID = { 2653 } }; --Candy Stickemup <Gutter Thief>
 	[238836] = { zoneID = 0, displayID = 126214 }; --Void-Scarred Wolf
 	[239581] = { zoneID = 0, displayID = 119489 }; --Nesting Swarmite
-	[241227] = { zoneID = 0, displayID = 127855, reset = true, minieventID = 25 }; --Dissenter Glaivefur <Order of Night>
-	[241231] = { zoneID = 0, displayID = 127861, reset = true, minieventID = 25 }; --Dissenter Fortfervor <Order of Night>
 	[241232] = { zoneID = 0, displayID = 127862, reset = true, minieventID = 25 }; --Dissenter Troosilver <Order of Night>
-	[241235] = { zoneID = 0, displayID = 127864, reset = true, minieventID = 25 }; --Whisperer Hillhelm <Order of Night>
 	[241236] = { zoneID = 0, displayID = 127865, reset = true, minieventID = 25 }; --Whisperer Bravefort <Order of Night>
-	[241237] = { zoneID = 0, displayID = 127866, reset = true, minieventID = 25 }; --Whisperer Warsididel <Order of Night>
 	[213665] = { zoneID = {
 				[1] = { x = 4443, y = 3509, artID = { 2 }, overlay = { "4443-3509" } };
 				[37] = { x = 3380, y = 9000, artID = { 41 }, overlay = { "3380-9000","3040-9040","3040-9160" } };
@@ -3643,8 +3639,9 @@ private.NPC_INFO = {
 	[224963] = { zoneID = 2215, artID = { 1818 }, x = 6900, y = 6220, overlay = { "6900-6220","6820-6420","6900-6100","7120-5640","6820-5780","6960-5920","7080-5780" }, displayID = 120229, prof = 393 }; --Elusive Kaheti Battle Tank
 	[228901] = { zoneID = 2215, artID = { 1818 }, x = 6166, y = 6801, overlay = { "6166-6801","5980-6740" }, displayID = 121819, reset = true, minieventID = 10 }; --Dark Prophet Grshol
 	[241229] = { zoneID = 2215, artID = { 1818 }, x = 5170, y = 7026, overlay = { "5000-6500","5000-7020","5120-6960" }, displayID = 127859, reset = true, minieventID = 25 }; --Dissenter Fervormyt <Order of Night>
-	[241234] = { zoneID = 2215, artID = { 1818 }, x = 4040, y = 6220, overlay = { "4000-6100","4040-6220","4200-6180" }, displayID = 127863, reset = true, minieventID = 25 }; --Whisperer Batalsworn <Order of Night>
-	[241238] = { zoneID = 2215, artID = { 1818 }, x = 4960, y = 6500, overlay = { "4960-6500","4980-7020","5140-6840" }, displayID = 127867, reset = true, minieventID = 25 }; --Whisperer Siegesage <Order of Night>
+	[241231] = { zoneID = 2215, artID = { 1818 }, x = 4040, y = 5940, overlay = { "4000-5840","4040-5960","4040-6080","4140-6180" }, displayID = 127861, reset = true, minieventID = 25 }; --Dissenter Fortfervor <Order of Night>
+	[241234] = { zoneID = 2215, artID = { 1818 }, x = 3990, y = 6077, overlay = { "4000-6100","4040-6220","4200-6180" }, displayID = 127863, reset = true, minieventID = 25 }; --Whisperer Batalsworn <Order of Night>
+	[241238] = { zoneID = 2215, artID = { 1818 }, x = 4960, y = 6500, overlay = { "4960-6500","4980-7020","5140-6840","5060-6660","5140-7000" }, displayID = 127867, reset = true, minieventID = 25 }; --Whisperer Siegesage <Order of Night>
 	[213115] = { zoneID = 2248, artID = { 1833 }, x = 3688, y = 7500, overlay = { "3567-7484","3680-7587","3540-7340","3680-7440" }, displayID = 115226, reset = false, questID = { 78619 }, factionID = { 2590 } }; --Rustul Titancap <King Mushroom>
 	[217534] = { zoneID = 2248, artID = { 1833 }, x = 6289, y = 6813, overlay = { "6277-6841" }, displayID = 113074, reset = false, questID = { 79685 }, factionID = { 2590 } }; --Sandres the Relicbearer
 	[219262] = { zoneID = 2248, artID = { 1833 }, x = 5876, y = 6067, overlay = { "5876-6067" }, displayID = 121347, reset = false, questID = { 81892 }, factionID = { 2590 } }; --Springbubble
@@ -3799,9 +3796,12 @@ private.NPC_INFO = {
 	[222671] = { zoneID = 2255, artID = { 1852 }, x = 6654, y = 4901, overlay = { "6654-4901","6600-5060" }, displayID = 119965, reset = true, minieventID = 10 }; --Widowcore
 	[224282] = { zoneID = 2255, artID = { 1852 }, x = 6480, y = 5540, overlay = { "6567-5080","6480-5540","6440-5160","6580-5220","6460-4940" }, displayID = 120181, reset = true, minieventID = 10 }; --Soulboil
 	[226232] = { zoneID = 2255, artID = { 1852 }, x = 3980, y = 4100, overlay = { "3980-4100","3780-4280","3960-3940","4080-4180","3860-4160","3800-4420","4080-3940" }, displayID = 114483, prof = 393 }; --Elusive Razormouth Steelhide
-	[241228] = { zoneID = 2255, artID = { 1852 }, x = 6600, y = 3020, overlay = { "6600-3020" }, displayID = 127856, reset = true, minieventID = 25 }; --Dissenter Oathland <Order of Night>
-	[241230] = { zoneID = 2255, artID = { 1852 }, x = 6317, y = 1128, overlay = { "6317-1128" }, displayID = 127860, reset = true, minieventID = 25 }; --Dissenter Tailtrek <Order of Night>
-	[241239] = { zoneID = 2255, artID = { 1852 }, x = 6590, y = 5383, overlay = { "6571-5383" }, displayID = 127868, reset = true, minieventID = 25 }; --Whisperer Warhavuk <Order of Night>
+	[241227] = { zoneID = 2255, artID = { 1852 }, x = 6940, y = 5440, overlay = { "6660-5360","6680-5080","6820-5460","6940-5440" }, displayID = 127855, reset = true, minieventID = 25 }; --Dissenter Glaivefur <Order of Night>
+	[241228] = { zoneID = 2255, artID = { 1852 }, x = 6600, y = 3020, overlay = { "6600-3020","6180-2720","6420-2820","6700-2800" }, displayID = 127856, reset = true, minieventID = 25 }; --Dissenter Oathland <Order of Night>
+	[241230] = { zoneID = 2255, artID = { 1852 }, x = 6317, y = 1128, overlay = { "6317-1128","6300-0400","6400-1260","6500-0580","6580-0940" }, displayID = 127860, reset = true, minieventID = 25 }; --Dissenter Tailtrek <Order of Night>
+	[241235] = { zoneID = 2255, artID = { 1852 }, x = 6460, y = 1340, overlay = { "6380-0640","6440-1360","6500-0940","6540-1660" }, displayID = 127864, reset = true, minieventID = 25 }; --Whisperer Hillhelm <Order of Night>
+	[241237] = { zoneID = 2255, artID = { 1852 }, x = 6740, y = 2760, overlay = { "6180-3020","6260-2640","6420-3020","6580-3080","6740-2760" }, displayID = 127866, reset = true, minieventID = 25 }; --Whisperer Warsididel <Order of Night>
+	[241239] = { zoneID = 2255, artID = { 1852 }, x = 6590, y = 5383, overlay = { "6571-5383","6800-5620","6920-5520","6920-5640" }, displayID = 127868, reset = true, minieventID = 25 }; --Whisperer Warhavuk <Order of Night>
 	[227984] = { zoneID = 2299, artID = { 1872 }, x = 5301, y = 7475, overlay = { "6290-6933","5035-7112","6743-4369","4941-2613","5301-7475" }, displayID = 116911, reset = true }; --Magnetic Loader
 	[210149] = { zoneID = 2303, artID = { 1875 }, x = 2240, y = 2040, overlay = { "2240-2040" }, displayID = 114171, reset = true }; --Ol' Waxbeard
 	[230746] = { zoneID = 2346, artID = { 1899 }, x = 2651, y = 6829, overlay = { "2651-6829","2600-6720","2580-6440","2720-6640","2820-6740","2520-6620","2640-6980","2720-6420","2860-6980","3000-6900" }, displayID = 76431, weeklyReset = true, questID = { 84877 }, factionID = { 2653 } }; --Ephemeral Agent Lathyd

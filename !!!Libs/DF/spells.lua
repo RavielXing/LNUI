@@ -11,7 +11,16 @@ DF_COOLDOWN_RAID = 4
 DF_COOLDOWN_EXTERNAL = 3
 
 DF.CooldownsBySpec = {
+	-- 1 attack cooldown
+	-- 2 personal defensive cooldown
+	-- 3 targetted defensive cooldown
+	-- 4 raid defensive cooldown
+	-- 5 personal utility cooldown
 
+	--Shadowlands 9.0.2 revision by Juliana Maison
+
+	--MAGE
+		--arcane
 		[62]	= {
 			[12042] = 1, --Arcane Power
 			[55342] = 1, --Mirror Image
@@ -499,6 +508,22 @@ if (IS_WOW_PROJECT_NOT_MAINLINE) then
 	DF.CooldownsBySpec[254][3045] = 1 --Rapid Fire (BCC)
 	DF.CooldownsBySpec[254][34471] = 1 --The Beast Within (talent) (BCC)
 	
+	--auto-generated spell-ranks
+	--SHAMAN - 262
+	--SHAMAN - 263
+	--SHAMAN - 264
+
+	--WARRIOR - 71
+	--WARRIOR - 72
+	--WARRIOR - 73
+
+	--HUNTER - 253
+	--HUNTER - 254
+	--HUNTER - 255
+
+	--MAGE - 62
+	--MAGE - 63
+	--MAGE - 64
 	DF.CooldownsBySpec[64][13031] = 5 --ice barrier Rank 2
 	DF.CooldownsBySpec[64][13032] = 5 --ice barrier Rank 3
 	DF.CooldownsBySpec[64][13033] = 5 --ice barrier Rank 4
@@ -915,6 +940,7 @@ DF.CrowdControlSpells = {
 	[277792] = "MAGE", --Polymorph Bumblebee
 	[391622] = "MAGE", --Polymorph Duck
 	[2139] = "MAGE", --Counterspell
+	[460392] = "MAGE", --Polymorph Mosswool
 	
 	[82691] = "MAGE", --Ring of Frost (debuff spellid)
 	[122] = "MAGE", --Frost Nova

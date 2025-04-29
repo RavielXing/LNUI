@@ -60,7 +60,7 @@ end
 
 function TrinketMenu.GetNameByID(id)
 	if id == 0 then
-		return "-- stop queue here --", "Interface\\Buttons\\UI-GroupLoot-Pass-Up", 1
+		return "-- 此处停止排队 --", "Interface\\Buttons\\UI-GroupLoot-Pass-Up", 1--lnui
 	else
 		local name, _, quality, _, _, _, _, _, _, texture = GetItemInfo(id or "")
 		return name, texture, quality
@@ -167,7 +167,7 @@ function TrinketMenu.SortTooltip(self)
 		GameTooltip:SetHyperlink(itemLink)
 		GameTooltip:Show()
 	else
-		TrinketMenu.OnTooltip(self,"Stop Queue Here", "Move this to mark the lowest trinket to auto queue. Sometimes you may want a passive trinket with a click effect to be the end (Burst of Knowledge, Second Wind, etc).")
+		TrinketMenu.OnTooltip(self,"此处停止排队", "移动此位置以标记自动排队的最低饰品。")--lnui
 	end
 end
 

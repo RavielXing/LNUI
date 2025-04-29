@@ -250,21 +250,6 @@ Private.function_strings = {
 
 local hsvFrame = CreateFrame("ColorSelect")
 
--- HSV transition, for a much prettier color transition in many cases
--- see http://www.wowinterface.com/forums/showthread.php?t=48236
----@param perc number
----@param r1 number
----@param g1 number
----@param b1 number
----@param a1 number
----@param r2 number
----@param g2 number
----@param b2 number
----@param a2 number
----@return number r
----@return number g
----@return number b
----@return number a
 function WeakAuras.GetHSVTransition(perc, r1, g1, b1, a1, r2, g2, b2, a2)
   --get hsv color for colorA
   hsvFrame:SetColorRGB(r1, g1, b1)
@@ -787,11 +772,6 @@ if WeakAuras.IsRetail() then
 
   talentCheckFrame:SetScript("OnEvent", Private.CheckTalentsForLoad)
 
-  ---@param talentId integer
-  ---@return string? spellName
-  ---@return number? icon
-  ---@return number? spellId
-  ---@return number? rank
   function WeakAuras.GetTalentById(talentId)
     if selectedTalentsById[talentId] then
       local spellName, _, icon = Private.ExecEnv.GetSpellInfo(selectedTalentsById[talentId].spellId)
@@ -799,16 +779,11 @@ if WeakAuras.IsRetail() then
     end
   end
 
-  ---@param talentId integer
-  ---@return boolean hasTalent
   function WeakAuras.CheckTalentId(talentId)
     return selectedTalentsById[talentId] and selectedTalentsById[talentId].rank > 0
   end
 end
 
----@param spellId integer
----@return boolean hasTalent
----@return number? spellid
 function WeakAuras.CheckPvpTalentBySpellId(spellId)
   local checkTalentSlotInfo = C_SpecializationInfo.GetPvpTalentSlotInfo(1)
   if checkTalentSlotInfo then
@@ -1257,11 +1232,6 @@ local function valuesForHeroTalentFunction(trigger)
   end
 end
 
----helper to check if a condition is checked and have a single value, and return it
----@param trigger table
----@param name string
----@param validateFn? fun(value: any): boolean values that do not validate are ignored
----@return any
 function Private.checkForSingleLoadCondition(trigger, name, validateFn)
   local use_name = "use_"..name
   local trigger_use_name = trigger[use_name]
@@ -1291,19 +1261,6 @@ function Private.checkForSingleLoadCondition(trigger, name, validateFn)
 end
 
 Private.load_prototype = {
-  -- Each entry
-  --   name: name of argument for load function/option for options/setting in saved data
-  --   Options data
-  --     display: name to be displayed in the options
-  --     type: type to be used for the options
-  --     width: width in the options
-  --     hidden: whether the option is shown in the options, defaults to false
-  --   Load Function Data
-  --     enable: whether the test should be tested or not, defaults to true
-  --     test: overrides the default test
-  --     init: whether the argument should be a function parameter or not. "arg" for yes. Defaults to no argument
-  --     events: the events on which the test must be reevaluated
-  --     optional: whether the test is relevant for the options classification between loaded and unloaded, defaults to false
   args = {
     {
       name ="generalTitle",
@@ -2442,6 +2399,48 @@ Private.event_prototypes = {
         values = "classification_types",
         store = true,
         conditionType = "select"
+      },
+      {
+        name = "creatureTypeIndex",
+        display = L["Creature Type"],
+        type = "multiselect",
+        init = "select(2, UnitCreatureType(unit))",
+        values = "creature_type_types",
+        store = true,
+        sorted = true,
+        conditionType = "select",
+        enable = WeakAuras.IsRetail(),
+        hidden = not WeakAuras.IsRetail(),
+      },
+      {
+        name = "creatureType",
+        display = L["Creature Type Name"],
+        init = "UnitCreatureType(unit)",
+        store = true,
+        test = "true",
+        hidden = true,
+        enable = WeakAuras.IsRetail(),
+      },
+      {
+        name = "creatureFamilyIndex",
+        display = L["Creature Family"],
+        type = "multiselect",
+        init = "select(2, UnitCreatureFamily(unit))",
+        values = "creature_family_types",
+        store = true,
+        sorted = true,
+        conditionType = "select",
+        enable = WeakAuras.IsRetail(),
+        hidden = not WeakAuras.IsRetail(),
+      },
+      {
+        name = "creatureFamily",
+        display = L["Creature Family Name"],
+        init = "UnitCreatureFamily(unit)",
+        store = true,
+        test = "true",
+        hidden = true,
+        enable = WeakAuras.IsRetail(),
       },
       {
         name = "role",
@@ -11498,12 +11497,16 @@ Private.event_prototypes = {
 
       local function createQuantityCheck(property, operator, value, primary, use)
         if not use then return nil end
-        return([[
-          if not primaryCheckFailed and not ((currencyInfo["%s"] or 0) %s %s) then
-            active = false
-            %s
-          end
-        ]]):format(property, operator or "<", tonumber(value) or 0, primary and "primaryCheckFailed = true" or "")
+        if type(property) == "string" and type(operator) == "string" then
+          return([[
+            if not primaryCheckFailed and not ((currencyInfo["%s"] or 0) %s %s) then
+              active = false
+              %s
+            end
+          ]]):format(property, operator or "<", tonumber(value) or 0, primary and "primaryCheckFailed = true" or "")
+        else
+          return ""
+        end
       end
 
       local function createTristateCheck(property, value, primary)
@@ -11517,21 +11520,23 @@ Private.event_prototypes = {
       end
 
       local function createCloneCheck(property, operator, value, check_type, condition, use)
-        if check_type == "number" and use then
-          return([[
-            if cloneActive and not ((currencyData["%s"] or 0) %s %s) then
-              cloneActive = false
-            end
-          ]]):format(property, operator or "<", tonumber(value) or 0)
-        elseif check_type == "tristate" and value ~= nil then
-          return([[
-            if cloneActive and %s ~= %s then
-              cloneActive = false
-            end
-          ]]):format(condition, value and "true" or "false")
-        else
-          return nil
+        if type(property) == "string" and type(operator) == "string" then
+          if check_type == "number" and use then
+            return([[
+              if cloneActive and not ((currencyData["%s"] or 0) %s %s) then
+                cloneActive = false
+              end
+            ]]):format(property, operator or "<", tonumber(value) or 0)
+          elseif check_type == "tristate" and value ~= nil then
+            return([[
+              if cloneActive and %s ~= %s then
+                cloneActive = false
+              end
+            ]]):format(condition, value and "true" or "false")
+          else
+          end
         end
+        return ""
       end
 
       table.insert(quantityChecks, createQuantityCheck("quantity", trigger.value_operator, trigger.value, nil, trigger.use_value))

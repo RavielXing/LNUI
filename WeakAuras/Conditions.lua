@@ -420,7 +420,6 @@ local function CreateTestForCondition(data, input, allConditionsTemplate, usedSt
                 .. ":match([[" .. value .. "]], 1, true)";
       end
     end
-    -- If adding a new condition type, don't forget to adjust the validator in the options code
 
     if recheckTime then
       if (value) then

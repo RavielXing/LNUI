@@ -82,7 +82,7 @@ local POINTS_PVP_ITEM_LEVEL_ANCHOR_TO_ITEMLEVEL = {
 local itemInfoOverlayPoor = {}
 
 local EQUIP_LOC_CAN_ENCHANT_TWW = {
-    INVTYPE_HEAD = select(4, GetBuildInfo()) > 110105 and C_SeasonInfo.GetCurrentDisplaySeasonID() == 25,   -- 头部 腐蚀附魔(仅限TWW第二赛季)
+    INVTYPE_HEAD = C_SeasonInfo.GetCurrentDisplaySeasonID() == 25,   -- 头部 腐蚀附魔(仅限TWW第二赛季)
     INVTYPE_CHEST = true,       -- 胸部
     INVTYPE_ROBE = true,        -- 胸部 (搞不懂为啥胸甲会有两种装备位置)
     INVTYPE_LEGS = true,        -- 腿部
@@ -312,7 +312,6 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
     itemStackCount, itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType,
     expacID, setID, isCraftingReagent = C_Item.GetItemInfo(itemLink)
 
-    local itemLevelText
     local itemEnchant, itemEnchantQuality
     local itemGemSocketCount = 0
     local itemGemSockets = {}
@@ -342,38 +341,15 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
         end
     end
 
-    if itemLevel and itemLevel > 1 then
-        -- 物品等级为1的装备不显示, 如此可以过滤掉大部分的衬衣和战袍
-        local r, g, b = C_Item.GetItemQualityColor(itemQuality)
-
-        itemLevelText = format("|cff%02x%02x%02x%d|r", r * 255, g * 255, b * 255, itemLevel)
-    end
-
     if Module:GetConfig(CONFIG_ITEM_LEVEL) and itemLevel and itemLevel > 1 then
-        local r, g, b = 1, 1, 1
-        
-        if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-        elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
-            r, g, b = C_Item.GetItemQualityColor(itemQuality)
-        end
-
-        self.ItemLevel:SetFormattedText("|cff%02x%02x%02x%d|r", r * 255, g * 255, b * 255, itemLevel)
+        self.ItemLevel:SetText(Utils.GetColoredItemLevelText(itemLevel, itemLink))
         self.ItemLevel:Show()
     else
         self.ItemLevel:Hide()
     end
 
     if Module:GetConfig(CONFIG_PVP_ITEM_LEVEL) and pvpItemLevel and pvpItemLevel > itemLevel then
-        local r, g, b = 1, 1, 1
-
-        if ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1 then
-            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color.custom"))
-        elseif ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 2 then
-            r, g, b = C_Item.GetItemQualityColor(itemQuality)
-        end
-
-        self.PvPItemLevel:SetFormattedText("|cff%02x%02x%02x(%d)|r", r * 255, g * 255, b * 255, pvpItemLevel)
+        self.PvPItemLevel:SetText(Utils.GetColoredItemLevelText("("..pvpItemLevel..")", itemLink, true))
         self.PvPItemLevel:Show()
     else
         self.PvPItemLevel:Hide()

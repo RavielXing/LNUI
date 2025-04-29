@@ -200,49 +200,12 @@ local settings = {
             name = L["other.title"]
         },
         {
-            -- 物品等级颜色
-            controlType = CONTROL_TYPE.DROPDOWN,
-            settingType = SETTING_TYPE.ADDON_VARIABLE,
-            name = L["itemInfoOverlay.itemLevel.color.title"],
-            tooltip = L["itemInfoOverlay.itemLevel.color.tooltip"],
-            key = "itemInfoOverlay.itemLevel.color",
-            newFeature = true,
-            default = 1,--lnui
-            options = {
-                L["itemInfoOverlay.itemLevel.color.customColor"],
-                L["itemInfoOverlay.itemLevel.color.itemQuality"]
-            },
-            onValueChanged = function(value)
-                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
-                SettingsPanel:DisplayLayout(SettingsPanel:GetCurrentLayout())
-            end,
-            subSettings = {
-                {
-                    -- 自定义颜色
-                    controlType = CONTROL_TYPE.COLOR,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.itemLevel.color.custom.title"],
-                    key = "itemInfoOverlay.itemLevel.color.custom",
-                    newFeature = true,
-                    default = "#ffd100",--lnui
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end,
-                    isVisible = function ()
-                        return ItemInfoOverlay:GetConfig("itemInfoOverlay", "itemLevel.color") == 1
-                    end
-                },
-            }
-        },
-        {
             -- 鼠标提示装等
             controlType = CONTROL_TYPE.CHECKBOX,
             settingType = SETTING_TYPE.ADDON_VARIABLE,
             name = L["tooltip.itemLevel.title"],
             tooltip = L["tooltip.itemLevel.tooltip"],
             key = "tooltip.itemLevel.enable",
-            newFeature = true,
             default = false,--lnui
         },
         {
@@ -438,7 +401,6 @@ local settings = {
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel"
                     end,
-                    newFeature = true,
                     subSettings = {
                         {
                             -- PvP物品等级锚点至物品图标
@@ -771,6 +733,120 @@ local settings = {
                         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                     end,
                 }
+            }
+        },
+        {
+            name = L["color.title"],
+            settings = {
+                {
+                    -- 物品等级颜色
+                    controlType = CONTROL_TYPE.DROPDOWN,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["color.itemLevel.title"],
+                    tooltip = L["color.itemLevel.tooltip"],
+                    key = "color.itemLevel",
+                    default = 2,
+                    options = {
+                        { L["color.itemLevel.customColor"], L["color.itemLevel.customColor.tooltip"] },
+                        { L["color.itemLevel.itemQuality"], L["color.itemLevel.itemQuality.tooltip"] }
+                    },
+                    onValueChanged = function(value)
+                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                        ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                    end,
+                    subSettings = {
+                        {
+                            -- 自定义颜色
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.custom.title"],
+                            key = "color.itemLevel.custom",
+                            default = "#ffd100",--lnui
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end
+                        },
+                    },
+                },
+                {
+                    -- 使用物品升级等级颜色
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["color.itemLevel.itemUpgrade.title"],
+                    tooltip = L["color.itemLevel.itemUpgrade.tooltip"],
+                    key = "color.itemLevel.itemUpgrade",
+                    default = true,
+                    onValueChanged = function(value)
+                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                        ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                    end,
+                    newFeature = true,
+                    subSettings = {
+                        {
+                            -- 神话
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.itemUpgrade.myth"],
+                            tooltip = L["color.itemLevel.itemUpgrade.myth.tooltip"],
+                            key = "color.itemLevel.itemUpgrade.myth",
+                            default = "#ff7d00",
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                        },
+                        {
+                            -- 英雄
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.itemUpgrade.hero"],
+                            tooltip = L["color.itemLevel.itemUpgrade.hero.tooltip"],
+                            key = "color.itemLevel.itemUpgrade.hero",
+                            default = "#a335ee",
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                        },
+                        {
+                            -- 勇士
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.itemUpgrade.champion"],
+                            tooltip = L["color.itemLevel.itemUpgrade.champion.tooltip"],
+                            key = "color.itemLevel.itemUpgrade.champion",
+                            default = "#0070dd",
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                        },
+                        {
+                            -- 老兵
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.itemUpgrade.veteran"],
+                            key = "color.itemLevel.itemUpgrade.veteran",
+                            default = "#1eff00",
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                        },
+                        {
+                            -- 冒险者和探索者
+                            controlType = CONTROL_TYPE.COLOR,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["color.itemLevel.itemUpgrade.explorerAndAdventurer"],
+                            key = "color.itemLevel.itemUpgrade.explorer",
+                            default = "#ffffff",
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                        },
+                    },
+                },
             }
         }
     }

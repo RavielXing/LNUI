@@ -17,7 +17,6 @@ end
 双击空格跳过动画
 ---------------------------------------------------------------]]
 U1PLUG["shuangjikongge"] = function()
-do
     local _f = CreateFrame("Frame")
     _f:SetFrameStrata("LOW")
     _f:Show()
@@ -53,19 +52,16 @@ do
             end
         end
     end)
+end
 
     _G["U1Toggle_SkipTalkingHead"] = function(enable)
         if enable then
-            _f:Show() --为了双击空格的其他功能, 始终显示
             UIParent:UnregisterEvent("TALKINGHEAD_REQUESTED");
             if TalkingHeadFrame then TalkingHeadFrame:UnregisterEvent("TALKINGHEAD_REQUESTED"); end
         else
-            _f:Show();
             if TalkingHeadFrame then TalkingHeadFrame:RegisterEvent("TALKINGHEAD_REQUESTED"); else UIParent:RegisterEvent("TALKINGHEAD_REQUESTED"); end
         end
     end
-end
-end
 
 --[[------------------------------------------------------------
 ctrl点击游戏菜单按钮回收内存，无选项

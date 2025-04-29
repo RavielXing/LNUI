@@ -96,16 +96,6 @@ U1RegisterAddon("LNui", {
         end
     },
 
-{
-    var = "AddonProfilerToggle",
-    text = LOCALE_zhCN and "修复11.1后掉帧问题" or "修復11.1後掉幀問題",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
-},
-
     {
         var = "MythicScore", text = LOCALE_zhCN and "史诗钥石界面直接显示分数" or "史诗钥石界面直接显示分数", default = true,
     },
@@ -145,10 +135,18 @@ U1RegisterAddon("LNui", {
         text = LOCALE_zhCN and "完全屏蔽剧情台词窗口" or "完全屏蔽剧情台词窗口",
         confirm = LOCALE_zhCN and "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?" or "建议通过双击空格关闭台词窗口，\n完全屏蔽可能会导致剧情不连贯。\n您确定吗?",
         tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。",
+        callback = function(cfg, v, loading) U1Toggle_SkipTalkingHead(v) end,
+    },
+
+{
+    var = "shuangjikongge",
+    text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
+    default = true,
     callback = function(cfg, v, loading)
         load(cfg, v, loading, nil, nil, cfg.text)
     end,
-    },
+    tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。",
+},
 
     {
         var = "HideQuickJoin",
@@ -180,16 +178,6 @@ U1RegisterAddon("LNui", {
         var = "QuestWatchSort", text = LOCALE_zhCN and "任务追踪按距离排序" or "任务追踪按距离排序", default = false, callback = load,
         tip = LOCALE_zhCN and "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案" or "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案",
     },
-
-{
-    var = "shuangjikongge",
-    text = LOCALE_zhCN and "双击空格跳过动画" or "雙擊空格跳過動畫",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`你通过双击空格选择了唯一对话选项。" or "説明`你通過雙擊空格選擇了唯一對話選項。",
-},
 
 {
     var = "DejaPRFader",

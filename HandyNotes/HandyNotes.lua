@@ -107,48 +107,6 @@ end
 HandyNotes.plugins = {}
 local pluginsOptionsText = {}
 
---[[ Documentation:
-HandyNotes.plugins table contains every plugin which we will use to iterate over.
-In this table, the format is:
-	["Name of plugin"] = {table containing a set of standard functions, which we'll call pluginHandler}
-
-Standard functions we require for every plugin:
-	iter, state, value = pluginHandler:GetNodes2(uiMapID, minimap)
-		Parameters
-		- uiMapID: The zone we want data for
-		- minimap: Boolean argument indicating that we want to get nodes to display for the minimap
-		Returns:
-		- iter: An iterator function that will loop over and return 5 values
-			(coord, uiMapID, iconpath, scale, alpha)
-			for every node in the requested zone. If the uiMapID return value is nil, we assume it is the
-			same uiMapID as the argument passed in. Mainly used for continent uiMapID where the map passed
-			in is a continent, and the return values are coords of subzone maps.
-		- state, value: First 2 args to pass into iter() on the initial iteration
-
-Legacy Alternative - You're strongly urged to update to GetNodes2!
-	iter, state, value = pluginHandler:GetNodes(mapFile, minimap, dungeonLevel)
-		Parameters
-		- mapFile: The zone we want data for
-		- minimap: Boolean argument indicating that we want to get nodes to display for the minimap
-		- dungeonLevel: Level of the dungeon map. 0 indicates the zone has no dungeon levels
-		Returns:
-		- iter: An iterator function that will loop over and return 5 values
-			(coord, mapFile, iconpath, scale, alpha, dungeonLevel)
-			for every node in the requested zone. If the mapFile return value is nil, we assume it is the
-			same mapFile as the argument passed in. Mainly used for continent mapFile where the map passed
-			in is a continent, and the return values are coords of subzone maps. If the return dungeonLevel
-			is nil, we assume it is the same as the argument passed in.
-		- state, value: First 2 args to pass into iter() on the initial iteration
-
-Standard functions you can provide optionally:
-	pluginHandler:OnEnter(uiMapID/mapFile, coord)
-		Function we will call when the mouse enters a HandyNote, you will generally produce a tooltip here.
-	pluginHandler:OnLeave(uiMapID/mapFile, coord)
-		Function we will call when the mouse leaves a HandyNote, you will generally hide the tooltip here.
-	pluginHandler:OnClick(button, down, uiMapID/mapFile, coord)
-		Function we will call when the user clicks on a HandyNote, you will generally produce a menu here on right-click.
-]]
-
 function HandyNotes:RegisterPluginDB(pluginName, pluginHandler, optionsTable)
 	if self.plugins[pluginName] ~= nil then
 		error(pluginName.." is already registered by another plugin.")

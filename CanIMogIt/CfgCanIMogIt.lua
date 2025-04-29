@@ -6,11 +6,8 @@ U1RegisterAddon("CanIMogIt", {
     desc = LOCALE_zhCN and "显示幻化装备收藏提示。点【配置选项——插件——CanIMogIt进行设置】" or "顯示幻化裝備收藏提示。點【配置選項——插件——CanIMogIt進行設置】",
 
     {
-        text = "配置选项",
-        callback = function(cfg, v, loading)
-            local func = CoreIOF_OTC or InterfaceOptionsFrame_OpenToCategory
-            func("CanIMogIt")
-        end
+        text = "设定选项",
+        callback = function() SlashCmdList["ACECONSOLE_CANIMOGIT"]("") end,
     },
 	
 	{

@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\WeakAuras\Media\Textures\icon.blp
 ## DefaultState: Disabled
 ## Author: The WeakAuras Team
-## Version: 5.19.8
+## Version: 5.19.9
 ## Notes: Options for WeakAuras
 ## Notes-esES: Opciones para WeakAuras
 ## Notes-esMX: Opciones para WeakAuras

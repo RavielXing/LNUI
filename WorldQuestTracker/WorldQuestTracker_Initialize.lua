@@ -327,7 +327,7 @@ do
 			},
 
 			path = {
-				enabled = false,  --LNUI
+				enabled = false,--lnui
 				ColorSRGB = {1, 1, 1, 1},
 				DotSize = 5,
 				DotAmount = 20,

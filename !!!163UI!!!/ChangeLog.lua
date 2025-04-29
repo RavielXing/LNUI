@@ -8,6 +8,24 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年4月28日更新内容][301版]：|r
+1.装备装等观察(ItemInfoOverlay)升级到2.3.7
+2.传送通报(TeleportAnnouncer)升级到1.5.0
+3.战斗计时(163UI_CombatTimer)新增“阵营图标”开关选项，相信没人会关闭O(∩_∩)O
+4.地图标记(HandyNotes)升级到1.6.24，各模块升级到118
+5.地图全笔记(HandyNotes_MapNotes)升级到2.8.2
+6.Hekili输出助手(Hekili)升级到11.1.5-1.0.5a
+7.WA(WeakAuras)升级到5.19.9
+8.稀有精英探测(RareScanner)升级到11.1.5.2
+9.背包增强插件(Baganator)升级到681
+10.伤害统计(Details)升级到20250425.13552.164
+11.技能冷却计时(OmniCC)升级到11.2.3
+12.背包物品同步(Syndicator)升级到191
+13.饰品管理(TrinketMenu)升级到11.1.8
+14.世界任务增强(WorldQuestTracker)升级到11.1.5.529
+15.站位提醒(GTFO)升级到5.17
+16.进一步优化、汉化等
+
 |cff19CCF9[2025年4月25日更新内容][300版]：|r
 1.背包增强插件(Baganator)升级到676
 2.源生血条增强(PlateColor)升级到20250426

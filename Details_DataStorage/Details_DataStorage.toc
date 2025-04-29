@@ -10,5 +10,4 @@
 ## Dependencies: Details
 ## SavedVariables: DetailsDataStorage
 
-
 Details_DataStorage.lua

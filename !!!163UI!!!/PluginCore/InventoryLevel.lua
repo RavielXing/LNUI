@@ -50,7 +50,7 @@ local item = GetInventoryItemLink("player", 1)
 local ItemUpgradeInfo = LibStub("LibItemUpgradeInfo-1.0")
 
 local pattern = ITEM_LEVEL:gsub("%%d", "(%%d+)") --ITEM_LEVEL=物品等级%d
-local extractLink = "\124c([0-9a-f]+)\124H(item:.-)\124h.-\124h"
+local extractLink = "\124c([0-9a-zA-Z:]+)\124H(item:.-)\124h.-\124h"
 local cache = {}
 local color2quality = {}
 for i=1, 7 do color2quality[select(4, C_Item.GetItemQualityColor(i))] = i end

@@ -892,6 +892,25 @@ local function SlashCommandHandler(msg)
     end
 end
 
+-- 新增函数：直接打开设置界面，lnui
+function AddOn:OpenSettings()
+    if (Settings ~= nil) then
+        -- 魔兽世界10.0+ 的设置框架
+        local settingsCategoryID = _G['DYNT_Options'].categoryID
+        Settings.OpenToCategory(settingsCategoryID)
+    else
+        -- 旧版本设置框架
+        InterfaceOptionsFrame_OpenToCategory("DoYouNeedThat")
+    end
+end
+
+-- 新增斜杠命令处理
+SlashCmdList['DYNT_SETTINGS'] = function()
+    AddOn:OpenSettings()
+end
+SLASH_DYNT_SETTINGS1 = '/DoYouNeedThat'
+-- 新增函数：直接打开设置界面，lnui
+
 SlashCmdList['DYNT'] = SlashCommandHandler
 SLASH_DYNT1 = '/dynt'
 

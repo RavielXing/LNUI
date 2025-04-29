@@ -161,6 +161,17 @@ U1RegisterAddon("163UI_CombatTimer", {
                 end
             end,
         },
-    }
+    },
+	
+	{
+        text = LOCALE_zhCN and "显示阵营图标" or "顯示陣營圖標",
+        var = "show_faction_icon",
+        default = true,
+        callback = function(cfg, v, loading)
+			U1CT_SetFactionTexture()
+            if loading then return end
+            U1CT_PlayBanner(true)
+		end,
+    },
 
 })

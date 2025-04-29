@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: 409545
 ## DefaultState: Disabled
-## Version: 117
+## Version: 118
 ## Notes: Cataclysm Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

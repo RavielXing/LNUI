@@ -4,13 +4,6 @@ if (not detailsFramework or not DetailsFrameworkCanLoad) then
 	return
 end
 
----@cast detailsFramework detailsframework
-
----pack a table into a string separating values with commas
----example: table: {1, 2, 3, 4, 5, 6, 7, 8, 9}
----returned string: "9,1,2,3,4,5,6,7,8,9", where the first number is the total size of table
----@param table table
----@return string
 function detailsFramework.table.pack(table)
     local tableSize = #table
     local newString = "" .. tableSize .. ","
@@ -22,10 +15,6 @@ function detailsFramework.table.pack(table)
     return newString
 end
 
----pack subtables into a string separating values with commas, the first index tells the table length of the first packed table, the index t[currentIndex+length+1] tells the length of the next table.
----can pack strings and numbers, example:
----passed table: { {1, 2, 3}, {4, 5, 6}, {7, 8, 9}, ... }
----returned string: "3,1,2,3,3,4,5,6,3,7,8,9" > 3 indicating the total size of the first subtable followed by the sub table data, then 3 indicating the total size of the second subtable and so on
 function detailsFramework.table.packsub(table)
     local newString = ""
     for i = 1, #table do
@@ -36,12 +25,6 @@ function detailsFramework.table.packsub(table)
     return newString
 end
 
----merge multiple tables into a single one and pack it into a string separating values with commas where the first index tells the table length
----can pack strings and numbers, example:
----passed table: { {1, 2, 3}, {4, 5, 6}, {7, 8, 9}}
----result string: "9,1,2,3,4,5,6,7,8,9", 9 indicating the total size of the subtables following by the indexes of the subtables
----@param table table
----@return string
 function detailsFramework.table.packsubmerge(table)
     local totalSize = 0
     local subTablesAmount = #table
@@ -64,10 +47,6 @@ function detailsFramework.table.packsubmerge(table)
     return newString
 end
 
----merge a key-value table into a single string separating values with commas, where the first index is the key and the second index is the value
----example: {key1 = value1, key2 = value2, key3 = value3}
----returned string: "key1,value1,key2,value2,key3,value3"
----use unpackhash to rebuild the table
 function detailsFramework.table.packhash(table)
     local newString = ""
     for key, value in pairs(table) do
@@ -78,12 +57,6 @@ function detailsFramework.table.packhash(table)
     return newString
 end
 
----pack a hash table where the value of the key is a numerical table
----example: {key1 = {1, 2, 3}, key2 = {4, 6}, key3 = {7}}
----returned string: "key1,3,1,2,3,key2,2,4,6,key3,1,7"
----use unpackhashsubtable to rebuild the table
----@param table table
----@return string
 function detailsFramework.table.packhashsubtable(table)
     local newString = ""
     for key, value in pairs(table) do
@@ -97,11 +70,6 @@ function detailsFramework.table.packhashsubtable(table)
     return newString
 end
 
----unpack a string and an array of data into a indexed table, starting from the startIndex also returns the next index to start reading
----expected data: "3,1,2,3,4,5,6,7,8" or {3,1,2,3,4,5,6,7,8}, with the example the returned table is: {1, 2, 3} and the next index to read is 5
----@param data string|table
----@param startIndex number?
----@return table, number
 function detailsFramework.table.unpack(data, startIndex)
     local splittedTable
 
@@ -183,9 +151,6 @@ function detailsFramework.table.unpackhash(data)
     return result
 end
 
----unpack a packhashsubtable string into a hash table where the value of the key is a numerical table
----expected data: "key1,3,1,2,3,key2,2,4,6,key3,1,7"
----returned table: {key1 = {1, 2, 3}, key2 = {4, 6}, key3 = {7}}
 function detailsFramework.table.unpackhashsubtable(data)
     local splittedTable = {}
     for value in data:gmatch("[^,]+") do

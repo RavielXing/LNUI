@@ -65,6 +65,7 @@ end
 local PanelMetaFunctions = _G[detailsFramework.GlobalWidgetControlNames["panel"]]
 detailsFramework:Mixin(PanelMetaFunctions, detailsFramework.ScriptHookMixin)
 
+
 local default_framelayout_options = {
 	amount_per_line = 4,
 	start_x = 2,
@@ -1474,7 +1475,6 @@ if ((ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) or toc >= 10
 
 	local color_pick_func_cancel = function()
 		local r, g, b, a = ColorPickerFrame.previousValues.r, ColorPickerFrame.previousValues.g, ColorPickerFrame.previousValues.b, ColorPickerFrame.previousValues.a
-		ColorPickerFrame:SetColorRGB(r, g, b)
 		ColorPickerFrame:dcallback (r, g, b, a, ColorPickerFrame.dframe)
 	end
 
@@ -2017,7 +2017,7 @@ local SimplePanel_frame_backdrop_border_color = {0, 0, 0, 1}
 
 function detailsFramework:CreateScaleBar(frame, config, bNoRightClick) --~scale
 	---@type df_scalebar
-	local scaleBar, text = detailsFramework:CreateSlider(frame, 120, 14, 0.6, 1.6, 0.1, config.scale, true, "ScaleBar", nil, LOCALE_zhCN and "缩放:" or "縮放:", detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE"), detailsFramework:GetTemplate("font", "ORANGE_FONT_TEMPLATE"))
+	local scaleBar, text = detailsFramework:CreateSlider(frame, 120, 14, 0.6, 1.6, 0.1, config.scale, true, "ScaleBar", nil, "Scale:", detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE"), detailsFramework:GetTemplate("font", "ORANGE_FONT_TEMPLATE"))
 	scaleBar.thumb:SetWidth(24)
 	scaleBar:SetValueStep(0.05)
 	scaleBar:SetObeyStepOnDrag(true)
@@ -3793,44 +3793,6 @@ function detailsFramework:CreateSimpleListBox(parent, name, title, emptyText, li
 	return scroll
 end
 
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
--- ~scrollbox
-
----@class df_scrollbox : scrollframe, df_sortmixin, df_scrollboxmixin
----@field data table
----@field Header df_headerframe?
----@field LineAmount number
----@field LineHeight number
----@field IsFauxScroll boolean?
----@field HideScrollBar boolean?
----@field Frames frame[]
----@field ReajustNumFrames boolean?
----@field DontHideChildrenOnPreRefresh boolean
----@field refresh_func fun(self:df_scrollbox, data:table, offset:number, numlines:number)
----@field Refresh fun(self:df_scrollbox)
----@field CreateLineFunc fun(self:df_scrollbox, index:number)?
----@field CreateLine fun(self:df_scrollbox, func:function)
----@field SetData fun(self:df_scrollbox, data:table)
----@field GetData fun(self:df_scrollbox): table
----@field OnSetData fun(self:df_scrollbox, data:table)? if exists, this function is called after the SetData with the same parameters
----@field ScrollBar statusbar
----@field RefreshMe fun(...:any) virtual, implement if the data need to be manipulated, must call :SetData() and :Refresh()
-
----create a scrollbox with the methods :Refresh() :SetData() :CreateLine()
----@param parent table
----@param name string
----@param refreshFunc function
----@param data table
----@param width number
----@param height number
----@param lineAmount number
----@param lineHeight number
----@param createLineFunc function?
----@param autoAmount boolean?
----@param noScroll boolean?
----@param noBackdrop boolean?
----@return df_scrollbox
 function detailsFramework:CreateScrollBox(parent, name, refreshFunc, data, width, height, lineAmount, lineHeight, createLineFunc, autoAmount, noScroll, noBackdrop)
 	--create the scrollframe, it is the base of the scrollbox
 	---@type df_scrollbox
@@ -3971,9 +3933,7 @@ local bossSelectorDefaultOptions = {
 }
 
 detailsFramework.BossScrollSelectorMixin = {
-	---@param self df_bossscrollselector
-	---@param index number
-	---@return frame
+
 	CreateLine = function(self, index)
 		---@type df_bossscrollselector_line
 		local line = CreateFrame("button", "$parentLine" .. index, self, "BackdropTemplate")
@@ -4191,7 +4151,6 @@ local default_radiogroup_options = {
 	text_size = 10,
 	text_outline = "NONE",
 }
-
 
 local radio_checkbox_onclick_extraspace = function(self)
 	self:GetParent():GetObject():OnSwitch(self:GetParent():GetObject()._param, not self:GetParent():GetObject():GetValue()) --as the parent of self is a Switch object from DetailsFramework, it need to run :GetObject() to get the capsule object
@@ -4655,13 +4614,6 @@ local default_datascroll_options = {
 	data = {},
 }
 
---[=[
-	Create a scroll frame to show text in an organized way
-	Functions in the options table can be overritten to customize the layout
-	@parent = the parent of the frame
-	@name = the frame name to use in the CreateFrame call
-	@options = options table to override default values from the table above
---]=]
 function detailsFramework:CreateDataScrollFrame (parent, name, options)
 	--call the mixin with a dummy table to built the default options before the frame creation
 	--this is done because CreateScrollBox needs parameters at creation time
@@ -4759,7 +4711,6 @@ function detailsFramework:CreateNewsFrame (parent, name, options, newsTable, db)
 
 	return f
 end
-
 
 function detailsFramework:BuildStatusbarAuthorInfo(f, addonBy, authorsNameString)
 	local authorName = detailsFramework:CreateLabel(f, "" .. (addonBy or "An addon by ") .. "|cFFFFFFFF" .. (authorsNameString or "Terciob") .. "|r")
@@ -5102,12 +5053,6 @@ local listbox_options = {
 	line_backdrop_border_color = {0, 0, 0, .5},
 }
 
---@parent: parent frame
---@name: name of the frame to be created
---@data: table with current data to fill the column, this table are also used for values changed or added
---@options: table with options to overwrite the default setting from 'listbox_options'
---@header: a table to create a header widget
---@header_options: a table with options to overwrite the default header options
 function detailsFramework:CreateListBox(parent, name, data, options, headerTable, headerOptions)
 
 	options = options or {}

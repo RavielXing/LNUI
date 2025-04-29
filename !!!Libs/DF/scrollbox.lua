@@ -10,9 +10,6 @@ local GetSpellInfo = GetSpellInfo or function(spellID) if not spellID then retur
 local GameTooltip = GameTooltip
 local unpack = unpack
 
----mixin to use with DetailsFramework:Mixin(table, detailsFramework.SortFunctions)
----add methods to be used on scrollframes
----@class df_scrollboxmixin
 detailsFramework.ScrollBoxFunctions = {
 	--set a function to run right before the refresh function (scroll:Refresh())
 	--this function receives the same parameters as the refresh function
@@ -70,34 +67,17 @@ detailsFramework.ScrollBoxFunctions = {
 					scrollBar:Hide()
 				end
 			else
-				--[=[ --maybe in the future I visit this again
-				local scrollBar = _G[frameName .. "ScrollBar"]
-				local height = self:GetHeight()
-				local totalLinesRequired = #self.data
-				local linesShown = self._LinesInUse
 
-				local percent = linesShown / totalLinesRequired
-				local thumbHeight = height * percent
-				scrollBar.ThumbTexture:SetSize(12, thumbHeight)
-				print("thumbHeight:", thumbHeight)
-				--]=]
 			end
 		end
 		return self.Frames
 	end,
 
-	---@param self df_scrollbox
-	---@param offset number
-	---@return boolean
 	OnVerticalScroll = function(self, offset)
 		self:OnVerticalScrollFaux(offset, self.LineHeight, self.Refresh)
 		return true
 	end,
 
-	---create a line within the scrollbox
-	---@param self table is the scrollbox
-	---@param func function|nil function to create the line object, this function will receive the line index as argument and return a table with the line object
-	---@return table line object (table)
 	CreateLine = function(self, func)
 		if (not func) then
 			func = self.CreateLineFunc
@@ -115,20 +95,12 @@ detailsFramework.ScrollBoxFunctions = {
 		return newLine
 	end,
 
-	---Creates multiple lines in the scroll box.
-	---@param self df_scrollbox The DF_ScrollBox object.
-	---@param callback function The callback function to be called for each line.
-	---@param lineAmount number The number of lines to create.
 	CreateLines = function(self, callback, lineAmount)
 		for i = 1, lineAmount do
 			self:CreateLine(callback)
 		end
 	end,
 
-	---Retrieves a specific line from the scroll box.
-	---@param self df_scrollbox The DF_ScrollBox object.
-	---@param lineIndex number The index of the line to retrieve.
-	---@return frame line The line object at the specified index.
 	GetLine = function(self, lineIndex)
 		local line = self.Frames[lineIndex]
 		--print(self, line, line and line:GetName(), lineIndex, self:GetName())
@@ -140,8 +112,6 @@ detailsFramework.ScrollBoxFunctions = {
 		return line
 	end,
 
-	---Sets the data for the scroll box.
-	---@param data table The data to be set.
 	SetData = function(self, data)
 		self.data = data
 		self.data_original = data
@@ -150,45 +120,26 @@ detailsFramework.ScrollBoxFunctions = {
 		end
 	end,
 
-	---Retrieves the data associated with the scrollbox.
-	---@param self df_scrollbox
-	---@return table The data associated with the scrollbox.
 	GetData = function(self)
 		return self.data
 	end,
 
-	---Retrieves the frames contained within the scrollbox.
-	---@param self df_scrollbox
-	---@return table The frames contained within the scrollbox.
 	GetFrames = function(self)
 		return self.Frames
 	end,
 
-	---Retrieves the lines contained within the scrollbox.
-	---This is an alias of GetFrames.
-	---@param self df_scrollbox
-	---@return table The lines contained within the scrollbox.
 	GetLines = function(self)
 		return self.Frames
 	end,
 
-	---Retrieves the number of frames created within the scrollbox.
-	---@param self df_scrollbox
-	---@return number The number of frames created within the scrollbox.
 	GetNumFramesCreated = function(self)
 		return #self.Frames
 	end,
 
-	---get the amount of lines the scroll is currently showing
-	---@param self df_scrollbox
-	---@return number amountOfLines
 	GetNumFramesShown = function(self)
 		return self.LineAmount
 	end,
 
-	---set the max amount of lines the scroll can show
-	---@param self df_scrollbox
-	---@param newAmount number
 	SetNumFramesShown = function(self, newAmount)
 		--hide frames which won't be used
 		if (newAmount < #self.Frames) then
@@ -243,8 +194,6 @@ detailsFramework.ScrollBoxFunctions = {
 		end
 	end,
 
-	--moved functions from blizzard faux scroll that are called from insecure code environment
-	--this reduces the amount of taints while using the faux scroll frame
 	GetOffsetFaux = function(self)
 		return self.offset or 0
 	end,

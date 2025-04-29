@@ -1,13 +1,12 @@
 ﻿U1PLUG["minimapdifficulty"] = function()
 
---------------------------------------------
 ------小地图显示副本难度-代码来自：EKE------
---------------------------------------------
+
 local G = {}
-G.Ccolors = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[select(2, UnitClass("player"))]
+-- G.Ccolors = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[select(2, UnitClass("player"))]--lnui，原来不要屏蔽，和42行同步修订
 G.Diff = "Interface\\Addons\\LNui\\difficulty.tga"
 G.font = STANDARD_TEXT_FONT
-G.fontSize = 8  --字体大小
+G.fontSize = 6  --字体大小
 G.fontFlag = "OUTLINE"
  
 local F = {}
@@ -39,7 +38,7 @@ Diff:SetPoint("TOPRIGHT", Minimap, 20, 30)  --位置
 Diff.Texture = Diff:CreateTexture(nil, "OVERLAY")
 Diff.Texture:SetAllPoints(Diff)
 Diff.Texture:SetTexture("Interface\\Addons\\LNui\\difficulty.tga")
-Diff.Texture:SetVertexColor(G.Ccolors.r, G.Ccolors.g, G.Ccolors.b)
+Diff.Texture:SetVertexColor(1, 1, 1, 0.5)--lnui，原来：Diff.Texture:SetVertexColor(G.Ccolors.r, G.Ccolors.g, G.Ccolors.b)
 Diff.Text = F.CreateFS(Diff, "", G.fontSize + 4, "CENTER")
  
 local function styleDifficulty(self)
@@ -52,47 +51,47 @@ local function styleDifficulty(self)
     local mplus = select(1, C_ChallengeMode.GetActiveKeystoneInfo()) or ""
 	local DifficultyTAG = {
 		-- https://warcraft.wiki.gg/wiki/DifficultyID
-		[1] = "5N",
-		[2] = "5H",
-		[3] = "10N",
-		[4] = "25N",
-		[5] = "10H",		    -- 10（英雄）
-		[6] = "25H",            -- 25（英雄）
+		[1] = "5人普通",
+		[2] = "5人英雄",
+		[3] = "10人普通",
+		[4] = "25人普通",
+		[5] = "10人英雄",		    -- 10（英雄）
+		[6] = "25人英雄",            -- 25（英雄）
 		[7] = "随机",			    -- 随机
 		[8] = "大米" .. mplus,	-- 史诗+（M+）
-		[9] = "40",
-		[11] = "3H",		-- 场景（英雄-MOP）
-		[12] = "3N",		-- 场景（普通-MOP）
-		[14] = num .. "普通",	-- 普通团本（N）
-		[15] = num .. "英雄",	-- 英雄团本（H）
-		[16] = "史诗",			-- 史诗团本（M）
-		[17] = num .. "随机",	-- 随机团本（L）
-		[18] = "E",			-- 事件（团队）
-		[19] = "E",			-- 事件（地城）
-		[20] = "E",			-- 事件（场景）
+		[9] = "40人团",
+		[11] = "英雄场景",		-- 场景（英雄-MOP）
+		[12] = "普通场景",		-- 场景（普通-MOP）
+		[14] = num .. "普通团",	-- 普通团本（N）
+		[15] = num .. "英雄团",	-- 英雄团本（H）
+		[16] = "史诗团",			-- 史诗团本（M）
+		[17] = num .. "随机团",	-- 随机团本（L）
+		[18] = "团队事件",			-- 事件（团队）
+		[19] = "地城事件",			-- 事件（地城）
+		[20] = "场景事件",			-- 事件（场景）
 	
-		[23] = "5M",        -- 史诗（地城）
-		[24] = "T",			-- 时空漫游（地城）
+		[23] = "5人史诗",        -- 史诗（地城）
+		[24] = "漫游地城",			-- 时空漫游（地城）
 		[25] = "PVP",
 		[29] = "PEP",
-		[30] = "E",			-- 事件
+		[30] = "事件",			-- 事件
 		[32] = "PVP",
-		[33] = "T+",		-- 时空漫游（团队）
+		[33] = "漫游团队",		-- 时空漫游（团队）
 		[34] = "PVP",
-		[38] = "3N",		-- 普通海岛（BFA）
-		[39] = "3H",		-- 英雄海岛（BFA）
-		[40] = "3M",		-- 史诗海岛（BFA）
+		[38] = "普通海岛",		-- 普通海岛（BFA）
+		[39] = "英雄海岛",		-- 英雄海岛（BFA）
+		[40] = "史诗海岛",		-- 史诗海岛（BFA）
 		[45] = "PVP",		-- 海岛（BFA）
 		
-		[147] = "WF",		-- 战争前线
-		[149] = "HWF",		-- 战争前线（英雄）
-		[151] = "T",		-- 随机团本（时光）
+		[147] = "普通前线",		-- 战争前线
+		[149] = "英雄前线",		-- 战争前线（英雄）
+		[151] = "随机团队",		-- 随机团本（时光）
 		[152] = "幻象",		-- 幻象（E）
-		[153] = "10",		-- 海岛（10）
+		[153] = "海岛",		-- 海岛（10）
 		-- 168/169/170/171 晉升之路
-		[167] = "TOR",		-- 托加斯特
-		[205] = "F",		-- 追随者
-		[208] = "De"			-- 地下堡 delve（D）
+		[167] = "托加斯特",		-- 托加斯特
+		[205] = "追随者",		-- 追随者
+		[208] = "地下堡"			-- 地下堡 delve（D）
 	}
  
     if instanceType == "party" or instanceType == "raid" or instanceType == "scenario" then

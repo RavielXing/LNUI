@@ -8,5 +8,4 @@
 ## Notes: Replace the Compare tab in the player breakdown window.
 ## RequiredDeps: Details
 
-
 Details_Compare2.lua

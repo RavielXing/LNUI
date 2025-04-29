@@ -343,6 +343,7 @@ P.rules.blackList["__rmt_cn_1"] = {
 			includeNeutral = false,
 		},
 		name = {
+			["Xdfdfdbxb"] = true,
 			["提升"] = true,
 			["代充"] = true,
 			["清水"] = true,
@@ -952,6 +953,7 @@ P.rules.blackList["__addon_1"] = {
 			["^<LFG>"] = true,
 			["^<大腳"] = true,
 			["^<大脚"] = true,
+			["^<有爱"] = true,
 		},
 	},
 }

@@ -39,6 +39,12 @@ local maxUpTime = 4294967; -- 2^32 / 1000
 
 Private.watched_trigger_events = {}
 
+-- The worlds simplest callback system.
+-- That supports 1:N, but no de-registration and breaks if registering in a callback
+--- @class callbacks
+--- @field events table
+--- @field RegisterCallback fun(self: callbacks, event: string, handler: function)
+--- @field Fire fun(self: callbacks, event: string, ... : any)
 Private.callbacks = {}
 Private.callbacks.events = {}
 
@@ -268,6 +274,12 @@ BINDING_NAME_WEAKAURASTOGGLE = L["Toggle Options Window"]
 BINDING_NAME_WEAKAURASPROFILINGTOGGLE = L["Toggle Performance Profiling Window"]
 BINDING_NAME_WEAKAURASPRINTPROFILING = L["Print Profiling Results"]
 
+-- An alias for WeakAurasSaved, the SavedVariables
+-- Noteable properties:
+--  debug: If set to true, WeakAura.debug() outputs messages to the chat frame
+--  displays: All aura settings, keyed on their id
+
+---@class WeakAurasSaved
 local db;
 
 -- While true no events are handled. E.g. WeakAuras is paused while the Options dialog is open
@@ -320,6 +332,29 @@ local triggerTypes = Private.triggerTypes;
 
 -- Maps from trigger type to a function that can create options for the trigger
 Private.triggerTypesOptions = {};
+
+-- Trigger State, updated by trigger systems, then applied to regions by UpdatedTriggerState
+-- keyed on id, triggernum, cloneid
+-- cloneid can be a empty string
+
+-- Noteable properties:
+--  changed: Whether this trigger state was recently changed and its properties
+--           need to be applied to a region. The glue code resets this
+--           after syncing the region to the trigger state
+--  show: Whether the region for this trigger state should be shown
+--  progressType: Either "timed", "static"
+--    duration: The duration if the progressType is timed
+--    expirationTime: The expirationTime if the progressType is timed
+--    autoHide: If the aura should be hidden on expiring
+--    value: The value if the progressType is static
+--    total: The total if the progressType is static
+--    inverse: The static values should be interpreted inversely
+--  name: The name information
+--  icon: The icon information
+--  texture: The texture information
+--  stacks: The stacks information
+--  index: The index of the buff/debuff for the buff trigger system, used to set the tooltip
+--  spellId: spellId of the buff/debuff, used to set the tooltip
 
 local triggerState = {}
 
@@ -425,6 +460,18 @@ function Private.RegisterRegionType(name, createFunction, modifyFunction, defaul
   end
 end
 
+---@private
+---@param name string
+---@param displayName string
+---@param supportFunction function
+---@param createFunction function
+---@param modifyFunction function
+---@param onAcquire function
+---@param onRelease function
+---@param default table
+---@param addDefaultsForNewAura function
+---@param properties table
+---@param supportsAdd? boolean
 function WeakAuras.RegisterSubRegionType(name, displayName, supportFunction, createFunction, modifyFunction, onAcquire, onRelease, default, addDefaultsForNewAura, properties, supportsAdd)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionType - name is not defined", 2);
@@ -551,6 +598,11 @@ function Private.RegisterRegionOptions(name, createFunction, icon, displayName, 
   end
 end
 
+---@private
+---@param name string
+---@param createFunction function
+---@param description string
+---@param getAnchors function?
 function WeakAuras.RegisterSubRegionOptions(name, createFunction, description, getAnchors)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionOptions - name is not defined", 2);
@@ -759,6 +811,8 @@ local function singleTest(arg, trigger, use, name, value, operator, use_exact, c
   end
 end
 
+-- Used for the load function, could be simplified a bit
+-- It used to be also used for the generic trigger system
 local function ConstructFunction(prototype, trigger, skipOptional)
   local input = {"event"};
   local required = {};
@@ -977,7 +1031,8 @@ local function CreatePvPTalentCache()
 end
 
 Private.CompanionData = {}
-
+-- use this function to not overwrite data from other companion compatible addons
+-- when using this function, do not name your global data table "WeakAurasCompanion"
 function WeakAuras.AddCompanionData(data)
   WeakAuras.DeepMixin(Private.CompanionData, data)
 end
@@ -1479,7 +1534,10 @@ end
 
 local function CreateEncounterTable(encounter_id)
   local _, _, _, _, _, _, _, instanceId = GetInstanceInfo()
-
+  ---@class CurrentEncounter
+  ---@field encounterId number
+  ---@field zone_id number
+  ---@field boss_guids number[]
   WeakAuras.CurrentEncounter = {
     id = encounter_id,
     zone_id = instanceId,
@@ -1560,12 +1618,18 @@ local function scanForLoadsImpl(toCheck, event, arg1, ...)
 
   toCheck = toCheck or loadEvents[event or "SCAN_ALL"]
 
+  -- PET_BATTLE_CLOSE fires twice at the end of a pet battle. IsInBattle evaluates to TRUE during the
+  -- first firing, and FALSE during the second. I am not sure if this check is necessary, but the
+  -- following IF statement limits the impact of the PET_BATTLE_CLOSE event to the second one.
   if (event == "PET_BATTLE_CLOSE" and C_PetBattles.IsInBattle()) then return end
 
   if (event == "PLAYER_LEVEL_UP") then
     playerLevel = arg1;
   end
 
+  -- encounter id stuff, we are holding the current combat id to further load checks.
+  -- there is three ways to unload: encounter_end / zone changed (hearthstone used) / reload or disconnect
+  -- regen_enabled isn't good due to combat drop abilities such invisibility, vanish, fake death, etc.
   local encounter_id = WeakAuras.CurrentEncounter and WeakAuras.CurrentEncounter.id or 0
 
   if (event == "ENCOUNTER_START") then
@@ -1977,6 +2041,10 @@ function Private.FinishLoadUnload()
   end
 end
 
+-- transient cache of uid => id
+-- eventually, the database will be migrated to index by uid
+-- and this mapping will become redundant
+-- this cache is loaded lazily via pAdd()
 local UIDtoID = {}
 
 function Private.GetDataByUID(uid)
@@ -2345,7 +2413,16 @@ function Private.ValidateUniqueDataIds(silent)
 end
 
 function Private.SyncParentChildRelationships(silent)
-
+  -- 1. Find all auras where data.parent ~= nil or data.controlledChildren ~= nil
+  --    If an aura has data.parent which doesn't exist, then remove data.parent
+  --    If an aura has data.parent which doesn't have data.controlledChildren, then remove data.parent
+  -- 2. For each aura with data.controlledChildren, iterate through the list of children and remove entries where:
+  --    The child doesn't exist in the database
+  --    The child ID is duplicated in data.controlledChildren (only the first will be kept)
+  --    The child's data.parent points to a different parent
+  --    The parent is a dynamic group and the child is a group/dynamic group
+  --    Otherwise, mark the child as having a valid parent relationship
+  -- 3. For each aura with data.parent, remove data.parent if it was not marked to have a valid relationship in 2.
   local parents = {}
   local children = {}
   local childHasParent = {}
@@ -2488,12 +2565,17 @@ function Private.CheckForAnchorCycle(source)
   return false
 end
 
+---@param tbl auraData[]
+---@param takeSnapshots boolean
 function Private.AddMany(tbl, takeSnapshots)
   --- @type table<auraId, auraData>
   local idtable = {};
   --- @type table<auraId, auraId> The anchoring targets of other auras, key is the anchor, value is the aura that is anchoring
   local anchorTargets = {}
   for _, data in ipairs(tbl) do
+    -- There was an unfortunate bug in update.lua in 2022 that resulted
+    -- in auras having a circular dependencies
+    -- Fix one of the two known cases here
     if data.id == data.parent then
       data.parent = nil
       tDeleteItem(data.controlledChildren, data.id)
@@ -2504,6 +2586,9 @@ function Private.AddMany(tbl, takeSnapshots)
     end
   end
 
+  -- Now fix up anchors, see #3971, where aura p was anchored to aura c and where c was a child of p, thus c was anchored to p
+  -- And #5395, where aura a was anchored to aura b, which was anchored to aura a
+  -- The game used to detect such anchoring circles. We can't detect all of them, but at least detect the one from the ticket.
   for _, source in pairs(anchorTargets) do
     -- We walk up the parent's of target, to check for source
     if Private.CheckForAnchorCycle(source) then
@@ -3278,6 +3363,10 @@ function Private.SetRegion(data, cloneId)
   end
 end
 
+--- Ensures that a clone exists
+---@param id auraId
+---@param cloneId string
+---@return table
 local function EnsureClone(id, cloneId)
   clones[id] = clones[id] or {}
   if not(clones[id][cloneId]) then
@@ -3293,10 +3382,19 @@ function Private.CreatingRegions()
   return creatingRegions
 end
 
+--- Ensures that a region exists
+---@param id auraId
+---@return table
 local function EnsureRegion(id)
   if not Private.regions[id] or not Private.regions[id].region then
     Private.regions[id] = Private.regions[id] or {}
 
+    -- The region doesn't yet exist
+    -- But we must also ensure that our parents exists
+
+    -- So we go up the list of parents and collect auras that must be created
+    -- If we find a parent already exists, we can stop
+    --- @type auraId[]
     local aurasToCreate = {}
 
     while(id) do
@@ -3328,6 +3426,10 @@ function Private.EnsureRegion(id, cloneId)
   return WeakAuras.GetRegion(id)
 end
 
+---returns the region, if it exists
+---@param id auraId
+---@param cloneId string|nil
+---@return table|nil
 function WeakAuras.GetRegion(id, cloneId)
   if(cloneId and cloneId ~= "") then
     return clones[id] and clones[id][cloneId]
@@ -3805,7 +3907,8 @@ local function wrapTriggerSystemFunction(functionName, mode)
 end
 
 Private.CanHaveTooltip = wrapTriggerSystemFunction("CanHaveTooltip", "or");
-
+-- This has to be in WeakAuras for now, because GetNameAndIcon can be called from the options
+-- before the Options has access to Private
 WeakAuras.GetNameAndIcon = wrapTriggerSystemFunction("GetNameAndIcon", "nameAndIcon");
 Private.GetTriggerDescription = wrapTriggerSystemFunction("GetTriggerDescription", "call");
 
@@ -3857,6 +3960,9 @@ Private.GetProgressSourceFor = function(data, trigger, property)
   return nil
 end
 
+-- In the aura data we only store trigger + property
+-- But for the region we don't want to gather necessary meta data all the time
+-- So we collect that in region:modify + on creation of the conditions function
 Private.AddProgressSourceMetaData = function(data, progressSource)
   if not progressSource then
     return {}
@@ -3874,6 +3980,13 @@ Private.AddProgressSourceMetaData = function(data, progressSource)
   end
 end
 
+-- ProgressSource values
+-- For AceOptions to work correctly progress sources need to be comparable
+-- via ==. We use a constants table so that identical tables use the same table
+-- Additional while data.progressSource does contain additional data e.g. for manual progress
+-- This is only for the progress source combobox, which only cares about the first or first two values
+-- The greatness of the hacks knows no bounds
+-- The constants table has weak keys
 do
   local function CompareProgressValueTables(a, b)
     -- For auto/manual progress, only compare a[] with b[1]
@@ -4055,6 +4168,10 @@ end
 function Private.HideTooltip()
   currentTooltipRegion = nil;
   currentTooltipOwner = nil;
+  -- If a tooltip was shown for a "restricted" frame, that is e.g. for a aura
+  -- anchored to a nameplate, then that frame is no longer clamped to the screen,
+  -- because restricted frames can't be clamped. So dance to make the tooltip
+  -- unrestricted and then clamp it again.
   GameTooltip:ClearAllPoints()
   GameTooltip:SetPoint("RIGHT", UIParent, "LEFT");
   GameTooltip:SetClampedToScreen(true)
@@ -4282,6 +4399,14 @@ function WeakAuras.EnsureString(input)
   return tostring(input);
 end
 
+-- Handle coroutines
+---@alias threadPriority 'urgent' | 'normal' | 'background' | 'instant'
+---@alias threadPool table<string, threadData>
+---@class threadData
+---@field thread thread
+---@field sequence table<string, number> to help debug problems in threads
+---@class Threads
+---@field pools table<threadPriority, threadPool>
 local threads = {
   frame = CreateFrame("Frame"),
   size = 0,
@@ -4304,6 +4429,10 @@ do
     instant = true,
   }
 
+  -- Add an action to be resumed via OnUpdate
+  ---@param name string
+  ---@param thread thread | function
+  ---@param prio threadPriority?
   function threads:Add(name, thread, prio)
     if not prio or not validPriorities[prio] then
       prio = "normal"
@@ -4348,6 +4477,10 @@ do
     end
   end
 
+
+  ---@param pool threadPool
+  ---@param finish number
+  ---@param defaultEstimate number
   local function runThreadPool(pool, finish, defaultEstimate)
     local start = debugprofilestop()
     if finish <= start then return end
@@ -4378,6 +4511,11 @@ do
     until not continue
   end
 
+
+  ---@param name string
+  ---@param func thread
+  ---@param limit number
+  ---@param defaultEstimate number?
   function threads:Immediate(name, func, limit, defaultEstimate)
     self:Add(name, func, "instant")
     runThreadPool(self.pools.instant, debugprofilestop() + limit, defaultEstimate or 1000)
@@ -4933,6 +5071,11 @@ local function ReplaceValuePlaceHolders(textStr, region, customFunc, state, form
   return type(value) ~= "table" and value or ""
 end
 
+-- States:
+-- 0 Normal state, text is just appended to result. Can transition to percent start state 1 via %
+-- 1 Percent start state, entered via %. Can transition to via { to braced, via % to normal, AZaz09 to percent rest state
+-- 2 Percent rest state, stay in it via AZaz09, transition to normal on anything else
+-- 3 Braced state, } transitions to normal, everything else stay in braced state
 local function nextState(char, state)
   if state == 0 then -- Normal State
     if char == 37 then -- % sign
@@ -5271,6 +5414,9 @@ function WeakAuras.IsAuraActive(id)
   return active and active.show
 end
 
+-- Attach to Cursor/Frames code
+-- Very simple function to convert a hsv angle to a color with
+-- value hardcoded to 1 and saturation hardcoded to 0.75
 local function colorWheel(angle)
   local hh = angle / 60;
   local i = floor(hh);
@@ -5905,6 +6051,10 @@ function Private.IsCLEUSubevent(subevent)
   return false
 end
 
+--- SafeToNumber converts a string to number, but only if it fits into a unsigned 32bit integer
+--- The C api often takes only 32bit values, and complains if passed a value outside
+---@param input any
+---@return number|nil number
 function WeakAuras.SafeToNumber(input)
   local nr = tonumber(input)
   return nr and (nr < 2147483648 and nr > -2147483649) and nr or nil
@@ -6010,13 +6160,20 @@ do
     trackableUnits["nameplate" .. i] = true
   end
 
+  ---@param unit UnitToken
+  ---@return boolean? result
   function WeakAuras.IsUntrackableSoftTarget(unit)
     if not Private.soft_target_cvars[unit] then return end
-
+    -- technically this is incorrect if user doesn't have KBM and sets CVar to "2" (KBM only)
+    -- but, there doesn't seem to be a way to detect 'user lacks KBM'
+    -- anyways, the intersection of people who know how to set cvars and also don't have KBM for WoW is probably nil
+    -- that might change if WoW ever ends up on playstation & friends, but also hell might freeze over so who knows
     local threshold = C_GamePad.IsEnabled() and 1 or 2
     return (tonumber(C_CVar.GetCVar(Private.soft_target_cvars[unit])) or 0) < threshold
   end
 
+  ---@param unit UnitToken
+  ---@return boolean result
   function WeakAuras.UntrackableUnit(unit)
     return not trackableUnits[unit]
   end
@@ -6024,7 +6181,9 @@ end
 
 do
   local ownRealm = select(2, UnitFullName("player"))
-
+  ---@param unit UnitToken
+  ---@return string name
+  ---@return string realm
   function WeakAuras.UnitNameWithRealm(unit)
     ownRealm = ownRealm or select(2, UnitFullName("player"))
     local name, realm = UnitFullName(unit)
@@ -6046,6 +6205,10 @@ function Private.ExecEnv.ParseNameCheck(name)
     AddMatch = function(self, input, start, last)
       local match = strtrim(input:sub(start, last))
 
+      -- state: 1: In name
+      -- state: 2: In Realm
+      -- state: -1: Escape Name
+      -- state: -2: In Escape Realm
       local state = 1
       local name = ""
       local realm = ""
@@ -6263,11 +6426,18 @@ function Private.IconSources(data)
   return values
 end
 
+-- This should be used instead of string.format("...%q...", input)
+-- e.g. string.format("...%s...", Private.QuotedString(input))
+-- If the string is passed to loadstring.
+-- It escapes --, which loadstring would otherwise interpret as comment starts
 function Private.QuotedString(input)
   local str = string.format("%q", input)
   return (str:gsub("%-%-", "-\\-"))
 end
 
+-- Helper function to make the templates not care, how the generic triggers
+-- are categorized
+---@private
 function WeakAuras.GetTriggerCategoryFor(triggerType)
   local prototype = Private.event_prototypes[triggerType]
   return prototype and prototype.type
@@ -6382,6 +6552,9 @@ do
     return coroutine.wrap(TraverseParents), data
   end
 
+  --- Returns whether the data is a group or dynamicgroup
+  ---@param data auraData
+  ---@return boolean
   function Private.IsGroupType(data)
     return data.regionType == "group" or data.regionType == "dynamicgroup"
   end

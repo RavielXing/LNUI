@@ -244,10 +244,6 @@ detailsFramework.RoundedCornerPanelMixin = {
         end
     end,
 
-    ---get the size of the edge texture
-    ---@param self df_roundedpanel
-    ---@param alignment "vertical"|"horizontal"
-    ---@return number edgeSize
     CalculateBorderEdgeSize = function(self, alignment)
         ---@type string
         local borderCornerName = next(self.BorderCornerTextures)

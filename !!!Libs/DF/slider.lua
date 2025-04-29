@@ -1070,7 +1070,10 @@ function DF:NewSwitch(parent, container, name, member, width, height, leftText, 
 
 	slider.invert_colors = colorInverted
 
-	slider:SetScript("OnClick", SwitchOnClick)
+	--print(slider:GetObjectType()) --slider
+	----print(slider.widget:GetObjectType()) --button
+	slider.widget:SetScript("OnClick", SwitchOnClick)
+	--slider:SetScript("OnClick", SwitchOnClick)
 
 	slider:SetValue(defaultValue)
 
@@ -1581,11 +1584,6 @@ local createAdjustmentSliderFrames = function(parent, options, name)
 	return adjustmentSlider
 end
 
---creates a slider with left and right buttons and a center button, on click the hold, mouse moviments adjust the value and trigger a callback with a normallized x and y values of the mouse movement
---@parent: who is the parent of this frame
---@callback: run when there's a change in any of the two axis
---@options: a table containing options for the frame, see /dump DetailsFramework.AdjustmentSliderOptions
---@name: the name of the frame, if none a generic name is created
 function DF:CreateAdjustmentSlider(parent, callback, options, name, ...)
 	if (not name) then
 		name = "DetailsFrameworkAdjustmentSlider" .. DF.SliderCounter

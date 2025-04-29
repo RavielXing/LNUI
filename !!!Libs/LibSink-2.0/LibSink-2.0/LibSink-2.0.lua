@@ -17,13 +17,11 @@ sink.stickyAddons = sink.stickyAddons or {
 	SCT = true,
 }
 
--- Upgrade complete
 
 local _G = _G
 local format, gsub, wipe, next, select = string.format, string.gsub, table.wipe, next, select
 local IsInRaid, IsInGroup, SendChatMessage = IsInRaid, IsInGroup, SendChatMessage
 
--- Make sure FCT is loaded
 local EnableAddOn = C_AddOns.EnableAddOn
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local LoadAddOn = C_AddOns.LoadAddOn
@@ -206,7 +204,6 @@ local function color_strip(a, b, c)
 end
 
 local function channel(addon, text)
-	-- Sanitize the text, remove all color codes & icons
 	text = gsub(text, "(|c%x%x%x%x%x%x%x%x)(.-)(|r)", color_strip)
 	text = gsub(text, "|T.-|t", "")
 	local loc = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea

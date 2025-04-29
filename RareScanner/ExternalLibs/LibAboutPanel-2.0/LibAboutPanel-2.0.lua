@@ -1,40 +1,3 @@
---- **LibAboutPanel-2.0** either creates an "About" panel in your AddOn's
--- Interface/AddOns frame or within said AddOn's options table
--- The word //About// will be localized, among other things, automatically
--- API includes:
--- * **CreateAboutPanel** which works like Ackis' LibAboutPanel
--- * **AboutOptionsTable** which embeds the panel within AceConfig-3.0 options table
---
--- @usage
--- function MyAddOn:OnInitialize()
---     local options = {
---         name = "MyAddOn",
---         type = "group",
---         args = {
---             enableAddOn = {
---                 order = 10,
---                 name = ENABLE, -- use Blizzard's global string
---                 type = "toggle",
---                 get = function() return self.db.profile.enableAddOn end,
---                 set = function(info, value)
---                     self.db.profile.enableAddOn = value
---                     if value then
---                         self:OnEnable()
---                     else
---                         self:OnDisable()
---                     end
---                 end
---             }
---         }
---     }
---     -- support for LibAboutPanel-2.0
---     options.args.aboutTab = self:AboutOptionsTable("MyAddOn")
---     options.args.aboutTab.order = -1 -- -1 means "put it last"
-
---    -- Register your options with AceConfigRegistry
---    LibStub("AceConfig-3.0"):RegisterOptionsTable("MyAddOn", options)
--- end
-
 local MAJOR, MINOR = "LibAboutPanel-2.0RS", 111 -- MINOR incremented manually
 assert(LibStub, MAJOR .. " requires LibStub")
 local AboutPanel = LibStub:NewLibrary(MAJOR, MINOR)
@@ -77,130 +40,6 @@ if locale == "enUS" or locale == "enGB" then
 	L["Repository"] = "Repository"
 	L["Version"] = "Version"
 	L["Website"] = "Website"
-elseif locale == "deDE" then
-	L["About"] = "Über"
-	L["All Rights Reserved"] = "Alle Rechte Vorbehalten"
-	L["Author"] = "Autor"
-	L["Category"] = "Kategorie"
-	L["Click and press Ctrl-C to copy"] = "Klicken und Strg-C drücken zum kopieren."
-	L["Copyright"] = "Copyright"
-	L["Credits"] = "Credits"
-	L["Date"] = "Datum"
-	L["Developer Build"] = "Entwickler Build"
-	L["Email"] = "E-Mail"
-	L["License"] = "Lizenz"
-	L["Localizations"] = "Lokalisierungen"
-	--[[Translation missing --]]
-	L["on the %s realm"] = "on the %s realm"
-	L["Repository"] = "Repository"
-	L["Version"] = "Version"
-	L["Website"] = "Webseite"
-elseif locale == "esES" or locale == "esMX" then
-	L["About"] = "Sobre"
-	L["All Rights Reserved"] = "Todos los Derechos Reservados"
-	L["Author"] = "Autor"
-	L["Category"] = "Categoría"
-	L["Click and press Ctrl-C to copy"] = "Clic y pulse Ctrl-C para copiar."
-	L["Copyright"] = "Derechos de Autor"
-	L["Credits"] = "Créditos"
-	L["Date"] = "Fecha"
-	L["Developer Build"] = "Desarrollador Desarrollar"
-	L["Email"] = "Email"
-	L["License"] = "Licencia"
-	L["Localizations"] = "Idiomas"
-	--[[Translation missing --]]
-	L["on the %s realm"] = "on the %s realm"
-	L["Repository"] = "Repositorio"
-	L["Version"] = "Versión"
-	L["Website"] = "Sitio web"
-elseif locale == "frFR" then
-	L["About"] = "À propos"
-	L["All Rights Reserved"] = "Tous Droits Réservés"
-	L["Author"] = "Auteur"
-	L["Category"] = "Catégorie"
-	L["Click and press Ctrl-C to copy"] = "Cliquez et appuyez sur Ctrl-C pour copier"
-	L["Copyright"] = "Droits d'Auteur"
-	L["Credits"] = "Crédits"
-	L["Date"] = "Date"
-	L["Developer Build"] = "Version de développement"
-	L["Email"] = "E-mail"
-	L["License"] = "Licence"
-	L["Localizations"] = "Traductions"
-	L["on the %s realm"] = "Sur le serveur %s"
-	L["Repository"] = "Dépôt"
-	L["Version"] = "Version"
-	L["Website"] = "Site web"
-elseif locale == "itIT" then
-	L["About"] = "Licenza"
-	L["All Rights Reserved"] = "Tutti i Diritti Riservati"
-	L["Author"] = "Autore"
-	L["Category"] = "Category"
-	L["Click and press Ctrl-C to copy"] = "Fare clic e premere Ctrl-C per copiare"
-	L["Copyright"] = "Diritto d'Autore"
-	L["Credits"] = "Credits"
-	L["Date"] = "Data"
-	L["Developer Build"] = "Build dello sviluppatore"
-	L["Email"] = "E-mail"
-	L["License"] = "Licenza"
-	L["Localizations"] = "Localizzazioni"
-	--[[Translation missing --]]
-	L["on the %s realm"] = "on the %s realm"
-	L["Repository"] = "Deposito"
-	L["Version"] = "Versione"
-	L["Website"] = "Sito Web"
-elseif locale == "koKR" then
-	L["About"] = "대하여"
-	L["All Rights Reserved"] = "판권 소유"
-	L["Author"] = "저작자"
-	L["Category"] = "분류"
-	L["Click and press Ctrl-C to copy"] = "클릭하고 Ctrl-C를 눌러 복사"
-	L["Copyright"] = "저작권"
-	L["Credits"] = "Credits"
-	L["Date"] = "날짜"
-	L["Developer Build"] = "개발자 빌드"
-	L["Email"] = "전자 우편"
-	L["License"] = "라이센스"
-	L["Localizations"] = "현지화"
-	--[[Translation missing --]]
-	L["on the %s realm"] = "on the %s realm"
-	L["Repository"] = "리포지토리"
-	L["Version"] = "버전"
-	L["Website"] = "웹 사이트"
-elseif locale == "ptBR" then
-	L["About"] = "Sobre"
-	L["All Rights Reserved"] = "Todos os Direitos Reservados"
-	L["Author"] = "Autor"
-	L["Category"] = "Categoria"
-	L["Click and press Ctrl-C to copy"] = "Clique e pressione Ctrl-C para copiar"
-	L["Copyright"] = "Direitos Autorais"
-	L["Credits"] = "Credits"
-	L["Date"] = "Data"
-	L["Developer Build"] = "Desenvolvimento do Desenvolvedor"
-	L["Email"] = "E-mail"
-	L["License"] = "Licença"
-	L["Localizations"] = "Localizações"
-	--[[Translation missing --]]
-	L["on the %s realm"] = "on the %s realm"
-	L["Repository"] = "Repositório"
-	L["Version"] = "Versão"
-	L["Website"] = "Site"
-elseif locale == "ruRU" then
-	L["About"] = "Об аддоне"
-	L["All Rights Reserved"] = "Все права защищены"
-	L["Author"] = "Автор"
-	L["Category"] = "Категория"
-	L["Click and press Ctrl-C to copy"] = "Щелкните и нажмите Ctrl-C для копирования"
-	L["Copyright"] = "Авторское право"
-	L["Credits"] = "Благодарности"
-	L["Date"] = "Дата"
-	L["Developer Build"] = "Разработчик сборки"
-	L["Email"] = "Почта"
-	L["License"] = "Лицензия"
-	L["Localizations"] = "Языки"
-	L["on the %s realm"] = "с реалма \"%s\""
-	L["Repository"] = "Репозиторий"
-	L["Version"] = "Версия"
-	L["Website"] = "Сайт"
 elseif locale == "zhCN" then
 	L["About"] = "关于"
 	L["All Rights Reserved"] = "保留所有权利"
@@ -238,7 +77,6 @@ elseif locale == "zhTW" then
 	L["Website"] = "網站"
 end
 
--- handy fuction to create Title Case -----------
 local function TitleCase(str)
 	str = str:gsub("(%a)(%a+)", function(a, b) return a:upper()..b:lower() end)
 	return str
@@ -402,17 +240,6 @@ local function ShowTooltip(self)
 	GameTooltip:SetText(L["Click and press Ctrl-C to copy"])
 end
 
---- Create a new About panel
--- @name //addon//:CreateAboutPanel
--- @paramsig AddOn[, parent]
--- @param AddOn name of which you are attaching the panel. String
--- @param parent AddOn name in Interface Options. String or nil
--- If parent is provided, panel will be under [+]
--- otherwise the panel will be a normal AddOn category
--- @return frame To do as you wish
--- @usage local aboutFrame = MyAddOn:CreateAboutPanel("MyAddOn", "MyAddOn")
--- -- OR
--- MyAddOn:CreateAboutPanel("MyAddOn", "MyAddOn")
 function AboutPanel:CreateAboutPanel(addon, parent)
 	addon = addon:gsub(" ", "") -- Remove spaces from AddOn because GetMetadata doesn't like those
 	local addon = parent or addon
@@ -505,16 +332,6 @@ function AboutPanel:CreateAboutPanel(addon, parent)
 	return frame
 end
 
---- Creates a table of an AddOn's ToC fields
--- see http://www.wowace.com/addons/ace3/pages/api/ace-config-3-0/
--- @name //addon//:AboutOptionsTable
--- @param AddOn name string whose ToC you want parsed
--- @return aboutTable suitable for use with AceConfig-3.0
--- @usage -- assuming options is your top-level table
--- local options = {} -- put your regular stuff here
--- options.args.aboutTable = MyAddOn:AboutOptionsTable("MyAddOn")
--- options.args.aboutTable.order = -1 -- use any number in the hierarchy. -1 means "put it last"
--- LibStub("AceConfig-3.0"):RegisterOptionsTable("MyAddOn", options)
 function AboutPanel:AboutOptionsTable(addon)
 	assert(LibStub("AceConfig-3.0"), "LibAboutPanel-2.0: API 'AboutOptionsTable' requires AceConfig-3.0", 2)
 	addon = addon:gsub(" ", "") -- Remove spaces from AddOn because GetMetadata doesn't like those
@@ -634,23 +451,11 @@ function AboutPanel:AboutOptionsTable(addon)
 	return Table
 end
 
--- ---------------------------------------------------------------------
--- Embed handling
-
 local mixins = {
 	"CreateAboutPanel",
 	"AboutOptionsTable"
 }
 
--- AboutPanel AceConsole into the target object making the functions from the mixins list available on target:..
--- So you can call LibStub("LibAboutPanel-2.0"):Embed(myAddOn)
--- @param target AddOn table in which to embed
--- @usage
--- local addonname, AddOn = ...
--- LibStub("LibAboutPanel-2.0"):Embed(AddOn)
--- -- **OR**, if using Ace3
--- -- you do not explicitly call :Embed
--- local MyAddOn = LibStub("AceAddon-3.0"):NewAddon("MyAddOn", "LibAboutPanel-2.0")
 function AboutPanel:Embed(target)
 	for k, v in pairs(mixins) do
 		target[v] = self[v]

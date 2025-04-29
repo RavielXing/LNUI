@@ -434,7 +434,7 @@ if addonTable.Constants.IsRetail then
       KeystoneText:SetTextColor(1,1,1)
     end
     return true
-  end, textInit, {corner = " ", priority = 3})
+  end, textInit, {corner = "", priority = 3})
 
   Baganator.API.RegisterCornerWidget(BAGANATOR_L_WARBOUND_ONLY, "warbound_only", function(BindingText, details)
     if IsWarboundOnly(details) then

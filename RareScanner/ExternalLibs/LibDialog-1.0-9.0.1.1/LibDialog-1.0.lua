@@ -1,14 +1,4 @@
---- **LibDialog-1.0** provides methods for creating dialogs similar to Blizzard's default StaticPopup dialogs,
--- with additions (such as multiple CheckButtons) and improvements (such as multiple EditBoxes, frame and widget
--- recycling, and not tainting default UI elements).
--- @class file
--- @name LibDialog-1.0.lua
--- @release 1
 
------------------------------------------------------------------------
--- Upvalued Lua API.
------------------------------------------------------------------------
--- Functions
 local error = _G.error
 local pairs = _G.pairs
 local tonumber = _G.tonumber
@@ -722,15 +712,6 @@ local function _BuildDialog(delegate, data)
     return dialog
 end
 
------------------------------------------------------------------------
--- Library methods.
------------------------------------------------------------------------
---- Register a new dialog delegate.
--- @name LibDialog-1.0:Register
--- @class function
--- @paramsig delegate_name, delegate
--- @param delegate_name The name the delegate table will be registered under.
--- @param delegate The delegate table definition.
 function lib:Register(delegate_name, delegate)
     if _G.type(delegate_name) ~= "string" or delegate_name == "" then
         error(METHOD_USAGE_FORMAT:format("Register", "delegate_name must be a non-empty string"), 2)
@@ -761,18 +742,9 @@ local function _FindDelegate(method_name, reference)
     return delegate
 end
 
---- Spawns a dialog from a delegate reference.
--- @name LibDialog-1.0:Spawn
--- @class function
--- @paramsig reference[, data]
--- @param reference The delegate to be used for the spawned dialog. Can be either a string, in which case the delegate must be registered, or a delegate definition table.
--- @param data Additional data to be passed on to the resultant dialog.
 function lib:Spawn(reference, data)
     local delegate = _FindDelegate("Spawn", reference)
 
-    -----------------------------------------------------------------------
-    -- Check delegate conditionals before building.
-    -----------------------------------------------------------------------
     if _G.UnitIsDeadOrGhost("player") and not delegate.show_while_dead then
         if delegate.on_cancel then
             delegate.on_cancel()
@@ -834,9 +806,6 @@ function lib:Spawn(reference, data)
         dialog:Hide()
     end
 
-    -----------------------------------------------------------------------
-    -- Build new dialog and anchor it.
-    -----------------------------------------------------------------------
     dialog = _BuildDialog(delegate, data)
 
     if not dialog then
@@ -847,7 +816,6 @@ function lib:Spawn(reference, data)
         _G.PlaySound(delegate.sound)
     end
 
-    -- Anchor to the bottom of existing dialogs. If none exist, check to see if there are visible default StaticPopupDialogs and anchor to that instead; else, anchor to UIParent.
     if #active_dialogs > 0 then
         dialog:SetPoint("TOP", active_dialogs[#active_dialogs], "BOTTOM", 0, 0)
     else
@@ -870,12 +838,6 @@ function lib:Spawn(reference, data)
     return dialog
 end
 
---- Determines whether or not a specific dialog is currently active.
--- @name LibDialog-1.0:ActiveDialog
--- @class function
--- @paramsig reference[, data]
--- @param reference The delegate criteria for the dialog being targeted. Can be either a string, in which case the delegate must be registered, or a delegate definition table.
--- @param data Additional data to be used as further criteria to determine if the target dialog is active - this would be the same data used to spawn the dialog.
 function lib:ActiveDialog(reference, data)
     local delegate = _FindDelegate("ActiveDialog", reference)
 
@@ -888,12 +850,6 @@ function lib:ActiveDialog(reference, data)
     end
 end
 
---- Dismisses a specific dialog.
--- @name LibDialog-1.0:Dismiss
--- @class function
--- @paramsig reference[, data]
--- @param reference The delegate criteria for the dialog being targeted. Can be either a string, in which case the delegate must be registered, or a delegate definition table.
--- @param data Additional data to be used as further criteria to identify the target dialog - this would be the same data used to spawn the dialog.
 function lib:Dismiss(reference, data)
     local delegate = _FindDelegate("Dismiss", reference)
 
@@ -906,9 +862,6 @@ function lib:Dismiss(reference, data)
     end
 end
 
------------------------------------------------------------------------
--- Dialog methods.
------------------------------------------------------------------------
 function dialog_prototype:Reset()
     self:SetWidth(DEFAULT_DIALOG_WIDTH)
     self:SetHeight(DEFAULT_DIALOG_HEIGHT)
@@ -936,7 +889,6 @@ function dialog_prototype:Resize()
     local width = delegate.width or DEFAULT_DIALOG_WIDTH
     local height = delegate.height or 0
 
-    -- Static size ignores widgets for resizing purposes.
     if delegate.static_size then
         if width > 0 then
             self:SetWidth(width)
@@ -1004,9 +956,6 @@ function dialog_prototype:Resize()
     self:SetHeight(height)
 end
 
------------------------------------------------------------------------
--- Default dialog events.
------------------------------------------------------------------------
 function dialog_prototype:DISPLAY_SIZE_CHANGED()
     self:Resize()
 end

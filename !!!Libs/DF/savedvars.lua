@@ -25,9 +25,6 @@ function detailsFramework.SavedVars.GetCurrentProfileName(addonObject)
     return profileId
 end
 
----get the saved variables table for the addon
----@param addonObject df_addon the addon object created by detailsFramework:CreateNewAddOn()
----@return table
 function detailsFramework.SavedVars.GetSavedVariables(addonObject)
     assert(type(addonObject) == "table", "GetSavedVariables: addonObject must be a table.")
 
@@ -59,10 +56,6 @@ function detailsFramework.SavedVars.GetSavedVariables(addonObject)
     return {}
 end
 
-
----@param addonObject df_addon the addon object created by detailsFramework:CreateNewAddOn()
----@param bCreateIfNotFound boolean? if true, create the profile if it doesn't exist
----@param profileToCopyFrom profile? if bCreateIfNotFound is true, copy the profile from this profile
 function detailsFramework.SavedVars.GetProfile(addonObject, bCreateIfNotFound, profileToCopyFrom)
     assert(type(addonObject) == "table", "GetProfile: addonObject must be a table.")
 
@@ -91,9 +84,6 @@ function detailsFramework.SavedVars.GetProfile(addonObject, bCreateIfNotFound, p
     return profileTable
 end
 
----@param addonObject df_addon the addon object created by detailsFramework:CreateNewAddOn()
----@param profileName profilename the name of the profile to set
----@param bCopyFromCurrentProfile boolean? if true, copy the current profile to the new profile
 function detailsFramework.SavedVars.SetProfile(addonObject, profileName, bCopyFromCurrentProfile)
     assert(type(addonObject) == "table", "SetProfile: addonObject must be a table.")
     assert(type(profileName) == "string", "SetProfile: profileName must be a string.")
@@ -149,15 +139,6 @@ function detailsFramework.SavedVars.SaveProfile(addonObject)
     end
 end
 
----@class df_profilepanel : frame
----@field AddonObject df_addon
----@field ProfileNameValueLabel fontstring
----@field ProfileSelectionDropdown df_dropdown
----@field ProfileNameTextEntry df_textentry
----@field OnClickCreateNewProfile function
----@field RefreshSelectProfileDropdown function
-
----@param profilePanel df_profilepanel
 function detailsFramework.SavedVars.RefreshProfilePanel(profilePanel)
     local addonObject = profilePanel.AddonObject
 

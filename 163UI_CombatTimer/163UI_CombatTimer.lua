@@ -22,18 +22,37 @@ if faction == "Alliance" then
 elseif faction == "Horde" then
 	factionTexture = "Interface\\FriendsFrame\\PlusManz-Horde"
 end
-U1CT.LeftFaction:SetTexture(factionTexture)
-U1CT.RightFaction:SetTexture(factionTexture)
-U1CT.LeftFaction:Show()
-U1CT.RightFaction:Show()
-CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
-CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
-CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
-CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
-CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
-CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
-CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
-CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
+
+function U1CT_SetFactionTexture()
+	if U1GetCfgValue(addon, "show_faction_icon", true) then
+		U1CT.LeftFaction:SetTexture(factionTexture)
+		U1CT.RightFaction:SetTexture(factionTexture)
+		CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
+		CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
+		CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
+		CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
+		U1CT.LeftFaction:Show()
+		U1CT.RightFaction:Show()
+		CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
+		CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
+		CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
+		CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
+	else
+		U1CT.LeftFaction:SetTexture("")
+		U1CT.RightFaction:SetTexture("")
+		CombatTimerEnterBanner.LeftFaction:SetTexture("")
+		CombatTimerEnterBanner.RightFaction:SetTexture("")
+		CombatTimerLeaveBanner.LeftFaction:SetTexture("")
+		CombatTimerLeaveBanner.RightFaction:SetTexture("")
+		U1CT.LeftFaction:Hide()
+		U1CT.RightFaction:Hide()
+		CombatTimerEnterBanner.LeftFaction:SetWidth(0)
+		CombatTimerEnterBanner.RightFaction:SetWidth(0)
+		CombatTimerLeaveBanner.LeftFaction:SetWidth(0)
+		CombatTimerLeaveBanner.RightFaction:SetWidth(0)
+	end
+end
+U1CT_SetFactionTexture()
 
 CoreUIMakeMovable(U1CT)
 
