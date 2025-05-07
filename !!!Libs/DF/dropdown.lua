@@ -1,4 +1,57 @@
 
+--[=[
+	On selecting an option it calls the 'onclick' function of the option with the parameters: dropdownObject, fixedValue, option.value
+	Example:
+
+	local onClickFunc = function(dropdownObject, fixedValue, value)
+		--fixedValue is the value set by dropdownObject:SetFixedParameter(any)
+		--the fixed value will be the same for any option selected in the dropdown
+		--do something
+	end
+
+]=]
+
+---@class df_dropdown : table, frame, df_widgets
+---@field func function
+---@field SetTemplate fun(self:df_dropdown, template:table|string)
+---@field SetFixedParameter fun(self:df_dropdown, value:any) is sent as 2nd argument to the callback function, the value is the same no matter which option is selected
+---@field GetFixedParameter fun(self:df_dropdown):any
+---@field BuildDropDownFontList fun(self:df_dropdown, onClick:function, icon:any, iconTexcoord:table?, iconSize:table?):table make a dropdown list with all fonts available, on select a font, call the function onClick
+---@field SetFunction fun(self:df_dropdown, func:function)
+---@field SetEmptyTextAndIcon fun(self:df_dropdown, text:string, icon:any)
+---@field Select fun(self:df_dropdown, optionName:string|number, byOptionNumber:boolean?, bOnlyShown:boolean?, runCallback:boolean?):boolean
+---@field SelectDelayed fun(self:df_dropdown, optionName:string|number, byOptionNumber:boolean?, bOnlyShown:boolean?, runCallback:boolean?) --call Select() after a random delay
+---@field UseSimpleHeader fun(self:df_dropdown, value:boolean) ignore text color, font, statusbar, in the main frame
+---@field Open fun(self:df_dropdown)
+---@field Close fun(self:df_dropdown)
+---@field Refresh fun(self:df_dropdown)
+---@field GetValue fun(self:df_dropdown):any
+---@field GetFunction fun(self:df_dropdown):function
+---@field GetMenuSize fun(self:df_dropdown):number, number
+---@field SetMenuSize fun(self:df_dropdown, width:number?, height:number?)
+---@field Disable fun(self:df_dropdown)
+---@field Enable fun(self:df_dropdown)
+---@field OnCreateOptionFrame function callback: fun(self:df_dropdown, optionFrame:button, optionTable:dropdownoption) assign a function to be called when creating an option frame
+---@field OnUpdateOptionFrame function callback: fun(self:df_dropdown, optionFrame:button, optionTable:dropdownoption) assign a function to be called when updating an option frame
+
+---@class dropdownoption : table
+---@field value any
+---@field label string text shown in the dropdown option
+---@field onclick fun(dropdownObject:table, fixedValue:any, value:any)? function to call when the option is selected
+---@field icon string|number? texture
+---@field iconcolor any any color format
+---@field iconsize number[]? width, height
+---@field texcoord number[]? left, right, top, bottom
+---@field color any any color format
+---@field font string?
+---@field languageId string?
+---@field rightbutton function? function to call on right click
+---@field statusbar string|number? statusbar texture
+---@field statusbarcolor any any color format
+---@field rightTexture string|number? texture
+---@field centerTexture string|number? texture
+
+---@type detailsframework
 local DF = _G ["DetailsFramework"]
 if (not DF or not DetailsFrameworkCanLoad) then
 	return
@@ -361,6 +414,8 @@ function DropDownMetaFunctions:NoOption(state)
 	end
 end
 
+--@button: the frame button of the option
+--button.table refers to the optionTable
 local runCallbackFunctionForButton = function(button)
 	--exec function if any
 	if (button.table.onclick) then
@@ -386,6 +441,12 @@ function DropDownMetaFunctions:SelectDelayed(optionName, byOptionNumber, bOnlySh
 	end)
 end
 
+---if bOnlyShown is true it'll first create a table with visible options that has .shown and then select in this table the index passed (if byOptionNumber)
+---@param optionName string value or string shown in the name of the option
+---@param byOptionNumber number the option name is considered a number and selects the index of the menu
+---@param bOnlyShown boolean the selected option index when selecting by option number must be visible
+---@param runCallback function run the callback (onclick) function after selecting the option
+---@return boolean
 function DropDownMetaFunctions:Select(optionName, byOptionNumber, bOnlyShown, runCallback)
 	if (type(optionName) == "boolean" and not optionName) then
 		self:NoOptionSelected()
@@ -704,6 +765,9 @@ function DetailsFrameworkDropDownOptionOnLeave(frame)
 end
 
 
+--@button is the raw button frame, object is the button capsule
+--click on the main dropdown frame (not the menu options popup)
+--this is the function that refreshes the dropdown menu
 function DetailsFrameworkDropDownOnMouseDown(button, buttontype)
 	local object = button.MyObject
 
@@ -1148,6 +1212,13 @@ function DropDownMetaFunctions:RefreshDropIcon()
 	end
 end
 
+------------------------------------------------------------------------------------------------------------
+--object constructor
+
+
+---return a function which when called returns a table filled with all fonts available and ready to be used on dropdowns
+---@param callback function
+---@return function
 function DF:CreateFontListGenerator(callback, bIncludeDefault)
 	return function() return DF:BuildDropDownFontList(callback, [[Interface\AnimCreate\AnimCreateIcons]], {0, 32/128, 64/128, 96/128}, 16, bIncludeDefault) end
 end
@@ -1308,6 +1379,16 @@ function DF:CreateAudioListGenerator(callback)
 	return newGenerator
 end
 
+---create a dropdown object with a list of fonts
+---@param parent frame
+---@param callback function
+---@param default any
+---@param width number?
+---@param height number?
+---@param member string?
+---@param name string?
+---@param template table?
+---@param bIncludeDefault boolean?
 function DF:CreateFontDropDown(parent, callback, default, width, height, member, name, template, bIncludeDefault)
 	local func = DF:CreateFontListGenerator(callback, bIncludeDefault)
 	local dropDownObject = DF:NewDropDown(parent, parent, name, member, width, height, func, default, template)
@@ -1357,6 +1438,12 @@ function DF:CreateRaidInstanceSelectorDroDown(parent, callback, default, width, 
 	return DF:NewDropDown(parent, parent, name, member, width, height, func, default, template)
 end
 
+---@class df_dropdown_bossselector : df_dropdown
+---@field callbackFunc function
+---@field SetInstance fun(self:df_dropdown_bossselector, instanceId:any)
+
+---@param self df_dropdown_bossselector
+---@param instanceId number
 local setInstance = function(self, instanceId)
 	self:SetFixedParameter(instanceId)
 	self.func = DF:CreateBossListGenerator(self.callbackFunc, instanceId)
@@ -1418,7 +1505,16 @@ local dropdownWithTextFunctions = {
 	end,
 }
 
-function DF:CreateDropdownWithText(parent, func, default, width, height, member, name, template)
+---@class df_dropdown_text : df_dropdown
+---@field isText boolean regular dropdown don't have this field
+---@field TextEntry df_textentry
+---@field AdjustMargins fun(self:df_dropdown_text)
+---@field SetLeftMargin fun(self:df_dropdown_text, left:number)
+---@field SetRightMargin fun(self:df_dropdown_text, right:number)
+---@field SetText fun(self:df_dropdown_text, text:string)
+---@field SetOnPressEnterFunction fun(self:df_dropdown_text, func:function)
+
+function DF:CreateDropDownWithText(parent, func, default, width, height, member, name, template)
 	---@type df_dropdown_text
 	local dropDownObject = DF:NewDropDown(parent, parent, name, member, width, height, func, default, template)
 	dropDownObject.isText = true
@@ -1467,10 +1563,31 @@ function DF:CreateDropdownWithText(parent, func, default, width, height, member,
 	return dropDownObject
 end
 
+---create a dropdown object
+---@param parent frame
+---@param func function
+---@param default any
+---@param width number?
+---@param height number?
+---@param member string?
+---@param name string?
+---@param template table?
+---@return df_dropdown
 function DF:CreateDropDown(parent, func, default, width, height, member, name, template)
 	return DF:NewDropDown(parent, parent, name, member, width, height, func, default, template)
 end
 
+---create a dropdown object
+---@param parent frame
+---@param container frame
+---@param name string?
+---@param member string?
+---@param width number?
+---@param height number?
+---@param func function
+---@param default any
+---@param template table?
+---@return df_dropdown
 function DF:NewDropDown(parent, container, name, member, width, height, func, default, template)
 	if (not name) then
 		name = "DetailsFrameworkDropDownNumber" .. DF.DropDownCounter

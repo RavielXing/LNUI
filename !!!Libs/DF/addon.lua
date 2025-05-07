@@ -7,6 +7,16 @@ end
 local _
 local CONST_DEFAULT_PROFILE_NAME = "default"
 
+---@class df_addon : table
+---@field __name string the addon toc name
+---@field __savedGlobalVarsName string the name of the global saved variables
+---@field __savedVarsDefaultTemplate table the default template for the saved variables
+---@field __frame frame a frame to use for events
+---@field OnLoaded fun(addon:df_addon, profileTable:table) runs when the addon is loaded at event "ADDON_LOADED"
+---@field OnInit fun(addon:df_addon, profileTable:table) runs when the addon is initialized at event "PLAYER_LOGIN"
+---@field OnProfileChanged fun(addon:df_addon, profileTable:table) runs when the profile is changed
+
+--runs when the addon received addon_loaded
 local addonLoaded = function(addonFrame, event, addonName)
 	if (addonName ~= addonFrame.__name) then
 		return
@@ -23,10 +33,13 @@ local addonLoaded = function(addonFrame, event, addonName)
 
 	local playerGUID = UnitGUID("player") --the guid points to a profile name
 
+	---@type table
 	local tSavedVariables = detailsFramework.SavedVars.GetSavedVariables(addonObject)
 
+	--check if the player has a profileId saved
 	local profileId = tSavedVariables.profile_ids[playerGUID]
 	if (not profileId) then
+		--if it doesn't, set it to use the default profile
 		profileId = CONST_DEFAULT_PROFILE_NAME
 		tSavedVariables.profile_ids[playerGUID] = profileId
 	end
@@ -83,10 +96,16 @@ detailsFramework.AddonMixin = {
 
 }
 
+--log erros during the save data
 local setLogoutLogTable = function(addonObject, logTable)
 	addonObject.__frame.logoutLogs = logTable
 end
 
+---create an addon object
+---@param addonName addonname
+---@param globalSavedVariablesName string
+---@param savedVarsTemplate table
+---@return frame
 function detailsFramework:CreateNewAddOn(addonName, globalSavedVariablesName, savedVarsTemplate)
 	local newAddonObject = {}
 

@@ -1,4 +1,5 @@
 
+---@type detailsframework
 local detailsFramework = _G["DetailsFramework"]
 if (not detailsFramework or not DetailsFrameworkCanLoad) then
 	return
@@ -8,6 +9,56 @@ local _
 local type = type
 local floor = math.floor
 local GetTime = GetTime
+
+---@class df_timebar : statusbar, df_scripthookmixin, df_widgets
+---@field type string
+---@field dframework boolean
+---@field statusBar df_timebar_statusbar
+---@field widget statusbar
+---@field direction string
+---@field HookList table
+---@field tooltip string
+---@field locked boolean
+---@field HasTimer fun(self:df_timebar):boolean return if the timer bar is active showing a timer
+---@field SetTimer fun(self:df_timebar, currentTime:number, startTime:number|boolean|nil, endTime:number|nil)
+---@field StartTimer fun(self:df_timebar, currentTime:number, startTime:number, endTime:number)
+---@field StopTimer fun(self:df_timebar)
+---@field ShowSpark fun(self:df_timebar, state:boolean, alpha:number|nil, color:string|nil)
+---@field ShowTimer fun(self:df_timebar, bShowTimer:boolean)
+---@field SetIcon fun(self:df_timebar, texture:string, L:number|nil, R:number|nil, T:number|nil, B:number|nil)
+---@field SetIconSize fun(self:df_timebar, width:number, height:number)
+---@field SetTexture fun(self:df_timebar, texture:texturepath|textureid)
+---@field SetColor fun(self:df_timebar, color:any, green:number|nil, blue:number|nil, alpha:number|nil)
+---@field SetLeftText fun(self:df_timebar, text:string)
+---@field SetRightText fun(self:df_timebar, text:string)
+---@field SetFont fun(self:df_timebar, font:string|nil, size:number|nil, color:any, outline:string|boolean|nil, shadowColor:any, shadowX:number?, shadowY:number?)
+---@field SetThrottle fun(self:df_timebar, seconds:number)
+---@field SetDirection fun(self:df_timebar, direction:string)
+---@field SetBackgroundColor fun(self:df_timebar, color:any, green:number|nil, blue:number|nil, alpha:number|nil)
+
+---@class df_timebar_statusbar : statusbar
+---@field MyObject df_timebar
+---@field hasTimer boolean
+---@field startTime number
+---@field endTime number
+---@field timeLeft1 number
+---@field timeLeft2 number
+---@field throttle number
+---@field isUsingThrottle boolean
+---@field showTimer boolean
+---@field amountThrottle number
+---@field sparkAlpha number
+---@field sparkColorR number
+---@field sparkColorG number
+---@field sparkColorB number
+---@field dontShowSpark boolean
+---@field direction string
+---@field spark texture
+---@field icon texture
+---@field leftText fontstring
+---@field rightText fontstring
+---@field backgroundTexture texture
+---@field barTexture texture
 
 local APITimeBarFunctions
 
@@ -209,6 +260,9 @@ function TimeBarMetaFunctions:SetBackgroundColor(color, green, blue, alpha)
     self.statusBar.backgroundTexture:SetVertexColor(r, g, b, a)
 end
 
+---set a throttle for the timer bar, the timer will only update every X seconds
+---calling without parameters will disable the throttle
+---@param seconds number|nil the amount of seconds to throttle the timer
 function TimeBarMetaFunctions:SetThrottle(seconds)
     if (seconds and seconds > 0) then
         self.statusBar.isUsingThrottle = true
@@ -218,6 +272,8 @@ function TimeBarMetaFunctions:SetThrottle(seconds)
     end
 end
 
+---accept 'left' 'right' or nil, if ommited will default to right
+---@param direction "left"|"right"|nil the direction of the timer bar
 function TimeBarMetaFunctions:SetDirection(direction)
     direction = direction or "right"
     self.direction = direction
@@ -281,6 +337,8 @@ function TimeBarMetaFunctions:ShowSpark(state, alpha, color)
     end
 end
 
+---@param self df_timebar_statusbar
+---@param deltaTime number
 local OnUpdateFunc = function(self, deltaTime)
     if (self.isUsingThrottle) then
         self.throttle = self.throttle + deltaTime
@@ -330,6 +388,12 @@ local OnUpdateFunc = function(self, deltaTime)
     self.MyObject:RunHooksForWidget("OnUpdate", self, self, deltaTime)
 end
 
+---start a timer on the timebar
+---calling without parameters will stop the timer
+---@param self df_timebar
+---@param currentTime number the time in seconds if startTime is a boolean true. GetTime() when start and end time are passed
+---@param startTime number|boolean|nil GetTime() when the timer started. if passed true: startTime and endTime are GetTime() and GetTime() + currentTime, currenTime is the time in seconds
+---@param endTime number|nil GetTime() when the timer will end. ignored if startTime is a boolean true
 function TimeBarMetaFunctions:SetTimer(currentTime, startTime, endTime)
     self.statusBar:Show()
 
@@ -395,6 +459,15 @@ function TimeBarMetaFunctions:SetTimer(currentTime, startTime, endTime)
     end
 end
 
+---create a time bar widget, a timebar is a statubar that can have a timer and a spark
+---@param parent frame the parent frame
+---@param texture texturepath|textureid the texture of the bar
+---@param width number? the width of the bar, default is 150
+---@param height number? the height of the bar, default is 20
+---@param value number? the initial value of the bar, default is 0
+---@param member string? the name of the member in the parent frame
+---@param name string? the name of the widget
+---@return df_timebar
 function detailsFramework:CreateTimeBar(parent, texture, width, height, value, member, name)
     if (not name) then
 		name = "DetailsFrameworkBarNumber" .. detailsFramework.BarNameCounter

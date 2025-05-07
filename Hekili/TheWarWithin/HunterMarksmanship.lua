@@ -930,7 +930,7 @@ end )
 
 -- Abilities
 spec:RegisterAbilities( {
-    -- Trait: A powerful aimed shot that deals $s1 Physical damage$?s260240[ and causes your next 1-$260242u ][]$?s342049&s260240[Chimaera Shots]?s260240[Arcane Shots][]$?s260240[ or Multi-Shots to deal $260242s1% more damage][].$?s260228[    Aimed Shot deals $393952s1% bonus damage to targets who are above $260228s1% health.][]$?s378888[    Aimed Shot also fires a Serpent Sting at the primary target.][]
+    -- 特质：一次强力的瞄准射击，造成 $s1 点物理伤害$?s260240[ 并使你接下来的 1 - $260242u 发 ][]$?s342049&s260240[奇美拉射击]?s260240[奥术射击][]$?s260240[ 或多重射击造成 $260242s1% 额外伤害][].$?s260228[    瞄准射击对生命值高于 $260228s1% 的目标造成 $393952s1% 的额外伤害。][]$?s378888[    瞄准射击还会对主目标发射一条毒蛇钉刺。][]
     aimed_shot = {
         id = 19434,
         cast = function ()
@@ -1478,7 +1478,7 @@ spec:RegisterAbilities( {
         end,
     },
 
-    -- A steady shot that causes $s1 Physical damage.    Usable while moving.$?s321018[    |cFFFFFFFFGenerates $s2 Focus.|r][]
+    -- 一次稳固射击，造成 $s1 点物理伤害。移动时也可使用。$?s321018[    |cFFFFFFFF产生 $s2 点集中值。|r][]
     steady_shot = {
         id = 56641,
         cast = 1.7,

@@ -101,6 +101,10 @@ local parseCodeForNamedLocalFunctions = function(codeBlock, startIndex, listOfFu
     end
 end
 
+---search a code block for named local functions and bring them to the top of the code block
+---this is useful for when you want to call a function before it's defined
+---same thing as been implemented in Lua 5.2 but not in WoW Lua
+---@param codeBlock string
 function detailsFramework:BringNamedLocalFunctionToTop(codeBlock)
     ---@type string[]
     local listOfFunctionsFound = {}

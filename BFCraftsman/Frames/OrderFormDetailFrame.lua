@@ -46,6 +46,27 @@ local function SendTemplateWhisper()
     SendChatMessage("[" .. L["BFC"] ..  "] " .. msg, "WHISPER", nil, BFC_DB.list[detailFrame.id].name)
 end
 
+---------------------------------------------------------------------
+-- CHAT_MSG_SYSTEM
+---------------------------------------------------------------------
+-- local ERR_CHAT_PLAYER_NOT_FOUND_S = ERR_CHAT_PLAYER_NOT_FOUND_S
+-- local PLAYER_OFFLINE = PLAYER_OFFLINE
+
+-- local function CHAT_MSG_SYSTEM(_, _, msg)
+--     if not BFC_DB.list[detailFrame.id] then return end
+--     local name = BFC_DB.list[detailFrame.id].name
+--     local msg1 = ERR_CHAT_PLAYER_NOT_FOUND_S:format(name)
+--     local msg2 = ERR_CHAT_PLAYER_NOT_FOUND_S:format(AF.ToShortName(name))
+--     if msg == msg1 or msg == msg2 then
+--         if checkTimer then checkTimer:Cancel() end
+--         detailFrame.sendWhisperButton:SetText(PLAYER_OFFLINE)
+--         detailFrame.sendWhisperButton:SetColor("red")
+--     end
+-- end
+
+---------------------------------------------------------------------
+-- crafter list
+---------------------------------------------------------------------
 local function GetCraftersOnMyServer(t)
     if not t then return end
     local craftersOnMyServer = {}
@@ -69,6 +90,12 @@ local crafterPanePool = AF.CreateObjectPool(function()
     b:SetOnClick(function()
         local t = BFC_DB.list[detailFrame.id]
         if t then
+            -- for k, v in ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:GetMenuDescription():EnumerateElementDescriptions() do
+            --     if k == 3 then
+            --         ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Pick(v, 0)
+            --         break
+            --     end
+            -- end
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientTarget:SetText(f.name)
@@ -82,7 +109,8 @@ local crafterPanePool = AF.CreateObjectPool(function()
 
     function f:Load(t)
         f.name = t[1]
-        eb:SetText(AF.WrapTextInColor(t[1], t[2]))
+        local faction = AF.GetIconString(t[3] and ("Faction_" .. t[3]))
+        eb:SetText(faction .. AF.WrapTextInColor(t[1], t[2]))
         eb:SetCursorPosition(0)
     end
 

@@ -12,6 +12,7 @@ function AF.CreateFrame(parent, name, width, height, template)
     local f = CreateFrame("Frame", name, parent, template)
     AF.SetSize(f, width, height)
     Mixin(f, AF_FrameMixin)
+    Mixin(f, AF_BaseWidgetMixin)
     AF.AddToPixelUpdater(f)
     return f
 end
@@ -84,6 +85,7 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
 
     f.notUserPlaced = notUserPlaced
 
+    AF.ShowNormalGlow(f, 2, "shadow")
     f:EnableMouse(true)
     -- f:SetIgnoreParentScale(true)
     -- f:SetResizable(false)
@@ -221,13 +223,18 @@ end
 
 function AF_TitledPaneMixin:SetTips(...)
     if not self.tips then
-        self.tips = AF.CreateIconButton(self, AF.GetIcon("Info1"), 16, 16, 0, "gray", "white", "NEAREST", true)
+        self.tips = AF.CreateTipsButton(self)
         self.tips:SetPoint("BOTTOMRIGHT", self.line, "TOPRIGHT")
     end
-    AF.SetTooltips(self.tips, "TOPRIGHT", 0, 0, ...)
+    self.tips:SetTips(...)
 end
 
----@param color string color name defined in Color.lua
+-- recommended position for first component is "TOPLEFT", 0, -25/-30
+---@param parent Frame
+---@param title string
+---@param width? number
+---@param height? number
+---@param color? string color name defined in Color.lua
 ---@return AF_TitledPane
 function AF.CreateTitledPane(parent, title, width, height, color)
     color = color or "accent"

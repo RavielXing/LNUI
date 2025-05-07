@@ -11,6 +11,51 @@ local CreateFrame = CreateFrame
 local wipe = wipe
 local unpack = unpack
 
+---@class df_framecontainer : frame, dfframecontainermixin, df_optionsmixin
+---@field bIsSizing boolean
+---@field options table
+---@field currentWidth number
+---@field currentHeight number
+---@field bottomLeftResizer framecontainerresizer
+---@field bottomRightResizer framecontainerresizer
+---@field topLeftResizer framecontainerresizer
+---@field topRightResizer framecontainerresizer
+---@field topResizer framecontainerresizer
+---@field bottomResizer framecontainerresizer
+---@field leftResizer framecontainerresizer
+---@field rightResizer framecontainerresizer
+---@field cornerResizers framecontainerresizer[]
+---@field sideResizers framecontainerresizer[]
+---@field components table<frame, boolean>
+---@field moverFrame frame
+---@field movableChildren table<frame, boolean>
+---@field settingChangedCallback fun(frameContainer: df_framecontainer, settingName: string, settingValue: any)
+---@field OnSizeChanged fun(frameContainer: df_framecontainer)
+---@field OnResizerMouseDown fun(resizerButton: button, mouseButton: string)
+---@field OnResizerMouseUp fun(resizerButton: button, mouseButton: string)
+---@field HideResizer fun(frameContainer: df_framecontainer)
+---@field ShowResizer fun(frameContainer: df_framecontainer)
+---@field OnInitialize fun(frameContainer: df_framecontainer)
+---@field SetResizeLocked fun(frameContainer: df_framecontainer, isLocked: boolean)
+---@field SetMovableLocked fun(frameContainer: df_framecontainer, isLocked: boolean)
+---@field CheckResizeLockedState fun(frameContainer: df_framecontainer)
+---@field CheckMovableLockedState fun(frameContainer: df_framecontainer)
+---@field CreateMover fun(frameContainer: df_framecontainer)
+---@field CreateResizers fun(frameContainer: df_framecontainer)
+---@field RegisterChildForDrag fun(frameContainer: df_framecontainer, child: frame)
+---@field UnregisterChildForDrag fun(frameContainer: df_framecontainer, child: frame)
+---@field RefreshChildrenState fun(frameContainer: df_framecontainer)
+---@field OnChildDragStart fun(frameContainer: df_framecontainer, child: frame)
+---@field OnChildDragStop fun(frameContainer: df_framecontainer, child: frame)
+---@field SetSettingChangedCallback fun(frameContainer: df_framecontainer, callback: fun(frameContainer: df_framecontainer, settingName: string, settingValue: any))
+---@field SendSettingChangedCallback fun(frameContainer: df_framecontainer, settingName: string, settingValue: any)
+
+
+
+---@class framecontainerresizer : button
+---@field sizingFrom string
+
+---@class dfframecontainermixin
 detailsFramework.FrameContainerMixin = {
     --methods
 
@@ -431,6 +476,11 @@ local frameContainerOptions = {
     use_right_resizer = false,
 }
 
+---create a frame container, which is a frame that envelops another frame, and can be moved, resized, etc.
+---@param parent frame
+---@param options table|nil
+---@param frameName string|nil
+---@return df_framecontainer
 function DF:CreateFrameContainer(parent, options, frameName)
     ---@type df_framecontainer
     local frameContainer = CreateFrame("frame", frameName or ("$parentFrameContainer" .. math.random(10000, 99999)), parent, "BackdropTemplate")
@@ -496,3 +546,17 @@ function DF:CreateFrameContainerTest(parent, options, frameName)
         --container:SetResizeLocked(true)
     end)
 end
+
+--C_Timer.After(2, function()
+--    DetailsFramework:CreateFrameContainerTest(UIParent)
+--end)
+
+--[=[
+    /run DetailsFramework:CreateFrameContainerTest(UIParent)
+
+    C_Timer.After(2, function()
+        DetailsFramework:CreateFrameContainerTest(UIParent)
+    end)   
+   
+   
+--]=]

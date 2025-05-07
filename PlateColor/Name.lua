@@ -51,6 +51,8 @@ function ns.CteatNewPlateName(unitFrame)
 			local color = CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[nameplateclass] or RAID_CLASS_COLORS[nameplateclass]
 			unitFrame.nametext:SetVertexColor(color.r,color.g,color.b)
 		end
+	elseif ns.NameFindDotColor(unitFrame) then--光环变色
+			unitFrame.nametext:SetVertexColor(ns.NameFindDotColor(unitFrame)["r"],ns.NameFindDotColor(unitFrame)["g"],ns.NameFindDotColor(unitFrame)["b"])
 		
 	elseif type(PlateColorDB["NPCs"][id]) == "table" and PlateColorDB["NPCs"][id]["usename"] then--NPC颜色
 		unitFrame.nametext:SetVertexColor(namecolor["r"],namecolor["g"],namecolor["b"])

@@ -146,153 +146,8 @@ end
 SI.defaultDB = {
   DBVersion = 12,
   History = {}, -- for tracking 5 instance per hour limit
-  -- key: instance string; value: time first entered
+
   Toons = {}, -- table key: "Toon - Realm"; value:
-  -- Class: string
-  -- Level: integer
-  -- Race: string
-  -- LastSeen: integer
-  -- AlwaysShow: boolean REMOVED
-  -- Show: string "always", "never", "saved"
-  -- Daily1: expiry (normal) REMOVED
-  -- Daily2: expiry (heroic) REMOVED
-  -- LFG1: expiry (random dungeon)
-  -- LFG2: expiry (deserter)
-  -- WeeklyResetTime: expiry
-  -- DailyResetTime: expiry
-  -- DailyCount: integer REMOVED
-  -- PlayedLevel: integer
-  -- PlayedTotal: integer
-  -- Money: integer
-  -- Zone: string
-  -- Warmode: boolean
-  -- Artifact: string REMOVED
-  -- Cloak: string REMOVED
-  -- Covenant: number
-  -- MythicPlusScore: number
-  -- Paragon: table
-  -- oRace: string
-  -- isResting: boolean
-  -- MaxXP: integer
-  -- XP: integer
-  -- RestXP: integer
-  -- Arena2v2rating: integer
-  -- Arena3v3rating: integer
-  -- RBGrating: integer
-  -- SoloShuffleRating: table
-  -- BGBRating: table
-  -- SpecializationIDs: table
-
-  -- currency: key: currencyID  value:
-  -- amount: integer
-  -- earnedThisWeek: integer
-  -- weeklyMax: integer
-  -- totalMax: integer
-  -- totalEarned: integer
-  -- relatedItemCount: integer
-
-  -- Quests:  key: QuestID  value:
-  -- Title: string
-  -- Link: hyperlink
-  -- Zone: string
-  -- isDaily: boolean
-  -- Expires: expiration (non-daily)
-
-  -- Skills: key: SpellID or CDID value:
-  -- Title: string
-  -- Link: hyperlink
-  -- Expires: expiration
-
-  -- BonusRoll: key: int value:
-  -- name: string
-  -- time: int
-  -- costCurrencyID: int
-  -- currencyID: int or nil
-  -- money: integer or nil
-  -- item: linkstring or nil
-
-  -- MythicKey
-  -- ResetTime: expiry
-  -- mapID: int
-  -- level: int
-  -- link: string
-
-  -- TimewornMythicKey
-  -- ResetTime: expiry
-  -- mapID: int
-  -- level: int
-  -- link: string
-
-  -- MythicKeyBest
-  -- ResetTime: expiry
-  -- [1-3]: number
-  -- lastCompletedIndex: number
-  -- threshold[1-3]: number
-  -- rewardWaiting: boolean
-  -- [runHistory]: [
-  --   completed,
-  --   thisWeek,
-  --   mapChallengeModeID,
-  --   level,
-  --   name,
-  --   rewardLevel,
-  -- }
-
-  -- REMOVED
-  -- DailyWorldQuest
-  -- days[0,1,2]
-  -- name
-  -- dayleft
-  -- questneed
-  -- questdone
-
-  -- Emissary
-  -- [expansionLevel] = {
-  --   unlocked = (boolean),
-  --   days = {
-  --     [Day] = {
-  --       isComplete = isComplete,
-  --       isFinish = isFinish,
-  --       questDone = questDone,
-  --       questReward = {
-  --         money = money,
-  --         itemName = itemName,
-  --         itemLvl = itemLvl,
-  --         quality = quality,
-  --         currencyID = currencyID,
-  --         quantity = quantity,
-  --       },
-  --     },
-  --   },
-  -- }
-
-  -- Progress
-  -- table<string, QuestStore|QuestListStore|table>
-
-  -- Warfront
-  -- [index] = {
-  --   scenario = (boolean),
-  --   boss = (boolean),
-  -- }
-
-  -- Calling
-  -- unlocked = (boolean),
-  -- [Day] = {
-  --   isCompleted = isCompleted,
-  --   expiredTime = expiredTime,
-  --   isOnQuest = isOnQuest,
-  --   questID = questID,
-  --   title = title,
-  --   text = text,
-  --   objectiveType = objectiveType,
-  --   isFinished = isFinished,
-  --   questDone = questDone,
-  --   questNeed = questNeed,
-  --   questReward = {
-  --     itemName = itemName,
-  --     quality = quality,
-  --   },
-  -- }
 
   Indicators = {
     D1Indicator = "BLANK", -- indicator: ICON_*, BLANK
@@ -416,24 +271,7 @@ SI.defaultDB = {
     KeystoneReportTarget = "EXPORT",
   },
   Instances = {}, -- table key: "Instance name"; value:
-  -- Show: boolean
-  -- Raid: boolean
-  -- Holiday: boolean
-  -- Random: boolean
-  -- Expansion: integer
-  -- RecLevel: integer
-  -- LFDID: integer
-  -- LFDupdated: integer REMOVED
-  -- REMOVED Encounters[integer] = { GUID : integer, Name : string }
-  -- table key: "Toon - Realm"; value:
-  -- table key: "Difficulty"; value:
-  -- ID: integer, positive for a Blizzard Raid ID,
-  --  negative value for an LFR encounter count
-  -- Expires: integer
-  -- Locked: boolean, whether toon is locked to the save
-  -- Extended: boolean, whether this is an extended raid lockout
-  -- Link: string hyperlink to the save
-  -- 1..numEncounters: boolean LFR isLooted
+
   MinimapIcon = { hide = false },
   Quests = {}, -- Account-wide Quests:  key: QuestID  value: same as toon Quest database
   QuestDB = { -- permanent repeatable quest DB: key: questid  value: mapid
@@ -444,35 +282,15 @@ SI.defaultDB = {
     AccountWeekly = {},
   },
   Warfront = {},
-  -- Track Warfronts
-  -- [index] = {
-  --   captureSide = ("Alliance" or "Horde"), -- Capture Side of Warfront
-  --   contributing = (boolean), -- if it is contributing
-  --   restTime = restTime, -- timeOfNextStateChange
-  -- }
+
   Emissary = {
     Cache = {},
     Expansion = {},
   },
-  -- Track emissaries
-  -- Cache: [questID] = questName
-  -- Expansion:
-  -- [expansionLevel] = {
-  --   [1, 2, 3] = {
-  --     questID = {
-  --       ["Alliance"] = questID,
-  --       ["Horde"] = questID,
-  --     },
-  --     questNeed = questNeed,
-  --     expiredTime = expiredTime,
-  --   }
-  -- }
+
   RealmMap = {},
 }
 
--- skinning support
--- skinning addons should hook this function, eg:
---   hooksecurefunc(SavedInstances,"SkinFrame",function(self,frame,name) frame:SetWhatever() end)
 function SI:SkinFrame(frame, name)
   -- default behavior (ticket 81)
   if C_AddOns.IsAddOnLoaded("ElvUI") or C_AddOns.IsAddOnLoaded("Tukui") then
@@ -494,8 +312,6 @@ function SI:SkinFrame(frame, name)
     end
   end
 end
-
--- general helper functions below
 
 local function ColorCodeOpenRGB(r, g, b, a)
   return format("|c%02x%02x%02x%02x", math.floor(a * 255), math.floor(r * 255), math.floor(g * 255), math.floor(b * 255))
@@ -544,9 +360,9 @@ end
 
 function SI:QuestIgnored(questID)
   if TimewalkingItemQuest[questID] and SI.activeHolidays then
-    -- Timewalking Item Quests
+
     if SI.activeHolidays[TimewalkingItemQuest[questID]] then
-      -- Timewalking Weedend Event ONGOING
+
       return
     end
     return true
@@ -566,7 +382,7 @@ function SI:QuestCount(toonname)
     return 0, 0
   end
   local dailycount, weeklycount = 0, 0
-  -- ticket 96: GetDailyQuestsCompleted() is unreliable, the response is laggy and it fails to count some quests
+
   local id, info
   for id, info in pairs(t.Quests) do
     if not self:QuestIgnored(id) then
@@ -579,8 +395,6 @@ function SI:QuestCount(toonname)
   end
   return dailycount, weeklycount
 end
-
--- local addon functions below
 
 local function GetLastLockedInstance()
   local numsaved = GetNumSavedInstances()
@@ -599,7 +413,7 @@ function SI:normalizeName(str)
 end
 
 SI.transInstance = {
-  -- lockout hyperlink id = LFDID
+
   [543] = 188, -- Hellfire Citadel: Ramparts
   [540] = 189, -- Hellfire Citadel: Shattered Halls : deDE
   [542] = 187, -- Hellfire Citadel: Blood Furnace esES
@@ -625,20 +439,17 @@ SI.transInstance = {
   [550] = 193, -- Tempest Keep: issue #612 ruRU
 }
 
--- some instances (like sethekk halls) are named differently by GetSavedInstanceInfo() and LFGGetDungeonInfoByID()
--- we use the latter name to key our database, and this function to convert as needed
 function SI:FindInstance(name, raid)
   if not name or #name == 0 then
     return nil
   end
   local nname = SI:normalizeName(name)
-  -- first pass, direct match
+
   local info = SI.db.Instances[name]
   if info then
     return name, info.LFDID
   end
-  -- hyperlink id lookup: must precede substring match for ticket 99
-  -- (so transInstance can override incorrect substring matches)
+
   for i = 1, GetNumSavedInstances() do
     local link = GetSavedInstanceChatLink(i) or ""
     local lid, lname = link:match(":(%d+):%d+:%d+\124h%[(.+)%]\124h")
@@ -652,20 +463,18 @@ function SI:FindInstance(name, raid)
       end
     end
   end
-  -- normalized substring match
+
   for truename, info in pairs(SI.db.Instances) do
     local tname = SI:normalizeName(truename)
     if (tname:find(nname, 1, true) or nname:find(tname, 1, true)) and info.Raid == raid then -- Tempest Keep: The Botanica
-      -- SI:Debug("FindInstance("..name..") => "..truename)
+
       return truename, info.LFDID
     end
   end
   return nil
 end
 
--- provide either id or name/raid to get the instance truename and db entry
 function SI:LookupInstance(id, name, raid)
-  -- SI:Debug("LookupInstance("..(id or "nil")..","..(name or "nil")..","..(raid and "true" or "false")..")")
   local truename, instance
   if name then
     truename, id = SI:FindInstance(name, raid)
@@ -692,7 +501,6 @@ function SI:LookupInstance(id, name, raid)
       SI:BugReport("SavedInstances: ERROR: Refresh() failed to find instance: " .. name .. " : " .. GetLocale() .. " : " .. (lid or "x"))
     end
     instance = {}
-    --SI.db.Instances[name] = instance
   end
   return truename, instance
 end
@@ -712,7 +520,6 @@ function SI:InstanceCategory(instance)
 end
 
 function SI:InstancesInCategory(targetcategory)
-  -- returns a table of the form { "instance1", "instance2", ... }
   if not targetcategory then
     return {}
   end
@@ -739,10 +546,6 @@ function SI:CategorySize(category)
 end
 
 local _instance_exceptions = {
-  -- workaround a Blizzard bug:
-  -- since 5.0, some old raid lockout tooltips are missing boss kill info
-  -- currently affects 25+ man BC/Vanilla raids (but not Kara or AQ Ruins, go figure)
-  -- starting in 6.1 we have the kill bitmap but no boss names
   [48] = { -- Molten Core
     12118, -- Lucifron
     11982, -- Magmadar
@@ -871,8 +674,6 @@ function SI:instanceBosses(instance, toon, diff)
     bits = bits and tonumber(bits)
     if bits then
       if inst.LFDID == 1944 then
-        -- Battle of Dazar'alor
-        -- https://github.com/SavedInstances/SavedInstances/issues/233
         if db.Toons[toon].Faction == "Alliance" then
           bits = bit.band(bits, 0x3134D)
         else
@@ -925,7 +726,6 @@ end
 
 SI.oi_cache = {}
 function SI:OrderedInstances(category)
-  -- returns a table of the form { "instance1", "instance2", ... }
   local instances = SI.oi_cache[category]
   if not instances then
     instances = SI:InstancesInCategory(category)
@@ -938,7 +738,6 @@ function SI:OrderedInstances(category)
 end
 
 function SI:OrderedCategories()
-  -- returns a table of the form { "category1", "category2", ... }
   if SI.oc_cache then
     return SI.oc_cache
   end
@@ -1039,21 +838,16 @@ local function DifficultyString(instance, diff, toon, expired, killoverride, tot
   return text
 end
 
--- run about once per session to update our database of instance info
 function SI:UpdateInstanceData()
-  -- SI:Debug("UpdateInstanceData()")
   if SI.instancesUpdated then
     return
-  end -- nil before first use in UI
+  end
   SI.instancesUpdated = true
   local added = 0
   local lfdid_to_name = {}
   local wbid_to_name = {}
   local id_blacklist = {}
   local starttime = debugprofilestop()
-  -- previously we used GetFullRaidList() and LFDDungeonList to help populate the instance list
-  -- Unfortunately those are loaded lazily, and forcing them to load from here can lead to taint.
-  -- They are also somewhat incomplete, so instead we just brute force it, which is reasonably fast anyhow
   for id = 1, maxid do
     local instname, newentry, blacklist = SI:UpdateInstance(id)
     if newentry then
@@ -1094,8 +888,6 @@ function SI:UpdateInstanceData()
     end
   end
 
-  -- instance merging: this algorithm removes duplicate entries created by client locale changes using the same database
-  -- we really should re-key the database by ID, but this is sufficient for now
   local renames = 0
   local merges = 0
   local conflicts = 0
@@ -1134,16 +926,14 @@ function SI:UpdateInstanceData()
             end
           end
         end
-        -- copy config settings, favoring old entry
+
         trueinst.Show = inst.Show or trueinst.Show
-        -- clear stale entry
+
         SI.db.Instances[instname] = nil
         renames = renames + 1
       end
     end
   end
-  -- SI.lfdid_to_name = lfdid_to_name
-  -- SI.wbid_to_name = wbid_to_name
 
   Config:BuildOptions() -- refresh config table
 
@@ -1155,18 +945,12 @@ function SI:UpdateInstanceData()
   end
 end
 
---if LFDParentFrame then hooksecurefunc(LFDParentFrame,"Show",function() SI:UpdateInstanceData() end) end
 function SI:UpdateInstance(id)
-  -- returns: <instance_name>, <is_new_instance>, <blacklisted_id>
-  -- SI:Debug("UpdateInstance: "..id)
   if not id or id <= 0 then
     return
   end
   local name, typeID, subtypeID, minLevel, maxLevel, recLevel, minRecLevel, maxRecLevel, expansionLevel, groupID, textureFilename, difficulty, maxPlayers, description, isHoliday =
     GetLFGDungeonInfo(id)
-  -- name is nil for non-existent ids
-  -- isHoliday is for single-boss holiday instances that don't generate raid saves
-  -- typeID 4 = outdoor area, typeID 6 = random
   maxPlayers = tonumber(maxPlayers)
   if not name or not expansionLevel or not recLevel or (typeID > 2 and typeID ~= TYPEID_RANDOM_DUNGEON) then
     return
@@ -1190,12 +974,9 @@ function SI:UpdateInstance(id)
     return nil, nil, true
   end
   if difficulty == 7 or difficulty == 17 then
-    -- dropping all lfr instances here as entire lfr module is dropped
-    -- lfr process can be attached to the other difficulty raid instance found by name
     return nil, nil, true
   end
   if typeID == 1 and subtypeID == 5 and difficulty == 14 and maxPlayers == 25 then
-    --print("ignoring "..id, GetLFGDungeonInfo(id))
     return nil, nil, true -- ignore old Flex entries
   end
   if id == 1966 then -- ignore Arathi Basin Comp Stomp
@@ -1741,8 +1522,7 @@ hoverTooltip.ShowToonTooltip = function(cell, arg, ...)
     indicatortip:AddLine(L["Last updated"], when)
   end
   if SI.db.Tooltip.TrackPlayed and t.PlayedTotal and t.PlayedLevel and ChatFrame_TimeBreakDown then
-    --indicatortip:AddLine((TIME_PLAYED_TOTAL):format((TIME_DAYHOURMINUTESECOND):format(ChatFrame_TimeBreakDown(t.PlayedTotal))))
-    --indicatortip:AddLine((TIME_PLAYED_LEVEL):format((TIME_DAYHOURMINUTESECOND):format(ChatFrame_TimeBreakDown(t.PlayedLevel))))
+
     indicatortip:AddLine((TIME_PLAYED_TOTAL):format(""), SecondsToTime(t.PlayedTotal))
     indicatortip:AddLine((TIME_PLAYED_LEVEL):format(""), SecondsToTime(t.PlayedLevel))
   end
@@ -2241,8 +2021,7 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
   if info.Link then
     local link = info.Link
     if thisinstance.LFDID == 1944 then
-      -- Battle of Dazar'alor
-      -- https://github.com/SavedInstances/SavedInstances/issues/233
+
       local locFaction = UnitFactionGroup("player")
       if db.Toons[toon].Faction ~= locFaction then
         local bits = tonumber(link:match(":(%d+)\124h"))
@@ -2459,8 +2238,7 @@ hoverTooltip.ShowCurrencySummary = function(cell, arg, ...)
     end
   end
   indicatortip:SetCell(1, 2, CurrencyColor(total, 0) .. tex)
-  --indicatortip:AddLine(TOTAL, CurrencyColor(total,tmax)..tex)
-  --indicatortip:AddLine(" ")
+
   SI.currency_sort = SI.currency_sort
     or function(a, b)
       if a.amount ~= b.amount then
@@ -2504,19 +2282,14 @@ function SI:toonInit()
   ti.DailyWorldQuest = nil -- REMOVED
   ti.Artifact = nil -- REMOVED
   ti.Cloak = nil -- REMOVED
-  -- try to get a reset time, but don't overwrite existing, which could break quest list
-  -- real update comes later in UpdateToonData
+
   ti.DailyResetTime = ti.DailyResetTime or SI:GetNextDailyResetTime()
   ti.WeeklyResetTime = ti.WeeklyResetTime or SI:GetNextWeeklyResetTime()
 end
 
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
-  --[==[@debug@
-  if versionString == "11.1.3" then
-    versionString = "Dev"
-  end
-  --@end-debug@]==]
+
   SI.version = versionString
 
   SavedInstancesDB = SavedInstancesDB or SI.defaultDB
@@ -2745,8 +2518,7 @@ end
 local currency_msg = CURRENCY_GAINED:gsub(":.*$", "")
 function SI:CheckSystemMessage(event, msg)
   local inst, t = IsInInstance()
-  -- note: currency is already updated in TooltipShow,
-  -- here we just hook JP/VP currency messages to capture lockout changes
+
   if
     inst
     and (t == "party" or t == "raid") -- dont update on bg honor
@@ -3060,8 +2832,6 @@ function SI:memcheck(context)
   end
 end
 
--- Lightweight refresh of just quest flag information
--- all may be nil if not instantiataed
 function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
   local tiq = SI.db.Toons[SI.thisToon]
   tiq = tiq and tiq.Quests
@@ -4080,8 +3850,7 @@ function SI:ShowTooltip(anchorframe)
                 end
               end
               if col then
-                -- check if current toon is showing
-                -- don't add columns
+
                 tooltip:SetCell(line, col, text, "CENTER", 1)
                 tooltip:SetCellScript(line, col, "OnEnter", hoverTooltip.ShowCallingTooltip, { day, toon })
                 tooltip:SetCellScript(line, col, "OnLeave", CloseTooltips)

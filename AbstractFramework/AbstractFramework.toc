@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\AbstractFramework\Media\Icons\AF
 ## Author: enderneko
-## Version: r7
+## Version: r8
 ## DefaultState: enabled
 ## SavedVariables: AFConfig
 

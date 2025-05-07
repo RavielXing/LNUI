@@ -183,12 +183,6 @@ function AF_ButtonMixin:HookOnClick(func)
     self:HookScript("OnClick", func)
 end
 
----@param tex string
----@param size? table default is {16, 16}
----@param point? table default is {"CENTER", 0, 0}
----@param isAtlas boolean
----@param bgColor? string no texture border if nil
----@param justifyH? string default is "LEFT"
 function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH)
     if not self.texture then
         self.texture = self:CreateTexture(nil, "BORDER")
@@ -318,16 +312,6 @@ function AF_ButtonMixin:SilentClick()
     self._noSound = nil
 end
 
----@param parent Frame
----@param text string
----@param color? string|table if table, color[1] is normal color, color[2] is hover color
----@param width? number
----@param height? number
----@param template? string
----@param borderColor? string default is "black", set to "" to remove border
----@param backgroundColor? string default is "background", set to "" to remove background
----@param font? string?
----@return AF_Button button
 function AF.CreateButton(parent, text, color, width, height, template, borderColor, backgroundColor, font)
     local b = CreateFrame("Button", nil, parent, template and template..",BackdropTemplate" or "BackdropTemplate")
     if parent then AF.SetFrameLevel(b, 1) end
@@ -431,16 +415,6 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
     return b
 end
 
----------------------------------------------------------------------
--- button group
----------------------------------------------------------------------
----@param buttons table
----@param onClick function
----@param selectedFn function
----@param unselectedFn function
----@param onEnter function
----@param onLeave function
----@return function HighlightButton accept button.id as parameter
 function AF.CreateButtonGroup(buttons, onClick, selectedFn, unselectedFn, onEnter, onLeave)
     local function HighlightButton(id)
         for _, b in pairs(buttons) do
@@ -492,7 +466,7 @@ function AF.CreateCloseButton(parent, frameToHide, width, height, padding)
     padding = padding or 6
 
     local b = AF.CreateButton(parent, nil, "red", width, height)
-    b:SetTexture(AF.GetIcon("Close1"), {width - padding, height - padding}, {"CENTER", 0, 0})
+    b:SetTexture(AF.GetIcon("Close"), {width - padding, height - padding}, {"CENTER", 0, 0})
     b:SetScript("OnClick", function()
         if frameToHide then
             frameToHide:Hide()
@@ -535,12 +509,32 @@ function AF_IconButtonMixin:SetTexCoord(...)
     self.icon:SetTexCoord(...)
 end
 
+---@param icon string
+---@param filterMode string|nil "LINEAR"|"TRILINEAR"|"NEAREST". default is "LINEAR".
 function AF_IconButtonMixin:SetIcon(icon, filterMode)
     if filterMode then
         self._filterMode = filterMode
     end
     self._iconPath = icon
     self.icon:SetTexture(icon, nil, nil, self._filterMode)
+end
+
+---@param color string|table
+function AF_IconButtonMixin:SetColor(color)
+    assert(type(color) == "string" or (type(color) == "table" and (#color == 3 or #color == 4)), "color must be a string or a table with 3 or 4 elements")
+    self._color = type(color) == "string" and AF.GetColorTable(color) or color
+    if not self:IsMouseOver() then
+        self.icon:SetVertexColor(AF.UnpackColor(self._color))
+    end
+end
+
+---@param color string|table
+function AF_IconButtonMixin:SetHoverColor(color)
+    assert(type(color) == "string" or (type(color) == "table" and (#color == 3 or #color == 4)), "color must be a string or a table with 3 or 4 elements")
+    self._hoverColor = type(color) == "string" and AF.GetColorTable(color) or color
+    if self:IsMouseOver() then
+        self.icon:SetVertexColor(AF.UnpackColor(self._hoverColor))
+    end
 end
 
 function AF_IconButtonMixin:SetFilterMode(filterMode)
@@ -551,43 +545,33 @@ end
 function AF_IconButtonMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
-    AF.SetSize(self.icon, self._width - self.padding, self._height - self.padding)
+    AF.SetSize(self.icon, self._width - self._padding, self._height - self._padding)
 end
 
----@param parent Frame
----@param icon string
----@param width number
----@param height number
----@param padding? number default is 0
----@param color? string|table
----@param hoverColor? string|table
----@param filterMode? string
----@param noPushDownEffect? boolean
----@return AF_IconButton
 function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverColor, filterMode, noPushDownEffect)
 
     local b = CreateFrame("Button", nil, parent)
     AF.SetSize(b, width, height)
 
-    b.padding = (padding or 0) * 2
+    b._padding = (padding or 0) * 2
 
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetPoint("CENTER")
-    AF.SetSize(b.icon, width - b.padding, height - b.padding)
+    AF.SetSize(b.icon, width - b._padding, height - b._padding)
 
     b.icon:SetTexture(icon, nil, nil, filterMode)
     b._icon = icon
     b._filterMode = filterMode
 
-    b.color = type(color) == "string" and AF.GetColorTable(color) or (color or AF.GetColorTable("white"))
-    b.hoverColor = type(hoverColor) == "string" and AF.GetColorTable(hoverColor) or (hoverColor or AF.GetColorTable("white"))
-    b.icon:SetVertexColor(AF.UnpackColor(b.color))
+    b._color = type(color) == "string" and AF.GetColorTable(color) or (color or AF.GetColorTable("white"))
+    b._hoverColor = type(hoverColor) == "string" and AF.GetColorTable(hoverColor) or (hoverColor or AF.GetColorTable("white"))
+    b.icon:SetVertexColor(AF.UnpackColor(b._color))
 
     b:SetScript("OnEnter", function()
-        b.icon:SetVertexColor(AF.UnpackColor(b.hoverColor))
+        b.icon:SetVertexColor(AF.UnpackColor(b._hoverColor))
     end)
     b:SetScript("OnLeave", function()
-        b.icon:SetVertexColor(AF.UnpackColor(b.color))
+        b.icon:SetVertexColor(AF.UnpackColor(b._color))
     end)
 
     Mixin(b, AF_IconButtonMixin)
@@ -601,6 +585,43 @@ function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverC
     AF.AddToPixelUpdater(b)
 
     return b
+end
+
+---------------------------------------------------------------------
+-- tips button
+---------------------------------------------------------------------
+---@class AF_TipsButton:AF_IconButton
+local AF_TipsButtonMixin = {}
+
+local function TipsButton_OnEnter(self)
+    if not AF.IsEmpty(self.tips) then
+        AF.ShowTooltips(self, self.position, self.x, self.y, self.tips)
+    end
+end
+
+local function TipsButton_OnLeave(self)
+    AF.HideTooltips()
+end
+
+---@param ... string
+function AF_TipsButtonMixin:SetTips(...)
+    self.tips = {...}
+end
+
+function AF_TipsButtonMixin:SetTipsPosition(position, x, y)
+    self.position = position or "TOPRIGHT"
+    self.x = x or 0
+    self.y = y or 0
+end
+
+---@return AF_TipsButton
+function AF.CreateTipsButton(parent)
+    local tipsButton = AF.CreateIconButton(parent, AF.GetIcon("Info_Square"), 16, 16, 0, "gray", "white", "NEAREST", true)
+    Mixin(tipsButton, AF_TipsButtonMixin)
+    tipsButton:SetTipsPosition("TOPRIGHT", 0, 0)
+    tipsButton:HookOnEnter(TipsButton_OnEnter)
+    tipsButton:HookOnLeave(TipsButton_OnLeave)
+    return tipsButton
 end
 
 ---------------------------------------------------------------------
@@ -693,13 +714,6 @@ local AF_SwitchMixin = {}
 
 function AF_SwitchMixin:SetSelectedValue(value)
     for _, b in ipairs(self.buttons) do
-        -- if b.value == value then
-        --     if not b.isSelected then b.fill:Play() end
-        --     b.isSelected = true
-        -- else
-        --     if b.isSelected then b.empty:Play() end
-        --     b.isSelected = false
-        -- end
         if b.value == value then
             b:SilentClick()
             break
@@ -711,20 +725,6 @@ function AF_SwitchMixin:GetSelectedValue()
     return self.selected
 end
 
--- function AF_SwitchMixin:UpdatePixels()
---     AF.ReSize(self)
---     AF.RePoint(self)
---     AF.ReBorder(self)
---     -- AF.RePoint(self.highlight)
-
---     -- update highlights
---     -- for _, b in ipairs(buttons) do
---     --     AF.ReSize(b.highlight)
---     --     AF.RePoint(b.highlight)
---     -- end
--- end
-
----@param labels table {{["text"]=(string), ["value"]=(any), ["onClick"]=(function)}, ...}
 function AF_SwitchMixin:SetLabels(labels)
     if type(labels) ~= "table" then return end
 
@@ -842,11 +842,6 @@ function AF_SwitchMixin:SetLabels(labels)
     end
 end
 
----@param parent Frame
----@param width number can not be nil
----@param height number can not be nil
----@param labels table? {{["text"]=(string), ["value"]=(any), ["onClick"]=(function)}, ...}
----@return AF_Switch switch
 function AF.CreateSwitch(parent, width, height, labels)
     local switch = AF.CreateBorderedFrame(parent, nil, width, height, "widget")
 
@@ -876,10 +871,6 @@ function AF.CreateSwitch(parent, width, height, labels)
     return switch
 end
 
----------------------------------------------------------------------
--- resize button
----------------------------------------------------------------------
----@return Button|AF_BaseWidgetMixin
 function AF.CreateResizeButton(target, minWidth, minHeight, maxWidth, maxHeight)
     local b = CreateFrame("Button", nil, target)
     Mixin(b, PanelResizeButtonMixin)

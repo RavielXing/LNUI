@@ -232,7 +232,7 @@ local defaults = {
         a = 1,
       },
     },
-    Font_target = 
+    Font_target =
     {
       colorModeName = 4,
       colorModeHealth = 4,

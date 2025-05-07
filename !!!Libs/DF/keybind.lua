@@ -4,6 +4,22 @@ if (not detailsFramework or not DetailsFrameworkCanLoad) then
 	return
 end
 
+--[=[[
+	bugs:
+	-t verificar se esta mostrando o indicador de keybinds repetidas
+	-t fazer o sort de maneira que fique melhor
+	-t fazer um indicador dizendo que a keybind esta desabilitada por causa da load condition
+	-t fazer o debug do puf mostrar as keybinds (string)
+	- quando iniciar uma edição, fazer um indicador the diga que aquela linha esta esta sendo editada
+	- transferir o montagem do código seguro das keybinds no puf para o framework
+
+tried to edit a spell binding:
+2x Details/Libs/DF/keybind.lua:1080: attempt to index local 'actionId' (a number value)
+[string "@Details/Libs/DF/keybind.lua"]:1160: in function <Details/Libs/DF/keybind.lua:1143>
+[string "=[C]"]: in function `xpcall'
+[string "@Details/Libs/DF/fw.lua"]:4864: in function `CoreDispatch'
+[string "@Details/Libs/DF/button.lua"]:720: in function <Details/Libs/DF/button.lua:656>
+--]=]
 
 local _
 local IsShiftKeyDown = _G["IsShiftKeyDown"]
@@ -12,6 +28,51 @@ local IsAltKeyDown = _G["IsAltKeyDown"]
 local CreateFrame = _G["CreateFrame"]
 local GetSpellInfo = _G["GetSpellInfo"] or function(spellID) if not spellID then return nil end local si = C_Spell.GetSpellInfo(spellID) if si then return si.name, nil, si.iconID, si.castTime, si.minRange, si.maxRange, si.spellID, si.originalIconID end end
 local unpack = unpack ---@diagnostic disable-line
+
+---@alias actionidentifier string a string in the format of "spell-spellId" or "macro-macroName" or "system-target", etc, used to pass information about the action more easily
+
+---@class keybind_scroll_data : {key1:string, key2:any, key3:any, key4:string, key5:boolean, key6:number, key7:string}
+
+---@class df_keybind : table
+---@field name string
+---@field action string|number
+---@field keybind string
+---@field macro string
+---@field conditions table
+---@field icon any
+
+---@class df_editkeybindframe : frame
+---@field bIsEditing boolean
+---@field actionIdentifier actionidentifier
+---@field conditionsFailLoadReasonText fontstring
+---@field keybindTable df_keybind
+---@field nameEditBox df_textentry
+---@field iconPickerButton df_button
+---@field conditionsButton df_button
+---@field editMacroEditBox df_luaeditor
+---@field cancelButton df_button
+---@field saveButton df_button
+---@field deleteMacroButton df_button
+---@field Disable fun(self:df_editkeybindframe)
+---@field Enable fun(self:df_editkeybindframe)
+
+---@class df_selectkeybindbutton : button
+---@field actionIdentifier actionidentifier
+---@field keybindTable df_keybind
+---@field keybindScrollData keybind_scroll_data
+
+---@class df_keybindscrollline : frame, df_headerfunctions
+---@field bIsSeparator boolean
+---@field keybindScrollLine boolean
+---@field backgroundTexture texture
+---@field highlightTexture texture
+---@field separatorTitleText fontstring
+---@field spellIconTexture texture
+---@field actionNameFontString fontstring
+---@field setKeybindButton df_button
+---@field clearKeybindButton df_button
+---@field editKeybindSettingsButton df_button
+---@field SetAsSeparator function
 
 local keybindPrototype = {
 	name = "", --a name or alias to call this keybind
@@ -35,10 +96,65 @@ local defaultMouseKeybindsKV = {
 	["focus"] = defaultMouseKeybinds[3],
 }
 
+---@class df_keybindscroll : df_scrollbox
+---@field UpdateScroll fun(self:df_keybindscroll)
+
+---@class df_keybindframe : frame, df_optionsmixin
+---@field options table
+---@field data table
+---@field keybindData table
+---@field keybindScrollData keybind_scroll_data
+---@field Header df_headerframe
+---@field actionId number? the actionId is the spell Id or an actionId or a macro text
+---@field button button? the button which got clicked to start editing a keybind
+---@field bIsListening boolean if the frame is wayting the user to press a keybind (listening key inputs)
+---@field bIsKeybindFrame boolean
+---@field keybindScroll df_keybindscroll
+---@field keybindListener frame
+---@field editKeybindFrame df_editkeybindframe
+---@field callback function
+---@field ClearKeybind fun(self:button, buttonPresed:string, actionIdentifier:actionidentifier, keybindTable:any)
+---@field CreateKeybindScroll fun(self:df_keybindframe)
+---@field CreateKeybindListener fun(self:df_keybindframe)
+---@field CreateEditPanel fun(self:df_keybindframe)
+---@field CreateKeybindScrollLine fun(self:df_keybindframe, index:number)
+---@field DeleteMacro fun(self:df_keybindframe)
+---@field FindKeybindTable fun(self:df_keybindframe, keybindType:string, actionId:any, actionIdentifier:actionidentifier?) : df_keybind?, number?
+---@field GetEditPanel fun(self:df_keybindframe) : df_editkeybindframe
+---@field GetPressedModifiers fun() : string
+---@field GetListeningActionId fun(self:df_keybindframe) : number
+---@field GetListeningState fun(self:df_keybindframe) : boolean, any, button, keybind_scroll_data
+---@field GetKeybindData fun(self:df_keybindframe) : df_keybind[]
+---@field GetKeybindListener fun(self:df_keybindframe) : frame
+---@field GetKeybindScroll fun(self:df_keybindframe) : df_keybindscroll
+---@field GetKeybindCallback fun(self:df_keybindframe):function
+---@field GetKeybindModifiers fun(keybind:string) : string
+---@field GetKeybindTypeAndActionFromIdentifier fun(self:df_keybindframe, actionIdentifier:actionidentifier) : string, any
+---@field IsListening fun(self:df_keybindframe) : boolean
+---@field IsEditingKeybindSettings fun(self:df_keybindframe) : boolean, string, df_keybind
+---@field IsKeybindActionMacro fun(self:df_keybindframe, actionId:any) : boolean
+---@field CallKeybindChangeCallback fun(self:df_keybindframe, type:string, keybindTable:df_keybind?, keybindPressed:string?, removedIndex:number?, macroText:string?)
+---@field OnKeybindNameChange fun(self:df_keybindframe, name:string)
+---@field OnKeybindMacroChange fun(self:df_keybindframe, macroText:string)
+---@field OnKeybindIconChange fun(self:df_keybindframe, iconTexture:string)
+---@field OnUserClickedToChooseKeybind fun(self:df_keybindframe, button:button, actionIdentifier:actionidentifier, keybindTable:df_keybind|false)
+---@field OnUserPressedKeybind fun(self:df_keybindframe, key:string)
+---@field SaveKeybindToKeybindData fun(self:df_keybindframe, actionId:any, pressedKeybind:any, bJustCreated:boolean)
+---@field SetClearButtonsEnabled fun(self:df_keybindframe, enabled:boolean)
+---@field SetEditButtonsEnabled fun(self:df_keybindframe, enabled:boolean)
+---@field SetListeningState fun(self:df_keybindframe, value:boolean, actionIdentifier:actionidentifier?, button:button?, keybindScrollData:keybind_scroll_data?)
+---@field SetKeybindData fun(self:df_keybindframe, keybindData:table)
+---@field SetKeybindCallback fun(self:df_keybindframe, callback:function)
+---@field StartEditingKeybindSettings fun(self:frame, button:string, actionIdentifier:actionidentifier, keybindTable:df_keybind)
+---@field StopEditingKeybindSettings fun(self:df_keybindframe)
+---@field SwitchSpec fun(self:button, button:string, newSpecId:number)
+
 detailsFramework:NewColor("BLIZZ_OPTIONS_COLOR", 1, 0.8196, 0, 1)
 
 local DARK_BUTTON_TEMPLATE = detailsFramework:InstallTemplate("button", "DARK_BUTTON_TEMPLATE", {backdropcolor = {.1, .1, .1, .98}}, "OPTIONS_BUTTON_TEMPLATE")
 
+---only called from OnUserPressedKeybind() when the a keybindTable is not found for the action
+---@return df_keybind
 local createNewKeybindTable = function(name, keybind, macro, actionId, iconTexture)
 	---@type df_keybind
 	local newMacroTable = detailsFramework.table.copy({}, keybindPrototype)
@@ -50,6 +166,11 @@ local createNewKeybindTable = function(name, keybind, macro, actionId, iconTextu
 	return newMacroTable
 end
 
+---return a number representing the sort order of a spell
+---@param keybindData any
+---@param spellName string
+---@param bIsAvailable any
+---@return number
 local getSpellSortOrder = function(keybindData, spellName, bIsAvailable)
 	local sortScore = 0
 
@@ -173,17 +294,33 @@ detailsFramework.KeybindMixin = {
 	bIsListening = false,
 	CurrentKeybindEditingSet = {},
 
+	---and the player change spec, the list of spells will change, hence need to update the keybind list if the panel is open
+	--if isn't open, the keybinds will be updated when the panel is opened
     OnSpecChanged = function(self, button, newSpecId) --switch_spec
+        --quick hide and show as a feedback to the player that the spec was changed
+        --C_Timer.After (.04, function() EnemyGridOptionsPanelFrameKeybindScroill:Hide() end) --!need to defined the scroll frame
+        --C_Timer.After (.06, function() EnemyGridOptionsPanelFrameKeybindScroill:Show() end) --!need to defined the scroll frame
+        --EnemyGridOptionsPanelFrameKeybindScroill:UpdateScroll() --!need to defined the scroll frame
     end,
 
+	---return true if the keybindFrame is waiting for the player to press a keybind
+	---@param self df_keybindframe
+	---@return boolean bIsListening
 	IsListening = function(self)
 		return self.bIsListening
 	end,
 
+	---return the actionId which the frame is currently listening for a keybind
+	---@param self df_keybindframe
 	GetListeningActionId = function(self)
 		return self.actionId
 	end,
 
+	---set the keybindFrame to listen for a keybind
+	---@param self df_keybindframe
+	---@param value boolean
+	---@param actionId number?
+	---@param button button?
 	SetListeningState = function(self, value, actionId, button, keybindScrollData)
 		self.bIsListening = value
 		self.actionId = actionId
@@ -194,14 +331,26 @@ detailsFramework.KeybindMixin = {
 		self:SetEditButtonsEnabled(not value)
 	end,
 
+	---get the listening state
+	---@param self df_keybindframe
+	---@return boolean
+	---@return number
+	---@return button
+	---@return keybind_scroll_data
 	GetListeningState = function(self)
 		return self.bIsListening, self.actionId, self.button, self.keybindScrollData
 	end,
 
+	---return the frame which wait for keybinds
+	---@param self df_keybindframe
+	---@return frame
 	GetKeybindListener = function(self)
 		return self.keybindListener
 	end,
 
+	---get the scroll frame
+	---@param self df_keybindframe
+	---@return df_keybindscroll
 	GetKeybindScroll = function(self)
 		return self.keybindScroll
 	end,
@@ -220,6 +369,11 @@ detailsFramework.KeybindMixin = {
         keybindListener:Hide()
     end,
 
+	---callback from the clear button
+	---@param self button
+	---@param button any
+	---@param actionIdentifier string
+	---@param keybindTable any
 	ClearKeybind = function(self, button, actionIdentifier, keybindTable) --~clear
 		if (not keybindTable) then
 			return
@@ -280,6 +434,9 @@ detailsFramework.KeybindMixin = {
 		keybindScroll:UpdateScroll()
 	end,
 
+	---return a string with the modifiers of a keybind
+	---@param keybind string
+	---@return string
 	GetKeybindModifiers = function(keybind)
 		local modifier = ""
 		keybind = string.upper(keybind)
@@ -299,10 +456,17 @@ detailsFramework.KeybindMixin = {
 		return modifier
 	end,
 
+	---return a string with the modifiers of the key pressed by the player
+	---@return string
 	GetPressedModifiers = function()
 		return (IsShiftKeyDown() and "SHIFT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsAltKeyDown() and "ALT-" or "")
 	end,
 
+	---comment
+	---@param self df_keybindframe
+	---@param keybindTable df_keybind
+	---@param pressedKeybind any
+	---@param bKeybindJustCreated boolean
 	SaveKeybindToKeybindData = function(self, keybindTable, pressedKeybind, bKeybindJustCreated)
 		local keybindData = self:GetKeybindData() --from savedVariables
 
@@ -314,6 +478,12 @@ detailsFramework.KeybindMixin = {
 		keybindTable.keybind = pressedKeybind
 	end,
 
+	---return the keybindData table if exists
+	---@param self df_keybindframe
+	---@param keybindType string
+	---@param actionId any
+	---@param actionIdentifier actionidentifier?
+	---@return df_keybind?, number?
 	FindKeybindTable = function(self, keybindType, actionId, actionIdentifier)
 		local keybindData = self:GetKeybindData()
 
@@ -336,6 +506,11 @@ detailsFramework.KeybindMixin = {
 		end
 	end,
 
+	---comment
+	---@param self df_keybindframe
+	---@param actionIdentifier any
+	---@return string
+	---@return string|number
 	GetKeybindTypeAndActionFromIdentifier = function(self, actionIdentifier)
 		---@type string, string
 		local keybindType, actionId = actionIdentifier:match("([^%-]+)%-(.+)")
@@ -345,6 +520,9 @@ detailsFramework.KeybindMixin = {
 		return keybindType, actionId
 	end,
 
+	---when the user selected a keybind for an action, this function is called
+	---@param self df_keybindframe
+	---@param keyPressed any keyboard or mouse key to be used to perform the choosen action
 	OnUserPressedKeybind = function(self, keyPressed) --called from OnUserClickedToChooseKeybind and from OnKeyDown() script
 		--if the player presses a control key, ignore it
 		if (ignoredKeys[keyPressed]) then
@@ -413,6 +591,11 @@ detailsFramework.KeybindMixin = {
 		keybindScroll:UpdateScroll()
 	end,
 
+	---callback for when the user click in to define a keybind to an action
+	---@param self df_selectkeybindbutton
+	---@param button any
+	---@param actionIdentifier actionidentifier
+	---@param keybindTable df_keybindframe
 	OnUserClickedToChooseKeybind = function(self, button, actionIdentifier, keybindTable)
 		---@type df_keybindframe
 		local keyBindFrame = getMainFrame(self)
@@ -497,6 +680,9 @@ detailsFramework.KeybindMixin = {
 			end
 		end
 
+		--local bIsListening = keyBindFrame:GetListeningState()
+		--local bIsEditingKeybind = keyBindFrame:IsEditingKeybindSettings()
+
 		local lastKeybindActionType = ""
 
 		--refresh the scroll bar
@@ -515,7 +701,10 @@ detailsFramework.KeybindMixin = {
 					line:SetAsSeparator(true, iconTexture)
 				else
 					line:SetAsSeparator(false)
-
+					--if the keybindData doesn't exists, means the user did not set a keybind for this action yet
+					--in this case keybindData is a false boolean
+					--keydindText is the text showing which keyboard or mouse button need to be pressed to activate the action
+					--if the keybind isn't set, use an empty string
 					local keydindText = keybindTable and keybindTable.keybind or ""
 
 					keydindText = keydindText:gsub("type1", _G["LEFT_BUTTON_STRING"])
@@ -996,6 +1185,12 @@ detailsFramework.KeybindMixin = {
 		return self.callback
 	end,
 
+	---@param self df_keybindframe
+	---@param type string "modified", "removed", "conditions", "name"
+	---@param keybindTable df_keybind?
+	---@param keybindPressed string?
+	---@param removedIndex number?
+	---@param macroText string?
 	CallKeybindChangeCallback = function(self, type, keybindTable, keybindPressed, removedIndex, macroText)
 		local callbackFunc = self:GetKeybindCallback()
 		if (callbackFunc) then
@@ -1056,12 +1251,21 @@ detailsFramework.KeybindMixin = {
 		self:CallKeybindChangeCallback("icon", keybindTable)
 	end,
 
+	---return true if the user is editing a keybind
+	---@param self df_keybindframe
+	---@return boolean bIsEditing
+	---@return string actionIdentifier
+	---@return df_keybind keybindTable
 	IsEditingKeybindSettings = function(self)
 		local editFrame = self:GetEditPanel()
 		return editFrame.bIsEditing, editFrame.actionIdentifier, editFrame.keybindTable
 	end,
 
-
+	---start editing the keybind settings
+	---@param self frame
+	---@param button string
+	---@param actionIdentifier string
+	---@param keybindTable df_keybind
 	StartEditingKeybindSettings = function(self, button, actionIdentifier, keybindTable)
 		---@type df_keybindframe
 		local keyBindFrame = getMainFrame(self)
@@ -1288,6 +1492,11 @@ detailsFramework.KeybindMixin = {
 	end,
 }
 
+---@param parent frame
+---@param name string?
+---@param options table?
+---@param setKeybindCallback function?
+---@param keybindData table?
 function detailsFramework:CreateKeybindFrame(parent, name, options, setKeybindCallback, keybindData)
     ---@type df_keybindframe
     local keyBindFrame = CreateFrame("frame", name, parent, "BackdropTemplate")

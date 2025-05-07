@@ -1,7 +1,4 @@
+<!-- SplashScreen/Mixins directory manifest -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-  <Script file="Main.lua" />
-  <Script file="enUS.lua" />
-  <Script file="zhTW.lua" />
-  <Script file="zhCN.lua" />
--->
+  <Script file="Main.lua"/>
 </Ui>

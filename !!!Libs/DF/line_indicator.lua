@@ -6,6 +6,25 @@ end
 
 local _
 
+---@class df_lineindicator_data : table
+---@field value number
+---@field valueType "PERCENT"|"TIME"|"PIXELS"
+---@field width number
+---@field color number[]
+---@field alpha number
+---@field onClick fun(self:df_lineindicator_line)
+---@field onEnter fun(self:df_lineindicator_line)
+---@field onLeave fun(self:df_lineindicator_line)
+
+---@class df_lineindicator_line : button
+---@field xOffset number
+---@field left number
+---@field index number
+---@field data df_lineindicator_data
+---@field Texture texture
+
+---@param self df_lineindicator
+---@param indicator df_lineindicator_line
 local lineIndicator_GetValueForMoving = function(self, indicator, leftDiff)
 	local targetFrame = self:LineIndicatorGetTarget()
 	local data = indicator.data
@@ -43,6 +62,43 @@ local lineIndicator_GetValueForMoving = function(self, indicator, leftDiff)
 	end
 end
 
+---@class df_lineindicator : table, frame
+---@field lineIndicatorTotalTime number
+---@field lineIndicatorXOffset number
+---@field lineIndicators df_pool
+---@field lineIndicatorData table
+---@field lineIndicatorValueType string
+---@field lineIndicatorFrameTarget frame
+---@field lineIndicatorScale number
+---@field lineIndicatorLineHeight number
+---@field lineIndicatorLineWidth number
+---@field lineIndicatorPixelPerSecond number
+---@field lineIndicatorMouseEnabled boolean
+---@field lineIndicatorColor any
+---@field lineIndicatorValueFontString fontstring
+---@field LineIndicatorConstructor fun(self:df_lineindicator)
+---@field LineIndicatorSetTarget fun(self:df_lineindicator, frameTarget:frame)
+---@field LineIndicatorsReset fun(self:df_lineindicator)
+---@field LineIndicatorCreateLine fun(self:df_lineindicator, index:number):df_lineindicator_line
+---@field LineIndicatorGetLine fun(self:df_lineindicator):df_lineindicator_line
+---@field LineIndicatorSetElapsedTime fun(self:df_lineindicator, totalTime:number)
+---@field LineIndicatorSetLinePosition fun(self:df_lineindicator, line:df_lineindicator_line, value:number, valueType:string)
+---@field LineIndicatorSetValueType fun(self:df_lineindicator, valueType:"PERCENT"|"TIME"|"PIXELS")
+---@field LineIndicatorAddData fun(self:df_lineindicator, data:df_lineindicator_data)
+---@field LineIndicatorSetData fun(self:df_lineindicator, data:df_lineindicator_data[])
+---@field LineIndicatorRemoveData fun(self:df_lineindicator, dataId:number|df_lineindicator_data)
+---@field LineIndicatorAddLine fun(self:df_lineindicator, value:number, valueType:string) : df_lineindicator_line
+---@field LineIndicatorSetXOffset fun(self:df_lineindicator, xOffset:number)
+---@field LineIndicatorSetScale fun(self:df_lineindicator, scale:number)
+---@field LineIndicatorRefresh fun(self:df_lineindicator)
+---@field LineIndicatorSetAllLinesWidth fun(self:df_lineindicator, width:number)
+---@field LineIndicatorSetAllLinesHeight fun(self:df_lineindicator, height:number) set the height of all lines
+---@field LineIndicatorSetAllLinesColor fun(self:df_lineindicator, color:any, g:number?, b:number?)
+---@field LineIndicatorSetLineWidth fun(self:df_lineindicator, dataId:number|df_lineindicator_data, newWidth:number)
+---@field LineIndicatorSetLineColor fun(self:df_lineindicator, dataId:number|df_lineindicator_data, color:any, g:number?, b:number?)
+---@field LineIndicatorSetLineAlpha fun(self:df_lineindicator, dataId:number|df_lineindicator_data, alpha:number)
+---@field LineIndicatorGetTarget fun(self:df_lineindicator):frame
+---@field LineIndicatorSetPixelsPerSecond fun(self:df_lineindicator, pixelsPerSecond:number)
 detailsFramework.LineIndicatorMixin = {
 	LineIndicatorConstructor = function(self)
 		self.lineIndicatorTotalTime = 0
@@ -160,6 +216,21 @@ detailsFramework.LineIndicatorMixin = {
 
 			indicator:SetScript("OnUpdate", nil)
 			indicator:StopMovingOrSizing()
+
+			--[=[ not over engineering this for now
+			--need to auto scroll the horizontal scroll frame if the indicator is moved
+			--get the amount of width that the horizontal scroll frame has scrolled
+			local horizontalScrolled = 0
+			if (self.GetHorizontalScrolledWidth) then
+				horizontalScrolled = self:GetHorizontalScrolledWidth() or 0
+			end
+
+			--add the amount of width that the horizontal scroll frame has scrolled to the indicator left position
+			if (horizontalScrolled ~= 0) then
+				local diff = indicator.left + horizontalScrolled
+				local value = lineIndicator_GetValueForMoving(self, indicator, diff)
+			end
+			--]=]
 
 			self:LineIndicatorRefresh()
 		end)

@@ -1,7 +1,7 @@
 ---@class BFC
 local BFC = select(2, ...)
 BFC.name = "BFCraftsman"
-BFC.channelName = "BFCraftsman"
+BFC.channelName = "BFChannel"
 BFC.channelID = 0
 BFC.minVersion = 7
 
@@ -50,9 +50,38 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
                     tagline = "",
                     craftingFee = nil,
                     characters = {
+                        -- {
+                        --     name = (string),
+                        --     class = (string),
+                        --     prof1 = {
+                        --         enabled = (boolean),
+                        --         id = (number),
+                        --         lastScanned = (number),
+                        --         recipes = {},
+                        --         allRecipesLearned = false,
+                        --     },
+                        --     prof2 = {...},
+                        -- },
                     },
                 },
                 list = {
+                    -- [id] = {
+                    --     name = (string),
+                    --     class = (string),
+                    --     tagline = (string),
+                    --     craftingFee = (number),
+                    --     recipes = {
+                    --         [recipeID] = {
+                    --             {name, class},
+                    --         },
+                    --     },
+                    --     professions = {
+                    --         [skillLineID] = {
+                    --             {name, class},
+                    --         },
+                    --     },
+                    --     lastUpdate = (number),
+                    -- }
                 },
                 favorite = {},
                 blacklist = {},
@@ -133,6 +162,18 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             })
         end
 
+        -- hooksecurefunc(Professions, "CreateNewOrderInfo", function(...)
+        --     print(...)
+        -- end)
+
+        -- hooksecurefunc(ProfessionsCustomerOrdersFrame.Form, "Init", function(_, order)
+        --     -- texplore(order)
+        --     local recipeID = order.spellID
+        --     -- texplore(C_TradeSkillUI.GetRecipeInfo(recipeID))
+        --     texplore(C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID))
+        -- end)
+
+        -- prepare order info
         hooksecurefunc(ProfessionsCustomerOrdersFrame.Form, "InitSchematic", BFC.HandleOrderData)
 
     elseif addon == "Blizzard_Professions" then
@@ -163,15 +204,7 @@ BFC:RegisterEvent("ADDON_LOADED", function(_, _, addon)
 end)
 
 local BNGetInfo = BNGetInfo
-local ChatFrame_RemoveChannel = ChatFrame_RemoveChannel
 BFC:RegisterEvent("PLAYER_LOGIN", function()
-    -- disable channel message
-    for i = 1, 10 do
-        if _G["ChatFrame" .. i] then
-            ChatFrame_RemoveChannel(_G["ChatFrame" .. i], BFC.channelName)
-        end
-    end
-
     -- prepare
     local bTag = select(2, BNGetInfo())
     if bTag then
@@ -197,39 +230,24 @@ BFC:RegisterEvent("PLAYER_LOGIN", function()
     end
 end)
 
-local GetChannelName = GetChannelName
-local JoinTemporaryChannel = JoinTemporaryChannel
-local versionBroadcasted
 local function PLAYER_ENTERING_WORLD()
-    BFC.channelID = GetChannelName(BFC.channelName)
-    -- print("BFC channelID: " .. tostring(BFC.channelID))
-    if BFC.channelID == 0 then
-        JoinTemporaryChannel(BFC.channelName)
-        C_Timer.After(5, PLAYER_ENTERING_WORLD)
-    else
-        if not versionBroadcasted then
-            BFC.BroadcastVersion()
-            versionBroadcasted = true
-        end
+    if BFC.channelID ~= 0 then
         BFC.UpdateInstanceStatus()
     end
 end
-BFC:RegisterEvent("PLAYER_ENTERING_WORLD", AF.GetDelayedInvoker(10, PLAYER_ENTERING_WORLD))
+BFC:RegisterEvent("PLAYER_ENTERING_WORLD", AF.GetDelayedInvoker(5, PLAYER_ENTERING_WORLD))
 
 ---------------------------------------------------------------------
--- disable ChatConfigFrame interaction
+-- channel
 ---------------------------------------------------------------------
-hooksecurefunc("ChatConfig_CreateCheckboxes", function(frame, checkBoxTable, checkBoxTemplate, title)
-    local name = frame:GetName()
-    if name == "ChatConfigChannelSettingsLeft" then
-        for i = 1, #checkBoxTable do
-            local checkBox = _G[name .. "Checkbox" .. i]
-            if checkBoxTable[i].channelName == BFC.channelName then
-                AF.ShowMask(checkBox, L["Disabled by BFCraftsman"])
-            else
-                AF.HideMask(checkBox)
-            end
-        end
+AF.UnregisterChannel("BFCraftsman") -- leave old channel
+AF.RegisterTemporaryChannel(BFC.channelName)
+AF.BlockChatConfigFrameInteractionForChannel(BFC.channelName)
+AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
+    if channelName == BFC.channelName then
+        BFC.channelID = channelID
+        BFC.BroadcastVersion()
+        BFC.UpdateInstanceStatus()
     end
 end)
 
@@ -250,6 +268,29 @@ SlashCmdList["BFCRAFTSMAN"] = function(msg)
     elseif msg == "clear blacklist" then
         wipe(BFC_DB.blacklist)
         BFC.UpdateList()
+
+    --[==[@debug@
+    elseif msg == "test" then
+        local validSkillLine = {164, 165, 171, 197, 202, 333, 773, 755}
+        for i = 1, 30 do
+            local class = AF.GetClassFile(random(1, 13))
+
+            BFC_DB.list["Player" .. i] = {
+               name = "Player" .. i,
+               class = class,
+               tagline = "This is a tagline " .. i,
+               craftingFee = random(1000, 10000),
+               lastUpdate = time() - random(1, 10000),
+               recipes = {},
+               professions = {},
+            }
+
+            for j = 1, random(1, 2) do
+                BFC_DB.list["Player" .. i]["professions"][validSkillLine[random(1, 8)]] = {{"Player" .. i, class}}
+            end
+        end
+        BFC.UpdateList()
+    --@end-debug@]==]
 
     else
         BFC.ToggleMainFrame()

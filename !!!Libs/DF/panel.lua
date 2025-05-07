@@ -65,6 +65,24 @@ end
 local PanelMetaFunctions = _G[detailsFramework.GlobalWidgetControlNames["panel"]]
 detailsFramework:Mixin(PanelMetaFunctions, detailsFramework.ScriptHookMixin)
 
+--default options for the frame layout
+---@class df_framelayout_options : table
+---@field amount_per_line number? 4
+---@field start_x number? 2
+---@field start_y number? -2
+---@field is_vertical boolean? true if vertical, false if horizontal
+---@field grow_right boolean? true to grow right, false to grow left
+---@field grow_down boolean? true to grow down, false to grow up
+---@field anchor_to_child boolean? true to anchor to the previous frame instead of coordinate
+---@field anchor_point df_framelayout_point? "topleft"
+---@field anchor_relative df_framelayout_point? "topleft"
+---@field offset_x number? 100
+---@field offset_y number? 20
+---@field width number? 0
+---@field min_width number? 0
+---@field height number? 0
+---@field break_if_hidden boolean? true to stop if encounters a hidden frame
+---@field use__width boolean? if true it'll use the __width from the widget as the offset_x
 
 local default_framelayout_options = {
 	amount_per_line = 4,
@@ -85,6 +103,18 @@ local default_framelayout_options = {
 	break_if_hidden = true, --stop if encounters a hidden frame
 }
 
+---@alias df_framelayout_point
+---| "top"
+---| "bottom"
+---| "left"
+---| "right"
+
+---@class df_framelayout : table
+---@field AnchorTo fun(self:uiobject, anchor:uiobject, point:df_framelayout_point, x:number?, y:number?)
+---@field ArrangeFrames fun(self:uiobject, frameList:table<uiobject>[], options:df_framelayout_options?)
+
+
+--mixin for frame layout
 detailsFramework.LayoutFrame = {
 	AnchorTo = function(self, anchor, point, x, y)
 		if (point == "top") then
@@ -2015,9 +2045,13 @@ local SimplePanel_frame_backdrop = {edgeFile = [[Interface\Buttons\WHITE8X8]], e
 local SimplePanel_frame_backdrop_color = {0, 0, 0, 0.9}
 local SimplePanel_frame_backdrop_border_color = {0, 0, 0, 1}
 
+--with_label was making the frame stay in place while its parent moves
+--the slider was anchoring to with_label and here here were anchoring the slider again
+---@class df_scalebar : slider
+---@field thumb texture
 function detailsFramework:CreateScaleBar(frame, config, bNoRightClick) --~scale
 	---@type df_scalebar
-	local scaleBar, text = detailsFramework:CreateSlider(frame, 120, 14, 0.6, 1.6, 0.1, config.scale, true, "ScaleBar", nil, "Scale:", detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE"), detailsFramework:GetTemplate("font", "ORANGE_FONT_TEMPLATE"))
+	local scaleBar, text = detailsFramework:CreateSlider(frame, 120, 14, 0.6, 1.6, 0.1, config.scale, true, "ScaleBar", nil, "缩放:", detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE"), detailsFramework:GetTemplate("font", "ORANGE_FONT_TEMPLATE"))--lnui
 	scaleBar.thumb:SetWidth(24)
 	scaleBar:SetValueStep(0.05)
 	scaleBar:SetObeyStepOnDrag(true)
@@ -2109,6 +2143,31 @@ end
 
 local no_options = {}
 
+---create a simple panel with a title bar, a close button and a background
+---already has onmousedown and onmouseup scripts to make it movable
+---the panelOptions table can be used to set some options:
+---NoScripts = false, --if true, won't set OnMouseDown and OnMouseUp (won't be movable)
+---NoTUISpecialFrame = false, --if true, won't add the frame to 'UISpecialFrames'
+---DontRightClickClose = false, --if true, won't make the frame close when clicked with the right mouse button
+---UseScaleBar = false, --if true, will create a scale bar in the top left corner (require a table on 'db' to save the scale)
+---UseStatusBar = false, --if true, creates a status bar at the bottom of the frame (frame.StatusBar)
+---NoCloseButton = false, --if true, won't show the close button
+---NoTitleBar = false, --if true, don't create the title bar
+---RoundedCorners = false, --use rounded corners if true
+---@class simplepanel : frame
+---@field TitleBar frame
+---@field Title fontstring
+---@field Close button
+---@field SetTitle fun(self: simplepanel, title: string)
+
+---@param parent frame the parent frame
+---@param width number? the width of the panel
+---@param height number? the height of the panel
+---@param title string? a string to show in the title bar
+---@param frameName string? the name of the frame
+---@param panelOptions table? a table with options described above
+---@param savedVariableTable table? a table to save the scale of the panel
+---@return simplepanel
 function detailsFramework:CreateSimplePanel(parent, width, height, title, frameName, panelOptions, savedVariableTable)
 	--create a saved variable table if the savedVariableTable has been not passed within the function call
 	if (savedVariableTable and frameName and not savedVariableTable[frameName]) then
@@ -2440,6 +2499,13 @@ function detailsFramework:HidePromptPanel(promptName)
 	end
 end
 
+---show a prompt to the player with a question (message) and two buttons "yes" and "no"
+---@param message string the question to show to the player
+---@param trueCallback function if the player clicks on "yes"
+---@param falseCallback function if the player clicks on "no"
+---@param dontOverride boolean|nil if true, won't show another prompt if theres already a shown prompt
+---@param width number|nil width of the prompt frame, if ommited, will use the default width 400
+---@param promptName string|nil set a name to the prompt, used on HidePromptPanel(promptName)
 function detailsFramework:ShowPromptPanel(message, trueCallback, falseCallback, dontOverride, width, promptName)
 	if (not DetailsFrameworkPromptSimple) then
 		local promptFrame = CreateFrame("frame", "DetailsFrameworkPromptSimple", UIParent, "BackdropTemplate")
@@ -3793,6 +3859,44 @@ function detailsFramework:CreateSimpleListBox(parent, name, title, emptyText, li
 	return scroll
 end
 
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- ~scrollbox
+
+---@class df_scrollbox : scrollframe, df_sortmixin, df_scrollboxmixin
+---@field data table
+---@field Header df_headerframe?
+---@field LineAmount number
+---@field LineHeight number
+---@field IsFauxScroll boolean?
+---@field HideScrollBar boolean?
+---@field Frames frame[]
+---@field ReajustNumFrames boolean?
+---@field DontHideChildrenOnPreRefresh boolean
+---@field refresh_func fun(self:df_scrollbox, data:table, offset:number, numlines:number)
+---@field Refresh fun(self:df_scrollbox)
+---@field CreateLineFunc fun(self:df_scrollbox, index:number)?
+---@field CreateLine fun(self:df_scrollbox, func:function)
+---@field SetData fun(self:df_scrollbox, data:table)
+---@field GetData fun(self:df_scrollbox): table
+---@field OnSetData fun(self:df_scrollbox, data:table)? if exists, this function is called after the SetData with the same parameters
+---@field ScrollBar statusbar
+---@field RefreshMe fun(...:any) virtual, implement if the data need to be manipulated, must call :SetData() and :Refresh()
+
+---create a scrollbox with the methods :Refresh() :SetData() :CreateLine()
+---@param parent table
+---@param name string
+---@param refreshFunc function
+---@param data table
+---@param width number
+---@param height number
+---@param lineAmount number
+---@param lineHeight number
+---@param createLineFunc function?
+---@param autoAmount boolean?
+---@param noScroll boolean?
+---@param noBackdrop boolean?
+---@return df_scrollbox
 function detailsFramework:CreateScrollBox(parent, name, refreshFunc, data, width, height, lineAmount, lineHeight, createLineFunc, autoAmount, noScroll, noBackdrop)
 	--create the scrollframe, it is the base of the scrollbox
 	---@type df_scrollbox
@@ -3825,6 +3929,20 @@ function detailsFramework:CreateScrollBox(parent, name, refreshFunc, data, width
 	return scroll
 end
 
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- ~resizers
+
+--these options are copied to the object with object:BuildOptionsTable()
+---@class df_resizergrip_options
+---@field width number?
+---@field height number?
+---@field use_default_scripts boolean?
+---@field should_mirror_left_texture boolean?
+---@field normal_texture string|number?
+---@field highlight_texture string|number?
+---@field pushed_texture string|number?
+
 local rezieGripOptions = {
 	width = 32,
 	height = 32,
@@ -3835,6 +3953,15 @@ local rezieGripOptions = {
 	pushed_texture = [[Interface\CHATFRAME\UI-ChatIM-SizeGrabber-Down]],
 }
 
+---@class df_resizergrip : button, df_optionsmixin
+---@field options df_resizergrip_options
+
+---create the two resize grips for a frame, one in the bottom left and another in the bottom right
+---@param parent frame
+---@param options df_resizergrip_options?
+---@param leftResizerName string|nil
+---@param rightResizerName string|nil
+---@return frame, frame
 function detailsFramework:CreateResizeGrips(parent, options, leftResizerName, rightResizerName)
 	local parentName = parent:GetName()
 
@@ -3889,6 +4016,17 @@ function detailsFramework:CreateResizeGrips(parent, options, leftResizerName, ri
 	return leftResizer, rightResizer
 end
 
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- ~standard backdrop
+---this is the standard backdrop for detailsframework, it's a dark-ish color semi transparent with a thin opaque black border
+---for the background it uses UI-Tooltip-Background with detailsFramework:GetDefaultBackdropColor() color
+---for the border it uses Interface\Buttons\WHITE8X8
+---also creates an additional texture frame.__background = texture with the same setting of the backdrop background
+---@param self table
+---@param frame frame
+---@param bUseSolidColor boolean?
+---@param alphaScale number?
 function detailsFramework:ApplyStandardBackdrop(frame, bUseSolidColor, alphaScale)
 	alphaScale = alphaScale or 0.95
 
@@ -3919,6 +4057,36 @@ function detailsFramework:ApplyStandardBackdrop(frame, bUseSolidColor, alphaScal
 	frame.__background:SetAlpha(alpha * alphaScale)
 end
 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---boss selector
+
+---@class df_bossscrollselector : df_scrollbox
+---@field options df_bossscrollselector_options
+---@field callback function
+---@field callback_args any[]
+---@field SetCallback fun(self:df_bossscrollselector, callback:function, ...)
+
+---@class df_bossscrollselector_options : table
+---@field width number
+---@field height number
+---@field line_height number
+---@field line_amount number
+---@field show_icon boolean
+---@field show_name boolean
+---@field name_size number
+---@field name_color any
+---@field icon_coords table
+---@field icon_size table
+
+---@class df_bossscrollselector_line : button
+---@field index number
+---@field bossId number
+---@field bossIcon texture
+---@field bossName fontstring
+---@field bossRaidName fontstring
+---@field selectedInidicator texture
+
+---@type df_bossscrollselector_options
 local bossSelectorDefaultOptions = {
 	width = 200,
 	height = 400,
@@ -3933,7 +4101,9 @@ local bossSelectorDefaultOptions = {
 }
 
 detailsFramework.BossScrollSelectorMixin = {
-
+	---@param self df_bossscrollselector
+	---@param index number
+	---@return frame
 	CreateLine = function(self, index)
 		---@type df_bossscrollselector_line
 		local line = CreateFrame("button", "$parentLine" .. index, self, "BackdropTemplate")
@@ -3977,6 +4147,10 @@ detailsFramework.BossScrollSelectorMixin = {
 		return line
 	end,
 
+	---@param self df_bossscrollselector
+	---@param data df_encounterinfo[]
+	---@param offset number
+	---@param totalLines number
 	Refresh = function(self, data, offset, totalLines)
 		--update boss scroll
 		for i = 1, totalLines do
@@ -4034,6 +4208,14 @@ detailsFramework.BossScrollSelectorMixin = {
 	end
 }
 
+---create a scrollbox with a list of bosses from an instance
+---@param instanceId any accept instanceId, ejInstanceId or instanceName
+---@param parent uiobject
+---@param name string|nil
+---@param options df_bossscrollselector_options?
+---@param callback function? the function to call when a boss is clicked
+---@param ... any additional arguments to pass to the callback
+---@return df_bossscrollselector
 function detailsFramework:CreateBossScrollSelectorForInstance(instanceId, parent, name, options, callback, ...)
 	local refreshFunc = detailsFramework.BossScrollSelectorMixin.Refresh
 	local createLineFunc = detailsFramework.BossScrollSelectorMixin.CreateLine
@@ -4092,6 +4274,16 @@ detailsFramework.TitleFunctions = {
 	end
 }
 
+---@class df_titlebar : frame
+---@field TitleBar frame
+---@field TitleLabel fontstring
+---@field CloseButton button
+---@field SetTitle fun(self:df_titlebar, titleText:string, titleColor:any, font:string, size:number)
+
+---create a title bar with a font string in the center and a close button in the right side
+---@param parent frame
+---@param titleText string
+---@return df_titlebar
 function detailsFramework:CreateTitleBar(parent, titleText)
 	local titleBar = CreateFrame("frame", parent:GetName() and parent:GetName() .. "TitleBar" or nil, parent, "BackdropTemplate")
 	titleBar:SetPoint("topleft", parent, "topleft", 2, -3)
@@ -4151,6 +4343,34 @@ local default_radiogroup_options = {
 	text_size = 10,
 	text_outline = "NONE",
 }
+
+---@class df_radiogroup_checkbox : df_checkbox
+---@field Label df_label
+---@field Icon texture
+---@field _optionid number
+---@field _set function
+---@field _callback function
+---@field _param any
+---@field __width number
+---@field __height number
+
+---@class df_radiogroupmixin : table
+---@field allCheckBoxes df_radiogroup_checkbox[]
+---@field SetFadeState fun(self:df_checkboxgroup, state:boolean)
+---@field Disable fun(self:df_checkboxgroup)
+---@field Enable fun(self:df_checkboxgroup)
+---@field DeselectAll fun(self:df_checkboxgroup)
+---@field Select fun(self:df_checkboxgroup, checkboxId:number)
+---@field GetSelected fun(self:df_checkboxgroup):number
+---@field FadeIn fun(self:df_checkboxgroup)
+---@field FadeOut fun(self:df_checkboxgroup)
+---@field GetAllCheckboxes fun(self:df_checkboxgroup):df_radiogroup_checkbox[]
+---@field ExecuteOnAllCheckboxes fun(self:df_checkboxgroup, func:function) fun(radioGroup, checkbox, param, optionId)
+---@field GetCheckbox fun(self:df_checkboxgroup, checkboxId:number):df_radiogroup_checkbox
+---@field CreateCheckbox fun(self:df_checkboxgroup):df_radiogroup_checkbox
+---@field ResetAllCheckboxes fun(self:df_checkboxgroup)
+---@field RadioOnClick fun(checkbox:df_radiogroup_checkbox, fixedParam:any, value:boolean)
+---@field RefreshCheckbox fun(self:df_checkboxgroup, checkbox:df_radiogroup_checkbox, optionTable:table, optionId:number)
 
 local radio_checkbox_onclick_extraspace = function(self)
 	self:GetParent():GetObject():OnSwitch(self:GetParent():GetObject()._param, not self:GetParent():GetObject():GetValue()) --as the parent of self is a Switch object from DetailsFramework, it need to run :GetObject() to get the capsule object
@@ -4436,6 +4656,42 @@ detailsFramework.RadioGroupCoreFunctions = {
 	end,
 }
 
+---@class df_radiooptions : table
+---@field name string|table? can be a regular string or a locTable
+---@field get fun()?
+---@field set fun(self:df_radiooptions, param, value)?
+---@field param any?
+---@field texture string?
+---@field texcoord table?
+---@field mask any?
+---@field width number?
+---@field height number?
+---@field text_size number?
+---@field callback fun()?
+---@field backdrop table?
+---@field backdrop_color table?
+---@field backdrop_border_color table?
+---@field checkbox_template string?
+---@field on_click_option fun(self:df_checkboxgroup, checkbox:df_radiogroup_checkbox, param:any, optionId:number)?
+---@field on_create_checkbox fun(self:df_checkboxgroup, checkbox:df_radiogroup_checkbox)?
+
+--[=[
+	radionOptions: an index table with options for the radio group {name = "", set = func (self, param, value), param = value, get = func, texture = "", texcoord = {}}
+		set function receives as self the checkbox, use :GetParent() to get the radion group frame
+		if get function return nil or false the checkbox isn't checked
+	name: the name of the frame
+	options: override options for default_radiogroup_options table
+	anchorOptions: override options for default_framelayout_options table
+--]=]
+
+---@class df_checkboxgroup : frame, df_optionsmixin, df_radiogroupmixin, df_framelayout
+
+---@param parent frame
+---@param radioOptions table
+---@param name string?
+---@param options table?
+---@param anchorOptions table?
+---@return df_checkboxgroup
 function detailsFramework:CreateCheckboxGroup(parent, radioOptions, name, options, anchorOptions)
 	local newCheckboxGroup = CreateFrame("frame", name, parent, "BackdropTemplate")
 
@@ -4614,6 +4870,13 @@ local default_datascroll_options = {
 	data = {},
 }
 
+--[=[
+	Create a scroll frame to show text in an organized way
+	Functions in the options table can be overritten to customize the layout
+	@parent = the parent of the frame
+	@name = the frame name to use in the CreateFrame call
+	@options = options table to override default values from the table above
+--]=]
 function detailsFramework:CreateDataScrollFrame (parent, name, options)
 	--call the mixin with a dummy table to built the default options before the frame creation
 	--this is done because CreateScrollBox needs parameters at creation time
@@ -4662,6 +4925,11 @@ detailsFramework.NewsFrameFunctions = {
 
 }
 
+--[=[
+	Get the amount of news that the player didn't see yet
+	@newsTable = an indexed table of tables
+	@lastNewsTime = last time the player opened the news window
+--]=]
 function detailsFramework:GetNumNews (newsTable, lastNewsTime)
 	local now = time()
 	local nonReadNews = 0
@@ -4675,6 +4943,14 @@ function detailsFramework:GetNumNews (newsTable, lastNewsTime)
 	return nonReadNews
 end
 
+--[=[
+	Creates a panel with a scroll to show texts organized in separated lines
+	@parent =  the parent of the frame
+	@name = the frame name to use in the CreateFrame call
+	@options = options table to override default values from the table above
+	@newsTable = an indexed table of tables
+	@db = (optional) an empty table from the addon database to store the position of the frame between game sessions
+--]=]
 function detailsFramework:CreateNewsFrame (parent, name, options, newsTable, db)
 
 	local f = detailsFramework:CreateSimplePanel(parent, 400, 700, options and options.title or default_newsframe_options.title, name, {UseScaleBar = db and true}, db)
@@ -4711,6 +4987,20 @@ function detailsFramework:CreateNewsFrame (parent, name, options, newsTable, db)
 
 	return f
 end
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--statusbar info
+
+--[[
+	authorTable = {
+		{
+			authorName = "author name 1",
+			link = "twitter.com/author1Handle",
+		}
+	}
+]]
 
 function detailsFramework:BuildStatusbarAuthorInfo(f, addonBy, authorsNameString)
 	local authorName = detailsFramework:CreateLabel(f, "" .. (addonBy or "An addon by ") .. "|cFFFFFFFF" .. (authorsNameString or "Terciob") .. "|r")
@@ -4769,6 +5059,17 @@ function detailsFramework:CreateStatusBar(f, options)
 
 	return statusBar
 end
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--border frame
+
+--[=[
+	DF:CreateBorderFrame (parent, name)
+	creates a frame with 4 child textures attached to each one of the 4 sides of a frame
+	@parent = parent frame to pass to CreateFrame function
+	@name = name of the frame, if omitted a random name is created
+--]=]
 
 detailsFramework.BorderFunctions = {
 	SetBorderColor = function(self, r, g, b, a)
@@ -4911,6 +5212,17 @@ function detailsFramework:ShowErrorMessage (errorMessage, titleText)
 	detailsFramework.ErrorMessagePanel.FlashAnimation:Play()
 end
 
+--[[
+	DF:SetPointOffsets(frame, xOffset, yOffset)
+
+	Set an offset into the already existing offset of the frame
+	If passed xOffset:1 and yOffset:1 and the frame has 1 -1,  the new offset will be 2 -2
+	This function is great to create a 1 knob for distance
+
+	@frame: a frame to have the offsets changed
+	@xOffset: the amount to apply into the x offset
+	@yOffset: the amount to apply into the y offset
+--]]
 function detailsFramework:SetPointOffsets(frame, xOffset, yOffset)
 	for i = 1, frame:GetNumPoints() do
 		local anchor1, anchorTo, anchor2, x, y = frame:GetPoint(i)
@@ -5053,6 +5365,12 @@ local listbox_options = {
 	line_backdrop_border_color = {0, 0, 0, .5},
 }
 
+--@parent: parent frame
+--@name: name of the frame to be created
+--@data: table with current data to fill the column, this table are also used for values changed or added
+--@options: table with options to overwrite the default setting from 'listbox_options'
+--@header: a table to create a header widget
+--@header_options: a table with options to overwrite the default header options
 function detailsFramework:CreateListBox(parent, name, data, options, headerTable, headerOptions)
 
 	options = options or {}
@@ -5143,3 +5461,109 @@ function detailsFramework:CreateListBox(parent, name, data, options, headerTable
 
 	return frameCanvas
 end
+
+--[=[ -- test case
+
+    local pframe = ListBoxTest or CreateFrame("frame", "ListBoxTest", UIParent)
+    pframe:SetSize(900, 700)
+    pframe:SetPoint("left")
+
+    local data = {{254154, "spell name 1", 45}, {299154, "spell name 2", 05}, {354154, "spell name 3", 99}}
+    local headerTable = {
+        {text = "spell id", width = 120},
+        {text = "spell name", width = 180},
+        {text = "number", width = 90},
+    }
+
+    local listbox = DetailsFramework:CreateListBox(pframe, "$parentlistbox", data, nil, headerTable, nil)
+    listbox:SetPoint("topleft", pframe, "topleft", 10, -10)
+
+--]=]
+
+--[=[
+
+--show data panel
+function detailsFramework:ShowData(data)
+	if (not DetailsFrameworkDataPanel) then
+		local mainFrame = detailsFramework:CreateSimplePanel(UIParent, 800, 600, "Show Data", "DetailsFrameworkShowDataPanel")
+		mainFrame:SetPoint("center", UIParent, "center", 0, 0)
+
+		--header
+		local headerTable = {
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+			{text = "", width = 75},
+		}
+		local headerOptions = {
+			padding = 2,
+		}
+
+		mainFrame.Header = DF:CreateHeader(mainFrame, headerTable, headerOptions)
+		mainFrame.Header:SetPoint("topleft", mainFrame, "topleft", 5, headerY)
+
+		local refreshFunc = function(self, data, offset, totalLines) --~refresh
+			local ToK = Details:GetCurrentToKFunction()
+
+			for i = 1, totalLines do
+				local index = i + offset
+				local thisData = data[index]
+				if (thisData) then
+					local line = self:GetLine(i)
+				end
+			end
+		end
+
+		local createLineFunc = function(self, index)
+			local line = CreateFrame("button", "$parentLine" .. index, self,"BackdropTemplate")
+			line:SetPoint("topleft", self, "topleft", 1, -((index-1)*(scroll_line_height+1)) - 1)
+			line:SetSize(scroll_width - 2, scroll_line_height)
+
+			line:SetBackdrop({bgFile = [[Interface\Tooltips\UI-Tooltip-Background]], tileSize = 64, tile = true})
+			line:SetBackdropColor(unpack(backdrop_color))
+			-- ~createline --~line
+			DF:Mixin(line, DF.HeaderFunctions)
+
+			--columns
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+			local column1 = DF:CreateTextEntry(line, function()end, DetailsScrollDamage.Header:GetColumnWidth(2), scroll_line_height, _, _, _, dropdownTemplate)
+
+			line:AddFrameToHeaderAlignment(icon)
+			line:AddFrameToHeaderAlignment(spellNameText)
+			line:AddFrameToHeaderAlignment(damageText)
+			line:AddFrameToHeaderAlignment(timeText)
+			line:AddFrameToHeaderAlignment(spellIDText)
+
+			line:AlignWithHeader(DetailsScrollDamage.Header, "left")
+
+			line.Icon = icon
+			line.IconFrame = iconFrame
+			line.DamageText = damageText
+			line.TimeText = timeText
+			line.SpellIDText = spellIDText
+			line.SpellNameText = spellNameText
+
+			return line
+		end
+	end
+
+	local dataPanel = DetailsFrameworkDataPanel
+	local scrollBox = dataPanel.ScrollBox
+	scrollBox:SetData(data)
+	scrollBox:Refresh()
+
+end
+
+--]=]

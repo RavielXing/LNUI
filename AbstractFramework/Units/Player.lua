@@ -1,4 +1,3 @@
----@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local UnitName = UnitName
@@ -14,9 +13,6 @@ local GetAutoCompleteRealms = GetAutoCompleteRealms
 local GetSpecialization = GetSpecialization
 local GetSpecializationInfo = GetSpecializationInfo
 
----------------------------------------------------------------------
--- player info
----------------------------------------------------------------------
 AF.player = {}
 
 local playerInfoHandler = AF.CreateSimpleEventHandler("PLAYER_LOGIN")
@@ -37,7 +33,6 @@ function playerInfoHandler:PLAYER_LOGIN()
         playerInfoHandler:ACTIVE_TALENT_GROUP_CHANGED()
     end
 
-    -- connected realms
     AF.connectedRealms = AF.TransposeTable(GetAutoCompleteRealms())
     AF.connectedRealms[AF.player.normalizedRealm] = true
 end

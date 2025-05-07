@@ -6,6 +6,63 @@ end
 
 local defaultCreatureIconCoords = {0, 1, 0, 0.95}
 
+---@class df_encounterinfo : table
+---@field name string
+---@field mapId number
+---@field instanceId number
+---@field dungeonEncounterId number
+---@field journalEncounterId number
+---@field journalInstanceId number
+---@field creatureName string
+---@field creatureIcon string
+---@field creatureIconCoords table<number, number, number, number>
+---@field creatureId number
+---@field creatureDisplayId number
+---@field creatureUIModelSceneId number
+
+---@class df_instanceinfo : table
+---@field name string
+---@field bgImage string
+---@field mapId number
+---@field instanceId number
+---@field journalInstanceId number
+---@field isRaid boolean
+---@field encountersArray df_encounterinfo[]
+---@field encountersByName table<string, df_encounterinfo>
+---@field encountersByDungeonEncounterId table<number, df_encounterinfo>
+---@field encountersByJournalEncounterId table<number, df_encounterinfo>
+---@field icon string
+---@field iconSize table<number, number>
+---@field iconCoords table<number, number, number, number>
+---@field iconLore string
+---@field iconLoreSize table<number, number>
+---@field iconLoreCoords table<number, number, number, number>
+---@field iconTexture string
+---@field iconTextureSize table<number, number>
+---@field iconTextureCoords table<number, number, number, number>
+
+---@class df_ejc : table
+---@field GetEncounterInfo fun(id:number):df_encounterinfo
+---@field GetInstanceInfo fun(id:instanceid|instancename|mapid):df_instanceinfo
+---@field GetInstanceEJID fun(...):number
+---@field IsCurrentContent fun(id:number):boolean
+---@field GetAllEncountersFromInstance fun(id:any):df_encounterinfo[]
+---@field CreateEncounterJournalDump fun()
+---@field GetAllRaidInstances fun():df_instanceinfo[]
+---@field GetAllDungeonInstances fun():df_instanceinfo[]
+---@field GetEncounterSpells fun(journalInstanceId:number, journalEncounterId:number, difficulty:number):df_ejspell[]
+---@field CacheRaidData_OnlyRaidInstances table<number, df_instanceinfo[]>
+---@field CacheRaidData_OnlyDungeonInstances table<number, df_instanceinfo[]>
+---@field CacheRaidData_ByInstanceId table<number, df_instanceinfo>
+---@field CacheRaidData_ByInstanceName table<string, df_instanceinfo>
+---@field CacheRaidData_ByMapId table<number, df_instanceinfo>
+---@field CacheEncountersByEncounterName table<string, df_encounterinfo>
+---@field CacheEncountersBy_EncounterName table<string, df_encounterinfo>
+---@field CacheEncountersBy_EncounterId table<number, df_encounterinfo>
+---@field CacheEncountersBy_JournalEncounterId table<number, df_encounterinfo>
+---@field Id_To_JournalInstanceID table<number, number>
+---@field CurrentContent table<number, boolean>
+
 local bHasLoaded = false
 
 if (detailsFramework.Ejc) then
@@ -112,6 +169,11 @@ function Ejc.GetAllDungeonInstances()
     end
     return Ejc.CacheRaidData_OnlyDungeonInstances
 end
+
+---@class df_ejspell : table
+---@field spellID number
+---@field title string header name in the encounter journal
+---@field abilityIcon number journal spell icon
 
 function Ejc.GetEncounterSpells(journalInstanceId, journalEncounterId, difficulty)
     EJ_SetDifficulty(difficulty or 16)

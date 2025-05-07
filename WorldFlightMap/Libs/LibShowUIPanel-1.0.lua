@@ -1,11 +1,5 @@
--- LibShowUIPanel-1.0.lua
--- @Author : Dencer (tdaddon@163.com)
--- @Link   : https://dengsir.github.io
--- @Date   : 6/15/2021, 11:20:01 PM
---
 local MAJOR, MINOR = 'LibShowUIPanel-1.0', 6
 
----@class LibShowUIPanel-1.0
 local Lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 if not Lib then
     return
@@ -17,13 +11,20 @@ local HideUIPanel = HideUIPanel
 local InCombatLockdown = InCombatLockdown
 
 Lib.Delegate = Lib.Delegate or (function()
+    local foundFrame
     local frame = EnumerateFrames()
     while frame do
         if frame.SetUIPanel and issecurevariable(frame, 'SetUIPanel') then
-            return frame
+            foundFrame = frame
+            break
         end
         frame = EnumerateFrames(frame)
     end
+    -- 添加后备框架，假设UIParent存在并满足基本条件
+    if not foundFrame then
+        foundFrame = UIParent
+    end
+    return foundFrame
 end)()
 
 local Delegate = Lib.Delegate
@@ -52,7 +53,6 @@ local function ShowPanel(frame, force)
         return
     end
 
-    Delegate:SetAttribute('panel-force', force)
     Delegate:SetAttribute('panel-frame', frame)
     Delegate:SetAttribute('panel-show', true)
 end
@@ -97,7 +97,6 @@ function Lib.Toggle(frame)
 end
 
 if not oldminor or oldminor < 6 then
-    -- 可长期持有的API
     function Lib.ShowUIPanel(frame, force)
         return Lib.Show(frame, force)
     end
@@ -110,8 +109,6 @@ if not oldminor or oldminor < 6 then
         return Lib.Toggle(frame)
     end
 end
-
----- hooks
 
 if not Lib.OnCallShowUIPanel then
     hooksecurefunc('ShowUIPanel', function(...)

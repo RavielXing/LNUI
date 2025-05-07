@@ -647,8 +647,8 @@ end
 
 function TrinketMenu.ResetSettings()
 	StaticPopupDialogs["TRINKETMENURESET"] = {
-		text = "Are you sure you want to reset TrinketMenu to default state and reload the UI?",
-		button1 = "Yes", button2 = "No", showAlert = 1, timeout = 0, whileDead = 1,
+		text = "您确定要将TrinketMenu重置为默认状态并重新加载UI吗？",
+		button1 = "确定", button2 = "取消", showAlert = 1, timeout = 0, whileDead = 1,
 		OnAccept = function()
 			TrinketMenuOptions = nil
 			TrinketMenuPerOptions = nil

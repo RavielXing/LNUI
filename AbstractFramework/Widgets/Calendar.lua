@@ -1,12 +1,17 @@
 ---@class AbstractFramework
 local AF = _G.AbstractFramework
 
--- NOTE: override these before create calendar
-AF.FIRST_WEEKDAY = 1
-AF.WEEKDAY_NAMES = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"}
-if GetCVar("portal") == "US" then
+if LOCALE_zhCN then
+    AF.WEEKDAY_NAMES = {"一", "二", "三", "四", "五", "六", "日"}
+    AF.FIRST_WEEKDAY = 1
+else
+    AF.WEEKDAY_NAMES = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"}
+    AF.FIRST_WEEKDAY = 7
+end
+
+if AF.portal == "US" then
     AF.RAID_LOCKOUT_RESET_DAY = 2
-elseif GetCVar("portal") == "EU" then
+elseif AF.portal == "EU" then
     AF.RAID_LOCKOUT_RESET_DAY = 3
 else
     AF.RAID_LOCKOUT_RESET_DAY = 4
@@ -74,7 +79,8 @@ local function FillDays(year, month)
     if month == today.month and year == today.year then
         calendar.todayMark:SetParent(calendar.days[start + today.day - 1])
         AF.ClearPoints(calendar.todayMark)
-        AF.SetPoint(calendar.todayMark, "BOTTOM", 0, 3)
+        AF.SetPoint(calendar.todayMark, "BOTTOMLEFT", 1, 1)
+        AF.SetPoint(calendar.todayMark, "BOTTOMRIGHT", -1, 1)
         calendar.todayMark:Show()
     else
         calendar.todayMark:Hide()
@@ -233,7 +239,7 @@ local function CreateCalendar()
     -- "today" mark
     local todayMark = AF.CreateTexture(calendar, nil, "gray")
     calendar.todayMark = todayMark
-    AF.SetSize(todayMark, 17, 1)
+    AF.SetHeight(todayMark, 1)
 
     -- scripts
     calendar:SetScript("OnMouseWheel", function() end)
@@ -342,9 +348,9 @@ function AF_CalendarButtonMixin:SetDate(d)
         self.date.day = dt.day
         self.date.timestamp = time(self.date)
     elseif type(d) == "table" then
-        self.date.year = d.year
-        self.date.month = d.month
-        self.date.day = d.day
+        self.date.year = tonumber(d.year)
+        self.date.month = tonumber(d.month)
+        self.date.day = tonumber(d.day)
         self.date.timestamp = time(self.date)
     end
     self:SetText(self.date.year .. "/" .. self.date.month .. "/" .. self.date.day)

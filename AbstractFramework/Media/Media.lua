@@ -1,14 +1,10 @@
----@class AbstractFramework
 local AF = _G.AbstractFramework
 
----------------------------------------------------------------------
--- get icon
----------------------------------------------------------------------
----@param icon string fileName
----@param addon? string addonFolderName
----@return string iconPath
+local format = string.format
+
 function AF.GetIcon(icon, addon)
-    if not icon then return "" end
+    if AF.IsBlank(icon) then return "" end
+
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Icons\\" .. icon
     else
@@ -16,20 +12,20 @@ function AF.GetIcon(icon, addon)
     end
 end
 
----@param icon string fileName
----@param size? number
----@param addon? string addonFolderName
----@return string iconString "|T..:0|t" escape sequence
-function AF.GetIconString(icon, size, addon)
-    if not icon then return "" end
-    return "|T" .. AF.GetIcon(icon, addon) .. ":" .. (size or 0) .. "|t"
+function AF.GetIconString(icon, height, width, addon)
+    return AF.EscapeIcon(AF.GetIcon(icon, addon), height, width)
 end
 
----@param iconPath string
----@param size? number
----@return string iconString "|T..:0|t" escape sequence
-function AF.EscapeIcon(iconPath, size)
-    return format("|T%s:%d|t", iconPath, size or 0)
+function AF.EscapeIcon(iconPath, height, width)
+    if AF.IsBlank(iconPath) then return "" end
+
+    if not height then
+        return format("|T%s:0:aspectRatio|t", iconPath)
+    elseif not width then
+        return format("|T%s:%s|t", iconPath, height)
+    else
+        return format("|T%s:%s:%s|t", iconPath, height, width)
+    end
 end
 
 function AF.EscapeAtlas(atlas, width, height)
@@ -51,12 +47,6 @@ function AF.GetLogo(brand)
     return "Interface\\AddOns\\AbstractFramework\\Media\\Logos\\" .. brand
 end
 
----------------------------------------------------------------------
--- get texture
----------------------------------------------------------------------
----@param texture string fileName
----@param addon? string addonFolderName
----@return string texturePath
 function AF.GetTexture(texture, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Textures\\" .. texture
@@ -65,28 +55,14 @@ function AF.GetTexture(texture, addon)
     end
 end
 
----------------------------------------------------------------------
--- get plain texture
----------------------------------------------------------------------
----@return string plainTexturePath
 function AF.GetPlainTexture()
     return "Interface\\AddOns\\AbstractFramework\\Media\\Textures\\White"
 end
 
----------------------------------------------------------------------
--- get empty texture
----------------------------------------------------------------------
----@return string emptyTexturePath
 function AF.GetEmptyTexture()
     return "Interface\\AddOns\\AbstractFramework\\Media\\Textures\\Empty"
 end
 
----------------------------------------------------------------------
--- get sound
----------------------------------------------------------------------
----@param sound string fileName
----@param addon? string addonFolderName
----@return string soundPath
 function AF.GetSound(sound, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Sounds\\" .. sound .. ".ogg"
@@ -95,22 +71,10 @@ function AF.GetSound(sound, addon)
     end
 end
 
----------------------------------------------------------------------
--- play sound
----------------------------------------------------------------------
----@param channel string Master|Music|SFX|Ambience|Dialog
----@return boolean willPlay
----@return number soundHandle
 function AF.PlaySound(sound, addon, channel)
     return PlaySoundFile(AF.GetSound(sound, addon), channel or "Master")
 end
 
----------------------------------------------------------------------
--- get fonts
----------------------------------------------------------------------
----@param font string fileName
----@param addon? string addonFolderName
----@return string fontPath
 function AF.GetFont(font, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Fonts\\" .. font .. ".ttf"
@@ -119,9 +83,6 @@ function AF.GetFont(font, addon)
     end
 end
 
----------------------------------------------------------------------
--- get profession icon
----------------------------------------------------------------------
 local professions = {
     [171] = "Alchemy",
     [164] = "Blacksmithing",
@@ -140,7 +101,6 @@ local professions = {
     [129] = "FirstAid",
 }
 
----@param profession number|string professionID or professionName(EN)
 function AF.GetProfessionIcon(profession)
     if type(profession) == "number" then
         profession = professions[profession]

@@ -4,7 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
-## Version: r9
+## Version: r10
 ## Author: enderneko (BigFootTeam)
 ## Dependencies: AbstractFramework
 ## SavedVariables: BFC_DB

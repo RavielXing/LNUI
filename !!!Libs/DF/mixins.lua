@@ -188,6 +188,12 @@ local doublePoint = {
 	["left-right"] = true,
 }
 
+---@alias anchor_name "lefts" | "rights" | "tops" | "bottoms" | "left-left" | "right-right" | "top-top" | "bottom-bottom" | "bottom-top" | "top-bottom" | "right-left" | "left-right" | "topleft" | "topright" | "bottomleft" | "bottomright" | "left" | "right" | "top" | "bottom" | "center"
+
+---@class df_setpoint : table
+---@field SetPoint fun(self: table, anchorName1: anchor_name, anchorObject: table?, anchorName2: string?, xOffset: number?, yOffset: number?)
+---@field SetPoints fun(self: table, anchorName1: anchor_name, anchorObject: table?, anchorName2: string?, xOffset: number?, yOffset: number?)
+
 detailsFramework.SetPointMixin = {
 	SetPoint = function(object, anchorName1, anchorObject, anchorName2, xOffset, yOffset)
 		if (doublePoint[anchorName1]) then
@@ -270,6 +276,13 @@ detailsFramework.SetPointMixin = {
 
 detailsFramework.SetPointMixin.SetPoints = detailsFramework.SetPointMixin.SetPoint
 
+---mixin for options
+---@class df_optionsmixin
+---@field options table
+---@field SetOption fun(self, optionName: string, optionValue: any)
+---@field GetOption fun(self, optionName: string):any
+---@field GetAllOptions fun(self):table
+---@field BuildOptionsTable fun(self, defaultOptions: table, userOptions: table)
 detailsFramework.OptionsFunctions = {
 	SetOption = function(self, optionName, optionValue)
 		if (self.options) then
@@ -344,6 +357,15 @@ detailsFramework.PayloadMixin = {
 		return duplicatedPayload
 	end,
 }
+
+---mixin to use with DetailsFramework:Mixin(table, detailsFramework.ScriptHookMixin)
+---
+---@class df_scripthookmixin
+---@field HookList table
+---@field SetHook fun(self: table, hookType: string, func: function)
+---@field HasHook fun(self: table, hookType: string, func: function)
+---@field RunHooksForWidget fun(self: table, event: string, ...)
+---@field ClearHooks fun(self: table)
 
 detailsFramework.ScriptHookMixin = {
 	RunHooksForWidget = function(self, event, ...)
@@ -425,8 +447,16 @@ local SortByMemberReverse = function(t1, t2)
 	return t1[SortMember] < t2[SortMember]
 end
 
-detailsFramework.SortFunctions = {
+---mixin to use with DetailsFramework:Mixin(table, detailsFramework.SortFunctions)
+---adds the method Sort() to a table, this method can be used to sort another table by a member, can't sort itself
 
+---@class df_sortmixin
+detailsFramework.SortFunctions = {
+	---sort a table by a member
+	---@param self table
+	---@param tThisTable table
+	---@param sMemberName string
+	---@param bIsReverse boolean
 	Sort = function(self, tThisTable, sMemberName, bIsReverse)
 		SortMember = sMemberName
 		if (not bIsReverse) then
@@ -437,6 +467,27 @@ detailsFramework.SortFunctions = {
 	end
 }
 
+---@class df_data : table
+---@field _dataInfo {data: table, dataCurrentIndex: number, callbacks: function[]}
+---@field callbacks table<function, any[]>
+---@field dataCurrentIndex number
+---@field DataConstructor fun(self: df_data)
+---@field AddDataChangeCallback fun(self: df_data, callback: function, ...: any)
+---@field RemoveDataChangeCallback fun(self: df_data, callback: function)
+---@field GetData fun(self: df_data)
+---@field GetDataSize fun(self: df_data) : number
+---@field GetDataFirstValue fun(self: df_data) : any
+---@field GetDataLastValue fun(self: df_data) : any
+---@field GetDataMinMaxValues fun(self: df_data) : number, number
+---@field GetDataMinMaxValueFromSubTable fun(self: df_data, key: string) : number, number when data uses sub tables, get the min max values from a specific index or key, if the value stored is number, return the min and max values
+---@field SetData fun(self: df_data, data: table, anyValue: any)
+---@field SetDataRaw fun(self: df_data, data: table) set the data without triggering callback
+---@field GetDataNextValue fun(self: df_data) : any, number get the next value from the data table, return the value and the index
+---@field ResetDataIndex fun(self: df_data)
+
+---mixin to use with DetailsFramework:Mixin(table, detailsFramework.DataMixin)
+---add 'data' to a table, this table can be used to store data for the object
+---@class DetailsFramework.DataMixin
 detailsFramework.DataMixin = {
 	---initialize the data table
 	---@param self table
@@ -448,26 +499,38 @@ detailsFramework.DataMixin = {
 		}
 	end,
 
+	---when data is changed, functions registered with this function will be called
+	---@param self table
+	---@param func function
+	---@param ... unknown
 	AddDataChangeCallback = function(self, func, ...)
 		assert(type(func) == "function", "invalid function for AddDataChangeCallback.")
 		local allCallbacks = self._dataInfo.callbacks
 		allCallbacks[func] = {...}
 	end,
 
+	---remove a previous registered callback function
+	---@param self table
+	---@param func function
 	RemoveDataChangeCallback = function(self, func)
 		assert(type(func) == "function", "invalid function for RemoveDataChangeCallback.")
 		local allCallbacks = self._dataInfo.callbacks
 		allCallbacks[func] = nil
 	end,
 
-
+	---set the data without callback
+	---@param self table
+	---@param data table
 	SetDataRaw = function(self, data)
 		assert(type(data) == "table", "invalid table for SetData.")
 		self._dataInfo.data = data
 		self:ResetDataIndex()
 	end,
 
-
+	---set the data table
+	---@param self table
+	---@param data table
+	---@param anyValue any @any value to pass to the callback functions before the payload is added
 	SetData = function(self, data, anyValue)
 		assert(type(data) == "table", "invalid table for SetData.")
 		self._dataInfo.data = data
@@ -479,10 +542,16 @@ detailsFramework.DataMixin = {
 		end
 	end,
 
+	---get the data table
+	---@param self table
 	GetData = function(self)
 		return self._dataInfo.data
 	end,
 
+	---get the next value from the data table
+	---@param self table
+	---@return any
+	---@return number
 	GetDataNextValue = function(self)
 		local currentValue = self._dataInfo.dataCurrentIndex
 		local value = self:GetData()[currentValue]
@@ -518,6 +587,10 @@ detailsFramework.DataMixin = {
 		return data[#data]
 	end,
 
+	---get the min and max values from the data table, if the value stored is number, return the min and max values
+	---could be used together with SetMinMaxValues from the df_value mixin
+	---@param self table
+	---@return number, number
 	GetDataMinMaxValues = function(self)
 		local minDataValue = 0
 		local maxDataValue = 0
@@ -536,7 +609,10 @@ detailsFramework.DataMixin = {
 		return minDataValue, maxDataValue
 	end,
 
-
+	---when data uses sub tables, get the min max values from a specific index or key, if the value stored is number, return the min and max values
+	---@param self table
+	---@param key string
+	---@return number, number
 	GetDataMinMaxValueFromSubTable = function(self, key)
 		local minDataValue = 0
 		local maxDataValue = 0
@@ -556,6 +632,23 @@ detailsFramework.DataMixin = {
 	end,
 }
 
+---@class df_value : table
+---@field minValue number
+---@field maxValue number
+---@field ValueConstructor fun(self: df_value)
+---@field SetMinMaxValues fun(self: df_value, minValue: number, maxValue: number)
+---@field GetMinMaxValues fun(self: df_value) : number, number
+---@field ResetMinMaxValues fun(self: df_value)
+---@field GetMinValue fun(self: df_value) : number
+---@field GetMaxValue fun(self: df_value) : number
+---@field SetMinValue fun(self: df_value, minValue: number)
+---@field SetMinValueIfLower fun(self: df_value, ...: number)
+---@field SetMaxValue fun(self: df_value, maxValue: number)
+---@field SetMaxValueIfBigger fun(self: df_value, ...: number)
+
+---mixin to use with DetailsFramework:Mixin(table, detailsFramework.ValueMixin)
+---add support to min value and max value into a table or object
+---@class DetailsFramework.ValueMixin
 detailsFramework.ValueMixin = {
 	---initialize the value table
 	---@param self table
@@ -614,14 +707,61 @@ detailsFramework.ValueMixin = {
 		self.minValue = math.min(self.minValue, ...)
 	end,
 
+	---set the max value
+	---@param self table
+	---@param maxValue number
 	SetMaxValue = function(self, maxValue)
 		self.maxValue = maxValue
 	end,
 
+	---set the max value if one of the values passed is bigger than the current max value
+	---@param self table
+	---@param ... number
 	SetMaxValueIfBigger = function(self, ...)
 		self.maxValue = math.max(self.maxValue, ...)
 	end,
 }
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--statusbar mixin
+
+--[=[
+	collection of functions to embed into a statusbar
+	the statusBar need to have a member called 'barTexture' for the texture set on SetStatusBarTexture
+	statusBar:GetTexture()
+	statusBar:SetTexture(texture)
+	statusBar:SetColor (unparsed color)
+	statusBar:GetColor()
+	statusBar:
+	statusBar:
+--]=]
+
+---@class df_statusbarmixin : table
+---@field SetTexture fun(self: table, texture: string, isTemporary: boolean)
+---@field ResetTexture fun(self: table)
+---@field GetTexture fun(self: table) : string
+---@field SetAtlas fun(self: table, atlasName: string)
+---@field GetAtlas fun(self: table) : string
+---@field SetTexCoord fun(self: table, ...)
+---@field GetTexCoord fun(self: table) : number, number, number, number
+---@field SetColor fun(self: table, ...)
+---@field GetColor fun(self: table) : number, number, number, number
+---@field SetMaskTexture fun(self: table, texture: string)
+---@field GetMaskTexture fun(self: table) : string
+---@field SetMaskTexCoord fun(self: table, ...)
+---@field GetMaskTexCoord fun(self: table) : number, number, number, number
+---@field SetMaskAtlas fun(self: table, atlasName: string)
+---@field GetMaskAtlas fun(self: table) : string
+---@field AddMaskTexture fun(self: table, texture: string)
+---@field SetBorderTexture fun(self: table, texture: string)
+---@field GetBorderTexture fun(self: table) : string
+---@field SetBorderColor fun(self: table, ...)
+---@field GetBorderColor fun(self: table) : number, number, number, number
+---@field SetDesaturated fun(self: table, bIsDesaturated: boolean)
+---@field IsDesaturated fun(self: table) : boolean
+---@field SetVertexColor fun(self: table, red: any, green: number?, blue: number?, alpha: number?)
+---@field GetVertexColor fun(self: table) : number, number, number, number
 
 detailsFramework.StatusBarFunctions = {
 	SetTexture = function(self, texture, isTemporary)
@@ -744,7 +884,8 @@ detailsFramework.StatusBarFunctions = {
 		--border texture
 		self.barBorderTextureForMask = self:CreateTexture(nil, "overlay", nil, 7)
 		self.barBorderTextureForMask:SetAllPoints()
-
+		--self.barBorderTextureForMask:SetPoint("topleft", self, "topleft", -1, 1)
+		--self.barBorderTextureForMask:SetPoint("bottomright", self, "bottomright", 1, -1)
 		self.barBorderTextureForMask:Hide()
 
 		barTexture:AddMaskTexture(self.barTextureMask)

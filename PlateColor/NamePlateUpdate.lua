@@ -28,7 +28,35 @@ function ns.FindDotColor(unitFrame)
 		return nil
 	end
 end
-
+--名字检查颜色
+function ns.NameFindDotColor(unitFrame)
+	if not unitFrame.useHpName then return	end
+	local dot1,dot2,dot3
+	for _, aura in pairs(unitFrame.useHpName) do
+		if type(PlateColorDB["Auras"][aura.spellId]) == "table" then
+			if PlateColorDB["Auras"][aura.spellId]["usename"] then
+				if aura.applications == 0 or aura.applications >= PlateColorDB["Auras"][aura.spellId]["stack"] then
+					if not dot1 then
+						dot1 = PlateColorDB["Auras"][aura.spellId]["color"]
+					elseif not dot2 then
+						dot2 = PlateColorDB["Auras"][aura.spellId]["color"]
+					elseif not dot3 then
+						dot3 = PlateColorDB["Auras"][aura.spellId]["color"]
+					end
+				end
+			end
+		end
+	end
+	if dot1 and dot2 and dot3 then
+		return PlateColorDB.threeColor
+	elseif dot1 and dot2 then
+		return PlateColorDB.doubleColor
+	elseif dot1 then
+		return dot1
+	else
+		return nil
+	end
+end
 --材质检查
 function ns.FindDotTexture(unitFrame)
 	if not unitFrame.useHpTexture then return end
@@ -57,11 +85,14 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 	if not unitFrame then return end
 	if not unitFrame.unit then return end
 	local UpdateNamePlateBar = false
+	local UpdateNamePlateName = false
 	local UpdateNamePlateBarTexture = false
 	if event == "NAME_PLATE_UNIT_ADDED" then
 		unitFrame.useHpColor = {}
+		unitFrame.useHpName = {}
 		unitFrame.useHpTexture = {}
 		UpdateNamePlateBar = true
+		UpdateNamePlateName = true
 		UpdateNamePlateBarTexture = true
 		AuraUtil.ForEachAura(unitFrame.unit, "HARMFUL",nil, function(aura)
 			if aura.sourceUnit == "player" or aura.sourceUnit == "pet" or aura.sourceUnit == "vehicle" then
@@ -69,8 +100,9 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 					if PlateColorDB["Auras"][aura.spellId]["usehp"] then
 						unitFrame.useHpColor[aura.auraInstanceID] = aura
 					end
-				end
-				if type(PlateColorDB["Auras"][aura.spellId]) == "table" then
+					if PlateColorDB["Auras"][aura.spellId]["usename"] then
+						unitFrame.useHpName[aura.auraInstanceID] = aura
+					end
 					if PlateColorDB["Auras"][aura.spellId]["usetexture"] then
 						unitFrame.useHpTexture[aura.auraInstanceID] = aura
 					end
@@ -84,6 +116,9 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 		if not unitFrame.useHpColor then
 			unitFrame.useHpColor = {}
 		end
+		if not unitFrame.useHpName then
+			unitFrame.useHpName = {}
+		end
 		if not unitFrame.useHpTexture then
 			unitFrame.useHpTexture = {}
 		end
@@ -94,6 +129,10 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 						if PlateColorDB["Auras"][aura.spellId]["usehp"] then
 							unitFrame.useHpColor[aura.auraInstanceID] = aura
 							UpdateNamePlateBar = true
+						end
+						if PlateColorDB["Auras"][aura.spellId]["usename"] then
+							unitFrame.useHpName[aura.auraInstanceID] = aura
+							UpdateNamePlateName = true
 						end
 						if PlateColorDB["Auras"][aura.spellId]["usetexture"] then
 							unitFrame.useHpTexture[aura.auraInstanceID] = aura
@@ -107,12 +146,17 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 			for _, auraInstanceID in ipairs(unitAuraUpdateInfo.updatedAuraInstanceIDs) do
 				if unitFrame.useHpColor and unitFrame.useHpColor[auraInstanceID] ~= nil then
 					local aura = C_UnitAuras.GetAuraDataByAuraInstanceID(unitFrame.unit, auraInstanceID);
-					unitFrame.useHpColor[aura.auraInstanceID] = aura
+					unitFrame.useHpColor[auraInstanceID] = aura
 					UpdateNamePlateBar = true
+				end
+				if unitFrame.useHpName and unitFrame.useHpName[auraInstanceID] ~= nil then
+					local aura = C_UnitAuras.GetAuraDataByAuraInstanceID(unitFrame.unit, auraInstanceID);
+					unitFrame.useHpName[auraInstanceID] = aura
+					UpdateNamePlateName = true
 				end
 				if unitFrame.useHpTexture and unitFrame.useHpTexture[auraInstanceID] ~= nil then
 					local aura = C_UnitAuras.GetAuraDataByAuraInstanceID(unitFrame.unit, auraInstanceID);
-					unitFrame.useHpTexture[aura.auraInstanceID] = aura
+					unitFrame.useHpTexture[auraInstanceID] = aura
 					UpdateNamePlateBarTexture = true
 				end
 			end
@@ -123,6 +167,10 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 				if unitFrame.useHpColor and unitFrame.useHpColor[auraInstanceID] ~= nil then
 					unitFrame.useHpColor[auraInstanceID] = nil
 					UpdateNamePlateBar = true
+				end
+				if unitFrame.useHpName and unitFrame.useHpName[auraInstanceID] ~= nil then
+					unitFrame.useHpName[auraInstanceID] = nil
+					UpdateNamePlateName = true
 				end
 				if unitFrame.useHpTexture and unitFrame.useHpTexture[auraInstanceID] ~= nil then
 					unitFrame.useHpTexture[auraInstanceID] = nil
@@ -135,6 +183,11 @@ AurasEvent:SetScript("OnEvent", function(self, event,frame, unitAuraUpdateInfo)
 	if UpdateNamePlateBar then
 		C_Timer.After(0,function()
 			ns.UpdateHpbarColor(unitFrame)
+		end)
+	end
+	if UpdateNamePlateName then
+		C_Timer.After(0,function()
+			ns.CteatNewPlateName(unitFrame)
 		end)
 	end
 	if UpdateNamePlateBarTexture then

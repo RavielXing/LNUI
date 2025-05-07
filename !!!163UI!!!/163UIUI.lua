@@ -751,11 +751,11 @@ function UUI.Top.Create(main)
 
     local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
     StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        text = "|cff19CCF9视频由抖音主播：鲨鱼辣椒的魔兽世界 倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
+        text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒的魔兽世界  倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)
-            self.editBox:SetText("https://www.bilibili.com/video/BV1W85Ez1EWT?buvid=XU6A9506D0198B219AADE0078A691F4E258CF&from_spmid=default-value&is_story_h5=false&mid=MTtD%2Bet7Iv4rascxFeyngQ%3D%3D&plat_id=114&share_from=ugc&share_medium=android&share_plat=android&share_session_id=dce69a71-0a68-4b0d-8bdd-5e5cdce74790&share_source=QQ&share_tag=s_i&spmid=united.player-video-detail.0.0&timestamp=1744983721&unique_k=pHcgLuC&up_id=559926&vd_source=e97b52e80300f4d30e8fd83bb57875bf") --可以随便定义
+            self.editBox:SetText("https://space.bilibili.com/559926/lists/5264924?type=season") --可以随便定义
             self.editBox:HighlightText()
             self.editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then

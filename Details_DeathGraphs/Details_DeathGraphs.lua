@@ -152,7 +152,7 @@ local createPluginFunctions = function()
 		gameCooltip:AddIcon([[Interface\Transmogrify\transmog-tooltip-arrow]], 1, 1, 16, 14, 0, 1, 0, 1, "orange")
 
 		--player endurance
-		gameCooltip:AddLine(LOCALE_zhCN and "玩家耐力" or "玩家耐力")--lnui
+		gameCooltip:AddLine(LOCALE_zhCN and "玩家存货" or "玩家存活")--lnui
 		gameCooltip:AddMenu(1, function()
 			adlObject:OpenWindow()
 			adlObject:HideAll()
@@ -940,7 +940,7 @@ function adlObject:OnEvent(_, event, ...)
 
 				--install
 				local pluginName = Loc["STRING_PLUGIN_NAME"]
-				local install, saveddata = _G.Details:InstallPlugin("TOOLBAR", LOCALE_zhCN and "进阶死亡纪录" or "進階死亡紀錄", "Interface\\AddOns\\Details_DeathGraphs\\icon", adlObject, "DETAILS_PLUGIN_DEATH_GRAPHICS", MINIMAL_DETAILS_VERSION_REQUIRED, "Details! Team", adlObject.version_string, defaults)--lnui
+				local install, saveddata = _G.Details:InstallPlugin("TOOLBAR", "Advanced Death Logs", "Interface\\AddOns\\Details_DeathGraphs\\icon", adlObject, "DETAILS_PLUGIN_DEATH_GRAPHICS", MINIMAL_DETAILS_VERSION_REQUIRED, "Details! Team", adlObject.version_string, defaults)
 				if (type (install) == "table" and install.error) then
 					print (install.error)
 				end

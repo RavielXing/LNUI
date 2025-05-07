@@ -53,6 +53,72 @@ detailsFramework.SideIsCorner = {
 	[17] = true,
 }
 
+---@class df_icon : frame
+---@field spellId number
+---@field startTime number
+---@field duration number
+---@field count number
+---@field width number
+---@field height number
+---@field debuffType string
+---@field caster string
+---@field canStealOrPurge boolean
+---@field isBuff boolean
+---@field spellName string
+---@field timeRemaining number
+---@field expirationTime number
+---@field lastUpdateCooldown number
+---@field identifierKey string
+---@field endTime number
+---@field nextUpdate number
+---@field currentCoords table
+---@field textureWidth number
+---@field textureHeight number
+---@field stacks number
+---@field Texture texture
+---@field Border texture
+---@field StackText fontstring
+---@field StackTextShadow fontstring
+---@field Desc fontstring
+---@field Cooldown cooldown
+---@field parentIconRow df_iconrow
+---@field cooldownLooper timer
+
+---@class df_iconrow : frame
+---@field options table
+---@field NextIcon number
+---@field IconPool df_icon[]
+---@field AuraCache table
+---@field shownAmount number
+---@field CreateIcon fun(self:df_iconrow, iconName:string?):frame
+---@field GetIcon fun(self:df_iconrow):frame
+---@field AddSpecificIcon fun(self:df_iconrow, identifierKey:string, spellId:number?, borderColor:table?, startTime:number?, duration:number?, forceTexture:string|number|nil, descText:table?, count:number?, debuffType:string?, caster:string?, canStealOrPurge:boolean?, spellName:string?, isBuff:boolean?)
+---@field SetIcon fun(self:df_iconrow, spellId:number?, borderColor:table?, startTime:number?, duration:number?, forceTexture:string?, descText:table?, count:number?, debuffType:string?, caster:string?, canStealOrPurge:boolean?, spellName:string?, isBuff:boolean?, modRate:number?):frame
+---@field SetStacks fun(self:df_iconrow, iconFrame:table, bIsShown:boolean, stacksAmount:number?) is shown false to hide the stack text
+---@field OnIconTick fun(self:df_icon, deltaTime:number)
+---@field FormatCooldownTime fun(thisTime:number):string
+---@field FormatCooldownTimeDecimal fun(formattedTime:number):string
+---@field RemoveSpecificIcon fun(self:df_iconrow, identifierKey:any)
+---@field ClearIcons fun(self:df_iconrow, resetBuffs:boolean?, resetDebuffs:boolean?)
+---@field AlignAuraIcons fun(self:df_iconrow)
+---@field GetIconGrowDirection fun(self:df_iconrow):number
+---@field OnOptionChanged fun(self:df_iconrow, optionName:string)
+
+---@class df_icontemplate : table
+---@field id any
+---@field texture texturepath|textureid
+---@field startTime number?
+---@field duration number?
+---@field count number?
+---@field coords table?
+---@field width number?
+---@field height number?
+---@field points table?
+---@field borderColor table?
+---@field borderTexture texturepath|textureid|nil
+---@field scale number?
+---@field alpha number?
+
 local spellIconCache = {}
 local spellNameCache = {}
 local emptyTable = {}
@@ -65,6 +131,10 @@ local iconFrameOnHideScript = function(self)
 end
 
 detailsFramework.IconMixin = {
+	---create a new icon frame
+	---@param self df_iconrow the parent frame
+	---@param iconName string the name of the icon frame
+	---@return df_icon
     CreateIcon = function(self, iconName)
 		---@type df_icon
         local iconFrame = CreateFrame("frame", iconName, self, "BackdropTemplate")
@@ -110,6 +180,9 @@ detailsFramework.IconMixin = {
 		return iconFrame
     end,
 
+	---get an icon frame from the pool
+	---@param self df_iconrow the parent frame
+	---@return df_icon
 	GetIcon = function(self)
 		---@type df_icon
 		local iconFrame = self.IconPool[self.NextIcon]
@@ -166,6 +239,8 @@ detailsFramework.IconMixin = {
 		return iconFrame
 	end,
 
+	---adds only if not existing already in the cache
+	---@param self df_iconrow the parent frame
 	AddSpecificIcon = function(self, identifierKey, spellId, borderColor, startTime, duration, forceTexture, descText, count, debuffType, caster, canStealOrPurge, spellName, isBuff, modRate)
 		if (not identifierKey or identifierKey == "") then
 			return
@@ -179,6 +254,9 @@ detailsFramework.IconMixin = {
 		end
 	end,
 
+	---set an icon frame
+	---@param self df_iconrow the parent frame
+	---@return df_icon?
 	SetIcon = function(self, spellId, borderColor, startTime, duration, forceTexture, descText, count, debuffType, caster, canStealOrPurge, spellName, isBuff, modRate)
 		local actualSpellName, _, spellIcon = GetSpellInfo(spellId)
 
@@ -327,6 +405,8 @@ detailsFramework.IconMixin = {
 		end
 	end,
 
+	---@param self df_icon
+	---@param deltaTime number
 	OnIconTick = function(self, deltaTime)
 		local now = GetTime()
 		if (self.lastUpdateCooldown + 0.05) <= now then
@@ -375,6 +455,8 @@ detailsFramework.IconMixin = {
         end
 	end,
 
+	---@param self df_iconrow the parent frame
+	---@param identifierKey any
 	RemoveSpecificIcon = function(self, identifierKey)
 		if (not identifierKey or identifierKey == "") then
 			return
@@ -572,6 +654,10 @@ local default_icon_row_options = {
 	cooldown_edge_texture = "Interface\\Cooldown\\edge",
 }
 
+---@param parent frame
+---@param name string?
+---@param options table?
+---@return df_iconrow
 function detailsFramework:CreateIconRow(parent, name, options)
 	local newIconRowFrame = CreateFrame("frame", name, parent, "BackdropTemplate")
 	newIconRowFrame.IconPool = {}

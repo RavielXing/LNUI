@@ -11,6 +11,7 @@ local function CreateDialog()
     dialog = AF.CreateBorderedFrame(AF.UIParent, "AF_Dialog", 200, 100, nil, "accent")
     dialog:Hide() -- for first OnShow
 
+    AF.ShowNormalGlow(dialog, 2, "shadow")
     dialog:EnableMouse(true)
     dialog:SetClampedToScreen(true)
 
@@ -90,6 +91,9 @@ local function CreateDialog()
             dialog.shownMask:Hide()
             dialog.shownMask = nil
         end
+
+        -- reset shadow
+        AF.ShowNormalGlow(dialog, 2, "shadow")
     end)
 
     -- OnShow
@@ -107,6 +111,14 @@ local function CreateDialog()
             dialog:SetScript("OnUpdate", nil)
         end)
     end)
+
+    function dialog:EnableYes(enabled)
+        dialog.yes:SetEnabled(enabled)
+    end
+
+    function dialog:EnableNo(enabled)
+        dialog.no:SetEnabled(enabled)
+    end
 
     -- update pixels
     function dialog:UpdatePixels()
@@ -163,8 +175,9 @@ function AF.ShowDialog(parent, text, width, yesText, noText, showMask, content, 
     return dialog
 end
 
--- point
+-- use this after AF.ShowDialog to set the dialog position
 function AF.SetDialogPoint(...)
+    if not dialog then return end
     AF.ClearPoints(dialog)
     AF.SetPoint(dialog, ...)
 end
@@ -215,6 +228,7 @@ local function CreateNotificationDialog()
     notificationDialog = AF.CreateBorderedFrame(AF.UIParent, "AF_NotificationDialog", 200, 100, nil, "accent")
     notificationDialog:Hide() -- for first OnShow
 
+    AF.ShowNormalGlow(notificationDialog, 2, "shadow")
     notificationDialog:EnableMouse(true)
     notificationDialog:SetClampedToScreen(true)
 
@@ -259,6 +273,9 @@ local function CreateNotificationDialog()
             notificationDialog.shownMask:Hide()
             notificationDialog.shownMask = nil
         end
+
+        -- reset shadow
+        AF.ShowNormalGlow(notificationDialog, 2, "shadow")
     end)
 
     -- OnShow
@@ -328,8 +345,9 @@ function AF.ShowNotificationDialog(parent, text, width, showMask, countdown)
     return notificationDialog
 end
 
--- point
+-- use this after AF.ShowNotificationDialog to set the dialog position
 function AF.SetNotificationDialogPoint(...)
+    if not notificationDialog then return end
     AF.ClearPoints(notificationDialog)
     AF.SetPoint(notificationDialog, ...)
 end

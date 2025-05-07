@@ -185,7 +185,7 @@ do
 			pluginFrame.timelineButtonBreakdown = timelineButtonBreakdown
 
 		--button: endurance
-		local localizedEnduranceString = LOCALE_zhCN and "玩家耐力" or "玩家耐力"--lnui
+		local localizedEnduranceString = LOCALE_zhCN and "玩家存活" or "玩家存活"--lnui
 		local enduranceButton = detailsFramework:NewButton(pluginFrame, _, "$parentModeEnduranceButton", "ModeEnduranceButton", CONST_BUTTON_WIDTH, mode_buttons_height, change_mode, BUTTON_INDEX_ENDURANCE, nil, nil, localizedEnduranceString, 1, options_button_template)
 		enduranceButton:SetTemplate(detailsFramework:GetTemplate("button", "ADL_MENUBUTTON_TEMPLATE"))
 		enduranceButton:SetIcon([[Interface\RAIDFRAME\Raid-Icon-Rez]], nil, nil, nil, {0, 1, 0, 1}, "orange", nil, 2)

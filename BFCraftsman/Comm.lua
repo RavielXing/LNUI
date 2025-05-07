@@ -13,7 +13,7 @@ local BFC_UNPUBLISH_PREFIX = "BFC_UNPUB"
 local BFC_CHK_CRAFT_PREFIX = "BFC_CHK_CRAFT"
 local BFC_CAN_CRAFT_PREFIX = "BFC_CAN_CRAFT"
 local BFC_INSTANCE_PREFIX = "BFC_INSTANCE"
-local BFC_VER = "BFC_VER"
+local BFC_CHK_VER_PREFIX = "BFC_VER"
 
 local IsInInstance = IsInInstance
 
@@ -26,11 +26,11 @@ local function VersionCheckReceived(version)
         AF.Print(L["New version (%s) available! Please consider updating."]:format("r" .. version))
     end
 end
-AF.RegisterComm(BFC_VER, VersionCheckReceived)
+AF.RegisterComm(BFC_CHK_VER_PREFIX, VersionCheckReceived)
 
 function BFC.BroadcastVersion()
     if BFC.channelID == 0 then return end
-    AF.SendCommMessage_Channel(BFC_VER, BFC.versionNum, BFC.channelName)
+    AF.SendCommMessage_Channel(BFC_CHK_VER_PREFIX, BFC.versionNum, BFC.channelName)
 end
 
 ---------------------------------------------------------------------
@@ -172,12 +172,11 @@ AF.RegisterComm(BFC_CAN_CRAFT_PREFIX, CanCraftReceived)
 ---------------------------------------------------------------------
 -- in instance
 ---------------------------------------------------------------------
-local wasInInstance = false
 function BFC.UpdateInstanceStatus()
     if BFC.channelID == 0 or BFC_DB.publish.mode == "disabled" then return end
     local inInstance = IsInInstance()
-    if inInstance ~= wasInInstance then
-        wasInInstance = inInstance
+    if inInstance ~= BFC_DB.wasInInstance then
+        BFC_DB.wasInInstance = inInstance
         AF.SendCommMessage_Channel(BFC_INSTANCE_PREFIX, {BFC.versionNum, BFC.battleTag, inInstance}, BFC.channelName)
         if BFC_DB.publish.mode == "outdoors" then
             BFC.ScheduleNextSync(true)

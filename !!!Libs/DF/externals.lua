@@ -9,6 +9,11 @@ local IS_WOW_PROJECT_CLASSIC_ERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
 detailsFramework.CastInfo = detailsFramework.CastInfo or {}
 
+--NOTE: This NEEDs a chance to run, as Plater is depending on this working and LibCC is not bundled neccessarily in other addons.
+-- for classic era use LibClassicCasterino:
+
+--in vanilla wow, other addons might load the framework before an addon with libCasterino loads
+--check here if libCasterino is loaded, if is, check if the framework is already using libCasterino, if not, make it use
 function detailsFramework:LoadLCC(LibCC)
 	local fCast = CreateFrame("frame")
 

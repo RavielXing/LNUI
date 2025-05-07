@@ -6,7 +6,7 @@ local G = {}
 -- G.Ccolors = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[select(2, UnitClass("player"))]--lnui，原来不要屏蔽，和42行同步修订
 G.Diff = "Interface\\Addons\\LNui\\difficulty.tga"
 G.font = STANDARD_TEXT_FONT
-G.fontSize = 6  --字体大小
+G.fontSize = 8  --字体大小
 G.fontFlag = "OUTLINE"
  
 local F = {}
@@ -34,11 +34,11 @@ instDifficulty.Show = function() end
 local Diff = CreateFrame("Frame", "EKMinimapDungeonIcon", Minimap)
 Diff:SetSize(46, 46)
 Diff:SetFrameLevel(Minimap:GetFrameLevel() + 2)
-Diff:SetPoint("TOPRIGHT", Minimap, 20, 30)  --位置
+Diff:SetPoint("TOPRIGHT", Minimap, 15, 30)  --位置
 Diff.Texture = Diff:CreateTexture(nil, "OVERLAY")
 Diff.Texture:SetAllPoints(Diff)
 Diff.Texture:SetTexture("Interface\\Addons\\LNui\\difficulty.tga")
-Diff.Texture:SetVertexColor(1, 1, 1, 0.5)--lnui，原来：Diff.Texture:SetVertexColor(G.Ccolors.r, G.Ccolors.g, G.Ccolors.b)
+Diff.Texture:SetVertexColor(1, 1, 1, 0.6)--lnui，原来：Diff.Texture:SetVertexColor(G.Ccolors.r, G.Ccolors.g, G.Ccolors.b)
 Diff.Text = F.CreateFS(Diff, "", G.fontSize + 4, "CENTER")
  
 local function styleDifficulty(self)

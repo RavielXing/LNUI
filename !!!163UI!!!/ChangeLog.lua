@@ -8,6 +8,30 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月3日更新内容][303-1版]：|r
+1.大脚工匠(BFCraftsman)升级到r10
+2.头像血条颜色(HealthBarColor)升级到3.5.4
+3.地图全笔记(HandyNotes_MapNotes)升级到2.8.5
+4.源生血条增强(PlateColor)升级到20250430
+5.稀有精英探测(RareScanner)升级到11.1.5.3
+6.拍卖小助手(Auctionator)升级到276
+7.Hekili输出助手(Hekili)升级到11.1.5-1.0.6a
+8.装备装等观察(ItemInfoOverlay)升级到2.3.8，可独立选择显示物品绑定类型和PvP物品等级
+9.进一步优化调整等
+10.库文件(!!!Libs)升级到20250503
+11.老农小功能集(LNui)升级到20250503
+12.大米战利品查询(KeystoneLoot)升级到1.10.0
+13.伤害统计(Details)升级到20250502.13555.164
+
+|cff19CCF9[2025年4月30日更新内容][302版]：|r
+1.老农小功能集(LNui)新增修复战网聊天超链接错误问题，感谢 雨夜独行客
+2.背包增强插件(Baganator)升级到682
+3.地图全笔记(HandyNotes_MapNotes)升级到2.8.4
+4.Hekili输出助手(Hekili)升级到11.1.5-1.0.5c
+5.大米路线规划(MythicDungeonTools)升级到5.4.2
+6.源生血条增强(PlateColor)升级到20250428
+7.背包物品同步(Syndicator)升级到192
+
 |cff19CCF9[2025年4月28日更新内容][301版]：|r
 1.装备装等观察(ItemInfoOverlay)升级到2.3.7
 2.传送通报(TeleportAnnouncer)升级到1.5.0

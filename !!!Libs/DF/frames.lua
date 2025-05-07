@@ -14,6 +14,13 @@ local defaultBorderColorTable = {0.1, 0.1, 0.1, 1}
 ---@type edgenames[]
 local cornerNames = {"TopLeft", "TopRight", "BottomLeft", "BottomRight"}
 
+---@param self df_roundedpanel
+---@param textures cornertextures
+---@param width number|nil
+---@param height number|nil
+---@param xOffset number|nil
+---@param yOffset number|nil
+---@param bIsBorder boolean|nil
 local setCornerPoints = function(self, textures, width, height, xOffset, yOffset, bIsBorder)
     for cornerName, thisTexture in pairs(textures) do
         thisTexture:SetSize(width or 16, height or 16)
@@ -127,6 +134,9 @@ detailsFramework.RoundedCornerPanelMixin = {
         setCornerPoints(self, self.CornerTextures)
     end,
 
+    ---get the highest frame level of the rounded panel and its children
+    ---@param self df_roundedpanel
+    ---@return framelevel
     GetMaxFrameLevel = function(self)
         ---@type framelevel
         local maxFrameLevel = 0
@@ -143,6 +153,9 @@ detailsFramework.RoundedCornerPanelMixin = {
         return maxFrameLevel
     end,
 
+    ---create a frame placed at the top side of the rounded panel, this frame has a member called 'Text' which is a fontstring for the title
+    ---@param self df_roundedpanel
+    ---@return df_roundedpanel
     CreateTitleBar = function(self)
         ---@type df_roundedpanel
         local titleBar = detailsFramework:CreateRoundedPanel(self, "$parentTitleBar", {width = self.options.width - 6, height = 16})
@@ -169,15 +182,23 @@ detailsFramework.RoundedCornerPanelMixin = {
         return titleBar
     end,
 
+    ---return the width and height of the corner textures
+    ---@param self df_roundedpanel
+    ---@return number, number
     GetCornerSize = function(self)
         return self.CornerTextures["TopLeft"]:GetSize()
     end,
 
+    ---set how rounded the corners should be
+    ---@param self df_roundedpanel
+    ---@param roundness number
     SetRoundness = function(self, roundness)
         self.cornerRoundness = roundness
         self:OnSizeChanged()
     end,
 
+    ---adjust the size of the corner textures and the border edge textures
+    ---@param self df_roundedpanel
     OnSizeChanged = function(self)
         --if the frame has a titlebar, need to adjust the size of the titlebar
         if (self.bHasTitleBar) then
@@ -244,6 +265,10 @@ detailsFramework.RoundedCornerPanelMixin = {
         end
     end,
 
+    ---get the size of the edge texture
+    ---@param self df_roundedpanel
+    ---@param alignment "vertical"|"horizontal"
+    ---@return number edgeSize
     CalculateBorderEdgeSize = function(self, alignment)
         ---@type string
         local borderCornerName = next(self.BorderCornerTextures)
@@ -328,6 +353,11 @@ detailsFramework.RoundedCornerPanelMixin = {
         self.bHasBorder = true
     end,
 
+    ---@param self df_roundedpanel
+    ---@param red any
+    ---@param green number|nil
+    ---@param blue number|nil
+    ---@param alpha number|nil
     SetTitleBarColor = function(self, red, green, blue, alpha)
         if (self.bHasTitleBar) then
             red, green, blue, alpha = detailsFramework:ParseColors(red, green, blue, alpha)
@@ -335,6 +365,11 @@ detailsFramework.RoundedCornerPanelMixin = {
         end
     end,
 
+    ---@param self df_roundedpanel
+    ---@param red any
+    ---@param green number|nil
+    ---@param blue number|nil
+    ---@param alpha number|nil
     SetBorderCornerColor = function(self, red, green, blue, alpha)
         if (not self.bHasBorder) then
             self:CreateBorder()
@@ -351,6 +386,11 @@ detailsFramework.RoundedCornerPanelMixin = {
         end
     end,
 
+    ---@param self df_roundedpanel
+    ---@param red any
+    ---@param green number|nil
+    ---@param blue number|nil
+    ---@param alpha number|nil
     SetColor = function(self, red, green, blue, alpha)
         red, green, blue, alpha = detailsFramework:ParseColors(red, green, blue, alpha)
 
@@ -396,6 +436,11 @@ local defaultPreset = {
     roundness = 3,
 }
 
+---create a regular panel with rounded corner
+---@param parent frame
+---@param name string|nil
+---@param optionsTable table|nil
+---@return df_roundedpanel
 function detailsFramework:CreateRoundedPanel(parent, name, optionsTable)
     ---@type df_roundedpanel
     local newRoundedPanel = CreateFrame("frame", name, parent, "BackdropTemplate")
@@ -450,6 +495,9 @@ local applyPreset = function(frame, preset)
     end
 end
 
+---set a frame to have rounded corners following the settings passed by the preset table
+---@param frame frame
+---@param preset df_roundedpanel_preset?
 function detailsFramework:AddRoundedCornersToFrame(frame, preset)
     frame = frame and frame.widget or frame
     assert(frame and frame.GetObjectType and frame.SetPoint, "AddRoundedCornersToFrame(frame): frame must be a frame object.")

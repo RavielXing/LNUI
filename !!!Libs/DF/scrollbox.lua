@@ -10,6 +10,9 @@ local GetSpellInfo = GetSpellInfo or function(spellID) if not spellID then retur
 local GameTooltip = GameTooltip
 local unpack = unpack
 
+---mixin to use with DetailsFramework:Mixin(table, detailsFramework.SortFunctions)
+---add methods to be used on scrollframes
+---@class df_scrollboxmixin
 detailsFramework.ScrollBoxFunctions = {
 	--set a function to run right before the refresh function (scroll:Refresh())
 	--this function receives the same parameters as the refresh function
@@ -67,17 +70,34 @@ detailsFramework.ScrollBoxFunctions = {
 					scrollBar:Hide()
 				end
 			else
+				--[=[ --maybe in the future I visit this again
+				local scrollBar = _G[frameName .. "ScrollBar"]
+				local height = self:GetHeight()
+				local totalLinesRequired = #self.data
+				local linesShown = self._LinesInUse
 
+				local percent = linesShown / totalLinesRequired
+				local thumbHeight = height * percent
+				scrollBar.ThumbTexture:SetSize(12, thumbHeight)
+				print("thumbHeight:", thumbHeight)
+				--]=]
 			end
 		end
 		return self.Frames
 	end,
 
+	---@param self df_scrollbox
+	---@param offset number
+	---@return boolean
 	OnVerticalScroll = function(self, offset)
 		self:OnVerticalScrollFaux(offset, self.LineHeight, self.Refresh)
 		return true
 	end,
 
+	---create a line within the scrollbox
+	---@param self table is the scrollbox
+	---@param func function|nil function to create the line object, this function will receive the line index as argument and return a table with the line object
+	---@return table line object (table)
 	CreateLine = function(self, func)
 		if (not func) then
 			func = self.CreateLineFunc
@@ -95,12 +115,20 @@ detailsFramework.ScrollBoxFunctions = {
 		return newLine
 	end,
 
+	---Creates multiple lines in the scroll box.
+	---@param self df_scrollbox The DF_ScrollBox object.
+	---@param callback function The callback function to be called for each line.
+	---@param lineAmount number The number of lines to create.
 	CreateLines = function(self, callback, lineAmount)
 		for i = 1, lineAmount do
 			self:CreateLine(callback)
 		end
 	end,
 
+	---Retrieves a specific line from the scroll box.
+	---@param self df_scrollbox The DF_ScrollBox object.
+	---@param lineIndex number The index of the line to retrieve.
+	---@return frame line The line object at the specified index.
 	GetLine = function(self, lineIndex)
 		local line = self.Frames[lineIndex]
 		--print(self, line, line and line:GetName(), lineIndex, self:GetName())
@@ -112,6 +140,8 @@ detailsFramework.ScrollBoxFunctions = {
 		return line
 	end,
 
+	---Sets the data for the scroll box.
+	---@param data table The data to be set.
 	SetData = function(self, data)
 		self.data = data
 		self.data_original = data
@@ -120,26 +150,45 @@ detailsFramework.ScrollBoxFunctions = {
 		end
 	end,
 
+	---Retrieves the data associated with the scrollbox.
+	---@param self df_scrollbox
+	---@return table The data associated with the scrollbox.
 	GetData = function(self)
 		return self.data
 	end,
 
+	---Retrieves the frames contained within the scrollbox.
+	---@param self df_scrollbox
+	---@return table The frames contained within the scrollbox.
 	GetFrames = function(self)
 		return self.Frames
 	end,
 
+	---Retrieves the lines contained within the scrollbox.
+	---This is an alias of GetFrames.
+	---@param self df_scrollbox
+	---@return table The lines contained within the scrollbox.
 	GetLines = function(self)
 		return self.Frames
 	end,
 
+	---Retrieves the number of frames created within the scrollbox.
+	---@param self df_scrollbox
+	---@return number The number of frames created within the scrollbox.
 	GetNumFramesCreated = function(self)
 		return #self.Frames
 	end,
 
+	---get the amount of lines the scroll is currently showing
+	---@param self df_scrollbox
+	---@return number amountOfLines
 	GetNumFramesShown = function(self)
 		return self.LineAmount
 	end,
 
+	---set the max amount of lines the scroll can show
+	---@param self df_scrollbox
+	---@param newAmount number
 	SetNumFramesShown = function(self, newAmount)
 		--hide frames which won't be used
 		if (newAmount < #self.Frames) then
@@ -194,6 +243,8 @@ detailsFramework.ScrollBoxFunctions = {
 		end
 	end,
 
+	--moved functions from blizzard faux scroll that are called from insecure code environment
+	--this reduces the amount of taints while using the faux scroll frame
 	GetOffsetFaux = function(self)
 		return self.offset or 0
 	end,
@@ -288,6 +339,19 @@ detailsFramework.ScrollBoxFunctions = {
 	end,
 }
 
+
+---@class df_gridscrollbox_options : table
+---@field width number?
+---@field height number?
+---@field line_amount number?
+---@field line_height number?
+---@field columns_per_line number?
+---@field auto_amount boolean?
+---@field no_scroll boolean?
+---@field vertical_padding number?
+---@field no_backdrop boolean?
+
+---@type df_gridscrollbox_options
 local grid_scrollbox_options = {
 	width = 600,
 	height = 400,
@@ -299,6 +363,17 @@ local grid_scrollbox_options = {
     no_backdrop = false,
 }
 
+---@class df_gridscrollbox : df_scrollbox
+---@field RefreshMe fun(self:df_gridscrollbox)
+
+---create a scrollbox with a grid layout
+---@param parent frame
+---@param name string
+---@param refreshFunc fun(button:frame, data:table)
+---@param data table
+---@param createColumnFrameFunc fun(line:frame, lineIndex:number, columnIndex:number)
+---@param options df_gridscrollbox_options?
+---@return df_gridscrollbox
 function detailsFramework:CreateGridScrollBox(parent, name, refreshFunc, data, createColumnFrameFunc, options)
     options = options or {}
 
@@ -393,6 +468,20 @@ function detailsFramework:CreateGridScrollBox(parent, name, refreshFunc, data, c
 	return scrollBox
 end
 
+---@class df_gridscrollbox_menu : df_gridscrollbox
+---@field data_original table the data passed into :SetData()
+---@field searchBox df_searchbox
+---@field Select fun(self:df_gridscrollbox_menu, value:any, key:string) --select a line by a value on a key, example: :Select("Power Infusion", "spellName")
+
+---create a scrollbox with a grid layout to be used as a menu
+---@param parent frame
+---@param name string?
+---@param refreshMeFunc fun(gridScrollBox:df_gridscrollbox, searchText:string)
+---@param refreshButtonFunc fun(button:button, data:table)
+---@param clickFunc fun(button:button, data:table)
+---@param onCreateButton fun(button:button, lineIndex:number, columnIndex:number)
+---@param gridScrollBoxOptions df_gridscrollbox_options
+---@return df_gridscrollbox_menu
 function detailsFramework:CreateMenuWithGridScrollBox(parent, name, refreshMeFunc, refreshButtonFunc, clickFunc, onCreateButton, gridScrollBoxOptions)
 	local dataSelected = nil
 	local gridScrollBox
@@ -532,6 +621,25 @@ function detailsFramework:CreateMenuWithGridScrollBox(parent, name, refreshMeFun
 	return gridScrollBox
 end
 
+--Need to test this and check the "same_name_spells_add(value)" on the OnEnter function
+--also need to make sure this can work with any data (global, class, spec) and aura type (buff, debuff)
+
+--aura scroll box
+---@class df_aurascrollbox_options : table
+---@field line_height number?
+---@field line_amount number?
+---@field width number?
+---@field height number?
+---@field vertical_padding number?
+---@field show_spell_tooltip boolean
+---@field remove_icon_border boolean
+---@field no_scroll boolean
+---@field no_backdrop boolean
+---@field backdrop_onenter number[]?
+---@field backdrop_onleave number[]?
+---@field font_size number?
+---@field title_text string?
+
 local auraScrollDefaultSettings = {
     line_height = 18,
     line_amount = 18,
@@ -548,6 +656,12 @@ local auraScrollDefaultSettings = {
 	title_text = "",
 }
 
+---@param parent frame
+---@param name string?
+---@param data table? --can be set later with :SetData()
+---@param onAuraRemoveCallback function?
+---@param options df_aurascrollbox_options?
+---@param onSetupAuraClick function?
 function detailsFramework:CreateAuraScrollBox(parent, name, data, onAuraRemoveCallback, options, onSetupAuraClick)
     --hack the construction of the options table here, as the scrollbox is created much later
     options = options or {}
@@ -728,6 +842,13 @@ function detailsFramework:CreateAuraScrollBox(parent, name, data, onAuraRemoveCa
         return line
     end
 
+    ---@class df_aurascrollbox : df_scrollbox
+    ---@field data_original table
+    ---@field refresh_original function
+	---@field TitleLabel fontstring
+    ---@field TransformAuraData fun(self:df_aurascrollbox)
+	---@field GetTitleFontString fun(self:df_aurascrollbox): fontstring
+
     data = data or {}
 
     if (not name) then
@@ -819,6 +940,14 @@ local canvasScrollBoxDefaultOptions = {
 	reskin_slider = true,
 }
 
+---@class df_canvasscrollbox : scrollframe, df_optionsmixin
+---@field child frame
+
+---@param parent frame
+---@param child frame?
+---@param name string?
+---@param options table?
+---@return df_canvasscrollbox
 function detailsFramework:CreateCanvasScrollBox(parent, child, name, options)
 	---@type df_canvasscrollbox
 	local canvasScrollBox = CreateFrame("scrollframe", name or ("DetailsFrameworkCanvasScroll" .. math.random(50000, 10000000)), parent, "BackdropTemplate, UIPanelScrollFrameTemplate")

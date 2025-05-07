@@ -10,8 +10,74 @@ local CreateFrame = CreateFrame
 local geterrorhandler = geterrorhandler
 local wipe = wipe
 
-detailsFramework.HeaderFunctions = {
+--definitions
 
+---@class df_headercolumndata : table
+---@field key string?
+---@field name string?
+---@field icon string?
+---@field texcoord table?
+---@field text string?
+---@field canSort boolean?
+---@field selected boolean?
+---@field width number?
+---@field height number?
+---@field align string?
+---@field offset number?
+
+---@class df_headerchild : uiobject
+---@field FramesToAlign table
+
+---@class df_headerframe : frame, df_headermixin, df_optionsmixin
+---@field columnHeadersCreated df_headercolumnframe[]
+---@field options table
+---@field HeaderTable df_headercolumndata[]
+---@field columnSelected number
+
+---@class df_headermixin : table
+---@field NextHeader number
+---@field HeaderWidth number
+---@field HeaderHeight number
+---@field OnColumnSettingChangeCallback function
+---@field GetColumnWidth fun(self: df_headerframe, columnId: number) : number
+---@field SetHeaderTable fun(self: df_headerframe, table)
+---@field GetSelectedColumn fun(self: df_headerframe) : number, string, string, string
+---@field Refresh fun(self: df_headerframe)
+---@field UpdateSortArrow fun(self: df_headerframe, columnHeader: df_headercolumnframe, defaultShown: boolean|nil, defaultOrder: string|nil)
+---@field UpdateColumnHeader fun(self: df_headerframe, columnHeader: df_headercolumnframe, headerIndex)
+---@field ResetColumnHeaderBackdrop fun(self: df_headerframe, columnHeader: df_headercolumnframe)
+---@field SetBackdropColorForSelectedColumnHeader fun(self: df_headerframe, columnHeader: df_headercolumnframe)
+---@field ClearColumnHeader fun(self: df_headerframe, columnHeader: df_headercolumnframe)
+---@field GetNextHeader fun(self: df_headerframe) : df_headercolumnframe
+---@field SetColumnSettingChangedCallback fun(self: df_headerframe, func: function) : boolean
+---@field ResetFramesToHeaderAlignment fun(self: df_headerframe)
+---@field GetFramesFromHeaderAlignment fun(self: df_headerframe) : table
+
+---@class df_headercolumnframe : button
+---@field Icon texture
+---@field Text fontstring
+---@field Arrow texture
+---@field Separator texture
+---@field resizerButton df_headerresizer
+---@field bIsRezising boolean
+---@field bInUse boolean
+---@field columnData table
+---@field order string
+---@field columnIndex number
+---@field columnAlign string
+---@field XPosition number
+---@field columnOffset number
+---@field key string used to sort the values
+
+---@class df_headerresizer : button
+---@field texture texture
+
+--mixed functions
+---@class df_headerfunctions : table
+detailsFramework.HeaderFunctions = {
+    ---comment
+    ---@param self df_headerchild
+    ---@param frame uiobject
 	AddFrameToHeaderAlignment = function(self, frame)
 		self.FramesToAlign = self.FramesToAlign or {}
 		table.insert(self.FramesToAlign, frame)
@@ -29,10 +95,13 @@ detailsFramework.HeaderFunctions = {
 		self.FramesToAlign = {...}
 	end,
 
-	GetFramesFromHeaderAlignment = function(self, frame)
+	GetFramesFromHeaderAlignment = function(self)
 		return self.FramesToAlign or {}
 	end,
 
+	---@param self uiobject
+	---@param headerFrame df_headerframe
+	---@param anchor string
 	AlignWithHeader = function(self, headerFrame, anchor)
 		local columnHeaderFrames = headerFrame.columnHeadersCreated
 		anchor = anchor or "topleft"
@@ -69,6 +138,9 @@ detailsFramework.HeaderFunctions = {
 		end
 	end,
 
+	---comment
+	---@param columnHeader df_headercolumnframe
+	---@param buttonClicked string
 	OnClick = function(columnHeader, buttonClicked)
 		--get the header main frame
 		local headerFrame = columnHeader:GetParent()
@@ -110,12 +182,18 @@ detailsFramework.HeaderFunctions = {
 		end
 	end,
 
+	---comment
+	---@param self button
+	---@param buttonClicked string
 	OnMouseDown = function(self, buttonClicked)
 		if (buttonClicked == "LeftButton") then
 
 		end
 	end,
 
+	---comment
+	---@param self button
+	---@param buttonClicked string
 	OnMouseUp = function(self, buttonClicked)
 		if (buttonClicked == "LeftButton") then
 
@@ -125,11 +203,15 @@ detailsFramework.HeaderFunctions = {
 
 ---@class df_headermixin : table
 detailsFramework.HeaderMixin = {
-
+	---@param self df_headerframe
+	---@param columnId number
+	---@return number
 	GetColumnWidth = function(self, columnId)
 		return self.HeaderTable[columnId].width
 	end,
 
+	---@param self df_headerframe
+	---@param newTable table
 	SetHeaderTable = function(self, newTable)
 		self.columnHeadersCreated = self.columnHeadersCreated or {}
 		self.HeaderTable = newTable
@@ -139,6 +221,9 @@ detailsFramework.HeaderMixin = {
 		self:Refresh()
 	end,
 
+	---@param self df_headerframe
+	---@param func function
+	---@return boolean
 	SetColumnSettingChangedCallback = function(self, func)
 		if (type(func) ~= "function") then
 			self.OnColumnSettingChangeCallback = nil
@@ -148,6 +233,9 @@ detailsFramework.HeaderMixin = {
 		return true
 	end,
 
+	--return which header is current selected and the the order ASC DESC
+	---@param self df_headerframe
+	---@return number, string, string, string
 	GetSelectedColumn = function(self)
 		---@type number
 		local columnSelected = self.columnSelected
@@ -156,6 +244,9 @@ detailsFramework.HeaderMixin = {
 		return columnSelected, columnHeader.order, columnHeader.key, columnHeader.columnData.name
 	end,
 
+	--clean up and rebuild the header following the header options
+	--@self: main header frame
+	---@param self df_headerframe
 	Refresh = function(self)
 		--refresh background frame
 		self:SetBackdrop(self.options.backdrop)
@@ -239,6 +330,10 @@ detailsFramework.HeaderMixin = {
 		self:SetSize(self.HeaderWidth, self.HeaderHeight)
 	end,
 
+	---@param self df_headerframe
+	---@param columnHeader df_headercolumnframe
+	---@param defaultShown boolean
+	---@param defaultOrder string
 	UpdateSortArrow = function(self, columnHeader, defaultShown, defaultOrder)
 		local options = self.options
 		local order = defaultOrder or columnHeader.order
@@ -267,6 +362,9 @@ detailsFramework.HeaderMixin = {
 		end
 	end,
 
+	---@param self df_headerframe
+	---@param columnHeader df_headercolumnframe
+	---@param headerIndex number
 	UpdateColumnHeader = function(self, columnHeader, headerIndex)
 		--this is the data to update the columnHeader
 		local columnData = self.HeaderTable[headerIndex]
@@ -489,6 +587,10 @@ detailsFramework.HeaderMixin = {
 		return columnHeader
 	end,
 
+	---return a header button by passing its name (.name on the column table)
+	---@param self df_headerframe
+	---@param columnName string
+	---@return df_headercolumnframe|nil
 	GetHeaderColumnByName = function(self, columnName)
 		for _, headerColumnFrame in ipairs(self.columnHeadersCreated) do
 			if (headerColumnFrame.columnData.name == columnName) then
@@ -543,6 +645,15 @@ local default_header_options = {
 	line_separator_gap_align = false,
 }
 
+---create a df_headerframe, alias 'header'.
+---a header is a frame that can hold multiple columns which are also frames, each column is a df_headercolumnframe, these columns are arranged in horizontal form.
+---a header is used to organize columns giving them a name/title, a way to sort and align them.
+---each column is placed on the right side of the previous column.
+---@param parent frame
+---@param headerTable df_headercolumndata[]
+---@param options table?
+---@param frameName string?
+---@return df_headerframe
 function detailsFramework:CreateHeader(parent, headerTable, options, frameName)
 	---create the header frame which is returned by this function
 	---@type df_headerframe
@@ -563,3 +674,27 @@ function detailsFramework:CreateHeader(parent, headerTable, options, frameName)
 
 	return newHeader
 end
+
+
+--[=[example:
+C_Timer.After(1, function()
+
+
+	local parent = UIParent
+
+	--declare the columns the headerFrame will have
+	---@type df_headercolumndata[]
+	local headerTable = {
+		{name = "playername", text = "Player Name", width = 120, align = "left", canSort = true},
+		{name = "damage", text = "Damage Done", width = 80, align = "right", canSort = true},
+		{name = "points", text = "Total Points", width = 80, align = "right", canSort = false},
+	}
+	local frameName = "MyAddOnOptionsFrame"
+	local options = {}
+
+	local headerFrame = DetailsFramework:CreateHeader(parent, headerTable, options, frameName)
+	headerFrame:SetPoint("center", parent, "center", 10, -10)
+
+
+end)
+--]=]

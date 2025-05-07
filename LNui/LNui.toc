@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB
-## Version: v20250424
+## Version: v20250503
 
 163UI_Plugins.lua
 BattleField.lua

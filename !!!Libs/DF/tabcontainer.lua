@@ -9,6 +9,49 @@ local unpack = unpack
 local CreateFrame = CreateFrame
 local PixelUtil = PixelUtil
 
+---@class df_tabinfotable : table
+---@field name string
+---@field text string
+---@field createOnDemandFunc function?
+
+---@class df_tabcontainer : frame
+---@field AllFrames df_tabcontainerframe[]
+---@field AllButtons df_tabcontainerbutton[]
+---@field AllFramesByName table<string, df_tabcontainerframe>
+---@field AllButtonsByName table<string, df_tabcontainerbutton>
+---@field hookList table
+---@field options df_tabcontaineroptions
+---@field CurrentIndex number
+---@field IsContainer boolean
+---@field ButtonSelectedBorderColor table
+---@field ButtonNotSelectedBorderColor table
+---@field CanCloseWithRightClick boolean
+---@field CallOnEachTab fun(self: df_tabcontainer, callback: function, ...)
+---@field SetIndex fun(self: df_tabcontainer, index: number)
+---@field SelectTabByIndex fun(self: df_tabcontainer, menuIndex: number)
+---@field SelectTabByName fun(self: df_tabcontainer, name: string)
+---@field CreateUnderlineGlow fun(button: button)
+---@field OnShow fun(self: df_tabcontainer)
+---@field GetTabFrameByName fun(self: df_tabcontainer, name: string): df_tabcontainerframe
+---@field GetTabFrameByIndex fun(self: df_tabcontainer, index: number): df_tabcontainerframe
+---@field GetTabButtonByName fun(self: df_tabcontainer, name: string): df_tabcontainerbutton
+---@field GetTabButtonByIndex fun(self: df_tabcontainer, index: number): df_tabcontainerbutton
+
+---@class df_tabcontainerframe : frame
+---@field bIsFrontPage boolean
+---@field titleText fontstring
+---@field tabIndex number
+---@field OnMouseDown fun(self: df_tabcontainerframe, button: string)
+---@field OnMouseUp fun(self: df_tabcontainerframe, button: string)
+---@field RefreshOptions fun(self: df_tabcontainerframe)|nil
+
+---@class df_tabcontainerbutton : button
+---@field selectedUnderlineGlow texture
+---@field textsize number
+---@field mainFrame df_tabcontainer
+---@field leftSelectionIndicator texture
+
+--create a template for the tab buttons
 local tabTemplate = detailsFramework.table.copy({}, detailsFramework:GetTemplate("button", "OPTIONS_BUTTON_TEMPLATE"))
 tabTemplate.backdropbordercolor = nil
 
@@ -19,22 +62,38 @@ detailsFramework.TabContainerMixin = {
         end
     end,
 
+    ---@param self df_tabcontainer
+    ---@param tabIndex number
+    ---@return df_tabcontainerframe
     GetTabFrameByIndex = function(self, tabIndex)
         return self.AllFrames[tabIndex]
     end,
 
+    ---@param self df_tabcontainer
+    ---@param name string
+    ---@return df_tabcontainerframe
     GetTabFrameByName = function(self, name)
         return self.AllFramesByName[name]
     end,
 
+    ---@param self df_tabcontainer
+    ---@param tabIndex number
+    ---@return df_tabcontainerbutton
     GetTabButtonByIndex = function(self, tabIndex)
         return self.AllButtons[tabIndex]
     end,
 
+    ---@param self df_tabcontainer
+    ---@param name string
+    ---@return df_tabcontainerbutton
     GetTabButtonByName = function(self, name)
         return self.AllButtonsByName[name]
     end,
 
+    ---@param self df_tabcontainer
+    ---@param backdropTable backdrop|nil
+    ---@param backdropColorTable table|string|nil
+    ---@param backdropBorderColorTable table|string|nil
     SetTabFramesBackdrop = function(self, backdropTable, backdropColorTable, backdropBorderColorTable)
         for tabIndex, tabFrame in ipairs(self.AllFrames) do
             if (backdropTable) then
@@ -51,6 +110,8 @@ detailsFramework.TabContainerMixin = {
         end
     end,
 
+    ---create a underglow texture for the selected tab, this texture is a small yellow bright gradient below the button
+    ---@param self df_tabcontainerbutton
     CreateUnderlineGlow = function(self)
         local selectedGlow = self:CreateTexture(nil, "background", nil, -4)
         selectedGlow:SetPoint("topleft", self["widget"], "bottomleft", -7, 0)
@@ -64,6 +125,8 @@ detailsFramework.TabContainerMixin = {
         self.selectedUnderlineGlow = selectedGlow
     end,
 
+    ---@param tabContainer df_tabcontainer
+    ---@param menuIndex number
     SelectTabByIndex = function(tabContainer, menuIndex)
         ---@type df_tabcontainerbutton
         local tabButton = tabContainer.AllButtons[menuIndex]
@@ -185,6 +248,37 @@ detailsFramework.TabContainerFrameMixin = {
     end,
 }
 
+---@class df_tabcontaineroptions : table
+---@field width number?
+---@field height number?
+---@field button_border_color table?
+---@field button_selected_border_color table?
+---@field right_click_y number?
+---@field hide_click_label boolean?
+---@field close_text_alpha number?
+---@field rightbutton_always_close boolean?
+---@field right_click_interact boolean?
+---@field y_offset number?
+---@field button_width number?
+---@field button_height number?
+---@field button_x number?
+---@field button_y number?
+---@field button_text_size number?
+---@field container_width_offset number?
+---@field can_move_parent boolean?
+
+---creates a frame called tabContainer which is used as base for the tab container object
+---the function receives a table called tabList which contains sub tables with two keys 'name' and 'text', name is the frame name and text is the text displayed on the button
+---then the function iterate amongst the tabList and create a frame and a button for each entry using the value of the 'text' key as the text for the button and 'name' for the name of the frame
+---when the user click on a button, the tabContainer hide all frames and show the frame which was created together with that button
+---@param parent frame the parent frame
+---@param title string a string to use as the title of the tab container, the title is always shown
+---@param frameName string the frame name to pass into the CreateFrame function
+---@param tabList df_tabinfotable[] the list of tabs to create, each entry has a 'name' and 'text' keys
+---@param optionsTable df_tabcontaineroptions?
+---@param hookList table<string, function>?
+---@param languageInfo any
+---@return df_tabcontainer
 function detailsFramework:CreateTabContainer(parent, title, frameName, tabList, optionsTable, hookList, languageInfo)
 	optionsTable = optionsTable or {}
 
@@ -212,6 +306,8 @@ function detailsFramework:CreateTabContainer(parent, title, frameName, tabList, 
 
 	detailsFramework:Mixin(tabContainer, detailsFramework.TabContainerMixin)
 
+    --create the fontstring which show the title
+    ---@type fontstring
 	local mainTitle = detailsFramework:CreateLabel(tabContainer, title, 24, "white")
 	mainTitle:SetPoint("topleft", tabContainer, "topleft", 10, -30 + yOffset)
 
@@ -352,3 +448,42 @@ function detailsFramework:CreateTabContainer(parent, title, frameName, tabList, 
 
 	return tabContainer
 end
+
+
+--[=[example:
+
+local parent = UIParent
+local title = "My AddOn Options"
+local frameName = "MyAddOnOptionsFrame"
+local tabList = { 
+    {name = "GeneralSettings", text = "General Settings"},
+    {name = "AdvancedSettings", text = "Advanced Settings"},
+    {name = "AboutTheAddon", text = "Addon Info"},
+}
+local optionsTable = {}
+local hookList = {}
+local languageInfo = {language_addonId = "MyAddOnTocName"}
+
+local tabContainer = DetailsFramework:CreateTabContainer(parent, title, frameName, tabList, optionsTable, hookList, languageInfo)
+tabContainer:SetPoint("center", UIParent, "center", 0, 0)
+tabContainer:SetSize(750, 450)
+tabContainer:Show()
+
+--ways for getting a tab frame and start to create widgets inside it
+local tabIndex = 1
+local generalSettingsTabFrame = tabContainer:GetTabFrameByIndex(tabIndex) --using a tabIndex
+local advancedSettingsTabFrame = tabContainer:GetTabFrameByName("Advanced Settings") --using the tab text
+local aboutTabFrame = tabContainer:GetTabFrameByName("AboutTheAddon") --using the tab name
+
+--clicking on tab buttons will automatically show the tab frame, to select a tab frame without clicking on the button, use:
+tabContainer:SelectTabByIndex(tabIndex) --using a tabIndex
+tabContainer:SelectTabByName("Advanced Settings") --using the tab text
+tabContainer:SelectTabByName("AdvancedSettings") --using the tab name
+
+--modify the background color by applying a backdrop
+local backdropTable = {edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 1, bgFile = [[Interface\Tooltips\UI-Tooltip-Background]], tileSize = 64, tile = true}
+local backdropColor = {DetailsFramework:GetDefaultBackdropColor()}
+local backdropBorderColor = {0, 0, 0, 1}
+tabContainer:SetTabFramesBackdrop(backdropTable, backdropColor, backdropBorderColor)
+
+--]=]

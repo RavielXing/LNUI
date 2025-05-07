@@ -78,33 +78,6 @@ local function UpdateDuration_ColorByExpiring(aura, elapsed)
     end
 end
 
--- local function UpdateDuration_ColorByUnit(aura, elapsed)
---     if aura._elapsed >= 0.1 then
---         aura._remain = aura._duration - (GetTime() - aura._start)
---         if aura._remain < 0 then aura._remain = 0 end
-
---         -- color
---         if aura.durationColor[6][1] and aura._remain < 5 then
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[6][2]))
---         elseif aura.durationColor[5][1] and aura._remain < 60 then -- second
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[5][2]))
---         elseif aura.durationColor[4][1] and aura._remain < 3600 then -- minute
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[4][2]))
---         elseif aura.durationColor[3][1] and aura._remain < 86400 then -- hour
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[3][2]))
---         elseif aura.durationColor[2][1] and aura._remain < 86400 then -- hour
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[2][2]))
---         else -- day
---             aura.duration:SetTextColor(AF.UnpackColor(aura.durationColor[1]))
---         end
-
---         UpdateDurationText(aura)
---         aura._elapsed = 0
---     else
---         aura._elapsed = aura._elapsed + elapsed
---     end
--- end
-
 local function UpdateDuration_NoColor(aura, elapsed)
     if aura._elapsed >= 0.1 then
         aura._remain = aura._duration - (GetTime() - aura._start)
@@ -117,18 +90,6 @@ local function UpdateDuration_NoColor(aura, elapsed)
     end
 end
 
----@param aura AF_AuraButton
----@param start number
----@param duration number
----@param count number
----@param icon number
----@param auraType string
----@param desaturated boolean
----@param glow boolean
----@param r number backdrop color
----@param g number backdrop color
----@param b number backdrop color
----@param a number backdrop color
 function AF.SetAuraCooldown(aura, start, duration, count, icon, auraType, desaturated, glow, r, g, b, a)
     if duration == 0 then
         if aura.cooldown then aura.cooldown:Hide() end
@@ -367,17 +328,6 @@ function AF_AuraButtonMixin:SetCooldownStyle(style)
     end
 end
 
----@param start number
----@param duration number
----@param count number
----@param icon number
----@param auraType string
----@param desaturated boolean
----@param glow boolean
----@param r number backdrop color
----@param g number backdrop color
----@param b number backdrop color
----@param a number backdrop color
 function AF_AuraButtonMixin:SetCooldown(start, duration, count, icon, auraType, desaturated, glow, r, g, b, a)
     AF.SetAuraCooldown(self, start, duration, count, icon, auraType, desaturated, glow, r, g, b, a)
 end
@@ -472,12 +422,6 @@ local function Aura_OnHide(aura)
     AF.HideCalloutGlow(aura)
 end
 
----------------------------------------------------------------------
--- create aura
----------------------------------------------------------------------
----@param parent Frame
----@param noPixelUpdates boolean
----@return AF_AuraButton aura
 function AF.CreateAura(parent, noPixelUpdates)
     local frame = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     frame:Hide()
