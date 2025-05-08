@@ -20,3 +20,4 @@ TrinketMenuOpt.lua
 TrinketMenuOpt.xml
 TrinketMenuQueue.lua
 TrinketMenuQueue.xml
+

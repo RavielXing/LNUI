@@ -611,7 +611,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		--RSLogger:PrintDebugMessage(string.format("La entidad [%s] se ignora por estar ignorada", entityID))
 		return
 	-- Check if we have already found this vignette in a short period of time
-	elseif (RSNotificationTracker.IsAlreadyNotificated(vignetteInfo.id, isNavigating, entityID)) then
+	elseif (RSNotificationTracker.IsAlreadyNotificated(vignetteInfo.id, isNavigating, entityID, vignetteInfo.trackingSystem)) then
 		--RSLogger:PrintDebugMessage(string.format("La entidad [%s] se ignora porque se ha avisado de esta hace menos de %s minutos", entityID, RSConfigDB.GetRescanTimer()))
 		return
 	-- disable scanning for every entity that is not treasure, event or rare
@@ -619,7 +619,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		--RSLogger:PrintDebugMessage(string.format("Se ignora el atlas [%s] que no es escaneable", vignetteInfo.atlasName))
 		return
 	-- disable ALL alerts while cinematic is playing
-	elseif (RSEventHandler.IsCinematicPlaying()) then
+	elseif (RSGeneralDB.GetCinematicPlaying()) then
 		--RSLogger:PrintDebugMessage(string.format("La entidad [%s] se ignora por estar reproduciendose un video", entityID))
 		return
 	-- disable ALL alerts in instances

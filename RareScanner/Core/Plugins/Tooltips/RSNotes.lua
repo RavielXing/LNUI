@@ -118,6 +118,9 @@ function RSNotes.GetNote(entityID, mapID, minieventID)
 	-- Requires Storm's Brewin quest
 	elseif (RSUtils.Contains(RSConstants.STORMS_BREWIN_NPCS, entityID)) then
 		return AL["NOTE_STORMS_BREWIN_NPCS"]
+	-- Requires Suspicious Document
+	elseif (RSUtils.Contains(RSConstants.FLAMES_RADIANCE_INCURSION_NPCS, entityID)) then
+		return AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS"]
 	end
 	
 	-- Rune of constructs Containers

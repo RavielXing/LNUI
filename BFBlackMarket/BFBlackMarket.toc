@@ -1,0 +1,27 @@
+## Interface: 110105
+## Title:|cff19CCF9[LNui][物品]|r BFBlackMarket
+## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚黑市
+## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚黑市
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\BFBlackMarket\BFBM
+## DefaultState: Disabled
+## Version: r1
+## Author: enderneko (BigFootTeam)
+## Dependencies: AbstractFramework
+## SavedVariables: BFBM_DB,BFBM_DataUpload
+## AddonCompartmentFunc: BFBM_OnAddonCompartmentClick
+## X-Curse-Project-ID: 1255151
+## X-Wago-ID: aNDmPg6o
+
+Locales\LoadLocales.xml
+
+Init.lua
+Cache.lua
+Comm.lua
+
+Frames\MainFrame.lua
+Frames\CurrentFrame.lua
+Frames\HistoryFrame.lua
+Frames\ConfigFrame.lua
+Frames\DetailFrame.lua
+Frames\AboutFrame.lua

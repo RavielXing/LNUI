@@ -6,9 +6,21 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 -- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
-U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年5月3日更新内容][303-1版]：|r
+|cff19CCF9[2025年5月7日更新内容][305版]：|r
+1.传送通报(TeleportAnnouncer)升级到1.6.2
+2.装备装等观察(ItemInfoOverlay)升级到2.3.9
+3.背包增强插件(Baganator)升级到686
+4.头像血条颜色(HealthBarColor)升级到3.5.5
+5.稀有精英探测(RareScanner)升级到11.1.5.4
+6.背包物品同步(Syndicator)升级到195
+7.Hekili输出助手(Hekili)升级到11.1.5-1.0.7
+8.技能CD就绪(CooldownDone)升级到1.4.2
+9.大脚工匠(BFCraftsman)升级到r11
+10.大脚黑市(BFBlackMarket)新增
+
+|cff19CCF9[2025年5月3日更新内容][303、4版]：|r
 1.大脚工匠(BFCraftsman)升级到r10
 2.头像血条颜色(HealthBarColor)升级到3.5.4
 3.地图全笔记(HandyNotes_MapNotes)升级到2.8.5

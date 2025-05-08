@@ -1,12 +1,11 @@
 ## Interface: 110105
 ## Title:|cff19CCF9[LNui][物品]|r AbstractFramework
-## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠
-## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠
+## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
+## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\AbstractFramework\Media\Icons\AF
 ## Author: enderneko
 ## Version: r8
-## DefaultState: enabled
 ## SavedVariables: AFConfig
 
 ## X-Curse-Project-ID: 1131087

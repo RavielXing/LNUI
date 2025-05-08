@@ -15,7 +15,7 @@ function MainPanel:OnInitialize()
     GUI:Embed(self, 'Refresh', 'Help', 'Blocker')
 
     self:SetSize(922, 447)
-    self:SetText(L['集合石'] .. ' 开心快乐每一天 ' .. ADDON_VERSION .. ' ' .. ADDON_VERSION_DATE)
+    self:SetText(L['集合石'] .. ' 开心快乐每一天 珍惜版')
     --self:SetIcon(ADDON_LOGO)
     self:EnableUIPanel(true)
     self:SetTabStyle('BOTTOM')
@@ -27,6 +27,12 @@ function MainPanel:OnInitialize()
     self:SetClampedToScreen(true)
     _G.MeetingStoneMainPanel = self;
     GUI:RegisterUIPanel(self)
+
+    local icon = self:CreateTexture(nil, 'OVERLAY')
+    icon:SetTexture(ADDON_LOGO)
+    icon:SetSize(15, 15) -- 设置显示大小，lnui
+    icon:SetPoint('TOPLEFT', self, 'TOPLEFT', 355, -5)-- 设置显示位置，lnui
+
     --self:RegisterEvent("PLAYER_REGEN_DISABLED");
     local scale = Profile:GetSetting('uiscale')
     if (scale == nil or scale < 1.0) then

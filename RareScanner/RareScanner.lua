@@ -440,7 +440,7 @@ scanner_button.PreviousButton:Hide()
 -- Register events
 RSEventHandler.RegisterEvents(scanner_button, RareScanner)
 
-function scanner_button:SimulateRareFound(npcID, objectGUID, name, x, y, atlasName, trackingSystem)
+function scanner_button:SimulateRareFound(npcID, objectGUID, name, x, y, atlasName, trackingSystem, isNavigating)
 	local vignetteInfo = {}
 	vignetteInfo.atlasName = atlasName
 	vignetteInfo.id = npcID
@@ -450,11 +450,6 @@ function scanner_button:SimulateRareFound(npcID, objectGUID, name, x, y, atlasNa
 	vignetteInfo.y = y
 	vignetteInfo.simulated = true
 	vignetteInfo.trackingSystem = trackingSystem
-	self:DetectedNewVignette(self, vignetteInfo)
-end
-
--- Checks if the rare has been found already in the last 5 minutes
-function scanner_button:DetectedNewVignette(self, vignetteInfo, isNavigating)
 	RSButtonHandler.AddAlert(self, vignetteInfo, isNavigating)
 end
 
@@ -1062,10 +1057,10 @@ local function RefreshDatabaseData(previousDbVersion)
 			if (vignetteInfo) then
 				if (vignetteInfo.onWorldMap and RSConfigDB.IsScanningWorldMapVignettes()) then
 					vignetteInfo.id = vignetteGUID
-					scanner_button:DetectedNewVignette(scanner_button, vignetteInfo)	
+					RSButtonHandler.AddAlert(scanner_button, vignetteInfo)	
 				elseif (vignetteInfo.onMinimap) then
 					vignetteInfo.id = vignetteGUID
-					scanner_button:DetectedNewVignette(scanner_button, vignetteInfo)
+					RSButtonHandler.AddAlert(scanner_button, vignetteInfo)	
 				end
 			end
 		end, 

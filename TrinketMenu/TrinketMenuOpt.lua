@@ -1,8 +1,4 @@
---[[ TrinketMenuOpt.lua : Options and sort window for TrinketMenu ]]
-
 local _G, math, string, table = _G, math, string, table
-
-local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 
 TrinketMenu.CheckOptInfo = {
 	{"ShowIcon", "ON", "小地图按钮", "显示或隐藏小地图按钮"},
@@ -63,11 +59,11 @@ function TrinketMenu.InitOptions()
 	if TrinketMenu.QueueInit then
 		TrinketMenu.QueueInit()
 		TrinketMenu_Tab1:Show()
-		TrinketMenu_OptFrame:SetHeight(356)
+		TrinketMenu_OptFrame:SetHeight(336)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 50)
 	else
-		TrinketMenu_OptStopOnSwap:Hide() -- remove StopOnSwap option if queue not loaded
-		TrinketMenu_Tab1:Hide() -- hide options tab if it's only tab
+		TrinketMenu_OptStopOnSwap:Hide()
+		TrinketMenu_Tab1:Hide()
 		TrinketMenu_OptFrame:SetHeight(300)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 24)
 	end
@@ -95,25 +91,18 @@ function TrinketMenu.OptFrame_OnShow()
 	end
 end
 
---[[ Minimap button ]]
-
 function TrinketMenu.MoveMinimapButton()
-	local xpos, ypos
+	local xpos,ypos
 	if TrinketMenuOptions.SquareMinimap == "ON" then
 		xpos = 110 * cos(TrinketMenuOptions.IconPos or 0)
 		ypos = 110 * sin(TrinketMenuOptions.IconPos or 0)
 		xpos = math.max(- 82, math.min(xpos, 84))
 		ypos = math.max(- 86, math.min(ypos, 82))
 	else
-		local radius = IsRetail and 102 or 80
-		xpos = radius * cos(TrinketMenuOptions.IconPos or 0)
-		ypos = radius * sin(TrinketMenuOptions.IconPos or 0)
+		xpos = 80 * cos(TrinketMenuOptions.IconPos or 0)
+		ypos = 80 * sin(TrinketMenuOptions.IconPos or 0)
 	end
-	if IsRetail then
-		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 82 - xpos, ypos - 84)
-	else
-		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 52 - xpos, ypos - 52)
-	end
+	TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 52 - xpos, ypos - 52)
 	if TrinketMenuOptions.ShowIcon == "ON" then
 		TrinketMenu_IconFrame:Show()
 	else
@@ -122,8 +111,8 @@ function TrinketMenu.MoveMinimapButton()
 end
 
 function TrinketMenu.DragMinimapButton()
-	local xpos, ypos = GetCursorPosition()
-	local xmin, ymin = Minimap:GetLeft() or 400, Minimap:GetBottom() or 400
+	local xpos,ypos = GetCursorPosition()
+	local xmin,ymin = Minimap:GetLeft() or 400, Minimap:GetBottom() or 400
 	xpos = xmin - xpos / Minimap:GetEffectiveScale() + 70
 	ypos = ypos / Minimap:GetEffectiveScale() - ymin - 70
 	TrinketMenuOptions.IconPos = math.deg(math.atan2(ypos, xpos))
@@ -151,8 +140,6 @@ function TrinketMenu.MinimapButton_OnClick(button)
 		end
 	end
 end
-
---[[ CheckButton ]]
 
 function TrinketMenu.ValidateChecks()
 	local check, button
@@ -188,7 +175,7 @@ function TrinketMenu.OptColumnsSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuOptions then
 		TrinketMenuOptions.Columns = self:GetValue()
-		TrinketMenu_OptColumnsSliderText:SetText(TrinketMenuOptions.Columns.." trinkets")
+		TrinketMenu_OptColumnsSliderText:SetText(TrinketMenuOptions.Columns.." 个饰品")
 		if TrinketMenu_MenuFrame:IsVisible() then
 			TrinketMenu.BuildMenu()
 		end
@@ -206,7 +193,7 @@ function TrinketMenu.OptMainScaleSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MainScale = self:GetValue()
-		TrinketMenu_OptMainScaleSliderText:SetText(format("饰品界面缩放: %.2f", TrinketMenuPerOptions.MainScale))
+		TrinketMenu_OptMainScaleSliderText:SetText(format("插件缩放: %.2f", TrinketMenuPerOptions.MainScale))
 		TrinketMenu_MainFrame:SetScale(TrinketMenuPerOptions.MainScale)
 	end
 end
@@ -222,7 +209,7 @@ function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MenuScale = self:GetValue()
-		TrinketMenu_OptMenuScaleSliderText:SetText(format("设置界面缩放: %.2f", TrinketMenuPerOptions.MenuScale))
+		TrinketMenu_OptMenuScaleSliderText:SetText(format("列表缩放: %.2f", TrinketMenuPerOptions.MenuScale))
 		TrinketMenu_MenuFrame:SetScale(TrinketMenuPerOptions.MenuScale)
 	end
 end
@@ -245,56 +232,6 @@ function TrinketMenu.CheckButton_OnClick(self)
 	if self == TrinketMenu_OptCooldownCount then
 		TrinketMenu.WriteWornCooldowns()
 		TrinketMenu.WriteMenuCooldowns()
-	elseif self == TrinketMenu_OptCooldownCountBlizzard then
-		if TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown then
-			if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-				TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(false)
-			else
-				TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(true)
-			end
-		end
-		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
-			if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(false)
-			else
-				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(true)
-			end
-		end
-		for i = 1, TrinketMenu.MaxTrinkets do
-			local menuButton = _G["TrinketMenu_Menu"..i]
-			if menuButton and menuButton.cooldown then
-				if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-					menuButton.cooldown:SetHideCountdownNumbers(false)
-				else
-					menuButton.cooldown:SetHideCountdownNumbers(true)
-				end
-			end
-		end
-	elseif self == TrinketMenu_OptCooldownCountOmniCC then
-		if TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown then
-			if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-				TrinketMenu_Trinket0.cooldown.noCooldownCount = false
-			else
-				TrinketMenu_Trinket0.cooldown.noCooldownCount = true
-			end
-		end
-		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
-			if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-				TrinketMenu_Trinket1.cooldown.noCooldownCount = false
-			else
-				TrinketMenu_Trinket1.cooldown.noCooldownCount = true
-			end
-		end
-		for i = 1, TrinketMenu.MaxTrinkets do
-			local menuButton = _G["TrinketMenu_Menu"..i]
-			if menuButton and menuButton.cooldown then
-				if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-					menuButton.cooldown.noCooldownCount = false
-				else
-					menuButton.cooldown.noCooldownCount = true
-				end
-			end
-		end
 	elseif self == TrinketMenu_OptLocked then
 		TrinketMenu.DockWindows()
 		TrinketMenu.ReflectLock()
@@ -312,8 +249,6 @@ function TrinketMenu.CheckButton_OnClick(self)
 		TrinketMenu.KeyBindingsChanged()
 	elseif self == TrinketMenu_OptShowIcon then
 		TrinketMenu.MoveMinimapButton()
-	--[[elseif self == TrinketMenu_OptRedRange then
-		TrinketMenu.ReflectRedRange()]]
 	elseif self == TrinketMenu_OptMenuOnRight then
 		TrinketMenu.ReflectMenuOnRight()
 	elseif self == TrinketMenu_OptNotify or self == TrinketMenu_OptNotifyThirty then
@@ -372,8 +307,6 @@ function TrinketMenu.SetCooldownFont(button)
 	end
 end
 
---[[ Titlebar buttons ]]
-
 function TrinketMenu.SmallButton_OnClick(self)
 	PlaySound(856)
 	if self == TrinketMenu_CloseButton then
@@ -384,8 +317,6 @@ function TrinketMenu.SmallButton_OnClick(self)
 		TrinketMenu.ReflectLock()
 	end
 end
-
---[[ Tabs ]]
 
 function TrinketMenu.Tab_OnClick(id)
 	PlaySound(825)
