@@ -8,7 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年5月7日更新内容][305版]：|r
+|cff19CCF9[2025年5月9日更新内容][307版]：|r
+1.大脚黑市(BFBlackMarket)r2
+2.大脚工匠(BFCraftsman)升级到r12
+3.团队报警(DBM-Core)升级到11.1.18
+4.背包物品同步(Syndicator)升级到196
+5.一键驱散(Decursive)升级到2.7.28
+6.世界任务增强(WorldQuestTracker)升级到11.1.5.530
+7.控制技能提示(BigDebuffs)升级到47
+
+|cff19CCF9[2025年5月7日更新内容][305、6版]：|r
 1.传送通报(TeleportAnnouncer)升级到1.6.2
 2.装备装等观察(ItemInfoOverlay)升级到2.3.9
 3.背包增强插件(Baganator)升级到686

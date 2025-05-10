@@ -1,4 +1,7 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
+
+-- NOTE: it's highly recommended to use a unique prefix for every event
 
 local callbacks = {
     -- invoke priority
@@ -7,6 +10,10 @@ local callbacks = {
     low = {},
 }
 
+---@param event string
+---@param callback fun(event:string, ...:any) function to call when event is fired
+---@param priority string? "high"|"medium"|"low", default is "medium".
+---@param tag string? for Unregister/Get
 function AF.RegisterCallback(event, callback, priority, tag)
     assert(not priority or priority == "high" or priority == "medium" or priority == "low", "Priority must be high, medium, low or nil.")
     local t = callbacks[priority or "medium"]
@@ -14,6 +21,9 @@ function AF.RegisterCallback(event, callback, priority, tag)
     t[event][callback] = tag or true
 end
 
+---@param event string
+---@param tag string
+---@return table callbacks list of functions, can be empty
 function AF.GetCallback(event, tag)
     local result = {}
     for _, t in pairs(callbacks) do
@@ -28,6 +38,8 @@ function AF.GetCallback(event, tag)
     return result
 end
 
+---@param event string
+---@param callback function|string function or tag
 function AF.UnregisterCallback(event, callback)
     for _, t in pairs(callbacks) do
         if t[event] then
@@ -54,9 +66,9 @@ end
 function AF.Fire(event, ...)
     if AFConfig.debugMode then
         if select("#", ...) > 0 then
-            print(AF.WrapTextInColor("[EVENT_FIRED]", "hotpink"), event, "->", ...)
+            print(AF.WrapTextInColor("[EVENT]", "hotpink"), event, "->", ...)
         else
-            print(AF.WrapTextInColor("[EVENT_FIRED]", "hotpink"), event)
+            print(AF.WrapTextInColor("[EVENT]", "hotpink"), event)
         end
     end
 
@@ -80,12 +92,39 @@ function AF.Fire(event, ...)
 end
 
 function AF.GetFireFunc(event, ...)
-    local args = {...}
-    return function()
-        AF.Fire(event, unpack(args))
+    local a1, a2, a3 = ...
+    local numArgs = select("#", ...)
+    local args
+    if numArgs > 3 then
+        args = {...}
+    end
+
+    if numArgs == 0 then
+        return function()
+            AF.Fire(event)
+        end
+    elseif numArgs == 1 then
+        return function()
+            AF.Fire(event, a1)
+        end
+    elseif numArgs == 2 then
+        return function()
+            AF.Fire(event, a1, a2)
+        end
+    elseif numArgs == 3 then
+        return function()
+            AF.Fire(event, a1, a2, a3)
+        end
+    else
+        return function()
+            AF.Fire(event, unpack(args, 1, numArgs))
+        end
     end
 end
 
+---------------------------------------------------------------------
+-- addon loaded
+---------------------------------------------------------------------
 local addonCallbacks = {}
 
 local frame = CreateFrame("Frame")

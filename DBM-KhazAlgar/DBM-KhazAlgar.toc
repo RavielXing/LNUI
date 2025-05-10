@@ -4,7 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-卡茲阿加世界
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Version: 11.1.17
+## Version: 11.1.18
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1

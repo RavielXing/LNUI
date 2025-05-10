@@ -1,9 +1,19 @@
+---------------------------------------------------------------------
+-- https://github.com/hjson/hjson-lua
+-- compatible with WoW Lua
+-- edit by enderneko
+-- 2025-04-15
+---------------------------------------------------------------------
 local MAJOR_VERSION = "AF_JSON"
 local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
+---------------------------------------------------------------------
+-- json encoder
+---------------------------------------------------------------------
+-- MIT License - Copyright (c) 2023 V (alis.is)
 local escape_char_map = {
     ["\\"] = "\\\\",
     ['"'] = '\\"',
@@ -34,6 +44,7 @@ end
 local function encodeNil(val) return "null" end
 
 local function encodeNumber(val)
+    -- Check for NaN, -inf and inf
     if val ~= val or val <= -math.huge or val >= math.huge then
         error("unexpected number value '" .. tostring(val) .. "'")
     end
@@ -202,6 +213,12 @@ function lib.encode_json(obj, options)
     end
 end
 
+
+
+---------------------------------------------------------------------
+-- hjson encoder
+---------------------------------------------------------------------
+-- MIT License - Copyright (c) 2023 V (alis.is)
 local escape_char_map = {
     ["\\"] = "\\\\",
     ['"'] = '\\"',
@@ -379,6 +396,7 @@ function HjsonEncoder:new(options)
         local separator = newlineIndent
         local keySeparator = ": "
 
+        -- stringified key (sk) is key in keysetMap pointing to original non stringified key key
         local keysetMap = {}
         local keyset = {}
         local n = 0
@@ -463,6 +481,12 @@ function lib.encode_hjson(obj, options)
     end
 end
 
+
+
+---------------------------------------------------------------------
+-- decoder
+---------------------------------------------------------------------
+-- MIT License - Copyright (c) 2023 V (alis.is)
 local DEFAULT_MAX_DEPTH = 1000
 
 local WHITESPACE = " \t\n\r"
@@ -502,8 +526,41 @@ local function decodeError(str, idx, msg)
     error(string.format("%s at line %d col %d", msg, line_count, col_count))
 end
 
-local HjsonDecoder = {}
+---@class HjsonDecoderOptions
+---@field strict boolean?
+---@field object_hook (fun(obj: table): table)?
+---@field object_pairs_hook (fun(pairs: HJsonKeyValuePair[]): HJsonKeyValuePair[])?
+---@field max_depth number?
 
+---@class HjsonDecoder
+---@field decode fun(self: HjsonDecoder, s: string): any
+
+local HjsonDecoder = {}
+--- Hjson decoder
+--- Performs the following translations in decoding by default:
+--- ** NOTE: nil is used in lua for reference removal and so arrays with null wont contain nil in lua representation.
+--- Same objects wont contain keys with nil value.
+--- +---------------+-------------------+
+--- | JSON          | Lua               |
+--- +===============+===================+
+--- | object        | table             |
+--- +---------------+-------------------+
+--- | array         | table             |
+--- +---------------+-------------------+
+--- | string        | string            |
+--- +---------------+-------------------+
+--- | number        | number            |
+--- +---------------+-------------------+
+--- | true          | true              |
+--- +---------------+-------------------+
+--- | false         | false             |
+--- +---------------+-------------------+
+--- | null          | nil               |
+--- +---------------+-------------------+
+
+--- Creates a new HjsonDecoder instance
+---@param options HjsonDecoderOptions
+---@return HjsonDecoder
 function HjsonDecoder:new(options)
     if type(options) ~= "table" then
         options = {
@@ -595,9 +652,14 @@ function HjsonDecoder:new(options)
     end
 
     local function parseString(s, _end)
+        --[[
+            Scan the string s for a JSON string. End is the index of the
+            character in s after the quote that started the JSON string.
+        ]]
         local chunks = ""
         local begin = _end - 1
 
+        -- callers make sure that string starts with " or '
         local exitCh = charAt(s, begin)
         local function scan_string()
             local content, terminator = s:match('(.-)([\'"\\%z\001-\031])', _end)

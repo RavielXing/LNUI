@@ -1,9 +1,11 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local setmetatable, wipe = setmetatable, wipe
 
 local QUEUE_THRESHOLD = 100000
 
+---@class AF_FIFOQueue
 local FIFOQueue = {}
 FIFOQueue.__index = FIFOQueue
 
@@ -67,6 +69,8 @@ function FIFOQueue:checkShrink()
     end
 end
 
+---@param threshold number? determine when to shrink the queue, default is 100000
+---@return AF_FIFOQueue
 function AF.NewQueue(threshold)
     return FIFOQueue:new(threshold)
 end

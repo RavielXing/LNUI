@@ -1,7 +1,12 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
+---------------------------------------------------------------------
+-- spells
+---------------------------------------------------------------------
 if AF.isWrath then
-
+    ---@return number spellId
+    ---@return number spellIcon
     function AF.GetSpellInfo(spellId)
         if not spellId then return end
         local name, _, icon = GetSpellInfo(spellId)
@@ -12,6 +17,8 @@ else
     local GetSpellName = C_Spell.GetSpellName
     local GetSpellTexture = C_Spell.GetSpellTexture
 
+    ---@return number spellId
+    ---@return number spellIcon
     function AF.GetSpellInfo(spellId)
         local info = GetSpellInfo(spellId)
         if not info then return end
@@ -47,6 +54,9 @@ function AF.RemoveInvalidSpells(t)
     end
 end
 
+---------------------------------------------------------------------
+-- classic spell rank
+---------------------------------------------------------------------
 if AF.isWrath or AF.isVanilla then
     local GetSpellInfo = GetSpellInfo
     local GetNumSpellTabs = GetNumSpellTabs
@@ -81,9 +91,15 @@ if AF.isWrath or AF.isVanilla then
     end
 end
 
+---------------------------------------------------------------------
+-- spell cooldown
+---------------------------------------------------------------------
 if C_Spell.GetSpellCooldown then
     local GetSpellCooldown = C_Spell.GetSpellCooldown
 
+    ---@param spellId number
+    ---@return number startTime
+    ---@return number duration
     AF.GetSpellCooldown = function(spellId)
         local info = GetSpellCooldown(spellId)
         if info then
@@ -93,6 +109,9 @@ if C_Spell.GetSpellCooldown then
 else
     local GetSpellCooldown = GetSpellCooldown
 
+    ---@param spellId number
+    ---@return number startTime
+    ---@return number duration
     AF.GetSpellCooldown = function(spellId)
         local start, duration = GetSpellCooldown(spellId)
         return start, duration
@@ -101,6 +120,9 @@ end
 
 local GetTime = GetTime
 
+---@param spellId number
+---@return boolean isReady
+---@return number? cdLeft
 function AF.IsSpellReady(spellId)
     local start, duration = AF.GetSpellCooldown(spellId)
     if start == 0 or duration == 0 then
@@ -116,6 +138,9 @@ function AF.IsSpellReady(spellId)
     end
 end
 
+---------------------------------------------------------------------
+-- auras
+---------------------------------------------------------------------
 local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex
 function AF.FindAuraById(unit, filter, spellId)
     local i = 1

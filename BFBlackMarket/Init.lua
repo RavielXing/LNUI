@@ -30,7 +30,7 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             BFBM_DB.config = {
                 scale = 1.1,--lnui
                 requireCtrlForItemTooltips = false,
-                noDataReceivingInInstance = true,--lnui
+                noDataReceivingInInstance = false,
                 priceChangeAlerts = true,
                 autoWipeOutdatedServerData = true,
                 chatAlerts = "current",

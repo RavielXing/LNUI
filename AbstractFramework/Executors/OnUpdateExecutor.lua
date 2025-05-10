@@ -1,3 +1,4 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local hooksecurefunc = hooksecurefunc
@@ -6,8 +7,10 @@ local STATUS_IDLE = "idle"
 local STATUS_READY = "ready"
 local STATUS_PROCESSING = "processing"
 
+---@class AF_OnUpdateExecutor
 local AF_OnUpdateExecutorMixin = {}
 
+-- insert tasks to the queue and start processing
 function AF_OnUpdateExecutorMixin:Submit(tasks)
     self:Hide() -- pause
     for _, task in ipairs(tasks) do
@@ -17,6 +20,7 @@ function AF_OnUpdateExecutorMixin:Submit(tasks)
     self:Show()
 end
 
+-- will pause the executor, manually call Execute() to resume
 function AF_OnUpdateExecutorMixin:AddTask(task)
     self:Hide()
     self.queue:push(task)
@@ -28,6 +32,13 @@ function AF_OnUpdateExecutorMixin:Execute()
     self:Show()
 end
 
+-- function AF_OnUpdateExecutorMixin:RunImmediately(task)
+--     self:Clear()
+--     for _, t in ipairs(task) do
+--         self:Run(t, 0, 0)
+--     end
+-- end
+
 function AF_OnUpdateExecutorMixin:Clear()
     self:Hide()
     if self.totalTasks ~= 0 then
@@ -36,6 +47,7 @@ function AF_OnUpdateExecutorMixin:Clear()
     end
 end
 
+---@private
 function AF_OnUpdateExecutorMixin:OnUpdate()
     if self.status == STATUS_READY then
         self.status = STATUS_PROCESSING
@@ -52,22 +64,30 @@ function AF_OnUpdateExecutorMixin:OnUpdate()
     end
 end
 
+---@private
 function AF_OnUpdateExecutorMixin:OnEachTaskFinish()
     self.status = STATUS_READY
 end
 
+---@private
 function AF_OnUpdateExecutorMixin:OnShow()
     self.status = STATUS_READY
 end
 
+---@private
 function AF_OnUpdateExecutorMixin:OnHide()
     if self.status == STATUS_READY and self.queue:size() == 0 then
+        -- all tasks are finished
         self.totalTasks = 0
         self.queue:clear() -- reset index
     end
     self.status = STATUS_IDLE
 end
 
+-- NOTE: This executor is only suitable for non-asynchronous tasks
+---@param taskHandler fun(executor: AF_OnUpdateExecutor, task: any, numRemainingTasks: number, numTotalTasks: number)
+---@param onFinish? fun(executor: AF_OnUpdateExecutor)
+---@return AF_OnUpdateExecutor executor
 function AF.BuildOnUpdateExecutor(taskHandler, onFinish)
     local executor = CreateFrame("Frame")
     executor:Hide()

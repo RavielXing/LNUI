@@ -21,14 +21,21 @@
 ## LoadOnDemand: 1
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.1.17
+## Version: 11.1.18
 ## X-Website: https://deadlybossmods.com
 
 Polyfills.xml
 
 localization.en.lua
+localization.de.lua
 localization.cn.lua
+localization.ru.lua
+localization.fr.lua
+localization.it.lua
 localization.tw.lua
+localization.kr.lua
+localization.es.lua
+localization.br.lua
 
 DBM-GUI.lua
 DBM-GUI_TestUI.lua

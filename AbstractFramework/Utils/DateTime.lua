@@ -1,18 +1,32 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 local L = AF.L
 
 local format = string.format
 local date, time = date, time
 
+---------------------------------------------------------------------
+-- date & time
+---------------------------------------------------------------------
+
+-- https://strftime.net
+-- https://warcraft.wiki.gg/wiki/API_date
+---@param sec number?
+---@param format string? default: "%Y/%m/%d %H:%M:%S"
 function AF.FormatTime(sec, format)
     format = format or "%Y/%m/%d %H:%M:%S"
+    -- date() is equivalent to date("%c")
     return date(format, sec)
 end
 
+---@param sec number?
+---@return string YYYYMMDD
 function AF.GetDateString(sec)
     return date("%Y%m%d", sec)
 end
 
+---@param dateStr string YYYYMMDD
+---@return number? seconds
 function AF.GetDateSeconds(dateStr)
     if type(dateStr) ~= "string" then return end
 
@@ -21,6 +35,9 @@ function AF.GetDateSeconds(dateStr)
     return time({year = year, month = month, day = day, hour = 0, min = 0, sec = 0})
 end
 
+---@param sec number
+---@param useServerTime boolean
+---@return boolean
 function AF.IsToday(sec, useServerTime)
     if type(sec) ~= "number" then
         return false

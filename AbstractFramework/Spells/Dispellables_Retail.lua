@@ -74,6 +74,14 @@ local dispelNodeIDs = {
         [264] = {["Curse"] = 81073, ["Magic"] = true, ["Poison"] = 103609},
     -------------------------
 
+    -- WARLOCK --------------
+        -- 265 - Affliction
+        -- [265] = {["Magic"] = function() return IsSpellKnown(89808, true) end},
+        -- 266 - Demonology
+        -- [266] = {["Magic"] = function() return IsSpellKnown(89808, true) end},
+        -- 267 - Destruction
+        -- [267] = {["Magic"] = function() return IsSpellKnown(89808, true) end},
+    -------------------------
 }
 
 local eventFrame = CreateFrame("Frame")

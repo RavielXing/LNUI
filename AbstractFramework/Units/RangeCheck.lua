@@ -1,3 +1,4 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local UnitIsVisible = UnitIsVisible
@@ -10,7 +11,12 @@ local IsItemInRange = (C_Spell and C_Item.IsItemInRange) and C_Item.IsItemInRang
 local CheckInteractDistance = CheckInteractDistance
 local UnitIsDead = UnitIsDead
 local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
+-- local GetSpellTabInfo = GetSpellTabInfo
+-- local GetNumSpellTabs = GetNumSpellTabs
+-- local GetSpellBookItemName = GetSpellBookItemName
+-- local BOOKTYPE_SPELL = BOOKTYPE_SPELL
 
+---@type function
 local UnitInSamePhase
 if AF.isRetail then
     UnitInSamePhase = function(unit)
@@ -66,6 +72,22 @@ local harmSpells = {
     ["WARRIOR"] = 355, -- 嘲讽
 }
 
+-- local friendItems = {
+--     ["DEATHKNIGHT"] = 34471,
+--     ["DEMONHUNTER"] = 34471,
+--     ["DRUID"] = 34471,
+--     ["EVOKER"] = 1180, -- 30y
+--     ["HUNTER"] = 34471,
+--     ["MAGE"] = 34471,
+--     ["MONK"] = 34471,
+--     ["PALADIN"] = 34471,
+--     ["PRIEST"] = 34471,
+--     ["ROGUE"] = 34471,
+--     ["SHAMAN"] = 34471,
+--     ["WARLOCK"] = 34471,
+--     ["WARRIOR"] = 34471,
+-- }
+
 local harmItems = {
     ["DEATHKNIGHT"] = 28767, -- 40y
     ["DEMONHUNTER"] = 28767, -- 40y
@@ -82,6 +104,30 @@ local harmItems = {
     ["WARRIOR"] = 28767, -- 40y
 }
 
+-- local FindSpellIndex
+-- if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell then
+--     FindSpellIndex = function(spellName)
+--         if not spellName or spellName == "" then return end
+--         return C_SpellBook.FindSpellBookSlotForSpell(spellName)
+--     end
+-- else
+--     local function GetNumSpells()
+--         local _, _, offset, numSpells = GetSpellTabInfo(GetNumSpellTabs())
+--         return offset + numSpells
+--     end
+
+--     FindSpellIndex = function(spellName)
+--         if not spellName or spellName == "" then return end
+--         for i = 1, GetNumSpells() do
+--             local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
+--             if spell == spellName then
+--                 return i
+--             end
+--         end
+--     end
+-- end
+
+---@type function
 local UnitInSpellRange
 if C_Spell and C_Spell.IsSpellInRange then
     UnitInSpellRange = function(spellName, unit)
@@ -147,6 +193,8 @@ function AF.IsInRange(unit, check)
         return true
 
     elseif not check and AF.UnitInGroup(unit) then
+        -- NOTE: UnitInRange only works with group players/pets
+        --! but not available for PLAYER PET when SOLO
         local inRange, checked = UnitInRange(unit)
         if not checked then
             return AF.IsInRange(unit, true)
@@ -154,7 +202,7 @@ function AF.IsInRange(unit, check)
         return inRange
 
     else
-        if UnitCanAssist("player", unit) or UnitCanCooperate("player", unit) then
+        if UnitCanAssist("player", unit) then -- or UnitCanCooperate("player", unit)
             if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
                 return false
             end
@@ -194,6 +242,9 @@ function AF.IsInRange(unit, check)
     end
 end
 
+---------------------------------------------------------------------
+-- RangeCheck debug
+---------------------------------------------------------------------
 local debug = AF.CreateBorderedFrame(AF.UIParent, "AFRangeCheckDebug")
 debug:SetPoint("LEFT", 300, 0)
 debug:Hide()

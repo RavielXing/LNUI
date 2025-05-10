@@ -1,5 +1,20 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
+---------------------------------------------------------------------
+-- color utils
+---------------------------------------------------------------------
+
+-- convert rgba 0-255 to 0-1
+---@param r number
+---@param g number
+---@param b number
+---@param a? number
+---@param saturation? number
+---@return number r
+---@return number g
+---@return number b
+---@return number a
 function AF.ConvertToRGB(r, g, b, a, saturation)
     saturation = saturation or 1
     r = AF.RoundToDecimal(r / 255 * saturation, 5)
@@ -9,6 +24,16 @@ function AF.ConvertToRGB(r, g, b, a, saturation)
     return r, g, b, a
 end
 
+-- convert rgba 0-1 to 0-255
+---@param r number
+---@param g number
+---@param b number
+---@param a? number
+---@param saturation? number
+---@return number r
+---@return number g
+---@return number b
+---@return number a
 function AF.ConvertToRGB256(r, g, b, a, saturation)
     saturation = saturation or 1
     r = floor(r * 255 * saturation)
@@ -18,6 +43,12 @@ function AF.ConvertToRGB256(r, g, b, a, saturation)
     return r, g, b, a
 end
 
+--  convert rgb 0-255 to hex
+---@param r number
+---@param g number
+---@param b number
+---@param a? number
+---@return string hex
 function AF.ConvertRGB256ToHEX(r, g, b, a)
     local result = ""
 
@@ -44,10 +75,22 @@ function AF.ConvertRGB256ToHEX(r, g, b, a)
     return result
 end
 
+-- convert rgb 0-1 to hex
+---@param r number
+---@param g number
+---@param b number
+---@param a? number
+---@return string hex
 function AF.ConvertRGBToHEX(r, g, b, a)
     return AF.ConvertRGB256ToHEX(AF.ConvertToRGB256(r, g, b, a))
 end
 
+-- convert hex to rgb 0-255
+---@param hex string
+---@return number r
+---@return number g
+---@return number b
+---@return number? a
 function AF.ConvertHEXToRGB256(hex)
     hex = hex:gsub("#", "")
     if strlen(hex) == 6 then
@@ -57,10 +100,30 @@ function AF.ConvertHEXToRGB256(hex)
     end
 end
 
+-- convert hex to rgb 0-1
+---@param hex string
+---@return number r
+---@return number g
+---@return number b
+---@return number? a
 function AF.ConvertHEXToRGB(hex)
     return AF.ConvertToRGB(AF.ConvertHEXToRGB256(hex))
 end
 
+-- https://warcraft.wiki.gg/wiki/ColorGradient
+---@param perc number current percentage
+---@param r1 number start r
+---@param g1 number start g
+---@param b1 number start b
+---@param r2 number middle r
+---@param g2 number middle g
+---@param b2 number middle b
+---@param r3 number end r
+---@param g3 number end g
+---@param b3 number end b
+---@return number r
+---@return number g
+---@return number b
 function AF.ColorGradient(perc, r1, g1, b1, r2, g2, b2, r3, g3, b3)
     perc = perc or 1
     if perc >= 1 then
@@ -78,12 +141,21 @@ function AF.ColorGradient(perc, r1, g1, b1, r2, g2, b2, r3, g3, b3)
     end
 end
 
+-- From ColorPickerAdvanced by Feyawen-Llane
+---@param r number [0, 1]
+---@param g number [0, 1]
+---@param b number [0, 1]
+---@return number h [0, 360]
+---@return number s [0, 1]
+---@return number b [0, 1]
 function AF.ConvertRGBToHSB(r, g, b)
     local colorMax = max(r, g, b)
     local colorMin = min(r, g, b)
     local delta = colorMax - colorMin
     local H, S, B
 
+    -- WoW's LUA doesn't handle floating point numbers very well (Somehow 1.000000 != 1.000000   WTF?)
+    -- So we do this weird conversion of, Number to String back to Number, to make the IF..THEN work correctly!
     colorMax = tonumber(format("%f", colorMax))
     r = tonumber(format("%f", r))
     g = tonumber(format("%f", g))
@@ -118,6 +190,13 @@ function AF.ConvertRGBToHSB(r, g, b)
     return H, S, B
 end
 
+-- From ColorPickerAdvanced by Feyawen-Llane
+---@param h number [0, 360]
+---@param s number [0, 1]
+---@param b number [0, 1]
+---@return number r [0, 1]
+---@return number g [0, 1]
+---@return number b [0, 1]
 function AF.ConvertHSBToRGB(h, s, b)
     local chroma = b * s
     local prime = (h / 60) % 6

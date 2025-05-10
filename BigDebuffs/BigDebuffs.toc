@@ -6,7 +6,7 @@
 ## IconTexture: Interface\Icons\Spell_Nature_HeavyPolymorph2
 ## DefaultState: Disabled
 ## Notes: Increases the debuff size of crowd control effects on the Blizzard raid frames
-## Version: v45
+## Version: v47
 ## Author: Jordon
 ## SavedVariables: BigDebuffsDB
 ## X-Curse-Project-ID: 82697

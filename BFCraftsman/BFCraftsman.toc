@@ -5,11 +5,12 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
-## Version: r11
+## Version: r12
 ## Author: enderneko (BigFootTeam)
 ## Dependencies: AbstractFramework
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick
+
 ## X-Curse-Project-ID: 1229177
 ## X-Wago-ID: x61z0QK1
 

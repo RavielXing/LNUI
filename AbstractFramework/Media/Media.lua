@@ -1,7 +1,14 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local format = string.format
 
+---------------------------------------------------------------------
+-- get icon
+---------------------------------------------------------------------
+---@param icon string fileName
+---@param addon? string addonFolderName
+---@return string iconPath
 function AF.GetIcon(icon, addon)
     if AF.IsBlank(icon) then return "" end
 
@@ -12,16 +19,49 @@ function AF.GetIcon(icon, addon)
     end
 end
 
+---@param icon string fileName
+---@param height? number
+---@param width? number
+---@param addon? string addonFolderName
+---@return string iconString "|T..|t" escape sequence
 function AF.GetIconString(icon, height, width, addon)
     return AF.EscapeIcon(AF.GetIcon(icon, addon), height, width)
 end
 
+-- refer to TextureUtil.lua, this should not work anymore
+-- local function EscapeIconWithColor(iconPath, height, width, color)
+--     local r, g, b
+--     if type(color) == "string" then
+--         r, g, b = AF.GetColorRGB(color)
+--     elseif type(color) == "table" then
+--         r, g, b = AF.UnpackColor(color)
+--     end
+
+--     assert(r and g and b, "Invalid color format. Use string or table with RGB values.")
+
+--     r, g, b = AF.ConvertToRGB256(r, g, b)
+
+--     if not height then
+--         return format("|T%s:0:0:::::::::%d:%d:%d|t", iconPath, r, g, b)
+--     elseif not width then
+--         -- NOTE: "aspectRatio" only works when height is set to 0
+--         return format("|T%s:%s::::::::::%d:%d:%d|t", iconPath, height, r, g, b)
+--     else
+--         return format("|T%s:%s:%s:::::::::%d:%d:%d|t", iconPath, height, width, r, g, b)
+--     end
+-- end
+
+---@param iconPath string
+---@param height? number
+---@param width? number
+---@return string iconString "|T..|t" escape sequence
 function AF.EscapeIcon(iconPath, height, width)
     if AF.IsBlank(iconPath) then return "" end
 
     if not height then
         return format("|T%s:0:aspectRatio|t", iconPath)
     elseif not width then
+        -- NOTE: "aspectRatio" only works when height is set to 0
         return format("|T%s:%s|t", iconPath, height)
     else
         return format("|T%s:%s:%s|t", iconPath, height, width)
@@ -47,6 +87,12 @@ function AF.GetLogo(brand)
     return "Interface\\AddOns\\AbstractFramework\\Media\\Logos\\" .. brand
 end
 
+---------------------------------------------------------------------
+-- get texture
+---------------------------------------------------------------------
+---@param texture string fileName
+---@param addon? string addonFolderName
+---@return string texturePath
 function AF.GetTexture(texture, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Textures\\" .. texture
@@ -55,14 +101,28 @@ function AF.GetTexture(texture, addon)
     end
 end
 
+---------------------------------------------------------------------
+-- get plain texture
+---------------------------------------------------------------------
+---@return string plainTexturePath
 function AF.GetPlainTexture()
     return "Interface\\AddOns\\AbstractFramework\\Media\\Textures\\White"
 end
 
+---------------------------------------------------------------------
+-- get empty texture
+---------------------------------------------------------------------
+---@return string emptyTexturePath
 function AF.GetEmptyTexture()
     return "Interface\\AddOns\\AbstractFramework\\Media\\Textures\\Empty"
 end
 
+---------------------------------------------------------------------
+-- get sound
+---------------------------------------------------------------------
+---@param sound string fileName
+---@param addon? string addonFolderName
+---@return string soundPath
 function AF.GetSound(sound, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Sounds\\" .. sound .. ".ogg"
@@ -71,10 +131,22 @@ function AF.GetSound(sound, addon)
     end
 end
 
+---------------------------------------------------------------------
+-- play sound
+---------------------------------------------------------------------
+---@param channel string Master|Music|SFX|Ambience|Dialog
+---@return boolean willPlay
+---@return number soundHandle
 function AF.PlaySound(sound, addon, channel)
     return PlaySoundFile(AF.GetSound(sound, addon), channel or "Master")
 end
 
+---------------------------------------------------------------------
+-- get fonts
+---------------------------------------------------------------------
+---@param font string fileName
+---@param addon? string addonFolderName
+---@return string fontPath
 function AF.GetFont(font, addon)
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Fonts\\" .. font .. ".ttf"
@@ -83,6 +155,9 @@ function AF.GetFont(font, addon)
     end
 end
 
+---------------------------------------------------------------------
+-- get profession icon
+---------------------------------------------------------------------
 local professions = {
     [171] = "Alchemy",
     [164] = "Blacksmithing",
@@ -101,6 +176,7 @@ local professions = {
     [129] = "FirstAid",
 }
 
+---@param profession number|string professionID or professionName(EN)
 function AF.GetProfessionIcon(profession)
     if type(profession) == "number" then
         profession = professions[profession]

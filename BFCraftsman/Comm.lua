@@ -23,7 +23,7 @@ local IsInInstance = IsInInstance
 local function VersionCheckReceived(version)
     if type(version) == "number" and version > BFC.versionNum and (not BFC_DB.lastVersionCheck or time() - BFC_DB.lastVersionCheck >= 3600) then
         BFC_DB.lastVersionCheck = time()
-        AF.Print(L["New version (%s) available! Please consider updating."]:format("r" .. version))
+        -- AF.Print(L["New version (%s) available! Please consider updating."]:format("r" .. version))
     end
 end
 AF.RegisterComm(BFC_CHK_VER_PREFIX, VersionCheckReceived)

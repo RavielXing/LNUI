@@ -1,5 +1,11 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
+-- forked from ThreatPlates
+---------------------------------------------------------------------
+-- CC TYPES (priorities) https://warcraft.wiki.gg/wiki/Crowd_control
+---------------------------------------------------------------------
+-- loss of control
 local CHARM = 1 -- 魅惑 - target is under control of the caster.
 local FEAR = 2 -- 恐惧 - target runs randomly around.
 local STUN = 3 -- 昏迷 - target is unable to move or perform any actions.
@@ -17,9 +23,15 @@ local ROOT = 12 -- 定身 - target is locked in place, stationery, but abilities
 local MODAGGRORANGE = 13 -- 仇恨范围
 local DAZE = 14 -- 眩晕 - targets movement speed is reduced to 50%, and dismounted if applicable.
 local SNARE = 15 -- 诱捕 - targets movement speed is limited, often slowed to below normal run speed.
+-- local PUSHBACK = 16 -- 击退
+-- local GRIP = 17 -- 拖拽 - targets are pulled from their original position, often having spells interrupted.
 
+-- other
 local OTHER = 99
 
+---------------------------------------------------------------------
+-- CC DATA
+---------------------------------------------------------------------
 local CC_DATA = {
     -- DEATHKNIGHT
     [45524] = SNARE, -- 寒冰锁链

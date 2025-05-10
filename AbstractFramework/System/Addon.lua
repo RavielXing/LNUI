@@ -21,6 +21,9 @@ function AF.GetAddon()
     return nil
 end
 
+---@param fieldName string
+---@param addon string?
+---@return string? fieldValue
 function AF.GetAddOnMetadata(fieldName, addon)
     assert(fieldName, "fieldName is required")
     addon = addon or AF.GetAddon()
@@ -29,6 +32,9 @@ function AF.GetAddOnMetadata(fieldName, addon)
     end
 end
 
+---@param addon string?
+---@return string? version
+---@return number? versionNum
 function AF.GetAddOnVersion(addon)
     addon = addon or AF.GetAddon()
     if addon then
@@ -50,7 +56,7 @@ local function GetPrefix()
 end
 
 function AF.Debug(arg, ...)
-    if AFConfig.debugMode then
+    if AFConfig and AFConfig.debugMode then
         if type(arg) == "string" or type(arg) == "number" or type(arg) == "boolean" then
             print(AF.WrapTextInColor("[DEBUG]", "red") .. GetPrefix(), arg, ...)
         elseif type(arg) == "table" then

@@ -1,5 +1,5 @@
 U1RegisterAddon("AbstractFramework", {
-    title = LOCALE_zhCN and "大脚工匠/黑市插件" or "大脚工匠/黑市插件",
+    title = LOCALE_zhCN and "大脚工匠/黑市" or "大脚工匠/黑市",
     defaultEnable = 1,
     optionsAfterVar = 1,
     tags = {TAG_ITEM, TAG_GOOD },

@@ -1,3 +1,4 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local bleedList
@@ -11,6 +12,16 @@ function AF.GetDebuffType(auraData)
 
     return auraData.dispelName or "None"
 end
+
+
+-- data from https://wago.tools/db2/SpellEffect
+-- EffectMechanic == 15
+-- Effect == 6
+--
+-- Some bleeds do not have proper EffectMechanic flag
+-- Those can however be found here https://wago.tools/db2/SpellCategories
+-- Mechanic == 15
+-- Crossreference with SpellEffect.Effect == 6
 
 bleedList = {
     [1227293] = true, -- 龟裂创伤 - Gushing Wound

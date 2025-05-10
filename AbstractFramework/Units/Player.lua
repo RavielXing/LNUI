@@ -1,3 +1,4 @@
+---@class AbstractFramework
 local AF = _G.AbstractFramework
 
 local UnitName = UnitName
@@ -13,11 +14,15 @@ local GetAutoCompleteRealms = GetAutoCompleteRealms
 local GetSpecialization = GetSpecialization
 local GetSpecializationInfo = GetSpecializationInfo
 
+---------------------------------------------------------------------
+-- player info
+---------------------------------------------------------------------
 AF.player = {}
 
-local playerInfoHandler = AF.CreateSimpleEventHandler("PLAYER_LOGIN")
+--* AF_PLAYER_DATA_UPDATE
+-- payload: isLogin boolean, if true, this is the first time the player data is loaded
 
-function playerInfoHandler:PLAYER_LOGIN()
+local function PLAYER_LOGIN()
     AF.player.name = UnitName("player")
     AF.player.fullName = AF.UnitFullName("player")
     AF.player.localizedClass, AF.player.class, AF.player.classID = UnitClass("player")
@@ -30,17 +35,25 @@ function playerInfoHandler:PLAYER_LOGIN()
     AF.player.sex = UnitSex("player")
 
     if AF.isRetail then
-        playerInfoHandler:ACTIVE_TALENT_GROUP_CHANGED()
-    end
-
-    AF.connectedRealms = AF.TransposeTable(GetAutoCompleteRealms())
-    AF.connectedRealms[AF.player.normalizedRealm] = true
-end
-
-if AF.isRetail then
-    playerInfoHandler:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-    function playerInfoHandler:ACTIVE_TALENT_GROUP_CHANGED()
         AF.player.specIndex = GetSpecialization()
         AF.player.specID = GetSpecializationInfo(AF.player.specIndex)
     end
+
+    -- connected realms
+    AF.connectedRealms = AF.TransposeTable(GetAutoCompleteRealms())
+    AF.connectedRealms[AF.player.normalizedRealm] = true
+
+    AF.Fire("AF_PLAYER_DATA_UPDATE", true)
 end
+AF.RegisterCallback("AF_PLAYER_LOGIN", PLAYER_LOGIN, "high")
+
+if AF.isRetail then
+    local function ACTIVE_TALENT_GROUP_CHANGED()
+        AF.player.specIndex = GetSpecialization()
+        AF.player.specID = GetSpecializationInfo(AF.player.specIndex)
+        AF.Fire("AF_PLAYER_DATA_UPDATE")
+    end
+    AF.CreateBasicEventHandler(AF.GetDelayedInvoker(0.1, ACTIVE_TALENT_GROUP_CHANGED), "ACTIVE_TALENT_GROUP_CHANGED")
+end
+
+-- TODO: level, sex ... changed

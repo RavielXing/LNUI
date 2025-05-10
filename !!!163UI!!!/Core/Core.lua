@@ -815,6 +815,7 @@ U1STAFF={
     ["愛辣椒的熊寶-伊森利恩"]="|c00fffc01★|r明哥天天向上|c00fffc01★|r", ["熊寶丶愛辣椒-伊森利恩"]="|c00fffc01★|r明哥天天向上|c00fffc01★|r",
     ["离酱嘤嘤樱丶-国王之谷"]="|c00fffc01★|r|cffff5900单|r|cffffb300体|r|cfff0ff00矮|r|cff96ff00人|r|c00fffc01★|r",
     ["影踪酒仙-凤凰之神"]="|c00fffc01★|r|cffff5900影|r|cffffb300踪|r|cfff0ff00派|r|cff96ff00掌|r|cff3cff00门|r|c00fffc01★|r",
+    ["回忆中的旧时-翡翠梦境"]="|c00fffc01★|r耐瑟瑞尔遗民|c00fffc01★|r",
 }
 
 --黑名单
