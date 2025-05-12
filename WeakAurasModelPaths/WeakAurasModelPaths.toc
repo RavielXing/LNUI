@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\WeakAuras\Media\Textures\icon.blp
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, WeakAuras, WeakAurasOptions
 ## Author: The WeakAuras Team
 ## Version: 5.19.9
 ## Notes: Model paths for WeakAuras
@@ -16,6 +17,5 @@
 ## X-Category: Interface Enhancements
 ## Globe-Main: WeakAuras
 ## LoadOnDemand: 1
-## Dependencies: WeakAuras, WeakAurasOptions
 
 ModelPaths.lua

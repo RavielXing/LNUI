@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備裝等觀察
 ## X-Vendor: LNui
 ## IconTexture: 625999
+## Dependencies: !!!Libs
 ## Notes: Sanluli36li's Item Info Overlay
 ## Notes-zhCN: 轻量化物品信息、角色面板增强插件
 ## Notes-zhTW: 轻量化物品信息、角色面板增强插件

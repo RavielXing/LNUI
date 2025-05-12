@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
+## Dependencies: Dominos
 ## Notes: Progress bars of all sorts
 ## Notes-zhCN: 各种进度条
 ## Author: Tuller
-## Dependencies: Dominos
 
 localization.xml
 config.lua

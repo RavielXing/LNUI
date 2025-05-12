@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\spell_fire_fire
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: GTFO, you're dying!
 ## Author: Zensunim of Dragonblight
 ## Version: 5.17

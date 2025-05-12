@@ -4,11 +4,11 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-核心
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Dependencies: !!!Libs, DBM-StatusBarTimers
 ## X-Min-Interface: 100207
 ## Category: DBM
 ## Group: DBM-Core
 ## Notes: Deadly Boss Mods
-## Dependencies: DBM-StatusBarTimers
 ## OptionalDependencies: LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibChatAnims, LibDBIcon-1.0, LibDeflate, LibSerialize, LibSpecialization, CustomNames, Masque, ChatThrottleLib
 ## SavedVariables: DBM_AllSavedOptions, DBM_MinimapIcon, DBM_AnnoyingPopupDisables, DBM_ModsToLoadWithFullTestSupport
 ## SavedVariablesPerCharacter: DBM_UsedProfile, DBM_UseDualProfile, DBM_CharSavedRevision

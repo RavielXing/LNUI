@@ -5,11 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Rematch\textures\icon
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: A pet journal alternative for managing pets and teams
 ## Author: Gello
 ## Version: 5.2.8
 ## SavedVariables: Rematch5Settings, Rematch5SavedTeams, Rematch5SavedGroups, Rematch5SavedTargets, Rematch4Saved, Rematch4Settings, RematchSaved, RematchSettings
-## IconTexture: Interface\AddOns\Rematch\textures\icon
 ## AddonCompartmentFunc: RematchToggleWindow
 ## Category-enUS: Pet Battles
 ## Category-deDE: Haustierkämpfe

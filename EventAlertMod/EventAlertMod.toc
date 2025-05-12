@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能觸發圖標
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\EventAlertMod\Images\eamico
+## Dependencies: !!!Libs
 ## Version: 20240905
 ## X-WoWI-ID: 26550
 ## X-Curse-Project-ID: 826042

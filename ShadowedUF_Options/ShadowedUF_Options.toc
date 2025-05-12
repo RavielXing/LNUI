@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, ShadowedUnitFrames
 ## Notes: Configuration for Shadowed Unit Frames.
 ## Author: Shadowed
 ## LoadOnDemand: true
-## Dependencies: ShadowedUnitFrames
 
 #@no-lib-strip@
 libs\AceDBOptions-3.0\AceDBOptions-3.0.xml

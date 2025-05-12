@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 按鈕美化
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
+## Dependencies: !!!Libs
 ## Author: StormFX, JJSheets
 ## OptionalDeps: Ace3, AceGUI-3.0_SFX-Widgets, LibDBIcon-1.0, LibDualSpec-1.0
 ## SavedVariables: MasqueDB

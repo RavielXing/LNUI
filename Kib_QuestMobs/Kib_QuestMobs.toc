@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 任務怪物標記
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Kib_QuestMobs\media\questicon_1
+## Dependencies: !!!Libs
 ## Author: Tosaido
 ## Version: 1.15
 ## Notes: Keep it Basic: Quest Mobs. Adds a quest indicator above nameplates.

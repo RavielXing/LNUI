@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
+## Dependencies: !!!Libs
 ## Notes: Handy notes for your maps
 ## Notes-frFR: Notes pratiques pour vos cartes.
 ## Author: Xinhuan

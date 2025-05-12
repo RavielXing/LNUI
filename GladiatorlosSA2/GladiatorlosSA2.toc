@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r PVP語音提示
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_PVP_O_14
+## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Notes: PvP Sound Alerter
 ## Author: Mulvark

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 右鍵菜單增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_Reputation_04
+## Dependencies: !!!Libs
 ## Notes: Extends popup menus.
 ## Notes-zhCN: 右键菜单增强
 ## Version: 2.1

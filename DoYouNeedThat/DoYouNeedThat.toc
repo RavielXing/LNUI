@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Cursor\pickup
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Author: Kraffs <Numinous-TarrenMill LootCouncil-TarrenMill>
 ## Version: 1.2.7
 ## Notes: Pesters people for loot because Personal Loot is fun! (Kirri mod)

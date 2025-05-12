@@ -1,7 +1,9 @@
-local MAJOR, MINOR = "HereBeDragons-Pins-2.0", 14
+-- HereBeDragons-Pins is a library to show pins/icons on the world map and minimap
+
+local MAJOR, MINOR = "HereBeDragons-Pins-2.0", 15
 assert(LibStub, MAJOR .. " requires LibStub")
 
-local pins, _oldversion = LibStub:NewLibrary(MAJOR, MINOR)
+local pins, oldversion = LibStub:NewLibrary(MAJOR, MINOR)
 if not pins then return end
 
 local HBD = LibStub("HereBeDragons-2.0")
@@ -10,17 +12,26 @@ local MinimapRadiusAPI = C_Minimap and C_Minimap.GetViewRadius
 
 pins.updateFrame          = pins.updateFrame or CreateFrame("Frame")
 
+-- storage for minimap pins
 pins.minimapPins          = pins.minimapPins or {}
 pins.activeMinimapPins    = pins.activeMinimapPins or {}
 pins.minimapPinRegistry   = pins.minimapPinRegistry or {}
 
+-- and worldmap pins
 pins.worldmapPins         = pins.worldmapPins or {}
 pins.worldmapPinRegistry  = pins.worldmapPinRegistry or {}
 
 pins.worldmapProvider     = pins.worldmapProvider or CreateFromMixins(MapCanvasDataProviderMixin)
 pins.worldmapProviderPin  = pins.worldmapProviderPin or CreateFromMixins(MapCanvasPinMixin)
 
+-- make sure the pool is refreshed
+if oldversion and oldversion < 15 and pins.worldmapProvider and CreateUnsecuredRegionPoolInstance then
+    pins.worldmapProvider:RemoveAllData()
+    pins.worldmapPinsPool = nil
+end
+
 if not pins.worldmapPinsPool then
+    -- new frame pools in WoW 11.x
     if CreateUnsecuredRegionPoolInstance then
         pins.worldmapPinsPool = CreateUnsecuredRegionPoolInstance("HereBeDragonsPinsTemplate")
     else
@@ -28,15 +39,20 @@ if not pins.worldmapPinsPool then
     end
 end
 
+-- store a reference to the active minimap object
 pins.Minimap = pins.Minimap or Minimap
 
+-- Data Constants
 local WORLD_MAP_ID = 947
 
+-- upvalue lua api
 local cos, sin, max = math.cos, math.sin, math.max
 local type, pairs = type, pairs
 
+-- upvalue wow api
 local GetPlayerFacing = GetPlayerFacing
 
+-- upvalue data tables
 local minimapPins         = pins.minimapPins
 local activeMinimapPins   = pins.activeMinimapPins
 local minimapPinRegistry  = pins.minimapPinRegistry
@@ -67,6 +83,7 @@ local minimap_size = {
 }
 
 local minimap_shapes = {
+    -- { upper-left, lower-left, upper-right, lower-right }
     ["SQUARE"]                = { false, false, false, false },
     ["CORNER-TOPLEFT"]        = { true,  false, false, false },
     ["CORNER-TOPRIGHT"]       = { false, false, true,  false },
@@ -98,8 +115,13 @@ local function recycle(t)
     tableCache[t] = true
 end
 
+-------------------------------------------------------------------------------------------
+-- Minimap pin position logic
+
+-- minimap rotation
 local rotateMinimap = GetCVar("rotateMinimap") == "1"
 
+-- is the minimap indoors or outdoors
 local indoors = GetCVar("minimapZoom")+0 == pins.Minimap:GetZoom() and "outdoor" or "indoor"
 
 local minimapPinCount, queueFullUpdate = 0, false
@@ -109,15 +131,18 @@ local lastZoom, lastFacing, lastXY, lastYY
 local function drawMinimapPin(pin, data)
     local xDist, yDist = lastXY - data.x, lastYY - data.y
 
+    -- handle rotation
     if rotateMinimap then
         local dx, dy = xDist, yDist
         xDist = dx*mapCos - dy*mapSin
         yDist = dx*mapSin + dy*mapCos
     end
 
+    -- adapt delta position to the map radius
     local diffX = xDist / mapRadius
     local diffY = yDist / mapRadius
 
+    -- different minimap shapes
     local isRound = true
     if minimapShape and not (xDist == 0 or yDist == 0) then
         isRound = (xDist < 0) and 1 or 3
@@ -128,6 +153,7 @@ local function drawMinimapPin(pin, data)
         end
     end
 
+    -- calculate distance from the center of the map
     local dist
     if isRound then
         dist = (diffX*diffX + diffY*diffY) / 0.9^2
@@ -135,6 +161,7 @@ local function drawMinimapPin(pin, data)
         dist = max(diffX*diffX, diffY*diffY) / 0.9^2
     end
 
+    -- if distance > 1, then adapt node position to slide on the border
     if dist > 1 and data.floatOnEdge then
         dist = dist^0.5
         diffX = diffX/dist
@@ -169,12 +196,15 @@ local function IsParentMap(originMapId, toCheckMapId)
 end
 
 local function UpdateMinimapPins(force)
+    -- get the current player position
     local x, y, instanceID = HBD:GetPlayerWorldPosition()
     local mapID = HBD:GetPlayerZone()
 
+    -- get data from the API for calculations
     local zoom = pins.Minimap:GetZoom()
     local diffZoom = zoom ~= lastZoom
 
+    -- for rotating minimap support
     local facing
     if rotateMinimap then
         facing = GetPlayerFacing()
@@ -182,6 +212,7 @@ local function UpdateMinimapPins(force)
         facing = lastFacing
     end
 
+    -- check for all values to be available (starting with 7.1.0, instances don't report coordinates)
     if not x or not y or (rotateMinimap and not facing) then
         minimapPinCount = 0
         for pin in pairs(activeMinimapPins) do
@@ -198,6 +229,7 @@ local function UpdateMinimapPins(force)
     end
 
     if x ~= lastXY or y ~= lastYY or diffZoom or facing ~= lastFacing or force then
+        -- minimap information
         minimapShape = GetMinimapShape and minimap_shapes[GetMinimapShape() or "ROUND"]
         minimapWidth = pins.Minimap:GetWidth() / 2
         minimapHeight = pins.Minimap:GetHeight() / 2
@@ -207,6 +239,7 @@ local function UpdateMinimapPins(force)
             mapRadius = minimap_size[indoors][zoom] / 2
         end
 
+        -- update upvalues for icon placement
         lastZoom = zoom
         lastFacing = facing
         lastXY, lastYY = x, y
@@ -220,6 +253,7 @@ local function UpdateMinimapPins(force)
             if data.instanceID == instanceID and (not data.uiMapID or data.uiMapID == mapID or (data.showInParentZone and IsParentMap(data.uiMapID, mapID))) then
                 activeMinimapPins[pin] = data
                 data.keep = true
+                -- draw the pin (this may reset data.keep if outside of the map)
                 drawMinimapPin(pin, data)
             end
         end
@@ -239,17 +273,21 @@ end
 
 local function UpdateMinimapIconPosition()
 
+    -- get the current map  zoom
     local zoom = pins.Minimap:GetZoom()
     local diffZoom = zoom ~= lastZoom
+    -- if the map zoom changed, run a full update sweep
     if diffZoom then
         UpdateMinimapPins()
         return
     end
 
+    -- we have no active minimap pins, just return early
     if minimapPinCount == 0 then return end
 
     local x, y = HBD:GetPlayerWorldPosition()
 
+    -- for rotating minimap support
     local facing
     if rotateMinimap then
         facing = GetPlayerFacing()
@@ -257,6 +295,7 @@ local function UpdateMinimapIconPosition()
         facing = lastFacing
     end
 
+    -- check for all values to be available (starting with 7.1.0, instances don't report coordinates)
     if not x or not y or (rotateMinimap and not facing) then
         UpdateMinimapPins()
         return
@@ -270,11 +309,13 @@ local function UpdateMinimapIconPosition()
     end
 
     if x ~= lastXY or y ~= lastYY or facing ~= lastFacing or refresh then
+        -- update radius of the map
         if MinimapRadiusAPI then
             mapRadius = C_Minimap.GetViewRadius()
         else
             mapRadius = minimap_size[indoors][zoom] / 2
         end
+        -- update upvalues for icon placement
         lastXY, lastYY = x, y
         lastFacing = facing
 
@@ -283,7 +324,9 @@ local function UpdateMinimapIconPosition()
             mapCos = cos(facing)
         end
 
+        -- iterate all nodes and check if they are still in range of our minimap display
         for pin, data in pairs(activeMinimapPins) do
+            -- update the position of the node
             drawMinimapPin(pin, data)
         end
     end
@@ -300,6 +343,10 @@ local function UpdateMinimapZoom()
     end
 end
 
+-------------------------------------------------------------------------------------------
+-- WorldMap data provider
+
+-- setup pin pool
 worldmapPinsPool.parent = WorldMapFrame:GetCanvas()
 worldmapPinsPool.createFunc = function()
     local frame = CreateFrame("Frame", nil, WorldMapFrame:GetCanvas())
@@ -315,11 +362,14 @@ worldmapPinsPool.resetFunc = function(pinPool, pin)
     pin.owningMap = nil
 end
 
+-- pre-11.x func names
 worldmapPinsPool.creationFunc = worldmapPinsPool.createFunc
 worldmapPinsPool.resetterFunc = worldmapPinsPool.resetFunc
 
+-- register pin pool with the world map
 WorldMapFrame.pinPools["HereBeDragonsPinsTemplate"] = worldmapPinsPool
 
+-- provider base API
 function worldmapProvider:RemoveAllData()
     self:GetMap():RemoveAllPinsByTemplate("HereBeDragonsPinsTemplate")
 end
@@ -351,21 +401,27 @@ end
 function worldmapProvider:HandlePin(icon, data)
     local uiMapID = self:GetMap():GetMapID()
 
+    -- check for a valid map
     if not uiMapID then return end
 
     local x, y
     if uiMapID == WORLD_MAP_ID then
+        -- should this pin show on the world map?
         if uiMapID ~= data.uiMapID and data.worldMapShowFlag ~= HBD_PINS_WORLDMAP_SHOW_WORLD then return end
 
+        -- translate to the world map
         x, y = HBD:GetAzerothWorldMapCoordinatesFromWorld(data.x, data.y, data.instanceID)
     else
+        -- check that it matches the instance
         if not HBD.mapData[uiMapID] or HBD.mapData[uiMapID].instance ~= data.instanceID then return end
 
         if uiMapID ~= data.uiMapID then
             local mapType = HBD.mapData[uiMapID].mapType
             if not data.uiMapID then
                 if mapType == Enum.UIMapType.Continent and data.worldMapShowFlag >= HBD_PINS_WORLDMAP_SHOW_CONTINENT then
+                    --pass
                 elseif mapType ~= Enum.UIMapType.Zone and mapType ~= Enum.UIMapType.Dungeon and mapType ~= Enum.UIMapType.Micro then
+                    -- fail
                     return
                 end
             else
@@ -374,14 +430,17 @@ function worldmapProvider:HandlePin(icon, data)
                 while parentMapID and HBD.mapData[parentMapID] do
                     if parentMapID == uiMapID then
                         local parentMapType = HBD.mapData[parentMapID].mapType
+                        -- show on any parent zones if they are normal zones
                         if data.worldMapShowFlag >= HBD_PINS_WORLDMAP_SHOW_PARENT and
                             (parentMapType == Enum.UIMapType.Zone or parentMapType == Enum.UIMapType.Dungeon or parentMapType == Enum.UIMapType.Micro) then
                             show = true
+                        -- show on the continent
                         elseif data.worldMapShowFlag >= HBD_PINS_WORLDMAP_SHOW_CONTINENT and
                             parentMapType == Enum.UIMapType.Continent then
                             show = true
                         end
                         break
+                        -- worldmap is handled above already
                     else
                         parentMapID = HBD.mapData[parentMapID].parent
                     end
@@ -391,6 +450,7 @@ function worldmapProvider:HandlePin(icon, data)
             end
         end
 
+        -- translate coordinates
         x, y = HBD:GetZoneCoordinatesFromWorld(data.x, data.y, uiMapID)
     end
     if x and y then
@@ -398,6 +458,7 @@ function worldmapProvider:HandlePin(icon, data)
     end
 end
 
+--  map pin base API
 function worldmapProviderPin:OnLoad()
     self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
     self:SetScalingLimits(1, 1.0, 1.2)
@@ -423,10 +484,13 @@ function worldmapProviderPin:OnReleased()
     end
 end
 
+-- hack to avoid in-combat error on 10.1.5
 worldmapProviderPin.SetPassThroughButtons = function() end
 
+-- register with the world map
 WorldMapFrame:AddDataProvider(worldmapProvider)
 
+-- map event handling
 local function UpdateMinimap()
     UpdateMinimapZoom()
     UpdateMinimapPins()
@@ -459,6 +523,7 @@ local function OnEventHandler(frame, event, ...)
     elseif event == "MINIMAP_UPDATE_ZOOM" then
         UpdateMinimap()
     elseif event == "PLAYER_LOGIN" then
+        -- recheck cvars after login
         rotateMinimap = GetCVar("rotateMinimap") == "1"
     elseif event == "PLAYER_ENTERING_WORLD" then
         UpdateMinimap()
@@ -476,6 +541,14 @@ pins.updateFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 HBD.RegisterCallback(pins, "PlayerZoneChanged", UpdateMinimap)
 
 
+--- Add a icon to the minimap (x/y world coordinate version)
+-- Note: This API does not let you specify a map to limit the pin to, it'll be shown on all maps these coordinates are valid for.
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
+-- @param instanceID Instance ID of the map to add the icon to
+-- @param x X position in world coordinates
+-- @param y Y position in world coordinates
+-- @param floatOnEdge flag if the icon should float on the edge of the minimap when going out of range, or hide immediately (default false)
 function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)
     if not ref then
         error(MAJOR..": AddMinimapIconWorld: 'ref' must not be nil", 2)
@@ -507,6 +580,15 @@ function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)
     icon:SetParent(pins.Minimap)
 end
 
+--- Add a icon to the minimap (UiMapID zone coordinate version)
+-- The pin will only be shown on the map specified, or optionally its parent map if specified
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
+-- @param uiMapID uiMapID of the map to place the icon on
+-- @param x X position in local/point coordinates (0-1), relative to the zone
+-- @param y Y position in local/point coordinates (0-1), relative to the zone
+-- @param showInParentZone flag if the icon should be shown in its parent zone - ie. an icon in a microdungeon in the outdoor zone itself (default false)
+-- @param floatOnEdge flag if the icon should float on the edge of the minimap when going out of range, or hide immediately (default false)
 function pins:AddMinimapIconMap(ref, icon, uiMapID, x, y, showInParentZone, floatOnEdge)
     if not ref then
         error(MAJOR..": AddMinimapIconMap: 'ref' must not be nil", 2)
@@ -518,15 +600,19 @@ function pins:AddMinimapIconMap(ref, icon, uiMapID, x, y, showInParentZone, floa
         error(MAJOR..": AddMinimapIconMap: 'uiMapID', 'x' and 'y' must be numbers", 2)
     end
 
+    -- convert to world coordinates and use our known adding function
     local xCoord, yCoord, instanceID = HBD:GetWorldCoordinatesFromZone(x, y, uiMapID)
     if not xCoord then return end
 
     self:AddMinimapIconWorld(ref, icon, instanceID, xCoord, yCoord, floatOnEdge)
 
+    -- store extra information
     minimapPins[icon].uiMapID = uiMapID
     minimapPins[icon].showInParentZone = showInParentZone
 end
 
+--- Check if a floating minimap icon is on the edge of the map
+-- @param icon the minimap icon
 function pins:IsMinimapIconOnEdge(icon)
     if not icon then return false end
     local data = minimapPins[icon]
@@ -535,6 +621,9 @@ function pins:IsMinimapIconOnEdge(icon)
     return data.onEdge
 end
 
+--- Remove a minimap icon
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
 function pins:RemoveMinimapIcon(ref, icon)
     if not ref or not icon or not minimapPinRegistry[ref] then return end
     minimapPinRegistry[ref][icon] = nil
@@ -546,6 +635,8 @@ function pins:RemoveMinimapIcon(ref, icon)
     icon:Hide()
 end
 
+--- Remove all minimap icons belonging to your addon (as tracked by "ref")
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
 function pins:RemoveAllMinimapIcons(ref)
     if not ref or not minimapPinRegistry[ref] then return end
     for icon in pairs(minimapPinRegistry[ref]) do
@@ -557,6 +648,8 @@ function pins:RemoveAllMinimapIcons(ref)
     wipe(minimapPinRegistry[ref])
 end
 
+--- Set the minimap object to position the pins on. Needs to support the usual functions a Minimap-type object exposes.
+-- @param minimapObject The new minimap object, or nil to restore the default
 function pins:SetMinimapObject(minimapObject)
     pins.Minimap = minimapObject or Minimap
     for pin in pairs(minimapPins) do
@@ -565,10 +658,23 @@ function pins:SetMinimapObject(minimapObject)
     UpdateMinimapPins(true)
 end
 
+-- world map constants
+-- show worldmap pin on its parent zone map (if any)
 HBD_PINS_WORLDMAP_SHOW_PARENT    = 1
+-- show worldmap pin on the continent map
 HBD_PINS_WORLDMAP_SHOW_CONTINENT = 2
+-- show worldmap pin on the continent and world map
 HBD_PINS_WORLDMAP_SHOW_WORLD     = 3
 
+--- Add a icon to the world map (x/y world coordinate version)
+-- Note: This API does not let you specify a map to limit the pin to, it'll be shown on all maps these coordinates are valid for.
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
+-- @param instanceID Instance ID of the map to add the icon to
+-- @param x X position in world coordinates
+-- @param y Y position in world coordinates
+-- @param showFlag Flag to control on which maps this pin will be shown
+-- @param frameLevel Optional Frame Level type registered with the WorldMapFrame, defaults to PIN_FRAME_LEVEL_AREA_POI
 function pins:AddWorldMapIconWorld(ref, icon, instanceID, x, y, showFlag, frameLevel)
     if not ref then
         error(MAJOR..": AddWorldMapIconWorld: 'ref' must not be nil", 2)
@@ -602,6 +708,14 @@ function pins:AddWorldMapIconWorld(ref, icon, instanceID, x, y, showFlag, frameL
     worldmapProvider:HandlePin(icon, t)
 end
 
+--- Add a icon to the world map (uiMapID zone coordinate version)
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
+-- @param uiMapID uiMapID of the map to place the icon on
+-- @param x X position in local/point coordinates (0-1), relative to the zone
+-- @param y Y position in local/point coordinates (0-1), relative to the zone
+-- @param showFlag Flag to control on which maps this pin will be shown
+-- @param frameLevel Optional Frame Level type registered with the WorldMapFrame, defaults to PIN_FRAME_LEVEL_AREA_POI
 function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
     if not ref then
         error(MAJOR..": AddWorldMapIconMap: 'ref' must not be nil", 2)
@@ -616,6 +730,7 @@ function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
         error(MAJOR..": AddWorldMapIconMap: 'showFlag' must be a number (or nil)", 2)
     end
 
+    -- convert to world coordinates
     local xCoord, yCoord, instanceID = HBD:GetWorldCoordinatesFromZone(x, y, uiMapID)
     if not xCoord then return end
 
@@ -638,6 +753,9 @@ function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
     worldmapProvider:HandlePin(icon, t)
 end
 
+--- Remove a worldmap icon
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
+-- @param icon Icon Frame
 function pins:RemoveWorldMapIcon(ref, icon)
     if not ref or not icon or not worldmapPinRegistry[ref] then return end
     worldmapPinRegistry[ref][icon] = nil
@@ -648,6 +766,8 @@ function pins:RemoveWorldMapIcon(ref, icon)
     worldmapProvider:RemovePinByIcon(icon)
 end
 
+--- Remove all worldmap icons belonging to your addon (as tracked by "ref")
+-- @param ref Reference to your addon to track the icon under (ie. your "self" or string identifier)
 function pins:RemoveAllWorldMapIcons(ref)
     if not ref or not worldmapPinRegistry[ref] then return end
     for icon in pairs(worldmapPinRegistry[ref]) do
@@ -658,6 +778,9 @@ function pins:RemoveAllWorldMapIcons(ref)
     wipe(worldmapPinRegistry[ref])
 end
 
+--- Return the angle and distance from the player to the specified pin
+-- @param icon icon object (minimap or worldmap)
+-- @return angle, distance where angle is in radians and distance in yards
 function pins:GetVectorToIcon(icon)
     if not icon then return nil, nil end
     local data = minimapPins[icon] or worldmapPins[icon]
@@ -667,4 +790,10 @@ function pins:GetVectorToIcon(icon)
     if not x or not y or instance ~= data.instanceID then return nil end
 
     return HBD:GetWorldVector(instance, x, y, data.x, data.y)
+end
+
+if oldversion then
+    if WorldMapFrame:IsShown() then
+        worldmapProvider:RefreshAllData(false)
+    end
 end

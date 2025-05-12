@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Relics_Hourglass_02
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Shows the items from the mythic plus instances in a compact overview
 ## Notes-ruRU: Компактный аддон, который показывает уровни предметов из подземелий М+
 ## Author: Selina Ruesch

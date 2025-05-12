@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\OmniCD\Media\omnicd-logo64-c
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Party cooldown tracker. /oc
 ## Author: Treebonker
 ## Version: v2.8.18

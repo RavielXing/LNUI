@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包物品同步
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Syndicator\Assets\logo.tga
+## Dependencies: !!!Libs
 ## Version: 196
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES

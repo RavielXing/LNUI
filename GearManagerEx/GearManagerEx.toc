@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 一鍵換裝
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Gizmo_03
+## Dependencies: !!!Libs
 ## Version: 3.01
 ## Author: Abin
 ## SavedVariablesPerCharacter: GearManagerExDB

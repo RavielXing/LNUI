@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 緩解動作條污染
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_PVP_O_10
+## Dependencies: !!!Libs
 ## Author: Numy
 ## Notes: Various improvements and addition to the Dragonflight talent tree UI
 ## Version: v1.12.39

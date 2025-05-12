@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][商業]|r 商人界面拓展
 ## X-Vendor: LNui
 ## IconTexture: interface/icons/inv_misc_bag_24_netherweave_imbued
+## Dependencies: !!!Libs
 ## X-Prefix: KrowiEVU
 ## X-Acronym: KEVU
 ## Version: 13.0

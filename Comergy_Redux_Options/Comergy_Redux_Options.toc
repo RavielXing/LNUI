@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Artifact_XP04
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, Comergy_Redux
 ## Notes: Options module for Comergy Redux
 ## Version: r32
 ## Author: Asymptote
-## Dependencies: Comergy_Redux
 ## LoadOnDemand: 1
 ## Notes-zhCN: 轻量美观能量值及资源点数监视的插件
 ## X-Curse-Packaged-Version: r32

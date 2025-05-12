@@ -4,10 +4,10 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 世界飛行地圖
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Icon_PetFamily_Flying
+## Dependencies: !!!Libs, Blizzard_FlightMap
 ## Notes: Replaces the regular flight map with the world map
 ## Author: Semlar
 ## Version: 11.1.0.1
-## Dependencies: Blizzard_FlightMap
 
 Libs\LibStub.lua
 Libs\LibShowUIPanel-1.0.lua

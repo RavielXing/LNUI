@@ -5,9 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Physical_Taunt
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, SimpleInterruptAnnounce
 ## Notes: Configuration panel for SIA
 ## Author: BeathsCurse (Bowmore - Silvermoon EU)
-## Dependencies: SimpleInterruptAnnounce
 ## LoadOnDemand: 1
 
 ConfigurationPanel.lua

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 頭像血條顏色
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\HealthBarColor\Media\Textures\Icon
+## Dependencies: !!!Libs
 ## Author: Slothpala
 ## SavedVariables: HealthBarColorDB
 ## OptionalDeps: Ace3, LibDeflate, LibDBIcon-1.0, LibDualSpec-1.0, LibSharedMedia-3.0, LibDDI-1.0, LibCanDispel-1.0

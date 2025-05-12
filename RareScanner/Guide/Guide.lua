@@ -861,19 +861,19 @@ private.NPC_GUIDE = {
 		[RSConstants.FLAG] = { x = 0.3080, y = 0.3820, comment = AL["NOTE_231310_1"] };
 	}; --Darkfuse Precipitant
 	["2412312215"] = {
-		[RSConstants.DOT..1] = { x = 0.4000, y = 0.5840, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..2] = { x = 0.4010, y = 0.5850, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..3] = { x = 0.4030, y = 0.6080, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..4] = { x = 0.4100, y = 0.6210, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..5] = { x = 0.4130, y = 0.5960, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..1] = { x = 0.4010, y = 0.5850, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.4050, y = 0.5960, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.4030, y = 0.6090, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.4150, y = 0.5930, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..5] = { x = 0.4100, y = 0.6210, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 		[RSConstants.DOT..6] = { x = 0.4150, y = 0.6170, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 	}; --Dissenter Fortfervor
 	["2412342215"] = {
-		[RSConstants.DOT..1] = { x = 0.4000, y = 0.5840, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..2] = { x = 0.4010, y = 0.5850, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..3] = { x = 0.4030, y = 0.6080, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..4] = { x = 0.4100, y = 0.6210, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..5] = { x = 0.4130, y = 0.5960, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..1] = { x = 0.4010, y = 0.5850, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.4050, y = 0.5960, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.4030, y = 0.6090, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.4150, y = 0.5930, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..5] = { x = 0.4100, y = 0.6210, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 		[RSConstants.DOT..6] = { x = 0.4150, y = 0.6170, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 	}; --Whisperer Batalsworn
 	["2412292215"] = {
@@ -891,16 +891,20 @@ private.NPC_GUIDE = {
 		[RSConstants.DOT..5] = { x = 0.5150, y = 0.7000, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 	}; --Whisperer Siegesage
 	["2412282255"] = {
-		[RSConstants.DOT..1] = { x = 0.6190, y = 0.3010, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..2] = { x = 0.6260, y = 0.2670, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..3] = { x = 0.6410, y = 0.2990, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..4] = { x = 0.6740, y = 0.2760, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..1] = { x = 0.6270, y = 0.2670, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.6190, y = 0.3020, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.6310, y = 0.3070, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.6410, y = 0.2990, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..5] = { x = 0.6600, y = 0.3110, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..6] = { x = 0.6750, y = 0.2770, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 	}; --Dissenter Oathland
 	["2412372255"] = {
-		[RSConstants.DOT..1] = { x = 0.6190, y = 0.3010, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..2] = { x = 0.6260, y = 0.2670, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..3] = { x = 0.6410, y = 0.2990, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-		[RSConstants.DOT..4] = { x = 0.6740, y = 0.2760, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..1] = { x = 0.6270, y = 0.2670, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.6190, y = 0.3020, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.6310, y = 0.3070, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.6410, y = 0.2990, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..5] = { x = 0.6600, y = 0.3110, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..6] = { x = 0.6750, y = 0.2770, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 	}; --Whisperer Warsididel
 	["2412302255"] = {
 		[RSConstants.DOT..1] = { x = 0.6370, y = 0.0680, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
@@ -925,7 +929,19 @@ private.NPC_GUIDE = {
 		[RSConstants.DOT..2] = { x = 0.6670, y = 0.5070, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 		[RSConstants.DOT..3] = { x = 0.6840, y = 0.5470, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
 		[RSConstants.DOT..4] = { x = 0.6950, y = 0.5450, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
-	}; --Whisperer Warhavuk	
+	}; --Whisperer Warhavuk
+	["2412322215"] = {
+		[RSConstants.DOT..1] = { x = 0.7480, y = 0.4300, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.7270, y = 0.4170, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.7180, y = 0.4280, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.7240, y = 0.4750, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+	}; --Dissenter Troosilver
+	["2412362215"] = {
+		[RSConstants.DOT..1] = { x = 0.7480, y = 0.4300, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..2] = { x = 0.7270, y = 0.4170, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..3] = { x = 0.7180, y = 0.4280, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+		[RSConstants.DOT..4] = { x = 0.7240, y = 0.4750, comment = AL["NOTE_FLAMES_RADIANCE_INCURSION_NPCS_1"] };
+	}; --Whisperer Bravefort
 }
 
 ---============================================================================

@@ -5,8 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\WeakAuras\Media\Textures\icon.blp
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, WeakAuras
 ## Author: The WeakAuras Team
 ## Version: 5.19.9
 ## LoadOnDemand: 1
 ## SavedVariables: WeakAurasArchive
-## Dependencies: WeakAuras
+

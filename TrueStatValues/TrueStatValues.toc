@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 屬性溢出提示
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Hunter_SilentHunter
+## Dependencies: !!!Libs
 ## Author: .bastas (discord), tirain (discord), hinalover (discord)
 ## Version: 1.4.5
 ## Notes: Show Secondary-Stat Diminishing Returns in Tooltips.

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 自動修理販賣
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_GIZMO_MANAPOTIONPACK
+## Dependencies: !!!Libs
 ## Version: 2.0
 ## Author: Abin
 ## SavedVariables: MerchantExDB

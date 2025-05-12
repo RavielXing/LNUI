@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Details\images\minimap
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Essential tool to impress that chick in your raid.
 ## Notes-ruRU: Незаменимый инструмент, чтобы произвести впечатление на цыпочку в вашем рейде.
 ## SavedVariables: _detalhes_global, __details_backup, __details_debug

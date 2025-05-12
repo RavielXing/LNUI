@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\CanIMogIt\Icons\KNOWN
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Author: TorelTwiddler, Ami Yuy
 ## Version: 11.1.0v2.6.1
 ## Category-enUS: Collections

@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MythicDungeonTools\Textures\MDTFull
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Author: Nnoggie
 ## Version: 5.4.2
 ## X-Curse-Project-ID: 288981

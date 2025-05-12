@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Xaril_MasterPoisoner_White
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Author: Zimzarina, Roadblock
 ## X-Credits: ghostduke, Brodrick (aka Kirov), Qzot
 ## Version: 2.3.2

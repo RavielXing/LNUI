@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Author: mitch0
 ## Version: v6.1.7
 ## Notes: Estimated range display. Type /rangedisplay for config

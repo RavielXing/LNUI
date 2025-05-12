@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 自動交接任務
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\AutoTurnIn\icon
+## Dependencies: !!!Libs
 ## Version: 10.0.14
 ## Author: Alex Shubert
 ## Notes: Quest handling automation

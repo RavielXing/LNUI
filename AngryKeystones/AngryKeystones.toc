@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 大米計時增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Relics_Hourglass
+## Dependencies: !!!Libs
 ## Notes: Displays additional information for Mythic Keystone dungeons
 ## Author: Ermad
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data

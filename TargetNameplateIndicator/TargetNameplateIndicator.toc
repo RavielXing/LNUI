@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Hunter_MarkedForDeath
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Puts a texture on the nameplates of your target, mouseover and focus to make them stand out.
 ## Author: Choonster
 ## Version: 1.59

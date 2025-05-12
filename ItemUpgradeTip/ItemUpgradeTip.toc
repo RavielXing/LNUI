@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備升級提示
 ## X-Vendor: LNui
 ## IconTexture: 463447
+## Dependencies: !!!Libs
 ## Notes: Add information to item tooltips for item upgrade costs
 ## OptionalDeps: _DebugLog
 ## AddonCompartmentFuncOnEnter: ItemUpgradeTip_OnAddonCompartmentEnter

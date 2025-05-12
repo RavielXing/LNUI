@@ -5,8 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
+## Dependencies: Dominos
 ## Notes: Makes the set of frames for rolling on items when in a group movable
 ## Author: Tuller
-## Dependencies: Dominos
 
 rollBar.lua

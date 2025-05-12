@@ -5,11 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, RangeDisplay
 ## Author: mitch0
 ## Version: v6.1.7
 ## Notes: Configuration options for RangeDisplay
 ## OptionalDeps: AceGUI-3.0-SharedMediaWidgets
-## Dependencies: RangeDisplay
 ## LoadOnDemand: 1
 ## X-License: Public Domain
 ## X-RelSite-WoWI: 7297

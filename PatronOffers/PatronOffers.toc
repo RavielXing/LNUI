@@ -4,15 +4,16 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 直觀客人訂單列表
 ## X-Vendor: LNui
 ## IconTexture: 5747318
+## Dependencies: !!!Libs, Blizzard_Professions
 ## Author: foxlit
 ## Version: 1.1a
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表
 ## X-Website: https://www.townlong-yak.com/addons/poff
 ## License: All rights reserved. Do not redistribute, in whole or in part, without explicit prior permission from the author.
-## Dependencies: Blizzard_Professions
 ## LoadOnDemand: 1
 ## LoadWith: Blizzard_Professions
+
 Libs/Evie.lua
 Libs/NotGameTooltip.lua
 Libs/exui/exui.lua

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 聊天增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_WorldEvent_ChildrensWeek
+## Dependencies: !!!Libs
 ## Author: warbaby(爱不易)
 ## LoadOnDemand: 0
 ## Notes:  一些聊天窗口的设置，缩放、滚动、时间标记、记录行数等。

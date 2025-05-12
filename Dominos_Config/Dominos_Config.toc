@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
+## Dependencies: Dominos
 ## Notes: GUI based configuration for Dominos
 ## Notes-zhCN: Dominos 图形设置界面
 ## Author: Tuller
-## Dependencies: Dominos
 ## LoadOnDemand: 1
 
 embeds.xml

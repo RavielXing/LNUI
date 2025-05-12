@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 多玩聊天條
 ## X-Vendor: LNui
 ## IconTexture: Interface\ICONS\Achievement_halloween_smiley_01
+## Dependencies: !!!Libs
 ## Author: Terry, dugu@bigfoot
 ## Version: v20240822
 ## X-DuowanAddon: 介面聊天

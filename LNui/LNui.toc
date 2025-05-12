@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 老农小功能集
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
+## Dependencies: !!!Libs
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB
 ## Version: v20250503

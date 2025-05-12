@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-設置界面
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Dependencies: DBM-Core
 ## Category: DBM
 ## Group: DBM-Core
 ## Notes: GUI for Deadly Boss Mods
@@ -17,7 +18,6 @@
 ## Notes-frFR: IUG pour Deadly Boss Mods
 ## Notes-ptBR: IU para o Deadly Boss Mods
 ## Notes-itIT: Interfaccia Grafica per Deadly Boss Mods
-## Dependencies: DBM-Core
 ## LoadOnDemand: 1
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT

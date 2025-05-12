@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時-設置
 ## X-Vendor: LNui
 ## IconTexture: Interface/Icons/spell_nature_timestop
+## Dependencies: !!!Libs, OmniCC
 ## Notes: OmniCC's configuration menu
 ## Notes-koKR: OmniCC의 설정 메뉴
 ## Notes-esMX: Menú de configuración de OmniCC
@@ -12,7 +13,6 @@
 ## Notes-frFR: Menu de configuration d'OmniCC
 ## Notes-ruRU: Меню конфигурации OmniCC
 ## Author: Tuller
-## Dependencies: OmniCC
 ## LoadOnDemand: 1
 
 embeds.xml

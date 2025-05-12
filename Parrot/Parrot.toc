@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Spell_Nature_ForceOfNature
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.
 ## Notes-esES: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.
 ## Notes-esMX: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.

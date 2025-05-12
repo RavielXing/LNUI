@@ -5,9 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
+## Dependencies: !!!Libs, AbstractFramework
 ## Version: r12
 ## Author: enderneko (BigFootTeam)
-## Dependencies: AbstractFramework
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick
 

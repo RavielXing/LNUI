@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Ability_Physical_Taunt
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: A simple interrupt announcer
 ## Author: BeathsCurse (Bowmore - Silvermoon EU)
 ## Version: 1.0.56

@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Hekili\Textures\LOGO-ORANGE
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Version: v11.1.5-1.0.7
 ## Author: Hekili
 ## Notes: Priority helper based on SimulationCraft action lists.

@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Version: r252-release
 ## Author: enderneko
 ## X-Flavor: Mainline

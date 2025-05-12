@@ -8,6 +8,13 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月11日更新内容][308版]：|r
+1.支持Mac游戏客户端，感谢 KeiraMetz @ NGA ，电视卫士 @ NGA
+2.坐骑收藏增强(MountJournalEnhanced)升级到2.48.1
+3.地图全笔记(HandyNotes_MapNotes)升级到2.8.6
+4.稀有精英探测(RareScanner)升级到11.1.5.5
+5.世界任务增强(WorldQuestTracker)升级到11.1.5.531
+
 |cff19CCF9[2025年5月9日更新内容][307版]：|r
 1.大脚黑市(BFBlackMarket)r2
 2.大脚工匠(BFCraftsman)升级到r12

@@ -1,4 +1,6 @@
-local MAJOR, MINOR = "HereBeDragons-2.0", 27
+-- HereBeDragons is a data API for the World of Warcraft mapping system
+
+local MAJOR, MINOR = "HereBeDragons-2.0", 29
 assert(LibStub, MAJOR .. " requires LibStub")
 
 local HereBeDragons, oldversion = LibStub:NewLibrary(MAJOR, MINOR)
@@ -19,24 +21,27 @@ local WoWWrath = (WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC)
 local WoWCata = (WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC)
 local TWW = select(4, GetBuildInfo()) >= 110002
 
-
+-- Data Constants
 local COSMIC_MAP_ID = 946
 local WORLD_MAP_ID = 947
 
-
+-- Lua upvalues
 local PI2 = math.pi * 2
 local atan2 = math.atan2
 local pairs, ipairs = pairs, ipairs
 
+-- WoW API upvalues
 local UnitPosition = UnitPosition
 local C_Map = C_Map
 
+-- data table upvalues
 local mapData          = HereBeDragons.mapData -- table { width, height, left, top, .instance, .name, .mapType }
 local worldMapData     = HereBeDragons.worldMapData -- table { width, height, left, top }
 local transforms       = HereBeDragons.transforms
 
 local currentPlayerUIMapID, currentPlayerUIMapType
 
+-- Override instance ids for phased content
 local instanceIDOverrides = {
     -- Draenor
     [1152] = 1116, -- Horde Garrison 1
@@ -70,20 +75,33 @@ local instanceIDOverrides = {
     [2275] = 870,  -- Vale of Eternal Blossoms N'zoth Minor Vision
 }
 
+-- override map translations where a zone shares a continent map, but not the continent instance
+-- these values are obtained from C_Map.GetMapRectOnMap(zone, continent)
+local zoneTranslateOverrides = {
+    [2248] = {
+        [2274] = { 0.5, 0.948, 0.01, 0.456 }, -- Isle of Dorn to Khaz Algar
+    }
+}
+
 local dynamicInstanceIDOverrides = {}
 instanceIDOverrides = setmetatable(instanceIDOverrides, { __index = dynamicInstanceIDOverrides })
 
 local function overrideInstance(instance) return instanceIDOverrides[instance] or instance end
 
+-- debug only
 HereBeDragons.___DIIDO = dynamicInstanceIDOverrides
 
+-- gather map info, but only if this isn't an upgrade (or the upgrade version forces a re-map)
 if not oldversion or oldversion < 27 then
+    -- wipe old data, if required, otherwise the upgrade path isn't triggered
     if oldversion then
         wipe(mapData)
         wipe(worldMapData)
         wipe(transforms)
     end
 
+    -- map transform data extracted from UIMapAssignment.db2 (see HereBeDragons-Scripts on GitHub)
+    -- format: instanceID, newInstanceID, minY, maxY, minX, maxX, offsetY, offsetX
     local transformData
     if WoWClassic then
         transformData = {}
@@ -146,6 +164,7 @@ if not oldversion or oldversion < 27 then
     end
 
     local vector00, vector05 = CreateVector2D(0, 0), CreateVector2D(0.5, 0.5)
+    -- gather the data of one map (by uiMapID)
     local function processMap(id, data, parent)
         if not id or mapData[id] then return end
 
@@ -160,11 +179,13 @@ if not oldversion or oldversion < 27 then
             parent = 0
         end
 
+        -- get two positions from the map, we use 0/0 and 0.5/0.5 to avoid issues on some maps where 1/1 is translated inaccurately
         local instance, center = C_Map.GetWorldPosFromMapPos(id, vector05)
         local width, height
         if C_Map.GetMapWorldSize then
             width, height = C_Map.GetMapWorldSize(id)
         else
+            -- compat for classic... why does that not have GetMapWorldSize?
             local _, topleft = C_Map.GetWorldPosFromMapPos(id, vector00)
             if center and topleft then
                 local top, left = topleft:GetXY()
@@ -196,6 +217,8 @@ if not oldversion or oldversion < 27 then
                     processMap(id, children[i], parent)
                     processMapChildrenRecursive(id)
 
+                    -- process sibling maps (in the same group)
+                    -- in some cases these are not discovered by GetMapChildrenInfo above
                     local groupID = C_Map.GetMapGroupID(id)
                     if groupID then
                         local groupMembers = C_Map.GetMapGroupMembersInfo(groupID)
@@ -223,6 +246,7 @@ if not oldversion or oldversion < 27 then
             mapData[COSMIC_MAP_ID].mapType = cosmic.mapType
         end
 
+        -- data for the azeroth world map
         if WoWClassic then
             worldMapData[0] = { 44688.53, 29795.11, 32601.04,  9894.93 }
             worldMapData[1] = { 44878.66, 29916.10,  8723.96, 14824.53 }
@@ -263,6 +287,7 @@ if not oldversion or oldversion < 27 then
     local function gatherMapData()
         processTransforms()
 
+        -- find all maps in well known structures
         if WoWClassic then
             processMap(WORLD_MAP_ID)
             processMapChildrenRecursive(WORLD_MAP_ID)
@@ -272,6 +297,7 @@ if not oldversion or oldversion < 27 then
 
         fixupZones()
 
+        -- try to fill in holes in the map list
         for i = 1, 2500 do
             if not mapData[i] then
                 local mapInfo = C_Map.GetMapInfo(i)
@@ -285,6 +311,7 @@ if not oldversion or oldversion < 27 then
     gatherMapData()
 end
 
+-- Transform a set of coordinates based on the defined map transformations
 local function applyCoordinateTransforms(x, y, instanceID)
     if transforms[instanceID] then
         for _, transformData in ipairs(transforms[instanceID]) do
@@ -301,8 +328,10 @@ end
 
 local StartUpdateTimer
 local function UpdateCurrentPosition(instanceCheck)
+    -- retrieve current zone
     local uiMapID = C_Map.GetBestMapForUnit("player")
 
+    -- try to override the instance if possible
     if instanceCheck then
         local _x, _y, instance = HereBeDragons:GetPlayerWorldPosition()
         if instance and instance ~= -1 and mapData[uiMapID] and mapData[uiMapID].instance ~= instance and uiMapID ~= -1 and not instanceIDOverrides[instance] and not instanceIDOverrides[mapData[uiMapID].instance] then
@@ -311,33 +340,44 @@ local function UpdateCurrentPosition(instanceCheck)
     end
 
     if uiMapID ~= currentPlayerUIMapID then
+        -- update location upvalues
         currentPlayerUIMapID, currentPlayerUIMapType = uiMapID, mapData[uiMapID] and mapData[uiMapID].mapType or 0
 
+        -- signal callback
         HereBeDragons.callbacks:Fire("PlayerZoneChanged", currentPlayerUIMapID, currentPlayerUIMapType)
     end
 
+    -- start a timer to update in micro dungeons since multi-level micro dungeons do not reliably fire events
     if currentPlayerUIMapType == Enum.UIMapType.Micro then
         StartUpdateTimer()
     end
 end
 
+-- upgradeable timer callback, don't want to keep calling the old function if the library is upgraded
 HereBeDragons.UpdateCurrentPosition = UpdateCurrentPosition
 local function UpdateTimerCallback()
+    -- signal that the timer ran
     HereBeDragons.updateTimerActive = nil
 
+    -- run update now
     HereBeDragons.UpdateCurrentPosition()
 end
 
 function StartUpdateTimer()
     if not HereBeDragons.updateTimerActive then
+        -- prevent running multiple timers
         HereBeDragons.updateTimerActive = true
 
+        -- and queue an update
         C_Timer.After(1, UpdateTimerCallback)
     end
 end
 
 local function OnEvent(frame, event, ...)
     UpdateCurrentPosition(true)
+
+    -- try to work around missing zone changes where the event fires before the zone updates
+    StartUpdateTimer()
 end
 
 HereBeDragons.eventFrame:SetScript("OnEvent", OnEvent)
@@ -348,10 +388,15 @@ HereBeDragons.eventFrame:RegisterEvent("ZONE_CHANGED_INDOORS")
 HereBeDragons.eventFrame:RegisterEvent("NEW_WMO_CHUNK")
 HereBeDragons.eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
+--- Return the localized zone name for a given uiMapID
+-- @param uiMapID uiMapID of the zone
 function HereBeDragons:GetLocalizedMap(uiMapID)
     return mapData[uiMapID] and mapData[uiMapID].name or nil
 end
 
+--- Get the size of the zone
+-- @param uiMapID uiMapID of the zone
+-- @return width, height of the zone, in yards
 function HereBeDragons:GetZoneSize(uiMapID)
     local data = mapData[uiMapID]
     if not data then return 0, 0 end
@@ -359,6 +404,8 @@ function HereBeDragons:GetZoneSize(uiMapID)
     return data[1], data[2]
 end
 
+--- Get a list of all map IDs
+-- @return array-style table with all known/valid map IDs
 function HereBeDragons:GetAllMapIDs()
     local t = {}
     for id in pairs(mapData) do
@@ -367,6 +414,10 @@ function HereBeDragons:GetAllMapIDs()
     return t
 end
 
+--- Convert local/point coordinates to world coordinates in yards
+-- @param x X position in 0-1 point coordinates
+-- @param y Y position in 0-1 point coordinates
+-- @param zone uiMapID of the zone
 function HereBeDragons:GetWorldCoordinatesFromZone(x, y, zone)
     local data = mapData[zone]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil, nil end
@@ -378,6 +429,10 @@ function HereBeDragons:GetWorldCoordinatesFromZone(x, y, zone)
     return x, y, overrideInstance(data.instance)
 end
 
+--- Convert local/point coordinates to world coordinates in yards. The coordinates have to come from the Azeroth World Map
+-- @param x X position in 0-1 point coordinates
+-- @param y Y position in 0-1 point coordinates
+-- @param instance Instance to use for the world coordinates
 function HereBeDragons:GetWorldCoordinatesFromAzerothWorldMap(x, y, instance)
     local data = worldMapData[instance]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil, nil end
@@ -390,6 +445,11 @@ function HereBeDragons:GetWorldCoordinatesFromAzerothWorldMap(x, y, instance)
 end
 
 
+--- Convert world coordinates to local/point zone coordinates
+-- @param x Global X position
+-- @param y Global Y position
+-- @param zone uiMapID of the zone
+-- @param allowOutOfBounds Allow coordinates to go beyond the current map (ie. outside of the 0-1 range), otherwise nil will be returned
 function HereBeDragons:GetZoneCoordinatesFromWorld(x, y, zone, allowOutOfBounds)
     local data = mapData[zone]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil end
@@ -398,11 +458,17 @@ function HereBeDragons:GetZoneCoordinatesFromWorld(x, y, zone, allowOutOfBounds)
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = (left - x) / width, (top - y) / height
 
+    -- verify the coordinates fall into the zone
     if not allowOutOfBounds and (x < 0 or x > 1 or y < 0 or y > 1) then return nil, nil end
 
     return x, y
 end
 
+--- Convert world coordinates to local/point zone coordinates on the azeroth world map
+-- @param x Global X position
+-- @param y Global Y position
+-- @param instance Instance to translate coordinates from
+-- @param allowOutOfBounds Allow coordinates to go beyond the current map (ie. outside of the 0-1 range), otherwise nil will be returned
 function HereBeDragons:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, allowOutOfBounds)
     local data = worldMapData[instance]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil end
@@ -411,13 +477,16 @@ function HereBeDragons:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, al
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = (left - x) / width, (top - y) / height
 
+    -- verify the coordinates fall into the zone
     if not allowOutOfBounds and (x < 0 or x > 1 or y < 0 or y > 1) then return nil, nil end
 
     return x, y
 end
 
+-- Helper function to handle world map coordinate translation
 local function TranslateAzerothWorldMapCoordinates(self, x, y, oZone, dZone, allowOutOfBounds)
     if (oZone ~= WORLD_MAP_ID and not mapData[oZone]) or (dZone ~= WORLD_MAP_ID and not mapData[dZone]) then return nil, nil end
+    -- determine the instance we're working with
     local instance = overrideInstance((oZone == WORLD_MAP_ID) and mapData[dZone].instance or mapData[oZone].instance)
     if not worldMapData[instance] then return nil, nil end
 
@@ -430,11 +499,23 @@ local function TranslateAzerothWorldMapCoordinates(self, x, y, oZone, dZone, all
     end
 end
 
+--- Translate zone coordinates from one zone to another
+-- @param x X position in 0-1 point coordinates, relative to the origin zone
+-- @param y Y position in 0-1 point coordinates, relative to the origin zone
+-- @param oZone Origin Zone, uiMapID
+-- @param dZone Destination Zone, uiMapID
+-- @param allowOutOfBounds Allow coordinates to go beyond the current map (ie. outside of the 0-1 range), otherwise nil will be returned
 function HereBeDragons:TranslateZoneCoordinates(x, y, oZone, dZone, allowOutOfBounds)
     if oZone == dZone then return x, y end
 
     if oZone == WORLD_MAP_ID or dZone == WORLD_MAP_ID then
         return TranslateAzerothWorldMapCoordinates(self, x, y, oZone, dZone, allowOutOfBounds)
+    end
+
+    -- override translation for special cases that share a map but not an instance
+    -- these cases should typically just translate from a zone to their continent map
+    if zoneTranslateOverrides[oZone] and zoneTranslateOverrides[oZone][dZone] then
+        return Lerp(zoneTranslateOverrides[oZone][dZone][1], zoneTranslateOverrides[oZone][dZone][2], x), Lerp(zoneTranslateOverrides[oZone][dZone][3], zoneTranslateOverrides[oZone][dZone][4], y)
     end
 
     local xCoord, yCoord, instance = self:GetWorldCoordinatesFromZone(x, y, oZone)
@@ -446,17 +527,33 @@ function HereBeDragons:TranslateZoneCoordinates(x, y, oZone, dZone, allowOutOfBo
     return self:GetZoneCoordinatesFromWorld(xCoord, yCoord, dZone, allowOutOfBounds)
 end
 
+--- Return the distance from an origin position to a destination position in the same instance/continent.
+-- @param instanceID instance ID
+-- @param oX origin X
+-- @param oY origin Y
+-- @param dX destination X
+-- @param dY destination Y
+-- @return distance, deltaX, deltaY
 function HereBeDragons:GetWorldDistance(instanceID, oX, oY, dX, dY)
     if not oX or not oY or not dX or not dY then return nil, nil, nil end
     local deltaX, deltaY = dX - oX, dY - oY
     return (deltaX * deltaX + deltaY * deltaY)^0.5, deltaX, deltaY
 end
 
+--- Return the distance between two points on the same continent
+-- @param oZone origin zone uiMapID
+-- @param oX origin X, in local zone/point coordinates
+-- @param oY origin Y, in local zone/point coordinates
+-- @param dZone destination zone uiMapID
+-- @param dX destination X, in local zone/point coordinates
+-- @param dY destination Y, in local zone/point coordinates
+-- @return distance, deltaX, deltaY in yards
 function HereBeDragons:GetZoneDistance(oZone, oX, oY, dZone, dX, dY)
     local oInstance, dInstance
     oX, oY, oInstance = self:GetWorldCoordinatesFromZone(oX, oY, oZone)
     if not oX then return nil, nil, nil end
 
+    -- translate dX, dY to the origin zone
     dX, dY, dInstance = self:GetWorldCoordinatesFromZone(dX, dY, dZone)
     if not dX then return nil, nil, nil end
 
@@ -465,12 +562,21 @@ function HereBeDragons:GetZoneDistance(oZone, oX, oY, dZone, dX, dY)
     return self:GetWorldDistance(oInstance, oX, oY, dX, dY)
 end
 
+--- Return the angle and distance from an origin position to a destination position in the same instance/continent.
+-- @param instanceID instance ID
+-- @param oX origin X
+-- @param oY origin Y
+-- @param dX destination X
+-- @param dY destination Y
+-- @return angle, distance where angle is in radians and distance in yards
 function HereBeDragons:GetWorldVector(instanceID, oX, oY, dX, dY)
     local distance, deltaX, deltaY = self:GetWorldDistance(instanceID, oX, oY, dX, dY)
     if not distance then return nil, nil end
 
+    -- calculate the angle from deltaY and deltaX
     local angle = atan2(-deltaX, deltaY)
 
+    -- normalize the angle
     if angle > 0 then
         angle = PI2 - angle
     else
@@ -480,26 +586,44 @@ function HereBeDragons:GetWorldVector(instanceID, oX, oY, dX, dY)
     return angle, distance
 end
 
+--- Get the current world position of the specified unit
+-- The position is transformed to the current continent, if applicable
+-- NOTE: The same restrictions as for the UnitPosition() API apply,
+-- which means a very limited set of unit ids will actually work.
+-- @param unitId Unit Id
+-- @return x, y, instanceID
 function HereBeDragons:GetUnitWorldPosition(unitId)
+    -- get the current position
     local y, x, _z, instanceID = UnitPosition(unitId)
     if not x or not y then return nil, nil, overrideInstance(instanceID) end
 
+    -- return transformed coordinates
     return applyCoordinateTransforms(x, y, instanceID)
 end
 
-
+--- Get the current world position of the player
+-- The position is transformed to the current continent, if applicable
+-- @return x, y, instanceID
 function HereBeDragons:GetPlayerWorldPosition()
+    -- get the current position
     local y, x, _z, instanceID = UnitPosition("player")
     if not x or not y then return nil, nil, overrideInstance(instanceID) end
 
+    -- return transformed coordinates
     return applyCoordinateTransforms(x, y, instanceID)
 end
 
-
+--- Get the current zone and level of the player
+-- The returned mapFile can represent a micro dungeon, if the player currently is inside one.
+-- @return uiMapID, mapType
 function HereBeDragons:GetPlayerZone()
     return currentPlayerUIMapID, currentPlayerUIMapType
 end
 
+--- Get the current position of the player on a zone level
+-- The returned values are local point coordinates, 0-1. The mapFile can represent a micro dungeon.
+-- @param allowOutOfBounds Allow coordinates to go beyond the current map (ie. outside of the 0-1 range), otherwise nil will be returned
+-- @return x, y, uiMapID, mapType
 function HereBeDragons:GetPlayerZonePosition(allowOutOfBounds)
     if not currentPlayerUIMapID then return nil, nil, nil, nil end
     local x, y, _instanceID = self:GetPlayerWorldPosition()
@@ -512,6 +636,8 @@ function HereBeDragons:GetPlayerZonePosition(allowOutOfBounds)
     return nil, nil, nil, nil
 end
 
+-- if we're loading after entering the world (ie. on demand), update position now
+-- This needs to remain at the bottom of the library to ensure all functions are loaded before they are needed
 if IsLoggedIn() then
     UpdateCurrentPosition(true)
 end

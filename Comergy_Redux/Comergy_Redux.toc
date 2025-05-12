@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Artifact_XP04
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Version: r32
 ## Notes-zhCN: 轻量美观能量值及资源点数监视的插件
 ## Author: Asymptote & Allan

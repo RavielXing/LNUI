@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 郵箱增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
+## Dependencies: !!!Libs
 ## Version: v4.2.7
 ## X-Build: 648
 ## X-ReleaseDate: 2025-04-23T13:34:44Z

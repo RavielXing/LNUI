@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
 ## Version: v4.4.11-3-g77bd580

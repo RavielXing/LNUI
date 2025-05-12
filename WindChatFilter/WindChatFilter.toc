@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 聊天過濾器
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\WindChatFilter\Media\Icons\icon
+## Dependencies: !!!Libs
 ## Author: fang2hou
 ## Version: 1.6.0
 ## Notes: An addon aimed to filter some chat messages in game.

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
 ## X-Vendor: LNui
 ## IconTexture: Interface/Icons/spell_nature_timestop
+## Dependencies: !!!Libs
 ## Notes: Cooldown count for everything
 ## Notes-esMX: Contador de tiempo de reutilización
 ## Notes-esES: Contador de tiempo de reutilización

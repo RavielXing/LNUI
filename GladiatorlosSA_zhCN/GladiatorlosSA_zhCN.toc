@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][PVP]|r PVP語音提示-夏一可
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_PVP_O_14
+## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Notes: GSA plugin for Chinese voice set
 ## Author: Yike Xia, Mini_Dragon

@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][商業]|r 批量購買
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Misc_Head_Dragon_01
+## Dependencies: !!!Libs
 ## Author: Jordy141
 ## Notes: Enhances shift-click interface at vendors, making it easier to buy large amounts of items at once.
 ## X-Category-zhTW: 交易

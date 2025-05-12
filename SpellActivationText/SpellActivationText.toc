@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Spell_Misc_HellifrePVPCombatMorale
 ## DefaultState: Disabled
+## Dependencies: !!!Libs
 ## Notes: 法术警报显示倒数文字|cff00FFFF(ESC-选项-战斗-法术警报不透明度)|r|n输入|cFF00FF55/SAT|r设置何时显示小数点|nshow countdown text on spell alert(|cff00FFFFESC-Setting-Combat-Spell Alert Transparency)|r|nInput |cFF00FF55/SAT|r setting
 ## Author: CN-无尽之海-简繁丶-www.douyu.com/323075
 ## SavedVariables: SpellActivationTextDB

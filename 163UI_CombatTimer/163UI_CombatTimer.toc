@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 戰鬥計時
 ## X-Vendor: LNui
 ## IconTexture: 133005
+## Dependencies: !!!Libs
 ## Author: 桂花猫猫-暗影之月
 
 

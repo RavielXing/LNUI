@@ -382,7 +382,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             + 12
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
-            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3 + 8) or 0)--lnui
+            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 2 + 8) or 0)--lnui
             + (Module:GetConfig(CONFIG_FONT_SIZE) * 14)
             + 12
         self:SetSize(width, height)

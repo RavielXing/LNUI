@@ -4,12 +4,13 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 世界任務增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\icon_treasuremap
+## Dependencies: !!!Libs
 ## Notes: An addon by Terciob. Make more easy to see world quests
 ## SavedVariables: WQTrackerDB, WQTrackerLanguage
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v11.1.5.530-Retail
+## Version: v11.1.5.531-Retail
 
 #@no-lib-strip@
 libs\libs.xml
