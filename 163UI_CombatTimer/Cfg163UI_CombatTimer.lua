@@ -150,7 +150,7 @@ U1RegisterAddon("163UI_CombatTimer", {
             text = LOCALE_zhCN and "计时数字字体" or "計時數字字體",
             var = "timer_font",
             type = "drop",
-            default = NumberFontNormal:GetFont(),
+            default = ChatFontNormal:GetFont(),--字体修改，原NumberFontNormal
             options = CtlSharedMediaOptions("font"),
             callback = function(cfg, v, loading)
                 local font, size, outline = U1CT.text:GetFont()

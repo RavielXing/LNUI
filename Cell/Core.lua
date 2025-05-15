@@ -2,6 +2,16 @@
 local Cell = select(2, ...)
 _G.Cell = Cell
 
+---@class Cell
+---@field defaults table
+---@field frames table
+---@field vars table
+---@field snippetVars table
+---@field funcs CellFuncs
+---@field iFuncs CellIndicatorFuncs
+---@field bFuncs CellUnitButtonFuncs
+---@field uFuncs CellUtilityFuncs
+---@field animations CellAnimations
 
 Cell.defaults = {}
 Cell.frames = {}
@@ -155,7 +165,14 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("VARIABLES_LOADED")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
+-- eventFrame:RegisterEvent("LOADING_SCREEN_DISABLED")
 
+-- function eventFrame:LOADING_SCREEN_DISABLED()
+--     if not InCombatLockdown() and not UnitAffectingCombat("player") then
+--         F.Debug("|cffbbbbbbLOADING_SCREEN_DISABLED: |cffff7777collectgarbage")
+--         collectgarbage("collect")
+--     end
+-- end
 
 function eventFrame:VARIABLES_LOADED()
     SetCVar("predictedHealth", 1)
@@ -471,7 +488,25 @@ function eventFrame:ADDON_LOADED(arg1)
 
         -- raid debuffs ---------------------------------------------------------------------------
         if type(CellDB["raidDebuffs"]) ~= "table" then CellDB["raidDebuffs"] = {} end
+        -- CellDB["raidDebuffs"] = {
+        --     [instanceId] = {
+        --         ["general"] = {
+        --             [spellId] = {order, glowType, glowColor},
+        --         },
+        --         [bossId] = {
+        --             [spellId] = {order, glowType, glowColor},
+        --         },
+        --     }
+        -- }
 
+        -- if type(CellDB["cleuAuras"]) ~= "table" then CellDB["cleuAuras"] = {} end
+        -- I.UpdateCleuAuras(CellDB["cleuAuras"])
+
+        -- if type(CellDB["cleuGlow"]) ~= "table" then
+        --     CellDB["cleuGlow"] = {"Pixel", {{0, 1, 1, 1}, 9, 0.25, 8, 2}}
+        -- end
+
+        -- targetedSpells -------------------------------------------------------------------------
         if type(CellDB["targetedSpellsList"]) ~= "table" then
             CellDB["targetedSpellsList"] = I.GetDefaultTargetedSpellsList()
         end
@@ -515,6 +550,34 @@ function eventFrame:ADDON_LOADED(arg1)
         Cell.Fire("AddonLoaded")
     end
 
+    -- omnicd -------------------------------------------------------------------------------------
+    -- if arg1 == "OmniCD" then
+    --     omnicdLoaded = true
+
+    --     local E = OmniCD[1]
+    --     tinsert(E.unitFrameData, 1, {
+    --         [1] = "Cell",
+    --         [2] = "CellPartyFrameMember",
+    --         [3] = "unitid",
+    --         [4] = 1,
+    --     })
+
+    --     local function UnitFrames()
+    --         if not E.customUF.optionTable.Cell then
+    --             E.customUF.optionTable.Cell = "Cell"
+    --             E.customUF.optionTable.enabled.Cell = {
+    --                 ["delay"] = 1,
+    --                 ["frame"] = "CellPartyFrameMember",
+    --                 ["unit"] = "unitid",
+    --             }
+    --         end
+    --     end
+    --     hooksecurefunc(E, "UnitFrames", UnitFrames)
+    -- end
+
+    -- if cellLoaded and omnicdLoaded then
+    --     eventFrame:UnregisterEvent("ADDON_LOADED")
+    -- end
 end
 
 Cell.vars.raidSetup = {
@@ -670,6 +733,28 @@ function eventFrame:PLAYER_ENTERING_WORLD()
     end
 end
 
+-- REVIEW:
+-- local function RegisterGlobalClickCastings()
+--     ClickCastFrames = ClickCastFrames or {}
+
+--     if ClickCastFrames then
+--         for frame, options in pairs(ClickCastFrames) do
+--             F.RegisterFrame(frame)
+--         end
+--     end
+
+--     ClickCastFrames = setmetatable({}, {__newindex = function(t, k, v)
+--         if v == nil or v == false then
+--             F.UnregisterFrame(k)
+--         else
+--             F.RegisterFrame(k)
+--         end
+--     end})
+
+--     F.IterateAllUnitButtons(function (b)
+--         ClickCastFrames[b] = true
+--     end)
+-- end
 
 local function UpdateSpecVars()
     Cell.vars.playerSpecID, Cell.vars.playerSpecName, _, Cell.vars.playerSpecIcon, Cell.vars.playerSpecRole = GetSpecializationInfo(GetSpecialization())
@@ -764,6 +849,10 @@ checkSpecFrame:SetScript("OnEvent", function()
     eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
 end)
 
+-- ACTIVE_TALENT_GROUP_CHANGED fires twice
+-- PLAYER_SPECIALIZATION_CHANGED fires when level up
+-- ACTIVE_PLAYER_SPECIALIZATION_CHANGED only fires when player manually change spec
+-- NOTE: ACTIVE_TALENT_GROUP_CHANGED fires before PLAYER_LOGIN, but can't GetSpecializationInfo before PLAYER_LOGIN
 local prevSpec
 function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
     -- not in combat
@@ -883,6 +972,16 @@ function SlashCmdList.CELL(msg, editbox)
         else
             F.Print(L["A 0-40 integer is required."])
         end
+
+    -- elseif command == "buff" then
+    --     rest = tonumber(rest:format("%d"))
+    --     if rest and rest > 0 then
+    --         CellDB["tools"]["buffTracker"][3] = rest
+    --         F.Print(string.format(L["Buff Tracker icon size is set to %d."], rest))
+    --         Cell.Fire("UpdateTools", "buffTracker")
+    --     else
+    --         F.Print(L["A positive integer is required."])
+    --     end
 
     else
         F.Print(L["Available slash commands"]..":\n"..

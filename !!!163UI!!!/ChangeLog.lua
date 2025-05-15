@@ -8,6 +8,18 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月15日更新内容][309版]：|r
+1.战斗计时(163UI_CombatTimer)根据职业颜色着色
+2.老农小功能集(LNui)升级到20250511
+3.地图全笔记(HandyNotes_MapNotes)升级到2.8.7
+4.背包增强插件(Baganator)升级到688
+5.宠物战队(Rematch)升级到5.2.9
+6.团队框架(Cell)升级到253
+7.DBM五人副本模块(DBM-Dungeons)升级到198
+8.背包物品同步(Syndicator)升级到200
+9.大米战利品查询(KeystoneLoot)升级到1.10.1
+10.直观客人订单列表(PatronOffers)升级到1.2
+
 |cff19CCF9[2025年5月11日更新内容][308版]：|r
 1.支持Mac游戏客户端，感谢 KeiraMetz @ NGA ，电视卫士 @ NGA
 2.坐骑收藏增强(MountJournalEnhanced)升级到2.48.1

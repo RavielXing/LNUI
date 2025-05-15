@@ -4,8 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Details\images\minimap
-## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## DefaultState: Disabled
 ## Notes: Essential tool to impress that chick in your raid.
 ## Notes-ruRU: Незаменимый инструмент, чтобы произвести впечатление на цыпочку в вашем рейде.
 ## SavedVariables: _detalhes_global, __details_backup, __details_debug

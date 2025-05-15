@@ -9,7 +9,7 @@ local DUMMY_SORT = {sortType = 0, reversed=false}
 local QUALITY_SLOT_ATLAS = {"Professions-Slot-Frame", "Professions-Slot-Frame-Green", "Professions-Slot-Frame-Blue", "Professions-Slot-Frame-Epic", "Professions-Slot-Frame-Legendary"}
 local DIFFICULTY_ATLAS = {[0]="Professions-Icon-Skill-High", "Professions-Icon-Skill-Medium", "Professions-Icon-Skill-Low"}
 local DIFFICULTY_COLOR_CODE = {[0]=DIFFICULT_DIFFICULTY_COLOR_CODE, FAIR_DIFFICULTY_COLOR_CODE, EASY_DIFFICULTY_COLOR_CODE}
-local KNOWLEDGE_ITEMS = {
+local ACUITY_ITEM_ID, KNOWLEDGE_ITEMS = 210814, {
 	[228729]=2, [228731]=2, [228727]=2, [228733]=2, [228739]=2, [228735]=2, [228725]=2, [228737]=2,
 	[228738]=1, [228730]=1, [228726]=1, [228732]=1, [228724]=1, [228734]=1, [228728]=1, [228736]=1,
 }
@@ -305,8 +305,9 @@ local prepareOrders, sortOrders, mangleOrderName do
 	end
 	function prepareOrders(oa)
 		if oa and oa[1] and oa[1].orderType ~= 3 then
-			return {}
+			return {}, true
 		end
+		local badData = false
 		for i=1, oa and #oa or 0 do
 			local o, coveredReagentSlots, kp, ac = oa[i], {}, 0, 0
 			local si = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(o.skillLineAbilityID, 2)
@@ -321,17 +322,19 @@ local prepareOrders, sortOrders, mangleOrderName do
 				local rs = sm.reagentSlotSchematics[i]
 				rs.cover = coveredReagentSlots[rs.slotIndex]
 			end
-			for i=1, o.npcOrderRewards and #o.npcOrderRewards or 0 do
-				local iid = (o.npcOrderRewards[i].itemLink or ""):match("|Hitem:(%d+)")
+			for i=1, #(o.npcOrderRewards or "") do
+				local iid = ((o.npcOrderRewards[i].itemLink or ""):match("|Hitem:(%d+)") or 0) + 0
 				local c = iid and o.npcOrderRewards[i].count or 0
-				kp = kp + (iid and KNOWLEDGE_ITEMS[iid+0] or 0)*c
-				ac = ac + (iid == "210814" and c or 0)
+				kp = kp + (KNOWLEDGE_ITEMS[iid] or 0)*c
+				ac = ac + (iid == ACUITY_ITEM_ID and c or 0)
 			end
 			local gold = (o.tipAmount - 0) - (o.consortiumCut or 0)
+			o.rewardKnowledge, o.rewardAcuity = kp, ac
 			o.rewardScore = (kp * 1e3 + (kp == 0 and ac or 0)) * 1e9 + (kp == 0 and ac == 0 and gold or 0)
 			o.goldRewardString = gold > 0 and GetMoneyString(gold, true) or ""
+			badData = badData or #(o.npcOrderRewards or "") == 0
 		end
-		return oa
+		return oa, badData
 	end
 	function sortOrders(oa)
 		if oa and #oa > 1 then
@@ -376,10 +379,13 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 		ws.icon:SetVertexColor(1,1,1)
 	end
 end
+local function SecondsToTime(d)
+	return d < 60 and "<" .. D_MINUTES:format(1) or _G.SecondsToTime(d, true, true)
+end
 local function confOrderRowPatron(i, s, notify)
 	local oi = s.orderInfo
 	s.patron:SetText(tostring(oi.customerName))
-	local d, cc = oi.expirationTime - GetServerTime()
+	local d, cc = oi.expirationTime - C_CraftingOrders.GetCraftingOrderTime()
 	for i=2,#EXPIRE_THRESHOLDS,2 do
 		if d > EXPIRE_THRESHOLDS[i] then
 			cc = EXPIRE_THRESHOLDS[i-1]
@@ -388,12 +394,12 @@ local function confOrderRowPatron(i, s, notify)
 	end
 	local r,g,b = cc:match("(%x%x)(%x%x)(%x%x)$")
 	local ac = tonumber(r,16) .. ":" .. tonumber(g,16) .. ":" .. tonumber(b,16)
-	s.timeLeft:SetText(cc .. "|A:auctionhouse-icon-clock:14:14:0:0:" .. ac .. "|a " .. SecondsToTime(d, true, true))
+	s.timeLeft:SetText(cc .. "|A:auctionhouse-icon-clock:14:14:0:0:" .. ac .. "|a " .. SecondsToTime(d))
 	if notify then
 		EV("POFF_ORDER_TICK", s.root, i, oi.orderID)
 	end
 end
-local function confOrderRow(s, oi, i)
+local function confOrderRow(s, oi, i, _cause)
 	local wr, orderName, rei, rs, et = s.root, oi.requestName, oi.recipeInfo, ""
 	if not rei.learned then
 		orderName = "|A:transmog-icon-remove:12:12:|a|cffa0a0a0 " .. orderName:gsub("|c%x%x%x%x%x%x%x%x", "")
@@ -435,16 +441,16 @@ local function confOrderRow(s, oi, i)
 	s.artText:SetShown(ni == 1)
 	EV("POFF_ORDER_INIT", wr, i, oi.orderID)
 end
-local function confOrderList(oa)
+local function confOrderList(oa, cause)
 	oa = sortOrders(oa)
 	ui.nextUpdateTick, ui.forceResync = GetTime() + 60, nil
 	ui.syncCount, ui.syncID, ui.orderList = oa and #oa or 0, ui.syncID + 1, oa
 	local rows, rowsW, clip, origin = ui.rows, ui.rowsW, ui.clip, ui.origin
-	for i=1,#oa do
+	for i=1, #oa do
 		local oi, s = oa[i], rows[i] or Acquire("OrderRow", clip)
 		s.root:SetPoint("TOPLEFT", origin, 0, -54 * (i-1))
 		rows[i], rowsW[i] = s, s.root
-		confOrderRow(s, oi, i)
+		confOrderRow(s, oi, i, cause)
 	end
 	ui.bar:SetMinMaxValues(0, math.max(0, #oa-10))
 	for i=#oa+1, #rows do
@@ -454,27 +460,32 @@ local function confOrderList(oa)
 		rows[i], rowsW[i] = Release("OrderRow", s.root)
 	end
 end
-local function syncOrderList(cause)
-	local oa = prepareOrders(C_CraftingOrders.GetCrafterOrders())
-	if #oa ~= ui.orderCount and ui.orderCount ~= 0 and cause ~= "rco-callback" then
-		local info, syncID = C_TradeSkillUI.GetBaseProfessionInfo(), ui.syncID
-		if C_TradeSkillUI.IsNearProfessionSpellFocus(info.profession) then
-			C_CraftingOrders.RequestCrafterOrders{
-				orderType=3, searchFavorites=false, callback=function(res, ot)
-					if res == 0 and ot == 3 and ui.root:IsVisible() then
-						syncOrderList("rco-callback")
-					end
-				end,
-				profession=info.profession, offset=0, forCrafter=true,
-				primarySort=DUMMY_SORT, secondarySort=DUMMY_SORT,
-				initialNonPublicSearch=false,
-			}
-			if ui.syncID ~= syncID then
-				return
+local syncOrderList do
+	local request = {
+		profession=0, orderType=3, forCrafter=true, offset=0,
+		searchFavorites=false, initialNonPublicSearch=false,
+		primarySort=DUMMY_SORT, secondarySort=DUMMY_SORT,
+		callback = function(res, ot)
+			if res == 0 and ot == 3 and ui.root:IsVisible() then
+				syncOrderList("rco-callback")
 			end
 		end
+	}
+	function syncOrderList(cause)
+		local oa;
+		oa, ui.partialData = prepareOrders(C_CraftingOrders.GetCrafterOrders())
+		if (ui.partialData or #oa ~= ui.orderCount and ui.orderCount ~= 0) and cause ~= "rco-callback" then
+			local info, syncID = C_TradeSkillUI.GetBaseProfessionInfo(), ui.syncID
+			if C_TradeSkillUI.IsNearProfessionSpellFocus(info.profession) then
+				request.profession = info.profession
+				C_CraftingOrders.RequestCrafterOrders(request)
+				if ui.syncID ~= syncID then
+					return
+				end
+			end
+		end
+		return confOrderList(oa, cause)
 	end
-	return confOrderList(oa)
 end
 
 do -- UI
@@ -516,7 +527,7 @@ do -- UI
 			ui.sortArrow:SetTexCoord(0, 1, ui.sortAsc and 1 or 0, ui.sortAsc and 0 or 1)
 		end
 		ui.sortArrow:SetShown(not not ui.sortBy)
-		confOrderList(ui.orderList)
+		confOrderList(ui.orderList, "sort")
 	end
 	function root:RegisterOrderCallback(fun, includeTicks)
 		assert(type(fun) == "function", 'Syntax: :RegisterOrderCallback(func[, includeTicks])')
@@ -529,14 +540,14 @@ end
 
 function EV:CRAFTINGORDERS_UPDATE_ORDER_COUNT(ot, count)
 	if ot == 3 then
-		if ui.orderCount ~= count and ui.root:IsVisible() then
+		if (ui.orderCount ~= count or ui.partialData) and ui.root:IsVisible() then
 			ui.forceResync = "cuoc-resync"
 		end
 		ui.orderCount = count
 	end
 end
 function EV:CRAFTINGORDERS_CAN_REQUEST()
-	if ui.syncCount ~= ui.orderCount and ui.root:IsVisible() then
+	if (ui.syncCount ~= ui.orderCount or ui.partialData) and ui.root:IsVisible() then
 		ui.forceResync = "ccr-resync"
 	end
 end
@@ -554,7 +565,7 @@ function EV:CRAFTINGORDERS_UPDATE_REWARDS(newRewards, orderID)
 		local s = ui.rows[i]
 		if s.orderInfo.orderID == orderID then
 			s.orderInfo.npcOrderRewards = newRewards
-			confOrderRow(s, s.orderInfo, i)
+			confOrderRow(s, s.orderInfo, i, "cur-refresh")
 		end
 	end
 end
@@ -563,7 +574,38 @@ function EV:ITEM_DATA_LOAD_RESULT(iid, ok)
 		local oi = ui.rows[i].orderInfo
 		if oi.itemID == iid and oi.badName then
 			mangleOrderName(oi)
-			confOrderRow(ui.rows[i], oi, i)
+			confOrderRow(ui.rows[i], oi, i, 'idlr-refresh')
 		end
+	end
+end
+
+local function pickOfferIfMatch(orderInfo, q, n)
+	if orderInfo.recipeInfo.learned and
+	  (q == "acuity" and orderInfo.rewardAcuity >= n or
+	   q == "kp" and orderInfo.rewardKnowledge >= n or
+	   q == "") then
+		return true, ProfessionsFrame.OrdersPage:ViewOrder(orderInfo)
+	end
+end
+local function maybeShowPickWarning()
+	if ui.pendingPickWarning then
+		ui.pendingPickWarning = nil
+		print("|cfff00000" .. L"No matching patron orders available.")
+	end
+end
+SLASH_POFF_PICK1, SLASH_POFF_PICK2, SLASH_POFF_PICK3 = "/pickpo", "/pickpoff", "/pickpatronoffer"
+function SlashCmdList.POFF_PICK(msg)
+	if not ui.root:IsVisible() then return end
+	local qk, qc = msg:lower():match("^%s*(.-)%s*(%d*)%s*$")
+	qc = qc ~= "" and qc+0 or 1
+	for i=1, #ui.orderList do
+		if pickOfferIfMatch(ui.orderList[i], qk, qc) then
+			ui.pendingPickWarning = nil
+			return
+		end
+	end
+	if not ui.pendingPickWarning then
+		ui.pendingPickWarning = 1
+		C_Timer.After(0, maybeShowPickWarning)
 	end
 end

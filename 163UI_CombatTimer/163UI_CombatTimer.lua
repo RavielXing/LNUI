@@ -1,12 +1,33 @@
 local addon = ...
---/run ObjectiveTrackerBonusBannerFrame_PlayBanner(ObjectiveTrackerBonusBannerFrame, 41318)
 local GetTime = GetTime
 
-local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23) -- 宽度改为130以容纳图标
+-- 职业颜色表
+local CLASS_COLORS = {
+    ["WARRIOR"]     = { r = 0.78, g = 0.61, b = 0.43 },
+    ["PALADIN"]     = { r = 0.96, g = 0.55, b = 0.73 },
+    ["HUNTER"]      = { r = 0.67, g = 0.83, b = 0.45 },
+    ["ROGUE"]       = { r = 1.00, g = 0.96, b = 0.41 },
+    ["PRIEST"]      = { r = 1.00, g = 1.00, b = 1.00 },
+    ["DEATHKNIGHT"] = { r = 0.77, g = 0.12, b = 0.23 },
+    ["SHAMAN"]      = { r = 0.00, g = 0.44, b = 0.87 },
+    ["MAGE"]        = { r = 0.41, g = 0.80, b = 0.94 },
+    ["WARLOCK"]     = { r = 0.58, g = 0.51, b = 0.79 },
+    ["MONK"]        = { r = 0.00, g = 1.00, b = 0.59 },
+    ["DRUID"]       = { r = 1.00, g = 0.49, b = 0.04 },
+    ["DEMONHUNTER"] = { r = 0.64, g = 0.19, b = 0.79 },
+}
+
+-- 获取职业颜色
+local function GetClassColor()
+    local _, class = UnitClass("player")
+    return CLASS_COLORS[class] or { r = 1, g = 1, b = 0 }
+end
+
+-- 主框架
+local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23)
 :CreateTexture():Key("bg"):ALL():SetAtlas("search-select"):up()
-:CreateFontString():Key("text"):CENTER():SetFont(NumberFontNormal:GetFont(), "18", "OUTLINE")
-:SetText("0.00"):SetTextColor(255,255,0):up()
--- 新增阵营图标
+:CreateFontString():Key("text"):CENTER():SetFont(ChatFontNormal:GetFont(), "19", "OUTLINE")--字体修改，原NumberFontNormal
+:SetText("0.00"):SetTextColor(1,1,0):up()
 :CreateTexture():Key("LeftFaction"):Size(20,20):SetPoint("RIGHT", U1CT.text, "LEFT", -5, 0):up()
 :CreateTexture():Key("RightFaction"):Size(20,20):SetPoint("LEFT", U1CT.text, "RIGHT", 5, 0):up()
 :CreateAnimationGroup():Key("Anim"):SetLooping("BOUNCE")
@@ -14,48 +35,49 @@ local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23) -- 宽度改�
 :CreateAnimation("Alpha"):SetChildKey("bg"):SetDuration(0.2):SetFromAlpha(0.5):SetToAlpha(1):up()
 :up():un()
 
--- 设置阵营图标
+-- 阵营图标设置
 local faction = UnitFactionGroup("player")
 local factionTexture
 if faction == "Alliance" then
-	factionTexture = "Interface\\FriendsFrame\\PlusManz-Alliance"
+    factionTexture = "Interface\\FriendsFrame\\PlusManz-Alliance"
 elseif faction == "Horde" then
-	factionTexture = "Interface\\FriendsFrame\\PlusManz-Horde"
+    factionTexture = "Interface\\FriendsFrame\\PlusManz-Horde"
 end
 
 function U1CT_SetFactionTexture()
-	if U1GetCfgValue(addon, "show_faction_icon", true) then
-		U1CT.LeftFaction:SetTexture(factionTexture)
-		U1CT.RightFaction:SetTexture(factionTexture)
-		CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
-		CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
-		CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
-		CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
-		U1CT.LeftFaction:Show()
-		U1CT.RightFaction:Show()
-		CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
-		CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
-		CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
-		CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
-	else
-		U1CT.LeftFaction:SetTexture("")
-		U1CT.RightFaction:SetTexture("")
-		CombatTimerEnterBanner.LeftFaction:SetTexture("")
-		CombatTimerEnterBanner.RightFaction:SetTexture("")
-		CombatTimerLeaveBanner.LeftFaction:SetTexture("")
-		CombatTimerLeaveBanner.RightFaction:SetTexture("")
-		U1CT.LeftFaction:Hide()
-		U1CT.RightFaction:Hide()
-		CombatTimerEnterBanner.LeftFaction:SetWidth(0)
-		CombatTimerEnterBanner.RightFaction:SetWidth(0)
-		CombatTimerLeaveBanner.LeftFaction:SetWidth(0)
-		CombatTimerLeaveBanner.RightFaction:SetWidth(0)
-	end
+    if U1GetCfgValue(addon, "show_faction_icon", true) then
+        U1CT.LeftFaction:SetTexture(factionTexture)
+        U1CT.RightFaction:SetTexture(factionTexture)
+        CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
+        CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
+        CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
+        CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
+        U1CT.LeftFaction:Show()
+        U1CT.RightFaction:Show()
+        CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
+        CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
+        CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
+        CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
+    else
+        U1CT.LeftFaction:SetTexture("")
+        U1CT.RightFaction:SetTexture("")
+        CombatTimerEnterBanner.LeftFaction:SetTexture("")
+        CombatTimerEnterBanner.RightFaction:SetTexture("")
+        CombatTimerLeaveBanner.LeftFaction:SetTexture("")
+        CombatTimerLeaveBanner.RightFaction:SetTexture("")
+        U1CT.LeftFaction:Hide()
+        U1CT.RightFaction:Hide()
+        CombatTimerEnterBanner.LeftFaction:SetWidth(0)
+        CombatTimerEnterBanner.RightFaction:SetWidth(0)
+        CombatTimerLeaveBanner.LeftFaction:SetWidth(0)
+        CombatTimerLeaveBanner.RightFaction:SetWidth(0)
+    end
 end
 U1CT_SetFactionTexture()
 
 CoreUIMakeMovable(U1CT)
 
+-- 计时器更新
 U1CT.onUpdate = function(self, elapsed)
     local now = GetTime()
     local combat = now - self.start
@@ -64,12 +86,13 @@ U1CT.onUpdate = function(self, elapsed)
     else
         self.text:SetFormattedText("%d:%04.1f", combat / 60, combat % 60)
     end
-    -- 确保图标始终可见
     self.LeftFaction:Show()
     self.RightFaction:Show()
 end
 
+-- 横幅动画
 function U1CT_PlayBanner(enter)
+    local classColor = GetClassColor()
     local banner, title, label
     if enter then
         banner = CombatTimerEnterBanner
@@ -83,28 +106,34 @@ function U1CT_PlayBanner(enter)
     end
 
     banner:Show()
-    banner.Title:SetText(title);
-    banner.TitleFlash:SetText(title);
-    if label then banner.BonusLabel:SetText(label); end
+    banner.Title:SetText(title)
+    banner.TitleFlash:SetText(title)
+    banner.Title:SetTextColor(classColor.r, classColor.g, classColor.b)
+    banner.TitleFlash:SetTextColor(classColor.r, classColor.g, classColor.b)
+    if label then 
+        banner.BonusLabel:SetText(label)
+        banner.BonusLabel:SetTextColor(classColor.r, classColor.g, classColor.b)
+    end
 
     local trackerFrame = U1CT:IsVisible() and U1CT or banner
     local x, y = trackerFrame:GetCenter()
     local xb, yb = banner:GetCenter()
     local xOffset = (x - xb) * 0.8
     local yOffset = (y - yb) * 0.8
-    banner.Anim.BG1Translation:SetOffset(xOffset, yOffset);
-    banner.Anim.TitleTranslation:SetOffset(xOffset, yOffset);
-    banner.Anim.LeftFactionTranslation:SetOffset(xOffset, yOffset);
-    banner.Anim.RightFactionTranslation:SetOffset(xOffset, yOffset);
+    banner.Anim.BG1Translation:SetOffset(xOffset, yOffset)
+    banner.Anim.TitleTranslation:SetOffset(xOffset, yOffset)
+    banner.Anim.LeftFactionTranslation:SetOffset(xOffset, yOffset)
+    banner.Anim.RightFactionTranslation:SetOffset(xOffset, yOffset)
     if label then
-        banner.Anim.BonusLabelTranslation:SetOffset(xOffset, yOffset);
-        banner.Anim.IconTranslation:SetOffset(xOffset, yOffset);
+        banner.Anim.BonusLabelTranslation:SetOffset(xOffset, yOffset)
+        banner.Anim.IconTranslation:SetOffset(xOffset, yOffset)
     end
-    banner:Show();
-    banner.Anim:Stop();
-    banner.Anim:Play();
+    banner:Show()
+    banner.Anim:Stop()
+    banner.Anim:Play()
 end
 
+-- 音效播放
 function U1CT_PlaySound(enter)
     if enter then
         local ogg = U1GetCfgValue(addon, "enter_sound/ogg")
@@ -114,23 +143,25 @@ function U1CT_PlaySound(enter)
     end
 end
 
+-- 计时器控制
 function U1CT_StartTimer(start)
+    local classColor = GetClassColor()
     if start then
         U1CT.start = GetTime()
         U1CT:SetScript("OnUpdate", U1CT.onUpdate)
-        U1CT.text:SetTextColor(0,255,0)
+        U1CT.text:SetTextColor(classColor.r, classColor.g, classColor.b)
         U1CT.Anim:Play()
     else
         U1CT.start = nil
-        U1CT.text:SetTextColor(255,255,0)
+        U1CT.text:SetTextColor(1, 1, 0) -- 离开战斗恢复黄色
         U1CT:SetScript("OnUpdate", nil)
         U1CT.Anim:Stop()
-        -- 离开战斗时保持图标显示
         U1CT.LeftFaction:Show()
         U1CT.RightFaction:Show()
     end
 end
 
+-- 进入战斗逻辑
 U1CT_Enter = function(encounter)
     if encounter then U1CT.encounter = true end
     if U1CT.start then return end
@@ -146,10 +177,12 @@ U1CT_Enter = function(encounter)
     end
 end
 
+-- 单人状态检测
 function U1CT_IsSolo()
     return not IsInGroup() or (GetNumGroupMembers() == 1 and not UnitExists("party1") and not UnitExists("raid1"))
 end
 
+-- 离开战斗逻辑
 function U1CT_Leave(encounter)
     if not U1CT.start then return end
     if U1CT.encounter and not encounter and not U1CT_IsSolo() then return end
@@ -166,6 +199,7 @@ function U1CT_Leave(encounter)
     end
 end
 
+-- 事件处理
 U1CT:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_REGEN_DISABLED" or event == "ENCOUNTER_START" then
         U1CT_Enter(event == "ENCOUNTER_START")
@@ -174,15 +208,34 @@ U1CT:SetScript("OnEvent", function(self, event)
     end
 end)
 
+-- 工具提示
 U1CT.tooltipTitle = LOCALE_zhCN and "战斗计时" or "戰鬥計時"
 U1CT.tooltipLines = LOCALE_zhCN and "战斗计时`进入/离开战斗提示`记录战斗持续时间`<右键点击>进行设置" or "戰鬥計時`進入/離開戰鬥提示`記錄戰鬥持續時間`<右鍵點擊>進行設置"
 U1CT:SetScript("OnEnter", function()
     if InCombatLockdown() then return end
     CoreUIShowTooltip(U1CT, "ANCHOR_BOTTOM")
 end)
-U1CT:SetScript("OnLeave", function(self) if GameTooltip:GetOwner() == self then GameTooltip:Hide() end end)
+U1CT:SetScript("OnLeave", function(self)
+    if GameTooltip:GetOwner() == self then
+        GameTooltip:Hide()
+    end
+end)
+
+-- 右键设置
 U1CT:HookScript("OnMouseUp", function(self, button)
     if button == "RightButton" and not InCombatLockdown() then
         UUI.OpenToAddon("163UI_CombatTimer", true)
     end
+end)
+
+-- 延迟初始化
+local initFrame = CreateFrame("Frame")
+initFrame:RegisterEvent("PLAYER_LOGIN")
+initFrame:SetScript("OnEvent", function()
+    GetClassColor() -- 确保职业信息加载
+    U1CT_SetFactionTexture() -- 刷新阵营图标
+    U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
+    U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
+    U1CT:RegisterEvent("ENCOUNTER_START")
+    U1CT:RegisterEvent("ENCOUNTER_END")
 end)

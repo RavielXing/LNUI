@@ -216,6 +216,15 @@ for _, t in pairs(defaultSpecFilter) do
         specIcons[st[1]] = select(4, GetSpecializationInfoForSpecID(st[1]))
     end
 end
+-- for class, classId in F.IterateClasses() do
+--     local t = {class, {}}
+--     for i = 1, GetNumSpecializationsForClassID(classId) do
+--         local id, _, _, icon = GetSpecializationInfoForClassID(classId, i)
+--         specIcons[id] = icon
+--         tinsert(t[2], {id, true})
+--     end
+--     tinsert(defaultSpecFilter, t)
+-- end
 
 local defaultQuickAssistTable = {
     ["enabled"] = false,
@@ -1345,6 +1354,66 @@ local function CreateSpecFilter(parent)
     return f
 end
 
+
+-- class order ----------------------------------------------------------- --
+--[[
+local ORDER_ICON_SIZE = 24
+local function CreateClassOrderWidget(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-27))
+    P.Size(f, 412, ORDER_ICON_SIZE)
+
+    local buttons = {}
+    for class in F.IterateClasses() do
+        buttons[class] = Cell.CreateButton(f, nil, "accent-hover", {ORDER_ICON_SIZE, ORDER_ICON_SIZE})
+        buttons[class]:SetTexture("classicon-"..strlower(class), {ORDER_ICON_SIZE-4, ORDER_ICON_SIZE-4}, {"CENTER", 0, 0}, true, true)
+        buttons[class]._class = class
+
+        buttons[class]:SetMovable(true)
+        buttons[class]:RegisterForDrag("LeftButton")
+
+        buttons[class]:SetScript("OnDragStart", function(self)
+            self:SetFrameStrata("TOOLTIP")
+            self:StartMoving()
+            self:SetUserPlaced(false)
+        end)
+
+        buttons[class]:SetScript("OnDragStop", function(self)
+            self:StopMovingOrSizing()
+            self:SetFrameStrata("LOW")
+            -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
+            C_Timer.After(0.05, function()
+                local b = F.GetMouseFocus()
+                if b and b._class then
+                    local classToIndex = F.ConvertTable(layoutTable["order"])
+                    -- print(self._class, "->", b._class)
+
+                    local oldIndex = classToIndex[self._class]
+                    tremove(layoutTable["order"], oldIndex)
+
+                    local newIndex = classToIndex[b._class]
+                    tinsert(layoutTable["order"], newIndex, self._class)
+
+                    Cell.Fire("UpdateQuickAssist", "order")
+                end
+                f:Load(layoutTable["order"])
+            end)
+        end)
+    end
+
+    function f:Load(t)
+        for i, class in pairs(t) do
+            buttons[class]:SetFrameStrata("DIALOG")
+            buttons[class]:Show()
+            buttons[class]:ClearAllPoints()
+            buttons[class]:SetPoint("TOPLEFT", (i-1)*(P.Scale(ORDER_ICON_SIZE)+P.Scale(3)), 0)
+        end
+    end
+
+    return f
+end
+]]
+
 local HighlightFilter
 local romanNumerals = {"I", "II", "III", "IV", "V", "VI", "VII"}
 
@@ -1573,8 +1642,24 @@ local function CreateLayoutPane()
         ShowFilter(id)
     end)
 
+    --* order ----------------------------------------------------------------- --
+    -- local orderPane = Cell.CreateTitledPane(pages.layout, L["Class Order"], 422, 80)
+    -- orderPane:SetPoint("TOPLEFT", 0, P.Scale(-330))
+
+    -- classOrderWidget = CreateClassOrderWidget(orderPane)
+
+    -- orderResetBtn = Cell.CreateButton(orderPane, L["Reset"], "accent", {50, 17})
+    -- orderResetBtn:SetPoint("TOPRIGHT")
+    -- orderResetBtn:SetScript("OnClick", function()
+    --     layoutTable["order"] = F.GetSortedClasses()
+    --     classOrderWidget:Load(layoutTable["order"])
+    --     Cell.Fire("UpdateQuickAssist", "order")
+    -- end)
 end
 
+-- ----------------------------------------------------------------------- --
+--                            filter auto switch                           --
+-- ----------------------------------------------------------------------- --
 local asterisk
 local function CreateAutoSwitchFrame()
     autoSwitchFrame = Cell.CreateFrame("CellQuickAssistFilterAutoSwitchFrame", pages.layout, 160, 185)
@@ -1659,6 +1744,11 @@ local function CreateAutoSwitchFrame()
     bgText:SetText(_G.BATTLEGROUND)
 end
 
+-- ----------------------------------------------------------------------- --
+--                                  style                                  --
+-- ----------------------------------------------------------------------- --
+
+-- texture --------------------------------------------------------------- --
 local LSM = LibStub("LibSharedMedia-3.0", true)
 local textures, textureNames
 
@@ -2559,6 +2649,30 @@ local function CreateBarOptions(parent)
     end
     barOrientationDropdown:SetItems(items)
 
+    -- local barGlowDropdown = Cell.CreateDropdown(barOptionsFrame, 117)
+    -- barGlowDropdown:SetPoint("TOPLEFT", barOrientationDropdown, 0, -50)
+    -- barGlowDropdown:SetLabel(L["Glow"])
+    -- items = {}
+    -- for _, g in pairs(glows) do
+    --     tinsert(items, {
+    --         ["text"] = L[g],
+    --         ["value"] = g,
+    --         ["onClick"] = function()
+    --             spellTable[currentBarIndex]["bar"]["glow"] = g
+    --             Cell.Fire("UpdateQuickAssist", currentBarIndex.."-indicator")
+    --         end,
+    --     })
+    -- end
+    -- barGlowDropdown:SetItems(items)
+
+    -- local barGlowCP = Cell.CreateColorPicker(barOptionsFrame, L["Glow Color"], false, nil, function(r, g, b)
+    --     spellTable[currentBarIndex]["bar"]["glowColor"][1] = r
+    --     spellTable[currentBarIndex]["bar"]["glowColor"][2] = g
+    --     spellTable[currentBarIndex]["bar"]["glowColor"][3] = b
+    --     Cell.Fire("UpdateQuickAssist", currentBarIndex.."-indicator")
+    -- end)
+    -- barGlowCP:SetPoint("TOPLEFT", barGlowDropdown, 0, -50)
+
     local barXSlider = Cell.CreateSlider(L["X Offset"], barOptionsFrame, -100, 100, 117, 1)
     barXSlider:SetPoint("TOPLEFT", barAnchorDropdown, 0, -50)
     barXSlider.afterValueChangedFn = function(value)
@@ -3039,6 +3153,16 @@ local function CreateSpellsPane()
         classButtons[i].tex:SetDesaturated(true)
 
         classButtons[i].hoverColor = {F.GetClassColor(class)}
+
+        -- classButtons[i].ShowTooltip = function()
+        --     CellTooltip:SetOwner(classButtons[i], "ANCHOR_NONE")
+        --     CellTooltip:SetPoint("BOTTOMLEFT", classButtons[i], "TOPLEFT", 0, 1)
+        --     CellTooltip:AddLine(F.GetClassColorStr(class)..F.GetLocalizedClassName(class))
+        --     CellTooltip:Show()
+        -- end
+        -- classButtons[i].HideTooltip = function()
+        --     CellTooltip:Hide()
+        -- end
 
         if i == 1 then
             classButtons[i]:SetPoint("TOPLEFT", offensiveIconsBtn, 0, -60)

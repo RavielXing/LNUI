@@ -31,11 +31,13 @@
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
 ## X-Wago-ID: xZKxZENk
-## Version: r197
+## Version: r198
 
 locale.generated.lua
 
 Retail\localization.en.lua
+Retail\localization.cn.lua
+
 
 Retail\BlackfathomDeeps\GhamooRa.lua
 Retail\BlackfathomDeeps\Domina.lua

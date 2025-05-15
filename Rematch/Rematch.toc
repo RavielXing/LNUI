@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Notes: A pet journal alternative for managing pets and teams
 ## Author: Gello
-## Version: 5.2.8
+## Version: 5.2.9
 ## SavedVariables: Rematch5Settings, Rematch5SavedTeams, Rematch5SavedGroups, Rematch5SavedTargets, Rematch4Saved, Rematch4Settings, RematchSaved, RematchSettings
 ## AddonCompartmentFunc: RematchToggleWindow
 ## Category-enUS: Pet Battles

@@ -31,6 +31,22 @@ end
 
 -- store inspect data
 local cache = {
+    -- [guid] = {
+    --     unit = (string),
+    --     name = (string),
+    --     realm = (string),
+    --     class = (string, EN uppercase),
+    --     level = (number),
+    --     race = (string, EN),
+    --     gender = ("unknown", "male", "female"),
+    --     faction = ("Alliance", "Horde", "Neutral", nil),
+    --     assignedRole = ("TANK", "HEALER", "DAMAGER", "NONE"),
+    --     specId = (number),
+    --     specName = (string),
+    --     specRole = ("TANK", "MELEE", "RANGED", "DAMAGER", "HEALER"),
+    --     specIcon = (number),
+    --     inspected = (boolean),
+    -- }
 }
 lib.cache = cache
 
@@ -224,6 +240,11 @@ local function BuildAndNotify(unit)
     else
         specId = GetInspectSpecialization(unit)
         role = select(5, GetSpecializationInfoByID(specId))
+        -- if not (UnitIsConnected(unit) or UnitIsVisible(unit)) then
+        --     cache[guid].notVisible = true
+        -- else
+        --     cache[guid].notVisible = nil
+        -- end
     end
 
     cache[guid].role = role
@@ -559,6 +580,14 @@ function frame:UNIT_NAME_UPDATE(unit)
     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
 end
 
+-- function frame:UNIT_PHASE(unit)
+--     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
+-- end
+
+-- function frame:PARTY_MEMBER_ENABLE(unit)
+--     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
+-- end
+
 function frame:UNIT_LEVEL(unit)
     local guid = UnitGUID(unit)
     if cache[guid] then
@@ -566,6 +595,23 @@ function frame:UNIT_LEVEL(unit)
     end
 end
 
+-- local lastUpdate = {}
+-- function frame:UNIT_AURA(unit)
+--     print(unit)
+--     if InCombatLockdown() then return end
+--     if not (strfind(unit, "^party") or strfind(unit, "^raid")) then return end
+--     if not UnitIsPlayer(unit) then return end
+
+--     local guid = UnitGUID(unit)
+--     if not lastUpdate[guid] or GetTime() - lastUpdate[guid] > 600 then
+--         lastUpdate[guid] = GetTime()
+--         AddToQueue(unit, guid)
+--     end
+-- end
+
+---------------------------------------------------------------------
+-- combat check
+---------------------------------------------------------------------
 function frame:PLAYER_REGEN_ENABLED()
     if #queue ~= 0 then
         frame:Show()

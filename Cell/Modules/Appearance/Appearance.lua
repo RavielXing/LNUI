@@ -276,6 +276,32 @@ local function CreatePreviewIcons()
     SetOnUpdate(barIcon1, "", 132155, 5)
     barIcon1:Show()
 
+    -- display debuff type colors
+    -- curse_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconCurse1", previewIconsBG, 2)
+    -- P.Size(curse_border, 22 ,22)
+    -- curse_border:SetPoint("TOPLEFT", borderIcon1, "BOTTOMLEFT", 0, P.Scale(-1))
+    -- curse_border:SetCooldown(0, 0, "Curse", 136139, 0)
+    -- curse_border:Show()
+
+    -- disease_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconDisease1", previewIconsBG, 2)
+    -- P.Size(disease_border, 22 ,22)
+    -- disease_border:SetPoint("TOPLEFT", curse_border, "TOPRIGHT", P.Scale(1), 0)
+    -- disease_border:SetCooldown(0, 0, "Disease", 136128, 0)
+    -- disease_border:Show()
+
+    -- magic_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconMagic1", previewIconsBG, 2)
+    -- P.Size(magic_border, 22 ,22)
+    -- magic_border:SetPoint("TOPLEFT", disease_border, "TOPRIGHT", P.Scale(1), 0)
+    -- magic_border:SetCooldown(0, 0, "Magic", 240443, 0)
+    -- magic_border:Show()
+
+    -- poison_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconPoison1", previewIconsBG, 2)
+    -- P.Size(poison_border, 22 ,22)
+    -- poison_border:SetPoint("TOPLEFT", magic_border, "TOPRIGHT", P.Scale(1), 0)
+    -- poison_border:SetCooldown(0, 0, "Poison", 136182, 0)
+    -- poison_border:Show()
+
+    -- UpdatePreviewIcons()
 end
 
 -------------------------------------------------
@@ -555,6 +581,20 @@ local function CheckTextures()
                 end,
             })
         end
+    -- else
+    --     textureNames = {defaultTextureName}
+    --     textures = {[defaultTextureName] = defaultTexture}
+
+    --     tinsert(items, {
+    --         ["text"] = defaultTextureName,
+    --         ["texture"] = defaultTexture,
+    --         ["onClick"] = function()
+    --             CellDB["appearance"]["texture"] = defaultTextureName
+    --             F.GetBarTexture() -- update Cell.vars.texture NOW
+    --             Cell.Fire("UpdateAppearance", "texture")
+    --         end,
+    --     })
+    -- end
     textureDropdown:SetItems(items)
 
     -- validation

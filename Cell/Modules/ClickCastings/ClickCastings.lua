@@ -64,6 +64,9 @@ local slotNames = {
     [17] = _G.INVTYPE_WEAPONOFFHAND,
 }
 
+-- local modifiers = {"", "shift-", "ctrl-", "alt-", "ctrl-shift-", "alt-shift-", "alt-ctrl-", "alt-ctrl-shift-"}
+-- local modifiersDisplay = {"", "Shift|cff777777+|r", "Ctrl|cff777777+|r", "Alt|cff777777+|r", "Ctrl|cff777777+|rShift|cff777777+|r", "Alt|cff777777+|rShift|cff777777+|r", "Alt|cff777777+|rCtrl|cff777777+|r", "Alt|cff777777+|rCtrl|cff777777+|rShift|cff777777+|r"}
+-- local keys = {"Left", "Right", "Middle", "Button4", "Button5", "ScrollUp", "ScrollDown"}
 local mouseKeyIDs = {
     ["Left"] = 1,
     ["Right"] = 2,
@@ -470,6 +473,9 @@ local function ClearClickCastings(b)
     end
 end
 
+--! store attribute keys, update them in _onenter
+--! NOTE: 尝试用于修复距离过远目标的点击施法问题，但没有卵用，确认是游戏问题。
+--! NOTE: 当目标为敌对时，@范围内/距离稍微超出一点儿的 > 自动自我施法的优先级 > @距离过远的
 local function UpdatePlaceholder(b, attr)
     if not b:GetAttribute("cell") then
         b:SetAttribute("cell", attr)
@@ -477,6 +483,21 @@ local function UpdatePlaceholder(b, attr)
         b:SetAttribute("cell", b:GetAttribute("cell").."|"..attr)
     end
 end
+
+-- do
+--     print(C_SpellBook.GetSpellBookItemName(FindSpellBookSlotBySpellID(428332), Enum.SpellBookSpellBank.Player))
+--     local f = CreateFrame("Frame")
+--     f:RegisterEvent("SPELLS_CHANGED")
+--     f:SetScript("OnEvent", function()
+--         f:UnregisterAllEvents()
+--         local pw = Spell:CreateFromSpellID(428332)
+--         pw:ContinueOnSpellLoad(function()
+--               local name = pw:GetSpellName()
+--               local sub = pw:GetSpellSubtext()
+--               print(name, sub)
+--         end)
+--     end)
+-- end
 
 local function ApplyClickCastings(b)
     for i, t in pairs(clickCastingTable) do
@@ -487,6 +508,14 @@ local function ApplyClickCastings(b)
 
         if t[2] == "togglemenu_nocombat" then
             b:SetAttribute("menu", bindKey)
+        ------------------------------------------------------------------
+        --* 已修复：实际上载具（宠物按钮）无法选中的原因是没有 SetAttribute("toggleForVehicle", false)
+        -- elseif Cell.isCata and t[2] == "target" then
+        --     b:SetAttribute(bindKey, "macro")
+        --     local attr = string.gsub(bindKey, "type", "macrotext")
+        --     b:SetAttribute(attr, "/tar [@cell]")
+        --     UpdatePlaceholder(b, attr)
+        ------------------------------------------------------------------
         else
             b:SetAttribute(bindKey, t[2])
         end
@@ -606,6 +635,25 @@ function F.UpdateClickCastings(noReload, onlyqueued)
 
     local snippet = F.GetBindingSnippet()
     F.Debug(snippet)
+
+    -- REVIEW:
+    -- local clickFrames = Cell.clickCastFrames
+    -- if onlyqueued then
+    --     clickFrames = Cell.clickCastFrameQueue
+    -- end
+    -- for b, val in pairs(clickFrames) do
+    --     Cell.clickCastFrameQueue[b] = nil
+    --     -- clear if attribute already set
+    --     ClearClickCastings(b)
+    --     if val then
+    --         -- update bindingClicks
+    --         b:SetAttribute("snippet", snippet)
+    --         SetBindingClicks(b)
+
+    --         -- load db and set attribute
+    --         ApplyClickCastings(b)
+    --     end
+    -- end
 
     F.IterateAllUnitButtons(function(b)
         F.UpdateClickCastOnFrame(b, snippet)
@@ -919,6 +967,29 @@ local function ShowTypesMenu(index, b)
                 CheckChanges()
             end,
         },
+        -- {
+        --     ["text"] = L["Click"],
+        --     ["onClick"] = function()
+        --         b.typeGrid:SetText(L["Click"])
+        --         if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
+
+        --         changed[index] = changed[index] or {b}
+        --         -- check type
+        --         if b.bindType ~= "click" then
+        --             changed[index]["bindType"] = "click"
+        --             changed[index]["bindAction"] = ""
+        --             b.actionGrid:SetText("")
+        --             b:HideIcon()
+        --         else
+        --             changed[index]["bindType"] = nil
+        --             changed[index]["bindAction"] = nil
+        --             b.actionGrid:SetText(b.bindActionDisplay)
+        --             b:ShowSpellIcon(b.bindAction)
+        --         end
+        --         CheckChanged(index, b)
+        --         CheckChanges()
+        --     end,
+        -- }
     }
 
     menu:SetItems(items)
@@ -1171,6 +1242,23 @@ local function ShowActionsMenu(index, b)
                 })
             end
         end
+
+    -- elseif bindType == "click" then
+    --     items = {{
+    --             ["text"] = "ExtraActionButton1",
+    --             ["onClick"] = function()
+    --                 changed[index] = changed[index] or {b}
+    --                 if b.bindAction ~= "ExtraActionButton1" then
+    --                     changed[index]["bindAction"] = "ExtraActionButton1"
+    --                     b.actionGrid:SetText("ExtraActionButton1")
+    --                 else
+    --                     changed[index]["bindAction"] = nil
+    --                     b.actionGrid:SetText(b.bindAction)
+    --                 end
+    --                 CheckChanged(index, b)
+    --                 CheckChanges()
+    --             end,
+    --     }}
 
     else -- spell
         items = {

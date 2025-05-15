@@ -111,9 +111,14 @@ _detalhes.instance_defaults = {
 	--skin
 		skin = _detalhes.default_skin_to_use,
 		skin_custom = "",
-	--scale
+	--scale，lnui
 		window_scale = 1.0,
-		libwindow = {},
+		libwindow = {
+		y = -110,
+		x = 0,
+		point = "LEFT",
+		scale = 1,
+		},
 	--following
 		following = {enabled = false, bar_color = {1, 1, 1}, text_color = {1, 1, 1}},
 	--baseframe backdrop

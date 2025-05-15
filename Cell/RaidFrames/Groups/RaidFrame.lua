@@ -68,6 +68,40 @@ raidFrame:SetAttribute("_onattributechanged", [[
     end
 ]])
 
+--[[ Interface\FrameXML\SecureGroupHeaders.lua
+List of the various configuration attributes
+======================================================
+showRaid = [BOOLEAN] -- true if the header should be shown while in a raid
+showParty = [BOOLEAN] -- true if the header should be shown while in a party and not in a raid
+showPlayer = [BOOLEAN] -- true if the header should show the player when not in a raid
+showSolo = [BOOLEAN] -- true if the header should be shown while not in a group (implies showPlayer)
+nameList = [STRING] -- a comma separated list of player names (not used if 'groupFilter' is set)
+groupFilter = [1-8, STRING] -- a comma seperated list of raid group numbers and/or uppercase class names and/or uppercase roles
+roleFilter = [STRING] -- a comma seperated list of MT/MA/Tank/Healer/DPS role strings
+strictFiltering = [BOOLEAN]
+-- if true, then
+---- if only groupFilter is specified then characters must match both a group and a class from the groupFilter list
+---- if only roleFilter is specified then characters must match at least one of the specified roles
+---- if both groupFilter and roleFilters are specified then characters must match a group and a class from the groupFilter list and a role from the roleFilter list
+point = [STRING] -- a valid XML anchoring point (Default: "TOP")
+xOffset = [NUMBER] -- the x-Offset to use when anchoring the unit buttons (Default: 0)
+yOffset = [NUMBER] -- the y-Offset to use when anchoring the unit buttons (Default: 0)
+sortMethod = ["INDEX", "NAME", "NAMELIST"] -- defines how the group is sorted (Default: "INDEX")
+sortDir = ["ASC", "DESC"] -- defines the sort order (Default: "ASC")
+template = [STRING] -- the XML template to use for the unit buttons
+templateType = [STRING] - specifies the frame type of the managed subframes (Default: "Button")
+groupBy = [nil, "GROUP", "CLASS", "ROLE", "ASSIGNEDROLE"] - specifies a "grouping" type to apply before regular sorting (Default: nil)
+groupingOrder = [STRING] - specifies the order of the groupings (ie. "1,2,3,4,5,6,7,8")
+maxColumns = [NUMBER] - maximum number of columns the header will create (Default: 1)
+unitsPerColumn = [NUMBER or nil] - maximum units that will be displayed in a singe column, nil is infinite (Default: nil)
+startingIndex = [NUMBER] - the index in the final sorted unit list at which to start displaying units (Default: 1)
+columnSpacing = [NUMBER] - the amount of space between the rows/columns (Default: 0)
+columnAnchorPoint = [STRING] - the anchor point of each new column (ie. use LEFT for the columns to grow to the right)
+--]]
+
+-------------------------------------------------
+-- combinedHeader
+-------------------------------------------------
 local combinedHeader
 do
     local headerName = "CellRaidFrameHeader0"
@@ -104,6 +138,16 @@ local function CreateGroupHeader(group)
     separatedHeaders[group] = header
     Cell.unitButtons.raid[headerName] = header
 
+    -- header:SetAttribute("initialConfigFunction", [[
+    --     RegisterUnitWatch(self)
+
+    --     local header = self:GetParent()
+    --     self:SetWidth(header:GetAttribute("buttonWidth") or 66)
+    --     self:SetHeight(header:GetAttribute("buttonHeight") or 46)
+    -- ]])
+
+    -- header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
+
     header:SetAttribute("template", "CellUnitButtonTemplate")
     header:SetAttribute("columnAnchorPoint", "LEFT")
     header:SetAttribute("point", "TOP")
@@ -116,6 +160,15 @@ local function CreateGroupHeader(group)
     -- header:SetAttribute("startingIndex", 1)
     header:SetAttribute("showRaid", true)
 
+    --[[ Interface\FrameXML\SecureGroupHeaders.lua line 150
+        local loopStart = startingIndex;
+        local loopFinish = min((startingIndex - 1) + unitsPerColumn * numColumns, unitCount)
+        -- ensure there are enough buttons
+        numDisplayed = loopFinish - (loopStart - 1)
+        local needButtons = max(1, numDisplayed); --! to make needButtons == 5
+    ]]
+
+    --! to make needButtons == 5 cheat configureChildren in SecureGroupHeaders.lua
     header:SetAttribute("startingIndex", -4)
     header:Show()
     header:SetAttribute("startingIndex", 1)
@@ -275,6 +328,16 @@ local function UpdateHeader(header, layout, which)
         end
     end
 end
+
+-- local function RemoveInitialAttribute(header)
+--     header:SetAttribute("_initialAttribute-refreshUnitChange", nil)
+-- end
+
+-- local function SetInitialAttribute(header, relativeTo)
+--     header:SetAttribute("_initialAttribute-refreshUnitChange", [[
+
+--     ]])
+-- end
 
 local init, previousLayout
 local function RaidFrame_UpdateLayout(layout, which)
@@ -508,3 +571,17 @@ local function RaidFrame_UpdateLayout(layout, which)
     end
 end
 Cell.RegisterCallback("UpdateLayout", "RaidFrame_UpdateLayout", RaidFrame_UpdateLayout)
+
+-- local function RaidFrame_UpdateVisibility(which)
+--     if not which or which == "raid" then
+--         UpdateHeadersShowRaidAttribute()
+
+--         if CellDB["general"]["showRaid"] then
+--             RegisterAttributeDriver(raidFrame, "state-visibility", "show")
+--         else
+--             UnregisterAttributeDriver(raidFrame, "state-visibility")
+--             raidFrame:Hide()
+--         end
+--     end
+-- end
+-- Cell.RegisterCallback("UpdateVisibility", "RaidFrame_UpdateVisibility", RaidFrame_UpdateVisibility)

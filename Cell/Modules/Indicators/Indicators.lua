@@ -78,6 +78,17 @@ local function CreatePreviewButton()
     previewText:SetPoint("TOP", 0, -3)
     previewText:SetText(L["Preview"])
 
+    -- preview alpha
+    -- previewAlphaSlider = Cell.CreateSlider(L["Alpha"], previewButtonBG, 0, 1, 50, 0.1, nil, function(value)
+    --     CellDB["indicatorPreview"]["alpha"] = value
+    --     listButtons[selected]:Click()
+    -- end)
+    -- previewAlphaSlider:SetPoint("TOPLEFT", 5, -35)
+    -- previewAlphaSlider.currentEditBox:Hide()
+    -- previewAlphaSlider.lowText:Hide()
+    -- previewAlphaSlider.highText:Hide()
+
+    -- preview scale
     previewScaleSlider = Cell.CreateSlider(L["Scale"], previewButtonBG, 1, 5, 50, 1, nil, function(value)
         CellDB["indicatorPreview"]["scale"] = value
         previewButton:SetScale(value)
@@ -804,6 +815,22 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         -- changed in IndicatorsTab
         if setting == "enabled" then
             indicator.enabled = value
+            -- if value then
+            --     indicator.enabled = true
+            --     indicator:Show()
+            --     if indicator.preview then indicator.preview:Show() end
+            --     if indicator.isTargetedSpells then indicator:ShowGlowPreview() end
+            --     if indicator.isDispels then
+            --         indicator.elapsed = 1
+            --         indicator.current = 1
+            --         indicator.isVisible = true
+            --     end
+            -- else
+            --     indicator.enabled = false
+            --     indicator:Hide()
+            --     if indicator.preview then indicator.preview:Hide() end
+            --     if indicator.isTargetedSpells then indicator:HideGlowPreview() end
+            -- end
         elseif setting == "position" then
             if indicatorName == "statusText" then
                 indicator:SetPosition(value[1], value[2], value[3])
