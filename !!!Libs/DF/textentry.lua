@@ -837,7 +837,7 @@ function detailsFramework:CreateSearchBox(parent, callback)
     searchBox:SetHook("OnTextChanged", callback)
 
     local file, size, flags = searchBox:GetFont()
-    searchBox:SetFont(file, 12, flags)
+    searchBox:SetFont(file, 16, flags)
     searchBox.ClearSearchButton:SetAlpha(0)
 
     searchBox.BottomLineTexture = searchBox:CreateTexture(nil, "border")

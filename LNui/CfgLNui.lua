@@ -39,7 +39,7 @@ U1RegisterAddon("LNui", {
 {
     var = "elong",
     text = LOCALE_zhCN and U1_NEW_ICON.."嗜血/英勇恶龙咆哮" or U1_NEW_ICON.."嗜血/英勇惡龍咆哮",
-    default = false,
+    default = true,
     callback = function(cfg, v, loading)
         load(cfg, v, loading, nil, nil, cfg.text)
     end,

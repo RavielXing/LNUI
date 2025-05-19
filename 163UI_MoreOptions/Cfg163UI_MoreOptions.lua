@@ -37,6 +37,8 @@ U1RegisterAddon("163UI_MoreOptions", {
         reload = 1,
     }),
 
+    { text = LOCALE_zhCN and "鼠标指针大小" or "鼠標指針大小", tip = LOCALE_zhCN and "说明`数字越大，鼠标指针越大" or "說明`數字越大，鼠標指針越大", var = "cursorSizePreferred", type = "spin", range = {-1, 4}, default = 1, callback = function(cfg, v, loading) SetCVar("cursorSizePreferred", v or 1.0) end, },
+
     U1CfgMakeCVarOption(LOCALE_zhCN and "是否全屏幕泛光" or "是否全屏幕泛光", "ffxGlow", 1, {
         tip = LOCALE_zhCN and "说明`打钩为开启全屏泛光，不打钩为关闭" or "說明`打鉤為開啟全屏泛光，不打鉤為關閉",
         reload = 1,

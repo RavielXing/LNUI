@@ -53,7 +53,7 @@ detailsFramework.SideIsCorner = {
 	[17] = true,
 }
 
----@class df_icon : frame
+---@class df_icon : button
 ---@field spellId number
 ---@field startTime number
 ---@field duration number
@@ -137,7 +137,7 @@ detailsFramework.IconMixin = {
 	---@return df_icon
     CreateIcon = function(self, iconName)
 		---@type df_icon
-        local iconFrame = CreateFrame("frame", iconName, self, "BackdropTemplate")
+        local iconFrame = CreateFrame("button", iconName, self, "BackdropTemplate")
 
 		---@type texture
         iconFrame.Texture = iconFrame:CreateTexture(nil, "artwork")
@@ -611,7 +611,7 @@ local default_icon_row_options = {
 	texcoord = {.1, .9, .1, .9},
 	show_text = true,
 	text_color = {1, 1, 1, 1},
-	text_size = 12,
+	text_size = 16,
 	text_font = "Arial Narrow",
 	text_outline = "NONE",
 	text_anchor = "center",
@@ -620,7 +620,7 @@ local default_icon_row_options = {
 	text_y_offset = 0,
 	desc_text = true,
 	desc_text_color = {1, 1, 1, 1},
-	desc_text_size = 7,
+	desc_text_size = 12,
 	desc_text_font = "Arial Narrow",
 	desc_text_outline = "NONE",
 	desc_text_anchor = "bottom",
@@ -629,7 +629,7 @@ local default_icon_row_options = {
 	desc_text_y_offset = 2,
 	stack_text = true,
 	stack_text_color = {1, 1, 1, 1},
-	stack_text_size = 10,
+	stack_text_size = 14,
 	stack_text_font = "Arial Narrow",
 	stack_text_outline = "NONE",
 	stack_text_anchor = "center",

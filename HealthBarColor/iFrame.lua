@@ -32,8 +32,8 @@ end
 function CreateClassIcon(parent, scale, ap, rp, x, y)
 	local icon = CreateFrame("Button", nil, parent)
 	icon:Hide()
-	icon:SetWidth(31*scale)
-	icon:SetHeight(31*scale)
+	icon:SetWidth(33*scale)
+	icon:SetHeight(33*scale)
 	icon:SetFrameLevel(parent:GetFrameLevel()+3)
 	icon:SetPoint(ap, parent, rp, x, y)
 

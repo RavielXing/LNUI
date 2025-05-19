@@ -269,16 +269,16 @@ local TT_DefaultConfig = {
 	anchorFrameTipTypeDuringSkyriding = "normal",
 	anchorFrameTipPointDuringSkyriding = "BOTTOMRIGHT",
 	
-	enableAnchorOverrideWorldUnitInCombat = false,
+	enableAnchorOverrideWorldUnitInCombat = true,--lnui
 	anchorWorldUnitTypeInCombat = "normal",
 	anchorWorldUnitPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideWorldTipInCombat = false,
+	enableAnchorOverrideWorldTipInCombat = true,--lnui
 	anchorWorldTipTypeInCombat = "normal",
 	anchorWorldTipPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideFrameUnitInCombat = false,
+	enableAnchorOverrideFrameUnitInCombat = true,--lnui
 	anchorFrameUnitTypeInCombat = "normal",
 	anchorFrameUnitPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideFrameTipInCombat = false,
+	enableAnchorOverrideFrameTipInCombat = true,--lnui
 	anchorFrameTipTypeInCombat = "normal",
 	anchorFrameTipPointInCombat = "BOTTOMRIGHT",
 	
@@ -288,8 +288,8 @@ local TT_DefaultConfig = {
 	
    	mouseOffsetX = 30, --LNui
    	mouseOffsetY = 0, --LNui
-    top = 200, --没有top和left就会显示锚点框体
-    left = (GetScreenWidth() or 2000) - 250,
+    top = 115, --没有top和left就会显示锚点框体
+    left = (GetScreenWidth() or 2000) - -550,
 	
 	-- hiding
 	hideTipsDuringChallengeModeWorldUnits = false,

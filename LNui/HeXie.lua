@@ -10,7 +10,7 @@ CVar:SetScript("OnEvent", function()
     SetCVar("cameraTerrainTilt",0)                                --镜头跟随地形，爬坡时往上，下坡时往下     1:开启      0:关闭
     SetCVar("minimapTrackingShowAll",1) --追踪任务目标数据
     SetCVar("UberTooltips", 1)     -- 鼠标提示显示技能说明					启用：1		禁用：0
-    SetCVar("GxAllowCachelessShaderMode", 0)    -- 修复 WoW 10.0 卡顿
+    -- SetCVar("GxAllowCachelessShaderMode", 0)    -- 修复 WoW 10.0 卡顿
 end)
 
 --过图前鼠标指向声望条，过图后会报错修正，由NGA大佬oyg123提供解决办法。

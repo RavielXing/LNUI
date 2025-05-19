@@ -103,6 +103,10 @@ function Details222.StartUp.StartMeUp()
 	Details:InitializePlaterIntegrationWindow()
 	Details:InitializeMacrosWindow()
 
+	if (Details.InitializeEncounterSwapper) then
+		Details:InitializeEncounterSwapper()
+	end
+
 	Details222.CreateAllDisplaysFrame()
 
 	--Details222.LoadCommentatorFunctions()
@@ -311,7 +315,7 @@ function Details222.StartUp.StartMeUp()
 
 		Details.listener:RegisterEvent("PLAYER_TARGET_CHANGED")
 
-		if (not DetailsFramework.IsTimewalkWoW()) then
+		if (not DetailsFramework.IsTimewalkWoW()) then --C_EventUtils.IsEventValid
 			Details.listener:RegisterEvent("PET_BATTLE_OPENING_START")
 			Details.listener:RegisterEvent("PET_BATTLE_CLOSE")
 			Details.listener:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
@@ -480,7 +484,6 @@ function Details222.StartUp.StartMeUp()
 			-- instance._version:SetText("Details! " .. Details.userversion .. " (core " .. Details.realversion .. ")")--lnui
 			instance._version:SetText("")--lnui
 			instance._version:SetTextColor(1, 1, 1, .95)
-			instance._version:SetPoint("bottomleft", instance.baseframe, "bottomleft", 5, 1)
 
 			if (instance.auto_switch_to_old) then
 				instance:SwitchBack()

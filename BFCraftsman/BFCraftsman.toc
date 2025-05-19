@@ -6,11 +6,10 @@
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
-## Version: r12
+## Version: r13
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick
-
 ## X-Curse-Project-ID: 1229177
 ## X-Wago-ID: x61z0QK1
 

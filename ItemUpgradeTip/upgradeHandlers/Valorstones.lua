@@ -1531,12 +1531,12 @@ local itemBonusIds = {
         }
     },
 
-    -- Hero (6)
+    -- Hero (8)
     [11985] = {
         itemLevel = 649,
         rank = 5,
         upgradeLevel = 1,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1577,7 +1577,7 @@ local itemBonusIds = {
         itemLevel = 652,
         rank = 5,
         upgradeLevel = 2,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1618,7 +1618,7 @@ local itemBonusIds = {
         itemLevel = 655,
         rank = 5,
         upgradeLevel = 3,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1659,7 +1659,7 @@ local itemBonusIds = {
         itemLevel = 658,
         rank = 5,
         upgradeLevel = 4,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1700,7 +1700,7 @@ local itemBonusIds = {
         itemLevel = 662,
         rank = 5,
         upgradeLevel = 5,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1741,7 +1741,89 @@ local itemBonusIds = {
         itemLevel = 665,
         rank = 5,
         upgradeLevel = 6,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
+        upgradeGroup = 441,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 190},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 160},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 300},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12371] = {
+        itemLevel = 668,
+        rank = 5,
+        upgradeLevel = 7,
+        maxUpgradeLevel = 8,
+        upgradeGroup = 441,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 190},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 160},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 300},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12372] = {
+        itemLevel = 671,
+        rank = 5,
+        upgradeLevel = 8,
+        maxUpgradeLevel = 8,
         upgradeGroup = 441,
         costs = {
             [1048738] = {
@@ -1779,12 +1861,12 @@ local itemBonusIds = {
         }
     },
 
-    -- Myth (6)
+    -- Myth (8)
     [11991] = {
         itemLevel = 662,
         rank = 6,
         upgradeLevel = 1,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -1825,7 +1907,7 @@ local itemBonusIds = {
         itemLevel = 665,
         rank = 6,
         upgradeLevel = 2,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -1866,7 +1948,7 @@ local itemBonusIds = {
         itemLevel = 668,
         rank = 6,
         upgradeLevel = 3,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -1904,10 +1986,10 @@ local itemBonusIds = {
         }
     },
     [11994] = {
-        itemLevel = 672,
+        itemLevel = 671,
         rank = 6,
         upgradeLevel = 4,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -1948,7 +2030,7 @@ local itemBonusIds = {
         itemLevel = 675,
         rank = 6,
         upgradeLevel = 5,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -1989,7 +2071,7 @@ local itemBonusIds = {
         itemLevel = 678,
         rank = 6,
         upgradeLevel = 6,
-        maxUpgradeLevel = 6,
+        maxUpgradeLevel = 8,
         upgradeGroup = 442,
         costs = {
             [1048738] = {
@@ -2022,6 +2104,664 @@ local itemBonusIds = {
             },
             [131072] = {
                  [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12375] = {
+        itemLevel = 681,
+        rank = 6,
+        upgradeLevel = 7,
+        maxUpgradeLevel = 8,
+        upgradeGroup = 442,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 190},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 160},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 300},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12376] = {
+        itemLevel = 684,
+        rank = 6,
+        upgradeLevel = 8,
+        maxUpgradeLevel = 8,
+        upgradeGroup = 442,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 190},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 160},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 300},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 400},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+
+    -- Awakened (14)
+    [12071] = {
+        itemLevel = 636,
+        rank = 8,
+        upgradeLevel = 1,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 73},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 60},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 75},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 113},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            }
+        }
+    },
+    [12072] = {
+        itemLevel = 639,
+        rank = 8,
+        upgradeLevel = 2,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 73},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 60},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 75},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 113},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            }
+        }
+    },
+    [12073] = {
+        itemLevel = 642,
+        rank = 8,
+        upgradeLevel = 3,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 73},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 60},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 75},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 113},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            }
+        }
+    },
+    [12074] = {
+        itemLevel = 645,
+        rank = 8,
+        upgradeLevel = 4,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 73},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 60},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 38},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 75},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 113},
+                 [2] = {currencyId = 3108, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3108, amount = 15}
+            }
+        }
+    },
+    [12075] = {
+        itemLevel = 649,
+        rank = 8,
+        upgradeLevel = 5,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 135},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 70},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 88},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 138},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            }
+        }
+    },
+    [12076] = {
+        itemLevel = 652,
+        rank = 8,
+        upgradeLevel = 6,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 135},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 70},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 88},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 138},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            }
+        }
+    },
+    [12077] = {
+        itemLevel = 655,
+        rank = 8,
+        upgradeLevel = 7,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 135},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 70},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 88},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 138},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            }
+        }
+    },
+    [12078] = {
+        itemLevel = 658,
+        rank = 8,
+        upgradeLevel = 8,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 135},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 70},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 45},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 88},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 138},
+                 [2] = {currencyId = 3109, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 175},
+                 [2] = {currencyId = 3109, amount = 15}
+            }
+        }
+    },
+    [12079] = {
+        itemLevel = 662,
+        rank = 8,
+        upgradeLevel = 9,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12080] = {
+        itemLevel = 665,
+        rank = 8,
+        upgradeLevel = 10,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12081] = {
+        itemLevel = 668,
+        rank = 8,
+        upgradeLevel = 11,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12082] = {
+        itemLevel = 671,
+        rank = 8,
+        upgradeLevel = 12,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12083] = {
+        itemLevel = 675,
+        rank = 8,
+        upgradeLevel = 13,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            }
+        }
+    },
+    [12084] = {
+        itemLevel = 678,
+        rank = 8,
+        upgradeLevel = 14,
+        maxUpgradeLevel = 14,
+        upgradeGroup = 487,
+        costs = {
+            [1048738] = {
+                 [1] = {currencyId = 3008, amount = 95},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [5448] = {
+                 [1] = {currencyId = 3008, amount = 80},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [68100] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8404992] = {
+                 [1] = {currencyId = 3008, amount = 50},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [8192] = {
+                 [1] = {currencyId = 3008, amount = 100},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67272704] = {
+                 [1] = {currencyId = 3008, amount = 200},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [67117056] = {
+                 [1] = {currencyId = 3008, amount = 150},
+                 [2] = {currencyId = 3110, amount = 15}
+            },
+            [131072] = {
+                 [1] = {currencyId = 3008, amount = 200},
                  [2] = {currencyId = 3110, amount = 15}
             }
         }
@@ -2074,10 +2814,6 @@ local inventoryTypeSlotMaskOverrides = {
     ["INVTYPE_RANGEDRIGHT"] = 67117056,
 }
 
---- Fetches all the upgrade costs for a given upgrade info
----@param inventoryTypeSlotMask integer
----@param upgradeInfo ItemBonusInfo
----@return ValorstoneUpgradeCostData?
 local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
     ---@type ValorstoneUpgradeCostData
     local results = {
@@ -2105,9 +2841,6 @@ local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
     return results
 end
 
---- Parses the given upgrade costs to generate a table for use in tooltip
----@param upgradeCostData ValorstoneUpgradeCostData
----@return table
 local function ParseUpgradeCost(upgradeCostData)
     local lines = {}
     local compactCostLine = {}
@@ -2173,12 +2906,6 @@ local function ParseUpgradeCost(upgradeCostData)
     return lines;
 end
 
---- Updates the tooltip when a Valorstone item is the item in question
----@param tooltip GameTooltip
----@param inventoryTypeSlotMask integer
----@param bonusId integer
----@param bonusInfo ItemBonusInfo
----@param itemLink string
 local function HandleValorstones(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, itemLink)
     if not bonusId or not bonusInfo then
        private.Debug(bonusId, "or Valorstones bonus info table was not found");
@@ -2353,15 +3080,6 @@ local function HandleValorstones(tooltip, inventoryTypeSlotMask, bonusId, bonusI
     end
 end
 
---- Checks for valid bonus IDs and chains call to HandleValorstones if found
----@diagnostic disable: unused-local
----@param tooltip GameTooltip
----@param itemId integer
----@param itemLink string
----@param currentUpgrade integer
----@param maxUpgrade integer
----@param bonusIds table<integer, integer>
----@return boolean
 local function CheckValorstoneBonusIDs(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
     if private.DB.profile.DisabledIntegrations.Valorstones then
        private.Debug("Valorstones integration is disabled");

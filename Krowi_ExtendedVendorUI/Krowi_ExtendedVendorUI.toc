@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## X-Prefix: KrowiEVU
 ## X-Acronym: KEVU
-## Version: 13.0
+## Version: 13.1
 ## Author: Krowi-Frostmane EU
 ## LoadWith: Blizzard_MerchantFrame
 ## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug

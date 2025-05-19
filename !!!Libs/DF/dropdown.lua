@@ -31,6 +31,7 @@
 ---@field SetMenuSize fun(self:df_dropdown, width:number?, height:number?)
 ---@field Disable fun(self:df_dropdown)
 ---@field Enable fun(self:df_dropdown)
+---@field IsText fun(self:df_dropdown_text):boolean return true is the dropdown is a text dropdown
 ---@field OnCreateOptionFrame function callback: fun(self:df_dropdown, optionFrame:button, optionTable:dropdownoption) assign a function to be called when creating an option frame
 ---@field OnUpdateOptionFrame function callback: fun(self:df_dropdown, optionFrame:button, optionTable:dropdownoption) assign a function to be called when updating an option frame
 
@@ -242,6 +243,11 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 
 ------------------------------------------------------------------------------------------------------------
 
+function DropDownMetaFunctions:IsText()
+	return self.isText or false
+end
+
+
 --menu width and height
 	function DropDownMetaFunctions:SetMenuSize(width, height)
 		if (width) then
@@ -293,6 +299,10 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 		self:SetAlpha(1)
 		rawset(self, "lockdown", false)
 
+		if (self:IsText()) then
+			self:GetTextEntry():Enable()
+		end
+
 		if (self.OnEnable) then
 			self.OnEnable(self)
 		end
@@ -301,6 +311,10 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 	function DropDownMetaFunctions:Disable()
 		self:SetAlpha(.4)
 		rawset(self, "lockdown", true)
+
+		if (self:IsText()) then
+			self:GetTextEntry():Disable()
+		end
 
 		if (self.OnDisable) then
 			self.OnDisable(self)
@@ -655,10 +669,10 @@ function DropDownMetaFunctions:Selected(thisOption)
 		self.label:SetFont(overrideFont, 10)
 
 	elseif (thisOption.font and not self.isSimpleHeader) then
-		self.label:SetFont(thisOption.font, 10)
+		self.label:SetFont(thisOption.font, 14)
 
 	else
-		self.label:SetFont("GameFontHighlightSmall", 10)
+		self.label:SetFont("GameFontHighlight", 14)
 	end
 
 	self:SetValue(thisOption.value)
@@ -903,13 +917,13 @@ function DetailsFrameworkDropDownOnMouseDown(button, buttontype)
 					thisOptionFrame.label:SetText(thisOption.label)
 
 					if (overrideFont) then
-						thisOptionFrame.label:SetFont(overrideFont, 10.5)
+						thisOptionFrame.label:SetFont(overrideFont, 14)
 
 					elseif (thisOption.font) then
-						thisOptionFrame.label:SetFont(thisOption.font, 10.5)
+						thisOptionFrame.label:SetFont(thisOption.font, 14)
 
 					else
-						thisOptionFrame.label:SetFont("GameFontHighlightSmall", 10.5)
+						thisOptionFrame.label:SetFont("GameFontHighlight", 14)
 					end
 
 					if (currentText and currentText == thisOption.label) then
@@ -1503,6 +1517,10 @@ local dropdownWithTextFunctions = {
 
 		self.TextEntry:SetScript("OnEditFocusLost", function()end)
 	end,
+
+	GetTextEntry = function(self)
+		return self.TextEntry
+	end,
 }
 
 ---@class df_dropdown_text : df_dropdown
@@ -1513,6 +1531,7 @@ local dropdownWithTextFunctions = {
 ---@field SetRightMargin fun(self:df_dropdown_text, right:number)
 ---@field SetText fun(self:df_dropdown_text, text:string)
 ---@field SetOnPressEnterFunction fun(self:df_dropdown_text, func:function)
+---@field GetTextEntry fun(self:df_dropdown_text):df_textentry
 
 function DF:CreateDropDownWithText(parent, func, default, width, height, member, name, template)
 	---@type df_dropdown_text
@@ -1745,10 +1764,10 @@ function DF:CreateNewDropdownFrame(parent, name)
 	centerTexture:SetSize(20, 20)
 	newDropdownFrame.centerTexture = centerTexture
 
-	local text = newDropdownFrame:CreateFontString("$parent_Text", "ARTWORK", "GameFontHighlightSmall")
+	local text = newDropdownFrame:CreateFontString("$parent_Text", "ARTWORK", "GameFontHighlight")
 	text:SetPoint("left", icon, "right", 5, 0)
 	text:SetJustifyH("left")
-	text:SetText("no option selected")
+	text:SetText("尚未選擇選項")
 	text:SetTextColor(1, 1, 1, 0.4)
 	DF:SetFontSize(text, 10)
 	newDropdownFrame.text = text
@@ -1838,10 +1857,10 @@ function DF:CreateDropdownButton(parent, name)
 	icon:SetTexture([[Interface\ICONS\Spell_ChargePositive]])
 	newButton.icon = icon
 
-	local text = newButton:CreateFontString("$parent_Text", "OVERLAY", "GameFontHighlightSmall")
+	local text = newButton:CreateFontString("$parent_Text", "OVERLAY", "GameFontHighlight")
 	text:SetPoint("left", icon, "right", 5, 0)
 	text:SetJustifyH("left")
-	DF:SetFontSize(text, 10)
+	DF:SetFontSize(text, 14)
 	newButton.label = text
 
 	local rightButton = DF:CreateButton(newButton, function()end, 16, 16, "", 0, 0, "", "rightButton", "$parentRightButton", nil, DF:GetTemplate("dropdown", "OPTIONS_DROPDOWN_TEMPLATE"))
