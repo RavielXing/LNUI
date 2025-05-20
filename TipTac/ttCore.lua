@@ -30,9 +30,9 @@ local TT_DefaultConfig = {
 	-- TipTac options anchor
 	optionsLeft = nil,    -- set during custom event OnConfigLoaded
 	optionsBottom = nil,  -- set during custom event OnConfigLoaded
-	
+
 	-- version of TipTac_Config (used if e.g. options are renamed or reused differently)
-	version_TipTac_Config = nil,  -- set during custom event OnConfigLoaded
+	version_TipTac_Config = nil,  -- set during custom event OnConfigLoaded	
 	
 	-- general
 	showMinimapIcon = true,
@@ -56,10 +56,11 @@ local TT_DefaultConfig = {
 	showTarget = "last",
 	targetYouText = "|CFFFF0000<<你>>", --LNui
 	showGuild = true,
+	showGuildRealm = "show",	
 	showGuildRank = true,
 	guildRankFormat = "both",
 	showGuildMemberNote = true,
-	showGuildOfficerNote = true,
+	showGuildOfficerNote = true,	
 	showBattlePetTip = true,
 	hidePvpText = true,
 	hideSpecializationAndClassText = true,
@@ -167,7 +168,7 @@ local TT_DefaultConfig = {
 	classification_elite = "+%s",
 	classification_worldboss = "%s|r (首领)",
 	classification_rare = "%s|r (稀有)",
-	classification_rareelite = "+%s|r (稀有)",
+	classification_rareelite = "+%s|r (稀有精英)",
 	
 	-- fading
 	overrideFade = true,
@@ -390,6 +391,27 @@ TT_ExtendedConfig.tipPaddingForGameTooltip = {
 TT_ExtendedConfig.defaultAnchorType = "normal";
 TT_ExtendedConfig.defaultAnchorPoint = "BOTTOMRIGHT";
 
+-- tips to modify in appearance and hooking config. other mods can use TipTac:AddModifiedTip(tip, noHooks) or TipTac:AddModifiedTipExtended(tip, tipParams) to register their own tooltips.
+--
+-- 1st key = addon name
+-- 3rd key = frame name
+--
+-- params for 1st key:
+-- frames                 optional. frames to modify in appearance and hooking config
+-- hookFnForAddOn         optional. individual function for hooking for addon, nil otherwise. parameters: TT_CacheForFrames
+-- waitSecondsForHooking  optional. float with number of seconds to wait before hooking for addon, nil otherwise.
+--
+-- params for 3rd key:
+-- applyAppearance                true if appearance should be applied, false/nil otherwise.
+-- applyScaling                   true if scaling should be applied, false/nil otherwise.
+-- applyAnchor                    true if anchoring should be applied, false/nil otherwise.
+-- waitSecondsForLookupFrameName  optional. float with number of seconds to wait before looking up frame name, nil otherwise.
+-- noHooks                        optional. true if no hooks should be applied to the frame directly, false/nil otherwise.
+-- hookFnForFrame                 optional. individual function for hooking for frame, nil otherwise. parameters: TT_CacheForFrames, tip
+-- waitSecondsForHooking          optional. float with number of seconds to wait before hooking for frame, nil otherwise.
+-- isFromLibQTip                  optional. true if frame belongs to LibQTip-1.0, false/nil otherwise.
+--
+-- hint: determined frames will be added to TT_CacheForFrames with key as resolved real frame. The params will be added under ".config", the frame name under ".frameName".
 TT_ExtendedConfig.tipsToModify = {
 	[MOD_NAME] = {
 		frames = {
@@ -448,7 +470,7 @@ TT_ExtendedConfig.tipsToModify = {
 						if (not closeButton:IsShown()) then
 							return;
 						end
-						
+
 						-- get current display parameters
 						local frameParams = TT_CacheForFrames[tip];
 						
@@ -470,19 +492,19 @@ TT_ExtendedConfig.tipsToModify = {
 							tt:SetPaddingToTip(tip);
 						end
 					end
-					
+
 					LibFroznFunctions:HookSecureFuncIfExists(ItemRefTooltip, "ItemRefSetHyperlink", function(self, link)
 						-- adjust padding for close button if needed
-						adjustPaddingForCloseButton(self, self.CloseButton);
+						adjustPaddingForCloseButton(self, self.CloseButton);						
 					end);
-					
+
 					-- HOOK: ItemRefTooltip:SetHyperlink() to adjust padding for close button if needed and close button ItemRefCloseButton exists (only in classic era). additionally considering TextRight1 here.
 					if (ItemRefCloseButton) then
 						hooksecurefunc(ItemRefTooltip, "SetHyperlink", function (self, link)
 							-- adjust padding for close button if needed
 							adjustPaddingForCloseButton(self, ItemRefCloseButton);
-						end);
-					end
+						end);					
+                    end
 				end
 			},
 			["ItemRefShoppingTooltip1"] = {
@@ -1089,37 +1111,37 @@ TT_ExtendedConfig.tipsToModify = {
 		hookFnForAddOn = function(TT_CacheForFrames)
 			-- workaround for addon "Bulk Mail Inbox" to adjust the inbox GUI to the overriden scale
 			local AceAddon = LibStub:GetLibrary("AceAddon-3.0", true);
-			
+
 			if (AceAddon) then
 				local BulkMailInbox = AceAddon:GetAddon("BulkMailInbox", true);
-				
+
 				if (BulkMailInbox) then
 					-- use BMI_isAdjustingTipsSizeAndPosition to prevent endless loop when calling BulkMailInbox:AdjustSizeAndPosition()
 					local BMI_isAdjustingTipsSizeAndPosition = false;
-					
+
 					hooksecurefunc(BulkMailInbox, "AdjustSizeAndPosition", function(self, tooltip)
 						-- check if we're already adjusting the tip's size and position
 						if (BMI_isAdjustingTipsSizeAndPosition) then
 							return;
 						end
-						
+
 						BMI_isAdjustingTipsSizeAndPosition = false;
-						
+
 						-- adjust the inbox GUI to the overriden scale
 						local BMI_oldScale = self.db.profile.scale;
-						
+
 						self.db.profile.scale = tooltip:GetScale();
-						
+
 						BMI_isAdjustingTipsSizeAndPosition = true;
 						self:AdjustSizeAndPosition(tooltip);
 						BMI_isAdjustingTipsSizeAndPosition = false;
-						
+
 						self.db.profile.scale = BMI_oldScale;
 					end);
 				end
 			end
 		end
-	},
+	},	
 	["ElvUI"] = {
 		frames = {
 			["ElvUI_SpellBookTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true }
@@ -1165,8 +1187,71 @@ local TT_COLOR = {
 	}
 };
 
+-- tips to modify from other mods with TipTac:AddModifiedTip()
+--
+-- key = real frame
+--
+-- params: see params for 3rd key from "TT_ExtendedConfig.tipsToModify"
+--
+-- hint: frames will be added to TT_CacheForFrames. The params will be added under ".config", the frame name under ".frameName".
 local TT_TipsToModifyFromOtherMods = {};
 
+-- cache for frames
+--
+-- 1st key = real frame
+--
+-- params for 1st key:
+-- frameName                                       frame name, nil for anonymous frames without a parent.
+-- config                                          see params from "TT_ExtendedConfig.tipsToModify"
+-- originalOffsetsForPreventingOffScreenAvailable  original offsets for preventing additional elements from moving off-screen available
+-- originalLeftOffsetForPreventingOffScreen        original left offset for preventing additional elements from moving off-screen
+-- originalRightOffsetForPreventingOffScreen       original right offset for preventing additional elements from moving off-screen
+-- originalTopOffsetForPreventingOffScreen         original top offset for preventing additional elements from moving off-screen
+-- originalBottomOffsetForPreventingOffScreen      original bottom offset for preventing additional elements from moving off-screen
+-- currentDisplayParams                            current display parameters
+-- gradient                                        optional. gradient texture for frame
+
+-- params for 2nd key (currentDisplayParams):
+-- isSet                                         true if current display parameters are set, false otherwise.
+-- isSetTemporarily                              true if current display parameters are temporarily set, false otherwise.
+--
+-- isSetTimestamp                                timestamp of current display parameters were set, nil otherwise.
+--
+-- tipContent                                    see TT_TIP_CONTENT
+-- hideTip                                       true if tip will be hidden, false otherwise.
+-- ignoreNextSetCurrentDisplayParams             true if ignoring next tooltip's current display parameters to be set, nil otherwise.
+-- ignoreSetCurrentDisplayParamsOnTimestamp      timestamp of ignoring tooltip's current display parameters to be set, nil otherwise.
+--
+-- lockedBackdropInfo                            locked backdropInfo, nil otherwise.
+-- lockedBackdropColor                           locked backdrop color, nil otherwise.
+-- lockedBackdropBorderColor                     locked backdrop border color, nil otherwise.
+--
+-- extraPaddingRightForMinimumWidth              value for extra padding right for minimum width, nil otherwise.
+-- extraPaddingRightForCloseButton               value for extra padding right to fit close button, nil otherwise.
+-- extraPaddingBottomForBars                     value for extra padding bottom to fit health/power bars, nil otherwise.
+-- extraPaddingBottomForRemovedUnwantedLines     value for extra padding bottom to adjust for removed unwanted lines, nil otherwise.
+--
+-- modifiedOffsetsForPreventingOffScreen         modified offsets for preventing additional elements from moving off-screen
+-- failedResetModifiedOffsetsForPreventingOffScreen  failed reset modified offsets for preventing additional elements from moving off-screen
+-- defaultAnchored                               true if tip is default anchored, false otherwise.
+-- defaultAnchoredParentFrame                    tip's parent frame if default anchored, nil otherwise, see LibFroznFunctions:CreateUnitRecord()
+-- anchorFrameName                               anchor frame name of tip, values "WorldUnit", "WorldTip", "FrameUnit", "FrameTip"
+-- anchorType                                    anchor type for tip
+-- anchorPoint                                   anchor point for tip
+--
+-- unitRecord                                    table with information about the displayed unit, nil otherwise.
+-- firstCallDoneUnitAppearance                   true if first call of unit appearace is done, false otherwise.
+-- timestampStartUnitAppearance                  timestamp of start of unit appearance, nil otherwise.
+-- timestampStartCustomUnitFadeout               timestamp of start of custom unit fadeout, nil otherwise.
+--
+-- tipLineInfoIndex                              line index of ttStyle's info for tip, nil otherwise.
+-- tipLineTargetedByIndex                        line index of ttStyle's target by for tip, nil otherwise.
+-- petLineLevelIndex                             line index of ttStyle's level for pet, nil otherwise.
+-- mergeLevelLineWithGuildName                   true if there is no separate line for the guild name. in this case the guild name has to be merged with the level line if not in color blind mode. nil otherwise.
+-- isSetTopOverlayToHighlightTipTacDeveloper     true if the top overlay has been set to highlight TipTac developer, nil otherwise.
+-- isSetBottomOverlayToHighlightTipTacDeveloper  true if the bottom overlay has been set to highlight TipTac developer, nil otherwise.
+--
+-- hint: resolved frames from "TT_ExtendedConfig.tipsToModify" will be added here. frames from other mods added with TipTac:AddModifiedTip(tip, noHooks) will be added here, too.
 local TT_CacheForFrames = {};
 
 -- tip content
@@ -1224,7 +1309,7 @@ tt:SetClampedToScreen(true);
 tt:SetPoint("CENTER");
 
 tt.text = tt:CreateFontString(nil, "ARTWORK", "GameFontHighlight");
-tt.text:SetText(MOD_NAME .. "定位");
+tt.text:SetText(MOD_NAME .. "锚点");
 tt.text:SetPoint("LEFT", 6, 0);
 
 tt.close = CreateFrame("Button", nil, tt, "UIPanelCloseButton");
@@ -1254,7 +1339,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			tt:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", cfg.left, cfg.top);
 		end
 	end
-}, MOD_NAME .. " - TipTac 定位");
+}, MOD_NAME .. " - TipTac锚点");
 
 tt:Hide();
 
@@ -1310,6 +1395,54 @@ end);
 tt:RegisterEvent("ADDON_LOADED");
 tt:RegisterEvent("PLAYER_LOGIN");
 
+----------------------------------------------------------------------------------------------------
+--                                         Custom Events                                          --
+----------------------------------------------------------------------------------------------------
+
+-- group events: TipTac (see MOD_NAME)
+--
+-- eventName                           description                                                                             additional payload
+-- ----------------------------------  --------------------------------------------------------------------------------------  ------------------------------------------------------------
+-- OnConfigPreLoaded                   before config has been loaded                                                           TT_CacheForFrames, cfg, TT_ExtendedConfig
+-- OnConfigLoaded                      config has been loaded                                                                  TT_CacheForFrames, cfg, TT_ExtendedConfig
+-- OnApplyConfig                       config settings need to be applied                                                      TT_CacheForFrames, cfg, TT_ExtendedConfig
+-- OnApplyTipAppearanceAndHooking      every tooltip's appearance and hooking needs to be applied                              TT_CacheForFrames, cfg, TT_ExtendedConfig
+--                                                                                                                             
+-- OnTipAddedToCache                   tooltip has been added to cache for frames                                              TT_CacheForFrames, tooltip
+--                                                                                                                             
+-- OnTipSetCurrentDisplayParams        tooltip's current display parameters has to be set                                      TT_CacheForFrames, tooltip, currentDisplayParams, tipContent
+-- OnTipPostSetCurrentDisplayParams    after tooltip's current display parameters has to be set                                TT_CacheForFrames, tooltip, currentDisplayParams, tipContent
+--                                                                                                                             
+-- OnTipSetHidden                      check if tooltip needs to be hidden                                                     TT_CacheForFrames, tooltip, currentDisplayParams, tipContent
+-- OnTipSetStyling                     tooltip's styling needs to be set                                                       TT_CacheForFrames, tooltip, currentDisplayParams, tipContent
+--                                                                                                                             
+-- OnUnitTipPreStyle                   before unit tooltip is being styled                                                     TT_CacheForFrames, tooltip, currentDisplayParams, first
+-- OnUnitTipStyle                      unit tooltip is being styled                                                            TT_CacheForFrames, tooltip, currentDisplayParams, first
+-- OnUnitTipResize                     unit tooltip is being resized                                                           TT_CacheForFrames, tooltip, currentDisplayParams, first
+-- OnUnitTipPostStyle                  after unit tooltip has been styled and has the final size                               TT_CacheForFrames, tooltip, currentDisplayParams, first
+--                                                                                                                             
+-- OnTipPostSetStyling                 after tooltip's styling has been set                                                 TT_CacheForFrames, tooltip, currentDisplayParams, tipContent
+-- 
+-- OnTipResized                        tooltip has been resized                                                                TT_CacheForFrames, tooltip, currentDisplayParams
+-- OnTipRescaled                       tooltip has been rescaled                                                               TT_CacheForFrames, tooltip, currentDisplayParams
+--                                                                                                                             
+-- OnTipResetCurrentDisplayParams      tooltip's current display parameters has to be reset                                    TT_CacheForFrames, tooltip, currentDisplayParams
+-- OnTipPostResetCurrentDisplayParams  after tooltip's current display parameters has to be reset                              TT_CacheForFrames, tooltip, currentDisplayParams
+--                                                                                                                             
+-- SetDefaultAnchorHook                hook for set default anchor to tip                                                      tooltip, parent
+-- SetClampRectInsetsToTip             set clamp rect insets to tip for preventing additional elements from moving off-screen  tooltip, left, right, top, bottom
+-- SetBackdropBorderColorLocked        set backdrop border color locked to tip                                                 tooltip, r, g, b, a
+--                                                                                                                             
+-- OnPlayerRegenEnabled                player regen has been enabled (after ending combat)                                     TT_CacheForFrames
+-- OnPlayerRegenDisabled               player regen has been disabled (whenever entering combat)                               TT_CacheForFrames
+-- OnUpdateBonusActionbar              bonus bar has been updated                                                              TT_CacheForFrames
+-- OnModifierStateChanged              modifier state has been changed (shift/ctrl/alt keys are pressed or released)           TT_CacheForFrames
+
+----------------------------------------------------------------------------------------------------
+--                                       Interface Options                                        --
+----------------------------------------------------------------------------------------------------
+
+-- toggle options
 function tt:ToggleOptions()
 	local addOnName = MOD_NAME .. "Options";
 	local loaded, reason = C_AddOns.LoadAddOn(addOnName);
@@ -1318,7 +1451,7 @@ function tt:ToggleOptions()
 		local TipTacOptions = _G[addOnName];
 		TipTacOptions:SetShown(not TipTacOptions:IsShown());
 	else
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:无法开启 " .. MOD_NAME .. " 选项: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 请确认此插件在角色选择画面已经载入。"); -- see UIParentLoadAddOn()
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：无法加载 " .. MOD_NAME .. " 设置: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 请在角色选择界面启用插件。}"); -- see UIParentLoadAddOn()
 	end
 end
 
@@ -1378,7 +1511,7 @@ end)(), MOD_NAME);
 -- addon compartment
 function tt:SetAddonCompartmentText(tip)
 	tip:SetText(MOD_NAME);
-	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击来切换选项"));
+	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击打开Tiptac设置"));
 end
 
 function TipTac_OnAddonCompartmentClick(addonName, mouseButton)
@@ -1421,20 +1554,20 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 	if (parameters[1] == "reset") then
 		wipe(cfg);
 		tt:ApplyConfig();
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: All {highlight:" .. MOD_NAME .. "} 设定已经重置回预设值。");
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: 所有设置{highlight:" .. MOD_NAME .. "} 已重置为默认值。");
 		return;
 	end
 	
 	-- invalid command
 	local versionWoW, build = GetBuildInfo();
-	local versionTipTac = C_AddOns.GetAddOnMetadata(MOD_NAME, "Version");
+	local versionTipTac = C_AddOns.GetAddOnMetadata(MOD_NAME, "版本");
 	
 	UpdateAddOnMemoryUsage();
 	
 	tt:AddMessageToChatFrame("----- {highlight:%s %s} ----- {highlight:%.2f kb} ----- {highlight:WoW " .. versionWoW .. "} ----- ", MOD_NAME, versionTipTac, GetAddOnMemoryUsage(MOD_NAME));
-	tt:AddMessageToChatFrame("以下 {highlight:parameters} 参数对此插件有效:");
-	tt:AddMessageToChatFrame("  {highlight:anchor} = 显示工具提示出现的定位点");
-	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部设定回预设值");
+	tt:AddMessageToChatFrame("以下{highlight:parameters}对此插件有效：");
+	tt:AddMessageToChatFrame("  {highlight:anchor} = 显示提示工具的锚点");
+	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部设置为默认值");
 end);
 
 ----------------------------------------------------------------------------------------------------
@@ -1496,8 +1629,23 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end
 		end
 	end
-}, MOD_NAME .. " - 小地图图示");
+}, MOD_NAME .. " - 小地图图标");
 
+----------------------------------------------------------------------------------------------------
+--                                      Pixel Perfect Scale                                       --
+----------------------------------------------------------------------------------------------------
+
+-- get nearest pixel size (e.g. to avoid 1-pixel borders which are sometimes 0/2-pixels wide)
+--
+-- description:
+-- - instead of pixels, lengths measure in scaled units equal to 1/768 of the screen height multiplied by a ratio.
+-- - the ratio for frames can be determined with frame:GetEffectiveScale().
+-- - the effective scale is the scale of the frame multiplied by all individual parent frame scales. if scale propagation on a frame in this chain has been disabled by calling SetIgnoreParentScale(true), the chain ends there.
+--
+-- - calculation to determine the pixel perfect size needed for given pixels:                                              PixelUtil.GetNearestPixelSize(pixels * TT_UIUnitFactor, 1) / frame:GetEffectiveScale()
+-- - calculation to determine the pixel perfect size needed for given pixels shrinking/expanding with frame's scale:       PixelUtil.GetNearestPixelSize(pixels * TT_UIUnitFactor, frame:GetEffectiveScale())
+-- - calculation to determine the pixel perfect size needed for given scaled units:                                        PixelUtil.GetNearestPixelSize(scaledUnits, 1) / frame:GetEffectiveScale()
+-- - calculation to determine the pixel perfect size needed for given scaled units shrinking/expanding with frame's scale: PixelUtil.GetNearestPixelSize(scaledUnits, frame:GetEffectiveScale())
 local TT_PhysicalScreenWidth, TT_PhysicalScreenHeight, TT_UIUnitFactor, TT_UIScale;
 
 function tt:GetNearestPixelSize(tip, size, pixelPerfect, ignoreScale)
@@ -1719,7 +1867,7 @@ function tt:SetFontToGameTooltip()
 		-- set default font if font in config is not valid
 		if (not LibFroznFunctions:FontExists(cfg.fontFace)) then
 			cfg.fontFace = nil;
-			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标签 {highlight:Font}。未找到有效字体设定。切换回预设字体。}");
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标签{highlight:Font}未找到有效字体设置，切換回默认字体。}");
 		end
 		
 		-- set font to GameTooltip
@@ -1986,7 +2134,11 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 	end
 	
 	currentDisplayParams.ignoreSetCurrentDisplayParamsOnTimestamp = nil;
-
+	
+	-- consider missing reset of tip's current display parameters
+	-- - e.g. if hovering over unit auras which will be hidden. there will be subsequent calls of GameTooltip:SetUnitAura() without a new GameTooltip:OnShow().
+	-- - e.g. if hovering over empty action bar buttons the GameTooltip:SetAction() will be called, but there's no tooltip. therefore no OnTooltipCleared() will
+	--	      be fired if leaving the button and the currentDisplayParams are still set. afterwards if moving to a world unit, we need firing the group event.
 	if ((currentDisplayParams.isSet) or (currentDisplayParams.isSetTemporarily)) and (currentDisplayParams.isSetTimestamp ~= currentTime) then
 		self:ResetCurrentDisplayParams(tip, true); -- necessary to fire no group events here, e.g because "currentDisplayParams.defaultAnchored" will be lost.
 	end
@@ -2033,9 +2185,9 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 	if (tipContent ~= TT_TIP_CONTENT.unknownOnCleared) then -- prevent recalculating size of tip on tip content "unknownOnCleared" to prevent accidentally reducing tip's width/height to a tiny square e.g. on individual GameTooltips with tip:ClearLines(). test case: addon "Titan Panel" with broker addon "Profession Cooldown".
 		LibFroznFunctions:RecalculateSizeOfGameTooltip(tip);
 	end
-
+	
 	-- inform group that the tip's styling has been set
-	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnTipPostSetStyling", TT_CacheForFrames, tip, currentDisplayParams, tipContent);
+	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnTipPostSetStyling", TT_CacheForFrames, tip, currentDisplayParams, tipContent);	
 end
 
 -- reset tip's current display parameters
@@ -2147,13 +2299,13 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 	if (not tipParams.applyAppearance) or (not tipParams.applyScaling) then
 		return;
 	end
-	
+
 	-- don't set scale to tip for addon "SavedInstances"
 	local LibQTip;
-	
+
 	if (tipParams.isFromLibQTip) then
 		LibQTip = LibStub:GetLibrary("LibQTip-1.0", true);
-		
+
 		if (LibQTip) and (LibQTip.activeTooltips["SavedInstancesTooltip"] == tip) then
 			return;
 		end
@@ -2168,16 +2320,16 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 	
 	-- reduce scale if tip exceeds UIParent width/height
 	if (tipParams.isFromLibQTip) and (LibQTip) then
-		LibQTip.layoutCleaner:CleanupLayouts();
+			LibQTip.layoutCleaner:CleanupLayouts();
 	end
 	
 	if (not tipParams.isFromLibQTip) then -- don't reduce scale if frame belongs to LibQTip-1.0, because tip:UpdateScrolling() from LibQTip-1.0 will resize the tooltip to fit the screen and show a scrollbar if needed.
 		local tipWidthWithNewScaling = tip:GetWidth() * newTipEffectiveScale;
 		local tipHeightWithNewScaling = tip:GetHeight() * newTipEffectiveScale;
-		
+
 		local UIParentWidth = UIParent:GetWidth() * TT_UIScale;
 		local UIParentHeight = UIParent:GetHeight() * TT_UIScale;
-		
+
 		if (tipWidthWithNewScaling > UIParentWidth) or (tipHeightWithNewScaling > UIParentHeight) then
 			newTipScale = newTipScale / math.max(tipWidthWithNewScaling / UIParentWidth, tipHeightWithNewScaling / UIParentHeight) * 0.95; -- 95% of maximum UIParent width/height
 		end
@@ -3135,38 +3287,38 @@ end
 function tt:ResetClampRectInsetsToTip(tip, onlyConsiderFailedReset)
 	-- get current display parameters
 	local frameParams = TT_CacheForFrames[tip];
-	
+
 	if (not frameParams) then
 		return;
 	end
-	
+
 	local currentDisplayParams = frameParams.currentDisplayParams;
-	
+
 	-- don't reset clamp rect insets of tip if original offsets for preventing additional elements from moving off-screen aren't available
 	if (not frameParams.originalOffsetsForPreventingOffScreenAvailable) then
 		return;
 	end
-	
+
 	-- don't reset clamp rect insets of tip if clamp rect insets haven't been modified
 	if (not currentDisplayParams.modifiedOffsetsForPreventingOffScreen) then
 		return;
 	end
-	
+
 	-- check if insecure interaction with the tip is currently forbidden
 	if (tip:IsForbidden()) then
 		currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen = true;
 		return;
 	end
-	
+
 	-- don't reset clamp rect insets of tip if considering failed reset without a failed reset
 	if (onlyConsiderFailedReset) and (not currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen) then
 		return;
 	end
-	
+
 	-- reset current display params for preventing additional elements from moving off-screen
 	currentDisplayParams.modifiedOffsetsForPreventingOffScreen = nil;
 	currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen = nil;
-	
+
 	-- reset clamp rect insets of tip to restore original offsets for preventing additional elements from moving off-screen
 	tip:SetClampRectInsets(frameParams.originalLeftOffsetForPreventingOffScreen, frameParams.originalRightOffsetForPreventingOffScreen, frameParams.originalTopOffsetForPreventingOffScreen, frameParams.originalBottomOffsetForPreventingOffScreen);
 end
@@ -3197,8 +3349,9 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		-- reset clamp rect insets of tip to restore original offsets for preventing additional elements from moving off-screen
 		tt:ResetClampRectInsetsToTip(tip, true);
-	end,
+	end,	
 	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
+		
 		-- reset clamp rect insets of tip to restore original offsets for preventing additional elements from moving off-screen
 		tt:ResetClampRectInsetsToTip(tip);
 	end,
@@ -3374,11 +3527,7 @@ function tt:GetAnchorPosition(tip)
 		isUnit = (UnitExists("mouseover")) and (not UnitIsUnit("mouseover", "player")) or (mouseFocus and mouseFocus.GetAttribute and mouseFocus:GetAttribute("unit")); -- GetAttribute("unit") here is bad, as that will find things like buff frames too.
 	end
 	
-	if (not WorldFrame:IsMouseMotionEnabled()) then -- make shure that the WorldFrame can receive mouse hover events
-		WorldFrame:EnableMouseMotion(true);
-	end
-	
-	local anchorFrameName = (((mouseFocus == WorldFrame) or (WorldFrame:IsMouseMotionFocus())) and "World" or "Frame") .. (isUnit and "Unit" or "Tip"); -- checking "mouseFocus == WorldFrame" alone doesn't work in cases if there is a fullscreen frame above the world frame, e.g. from addon "OPie".
+	local anchorFrameName = (LibFroznFunctions:WorldFrameIsMouseMotionFocus() and "World" or "Frame") .. (isUnit and "Unit" or "Tip");
 	local var = "anchor" .. anchorFrameName;
 	
 	-- consider anchor override during challenge mode, during skyriding or in combat
@@ -3417,11 +3566,11 @@ function tt:GetAnchorPosition(tip)
 	local anchorType, anchorPoint = cfg[var .. "Type" .. anchorOverride], cfg[var .. "Point" .. anchorOverride];
 	
 	-- check for other anchor overrides
-	if (not tip:IsForbidden()) then
+		if (not tip:IsForbidden()) then
 		-- override anchor for (Guild & Community, addon "WIM") ChatFrame
 		if (cfg.enableAnchorOverrideCF) and (anchorFrameName == "FrameTip") and (LibFroznFunctions:ExistsInTable(tip, { GameTooltip, BattlePetTooltip, PetJournalPrimaryAbilityTooltip })) then
 			local tipOwner = ((tip == GameTooltip) and (tip:GetOwner())) or ((frameParams) and (frameParams.currentDisplayParams.defaultAnchoredParentFrame));
-			
+
 			if (tipOwner) and (LibFroznFunctions:IsFrameBackInFrameChain(tipOwner, {
 						"^ChatFrame(%d+)",
 						(LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Communities") and CommunitiesFrame.Chat.MessageFrame),
@@ -3463,7 +3612,7 @@ function tt:SetDefaultAnchorHook(tip, parent)
 	-- set current display params for anchoring
 	currentDisplayParams.defaultAnchored = true;
 	currentDisplayParams.defaultAnchoredParentFrame = parent;
-	
+
 	-- get anchor position
 	currentDisplayParams.anchorFrameName, currentDisplayParams.anchorType, currentDisplayParams.anchorPoint = self:GetAnchorPosition(tip);
 	
@@ -3589,7 +3738,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		-- set anchor to tip
 		tt:SetAnchorToTip(tip);
 	end,
-	OnTipPostSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
+	OnTipPostSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)		
 		-- refreshing anchoring of shopping tooltips after re-anchoring of tip to prevent overlapping tooltips,
 		-- because after GameTooltip_ShowCompareItem() (hook see below) has been called within TooltipDataRules.FinalizeItemTooltip(), the tooltip isn't finished yet, e.g. if hovering over monthly activities reward button.
 		-- so the tooltip may change in size after finishing the remaining TooltipDataHandler calls/callbacks and TipTac's own OnTipSetStyling to finalize the tooltip.
@@ -3635,6 +3784,21 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	end
 }, MOD_NAME .. " - Anchoring");
 
+----------------------------------------------------------------------------------------------------
+--                                        Unit Appearance                                         --
+----------------------------------------------------------------------------------------------------
+
+--[[
+	GameTooltip construction call order for unit tips
+	-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	- GameTooltip_SetDefaultAnchor()    -- called e.g. for units and mailboxes using the default anchor. won't initially be called for buffs or vendor signs.
+	- GameTooltip:OnTooltipSetUnit()    -- GetUnit() aka TooltipUtil.GetDisplayedUnit() becomes valid here
+	- GameTooltip:Show()                -- will resize the tip
+	- GameTooltip:OnShow()              -- event triggered in response to the Show() function. won't be called if tooltip of world unit isn't faded out yet and moving mouse over it again or someone else.
+	- GameTooltip:OnTooltipCleared()    -- tooltip has been cleared and is ready to show new information. doesn't mean it's hidden.
+--]]
+
+-- set unit record from tip
 function tt:SetUnitRecordFromTip(tip)
 	-- get current display parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -4150,7 +4314,31 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnConfigPreLoaded = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
 		-- consider upgrading TipTac_Config on version change (necessary if e.g. options are renamed or reused differently)
 		local versionTipTacWithConfigChanges;
-
+		
+		-- changes in config with 24.08.05:
+		--
+		-- - renamed options with "Dragonriding" to "Skyriding":
+		--   enableAnchorOverrideWorldUnitDuringDragonriding -> enableAnchorOverrideWorldUnitDuringSkyriding
+		--   anchorWorldUnitTypeDuringDragonriding           -> anchorWorldUnitTypeDuringSkyriding
+		--   anchorWorldUnitPointDuringDragonriding          -> anchorWorldUnitPointDuringSkyriding
+		--   enableAnchorOverrideWorldTipDuringDragonriding  -> enableAnchorOverrideWorldTipDuringSkyriding
+		--   anchorWorldTipTypeDuringDragonriding            -> anchorWorldTipTypeDuringSkyriding
+		--   anchorWorldTipPointDuringDragonriding           -> anchorWorldTipPointDuringSkyriding
+		--   enableAnchorOverrideFrameUnitDuringDragonriding -> enableAnchorOverrideFrameUnitDuringSkyriding
+		--   anchorFrameUnitTypeDuringDragonriding           -> anchorFrameUnitTypeDuringSkyriding
+		--   anchorFrameUnitPointDuringDragonriding          -> anchorFrameUnitPointDuringSkyriding
+		--   enableAnchorOverrideFrameTipDuringDragonriding  -> enableAnchorOverrideFrameTipDuringSkyriding
+		--   anchorFrameTipTypeDuringDragonriding            -> anchorFrameTipTypeDuringSkyriding
+		--   anchorFrameTipPointDuringDragonriding           -> anchorFrameTipPointDuringSkyriding
+		--
+		--   hideTipsDuringDragonridingWorldUnits -> hideTipsDuringSkyridingWorldUnits
+		--   hideTipsDuringDragonridingFrameUnits -> hideTipsDuringSkyridingFrameUnits
+		--   hideTipsDuringDragonridingWorldTips  -> hideTipsDuringSkyridingWorldTips
+		--   hideTipsDuringDragonridingFrameTips  -> hideTipsDuringSkyridingFrameTips
+		--   hideTipsDuringDragonridingUnitTips   -> hideTipsDuringSkyridingUnitTips
+		--   hideTipsDuringDragonridingSpellTips  -> hideTipsDuringSkyridingSpellTips
+		--   hideTipsDuringDragonridingItemTips   -> hideTipsDuringSkyridingItemTips
+		--   hideTipsDuringDragonridingActionTips -> hideTipsDuringSkyridingActionTips
 		versionTipTacWithConfigChanges = "24.08.05";
 		
 		if (not cfg.version_TipTac_Config) or (cfg.version_TipTac_Config < versionTipTacWithConfigChanges) then

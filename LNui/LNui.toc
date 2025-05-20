@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB
-## Version: v20250511
+## Version: v20250519
 
 163UI_Plugins.lua
 BattleField.lua

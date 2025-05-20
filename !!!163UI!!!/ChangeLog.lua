@@ -8,6 +8,11 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月19日更新内容][311版]：|r
+1.老农小功能集(LNui)升级到20250519
+2.多米诺动作条(Dominos)升级到11.1.5
+3.鼠标提示增强(TipTac)升级到25.05.19
+
 |cff19CCF9[2025年5月18日更新内容][310版]：|r
 1.大脚黑市(BFBlackMarket)r5
 2.大脚工匠(BFCraftsman)升级到r13

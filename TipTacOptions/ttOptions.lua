@@ -97,12 +97,13 @@ tinsert(ttOptionsGeneral, { type = "Check", var = "showMountText", label = "名�
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountSpeed", label = "速度", tip = "这将显示坐骑奔跑/飞行速度.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 210 });
 
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "nameType", label = "名称 & 状态", list = { ["名称"] = "normal", ["名称 + 头衔"] = "title", ["暴雪默认显示样式"] = "original", ["玛丽苏协议（需要配合RP插件使用）"] = "marysueprot" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "所属服务器", list = { ["|cffffa0a0不显示服务器"] = "none", ["服务器名称"] = "show", ["在第二行显示服务器名称"] = "showInNewLine", ["显示(*)替代服务器名称 "] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "所属服务器", tip = "仅对其他服务器角色有效。", list = { ["|cffffa0a0不显示服务器"] = "none", ["服务器名称"] = "show", ["在第二行显示服务器名称"] = "showInNewLine", ["显示(*)替代服务器名称 "] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "showTarget", label = "角色目标", list = { ["|cffffa0a0不显示目标"] = "none", ["显示于第一行"] = "afterName", ["显示于名称下方"] = "belowNameRealm", ["显示于单独一行"] = "last" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 
 tinsert(ttOptionsGeneral, { type = "Text", var = "targetYouText", label = "目标是你时显示", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
 
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuild", label = "角色公会", tip = "这将显示角色的公会名称.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showGuildRealm", label = "公会所属服务器", tip = "仅对其他服务器公会有效。", list = { ["|cffffa0a0不显示服务器"] = "none", ["服务器名称"] = "show", ["在第二行显示服务器名称"] = "showInNewLine", ["显示(*)替代服务器名称"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildRank", label = "角色会阶名称和级别", tip = "启用此选项后您还将看到角色所在公会的会阶名称和级别.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "guildRankFormat", label = "会阶格式", list = { ["会阶名称"] = "title", ["会阶名称 + 级别"] = "both", ["级别"] = "level" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") and factory:GetConfigValue("showGuildRank") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildMemberNote", label = "角色公会备注", tip = "启用此选项后您将看到角色在公会中的备注.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });

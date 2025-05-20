@@ -98,6 +98,7 @@ AddOn.worldBosses = {
             { encounterID = 2635, questID = 82653 }, -- Aggregation of Horrors
             { encounterID = 2636, questID = 81653 }, -- Shurrai, Atrocity of the Undersea
             { encounterID = 2637, questID = 81630 }, -- Kordac, the Dormant Protector
+            { encounterID = 2683, questID = 85088 }  -- The Gobfather
         }
     }
 }
@@ -109,6 +110,8 @@ function AddOn:RequestWarfrontInfo()
     self.isDarkshoreAvailable = darkshoreState == Enum.ContributionState.Building or darkshoreState == Enum.ContributionState.Active
 end
 
+---@param instanceIndex number
+---@return string, number, boolean, string, number, number, number @ instanceName, instanceID, locked, difficultyName, numEncounters, numCompleted, difficulty
 function AddOn:GetSavedWorldBossInfo(instanceIndex)
     local instance = self.worldBosses[instanceIndex]
     local instanceID = instance.instanceID
@@ -138,6 +141,9 @@ function AddOn:GetSavedWorldBossInfo(instanceIndex)
     return instanceName, instanceID, locked, difficultyName, numEncounters, numCompleted, difficulty
 end
 
+---@param instanceIndex number
+---@param encounterIndex number
+---@return string, boolean @ bossName, isKilled
 function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     local encounter = self.worldBosses[instanceIndex].encounters[encounterIndex]
     local bossName
@@ -150,6 +156,8 @@ function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     return bossName, isKilled
 end
 
+---@param instanceIndex number
+---@return table @ instanceLockout
 function AddOn:GetInstanceLockout(instanceIndex)
     local instanceName, _, _, instanceDifficulty, locked, extended, _, _, _, difficultyName, numEncounters, numCompleted, _, instanceID = GetSavedInstanceInfo(instanceIndex)
     if not locked and not extended then
@@ -194,6 +202,8 @@ function AddOn:GetInstanceLockout(instanceIndex)
     }
 end
 
+---@param instanceIndex number
+---@return table @ instanceLockout
 function AddOn:GetWorldBossLockout(instanceIndex)
     local instanceName, instanceID, locked, difficultyName, numEncounters, numCompleted, difficulty = self:GetSavedWorldBossInfo(instanceIndex)
     if not locked then
@@ -283,6 +293,10 @@ local function HideTooltip()
     GameTooltip:Hide()
 end
 
+---@param button Button
+---@param orderIndex number
+---@param difficulty number
+---@return Frame @ statusFrame
 function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
     local statusFrame = CreateFrame("Frame", nil, button)
     statusFrame:SetSize(38, 46)
@@ -328,6 +342,7 @@ function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
     return statusFrame
 end
 
+---@param orderIndex number
 function AddOn:UpdateStatusFramePosition(orderIndex)
     local numVisible = 0
     for difficulty = 4, 1, -1 do
@@ -339,6 +354,8 @@ function AddOn:UpdateStatusFramePosition(orderIndex)
     end
 end
 
+---@param button Button
+---@param elementData table
 function AddOn:UpdateInstanceStatusFrame(button, elementData)
     self.statusFrames = self.statusFrames or {}
     local orderIndex = button:GetOrderIndex()

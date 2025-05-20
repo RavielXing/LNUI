@@ -1,89 +1,105 @@
 U1PLUG["DragonSpeed"] = function()
+    -- 常量定义
+    local UPDATE_INTERVAL = 1.0    -- 速度更新间隔
+    local LAG_UPDATE_INTERVAL = 10 -- 延迟更新间隔
+    local WIDTH, HEIGHT = 100, 20
+    local BACKGROUND_OFFSET = -18
+    local COLOR = {
+        FAST = {0, 0.9, 1},    -- 蓝色
+        MEDIUM = {1, 1, 0},    -- 黄色
+        SLOW = {1, 0.3, 0.3},  -- 红色
+        DEFAULT = {1, 1, 1}     -- 白色
+    }
+    local FACTOR = 1  -- 8.1版本系数
 
-local _, _, home, world = GetNetStats()
-local last = 0
-local lastLag = 0
-local tick = 0
-local factor = 1 -- 8.1
-local width, height = 100, 20
+    -- 初始化变量
+    local lastUpdate = 0
+    local lastLagUpdate = 0
+    local homeLatency, worldLatency
 
-local events = { 'OnUpdate' }
+    -- 获取原始框架
+    local vigorFrame = _G.EncounterBar
+    
+    -- 创建速度显示框架
+    local speedFrame = CreateFrame("Frame", "SpeedFrame", vigorFrame)
+    speedFrame:SetSize(WIDTH, HEIGHT)
+    speedFrame:SetPoint("BOTTOM", vigorFrame, "BOTTOM", 0, -18)
+    speedFrame:SetFrameStrata("HIGH")
+    speedFrame:SetFrameLevel(10)
 
-local vigorFrame = _G["EncounterBar"]
-local speedFrame = CreateFrame("Frame", "SpeedFrame", vigorFrame)
+    -- 创建背景纹理
+    speedFrame.background = speedFrame:CreateTexture(nil, "BACKGROUND")
+    speedFrame.background:SetSize(WIDTH, HEIGHT)
+    speedFrame.background:SetPoint("CENTER", BACKGROUND_OFFSET)
+    speedFrame.background:SetTexture("Interface\\AddOns\\LNui\\bg.tga")
+    speedFrame.background:SetTexCoord(0, 0.703125, 0, 0.90625)
+    speedFrame.background:Hide()
 
-speedFrame:SetSize(width, height)
-speedFrame:SetPoint("BOTTOM", vigorFrame, "BOTTOM", 0, 0)
-speedFrame:SetFrameStrata("HIGH")
-speedFrame:SetFrameLevel(10)
+    -- 创建文本显示
+    speedFrame.text = speedFrame:CreateFontString(nil, "OVERLAY")
+    speedFrame.text:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
+    speedFrame.text:SetPoint("CENTER", BACKGROUND_OFFSET)
+    speedFrame.text:SetTextColor(COLOR.FAST[1], COLOR.FAST[2], COLOR.FAST[3])
+    speedFrame.text:SetText("")
 
-speedFrame.background = speedFrame:CreateTexture(nil, "BACKGROUND")
-speedFrame.background:SetSize(width, height)
-speedFrame.background:SetPoint("CENTER", speedFrame, "CENTER", 0, -18)
-speedFrame.background:SetTexture("Interface\\AddOns\\LNui\\bg.tga")
-speedFrame.background:SetTexCoord(0, 0.703125, 0, 0.90625)
+    -- 核心更新函数
+    local function UpdateSpeed(self, elapsed)
+        lastUpdate = lastUpdate + elapsed
+        lastLagUpdate = lastLagUpdate + elapsed
 
-speedFrame.text = speedFrame:CreateFontString(nil, "OVERLAY")
-speedFrame.text:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
-speedFrame.text:SetPoint("CENTER", speedFrame, "CENTER", 0, -18)
-speedFrame.text:SetTextColor(1, 1, 1)
-speedFrame.text:SetText("")
+        -- 每10秒更新网络延迟
+        if lastLagUpdate >= LAG_UPDATE_INTERVAL then
+            _, _, homeLatency, worldLatency = GetNetStats()
+            lastLagUpdate = 0
+        end
 
-function compute(self, elapsed)
-	last = last + elapsed
-	lastLag = lastLag + elapsed
-
-	if lastLag >= 10 then
-		_, _, home, world = GetNetStats()
-		lastLag = 0
-	end
-
-	if last >= 1 then
-		local isGliding, canGlide, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
-		if isGliding and canGlide and forwardSpeed and forwardSpeed > 1 then
-			local speed = math.floor(forwardSpeed) * factor
-			if forwardSpeed * factor > 100 * factor then
-				speed = '> ' .. (100 * factor)
-			end
-			speedFrame.text:SetText(speed .. '%')
-			if forwardSpeed * factor > 60 * factor then
-				speedFrame.text:SetTextColor(0, 0.9 , 1)
-			elseif forwardSpeed * factor > 45 * factor then
-				speedFrame.text:SetTextColor(1, 1, 0)
-			else
-				speedFrame.text:SetTextColor(1, 0.3, 0.3)
-			end
-			speedFrame.background:Show()
-		else
-			speedFrame.text:SetTextColor(1, 1, 1)
-			speedFrame.text:SetText("")
-			speedFrame.background:Hide()
-		end
-		last = 0
-	end
-end
-
-for _, event in pairs(events) do
-	speedFrame:SetScript(event, compute)
-end
-
---坐骑动画特效，作者：雨夜独行客
-do
-    local function GetFillUpFramesVisInfoData(widgetID)
-        local widgetInfo = C_UIWidgetManager.GetFillUpFramesWidgetVisualizationInfo(widgetID)
-        if widgetInfo and widgetInfo.shownState ~= Enum.WidgetShownState.Hidden then
-            if widgetID == 4460 then
-                widgetInfo.textureKit = "dragonriding_sgvigor"
-                widgetInfo.frameTextureKit = "gold" -- "dark","gold","silver","bronze"四种样式选择，替换"gold"就可以
+        -- 每秒更新速度显示
+        if lastUpdate >= UPDATE_INTERVAL then
+            local isGliding, canGlide, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
+            
+            if isGliding and canGlide and forwardSpeed and forwardSpeed > 1 then
+                local speedValue = forwardSpeed * FACTOR
+                local displaySpeed = speedValue > 100 and ("> "..100) or math.floor(speedValue)
+                
+                -- 设置颜色
+                if speedValue > 60 then
+                    speedFrame.text:SetTextColor(COLOR.FAST[1], COLOR.FAST[2], COLOR.FAST[3])
+                elseif speedValue > 45 then
+                    speedFrame.text:SetTextColor(COLOR.MEDIUM[1], COLOR.MEDIUM[2], COLOR.MEDIUM[3])
+                else
+                    speedFrame.text:SetTextColor(COLOR.SLOW[1], COLOR.SLOW[2], COLOR.SLOW[3])
+                end
+                
+                speedFrame.text:SetText(("%s%%"):format(displaySpeed))
+                speedFrame.background:Show()
+            else
+                speedFrame.text:SetText("")
+                speedFrame.background:Hide()
             end
-            return widgetInfo
+            
+            lastUpdate = 0
         end
     end
 
-    local widgetTypeInfo = UIWidgetManager:GetWidgetTypeInfo(Enum.UIWidgetVisualizationType.FillUpFrames)
-    if widgetTypeInfo then
-        widgetTypeInfo.visInfoDataFunction = GetFillUpFramesVisInfoData
-    end
-end
+    -- 注册事件
+    speedFrame:SetScript("OnUpdate", UpdateSpeed)
 
+    -- 坐骑动画特效模块
+    do
+        local function CustomWidgetVisualization(widgetID)
+            local widgetInfo = C_UIWidgetManager.GetFillUpFramesWidgetVisualizationInfo(widgetID)
+            if widgetInfo and widgetInfo.shownState ~= Enum.WidgetShownState.Hidden then
+                if widgetID == 4460 then
+                    widgetInfo.textureKit = "dragonriding_sgvigor"
+                    widgetInfo.frameTextureKit = "gold" -- 支持 dark/gold/silver/bronze
+                end
+                return widgetInfo
+            end
+        end
+
+        local widgetTypeInfo = UIWidgetManager:GetWidgetTypeInfo(Enum.UIWidgetVisualizationType.FillUpFrames)
+        if widgetTypeInfo then
+            widgetTypeInfo.visInfoDataFunction = CustomWidgetVisualization
+        end
+    end
 end
