@@ -30,6 +30,7 @@
 localization.en.lua
 localization.cn.lua
 localization.tw.lua
+
 AtalDazar\Alunza.lua
 AtalDazar\Volkaal.lua
 AtalDazar\Rezan.lua

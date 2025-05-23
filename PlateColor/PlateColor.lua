@@ -59,7 +59,7 @@ end
 ns.event("PLAYER_ENTERING_WORLD", function()
 	if PlateColorDB.disableCVarSet then ns.forbidSetCVars() return end
 	SetCVar("nameplateGlobalScale", PlateColorDB.npScale)
-	SetCVar("nameplateLargerScale", 1.1)	--精英
+	SetCVar("nameplateLargerScale", 1.2)	--精英
 	SetCVar("nameplateSelectedScale", PlateColorDB.npTargetScale)
 	SetCVar("nameplateOverlapV", PlateColorDB.npOverlapV)
 	SetCVar("nameplateOverlapH", PlateColorDB.npOverlapH)
@@ -367,7 +367,7 @@ casttarget:RegisterEvent("UNIT_SPELLCAST_NOT_INTERRUPTIBLE")
 casttarget:RegisterEvent("UNIT_SPELLCAST_START")
 casttarget:RegisterEvent("UNIT_SPELLCAST_STOP")
 casttarget:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-casttarget:SetScript("OnEvent", function(self, event)
+casttarget:SetScript("OnEvent", function(self, event,units)
 	for i, namePlate in ipairs(C_NamePlate.GetNamePlates()) do
 		local frame = namePlate.UnitFrame
 		if frame then

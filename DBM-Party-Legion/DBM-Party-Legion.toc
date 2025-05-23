@@ -31,11 +31,12 @@
 ## X-DBM-Mod-MinExpansion: 6
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
-## Version: r198
+## Version: r199
 
 localization.en.lua
 localization.cn.lua
 localization.tw.lua
+
 BlackRookHold\AmalgamSouls.lua
 BlackRookHold\Illysanna.lua
 BlackRookHold\Smashspite.lua

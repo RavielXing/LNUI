@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: 2838050
 ## DefaultState: Disabled
-## Version: 118
+## Version: 119
 ## Notes: Warlords of Draenor Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

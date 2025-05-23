@@ -8,6 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月22日更新内容][312版]：|r
+1.团队报警(DBM-Core)升级到11.1.19
+2.DBM五人副本模块(DBM-Dungeons)升级到199
+3.地图标记(HandyNotes)各模块升级到119
+4.商人界面扩展(Krowi_ExtendedVendorUI)升级到13.2
+5.源生血条增强(PlateColor)升级到20250519
+6.背包物品同步(Syndicator)升级到204
+7.战斗计时(163UI_CombatTimer)根据职业显示图标，感谢 男爵凯恩 @ NGA 提供代码参考
+8.库文件(!!!Libs)升级到20250522
+
 |cff19CCF9[2025年5月19日更新内容][311版]：|r
 1.老农小功能集(LNui)升级到20250519
 2.多米诺动作条(Dominos)升级到11.1.5

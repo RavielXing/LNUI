@@ -17,16 +17,39 @@ local CLASS_COLORS = {
     ["DEMONHUNTER"] = { r = 0.64, g = 0.19, b = 0.79 },
 }
 
+-- 职业图标坐标表
+local CLASS_ICON_COORDS = {
+    WARRIOR     = {0, 0.125, 0, 0.125},
+    MAGE        = {0.125, 0.25, 0, 0.125},
+    ROGUE       = {0.25, 0.375, 0, 0.125},
+    DRUID       = {0.375, 0.5, 0, 0.125},
+    EVOKER      = {0.5, 0.625, 0, 0.125},
+    HUNTER      = {0, 0.125, 0.125, 0.25},
+    SHAMAN      = {0.125, 0.25, 0.125, 0.25},
+    PRIEST      = {0.25, 0.375, 0.125, 0.25},
+    WARLOCK     = {0.375, 0.5, 0.125, 0.25},
+    PALADIN     = {0, 0.125, 0.25, 0.375},
+    DEATHKNIGHT = {0.125, 0.25, 0.25, 0.375},
+    MONK        = {0.25, 0.375, 0.25, 0.375},
+    DEMONHUNTER = {0.375, 0.5, 0.25, 0.375},
+}
+
 -- 获取职业颜色
 local function GetClassColor()
     local _, class = UnitClass("player")
     return CLASS_COLORS[class] or { r = 1, g = 1, b = 0 }
 end
 
+-- 获取职业图标坐标
+local function GetClassIconCoords()
+    local _, class = UnitClass("player")
+    return CLASS_ICON_COORDS[class] or CLASS_ICON_COORDS.WARRIOR
+end
+
 -- 主框架
 local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23)
 :CreateTexture():Key("bg"):ALL():SetAtlas("search-select"):up()
-:CreateFontString():Key("text"):CENTER():SetFont(ChatFontNormal:GetFont(), "19", "OUTLINE")--字体修改，原NumberFontNormal
+:CreateFontString():Key("text"):CENTER():SetFont(ChatFontNormal:GetFont(), "19", "OUTLINE")
 :SetText("0.00"):SetTextColor(1,1,0):up()
 :CreateTexture():Key("LeftFaction"):Size(20,20):SetPoint("RIGHT", U1CT.text, "LEFT", -5, 0):up()
 :CreateTexture():Key("RightFaction"):Size(20,20):SetPoint("LEFT", U1CT.text, "RIGHT", 5, 0):up()
@@ -35,45 +58,42 @@ local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23)
 :CreateAnimation("Alpha"):SetChildKey("bg"):SetDuration(0.2):SetFromAlpha(0.5):SetToAlpha(1):up()
 :up():un()
 
--- 阵营图标设置
-local faction = UnitFactionGroup("player")
-local factionTexture
-if faction == "Alliance" then
-    factionTexture = "Interface\\FriendsFrame\\PlusManz-Alliance"
-elseif faction == "Horde" then
-    factionTexture = "Interface\\FriendsFrame\\PlusManz-Horde"
-end
-
-function U1CT_SetFactionTexture()
-    if U1GetCfgValue(addon, "show_faction_icon", true) then
-        U1CT.LeftFaction:SetTexture(factionTexture)
-        U1CT.RightFaction:SetTexture(factionTexture)
-        CombatTimerEnterBanner.LeftFaction:SetTexture(factionTexture)
-        CombatTimerEnterBanner.RightFaction:SetTexture(factionTexture)
-        CombatTimerLeaveBanner.LeftFaction:SetTexture(factionTexture)
-        CombatTimerLeaveBanner.RightFaction:SetTexture(factionTexture)
+-- 职业图标设置函数
+local function U1CT_SetClassIcon()
+    local classCoords = GetClassIconCoords()
+    local texturePath = "Interface\\AddOns\\163UI_CombatTimer\\fabledrealmv2.tga"
+    
+    if U1GetCfgValue(addon, "show_class_icon", true) then
+        -- 主计时器图标
+        U1CT.LeftFaction:SetTexture(texturePath)
+        U1CT.RightFaction:SetTexture(texturePath)
+        U1CT.LeftFaction:SetTexCoord(unpack(classCoords))
+        U1CT.RightFaction:SetTexCoord(unpack(classCoords))
+        
+        -- 横幅图标
+        for _, banner in pairs({CombatTimerEnterBanner, CombatTimerLeaveBanner}) do
+            banner.LeftFaction:SetTexture(texturePath)
+            banner.RightFaction:SetTexture(texturePath)
+            banner.LeftFaction:SetTexCoord(unpack(classCoords))
+            banner.RightFaction:SetTexCoord(unpack(classCoords))
+            banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
+            banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
+        end
+        
         U1CT.LeftFaction:Show()
         U1CT.RightFaction:Show()
-        CombatTimerEnterBanner.LeftFaction:SetWidth(CombatTimerEnterBanner.LeftFaction:GetHeight())
-        CombatTimerEnterBanner.RightFaction:SetWidth(CombatTimerEnterBanner.RightFaction:GetHeight())
-        CombatTimerLeaveBanner.LeftFaction:SetWidth(CombatTimerLeaveBanner.LeftFaction:GetHeight())
-        CombatTimerLeaveBanner.RightFaction:SetWidth(CombatTimerLeaveBanner.RightFaction:GetHeight())
     else
-        U1CT.LeftFaction:SetTexture("")
-        U1CT.RightFaction:SetTexture("")
-        CombatTimerEnterBanner.LeftFaction:SetTexture("")
-        CombatTimerEnterBanner.RightFaction:SetTexture("")
-        CombatTimerLeaveBanner.LeftFaction:SetTexture("")
-        CombatTimerLeaveBanner.RightFaction:SetTexture("")
-        U1CT.LeftFaction:Hide()
-        U1CT.RightFaction:Hide()
-        CombatTimerEnterBanner.LeftFaction:SetWidth(0)
-        CombatTimerEnterBanner.RightFaction:SetWidth(0)
-        CombatTimerLeaveBanner.LeftFaction:SetWidth(0)
-        CombatTimerLeaveBanner.RightFaction:SetWidth(0)
+        -- 隐藏所有图标
+        for _, texture in pairs({U1CT.LeftFaction, U1CT.RightFaction, 
+                CombatTimerEnterBanner.LeftFaction, CombatTimerEnterBanner.RightFaction,
+                CombatTimerLeaveBanner.LeftFaction, CombatTimerLeaveBanner.RightFaction}) do
+            texture:SetTexture("")
+            texture:Hide()
+            texture:SetWidth(0)
+        end
     end
 end
-U1CT_SetFactionTexture()
+U1CT_SetClassIcon()
 
 CoreUIMakeMovable(U1CT)
 
@@ -233,9 +253,12 @@ local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_LOGIN")
 initFrame:SetScript("OnEvent", function()
     GetClassColor() -- 确保职业信息加载
-    U1CT_SetFactionTexture() -- 刷新阵营图标
+    U1CT_SetClassIcon() -- 刷新职业图标
     U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
     U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
     U1CT:RegisterEvent("ENCOUNTER_START")
     U1CT:RegisterEvent("ENCOUNTER_END")
 end)
+
+-- 兼容旧配置接口（新增部分）
+U1CT_SetFactionTexture = U1CT_SetClassIcon

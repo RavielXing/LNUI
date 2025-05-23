@@ -4,7 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-巨龍時代
 ## X-Vendor: LNui
 ## IconTexture: 4640486
-## Version: 118
+## Version: 119
 ## Notes: Dragonflight Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
