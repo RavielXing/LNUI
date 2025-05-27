@@ -83,6 +83,7 @@
     <Include file="..\..\CooldownDone\CfgCooldownDone.lua"/>
     <Include file="..\..\PatronOffers\CfgPatronOffers.lua"/>
     <Include file="..\..\TeleportAnnouncer\CfgTeleportAnnouncer.lua"/>
+    <Include file="..\..\BtWQuests\CfgBtWQuests.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

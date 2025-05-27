@@ -181,7 +181,7 @@ U1RegisterAddon("HandyNotes_WorldOfWarcraft", {
 })
 
 U1RegisterAddon("HandyNotes_WorldMapButton", {
-    title = "地图标记图标开关",
+    title = "12-地图标记图标开关",
     defaultEnable = 1,
     load = "LATER",
     desc = "地图标记图标开关",
@@ -189,7 +189,7 @@ U1RegisterAddon("HandyNotes_WorldMapButton", {
 })
 
 U1RegisterAddon("HandyNotes_MapNotes", {
-    title = "地图全笔记",
+    title = "13-地图全笔记",
     defaultEnable = 1,
     load = "LATER",
     desc = "地图全笔记",

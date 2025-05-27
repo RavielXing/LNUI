@@ -1140,6 +1140,11 @@ local function UpdateRareNamesDB(currentDbVersion)
 					eventInfo.atlasName = RSConstants.EVENT_VIGNETTE
 					RSLogger:PrintDebugMessage(string.format("Evento [%s]. Estaba marcado como un rare, Corregido!.", eventID))
 				end
+				
+				-- Also clean the names database just in case it was saved as a rare NPC
+				if (private.dbglobal.rare_names[GetLocale()][eventID]) then
+					RSNpcDB.SetNpcName(eventID, nil)
+				end
 			end
 			
 			-- Sets already found Containers as Containers if they were found as NPCs

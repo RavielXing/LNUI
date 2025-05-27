@@ -209,59 +209,141 @@ private.upgradeTrackInfo = {
     {
         itemLevel = 649,
         upgrade1 = {rank = 4, upgradeLevel = 5, maxUpgradeLevel = 8},
-        upgrade2 = {rank = 5, upgradeLevel = 1, maxUpgradeLevel = 6},
+        upgrade2 = {rank = 5, upgradeLevel = 1, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["runedCrests"]
     },
     {
         itemLevel = 652,
         upgrade1 = {rank = 4, upgradeLevel = 6, maxUpgradeLevel = 8},
-        upgrade2 = {rank = 5, upgradeLevel = 2, maxUpgradeLevel = 6},
+        upgrade2 = {rank = 5, upgradeLevel = 2, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["runedCrests"]
     },
     {
         itemLevel = 655,
         upgrade1 = {rank = 4, upgradeLevel = 7, maxUpgradeLevel = 8},
-        upgrade2 = {rank = 5, upgradeLevel = 3, maxUpgradeLevel = 6},
+        upgrade2 = {rank = 5, upgradeLevel = 3, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["runedCrests"]
     },
     {
         itemLevel = 658,
         upgrade1 = {rank = 4, upgradeLevel = 8, maxUpgradeLevel = 8},
-        upgrade2 = {rank = 5, upgradeLevel = 4, maxUpgradeLevel = 6},
+        upgrade2 = {rank = 5, upgradeLevel = 4, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["runedCrests"]
     },
     {
         itemLevel = 662,
-        upgrade1 = {rank = 5, upgradeLevel = 5, maxUpgradeLevel = 6},
-        upgrade2 = {rank = 6, upgradeLevel = 1, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 5, upgradeLevel = 5, maxUpgradeLevel = 8},
+        upgrade2 = {rank = 6, upgradeLevel = 1, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
     {
         itemLevel = 665,
-        upgrade1 = {rank = 5, upgradeLevel = 6, maxUpgradeLevel = 6},
-        upgrade2 = {rank = 6, upgradeLevel = 2, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 5, upgradeLevel = 6, maxUpgradeLevel = 8},
+        upgrade2 = {rank = 6, upgradeLevel = 2, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
     {
         itemLevel = 668,
-        upgrade1 = {rank = 6, upgradeLevel = 3, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 5, upgradeLevel = 7, maxUpgradeLevel = 8},
+        upgrade2 = {rank = 6, upgradeLevel = 3, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
     {
         itemLevel = 672,
-        upgrade1 = {rank = 6, upgradeLevel = 4, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 5, upgradeLevel = 8, maxUpgradeLevel = 8},
+        upgrade2 = {rank = 6, upgradeLevel = 4, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
     {
         itemLevel = 675,
-        upgrade1 = {rank = 6, upgradeLevel = 5, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 6, upgradeLevel = 5, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
     {
         itemLevel = 678,
-        upgrade1 = {rank = 6, upgradeLevel = 6, maxUpgradeLevel = 6},
+        upgrade1 = {rank = 6, upgradeLevel = 6, maxUpgradeLevel = 8},
         currency = valorstoneUpgradeData["gildedCrests"]
     },
+    {
+        itemLevel = 681,
+        upgrade1 = {rank = 6, upgradeLevel = 7, maxUpgradeLevel = 8},
+        currency = valorstoneUpgradeData["gildedCrests"]
+    },
+    {
+        itemLevel = 684,
+        upgrade1 = {rank = 6, upgradeLevel = 8, maxUpgradeLevel = 8},
+        currency = valorstoneUpgradeData["gildedCrests"]
+    },
+}
+
+---@type Array<BountifulDelveInfo>
+private.bountifulDelveInfo = {
+    {
+        tier = 1,
+        loot = {itemLevel = 610, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 623, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 2,
+        loot = {itemLevel = 613, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 626, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 3,
+        loot = {itemLevel = 616, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 629, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 4,
+        loot = {itemLevel = 619, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 632, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 5,
+        loot = {itemLevel = 623, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 636, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 6,
+        loot = {itemLevel = 626, upgradeTrack = L["UPGRADE_TRACK_VETERAN"]},
+        vault = {itemLevel = 642, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        currency = valorstoneUpgradeData["carvedCrests"]
+    },
+    {
+        tier = 7,
+        loot = {itemLevel = 636, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        vault = {itemLevel = 645, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 8,
+        loot = {itemLevel = 639, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        vault = {itemLevel = 649, upgradeTrack = L["UPGRADE_TRACK_HERO"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 9,
+        loot = {itemLevel = 639, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        vault = {itemLevel = 649, upgradeTrack = L["UPGRADE_TRACK_HERO"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 10,
+        loot = {itemLevel = 639, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        vault = {itemLevel = 649, upgradeTrack = L["UPGRADE_TRACK_HERO"]},
+        currency = valorstoneUpgradeData["weatheredCrests"]
+    },
+    {
+        tier = 11,
+        loot = {itemLevel = 639, upgradeTrack = L["UPGRADE_TRACK_CHAMPION"]},
+        vault = {itemLevel = 649, upgradeTrack = L["UPGRADE_TRACK_HERO"]},
+        currency = valorstoneUpgradeData["gildedCrests"]
+    }
 }
 
 ---@type Array<CraftingInfo>
@@ -2814,6 +2896,10 @@ local inventoryTypeSlotMaskOverrides = {
     ["INVTYPE_RANGEDRIGHT"] = 67117056,
 }
 
+--- Fetches all the upgrade costs for a given upgrade info
+---@param inventoryTypeSlotMask integer
+---@param upgradeInfo ItemBonusInfo
+---@return ValorstoneUpgradeCostData?
 local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
     ---@type ValorstoneUpgradeCostData
     local results = {
@@ -2841,6 +2927,9 @@ local function GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo)
     return results
 end
 
+--- Parses the given upgrade costs to generate a table for use in tooltip
+---@param upgradeCostData ValorstoneUpgradeCostData
+---@return table
 local function ParseUpgradeCost(upgradeCostData)
     local lines = {}
     local compactCostLine = {}
@@ -2906,6 +2995,12 @@ local function ParseUpgradeCost(upgradeCostData)
     return lines;
 end
 
+--- Updates the tooltip when a Valorstone item is the item in question
+---@param tooltip GameTooltip
+---@param inventoryTypeSlotMask integer
+---@param bonusId integer
+---@param bonusInfo ItemBonusInfo
+---@param itemLink string
 local function HandleValorstones(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, itemLink)
     if not bonusId or not bonusInfo then
        private.Debug(bonusId, "or Valorstones bonus info table was not found");
@@ -3080,6 +3175,15 @@ local function HandleValorstones(tooltip, inventoryTypeSlotMask, bonusId, bonusI
     end
 end
 
+--- Checks for valid bonus IDs and chains call to HandleValorstones if found
+---@diagnostic disable: unused-local
+---@param tooltip GameTooltip
+---@param itemId integer
+---@param itemLink string
+---@param currentUpgrade integer
+---@param maxUpgrade integer
+---@param bonusIds table<integer, integer>
+---@return boolean
 local function CheckValorstoneBonusIDs(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
     if private.DB.profile.DisabledIntegrations.Valorstones then
        private.Debug("Valorstones integration is disabled");

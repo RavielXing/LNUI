@@ -1,10 +1,3 @@
---@curseforge-project-slug: libdbicon-1-0@
------------------------------------------------------------------------
--- LibDBIcon-1.0
---
--- Allows addons to easily create a lightweight minimap icon as an alternative to heavier LDB displays.
---
-
 local DBICON10 = "LibDBIcon-1.0"
 local DBICON10_MINOR = 55 -- Bump on changes
 if not LibStub then error(DBICON10 .. " requires LibStub.") end

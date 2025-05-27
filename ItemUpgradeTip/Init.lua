@@ -31,7 +31,7 @@ end
 -- Preferences
 -- ----------------------------------------------------------------------------
 local metaVersion = C_AddOns.GetAddOnMetadata(AddOnFolderName, "Version")
-local isDevelopmentVersion = metaVersion == "v3.7.0"
+local isDevelopmentVersion = metaVersion == "v4.0.1"
 
 local buildVersion = isDevelopmentVersion and "Development Version" or metaVersion
 

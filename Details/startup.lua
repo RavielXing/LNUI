@@ -28,7 +28,7 @@ function Details222.StartUp.StartMeUp()
 		Details:FillUserCustomSpells()
 	end)
 
-	Details.challengeModeMapId = C_ChallengeMode and C_ChallengeMode.GetActiveChallengeMapID()
+	Details.challengeModeMapId = C_ChallengeMode and C_ChallengeMode.GetActiveChallengeMapID and C_ChallengeMode.GetActiveChallengeMapID()
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --row single click, this determines what happen when the user click on a bar
@@ -484,6 +484,7 @@ function Details222.StartUp.StartMeUp()
 			-- instance._version:SetText("Details! " .. Details.userversion .. " (core " .. Details.realversion .. ")")--lnui
 			instance._version:SetText("")--lnui
 			instance._version:SetTextColor(1, 1, 1, .95)
+			instance._version:SetPoint("bottomleft", instance.baseframe, "bottomleft", 5, 1)
 
 			if (instance.auto_switch_to_old) then
 				instance:SwitchBack()

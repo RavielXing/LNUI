@@ -8,7 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年5月22日更新内容][312版]：|r
+|cff19CCF9[2025年5月26日更新内容][314版]：|r
+1.站位提醒(GTFO)升级到5.17.2
+2.装备升級提示(ItemUpgradeTip)升级到4.0.1
+3.稀有精英探测(RareScanner)升级到11.1.5.6
+4.大米计时增强(AngryKeystones)升级到0.32.7
+5.任务指南(BtWQuests)新增，“地心之战”和“巨龙时代”任务模块
+6.伤害统计(Details)升级到20250524.13601.165
+7.进一步优化调整
+
+|cff19CCF9[2025年5月22日更新内容][312、3版]：|r
 1.团队报警(DBM-Core)升级到11.1.19
 2.DBM五人副本模块(DBM-Dungeons)升级到199
 3.地图标记(HandyNotes)各模块升级到119

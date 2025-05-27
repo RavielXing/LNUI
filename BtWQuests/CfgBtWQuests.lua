@@ -1,0 +1,13 @@
+U1RegisterAddon("BtWQuests", {
+    title = LOCALE_zhCN and "任务指南" or "任務指南",
+    tags = { TAG_MAPQUEST },
+    defaultEnable = 0,
+    load = "NORMAL",
+    minimap = "BtWQuestsMinimapButton",
+    nopic = 1,
+    icon = [[Interface\QuestFrame\UI-QuestLog-BookIcon]],
+    desc = LOCALE_zhCN and "BtwQuests插件是一款任务追溯插件，它可以根据你角色的任务进度，找到随时某个任务节点，查看任务要求，NPC地点等等。" or "BtwQuests插件是壹款任務追溯插件，它可以根據妳角色的任務進度，找到隨時某個任務節點，查看任務要求，NPC地點等等。",
+});
+
+U1RegisterAddon("BtWQuestsTheWarWithin", { title = "地心之战任务", });
+U1RegisterAddon("BtWQuestsDragonflight", { title = '巨龙时代任务', });

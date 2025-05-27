@@ -503,7 +503,7 @@ detailsFramework.TextEntryCounter = detailsFramework.TextEntryCounter or 1
 		self.MagnifyingGlassTexture = magnifyingGlassTexture
 
 		local searchFontString = self:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		searchFontString:SetText(LOCALE_zhCN and "搜索" or "搜索")--lnui
+		searchFontString:SetText("搜尋")
 		searchFontString:SetAlpha(0.3)
 		searchFontString:SetPoint("left", magnifyingGlassTexture, "right", 2, 0)
 		detailsFramework:SetFontSize(searchFontString, 10)

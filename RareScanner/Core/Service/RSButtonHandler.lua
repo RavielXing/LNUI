@@ -97,8 +97,8 @@ local function FixVignetteInfo(vignetteInfo)
 		vignetteInfo.preEvent = true
 	end
 	
-	-- Overrides name if Torghast vignette
-	if (vignetteInfo.type and vignetteInfo.type == Enum.VignetteType.Torghast) then
+	-- Overrides name if Torghast vignette and not a known event
+	if (vignetteInfo.type and vignetteInfo.type == Enum.VignetteType.Torghast and not RSUtils.Contains(RSConstants.EVENTS_WITH_NPC_VIGNETTE, entityID)) then
 		local npcName = RSNpcDB.GetNpcName(entityID)
 		if (npcName) then
 			vignetteInfo.name = npcName
@@ -423,7 +423,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 			end
 			
 			-- check just in case its an NPC
-			if (not RSNpcDB.GetNpcName(entityID)) then
+			if (not RSNpcDB.GetInternalNpcInfo(entityID)) then
 				RSEventDB.SetEventName(entityID, vignetteInfo.name)
 			end
 		end
@@ -464,9 +464,14 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 			if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
 				local npcName = RSNpcDB.GetNpcName(entityID)
 				button.name = npcName and npcName or vignetteInfo.name
+			elseif (RSConstants.IsContainerAtlas(vignetteInfo.atlasName)) then
+				local containerName = RSContainerDB.GetContainerName(entityID)
+				button.name = containerName and containerName or vignetteInfo.name
 			else
-				button.name = vignetteInfo.name
+				local eventName = RSEventDB.GetEventName(entityID)
+				button.name = eventName and eventName or vignetteInfo.name
 			end
+			
 			button.mapID = mapID
 			button.preEvent = vignetteInfo.preEvent
 			button.atlasName = vignetteInfo.atlasName

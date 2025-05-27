@@ -2072,6 +2072,80 @@ private.CONTAINER_GUIDE = {
 	["5028932346"] = {
 		[RSConstants.ENTRANCE] = { x = 0.4051, y = 0.2859 };
 	}; --First Half of Noggenfogger's Journal
+	["213364371"] = {
+		[RSConstants.ENTRANCE] = { x = 0.4595, y = 0.2900 };
+	}; --Ancient Pandaren Mining Pick
+	["214337371"] = {
+		[RSConstants.ENTRANCE] = { x = 0.6269, y = 0.2667 };
+	}; --Stash of Gems
+	["213750418"] = {
+		[RSConstants.ENTRANCE] = { x = 0.7036, y = 0.0947 };
+	}; --Saurok Stone Tablet
+	["213750376"] = {
+		[RSConstants.ENTRANCE] = { x = 0.7715, y = 0.5729 };
+	}; --Saurok Stone Tablet
+	["211993418"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5232, y = 0.8612 };
+	}; --Hozen Maturity
+	["213650376"] = {
+		[RSConstants.ENTRANCE] = { x = 0.2320, y = 0.3073 };
+	}; --Virmen Treasure Cache
+	["213649376"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.4354, y = 0.3513 };
+		[RSConstants.ENTRANCE..2] = { x = 0.4420, y = 0.3856 };
+		[RSConstants.ENTRANCE..3] = { x = 0.4329, y = 0.4114 };
+	}; --Cache of Pilfered Goods
+	["213967422"] = {
+		[RSConstants.ENTRANCE] = { x = 0.6675, y = 0.6374 };
+	}; --Blade of the Prime
+	["213970422"] = {
+		[RSConstants.ENTRANCE] = { x = 0.2577, y = 0.5425 };
+	}; --Bloodsoaked Chitin Fragment
+	["213411422"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5363, y = 0.1568 };
+	}; --Amber
+	["213956388"] = {
+		[RSConstants.ENTRANCE] = { x = 0.3286, y = 0.6166 };
+	}; --Fragment of Dread
+	["64227379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.3739, y = 0.7785 };
+	}; --Frozen Trail Packer
+	["214407379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.4813, y = 0.7301 };
+	}; --Mo-Mo's Treasure Chest
+	["213768379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5286, y = 0.7133 };
+	}; --Hozen Warrior Spear
+	["213769379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5035, y = 0.6173 };
+	}; --Hozen Treasure Cache
+	["213331379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5299, y = 0.4651 };
+	}; --Valley of the Emperors
+	["213793379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5226, y = 0.5084 };
+	}; --Rikktik's Tiny Chest
+	["213770379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5953, y = 0.5294 };
+	}; --Stolen Sprite Treasure
+	["214438379"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.6394, y = 0.4975 };
+		[RSConstants.ENTRANCE..2] = { x = 0.6321, y = 0.4189 };
+	}; --Ancient Mogu Tablet
+	["213751379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.7302, y = 0.7348 };
+	}; --Sprite's Cloth Chest
+	["213328379"] = {
+		[RSConstants.ENTRANCE] = { x = 0.7319, y = 0.9446 };
+	}; --The Defiant
+	["213328433"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.5771, y = 0.1340 };
+		[RSConstants.ENTRANCE..2] = { x = 0.5075, y = 0.3990 };
+	}; --The Defiant
+	["214325433"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.5512, y = 0.7325 };
+		[RSConstants.ENTRANCE..2] = { x = 0.5417, y = 0.7175 };
+	}; --Forgotten Lockbox
 }
 
 ---============================================================================

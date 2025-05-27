@@ -1,10 +1,3 @@
---[[
-This library contains work of Hendrick "nevcairiel" Leppkes
-https://www.wowace.com/projects/libbuttonglow-1-0
-]]
-
--- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool
-
 local MAJOR_VERSION = "LibCustomGlow-1.0"
 local MINOR_VERSION = 21
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end

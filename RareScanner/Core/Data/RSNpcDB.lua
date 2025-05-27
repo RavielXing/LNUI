@@ -754,7 +754,7 @@ function RSNpcDB.GetAllNpcNames()
 end
 
 function RSNpcDB.SetNpcName(npcID, name)
-	if (npcID and name) then
+	if (npcID) then
 		private.dbglobal.rare_names[GetLocale()][npcID] = name
 	end
 end

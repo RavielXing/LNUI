@@ -270,16 +270,16 @@ local TT_DefaultConfig = {
 	anchorFrameTipTypeDuringSkyriding = "normal",
 	anchorFrameTipPointDuringSkyriding = "BOTTOMRIGHT",
 	
-	enableAnchorOverrideWorldUnitInCombat = true,--lnui
+	enableAnchorOverrideWorldUnitInCombat = false,--lnui
 	anchorWorldUnitTypeInCombat = "normal",
 	anchorWorldUnitPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideWorldTipInCombat = true,--lnui
+	enableAnchorOverrideWorldTipInCombat = false,--lnui
 	anchorWorldTipTypeInCombat = "normal",
 	anchorWorldTipPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideFrameUnitInCombat = true,--lnui
+	enableAnchorOverrideFrameUnitInCombat = false,--lnui
 	anchorFrameUnitTypeInCombat = "normal",
 	anchorFrameUnitPointInCombat = "BOTTOMRIGHT",
-	enableAnchorOverrideFrameTipInCombat = true,--lnui
+	enableAnchorOverrideFrameTipInCombat = false,--lnui
 	anchorFrameTipTypeInCombat = "normal",
 	anchorFrameTipPointInCombat = "BOTTOMRIGHT",
 	

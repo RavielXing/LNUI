@@ -51,8 +51,8 @@ local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23)
 :CreateTexture():Key("bg"):ALL():SetAtlas("search-select"):up()
 :CreateFontString():Key("text"):CENTER():SetFont(ChatFontNormal:GetFont(), "19", "OUTLINE")
 :SetText("0.00"):SetTextColor(1,1,0):up()
-:CreateTexture():Key("LeftFaction"):Size(20,20):SetPoint("RIGHT", U1CT.text, "LEFT", -5, 0):up()
-:CreateTexture():Key("RightFaction"):Size(20,20):SetPoint("LEFT", U1CT.text, "RIGHT", 5, 0):up()
+:CreateTexture():Key("LeftFaction"):Size(22,22):SetPoint("RIGHT", U1CT.text, "LEFT", -5, 0):up()
+:CreateTexture():Key("RightFaction"):Size(22,22):SetPoint("LEFT", U1CT.text, "RIGHT", 5, 0):up()
 :CreateAnimationGroup():Key("Anim"):SetLooping("BOUNCE")
 :CreateAnimation("Scale"):SetChildKey("bg"):SetDuration(0.2):SetScaleFrom(0.8, 1):SetScaleTo(1, 1):up()
 :CreateAnimation("Alpha"):SetChildKey("bg"):SetDuration(0.2):SetFromAlpha(0.5):SetToAlpha(1):up()
@@ -69,6 +69,8 @@ local function U1CT_SetClassIcon()
         U1CT.RightFaction:SetTexture(texturePath)
         U1CT.LeftFaction:SetTexCoord(unpack(classCoords))
         U1CT.RightFaction:SetTexCoord(unpack(classCoords))
+        U1CT.LeftFaction:SetSize(22, 22)
+        U1CT.RightFaction:SetSize(22, 22)
         
         -- 横幅图标
         for _, banner in pairs({CombatTimerEnterBanner, CombatTimerLeaveBanner}) do
@@ -78,6 +80,8 @@ local function U1CT_SetClassIcon()
             banner.RightFaction:SetTexCoord(unpack(classCoords))
             banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
             banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
+            banner.LeftFaction:Show()  -- 新增：显示横幅图标
+            banner.RightFaction:Show() -- 新增：显示横幅图标
         end
         
         U1CT.LeftFaction:Show()
