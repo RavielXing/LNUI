@@ -22,7 +22,7 @@ F.CreateFS = function(parent, text, fontsize, justify, anchor, x, y)
     if anchor and x and y then
         fs:SetPoint(anchor, x, y)
     else
-        fs:SetPoint("CENTER", 0, 0)
+        fs:SetPoint("CENTER", 0, 2)
     end
     return fs
 end

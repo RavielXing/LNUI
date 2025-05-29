@@ -1278,9 +1278,9 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #changed == 1 then
-            msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"--lnui
         elseif #changed == 2 then
-            msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"--lnui
         else
             msg = "|cFFFFD100" .. changed[1] .. "|r"
 
@@ -1288,7 +1288,7 @@ function Hekili:RestoreDefaults()
                 msg = msg .. ", |cFFFFD100" .. changed[i] .. "|r"
             end
 
-            msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"
+            -- msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"--lnui
         end
 
         if msg then

@@ -40,8 +40,13 @@ function AF.ShowTooltips(widget, anchor, x, y, lines)
         AF.Tooltip:SetOwner(widget, anchor or "ANCHOR_TOP", x or 0, y or 0)
     end
 
-    local r, g, b = AF.GetColorRGB("accent")
+    local r, g, b = AF.GetColorRGB(widget.accentColor or "accent")
+
+    AF.Tooltip.accentColor = widget.accentColor -- for iconBG color
+    AF.Tooltip:SetBackdropBorderColor(r, g, b)
+
     AF.Tooltip:AddLine(lines[1], r, g, b)
+
     for i = 2, #lines do
         if type(lines[i]) == "string" then
             AF.Tooltip:AddLine(lines[i], 1, 1, 1, true)
@@ -262,7 +267,6 @@ function AF_TooltipMixin:SetupIcon(point, relativePoint, x, y)
     if not self.icon then
         local iconBG = self:CreateTexture(nil, "BORDER")
         self.iconBG = iconBG
-        iconBG:SetColorTexture(AF.GetColorRGB("accent"))
         AF.SetSize(iconBG, 35, 35)
         iconBG:Hide()
 
@@ -276,6 +280,8 @@ function AF_TooltipMixin:SetupIcon(point, relativePoint, x, y)
             self.iconBG:SetColorTexture(r, g, b)
         end)
     end
+
+    self.iconBG:SetColorTexture(AF.GetColorRGB(self.accentColor or "accent"))
 
     AF.ClearPoints(self.iconBG)
     AF.SetPoint(self.iconBG, point, self, relativePoint, x, y)
@@ -327,5 +333,7 @@ local function CreateTooltip(name)
     return tooltip
 end
 
-AF.Tooltip = CreateTooltip("AFTooltip")
-AF.Tooltip2 = CreateTooltip("AFTooltip2")
+AF.RegisterCallback("AF_LOADED", function()
+    AF.Tooltip = CreateTooltip("AFTooltip")
+    AF.Tooltip2 = CreateTooltip("AFTooltip2")
+end, "high")

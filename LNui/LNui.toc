@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB
-## Version: v20250519
+## Version: v20250527
 
 163UI_Plugins.lua
 BattleField.lua
@@ -53,7 +53,8 @@ DragonSpeed.lua
 AchievementsBackButton.lua
 countQuests.lua
 AutoLootPlus.lua
-elong.lua
+jinengyuyin.lua
 AlreadyKnown.lua
 ConvertRatings.lua
 minimapdifficulty.lua
+AddonProfilerToggle.lua

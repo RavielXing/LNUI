@@ -37,13 +37,13 @@ U1RegisterAddon("LNui", {
     },
 
 {
-    var = "elong",
-    text = LOCALE_zhCN and U1_NEW_ICON.."嗜血/英勇恶龙咆哮" or U1_NEW_ICON.."嗜血/英勇惡龍咆哮",
+    var = "jinengyuyin",
+    text = LOCALE_zhCN and U1_NEW_ICON.."嗜血等技能语音" or U1_NEW_ICON.."嗜血等技能語音",
     default = true,
     callback = function(cfg, v, loading)
         load(cfg, v, loading, nil, nil, cfg.text)
     end,
-    tip = LOCALE_zhCN and "说明`为嗜血与英勇添加恶龙咆哮音乐。" or "說明`爲嗜血與英勇添加惡龍咆哮音樂。",
+    tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
 },
 
     {
@@ -368,6 +368,16 @@ U1RegisterAddon("LNui", {
         load(cfg, v, loading, nil, nil, cfg.text)
     end,
     tip = LOCALE_zhCN and "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等" or "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等",
+},
+
+{
+    var = "AddonProfilerToggle",
+    text = LOCALE_zhCN and "关闭CPU性能分析" or "關閉CPU性能分析",
+    default = true,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
+    tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
 },
 
 })

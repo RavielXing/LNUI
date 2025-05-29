@@ -166,9 +166,9 @@ local TT_DefaultConfig = {
 	classification_trivial = "~%s",
 	classification_normal = "%s",
 	classification_elite = "+%s",
-	classification_worldboss = "%s|r (首领)",
-	classification_rare = "%s|r (稀有)",
-	classification_rareelite = "+%s|r (稀有精英)",
+	classification_worldboss = "%s|r (|cFFFF0000首领|r)",--lnui
+	classification_rare = "%s|r (|cFFFF33FF稀有|r)",--lnui
+	classification_rareelite = "+%s|r (|cFFFF33FF稀有精英|r)",--lnui
 	
 	-- fading
 	overrideFade = true,

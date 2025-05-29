@@ -49,7 +49,7 @@ end
 local function GetPrefix()
     local addon, alias = AF.GetAddon()
     if addon then
-        return AF.WrapTextInColor("[" .. (type(alias) == "string" and alias or addon) .. "]", AF.GetAccentColorName(addon))
+        return AF.WrapTextInColor("[" .. (type(alias) == "string" and alias or addon) .. "]", AF.GetAddonAccentColorName(addon))
     else
         return AF.WrapTextInColor("[AF]", "accent")
     end
@@ -81,14 +81,16 @@ function AF.Printf(msg, ...)
     AF.Print(msg:format(...))
 end
 
+local PRINT_STACK_PATTERN = "\n%[Interface/AddOns/([^/]+)/([^:]+)]:(%d+): in function"
 function AF.PrintStack()
     local stack = {}
-    for addon in strmatch(debugstack(2), PATTERN) do
-        tinsert(stack, addon)
+    for addon, file, line in strmatch(debugstack(2), PRINT_STACK_PATTERN) do
+        tinsert(stack, AF.WrapTextInColor(addon, "gray") .. ": " .. file .. " (" .. line .. ")")
     end
-    print(AF.WrapTextInColor("[AF] ", "accent") .. tconcat(stack, "\n-> "))
+    print(AF.WrapTextInColor("[CALL_STACK] ", "green") .. tconcat(stack, "\n-> "))
 end
 
 function AF.RegisterAddon(addonFolderName, alias)
     AF.REGISTERED_ADDONS[addonFolderName] = alias or true
+    AF.SetAddonAccentColor(addonFolderName, "accent") -- setup with default accent color
 end

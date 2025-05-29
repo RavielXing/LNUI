@@ -8,6 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年5月29日更新内容][315版]：|r
+1.大脚黑市(BFBlackMarket)r6
+2.大脚工匠(BFCraftsman)升级到r15
+3.老农小功能集(LNui)“嗜血等技能语音”小功能：新增血兽、能量灌注、保护祝福语音
+（感谢  |cffFF6BED抖音主播-魔兽小恶龙|r  录制语音文件）
+4.伤害统计(Details)，最新版存在与plater冲突的问题，退回上个版本
+5.背包物品同步(Syndicator)升级到205
+6.背包增强插件(Baganator)升级到692
+7.地图全笔记(HandyNotes_MapNotes)升级到2.8.8
+
 |cff19CCF9[2025年5月26日更新内容][314版]：|r
 1.站位提醒(GTFO)升级到5.17.2
 2.装备升級提示(ItemUpgradeTip)升级到4.0.1

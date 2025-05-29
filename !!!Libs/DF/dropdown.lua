@@ -415,7 +415,7 @@ function DropDownMetaFunctions:NoOption(state)
 		self:Disable()
 		self:SetAlpha(0.5)
 		self.no_options = true
-		self.label:SetText("沒有選項")
+		self.label:SetText(LOCALE_zhCN and "没有选择" or "沒有選擇")--lnui
 		self.label:SetPoint("left", self.icon, "right", 2, 0)
 		self.label:SetTextColor(1, 1, 1, 0.4)
 		self.icon:SetTexture([[Interface\CHARACTERFRAME\UI-Player-PlayTimeUnhealthy]])

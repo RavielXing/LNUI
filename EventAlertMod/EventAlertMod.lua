@@ -3330,13 +3330,13 @@ function EventAlert_GroupFrameCheck_OnEvent(self, event, ...)
 						end
 						if (SubCheck.CheckAuraExist ~= nil) then
 							fShowResult = false;
-							local sSpellName, sSpellRank = GetSpellInfo(SubCheck.CheckAuraExist);
+							local sSpellName = GetSpellInfo(SubCheck.CheckAuraExist);
 							if not sSpellName then return end
-							local sCurrSpellName, _, iStack, _, _, iExpireTime = UnitBuff(sUnitType, sSpellName, sSpellRank, sAuraFilter);
+                            local sCurrSpellName, _, iStack, _, _, iExpireTime = AuraUtil.FindAuraByName(sSpellName, sUnitType, "HELPFUL"..sAuraFilter);
 							if sCurrSpellName ~= nil then
 								fShowResult = true;
 							else
-								sCurrSpellName, _, iStack, _, _, iExpireTime = UnitDebuff(sUnitType, sSpellName, sSpellRank, sAuraFilter);
+                                sCurrSpellName, _, iStack, _, _, iExpireTime = AuraUtil.FindAuraByName(sSpellName, sUnitType, "HARMFUL"..sAuraFilter);
 								if sCurrSpellName ~= nil then
 									fShowResult = true;
 								end
@@ -3356,11 +3356,11 @@ function EventAlert_GroupFrameCheck_OnEvent(self, event, ...)
 						end
 						if (SubCheck.CheckAuraNotExist ~= nil) then
 							fShowResult = false;
-							local sSpellName, sSpellRank = GetSpellInfo(SubCheck.CheckAuraNotExist);
+							local sSpellName = GetSpellInfo(SubCheck.CheckAuraNotExist);
 							if not sSpellName then return end
-							local sCurrSpellName = UnitBuff(sUnitType, sSpellName, sSpellRank, sAuraFilter);
+                            local sCurrSpellName = AuraUtil.FindAuraByName(sSpellName, sUnitType, "HELPFUL"..sAuraFilter);
 							if sCurrSpellName == nil then
-								sCurrSpellName = UnitDebuff(sUnitType, sSpellName, sSpellRank, sAuraFilter);
+                                sCurrSpellName = AuraUtil.FindAuraByName(sSpellName, sUnitType, "HARMFUL"..sAuraFilter);
 								if sCurrSpellName == nil then
 									fShowResult = true;
 								end

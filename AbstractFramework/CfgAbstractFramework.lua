@@ -6,6 +6,11 @@ U1RegisterAddon("AbstractFramework", {
     icon = [[Interface\AddOns\AbstractFramework\Media\Icons\AF]],
     desc = LOCALE_zhCN and "大脚工匠/黑市插件。" or "大脚工匠/黑市插件。",
 
+    {
+        type = "text",
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+    },
+
 	{
 		text = "大脚工匠",
 		callback = function()
@@ -25,7 +30,7 @@ U1RegisterAddon("AbstractFramework", {
 U1RegisterAddon("BFCraftsman", {
     parent = "AbstractFramework",
     minimap = "LibDBIcon10_BFCraftsman",
-    title = LOCALE_zhCN and "勾选开启-大脚工匠" or "勾選開啓-大脚工匠",
+    title = LOCALE_zhCN and "勾选启用-大脚工匠" or "勾選啓用-大脚工匠",
     defaultEnable = 0,
     desc = LOCALE_zhCN and "大脚工匠。" or "大脚工匠。",
 })
@@ -33,7 +38,7 @@ U1RegisterAddon("BFCraftsman", {
 U1RegisterAddon("BFBlackMarket", {
     parent = "AbstractFramework",
     minimap = "LibDBIcon10_BFBlackMarket",
-    title = LOCALE_zhCN and "勾选开启-大脚黑市" or "勾選開啓-大脚黑市",
+    title = LOCALE_zhCN and "勾选启用-大脚黑市" or "勾選啓用-大脚黑市",
     defaultEnable = 0,
     desc = LOCALE_zhCN and "大脚黑市。" or "大脚黑市。",
 })

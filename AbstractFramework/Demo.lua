@@ -11,7 +11,7 @@ function AF.ShowDemo()
     --                              headered frame                             --
     -----------------------------------------------------------------------------
     local demo = AF.CreateHeaderedFrame(AF.UIParent, "AF_DEMO",
-        AF.GetIconString("AF", 16) .. AF.GetGradientText("AbstractFramework", "accent", "accent_alt")
+        AF.GetIconString("AF", 16) .. AF.GetGradientText("AbstractFramework", "blazing_tangerine", "vivid_raspberry")
         .. " " .. AF.WrapTextInColor(AF.GetAddOnVersion(AF.name) .. " Demo", "white"), 710, 500)
     -- AF.SetPoint(demo, "LEFT", 100, 0)
     demo:SetPoint("CENTER")
@@ -632,7 +632,7 @@ function AF.ShowDemo()
     b9:SetScript("OnClick", function()
         local text = AF.WrapTextInColor("NOTICE", "orange") .. "\n" .. "One day, when what has happened behind the scene could be told, developers and gamers will have a whole new level understanding of how much damage a jerk can make."
         local dialog = AF.ShowNotificationDialog(demo, text, 200, true, 3)
-        AF.ShowNormalGlow(dialog, 3, "accent")
+        AF.ShowNormalGlow(dialog, "accent", 3)
         AF.SetNotificationDialogPoint("TOPLEFT", 255, -120)
     end)
 
@@ -862,7 +862,7 @@ function AF.ShowDemo()
     -----------------------------------------------------------------------------
     --                                 calendar                                --
     -----------------------------------------------------------------------------
-    local dw = AF.CreateCalendarButton(demo, time(), 150, "TOPLEFT")
+    local dw = AF.CreateCalendarButton(demo, 150, "TOPLEFT")
     AF.SetPoint(dw, "TOPLEFT", b9, "BOTTOMLEFT", 0, -7)
     local niceDays = {}
     local colors = {"firebrick", "hotpink", "chartreuse", "vividblue"}
@@ -873,7 +873,7 @@ function AF.ShowDemo()
             niceDays[str] = {color = colors[random(1, 4)], tooltips = {"Nice Day", str}}
         end
     end
-    dw:SetMarksInfo(niceDays)
+    dw:SetMarks(niceDays)
     dw:SetOnDateChanged(function(dt)
         AF.Print(dt.year, dt.month, dt.day, dt.timestamp)
     end)

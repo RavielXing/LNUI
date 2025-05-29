@@ -11,7 +11,7 @@ U1RegisterAddon("CanIMogIt", {
     },
 	
 	{
-		type = "text",
-        text = "|cffFF2D2D启用插件后需要重新载入介面。|r",       
+	type = "text",
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",      
 	},
 });

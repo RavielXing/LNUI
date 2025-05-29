@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\AbstractFramework\Media\Icons\AF
 ## Dependencies: !!!Libs
 ## Author: enderneko
-## Version: r10
+## Version: r11
 ## DefaultState: enabled
 ## SavedVariables: AFConfig
 
