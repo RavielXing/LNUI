@@ -8,8 +8,17 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年5月29日更新内容][315版]：|r
-1.大脚黑市(BFBlackMarket)r6
+|cff19CCF9[2025年6月3日更新内容][319版]：|r
+1.稀有精英探测(RareScanner)升级到11.1.5.7
+2.WA(WeakAuras)升级到5.19.10
+3.老农小功能集(LNui)“嗜血等技能语音”语音文件优化，新增“集合石进组后提示加入的是什么副本”功能
+4.战斗计时(163UI_CombatTimer)计时器使用阵营图标，进出战斗使用职业图标
+5.新一批粉丝榜新增完毕，同步删除重复申请者，新增抖音主播专属图标
+6.装备装等观察(ItemInfoOverlay)升级到2.3.10
+7.地图全笔记(HandyNotes_MapNotes)升级到2.8.9
+
+|cff19CCF9[2025年5月31日更新内容][315-8版]：|r
+1.大脚黑市(BFBlackMarket)升级到r7
 2.大脚工匠(BFCraftsman)升级到r15
 3.老农小功能集(LNui)“嗜血等技能语音”小功能：新增血兽、能量灌注、保护祝福语音
 （感谢  |cffFF6BED抖音主播-魔兽小恶龙|r  录制语音文件）
@@ -17,6 +26,10 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA
 5.背包物品同步(Syndicator)升级到205
 6.背包增强插件(Baganator)升级到692
 7.地图全笔记(HandyNotes_MapNotes)升级到2.8.8
+8.团队报警(DBM-Core)升级到11.1.20
+9.缓解卡动作条(TalentTreeTweaks)升级到1.12.40
+10.技能CD就绪(CooldownDone)升级到1.4.3
+（支持4种语音：1.技能名。2.自定义文字。3.游戏自带声音文件ID。4.自定义文件路径。）
 
 |cff19CCF9[2025年5月26日更新内容][314版]：|r
 1.站位提醒(GTFO)升级到5.17.2

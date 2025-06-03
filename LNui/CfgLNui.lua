@@ -210,6 +210,17 @@ U1RegisterAddon("LNui", {
 },
 
 {
+    var = "LFGInviteAnnouncer",
+    text = LOCALE_zhCN and "提示加入什么副本" or "提示加入什麽副本",
+    default = true,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
+    tip = LOCALE_zhCN and "说明`集合石进组后提示你加入的是什么副本&活动。" or "说明`集合石進組後提示妳加入的是什麽副本&活動。",
+},
+
+
+{
     var = "AutoLootPlus",
     text = LOCALE_zhCN and "超快自动拾取" or "超快自動拾取",
     default = false,

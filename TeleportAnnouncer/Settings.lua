@@ -37,7 +37,7 @@ function TeleportAnnouncer:prepareDBAndSettings()
                 name = L["OnlyKeystoneName"],
                 tooltip = L["OnlyKeystoneTooltip"],
                 key = "OnlyKeystone",
-                default = false
+                default = true--lnui
             },
             {
                 controlType = CONTROL_TYPE.CHECKBOX,

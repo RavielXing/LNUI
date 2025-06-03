@@ -1,4 +1,48 @@
+--[=[ BuffTrigger2.lua
+This file contains the "aura2" trigger for buffs and debuffs. It has replaced the older Bufftrigger 1, which is now gone.
 
+It registers the BuffTrigger table for the trigger type "aura2" and has the following API:
+
+Add(data)
+Adds an aura, setting up internal data structures for all buff triggers.
+
+LoadDisplays(id)
+Loads the aura ids, enabling all buff triggers in the aura.
+
+UnloadDisplays(id)
+Unloads the aura ids, disabling all buff triggers in the aura.
+
+UnloadAll()
+Unloads all auras, disabling all buff triggers.
+
+Delete(id)
+Removes all data for aura id.
+
+Rename(oldid, newid)
+Updates all data for aura oldid to use newid.
+
+Modernize(data)
+Updates all buff triggers in data.
+
+#####################################################
+# Helper functions mainly for the WeakAuras Options #
+#####################################################
+
+GetOverlayInfo(data, triggernum)
+Returns a table containing all overlays. Currently there aren't any
+
+CanHaveTooltip(data, triggernum)
+Returns the type of tooltip to show for the trigger.
+
+GetNameAndIcon(data, triggernum)
+Returns the name and icon to show in the options.
+
+GetAdditionalProperties(data, triggernum)
+Returns the tooltip text for additional properties.
+
+GetTriggerConditions(data, triggernum)
+Returns the potential conditions for a trigger
+]=]--
 if not WeakAuras.IsLibsOK() then return end
 ---@type string
 local AddonName = ...
@@ -100,6 +144,10 @@ local matchDataChanged = {}
 local nameplateExists = {}
 local unitVisible = {}
 
+-- Returns whether a unit id exists. If it exists, the GUID is returned
+-- Otherwise false
+-- Work around a issue where UnitExists returns true for nameplates even
+-- if the nameplate doesn't exist anymore
 local function UnitExistsFixed(unit)
   if #unit > 9 and unit:sub(1, 9) == "nameplate" then
     return nameplateExists[unit] or false
@@ -259,7 +307,9 @@ end
 
 local TooltipHelper
 if newAPI then
-
+  ---@class TooltipHelper
+  ---@field count number
+  ---@field tracks table<string, table<fun(data: any), any>>
   TooltipHelper = {
     count = 0,
     frame = CreateFrame("Frame"),
@@ -381,6 +431,10 @@ local function UpdateToolTipDataInMatchData(matchData, time)
   return changed
 end
 
+--- Compares two arrays (shallow)
+---@param t1 any[]?
+---@param t2 any[]?
+---@return boolean
 local function ArrayCompare(t1, t2)
   if t1 == nil then
     return t2 == nil
@@ -2701,7 +2755,6 @@ end
 --- Removes all data for an aura id
 --- @param id number
 function BuffTrigger.Delete(id)
-  BuffTrigger.UnloadDisplays({[id] = true})
   triggerInfos[id] = nil
 end
 
@@ -3069,7 +3122,7 @@ function BuffTrigger.Add(data)
       local remFunc
       if trigger.unit ~= "multi" and CanHaveMatchCheck(trigger) and trigger.useRem then
         local remFuncStr = Private.function_strings.count:format(trigger.remOperator or ">=", tonumber(trigger.rem) or 0)
-        remFunc = Private.LoadFunction(remFuncStr)
+        remFunc = Private.LoadFunction(remFuncStr, id)
       end
 
       local names
@@ -3099,14 +3152,14 @@ function BuffTrigger.Add(data)
         else
           group_countFuncStr = Private.function_strings.count:format(">", 0)
         end
-        groupCountFunc = Private.LoadFunction(group_countFuncStr)
+        groupCountFunc = Private.LoadFunction(group_countFuncStr, id)
       end
 
       local matchCountFunc
       if HasMatchCount(trigger) and trigger.match_countOperator and trigger.match_count and tonumber(trigger.match_count) then
         local count = tonumber(trigger.match_count)
         local match_countFuncStr = Private.function_strings.count:format(trigger.match_countOperator, count)
-        matchCountFunc = Private.LoadFunction(match_countFuncStr)
+        matchCountFunc = Private.LoadFunction(match_countFuncStr, id)
       elseif IsGroupTrigger(trigger) then
         if trigger.showClones and not trigger.combinePerUnit then
           matchCountFunc = GreaterEqualOne
@@ -3124,7 +3177,7 @@ function BuffTrigger.Add(data)
          and tonumber(trigger.matchPerUnit_count) and trigger.matchPerUnit_countOperator then
         local count = tonumber(trigger.matchPerUnit_count)
         local match_countFuncStr = Private.function_strings.count:format(trigger.matchPerUnit_countOperator, count)
-        matchPerUnitCountFunc = Private.LoadFunction(match_countFuncStr)
+        matchPerUnitCountFunc = Private.LoadFunction(match_countFuncStr, id)
       end
 
       local groupTrigger = trigger.unit == "group" or trigger.unit == "raid" or trigger.unit == "party"

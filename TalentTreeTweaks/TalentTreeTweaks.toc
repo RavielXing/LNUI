@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Author: Numy
 ## Notes: Various improvements and addition to the Dragonflight talent tree UI
-## Version: v1.12.39
+## Version: v1.12.40
 ## X-Curse-Project-ID: 678792
 ## SavedVariables: TalentTreeTweaksDB
 ## OptionalDeps: TalentTreeViewer_Loader

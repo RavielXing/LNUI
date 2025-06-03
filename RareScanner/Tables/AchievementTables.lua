@@ -30,7 +30,7 @@ private.ACHIEVEMENT_ZONE_IDS = {
 	[116] = { 2257 }; --Grizzly hills (WOLK)
 	[554] = { 8714 }; --Timeless isle (Pandaria)
 	[555] = { 8714 }; --Cavern of lost spirits (Pandaria)
-	[504] = { 8103 }; --Isle of thunder (Pandaria)
+	[504] = { 8103, 8049, 8050, 8051 }; --Isle of thunder (Pandaria)
 	[505] = { 8103 }; --Lightning vein mine (Pandaria)
 	[371] = { 7439, 7284, 7997, 6850, 6858, 7230, 6754, 6716, 6855, 6846 }; --The jade forest (Pandaria)
 	[379] = { 7439, 7284, 7997, 6850, 6858, 7230, 6754, 6855, 6855, 6846, 6847 }; --Kun lai summit (Pandaria)
@@ -92,7 +92,7 @@ private.ACHIEVEMENT_ZONE_IDS = {
 }
 
 private.ACHIEVEMENT_WITH_CRITERIA = { 
-	40504, 40628, 40762, 40629, 40473, 40542, 41588, 6850, 6858, 7230, 6754, 6716, 6855, 6846, 6856, 6847, 6857
+	40504, 40628, 40762, 40629, 40473, 40542, 41588, 6850, 6858, 7230, 6754, 6716, 6855, 6846, 6856, 6847, 6857, 8049, 8050, 8051
 }
 
 private.ACHIEVEMENT_SPELL_IDS = {
@@ -217,4 +217,7 @@ private.ACHIEVEMENT_TARGET_IDS = {
 	[6856] = { 213459, 213461, 213460, 215765 }; --Ballad of Liu Lang
 	[6847] = { 213417, 215798, 213418, 213420 }; --The Song of the Yaungol
 	[6857] = { 213409, 213411, 213410, 213412 }; --Heart of the Mantid Swarm
+	[8049] = { 218427, 218429, 218428, 218430 }; --The Zandalari Prophecy
+	[8050] = { 218431, 218433, 218432, 218434 }; --Rumbles of Thunder
+	[8051] = { 218435, 218437, 218436, 218438 }; --Gods and Monsters
 }

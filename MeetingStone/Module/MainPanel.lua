@@ -31,7 +31,7 @@ function MainPanel:OnInitialize()
     local icon = self:CreateTexture(nil, 'OVERLAY')
     icon:SetTexture(ADDON_LOGO)
     icon:SetSize(15, 15) -- 设置显示大小，lnui
-    icon:SetPoint('TOPLEFT', self, 'TOPLEFT', 355, -5)-- 设置显示位置，lnui
+    icon:SetPoint('TOPLEFT', self, 'TOPLEFT', 335, -5)-- 设置显示位置，lnui
 
     --self:RegisterEvent("PLAYER_REGEN_DISABLED");
     local scale = Profile:GetSetting('uiscale')

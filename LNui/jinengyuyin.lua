@@ -24,7 +24,7 @@ U1PLUG["jinengyuyin"] = function()
             -- 血兽检测
             if eventType == "SPELL_SUMMON" then
                 if spellID == 434237 and (sourceGUID == UnitGUID("player") or sourceGUID == UnitGUID("pet")) then
-                    PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\xuesou.mp3", "Master")
+                    PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\xueshou.mp3", "Master")
                 end
             
             -- BUFF生效检测

@@ -1590,4 +1590,16 @@ private.CONTAINER_INFO = {
 	[213334] = { zoneID = 390, artID = { 402 }, x = 4025, y = 7748, overlay = { "4025-7748" }, reset = false, minieventID = 31, criteria = 4 }; --The Thunder King
 	[213414] = { zoneID = 390, artID = { 402 }, x = 5291, y = 6872, overlay = { "5291-6872" }, reset = false, minieventID = 29, criteria = 2 }; --Always Remember
 	[213456] = { zoneID = 390, artID = { 402 }, x = 6770, y = 4429, overlay = { "6770-4429" }, reset = false, minieventID = 33, criteria = 8 }; --The Emperor's Burden - Part 8
+	[218427] = { zoneID = 504, artID = { 521 }, x = 3530, y = 7020, overlay = { "3530-7020" }, reset = false, minieventID = 38, criteria = 1 }; --Coming of Age
+	[218428] = { zoneID = 504, artID = { 521 }, x = 6602, y = 4462, overlay = { "6602-4462" }, reset = false, minieventID = 38, criteria = 2 }; --For Council and King
+	[218429] = { zoneID = 504, artID = { 521 }, x = 3630, y = 7035, overlay = { "3630-7035" }, reset = false, minieventID = 38, criteria = 3 }; --Shadows of the Loa
+	[218430] = { zoneID = 504, artID = { 521 }, x = 5265, y = 4138, overlay = { "5265-4138" }, reset = false, minieventID = 38, criteria = 4 }; --The Dark Prophet Zul
+	[218431] = { zoneID = 504, artID = { 521 }, x = 4018, y = 4075, overlay = { "4018-4075" }, reset = false, minieventID = 39, criteria = 1 }; --Lei Shen
+	[218432] = { zoneID = 504, artID = { 521 }, x = 4707, y = 5991, overlay = { "4707-5991" }, reset = false, minieventID = 39, criteria = 2 }; --The Sacred Mount
+	[218433] = { zoneID = 504, artID = { 521 }, x = 3489, y = 6559, overlay = { "3489-6559" }, reset = false, minieventID = 39, criteria = 3 }; --Unity at a Price
+	[218434] = { zoneID = 504, artID = { 521 }, x = 6075, y = 6878, overlay = { "6075-6878" }, reset = false, minieventID = 39, criteria = 4 }; --The Pandaren Problem
+	[218435] = { zoneID = 504, artID = { 521 }, x = 3583, y = 5471, overlay = { "3583-5471" }, reset = false, minieventID = 40, criteria = 1 }; --Agents of Order
+	[218436] = { zoneID = 504, artID = { 521 }, x = 5929, y = 2626, overlay = { "5929-2626" }, reset = false, minieventID = 40, criteria = 2 }; --Shadow, Storm, and Stone
+	[218437] = { zoneID = 504, artID = { 521 }, x = 4992, y = 2035, overlay = { "4992-2035" }, reset = false, minieventID = 40, criteria = 3 }; --The Curse and the Silence
+	[218438] = { zoneID = 504, artID = { 521 }, x = 6253, y = 3772, overlay = { "6253-3772" }, reset = false, minieventID = 40, criteria = 4 }; --Age of a Hundred Kings
 }

@@ -34,6 +34,12 @@ local CLASS_ICON_COORDS = {
     DEMONHUNTER = {0.375, 0.5, 0.25, 0.375},
 }
 
+-- 阵营图标路径
+local FACTION_ICONS = {
+    Alliance = "Interface\\FriendsFrame\\PlusManz-Alliance",
+    Horde = "Interface\\FriendsFrame\\PlusManz-Horde"
+}
+
 -- 获取职业颜色
 local function GetClassColor()
     local _, class = UnitClass("player")
@@ -44,6 +50,12 @@ end
 local function GetClassIconCoords()
     local _, class = UnitClass("player")
     return CLASS_ICON_COORDS[class] or CLASS_ICON_COORDS.WARRIOR
+end
+
+-- 获取玩家阵营
+local function GetPlayerFaction()
+    local faction = UnitFactionGroup("player")
+    return faction or "Alliance" -- 默认联盟
 end
 
 -- 主框架
@@ -62,17 +74,31 @@ local U1CT = WW:Frame("U1CT", UIParent):Size(130, 27):TOP(0, -23)
 local function U1CT_SetClassIcon()
     local classCoords = GetClassIconCoords()
     local texturePath = "Interface\\AddOns\\163UI_CombatTimer\\fabledrealmv2.tga"
+    local showClassIcon = U1GetCfgValue(addon, "show_class_icon", true)
     
-    if U1GetCfgValue(addon, "show_class_icon", true) then
-        -- 主计时器图标
-        U1CT.LeftFaction:SetTexture(texturePath)
-        U1CT.RightFaction:SetTexture(texturePath)
-        U1CT.LeftFaction:SetTexCoord(unpack(classCoords))
-        U1CT.RightFaction:SetTexCoord(unpack(classCoords))
+    -- 获取玩家阵营
+    local faction = GetPlayerFaction()
+    
+    -- 主计时器图标设置（使用阵营图标）
+    if showClassIcon then
+        local factionIcon = FACTION_ICONS[faction] or FACTION_ICONS.Alliance
+        U1CT.LeftFaction:SetTexture(factionIcon)
+        U1CT.RightFaction:SetTexture(factionIcon)
+        U1CT.LeftFaction:SetTexCoord(0, 1, 0, 1) -- 完整图标
+        U1CT.RightFaction:SetTexCoord(0, 1, 0, 1) -- 完整图标
         U1CT.LeftFaction:SetSize(22, 22)
         U1CT.RightFaction:SetSize(22, 22)
-        
-        -- 横幅图标
+        U1CT.LeftFaction:Show()
+        U1CT.RightFaction:Show()
+    else
+        U1CT.LeftFaction:SetTexture("")
+        U1CT.RightFaction:SetTexture("")
+        U1CT.LeftFaction:Hide()
+        U1CT.RightFaction:Hide()
+    end
+    
+    -- 横幅图标设置（使用职业图标）
+    if showClassIcon then
         for _, banner in pairs({CombatTimerEnterBanner, CombatTimerLeaveBanner}) do
             banner.LeftFaction:SetTexture(texturePath)
             banner.RightFaction:SetTexture(texturePath)
@@ -80,20 +106,17 @@ local function U1CT_SetClassIcon()
             banner.RightFaction:SetTexCoord(unpack(classCoords))
             banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
             banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
-            banner.LeftFaction:Show()  -- 新增：显示横幅图标
-            banner.RightFaction:Show() -- 新增：显示横幅图标
+            banner.LeftFaction:Show()
+            banner.RightFaction:Show()
         end
-        
-        U1CT.LeftFaction:Show()
-        U1CT.RightFaction:Show()
     else
-        -- 隐藏所有图标
-        for _, texture in pairs({U1CT.LeftFaction, U1CT.RightFaction, 
-                CombatTimerEnterBanner.LeftFaction, CombatTimerEnterBanner.RightFaction,
-                CombatTimerLeaveBanner.LeftFaction, CombatTimerLeaveBanner.RightFaction}) do
-            texture:SetTexture("")
-            texture:Hide()
-            texture:SetWidth(0)
+        for _, banner in pairs({CombatTimerEnterBanner, CombatTimerLeaveBanner}) do
+            banner.LeftFaction:SetTexture("")
+            banner.RightFaction:SetTexture("")
+            banner.LeftFaction:Hide()
+            banner.RightFaction:Hide()
+            banner.LeftFaction:SetWidth(0)
+            banner.RightFaction:SetWidth(0)
         end
     end
 end

@@ -759,7 +759,7 @@ function tpm:updateHearthstone()
 		end)
 	else
 		if C_Item.GetItemCount(6948) == 0 then
-			print(APPEND .. L["No Hearthtone In Bags"])
+			-- print(APPEND .. L["No Hearthtone In Bags"])--lnui
 			hearthstoneButton:Hide()
 			return
 		end
@@ -837,7 +837,7 @@ local function createAnchors()
 		end
 
 		if not known and teleport.hearthstone then -- Player has no HS in bags and not set a custom TP.
-			print(APPEND .. L["No Hearthtone In Bags"])
+			-- print(APPEND .. L["No Hearthtone In Bags"])--lnui
 		end
 
 		-- Create Stuff
@@ -910,7 +910,7 @@ end
 SLASH_TPMENU1 = "/tpm"
 SLASH_TPMENU2 = "/tpmenu"
 SlashCmdList["TPMENU"] = function(msg)
-	print(APPEND .. L["Opening Options Menu"])
+	-- print(APPEND .. L["Opening Options Menu"])--lnui
 	Settings.OpenToCategory(tpm:GetOptionsCategory())
 end
 --------------------------------------

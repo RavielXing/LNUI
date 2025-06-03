@@ -2146,6 +2146,12 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.ENTRANCE..1] = { x = 0.5512, y = 0.7325 };
 		[RSConstants.ENTRANCE..2] = { x = 0.5417, y = 0.7175 };
 	}; --Forgotten Lockbox
+	["218436504"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5864, y = 0.3076 };
+	}; --Shadow, Storm, and Stone
+	["218437504"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5441, y = 0.2888 };
+	}; --The Curse and the Silence
 }
 
 ---============================================================================

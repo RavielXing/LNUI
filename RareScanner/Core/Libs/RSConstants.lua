@@ -117,6 +117,9 @@ RSConstants.PANDARIA_FISH_TALES_MINIEVENT = 34
 RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT = 35
 RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT = 36
 RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT = 37
+RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT = 38
+RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT = 39
+RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT = 40
 
 -- Minievents that will have an option to filter/unfilter the icons from the worldmap
 RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
@@ -158,6 +161,9 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT] = { active = true, containers = true, mapIDs = { 376, 418 }, atlas = "PathofAscension-32x32", text = AL["MAP_MENU_SHOW_BALLAD_LIU_LANG_CONTAINERS"] };
 	[RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT] = { active = true, containers = true, mapIDs = { 379, 388 }, atlas = "dragon-rostrum", text = AL["MAP_MENU_SHOW_SONG_YAUNGOL_CONTAINERS"] };
 	[RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT] = { active = true, containers = true, mapIDs = { 422 }, atlas = "nazjatar-nagaevent", text = AL["MAP_MENU_SHOW_HEART_MANTID_SWARM_CONTAINERS"] };
+	[RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_ZANDALARI_PROFECY_CONTAINERS"] };
+	[RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Class", text = AL["MAP_MENU_SHOW_RUMBLES_THUNDER_CONTAINERS"] };
+	[RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Vehicle-Mogu", text = AL["MAP_MENU_SHOW_GODS_MONSTERS_CONTAINERS"] };
 }
 
 ---============================================================================

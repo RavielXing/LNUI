@@ -1317,4 +1317,16 @@ private.CONTAINER_LOOT = {
 	[213414] = {}; --Always Remember
 	[213416] = {}; --Together, We Are Strong
 	[213456] = {}; --The Emperor's Burden - Part 8
+	[218427] = {}; --Coming of Age
+	[218428] = {}; --For Council and King
+	[218429] = {}; --Shadows of the Loa
+	[218430] = {}; --The Dark Prophet Zul
+	[218431] = {}; --Lei Shen
+	[218432] = {}; --The Sacred Mount
+	[218433] = {}; --Unity at a Price
+	[218434] = {}; --The Pandaren Problem
+	[218435] = {}; --Agents of Order
+	[218436] = {}; --Shadow, Storm, and Stone
+	[218437] = {}; --The Curse and the Silence
+	[218438] = {}; --Age of a Hundred Kings
 }
