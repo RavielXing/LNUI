@@ -8,6 +8,13 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年6月4日更新内容][320版]：|r
+1.控制技能提示(BigDebuffs)升级到48
+2.地图全笔记(HandyNotes_MapNotes)升级到2.9.0
+3.装备比较评分(Pawn)升级到2.10.14
+4.技能CD就绪(CooldownDone)升级到1.4.4
+5.背包增强插件(Baganator)升级到694
+
 |cff19CCF9[2025年6月3日更新内容][319版]：|r
 1.稀有精英探测(RareScanner)升级到11.1.5.7
 2.WA(WeakAuras)升级到5.19.10

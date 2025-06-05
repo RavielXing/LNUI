@@ -367,7 +367,7 @@ addon.Spells = {
     [132578] = { type = BUFF_DEFENSIVE }, -- Invoke Niuzao, the Black Ox
     [353319] = { type = IMMUNITY_SPELL }, -- Peaceweaver
     [456499] = { type = IMMUNITY }, -- Absolute Serenity
-    [432180] = { type = BUFF_DEFENSIVE }, -- Dance of the Wind
+    -- [432180] = { type = BUFF_DEFENSIVE }, -- Dance of the Wind
 
     -- Paladin
 

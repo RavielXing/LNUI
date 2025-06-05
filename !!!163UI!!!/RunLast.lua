@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20250501" and now <= "20250506" then
+        if now >= "20250604" and now <= "20250607" then
             local greetings = {
-                {"牛马们，五一劳动节快乐，离上班还有5天。"}, {"今天五月二日了，离上班还有4天。"}, {"休息的时间总是过的飞快，五月三日了，离上班还有3天。"}, {"啥都不想说了，离上班还有2天。"}, {"好吧，明天就要上班了，难过！"}, {"上班快乐吗？本周只要上班4天哦。"}
+                {"即日起，老农整合包后续更新不会在NGA发布。网易DD、新手盒子、黑盒工坊、大脚以及粉丝QQ群，为发布渠道。插件问题解答只在粉丝QQ群。望周知。"}, {"即日起，老农整合包后续更新不会在NGA发布。网易DD、新手盒子、黑盒工坊、大脚以及粉丝QQ群，为发布渠道。插件问题解答只在粉丝QQ群。望周知。"}, {"即日起，老农整合包后续更新不会在NGA发布。网易DD、新手盒子、黑盒工坊、大脚以及粉丝QQ群，为发布渠道。插件问题解答只在粉丝QQ群。望周知。"}, {"即日起，老农整合包后续更新不会在NGA发布。网易DD、新手盒子、黑盒工坊、大脚以及粉丝QQ群，为发布渠道。插件问题解答只在粉丝QQ群。望周知。"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20250501 + 1
+                local day = tonumber(now) - 20250604 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

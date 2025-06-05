@@ -1,11 +1,11 @@
-## Interface: 110105
+﻿## Interface: 110105
 ## Title:|cff19CCF9[LNui][物品]|r Pawn
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 装备比较评分
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備比較評分
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Pawn\Textures\PawnLogo
 ## Dependencies: !!!Libs
-## Version: 2.10.13
+## Version: 2.10.14
 ## Notes: Pawn helps you compare items and find upgrades.
 ## OptionalDependencies: Ace3, ArkInventoryRules, AtlasLoot, EQCompare, EquipCompare, LinkWrangler, MobInfo2, MultiTips, Outfitter
 ## SavedVariables: PawnCommon
@@ -18,13 +18,6 @@ VgerCore\VgerCore.lua
 
 Core.lua
 Localization.lua
-Localization.deDE.lua
-Localization.es.lua
-Localization.frFR.lua
-Localization.itIT.lua
-Localization.koKR.lua
-Localization.ptBR.lua
-Localization.ruRU.lua
 Localization.zhCN.lua
 Localization.zhTW.lua
 UIStrings.lua
