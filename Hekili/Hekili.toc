@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\Hekili\Textures\LOGO-ORANGE
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: v11.1.5-1.0.7
+## Version: v11.1.5-1.0.8
 ## Author: Hekili
 ## Notes: Priority helper based on SimulationCraft action lists.
 ## Notes-zhCN: 基于 SimulationCraft 动作列表的输出技能助手。

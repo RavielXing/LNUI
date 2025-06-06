@@ -37,8 +37,18 @@ U1RegisterAddon("LNui", {
     },
 
 {
+    var = "VersionChecker",
+    text = LOCALE_zhCN and U1_NEW_ICON.."有新版整合包更新通报" or U1_NEW_ICON.."有新版整合包更新通報",
+    default = true,
+    callback = function(cfg, v, loading)
+        load(cfg, v, loading, nil, nil, cfg.text)
+    end,
+    tip = LOCALE_zhCN and "说明`当老农整合包有新版更新时，在聊天框中提示。" or "說明`當老農整合包有新版更新時，在聊天框中提示。",
+},
+
+{
     var = "jinengyuyin",
-    text = LOCALE_zhCN and U1_NEW_ICON.."嗜血等技能语音" or U1_NEW_ICON.."嗜血等技能語音",
+    text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
     default = true,
     callback = function(cfg, v, loading)
         load(cfg, v, loading, nil, nil, cfg.text)

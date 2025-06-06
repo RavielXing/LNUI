@@ -8,6 +8,14 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年6月6日更新内容][321版]：|r
+1.老农小功能集(LNui)新增有新版整合包更新通报功能
+2.Hekili输出助手(Hekili)升级到11.1.5-1.0.8
+3.装备装等观察(ItemInfoOverlay)升级到2.3.11
+4.背包物品同步(Syndicator)升级到206
+5.背包增强插件(Baganator)升级到695
+6.地图全笔记(HandyNotes_MapNotes)升级到2.9.1
+
 |cff19CCF9[2025年6月4日更新内容][320版]：|r
 1.控制技能提示(BigDebuffs)升级到48
 2.地图全笔记(HandyNotes_MapNotes)升级到2.9.0

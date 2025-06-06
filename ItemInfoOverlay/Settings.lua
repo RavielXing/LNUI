@@ -690,7 +690,7 @@ local settings = {
                     name = L["equipmentSummary.statIcon.title"],
                     tooltip = L["equipmentSummary.statIcon.tooltip"],
                     key = "equipmentSummary.statIcon.enable",
-                    default = true,
+                    default = false,--lnui
                     onValueChanged = function(value)
                         IIOEquipmentSummaryPlayerFrame:UpdateAppearance()
                         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
