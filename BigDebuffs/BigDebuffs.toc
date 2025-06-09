@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
 ## Notes: Increases the debuff size of crowd control effects on the Blizzard raid frames
-## Version: v48
+## Version: v49
 ## Author: Jordon
 ## SavedVariables: BigDebuffsDB
 ## X-Curse-Project-ID: 82697

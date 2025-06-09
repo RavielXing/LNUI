@@ -1044,10 +1044,7 @@ local function RefreshDatabaseData(previousDbVersion)
 			end
 		)
 		table.insert(routines, fixCustomNpcs)
-	end
-	
-	-- Fix X offset introduced in 11.1 in Ringing Deeps
-	
+	end	
 	
 	-- Launches a forced vignette scan
 	local firstScanRoutine = RSRoutines.LoopRoutineNew()
@@ -1085,7 +1082,7 @@ local function RefreshDatabaseData(previousDbVersion)
 			end
 		)
 		table.insert(routines, fixOffsetXRingingDeepsRoutine)
-	end
+	end	
 		
 	-- Launch all the routines in order
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
@@ -1108,6 +1105,11 @@ local function RefreshDatabaseData(previousDbVersion)
 	
 	-- Clear previous overlay if active when closed the game
 	RSGeneralDB.RemoveAllOverlayActive()
+	
+	-- Updates dragon_glyphs_collected database to global
+	if (private.dbchar.dragon_glyphs_collected) then
+		private.dbchar.dragon_glyphs_collected = nil
+	end
 end
 
 local function UpdateRareNamesDB(currentDbVersion)

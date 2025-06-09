@@ -2,12 +2,14 @@
 
 local addonName = "VersionChecker"
 local VC = CreateFrame("Frame")
-local prefix = "VC_VER"
-local version = 321
+local prefix = "LNui_Version"
+local version = 323
 local minVersion = 1.0
 
 -- 存储数据库
-VC_DB = VC_DB or { lastNotify = 0 }
+VC_DB = VC_DB or { 
+    lastNotify = 0,
+}
 
 -- 初始化
 VC:RegisterEvent("PLAYER_LOGIN")
@@ -21,39 +23,53 @@ function VC:Initialize()
     -- 注册版本检测通信
     C_ChatInfo.RegisterAddonMessagePrefix(prefix)
     
-    -- 设置一次性定时器：只在上线后5分钟广播一次
+    -- 上线后5分钟向公会广播一次
     C_Timer.After(300, function()
-        self:BroadcastVersion()
+        self:BroadcastToGuild()
     end)
     
-    -- 注册接收处理
+    -- 注册接收处理和队伍变化事件
     self:RegisterEvent("CHAT_MSG_ADDON")
+    self:RegisterEvent("GROUP_ROSTER_UPDATE")
     self:SetScript("OnEvent", function(_, event, ...)
-        self:OnChatMessage(event, ...)
+        if event == "CHAT_MSG_ADDON" then
+            self:OnChatMessage(...)
+        elseif event == "GROUP_ROSTER_UPDATE" then
+            self:OnGroupUpdate()
+        end
     end)
 end
 
--- 版本广播函数
-function VC:BroadcastVersion()
-    -- 向频道发送（使用"CHANNEL"类型，通常为1-通用频道）
-    C_ChatInfo.SendAddonMessage(prefix, tostring(version), "CHANNEL", 1)
-    
-    -- 向公会发送
+-- 向公会广播
+function VC:BroadcastToGuild()
     if IsInGuild() then
         C_ChatInfo.SendAddonMessage(prefix, tostring(version), "GUILD")
+        -- print("|cff19CCF9老农整合包:|r 已向公会广播版本信息。")
     end
-    
-    -- 向队伍发送
+end
+
+-- 向队伍广播
+function VC:BroadcastToGroup()
     local inGroup = IsInGroup() or IsInRaid()
     if inGroup then
         local channel = IsInRaid() and "RAID" or "PARTY"
         C_ChatInfo.SendAddonMessage(prefix, tostring(version), channel)
+        -- print("|cff19CCF9老农整合包:|r 已向队伍广播版本信息。")
     end
 end
 
+-- 队伍更新处理
+function VC:OnGroupUpdate()
+    -- 检查是否新加入队伍（之前不在队伍，现在在队伍）
+    if not self.wasInGroup and (IsInGroup() or IsInRaid()) then
+        self:BroadcastToGroup()
+    end
+    -- 更新队伍状态
+    self.wasInGroup = IsInGroup() or IsInRaid()
+end
+
 -- 消息接收处理
-function VC:OnChatMessage(event, addonPrefix, message, channelType, sender)
-    if event ~= "CHAT_MSG_ADDON" then return end
+function VC:OnChatMessage(addonPrefix, message, channelType, sender)
     if addonPrefix ~= prefix then return end
     
     -- 忽略自己发送的消息
@@ -68,14 +84,15 @@ function VC:OnChatMessage(event, addonPrefix, message, channelType, sender)
     -- 新版本检测：12小时内只提醒一次
     if remoteVersion > version and (time() - (VC_DB.lastNotify or 0) >= 43200) then
         VC_DB.lastNotify = time()
-        print("|cff19CCF9老农整合包:|r "..format("发现新版本 (%s版) 可用！请及时更新。", remoteVersion))
+        print("|cff19CCF9老农整合包:|r "..format("发现新版本 |c00fffc01(%s版|r)|r 可用！请及时更新。", remoteVersion))
     end
 end
 
--- 手动触发版本检查
+-- 手动触发版本检查（取消时间限制后可用）
 -- SLASH_VERSIONCHECK1 = "/vc"
 -- SlashCmdList["VERSIONCHECK"] = function()
-    -- VC:BroadcastVersion()
+    -- VC:BroadcastToGuild()
+    -- VC:BroadcastToGroup()
     -- print("|cff19CCF9老农整合包:|r 已广播版本信息。")
 -- end
 

@@ -84,6 +84,7 @@
     <Include file="..\..\PatronOffers\CfgPatronOffers.lua"/>
     <Include file="..\..\TeleportAnnouncer\CfgTeleportAnnouncer.lua"/>
     <Include file="..\..\BtWQuests\CfgBtWQuests.lua"/>
+    <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

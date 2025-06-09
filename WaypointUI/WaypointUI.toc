@@ -1,0 +1,30 @@
+## Interface: 110105
+## Title:|cff19CCF9[LNui][地图]|r Waypoint UI
+## Title-zhCN:|cff19CCF9[LNui][地图]|r 任务指示线
+## Title-zhTW:|cff19CCF9[LNui][地圖]|r 任務指示綫
+## X-Vendor: LNui
+## IconTexture: Interface/AddOns/WaypointUI/Art/Icons/logo-colored-glow.png
+## Dependencies: !!!Libs
+## Notes: This is the way.
+## Author: Adaptivex
+## Version: 0.0.1 Beta 2
+## SavedVariables: WaypointDB_Global, WaypointDB_Global_Persistent
+## SavedVariablesPerCharacter: WaypointDB_Local, WaypointDB_Local_Persistent
+
+# --------------------------------
+# COMMON
+# --------------------------------
+
+Code/Common/Load.xml
+
+# --------------------------------
+# Priority
+# --------------------------------
+
+Code/Priority/Load.xml
+
+# --------------------------------
+# Modules
+# --------------------------------
+
+Code/Main/Load.xml

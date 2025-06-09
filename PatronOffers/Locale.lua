@@ -4,12 +4,12 @@ local _, T = ...
 
 local C, z, V, K = GetLocale(), nil
 V =
-    C == "zhCN" and { -- 4/4 (100%)
-      "可用：", "发布人/剩余时间：", "你制造/提供：", "你获得：",
+    C == "zhCN" and { -- 5/5 (100%)
+      "可用：", "未找到匹配的订单。", "发布人/剩余时间：", "你制造/提供：", "你获得：",
     } or nil
 
 K = V and {
-      "Available:", "Patron / Time remaining:", "You craft/provide:", "You receive:",
+      "Available:", "No matching patron orders available.", "Patron / Time remaining:", "You craft/provide:", "You receive:",
 }
 
 local L = K and {}

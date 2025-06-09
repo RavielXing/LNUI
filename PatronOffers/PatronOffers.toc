@@ -6,7 +6,7 @@
 ## IconTexture: 5747318
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## Author: foxlit
-## Version: 1.2
+## Version: 1.2a
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表
 ## X-Website: https://www.townlong-yak.com/addons/poff

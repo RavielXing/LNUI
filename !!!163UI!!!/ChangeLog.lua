@@ -8,7 +8,15 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF7D00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年6月6日更新内容][321版]：|r
+|cff19CCF9[2025年6月7日更新内容][323版]：|r
+1.任务指示线(WaypointUI)新增
+2.优化有新版整合包更新通报功能
+3.控制技能提示(BigDebuffs)升级到49
+4.直观客人订单列表(PatronOffers)升级到1.2a
+5.稀有精英探测(RareScanner)升级到11.1.5.8
+6.背包物品同步(Syndicator)升级到207
+
+|cff19CCF9[2025年6月6日更新内容][321、2版]：|r
 1.老农小功能集(LNui)新增有新版整合包更新通报功能
 2.Hekili输出助手(Hekili)升级到11.1.5-1.0.8
 3.装备装等观察(ItemInfoOverlay)升级到2.3.11
