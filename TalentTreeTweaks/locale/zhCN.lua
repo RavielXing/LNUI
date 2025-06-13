@@ -36,9 +36,19 @@ L["Always show the \"x more points required\" gates. Gates that are passed will 
 L["Apply DRIVE Upgrades"] = "Apply DRIVE Upgrades"
 L["Auto Ride Along"] = "自动前进"
 L["Auto Surge Choice"] = "自动急冲选择"
+--[[Translation missing --]]
+L["Auto Talent Purchaser"] = "Auto Talent Purchaser"
+--[[Translation missing --]]
+L["Auto Talent Purchaser:"] = "Auto Talent Purchaser:"
 L["Automatically enable/disable Ride Along the first time you log in on a character."] = "首次登录角色时自动启用/禁用\"自动前进\"。"
-L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "第一次登录角色时自动选择回旋急冲/奔雷疾冲。"
-L["Automatically purchases the Skyriding talent when you have enough currency."] = "当你拥有足够的货币时自动学习驭空术的天赋。"
+--[[Translation missing --]]
+L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."
+--[[Translation missing --]]
+L["Automatically purchase Horrific Visions talents when you have enough currency."] = "Automatically purchase Horrific Visions talents when you have enough currency."
+--[[Translation missing --]]
+L["Automatically purchase Skyriding talents when you have enough currency."] = "Automatically purchase Skyriding talents when you have enough currency."
+--[[Translation missing --]]
+L["Automatically purchases Skyriding and other generic talents when you have enough currency."] = "Automatically purchases Skyriding and other generic talents when you have enough currency."
 --[[Translation missing --]]
 L["Automatically selects the DRIVE upgrades you want for all of your alts."] = "Automatically selects the DRIVE upgrades you want for all of your alts."
 L["Automatically set"] = "自动设置"
@@ -69,6 +79,8 @@ L["DRIVE Auto Selector:"] = "DRIVE Auto Selector:"
 --[[Translation missing --]]
 L["DRIVE Auto Upgrades"] = "DRIVE Auto Upgrades"
 L["Dump the nodeInfo table to chat."] = "将 nodeInfo 的节点信息表转储至聊天。"
+--[[Translation missing --]]
+L["Enable"] = "Enable"
 L["Enable Ride Along"] = "启用自动前进"
 L["Enable Talent Tree Viewer Diff"] = "启用Talent Tree Viewer （天赋模拟器）比对"
 L["Enable this module"] = "启用此模组"
@@ -90,6 +102,8 @@ L["Force apply the selected DRIVE upgrades. This automatically happens on login 
 L["Grey out inactive spec buttons, rather than the active spec button."] = "将未激活的天赋按钮变为灰色，而不是激活的天赋按钮变灰。"
 L["Hero Talents"] = "英雄天赋"
 L["Highlight Cascade Repurchable"] = "高亮批量点击"
+--[[Translation missing --]]
+L["Horrific Visions"] = "Horrific Visions"
 L["If checked, the imported build will be imported into the currently selected loadout."] = "若勾选，将会使新配置直接导入至目前启用的配置当中。"
 L["Implements various workarounds around taint."] = "尝试修复各种会引起污染的问题。"
 L["Import into current loadout"] = "导入至当前"
@@ -167,9 +181,8 @@ L["Shows the difference between your talent choices, and the inspected player's 
 L["Simple dots"] = "简易节点"
 L["Simple dots with custom diff colors"] = "有自定义差异颜色的简易节点"
 L["Simple dots with default diff colors"] = "有默认差异颜色的简易节点"
-L["Skyriding Auto Purchaser"] = "驭空术天赋自动学习"
 --[[Translation missing --]]
-L["Skyriding Auto Purchaser:"] = "Skyriding Auto Purchaser:"
+L["Skyriding"] = "Skyriding"
 --[[Translation missing --]]
 L["Specify the upgrade you want to select on login."] = "Specify the upgrade you want to select on login."
 L["Spell Icon"] = "法术图标"
@@ -190,9 +203,13 @@ L["This module is incompatible with BlizzMove, and has been disabled."] = "此�
 L["This module is only available for characters that have unlocked to the DRIVE system."] = "This module is only available for characters that have unlocked to the DRIVE system."
 --[[Translation missing --]]
 L["Toggle D.R.I.V.E. UI"] = "Toggle D.R.I.V.E. UI"
+--[[Translation missing --]]
+L["Toggle Horrific Visions UI"] = "Toggle Horrific Visions UI"
 L["Toggle Skyriding UI"] = "打开驭空术界面"
 --[[Translation missing --]]
 L["Toggle the DRIVE UI to view and adjust upgrades."] = "Toggle the DRIVE UI to view and adjust upgrades."
+--[[Translation missing --]]
+L["Toggle the Horrific Visions UI to view and adjust talents."] = "Toggle the Horrific Visions UI to view and adjust talents."
 L["Toggle the Skyriding UI to view and adjust talents."] = "打开驭空术界面以查看和调整天赋。"
 L["Toggles for the Professions Tooltips."] = "专业天赋的鼠标提示"
 L["Toggles for the Talent Tooltips."] = "天赋的鼠标提示。"
@@ -214,6 +231,10 @@ L["When enabled, the \"Import into current loadout\" checkbox will be checked by
 L["When enabled, the import button will be unlocked even if you have reached the maximum number of loadouts. Since you can still import into your current loadout"] = "启用后，当储存的天赋配置达到数量上限，导入按钮仍然可用，并且可以将新导入的配置直接导入到你当前启用的配置中。"
 L["You can toggle any of the following on/off to enable/disable the integration with that debug tool."] = "你可以选择让 TalentTreeTweaks 转储哪种开发工具的除错日志。"
 L["You have a talent they don't"] = "你选了，对方没选"
+--[[Translation missing --]]
+L["You have not unlocked the Horrific Visions system on this character yet."] = "You have not unlocked the Horrific Visions system on this character yet."
+--[[Translation missing --]]
+L["You have not unlocked the Skyriding system on this character yet."] = "You have not unlocked the Skyriding system on this character yet."
 L["You have selected a different choice, or different number of points in a talent"] = "多选天赋的选择不同，或多点数天赋投入的点数不同。"
 L["You have the same talents"] = "你有相同的天赋"
 L["You have to reload your UI after disabling this module, for some of the change to take effect."] = "你必需重载界面才能禁用此模块。"

@@ -1,50 +1,4 @@
---[[ GenericTrigger.lua
-This file contains the generic trigger system. That is every trigger except the aura triggers.
 
-It registers the GenericTrigger table for the generic trigger types and "custom" and has the following API:
-
-Add(data)
-Adds a display, creating all internal data structures for all triggers.
-
-Delete(id)
-Deletes all triggers for display id.
-
-Rename(oldid, newid)
-Updates all trigger information from oldid to newid.
-
-LoadDisplay(id)
-Loads all triggers of display id.
-
-UnloadAll
-Unloads all triggers.
-
-UnloadDisplays(id)
-Unloads all triggers of the display ids.
-
-Modernize(data)
-Modernizes all generic triggers in data.
-
-#####################################################
-# Helper functions mainly for the WeakAuras Options #
-#####################################################
-GetOverlayInfo(data, triggernum)
-Returns a table containing the names of all overlays
-
-CanHaveTooltip(data, triggernum)
-Returns the type of tooltip to show for the trigger.
-
-GetNameAndIcon(data, triggernum)
-Returns the name and icon to show in the options.
-
-GetAdditionalProperties(data, triggernum)
-Returns the a tooltip for the additional properties.
-
-GetProgressSources(data, triggernum, outValues)
-  Fills outValues with the potential progress sources
-
-GetTriggerConditions(data, triggernum)
-Returns potential conditions that this trigger provides.
-]]--
 if not WeakAuras.IsLibsOK() then return end
 ---@type string
 local AddonName = ...
@@ -2689,7 +2643,7 @@ do
       useExact = useExact and true or false
       followoverride = followoverride and true or false
 
-      if ignoreRunes and WeakAuras.IsCataOrRetail() then
+      if ignoreRunes and WeakAuras.IsCataOrMistsOrRetail() then
         for i = 1, 6 do
           WeakAuras.WatchRuneCooldown(i)
         end
@@ -3746,7 +3700,7 @@ function WeakAuras.WatchUnitChange(unit)
         end
       end
     end
-    if WeakAuras.IsCataOrRetail() then
+    if WeakAuras.IsCataOrMistsOrRetail() then
       function roleUpdate(unit, eventsToSend)
         local oldRole = watchUnitChange.unitRoles[unit]
         local newRole = UnitGroupRolesAssigned(unit)
@@ -4416,7 +4370,7 @@ end
 -- LibSpecWrapper
 -- We always register, because it's probably not that often called, and ScanEvents checks
 -- early if anyone wants the event
-if WeakAuras.IsCataOrRetail() then
+if WeakAuras.IsCataOrMistsOrRetail() then
   Private.LibSpecWrapper.Register(function(unit)
     Private.ScanEvents("UNIT_SPEC_CHANGED_" .. unit, unit)
   end)
@@ -5102,8 +5056,8 @@ do
     end
   elseif class == "MONK" then
     function WeakAuras.CalculatedGcdDuration()
-      local spec = GetSpecialization()
-      local primaryStat = select(6, GetSpecializationInfo(spec))
+      local spec = Private.ExecEnv.GetSpecialization()
+      local primaryStat = select(6, Private.ExecEnv.GetSpecializationInfo(spec))
       if primaryStat == LE_UNIT_STAT_AGILITY then
         return 1
       end

@@ -8,9 +8,12 @@
 ## Notes: An addon by Terciob. Make more easy to see world quests
 ## SavedVariables: WQTrackerDB, WQTrackerLanguage
 ## SavedVariablesPerCharacter: WQTrackerDBChr
+
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v11.1.5.531-Retail
+
+## Version: v11.1.5.533-Retail
+
 
 #@no-lib-strip@
 libs\libs.xml

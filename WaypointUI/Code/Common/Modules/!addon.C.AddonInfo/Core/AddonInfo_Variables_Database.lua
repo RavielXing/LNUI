@@ -33,7 +33,11 @@ do -- CONSTANTS
 			profile = {
 				-- WAYPOINT SYSTEM
 				WS_TYPE = 1,
+				WS_DISTANCE_TRANSITION = 225,
+				WS_DISTANCE_HIDE = 25,
 				WS_WAYPOINT_SCALE = 1,
+				WS_WAYPOINT_MIN_SCALE = .25,
+				WS_WAYPOINT_MAX_SCALE = 1.5,
 				WS_PINPOINT_SCALE = 1,
 				WS_PINPOINT_DETAIL = false,
 
@@ -56,7 +60,7 @@ do -- CONSTANTS
 
 		NS.Variables.Database.LOCAL_PERSISTENT_DEFAULT = {
 			profile = {
-
+				SAVED_WAY = nil
 			}
 		}
 	end

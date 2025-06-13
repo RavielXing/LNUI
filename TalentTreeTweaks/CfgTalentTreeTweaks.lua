@@ -9,4 +9,9 @@ U1RegisterAddon("TalentTreeTweaks", {
 	type = "text",
         text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",      
 	},
+
+    {
+        text = LOCALE_zhCN and "配置选项" or "配置選項",
+        callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_TALENTTREETWEAKS"]("") end,
+    },
 });

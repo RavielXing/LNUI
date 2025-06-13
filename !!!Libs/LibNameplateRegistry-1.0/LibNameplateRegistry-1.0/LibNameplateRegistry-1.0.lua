@@ -1,52 +1,5 @@
---[[
-        LibNameplateRegistry-1.0
-
-        An embeddable library providing an abstraction layer for tracking and
-        querying Blizzard's Nameplate frames with ease and efficiency.
-
-        Copyright (c) 2013-2019 by John Wellesz (LibNameplateRegistry@2072productions.com)
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Lesser Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Lesser Public License for more details.
-
-    You should have received a copy of the GNU Lesser Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-This file was last updated on 2024-06-09T20:10:02Z by Archarodim
-
---]]
-
-
-
---========= coding NAMING Convention ==========
---      VARIABLES AND FUNCTIONS (upvalues excluded)
--- Constants                      == NAME_WORD2 (full upper-case)
--- locals to closures or members  == NameWord2
--- locals to functions            == nameWord2
---
---      TABLES
---  Closure or file locals        == Name_Word2
---  locals                        == name_word2
---  members                       == Name_Word2
-
---
--- TODO:
--- - Add args error checking on public API (at least in debug mode?)
--- - Add a :GetPlateClass() method
---
-
--- Library framework {{{
 local MAJOR, MINOR = "LibNameplateRegistry-1.0", 21
 
--- used to be set using debug packager tags but they've been broken ever since the new wowace.com...
--- see: https://www.curseforge.com/forums/wow-sites/wow-sites-feedback/185461-curse-keyword-substitution-not-applied-for
 local DEBUG = false;
 
 if not LibStub then
@@ -65,9 +18,6 @@ if not C_Timer then
 end
 
 local _, oldMinor =  LibStub:GetLibrary(MAJOR, true);
-
--- I do not want to expose the library internals to the outside world in order
--- to limit Murphy's law influence. This is unusual for a WoW library but still, it's worth trying.
 
 local LNR_Private; -- holder for all our private workset
 
@@ -136,19 +86,6 @@ local C_Timer               = _G.C_Timer;
 local GetNamePlateForUnit   = _G.C_NamePlate.GetNamePlateForUnit
 local GetNamePlateSizes     = _G.C_NamePlate.GetNamePlateSizes
 local GetNamePlates         = _G.C_NamePlate.GetNamePlates
---local GetNumNamePlateMotionTypes = C_NamePlate.GetNumNamePlateMotionTypes
---local SetNamePlateSizes          = C_NamePlate.SetNamePlateSizes
-
---[==[@debug@
-local tostring              = _G.tostring;
-local assert                = _G.assert;
-local unpack                = _G.unpack;
---@end-debug@]==]
--- }}}
-
--- CONSTANTS and library local variables {{{
-
--- Debug templates
 
 local ERROR     = 1; -- if HHTD and Decursive are loaded thses will be reported through Decursive's report functionality
 local WARNING   = 2;
@@ -163,17 +100,6 @@ local ActivePlates_per_frame    =  {};
 local ActivePlateFrames_per_unitToken =  {};
 local CurrentTarget             = false;
 local HasTarget                 = false;
-
---[==[@debug@
-local callbacks_consisistency_check = {};
---@end-debug@]==]
---}}}
-
--- Clever cache tables: Frame_Children_Cache, Frame_Regions_Cache, Plate_Parts_Cache {{{
-
--- Various cache tables (WARNING: those shall be destroyed upon upgrading using :Quit())
-
-
 
 local Frame_Children_Cache = setmetatable({}, {__index =
 -- frame cache
@@ -232,9 +158,6 @@ function(t, frame)
     end
 });
 
-
--- we could fuse Frame_Regions_Cache and Frame_Children_Cache into this one but
--- it's best to keep the three of them for better clarity
 local Plate_Parts_Cache = setmetatable ({}, {__index =
 
 function (t, plateFrame)
@@ -249,21 +172,12 @@ function (t, plateFrame)
             else
                 return false;
             end
-            --[==[@debug@
-            if DEBUG then
-                Debug(INFO, 'cached a new plateFrame part:', regionName, 'unit name is:', Frame_Children_Cache[plateFrame][1].name:GetText());
-            end
-            --@end-debug@]==]
             return t[regionName];
         end
     })
     return t[plateFrame];
 end
 })
-
--- }}}
-
--- Internal helper private methods {{{
 
 function LNR_Private:GetUnitTokenFromPlate (frame)
 
@@ -277,29 +191,15 @@ function LNR_Private:GetUnitTokenFromPlate (frame)
         error(".UnitFrame.unit empty");
     end
 
-    --[==[@debug@
-    if DEBUG then
-        if frame ~= GetNamePlateForUnit(unitToken) then
-            Debug(ERROR, 'INCONSISTENCY detected in .unitToken metadata');
-        end
-    end
-    --@end-debug@]==]
-
     return unitToken;
 end
 
--- This method shall never be made public for it must be used in a particular
--- way to be reliable. To find if a nameplate is targeted the user needs to use
--- the callback LNR_ON_TARGET_PLATE_ON_SCREEN
 function LNR_Private:IsPlateTargeted (frame)
     if not HasTarget then
         return false;
     end
 
     if CurrentTarget == frame then -- we already told you
-        --[==[@debug@
-        Debug(WARNING, 'CurrentTarget == frame');
-        --@end-debug@]==]
         return true;
     elseif CurrentTarget then -- we know it's not that one
         return false;
@@ -311,9 +211,6 @@ function LNR_Private:IsPlateTargeted (frame)
 
     if UnitIsUnit(ActivePlates_per_frame[frame].unitToken, 'target') then
         CurrentTarget = frame;
-        --[==[@debug@
-        Debug(WARNING, 'had to redefined CurrentTarget');
-        --@end-debug@]==]
         return true;
     else
         CurrentTarget = false;
@@ -323,9 +220,6 @@ function LNR_Private:IsPlateTargeted (frame)
 end
 
 do
-    -- Create a pattern to remove cross realm label added to the end of plate
-    -- names the number of spaces added before (*) seems to vary depending on
-    -- outside temperature...
     local FSPAT = "%s*"..((_G.FOREIGN_SERVER_LABEL:gsub("^%s", "")):gsub("[%*()]", "%%%1")).."$"
 
     function LNR_Private.RawGetPlateName (frame)
@@ -344,16 +238,7 @@ function LNR_Private.RawGetPlateType (frame)
 
     local unitToken = LNR_Private:GetUnitTokenFromPlate(frame);
 
-    -- a recent accessibility update is using nameplates to display interaction
-    -- icons over GameObject on which UnitReaction returns nil.
-    -- In such case, return a number that will be interpreted as neutral
     local reaction = UnitReaction('player', unitToken) or 3;
-
-    --[==[@debug@
-    if DEBUG then
-        Debug(INFO, 'RawGetPlateType - unitToken:', unitToken, 'reaction:', UnitReaction('player', unitToken), 'final reaction:', reaction);
-    end
-    --@end-debug@]==]
 
     if reaction > 4 then
         reaction = 'FRIENDLY';
@@ -410,43 +295,8 @@ do
     end
 end
 
--- }}}
-
-
--- Diagnostics related methods {{{
-
---[==[@debug@
-do
-    local ShownPlateCount = 0;
-    function LNR_Private:DebugTests()
-
-        local count = 0; local names = {};
-        for frame in pairs(ActivePlates_per_frame) do
-            count = count + 1;
-        end
-
-        if count ~= ShownPlateCount then
-            ShownPlateCount = count;
-            Debug(INFO2, ShownPlateCount, 'plates are shown:', unpack(names));
-        end
-    end
-end
---@end-debug@]==]
-
--- }}}
-
--- Event handlers : NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED, PLAYER_TARGET_CHANGED, UPDATE_MOUSEOVER_UNIT, PLAYER_REGEN_ENABLED {{{
-
 do
     local namePlateFrameBase, PlateData, PlateName, PlateUnitID;
-
-    --[=[
-    function LNR_Private:NAME_PLATE_CREATED(selfEvent, namePlateFrameBase)
-        -- This event is unreliable as it may fire before the library is loaded...
-
-        -- Debug(INFO, 'NAME_PLATE_CREATED', 'frameName:', namePlateFrameBase:GetName());
-    end
-    --]=]
 
     local Insane = false;
 
@@ -477,27 +327,10 @@ do
             PlateRegistry_per_frame[namePlateFrameBase] = setmetatable({}, dataMeta);
         end
 
-        --Debug(INFO, 'NAME_PLATE_UNIT_ADDED', 'unitToken:', namePlateUnitToken, 'frameName:', namePlateFrameBase:GetName());
-
         Insane = false;
         if ActivePlates_per_frame[namePlateFrameBase] then -- test REMOVED tracking
             Insane = true;
         end
-
-        --[==[@debug@
-        if DEBUG then
-            if not callbacks_consisistency_check[namePlateFrameBase] then
-                callbacks_consisistency_check[namePlateFrameBase] = 1;
-            else
-                callbacks_consisistency_check[namePlateFrameBase] = callbacks_consisistency_check[namePlateFrameBase] + 1;
-            end
-
-            if callbacks_consisistency_check[namePlateFrameBase] ~= 1 then
-                Debug(ERROR, 'PlateADDED/REMOVED sync broken:', callbacks_consisistency_check[namePlateFrameBase]);
-            end
-        end
-        --@end-debug@]==]
-
 
         PlateData = PlateRegistry_per_frame[namePlateFrameBase];
         ActivePlates_per_frame[namePlateFrameBase] = PlateData;
@@ -544,27 +377,6 @@ do
             LNR_Private:FatalIncompatibilityError('Tracking: ADDED missed');
             return;
         end
-
-        --[==[@debug@
-        if DEBUG then
-            if not namePlateFrameBase:IsVisible() then
-                Debug(ERROR, 'nameplate was already hidden on NAME_PLATE_UNIT_REMOVED', namePlateUnitToken, namePlateFrameBase:GetName());
-                -- observeed to happen several times on 2016-08-14
-            end
-        end
-
-        --Debug(INFO2, 'NAME_PLATE_UNIT_REMOVED', 'unitToken:', namePlateUnitToken, 'is visible?', namePlateFrameBase:IsVisible());
-        --@end-debug@]==]
-
-        --[==[@debug@
-        if DEBUG then
-            if not callbacks_consisistency_check[namePlateFrameBase] then
-                callbacks_consisistency_check[namePlateFrameBase] = 0;
-            else
-                callbacks_consisistency_check[namePlateFrameBase] = callbacks_consisistency_check[namePlateFrameBase] - 1;
-            end
-        end
-        --@end-debug@]==]
 
         PlateData = PlateRegistry_per_frame[namePlateFrameBase];
 
@@ -627,12 +439,6 @@ function LNR_Private:UPDATE_MOUSEOVER_UNIT()
                 return;
             end
 
-            --[==[@debug@
-            if DEBUG then
-                Debug(INFO, "UPDATE_MOUSEOVER_UNIT", UnitReaction('mouseover', 'player'), UnitPlayerControlled('mouseover'), '*' ,LNR_Private.RawGetPlateType(mouseoverNameplate));
-            end
-            --@end-debug@]==]
-
             data = ActivePlates_per_frame[mouseoverNameplate]
 
             if data and not data.GUID then -- not sure if still useful...
@@ -655,111 +461,22 @@ function LNR_Private:UPDATE_MOUSEOVER_UNIT()
     end
 end
 
--- }}}
-
--- public methods: :GetPlateName(), :GetPlateReaction(), :GetPlateType(), :GetPlateGUID(), :GetPlateByGUID(), :GetPlateRegion(), :EachPlateByName() {{{
-
---- ==LibNameplateRegistry-1.0 public API documentation\\\\
--- Check the [[https://www.wowace.com/projects/libnameplateregistry-1-0/pages/callbacks|Callbacks' page]] if you want details about those.\\\\
---
--- Here is a fully working little add-on as an example displaying nameplates' information as they become available.\\
--- You can download a ready to go archive of this example add-on [[https://github.com/2072/LibNameplateRegistry-1.0/tree/master/example|from GitHub]]\\\\
---
--- For a more advanced usage example you can take a look at the [[https://www.wowace.com/projects/h-h-t-d/files|latest version of Healers Have To Die]].\\
---
--- @usage
--- local ADDON_NAME, T = ...;
---
--- -- Create a new Add-on object using AceAddon
--- T.Example = LibStub("AceAddon-3.0"):NewAddon("Example", "LibNameplateRegistry-1.0");
---
--- -- You could also use LibNameplateRegistry-1.0 directly:
--- T.Example2 = {};
--- LibStub("LibNameplateRegistry-1.0"):Embed(T.Example2); -- embedding is optional of course but way more convenient
---
---
--- local Example = T.Example;
---
--- function Example:OnEnable()
---     -- Subscribe to callbacks
---     self:LNR_RegisterCallback("LNR_ON_NEW_PLATE"); -- registering this event will enable the library else it'll remain idle
---     self:LNR_RegisterCallback("LNR_ON_RECYCLE_PLATE");
---     self:LNR_RegisterCallback("LNR_ON_GUID_FOUND");
---     self:LNR_RegisterCallback("LNR_ERROR_FATAL_INCOMPATIBILITY");
--- end
---
--- function Example:OnDisable()
---     -- unregister all LibNameplateRegistry callbacks, which will disable it if
---     -- your add-on was the only one to use it
---     self:LNR_UnregisterAllCallbacks();
--- end
---
---
--- function Example:LNR_ON_NEW_PLATE(eventname, plateFrame, plateData)
---     print(ADDON_NAME, ":", plateData.name, "'s nameplate appeared!");
---     print(ADDON_NAME, ":", "It's a", plateData.type, "and", plateData.reaction,
---           plateData.GUID and ("we know its GUID: " .. plateData.GUID) or "GUID not yet known");
--- end
---
---
--- function Example:LNR_ON_RECYCLE_PLATE(eventname, plateFrame, plateData)
---     print(ADDON_NAME, ":", plateData.name, "'s nameplate disappeared!");
--- end
---
---
--- function Example:LNR_ON_GUID_FOUND(eventname, frame, GUID, findmethod)
---     -- This is now rarely useful since WoW 7 since GUIDs are linked directly on nameplate appearance.
---     -- Sometimes though some data about a unit may not be available right away due to heavy lag.
---     print(ADDON_NAME, ":", "GUID found using", findmethod, "for", self:GetPlateName(frame), "'s nameplate:", GUID);
--- end
---
---
--- function Example:LNR_ERROR_FATAL_INCOMPATIBILITY(eventname, icompatibilityType)
---     -- Here you want to check if your add-on and LibNameplateRegistry are not
---     -- outdated (old TOC) and display a nice error message to your user.
--- end
---
---
--- @class file
--- @name LibNameplateRegistry-1.0.lua
-
-
---- Returns a nameplate's unit's name (removing the " (*)" suffix if present)
--- @name //addon//:GetPlateName
--- @param plateFrame the platename's root frame
--- @return The name of the unit as displayed on the nameplate or nil
 function LNR_Public:GetPlateName(plateFrame)
     return ActivePlates_per_frame[plateFrame] and ActivePlates_per_frame[plateFrame].name or nil;
 end
 
---- Gets a nameplate's unit's reaction toward the player
--- @name //addon//:GetPlateReaction
--- @param plateFrame the platename's root frame
--- @return either "FRIENDLY", "NEUTRAL", "HOSTILE", "TAPPED" or nil
 function LNR_Public:GetPlateReaction (plateFrame)
     return ActivePlates_per_frame[plateFrame] and ActivePlates_per_frame[plateFrame].reaction or nil;
 end
 
---- Gets a nameplate's unit's type
--- @name //addon//:GetPlateType
--- @param plateFrame the platename's root frame
--- @return either "NPC", "PLAYER" or nil
 function LNR_Public:GetPlateType (plateFrame)
     return ActivePlates_per_frame[plateFrame] and ActivePlates_per_frame[plateFrame].type or nil;
 end
 
---- Gets a nameplate's unit's GUID if known
--- @name //addon//:GetPlateGUID
--- @param plateFrame the platename's root frame
--- @return associated unit's GUID as returned by the UnitGUID() WoW API or nil if the GUID is unknown
 function LNR_Public:GetPlateGUID (plateFrame)
     return ActivePlates_per_frame[plateFrame] and ActivePlates_per_frame[plateFrame].GUID or nil;
 end
 
---- Gets a platename's frame and known associated plateData using a GUID
--- @name //addon//:GetPlateByGUID
--- @param GUID a unit GUID as returned by UnitGUID() WoW API
--- @return plateFrame, plateData or nil
 function LNR_Public:GetPlateByGUID (GUID)
 
     if GUID then
@@ -775,27 +492,6 @@ function LNR_Public:GetPlateByGUID (GUID)
 end
 LNR_Private.GetPlateByGUID = LNR_Public.GetPlateByGUID;
 
-
---- (DEPRECATED) Gets a platename's frame specific region using a normalized name.
---
--- Since WoW 7 nameplates can be linked to unit IDs to get
--- the proper information directly using the standard WoW API thus
--- GetPlateRegion should not be used anymore.
---
--- Use this API to get an easy and direct access to a specific sub-frame of any
--- nameplate. This is useful if you want to access data for which
--- LibNameplateRegistry provides no API (yet).
---
--- The result is cached for each frame making subsequent identical calls very fast.
---
--- The following regions are supported: 'name', 'statusBar', 'raidIcon'.
--- If you need to access a specific region which is not supported, please make
--- a feature request using the ticket system.
---
--- @name //addon//:GetPlateRegion
--- @param plateFrame the platename's root frame
--- @param internalRegionNormalizedName a normalized name referring to a specific region
--- @return region or throws an error if asked an unsupported region's name.
 function LNR_Public:GetPlateRegion (plateFrame, internalRegionNormalizedName)
 
     local region = Plate_Parts_Cache[plateFrame][internalRegionNormalizedName];
@@ -827,68 +523,26 @@ do
 
     end
 
-    --- Returns an iterator to iterate through all nameplates sharing an identical name\\
-    --
-    -- Used to iterate through nameplates using their names.\\\\
-    -- Since nameplates are not necessary unique it's best to always use this
-    -- method to get a nameplate's frame through it's name.
-    --
-    -- @name //addon//:EachPlateByName
-    --
-    -- @param name The name you want to iterate with
-    --
-    -- @usage
-    --
-    -- for frame, plateData in self:EachPlateByName(unitName) do
-    -- -- code
-    -- end
-    --
-    -- @return iterator
     function LNR_Public:EachPlateByName (name)
         CurrentPlate = nil;
         Name = name;
 
         return iter;
     end
-end -- }}}
-
---- Registers a LibNameplateRegistry callback\\
--- It's simply wrapping CallbackHandler-1.0's RegisterCallback() method.
---
--- @name //addon//:LNR_RegisterCallback
---
--- @paramsig callbackName [, method] [, extraArg]
---
--- @param callbackName name of a callback (see the [[https://www.wowace.com/projects/libnameplateregistry-1-0/pages/callbacks|Callbacks' page]])
---
--- @param method (optional) The method to call when the callback fires, if ommitted, addon:eventname is used
---
--- @param ... (optional) An optional extra argument that is past to your handler as first argument (after 'self')
+end
 
 function LNR_Public:LNR_RegisterCallback (callbackName, method, ...)
     LNR_Private.RegisterCallback(self, callbackName, method, ...);
 end
 
---- Unregisters a LibNameplateRegistry callback (see CallbackHandler-1.0 documentation)
--- @name //addon//:LNR_UnregisterCallback
--- @param callbackName the callback to stop tracking
 function LNR_Public:LNR_UnregisterCallback (callbackName)
     LNR_Private.UnregisterCallback(self, callbackName);
 end
 
---- Unregisters all LibNameplateRegistry callbacks
--- @name //addon//:LNR_UnregisterAllCallbacks
 function LNR_Public:LNR_UnregisterAllCallbacks ()
     LNR_Private.UnregisterAllCallbacks(self);
 end
 
-
-
--- == end of official public APIs ==
-
-
-
--- Blizzard event management
 function LNR_Private.OnEvent(frame, event, ...)
     LNR_Private[event](LNR_Private, event, ...);
 end
@@ -910,14 +564,6 @@ function LNR_Private.Ticker()
 
     -- Check sanity every 100th tick
     TimerDivisor = TimerDivisor % 101 + 1;
-
-    --[==[@debug@
-    if DEBUG then
-        if TimerDivisor % 10 == 0 then
-            LNR_Private:DebugTests()
-        end
-    end
-    --@end-debug@]==]
 
     C_Timer.After(0.1, LNR_Private.Ticker);
 
@@ -950,8 +596,6 @@ function LNR_Private.callbacks:OnUnused(target, eventname)
 end
 
 function LNR_Private:Enable() -- {{{
-    -- if we try to enable ourself while in combat blizzard might destroy the
-    -- library with a SCRIPT_RAN_TO_LONG Lua exception...
     if InCombatLockdown() then
         Debug(WARNING, ":Enable(), InCombatLockdown, will retry later...");
         self.EventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -971,31 +615,6 @@ function LNR_Private:Enable() -- {{{
 
     LNR_Private.EventFrame:Show();
     Debug(INFO, "EventFrameShown!");
-
-
-
-    --[==[@debug@
-    if DEBUG then
-        -- Enable timer execution
-        C_Timer.After(0.1, self.Ticker);
-        Debug(INFO, "Ticker set!");
-
-        local tCountTest = {1,2}
-        local function tCount(t)
-            local count = 0
-
-            for i in pairs(t) do
-                count = count + 1
-            end
-
-            return count
-        end
-        -- assert that our state is clean
-        assert(tCount(tCountTest) == 2, 'tCount test failure');
-        assert(tCount(ActivePlates_per_frame) == tCount(ActivePlateFrames_per_unitToken), 'uncleaned state: count mismatch');
-        assert(tCount(ActivePlates_per_frame) == 0, 'uncleaned state: old data exists: '..tCount(ActivePlates_per_frame));
-    end
-    --@end-debug@]==]
 
     local function findPlateUnitToken(plate, tokenID) -- only to be called on shown namePlates
         if GetNamePlateForUnit("nameplate"..tokenID) == plate then
@@ -1019,10 +638,6 @@ function LNR_Private:Enable() -- {{{
 
         -- if it's unkown to us
         if not ActivePlates_per_frame[PlateFrame] then
-            -- Since we are calling the event handler directly make sure to not
-            -- stop if an error is thrown in there (lost 2 hours of my life
-            -- figuring out why a call to error() there was creating a rift in
-            -- time and space...)
             pcall(self.NAME_PLATE_UNIT_ADDED, self, nil,
             findPlateUnitToken(PlateFrame, 1));
             Debug(INFO, 'START ADDED ', findPlateUnitToken(PlateFrame, 1));
@@ -1047,31 +662,16 @@ function LNR_Private:Disable() -- {{{
         self:NAME_PLATE_UNIT_REMOVED(nil, unitToken);
     end
 
-    --[==[@debug@
-    if DEBUG then
-        twipe(callbacks_consisistency_check);
-    end
-    --@end-debug@]==]
-
     self.EventFrame:UnregisterAllEvents();
 
     LNR_ENABLED = false;
 end -- }}}
 
--- /dump LibStub("LibNameplateRegistry-1.0"):GetUpgradeHistory()
 function LNR_Public:GetUpgradeHistory()
     return LNR_Private.UpgradeHistory or false;
 end
 
--- Quit the library properly and definitively destroying all private variables and functions to ensure a clean upgrade.
--- This is also called on catastrophic failure (incompatibility with WoW or other add-ons)
 function LNR_Public:Quit(reason)
-
-    --[==[@debug@
-    if DEBUG then
-        print("|cFFFF0000", MAJOR, MINOR, "Quitting|r", "(", reason, ")");
-    end
-    --@end-debug@]==]
 
     Debug(WARNING, "Quit called", debugstack(1,2,0));
 
@@ -1093,13 +693,6 @@ function LNR_Public:Quit(reason)
     HasTarget                 = nil;
     TimerDivisor              = nil;
 
-    --[==[@debug@
-    callbacks_consisistency_check = nil;
-    --@end-debug@]==]
-
-
-    -- clear all local methods
-
     Debug = nil;
     LNR_Public.Quit = function()end; -- if a previous version of the library crashes, this might be called again when upgrading
     LNR_Private.Quit    = LNR_Public.Quit;
@@ -1115,7 +708,6 @@ LNR_Private.Quit = LNR_Public.Quit;
 function LNR_Private:FatalIncompatibilityError(icompatibilityType)
     LNR_ENABLED = false; -- will disable ticker
 
-    -- do not send the message right away because we don't know what's happening. (we might be inside a metatable's callback for all we know...)
     C_Timer.After(0.5, function()
         LNR_Private:Fire("LNR_ERROR_FATAL_INCOMPATIBILITY", icompatibilityType);
         LNR_Private:Quit("Fatal error: "..icompatibilityType);
@@ -1123,13 +715,10 @@ function LNR_Private:FatalIncompatibilityError(icompatibilityType)
     end);
 end
 
-
--- upgrade our mixins in all targets
 for target,_ in pairs(LNR_Private.mixinTargets) do
     LNR_Public:Embed(target);
 end
 
--- relaunch the lib if it was upgraded while enabled
 if LNR_Private.UsedCallBacks ~= 0 then
     LNR_Private:Enable();
 end

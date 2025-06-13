@@ -3,7 +3,7 @@
 local addonName = "VersionChecker"
 local VC = CreateFrame("Frame")
 local prefix = "LNui_Version"
-local version = 323
+local version = 324
 local minVersion = 1.0
 
 -- 存储数据库
@@ -48,13 +48,27 @@ function VC:BroadcastToGuild()
     end
 end
 
--- 向队伍广播
+-- 向队伍广播（支持副本频道）
 function VC:BroadcastToGroup()
     local inGroup = IsInGroup() or IsInRaid()
     if inGroup then
-        local channel = IsInRaid() and "RAID" or "PARTY"
+        -- 检测是否在副本环境中
+        local _, instanceType = IsInInstance()
+        local channel
+        
+        if instanceType == "pvp" or instanceType == "arena" then
+            -- 战场/竞技场使用战场频道
+            channel = "BATTLEGROUND"
+        elseif instanceType == "party" or instanceType == "raid" then
+            -- 5人本/团队本使用副本频道
+            channel = "INSTANCE_CHAT"
+        else
+            -- 野外队伍使用队伍/团队频道
+            channel = IsInRaid() and "RAID" or "PARTY"
+        end
+        
         C_ChatInfo.SendAddonMessage(prefix, tostring(version), channel)
-        -- print("|cff19CCF9老农整合包:|r 已向队伍广播版本信息。")
+        -- print("|cff19CCF9老农整合包:|r 已向"..channel.."广播版本信息。")
     end
 end
 
@@ -84,11 +98,22 @@ function VC:OnChatMessage(addonPrefix, message, channelType, sender)
     -- 新版本检测：12小时内只提醒一次
     if remoteVersion > version and (time() - (VC_DB.lastNotify or 0) >= 43200) then
         VC_DB.lastNotify = time()
+        
+        -- 文本提醒
         print("|cff19CCF9老农整合包:|r "..format("发现新版本 |c00fffc01(%s版|r)|r 可用！请及时更新。", remoteVersion))
+        
+        -- 语音提醒
+        self:PlayUpdateAlert()
     end
 end
 
--- 手动触发版本检查（取消时间限制后可用）
+-- 播放更新提示音效
+function VC:PlayUpdateAlert()
+    -- 使用游戏内置的"ReadyCheck"音效（准备检查音效）
+    PlaySound(8959, "Master")
+end
+
+-- 手动触发版本检查
 -- SLASH_VERSIONCHECK1 = "/vc"
 -- SlashCmdList["VERSIONCHECK"] = function()
     -- VC:BroadcastToGuild()

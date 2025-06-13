@@ -5,6 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## Dependencies: !!!Libs
+## DefaultState: Disabled
 ## Author: StormFX, JJSheets
 ## OptionalDeps: Ace3, AceGUI-3.0_SFX-Widgets, LibDBIcon-1.0, LibDualSpec-1.0
 ## SavedVariables: MasqueDB
@@ -23,7 +24,6 @@
 ## X-Curse-Project-ID: 13592
 ## X-Wago-ID: kRNLgpGo
 ## X-WoWI-ID: 12097
-## DefaultState: Disabled
 
 # Libraries
 Libs\Libs.xml

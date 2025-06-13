@@ -1,14 +1,13 @@
 -- Widget is based on the AceGUIWidget-DropDown.lua supplied with AceGUI-3.0
--- Widget created by Yssaril
+-- Widget created by maqjav
 
 local AceGUI = LibStub("AceGUI-3.0")
-local Media = LibStub("LibSharedMedia-3.0")
 
 local AGSMW = LibStub("AceGUISharedMediaWidgets-1.0")
 
 do
-	local widgetType = "LSM30_Sound"
-	local widgetVersion = 13
+	local widgetType = "RS_Markers"
+	local widgetVersion = 10
 
 	local contentFrameCache = {}
 	local function ReturnSelf(self)
@@ -24,12 +23,6 @@ do
 		if self.dropdown then
 			self.dropdown = AGSMW:ReturnDropDownFrame(self.dropdown)
 		end
-	end
-
-	local function ContentSpeakerOnClick(this, button)
-		local self = this.frame.obj
-		local sound = this.frame.text:GetText()
-		PlaySoundFile(self.list[sound] ~= sound and self.list[sound] or Media:Fetch('sound',sound), "Master")
 	end
 
 	local function GetContentLine()
@@ -50,26 +43,20 @@ do
 				check:Hide()
 			frame.check = check
 
-			local soundbutton = CreateFrame("Button", nil, frame)
-				soundbutton:SetWidth(16)
-				soundbutton:SetHeight(16)
-				soundbutton:SetPoint("RIGHT",frame,"RIGHT",-1,0)
-				soundbutton.frame = frame
-				soundbutton:SetScript("OnClick", ContentSpeakerOnClick)
-			frame.soundbutton = soundbutton
+			local markerButton = CreateFrame("Button", nil, frame)
+				markerButton:SetWidth(16)
+				markerButton:SetHeight(16)
+				markerButton:SetPoint("RIGHT",frame,"RIGHT",-1,0)
+				markerButton.frame = frame
+			frame.markerButton = markerButton
 
-			local speaker = soundbutton:CreateTexture(nil, "BACKGROUND")
-				speaker:SetTexture("Interface\\Common\\VoiceChat-Speaker")
-				speaker:SetAllPoints(soundbutton)
-			frame.speaker = speaker
-			local speakeron = soundbutton:CreateTexture(nil, "HIGHLIGHT")
-				speakeron:SetTexture("Interface\\Common\\VoiceChat-On")
-				speakeron:SetAllPoints(soundbutton)
-			frame.speakeron = speakeron
+			local marker = markerButton:CreateTexture(nil, "BACKGROUND")
+				marker:SetAllPoints(markerButton)
+			frame.marker = marker
 
 			local text = frame:CreateFontString(nil,"OVERLAY","GameFontWhite")
-				text:SetPoint("TOPLEFT", check, "TOPRIGHT", 1, 0)
-				text:SetPoint("BOTTOMRIGHT", soundbutton, "BOTTOMLEFT", -2, 0)
+				text:SetPoint("LEFT", check, "RIGHT", 1, 0)
+				text:SetPoint("RIGHT", markerButton, "LEFT", -2, 0)
 				text:SetJustifyH("LEFT")
 				text:SetText("Test Test Test Test Test Test Test")
 			frame.text = text
@@ -110,7 +97,7 @@ do
 	end
 
 	local function SetList(self, list) -- Set the list of values for the dropdown (key => value pairs)
-		self.list = list or Media:HashTable("sound")
+		self.list = list
 	end
 
 	local function SetText(self, text) -- Set the text displayed in the box.
@@ -135,12 +122,10 @@ do
 		self.disabled = disabled
 		if disabled then
 			self.frame:Disable()
-			self.speaker:SetDesaturated(true)
-			self.speakeron:SetDesaturated(true)
+			self.marker:SetDesaturated(true)
 		else
 			self.frame:Enable()
-			self.speaker:SetDesaturated(false)
-			self.speakeron:SetDesaturated(false)
+			self.marker:SetDesaturated(false)
 		end
 	end
 
@@ -167,6 +152,7 @@ do
 			for i, k in ipairs(sortedlist) do
 				local f = GetContentLine()
 				f.text:SetText(k)
+				f.marker:SetTexture(self.list[k])
 				if k == self.value then
 					f.check:Show()
 				end
@@ -218,24 +204,19 @@ do
 		frame:SetScript("OnHide", OnHide)
 
 
-		local soundbutton = CreateFrame("Button", nil, frame)
-			soundbutton:SetWidth(16)
-			soundbutton:SetHeight(16)
-			soundbutton:SetPoint("LEFT",frame.DLeft,"LEFT",26,1)
-			soundbutton:SetScript("OnClick", WidgetPlaySound)
-			soundbutton.obj = self
-		self.soundbutton = soundbutton
-		frame.text:SetPoint("LEFT",soundbutton,"RIGHT",2,0)
+		local markerButton = CreateFrame("Button", nil, frame)
+			markerButton:SetWidth(16)
+			markerButton:SetHeight(16)
+			markerButton:SetPoint("LEFT",frame.DLeft,"LEFT",26,1)
+			markerButton:SetScript("OnClick", WidgetPlaySound)
+			markerButton.obj = self
+		self.markerButton = markerButton
+		frame.text:SetPoint("LEFT",markerButton,"RIGHT",2,0)
 
 
-		local speaker = soundbutton:CreateTexture(nil, "BACKGROUND")
-			speaker:SetTexture("Interface\\Common\\VoiceChat-Speaker")
-			speaker:SetAllPoints(soundbutton)
-		self.speaker = speaker
-		local speakeron = soundbutton:CreateTexture(nil, "HIGHLIGHT")
-			speakeron:SetTexture("Interface\\Common\\VoiceChat-On")
-			speakeron:SetAllPoints(soundbutton)
-		self.speakeron = speakeron
+		local marker = markerButton:CreateTexture(nil, "BACKGROUND")
+			marker:SetAllPoints(markerButton)
+		self.marker = marker
 
 		self.alignoffset = 31
 

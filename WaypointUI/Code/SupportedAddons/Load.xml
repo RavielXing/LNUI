@@ -4,4 +4,6 @@
 	<Script file="Load.lua"/>
 
 	<!-- Modules -->
+	<Include file="Core/addon.Support.MapPinEnhanced/Load.xml"/>
+	<Include file="Core/addon.Support.UnlimitedMapPinDistance/Load.xml"/>
 </Ui>

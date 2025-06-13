@@ -36,7 +36,7 @@ function Main:OnInitialize()
 
     self:InitConfig();
 
-    self:RegisterChatCommand('ttt', function() self:OpenConfig(); end);
+    self:RegisterChatCommand('TalentTreeTweaks', function() self:OpenConfig(); end);--lnui
 end
 
 function Main:InitDefaults()

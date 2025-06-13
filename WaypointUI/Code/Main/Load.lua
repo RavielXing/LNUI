@@ -14,6 +14,8 @@ local NS = addon.Main; addon.Main = NS
 function NS:Load()
 	local function Modules()
 		addon.ContextIcon:Load()
+		addon.MapPin:Load()
+		addon.Query:Load()
         addon.WaypointSystem:Load()
 	end
 

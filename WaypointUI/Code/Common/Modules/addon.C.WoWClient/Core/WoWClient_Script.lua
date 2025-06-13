@@ -27,7 +27,7 @@ function NS.Script:Load()
 			function Callback:GetLoadedAddons()
 				local numAddons = C_AddOns.GetNumAddOns()
 
-				for i = 1, #numAddons do
+				for i = 1, numAddons do
 					local name, title, notes, loadable, reason, security, updateAvailable = C_AddOns.GetAddOnInfo(i)
 					table.insert(NS.Variables.LOADED_ADDONS, name)
 				end
