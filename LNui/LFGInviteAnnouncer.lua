@@ -1,7 +1,7 @@
 U1PLUG["LFGInviteAnnouncer"] = function()
 -- LFGInviteAnnouncer.lua
 
-local defaults = { x = 0, y = 200 }
+local defaults = { x = 0, y = 260 }
 local function GetDB()
     if not LFGInviteAnnouncerDB then
         LFGInviteAnnouncerDB = {}
@@ -101,7 +101,7 @@ local function StopMoving()
     local parentX, parentY = UIParent:GetCenter()
     db.x = math.floor(centerX - parentX + 0.5)
     db.y = math.floor(centerY - parentY + 0.5)
-    print("LFGInviteAnnouncer: 位置已保存 (x="..db.x.." y="..db.y..")")
+    print("|cff19CCF9[{老农}老农整合包]|r: 位置已保存 (x="..db.x.." y="..db.y..")")
 end
 
 SLASH_LFGIA1 = "/lfgia"
@@ -117,7 +117,7 @@ SlashCmdList["LFGIA"] = function(msg)
             announceFrame:RegisterForDrag("LeftButton")
             announceFrame:SetScript("OnDragStart", StartMoving)
             announceFrame:SetScript("OnDragStop", StopMoving)
-            print("LFGInviteAnnouncer: 现在可以拖动文本位置。再次输入 /lfgia move 退出拖动。")
+            print("|cff19CCF9[{老农}老农整合包]|r: 现在可以拖动文本位置。再次输入 /lfgia move 退出拖动。")
         else
             -- 退出拖动模式
             movingMode = false
@@ -126,7 +126,7 @@ SlashCmdList["LFGIA"] = function(msg)
             announceFrame:SetScript("OnDragStop", nil)
             announceFrame:Hide()
             UpdatePosition()
-            print("LFGInviteAnnouncer: 拖动模式已关闭。")
+            print("|cff19CCF9[{老农}老农整合包]|r: 拖动模式已关闭。")
         end
     else
         print("用法: /lfgia move  开启/关闭拖动模式。")

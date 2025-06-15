@@ -889,7 +889,7 @@ function RSExplorerRareList:RefreshDataProvider()
 	
 	-- Load list
 	for npcID, npcName in pairs(RSNpcDB.GetAllNpcNames()) do
-		if (RSNpcDB.IsInternalNpcInMap(npcID, self.mapID, false)) then
+		if (RSNpcDB.IsInternalNpcInMap(npcID, self.mapID, false, true)) then
 			local npcInfo = RSNpcDB.GetInternalNpcInfoByMapID(npcID, self.mapID)
 			
 			if (npcInfo and npcInfo.displayID) then

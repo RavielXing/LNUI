@@ -1123,7 +1123,7 @@ private.NPC_INFO = {
 	[50836] = { zoneID = 422, artID = { 434 }, x = 5534, y = 6354, overlay = { "5520-6380" }, displayID = 44250 }; --Ik-Ik the Nimble
 	[70126] = { zoneID = 433, artID = { 445 }, x = 6380, y = 7560, overlay = { "5360-8220","5560-7360","6240-7460","6360-7360","6380-7540" }, displayID = 47874 }; --Willy Wilder
 	[50328] = { zoneID = 465, artID = { 477 }, x = 6519, y = 7980, overlay = { "6080-7780","6160-7960","6280-8060","6400-8000","6400-8140","6520-7980" }, displayID = 46665 }; --Fangor
-	[59369] = { zoneID = 477, artID = { 489 }, displayID = 40741 }; --Doctor Theolen Krastinov <The Butcher>
+	[59369] = { zoneID = 477, artID = { 489 }, x = 3669, y = 3805, overlay = { "3669-3805" }, displayID = 40741 }; --Doctor Theolen Krastinov <The Butcher>
 	[50358] = { zoneID = 504, artID = { 521 }, x = 5020, y = 9080, overlay = { "4800-8880","4820-8720","4920-8640","4920-8980","5020-9080" }, displayID = 47695 }; --Haywire Sunreaver Construct
 	[69099] = { zoneID = 504, artID = { 521 }, x = 6050, y = 3730, overlay = { "6050-3730" }, displayID = 47227, questReset = true, questID = { 32518 } }; --Nalak <The Storm Lord>
 	[69664] = { zoneID = 504, artID = { 521 }, x = 3500, y = 6260, overlay = { "3500-6240" }, displayID = 47873 }; --Mumta <Thief of Souls>
@@ -1138,14 +1138,14 @@ private.NPC_INFO = {
 	[70001] = { zoneID = 505, artID = { 522 }, x = 4459, y = 4100, overlay = { "3480-2720","3520-2560","3800-2680","4220-3220","4260-3380","4280-2900","4440-3660","4460-4100" }, displayID = 47810 }; --Backbreaker Uru
 	[69161] = { zoneID = 507, artID = { 524 }, x = 5002, y = 5832, overlay = { "4990-5400","5002-5832" }, displayID = 47257, questReset = true, questID = { 32519 } }; --Oondasta
 	[70096] = { zoneID = 507, artID = { 524 }, x = 7860, y = 8060, overlay = { "7640-8340","7740-8240","7760-8020","7800-8380","7820-8140" }, displayID = 47868 }; --War-God Dokah <Ward of Beasts>
-	[70440] = { zoneID = 508, artID = { 525 }, displayID = 48053 }; --Monara <The Last Queen>
-	[70276] = { zoneID = 509, artID = { 526 }, displayID = 47975 }; --No'ku Stormsayer <Lord of Tempest>
-	[70430] = { zoneID = 510, artID = { 527 }, displayID = 34264 }; --Rocky Horror
-	[70238] = { zoneID = 512, artID = { 529 }, displayID = 47963 }; --Unblinking Eye
-	[70243] = { zoneID = 512, artID = { 529 }, displayID = 47952 }; --Archritualist Kelada
+	[70440] = { zoneID = 508, artID = { 525 }, x = 5951, y = 7952, overlay = { "5951-7952" }, displayID = 48053 }; --Monara <The Last Queen>
+	[70276] = { zoneID = 509, artID = { 526 }, x = 2770, y = 1990, overlay = { "6053-1990" }, displayID = 47975 }; --No'ku Stormsayer <Lord of Tempest>
+	[70430] = { zoneID = 510, artID = { 527 }, x = 6053, y = 6053, overlay = { "6053-6053" }, displayID = 34264 }; --Rocky Horror
+	[70238] = { zoneID = 512, artID = { 529 }, x = 7600, y = 2900, overlay = { "7600-2900" }, displayID = 47963 }; --Unblinking Eye
+	[70243] = { zoneID = 512, artID = { 529 }, x = 3849, y = 4808, overlay = { "3849-4808" }, displayID = 47952 }; --Archritualist Kelada
 	[70249] = { zoneID = 512, artID = { 529 }, x = 7600, y = 2900, overlay = { "7600-2900" }, displayID = 47963 }; --Focused Eye
-	[70429] = { zoneID = 512, artID = { 529 }, displayID = 48039 }; --Flesh'rok the Diseased <Primordial Saurok Horror>
-	[69843] = { zoneID = 513, artID = { 530 }, displayID = 48164 }; --Zao'cho <The Emperor's Shield>
+	[70429] = { zoneID = 512, artID = { 529 }, x = 7266, y = 1060, overlay = { "7266-1060" }, displayID = 48039 }; --Flesh'rok the Diseased <Primordial Saurok Horror>
+	[69843] = { zoneID = 513, artID = { 530 }, x = 9113, y = 5728, overlay = { "9113-5728" }, displayID = 48164 }; --Zao'cho <The Emperor's Shield>
 	[50992] = { zoneID = 525, artID = { 542 }, x = 6459, y = 5200, overlay = { "2240-6600","5160-5040","5780-2040","5840-1920","6340-7960","6360-8100","6440-5240" }, displayID = 61218 }; --Gorok
 	[71665] = { zoneID = 525, artID = { 542 }, x = 5471, y = 2237, overlay = { "5460-2220" }, displayID = 52167, reset = false, questID = { 32918 } }; --Giant-Slayer Kul
 	[71721] = { zoneID = 525, artID = { 542 }, x = 3380, y = 2300, overlay = { "3380-2300" }, displayID = 49096, reset = false, questID = { 32941 } }; --Canyon Icemother

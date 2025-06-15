@@ -24,7 +24,7 @@ U1PLUG["jinengyuyin"] = function()
             -- 血兽检测
             if eventType == "SPELL_SUMMON" then
                 if spellID == 434237 and (sourceGUID == UnitGUID("player") or sourceGUID == UnitGUID("pet")) then
-                    PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\xueshou.mp3", "Master")
+                    PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\xueshou.ogg", "Master")
                 end
             
             -- BUFF生效检测
@@ -35,9 +35,9 @@ U1PLUG["jinengyuyin"] = function()
                         PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\nengliang.mp3", "Master")
                     -- 特别处理保护祝福的音效
                     elseif spellID == 1022 then
-                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\baohu.mp3", "Master")						
+                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\baohu.ogg", "Master")						
                     else
-                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong.mp3", "Master")
+                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong.ogg", "Master")
                     end
                 end
             
@@ -49,7 +49,7 @@ U1PLUG["jinengyuyin"] = function()
                     elseif spellID == 1022 then
                         -- 可增加BUFF消失提示音
                     else
-                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong_end.mp3", "Master")
+                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong_end.ogg", "Master")
                     end
                 end
             end

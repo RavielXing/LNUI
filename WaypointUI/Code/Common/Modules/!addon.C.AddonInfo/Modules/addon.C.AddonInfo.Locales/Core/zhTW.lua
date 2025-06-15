@@ -21,10 +21,7 @@ function NS:Load()
 	--------------------------------
 
 	do
-		L["Distance - Prefix"] = ""
-		L["Distance - Prefix - Singular"] = ""
-		L["Distance - Suffix"] = " 碼"
-		L["Distance - Suffix - Singular"] = " 碼"
+
 	end
 
 	--------------------------------
@@ -54,33 +51,66 @@ function NS:Load()
 	--------------------------------
 
 	do
+		L["Config - General"] = "通用"
+		L["Config - General - Title"] = "通用"
+		L["Config - General - Title - Subtext"] = "自定義通用設置。"
+		L["Config - General - Preferences"] = "偏愛"
+		L["Config - General - Preferences - Meter"] = "使用米而不是碼"
+		L["Config - General - Preferences - Meter - Description"] = "將度量單位更改為公制。"
+		L["Config - General - Reset"] = "重置"
+		L["Config - General - Reset - Button"] = "重置為默認值"
+		L["Config - General - Reset - Confirm"] = "您確定要重置所有設置嗎？"
+		L["Config - General - Reset - Confirm - Yes"] = "確認"
+		L["Config - General - Reset - Confirm - No"] = "取消"
+
+		L["Config - WaypointSystem"] = "路徑點"
+		L["Config - WaypointSystem - Title"] = "路徑點"
+		L["Config - WaypointSystem - Title - Subtext"] = "管理世界標記和世界目標銷的行為。"
+		L["Config - WaypointSystem - Type"] = "啟用"
+		L["Config - WaypointSystem - Type - Both"] = "所有"
+		L["Config - WaypointSystem - Type - Waypoint"] = "路徑點"
+		L["Config - WaypointSystem - Type - Pinpoint"] = "標記點"
+		L["Config - WaypointSystem - General"] = "通用"
+		L["Config - WaypointSystem - General - Transition Distance"] = "標記點距離"
+		L["Config - WaypointSystem - General - Transition Distance - Description"] = "標記點顯示的最大距離。"
+		L["Config - WaypointSystem - General - Hide Distance"] = "最小距離"
+		L["Config - WaypointSystem - General - Hide Distance - Description"] = "超出距離後隱藏路徑點和標記點。"
+		L["Config - WaypointSystem - Waypoint"] = "路徑點"
+		L["Config - WaypointSystem - WaypointScale"] = "路徑點大小"
+		L["Config - WaypointSystem - WaypointScale - Description"] = "路徑點的大小會跟隨距離變化。此選項用於調整整體大小。"
+		L["Config - WaypointSystem - WaypointMinScale"] = "最小%"
+		L["Config - WaypointSystem - WaypointMinScale - Description"] = "可縮小到的最小百分比。"
+		L["Config - WaypointSystem - WaypointMaxScale"] = "最大%"
+		L["Config - WaypointSystem - WaypointMaxScale - Description"] = "可放大到的最大百分比。"
+		L["Config - WaypointSystem - Pinpoint"] = "標記點"
+		L["Config - WaypointSystem - PinpointScale"] = "標記點大小"
+		L["Config - WaypointSystem - PinpointDetail"] = "顯示擴展信息"
+		L["Config - WaypointSystem - PinpointDetail - Description"] = "包含額外的信息，例如名稱/描述。"
+
 		L["Config - Appearance"] = "外觀"
 		L["Config - Appearance - Title"] = "外觀"
 		L["Config - Appearance - Title - Subtext"] = "自定義用戶界面的外觀。"
 
-		L["Config - Appearance - WaypointSystem - Type"] = "啟用"
-		L["Config - Appearance - WaypointSystem - Type - Both"] = "所有"
-		L["Config - Appearance - WaypointSystem - Type - Waypoint"] = "路徑點"
-		L["Config - Appearance - WaypointSystem - Type - Pinpoint"] = "標記點"
+		L["Config - Audio"] = "音頻"
+		L["Config - Audio - Title"] = "音頻"
+		L["Config - Audio - Title - Subtext"] = "Waypoint UI音頻效果的配置。"
+		L["Config - Audio - General"] = "通用"
+		L["Config - Audio - General - EnableGlobalAudio"] = "啟用音頻"
 
-		L["Config - Appearance - WaypointSystem - General"] = "總體"
-		L["Config - Appearance - WaypointSystem - General - Transition Distance"] = "精確點距離"
-		L["Config - Appearance - WaypointSystem - General - Transition Distance - Description"] = "顯示精確定位前的最大距離。"
-		L["Config - Appearance - WaypointSystem - General - Hide Distance"] = "最小距離"
-		L["Config - Appearance - WaypointSystem - General - Hide Distance - Description"] = "隱藏航路點/精確點之前的距離。"
+		L["Config - About"] = "關於"
+		L["Config - About - Contributors"] = "貢獻者"
+		L["Config - About - Developer"] = "開發者"
+	end
 
-		L["Config - Appearance - WaypointSystem - Waypoint"] = "路徑點"
-		L["Config - Appearance - WaypointSystem - WaypointScale"] = "路徑點尺寸"
-		L["Config - Appearance - WaypointSystem - WaypointScale - Description"] = "航路點大小根據距離而變化。此選項設置總體大小。"
-		L["Config - Appearance - WaypointSystem - WaypointMinScale"] = "最小值 %"
-		L["Config - Appearance - WaypointSystem - WaypointMinScale - Description"] = "最小值 % 尺寸可以減小到。"
-		L["Config - Appearance - WaypointSystem - WaypointMaxScale"] = "最大值 %"
-		L["Config - Appearance - WaypointSystem - WaypointMaxScale - Description"] = "最大值 % 可以放大到的尺寸。"
+	--------------------------------
+	-- CONTRIBUTORS
+	--------------------------------
 
-		L["Config - Appearance - WaypointSystem - Pinpoint"] = "標記點"
-		L["Config - Appearance - WaypointSystem - PinpointScale"] = "標記點尺寸"
-		L["Config - Appearance - WaypointSystem - PinpointDetail"] = "顯示擴展信息"
-		L["Config - Appearance - WaypointSystem - PinpointDetail - Description"] = "包含額外的信息，例如名稱/描述。"
+	do
+		L["Contributors - ZamestoTV - Description"] = "翻譯員-俄語"
+		L["Contributors - huchang47 - Description"] = "翻譯員-中文（簡體）"
+		L["Contributors - BlueNightSky - Description"] = "翻譯員-中文（繁體）"
+		L["Contributors - y45853160 - Description"] = "代碼--Beta Bug修復"
 	end
 end
 

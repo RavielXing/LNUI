@@ -116,7 +116,7 @@ addonTable.Skins.RegisterSkin(addonTable.Locales.BLIZZARD, "blizzard", LoadSkin,
     text = addonTable.Locales.TRANSPARENCY,
     valuePattern = addonTable.Locales.PERCENTAGE_PATTERN,
     option = "view_transparency",
-    default = 0,
+    default = 0.5,--lnui
   },
   {
     type = "checkbox",

@@ -1,18 +1,22 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r");
 -- 新增图片代码 --
--- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
--- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
--- logo:SetSize(220, 220)
--- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+logo:SetSize(220, 220)
+logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年6月16日更新内容][325版]：|r
+1.背包增强插件(Baganator)升级到697
+2.任务指示线(WaypointUI)升级到0.0.1 (Beta 4)
+3.稀有精英探测(RareScanner)升级到11.1.5.9
+4.装备装等观察(ItemInfoOverlay)升级到2.3.12
+5.进一步优化调整
+
 |cff19CCF9[2025年6月10日更新内容][324版]：|r
 1.新增斗鱼、B站主播专属图标
-|cffD56AFF主播星耀计划（截至6月15日）：|r
-|cff3cff00抖音、斗鱼、B站平台的主播，正在使用老农整合包，可NGA私信“雪白的黑牛”，或粉丝群联系群主。
-提交角色名和服务器名，以及直播间地址或房间号，就可加入专属的自定义粉丝榜称号，以及主播专属图标。|r
 2.背包增强插件(Baganator)升级到696
 3.世界任务增强(WorldQuestTracker)升级到11.1.5.533
 4.任务指示线(WaypointUI)升级到0.0.1 (Beta 3.5)

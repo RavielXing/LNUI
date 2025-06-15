@@ -292,9 +292,9 @@ do
 
 			zone_map_config = {
 				summary_show = true,
-				quest_summary_scale = 1,  --lnui
+				quest_summary_scale = 0.8,  --lnui
 				show_widgets = true,
-				scale = 1.2,  --lnui
+				scale = 1,  --lnui
 			},
 
 			is_BFA_version = false, --if is false, reset the tutorial

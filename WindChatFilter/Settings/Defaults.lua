@@ -343,6 +343,13 @@ P.rules.blackList["__rmt_cn_1"] = {
 			includeNeutral = false,
 		},
 		name = {
+			["伊森大坐骑"] = true,		
+			["你来就对"] = true,		
+			["冰姑娘灬"] = true,		
+			["外卖牛仔"] = true,
+			["龙天"] = true,
+			["Wjwdndu"] = true,
+			["Aoznauaf"] = true,
 			["Xdfdfdbxb"] = true,
 			["提升"] = true,
 			["代充"] = true,

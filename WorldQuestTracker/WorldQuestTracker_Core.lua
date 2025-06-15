@@ -2326,10 +2326,10 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				GameCooltip:AddLine("$div")
 
-				GameCooltip:AddLine("Select All")
+				GameCooltip:AddLine("全选")--lnui
 				GameCooltip:AddMenu(1, toggle_filters_all_on)
 
-				GameCooltip:AddLine("Select None")
+				GameCooltip:AddLine("全不选")--lnui
 				GameCooltip:AddMenu(1, toggle_filters_all_off)
 
 				GameCooltip:AddLine("$div")
@@ -2352,7 +2352,7 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				--[= --this is deprecated at the moment, but might be needed again in the future
 				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
-					GameCooltip:AddLine("Ignore New Zones", "", 1, "orange")
+					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
 					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon.", "", 2)
 					GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, 0, 1, 0, 1)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
@@ -3047,11 +3047,11 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 					GameCooltip:SetOption("HeightAnchorMod", 0)
 				end
 
-				GameCooltip:AddLine("Pet Battle")
+				GameCooltip:AddLine("宠物大战")--lnui
 				GameCooltip:AddIcon(WorldQuestTracker.MapData.QuestTypeIcons [WQT_QUESTTYPE_PETBATTLE].icon, 1, 1, 20, 20)
 
 				GameCooltip:AddLine("", "", 1, "green", _, 10)
-				GameCooltip:AddLine(format(L["S_MAPBAR_RESOURCES_TOOLTIP_TRACKALL"], "Pet Battles"), "", 1, "green", _, 10)
+				GameCooltip:AddLine(format(L["S_MAPBAR_RESOURCES_TOOLTIP_TRACKALL"], "宠物大战"), "", 1, "green", _, 10)--lnui
 				GameCooltip:SetOption("LeftTextHeight", 22)
 				GameCooltip:SetOwner(self)
 				GameCooltip:Show(self)
