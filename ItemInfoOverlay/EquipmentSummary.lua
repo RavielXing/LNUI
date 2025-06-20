@@ -236,6 +236,34 @@ function IIOEquipmentSummaryFrameMixin:OnLoad()
         self.slotNum = self.slotNum + 1
         lastRegion = self.slots[slotId]
     end
+
+    self.ItemSetsText:SetPoint("TOPLEFT", lastRegion, "BOTTOMLEFT", 0, -10)
+    self.ItemSetsText:SetPoint("TOPRIGHT", lastRegion, "BOTTOMRIGHT", 0, -10)
+
+    self.ItemStatsTips:SetScript("OnEnter", function (button)
+        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["equipmentSummary.itemStats.tips.title"])
+        GameTooltip:AddLine(L["equipmentSummary.itemStats.tips.line1"], 1, 1, 1)
+        if self.level then
+            GameTooltip:AddLine(" ")
+            local critRating = Utils.GetCombatStatsRatings("ITEM_MOD_CRIT_RATING_SHORT", self.level)
+            local hasteRating = Utils.GetCombatStatsRatings("ITEM_MOD_HASTE_RATING_SHORT", self.level)
+            local masteryRating = Utils.GetCombatStatsRatings("ITEM_MOD_MASTERY_RATING_SHORT", self.level)
+            local versRating = Utils.GetCombatStatsRatings("ITEM_MOD_VERSATILITY", self.level)
+
+            GameTooltip:AddLine(format(L["equipmentSummary.itemStats.tips.line2"], self.level))
+            GameTooltip:AddDoubleLine(ITEM_MOD_CRIT_RATING_SHORT..": ", (critRating and format("%d", critRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_HASTE_RATING_SHORT..": ", (hasteRating and format("%d", hasteRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_MASTERY_RATING_SHORT..": ", (masteryRating and format("%d", masteryRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_VERSATILITY..": ", (versRating and format("%d", versRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+        end
+
+        GameTooltip:Show()
+    end)
+    self.ItemStatsTips:SetScript("OnLeave", function (button)
+        GameTooltip:Hide()
+    end)
+
 end
 
 function IIOEquipmentSummaryFrameMixin:OnShow()
@@ -249,7 +277,11 @@ function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
 
     local font, size, style = GameTooltipText:GetFont()
     self.SubTitle:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
-    self.Text:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
+
+    self.ItemSetsText:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
+    self.ItemStatsText1:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
+    self.ItemStatsText2:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
+    self.ItemStatsText3:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
 
     font, size, style = GameTooltipHeaderText:GetFont()
     self.Title:SetFont(font, Module:GetConfig(CONFIG_TITLE_FONT_SIZE), style)
@@ -267,6 +299,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
     if self.unit then
         local name = UnitNameUnmodified(self.unit)
         local level = UnitLevel(self.unit)
+        self.level = level
         local className, classFilename = UnitClass(self.unit)
         local classColor = C_ClassColor.GetClassColor(classFilename)
 
@@ -352,10 +385,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
 
         self:RefreshItemLevelAndSpec(totalItemLevel / 16, totalPvpItemLevel / 16)
 
-        local text = ""
-
         if numItemSets > 0 then
-            text = text..format("|cffffd200%s:|r\n", LOOT_JOURNAL_ITEM_SETS)
+            local text = format("|cffffd200%s:|r\n", LOOT_JOURNAL_ITEM_SETS)
+
             for id, num in pairs(itemSets) do
                 local setName = C_Item.GetItemSetInfo(id)
                 local maxNum = #C_LootJournal.GetItemSetItems(id)
@@ -372,46 +404,82 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                     text = text..format("    %s (%s)\n", setName, (maxNum and num.."/"..maxNum) or num)
                 end
             end
+
+            self.ItemSetsText:SetText(text.."\n")
+        else
+            self.ItemSetsText:SetText()
         end
 
         if Module:GetConfig(CONFIG_ITEM_STATS) then
-            if numItemSets > 0 then
-                text = text.."\n"
-            end
+            local critBonus, critBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_CRIT_RATING_SHORT", totalStats.ITEM_MOD_CRIT_RATING_SHORT, level)
+            local hasteBonus, hasteBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_HASTE_RATING_SHORT", totalStats.ITEM_MOD_HASTE_RATING_SHORT, level)
+            local masteryBonus, masteryBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_MASTERY_RATING_SHORT", totalStats.ITEM_MOD_MASTERY_RATING_SHORT, level)
+            local versBonus, versBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_VERSATILITY", totalStats.ITEM_MOD_VERSATILITY, level)
 
-            local critRating = Utils.GetCombatStatsRatings("ITEM_MOD_CRIT_RATING_SHORT", level)
-            local hastRating = Utils.GetCombatStatsRatings("ITEM_MOD_HASTE_RATING_SHORT", level)
-            local mastRating = Utils.GetCombatStatsRatings("ITEM_MOD_MASTERY_RATING_SHORT", level)
-            local versRating = Utils.GetCombatStatsRatings("ITEM_MOD_VERSATILITY", level)
+            local text1 = (
+                format("|cffffd200%s:|r\n", L["equipmentSummary.equipmentStats"])..
+                format("    %s: \n", L["equipmentSummary.mainStat"])..
+                format("    %s: \n", ITEM_MOD_STAMINA_SHORT.."")..
+                format("    %s: \n", ITEM_MOD_CRIT_RATING_SHORT.."")..
+                format("    %s: \n", ITEM_MOD_HASTE_RATING_SHORT)..
+                format("    %s: \n", ITEM_MOD_MASTERY_RATING_SHORT)..
+                format("    %s: \n", ITEM_MOD_VERSATILITY)
+            )
+            local text2 = ( -- 属性数值
+                "\n"..
+                format("|cffffffff%d|r\n", totalMainStat)..
+                format("|cffffffff%d|r\n", totalStats.ITEM_MOD_STAMINA_SHORT or 0)..
+                format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_CRIT_RATING_SHORT or 0)..
+                format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_HASTE_RATING_SHORT or 0)..
+                format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_MASTERY_RATING_SHORT or 0)..
+                format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_VERSATILITY or 0)
+            )
+            local text3 = ( -- 属性百分比
+                "\n\n\n"..
+                format(" |c%s%s|r\n", (critBonus2 and "ffffff00") or "ff00ff00", (critBonus and format("%.1f%%", critBonus)) or "")..
+                format(" |c%s%s|r\n", (hasteBonus2 and "ffffff00") or "ff00ff00", (hasteBonus and format("%.1f%%", hasteBonus)) or "")..
+                format(" |c%s%s|r\n", (masteryBonus2 and "ffffff00") or "ff00ff00", (masteryBonus and format("%.1f%%", masteryBonus)) or "")..
+                format(" |c%s%s|r\n", (versBonus2 and "ffffff00") or "ff00ff00", (versBonus and format("%.1f%%|cff7f7f7f/|r%.1f%%", versBonus, versBonus / 2)) or "")
+            )
 
-            text = text..format("|cffffd200%s:|r\n", L["equipmentSummary.equipmentStats"])
-            text = text..format("    %s: %d\n", L["equipmentSummary.mainStat"], totalMainStat)         -- 主属性
-            text = text..format("    %s: %d\n", ITEM_MOD_STAMINA_SHORT, totalStats.ITEM_MOD_STAMINA_SHORT or 0)   -- 耐力
-            text = text..format("    %s: |cff00ff00%d%s|r\n", ITEM_MOD_CRIT_RATING_SHORT, totalStats.ITEM_MOD_CRIT_RATING_SHORT or 0, (critRating and totalStats.ITEM_MOD_CRIT_RATING_SHORT and format("|cff7f7f7f/|r%d%%", totalStats.ITEM_MOD_CRIT_RATING_SHORT / critRating)) or "")             -- 爆击
-            text = text..format("    %s: |cff00ff00%d%s|r\n", ITEM_MOD_HASTE_RATING_SHORT, totalStats.ITEM_MOD_HASTE_RATING_SHORT or 0, (hastRating and totalStats.ITEM_MOD_HASTE_RATING_SHORT and format("|cff7f7f7f/|r%d%%", totalStats.ITEM_MOD_HASTE_RATING_SHORT / hastRating)) or "")         -- 急速
-            text = text..format("    %s: |cff00ff00%d%s|r\n", ITEM_MOD_MASTERY_RATING_SHORT, totalStats.ITEM_MOD_MASTERY_RATING_SHORT or 0, (mastRating and totalStats.ITEM_MOD_MASTERY_RATING_SHORT and format("|cff7f7f7f/|r%d%%", totalStats.ITEM_MOD_MASTERY_RATING_SHORT / mastRating)) or "") -- 精通
-            text = text..format("    %s: |cff00ff00%d%s|r\n", ITEM_MOD_VERSATILITY, totalStats.ITEM_MOD_VERSATILITY or 0, (versRating and totalStats.ITEM_MOD_VERSATILITY and format("|cff7f7f7f/|r%d%%", totalStats.ITEM_MOD_VERSATILITY / versRating)) or "")                                     -- 全能
+            -- 次要属性 (加速 吸血 闪避)
             if totalStats.ITEM_MOD_CR_SPEED_SHORT and totalStats.ITEM_MOD_CR_SPEED_SHORT > 0 then
-                text = text..format("    %s: |cff007fff%d|r\n", ITEM_MOD_CR_SPEED_SHORT, totalStats.ITEM_MOD_CR_SPEED_SHORT or 0)         -- 加速
+                local bonus = Utils.CalculateStatsRatings("ITEM_MOD_CR_SPEED_SHORT", totalStats.ITEM_MOD_CR_SPEED_SHORT, level)
+                text1 = text1..format("    %s: \n", ITEM_MOD_CR_SPEED_SHORT)
+                text2 = text2..format("|cff007fff%d|r\n", totalStats.ITEM_MOD_CR_SPEED_SHORT or 0)
+                text3 = text3..format(" |cff007fff%s|r\n", (bonus and format("%.1f%%", bonus)) or "")
             end
             if totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT and totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT > 0 then
-                text = text..format("    %s: |cff007fff%d|r\n", ITEM_MOD_CR_LIFESTEAL_SHORT, totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT or 0) -- 吸血
+                local bonus = Utils.CalculateStatsRatings("ITEM_MOD_CR_LIFESTEAL_SHORT", totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT, level)
+                text1 = text1..format("    %s: \n", ITEM_MOD_CR_LIFESTEAL_SHORT)
+                text2 = text2..format("|cff007fff%d|r\n", totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT or 0)
+                text3 = text3..format(" |cff007fff%s|r\n", (bonus and format("%.1f%%", bonus)) or "")
             end
             if totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT and totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT > 0 then
-                text = text..format("    %s: |cff007fff%d|r\n", ITEM_MOD_CR_AVOIDANCE_SHORT, totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT or 0) -- 闪避
+                local bonus = Utils.CalculateStatsRatings("ITEM_MOD_CR_AVOIDANCE_SHORT", totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT, level)
+                text1 = text1..format("    %s: \n", ITEM_MOD_CR_AVOIDANCE_SHORT)
+                text2 = text2..format("|cff007fff%d|r\n", totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT or 0)
+                text3 = text3..format(" |cff007fff%s|r\n", (bonus and format("%.1f%%", bonus)) or "")
             end
+
+            self.ItemStatsText1:SetText(text1.."\n")
+            self.ItemStatsText2:SetText(text2.."\n")
+            self.ItemStatsText3:SetText(text3.."\n")
+            self.ItemStatsTips:Show()
+        else
+            self.ItemStatsText1:SetText()
+            self.ItemStatsText2:SetText()
+            self.ItemStatsText3:SetText()
+            self.ItemStatsTips:Hide()
         end
 
-        self.Text:SetText(text)
-
-        -- local width = math.max(self.Text:GetStringWidth() + self.Title:GetStringWidth())
         local height = 12
             + self.Title:GetStringHeight()
             + 10
             + self.SubTitle:GetStringHeight()
             + (self.slotNum * (Module:GetConfig(CONFIG_FONT_SIZE) + 2))
-            + 10
-            + self.Text:GetStringHeight()
+            + self.ItemSetsText:GetStringHeight()
+            + self.ItemStatsText1:GetStringHeight()
             + 12
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)

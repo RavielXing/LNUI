@@ -1,12 +1,11 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][聊天]|r TeleportAnnouncer
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 传送门通报
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 傳送門通報
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TeleportAnnouncer\icon.tga
 ## Dependencies: !!!Libs
-## Version: 1.6.2
-## Notes: When using the teleport spell, automatically report the destination in the team channel
+## Version: 1.7.0
 ## Notes-zhCN: 使用传送法术时，自动在队伍频道通报目的地
 ## Notes-zhTW: 使用傳送法術時，自動在隊伍頻道通報目的地
 ## Author: 电视卫士(SGSwdzgr), KeiraMetz

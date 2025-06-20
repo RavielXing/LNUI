@@ -333,6 +333,29 @@ local triggerTypes = Private.triggerTypes;
 -- Maps from trigger type to a function that can create options for the trigger
 Private.triggerTypesOptions = {};
 
+-- Trigger State, updated by trigger systems, then applied to regions by UpdatedTriggerState
+-- keyed on id, triggernum, cloneid
+-- cloneid can be a empty string
+
+-- Noteable properties:
+--  changed: Whether this trigger state was recently changed and its properties
+--           need to be applied to a region. The glue code resets this
+--           after syncing the region to the trigger state
+--  show: Whether the region for this trigger state should be shown
+--  progressType: Either "timed", "static"
+--    duration: The duration if the progressType is timed
+--    expirationTime: The expirationTime if the progressType is timed
+--    autoHide: If the aura should be hidden on expiring
+--    value: The value if the progressType is static
+--    total: The total if the progressType is static
+--    inverse: The static values should be interpreted inversely
+--  name: The name information
+--  icon: The icon information
+--  texture: The texture information
+--  stacks: The stacks information
+--  index: The index of the buff/debuff for the buff trigger system, used to set the tooltip
+--  spellId: spellId of the buff/debuff, used to set the tooltip
+
 local triggerState = {}
 
 -- Fallback states
@@ -437,6 +460,18 @@ function Private.RegisterRegionType(name, createFunction, modifyFunction, defaul
   end
 end
 
+---@private
+---@param name string
+---@param displayName string
+---@param supportFunction function
+---@param createFunction function
+---@param modifyFunction function
+---@param onAcquire function
+---@param onRelease function
+---@param default table
+---@param addDefaultsForNewAura function
+---@param properties table
+---@param supportsAdd? boolean
 function WeakAuras.RegisterSubRegionType(name, displayName, supportFunction, createFunction, modifyFunction, onAcquire, onRelease, default, addDefaultsForNewAura, properties, supportsAdd)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionType - name is not defined", 2);
@@ -563,6 +598,11 @@ function Private.RegisterRegionOptions(name, createFunction, icon, displayName, 
   end
 end
 
+---@private
+---@param name string
+---@param createFunction function
+---@param description string
+---@param getAnchors function?
 function WeakAuras.RegisterSubRegionOptions(name, createFunction, description, getAnchors)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionOptions - name is not defined", 2);
@@ -1590,12 +1630,18 @@ local function scanForLoadsImpl(toCheck, event, arg1, ...)
 
   toCheck = toCheck or loadEvents[event or "SCAN_ALL"]
 
+  -- PET_BATTLE_CLOSE fires twice at the end of a pet battle. IsInBattle evaluates to TRUE during the
+  -- first firing, and FALSE during the second. I am not sure if this check is necessary, but the
+  -- following IF statement limits the impact of the PET_BATTLE_CLOSE event to the second one.
   if (event == "PET_BATTLE_CLOSE" and C_PetBattles.IsInBattle()) then return end
 
   if (event == "PLAYER_LEVEL_UP") then
     playerLevel = arg1;
   end
 
+  -- encounter id stuff, we are holding the current combat id to further load checks.
+  -- there is three ways to unload: encounter_end / zone changed (hearthstone used) / reload or disconnect
+  -- regen_enabled isn't good due to combat drop abilities such invisibility, vanish, fake death, etc.
   local encounter_id = WeakAuras.CurrentEncounter and WeakAuras.CurrentEncounter.id or 0
 
   if (event == "ENCOUNTER_START") then
@@ -2035,6 +2081,10 @@ function Private.FinishLoadUnload()
   end
 end
 
+-- transient cache of uid => id
+-- eventually, the database will be migrated to index by uid
+-- and this mapping will become redundant
+-- this cache is loaded lazily via pAdd()
 local UIDtoID = {}
 
 function Private.GetDataByUID(uid)
@@ -2408,6 +2458,16 @@ function Private.ValidateUniqueDataIds(silent)
 end
 
 function Private.SyncParentChildRelationships(silent)
+  -- 1. Find all auras where data.parent ~= nil or data.controlledChildren ~= nil
+  --    If an aura has data.parent which doesn't exist, then remove data.parent
+  --    If an aura has data.parent which doesn't have data.controlledChildren, then remove data.parent
+  -- 2. For each aura with data.controlledChildren, iterate through the list of children and remove entries where:
+  --    The child doesn't exist in the database
+  --    The child ID is duplicated in data.controlledChildren (only the first will be kept)
+  --    The child's data.parent points to a different parent
+  --    The parent is a dynamic group and the child is a group/dynamic group
+  --    Otherwise, mark the child as having a valid parent relationship
+  -- 3. For each aura with data.parent, remove data.parent if it was not marked to have a valid relationship in 2.
   local parents = {}
   local children = {}
   local childHasParent = {}
@@ -3348,6 +3408,10 @@ function Private.SetRegion(data, cloneId)
   end
 end
 
+--- Ensures that a clone exists
+---@param id auraId
+---@param cloneId string
+---@return table
 local function EnsureClone(id, cloneId)
   clones[id] = clones[id] or {}
   if not(clones[id][cloneId]) then
@@ -3369,6 +3433,13 @@ end
 local function EnsureRegion(id)
   if not Private.regions[id] or not Private.regions[id].region then
     Private.regions[id] = Private.regions[id] or {}
+
+    -- The region doesn't yet exist
+    -- But we must also ensure that our parents exists
+
+    -- So we go up the list of parents and collect auras that must be created
+    -- If we find a parent already exists, we can stop
+    --- @type auraId[]
     local aurasToCreate = {}
 
     while(id) do
@@ -3934,6 +4005,9 @@ Private.GetProgressSourceFor = function(data, trigger, property)
   return nil
 end
 
+-- In the aura data we only store trigger + property
+-- But for the region we don't want to gather necessary meta data all the time
+-- So we collect that in region:modify + on creation of the conditions function
 Private.AddProgressSourceMetaData = function(data, progressSource)
   if not progressSource then
     return {}
@@ -3951,6 +4025,13 @@ Private.AddProgressSourceMetaData = function(data, progressSource)
   end
 end
 
+-- ProgressSource values
+-- For AceOptions to work correctly progress sources need to be comparable
+-- via ==. We use a constants table so that identical tables use the same table
+-- Additional while data.progressSource does contain additional data e.g. for manual progress
+-- This is only for the progress source combobox, which only cares about the first or first two values
+-- The greatness of the hacks knows no bounds
+-- The constants table has weak keys
 do
   local function CompareProgressValueTables(a, b)
     -- For auto/manual progress, only compare a[] with b[1]
@@ -4132,6 +4213,10 @@ end
 function Private.HideTooltip()
   currentTooltipRegion = nil;
   currentTooltipOwner = nil;
+  -- If a tooltip was shown for a "restricted" frame, that is e.g. for a aura
+  -- anchored to a nameplate, then that frame is no longer clamped to the screen,
+  -- because restricted frames can't be clamped. So dance to make the tooltip
+  -- unrestricted and then clamp it again.
   GameTooltip:ClearAllPoints()
   GameTooltip:SetPoint("RIGHT", UIParent, "LEFT");
   GameTooltip:SetClampedToScreen(true)
@@ -4359,6 +4444,14 @@ function WeakAuras.EnsureString(input)
   return tostring(input);
 end
 
+-- Handle coroutines
+---@alias threadPriority 'urgent' | 'normal' | 'background' | 'instant'
+---@alias threadPool table<string, threadData>
+---@class threadData
+---@field thread thread
+---@field sequence table<string, number> to help debug problems in threads
+---@class Threads
+---@field pools table<threadPriority, threadPool>
 local threads = {
   frame = CreateFrame("Frame"),
   size = 0,
@@ -5023,6 +5116,11 @@ local function ReplaceValuePlaceHolders(textStr, region, customFunc, state, form
   return type(value) ~= "table" and value or ""
 end
 
+-- States:
+-- 0 Normal state, text is just appended to result. Can transition to percent start state 1 via %
+-- 1 Percent start state, entered via %. Can transition to via { to braced, via % to normal, AZaz09 to percent rest state
+-- 2 Percent rest state, stay in it via AZaz09, transition to normal on anything else
+-- 3 Braced state, } transitions to normal, everything else stay in braced state
 local function nextState(char, state)
   if state == 0 then -- Normal State
     if char == 37 then -- % sign
@@ -5998,6 +6096,10 @@ function Private.IsCLEUSubevent(subevent)
   return false
 end
 
+--- SafeToNumber converts a string to number, but only if it fits into a unsigned 32bit integer
+--- The C api often takes only 32bit values, and complains if passed a value outside
+---@param input any
+---@return number|nil number
 function WeakAuras.SafeToNumber(input)
   local nr = tonumber(input)
   return nr and (nr < 2147483648 and nr > -2147483649) and nr or nil
@@ -6107,6 +6209,10 @@ do
   ---@return boolean? result
   function WeakAuras.IsUntrackableSoftTarget(unit)
     if not Private.soft_target_cvars[unit] then return end
+    -- technically this is incorrect if user doesn't have KBM and sets CVar to "2" (KBM only)
+    -- but, there doesn't seem to be a way to detect 'user lacks KBM'
+    -- anyways, the intersection of people who know how to set cvars and also don't have KBM for WoW is probably nil
+    -- that might change if WoW ever ends up on playstation & friends, but also hell might freeze over so who knows
     local threshold = C_GamePad.IsEnabled() and 1 or 2
     return (tonumber(C_CVar.GetCVar(Private.soft_target_cvars[unit])) or 0) < threshold
   end
@@ -6365,6 +6471,10 @@ function Private.IconSources(data)
   return values
 end
 
+-- This should be used instead of string.format("...%q...", input)
+-- e.g. string.format("...%s...", Private.QuotedString(input))
+-- If the string is passed to loadstring.
+-- It escapes --, which loadstring would otherwise interpret as comment starts
 function Private.QuotedString(input)
   local str = string.format("%q", input)
   return (str:gsub("%-%-", "-\\-"))

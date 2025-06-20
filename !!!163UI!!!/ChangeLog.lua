@@ -1,12 +1,33 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r");
 -- 新增图片代码 --
-local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
-logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
-logo:SetSize(220, 220)
-logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+-- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+-- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+-- logo:SetSize(220, 220)
+-- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年6月19日更新内容][326版]：|r
+1.拍卖小助手(Auctionator)升级到281
+2.背包增强插件(Baganator)升级到698
+3.地图全笔记(HandyNotes_MapNotes)升级到2.9.3
+4.装备装等观察(ItemInfoOverlay)升级到2.3.15
+5.背包物品同步(Syndicator)升级到208
+6.传送通报(TeleportAnnouncer)升级到1.7.0
+7.任务指示线(WaypointUI)升级到0.0.1 (Beta 5.5)
+8.伤害统计(Details)升级到20250616.13616.165
+9.游戏界面移动(BlizzMove)升级到3.6.18
+10.缓解卡动作条(TalentTreeTweaks)升级到1.12.43
+11.任务指南(BtWQuests)升级到2.54.0
+12.技能冷却计时(OmniCC)升级到11.2.4
+13.邮箱增强(Postal)升级到4.2.8
+14.稀有精英探测(RareScanner)升级到11.1.7
+15.角色进度查询(SavedInstances)升级到11.1.4
+16.属性溢出提示(TrueStatValues)升级到1.4.5
+17.聊天过滤器(WindChatFilter)升级到1.6.1
+18.WA(WeakAuras)升级到5.19.12
+19.大米计时增强(AngryKeystones)升级到0.32.8
 
 |cff19CCF9[2025年6月16日更新内容][325版]：|r
 1.背包增强插件(Baganator)升级到697

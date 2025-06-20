@@ -76,6 +76,12 @@ function NS:Load()
 		L["Config - WaypointSystem - General - Hide Distance"] = "最小距離"
 		L["Config - WaypointSystem - General - Hide Distance - Description"] = "超出距離後隱藏路徑點和標記點。"
 		L["Config - WaypointSystem - Waypoint"] = "路徑點"
+		L["Config - WaypointSystem - WaypointFooterType"] = "附加信息"
+		L["Config - WaypointSystem - WaypointFooterType - Both"] = "全部"
+		L["Config - WaypointSystem - WaypointFooterType - Distance"] = "距離"
+		L["Config - WaypointSystem - WaypointFooterType - ETA"] = "到達時間"
+		L["Config - WaypointSystem - WaypointFooterType - None"] = "沒有"
+		L["Config - WaypointSystem - WaypointFooterOpacity"] = "透明度"
 		L["Config - WaypointSystem - WaypointScale"] = "路徑點大小"
 		L["Config - WaypointSystem - WaypointScale - Description"] = "路徑點的大小會跟隨距離變化。此選項用於調整整體大小。"
 		L["Config - WaypointSystem - WaypointMinScale"] = "最小%"
@@ -110,6 +116,7 @@ function NS:Load()
 		L["Contributors - ZamestoTV - Description"] = "翻譯員-俄語"
 		L["Contributors - huchang47 - Description"] = "翻譯員-中文（簡體）"
 		L["Contributors - BlueNightSky - Description"] = "翻譯員-中文（繁體）"
+		L["Contributors - Crazyyoungs — Description"] = "翻譯員-韓語"
 		L["Contributors - y45853160 - Description"] = "代碼--Beta Bug修復"
 	end
 end

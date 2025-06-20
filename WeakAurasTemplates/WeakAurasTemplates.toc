@@ -1,4 +1,4 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][团队]|r WeakAurasTemplates
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r WeakAurasTemplates
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r WeakAurasTemplates
@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, WeakAuras, WeakAurasOptions
 ## Author: The WeakAuras Team
-## Version: 5.19.11
+## Version: 5.19.12
 ## Notes: Templates for WeakAuras
 ## Notes-esES: Plantillas para WeakAuras
 ## Notes-esMX: Plantillas para WeakAuras

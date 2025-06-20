@@ -1,14 +1,14 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][物品]|r Postal
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 邮箱增强
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 郵箱增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
 ## Dependencies: !!!Libs
-## Version: v4.2.7
-## X-Build: 648
-## X-ReleaseDate: 2025-04-23T13:34:44Z
-## X-Revision: 648
+## Version: v4.2.8
+## X-Build: 650
+## X-ReleaseDate: 2025-06-18T0:49:18Z
+## X-Revision: 650
 ## Author: Xinhuan
 ## X-Credits: Ammo, Rabbit, Grennon, Mikk, oscarucb, Jonny aka The_Original_Manbot
 ## X-Category: Mail
@@ -21,7 +21,6 @@
 ## Notes-ptBR: Postal: Apoio caixa reforçada
 ## OptionalDeps: Ace3, !BlizzBugsSuck, !ClassColors
 ## SavedVariables: Postal3DB
-
 ## LoadManagers: AddonLoader
 ## X-LoadOn-Mailbox: true
 ## X-Email: jonny AT jmbg DOT net

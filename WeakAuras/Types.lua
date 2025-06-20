@@ -164,6 +164,10 @@ local timeFormatter = {}
 Mixin(timeFormatter, SecondsFormatterMixin)
 timeFormatter:Init(0, SecondsFormatter.Abbreviation.OneLetter)
 
+-- The default time formatter adds a space between the value and the unit
+-- While there is a API to strip it, that API does not work on all locales, e.g. german
+-- Thus, copy the interval descriptions, strip the whitespace from them
+-- and hack the timeFormatter to use our interval descriptions
 local timeFormatIntervalDescriptionFixed = {}
 timeFormatIntervalDescriptionFixed = CopyTable(SecondsFormatter.IntervalDescription)
 for i, interval in ipairs(timeFormatIntervalDescriptionFixed) do
@@ -279,6 +283,16 @@ local simpleFormatters = {
   },
 }
 
+---@alias optionAdder fun(name: string, option: table)
+---@alias optionGetter fun(name: string): any
+---@alias formatter fun(input: any): string
+
+---@class FormatType
+---@field display string
+---@field AddOptions fun(symbol: string, hidden: boolean, addOption: optionAdder, get: optionGetter)
+---@field CreateFormatter fun(symbol: string, get: optionGetter, withoutColor: boolean, data: table): formatter?, boolean?
+
+---@type table<string, FormatType>
 Private.format_types = {
   none = {
     display = L["None"],
@@ -419,6 +433,16 @@ Private.format_types = {
       local modRateProperty = {}
       local timePointProperty = {}
 
+      -- For the mod rate support, we need to know which state member is the modRate, as
+      -- different progressSources can have different modRates
+      -- Here, we only collect the names, so that the actual formatter can quickly lookup
+      -- the property
+      -- This is somewhat complicated by legacy behaviour (for %p, %t) and that %foo, can
+      -- be the foo of different triggers that might use different modRate properties
+      -- Similarly to distinguish between time formaters for durations and timepoints,
+      -- we maintain a lookup table for time points
+      -- Timepoint formatters need to run every frame, so we rturn true if we
+      -- are formatting a timepoint
       local triggerNum, sym = string.match(symbol, "(.+)%.(.+)")
       triggerNum = triggerNum and tonumber(triggerNum)
       sym = sym or symbol
@@ -508,6 +532,9 @@ Private.format_types = {
       end
 
       if sym == "p" or sym == "t" then
+        -- Special case %p and %t. Since due to how the formatting
+        -- work previously, the time formatter only formats %p and %t
+        -- if the progress type is timed!
         return function(value, state, trigger)
           if not state or state.progressType ~= "timed" then
             return value

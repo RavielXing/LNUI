@@ -598,7 +598,8 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		end
 		if (preFoundAlerts[entityID]) then
 				--RSLogger:PrintDebugMessage(string.format("prefound existente para [%s] con sistema [%s] y nuevamente con sistema [%s] .", entityID, preFoundAlerts[entityID].trackingSystem, trackingSystem))
-			if (preFoundAlerts[entityID].trackingSystem ~= trackingSystem) then
+			-- Avoid multiple alerts for the Treasure Goblin
+			if (preFoundAlerts[entityID].trackingSystem ~= trackingSystem or RSUtils.Contains(RSConstants.FIX_MULTIPLE_ALERTS, entityID)) then
 				--RSLogger:PrintDebugMessage(string.format("Ignorada alerta de [%s] por haberse detectado con otro sistema en menos de 5 segundos.", entityID))
 				return
 			end

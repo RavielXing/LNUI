@@ -108,8 +108,8 @@ function NS.Prefabs:Load()
 
 							--------------------------------
 
-							addon.C.Animation:Alpha({ ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = 0, ["to"] = 1, ["ease"] = "EaseExpo", ["stopEvent"] = Frame.ShowWithAnimation_StopEvent })
-							addon.C.Animation:Translate( { ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = 7.5, ["to"] = 0, ["axis"] = "y", ["ease"] = "EaseExpo", ["stopEvent"] = Frame.ShowWithAnimation_StopEvent } )
+							addon.C.Animation:Alpha({ ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = 0, ["to"] = 1, ["ease"] = "EaseExpo_Out", ["stopEvent"] = Frame.ShowWithAnimation_StopEvent })
+							addon.C.Animation:Translate( { ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = 7.5, ["to"] = 0, ["axis"] = "y", ["ease"] = "EaseExpo_Out", ["stopEvent"] = Frame.ShowWithAnimation_StopEvent } )
 						end
 					end
 
@@ -125,8 +125,8 @@ function NS.Prefabs:Load()
 
 							--------------------------------
 
-							addon.C.Animation:Alpha({ ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = Frame.REF_CONTENT:GetAlpha(), ["to"] = 0, ["ease"] = "EaseExpo", ["stopEvent"] = Frame.HideWithAnimation_StopEvent })
-							addon.C.Animation:Translate( { ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = select(5, Frame.REF_CONTENT:GetPoint()), ["to"] = 7.5, ["axis"] = "y", ["ease"] = "EaseExpo", ["stopEvent"] = Frame.HideWithAnimation_StopEvent } )
+							addon.C.Animation:Alpha({ ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = Frame.REF_CONTENT:GetAlpha(), ["to"] = 0, ["ease"] = "EaseExpo_Out", ["stopEvent"] = Frame.HideWithAnimation_StopEvent })
+							addon.C.Animation:Translate( { ["frame"] = Frame.REF_CONTENT, ["duration"] = .5, ["from"] = select(5, Frame.REF_CONTENT:GetPoint()), ["to"] = 7.5, ["axis"] = "y", ["ease"] = "EaseExpo_Out", ["stopEvent"] = Frame.HideWithAnimation_StopEvent } )
 						end
 					end
 				end
@@ -293,7 +293,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- TEXT
-							Content.Text = addon.C.FrameTemplates:CreateText(Content, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", nil, "GameFontNormal")
+							Content.Text = addon.C.FrameTemplates:CreateText(Content, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
 							Content.Text:SetPoint("CENTER", Content)
 							addon.C.API.FrameUtil:SetDynamicSize(Content.Text, Content, 0, 0)
 						end
@@ -387,9 +387,10 @@ function NS.Prefabs:Load()
 							--------------------------------
 
 							do -- TEXT
-								Subcontent.Text = addon.C.FrameTemplates:CreateText(Subcontent, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", nil, "GameFontNormal")
+								Subcontent.Text = addon.C.FrameTemplates:CreateText(Subcontent, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
 								Subcontent.Text:SetPoint("LEFT", Subcontent)
-								addon.C.API.FrameUtil:SetDynamicTextSize(Subcontent.Text, Subcontent, nil, 10000)
+								Subcontent.Text:SetAutoFit(true)
+								Subcontent.Text:SetAutoFit_MaxWidth(INFO_TEXT_WIDTH_MAX)
 								addon.C.API.FrameUtil:SetDynamicSize(Frame, Subcontent.Text, nil, -PADDING)
 							end
 						end
@@ -536,6 +537,10 @@ function NS.Prefabs:Load()
 
 						local function Logic_OnMouseDown(frame, skipAnimation)
 							Frame:Animation_OnMouseDown(skipAnimation)
+
+							--------------------------------
+
+							PlaySound(856)
 						end
 
 						local function Logic_OnMouseUp(frame, skipAnimation)

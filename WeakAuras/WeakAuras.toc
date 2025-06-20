@@ -1,4 +1,4 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][团队]|r WeakAuras
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r WeakAuras
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r WeakAuras
@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
 ## Author: The WeakAuras Team
-## Version: 5.19.11
+## Version: 5.19.12
 ## X-Flavor: Mainline
 ## Notes: A powerful, comprehensive utility for displaying graphics and information based on buffs, debuffs, and other triggers.
 ## Notes-esES: Potente y completa aplicación que te permitirá mostrar por pantalla múltiples diseños, basados en beneficios, perjuicios y otros activadores.

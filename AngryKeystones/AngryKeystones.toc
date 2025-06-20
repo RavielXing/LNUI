@@ -1,4 +1,4 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][战斗]|r AngryKeystones
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 大米计时增强
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 大米計時增強
@@ -10,8 +10,8 @@
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data
 ## SavedVariablesPerCharacter: AngryKeystones_CharacterConfig
 ## OptionalDeps: !KalielsTracker
-## X-Packaged-Version: v0.32.7
-## Category-enUS: Dungeons & Raids
+## X-Packaged-Version: v0.32.8
+## Category: Dungeons & Raids
 ## Category-deDE: Dungeons & Schlachtzüge
 ## Category-esES: Mazmorras y bandas
 ## Category-esMX: Calabozos y bandas

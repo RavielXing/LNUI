@@ -1,4 +1,4 @@
-## Interface: 11507, 40402, 110105
+## Interface: 110107, 110105
 
 ## Author: StormFX
 ## Title: AceGUI-3.0: SFX Widgets

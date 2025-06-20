@@ -1,10 +1,8 @@
 ---------------------------------------------------------------
---                     COMMON FRAMEWORK                      --
+--                       Waypoint UI                         --
 ---------------------------------------------------------------
--- Provides utilities, animation, API, setting templates &
--- streamline add-on development.
--- For use in AdaptiveX add-ons.
--- https://www.curseforge.com/members/adaptivex/projects
+-- ContextIcon
+-- 		Utilities to get context icon for quests
 ---------------------------------------------------------------
 -- Developer: @AdaptiveX
 ---------------------------------------------------------------

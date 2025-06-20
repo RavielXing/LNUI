@@ -343,14 +343,6 @@ P.rules.blackList["__rmt_cn_1"] = {
 			includeNeutral = false,
 		},
 		name = {
-			["伊森大坐骑"] = true,		
-			["你来就对"] = true,		
-			["冰姑娘灬"] = true,		
-			["外卖牛仔"] = true,
-			["龙天"] = true,
-			["Wjwdndu"] = true,
-			["Aoznauaf"] = true,
-			["Xdfdfdbxb"] = true,
 			["提升"] = true,
 			["代充"] = true,
 			["清水"] = true,
@@ -960,7 +952,6 @@ P.rules.blackList["__addon_1"] = {
 			["^<LFG>"] = true,
 			["^<大腳"] = true,
 			["^<大脚"] = true,
-			["^<有爱"] = true,
 		},
 	},
 }
@@ -1150,7 +1141,6 @@ P.rules.blackList["__craft"] = {
 		keywords = {
 			["h%[卡兹阿加"] = true,
 			["代工"] = true,
-			["听风"] = true,
 			["代做"] = true,
 			["帮做"] = true,
 			["代搓"] = true,

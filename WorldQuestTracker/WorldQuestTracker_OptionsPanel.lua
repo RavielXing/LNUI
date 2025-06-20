@@ -74,7 +74,7 @@ function WorldQuestTrackerAddon.OpenOptionsPanel()
 	}
 
     --create the tab system which will hold the tabs for each section of the options panel
-	local tabContainer = DF:CreateTabContainer(optionsFrame, "WQT Options", "WQTOptionsPanelContainer",
+	local tabContainer = DF:CreateTabContainer(optionsFrame, "世界任务增强 设置", "WQTOptionsPanelContainer",--lnui
 	{
 		{name = "FrontPage",				text = "S_OPTTIONS_TAB_GENERAL_SETTINGS"},
 		{name = "TrackerConfig",			text = "S_OPTTIONS_TAB_TRACKER_SETTINGS"},
@@ -444,13 +444,13 @@ function WorldQuestTrackerAddon.OpenOptionsPanel()
 
 				--[= --this is deprecated at the moment, but might be needed again in the future
 				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
-					GameCooltip:AddLine("Ignore New Zones", "", 1, "orange")
-					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon.", "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "orange")  --lnui
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
 					GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, 0, 1, 0, 1)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
 				else
-					GameCooltip:AddLine("Ignore New Zones", "", 1, "silver")
-					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon", "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "silver")  --lnui
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
 					--GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_brokenshore_bypass)

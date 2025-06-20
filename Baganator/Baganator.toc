@@ -1,11 +1,11 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][物品]|r Baganator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 背包增强插件
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包增強插件
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
 ## Dependencies: !!!Libs, Syndicator
-## Version: 697
+## Version: 698
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA

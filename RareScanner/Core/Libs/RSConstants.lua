@@ -27,7 +27,7 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 180
+RSConstants.CURRENT_DB_VERSION = 181
 RSConstants.CURRENT_LOOT_DB_VERSION = 172
 
 ---============================================================================
@@ -58,7 +58,7 @@ RSConstants.FIX_RINGING_DEEPS_X_OFFSET = 0.0416
 ---============================================================================
 
 RSConstants.SHADOWLANDS_PRE_PATCH_EVENT = 1
-RSConstants.DIABLO_4_GOBLIN_EVENT = 2
+RSConstants.GREEDY_EMISSARY_EVENT = 2
 RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT = 3
 RSConstants.HEARTHSTONE_10TH_EVENT = 4
 RSConstants.NOBLEGARDEN_EVENT = 5
@@ -68,7 +68,7 @@ RSConstants._20_ANNIVERSARY_EVENT = 7
 RSConstants.EVENTS = {
 	-- [RareScanner_EVENTID] = true|false|holidayTextureID;
 	[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT] = false;
-	[RSConstants.DIABLO_4_GOBLIN_EVENT] = false;
+	[RSConstants.GREEDY_EMISSARY_EVENT] = 5212619;
 	[RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT] = true;
 	[RSConstants.HEARTHSTONE_10TH_EVENT] = false;
 	[RSConstants.NOBLEGARDEN_EVENT] = 235477;
@@ -348,7 +348,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			maxSeenTimeEvent = 5,
 			scale = 0.8,
 			minimapscale = 0.7,
-			showingWorldMapSearcher = false,--lnui
+			showingWorldMapSearcher = true,
 			cleanWorldMapSearcherOnChange = true,
 			displayMinimapIcons = true,
 			waypointTomtom = false,
@@ -657,6 +657,7 @@ RSConstants.CONTAINERS_MUFF_AUTO_LOCKER = { 467468, 474393, 474396, 474397, 4743
 RSConstants.NINE_TENTHS_LAW_CHAPTER_4 = { 502893, 502908, 502903 }
 RSConstants.EVENTS_SCRAP_HEAP = { 234350, 234349, 234348, 234347, 234346, 234345, 234344 }
 RSConstants.MISLAID_CURIOSITY = 478443
+RSConstants.FIX_MULTIPLE_ALERTS = { 205490 }
 
 -- NPCs that spawn after completing an event
 RSConstants.NPCS_WITH_PRE_EVENT = {

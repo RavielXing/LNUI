@@ -1,4 +1,4 @@
-## Interface: 110105
+## Interface: 110107, 110105
 ## Title:|cff19CCF9[LNui][管理]|r SavedInstances
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 角色进度查询
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 角色進度查詢
@@ -9,8 +9,8 @@
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!
 ## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, также ежедневные/еженедельные квесты, валюту и многое другое!
 ## Author: oscarucb and the Saved Instances Community
-## Version: 11.1.3
-## X-ReleaseDate: 2025-04-24T09:26:32Z
+## Version: 11.1.4
+## X-ReleaseDate: 2025-06-05T01:21:06Z
 ## X-License: All Rights Reserved
 ## X-Category: Raid
 ## X-LoadOn-Always: delayed

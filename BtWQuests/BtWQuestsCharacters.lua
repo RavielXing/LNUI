@@ -1,3 +1,8 @@
+--[[
+    BtWQuestsCharacters handles storing information about the users characters like completed quests and reputation
+    The data is saved as a list in BtWQuests_Characters
+]]
+
 local function ArrayContains(a, item)
     for i=1,#a do
         if a[i] == item then
