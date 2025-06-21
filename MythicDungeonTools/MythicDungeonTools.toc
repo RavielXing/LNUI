@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
 ## Author: Nnoggie
-## Version: 5.4.2
+## Version: 5.4.3
 ## X-Curse-Project-ID: 288981
 ## X-Wago-ID: rN4VrAKD
 ## Notes: Tool for planning and optimizing Mythic+ dungeon runs

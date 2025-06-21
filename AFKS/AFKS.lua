@@ -1,7 +1,3 @@
-----------------------------------------------
---	The codes are based on ElvUI	    --
-----------------------------------------------
-
 local AFKS = CreateFrame("Frame")
 
 local wowVersion
@@ -77,7 +73,7 @@ local GetTalentTabInfo
 --Classic only API
 local CastingInfo
 local GetCurrentGameModeRecordID
-local GetGameModeDisplayInfo
+local GetGameModeDisplayInfoByRecordID
 
 if wowVersion == "retail" or wowVersion == "cata" then
 	GetNumDayEvents = _G.C_Calendar.GetNumDayEvents
@@ -1158,8 +1154,11 @@ function AFKS:Init()
 
 		self.AFKMode.bottom.specpanel = self.AFKMode.bottom:CreateTexture(nil, "BACKGROUND")
 		self.AFKMode.bottom.specpanel:SetSize(1, 1)--lnui,去掉天赋背景
-		self.AFKMode.bottom.leftend = CreateFrame("Frame", nil, self.AFKMode.bottom)
-		self.AFKMode.bottom.leftendtex = self.AFKMode.bottom.leftend:CreateTexture(nil, "BACKGROUND")
+		self.AFKMode.bottom.leftend = CreateFrame("Frame", nil, self.AFKMode.bottom)		
+		self.AFKMode.bottom.leftendtex = self.AFKMode.bottom.leftend:CreateTexture(nil, "BACKGROUND")		
+		-- self.AFKMode.bottom.specpanel:SetPoint("RIGHT", self.AFKMode.bottom, "BOTTOMRIGHT", 0, -285 + yoffset)
+		-- self.AFKMode.bottom.leftendtex:SetPoint("LEFT", self.AFKMode.bottom, "LEFT", 0, 0)
+		-- self.AFKMode.bottom.leftendtex:SetTexture("Interface/BUTTONS/WHITE8X8")
 	end
 
 	if wowVersion == "retail" or wowVersion == "cata" then
@@ -1419,6 +1418,9 @@ function AFKS:SetAFK(status)
 	elseif not status and self.isAFK then
 		UIParent:Show()
 		self.AFKMode:Hide()
+		if wowVersion == "retail" and HasNewMail() then
+			MinimapCluster.IndicatorFrame.MailFrame.MailIcon:Show()
+		end
 		MoveViewLeftStop()
 
 		self.timer:Cancel()

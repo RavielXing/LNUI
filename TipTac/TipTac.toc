@@ -5,20 +5,12 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TipTac\media\tiptac_logo
 ## Dependencies: !!!Libs
-## Version: 25.05.19
+## Version: 25.06.20
 ## Author: Aezay (Earthen Ring EU), Frozn45
 ## Notes: Highly Customizable Tooltip Enhancement Addon
 ## Category-enUS: User Interface
-## Category-deDE: Benutzerinterface
-## Category-esES: Interfaz de usuario
-## Category-esMX: Interfaz de usuario
-## Category-frFR: Interface utilisateur
-## Category-itIT: Interfaccia utente
-## Category-koKR: 사용자 인터페이스
-## Category-ptBR: Interface do usuário
-## Category-ruRU: Интерфейс пользователя
 ## Category-zhCN: 用户界面
-## Category-zhTW: 使用者介面
+## Category-zhTW: 工具提示
 ## SavedVariables: TipTac_Config
 ## AddonCompartmentFunc: TipTac_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: TipTac_OnAddonCompartmentEnter

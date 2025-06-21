@@ -4,7 +4,6 @@
 
 local G = {}
 local _, playerClass = UnitClass("player")
-G.Ccolors = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[playerClass]
 G.Diff = "Interface\\Addons\\LNui\\difficulty.tga"
 G.font = STANDARD_TEXT_FONT
 G.fontSize = 10  -- 字体大小
@@ -15,7 +14,7 @@ F.CreateFS = function(parent, text, fontsize, justify, anchor, x, y)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     fs:SetFont(G.font, fontsize, G.fontFlag)
     fs:SetText(text)
-    fs:SetTextColor(G.Ccolors.r, G.Ccolors.g, G.Ccolors.b)  -- 应用职业颜色
+    fs:SetTextColor(1, 1, 1)  -- 固定为白色
     fs:SetShadowOffset(0, 0)
     fs:SetWordWrap(false)
     fs:SetJustifyH(justify)

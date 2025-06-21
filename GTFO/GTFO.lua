@@ -28,9 +28,9 @@ GTFO = {
 		BrannMode = 0;
 		IgnoreTimeAmount = .2;
 	};
-	Version = "5.17.2"; -- Version number (text format)
+	Version = "5.17.3"; -- Version number (text format)
 	VersionNumber = 0; -- Numeric version number for checking out-of-date clients (placeholder until client is detected)
-	RetailVersionNumber = 51702; -- Numeric version number for checking out-of-date clients (retail)
+	RetailVersionNumber = 51703; -- Numeric version number for checking out-of-date clients (retail)
 	ClassicVersionNumber = 51701; -- Numeric version number for checking out-of-date clients (Vanilla classic)
 	BurningCrusadeVersionNumber = 50000; -- Numeric version number for checking out-of-date clients (TBC classic)
 	WrathVersionNumber = 50503; -- Numeric version number for checking out-of-date clients (Wrath classic)
@@ -1916,18 +1916,6 @@ function GTFO_SendUpdateRequest()
 	end
 end
 
-function GTFO_Command_Options()
-	if (Settings and Settings.OpenToCategory) then
-		Settings.OpenToCategory(GTFO.SettingsCategoryId);
-		Settings.OpenToCategory(GTFO.SettingsCategoryId);
-		Settings.OpenToCategory(GTFO.SettingsCategoryId);
-	else
-		InterfaceOptionsFrame_OpenToCategory("GTFO");
-		InterfaceOptionsFrame_OpenToCategory("GTFO");
-		InterfaceOptionsFrame_OpenToCategory("GTFO");	
-	end
-end
-
 --LNUI，11.0设置问题
 function GTFO_Command_Options()
 	if (GTFO.RetailMode) then
@@ -1935,6 +1923,17 @@ function GTFO_Command_Options()
 	else
 		InterfaceOptionsFrame_OpenToCategory("GTFO");	
 	end
+end
+
+function GTFO_Option_SetVolume()
+	if (not GTFO.UIRendered) then
+		return;
+	end
+	GTFO.Settings.Volume = math.floor(getglobal("GTFO_VolumeSlider"):GetValue());
+	getglobal("GTFO_VolumeSlider"):SetValue(GTFO.Settings.Volume);
+	GTFO_GetSounds();
+	GTFO_Option_SetVolumeText(GTFO.Settings.Volume);
+	GTFO_SaveSettings();
 end
 
 function GTFO_Option_SetVolumeText(iVolume)

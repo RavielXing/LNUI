@@ -3,7 +3,7 @@
 local addonName = "VersionChecker"
 local VC = CreateFrame("Frame")
 local prefix = "LNui_Version"
-local version = 326
+local version = 329
 local minVersion = 1.0
 
 -- 存储数据库

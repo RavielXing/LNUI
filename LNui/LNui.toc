@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Author: warbaby(爱不易), 雪白的黑牛
 ## SavedVariables: SimulationcraftAbyUIDB, VC_DB, LFGInviteAnnouncerDB
-## Version: v20250606
+## Version: v20250619
 
 163UI_Plugins.lua
 BattleField.lua

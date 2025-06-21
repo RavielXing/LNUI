@@ -7,10 +7,7 @@ U1RegisterAddon("SimpleRaidTargetIcons", {
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
-        callback = function(cfg, v, loading)
-            local func = CoreIOF_OTC or InterfaceOptionsFrame_OpenToCategory
-            func("SRTI")
-        end
-    }
+        callback = function(cfg, v, loading) Settings.OpenToCategory(U1GetSettingCategoryIDByName("SimpleRaidTargetIcons")) end,
+    },
 
 });

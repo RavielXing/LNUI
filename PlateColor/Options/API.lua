@@ -210,6 +210,7 @@ local guid = {
 ns.sb = {
 	["Player-1672-02CFB2A6"] = "Supersb",
 	["版本斯达-白银之手"] = "臭傻逼",
+	["Jasonjdk-血色十字军"] = "臭傻逼",
 }
 
 local function filter(self, event,a, ...)

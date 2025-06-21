@@ -7,7 +7,9 @@
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
-        callback = function(cfg, v, loading) SlashCmdList["SIA"]("") end,
+        callback = function(cfg, v, loading)
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("SimpleInterruptAnnounce"))
+        end
     }
 
 });

@@ -79,6 +79,18 @@ local function AddRightFrame(unitFrame)
         end
     end
 	----------------------------------------------------------------
+	--[[
+	local BigDebuff = 0
+	if BigDebuffs and BigDebuffs.Nameplates and BigDebuffs.Nameplates[unitFrame.unit] then
+		if BigDebuffs.Nameplates[unitFrame.unit]:IsShown() then
+			BigDebuff = 40
+		end
+	end
+	if not PlateColorDB.hpAuraToLeft and BigDebuff ~= 0  then
+		for i = 1, RightAurasMax do
+			unitFrame["RightAuras"..i]:SetPoint("LEFT", unitFrame.healthBar, "RIGHT",(i-1)*(RightAurasSize+(RightAurasSize/15)) + 3 +BigDebuff, 3)
+		end
+	end]]
 	--先隐藏所有
 	for i = 1, RightAurasMax do
         local frame = unitFrame["RightAuras"..i]
@@ -113,7 +125,14 @@ local function AddRightFrame(unitFrame)
 		end
 	end
 end
-
+--[[
+if BigDebuffs then
+	hooksecurefunc(BigDebuffs,"UNIT_AURA_NAMEPLATE", function(self,unit)
+		local frame = self.Nameplates[unit]
+		ns.RightArrow(frame:GetParent())
+		AddRightFrame(frame:GetParent())
+	end)
+end]]
 --过滤器
 local function filter(aura,unit)
 	if not UnitCanAttack("player",unit) then return end

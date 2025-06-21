@@ -267,6 +267,41 @@ local function CteatLevelText(unitFrame)
 	unitFrame.LevelText:Show()
 end
 
+--危险NPC醒目材质
+function ns.UpdateRisk(unitFrame)
+	if not unitFrame.RiskIcon then
+		unitFrame.RiskIcon = UIParent:CreateTexture(nil, "ARTWORK")
+		unitFrame.RiskIcon:SetTexture("Interface\\Addons\\PlateColor\\texture\\Risk.png")
+		unitFrame.RiskIcon:SetSize(60,60)
+		--unitFrame.RiskIcon:SetVertexColor(1,1,1)
+		unitFrame.RiskIcon:SetPoint("TOP",unitFrame.healthBar,"BOTTOM",0,-20)
+		--unitFrame.RiskIcon:SetPoint("TOPLEFT",unitFrame.healthBar,"TOPLEFT",-20,-30)
+		--unitFrame.RiskIcon:SetPoint("BOTTOMRIGHT",unitFrame.healthBar,"BOTTOMRIGHT",20,30)
+		unitFrame.RiskIcon:Hide()
+	end
+	if not unitFrame.RiskText then
+		unitFrame.RiskText = UIParent:CreateFontString(nil, "OVERLAY")
+		unitFrame.RiskText:SetFont(ns.fonts, 15, "OUTLINE")
+		unitFrame.RiskText:SetPoint("CENTER",unitFrame.RiskIcon,"CENTER",0,0)
+		unitFrame.RiskText:SetJustifyH("CENTER")
+		unitFrame.RiskText:SetWidth(35)
+		unitFrame.RiskText:SetNonSpaceWrap(true)
+		unitFrame.RiskText:SetWordWrap(true)
+		unitFrame.RiskText:Hide()
+	end
+	local guid = UnitGUID(unitFrame.unit)
+	local _, _, _, _, _, id = strsplit("-", guid or "") 
+	--根据列表来决定是否显示
+	if type(PlateColorDB["NPCs"][id]) == "table" and PlateColorDB["NPCs"][id]["uselarge"] then
+		unitFrame.RiskText:SetText(UnitName(unitFrame.unit))
+		unitFrame.RiskIcon:Show()
+		unitFrame.RiskText:Show()
+	else
+		unitFrame.RiskIcon:Hide()
+		unitFrame.RiskText:Hide()
+	end
+end
+
 --调用
 local namepoint = CreateFrame("Frame")
 namepoint:RegisterEvent("NAME_PLATE_UNIT_ADDED")
@@ -279,6 +314,7 @@ namepoint:SetScript("OnEvent", function(self, event,frame)
 	CteatClassIcon(unitFrame)
 	CteatLevelText(unitFrame)
 	ns.UpdateHpTexture(unitFrame)
+	ns.UpdateRisk(unitFrame)
 end)
 hooksecurefunc("CompactUnitFrame_UpdateName", platenamecolor)
 
@@ -306,6 +342,12 @@ function ns.RightArrow(frame)
 			frame.arrow:Hide()
 		end
 		if not frame.arrow then return end
+		--[[local BigDebuff = 0
+		if BigDebuffs and BigDebuffs.Nameplates and BigDebuffs.Nameplates[frame.unit] then
+			if BigDebuffs.Nameplates[frame.unit]:IsShown() then
+				BigDebuff = 40
+			end
+		end]]
 		
 		frame.arrow:SetPoint("LEFT", frame.healthBar, "RIGHT", 3, 0)  -- 箭头位置，lnui
 		if not PlateColorDB.hpAuraToLeft then

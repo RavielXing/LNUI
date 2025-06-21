@@ -12,6 +12,8 @@ U1RegisterAddon("TalentTreeTweaks", {
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
-        callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_TALENTTREETWEAKS"]("") end,
-    },
+        callback = function(cfg, v, loading)
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("Talent Tree Tweaks"))
+        end
+    }
 });

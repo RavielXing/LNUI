@@ -798,6 +798,7 @@ U1STAFF={
     ["回忆中的旧时-翡翠梦境"]="|c00fffc01★|r|cffff5900耐|r|cffffb300瑟|r|cfff0ff00瑞|r|cff96ff00尔|r|cff3cff00遗|r|cffFF6BED民|r|c00fffc01★|r",
     ["兜糖嘤嘤樱丶-国王之谷"]="|c00fffc01★|r|cffff5900萌|r|cffffb300新|r|c00fffc01★|r",
     ["闹闹卝条子-暗影之月"]="|c00fffc01★|r|cffff5900老|r|cffffb300农|r|cfff0ff00赞|r|cff96ff00美|r|cff3cff00者|r|c00fffc01★|r",
+    ["梅塔特隆-加里索斯"]="|c00fffc01★|r|cffff5900手|r|cffffb300残|r|cfff0ff00大|r|cff96ff00领|r|cff3cff00主|r|c00fffc01★|r",
 }
 
 --抖音主播名单
@@ -827,6 +828,7 @@ U1STAFFBZ={
     ["胖尔萨斯-迦拉克隆"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽海川|r|c00fffc01★|r",
     ["戚家军-无尽之海"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9武僧戚家军|r|c00fffc01★|r",
     ["山川神冢丶-亡语者"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9山川神冢|r|c00fffc01★|r",
+    ["Bigmage-白银之手"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|c00fffc01★|r", ["至此已成艺术-死亡之翼"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|c00fffc01★|r",
 }
 
 --斗鱼主播名单

@@ -2161,3 +2161,39 @@ end
 function CoreIOF_OTC(arg)
     Settings.OpenToCategory(arg)
 end
+
+local function U1FindCategoryMatchingCategoryID(categoryName, category)
+	if category:GetName() == categoryName then
+		return category
+	end
+
+	if category.subcategories then
+		for index, subcategory in ipairs(category.subcategories) do
+			local foundCategory = U1FindCategoryMatchingCategoryID(categoryName, subcategory)
+			if foundCategory then
+				return foundCategory
+			end
+		end
+	end
+
+	return nil;
+end
+function U1GetSettingCategoryByName(categoryName)
+	local categoryList = SettingsPanel:GetCategoryList()
+	for _, tbl in ipairs(categoryList.groups) do
+		for _, category in ipairs(tbl.categories) do
+			local foundCategory = securecallfunction(U1FindCategoryMatchingCategoryID, categoryName, category)
+			if foundCategory then
+				return foundCategory
+			end
+		end
+	end
+	return nil
+end
+function U1GetSettingCategoryIDByName(categoryName)
+	local category = U1GetSettingCategoryByName(categoryName)
+	if category then
+		return category:GetID()
+	end
+	return nil
+end

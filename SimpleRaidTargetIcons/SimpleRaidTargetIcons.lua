@@ -671,7 +671,7 @@ end
 
 function srti.Options()
 	srti.menu = CreateFrame("FRAME","SRTIMenu",UIParent, BackdropTemplateMixin and "BackdropTemplate");
-        srti.menu.name = SRTI_OPTIONS_BLZ_INTERFACE_PANEL_NAME;
+        srti.menu.name = "SimpleRaidTargetIcons";--lnui
         if InterfaceOptions_AddCategory then
         	InterfaceOptions_AddCategory(srti.menu);
 	elseif Settings and Settings.RegisterCanvasLayoutCategory then

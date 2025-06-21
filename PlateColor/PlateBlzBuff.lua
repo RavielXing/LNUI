@@ -23,7 +23,9 @@ function BuffFramePoint(self)
 	--手动设置的偏移
 	local offsetY = PlateColorDB.auraOffsetY
 	
-	if (self:GetParent().unit and nameshown) then
+	if PlateColorDB.auraForBar then
+		self:SetPoint("BOTTOMLEFT", self:GetParent().healthBar, "TOPLEFT", 0, 2 + auraY );
+	elseif (self:GetParent().unit and nameshown) then
 		self:SetPoint("BOTTOMLEFT", self:GetParent().healthBar, "TOPLEFT", 0, 2 + auraY + namehight + targetYOffset + offsetY);
 	else
 		self:SetPoint("BOTTOMLEFT", self:GetParent().healthBar, "TOPLEFT", 0, 2 + auraY + targetYOffset + offsetY);

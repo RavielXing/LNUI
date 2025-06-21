@@ -76,6 +76,7 @@ function AceAddon:NewAddon(objectorname, ...)
 	Embed( object ) -- embed NewModule, GetModule methods
 	self:EmbedLibraries(object, select(i,...))
 
+	-- add to queue of addons to be initialized upon ADDON_LOADED
 	tinsert(self.initializequeue, object)
 	return object
 end
@@ -210,7 +211,6 @@ end
 local function IterateModules(self) return pairs(self.modules) end
 
 local function IterateEmbeds(self) return pairs(AceAddon.embeds[self]) end
-
 local function IsEnabled(self) return self.enabledState end
 local mixins = {
 	NewModule = NewModule,
@@ -260,12 +260,10 @@ function AceAddon:EnableAddon(addon)
 	if type(addon) == "string" then addon = AceAddon:GetAddon(addon) end
 	if self.statuses[addon.name] or not addon.enabledState then return false end
 
-	-- set the statuses first, before calling the OnEnable. this allows for Disabling of the addon in OnEnable.
 	self.statuses[addon.name] = true
 
 	safecall(addon.OnEnable, addon)
 
-	-- make sure we're still enabled before continueing
 	if self.statuses[addon.name] then
 		local embeds = self.embeds[addon]
 		for i = 1, #embeds do
@@ -286,12 +284,10 @@ function AceAddon:DisableAddon(addon)
 	if type(addon) == "string" then addon = AceAddon:GetAddon(addon) end
 	if not self.statuses[addon.name] then return false end
 
-	-- set statuses first before calling OnDisable, this allows for aborting the disable in OnDisable.
 	self.statuses[addon.name] = false
 
 	safecall( addon.OnDisable, addon )
 
-	-- make sure we're still disabling...
 	if not self.statuses[addon.name] then
 		local embeds = self.embeds[addon]
 		for i = 1, #embeds do
@@ -324,14 +320,10 @@ local BlizzardEarlyLoadAddons = {
 	Blizzard_CombatLog = true,
 }
 
--- Event Handling
 local function onEvent(this, event, arg1)
-	-- 2020-08-28 nevcairiel - ignore the load event of Blizzard addons which occur early in the loading process
 	if (event == "ADDON_LOADED"  and (arg1 == nil or not BlizzardEarlyLoadAddons[arg1])) or event == "PLAYER_LOGIN" then
-		-- if a addon loads another addon, recursion could happen here, so we need to validate the table on every iteration
 		while(#AceAddon.initializequeue > 0) do
 			local addon = tremove(AceAddon.initializequeue, 1)
-			-- this might be an issue with recursion - TODO: validate
 			if event == "ADDON_LOADED" then addon.baseName = arg1 end
 			AceAddon:InitializeAddon(addon)
 			tinsert(AceAddon.enablequeue, addon)
@@ -350,12 +342,10 @@ AceAddon.frame:RegisterEvent("ADDON_LOADED")
 AceAddon.frame:RegisterEvent("PLAYER_LOGIN")
 AceAddon.frame:SetScript("OnEvent", onEvent)
 
--- upgrade embeded
 for name, addon in pairs(AceAddon.addons) do
 	Embed(addon, true)
 end
 
--- 2010-10-27 nevcairiel - add new "orderedModules" table
 if oldminor and oldminor < 10 then
 	for name, addon in pairs(AceAddon.addons) do
 		addon.orderedModules = {}

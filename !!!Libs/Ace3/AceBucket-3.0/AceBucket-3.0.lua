@@ -1,7 +1,7 @@
 local MAJOR, MINOR = "AceBucket-3.0", 4
 local AceBucket, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceBucket then return end -- No Upgrade needed
+if not AceBucket then return end
 
 AceBucket.buckets = AceBucket.buckets or {}
 AceBucket.embeds = AceBucket.embeds or {}
@@ -61,7 +61,6 @@ local function BucketHandler(self, event, arg1)
 end
 
 local function RegisterBucket(self, event, interval, callback, isMessage)
-
 	if not AceEvent or not AceTimer then
 		AceEvent = LibStub:GetLibrary("AceEvent-3.0", true)
 		AceTimer = LibStub:GetLibrary("AceTimer-3.0", true)
@@ -130,7 +129,6 @@ function AceBucket:UnregisterBucket(handle)
 		end
 
 		AceBucket.buckets[handle] = nil
-
 		bucketCache[bucket] = true
 	end
 end

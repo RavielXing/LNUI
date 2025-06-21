@@ -234,6 +234,11 @@ AceComm.frame:SetScript("OnEvent", OnEvent)
 AceComm.frame:UnregisterAllEvents()
 AceComm.frame:RegisterEvent("CHAT_MSG_ADDON")
 
+
+----------------------------------------
+-- Base library stuff
+----------------------------------------
+
 local mixins = {
 	"RegisterComm",
 	"UnregisterComm",
@@ -241,6 +246,8 @@ local mixins = {
 	"SendCommMessage",
 }
 
+-- Embeds AceComm-3.0 into the target object making the functions from the mixins list available on target:..
+-- @param target target object to embed AceComm-3.0 in
 function AceComm:Embed(target)
 	for k, v in pairs(mixins) do
 		target[v] = self[v]

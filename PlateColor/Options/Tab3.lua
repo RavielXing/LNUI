@@ -26,6 +26,7 @@ local auraCooldownText = ns.AddSetClickB(ConFrame3,3,L["光环冷却文字"],L["
 local auraToolTip = ns.AddSetClickB(ConFrame3,3,L["光环鼠标提示"],L["光环鼠标提示鼠标提示"],"auraToolTip")
 local auraSquare = ns.AddSetClickB(ConFrame3,3,L["正方形光环"],L["正方形光环鼠标提示"],"auraSquare")
 local auraScale = ns.AddSetSlider(ConFrame3,3,L["光环大小"],L["光环大小鼠标提示"],5,45,1,"%d","auraScale")
+local auraForBar = ns.AddSetClickB(ConFrame3,3,L["光环固定在血条上"],L["光环固定在血条上鼠标提示"],"auraForBar")
 local auraOffsetY = ns.AddSetSlider(ConFrame3,3,L["光环上下偏移"],L["光环上下偏移鼠标提示"],-50,50,1,"%d","auraOffsetY")
 local selfHpAura = ns.AddSetClickB(ConFrame3,3,L["个人资源光环"],L["个人资源光环鼠标提示"],"selfHpAura")
 local selfAuraScale = ns.AddSetSlider(ConFrame3,3,L["个人资源光环大小"],L["个人资源光环大小鼠标提示"],0.5,1.5,0.1,"%.1f","selfAuraScale")

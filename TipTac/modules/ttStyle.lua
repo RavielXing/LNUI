@@ -28,7 +28,7 @@ local TT_LevelMatchPet = "^"..TOOLTIP_WILDBATTLEPET_LEVEL_CLASS:gsub("%%[^s ]*s"
 local TT_Unknown = UNKNOWN; -- "Unknown"
 local TT_UnknownObject = UNKNOWNOBJECT; -- "Unknown"
 local TT_Targeting = BINDING_HEADER_TARGETING;	-- "Targeting"
-local TT_TargetedBy = LibFroznFunctions:GetGlobalString("TIPTAC_TARGETED_BY") or "同目标角色"; -- "Targeted by"
+local TT_TargetedBy = LibFroznFunctions:GetGlobalString("TIPTAC_TARGETED_BY") or "Targeted by"; -- "Targeted by"
 local TT_MythicPlusDungeonScore = CHALLENGE_COMPLETE_DUNGEON_SCORE; -- "Mythic+ Rating: %s"
 local TT_Mount = LibFroznFunctions:GetGlobalString("RENOWN_REWARD_MOUNT_NAME_FORMAT") or "Mount: %s"; -- "Mount: %s"
 local TT_PlayerGuildMemberNote = GUILD .. " " .. LABEL_NOTE; -- "Guild" "Note"
@@ -156,6 +156,7 @@ function ttStyle:RemoveUnwantedLinesFromTip(tip, unitRecord)
 	
 	local hideCreatureTypeIfNoCreatureFamily = ((not unitRecord.isPlayer) or (unitRecord.isWildBattlePet)) and (not creatureFamily) and (creatureType);
 	local hideSpecializationAndClassText = (cfg.hideSpecializationAndClassText) and (unitRecord.isPlayer) and (LibFroznFunctions.hasWoWFlavor.specializationAndClassTextInPlayerUnitTip) and (unitRecord.className);
+	local hideRightClickForFrameSettingsText = (cfg.hideRightClickForFrameSettingsText) and (unitRecord.isPlayer) and (LibFroznFunctions.hasWoWFlavor.rightClickForFrameSettingsTextInPlayerUnitTip) and (UNIT_POPUP_RIGHT_CLICK);
 	
 	local specNames = LibFroznFunctions:CreatePushArray();
 	
@@ -173,13 +174,21 @@ function ttStyle:RemoveUnwantedLinesFromTip(tip, unitRecord)
 		local gttLine = _G["GameTooltipTextLeft" .. i];
 		local gttLineText = gttLine:GetText();
 		
-		if (type(gttLineText) == "string") and
-				(((gttLineText == FACTION_ALLIANCE) or (gttLineText == FACTION_HORDE) or (gttLineText == FACTION_NEUTRAL)) or
-				(cfg.hidePvpText) and (gttLineText == PVP_ENABLED) or
-				(hideCreatureTypeIfNoCreatureFamily) and (gttLineText == creatureType) or
-				(hideSpecializationAndClassText) and ((gttLineText == unitRecord.className) or (specNames:Contains(gttLineText:match("^(.+) " .. unitRecord.className .. "$"))))) then
+		if (type(gttLineText) == "string") then
+			local isGttLineTextUnitPopupRightClick = (hideRightClickForFrameSettingsText) and (gttLineText == UNIT_POPUP_RIGHT_CLICK);
 			
-			gttLine:SetText(nil);
+			if (isGttLineTextUnitPopupRightClick) or
+					((gttLineText == FACTION_ALLIANCE) or (gttLineText == FACTION_HORDE) or (gttLineText == FACTION_NEUTRAL)) or
+					(cfg.hidePvpText) and (gttLineText == PVP_ENABLED) or
+					(hideCreatureTypeIfNoCreatureFamily) and (gttLineText == creatureType) or
+					(hideSpecializationAndClassText) and ((gttLineText == unitRecord.className) or (specNames:Contains(gttLineText:match("^(.+) " .. unitRecord.className .. "$")))) then
+				
+				gttLine:SetText(nil);
+				
+				if (isGttLineTextUnitPopupRightClick) and (i > 1) then
+					_G["GameTooltipTextLeft" .. (i - 1)]:SetText(nil);
+				end
+			end
 		end
 	end
 end
@@ -377,22 +386,21 @@ function ttStyle:GeneratePlayerLines(tip, currentDisplayParams, unitRecord, firs
 	lineName:Push(nameColor:WrapTextInColorCode(name));
 	-- dc, afk or dnd
 	if (cfg.showStatus) then
-		local status = (not UnitIsConnected(unitRecord.id) and " <离线>") or (UnitIsAFK(unitRecord.id) and " <离开>") or (UnitIsDND(unitRecord.id) and " <忙碌>");
+		local status = (not UnitIsConnected(unitRecord.id) and " <DC>") or (UnitIsAFK(unitRecord.id) and " <AFK>") or (UnitIsDND(unitRecord.id) and " <DND>");
 		if (status) then
 			lineName:Push(HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(status));
 		end
 	end
 	-- guild
-	local guildName, guildRankName, guildRankIndex, realm = GetGuildInfo(unitRecord.id);
+	local guildName, guildRankName, guildRankIndex, guildRealm = GetGuildInfo(unitRecord.id);
 	if (guildName) then
-		local playerGuildName, playerGuildRankName, playerGuildRankIndex, playerRealm = GetGuildInfo("player");
-		local isForeignGuildRealm = (realm) and (realm ~= playerRealm);
-		local isPlayerGuild = (guildName == playerGuildName) and (not isForeignGuildRealm);
+		local playerGuildName, playerGuildRankName, playerGuildRankIndex, playerGuildRealm = GetGuildInfo("player");
+		local isPlayerGuild = (guildName == playerGuildName) and (guildRealm == playerGuildRealm);
 		if (cfg.showGuild) then -- show guild
 			local textGuildRealm = "";
-			if (isForeignGuildRealm) and (cfg.showGuildRealm ~= "none") then
+			if (guildRealm) and (cfg.showGuildRealm ~= "none") then
 				if (cfg.showGuildRealm == "show") then
-					textGuildRealm = " - " .. realm;
+					textGuildRealm = " - " .. guildRealm;
 				elseif (cfg.showGuildRealm == "asterisk") then
 					textGuildRealm = " (*)";
 				end
@@ -409,8 +417,8 @@ function ttStyle:GeneratePlayerLines(tip, currentDisplayParams, unitRecord, firs
 					text = text .. " " .. TT_COLOR.text.guildRank:WrapTextInColorCode(format("%s", guildRankIndex));
 				end
 			end
-			if (isForeignGuildRealm) and (cfg.showGuildRealm == "showInNewLine") then
-				text = text .. "\n" .. guildColor:WrapTextInColorCode(realm);
+			if (guildRealm) and (cfg.showGuildRealm == "showInNewLine") then
+				text = text .. "\n" .. guildColor:WrapTextInColorCode(guildRealm);
 			end
 			currentDisplayParams.mergeLevelLineWithGuildName = false;
 			if (not LibFroznFunctions.hasWoWFlavor.guildNameInPlayerUnitTip) then -- no separate line for guild name. merge with reaction (only color blind mode) or level line.
@@ -470,16 +478,7 @@ function ttStyle:GeneratePetLines(tip, currentDisplayParams, unitRecord, first)
 		local race = UnitCreatureFamily(unitRecord.id) or UnitCreatureType(unitRecord.id) or TT_Unknown;
 		lineLevel:Push(" ");
 		lineLevel:Push(CreateColor(unpack(cfg.colorRace)):WrapTextInColorCode(race));
-	else
-		if (not currentDisplayParams.petLineLevelIndex) then
-			for i = 2, GameTooltip:NumLines() do
-				local gttLineText = _G["GameTooltipTextLeft"..i]:GetText();
-				if (type(gttLineText) == "string") and (gttLineText:find(TT_LevelMatchPet)) then
-					currentDisplayParams.petLineLevelIndex = i;
-					break;
-				end
-			end
-		end
+	else -- unitRecord.isBattlePetCompanion
 		lineLevel.Index = currentDisplayParams.petLineLevelIndex or 2;
 		local expectedLine = 3 + (unitRecord.isColorBlind and 1 or 0);
 		if (lineLevel.Index > expectedLine) then
@@ -799,16 +798,46 @@ function ttStyle:OnUnitTipStyle(TT_CacheForFrames, tip, currentDisplayParams, fi
 	local unitRecord = currentDisplayParams.unitRecord;
 	
 	if (first) then
+		-- get unit tooltip data because current unit tip may already have been manipulated (e.g. by addon "ElvUI")
+		local unitTooltipData = LibFroznFunctions:GetTooltipInfo("GetUnit", unitRecord.id)
+		
+		unitRecord.isColorBlind = (GetCVar("colorblindMode") == "1");
+		unitRecord.originalName = (unitTooltipData) and (unitTooltipData.lines[1]) and (unitTooltipData.lines[1].leftText);
+		
 		-- find pet, battle pet or NPC title
 		if (unitRecord.isPet) or (unitRecord.isBattlePet) or (unitRecord.isNPC) then
-			unitRecord.petOrBattlePetOrNPCTitle = (unitRecord.isColorBlind and GameTooltipTextLeft3 or GameTooltipTextLeft2):GetText();
-			if (unitRecord.petOrBattlePetOrNPCTitle) and (unitRecord.petOrBattlePetOrNPCTitle:find(TT_LevelMatch)) then
+			unitRecord.petOrBattlePetOrNPCTitle = nil;
+			
+			if (unitTooltipData) then
+				if (unitRecord.isColorBlind) then
+					if (unitTooltipData.lines[3]) then
+						unitRecord.petOrBattlePetOrNPCTitle = unitTooltipData.lines[3].leftText;
+					end
+				else
+					if (unitTooltipData.lines[2]) then
+						unitRecord.petOrBattlePetOrNPCTitle = unitTooltipData.lines[2].leftText;
+					end
+				end
+			end
+			
+			if (type(unitRecord.petOrBattlePetOrNPCTitle) == "string") and (unitRecord.petOrBattlePetOrNPCTitle:find(TT_LevelMatch)) then
 				unitRecord.petOrBattlePetOrNPCTitle = nil;
 			end
+		
+		-- find battle pet companion level line
+		elseif (unitRecord.isBattlePetCompanion) then
+			for i = 2, min(#unitTooltipData.lines, 4) do
+				local gttLineText = unitTooltipData.lines[i].leftText;
+				if (type(gttLineText) == "string") and (gttLineText:find(TT_LevelMatchPet)) then
+					currentDisplayParams.petLineLevelIndex = i;
+					break;
+				end
+			end
 		end
+
 		-- remember reaction in color blind mode if there is no separate line for guild name
-		if (not LibFroznFunctions.hasWoWFlavor.guildNameInPlayerUnitTip) and (unitRecord.isColorBlind) then
-			unitRecord.reactionTextInColorBlindMode = GameTooltipTextLeft2:GetText();
+		if (not LibFroznFunctions.hasWoWFlavor.guildNameInPlayerUnitTip) and (unitRecord.isColorBlind) and (unitTooltipData) and (unitTooltipData.lines[2]) then
+			unitRecord.reactionTextInColorBlindMode = unitTooltipData.lines[2].leftText;
 		end
 	end
 

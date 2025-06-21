@@ -6,11 +6,10 @@
 ## IconTexture: Interface\AddOns\BFBlackMarket\BFBM
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
-## Version: r7
+## Version: r8
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFBM_DB,BFBM_DataUpload
 ## AddonCompartmentFunc: BFBM_OnAddonCompartmentClick
-
 ## X-Curse-Project-ID: 1255151
 ## X-Wago-ID: aNDmPg6o
 

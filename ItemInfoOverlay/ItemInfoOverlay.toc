@@ -21,7 +21,7 @@
 ## Category-zhTW: 物品欄
 ## SavedVariables: ItemInfoOverlayDB
 ## Author: Sanluli36li (Olddruid@CN-Galakrond)
-## Version: 2.3.15
+## Version: 2.3.16
 ## X-Curse-Project-ID: 1229101
 
 Libs\libs.xml

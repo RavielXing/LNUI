@@ -1,12 +1,35 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r");
 -- 新增图片代码 --
--- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
--- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
--- logo:SetSize(220, 220)
--- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+logo:SetSize(220, 220)
+logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年6月21日更新内容][329版]：|r
+1.鼠标提示增强(TipTac)升级到25.06.20
+2.技能CD就绪(CooldownDone)升级到1.5.0
+3.大米路线规划(MythicDungeonTools)升级到5.4.3
+4.源生血条增强(PlateColor)升级到20250620
+5.仲夏火焰节(HandyNotes_MidsummerFireFestival)新增
+（老农插件中心-地图任务-地图标记-14仲夏节，打上钩子启用）
+
+|cff19CCF9[2025年6月20日更新内容][328版]：|r
+1.大脚黑市(BFBlackMarket)升级到r8
+2.大脚工匠(BFCraftsman)升级到r16
+3.装备装等观察(ItemInfoOverlay)升级到2.3.16
+4.AFK屏保(AFKS)升级到1.9.10
+5.站位提醒(GTFO)升级到5.17.3
+6.地图全笔记(HandyNotes_MapNotes)升级到2.9.4
+7.老农小功能集(LNui)升级到20250619
+8.便捷小工具插件(Plumber)新增
+9.技能超距提示(tullaRange)升级到11.1.1
+10.宠物战队(Rematch)升级到5.2.10
+11.库文件(!!!Libs)升级到20250620
+12.鼠标提示增强(TipTac)升级到25.06.19
+13.补全老农插件中心所有插件“配置选项”直达设置界面。后空翻四周跪谢 KeiraMetz @ NGA 
 
 |cff19CCF9[2025年6月19日更新内容][326版]：|r
 1.拍卖小助手(Auctionator)升级到281
@@ -76,109 +99,6 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 5.新一批粉丝榜新增完毕，同步删除重复申请者，新增抖音主播专属图标
 6.装备装等观察(ItemInfoOverlay)升级到2.3.10
 7.地图全笔记(HandyNotes_MapNotes)升级到2.8.9
-
-|cff19CCF9[2025年5月31日更新内容][315-8版]：|r
-1.大脚黑市(BFBlackMarket)升级到r7
-2.大脚工匠(BFCraftsman)升级到r15
-3.老农小功能集(LNui)“嗜血等技能语音”小功能：新增血兽、能量灌注、保护祝福语音
-（感谢  |cffFF6BED抖音主播-魔兽小恶龙|r  录制语音文件）
-4.伤害统计(Details)，最新版存在与plater冲突的问题，退回上个版本
-5.背包物品同步(Syndicator)升级到205
-6.背包增强插件(Baganator)升级到692
-7.地图全笔记(HandyNotes_MapNotes)升级到2.8.8
-8.团队报警(DBM-Core)升级到11.1.20
-9.缓解卡动作条(TalentTreeTweaks)升级到1.12.40
-10.技能CD就绪(CooldownDone)升级到1.4.3
-（支持4种语音：1.技能名。2.自定义文字。3.游戏自带声音文件ID。4.自定义文件路径。）
-
-|cff19CCF9[2025年5月26日更新内容][314版]：|r
-1.站位提醒(GTFO)升级到5.17.2
-2.装备升級提示(ItemUpgradeTip)升级到4.0.1
-3.稀有精英探测(RareScanner)升级到11.1.5.6
-4.大米计时增强(AngryKeystones)升级到0.32.7
-5.任务指南(BtWQuests)新增，“地心之战”和“巨龙时代”任务模块
-6.伤害统计(Details)升级到20250524.13601.165
-7.进一步优化调整
-
-|cff19CCF9[2025年5月22日更新内容][312、3版]：|r
-1.团队报警(DBM-Core)升级到11.1.19
-2.DBM五人副本模块(DBM-Dungeons)升级到199
-3.地图标记(HandyNotes)各模块升级到119
-4.商人界面扩展(Krowi_ExtendedVendorUI)升级到13.2
-5.源生血条增强(PlateColor)升级到20250519
-6.背包物品同步(Syndicator)升级到204
-7.战斗计时(163UI_CombatTimer)根据职业显示图标，感谢 男爵凯恩 @ NGA 提供代码参考
-8.库文件(!!!Libs)升级到20250522
-
-|cff19CCF9[2025年5月19日更新内容][311版]：|r
-1.老农小功能集(LNui)升级到20250519
-2.多米诺动作条(Dominos)升级到11.1.5
-3.鼠标提示增强(TipTac)升级到25.05.19
-
-|cff19CCF9[2025年5月18日更新内容][310版]：|r
-1.大脚黑市(BFBlackMarket)r5
-2.大脚工匠(BFCraftsman)升级到r13
-3.拍卖小助手(Auctionator)升级到280
-4.背包增强插件(Baganator)升级到692
-5.商人界面扩展(Krowi_ExtendedVendorUI)升级到12.1
-6.背包物品同步(Syndicator)升级到203
-7.伤害统计(Details)升级到20250517.13596.165
-8.进一步优化调整等
-
-|cff19CCF9[2025年5月15日更新内容][309版]：|r
-1.战斗计时(163UI_CombatTimer)根据职业颜色着色
-2.老农小功能集(LNui)升级到20250511
-3.地图全笔记(HandyNotes_MapNotes)升级到2.8.7
-4.背包增强插件(Baganator)升级到688
-5.宠物战队(Rematch)升级到5.2.9
-6.团队框架(Cell)升级到253
-7.DBM五人副本模块(DBM-Dungeons)升级到198
-8.背包物品同步(Syndicator)升级到200
-9.大米战利品查询(KeystoneLoot)升级到1.10.1
-10.直观客人订单列表(PatronOffers)升级到1.2
-
-|cff19CCF9[2025年5月11日更新内容][308版]：|r
-1.支持Mac游戏客户端，感谢 KeiraMetz @ NGA ，电视卫士 @ NGA
-2.坐骑收藏增强(MountJournalEnhanced)升级到2.48.1
-3.地图全笔记(HandyNotes_MapNotes)升级到2.8.6
-4.稀有精英探测(RareScanner)升级到11.1.5.5
-5.世界任务增强(WorldQuestTracker)升级到11.1.5.531
-
-|cff19CCF9[2025年5月9日更新内容][307版]：|r
-1.大脚黑市(BFBlackMarket)r2
-2.大脚工匠(BFCraftsman)升级到r12
-3.团队报警(DBM-Core)升级到11.1.18
-4.背包物品同步(Syndicator)升级到196
-5.一键驱散(Decursive)升级到2.7.28
-6.世界任务增强(WorldQuestTracker)升级到11.1.5.530
-7.控制技能提示(BigDebuffs)升级到47
-
-|cff19CCF9[2025年5月7日更新内容][305、6版]：|r
-1.传送通报(TeleportAnnouncer)升级到1.6.2
-2.装备装等观察(ItemInfoOverlay)升级到2.3.9
-3.背包增强插件(Baganator)升级到686
-4.头像血条颜色(HealthBarColor)升级到3.5.5
-5.稀有精英探测(RareScanner)升级到11.1.5.4
-6.背包物品同步(Syndicator)升级到195
-7.Hekili输出助手(Hekili)升级到11.1.5-1.0.7
-8.技能CD就绪(CooldownDone)升级到1.4.2
-9.大脚工匠(BFCraftsman)升级到r11
-10.大脚黑市(BFBlackMarket)新增
-
-|cff19CCF9[2025年5月3日更新内容][303、4版]：|r
-1.大脚工匠(BFCraftsman)升级到r10
-2.头像血条颜色(HealthBarColor)升级到3.5.4
-3.地图全笔记(HandyNotes_MapNotes)升级到2.8.5
-4.源生血条增强(PlateColor)升级到20250430
-5.稀有精英探测(RareScanner)升级到11.1.5.3
-6.拍卖小助手(Auctionator)升级到276
-7.Hekili输出助手(Hekili)升级到11.1.5-1.0.6a
-8.装备装等观察(ItemInfoOverlay)升级到2.3.8，可独立选择显示物品绑定类型和PvP物品等级
-9.进一步优化调整等
-10.库文件(!!!Libs)升级到20250503
-11.老农小功能集(LNui)升级到20250503
-12.大米战利品查询(KeystoneLoot)升级到1.10.0
-13.伤害统计(Details)升级到20250502.13555.164
 
 |cffFF1A1A----------------没有更多内容了----------------|r
 ]])

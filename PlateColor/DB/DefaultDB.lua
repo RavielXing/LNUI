@@ -95,6 +95,7 @@ ns.PlateColorDB = {
 	auraToolTip = false,	--光环鼠标提示
 	auraSquare = false,		--正方形光环
 	auraScale = 25,			--光环大小
+	auraForBar = false,		--光环放置在血条上
 	auraOffsetY = 0,		--光环上下偏移
 	selfHpAura = true,		--自己血条光环
 	selfAuraScale = 1,		--自己血条光环尺寸
