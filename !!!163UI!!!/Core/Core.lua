@@ -829,6 +829,7 @@ U1STAFFBZ={
     ["戚家军-无尽之海"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9武僧戚家军|r|c00fffc01★|r",
     ["山川神冢丶-亡语者"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9山川神冢|r|c00fffc01★|r",
     ["Bigmage-白银之手"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|c00fffc01★|r", ["至此已成艺术-死亡之翼"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|c00fffc01★|r",
+    ["铁牛小和尚-贫瘠之地"]="|c00fffc01★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9铁牛爸爸666|r|c00fffc01★|r",
 }
 
 --斗鱼主播名单

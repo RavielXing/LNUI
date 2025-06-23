@@ -4,8 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包增強插件
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
-## Dependencies: !!!Libs, Syndicator
-## Version: 698
+## Dependencies: !!!Libs
+## Version: 699
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA

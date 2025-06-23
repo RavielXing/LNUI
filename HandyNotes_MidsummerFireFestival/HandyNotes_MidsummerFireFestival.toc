@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Inv_summerfest_firespirit
 ## DefaultState: Disabled
-## Version: 2.08
+## Version: 3.00
 ## Author: Taraezor
 ## Notes: |cFFF6BE00Helps you with the |cFFFFA500Midsummer Fire Festival|cFFF6BE00 world event
 ## Notes-deDE: |cFFF6BE00Hilft bei der |cFFFFA500Sonnenwendfest 
@@ -25,5 +25,12 @@
 ## X-Curse-Project-ID: 878385
 ## X-Wago-ID: jK8Xg5Ky
 
-Core.lua
+Colours_MFF.lua
+Common.lua
+Localisations_Common.lua
+Localisations_Events.lua
+Localisations_MFF.lua
+Mapping.lua
 Data.lua
+Common_Functions.lua
+Core.lua

@@ -152,7 +152,7 @@ local createPluginFunctions = function()
 		gameCooltip:AddIcon([[Interface\Transmogrify\transmog-tooltip-arrow]], 1, 1, 16, 14, 0, 1, 0, 1, "orange")
 
 		--player endurance
-		gameCooltip:AddLine(LOCALE_zhCN and "玩家存货" or "玩家存活")--lnui
+		gameCooltip:AddLine(LOCALE_zhCN and "玩家存活" or "玩家存活")--lnui
 		gameCooltip:AddMenu(1, function()
 			adlObject:OpenWindow()
 			adlObject:HideAll()

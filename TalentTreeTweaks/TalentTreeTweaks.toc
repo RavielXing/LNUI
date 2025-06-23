@@ -8,7 +8,7 @@
 ## DefaultState: Disabled
 ## Author: Numy
 ## Notes: Various improvements and addition to the Dragonflight talent tree UI
-## Version: v1.12.43
+## Version: v1.12.44
 ## X-Curse-Project-ID: 678792
 ## SavedVariables: TalentTreeTweaksDB
 ## OptionalDeps: TalentTreeViewer_Loader

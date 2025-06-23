@@ -8,15 +8,18 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年6月21日更新内容][329版]：|r
+|cff19CCF9[2025年6月21日更新内容][330版]：|r
 1.鼠标提示增强(TipTac)升级到25.06.20
 2.技能CD就绪(CooldownDone)升级到1.5.0
 3.大米路线规划(MythicDungeonTools)升级到5.4.3
 4.源生血条增强(PlateColor)升级到20250620
 5.仲夏火焰节(HandyNotes_MidsummerFireFestival)新增
 （老农插件中心-地图任务-地图标记-14仲夏节，打上钩子启用）
+6.缓解卡动作条(TalentTreeTweaks)升级到1.12.44
+7.背包增强插件(Baganator)升级到699
+8.背包物品同步(Syndicator)升级到209
 
-|cff19CCF9[2025年6月20日更新内容][328版]：|r
+|cff19CCF9[2025年6月20日更新内容][328、9版]：|r
 1.大脚黑市(BFBlackMarket)升级到r8
 2.大脚工匠(BFCraftsman)升级到r16
 3.装备装等观察(ItemInfoOverlay)升级到2.3.16
@@ -31,7 +34,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 12.鼠标提示增强(TipTac)升级到25.06.19
 13.补全老农插件中心所有插件“配置选项”直达设置界面。后空翻四周跪谢 KeiraMetz @ NGA 
 
-|cff19CCF9[2025年6月19日更新内容][326版]：|r
+|cff19CCF9[2025年6月19日更新内容][326、7版]：|r
 1.拍卖小助手(Auctionator)升级到281
 2.背包增强插件(Baganator)升级到698
 3.地图全笔记(HandyNotes_MapNotes)升级到2.9.3

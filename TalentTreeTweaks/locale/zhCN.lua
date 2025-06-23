@@ -44,6 +44,8 @@ L["Automatically enable/disable Ride Along the first time you log in on a charac
 --[[Translation missing --]]
 L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."
 --[[Translation missing --]]
+L["Automatically purchase %s talents when you have enough currency."] = "Automatically purchase %s talents when you have enough currency."
+--[[Translation missing --]]
 L["Automatically purchase Horrific Visions talents when you have enough currency."] = "Automatically purchase Horrific Visions talents when you have enough currency."
 --[[Translation missing --]]
 L["Automatically purchase Skyriding talents when you have enough currency."] = "Automatically purchase Skyriding talents when you have enough currency."
@@ -202,10 +204,14 @@ L["This module is incompatible with BlizzMove, and has been disabled."] = "此�
 --[[Translation missing --]]
 L["This module is only available for characters that have unlocked to the DRIVE system."] = "This module is only available for characters that have unlocked to the DRIVE system."
 --[[Translation missing --]]
+L["Toggle %s UI"] = "Toggle %s UI"
+--[[Translation missing --]]
 L["Toggle D.R.I.V.E. UI"] = "Toggle D.R.I.V.E. UI"
 --[[Translation missing --]]
 L["Toggle Horrific Visions UI"] = "Toggle Horrific Visions UI"
 L["Toggle Skyriding UI"] = "打开驭空术界面"
+--[[Translation missing --]]
+L["Toggle the %s UI to view and adjust talents."] = "Toggle the %s UI to view and adjust talents."
 --[[Translation missing --]]
 L["Toggle the DRIVE UI to view and adjust upgrades."] = "Toggle the DRIVE UI to view and adjust upgrades."
 --[[Translation missing --]]
@@ -231,6 +237,8 @@ L["When enabled, the \"Import into current loadout\" checkbox will be checked by
 L["When enabled, the import button will be unlocked even if you have reached the maximum number of loadouts. Since you can still import into your current loadout"] = "启用后，当储存的天赋配置达到数量上限，导入按钮仍然可用，并且可以将新导入的配置直接导入到你当前启用的配置中。"
 L["You can toggle any of the following on/off to enable/disable the integration with that debug tool."] = "你可以选择让 TalentTreeTweaks 转储哪种开发工具的除错日志。"
 L["You have a talent they don't"] = "你选了，对方没选"
+--[[Translation missing --]]
+L["You have not unlocked the %s system on this character yet."] = "You have not unlocked the %s system on this character yet."
 --[[Translation missing --]]
 L["You have not unlocked the Horrific Visions system on this character yet."] = "You have not unlocked the Horrific Visions system on this character yet."
 --[[Translation missing --]]

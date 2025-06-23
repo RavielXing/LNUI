@@ -39,6 +39,8 @@ L["Auto Talent Purchaser:"] = "自動天賦點選:"
 L["Automatically enable/disable Ride Along the first time you log in on a character."] = "首次登入角色時自動啟用/停用「往前行」。"
 --[[Translation missing --]]
 L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."
+--[[Translation missing --]]
+L["Automatically purchase %s talents when you have enough currency."] = "Automatically purchase %s talents when you have enough currency."
 L["Automatically purchase Horrific Visions talents when you have enough currency."] = "當你有足夠的貨幣時自動點選恐怖幻象的天賦。"
 L["Automatically purchase Skyriding talents when you have enough currency."] = "當你有足夠的貨幣時自動點選天空騎術的天賦。"
 L["Automatically purchases Skyriding and other generic talents when you have enough currency."] = "當你有足夠的貨幣時自動點選天空騎術與其他通用的天賦。"
@@ -176,9 +178,13 @@ L["This addon consists of a number of modules, each of which can be enabled or d
 L["This loadout includes leveling information."] = "此構建包含升級資訊。"
 L["This module is incompatible with BlizzMove, and has been disabled."] = "這個模組與 BlizzMove 衝突，已停用。"
 L["This module is only available for characters that have unlocked to the DRIVE system."] = "該模組僅適用於已解鎖DRIVE系統的角色。"
+--[[Translation missing --]]
+L["Toggle %s UI"] = "Toggle %s UI"
 L["Toggle D.R.I.V.E. UI"] = "切換 D.R.I.V.E. 介面"
 L["Toggle Horrific Visions UI"] = "切換恐怖幻象介面"
 L["Toggle Skyriding UI"] = "切換天空騎術介面"
+--[[Translation missing --]]
+L["Toggle the %s UI to view and adjust talents."] = "Toggle the %s UI to view and adjust talents."
 L["Toggle the DRIVE UI to view and adjust upgrades."] = "切換DRIVE介面以查看和調整升級。"
 L["Toggle the Horrific Visions UI to view and adjust talents."] = "切換到恐怖幻象介面以觀看與調整天賦。"
 L["Toggle the Skyriding UI to view and adjust talents."] = "切換天空騎術介面來觀看調整天賦。"
@@ -202,6 +208,8 @@ L["When enabled, the \"Import into current loadout\" checkbox will be checked by
 L["When enabled, the import button will be unlocked even if you have reached the maximum number of loadouts. Since you can still import into your current loadout"] = "啟用後，當儲存的天賦配置達到數量上限，匯入按鈕仍然可用，並且可以將新匯入的配置直接覆蓋到你目前啟用的配置中。"
 L["You can toggle any of the following on/off to enable/disable the integration with that debug tool."] = "你可以選擇讓 TalentTreeTweaks 輸出哪種開發工具的偵錯日誌。"
 L["You have a talent they don't"] = "你選了，對方沒選"
+--[[Translation missing --]]
+L["You have not unlocked the %s system on this character yet."] = "You have not unlocked the %s system on this character yet."
 L["You have not unlocked the Horrific Visions system on this character yet."] = "你在此角色尚未解鎖恐怖幻象系統。"
 L["You have not unlocked the Skyriding system on this character yet."] = "你在此角色尚未解鎖天空騎術系統。"
 L["You have selected a different choice, or different number of points in a talent"] = "多選天賦的選擇不同，或多點數天賦投入的點數不同。"
