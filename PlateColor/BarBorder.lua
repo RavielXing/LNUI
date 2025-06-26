@@ -20,11 +20,9 @@ function ns.UpdateBorderColor(unitFrame,info)
 	if not unitFrame.PCBorder then
 		unitFrame.PCBorder = CreateShadow(unitFrame.healthBar)
 	end
+	unitFrame.PCBorder:Hide()
 	if UnitIsUnit(unitFrame.unit, "mouseover") then
 		unitFrame.PCBorder:Show()
-		
-	else
-		unitFrame.PCBorder:Hide()
 	end	
 end
 

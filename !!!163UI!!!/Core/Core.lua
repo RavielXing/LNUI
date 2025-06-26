@@ -820,7 +820,8 @@ U1STAFFDY={
     ["墨緯-红龙军团"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9爱玩游戏的小明同学|r|c00fffc01★|r",
     ["黄瓜呀丶-燃烧之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9黄瓜-魔兽世界|r|c00fffc01★|r",
     ["感到幸福-凤凰之神"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9感到幸福|r|c00fffc01★|r",
-    ["闪耀波丽露-冰霜之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露|r|c00fffc01★|r",
+    ["闪耀波丽露-冰霜之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|c00fffc01★|r",
+    ["抖音丶玄灵沐-无尽之海"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|c00fffc01★|r", ["玄灵沐沐-无尽之海"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|c00fffc01★|r",
 }
 
 --B站主播名单
@@ -834,7 +835,6 @@ U1STAFFBZ={
 
 --斗鱼主播名单
 U1STAFFDYZ={
-	["玄灵沐沐-无尽之海"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐呀|r|c00fffc01★|r", ["斗鱼丶玄灵沐-无尽之海"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐呀|r|c00fffc01★|r",
 	["昭昭素月明-燃烧之刃"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|c00fffc01★|r", ["岁岁不知春-白银之手"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|c00fffc01★|r",
 	["小天真-伊森利恩"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9小天真么么哒（魔兽世界第一大美女）|r|c00fffc01★|r",
 	["圣亞爱乐-试炼之环"]="|c00fffc01★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9圣亚爱乐|r|c00fffc01★|r",

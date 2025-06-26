@@ -5,113 +5,60 @@ local name, _ = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(name, "zhCN")
 if not L then return end
 
--- BlizzMove
+L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "插件作者可以透过 BlizzMoveAPI 函数来启用支援自己的自订框架"
+L["All frames"] = "所有框架"
+L["ALT + %s to re-attach a child window."] = "ALT + %s 重新附加子视窗。"
+L["ALT + %s while dragging a detachable child window will detach it from the parent"] = "拖曳可分离的子视窗时按住 ALT + %s 可将其与父视窗分离"
+L["Are you sure you want to reset permanently stored positions? This will reload the UI."] = "是否确定要重置永久储存的位置? 将会重新载入介面。"
+L["Are you sure you want to reset permanently stored scales? This will reload the UI."] = "是否确定要重置永久储存的缩放大小? 将会重新载入介面。"
 --[[Translation missing --]]
-L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"
---[[Translation missing --]]
-L["All frames"] = "All frames"
---[[Translation missing --]]
-L["ALT + %s to re-attach a child window."] = "ALT + %s to re-attach a child window."
---[[Translation missing --]]
-L["ALT + %s while dragging a detachable child window will detach it from the parent"] = "ALT + %s while dragging a detachable child window will detach it from the parent"
---[[Translation missing --]]
-L["Are you sure you want to reset permanently stored positions? This will reload the UI."] = "Are you sure you want to reset permanently stored positions? This will reload the UI."
---[[Translation missing --]]
-L["Are you sure you want to reset permanently stored scales? This will reload the UI."] = "Are you sure you want to reset permanently stored scales? This will reload the UI."
---[[Translation missing --]]
-L["BlizzMove: The frame you just moved (%s) is probably in a broken state, possibly because of other addons."] = "BlizzMove: The frame you just moved (%s) is probably in a broken state, possibly because of other addons."
---[[Translation missing --]]
-L["Clear"] = "Clear"
---[[Translation missing --]]
-L["Clear the search filter."] = "Clear the search filter."
---[[Translation missing --]]
-L["Copy the text from the popup window, and report it to the addon author."] = "Copy the text from the popup window, and report it to the addon author."
---[[Translation missing --]]
-L["Copy the text from this popup window, and report it to the addon author."] = "Copy the text from this popup window, and report it to the addon author."
---[[Translation missing --]]
-L["Could not find frame"] = "Could not find frame"
---[[Translation missing --]]
-L["CTRL + %s to reset the scale of a window."] = "CTRL + %s to reset the scale of a window."
---[[Translation missing --]]
-L["CTRL + SCROLL over a window to adjust the scale of the window."] = "CTRL + SCROLL over a window to adjust the scale of the window."
---[[Translation missing --]]
-L["CTRL-C to copy"] = "CTRL-C to copy"
---[[Translation missing --]]
-L["Default disabled frames"] = "Default disabled frames"
---[[Translation missing --]]
-L["DeModal is loaded, this addon is known to cause issues, consider replacing it with %s instead."] = "DeModal is loaded, this addon is known to cause issues, consider replacing it with %s instead."
---[[Translation missing --]]
-L["Detached windows can be moved and resized independently from the parent."] = "Detached windows can be moved and resized independently from the parent."
---[[Translation missing --]]
-L["Do not remember"] = "Do not remember"
---[[Translation missing --]]
-L["Enable the Blizzmove_Debug plugin, to find more debugging information."] = "Enable the Blizzmove_Debug plugin, to find more debugging information."
---[[Translation missing --]]
-L["Filter"] = "Filter"
---[[Translation missing --]]
-L["Found bad anchor connections, copy the popup window contents to analyze them."] = "Found bad anchor connections, copy the popup window contents to analyze them."
---[[Translation missing --]]
-L["frame positions are remembered until you switch to another option, click the reset button, or disable BlizzMove"] = "frame positions are remembered until you switch to another option, click the reset button, or disable BlizzMove"
---[[Translation missing --]]
-L["frame positions are reset when you close and reopen them"] = "frame positions are reset when you close and reopen them"
---[[Translation missing --]]
-L["frame positions are saved until you reload your UI"] = "frame positions are saved until you reload your UI"
---[[Translation missing --]]
-L["frame scales are remembered until you switch to another option, click the reset button, or disable BlizzMove"] = "frame scales are remembered until you switch to another option, click the reset button, or disable BlizzMove"
---[[Translation missing --]]
-L["frame scales are saved until you reload your UI"] = "frame scales are saved until you reload your UI"
---[[Translation missing --]]
-L["Frame was marked as incompatible, but does exist"] = "Frame was marked as incompatible, but does exist"
---[[Translation missing --]]
-L["Global Config"] = "Global Config"
---[[Translation missing --]]
-L["How should frame positions be remembered?"] = "How should frame positions be remembered?"
---[[Translation missing --]]
-L["How should frame scales be remembered?"] = "How should frame scales be remembered?"
---[[Translation missing --]]
-L["If enabled BlizzMove requires to hold SHIFT to move frames."] = "If enabled BlizzMove requires to hold SHIFT to move frames."
---[[Translation missing --]]
-L["In Session"] = "In Session"
---[[Translation missing --]]
-L["In Session, until you reload"] = "In Session, until you reload"
---[[Translation missing --]]
-L["Info"] = "Info"
---[[Translation missing --]]
-L["List of frames"] = "List of frames"
---[[Translation missing --]]
-L["Movable frames for %s"] = "Movable frames for %s"
---[[Translation missing --]]
-L["MoveAny is loaded, some users reported this breaks moving frames. If you encounter this issue yourself, try disabling MoveAny."] = "MoveAny is loaded, some users reported this breaks moving frames. If you encounter this issue yourself, try disabling MoveAny."
---[[Translation missing --]]
-L["Mute this warning"] = "Mute this warning"
---[[Translation missing --]]
-L["Muted warning for %s"] = "Muted warning for %s"
---[[Translation missing --]]
-L["No bad anchor connections found"] = "No bad anchor connections found"
---[[Translation missing --]]
-L["Remember Permanently"] = "Remember Permanently"
---[[Translation missing --]]
-L["Require move modifier"] = "Require move modifier"
---[[Translation missing --]]
-L["Reset Permanent Positions"] = "Reset Permanent Positions"
---[[Translation missing --]]
-L["Reset Permanent Scales"] = "Reset Permanent Scales"
---[[Translation missing --]]
-L["Reset permanently stored positions"] = "Reset permanently stored positions"
---[[Translation missing --]]
-L["Reset permanently stored scales"] = "Reset permanently stored scales"
---[[Translation missing --]]
-L["Resetting a frame:"] = "Resetting a frame:"
---[[Translation missing --]]
-L["Search by frame name, or '-' for disabled frames, or '+' for enabled frames."] = "Search by frame name, or '-' for disabled frames, or '+' for enabled frames."
---[[Translation missing --]]
-L["Search for plugins here"] = "Search for plugins here"
---[[Translation missing --]]
-L["SHIFT + %s to reset the position."] = "SHIFT + %s to reset the position."
---[[Translation missing --]]
-L["This addon makes the Blizzard windows movable."] = "This addon makes the Blizzard windows movable."
---[[Translation missing --]]
-L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "To temporarily move a window just %s the window and drag it to where you want it for the current game session."
---[[Translation missing --]]
-L["Version:"] = "Version:"
+L["Blizzard has blocked the ability for addons to move certain frames. They did this without any warning or comment, after it has worked for decades. Tell them on the forums if you think this should be changed."] = "Blizzard has blocked the ability for addons to move certain frames. They did this without any warning or comment, after it has worked for decades. Tell them on the forums if you think this should be changed."
+L["BlizzMove: The frame you just moved (%s) is probably in a broken state, possibly because of other addons."] = "移动暴雪视窗 BlizzMove: 您刚刚移动的框架 (％s) 可能处于损坏状态，可能是由于其他插件造成的。"
+L["Clear"] = "清空"
+L["Clear the search filter."] = "清空搜寻过滤方式。"
+L["Copy the text from the popup window, and report it to the addon author."] = "複製弹出视窗中的文字，然后回报给插件作者。"
+L["Copy the text from this popup window, and report it to the addon author."] = "複製这个弹出视窗中的文字，然后回报给插件作者。"
+L["Could not find frame"] = "无法找到框架"
+L["CTRL + %s to reset the scale of a window."] = "CTRL + %s 重置视窗缩放大小。"
+L["CTRL + SCROLL over a window to adjust the scale of the window."] = "在视窗上面按住 CTRL + 滚动滑鼠滚轮来调整视窗的缩放大小。"
+L["CTRL-C to copy"] = "CTRL+C 複製"
+L["Default disabled frames"] = "预设停用的视窗"
+L["DeModal is loaded, this addon is known to cause issues, consider replacing it with %s instead."] = "DeModal 已载入，已知此插件会导致问题，请考虑用改用 %s。"
+L["Detached windows can be moved and resized independently from the parent."] = "分离的视窗可以独立移动和调整大小，不受父视窗影响。"
+L["Do not remember"] = "不要记住"
+L["Enable the Blizzmove_Debug plugin, to find more debugging information."] = "启用 Blizzmove_Debug 插件套件，取得更多除错资讯。"
+L["Filter"] = "过滤方式"
+L["Found bad anchor connections, copy the popup window contents to analyze them."] = "发现错误的对齐点连结，请複製弹出视窗的内容进行分析。"
+L["frame positions are remembered until you switch to another option, click the reset button, or disable BlizzMove"] = "会记住框架位置，直到您切换成另一个选项、点击重置按钮或停用移动暴雪视窗 BlizzMove"
+L["frame positions are reset when you close and reopen them"] = "关闭并重新打开框架时，将会重置框架位置"
+L["frame positions are saved until you reload your UI"] = "会保存框架位置，直到您重新载入介面"
+L["frame scales are remembered until you switch to another option, click the reset button, or disable BlizzMove"] = "会记住框架缩放大小，直到您切换成另一个选项、点击重置按钮或停用移动暴雪视窗 BlizzMove"
+L["frame scales are saved until you reload your UI"] = "会保存框架缩放大小，直到您重新载入介面"
+L["Frame was marked as incompatible, but does exist"] = "框架被标记为不相容，但确实存在"
+L["Global Config"] = "整体设定"
+L["How should frame positions be remembered?"] = "要如何记忆框架位置?"
+L["How should frame scales be remembered?"] = "要如何记忆框架缩放大小?"
+L["If enabled BlizzMove requires to hold SHIFT to move frames."] = "启用时，需要按住 SHIFT 才能移动框架。"
+L["In Session"] = "本次登入期间"
+L["In Session, until you reload"] = "本次登入期间，直到重新载入介面"
+L["Info"] = "资讯"
+L["List of frames"] = "框架清单"
+L["Movable frames for %s"] = "%s 可移动的框架"
+L["MoveAny is loaded, some users reported this breaks moving frames. If you encounter this issue yourself, try disabling MoveAny."] = "MoveAny 已载入，有些使用者回报它会让移动框架发生问题。如果您遇到此问题，请尝试停用 MoveAny。"
+L["Mute this warning"] = "不要显示此警告"
+L["Muted warning for %s"] = "不要显示 %s 的警告"
+L["No bad anchor connections found"] = "未发现不良的对齐点连结"
+L["Remember Permanently"] = "永远记住"
+L["Require move modifier"] = "按住辅助键才能移动"
+L["Reset Permanent Positions"] = "重置永久位置"
+L["Reset Permanent Scales"] = "重置永久缩放大小"
+L["Reset permanently stored positions"] = "重置永久储存的位置"
+L["Reset permanently stored scales"] = "重置永久储存的缩放大小"
+L["Resetting a frame:"] = "重置框架:"
+L["Search by frame name, or '-' for disabled frames, or '+' for enabled frames."] = "搜寻框架名称，或 '-' 搜寻已停用的框架，或 '+' 搜寻启用的框架。"
+L["Search for plugins here"] = "在这裡搜寻插件套件"
+L["SHIFT + %s to reset the position."] = "SHIFT + %s 重置位置。"
+L["This addon makes the Blizzard windows movable."] = "此插件让游戏内建视窗可以移动。"
+L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "要暂时移动视窗，只需 %s 该视窗并拖曳到想要的位置，只对此次游戏登入期间有效。"
+L["Version:"] = "版本:"
 

@@ -269,6 +269,7 @@ end
 
 --危险NPC醒目材质
 function ns.UpdateRisk(unitFrame)
+	if not PlateColorDB.riskShow then return end
 	if not unitFrame.RiskIcon then
 		unitFrame.RiskIcon = UIParent:CreateTexture(nil, "ARTWORK")
 		unitFrame.RiskIcon:SetTexture("Interface\\Addons\\PlateColor\\texture\\Risk.png")

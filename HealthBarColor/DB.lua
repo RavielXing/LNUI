@@ -1,33 +1,6 @@
 local addonName, addonTable = ...
 local addon = addonTable.addon
 
---[[
-  HealthBars:
-    colorModes basic:
-    1 = class
-    2 = blizzard green (has no effect when also playing with custom textures and will then just default to 0,1,0)
-    3 = custom
-    colorModes extended:
-    1 = class/reaction
-    2 = reaction
-    3 = class/custom
-    4 = custom
-    5 = class/blizzard green (has no effect when also playing with custom textures and will then just default to 0,1,0)
-    6 = blizzard green (has no effect when also playing with custom textures and will then just default to 0,1,0)
-  Fonts:
-    name/health colorModes basic:
-    1 = class
-    2 = custom
-    name/health colorModes extended:
-    1 = class/reaction
-    2 = reaction
-    3 = class/custom
-    4 = custom
-    power
-    1 = custom
-    2 = power
-]]
-
 local defaults = {
   profile =
   {
@@ -237,7 +210,7 @@ local defaults = {
       colorModeName = 4,
       colorModeHealth = 4,
     },
-    Font_targettarget = 
+    Font_targettarget =
     {
       colorModeName = 4,
       colorModeHealth = 4,

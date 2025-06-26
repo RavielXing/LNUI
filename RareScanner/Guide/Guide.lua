@@ -1195,6 +1195,7 @@ private.CONTAINER_GUIDE = {
 	["3514871525"] = { [RSConstants.FLAG] = { x = 0.6568, y = 0.4295, comment = AL["NOTE_351487_1"] } }; --Secret Treasure
 	["3535161533"] = { [RSConstants.FLAG] = { x = 0.6431, y = 0.3002, comment = AL["NOTE_353643_1"] } }; --Silver Strongbox
 	["3538761533"] = { [RSConstants.FLAG] = { x = 0.586, y = 0.9252, comment = AL["NOTE_353876_1"] } }; --Virtue of Penitence
+	["3538751533"] = { [RSConstants.FLAG] = { x = 0.3550, y = 0.1870, comment = AL["NOTE_353876_1"] } }; --Virtue of Penitence
 	["3546471565"] = { [RSConstants.FLAG] = { x = 0.4895, y = 0.4107, comment = AL["NOTE_354647_1"] } }; --Hearty Dragon Plume
 	["3538701533"] = { [RSConstants.ENTRANCE] = { x = 0.4863, y = 0.4548 } }; --Hidden Hoard
 	["3530191533"] = { [RSConstants.PATH_START] = { x = 0.5806, y = 0.8098 } }; --Silver Strongbox
@@ -2152,6 +2153,11 @@ private.CONTAINER_GUIDE = {
 	["218437504"] = {
 		[RSConstants.ENTRANCE] = { x = 0.5441, y = 0.2888 };
 	}; --The Curse and the Silence
+	["3550351536"] = {
+		[RSConstants.FLAG..1] = { x = 0.3909, y = 0.6404, comment = AL["NOTE_355035_1"] };
+		[RSConstants.FLAG..2] = { x = 0.3773, y = 0.6451, comment = AL["NOTE_355035_1"] };
+		[RSConstants.FLAG..3] = { x = 0.3813, y = 0.6671, comment = AL["NOTE_355035_1"] };
+	}; --Chosen Runecoffer
 }
 
 ---============================================================================

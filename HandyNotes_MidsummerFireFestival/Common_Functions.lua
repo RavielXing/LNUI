@@ -54,8 +54,8 @@ end
 function ns.CompletionShow( completed, whatever, colour, name, completionS ) -- Last two parms are optional
 	GameTooltip:AddDoubleLine( ( whatever and ( colour ..whatever ) or " " ), 
 		( ( completed == true ) and ( ns.colour.completeG ..ns.L[ "Completed" ] ) or ( ns.colour.completeR
-		..ns.L[ "Not Completed" ] ) ) .." (" ..( ( completionS == nil ) and "" or ( ( completionS == true ) and
-		ns.colour.completeG or ns.colour.completeR ) ) ..( name or ns.L[ "Account" ] )
+		..ns.L[ "Not Completed" ] ) ) .." (" ..( ( ( completionS == nil ) or ( ns.version >= 100000 ) ) and "" or
+		( ( completionS == true ) and ns.colour.completeG or ns.colour.completeR ) ) ..( name or ns.L[ "Account" ] )
 		..( ( completed == true ) and ns.colour.completeG or ns.colour.completeR ) ..")" )
 end
 
@@ -129,22 +129,22 @@ function ns.CompletionFormatAndShow( v, targetCompleted, completionOnly )
 	else
 		-- I don't necessarily record the qName in points coord field. We'll use the indexed achieve name if present.
 		-- Obtaining the qName would only work if it was in the quest log anyway. The official qName is often "Flag..." etc
-		iName = ns.GetCriteriaName( v ) or ( v.index and select( 1, GetAchievementCriteriaInfo( v.id, v.index ) ) ) or "Unknown"
+		iName = ns.GetCriteriaName( v ) or ( v.index and select( 1, GetAchievementCriteriaInfo( v.id, v.index ) ) ) or ""
 		if v.aQuest then
 			completedQ = IsQuestFlaggedCompleted( v.aQuest )
-		else
-			completedC = select( 3, GetAchievementCriteriaInfo( v.id, ( v.index or 1 ) ) )
+		elseif v.index then
+			completedC = select( 3, GetAchievementCriteriaInfo( v.id, v.index ) )
 		end
 	end
 
 	if not completionOnly then
-		if completedQ then
+		if completedQ ~= nil then
 			if v.qType and v.qType ~= "One Time" then
 				ns.CompletionShow( completedQ, ( iName .." (" ..ns.L[ v.qType ] ..")" ), ns.colour.achieveI, ns.name )
 			else
 				ns.CompletionShow( completedQ, iName, ns.colour.achieveI, ns.name )
 			end
-		else
+		elseif completedC ~= nil then
 			-- Due to shared achievements and warbanding the character completion is most likely account completion in Retail
 			ns.CompletionShow( completedC, iName, ns.colour.achieveI, ns.CharOrAcctName( v.id ) )
 		end
@@ -289,10 +289,12 @@ function ns.CharacterCompleted( character )
 	-- (criteria of the) achievement. Unknown-use parameters also tested. EarnedByMe is account wide.
 	-- The above testing outcomes indicate that the Wow Wiki GG website's API data is incorrect / not up to date as of March 2025.
 	-- Going with CharName rather than CompletedC purely on a hunch that it'll need less maintenance over time lol
-	if ( character == nil ) or ( character ~= ns.name ) then
+	if not character or character == "" then
 		return false
-	else
+	elseif character == ns.name then
 		return true
+	else
+		return false
 	end
 end
 
@@ -435,12 +437,26 @@ function ns.pluginHandler:OnEnable()
 		for _, map in next, children do
 			if ns.points[ map.mapID ] then
 				for coord, v in next, ns.points[ map.mapID ] do
-					if ( v.noContinent == nil ) and ( ( v.noAzeroth == nil ) or ( continentMapID ~= 947 ) ) then
-						local mx, my = HandyNotes:getXY( coord )
-						local cx, cy = HereBeDragons:TranslateZoneCoordinates( mx, my, map.mapID, continentMapID )
-						if cx and cy then
-							ns.points[ continentMapID ] = ns.points[ continentMapID ] or {}
-							ns.points[ continentMapID ][ HandyNotes:getCoord( cx, cy ) ] = v
+					if ( v.noContinent == nil ) and ns.PassAllChecks( v ) then
+						if ns.version > 50000 and ns.version < 60000 then
+							local newCoord = ns.DragonsTreadLightlyCoords( coord, map.mapID, continentMapID )
+							if newCoord then
+								ns.points[ continentMapID ] = ns.points[ continentMapID ] or {}
+								ns.points[ continentMapID ][ newCoord ] = v
+							end
+						elseif map.mapID == 207 then
+							local newCoord = ns.DragonsTreadLightlyCoords( coord, map.mapID, continentMapID )
+							if newCoord then
+								ns.points[ continentMapID ] = ns.points[ continentMapID ] or {}
+								ns.points[ continentMapID ][ newCoord ] = v
+							end
+						else
+							local mx, my = HandyNotes:getXY( coord )
+							local cx, cy = HereBeDragons:TranslateZoneCoordinates( mx, my, map.mapID, continentMapID )
+							if cx and cy then
+								ns.points[ continentMapID ] = ns.points[ continentMapID ] or {}
+								ns.points[ continentMapID ][ HandyNotes:getCoord( cx, cy ) ] = v
+							end
 						end
 					end
 				end

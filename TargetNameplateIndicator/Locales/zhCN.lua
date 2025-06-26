@@ -4,21 +4,21 @@ local L = LibStub("AceLocale-3.0"):NewLocale(addon, "zhCN")
 if not L then return end
 
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.BACKGROUND.Desc"] = "BACKGROUND"
+L["Dropdown.FrameStrata.BACKGROUND.Desc"] = "背景"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.DIALOG.Desc"] = "DIALOG"
+L["Dropdown.FrameStrata.DIALOG.Desc"] = "对话框"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.FULLSCREEN.Desc"] = "FULLSCREEN"
+L["Dropdown.FrameStrata.FULLSCREEN.Desc"] = "全屏"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.FULLSCREEN_DIALOG.Desc"] = "FULLSCREEN_DIALOG"
+L["Dropdown.FrameStrata.FULLSCREEN_DIALOG.Desc"] = "全屏对话框"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.HIGH.Desc"] = "HIGH"
+L["Dropdown.FrameStrata.HIGH.Desc"] = "高"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.LOW.Desc"] = "LOW"
+L["Dropdown.FrameStrata.LOW.Desc"] = "低"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.MEDIUM.Desc"] = "MEDIUM"
+L["Dropdown.FrameStrata.MEDIUM.Desc"] = "中等的"
 --[[Translation missing --]]
-L["Dropdown.FrameStrata.TOOLTIP.Desc"] = "TOOLTIP"
+L["Dropdown.FrameStrata.TOOLTIP.Desc"] = "工具提示"
 L["Dropdown.RegionPoint.BOTTOM.Desc"] = "下 - 矩形底部的中间"
 L["Dropdown.RegionPoint.BOTTOMLEFT.Desc"] = "左下 - 矩形的左下角"
 L["Dropdown.RegionPoint.BOTTOMRIGHT.Desc"] = "右下 - 矩形的右下角"
@@ -31,49 +31,49 @@ L["Dropdown.RegionPoint.TOPRIGHT.Desc"] = "右上 - 矩形的右上角"
 L["Dropdown.Texture.arrow_tip_green.Desc"] = "绿色3D箭头"
 L["Dropdown.Texture.arrow_tip_red.Desc"] = "红色3D箭头"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_Away.Desc"] = "Red Arrows Away From Nameplate"
+L["Dropdown.Texture.Arrows_Away.Desc"] = "红色箭头远离血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_FocusAway.Desc"] = "Yellow Arrows Away From Nameplate"
+L["Dropdown.Texture.Arrows_FocusAway.Desc"] = "黄色箭头远离血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_FocusTowards.Desc"] = "Yellow Arrows Towards Nameplate"
+L["Dropdown.Texture.Arrows_FocusTowards.Desc"] = "黄色箭头指向血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_FriendAway.Desc"] = "Green Arrows Away From Nameplate"
+L["Dropdown.Texture.Arrows_FriendAway.Desc"] = "绿色箭头远离血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_FriendTowards.Desc"] = "Green Arrows Towards Nameplate"
+L["Dropdown.Texture.Arrows_FriendTowards.Desc"] = "绿色箭头指向血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_SelfAway.Desc"] = "Blue Arrows Away From Nameplate"
+L["Dropdown.Texture.Arrows_SelfAway.Desc"] = "蓝色箭头远离血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_SelfTowards.Desc"] = "Blue Arrows Towards Nameplate"
+L["Dropdown.Texture.Arrows_SelfTowards.Desc"] = "蓝色箭头指向血条"
 --[[Translation missing --]]
-L["Dropdown.Texture.Arrows_Towards.Desc"] = "Red Arrows Towards Nameplate"
+L["Dropdown.Texture.Arrows_Towards.Desc"] = "红色箭头指向血条"
 L["Dropdown.Texture.BlueArrow.Desc"] = "蓝色向下箭头"
 L["Dropdown.Texture.bluearrow1.Desc"] = "抽象蓝色向下箭头"
 L["Dropdown.Texture.circles_target.Desc"] = "红色同心圆标靶"
 --[[Translation missing --]]
-L["Dropdown.Texture.CyanChevronArrow.Desc"] = "Cyan inverted triple chevron"
+L["Dropdown.Texture.CyanChevronArrow.Desc"] = "青色倒三字形"
 L["Dropdown.Texture.gearsofwar.Desc"] = "战争机器logo"
 --[[Translation missing --]]
-L["Dropdown.Texture.green_arrow_down_11384.Desc"] = "Green arrow pointing downwards"
+L["Dropdown.Texture.green_arrow_down_11384.Desc"] = "向下的绿色箭头"
 L["Dropdown.Texture.greenarrowtarget.Desc"] = "霓虹绿色箭头和红色标靶"
 --[[Translation missing --]]
-L["Dropdown.Texture.GreenChevronArrow.Desc"] = "Green inverted triple chevron"
+L["Dropdown.Texture.GreenChevronArrow.Desc"] = "绿色倒三字形"
 L["Dropdown.Texture.Hunters_Mark.Desc"] = "红色猎人标记箭头"
 L["Dropdown.Texture.malthael.Desc"] = "玛瑟尔（暗黑破坏神）logo"
 --[[Translation missing --]]
-L["Dropdown.Texture.NeonCyanArrow.Desc"] = "Neon cyan arrow pointing downwards"
+L["Dropdown.Texture.NeonCyanArrow.Desc"] = "指向下方的霓虹青色箭头"
 L["Dropdown.Texture.NeonGreenArrow.Desc"] = "霓虹红色箭头的绿色版"
 --[[Translation missing --]]
-L["Dropdown.Texture.NeonPurpleArrow.Desc"] = "Neon purple arrow pointing downwards"
+L["Dropdown.Texture.NeonPurpleArrow.Desc"] = "霓虹紫色向下箭头"
 L["Dropdown.Texture.NeonRedArrow.Desc"] = "霓虹红色箭头"
 L["Dropdown.Texture.NeonReticule.Desc"] = "准心的霓虹版"
 --[[Translation missing --]]
-L["Dropdown.Texture.NeonYellowArrow.Desc"] = "Neon yellow arrow pointing downwards"
+L["Dropdown.Texture.NeonYellowArrow.Desc"] = "指向下方的霓虹黄色箭头"
 L["Dropdown.Texture.NewRedArrow.Desc"] = "红色向下箭头"
 L["Dropdown.Texture.NewSkull.Desc"] = "骷髅和防毒面具"
 L["Dropdown.Texture.PaleRedChevronArrow.Desc"] = "淡红色军阶图形"
 L["Dropdown.Texture.PurpleArrow.Desc"] = "抽象紫色向下箭头"
 --[[Translation missing --]]
-L["Dropdown.Texture.PurpleChevronArrow.Desc"] = "Purple inverted triple chevron"
+L["Dropdown.Texture.PurpleChevronArrow.Desc"] = "紫色倒三字形"
 L["Dropdown.Texture.Q_FelFlamingSkull.Desc"] = "绿色火焰骷髅"
 L["Dropdown.Texture.Q_GreenGPS.Desc"] = "绿色地图GPS符号"
 L["Dropdown.Texture.Q_GreenTarget.Desc"] = "绿色标靶箭头"
@@ -90,7 +90,7 @@ L["Dropdown.Texture.Reticule.Desc"] = "红色准心"
 L["Dropdown.Texture.Shield.Desc"] = "圣盾与剑和交叉的矛"
 L["Dropdown.Texture.skull.Desc"] = "骷髅和交叉骨头"
 --[[Translation missing --]]
-L["Dropdown.Texture.YellowChevronArrow.Desc"] = "Yellow inverted triple chevron"
+L["Dropdown.Texture.YellowChevronArrow.Desc"] = "黄色倒三字形"
 L["Group.focus.friendly.Desc"] = "焦点为友方时的选项"
 L["Group.focus.hostile.Desc"] = "焦点为敌方时的选项"
 L["Group.focus.Name"] = "焦点目标"
@@ -108,13 +108,13 @@ L["Group.target.hostile.Desc"] = "选取敌方目标时的选项"
 L["Group.target.Name"] = "选取目标"
 L["Group.target.self.Desc"] = "选取自己为目标时的选项"
 --[[Translation missing --]]
-L["Group.targettarget.friendly.Desc"] = "These options are used when your target's target is friendly to you"
+L["Group.targettarget.friendly.Desc"] = "当你的目标对你友好时，使用这些选项"
 --[[Translation missing --]]
-L["Group.targettarget.hostile.Desc"] = "These options are used when your target's target is hostile to you"
+L["Group.targettarget.hostile.Desc"] = "当你的目标对你有敌意时，使用这些选项"
 --[[Translation missing --]]
-L["Group.targettarget.Name"] = "Target of Target"
+L["Group.targettarget.Name"] = "目标对象"
 --[[Translation missing --]]
-L["Group.targettarget.self.Desc"] = "These options are used when your target is targeting you"
+L["Group.targettarget.self.Desc"] = "当你的目标瞄准你时，会使用这些选项"
 L["Option.Unit.enable.Desc"] = "启用/停用此单位的指示箭头"
 L["Option.Unit.enable.Name"] = "启用"
 L["Option.UnitReactionType.anchorPoint.Desc"] = "材质图形要对齐到血条的哪个位置"
@@ -122,9 +122,9 @@ L["Option.UnitReactionType.anchorPoint.Name"] = "对齐点"
 L["Option.UnitReactionType.enable.Desc"] = "启用/停用此互动类型的指示箭头"
 L["Option.UnitReactionType.enable.Name"] = "启用"
 --[[Translation missing --]]
-L["Option.UnitReactionType.frameStrata.Desc"] = "The frame strata to use for the indicator"
+L["Option.UnitReactionType.frameStrata.Desc"] = "用于指示器的框架层"
 --[[Translation missing --]]
-L["Option.UnitReactionType.frameStrata.Name"] = "Frame Strata"
+L["Option.UnitReactionType.frameStrata.Name"] = "框架层"
 L["Option.UnitReactionType.height.Desc"] = "材质图形的高度"
 L["Option.UnitReactionType.height.Name"] = "材质高度"
 L["Option.UnitReactionType.opacity.Desc"] = "材质图形的透明度，1 - 完全不透明，0 - 完全透明"
@@ -132,9 +132,9 @@ L["Option.UnitReactionType.opacity.Name"] = "材质透明度"
 L["Option.UnitReactionType.texture.Desc"] = "指示箭头使用的材质图形"
 L["Option.UnitReactionType.texture.Name"] = "材质"
 --[[Translation missing --]]
-L["Option.UnitReactionType.textureCustom.Desc"] = "The custom texture path to use for the indicator"
+L["Option.UnitReactionType.textureCustom.Desc"] = "用于指示器的自定义纹理路径"
 --[[Translation missing --]]
-L["Option.UnitReactionType.textureCustom.Name"] = "Custom Texture"
+L["Option.UnitReactionType.textureCustom.Name"] = "自定义纹理"
 L["Option.UnitReactionType.texturePoint.Desc"] = "材质图形的哪个位置要对齐到血条"
 L["Option.UnitReactionType.texturePoint.Name"] = "材质对齐点"
 L["Option.UnitReactionType.width.Desc"] = "材质图形的宽度"

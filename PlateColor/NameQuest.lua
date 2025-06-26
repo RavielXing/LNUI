@@ -48,11 +48,10 @@ MyNameEvent:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 MyNameEvent:RegisterEvent("QUEST_WATCH_UPDATE")
 MyNameEvent:RegisterEvent("QUEST_ACCEPTED")
 MyNameEvent:RegisterEvent("QUEST_REMOVED")
-MyNameEvent:SetScript("OnEvent", function(self, event, ...)
+MyNameEvent:SetScript("OnEvent", function(self, event, IDs)
 	if not PlateColorDB.nameQuest then return end
 	if event == "NAME_PLATE_UNIT_ADDED" then
-		local frame = ...
-		local namePlate = C_NamePlate.GetNamePlateForUnit(frame,false)
+		local namePlate = C_NamePlate.GetNamePlateForUnit(IDs,false)
 		if not namePlate then return end
 		local unitFrame = namePlate.UnitFrame
 		ns.CteatNameQuest(unitFrame)
@@ -71,33 +70,30 @@ MyNameEvent:SetScript("OnEvent", function(self, event, ...)
 	end
 	--任务进度更新
 	if event == "QUEST_WATCH_UPDATE" then
-        local questID = ...
-        local title = C_QuestLog.GetTitleForQuestID(questID)
-		if not title then return end
-		if not NameQuestTable[title] then return end
 		C_Timer.After(0.5,function()
-			NameQuestTable[title] = not C_QuestLog.IsComplete(questID)
+			local title = C_QuestLog.GetTitleForQuestID(IDs)
+			if not title then return end
+			if not NameQuestTable[title] then return end
+			NameQuestTable[title] = not C_QuestLog.IsComplete(IDs)
 			ns.CteatNameQuest()
 		end)
 	end
 	if event == "QUEST_ACCEPTED" then
-        local questID = ...
-		if not C_QuestLog.GetLogIndexForQuestID(questID) then return end
-		local info = C_QuestLog.GetInfo(C_QuestLog.GetLogIndexForQuestID(questID))
-		if info and not info.isHeader and (info.isTask or not info.isHidden) then
-			NameQuestTable[info.title] = not C_QuestLog.IsComplete(questID)
-			C_Timer.After(0.3,function()
+		C_Timer.After(0.5,function()
+			if not C_QuestLog.GetLogIndexForQuestID(IDs) then return end
+			local info = C_QuestLog.GetInfo(C_QuestLog.GetLogIndexForQuestID(IDs))
+			if info and not info.isHeader and (info.isTask or not info.isHidden) then
+				NameQuestTable[info.title] = not C_QuestLog.IsComplete(IDs)
 				ns.CteatNameQuest()
-			end)
-		end
+			end
+		end)
 		
 	end
 	if event == "QUEST_REMOVED" then
-        local questID = ...
-        local title = C_QuestLog.GetTitleForQuestID(questID)
-		if not title then return end
-		NameQuestTable[title] = nil
-		C_Timer.After(0.3,function()
+		C_Timer.After(0.5,function()
+			local title = C_QuestLog.GetTitleForQuestID(IDs)
+			if not title then return end
+			NameQuestTable[title] = nil
 			ns.CteatNameQuest()
 		end)
 	end

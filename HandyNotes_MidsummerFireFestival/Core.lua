@@ -3,7 +3,7 @@
 
                                        Midsummer Fire Festival
 
-                                       v3.00 - 22nd June 2025
+                                       v3.03 - 25th June 2025
                                 Copyright (C) Taraezor / Chris Birch
                                          All Rights Reserved
 
@@ -12,11 +12,11 @@
 
 local addonName, ns = ...
 
-ns.defaults = { profile = { iconScale = 2.5, iconAlpha = 1, showCoords = true,
-					remove = { true, true, true }, -- Seasonal, Daily, One Time
-					removeAchieveChar = false, removeAchieveAcct = false,
-					removeOneTime = true, removeSeasonal = true, removeDaily = true,
-								iconHonor = 11, iconDesecrate = 14, iconThief = 13 } }
+ns.defaults = { profile = { iconScale = 2.5, iconAlpha = 1, showCoords = true, showAzeroth = true,
+					remove = { true, true, true, true }, -- One Time, Seasonal, Weekly, Daily
+					removeAchieveChar = false, removeAchieveAcct = false, removeSeasonal = true, 
+					removeDaily = true, removeOneTime = true, removeWeekly = true,
+					iconHonor = 14, iconDesecrate = 12, iconThief = 15 } }
 					
 -- Localised
 local GameTooltip = _G.GameTooltip
@@ -46,7 +46,7 @@ function ns.pluginHandler:OnEnter( mapFile, coord )
 		assetID, qtyStr, criteriaID, eligible;
 	ns.spaceLine, ns.firstOne  = "", true
 
-	GameTooltip:SetText( ns.colour.prefix ..( ns.L[ pin.title ] or ns.L[ "EA Pandaria" ] ) )
+	GameTooltip:SetText( ns.colour.prefix ..( ns.L[ pin.title ] or ns.L[ "Midsummer Fire Festival" ] ) )
 
 	if pin.achievements and ( ns.version > 30002 ) and ns.PassAllChecks( pin.achievements ) then
 		for _, v in ipairs( pin.achievements ) do
@@ -63,10 +63,10 @@ function ns.pluginHandler:OnEnter( mapFile, coord )
 				
 				ns.CompletionShow( completedA, aName, ns.colour.achieveH )
 				
-				if not pin.meta then
+			--	if not pin.meta then
 					-- Meta just want a quick summary so skip the description, which often won't make sense anyway
 					GameTooltip:AddLine( ns.colour.achieveD ..description, nil, nil, nil, true )
-				end
+			--	end
 				
 				if v.showAllCriteria or ( v.criteriaSummary and ( ns.aoa[ v.id ] == nil or ns.version < 100000 ) ) then
 					if ns.achievementIQ[ v.id ] then						
@@ -85,6 +85,8 @@ function ns.pluginHandler:OnEnter( mapFile, coord )
 							ns.CompletionShow( overallCompleted, ns.GetCriteriaName( v ), ns.colour.achieveI, ns.name )
 						end
 					else
+						-- Careful. If to here for an achievement with just the one criteria then num criteria will be zero
+						-- And calling GetAchievementCriteriaInfo (with any dummy index like 0, 1, etc) will abend!
 						iStart, iEnd = v.iStart or 1, v.iEnd or GetAchievementNumCriteria( v.id )
 						for i = iStart, iEnd do					
 							aName, cType, completedC, _, _, charName, _, assetID, qtyStr, criteriaID, eligible =
@@ -97,14 +99,17 @@ function ns.pluginHandler:OnEnter( mapFile, coord )
 							elseif cType == 8 then
 								-- Occurs for World Event Meta achievements. Each criteria is itself an achievement
 								_, aName, _, _, _, _, _, description, _, _, _, _, _, charName = GetAchievementInfo( assetID )
-								completedC = ns.CharacterCompleted( charName ) -- Hack that mostly works
+								if not ns.aoa[ assetID ] then
+									completedC = ns.CharacterCompleted( charName ) -- Hack that mostly works
+									-- When the hack doesn't work, use the ns.aoa table (perhaps)
+								end
+								ns.CompletionShow( completedC, aName, ns.colour.achieveH, ns.CharOrAcctName( assetID ) )
 								if completedC == false and description then
 									GameTooltip:AddLine( ns.colour.achieveD ..description, nil, nil, nil, true )
 								end
-								ns.CompletionShow( completedC, aName, ns.colour.achieveH, ns.name )
 							elseif cType == 27 then
 								-- AssetID is a quest ID. Again, common in World Events
-								if i == 1 then GameTooltip:AddLine( ns.colour.achieveH ..ns.L[ "Seasonal" ] ) end
+								if i == 1 then GameTooltip:AddLine( ns.colour.seasonal ..ns.L[ "Seasonal" ] ) end
 								completedQ = IsQuestFlaggedCompleted( assetID )
 								-- Quest might be daily/weekly/seasonal so a 5th parameter is needed to assist with formatting
 								ns.CompletionShow( completedQ, aName, ns.colour.achieveI, ns.name, completedC )
@@ -142,23 +147,50 @@ end
 
 -- ---------------------------------------------------------------------------------------------------------------------------------
 
+local function randomExcept( limS, limE, exception )
+	while true do
+		local hash = random( limS, limE )
+		if hash ~= exception then return hash end
+	end
+end
+
+local hash;
+
 do	
 	local function iterator( t, prev )
 		if not t then return end
 		local coord, pin = next( t, prev )
 		while coord do
-			if ns.mapID ~= 947 or ( ns.db.showAzeroth == true or pin.large ) then
+			if ns.mapID ~= 947 or ( ns.db.showAzeroth == true and pin.noAzeroth == nil ) then
 				if pin and ns.PassAllChecks( pin ) and 
 						( pin.alwaysShow or ns.ShowAchievements( pin ) or ns.ShowQuests( pin ) or ns.ShowAnyway( pin) ) then
 					if pin.wardenKeeper then
-						return coord, nil, ns.textures[ ns.db.iconHonor ],
-								ns.db.iconScale * ns.scaling[ ns.db.iconHonor ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+						hash = ( ns.db.iconHonor <= 10 ) and ns.db.iconHonor or ( ns.db.iconHonor + 20 )
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
 					elseif pin.extinguish then
-						return coord, nil, ns.textures[ ns.db.iconDesecrate ],
-								ns.db.iconScale * ns.scaling[ ns.db.iconDesecrate ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+						hash = ( ns.db.iconDesecrate <= 10 ) and ns.db.iconDesecrate or ( ns.db.iconDesecrate + 30 )
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
 					elseif pin.king then
-						return coord, nil, ns.textures[ ns.db.iconThief ],
-								ns.db.iconScale * ns.scaling[ ns.db.iconThief ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+						hash = ( ns.db.iconThief <= 10 ) and ns.db.iconThief or ( ns.db.iconThief + 10 )
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+					elseif pin.flavour then
+						return coord, nil, ns.textures[ 52 ],
+								ns.db.iconScale * 2 * ns.scaling[ 52 ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+					elseif pin.ext2 then
+						hash = randomExcept( 11, 14, ns.db.iconDesecrate ) + 30
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+					elseif pin.flame2 then
+						hash = randomExcept( 11, 14, ns.db.iconHonor ) + 20
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
+					elseif pin.flame3 then
+						hash = randomExcept( 11, 14, ns.db.iconThief ) + 10
+						return coord, nil, ns.textures[ hash ],
+								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
 					end				
 				end
 			end
@@ -172,9 +204,6 @@ do
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------------------
-
-ns.iconMFF = "\n11 = " .. ns.L[ "Fire Spirit" ] .."\n12 = " ..ns.L[ "Fire Flower" ] .."\n13 = " ..ns.L[ "Fire Potion" ]
-				.."\n14 = " ..ns.L[ "MFF Symbol Blue" ] .."\n15 = " ..ns.L[ "MFF Symbol Brown" ]
 				
 -- Interface -> Addons -> Handy Notes -> Plugins -> Midsummer Fire Festival options
 ns.options = {
@@ -191,8 +220,8 @@ ns.options = {
 			-- Add a " " to force this to be before the first group. HN arranges alphabetically on local language
 			type = "group", name = " " ..ns.L[ "Options" ], inline = true,
 			args = { iconScale = ns.setIconScale, iconAlpha = ns.setIconAlpha, showCoords = ns.setShowCoords,
-				removeAchieveChar = ns.setRemoveAchieveChar,
-				removeAchieveAcct = ns.setRemoveAchieveAcct, showAzeroth = ns.setShowAzeroth,
+				removeAchieveChar = ns.setRemoveAchieveChar, removeAchieveAcct = ns.setRemoveAchieveAcct,
+				showAzeroth = ns.setShowAzeroth,
 			},
 		},
 		icon = {
@@ -202,17 +231,24 @@ ns.options = {
 			args = {
 				iconHonor = {
 					type = "range", name = ns.L[ "向火焰致敬" ],
-					desc = ns.iconStandard ..ns.iconMFF,
-					min = 1, max = 15, step = 1, arg = "iconHonor", order = 21,
+					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Blue" ] .."\n12 = " ..ns.L[ "Symbol" ]
+						.." - " ..ns.L[ "Green" ] .."\n13 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Magenta" ] .."\n14 = "
+						..ns.L[ "Symbol" ] .." - " ..ns.L[ "Orange" ],
+					min = 1, max = 14, step = 1, arg = "iconHonor", order = 21,
 				},
 				iconDesecrate = {
-					type = "range", name = ns.L[ "亵渎/熄灭" ],
-					desc = ns.iconStandard ..ns.iconMFF,
-					min = 1, max = 15, step = 1, arg = "iconDesecrate", order = 22,
+					type = "range", name = ns.L[ "亵渎/灭火" ],
+					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Fire" ] .." - " ..ns.L[ "Arcane" ] .."\n12 = " ..ns.L[ "Fire" ]
+						.." - " ..ns.L[ "Blood" ] .."\n13 = " ..ns.L[ "Fire" ] .." - " ..ns.L[ "Fel" ] .."\n14 = "
+						..ns.L[ "Fire" ] .." - " ..ns.L[ "Frost" ],
+					min = 1, max = 14, step = 1, arg = "iconDesecrate", order = 22,
 				},
 				iconThief = {
 					type = "range", name = ns.L[ "Thief's Reward" ],
-					desc = ns.iconStandard ..ns.iconMFF,
+					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Blue" ] .."\n12 = " ..ns.L[ "Symbol" ]
+						.." - " ..ns.L[ "Cyan" ] .."\n13 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Gold" ] .."\n14 = "
+						..ns.L[ "Symbol" ] .." - " ..ns.L[ "Green" ]  .."\n15 = " ..ns.L[ "Symbol" ] .." - "
+						..ns.L[ "Light Green" ],
 					min = 1, max = 15, step = 1, arg = "iconThief", order = 23,
 				},
 			},
@@ -229,7 +265,7 @@ SLASH_Midsummer1, SLASH_Midsummer2 = "/mff", "/midsummer"
 
 local function Slash( options )
 	Settings.OpenToCategory( "HandyNotes" )
-	LibStub( "AceConfigDialog-3.0" ):SelectGroup( "HandyNotes", "plugins", "Midsummer" )
+	LibStub( "AceConfigDialog-3.0" ):SelectGroup( "HandyNotes", "plugins", ns.addOnName )
 	if ( ns.version >= 100000 ) then
 		print( ns.colour.prefix ..ns.L[ "Midsummer Fire Festival" ] ..": " ..ns.colour.highlight ..ns.L[ "TryMinimapMenu" ] )
 	end

@@ -12,10 +12,10 @@
 ## X-Curse-Project-ID: 682398
 
 Init.lua
-
+iFrame.lua
 embeds.xml
 locales.xml
-iFrame.lua
+
 Core.lua
 DB.lua
 

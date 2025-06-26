@@ -4,6 +4,13 @@ U1RegisterAddon("Baganator", {
     tags = {TAG_ITEM},
     icon = [[Interface\AddOns\Baganator\Assets\logo]],
     desc = LOCALE_zhCN and "一款新的背包增强插件。" or "一款新的背包增強插件。",
+
+    {
+        text = LOCALE_zhCN and "配置选项" or "配置選項",
+        callback = function(cfg, v, loading)
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("Baganator"))
+        end
+    }
 });
 
 U1RegisterAddon("Syndicator", {

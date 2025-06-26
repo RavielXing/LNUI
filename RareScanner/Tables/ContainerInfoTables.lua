@@ -408,7 +408,7 @@ private.CONTAINER_INFO = {
 	[354193] = { zoneID = 1525, artID = { 1306 }, x = 3654, y = 5162, overlay = { "3640-5160" }, questReset = true, questID = { 60985 }, worldmap = true }; --Stoneborn Satchel
 	[354206] = { zoneID = 1525, artID = { 1306 }, x = 4524, y = 2934, overlay = { "2870-6040","4520-2940","6220-4490" }, questReset = true, questID = { 61045 }, worldmap = true }; --Greedstone
 	[354211] = { zoneID = 1525, artID = { 1306 }, x = 4593, y = 2915, overlay = { "2910-5960","4600-2910","6260-4400" }, questReset = true, questID = { 61045 }, worldmap = true }; --Greed's Reward
-	[356757] = { zoneID = 1525, artID = { 1306 }, x = 7256, y = 3432, overlay = { "7190-3440" }, questReset = true, questID = { 61045 }, worldmap = true }; --Greed's Desire
+	[356757] = { zoneID = 1525, artID = { 1306 }, x = 7256, y = 3432, overlay = { "7190-3440" }, questReset = true, questID = { 61045 } }; --Greed's Desire
 	[357487] = { zoneID = 1525, artID = { 1306 }, x = 3840, y = 4424, overlay = { "3820-4420" }, questID = { 61999 } }; --Stylish Parasol
 	[357565] = { zoneID = 1525, artID = { 1306 }, x = 7368, y = 7543, overlay = { "7370-7530" }, reset = false, questID = { 62196 } }; --Forgotten Angler's Rod
 	[357584] = { zoneID = 1525, artID = { 1306 }, x = 7017, y = 6005, overlay = { "7017-6005" }, questID = { 62164 } }; --Vyrtha's Dredglaive
@@ -492,8 +492,8 @@ private.CONTAINER_INFO = {
 	[353871] = { zoneID = 1533, artID = { 1321 }, x = 4686, y = 3603, overlay = { "4690-3600" }, questReset = true, questID = { 60878 }, worldmap = true }; --Hidden Hoard
 	[353872] = { zoneID = 1533, artID = { 1321 }, x = 6158, y = 3712, overlay = { "6160-3720" }, questReset = true, questID = { 60877 }, worldmap = true }; --Hidden Hoard
 	[353873] = { zoneID = 1533, artID = { 1321 }, x = 4857, y = 5231, overlay = { "4850-5250" }, questReset = true, questID = { 60876 }, worldmap = true }; --Hidden Hoard
-	[353875] = { zoneID = 1533, artID = { 1321 }, x = 5954, y = 8942, overlay = { "5715-9272","3434-1828","5954-8942" }, questReset = true, questID = { 60882 }, worldmap = true }; --Test of Penitence
-	[353876] = { zoneID = 1533, artID = { 1321 }, x = 5954, y = 8942, overlay = { "3440-1830","5710-9270","5950-8950","5860-9240" }, questReset = true, questID = { 60882 }, worldmap = true }; --Virtue of Penitence
+	[353875] = { zoneID = 1533, artID = { 1321 }, x = 5954, y = 8942, overlay = { "5715-9272","3434-1828","5954-8942" }, questReset = true, questID = { 60882 } }; --Test of Penitence
+	[353876] = { zoneID = 1533, artID = { 1321 }, x = 5954, y = 8942, overlay = { "3440-1830","5710-9270","5950-8950","5860-9240" }, questReset = true, questID = { 60882 } }; --Virtue of Penitence
 	[353940] = { zoneID = 1533, artID = { 1321 }, x = 6487, y = 7114, overlay = { "6480-7120" }, questID = { 60890 } }; --Gift of Vesiphone
 	[353941] = { zoneID = 1533, artID = { 1321 }, x = 7047, y = 3645, overlay = { "7050-3650" }, questID = { 60892 } }; --Gift of Chyrus
 	[353942] = { zoneID = 1533, artID = { 1321 }, x = 3508, y = 5805, overlay = { "3510-5810" }, questID = { 60893 } }; --Gift of Agthia
@@ -510,7 +510,7 @@ private.CONTAINER_INFO = {
 	[354859] = { zoneID = 1533, artID = { 1321 }, x = 4632, y = 6717, overlay = { "4470-6570","4500-6440","4540-6670","4540-6840","4630-6380","4670-6660","4720-6460" }, questReset = true, questID = { 61091 } }; --Worthy Aspirant's Cache
 	[355286] = { zoneID = 1533, artID = { 1321 }, x = 5648, y = 1714, overlay = { "5640-1720" }, questID = { 61150 } }; --Memorial Offerings
 	[355435] = { zoneID = 1533, artID = { 1321 }, x = 3604, y = 2654, overlay = { "3600-2520" }, reset = false, questID = { 61183 } }; --Vesper of the Silver Wind
-	[356818] = { zoneID = 1533, artID = { 1321 }, x = 6020, y = 7814, overlay = { "6020-7820" }, questReset = true, questID = { 61688 }, worldmap = true }; --Penitence of Purity
+	[356818] = { zoneID = 1533, artID = { 1321 }, x = 6020, y = 7814, overlay = { "6020-7820" }, questReset = true, questID = { 61688 } }; --Penitence of Purity
 	[356819] = { zoneID = 1533, artID = { 1321 }, x = 6026, y = 7817, overlay = { "6026-7817" }, questReset = true, questID = { 61688 }, worldmap = true }; --Test of Penitence
 	[356823] = { zoneID = 1533, artID = { 1321 }, x = 6104, y = 1508, overlay = { "6100-1510" }, questID = { 61698 } }; --Cloudwalker's Coffer
 	[169664] = { zoneID = 1536, artID = { 1323 }, x = 3274, y = 2127, overlay = { "3274-2127" }, reset = false, questID = { 60587 } }; --Objects
@@ -548,6 +548,7 @@ private.CONTAINER_INFO = {
 	[355980] = { zoneID = 1536, artID = { 1323 }, x = 6466, y = 2475, overlay = { "6470-2470" }, reset = false, questID = { 61539 } }; --Ritualist's Cache
 	[356535] = { zoneID = 1536, artID = { 1323 }, x = 3173, y = 7003, overlay = { "3180-7000" }, reset = false, questID = { 61491 } }; --Runespeaker's Trove
 	[364531] = { zoneID = 1536, artID = { 1323 }, x = 2729, y = 4610, overlay = { "2720-4610","2860-3410","3120-2520","3220-3710","3240-2560","3490-3080" }, questReset = true, questID = { 61115 }, worldmap = true }; --Runebound Coffer
+	[355035] = { zoneID = 1536, artID = { 1323 }, x = 3800, y = 6550, overlay = { "3800-6550" }, questReset = true }; --Chosen Runecoffer
 	[368205] = { zoneID = 1543, artID = { 1329,1693 }, x = 3216, y = 6738, overlay = { "3040-5600","3220-6740" }, zoneQuestId = { 63543 }, questID = { 63815 } }; --Mawsworn Cache
 	[368206] = { zoneID = 1543, artID = { 1329,1693 }, x = 3009, y = 6497, overlay = { "3020-6500" }, zoneQuestId = { 63543 } }; --Mawsworn Cache
 	[368207] = { zoneID = 1543, artID = { 1329,1693 }, x = 3413, y = 6158, overlay = { "3410-6140" }, zoneQuestId = { 63543 } }; --Mawsworn Cache

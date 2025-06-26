@@ -28,7 +28,7 @@ RSConstants.LOOT_ITEM_ID = nil
 ---============================================================================
 
 RSConstants.CURRENT_DB_VERSION = 181
-RSConstants.CURRENT_LOOT_DB_VERSION = 172
+RSConstants.CURRENT_LOOT_DB_VERSION = 173
 
 ---============================================================================
 -- Current maps (newer)
@@ -348,7 +348,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			maxSeenTimeEvent = 5,
 			scale = 0.8,
 			minimapscale = 0.7,
-			showingWorldMapSearcher = false,--lnui
+			showingWorldMapSearcher = true,
 			cleanWorldMapSearcherOnChange = true,
 			displayMinimapIcons = true,
 			waypointTomtom = false,
@@ -549,9 +549,12 @@ RSConstants.TERRORFIST = 95044
 RSConstants.VENGEANCE = 95054
 RSConstants.WINGFLAYER_CRUEL = 167078
 RSConstants.GIEGER = 162741
+RSConstants.CHOSEN_RUNECOFFER = 355035
+RSConstants.LARGE_LUNARLIGHT_POD = 356820
 RSConstants.FORGEMASTER_MADALAV = 159496
 RSConstants.HARIKA_HORRID = 165290
 RSConstants.VALFIR_UNRELENTING = 168647
+RSConstants.GREEDS_DESIRE = 356757
 RSConstants.ORATOR_KLOE_NPCS = { 161527, 161528, 161529, 161530 }
 RSConstants.CRAFTING_NPCS = { 157294, 157308, 157307, 157312, 157309, 157310, 157311 }
 RSConstants.DAFFODIL_NPCS = { 171690, 167724 }
@@ -698,16 +701,23 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[171012] = 171040;
 	[356756] = 167078;
 	[356677] = 156340;
+	[6896] = 167078;
+	[6894] = 156339;
 	-- Revendredth
 	[165230] = 165206;
 	[166483] = 166521;
 	[176347] = 160675;
 	[165152] = 165175;
 	[169253] = 155779;
+	[6912] = 165290;
+	[6913] = 159496;
 	-- Ardenweald
 	[164102] = 164093;
 	[167874] = 167851;
 	[168053] = 167721;
+	[6910] = 168647;
+	-- Maldraxxus
+	[6901] = 162741;
 	-- Talador
 	[84037] = 88494;
 	[77764] = 77750;
@@ -828,6 +838,7 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[356821] = 356820;
 	-- Bastion
 	[163460] = 344588;
+	[6899] = 356818;
 	-- Zereth Mortis
 	[185265] = 375403;
 	[185502] = 375403;
@@ -878,8 +889,12 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[173607] = 173603;
 	[173634] = 357565;
 	[173704] = 357683;
+	[6908] = 356820;
+	[356758] = 356757;
+	[6915] = 356757;
 	--Maldraxxus
 	[165037] = 348521;
+	[6900] = 355035;
 	--Korthia
 	[164542] = 369200;
 	[179772] = 369200;

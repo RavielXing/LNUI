@@ -66,6 +66,7 @@
 	<!-- Providers -->
 	<Include file="Providers\RareScannerMapProvider.lua"/>
 	<Include file="Providers\RSVignetteDataProvider.lua"/>
+	<Include file="Providers\RSAreaPOIDataProvider.lua"/>
 	
 	<!-- Static popups -->
 	<Include file="Libs\RSStaticPopups.lua"/>

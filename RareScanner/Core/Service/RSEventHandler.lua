@@ -544,21 +544,38 @@ local function OnPlayerLogin(rareScannerButton)
 		RSLogger:CreateChatFrame(RSConfigDB.GetChatWindowName())
 	end
 	
+	local vignetteProviderOverrided = false
+	local areaPOIProviderOverrided = false
 	local providerRemoverTimer = C_Timer.NewTimer(1, function(self)
 		-- Wait until all providers are added
 		if (WorldMapFrame:IsEventRegistered("WORLD_MAP_OPEN")) then
-			for dp, loaded in pairs(WorldMapFrame.dataProviders) do
-				if (loaded and dp.GetDefaultPinTemplate and dp:GetDefaultPinTemplate() == "VignettePinTemplate") then
+			for dp, loaded in pairs(WorldMapFrame.dataProviders) do			
+				if (not vignetteProviderOverrided and loaded and dp.GetDefaultPinTemplate and dp:GetDefaultPinTemplate() == "VignettePinTemplate") then
 					WorldMapFrame:RemoveDataProvider(dp)
 					dp:OnHide() --fixes https://legacy.curseforge.com/wow/addons/rarescanner/issues/339
 					local provider = CreateFromMixins(RSVignetteDataProviderMixin)
 					WorldMapFrame:AddDataProvider(provider);
 					RSProvider.AddDataProvider(provider)
 					RSLogger:PrintDebugMessage("Reemplazado proveedor VignetteDataProvider")
-					break
+					vignetteProviderOverrided = true
 			  	end
+			  	-- This provider could be extended by others, check what methods are unique
+			  	   -- dp.Init -> DelveEntranceDataProviderMixin
+			  	if (not areaPOIProviderOverrided and loaded and not dp.GetDefaultPinTemplate and not dp.Init and dp.GetPinTemplate and dp:GetPinTemplate() == "AreaPOIPinTemplate") then
+					WorldMapFrame:RemoveDataProvider(dp)
+					dp:OnHide() --fixes https://legacy.curseforge.com/wow/addons/rarescanner/issues/339
+					local provider = CreateFromMixins(RSAreaPOIDataProviderMixin)
+					WorldMapFrame:AddDataProvider(provider);
+					RSProvider.AddDataProvider(provider)
+					RSLogger:PrintDebugMessage("Reemplazado proveedor AreaPOIDataProvider")
+					areaPOIProviderOverrided = true
+			  	end
+			
+				if (areaPOIProviderOverrided and vignetteProviderOverrided) then
+					self:Cancel()
+					break
+				end
 			end
-			self:Cancel()
 		end
 	end)
 	

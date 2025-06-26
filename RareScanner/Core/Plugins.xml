@@ -11,6 +11,7 @@
 	<Include file="Plugins\MapPlugin\RSWorldMapButtonTemplate.xml"/>
 	<Include file="Plugins\MapPlugin\RSVignettePinTemplate.xml"/>
 	<Include file="Plugins\MapPlugin\RSVignettePinPOIButtonTemplate.xml"/>
+	<Include file="Plugins\MapPlugin\RSAreaPOIPinTemplate.xml"/>
 	<Include file="Plugins\MapPlugin\RSFyrakkFlightVignettePinTemplate.xml"/>
 	<Include file="Plugins\SearchPlugin\RSSearchTemplate.xml"/>
 	<Include file="Plugins\ExplorerPlugin\RSExplorerLootTemplate.xml"/>

@@ -34,7 +34,7 @@ local layout_presets = {
 		classColoredBorder = false,
 
 		barFontFace = STANDARD_TEXT_FONT,
-		barFontSize = 10,
+		barFontSize = 13,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
 
@@ -44,7 +44,7 @@ local layout_presets = {
 		classification_elite = "+%s",
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
-		classification_rareelite = "+%s|r (稀有)",
+		classification_rareelite = "+%s|r (稀有精英)",
 
 		overrideFade = true,
 		preFadeTime = 0.1,
@@ -83,7 +83,7 @@ local layout_presets = {
 		classColoredBorder = false,
 
 		barFontFace = STANDARD_TEXT_FONT,
-		barFontSize = 12,
+		barFontSize = 13,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
 
@@ -93,7 +93,7 @@ local layout_presets = {
 		classification_elite = "+%s",
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
-		classification_rareelite = "+%s|r (稀有)",
+		classification_rareelite = "+%s|r (稀有精英)",
 
 		hideDefaultBar = true,
 		healthBar = true,
@@ -126,7 +126,7 @@ local layout_presets = {
 		classColoredBorder = false,
 
 		barFontFace = STANDARD_TEXT_FONT,
-		barFontSize = 12,
+		barFontSize = 13,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
 
@@ -136,7 +136,7 @@ local layout_presets = {
 		classification_elite = "+%s",
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
-		classification_rareelite = "+%s|r (稀有)",
+		classification_rareelite = "+%s|r (稀有精英)",
 
 		hideDefaultBar = false,
 		healthBar = false,
@@ -242,12 +242,12 @@ local function LoadLayout_SelectValue(dropDown,entry,index)
 	end
 	local TipTac = _G[PARENT_MOD_NAME];
 	TipTac:ApplyConfig();
-	dropDown:SetText("|cff80ff80布局已载入");
+	dropDown:SetText("|cff80ff80已加载布局");
 end
 
 local function DeleteLayout_SelectValue(dropDown,entry,index)
 	layout_presets[entry.value] = nil;
-	dropDown:SetText("|cffff8080布局已删除!");
+	dropDown:SetText("|cff80ff80已删除布局");
 end
 
 function TipTacLayouts.LoadLayout_Init(dropDown,list)
@@ -258,9 +258,9 @@ function TipTacLayouts.LoadLayout_Init(dropDown,list)
 		tbl.value = name;
 		local count = 0;
 		table.foreach(cfgTable,function() count = count + 1; end);
-		tbl.tip = ("%d config variables will be applied"):format(count);
+		tbl.tip = ("%d 配置变量将被应用"):format(count);
 	end
-	dropDown:SetText("|cff00ff00选择布局...");
+	dropDown:SetText("|cff00ff00选择布局样式...");
 end
 
 function TipTacLayouts.DeleteLayout_Init(dropDown,list)
@@ -269,5 +269,5 @@ function TipTacLayouts.DeleteLayout_Init(dropDown,list)
 		local tbl = list[#list + 1];
 		tbl.text = name; tbl.value = name;
 	end
-	dropDown:SetText("|cff00ff00删除布局...");
+	dropDown:SetText("|cff00ff00删除布局样式...");
 end

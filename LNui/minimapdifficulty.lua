@@ -90,7 +90,7 @@ local function styleDifficulty(self)
     }
 
     if instanceType == "party" or instanceType == "raid" or instanceType == "scenario" then
-        DiffText:SetText(DifficultyTAG[difficulty] or "D")
+        DiffText:SetText(DifficultyTAG[difficulty] or "挑战")
     elseif instanceType == "pvp" or instanceType == "arena" then
         DiffText:SetText("PVP")
     else

@@ -103,6 +103,7 @@ ns.PlateColorDB = {
 	auraShowDefault = true,	--显示默认光环
 	auraOnlyShowTable = false,--仅显示列表内的光环
 	npcShowDefault = true,	--显示默认NPC
+	riskShow = true,		--放大时额外醒目材质
 	NPCs = ns.NPC,			--NPC表
 	Auras = ns.Aura,		--光环表
 

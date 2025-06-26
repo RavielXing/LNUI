@@ -8,7 +8,21 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年6月21日更新内容][330版]：|r
+|cff19CCF9[2025年6月26日更新内容][332版]：|r
+1.任务指示线(WaypointUI)升级到0.0.1 (Beta 6)
+2.头像血条颜色(HealthBarColor)升级到3.5.6
+3.仲夏火焰节(HandyNotes_MidsummerFireFestival)升级到3.03
+4.地图全笔记(HandyNotes_MapNotes)升级到2.9.5
+5.伤害统计(Details)升级到20250622.13623.165
+6.老农小功能集(LNui)升级到20250625
+7.便捷小工具插件(Plumber)升级到1.7.0-d
+8.装备装等观察(ItemInfoOverlay)升级到2.3.17-bugfix
+9.稀有精英探测(RareScanner)升级到11.1.7.1
+10.游戏界面移动(BlizzMove)升级到3.6.19
+11.源生血条增强(PlateColor)升级到20250625
+12.背包增强插件(Baganator)升级到700
+
+|cff19CCF9[2025年6月21日更新内容][330、1版]：|r
 1.鼠标提示增强(TipTac)升级到25.06.20
 2.技能CD就绪(CooldownDone)升级到1.5.0
 3.大米路线规划(MythicDungeonTools)升级到5.4.3

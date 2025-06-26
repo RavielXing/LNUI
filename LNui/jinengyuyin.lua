@@ -15,6 +15,7 @@ U1PLUG["jinengyuyin"] = function()
         [381301] = true,
         [10060]  = true,     -- 能量灌注
         [1022]  = true,     -- 保护祝福
+        [160029]  = true,     -- 复活
     }
 
     frame:SetScript("OnEvent", function(self, event, ...)
@@ -35,7 +36,9 @@ U1PLUG["jinengyuyin"] = function()
                         PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\nengliang.mp3", "Master")
                     -- 特别处理保护祝福的音效
                     elseif spellID == 1022 then
-                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\baohu.mp3", "Master")						
+                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\baohu.mp3", "Master")
+                    elseif spellID == 160029 then
+                        PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\fuhuo.mp3", "Master")							
                     else
                         PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong.mp3", "Master")
                     end
@@ -47,6 +50,8 @@ U1PLUG["jinengyuyin"] = function()
                     if spellID == 10060 then
                         -- 可增加BUFF消失提示音
                     elseif spellID == 1022 then
+                        -- 可增加BUFF消失提示音
+                    elseif spellID == 160029 then
                         -- 可增加BUFF消失提示音
                     else
                         PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\elong_end.mp3", "Master")
