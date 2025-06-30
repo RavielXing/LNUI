@@ -8,6 +8,14 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年6月29日更新内容][333版]：|r
+1.最后一批粉丝榜新增完毕，自此绝版
+2.稀有精英探测(RareScanner)升级到11.1.7.2
+3.仲夏火焰节(HandyNotes_MidsummerFireFestival)升级到3.06
+4.技能CD就绪(CooldownDone)升级到1.5.1
+5.大米战利品查询(KeystoneLoot)升级到1.10.2
+6.AFK屏保(AFKS)升级到1.10.0
+
 |cff19CCF9[2025年6月26日更新内容][332版]：|r
 1.任务指示线(WaypointUI)升级到0.0.1 (Beta 6)
 2.头像血条颜色(HealthBarColor)升级到3.5.6

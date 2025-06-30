@@ -68,14 +68,13 @@ end
 
 local function ShowAnnounce(msg)
     announceFrame.text:SetText(msg)
-    announceFrame:Show()
-    
     -- 添加淡入淡出效果
     announceFrame:SetAlpha(0)
+    announceFrame:Show()
     UIFrameFadeIn(announceFrame, 1, 0, 1)
     C_Timer.After(5, function()
         UIFrameFadeOut(announceFrame, 2, 1, 0)
-        C_Timer.After(2, function() announceFrame:Hide() end)
+        C_Timer.After(2, function() announceFrame:Hide() announceFrame:SetAlpha(1) end)
     end)
 end
 

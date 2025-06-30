@@ -544,39 +544,40 @@ local function OnPlayerLogin(rareScannerButton)
 		RSLogger:CreateChatFrame(RSConfigDB.GetChatWindowName())
 	end
 	
-	local vignetteProviderOverrided = false
-	local areaPOIProviderOverrided = false
-	local providerRemoverTimer = C_Timer.NewTimer(1, function(self)
-		-- Wait until all providers are added
-		if (WorldMapFrame:IsEventRegistered("WORLD_MAP_OPEN")) then
-			for dp, loaded in pairs(WorldMapFrame.dataProviders) do			
-				if (not vignetteProviderOverrided and loaded and dp.GetDefaultPinTemplate and dp:GetDefaultPinTemplate() == "VignettePinTemplate") then
-					WorldMapFrame:RemoveDataProvider(dp)
-					dp:OnHide() --fixes https://legacy.curseforge.com/wow/addons/rarescanner/issues/339
-					local provider = CreateFromMixins(RSVignetteDataProviderMixin)
-					WorldMapFrame:AddDataProvider(provider);
-					RSProvider.AddDataProvider(provider)
-					RSLogger:PrintDebugMessage("Reemplazado proveedor VignetteDataProvider")
-					vignetteProviderOverrided = true
-			  	end
-			  	-- This provider could be extended by others, check what methods are unique
-			  	   -- dp.Init -> DelveEntranceDataProviderMixin
-			  	if (not areaPOIProviderOverrided and loaded and not dp.GetDefaultPinTemplate and not dp.Init and dp.GetPinTemplate and dp:GetPinTemplate() == "AreaPOIPinTemplate") then
-					WorldMapFrame:RemoveDataProvider(dp)
-					dp:OnHide() --fixes https://legacy.curseforge.com/wow/addons/rarescanner/issues/339
-					local provider = CreateFromMixins(RSAreaPOIDataProviderMixin)
-					WorldMapFrame:AddDataProvider(provider);
-					RSProvider.AddDataProvider(provider)
-					RSLogger:PrintDebugMessage("Reemplazado proveedor AreaPOIDataProvider")
-					areaPOIProviderOverrided = true
-			  	end
-			
-				if (areaPOIProviderOverrided and vignetteProviderOverrided) then
+	local vignetteProviderDeleted = false
+	local areaPOIProviderDeleted = false
+	C_Timer.NewTicker(2, function(self)
+		pcall(function()
+			-- Wait until all providers are added
+			if (WorldMapFrame:IsEventRegistered("WORLD_MAP_OPEN")) then
+				-- Remove original providers
+				for dp, loaded in pairs(WorldMapFrame.dataProviders) do	
+					if (not vignetteProviderDeleted and loaded and dp.GetDefaultPinTemplate and dp:GetDefaultPinTemplate() == "VignettePinTemplate") then
+						RSProvider.DropDataProvider(dp)
+						RSLogger:PrintDebugMessage("Eliminado proveedor VignetteDataProvider")
+						vignetteProviderDeleted = true
+				  	end
+				  	-- This provider could be extended by others, check what methods are unique in those providers
+				  	   -- dp.Init -> DelveEntranceDataProviderMixin
+				  	if (not areaPOIProviderDeleted and loaded and not dp.GetDefaultPinTemplate and not dp.Init and dp.GetPinTemplate and dp:GetPinTemplate() == "AreaPOIPinTemplate") then
+						RSProvider.DropDataProvider(dp)
+						RSLogger:PrintDebugMessage("Eliminado proveedor AreaPOIDataProvider")
+						areaPOIProviderDeleted = true
+				  	end
+				  	
+				  	if (vignetteProviderDeleted and areaPOIProviderDeleted) then
+						break;
+					end
+				end
+				
+				-- Add new providers
+				if (vignetteProviderDeleted and areaPOIProviderDeleted) then
+					RSProvider.AddDataProvider(CreateFromMixins(RSVignetteDataProviderMixin))
+					RSProvider.AddDataProvider(CreateFromMixins(RSAreaPOIDataProviderMixin))		
 					self:Cancel()
-					break
 				end
 			end
-		end
+		end);
 	end)
 	
 	rareScannerButton:UnregisterEvent("PLAYER_LOGIN")

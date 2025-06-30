@@ -236,19 +236,18 @@ local function CorrectMapPhase( mapID, old )
 
 	if ( ns.version < 60000 ) then return true end -- Safe to drop through the code but more efficient to just exit
 
-	if ( mapID == 17 ) or -- Blasted Lands
-			( mapID == 18 ) or ( mapID == 2070 ) or -- Tirisfal Glades
-			( mapID == 57 ) or ( mapID == 62 ) or ( mapID == 70 ) or ( mapID == 81 ) or
-				-- Teldrassil, Silithus, Darkshore, Theramore, Darnassus
+	if ( mapID == 17 ) or ( mapID == 18 ) or ( mapID == 2070 ) or -- Blasted Lands, 2 x Tirisfal Glades
+			( mapID == 14 ) or ( mapID == 57 ) or ( mapID == 62 ) or -- Arathi Highlands, Teldrassil, Darkshore
+			( mapID == 70 ) or ( mapID == 81 ) or -- Theramore (Dustwallow Marsh), Silithus, (Darnassus 89 not necessary)
 			( mapID == 249 ) or ( mapID == 1527 ) then -- Uldum
 		for i = 1, 40 do -- 40 is rather arbitrary these days I think
 			local auraData = UnitAura( "player", i, "HELPFUL" )
 			if auraData == nil then break end
-			if auraData.spellId then
-				if ( auraData.spellId == 372329 ) or ( auraData.spellId == 276827 ) or ( auraData.spellId == 255152 ) or
-					-- Time Travelling buff for Blasted Lands, Tirisfal Glades, Silithus
-						( auraData.spellId == 290246 ) or ( auraData.spellId == 123979 ) or ( auraData.spellId == 317785 )  then
-					-- Time Travelling buff for Darkshore/Teldrassil/Darnassus, Theramore, Uldum
+			if auraData.spellId then -- Look for Time Travelling buff
+				if ( auraData.spellId == 372329 ) or ( auraData.spellId == 276827 ) or -- Blasted Lands, Tirisfal Glades
+						( auraData.spellId == 276950 ) or ( auraData.spellId == 276954 ) or -- Arathi. Two possible values :(
+						( auraData.spellId == 290246 ) or ( auraData.spellId == 123979 ) or -- Darkshore/Teldrassil/Darn, Theramore
+						( auraData.spellId == 255152 ) or ( auraData.spellId == 317785 ) then -- Silithus, Uldum
 					return old
 				end
 			end

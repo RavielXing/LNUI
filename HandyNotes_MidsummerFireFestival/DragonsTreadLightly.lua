@@ -7,14 +7,12 @@
                                  Be Dragons translations for map pin
 								coordinate routines and lookup tables
 
-                                       v1.01 - 24th June 2025
+                                       v1.01 - 26th June 2025
                                 Copyright (C) Taraezor / Chris Birch
                                          All Rights Reserved
 
                                 ----o----(||)----oo----(||)----o----
 ]]
-
--- v1.01 Localisation tidyup
 
 local addOnName, ns = ...
 -- Make a shared data namespace
@@ -23,9 +21,8 @@ ns.DragonsTreadLightly = {}
 -- Localisations
 local Clamp = Clamp
 local GetWorldPosFromMapPos = C_Map.GetWorldPosFromMapPos
-local GetMapInfo = C_Map.GetMapInfo
 local GetMapWorldSize = C_Map.GetMapWorldSize
-local floor, ipairs, tostring = math.floor, ipairs, tostring
+local floor, ipair, tostring = math.floor, ipair, tostring
 
 -- ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -68,9 +65,18 @@ local function DragonsTreadLightlyFill( mapID )
 			end
 		end
 		
-		data = GetMapInfo( mapID )
+		data = C_Map.GetMapInfo( mapID )
 		if not data then return end
 		parent = ( data == nil ) and 0 or ( ( data.parentMapID == nil ) and 0 or data.parentMapID )
+
+--if mapID == 418 or mapID == 422 or mapID == 379 or mapID == 371 or mapID == 388 then
+--	print(data.name.." 1="..(topLeft.y - botRight.y).." 2="..(topLeft.x - botRight.x).." 3="..topLeft.y.." 4="..topLeft.x)
+--end
+--Jade Forest		6983.2601318359		4654.1135253906		1452.0799560547		3652.080078125
+--Kun-Lai Summit	6258.2674560547		4172.8782958984		4839.580078125		5618.75
+--Townlong			5743.6923828125		3829.1247558594		7079.169921875		4558.330078125
+--Krasarang			4687.4528808594		3124.9726715088		2947.919921875		-110.41600036621
+--Dread Wastes		5352.0264892578		3568.7144775391		6139.580078125		1416.6700439453
 
 		ns.DragonsTreadLightly[ tostring( mapID ) ] = { ns.round( topLeft.y - botRight.y, 4 ),
 					ns.round( topLeft.x - botRight.x, 4 ), ns.round( topLeft.y, 4 ), ns.round( topLeft.x, 4 ),
@@ -85,15 +91,11 @@ function ns.DragonsTreadLightlyCoords( coord, zoneO, zoneD )
 	-- coord is 00000000 (xx.xx,yy.yy) format. Assumed good, no negatives
 	-- Returns 00000000, 0 <= x <= 0.9999, 0 <= y <= 0.9999
 
---if zoneO == 207 or zoneO == 948 then print("coord="..coord.." O="..zoneO.." D="..zoneD) end
-
 	local x, y, instance, data = floor( coord / 10000 ) / 10000, ( coord % 10000 ) / 10000;
 	if zoneO == zoneD then return coord, x, y end
 
 	DragonsTreadLightlyFill( zoneO )
 	DragonsTreadLightlyFill( zoneD )
-
---if zoneO == 207 or zoneO == 948 then print("O and D setup as necessary") end
 
     if zoneO == 947 or zoneD == 947 then
 	
@@ -101,50 +103,33 @@ function ns.DragonsTreadLightlyCoords( coord, zoneO, zoneD )
 				( zoneD ~= 947 and not ns.DragonsTreadLightly[ tostring( zoneD ) ] ) then return nil, nil, nil end	
 		instance = ( zoneO == 947 ) and ns.DragonsTreadLightly[ tostring( zoneD ) ].instance or
 														ns.DragonsTreadLightly[ tostring( zoneO ) ].instance
---if zoneO == 207 or zoneO == 948 then print("I="..instance) end
-
 		if not ns.DragonsTreadLightly.azeroth[ instance ] then return nil, nil, nil end
 		if zoneO == 947 then
---if zoneO == 207 or zoneO == 948 then print("O==947 using DTLA for I="..instance) end
 			data = ns.DragonsTreadLightly.azeroth[ instance ]
 		else
---if zoneO == 207 or zoneO == 948 then print("O~=947 using DTL for O="..zoneO) end
 			data = ns.DragonsTreadLightly[ tostring( zoneO ) ]
 		end
 		if not data then return nil, nil, nil end
 		x, y = data[ 3 ] - data[ 1 ] * x, data[ 4 ] - data[ 2 ] * y
---if zoneO == 207 or zoneO == 948 then print("x="..x.." y="..y) end
 		if zoneO == 947 then
---if zoneO == 207 or zoneO == 948 then print("O==947 using DTLA for D="..zoneD) end
 			data = ns.DragonsTreadLightly[ tostring( zoneD ) ]
 		else
---if zoneO == 207 or zoneO == 948 then print("O~=947 using DTLA for I="..instance) end
 			data = ns.DragonsTreadLightly.azeroth[ instance ]
 		end
 		if not data then return nil, nil, nil end
 		x, y = ( data[ 3 ] - x ) / data[ 1 ], ( data[ 4 ] - y ) / data[ 2 ]
---if zoneO == 207 or zoneO == 948 then print("Final x="..x.." y="..y) end
 	elseif ns.DragonsTreadLightly.special[ zoneO ] and ns.DragonsTreadLightly.special[ zoneO ][ 1 ] == zoneD then
---print("Special for O[D] - "..zoneO.."["..zoneD.."]")
 		x = ( 1 - x ) * ns.DragonsTreadLightly.special[ zoneO ][ 2 ] + x * ns.DragonsTreadLightly.special[ zoneO ][ 3 ]
 		y = ( 1 - y ) * ns.DragonsTreadLightly.special[ zoneO ][ 4 ] + y * ns.DragonsTreadLightly.special[ zoneO ][ 5 ]
 	elseif not ns.DragonsTreadLightly[ tostring( zoneO ) ] or not ns.DragonsTreadLightly[ tostring( zoneD ) ] then
---		if not ns.DragonsTreadLightly[ tostring( zoneO ) ] then 
---			print("No DTL setup for O="..zoneO)
---		else
---			print("No DTL setup for D="..zoneD)
---		end
 		return nil, nil, nil
 	else
---if zoneO == 207 or zoneO == 948 then print("Instance conv not needed") end
 		data = ns.DragonsTreadLightly[ tostring( zoneO ) ]		
 		if not data then return nil, nil, nil end
 		x, y = data[ 3 ] - data[ 1 ] * x, data[ 4 ] - data[ 2 ] * y
---if zoneO == 207 or zoneO == 948 then print("x="..x.." y="..y) end
 		data = ns.DragonsTreadLightly[ tostring( zoneD ) ]		
 		if not data then return nil, nil, nil end
 		x, y = ( data[ 3 ] - x ) / data[ 1 ], ( data[ 4 ] - y ) / data[ 2 ]
---if zoneO == 207 or zoneO == 948 then print("Final x="..x.." y="..y) end
 	end
 	if x < 0 or x >= 1 or y < 0 or y >= 1 then return nil, nil, nil end
 	return floor( x * 10000 + 0.5 ) * 10000 + floor( y * 10000 + 0.5 ), x, y
@@ -173,12 +158,14 @@ do	-- Fill the lookup tables
 		ns.DragonsTreadLightly.azeroth[0] = { 58500, 39000, 47500, 16500 } -- Eastern Kingdom zones
 		ns.DragonsTreadLightly.azeroth[1] = { 58500, 39000, 10000, 19700 } -- Kalimdor zones
 		ns.DragonsTreadLightly.azeroth[571] = { 54000, 36000, 28800, 11200 } -- Northrend zones
-		ns.DragonsTreadLightly.azeroth[646] = { 52500, 35000, 26900, 17950 } -- Deepholm
-		ns.DragonsTreadLightly.azeroth[870] = { 52500, 35000, 28250, 30500 } -- Pandaria zones
+		ns.DragonsTreadLightly.azeroth[646] = { 52500, 35000, 26970, 17950 } -- Deepholm
+--		ns.DragonsTreadLightly.azeroth[870] = { 52500, 35000, 28250, 30500 } -- Pandaria zones v1.00 Visual
+		ns.DragonsTreadLightly.azeroth[870] = { 53101, 35407, 28648, 30726 } -- Pandaria zones v1.01 Calculated
    else
 		ns.DragonsTreadLightly.azeroth[0] = { 76153.14, 50748.62, 65008.24, 23827.51 }
 		ns.DragonsTreadLightly.azeroth[1] = { 77621.12, 51854.98, 12444.4, 28030.61 }
 		ns.DragonsTreadLightly.azeroth[571] = { 71773.64, 50054.05, 36205.94, 12366.81 }
+		ns.DragonsTreadLightly.azeroth[646] = { 52500, 35000, 24820, 17870 } -- Deepholm
 		ns.DragonsTreadLightly.azeroth[870] = { 67710.54, 45118.08, 33565.89, 38020.67 }
 		ns.DragonsTreadLightly.azeroth[1220] = { 82758.64, 55151.28, 52943.46, 24484.72 }
 		ns.DragonsTreadLightly.azeroth[1642] = { 77933.3, 51988.91, 44262.36, 32835.1 }
@@ -188,9 +175,9 @@ do	-- Fill the lookup tables
 		ns.DragonsTreadLightly.azeroth[2601] = { 67929.29, 49267.42, 18325.63, 42233.06 }
 	end
 	
-	-- Special Placements. Primarily to put Khaz Algar zones onto the Khaz Algar map
+	-- Special Placements. Force a map's pins to appear on another map even though it's not a parent
 	-- With the exception of the Isle of Dorn you'd not want Khaz Algar zones pins to ripplw up to the Azeroth map
-	
+	-- Will need to be redesigned if either of the two maps gets altered between expansions
 	ns.DragonsTreadLightly.special = {} -- L R T B
 	ns.DragonsTreadLightly.special[ 207 ] = { 948, 0.372, 0.65, 0.175, 0.395 } -- Deepholm to The Maelstrom
 	ns.DragonsTreadLightly.special[ 2214 ] = { 2274, 0.363, 0.74, 0.42, 0.76 } -- the Ringing Deeps to Khaz Algar

@@ -226,7 +226,7 @@ U1RegisterAddon("LNui", {
     callback = function(cfg, v, loading)
         load(cfg, v, loading, nil, nil, cfg.text)
     end,
-    tip = LOCALE_zhCN and "说明`集合石进组后提示你加入的是什么副本&活动。" or "说明`集合石進組後提示妳加入的是什麽副本&活動。",
+    tip = LOCALE_zhCN and "说明`集合石进组后提示你加入的是什么副本&活动，输入 /lfgia move，拖动你想要的位置。" or "说明`集合石進組後提示妳加入的是什麽副本&活動，輸入 /lfgia move，拖動你想要的位置。",
 },
 
 

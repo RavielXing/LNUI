@@ -3,7 +3,7 @@
 
                                        Midsummer Fire Festival
 
-                                       v3.03 - 25th June 2025
+                                       v3.06 - 28th June 2025
                                 Copyright (C) Taraezor / Chris Birch
                                          All Rights Reserved
 
@@ -164,15 +164,15 @@ do
 			if ns.mapID ~= 947 or ( ns.db.showAzeroth == true and pin.noAzeroth == nil ) then
 				if pin and ns.PassAllChecks( pin ) and 
 						( pin.alwaysShow or ns.ShowAchievements( pin ) or ns.ShowQuests( pin ) or ns.ShowAnyway( pin) ) then
-					if pin.wardenKeeper then
+					if pin.wardenKeeper or pin.festival or pin.light then
 						hash = ( ns.db.iconHonor <= 10 ) and ns.db.iconHonor or ( ns.db.iconHonor + 20 )
 						return coord, nil, ns.textures[ hash ],
 								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
-					elseif pin.extinguish then
+					elseif pin.extinguish or pin.flicker then
 						hash = ( ns.db.iconDesecrate <= 10 ) and ns.db.iconDesecrate or ( ns.db.iconDesecrate + 30 )
 						return coord, nil, ns.textures[ hash ],
 								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
-					elseif pin.king then
+					elseif pin.king or pin.wild then
 						hash = ( ns.db.iconThief <= 10 ) and ns.db.iconThief or ( ns.db.iconThief + 10 )
 						return coord, nil, ns.textures[ hash ],
 								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
@@ -184,6 +184,7 @@ do
 						return coord, nil, ns.textures[ hash ],
 								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
 					elseif pin.flame2 then
+						-- Note this will blink for Vanilla. The only one
 						hash = randomExcept( 11, 14, ns.db.iconHonor ) + 20
 						return coord, nil, ns.textures[ hash ],
 								ns.db.iconScale * ns.scaling[ hash ] * ns.pinSizeVersionFudge, ns.db.iconAlpha
@@ -230,21 +231,22 @@ ns.options = {
 			inline = true,
 			args = {
 				iconHonor = {
-					type = "range", name = ns.L[ "向火焰致敬" ],
+					type = "range", name = ( ns.version > 40000 ) and ns.L[ "向火焰致敬" ] 
+																	or ns.L[ "Capital City Bonfires / NPCs" ],
 					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Blue" ] .."\n12 = " ..ns.L[ "Symbol" ]
 						.." - " ..ns.L[ "Green" ] .."\n13 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Magenta" ] .."\n14 = "
 						..ns.L[ "Symbol" ] .." - " ..ns.L[ "Orange" ],
 					min = 1, max = 14, step = 1, arg = "iconHonor", order = 21,
 				},
 				iconDesecrate = {
-					type = "range", name = ns.L[ "亵渎/灭火" ],
+					type = "range", name = ( ns.version > 40000 ) and ns.L[ "亵渎/灭火" ] or ns.L[ "Flickering Flames" ],
 					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Fire" ] .." - " ..ns.L[ "Arcane" ] .."\n12 = " ..ns.L[ "Fire" ]
 						.." - " ..ns.L[ "Blood" ] .."\n13 = " ..ns.L[ "Fire" ] .." - " ..ns.L[ "Fel" ] .."\n14 = "
 						..ns.L[ "Fire" ] .." - " ..ns.L[ "Frost" ],
 					min = 1, max = 14, step = 1, arg = "iconDesecrate", order = 22,
 				},
 				iconThief = {
-					type = "range", name = ns.L[ "Thief's Reward" ],
+					type = "range", name = ( ns.version > 40000 ) and ns.L[ "Thief's Reward" ] or ns.L[ "Wild Fires" ],
 					desc = ns.iconStandard .."\n11 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Blue" ] .."\n12 = " ..ns.L[ "Symbol" ]
 						.." - " ..ns.L[ "Cyan" ] .."\n13 = " ..ns.L[ "Symbol" ] .." - " ..ns.L[ "Gold" ] .."\n14 = "
 						..ns.L[ "Symbol" ] .." - " ..ns.L[ "Green" ]  .."\n15 = " ..ns.L[ "Symbol" ] .." - "

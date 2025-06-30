@@ -856,6 +856,7 @@ function EventAlert_LoadSpellArray()
 		[33206] = {["enable"] = true,},
 		[32182] = {["enable"] = true,},
 		[98007] = {["enable"] = true,},
+		[466904] = {["enable"] = true,},
 		[1022] = {["enable"] = true,self=false},
 		[6940] = {["enable"] = true,self=false},
 		[47788] = {["enable"] = true,self=false},

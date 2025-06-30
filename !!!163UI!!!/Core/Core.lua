@@ -822,6 +822,7 @@ U1STAFFDY={
     ["感到幸福-凤凰之神"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9感到幸福|r|c00fffc01★|r",
     ["闪耀波丽露-冰霜之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|c00fffc01★|r",
     ["抖音丶玄灵沐-无尽之海"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|c00fffc01★|r", ["玄灵沐沐-无尽之海"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|c00fffc01★|r",
+    ["冬瓜骑士-轻风之语"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9冬瓜仔|r|c00fffc01★|r",
 }
 
 --B站主播名单

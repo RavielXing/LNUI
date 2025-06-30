@@ -1,3 +1,7 @@
+----------------------------------------------
+--	The codes are based on ElvUI	    --
+----------------------------------------------
+
 local AFKS = CreateFrame("Frame")
 
 local wowVersion
@@ -10,6 +14,8 @@ elseif WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC then
 	wowVersion = "wrath" -- CN only
 elseif WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC then
 	wowVersion = "cata"
+elseif WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC then
+	wowVersion = "mop"
 elseif WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
 	wowVersion = "retail"
 end
@@ -54,17 +60,17 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 --Retail only API
 local GetAtlasInfo
-local GetSpecializationInfo
-local GetSpecialization
 local PetBattles_IsInBattle
 local IsRecipeRepeating
 local GetStreamInfo
 local GetClubInfo
 local GetGlidingInfo
 
---Retail and Cata API
+--Retail and Cata MoP API
 local GetNumDayEvents
 local GetDayEvent
+local GetSpecializationInfo
+local GetSpecialization
 
 --Cata and Wrath API
 local GetNumTalentTabs
@@ -85,6 +91,11 @@ if wowVersion == "cata" then
 	GetTalentTabInfo = _G.GetTalentTabInfo
 end
 
+if wowVersion == "mop" then
+	GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+	GetSpecialization = C_SpecializationInfo.GetSpecialization
+end
+
 if wowVersion == "retail" then
 	GetAtlasInfo = _G.C_Texture.GetAtlasInfo
 	GetSpecializationInfo = _G.GetSpecializationInfo
@@ -100,6 +111,13 @@ else
 	GetGameModeDisplayInfoByRecordID = _G.C_GameRules.GetGameModeDisplayInfoByRecordID
 end
 
+--WoW Functions / Frames
+--[[
+local ChatHistory_GetAccessID = _G.ChatHistory_GetAccessID
+local Chat_GetChatCategory = _G.Chat_GetChatCategory
+local ChatFrame_GetMobileEmbeddedTexture = _G.ChatFrame_GetMobileEmbeddedTexture
+local PVEFrame_ToggleFrame = PVEFrame_ToggleFrame
+]]
 local UIParent = _G.UIParent
 
 local ignoreKeys = {
@@ -131,6 +149,7 @@ end
 local public_channels = {
 	["retail"] = {26, 42},
 	["cata"] = {23, 25, 26},
+	["mop"] = {23, 25, 26},
 	["classic"] = {23, 24, 25},
 }
 
@@ -207,6 +226,11 @@ function AFKS:OnEvent(event, ...)
 	if self.isHardcore then
 		return
 	end
+	--[[
+	if UnitInParty("player") or UnitInRaid("player") or (wowVersion == "retail" and PetBattles_IsInBattle()) then
+		return
+	end
+	]]
 
 	if not self.options.group and (IsInGroup() or (wowVersion == "retail" and PetBattles_IsInBattle())) then
 		return
@@ -350,11 +374,47 @@ local function GetCommunityName(clubId, streamId)
 	return communityName
 end
 
+--[[
+local function GetBNFriendColor(name, id, useBTag)
+	local _, _, battleTag, _, _, bnetIDGameAccount = BNGetFriendInfoByID(id)
+	local TAG = useBTag and battleTag and strmatch(battleTag,"([^#]+)")
+	local Class
+
+	if not bnetIDGameAccount then --dont know how this is possible
+		local firstToonClass = getFirstToonClassColor(id)
+		if firstToonClass then
+			Class = firstToonClass
+		else
+			return TAG or name
+		end
+	end
+
+	if not Class then
+		_, _, _, _, _, _, _, Class = BNGetGameAccountInfo(bnetIDGameAccount)
+	end
+
+	if Class and Class ~= "" then --other non-english locales require this
+		for k,v in pairs(LOCALIZED_CLASS_NAMES_MALE) do if Class == v then Class = k;break end end
+		for k,v in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do if Class == v then Class = k;break end end
+	end
+
+	local CLASS = Class and Class ~= "" and gsub(strupper(Class),"%s","")
+	local COLOR = CLASS and classcolors[CLASS]
+
+	return (COLOR and format("|c%s%s|r", COLOR.colorStr, TAG or name)) or TAG or name
+end
+]]
+
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
 	local coloredName = GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14);
 	local type = strsub(event, 10)
 	local info = _G.ChatTypeInfo[type]
 
+--[[
+	if(event == "CHAT_MSG_BN_WHISPER") then
+		coloredName = GetBNFriendColor(arg2, arg13)
+	end
+]]
 	arg1 = RemoveExtraSpaces(arg1)
 
 	local chatGroup = _G.Chat_GetChatCategory(type)
@@ -866,60 +926,66 @@ local function SetSpecIcon()
 			else
 				AFKS.AFKMode.bottom.specicon:Hide()
 			end
-		else
-			if wowVersion == "cata" then
-				local talent_points = {}
-				local spent = 0
-				local specicon
-
-				for i=1, GetNumTalentTabs() do
-					talent_points[i] = {}
-					talent_points[i]["icon"] = select(4, GetTalentTabInfo(i))
-					talent_points[i]["spent"] = select(5, GetTalentTabInfo(i))
-				end
-				for k, v in pairs(talent_points) do
-					if k == 1 then
-						spent = v["spent"]
-						specicon = v["icon"]
-					else
-						if v["spent"] > spent then
-							specicon = v["icon"]
-							spent = v["spent"]
-						end
-					end
-				end
-				if specicon then
-					AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
-					AFKS.AFKMode.bottom.specicon:Show()
-				else
-					AFKS.AFKMode.bottom.specicon:Hide()
-				end
+		elseif wowVersion == "mop" then
+			local specicon = select(4, GetSpecializationInfo(GetSpecialization()))
+			if specicon then
+				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
+				AFKS.AFKMode.bottom.specicon:Show()
 			else
-				local primaryTalent
-				local talent_tree = {}
+				AFKS.AFKMode.bottom.specicon:Hide()
+			end
+		elseif wowVersion == "cata" then
+			local talent_points = {}
+			local spent = 0
+			local specicon
 
-				for i=1, GetNumTalentTabs() do
-					talent_tree[i] = select(3, GetTalentTabInfo(i))
-				end
-				for k, v in pairs(talent_tree) do
-					if k > 1 and v > talent_tree[k-1] then
-						primaryTalent = k
-					else
-						primaryTalent = 1
+			for i=1, GetNumTalentTabs() do
+				talent_points[i] = {}
+				talent_points[i]["icon"] = select(4, GetTalentTabInfo(i))
+				talent_points[i]["spent"] = select(5, GetTalentTabInfo(i))
+			end
+			for k, v in pairs(talent_points) do
+				if k == 1 then
+					spent = v["spent"]
+					specicon = v["icon"]
+				else
+					if v["spent"] > spent then
+						specicon = v["icon"]
+						spent = v["spent"]
 					end
 				end
-				if primaryTalent == 1 and talent_tree[1] == 0 then
-					AFKS.AFKMode.bottom.specicon:Hide()
-					return
-				end
+			end
+			if specicon then
+				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
+				AFKS.AFKMode.bottom.specicon:Show()
+			else
+				AFKS.AFKMode.bottom.specicon:Hide()
+			end
+		else
+			local primaryTalent
+			local talent_tree = {}
 
-				local specicon = select(2, GetTalentTabInfo(primaryTalent))
-				if specicon then
-					AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
-					AFKS.AFKMode.bottom.specicon:Show()
+			for i=1, GetNumTalentTabs() do
+				talent_tree[i] = select(3, GetTalentTabInfo(i))
+			end
+			for k, v in pairs(talent_tree) do
+				if k > 1 and v > talent_tree[k-1] then
+					primaryTalent = k
 				else
-					AFKS.AFKMode.bottom.specicon:Hide()
+					primaryTalent = 1
 				end
+			end
+			if primaryTalent == 1 and talent_tree[1] == 0 then
+				AFKS.AFKMode.bottom.specicon:Hide()
+				return
+			end
+
+			local specicon = select(2, GetTalentTabInfo(primaryTalent))
+			if specicon then
+				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
+				AFKS.AFKMode.bottom.specicon:Show()
+			else
+				AFKS.AFKMode.bottom.specicon:Hide()
 			end
 		end
 	else
@@ -999,7 +1065,7 @@ local function GetWoWLogo()
 	local expansion
 	if wowVersion == "retail" then
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel())
-	elseif wowVersion == "wrath" or wowVersion == "cata" then
+	elseif wowVersion == "wrath" or wowVersion == "cata" or wowVersion == "mop" then
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel(), _G.LE_RELEASE_TYPE_CLASSIC)
 	else
 		local gameModeRecordID = GetCurrentGameModeRecordID()
@@ -1161,7 +1227,7 @@ function AFKS:Init()
 		-- self.AFKMode.bottom.leftendtex:SetTexture("Interface/BUTTONS/WHITE8X8")
 	end
 
-	if wowVersion == "retail" or wowVersion == "cata" then
+	if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
 		self.AFKMode.bottom.schedule = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 		FontTemplate(self.AFKMode.bottom.schedule, 20, "OUTLINE")
 		self.AFKMode.bottom.schedule:SetPoint("BOTTOMLEFT", self.AFKMode.bottom.logo, "BOTTOMRIGHT", 200, 0)
@@ -1311,7 +1377,7 @@ function AFKS:UpdateTimer()
 
 	if date("%H") == "23" and date("%M") == "59" and tonumber(date("%S")) >= 55 then
 		SetDate(date("%a"), tonumber(date("%w")))
-		if wowVersion == "retail" or wowVersion == "cata" then
+		if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
 			GetCalendarSchedule(tonumber(date("%d")), tonumber(date("%H")))
 		end
 	end
@@ -1374,7 +1440,7 @@ function AFKS:SetAFK(status)
 			SetSpecPanel()
 		end
 
-		if wowVersion == "retail" or wowVersion == "cata" then
+		if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
 			GetCalendarSchedule(tonumber(date("%d")), tonumber(date("%H")))
 		end
 
@@ -1432,6 +1498,13 @@ function AFKS:SetAFK(status)
 		self.AFKMode.exitbutton:Hide()
 		self.AFKMode.chat:UnregisterAllEvents()
 		self.AFKMode.chat:Clear()
+
+		--[[
+		if wowVersion == "retail" and PVEFrame:IsShown() then --odd bug, frame is blank
+			PVEFrame_ToggleFrame()
+			PVEFrame_ToggleFrame()
+		end
+		]]
 
 		self.isAFK = false
 		self.isCinematic = false
