@@ -1,0 +1,30 @@
+## Interface: 110107, 110105
+## Title:|cff19CCF9[LNui][界面]|r Mount Collection Log
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑收集日志
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎收集日誌
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\MCL\mcl-logo-32
+## Dependencies: !!!Libs
+## DefaultState: Disabled
+## Notes: A tool used to log collected mounts in a similiar way to Simple Armory.
+## Notes-zhTW: 一個用於記錄坐騎收集的工具，類似於Simple Armory。
+## Version: 2.6.0
+## LoadWith: Blizzard_Collections
+## SavedVariables: MCL_DB, MOUNTLIST, MCL_PINNED, MCL_SETTINGS
+## Author: Discord: Cam#7332
+## Description: A tool used to log collected mounts in a similiar way to Simple Armory.
+## Description-zhTW: 一個用於記錄坐騎收集的工具，類似於Simple Armory。
+## AddonCompartmentFunc: MCL_OnAddonCompartmentClick
+
+libs\load_libs.xml
+locales\MCL_enUS.lua
+locales\MCL_zhCN.lua
+locales\MCL_zhTW.lua
+locales.lua
+button.xml
+frame.xml
+data.lua
+functions.lua
+frames.lua
+main.lua
+Core.lua

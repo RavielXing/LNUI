@@ -6,8 +6,8 @@
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
 ## Dependencies: !!!Libs
 ## Author: warbaby(爱不易), 雪白的黑牛
-## SavedVariables: SimulationcraftAbyUIDB, VC_DB, LFGInviteAnnouncerDB
-## Version: v20250625
+## SavedVariables: SimulationcraftAbyUIDB, VC_DB, LFGInviteAnnouncerDB, SimpleStatsDB
+## Version: v20250703
 
 163UI_Plugins.lua
 BattleField.lua

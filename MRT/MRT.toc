@@ -9,9 +9,8 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5160
+## Version: 5190
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
-
 core.lua
 Functions.lua
 embeds.xml

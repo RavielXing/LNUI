@@ -597,10 +597,9 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 			trackingSystem = RSConstants.TRACKING_SYSTEM.VIGNETTE
 		end
 		if (preFoundAlerts[entityID]) then
-				--RSLogger:PrintDebugMessage(string.format("prefound existente para [%s] con sistema [%s] y nuevamente con sistema [%s] .", entityID, preFoundAlerts[entityID].trackingSystem, trackingSystem))
-			-- Avoid multiple alerts for the Treasure Goblin
-			if (preFoundAlerts[entityID].trackingSystem ~= trackingSystem or RSUtils.Contains(RSConstants.FIX_MULTIPLE_ALERTS, entityID)) then
-				--RSLogger:PrintDebugMessage(string.format("Ignorada alerta de [%s] por haberse detectado con otro sistema en menos de 5 segundos.", entityID))
+			--RSLogger:PrintDebugMessage(string.format("prefound existente para [%s] con sistema [%s] y nuevamente con sistema [%s] .", entityID, preFoundAlerts[entityID].trackingSystem, trackingSystem))
+			if (preFoundAlerts[entityID].trackingSystem ~= trackingSystem) then
+				RSLogger:PrintDebugMessage(string.format("Ignorada alerta de [%s] por haberse detectado con otro sistema en menos de 5 segundos.", entityID))
 				return
 			end
 		else
@@ -664,7 +663,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 			end)
 		end
 		if (not PREFOUND_TIMER) then
-			PREFOUND_TIMER = C_Timer.NewTimer(RSConstants.PREFOUND_TIMER, function()
+			PREFOUND_TIMER = C_Timer.NewTicker(RSConstants.PREFOUND_TIMER, function()
 				for entityID, info in pairs(preFoundAlerts) do
 					if (info.expireTime < time()) then
 						preFoundAlerts[entityID] = nil

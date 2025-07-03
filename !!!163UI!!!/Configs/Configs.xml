@@ -86,6 +86,7 @@
     <Include file="..\..\BtWQuests\CfgBtWQuests.lua"/>
     <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
+    <Include file="..\..\MCL\CfgMCL.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

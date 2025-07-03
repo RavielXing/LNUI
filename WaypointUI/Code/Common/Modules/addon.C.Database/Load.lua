@@ -20,8 +20,13 @@ function NS:Load()
 		NS.Script:Load()
 	end
 
+	local function Submodules()
+		NS.Migration:Load()
+	end
+
 	--------------------------------
 
 	Variables()
 	Modules()
+	C_Timer.After(.1, Submodules)
 end

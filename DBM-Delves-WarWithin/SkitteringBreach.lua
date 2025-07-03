@@ -128,7 +128,7 @@ function mod:ENCOUNTER_START(eID)
 	elseif eID == 2948 then--Cave Giant Boss
 		DBM:AddMsg("Boss alerts/timers not yet implemented for Cave Giant Boss")
 	elseif eID == 2949 then--Faceless One (also Nerl'athekk the Skulking but a variant)
-		-- DBM:AddMsg("Boss timers not fully implemented for Faceless One")
+		DBM:AddMsg("Boss timers not fully implemented for Faceless One")
 		timerDarkriftSmashCD:Start(4.9)
 		timerShadowDrainCD:Start(13.3)
 	end
