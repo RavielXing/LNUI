@@ -737,7 +737,7 @@ MCLcore.mountList[13] = {
 }
 MCLcore.mountList[14] = {
 	name = "WorldEvents",
-	categories = {	
+	categories = {
 		Achievement = {
 			name = "Achievement",
 			mounts = {44177},
@@ -781,6 +781,11 @@ MCLcore.mountList[14] = {
 		Lunar = {
 			name = "Lunar Festival",
 			mounts = {232901},
+			mountID = {}
+		},
+		lnuizuoqi = {
+			name = "lnuizuoqi",
+			mounts = {13335, 32768, 35513, 30480, 32458, 44151, 43952, 43953, 44083, 45693, 49636, 50818, 63040, 63043, 68823, 68824, 63041, 69224, 71665, 77067, 77069, 78919, 87777, 93666, 95059, 104253, 116660, 123890, 142236, 137575, 137574, 143643, 152789, 152816, 159842, 159921, 160829, 168826, 166518,166705, 174872, 181819, 186638, 186642, 186656, 190768},
 			mountID = {}
 		}
 	}

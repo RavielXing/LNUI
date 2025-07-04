@@ -2,6 +2,7 @@ local MCL, core = ...
 local AceLocale = LibStub("AceLocale-3.0")
 local L = AceLocale:NewLocale("MCL", "zhCN")
 if L then
+    L["lnuizuoqi"] = "收集者的悬赏"
     L["Achievement"] = "成就"
     L["Adventures"] = "冒险"
     L["Ahead of the Curve"] = "引领潮流"

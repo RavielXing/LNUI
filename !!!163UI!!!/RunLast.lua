@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20250601" and now <= "20250604" then
+        if now >= "20250703" and now <= "20250706" then
             local greetings = {
-                {"即日起。"}, {"即日起."}, {"即日起。"}, {"即日起。"}
+                {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20250601 + 1
+                local day = tonumber(now) - 20250703 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

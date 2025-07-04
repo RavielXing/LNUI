@@ -2,6 +2,7 @@ local MCL, core = ...
 local AceLocale = LibStub("AceLocale-3.0")
 local L = AceLocale:NewLocale("MCL", "enUS", true)  -- 'true' makes this the default locale
 if L then
+    L["lnuizuoqi"] = "The bounty of the collector"
     L["Achievement"] = "Achievement"
     L["Adventures"] = "Adventures"
     L["Ahead of the Curve"] = "Ahead of the Curve"

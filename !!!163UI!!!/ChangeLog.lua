@@ -8,19 +8,22 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年7月3日更新内容][334版]：|r
-1.坐骑收集日志(MCL)新增
+|cff19CCF9[2025年7月4更新内容][335版]：|r
+1.坐骑收集日志(MCL)，独家加入【世界事件-收集者的悬赏，提升5%概率坐骑】
 2.控制技能提示(BigDebuffs)升级到50
 3.任务指示线(WaypointUI)升级到0.0.1 (Beta 7.0.1)
 4.团长工具(MRT)升级到5190
 5.稀有精英探测(RareScanner)升级到11.1.7.3
-6.装备比较评分(Pawn)升级到2.11.0
+6.装备比较评分(Pawn)升级到2.11.1
 7.DBM五人副本模块(DBM-Dungeons)升级到200
 8.游戏界面移动(BlizzMove)升级到3.6.21
 9.老农小功能集(LNui)升级到20250703
 10.地图标记(HandyNotes)升级到1.6.25
+11.背包物品同步(Syndicator)升级到210
+12.多米诺动作条(Dominos)升级到11.1.6
+13.AFK屏保(AFKS)升级到1.10.1
 
-|cff19CCF9[2025年6月29日更新内容][333版]：|r
+|cff19CCF9[2025年6月29日更新内容][333、5版]：|r
 1.最后一批粉丝榜新增完毕，自此绝版
 2.稀有精英探测(RareScanner)升级到11.1.7.2
 3.仲夏火焰节(HandyNotes_MidsummerFireFestival)升级到3.06

@@ -5,7 +5,6 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MCL\mcl-logo-32
 ## Dependencies: !!!Libs
-## DefaultState: Disabled
 ## Notes: A tool used to log collected mounts in a similiar way to Simple Armory.
 ## Notes-zhTW: 一個用於記錄坐騎收集的工具，類似於Simple Armory。
 ## Version: 2.6.0
