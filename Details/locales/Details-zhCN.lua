@@ -377,9 +377,9 @@ L["STRING_MISS"] = "未击中"
 L["STRING_MODE_ALL"] = "全部"
 L["STRING_MODE_GROUP"] = "标准"
 L["STRING_MODE_OPENFORGE"] = "法术清单"
-L["STRING_MODE_PLUGINS"] = "外挂套件"
-L["STRING_MODE_RAID"] = "外挂套件: 团队"
-L["STRING_MODE_SELF"] = "外挂套件: 单人"
+L["STRING_MODE_PLUGINS"] = "插件模块"
+L["STRING_MODE_RAID"] = "插件模块: 团队"
+L["STRING_MODE_SELF"] = "插件模块: 单人"
 L["STRING_MORE_INFO"] = "查看右方区块获得更多资讯。"
 L["STRING_MULTISTRIKE"] = "双击"
 L["STRING_MULTISTRIKE_HITS"] = "双击命中"
@@ -442,12 +442,12 @@ L["STRING_OPTIONS_ATTRIBUTE_TEXT"] = "标题文字设定"
 L["STRING_OPTIONS_ATTRIBUTE_TEXT_DESC"] = "这些选项控制窗口的标题文字。"
 L["STRING_OPTIONS_AUTO_SWITCH"] = "所有角色职责 |cFFFFAA00(战斗中)|r"
 L["STRING_OPTIONS_AUTO_SWITCH_COMBAT"] = "|cFFFFAA00(战斗中)|r"
-L["STRING_OPTIONS_AUTO_SWITCH_DAMAGER_DESC"] = "在伤害输出的专精时，此窗口会显示所选的内容或外挂套件。"
-L["STRING_OPTIONS_AUTO_SWITCH_DESC"] = [=[进入战斗时，此窗口会显示所选的内容或外挂套件。
+L["STRING_OPTIONS_AUTO_SWITCH_DAMAGER_DESC"] = "在伤害输出的专精时，此窗口会显示所选的内容或插件模块。"
+L["STRING_OPTIONS_AUTO_SWITCH_DESC"] = [=[进入战斗时，此窗口会显示所选的内容或插件模块。
 
 |cFFFFFF00重要|r: 每种角色职责各别选择的内容会取代在这裡选择的内容。]=]
-L["STRING_OPTIONS_AUTO_SWITCH_HEALER_DESC"] = "在治疗者的专精时，此窗口会显示所选的内容或外挂套件。"
-L["STRING_OPTIONS_AUTO_SWITCH_TANK_DESC"] = "在坦克的专精时，此窗口会显示所选的内容或外挂套件。"
+L["STRING_OPTIONS_AUTO_SWITCH_HEALER_DESC"] = "在治疗者的专精时，此窗口会显示所选的内容或插件模块。"
+L["STRING_OPTIONS_AUTO_SWITCH_TANK_DESC"] = "在坦克的专精时，此窗口会显示所选的内容或插件模块。"
 L["STRING_OPTIONS_AUTO_SWITCH_WIPE"] = "灭团后"
 L["STRING_OPTIONS_AUTO_SWITCH_WIPE_DESC"] = "团队首领战灭团或击败后，此窗口会自动显示该内容。"
 L["STRING_OPTIONS_AVATAR"] = "选择头像"
@@ -581,7 +581,7 @@ L["STRING_OPTIONS_CHART_IMPORT"] = "导入"
 L["STRING_OPTIONS_CHART_IMPORTERROR"] = "无效的导入字串。"
 L["STRING_OPTIONS_CHART_NAME"] = "名称"
 L["STRING_OPTIONS_CHART_NAMEERROR"] = "无效的名称。"
-L["STRING_OPTIONS_CHART_PLUGINWARNING"] = "安装 Chart Viewer 外挂套件来显示自订图表"
+L["STRING_OPTIONS_CHART_PLUGINWARNING"] = "安装 Chart Viewer 插件模块来显示自订图表"
 L["STRING_OPTIONS_CHART_REMOVE"] = "移除"
 L["STRING_OPTIONS_CHART_SAVE"] = "储存"
 L["STRING_OPTIONS_CHART_VERSION"] = "版本"
@@ -816,7 +816,7 @@ L["STRING_OPTIONS_MENU_ATTRIBUTE_TEXTSIZE_DESC"] = "调整属性文字的大小�
 L["STRING_OPTIONS_MENU_ATTRIBUTESETTINGS_ANCHOR"] = "设定:"
 L["STRING_OPTIONS_MENU_AUTOHIDE_DESC"] = "滑鼠移出窗口时自动隐藏按钮，当滑鼠再次指向窗口、与之互动时则显示按钮。"
 L["STRING_OPTIONS_MENU_AUTOHIDE_LEFT"] = "自动隐藏按钮"
-L["STRING_OPTIONS_MENU_BUTTONSSIZE_DESC"] = "选择按钮大小，同时也会调整由外挂套件所加入的按钮。"
+L["STRING_OPTIONS_MENU_BUTTONSSIZE_DESC"] = "选择按钮大小，同时也会调整由插件模块所加入的按钮。"
 L["STRING_OPTIONS_MENU_FONT_FACE"] = "选单文字字体"
 L["STRING_OPTIONS_MENU_FONT_FACE_DESC"] = "修改所有选单使用的字体。"
 L["STRING_OPTIONS_MENU_FONT_SIZE"] = "选单文字大小"
@@ -925,15 +925,15 @@ L["STRING_OPTIONS_PERFORMANCE1_DESC"] = "这些选项能够帮忙节省一些 CP
 L["STRING_OPTIONS_PERFORMANCECAPTURES"] = "资料收集器"
 L["STRING_OPTIONS_PERFORMANCECAPTURES_DESC"] = "这些是分析和收集战斗资料的相关选项。"
 L["STRING_OPTIONS_PERFORMANCEPROFILES_ANCHOR"] = "效能分析:"
-L["STRING_OPTIONS_PICONS_DIRECTION"] = "外挂套件附加到右侧"
-L["STRING_OPTIONS_PICONS_DIRECTION_DESC"] = "勾选时，外挂套件的按钮会显示在选单按钮的右方。"
-L["STRING_OPTIONS_PLUGINS"] = "外挂套件"
+L["STRING_OPTIONS_PICONS_DIRECTION"] = "插件模块附加到右侧"
+L["STRING_OPTIONS_PICONS_DIRECTION_DESC"] = "勾选时，插件模块的按钮会显示在选单按钮的右方。"
+L["STRING_OPTIONS_PLUGINS"] = "插件模块"
 L["STRING_OPTIONS_PLUGINS_AUTHOR"] = "作者"
 L["STRING_OPTIONS_PLUGINS_NAME"] = "名称"
 L["STRING_OPTIONS_PLUGINS_OPTIONS"] = "选项"
-L["STRING_OPTIONS_PLUGINS_RAID_ANCHOR"] = "团队外挂套件"
-L["STRING_OPTIONS_PLUGINS_SOLO_ANCHOR"] = "单人外挂套件"
-L["STRING_OPTIONS_PLUGINS_TOOLBAR_ANCHOR"] = "标题列外挂套件"
+L["STRING_OPTIONS_PLUGINS_RAID_ANCHOR"] = "团队插件模块"
+L["STRING_OPTIONS_PLUGINS_SOLO_ANCHOR"] = "单人插件模块"
+L["STRING_OPTIONS_PLUGINS_TOOLBAR_ANCHOR"] = "标题列插件模块"
 L["STRING_OPTIONS_PLUGINS_VERSION"] = "版本"
 L["STRING_OPTIONS_PRESETNONAME"] = "帮你的预先设定命名。"
 L["STRING_OPTIONS_PRESETTOOLD"] = "这个预先设定太旧，无法载入到此版本的 Details!。"
@@ -1402,7 +1402,7 @@ L["STRING_OPTIONSMENU_DISPLAY_DESC"] = "通用的基本调整和快速窗口控�
 L["STRING_OPTIONSMENU_LEFTMENU"] = "标题列"
 L["STRING_OPTIONSMENU_MISC"] = "其他"
 L["STRING_OPTIONSMENU_PERFORMANCE"] = "效能微调"
-L["STRING_OPTIONSMENU_PLUGINS"] = "外挂套件"
+L["STRING_OPTIONSMENU_PLUGINS"] = "插件模块"
 L["STRING_OPTIONSMENU_PROFILES"] = "设定档"
 L["STRING_OPTIONSMENU_RAIDTOOLS"] = "团队工具"
 L["STRING_OPTIONSMENU_RIGHTMENU"] = "-- x -- x --"
@@ -1436,7 +1436,7 @@ L["STRING_PLUGIN_FPS"] = "画面帧数"
 L["STRING_PLUGIN_GOLD"] = "金"
 L["STRING_PLUGIN_LATENCY"] = "延迟"
 L["STRING_PLUGIN_MINSEC"] = "分 & 秒"
-L["STRING_PLUGIN_NAMEALREADYTAKEN"] = "Details! 无法安装外挂套件，因为名称已被使用。"
+L["STRING_PLUGIN_NAMEALREADYTAKEN"] = "Details! 无法安装插件模块，因为名称已被使用。"
 L["STRING_PLUGIN_PATTRIBUTENAME"] = "属性"
 L["STRING_PLUGIN_PDPSNAME"] = "团队 DPS"
 L["STRING_PLUGIN_PSEGMENTNAME"] = "战斗记录"
@@ -1448,8 +1448,8 @@ L["STRING_PLUGIN_SEGMENTTYPE_3"] = "首领战名称+战斗记录"
 L["STRING_PLUGIN_THREATNAME"] = "我的仇恨值"
 L["STRING_PLUGIN_TIME"] = "时钟"
 L["STRING_PLUGIN_TIMEDIFF"] = "最后一次战斗差异"
-L["STRING_PLUGIN_TOOLTIP_LEFTBUTTON"] = "设定目前外挂套件"
-L["STRING_PLUGIN_TOOLTIP_RIGHTBUTTON"] = "选择另一个外挂套件"
+L["STRING_PLUGIN_TOOLTIP_LEFTBUTTON"] = "设定目前插件模块"
+L["STRING_PLUGIN_TOOLTIP_RIGHTBUTTON"] = "选择另一个插件模块"
 L["STRING_PLUGINOPTIONS_ABBREVIATE"] = "缩写"
 L["STRING_PLUGINOPTIONS_COMMA"] = "逗号"
 L["STRING_PLUGINOPTIONS_FONTFACE"] = "选择字体"
@@ -1533,7 +1533,7 @@ L["STRING_SEGMENTS_LIST_WASTED_TIME"] = "非战斗中"
 L["STRING_SHIELD_HEAL"] = "阻挡"
 L["STRING_SHIELD_OVERHEAL"] = "浪费"
 L["STRING_SHORTCUT_RIGHTCLICK"] = "点右键关闭"
-L["STRING_SLASH_API_DESC"] = "打开 API 面板来建立外挂套件、自订显示内容、提醒效果...等。"
+L["STRING_SLASH_API_DESC"] = "打开 API 面板来建立插件模块、自订显示内容、提醒效果...等。"
 L["STRING_SLASH_CAPTURE_DESC"] = "打开或关闭所有资料撷取。"
 L["STRING_SLASH_CAPTUREOFF"] = "全部的资料撷取都已关闭。"
 L["STRING_SLASH_CAPTUREON"] = "全部的资料撷取都已打开。"
@@ -1596,12 +1596,12 @@ L["STRING_UPTADING"] = "更新"
 L["STRING_VERSION_AVAILABLE"] = "有新版本可以使用，请从 CurseForge app 或网站下载。"
 L["STRING_VERSION_UPDATE"] = "新版本: 点一下这裡来看有哪些更新?"
 L["STRING_VOIDZONE_TOOLTIP"] = "伤害和时间"
-L["STRING_WAITPLUGIN"] = [=[外挂套件无法使用，请检查:
+L["STRING_WAITPLUGIN"] = [=[插件模块无法使用，请检查:
 
 - 按 Esc > 插件 > 这裡是否有载入。
-- Details! 设定选项中的外挂套件设定。
+- Details! 设定选项中的插件模块设定。
 - 已经在其他窗口中打开外挂套用。
-- 使用中的外挂套件在已关闭的窗口中。
+- 使用中的插件模块在已关闭的窗口中。
 ]=]
 L["STRING_WAVE"] = "波"
 L["STRING_WELCOME_1"] = [=[|cFFFFFFFF欢迎使用 Details! 快速设定精灵|r
@@ -1636,7 +1636,7 @@ L["STRING_WELCOME_31"] = [=[|cFFFFFF00右键点一下|r窗口中的任何位置�
 ]=]
 L["STRING_WELCOME_32"] = "使用介面: 群组窗口"
 L["STRING_WELCOME_34"] = "使用介面: 展开浮动提示资讯"
-L["STRING_WELCOME_36"] = "使用介面: 外挂套件"
+L["STRING_WELCOME_36"] = "使用介面: 插件模块"
 L["STRING_WELCOME_38"] = "准备好出团囉!"
 L["STRING_WELCOME_39"] = [=[感谢您选择 Details! 
 
@@ -1671,7 +1671,7 @@ L["STRING_WELCOME_66"] = [=[将窗口拖曳到另一个窗口旁来建立群组�
 L["STRING_WELCOME_67"] = [=[按住 Shift 键展开玩家的浮动提示资讯，来显示所有使用过的法术。
 
 显示玩家目标是按 Ctrl、宠物是按 Alt。]=]
-L["STRING_WELCOME_68"] = [=[Details! 本身就拥有相当多的插件，称为 '外挂套件'。
+L["STRING_WELCOME_68"] = [=[Details! 本身就拥有相当多的插件，称为 '插件模块'。
 
 它们无所不在，可以帮助你完成许多工作。
 
@@ -1731,7 +1731,7 @@ L["Level 4 Average: "] = "等级 4 平均: "
 L["Level 5 Average: "] = "等级 5 平均: "
 
 -- classes\class_instance.lua
-L["Unknown Plugin"] = "未知的外挂套件"
+L["Unknown Plugin"] = "未知的插件模块"
 
 -- classes\class_utility.lua 更改字体大小
 L["pre-potion: "] = "偷爆发: "
@@ -1799,23 +1799,23 @@ L["Wipe has been called by your raid leader."] = "RL 说要 RE 了。"
 -- core\plugins.lua 更改字体大小
 L["Details version is out of date."] = "Details! 版本已过期。"
 L["Game client needs to be restarted in order to finish Details! update."] = "必须重新启动游戏程式才能完成更新 Details!"
-L["InstallPlugin parameter 1 (plugin type) not especified"] = "InstallPlugin 参数 1 (外挂套件类型) 尚未指定"
-L["InstallPlugin parameter 2 (plugin name) can't be nil"] = "InstallPlugin 参数 2 (外挂套件名称) 不可以是空的"
-L["InstallPlugin parameter 3 (plugin icon) can't be nil"] = "InstallPlugin 参数 3 (外挂套件图示) 不可以是空的"
-L["InstallPlugin parameter 4 (plugin object) can't be nil"] = "InstallPlugin 参数 4 (外挂套件物件) 不可以是空的"
-L["InstallPlugin parameter 5 (plugin absolut name) can't be nil"] = "InstallPlugin 参数 4 (外挂套件绝对名称) 不可以是空的"
+L["InstallPlugin parameter 1 (plugin type) not especified"] = "InstallPlugin 参数 1 (插件模块类型) 尚未指定"
+L["InstallPlugin parameter 2 (plugin name) can't be nil"] = "InstallPlugin 参数 2 (插件模块名称) 不可以是空的"
+L["InstallPlugin parameter 3 (plugin icon) can't be nil"] = "InstallPlugin 参数 3 (插件模块图示) 不可以是空的"
+L["InstallPlugin parameter 4 (plugin object) can't be nil"] = "InstallPlugin 参数 4 (插件模块物件) 不可以是空的"
+L["InstallPlugin parameter 5 (plugin absolut name) can't be nil"] = "InstallPlugin 参数 4 (插件模块绝对名称) 不可以是空的"
 L[" name: "] = " 名称: "
-L["plugin doesn't have a Frame, please check case-sensitive member name: Frame"] = "外挂套件没有框架，请检查成员名称 (有区分大小): Frame"
-L["Hello There plugin developer!"] = "外挂套件开发者你好!"
-L["Please make sure you are declaring"] = "请确保你的外挂套件物件"
+L["plugin doesn't have a Frame, please check case-sensitive member name: Frame"] = "插件模块没有框架，请检查成员名称 (有区分大小): Frame"
+L["Hello There plugin developer!"] = "插件模块开发者你好!"
+L["Please make sure you are declaring"] = "请确保你的插件模块物件"
 L["A member called 'OnDetailsEvent' on your plugin object"] = "有宣告叫做 'OnDetailsEvent' 的成员"
 L["With a function to receive the events like bellow:"] = "并且包含用来接收事件的函数，例如:"
 L["Thank You Sir!==================="] = "感谢!==================="
 L[" right click to close"] = " 点一下右键关闭"
-L["Plugins"] = "外挂套件" -- 前面已有 STRING_OPTIONS_PLUGINS
+L["Plugins"] = "插件模块" -- 前面已有 STRING_OPTIONS_PLUGINS
 L["Tools"] = "工具"
 L["detected options panel out of screen, position has reset"] = "侦测到选项面板超出画面，已重置位置。"
-L["|cFFFF7700plugin not found|r:|cFFFFFF00"] = "|cFFFF7700无法找到外挂套件|r:|cFFFFFF00"
+L["|cFFFF7700plugin not found|r:|cFFFFFF00"] = "|cFFFF7700无法找到插件模块|r:|cFFFFFF00"
 L["|rcheck if it is enabled in the addons control panel."] = "|r请在插件控制台内检查是否已经启用/载入。"
 
 -- core\plugins_raid.lua
@@ -2051,14 +2051,14 @@ L["Skin "] = "无法找到外观 "
 L[" not found, changing to 'Dark Theme'."] = "，改为使用 'Serenity'。"
 L[" not found, changing to 'Minimalistic'."] = "，改为使用 'Minimalistic'。" -- 经典版
 L["Recommended to change the skin in the option panel > Skin Selection."] = "建议到设定选项 > 选择外观，在这裡更改外观。"
--- L["Unknown Plugin"] = "未知的外挂套件" -- 前面已有
+-- L["Unknown Plugin"] = "未知的插件模块" -- 前面已有
 L["in progress"] = "进行中"
 -- L["m "] = " 分 "
 -- L["s"] = " 秒"
 L["SetUserCustomSkinFile() file must be a string."] = "SetUserCustomSkinFile() 必须是文字档案。"
 L["SetUserCustomSkinFile() file must be only the file name (with out up folders) and slashes."] = "SetUserCustomSkinFile() 只能有档案名称 (不包含上一层资料夹) 和斜线。"
 L["error Details! AdjustAlphaByContext()"] = "Details! AdjustAlphaByContext() 发生错误"
-L["All raid plugins already\nin use or disabled."] = "全部的团队外挂套件都\n已经在使用中，或已经停用。"
+L["All raid plugins already\nin use or disabled."] = "全部的团队插件模块都\n已经在使用中，或已经停用。"
 L["|TInterface\\TUTORIALFRAME\\UI-TUTORIAL-FRAME:14:12:0:1:512:512:8:70:224:306|t Open Rank"] = "|TInterface\\TUTORIALFRAME\\UI-TUTORIAL-FRAME:14:12:0:1:512:512:8:70:224:306|t 打开等级"
 L["|TInterface\\TUTORIALFRAME\\UI-TUTORIAL-FRAME:14:12:0:1:512:512:8:70:328:409|t Refresh Talents"] = "|TInterface\\TUTORIALFRAME\\UI-TUTORIAL-FRAME:14:12:0:1:512:512:8:70:328:409|t 刷新天赋"
 L["M+ Score:"] = "M+ 分数:"
@@ -2240,9 +2240,9 @@ L["Show a panel below the Release / Death Recap panel with some shortcuts for Ra
 L["Action Tracker"] = "技能追踪"
 L["Show the spells you are casting, allowing the viewer to follow your decision making and learn your rotation."] = "显示你正在施放的法术，让观众能够了解你的决策和学习你的输出迴圈。"
 L["Action Tracker Options"] = "技能追踪设定选项"
-L["Plugin is enabled. You may disable it on Plugin Management section."] = "外挂套件已经启用，可以在外挂套件管理的地方将它停用。"
-L["Enable Plugin"] = "启用外挂套件"
-L["Enable 'Details!: Streamer' addon at the AddOns Control Panel."] = "在插件控制台中启用实况主外挂套件。"
+L["Plugin is enabled. You may disable it on Plugin Management section."] = "插件模块已经启用，可以在插件模块管理的地方将它停用。"
+L["Enable Plugin"] = "启用插件模块"
+L["Enable 'Details!: Streamer' addon at the AddOns Control Panel."] = "在插件控制台中启用实况主插件模块。"
 L["Event Tracker"] = "事件追踪"
 L["Show what's happening near you so the viewer can follow what's going on. Show cooldowns, CC, spell interruption. Useful on any group content."] = "显示你附近发生的事情，以便让观众可以知道。显示冷却时间、控场、断法，对任何种类的队伍都会很有帮助。"
 L["Enable Event Tracker"] = "启用事件追踪"
@@ -2436,7 +2436,7 @@ L["Player 3"] = "玩家 3"
 -- L["Player Name"] = "玩家名字" -- 前面已有
 L["iLvL"] = "装等"
 L["WCL Parse"] = "WCL 阶段"
--- L["Plugins"] = "外挂套件" -- 前面已有
+-- L["Plugins"] = "插件模块" -- 前面已有
 L["Select Player"] = "选择玩家"
 L["Select Segment"] = "选择战斗记录"
 
@@ -2585,7 +2585,7 @@ L["Date"] = "日期"
 L["Failled to load statistics, Details! Storage is disabled?"] = "无法载入统计资料，Details! Storage 是否被停用?"
 
 -- frames\window_switch.lua 更改字体大小
-L["Plugin not found."] = "无法找到外挂套件。"
+L["Plugin not found."] = "无法找到插件模块。"
 L["select bookmark"] = "选择书签"
 
 -- frames\window_wa.lua 更改字体大小，用 L 不是 Loc
@@ -2681,8 +2681,8 @@ L["Time not in combat:"] = "没有战斗的时间:"
 -- functions\deathmenu.lua 更改字体大小
 -- 要加上 local Loc = _G.LibStub("AceLocale-3.0"):GetLocale("Details")
 L["you can disable this at /details > Raid Tools"] = "可以在 /details > 团队工具，停用。"
-L["Encounter Breakdown plugin is disabled! Please enable it in the Addon Control Panel."] = "首领战分析外挂套件已停用! 请在插件控制台内将它载入/启用。"
-L["Advanced Death Logs plugin is disabled! Please enable it (or download) in the Addon Control Panel."] = "进阶死亡记录外挂套件已停用! 请在插件控制台内将它载入/启用 (或下载安装)。"
+L["Encounter Breakdown plugin is disabled! Please enable it in the Addon Control Panel."] = "首领战分析插件模块已停用! 请在插件控制台内将它载入/启用。"
+L["Advanced Death Logs plugin is disabled! Please enable it (or download) in the Addon Control Panel."] = "进阶死亡记录插件模块已停用! 请在插件控制台内将它载入/启用 (或下载安装)。"
 L["Encounter Breakdown"] = "首领战分析"
 L["Show a panel with:"] = "显示面板包含:"
 L["- Player Damage Taken"] = "- 玩家承受伤害"
@@ -2693,12 +2693,12 @@ L["- Interrupts and Dispels"] = "- 断法和驱散"
 L["- Damage Done Chart"] = "- 输出伤害图表"
 L["- Damage Per Phase"] = "- 每个阶段伤害"
 L["- Weakauras Tool"] = "- WA 技能提醒工具"
-L["Encounter Breakdown plugin is disabled in the Addon Control Panel."] = "首领战分析外挂套件已在插件控制台内被停用。"
+L["Encounter Breakdown plugin is disabled in the Addon Control Panel."] = "首领战分析插件模块已在插件控制台内被停用。"
 L["Player Endurance"] = "玩家存活率"
 L["Open Player Endurance Breakdown"] = "打开玩家存活率分析"
 L["Player endurance is calculated using the amount of player deaths."] = "玩家存活率是依据玩家死亡次数计算的。"
-L["By default the plugin register the three first player deaths on each encounter to calculate who is under performing."] = "外挂套件预设在每场首领战记录前三名死亡的玩家，以此来计算谁的存活率不佳。"
-L["Advanced Death Logs plugin is disabled or not installed, check the Addon Control Panel or download it from the Curseforge APP."] = "进阶死亡记录外挂套件已停用，或是尚未安装。请在插件控制台内将它载入/启用 (或下载安装)。"
+L["By default the plugin register the three first player deaths on each encounter to calculate who is under performing."] = "插件模块预设在每场首领战记录前三名死亡的玩家，以此来计算谁的存活率不佳。"
+L["Advanced Death Logs plugin is disabled or not installed, check the Addon Control Panel or download it from the Curseforge APP."] = "进阶死亡记录插件模块已停用，或是尚未安装。请在插件控制台内将它载入/启用 (或下载安装)。"
 L["Spells"] = "法术"
 L["Open your player Details! breakdown."] = "打开 Details! 玩家分析。"
 
@@ -2812,7 +2812,7 @@ L[" (Trinket)"] = " (饰品)"
 -- L["Unknown"] = "未知" -- 前面已有
 -- L["m "] = " 分 "
 -- L["s"] = " 秒"
-L["This capture belongs to a plugin and cannot be edited."] = "此资料撷取属于外挂套件的，无法编辑。"
+L["This capture belongs to a plugin and cannot be edited."] = "此资料撷取属于插件模块的，无法编辑。"
 L["Couldn't register the time capture, name was nil."] = "无法注册时间撷取，名称是空的。"
 L["Couldn't register the time capture, name already registred."] = "无法注册时间撷取，名称已经注册过。"
 L["Couldn't register the time capture, invalid function."] = "无法注册时间撷取，无效的函数。"
@@ -2824,9 +2824,9 @@ L["|cFFFF9900error on chart script function|r:"] = "|cFFFF9900图表脚本程式
 L["Click on Your Own Bar"] = "点一下自己的计量条"
 L["To open the player details window on your character, like if you click on your bar in the damage window. The number '1' is the window number where it'll click."] = "打开玩家详细内容窗口并显示你自己的角色，就像你点一下伤害窗口中的计量条一样。数字 '1' 是将要点击的窗口编号。"
 L["Open Encounter Breakdown"] = "打开首领战分析"
-L["Open the encounter breakdown plugin. Details! Encounter Breakdown (plugin) must be enabled."] = "打开首领战分析外挂套件。必须先载入/启用 Details! 首领战分析 (外挂套件)。"
+L["Open the encounter breakdown plugin. Details! Encounter Breakdown (plugin) must be enabled."] = "打开首领战分析插件模块。必须先载入/启用 Details! 首领战分析 (插件模块)。"
 L["Open Damage per Phase"] = "打开每个阶段的伤害"
-L["Open the encounter breakdown plugin in the phase tab. Details! Encounter Breakdown (plugin) must be enabled."] = "打开首领战分析外挂套件并且显示阶段标籤页面。必须先载入/启用 Details! 首领战分析 (外挂套件)。"
+L["Open the encounter breakdown plugin in the phase tab. Details! Encounter Breakdown (plugin) must be enabled."] = "打开首领战分析插件模块并且显示阶段标籤页面。必须先载入/启用 Details! 首领战分析 (插件模块)。"
 L["Reset Data"] = "重置资料"
 L["Reset the overall and regular segments data. Use 'ResetSegmentOverallData' to reset only the overall."] = "重置整场和一般的战斗记录资料。使用 'ResetSegmentOverallData' 可以只重置整场资料。"
 L["Change What the Window Shows"] = "更改窗口显示内容"
@@ -2847,7 +2847,7 @@ L["On Spec Change"] = "改变专精"
 L["Run code when the player has changed its specialization."] = "玩家更改专精时执行的程式码。"
 L["On Enter/Leave Group"] = "加入/离开队伍"
 L["Run code when the player has entered or left a party or raid group."] = "玩家加入或离开队伍或团队时执行的程式码。"
-L["|r |cffcc7c7c(plugin)|r: "] = "|r |cffcc7c7c(外挂套件)|r: "
+L["|r |cffcc7c7c(plugin)|r: "] = "|r |cffcc7c7c(插件模块)|r: "
 L["seems failed to load, please type /reload to try again."] = "插件载入失败，请输入 /reload 再试一次。"
 L["you can always reset the addon running the command |cFFFFFF00'/details reinstall'|r if it does fail to load after being updated."] = "如果更新后确定无法载入，可以输入 |cFFFFFF00'/details reinstall'|r 来重置插件。"
 
@@ -2869,7 +2869,7 @@ L["New expansion detected, clearing data..."] = "侦测到新资料片，清空�
 -- Libs\DF\slider.lua
 -- Libs\DF\tabcontainer.lua
 
--- 外挂套件
+-- 插件模块
 -- Details_AdvancedPlayerBreakdown.lua
 L["Enhance the player breakdown window."] = "增强玩家详细分析窗口的功能。"
 L["Utility"] = "功用"
@@ -3030,9 +3030,9 @@ L["Show in real time the spells you are casting.\n\nThe viewer can now follow wh
 L["|cFFFF7700Left Click|r: open options."] = "|cFFFF7700左键|r: 打开设定选项。"
 L["|cFFFF7700Right Click|r: hide this icon."] = "|cFFFF7700右键|r: 隐藏这个图示。"
 -- L["Action Tracker"] = "技能追踪"
-L["Details!: Action Tracker (plugin)"] = "Details! 技能追踪 (外挂套件)"
-L["If you are a Streamer or Youtuber, you might want to take a look at the Details! Action Tracker plugin."] = "如果你是实况主或 Youtuber，可能会想要看看 Details! 技能追踪外挂套件。"
-L["Go to Options Panel -> Plugin Management and enable the Action Tracker plugin."] = "请到设定选项 > 外挂套件管理，启用技能追踪外挂套件。"
+L["Details!: Action Tracker (plugin)"] = "Details! 技能追踪 (插件模块)"
+L["If you are a Streamer or Youtuber, you might want to take a look at the Details! Action Tracker plugin."] = "如果你是实况主或 Youtuber，可能会想要看看 Details! 技能追踪插件模块。"
+L["Go to Options Panel -> Plugin Management and enable the Action Tracker plugin."] = "请到设定选项 > 插件模块管理，启用技能追踪插件模块。"
 L["Details!: Action Tracker"] = "Details! 技能追踪"
 L["Use Square Mode"] = "使用方格模式"
 L["You need to /reload after change."] = "更改后必须重新载入介面。"

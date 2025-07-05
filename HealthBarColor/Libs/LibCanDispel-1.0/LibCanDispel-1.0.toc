@@ -1,4 +1,4 @@
-## Interface: 100206
+## Interface: 110107, 110200
 ## Version: 7db1117
 ## Title: Lib: CanDispel-1.0
 ## Author: Slothpala

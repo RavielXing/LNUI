@@ -194,10 +194,3 @@ U1RegisterAddon("HandyNotes_MapNotes", {
     load = "LATER",
     desc = "地图全笔记",
 })
-
-U1RegisterAddon("HandyNotes_MidsummerFireFestival", {
-    title = "14-仲夏节",
-    defaultEnable = 0,
-    load = "LATER",
-    desc = "仲夏火焰节",
-})

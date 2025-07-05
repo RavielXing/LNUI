@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Challenges
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-白虎试练场
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-白虎試練場
@@ -32,12 +32,11 @@
 ## X-DBM-Mod-MinExpansion: 4
 ## X-Curse-Project-ID: 61621
 ## X-Wago-ID: Rn6VLLGd
-## Version: r171
+## Version: r201
 
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
-
 Shadowlands\Torghast.lua
 Shadowlands\PoA_Echthra.lua
 Shadowlands\PoA_Nuuminuuru.lua

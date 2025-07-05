@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][团队]|r Details
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計
@@ -11,7 +11,7 @@
 ## SavedVariables: _detalhes_global, __details_backup, __details_debug
 ## SavedVariablesPerCharacter: _detalhes_database
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, LibWindow-1.1, LibDBIcon-1.0, NickTag-1.0, LibDataBroker-1.1, LibGraph-2.0
-## Version: #Details.20250622.13623.165
+## Version: #Details.20250704.13626.165
 ## X-Curse-Project-ID: 61284
 ## X-Wago-ID: qv63A7Gb
 
@@ -22,8 +22,6 @@ Libs\libs.xml
 locales\Details-enUS.lua
 locales\Details-zhCN.lua
 locales\Details-zhTW.lua
-
-Definitions.lua
 
 boot.lua
 indent.lua

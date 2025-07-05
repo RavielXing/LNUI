@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][团队]|r Cell
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r Cell团队框架
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r Cell團隊框架
@@ -6,12 +6,11 @@
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: r253-release
+## Version: r254-release
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup
 ## AddonCompartmentFunc: Cell_OnAddonCompartmentClick
-
 ## X-Curse-Project-ID: 409666
 ## X-Wago-ID: qv63LLKb
 ## X-WoWI-ID: 26244

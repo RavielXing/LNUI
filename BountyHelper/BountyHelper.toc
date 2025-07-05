@@ -1,0 +1,18 @@
+## Interface: 110107, 110200
+## Title:|cff19CCF9[LNui][界面]|r BountyHelper
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 收集者悬赏助手
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 收集者懸賞助手
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\BountyHelper\Assets\icon
+## Dependencies: !!!Libs
+## Author: Bettiold
+## Version: 1.03b
+## Notes: Your ultimate companion for collecting mounts from raids and dungeons
+## SavedVariables: BountyHelperDB
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0.lua
+
+main.lua

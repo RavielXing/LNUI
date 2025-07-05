@@ -16,11 +16,6 @@ U1RegisterAddon("Details", {
         end
     end,
 
-	{
-		type = "text",
-        text = "|cffFF2D2D启用插件后需要重新载入介面。|r",       
-	},
-
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)

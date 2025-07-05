@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][物品]|r Can I Mog It?
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 幻化装备提示
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 幻化裝備提示
@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
 ## Author: TorelTwiddler, Ami Yuy
-## Version: 11.1.0v2.6.1
+## Version: 11.1.7v2.6.2
 ## Category-enUS: Collections
 ## Category-deDE: Kriegsmeutesammlungen
 ## Category-esES: Colecciones de banda guerrera

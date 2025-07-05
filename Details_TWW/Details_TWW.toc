@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][团队]|r Details_Skin TWW
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计-TWW皮肤
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計-TWW皮膚

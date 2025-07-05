@@ -1,4 +1,4 @@
-## Interface: 110107, 110105
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][商业]|r BuyEmAll
 ## Title-zhCN:|cff19CCF9[LNui][商业]|r 批量购买
 ## Title-zhTW:|cff19CCF9[LNui][商業]|r 批量購買

@@ -53,13 +53,13 @@ function NS:Load()
 	do
 		L["Config - General"] = "通用"
 		L["Config - General - Title"] = "通用"
-		L["Config - General - Title - Subtext"] = "自定義全局的設置。"
+		L["Config - General - Title - Subtext"] = "自定義全局設置。"
 		L["Config - General - Preferences"] = "偏好設置"
 		L["Config - General - Preferences - Meter"] = "單位使用米，而不是碼"
-		L["Config - General - Preferences - Meter - Description"] = "將度量單位更改為公制。"
+		L["Config - General - Preferences - Meter - Description"] = "將度量單位更改為公製。"
 		L["Config - General - Reset"] = "重置"
 		L["Config - General - Reset - Button"] = "重置為默認設置"
-		L["Config - General - Reset - Confirm"] = "您確定要重置所有設置嗎？"
+		L["Config - General - Reset - Confirm"] = "你確定要重置所有設置嗎？"
 		L["Config - General - Reset - Confirm - Yes"] = "確定"
 		L["Config - General - Reset - Confirm - No"] = "取消"
 
@@ -84,6 +84,9 @@ function NS:Load()
 		L["Config - WaypointSystem - Pinpoint"] = "標記點"
 		L["Config - WaypointSystem - Pinpoint - Detail"] = "顯示擴展信息"
 		L["Config - WaypointSystem - Pinpoint - Detail - Description"] = "包含擴展的信息，例如名稱和描述。"
+		L["Config - WaypointSystem - Navigator"] = "導航器"
+		L["Config - WaypointSystem - Navigator - Enable"] = "顯示"
+		L["Config - WaypointSystem - Navigator - Enable - Description"] = "當航路點或標記點離開屏幕時，導航器將指向該方向。"
 
 		L["Config - Appearance"] = "外觀"
 		L["Config - Appearance - Title"] = "外觀"
@@ -100,6 +103,9 @@ function NS:Load()
 		L["Config - Appearance - Waypoint - Footer - Alpha"] = "信息文本透明度"
 		L["Config - Appearance - Pinpoint"] = "標記點"
 		L["Config - Appearance - Pinpoint - Scale"] = "標記點大小"
+		L["Config - Appearance - Navigator"] = "導航器"
+		L["Config - Appearance - Navigator - Scale"] = "尺寸"
+		L["Config - Appearance - Navigator - Alpha"] = "透明度"
 		L["Config - Appearance - Visual"] = "視覺"
 		L["Config - Appearance - Visual - UseCustomColor"] = "使用自定義顏色"
 		L["Config - Appearance - Visual - UseCustomColor - Color"] = "顏色"
@@ -120,7 +126,7 @@ function NS:Load()
 		L["Config - About"] = "關於"
 		L["Config - About - Contributors"] = "貢獻者"
 		L["Config - About - Developer"] = "開發者"
-		L["Config - About - Developer - AdaptiveX"] = "自適應"
+		L["Config - About - Developer - AdaptiveX"] = "自適應X"
 	end
 
 	--------------------------------
@@ -140,6 +146,8 @@ function NS:Load()
 		L["Contributors - Klep - Description"] = "翻譯者 — 法語"
 		L["Contributors - y45853160"] = "y45853160"
 		L["Contributors - y45853160 - Description"] = "編碼者 — 修復Bug"
+		L["Contributors - lemieszek"] = "lemieszek"
+		L["Contributors - lemieszek - Description"] = "代碼 — 測試版bug修復"
 	end
 end
 

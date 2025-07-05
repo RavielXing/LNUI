@@ -1,4 +1,4 @@
-## Interface: 110105, 110107
+## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
@@ -6,7 +6,8 @@
 ## IconTexture: Interface\AddOns\Plumber\Art\Logo\PlumberLogo64
 ## Dependencies: !!!Libs
 ## X-Flavor: retail
-## Version: 1.7.0
+## X-Expansion: TWW
+## Version: 1.7.1
 ## Notes: Provides a variety of quality-of-life features.|nMore details in the AddOn Settings.
 ## Notes-zhCN: 提供多种便捷功能。|n请前往插件设置来查看更多信息。
 ## Author: Peterodox
@@ -65,7 +66,7 @@ Modules\BlizzardSuperTrack.lua
 Modules\EquipmentFlyout.xml
 Modules\Macros.lua
 Modules\ProfessionsBook.lua
-Modules\ExpansionLandingPage\ExpansionLandingPage.xml
+Modules\ExpansionLandingPage\ExpansionLandingPage_TWW.xml
 
 #Modules\DruidModelFix.lua
 #Modules\MovieSubtitle.lua

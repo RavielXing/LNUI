@@ -53,13 +53,13 @@ function NS:Load()
 	do
 		L["Config - General"] = "通用"
 		L["Config - General - Title"] = "通用"
-		L["Config - General - Title - Subtext"] = "自定义全局的设置。"
+		L["Config - General - Title - Subtext"] = "自定义全局设置。"
 		L["Config - General - Preferences"] = "偏好设置"
 		L["Config - General - Preferences - Meter"] = "单位使用米，而不是码"
 		L["Config - General - Preferences - Meter - Description"] = "将度量单位更改为公制。"
 		L["Config - General - Reset"] = "重置"
 		L["Config - General - Reset - Button"] = "重置为默认设置"
-		L["Config - General - Reset - Confirm"] = "您确定要重置所有设置吗？"
+		L["Config - General - Reset - Confirm"] = "你确定要重置所有设置吗？"
 		L["Config - General - Reset - Confirm - Yes"] = "确定"
 		L["Config - General - Reset - Confirm - No"] = "取消"
 
@@ -84,6 +84,9 @@ function NS:Load()
 		L["Config - WaypointSystem - Pinpoint"] = "标记点"
 		L["Config - WaypointSystem - Pinpoint - Detail"] = "显示扩展信息"
 		L["Config - WaypointSystem - Pinpoint - Detail - Description"] = "包含扩展的信息，例如名称和描述。"
+		L["Config - WaypointSystem - Navigator"] = "导航器"
+		L["Config - WaypointSystem - Navigator - Enable"] = "显示"
+		L["Config - WaypointSystem - Navigator - Enable - Description"] = "当航路点或标记点离开屏幕时，导航器将指向该方向。"
 
 		L["Config - Appearance"] = "外观"
 		L["Config - Appearance - Title"] = "外观"
@@ -100,6 +103,9 @@ function NS:Load()
 		L["Config - Appearance - Waypoint - Footer - Alpha"] = "信息文本透明度"
 		L["Config - Appearance - Pinpoint"] = "标记点"
 		L["Config - Appearance - Pinpoint - Scale"] = "标记点大小"
+		L["Config - Appearance - Navigator"] = "导航器"
+		L["Config - Appearance - Navigator - Scale"] = "尺寸"
+		L["Config - Appearance - Navigator - Alpha"] = "透明度"
 		L["Config - Appearance - Visual"] = "视觉"
 		L["Config - Appearance - Visual - UseCustomColor"] = "使用自定义颜色"
 		L["Config - Appearance - Visual - UseCustomColor - Color"] = "颜色"
@@ -120,7 +126,7 @@ function NS:Load()
 		L["Config - About"] = "关于"
 		L["Config - About - Contributors"] = "贡献者"
 		L["Config - About - Developer"] = "开发者"
-		L["Config - About - Developer - AdaptiveX"] = "自适应"
+		L["Config - About - Developer - AdaptiveX"] = "自适应X"
 	end
 
 	--------------------------------
@@ -140,6 +146,8 @@ function NS:Load()
 		L["Contributors - Klep - Description"] = "翻译者 — 法语"
 		L["Contributors - y45853160"] = "y45853160"
 		L["Contributors - y45853160 - Description"] = "编码者 — 修复Bug"
+		L["Contributors - lemieszek"] = "lemieszek"
+		L["Contributors - lemieszek - Description"] = "代码 — 测试版bug修复"
 	end
 end
 

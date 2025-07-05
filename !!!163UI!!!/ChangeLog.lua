@@ -8,7 +8,27 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年7月4更新内容][335版]：|r
+|cff19CCF9[2025年7月5日更新内容][337版]：|r
+1.坐骑收集日志(MCL)下架，使用收集者悬赏助手(BountyHelper)升级到1.03b
+（BountyHelper：ESC键——点击“蓝底箭头图标”，进入插件界面）
+（MCL：Interface\AddOns文件夹下，请删除MCL文件夹）
+2.背包物品同步(Syndicator)升级到211
+3.稀有精英探测(RareScanner)升级到11.1.7.5
+4.便捷小工具插件(Plumber)升级到1.7.1
+5.多米诺动作条(Dominos)升级到11.1.7
+6.DBM五人副本模块(DBM-Dungeons)升级到201
+7.幻化装备提示(CanIMogIt)升级到2.6.2
+8.背包增强插件(Baganator)升级到703
+9.拍卖小助手(Auctionator)升级到282
+10.游戏界面移动(BlizzMove)升级到3.6.22
+11.团队框架(Cell)升级到254
+12.控制技能提示(BigDebuffs)升级到51
+13.仲夏节地图标记(HandyNotes_MidsummerFireFestival)下架
+（Interface\AddOns文件夹下，请删除HandyNotes_MidsummerFireFestival文件夹）
+14.伤害统计(Details)升级到20250704.13626.165
+15.任务指示线(WaypointUI)升级到0.0.1 (Beta 8)
+
+|cff19CCF9[2025年7月4日更新内容][335、6版]：|r
 1.坐骑收集日志(MCL)，独家加入【世界事件-收集者的悬赏，提升5%概率坐骑】
 2.控制技能提示(BigDebuffs)升级到50
 3.任务指示线(WaypointUI)升级到0.0.1 (Beta 7.0.1)
@@ -23,7 +43,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 12.多米诺动作条(Dominos)升级到11.1.6
 13.AFK屏保(AFKS)升级到1.10.1
 
-|cff19CCF9[2025年6月29日更新内容][333、5版]：|r
+|cff19CCF9[2025年6月29日更新内容][333、4版]：|r
 1.最后一批粉丝榜新增完毕，自此绝版
 2.稀有精英探测(RareScanner)升级到11.1.7.2
 3.仲夏火焰节(HandyNotes_MidsummerFireFestival)升级到3.06
