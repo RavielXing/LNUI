@@ -40,7 +40,6 @@ ADDON.DB.Family = {
 [882] = true, -- Vicious War Scorpion
 [1742] = true, -- Felcrystal Scorpion
 [1782] = true, -- Perfected Juggernaut
-[1898] = true, -- Kor'kron Annihilator
 [2085] = true, -- Cobalt Juggernaut
 [2086] = true, -- Fel Iron Juggernaut
 },
@@ -92,6 +91,7 @@ ADDON.DB.Family = {
 [2075] = true, -- Silver Riding Crane
 [2076] = true, -- Luxurious Riding Crane
 [2077] = true, -- Tropical Riding Crane
+[2636] = true, -- Celestial Riding Crane
 },
 ["Crows"] = {
 [634] = true, -- Solar Spirehawk
@@ -171,10 +171,6 @@ ADDON.DB.Family = {
 [416] = true, -- Felfire Hawk
 [417] = true, -- Corrupted Fire Hawk
 [1456] = true, -- Sapphire Skyblazer
-[1890] = true, -- Dark Phoenix
-[1904] = true, -- Pureblood Fire Hawk
-[1905] = true, -- Green Fire Hawk
-[1906] = true, -- Corrupted Fire Hawk
 [2255] = true, -- Golden Ashes of Al'ar
 [2261] = true, -- Coldflame Tempest
 [2478] = true, -- Blazing Royal Fire Hawk
@@ -202,10 +198,6 @@ ADDON.DB.Family = {
 [430] = true, -- Swift Springstrider
 [431] = true, -- Swift Lovebird
 [1478] = true, -- Skyskin Hornstrider
-[1915] = true, -- Swift Shorestrider
-[1918] = true, -- Swift Forest Strider
-[1919] = true, -- Swift Springstrider
-[1920] = true, -- Swift Lovebird
 [2038] = true, -- Clayscale Hornstrider
 },
 ["Talonbirds"] = {
@@ -213,7 +205,6 @@ ADDON.DB.Family = {
 [425] = true, -- Flametalon of Alysrazor
 [682] = true, -- Voidtalon of the Dark Star
 [1191] = true, -- Frenzied Feltalon
-[1914] = true, -- Flametalon of Alysrazor
 },
 ["Vultures"] = {
 [1042] = true, -- Siltwing Albatross
@@ -331,8 +322,6 @@ ADDON.DB.Family = {
 [1199] = true, -- Blackpaw
 [1424] = true, -- Snowstorm
 [1765] = true, -- Big Battle Bear
-[1908] = true, -- Amani Battle Bear
-[1923] = true, -- Darkmoon Dancing Bear
 [2225] = true, -- Amani Hunting Bear
 [2237] = true, -- Grizzly Hills Packmaster
 [2262] = true, -- Harmonious Salutations Bear
@@ -388,6 +377,11 @@ ADDON.DB.Family = {
 [2344] = true, -- Meeksi Rollingpaw
 [2345] = true, -- Meeksi Teatuft
 [2346] = true, -- Meeksi Brewthief
+[2513] = true, -- Meeksi Teapuff
+[2514] = true, -- Meeksi Gentlepaw
+[2515] = true, -- Meeksi Rufflemane
+[2516] = true, -- Meeksi Wanderpaw
+[2517] = true, -- Meeksi Brewrobber
 },
 ["Ottuk"] = {
 [1546] = true, -- Iskaara Trader's Ottuk
@@ -435,7 +429,6 @@ ADDON.DB.Family = {
 [403] = true, -- Golden King
 [421] = true, -- Winged Guardian
 [876] = true, -- Vicious War Lion
-[1892] = true, -- Golden King
 },
 ["Lynx"] = {
 [2193] = true, -- Vermillion Imperial Lynx
@@ -492,10 +485,10 @@ ADDON.DB.Family = {
 [1216] = true, -- Priestess' Moonsaber
 [1688] = true, -- Vicious Sabertooth
 [1689] = true, -- Vicious Sabertooth
-[1900] = true, -- Swift Zulian Panther
 [2198] = true, -- Kor'kron Warsaber
 [2199] = true, -- Blackrock Warsaber
 [2200] = true, -- [PH] Nightsaber Horde Mount White
+[2586] = true, -- Moonlit Nightsaber
 },
 ["Stone Cats"] = {
 [421] = true, -- Winged Guardian
@@ -505,8 +498,6 @@ ADDON.DB.Family = {
 [457] = true, -- Jade Panther
 [458] = true, -- Ruby Panther
 [459] = true, -- Sunstone Panther
-[1910] = true, -- Winged Guardian
-[1937] = true, -- Obsidian Nightwing
 [2502] = true, -- Void-Crystal Panther
 },
 ["Tigers"] = {
@@ -521,10 +512,10 @@ ADDON.DB.Family = {
 [864] = true, -- Ban-Lu, Grandmaster's Companion
 [1194] = true, -- Vicious White Warsaber
 [1195] = true, -- Vicious Black Warsaber
-[1843] = true, -- Tiger
 [2087] = true, -- Purple Shado-Pan Riding Tiger
 [2340] = true, -- Sha-Touched Riding Tiger
 [2477] = true, -- Sha-Warped Riding Tiger
+[2638] = true, -- Celestial Riding Tiger
 },
 },
 ["Crabs"] = {
@@ -644,10 +635,8 @@ ADDON.DB.Family = {
 [1040] = true, -- Tomb Stalker
 [1180] = true, -- Swift Albino Raptor
 [1183] = true, -- Skullripper
-[1875] = true, -- Fossilized Raptor
-[1899] = true, -- Armored Razzashi Raptor
-[1907] = true, -- Savage Raptor
 [2339] = true, -- Jani's Trashpile
+[2587] = true, -- Ivory Savagemane
 },
 },
 ["Dragonhawks"] = {
@@ -660,7 +649,6 @@ ADDON.DB.Family = {
 [549] = true, -- Armored Blue Dragonhawk
 [778] = true, -- Eclipse Dragonhawk
 [1471] = true, -- Vengeance
-[1901] = true, -- Amani Dragonhawk
 },
 ["Drakes"] = {
 ["Cloud Serpents"] = {
@@ -690,6 +678,8 @@ ADDON.DB.Family = {
 [2143] = true, -- Astral Emperor's Serpent
 [2341] = true, -- Sha-Touched Cloud Serpent
 [2476] = true, -- Sha-Warped Cloud Serpent
+[2582] = true, -- Shaohao's Sage Serpent
+[2639] = true, -- Celestial Riding Serpent
 },
 ["Drakes"] = {
 [246] = true, -- Azure Drake
@@ -724,22 +714,15 @@ ADDON.DB.Family = {
 [1822] = true, -- Draconic Gladiator's Drake
 [1831] = true, -- Verdant Gladiator's Slitherdrake
 [1832] = true, -- Nightmarish Emerald Drake
-[1897] = true, -- Mottled Drake
-[1913] = true, -- Vicious Gladiator's Twilight Drake
-[1917] = true, -- Ruthless Gladiator's Twilight Drake
-[1934] = true, -- Experiment 12-B
-[1936] = true, -- Feldrake
 [2260] = true, -- Lava Drake
 [2473] = true, -- Broodling of Sinestra
+[2518] = true, -- Chrono Corsair
 },
 ["Grand Drakes"] = {
 [442] = true, -- Blazing Drake
 [443] = true, -- Twilight Harbinger
 [444] = true, -- Life-Binder's Handmaiden
 [1727] = true, -- Tarecgosa's Visage
-[1931] = true, -- Blazing Drake
-[1932] = true, -- Twilight Harbinger
-[1933] = true, -- Life-Binder's Handmaiden
 },
 ["Nether Drakes"] = {
 [169] = true, -- Swift Nether Drake
@@ -765,7 +748,6 @@ ADDON.DB.Family = {
 [1590] = true, -- Windborne Velocidrake
 [1591] = true, -- Cliffside Wylderdrake
 [1830] = true, -- Flourishing Whimsydrake
-[1935] = true, -- Heart of the Aspects
 [1954] = true, -- Flourishing Whimsydrake
 [2501] = true, -- Corruption of the Aspects
 },
@@ -793,10 +775,6 @@ ADDON.DB.Family = {
 [393] = true, -- Phosphorescent Stone Drake
 [397] = true, -- Vitreous Stone Drake
 [407] = true, -- Sandstone Drake
-[1880] = true, -- Volcanic Stone Drake
-[1882] = true, -- Phosphorescent Stone Drake
-[1886] = true, -- Vitreous Stone Drake
-[1896] = true, -- Sandstone Drake
 },
 ["Undead Drakes"] = {
 [313] = true, -- Deadly Gladiator's Frost Wyrm
@@ -830,10 +808,6 @@ ADDON.DB.Family = {
 [1212] = true, -- Island Thunderscale
 [1314] = true, -- Drake of the Four Winds
 [1779] = true, -- Felstorm Dragon
-[1881] = true, -- Drake of the East Wind
-[1883] = true, -- Drake of the West Wind
-[1884] = true, -- Drake of the North Wind
-[1885] = true, -- Drake of the South Wind
 },
 },
 ["Elementals"] = {
@@ -865,9 +839,6 @@ ADDON.DB.Family = {
 [416] = true, -- Felfire Hawk
 [417] = true, -- Corrupted Fire Hawk
 [1456] = true, -- Sapphire Skyblazer
-[1890] = true, -- Dark Phoenix
-[1904] = true, -- Pureblood Fire Hawk
-[1906] = true, -- Corrupted Fire Hawk
 [2261] = true, -- Coldflame Tempest
 },
 ["Sabers"] = {
@@ -889,10 +860,6 @@ ADDON.DB.Family = {
 [393] = true, -- Phosphorescent Stone Drake
 [397] = true, -- Vitreous Stone Drake
 [407] = true, -- Sandstone Drake
-[1880] = true, -- Volcanic Stone Drake
-[1882] = true, -- Phosphorescent Stone Drake
-[1886] = true, -- Vitreous Stone Drake
-[1896] = true, -- Sandstone Drake
 },
 ["Wind Drakes"] = {
 [392] = true, -- Drake of the East Wind
@@ -910,10 +877,6 @@ ADDON.DB.Family = {
 [1212] = true, -- Island Thunderscale
 [1314] = true, -- Drake of the Four Winds
 [1779] = true, -- Felstorm Dragon
-[1881] = true, -- Drake of the East Wind
-[1883] = true, -- Drake of the West Wind
-[1884] = true, -- Drake of the North Wind
-[1885] = true, -- Drake of the South Wind
 },
 },
 ["Feathermanes"] = {
@@ -938,7 +901,6 @@ ADDON.DB.Family = {
 [1773] = true, -- Harbor Gryphon
 [1777] = true, -- Ravenous Black Gryphon
 [1792] = true, -- Algarian Stormrider
-[1929] = true, -- Spectral Gryphon
 [2116] = true, -- Remembered Golden Gryphon
 [2176] = true, -- Alunira
 [2304] = true, -- Chaos-Forged Gryphon
@@ -959,8 +921,6 @@ ADDON.DB.Family = {
 [1054] = true, -- Teldrassil Hippogryph
 [1521] = true, -- Val'sharah Hippogryph
 [1766] = true, -- Blazing Hippogryph
-[1902] = true, -- Flameward Hippogryph
-[1922] = true, -- Corrupted Hippogryph
 [2224] = true, -- Frayfeather Hippogryph
 [2305] = true, -- Chaos-Forged Hippogryph
 [2311] = true, -- Chaos-Born Hippogryph
@@ -990,7 +950,6 @@ ADDON.DB.Family = {
 [1267] = true, -- Alabaster Thunderwing
 [1553] = true, -- Liberated Slyvern
 [1674] = true, -- Temperamental Skyclaw
-[1930] = true, -- Spectral Wind Rider
 [2117] = true, -- Remembered Wind Rider
 [2308] = true, -- Chaos-Forged Wind Rider
 [2310] = true, -- Chaos-Born Wind Rider
@@ -1016,8 +975,6 @@ ADDON.DB.Family = {
 [1259] = true, -- Silver Tidestallion
 [1260] = true, -- Crimson Tidestallion
 [1262] = true, -- Inkscale Deepseeker
-[1873] = true, -- Abyssal Seahorse
-[1909] = true, -- Subdued Seahorse
 },
 ["Stingrays"] = {
 [855] = true, -- Darkwater Skate
@@ -1057,7 +1014,6 @@ ADDON.DB.Family = {
 [894] = true, -- Highlord's Valorous Charger
 [1198] = true, -- Kul Tiran Charger
 [1245] = true, -- Bloodflank Charger
-[1911] = true, -- Vicious War Steed
 [2481] = true, -- Midnight Darkmoon Charger
 [2482] = true, -- Lively Darkmoon Charger
 [2483] = true, -- Violet Darkmoon Charger
@@ -1083,7 +1039,7 @@ ADDON.DB.Family = {
 [532] = true, -- Ghastly Charger
 [547] = true, -- Hearthsteed
 [1168] = true, -- Fiery Hearthsteed
-[1928] = true, -- Tyrael's Charger
+[2605] = true, -- Inarius' Charger
 },
 ["Horned Steeds"] = {
 [222] = true, -- Swift Zhevra
@@ -1152,8 +1108,6 @@ ADDON.DB.Family = {
 [294] = true, -- Stormwind Steed
 [321] = true, -- Swift Gray Steed
 [343] = true, -- Swift Alliance Steed
-[1924] = true, -- Mountain Horse
-[1925] = true, -- Swift Mountain Horse
 },
 ["Undead Steeds"] = {
 [65] = true, -- Red Skeletal Horse
@@ -1179,7 +1133,10 @@ ADDON.DB.Family = {
 [1501] = true, -- Soulbound Gloomcharger
 [1502] = true, -- Fallen Charger
 [1774] = true, -- Valiance
-[1894] = true, -- Spectral Steed
+[2572] = true, -- Banshee's Chilling Charger
+[2579] = true, -- Forsaken's Grotesque Charger
+[2580] = true, -- Wailing Banshee's Charger
+[2581] = true, -- Banshee's Sickening Charger
 },
 },
 ["Humanoids"] = {
@@ -1277,7 +1234,6 @@ ADDON.DB.Family = {
 [935] = true, -- Blue Qiraji War Tank
 [936] = true, -- Red Qiraji War Tank
 [937] = true, -- Black Qiraji War Tank
-[1893] = true, -- Ultramarine Qiraji Battle Tank
 },
 ["Skyrazor"] = {
 [2219] = true, -- Sureki Skyrazor
@@ -1406,8 +1362,6 @@ ADDON.DB.Family = {
 [823] = true, -- Great Sunwalker Kodo
 [1201] = true, -- Frightened Kodo
 [1583] = true, -- Armored Siege Kodo
-[1869] = true, -- Summon Sunwalker Kodo
-[1870] = true, -- Summon Great Sunwalker Kodo
 },
 ["Mushan"] = {
 [515] = true, -- Son of Galleon
@@ -1533,6 +1487,7 @@ ADDON.DB.Family = {
 [1372] = true, -- Blisterback Bloodtusk
 [1373] = true, -- Gorespine
 [1375] = true, -- Lurid Bloodtusk
+[2600] = true, -- Unarmored Deathtusk Felboar
 },
 ["Camels"] = {
 [398] = true, -- Brown Riding Camel
@@ -1540,10 +1495,6 @@ ADDON.DB.Family = {
 [400] = true, -- Grey Riding Camel
 [432] = true, -- White Riding Camel
 [1288] = true, -- Explorer's Dunetrekker
-[1887] = true, -- Brown Riding Camel
-[1888] = true, -- Tan Riding Camel
-[1889] = true, -- Grey Riding Camel
-[1921] = true, -- White Riding Camel
 },
 ["Cervid"] = {
 [1431] = true, -- Pale Regal Cervid
@@ -1575,8 +1526,6 @@ ADDON.DB.Family = {
 [985] = true, -- Avenging Felcrusher
 [1006] = true, -- Lightforged Felcrusher
 [1242] = true, -- Beastlord's Irontusk
-[1871] = true, -- Summon Exarch's Elekk
-[1872] = true, -- Summon Great Exarch's Elekk
 },
 ["Mammoths"] = {
 [254] = true, -- Black War Mammoth
@@ -1613,6 +1562,7 @@ ADDON.DB.Family = {
 },
 ["Ox"] = {
 [1291] = true, -- Lucky Yun
+[2637] = true, -- Celestial Riding Ox
 },
 ["Rhinos"] = {
 [372] = true, -- Wooly White Rhino
@@ -1699,10 +1649,14 @@ ADDON.DB.Family = {
 [2249] = true, -- Hand of Reshkigaal
 },
 ["Hover Board"] = {
-[2145] = true, -- [PH] Goblin Surfboard - Blue
+[2145] = true, -- Kickin' Kezan Waveshredder
 [2152] = true, -- Pearlescent Goblin Wave Shredder
 [2333] = true, -- Soweezi's Vintage Waveshredder
 [2334] = true, -- Bronze Goblin Waveshredder
+[2575] = true, -- Grandmaster's Prophetic Board
+[2576] = true, -- Grandmaster's Deep Board
+[2577] = true, -- Grandmaster's Royal Board
+[2578] = true, -- Grandmaster's Smokey Board
 },
 ["Hovercraft"] = {
 [999] = true, -- Xiwyllag ATV
@@ -1746,6 +1700,7 @@ ADDON.DB.Family = {
 [2290] = true, -- Asset Advocator
 [2303] = true, -- Violet Goblin Shredder
 [2313] = true, -- Junkmaestro's Magnetomech
+[2604] = true, -- OC91 Chariot
 },
 ["Mechanical Animals"] = {
 [552] = true, -- Ironbound Wraithcharger
@@ -1801,8 +1756,6 @@ ADDON.DB.Family = {
 [842] = true, -- Vicious War Trike
 [1247] = true, -- Mechacycle Model W
 [1248] = true, -- Junkheap Drifter
-[1877] = true, -- Goblin Trike
-[1878] = true, -- Goblin Turbo-Trike
 [1943] = true, -- Incognitro, the Indecipherable Felcycle
 [1947] = true, -- Hateforged Blazecycle
 [1948] = true, -- Voidfire Deathcycle
@@ -1863,7 +1816,6 @@ ADDON.DB.Family = {
 },
 ["Undead Wolves"] = {
 [406] = true, -- Spectral Wolf
-[1895] = true, -- Spectral Wolf
 },
 ["War Wolves"] = {
 [423] = true, -- Vicious War Wolf
@@ -1872,7 +1824,6 @@ ADDON.DB.Family = {
 [1243] = true, -- Beastlord's Warwolf
 [1246] = true, -- Ironclad Frostclaw
 [1285] = true, -- Frostwolf Snarler
-[1912] = true, -- Vicious War Wolf
 [2201] = true, -- Sentinel War Wolf
 [2202] = true, -- [PH] Alliance Wolf Mount
 [2203] = true, -- Kaldorei War Wolf

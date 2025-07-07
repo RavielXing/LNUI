@@ -2,10 +2,11 @@ local _, ADDON = ...
 
 ADDON.DB = {}
 
+--local build = select(4, GetBuildInfo())
 ADDON.DB.Recent = {
-    ["minID"] = 2496,
-    ["blacklist"] = { 2507, 2508 },
-    ["whitelist"] = { 1824, 1948, 2178 },
+    ["minID"] = 2572,
+    ["blacklist"] = {  },
+    ["whitelist"] = { 2518 },
 }
 
 ADDON.DB.Source = {
@@ -971,10 +972,6 @@ ADDON.DB.Source = {
         [439138] = 19574, -- Voyaging Wilderling - Awakening the Dragonflight Raids
         [440444] = 20501, -- Zovaal's Soul Eater - Back from the Beyond
 
-        -- Remix: MoP
-        [446017] = 20593, -- August Phoenix
-        [446022] = 19876, -- Astral Emperor's Serpent
-
         -- War Within
         [447160] = 40097, -- Raging Cinderbee
         [447190] = 40232, -- Shadowed Swarmite - Glory of the Nerub-ar Raider
@@ -993,6 +990,7 @@ ADDON.DB.Source = {
         [1217235] = 41533, -- Crimson Shreddertank - WW Keystone Master S2
         [1218314] = 41966, -- Ny'alothan Shadow Worm - Mastering the Visions
         [1221694] = 40951, -- Enterprising Shreddertank - WW Keystone Legend S2
+        [1241263] = 42212, -- OC91 Chariot - Titan Console Overcharged
 
         ------------------------------
         -- Alliance ------------------
@@ -1355,7 +1353,7 @@ ADDON.DB.Source = {
     },
 
     ["World Event"] = {
-        -- https://wow.tools/dbc/?dbc=mount#page=1&colFilter[6]=6
+        -- https://wago.tools/db2/Mount?filter%5BSourceTypeEnum%5D=6&page=1
         --sourceType = { 7 }, -- cant use it, because some mounts are missassigned
 
         ["Timewalking"] = {
@@ -1374,6 +1372,9 @@ ADDON.DB.Source = {
             [1214940] = true, -- Ur'zul Fleshreaper
             [1214946] = true, -- Broodling of Sinestra
             [1214974] = true, -- Copper-Maned Quilen
+            [1226144] = true, -- Chrono Corsair
+            [1237631] = true, -- Moonlit Nightsaber
+            [1237703] = true, -- Ivory Savagemane
         },
 
         ["Darkmoon Faire"] = {
@@ -1425,6 +1426,8 @@ ADDON.DB.Source = {
         },
 
         ["Anniversary"] = {
+            [62048] = true, -- Illidari Doomhawk - 17th Anniversary
+            [294197] = true, -- Obsidian Worldbreaker - 15th Anniversary
             [428013] = true, -- Incognitro
             [452643] = true, -- Frayfeather Hippogryph
             [463133] = true, -- Coldflame Tempest
@@ -1503,8 +1506,7 @@ ADDON.DB.Source = {
         --  8 = promotion
         --  9 = TCG
 
-        [62048] = true, -- Illidari Doomhawk - 17th Anniversary
-        [294197] = true, -- Obsidian Worldbreaker - 15th Anniversary
+        [1241429] = true, -- Inarius Charger - 20th Anniversary Diable
     },
 }
 
@@ -1612,6 +1614,8 @@ ADDON.DB.FeatsOfStrength = {
     [1831] = {19091, 19295}, -- Verdant Gladiator's Slitherdrake - Gladiator: Dragonflight Season 3
     [2056] = 19501, -- Vicious Dreamtalon -- Draconic Combatant
     [2057] = 19502, -- Vicious Dreamtalon -- Draconic Combatant
+    [2142] = 20593, -- August Phoenix
+    [2143] = 19876, -- Astral Emperor's Serpent
     [2150] = 40397, -- Vicious Skyflayer - Forged Combatant -- War Within: Season 1
     [2211] = 40396, -- Vicious Skyflayer - Forged Combatant -- War Within: Season 1
     [2218] = {40398, 40393}, -- Forged Gladiator's Fel Bat - Gladiator: War Within Season 1
@@ -1654,6 +1658,7 @@ ADDON.DB.Expansion = {
     [4] = { -- Mists of Pandaria
         ["minID"] = 448,
         ["maxID"] = 571,
+        [467] = true, -- Cataclysmic Gladiator's Twilight Drake
     },
 
     [5] = { -- Warlords of Draenor
@@ -1747,12 +1752,12 @@ ADDON.DB.Expansion = {
 
 ADDON.DB.Type = {
     -- https://warcraft.wiki.gg/wiki/API_C_MountJournal.GetMountInfoExtraByID
-    -- https://wow.tools/dbc/?dbc=mounttype
+    -- https://wago.tools/db2/MountType
     ground = {
         typeIDs = { 225, 230, 231, 241, 269, 284, 408, 412 },
     },
     flying = {
-        typeIDs = { 229, 238, 247, 248, 398, 402, 407, 424, 426, 428, 429, 436, 437, 444, 445 },
+        typeIDs = { 229, 238, 247, 248, 263, 398, 402, 407, 424, 426, 428, 429, 436, 437, 444, 445 },
     },
     underwater = {
         typeIDs = { 231, 232, 254, 407, 412, 436},

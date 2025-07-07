@@ -6,8 +6,8 @@ local function renderToolbar()
     local lastButton
     local hasElements = false
 
-    if MountJournal.SummonRandomFavoriteButton then
-        lastButton = MountJournal.SummonRandomFavoriteButton
+    if MountJournal.SummonRandomFavoriteSpellFrame then
+        lastButton = MountJournal.SummonRandomFavoriteSpellFrame.Button
     end
 
     local names = GetKeysArray(buttonList)
@@ -35,8 +35,8 @@ local function renderToolbar()
         end
     end
 
-    if MountJournal.SummonRandomFavoriteButton then
-        MountJournal.SummonRandomFavoriteButton.spellname:SetShown(not hasElements)
+    if MountJournal.SummonRandomFavoriteSpellFrame then
+        MountJournal.SummonRandomFavoriteSpellFrame.Label:SetShown(not hasElements)
     end
 end
 

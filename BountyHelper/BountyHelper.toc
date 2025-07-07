@@ -6,9 +6,9 @@
 ## IconTexture: Interface\AddOns\BountyHelper\Assets\icon
 ## Dependencies: !!!Libs
 ## Author: Bettiold
-## Version: 1.03b
+## Version: 1.06
 ## Notes: Your ultimate companion for collecting mounts from raids and dungeons
-## SavedVariables: BountyHelperDB
+## SavedVariables: BountyHelperDB, dbBH
 
 Libs\LibStub.lua
 Libs\CallbackHandler-1.0.lua

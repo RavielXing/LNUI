@@ -1,301 +1,303 @@
-local instanceToMap = {
-    [249] = "奥妮克希亚的巢穴",
-    [329] = "斯坦索姆",
-    [532] = "卡拉赞",
-    [550] = "风暴要塞",
-    [556] = "塞泰克大厅",
-    [575] = "乌特加德之巅",
-    [585] = "魔导师平台",
-    [603] = "奥杜尔",
-    [616] = "永恒之眼",
-    [624] = "阿尔卡冯的宝库",
-    [631] = "冰冠堡垒",
-    [657] = "旋云之巅",
-    [720] = "火焰之地",
-    [725] = "巨石之核",
-    [754] = "风神王座",
-    [859] = "祖尔格拉布",
-    [967] = "巨龙之魂",
-    [1008] = "魔古山宝库",
-    [1098] = "雷神王座",
-    [1136] = "决战奥格瑞玛",
-    [1205] = "黑石铸造厂",
-    [1448] = "地狱火堡垒",
-    [1530] = "暗夜要塞",
-    [1651] = "重返卡拉赞",
-    [1676] = "萨格拉斯之墓",
-    [1712] = "安托鲁斯，燃烧王座",
-    [1754] = "自由镇",
-    [1762] = "诸王之眠",
-    [1841] = "地渊孢林",
-    [2070] = "达萨罗之战",
-    [2217] = "尼奥罗萨，觉醒之城",
-    [2286] = "通灵战潮",
-    [2441] = "塔扎维什，帷纱集市",
-    [2450] = "统御圣所",
-    [2481] = "初诞者圣墓",
-}
-
+local instanceToMap = {}
 local instanceOrderList = {
     249, 329, 532, 550, 556, 575, 585, 603, 616, 624, 631, 657, 720, 725,
     754, 859, 967, 1008, 1098, 1136, 1205, 1448, 1530, 1651, 1676, 1712,
     1754, 1762, 1841, 2070, 2217, 2286, 2441, 2450, 2481
 }
+local waypoints = {
+    [249] = {point = {70, 0.5217, 0.7595}},
+    [329] = {point = {23, 0.4361, 0.1756}},
+    [532] = {point = {42, 0.4715, 0.7494}},
+    [550] = {point = {109, 0.7329, 0.6386}},
+    [556] = {point = {108, 0.4455, 0.6549}},
+    [575] = {point = {117, 0.572, 0.4652}},
+    [585] = {point = {122, 0.6082, 0.3077}},
+    [603] = {point = {120, 0.4179, 0.1754}},
+    [616] = {point = {114, 0.2756, 0.2677}},
+    [624] = {point = {123, 0.5008, 0.1189}},
+    [631] = {point = {118, 0.5391, 0.8729}},
+    [657] = {point = {249, 0.7665, 0.8433}},
+    [720] = {point = {198, 0.4647, 0.7812}},
+    [725] = {point = {207, 0.4743, 0.5254}},
+    [754] = {point = {249, 0.3712, 0.8162}},
+    [859] = {point = {50, 0.7219, 0.3284}},
+    [967] = {point = {75, 0.6103, 0.2105}},
+    [1008] = {point = {379, 0.5967, 0.3963}},
+    [1098] = {point = {504, 0.6379, 0.3220}},
+    [1136] = {point = {390, 0.7421, 0.4202}},
+    [1205] = {point = {543, 0.5146, 0.2710}},
+    [1448] = {point = {534, 0.4689, 0.5213}},
+    [1530] = {point = {680, 0.4349, 0.5707}},
+    [1651] = {point = {42, 0.467, 0.701}},
+    [1676] = {point = {646, 0.6397, 0.2138}},
+    [1712] = {point = {885, 0.5486, 0.6256}},
+    [1754] = {point = {895, 0.843, 0.7836}},
+    [1762] = {point = {862, 0.3712, 0.3938}},
+    [1841] = {point = {863, 0.5125, 0.6472}},
+    [2070] = {point = {{895, 0.7444, 0.2853}, {862, 0.5421, 0.2991}}},
+    --[2217] = {point = {0, 0, 0}}, TODO Ny'alotha
+    [2286] = {point = {1533, 0.4017, 0.5516}},
+    [2441] = {point = {1550, 0.3154, 0.7609, 2016}},
+    [2450] = {point = {1543, 0.6974, 0.322}},
+    [2481] = {point = {1970, 0.8026, 0.5302}}
+}
+
 local instanceOrderMap = {}
 for i, id in ipairs(instanceOrderList) do
     instanceOrderMap[id] = i
 end
 
+local faction
 local bossData = {
     [1] = { --difficultyID (1) Normal Dungeon
         [329] = { --instanceID
-            {bossName = "奥里克斯·瑞文戴尔领主", encounterID = 484, killed = false, mountID = 13335, journalMountID = 69, chance = 0.9, zoneID = 23, coordX = 0.2691, coordY = 0.1180},
+            {bossName = "Lord Aurius Rivendare", encounterID = 6, killed = false, mountID = 13335, journalMountID = 69, chance = 0.9},
         },
         [657] = { --instanceID
-            {bossName = "阿尔泰鲁斯", encounterID = 1041, killed = false, mountID = 63040, journalMountID = 395, chance = 0.7, zoneID = 249, coordX = 0.7665, coordY = 0.8433},
+            {bossName = "Altairus", encounterID = 2, killed = false, mountID = 63040, journalMountID = 395, chance = 0.7},
         },
         [725] = { --instanceID
-            {bossName = "岩皮", encounterID = 1059, killed = false, mountID = 63043, journalMountID = 397, chance = 0.7, zoneID = 207, coordX = 0.4743, coordY = 0.5254},
+            {bossName = "Slabhide", encounterID = 2, killed = false, mountID = 63043, journalMountID = 397, chance = 0.7},
         },
     },
     [2] = { --difficultyID (2) Heroic Dungeon
         [556] = { --instanceID
-            {bossName = "安苏", encounterID = 1904, killed = false, mountID = 32768, journalMountID = 185, chance = 1.6, zoneID = 108, coordX = 0.4455, coordY = 0.6549},
+            {bossName = "Anzu", encounterID = 2, killed = false, mountID = 32768, journalMountID = 185, chance = 1.6},
         },
         [585] = { --instanceID
-            {bossName = "凯尔萨斯·逐日者", encounterID = 1894, killed = false, mountID = 35513, journalMountID = 213, chance = 4.0, zoneID = 122, coordX = 0.6082, coordY = 0.3077},
+            {bossName = "Kael'thas Sunstrider", encounterID = 4, killed = false, mountID = 35513, journalMountID = 213, chance = 4.0},
         },
         [575] = { --instanceID
-            {bossName = "残忍的斯卡迪", encounterID = 2029, killed = false, mountID = 44151, journalMountID = 264, chance = 0.8, zoneID = 117, coordX = 0.572, coordY = 0.4652},
+            {bossName = "Skadi the Ruthless", encounterID = 3, killed = false, mountID = 44151, journalMountID = 264, chance = 0.8},
         },
         [657] = { --instanceID
-            {bossName = "阿尔泰鲁斯", encounterID = 1041, killed = false, mountID = 63040, journalMountID = 395, chance = 0.7, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Altairus", encounterID = 2, killed = false, mountID = 63040, journalMountID = 395, chance = 0.7},
         },
         [725] = { --instanceID
-            {bossName = "岩皮", encounterID = 1059, killed = false, mountID = 63043, journalMountID = 397, chance = 0.7, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Slabhide", encounterID = 2, killed = false, mountID = 63043, journalMountID = 397, chance = 0.7},
         },
         [859] = { --instanceID
-            {bossName = "血领主曼多基尔", encounterID = 1179, killed = false, mountID = 68823, journalMountID = 410, chance = 0.7, zoneID = 50, coordX = 0.7219, coordY = 0.3284},
-            {bossName = "高阶祭司基尔娜拉", encounterID = 1180, killed = false, mountID = 68824, journalMountID = 411, chance = 0.9, zoneID = 50, coordX = 0.7219, coordY = 0.3284},
+            {bossName = "Bloodlord Mandokir", encounterID = 2, killed = false, mountID = 68823, journalMountID = 410, chance = 0.7},
+            {bossName = "High Priestess Kilnara", encounterID = 7, killed = false, mountID = 68824, journalMountID = 411, chance = 0.9},
         },
         [2441] = { --instanceID
-            {bossName = "索·莉亚", encounterID = 2442, killed = false, mountID = 186638, journalMountID = 1481, chance = 2.0, zoneID = 1550, coordX = 0.3154, coordY = 0.7609},
+            {bossName = "So'leah", encounterID = 8, killed = false, mountID = 186638, journalMountID = 1481, chance = 2.0},
         },
     },
     [3] = { --difficultyID (3) (10) Normal Raid
         [532] = { --instanceID
-            {bossName = "猎手阿图门", encounterID = 652, killed = false, mountID = 30480, journalMountID = 168, chance = 1.1, zoneID = 42, coordX = 0.4715, coordY = 0.7494},
+            {bossName = "Attumen the Huntsman", encounterID = 2, killed = false, mountID = 30480, journalMountID = 168, chance = 1.1},
         },
         [616] = { --instanceID
-            {bossName = "玛里苟斯", encounterID = 1094, killed = false, mountID = 43952, journalMountID = 246, chance = 3.0, zoneID = 114, coordX = 0.2756, coordY = 0.2677},
-            {bossName = "玛里苟斯", encounterID = 1094, killed = false, mountID = 43953, journalMountID = 247, chance = 4.0, zoneID = 114, coordX = 0.2756, coordY = 0.2677},
+            {bossName = "Malygos", encounterID = 1, killed = false, mountID = 43952, journalMountID = 246, chance = 3.0},
+            {bossName = "Malygos", encounterID = 1, killed = false, mountID = 43953, journalMountID = 247, chance = 4.0},
         },
         [624] = { --instanceID
-            {bossName = "石头守望者", encounterID = 1126, killed = false, mountID = 43959, journalMountID = 286, chance = 1.1, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "风暴守望者", encounterID = 1127, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "火焰守望者", encounterID = 1128, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "冰霜守望者", encounterID = 1129, killed = false, mountID = 43959, journalMountID = 286, chance = 0.8, zoneID = 123, coordX = 0.5008, coordY = 0.1189},
+            {bossName = "Archavon the Stone Watcher", encounterID = 1, killed = false, mountID = 43959, journalMountID = 286, chance = 1.1},
+            {bossName = "Emalon the Storm Watcher", encounterID = 2, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0},
+            {bossName = "Koralon the Flame Watcher", encounterID = 3, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0},
+            {bossName = "Toravon the Ice Watcher", encounterID = 4, killed = false, mountID = 43959, journalMountID = 286, chance = 0.8},
         },
         [249] = { --instanceID
-            {bossName = "奥妮克希亚", encounterID = 1084, killed = false, mountID = 49636, journalMountID = 349, chance = 1.5, zoneID = 70, coordX = 0.5217, coordY = 0.7595},
+            {bossName = "Onyxia", encounterID = 1, killed = false, mountID = 49636, journalMountID = 349, chance = 1.5},
         },
         [754] = { --instanceID
-            {bossName = "奥拉基尔", encounterID = 1034, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0, zoneID = 249, coordX = 0.3712, coordY = 0.8162},
+            {bossName = "Al'Akir", encounterID = 2, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0},
         },
         [967] = { --instanceID
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0, zoneID = 75, coordX = 0.6103, coordY = 0.2105},
-            {bossName = "奥卓克希昂", encounterID = 1297, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2, zoneID = 75, coordX = 0.6103, coordY = 0.2105},
+            {bossName = "Ultraxion", encounterID = 5, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0},
         },
         [1008] = { --instanceID
-            {bossName = "伊拉贡", encounterID = 1500, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0, zoneID = 379, coordX = 0.5967, coordY = 0.3963},
+            {bossName = "Elegon", encounterID = 5, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0},
         },
         [1098] = { --instanceID
-            {bossName = "赫利东", encounterID = 1575, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0, zoneID = 504, coordX = 0.6379, coordY = 0.3220},
-            {bossName = "季鹍", encounterID = 1573, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0, zoneID = 504, coordX = 0.6379, coordY = 0.3220},
+            {bossName = "Horridon", encounterID = 2, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0},
+            {bossName = "Ji-Kun", encounterID = 6, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0},
         },
     },
     [4] = { --difficultyID (4) (25) Normal Raid
         [550] = { --instanceID
-            {bossName = "凯尔萨斯·逐日者", encounterID = 733, killed = false, mountID = 32458, journalMountID = 183, chance = 1.7, zoneID = 109, coordX = 0.7329, coordY = 0.6386},
+            {bossName = "Kael'thas Sunstrider", encounterID = 4, killed = false, mountID = 32458, journalMountID = 183, chance = 1.7},
         },
         [616] = { --instanceID
-            {bossName = "玛里苟斯", encounterID = 1094, killed = false, mountID = 43952, journalMountID = 246, chance = 3.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "玛里苟斯", encounterID = 1094, killed = false, mountID = 43953, journalMountID = 247, chance = 4.0, zoneID = 0, coordY = 0},
+            {bossName = "Malygos", encounterID = 1, killed = false, mountID = 43952, journalMountID = 246, chance = 3.0},
+            {bossName = "Malygos", encounterID = 1, killed = false, mountID = 43953, journalMountID = 247, chance = 4.0},
         },
         [624] = { --instanceID
-            {bossName = "石头守望者", encounterID = 1126, killed = false, mountID = 43959, journalMountID = 286, chance = 1.1, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "风暴守望者", encounterID = 1127, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "火焰守望者", encounterID = 1128, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "冰霜守望者", encounterID = 1129, killed = false, mountID = 43959, journalMountID = 286, chance = 0.8, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Archavon the Stone Watcher", encounterID = 1, killed = false, mountID = 43959, journalMountID = 286, chance = 1.1},
+            {bossName = "Emalon the Storm Watcher", encounterID = 2, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0},
+            {bossName = "Koralon the Flame Watcher", encounterID = 3, killed = false, mountID = 43959, journalMountID = 286, chance = 1.0},
+            {bossName = "Toravon the Ice Watcher", encounterID = 4, killed = false, mountID = 43959, journalMountID = 286, chance = 0.8},
         },
         [249] = { --instanceID
-            {bossName = "奥妮克希亚", encounterID = 1084, killed = false, mountID = 49636, journalMountID = 349, chance = 1.5, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Onyxia", encounterID = 1, killed = false, mountID = 49636, journalMountID = 349, chance = 1.5},
         },
         [754] = { --instanceID
-            {bossName = "奥拉基尔", encounterID = 1034, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Al'Akir", encounterID = 2, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0},
         },
         [967] = { --instanceID
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0, zoneID = 75, coordX = 0.6103, coordY = 0.2105},
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77069, journalMountID = 444, chance = 1.8, zoneID = 75, coordX = 0.6103, coordY = 0.2105},
-            {bossName = "奥卓克希昂", encounterID = 1297, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Ultraxion", encounterID = 5, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77069, journalMountID = 444, chance = 1.8},
         },
         [1008] = { --instanceID
-            {bossName = "伊拉贡", encounterID = 1500, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Elegon", encounterID = 5, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0},
         },
         [1098] = { --instanceID
-            {bossName = "赫利东", encounterID = 1575, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "季鹍", encounterID = 1573, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Horridon", encounterID = 2, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0},
+            {bossName = "Ji-Kun", encounterID = 6, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0},
         },
     },
     [5] = { --difficultyID (5) (10) Heroic Raid
         [754] = { --instanceID
-            {bossName = "奥拉基尔", encounterID = 1034, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Al'Akir", encounterID = 2, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0},
         },
         [967] = { --instanceID
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "奥卓克希昂", encounterID = 1297, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Ultraxion", encounterID = 5, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0},
         },
         [1008] = { --instanceID
-            {bossName = "伊拉贡", encounterID = 1500, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Elegon", encounterID = 5, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0},
         },
         [1098] = { --instanceID
-            {bossName = "赫利东", encounterID = 1575, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "季鹍", encounterID = 1573, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Horridon", encounterID = 2, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0},
+            {bossName = "Ji-Kun", encounterID = 6, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0},
         },
     },
     [6] = { --difficultyID (6) (25) Heroic Raid
         [631] = { --instanceID
-            {bossName = "巫妖王", encounterID = 1106, killed = false, mountID = 50818, journalMountID = 363, chance = 0.8, zoneID = 118, coordX = 0.5391, coordY = 0.8729},
+            {bossName = "The Lich King", encounterID = 12, killed = false, mountID = 50818, journalMountID = 363, chance = 0.8},
         },
         [754] = { --instanceID
-            {bossName = "奥拉基尔", encounterID = 1034, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Al'Akir", encounterID = 2, killed = false, mountID = 63041, journalMountID = 396, chance = 2.0},
         },
         [967] = { --instanceID
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "疯狂的死亡之翼", encounterID = 1299, killed = false, mountID = 77069, journalMountID = 444, chance = 1.8, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "奥卓克希昂", encounterID = 1297, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2, zoneID = 71, coordX = 0.6528, coordY = 0.4815},
+            {bossName = "Ultraxion", encounterID = 5, killed = false, mountID = 78919, journalMountID = 445, chance = 1.2},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77067, journalMountID = 442, chance = 3.0},
+            {bossName = "Madness of Deathwing", encounterID = 8, killed = false, mountID = 77069, journalMountID = 444, chance = 1.8},
         },
         [1008] = { --instanceID
-            {bossName = "伊拉贡", encounterID = 1500, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Elegon", encounterID = 5, killed = false, mountID = 87777, journalMountID = 478, chance = 4.0},
         },
         [1098] = { --instanceID
-            {bossName = "赫利东", encounterID = 1575, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0, zoneID = 10, coordX = 49, coordY = 49},
-            {bossName = "季鹍", encounterID = 1573, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0, zoneID = 504, coordX = 0.6379, coordY = 0.3220},
+            {bossName = "Horridon", encounterID = 2, killed = false, mountID = 93666, journalMountID = 531, chance = 2.0},
+            {bossName = "Ji-Kun", encounterID = 6, killed = false, mountID = 95059, journalMountID = 543, chance = 2.0},
         },
     },
     [14] = { --difficultyID (14) Normal Raid
         [603] = { --instanceID
-            {bossName = "尤格-萨隆", encounterID = 1143, killed = false, mountID = 45693, journalMountID = 304, chance = 1.0, zoneID = 120, coordX = 0.4179, coordY = 0.1754},
+            {bossName = "Yogg-Saron", encounterID = 13, killed = false, mountID = 45693, journalMountID = 304, chance = 1.0},
         },
         [720] = { --instanceID
-            {bossName = "拉格纳罗斯", encounterID = 1203, killed = false, mountID = 69224, journalMountID = 415, chance = 1.7, zoneID = 198, coordX = 0.4647, coordY = 0.7812},
-            {bossName = "奥利瑟拉佐尔", encounterID = 1206, killed = false, mountID = 71665, journalMountID = 425, chance = 2.0, zoneID = 198, coordX = 0.4647, coordY = 0.7812},
+            {bossName = "Alysrazor", encounterID = 3, killed = false, mountID = 71665, journalMountID = 425, chance = 2.0},
+            {bossName = "Ragnaros", encounterID = 7, killed = false, mountID = 69224, journalMountID = 415, chance = 1.7},
         },
         [1530] = { --instanceID
-            {bossName = "古尔丹", encounterID = 1866, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5, zoneID = 680, coordX = 0.4349, coordY = 0.5707},
+            {bossName = "Gul'dan", encounterID = 10, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5},
         },
         [1676] = { --instanceID
-            {bossName = "主母萨丝琳", encounterID = 2037, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Mistress Sassz'ine", encounterID = 5, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2},
         },
         [1712] = { --instanceID
-            {bossName = "萨格拉斯的恶犬", encounterID = 2074, killed = false, mountID = 152816, journalMountID = 971, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Felhounds of Sargeras", encounterID = 2, killed = false, mountID = 152816, journalMountID = 971, chance = 1.0},
         },
         [2070] = { --instanceID
-            {bossName = "大工匠梅卡托克", encounterID = 2276, killed = false, mountID = 166518, journalMountID = 1217, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Mekkatorque", encounterID = 7, killed = false, mountID = 166518, journalMountID = 1217, chance = 2.0},
         },
         [2450] = { --instanceID
-            {bossName = "九武神", encounterID = 2429, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "The Nine", encounterID = 3, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3},
         },
     },
     [15] = { --difficultyID (14) Heroic Raid
         [720] = { --instanceID
-            {bossName = "拉格纳罗斯", encounterID = 1203, killed = false, mountID = 69224, journalMountID = 415, chance = 1.7, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "奥利瑟拉佐尔", encounterID = 1206, killed = false, mountID = 71665, journalMountID = 425, chance = 2.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Alysrazor", encounterID = 3, killed = false, mountID = 71665, journalMountID = 425, chance = 2.0},
+            {bossName = "Ragnaros", encounterID = 7, killed = false, mountID = 69224, journalMountID = 415, chance = 1.7},
         },
         [1530] = { --instanceID
-            {bossName = "古尔丹", encounterID = 1866, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Gul'dan", encounterID = 10, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5},
         },
         [1676] = { --instanceID
-            {bossName = "主母萨丝琳", encounterID = 2037, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Mistress Sassz'ine", encounterID = 5, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2},
         },
         [1712] = { --instanceID
-            {bossName = "萨格拉斯的恶犬", encounterID = 2074, killed = false, mountID = 152816, journalMountID = 971, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Felhounds of Sargeras", encounterID = 2, killed = false, mountID = 152816, journalMountID = 971, chance = 1.0},
         },
         [2070] = { --instanceID
-            {bossName = "大工匠梅卡托克", encounterID = 2276, killed = false, mountID = 166518, journalMountID = 1217, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Mekkatorque", encounterID = 7, killed = false, mountID = 166518, journalMountID = 1217, chance = 2.0},
         },
         [2450] = { --instanceID
-            {bossName = "九武神", encounterID = 2429, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "The Nine", encounterID = 3, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3},
         },
     },
     [16] = { --difficultyID (16) Mythic Raid
         [1136] = { --instanceID
-            {bossName = "加尔鲁什·地狱咆哮", encounterID = 1623, killed = false, mountID = 104253, journalMountID = 559, chance = 0.9, zoneID = 390, coordX = 0.7421, coordY = 0.4202},
+            {bossName = "Garrosh Hellscream", encounterID = 14, killed = false, mountID = 104253, journalMountID = 559, chance = 0.9},
         },
         [1205] = { --instanceID
-            {bossName = "黑手", encounterID = 1704, killed = false, mountID = 116660, journalMountID = 613, chance = 2.0, zoneID = 543, coordX = 0.5146, coordY = 0.2710},
+            {bossName = "Blackhand", encounterID = 10, killed = false, mountID = 116660, journalMountID = 613, chance = 2.0},
         },
         [1448] = { --instanceID
-            {bossName = "阿克蒙德", encounterID = 1799, killed = false, mountID = 123890, journalMountID = 751, chance = 4.0, zoneID = 534, coordX = 0.4689, coordY = 0.5213},
+            {bossName = "Archimonde", encounterID = 13, killed = false, mountID = 123890, journalMountID = 751, chance = 4.0},
         },
         [1530] = { --instanceID
-            {bossName = "古尔丹", encounterID = 1866, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "古尔丹", encounterID = 1866, killed = false, mountID = 137575, journalMountID = 633, chance = 8.0, zoneID = 680, coordX = 0.4349, coordY = 0.5707},
+            {bossName = "Gul'dan", encounterID = 10, killed = false, mountID = 137574, journalMountID = 791, chance = 0.5},
+            {bossName = "Gul'dan", encounterID = 10, killed = false, mountID = 137575, journalMountID = 633, chance = 8.0},
         },
         [1676] = { --instanceID
-            {bossName = "主母萨丝琳", encounterID = 2037, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Mistress Sassz'ine", encounterID = 5, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2},
         },
         [1712] = { --instanceID
-            {bossName = "阿古斯", encounterID = 2092, killed = false, mountID = 152789, journalMountID = 954, chance = 0.8, zoneID = 885, coordX = 0.5486, coordY = 0.6256},
-            {bossName = "萨格拉斯的恶犬", encounterID = 2074, killed = false, mountID = 152816, journalMountID = 971, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "Felhounds of Sargeras", encounterID = 2, killed = false, mountID = 152816, journalMountID = 971, chance = 1.0},
+            {bossName = "Argus the Unmaker", encounterID = 11, killed = false, mountID = 152789, journalMountID = 954, chance = 0.8},
         },
         [2070] = { --instanceID
-            {bossName = "大工匠梅卡托克", encounterID = 2276, killed = false, mountID = 166518, journalMountID = 1217, chance = 0.0, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "吉安娜·普罗德摩尔", encounterID = 2281, killed = false, mountID = 166705, journalMountID = 1219, chance = 0.6, zoneID = 895, coordX = 0.7444, coordY = 0.2853},
+            {bossName = "Mekkatorque", encounterID = 7, killed = false, mountID = 166518, journalMountID = 1217, chance = 2.0},
+            {bossName = "Lady Jaina Proudmoore", encounterID = 9, killed = false, mountID = 166705, journalMountID = 1219, chance = 0.6},
         },
         [2217] = { --instanceID
-            {bossName = "腐蚀者恩佐斯", encounterID = 2344, killed = false, mountID = 174872, journalMountID = 1293, chance = 0.6, zoneID = 0, coordX = 0, coordY = 0},
+            {bossName = "N'Zoth the Corruptor", encounterID = 12, killed = false, mountID = 174872, journalMountID = 1293, chance = 0.6},
         },
         [2450] = { --instanceID
-            {bossName = "九武神", encounterID = 2429, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3, zoneID = 0, coordX = 0, coordY = 0},
-            {bossName = "希尔瓦娜斯·风行者", encounterID = 2435, killed = false, mountID = 186642, journalMountID = 1471, chance = 0.4, zoneID = 1543, coordX = 0.6974, coordY = 0.322},
+            {bossName = "The Nine", encounterID = 3, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3},
+            {bossName = "Sylvanas Windrunner", encounterID = 10, killed = false, mountID = 186642, journalMountID = 1471, chance = 0.4},
         },
         [2481] = { --instanceID
-            {bossName = "典狱长", encounterID = 2537, killed = false, mountID = 190768, journalMountID = 1587, chance = 0.5, zoneID = 1970, coordX = 0.8026, coordY = 0.5302},
+            {bossName = "The Jailer", encounterID = 11, killed = false, mountID = 190768, journalMountID = 1587, chance = 0.5},
         },
     },
     [23] = { --difficultyID (23) Mythic Dungeon
         [1651] = { --instanceID
-            {bossName = "猎手阿图门", encounterID = 1960, killed = false, mountID = 142236, journalMountID = 875, chance = 0.9, zoneID = 42, coordX = 0.4715, coordY = 0.7494},
+            {bossName = "Attumen the Huntsman", encounterID = 5, killed = false, mountID = 142236, journalMountID = 875, chance = 0.9},
         },
         [1754] = { --instanceID
-            {bossName = "哈兰·斯威提", encounterID = 2096, killed = false, mountID = 159842, journalMountID = 995, chance = 0.8, zoneID = 895, coordX = 0.843, coordY = 0.7836},
+            {bossName = "Lord Harlan Sweete", encounterID = 4, killed = false, mountID = 159842, journalMountID = 995, chance = 0.8},
         },
         [1762] = { --instanceID
-            {bossName = "达萨大王", encounterID = 2143, killed = false, mountID = 159921, journalMountID = 1040, chance = 0.7, zoneID = 862, coordX = 0.3712, coordY = 0.3938},
+            {bossName = "King Dazar", encounterID = 4, killed = false, mountID = 159921, journalMountID = 1040, chance = 0.7},
         },
         [1841] = { --instanceID
-            {bossName = "不羁畸变怪", encounterID = 2123, killed = false, mountID = 160829, journalMountID = 1053, chance = 0.7, zoneID = 863, coordX = 0.5125, coordY = 0.6472},
+            {bossName = "Unbound Abomination", encounterID = 4, killed = false, mountID = 160829, journalMountID = 1053, chance = 0.7},
         },
         [2286] = { --instanceID
-            {bossName = "缚霜者纳尔佐", encounterID = 2390, killed = false, mountID = 181819, journalMountID = 1406, chance = 0.8, zoneID = 1533, coordX = 0.4017, coordY = 0.5516},
+            {bossName = "Nalthor the Rimebinder", encounterID = 4, killed = false, mountID = 181819, journalMountID = 1406, chance = 0.8},
         },
         [2441] = { --instanceID
-            {bossName = "索·莉亚", encounterID = 2442, killed = false, mountID = 186638, journalMountID = 1481, chance = 2.0, zoneID = 1550, coordX = 0.3154, coordY = 0.7609},
+            {bossName = "So'leah", encounterID = 8, killed = false, mountID = 186638, journalMountID = 1481, chance = 2.0},
         },
     },
     [17] = { --difficultyID (17) LFR Raid
         [1676] = { --instanceID
-            {bossName = "主母萨丝琳", encounterID = 2037, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2, zoneID = 646, coordX = 0.6397, coordY = 0.2138},
+            {bossName = "Mistress Sassz'ine", encounterID = 5, killed = false, mountID = 143643, journalMountID = 899, chance = 0.2, lfr = {619, 0.4647, 0.6488, 627}},
         },
         [1712] = { --instanceID
-            {bossName = "萨格拉斯的恶犬", encounterID = 2074, killed = false, mountID = 152816, journalMountID = 971, chance = 0.0, zoneID = 885, coordX = 0.5486, coordY = 0.6256},
+            {bossName = "Felhounds of Sargeras", encounterID = 2, killed = false, mountID = 152816, journalMountID = 971, chance = 1.0, lfr = {619, 0.4647, 0.6488, 627}},
         },
         [2070] = { --instanceID
-            {bossName = "吉安娜·普罗德摩尔", encounterID = 2281, killed = false, mountID = 166518, journalMountID = 1217, chance = 0.0, zoneID = 895, coordX = 0.7444, coordY = 0.2853},
+            {bossName = "Lady Jaina Proudmoore", encounterID = 9, killed = false, mountID = 166518, journalMountID = 1217, chance = 2.0, lfr = {{1161, 0.7418, 0.135}, {1164, 0.6859, 0.3042}}},
         },
         [2450] = { --instanceID
-            {bossName = "九武神", encounterID = 2429, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3, zoneID = 1543, coordX = 0.6974, coordY = 0.322},
+            {bossName = "The Nine", encounterID = 3, killed = false, mountID = 186656, journalMountID = 1500, chance = 0.3, lfr = {1670, 0.4163, 0.711}},
         },
     },
 }
@@ -310,6 +312,8 @@ MyMountTracker.mountDataLoaded = false
 
 local hideOwned = false
 local hideKilled = false
+local hideButton = false
+local lockEsc = false
 local currentScale = 1.0
 local minimapButton = nil
 
@@ -380,6 +384,19 @@ local COLORS = {
     GREY = "|cffb0b0b0", WHITE = "|cffffffff", BLUE = "|cff70aeff",
 }
 
+dbBH = {minimap = {hide = false}}
+local buttonBH
+local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("BountyHelper",{
+  icon = "Interface\\AddOns\\BountyHelper\\Assets\\icon",
+  OnClick = function(self,button) if button == "LeftButton" then SlashCmdList["CBH"]() end end,
+  OnTooltipShow = function(tooltip)
+    tooltip:AddLine("|cffffffff收集者悬赏助手")
+    tooltip:AddLine(COLORS.GREEN .. "<点击打开收集者悬赏助手>")
+    tooltip:SetScale(GameTooltip:GetScale())
+  end
+})
+
+local closeSettings
 function MyMountTracker:CreateUI()
     local f = CreateFrame("Frame", "MyMountTrackerFrame", UIParent, "BackdropTemplate")
     f:SetSize(650, 600)
@@ -392,12 +409,14 @@ function MyMountTracker:CreateUI()
     f:SetScript("OnMouseDown", f.StartMoving)
     f:SetScript("OnMouseUp", f.StopMovingOrSizing)
     f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-    f:SetBackdropColor(0.03, 0.03, 0.03, 0.825)
+    f:SetBackdropColor(0.03137, 0.03137, 0.03137, 0.825)
+    f:SetClipsChildren(true)
     f:Hide()
     MyMountTracker.Frames.Main = f
 
     local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
-    title:SetPoint("TOPLEFT", 12, -12)
+    title:SetHeight(40)
+    title:SetPoint("TOPLEFT", 12, 0)
     title:SetText(COLORS.GOLD .. "收集者悬赏助手")
 
     local closeButton = CreateFrame("Button", nil, f, "UIPanelCloseButton")
@@ -405,9 +424,10 @@ function MyMountTracker:CreateUI()
     closeButton:SetScript("OnClick", function(self)
         MyMountTracker.Frames.Main:Hide()
     end)
+    closeButton:Hide()
 
     local toMountViewButton = CreateFrame("Button", "MyMountTrackerToMountViewButton", f, "UIPanelButtonTemplate")
-    toMountViewButton:SetPoint("TOPRIGHT", -45, -6)
+    toMountViewButton:SetPoint("TOPRIGHT", -60, -6)
     toMountViewButton:SetText("按坐骑排序")
     toMountViewButton:SetSize(120, 22)
     toMountViewButton:SetScale(1.2)
@@ -415,7 +435,7 @@ function MyMountTracker:CreateUI()
     MyMountTracker.Frames.ToMountViewButton = toMountViewButton
 
     local toDifficultyViewButton = CreateFrame("Button", "MyMountTrackerToDifficultyViewButton", f, "UIPanelButtonTemplate")
-    toDifficultyViewButton:SetPoint("TOPRIGHT", -45, -6)
+    toDifficultyViewButton:SetPoint("TOPRIGHT", -60, -6)
     toDifficultyViewButton:SetText("按难度排序")
     toDifficultyViewButton:SetSize(120, 22)
     toDifficultyViewButton:SetScale(1.2)
@@ -423,8 +443,8 @@ function MyMountTracker:CreateUI()
     MyMountTracker.Frames.ToDifficultyViewButton = toDifficultyViewButton
 
     local diffScrollFrame = CreateFrame("ScrollFrame", "MyMountTrackerScrollFrame", f, "UIPanelScrollFrameTemplate")
-    diffScrollFrame:SetPoint("TOPLEFT", 12, -40)
-    diffScrollFrame:SetPoint("BOTTOMRIGHT", -32, 42)
+    diffScrollFrame:SetPoint("TOPLEFT", 12, -48)
+    diffScrollFrame:SetPoint("BOTTOMRIGHT", -32, 12)
     MyMountTracker.Frames.ScrollFrame = diffScrollFrame
 
     local diffScrollChild = CreateFrame("Frame", "MyMountTrackerScrollChild")
@@ -432,9 +452,13 @@ function MyMountTracker:CreateUI()
     diffScrollFrame:SetScrollChild(diffScrollChild)
     MyMountTracker.Frames.ScrollChild = diffScrollChild
 
-    local mountScrollFrame = CreateFrame("ScrollFrame", "MyMountTrackerMountViewScrollFrame", f, "UIPanelScrollFrameTemplate")
-    mountScrollFrame:SetPoint("TOPLEFT", 12, -40)
-    mountScrollFrame:SetPoint("BOTTOMRIGHT", -32, 42)
+    local mountScrollFrame = CreateFrame("ScrollFrame", "MyMountTrackerMountViewScrollFrame", f, "ScrollFrameTemplate")
+    mountScrollFrame:SetPoint("TOPLEFT", 12, -42)
+    mountScrollFrame:SetPoint("BOTTOMRIGHT", -32, 12)
+    --mountScrollFrame.ScrollBar:Hide()
+    mountScrollFrame.ScrollBar:ClearAllPoints()
+    mountScrollFrame.ScrollBar:SetHeight(542)
+    mountScrollFrame.ScrollBar:SetPoint("TOPRIGHT", 20, -8)
     MyMountTracker.Frames.MountViewScrollFrame = mountScrollFrame
 
     local mountScrollChild = CreateFrame("Frame", "MyMountTrackerMountViewScrollChild")
@@ -442,29 +466,92 @@ function MyMountTracker:CreateUI()
     mountScrollFrame:SetScrollChild(mountScrollChild)
     MyMountTracker.Frames.MountViewScrollChild = mountScrollChild
     
+    local close = CreateFrame("Button", nil, f)
+    close:SetSize(32, 32)
+    close:SetPoint("TOPRIGHT", -4, -4)
+    close.texture = close:CreateTexture(nil, "OVERLAY")
+    close.texture:SetTexture("Interface\\AddOns\\BountyHelper\\Assets\\close")
+    close.texture:SetVertexColor(1, 0.2509803921568627, 0.2509803921568627)
+    close.texture:SetAllPoints()
+    close:SetScript("OnEnter", function() close.texture:SetVertexColor(1, 1, 1) end)
+    close:SetScript("OnLeave", function() close.texture:SetVertexColor(1, 0.2509803921568627, 0.2509803921568627) end)
+    close:SetScript("OnClick", function() f:Hide() end)
+
+    local settingsPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    settingsPanel:SetSize(650, 102+32)
+    settingsPanel:SetPoint("BOTTOM")
+    settingsPanel:EnableMouse(true)
+    settingsPanel:SetClipsChildren(true)
+    settingsPanel:SetFrameLevel(mountScrollChild:GetFrameLevel() + 10)
+    settingsPanel:Hide()
+    settingsPanel:SetScript("OnEnter", function()
+        if closeSettings then
+            closeSettings:Cancel(); closeSettings = nil
+        end
+    end)
+    settingsPanel:SetScript("OnLeave", function()
+        --print("leaving")
+        closeSettings = C_Timer.NewTimer(2, function()
+            settingsPanel:Hide(); closeSettings = nil
+        end)
+    end)
+
+    local settingsBg = CreateFrame("Frame", nil, settingsPanel, "BackdropTemplate")
+    settingsBg:SetSize(650, 68+32)
+    settingsBg:SetPoint("BOTTOM")
+    settingsBg:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
+    settingsBg:SetBackdropColor(0.03137, 0.03137, 0.03137, 1)
+
+    local settingsSeparator = settingsPanel:CreateTexture(nil, "ARTWORK")
+    settingsSeparator:SetTexture("Interface\\Buttons\\WHITE8x8")
+    settingsSeparator:SetColorTexture(1, 0.7529411764705882, 0, 1)
+    settingsSeparator:SetSize(f:GetWidth(), 2)
+    settingsSeparator:SetPoint("TOPLEFT", 0, -32)
+
+    local settingsGlow = CreateFrame("Frame", nil, settingsPanel, "BackdropTemplate")
+    settingsGlow:SetSize(650, 32)
+    settingsGlow:SetPoint("BOTTOM", settingsSeparator, "TOP")
+    settingsGlow:SetBackdrop({bgFile = "Interface\\AddOns\\BountyHelper\\Assets\\glow"})
+
+    local settings = CreateFrame("Button", nil, f)
+    settings:SetSize(32, 32)
+    settings:SetPoint("TOPRIGHT", -4-32, -4)
+    settings.texture = settings:CreateTexture(nil, "OVERLAY")
+    settings.texture:SetTexture("Interface\\AddOns\\BountyHelper\\Assets\\settings")
+    settings.texture:SetVertexColor(1, 0.7529411764705882, 0)
+    settings.texture:SetAllPoints()
+    settings:SetScript("OnEnter", function() settings.texture:SetVertexColor(1, 1, 1) end)
+    settings:SetScript("OnLeave", function() settings.texture:SetVertexColor(1, 0.7529411764705882, 0) end)
+    settings:SetScript("OnClick", function()
+        if closeSettings then
+            closeSettings:Cancel(); closeSettings = nil
+        end
+        settingsPanel:SetShown(not settingsPanel:IsShown())
+    end)
+
     local separator = f:CreateTexture(nil, "ARTWORK")
     separator:SetTexture("Interface\\Buttons\\WHITE8x8")
-    separator:SetColorTexture(1, 0.8431372549019608, 0, 1)
-    separator:SetHeight(2)
-    separator:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 10, 32)
-    separator:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -10, 32)
+    separator:SetColorTexture(1, 0.7529411764705882, 0, 1)
+    separator:SetSize(f:GetWidth(), 2)
+    separator:SetPoint("TOPLEFT", 0, -40)
     
-    local scaleSlider = CreateFrame("Slider", "MyMountTrackerScaleSlider", f, "UISliderTemplate")
-    scaleSlider:SetPoint("BOTTOMLEFT", 8, 5)
+    local scaleSlider = CreateFrame("Slider", "MyMountTrackerScaleSlider", settingsBg, "UISliderTemplate")
+    scaleSlider:SetPropagateMouseMotion(true)
+    scaleSlider:SetPoint("TOPLEFT", 10, -12-8-2)
     scaleSlider:SetWidth(150)
     scaleSlider:SetHeight(22)
     scaleSlider:SetMinMaxValues(0.5, 1.5)
     scaleSlider:SetValueStep(0.05)
     MyMountTracker.Frames.ScaleSlider = scaleSlider
 
-    local scaleValueText = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    local scaleValueText = settingsBg:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     scaleValueText:SetFont(STANDARD_TEXT_FONT, 14)
     scaleValueText:SetPoint("LEFT", scaleSlider, "RIGHT", 8, 0)
     MyMountTracker.Frames.ScaleValueText = scaleValueText
 
     scaleSlider:SetScript("OnValueChanged", function(self, value)
         local roundedValue = tonumber(string.format("%.2f", value))
-        MyMountTracker.Frames.ScaleValueText:SetText(string.format("界面比例: %.2f倍", roundedValue))
+        MyMountTracker.Frames.ScaleValueText:SetText(string.format("界面缩放: %.2f倍", roundedValue))
     end)
 
     scaleSlider:SetScript("OnMouseUp", function(self)
@@ -473,12 +560,27 @@ function MyMountTracker:CreateUI()
         MyMountTracker.Frames.Main:SetScale(roundedValue)
         currentScale = roundedValue
     end)
+
+    local hideButtonCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideButtonCheckbox", settingsBg, "UICheckButtonTemplate")
+    hideButtonCheckbox:SetPoint("LEFT", scaleSlider, "RIGHT", 117, 0)
+    hideButtonCheckbox:SetPropagateMouseMotion(true)
+    hideButtonCheckbox.text = hideButtonCheckbox:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    hideButtonCheckbox.text:SetFont(STANDARD_TEXT_FONT, 14)
+    hideButtonCheckbox.text:SetPoint("LEFT", hideButtonCheckbox, "RIGHT", 0, 1)
+    hideButtonCheckbox.text:SetText("隐藏按钮")
+    hideButtonCheckbox:SetScript("OnClick", function(self)
+        hideButton = self:GetChecked()
+        buttonBH:SetShown(not hideButton)
+        dbBH.minimap.hide = hideButton
+    end)
+    MyMountTracker.Frames.HideButtonCheckbox = hideButtonCheckbox
     
-    local hideOwnedCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideOwnedCheckbox", f, "UICheckButtonTemplate")
-    hideOwnedCheckbox:SetPoint("LEFT", scaleValueText, "RIGHT", 25, 0)
+    local hideOwnedCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideOwnedCheckbox", settingsBg, "UICheckButtonTemplate")
+    hideOwnedCheckbox:SetPropagateMouseMotion(true)
+    hideOwnedCheckbox:SetPoint("LEFT", scaleSlider, "RIGHT", 238, 0)
     hideOwnedCheckbox.text = hideOwnedCheckbox:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     hideOwnedCheckbox.text:SetFont(STANDARD_TEXT_FONT, 14)
-    hideOwnedCheckbox.text:SetPoint("LEFT", hideOwnedCheckbox, "RIGHT", 2, 1)
+    hideOwnedCheckbox.text:SetPoint("LEFT", hideOwnedCheckbox, "RIGHT", 0, 1)
     hideOwnedCheckbox.text:SetText("隐藏已拥有")
     hideOwnedCheckbox:SetScript("OnClick", function(self)
         hideOwned = self:GetChecked()
@@ -486,17 +588,40 @@ function MyMountTracker:CreateUI()
     end)
     MyMountTracker.Frames.HideOwnedCheckbox = hideOwnedCheckbox
 
-    local hideKilledCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideKilledCheckbox", f, "UICheckButtonTemplate")
-    hideKilledCheckbox:SetPoint("LEFT", scaleValueText, "RIGHT", 175, 0)
+    local hideKilledCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideKilledCheckbox", settingsBg, "UICheckButtonTemplate")
+    hideKilledCheckbox:SetPoint("LEFT", scaleSlider, "RIGHT", 365, 0)
+    hideKilledCheckbox:SetPropagateMouseMotion(true)
     hideKilledCheckbox.text = hideKilledCheckbox:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     hideKilledCheckbox.text:SetFont(STANDARD_TEXT_FONT, 14)
-    hideKilledCheckbox.text:SetPoint("LEFT", hideKilledCheckbox, "RIGHT", 2, 1)
+    hideKilledCheckbox.text:SetPoint("LEFT", hideKilledCheckbox, "RIGHT", 0, 1)
     hideKilledCheckbox.text:SetText("隐藏已击杀")
     hideKilledCheckbox:SetScript("OnClick", function(self)
         hideKilled = self:GetChecked()
         MyMountTracker:UpdateVisibleFrame()
     end)
     MyMountTracker.Frames.HideKilledCheckbox = hideKilledCheckbox
+
+    local lockCheckbox = CreateFrame("CheckButton", "MyMountTrackerHideKilledCheckbox", settingsBg, "UICheckButtonTemplate")
+    lockCheckbox:SetPoint("TOPLEFT", settingsBg, 7, -44-8-2)
+    lockCheckbox:SetPropagateMouseMotion(true)
+    lockCheckbox.text = lockCheckbox:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    lockCheckbox.text:SetFont(STANDARD_TEXT_FONT, 14)
+    lockCheckbox.text:SetPoint("LEFT", lockCheckbox, "RIGHT", 0, 1)
+    lockCheckbox.text:SetText("禁用Esc关闭")
+    lockCheckbox:SetScript("OnClick", function(self)
+        lockEsc = self:GetChecked()
+        if lockEsc then
+            for i, frameName in ipairs(UISpecialFrames) do
+                if frameName == "MyMountTrackerFrame" then
+                    table.remove(UISpecialFrames, i)
+                    break
+                end
+            end
+        else
+            table.insert(UISpecialFrames, "MyMountTrackerFrame")
+        end
+    end)
+    MyMountTracker.Frames.LockCheckbox = lockCheckbox
 end
 
 function MyMountTracker:CreateCategoryHeader(parent, difficultyID)
@@ -536,7 +661,7 @@ function MyMountTracker:CreateBossRow(parent, bossData, header, instanceID)
     row.bossData = bossData
     row.headerFrame = header
     local data = bossData
-    local mapName = instanceToMap[instanceID] or "Unknown Map"
+    local mapName = instanceToMap[instanceID].mapName or "未知地图"
 
     local icon = CreateFrame("Button", nil, row)
     icon:SetSize(48, 48)
@@ -571,7 +696,8 @@ function MyMountTracker:CreateBossRow(parent, bossData, header, instanceID)
     mapNameText:EnableMouse(true)
     mapNameText:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:SetText(mapName)
+        local waypoint = waypoints[instanceID]
+        GameTooltip:SetText(mapName .. (waypoint and ("\nZone: " .. waypoint.name) or ""))
         GameTooltip:Show()
     end)
     mapNameText:SetScript("OnLeave", GameTooltip_Hide)
@@ -643,6 +769,7 @@ function MyMountTracker:UpdateLayout()
         if frame.isHeader then
             local info = difficultyInfo[frame.difficultyID]
             frame.expander:SetText(info.expanded and "-" or "+")
+            frame.childCount = 0
         else
             local data = frame.bossData
             local header = frame.headerFrame
@@ -652,10 +779,14 @@ function MyMountTracker:UpdateLayout()
             local isOwned = data.journalMountID and C_MountJournal.GetMountInfoByID(data.journalMountID) and select(11, C_MountJournal.GetMountInfoByID(data.journalMountID))
 
             if isVisible and hideOwned and isOwned then
-                isVisible = false
+                isVisible = false;
             end
             if isVisible and hideKilled and data.killed and not isOwned then
-                isVisible = false
+                isVisible = false;
+            end
+
+            if not ((hideKilled and data.killed) or (hideOwned and isOwned)) then
+                header.childCount = header.childCount + 1
             end
 
             if isOwned then
@@ -668,6 +799,7 @@ function MyMountTracker:UpdateLayout()
     end
 
     for _, frame in ipairs(MyMountTracker.ContentFrames) do
+        if frame.isHeader and frame.childCount == 0 then frame:Hide() end
         if frame:IsShown() then
             frame:ClearAllPoints()
             if not lastVisibleFrame then
@@ -755,7 +887,7 @@ function MyMountTracker:LoadMountData(onCompleteCallback)
     for _, mountID in ipairs(uniqueMountIDs) do
         local item = Item:CreateFromItemID(mountID)
         item:ContinueOnItemLoad(function()
-            self.cachedMountNames[mountID] = item:GetItemName() or ("Unknown Mount: " .. mountID)
+            self.cachedMountNames[mountID] = item:GetItemName() or ("未知坐骑: " .. mountID)
             
             pendingLoads = pendingLoads - 1
             if pendingLoads == 0 then
@@ -818,12 +950,13 @@ function MyMountTracker:_BuildMountViewUI()
         
         if mountGroup.sources and #mountGroup.sources > 0 then
             local primarySource = mountGroup.sources[1].originalData
+            local instanceID = mountGroup.sources[1].instanceID
             local mountLink = select(2, GetItemInfo(mountID)) or tostring(mountID)
 
             headerRow:SetScript("OnEnter", function(self)
                 if self.border then self.border:Show() end
                 GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
-                GameTooltip:SetText(COLORS.GREEN .. "<左键单击添加地图标记>");
+                GameTooltip:SetText(COLORS.GREEN .. "<点击添加地图标记>");
                 GameTooltip:Show()
             end)
             headerRow:SetScript("OnLeave", function(self)
@@ -833,17 +966,15 @@ function MyMountTracker:_BuildMountViewUI()
             headerRow:SetScript("OnClick", function(self, button)
                 if IsControlKeyDown() and mountGroup.journalMountID then
                     DressUpMount(mountGroup.journalMountID)
-                elseif primarySource.zoneID and primarySource.zoneID ~= 0 then
-                    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(primarySource.zoneID, primarySource.coordX, primarySource.coordY))
+                elseif waypoints[instanceID] then
+                    local waypoint = UiMapPoint.CreateFromCoordinates(unpack(waypoints[instanceID].point))
+                    C_Map.SetUserWaypoint(waypoint)
                     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-                    if primarySource.zoneID == 1550 then
-                        OpenWorldMap(2016)
-                    else
-                        OpenWorldMap(primarySource.zoneID)
-                    end
-                    print(string.format("%s收集者悬赏助手：|r已为%s设置导航点", COLORS.GOLD, mountLink))
+                    OpenWorldMap(waypoints[instanceID].point[4] or waypoints[instanceID].point[1])
+
+                    print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:已为%s设置导航点。", COLORS.GOLD, mountLink))
                 else
-                    print(string.format("%s收集者悬赏助手：|r%s暂无可用的位置数据", COLORS.GOLD, mountLink))
+                    print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:%s暂无可用的位置数据。", COLORS.GOLD, mountLink))
                 end
             end)
         end
@@ -874,17 +1005,17 @@ function MyMountTracker:CreateMountHeaderRow(parent, mountID, journalMountID, mo
     border:SetFrameLevel(row:GetFrameLevel() - 1)
     border:SetPoint("TOPLEFT", row, "TOPLEFT", -2, 2)
     border:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 2, -2)
-    border:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-    border:SetBackdropColor(1, 0.8431372549019608, 0, 1)
+    border:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
+    border:SetBackdropColor(1, 0.7529411764705882, 0, 1)
     border:Hide()
     row.border = border
 
     local bg = CreateFrame("Frame", nil, row, "BackdropTemplate")
     bg:SetPoint("LEFT", row, 2, 0)
-    bg:SetSize(parent:GetWidth() - 6, 36)
+    bg:SetSize(parent:GetWidth() - 4, 36)
     bg:SetFrameLevel(row:GetFrameLevel())
     bg:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-    bg:SetBackdropColor(0.03, 0.03, 0.03, 1)
+    bg:SetBackdropColor(0.03137, 0.03137, 0.03137, 1)
 
     local icon = CreateFrame("Button", nil, row)
     icon:SetSize(32, 32)
@@ -912,20 +1043,18 @@ end
 
 function MyMountTracker:CreateMountSourceRow(parent, sourceData)
     local row = CreateFrame("Frame", nil, parent)
-    row:SetSize(parent:GetWidth() - 20, 30)
+    row:SetSize(parent:GetWidth(), 30)
     row.sourceData = sourceData
     local data = sourceData.originalData
-    local mapName = instanceToMap[sourceData.instanceID] or "Unknown Map"
+    local mapName = instanceToMap[sourceData.instanceID].mapName or "未知地图"
 
     local nameText = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     nameText:SetPoint("LEFT", 10, 0)
     nameText:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE")
     nameText:SetText(COLORS.WHITE .. data.bossName)
     nameText:SetJustifyH("LEFT")
-    if nameText:GetWidth() > 180 then
-        nameText:SetWidth(180)
-    end
     nameText:SetWordWrap(false)
+    nameText:SetSize(math.min(nameText:GetWidth(), 180), 30)
     nameText:EnableMouse(true)
     nameText:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
@@ -939,14 +1068,13 @@ function MyMountTracker:CreateMountSourceRow(parent, sourceData)
     mapNameText:SetFont(STANDARD_TEXT_FONT, 14)
     mapNameText:SetText(COLORS.BLUE .. mapName)
     mapNameText:SetWordWrap(false)
-    if mapNameText:GetWidth() > 180 then
-        mapNameText:SetWidth(180)
-    end
     mapNameText:SetJustifyH("LEFT")
+    mapNameText:SetSize(math.min(mapNameText:GetWidth(), 180), 30)
     mapNameText:EnableMouse(true)
     mapNameText:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:SetText(mapName)
+        local waypoint = waypoints[sourceData.instanceID]
+        GameTooltip:SetText(mapName .. (waypoint and ("\nZone: " .. waypoint.name) or ""))
         GameTooltip:Show()
     end)
     mapNameText:SetScript("OnLeave", GameTooltip_Hide)
@@ -954,7 +1082,9 @@ function MyMountTracker:CreateMountSourceRow(parent, sourceData)
     local difficultyText = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     difficultyText:SetPoint("LEFT", mapNameText, "RIGHT", 6, 0)
     difficultyText:SetFont(STANDARD_TEXT_FONT, 14)
-    difficultyText:SetText(COLORS.GREY .. (difficultyInfo[sourceData.difficultyID].name or "未知难度"))
+    local shorterText
+    if data.journalMountID == 69 then shorterText = "普通地下城" end
+    difficultyText:SetText(COLORS.GREY .. (shorterText or difficultyInfo[sourceData.difficultyID].name or "未知难度"))
     difficultyText:SetWidth(150)
     difficultyText:SetWordWrap(false)
     difficultyText:SetJustifyH("LEFT")
@@ -964,6 +1094,35 @@ function MyMountTracker:CreateMountSourceRow(parent, sourceData)
     statusText:SetFont(STANDARD_TEXT_FONT, 14)
     statusText:SetJustifyH("RIGHT")
     row.statusText = statusText
+
+    if sourceData.difficultyID == 17 then
+        local arrow = CreateFrame("Button", nil, row)
+        arrow:SetSize(32, 32)
+        arrow:SetPoint("RIGHT", statusText, "LEFT", -8, 0)
+        arrow.texture = arrow:CreateTexture(nil, "OVERLAY")
+        arrow.texture:SetTexture("Interface\\AddOns\\BountyHelper\\Assets\\arrow")
+        arrow.texture:SetVertexColor(1, 0.7529411764705882, 0)
+        arrow.texture:SetAllPoints()
+        arrow:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+            GameTooltip:SetText(COLORS.GREEN .. "<点击添加地图标记>");
+            GameTooltip:Show()
+            arrow.texture:SetVertexColor(1, 1, 1)
+        end)
+        arrow:SetScript("OnLeave", function()
+            GameTooltip_Hide()
+            arrow.texture:SetVertexColor(1, 0.7529411764705882, 0)
+        end)
+        arrow:SetScript("OnClick", function()
+            if type(data.lfr[1]) == "table" then
+                data.lfr = data.lfr[faction]
+            end
+            C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(unpack(data.lfr)))
+            C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+            OpenWorldMap(data.lfr[4] or data.lfr[1])
+            print(string.format("%s收集者悬赏助手:|r 导航设置", COLORS.GOLD))
+        end)
+    end
     
     return row
 end
@@ -1008,28 +1167,20 @@ function MyMountTracker:UpdateMountViewLayout()
             end
         end
     end
-
+    
+    scrollChild:SetHeight(yPadding)
     for _, frame in ipairs(MyMountTracker.MountViewContentFrames) do
         if frame:IsShown() then
             frame:ClearAllPoints()
             if not lastVisibleFrame then
-                frame:SetPoint("TOP", scrollChild, "TOP", 2, -2)
+                frame:SetPoint("TOP", scrollChild, "BOTTOM", 0, 0)
             else
-                local pad = frame.isMountHeader and -12 or -yPadding
-                frame:SetPoint("TOP", lastVisibleFrame, "BOTTOM", 2, pad)
+                frame:SetPoint("TOP", lastVisibleFrame, "BOTTOM", 0, -yPadding)
             end
 
-            if frame.isMountHeader then
-                frame:SetPoint("LEFT", scrollChild, "LEFT", 2, 0)
-            else
-                frame:SetPoint("LEFT", scrollChild, "LEFT", xIndent, 0)
-            end
-            
             lastVisibleFrame = frame
-            totalHeight = totalHeight + frame:GetHeight() + (frame.isMountHeader and 12 or yPadding)
         end
     end
-    scrollChild:SetHeight(math.max(1, totalHeight - yPadding + 10))
 end
 
 function MyMountTracker:Initialize()
@@ -1072,6 +1223,8 @@ function MyMountTracker:Toggle()
         
         MyMountTracker.Frames.HideOwnedCheckbox:SetChecked(hideOwned)
         MyMountTracker.Frames.HideKilledCheckbox:SetChecked(hideKilled)
+        MyMountTracker.Frames.HideButtonCheckbox:SetChecked(hideButton)
+        MyMountTracker.Frames.LockCheckbox:SetChecked(lockEsc)
         MyMountTracker:ShowMountView()
     end
 end
@@ -1110,17 +1263,6 @@ function checkSaved()
     end
 end
 
-local buttonBH
-local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("BountyHelper",{
-  icon = "Interface\\AddOns\\BountyHelper\\Assets\\icon",
-  OnClick = function(self,button) if button == "LeftButton" then SlashCmdList["CBH"]() end end,
-  OnTooltipShow = function(tooltip)
-    tooltip:AddLine("|cffffffff收集者悬赏助手")
-    tooltip:AddLine(COLORS.GREEN .. "<左键单击打开收集者悬赏助手>")
-    tooltip:SetScale(GameTooltip:GetScale())
-  end
-})
-
 local eventHandlerFrame = CreateFrame("Frame")
 eventHandlerFrame:RegisterEvent("ADDON_LOADED")
 eventHandlerFrame:RegisterEvent("FIRST_FRAME_RENDERED")
@@ -1134,20 +1276,55 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
             BountyHelperDB = BountyHelperDB or {}
             hideOwned = BountyHelperDB.hideOwned or false
             hideKilled = BountyHelperDB.hideKilled or false
+            hideButton = BountyHelperDB.hideButton or false
+            lockEsc = BountyHelperDB.lockEsc or false
             currentScale = BountyHelperDB.scale or 1.0
-            minimapButton = BountyHelperDB.minimapButton or {minimap = {hide = false}}
 
             local LibDBIcon = LibStub("LibDBIcon-1.0")
-            LibDBIcon:Register("TroveTally",LDB,minimapButton.minimap)
+            LibDBIcon:Register("BountyHelper", LDB, dbBH.minimap)
+            buttonBH = LibDBIcon:GetMinimapButton("BountyHelper")
         end
     
     elseif event == "FIRST_FRAME_RENDERED" then
-        MyMountTracker:Initialize()
+        faction = (UnitFactionGroup("player") == "Alliance") and 1 or 2
 
+        for _, wp in pairs(waypoints) do
+            if type(wp.point[1]) == "table" then
+                wp.point = wp.point[faction]
+            end
+            wp.name = C_Map.GetMapInfo(wp.point[1]).name
+        end
+
+        local journalOverrides = {[329] = 1292}
+        local difficultyOverrides = {[556] = 2}
+        for _, id in ipairs(instanceOrderList) do
+            local journalID = journalOverrides[id] or C_EncounterJournal.GetInstanceForGameMap(id)
+            local mapName = EJ_GetInstanceInfo(journalID)
+            instanceToMap[id] = {
+                journalID = journalID,
+                mapName = mapName,
+                difficultyID = difficultyOverrides[id] or nil
+            }
+        end
+
+        for difficultyID, instances in pairs(bossData) do
+            for instanceID, bosses in pairs(instances) do
+                for i, boss in ipairs(bosses) do
+                    if instanceToMap[instanceID].difficultyID then
+                        EJ_SetDifficulty(instanceToMap[instanceID].difficultyID)
+                    end
+                    EJ_SelectInstance(instanceToMap[instanceID].journalID)
+                    boss.bossName, _, _, _, _, _, boss.encounterID = EJ_GetEncounterInfoByIndex(boss.encounterID)
+                end
+            end
+        end
+
+        MyMountTracker:Initialize()
         MyMountTracker.Frames.Main:SetScale(currentScale)
         MyMountTracker.Frames.ScaleSlider:SetValue(currentScale)
-        MyMountTracker.Frames.ScaleValueText:SetText(string.format("界面比例: %.2f倍", currentScale))
-        
+        MyMountTracker.Frames.ScaleValueText:SetText(string.format("界面缩放: %.2f倍", currentScale))
+        if not lockEsc then table.insert(UISpecialFrames, "MyMountTrackerFrame") end
+
         checkSaved()
         self:UnregisterEvent("FIRST_FRAME_RENDERED")
         self:UnregisterEvent("ADDON_LOADED")
@@ -1155,6 +1332,8 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "PLAYER_LOGOUT" then
         BountyHelperDB.hideOwned = hideOwned
         BountyHelperDB.hideKilled = hideKilled
+        BountyHelperDB.hideButton = hideButton
+        BountyHelperDB.lockEsc = lockEsc
         BountyHelperDB.scale = currentScale
 
     elseif event == "ENCOUNTER_END" then
@@ -1192,4 +1371,5 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         end
     end
 end)
+
 --由电视卫士（Wow114.com）于2025年7月4日汉化，所有权利属于原作者

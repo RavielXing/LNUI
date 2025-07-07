@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
 ## Dependencies: !!!Libs
-## Version: v4.2.8
-## X-Build: 650
-## X-ReleaseDate: 2025-06-18T0:49:18Z
-## X-Revision: 650
+## Version: v4.2.9
+## X-Build: 653
+## X-ReleaseDate: 2025-07-06T16:46:43Z
+## X-Revision: 653
 ## Author: Xinhuan
 ## X-Credits: Ammo, Rabbit, Grennon, Mikk, oscarucb, Jonny aka The_Original_Manbot
 ## X-Category: Mail
@@ -21,6 +21,7 @@
 ## Notes-ptBR: Postal: Apoio caixa reforçada
 ## OptionalDeps: Ace3, !BlizzBugsSuck, !ClassColors
 ## SavedVariables: Postal3DB
+
 ## LoadManagers: AddonLoader
 ## X-LoadOn-Mailbox: true
 ## X-Email: jonny AT jmbg DOT net

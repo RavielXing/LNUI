@@ -99,7 +99,7 @@ local function BuildWheelButton()
     highlight:SetBlendMode("ADD")
     highlight:SetAllPoints(icon)
 
-    if ElvUI and MountJournalSummonRandomFavoriteButton.IsSkinned then
+    if ElvUI and MountJournal.SummonRandomFavoriteSpellFrame and MountJournal.SummonRandomFavoriteSpellFrame.Button.IsSkinned then
         local E = unpack(ElvUI)
         E:GetModule('Skins'):HandleButton(button)
     end
