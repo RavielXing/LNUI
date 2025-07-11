@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: r254-release
+## Version: r256-release
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup

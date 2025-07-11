@@ -4,13 +4,14 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-卡茲阿加世界
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Version: 11.1.20
+## Dependencies: DBM-Core
+## Version: 11.2.2
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core
-## SavedVariables: DBMWarWithin_AllSavedVars
-## SavedVariablesPerCharacter: DBMWarWithin_SavedStats
+## SavedVariables: DBMKhazAlgar_AllSavedVars
+## SavedVariablesPerCharacter: DBMKhazAlgar_SavedStats
 ## X-DBM-Mod: 1
 ## X-DBM-Mod-Type: WORLDBOSS
 ## X-DBM-Mod-Category: WARWITHIN
@@ -32,3 +33,4 @@ AggregationofHorrors.lua
 Shurrai.lua
 Orta.lua
 TheGobfather.lua
+Reshanor.lua

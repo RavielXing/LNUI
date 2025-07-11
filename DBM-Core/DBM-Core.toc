@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## Dependencies: !!!Libs, DBM-StatusBarTimers
-## X-Min-Interface: 100207
+## X-Min-Interface: 110107
 ## Category: DBM
 ## Group: DBM-Core
 ## Notes: Deadly Boss Mods
@@ -15,7 +15,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.1.20
+## Version: 11.2.2
 ## X-Curse-Project-ID: 3358
 ## X-WoWI-ID: 8814
 ## X-Wago-ID: qv633o6b

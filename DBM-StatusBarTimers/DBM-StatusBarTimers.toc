@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-狀態條計時器
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Dependencies: DBM-Core
 ## Category: DBM
 ## Group: DBM-Core
 ## Notes: DBM - status bar timer library
@@ -15,10 +16,10 @@
 ## Notes-zhCN: DBM 状态条计时器函数库
 ## Notes-ruRU: DBM - библиотека таймеров
 ## SavedVariables: DBT_AllPersistentOptions
-## LoadOnDemand: 1
+## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.1.20
+## Version: 11.2.2
 ## X-Website: https://deadlybossmods.com
 
 DBT.lua

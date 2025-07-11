@@ -8,6 +8,18 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年7月10日更新内容][339版]：|r
+1.任务指示线(WaypointUI)升级到0.0.1 (Beta 9)
+2.鼠标提示增强(TipTac)升级到25.07.07
+3.便捷小工具插件(Plumber)升级到1.7.1-c
+4.地图全笔记(HandyNotes_MapNotes)升级到2.9.6
+5.站位提醒(GTFO)升级到5.17.4
+6.团队报警(DBM-Core)升级到11.2.2
+7.团队框架(Cell)升级到256
+8.收集者悬赏助手(BountyHelper)升级到1.07c
+9.背包增强插件(Baganator)升级到704
+10.背包物品同步(Syndicator)升级到212
+
 |cff19CCF9[2025年7月7日更新内容][338版]：|r
 1.收集者悬赏助手(BountyHelper)升级到1.06
 2.便捷小工具插件(Plumber)升级到1.7.1-b

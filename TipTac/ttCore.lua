@@ -71,7 +71,7 @@ local TT_DefaultConfig = {
 	enableColorName = true,
 	colorName = { HIGHLIGHT_FONT_COLOR:GetRGBA() }, -- white
 	colorNameByReaction = true,
-	colorNameByClass = true,--lnui
+	colorNameByClass = false,
 	
 	colorGuild = { 0, 0.5, 0.8, 1 },
 	colorSameGuild = { 1, 0.2, 1, 1 },
@@ -1452,7 +1452,7 @@ function tt:ToggleOptions()
 		local TipTacOptions = _G[addOnName];
 		TipTacOptions:SetShown(not TipTacOptions:IsShown());
 	else
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:無法開啟 " .. MOD_NAME .. " 選項: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 請確認此插件在角色選擇畫面已經載入。"); -- see UIParentLoadAddOn()
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:无法开启 " .. MOD_NAME .. " 选项: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 请确认此插件在角色选择画面已经载入。"); -- see UIParentLoadAddOn()
 	end
 end
 
@@ -1512,7 +1512,7 @@ end)(), MOD_NAME);
 -- addon compartment
 function tt:SetAddonCompartmentText(tip)
 	tip:SetText(MOD_NAME);
-	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("點擊來切換選項"));
+	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击来切换选项"));
 end
 
 function TipTac_OnAddonCompartmentClick(addonName, mouseButton)
@@ -1555,7 +1555,7 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 	if (parameters[1] == "reset") then
 		wipe(cfg);
 		tt:ApplyConfig();
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: All {highlight:" .. MOD_NAME .. "} 設定已經重置回預設值。");
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: All {highlight:" .. MOD_NAME .. "} 设定已经重置回预设值。");
 		return;
 	end
 	
@@ -1566,9 +1566,9 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 	UpdateAddOnMemoryUsage();
 	
 	tt:AddMessageToChatFrame("----- {highlight:%s %s} ----- {highlight:%.2f kb} ----- {highlight:WoW " .. versionWoW .. "} ----- ", MOD_NAME, versionTipTac, GetAddOnMemoryUsage(MOD_NAME));
-	tt:AddMessageToChatFrame("以下 {highlight:parameters} 參數對此插件有效:");
-	tt:AddMessageToChatFrame("  {highlight:anchor} = 顯示工具提示出現的定位點");
-	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部設定回預設值");
+	tt:AddMessageToChatFrame("以下 {highlight:parameters} 参数对此插件有效:");
+	tt:AddMessageToChatFrame("  {highlight:anchor} = 显示工具提示出现的定位点");
+	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部设定回预设值");
 end);
 
 ----------------------------------------------------------------------------------------------------
@@ -1630,7 +1630,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end
 		end
 	end
-}, MOD_NAME .. " - 小地圖圖示");
+}, MOD_NAME .. " - 小地图图示");
 
 ----------------------------------------------------------------------------------------------------
 --                                      Pixel Perfect Scale                                       --
@@ -1868,7 +1868,7 @@ function tt:SetFontToGameTooltip()
 		-- set default font if font in config is not valid
 		if (not LibFroznFunctions:FontExists(cfg.fontFace)) then
 			cfg.fontFace = nil;
-			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {錯誤：在選項標籤 {highlight:Font}。未找到有效字體設定。切換回預設字體。}");
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标籤 {highlight:Font}。未找到有效字体设定。切换回预设字体。}");
 		end
 		
 		-- set font to GameTooltip
@@ -4303,80 +4303,95 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnConfigPreLoaded = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
 		-- consider upgrading TipTac_Config on version change (necessary if e.g. options are renamed or reused differently)
-		local versionTipTacWithConfigChanges;
+		local configChanges = {
+			-- changes in config with 24.08.05:
+			--
+			-- - renamed options with "Dragonriding" to "Skyriding":
+			--   enableAnchorOverrideWorldUnitDuringDragonriding -> enableAnchorOverrideWorldUnitDuringSkyriding
+			--   anchorWorldUnitTypeDuringDragonriding           -> anchorWorldUnitTypeDuringSkyriding
+			--   anchorWorldUnitPointDuringDragonriding          -> anchorWorldUnitPointDuringSkyriding
+			--   enableAnchorOverrideWorldTipDuringDragonriding  -> enableAnchorOverrideWorldTipDuringSkyriding
+			--   anchorWorldTipTypeDuringDragonriding            -> anchorWorldTipTypeDuringSkyriding
+			--   anchorWorldTipPointDuringDragonriding           -> anchorWorldTipPointDuringSkyriding
+			--   enableAnchorOverrideFrameUnitDuringDragonriding -> enableAnchorOverrideFrameUnitDuringSkyriding
+			--   anchorFrameUnitTypeDuringDragonriding           -> anchorFrameUnitTypeDuringSkyriding
+			--   anchorFrameUnitPointDuringDragonriding          -> anchorFrameUnitPointDuringSkyriding
+			--   enableAnchorOverrideFrameTipDuringDragonriding  -> enableAnchorOverrideFrameTipDuringSkyriding
+			--   anchorFrameTipTypeDuringDragonriding            -> anchorFrameTipTypeDuringSkyriding
+			--   anchorFrameTipPointDuringDragonriding           -> anchorFrameTipPointDuringSkyriding
+			--
+			--   hideTipsDuringDragonridingWorldUnits -> hideTipsDuringSkyridingWorldUnits
+			--   hideTipsDuringDragonridingFrameUnits -> hideTipsDuringSkyridingFrameUnits
+			--   hideTipsDuringDragonridingWorldTips  -> hideTipsDuringSkyridingWorldTips
+			--   hideTipsDuringDragonridingFrameTips  -> hideTipsDuringSkyridingFrameTips
+			--   hideTipsDuringDragonridingUnitTips   -> hideTipsDuringSkyridingUnitTips
+			--   hideTipsDuringDragonridingSpellTips  -> hideTipsDuringSkyridingSpellTips
+			--   hideTipsDuringDragonridingItemTips   -> hideTipsDuringSkyridingItemTips
+			--   hideTipsDuringDragonridingActionTips -> hideTipsDuringSkyridingActionTips
+			{
+				["24.08.05"] = function()
+					cfg.enableAnchorOverrideWorldUnitDuringSkyriding = cfg.enableAnchorOverrideWorldUnitDuringDragonriding;
+					cfg.enableAnchorOverrideWorldUnitDuringDragonriding = nil;
+					cfg.anchorWorldUnitTypeDuringSkyriding = cfg.anchorWorldUnitTypeDuringDragonriding;
+					cfg.anchorWorldUnitTypeDuringDragonriding = nil;
+					cfg.anchorWorldUnitPointDuringSkyriding = cfg.anchorWorldUnitPointDuringDragonriding;
+					cfg.anchorWorldUnitPointDuringDragonriding = nil;
+					cfg.enableAnchorOverrideWorldTipDuringSkyriding = cfg.enableAnchorOverrideWorldTipDuringDragonriding;
+					cfg.enableAnchorOverrideWorldTipDuringDragonriding = nil;
+					cfg.anchorWorldTipTypeDuringSkyriding = cfg.anchorWorldTipTypeDuringDragonriding;
+					cfg.anchorWorldTipTypeDuringDragonriding = nil;
+					cfg.anchorWorldTipPointDuringSkyriding = cfg.anchorWorldTipPointDuringDragonriding;
+					cfg.anchorWorldTipPointDuringDragonriding = nil;
+					cfg.enableAnchorOverrideFrameUnitDuringSkyriding = cfg.enableAnchorOverrideFrameUnitDuringDragonriding;
+					cfg.enableAnchorOverrideFrameUnitDuringDragonriding = nil;
+					cfg.anchorFrameUnitTypeDuringSkyriding = cfg.anchorFrameUnitTypeDuringDragonriding;
+					cfg.anchorFrameUnitTypeDuringDragonriding = nil;
+					cfg.anchorFrameUnitPointDuringSkyriding = cfg.anchorFrameUnitPointDuringDragonriding;
+					cfg.anchorFrameUnitPointDuringDragonriding = nil;
+					cfg.enableAnchorOverrideFrameTipDuringSkyriding = cfg.enableAnchorOverrideFrameTipDuringDragonriding;
+					cfg.enableAnchorOverrideFrameTipDuringDragonriding = nil;
+					cfg.anchorFrameTipTypeDuringSkyriding = cfg.anchorFrameTipTypeDuringDragonriding;
+					cfg.anchorFrameTipTypeDuringDragonriding = nil;
+					cfg.anchorFrameTipPointDuringSkyriding = cfg.anchorFrameTipPointDuringDragonriding;
+					cfg.anchorFrameTipPointDuringDragonriding = nil;
+					
+					cfg.hideTipsDuringSkyridingWorldUnits = cfg.hideTipsDuringDragonridingWorldUnits;
+					cfg.hideTipsDuringDragonridingWorldUnits = nil;
+					cfg.hideTipsDuringSkyridingFrameUnits = cfg.hideTipsDuringDragonridingFrameUnits;
+					cfg.hideTipsDuringDragonridingFrameUnits = nil;
+					cfg.hideTipsDuringSkyridingWorldTips = cfg.hideTipsDuringDragonridingWorldTips;
+					cfg.hideTipsDuringDragonridingWorldTips = nil;
+					cfg.hideTipsDuringSkyridingFrameTips = cfg.hideTipsDuringDragonridingFrameTips;
+					cfg.hideTipsDuringDragonridingFrameTips = nil;
+					cfg.hideTipsDuringSkyridingUnitTips = cfg.hideTipsDuringDragonridingUnitTips;
+					cfg.hideTipsDuringDragonridingUnitTips = nil;
+					cfg.hideTipsDuringSkyridingSpellTips = cfg.hideTipsDuringDragonridingSpellTips;
+					cfg.hideTipsDuringDragonridingSpellTips = nil;
+					cfg.hideTipsDuringSkyridingItemTips = cfg.hideTipsDuringDragonridingItemTips;
+					cfg.hideTipsDuringDragonridingItemTips = nil;
+					cfg.hideTipsDuringSkyridingActionTips = cfg.hideTipsDuringDragonridingActionTips;
+					cfg.hideTipsDuringDragonridingActionTips = nil;
+				end
+			},
+			-- changes in config with 25.07.07:
+			--
+			-- - set t_gearScoreAlgorithm to 2 after release of mopc (LFF_GEAR_SCORE_ALGORITHM.TipTac, TipTac's GearScore algorithm)
+			{
+				["25.07.07"] = function()
+					cfg.t_gearScoreAlgorithm = 2; -- LFF_GEAR_SCORE_ALGORITHM.TipTac, TipTac's GearScore algorithm
+				end
+			}
+		};
 		
-		-- changes in config with 24.08.05:
-		--
-		-- - renamed options with "Dragonriding" to "Skyriding":
-		--   enableAnchorOverrideWorldUnitDuringDragonriding -> enableAnchorOverrideWorldUnitDuringSkyriding
-		--   anchorWorldUnitTypeDuringDragonriding           -> anchorWorldUnitTypeDuringSkyriding
-		--   anchorWorldUnitPointDuringDragonriding          -> anchorWorldUnitPointDuringSkyriding
-		--   enableAnchorOverrideWorldTipDuringDragonriding  -> enableAnchorOverrideWorldTipDuringSkyriding
-		--   anchorWorldTipTypeDuringDragonriding            -> anchorWorldTipTypeDuringSkyriding
-		--   anchorWorldTipPointDuringDragonriding           -> anchorWorldTipPointDuringSkyriding
-		--   enableAnchorOverrideFrameUnitDuringDragonriding -> enableAnchorOverrideFrameUnitDuringSkyriding
-		--   anchorFrameUnitTypeDuringDragonriding           -> anchorFrameUnitTypeDuringSkyriding
-		--   anchorFrameUnitPointDuringDragonriding          -> anchorFrameUnitPointDuringSkyriding
-		--   enableAnchorOverrideFrameTipDuringDragonriding  -> enableAnchorOverrideFrameTipDuringSkyriding
-		--   anchorFrameTipTypeDuringDragonriding            -> anchorFrameTipTypeDuringSkyriding
-		--   anchorFrameTipPointDuringDragonriding           -> anchorFrameTipPointDuringSkyriding
-		--
-		--   hideTipsDuringDragonridingWorldUnits -> hideTipsDuringSkyridingWorldUnits
-		--   hideTipsDuringDragonridingFrameUnits -> hideTipsDuringSkyridingFrameUnits
-		--   hideTipsDuringDragonridingWorldTips  -> hideTipsDuringSkyridingWorldTips
-		--   hideTipsDuringDragonridingFrameTips  -> hideTipsDuringSkyridingFrameTips
-		--   hideTipsDuringDragonridingUnitTips   -> hideTipsDuringSkyridingUnitTips
-		--   hideTipsDuringDragonridingSpellTips  -> hideTipsDuringSkyridingSpellTips
-		--   hideTipsDuringDragonridingItemTips   -> hideTipsDuringSkyridingItemTips
-		--   hideTipsDuringDragonridingActionTips -> hideTipsDuringSkyridingActionTips
-		versionTipTacWithConfigChanges = "24.08.05";
-		
-		if (not cfg.version_TipTac_Config) or (cfg.version_TipTac_Config < versionTipTacWithConfigChanges) then
-			-- changes in config with 24.08.05
-			cfg.enableAnchorOverrideWorldUnitDuringSkyriding = cfg.enableAnchorOverrideWorldUnitDuringDragonriding;
-			cfg.enableAnchorOverrideWorldUnitDuringDragonriding = nil;
-			cfg.anchorWorldUnitTypeDuringSkyriding = cfg.anchorWorldUnitTypeDuringDragonriding;
-			cfg.anchorWorldUnitTypeDuringDragonriding = nil;
-			cfg.anchorWorldUnitPointDuringSkyriding = cfg.anchorWorldUnitPointDuringDragonriding;
-			cfg.anchorWorldUnitPointDuringDragonriding = nil;
-			cfg.enableAnchorOverrideWorldTipDuringSkyriding = cfg.enableAnchorOverrideWorldTipDuringDragonriding;
-			cfg.enableAnchorOverrideWorldTipDuringDragonriding = nil;
-			cfg.anchorWorldTipTypeDuringSkyriding = cfg.anchorWorldTipTypeDuringDragonriding;
-			cfg.anchorWorldTipTypeDuringDragonriding = nil;
-			cfg.anchorWorldTipPointDuringSkyriding = cfg.anchorWorldTipPointDuringDragonriding;
-			cfg.anchorWorldTipPointDuringDragonriding = nil;
-			cfg.enableAnchorOverrideFrameUnitDuringSkyriding = cfg.enableAnchorOverrideFrameUnitDuringDragonriding;
-			cfg.enableAnchorOverrideFrameUnitDuringDragonriding = nil;
-			cfg.anchorFrameUnitTypeDuringSkyriding = cfg.anchorFrameUnitTypeDuringDragonriding;
-			cfg.anchorFrameUnitTypeDuringDragonriding = nil;
-			cfg.anchorFrameUnitPointDuringSkyriding = cfg.anchorFrameUnitPointDuringDragonriding;
-			cfg.anchorFrameUnitPointDuringDragonriding = nil;
-			cfg.enableAnchorOverrideFrameTipDuringSkyriding = cfg.enableAnchorOverrideFrameTipDuringDragonriding;
-			cfg.enableAnchorOverrideFrameTipDuringDragonriding = nil;
-			cfg.anchorFrameTipTypeDuringSkyriding = cfg.anchorFrameTipTypeDuringDragonriding;
-			cfg.anchorFrameTipTypeDuringDragonriding = nil;
-			cfg.anchorFrameTipPointDuringSkyriding = cfg.anchorFrameTipPointDuringDragonriding;
-			cfg.anchorFrameTipPointDuringDragonriding = nil;
+		for _, configChange in ipairs(configChanges) do
+			local configChangeVersion, configChangeFn = next(configChange);
 			
-			cfg.hideTipsDuringSkyridingWorldUnits = cfg.hideTipsDuringDragonridingWorldUnits;
-			cfg.hideTipsDuringDragonridingWorldUnits = nil;
-			cfg.hideTipsDuringSkyridingFrameUnits = cfg.hideTipsDuringDragonridingFrameUnits;
-			cfg.hideTipsDuringDragonridingFrameUnits = nil;
-			cfg.hideTipsDuringSkyridingWorldTips = cfg.hideTipsDuringDragonridingWorldTips;
-			cfg.hideTipsDuringDragonridingWorldTips = nil;
-			cfg.hideTipsDuringSkyridingFrameTips = cfg.hideTipsDuringDragonridingFrameTips;
-			cfg.hideTipsDuringDragonridingFrameTips = nil;
-			cfg.hideTipsDuringSkyridingUnitTips = cfg.hideTipsDuringDragonridingUnitTips;
-			cfg.hideTipsDuringDragonridingUnitTips = nil;
-			cfg.hideTipsDuringSkyridingSpellTips = cfg.hideTipsDuringDragonridingSpellTips;
-			cfg.hideTipsDuringDragonridingSpellTips = nil;
-			cfg.hideTipsDuringSkyridingItemTips = cfg.hideTipsDuringDragonridingItemTips;
-			cfg.hideTipsDuringDragonridingItemTips = nil;
-			cfg.hideTipsDuringSkyridingActionTips = cfg.hideTipsDuringDragonridingActionTips;
-			cfg.hideTipsDuringDragonridingActionTips = nil;
-			
-			-- set version of TipTac_Config to version with config changes
-			cfg.version_TipTac_Config = versionTipTacWithConfigChanges;
+			if (not cfg.version_TipTac_Config) or (cfg.version_TipTac_Config < configChangeVersion) then
+				configChangeFn();
+				
+				-- set version of TipTac_Config to version with config changes
+				cfg.version_TipTac_Config = configChangeVersion;
+			end
 		end
 		
 		-- set version of TipTac_Config to current version
