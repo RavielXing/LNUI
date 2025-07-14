@@ -751,7 +751,7 @@ function UUI.Top.Create(main)
 
     local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
     StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒的魔兽世界  倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
+        text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒（魔兽世界） 倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)

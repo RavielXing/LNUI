@@ -11,12 +11,13 @@ BountyHelperDB = {}
 
 bountyHelper.difficultyViewData = {}
 
+local ignoreList = {}
+local hideIgnored = false
 local hideOwned = false
 local hideKilled = false
 local hideButton = false
 local lockEsc = false
 local currentScale = 1.0
-local minimapButton = nil
 
 bountyHelper.frames = {}
 bountyHelper.contentFrames = {}
@@ -94,7 +95,7 @@ dbBH = {minimap = {hide = false}}
 local buttonBH
 local LDB = LibStub("LibDataBroker-1.1"):NewDataObject("BountyHelper",{
   icon = "Interface\\AddOns\\BountyHelper\\Assets\\icon",
-  OnClick = function(self,button) if button == "LeftButton" then SlashCmdList["CBH"]() end end,
+  OnClick = function(self,button) if button == "LeftButton" then bountyHelper:Toggle() end end,
   OnTooltipShow = function(tooltip)
     tooltip:AddLine("|cffffffff收集者悬赏助手")
     tooltip:AddLine(colors.green .. "<点击打开收集者悬赏助手>")
@@ -114,6 +115,7 @@ end
 
 local function createButton(parent, point, texture, color, onClick, size, tooltip)
     local f = CreateFrame("Button", nil, parent)
+    f.color = color
     f:SetSize(unpack(size or {32, 32}))
     f:SetPoint(unpack(point))
     f.texture = f:CreateTexture(nil, "OVERLAY")
@@ -130,10 +132,15 @@ local function createButton(parent, point, texture, color, onClick, size, toolti
         end
     end)
     f:SetScript("OnLeave", function()
-        f.texture:SetVertexColor(unpack(color))
+        f.texture:SetVertexColor(unpack(f.color))
         if tooltip then GameTooltip_Hide() end
     end)
     f:SetScript("OnClick", onClick)
+
+    function f:setColor(newColor)
+        f.color = newColor
+        f.texture:SetVertexColor(unpack(newColor))
+    end
 
     return f
 end
@@ -151,7 +158,7 @@ local settingsTimer
 function bountyHelper:createUI()
     local settingsPanel
 
-    local f = createRect(UIParent, {650, 600}, {"CENTER"}, colors.blackRGBA, nil, "bountyHelperFrame")
+    local f = createRect(UIParent, {650, 600}, BountyHelperDB.point, colors.blackRGBA, nil, "bountyHelperFrame")
     f:SetFrameStrata("HIGH")
     f:SetClipsChildren(true)
     f:SetMovable(true)
@@ -323,6 +330,19 @@ function bountyHelper:createUI()
         lockEsc = self:GetChecked()
     end)
     self.frames.LockCheckbox = lockCheckbox
+
+    local hideIgnoredCheckbox = CreateFrame("CheckButton", "bountyHelperHideIgnoredCheckbox", settingsPanel, "UICheckButtonTemplate")
+    hideIgnoredCheckbox:SetPropagateMouseMotion(true)
+    hideIgnoredCheckbox:SetPoint("LEFT", lockCheckbox, 184, 0)
+    hideIgnoredCheckbox.text = hideIgnoredCheckbox:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    hideIgnoredCheckbox.text:SetFont(STANDARD_TEXT_FONT, 14)
+    hideIgnoredCheckbox.text:SetPoint("LEFT", hideIgnoredCheckbox, "RIGHT", 0, 1)
+    hideIgnoredCheckbox.text:SetText("隐藏忽略")
+    hideIgnoredCheckbox:SetScript("OnClick", function(self)
+        hideIgnored = self:GetChecked()
+        bountyHelper:UpdateVisibleFrame()
+    end)
+    self.frames.HideIgnoredCheckbox = hideIgnoredCheckbox
 end
 
 function bountyHelper:CreateCategoryHeader(parent, difficultyID)
@@ -613,31 +633,42 @@ function bountyHelper:createContent()
     for mountID, data in pairs(db.mountData) do
         local headerRow = self:createHeaderRow(mountID, data.journalMountID, db.mountData[mountID].name, data.dropsBy[1].chance)
         
+        local children = {
+            [headerRow.ignore] = 1,
+            [headerRow.arrow] = 1
+        }
         local instanceID = data.dropsBy[1].instanceID
         local mountLink = select(2, GetItemInfo(mountID))
 
-        headerRow:SetScript("OnEnter", function(self)
-            self.border:Show()
+        headerRow.border:SetScript("OnEnter", function(self)
+            self:SetAlpha(1)
+            headerRow.arrow:Show()
             GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
             GameTooltip:SetText(colors.green .. "<点击添加地图标记>")
             GameTooltip:Show()
         end)
-        headerRow:SetScript("OnLeave", function(self)
-            self.border:Hide()
+        headerRow.border:SetScript("OnLeave", function(self)
+            if not children[GetMouseFoci()[1]] then
+                self:SetAlpha(0)
+                headerRow.arrow:Hide()
+            end
             GameTooltip_Hide()
         end)
-        headerRow:SetScript("OnClick", function()
+        headerRow.arrow:HookScript("OnLeave", function(self)
+            headerRow.border:SetAlpha(0)
+            self:Hide()
+        end)
+        headerRow.border:SetScript("OnMouseDown", function()
             if IsControlKeyDown() then
                 if not InCombatLockdown() then DressUpMount(data.journalMountID) end
             elseif db.waypoints[instanceID] then
-                local waypoint = UiMapPoint.CreateFromCoordinates(unpack(db.waypoints[instanceID].point))
-                C_Map.SetUserWaypoint(waypoint)
-                C_SuperTrack.SetSuperTrackedUserWaypoint(true)
                 if not InCombatLockdown() then
+                    local waypoint = UiMapPoint.CreateFromCoordinates(unpack(db.waypoints[instanceID].point))
+                    C_Map.SetUserWaypoint(waypoint)
+                    C_SuperTrack.SetSuperTrackedUserWaypoint(true)
                     OpenWorldMap(db.waypoints[instanceID].point[4] or db.waypoints[instanceID].point[1])
+                    print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:已为%s设置导航点。", colors.gold, mountLink))
                 end
-
-                print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:已为%s设置导航点。", colors.gold, mountLink))
             else
                 print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:%s暂无可用的位置数据。", colors.gold, mountLink))
             end
@@ -653,22 +684,25 @@ function bountyHelper:createContent()
 end
 
 function bountyHelper:createHeaderRow(mountID, journalMountID, name, chance)
-    local row = CreateFrame("Button", nil, self.frames.scrollContent)
-    row:SetSize(606, 40)
+    local row = CreateFrame("Frame", nil, self.frames.scrollContent)
+    row:SetSize(606, 56)
     row:SetClipsChildren(true)
     row.isHeader = true
     row.sourceRows = {}
     row.mountID = mountID
     
-    createRect(row, {602, 36}, {"CENTER"}, colors.blackRGB):SetFrameLevel(2)
-    local border = createRect(row, {606, 40}, {"CENTER"}, colors.goldRGB)
-    border:SetFrameLevel(1)
-    border:Hide()
+    local color = ignoreList[mountID] and colors.redRGB or colors.goldRGB
+
+    local panel = createRect(row, {602, 36}, {"TOP", 0, -2}, colors.blackRGB)
+    panel:SetFrameLevel(3)
+    local border = createRect(row, {606, 40}, {"TOP"}, color)
+    border:SetFrameLevel(2)
+    border:SetAlpha(0)
     row.border = border
 
-    local icon = CreateFrame("Button", nil, row)
+    local icon = CreateFrame("Button", nil, panel)
     icon:SetSize(36, 36)
-    icon:SetPoint("LEFT", 2, 0)
+    icon:SetPoint("TOPLEFT")
     icon:SetNormalTexture(GetItemIcon(mountID))
     icon:GetNormalTexture():SetTexCoord(0.0625, 0.9375, 0.0625, 0.9375)
     icon:SetScript("OnEnter", function(self)
@@ -682,11 +716,34 @@ function bountyHelper:createHeaderRow(mountID, journalMountID, name, chance)
             DressUpMount(journalMountID)
         end
     end)
-    createText(row, "GameFontNormalLarge", {"LEFT", 50, 0}):SetText(name)
-    local chanceText = createText(row, "GameFontNormal", {"RIGHT", -12, 0}, nil, {STANDARD_TEXT_FONT, 14})
+    createText(panel, "GameFontNormalLarge", {"TOPLEFT", 48, -10}):SetText(name)
+    local chanceText = createText(panel, "GameFontNormal", {"TOPRIGHT", -12, -10}, nil, {STANDARD_TEXT_FONT, 14})
     chanceText:SetJustifyH("RIGHT")
     chanceText:SetFormattedText("概率：%s%s|r -> %s%.2f%%|r", colors.grey, (chance == 0) and "未知" or string.format("%.1f%%", chance), colors.green, chance + 5)
     
+    local ignore = createButton(panel, {"TOPLEFT", 2, -38}, "ignore", colors.redRGB, function()
+        ignoreList[mountID] = not ignoreList[mountID]
+        local newColor = ignoreList[mountID] and colors.redRGB or colors.goldRGB
+        border:SetBackdropColor(unpack(newColor))
+        row.arrow:setColor(newColor)
+        self:updateContent()
+    end, nil, "忽略")
+    ignore:Hide()
+    row.ignore = ignore
+
+    row.expanded = false
+    row.arrow = createButton(row, {"BOTTOM"}, "arrow", color, function()
+        row.expanded = not row.expanded
+        local height = row.expanded and 92 or 56
+
+        row:SetHeight(height)
+        panel:SetHeight(height - 20)
+        border:SetHeight(height - 16)
+        row.arrow.texture:SetTexCoord(unpack(row.expanded and {1, 0, 1, 0} or {0, 1, 0, 1}))
+        ignore:SetShown(row.expanded)
+    end)
+    row.arrow:Hide()
+
     return row
 end
 
@@ -729,14 +786,17 @@ function bountyHelper:createSourceRow(source)
         if type(source.lfr[1]) == "table" then
             source.lfr = source.lfr[faction]
         end
+        if type(source.wing) == "table" then
+            source.wing = source.wing[faction]
+        end
         createButton(row, {"LEFT", diffText, "RIGHT"}, "pin", colors.goldRGB, function()
-            C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(unpack(source.lfr)))
-            C_SuperTrack.SetSuperTrackedUserWaypoint(true)
             if not InCombatLockdown() then
+                C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(unpack(source.lfr)))
+                C_SuperTrack.SetSuperTrackedUserWaypoint(true)
                 OpenWorldMap(source.lfr[4] or source.lfr[1])
+                print(string.format("%s收集者悬赏助手:|r 导航设置", colors.gold))
             end
-            print(string.format("%s收集者悬赏助手:|r 导航设置", colors.gold))
-        end, nil, colors.green .. "<点击添加地图标记>")
+        end, nil, colors.green .. "<点击添加地图标记>|r\n飞行: " .. GetLFGDungeonInfo(source.wing))
     end
     
     return row
@@ -812,7 +872,7 @@ function bountyHelper:updateContent()
                     sourceRow.statusText:SetText(killed and (colors.green .. "已击杀") or (colors.red .. "未击杀"))
                 end
 
-                local hide = (hideOwned and isOwned) or (hideKilled and killed and not isOwned)
+                local hide = (hideIgnored and ignoreList[frame.mountID]) or (hideOwned and isOwned) or (hideKilled and killed and not isOwned)
                 if not hide then sourceCount = sourceCount + 1 end
                 sourceRow:SetShown(not hide)
             end
@@ -826,7 +886,7 @@ function bountyHelper:updateContent()
         if frame:IsShown() then
             frame:ClearAllPoints()
             if not lastFrame then frame:SetPoint("TOP", self.frames.scrollContent, "BOTTOM")
-            else frame:SetPoint("TOP", lastFrame, "BOTTOM", 0, -4) end
+            else frame:SetPoint("TOP", lastFrame, "BOTTOM", 0, lastFrame.isHeader and 12 or -4) end
             lastFrame = frame
         end
     end
@@ -872,6 +932,7 @@ function bountyHelper:Toggle()
         bountyHelper:UpdateDiffLayout()
         bountyHelper:updateContent()
         
+        bountyHelper.frames.HideIgnoredCheckbox:SetChecked(hideIgnored)
         bountyHelper.frames.HideOwnedCheckbox:SetChecked(hideOwned)
         bountyHelper.frames.HideKilledCheckbox:SetChecked(hideKilled)
         bountyHelper.frames.HideButtonCheckbox:SetChecked(hideButton)
@@ -887,12 +948,6 @@ function bountyHelper:UpdateVisibleFrame()
         bountyHelper:updateContent()
     end
 end
-
-SLASH_CBH1 = "/bh"
-SLASH_CBH2 = "/cbh"
-SLASH_CBH3 = "/bounty"
-SLASH_CBH4 = "/bountyhelper"
-SlashCmdList["CBH"] = function() bountyHelper:Toggle() end
 
 function checkSaved()
     for i = 1, GetNumSavedInstances() do
@@ -931,11 +986,15 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         local name = ...
         if name == addonName then
             BountyHelperDB = BountyHelperDB or {}
+            ignoreList = BountyHelperDB.ignoreList or {}
+            hideIgnored = BountyHelperDB.hideIgnored or false
             hideOwned = BountyHelperDB.hideOwned or false
             hideKilled = BountyHelperDB.hideKilled or false
             hideButton = BountyHelperDB.hideButton or false
             lockEsc = BountyHelperDB.lockEsc or false
             currentScale = BountyHelperDB.scale or 1.0
+            --if not BountyHelperDB.position then = BountyHelperDB.position = {0, 0} end
+            BountyHelperDB.point = BountyHelperDB.point or {"CENTER", 0, 0}
 
             local LibDBIcon = LibStub("LibDBIcon-1.0")
             LibDBIcon:Register("BountyHelper", LDB, dbBH.minimap)
@@ -965,13 +1024,9 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         end
 
         for instanceID, bosses in pairs(db.bossData) do
-            if instanceToMap[instanceID].difficultyID then
-                EJ_SetDifficulty(instanceToMap[instanceID].difficultyID)
-            end
-            EJ_SelectInstance(instanceToMap[instanceID].journalID)
             for _, boss in ipairs(bosses) do
                 local ejIndex = boss.encounterID
-                boss.name, _, _, _, _, _, boss.encounterID = EJ_GetEncounterInfoByIndex(ejIndex)
+                boss.name, _, _, _, _, _, boss.encounterID = EJ_GetEncounterInfo(ejIndex)
             end
         end
 
@@ -981,15 +1036,25 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         bountyHelper.frames.ScaleValueText:SetText(string.format("界面缩放: %.2f倍", currentScale))
 
         checkSaved()
+
+        SLASH_CBH1 = "/bh"
+        SLASH_CBH2 = "/cbh"
+        SLASH_CBH3 = "/bounty"
+        SLASH_CBH4 = "/bountyhelper"
+        SlashCmdList["CBH"] = function() bountyHelper:Toggle() end
         self:UnregisterEvent("FIRST_FRAME_RENDERED")
         self:UnregisterEvent("ADDON_LOADED")
 
     elseif event == "PLAYER_LOGOUT" then
+        BountyHelperDB.ignoreList = ignoreList
+        BountyHelperDB.hideIgnored = hideIgnored
         BountyHelperDB.hideOwned = hideOwned
         BountyHelperDB.hideKilled = hideKilled
         BountyHelperDB.hideButton = hideButton
         BountyHelperDB.lockEsc = lockEsc
         BountyHelperDB.scale = currentScale
+        local point, relativeTo, relativePoint, xOfs, yOfs = bountyHelper.frames.main:GetPoint()
+        BountyHelperDB.point = { relativePoint, xOfs, yOfs }
 
     elseif event == "ENCOUNTER_END" then
         local encounterID, _, difficultyID, _, success = ...

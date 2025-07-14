@@ -427,6 +427,7 @@ L["SLASH_CATEGORIES"] = "categories"
 L["SLASH_CATEGORIES_HELP"] = "Show categories matching or not matching items in their tooltips."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 
+
 local L = Locales.zhTW
 L["ACCOUNT_GOLD_X"] = "帳號金幣：%s"
 L["ACTION_TO_TRACK_TEXT"] = "Shift-點擊 兌換通貨或掉落物品"

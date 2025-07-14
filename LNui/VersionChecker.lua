@@ -3,7 +3,7 @@
 local addonName = "VersionChecker"
 local VC = CreateFrame("Frame")
 local prefix = "LNui_Version"
-local version = 339
+local version = 340
 local minVersion = 1.0
 
 -- 存储数据库
@@ -109,8 +109,7 @@ end
 
 -- 播放更新提示音效
 function VC:PlayUpdateAlert()
-    -- 使用游戏内置的"ReadyCheck"音效（准备检查音效）
-    PlaySound(8959, "Master")
+    PlaySound(962, "Master")
 end
 
 -- 手动触发版本检查

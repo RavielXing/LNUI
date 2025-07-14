@@ -1,12 +1,22 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r");
 -- 新增图片代码 --
--- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
--- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
--- logo:SetSize(220, 220)
--- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+logo:SetSize(220, 220)
+logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年7月13日更新内容][340版]：|r
+1.背包物品同步(Syndicator)升级到216
+2.头像血条颜色(HealthBarColor)升级到3.5.7
+3.团队框架(Cell)升级到258
+4.收集者悬赏助手(BountyHelper)升级到1.09
+5.鼠标提示增强(TipTac)升级到25.07.12
+6.稀有精英探测(RareScanner)升级到11.1.7.6
+7.背包增强插件(Baganator)升级到705
+8.便捷小工具插件(Plumber)升级到1.7.1-e
 
 |cff19CCF9[2025年7月10日更新内容][339版]：|r
 1.任务指示线(WaypointUI)升级到0.0.1 (Beta 9)
