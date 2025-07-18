@@ -5,9 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TipTac\media\tiptac_logo
 ## Dependencies: !!!Libs
-## Version: 25.07.12
+## Version: 25.07.15
 ## Author: Frozn45, Aezay (Earthen Ring EU)
-## Notes: Highly Customizable Tooltip Enhancement Addon
+## Notes: 高度可定制的鼠标提示增强插件
 ## Category-enUS: User Interface
 ## Category-zhCN: 用户界面
 ## Category-zhTW: 工具提示

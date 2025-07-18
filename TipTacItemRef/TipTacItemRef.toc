@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TipTac\media\tiptac_logo
 ## Dependencies: !!!Libs
-## Version: 25.07.12
+## Version: 25.07.15
 ## Author: Frozn45, Aezay (Earthen Ring EU)
 ## Notes: Improved ItemRefTooltip
 ## Category-zhCN: 用户界面

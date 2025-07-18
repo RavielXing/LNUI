@@ -79,7 +79,8 @@ local difficultyInfo = {
     [16] = {name = "史诗团本", expanded = false},
     [17] = {name = "随机团本", expanded = false},
     [23] = {name = "史诗地下城", expanded = false},
-    order = {17, 3, 4, 14, 5, 6, 15, 16, 1, 2, 23}
+    order = {17, 3, 4, 14, 5, 6, 15, 16, 1, 2, 23},
+    dungeons = {[1] = true, [2] = true, [23] = true}
 }
 
 local colors = {
@@ -88,7 +89,9 @@ local colors = {
     blackRGB = {0.03137, 0.03137, 0.03137},
     blackRGBA = {0.03137, 0.03137, 0.03137, 0.825},
     goldRGB = {1, 0.7529411764705882, 0},
-    redRGB = {1, 0.2509803921568627, 0.2509803921568627}
+    redRGB = {1, 0.2509803921568627, 0.2509803921568627},
+    whiteRGB = {1, 1, 1},
+    greyRGB = {0.690196, 0.690196, 0.690196}
 }
 
 dbBH = {minimap = {hide = false}}
@@ -666,7 +669,7 @@ function bountyHelper:createContent()
                     local waypoint = UiMapPoint.CreateFromCoordinates(unpack(db.waypoints[instanceID].point))
                     C_Map.SetUserWaypoint(waypoint)
                     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-                    OpenWorldMap(db.waypoints[instanceID].point[4] or db.waypoints[instanceID].point[1])
+                    C_Map.OpenWorldMap(db.waypoints[instanceID].point[4] or db.waypoints[instanceID].point[1])
                     print(string.format("%s|cff19CCF9[{老农}老农整合包]|r:已为%s设置导航点。", colors.gold, mountLink))
                 end
             else
@@ -776,7 +779,26 @@ function bountyHelper:createSourceRow(source)
     mapNameText:SetScript("OnLeave", GameTooltip_Hide)
     --
     local diffText = createText(row, "GameFontNormal", {"LEFT", mapNameText, "RIGHT", 6, 0}, nil, {STANDARD_TEXT_FONT, 14})
-    diffText:SetText(colors.grey .. difficultyInfo[source.diff].name)
+    diffText:SetText(difficultyInfo[source.diff].name)
+    diffText:SetTextColor(unpack(colors.greyRGB))
+    --diffText:EnableMouse(true)
+    diffText:SetHeight(30)
+    --diffText:RegisterForClicks("LeftButtonUp")
+    row:SetClipsChildren(true)
+    local underline = createRect(row, {diffText:GetWidth(), 2}, {"BOTTOM", diffText, 0, 0}, colors.goldRGB)
+    underline:Hide()
+    diffText:SetScript("OnEnter", function(self)
+        underline:Show()
+        self:SetTextColor(unpack(colors.whiteRGB))
+    end)
+    diffText:SetScript("OnLeave", function(self)
+        underline:Hide()
+        self:SetTextColor(unpack(colors.greyRGB))
+        --diffText:SetTextColor(colors.grey)
+    end)
+    diffText:SetScript("OnMouseDown",function()
+        (difficultyInfo.dungeons[source.diff] and SetDungeonDifficultyID or SetRaidDifficultyID)(source.diff)
+    end)
     --
     local statusText = createText(row, "GameFontNormal", {"RIGHT", -12, 0}, nil, {STANDARD_TEXT_FONT, 14})
     statusText:SetJustifyH("RIGHT")
@@ -793,7 +815,7 @@ function bountyHelper:createSourceRow(source)
             if not InCombatLockdown() then
                 C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(unpack(source.lfr)))
                 C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-                OpenWorldMap(source.lfr[4] or source.lfr[1])
+                C_Map.OpenWorldMap(source.lfr[4] or source.lfr[1])
                 print(string.format("%s收集者悬赏助手:|r 导航设置", colors.gold))
             end
         end, nil, colors.green .. "<点击添加地图标记>|r\n飞行: " .. GetLFGDungeonInfo(source.wing))

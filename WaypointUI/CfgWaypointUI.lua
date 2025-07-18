@@ -1,5 +1,5 @@
 U1RegisterAddon("WaypointUI", {
-    title = LOCALE_zhCN and "任务指示线" or "任務指示綫",
+    title = LOCALE_zhCN and "任务导航线" or "任務導航綫",
     tags = { TAG_MAPQUEST },
     defaultEnable = 1,
     load = "NORMAL",

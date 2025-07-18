@@ -2580,33 +2580,33 @@ function LinkTypeFuncs:item(link, linkType, id)
 		end
 
 		if (not showLevel) then
-			targetTooltip:AddLine(format("物品编号: %d",id),unpack(cfg.if_infoColor));
+			targetTooltip:AddLine(format("物品編號: %d",id),unpack(cfg.if_infoColor));
 		elseif (showId) then
-			targetTooltip:AddLine(format("物品等级: %d, 物品编号: %d",itemLevel,id),unpack(cfg.if_infoColor));
+			targetTooltip:AddLine(format("物品等級: %d, 物品編號: %d",itemLevel,id),unpack(cfg.if_infoColor));
 		else
-			targetTooltip:AddLine(format("物品等级: %d",itemLevel),unpack(cfg.if_infoColor));
+			targetTooltip:AddLine(format("物品等級: %d",itemLevel),unpack(cfg.if_infoColor));
 		end
 	end
 	if (showMountID) then
-		self:AddLine(format("坐骑编号: %d", mountID), unpack(cfg.if_infoColor));
+		self:AddLine(format("坐騎編號: %d", mountID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", itemTexture), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", itemTexture), unpack(cfg.if_infoColor));
 	end
 	if (showExpansionIcon) or (showExpansionName) then
 		local expansionIconTextureMarkup = (showExpansionIcon and LibFroznFunctions:CreateTextureMarkupWithAspectRatio(expansionIcon.textureFile, expansionIcon.textureWidth, expansionIcon.textureHeight, expansionIcon.aspectRatio, expansionIcon.leftTexel, expansionIcon.rightTexel, expansionIcon.topTexel, expansionIcon.bottomTexel));
-		self:AddLine(format("资料片: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
+		self:AddLine(format("資料片: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
 	end
 	
 	if (showItemEnchantID) then
-		self:AddLine(format("附魔编号: %d", enchantID), unpack(cfg.if_infoColor));
+		self:AddLine(format("附魔編號: %d", enchantID), unpack(cfg.if_infoColor));
 	end
 	
 	if (showItemEnchantInfo) then
 		local enchant = LibFroznFunctions:GetItemEnchant(enchantID);
 		
 		if (enchant) and (enchant ~= LFF_ENCHANT.none) and (enchant ~= LFF_ENCHANT.available) then
-			self:AddLine(format("附魔说明: %s", ((enchant.spellIconID ~= 136235) and (CreateTextureMarkup(enchant.spellIconID, 64, 64, 0, 0, 0.07, 0.93, 0.07, 0.93) .. " ") or "") .. GREEN_FONT_COLOR:WrapTextInColorCode(enchant.spellName)), cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3]); -- 136235 = Samwise Didier Icon aka missing icon
+			self:AddLine(format("附魔說明: %s", ((enchant.spellIconID ~= 136235) and (CreateTextureMarkup(enchant.spellIconID, 64, 64, 0, 0, 0.07, 0.93, 0.07, 0.93) .. " ") or "") .. GREEN_FONT_COLOR:WrapTextInColorCode(enchant.spellName)), cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3]); -- 136235 = Samwise Didier Icon aka missing icon
 			if (enchant.description) then
 				self:AddLine(enchant.description, cfg.if_infoColor[1], cfg.if_infoColor[2], cfg.if_infoColor[3], true);
 			end
@@ -2695,11 +2695,11 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 			textRight2:Show();
 		else
 			if (not showRewardLevel and showWeeklyRewardLevel) then
-				self:AddLine(format("每周奖励等级: %s", weeklyRewardLevelText), unpack(cfg.if_infoColor));
+				self:AddLine(format("每週獎勵等級: %s", weeklyRewardLevelText), unpack(cfg.if_infoColor));
 			elseif (showRewardLevel and showWeeklyRewardLevel) then
-				self:AddLine(format("奖励等级: %s, 每周奖励等级: %s", endOfRunRewardLevelText, weeklyRewardLevelText), unpack(cfg.if_infoColor));
+				self:AddLine(format("獎勵等級: %s, 每週獎勵等級: %s", endOfRunRewardLevelText, weeklyRewardLevelText), unpack(cfg.if_infoColor));
 			elseif (showRewardLevel and not showWeeklyRewardLevel) then
-				self:AddLine(format("奖励等级: %s", endOfRunRewardLevelText), unpack(cfg.if_infoColor));
+				self:AddLine(format("獎勵等級: %s", endOfRunRewardLevelText), unpack(cfg.if_infoColor));
 			end
 		end
 		
@@ -2711,7 +2711,7 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 					textRight1:SetText(infoColorMixin:WrapTextInColorCode(format("TL: %s", SecondsToTime(timeLimit, false, false))));
 					textRight1:Show();
 				else
-					self:AddLine(format("时间限制: %s", SecondsToTime(timeLimit, false, true)), unpack(cfg.if_infoColor));
+					self:AddLine(format("時間限制: %s", SecondsToTime(timeLimit, false, true)), unpack(cfg.if_infoColor));
 				end
 			end
 		end
@@ -2731,11 +2731,11 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		end
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", itemTexture), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", itemTexture), unpack(cfg.if_infoColor));
 	end
 	if (showExpansionIcon) or (showExpansionName) then
 		local expansionIconTextureMarkup = (showExpansionIcon and LibFroznFunctions:CreateTextureMarkupWithAspectRatio(expansionIcon.textureFile, expansionIcon.textureWidth, expansionIcon.textureHeight, expansionIcon.aspectRatio, expansionIcon.leftTexel, expansionIcon.rightTexel, expansionIcon.topTexel, expansionIcon.bottomTexel));
-		self:AddLine(format("资料片: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
+		self:AddLine(format("資料片: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
 	end
 	
 	self:Show();	-- call Show() to resize tip after adding lines
@@ -2811,18 +2811,18 @@ function LinkTypeFuncs:spell(isAura, source, link, linkType, spellID)
 	
 	if (showMawPowerID or showSpellIdAndRank) then
 		if (not showMawPowerID) then
-			self:AddLine(format("法术编号: %d", spellID)..rank, unpack(cfg.if_infoColor));
+			self:AddLine(format("法術編號: %d", spellID)..rank, unpack(cfg.if_infoColor));
 		elseif (showSpellIdAndRank) then
-			self:AddLine(format("渊喉能量编号: %d, 法术编号: %d", mawPowerID, spellID)..rank, unpack(cfg.if_infoColor));
+			self:AddLine(format("淵喉能量編號: %d, 法術編號: %d", mawPowerID, spellID)..rank, unpack(cfg.if_infoColor));
 		else
 			self:AddLine(format("MawPowerID: %d", mawPowerID), unpack(cfg.if_infoColor));
 		end
 	end
 	if (showMountID) then
-		self:AddLine(format("坐骑编号: %d", mountID), unpack(cfg.if_infoColor));
+		self:AddLine(format("坐騎編號: %d", mountID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
 	end
 	
 	if (showAuraCaster or showMawPowerID or showSpellIdAndRank or showMountID or showIconID) then
@@ -2885,15 +2885,15 @@ function LinkTypeFuncs:mawpower(link, linkType, mawPowerID)
 	
 	if (showMawPowerID or showSpellIdAndRank) then
 		if (not showMawPowerID) then
-			self:AddLine(format("法术编号: %d", spellID)..rank, unpack(cfg.if_infoColor));
+			self:AddLine(format("法術編號: %d", spellID)..rank, unpack(cfg.if_infoColor));
 		elseif (showSpellIdAndRank) then
-			self:AddLine(format("渊喉能量编号: %d, 法术编号: %d", mawPowerID, spellID)..rank, unpack(cfg.if_infoColor));
+			self:AddLine(format("淵喉能量編號: %d, 法術編號: %d", mawPowerID, spellID)..rank, unpack(cfg.if_infoColor));
 		else
 			self:AddLine(format("MawPowerID: %d", mawPowerID), unpack(cfg.if_infoColor));
 		end
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
 	end
 	
 	if (showMawPowerID or showSpellIdAndRank or showIconID) then
@@ -2935,11 +2935,11 @@ function LinkTypeFuncs:quest(link, linkType, questID, level)
 
 	if (showLevel or showId) then
 		if (not showLevel) then
-			self:AddLine(format("任务编号: %d", questID or 0), unpack(cfg.if_infoColor));
+			self:AddLine(format("任務編號: %d", questID or 0), unpack(cfg.if_infoColor));
 		elseif (showId) then
-			self:AddLine(format("任务等级: %d, 任务编号: %d", level or 0, questID or 0), unpack(cfg.if_infoColor));
+			self:AddLine(format("任務等級: %d, 任務編號: %d", level or 0, questID or 0), unpack(cfg.if_infoColor));
 		else
-			self:AddLine(format("任务等级: %d", level or 0), unpack(cfg.if_infoColor));
+			self:AddLine(format("任務等級: %d", level or 0), unpack(cfg.if_infoColor));
 		end
 		self:Show();	-- call Show() to resize tip after adding lines
 	end
@@ -2986,10 +2986,10 @@ function LinkTypeFuncs:currency(link, linkType, currencyID, quantity)
 	local showIconID = (cfg.if_showIconId and icon);
 	
 	if (showCurrencyID) then
-		self:AddLine(format("兑换通货编号: %d", currencyID), unpack(cfg.if_infoColor));
+		self:AddLine(format("兌換通貨編號: %d", currencyID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showCurrencyID or showIconID) then
@@ -3061,7 +3061,7 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 		end
 		if (#criteriaList > 0) then
 			self:AddLine(" ");
-			self:AddLine("成就条件 |cffffffff"..criteriaComplete.."|r of |cffffffff"..#criteriaList);
+			self:AddLine("成就條件 |cffffffff"..criteriaComplete.."|r of |cffffffff"..#criteriaList);
 			local r1, g1, b1, r2, g2, b2;
 			local myDone1, myDone2;
 			for i = 1, #criteriaList, 2 do
@@ -3091,10 +3091,10 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 	local showIconID = (cfg.if_showIconId and icon);
 	
 	if (showAchievementIDAndCategoryID) then
-		self:AddLine(format("成就编号: %d, CategoryID: %d",achievementID or 0,catId or 0),unpack(cfg.if_infoColor));
+		self:AddLine(format("成就編號: %d, CategoryID: %d",achievementID or 0,catId or 0),unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (modifyAchievementTips or showAchievementIDAndCategoryID or showIconID) then
@@ -3128,7 +3128,7 @@ function LinkTypeFuncs:unit(link, linkType, unitID)
 	local showId = (npcID and cfg.if_showNpcId);
 	
 	if (showId) then
-		self:AddLine(format("Npc编号: %d", tonumber(npcID)), unpack(cfg.if_infoColor));
+		self:AddLine(format("Npc編號: %d", tonumber(npcID)), unpack(cfg.if_infoColor));
 	end
 end
 
@@ -3227,11 +3227,11 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 		end
 		
 		if (not showLevel) then
-			self:AddLine(format("NPC编号: %d", tonumber(creatureID)), unpack(cfg.if_infoColor));
+			self:AddLine(format("NPC編號: %d", tonumber(creatureID)), unpack(cfg.if_infoColor));
 		elseif (showId) then
-			self:AddLine(format("宠物等级: %d, NPC编号: %d", level, tonumber(creatureID)), unpack(cfg.if_infoColor));
+			self:AddLine(format("寵物等級: %d, NPC編號: %d", level, tonumber(creatureID)), unpack(cfg.if_infoColor));
 		else
-			self:AddLine(format("宠物等级: %d", level), unpack(cfg.if_infoColor));
+			self:AddLine(format("寵物等級: %d", level), unpack(cfg.if_infoColor));
 		end
 	end
 	
@@ -3250,7 +3250,7 @@ function LinkTypeFuncs:battlepet(link, linkType, speciesID, level, breedQuality,
 	end
 	
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", speciesIcon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", speciesIcon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showLevel or showId or showIconID) and (self ~= bptt and self ~= fbptt and self ~= pbputt) then
@@ -3281,10 +3281,10 @@ function LinkTypeFuncs:battlePetAbil(link, linkType, inBattle, abilityID, specie
 	local showIconID = (cfg.if_showIconId and abilityIcon);
 	
 	if (showAbilityID) then
-		self:AddLine("技能编号: "..abilityID, unpack(cfg.if_infoColor));
+		self:AddLine("技能編號: "..abilityID, unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", abilityIcon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", abilityIcon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showAbilityID or showIconID) then
@@ -3329,15 +3329,15 @@ function LinkTypeFuncs:conduit(link, linkType, conduitID, conduitRank)
 		end
 		
 		if (not showLevel) then
-			self:AddLine(format("传导器编号: %d", conduitID), unpack(cfg.if_infoColor));
+			self:AddLine(format("傳導器編號: %d", conduitID), unpack(cfg.if_infoColor));
 		elseif (showId) then
-			self:AddLine(format("物品等级: %d, 传导器编号: %d", conduitItemLevel, conduitID), unpack(cfg.if_infoColor));
+			self:AddLine(format("物品等級: %d, 傳導器編號: %d", conduitItemLevel, conduitID), unpack(cfg.if_infoColor));
 		else
-			self:AddLine(format("物品等级: %d", conduitItemLevel), unpack(cfg.if_infoColor));
+			self:AddLine(format("物品等級: %d", conduitItemLevel), unpack(cfg.if_infoColor));
 		end
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", spellInfo.iconID), unpack(cfg.if_infoColor));
 	end
 	
 	if (showLevel or showId or showIconID) then
@@ -3388,10 +3388,10 @@ function LinkTypeFuncs:transmogappearance(link, linkType, sourceID)
 	local showIconID = (cfg.if_showIconId and itemTexture);
 	
 	if (showItemID) then
-		self:AddLine(format("物品编号: %d", itemID), unpack(cfg.if_infoColor));
+		self:AddLine(format("物品編號: %d", itemID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", itemTexture), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", itemTexture), unpack(cfg.if_infoColor));
 	end
 	
 	self:Show();	-- call Show() to resize tip after adding lines
@@ -3423,10 +3423,10 @@ function LinkTypeFuncs:transmogillusion(link, linkType, illusionID)
 	local showIconID = (cfg.if_showIconId and illusionInfo.icon);
 	
 	if (showIllusionID) then
-		self:AddLine(format("幻象编号: %d", illusionID), unpack(cfg.if_infoColor));
+		self:AddLine(format("幻象編號: %d", illusionID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", illusionInfo.icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", illusionInfo.icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showIllusionID or showIconID) then
@@ -3488,10 +3488,10 @@ function LinkTypeFuncs:transmogset(link, linkType, setID)
 	local showIconID = (cfg.if_showIconId and icon);
 	
 	if (showSetID) then
-		self:AddLine(format("套装编号: %d", setID), unpack(cfg.if_infoColor));
+		self:AddLine(format("套裝編號: %d", setID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showSetID or showIconID) then
@@ -3525,10 +3525,10 @@ function LinkTypeFuncs:azessence(link, linkType, essenceID, essenceRank)
 	local showIconID = (cfg.if_showIconId and essenceInfo.icon);
 	
 	if (showEssenceID) then
-		self:AddLine(format("精华编号: %d", essenceID), unpack(cfg.if_infoColor));
+		self:AddLine(format("精華編號: %d", essenceID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", essenceInfo.icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", essenceInfo.icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showEssenceID or showIconID) then
@@ -3566,10 +3566,10 @@ function CustomTypeFuncs:runeforgePower(link, linkType, runeforgePowerID)
 	local showIconID = (cfg.if_showIconId and powerInfo.iconFileID);
 	
 	if (showRuneforgePowerID) then
-		self:AddLine(format("符文重铸能量编号: %d", runeforgePowerID), unpack(cfg.if_infoColor));
+		self:AddLine(format("符文重鑄能量編號: %d", runeforgePowerID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", powerInfo.iconFileID), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", powerInfo.iconFileID), unpack(cfg.if_infoColor));
 	end
 	
 	if (showRuneforgePowerID or showIconID) then
@@ -3615,10 +3615,10 @@ function CustomTypeFuncs:flyout(link, linkType, flyoutID, icon)
 	local showIconID = (cfg.if_showIconId and icon);
 	
 	if (showFlyoutID) then
-		self:AddLine(format("弹出编号: %d", flyoutID), unpack(cfg.if_infoColor));
+		self:AddLine(format("彈出編號: %d", flyoutID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showFlyoutID or showIconID) then
@@ -3646,10 +3646,10 @@ function CustomTypeFuncs:petAction(link, linkType, petActionID, icon)
 	local showIconID = (cfg.if_showIconId and icon);
 	
 	if (showPetActionID) then
-		self:AddLine(format("宠物动作编号: %.0f", petActionID), unpack(cfg.if_infoColor));
+		self:AddLine(format("寵物動作編號: %.0f", petActionID), unpack(cfg.if_infoColor));
 	end
 	if (showIconID) then
-		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+		self:AddLine(format("圖示編號: %d", icon), unpack(cfg.if_infoColor));
 	end
 	
 	if (showPetActionID or showIconID) then

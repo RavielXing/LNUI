@@ -120,7 +120,7 @@ do
       return -2 -- special value, says everything matches this price
     end,
     priority = 1000,
-    validation = function() return false end
+    validation = function() return true end
   }
   priceSources["auctionator-latest"] = {
     func = function(itemLink)
@@ -177,10 +177,7 @@ do
   frame:SetScript("OnEvent", function()
     local key = Syndicator.Config.Get(Syndicator.Config.Options.AUCTION_VALUE_SOURCE)
     local current = priceSources[key]
-    local noSource = Syndicator.Config.Get(Syndicator.Config.Options.NO_AUCTION_VALUE_SOURCE)
-    
-    -- 修复：当当前来源无效或不存在时，回退到默认来源
-    if not noSource and (not current or not current.validation()) then
+    if not current or not current.validation() or (key == "none" and not Syndicator.Config.Get(Syndicator.Config.Options.NO_AUCTION_VALUE_SOURCE)) then
       local options = {}
       for key, details in pairs(priceSources) do
         if details.priority and details.validation() then
@@ -191,40 +188,17 @@ do
       table.sort(options, function(a, b) return a.priority < b.priority end)
       if #options > 0 then
         current = options[1]
-        key = options[1].key
-        Syndicator.Config.Set(Syndicator.Config.Options.AUCTION_VALUE_SOURCE, key)
+        Syndicator.Config.Set(Syndicator.Config.Options.AUCTION_VALUE_SOURCE, options[1].key)
       else
-        -- 没有可用来源时使用"none"
-        current = priceSources["none"]
-        key = "none"
-        Syndicator.Config.Set(Syndicator.Config.Options.AUCTION_VALUE_SOURCE, key)
-        noSource = true
+        error("unexpected missing \"none\" price source")
       end
-      Syndicator.Config.Set(Syndicator.Config.Options.NO_AUCTION_VALUE_SOURCE, noSource)
     end
-    
-    -- 确保current不为nil
-    if not current then
-      current = priceSources["none"]
-      key = "none"
-      Syndicator.Config.Set(Syndicator.Config.Options.AUCTION_VALUE_SOURCE, key)
-      Syndicator.Config.Set(Syndicator.Config.Options.NO_AUCTION_VALUE_SOURCE, true)
-    end
-
     Syndicator.Search.GetAuctionValue = current.func
   end)
-  
   Syndicator.CallbackRegistry:RegisterCallback("AuctionValueSourceChanged", function()
     local key = Syndicator.Config.Get(Syndicator.Config.Options.AUCTION_VALUE_SOURCE)
-    -- 修复：确保来源存在，否则使用"none"
-    local current = priceSources[key]
-    if not current then
-      key = "none"
-      current = priceSources["none"]
-      Syndicator.Config.Set(Syndicator.Config.Options.AUCTION_VALUE_SOURCE, key)
-    end
-    
     Syndicator.Config.Set(Syndicator.Config.Options.NO_AUCTION_VALUE_SOURCE, key == "none")
+    local current = priceSources[key]
     Syndicator.Search.GetAuctionValue = current.func
   end)
 end

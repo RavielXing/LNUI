@@ -1452,7 +1452,7 @@ function tt:ToggleOptions()
 		local TipTacOptions = _G[addOnName];
 		TipTacOptions:SetShown(not TipTacOptions:IsShown());
 	else
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:无法开启 " .. MOD_NAME .. " 选项: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 请确认此插件在角色选择画面已经载入。"); -- see UIParentLoadAddOn()
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:無法開啟 " .. MOD_NAME .. " 選項: [{highlight:" .. _G["ADDON_" .. reason] .. "}]。 請確認此插件在角色選擇畫面已經載入。"); -- see UIParentLoadAddOn()
 	end
 end
 
@@ -1512,7 +1512,7 @@ end)(), MOD_NAME);
 -- addon compartment
 function tt:SetAddonCompartmentText(tip)
 	tip:SetText(MOD_NAME);
-	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击来切换选项"));
+	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("點擊來切換選項"));
 end
 
 function TipTac_OnAddonCompartmentClick(addonName, mouseButton)
@@ -1555,7 +1555,7 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 	if (parameters[1] == "reset") then
 		wipe(cfg);
 		tt:ApplyConfig();
-		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: All {highlight:" .. MOD_NAME .. "} 设定已经重置回预设值。");
+		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: All {highlight:" .. MOD_NAME .. "} 設定已經重置回預設值。");
 		return;
 	end
 	
@@ -1566,9 +1566,9 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 	UpdateAddOnMemoryUsage();
 	
 	tt:AddMessageToChatFrame("----- {highlight:%s %s} ----- {highlight:%.2f kb} ----- {highlight:WoW " .. versionWoW .. "} ----- ", MOD_NAME, versionTipTac, GetAddOnMemoryUsage(MOD_NAME));
-	tt:AddMessageToChatFrame("以下 {highlight:parameters} 参数对此插件有效:");
-	tt:AddMessageToChatFrame("  {highlight:anchor} = 显示工具提示出现的定位点");
-	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部设定回预设值");
+	tt:AddMessageToChatFrame("以下 {highlight:parameters} 參數對此插件有效:");
+	tt:AddMessageToChatFrame("  {highlight:anchor} = 顯示工具提示出現的定位點");
+	tt:AddMessageToChatFrame("  {highlight:reset} = 重置全部設定回預設值");
 end);
 
 ----------------------------------------------------------------------------------------------------
@@ -1630,7 +1630,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end
 		end
 	end
-}, MOD_NAME .. " - 小地图图示");
+}, MOD_NAME .. " - 小地圖圖示");
 
 ----------------------------------------------------------------------------------------------------
 --                                      Pixel Perfect Scale                                       --
@@ -1868,7 +1868,7 @@ function tt:SetFontToGameTooltip()
 		-- set default font if font in config is not valid
 		if (not LibFroznFunctions:FontExists(cfg.fontFace)) then
 			cfg.fontFace = nil;
-			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标籤 {highlight:Font}。未找到有效字体设定。切换回预设字体。}");
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {錯誤：在選項標籤 {highlight:Font}。未找到有效字體設定。切換回預設字體。}");
 		end
 		
 		-- set font to GameTooltip
@@ -2131,6 +2131,8 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 	-- - e.g. if hovering over unit auras which will be hidden. there will be subsequent calls of GameTooltip:SetUnitAura() without a new GameTooltip:OnShow().
 	-- - e.g. if hovering over empty action bar buttons the GameTooltip:SetAction() will be called, but there's no tooltip. therefore no OnTooltipCleared() will
 	--	      be fired if leaving the button and the currentDisplayParams are still set. afterwards if moving to a world unit, we need firing the group event.
+	local currentTime = GetTime();
+	
 	if ((currentDisplayParams.isSet) or (currentDisplayParams.isSetTemporarily)) and (currentDisplayParams.isSetTimestamp ~= currentTime) then
 		self:ResetCurrentDisplayParams(tip, true); -- necessary to fire no group events here, e.g because "currentDisplayParams.defaultAnchored" will be lost.
 	end
@@ -2664,8 +2666,8 @@ function tt:SetBackdropAndBackdropBorderColorToTip(tip)
 	
 	local tipParams = frameParams.config;
 	
-	-- set backdrop to tip not possible
-	if (not cfg.enableBackdrop) or (not tipParams.applyAppearance) then
+	-- set backdrop and backdrop border color to tip not possible
+	if (not tipParams.applyAppearance) then
 		return;
 	end
 	
@@ -3074,6 +3076,20 @@ function tt:SetBackdropLocked(tip, backdropInfo)
 	
 	isSettingBackdropLocked = false;
 	
+	-- get tip parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local tipParams = frameParams.config;
+	
+	-- set backdrop to tip not possible
+	if (not cfg.enableBackdrop) or (not tipParams.applyAppearance) then
+		return;
+	end
+	
 	-- set locked backdrop info
 	local frameParams = TT_CacheForFrames[tip];
 	
@@ -3115,6 +3131,20 @@ function tt:SetBackdropColorLocked(tip, r, g, b, a)
 	
 	isSettingBackdropColorLocked = false;
 	
+	-- get tip parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local tipParams = frameParams.config;
+	
+	-- set backdrop color to tip not possible
+	if (not tipParams.applyAppearance) then
+		return;
+	end
+	
 	-- set backdrop color locked
 	local frameParams = TT_CacheForFrames[tip];
 	
@@ -3148,6 +3178,20 @@ function tt:SetBackdropBorderColorLocked(tip, r, g, b, a)
 	end
 	
 	isSettingBackdropBorderColorLocked = false;
+	
+	-- get tip parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local tipParams = frameParams.config;
+	
+	-- set backdrop border color to tip not possible
+	if (not tipParams.applyAppearance) then
+		return;
+	end
 	
 	-- set backdrop border color locked
 	local frameParams = TT_CacheForFrames[tip];
@@ -3183,6 +3227,20 @@ function tt:SetCenterColorLocked(tip, r, g, b, a)
 	
 	isSettingCenterColorLocked = false;
 	
+	-- get tip parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local tipParams = frameParams.config;
+	
+	-- set center color to tip not possible
+	if (not tipParams.applyAppearance) then
+		return;
+	end
+	
 	-- set center color locked
 	local frameParams = TT_CacheForFrames[tip];
 	
@@ -3216,6 +3274,20 @@ function tt:SetBorderColorLocked(tip, r, g, b, a)
 	end
 	
 	isSettingBorderColorLocked = false;
+	
+	-- get tip parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local tipParams = frameParams.config;
+	
+	-- set border color to tip not possible
+	if (not tipParams.applyAppearance) then
+		return;
+	end
 	
 	-- set border color locked
 	local frameParams = TT_CacheForFrames[tip];

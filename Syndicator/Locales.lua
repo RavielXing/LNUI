@@ -181,9 +181,10 @@ L["ITEM_LEVEL_LESS"] = "Less than, <"
 L["ITEM_LEVEL_MORE"] = "More than, >"
 L["ITEM_LEVEL_RANGE"] = "Range, -"
 L["ITEM_LEVEL_EQUALS"] = "Equal to, ="
+L["AUCTION_LOWER"] = "auction"
+L["AUCTION_VALUE"] = "Auction value"
 
 local L = Locales.zhTW
-L["AUCTION_VALUE_SOURCE"] = "拍卖价值来源"
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "全部條目都適用"
 L["ALL_UPPER"] = "全部"
@@ -353,7 +354,6 @@ L["X_CHARACTERS_SHOWN"] = "%s 角色顯示"
 
 
 local L = Locales.zhCN
-L["AUCTION_VALUE_SOURCE"] = "拍卖价值来源"
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "全部条目均适用"
 L["ALL_UPPER"] = "全部"
