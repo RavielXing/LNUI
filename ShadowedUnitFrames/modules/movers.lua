@@ -297,6 +297,8 @@ function Movers:Enable()
 		end
 	end
 
+	-- Why is this called twice you ask? Child units are created on the OnAttributeChanged call
+	-- so the first call gets all the parent units, the second call gets the child units
 	setupUnits()
 	setupUnits(true)
 
@@ -408,10 +410,13 @@ OnDragStop = function(self)
 	self.isMoving = nil
 	self:StopMovingOrSizing()
 
+	-- When dragging the frame around, Blizzard changes the anchoring based on the closet portion of the screen
+	-- When a widget is near the top left it uses top left, near the left it uses left and so on, which messes up positioning for header frames
 	local scale = (self:GetScale() * UIParent:GetScale()) or 1
 	local position = ShadowUF.db.profile.positions[self.unitType]
 	local point, _, relativePoint, x, y = self:GetPoint()
 
+	-- Figure out the horizontal anchor
 	if( self.isHeaderFrame ) then
 		if( ShadowUF.db.profile.units[self.unitType].attribAnchorPoint == "RIGHT" ) then
 			x = self:GetRight()

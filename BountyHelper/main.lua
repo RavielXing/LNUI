@@ -4,6 +4,8 @@ local instanceOrderMap = {}
 for i, id in ipairs(db.instanceOrderList) do
     instanceOrderMap[id] = i
 end
+local serverTime
+local charName
 local faction
 
 bountyHelper = {}
@@ -84,14 +86,13 @@ local difficultyInfo = {
 }
 
 local colors = {
-    gold = "|cffffd700", green = "|cff00ff00", red = "|cffff4040",
-    grey = "|cffb0b0b0", white = "|cffffffff", BLUE = "|cff70aeff",
-    blackRGB = {0.03137, 0.03137, 0.03137},
-    blackRGBA = {0.03137, 0.03137, 0.03137, 0.825},
-    goldRGB = {1, 0.7529411764705882, 0},
-    redRGB = {1, 0.2509803921568627, 0.2509803921568627},
-    whiteRGB = {1, 1, 1},
-    greyRGB = {0.690196, 0.690196, 0.690196}
+    blackRGB = {0.03137, 0.03137, 0.03137}, blackRGBA = {0.03137, 0.03137, 0.03137, 0.825},
+    blue = "|cff60b0ff",
+    gold = "|cffffd700", goldRGB = {1, 0.7529, 0},
+    green = "|cff00ff00",
+    grey = "|cffb0b0b0", greyRGB = {0.690196, 0.690196, 0.690196},
+    red = "|cffff4040", redRGB = {1, 0.25098, 0.25098},
+    white = "|cffffffff", whiteRGB = {1, 1, 1}
 }
 
 dbBH = {minimap = {hide = false}}
@@ -153,8 +154,34 @@ local function createText(parent, template, point, size, font)
     if size then f:SetSize(unpack(size)) end
     f:SetPoint(unpack(point))
     if font then f:SetFont(unpack(font)) end
-    
+
+    function f:onEnter(func) f:SetScript("OnEnter", func) end
+    function f:onLeave(func) f:SetScript("OnLeave", func) end
+    function f:onClick(func)
+        f:SetScript("OnMouseDown", function(_, button)
+            if button == "LeftButton" then func() end
+        end)
+    end
+
+    function f:setColor(newColor) f:SetTextColor(unpack(newColor)) end
+
     return f
+end
+
+local function getOrCreatePath(t, ...)
+    for _, key in ipairs{...} do
+        t[key] = t[key] or {}
+        t = t[key]
+    end
+    return t
+end
+
+local function getPath(t, ...)
+    for _, key in ipairs{...} do
+        if t[key] == nil then return nil end
+        t = t[key]
+    end
+    return t
 end
 
 local settingsTimer
@@ -368,7 +395,7 @@ function bountyHelper:CreateCategoryHeader(parent, difficultyID)
 
     local title = header:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
     title:SetPoint("LEFT", expander, "RIGHT", 8, 0)
-    title:SetText(colors.BLUE .. info.name)
+    title:SetText(colors.blue .. info.name)
     title:SetJustifyH("LEFT")
 
     header:SetScript("OnClick", function(self)
@@ -415,7 +442,7 @@ function bountyHelper:CreateBossRow(parent, bossData, header, instanceID)
     mapNameText:SetWordWrap(false)
     mapNameText:SetPoint("TOPLEFT", nameText, "RIGHT", 8, 0)
     mapNameText:SetFont(STANDARD_TEXT_FONT, 14)
-    mapNameText:SetText(colors.BLUE .. mapName)
+    mapNameText:SetText(colors.blue .. mapName)
     mapNameText:SetJustifyH("LEFT")
     mapNameText:EnableMouse(true)
     mapNameText:SetScript("OnEnter", function(self)
@@ -730,7 +757,7 @@ function bountyHelper:createHeaderRow(mountID, journalMountID, name, chance)
         border:SetBackdropColor(unpack(newColor))
         row.arrow:setColor(newColor)
         self:updateContent()
-    end, nil, "忽略")
+    end, nil, "Ignore")
     ignore:Hide()
     row.ignore = ignore
 
@@ -753,6 +780,7 @@ end
 function bountyHelper:createSourceRow(source)
     local row = CreateFrame("Frame", nil, self.frames.scrollContent)
     row:SetSize(606, 30)
+    row:SetClipsChildren(true)
     row.source = source
 
     local nameText = createText(row, "GameFontNormal", {"LEFT", 12, 0}, nil, {STANDARD_TEXT_FONT, 16})
@@ -768,7 +796,7 @@ function bountyHelper:createSourceRow(source)
     --
     local mapNameText = createText(row, "GameFontNormal", {"LEFT", nameText, "RIGHT", 6, 0}, nil, {STANDARD_TEXT_FONT, 14})
     mapNameText:SetWordWrap(false)
-    mapNameText:SetText(colors.BLUE .. instanceToMap[source.instanceID].name)
+    mapNameText:SetText(colors.blue .. instanceToMap[source.instanceID].name)
     mapNameText:SetSize(math.min(mapNameText:GetWidth(), 180), 30)
     mapNameText:SetScript("OnEnter", function(self)
         local waypoint = db.waypoints[source.instanceID]
@@ -779,29 +807,30 @@ function bountyHelper:createSourceRow(source)
     mapNameText:SetScript("OnLeave", GameTooltip_Hide)
     --
     local diffText = createText(row, "GameFontNormal", {"LEFT", mapNameText, "RIGHT", 6, 0}, nil, {STANDARD_TEXT_FONT, 14})
+    diffText:setColor(colors.greyRGB)
     diffText:SetText(difficultyInfo[source.diff].name)
-    diffText:SetTextColor(unpack(colors.greyRGB))
-    --diffText:EnableMouse(true)
     diffText:SetHeight(30)
-    --diffText:RegisterForClicks("LeftButtonUp")
-    row:SetClipsChildren(true)
-    local underline = createRect(row, {diffText:GetWidth(), 2}, {"BOTTOM", diffText, 0, 0}, colors.goldRGB)
-    underline:Hide()
-    diffText:SetScript("OnEnter", function(self)
-        underline:Show()
-        self:SetTextColor(unpack(colors.whiteRGB))
-    end)
-    diffText:SetScript("OnLeave", function(self)
-        underline:Hide()
-        self:SetTextColor(unpack(colors.greyRGB))
-        --diffText:SetTextColor(colors.grey)
-    end)
-    diffText:SetScript("OnMouseDown",function()
-        (difficultyInfo.dungeons[source.diff] and SetDungeonDifficultyID or SetRaidDifficultyID)(source.diff)
-    end)
     --
     local statusText = createText(row, "GameFontNormal", {"RIGHT", -12, 0}, nil, {STANDARD_TEXT_FONT, 14})
+    statusText:SetHeight(30)
     statusText:SetJustifyH("RIGHT")
+    statusText:onEnter(function(self)
+        local tooltip = ""
+        for name, data in pairs(BountyHelperDB.altData) do
+            if name ~= charName then
+                local reset = getPath(data, source.instanceID, source.index, source.diff)
+                if reset and GetServerTime() - reset < 0 then
+                    tooltip = string.format("%s\n|c%s%s", tooltip, RAID_CLASS_COLORS[data["CLASS"]].colorStr, name)
+                end
+            end
+        end
+        if #tooltip > 0 then
+            GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+            GameTooltip:SetText(string.format("%s被击杀:%s", colors.green, tooltip))
+            GameTooltip:Show()
+        end
+    end)
+    statusText:onLeave(GameTooltip_Hide)
     row.statusText = statusText
 
     if source.lfr then
@@ -819,8 +848,16 @@ function bountyHelper:createSourceRow(source)
                 print(string.format("%s收集者悬赏助手:|r 导航设置", colors.gold))
             end
         end, nil, colors.green .. "<点击添加地图标记>|r\n飞行: " .. GetLFGDungeonInfo(source.wing))
+    else
+        local underline = createRect(row, {diffText:GetWidth(), 2}, {"BOTTOM", diffText}, colors.goldRGB)
+        underline:Hide()
+        diffText:onEnter(function(self) self:setColor(colors.whiteRGB); underline:Show() end)
+        diffText:onLeave(function(self) self:setColor(colors.greyRGB); underline:Hide() end)
+        diffText:onClick(function()
+            ((difficultyInfo.dungeons[source.diff] and SetDungeonDifficultyID) or (IsLegacyDifficulty(source.diff) and SetLegacyRaidDifficultyID) or SetRaidDifficultyID)(source.diff)
+        end)
     end
-    
+
     return row
 end
 
@@ -971,15 +1008,27 @@ function bountyHelper:UpdateVisibleFrame()
     end
 end
 
-function checkSaved()
+local function checkSaved()
+    local savedData = {}
     for i = 1, GetNumSavedInstances() do
-        local _, _, reset, difficultyID, _, _, _, _, _, _, numEncounters, _, _, instanceID = GetSavedInstanceInfo(i)
+        local reset, difficultyID, _, _, _, _, _, _, _, _, _, instanceID = select(3, GetSavedInstanceInfo(i))
         if reset ~= 0 then
             local bossList = db.bossData[instanceID]
             if bossList then
-                for _, boss in ipairs(bossList) do
+                for j, boss in ipairs(bossList) do
                     if boss.killedAtDiff[difficultyID] ~= nil then
                         if C_RaidLocks.IsEncounterComplete(instanceID, boss.encounterID, difficultyID) then
+                            getOrCreatePath(savedData, instanceID, j)[difficultyID] = serverTime + reset
+
+                            local connectedDifficulties = {3, 4, 5, 6}
+                            if tContains(connectedDifficulties, difficultyID) then
+                                for _, diff in ipairs(connectedDifficulties) do
+                                    if diff ~= difficultyID and boss.killedAtDiff[diff] ~= nil then
+                                        getOrCreatePath(savedData, instanceID, j)[diff] = serverTime + reset
+                                    end
+                                end
+                            end
+                            
                             boss.killedAtDiff[difficultyID] = true
                             if bountyHelper.difficultyViewData[difficultyID] and bountyHelper.difficultyViewData[difficultyID][instanceID] then
                                 for _, cachedBoss in ipairs(bountyHelper.difficultyViewData[difficultyID][instanceID]) do
@@ -994,6 +1043,10 @@ function checkSaved()
                 end
             end
         end
+    end
+    if next(savedData) then
+        savedData["CLASS"] = select(2, UnitClass("player"))
+        BountyHelperDB.altData[charName] = savedData
     end
 end
 
@@ -1017,6 +1070,7 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
             currentScale = BountyHelperDB.scale or 1.0
             --if not BountyHelperDB.position then = BountyHelperDB.position = {0, 0} end
             BountyHelperDB.point = BountyHelperDB.point or {"CENTER", 0, 0}
+            BountyHelperDB.altData = BountyHelperDB.altData or {}
 
             local LibDBIcon = LibStub("LibDBIcon-1.0")
             LibDBIcon:Register("BountyHelper", LDB, dbBH.minimap)
@@ -1024,11 +1078,13 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         end
     
     elseif event == "FIRST_FRAME_RENDERED" then
+        serverTime = GetServerTime()
+        charName = string.format("%s-%s", GetUnitName("player"), GetRealmName())
         faction = (UnitFactionGroup("player") == "Alliance") and 1 or 2
 
-        for _, wp in pairs(db.waypoints) do
+        for i, wp in pairs(db.waypoints) do
             if type(wp.point[1]) == "table" then
-                wp.point = wp.point[faction]
+                wp.point = i == 2217 and wp.point[(#C_EncounterJournal.GetDungeonEntrancesForMap(1527) > 6) and 1 or 2] or wp.point[faction]
             end
             wp.name = C_Map.GetMapInfo(wp.point[1]).name
         end
@@ -1077,6 +1133,7 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
         BountyHelperDB.scale = currentScale
         local point, relativeTo, relativePoint, xOfs, yOfs = bountyHelper.frames.main:GetPoint()
         BountyHelperDB.point = { relativePoint, xOfs, yOfs }
+        checkSaved()
 
     elseif event == "ENCOUNTER_END" then
         local encounterID, _, difficultyID, _, success = ...
@@ -1101,6 +1158,8 @@ eventHandlerFrame:SetScript("OnEvent", function(self, event, ...)
                     bountyHelper:UpdateDiffLayout()
                     bountyHelper:updateContent()
                 end
+
+                RequestRaidInfo()
             end
         end
     end

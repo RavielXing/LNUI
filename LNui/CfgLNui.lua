@@ -36,25 +36,25 @@ U1RegisterAddon("LNui", {
         callback = function(cfg, v, loading) SlashCmdList["EALIGN_UPDATED"]("") end,
     },
 
-{
-    var = "VersionChecker",
-    text = LOCALE_zhCN and U1_NEW_ICON.."有新版整合包更新通报" or U1_NEW_ICON.."有新版整合包更新通報",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`当老农整合包有新版更新时，在聊天框中提示。" or "說明`當老農整合包有新版更新時，在聊天框中提示。",
-},
+    {
+        var = "jinengyuyin",
+        text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
+    },
 
-{
-    var = "jinengyuyin",
-    text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
-},
+    {
+        var = "VersionChecker",
+        text = LOCALE_zhCN and U1_NEW_ICON.."有新版整合包更新通报" or U1_NEW_ICON.."有新版整合包更新通報",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`当老农整合包有新版更新时，在聊天框中提示。" or "說明`當老農整合包有新版更新時，在聊天框中提示。",
+    },
 
     {
         var = "CastSound",
@@ -129,15 +129,15 @@ U1RegisterAddon("LNui", {
         }
     },
 
-{
-    var = "minimapdifficulty",
-    text = LOCALE_zhCN and "小地图副本难度" or "小地圖副本難度",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`小地图显示副本难度。" or "说明`小地圖顯示副本難度。",
-},
+    {
+        var = "minimapdifficulty",
+        text = LOCALE_zhCN and "小地图副本难度" or "小地圖副本難度",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`小地图显示副本难度。" or "说明`小地圖顯示副本難度。",
+    },
 
     {
         var = "skipTalkingHead",
@@ -148,15 +148,15 @@ U1RegisterAddon("LNui", {
         callback = function(cfg, v, loading) U1Toggle_SkipTalkingHead(v) end,
     },
 
-{
-    var = "shuangjikongge",
-    text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。",
-},
+    {
+        var = "shuangjikongge",
+        text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。",
+    },
 
     {
         var = "HideQuickJoin",
@@ -189,136 +189,135 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案" or "说明`按任务远近进行排序``暴雪的任务排序功能失效很久了,为您临时提供解决方案",
     },
 
-{
-    var = "DejaPRFader",
-    text = LOCALE_zhCN and "隐藏团队管理边框" or "隱藏團隊管理邊框",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`隐藏团队管理左侧的边框。" or "説明`隱藏團隊管理左側的邊框。",
-},
+    {
+        var = "DejaPRFader",
+        text = LOCALE_zhCN and "隐藏团队管理边框" or "隱藏團隊管理邊框",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`隐藏团队管理左侧的边框。" or "説明`隱藏團隊管理左側的邊框。",
+    },
 
-{
-    var = "Focuser",
-    text = LOCALE_zhCN and "shift焦点目标" or "shift焦點目標",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`shift + 目标，可以快速设置焦点目标。" or "说明`shift + 目標，可以快速設置焦點目標。",
-},
+    {
+        var = "Focuser",
+        text = LOCALE_zhCN and "shift焦点目标" or "shift焦點目標",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`shift + 目标，可以快速设置焦点目标。" or "说明`shift + 目標，可以快速設置焦點目標。",
+    },
 
-{
-    var = "DragonSpeed",
-    text = LOCALE_zhCN and "驭空术美化" or "馭空術美化",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`驭空术界面增加速度和美化。" or "说明`馭空術界面增加速度和美化。",
-},
+    {
+        var = "DragonSpeed",
+        text = LOCALE_zhCN and "驭空术美化" or "馭空術美化",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`驭空术界面增加速度和美化。" or "说明`馭空術界面增加速度和美化。",
+    },
 
-{
-    var = "LFGInviteAnnouncer",
-    text = LOCALE_zhCN and "提示加入什么副本" or "提示加入什麽副本",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`集合石进组后提示你加入的是什么副本&活动，输入 /lfgia move，拖动你想要的位置。" or "说明`集合石進組後提示妳加入的是什麽副本&活動，輸入 /lfgia move，拖動你想要的位置。",
-},
+    {
+        var = "LFGInviteAnnouncer",
+        text = LOCALE_zhCN and "提示加入什么副本" or "提示加入什麽副本",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`集合石进组后提示你加入的是什么副本&活动，输入 /lfgia move，拖动你想要的位置。" or "说明`集合石進組後提示妳加入的是什麽副本&活動，輸入 /lfgia move，拖動你想要的位置。",
+    },
 
+    {
+        var = "AutoLootPlus",
+        text = LOCALE_zhCN and "超快自动拾取" or "超快自動拾取",
+        default = false,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`打开拾取界面的瞬间捡起里面所有东西(只在开启自动拾取时有效)。" or "说明`打開拾取界面的瞬間撿起裏面所有東西(只在開啟自動拾取時有效)。",
+    },
 
-{
-    var = "AutoLootPlus",
-    text = LOCALE_zhCN and "超快自动拾取" or "超快自動拾取",
-    default = false,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`打开拾取界面的瞬间捡起里面所有东西(只在开启自动拾取时有效)。" or "说明`打開拾取界面的瞬間撿起裏面所有東西(只在開啟自動拾取時有效)。",
-},
+    {
+        var = "ConvertRatings",
+        text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`装备属性框的绿字进行百分比显示。" or "说明`装备属性框的绿字进行百分比显示。",
+    },
 
-{
-    var = "ConvertRatings",
-    text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`装备属性框的绿字进行百分比显示。" or "说明`装备属性框的绿字进行百分比显示。",
-},
+    {
+        var = "zZ_Bufftimes",
+        text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`在右上角Buff时间显示。" or "说明`在右上角Buff時間顯示。",
+    },
 
-{
-    var = "zZ_Bufftimes",
-    text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`在右上角Buff时间显示。" or "说明`在右上角Buff時間顯示。",
-},
+    {
+        var = "CastBar",
+        text = LOCALE_zhCN and "原生施法条增强" or "原生施法條增強",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`在原生施法条上增加图标和倒计时。" or "说明`在原生施法條上增加圖標和倒計時。",
+    },
 
-{
-    var = "CastBar",
-    text = LOCALE_zhCN and "原生施法条增强" or "原生施法條增強",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`在原生施法条上增加图标和倒计时。" or "说明`在原生施法條上增加圖標和倒計時。",
-},
+    {
+        var = "CopyFriendList",
+        text = LOCALE_zhCN and "好友复制功能" or "好友复制功能",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`点击好友列表（O键面板）左上角可以弹出好友复制功能菜单，可以复制同账号下其他角色的游戏内好友列表。" or "说明`点击好友列表（O键面板）左上角可以弹出好友复制功能菜单，可以复制同账号下其他角色的游戏内好友列表。",
+    },
 
-{
-    var = "CopyFriendList",
-    text = LOCALE_zhCN and "好友复制功能" or "好友复制功能",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`点击好友列表（O键面板）左上角可以弹出好友复制功能菜单，可以复制同账号下其他角色的游戏内好友列表。" or "说明`点击好友列表（O键面板）左上角可以弹出好友复制功能菜单，可以复制同账号下其他角色的游戏内好友列表。",
-},
+    {
+        var = "FriendsGuildTab",
+        text = LOCALE_zhCN and "好友面板公会切换按钮" or "好友面板公会切换按钮",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`在好友面板右下角添加切换到公会面板的按钮" or "说明`在好友面板右下角添加切换到公会面板的按钮",
+    },
 
-{
-    var = "FriendsGuildTab",
-    text = LOCALE_zhCN and "好友面板公会切换按钮" or "好友面板公会切换按钮",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`在好友面板右下角添加切换到公会面板的按钮" or "说明`在好友面板右下角添加切换到公会面板的按钮",
-},
+    {
+        var = "GuildRosterButtons",
+        text = LOCALE_zhCN and "公会名单切换按钮" or "公会名单切换按钮",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`在公会名单面板上显示一组按钮，用来切换'玩家状态','专业'等，比默认的下拉菜单方式要方便一些。" or "说明`在公会名单面板上显示一组按钮，用来切换'玩家状态','专业'等，比默认的下拉菜单方式要方便一些。",
+    },
 
-{
-    var = "GuildRosterButtons",
-    text = LOCALE_zhCN and "公会名单切换按钮" or "公会名单切换按钮",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`在公会名单面板上显示一组按钮，用来切换'玩家状态','专业'等，比默认的下拉菜单方式要方便一些。" or "说明`在公会名单面板上显示一组按钮，用来切换'玩家状态','专业'等，比默认的下拉菜单方式要方便一些。",
-},
+    {
+        var = "FixBlizGuild",
+        text = LOCALE_zhCN and "延迟加载公会新闻" or "延迟加载公会新闻",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`打开公会面板时不加载公会新闻，可能会减少初次打开公会卡死的问题。" or "说明`打开公会面板时不加载公会新闻，可能会减少初次打开公会卡死的问题。",
+    },
 
-{
-    var = "FixBlizGuild",
-    text = LOCALE_zhCN and "延迟加载公会新闻" or "延迟加载公会新闻",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`打开公会面板时不加载公会新闻，可能会减少初次打开公会卡死的问题。" or "说明`打开公会面板时不加载公会新闻，可能会减少初次打开公会卡死的问题。",
-},
-
-{
-    var = "OpenBags",
-    text = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
-},
+    {
+        var = "OpenBags",
+        text = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
+    },
 
     {
         var = "PingPing", text = LOCALE_zhCN and "显示小地图点击者名字" or "显示小地图点击者名字", default = true,
@@ -361,44 +360,44 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`（测试功能）在达萨罗之战剧情更换种族时，自动替换动作栏上的主动种族天赋。" or "说明`（测试功能）在达萨罗之战剧情更换种族时，自动替换动作栏上的主动种族天赋。",
     },
 
-{
-    var = "SlashCommands",
-    text = LOCALE_zhCN and "快捷命令" or "快捷命令",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦" or "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦",
-},
+    {
+        var = "SlashCommands",
+        text = LOCALE_zhCN and "快捷命令" or "快捷命令",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦" or "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦",
+    },
 
-{
-    var = "FiveCombo",
-    text = LOCALE_zhCN and "满星时动作条技能高亮" or "满星时动作条技能高亮",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥" or "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥",
-},
+    {
+        var = "FiveCombo",
+        text = LOCALE_zhCN and "满星时动作条技能高亮" or "满星时动作条技能高亮",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥" or "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥",
+    },
 
-{
-    var = "CosHelper",
-    text = LOCALE_zhCN and "群星庭院通报可交互类型" or "群星庭院通报可交互类型",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等" or "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等",
-},
+    {
+        var = "CosHelper",
+        text = LOCALE_zhCN and "群星庭院通报可交互类型" or "群星庭院通报可交互类型",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等" or "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等",
+    },
 
-{
-    var = "AddonProfilerToggle",
-    text = LOCALE_zhCN and "关闭CPU性能分析" or "關閉CPU性能分析",
-    default = true,
-    callback = function(cfg, v, loading)
-        load(cfg, v, loading, nil, nil, cfg.text)
-    end,
-    tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
-},
+    {
+        var = "AddonProfilerToggle",
+        text = LOCALE_zhCN and "关闭CPU性能分析" or "關閉CPU性能分析",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
+    },
 
 })

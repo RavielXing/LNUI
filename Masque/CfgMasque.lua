@@ -149,6 +149,11 @@ U1RegisterAddon("Masque", {
     end,
 
     {
+        type = "text",
+        text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",       
+    },
+
+    {
         text = "配置选项",
         callback = function() SlashCmdList["MASQUE"]() end,
     },

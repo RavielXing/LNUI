@@ -2,6 +2,7 @@
 local addon = select(2, ...)
 local CallbackRegistry = addon.C.CallbackRegistry.Script
 local PrefabRegistry = addon.C.PrefabRegistry.Script
+local TagManager = addon.C.TagManager.Script
 local L = addon.C.AddonInfo.Locales
 local NS = addon.C.Frame.GameTooltip; addon.C.Frame.GameTooltip = NS
 
@@ -16,7 +17,7 @@ function NS.Script:Load()
 	-- REFERENCES
 	--------------------------------
 
-	local Frame = addon.CREF:GetCommonFrame()
+	local Frame = addon.CS:GetCommonFrame()
 	local Frame_GameTooltip = Frame.GameTooltip
 	local Frame_ShoppingTooltip1 = Frame.ShoppingTooltip1
 	local Frame_ShoppingTooltip2 = Frame.ShoppingTooltip2

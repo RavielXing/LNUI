@@ -2,6 +2,7 @@
 local addon = select(2, ...)
 local CallbackRegistry = addon.C.CallbackRegistry.Script
 local PrefabRegistry = addon.C.PrefabRegistry.Script
+local TagManager = addon.C.TagManager.Script
 local L = addon.C.AddonInfo.Locales
 local NS = addon.ContextIcon; addon.ContextIcon = NS
 
@@ -18,7 +19,7 @@ function NS.Variables:Load()
 
 	do -- CONSTANTS
 		do -- MAIN
-			NS.Variables.PATH = addon.CREF:GetAddonPath() .. "Art/ContextIcons/"
+			NS.Variables.PATH = addon.CS:GetAddonPath() .. "Art/ContextIcons/"
 		end
 
 		do -- DATA

@@ -2,6 +2,7 @@ local Fader = {}
 local powerDepletes = {[Enum.PowerType.Mana] = true, [Enum.PowerType.Energy] = true, [Enum.PowerType.Focus] = true}
 ShadowUF:RegisterModule(Fader, "fader", ShadowUF.L["Combat fader"])
 
+-- TODO: Remove once Blizzard fixes cooldown wheels not taking parents alpha
 local function tempAuraFader(frame, alpha)
 	if( not frame.auras ) then return end
 
@@ -92,6 +93,7 @@ function Fader:OnDisable(frame)
 	end
 end
 
+-- While we're in combat, we don't care about the other events so we might as well unregister them
 function Fader:PLAYER_REGEN_ENABLED(frame, event)
 	self:Update(frame, event)
 	frame:RegisterNormalEvent("PLAYER_TARGET_CHANGED", self, "Update")
@@ -138,16 +140,22 @@ end
 
 
 function Fader:Update(frame, event)
+	-- In combat, fade back in
 	if( InCombatLockdown() or event == "PLAYER_REGEN_DISABLED" ) then
 		startFading(frame, "in", ShadowUF.db.profile.units[frame.unitType].fader.combatAlpha)
+	-- Player is casting, fade in
 	elseif( frame.fader.playerCasting ) then
 		startFading(frame, "in", ShadowUF.db.profile.units[frame.unitType].fader.combatAlpha, true)
+	-- Ether mana or energy is not at 100%, fade in
 	elseif( powerDepletes[UnitPowerType(frame.unit)] and UnitPower(frame.unit) ~= UnitPowerMax(frame.unit) ) then
 		startFading(frame, "in", ShadowUF.db.profile.units[frame.unitType].fader.combatAlpha)
+	-- Health is not at max, fade in
 	elseif( UnitHealth(frame.unit) ~= UnitHealthMax(frame.unit) ) then
 		startFading(frame, "in", ShadowUF.db.profile.units[frame.unitType].fader.combatAlpha)
+	-- Targetting somebody, fade in
 	elseif( frame.unitType == "player" and UnitExists("target") ) then
 		startFading(frame, "in", ShadowUF.db.profile.units[frame.unitType].fader.combatAlpha)
+	-- Nothing else? Fade out!
 	else
 		startFading(frame, "out", ShadowUF.db.profile.units[frame.unitType].fader.inactiveAlpha)
 	end

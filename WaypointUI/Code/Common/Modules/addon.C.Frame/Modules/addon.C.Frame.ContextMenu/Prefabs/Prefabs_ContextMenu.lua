@@ -2,6 +2,7 @@
 local addon = select(2, ...)
 local CallbackRegistry = addon.C.CallbackRegistry.Script
 local PrefabRegistry = addon.C.PrefabRegistry.Script
+local TagManager = addon.C.TagManager.Script
 local L = addon.C.AddonInfo.Locales
 local NS = addon.C.Frame.ContextMenu; addon.C.Frame.ContextMenu = NS
 
@@ -26,7 +27,7 @@ function NS.Prefabs:Load()
 
 		do -- TEMPLATE
 			PrefabRegistry:Add("C.Frame.ContextMenu", function(parent, frameStrata, frameLevel, name)
-				local Frame = CreateFrame("Frame", name, parent)
+				local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 				Frame:SetFrameStrata(frameStrata)
 				Frame:SetFrameLevel(frameLevel)
 
@@ -34,7 +35,7 @@ function NS.Prefabs:Load()
 
 				do -- ELEMENTS
 					do -- CONTENT
-						Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+						Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 						Frame.Content:SetPoint("CENTER", Frame)
 						Frame.Content:SetFrameStrata(frameStrata)
 						Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -45,7 +46,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- BACKGROUND
-							Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CREF:GetCommonPathElement() .. "context-background.png", { left = 75, top = 60, right = 75, bottom = 100 }, .375, "$parent.Background", Enum.UITextureSliceMode.Stretched)
+							Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CS:GetCommonPathElement() .. "context-background.png", { left = 75, top = 60, right = 75, bottom = 100 }, .375, "$parent.Background", Enum.UITextureSliceMode.Stretched)
 							Content.Background:SetPoint("CENTER", Content, 0, -5)
 							Content.Background:SetFrameStrata(frameStrata)
 							Content.Background:SetFrameLevel(frameLevel + 2)
@@ -55,7 +56,7 @@ function NS.Prefabs:Load()
 						end
 
 						do -- MAIN
-							Content.Main = CreateFrame("Frame", "$parent.Main", Content)
+							Content.Main = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Main", Content)
 							Content.Main:SetPoint("CENTER", Content)
 							Content.Main:SetFrameStrata(frameStrata)
 							Content.Main:SetFrameLevel(frameLevel + 3)
@@ -176,7 +177,7 @@ function NS.Prefabs:Load()
 										--------------------------------
 
 										Frame.titlePool[usedTitles]:Show()
-										Frame.titlePool[usedTitles]:SetInfo(var_name, { r = addon.CREF:GetSharedColor().RGB_WHITE.r, g = addon.CREF:GetSharedColor().RGB_WHITE.g, b = addon.CREF:GetSharedColor().RGB_WHITE.b, a = 1 })
+										Frame.titlePool[usedTitles]:SetInfo(var_name, { r = addon.CS:GetSharedColor().RGB_WHITE.r, g = addon.CS:GetSharedColor().RGB_WHITE.g, b = addon.CS:GetSharedColor().RGB_WHITE.b, a = 1 })
 										Frame.REF_MAIN_LAYOUT:AddElement(Frame.titlePool[usedTitles])
 									end
 
@@ -231,11 +232,11 @@ function NS.Prefabs:Load()
 									["CLICKED_BACKGROUND_COLOR"] = { r = 1, g = 1, b = 1, a = .175 },
 									["CLICKED_CONTENT_COLOR"] = { r = 1, g = 1, b = 1, a = 1 },
 									["ACTIVE_DEFAULT_BACKGROUND_COLOR"] = { r = 1, g = 1, b = 1, a = 0 },
-									["ACTIVE_DEFAULT_CONTENT_COLOR"] = { r = addon.CREF:GetSharedColor().RGB_YELLOW.r, g = addon.CREF:GetSharedColor().RGB_YELLOW.g, b = addon.CREF:GetSharedColor().RGB_YELLOW.b, a = 1 },
+									["ACTIVE_DEFAULT_CONTENT_COLOR"] = { r = addon.CS:GetSharedColor().RGB_YELLOW.r, g = addon.CS:GetSharedColor().RGB_YELLOW.g, b = addon.CS:GetSharedColor().RGB_YELLOW.b, a = 1 },
 									["ACTIVE_HIGHLIGHTED_BACKGROUND_COLOR"] = { r = 1, g = 1, b = 1, a = .125 },
-									["ACTIVE_HIGHLIGHTED_CONTENT_COLOR"] = { r = addon.CREF:GetSharedColor().RGB_YELLOW.r, g = addon.CREF:GetSharedColor().RGB_YELLOW.g, b = addon.CREF:GetSharedColor().RGB_YELLOW.b, a = 1 },
+									["ACTIVE_HIGHLIGHTED_CONTENT_COLOR"] = { r = addon.CS:GetSharedColor().RGB_YELLOW.r, g = addon.CS:GetSharedColor().RGB_YELLOW.g, b = addon.CS:GetSharedColor().RGB_YELLOW.b, a = 1 },
 									["ACTIVE_CLICKED_BACKGROUND_COLOR"] = { r = 1, g = 1, b = 1, a = .075 },
-									["ACTIVE_CLICKED_CONTENT_COLOR"] = { r = addon.CREF:GetSharedColor().RGB_YELLOW.r, g = addon.CREF:GetSharedColor().RGB_YELLOW.g, b = addon.CREF:GetSharedColor().RGB_YELLOW.b, a = 1 },
+									["ACTIVE_CLICKED_CONTENT_COLOR"] = { r = addon.CS:GetSharedColor().RGB_YELLOW.r, g = addon.CS:GetSharedColor().RGB_YELLOW.g, b = addon.CS:GetSharedColor().RGB_YELLOW.b, a = 1 },
 								}, "$parent.Button")
 								Button:SetHeight(25)
 								Button:SetFrameStrata(frameStrata)
@@ -287,7 +288,7 @@ function NS.Prefabs:Load()
 			end)
 
 			PrefabRegistry:Add("C.Frame.ContextMenu.Element.Title", function(parent, frameStrata, frameLevel, name)
-				local Frame = CreateFrame("Frame", name, parent)
+				local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 				Frame:SetFrameStrata(frameStrata)
 				Frame:SetFrameLevel(frameLevel)
 
@@ -295,7 +296,7 @@ function NS.Prefabs:Load()
 
 				do -- ELEMENTS
 					do -- CONTENT
-						Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+						Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 						Frame.Content:SetPoint("CENTER", Frame)
 						Frame.Content:SetFrameStrata(frameStrata)
 						Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -306,7 +307,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- TEXT
-							Content.Text = addon.C.FrameTemplates:CreateText(Content, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
+							Content.Text = addon.C.FrameTemplates:CreateText(Content, addon.CS:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
 							Content.Text:SetPoint("CENTER", Content)
 							addon.C.API.FrameUtil:SetDynamicSize(Content.Text, Content, 0, 0)
 						end
@@ -370,7 +371,7 @@ function NS.Prefabs:Load()
 
 				do -- ELEMENTS
 					do -- CONTENT
-						Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+						Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 						Frame.Content:SetPoint("CENTER", Frame)
 						Frame.Content:SetFrameStrata(frameStrata)
 						Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -381,7 +382,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- BACKGROUND
-							Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CREF:GetCommonPathArt() .. "Basic/square-bevel.png", 100, .0625, "$parent.Background", Enum.UITextureSliceMode.Stretched)
+							Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CS:GetCommonPathArt() .. "Basic/square-bevel.png", 100, .0625, "$parent.Background", Enum.UITextureSliceMode.Stretched)
 							Content.Background:SetPoint("CENTER", Content)
 							Content.Background:SetFrameStrata(frameStrata)
 							Content.Background:SetFrameLevel(frameLevel + 2)
@@ -389,7 +390,7 @@ function NS.Prefabs:Load()
 						end
 
 						do -- CONTENT
-							Content.Content = CreateFrame("Frame", "$parent.Content", Content)
+							Content.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Content)
 							Content.Content:SetPoint("CENTER", Content)
 							Content.Content:SetFrameStrata(frameStrata)
 							Content.Content:SetFrameLevel(frameLevel + 3)
@@ -400,7 +401,7 @@ function NS.Prefabs:Load()
 							--------------------------------
 
 							do -- TEXT
-								Subcontent.Text = addon.C.FrameTemplates:CreateText(Subcontent, addon.CREF:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
+								Subcontent.Text = addon.C.FrameTemplates:CreateText(Subcontent, addon.CS:GetSharedColor().RGB_WHITE, 12.5, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text", "GameFontNormal")
 								Subcontent.Text:SetPoint("LEFT", Subcontent)
 								Subcontent.Text:SetAutoFit(true)
 								Subcontent.Text:SetAutoFit_MaxWidth(INFO_TEXT_WIDTH_MAX)

@@ -5,6 +5,7 @@ local rareColor, eliteColor = {r = 0, g = 0.63, b = 1}, {r = 1, g = 0.81, b = 0}
 local canCure = ShadowUF.Units.canCure
 ShadowUF:RegisterModule(Highlight, "highlight", ShadowUF.L["Highlight"])
 
+-- Might seem odd to hook my code in the core manually, but HookScript is ~40% slower due to it being a secure hook
 local function OnEnter(frame)
 	if( ShadowUF.db.profile.units[frame.unitType].highlight.mouseover ) then
 		frame.highlight.hasMouseover = true

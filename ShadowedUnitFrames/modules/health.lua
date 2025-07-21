@@ -154,13 +154,16 @@ function Health:Update(frame)
 	frame.healthBar:SetMinMaxValues(0, UnitHealthMax(frame.unit))
 	frame.healthBar:SetValue(isOffline and UnitHealthMax(frame.unit) or frame.isDead and 0 or frame.healthBar.currentHealth)
 
+	-- Unit is offline, fill bar up + grey it
 	if( isOffline ) then
 		frame.healthBar.wasOffline = true
 		frame.unitIsOnline = nil
 		frame:SetBarColor("healthBar", ShadowUF.db.profile.healthColors.offline.r, ShadowUF.db.profile.healthColors.offline.g, ShadowUF.db.profile.healthColors.offline.b)
+	-- The unit was offline, but they no longer are so we need to do a forced color update
 	elseif( frame.healthBar.wasOffline ) then
 		frame.healthBar.wasOffline = nil
 		self:UpdateColor(frame)
+	-- Color health by percentage
 	elseif( frame.healthBar.hasPercent ) then
 		frame:SetBarColor("healthBar", getGradientColor(frame.unit))
 	end

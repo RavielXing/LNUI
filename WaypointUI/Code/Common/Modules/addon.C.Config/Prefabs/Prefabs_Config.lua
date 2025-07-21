@@ -2,6 +2,7 @@
 local addon = select(2, ...)
 local CallbackRegistry = addon.C.CallbackRegistry.Script
 local PrefabRegistry = addon.C.PrefabRegistry.Script
+local TagManager = addon.C.TagManager.Script
 local L = addon.C.AddonInfo.Locales
 local NS = addon.C.Config; addon.C.Config = NS
 
@@ -21,19 +22,19 @@ function NS.Prefabs:Load()
 	do -- SIDEBAR
 		do -- NAVIGATION
 			PrefabRegistry:Add("C.Config.Sidebar.Navigation.Button", function(parent, frameStrata, frameLevel, name)
-				local DEFAULT_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background.png"
-				local DEFAULT_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
-				local HIGHLIGHTED_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background-highlighted.png"
-				local HIGHLIGHTED_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
-				local CLICKED_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background-clicked.png"
-				local CLICKED_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
+				local DEFAULT_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background.png"
+				local DEFAULT_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
+				local HIGHLIGHTED_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background-highlighted.png"
+				local HIGHLIGHTED_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
+				local CLICKED_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background-clicked.png"
+				local CLICKED_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
 
-				local ACTIVE_DEFAULT_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background-active.png"
-				local ACTIVE_DEFAULT_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
-				local ACTIVE_HIGHLIGHTED_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background-active-highlighted.png"
-				local ACTIVE_HIGHLIGHTED_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
-				local ACTIVE_CLICKED_BACKGROUND_TEXTURE = addon.CREF:GetCommonPathConfig() .. "navbutton-background-active-clicked.png"
-				local ACTIVE_CLICKED_CONTENT_COLOR = addon.CREF:GetSharedColor().RGB_WHITE
+				local ACTIVE_DEFAULT_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background-active.png"
+				local ACTIVE_DEFAULT_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
+				local ACTIVE_HIGHLIGHTED_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background-active-highlighted.png"
+				local ACTIVE_HIGHLIGHTED_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
+				local ACTIVE_CLICKED_BACKGROUND_TEXTURE = addon.CS:GetCommonPathConfig() .. "navbutton-background-active-clicked.png"
+				local ACTIVE_CLICKED_CONTENT_COLOR = addon.CS:GetSharedColor().RGB_WHITE
 
 				--------------------------------
 
@@ -58,7 +59,7 @@ function NS.Prefabs:Load()
 						end
 
 						do -- CONTENT
-							Content.Content = CreateFrame("Frame", "$parent.Content", Content)
+							Content.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Content)
 							Content.Content:SetPoint("CENTER", Content)
 							Content.Content:SetFrameStrata(frameStrata)
 							Content.Content:SetFrameLevel(frameLevel + 2)
@@ -221,7 +222,7 @@ function NS.Prefabs:Load()
 	do -- MAIN
 		do -- TAB
 			PrefabRegistry:Add("C.Config.Main.Tab", function(parent, frameStrata, frameLevel, name)
-				local Frame = CreateFrame("Frame", name, parent)
+				local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 				Frame:SetFrameStrata(frameStrata)
 				Frame:SetFrameLevel(frameLevel)
 
@@ -233,7 +234,7 @@ function NS.Prefabs:Load()
 					--------------------------------
 
 					do -- CONTENT
-						Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+						Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 						Frame.Content:SetPoint("CENTER", Frame)
 						Frame.Content:SetFrameStrata(frameStrata)
 						Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -403,7 +404,7 @@ function NS.Prefabs:Load()
 		do -- SETTING
 			do -- TITLE
 				PrefabRegistry:Add("C.Config.Main.Setting.Title", function(parent, frameStrata, frameLevel, name)
-					local Frame = CreateFrame("Frame", name, parent)
+					local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 					Frame:SetFrameStrata(frameStrata)
 					Frame:SetFrameLevel(frameLevel)
 
@@ -411,7 +412,7 @@ function NS.Prefabs:Load()
 
 					do -- ELEMENTS
 						do -- CONTENT
-							Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+							Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 							Frame.Content:SetPoint("CENTER", Frame, -12.5, -12.5)
 							Frame.Content:SetFrameStrata(frameStrata)
 							Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -421,7 +422,7 @@ function NS.Prefabs:Load()
 							--------------------------------
 
 							do -- CONTAINER
-								Content.Container = CreateFrame("Frame", "$parent.Container", Content)
+								Content.Container = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Container", Content)
 								Content.Container:SetPoint("CENTER", Content)
 								Content.Container:SetFrameStrata(frameStrata)
 								Content.Container:SetFrameLevel(frameLevel + 2)
@@ -437,7 +438,7 @@ function NS.Prefabs:Load()
 									--------------------------------
 
 									do -- IMAGE
-										Container.Image = CreateFrame("Frame", "$parent.Image", Container)
+										Container.Image = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Image", Container)
 										Container.Image:SetSize(IMAGE_SIZE, IMAGE_SIZE)
 										Container.Image:SetPoint("LEFT", Container)
 										Container.Image:SetFrameStrata(frameStrata)
@@ -457,7 +458,7 @@ function NS.Prefabs:Load()
 									end
 
 									do -- INFO
-										Container.Info = CreateFrame("Frame", "$parent.Info", Container)
+										Container.Info = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Info", Container)
 										Container.Info:SetPoint("TOPLEFT", Container.Image, "TOPRIGHT", 7.5, -2.5)
 										Container.Info:SetFrameStrata(frameStrata)
 										Container.Info:SetFrameLevel(frameLevel + 3)
@@ -467,14 +468,14 @@ function NS.Prefabs:Load()
 										--------------------------------
 
 										do -- TITLE
-											Info.Title = addon.C.FrameTemplates:CreateText(Info, addon.CREF:GetSharedColor().RGB_WHITE, 14, "LEFT", "TOP", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Title")
+											Info.Title = addon.C.FrameTemplates:CreateText(Info, addon.CS:GetSharedColor().RGB_WHITE, 14, "LEFT", "TOP", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Title")
 											Info.Title:SetPoint("TOPLEFT", Info)
 											Info.Title:SetAutoFit(true, true)
 											Info.Title:SetAutoFit_MaxWidth(MAX_WIDTH - IMAGE_SIZE)
 										end
 
 										do -- SUBTITLE
-											Info.Subtitle = addon.C.FrameTemplates:CreateText(Info, addon.CREF:GetSharedColor().RGB_WHITE, 12, "LEFT", "TOP", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Subtitle")
+											Info.Subtitle = addon.C.FrameTemplates:CreateText(Info, addon.CS:GetSharedColor().RGB_WHITE, 12, "LEFT", "TOP", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Subtitle")
 											Info.Subtitle:SetPoint("TOPLEFT", Info.Title, "BOTTOMLEFT", 0, -5)
 											Info.Subtitle:SetAutoFit(true, true)
 											Info.Subtitle:SetAutoFit_MaxWidth(MAX_WIDTH - IMAGE_SIZE)
@@ -541,7 +542,7 @@ function NS.Prefabs:Load()
 
 					--------------------------------
 
-					local Frame = CreateFrame("Frame", name, parent)
+					local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 					Frame:SetFrameStrata(frameStrata)
 					Frame:SetFrameLevel(frameLevel)
 
@@ -553,7 +554,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- CONTENT
-							Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+							Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 							Frame.Content:SetPoint("CENTER", Frame)
 							Frame.Content:SetFrameStrata(frameStrata)
 							Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -572,7 +573,7 @@ function NS.Prefabs:Load()
 							end
 
 							do -- CONTENT
-								Content.Content = CreateFrame("Frame", "$parent.Content", Content)
+								Content.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Content)
 								Content.Content:SetPoint("CENTER", Content)
 								Content.Content:SetFrameStrata(frameStrata)
 								Content.Content:SetFrameLevel(frameLevel + 2)
@@ -667,10 +668,10 @@ function NS.Prefabs:Load()
 
 								function Frame:UpdateSubcontainer()
 									if Frame.VAR_SUBCONTAINER then
-										Frame.REF_BACKGROUND_TEXTURE:SetTexture(addon.CREF:GetCommonPathConfig() .. "frame-light.png")
+										Frame.REF_BACKGROUND_TEXTURE:SetTexture(addon.CS:GetCommonPathConfig() .. "frame-light.png")
 										if Frame.VAR_PARENT then addon.C.API.Util:SetFontSize(Frame.VAR_PARENT.REF_HEADER_TITLE_TEXT, 14) end
 									else
-										Frame.REF_BACKGROUND_TEXTURE:SetTexture(addon.CREF:GetCommonPathConfig() .. "frame.png")
+										Frame.REF_BACKGROUND_TEXTURE:SetTexture(addon.CS:GetCommonPathConfig() .. "frame.png")
 									end
 								end
 							end
@@ -702,7 +703,7 @@ function NS.Prefabs:Load()
 				end)
 
 				PrefabRegistry:Add("C.Config.Main.Setting.Container.Title", function(parent, frameStrata, frameLevel, data, name)
-					local Frame = CreateFrame("Frame", name, parent)
+					local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 					Frame:SetFrameStrata(frameStrata)
 					Frame:SetFrameLevel(frameLevel)
 
@@ -710,7 +711,7 @@ function NS.Prefabs:Load()
 
 					do -- ELEMENTS
 						do -- CONTENT
-							Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+							Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 							Frame.Content:SetPoint("CENTER", Frame)
 							Frame.Content:SetFrameStrata(frameStrata)
 							Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -739,7 +740,7 @@ function NS.Prefabs:Load()
 									--------------------------------
 
 									do -- HEADER
-										Content_LayoutGroup.Header = CreateFrame("Frame", "$parent.Header", Content_LayoutGroup)
+										Content_LayoutGroup.Header = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Header", Content_LayoutGroup)
 										Content_LayoutGroup.Header:SetHeight(HEADER_HEIGHT)
 										Content_LayoutGroup.Header:SetFrameStrata(frameStrata)
 										Content_LayoutGroup.Header:SetFrameLevel(frameLevel + 3)
@@ -751,7 +752,7 @@ function NS.Prefabs:Load()
 										--------------------------------
 
 										do -- TITLE
-											Header.Title = CreateFrame("Frame", "$parent.Title", Header)
+											Header.Title = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Title", Header)
 											Header.Title:SetPoint("CENTER", Header)
 											Header.Title:SetFrameStrata(frameStrata)
 											Header.Title:SetFrameLevel(frameLevel + 4)
@@ -762,7 +763,7 @@ function NS.Prefabs:Load()
 											--------------------------------
 
 											do -- TEXT
-												Title.Text = addon.C.FrameTemplates:CreateText(Header.Title, addon.CREF:GetSharedColor().RGB_YELLOW, 15, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text")
+												Title.Text = addon.C.FrameTemplates:CreateText(Header.Title, addon.CS:GetSharedColor().RGB_YELLOW, 15, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Text")
 												Title.Text:SetPoint("CENTER", Title)
 												addon.C.API.FrameUtil:SetDynamicSize(Title.Text, Title, 0, 0)
 											end
@@ -855,7 +856,7 @@ function NS.Prefabs:Load()
 
 					--------------------------------
 
-					local Frame = CreateFrame("Frame", name, parent)
+					local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 					Frame:SetFrameStrata(frameStrata)
 					Frame:SetFrameLevel(frameLevel)
 
@@ -868,7 +869,7 @@ function NS.Prefabs:Load()
 						--------------------------------
 
 						do -- CONTENT
-							Frame.Content = CreateFrame("Frame", "$parent.Content", Frame)
+							Frame.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Frame)
 							Frame.Content:SetPoint("CENTER", Frame)
 							Frame.Content:SetFrameStrata(frameStrata)
 							Frame.Content:SetFrameLevel(frameLevel + 1)
@@ -884,7 +885,7 @@ function NS.Prefabs:Load()
 								--------------------------------
 
 								do -- BACKGROUND
-									Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CREF:GetCommonPathConfig() .. "button-background.png", 70, .125, "$parent.Background", Enum.UITextureSliceMode.Stretched)
+									Content.Background, Content.BackgroundTexture = addon.C.FrameTemplates:CreateNineSlice(Content, frameStrata, addon.CS:GetCommonPathConfig() .. "button-background.png", 70, .125, "$parent.Background", Enum.UITextureSliceMode.Stretched)
 									Content.Background:SetPoint("CENTER", Content)
 									Content.Background:SetFrameStrata(frameStrata)
 									Content.Background:SetFrameLevel(frameLevel + 1)
@@ -901,7 +902,7 @@ function NS.Prefabs:Load()
 								end
 
 								do -- CONTENT
-									Content.Content = CreateFrame("Frame", "$parent.Content", Content)
+									Content.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Content)
 									Content.Content:SetPoint("RIGHT", Content, -PADDING_CONTENT / 2, 0)
 									Content.Content:SetFrameStrata(frameStrata)
 									Content.Content:SetFrameLevel(frameLevel + 2)
@@ -919,7 +920,7 @@ function NS.Prefabs:Load()
 										--------------------------------
 
 										do -- INFO
-											Subcontent.Info = CreateFrame("Frame", "$parent.Info", Subcontent)
+											Subcontent.Info = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Info", Subcontent)
 											Subcontent.Info:SetPoint("LEFT", Subcontent)
 											Subcontent.Info:SetFrameStrata(frameStrata)
 											Subcontent.Info:SetFrameLevel(frameLevel + 3)
@@ -930,7 +931,7 @@ function NS.Prefabs:Load()
 											--------------------------------
 
 											do -- CONTENT
-												Info.Content = CreateFrame("Frame", "$parent.Content", Info)
+												Info.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Info)
 												Info.Content:SetPoint("CENTER", Info)
 												Info.Content:SetFrameStrata(frameStrata)
 												Info.Content:SetFrameLevel(frameLevel + 4)
@@ -961,14 +962,14 @@ function NS.Prefabs:Load()
 
 													do -- ELEMENTS
 														do -- TITLE
-															Info_LayoutGroup.Title = addon.C.FrameTemplates:CreateText(Info_LayoutGroup, addon.CREF:GetSharedColor().RGB_WHITE, 12, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Title", "GameFontNormal")
+															Info_LayoutGroup.Title = addon.C.FrameTemplates:CreateText(Info_LayoutGroup, addon.CS:GetSharedColor().RGB_WHITE, 12, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Title", "GameFontNormal")
 															Info_LayoutGroup.Title:SetAutoFit(true, true)
 															Info_LayoutGroup.Title:SetAutoFit_MaxWidth(INFO_TEXT_WIDTH_MAX)
 															Info_LayoutGroup:AddElement(Info_LayoutGroup.Title)
 														end
 
 														do -- IMAGE
-															Info_LayoutGroup.Image = CreateFrame("Frame", "$parent.Image", Info_LayoutGroup)
+															Info_LayoutGroup.Image = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Image", Info_LayoutGroup)
 															Info_LayoutGroup.Image:SetFrameStrata(frameStrata)
 															Info_LayoutGroup.Image:SetFrameLevel(frameLevel + 6)
 															Info_LayoutGroup:AddElement(Info_LayoutGroup.Image)
@@ -987,7 +988,7 @@ function NS.Prefabs:Load()
 														end
 
 														do -- SUBTITLE
-															Info_LayoutGroup.Subtitle = addon.C.FrameTemplates:CreateText(Info_LayoutGroup, addon.CREF:GetSharedColor().RGB_WHITE, 11, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Subtitle", "GameFontNormal")
+															Info_LayoutGroup.Subtitle = addon.C.FrameTemplates:CreateText(Info_LayoutGroup, addon.CS:GetSharedColor().RGB_WHITE, 11, "LEFT", "MIDDLE", addon.C.Fonts.CONTENT_DEFAULT, "$parent.Subtitle", "GameFontNormal")
 															Info_LayoutGroup.Subtitle:SetAutoFit(true, true)
 															Info_LayoutGroup.Subtitle:SetAutoFit_MaxWidth(INFO_TEXT_WIDTH_MAX)
 															Info_LayoutGroup.Subtitle:SetAlpha(.5)
@@ -999,7 +1000,7 @@ function NS.Prefabs:Load()
 										end
 
 										do -- ACTION
-											Subcontent.Action = CreateFrame("Frame", "$parent.Action", Subcontent)
+											Subcontent.Action = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Action", Subcontent)
 											Subcontent.Action:SetHeight(MIN_HEIGHT)
 											Subcontent.Action:SetPoint("RIGHT", Subcontent, 0, 0)
 											Subcontent.Action:SetFrameStrata(frameStrata)
@@ -1011,7 +1012,7 @@ function NS.Prefabs:Load()
 											--------------------------------
 
 											do -- CONTENT
-												Action.Content = CreateFrame("Frame", "$parent.Content", Action)
+												Action.Content = addon.C.FrameTemplates:CreateFrame("Frame", "$parent.Content", Action)
 												Action.Content:SetPoint("CENTER", Action)
 												Action.Content:SetFrameStrata(frameStrata)
 												Action.Content:SetFrameLevel(frameLevel + 5)
@@ -1237,7 +1238,7 @@ function NS.Prefabs:Load()
 				end)
 
 				PrefabRegistry:Add("C.Config.Main.Setting.Element.Template.Divider", function(parent, frameStrata, frameLevel, name)
-					local Frame = CreateFrame("Frame", name, parent)
+					local Frame = addon.C.FrameTemplates:CreateFrame("Frame", name, parent)
 					Frame:SetFrameStrata(frameStrata)
 					Frame:SetFrameLevel(frameLevel)
 
@@ -1245,7 +1246,7 @@ function NS.Prefabs:Load()
 
 					do -- ELEMENTS
 						do -- BACKGROUND
-							Frame.Background, Frame.BackgroundTexture = addon.C.FrameTemplates:CreateTexture(Frame, frameStrata, addon.CREF:GetCommonPathArt() .. "Basic/square.png", "$parent.Background")
+							Frame.Background, Frame.BackgroundTexture = addon.C.FrameTemplates:CreateTexture(Frame, frameStrata, addon.CS:GetCommonPathArt() .. "Basic/square.png", "$parent.Background")
 							Frame.Background:SetPoint("CENTER", Frame)
 							Frame.Background:SetFrameStrata(frameStrata)
 							Frame.Background:SetFrameLevel(frameLevel + 1)

@@ -49,7 +49,7 @@ function mod:OnCombatStart(delay)
 	if not self:IsMythicPlus() then--Summoned instantly on M+
 		timerSummonTempest:Start(16.8-delay)
 		timerShield:Start(23.3-delay, 1)
-		-- DBM:AddMsg("the non M+ version of these may be incorrect until confirmed/redone to match M+")
+		DBM:AddMsg("the non M+ version of these may be incorrect until confirmed/redone to match M+")
 		self:RegisterShortTermEvents(
 			"RAID_BOSS_EMOTE"
 		)

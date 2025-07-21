@@ -339,7 +339,7 @@ function ns.RightArrow(frame)
 			frame.arrow = frame.healthBar:CreateTexture(nil, "ARTWORK")
 			frame.arrow:SetTexture("Interface\\Addons\\PlateColor\\texture\\blue.tga")
 			frame.arrow:SetSize(24, 24)										-- 箭头大小，lnui
-			frame.arrow:SetVertexColor(1, 1, 1, 1)  -- 箭头颜色，lnui
+			frame.arrow:SetVertexColor(0,255,255)  -- 箭头颜色，lnui
 			frame.arrow:Hide()
 		end
 		if not frame.arrow then return end
@@ -425,7 +425,7 @@ casttarget:SetScript("OnEvent", function(self, event,units)
 		if not frame.ta then
 			frame.ta = frame.healthBar:CreateFontString(nil, "ARTWORK")
 			frame.ta:SetFont(ns.fonts, PlateColorDB.castTargetSize, 'OUTLINE')
-			frame.ta:SetPoint("BOTTOMLEFT",frame.healthBar,"TOPRIGHT",-10,0)
+			frame.ta:SetPoint("BOTTOMLEFT",frame.healthBar,"TOPRIGHT",-10,3)--lnui
 			frame.ta:Hide()
 		end
 		if PlateColorDB.castTarget == true and players == false then

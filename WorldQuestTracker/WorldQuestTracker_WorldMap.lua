@@ -1744,20 +1744,27 @@ function WorldQuestTracker.UpdateWorldQuestsOnWorldMap(noCache, showFade, isQues
 		end
 	end
 
-	--WorldQuestTracker.ExtraQuests
+	--WorldQuestTracker.ExtraQuests，lnui
 
-	WorldQuestTracker.WorldSummary.StartLazyUpdate(questData_AddToWorldMap, questList)
+if WorldQuestTracker.WorldSummary and WorldQuestTracker.WorldSummary.StartLazyUpdate then
+    WorldQuestTracker.WorldSummary.StartLazyUpdate(questData_AddToWorldMap, questList)
+end
 	WorldQuestTracker.DoAnimationsOnWorldMapWidgets = false
 
-	---@type wqt_questdata[]
-	WorldQuestTracker.QuestData_World = questData_AddToWorldMap
-	---@type table<questid, wqt_questdata>
-	WorldQuestTracker.QuestData_WorldHash = {}
-	for _, questData in ipairs(WorldQuestTracker.QuestData_World) do
-		WorldQuestTracker.QuestData_WorldHash[questData.questID] = questData
-	end
+    ---@type wqt_questdata[]
+    WorldQuestTracker.QuestData_World = questData_AddToWorldMap
+    ---@type table<questid, wqt_questdata>
+    WorldQuestTracker.QuestData_WorldHash = {}
+    for _, questData in ipairs(WorldQuestTracker.QuestData_World) do
+        WorldQuestTracker.QuestData_WorldHash[questData.questID] = questData
+    end
 
-	WorldQuestTracker.FinishedUpdate_World()
+    WorldQuestTracker.FinishedUpdate_World()
+
+    -- 添加安全检查
+    if WorldQuestTracker.WorldSummary and WorldQuestTracker.WorldSummary.StartLazyUpdate then
+        WorldQuestTracker.WorldSummary.StartLazyUpdate(questData_AddToWorldMap, questList)
+    end
 end
 
 ---@type wqt_questdata[]

@@ -18,6 +18,9 @@ function Auras:OnDisable(frame)
 	frame:UnregisterAll(self)
 end
 
+-- Aura positioning code
+-- Definitely some of the more unusual code I've done, not sure I really like this method
+-- but it does allow more flexibility with how things are anchored without me having to hardcode the 10 different growth methods
 local function load(text)
 	local result, err = loadstring(text)
 	if( err ) then
@@ -74,6 +77,9 @@ local function positionButton(id,  group, config)
 	local button = group.buttons[id]
 	button.isAuraAnchor = nil
 
+	-- Alright, in order to find out where an aura group is going to be anchored to certain buttons need
+	-- to be flagged as suitable anchors visually, this speeds it up because this data is cached and doesn't
+	-- have to be recalculated unless auras are specifically changed
 	if( id > 1 ) then
 		if( position.isSideGrowth and id <= config.perRow ) then
 			button.isAuraAnchor = true
@@ -105,6 +111,7 @@ local columnsHaveScale = {}
 local function positionAllButtons(group, config)
 	local position = positionData[group.forcedAnchorPoint or config.anchorPoint]
 
+	-- Figure out which columns have scaling so we can work out positioning
 	local columnID = 0
 	for id, button in pairs(group.buttons) do
 		if( id % config.perRow == 1 or config.perRow == 1 ) then
@@ -127,18 +134,22 @@ local function positionAllButtons(group, config)
 				local anchorButton = group.buttons[id - config.perRow]
 				local previousScale, currentScale = columnsHaveScale[columnID - 1], columnsHaveScale[columnID]
 				local offset = 0
+				-- Previous column has a scaled aura, and the button we are anchoring to is not scaled
 				if( previousScale and not anchorButton.isSelfScaled ) then
 					offset = (previousScale / 4)
 				end
 
+				-- Current column has a scaled aura, and the button isn't scaled
 				if( currentScale and not button.isSelfScaled ) then
 					offset = offset + (currentScale / 4)
 				end
 
+				-- Current anchor is scaled, previous is not
 				if( button.isSelfScaled and not anchorButton.isSelfScaled ) then
 					offset = offset - (currentScale / 6)
 				end
 
+				-- At least one of them is scaled
 				if( ( not button.isSelfScaled or not anchorButton.isSelfScaled ) and offset > 0 ) then
 					offset = offset + 1
 				end
@@ -148,6 +159,7 @@ local function positionAllButtons(group, config)
 				position.aura(button, group.buttons[id - 1])
 			end
 		else
+			-- If the initial column is self scaled, but the initial anchor isn't, will have to reposition it
 			local offset = 0
 			if( columnsHaveScale[columnID] ) then
 				offset = math.ceil(columnsHaveScale[columnID] / 8)
@@ -167,6 +179,8 @@ local function positionAllButtons(group, config)
 	end
 end
 
+-- Aura button functions
+-- Updates the X seconds left on aura tooltip while it's shown
 local function updateTooltip(self)
 	if( not GameTooltip:IsForbidden() and GameTooltip:IsOwned(self) ) then
 		GameTooltip:SetUnitAura(self.unit, self.auraID, self.filter)
@@ -250,6 +264,7 @@ local function updateButton(id, group, config)
 		button.border:Show()
 	end
 
+	-- Set the button sizing
 	button.cooldown.noCooldownCount = ShadowUF.db.profile.omnicc
 	button.cooldown:SetHideCountdownNumbers(ShadowUF.db.profile.blizzardcc)
 	button:SetHeight(config.size)
@@ -263,11 +278,14 @@ local function updateButton(id, group, config)
 	button:ClearAllPoints()
 	button:Hide()
 
+	-- Position the button quickly
 	positionButton(id, group, config)
 end
 
+-- Let the mover access this for creating aura things
 Auras.updateButton = updateButton
 
+-- Create an aura anchor as well as the buttons to contain it
 local function updateGroup(self, type, config, reverseConfig)
 	self.auras[type] = self.auras[type] or CreateFrame("Frame", nil, self.highFrame)
 
@@ -283,6 +301,7 @@ local function updateGroup(self, type, config, reverseConfig)
 	group:SetFrameLevel(self.highFrame:GetFrameLevel() + 1)
 	group:Show()
 
+	-- If debuffs are anchored to buffs, debuffs need to grow however buffs do
 	if( config.anchorOn and reverseConfig.enabled ) then
 		group.forcedAnchorPoint = reverseConfig.anchorPoint
 	end
@@ -296,6 +315,7 @@ local function updateGroup(self, type, config, reverseConfig)
 		group:SetScript("OnUpdate", nil)
 	end
 
+	-- Update filters used for the anchor
 	group.filter = group.type == "buffs" and "HELPFUL" or group.type == "debuffs" and "HARMFUL" or ""
 
 	for id, button in pairs(group.buttons) do
@@ -303,6 +323,7 @@ local function updateGroup(self, type, config, reverseConfig)
 	end
 end
 
+-- Update aura positions based off of configuration
 function Auras:OnLayoutApplied(frame, config)
 	if( frame.auras ) then
 		if( frame.auras.buffs ) then
@@ -327,6 +348,7 @@ function Auras:OnLayoutApplied(frame, config)
 		updateGroup(frame, "debuffs", config.auras.debuffs, config.auras.buffs)
 	end
 
+	-- Anchor an aura group to another aura group
 	frame.auras.anchorAurasOn = nil
 	if( config.auras.buffs.enabled and config.auras.debuffs.enabled ) then
 		if( config.auras.buffs.anchorOn ) then
@@ -338,6 +360,7 @@ function Auras:OnLayoutApplied(frame, config)
 		end
 	end
 
+	-- Check if either auras are anchored to each other
 	if( config.auras.buffs.anchorPoint == config.auras.debuffs.anchorPoint and config.auras.buffs.enabled and config.auras.debuffs.enabled and not config.auras.buffs.anchorOn and not config.auras.debuffs.anchorOn ) then
 		frame.auras.anchor = frame.auras[config.auras.buffs.prioritize and "buffs" or "debuffs"]
 		frame.auras.primary = config.auras.buffs.prioritize and "buffs" or "debuffs"
@@ -349,11 +372,17 @@ function Auras:OnLayoutApplied(frame, config)
 	self:UpdateFilter(frame)
 end
 
+-- Temporary enchant support
 local timeElapsed = 0
 local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchantId, timeLeft, charges)
+	-- If there's less than a 750 millisecond differences in the times, we don't need to bother updating.
+	-- Any sort of enchant takes more than 0.750 seconds to cast so it's impossible for the user to have two
+	-- temporary enchants with that little difference, as totems don't really give pulsing auras anymore.
 	charges = charges or 0
 	if( tempData.has and tempData.enchantId == enchantId and ( timeLeft < tempData.time and ( tempData.time - timeLeft ) < 750 ) ) then return false end
 
+	-- Some trickys magic, we can't get the start time of temporary enchants easily.
+	-- So will save the first time we find when a new enchant is added
 	if( timeLeft > tempData.time or not tempData.has ) then
 		tempData.startTime = GetTime()
 	end
@@ -365,19 +394,23 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 
 	local config = ShadowUF.db.profile.units[frame.parent.unitType].auras[frame.type]
 
+	-- Create any buttons we need
 	if( #(frame.buttons) < frame.temporaryEnchants ) then
 		updateButton(frame.temporaryEnchants, frame, config)
 	end
 
 	local button = frame.buttons[frame.temporaryEnchants]
 
+	-- Purple border
 	button.border:SetVertexColor(0.50, 0, 0.50)
 
+	-- Show the cooldown ring
 	if( not ShadowUF.db.profile.auras.disableCooldown ) then
 		button.cooldown:SetCooldown(tempData.startTime, timeLeft / 1000)
 		button.cooldown:Show()
 	end
 
+	-- Enlarge our own auras
 	if( config.enlarge.SELF ) then
 		button.isSelfScaled = true
 		button:SetScale(config.selfScale)
@@ -386,11 +419,13 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 		button:SetScale(1)
 	end
 
+	-- Size it
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
 	button.border:SetHeight(config.size + 1)
 	button.border:SetWidth(config.size + 1)
 
+	-- Stack + icon + show! Never understood why, auras sometimes return 1 for stack even if they don't stack
 	button.auraID = slot
 	button.filter = "TEMP"
 	button.unit = nil
@@ -401,6 +436,7 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 	button:Show()
 end
 
+-- Unfortunately, temporary enchants have basically no support beyond hacks. So we will hack!
 tempEnchantScan = function(self, elapsed)
 	if( self.parent.unit == self.parent.vehicleUnit and self.lastTemporary > 0 ) then
 		mainHand.has = false
@@ -437,12 +473,17 @@ tempEnchantScan = function(self, elapsed)
 
 	offHand.has = hasOff
 
+	-- Update if totals changed
 	if( self.lastTemporary ~= self.temporaryEnchants ) then
 		self.lastTemporary = self.temporaryEnchants
 		Auras:Update(self.parent)
 	end
 end
 
+-- Nice and simple, don't need to do a full update because either this is called in an OnEnable or
+-- the zone monitor will handle it all cleanly. The fun part of this code is aura filtering itself takes 10 seconds
+-- but making the configuration clean takes two weeks and another 2-3 days of implementing
+-- This isn't actually filled with data, it's just to stop any errors from triggering if no filter is added
 local filterDefault = {}
 function Auras:UpdateFilter(frame)
 	local zone = select(2, IsInInstance()) or "none"
@@ -459,14 +500,19 @@ function Auras:UpdateFilter(frame)
 end
 
 local function categorizeAura(type, curable, auraType, caster, isRemovable, canApplyAura, isBossDebuff)
+	-- Player casted it
 	if( playerUnits[caster] ) then
 		return "player"
+	-- Boss aura
 	elseif( isBossDebuff ) then
 		return "boss"
+	-- Can dispell, curable checks type already
 	elseif( curable and canCure[auraType] ) then
 		return "raid"
+	-- Can apply it ourselves
 	elseif( type == "buffs" and canApplyAura ) then
 		return "raid"
+	-- Can be stolen/purged (dispellable)
 	elseif( type == "debuffs" and isRemovable ) then
 		return "raid"
 	else
@@ -475,18 +521,24 @@ local function categorizeAura(type, curable, auraType, caster, isRemovable, canA
 end
 
 local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, duration, endTime, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff)
+	-- aura filters are all saved as strings, so need to override here
 	spellID = tostring(spellID)
+	-- Do our initial list check to see if we can quick filter it out
 	if( parent.whitelist[type] and not parent.whitelist[name] and not parent.whitelist[spellID] ) then return end
 	if( parent.blacklist[type] and ( parent.blacklist[name] or parent.blacklist[spellID] ) ) then return end
 
+	-- Now do our type filter
 	local category = categorizeAura(type, curable, auraType, caster, isRemovable, canApplyAura, isBossDebuff)
+	-- check override and type filters
 	if( not ( parent.overridelist[type] and ( parent.overridelist[name] or parent.overridelist[spellID] ) ) and not config.show[category] and (not config.show.relevant or (type == "debuffs") ~= isFriendly) ) then return end
 
+	-- Create any buttons we need
 	frame.totalAuras = frame.totalAuras + 1
 	if( #(frame.buttons) < frame.totalAuras ) then
 		updateButton(frame.totalAuras, frame, ShadowUF.db.profile.units[frame.parent.unitType].auras[frame.type])
 	end
 
+	-- Show debuff border, or a special colored border if it's stealable
 	local button = frame.buttons[frame.totalAuras]
 	if( isRemovable and not isFriendly and not ShadowUF.db.profile.auras.disableColor ) then
 		button.border:SetVertexColor(ShadowUF.db.profile.auraColors.removable.r, ShadowUF.db.profile.auraColors.removable.g, ShadowUF.db.profile.auraColors.removable.b)
@@ -497,6 +549,7 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button.border:SetVertexColor(0.60, 0.60, 0.60)
 	end
 
+	-- Show the cooldown ring
 	if( not ShadowUF.db.profile.auras.disableCooldown and duration > 0 and endTime > 0 and ( config.timers.ALL or ( category == "player" and config.timers.SELF ) or ( category == "boss" and config.timers.BOSS ) ) ) then
 		button.cooldown:SetCooldown(endTime - duration, duration)
 		button.cooldown:Show()
@@ -504,6 +557,7 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button.cooldown:Hide()
 	end
 
+	-- Enlarge auras
 	if( ( category == "player" and config.enlarge.SELF ) or ( category == "boss" and config.enlarge.BOSS ) or ( config.enlarge.REMOVABLE and ( ( isRemovable and not isFriendly ) or ( curable and canCure[auraType]) ) ) ) then
 		button.isSelfScaled = true
 		button:SetScale(config.selfScale)
@@ -512,11 +566,13 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button:SetScale(1)
 	end
 
+	-- Size it
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
 	button.border:SetHeight(config.size + 1)
 	button.border:SetWidth(config.size + 1)
 
+	-- Stack + icon + show! Never understood why, auras sometimes return 1 for stack even if they don't stack
 	button.auraID = index
 	button.filter = filter
 	button.unit = frame.parent.unit
@@ -527,9 +583,12 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	button:Show()
 end
 
+
+-- Scan for auras
 local function scan(parent, frame, type, config, displayConfig, filter)
 	if( frame.totalAuras >= frame.maxAuras or not config.enabled ) then return end
 
+	-- UnitIsFriend returns true during a duel, which breaks stealable/curable detection
 	local isFriendly = not UnitIsEnemy(frame.parent.unit, "player")
 	local curable = (isFriendly and type == "debuffs")
 	local index = 0
@@ -540,11 +599,14 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 
 		renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, duration, endTime, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff)
 
+		-- Too many auras shown, break out
+		-- Get down
 		if( frame.totalAuras >= frame.maxAuras ) then break end
 	end
 
 	for i=frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
 
+	-- The default 1.30 scale doesn't need special handling, after that it does
 	if( config.selfScale > 1.30 ) then
 		positionAllButtons(frame, displayConfig)
 	end
@@ -553,8 +615,10 @@ end
 Auras.scan = scan
 
 local function anchorGroupToGroup(frame, config, group, childConfig, childGroup)
+	-- Child group has nothing in it yet, so don't care
 	if( not childGroup.buttons[1] ) then return end
 
+	-- Group we want to anchor to has nothing in it, takeover the postion
 	if( group.totalAuras == 0 ) then
 		local position = positionData[config.anchorPoint]
 		childGroup.buttons[1]:ClearAllPoints()
@@ -581,6 +645,7 @@ end
 
 Auras.anchorGroupToGroup = anchorGroupToGroup
 
+-- Do an update and figure out what we need to scan
 function Auras:Update(frame)
 	local config = ShadowUF.db.profile.units[frame.unitType].auras
 	if( frame.auras.anchor ) then

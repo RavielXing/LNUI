@@ -1,3 +1,7 @@
+--[[
+	Shadowed Unit Frames, Shadowed of Mal'Ganis (US) PvP
+]]
+
 ShadowUF = select(2, ...)
 
 local L = ShadowUF.L
@@ -11,6 +15,7 @@ ShadowUF.fakeUnits = {["targettarget"] = true, ["targettargettarget"] = true, ["
 L.units = {["raidpet"] = L["Raid pet"], ["PET"] = L["Pet"], ["VEHICLE"] = L["Vehicle"], ["arena"] = L["Arena"], ["arenapet"] = L["Arena Pet"], ["arenatarget"] = L["Arena Target"], ["arenatargettarget"] = L["Arena Target of Target"], ["boss"] = L["Boss"], ["bosstarget"] = L["Boss Target"], ["focus"] = L["Focus"], ["focustarget"] = L["Focus Target"], ["mainassist"] = L["Main Assist"], ["mainassisttarget"] = L["Main Assist Target"], ["maintank"] = L["Main Tank"], ["maintanktarget"] = L["Main Tank Target"], ["party"] = L["Party"], ["partypet"] = L["Party Pet"], ["partytarget"] = L["Party Target"], ["pet"] = L["Pet"], ["pettarget"] = L["Pet Target"], ["player"] = L["Player"],["raid"] = L["Raid"], ["target"] = L["Target"], ["targettarget"] = L["Target of Target"], ["targettargettarget"] = L["Target of Target of Target"], ["battleground"] = L["Battleground"], ["battlegroundpet"] = L["Battleground Pet"], ["battlegroundtarget"] = L["Battleground Target"], ["partytargettarget"] = L["Party Target of Target"], ["battlegroundtargettarget"] = L["Battleground Target of Target"], ["maintanktargettarget"] = L["Main Tank Target of Target"], ["mainassisttargettarget"] = L["Main Assist Target of Target"], ["bosstargettarget"] = L["Boss Target of Target"]}
 L.shortUnits = {["battleground"] = L["BG"], ["battlegroundtarget"] = L["BG Target"], ["battlegroundpet"] = L["BG Pet"], ["battlegroundtargettarget"] = L["BG ToT"], ["arenatargettarget"] = L["Arena ToT"], ["partytargettarget"] = L["Party ToT"], ["bosstargettarget"] = L["Boss ToT"], ["maintanktargettarget"] = L["MT ToT"], ["mainassisttargettarget"] = L["MA ToT"]}
 
+-- Cache the units so we don't have to concat every time it updates
 ShadowUF.unitTarget = setmetatable({}, {__index = function(tbl, unit) rawset(tbl, unit, unit .. "target"); return unit .. "target" end})
 ShadowUF.partyUnits, ShadowUF.raidUnits, ShadowUF.raidPetUnits, ShadowUF.bossUnits, ShadowUF.arenaUnits, ShadowUF.battlegroundUnits = {}, {}, {}, {}, {}, {}
 ShadowUF.maintankUnits, ShadowUF.mainassistUnits, ShadowUF.raidpetUnits = ShadowUF.raidUnits, ShadowUF.raidUnits, ShadowUF.raidPetUnits
@@ -42,11 +47,13 @@ function ShadowUF:OnInitialize()
 
 	self:LoadUnitDefaults()
 
+	-- Initialize DB
 	self.db = LibStub:GetLibrary("AceDB-3.0"):New("ShadowedUFDB", self.defaults, true)
 	self.db.RegisterCallback(self, "OnProfileChanged", "ProfilesChanged")
 	self.db.RegisterCallback(self, "OnProfileCopied", "ProfilesChanged")
 	self.db.RegisterCallback(self, "OnProfileReset", "ProfileReset")
 
+	-- Setup tag cache
 	self.tagFunc = setmetatable({}, {
 		__index = function(tbl, index)
 			if( not ShadowUF.Tags.defaultTags[index] and not ShadowUF.db.profile.tags[index] ) then
@@ -107,6 +114,7 @@ function ShadowUF:CheckBuild()
 	local build = select(4, GetBuildInfo())
 	if( self.db.profile.wowBuild == build ) then return end
 
+	-- Nothing to add here right now
 	self.db.profile.wowBuild = build
 end
 
@@ -175,8 +183,10 @@ function ShadowUF:CheckUpgrade()
 	end
 
 	if( revision <= 56 ) then
+		-- new classes
 		self.db.profile.classColors.DEMONHUNTER = {r = 0.64, g = 0.19, b = 0.79}
 
+		-- new power types
 		self.db.profile.powerColors.INSANITY = {r = 0.40, g = 0, b = 0.80}
 		self.db.profile.powerColors.MAELSTROM = {r = 0.00, g = 0.50, b = 1.00}
 		self.db.profile.powerColors.FURY = {r = 0.788, g = 0.259, b = 0.992}
@@ -184,11 +194,13 @@ function ShadowUF:CheckUpgrade()
 		self.db.profile.powerColors.LUNAR_POWER = {r = 0.30, g = 0.52, b = 0.90}
 		self.db.profile.powerColors.ARCANECHARGES = {r = 0.1, g = 0.1, b = 0.98}
 
+		-- new bars
 		local config = self.db.profile.units
 		config.player.priestBar = {enabled = true, background = true, height = 0.40, order = 70}
 		config.player.shamanBar = {enabled = true, background = true, height = 0.40, order = 70}
 		config.player.arcaneCharges = {enabled = true, anchorTo = "$parent", order = 60, height = 0.40, anchorPoint = "BR", x = -8, y = 6, size = 12, spacing = -2, growth = "LEFT", isBar = true, showAlways = true}
 
+		-- clean out old bars
 		config.player.demonicFuryBar = nil
 		config.player.burningEmbersBar = nil
 		config.player.shadowOrbs = nil
@@ -246,6 +258,7 @@ local function zoneEnabled(zone, zoneList)
 end
 
 function ShadowUF:LoadUnits()
+	-- CanHearthAndResurrectFromArea() returns true for world pvp areas, according to BattlefieldFrame.lua
 	local instanceType = CanHearthAndResurrectFromArea() and "pvp" or select(2, IsInInstance())
 	if( instanceType == "scenario" ) then instanceType = "party" end
 
@@ -277,6 +290,8 @@ function ShadowUF:LoadUnitDefaults()
 	for _, unit in pairs(self.unitList) do
 		self.defaults.profile.positions[unit] = {point = "", relativePoint = "", anchorPoint = "", anchorTo = "UIParent", x = 0, y = 0}
 
+		-- The reason why the defaults are so sparse, is because the layout needs to specify most of this. The reason I set tables here is basically
+		-- as an indication that hey, the unit wants this, if it doesn't that it won't want it.
 		self.defaults.profile.units[unit] = {
 			enabled = false, height = 0, width = 0, scale = 1.0,
 			healthBar = {enabled = true},
@@ -341,6 +356,7 @@ function ShadowUF:LoadUnitDefaults()
 		self.defaults.profile.units[unit].altPowerBar = {enabled = not ShadowUF.fakeUnits[unit]}
 	end
 
+	-- PLAYER
 	self.defaults.profile.units.player.enabled = true
 	self.defaults.profile.units.player.healthBar.predicted = true
 	self.defaults.profile.units.player.powerBar.predicted = true
@@ -365,21 +381,27 @@ function ShadowUF:LoadUnitDefaults()
 	table.insert(self.defaults.profile.units.player.text, {enabled = true, text = "", anchorTo = "", anchorPoint = "C", size = 0, x = 0, y = 0, default = true})
 	table.insert(self.defaults.profile.units.player.text, {enabled = true, text = "", anchorTo = "", anchorPoint = "C", size = 0, x = 0, y = 0, default = true})
 
+    -- PET
 	self.defaults.profile.units.pet.enabled = true
 	self.defaults.profile.units.pet.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
 	self.defaults.profile.units.pet.xpBar = {enabled = false}
+    -- FOCUS
 	self.defaults.profile.units.focus.enabled = true
 	self.defaults.profile.units.focus.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
 	self.defaults.profile.units.focus.indicators.lfdRole = {enabled = false, size = 0, x = 0, y = 0}
 	self.defaults.profile.units.focus.indicators.questBoss = {enabled = true, size = 0, x = 0, y = 0}
+	-- FOCUSTARGET
 	self.defaults.profile.units.focustarget.enabled = true
 	self.defaults.profile.units.focustarget.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
+	-- TARGET
 	self.defaults.profile.units.target.enabled = true
 	self.defaults.profile.units.target.indicators.lfdRole = {enabled = false, size = 0, x = 0, y = 0}
 	self.defaults.profile.units.target.indicators.questBoss = {enabled = true, size = 0, x = 0, y = 0}
 	self.defaults.profile.units.target.comboPoints = {enabled = false, isBar = true}
+	-- TARGETTARGET/TARGETTARGETTARGET
 	self.defaults.profile.units.targettarget.enabled = true
 	self.defaults.profile.units.targettargettarget.enabled = true
+	-- PARTY
 	self.defaults.profile.units.party.enabled = true
 	self.defaults.profile.units.party.auras.debuffs.maxRows = 1
 	self.defaults.profile.units.party.auras.buffs.maxRows = 1
@@ -387,6 +409,7 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.party.combatText.enabled = false
 	self.defaults.profile.units.party.indicators.lfdRole = {enabled = true, size = 0, x = 0, y = 0}
 	self.defaults.profile.units.party.indicators.phase = {enabled = true, size = 0, x = 0, y = 0}
+	-- ARENA
 	self.defaults.profile.units.arena.enabled = false
 	self.defaults.profile.units.arena.attribPoint = "TOP"
 	self.defaults.profile.units.arena.attribAnchorPoint = "LEFT"
@@ -395,12 +418,14 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.arena.offset = 0
 	self.defaults.profile.units.arena.indicators.arenaSpec = {enabled = true, size = 0, x = 0, y = 0}
 	self.defaults.profile.units.arena.indicators.lfdRole = {enabled = true, size = 0, x = 0, y = 0}
+	-- BATTLEGROUND
 	self.defaults.profile.units.battleground.enabled = false
 	self.defaults.profile.units.battleground.attribPoint = "TOP"
 	self.defaults.profile.units.battleground.attribAnchorPoint = "LEFT"
 	self.defaults.profile.units.battleground.auras.debuffs.maxRows = 1
 	self.defaults.profile.units.battleground.auras.buffs.maxRows = 1
 	self.defaults.profile.units.battleground.offset = 0
+	-- BOSS
 	self.defaults.profile.units.boss.enabled = false
 	self.defaults.profile.units.boss.attribPoint = "TOP"
 	self.defaults.profile.units.boss.attribAnchorPoint = "LEFT"
@@ -408,6 +433,7 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.boss.auras.buffs.maxRows = 1
 	self.defaults.profile.units.boss.offset = 0
 	self.defaults.profile.units.boss.altPowerBar.enabled = true
+	-- RAID
 	self.defaults.profile.units.raid.groupBy = "GROUP"
 	self.defaults.profile.units.raid.sortOrder = "ASC"
 	self.defaults.profile.units.raid.sortMethod = "INDEX"
@@ -418,6 +444,7 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.raid.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
 	self.defaults.profile.units.raid.combatText.enabled = false
 	self.defaults.profile.units.raid.indicators.lfdRole = {enabled = true, size = 0, x = 0, y = 0}
+	-- RAID PET
 	self.defaults.profile.units.raidpet.groupBy = "GROUP"
 	self.defaults.profile.units.raidpet.sortOrder = "ASC"
 	self.defaults.profile.units.raidpet.sortMethod = "INDEX"
@@ -427,6 +454,7 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.raidpet.filters = {[1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true}
 	self.defaults.profile.units.raidpet.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
 	self.defaults.profile.units.raidpet.combatText.enabled = false
+	-- MAINTANK
 	self.defaults.profile.units.maintank.roleFilter = "TANK"
 	self.defaults.profile.units.maintank.groupFilter = "MAINTANK"
 	self.defaults.profile.units.maintank.groupBy = "GROUP"
@@ -436,6 +464,7 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.maintank.attribAnchorPoint = "RIGHT"
 	self.defaults.profile.units.maintank.offset = 0
 	self.defaults.profile.units.maintank.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
+	-- MAINASSIST
 	self.defaults.profile.units.mainassist.groupFilter = "MAINASSIST"
 	self.defaults.profile.units.mainassist.groupBy = "GROUP"
 	self.defaults.profile.units.mainassist.sortOrder = "ASC"
@@ -444,16 +473,20 @@ function ShadowUF:LoadUnitDefaults()
 	self.defaults.profile.units.mainassist.attribAnchorPoint = "RIGHT"
 	self.defaults.profile.units.mainassist.offset = 0
 	self.defaults.profile.units.mainassist.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
+	-- PARTYPET
 	self.defaults.profile.positions.partypet.anchorTo = "$parent"
 	self.defaults.profile.positions.partypet.anchorPoint = "RB"
 	self.defaults.profile.units.partypet.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
+	-- PARTYTARGET
 	self.defaults.profile.positions.partytarget.anchorTo = "$parent"
 	self.defaults.profile.positions.partytarget.anchorPoint = "RT"
 	self.defaults.profile.units.partytarget.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
+	-- PARTYTARGETTARGET
 	self.defaults.profile.positions.partytarget.anchorTo = "$parent"
 	self.defaults.profile.positions.partytarget.anchorPoint = "RT"
 	self.defaults.profile.units.partytarget.fader = {enabled = false, combatAlpha = 1.0, inactiveAlpha = 0.60}
 
+	-- Aura indicators
 	self.defaults.profile.auraIndicators = {
 		disabled = {},
 		missing = {},
@@ -553,7 +586,9 @@ function ShadowUF:LoadUnitDefaults()
 	end
 end
 
+-- Module APIs
 function ShadowUF:RegisterModule(module, key, name, isBar, class, spec, level)
+	-- Prevent duplicate registration for deprecated plugin
 	if( key == "auraIndicators" and C_AddOns.IsAddOnLoaded("ShadowedUF_Indicators") and self.modules.auraIndicators ) then
 		self:Print(L["WARNING! ShadowedUF_Indicators has been deprecated as v4 and is now built in. Please delete ShadowedUF_Indicators, your configuration will be saved."])
 		return
@@ -588,6 +623,12 @@ function ShadowUF:FireModuleEvent(event, frame, unit)
 	end
 end
 
+-- Profiles changed
+-- I really dislike this solution, but if we don't do it then there is setting issues
+-- because when copying a profile, AceDB-3.0 fires OnProfileReset -> OnProfileCopied
+-- SUF then sees that on the new reset profile has no profile, tries to load one in
+-- ... followed by the profile copying happen and it doesn't copy everything correctly
+-- due to variables being reset already.
 local resetTimer
 function ShadowUF:ProfileReset()
 	if( not resetTimer ) then
@@ -607,6 +648,7 @@ function ShadowUF:ProfilesChanged()
 
 	self.db:RegisterDefaults(self.defaults)
 
+	-- No active layout, register the default one
 	if( not self.db.profile.loadedLayout ) then
 		self:LoadDefaultLayout()
 	else
@@ -688,8 +730,10 @@ function ShadowUF:HideBlizzardFrames()
 			end
 		end
 
+		-- This stops the compact party frame from being shown
 		UIParent:UnregisterEvent("GROUP_ROSTER_UPDATE")
 
+		-- This just makes sure
 		if( CompactPartyFrame ) then
 			hideBlizzardFrames(false, CompactPartyFrame)
 		end
@@ -730,6 +774,7 @@ function ShadowUF:HideBlizzardFrames()
 	if( self.db.profile.hidden.player and not active_hiddens.player ) then
 		hideBlizzardFrames(false, PlayerFrame, AlternatePowerBar)
 
+		-- We keep these in case someone is still using the default auras, otherwise it messes up vehicle stuff
 		PlayerFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 		PlayerFrame:RegisterEvent("UNIT_ENTERING_VEHICLE")
 		PlayerFrame:RegisterEvent("UNIT_ENTERED_VEHICLE")
@@ -757,6 +802,8 @@ function ShadowUF:HideBlizzardFrames()
 	end
 
 	if( self.db.profile.hidden.boss and not active_hiddens.boss ) then
+		hideBlizzardFrames(false, BossTargetFrameContainer)
+
 		for i=1, MAX_BOSS_FRAMES do
 			local name = "Boss" .. i .. "TargetFrame"
 			if _G[name].TargetFrameContent then
@@ -781,6 +828,7 @@ function ShadowUF:HideBlizzardFrames()
 		hideBlizzardFrames(false, PlayerPowerBarAlt)
 	end
 
+	-- As a reload is required to reset the hidden hooks, we can just set this to true if anything is true
 	for type, flag in pairs(self.db.profile.hidden) do
 		if( flag ) then
 			active_hiddens[type] = true
@@ -788,7 +836,9 @@ function ShadowUF:HideBlizzardFrames()
 	end
 end
 
+-- Upgrade info
 local infoMessages = {
+	-- Old messages we don't need anymore
 	{}, {},
 	{
 		L["You must restart Shadowed Unit Frames."],

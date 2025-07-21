@@ -125,9 +125,9 @@ function NS:Load()
 		L["Config - Audio - Title - Subtext"] = "管理Waypoint UI的音效选项。"
 		L["Config - Audio - General"] = "通用"
 		L["Config - Audio - General - EnableGlobalAudio"] = "启用音效"
-		L["Config - Audio - Customize"] = "Customize"
-		L["Config - Audio - Customize - UseCustomAudio"] = "使用自定义音频"
-		L["Config - Audio - Customize - UseCustomAudio - Sound ID"] = "声音ID"
+		L["Config - Audio - Customize"] = "自定义"
+		L["Config - Audio - Customize - UseCustomAudio"] = "自定义音效"
+		L["Config - Audio - Customize - UseCustomAudio - Sound ID"] = "音效ID"
 		L["Config - Audio - Customize - UseCustomAudio - Sound ID - Placeholder"] = "自定义ID"
 		L["Config - Audio - Customize - UseCustomAudio - Preview"] = "预览"
 		L["Config - Audio - Customize - UseCustomAudio - Reset"] = "重置"
@@ -137,7 +137,7 @@ function NS:Load()
 		L["Config - About"] = "关于"
 		L["Config - About - Contributors"] = "贡献者"
 		L["Config - About - Developer"] = "开发者"
-		L["Config - About - Developer - AdaptiveX"] = "自适应X"
+		L["Config - About - Developer - AdaptiveX"] = "AdaptiveX"
 	end
 
 	--------------------------------

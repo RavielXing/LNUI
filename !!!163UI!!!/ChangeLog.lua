@@ -8,6 +8,21 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年7月20日更新内容][342版]：|r
+1.任务指示线(WaypointUI)升级到0.0.1 (RC 2.5)
+2.SUF头像增强(ShadowedUnitFrames)升级到3.5.7
+3.便捷小工具插件(Plumber)升级到1.7.1-h
+4.地图全笔记(HandyNotes_MapNotes)升级到2.9.7
+5.收集者悬赏助手(BountyHelper)升级到1.12
+6.DBM五人副本模块(DBM-Dungeons)升级到202
+7.团队报警(DBM-Core)升级到11.2.3
+8.背包增强插件(Baganator)升级到706
+9.拍卖小助手(Auctionator)升级到284
+10.背包物品同步(Syndicator)升级到219
+11.队友技能监控(omnicd)升级到2.8.19
+12.稀有精英探测(RareScanner)升级到11.1.7.7
+13.其他优化调整
+
 |cff19CCF9[2025年7月17日更新内容][341版]：|r
 1.任务指示线(WaypointUI)升级到0.0.1 (RC 1)
 2.背包物品同步(Syndicator)升级到218

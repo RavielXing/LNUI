@@ -29,10 +29,12 @@ local playerUnits = {player = true, vehicle = true, pet = true}
 local backdropTbl = {bgFile = "Interface\\Addons\\ShadowedUnitFrames\\mediabackdrop", edgeFile = "Interface\\Addons\\ShadowedUnitFrames\\media\\backdrop", tile = true, tileSize = 1, edgeSize = 1}
 
 function Indicators:OnEnable(frame)
+	-- Not going to create the indicators we want here, will do that when we do the layout stuff
 	frame.auraIndicators = frame.auraIndicators or CreateFrame("Frame", nil, frame)
 	frame.auraIndicators:SetFrameLevel(4)
 	frame.auraIndicators:Show()
 
+	-- Of course, watch for auras
 	frame:RegisterUnitEvent("UNIT_AURA", self, "UpdateAuras")
 	frame:RegisterUpdateFunc(self, "UpdateAuras")
 end
@@ -45,8 +47,10 @@ end
 function Indicators:OnLayoutApplied(frame)
 	if( not frame.auraIndicators ) then return end
 
+	-- Create indicators
 	local id = 1
 	for key, indicatorConfig in pairs(ShadowUF.db.profile.auraIndicators.indicators) do
+		-- Create indicator as needed
 		local indicator = frame.auraIndicators["indicator-" .. id]
 		if( not indicator ) then
 			indicator = CreateFrame("Frame", nil, frame.auraIndicators, BackdropTemplateMixin and "BackdropTemplate" or nil)
@@ -75,9 +79,11 @@ function Indicators:OnLayoutApplied(frame)
 			frame.auraIndicators["indicator-" .. id] = indicator
 		end
 
+		-- Quick access
 		indicator.filters = ShadowUF.db.profile.auraIndicators.filters[key]
 		indicator.config = ShadowUF.db.profile.units[frame.unitType].auraIndicators
 
+		-- Set up the sizing options
 		indicator:SetHeight(indicatorConfig.height)
 		indicator.texture:SetWidth(indicatorConfig.width - 1)
 		indicator:SetWidth(indicatorConfig.width)
@@ -85,6 +91,7 @@ function Indicators:OnLayoutApplied(frame)
 
 		ShadowUF.Layout:AnchorFrame(frame, indicator, indicatorConfig)
 
+		-- Let the auras module quickly access indicators without having to use index
 		frame.auraIndicators[key] = indicator
 
 		id = id + 1
@@ -132,21 +139,28 @@ local function checkFilterAura(frame, type, isFriendly, name, texture, count, au
 end
 
 local function checkSpecificAura(frame, type, name, texture, count, auraType, duration, endTime, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff)
+	-- Not relevant
 	if( not ShadowUF.db.profile.auraIndicators.auras[name] and not ShadowUF.db.profile.auraIndicators.auras[tostring(spellID)] ) then return end
 
 	local auraConfig = Indicators.auraConfig[name] or Indicators.auraConfig[spellID]
 
+	-- Only player auras
 	if( auraConfig.player and not playerUnits[caster] ) then return end
 
 	local indicator = auraConfig and frame.auraIndicators[auraConfig.indicator]
 
+	-- No indicator or not enabled
 	if( not indicator or not indicator.enabled ) then return end
+	-- Missing aura only
 	if( auraConfig.missing ) then return end
 
+	-- Disabled on a class level
 	if( ShadowUF.db.profile.auraIndicators.disabled[playerClass][name] ) then return end
+	-- Disabled aura group by unit
 	if( ShadowUF.db.profile.units[frame.unitType].auraIndicators[auraConfig.group] ) then return end
 
 
+	-- If the indicator is not restricted to the player only, then will give the player a slightly higher priority
 	local priority = auraConfig.priority
 	local color = auraConfig
 	if( not auraConfig.player and playerUnits[caster] ) then
@@ -195,12 +209,14 @@ function Indicators:UpdateIndicators(frame)
 	for key, indicatorConfig in pairs(ShadowUF.db.profile.auraIndicators.indicators) do
 		local indicator = frame.auraIndicators[key]
 		if( indicator and indicator.enabled and indicator.priority and indicator.priority > -1 ) then
+			-- Show a cooldown ring
 			if( indicator.showDuration and indicator.spellDuration > 0 and indicator.spellEnd > 0 ) then
 				indicator.cooldown:SetCooldown(indicator.spellEnd - indicator.spellDuration, indicator.spellDuration)
 			else
 				indicator.cooldown:Hide()
 			end
 
+			-- Show either the icon, or a solid color
 			if( indicator.showIcon and indicator.spellIcon ) then
 				indicator.texture:SetTexture(indicator.spellIcon)
 				indicator:SetBackdropColor(0, 0, 0, 0)
@@ -209,6 +225,7 @@ function Indicators:UpdateIndicators(frame)
 				indicator:SetBackdropColor(0, 0, 0, 1)
 			end
 
+			-- Show aura stack
 			if( indicator.showStack and indicator.spellStack > 1 ) then
 				indicator.stack:SetText(indicator.spellStack)
 				indicator.stack:Show()
@@ -238,14 +255,17 @@ function Indicators:UpdateAuras(frame)
 		end
 	end
 
+	-- If they are dead, don't bother showing any indicators yet
 	if( UnitIsDeadOrGhost(frame.unit) or not UnitIsConnected(frame.unit) ) then
 		self:UpdateIndicators(frame)
 		return
 	end
 
+	-- Scan auras
 	scanAuras(frame, "HELPFUL", "buffs")
 	scanAuras(frame, "HARMFUL", "debuffs")
 
+	-- Check for any indicators that are triggered due to something missing
 	for name in pairs(ShadowUF.db.profile.auraIndicators.missing) do
 		if( not auraList[name] and self.auraConfig[name] ) then
 			local aura = self.auraConfig[name]
@@ -264,5 +284,6 @@ function Indicators:UpdateAuras(frame)
 		end
 	end
 
+	-- Now force the indicators to update
 	self:UpdateIndicators(frame)
 end

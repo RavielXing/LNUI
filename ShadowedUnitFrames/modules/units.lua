@@ -14,6 +14,7 @@ local _G = getfenv(0)
 ShadowUF.Units = Units
 ShadowUF:RegisterModule(Units, "units")
 
+-- This is the wrapper frame that everything parents to so we can just hide it when we need to deal with pet battles
 local petBattleFrame = CreateFrame("Frame", "SUFWrapperFrame", UIParent, "SecureHandlerBaseTemplate")
 petBattleFrame:SetFrameStrata("BACKGROUND")
 petBattleFrame:SetAllPoints(UIParent)
@@ -28,6 +29,7 @@ petBattleFrame:WrapScript(petBattleFrame, "OnAttributeChanged", [[
 
 RegisterStateDriver(petBattleFrame, "petbattle", "[petbattle] active; none")
 
+-- Frame shown, do a full update
 local function FullUpdate(self)
 	for i=1, #(self.fullUpdates), 2 do
 		local handler = self.fullUpdates[i]
@@ -35,7 +37,9 @@ local function FullUpdate(self)
 	end
 end
 
+-- Re-registers events when unit changes
 local function ReregisterUnitEvents(self)
+	-- Not an unit event
 	if( ShadowUF.fakeUnits[self.unitRealType] or not headerUnits[self.unitType] ) then return end
 
 	for event, list in pairs(self.registeredEvents) do
@@ -54,12 +58,15 @@ local function ReregisterUnitEvents(self)
 	end
 end
 
+-- Register an event that should always call the frame
 local function RegisterNormalEvent(self, event, handler, func, unitOverride)
+	-- Make sure the handler/func exists
 	if( not handler[func] ) then
 		error(string.format("Invalid handler/function passed for %s on event %s, the function %s does not exist.", self:GetName() or tostring(self), tostring(event), tostring(func)), 3)
 		return
 	end
 
+	-- XXX: replace once 9.0 goes live, and we can cleanly remove events from tags and all modules
 	if event == "UNIT_HEALTH_FREQUENT" then
 		event = "UNIT_HEALTH"
 	end
@@ -76,6 +83,7 @@ local function RegisterNormalEvent(self, event, handler, func, unitOverride)
 
 	self.registeredEvents[event] = self.registeredEvents[event] or {}
 
+	-- Each handler can only register an event once per a frame.
 	if( self.registeredEvents[event][handler] ) then
 		return
 	end
@@ -83,6 +91,7 @@ local function RegisterNormalEvent(self, event, handler, func, unitOverride)
 	self.registeredEvents[event][handler] = func
 end
 
+-- Unregister an event
 local function UnregisterEvent(self, event, handler)
 	if( self.registeredEvents[event] and self.registeredEvents[event][handler] ) then
 		self.registeredEvents[event][handler] = nil
@@ -99,11 +108,13 @@ local function UnregisterEvent(self, event, handler)
 	end
 end
 
+-- Register an event thats only called if it's for the actual unit
 local function RegisterUnitEvent(self, event, handler, func)
 	unitEvents[event] = true
 	RegisterNormalEvent(self, event, handler, func)
 end
 
+-- Register a function to be called in an OnUpdate if it's an invalid unit (targettarget/etc)
 local function RegisterUpdateFunc(self, handler, func)
 	if( not handler[func] ) then
 		error(string.format("Invalid handler/function passed to RegisterUpdateFunc for %s, the function %s does not exist.", self:GetName() or tostring(self), func), 3)
@@ -130,6 +141,7 @@ local function UnregisterUpdateFunc(self, handler, func)
 	end
 end
 
+-- Used when something is disabled, removes all callbacks etc to it
 local function UnregisterAll(self, handler)
 	for i=#(self.fullUpdates), 1, -1 do
 		if( self.fullUpdates[i] == handler ) then
@@ -155,6 +167,7 @@ local function UnregisterAll(self, handler)
 	end
 end
 
+-- Handles setting alphas in a way so combat fader and range checker don't override each other
 local function DisableRangeAlpha(self, toggle)
 	self.disableRangeAlpha = toggle
 
@@ -205,12 +218,15 @@ end
 
 Units.OnEvent = OnEvent
 
+-- Do a full update OnShow, and stop watching for events when it's not visible
 local function OnShowForced(self)
+	-- Reset the event handler
 	self:SetScript("OnEvent", OnEvent)
 	self:FullUpdate()
 end
 
 local function OnShow(self)
+	-- Reset the event handler
 	self:SetScript("OnEvent", OnEvent)
 	Units:CheckUnitStatus(self)
 end
@@ -218,22 +234,28 @@ end
 local function OnHide(self)
 	self:SetScript("OnEvent", nil)
 
+	-- If it's a volatile such as target or focus, next time it's shown it has to do an update
+	-- OR if the unit is still shown, but it's been hidden because our parent (Basically UIParent)
+	-- we want to flag it as having changed so it can be updated
 	if( self.isUnitVolatile or self:IsShown() ) then
 		self.unitGUID = nil
 	end
 end
 
+-- Deal with enabling modules inside a zone
 local function SetVisibility(self)
 	local layoutUpdate
 	local instanceType = select(2, IsInInstance()) or "none"
 	local playerSpec = GetSpecialization()
 	if( instanceType == "scenario" ) then instanceType = "party" end
 
+	-- Selectively disable modules
 	for _, module in pairs(ShadowUF.moduleOrder) do
 		if( module.OnEnable and module.OnDisable and ShadowUF.db.profile.units[self.unitType][module.moduleKey] ) then
 			local key = module.moduleKey
 			local enabled = ShadowUF.db.profile.units[self.unitType][key].enabled
 
+			-- These modules have mini-modules, the entire module should be enabled if at least one is enabled, and disabled if all are disabled
 			if( key == "auras" or key == "indicators" or key == "highlight" ) then
 				enabled = nil
 				for _, option in pairs(ShadowUF.db.profile.units[self.unitType][key]) do
@@ -244,6 +266,7 @@ local function SetVisibility(self)
 				end
 			end
 
+			-- In an actual zone, check to see if we have an override for the zone
 			if( instanceType ~= "none" ) then
 				if( ShadowUF.db.profile.visibility[instanceType][self.unitType .. key] == false ) then
 					enabled = nil
@@ -252,18 +275,22 @@ local function SetVisibility(self)
 				end
 			end
 
+			-- Force disable modules for people who aren't the appropriate class
 			if( module.moduleClass and module.moduleClass ~= playerClass ) then
 				enabled = nil
+			-- Force disable if they aren't the appropriate spec
 			elseif( module.moduleSpec and module.moduleSpec[playerSpec] ~= true ) then
 				enabled = nil
 			end
 
+			-- Restrict by level
 			if( module.moduleLevel and enabled and self.unitType == "player" ) then
 				if( UnitLevel("player") < module.moduleLevel ) then
 					enabled = nil
 				end
 			end
 
+			-- Module isn't enabled all the time, only in this zone so we need to force it to be enabled
 			if( not self.visibility[key] and enabled ) then
 				module:OnEnable(self)
 				layoutUpdate = true
@@ -276,17 +303,20 @@ local function SetVisibility(self)
 		end
 	end
 
+	-- We had a module update, force a full layout update of this frame
 	if( layoutUpdate ) then
 		ShadowUF.Layout:Load(self)
 	end
 end
 
+-- Vehicles do not always return their data right away, a pure OnUpdate check seems to be the most accurate unfortunately
 local function checkVehicleData(self, elapsed)
 	self.timeElapsed = self.timeElapsed + elapsed
 	if( self.timeElapsed >= 0.50 ) then
 		self.timeElapsed = 0
 		self.dataAttempts = self.dataAttempts + 1
 
+		-- Took too long to get vehicle data, or they are no longer in a vehicle
 		if( self.dataAttempts >= 6 or not UnitHasVehicleUI(self.unitOwner) or not UnitHasVehiclePlayerFrameUI(self.unitOwner) ) then
 			self.timeElapsed = nil
 			self.dataAttempts = nil
@@ -296,6 +326,7 @@ local function checkVehicleData(self, elapsed)
 			self.unit = self.unitOwner
 			self:FullUpdate()
 
+		-- Got data, stop checking and do a full frame update
 		elseif( UnitIsConnected(self.unit) or UnitHealthMax(self.unit) > 0 ) then
 			self.timeElapsed = nil
 			self.dataAttempts = nil
@@ -307,9 +338,11 @@ local function checkVehicleData(self, elapsed)
 	end
 end
 
+-- Check if a unit entered a vehicle
 function Units:CheckVehicleStatus(frame, event, unit)
 	if( event and frame.unitOwner ~= unit ) then return end
 
+	-- Not in a vehicle yet, and they entered one that has a UI or they were in a vehicle but the GUID changed (vehicle -> vehicle)
 	if( ( not frame.inVehicle or frame.unitGUID ~= UnitGUID(frame.vehicleUnit) ) and UnitHasVehicleUI(frame.unitOwner) and UnitHasVehiclePlayerFrameUI(frame.unitOwner) and not ShadowUF.db.profile.units[frame.unitType].disableVehicle ) then
 		frame.inVehicle = true
 		frame.unit = frame.vehicleUnit
@@ -323,6 +356,7 @@ function Units:CheckVehicleStatus(frame, event, unit)
 			frame:FullUpdate()
 		end
 
+	-- Was in a vehicle, no longer has a UI
 	elseif( frame.inVehicle and ( not UnitHasVehicleUI(frame.unitOwner) or not UnitHasVehiclePlayerFrameUI(frame.unitOwner) or ShadowUF.db.profile.units[frame.unitType].disableVehicle ) ) then
 		frame.inVehicle = false
 		frame.unit = frame.unitOwner
@@ -331,6 +365,7 @@ function Units:CheckVehicleStatus(frame, event, unit)
 	end
 end
 
+-- Handles checking for GUID changes for doing a full update, this fixes frames sometimes showing the wrong unit when they change
 function Units:CheckUnitStatus(frame)
 	local guid = frame.unit and UnitGUID(frame.unit)
 	if( guid ~= frame.unitGUID ) then
@@ -342,6 +377,8 @@ function Units:CheckUnitStatus(frame)
 	end
 end
 
+
+-- The argument from UNIT_PET is the pets owner, so the player summoning a new pet gets "player", party1 summoning a new pet gets "party1" and so on
 function Units:CheckPetUnitUpdated(frame, event, unit)
 	if( unit == frame.unitRealOwner and UnitExists(frame.unit) ) then
 		frame.unitGUID = UnitGUID(frame.unit)
@@ -349,6 +386,9 @@ function Units:CheckPetUnitUpdated(frame, event, unit)
 	end
 end
 
+-- When raid1, raid2, raid3 are in a group with each other and raid1 or raid2 are in a vehicle and get kicked
+-- OnAttributeChanged won't do anything because the frame is already setup, however, the active unit is non-existant
+-- while the primary unit is. So if we see they're in a vehicle with this case, we force the full update to get the vehicle change
 function Units:CheckGroupedUnitStatus(frame)
 	if( frame.inVehicle and not UnitExists(frame.unit) and UnitExists(frame.unitOwner) ) then
 		frame.inVehicle = false
@@ -361,6 +401,7 @@ function Units:CheckGroupedUnitStatus(frame)
 	end
 end
 
+-- More fun with sorting, due to sorting magic we have to check if we want to create stuff when the frame changes of partys too
 local function createChildUnits(self)
 	if( not self.unitID ) then return end
 
@@ -389,12 +430,21 @@ local function createFakeUnitUpdateTimer(frame)
 	end
 end
 
+-- Attribute set, something changed
+-- unit = Active unitid
+-- unitID = Just the number from the unitid
+-- unitType = Unitid minus numbers in it, used for configuration
+-- unitRealType = The actual unit type, if party is shown in raid this will be "party" while unitType is still "raid"
+-- unitOwner = Always the units owner even when unit changes due to vehicles
+-- vehicleUnit = Unit to use when the unitOwner is in a vehicle
 OnAttributeChanged = function(self, name, unit)
 	if( name ~= "unit" or not unit or unit == self.unitOwner ) then return end
 
+	-- Nullify the previous entry if it had one
 	local configUnit = self.unitUnmapped or unit
 	if( self.configUnit and unitFrames[self.configUnit] == self ) then unitFrames[self.configUnit] = nil end
 
+	-- Setup identification data
 	self.unit = unit
 	self.unitID = tonumber(string.match(unit, "([0-9]+)"))
 	self.unitRealType = string.gsub(unit, "([0-9]+)", "")
@@ -403,6 +453,9 @@ OnAttributeChanged = function(self, name, unit)
 	self.vehicleUnit = self.unitOwner == "player" and "vehicle" or self.unitRealType == "party" and "partypet" .. self.unitID or self.unitRealType == "raid" and "raidpet" .. self.unitID or nil
 	self.inVehicle = nil
 
+	-- Split everything into two maps, this is the simple parentUnit -> frame map
+	-- This is for things like finding a party parent for party target/pet, the main map for doing full updates is
+	-- an indexed frame that is updated once and won't have unit conflicts.
 	if( self.unitRealType == self.unitType ) then
 		unitFrames[configUnit] = self
 	end
@@ -413,8 +466,12 @@ OnAttributeChanged = function(self, name, unit)
 		updateChildUnits(self:GetChildren())
 	end
 
+	-- Create child frames
 	createChildUnits(self)
 
+	-- Unit already exists but unitid changed, update the info we got on them
+	-- Don't need to recheck the unitType and force a full update, because a raid frame can never become
+	-- a party frame, or a player frame and so on
 	if( self.unitInitialized ) then
 		self:ReregisterUnitEvents()
 		self:FullUpdate()
@@ -423,19 +480,23 @@ OnAttributeChanged = function(self, name, unit)
 
 	self.unitInitialized = true
 
+	-- Add to Clique
 	if( not self:GetAttribute("isHeaderDriven") ) then
 		ClickCastFrames = ClickCastFrames or {}
 		ClickCastFrames[self] = true
 	end
 
+	-- Handles switching the internal unit variable to that of their vehicle
 	if( self.unit == "player" or self.unitRealType == "party" or self.unitRealType == "raid" ) then
 		self:RegisterNormalEvent("UNIT_ENTERED_VEHICLE", Units, "CheckVehicleStatus")
 		self:RegisterNormalEvent("UNIT_EXITED_VEHICLE", Units, "CheckVehicleStatus")
 		self:RegisterUpdateFunc(Units, "CheckVehicleStatus")
 	end
 
+	-- Phase change, do a full update on it
 	self:RegisterUnitEvent("UNIT_PHASE", self, "FullUpdate")
 
+	-- Pet changed, going from pet -> vehicle for one
 	if( self.unit == "pet" or self.unitType == "partypet" ) then
 		self.unitRealOwner = self.unit == "pet" and "player" or ShadowUF.partyUnits[self.unitID]
 		self:SetAttribute("unitRealOwner", self.unitRealOwner)
@@ -447,10 +508,12 @@ OnAttributeChanged = function(self, name, unit)
 			self:SetAttribute("disableVehicleSwap", ShadowUF.db.profile.units.party.disableVehicle)
 		end
 
+		-- Logged out in a vehicle
 		if( UnitHasVehicleUI(self.unitRealOwner) and UnitHasVehiclePlayerFrameUI(self.unitRealOwner) ) then
 			self:SetAttribute("unitIsVehicle", true)
 		end
 
+		-- Hide any pet that became a vehicle, we detect this by the owner being untargetable but they have a pet out
 		stateMonitor:WrapScript(self, "OnAttributeChanged", [[
 			if( name == "state-vehicleupdated" ) then
 				self:SetAttribute("unitIsVehicle", UnitHasVehicleUI(self:GetAttribute("unitRealOwner")) and value == "vehicle" and true or false)
@@ -466,42 +529,52 @@ OnAttributeChanged = function(self, name, unit)
 		]])
 		RegisterStateDriver(self, "vehicleupdated", string.format("[target=%s, nohelp, noharm] vehicle; pet", self.unitRealOwner, self.unit))
 
+	-- Automatically do a full update on target change
 	elseif( self.unit == "target" ) then
 		self.isUnitVolatile = true
 		self:RegisterNormalEvent("PLAYER_TARGET_CHANGED", Units, "CheckUnitStatus")
 		self:RegisterUnitEvent("UNIT_TARGETABLE_CHANGED", self, "FullUpdate")
 
+	-- Automatically do a full update on focus change
 	elseif( self.unit == "focus" ) then
 		self.isUnitVolatile = true
 		self:RegisterNormalEvent("PLAYER_FOCUS_CHANGED", Units, "CheckUnitStatus")
 		self:RegisterUnitEvent("UNIT_TARGETABLE_CHANGED", self, "FullUpdate")
 
 	elseif( self.unit == "player" ) then
+		-- this should not get called in combat, but just in case make sure we are not actually in combat
 		if not InCombatLockdown() then
 			self:SetAttribute("toggleForVehicle", true)
 		end
 
+		-- Force a full update when the player is alive to prevent freezes when releasing in a zone that forces a ressurect (naxx/tk/etc)
 		self:RegisterNormalEvent("PLAYER_ALIVE", self, "FullUpdate")
 
+		-- full update when the player targetable changes, ie. during cutscenes or transports
 		self:RegisterUnitEvent("UNIT_TARGETABLE_CHANGED", self, "FullUpdate")
 
+	-- Update boss
 	elseif( self.unitType == "boss" ) then
 		self:RegisterNormalEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT", self, "FullUpdate")
 		self:RegisterUnitEvent("UNIT_TARGETABLE_CHANGED", self, "FullUpdate")
 		self:RegisterUnitEvent("UNIT_NAME_UPDATE", Units, "CheckUnitStatus")
 
+	-- Update arena
 	elseif( self.unitType == "arena" ) then
 		self:RegisterUnitEvent("UNIT_NAME_UPDATE", self, "FullUpdate")
 		self:RegisterUnitEvent("UNIT_CONNECTION", self, "FullUpdate")
 
+	-- Update battleground
 	elseif( self.unitType == "battleground" ) then
 		self:RegisterUnitEvent("UNIT_NAME_UPDATE", Units, "CheckUnitStatus")
 
+	-- Check for a unit guid to do a full update
 	elseif( self.unitRealType == "raid" ) then
 		self:RegisterNormalEvent("GROUP_ROSTER_UPDATE", Units, "CheckGroupedUnitStatus")
 		self:RegisterUnitEvent("UNIT_NAME_UPDATE", Units, "CheckUnitStatus")
 		self:RegisterUnitEvent("UNIT_CONNECTION", self, "FullUpdate")
 
+	-- Party members need to watch for changes
 	elseif( self.unitRealType == "party" ) then
 		self:RegisterNormalEvent("GROUP_ROSTER_UPDATE", Units, "CheckGroupedUnitStatus")
 		self:RegisterNormalEvent("PARTY_MEMBER_ENABLE", Units, "CheckGroupedUnitStatus")
@@ -510,9 +583,12 @@ OnAttributeChanged = function(self, name, unit)
 		self:RegisterUnitEvent("UNIT_OTHER_PARTY_CHANGED", self, "FullUpdate")
 		self:RegisterUnitEvent("UNIT_CONNECTION", self, "FullUpdate")
 
+	-- *target units are not real units, thus they do not receive events and must be polled for data
 	elseif( ShadowUF.fakeUnits[self.unitRealType] ) then
 		createFakeUnitUpdateTimer(self)
 
+		-- Speeds up updating units when their owner changes target, if party1 changes target then party1target is force updated, if target changes target
+		-- then targettarget and targettargettarget are also force updated
 		if( self.unitRealType == "partytarget" ) then
 			self.unitRealOwner = ShadowUF.partyUnits[self.unitID]
 		elseif( self.unitRealType == "partytargettarget" ) then
@@ -566,8 +642,9 @@ local secureInitializeUnit = [[
 	end
 ]]
 
-local unitButtonTemplate = ClickCastHeader and (BackdropTemplateMixin and "ClickCastUnitTemplate,SUF_SecureUnitTemplate,BackdropTemplate" or "ClickCastUnitTemplate,SUF_SecureUnitTemplate") or (BackdropTemplateMixin and "SUF_SecureUnitTemplate,BackdropTemplate" or "SUF_SecureUnitTemplate")
+local unitButtonTemplate = ClickCastHeader and ("ClickCastUnitTemplate,SUF_SecureUnitTemplate,PingableUnitFrameTemplate,BackdropTemplate") or ("SUF_SecureUnitTemplate,PingableUnitFrameTemplate,BackdropTemplate")
 
+-- Header unit initialized
 local function initializeUnit(header, frameName)
 	local frame = _G[frameName]
 
@@ -577,6 +654,7 @@ local function initializeUnit(header, frameName)
 	Units:CreateUnit(frame)
 end
 
+-- Show tooltip
 local function OnEnter(self)
 	if( self.OnEnter ) then
 		self:OnEnter()
@@ -603,6 +681,7 @@ local function SUF_OnLeave(self)
 	end
 end
 
+-- Create the generic things that we want in every secure frame regardless if it's a button or a header
 local function ClassToken(self)
 	return (select(2, UnitClass(self.unit)))
 end
@@ -650,6 +729,7 @@ function Units:CreateUnit(...)
 	frame.OnLeave = SUF_OnLeave
 
 	frame:RegisterForClicks("AnyUp")
+	-- non-header frames don't set those, so we need to do it
 	if( not InCombatLockdown() and not frame:GetAttribute("isHeaderDriven") ) then
 		frame:SetAttribute("*type1", "target")
 		frame:SetAttribute("*type2", "togglemenu")
@@ -658,6 +738,7 @@ function Units:CreateUnit(...)
 	return frame
 end
 
+-- Reload a header completely
 function Units:ReloadHeader(type)
 	if( ShadowUF.db.profile.units[type].frameSplit ) then
 		if( headerFrames.raid ) then
@@ -729,6 +810,7 @@ function Units:SetHeaderAttributes(frame, type)
 	frame:SetAttribute("xMod", xMod)
 	frame:SetAttribute("yMod", yMod)
 
+	-- Split up raid frame groups
 	if( config.frameSplit and type == "raid" ) then
 		local anchorPoint, relativePoint, xModRow, yModRow = ShadowUF.Layout:GetSplitRelativeAnchor(config.attribPoint, config.attribAnchorPoint)
 		local columnPoint, xColMod, yColMod = ShadowUF.Layout:GetRelativeAnchor(config.attribPoint)
@@ -757,6 +839,8 @@ function Units:SetHeaderAttributes(frame, type)
 						local x = config.groupSpacing * xColMod
 						local y = config.groupSpacing * yColMod
 
+						-- When we're anchoring a new column to the bottom of naother one, the height will mess it up
+						-- if what we anchored to isn't full, by anchoring it to the top instead will get a consistent result
 						local point = columnPoint
 						if( point == "BOTTOM" ) then
 							point = config.attribPoint
@@ -772,11 +856,14 @@ function Units:SetHeaderAttributes(frame, type)
 					lastHeader = childHeader
 				end
 
+				-- There appears to be a bug where if you reloadui with a split raid frames the positions get messed up
+				-- if we force a repositioning through startingIndex it's fixed thought.
 				childHeader:SetAttribute("startingIndex", 10000)
 				childHeader:SetAttribute("startingIndex", 1)
 			end
 		end
 
+	-- Normal raid, ma or mt
 	elseif( type == "raidpet" or type == "raid" or type == "mainassist" or type == "maintank" ) then
 		local filter
 		if( config.filters ) then
@@ -812,6 +899,7 @@ function Units:SetHeaderAttributes(frame, type)
 			frame:SetAttribute("groupBy", "GROUP")
 		end
 
+	-- Need to position the fake units
 	elseif( type == "boss" or type == "arena" or type == "battleground" ) then
 		frame:SetAttribute("attribPoint", config.attribPoint)
 		frame:SetAttribute("baseOffset", config.offset)
@@ -819,6 +907,7 @@ function Units:SetHeaderAttributes(frame, type)
 
 		self:PositionHeaderChildren(frame)
 
+	-- Update party frames to not show anyone if they should be in raids
 	elseif( type == "party" ) then
 		frame:SetAttribute("maxColumns", math.ceil((config.showPlayer and 5 or 4) / config.unitsPerColumn))
 		frame:SetAttribute("unitsPerColumn", config.unitsPerColumn)
@@ -841,6 +930,8 @@ function Units:SetHeaderAttributes(frame, type)
 	end
 
 	if( not InCombatLockdown() and headerUnits[type] and frame.shouldReset ) then
+		-- Children no longer have ClearAllPoints() called on them before they are repositioned
+		-- this tries to stop it from bugging out by clearing it then forcing it to reposition everything
 		local name = frame:GetName() .. "UnitButton"
 		local index = 1
 		local child = _G[name .. index]
@@ -851,6 +942,7 @@ function Units:SetHeaderAttributes(frame, type)
 			child = _G[name .. index]
 		end
 
+		-- Hiding and reshowing the header forces an update
 		if( frame:IsShown() ) then
 			frame:Hide()
 			frame:Show()
@@ -860,16 +952,19 @@ function Units:SetHeaderAttributes(frame, type)
 	frame.shouldReset = true
 end
 
+-- Load a single unit such as player, target, pet, etc
 function Units:LoadUnit(unit)
+	-- Already be loaded, just enable
 	if( unitFrames[unit] ) then
 		RegisterUnitWatch(unitFrames[unit], unitFrames[unit].hasStateWatch)
 		return
 	end
 
-	local frame = self:CreateUnit("Button", "SUFUnit" .. unit, petBattleFrame, BackdropTemplateMixin and "SecureUnitButtonTemplate,BackdropTemplate" or "SecureUnitButtonTemplate")
+	local frame = self:CreateUnit("Button", "SUFUnit" .. unit, petBattleFrame, "SecureUnitButtonTemplate,PingableUnitFrameTemplate,BackdropTemplate")
 	frame:SetAttribute("unit", unit)
 	frame.hasStateWatch = unit == "pet"
 
+	-- Annd lets get this going
 	RegisterUnitWatch(frame, frame.hasStateWatch)
 end
 
@@ -928,12 +1023,16 @@ function Units:LoadSplitGroupHeader(type)
 				frame.unitMappedType = type
 				frame.splitParent = type
 				frame.groupID = id
+				--frame:SetBackdrop({bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeSize = 1})
+				--frame:SetBackdropBorderColor(1, 0, 0, 1)
+				--frame:SetBackdropColor(0, 0, 0, 0)
 
 				frame:SetAttribute("style-height", config.height)
 				frame:SetAttribute("style-width", config.width)
 				frame:SetAttribute("style-scale", config.scale)
 
 				if( ClickCastHeader ) then
+					-- the OnLoad adds the functions like SetFrameRef to the header
 					SecureHandler_OnLoad(frame)
 					frame:SetFrameRef("clickcast_header", ClickCastHeader)
 				end
@@ -960,7 +1059,9 @@ function Units:LoadSplitGroupHeader(type)
 	end
 end
 
+-- Load a header unit, party or raid
 function Units:LoadGroupHeader(type)
+	-- Already created, so just reshow and we out
 	if( headerFrames[type] ) then
 		headerFrames[type]:Show()
 
@@ -995,6 +1096,7 @@ function Units:LoadGroupHeader(type)
 	headerFrame.unitType = type
 	headerFrame.unitMappedType = type
 
+	-- For securely managely the display
 	local config = ShadowUF.db.profile.units[type]
 	headerFrame:SetAttribute("style-height", config.height)
 	headerFrame:SetAttribute("style-width", config.width)
@@ -1005,12 +1107,16 @@ function Units:LoadGroupHeader(type)
 	end
 
 	if( ClickCastHeader ) then
+		-- the OnLoad adds the functions like SetFrameRef to the header
 		SecureHandler_OnLoad(headerFrame)
 		headerFrame:SetFrameRef("clickcast_header", ClickCastHeader)
 	end
 
 	ShadowUF.Layout:AnchorFrame(UIParent, headerFrame, ShadowUF.db.profile.positions[type])
 
+	-- We have to do party hiding based off raid as a state driver so that we can smoothly hide the party frames based off of combat and such
+	-- technically this isn't the cleanest solution because party frames will still have unit watches active
+	-- but this isn't as big of a deal, because SUF automatically will unregister the OnEvent for party frames while hidden
 	if( type == "party" ) then
 		stateMonitor.party = CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
 		stateMonitor.party:SetAttribute("partyDisabled", nil)
@@ -1037,6 +1143,7 @@ function Units:LoadGroupHeader(type)
 		headerFrame:Show()
 	end
 
+	-- Any frames that were split out in this group need to be hidden
 	if( headerFrames.raidParent ) then
 		for _, f in pairs(headerFrames) do
 			if( f.splitParent == type ) then
@@ -1046,6 +1153,7 @@ function Units:LoadGroupHeader(type)
 	end
 end
 
+-- Fake headers that are supposed to act like headers to the users, but are really not
 function Units:LoadZoneHeader(type)
 	if( headerFrames[type] ) then
 		headerFrames[type]:Show()
@@ -1080,7 +1188,7 @@ function Units:LoadZoneHeader(type)
 	end
 
 	for id, unit in pairs(ShadowUF[type .. "Units"]) do
-		local frame = self:CreateUnit("Button", "SUFHeader" .. type .. "UnitButton" .. id, headerFrame, BackdropTemplateMixin and "SecureUnitButtonTemplate,BackdropTemplate" or "SecureUnitButtonTemplate")
+		local frame = self:CreateUnit("Button", "SUFHeader" .. type .. "UnitButton" .. id, headerFrame, "SecureUnitButtonTemplate,PingableUnitFrameTemplate,BackdropTemplate")
 		frame.ignoreAnchor = true
 		frame.hasStateWatch = true
 		frame.unitUnmapped = type .. id
@@ -1088,12 +1196,15 @@ function Units:LoadZoneHeader(type)
 		frame:SetAttribute("unitID", id)
 		frame:Hide()
 
+		-- Override with our arena specific concerns
 		frame.UnitClassToken = ArenaClassToken
 		frame:SetScript("OnShow", OnShowForced)
 
 		headerFrame.children[id] = frame
 		headerFrame:SetFrameRef("child" .. id, frame)
 
+		-- Arena frames are only allowed to be shown not hidden from the unit existing, or else when a Rogue
+		-- stealths the frame will hide which looks bad. Instead force it to stay open and it has to be manually hidden when the player leaves an arena.
 		if( type == "arena" ) then
 			stateMonitor:WrapScript(frame, "OnAttributeChanged", [[
 				if( name == "state-unitexists" ) then
@@ -1128,6 +1239,7 @@ function Units:LoadZoneHeader(type)
 		RegisterUnitWatch(frame, frame.hasStateWatch)
 	end
 
+	-- Dynamic height/width adjustment
 	stateMonitor:WrapScript(headerFrame, "OnAttributeChanged", [[
 		if( name ~= "childchanged" ) then return end
 
@@ -1162,6 +1274,7 @@ function Units:LoadZoneHeader(type)
 	end
 end
 
+-- Load a unit that is a child of another unit (party pet/party target)
 function Units:LoadChildUnit(parent, type, id)
 	if( InCombatLockdown() ) then
 		if( not queuedCombat[parent:GetName() .. type] ) then
@@ -1169,6 +1282,8 @@ function Units:LoadChildUnit(parent, type, id)
 		end
 		return
 	else
+		-- This is a bit confusing to write down, but just in case I forget:
+		-- It's possible theres a bug where you have a frame skip creating it's child because it thinks one was already created, but the one that was created is actually associated to another parent. What would need to be changed is it checks if the frame has the parent set to it and it's the same unit type before returning, not that the units match.
 		for frame in pairs(frameList) do
 			if( frame.unitType == type and frame.parent == parent ) then
 				RegisterUnitWatch(frame, frame.hasStateWatch)
@@ -1188,7 +1303,8 @@ function Units:LoadChildUnit(parent, type, id)
 		suffix = "target"
 	end
 
-	local frame = self:CreateUnit("Button", "SUFChild" .. type .. string.match(parent:GetName(), "(%d+)"), parent, BackdropTemplateMixin and "SecureUnitButtonTemplate,BackdropTemplate" or "SecureUnitButtonTemplate")
+	-- Now we can create the actual frame
+	local frame = self:CreateUnit("Button", "SUFChild" .. type .. string.match(parent:GetName(), "(%d+)"), parent, "SecureUnitButtonTemplate,PingableUnitFrameTemplate,BackdropTemplate")
 	frame.unitType = type
 	frame.parent = parent
 	frame.isChildUnit = true
@@ -1203,6 +1319,7 @@ function Units:LoadChildUnit(parent, type, id)
 	ShadowUF.Layout:AnchorFrame(parent, frame, ShadowUF.db.profile.positions[type])
 end
 
+-- Initialize units
 function Units:InitializeFrame(type)
 	if( type == "raid" and ShadowUF.db.profile.units[type].frameSplit ) then
 		self:LoadSplitGroupHeader(type)
@@ -1221,11 +1338,13 @@ function Units:InitializeFrame(type)
 	end
 end
 
+-- Uninitialize units
 function Units:UninitializeFrame(type)
 	if( type == "party" or type == "raid" ) then
 		self:CheckGroupVisibility()
 	end
 
+	-- Disables showing party in raid automatically if raid frames are disabled
 	if( type == "party" and stateMonitor.party ) then
 		stateMonitor.party:SetAttribute("partyDisabled", true)
 	end
@@ -1235,6 +1354,7 @@ function Units:UninitializeFrame(type)
 		end
 	end
 
+	-- Disable the parent and the children will follow
 	if( ShadowUF.db.profile.units[type].frameSplit ) then
 		for _, headerFrame in pairs(headerFrames) do
 			if( headerFrame.splitParent == type ) then
@@ -1255,6 +1375,7 @@ function Units:UninitializeFrame(type)
 			end
 		end
 	else
+		-- Disable all frames of this type
 		for frame in pairs(frameList) do
 			if( frame.unitType == type ) then
 				UnregisterUnitWatch(frame)
@@ -1265,7 +1386,9 @@ function Units:UninitializeFrame(type)
 	end
 end
 
+-- Profile changed, reload units
 function Units:ProfileChanged()
+	-- Reset the anchors for all frames to prevent X is dependant on Y
 	for frame in pairs(frameList) do
 		if( frame.unit ) then
 			frame:ClearAllPoints()
@@ -1274,6 +1397,7 @@ function Units:ProfileChanged()
 
 	for frame in pairs(frameList) do
 		if( frame.unit and ShadowUF.db.profile.units[frame.unitType].enabled ) then
+			-- Force all enabled modules to disable
 			for key, module in pairs(ShadowUF.modules) do
 				if( frame[key] and frame.visibility[key] ) then
 					frame.visibility[key] = nil
@@ -1281,6 +1405,7 @@ function Units:ProfileChanged()
 				end
 			end
 
+			-- Now enable whatever we need to
 			frame:SetVisibility()
 			ShadowUF.Layout:Load(frame)
 			frame:FullUpdate()
@@ -1294,6 +1419,7 @@ function Units:ProfileChanged()
 	end
 end
 
+-- Small helper function for creating bars with
 function Units:CreateBar(parent)
 	local bar = CreateFrame("StatusBar", nil, parent)
 	bar:SetFrameLevel(parent.topFrameLevel or 5)
@@ -1308,6 +1434,7 @@ function Units:CreateBar(parent)
 	return bar
 end
 
+-- Handle showing for the arena prep frames
 function Units:InitializeArena()
 	if( not headerFrames.arena or InCombatLockdown() ) then return end
 
@@ -1322,6 +1449,7 @@ function Units:InitializeArena()
 	end
 end
 
+-- Deal with zone changes for enabling modules
 local instanceType, queueZoneCheck
 function Units:CheckPlayerZone(force)
 	if( InCombatLockdown() ) then
@@ -1329,6 +1457,7 @@ function Units:CheckPlayerZone(force)
 		return
 	end
 
+	-- CanHearthAndResurrectFromArea() returns true for world pvp areas, according to BattlefieldFrame.lua
 	local instance = CanHearthAndResurrectFromArea() and "pvp" or select(2, IsInInstance()) or "none"
 	if( instance == "scenario" ) then instance = "party" end
 
@@ -1340,6 +1469,7 @@ function Units:CheckPlayerZone(force)
 		if( frame.unit and ShadowUF.db.profile.units[frame.unitType].enabled ) then
 			frame:SetVisibility()
 
+			-- Auras are enabled so will need to check if the filter has to change
 			if( frame.visibility.auras ) then
 				ShadowUF.modules.auras:UpdateFilter(frame)
 			end
@@ -1351,6 +1481,7 @@ function Units:CheckPlayerZone(force)
 	end
 end
 
+-- Handle figuring out what auras players can cure
 local curableSpells = {
 	["DRUID"] = {[88423] = {"Magic", "Curse", "Poison"}, [2782] = {"Curse", "Poison"}},
 	["PRIEST"] = {[527] = {"Magic", "Disease"}, [32375] = {"Magic"}, [213634] = {"Disease"}},
@@ -1387,6 +1518,9 @@ centralFrame:RegisterEvent("CINEMATIC_STOP")
 centralFrame:RegisterEvent("ARENA_PREP_OPPONENT_SPECIALIZATIONS")
 centralFrame:RegisterEvent("ARENA_OPPONENT_UPDATE")
 centralFrame:SetScript("OnEvent", function(self, event, unit)
+	-- Check if the player changed zone types and we need to change module status, while they are dead
+	-- we won't change their zone type as releasing from an instance will change the zone type without them
+	-- really having left the zone
 	if( event == "ZONE_CHANGED_NEW_AREA" ) then
 		if( UnitIsDeadOrGhost("player") ) then
 			self:RegisterEvent("PLAYER_UNGHOST")
@@ -1395,18 +1529,22 @@ centralFrame:SetScript("OnEvent", function(self, event, unit)
 			Units:CheckPlayerZone()
 		end
 
+	-- Force update frames
 	elseif( event == "ARENA_PREP_OPPONENT_SPECIALIZATIONS" or event == "ARENA_OPPONENT_UPDATE" ) then
 		Units:InitializeArena()
 
+	-- They're alive again so they "officially" changed zone types now
 	elseif( event == "PLAYER_UNGHOST" ) then
 		Units:CheckPlayerZone()
 
+	-- Monitor level up
 	elseif( event == "PLAYER_LEVEL_UP" or event == "CINEMATIC_STOP" ) then
 		if( unitFrames.player ) then
 			unitFrames.player:SetVisibility()
 			unitFrames.player:FullUpdate()
 		end
 
+	-- Monitor talent changes for curable changes
 	elseif( event == "PLAYER_SPECIALIZATION_CHANGED" or event == "UNIT_PET" or event == "SPELLS_CHANGED") then
 		checkCurableSpells()
 
@@ -1428,7 +1566,9 @@ centralFrame:SetScript("OnEvent", function(self, event, unit)
 			self:RegisterUnitEvent("UNIT_PET", "player", nil)
 		end
 
+	-- This is slightly hackish, but it suits the purpose just fine for somthing thats rarely called.
 	elseif( event == "PLAYER_REGEN_ENABLED" ) then
+		-- Now do all of the creation for child wrapping
 		for _, queue in pairs(queuedCombat) do
 			Units:LoadChildUnit(queue.parent, queue.type, queue.id)
 		end

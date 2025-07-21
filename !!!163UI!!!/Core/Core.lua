@@ -812,7 +812,7 @@ U1STAFFDY={
     ["魔兽小恶龙-伊森利恩"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽小恶龙|r|c00fffc01★|r",
     ["老张头子-白银之手"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老张头子（魔兽世界）|r|c00fffc01★|r", ["老张头来了-白银之手"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老张头子（魔兽世界）|r|c00fffc01★|r",
     ["穆禹千骑、-凤凰之神"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9熊小仙|r|c00fffc01★|r",
-    ["圣光丶血蹄-闪电之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|c00fffc01★|r", ["鲨鱼丶辣椒-闪电之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|c00fffc01★|r",
+    ["圣光丶血蹄-闪电之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|c00fffc01★|r", ["鲨鱼丶辣椒-闪电之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|c00fffc01★|r", ["牛牛向前冲-闪电之刃"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|c00fffc01★|r",
     ["凹凸丶-无尽之海"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9凹凸丶|r|c00fffc01★|r",
     ["晴天丶飞雪-诺莫瑞根"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9晴天飞雪（魔兽世界）|r|c00fffc01★|r",
     ["抖音老妖魔獣-罗宁"]="|c00fffc01★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老妖魔兽|r|c00fffc01★|r",

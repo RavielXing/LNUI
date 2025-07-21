@@ -52,7 +52,7 @@ function DataBroker:OnInitialize()
 
     local BrokerPanel = LibStub('LibWindow-1.1'):Embed(CreateFrame('Button', nil, UIParent, 'BackdropTemplate'))
     do
-        BrokerPanel:SetSize(160, 26)
+        BrokerPanel:SetSize(150, 26)--lnui
         BrokerPanel:SetToplevel(true)
         BrokerPanel:SetFrameStrata('HIGH')
         BrokerPanel:SetClampedToScreen(true)
@@ -89,7 +89,7 @@ function DataBroker:OnInitialize()
 
     local BrokerText = BrokerPanel:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     do
-        BrokerText:SetPoint('CENTER', 10, 0)
+        BrokerText:SetPoint('CENTER', 0, 0)--lnui
         BrokerText:SetText(BrokerObject.text)
     end
 

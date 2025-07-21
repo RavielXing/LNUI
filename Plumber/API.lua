@@ -3465,7 +3465,7 @@ end
 
 do  -- Macro Util
     local WoWAPI = {
-        IsSpellKnown = IsSpellKnownOrOverridesKnown or IsSpellKnown,
+        IsSpellKnown = C_SpellBook.IsSpellKnown or IsSpellKnownOrOverridesKnown or IsSpellKnown,
         IsPlayerSpell = IsPlayerSpell,
         PlayerHasToy = PlayerHasToy or Nop,
         GetItemCount = C_Item.GetItemCount,
@@ -3626,6 +3626,42 @@ do  --FrameUtil
     function API.UnregisterFrameForEvents(frame, events)
         for i, event in ipairs(events) do
             frame:UnregisterEvent(event);
+        end
+    end
+end
+
+do  --Locale-dependent API
+    local locale = GetLocale();
+    if locale == "ruRU" then
+        function API.GetItemCountFromText(text)
+            --"r%s*[xх](%d+)" doesn't work
+            local count = match(text, "r%s*x(%d+)");
+            if not count then
+                count = match(text, "r%s*х(%d+)");
+            end
+            if count then
+                return tonumber(count)
+            else
+                return 1
+            end
+        end
+    elseif locale == "zhCN" or locale == "zhTW" then
+        function API.GetItemCountFromText(text)
+            local count = match(text, "r%s*x(%d+)");
+            if count then
+                return tonumber(count)
+            else
+                return 1
+            end
+        end
+    else
+        function API.GetItemCountFromText(text)
+            local count = match(text, "|r%s*x(%d+)");
+            if count then
+                return tonumber(count)
+            else
+                return 1
+            end
         end
     end
 end
