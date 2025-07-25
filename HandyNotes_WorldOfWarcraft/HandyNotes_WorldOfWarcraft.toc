@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: 630785
 ## DefaultState: Disabled
-## Version: 119
+## Version: 120
 ## Notes: World of Warcraft Original Zone Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

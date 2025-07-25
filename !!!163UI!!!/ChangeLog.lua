@@ -8,6 +8,19 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年7月25日更新内容][343版]：|r
+1.背包增强插件(Baganator)升级到708
+2.DBM五人副本模块(DBM-Dungeons)升级到203
+3.团队报警(DBM-Core)升级到11.2.4
+4.一键驱散(Decursive)升级到2.7.29
+5.伤害统计(Details)升级到20250723.13629.165
+6.地图标记(HandyNotes)各模块升级到120
+7.技能栏保存(Myslot)升级到5.23.2
+8.便捷小工具插件(Plumber)升级到1.7.2
+9.缓解卡动作条(TalentTreeTweaks)升级到1.12.45
+10.传送菜单(TeleportMenu)升级到11.0
+11.WA(WeakAuras)升级到5.20.0
+
 |cff19CCF9[2025年7月20日更新内容][342版]：|r
 1.任务指示线(WaypointUI)升级到0.0.1 (RC 2.5)
 2.SUF头像增强(ShadowedUnitFrames)升级到3.5.7

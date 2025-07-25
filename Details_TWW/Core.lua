@@ -2,7 +2,7 @@ local TWW = LibStub('AceAddon-3.0'):NewAddon('Details_TWW', 'AceConsole-3.0')
 local LocDetails = _G.LibStub("AceLocale-3.0"):GetLocale("Details")
 local LSM = LibStub('LibSharedMedia-3.0')
 
-local skinName = '|cff8080ffThe War Within|r'
+local skinName = '|cff8080ff地心之戰|r'
 
 local name, realm = UnitName('player')
 local debugMode = (name == 'Zimtdev') or (name == 'Zimtdevtwo') or (name == 'Botlike')
@@ -162,7 +162,7 @@ local skinTable = {
             ["textL_outline"] = false,
             ["textL_enable_custom_text"] = false, --
             ["textL_custom_text"] = "{data1}. {data3}{data2}", --
-            ["textL_class_colors"] = false,
+            ["textL_class_colors"] = true, -- 更改預設值
             --
             ["textR_outline"] = false, --
             ["textR_bracket"] = "(",
@@ -199,7 +199,7 @@ local skinTable = {
 
             ["fixed_texture_background_color"] = {1, 1, 1, 1}, --
             ["font_face"] = "Friz Quadrata TT", --
-            ["font_size"] = 11, --
+            ["font_size"] = 14, -- 更改預設值
             ["textL_offset"] = 0, --
             ["text_yoffset"] = 7, --
             ["texture_class_colors"] = true,

@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: 2065570
 ## DefaultState: Disabled
-## Version: 119
+## Version: 120
 ## Notes: Battle for Azeroth Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## X-Flavor: retail
 ## X-Expansion: TWW
-## Version: 1.7.1
+## Version: 1.7.2
 ## Notes: Provides a variety of quality-of-life features.|nMore details in the AddOn Settings.
 ## Notes-zhCN: 提供多种便捷功能。|n请前往插件设置来查看更多信息。
 ## Author: Peterodox
@@ -48,6 +48,7 @@ Modules\BlizzFix_EventToast.lua
 Modules\TalkingHead.lua
 Modules\AzerothianArchives.lua
 Modules\MerchantPrice.lua
+Modules\BossBanner.lua
 
 #TWW
 Modules\DelvesScenario.lua

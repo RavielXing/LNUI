@@ -12,6 +12,9 @@ local L = setmetatable({}, {
 
 MySlot.L = L
 
+--
+-- Use http://www.wowace.com/addons/myslot/localization/ to translate thanks
+-- 
 local locale = GetLocale()
 
 if locale == 'enUs' then
@@ -101,9 +104,9 @@ L["Key Binding"] = "按键绑定"
 L["Macro %s was ignored, check if there is enough space to create"] = "宏 %s 被忽略，请检查是否有足够空间创建"
 L["Main Action Bar Page"] = "主动作条页面"
 L["Minimap Icon"] = "小地图图标"
-L["Myslot"] = "我的配置"
+L["Myslot"] = "Myslot"
 L["Name of exported text"] = "导出文本的名称"
-L["Open Myslot"] = "打开我的配置"
+L["Open Myslot"] = "打开Myslot"
 L["Please type %s to confirm"] = "请输入 %s 以确认"
 L["Remove all Key Bindings"] = "移除所有按键绑定"
 L["Remove all Macros"] = "移除所有宏"

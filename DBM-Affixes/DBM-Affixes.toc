@@ -4,6 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-副本詞綴
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Dependencies: DBM-Core
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1

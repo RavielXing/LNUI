@@ -30,9 +30,10 @@
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
 ## X-Wago-ID: xZKxZENk
-## Version: r202
-localization.cn.lua
+## Version: r203
+
 localization.en.lua
+localization.cn.lua
 localization.tw.lua
 Hellfire_Ramp\Gargolmar.lua
 Hellfire_Ramp\Omor.lua

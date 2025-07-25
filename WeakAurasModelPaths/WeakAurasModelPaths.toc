@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, WeakAuras, WeakAurasOptions
 ## Author: The WeakAuras Team
-## Version: 5.19.12
+## Version: 5.20.0
 ## Notes: Model paths for WeakAuras
 ## Notes-esES: Las rutas de modelos para WeakAuras
 ## Notes-esMX: Las rutas de modelos para WeakAuras
