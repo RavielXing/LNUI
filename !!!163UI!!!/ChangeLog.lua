@@ -8,12 +8,30 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年7月25日更新内容][343版]：|r
-1.背包增强插件(Baganator)升级到708
+|cff19CCF9[2025年7月30日更新内容][344版]：|r
+|cffAAD3721.AbyTeamStats(团员信息统计)：新增“坚韧钥匙”界面，
+修复“广播信息”通报功能、优化“千钧一发”等界面显示，
+预加S3赛季（感谢 电视卫视 ）|r
+2.任务指示线(WaypointUI)升级到0.0.1
+3.直观客人订单列表(PatronOffers)升级到1.2c
+4.大米计时增强(AngryKeystones)升级到0.32.9
+5.装备装等观察(ItemInfoOverlay)升级到2.3.19
+6.老农小功能集(LNui)：预加S3赛季数据
+7.地图全笔记(HandyNotes_MapNotes)升级到3.0.0
+8.伤害统计(Details)升级到20250727.13642.165
+9.缓解卡动作条(TalentTreeTweaks)升级到1.12.48
+10.背包物品同步(Syndicator)升级到220
+11.稀有精英探测(RareScanner)升级到11.1.7.8
+12.背包增强插件(Baganator)升级到709
+13.拍卖小助手(Auctionator)升级到285
+14.团长工具(MRT)升级到5195
+
+|cff19CCF9[2025年7月24日更新内容][343版]：|r
+1.背包增强插件(Baganator)升级到707
 2.DBM五人副本模块(DBM-Dungeons)升级到203
 3.团队报警(DBM-Core)升级到11.2.4
 4.一键驱散(Decursive)升级到2.7.29
-5.伤害统计(Details)升级到20250723.13629.165
+5.伤害统计(Details)升级到20250722.13628.165
 6.地图标记(HandyNotes)各模块升级到120
 7.技能栏保存(Myslot)升级到5.23.2
 8.便捷小工具插件(Plumber)升级到1.7.2

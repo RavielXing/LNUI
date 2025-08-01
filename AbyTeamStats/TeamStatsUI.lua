@@ -2,7 +2,7 @@ local _, TS = ...
 local L = TS.L
 TS.FRAME_NAME = "TeamStatsFrame"
 TS.Frame = function() return _G[TS.FRAME_NAME] end
-TS.ui_names = {} --当前列表里的玩家名称,排序数组
+TS.ui_names = {}
 
 local MIN_WIDTH = 400
 
@@ -16,13 +16,12 @@ f.PortraitContainer.portrait:SetTexture("Interface\\FriendsFrame\\FriendsFrameSc
 f.TitleContainer.TitleText:SetText(L["TitleText"])
 
 TS.DEFAULT_COL_WIDTH = 48
-TS.INNER_OFFSETY = -48 --滚动部分相对顶端的距离
-TS.INSET_BORDER = {4,3,4,3} --边框是左上4 右下3，scrollbar是16，scroll偏3
+TS.INNER_OFFSETY = -48
+TS.INSET_BORDER = {4,3,4,3}
 TS.COLUMN_BUTTON_HEIGHT = 20
 
-WW(f.Inset):TL(4, TS.INNER_OFFSETY):un() --inset是左上4,-60 右下-6，26
+WW(f.Inset):TL(4, TS.INNER_OFFSETY):un()
 
---状态文字,实现简单的...动画 todo: called by non UI.
 local animateText = {
     [L["StatusGetting"]] = {},
     [L["StatusCannotGet"]] = {},
@@ -43,54 +42,58 @@ function TS:SetStatusText(text)
     f.status:SetText(text);
 end
 
----选择副本的时候，显示正确的标题和需要的次数文本
 function TS.SetTab(index)
     CoreUIKeepCorner(f, "TOPLEFT")
     f.tabIdx = index
 
     local tab = TS.TABS[index]
+    local ids, names, tips, widths = tab.specialIDs or tab.ids, tab.names, tab.tips, tab.widths
+    if tab.dynamic_columns then
+        if tab.tab == "千钧一发" then
+            ids, names, tips, widths = TS.GetDynamicColumnsForCuttingEdge()
+        elseif tab.tab == "坚韧钥石" then
+            ids, names, tips, widths = TS.GetDynamicColumnsForKeystone()
+        end
+    end
 
-    -- copy from create header
     local TAB_OFFSET = -1
     local left = 2
     local header_id = 0
     for i, col in ipairs(TS.cols) do
-        local hide = index ~= 1 and col.onlyTab1 --需要隐藏，且header不记录col宽度
+        local hide = index ~= 1 and col.onlyTab1
         if col.header then
             header_id = header_id + 1
             local btn = f.headers[header_id]
-            if hide or header_id > tab.numCols + TS.NUM_FIX_HEADERS then
+            if hide or header_id > #ids + TS.NUM_FIX_HEADERS then
                 btn:Hide()
             else
                 if header_id > TS.NUM_FIX_HEADERS then
                     local colIdx = header_id - TS.NUM_FIX_HEADERS
-                    btn.ids = (tab.specialIDs or tab.ids)[colIdx]
+                    btn.ids = ids[colIdx]
                     btn:Show()
-                    btn:SetText(tab.names[colIdx])
-                    btn.tooltipTitle = tab.names[colIdx]
-                    btn.tooltipText = tab.tips[colIdx] or
+                    btn:SetText(names[colIdx])
+                    btn.tooltipTitle = names[colIdx]
+                    btn.tooltipText = tips[colIdx] or
                             type(btn.ids)=="table" and type(btn.ids[1])=="table" and "史诗副本击杀进度格式为 当前角色进度(战网账号进度)。\n例如: 5(8)/10 表示此角色击杀过5个M首领，但他的战网有8个M首领的成就。"
                             or "显示成就达成的天数,或者副本的进度和总击杀次数"
 
-                    col.width = tab.widths and tab.widths[colIdx] or TS.DEFAULT_COL_WIDTH
+                    col.width = widths and widths[colIdx] or TS.DEFAULT_COL_WIDTH
                 else
                     btn:Show()
                     if type(col.header)=="string" then
-                        btn:SetText(col.header) --是字符串则设置上不动了
+                        btn:SetText(col.header)
                     elseif type(col.header)=="function" then
                         col.header(btn, col)
                     end
                 end
 
-                 --一个表头可以跨多个元素, 要计算其宽度
                 local width = 0
                 for j=1,col.headerSpan or 1 do
                     local includeCol = TS.cols[i+j-1]
                     width = width + includeCol.width + includeCol.offset[1]
                 end
-                --todo: 这里需要考虑最左侧没有的情况
                 WW(btn):BL("$parentInset","TL", left, 1-22):un()
-                btn.width = width - TAB_OFFSET --跨多个表头只减去一次
+                btn.width = width - TAB_OFFSET
                 btn:SetWidth(btn.width)
             end
         end
@@ -108,33 +111,31 @@ function TS.SetTab(index)
             if index ~= 1 and col.onlyTab1 then
                 btn.widgets[j]:Hide()
                 onlyTab1 = onlyTab1 + 1
-            elseif j > TS.NUM_FIX_COLUMNS + tab.numCols then
+            elseif j > TS.NUM_FIX_COLUMNS + #ids then
                 btn.widgets[j]:Hide()
                 btn.widgets[j].ids = nil
             elseif j > TS.NUM_FIX_COLUMNS then
-                -- 只有扩展字段需要重新布局
                 left = left + col.offset[1]
-                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2])
+                btn.widgets[j]:SetPoint("LEFT", btn, "LEFT", left, col.offset[2]) --注意引号
                 left = left + col.width
                 btn.widgets[j].right = left
                 btn.widgets[j]:SetWidth(col.width + 1)
-
                 btn.widgets[j]:Show()
                 minWidth = btn.widgets[j].right
-                btn.widgets[j].ids = (tab.specialIDs or tab.ids)[j-TS.NUM_FIX_COLUMNS]
-            else -- fix columns
+                btn.widgets[j].ids = ids[j-TS.NUM_FIX_COLUMNS]
+            else
                 btn.widgets[j]:Show()
                 left = left + col.offset[1] + col.width
             end
         end
     end
-    minWidth = minWidth and minWidth + 35
+    minWidth = minWidth and minWidth + 35 or MIN_WIDTH
     local _, minH, _, maxH = f:GetResizeBounds()
     f:SetResizeBounds(max(minWidth, MIN_WIDTH), minH, max(minWidth, MIN_WIDTH), maxH)
     f:SetWidth(max(minWidth, MIN_WIDTH))
     f:GetScript("OnSizeChanged")(f)
     f.scroll.update()
-    RunOnNextFrame(function() f.scroll.scrollChild:SetWidth(f.scroll:GetWidth()) end) --Point似乎是下一帧才更新的
+    RunOnNextFrame(function() f.scroll.scrollChild:SetWidth(f.scroll:GetWidth()) end)
 end
 
 function TeamStatsUI_GetAchievementOrStaticText(player, ids)
@@ -142,7 +143,6 @@ function TeamStatsUI_GetAchievementOrStaticText(player, ids)
     if not ids then return "" end
     if type(ids) == "table" then
         if type(ids[1]) == "table" then
-            --一个副本难度的boss列表是 {boss1角色统计,-boss1账号成就},{boss1角色统计,-boss1账号成就}
             TS.tmptbl = TS.tmptbl or {}
             local progress = wipe(TS.tmptbl)
             local total = 0
@@ -154,7 +154,6 @@ function TeamStatsUI_GetAchievementOrStaticText(player, ids)
                     if id > 0 then total = total + down end
                 end
             end
-            --如果全都相等，则1/10, 否则显示 1(2)/10
             for i=2, #ids[1] do
                 if progress[i] ~= progress[1] then
                     for j=2, #ids[1] do progress[j] = "(" .. progress[j] .. ")" end
@@ -162,7 +161,6 @@ function TeamStatsUI_GetAchievementOrStaticText(player, ids)
                 end
             end
             return progress[1], #ids, total
-
         else
             local total, progress = 0, 0
             for _, id in ipairs(ids) do
@@ -298,11 +296,8 @@ function TS.CreateButtons(f)
     btnPrev:SetScript('OnClick', on_click)
 end
 
---[[------------------------------------------------------------
-创建滚动区域
----------------------------------------------------------------]]
 function TS.CreateScroll(f)
-    local BUTTON_HEIGHT = 24 --滚动行的高度
+    local BUTTON_HEIGHT = 24
     local SCROLLBAR_WIDTH = 16
     local SCROLLBAR_OFFX = 3
 
@@ -321,7 +316,6 @@ function TS.CreateScroll(f)
         for idx, col in ipairs(TS.cols) do
             left = left + col.offset[1]
             local widget = col:create(button, idx)
-            --第一个的offset是相对边框左边的
             widget:LEFT(button, left, col.offset[2])
             left = left + col.width
             widget.right = left
@@ -336,7 +330,6 @@ function TS.CreateScroll(f)
     end
 
     scroll.updateFunc = function(self, btn, id)
-        --print("updateFunc")
         btn.player = TS.db.players[TS.ui_names[id]]
         btn.player_name = TS.ui_names[id]
         for j=1, #TS.cols do

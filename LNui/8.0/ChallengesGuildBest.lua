@@ -91,8 +91,8 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end)
 
     --levels          1    2    3    4    5    6    7    8    9   10   11
-    local drops  = { nil,  639, 639, 642, 645, 649, 649, 652, 652, 655, 655,}
-    local levels = { nil,  649, 649, 652, 652, 655, 658, 658, 658, 662, 662,}
+    local drops  = { nil,  684, 684, 688, 691, 694, 694, 697, 697, 701, 701,}
+    local levels = { nil,  694, 694, 697, 697, 701, 704, 704, 704, 707, 707,}
     local function getline(i, curr)
         if not levels[i] then return "" end
         local line = "% 2d层 |T130758:10:10:0:0:32:32:10:22:10:22|t %s |T130758:10:10:0:0:32:32:10:22:10:22|t %s"
@@ -107,7 +107,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         if GameTooltip:IsVisible() then
             --GameTooltip:AddLine(" ") GameTooltip:AddLine("温馨提示：3月3日第3赛季第1周，大秘掉落最高255。3月10日开的低保，是根据该周打的层数按以下表格计算：", nil, nil, nil, 1)
             GameTooltip:AddLine(" ")
-            local header = "|CFFFFD100层数     掉落    周箱|r"
+            local header = "|CFFFFD100层数     掉落    低保|r"
             GameTooltip:AddDoubleLine(header, header, 1, 1, 1, 1, 1, 1)
             local start = 2
             for i = start, start + 4 do  --lnui，原来9
@@ -249,24 +249,36 @@ end)
 ---------------------------------------------------------------]]
 CoreDependCall("Blizzard_ChallengesUI", function()
     local SHORT_NAMES = {
+        [499] = "|CFFFFD100圣焰|r",
+        [525] = "|CFFFFD100水闸|r",
+        [378] = "|CFFFFD100赎罪|r",
+        [391] = "|CFFFFD100天街|r",
+        [392] = "|CFFFFD100宏图|r",
+        [503] = "|CFFFFD100回响|r",
+        [505] = "|CFFFFD100破晨|r",
+        [542] = "|CFFFFD100生态|r",
         [504] = "|CFFFFD100暗焰|r",
         [506] = "|CFFFFD100酒庄|r",
-        [499] = "|CFFFFD100圣焰|r",
         [500] = "|CFFFFD100驭雷|r",
         [370] = "|CFFFFD100车间|r",
         [247] = "|CFFFFD100暴富|r",
-        [525] = "|CFFFFD100水闸|r",
         [382] = "|CFFFFD100剧场|r",
     }
     local PORTAL_SPELLS = {
-        [504] = 445441, -- 暗焰裂口	
-        [506] = 445440, -- 燧酿酒庄	
-        [499] = 445444, -- 圣焰隐修院	
-        [500] = 445443, -- 驭雷栖巢	
+        [499] = 445444, -- 圣焰隐修院
+        [525] = 1216786, -- 水闸行动
+        [378] = 354465, -- 赎罪大厅
+        [391] = 367416, -- 琳彩天街
+        [392] = 367416, -- 索莉亚宏图
+        [503] = 445417, -- 回响之城
+        [505] = 445414, -- 破晨号
+        [542] = 1237215, -- 生态圆顶
+        [504] = 445441, -- 暗焰裂口
+        [506] = 445440, -- 燧酿酒庄
+        [500] = 445443, -- 驭雷栖巢
         [370] = 373274, -- 麦卡贡行动 - 车间
-        [247] = 467553,467555, -- 暴富矿区！！	
-        [525] = 1216786, -- 水闸行动	
-        [382] = 354467, -- 伤逝剧场	
+        [247] = 467553,467555, -- 暴富矿区！！
+        [382] = 354467, -- 伤逝剧场
     }
     local LEVEL_COLORS = { --系统 C_ChallengeMode.GetKeystoneLevelRarityColor 15以上就是橙色了
         [0] = "ffffff",

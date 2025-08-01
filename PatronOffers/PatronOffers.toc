@@ -7,14 +7,15 @@
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## DefaultState: Disabled
 ## Author: foxlit
-## Version: 1.2a
+## Version: 1.2c
 ## Notes: Improved listing of Patron (NPC) crafting orders.
+## Notes-ruRU: Улучшенный список заказов на создание предметов у NPC.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表
+## Notes-zhTW: 改進委託人（NPC）訂單列表。
 ## X-Website: https://www.townlong-yak.com/addons/poff
 ## License: All rights reserved. Do not redistribute, in whole or in part, without explicit prior permission from the author.
 ## LoadOnDemand: 1
 ## LoadWith: Blizzard_Professions
-
 Libs/Evie.lua
 Libs/NotGameTooltip.lua
 Libs/exui/exui.lua

@@ -1,13 +1,119 @@
 local _, TS = ...
 local L = TS.L
 
---[[------------------------------------------------------------
-创建列及标题按钮
----------------------------------------------------------------]]
+function TS.GetDynamicColumnsForCuttingEdge()
+    local tab = TS.TABS[TS.Frame().tabIdx]
+    if not tab.dynamic_columns then return tab.ids, tab.names, tab.tips, tab.widths end
+
+    local dynamic_ids = {}
+    local dynamic_names = {}
+    local dynamic_tips = {}
+    local dynamic_widths = {}
+    local completed_columns = {}
+
+    if not TS.ui_names or not TS.db.players then
+        return tab.ids, tab.names, tab.tips, tab.widths
+    end
+
+    for _, name in ipairs(TS.ui_names) do
+        local player = TS.db.players[name]
+        if player and player.stats then
+            for i, idData in ipairs(tab.ids) do
+                local completed = false
+                if type(idData) == "table" then
+                    for _, id in ipairs(idData) do
+                        local statId = TS.mirror[id]
+                        if statId and player.stats[statId] and player.stats[statId] > 0 then
+                            completed = true
+                            break
+                        end
+                    end
+                else
+                    local statId = TS.mirror[idData]
+                    if statId and player.stats[statId] and player.stats[statId] > 0 then
+                        completed = true
+                    end
+                end
+                if completed then
+                    completed_columns[i] = true
+                end
+            end
+        end
+    end
+
+    for i, idData in ipairs(tab.ids) do
+        if completed_columns[i] then
+            table.insert(dynamic_ids, idData)
+            table.insert(dynamic_names, tab.names[i])
+            table.insert(dynamic_tips, tab.tips[i])
+            table.insert(dynamic_widths, tab.widths[i])
+        end
+    end
+
+    if #dynamic_ids == 0 then
+        table.insert(dynamic_ids, tab.ids[1])
+        table.insert(dynamic_names, tab.names[1])
+        table.insert(dynamic_tips, tab.tips[1])
+        table.insert(dynamic_widths, tab.widths[1])
+    end
+
+    return dynamic_ids, dynamic_names, dynamic_tips, dynamic_widths
+end
+
+function TS.GetDynamicColumnsForKeystone()
+    local tab = TS.TABS[TS.Frame().tabIdx]
+    if not tab.dynamic_columns then return tab.ids, tab.names, tab.tips, tab.widths end
+
+    local dynamic_ids = {}
+    local dynamic_names = {}
+    local dynamic_tips = {}
+    local dynamic_widths = {}
+    local completed_columns = {}
+
+    if not TS.ui_names or not TS.db.players then
+        return tab.ids, tab.names, tab.tips, tab.widths
+    end
+
+    for _, name in ipairs(TS.ui_names) do
+        local player = TS.db.players[name]
+        if player and player.stats then
+            for i, idData in ipairs(tab.ids) do
+                local completed = false
+                if idData ~= 0 then
+                    local statId = TS.mirror[idData]
+                    if statId and player.stats[statId] and player.stats[statId] > 0 then
+                        completed = true
+                    end
+                end
+                if completed then
+                    completed_columns[i] = true
+                end
+            end
+        end
+    end
+
+    for i, idData in ipairs(tab.ids) do
+        if completed_columns[i] or idData == 0 then
+            table.insert(dynamic_ids, idData)
+            table.insert(dynamic_names, tab.names[i])
+            table.insert(dynamic_tips, tab.tips[i])
+            table.insert(dynamic_widths, tab.widths[i])
+        end
+    end
+
+    if #dynamic_ids == 0 then
+        table.insert(dynamic_ids, tab.ids[1])
+        table.insert(dynamic_names, tab.names[1])
+        table.insert(dynamic_tips, tab.tips[1])
+        table.insert(dynamic_widths, tab.widths[1])
+    end
+
+    return dynamic_ids, dynamic_names, dynamic_tips, dynamic_widths
+end
+
 local ExtraColumnCreator = function(col, btn, idx)
     local text = btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetWordWrap(false):Size(col.width + 1, 28)
     text:SetFontHeight(14)
-    --btn:CreateTexture():SetTexture(1,1,1,0.5):TL(text):BR(text)
     return text
 end
 
@@ -15,7 +121,22 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
     local tab = TS.TABS[TS.Frame().tabIdx]
     local text, r, g, b = "", 1, 1, 1
     local ids = widget.ids
-    if tab.special == "season_mythic" then
+    if tab.tab == "坚韧钥石" then
+        if ids == 0 then
+            local player = line.player
+            local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0)
+            text, r, g, b = player.mscore or "?", color.r, color.g, color.b
+        else
+            text = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
+            if text == "?" then
+                r,g,b = 0.5,0.5,0.5
+            elseif text == "-" then
+                r,g,b = 1,0.2,0.2
+            else
+                r,g,b = 0.5,1,0.5
+            end
+        end
+    elseif tab.special == "season_mythic" then
         if ids == 0 then
             local player = line.player
             local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0)
@@ -41,9 +162,8 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
         elseif type(progress)=="string" and progress:find("^0%([0-9]+%)") then
             text = "|cffff7f7f".. progress .. "|r/" .. max
         else
-            text = "|cff7fff7f".. progress .. "|r/" .. max -- .. " " .. total
+            text = "|cff7fff7f".. progress .. "|r/" .. max
         end
-
     else
         text = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
         if text == "?" then
@@ -60,7 +180,6 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
     widget:SetTextColor(r,g,b)
 end
 
---current sort id, TS.currSort < 0 stands for reverse
 local function compare(n1, n2, prop)
     if TS.names[n1] and not TS.names[n2] then return true, nil, true end
     if TS.names[n2] and not TS.names[n1] then return false, nil, true end
@@ -73,9 +192,6 @@ local function compare(n1, n2, prop)
     if prop == "realm" then
         v1 = select(3, n1:find("%-(.+)$"))
         v2 = select(3, n2:find("%-(.+)$"))
-        --elseif prop == "corrupt" then
-        --    v1 = (p1["c_total"] or 0) - (p1["c_resist"] or 0)
-        --    v2 = (p2["c_total"] or 0) - (p2["c_resist"] or 0)
     else
         v1, v2 = p1[prop], p2[prop]
     end
@@ -123,10 +239,9 @@ function TS.SetupColumns(f)
         if ShoppingTooltip1:GetOwner() == self then ShoppingTooltip1:Hide() end
         self.line:UnlockHighlight()
     end
-    --local DomiSetColor, DomiSetNameLong, _, DomiShardName = U1GetDominationSetData()
+
     TS.cols = {
         {
-            --复选框
             header = function(btn, col)
                 local cb = WW(btn):CheckButton(nil, "UICheckButtonTemplate"):Size(24,24):BL(0,-3):un()
                 CoreUIEnableTooltip(cb, "全选/取消全选", "选择玩家用于发布通告")
@@ -142,15 +257,12 @@ function TS.SetupColumns(f)
             end,
             headerSpan = 1,
             width = 20,
-            offset = {1,-2}, --相对左侧的距离, 默认是{1,0}
-            --初次创建时调用
+            offset = {1,-2},
             create = function(col,b,idx)
                 TS.UIPlayerSelected = TS.UIPlayerSelected or function(self) self:GetParent().player.selected = self:GetChecked() end
                 return b:CheckButton(nil, "UICheckButtonTemplate"):Size(col.width,20):SetScript("OnClick", TS.UIPlayerSelected);
             end,
-            --布局发生变化时调用，比如SetTab，ReSize等
             layout = function(parent) end,
-            --滚动更新时调用
             update = function(line, widget, idx, colIdx)
                 widget:SetChecked(not not line.player.selected);
             end,
@@ -166,29 +278,32 @@ function TS.SetupColumns(f)
             end,
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetJustifyH("CENTER"):Size(col.width, 24) end,
             update = function(line, widget, idx, colIdx)
-                if(not InCombatLockdown())then
+                if not InCombatLockdown() then
                     local target = line.target
-                    if not target then
+                    if not target or target:GetObjectType() ~= "Button" then
                         target = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
                         target.line = line
                         target:RegisterForClicks("AnyUp", "AnyDown")
                         target:SetAttribute("type", "macro")
                         target:SetAttribute("ctrl-type1", "macro")
                         target:SetFrameStrata("HIGH")
-                        line.target = target
                         target:SetScript("OnEnter", targetBtnOnEnter)
                         target:SetScript("OnLeave", targetBtnOnLeave)
+                        line.target = target
                     end
-                    local target = line.target
                     target:ClearAllPoints()
                     target:SetParent(line)
                     target:SetPoint("TOPLEFT", line, "TOPLEFT", TS.cols[1].width+2, 0)
                     target:SetPoint("BOTTOMRIGHT", line, 0, 0)
-                    if line.player.name then
+                    if line.player.name and line.player.name:find("%-") then -- 确保名字包含服务器
                         target:SetAttribute("macrotext", "/target "..line.player.name)
-                        target:SetAttribute("ctrl-macrotext1", "/cleartarget\n/target "..line.player.name .. "\n/inspect")
+                        -- 使用安全的宏，检查目标是否可观察
+                        target:SetAttribute("ctrl-macrotext1", "/cleartarget\n/target "..line.player.name.."\n/run if UnitExists('target') and CanInspect('target') then InspectUnit('target') else U1Message('无法观察 "..line.player.name.."') end")
+                    else
+                        target:SetAttribute("macrotext", "")
+                        target:SetAttribute("ctrl-macrotext1", "/run U1Message('无效的玩家名称')")
                     end
-                    target:Show();
+                    target:Show()
                 end
                 if TS.names[TS.ui_names[idx]] then
                     CoreUISetTextWithClassColor(widget, line.player.name, line.player.class)
@@ -203,7 +318,6 @@ function TS.SetupColumns(f)
             end,
         },
         {
-            -- 服务器
             width = 40,
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetFontHeight(12):SetJustifyH("CENTER"):Size(col.width, 24) end,
             update = function(line, widget, idx, colIdx)
@@ -217,10 +331,9 @@ function TS.SetupColumns(f)
             end,
         },
         {
-            --职业
-            width = 16,
             header = L["HeaderClass"],
             headerSpan = 2,
+            width = 16,
             offset = {3,-2},
             sort = function(a,b)
                 local r, equal, force = compare(a, b, "class")
@@ -234,13 +347,11 @@ function TS.SetupColumns(f)
             end,
         },
         {
-            --天赋文字
             width = 40,
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetJustifyH("CENTER"):Size(col.width, 24) end,
             update = function(line, widget, idx, colIdx)
                 local player = line.player
                 local talent = player.talent1
-                --widget:SetText(talent and talent:sub(1,6) or "无")
                 CoreUISetTextWithClassColor(widget, talent and talent:sub(1,6) or (player.inspected and "无" or "?"), line.player.class)
                 if not player.inspected then widget:SetTextColor(0.5,0.5,0.5,1) end
             end,
@@ -270,7 +381,6 @@ function TS.SetupColumns(f)
                 if not player.gsGot then widget:SetTextColor(0.5,0.5,0.5,1) else widget:SetTextColor(r,b,g) end
             end
         },
-
         {
             header = "引领",
             headerSpan = 1,
@@ -319,8 +429,11 @@ function TS.SetupColumns(f)
 
     TS.NUM_FIX_COLUMNS = #TS.cols
 
-    --根据最大boss数量创建按钮
-    local MAX_INFOS = 0 for _, v in next, TS.TABS do MAX_INFOS = max(MAX_INFOS, v.numCols) end
+    local MAX_INFOS = 0
+    for _, v in next, TS.TABS do
+        local numCols = v.dynamic_columns and #v.ids or #(v.specialIDs or v.ids)
+        MAX_INFOS = max(MAX_INFOS, numCols)
+    end
     for i=1, MAX_INFOS do
         table.insert(TS.cols, {
             width = TS.DEFAULT_COL_WIDTH,
@@ -329,20 +442,17 @@ function TS.SetupColumns(f)
             update = ExtraColumnUpdater,
         })
     end
-    local defaultOffset = {1,0} for i, col in ipairs(TS.cols) do if not col.offset then col.offset=defaultOffset end end
+    local defaultOffset = {1,0}
+    for i, col in ipairs(TS.cols) do
+        if not col.offset then col.offset=defaultOffset end
+        if not col.width then col.width = TS.DEFAULT_COL_WIDTH end
+    end
 
-    --创建表头
     f.headers={}
-    --local tooltipFunc = function(self)
-    --    local _,name = GetAchievementInfo(self.ids)
-    --    WW(GameTooltip):SetOwner(self):AddLine(self:GetText()):AddLine(name):Show():un()
-    --end
-    local TAB_OFFSET = -1 --标签左侧距离上一个标签右侧的值
+    local TAB_OFFSET = -1
     local left = 2
     for i, col in ipairs(TS.cols) do
-        --计算出固定的表头数
         if i>TS.NUM_FIX_COLUMNS and not TS.NUM_FIX_HEADERS then TS.NUM_FIX_HEADERS=#f.headers end
-
         if col.header then
             local id = #f.headers+1
             local btn = TplColumnButton(f, nil, TS.COLUMN_BUTTON_HEIGHT):SetScript("OnClick", sortFixColumn):un()
@@ -350,13 +460,12 @@ function TS.SetupColumns(f)
             btn.id = id
             btn.sortFunc = col.sort
             table.insert(f.headers, btn)
-
             if i > TS.NUM_FIX_COLUMNS then
                 CoreUIEnableTooltip(btn)
             elseif col.tip then
                 CoreUIEnableTooltip(btn, type(col.header)=="string" and col.header or "说明", col.tip)
             end
         end
-        left = left+col.offset[1]+col.width
+        left = left + col.offset[1] + (col.width or TS.DEFAULT_COL_WIDTH)
     end
 end

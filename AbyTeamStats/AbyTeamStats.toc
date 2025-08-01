@@ -10,7 +10,7 @@
 ## Author: warbaby(爱不易)
 ## SavedVariables: TeamStatsDB
 ## SavedVariablesPerCharacter: TeamStatsPCDB
-## Version: 20250207
+## Version: 20250726
 
 
 RequestProtection.lua

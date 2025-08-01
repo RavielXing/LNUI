@@ -61,6 +61,11 @@ L["color.itemLevel.itemUpgrade.champion"] = "Champion"
 L["color.itemLevel.itemUpgrade.champion.tooltip"] = "Includes Explorer-tier PvP item levels"
 L["color.itemLevel.itemUpgrade.veteran"] = "Veteran"
 L["color.itemLevel.itemUpgrade.explorerAndAdventurer"] = "Explorer & Adventurer"
+L["color.itemLevel.lowLevel.color.title"] = "Low Item Level Color"
+L["color.itemLevel.lowLevel.threshold.title"] = "Low Item Level Threshold"
+L["color.itemLevel.lowLevel.threshold.tooltip"] = "Items with a level lower than your highest average item level minus this value will use a special item level color.\nDefault: 55 (which is the level difference between Veteran 1 and Mythic 6)"
+L["color.itemLevel.lowLevel.title"] = "Use Low Item Level Color"
+L["color.itemLevel.lowLevel.tooltip"] = "Use a special color for items significantly below your highest average item level to distinguish items you may not need.\n\nDoes not affect items of |cnIQ5:Legendary|r, |cnIQ6:Artifact|r, or |cnIQ7:Heirloom|r quality."
 L["color.itemLevel.title"] = "Item Level Color"
 L["color.itemLevel.tooltip"] = "Specify the color for item level text (including PvP item levels, Keystone levels, Battle Pet levels, etc.)"
 L["color.title"] = "Colors"
@@ -104,25 +109,19 @@ L["itemInfoOverlay.itemLevel.font"] = "Item Level Font"
 L["itemInfoOverlay.itemLevel.fontSize"] = "Item Level Font Size"
 L["itemInfoOverlay.itemLevel.title"] = "Show Item Levels"
 L["itemInfoOverlay.itemLevel.tooltip"] = "Display item level on equippable items and set tokens\n\nMythic+ Keystone levels will also be shown"
+L["itemInfoOverlay.itemType.alias"] = {
+    -- Do not translate this table directly. Please fill in the full names and abbreviations of item categories that cannot be fully displayed due to being too long in your language.
+    ["One-Handed Axes"] = "1H-Axe",
+    ["Two-Handed Axes"] = "2H-Axe",
+    ["One-Handed Maces"] = "1H-Mace",
+    ["Two-Handed Maces"] = "2H-Mace",
+    ["One-Handed Swords"] = "1H-Sword",
+    ["Two-Handed Swords"] = "2H-Sword",
+    ["Fist Weapons"] = "Fist",
+    ["Held In Off-hand"] = "Off-hand",
+}
 L["itemInfoOverlay.itemType.font"] = "Item Type Font"
 L["itemInfoOverlay.itemType.fontSize"] = "Item Type Font Size"
-L["itemInfoOverlay.itemType.replacer"] = function (text)
-    local table = {
-        ["One-Handed Axes"] = "1H-Axe",
-        ["Two-Handed Axes"] = "2H-Axe",
-        ["One-Handed Maces"] = "1H-Mace",
-        ["Two-Handed Maces"] = "2H-Mace",
-        ["One-Handed Swords"] = "1H-Sword",
-        ["Two-Handed Swords"] = "2H-Sword",
-        ["Fist Weapons"] = "Fist",
-        ["Held In Off-hand"] = "Off-hand",
-    }
-    if table[text] then
-        return table[text]
-    else
-        return text
-    end
-end
 L["itemInfoOverlay.itemType.title"] = "Show Item Types"
 L["itemInfoOverlay.itemType.tooltip"] = "Display equipment slot or profession type on items"
 L["itemInfoOverlay.title"] = "Item Info Overlay"

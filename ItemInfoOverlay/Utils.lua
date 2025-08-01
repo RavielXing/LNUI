@@ -181,7 +181,11 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     elseif ItemInfoOverlay:GetConfig("color.itemLevel") == 2 then
         -- 基于物品品质染色
         local itemQuality = C_Item.GetItemQualityByID(itemLink)
-        r, g, b = C_Item.GetItemQualityColor(itemQuality)
+        if itemQuality then
+            r, g, b = C_Item.GetItemQualityColor(itemQuality)
+        else
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
+        end
     end
 
     if C_Item.IsEquippableItem(itemLink) and ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade") then
@@ -206,6 +210,15 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
                 r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.explorer"))
             end
         end
+    end
+
+    -- 低等级物品染色
+    if type(itemLevel) == "number" and ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel") then
+        local itemQuality = C_Item.GetItemQualityByID(itemLink)
+        if itemQuality < 5 and itemLevel < select(1, GetAverageItemLevel()) - ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.threshold") then
+            -- 传说品质以下 / 物品等级 < 最高平均物品等级 - 设置的等级差
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.color"))
+        end 
     end
 
     return format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, itemLevel)

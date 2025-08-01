@@ -65,6 +65,11 @@ L["color.itemLevel.itemUpgrade.champion"] = "勇士"
 L["color.itemLevel.itemUpgrade.champion.tooltip"] = "也包括探索者品质的PvP物品等级"
 L["color.itemLevel.itemUpgrade.veteran"] = "老兵"
 L["color.itemLevel.itemUpgrade.explorerAndAdventurer"] = "探索者和冒险者"
+L["color.itemLevel.lowLevel.color.title"] = "低等级物品颜色"
+L["color.itemLevel.lowLevel.threshold.title"] = "低等级物品阈值"
+L["color.itemLevel.lowLevel.threshold.tooltip"] = "对于物品等级低于你最高平均物品等级减去这个值的物品, 将使用特殊的物品等级颜色\n默认值: 55 (这恰好是 老兵1~神话6 的等级差)"
+L["color.itemLevel.lowLevel.title"] = "使用低等级物品颜色"
+L["color.itemLevel.lowLevel.tooltip"] = "对于物品等级大幅低于你最高平均物品等级的物品, 使用特殊的颜色染色, 以区分你可能不需要的物品\n\n对|cnIQ5:传说|r、|cnIQ6:神器|r、|cnIQ7:传家宝|r品质的物品无效"
 L["color.itemLevel.title"] = "物品等级颜色"
 L["color.itemLevel.tooltip"] = "指定物品等级文本(包含PvP物品等级、钥石等级、战斗宠物等级等)的颜色"
 L["color.title"] = "颜色"
@@ -108,19 +113,12 @@ L["itemInfoOverlay.itemLevel.font"] = "物品等级字体"
 L["itemInfoOverlay.itemLevel.fontSize"] = "物品等级文字大小"
 L["itemInfoOverlay.itemLevel.title"] = "显示物品等级"
 L["itemInfoOverlay.itemLevel.tooltip"] = "在物品图标上显示装备类物品、套装兑换物的物品等级\n\n史诗钥石的层数也会显示在图标上"
+L["itemInfoOverlay.itemType.alias"] = {
+    ["长柄武器"] = "长柄",
+    ["副手物品"] = "副手",
+}
 L["itemInfoOverlay.itemType.font"] = "物品分类字体"
 L["itemInfoOverlay.itemType.fontSize"] = "物品分类文字大小"
-L["itemInfoOverlay.itemType.replacer"] = function (text)
-    local table = {
-        ["长柄武器"] = "长柄",
-        ["副手物品"] = "副手",
-    }
-    if table[text] then
-        return table[text]
-    else
-        return text
-    end
-end
 L["itemInfoOverlay.itemType.title"] = "显示物品分类"
 L["itemInfoOverlay.itemType.tooltip"] = "在物品图标上显示装备物品的部位、配方的专业类型"
 L["itemInfoOverlay.title"] = "物品图标覆盖"

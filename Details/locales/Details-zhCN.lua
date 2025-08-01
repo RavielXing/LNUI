@@ -1,6 +1,10 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("Details", "zhCN") 
 if not L then return end 
 
+L["Record Tank Avoidance"] = "记录坦克免伤数据"
+L["Record tank avoidance, this information is used in the Avoidance tank for tanks."] = "记录坦克免伤数据，该信息将用于坦克的免伤统计。"
+L["Record Energy Resources"] = "能量资源统计"
+L["Energy resources are mana, rage, energy, runic power, and others."] = "能量资源包括法力、怒气、能量、符文能量等。"
 L["Merge Ring Gems 11.0.7"] = "合并戒指宝石 11.0.7"
 L["Those yellow boxes with an arrow and a text showing a text with tips."] = "那些带有箭头和显示带有提示的文本的黄色框。"
 L["Hide Yellow Helptips"] = "隐藏黄色帮助提示"

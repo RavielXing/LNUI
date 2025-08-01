@@ -941,7 +941,7 @@
 					end
 
 					Details.WhoAggroTimer = C_Timer.NewTimer(0.1, whoAggro)
-					Details.WhoAggroTimer.HitBy = "|cFFFFFF00開怪|r: " .. (link or "") .. " 由 " .. (sourceName or "未知") -- 不能用外部翻譯
+					Details.WhoAggroTimer.HitBy = "|cFFFFFF00开怪|r: " .. (link or "") .. " 由 " .. (sourceName or "未知") -- lnui
 
 					if (Details.announce_firsthit.enabled) then
 						Details:Msg("", Details.WhoAggroTimer.HitBy)

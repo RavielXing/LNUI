@@ -600,7 +600,7 @@ function ns.AutomaticProfessionDetection()
         ns.Addon.db.profile.showZoneSkinning = true
         ns.Addon.db.profile.showZoneTailoring = true
         ns.Addon.db.profile.showZoneCooking = true
-        ns.Addon.db.profile.showZoneFirstAid = true
+        ns.Addon.db.profile.showZoneFirstAid = false--lnui
         ns.Addon.db.profile.showZoneFishing = true
     end
 
