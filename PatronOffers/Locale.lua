@@ -4,7 +4,10 @@ local _, T = ...
 
 local C, z, V, K = GetLocale(), nil
 V =
-    C == "ruRU" and { -- 5/5 (100%)
+    C == "deDE" and { -- 5/5 (100%)
+      "Verfügbar", "Keine passenden Aufträge von Auftraggebern verfügbar.", "Auftraggeber / Verbleibende Zeit:", "Du stellst her / stellst Materialien bereit:", "Du erhältst:",
+    }
+    or C == "ruRU" and { -- 5/5 (100%)
       "В наличии:", "Нет доступных заказов", "Заказчик / Осталось времени:", "Ваши реагенты:", "Награда:",
     }
     or C == "zhCN" and { -- 5/5 (100%)

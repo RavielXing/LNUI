@@ -8,6 +8,27 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年8月2日更新内容][346版]：|r
+1.幻化装备提示(CanIMogIt)下架，使用CaerdonWardrobe
+|cffFF1A1A（Interface\AddOns文件夹下，请删除CanIMogIt文件夹）|r
+2.背包增强插件(Baganator)升级到715
+3.坐骑收藏增强(MountJournalEnhanced)升级到2.50.0
+4.装备装等观察(ItemInfoOverlay)自行添加神话、英雄等文字显示
+5.地图全笔记(HandyNotes_MapNotes)升级到3.0.2
+
+|cff19CCF9[2025年8月1日更新内容][345版]：|r
+1.任务指示线(WaypointUI)升级到0.0.2
+2.队友技能监控(omnicd)升级到2.8.20
+3.地图全笔记(HandyNotes_MapNotes)升级到3.0.1
+4.站位提醒(GTFO)升级到5.18
+5.DBM五人副本模块(DBM-Dungeons)升级到204
+6.背包增强插件(Baganator)升级到714
+7.拍卖小助手(Auctionator)升级到286
+8.背包物品同步(Syndicator)升级到222
+9.直观客人订单列表(PatronOffers)升级到1.2d
+10.收集者悬赏助手(BountyHelper)下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除BountyHelper文件夹）|r
+
 |cff19CCF9[2025年7月30日更新内容][344版]：|r
 |cffAAD3721.AbyTeamStats(团员信息统计)：新增“坚韧钥匙”界面，
 修复“广播信息”通报功能、优化“千钧一发”等界面显示，
@@ -94,7 +115,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 |cff19CCF9[2025年7月5日更新内容][337版]：|r
 1.坐骑收集日志(MCL)下架，使用收集者悬赏助手(BountyHelper)升级到1.04
 （BountyHelper：ESC键——点击“蓝底箭头图标”，进入插件界面）
-（MCL：Interface\AddOns文件夹下，请删除MCL文件夹）
+|cffFF1A1A（MCL：Interface\AddOns文件夹下，请删除MCL文件夹）|r
 2.背包物品同步(Syndicator)升级到211
 3.稀有精英探测(RareScanner)升级到11.1.7.5
 4.便捷小工具插件(Plumber)升级到1.7.1
@@ -107,7 +128,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 11.团队框架(Cell)升级到254
 12.控制技能提示(BigDebuffs)升级到51
 13.仲夏节地图标记(HandyNotes_MidsummerFireFestival)下架
-（Interface\AddOns文件夹下，请删除HandyNotes_MidsummerFireFestival文件夹）
+|cffFF1A1A（Interface\AddOns文件夹下，请删除HandyNotes_MidsummerFireFestival文件夹）|r
 14.伤害统计(Details)升级到20250704.13626.165
 15.任务指示线(WaypointUI)升级到0.0.1 (Beta 8)
 

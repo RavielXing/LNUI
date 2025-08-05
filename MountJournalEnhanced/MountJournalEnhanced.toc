@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Notes: Extends the default Mount Journal
 ## Author: eXochron
-## Version: 2.49.1
+## Version: 2.50.0
 ## SavedVariablesPerCharacter: MJEPersonalSettings
 ## SavedVariables: MJEGlobalSettings, MJETrackingData
 ## X-Curse-Project-ID: 86372

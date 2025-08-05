@@ -248,7 +248,7 @@ function AddOn.createLootFrame()
     end)
 
     AddOn.lootFrame.header.text = AddOn.lootFrame.header:CreateFontString(nil, "OVERLAY", "dynt_large_text")
-    AddOn.lootFrame.header.text:SetText(LOCALE_zhCN and "|c00fffc01你要这装备吗？" or "|c00fffc01你要這裝備嗎？")
+    AddOn.lootFrame.header.text:SetText(LOCALE_zhCN and "|cFFFFFF00你要这装备吗？" or "|cFFFFFF00你要這裝備嗎？")
     AddOn.lootFrame.header.text:SetPoint("CENTER", AddOn.lootFrame.header, "CENTER")
 
     local loot_table = CreateFrame("Frame", nil, AddOn.lootFrame, "BackdropTemplate")

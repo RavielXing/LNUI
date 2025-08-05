@@ -209,7 +209,7 @@ local function ScanTip(itemLink,itemLevel,show)
 			local label, text = _G["LibItemUpgradeInfoTooltipTextLeft"..i], nil
 			if label then text=label:GetText() end
 			if text then
-        if show then _G.print("|c00fffc01".. text .. "|r") end
+        if show then _G.print("|cFFFFFF00".. text .. "|r") end
 				if c.ilevel==nil then c.ilevel = tonumber(text:match(itemLevelPattern)) end
 				for pattern,key in pairs(patterns) do
           if type(c[key])=="nil" then

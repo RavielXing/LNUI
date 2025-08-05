@@ -13,7 +13,7 @@ local origs = {}
 local LINK_NAME = '163chat'
 local LINK_LEN = #LINK_NAME
 
-local ts = '|c00fffc01|H'..LINK_NAME..'|h%s|h|r %s'  --LNui
+local ts = '|cFFFFFF00|H'..LINK_NAME..'|h%s|h|r %s'  --LNui
 local AddMessage = function(self, text, ...)
     local betterts = U1GetCfgValueFast("163ui_chat", "betterts")
     if betterts then

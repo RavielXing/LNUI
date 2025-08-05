@@ -384,7 +384,7 @@ end
 function BaudErrorFrameEditBoxUpdate()
     local message = ErrorList[SelectedError]
     if message then
-        BaudErrorFrameEditBox.TextShown = colorStack(message.Error).."\nCount: "..message.Count.."\n\nVersion: |c00fffc01" .. (U1VERSION or "unknown") .. "|r, Last Time: |c00fffc01" .. message.Time .. "|r, Call Stack:"..colorStack(message.Stack);
+        BaudErrorFrameEditBox.TextShown = colorStack(message.Error).."\nCount: "..message.Count.."\n\nVersion: |cFFFFFF00" .. (U1VERSION or "unknown") .. "|r, Last Time: |cFFFFFF00" .. message.Time .. "|r, Call Stack:"..colorStack(message.Stack);
         if(DEBUG_MODE and WW) then
             local btns = BaudErrorFrameEditBox.btns
             if not btns then

@@ -845,7 +845,7 @@ function UUI.Top.ReloadOnEnter(self)
             end
         end
         GameTooltip:Show();
-        --GameTooltip:AddLine("|c00fffc01双击|r按钮重载界面"); --不要了
+        --GameTooltip:AddLine("|cFFFFFF00双击|r按钮重载界面"); --不要了
     end
 end
 

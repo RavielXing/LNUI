@@ -3,7 +3,7 @@
 local addonName = "VersionChecker"
 local VC = CreateFrame("Frame")
 local prefix = "LNui_Version"
-local version = 344
+local version = 346
 local minVersion = 1.0
 
 -- 存储数据库
@@ -100,7 +100,7 @@ function VC:OnChatMessage(addonPrefix, message, channelType, sender)
         VC_DB.lastNotify = time()
         
         -- 文本提醒
-        print("|cff19CCF9[{老农}老农整合包]|r: "..format("发现新版本 |c00fffc01(%s版)|r 可用！请及时更新。", remoteVersion))
+        print("|cff19CCF9[{老农}老农整合包]|r: "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
         
         -- 语音提醒
         self:PlayUpdateAlert()

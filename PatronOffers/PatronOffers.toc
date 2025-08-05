@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## DefaultState: Disabled
 ## Author: foxlit
-## Version: 1.2c
+## Version: 1.2d
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-ruRU: Улучшенный список заказов на создание предметов у NPC.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表

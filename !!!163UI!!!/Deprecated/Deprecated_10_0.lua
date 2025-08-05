@@ -57,7 +57,7 @@ if false then --46702 暴雪修复了
                     ReloadUI()
                 end)  :un()
 
-        btn.tooltipText = "|c00fffc01臨時顯示插件定義的熱鍵|r\n\n因為暴雪的BUG,中文客戶端無法顯示插件自定義的熱鍵（參見https://bbs.nga.cn/read.php?tid=34037994 oyg123大佬曾發現並解決過9.1打開地圖卡頓的問題）。\n\n根據這個帖子，增加這個按鈕，'|c00fffc01雙擊|r'此按鈕會重載界面並顯示這些熱鍵，但是這樣可能導致界面失效的問題。所以設置完熱鍵後，請再次重載界面。"
+        btn.tooltipText = "|cFFFFFF00臨時顯示插件定義的熱鍵|r\n\n因為暴雪的BUG,中文客戶端無法顯示插件自定義的熱鍵（參見https://bbs.nga.cn/read.php?tid=34037994 oyg123大佬曾發現並解決過9.1打開地圖卡頓的問題）。\n\n根據這個帖子，增加這個按鈕，'|cFFFFFF00雙擊|r'此按鈕會重載界面並顯示這些熱鍵，但是這樣可能導致界面失效的問題。所以設置完熱鍵後，請再次重載界面。"
         btn.Text:ClearAllPoints()
         btn.Text:SetPoint("RIGHT")
         btn.Text:SetJustifyH("RIGHT")

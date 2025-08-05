@@ -254,11 +254,11 @@ frame:RegisterEvent('PLAYER_LOGIN')
 frame:RegisterEvent('PLAYER_LOGOUT')
 
 function frame:Print(...)
-	return print(LOCALE_zhCN and '|c00fffc01提醒|r:' or '|c00fffc01提醒|r:', ...)  --lnui
+	return print(LOCALE_zhCN and '|cFFFFFF00提醒|r:' or '|cFFFFFF00提醒|r:', ...)  --lnui
 end
 
 function frame:Printf(s, ...)
-	return print(LOCALE_zhCN and '|c00fffc01提醒|r:' or '|c00fffc01提醒|r:', string.format(s, ...))  --lnui
+	return print(LOCALE_zhCN and '|cFFFFFF00提醒|r:' or '|cFFFFFF00提醒|r:', string.format(s, ...))  --lnui
 end
 
 function frame:AnnounceInterrupt(mode, msg, sound)

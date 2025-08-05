@@ -76,7 +76,7 @@
     <Include file="..\..\TrueStatValues\CfgTrueStatValues.lua"/>
     <Include file="..\..\Krowi_ExtendedVendorUI\CfgKrowi_ExtendedVendorUI.lua"/>
     <Include file="..\..\TeleportMenu\CfgTeleportMenu.lua"/>
-    <Include file="..\..\CanIMogIt\CfgCanIMogIt.lua"/>
+    <Include file="..\..\CaerdonWardrobe\CfgCaerdonWardrobe.lua"/>
     <Include file="..\..\TalentTreeTweaks\CfgTalentTreeTweaks.lua"/>
     <Include file="..\..\MountJournalEnhanced\CfgMountJournalEnhanced.lua"/>
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
@@ -86,7 +86,6 @@
     <Include file="..\..\BtWQuests\CfgBtWQuests.lua"/>
     <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
-    <Include file="..\..\BountyHelper\CfgBountyHelper.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

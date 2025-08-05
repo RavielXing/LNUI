@@ -9,7 +9,7 @@ local function AddMoneyIcon(self, event, message)
 	sm=strmatch(message, "%d+%s*"..s)
 	cm=strmatch(message, "%d+%s*"..c)
 	if gm or sm or cm then
-		self:AddMessage(format('|c00fffc01%s|r', gsub(gsub(gsub(message, g, "\124TInterface\\MoneyFrame\\UI-GoldIcon:%d:%d:2:0\124t"), s, "\124TInterface\\MoneyFrame\\UI-SilverIcon:%d:%d:2:0\124t"), c, "\124TInterface\\MoneyFrame\\UI-CopperIcon:%d:%d:2:0\124t")))
+		self:AddMessage(format('|cFFFFFF00%s|r', gsub(gsub(gsub(message, g, "\124TInterface\\MoneyFrame\\UI-GoldIcon:%d:%d:2:0\124t"), s, "\124TInterface\\MoneyFrame\\UI-SilverIcon:%d:%d:2:0\124t"), c, "\124TInterface\\MoneyFrame\\UI-CopperIcon:%d:%d:2:0\124t")))
 		return true
 	end
 end

@@ -43,10 +43,10 @@ Loc ["STRING_BOSS_NOT_REGISTRED"] = "Details! 没有登录这场首领战。\n�
 
 Loc ["STRING_HOLDSHIFT"] = "按住 SHIFT 显示法术说明"
 
-Loc ["STRING_ADDS_HELP"] = "滑鼠指向|cFF00FF00向上箭头|r\n显示接收的伤害，|cFFFF0000箭头\n|cFFFF0000向下|r為处理的伤害。|c00fffc01点一下\n|c00fffc01箭头|r: 报告显示在滑鼠提示中的资料。"
-Loc ["STRING_INTERRIPT_HELP"] = " |c00fffc01点一下|r计量条:\n打开报告视窗。\n右侧会显示打断次数与总共唱法了几次。"
-Loc ["STRING_DISPELL_HELP"] = " \n|c00fffc01点一下|r计量条:\n打开报告视窗。"
-Loc ["STRING_DEATHS_HELP"] = " \n|c00fffc01点一下|r计量条:\n打开报告视窗。"
+Loc ["STRING_ADDS_HELP"] = "滑鼠指向|cFF00FF00向上箭头|r\n显示接收的伤害，|cFFFF0000箭头\n|cFFFF0000向下|r為处理的伤害。|cFFFFFF00点一下\n|cFFFFFF00箭头|r: 报告显示在滑鼠提示中的资料。"
+Loc ["STRING_INTERRIPT_HELP"] = " |cFFFFFF00点一下|r计量条:\n打开报告视窗。\n右侧会显示打断次数与总共唱法了几次。"
+Loc ["STRING_DISPELL_HELP"] = " \n|cFFFFFF00点一下|r计量条:\n打开报告视窗。"
+Loc ["STRING_DEATHS_HELP"] = " \n|cFFFFFF00点一下|r计量条:\n打开报告视窗。"
 
 --> mechanic types
 Loc ["STRING_HEAL"] = "heal"

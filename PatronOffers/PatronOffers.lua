@@ -408,7 +408,7 @@ local function confOrderRow(s, oi, i, _cause)
 		rs = (rs ~= "" and rs or "    ") .. "|A:Professions_Icon_FirstTimeCraft:14:12:0:1|a"
 		et = "|A:Professions_Icon_FirstTimeCraft:14:10:0:1|a " .. PROFESSIONS_FIRST_CRAFT
 	end
-	if DIFFICULTY_ATLAS[rei.relativeDifficulty] then
+	if DIFFICULTY_ATLAS[rei.relativeDifficulty] and rei.canSkillUp then
 		local d, sk = rei.relativeDifficulty, rei.numSkillUps
 		rs = (rs ~= "" and rs or "  ") .. "  |A:" .. DIFFICULTY_ATLAS[d] .. ":13:14:|a"
 		rs = (sk and sk > 1 and rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r" or rs)

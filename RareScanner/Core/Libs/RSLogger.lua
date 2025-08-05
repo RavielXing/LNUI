@@ -58,9 +58,9 @@ function RSLogger:PrintMessage(message)
 	local printMessage
 	if (private.db.display.displayTimestampChatMessage) then
 		local timeStamp = LibTime.GetTimeString("LocalTime",true,true)
-		printMessage = string.format("|c00fffc01%s", message)  --lnui
+		printMessage = string.format("|cFFFFFF00%s", message)  --lnui
 	else
-		printMessage = string.format("|c00fffc01%s", message)  --lnui
+		printMessage = string.format("|cFFFFFF00%s", message)  --lnui
 	end
 	
 	-- Prints to custom chat frame or default

@@ -19,7 +19,7 @@ function Bufftimes(seconds)
             return format("|cff00ff00%0.1fh|r", h)
         elseif ( seconds > 60 ) then
             local m = floor(seconds / 60)
-            return format("|c00fffc01%dm|r", m)
+            return format("|cFFFFFF00%dm|r", m)
         elseif ( seconds > 0 ) then
 	        local s = seconds % 60
             return format("|cffFF1A1A%01ds|r", s)
@@ -34,7 +34,7 @@ function Bufftimes(seconds)
             return format(LOCALE_zhCN and "|cff00ff00%0.1f时|r" or "|cff00ff00%0.1f時|r", h)
         elseif ( seconds > 60 ) then
             local m = floor(seconds / 60)
-            return format("|c00fffc01%d分|r", m)
+            return format("|cFFFFFF00%d分|r", m)
         elseif ( seconds > 0 ) then
 	        local s = seconds % 60
             return format("|cffFF1A1A%01d秒|r", s)

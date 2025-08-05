@@ -44,7 +44,7 @@ local Setup = Core.Setup
 
 -- Formatted Text
 local UPDATED = "|cff00ff00"..L["Compatible"].."|r"
-local COMPATIBLE = "|c00fffc01"..L["Compatible"].."|r"
+local COMPATIBLE = "|cFFFFFF00"..L["Compatible"].."|r"
 local UNKNOWN = "|cff777777"..L["Unknown"].."|r"
 
 -- Reusable Header

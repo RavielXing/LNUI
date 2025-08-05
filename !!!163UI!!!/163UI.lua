@@ -560,7 +560,7 @@ function U1RegisterAddon(name, infoReg)
     if infoReg.temporarilyForceDisable and infoReg.vendor then
         if C_AddOns.GetAddOnEnableState(name, U1PlayerGuid) == 2 then
             U1_message_temporarilyForceDisable = (U1_message_temporarilyForceDisable or 0) + 1
-            U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用|c00fffc01【%s】|r(%s)，请耐心等待修复" or "版本更新，暫時禁用|c00fffc01【%s】|r(%s)，請耐心等待修復", infoReg.title, infoReg.name))
+            U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用|cFFFFFF00【%s】|r(%s)，请耐心等待修复" or "版本更新，暫時禁用|cFFFFFF00【%s】|r(%s)，請耐心等待修復", infoReg.title, infoReg.name))
         end
         U1DisableAddOn(name)
         infoReg.originEnabled = false
@@ -574,7 +574,7 @@ end
 --- Called in ConfigsLoaded.lua and after all calls of U1RegisterAddon()
 function U1ConfigsLoaded()
     --if U1_message_temporarilyForceDisable then
-    --    U1Message(format("版本差异，暂时禁用部分插件(|c00fffc01%d个|r)，请耐心等待更新", U1_message_temporarilyForceDisable))
+    --    U1Message(format("版本差异，暂时禁用部分插件(|cFFFFFF00%d个|r)，请耐心等待更新", U1_message_temporarilyForceDisable))
     --end
 
     local addonInfo = U1.addonInfo;
@@ -1320,7 +1320,7 @@ function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
         return
     end
     if info.temporarilyForceDisable and info.vendor then
-        U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用部分插件，请耐心等待修复" or "版本更新，暫時禁用部分插件，請耐心等待修復", info.title, info.name)) --|c00fffc01【%s】|r(%s)
+        U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用部分插件，请耐心等待修复" or "版本更新，暫時禁用部分插件，請耐心等待修復", info.title, info.name)) --|cFFFFFF00【%s】|r(%s)
         return
     end
     local reload = false;
