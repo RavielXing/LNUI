@@ -35,6 +35,15 @@ local STAT_ICONS = {
     },
 }
 
+-- 装备升级类型映射表（包含神话、老兵和探索者）
+local UPGRADE_TYPES = {
+    [978] = "|cffFF7D00[神话]|r",   -- 橙色神话装备
+    [974] = "|cffA335EE[英雄]|r",   -- 紫色英雄装备
+    [973] = "|cff0070DD[勇士]|r",   -- 蓝色勇士装备
+    [972] = "|cff1EFF00[老兵]|r",   -- 绿色老兵装备
+    [970] = "|cffFFFFFF[探索者]|r", -- 天蓝色探索者装备
+}
+
 local EQUIPMENT_SLOTS = {
     {slotId = 1, name = HEADSLOT},
     {slotId = 2, name = NECKSLOT},
@@ -118,7 +127,8 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
     self.ItemLevel:SetText(temp)
     self.ItemLevel:SetTextColor(1,0.82,0)--lnui
 
-    self.ItemLink:SetWidth((Module:GetConfig(CONFIG_FONT_SIZE) * 14) - itemLevelWidth)
+    -- 增加ItemLink的宽度以容纳升级类别文本
+    self.ItemLink:SetWidth((Module:GetConfig(CONFIG_FONT_SIZE) * 20) - itemLevelWidth)
 end
 
 function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, itemLink, itemLevel)
@@ -146,11 +156,19 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
         end
 
         self.ItemLevel:SetText(itemLevel)
-        self.ItemLink:SetText(itemLink:gsub("[%[%]]", ""))
+        
+        -- 获取装备升级信息并添加到装备名称后面
+        local upgradeText = ""
+        local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
+        if itemUpgradeInfo and itemUpgradeInfo.trackStringID then
+            upgradeText = " " .. (UPGRADE_TYPES[itemUpgradeInfo.trackStringID] or "")
+        end
+        
+        self.ItemLink:SetText(itemLink:gsub("[%[%]]", "") .. upgradeText)
     else
         self:ToggleStats()
         self.ItemLevel:SetText("-")
-        self.ItemLink:SetText("-")
+        self.ItemLink:SetText("|cff7f7f7f"..(self.slotName or "-").."|r")
     end
 end
 
@@ -159,7 +177,6 @@ function IIOEquipmentSummaryEntryMixin:Clear()
     self.ItemLevel:SetText("|cff7f7f7f-|r")
     self.ItemLink:SetText("|cff7f7f7f"..(self.slotName or "-").."|r")
 end
-
 
 function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versatility)
     if crit then
@@ -347,7 +364,6 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 end
 
                 -- 从鼠标提示中获取物品属性, 以获得正确的主属性及附魔、宝石提供的属性
-                -- C_Item.GetItemStats(link)
                 local stats, pstat = Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
                 if stats then
@@ -526,9 +542,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             + 12
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
-            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 2 + 8) or 0)--lnui
-            + (Module:GetConfig(CONFIG_FONT_SIZE) * 14)
-            + 12
+            + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 8) or 0)
+            + (Module:GetConfig(CONFIG_FONT_SIZE) * 15)--lnui
+            + 12--lnui
         self:SetSize(width, height)
     else
 

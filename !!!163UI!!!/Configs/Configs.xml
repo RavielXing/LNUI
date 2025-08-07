@@ -9,7 +9,6 @@
     <Include file="..\..\163UI_MoreOptions\Cfg163UI_MoreOptions.lua"/>
     <Include file="..\..\AngryKeystones\CfgAngryKeystones.lua"/>
     <Include file="..\..\AutoTurnIn\CfgAutoTurnIn.lua"/>
-    <Include file="..\..\BattleGroundEnemies\CfgBattleGroundEnemies.lua"/>
     <Include file="..\..\BigDebuffs\CfgBigDebuffs.lua"/>>
     <Include file="..\..\BlizzMove\CfgBlizzMove.lua"/>
     <Include file="..\..\Comergy_Redux\CfgComergy_Redux.lua"/>

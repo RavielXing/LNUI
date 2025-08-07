@@ -8,10 +8,10 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年8月7日更新内容][347版]：|r
+|cff19CCF9[2025年8月7日更新内容][347-1版]：|r
 1.缓解卡动作条(TalentTreeTweaks)升级到1.12.52
 2.背包物品同步(Syndicator)升级到224
-3.背包增强插件(Baganator)升级到724
+3.背包增强插件(Baganator)升级到724-1
 4.装备比较评分(Pawn)升级到2.11.4
 5.团员信息统计(AbyTeamStats)升级到20250807
 6.SUF头像增强(ShadowedUnitFrames)升级到4.4.12
@@ -43,6 +43,10 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 32.传送菜单(TeleportMenu)升级到11.0-5
 33.聊天过滤器(WindChatFilter)升级到1.6.2
 34.世界任务增强(WorldQuestTracker)升级到11.2.0.534
+35.伤害统计(Details)升级到20250806.13650.165
+36.属性溢出提示(TrueStatValues)升级到1.4.6
+37.PVP战场框体(BattleGroundEnemies)临时下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除BattleGroundEnemies文件夹）|r
 
 |cff19CCF9[2025年8月2日更新内容][346版]：|r
 1.幻化装备提示(CanIMogIt)下架，使用CaerdonWardrobe
