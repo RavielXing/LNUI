@@ -11,40 +11,15 @@ TS.VERSION_BOSSES = { -41624, "迪", -41298, "加", -40253, "蛛" } --17107, "�
 --总览数据 钥石分数成就
 local FIRST_TAB = {
     tab = "总览",
-    ids = { -41533, -40952, -40951, -20525, -20526,}, 
-    widths = { 54, 54, 54, 54, 54,},
-    names = { "S2大师", "S2英雄", "S2传奇", "S1大师", "S1英雄",},
-    tips = { "钥石大师（账号共享，任意角色钥石2000分）", "钥石英雄（账号共享，任意角色钥石2500分）", "钥石传奇（账号共享，任意角色钥石3000分）", "钥石大师（账号共享，任意角色钥石2000分）", "钥石英雄（账号共享，任意角色钥石2500分）", },
-    reports = { false, false, false, false, false,},
-}
-
---[[local FIRST_TAB = {
-    tab = "总览",
     ids = { -41973, -42171, -42172, -41533, -40952, -40951,}, 
     widths = { 54, 54, 54, 54, 54, 54,},
     names = { "S3大师", "S3英雄", "S3传奇", "S2大师", "S2英雄", "S2传奇", },
     tips = { "钥石大师（账号共享，任意角色钥石2000分）", "钥石英雄（账号共享，任意角色钥石2500分）", "钥石传奇（账号共享，任意角色钥石3000分）", "钥石大师（账号共享，任意角色钥石2000分）", "钥石英雄（账号共享，任意角色钥石2500分）", "钥石传奇（账号共享，任意角色钥石3000分）",},
     reports = { false, false, false, false, false, false,},
-}]]--S3
+}--S3
 
 -- 总览数据 团本1 
 local INSTANCES = {
-    {
-        bosses = {
-            { "噬灭者乌格拉克斯", 40268, 40269, { 40270, -40236, }, },
-            { "血缚恐魔", 40272, 40273, { 40274, -40237, }, },
-            { "苏雷吉队长席克兰", 40276, 40277, { 40278, -40238, }, },
-            { "拉夏南", 40280, 40281, { 40282, -40239, }, },
-            { "虫巢扭曲者欧维纳克斯", 40284, 40285, { 40286, -40240, }, },
-            { "节点女亲王凯威扎", 40288, 40289, { 40290, -40241, }, },
-            { "流丝之庭", 40292, 40293, { 40294, -40242, }, },
-            { "安苏雷克女王", 40296, 40297, { 40298, -40243, }, },
-        },
-        diff = { "尼鲁巴尔", "英雄", "史诗", },
-        tab = "尼鲁巴尔王宫",
-    },
-}
---[[local INSTANCES = {
     {
         bosses = {
             { "集能哨兵", 41634, 41635, { 41636, -41604, }, },
@@ -59,7 +34,7 @@ local INSTANCES = {
         diff = { "法力熔炉", "英雄", "史诗", },
         tab = "法力熔炉：欧米伽",
     },
-}]]--S3 替换王宫
+}
 
 -- 总览数据 团本2
 local INSTANCES2 = {
@@ -133,21 +108,11 @@ local tip = "副本评分(最高层数), 绿色限时, 灰色超时"
 table.insert(TABS, {
     tab = DUNGEON_SCORE, --"史诗钥石评分"
     special = "season_mythic",
-    specialIDs = { 0, 504, 506, 500, 370, 247, 382, 499, 525,},
-    widths = { 60, 60, 60, 60, 60, 60, 60, 60, 60, },
-    tips = { "", tip, tip, tip, tip, tip, tip, tip, tip, },
-    names = { "钥石评分", "裂口", "酒庄", "驭雷", "车间", "暴富", "剧场", "圣焰", "水闸",},
-})
-
---[[local tip = "副本评分(最高层数), 绿色限时, 灰色超时"
-table.insert(TABS, {
-    tab = DUNGEON_SCORE, --"史诗钥石评分"
-    special = "season_mythic",
     specialIDs = { 0, 499, 525, 378, 391, 392, 503, 505, 542,}, --MapChallengeMode
     widths = { 60, 60, 60, 60, 60, 60, 60, 60, 60, },
     tips = { "", tip, tip, tip, tip, tip, tip, tip, tip, },
     names = { "钥石评分", "圣焰", "水闸", "赎罪", "天街", "宏图", "回响", "破晨", "圆顶",},
-})]]--S3
+})--S3
 
 -- 添加表3，千钧一发 Cutting Edge
 table.insert(TABS, {
@@ -210,20 +175,6 @@ table.insert(TABS, {
 -- 添加表4，坚韧钥石 Resilient Keystones
 local ResilientTip = "钥石坚韧等级（铁钥匙），钥石等级不会降低至相应层数之下|n|cff19CCF9此数据为角色所属战网下的最高进度，可能并非角色本身的坚韧等级，建议根据史诗钥石分数综合进行判断|r"
 table.insert(TABS, {
-    tab = "坚韧钥石",
-    dynamic_columns = true, -- 新增标志，表示动态生成列
-    ids = {0, -41724, -41726, -41727, -41728, -41729, -41730, -41731, -41732, -41733, -41734, -41735, -41736, -41737, -41738, },
-    widths = {60, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48 },
-    names = {"钥石评分", "12","13","14","15","16", "17", "18", "19", "20", "21", "22", "23", "24", "25" },
-    tips = {
-        "当前赛季的大秘境总评分",
-        ResilientTip, ResilientTip, ResilientTip, ResilientTip,
-        ResilientTip, ResilientTip, ResilientTip, ResilientTip, ResilientTip,
-        ResilientTip, ResilientTip, ResilientTip, ResilientTip, ResilientTip
-    },
-})
-
---[[table.insert(TABS, {
     tab = "坚韧钥石（第3赛季）",
     dynamic_columns = true, -- 新增标志，表示动态生成列
     ids = {0, -42149, -42150, -42151, -42152, -42153, -42154, -42155, -42156, -42157, -42158, -42159, -42160, -42161, -42162, -42802, -42803, -42804, -42805, -42806}, 
@@ -236,7 +187,7 @@ table.insert(TABS, {
         ResilientTip, ResilientTip, ResilientTip, ResilientTip, ResilientTip,
         ResilientTip, ResilientTip, ResilientTip, ResilientTip, ResilientTip,
     },
-})]]--
+})
 
 TS.TABS = TABS
 for _, v in ipairs(TABS) do v.numCols = #(v.specialIDs or v.ids) end

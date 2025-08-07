@@ -638,7 +638,7 @@ preset_datas = {
           },
           chi = { height = 0.8, },
           combatText = { enabled = false, height = 0.5, },
-          comboPoints = { anchorPoint = "TR", growth = "DOWN", height = 1, isBar = false, size = 15, spacing = 5, x = 6, y = 1, },
+          comboPoints = { anchorPoint = "TR", growth = "DOWN", height = 1, isBar = true, size = 15, spacing = 5, x = 6, y = 1, },
           druidBar = { background = false, height = 0, order = 0, reverse = false, vertical = false, },
           emptyBar = {
             backgroundColor = { b = 0, g = 0, r = 0, },
@@ -1307,7 +1307,7 @@ preset_datas = {
           },
           chi = { height = 1.2, },
           combatText = { enabled = false, height = 0.5, },
-          comboPoints = { anchorPoint = "TC", growth = "RIGHT", height = 1, isBar = false, size = 15, spacing = -3, x = 25, y = -5, },
+          comboPoints = { anchorPoint = "TC", growth = "RIGHT", height = 1, isBar = true, size = 15, spacing = -3, x = 25, y = -5, },
           druidBar = { background = false, height = 0, order = 0, reverse = false, vertical = false, },
           emptyBar = {
             backgroundColor = { b = 0, g = 0, r = 0, },
@@ -1973,7 +1973,7 @@ preset_datas = {
           },
           chi = { height = 0.7, },
           combatText = { enabled = false, height = 0.5, },
-          comboPoints = { anchorPoint = "TC", growth = "RIGHT", isBar = false, size = 15, spacing = -3, x = 30, y = -3, },
+          comboPoints = { anchorPoint = "TC", growth = "RIGHT", isBar = true, size = 15, spacing = -3, x = 30, y = -3, },
           druidBar = { background = false, height = 0, order = 0, reverse = false, vertical = false, },
           emptyBar = {
             backgroundColor = { b = 0, g = 0, r = 0, },

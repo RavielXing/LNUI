@@ -7,6 +7,6 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, WeakAuras
 ## Author: The WeakAuras Team
-## Version: 5.20.0
+## Version: 5.20.1
 ## LoadOnDemand: 1
 ## SavedVariables: WeakAurasArchive

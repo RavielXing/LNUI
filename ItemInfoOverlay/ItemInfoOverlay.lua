@@ -478,16 +478,16 @@ hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function (button, qualit
     Utils.GetItemInfoOverlay(button):Hide()
 end)
 
-hooksecurefunc("BankFrameItemButton_Update", function(button)
+-- hooksecurefunc("BankFrameItemButton_Update", function(button)
     -- 银行/材料银行
-    if button.isBag  then
+    -- if button.isBag  then
         -- 过滤银行背包栏
-        return
-    end
-    local bag = button:GetParent():GetID()
-    local slot = button:GetID()
-    Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
-end)
+        -- return
+    -- end
+    -- local bag = button:GetParent():GetID()
+    -- local slot = button:GetID()
+    -- Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
+-- end)
 
 hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound)
     -- 商人界面

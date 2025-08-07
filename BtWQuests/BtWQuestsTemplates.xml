@@ -1567,7 +1567,7 @@
 				</Anchors>
 				<Layers>
 					<Layer level="ARTWORK">
-						<FontString name="$parentText" inherits="GameFontNormalSmall" text="自动加载">
+						<FontString name="$parentText" inherits="GameFontNormalSmall" text="Auto Load">
 							<Anchors>
 								<Anchor point="LEFT" relativePoint="RIGHT"/>
 							</Anchors>

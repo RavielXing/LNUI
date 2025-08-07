@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
-## Version: 9.1
+## Version: 10.0
 ## Notes: The War Within quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsTheWarWithinPrologue
@@ -38,7 +38,7 @@ Database/Objects.zhTW.lua
 Database/Index.enUS.lua
 Database/Index.zhCN.lua
 Database/Index.zhTW.lua
-Database/Index.11.1.7.lua
+Database/Index.11.2.lua
 
 General.lua
 IsleOfDorn.lua
@@ -48,3 +48,4 @@ AzjKahet.lua
 SirenIsle.lua
 11.1.lua
 11.1.7.lua
+11.2.lua

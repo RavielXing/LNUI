@@ -1139,7 +1139,6 @@ P.rules.blackList["__craft"] = {
 	message = {
 		enabled = true,
 		keywords = {
-			["要的M"] = true,
 			["h%[卡兹阿加"] = true,
 			["代工"] = true,
 			["代做"] = true,

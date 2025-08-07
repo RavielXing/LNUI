@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+﻿## Interface: 110107, 110200
 ## Title:|cff19CCF9[LNui][界面]|r PlateColor
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 源生血条增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 源生血條增強
@@ -10,7 +10,7 @@
 ## Category: NamePlates
 ## Category-zhCN: 姓名版
 ## SavedVariables: PlateColorDB
-## Version: 20250625
+## Version: 20250806
 
 DB\XML.xml
 Locales\XML.xml

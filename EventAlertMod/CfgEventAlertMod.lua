@@ -1,6 +1,6 @@
 U1RegisterAddon("EventAlertMod", {
     title = LOCALE_zhCN and "技能触发图标" or "技能觸發圖標",
-    defaultEnable = 1,
+    defaultEnable = 0,
     load = "LOGIN", 
     tags = { TAG_COMBATINFO },
     icon = [[Interface\AddOns\EventAlertMod\Images\eamico]],

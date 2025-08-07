@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, WeakAuras, WeakAurasOptions
 ## Author: The WeakAuras Team
-## Version: 5.20.0
+## Version: 5.20.1
 ## Notes: Model paths for WeakAuras
 ## Notes-esES: Las rutas de modelos para WeakAuras
 ## Notes-esMX: Las rutas de modelos para WeakAuras
@@ -15,7 +15,7 @@
 ## Notes-ruRU: Ссылки на файлы моделей WeakAuras
 ## Notes-zhTW: WeakAuras的模組路徑
 ## X-Category: Interface Enhancements
-## Globe-Main: WeakAuras
+## Globe-Main: WeakAura
 ## LoadOnDemand: 1
 
 ModelPaths.lua

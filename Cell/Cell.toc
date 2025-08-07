@@ -6,11 +6,12 @@
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: r258-release
+## Version: r259-release
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup
 ## AddonCompartmentFunc: Cell_OnAddonCompartmentClick
+
 ## X-Curse-Project-ID: 409666
 ## X-Wago-ID: qv63LLKb
 ## X-WoWI-ID: 26244

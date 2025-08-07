@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
 ## Dependencies: !!!Libs
-## Version: 714
+## Version: 724
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -36,6 +36,7 @@ Core\Utilities.lua
 Core\SlashCmd.lua
 Core\Welcome.lua
 Core\Analytics.lua
+Core\Dialogs.lua
 Core\Main.lua
 
 Skins\Utilities.lua

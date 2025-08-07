@@ -551,6 +551,100 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 			local navigateButtonsBorderColor = {0, 0, .0, 1}
 			local navigateButtonsBackdrop = {bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", tile = true, tileSize = 16, edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 1}
 
+			--Alliance
+			--[=[
+				local AllianceWorldQuestButton = CreateFrame("button", "WorldQuestTrackerGoToAllianceButton", anchorFrame, "BackdropTemplate")
+				AllianceWorldQuestButton:SetSize(unpack(navigateButtonsSize))
+				AllianceWorldQuestButton:SetFrameLevel(WorldMapFrame.SidePanelToggle.CloseButton:GetFrameLevel())
+
+				AllianceWorldQuestButton:SetBackdrop(navigateButtonsBackdrop)
+				AllianceWorldQuestButton:SetBackdropBorderColor(unpack(navigateButtonsBorderColor))
+				AllianceWorldQuestButton:SetBackdropColor(unpack(navigateButtonsbackdropColor))
+
+				AllianceWorldQuestButton:SetNormalTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+				AllianceWorldQuestButton:SetPushedTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+
+				AllianceWorldQuestButton:GetNormalTexture():ClearAllPoints()
+				AllianceWorldQuestButton:GetNormalTexture():SetPoint("topleft", 1, -1)
+				AllianceWorldQuestButton:GetNormalTexture():SetPoint("bottomright", -1, 1)
+				AllianceWorldQuestButton:GetNormalTexture():SetTexCoord(64/256, 92/256, 0, 1)
+
+				AllianceWorldQuestButton.Highlight = AllianceWorldQuestButton:CreateTexture(nil, "highlight")
+				AllianceWorldQuestButton.Highlight:SetColorTexture(.9, .9, .9, .3)
+				AllianceWorldQuestButton.Highlight:SetBlendMode("ADD")
+				AllianceWorldQuestButton.Highlight:SetAlpha(toggleButtonsAlpha)
+				AllianceWorldQuestButton.Highlight:SetSize(unpack(navigateButtonsSize))
+				AllianceWorldQuestButton.Highlight:SetPoint("center")
+
+				AllianceWorldQuestButton:SetScript("OnClick", function()
+					WorldMapFrame:SetMapID(WorldQuestTracker.MapData.ZoneIDs.KULTIRAS)
+					WorldQuestTracker.UpdateWorldQuestsOnWorldMap(true)
+					WorldQuestTracker.AllianceWorldQuestButton_Click = GetTime()
+				end)
+
+			--Horde
+				local HordeWorldQuestButton = CreateFrame("button", "WorldQuestTrackerGoToHordeButton", anchorFrame, "BackdropTemplate")
+				HordeWorldQuestButton:SetSize(unpack(navigateButtonsSize))
+				HordeWorldQuestButton:SetFrameLevel(WorldMapFrame.SidePanelToggle.CloseButton:GetFrameLevel())
+
+				HordeWorldQuestButton:SetBackdrop(navigateButtonsBackdrop)
+				HordeWorldQuestButton:SetBackdropBorderColor(unpack(navigateButtonsBorderColor))
+				HordeWorldQuestButton:SetBackdropColor(unpack(navigateButtonsbackdropColor))
+
+				HordeWorldQuestButton:SetNormalTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+				HordeWorldQuestButton:SetPushedTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+
+				HordeWorldQuestButton:GetNormalTexture():ClearAllPoints()
+				HordeWorldQuestButton:GetNormalTexture():SetPoint("topleft", 1, -1)
+				HordeWorldQuestButton:GetNormalTexture():SetPoint("bottomright", -1, 1)
+				HordeWorldQuestButton:GetNormalTexture():SetTexCoord(32/256, 64/256, 0, 1)
+
+				HordeWorldQuestButton.Highlight = HordeWorldQuestButton:CreateTexture(nil, "highlight")
+				HordeWorldQuestButton.Highlight:SetColorTexture(.9, .9, .9, .3)
+				HordeWorldQuestButton.Highlight:SetBlendMode("ADD")
+				HordeWorldQuestButton.Highlight:SetAlpha(toggleButtonsAlpha)
+				HordeWorldQuestButton.Highlight:SetSize(unpack(navigateButtonsSize))
+				HordeWorldQuestButton.Highlight:SetPoint("center")
+
+				HordeWorldQuestButton:SetScript("OnClick", function()
+					WorldMapFrame:SetMapID(WorldQuestTracker.MapData.ZoneIDs.ZANDALAR)
+					WorldQuestTracker.UpdateWorldQuestsOnWorldMap(true)
+					WorldQuestTracker.HordeWorldQuestButton_Click = GetTime()
+				end)
+
+			--legion
+				local LegionWorldQuestButton = CreateFrame("button", "WorldQuestTrackerGoToLegionButton", anchorFrame, "BackdropTemplate")
+				LegionWorldQuestButton:SetSize(unpack(navigateButtonsSize))
+				LegionWorldQuestButton:SetFrameLevel(WorldMapFrame.SidePanelToggle.CloseButton:GetFrameLevel())
+
+				LegionWorldQuestButton:SetNormalTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+				LegionWorldQuestButton:SetPushedTexture([[Interface\AddOns\WorldQuestTracker\media\icon_worlds]])
+
+				LegionWorldQuestButton:GetNormalTexture():ClearAllPoints()
+				LegionWorldQuestButton:GetNormalTexture():SetPoint("topleft", 1, -1)
+				LegionWorldQuestButton:GetNormalTexture():SetPoint("bottomright", -1, 1)
+				LegionWorldQuestButton:GetNormalTexture():SetTexCoord(32/256, 64/256, 0, 1)
+
+				LegionWorldQuestButton:SetBackdrop(navigateButtonsBackdrop)
+				LegionWorldQuestButton:SetBackdropBorderColor(unpack(navigateButtonsBorderColor))
+				LegionWorldQuestButton:SetBackdropColor(unpack(navigateButtonsbackdropColor))
+
+				LegionWorldQuestButton.Highlight = LegionWorldQuestButton:CreateTexture(nil, "highlight")
+				LegionWorldQuestButton.Highlight:SetColorTexture(.9, .9, .9, .3)
+				LegionWorldQuestButton.Highlight:SetBlendMode("ADD")
+				LegionWorldQuestButton.Highlight:SetAlpha(toggleButtonsAlpha)
+				LegionWorldQuestButton.Highlight:SetSize(unpack(navigateButtonsSize))
+				LegionWorldQuestButton.Highlight:SetPoint("center")
+
+				LegionWorldQuestButton:SetScript("OnClick", function()
+					WorldMapFrame:SetMapID(WorldQuestTracker.MapData.ZoneIDs.ZANDALAR)
+					WorldQuestTracker.UpdateWorldQuestsOnWorldMap(true)
+					WorldQuestTracker.LegionWorldQuestButton_Click = GetTime()
+				end)
+
+			--]=]
+
+			--azeroth
 			local AzerothWorldQuestButton = CreateFrame("button", "WorldQuestTrackerGoToAzerothButton", anchorFrame, "BackdropTemplate")
 			AzerothWorldQuestButton:SetSize(unpack(navigateButtonsSize))
 			AzerothWorldQuestButton:SetFrameLevel(WorldMapFrame.SidePanelToggle.CloseButton:GetFrameLevel())
@@ -655,6 +749,11 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 					WorldQuestTracker.ShadowlandsWorldQuestButton_Click = GetTime()
 				end)
 
+			--arrange alliance and horde buttons
+			--LegionWorldQuestButton:SetPoint("right", WorldMapFrame.SidePanelToggle, "left", -1, -2)
+			--AllianceWorldQuestButton:SetPoint("right", LegionWorldQuestButton, "left", -1, 0)
+			--HordeWorldQuestButton:SetPoint("right", AllianceWorldQuestButton, "left", -1, 0)
+			--ShadowlandsWorldQuestButton:SetPoint("right", HordeWorldQuestButton, "left", -1, 0)
 			BrokenIslesWorldQuestButton:SetPoint("right", WorldMapFrame.SidePanelToggle, "left", -1, -1)
 			AzerothWorldQuestButton:SetPoint("right", BrokenIslesWorldQuestButton, "left", -1, 0)
 			ShadowlandsWorldQuestButton:SetPoint("right", AzerothWorldQuestButton, "left", -1, 0)
@@ -663,6 +762,9 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 			AzerothWorldQuestButton:SetAlpha(locationAlphaButton)
 			ShadowlandsWorldQuestButton:SetAlpha(locationAlphaButton)
 
+			--LegionWorldQuestButton:SetAlpha(.7)
+			--AllianceWorldQuestButton:SetAlpha(.7)
+			--HordeWorldQuestButton:SetAlpha(.7)
 			ShadowlandsWorldQuestButton:SetAlpha(.96)
 
 			function WorldQuestTracker.SetShownWorldShortcuts()
@@ -694,6 +796,8 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 			--create shadow below order by zone button
 			ToggleQuestsSummaryButton.ShadowBelow = ToggleQuestsSummaryButton:CreateTexture(nil, "border")
+			--ToggleQuestsSummaryButton.ShadowBelow:SetTexture([[Interface\ENCOUNTERJOURNAL\DungeonJournal]])
+			--ToggleQuestsSummaryButton.ShadowBelow:SetTexCoord(900/1024, 934/1024, 15/512, 46/512)
 			ToggleQuestsSummaryButton.ShadowBelow:SetPoint("left", ToggleQuestsSummaryButton, "left", 0, 0)
 			ToggleQuestsSummaryButton.ShadowBelow:SetSize(100, 13)
 
@@ -1677,6 +1781,16 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 							local colorByRarity = ""
 
+							--[=[
+							if (rarity  == LE_WORLD_QUEST_QUALITY_EPIC) then
+								colorByRarity = "FFC845F9"
+							elseif (rarity  == LE_WORLD_QUEST_QUALITY_RARE) then
+								colorByRarity = "FF0091F2"
+							else
+								colorByRarity = "FFFFFFFF"
+							end
+							--]=]
+
 							colorByRarity = "FFFFFFFF"
 
 							local timeLeft =((questInfo.expireAt - time()) / 60) --segundos / 60
@@ -2337,13 +2451,13 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 				local l, r, t, b = unpack(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.coords)
 
 				if (WorldQuestTracker.db.profile.filter_always_show_faction_objectives) then
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"])
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
 					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
 				else
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"], "", 1, "silver")
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "silver")  --lnui
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
 					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_faction_objectives)
@@ -2352,13 +2466,13 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				--[= --this is deprecated at the moment, but might be needed again in the future
 				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
-					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
-					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
+					GameCooltip:AddLine("Ignore New Zones", "", 1, "orange")
+					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon.", "", 2)
 					GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, 0, 1, 0, 1)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
 				else
-					GameCooltip:AddLine("忽略新区域", "", 1, "silver")  --lnui
-					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
+					GameCooltip:AddLine("Ignore New Zones", "", 1, "silver")
+					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon", "", 2)
 					--GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_brokenshore_bypass)
@@ -2453,6 +2567,29 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				local IconSize = 14
 
+				--create a sub menu for the map frame scale
+				--[=[ -- ~review
+				GameCooltip:AddLine(L["S_OPTIONS_MAPFRAME_SCALE"])
+				GameCooltip:AddIcon([[Interface\COMMON\UI-ModelControlPanel]], 1, 1, 16, 16, 20/64, 34/64, 38/128, 52/128)
+				--is enabled?
+				GameCooltip:AddLine(L["S_OPTIONS_MAPFRAME_SCALE_ENABLED"], "", 2)
+				add_checkmark_icon(WorldQuestTracker.db.profile.map_frame_scale_enabled)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_enabled", not WorldQuestTracker.db.profile.map_frame_scale_enabled)
+				--increase and decrease the map scale
+				GameCooltip:AddLine(L["S_INCREASESIZE"], "", 2)
+				GameCooltip:AddIcon([[Interface\BUTTONS\UI-MicroStream-Yellow]], 2, 1, 16, 16, 0, 1, 1, 0)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_mod", "incsize")
+				GameCooltip:AddLine(L["S_DECREASESIZE"], "", 2)
+				GameCooltip:AddIcon([[Interface\BUTTONS\UI-MicroStream-Yellow]], 2, 1, 16, 16, 0, 1, 0, 1)
+				GameCooltip:AddMenu(2, options_on_click, "map_frame_scale_mod", "decsize")
+				--reset the scale setting
+				GameCooltip:AddLine("$div", nil, 2, nil, -5, -11)
+				GameCooltip:AddLine(L["S_OPTIONS_RESET"], "", 2)
+				GameCooltip:AddIcon([[Interface\GLUES\CharacterSelect\CharacterUndelete]], 2, 1, 16, 16, .1, .9, .1, .9)
+				GameCooltip:AddMenu(2, options_on_click, "reset_map_frame_scale_mod")
+				--]=]
+
+				--
 				if (TomTom and C_AddOns.IsAddOnLoaded("TomTom")) then
 					GameCooltip:AddLine("$div")
 

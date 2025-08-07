@@ -121,12 +121,13 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
     local tab = TS.TABS[TS.Frame().tabIdx]
     local text, r, g, b = "", 1, 1, 1
     local ids = widget.ids
-    if tab.tab == "坚韧钥石" then
-        if ids == 0 then
-            local player = line.player
-            local color = C_ChallengeMode.GetDungeonScoreRarityColor(player.mscore or 0)
-            text, r, g, b = player.mscore or "?", color.r, color.g, color.b
-        else
+if tab.tab == "坚韧钥石（第3赛季）" then
+    if ids == 0 then
+        local player = line.player
+        local score = player.mscore or 0  -- 关键修改：没有分数时显示0
+        local color = C_ChallengeMode.GetDungeonScoreRarityColor(score)
+        text, r, g, b = score, color.r, color.g, color.b
+    else
             text = TeamStatsUI_GetAchievementOrStaticText(line.player, ids)
             if text == "?" then
                 r,g,b = 0.5,0.5,0.5
@@ -360,7 +361,7 @@ function TS.SetupColumns(f)
             header = L["HeaderGS"],
             headerSpan = 1,
             width = 75,
-            tip = "身上当前装备的平均物品等级，括号内为插槽数量，不统计统御插槽",
+            tip = "身上当前装备的平均物品等级",
             sort = function(a,b)
                 local r, equal, force = compare(a, b, "gs")
                 if TS.currSort > 0 or force then return r else return not r end
@@ -374,7 +375,7 @@ function TS.SetupColumns(f)
                     count = count or 0
                     gems = "|cffffffff("..count..")|r"
                 end
-                widget:SetText(player.gs and format("%s%.1f %s", (player.bad and "|cffffd200*|r" or ""), player.gs, gems) or "?")
+                widget:SetText(player.gs and format("%s%.1f", (player.bad and "|cffffd200*|r" or ""), player.gs) or "?")
                 if not player.gsGot then widget:SetTextColor(0.5,0.5,0.5) else widget:SetTextColor(1,1,1) end
 
                 local r, b, g = U1GetInventoryLevelColor(player.gs)

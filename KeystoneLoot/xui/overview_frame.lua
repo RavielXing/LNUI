@@ -35,7 +35,7 @@ Frame:SetScript('OnShow', OnShow);
 Frame:SetScript('OnHide', OnHide);
 
 Frame:SetPortraitToAsset('Interface\\Icons\\INV_Relics_Hourglass_02');
-Frame:SetTitle((Translate['%s (%s Season %d)']):format('钥石战利品查询', EXPANSION_NAME10, 2));--lnui
+Frame:SetTitle((Translate['%s (%s Season %d)']):format('钥石战利品查询', EXPANSION_NAME10, 3));--lnui
 
 table.insert(UISpecialFrames, Frame:GetName());
 

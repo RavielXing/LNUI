@@ -8,6 +8,42 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年8月7日更新内容][347版]：|r
+1.缓解卡动作条(TalentTreeTweaks)升级到1.12.52
+2.背包物品同步(Syndicator)升级到224
+3.背包增强插件(Baganator)升级到724
+4.装备比较评分(Pawn)升级到2.11.4
+5.团员信息统计(AbyTeamStats)升级到20250807
+6.SUF头像增强(ShadowedUnitFrames)升级到4.4.12
+7.任务指示线(WaypointUI)升级到0.0.3
+8.传送通报(TeleportAnnouncer)升级到1.7.1
+9.任务指南(BtWQuests)升级到2.55.0
+10.拍卖小助手(Auctionator)升级到288
+11.集合石(MeetingStone)升级到20250805_v1
+12.库文件(!!!Libs)升级到20250805
+13.DBM五人副本模块(DBM-Dungeons)升级到205
+14.团队报警(DBM-Core)升级到11.2.5
+15.老农小功能集(LNui)升级到20250806
+16.幻化装备提示(CaerdonWardrobe)升级到4.0.2
+17.站位提醒(GTFO)升级到5.18.1
+18.便捷小工具插件(Plumber)升级到1.7.2-b
+19.角色进度查询(SavedInstances)升级到11.2.0
+20.WA(WeakAuras)升级到5.20.1
+21.游戏界面移动(BlizzMove)升级到3.7.2
+22.团队框架(Cell)升级到259
+23.地图标记(HandyNotes)各模块升级到121
+24.大米战利品查询(KeystoneLoot)升级到1.10.4
+25.队友技能监控(omnicd)升级到2.8.22
+26.距离提示(RangeDisplay)升级到6.2.0
+27.技能CD就绪(CooldownDone)升级到1.5.2
+28.邮箱增强(Postal)升级到4.3.0
+29.地图全笔记(HandyNotes_MapNotes)升级到3.0.3
+30.装备升級提示(ItemUpgradeTip)升级到4.0.2
+31.源生血条增强(PlateColor)升级到20250806
+32.传送菜单(TeleportMenu)升级到11.0-5
+33.聊天过滤器(WindChatFilter)升级到1.6.2
+34.世界任务增强(WorldQuestTracker)升级到11.2.0.534
+
 |cff19CCF9[2025年8月2日更新内容][346版]：|r
 1.幻化装备提示(CanIMogIt)下架，使用CaerdonWardrobe
 |cffFF1A1A（Interface\AddOns文件夹下，请删除CanIMogIt文件夹）|r

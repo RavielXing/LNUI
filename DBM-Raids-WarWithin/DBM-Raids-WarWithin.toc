@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## Dependencies: DBM-Core
 ## X-Min-Interface: 100206
-## Version: 11.2.4
+## Version: 11.2.5
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1

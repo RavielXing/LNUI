@@ -7,6 +7,7 @@
 ## Dependencies: !!!Libs, Blizzard_Collections
 ## Notes: Hearthstone and teleport buttons attached to the game menu.
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
+## Notes-ruRU: Аддон, который добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
 ## Category: User Interface
 ## Category-deDE: Benutzerinterface
 ## Category-esES: Interfaz de usuario
@@ -20,7 +21,7 @@
 ## Category-zhTW: 使用者介面
 
 ## Author: Justwait
-## Version: v11.0
+## Version: v11.0-5-gba00dc5
 ## SavedVariables: TeleportMenuDB
 
 ## X-Curse-Project-ID: 1087836

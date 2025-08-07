@@ -206,6 +206,17 @@ local guid = {
 	["Player-1672-02A244F5"] = true,--简妹妹
     ["Player-963-079BBBC9"] = true,--tm
 	["Player-877-060C4088"] = true,--gm
+	["Player-707-06B6C2A2"] = true,--mm-dk
+	["Player-1672-026B0A50"] = true,--mm-qs
+	["Player-1955-02AC9A79"] = true,--mm-sm
+	["Player-852-05A22BD5"] = true,--mm-lr
+	["Player-1491-04B61DC5"] = true,--mm-ms
+	["Player-1491-04B0FC51"] = true,--mm-ws
+	["Player-1955-02AB6FA4"] = true,--mm-xd
+	["Player-951-041FC8CD"] = true,--mm-lr2
+	["Player-707-04CEEBD0"] = true,--mm-qs2
+	["Player-951-04236345"] = true,--mm-fs
+	["Player-954-03B27469"] = true,--mm-fs2
 }
 ns.sb = {
 	["Player-1672-02CFB2A6"] = "Supersb",

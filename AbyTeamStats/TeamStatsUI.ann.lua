@@ -31,7 +31,7 @@ local function GetPlayerAnnText(name)
     local tab = TS.TABS[TSFrame().tabIdx]
     table.wipe(annLine)
     local player = TS.db.players[name]
-    if player and player.selected and (player.gsGot or player.compared) then
+    if(player) then
         tinsert(annLine, "★")
         tinsert(annLine, player.name)
         tinsert(annLine, " ")
@@ -43,43 +43,40 @@ local function GetPlayerAnnText(name)
             tinsert(annLine, player.gs and format("%.1f", player.gs) or "未知")
         end
         
-        if player.mscore then
-            tinsert(annLine, " ")
-            tinsert(annLine, "评分:")
-            tinsert(annLine, player.mscore)
-        end
-
-        if tab.tab == "坚韧钥石" then
-            local ids, names = tab.ids, tab.names
-            if tab.dynamic_columns then
-                ids, names = TS.GetDynamicColumnsForKeystone()
+        -- ========== 根据不同标签页定制内容 ==========
+        if tab.tab == "史诗钥石评分" then
+            -- 添加钥石评分
+            if player.mscore then
+                tinsert(annLine, " ")
+                tinsert(annLine, "钥石评分:")
+                tinsert(annLine, player.mscore)
             end
-            tinsert(annLine, " 坚韧钥石:")
-            local first = true
-            for i, idData in ipairs(ids) do
-                if idData ~= 0 then -- 跳过评分列
-                    local text = TeamStatsUI_GetAchievementOrStaticText(player, idData)
-                    if text and text ~= "?" and text ~= "-" and text:find("天") then
-                        if not first then
+            
+            -- 添加各地下城副本评分
+            tinsert(annLine, " 副本评分:")
+            local firstDungeon = true
+            for i, id in ipairs(tab.specialIDs) do
+                if id ~= 0 then -- 跳过总评分列
+                    local data = TS.temp_data[name]
+                    data = data and data["mythic"]
+                    if data and data[id] then
+                        if not firstDungeon then
                             tinsert(annLine, ",")
                         else
-                            first = false
+                            firstDungeon = false
                         end
-                        tinsert(annLine, names[i].."("..text..")")
+                        -- 提取纯数字评分
+                        local score = data[id]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+                        tinsert(annLine, tab.names[i]..":"..score)
                     end
                 end
             end
-            if first then
-                tinsert(annLine, "无")
-            end
+            
         elseif tab.tab == "千钧一发" then
-            local ids, names = tab.ids, tab.names
-            if tab.dynamic_columns then
-                ids, names = TS.GetDynamicColumnsForCuttingEdge()
-            end
+            -- 添加千钧一发情况
             tinsert(annLine, " 千钧一发:")
-            local first = true
-            for i, idData in ipairs(ids) do
+            local firstBoss = true
+            for i, idData in ipairs(tab.ids) do
                 local completed = false
                 if type(idData) == "table" then
                     for _, id in ipairs(idData) do
@@ -95,35 +92,49 @@ local function GetPlayerAnnText(name)
                         completed = true
                     end
                 end
+                
                 if completed then
-                    if not first then
+                    if not firstBoss then
                         tinsert(annLine, ",")
                     else
-                        first = false
+                        firstBoss = false
                     end
-                    tinsert(annLine, names[i])
+                    tinsert(annLine, tab.names[i])
+                end
+            end
+            if firstBoss then
+                tinsert(annLine, "无")
+            end
+            
+        elseif tab.tab == "坚韧钥石（第3赛季）" then
+            -- 坚韧钥石标签页保持原有逻辑
+            tinsert(annLine, " 坚韧钥石:")
+            local first = true
+            for i, idData in ipairs(tab.ids) do
+                if idData ~= 0 then -- 跳过评分列
+                    local text = TeamStatsUI_GetAchievementOrStaticText(player, idData)
+                    if text and text ~= "?" and text ~= "-" and text:find("天") then
+                        if not first then
+                            tinsert(annLine, ",")
+                        else
+                            first = false
+                        end
+                        tinsert(annLine, tab.names[i].."("..text..")")
+                    end
                 end
             end
             if first then
                 tinsert(annLine, "无")
             end
-        elseif tab.special == "season_mythic" then
-            if player.mscore then
-                tinsert(annLine, " 大秘评分:")
-                tinsert(annLine, player.mscore)
-            end
-            for i, id in ipairs(tab.specialIDs) do
-                if id ~= 0 then
-                    local data = TS.temp_data[name]
-                    data = data and data["mythic"]
-                    if data and data[id] then
-                        tinsert(annLine, " ")
-                        local score = data[id]:gsub("^%|c%x%x%x%x%x%x%x%x(%d+)%|r.*$", "%1")
-                        tinsert(annLine, tab.names[i]..score)
-                    end
-                end
-            end
+            
         else
+            -- 其他标签页（包括总览）保持原有逻辑
+            if player.mscore and tab.tab ~= "史诗钥石评分" then
+                tinsert(annLine, " ")
+                tinsert(annLine, "钥石评分:")
+                tinsert(annLine, player.mscore or 0)  -- 关键修改
+            end
+            
             if tab.any_done then
                 tinsert(annLine, " 千钧一发:")
                 local first = true
@@ -142,10 +153,6 @@ local function GetPlayerAnnText(name)
                     tinsert(annLine, "无")
                 end
             else
-                if player.mscore then
-                    tinsert(annLine, " 大秘评分:")
-                    tinsert(annLine, player.mscore)
-                end
                 for i, ids in ipairs(tab.ids or {}) do
                     if tab.reports == nil or tab.reports[i] then
                         if type(ids) == "table" then
@@ -167,6 +174,7 @@ local function GetPlayerAnnText(name)
                 end
             end
         end
+        -- ========== 结束定制内容 ==========
 
         return table.concat(annLine, "")
     end
