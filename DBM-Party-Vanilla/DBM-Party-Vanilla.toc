@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Vanilla
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (经典旧世)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (經典舊世)
@@ -31,12 +31,13 @@
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
 ## X-Wago-ID: xZKxZENk
-## Version: r205
+## Version: r206
 
 locale.generated.lua
 
 Retail\localization.en.lua
 Retail\localization.cn.lua
+
 
 Retail\BlackfathomDeeps\GhamooRa.lua
 Retail\BlackfathomDeeps\Domina.lua

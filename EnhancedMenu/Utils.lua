@@ -31,12 +31,13 @@ StaticPopupDialogs["ENHANCED_MENU_COPY_URL"] = {
         self:GetParent():Hide()
     end,
     OnShow = function(self)
-        self.editBox:SetText(self.text.text_arg2)
-        self.editBox:HighlightText()
-        self.editBox:SetScript("OnKeyDown", function(_, key)
+        local editBox = self:GetEditBox()
+        editBox:SetText(self.Text.text_arg2)
+        editBox:HighlightText()
+        editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then
                 C_Timer.After(.1, function()
-                    self.editBox:GetParent():Hide()
+                    editBox:GetParent():Hide()
                     UIErrorsFrame:AddMessage(L["COPIED_TO_CLIP"])
                 end)
             end

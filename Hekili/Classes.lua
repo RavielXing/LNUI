@@ -26,7 +26,7 @@ local mt_resource = ns.metatables.mt_resource
 local GetActiveLossOfControlData, GetActiveLossOfControlDataCount = C_LossOfControl.GetActiveLossOfControlData, C_LossOfControl.GetActiveLossOfControlDataCount
 local GetItemCooldown = C_Item.GetItemCooldown
 local GetSpellDescription, GetSpellTexture = C_Spell.GetSpellDescription, C_Spell.GetSpellTexture
-local GetSpecialization, GetSpecializationInfo = _G.GetSpecialization, _G.GetSpecializationInfo
+local GetSpecialization, GetSpecializationInfo = C_SpecializationInfo.GetSpecialization, C_SpecializationInfo.GetSpecializationInfo
 local GetItemSpell, GetItemCount, IsUsableItem = C_Item.GetItemSpell, C_Item.GetItemCount, C_Item.IsUsableItem
 local GetSpellInfo = C_Spell.GetSpellInfo
 local GetSpellLink = C_Spell.GetSpellLink
@@ -1174,8 +1174,7 @@ local HekiliSpecMixin = {
                     self.totems[ id ] = copy
                 elseif type( copy ) == "table" then
                     for _, alias in ipairs( copy ) do
-                        self.totems[ alias ] = id
-                        self.totems[ id ] = alias
+                        self.totems[ alias ] = token
                     end
                 end
             end
@@ -1278,9 +1277,9 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #changed == 1 then
-            -- msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"--lnui
+            msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"
         elseif #changed == 2 then
-            -- msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"--lnui
+            msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"
         else
             msg = "|cFFFFD100" .. changed[1] .. "|r"
 
@@ -1288,7 +1287,7 @@ function Hekili:RestoreDefaults()
                 msg = msg .. ", |cFFFFD100" .. changed[i] .. "|r"
             end
 
-            -- msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"--lnui
+            msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"
         end
 
         if msg then
@@ -1303,9 +1302,9 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #reverted == 1 then
-            msg = "|cFFFFD100" .. reverted[1] .. "|r 优先级已更新。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"--lnui
         elseif #reverted == 2 then
-            msg = "|cFFFFD100" .. reverted[1] .. "|r 和 |cFFFFD100" .. reverted[2] .. "|r 优先级已更新。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"--lnui
         else
             msg = "|cFFFFD100" .. reverted[1] .. "|r"
 
@@ -1313,7 +1312,7 @@ function Hekili:RestoreDefaults()
                 msg = msg .. ", |cFFFFD100" .. reverted[i] .. "|r"
             end
 
-            msg = "|cFFFFD100" .. msg .. "|r 和 |cFFFFD100" .. reverted[ #reverted ] .. "|r 优先级已更新。"
+            -- msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"--lnui
         end
 
         if msg then
@@ -1365,6 +1364,8 @@ end
 function Hekili:NewSpecialization( specID, isRanged, icon )
 
     if not specID or specID < 0 then return end
+
+    isRanged = isRanged or ns.Specializations[ specID ].ranged
 
     local id, name, _, texture, role, pClass
 
@@ -1984,7 +1985,7 @@ all:RegisterAuras( {
                 spell, _, _, startCast, endCast, _, notInterruptible, spellID = UnitChannelInfo( unit )
                 startCast = ( startCast or 0 ) / 1000
                 endCast = ( endCast or 0 ) / 1000
-                duration = endCast - startCast
+                local duration = endCast - startCast
 
                 -- Channels greater than 10 seconds are nonsense.  Probably.
                 if spell and duration <= 10 then

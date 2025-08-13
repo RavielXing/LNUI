@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-BfA
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (争霸艾泽拉斯)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (爭霸艾澤拉斯)
@@ -28,7 +28,7 @@
 ## X-DBM-Mod-MinCoreRevision: 17286
 ## X-DBM-Mod-MinExpansion: 7
 localization.en.lua
-localization.de.lua
+localization.cn.lua
 localization.tw.lua
 AtalDazar\Alunza.lua
 AtalDazar\Volkaal.lua

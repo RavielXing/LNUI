@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][战斗]|r EventAlertMod
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能触发图标
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能觸發圖標

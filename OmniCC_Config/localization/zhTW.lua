@@ -2,10 +2,6 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("OmniCC", "zhTW")
 if not L then return end
 
-L.MaxDuration = '最大冷卻時間'
-L.MaxDurationDesc = '冷卻時間最多可以顯示多長時間（以秒為單位）的冷卻文本。設置為零，包括任何持續時間的冷卻'
-L.CooldownOpacity = '冷卻不透明度'
-L.CooldownOpacityDesc = '調整冷卻透明度'
 L.Anchor = '錨點'
 L.Anchor_BOTTOM = '下'
 L.Anchor_BOTTOMLEFT = '左下'

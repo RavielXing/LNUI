@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][物品]|r DoYouNeedThat?
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 你要这装备吗？
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 你要這裝備嗎？

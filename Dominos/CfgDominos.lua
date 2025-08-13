@@ -9,6 +9,7 @@
     desc = LOCALE_zhCN and "一个简单易用的动作条移动插件，可以移动动作条、施法条、姿态条、宠物条、图腾条等等。" or "一个简单易用的动作条移动插件，可以移动动作条、施法条、姿态条、宠物条、图腾条等等。",
 
     runBeforeLoad = function(info, name)
+		_G.Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
         SLASH_DOMINO_CONFIG1 = '/dmn' SlashCmdList["DOMINO_CONFIG"] = function() Dominos:ToggleLockedFrames() end
         Dominos.ShowOptions = function()
             local _ = InterfaceOptionsFrame:IsShown() and InterfaceOptionsFrame:Hide()
@@ -88,13 +89,15 @@
         end,
     },
 
-    -- {
-        -- var = 'showgrid',
-        -- text = LOCALE_zhCN and '显示空按钮' or '显示空按钮',
-        -- default = false,
-        -- getvalue = function() return Dominos:ShowGrid() end,
-        -- callback = function(_, v) return Dominos:SetShowGrid(v) end,
-    -- },
+	{	--	显示空按钮
+		var = 'showgrid',
+		text = '显示空按钮',
+		default = false,
+		getvalue = function(cfg, info) return Dominos:ShowingEmptyButtons() end,
+		callback = function(cfg, v, loading, info)
+			return Dominos:SetShowEmptyButtons(v);
+		end,
+	},
 
     {
         var = 'showbind',

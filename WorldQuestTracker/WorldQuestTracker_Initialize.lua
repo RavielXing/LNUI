@@ -294,7 +294,7 @@ do
 				summary_show = true,
 				quest_summary_scale = 0.8,  --lnui
 				show_widgets = true,
-				scale = 1,  --lnui
+				scale = 1,
 			},
 
 			is_BFA_version = false, --if is false, reset the tutorial

@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][物品]|r ItemUpgradeTip
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 装备升級提示
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備升級提示
@@ -12,7 +12,7 @@
 ## AddonCompartmentFunc: ItemUpgradeTip_OnAddonCompartmentClick
 ## SavedVariables: ItemUpgradeTipDB
 ## Author: Belazor
-## Version: v4.0.2
+## Version: v4.0.3
 ## Group: ItemUpgradeTip
 ## Category-enUS: Equipment
 ## Category-deDE: Ausrüstung

@@ -25,6 +25,7 @@ local GetItemCooldown = C_Item.GetItemCooldown
 local GetItemInfoInstant = C_Item.GetItemInfoInstant
 local GetSpellTexture = C_Spell.GetSpellTexture
 local IsUsableSpell = C_Spell.IsSpellUsable
+local IsSpellOverlayed = C_SpellActivationOverlay.IsSpellOverlayed
 
 local GetSpellCooldown = function(spellID)
     local spellCooldownInfo = C_Spell.GetSpellCooldown(spellID)
@@ -34,6 +35,9 @@ local GetSpellCooldown = function(spellID)
     return 0, 0, false, 0
 end
 
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+
 local floor, format, insert = math.floor, string.format, table.insert
 
 local HasVehicleActionBar, HasOverrideActionBar, IsInPetBattle, UnitHasVehicleUI, UnitOnTaxi = HasVehicleActionBar, HasOverrideActionBar, C_PetBattles.IsInBattle, UnitHasVehicleUI, UnitOnTaxi
@@ -42,9 +46,19 @@ local Tooltip = ns.Tooltip
 local Masque, MasqueGroup
 local _
 
+local performanceSettings = {
+  [1] = { refreshRate = 0.5,  combatRate = 0.2,  frameCeiling = 20 },  -- Low
+  [2] = { refreshRate = 0.25, combatRate = 0.1,  frameCeiling = 12 },  -- Medium
+  [3] = { refreshRate = 0.1, combatRate = 0.05, frameCeiling = 10 },  -- High
+}
 
 function Hekili:GetScale()
     return PixelUtil.GetNearestPixelSize( 1, PixelUtil.GetPixelToUIUnitFactor(), 1 )
+    --[[ local monitorIndex = (tonumber(GetCVar("gxMonitor")) or 0) + 1
+    local resolutions = {GetScreenResolutions()}
+    local resolution = resolutions[GetCurrentResolution()] or GetCVar("gxWindowedResolution")
+
+    return (GetCVar("UseUIScale") == "1" and (GetScreenHeight() / resolution:match("%d+x(%d+)")) or 1) ]]
 end
 
 
@@ -747,6 +761,46 @@ do
                                     slider.customFrame = cf
 
                                     insert( submenu.menuList, slider )
+
+                                    --[[ local low, high, step = setting.info.min, setting.info.max, setting.info.step
+                                    local fractional, factor = step < 1, 1 / step
+
+                                    if fractional then
+                                        low = low * factor
+                                        high = high * factor
+                                        step = step * factor
+                                    end
+
+                                    if ceil( ( high - low ) / step ) > 20 then
+                                        step = ceil( ( high - low ) / 20 )
+                                        if step % ( setting.info.step or 1 ) ~= 0 then
+                                            step = step - ( step % ( setting.info.step or 1 ) )
+                                        end
+                                    end
+
+                                    for j = low, high, step do
+                                        local actual = j / factor
+                                        insert( submenu.menuList, {
+                                            text = tostring( actual ),
+                                            func = function ()
+                                                menu.args[1] = setting.name
+                                                setting.info.set( menu.args, actual )
+
+                                                local name = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+
+                                                if Hekili.DB.profile.notifications.enabled then
+                                                    Hekili:Notify( name .. " set to |cFF00FF00" .. actual .. "|r." )
+                                                else
+                                                    Hekili:Print( name .. " set to |cFF00FF00" .. actual .. "|r." )
+                                                end
+                                            end,
+                                            checked = function ()
+                                                menu.args[1] = setting.name
+                                                return setting.info.get( menu.args ) == actual
+                                            end,
+                                            hidden = function () return Hekili.State.spec.id ~= i end,
+                                        } )
+                                    end ]]
 
                                     insert( menuData, submenu )
                                 end
@@ -1880,6 +1934,92 @@ do
             return left, right, top, bottom
         end
 
+        -- function d:UpdatePerformance( now, used, newRecs )
+            --[[
+            if not InCombatLockdown() then
+                self.combatUpdates.last = 0
+                return
+            elseif self.combatUpdates.last == 0 then
+                self.combatUpdates.last = now - used
+            end
+
+            if used == nil then return end
+            -- used = used / 1000 -- ms to sec.
+
+            if self.combatTime.samples == 0 then
+                self.combatTime.fastest = used
+                self.combatTime.slowest = used
+                self.combatTime.average = used
+
+                self.combatTime.samples = 1
+            else
+                if used < self.combatTime.fastest then self.combatTime.fastest = used end
+                if used > self.combatTime.slowest then
+                    self.combatTime.slowest = used
+                end
+
+                self.combatTime.average = ( ( self.combatTime.average * self.combatTime.samples ) + used ) / ( self.combatTime.samples + 1 )
+                self.combatTime.samples = self.combatTime.samples + 1
+            end
+
+            if self.combatUpdates.samples == 0 or self.combatUpdates.last == 0 then
+                if self.combatUpdates.last == 0 then
+                    self.combatUpdates.last = now
+                else
+                    local interval = now - self.combatUpdates.last
+                    self.combatUpdates.last = now
+
+                    self.combatUpdates.shortest = interval
+                    self.combatUpdates.longest = interval
+                    self.combatUpdates.average = interval
+
+                    self.combatUpdates.samples = 1
+                end
+            else
+                local interval = now - self.combatUpdates.last
+                self.combatUpdates.last = now
+
+                if interval < self.combatUpdates.shortest then
+                    self.combatUpdates.shortest = interval
+                    self.combatUpdates.shortEvents = nil
+
+                    local e = 0
+                    for k in pairs( self.eventsTriggered ) do
+                        if e == 0 then self.combatUpdates.shortEvents = k; e = 1
+                        else self.combatUpdates.shortEvents = self.combatUpdates.shortEvents .. "|" .. k end
+                    end
+                end
+
+                if interval > self.combatUpdates.longest  then
+                    self.combatUpdates.longest = interval
+                    self.combatUpdates.longEvents = nil
+
+                    local e = 0
+                    for k in pairs( self.eventsTriggered ) do
+                        if e == 0 then self.combatUpdates.longEvents = k; e = 1
+                        else self.combatUpdates.longEvents = self.combatUpdates.longEvents .. "|" .. k end
+                    end
+                end
+
+                self.combatUpdates.average = ( ( self.combatUpdates.average * self.combatUpdates.samples ) + interval ) / ( self.combatUpdates.samples + 1 )
+                self.combatUpdates.samples = self.combatUpdates.samples + 1
+            end
+
+            if self.id == "Primary" then
+                self.successEvents = self.successEvents or {}
+                self.failEvents = self.failEvents or {}
+
+                local events = newRecs and self.successEvents or self.failEvents
+
+                for k in pairs( self.eventsTriggered ) do
+                    if events[ k ] then events[ k ] = events[ k ] + 1
+                    else events[ k ] = 1 end
+                end
+
+                table.wipe( self.eventsTriggered )
+            end ]]
+        -- end
+
         ns.queue[id] = ns.queue[id] or {}
         d.Recommendations = ns.queue[id]
 
@@ -2183,13 +2323,20 @@ do
         end
 
         if Hekili.DB.profile.enabled and not Hekili.Pause then
-            self.refreshRate = self.refreshRate or 0.5
-            self.combatRate = self.combatRate or 0.2
+            local mode = Hekili.DB.profile.performance.mode or 2
+            local pset = performanceSettings[ mode ] or performanceSettings[2]
+
+            self.refreshRate = self.refreshRate or pset.refreshRate
+            self.combatRate  = self.combatRate  or pset.combatRate
 
             local thread = self.activeThread
 
             -- If there's no thread, then see if we have a reason to update.
             if ( not thread or coroutine.status( thread ) == "dead" ) and self.refreshTimer > ( self.criticalUpdate and self.combatRate or self.refreshRate ) then
+                --[[ if thread and coroutine.status( thread ) == "suspended" then
+                    -- We're going to break the thread and start over from the current display in progress.
+                    self:UpdatePerformance( true )
+                end ]]
 
                 self.criticalUpdate = false
                 self.superUpdate = false
@@ -2200,17 +2347,19 @@ do
                 self.activeThreadTime = 0
                 self.activeThreadStart = debugprofilestop()
                 self.activeThreadFrames = 0
+                local ceiling = pset.frameCeiling
 
                 if not self.firstThreadCompleted then
-                    Hekili.maxFrameTime = 16.67
+                    Hekili.maxFrameTime = ceiling
                 else
                     local rate = GetFramerate()
                     local spf = 1000 / ( rate > 0 and rate or 100 )
 
                     if HekiliEngine.threadUpdates then
-                        Hekili.maxFrameTime = 0.8 * max( 7, min( 16.667, spf, 1.1 * HekiliEngine.threadUpdates.meanWorkTime / floor( HekiliEngine.threadUpdates.meanFrames ) ) )
+                        local dyn = 1.1 * HekiliEngine.threadUpdates.meanWorkTime / floor( HekiliEngine.threadUpdates.meanFrames )
+                        Hekili.maxFrameTime = 0.8 * max( ceiling, min( 16.667, spf, dyn ) )
                     else
-                        Hekili.maxFrameTime = 0.8 * max( 7, min( 16.667, spf ) )
+                        Hekili.maxFrameTime = 0.8 * max( ceiling, min( 16.667, spf ) )
                     end
                 end
 
@@ -2531,6 +2680,28 @@ do
             b.Targets:SetText( nil )
             b.Targets:SetText( tText )
 
+            -- Aura Counter
+            -- Disabled for Now
+            --[[ b.Auras = b.Auras or b:CreateFontString(bName .. "_Auras", "OVERLAY")
+
+            local auraFont = conf.auraFont or (ElvUI and "PT Sans Narrow" or "Arial Narrow")
+            b.Auras:SetFont(LSM:Fetch("font", auraFont), conf.auraFontSize or 12, conf.auraFontStyle or "OUTLINE")
+            b.Auras:SetSize(b:GetWidth(), b:GetHeight() / 2)
+
+            local auraAnchor = conf.auraAnchor or "BOTTOM"
+            b.Auras:ClearAllPoints()
+            b.Auras:SetPoint(auraAnchor, b, auraAnchor, conf.xOffsetAuras or 0, conf.yOffsetAuras or 0)
+
+            b.Auras:SetJustifyH(
+                auraAnchor:match("RIGHT") and "RIGHT" or (auraAnchor:match("LEFT") and "LEFT" or "CENTER")
+            )
+            b.Auras:SetJustifyV(
+                auraAnchor:match("TOP") and "TOP" or (auraAnchor:match("BOTTOM") and "BOTTOM" or "MIDDLE")
+            )
+            b.Auras:SetTextColor(1, 1, 1, 1) ]]
+
+
+            -- Delay Counter
             b.DelayText = b.DelayText or b:CreateFontString( bName .. "_DelayText", "OVERLAY" )
 
             local delayFont = conf.delays.font or conf.font
@@ -2647,6 +2818,16 @@ do
         b:SetScript( "OnEnter", function( self )
             local H = Hekili
 
+            --[[ if H.Config then
+                Tooltip:SetOwner( self, "ANCHOR_TOPRIGHT" )
+                Tooltip:SetBackdropColor( 0, 0, 0, 0.8 )
+
+                Tooltip:SetText( "Hekili: " .. dispID  )
+                Tooltip:AddLine( "长按左键拖拉即可移动。", 1, 1, 1 )
+                Tooltip:Show()
+                self:SetMovable( true )
+
+            else ]]
             if ( H.Pause and d.HasRecommendations and b.Recommendation ) then
                 H:ShowDiagnosticTooltip( b.Recommendation )
             end

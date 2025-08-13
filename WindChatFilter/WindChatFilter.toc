@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][聊天]|r WindChatFilte
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 聊天过滤器
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 聊天過濾器
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\Addons\WindChatFilter\Media\Icons\icon
 ## Dependencies: !!!Libs
 ## Author: fang2hou
-## Version: 1.6.2
+## Version: 1.6.3
 ## Notes: An addon aimed to filter some chat messages in game.
 ## Notes-zhCN: 是一个用于屏蔽游戏中部分聊天文字的插件.
 ## Notes-zhTW: 一個用於屏蔽遊戲中部分聊天文字的插件.

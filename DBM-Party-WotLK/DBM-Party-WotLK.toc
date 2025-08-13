@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-WotLK
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (巫妖王之怒)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (巫妖王之怒)
@@ -29,7 +29,7 @@
 ## X-DBM-Mod-MapID: 619,601,595,600,604,602,599,576,578,574,575,608,658,632,668,650,2849
 ## X-DBM-Mod-MinCoreRevision: 20200524142133
 ## X-DBM-Mod-MinExpansion: 2
-## Version: r205
+## Version: r206
 
 localization.en.lua
 localization.cn.lua

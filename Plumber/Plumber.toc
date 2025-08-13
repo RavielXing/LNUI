@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件

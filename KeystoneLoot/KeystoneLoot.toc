@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
@@ -10,7 +10,7 @@
 ## Notes-ruRU: Компактный аддон, который показывает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 1.10.4
+## Version: 1.10.5
 ## Category-enUS: Dungeons & Raids
 ## Category-deDE: Dungeons & Schlachtzüge
 ## Category-esES: Mazmorras y bandas

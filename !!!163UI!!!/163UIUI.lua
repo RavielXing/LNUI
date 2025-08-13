@@ -723,12 +723,13 @@ function UUI.Top.Create(main)
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)
-            self.editBox:SetText("https://nga.178.com/read.php?tid=3632086") --可以随便定义
-            self.editBox:HighlightText()
-            self.editBox:SetScript("OnKeyDown", function(_, key)
+            local editBox = self:GetEditBox()
+            editBox:SetText("https://nga.178.com/read.php?tid=3632086") --可以随便定义
+            editBox:HighlightText()
+            editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then
                 C_Timer.After(.1, function()
-                    self.editBox:GetParent():Hide()
+                    editBox:GetParent():Hide()
                     UIErrorsFrame:AddMessage("|cff00ff00已复制，请在浏览器里打开|r")
                 end)
             end
@@ -755,12 +756,13 @@ function UUI.Top.Create(main)
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)
-            self.editBox:SetText("https://space.bilibili.com/559926/lists/5264924?type=season") --可以随便定义
-            self.editBox:HighlightText()
-            self.editBox:SetScript("OnKeyDown", function(_, key)
+            local editBox = self:GetEditBox()
+            editBox:SetText("https://space.bilibili.com/559926/lists/5264924?type=season") --可以随便定义
+            editBox:HighlightText()
+            editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then
                 C_Timer.After(.1, function()
-                    self.editBox:GetParent():Hide()
+                    editBox:GetParent():Hide()
                     UIErrorsFrame:AddMessage("|cff00ff00已复制，请在浏览器里打开|r")
                 end)
             end

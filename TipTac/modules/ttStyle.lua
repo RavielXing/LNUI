@@ -28,9 +28,9 @@ local TT_LevelMatchPet = "^"..TOOLTIP_WILDBATTLEPET_LEVEL_CLASS:gsub("%%[^s ]*s"
 local TT_Unknown = UNKNOWN; -- "Unknown"
 local TT_UnknownObject = UNKNOWNOBJECT; -- "Unknown"
 local TT_Targeting = BINDING_HEADER_TARGETING;	-- "Targeting"
-local TT_TargetedBy = "被關注"; -- "Targeted by"
+local TT_TargetedBy = LibFroznFunctions:GetGlobalString("TIPTAC_TARGETED_BY") or "同目标角色"; -- "Targeted by"
 local TT_MythicPlusDungeonScore = CHALLENGE_COMPLETE_DUNGEON_SCORE; -- "Mythic+ Rating: %s"
-local TT_Mount = LibFroznFunctions:GetGlobalString("RENOWN_REWARD_MOUNT_NAME_FORMAT") or "Mount: %s"; -- "Mount: %s"
+local TT_Mount = LibFroznFunctions:GetGlobalString("RENOWN_REWARD_MOUNT_NAME_FORMAT") or "坐骑：%s"; -- "Mount: %s"
 local TT_PlayerGuildMemberNote = GUILD .. " " .. LABEL_NOTE; -- "Guild" "Note"
 local TT_PlayerGuildOfficerNote = GUILD .. " " .. OFFICER_NOTE_COLON; -- "Guild" "Officer's Note"
 local TT_ReactionIcon = {
@@ -57,7 +57,7 @@ local TT_ReactionText = {
 	[LFF_UNIT_REACTION_INDEX.exaltedNPC] = FACTION_STANDING_LABEL8,         -- Exalted
 	[LFF_UNIT_REACTION_INDEX.dead] = DEAD                                   -- Dead
 };
-local TT_TipTacDeveloper = LibFroznFunctions:GetGlobalString("TIPTAC_TIPTAC_DEVELOPER") or "Developer of %s"; -- "Developer of %s"
+local TT_TipTacDeveloper = LibFroznFunctions:GetGlobalString("TIPTAC_TIPTAC_DEVELOPER") or "开发人员：%s"; -- "Developer of %s"
 
 -- colors
 local TT_COLOR = {
@@ -69,6 +69,8 @@ local TT_COLOR = {
 		unitSpeed = CreateColor(0.8, 0.8, 0.8, 1), -- light+ grey (QUEST_OBJECTIVE_FONT_COLOR)
 		mountName = HIGHLIGHT_FONT_COLOR, -- white
 		mountSpeed = LIGHTYELLOW_FONT_COLOR,
+		mountSource = LIGHTYELLOW_FONT_COLOR,
+		mountLore = LIGHTYELLOW_FONT_COLOR,
 		tipTacDeveloper = RED_FONT_COLOR,
 		tipTacDeveloperTipTac = EPIC_PURPLE_COLOR
 	}
@@ -386,7 +388,7 @@ function ttStyle:GeneratePlayerLines(tip, currentDisplayParams, unitRecord, firs
 	lineName:Push(nameColor:WrapTextInColorCode(name));
 	-- dc, afk or dnd
 	if (cfg.showStatus) then
-		local status = (not UnitIsConnected(unitRecord.id) and " <DC>") or (UnitIsAFK(unitRecord.id) and " <AFK>") or (UnitIsDND(unitRecord.id) and " <DND>");
+		local status = (not UnitIsConnected(unitRecord.id) and " <离线>") or (UnitIsAFK(unitRecord.id) and " <离开>") or (UnitIsDND(unitRecord.id) and " <忙碌>");
 		if (status) then
 			lineName:Push(HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(status));
 		end
@@ -609,6 +611,9 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 	end
 
 	-- Mount
+	local lineMount = LibFroznFunctions:CreatePushArray();
+	local lineMountLore = LibFroznFunctions:CreatePushArray();
+	
 	if (unitRecord.isPlayer) and (cfg.showMount) then
 		local unitID, filter = unitRecord.id, LFF_AURA_FILTERS.Helpful;
 		local index = 0;
@@ -622,9 +627,11 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 				local mountID = LibFroznFunctions:GetMountFromSpell(spellID);
 				
 				if (mountID) then
+					-- determine if mount has already been collected
 					local mountText = LibFroznFunctions:CreatePushArray();
 					local spacer;
 					local mountNameAdded = false;
+					local mountSourceAdded = false;
 					
 					if (cfg.showMountCollected) then
 						local isCollected = LibFroznFunctions:IsMountCollected(mountID);
@@ -638,10 +645,12 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 						end
 					end
 					
+					-- determine mount icon
 					if (cfg.showMountIcon) and (unitAuraInfo.icon) then
 						mountText:Push(CreateTextureMarkup(unitAuraInfo.icon, 64, 64, 0, 0, 0.07, 0.93, 0.07, 0.93));
 					end
 					
+					-- determine mount name
 					if (cfg.showMountText) and (unitAuraInfo.name) then
 						spacer = (mountText:GetCount() > 0) and " " or "";
 						
@@ -650,6 +659,7 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 						mountNameAdded = true;
 					end
 					
+					-- determine mount speed
 					if (cfg.showMountSpeed) then
 						spacer = (mountText:GetCount() > 0) and " " or "";
 						
@@ -676,13 +686,40 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 						end
 					end
 					
-					-- show mount text
-					if (mountText:GetCount() > 0) then
-						if (lineInfo:GetCount() > 0) then
-							lineInfo:Push("\n");
+					-- determine mount source and lore
+					if (cfg.showMountSource) or (cfg.showMountLore) then
+						local _, description, source = C_MountJournal.GetMountInfoExtraByID(mountID);
+						
+						spacer = string.rep(" ", 4);
+						
+						if (cfg.showMountSource) and (type(source) == "string") and (strtrim(source) ~= "") then
+							if (mountText:GetCount() > 0) then
+								mountText:Push("\n");
+							end
+							
+							mountText:Push(spacer .. TT_COLOR.text.mountSource:WrapTextInColorCode(source:gsub("|c%x%x%x%x%x%x%x%x(.-)|r", "%1"):gsub("|n", "|n" .. spacer)));
+							
+							mountSourceAdded = true;
 						end
 						
-						lineInfo:Push(TT_Mount:format(mountText:Concat()));
+						if (cfg.showMountLore) and (type(description) == "string") and (strtrim(description) ~= "") then
+							local mountLoreText = TT_COLOR.text.mountLore:WrapTextInColorCode(description:gsub("|c%x%x%x%x%x%x%x%x(.-)|r", "%1"):gsub("|n", "|n" .. spacer));
+							
+							if (mountText:GetCount() > 0) then
+								if (mountSourceAdded) then
+									lineMountLore:Push("\n" .. spacer .. mountLoreText);
+								else
+									lineMountLore:Push(spacer .. mountLoreText);
+								end
+							else
+								lineMountLore:Push(TT_Mount:format(mountLoreText));
+							end
+						end
+					end
+					
+					-- set mount text
+					if (mountText:GetCount() > 0) then
+						lineMount:Push(TT_Mount:format(mountText:Concat()));
 					end
 					
 					return true;
@@ -751,6 +788,38 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 		_G["GameTooltipTextLeft" .. currentDisplayParams.tipLineInfoIndex]:SetText(nil);
 	end
 	
+	-- Mount Line
+	if (lineMount:GetCount() > 0) then
+		local tipLineMountText = lineMount:Concat();
+		
+		if (currentDisplayParams.tipLineMountIndex) then
+			_G["GameTooltipTextLeft" .. currentDisplayParams.tipLineMountIndex]:SetText(tipLineMountText);
+		else
+			GameTooltip:AddLine(tipLineMountText);
+			currentDisplayParams.tipLineMountIndex = GameTooltip:NumLines();
+		end
+		
+		lineMount:Clear();
+	elseif (currentDisplayParams.tipLineMountIndex) then
+		_G["GameTooltipTextLeft" .. currentDisplayParams.tipLineMountIndex]:SetText(nil);
+	end
+	
+	-- Mount Lore Line
+	if (lineMountLore:GetCount() > 0) then
+		local tipLineMountLoreText = lineMountLore:Concat();
+		
+		if (currentDisplayParams.tipLineMountLoreIndex) then
+			_G["GameTooltipTextLeft" .. currentDisplayParams.tipLineMountLoreIndex]:SetText(tipLineMountLoreText);
+		else
+			GameTooltip:AddLine(tipLineMountLoreText, nil, nil, nil, true);
+			currentDisplayParams.tipLineMountLoreIndex = GameTooltip:NumLines();
+		end
+		
+		lineMountLore:Clear();
+	elseif (currentDisplayParams.tipLineMountLoreIndex) then
+		_G["GameTooltipTextLeft" .. currentDisplayParams.tipLineMountLoreIndex]:SetText(nil);
+	end
+	
 	-- Targeted By Line
 	if (lineTargetedBy:GetCount() > 0) then
 		local tipLineTargetedByText = format(TT_TargetedBy .. " (" .. TT_COLOR.text.default:WrapTextInColorCode(format("%d", lineTargetedBy:GetCount())) .. "): %s", TT_COLOR.text.default:WrapTextInColorCode(lineTargetedBy:Concat(", ")));
@@ -781,6 +850,8 @@ end
 function ttStyle:OnTipSetCurrentDisplayParams(TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 	-- set current display params for unit appearance
 	currentDisplayParams.tipLineInfoIndex = nil;
+	currentDisplayParams.tipLineMountIndex = nil;
+	currentDisplayParams.tipLineMountLoreIndex = nil;
 	currentDisplayParams.tipLineTargetedByIndex = nil;
 	currentDisplayParams.petLineLevelIndex = nil;
 	currentDisplayParams.mergeLevelLineWithGuildName = nil;
@@ -855,6 +926,8 @@ function ttStyle:OnTipResetCurrentDisplayParams(TT_CacheForFrames, tip, currentD
 	
 	-- reset current display params for unit appearance
 	currentDisplayParams.tipLineInfoIndex = nil;
+	currentDisplayParams.tipLineMountIndex = nil;
+	currentDisplayParams.tipLineMountLoreIndex = nil;
 	currentDisplayParams.tipLineTargetedByIndex = nil;
 	currentDisplayParams.petLineLevelIndex = nil;
 	currentDisplayParams.mergeLevelLineWithGuildName = nil;

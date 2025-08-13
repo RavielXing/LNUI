@@ -66,11 +66,12 @@ local GetStreamInfo
 local GetClubInfo
 local GetGlidingInfo
 
---Retail and Cata MoP API
+--Retail and Cata and MoP API
 local GetNumDayEvents
 local GetDayEvent
 local GetSpecializationInfo
 local GetSpecialization
+local GetLFGInfoServer
 
 --Cata and Wrath API
 local GetNumTalentTabs
@@ -84,6 +85,7 @@ local GetGameModeDisplayInfoByRecordID
 if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
 	GetNumDayEvents = _G.C_Calendar.GetNumDayEvents
 	GetDayEvent = _G.C_Calendar.GetDayEvent
+	GetLFGInfoServer = _G.GetLFGInfoServer
 end
 
 if wowVersion == "cata" then
@@ -262,6 +264,10 @@ function AFKS:OnEvent(event, ...)
 		end
 	end
 	
+	if ( wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" ) and select(3, GetLFGInfoServer(1)) then
+		return
+	end
+	
 	if UnitIsAFK("player") and not self.isAFK then
 		if wowVersion == "retail" and PVEFrame and PVEFrame:IsShown() or isCamp then return end
 		self:SetAFK(true)
@@ -278,7 +284,7 @@ function AFKS:Toggle()
 		self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS", "OnEvent")
 		self:RegisterEvent("PLAY_MOVIE", "OnEvent")
 		if wowVersion == "retail" then
-			self:RegisterEvent("LFG_PROPOSAL_SHOW", "OnEvent")
+			--self:RegisterEvent("LFG_PROPOSAL_SHOW", "OnEvent")
 			self:RegisterEvent("PARTY_INVITE_REQUEST", "OnEvent")
 			self:RegisterEvent("TALKINGHEAD_REQUESTED", "OnEvent")
 		end
@@ -290,7 +296,7 @@ function AFKS:Toggle()
 		self:UnregisterEvent("UPDATE_BATTLEFIELD_STATUS")
 		self:UnregisterEvent("PLAY_MOVIE")
 		if wowVersion == "retail" then
-			self:UnregisterEvent("LFG_PROPOSAL_SHOW")
+			--self:UnregisterEvent("LFG_PROPOSAL_SHOW")
 			self:UnregisterEvent("PARTY_INVITE_REQUEST")
 			self:UnregisterEvent("TALKINGHEAD_REQUESTED")
 		end

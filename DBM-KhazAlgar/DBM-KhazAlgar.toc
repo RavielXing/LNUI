@@ -1,11 +1,11 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-KhazAlgar
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-卡兹阿加世界
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-卡茲阿加世界
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## Dependencies: DBM-Core
-## Version: 11.2.5
+## Version: 11.2.6
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1
@@ -21,8 +21,8 @@
 ## X-DBM-Mod-Name-ruRU: Мировые боссы (Война Внутри)
 ## X-DBM-Mod-World-Boss: 1
 ## X-DBM-Mod-Sort: 110
-## X-DBM-Mod-MapID: 2774, 2601, 2552, 2708, 2706
-## X-DBM-Mod-LoadCID: 220999, 221067, 221224, 221084, 231821
+## X-DBM-Mod-MapID: 2738, 2601, 2552, 2708, 2706
+## X-DBM-Mod-LoadCID: 220999, 221067, 221224, 221084, 231821, 238319
 ## X-DBM-Mod-MinCoreRevision: 17286
 ## X-DBM-Mod-MinExpansion: 10
 

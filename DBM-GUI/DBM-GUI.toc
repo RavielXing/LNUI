@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-GUI
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-设置界面
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-設置界面
@@ -21,7 +21,7 @@
 ## LoadOnDemand: 1
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.2.5
+## Version: 11.2.6
 ## X-Website: https://deadlybossmods.com
 
 Polyfills.xml
@@ -29,7 +29,6 @@ Polyfills.xml
 localization.en.lua
 localization.cn.lua
 localization.tw.lua
-
 
 DBM-GUI.lua
 DBM-GUI_TestUI.lua

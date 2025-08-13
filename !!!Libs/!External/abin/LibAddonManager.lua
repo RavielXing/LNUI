@@ -599,9 +599,9 @@ end
 
 local function PopupData_OnShow(self)
 	local editBox = self.editBox
-	if editBox:IsShown() and editBox:GetText() ~= "" then
-		EditBox_Highlight(editBox)
-	end
+    if editBox and editBox:IsShown() and editBox:GetText() ~= "" then
+        EditBox_Highlight(editBox)
+    end
 end
 
 local function PopupData_EditBoxOnEscapePressed(self)
@@ -609,20 +609,22 @@ local function PopupData_EditBoxOnEscapePressed(self)
 end
 
 local function PopupData_OnAccept(self, arg1, func)
-	if type(func) ~= "function" then
-		return
-	end
+    if type(func) ~= "function" then
+        return
+    end
 
-	local editBox = self.editBox
-	if not editBox:IsShown() then
-		return func(arg1)
-	end
-
-	local text = strtrim(editBox:GetText())
-	if text == "" or func(arg1, text) then
-		EditBox_Highlight(editBox)
-		return 1
-	end
+    local editBox = self.editBox
+    -- 分情况处理：有输入框 vs 无输入框
+    if editBox and editBox:IsShown() then
+        local text = strtrim(editBox:GetText())
+        if text == "" or func(arg1, text) then
+            EditBox_Highlight(editBox)
+            return 1
+        end
+    else
+        -- 无输入框时直接调用回调
+        return func(arg1)
+    end
 end
 
 local function ParsePopupButtons(buttons)

@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][战斗]|r OmniCC
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
@@ -23,7 +23,7 @@
 ## Category-ruRU: Бой
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## Version: 11.2.4
+## Version: 11.2.5
 ## SavedVariables: OmniCCDB, OmniCC4Config
 
 embeds.xml

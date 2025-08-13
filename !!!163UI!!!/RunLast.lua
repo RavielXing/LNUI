@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20250705" and now <= "20250708" then
+        if now >= "20250811" and now <= "20250814" then
             local greetings = {
-                {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}, {"甄选推荐：魔兽世界导航及资料站 Wow114.com"}
+                {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20250705 + 1
+                local day = tonumber(now) - 20250811 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

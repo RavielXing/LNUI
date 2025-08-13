@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-StatusBarTimers
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-状态条计时器
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-狀態條計時器
@@ -19,7 +19,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.2.5
+## Version: 11.2.6
 ## X-Website: https://deadlybossmods.com
 
 DBT.lua

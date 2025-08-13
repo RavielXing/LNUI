@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][地图]|r Mapster
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图增强
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖增強
@@ -11,7 +11,7 @@
 ## Author: Nevcairiel
 ## SavedVariables: MapsterDB
 ## X-Category: Map
-## Version: 1.12.4
+## Version: 1.12.5
 ## X-License: All rights reserved.
 ## X-Curse-Project-ID: 14376
 ## X-WoWI-ID: 8306

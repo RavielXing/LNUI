@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 80000
 ## Title: Lib: ItemBuffs-1.0
 ## Notes: Buff-to-item database.
 ## Author: Adirelle

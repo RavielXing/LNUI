@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][团队]|r Decursive
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 一键驱散
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 一鍵驅散

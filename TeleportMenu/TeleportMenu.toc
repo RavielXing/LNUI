@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][管理]|r Teleport Menu
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 传送菜单
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 傳送菜單
@@ -21,7 +21,7 @@
 ## Category-zhTW: 使用者介面
 
 ## Author: Justwait
-## Version: v11.0-5-gba00dc5
+## Version: v11.1-2-ge2536cf
 ## SavedVariables: TeleportMenuDB
 
 ## X-Curse-Project-ID: 1087836

@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][战斗]|r Parrot
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 浮动战斗信息
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 浮動戰鬥信息

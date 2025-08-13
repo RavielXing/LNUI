@@ -840,6 +840,7 @@ U1STAFFDYZ={
 	["昭昭素月明-燃烧之刃"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|cFFFFFF00★|r", ["岁岁不知春-白银之手"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|cFFFFFF00★|r",
 	["小天真-伊森利恩"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9小天真么么哒（魔兽世界第一大美女）|r|cFFFFFF00★|r",
 	["圣亞爱乐-试炼之环"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9圣亚爱乐|r|cFFFFFF00★|r",
+	["记忆酱-凤凰之神"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9寂寞de记忆|r|cFFFFFF00★|r",
 }
 
 function U1AddDonatorTitle(self, partOrFullName, returnOnly)

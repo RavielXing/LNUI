@@ -178,6 +178,7 @@ function IIOEquipmentSummaryEntryMixin:Clear()
     self.ItemLink:SetText("|cff7f7f7f"..(self.slotName or "-").."|r")
 end
 
+
 function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versatility)
     if crit then
         self.Crit:Show()

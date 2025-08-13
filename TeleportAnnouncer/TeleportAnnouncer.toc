@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][聊天]|r TeleportAnnouncer
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 传送门通报
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 傳送門通報

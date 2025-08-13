@@ -4,8 +4,8 @@ SLASH_RELOADUI1 = "/rl"
 SLASH_RELOADUI2 = "/aa"
 
 --刪除自動輸入DELETE---
-hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_ITEM"],"OnShow",function(s) s.editBox:SetText(DELETE_ITEM_CONFIRM_STRING) end)
-hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_QUEST_ITEM"],"OnShow",function(s) s.editBox:SetText(DELETE_ITEM_CONFIRM_STRING) end)
+hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_ITEM"],"OnShow",function(s) s:GetEditBox():SetText(DELETE_ITEM_CONFIRM_STRING) end)
+hooksecurefunc(StaticPopupDialogs["DELETE_GOOD_QUEST_ITEM"],"OnShow",function(s) s:GetEditBox():SetText(DELETE_ITEM_CONFIRM_STRING) end)
 
 --[網格界面校正] 
 SLASH_EA1 = "/ab" 

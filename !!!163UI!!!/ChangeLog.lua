@@ -8,10 +8,42 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年8月7日更新内容][347-1版]：|r
+|cff19CCF9[2025年8月11日更新内容][350版]：|r
+1.技能栏保存(Myslot)升级到5.23.3
+2.大米路线规划(MythicDungeonTools)升级到5.5.2
+3.背包物品同步(Syndicator)升级到225
+4.背包增强插件(Baganator)升级到725
+5.地图增强(Mapster)升级到1.12.5
+6.大米战利品查询(KeystoneLoot)升级到1.10.5
+7.队友技能监控(omnicd)升级到2.8.23
+8.源生血条增强(PlateColor)升级到20250809
+9.角色进度查询(SavedInstances)升级到11.2.1
+10.传送菜单(TeleportMenu)升级到11.1-2
+11.鼠标提示增强(TipTac)升级到25.08.09
+12.聊天过滤器(WindChatFilter)升级到1.6.3
+13.密语记录(WhisperPop)修复清空记录的报错
+14.PVP战场框体(BattleGroundEnemies)回归
+15.控制技能提示(BigDebuffs)升级到53
+16.伤害统计(Details)升级到20250809.13659.165
+17.Hekili输出助手(Hekili)升级到11.2.0-1.0.0f
+18.装备比较评分(Pawn)升级到2.11.5
+19.稀有精英探测(RareScanner)升级到11.2.0.2
+
+|cff19CCF9[2025年8月9日更新内容][349版]：|r
+1.团队报警(DBM-Core)升级到11.2.6
+2.多米诺动作条(Dominos)升级到11.2.0
+3.装备升級提示(ItemUpgradeTip)升级到4.0.3
+4.源生血条增强(PlateColor)升级到20250808
+5.宠物战队(Rematch)升级到5.2.11
+6.传送菜单(TeleportMenu)升级到11.1-1
+7.任务指示线(WaypointUI)升级到0.0.4
+8.世界任务增强(WorldQuestTracker)升级到11.2.0.535
+9.幻化装备提示(CaerdonWardrobe)升级到4.0.4
+
+|cff19CCF9[2025年8月8日更新内容][348-2版]：|r
 1.缓解卡动作条(TalentTreeTweaks)升级到1.12.52
-2.背包物品同步(Syndicator)升级到224
-3.背包增强插件(Baganator)升级到724-1
+2.背包物品同步(Syndicator)升级到224-1
+3.背包增强插件(Baganator)升级到724-2
 4.装备比较评分(Pawn)升级到2.11.4
 5.团员信息统计(AbyTeamStats)升级到20250807
 6.SUF头像增强(ShadowedUnitFrames)升级到4.4.12
@@ -21,15 +53,15 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 10.拍卖小助手(Auctionator)升级到288
 11.集合石(MeetingStone)升级到20250805_v1
 12.库文件(!!!Libs)升级到20250805
-13.DBM五人副本模块(DBM-Dungeons)升级到205
+13.DBM五人副本模块(DBM-Dungeons)升级到206
 14.团队报警(DBM-Core)升级到11.2.5
-15.老农小功能集(LNui)升级到20250806
+15.老农小功能集(LNui)升级到20250807
 16.幻化装备提示(CaerdonWardrobe)升级到4.0.2
 17.站位提醒(GTFO)升级到5.18.1
 18.便捷小工具插件(Plumber)升级到1.7.2-b
 19.角色进度查询(SavedInstances)升级到11.2.0
 20.WA(WeakAuras)升级到5.20.1
-21.游戏界面移动(BlizzMove)升级到3.7.2
+21.游戏界面移动(BlizzMove)升级到3.7.3
 22.团队框架(Cell)升级到259
 23.地图标记(HandyNotes)各模块升级到121
 24.大米战利品查询(KeystoneLoot)升级到1.10.4
@@ -45,8 +77,17 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 34.世界任务增强(WorldQuestTracker)升级到11.2.0.534
 35.伤害统计(Details)升级到20250806.13650.165
 36.属性溢出提示(TrueStatValues)升级到1.4.6
-37.PVP战场框体(BattleGroundEnemies)临时下架
+37.装备装等观察(ItemInfoOverlay)升级到2.3.20
+38.稀有精英探测(RareScanner)升级到11.2.0.1
+39.Hekili输出助手(Hekili)升级到11.2.0-1.0.0e
+40.AFK屏保(AFKS)升级到1.10.2
+41.多米诺动作条(Dominos)升级到11.1.8
+42.头像血条颜色(HealthBarColor)升级到3.5.8
+43.技能冷却计时(OmniCC)升级到11.2.5
+44.技能超距提示(tullaRange)升级到11.1.2
+45.PVP战场框体(BattleGroundEnemies)临时下架
 |cffFF1A1A（Interface\AddOns文件夹下，请删除BattleGroundEnemies文件夹）|r
+46.修复已知Bug（感谢 KeiraMetz @ NGA）
 
 |cff19CCF9[2025年8月2日更新内容][346版]：|r
 1.幻化装备提示(CanIMogIt)下架，使用CaerdonWardrobe

@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][管理]|r Myslot
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 技能栏保存
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 技能欄保存
@@ -20,10 +20,9 @@
 ## Notes-zhCN: Myslot 用于在账户之间传输设置。反馈: farmer1992@gmail.com
 ## Notes-zhTW: Myslot 用於在帳號之間傳輸設定。反饋: farmer1992@gmail.com
 ## Author: Boshi Lian(farmer1992@gmail.com)
-## Version: v5.23.2
+## Version: v5.23.3
 ## SavedVariables: MyslotExports
 ## SavedVariablesPerCharacter: MyslotSettings
-
 
 libs\LibStub\LibStub.lua
 libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

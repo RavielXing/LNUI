@@ -1,4 +1,4 @@
-## Interface: 110107, 110200
+## Interface: 110200
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes_Dragonflight
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-巨龙时代
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-巨龍時代

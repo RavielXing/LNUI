@@ -34,7 +34,7 @@ local TTT_DefaultConfig = {
 	t_enable = true,                      -- "main switch", addon does nothing if false
 	t_showTalents = true,                 -- show talents
 	t_talentOnlyInParty = false,          -- only show talents/AIL for party/raid members
-	t_talentDontShowOutOfRange = false,   -- don't show talents/AIL for players out of range
+	t_talentDontShowOutOfRange = false,   -- don't show talents/AIL for players out of range	
 	
 	t_showRoleIcon = true,                -- show role icon
 	t_showTalentIcon = true,              -- show talent icon
@@ -218,9 +218,9 @@ function TTT_UpdateTooltip(unitCacheRecord)
 			else
 				-- check if talents/AIL for people out of range shouldn't be shown
 				if (not cfg.t_talentDontShowOutOfRange) then
-					specText:Push(TTT_TEXT.outOfRange);
-				end
-			end
+				    specText:Push(TTT_TEXT.outOfRange);
+			    end
+			end				
 		
 		-- no talents available
 		elseif (unitCacheRecord.talents == LFF_TALENTS.na) then
@@ -242,7 +242,7 @@ function TTT_UpdateTooltip(unitCacheRecord)
 			
 			if (cfg.t_showTalentIcon) and (unitCacheRecord.talents.iconFileID) then
 				spacer = (specText:GetCount() > 0) and " " or "";
-
+				
 				specText:Push(spacer .. LibFroznFunctions:CreateMarkupForClassIcon(unitCacheRecord.talents.iconFileID));
 			end
 			
@@ -298,10 +298,10 @@ function TTT_UpdateTooltip(unitCacheRecord)
 			else
 				-- check if talents/AIL for people out of range shouldn't be shown
 				if (not cfg.t_talentDontShowOutOfRange) then
-					ailAndGSText:Push(TTT_TEXT.outOfRange);
-				end
+				    ailAndGSText:Push(TTT_TEXT.outOfRange);
+			    end
 			end
-		
+			
 		-- no average item level available
 		elseif (unitCacheRecord.averageItemLevel == LFF_AVERAGE_ITEM_LEVEL.na) then
 			ailAndGSText:Clear();
