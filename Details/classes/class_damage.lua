@@ -4254,7 +4254,7 @@ function damageClass:ToolTip_DamageDone(instancia, numero, barra, keydown)
 				--small blank space
 				Details:AddTooltipSpellHeaderText("", headerColor, 1, false, 0.1, 0.9, 0.1, 0.9, true)
 
-				Details:AddTooltipSpellHeaderText(Loc ["Damage by Encounter Phase"], headerColor, 1, [[Interface\Garrison\orderhall-missions-mechanic8]], 11/64, 53/64, 11/64, 53/64) --lnui
+				Details:AddTooltipSpellHeaderText(Loc ["- Damage Per Phase"], headerColor, 1, [[Interface\Garrison\orderhall-missions-mechanic8]], 11/64, 53/64, 11/64, 53/64)  --lnui
 				Details:AddTooltipHeaderStatusbar(r, g, b, barAlha)
 
 				local playerPhases = {}

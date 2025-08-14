@@ -1,3 +1,8 @@
+--- LibChangelog
+-- Provides an way to create a simple ingame frame to show a changelog
+
+
+
 local _, Data = ...
 local L = Data.L
 
@@ -7,7 +12,12 @@ local LibChangelog = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not LibChangelog then return end
 
+
+-- Lua APIs
 local pcall, error, type, pairs = pcall, error, type, pairs
+
+
+
 
 local NEW_MESSAGE_FONTS = {
     version = GameFontNormalHuge,
@@ -42,6 +52,11 @@ function LibChangelog:CreateString(frame, text, font, offset)
       offset = -5
     end
   
+
+    --print("ScrollChild width", frame.scrollChild:GetWidth())
+    --print("scrollBar width", frame.scrollBar:GetWidth())
+    -- frame.scrollBar:GetWidth() == frame.scrollChild:GetWidth()
+
     entry:SetFontObject(font or "GameFontNormal")
     entry:SetText(text)
     entry:SetJustifyH("LEFT")
@@ -57,6 +72,8 @@ function LibChangelog:CreateString(frame, text, font, offset)
 
     return entry
 end
+
+-- Did this just to get nice alignment on the bulleted entries (otherwise the text wrapped below the bulle
 
 function LibChangelog:CreateBulletedListEntry(frame, text, font, offset)
     local bullet = self:CreateString(frame, "- ", font, offset)
@@ -83,7 +100,7 @@ function LibChangelog:ShowChangelog(addonName)
 
     if not addonData then return error("LibChangelog: '"..addonName.. "' was not registered. Please use :Register() first", 2) end
 
-    local firstEntry = addonData.changelogTable[1]
+    local firstEntry = addonData.changelogTable[1]  --firstEntry contains the newest Version
 
     local addonSavedVariablesTable = addonData.savedVariablesTable
 
@@ -97,19 +114,26 @@ function LibChangelog:ShowChangelog(addonName)
         if frame.SetTitle then
             frame:SetTitle(addonData.texts.title or addonName.." News")
         else
+            --workaround for TBCC
             frame.TitleText:SetText(addonData.texts.title or addonName.." News")
         end
         frame.Inset:SetPoint("TOPLEFT", 4, -25)
-
+        
+        -- frame:EnableMouse(true)
+        
         frame:SetSize(500, 500)
         frame:SetPoint("CENTER")
- 
+        -- frame:SetMovable(true)
+        -- frame:RegisterForDrag("LeftButton")
+        -- frame:SetScript("OnDragStart", frame.StartMoving)
+        -- frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+        
         frame.scrollBar = CreateFrame("ScrollFrame", nil, frame.Inset, "UIPanelScrollFrameTemplate")
         frame.scrollBar:SetPoint("TOPLEFT", 10, -6)
         frame.scrollBar:SetPoint("BOTTOMRIGHT", -27, 6)
         
         frame.scrollChild = CreateFrame("Frame")
-        frame.scrollChild:SetSize(1, 1)
+        frame.scrollChild:SetSize(1, 1) -- it doesnt seem to matter how big it is, the only thing that not works is setting the height to really high number, then you can scroll forever
         
         frame.scrollBar:SetScrollChild(frame.scrollChild)
 
@@ -140,7 +164,8 @@ function LibChangelog:ShowChangelog(addonName)
             fonts = VIEWED_MESSAGE_FONTS
         end
 
-        self:CreateString(addonData.frame, versionEntry.Version, fonts.version, -30)
+        -- Add version string
+        self:CreateString(addonData.frame, versionEntry.Version, fonts.version, -30) --add a nice spacing between the version header and the previous text
 
         if versionEntry.General then
             self:CreateString(addonData.frame, versionEntry.General, fonts.text)

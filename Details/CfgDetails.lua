@@ -60,4 +60,3 @@ U1RegisterAddon("Details_Vanguard", { title = LOCALE_zhCN and "坦克模块" or 
 U1RegisterAddon("Details_Compare2", { title = LOCALE_zhCN and "对比模块" or "對比模塊", load = "NORMAL", }); --如果没有load就会报错SetPoint
 U1RegisterAddon("Details_DeathGraphs", { title = LOCALE_zhCN and "进阶死亡纪录" or "進階死亡紀錄", load = "NORMAL", });
 U1RegisterAddon("Details_Elitism", { title = LOCALE_zhCN and "可避免伤害分析" or "可避免傷害分析", load = "NORMAL", });
-U1RegisterAddon("Details_TWW", { title = LOCALE_zhCN and "TWW皮肤" or "TWW皮膚", load = "NORMAL", });

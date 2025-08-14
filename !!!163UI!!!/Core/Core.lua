@@ -823,6 +823,7 @@ U1STAFFDY={
     ["闪耀波丽露-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["我的比心心-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["大女神之怒-破碎岭"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r",
     ["抖音丶玄灵沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r", ["玄灵沐沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r",
     ["冬瓜骑士-轻风之语"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9冬瓜仔|r|cFFFFFF00★|r",
+    ["灬影子灬-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9影子魔兽|r|cFFFFFF00★|r", ["吃配吃土-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9影子魔兽|r|cFFFFFF00★|r",
 }
 
 --B站主播名单

@@ -4,7 +4,7 @@ local AddonName = ...
 local Data = select(2, ...)
 
 local allieDefaults15man = {
-	Enabled = false,	-- bf@178.com
+	Enabled = true,
 	minPlayerCount = 6,
 	maxPlayerCount = 15,
 
@@ -325,6 +325,7 @@ Data.defaultSettings = {
 	profile = {
 		Locked = false,
 		Debug = false,
+		DebugBlizzEvents = false,
 		DebugToSV = false,
 		DebugToSV_ResetOnPlayerLogin = true,
 		DebugToChat = false,
@@ -339,7 +340,7 @@ Data.defaultSettings = {
 		DisableRaidFramesInArena = false,
 		DisableRaidFramesInBattleground = false,
 
-		ShowBGEInArena = false,	-- bf@178.com
+		ShowBGEInArena = true,
 		ShowBGEInBattleground = true,
 
 		MyTarget_Color = {1, 1, 1, 1},
@@ -389,7 +390,9 @@ Data.defaultSettings = {
 			CustomPlayerCountConfigsEnabled = false,
 
 			RangeIndicator_Enabled = true,
-			RangeIndicator_Range = 40,
+			RangeIndicator_Range = 40, --not used anymore, but kept for compatibility
+			RangeIndicator_Range_InCombat = 40,
+			RangeIndicator_Range_OutOfCombat = 40,
 			RangeIndicator_Alpha = 0.55,
 			RangeIndicator_Everything = true,
 			RangeIndicator_Frames = {},
@@ -597,7 +600,7 @@ Data.defaultSettings = {
 				},
 				enemyDefault15man,
 				{
-					Enabled = false,	-- bf@178.com
+					Enabled = true,
 					minPlayerCount = 16,
 					maxPlayerCount = 40,
 
@@ -747,12 +750,14 @@ Data.defaultSettings = {
 			}
 		},
 		Allies = {
-			Enabled = false,	-- bf@178.com
+			Enabled = true,
 
 			CustomPlayerCountConfigsEnabled = false,
 
 			RangeIndicator_Enabled = true,
-			RangeIndicator_Range = 40,
+			RangeIndicator_Range = 40, --not used anymore, but kept for compatibility
+			RangeIndicator_Range_InCombat = 40,
+			RangeIndicator_Range_OutOfCombat = 40,
 			RangeIndicator_Alpha = 0.55,
 			RangeIndicator_Everything = true,
 			RangeIndicator_Frames = {},
@@ -965,7 +970,7 @@ Data.defaultSettings = {
 				},
 				allieDefaults15man,
 				{
-					Enabled = false,	-- bf@178.com
+					Enabled = true,
 					minPlayerCount = 16,
 					maxPlayerCount = 40,
 

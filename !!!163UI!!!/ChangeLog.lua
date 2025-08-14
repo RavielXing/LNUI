@@ -8,7 +8,28 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年8月11日更新内容][350版]：|r
+|cff19CCF9[2025年8月14日更新内容][353版]：|r
+1.Hekili输出助手(Hekili)升级到11.2.0-1.0.0h
+2.PVP战场框体(BattleGroundEnemies)升级到11.2.0.2
+3.控制技能提示(BigDebuffs)升级到54
+4.团队报警(DBM-Core)升级到11.2.7
+5.多米诺动作条(Dominos)升级到11.2.1
+6.站位提醒(GTFO)升级到5.18.3
+7.地图标记(HandyNotes)各模块升级到123
+8.团长工具(MRT)升级到5200
+9.大米路线规划(MythicDungeonTools)升级到5.5.3
+10.界任务增强(WorldQuestTracker)升级到11.2.0.536
+11.背包物品同步(Syndicator)升级到226
+12.背包增强插件(Baganator)升级到728
+13.伤害统计(Details)升级到20250811.13666.165
+14.地图全笔记(HandyNotes_MapNotes)升级到3.0.4
+15.传送菜单(TeleportMenu)修复无炉石玩具报错问题
+16.大米计时增强(AngryKeystones)升级到0.32.10
+17.幻化装备提示(CaerdonWardrobe)升级到4.0.5
+18.DBM五人副本模块(DBM-Dungeons)升级到208
+19.直观客人订单列表(PatronOffers)升级到1.2e
+
+|cff19CCF9[2025年8月11日更新内容][350、1版]：|r
 1.技能栏保存(Myslot)升级到5.23.3
 2.大米路线规划(MythicDungeonTools)升级到5.5.2
 3.背包物品同步(Syndicator)升级到225

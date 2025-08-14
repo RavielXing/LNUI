@@ -5,12 +5,13 @@
 ## X-Vendor: LNui
 ## IconTexture: 409545
 ## DefaultState: Disabled
-## Version: 121
+## Version: 123
 ## Notes: Cataclysm Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
 ## X-Embeds: Ace3
 ## SavedVariables: HandyNotes_CataclysmDB
+
 
 embeds.xml
 core\core.xml

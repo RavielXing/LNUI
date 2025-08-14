@@ -35,7 +35,7 @@ addon:RegisterDB("WhisperPopDB")
 addon:RegisterSlashCmd("whisperpop", "wp")
 
 addon.ICON_FILE = "Interface\\Icons\\INV_Letter_04"
-addon.SOUND_FILE = "Interface\\AddOns\\WhisperPop\\Sounds\\Notify.mp3"
+addon.SOUND_FILE = "Interface\\AddOns\\WhisperPop\\Sounds\\Notify.ogg"
 addon.BACKGROUND = "Interface\\DialogFrame\\UI-DialogBox-Background"
 addon.BORDER = "Interface\\Tooltips\\UI-Tooltip-Border"
 

@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: 236415
 ## DefaultState: Disabled
-## Version: 121
+## Version: 123
 ## Notes: Legion Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

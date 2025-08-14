@@ -204,39 +204,19 @@ local GetItemCount = C_Item.GetItemCount
 --------------------------------------
 
 local function SetTextureByItemId(frame, itemId)
-	frame:SetNormalTexture(DEFAULT_ICON) -- Temp while loading
-	local item = Item:CreateFromItemID(tonumber(itemId))
-	item:ContinueOnItemLoad(function()
-		local icon = item:GetItemIcon()
-		frame:SetNormalTexture(icon)
-	end)
+    -- 添加有效性检查
+    if not itemId or itemId == 0 then
+        frame:SetNormalTexture(DEFAULT_ICON)
+        return
+    end
+    
+    frame:SetNormalTexture(DEFAULT_ICON) -- 临时占位图标
+    local item = Item:CreateFromItemID(tonumber(itemId))
+    item:ContinueOnItemLoad(function()
+        local icon = item:GetItemIcon()
+        frame:SetNormalTexture(icon)
+    end)
 end
-
--- local function retrySetNormalTexture(button, itemId, attempt)
--- 	local attempts = attempt or 1
--- 	local _, _, _, _, _, _, _, _, _, itemTexture = C_Item.GetItemInfo(itemId)
--- 	if itemTexture then
--- 		button:SetNormalTexture(itemTexture)
--- 		return
--- 	end
--- 	if attempts < 5 then
--- 		C_Timer.After(1, function()
--- 			retrySetNormalTexture(button, itemId, attempts + 1)
--- 		end)
--- 	else
--- 		print(APPEND .. L["Missing Texture %s"]:format(itemId))
--- 	end
--- end
-
--- local function retryGetToyTexture(toyId, attempt)
--- 	local attempts = attempt or 1
--- 	local _, name, texture = C_ToyBox.GetToyInfo(toyId)
--- 	if attempts < 5 then
--- 		C_Timer.After(0.1, function()
--- 			retryGetToyTexture(toyId, attempts + 1)
--- 		end)
--- 	end
--- end
 
 --------------------------------------
 --- Tooltip
@@ -772,40 +752,65 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 end
 
 function tpm:updateHearthstone()
-	local hearthstoneButton = TeleportMeButtonsFrame.hearthstoneButton
-	if not hearthstoneButton then
-		return
-	end
+    local hearthstoneButton = TeleportMeButtonsFrame.hearthstoneButton
+    if not hearthstoneButton then
+        return
+    end
 
-	if db["Teleports:Hearthstone"] == "rng" then
-		local rng = math.random(#tpm.AvailableHearthstones)
-		hearthstoneButton:SetNormalTexture(1669494) -- misc_rune_pvp_random
-		hearthstoneButton:SetAttribute("type", "toy")
-		hearthstoneButton:SetAttribute("toy", tpm.AvailableHearthstones[rng])
-	elseif db["Teleports:Hearthstone"] == "disabled" then
-		hearthstoneButton:Hide()
-		return
-	elseif db["Teleports:Hearthstone"] ~= "none" then
-		SetTextureByItemId(hearthstoneButton, db["Teleports:Hearthstone"])
-		hearthstoneButton:SetAttribute("type", "toy")
-		hearthstoneButton:SetAttribute("toy", db["Teleports:Hearthstone"])
-		hearthstoneButton:SetScript("OnEnter", function(s)
-			setToolTip(s, "toy", db["Teleports:Hearthstone"], true)
-		end)
-	else
-		if C_Item.GetItemCount(6948) == 0 then
-			-- print(APPEND .. L["No Hearthtone In Bags"])--lnui
-			hearthstoneButton:Hide()
-			return
-		end
-		SetTextureByItemId(hearthstoneButton, 6948)
-		hearthstoneButton:SetAttribute("type", "item")
-		hearthstoneButton:SetAttribute("item", "item:6948")
-		hearthstoneButton:SetScript("OnEnter", function(s)
-			setToolTip(s, "item", 6948, true)
-		end)
-	end
-	hearthstoneButton:Show()
+    -- 确保随机炉石只使用有效的玩具ID
+    if db["Teleports:Hearthstone"] == "rng" then
+        if #tpm.AvailableHearthstones > 0 then
+            local rng = math.random(#tpm.AvailableHearthstones)
+            local toyId = tpm.AvailableHearthstones[rng]
+            hearthstoneButton:SetNormalTexture(1669494) -- 随机图标
+            hearthstoneButton:SetAttribute("type", "toy")
+            hearthstoneButton:SetAttribute("toy", toyId)
+            hearthstoneButton:SetScript("OnEnter", function(s)
+                setToolTip(s, "toy", toyId, true)
+            end)
+        else
+            -- 没有可用炉石时隐藏按钮
+            hearthstoneButton:Hide()
+            return
+        end
+    elseif db["Teleports:Hearthstone"] ~= "none" then
+        -- 检查指定炉石是否有效
+        local toyId = db["Teleports:Hearthstone"]
+        if PlayerHasToy(toyId) then
+            SetTextureByItemId(hearthstoneButton, toyId)
+            hearthstoneButton:SetAttribute("type", "toy")
+            hearthstoneButton:SetAttribute("toy", toyId)
+            hearthstoneButton:SetScript("OnEnter", function(s)
+                setToolTip(s, "toy", toyId, true)
+            end)
+        else
+            -- 无效炉石时回退到普通炉石
+            if C_Item.GetItemCount(6948) == 0 then
+                hearthstoneButton:Hide()
+                return
+            end
+            SetTextureByItemId(hearthstoneButton, 6948)
+            hearthstoneButton:SetAttribute("type", "item")
+            hearthstoneButton:SetAttribute("item", "item:6948")
+            hearthstoneButton:SetScript("OnEnter", function(s)
+                setToolTip(s, "item", 6948, true)
+            end)
+        end
+    else
+        -- 普通炉石逻辑
+        if C_Item.GetItemCount(6948) == 0 then
+            hearthstoneButton:Hide()
+            return
+        end
+        SetTextureByItemId(hearthstoneButton, 6948)
+        hearthstoneButton:SetAttribute("type", "item")
+        hearthstoneButton:SetAttribute("item", "item:6948")
+        hearthstoneButton:SetScript("OnEnter", function(s)
+            setToolTip(s, "item", 6948, true)
+        end)
+    end
+    
+    hearthstoneButton:Show()
 end
 
 local function createAnchors()
@@ -840,12 +845,11 @@ local function createAnchors()
 	end
 
 	for _, teleport in ipairs(tpTable) do
-		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
 		local texture
 		local known
 
 		-- Checks and overwrites
-		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
+		if teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
 			known = true
@@ -872,12 +876,12 @@ local function createAnchors()
 			known = true
 		end
 
-		if showHearthstone and not known and teleport.hearthstone then -- Player has no HS in bags and not set a custom TP.
+		if not known and teleport.hearthstone then -- Player has no HS in bags and not set a custom TP.
 			-- print(APPEND .. L["No Hearthtone In Bags"])--lnui
 		end
 
 		-- Create Stuff
-		if known and (teleport.type == "toy" or teleport.type == "item" or teleport.type == "spell" or (showHearthstone and teleport.hearthstone)) then
+		if known and (teleport.type == "toy" or teleport.type == "item" or teleport.type == "spell") then
 			tpm:DebugPrint(teleport.hearthstone)
 			local button = CreateSecureButton(buttonsFrame, teleport.type, nil, teleport.id --[[@as integer]], teleport.hearthstone)
 			local yOffset = -globalHeight * buttonsFrame:GetButtonAmount()
@@ -999,7 +1003,6 @@ function tpm:Setup()
 		db["Teleports:Hearthstone"]
 		and db["Teleports:Hearthstone"] ~= "rng"
 		and db["Teleports:Hearthstone"] ~= "none"
-		and db["Teleports:Hearthstone"] ~= "disabled"
 		and not PlayerHasToy(db["Teleports:Hearthstone"] --[[@as integer]])
 	then
 		print(APPEND .. L["Hearthone Reset Error"]:format(db["Teleports:Hearthstone"]))
@@ -1027,7 +1030,7 @@ function events:ADDON_LOADED(...)
 		db = tpm:GetOptions()
 		tpm.settings.current_season = 3
 
-		db.debug = true
+		db.debug = false
 		f:UnregisterEvent("ADDON_LOADED")
 	end
 end

@@ -174,9 +174,9 @@ Data.Interruptdurations = {
 	[147362]= 3, -- [Hunter] Countershot
 	[187707]= 3, -- [Hunter] Muzzle
 	[1766]	= 5,   -- [Rogue] Kick
-	[183752]= 3, -- [DH] Consume Magic, Disrupt since  8.0.1
-	[47528]	= 3,  -- [DK] Mind Freeze
-	[91802]	= 2,  -- [DK] Shambling Rush
+	[183752]= 3, -- [Demon Hunter] Consume Magic, Disrupt since  8.0.1
+	[47528]	= 3,  -- [Death Knight] Mind Freeze
+	[91802]	= 2,  -- [Death Knight] Shambling Rush
 	[57994]	= 3,  -- [Shaman] Wind Shear
 	[115781]= 6, -- [Warlock] Optical Blast
 	[19647]	= 6,  -- [Warlock] Spell Lock
@@ -238,7 +238,7 @@ do
 		else
 			table_insert(Data.DrCategoryToSpell[categorieName], spellId)
 		end
-
+		
 		Data.SpellPriorities[spellId] = drCategoryToPriority[categorieName]
 	end
 
@@ -780,7 +780,7 @@ Data.BattlegroundspezificDebuffs = { --key = mapID, value = table with key = num
 
 
 
---[[
+--[[ 
 	Classic Data
 	Insignia of the Alliance 5 min CD
 	Insignia of the Horde 5 min CD
@@ -1121,10 +1121,10 @@ do
 		if classToken then
 			Data.Classes[classToken] = {Ressource = ClassRessources[classToken]}-- for Classic, TBCC Wrath, and any other expansions without specs and some brawls
 
-
-			if GetNumSpecializationsForClassID and GetSpecializationInfoByID and C_SpecializationInfo.GetSpecialization then --HasSpeccs
+			
+			if GetNumSpecializationsForClassID and GetSpecializationInfoByID and GetSpecialization then --HasSpeccs
 				for i = 1, GetNumSpecializationsForClassID(classID) do
-					local specID,maleSpecName,_,icon,role = GetSpecializationInfoForClassID(classID, i, 2) -- male version
+					local specID,maleSpecName,_,icon,role = GetSpecializationInfoForClassID(classID, i, 2) -- male version				
 
 					Data.Classes[classToken][maleSpecName] = {roleID = role, specID = specID, specIcon = icon, Ressource = specIdToRessource[specID]}
 					table.insert(Data.RolesToSpec[role], {classToken = classToken, specName = maleSpecName}) --for testmode

@@ -45,7 +45,6 @@ localization.en.lua
 localization.tw.lua
 localization.cn.lua
 
-
 Holidays\Omen.lua
 Holidays\ApothecaryTrio.lua
 Holidays\Ahune.lua

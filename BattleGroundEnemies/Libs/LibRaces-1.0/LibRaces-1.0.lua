@@ -2,7 +2,7 @@
 -- @class file
 -- @name LibRaces-1.0
 
-local MAJOR, MINOR = "LibRaces-1.0", tonumber((gsub("r57","r",""))) or 9999;
+local MAJOR, MINOR = "LibRaces-1.0", tonumber((gsub("r67","r",""))) or 9999;
 local LibRaces = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not LibRaces then return end
@@ -101,11 +101,14 @@ local function Unpack(step,...)
 	elseif step==2 then -- step2
 		local engLower,engCaseSens,lang,localized = ...;
 
+		-- lowercase and stripped like realm names on character names
 		local localeFemaleStripped = strip(localized[2] or localized[1],true);
 		local localeMaleStripped   = strip(localized[1],true);
 
+		-- is locale name gender neutral
 		local isNeutral = localeMaleStripped==localeFemaleStripped;
 
+		-- fill gender table
 		if isNeutral then
 			gender[localeMaleStripped] = 0;
 		else
@@ -117,12 +120,14 @@ local function Unpack(step,...)
 		if not isNeutral then
 			Unpack(3,localeMaleStripped, engLower, engCaseSens, lang);
 		end
-	else
+	else -- step1
 		for engLower, localizations in pairs(data) do
 			local engCaseSens = localizations.enUS[1];
+			-- english first
 			Unpack(2,engLower,engCaseSens,"enUS",localizations.enUS); -- exec Unpack step2
 			for lang, localized in pairs(localizations)do
 				if lang~="enUS" then
+					-- number, string, string, string, string
 					Unpack(2,engLower,engCaseSens,lang,localized); -- exec Unpack step2
 				end
 			end
@@ -131,6 +136,22 @@ local function Unpack(step,...)
 	end
 end
 
+--[[
+Notes:
+	* returns nil if no match found
+Arguments:
+	raceName -
+Returns:
+	englishToken - english version without spacer like realm name behind character names
+Example:
+	"NightElf", "Night Elf" = LibRaces:GetRaceToken("Elfe de la nuit")
+	/dump LibStub("LibRaces-1.0"):GetRaceToken("Elfe de la nuit")
+--]]
+
+--- Returns english race token and name from any client supported language
+-- @param name Race name (all client supported languages)
+-- @return English tokenized race name (without dashes and whitespaces)
+-- @return English race name
 function LibRaces:GetRaceToken(name)
 	if self~=LibRaces then name=self; end
 	if Unpack then Unpack(); end
@@ -140,6 +161,32 @@ function LibRaces:GetRaceToken(name)
 	end
 end
 
+--[[
+Notes:
+	* if lang nil or not match with client supported language codes then it fall back to current client language
+	* returns nil if no match found
+Arguments:
+	raceName - race name (all client supported languages)
+	languageCode - deDE, enGB, enUS, esES, esMX, frFR, itIT, koKR, ptBR, ptPT, ruRU, zhCN, zhTW or de, en, es, mx, fr, it, ko, pt, br, ru, cn, tw
+	genderIndex - 0=Neutral, 1=Male, 2=Female
+Returns (without 3. argument):
+	raceNameMale - male race name in choosen language
+	raceNameFemale - female race name in choosen language
+Returns (with 3. argument):
+	raceName - neutral, male or female race name in choosen language
+Examples:
+	"Orco", "Orchessa" = LibRaces:GetRaceName("Orc","itIT") -- Orc [english to italian]
+	"Elfa Sangrenta" = LibRaces:GetRaceName("Эльф крови","ptPT",2) -- Blood Elf [Russian to female portuguese]
+	/dump LibStub("LibRaces-1.0"):GetRaceName("Orc","itIT")
+	/dump LibStub("LibRaces-1.0"):GetRaceName("Эльф крови","ptPT",2)
+--]]
+
+--- Returns name of race by selected language and gender or both gender names of race by choosen language
+-- @paramsig name[, language[, gender]]
+-- @param name Name of playable race (all client supported languages)
+-- @param language The language code like enUS, ptBR or shorter like de, tw or cn (optional)
+-- @param gender Choose gender 1=male, 2=female (optional)
+-- @return Male and female name of race or name of race by selected gender
 function LibRaces:GetRaceName(raceName, lang, gender)
 	if self~=LibRaces then raceName,lang,gender=self,raceName,lang; end
 	assert(type(raceName)=="string","<LibRaces-1.0>:GetRaceName(<raceName(string)>[,<languageCode(string)>[,<gender(number 1=male|2=female)>]])");
@@ -150,10 +197,25 @@ function LibRaces:GetRaceName(raceName, lang, gender)
 		if gender==1 or gender==2 then
 			return race[lang][gender];
 		end
-		return unpack(race[lang]);
+		return unpack(race[lang]); -- return male, female
 	end
+	-- nil on fail
 end
 
+--[[
+Notes:
+	* returns nil if no match found
+Arguments:
+	raceName - race name (all client supported languages)
+Returns:
+	languageCodeN - a list of language code matching with given race name
+Example:
+	"deDE","enGB","enUS","frFR","itIT","ptBT","ptPT" = LibRaces:GetLanguageByRaceName("Troll")
+	/dump LibStub("LibRaces-1.0"):GetLanguageByRaceName("Troll")
+--]]
+---
+-- @param name
+-- @return
 function LibRaces:GetLanguageByRaceName(name)
 	if self~=LibRaces then name = self; end
 	assert(type(name)=="string");
@@ -168,16 +230,47 @@ function LibRaces:GetLanguageByRaceName(name)
 	end
 end
 
+--[[
+Notes:
+	* returns nil if no match found
+Arguments:
+	raceName - race name (all client supported languages)
+Returns:
+	genderIndex - 0=Neutral, 1=Male, 2=Female
+	genderName - english gender name (uppercase)
+Example:
+	2, "FEMALE" = LibRaces:GetGenderByRaceName("Nachtelfe") -- german female night elf
+	/dump LibStub("LibRaces-1.0"):GetGenderByRaceName("Nachtelfe")
+--]]
+
+--- Returns gender of given race name
+-- @param name Name of a playable race (any client supported languages)
+-- @return The gender index (0=neutral, 1=male, 2=female) and english name of gender (uppercase)
 function LibRaces:GetGenderByRaceName(name)
 	if self~=LibRaces then name = self; end
 	assert(type(name)=="string");
 	if Unpack then Unpack(); end
 	local g = gender[strip(name,true)];
 	if g then
-		return g, genderEngStr[g];
+		return g, genderEngStr[g]; -- 0=neutral, 1=male, 2=female
 	end
 end
 
+--[[
+Notes:
+	* if lang nil or not match with client supported language codes then it fall back to current client language
+	* returns nil if no match found
+Arguments:
+	lang - language code like enUS, zhCN, mx or tw (optional)
+Returns:
+	names - a table of names by selected language
+Example:
+	table = LibRaces:GetAllNamesByLanguage("ptBR")
+	/dump LibStub("LibRaces-1.0"):GetAllNamesByLanguage("ptBR")
+--]]
+--- Returns a list of all race names by selected language or current client language
+-- @param lang Language code like deDE, ptBR or shorter like en or tw
+-- @return A table with localized race names
 function LibRaces:GetAllNamesByLanguage(lang)
 	if self~=LibRaces then lang = self; end
 	local result,tmp,lang,a,b = {},{};
@@ -201,10 +294,27 @@ function LibRaces:GetAllNamesByLanguage(lang)
 	return result,lang;
 end
 
+--[[
+Notes:
+	* returns nil if no match found
+Arguments:
+	text - a string containing a race name
+Returns:
+	raceLocaleName - localized name of only first found race
+	raceEngToken - english token of only first found race
+	raceEngName - english name of only first found race
+Example:
+	"Nachtelfe","NightElf","Night Elf" = LibRaces:FindRaceNameInText("Die junge Nachtelfe streift lautlos durch den dunklen Wald.")
+	/dump LibStub("LibRaces-1.0"):FindRaceNameInText("Die junge Nachtelfe streift lautlos durch den dunklen Wald.")
+--]]
+--- Finds race name in text and returns locaized and english race name
+-- @param text Text with race name
+-- @return Found race name in given language, english name without whitespaces and dashes and english race name
 function LibRaces:FindRaceNameInText(text)
 	if self~=LibRaces then text = self; end
 	assert(type(text)=="string","Usage: <LibRaces-1.0>:FindRaceNameInText(<text>) - string expected, got "..type(text));
 	local names,res = LibRaces:GetAllNamesByLanguage();
+	-- damned limitation of lua pattern...
 	for i=1, #names do
 		res = text:match(names[i]:gsub(" ","[ ]*"):gsub("%-","[%-]*"));
 		if res then

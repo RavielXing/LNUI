@@ -52,6 +52,7 @@ langs.enUS = {
 	["dungeon_Temple of the Jade Serpent"] = "Jade Serpent",
 	timeLimit = "Time Limit %s",
 }
+langs.enGB = langs.enUS
 
 langs.zhCN = {
 	["completion0"] = "你超时完成了 %s 的战斗。共耗时 %s，超出规定时间 %s。",
@@ -191,6 +192,7 @@ clues.enUS = {
 	coinpurse = "Coinpurse",
 	potion = "Potion",
 }
+clues.enGB = clues.enUS
 
 clues.zhCN = {
 	lightVest = "浅色上衣",
