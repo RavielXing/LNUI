@@ -714,8 +714,8 @@ function UUI.Top.Create(main)
             U1ChangeLogFrame:SetFrameLevel(UUI():GetFrameLevel()+10)
         end
     end)
-    CoreUIEnableTooltip(main.changelog, L["更新说明"], L["点击查看老农整合包更新内容。"])
-    UUI.AddChangeWithColsButton(main.changelog, L["更新说明"], L["更新"])
+    CoreUIEnableTooltip(main.changelog, L["更新记录"], L["点击查看老农整合包更新内容。"])
+    UUI.AddChangeWithColsButton(main.changelog, L["更新记录"], L["更新"])
 
     local lnuiReleaseLinkDialog = "163UIUI_Release_Link_Dialog" --可以随便定义，发布地址功能
     StaticPopupDialogs[lnuiReleaseLinkDialog] = {

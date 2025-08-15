@@ -16,7 +16,7 @@
     <Script file="Mage\Portal.lua"/>
   	<Script file="Mage\ConjureRefreshment.lua"/>
 
-	<!--<Script file="Paladin\Seals.lua"/>-->wd
+	<!--<Script file="Paladin\Seals.lua"/>-->
 	<!--<Script file="Paladin\Blessings.lua"/>-->
 	<Script file="Paladin\BeaconOfLight.lua"/>
 
@@ -31,13 +31,20 @@
 	<!--<Script file="Warlock\DarkIntent.lua"/>-->
 	<Script file="Warlock\Pets.lua"/>
 	<Script file="Warlock\Healthstone.lua"/>
+	<Script file="Warlock\Circle.lua"/>
+	<Script file="Warlock\Curse.lua"/>
 
 	<!--<Script file="Warrior\Stances.lua"/>-->
 	<Script file="Warrior\Shouts.lua"/>
 
 	<Script file="Monk\Statues.lua"/>
 	<!--<Script file="Monk\Legacies.lua"/>-->
-	
+
+	<Script file="Shaman\Totem.lua"/>
+	<Script file="Shaman\GroupAura.lua"/>
+
+	<Script file="Evoker\GroupAura.lua"/>
+
     <Script file="Common\CrystalOfInsanity.lua"/>
     <Script file="Common\LightforgedRune.lua"/>
 	<!--<Script file="Common\Alchemy.lua"/>-->

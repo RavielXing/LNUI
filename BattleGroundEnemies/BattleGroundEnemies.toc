@@ -6,11 +6,10 @@
 ## IconTexture: Interface\Icons\INV_Gizmo_Poltryiser_01
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: 11.2.0.2
+## Version: 11.2.0.5
 ## Author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB
 ## OptionalDeps: Ace3, LibStub, LibRaces-1.0, UTF8, DRList-1.0, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets
-
 ## X-Curse-Project-ID: 274066
 ## X-Wago-ID: nQN5aoNB
 

@@ -68,6 +68,18 @@ local update = function()
 
 
     if(#spellList > 0) then
+    	local specialPosition = 0
+    	for count in next, spellList do
+        	if (spellList[count].id == 193759) then
+        		specialPosition = count
+            end
+        end
+        if specialPosition then
+    		local specialProtal = spellList[specialPosition]
+        	table.remove(spellList, specialPosition)
+        	table.insert(spellList, specialProtal)
+    	end
+
         for count, tbl in next, spellList2 do
             button:SetAttribute('spell2List'..count, tbl.spell)
         end

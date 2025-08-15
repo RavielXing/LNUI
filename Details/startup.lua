@@ -57,6 +57,10 @@ function Details222.StartUp.StartMeUp()
 	Details.challengeModeMapId = C_ChallengeMode and C_ChallengeMode.GetActiveChallengeMapID and
 	C_ChallengeMode.GetActiveChallengeMapID()
 
+	if (Details.slashk_dnd) then
+		LIB_OPEN_RAID_MYTHIC_PLUS_DND = true
+	end
+
 	-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	--row single click, this determines what happen when the user click on a bar
 
@@ -458,10 +462,10 @@ function Details222.StartUp.StartMeUp()
 					if (lowerInstanceId) then
 						C_Timer.After(10, function()
 							if (lowerInstanceId:IsEnabled()) then
-								-- lowerInstanceId:InstanceAlert(Loc["STRING_VERSION_UPDATE"],
-									-- { [[Interface\GossipFrame\AvailableQuestIcon]], 16, 16, false }, 60,
-									-- { Details.OpenNewsWindow }, true)
-								-- Details:Msg(Loc["A new version has been installed: /details news"]) --localize-me
+								lowerInstanceId:InstanceAlert(Loc["STRING_VERSION_UPDATE"],
+									{ [[Interface\GossipFrame\AvailableQuestIcon]], 16, 16, false }, 60,
+									{ Details.OpenNewsWindow }, true)
+								Details:Msg(Loc["A new version has been installed: /details news"]) --localize-me
 							end
 						end)
 					end
@@ -515,6 +519,7 @@ function Details222.StartUp.StartMeUp()
 			devText:SetTextColor(1, 1, 1)
 			devText:SetAlpha(.3)
 
+			--version
 			Details.FadeHandler.Fader(instance._version, 0)
 			-- instance._version:SetText("Details! " .. Details.userversion .. " (core " .. Details.realversion .. ")")--lnui
 			instance._version:SetText("")--lnui

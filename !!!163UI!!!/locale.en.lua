@@ -148,7 +148,7 @@ U1REASON_SHORT_DEP_NOT_DEMAND_LOADED = "Deps Err"
 --[[ 649]] L["将已启用的插件列表等保存为方案，例如任务模式、副本模式等，亦可以在多个角色之间共用。"] = "Save addons status and control panel settings, and share the profile among characters."
 --[[ 650]] --L["方案管理"] = true
 --[[ 650]] L["方案"] = "Prf"
-L["更新说明"] = "ChangeLog"
+L["更新记录"] = "ChangeLog"
 L["点击查看老农整合包更新内容。"] = "View LNui what's new"
 L["更新"] = "Log"
 --[[ 666]] L["爱不易快捷设置"] = "老农快捷设置"
@@ -245,7 +245,7 @@ L["Change profile name: "] = true
 
 --[[    ]] -- File: RunFirst.lua
 
---[[  32]] L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[{老农}老农整合包-|cFFFFFF00353|r版]|r- "
+--[[  32]] L["|cffcd1a1c【爱不易】|r- "] =  "|cff19CCF9[{老农}老农整合包-|cFFFFFF00355|r版]|r- "
 
 --[[    ]] -- File: Tags.lua
 

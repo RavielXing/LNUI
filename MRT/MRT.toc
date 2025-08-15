@@ -9,7 +9,7 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5195
+## Version: 5205
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 
 core.lua

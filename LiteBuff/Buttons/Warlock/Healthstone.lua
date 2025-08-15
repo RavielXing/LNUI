@@ -17,8 +17,11 @@ local shiftCeateSpell = addon:BuildSpellList(nil, 29893)
 
 local button = addon:CreateActionButton("WarlockHealthstone", 6262, nil, 120, "DUAL", "ITEM")
 button:SetFlyProtect("type1", "item", "type2", "spell", "shift-type2", "spell")
-button:SetSpell(6262)
-button:SetItem(5512, 3, 1)
+local function updateSpell()
+	button:SetSpell(IsPlayerSpell(386689) and 452930 or 6262)
+	button:SetItem(IsPlayerSpell(386689) and 224464 or 5512, 3, 1)
+end 
+updateSpell()
 button:SetSpell2(29893)
 button.icon2:Hide()
 button:RequireSpell(6201)
@@ -35,6 +38,10 @@ end
 function button:OnTooltipRightText(tooltip)
 	tooltip:AddLine(L["right click"]..ceateSpell.spell, 1, 1, 1, 1)
 	tooltip:AddLine("Shift - "..L["right click"]..shiftCeateSpell.spell, 1, 1, 1, 1)
+end
+
+function button:OnSpellUpdate()
+	updateSpell()
 end
 
 function button:OnUpdateTimer()
