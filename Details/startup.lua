@@ -455,7 +455,7 @@ function Details222.StartUp.StartMeUp()
 
 					if (Details.auto_open_news_window) then
 						C_Timer.After(5, function()
-							Details.OpenNewsWindow()
+							-- Details.OpenNewsWindow()--lnui
 						end)
 					end
 
@@ -465,7 +465,7 @@ function Details222.StartUp.StartMeUp()
 								lowerInstanceId:InstanceAlert(Loc["STRING_VERSION_UPDATE"],
 									{ [[Interface\GossipFrame\AvailableQuestIcon]], 16, 16, false }, 60,
 									{ Details.OpenNewsWindow }, true)
-								Details:Msg(Loc["A new version has been installed: /details news"]) --localize-me
+								-- Details:Msg(Loc["A new version has been installed: /details news"]) --lnui
 							end
 						end)
 					end

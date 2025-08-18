@@ -11,8 +11,8 @@ local _, addon = ...
 local L = addon.L
 
 local spellList = {}
-addon:BuildSpellList(spellList, 2457)
-addon:BuildSpellList(spellList, 71)
+addon:BuildSpellList(spellList, 386196)
+addon:BuildSpellList(spellList, 386208)
 
 local button = addon:CreateActionButton("WarriorStances", L["stances"], nil, nil, "STANCE")
 button:SetAttribute("type", "spell")

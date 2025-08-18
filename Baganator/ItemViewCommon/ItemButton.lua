@@ -266,7 +266,7 @@ local function ApplyItemDetailSettings(button)
   local newSize = addonTable.Config.Get("icon_text_font_size")
 
   local positions = {
-    ["icon_top_left_corner_array"] = {"TOPLEFT", 2, -2},
+    ["icon_top_left_corner_array"] = {"TOPLEFT", -2, 2},--lnui
     ["icon_top_right_corner_array"] = {"TOPRIGHT", -2, -2},
     ["icon_bottom_left_corner_array"] = {"BOTTOMLEFT", 2, 2},
     ["icon_bottom_right_corner_array"] = {"BOTTOMRIGHT", -2, 2},

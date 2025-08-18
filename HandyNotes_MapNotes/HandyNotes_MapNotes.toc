@@ -4,7 +4,7 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-全筆記
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\HandyNotes_MapNotes\Images\MNL4
-## Version: 3.0.4
+## Version: 3.0.5
 ## Notes: Shows instance entrances/exits and passageways, portals, ships and zeppelin symbols and many other things
 ## Notes-esES: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas
 ## Notes-esMX: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas
@@ -22,6 +22,7 @@
 ## X-Curse-Project-ID: 912524
 ## X-Localizations: enUS, enGB, deDE, esES, esMX, frFR, ruRU, itIT, ptBR, koKR, zhCN, zhTW
 ## SavedVariables: HandyNotes_MapNotesRetailDB, MNMiniMapButtonRetailDB, FogOfWarColorDB, HandyNotes_MapNotesRetailChangelogDB, HandyNotes_MapNotesRetailNpcCacheDB
+
 
 ExternalLibs\ExternalLibs.xml
 Locales\Locales.xml

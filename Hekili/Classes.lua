@@ -1277,17 +1277,17 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #changed == 1 then
-            msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"--lnui
         elseif #changed == 2 then
-            msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"
         else
-            msg = "|cFFFFD100" .. changed[1] .. "|r"
+            -- msg = "|cFFFFD100" .. changed[1] .. "|r"
 
             for i = 2, #changed - 1 do
-                msg = msg .. ", |cFFFFD100" .. changed[i] .. "|r"
+                -- msg = msg .. ", |cFFFFD100" .. changed[i] .. "|r"
             end
 
-            msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"
+            -- msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"
         end
 
         if msg then
@@ -1302,17 +1302,17 @@ function Hekili:RestoreDefaults()
         local msg
 
         if #reverted == 1 then
-            -- msg = "|cFFFFD100" .. changed[1] .. "|r优先级更新完成。"--lnui
+            -- msg = "|cFFFFD100" .. reverted[1] .. "|r 优先级已更新。"
         elseif #reverted == 2 then
-            -- msg = "|cFFFFD100" .. changed[1] .. "|r 和 |cFFFFD100" .. changed[2] .. "|r优先级更新完成。"--lnui
+            -- msg = "|cFFFFD100" .. reverted[1] .. "|r 和 |cFFFFD100" .. reverted[2] .. "|r 优先级已更新。"
         else
-            msg = "|cFFFFD100" .. reverted[1] .. "|r"
+            -- msg = "|cFFFFD100" .. reverted[1] .. "|r"
 
             for i = 2, #reverted - 1 do
-                msg = msg .. ", |cFFFFD100" .. reverted[i] .. "|r"
+                -- msg = msg .. ", |cFFFFD100" .. reverted[i] .. "|r"
             end
 
-            -- msg = "" .. msg .. ", 和 |cFFFFD100" .. changed[ #changed ] .. "|r优先级更新完成。"--lnui
+            -- msg = "已恢复 " .. msg .. ", 和 |cFFFFD100" .. reverted[ #reverted ] .. "|r 的优先级。"--lnui
         end
 
         if msg then

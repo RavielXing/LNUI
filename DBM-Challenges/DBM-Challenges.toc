@@ -4,8 +4,6 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-白虎試練場
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-
-
 ## X-Min-Interface: 80000
 ## Category: DBM
 ## Author: MysticalOS

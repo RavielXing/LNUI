@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 355
+    local version = 356.1
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,20 +83,19 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年8月15日更新内容][355版]：|r
-1.新增更新说明提示功能，每次更新只提示一次
-2.PVP战场框体(BattleGroundEnemies)升级到11.2.0.5
-3.伤害统计(Details)升级到20250813.13692.165
-4.鼠标提示增强(TipTac)升级到25.08.14
-5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0k
-6.集合石(MeetingStone)升级到Happy-20250814v1
-7.智能快捷按钮(LiteBuff)使用 [悲情的阿尔萨斯 @ NGA] 维护版本
-8.团长工具(MRT)升级到5205
-9.背包增强插件(Baganator)升级到730
-10.便捷小工具插件(Plumber)升级到1.7.3
+        content:SetText([[|cff19CCF9[2025年8月16日更新内容][356-1版]：|r
+1.站位提醒(GTFO)升级到5.18.4
+2.坐骑收藏增强(MountJournalEnhanced)升级到2.50.1
+3.Hekili输出助手(Hekili)升级到11.2.0-1.0.0o
+4.伤害统计(Details)升级到20250815.13697.165
+5.地图全笔记(HandyNotes_MapNotes)升级到3.0.5
+6.WA(WeakAuras)升级到5.20.2
+7.团队报警(DBM-Core)升级到11.2.9
+8.任务指示线(WaypointUI)升级到0.0.5
+9.其他已经问题修复和优化
 
 |cffFFD100温馨提示：
-请定期检查更新以获取最佳游戏体验。|r]])
+更多历史更新，可通过[|cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r]查看。|r]])
         scrollFrame:SetScrollChild(content)
         
         -- 创建确认按钮

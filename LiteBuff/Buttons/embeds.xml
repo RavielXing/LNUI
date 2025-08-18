@@ -15,6 +15,7 @@
 	<Script file="Mage\WaterElement.lua"/>
     <Script file="Mage\Portal.lua"/>
   	<Script file="Mage\ConjureRefreshment.lua"/>
+  	<Script file="Mage\Function.lua"/>
 
 	<!--<Script file="Paladin\Seals.lua"/>-->
 	<!--<Script file="Paladin\Blessings.lua"/>-->
@@ -34,7 +35,7 @@
 	<Script file="Warlock\Circle.lua"/>
 	<Script file="Warlock\Curse.lua"/>
 
-	<!--<Script file="Warrior\Stances.lua"/>-->
+	<Script file="Warrior\Stances.lua"/>
 	<Script file="Warrior\Shouts.lua"/>
 
 	<Script file="Monk\Statues.lua"/>
@@ -42,6 +43,10 @@
 
 	<Script file="Shaman\Totem.lua"/>
 	<Script file="Shaman\GroupAura.lua"/>
+	<Script file="Shaman\WaterWalk.lua"/>
+	<Script file="Shaman\Shields.lua"/>
+	<Script file="Shaman\Weapon.lua"/>
+
 
 	<Script file="Evoker\GroupAura.lua"/>
 

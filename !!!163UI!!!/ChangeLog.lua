@@ -8,6 +8,17 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年8月16日更新内容][356-1版]：|r
+1.站位提醒(GTFO)升级到5.18.4
+2.坐骑收藏增强(MountJournalEnhanced)升级到2.50.1
+3.Hekili输出助手(Hekili)升级到11.2.0-1.0.0o
+4.伤害统计(Details)升级到20250815.13697.165
+5.地图全笔记(HandyNotes_MapNotes)升级到3.0.5
+6.WA(WeakAuras)升级到5.20.2
+7.团队报警(DBM-Core)升级到11.2.9
+8.任务指示线(WaypointUI)升级到0.0.5
+9.其他已经问题修复和优化
+
 |cff19CCF9[2025年8月15日更新内容][355版]：|r
 1.新增更新说明提示功能，每次更新只提示一次
 2.PVP战场框体(BattleGroundEnemies)升级到11.2.0.5

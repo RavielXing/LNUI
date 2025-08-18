@@ -1,12 +1,7 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("Details", "zhTW") 
-local L = LibStub("AceLocale-3.0"):NewLocale("Details", "zhTW") 
+
 if not L then return end 
 
-L["Record Tank Avoidance"] = "記錄坦克免傷數據"
-L["Record tank avoidance, this information is used in the Avoidance tank for tanks."] = "記錄坦克免傷數據，該信息將用於坦克的免傷統計。"
-L["Record Energy Resources"] = "能量資源統計"
-L["Energy resources are mana, rage, energy, runic power, and others."] = "能量資源包括法力、怒氣、能量、符文能量等。"
-L["Merge Ring Gems 11.0.7"] = "合併戒指寶石 11.0.7"
 L["ABILITY_ID"] = "技能 ID"
 L["STRING_"] = "-"
 L["STRING_ABSORBED"] = "吸收"
@@ -191,6 +186,7 @@ L["STRING_DODGE"] = "閃避"
 L["STRING_DOT"] = "持續性傷害 (DoT)"
 L["STRING_DPS"] = "每秒傷害 (DPS)"
 L["STRING_EMPTY_SEGMENT"] = "空的戰鬥記錄"
+L["STRING_ENABLE_DO_NOT_DISTURB"] = "啟用勿打擾"
 L["STRING_ENABLED"] = "啟用"
 L["STRING_ENVIRONMENTAL_DROWNING"] = "環境 (溺水)"
 L["STRING_ENVIRONMENTAL_FALLING"] = "環境 (墜落)"
@@ -315,11 +311,20 @@ L["STRING_KEYBIND_TOGGLE_WINDOWS"] = "切換顯示全部"
 L["STRING_KEYBIND_WINDOW_CONTROL"] = "視窗"
 L["STRING_KEYBIND_WINDOW_REPORT"] = "報告視窗 #%s 的資料"
 L["STRING_KEYBIND_WINDOW_REPORT_HEADER"] = "報告資料"
+L["STRING_KEYSTONE_ADD_TO_FRIENDS_TOOLTIP"] = "新增伺服器好友 (不是戰網好友)。"
+L["STRING_KEYSTONE_CLICK_TO_VIEW_SCOREBOARD"] = "點一下檢視計分板。"
+L["STRING_KEYSTONE_DND_TOOLTIP"] = "你的鑰石不會發送給你的公會或好友。在隊伍中時，鑰石仍會被發送。"
+L["STRING_KEYSTONE_LIFETIME_LIKES_YOU_GAVE"] = [=[你透過 GG 按鈕，在 |cFFFFFF00Details! Damage Meter Mythic+|r 插件中為該玩家提供終身按讚。
+
+選擇你與該玩家一起進行的 M+ 地城紀錄來查看詳細內容。]=]
+L["STRING_KEYSTONE_NO_MYTHICPLUS_ADDON"] = "沒有找到 M+ 計分板插件."
+L["STRING_KEYSTONE_REQUEST_FROM_GUILD"] = "來自公會的請求"
 L["STRING_KILLED"] = "擊殺"
 L["STRING_LAST_COOLDOWN"] = "最後的冷卻時間"
 L["STRING_LEFT"] = "左"
 L["STRING_LEFT_CLICK_SHARE"] = "點一下左鍵來報告。"
 L["STRING_LEFT_TO_RIGHT"] = "由左到右"
+L["STRING_LIKES_YOU_GAVE"] = "你按過的讚"
 L["STRING_LOCK_DESC"] = "鎖定或解鎖視窗"
 L["STRING_LOCK_WINDOW"] = "鎖定"
 L["STRING_MASTERY"] = "精通"
@@ -387,9 +392,11 @@ L["STRING_NEWS_REINSTALL"] = "更新後有問題嗎? 請試試輸入指令 /deta
 L["STRING_NEWS_TITLE"] = "更新資訊"
 L["STRING_NO"] = "否"
 L["STRING_NO_DATA"] = "資料已被清空"
+L["STRING_NO_MYTHIC_PLUS_ADDON"] = "若要追蹤你的 M+ 地城紀錄，包括獲得的戰利品、分數、造成的傷害、治療量，以及與你一同遊玩的隊友，請安裝 |cFFFFAA00Details! Damage Meter Mythic+|r 插件，可以在 |cFFfff1c1Wago AddOns|r 或 |cFFfff1c1Curse Forge|r 下載。"
 L["STRING_NO_SPELL"] = "沒有已使用的法術"
 L["STRING_NO_TARGET"] = "沒有找到目標。"
 L["STRING_NO_TARGET_BOX"] = "沒有可用目標"
+L["STRING_NO_TELEPORTER"] = "你沒有這個傳送門"
 L["STRING_NOCLOSED_INSTANCES"] = [=[沒有已關閉的視窗，
 點一下建立新視窗。]=]
 L["STRING_NOLAST_COOLDOWN"] = "沒有已使用的冷卻"
@@ -1573,6 +1580,8 @@ L["STRING_SWITCH_WARNING"] = "角色職責已變更，切換成: |cFFFFAA00%s|r 
 L["STRING_TARGET"] = "目標"
 L["STRING_TARGETS"] = "目標"
 L["STRING_TARGETS_OTHER1"] = "寵物和其他目標"
+L["STRING_TELEPORT"] = "傳送"
+L["STRING_TELEPORTERS"] = "傳送門"
 L["STRING_TEXTURE"] = "材質"
 L["STRING_TIME_OF_DEATH"] = "死亡"
 L["STRING_TOOOLD"] = "無法安裝，因為你的 Details! 版本太舊。"
@@ -1847,6 +1856,7 @@ L["Good news everyone!\nA new version has been forged and is waiting to be loote
 L["|cFF00FF00Left Click:|r open options panel."] = "|cFF00FF00左鍵:|r 設定選項。"
 L["|cFF00FF00Left Click:|r clear all segments."] = "|cFF00FF00左鍵:|r 清空所有戰鬥記錄。"
 L["|cFFCFCFCFctrl + left click|r: show/hide windows"] = "|cFFCFCFCFCtrl + 左鍵|r: 顯示/隱藏視窗"
+L["|cFFCFCFCFctrl + right click|r: show/hide Mythic+ scoreboard"] = "|cFFCFCFCFCtrl + 右鍵|r: 顯示M+計分板"
 L["Details! - Reset Data"] = "Details! - 重置資料"
 L["Details! - Open Options"] = "Details! - 設定選項"
 
@@ -1863,6 +1873,7 @@ L["Aura Name"] = "光環名稱"
 L["Spell Id"] = "法術ID"
 L["Lua Table"] = "Lua Table"
 L["Payload (Points)"] = "有效載荷 (點數)"
+L["Last Cast"] = "上次施放"
 
 -- frames\window_benchmark.lua
 L["Details! Benchmark"] = "Details! 效能測試"
@@ -2305,7 +2316,7 @@ L["Invert Death Log (Raid)"] = "反向死亡記錄 (團隊)"
 L["Invert Death Log (M+)"] = "反向死亡記錄 (M+)"
 L["Invert Death Log (Overall Data)"] = "反向死亡記錄 (整場資料)"
 L["Damage Options:"] = "傷害輸出選項:"
-L["Merge Primordial Stones 10.0.7"] = "合併原初之石 10.0.7"
+L["Merge Ring Gems 11.0.7"] = "合併戒指寶石 10.0.7"
 L["Class Options:"] = "職業選項:"
 L["Hunter Track Pet Frenzy"] = "獵人追蹤寵物狂暴"
 L["Show Augmentation Extra Bar"] = "顯示額外的強化計量條"
@@ -2337,6 +2348,10 @@ L["Shadow Color"] = "陰影顏色"
 L["Color of the text shadow"] = "文字陰影的顏色"
 L["Hide Yellow Helptips"] = "隱藏黃色說明提示"
 L["Those yellow boxes with an arrow and a text showing a text with tips."] = "那些顯示提示文字，有箭頭的黃色方框。"
+L["Record Tank Avoidance"] = "記錄坦克減傷"
+L["Record tank avoidance, this information is used in the Avoidance tank for tanks."] = "記錄坦克的閃躲招架等減傷，這資訊會用在坦克的減傷面板。"
+L["Record Energy Resources"] = "記錄能量資源"
+L["Energy resources are mana, rage, energy, runic power, and others."] = "能量資源包含法力、怒氣、能量、符能，以及其他。"
 
 -- frames\window_plater.lua 更改字體大小
 -- 要加上 local Loc = _G.LibStub("AceLocale-3.0"):GetLocale("Details")
@@ -2380,7 +2395,7 @@ L["See how much damage the enemy is taking in real time!"] = "立馬知道敵人
 L["Plater isn't installed! you may download it from the Curseforge app."] = "Plater 血條插件尚未安裝! 可以從 CurseForge 網站或使用 Curseforge app 下載。"
 
 -- frames\window_breakdown\window_playerbreakdown.lua 更改字體大小
-L["An AddOn by Terciob | Part of Details! Damage Meter | Click 'Options' button for settings."] = "點一下 '選項' 按鈕進行設定。"
+L["An AddOn by Terciob | Part of Details! Damage Meter | Click 'Options' button for settings."] = "An AddOn by Terciob | Part of Details! Damage Meter | 點一下 '選項' 按鈕進行設定。"
 
 -- frames\window_breakdown\window_playerbreakdown_auras.lua
 -- 要加上 local Loc = _G.LibStub("AceLocale-3.0"):GetLocale("Details")

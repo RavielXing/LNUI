@@ -53,7 +53,3 @@ U1RegisterAddon("DBM-VPYike", { title = "夏一可語音包", load = "NORMAL", p
 U1RegisterAddon("DBM-WorldEvents", { title = "世界事件模块", });
 U1RegisterAddon("DBM-Delves-WarWithin", { title = "地下堡-地心之战", });
 U1RegisterAddon("DBM-Party-WarWithin", { title = "5人本-地心之战", });
-
-CoreDependCall("DBM-GUI", function()
-    table.insert(UISpecialFrames, "DBM_GUI_OptionsFrame")
-end)

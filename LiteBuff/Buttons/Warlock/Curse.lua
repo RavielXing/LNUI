@@ -35,6 +35,7 @@ local function RegisterCurseByList()
 			curseNames[data.spell] = data
 		end
 	end
+	button:SetScrollable(spellList, "spell1")
 end
 
 RegisterCurseByList()
@@ -44,7 +45,6 @@ local button = addon:CreateActionButton("WARLOCKCurses", "诅咒", nil, 60, "DUA
 --button:SetAttribute("spell2", button.spell2)
 --button:RequireSpell(191433)
 button:SetFlyProtect()
-button:SetScrollable(spellList, "spell1")
 
 function button:OnSpellUpdate()
 	RegisterCurseByList()

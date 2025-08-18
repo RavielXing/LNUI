@@ -1,11 +1,11 @@
 local mod	= DBM:NewMod(2686, "DBM-Raids-WarWithin", 1, 1302)
 local L		= mod:GetLocalizedStrings()
 
-mod:SetRevision("20250812013529")
+mod:SetRevision("20250816043406")
 mod:SetCreatureID(233815)
 mod:SetEncounterID(3131)
 mod:SetUsedIcons(1, 2)
-mod:SetHotfixNoticeRev(20250725000000)
+mod:SetHotfixNoticeRev(20250813000000)
 --mod:SetMinSyncRevision(20240921000000)
 mod:SetZone(2810)
 mod.respawnTime = 29
@@ -15,11 +15,11 @@ mod:RegisterCombat("combat")
 mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 1227263 1227782 1227226",
 	"SPELL_CAST_SUCCESS 1226395 1237272",--1226315 1226867 1230115
-	"SPELL_AURA_APPLIED 1226311 1238502 1237212 1228070 1227784 1227163",
+	"SPELL_AURA_APPLIED 1226311 1238502 1237212 1228070 1227163",
 --	"SPELL_AURA_APPLIED_DOSE",
 	"SPELL_AURA_REMOVED 1226311 1238502",
---	"SPELL_PERIODIC_DAMAGE",
---	"SPELL_PERIODIC_MISSED"
+	"SPELL_PERIODIC_DAMAGE 1243771",
+	"SPELL_PERIODIC_MISSED 1243771",
 	"CHAT_MSG_RAID_BOSS_WHISPER",
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
@@ -47,7 +47,7 @@ local specWarnInfusionTether						= mod:NewSpecialWarningYou(1226311, nil, nil, 
 local yellInfusionTether							= mod:NewShortYell(1226311, nil, false)
 local specWarnPiercingStrands						= mod:NewSpecialWarningDefensive(1237212, nil, nil, nil, 1, 2)
 local specWarnPiercingStrandsOther					= mod:NewSpecialWarningTaunt(1237212, nil, nil, nil, 1, 2)
---local specWarnGTFO								= mod:NewSpecialWarningGTFO(459785, nil, nil, nil, 1, 8)
+local specWarnGTFO									= mod:NewSpecialWarningGTFO(1243771, nil, nil, nil, 1, 8)
 
 local timerLairWeavingCD							= mod:NewNextCountTimer(85, 1237272, nil, nil, nil, 2)
 --local timerPrimalSpellstormCD						= mod:NewAITimer(97.3, 1226867, nil, nil, nil, 3)
@@ -60,8 +60,8 @@ mod:AddNamePlateOption("NPAuraOnWovenWard", 1238502)
 --Phase 2: The Deathbound Beast
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(32303))
 local specWarnUnboundRage							= mod:NewSpecialWarningSpell(1228059, nil, nil, nil, 2, 2)
+local warnArcaneOutrage								= mod:NewCountAnnounce(1227782, 3)
 
-local specWarnArcaneOutrage							= mod:NewSpecialWarningYou(1227782, nil, nil, nil, 1, 13)
 local specWarnWrithingWave							= mod:NewSpecialWarningCount(1227226, nil, nil, nil, 2, 2)
 local specWarnWrithingWaveTaunt						= mod:NewSpecialWarningTaunt(1227226, nil, nil, nil, 1, 2)
 
@@ -113,23 +113,27 @@ function mod:SPELL_CAST_START(args)
 			specWarnPiercingStrands:Show()
 			specWarnPiercingStrands:Play("defensive")
 		end
-		--Normal
-		--"Piercing Strand-1227263-npc:233815-00005FCA0D = pull:9.5, 6.0, 40.5, 4.0, 34.5, 6.0, 40.5, 4.0, 34.5, 6.0, 40.5, 4.0, 34.5, 6.0, 40.5, 4.0, 34.5, 6.0",
 		--Heroic
 		--"Piercing Strand-1227263-npc:233815-00006ECC7D = pull:9.5, 7.1, 39.4, 5.0, 33.5, 7.0, 39.5, 5.0",
 		--Mythic
 		--"Piercing Strand-1227263-npc:233815-00007025AA = pull:12.4, 4.0, 39.5, 5.0, 36.5, 4.0, 39.5, 5.0, 36.5, 3.9, 39.5, 5.0, 36.5, 4.0, 39.5, 5.0, 36.5, 4.0, 39.5, 5.0, 36.5, 4.0, 39.6, 5.0, 36.5, 4.0
-		if self.vb.piercingStrandsCount % 4 == 0 then
-			timerPiercingStrandsCD:Start(self:IsMythic() and 36.5 or self:IsHeroic() and 33.5 or 34.5, self.vb.piercingStrandsCount+1)
-		elseif self.vb.piercingStrandsCount % 4 == 2 then
-			timerPiercingStrandsCD:Start(self:IsHard() and 39.4 or 40.5, self.vb.piercingStrandsCount+1)
-		elseif self.vb.piercingStrandsCount % 4 == 1 then
-			timerPiercingStrandsCD:Start(self:IsMythic() and 4 or self:IsHeroic() and 7 or 6, self.vb.piercingStrandsCount+1)
+		if self:IsLFR() then
+			local timer = self.vb.piercingStrandsCount % 2 == 0 and 41.5 or 43.5
+			timerPiercingStrandsCD:Start(timer, self.vb.piercingStrandsCount+1)
 		else
-			timerPiercingStrandsCD:Start(self:IsHard() and 5 or 4, self.vb.piercingStrandsCount+1)
+			if self.vb.piercingStrandsCount % 4 == 0 then
+				timerPiercingStrandsCD:Start(self:IsMythic() and 36.5 or 33.5, self.vb.piercingStrandsCount+1)
+			elseif self.vb.piercingStrandsCount % 4 == 2 then
+				timerPiercingStrandsCD:Start(39.4, self.vb.piercingStrandsCount+1)
+			elseif self.vb.piercingStrandsCount % 4 == 1 then
+				timerPiercingStrandsCD:Start(self:IsMythic() and 4 or 7, self.vb.piercingStrandsCount+1)
+			else
+				timerPiercingStrandsCD:Start(5, self.vb.piercingStrandsCount+1)
+			end
 		end
 	elseif spellId == 1227782 then
 		self.vb.infusionTetherCount = self.vb.infusionTetherCount + 1
+		warnArcaneOutrage:Show(self.vb.infusionTetherCount)
 		timerArcaneOutrageCD:Start(nil, self.vb.infusionTetherCount+1)
 	elseif spellId == 1227226 then
 		self.vb.piercingStrandsCount = self.vb.piercingStrandsCount + 1
@@ -191,15 +195,10 @@ function mod:SPELL_AURA_APPLIED(args)
 		if self:AntiSpam(10, 1) then
 			self.vb.infusionTetherCount = self.vb.infusionTetherCount + 1
 			--Easy
-			--"Infusion Tether-1226311-npc:233815-00005FCA0D = pull:22.0[+3], 39.0[+3], 46.0[+3], 39.0[+3], 46.0[+3], 39.0[+3], 46.0[+3], 39.0[+3], 46.0[+3]",
+			--"Infusion Tether-1226311-npc:233815-00001BF638 = pull:22.0[+3], 44.0[+3], 41.0[+3], Stage 2/19.7",
 			--Heroic
 			--"Infusion Tether-1226311-npc:233815-00006ECC7D = pull:22.1[+3], 44.0[+3], 41.0[+3], 44.0[+3]",
-			local timer
-			if self:IsHard() then
-				timer = self.vb.infusionTetherCount % 2 == 0 and 41 or 44
-			else
-				timer = self.vb.infusionTetherCount % 2 == 0 and 46 or 39
-			end
+			local timer = self:IsMythic() and 44 or self.vb.infusionTetherCount % 2 == 0 and 41 or 44
 			timerInfusionTetherCD:Start(timer, self.vb.infusionTetherCount+1)
 		end
 		warnInfusionTether:CombinedShow(0.3, args.destName)
@@ -213,15 +212,10 @@ function mod:SPELL_AURA_APPLIED(args)
 			DBM.Nameplate:Show(true, args.destGUID, spellId)
 		end
 	elseif spellId == 1237212 and not args:IsPlayer() then
-		specWarnPiercingStrandsOther:Show(args.destName)
-		specWarnPiercingStrandsOther:Play("tauntboss")
-	elseif spellId == 1227784 then
-		if args:IsPlayer() then
-			specWarnArcaneOutrage:Show()
-			specWarnArcaneOutrage:Play("pushbackincoming")
-			if self:IsMythic() then
-				specWarnArcaneOutrage:ScheduleVoice(1.5, "scatter")
-			end
+		local uId = DBM:GetRaidUnitId(args.destName)
+		if self:IsTanking(uId) then
+			specWarnPiercingStrandsOther:Show(args.destName)
+			specWarnPiercingStrandsOther:Play("tauntboss")
 		end
 	elseif spellId == 1227163 and not args:IsPlayer() then
 		local uId = DBM:GetRaidUnitId(args.destName)
@@ -255,15 +249,13 @@ function mod:SPELL_AURA_REMOVED(args)
 	end
 end
 
---[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
-	if spellId == 459785 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then
+	if spellId == 1243771 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then
 		specWarnGTFO:Show(spellName)
 		specWarnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
---]]
 
 function mod:CHAT_MSG_RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:1246921") then

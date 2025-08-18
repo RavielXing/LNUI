@@ -255,6 +255,7 @@ L["Seahorses"] = "Seahorses"
 L["Seat"] = "Seat"
 L["Silithids"] = "Silithids"
 L["Skyrazor"] = "Skyrazor"
+L["Slateback"] = "Slateback"
 L["Slug"] = "Slug"
 L["Snail"] = "Snail"
 L["Snapdragons"] = "Snapdragons"
@@ -280,6 +281,8 @@ L["Undead Wolves"] = "Undead Wolves"
 L["Ungulates"] = "Ungulates"
 L["Ur'zul"] = "Ur'zul"
 L["Vehicles"] = "Vehicles"
+L["Void Creeper"] = "Void Creeper"
+L["Void Flyer"] = "Void Flyer"
 L["Vombata"] = "Vombata"
 L["Vulpin"] = "Vulpin"
 L["Vultures"] = "Vultures"
@@ -296,7 +299,7 @@ L["Yaks"] = "Yaks"
 L["Yetis"] = "Yetis"
 
 if locale == "zhCN" then
-L["ANIMATION_FLY"] = "飞行"
+    L["ANIMATION_FLY"] = "飞行"
 L["ANIMATION_FLY_IDLE"] = "飞行悬停"
 L["ANIMATION_RUN"] = "跑"
 L["ANIMATION_STAND"] = "站立"
@@ -544,6 +547,8 @@ L["Seahorses"] = "海马"
 L["Seat"] = "座椅"
 L["Silithids"] = "异种蝎"
 L["Skyrazor"] = "剃天者"
+--[[Translation missing --]]
+--[[ L["Slateback"] = "Slateback"--]] 
 L["Slug"] = "蛞蝓"
 L["Snail"] = "蜗牛"
 L["Snapdragons"] = "毒鳍龙"
@@ -569,6 +574,10 @@ L["Undead Wolves"] = "不死战狼"
 L["Ungulates"] = "有蹄类"
 L["Ur'zul"] = "乌祖尔"
 L["Vehicles"] = "载具"
+--[[Translation missing --]]
+--[[ L["Void Creeper"] = "Void Creeper"--]] 
+--[[Translation missing --]]
+--[[ L["Void Flyer"] = "Void Flyer"--]] 
 L["Vombata"] = "元袋熊"
 L["Vulpin"] = "狡狐"
 L["Vultures"] = "秃鹫"
@@ -583,6 +592,7 @@ L["Worm"] = "蠕虫"
 L["Wyverns"] = "双足飞龙"
 L["Yaks"] = "牦牛"
 L["Yetis"] = "雪人"
+
 
 elseif locale == "zhTW" then
 L["ANIMATION_FLY"] = "飛行"
@@ -872,5 +882,4 @@ L["Worm"] = "蠕蟲"
 L["Wyverns"] = "雙足飛龍"
 L["Yaks"] = "牦牛"
 L["Yetis"] = "雪人"
-
 end

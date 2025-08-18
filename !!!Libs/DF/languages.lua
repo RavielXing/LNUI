@@ -1,3 +1,143 @@
+--todo: need to send a callback when setting a new language, this will be used by the volatile menu to refresh the menu
+--todo: compress the language tables that aren't in use
+--todo: check cooltip fonts
+
+--[=[
+    namespace = DetailsFramework.Language
+    Register() = DetailsFramework.Language.Register()
+
+    Register(addonId, languageId[, gameLanguageOnly])
+        create a language table within an addon namespace
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @languageId: game languages: "deDE", "enUS", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW", or any other value if 'gameLanguageOnly' is false (default)
+        @gameLanguageOnly: if true won't allow to register a language not supported by the game, a supported language is any language returnted by GetLocale()
+        return value: return a table named languageTable, this table holds translations for the registered language
+
+        The returned table can be used to add localized phrases:
+        --example 1:
+        local newLanguageTable = DetailsFramework.Language.Register("Details", "enUS", true)
+        newLanguageTable["My Phrase"] = "My Phrase"
+
+        --example 2:
+        local newLanguageTable = DetailsFramework.Language.Register(_G.Details, "valyrianValyria", false)
+        newLanguageTable["STRING_MY_PHRASE"] = "ñuha udrir"
+
+    GetLanguageTable(addonId[, languageId])
+        get the languageTable for the requested languageId within the addon namespace
+        if languageId is not passed, uses the current language set for the addonId
+        the default languageId for the addon is the first language registered with DetailsFramework.Language.Register()
+        the languageId will be overrided when the language used by the client is registered with DetailsFramework.Language.Register()
+        the default languageId can also be changed by calling DetailsFramework.Language.SetCurrentLanguage() as seen below
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @languageId: game languages: "deDE", "enUS", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW", or any other value if 'gameLanguageOnly' is false (default)
+        return value: languageTable
+
+        --example 1:
+        local languageTable = DetailsFramework.Language.GetLanguageTable("Details")
+        fontString:SetText(languageTable["My Phrase"])
+        --example 2:
+        local languageTable = DetailsFramework.Language.GetLanguageTable("Details", "valyrianValyria")
+        fontString:SetText(languageTable["STRING_MY_PHRASE"])
+
+    GetText(addonId, phraseId[, silent])
+        get a text from a registered addonId and phraseId, return a localized string and the languageId where the string was found, otherwise return the phraseId
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @phraseId: any string to identify the a translated text, example: phraseId: "OPTIONS_FRAME_WIDTH" text: "Adjust the Width of the frame."
+        @silent: if true won't error on invalid phrase text and instead use the phraseId as the text, it will still error on invalid addonId
+
+    ShowOptionsHelp()
+        print to chat the available options ids, use SetOption to set them
+
+    SetOption(addonId, optionId, value)
+        set an option
+
+    SetCurrentLanguage(addonId, languageId)
+        set the language used by default when retriving a languageTable with DF.Language.GetLanguageTable() and not passing the second argument (languageId) within the call
+        use this in combination with a savedVariable to use a language of the user choice
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @languageId: game languages: "deDE", "enUS", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW", or any other value if 'gameLanguageOnly' is false (default)
+
+    CreateLanguageSelector(addonId, parent, callback, selectedLanguage)
+        create and return a dropdown (using details framework dropdown widget) to select the laguage
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @parent: a frame to use as parent while creating the language selector dropdown
+        @callback: a function which will be called when the user select a new language function(languageId) print("new language:", languageId) end
+        @selectedLanguage: default selected language
+
+    SetFontForLanguageId(addonId, languageId, fontPath)
+    SetFontByAlphabetOrRegion(addonId, latin_FontPath, cyrillic_FontPath, china_FontPath, korean_FontPath, taiwan_FontPath)
+        set the font to be used for different languages, if no font is registered for a language, the lib will guess if the font need to be changed and change to a compatible with the language
+        if a font name is passed the lib will attempt to retrive from LibSharedMedia
+        latin changes the font for "deDE", "enUS", "esES", "esMX", "frFR", "itIT" and "ptBR"
+        cyrillic for "ruRU", china for "zhCN", korean for "koKR" and taiwan for "zhTW"
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @languageId: game languages: "deDE", "enUS", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW", or any other string value to represent a language already registered
+
+    RegisterObject(addonId, object, phraseId[, silent[, ...]])
+        to be registered, the Object need to have a SetText method
+        when setting a languageId with DetailsFramework.Language.SetCurrentLanguage(), automatically change the text of all registered Objects
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @object: any UIObject or table with SetText method
+        @phraseId: any string to identify the a translated text, example: "My Phrase", "STRING_TEXT_LENGTH", text: "This is my phrase"
+        @silent: if true won't error on invalid phrase text and instead use the phraseId as the text, it will still error on invalid addonId and Object
+        @vararg: arguments to pass for format(text, ...)
+
+    UpdateObjectArguments(addonId, object, ...)
+        update the arguments (...) of a registered Object, if no argument passed it'll erase the arguments previously set
+        the Object need to be already registered with DetailsFramework.Language.RegisterObject()
+        the font string text will be changed to update the text with the new arguments
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @object: any UIObject or table with SetText method
+        @vararg: arguments to pass for format(text, ...)
+
+    RegisterTableKey(addonId, table, key, phraseId[, silent[, ...]])
+        when setting a languageId with DetailsFramework.Language.SetCurrentLanguage(), automatically change the text of all registered tables, table[key] = 'new translated text'
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @table: a lua table
+        @key: any value except nil or boolean
+        @phraseId: any string to identify the a translated text, example: token: "OPTIONS_FRAME_WIDTH" text: "Adjust the Width of the frame."
+        @silent: if true won't error on invalid phrase text or table already registered, it will still error on invalid addonId, table, key and phraseId
+        @vararg: arguments to pass for format(text, ...)
+
+    UpdateTableKeyArguments(addonId, table, key, ...)
+        same as UpdateObjectArguments() but for table keys
+        @addonId: an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+        @table: a lua table
+        @key: any value except nil or boolean
+        @vararg: arguments to pass for format(text, ...)
+
+    RegisterObjectWithDefault(addonId, object, phraseId, defaultText[, ...])
+        (helper function) register an object if a phraseID is valid or object:SetText(defaultText) is called
+
+    RegisterTableKeyWithDefault(addonId, table, key, phraseId, defaultText[, ...])
+        (helper function) register a tableKey if a phraseID is valid or table[key] = defaultText
+
+    CreateLocTable(addonId, phraseId[, shouldRegister = true[, ...]])
+        make a table to pass instead of the text while using DetailsFramework widgets
+        this avoid to call the register object function right after creating the widget
+        also make easy to register the same phraseID in many different widgets
+
+    SetTextWithLocTable(object, locTable)
+        set the text of an object using a locTable, the object need the method SetText
+
+    SetTextWithLocTableWithDefault(object, locTable, defaultText)
+        set the text from the locTable if passed or use the defaultText
+
+    SetTextIfLocTableOrDefault(object, locTable)
+        set the text if locTable is a locTable or SetText(locTable)
+
+    RegisterTableKeyWithLocTable(table, key, locTable[, silence])
+        same as RegisterTableKey() but get addonId, phraseId and arguments from the locTable
+
+    RegisterObjectWithLocTable(object, locTable[, silence])
+        same as RegisterObject() but get addonId, phraseId and arguments from the locTable
+
+--]=]
+
+
+---@class addonNamespaceTable : table store language settings for an addon
+---@class fontPath : string font path for a font file on the hardware of the user
+
 local DF = _G["DetailsFramework"]
 if (not DF or not DetailsFrameworkCanLoad) then
 	return
@@ -52,6 +192,10 @@ local fontLanguageCompatibility = {
     ["ruRU"] = 5,
 }
 
+--this table contains all the registered languages with their name and fonts
+--by default it has all languages the game supports
+--it is used when the dropdown shows the languages available for an addon, it take from here the name and font
+--new non-native game languages registered with DetailsFramework.Language.RegisterLanguage() will be added to this table
 local languagesAvailable = {
     deDE = {text = "Deutsch", font = "Fonts\\FRIZQT__.TTF"},
     enUS = {text = "English (US)", font = STANDARD_TEXT_FONT},
@@ -639,6 +783,16 @@ local updateAllRegisteredObjectsText = function(addonNamespaceTable)
     end
 end
 
+--internal tableKey looks like:
+--addonNamespaceTable.tableKeys = {} -> this table is a weaktable 'k'
+--addonNamespaceTable.tableKeys[table] = {} -> table is a table from code elsewhere, it is used as a key for the internal code here, table created is what stores the keys
+--addonNamespaceTable.tableKeys[table][key] -> key is the key from the table elsewhere which points to a string
+--addonNamespaceTable.tableKeys[table][key] = {phraseId = phraseId, arguments = {...}, key = key}
+
+--when registring a tableKey in practice, look like:
+--Details.StoredStrings = {}; Details.StoredStrings["Height"] = "height": table is 'Details.StoredStrings' key is "Height"
+--registerTableKey(_, Details.StoredStrings, "Height", _, _)
+
 local setTableKey_Text = function(table, key, phraseInfoTable, text)
     local formattedText = getFormattedText(phraseInfoTable, text)
     table[key] = formattedText
@@ -829,6 +983,13 @@ function DF.Language.DoesPhraseIDExistsInDefaultLanguage(addonId, key)  --~DoesP
     return rawget(defaultLanguageTable, key) and true
 end
 
+
+---create a language table within an addon namespace
+---if bIsNativeGameLanguage is true, languageName and languageFont are required
+---@param addonId string an identifier, can be any table or string, will be used when getting the table with phrase translations, example: "DetailsLocalization", "Details", "PlaterLoc", _G.Plater
+---@param languageId string game languages: "deDE", "enUS", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW", or any other value if 'gameLanguageOnly' is false (default)
+---@param bNotSupportedWoWLanguage boolean if true it indicates that this is not a native game language
+---@return table: return a languageTable, this table holds translations for the registered language
 function DF.Language.RegisterLanguage(addonId, languageId, bNotSupportedWoWLanguage, languageName, languageFont)  --~RegisterLanguage
     if (not isValid_AddonID(addonId)) then
         error(functionCallPath["RegisterLanguage"] .. ": " .. format(errorText["AddonID"], 1) .. ", use: " .. functionSignature["RegisterLanguage"] .. ".")
