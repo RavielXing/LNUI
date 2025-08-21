@@ -5,12 +5,13 @@
 -- 2012/9/08
 ------------------------------------------------------------
 
-local GetTotemInfo = GetTotemInfo
+local GetTotemInfo = C_Spell.GetTotemInfo
 
 local _, addon = ...
 local templates = addon.templates
 
-local RIGHTSPELL = GetSpellInfo(36936)
+local RIGHTSPELL = C_Spell.GetSpellInfo(36936)
+
 
 local function Button_OnUpdateTimer(self, spell)
 	local i

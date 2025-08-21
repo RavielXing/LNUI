@@ -6,18 +6,17 @@
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
 ## Dependencies: !!!Libs
 ## Notes-zhCN: 针对每个职业配置的快捷施法条
-## Version: 4.60
-## Author: Abin
+## Version: 5.0
+## Author: Abin, 沐风
 ## SavedVariables: LiteBuffDB
 ## SavedVariablesPerCharacter: LiteBuffCharDB
 ## OptionalDeps: LiteBless, Masque
 ## X-Category: Buffs
 ## X-eMail: abinn32@yahoo.com
-## X-Curse-Packaged-Version: v4.60
+## X-Curse-Packaged-Version: v5.00
 ## X-Curse-Project-Name: LiteBuff
 ## X-Curse-Project-ID: LiteBuff
 ## X-Curse-Repository-ID: wow/litebuff/mainline
-
 
 ..\!!!Libs\!External\abin\InterfaceOptionPage-1.0.lua
 Includes\LibScanTip.lua

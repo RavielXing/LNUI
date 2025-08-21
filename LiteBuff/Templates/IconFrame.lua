@@ -19,7 +19,7 @@ local templates = addon.templates
 
 local function IconFrame_UpdateCooldown(self)
 	local start, duration, enable
-	local spell = self.data and self.data.spell
+	local spell = self.data and self.data.id
 	if spell then
 		local spellCooldownInfo  = C_Spell.GetSpellCooldown(spell)
 		if spellCooldownInfo then

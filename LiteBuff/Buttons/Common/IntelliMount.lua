@@ -1,11 +1,11 @@
 local _, LiteBuff = ...
 local L = LiteBuff.L
 
-local _, _, icon = GetSpellInfo(150544)
+local iconID = C_Spell.GetSpellInfo(150544).iconID
 
 local button = LiteBuff:CreateActionButton('IntelliMount', '智能坐骑', nil, nil, 'DUAL')
 button:SetFlyProtect('type1', 'macro', 'type2', 'macro')
-button.icon:SetIcon(icon)
+button.icon:SetIcon(iconID)
 
 button.OnTooltipText =function(self, tooltip)
     GameTooltip:AddLine(L["left click"]..'智能坐骑', 1, 1, 1, 1)
@@ -89,10 +89,6 @@ local utilityMounts = {
     { id = 465235, auction = 1, mail = 1, passenger = 1, }, --鎏金雷龙
 }
 
--- 早已失效
-if select(2, UnitClass("player")) == "WARLOCK" then
-end
-
 local gotMountsData = false
 
 local mountsData = {}
@@ -108,9 +104,9 @@ local function UpdateMountsData()
     if count > 0 then gotMountsData = true end
     for i = 1, count do
         local creatureName, spellId, icon, active, summonable, source, isFavorite, isFactionSpecific, faction, hideOnChar, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(i)
-        if creatureName and not hideOnChar and isCollected then
+        if creatureName and not hideOnChar and isCollected  then
             --收藏的特殊坐骑 - 会的特殊坐骑 - 普通坐骑
-            if mountsData[spellId] or isFavorite then
+            if (mountsData[spellId] or isFavorite) and summonable then
                 --之前已经存在的都是特殊坐骑, 新创建的是普通坐骑
                 mountsData[spellId] = mountsData[spellId] or { normal = 1 }
                 mountsData[spellId].owned = 1
@@ -143,19 +139,7 @@ local function UpdateMountsData()
     end
 end
 
-CoreDependCall("Blizzard_Collections", function()
-    if CollectionsJournal then
-        CollectionsJournal:HookScript("OnHide", UpdateMountsData)
-    end
-end)
-
-CoreOnEvent("PLAYER_ENTERING_WORLD", function()
-    button.status = IsMounted() and "Y" or nil
-    button:UpdateStatus()
-    UpdateMountsData()
-    return "REMOVE"
-end)
-
+UpdateMountsData()
 local chosen = {}
 local delay_timer
 function LBIntelliMountSummon(utility, delay)
@@ -169,22 +153,15 @@ function LBIntelliMountSummon(utility, delay)
     end
 
     --游泳时自动判断是否使用飞行坐骑还是水面坐骑
-    if not delay and IsSwimming() and utility=="normal" then
-        if GetTime() - (delay_timer or 0) < 0.25 then
-            CoreCancelBucket("IntelliMountDelay")
-            utility = "surface"
-        else
-            utility = IsFlyableArea() and "normal" or "surface"
-            delay_timer = GetTime()
-            return CoreScheduleBucket("IntelliMountDelay", 0.25, function() LBIntelliMountSummon(utility, "delay") end)
-        end
-    elseif not delay and not IsSwimming() and utility=="normal" then
+    if not delay and utility=="normal" then
         if GetTime() - (delay_timer or 0) < 0.2 then
             CoreCancelBucket("IntelliMountDelay")
             utility = "surface"
         else
             delay_timer = GetTime()
-            return CoreScheduleBucket("IntelliMountDelay", 0.2, function() LBIntelliMountSummon("normal", "delay") end)
+            return C_Timer.After(0.2, function ()
+                LBIntelliMountSummon("normal", "delay")
+            end)
         end
     end
 
@@ -193,11 +170,9 @@ function LBIntelliMountSummon(utility, delay)
 
     --检索收藏的坐骑
     for id, data in next, mountsData do
-        if utility and data[utility] and data.favorite and IsUsableSpell(id) then
+        if utility and data[utility] and data.favorite then
             --如果在不可飞行的位置则排除掉飞行坐骑, 暴雪的按钮不会在地面招出会飞的坐骑
-            if (IsFlyableArea() or not nofly) or data.groundOnly then
-                tinsert(chosen, id)
-            end
+            tinsert(chosen, id)
         end
     end
 
@@ -210,7 +185,7 @@ function LBIntelliMountSummon(utility, delay)
         end
     end
 
-    --如果区域可以飞行，而且收藏的里面有非groundOnly的，则去掉
+     --如果区域可以飞行，而且收藏的里面有非groundOnly的，则去掉
     --如果只收藏了地面坐骑则只会召唤地面的
     if #chosen > 0 and IsFlyableArea() then
         local hasFlyingFav = false
@@ -231,7 +206,6 @@ function LBIntelliMountSummon(utility, delay)
             --逻辑问题: 不会去召唤可以飞行的特殊坐骑
         end
     end
-    --print("after", unpack(chosen))
 
     if #chosen==0 then
         C_MountJournal.SummonByID(0) --都没有就使用暴雪的随机坐骑按钮, 但一般也会报错

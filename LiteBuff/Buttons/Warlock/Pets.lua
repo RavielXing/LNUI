@@ -28,7 +28,7 @@ local button = addon:CreateActionButton("WarlockPets", L["pets"], nil, 3600, "DU
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")
 button:SetSpell2(108503)
-button:SetAttribute("spell2", button.spell2)
+button:SetAttribute("spell2", button.spell2.name)
 
 function button:OnUpdateTimer()
 	local expires = addon:GetUnitBuffTimer("player", self.spell2, 1)

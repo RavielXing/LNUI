@@ -8,7 +8,27 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年8月16日更新内容][356-1版]：|r
+|cff19CCF9[2025年8月21日更新内容][358版]：|r
+1.背包增强插件(Baganator)升级到731
+2.伤害统计(Details)升级到20250816.13698.165
+3.直观客人订单列表(PatronOffers)升级到1.2f
+4.坐骑能量条美化(DragonSpeed)新增4个主题样式选择
+5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0r
+6.大米计时增强(AngryKeystones)升级到0.32.12
+7.拍卖小助手(Auctionator)升级到290
+8.团队框架(Cell)升级到260
+9.站位提醒(GTFO)升级到5.18.5
+10.大米战利品查询(KeystoneLoot)升级到1.10.6
+11.PVP战场框体(BattleGroundEnemies)升级到11.2.0.6
+12.团队报警(DBM-Core)升级到11.2.10
+13.稀有精英探测(RareScanner)升级到11.2.0.5
+14.大米路线规划(MythicDungeonTools)升级到5.5.4
+15.缓解卡动作条(TalentTreeTweaks)升级到1.12.54
+16.装备比较评分(Pawn)升级到2.11.7
+17.库文件(!!!Libs)升级到20250820
+18.智能快捷按钮(LiteBuff)升级到5.0
+
+|cff19CCF9[2025年8月16日更新内容][356、7版]：|r
 1.站位提醒(GTFO)升级到5.18.4
 2.坐骑收藏增强(MountJournalEnhanced)升级到2.50.1
 3.Hekili输出助手(Hekili)升级到11.2.0-1.0.0o

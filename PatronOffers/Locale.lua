@@ -7,6 +7,9 @@ V =
     C == "deDE" and { -- 5/5 (100%)
       "Verfügbar", "Keine passenden Aufträge von Auftraggebern verfügbar.", "Auftraggeber / Verbleibende Zeit:", "Du stellst her / stellst Materialien bereit:", "Du erhältst:",
     }
+    or C == "frFR" and { -- 5/5 (100%)
+      "Disponible:", "Aucune commande correspondante disponible.", "Commanditaire/Temps restant:", "Vous fabriquez/fournissez:", "Vous recevez:",
+    }
     or C == "ruRU" and { -- 5/5 (100%)
       "В наличии:", "Нет доступных заказов", "Заказчик / Осталось времени:", "Ваши реагенты:", "Награда:",
     }

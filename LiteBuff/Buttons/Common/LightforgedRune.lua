@@ -8,11 +8,11 @@
 local _, addon = ...
 local L = addon.L
 
-local AURA_NAME = GetSpellInfo(317065)
+local AURA_NAME = C_Spell.GetSpellInfo(317065).name
 local CONFLICTS = addon:BuildSpellList(nil, 317065, 270058).conflicts --addon:BuildSpellList(nil, 127230, 105689, 105691, 105693, 105694, 105696, 242551).conflicts
 
 if UnitLevel("player") > 59 then
-    AURA_NAME = GetSpellInfo(367405) --永恒增强
+    AURA_NAME = C_Spell.GetSpellInfo(367405).name --永恒增强
     CONFLICTS = addon:BuildSpellList(nil, 367405, 347901).conflicts --隐晦强化
 end
 

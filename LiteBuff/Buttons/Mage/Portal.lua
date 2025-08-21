@@ -43,7 +43,6 @@ local buildList = function(splist, fot, spt)
         if(isKnown) then
             for slot = 1, numSlots do
                 local spellID, overrideSpellID, isKnown, spellName, slotSpecID = GetFlyoutSlotInfo(id, slot)
-                --print(GetSpellInfo(spellID))
                 if(isKnown) then
                     addon:BuildSpellList(splist, spellID)
                 end

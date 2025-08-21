@@ -13,7 +13,7 @@
 ## X-Min-Interface-Mists: 50500
 ## Notes: GTFO, you're dying!
 ## Author: Zensunim of Dragonblight
-## Version: 5.18.4
+## Version: 5.18.5
 ## SavedVariables: GTFOData
 ## Category: Combat
 ## X-WoWI-ID: 17996

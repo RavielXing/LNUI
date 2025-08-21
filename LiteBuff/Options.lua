@@ -4,7 +4,6 @@
 -- Abin
 -- 2011/11/13
 ------------------------------------------------------------
-
 local type = type
 local IsAddOnLoaded = IsAddOnLoaded
 local RegisterStateDriver = RegisterStateDriver
@@ -145,13 +144,13 @@ addon:RegisterInitCallback(function()
 		end
 	end
 
-	-- Disable LiteBless if presents
-	if IsAddOnLoaded("LiteBless") and LiteBlesssFrame then
-		LiteBlesssFrame:UnregisterAllEvents()
-		RegisterStateDriver(LiteBlesssFrame, "visibility", "hide")
-		LiteBlesssFrame:Hide()
-		DisableAddOn("LiteBless")
-	end
+	-- -- Disable LiteBless if presents
+	-- if IsAddOnLoaded("LiteBless") and LiteBlesssFrame then
+	-- 	LiteBlesssFrame:UnregisterAllEvents()
+	-- 	RegisterStateDriver(LiteBlesssFrame, "visibility", "hide")
+	-- 	LiteBlesssFrame:Hide()
+	-- 	DisableAddOn("LiteBless")
+	-- end
 
 	SLASH_LITEBUFF1 = "/lb"
 	SLASH_LITEBUFF2 = "/litebuff"

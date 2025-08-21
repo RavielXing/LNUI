@@ -7,19 +7,6 @@
  --163uiedit
 local ICON_SIZE = 45
 local BUTTON_GAP = 4
-
-local Masque, MasqueGroup
-local UpdateMasque = function()
-    if(MasqueGroup) then
-        return MasqueGroup
-    else
-        Masque = LibStub('Masque', true)
-        MasqueGroup = Masque and Masque:Group('职业快捷按鈕')
-
-        return MasqueGroup
-    end
-end
- --163uiedit
 local floor = floor
 local GetTime = GetTime
 local type = type
@@ -335,13 +322,13 @@ local function Button_UpdateButton_163(self)
     self.icon.icon:SetSize(iconsize, iconsize);
     self:SetSize(iconsize, iconsize)
 
-    if(UpdateMasque()) then
-        if(self.__masqued) then
-            MasqueGroup:RemoveButton(self.icon)
-        end
-        MasqueGroup:AddButton(self.icon)
-        self.__masqued = true
-    end
+    -- if(UpdateMasque()) then
+    --     if(self.__masqued) then
+    --         MasqueGroup:RemoveButton(self.icon)
+    --     end
+    --     MasqueGroup:AddButton(self.icon)
+    --     self.__masqued = true
+    -- end
 
     return self:Execute(string.format([[ self:RunAttribute(%q) ]], self:IsShown()
         and '_onshow' or '_onhide'))
@@ -363,7 +350,8 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 	end
 
 	if type(category) == "number" then
-		category = GetSpellInfo(category)
+		category = C_Spell.GetSpellInfo(category).name
+
 	end
 
 	if type(category) ~= "string" then

@@ -7,9 +7,10 @@
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## DefaultState: Disabled
 ## Author: foxlit
-## Version: 1.2e
+## Version: 1.2f
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-deDE: Verbesserte Auflistung der Handwerksaufträge von Auftraggebern (NPCs).
+## Notes-frFR: Amélioration de l’affichage des commandes d’artisanat (PNJ).
 ## Notes-ruRU: Улучшенный список заказов на создание предметов у NPC.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表
 ## Notes-zhTW: 改進委託人（NPC）訂單列表。

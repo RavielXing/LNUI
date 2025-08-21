@@ -13,15 +13,12 @@ local L = addon.L
 local button = addon:CreateActionButton("ShamanShields1", L["shields"], nil, 3600, "PLAYER_AURA")
 
 local function RegisterShieldByList()
-	local spell = addon:BuildSpellList(nil, 192106)
-	button:SetSpell(spell.id)
-	local spell2
+	button:SetSpell(192106)
 	if (IsSpellKnown(52127)) then
-		local spell2 = addon:BuildSpellList(nil, 52127)
-		button:SetSpell2(spell2.id)
-		button:SetAttribute("spell2", spell2.spell)
+		button:SetSpell2(52127)
+		button:SetAttribute("spell2", button.spell2)
 	end
-	button:SetAttribute("spell", spell.spell)
+	button:SetAttribute("spell", button.spell)
 end
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterShieldByList()

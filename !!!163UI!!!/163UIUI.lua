@@ -757,7 +757,7 @@ function UUI.Top.Create(main)
         hasEditBox = 1,
         OnShow = function(self)
             local editBox = self:GetEditBox()
-            editBox:SetText("https://space.bilibili.com/559926/lists/5264924?type=season") --可以随便定义
+            editBox:SetText("https://space.bilibili.com/559926/") --可以随便定义
             editBox:HighlightText()
             editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then

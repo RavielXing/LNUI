@@ -86,6 +86,7 @@
     <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
     <Include file="..\..\BattleGroundEnemies\CfgBattleGroundEnemies.lua"/>
+    <Include file="..\..\DragonSpeed\CfgDragonSpeed.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

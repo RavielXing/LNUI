@@ -210,16 +210,6 @@ U1RegisterAddon("LNui", {
     },
 
     {
-        var = "DragonSpeed",
-        text = LOCALE_zhCN and "驭空术美化" or "馭空術美化",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`驭空术界面增加速度和美化。" or "说明`馭空術界面增加速度和美化。",
-    },
-
-    {
         var = "LFGInviteAnnouncer",
         text = LOCALE_zhCN and "提示加入什么副本" or "提示加入什麽副本",
         default = true,

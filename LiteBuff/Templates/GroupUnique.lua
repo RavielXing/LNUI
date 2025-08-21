@@ -62,7 +62,7 @@ local function Button_AllowSelf(self)
 end
 
 local function Button_AlertIfMissing(self, spellId)
-    self.alertMissing = spellId and GetSpellInfo(spellId) or 1
+    self.alertMissing = spellId and GetSpellInfo(spellId).name or 1
 end
 
 templates.RegisterTemplate("GROUP_UNIQUE", function(button)

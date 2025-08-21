@@ -11,7 +11,7 @@ local pairs = pairs
 local _, addon = ...
 local L = addon.L
 
-local flaskName = GetSpellInfo(105617)
+local flaskName = GetSpellInfo(105617).name
 local flaskLink = "|cff0070dd"..flaskName.."|r"
 
 local spellList = {}

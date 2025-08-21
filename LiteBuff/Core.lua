@@ -7,9 +7,8 @@
 
 local type = type
 local tinsert = tinsert
-local GetSpellInfo = GetSpellInfo
+local GetSpellInfo = C_Spell.GetSpellInfo
 local select = select
-local UnitBuff = UnitBuff
 local GetNumShapeshiftForms = GetNumShapeshiftForms
 local GetShapeshiftFormInfo = GetShapeshiftFormInfo
 local UnitName = UnitName
@@ -28,7 +27,7 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local addonName, addon = ...
 _G["LiteBuff"] = addon
-addon.version = GetAddOnMetadata(addonName, "Version") or "2.0"
+addon.version = "2.0"
 
 local actionButtons = {} -- All created action buttons
 local InitCallbacks = {} -- Registered functions to be called when ADDON_LOADED fires for this addon, after addon data are intialized
@@ -95,12 +94,14 @@ end
 -- Builds a spell list using given spell id and conflicts list
 local LAG = _G["LibBuffGroups-1.0"]
 function addon:BuildSpellList(spellList, spellId, group, ...)
-	local spell, _, icon = GetSpellInfo(spellId)
+	local spell = GetSpellInfo(spellId)
+	local icon = spell.iconID
+	local spellName = spell.name
 	if not spell then
 		return
 	end
 
-	local data = { id = spellId, spell = spell, icon = icon }
+	local data = { id = spellId, spell = spellName, icon = icon }
 	if type(spellList) == "table" then
 		tinsert(spellList, data)
 	end
@@ -149,10 +150,26 @@ function addon:UpdateSpellListIcons(spellList)
 	end
 end
 
+getUnitBuff = function (unitToken, indexOrName)
+	for i = 1, 40 do
+		local name, icon, count, dispelType, duration, expires, caster, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, v1, nameplateShowAll, timeMod, value1, value2, value3, v3, v4, v5 = UnitBuff(unitToken, i)
+		if not name then return end
+		if name == indexOrName then return name, nil, icon, count, dispelType, duration, expires, caster, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, v1, nameplateShowAll, timeMod, value1, value2, value3, v3, v4, v5 end
+	end
+end
+
+UnitBuff = function(unitToken, index)
+	local auraData = C_UnitAuras.GetBuffDataByIndex(unitToken, index);
+	if not auraData then
+		return nil;
+	end
+
+	return AuraUtil.UnpackAuraData(auraData);
+end
 -- Retrieves buff remain time
 function addon:GetUnitBuffTimer(unit, buff, mine)
 	if unit and buff then
-		local name, _, _, count, _, _, expires, caster = Aby_UnitBuff(unit, buff)
+		local name, _, _, count, _, _, expires, caster = getUnitBuff(unit, buff)
 		if name and (not mine or caster == "player") then
 			return expires or 0, count or 1
 		end
@@ -316,6 +333,7 @@ frame:SetToplevel(true)
 frame:SetClampedToScreen(true)
 frame:SetUserPlaced(true)
 frame:RegisterEvent("ADDON_LOADED")
+
 
 frame:SetScript("OnEvent", function(self, event, arg1)
 	if event == "ADDON_LOADED" and arg1 == addonName then

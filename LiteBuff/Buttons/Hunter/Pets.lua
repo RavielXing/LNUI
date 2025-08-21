@@ -114,5 +114,14 @@ function button:OnTick()
 	end
 end
 
+
+function button:OnSpellUpdate()
+	if GetSpecialization() == 2 and not IsPlayerSpell(1223323) then
+		button:Hide()
+	else 
+		button:Show()
+	end
+end
+
 button.OnEnterWorld = button.PET_STABLE_UPDATE
 button.OnLeaveCombat = button.PET_STABLE_UPDATE
