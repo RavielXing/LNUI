@@ -1,7 +1,3 @@
---- BlizzConfigDialog-1.0 generates Blizzard settings categories based on option tables.
----@class file
----@name BlizzConfigDialog-1.0
-
 local LibStub = LibStub
 local reg = LibStub("AceConfigRegistry-3.0")
 
@@ -16,7 +12,6 @@ local format = string.format
 local error = error
 local pairs, next, select, type = pairs, next, select, type
 
--- Recycling functions
 local new, del
 do
 	local pool = setmetatable({},{__mode="k"})
@@ -44,9 +39,6 @@ local function pickfirstset(...)
 	end
 end
 
--- Gets an option from a given group, checking plugins
----@param group table
----@param key string|number
 local function GetSubOption(group, key)
 	if group.plugins then
 		for _, t in pairs(group.plugins) do
@@ -59,9 +51,6 @@ local function GetSubOption(group, key)
 	return group.args[key]
 end
 
--- Option member type definitions, used to decide how to access it
-
--- Is the member Inherited from parent options
 local isInherited = {
 	set = true,
 	get = true,
@@ -72,7 +61,6 @@ local isInherited = {
 	hidden = true
 }
 
--- Does a string type mean a literal value, instead of the default of a method of the handler
 local stringIsLiteral = {
 	name = true,
 	desc = true,
@@ -85,7 +73,6 @@ local stringIsLiteral = {
 	tooltipHyperlink = true
 }
 
--- Is Never a function or method
 local allIsLiteral = {
 	type = true,
 	descStyle = true,
@@ -93,18 +80,9 @@ local allIsLiteral = {
 	imageHeight = true,
 }
 
--- Gets the value for a member that could be a function.
--- Function refs are called with an info arg, every other type is returned
----@param membername string
----@param option table
----@param options table
----@param path table
----@param appName string
 local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
-	--get definition for the member
 	local inherits = isInherited[membername]
 
-	--get the member of the option, traversing the tree if it can be inherited
 	local member
 
 	if inherits then
@@ -122,11 +100,8 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		member = option[membername]
 	end
 
-	--check if we need to call a functon, or if we have a literal value
 	if (not allIsLiteral[membername]) and (type(member) == "function" or ((not stringIsLiteral[membername]) and type(member) == "string")) then
-		--We have a function to call
 		local info = new()
-		--traverse the options table, picking up the handler and filling the info with the path
 		local group = options
 		local handler = group.handler
 
@@ -167,13 +142,9 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 	end
 end
 
--- Tables to hold orders and names for options being sorted, will be created with new()
--- Prevents needing to call functions repeatedly while sorting
 local tempOrders
 local tempNames
 
----@param a any
----@param b any
 local function compareOptions(a, b)
 	if not a then
 		return true
@@ -199,15 +170,6 @@ local function compareOptions(a, b)
 	return OrderA < OrderB
 end
 
--- Builds 2 tables out of an options group:
--- * keySort, sorted keys
--- * opts, combined options from .plugins and args
----@param group table
----@param keySort table
----@param opts table
----@param options table
----@param path table
----@param appName string
 local function BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
 	tempOrders = new()
 	tempNames = new()
@@ -246,9 +208,6 @@ local function BuildSortedOptionsTable(group, keySort, opts, options, path, appN
 	del(tempNames)
 end
 
---- Checks whether the given option should be hidden
---
-
 local function CheckOptionHidden(option, options, path, appName)
 	-- Check for a specific boolean option
 	local hidden = pickfirstset(option.dialogHidden, option.guiHidden)
@@ -259,24 +218,12 @@ local function CheckOptionHidden(option, options, path, appName)
 	return GetOptionsMemberValue("hidden", option, options, path, appName)
 end
 
----@param minValue number
----@param maxValue number
----@return number|function
 local function GetFormatter1to10(minValue, maxValue)
 	return function(value)
 		return RoundToSignificantDigits(((value-minValue)/(maxValue-minValue) * 9) + 1, 1)
 	end
 end
 
---- Feed the given options to the Blizzard settings panel
---
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param options The root of the options table being fed
--- @param path A table with the keys to get to the group being fed
--- @param group The current option group being fed
--- @param category The reference to the category registered into the Interface Options.
--- @param layout The reference to the category's layout
--- @param isRoot Whether this is the root group
 local function FeedOptions(appName, options, path, group, category, layout, isRoot)
 	local keySort = new()
 	local opts = new()
@@ -418,11 +365,6 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 	del(opts)
 end
 
---- Traverses the tree of options and registers them with Blizzard
---
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param category The reference to the root category registered into the Interface Options.
--- @param layout The reference to the root category's layout
 local function FeedToBlizPanel(appName, category, layout)
 	local app = reg:GetOptionsTable(appName)
 	if not app then
@@ -438,18 +380,6 @@ end
 
 BlizzConfigDialog.BlizOptions = BlizzConfigDialog.BlizOptions or {}
 
---- Add an option table into the Blizzard Interface Options panel.
--- You can optionally supply a descriptive name to use.
--- If no name is specified, the appName will be used instead.
---
--- This function returns a reference to the container frame registered with the Interface
--- Options. You can use this reference to open the options with the API function
--- `InterfaceOptionsFrame_OpenToCategory`.
---
----@param appName string The application name as given to `:RegisterOptionsTable()`
----@param name string A descriptive name to display in the options tree (defaults to appName)
----@return Frame category The reference to the root category registered into the Interface Options.
----@return integer category The category ID to pass to Settings.OpenToCategory (or InterfaceOptionsFrame_OpenToCategory)
 function BlizzConfigDialog:AddToBlizOptions(appName, name)
 	local BlizOptions = BlizzConfigDialog.BlizOptions
 

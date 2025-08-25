@@ -1,8 +1,8 @@
 -- ♡ Translation // huchang47
 
----@class addon
-local addon = select(2, ...)
-local L = addon.C.AddonInfo.Locales
+---@class env
+local env = select(2, ...)
+local L = env.C.AddonInfo.Locales
 
 --------------------------------
 
@@ -75,8 +75,8 @@ function NS:Load()
 		L["Config - WaypointSystem - General"] = "通用"
 		L["Config - WaypointSystem - General - RightClickToClear"] = "点击右键清除"
 		L["Config - WaypointSystem - General - RightClickToClear - Description"] = "可以点击右键清除路径点、标记点和导航信息。"
-		L["Config - WaypointSystem - General - BackgroundPreview"] = "Background Preview"
-		L["Config - WaypointSystem - General - BackgroundPreview - Description"] = "Lowers the navigation frame's visibility when the mouse is over it."
+		L["Config - WaypointSystem - General - BackgroundPreview"] = "背景预览"
+		L["Config - WaypointSystem - General - BackgroundPreview - Description"] = "当鼠标悬停在导航框架上时，降低其能见度。"
 		L["Config - WaypointSystem - General - Transition Distance"] = "标记点距离"
 		L["Config - WaypointSystem - General - Transition Distance - Description"] = "标记点显示的最大距离。"
 		L["Config - WaypointSystem - General - Hide Distance"] = "最小距离"
@@ -170,6 +170,8 @@ function NS:Load()
 		L["Contributors - Larsj02 - Description"] = "翻译者 — 德语"
 		L["Contributors - dabear78"] = "dabear78"
 		L["Contributors - dabear78 - Description"] = "翻译者 — 德语"
+		L["Contributors - Gotziko"] = "Gotziko"
+		L["Contributors - Gotziko - Description"] = "Translator - Spanish"
 		L["Contributors - y45853160"] = "y45853160"
 		L["Contributors - y45853160 - Description"] = "编码者 — 修复Bug"
 		L["Contributors - lemieszek"] = "lemieszek"

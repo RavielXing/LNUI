@@ -40,7 +40,7 @@ local Options
 
 ---@type table
 local defaultValues = {
-    CompactTooltips = false,
+    CompactTooltips = true,--lnui
     ModifierKey = "NONE",
 
     DisabledIntegrations = {},

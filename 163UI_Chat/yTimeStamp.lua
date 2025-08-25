@@ -73,32 +73,35 @@ local borderManipulation = function(...)
 end
 
 local newSetItemRef = function(link, text, button, ...)
-    if(link:sub(1, LINK_LEN) ~= LINK_NAME) then return end
-
-    local text = borderManipulation(SELECTED_CHAT_FRAME.FontStringContainer:GetRegions())
-    if(text) then
-        text = text:gsub('||', '\\124') --text = text:gsub('||', '#!|#') --还是\124方便一些
-        text = text:gsub('|T.-|t', '')
-        text = text:gsub('|K.-|k', '*')
-        --print(text:gsub("|", "/"))
-        text = text:gsub('|c%x%x%x%x%x%x%x%x|H(item:.-)|h.-|h%s-|r', function(link) return select(2, GetItemInfo(link)) end) --特殊处理物品链接被AddMessage处理的情况
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(item:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(spell:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(item:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(clubTicket:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(achievement:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(quest:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(trade:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(battlepet:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(worldmap:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(pvptal:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(talent:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
-        text = text:gsub('|c%x%x%x%x%x%x%x%x(.-)|r', '%1')
-        text = text:gsub('|H.-|h(.-)|h', '%1')
-        text = text:gsub('|W(.-)%^(.-)%^(.-)|w', "|c%1|H%2|h%3|h|r")
-        --text = text:gsub('#!|#', "||")
-        CoreUIChatEdit_Insert(text)
+    -- 只处理我们自己的时间戳链接
+    if(link:sub(1, LINK_LEN) == LINK_NAME) then
+        local text = borderManipulation(SELECTED_CHAT_FRAME.FontStringContainer:GetRegions())
+        if(text) then
+            text = text:gsub('||', '\\124')
+            text = text:gsub('|T.-|t', '')
+            text = text:gsub('|K.-|k', '*')
+            text = text:gsub('|c%x%x%x%x%x%x%x%x|H(item:.-)|h.-|h%s-|r', function(link) return select(2, GetItemInfo(link)) end)
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(item:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(spell:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(item:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(clubTicket:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(achievement:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(quest:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(trade:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(battlepet:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(worldmap:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(pvptal:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c(%x%x%x%x%x%x%x%x)|H(talent:.-)|h(.-)|h%s-|r', "|W%1^%2^%3|w")
+            text = text:gsub('|c%x%x%x%x%x%x%x%x(.-)|r', '%1')
+            text = text:gsub('|H.-|h(.-)|h', '%1')
+            text = text:gsub('|W(.-)%^(.-)%^(.-)|w', "|c%1|H%2|h%3|h|r")
+            CoreUIChatEdit_Insert(text)
+        end
+        return -- 处理完我们的链接后直接返回
     end
+    
+    -- 对于非时间戳链接，调用原始函数处理
+    return _SetItemRef(link, text, button, ...)
 end
 
 local NChat_SetHyperlink_Origin = ItemRefTooltip.SetHyperlink;
@@ -110,4 +113,3 @@ ItemRefTooltip.SetHyperlink = function(self,link)
     return NChat_SetHyperlink_Origin(self,link);
 end
 hooksecurefunc("SetItemRef", newSetItemRef);
-

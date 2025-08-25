@@ -1,8 +1,8 @@
 -- ♡ Translation // BlueNightSky
 
----@class addon
-local addon = select(2, ...)
-local L = addon.C.AddonInfo.Locales
+---@class env
+local env = select(2, ...)
+local L = env.C.AddonInfo.Locales
 
 --------------------------------
 
@@ -75,8 +75,8 @@ function NS:Load()
 		L["Config - WaypointSystem - General"] = "一般"
 		L["Config - WaypointSystem - General - RightClickToClear"] = "右鍵點擊來清除"
 		L["Config - WaypointSystem - General - RightClickToClear - Description"] = "允許你使用右鍵點擊來清除 路徑點/標記點/導航點。"
-		L["Config - WaypointSystem - General - BackgroundPreview"] = "Background Preview"
-		L["Config - WaypointSystem - General - BackgroundPreview - Description"] = "Lowers the navigation frame's visibility when the mouse is over it."
+		L["Config - WaypointSystem - General - BackgroundPreview"] = "背景預覽"
+		L["Config - WaypointSystem - General - BackgroundPreview - Description"] = "當鼠標越過時，會降低導航框的可見性。"
 		L["Config - WaypointSystem - General - Transition Distance"] = "標記點距離"
 		L["Config - WaypointSystem - General - Transition Distance - Description"] = "標記點顯示的最大距離。"
 		L["Config - WaypointSystem - General - Hide Distance"] = "最小距離"
@@ -169,6 +169,8 @@ function NS:Load()
 		L["Contributors - Larsj02 - Description"] = "翻譯者 — 德語"
 		L["Contributors - dabear78"] = "dabear78"
 		L["Contributors - dabear78 - Description"] = "翻譯者 — 德語"
+		L["Contributors - Gotziko"] = "Gotziko"
+		L["Contributors - Gotziko - Description"] = "翻譯者 — 西班牙語"
 		L["Contributors - y45853160"] = "y45853160"
 		L["Contributors - y45853160 - Description"] = "代碼 — 測試錯誤修復"
 		L["Contributors - lemieszek"] = "lemieszek"
@@ -178,7 +180,7 @@ function NS:Load()
 		L["Contributors - Christinxa"] = "Christinxa"
 		L["Contributors - Christinxa - Description"] = "代碼 — 錯誤修復"
 		L["Contributors - HectorZaGa"] = "HectorZaGa"
-		L["Contributors - HectorZaGa - Description"] = "代碼 — 錯誤修"
+		L["Contributors - HectorZaGa - Description"] = "代碼 — 錯誤修復"
 		L["Contributors - SyverGiswold"] = "SyverGiswold"
 		L["Contributors - SyverGiswold - Description"] = "代碼 — 功能"
 	end

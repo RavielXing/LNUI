@@ -10,7 +10,7 @@ U1RegisterAddon("WaypointUI", {
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-			Settings.OpenToCategory(U1GetSettingCategoryIDByName("Waypoint UI"))
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("WaypointUI"))
         end
     }
 });

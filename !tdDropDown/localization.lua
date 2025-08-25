@@ -1,8 +1,7 @@
-﻿
-tdDropDown_Locale = {}
-tdDropDown_Option = {}
+﻿local _, __ns = ...;
+__ns._Locale = {  };
 
-local L = tdDropDown_Locale
+local L = __ns._Locale
 
 local locale = GetLocale()
 if locale == "zhCN" then

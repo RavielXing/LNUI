@@ -5,5 +5,4 @@
 
 	<!-- Core -->
 	<Script file="Core/MapPinEnhanced_Script.lua"/>
-	<Script file="Core/MapPinEnhanced_Variables.lua"/>
 </Ui>

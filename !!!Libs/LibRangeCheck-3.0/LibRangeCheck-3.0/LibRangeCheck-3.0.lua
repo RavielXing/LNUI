@@ -1,4 +1,3 @@
-
 local MAJOR_VERSION = "LibRangeCheck-3.0"
 local MINOR_VERSION = 26
 

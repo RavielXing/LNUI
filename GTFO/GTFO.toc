@@ -6,14 +6,9 @@
 ## IconTexture: Interface\Icons\spell_fire_fire
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## X-Min-Interface: 110200
-## X-Min-Interface-BCC: 20504
-## X-Min-Interface-Wrath: 30403
-## X-Min-Interface-Cata: 40402
-## X-Min-Interface-Mists: 50500
 ## Notes: GTFO, you're dying!
 ## Author: Zensunim of Dragonblight
-## Version: 5.18.5
+## Version: 5.18.6
 ## SavedVariables: GTFOData
 ## Category: Combat
 ## X-WoWI-ID: 17996

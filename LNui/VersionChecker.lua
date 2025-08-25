@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 358
+    local version = 359
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,25 +83,22 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年8月21日更新内容][358版]：|r
-1.背包增强插件(Baganator)升级到731
-2.伤害统计(Details)升级到20250816.13698.165
-3.直观客人订单列表(PatronOffers)升级到1.2f
-4.坐骑能量条美化(DragonSpeed)新增4个主题样式选择
-5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0r
-6.大米计时增强(AngryKeystones)升级到0.32.12
-7.拍卖小助手(Auctionator)升级到290
-8.团队框架(Cell)升级到260
-9.站位提醒(GTFO)升级到5.18.5
-10.大米战利品查询(KeystoneLoot)升级到1.10.6
-11.PVP战场框体(BattleGroundEnemies)升级到11.2.0.6
-12.团队报警(DBM-Core)升级到11.2.10
-13.稀有精英探测(RareScanner)升级到11.2.0.5
-14.大米路线规划(MythicDungeonTools)升级到5.5.4
-15.缓解卡动作条(TalentTreeTweaks)升级到1.12.54
-16.装备比较评分(Pawn)升级到2.11.7
-17.库文件(!!!Libs)升级到20250820
-18.智能快捷按钮(LiteBuff)升级到5.0
+        content:SetText([[|cff19CCF9[2025年8月25日更新内容][359版]：|r
+1.控制技能提示(BigDebuffs)升级到55
+2.团队报警(DBM-Core)升级到11.2.11
+3.站位提醒(GTFO)升级到5.18.6
+4.聊天过滤器(WindChatFilter)升级到1.6.5
+5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0v
+6.团队框架(Cell)升级到261
+7.团长工具(MRT)升级到5210
+8.源生血条增强(PlateColor)升级到20250824
+9.稀有精英探测(RareScanner)升级到11.2.0.8
+10.背包物品同步(Syndicator)升级到228
+11.任务指示线(WaypointUI)升级到0.0.6
+12.DBM五人副本模块(DBM-Dungeons)升级到209
+13.游戏界面移动(BlizzMove)升级到3.7.4
+14.缓解卡动作条(TalentTreeTweaks)升级到1.12.55
+15.进一步修复问题和优化
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

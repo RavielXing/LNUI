@@ -63,16 +63,45 @@ local EQUIPMENT_SLOTS = {
     {slotId = 17, name = SECONDARYHANDSLOT}
 }
 
+-- 从TinyInspect移植的部位文字背景框
+local SLOT_BACKDROP = {
+    bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+    edgeFile = "Interface\\Buttons\\WHITE8X8",
+    tile     = true,
+    tileSize = 8,
+    edgeSize = 1,
+    insets   = {left = 1, right = 1, top = 1, bottom = 1}
+}
+
 --------------------
 -- Mixin
 --------------------
 IIOEquipmentSummaryEntryMixin = {}
 
 function IIOEquipmentSummaryEntryMixin:OnLoad()
+    -- 创建类似TinyInspect中的槽位名称背景框
+    self.SlotNameBackground = CreateFrame("Frame", nil, self, "BackdropTemplate")
+    self.SlotNameBackground:SetSize(34, 13)
+    self.SlotNameBackground:SetPoint("LEFT")
+    self.SlotNameBackground:SetBackdrop(SLOT_BACKDROP)
+    self.SlotNameBackground:SetBackdropBorderColor(0, 0.9, 0.9, 0.2)
+    self.SlotNameBackground:SetBackdropColor(0, 0.9, 0.9, 0.2)
+    
+    -- 将槽位名称文本放入背景框中
+    self.SlotName:SetParent(self.SlotNameBackground)
+    self.SlotName:ClearAllPoints()
+    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 8, 0)
+    self.SlotName:SetTextColor(0, 0.9, 0.9)
+    
     self:UpdateAppearance()
 end
 
 function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
+    -- 确保 SlotNameBackground 存在
+    if not self.SlotNameBackground then
+        self:OnLoad() -- 如果不存在，调用 OnLoad 创建它
+    end
+    
     local font, size, style = GameTooltipText:GetFont()
     self.SlotName:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemLevel:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
@@ -92,15 +121,20 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     self:SetHeight(Module:GetConfig(CONFIG_FONT_SIZE) + 2)
 
-    if Module:GetConfig(CONFIG_SLOT_NAME) then
-        self.Crit:ClearAllPoints()
-        self.Crit:SetPoint("TOPLEFT", self.SlotName, "TOPRIGHT", -10, 0)--lnui
+    -- 确保 SlotNameBackground 存在后再进行操作
+    if self.SlotNameBackground then
+        if Module:GetConfig(CONFIG_SLOT_NAME) then
+            self.Crit:ClearAllPoints()
+            self.Crit:SetPoint("TOPLEFT", self.SlotNameBackground, "TOPRIGHT", 4, 0)
 
-        self.SlotName:Show()
-    else
-        self.Crit:ClearAllPoints()
-        self.Crit:SetPoint("TOPLEFT", self)
-        self.SlotName:Hide()
+            self.SlotNameBackground:Show()
+            self.SlotName:Show()
+        else
+            self.Crit:ClearAllPoints()
+            self.Crit:SetPoint("TOPLEFT", self)
+            self.SlotNameBackground:Hide()
+            self.SlotName:Hide()
+        end
     end
 
     if Module:GetConfig(CONFIG_STAT_ICON) then
@@ -110,9 +144,9 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.ItemLevel:ClearAllPoints()
         self.ItemLevel:SetPoint(
             "TOPLEFT",
-            (Module:GetConfig(CONFIG_SLOT_NAME) and self.SlotName) or self,
+            (Module:GetConfig(CONFIG_SLOT_NAME) and self.SlotNameBackground) or self,
             (Module:GetConfig(CONFIG_SLOT_NAME) and "TOPRIGHT") or "TOPLEFT",
-            (Module:GetConfig(CONFIG_SLOT_NAME) and 2) or 0,
+            (Module:GetConfig(CONFIG_SLOT_NAME) and 4) or 0,
             0
         )
         self:ToggleStats()
@@ -125,7 +159,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
     local itemLevelWidth = self.ItemLevel:GetUnboundedStringWidth()
     self.ItemLevel:SetWidth(itemLevelWidth)
     self.ItemLevel:SetText(temp)
-    self.ItemLevel:SetTextColor(1,0.82,0)--lnui
+    self.ItemLevel:SetTextColor(1,0.82,0)
 
     -- 增加ItemLink的宽度以容纳升级类别文本
     self.ItemLink:SetWidth((Module:GetConfig(CONFIG_FONT_SIZE) * 20) - itemLevelWidth)
@@ -255,7 +289,7 @@ function IIOEquipmentSummaryFrameMixin:OnLoad()
 
         self.slots[slotId].slotName = slot.name
         self.slots[slotId].SlotName:SetText(slot.name)
-        self.slots[slotId].SlotName:SetTextColor(0, 0.9, 0.9)--lnui
+        self.slots[slotId].SlotName:SetTextColor(0, 0.9, 0.9)
 
         self.slotNum = self.slotNum + 1
         lastRegion = self.slots[slotId]
@@ -416,6 +450,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                             end
                         end
                     end
+
                 end
 
                 entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
@@ -544,8 +579,8 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
             + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 8) or 0)
-            + (Module:GetConfig(CONFIG_FONT_SIZE) * 15)--lnui
-            + 12--lnui
+            + (Module:GetConfig(CONFIG_FONT_SIZE) * 15)
+            + 12
         self:SetSize(width, height)
     else
 

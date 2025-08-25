@@ -8769,76 +8769,7 @@ do
                     },
                 }
             },
-            translate = {
-                type = "group",
-                name = "技能翻译（开发中）",
-                desc = "你可以轻松翻译技能/物品/光环/天赋的中英文名称",
-                order = 98,
-                childGroups = "tab",
-                args = {
-                    trans_input = {
-                        type = "input",
-                        name = "中英文查询：",
-                        desc = "输入技能、光环、天赋名称，支持中英文",
-                        get = function(info)
-                            return trans_in or ""
-                        end,
-                        set = function( info, val )
-                            trans_in = val
-                            if val == "" then
-                                info.option.type = "input"
-                                return
-                            end
-                            local trans_list = {"",}
-                            if trans_in and not Hekili.Trans.isChinese(trans_in) then
-                                for k, v in pairs( class.abilityList ) do
-                                    if k == trans_in then
-                                        trans_list[ k ] = class.abilityList[ k ] or v
-                                    end
-                                end
-                            
-                            elseif trans_in and Hekili.Trans.isChinese(trans_in) then
-                                for k, v in pairs( class.abilityList ) do
-                                    if v then
-                                        if  string.find(v, trans_in)  then
-                                            trans_list[ k ] = class.abilityList[ k ] or v
-                                        end
-                                    end
-                                end
-                            else
-                                for k, v in pairs( class.abilityList ) do
-                                    trans_list[ k ] = class.abilityList[ k ] or v
-                                end
-                            end
-                            info.option.values = trans_list
-                            info.option.type = "select"
-                            if info.option.values[val] == "" then
-                                info.option.values = nil
-                                info.option.type = "input"
-                            else
-                                -- 遍历 trans_list 查找对应的键
-                                for k, v in pairs(trans_list) do
-                                    if v == info.option.values[val] then
-                                        trans_out = k
-                                        break
-                                    end
-                                end
-                            end
-                        end,
-                        width = 1.5,
-                        order = 3.56,
-                    },
-                    
-                    trans_result = {
-                        type = "input",
-                        name = "翻译结果：",
-                        desc = "翻译结果",
-                        get = function () return trans_out end,
-                        width = 1.5,
-                        order = 3.57,
-                    },      
-                }
-            },
+
             abilities = {
                 type = "group",
                 name = "技能",

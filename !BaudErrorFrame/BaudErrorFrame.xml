@@ -1,6 +1,58 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/"   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"   xsi:schemaLocation="http://www.blizzard.com/wow/ui/">
     <Script file="BaudErrorFrame.lua"/>
 
+	<EditBox name="BaudErr_InputBoxVisualTemplate" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<!-- <Texture parentKey="Left" atlas="common-search-border-left" useAtlasSize="false"> -->
+				<Texture parentKey="Left" File="Interface/Common/CommonSearch">
+					<Size x="8" y="20"/>
+					<Anchors>
+						<Anchor point="LEFT" x="-5" y="0"/>
+					</Anchors>
+					<TexCoords left="0.88671875" right="0.94921875" top="0.0078125" bottom="0.3203125"/>
+				</Texture>
+				<!-- <Texture parentKey="Right" atlas="common-search-border-right"> -->
+				<Texture parentKey="Right" File="Interface/Common/CommonSearch">
+					<Size x="8" y="20"/>
+					<Anchors>
+						<Anchor point="RIGHT" x="0" y="0"/>
+					</Anchors>
+					<TexCoords left="0.00390625" right="0.06640625" top="0.3359375" bottom="0.6484375"/>
+				</Texture>
+				<!-- <Texture parentKey="Middle" atlas="common-search-border-middle"> -->
+				<Texture parentKey="Middle" File="Interface/Common/CommonSearch">
+					<Size x="10" y="20"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Left" relativePoint="RIGHT"/>
+						<Anchor point="RIGHT" relativeKey="$parent.Right" relativePoint="LEFT"/>
+					</Anchors>
+					<TexCoords left="0.00390625" right="0.87890625" top="0.0078125" bottom="0.3203125"/>
+				</Texture>
+			</Layer>
+		</Layers>
+		<FontString inherits="ChatFontNormal"/>
+	</EditBox>
+
+	<EditBox name="BaudErr_InputBoxTemplate" inherits="InputBoxScriptTemplate, BaudErr_InputBoxVisualTemplate" virtual="true"/>
+
+	<CheckButton name="OptionsCheckButtonTemplateBaud" virtual="true" inherits="InterfaceOptionsCheckButtonTemplate">
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString name="$parentText" inherits="GameFontNormal">
+					<Anchors>
+						<Anchor point="LEFT" relativePoint="RIGHT">
+							<Offset>
+								<AbsDimension x="0" y="1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</CheckButton>
+
+
     <Button name="BaudErrorFrameEntryTemplate" virtual="true">
         <Size><AbsDimension x="1" y="16"/></Size>
         <Anchors>
@@ -23,11 +75,67 @@
         </Scripts>
     </Button>
 
-    <Button name="BaudErrorFrame" toplevel="true" frameStrata="DIALOG" enableMouse="true" parent="UIParent"  movable="true" hidden="true" inherits="BackdropTemplate">
+    <Frame name="BaudErrorFrameOptions">
+        <Frames>
+            <EditBox name="BaudErrorFrameSoundEditBox" inherits="BaudErr_InputBoxTemplate" letters="200" autoFocus="false">
+                <Size><AbsDimension x="300" y="16"/></Size>
+                <Anchors>
+                    <Anchor point="TOPLEFT">
+                        <Offset><AbsDimension x="25" y="-160"/></Offset>
+                    </Anchor>
+                    <Anchor point="RIGHT">
+                        <Offset><AbsDimension x="-25"/></Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <FontString inherits="GameFontNormal" text="音效文件位置:">
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT">
+                                    <Offset><AbsDimension x="5" y="2"/></Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                        <FontString inherits="GameFontHighlightSmall" text="例如：Interface\AddOns\AddOnName\MySound.ogg">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT">
+                                    <Offset><AbsDimension x="5" y="-1"/></Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button name ="$parentPlay" inherits="GameMenuButtonTemplate" text="播放">
+                        <Size><AbsDimension x="50" y="24"/></Size>
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT">
+                                <Offset><AbsDimension x="-4" y="-2"/></Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Scripts>
+                            <OnClick>
+                                BaudErrorFrameTestSound();
+                            </OnClick>
+                        </Scripts>
+                    </Button>
+                </Frames>
+                <Scripts>
+                    <OnEscapePressed>
+                        self:ClearFocus();
+                    </OnEscapePressed>
+                </Scripts>
+            </EditBox>
+        </Frames>
+        <Scripts>
+            <OnLoad>
+                BaudErrorFrameOptions_OnLoad(self);
+            </OnLoad>
+        </Scripts>
+    </Frame>
+
+    <Button name="BaudErrorFrame" toplevel="true" frameStrata="DIALOG" enableMouse="true" parent="UIParent"  movable="true" hidden="true">
         <Size><AbsDimension x="600" y="500"/></Size>
-        <KeyValues>
-            <KeyValue key="backdropInfo" value="BACKDROP_DIALOG_32_32" type="global"/>
-        </KeyValues>
         <Layers>
             <Layer level="ARTWORK">
                 <Texture name="$parentHeader" file="Interface\DialogFrame\UI-DialogBox-Header">
@@ -48,11 +156,7 @@
             </Layer>
         </Layers>
         <Frames>
-            <Frame name="$parentListScrollBox" inherits="BackdropTemplate">
-                <KeyValues>
-                    <KeyValue key="backdropInfo" value="BACKDROP_TOOLTIP_0_16_5555" type="global"/>
-                    <KeyValue key="backdropBorderColor" value="DARKGRAY_COLOR" type="global"/>
-                </KeyValues>
+            <Frame name="$parentListScrollBox">
                 <Size><AbsDimension y="148"/></Size>
                 <Anchors>
                     <Anchor point="TOPLEFT">
@@ -114,19 +218,27 @@
                     </Frame>
                 </Frames>
                 <Scripts>
-                    <OnLoad inherit="prepend">
+                    <OnLoad>
+                        if BackdropTemplateMixin ~= nil then
+                            Mixin(self, BackdropTemplateMixin);
+                        end
+                        self:SetBackdrop({
+                            bgFile = nil,
+                            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                            tile = true,
+                            tileSize = nil,
+                            edgeSize = 16,
+                            insets = { left = 5, right = 5, top = 5, bottom = 5, },
+                        });
+                        self:SetBackdropBorderColor(0.4, 0.4, 0.4);
                         self.Entries = 8;
                         for Index = 1, self.Entries do
-                        CreateFrame("Button",self:GetName().."Entry"..Index,self,"BaudErrorFrameEntryTemplate"):SetPoint("TOP",0,6-16*Index);
+                            CreateFrame("Button",self:GetName().."Entry"..Index,self,"BaudErrorFrameEntryTemplate"):SetPoint("TOP",0,6-16*Index);
                         end
                     </OnLoad>
                 </Scripts>
             </Frame>
-            <Frame name="$parentDetailScrollBox" inherits="BackdropTemplate">
-                <KeyValues>
-                    <KeyValue key="backdropInfo" value="BACKDROP_TOOLTIP_0_16_5555" type="global"/>
-                    <KeyValue key="backdropBorderColor" value="DARKGRAY_COLOR" type="global"/>
-                </KeyValues>
+            <Frame name="$parentDetailScrollBox">
                 <Anchors>
                     <Anchor point="BOTTOMLEFT">
                         <Offset><AbsDimension x="40" y="40"/></Offset>
@@ -194,6 +306,20 @@
                     </ScrollFrame>
                 </Frames>
                 <Scripts>
+                    <OnLoad>
+                        if BackdropTemplateMixin ~= nil then
+                            Mixin(self, BackdropTemplateMixin);
+                        end
+                        self:SetBackdrop({
+                            bgFile = nil,
+                            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                            tile = true,
+                            tileSize = nil,
+                            edgeSize = 16,
+                            insets = { left = 5, right = 5, top = 5, bottom = 5, },
+                        });
+                        self:SetBackdropBorderColor(0.4, 0.4, 0.4);
+                    </OnLoad>
                 </Scripts>
             </Frame>
             <Button name="$parentCloseButton" inherits="GameMenuButtonTemplate" text="CLOSE">
@@ -224,7 +350,18 @@
             </Button>
         </Frames>
         <Scripts>
-            <OnLoad inherit="prepend">
+            <OnLoad>
+                if BackdropTemplateMixin ~= nil then
+                    Mixin(self, BackdropTemplateMixin);
+                end
+                self:SetBackdrop({
+                    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+                    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+                    tile = true,
+                    tileSize = 32,
+                    edgeSize = 32,
+                    insets = { left = 11, right = 12, top = 12, bottom = 11, },
+                });
                 BaudErrorFrame_OnLoad(self);
             </OnLoad>
             <OnShow>
@@ -242,63 +379,4 @@
             </OnDragStop>
         </Scripts>
     </Button>
-
-    <Frame name="BaudErrorFrameOptions">
-        <Frames>
-            <EditBox name="BaudErrorFrameSoundEditBox" inherits="InputBoxTemplate" letters="200" autoFocus="false">
-                <Size><AbsDimension x="300" y="16"/></Size>
-                <Anchors>
-                    <Anchor point="TOPLEFT">
-                        <Offset><AbsDimension x="25" y="-120"/></Offset>
-                    </Anchor>
-                    <Anchor point="RIGHT">
-                        <Offset><AbsDimension x="-25"/></Offset>
-                    </Anchor>
-                </Anchors>
-                <Layers>
-                    <Layer level="ARTWORK">
-                        <FontString inherits="GameFontNormal" text="音效文件位置:">
-                            <Anchors>
-                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT">
-                                    <Offset><AbsDimension x="5" y="2"/></Offset>
-                                </Anchor>
-                            </Anchors>
-                        </FontString>
-                        <FontString inherits="GameFontHighlightSmall" text="例如：Interface\AddOns\AddOnName\MySound.ogg">
-                            <Anchors>
-                                <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT">
-                                    <Offset><AbsDimension x="5" y="-1"/></Offset>
-                                </Anchor>
-                            </Anchors>
-                        </FontString>
-                    </Layer>
-                </Layers>
-                <Frames>
-                    <Button name ="$parentPlay" inherits="GameMenuButtonTemplate" text="播放">
-                        <Size><AbsDimension x="50" y="24"/></Size>
-                        <Anchors>
-                            <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT">
-                                <Offset><AbsDimension x="-4" y="-2"/></Offset>
-                            </Anchor>
-                        </Anchors>
-                        <Scripts>
-                            <OnClick>
-                                BaudErrorFrameTestSound();
-                            </OnClick>
-                        </Scripts>
-                    </Button>
-                </Frames>
-                <Scripts>
-                    <OnEscapePressed>
-                        self:ClearFocus();
-                    </OnEscapePressed>
-                </Scripts>
-            </EditBox>
-        </Frames>
-        <Scripts>
-            <OnLoad>
-                BaudErrorFrameOptions_OnLoad(self);
-            </OnLoad>
-        </Scripts>
-    </Frame>
 </Ui>

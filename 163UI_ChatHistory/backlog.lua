@@ -1,3 +1,6 @@
+local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded;
+local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn;
+local GetAddOnInfo = GetAddOnInfo or C_AddOns.GetAddOnInfo;
 
 if(GetAddOnInfo'tekDebug' and (not IsAddOnLoaded'tekDebug')) then
     LoadAddOn'tekDebug'
@@ -13,6 +16,7 @@ else
     debug = function() end
 end
 
+-- shouln't have done this, but what the hell
 local NUM_CHAT_WINDOWS = 10
 
 local _NAME, _NS = ...
@@ -39,16 +43,21 @@ function addon:Initiate()
                     if(w) then
                         local tme, msg, r,g,b, a = w:match'([^\031]+)\031([^\031]*)\031([^\031]+)\031([^\031]+)\031([^\031]+)\031([^\031]+)'
                         if(time() - tonumber(tme) < wtime) then
+                            -- r = tonumber(r)
+                            -- g = tonumber(g)
+                            -- b = tonumber(b)
+                            -- a = tonumber(a)
 
                             msg = msg:gsub('|c%x%x%x%x%x%x%x%x', '|cff808080')
 
-                            frame:AddMessage(LOCALE_zhCN and '|cff68ccef|HBACKLOG|h【历史信息】|h|r'..msg or '|cff68ccef|HBACKLOG|h【歷史信息】|h|r'..msg, 128/255, 128/255, 128/255)
+                            frame:AddMessage('|cff68ccef|HBACKLOG|h【历史信息】|h|r'..msg, 128/255, 128/255, 128/255)
+                            --debug('output: frameid:', id, 'msg:', msg)
                             has_log = true
                         end
                     end
                 end
                 if(has_log) then
-                    frame:AddMessage(LOCALE_zhCN and '|cff68ccef|HBACKLOG|h【历史信息】|h要关闭此功能，请设置[聊天历史 -> 上次游戏的历史信息]|r' or '|cff68ccef|HBACKLOG|h【歷史信息】|h要關閉此功能，請設置[聊天歷史 -> 上次遊戲的歷史信息]|r')
+                    frame:AddMessage('|cff68ccef|HBACKLOG|h【历史信息】|h要关闭此功能，请设置[聊天历史 -> 上次游戏的历史信息]|r')
                 end
             end
 
@@ -71,6 +80,7 @@ function addon:VARIABLES_LOADED()
     self.DB = _G[DBNAME]
     self.DBKEY = KEY
 
+    --self:UnregisterEvent(event)
     self.VARIABLES_LOADED = nil
     if(not self.UPDATE_CHAT_WINDOWS) then
         self:Initiate()
@@ -122,12 +132,14 @@ function addon:Hook(index)
     end
 end
 
+--addon:RegisterEvent'VARIABLES_LOADED'
 addon:RegisterEvent'UPDATE_CHAT_WINDOWS'
 hooksecurefunc(_NS, 'VARIABLES_LOADED', function()
     addon:VARIABLES_LOADED()
 end)
 
 for i = 1, NUM_CHAT_WINDOWS do
+    --addon:Hook(_G['ChatFrame'..i])
     if(i ~= 2) then addon:Hook(i) end
 end
 

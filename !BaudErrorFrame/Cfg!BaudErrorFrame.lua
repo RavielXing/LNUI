@@ -13,7 +13,7 @@ U1RegisterAddon("!BaudErrorFrame", {
         var = "chatmessage",
         text = LOCALE_zhCN and "在聊天窗中显示错误" or "在聊天窗中顯示錯誤",
         getvalue = function() return BaudErrorFrameConfig["Messages"] end,
-        default = true,
+        default = false,
         callback = function(cfg, v, loading)
             BaudErrorFrameConfig["Messages"] = v;
         end,

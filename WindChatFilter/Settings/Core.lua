@@ -7,7 +7,7 @@ ns[4] = {
 		enable = true,
 	},
 	minimapIcon = {
-        hide = true,  --lnui
+		hide = false,
 	},
 	rules = {
 		blackList = {},

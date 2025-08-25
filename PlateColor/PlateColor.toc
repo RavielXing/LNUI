@@ -10,7 +10,7 @@
 ## Category: NamePlates
 ## Category-zhCN: 姓名版
 ## SavedVariables: PlateColorDB
-## Version: 20250809
+## Version: 20250824
 
 DB\XML.xml
 Locales\XML.xml

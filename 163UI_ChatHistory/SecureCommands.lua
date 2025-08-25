@@ -9,9 +9,9 @@ addon.secure = {
 	"USERANDOM",
 	"CASTSEQUENCE",
 	"STOPCASTING",
-	"STOPSPELLTARGET",
 	"CANCELAURA",
 	"CANCELFORM",
+	"CASTGLYPH",
 	"EQUIP",
 	"EQUIP_TO_SLOT",
 	"CHANGEACTIONBAR",
@@ -31,8 +31,10 @@ addon.secure = {
 	"ASSIST",
 	"FOCUS",
 	"CLEARFOCUS",
+	"CLEARMAINTANK",
 	"MAINTANKON",
 	"MAINTANKOFF",
+	"CLEARMAINASSIST",
 	"MAINASSISTON",
 	"MAINASSISTOFF",
 	"DUEL",
@@ -43,7 +45,6 @@ addon.secure = {
 	"PET_STAY",
 	"PET_PASSIVE",
 	"PET_DEFENSIVE",
-	"PET_DEFENSIVEASSIST",
 	"PET_AGGRESSIVE",
 	"PET_ASSIST",
 	"PET_AUTOCASTON",
@@ -59,16 +60,6 @@ addon.secure = {
 	"RANDOMPET",
 	"RANDOMFAVORITEPET",
 	"DISMISSBATTLEPET",
-	"PET_DISMISS",
-	"USE_TOY",
-	"LOGOUT",
-	"QUIT",
-	"GUILD_UNINVITE",
-	"GUILD_PROMOTE",
-	"GUILD_DEMOTE",
-	"GUILD_LEADER",
-	"GUILD_LEAVE",
-	"GUILD_DISBAND",
 }
 
 local SecureCmdList = {}
@@ -76,14 +67,18 @@ local hash_SecureCmdList = {}
 for i=1,#addon.secure do SecureCmdList[addon.secure[i]]=true end
 
 for index, value in pairs(SecureCmdList) do
-	for i = 1, 100 do
-		local cmdString = _G["SLASH_"..index..i];
-		if not cmdString then break end
+	local i = 1;
+	local cmdString = _G["SLASH_"..index..i];
+	while ( cmdString ) do
 		cmdString = strupper(cmdString);
 		hash_SecureCmdList[cmdString] = value;	-- add to hash
+		i = i + 1;
+		cmdString = _G["SLASH_"..index..i];
 	end
 end
 
+--copied from ChatFrame
+--function ChatEdit_ParseText(editBox, send, parseIfNoSpaces)
 function addon:IsSecureCmd(text)
 
 	if ( strlen(text) <= 0 ) then
@@ -94,6 +89,7 @@ function addon:IsSecureCmd(text)
 		return;
 	end
 
+	-- If the string is in the format "/cmd blah", command will be "/cmd"
 	local command = strmatch(text, "^(/[^%s]+)") or "";
 	local msg = "";
 
@@ -104,6 +100,11 @@ function addon:IsSecureCmd(text)
 
 	command = strupper(command);
 
+	-- Check and see if we've got secure commands to run before we look for chat types or slash commands.	
+	-- This hash table is prepopulated, unlike the other ones, since nobody can add secure commands. (See line 1205 or thereabouts)
+	-- We don't want this code to run unless send is 1, but we need ChatEdit_HandleChatType to run when send is 1 as well, which is why we
+	-- didn't just move ChatEdit_HandleChatType inside the send == 0 conditional, which could have also solved the problem with insecure
+	-- code having the ability to affect secure commands.
 	
 	if ( hash_SecureCmdList[command] ) then
 		return true;

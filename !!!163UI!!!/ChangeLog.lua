@@ -8,6 +8,23 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年8月25日更新内容][359版]：|r
+1.控制技能提示(BigDebuffs)升级到55
+2.团队报警(DBM-Core)升级到11.2.11
+3.站位提醒(GTFO)升级到5.18.6
+4.聊天过滤器(WindChatFilter)升级到1.6.5
+5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0v
+6.团队框架(Cell)升级到261
+7.团长工具(MRT)升级到5210
+8.源生血条增强(PlateColor)升级到20250824
+9.稀有精英探测(RareScanner)升级到11.2.0.8
+10.背包物品同步(Syndicator)升级到228
+11.任务指示线(WaypointUI)升级到0.0.6
+12.DBM五人副本模块(DBM-Dungeons)升级到209
+13.游戏界面移动(BlizzMove)升级到3.7.4
+14.缓解卡动作条(TalentTreeTweaks)升级到1.12.55
+15.进一步修复问题和优化
+
 |cff19CCF9[2025年8月21日更新内容][358版]：|r
 1.背包增强插件(Baganator)升级到731
 2.伤害统计(Details)升级到20250816.13698.165

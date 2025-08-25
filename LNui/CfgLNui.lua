@@ -232,7 +232,7 @@ U1RegisterAddon("LNui", {
     {
         var = "ConvertRatings",
         text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
-        default = true,
+        default = false,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
