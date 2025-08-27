@@ -1,180 +1,171 @@
---[[
-	使用下面的函数给输入框创建下拉列表
+local O = tdDropDown_Option
 
-	先定义一个表:
-	local value = {
-		profile = string,			-- 输入框的名称(必须)
-		event = string, 			-- 激活事件(可选, 默认为事件:VARIABLES_LOADED)
-		short = bool,				-- 是否减少输入框宽度(可选)
-		move = bool,				-- 输入框是否向左移一些
-		over = bool,				-- 下拉按钮是否覆盖于输入框右边
-		func = function,			-- 验证函数(可选)
-		click = function			-- 选择列表后执行(可选),例中可让拍卖行列表选择后即搜索
-		hook = function,			-- 应用hook
-		check = function,			-- 加载时验证函数,验证通过直接执行，不必等待事件
-	}
-	再使用下面语句即可:
-	__ns.tdCreateDropDown(which, value)
-]]
-local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded;
+O.Menu = false		-- 列表边框设置				(true:圆角  nil:默认)
+O.MAX = 25
 
-local _, __ns = ...;
+--[[------------------------------------------------------------
+邮箱收件人
+---------------------------------------------------------------]]
+do
+    local mail = {}
+    function tdHookSendMail(recipient, subject, body) tdInsertValueIfNotExist("SendMailNameEditBox", recipient); end
+    mail.hook = function()
+        SendMailNameEditBoxButton:ClearAllPoints()
+        SendMailNameEditBoxButton:SetPoint("RIGHT", SendMailNameEditBox, "RIGHT", -76, 0)--lnui
+        hooksecurefunc("SendMail", function(...) tdHookSendMail(...) end)
+    end
+    mail.profile = "SendMailNameEditBox"
+    mail.over = true
+    tdCreateDropDown(mail)
+end
 
-local _Option = __ns._Option
+--[[------------------------------------------------------------
+拍卖行搜索
+---------------------------------------------------------------]]
+do
+    function tdHookAuctionSearch(...) if AuctionHouseFrame.SearchBar.SearchBox:IsVisible() then tdInsertValueIfNotExist("BrowseName", AuctionHouseFrame.SearchBar.SearchBox:GetText()); end end
+    local ah = {
+        profile = "BrowseName",
+        event = "ADDON_LOADED",
+        short = true,
+        func = function(arg1) return arg1 == "Blizzard_AuctionHouseUI" end,
+        click = function() AuctionHouseFrame.SearchBar:StartSearch() end,
+        hook = function()
+            hooksecurefunc(AuctionHouseFrame.SearchBar, "StartSearch", function(...) tdHookAuctionSearch(...) end)
+        end
+    }
+    tdCreateDropDown(ah)
+end
 
--- _Option
-	-- @Mail		--	邮箱
-	-- @AH			--	拍卖行
-	-- @Trade		--	商业技能窗口
-	-- @Search		--	选择拍卖行列表后即搜索
-	-- @Glyph		--	雕文（旧版）
-	-- @EJ			--	冒险指南
-	-- @Friends		--	好友状态广播（旧版）
-	-- @Achieve		--	成就搜索
-_Option.MAX = 25
+--[[------------------------------------------------------------
+冒险指南搜索装备
+---------------------------------------------------------------]]
+do
+    local ej = {}
+    ej.profile = "EncounterJournalSearchBox"
+    ej.event = "ADDON_LOADED"
+    ej.func = function(arg1) return arg1 == "Blizzard_EncounterJournal" end
+    ej.short = true
+    ej.hook = function()
+        local point, relativeTo, relativePoint, xOffset, yOffset = EncounterJournalSearchBox:GetPoint()
+        EncounterJournalSearchBox:SetPoint(point, relativeTo, relativePoint, xOffset-19, yOffset)
+        EncounterJournalSearchBox:SetWidth(EncounterJournalSearchBox:GetWidth()-19)
+    end
+    ej.click = function()
+        RunOnNextFrame(function()
+            if EncounterJournalSearchBoxSearchButton1 and EncounterJournalSearchBoxSearchButton1:IsVisible() then
+                EncounterJournalSearchBoxSearchButton1:Click()
+            end
+        end)
+    end
+    tdCreateDropDown(ej)
+end
 
+--[[------------------------------------------------------------
+成就搜索
+---------------------------------------------------------------]]
+do
+    local achieve = {
+        profile = "AchievementFrame.SearchBox",
+        event = "ADDON_LOADED",
+        short = true,
+        func = function(arg1) return arg1 == "Blizzard_AchievementUI" end,
+    }
+    tdCreateDropDown(achieve)
+end
 
------- create dropdown
-local _P = {
-	Mail = {
-		profile = "SendMailNameEditBox",
-		over = true,
-		hook = function()
-			hooksecurefunc("SendMail", function(recipient, subject, body)
-				if _Option.Mail then
-					__ns.tdInsertValueIfNotExist("SendMailNameEditBox", recipient);
-				end
-			end)
-		end,
-	},
+--[[------------------------------------------------------------
+背包搜索
+---------------------------------------------------------------]]
+do
+    tdCreateDropDown({
+        profile = "BagItemSearchBox",
+        short_hook = true,
+    })
+end
 
-	AH = {
-		profile = "BrowseName",
-		event = "ADDON_LOADED",
-		short = true,
-		check = function()
-			return IsAddOnLoaded("Blizzard_AuctionUI");
-		end,
-		func = function(arg1)
-			return arg1 == "Blizzard_AuctionUI"
-		end,
-		hook = function()
-			hooksecurefunc("AuctionFrameBrowse_Search", function()
-				if _Option.AH and BrowseName:IsVisible() then
-					__ns.tdInsertValueIfNotExist("BrowseName", BrowseName:GetText());
-				end
-			end)
-		end,
-		click = function()
-			if _Option.Search then
-				AuctionFrameBrowse_Search()
-			end
-		end,
-	},
+--[[------------------------------------------------------------
+战网状态
+---------------------------------------------------------------]]
+do
+    local friends = {}
+    friends.profile = "FriendsFrameBattlenetFrame.BroadcastFrame.EditBox"
+    friends.over = true
+    friends.click = function()
+        FriendsFrameBattlenetFrame.BroadcastFrame:SetBroadcast()
+    end
+    tdCreateDropDown(friends)
+end
 
-	AuctionLite = {
-		which = 'AH',
-		profile = "BuyName",
-		event = "ADDON_LOADED",
-		over = true,
-		check = function()
-			return IsAddOnLoaded("AuctionLite");
-		end,
-		func = function(arg1)
-			return arg1 == "AuctionLite"
-		end,
-		hook = function()
-			hooksecurefunc(AuctionLite, "AuctionFrameBuy_Search", function(...)
-				if _Option.AH and BuyName:IsVisible() then
-					__ns.tdInsertValueIfNotExist("BuyName", BuyName:GetText());
-				end
-			end)
-		end,
-		click = function()
-			if _Option.Search then
-				AuctionLite:AuctionFrameBuy_Search()
-			end
-		end,
-	},
+--[[------------------------------------------------------------
+收藏界面
+---------------------------------------------------------------]]
+do
+    local collectionLoaded = function(arg1) return arg1 == "Blizzard_Collections" or IsAddOnLoaded("Blizzard_Collections") end
+    tdCreateDropDown({
+        profile = "MountJournalSearchBox",
+        event = "ADDON_LOADED",
+        func = collectionLoaded,
+        short = true,
+    })
 
-	Trade = {
-		profile = "TradeSkillFrame.SearchBox",
-		event = "ADDON_LOADED",
-		short = true,
-		check = function()
-			return IsAddOnLoaded("Blizzard_TradeSkillUI");
-		end,
-		func = function(arg1) return arg1 == "Blizzard_TradeSkillUI" end,
-	},
+    tdCreateDropDown({
+        profile = "PetJournalSearchBox",
+        event = "ADDON_LOADED",
+        func = collectionLoaded,
+        short = true,
+    })
 
-	--[[
-	Glyph ={
-		profile = "GlyphFrameSearchBox",
-		event = "ADDON_LOADED",
-		over = true,
-		check = function()
-			return IsAddOnLoaded("Blizzard_GlyphUI");
-		end,
-		func = function(arg1)
-			return arg1 == "Blizzard_GlyphUI"
-		end,
-	},
-	]]
+    tdCreateDropDown({
+        profile = "WardrobeCollectionFrameSearchBox",
+        event = "ADDON_LOADED",
+        func = collectionLoaded,
+        hook = function()
+            local point, rel, relPoint, x, y = WardrobeCollectionFrame.FilterButton:GetPoint(1)
+            if point and point:find("LEFT") then
+                WardrobeCollectionFrame.FilterButton:SetPoint(point, rel, relPoint, x + 19, y)
+            end
+            local hook_setting
+            hooksecurefunc(WardrobeCollectionFrameSearchBox, "SetPoint", function(self)
+                if hook_setting then return end
+                local point, rel, relPoint, x, y = self:GetPoint(1)
+                if point and point:find("RIGHT") then
+                    hook_setting = 1
+                    self:SetPoint(point, rel, relPoint, x - 19, y)
+                    hook_setting = nil
+                end
+            end)
+        end,
+        short_hook = true,
+    })
 
-	EJ = {
-		profile = "EncounterJournalSearchBox",
-		event = "ADDON_LOADED",
-		short = true,
-		check = function()
-			return IsAddOnLoaded("Blizzard_EncounterJournal");
-		end,
-		func = function(arg1)
-			return arg1 == "Blizzard_EncounterJournal"
-		end,
-		hook = function()
-			local point, relativeTo, relativePoint, xOffset, yOffset = EncounterJournalSearchBox:GetPoint()
-			EncounterJournalSearchBox:SetPoint(point, relativeTo, relativePoint, xOffset-19, yOffset)
-			EncounterJournalSearchBox:SetWidth(EncounterJournalSearchBox:GetWidth()-19)
-		end,
-		click = function()
-			U1CoreAPI.RunOnNextFrameBucket(function()
-				if EncounterJournalSearchBoxSearchButton1 and EncounterJournalSearchBoxSearchButton1:IsVisible() then
-					EncounterJournalSearchBoxSearchButton1:Click()
-				end
-			end)
-		end,
-	},
+    tdCreateDropDown({
+        profile = "ToyBox.searchBox",
+        event = "ADDON_LOADED",
+        func = collectionLoaded,
+        move = true,
+    })
 
-	--[[
-	Friends = {
-		profile = "FriendsFrameBroadcastInput",	--	FriendsFrameBattlenetFrame.BroadcastFrame.EditBox
-		short = true,
-		click = function() FriendsFrameBroadcastInput_OnEnterPressed(FriendsFrameBroadcastInput) end,
-	},
-	--]]
+    tdCreateDropDown({
+        profile = "HeirloomsJournalSearchBox",
+        event = "ADDON_LOADED",
+        func = collectionLoaded,
+        move = true,
+    })
+end
 
-	Achieve = {
-		profile = "AchievementFrame.searchBox",
-		event = "ADDON_LOADED",
-		short = false,
-		check = function()
-			return IsAddOnLoaded("Blizzard_AchievementUI");
-		end,
-		func = function(arg1)
-			return arg1 == "Blizzard_AchievementUI"
-		end,
-		click = function()
-			U1CoreAPI.RunOnNextFrameBucket(function()
-				AchievementFrame.searchBox:SetFocus();
-			end)
-		end,
-	},
+do
+    tdCreateDropDown({
+        profile = "Rematch.PetPanel.Top.SearchBox",
+        event = "ADDON_LOADED",
+        func = function(arg1) return IsAddOnLoaded("Rematch") and Rematch.PetPanel end,
+        move = true,
+    })
 
-	--	WardrobeCollectionFrameSearchBox HeirloomsJournalSearchBox ToyBox.searchBox PetJournalSearchBox RematchPetPanel MountJournalSearchBox
-}
-
-for key, value in next, _P do
-	local which = value.which or key;
-	_Option[which] = true;
-	__ns.tdCreateDropDown(which, value);
+    tdCreateDropDown({
+        profile = "RematchTeamPanel.Top.SearchBox",
+        event = "ADDON_LOADED",
+        func = function(arg1) return IsAddOnLoaded("Rematch") and RematchTeamPanel end,
+        move = true,
+    })
 end

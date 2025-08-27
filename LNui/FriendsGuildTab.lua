@@ -1,38 +1,45 @@
 --[[------------------------------------------------------------
-旧公会界面
+好友面板公会按钮简化版
 ---------------------------------------------------------------]]
-do
-    SLASH_OLD_GUILD1 = "/oldguild"
-    SlashCmdList["OLD_GUILD"] = function(msg)
-        local n = "Blizzard_GuildUI"
-        if not IsAddOnLoaded(n) and GuildFrame_LoadUI then
-            GuildFrame_LoadUI()
-        end
+local addonName = "FriendsGuildTab"
 
-        if GuildFrame then
-            CoreUIToggleFrame(GuildFrame)
-        end
-    end
-end
+-- 使用局部变量提高性能
+local LoadMicroButtonTextures = LoadMicroButtonTextures
+local CoreUIEnableTooltip = CoreUIEnableTooltip
+local MicroButton_KioskModeDisable = MicroButton_KioskModeDisable
+local MicroButtonTooltipText = MicroButtonTooltipText
+local IsCommunitiesUIDisabledByTrialAccount = IsCommunitiesUIDisabledByTrialAccount
+local Kiosk = Kiosk
 
-U1PLUG["FriendsGuildTab"] = function()
+-- 插件主函数
+U1PLUG[addonName] = function()
     local tabs = FriendsFrame.numTabs
-    local name = "FriendsFrameTab_OpenGuild"
-    local button = WW:Button(name, FriendsFrame, "MainMenuBarMicroButton"):LEFT("$parentTab"..tabs, "RIGHT", 4, 0)
-            :SetScript("OnClick", function() if IsControlKeyDown() then SlashCmdList["OLD_GUILD"]() else ToggleGuildFrame() end end)
-            :SetScript("OnShow", MicroButton_KioskModeDisable)
-            :un()
+    local buttonName = "FriendsFrameTab_OpenGuild"
+    
+    -- 创建按钮
+    local button = WW:Button(buttonName, FriendsFrame, "MainMenuBarMicroButton")
+        :LEFT("$parentTab"..tabs, "RIGHT", 4, 0)
+        :SetScript("OnClick", ToggleGuildFrame)
+        :SetScript("OnShow", MicroButton_KioskModeDisable)
+        :un()
 
-    --GuildMicroButtonMixin:OnLoad()
-    LoadMicroButtonTextures(button, "GuildCommunities");
+    -- 加载按钮纹理
+    LoadMicroButtonTextures(button, "GuildCommunities")
+    
+    -- 设置工具提示
     button.tooltipAnchorPoint = "ANCHOR_BOTTOMLEFT"
-    CoreUIEnableTooltip(button, MicroButtonTooltipText(LOOKINGFORGUILD, "TOGGLEGUILDTAB"), LOCALE_zhCN and "小功能: 好友面板工会按钮\n按住CTRL点击可以打开旧工会界面" or "小功能: 好友面板工會按鈕\n按住CTRL點擊可以打開舊工會界面")
+    
+    -- 固定中文提示文本
+    CoreUIEnableTooltip(button, MicroButtonTooltipText(LOOKINGFORGUILD, "TOGGLEGUILDTAB"), "小功能: 好友面板工会按钮")
 
-    if ( IsCommunitiesUIDisabledByTrialAccount() ) then
-        button:Disable();
-        button.disabledTooltip = ERR_RESTRICTED_ACCOUNT_TRIAL;
+    -- 处理特殊账户状态
+    if IsCommunitiesUIDisabledByTrialAccount() then
+        button:Disable()
+        button.disabledTooltip = ERR_RESTRICTED_ACCOUNT_TRIAL
     end
-    if (Kiosk.IsEnabled()) then
-        button:Disable();
+    
+    -- 处理Kiosk模式
+    if Kiosk.IsEnabled() then
+        button:Disable()
     end
 end

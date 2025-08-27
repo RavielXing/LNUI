@@ -35,15 +35,6 @@ local STAT_ICONS = {
     },
 }
 
--- 装备升级类型映射表（包含神话、老兵和探索者）
-local UPGRADE_TYPES = {
-    [978] = "|cffFF7D00[神话]|r",   -- 橙色神话装备
-    [974] = "|cffA335EE[英雄]|r",   -- 紫色英雄装备
-    [973] = "|cff0070DD[勇士]|r",   -- 蓝色勇士装备
-    [972] = "|cff1EFF00[老兵]|r",   -- 绿色老兵装备
-    [970] = "|cffFFFFFF[探索者]|r", -- 天蓝色探索者装备
-}
-
 local EQUIPMENT_SLOTS = {
     {slotId = 1, name = HEADSLOT},
     {slotId = 2, name = NECKSLOT},
@@ -63,7 +54,7 @@ local EQUIPMENT_SLOTS = {
     {slotId = 17, name = SECONDARYHANDSLOT}
 }
 
--- 从TinyInspect移植的部位文字背景框
+-- 从InspectUnit.lua中移植的背景框设置
 local SLOT_BACKDROP = {
     bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
     edgeFile = "Interface\\Buttons\\WHITE8X8",
@@ -191,18 +182,49 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
 
         self.ItemLevel:SetText(itemLevel)
         
-        -- 获取装备升级信息并添加到装备名称后面
-        local upgradeText = ""
-        local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
-        if itemUpgradeInfo and itemUpgradeInfo.trackStringID then
-            upgradeText = " " .. (UPGRADE_TYPES[itemUpgradeInfo.trackStringID] or "")
+        -- 添加装备升级信息显示
+        local itemText = itemLink:gsub("[%[%]]", "")
+        local upgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
+        if upgradeInfo and upgradeInfo.trackString then
+            -- 使用游戏内标准的装备升级轨道颜色
+            local color
+            local trackString = upgradeInfo.trackString:lower()
+            
+            if trackString:find("神话") or trackString:find("mythic") then
+                color = "FF7D00" -- 神话品质颜色
+            elseif trackString:find("英雄") or trackString:find("heroic") then
+                color = "A335EE" -- 英雄品质颜色
+            elseif trackString:find("勇士") or trackString:find("valor") then
+                color = "0070DD" -- 勇士品质颜色
+            elseif trackString:find("老兵") or trackString:find("veteran") then
+                color = "1EFF00" -- 老兵品质颜色
+            elseif trackString:find("探索者") or trackString:find("explorer") or 
+                   trackString:find("冒险者") or trackString:find("adventurer") then
+                color = "FFFFFF" -- 探索者和冒险者品质颜色
+            else
+                -- 默认颜色（根据当前等级与最大等级的比例）
+                local ratio = upgradeInfo.currentLevel / upgradeInfo.maxLevel
+                if ratio >= 0.75 then
+                    color = "1EFF00" -- 绿色
+                elseif ratio >= 0.5 then
+                    color = "0070DD" -- 蓝色
+                elseif ratio >= 0.25 then
+                    color = "A335EE" -- 紫色
+                else
+                    color = "FF7D00" -- 橙色
+                end
+            end
+            
+            itemText = itemText .. format(" |cff%s[%s %s/%s]|r", 
+                color, 
+                upgradeInfo.trackString, upgradeInfo.currentLevel, upgradeInfo.maxLevel)
         end
         
-        self.ItemLink:SetText(itemLink:gsub("[%[%]]", "") .. upgradeText)
+        self.ItemLink:SetText(itemText)
     else
         self:ToggleStats()
         self.ItemLevel:SetText("-")
-        self.ItemLink:SetText("|cff7f7f7f"..(self.slotName or "-").."|r")
+        self.ItemLink:SetText("-")
     end
 end
 
@@ -289,7 +311,7 @@ function IIOEquipmentSummaryFrameMixin:OnLoad()
 
         self.slots[slotId].slotName = slot.name
         self.slots[slotId].SlotName:SetText(slot.name)
-        self.slots[slotId].SlotName:SetTextColor(0, 0.9, 0.9)
+        self.slots[slotId].SlotName:SetTextColor(0, 0.9, 0.9)--lnui
 
         self.slotNum = self.slotNum + 1
         lastRegion = self.slots[slotId]
@@ -399,6 +421,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 end
 
                 -- 从鼠标提示中获取物品属性, 以获得正确的主属性及附魔、宝石提供的属性
+                -- C_Item.GetItemStats(link)
                 local stats, pstat = Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
                 if stats then
@@ -579,8 +602,8 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
             + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 8) or 0)
-            + (Module:GetConfig(CONFIG_FONT_SIZE) * 15)
-            + 12
+            + (Module:GetConfig(CONFIG_FONT_SIZE) * 16)--lnui
+            + 12--lnui
         self:SetSize(width, height)
     else
 

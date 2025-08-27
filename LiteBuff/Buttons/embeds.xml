@@ -24,11 +24,9 @@
 
 	<Script file="Priest\Fortitude.lua"/>
 	<Script file="Priest\ShadowForm.lua"/>
-	<Script file="Priest\Function.lua"/>
+	<!-- <Script file="Priest\Function.lua"/> -->
 
 	<Script file="Rogue\WeaponPoison.lua"/>
-
-	<!--<Script file="Shaman\Shields.lua"/>-->
 
 	<!--<Script file="Warlock\DarkIntent.lua"/>-->
 	<Script file="Warlock\Pets.lua"/>
@@ -42,8 +40,7 @@
 	<!-- <Script file="Monk\Function.lua"/> -->
 	<Script file="Monk\Teleport.lua"/>
 	<Script file="Monk\Portal.lua"/>
-
-
+	<Script file="Monk\Statues.lua"/>
 	<!--<Script file="Monk\Legacies.lua"/>-->
 
 	<Script file="Shaman\Totem.lua"/>

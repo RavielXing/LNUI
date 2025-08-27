@@ -8,6 +8,15 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年8月28日更新内容][360-1版]：|r
+1.老农小功能集(LNui)升级到20250826
+2.修复聊天框点击无法互动的问题
+3.背包增强插件(Baganator)升级到732
+4.团队报警(DBM-Core)升级到11.2.12
+5.伤害统计(Details)升级到20250824.13705.165
+6.大米路线规划(MythicDungeonTools)升级到5.5.6
+7.便捷小工具插件(Plumber)升级到1.7.3-b
+
 |cff19CCF9[2025年8月25日更新内容][359版]：|r
 1.控制技能提示(BigDebuffs)升级到55
 2.团队报警(DBM-Core)升级到11.2.11

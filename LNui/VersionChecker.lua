@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 359
+    local version = 360.1
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,22 +83,14 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年8月25日更新内容][359版]：|r
-1.控制技能提示(BigDebuffs)升级到55
-2.团队报警(DBM-Core)升级到11.2.11
-3.站位提醒(GTFO)升级到5.18.6
-4.聊天过滤器(WindChatFilter)升级到1.6.5
-5.Hekili输出助手(Hekili)升级到11.2.0-1.0.0v
-6.团队框架(Cell)升级到261
-7.团长工具(MRT)升级到5210
-8.源生血条增强(PlateColor)升级到20250824
-9.稀有精英探测(RareScanner)升级到11.2.0.8
-10.背包物品同步(Syndicator)升级到228
-11.任务指示线(WaypointUI)升级到0.0.6
-12.DBM五人副本模块(DBM-Dungeons)升级到209
-13.游戏界面移动(BlizzMove)升级到3.7.4
-14.缓解卡动作条(TalentTreeTweaks)升级到1.12.55
-15.进一步修复问题和优化
+        content:SetText([[|cff19CCF9[2025年8月28日更新内容][360-1版]：|r
+1.老农小功能集(LNui)升级到20250826
+2.修复聊天框点击无法互动的问题
+3.背包增强插件(Baganator)升级到732
+4.团队报警(DBM-Core)升级到11.2.12
+5.伤害统计(Details)升级到20250824.13705.165
+6.大米路线规划(MythicDungeonTools)升级到5.5.6
+7.便捷小工具插件(Plumber)升级到1.7.3-b
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
