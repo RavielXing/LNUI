@@ -27,8 +27,8 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 188
-RSConstants.CURRENT_LOOT_DB_VERSION = 180
+RSConstants.CURRENT_DB_VERSION = 189
+RSConstants.CURRENT_LOOT_DB_VERSION = 181
 
 ---============================================================================
 -- Current maps (newer)
@@ -724,6 +724,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[356677] = 156340;
 	[6896] = 167078;
 	[6894] = 156339;
+	[170548] = 170439;
 	-- Revendredth
 	[165230] = 165206;
 	[166483] = 166521;

@@ -1,72 +1,76 @@
 ﻿U1PLUG["zZ_Bufftimes"] = function()
-    -- 高频变压器 @ NGA
-    -- 2023.7.22_v2.0
-    -- https://nga.178.com/read.php?tid=32246801
-    -- 优化版本 @ 2024
 
-    -- 配置选项
-    local USE_CHINESE_CHARACTER = 2    -- 1: 字母显示(d/h/m/s), 2: 汉字显示(天/时/分/秒)
-    local SHOW_NA = 1                  -- 1: 显示N/A, 2: 不显示N/A
+--高频变压器 @ NGA
+--2023.7.22_v2.0
+--https://nga.178.com/read.php?tid=32246801
 
-    -- 本地化函数引用
-    local floor = math.floor
-    local format = string.format
+--显示设定：
+local aa = 2;       --设为1 以字母显示：d、h、m、s      设为2 以汉字显示：天、时、分、秒
+local bb = 1;       --设为1 N/A显示                     设为2 N/A不显示
 
-    -- 时间格式化函数
-    local function FormatBuffTime(seconds)
-        if seconds > 86400 then
-            local days = floor(seconds / 86400)
-            return format("|cff00ff00%.0f%s|r", days, (USE_CHINESE_CHARACTER == 2) and "天" or "d")
-        elseif seconds > 3600 then
-            local hours = floor((seconds % 86400) / 3600 * 10 + 0.5) / 10
-            if USE_CHINESE_CHARACTER == 2 then
-                return format(LOCALE_zhCN and "|cff00ff00%.1f时|r" or "|cff00ff00%.1f時|r", hours)
-            else
-                return format("|cff00ff00%.1fh|r", hours)
-            end
-        elseif seconds > 60 then
-            local minutes = floor(seconds / 60)
-            return format("|cFFFFFF00%d%s|r", minutes, (USE_CHINESE_CHARACTER == 2) and "分" or "m")
-        elseif seconds > 0 then
-            local secs = seconds % 60
-            return format("|cffFF1A1A%02d%s|r", secs, (USE_CHINESE_CHARACTER == 2) and "秒" or "s")
-        end
-        return ""
+
+function Bufftimes(seconds)
+    if ( aa==1 ) then
+        if ( seconds > 86400 ) then
+	        local d = floor(seconds / 86400)
+            return format("|cff00ff00%0.0fd|r", d)
+        elseif ( seconds > 3600 ) then
+		    local h = floor((seconds % 86400 / 3600)*10 + 0.5) / 10
+            return format("|cff00ff00%0.1fh|r", h)
+        elseif ( seconds > 60 ) then
+            local m = floor(seconds / 60)
+            return format("|cFFFFFF00%dm|r", m)
+        elseif ( seconds > 0 ) then
+	        local s = seconds % 60
+            return format("|cffFF1A1A%01ds|r", s)
+	    end
+	    return ""
+    elseif ( aa==2 ) then
+        if ( seconds > 86400 ) then
+	        local d = floor(seconds / 86400)
+            return format("|cff00ff00%0.0f天|r", d)
+        elseif ( seconds > 3600 ) then
+		    local h = floor((seconds % 86400 / 3600)*10 + 0.5) / 10
+            return format(LOCALE_zhCN and "|cff00ff00%0.1f时|r" or "|cff00ff00%0.1f時|r", h)
+        elseif ( seconds > 60 ) then
+            local m = floor(seconds / 60)
+            return format("|cFFFFFF00%d分|r", m)
+        elseif ( seconds > 0 ) then
+	        local s = seconds % 60
+            return format("|cffFF1A1A%01d秒|r", s)
+	    end
+	    return ""
     end
+end
+SecondsToTimeAbbrev = Bufftimes
 
-    -- 重写全局函数
-    SecondsToTimeAbbrev = FormatBuffTime
-
-    -- Buff/Debuff 更新函数
-    local function UpdateAuraDuration(auraFrame)
-        auraFrame.Duration:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE") -- 时间文字大小
-        
-        -- 繁体中文客户端特殊位置调整
-        if GetLocale() == "zhTW" then
-            local yOffset = (auraFrame.buttonInfo.expirationTime == 0) and -4 or 6
-            auraFrame.Duration:SetPoint("BOTTOM", 0, yOffset)
-        end
-        
-        -- N/A 显示处理
-        if SHOW_NA == 1 and auraFrame.buttonInfo.expirationTime == 0 then
-            auraFrame.Duration:SetText("|cff00ff00N/A|r")
-            auraFrame.Duration:Show()
-        end
+function Buff(self)
+    self.Duration:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")	--时间文字大小
+    if ( GetLocale() == "zhTW" ) then
+	    if ( self.buttonInfo.expirationTime == 0 ) then
+            self.Duration:SetPoint("BOTTOM", 0, -4);
+		else
+		    self.Duration:SetPoint("BOTTOM", 0, 6);
+		end
     end
+	if ( bb==1 ) then
+		if ( self.buttonInfo.expirationTime == 0 ) then
+        	self.Duration:SetText("|cff00ff00N/A|r");
+        	self.Duration:Show();
+    	end
+	end
+end
 
-    -- 初始化函数
-    local function InitializeBuffFrames()
-        for _, auraFrame in ipairs(BuffFrame.auraFrames) do
-            hooksecurefunc(auraFrame, "Update", UpdateAuraDuration)
-        end
-        
-        for _, auraFrame in ipairs(DebuffFrame.auraFrames) do
-            if auraFrame.OnUpdate then
-                hooksecurefunc(auraFrame, "Update", UpdateAuraDuration)
-            end
-        end
-    end
+function UpBuffDate()
+    for _, Bufficon in ipairs(BuffFrame.auraFrames) do
+	    hooksecurefunc(Bufficon, "Update", Buff);
+	end
+    for _, DeBufficon in ipairs(DebuffFrame.auraFrames) do
+	    if DeBufficon.OnUpdate then
+	        hooksecurefunc(DeBufficon, "Update", Buff);
+		end
+	end
+end
+UpBuffDate();
 
-    -- 执行初始化
-    InitializeBuffFrames()
 end

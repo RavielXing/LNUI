@@ -400,7 +400,4 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "在装备界面显示装备升级装等范围。" or "在裝備界面顯示裝備升級裝等範圍。",
     },
 
-
-
-
 })

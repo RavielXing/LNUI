@@ -21,7 +21,7 @@
 ## Category-zhTW: 使用者介面
 
 ## Author: Justwait
-## Version: v11.1-2-ge2536cf
+## Version: v11.1-3-g551047f
 ## SavedVariables: TeleportMenuDB
 
 ## X-Curse-Project-ID: 1087836

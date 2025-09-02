@@ -8,16 +8,21 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年8月28日更新内容][360-1版]：|r
-1.老农小功能集(LNui)升级到20250826
+|cff19CCF9[2025年8月29日更新内容][361版]：|r
+1.老农小功能集(LNui)升级到20250828
 2.修复聊天框点击无法互动的问题
-3.背包增强插件(Baganator)升级到732
+3.背包增强插件(Baganator)升级到733
 4.团队报警(DBM-Core)升级到11.2.12
 5.伤害统计(Details)升级到20250824.13705.165
 6.大米路线规划(MythicDungeonTools)升级到5.5.6
-7.便捷小工具插件(Plumber)升级到1.7.3-b
+7.便捷小工具插件(Plumber)升级到1.7.4
+8.队友技能监控(omnicd)升级到2.8.24
+9.背包物品同步(Syndicator)升级到229
+10.Hekili输出助手(Hekili)升级到11.2.0-1.0.1
+11.稀有精英探测(RareScanner)升级到11.2.0.9
+12.进一步修复问题和优化
 
-|cff19CCF9[2025年8月25日更新内容][359版]：|r
+|cff19CCF9[2025年8月25日更新内容][359、360版]：|r
 1.控制技能提示(BigDebuffs)升级到55
 2.团队报警(DBM-Core)升级到11.2.11
 3.站位提醒(GTFO)升级到5.18.6

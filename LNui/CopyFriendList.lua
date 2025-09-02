@@ -1,155 +1,143 @@
 U1PLUG["CopyFriendList"] = function()
-    -- 本地化文本
-    local L = {
-        title = (LOCALE_zhCN and "好友复制") or "好友復製",
-        tooltipTitle = (LOCALE_zhCN and "点击复制同帐号好友") or "點擊復製同帳號好友",
-        tooltipText = (LOCALE_zhCN and "点击鼠标按钮会弹出已记录好友的同帐号角色，选中可将其好友复制到本角色中。\n \n撤销上次复制功能可用来删除刚刚复制的好友。") 
-            or "點擊鼠標按鈕會彈出已記錄好友的同帳號角色，選中可將其好友復製到本角色中。\n \n撤銷上次復製功能可用來刪除剛剛復製的好友。",
-        confirmText = (LOCALE_zhCN and "将要添加 <%s> 下 %d 位好友\n完成后你将会有 %d 位好友") 
-            or "將要添加 <%s> 下 %d 位好友\n完成後你將會有 %d 位好友",
-        undo = (LOCALE_zhCN and "撤销上次复制") or "撤銷上次復製"
-    }
 
-    -- 初始化数据库
+local menu = CreateFrame'Frame'
+local btn = WW:Button(nil, FriendsListFrame):ALL(FriendsFrameIcon)
+:AddFrameLevel(2, FriendsListFrame)
+:RegisterForClicks'AnyUp'
+:SetScript('OnClick', function(self, key) ToggleDropDownMenu(1, nil, menu, self, 0, 0) end)
+:CreateTexture():SetTexture([[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]]):TL(-10,8):BR(8,-10):ToTexture("Highlight"):up()
+:un()
+
+CoreUIEnableTooltip(btn, LOCALE_zhCN and "点击复制同帐号好友", "点击鼠标按钮会弹出已记录好友的同帐号角色，选中可将其好友复制到本角色中。\n \n撤销上次复制功能可用来删除刚刚复制的好友。" or "點擊復製同帳號好友", "點擊鼠標按鈕會彈出已記錄好友的同帳號角色，選中可將其好友復製到本角色中。\n \n撤銷上次復製功能可用來刪除剛剛復製的好友。")
+
+local curent_user = ('%s - %s'):format(GetRealmName(), UnitName'player')
+local waiting = {}
+
+local function copyfriends(_, name)
+    wipe(waiting)
+
+    local source = U1DBG.friendlist[curent_user]
+    local target = U1DBG.friendlist[name]
+
+    for n in next, target do
+        if(not source[n]) then
+            tinsert(waiting, n)
+        end
+    end
+
+    local cur_num = C_FriendList.GetNumFriends()
+    local fut_num = #waiting
+
+    StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM.text = LOCALE_zhCN and '将要添加 <'..
+        name .. '> 下 ' .. fut_num .. ' 位好友\n完成后你将会有 '..
+        (cur_num + fut_num) .. ' 位好友' or '將要添加 <'..
+        name .. '> 下 ' .. fut_num .. ' 位好友\n完成後你將會有 '..
+        (cur_num + fut_num) .. ' 位好友'
+
+    StaticPopup_Show'U1_COPY_FRIEND_LIST_CONFIRM'
+end
+
+local function restore()
+    for _, v in next, waiting do
+        RemoveFriend(v)
+    end
+end
+
+local myrealm = GetRealmName()
+local myself = string.format('%s - %s', myrealm, UnitName'player')
+local function should_show(k)
+    if(k == myself) then return false end
+
+    local realm, player = k:match'^(.*) %- (.*)$'
+    if(realm and realm == myrealm) then
+        return player
+    end
+end
+
+local info = {}
+menu.displayMode = 'MENU'
+menu.initialize = function()
+    wipe(info)
+    info.isTitle = true
+    info.notCheckable = true
+    info.isNotRadio = true
+    info.text = LOCALE_zhCN and '好友复制' or '好友復製'
+    UIDropDownMenu_AddButton(info)
+    info.isTitle = nil
+
+    wipe(info)
+    info.notCheckable = true
+    info.isNotRadio = true
+
+    for k, v in next, U1DBG.friendlist do
+        local showPlayer = should_show(k)
+        if(showPlayer) then
+            info.text = showPlayer
+            info.func = copyfriends
+            info.arg1 = k
+            UIDropDownMenu_AddButton(info)
+        end
+    end
+
+    wipe(info)
+    info.isNotRadio = true
+    info.notCheckable = true
+
+    info.text = ''
+    UIDropDownMenu_AddButton(info)
+
+    info.isNotRadio = true
+    info.notCheckable = true
+    info.text = LOCALE_zhCN and '撤销上次复制' or '撤銷上次復製'
+    info.func = restore
+    UIDropDownMenu_AddButton(info)
+end
+
+StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM = {preferredIndex = 3,
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function(self)
+        for _, v in next, waiting do
+            AddFriend(v)
+        end
+    end,
+
+	hideOnEscape = 1,
+	timeout = 0,
+	whileDead = 1,
+}
+
+
+local function FRIENDLIST_UPDATE()
+    U1DBG.friendlist[myself] = U1DBG.friendlist[myself] or {}
+    local list = U1DBG.friendlist[myself]
+
+    wipe(list)
+    local numFriends = GetNumFriends()
+    if(numFriends == 0) then return end
+
+    for i = 1, numFriends do
+        local name = GetFriendInfo(i)
+        if(name) then
+            list[name] = true
+        end
+    end
+end
+
+
+local init = function()
     U1DBG = U1DBG or {}
     U1DBG.friendlist = U1DBG.friendlist or {}
 
-    local currentUser = ('%s - %s'):format(GetRealmName(), UnitName('player'))
-    local waitingList = {}
-    local menuFrame = CreateFrame('Frame')
-    local myRealm = GetRealmName()
-    local myself = string.format('%s - %s', myRealm, UnitName('player'))
+    CoreOnEvent('FRIENDLIST_UPDATE', FRIENDLIST_UPDATE)
+    CoreScheduleTimer(nil, 10, C_FriendList.ShowFriends)
+    return true
+end
 
-    -- 创建按钮
-    local button = WW:Button(nil, FriendsListFrame):ALL(FriendsFrameIcon)
-        :AddFrameLevel(2, FriendsListFrame)
-        :RegisterForClicks('AnyUp')
-        :SetScript('OnClick', function(self, key)
-            ToggleDropDownMenu(1, nil, menuFrame, self, 0, 0)
-        end)
-        :CreateTexture():SetTexture([[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]]):TL(-10, 8):BR(8, -10):ToTexture("Highlight"):up()
-        :un()
+if IsLoggedIn() then
+    init()
+else
+    CoreOnEvent('PLAYER_ENTERING_WORLD', init)
+end
 
-    CoreUIEnableTooltip(button, L.tooltipTitle, L.tooltipText)
-
-    -- 判断是否应该显示的角色
-    local function shouldShow(key)
-        if key == myself then return false end
-
-        local realm, player = key:match('^(.*) %- (.*)$')
-        return (realm and realm == myRealm) and player or nil
-    end
-
-    -- 复制好友函数
-    local function copyFriends(_, name)
-        wipe(waitingList)
-
-        local source = U1DBG.friendlist[currentUser] or {}
-        local target = U1DBG.friendlist[name] or {}
-
-        for name in pairs(target) do
-            if not source[name] then
-                table.insert(waitingList, name)
-            end
-        end
-
-        local currentCount = C_FriendList.GetNumFriends()
-        local futureCount = #waitingList
-
-        StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM.text = L.confirmText:format(name, futureCount, currentCount + futureCount)
-        StaticPopup_Show('U1_COPY_FRIEND_LIST_CONFIRM')
-    end
-
-    -- 撤销复制
-    local function restoreFriends()
-        for _, name in ipairs(waitingList) do
-            RemoveFriend(name)
-        end
-        wipe(waitingList)
-    end
-
-    -- 初始化下拉菜单
-    menuFrame.displayMode = 'MENU'
-    menuFrame.initialize = function()
-        local info = UIDropDownMenu_CreateInfo()
-        
-        -- 标题
-        info.isTitle = true
-        info.notCheckable = true
-        info.text = L.title
-        UIDropDownMenu_AddButton(info)
-        
-        -- 角色列表
-        info.isTitle = nil
-        info.notCheckable = true
-        
-        for key in pairs(U1DBG.friendlist) do
-            local playerName = shouldShow(key)
-            if playerName then
-                info.text = playerName
-                info.func = copyFriends
-                info.arg1 = key
-                UIDropDownMenu_AddButton(info)
-            end
-        end
-        
-        -- 分隔线
-        info.disabled = true
-        info.text = ""
-        UIDropDownMenu_AddButton(info)
-        
-        -- 撤销按钮
-        info.disabled = nil
-        info.notCheckable = true
-        info.text = L.undo
-        info.func = restoreFriends
-        UIDropDownMenu_AddButton(info)
-    end
-
-    -- 确认对话框
-    StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM = {
-        preferredIndex = 3,
-        button1 = YES,
-        button2 = NO,
-        OnAccept = function(self)
-            for _, name in ipairs(waitingList) do
-                C_FriendList.AddFriend(name)
-            end
-        end,
-        hideOnEscape = true,
-        timeout = 0,
-        whileDead = true,
-    }
-
-    -- 好友列表更新处理
-    local function updateFriendList()
-        U1DBG.friendlist[myself] = U1DBG.friendlist[myself] or {}
-        local list = U1DBG.friendlist[myself]
-        
-        wipe(list)
-        
-        local numFriends = C_FriendList.GetNumFriends()
-        if numFriends == 0 then return end
-        
-        for i = 1, numFriends do
-            local info = C_FriendList.GetFriendInfoByIndex(i)
-            if info and info.name then
-                list[info.name] = true
-            end
-        end
-    end
-
-    -- 初始化函数
-    local function initialize()
-        CoreOnEvent('FRIENDLIST_UPDATE', updateFriendList)
-        CoreScheduleTimer(nil, 10, C_FriendList.ShowFriends)
-        return true
-    end
-
-    -- 启动初始化
-    if IsLoggedIn() then
-        initialize()
-    else
-        CoreOnEvent('PLAYER_ENTERING_WORLD', initialize)
-    end
 end

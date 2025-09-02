@@ -81,7 +81,7 @@ function IIOEquipmentSummaryEntryMixin:OnLoad()
     -- 将槽位名称文本放入背景框中
     self.SlotName:SetParent(self.SlotNameBackground)
     self.SlotName:ClearAllPoints()
-    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 8, 0)
+    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 8, 1)
     self.SlotName:SetTextColor(0, 0.9, 0.9)
     
     self:UpdateAppearance()

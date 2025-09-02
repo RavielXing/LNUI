@@ -1,10 +1,9 @@
 ﻿U1PLUG["AddonProfilerToggle"] = function()
-    -- 保存原始函数引用以便需要时恢复
-    local originalIsEnabled = C_AddOnProfiler.IsEnabled
-    
-    -- 重写函数使其始终返回false
-    C_AddOnProfiler.IsEnabled = function()
-        return false
-    end
-
+-- 禁用addonProfiler 可用/dump C_AddOnProfiler.IsEnabled()检查
+-- 下面下面两行11.1.5已经失效
+-- C_CVar.RegisterCVar('addonProfilerEnabled', '1')
+-- C_CVar.SetCVar('addonProfilerEnabled', '0')
+C_AddOnProfiler.IsEnabled = function()
+    return false
+end
 end

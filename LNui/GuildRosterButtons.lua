@@ -1,136 +1,101 @@
 ﻿U1PLUG["GuildRosterButtons"] = function()
-    --[[------------------------------------------------------------
-    把工会玩家状态的下拉列表变成按钮，方便选择
-    GuildRosterViewDropdown_Initialize()
-    ---------------------------------------------------------------]]
 
-    local VIEWS = {
-        "playerStatus",
-        "guildStatus",
-        "achievement",
-        "tradeskill",
-        "reputation",
-        "roles",
-    }
+--[[------------------------------------------------------------
+把工会玩家状态的下拉列表变成按钮，方便选择
+GuildRosterViewDropdown_Initialize()
+---------------------------------------------------------------]]
 
-    CoreDependCall("Blizzard_GuildUI", function()
-        -- 隐藏原始下拉菜单
-        GuildRosterViewDropdown:Hide()
+local VIEWS = {
+	"playerStatus",
+	"guildStatus",
+	"achievement",
+	"tradeskill",
+    "reputation",
+    "roles",
+}
 
-        -- 确保CVar值有效
+CoreDependCall("Blizzard_GuildUI", function()
+
+    GuildRosterViewDropdown:Hide()
+
+    if not tContains(VIEWS, GetCVar("guildRosterView")) then
+        SetCVar("guildRosterView", "playerStatus")
+    end
+
+    local recent
+
+    local b1 = CreateFrame("Button", "GRB_tradeskill", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+    b1:SetSize(80,18)
+    b1.value = "tradeskill"
+    b1:SetText(TRADE_SKILLS)
+    b1:SetPoint("TOPRIGHT",-25,-26)
+
+    local b2 = CreateFrame("Button", "GRB_guildStatus", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+    b2:SetSize(80,18)
+    b2.value = "guildStatus"
+    b2:SetText(GUILD_STATUS)
+    b2:SetPoint("TOPRIGHT", b1, "TOPLEFT", -2, 0)
+
+    local b3 = CreateFrame("Button", "GDB_playerStatus", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+    b3:SetSize(80,18)
+    b3.value = "playerStatus"
+    b3:SetText(PLAYER_STATUS)
+    b3:SetPoint("TOPRIGHT", b2, "TOPLEFT", -2, 0)
+
+    local b4 = CreateFrame("Button", "GRB_reputation", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+    b4:SetSize(80,20)
+    b4.value = "reputation"
+    b4:SetText(GUILD_REPUTATION)
+    b4:SetPoint("TOPRIGHT", b3, "BOTTOMRIGHT", 0, -2)
+
+    local b5 = CreateFrame("Button", "GRB_achievement", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+    b5:SetSize(80,20)
+    b5.value = "achievement"
+    b5:SetText(ACHIEVEMENTS)
+    b5:SetPoint("TOPRIGHT", b2, "BOTTOMRIGHT", 0, -2)
+
+    if IsAddOnLoaded("GuildRoles") then
+        local b6 = CreateFrame("Button", "GRB_roles", GuildRosterFrame, "UIMenuButtonStretchTemplate")
+        b6:SetSize(80,20)
+        b6.value = "roles"
+        b6:SetText("职责")
+        b6:SetPoint("TOPRIGHT", b1, "BOTTOMRIGHT", 0, -2)
+    end
+
+    local function OnLoad()
         if not tContains(VIEWS, GetCVar("guildRosterView")) then
             SetCVar("guildRosterView", "playerStatus")
         end
+        recent = _G["GRB_"..GetCVar("guildRosterView")]
+        if recent then
+            recent:LockHighlight()
+        end
+    end
 
-        local recentButton -- 当前选中的按钮
-
-        -- 按钮配置表
-        local buttonConfigs = {
-            {
-                name = "GRB_tradeskill",
-                value = "tradeskill",
-                text = TRADE_SKILLS,
-                point = {"TOPRIGHT", -25, -26},
-                size = {80, 18}
-            },
-            {
-                name = "GRB_guildStatus",
-                value = "guildStatus",
-                text = GUILD_STATUS,
-                point = {"TOPRIGHT", "$parent", "TOPLEFT", -2, 0},
-                size = {80, 18}
-            },
-            {
-                name = "GDB_playerStatus",
-                value = "playerStatus",
-                text = PLAYER_STATUS,
-                point = {"TOPRIGHT", "$parent", "TOPLEFT", -2, 0},
-                size = {80, 18}
-            },
-            {
-                name = "GRB_reputation",
-                value = "reputation",
-                text = GUILD_REPUTATION,
-                point = {"TOPRIGHT", "GDB_playerStatus", "BOTTOMRIGHT", 0, -2},
-                size = {80, 20}
-            },
-            {
-                name = "GRB_achievement",
-                value = "achievement",
-                text = ACHIEVEMENTS,
-                point = {"TOPRIGHT", "GRB_guildStatus", "BOTTOMRIGHT", 0, -2},
-                size = {80, 20}
-            }
-        }
-
-        -- 如果GuildRoles插件已加载，添加职责按钮
-        if IsAddOnLoaded("GuildRoles") then
-            table.insert(buttonConfigs, {
-                name = "GRB_roles",
-                value = "roles",
-                text = "职责",
-                point = {"TOPRIGHT", "GRB_tradeskill", "BOTTOMRIGHT", 0, -2},
-                size = {80, 20}
-            })
+    local function Update(self)
+        if not recent then
+            OnLoad()
         end
 
-        -- 创建所有按钮
-        local buttons = {}
-        for i, config in ipairs(buttonConfigs) do
-            local button = CreateFrame("Button", config.name, GuildRosterFrame, "UIMenuButtonStretchTemplate")
-            button:SetSize(unpack(config.size))
-            button.value = config.value
-            button:SetText(config.text)
-            
-            -- 处理锚点引用
-            local point, relativeTo, relativePoint, x, y = unpack(config.point)
-            if relativeTo == "$parent" then
-                relativeTo = buttons[i-1] -- 引用前一个按钮
-            end
-            button:SetPoint(point, relativeTo, relativePoint, x, y)
-            
-            buttons[i] = button
-        end
+        GuildRosterViewDropdown_OnClick(self)
 
-        -- 初始化函数
-        local function OnLoad()
-            if not tContains(VIEWS, GetCVar("guildRosterView")) then
-                SetCVar("guildRosterView", "playerStatus")
-            end
-            
-            local currentView = GetCVar("guildRosterView")
-            for _, button in pairs(buttons) do
-                if button.value == currentView then
-                    button:LockHighlight()
-                    recentButton = button
-                    break
-                end
-            end
-        end
-
-        -- 更新视图函数
-        local function UpdateView(self)
-            if not recentButton then
-                OnLoad()
-            end
-
-            -- 调用原始下拉菜单的处理函数
-            GuildRosterViewDropdown_OnClick(self)
-
-            -- 更新按钮高亮状态
-            if recentButton then
-                recentButton:UnlockHighlight()
-            end
+        if recent then
+            recent:UnlockHighlight()
             self:LockHighlight()
-            recentButton = self
         end
 
-        -- 为所有按钮设置点击事件
-        for _, button in pairs(buttons) do
-            button:SetScript("OnClick", UpdateView)
-        end
+        recent = self
+    end
 
-        -- 初始化
-        OnLoad()
-    end)
+    b1:SetScript("OnClick", Update)
+    b2:SetScript("OnClick", Update)
+    b3:SetScript("OnClick", Update)
+    b4:SetScript("OnClick", Update)
+    b5:SetScript("OnClick", Update)
+    if GRB_roles then
+        GRB_roles:SetScript("OnClick", Update)
+    end
+    OnLoad()
+end)
+
 end
