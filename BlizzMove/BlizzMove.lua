@@ -56,21 +56,12 @@ BlizzMove.CurrentMouseoverFrames = {};
 local MAX_SCALE = 2.5;
 local MIN_SCALE = 0.3; -- steps are in 0.1 increments, and we'd like to stay above 0.25
 
-------------------------------------------------------------------------------------------------------
---- Debug Functions
-------------------------------------------------------------------------------------------------------
---[==[@debug@
-_G['BlizzMove'] = BlizzMove;
---@end-debug@]==]
 do
     function BlizzMove:DebugPrint(...)
         if self.DB and self.DB.DebugPrints then self:Print("Debug message:\n", ...); end
     end
 end
 
-------------------------------------------------------------------------------------------------------
---- Frame Registration and Enabling/Disabling Functions
-------------------------------------------------------------------------------------------------------
 local IsFrame;
 do
     function IsFrame(value)
@@ -181,7 +172,7 @@ do
 
         if self:IsFrameDisabled(addOnName, frameName) then return; end
 
-        if not self.Frames[addOnName][frameName] then return false; end
+        if not self.Frames[addOnName] or not self.Frames[addOnName][frameName] then return false; end
 
         if permanent then
             self.DB.disabledFrames                       = self.DB.disabledFrames or {};
@@ -844,8 +835,8 @@ do
     end
 
     function OnShow(frame, skipAdditionalRunNextFrame)
-
-        if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
+        local frameData = BlizzMove.FrameData[frame];
+        if not frameData or not frameData.storage or frameData.storage.disabled then return; end
 
         BlizzMove:DebugPrint("OnShow:", BlizzMove:GetFrameName(frame));
 
@@ -901,19 +892,7 @@ end
 ------------------------------------------------------------------------------------------------------
 do
     local captureFrame
-    --[[
-    General idea of this setup:
-    - We have a frame that spans the entire screen, and overlaps all frames.
-    - When the user has CTRL down, and we're mousing over a BM handled frame that has scaling enabled,
-        and there's no frame overlapping it that captures the mousewheel, we enable the mousewheel on this frame.
-    - The mousewheel is then passed to the OnMouseWheel function, which does all the scaling magic (including scaling parent-/subframes).
-    - Whenever mousewheel is disabled, other frames will continue to capture it as normal.
-    - The above condtions are checked way more often than is needed, because my faith in any alternative working as expected is low.
-    - And we have to do all this crap because we can't simply propegate mousewheel events to children :/
 
-    The previous solution involved manually calling childFrame:GetScript("OnMouseWheel")(childFrame, delta)
-        which results in scrolling being tainted, which in rare situations would cause problems.
-    --]]
     function BlizzMove:InitMouseWheelCaptureFrame()
         captureFrame = CreateFrame("Frame");
         captureFrame:SetPoint("TOPLEFT", nil);
@@ -976,9 +955,6 @@ do
     end
 end
 
-------------------------------------------------------------------------------------------------------
---- Secure Hook Handlers
-------------------------------------------------------------------------------------------------------
 local OnSetPoint;
 local OnSizeUpdate;
 do
@@ -992,9 +968,11 @@ do
         BlizzMove:SetupPointStorage(frame);
 
         local frameData = BlizzMove.FrameData[frame];
-        if BlizzMove.FrameData[frame].storage.points.dragged then
-            if frameData.IgnoreSavedPositionWhenMaximized and frame.isMaximized then return; end
-
+        if
+            BlizzMove.FrameData[frame].storage.points.dragged
+            and (not frameData.IgnoreSavedPositionWhenMaximized or not frame.isMaximized)
+            and (not frameData.storage.frameParent or frameData.storage.detached)
+        then
             if BlizzMove.DB.savePosStrategy ~= "permanent" then
                 SetFramePoints(frame, BlizzMove.FrameData[frame].storage.points.dragPoints);
             else
@@ -1042,9 +1020,6 @@ end
 --- Processing Frame Functions
 ------------------------------------------------------------------------------------------------------
 do
-    --- @param frame Frame
-    --- @param script ScriptFrame
-    --- @param handler? function|string
     local function hookScript(frame, script, handler)
         if (frame:HasScript(script)) then
             BlizzMove:SecureHookScript(frame, script, handler);
@@ -1058,11 +1033,9 @@ do
         end
     end
 
-    ---@param frame Frame
-    ---@param parent Frame
-    ---@return PanelDragBarTemplate
     local function MakeMoveHandle(frame, parent)
         BlizzMove:DebugPrint('Making move handle for', BlizzMove:GetFrameName(frame), 'parent:', BlizzMove:GetFrameName(parent));
+        -- can't really use a framepool, since we need the OnLoad to run with the correct parent
         local handle = CreateFrame('Frame', nil, parent, 'PanelDragBarTemplate');
         handle:SetParent(frame);
         handle:SetAllPoints(frame);
@@ -1071,7 +1044,7 @@ do
         handle.onDragStartCallback = function() return false end;
         handle:HookScript('OnMouseDown', OnMouseDown);
         handle:HookScript('OnMouseUp', OnMouseUp);
-        handle:HookScript('OnDragStop', OnMouseUp);
+        handle:HookScript('OnDragStop', function(self) OnMouseUp(self, 'LeftButton'); end);
 
         return handle;
     end
@@ -1091,24 +1064,6 @@ do
         frameData.moveHandles = {}; ---@diagnostic disable-line: inject-field
         local parentData = frameData;
         while parentData.parentData do
-            --[[
-            --[==[
-                todo: handle detachable frames in the context of protected frames
-                maybe that can be done by making DoOnMouseDown/Up check the relevant moveHandle themselves, but not sure..
-                since it might require multiple moveHandles which internally have their own frame stacks
-                maybe possible by creating a bunch of them, then reparenting them to a container frame, which then flattens the layers etc?
-
-                or maybe propagate mouse clicks (do all frames get the drag events? or just the topmost one?)
-                if propagation works, we'll just have to ensure only 1 moveHandle handles the main mouse events, depending on the detached state
-                or re-attach, disable the mouse events again, and re-enable them on the main moveHandle
-                alternatively, hiding the moveHandles for detachable frames, until detached, so only 1 moveHandle is shown at a time for a given frame
-
-                for now the only sitations where this is relevant is for plugins that add detachable frames
-            --]==]
-            if parentData.Detachable then
-                tinsert(frameData.moveHandles, MakeMoveHandle(frame, parentData.storage.frame));
-            end
-            --]]
             parentData = parentData.parentData;
         end
 
@@ -1118,11 +1073,6 @@ do
         BlizzMove.MoveHandles[moveHandle] = true;
     end
 
-    --- @param frame Frame
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
     local function MakeFrameMovable(frame, addOnName, frameName, frameData, frameParent)
         if not frame then return false; end
 
@@ -1133,7 +1083,15 @@ do
             clampFrame = true;
         end
 
-        if frame and frameData.storage and frameData.storage.disabled then
+        if frame and BlizzMove.FrameData[frame] and BlizzMove.FrameData[frame].storage and not frameData.storage then
+            frameData.storage = BlizzMove.FrameData[frame].storage;
+            frameData.parentData = frameParent and BlizzMove.FrameData[frameParent] or nil;
+            frameData.storage.frameName = frameName;
+            frameData.storage.addOnName = addOnName;
+            frameData.storage.frameParent = frameParent;
+            BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
+        end
+        if frame and frameData.storage and frameData.storage.hooked then
             -- it's already hooked, don't hook twice
             frameData.storage.disabled = false;
 
@@ -1144,7 +1102,15 @@ do
 
             if not frameData.IgnoreMouse then
                 if not frameData.NonDraggable then
-                    frame:EnableMouse(true);
+                    local rootFrameData = frameData;
+                    while rootFrameData.parentData do
+                        rootFrameData = rootFrameData.parentData;
+                    end
+                    if frame:IsProtected() or rootFrameData.storage.frame:IsProtected() then
+                        MakeMoveHandles(frame, frameData);
+                    else
+                        frame:EnableMouse(true);
+                    end
                 end
 
                 if not frameData.IgnoreMouseWheel then
@@ -1155,14 +1121,6 @@ do
             return true;
         end
 
-        if frame and BlizzMove.FrameData[frame] and BlizzMove.FrameData[frame].storage and not frameData.storage then
-            frameData.storage = BlizzMove.FrameData[frame].storage;
-            frameData.parentData = frameParent and BlizzMove.FrameData[frameParent] or nil;
-            frameData.storage.frameName = frameName;
-            frameData.storage.addOnName = addOnName;
-            frameData.storage.frameParent = frameParent;
-            BlizzMove.FrameData[frame] = frameData; ---@diagnostic disable-line: assign-type-mismatch
-        end
         frameData.parentData = frameParent and BlizzMove.FrameData[frameParent] or nil;
 
         if not frame or (frameData.storage and frameData.storage.hooked) then return false; end
@@ -1244,14 +1202,20 @@ do
 
         frameData.storage.disabled = true;
 
+        if frameData.moveHandles then
+            for _, handle in pairs(frameData.moveHandles) do
+                -- disable old handles
+                handle:SetScript("OnEvent", nil);
+                handle:SetScript("OnUpdate", nil);
+                handle:Hide();
+                BlizzMove.MoveHandles[handle] = nil;
+            end
+            frameData.moveHandles = nil;
+        end
+
         return true;
     end
 
-    --- @param frame Frame
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
     function BlizzMove:MakeFrameMovable(frame, addOnName, frameName, frameData, frameParent)
         return xpcall(MakeFrameMovable, CallErrorHandler, frame, addOnName, frameName, frameData, frameParent);
     end
@@ -1260,11 +1224,6 @@ do
         return xpcall(MakeFrameUnmovable, CallErrorHandler, frame, frameData);
     end
 
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
-    --- @param retriedAfterNotFound boolean?
     function BlizzMove:ProcessFrame(addOnName, frameName, frameData, frameParent, retriedAfterNotFound)
         if self:IsFrameDisabled(addOnName, frameName) then return; end
 
@@ -1356,9 +1315,6 @@ do
     end
 end
 
-------------------------------------------------------------------------------------------------------
---- Addon Init and Event Handling Functions
-------------------------------------------------------------------------------------------------------
 do
     function BlizzMove:AddToCombatLockdownQueue(func, ...)
         if not InCombatLockdown() then

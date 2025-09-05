@@ -11,96 +11,6 @@ local CreateFrame = CreateFrame
 local PixelUtil = PixelUtil
 local _
 
----@class df_menu : frame
----@field RefreshOptions fun()
----@field widget_list table
----@field widget_list_by_type table
----@field widgetids table
----@field GetWidgetById fun(optionsFrame: df_menu, id: string): table this should return a widget from the widgetids table
-
----@class df_menu_table : table
----@field text_template table
----@field id string an unique string or number to identify the button, from parent.widgetids[id], parent is the first argument of BuildMenu and BuildMenuVolatile
----@field namePhraseId string the phrase id (from language localization) to use on the button
-
----@class df_menu_label : df_menu_table
----@field get function
----@field color table
----@field font string
----@field size number
----@field text string
-
----@class df_menu_dropdown : df_menu_table
----@field type string
----@field set function
----@field get function
----@field values table
----@field name string
----@field desc string
----@field descPhraseId string
----@field hooks table
----@field include_default boolean
-
----@class df_menu_toggle : df_menu_table
----@field set function
----@field get function
----@field name string
----@field desc string
----@field descPhraseId string
----@field hooks table
----@field width number
----@field height number
----@field boxfirst boolean
-
----@class df_menu_range : df_menu_table
----@field set function
----@field get function
----@field min number
----@field max number
----@field step number
----@field name string
----@field desc string
----@field descPhraseId string
----@field hooks table
----@field thumbscale number
----@field usedecimals boolean if true allow fraction values
-
----@class df_menu_color : df_menu_table
----@field set function
----@field get function
----@field name string
----@field desc string
----@field descPhraseId string
----@field hooks table
----@field boxfirst boolean
-
----@class df_menu_button : df_menu_table
----@field func function the function to execute when the button is pressed
----@field param1 any the first parameter to pass to the function
----@field param2 any the second parameter to pass to the function
----@field name string text to show on the button
----@field desc string text to show on the tooltip
----@field descPhraseId string the phrase id (from language localization) to use on the tooltip
----@field hooks table a table with hooks to add to the button
----@field width number
----@field height number
----@field inline boolean
----@field icontexture any
----@field icontexcoords table
-
----@class df_menu_textentry : df_menu_table
----@field func function the function to execute when enter key is pressed
----@field set function same as above 'func'
----@field get function
----@field name string text to show on the button
----@field desc string text to show on the tooltip
----@field descPhraseId string the phrase id (from language localization) to use on the tooltip
----@field hooks table a table with hooks to add to the button
----@field inline boolean if true, the widget is placed in the rigt side of the previous one
----@field align string "left", "center" or "right"
----@field nocombat boolean can't edit when in combat
----@field spacement boolean gives a little of more space from the next widget
-
 detailsFramework.OptionsFrameMixin = {
 
 }
@@ -141,17 +51,8 @@ local onLeaveHighlight = function(self)
     end
 end
 
---control the highlight color, if true, use color one, if false, use color two
---color one: .2, .2, .2, 0.5
---color two: .3, .3, .3, 0.5
 local bHighlightColorOne = true
 
----create a button and a texture to highlight the button when the mouse is over it
----the button has the dimentions of the label and the widget
----@param frame frame
----@param label fontstring
----@param widgetWidth number
----@return unknown
 local createOptionHighlightFrame = function(frame, label, widgetWidth)
     frame = frame.widget or frame
     label = label.widget or label
@@ -510,20 +411,6 @@ local setColorProperties = function(parent, widget, widgetTable, currentXOffset,
     widget:SetColor(r, g, b, a)
 
     widget.color_callback = widgetTable.set --callback
-
-    --[=[
-        if (widgetWidth) then
-            widget:SetWidth(widgetWidth)
-        else
-            widget:SetWidth(18)
-        end
-
-        if (widgetHeight) then
-            widget:SetHeight(widgetHeight)
-        else
-            widget:SetHeight(18)
-        end
-    --]=]
 
     widget:SetTemplate(template)
     widget:SetWidth(18)
@@ -1375,19 +1262,6 @@ local getDescripttionPhraseID = function(widgetTable, languageAddonId, languageT
 
     return widgetTable.desc
 end
-
----classes used by the menu builder on the menuOptions table on both functions BuildMenu and BuildMenuVolatile
----the menuOptions consists of a table with several tables inside in array, each table is a widget to be created
----class df_menu_label is used when the sub table of menuOptions has a key named "type" with the value "label" or "text"
-
---[=[
-function detailsFramework:BuildMenu(parent, menuOptions, xOffset, yOffset, height, useColon, textTemplate, dropdownTemplate, switchTemplate, switchIsCheckbox, sliderTemplate, buttonTemplate, valueChangeHook)
-    local tNow = debugprofilestop()
-    detailsFramework:BuildMenu22(parent, menuOptions, xOffset, yOffset, height, useColon, textTemplate, dropdownTemplate, switchTemplate, switchIsCheckbox, sliderTemplate, buttonTemplate, valueChangeHook)
-    local tEnd = debugprofilestop()
-    print("BuildMenu for", (menuOptions.Name or "--"), floor(tEnd - tNow), "ms")
-end
---]=]
 
 function detailsFramework:BuildMenu(parent, menuOptions, xOffset, yOffset, height, useColon, textTemplate, dropdownTemplate, switchTemplate, switchIsCheckbox, sliderTemplate, buttonTemplate, valueChangeHook)
     --how many widgets has been created on this line loop pass

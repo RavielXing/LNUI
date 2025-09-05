@@ -9,72 +9,7 @@ local unpack = unpack
 local wipe = table.wipe
 local _
 
----@class chart_guideline : fontstring
----@field circleTexture texture
----@field guideLine line
 
----@class chart_nameindicator : frame
----@field Texture texture
----@field Label fontstring
-
----@class chart_backdropindicator : frame a frame which is used to indicate a specific time frame in the chart with a colored texture
----@field fieldTexture texture the texture which indicates the amount of time the effect was active, it is painted over the background texture
----@field fieldLabel fontstring the label showing the name of the indicator, example: bloodlust, heroism, etc
----@field indicatorTexture texture a small squere texture located in the top right of the chart frame, it is used to indicate the color of the indicator
----@field indicatorLabel fontstring the label showing the name of the indicator within the indicatorTexture
----@field bInUse boolean if the indicator is in use or not
----@field startTime number
----@field endTime number
----@field labelText string
----@field color color
-
----@alias x_axisdatatype
----| "time" when setting the text into the labels, it will be converted into a time format
----| "number" same as timer, but the number is not comverted to time
----| "value" a fixed table with values is passed by the SetXAxisData() function
-
----@class df_chartline : line
----@field thickness number
-
----@class df_chartshared: table
----@field fillOrder table<number, number[]> the order of the lines to be filled, this table is shared by all charts
----@field bFillChart boolean if the chart lines should be filled or not
----@field fillChartLineThickness number the thickness of the fill line
----@field bRunningInBackground boolean true if there is a proccess happening asynchronously
----@field waitForBackgroundProcessTicker timer a ticker to check if all background process finished
----@field amountOfBackgroundProcess number the amount of background processes happening
----@field yAxisLine line the vertical line which can be anchored in the left or right side of the frame, if the chart is a multi chart, this line is shared by all charts
----@field xAxisLine line the horizontal line which can be anchored in the top or bottom side of the frame, if the chart is a multi chart, this line is shared by all charts
----@field xAxisDataNumber any if the data type of the x axis is "number" or "time"
----@field xAxisDataValues table if the data type of the x axis is "value"
----@field xAxisDataType x_axisdatatype the data type of the x axis, if time, the x axis will be a time axis, if value, the x axis will be a value axis
----@field yAxisLabels chart_guideline[] the vertical axis labels to indicate the values of the chart data
----@field xAxisLabels fontstring[] the horizontal axis labels to indicate the values of the chart data
----@field plotFrame frame the plot frame which is the frame that will hold the chart lines
----@field lineThickness number the thickness of the chart lines
----@field chartLeftOffset number the offset of the left side of the chart frame to the plot frame
----@field chartBottomOffset number the offset of the bottom side of the chart frame to the plot frame
----@field xAxisLabelsYOffset number default: -6, the offset of the horizontal axis labels to the horizontal axis line (y coordinate)
----@field smoothnessLevel number default: 0, the smoothness level of the chart lines, 0 is no smoothness
----@field backdropIndicators chart_backdropindicator[]
----@field nextBackdropIndicator number tell which is the next backdrop indicator to be used
----@field SetFillChart fun(self: df_chartshared, bFill: boolean, lineThickness:number?) set if the chart lines should be filled or not
----@field GetFillState fun(self: df_chartshared) : boolean, number return if the chart lines should be filled or not
----@field ShrinkData fun(self: df_chartmulti|df_chart, data: table, skrinkBy: number, bJustDrop: boolean?) : table
----@field HasBackgroundProcess fun(self: df_chartmulti|df_chart) : boolean return true if there is a proccess happening asynchronously
----@field SetBackgroundProcessState fun(self: df_chartmulti|df_chart, bRunning: boolean) set if there is a proccess happening asynchronously
----@field CreateBackdropIndicator fun(self: df_chartmulti|df_chart, index: number) : chart_backdropindicator create a new backdrop indicator
----@field GetBackdropIndicator fun(self: df_chartmulti|df_chart) : chart_backdropindicator get a backdrop indicator by index
----@field ResetBackdropIndicators fun(self: df_chartmulti|df_chart) reset all backdrop indicators
----@field SetAxesColor fun(self: df_chartmulti, red: number|string|table|nil, green: number|nil, blue: number|nil, alpha: number|nil) : boolean set the color of both axis lines
----@field SetAxesThickness fun(self: df_chartmulti, thickness: number) : boolean set the thickness of both axis lines
----@field CreateAxesLines fun(self: df_chartmulti|df_chart, xOffset: number, yOffset: number, whichSide: "left"|"right", thickness: number, amountYLabels: number, amountXLabels: number, red: any, green: number|nil, blue: number|nil, alpha: number|nil) create the x and y axis lines with their labels, offsets are the distance from left and bottom
----@field SetXAxisDataType fun(self: df_chartmulti|df_chart, dataType: x_axisdatatype) : boolean set the data type of the x axis, if time, the x axis will be a time axis, if value, the x axis will be a value axis
----@field SetXAxisData fun(self: df_chartmulti|df_chart, data: any) set the data of the x axis, if time, the x axis will be a time axis, if value, the x axis will be a value axis
----@field SharedContrustor fun(self: df_chartmulti|df_chart) set default values for fields used on both chart types
----@field IsMultiChart fun(self: df_chartmulti|df_chart) : boolean return true if the chart is a multi chart
-
----@param self df_chart|df_chartmulti
 local chartFrameSharedConstructor = function(self)
     self.xAxisDataType = "number"
     self.lineThickness = 2
@@ -90,63 +25,7 @@ local chartFrameSharedConstructor = function(self)
     self.nextBackdropIndicator = 1
 end
 
----@class df_chart: frame, df_data, df_value, df_chartshared
----@field _dataInfo df_data
----@field average number
----@field depth number
----@field color number[] red green blue alpha
----@field height number
----@field nextLine number
----@field minValue number
----@field maxValue number
----@field data number[]
----@field lines df_chartline[]
----@field fixedLineWidth number
----@field chartName string
----@field dataPoint_OnEnterFunc fun(self: df_chart, onEnterFunc: function, ...) set the function to be called when the mouse hover over a data point in the chart
----@field dataPoint_OnEnterPayload any[] set the payload to be passed to the function set by DataPoint_OnEnterFunc
----@field dataPoint_OnLeaveFunc fun(self: df_chart, onLeaveFunc: function, ...) set the function to be called when the mouse leaves a data point in the chart
----@field dataPoint_OnLeavePayload any[] set the payload to be passed to the function set by DataPoint_OnLeaveFunc
----@field GetOnEnterLeaveFunctions fun(self: df_chart) : function, any[], function, any[] return the functions and payloads set by DataPoint_OnEnterFunc and DataPoint_OnLeaveFunc
----@field ChartFrameConstructor fun(self: df_chart) set the default values for the chart frame
----@field GetLine fun(self: df_chart) : df_chartline return a line and also internally handle next line
----@field GetLines fun(self: df_chart) : df_chartline[] return a table with all lines already created
----@field GetLineWidth fun(self: df_chart) : number calculate the width of each drawn line
----@field SetLineWidth fun(self: df_chart, width: number) set the line width to a fixed value
----@field GetAmountLines fun(self: df_chart) : number return the amount of lines in use
----@field OnSizeChanged fun(self: df_chart)
----@field HideLines fun(self: df_chart) hide all lines already created
----@field Reset fun(self: df_chart) hide all lines and reset the next line to 1
----@field SetColor fun(self: df_chart, r: number|string|table|nil, g: number|nil, b: number|nil, a: number|nil) set the color for the lines
----@field GetColor fun(self: df_chart) : red, green, blue, alpha
----@field SetLineThickness fun(self: df_chart, thickness: number) set the line thickness
----@field CalcYAxisPointForValue fun(self: df_chart, value: number, plotFrameHeightScaled: number) : number
----@field UpdateFrameSizeCache fun(self: df_chart)
----@field Plot fun(self: df_chart, yPointScale: number|nil, bUpdateLabels: boolean|nil, lineId:number?)  draw the graphic using lines and following the data set by SetData() or AddData() in multi chart
 
----@class df_chartmulti : df_chart, df_chartshared
----@field chartFrames df_chart[]
----@field nextChartselframe number
----@field biggestDataValue number
----@field nextChartFrame number
----@field lineNameIndicators chart_nameindicator[]
----@field MultiChartFrameConstructor fun(self: df_chartmulti)
----@field GetCharts fun(self: df_chartmulti) : df_chart[]
----@field GetChart fun(self: df_chartmulti) : df_chart
----@field AddData fun(self: df_chartmulti, data: table, smoothingMethod: string|nil, smoothnessLevel:number, name: string, red: any, green: number|nil, blue: number|nil, alpha: number|nil)
----@field GetAmountCharts fun(self: df_chartmulti): number
----@field HideCharts fun(self: df_chartmulti)
----@field Reset fun(self: df_chartmulti)
----@field SetChartsMinMaxValues fun(self: df_chartmulti, minValue: number, maxValue: number)
----@field SetMaxDataSize fun(self: df_chartmulti, dataSize: number)
----@field GetMaxDataSize fun(self: df_chartmulti)
----@field SetLineThickness fun(self: df_chart, thickness: number) set the line thickness for all chart frames
----@field UpdateChartNamesIndicator fun(self: df_chartmulti) if the chart names has been passed while adding data, this function will update the chart names indicator
----@field Plot fun(self: df_chartmulti) draw the graphic using lines and following the data set by SetData() or AddData() in multi chart
-
----create the plot frame which is the frame that will hold the chart lines
----@param self df_chartmulti|df_chart
----@return frame
 local createPlotFrame = function(self)
     local plotFrame = CreateFrame("frame", "$parentPlotFrame", self, "BackdropTemplate")
     plotFrame:SetAllPoints()
@@ -188,14 +67,6 @@ local createVerticalAxisLabels = function(parent, amountLabels, labelsTable, red
     end
 end
 
----generate the horizontal axis labels to indicate the values of the chart data
----@param parent frame
----@param amountLabels number
----@param labelsTable fontstring[]
----@param red number
----@param green number
----@param blue number
----@param alpha number
 local createHorizontalAxisLabels = function(parent, amountLabels, labelsTable, red, green, blue, alpha)
     for i = 1, amountLabels do
         local label = parent:CreateFontString("$parentXAxisLabel" .. i, "overlay", "GameFontNormal")
@@ -206,18 +77,6 @@ local createHorizontalAxisLabels = function(parent, amountLabels, labelsTable, r
     end
 end
 
----@param self df_chart|df_chartmulti
----@param xOffset number
----@param yOffset number
----@param whichSide "left"|"right"
----@param thickness number
----@param amountYLabels number
----@param amountXLabels number
----@param red any
----@param green number|nil
----@param blue number|nil
----@param alpha number|nil
----@return boolean
 local createAxesLines = function(self, xOffset, yOffset, whichSide, thickness, amountYLabels, amountXLabels, red, green, blue, alpha)
     if (self.axisCreated) then
         return false
@@ -357,31 +216,17 @@ local updateLabelValues = function(self)
 end
 
 detailsFramework.ChartFrameSharedMixin = {
-    ---set if the chart lines should be filled or not, when filled, an extra line is drawn at the bottom of the chart to close the fill
-    ---@param self df_chartshared
-    ---@param bFill boolean
-    ---@param lineThickness number?
+
     SetFillChart = function(self, bFill, lineThickness)
         lineThickness = lineThickness or 1
         self.bFillChart = bFill
         self.fillChartLineThickness = lineThickness
     end,
 
-    ---return if the chart lines should be filled or not
-    ---@param self df_chartshared
-    ---@return boolean
-    ---@return number
     GetFillState = function(self)
         return self.bFillChart, self.fillChartLineThickness
     end,
 
-    ---receives a table containing the data to be plotted in the chart, returns a new table with the data reduced by the skrinkBy value
-    ---if bJustDrop is true, the data will be reduced by dropping values, if false, the data will be reduced by averaging the values
-    ---@param self df_chart|df_chartmulti
-    ---@param data table
-    ---@param skrinkBy number
-    ---@param bJustDrop boolean
-    ---@return table
     ShrinkData = function(self, data, skrinkBy, bJustDrop)
         local newData = {}
         local dataSize = #data
@@ -411,16 +256,10 @@ detailsFramework.ChartFrameSharedMixin = {
         return newData
     end,
 
-    ---return if there is a proccess happening asynchronously
-    ---@param self df_chartmulti
-    ---@return boolean
     HasBackgroundProcess = function(self)
         return self.bRunningInBackground
     end,
 
-    ---set if there is a proccess happening asynchronously
-    ---@param self df_chartmulti
-    ---@param bRunning boolean
     SetBackgroundProcessState = function(self, bRunning)
         if (bRunning) then
             self.amountOfBackgroundProcess = self.amountOfBackgroundProcess + 1
@@ -433,13 +272,6 @@ detailsFramework.ChartFrameSharedMixin = {
         end
     end,
 
-    ---set the color of both axis lines
-    ---@param self df_chartmulti
-    ---@param red any
-    ---@param green number|nil
-    ---@param blue number|nil
-    ---@param alpha number|nil
-    ---@return boolean bColorChanged return true if the color was set, false if the axis lines are not created yet
     SetAxesColor = function(self, red, green, blue, alpha)
         if (not self.yAxisLine) then
             return false
@@ -462,10 +294,6 @@ detailsFramework.ChartFrameSharedMixin = {
         return true
     end,
 
-    ---set the thickness of both axis lines
-    ---@param self df_chartmulti
-    ---@param thickness number
-    ---@return boolean bThicknessChanged return true if the thickness was set, false if the axis lines are not created yet
     SetAxesThickness = function(self, thickness)
         if (not self.yAxisLine) then
             return false
@@ -475,19 +303,6 @@ detailsFramework.ChartFrameSharedMixin = {
         return true
     end,
 
-    ---create the x and y axis lines with their labels
-    ---@param self df_chartmulti
-    ---@param xOffset number
-    ---@param yOffset number
-    ---@param whichSide "left"|"right"
-    ---@param thickness number
-    ---@param amountYLabels number
-    ---@param amountXLabels number
-    ---@param red any
-    ---@param green number|nil
-    ---@param blue number|nil
-    ---@param alpha number|nil
-    ---@return boolean
     CreateAxesLines = function(self, xOffset, yOffset, whichSide, thickness, amountYLabels, amountXLabels, red, green, blue, alpha)
         return createAxesLines(self, xOffset, yOffset, whichSide, thickness, amountYLabels, amountXLabels, red, green, blue, alpha)
     end,
@@ -498,15 +313,10 @@ detailsFramework.ChartFrameSharedMixin = {
         setXAxisData(self, ...)
     end,
 
-    ---@param self df_chartmulti
-    ---@param dataType x_axisdatatype
     SetXAxisDataType = function(self, dataType)
         setXAxisDataType(self, dataType)
     end,
 
-    ---create a new backdrop indicator, this is called from the function GetBackdropIndicator
-    ---@param self df_chartmulti
-    ---@return chart_backdropindicator
     CreateBackdropIndicator = function(self, nextIndicatorIndex)
         ---@type chart_backdropindicator
         local newBackdropIndicator = CreateFrame("frame", "$parentBackdropIndicator" .. nextIndicatorIndex, self.plotFrame)
@@ -545,9 +355,6 @@ detailsFramework.ChartFrameSharedMixin = {
         self.nextBackdropIndicator = 1
     end,
 
-    ---get a backdrop indicator, if it doesn't exist, create a new one
-    ---@param self df_chartmulti
-    ---@return chart_backdropindicator
     GetBackdropIndicator = function(self)
         local nextIndicator = self.nextBackdropIndicator
 
@@ -559,15 +366,6 @@ detailsFramework.ChartFrameSharedMixin = {
         return self.backdropIndicators[nextIndicator]
     end,
 
-    ---add a backdrop indicator to the chart
-    ---@param self df_chartmulti
-    ---@param label string this is a text to be displayed on the left side of the indicator and on the top right corner of the chart panel
-    ---@param timeStart number the start time of the indicator
-    ---@param timeEnd number the end time of the indicator
-    ---@param red number|nil
-    ---@param green number|nil
-    ---@param blue number|nil
-    ---@param alpha number|nil
     AddBackdropIndicator = function(self, label, timeStart, timeEnd, red, green, blue, alpha)
         assert(type(label) == "string", "AddBackdropIndicator: label must be a string.")
         assert(type(timeStart) == "number", "AddBackdropIndicator: timeStart must be a number.")
@@ -585,10 +383,6 @@ detailsFramework.ChartFrameSharedMixin = {
         return true
     end,
 
-    ---when Plot() is called, this function will be called to show the backdrop indicators
-    ---it gets the x_axisdatatype or if not existant defaults to "time", calculate the area in pixels using the plot area width and the plot area 'time'
-    ---then set the texture color, label texts and show the small squere indicators in the top right of the plot area
-    ---@param self df_chartmulti
     ShowBackdropIndicators = function(self)
         --get the x axis data type
         local xDataType = self.xAxisDataType or "time"
@@ -640,24 +434,6 @@ detailsFramework.ChartFrameSharedMixin = {
 local fillerLines_InAvailable = {}
 local fillerLines_InUse = {}
 
----@class df_chartlazypayload : table
----@field self df_chartmulti
----@field currentDataIndex number
----@field executionsPerFrame number
----@field dataSize number
----@field currentXPoint number
----@field currentYPoint number
----@field eachLineWidth number
----@field plotFrameHeightScaled number
----@field r number
----@field g number
----@field b number
----@field lineId number
----@field bUpdateLabels boolean
----@field bFillChart boolean
----@field fillLineThickness number
-
---this is the function which is called by the schedules lazy execution system
 local lazyChartUpdate = function(payload, iterationCount, maxIterations)
     ---@cast payload df_chartlazypayload
 
@@ -773,22 +549,10 @@ detailsFramework.ChartFrameMixin = {
         return false
     end,
 
-    ---get the chart color
-    ---@param self df_chart
-    ---@return number red
-    ---@return number green
-    ---@return number blue
-    ---@return number alpha
     GetColor = function(self)
         return unpack(self.color)
     end,
 
-    ---set the color for the lines
-    ---@param self df_chart
-    ---@param r number
-    ---@param g number
-    ---@param b number
-    ---@param a number|nil
     SetColor = function(self, r, g, b, a)
         r, g, b, a = detailsFramework:ParseColors(r, g, b, a)
         self.color[1] = r
@@ -817,16 +581,10 @@ detailsFramework.ChartFrameMixin = {
         return line
     end,
 
-    ---return all lines created for this chart
-    ---@param self df_chart
-    ---@return df_chartline[]
     GetLines = function(self)
         return self.lines
     end,
 
-    ---return the amount of lines in use
-    ---@param self df_chart
-    ---@return number
     GetAmountLines = function(self)
         return self.nextLine - 1
     end,
@@ -912,20 +670,10 @@ detailsFramework.ChartFrameMixin = {
         self.dataPoint_OnLeavePayload = {...}
     end,
 
-    ---get the data point on enter and on leave function
-    ---@param self df_chart
-    ---@return function onEnterFunc
-    ---@return any[] onEnterPayload
-    ---@return function onLeaveFunc
-    ---@return any[] onLeavePayload
     GetOnEnterLeaveFunctions = function(self)
         return self.dataPoint_OnEnterFunc, self.dataPoint_OnEnterPayload, self.dataPoint_OnLeaveFunc, self.dataPoint_OnLeavePayload
     end,
 
-    ---this function will draw the chart lines
-    ---@param self df_chart
-    ---@param yPointScale number|nil
-    ---@param bUpdateLabels boolean|nil
     Plot = function(self, yPointScale, bUpdateLabels, lineId)
         lineId = lineId or 1
         self:UpdateFrameSizeCache()
@@ -1085,12 +833,6 @@ local calcLOESS = function(data, span, mainFrame, chartFrame)
     schedules.LazyExecute(lazyLOESSUpdate, payload, 999, onEndLazyExecution)
 end
 
---simple moving average
----@param data table
----@param averageSize number
----@param mainFrame df_chartmulti
----@param chartFrame df_chart
----@param bAddZeroPadding boolean?
 local calcSMA = function(data, averageSize, mainFrame, chartFrame, bAddZeroPadding)
     if (bAddZeroPadding) then
         --fill the start of the data with zeros
@@ -1176,10 +918,6 @@ local calcSMA = function(data, averageSize, mainFrame, chartFrame, bAddZeroPaddi
     schedules.LazyExecute(lazySMAUpdate, payload, 999, onEndLazyExecution)
 end
 
----create a chart frame object
----@param parent frame
----@param name string|nil
----@return df_chart
 local createChartFrame = function(parent, name)
     ---@type df_chart
     local chartFrame = CreateFrame("frame", name, parent, "BackdropTemplate")
@@ -1243,16 +981,6 @@ detailsFramework.MultiChartFrameMixin = {
         return true
     end,
 
-    ---add a new chart data and create a new chart frame if necessary to the multi chart
-    ---@param self df_chartmulti
-    ---@param data table
-    ---@param smoothingMethod string|nil
-    ---@param smoothnessLevel number|nil
-    ---@param name string|nil
-    ---@param red any
-    ---@param green number|nil
-    ---@param blue number|nil
-    ---@param alpha number|nil
     AddData = function(self, data, smoothingMethod, smoothnessLevel, name, red, green, blue, alpha)
         assert(type(data) == "table", "MultiChartFrame:AddData() usage: AddData(table)")
         local chartFrame = self:GetChart()
@@ -1271,9 +999,6 @@ detailsFramework.MultiChartFrameMixin = {
         chartFrame:SetData(data, payload)
     end,
 
-    ---internally handle next line
-    ---@param self df_chartmulti
-    ---@return df_chart
     GetChart = function(self)
         local chartFrame = self.chartFrames[self.nextChartFrame]
         if (not chartFrame) then
@@ -1287,16 +1012,10 @@ detailsFramework.MultiChartFrameMixin = {
         return chartFrame
     end,
 
-    ---get all charts added to the multi chart frame
-    ---@param self df_chartmulti
-    ---@return df_chart[]
     GetCharts = function(self)
         return self.chartFrames
     end,
 
-    ---get the amount of charts added to the multi chart frame
-    ---@param self df_chartmulti
-    ---@return number
     GetAmountCharts = function(self)
         return self.nextChartFrame - 1
     end,
@@ -1322,10 +1041,6 @@ detailsFramework.MultiChartFrameMixin = {
         self.xAxisDataNumber = 0
     end,
 
-    ---set the min and max values of all charts
-    ---@param self df_chartmulti
-    ---@param minValue number
-    ---@param maxValue number
     SetChartsMinMaxValues = function(self, minValue, maxValue)
         local allCharts = self:GetCharts()
         for i = 1, self:GetAmountCharts() do
@@ -1334,9 +1049,6 @@ detailsFramework.MultiChartFrameMixin = {
         end
     end,
 
-    ---set the max data size of all charts
-    ---@param self df_chartmulti
-    ---@param dataSize number
     SetMaxDataSize = function(self, dataSize)
         self.biggestDataValue = math.max(self.biggestDataValue, dataSize)
     end,
@@ -1486,8 +1198,6 @@ detailsFramework.MultiChartFrameMixin = {
                 end
             end
 
-            --get the percentage of how small this data is compared to the biggest data
-            --this percentage is then used to scale down the to fit correctly the fontStrings showing the value metrics
             local yPointScale = chartFrame.maxValue / multiChartMaxValue
             local bUpdateLabels = false
             chartFrame:Plot(yPointScale, bUpdateLabels, i)
@@ -1499,10 +1209,6 @@ detailsFramework.MultiChartFrameMixin = {
     end,
 }
 
----create a chart frame object with support to multi lines
----@param parent frame
----@param name string|nil
----@return df_chartmulti
 function detailsFramework:CreateGraphicMultiLineFrame(parent, name)
     name = name or ("DetailsMultiChartFrameID" .. math.random(1, 10000000))
 

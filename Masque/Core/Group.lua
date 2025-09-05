@@ -1,26 +1,56 @@
+--[[
+
+	This file is part of 'Masque', an add-on for World of Warcraft. For bug reports,
+	suggestions and license information, please visit https://github.com/SFX-WoW/Masque.
+
+	* File...: Core\Group.lua
+	* Author.: StormFX, JJSheets
+
+	Group API
+
+]]
+
 local MASQUE, Core = ...
 
-local error, pairs, type = error, pairs, type
+----------------------------------------
+-- Lua API
+---
 
+local error, pairs, select, type = error, pairs, select, type
 
+----------------------------------------
+-- Internal
+---
+
+-- @ Skins\Skins
 local Skins = Core.Skins
 
+-- @ Skins\Blizzard_*
 local DEFAULT_SKIN = Core.DEFAULT_SKIN
 
+-- @ Skins\Regions
 local ActionTypes, RegTypes = Core.ActionTypes, Core.RegTypes
 
-local GetColor, GetScale, NoOp = Core.GetColor, Core.GetScale, Core.NoOp
+-- @ Core\Utility
+local GetColor, GetScale = Core.GetColor, Core.GetScale
 
+-- @ Core\Core
 local GetRegion, GetType = Core.GetRegion, Core.GetType
 
+-- @ Core\Button
 local SkinButton = Core.SkinButton
 
-local Callback = Core.Callback
-
+-- @ Core\Regions\*
 local SetPulse, SetTextureColor = Core.SetPulse, Core.SetTextureColor
 
+----------------------------------------
+-- Locals
+---
+
+-- Group Tables
 local Group, GMT = {}, {}
 
+-- layers with Color Options
 local C_Layers = {
 	Backdrop = true,
 	Checked = true,
@@ -33,16 +63,11 @@ local C_Layers = {
 	Shadow = true,
 }
 
-local function FireCB(self)
-	local db = self.db
+----------------------------------------
+-- Group Metatable
+---
 
-	if self.Callback then
-		Callback(self.Callback, self.Group, db.SkinID, db.Backdrop, db.Shadow, db.Gloss, db.Colors, db.Disabled)
-	elseif self.Addon then
-		Callback(self.Addon, self.Group, db.SkinID, db.Backdrop, db.Shadow, db.Gloss, db.Colors, db.Disabled)
-	end
-end
-
+-- Adds or reassigns a button to the group.
 function GMT:AddButton(Button, Regions, Type, Strict)
 	local oType, bType = GetType(Button, Type)
 
@@ -113,6 +138,7 @@ function GMT:AddButton(Button, Regions, Type, Strict)
 	end
 end
 
+-- Deletes the group and applies the default skin to its buttons.
 function GMT:Delete()
 	local Subs = self.SubList
 
@@ -136,6 +162,7 @@ function GMT:Delete()
 	Core.Groups[self.ID] = nil
 end
 
+-- Returns a layer's current color.
 function GMT:GetColor(Layer)
 	if Layer then
 		local Skin = Skins[self.db.SkinID] or DEFAULT_SKIN
@@ -143,6 +170,7 @@ function GMT:GetColor(Layer)
 	end
 end
 
+-- Returns a button region.
 function GMT:GetLayer(Button, Layer)
 	if Button and Layer then
 		local Regions = self.Buttons[Button]
@@ -153,10 +181,46 @@ function GMT:GetLayer(Button, Layer)
 	end
 end
 
+-- Creates and returns an AceConfig-3.0 options table for the group.
 function GMT:GetOptions(Order)
 	return Core.GetOptions(self, Order)
 end
 
+-- Registers a group-specific callback.
+function GMT:RegisterCallback(func, ...)
+	if self.ID == MASQUE then return end
+
+	if type(func) ~= "function" then
+		if Core.Debug then
+			error("Bad argument to Group method 'RegisterCallback'. 'func' must be a function.", 2)
+		end
+		return
+	end
+
+	local Count = select("#", ...)
+
+	if Count > 0 then
+		local cbs = self.Callbacks
+
+		for i = 1, Count do
+			local arg = select(i, ...)
+
+			if i == 1 and type(arg) == "table" then
+				self.__arg = arg
+
+				if Count == 1 then
+					self.__func = func
+				end
+			elseif type(arg) == "string" then
+				cbs[arg] = func
+			end
+		end
+	else
+		self.__func = func
+	end
+end
+
+-- Removes a button from the group and applies the default skin.
 function GMT:RemoveButton(Button)
 	if Button then
 		local Regions = self.Buttons[Button]
@@ -170,15 +234,16 @@ function GMT:RemoveButton(Button)
 	end
 end
 
-function GMT:ReSkin(arg)
+-- Reskins the group with its current settings.
+function GMT:ReSkin(Button)
 	local db = self.db
 
 	if not db.Disabled then
-		if type(arg) == "table" then
-			local Regions = self.Buttons[arg]
+		if type(Button) == "table" then
+			local Regions = self.Buttons[Button]
 
 			if Regions then
-				SkinButton(arg, Regions, db.SkinID, db.Backdrop, db.Shadow, db.Gloss, db.Colors, db.Scale, db.Pulse)
+				SkinButton(Button, Regions, db.SkinID, db.Backdrop, db.Shadow, db.Gloss, db.Colors, db.Scale, db.Pulse)
 			end
 		else
 			local SkinID, Backdrop, Shadow = db.SkinID, db.Backdrop, db.Shadow
@@ -187,33 +252,11 @@ function GMT:ReSkin(arg)
 			for Button, Regions in pairs(self.Buttons) do
 				SkinButton(Button, Regions, SkinID, Backdrop, Shadow, Gloss, Colors, db.Scale, Pulse)
 			end
-
-			if not arg then
-				FireCB(self)
-			end
 		end
 	end
 end
 
-function GMT:SetCallback(func, arg, selfCB)
-	if self.ID == MASQUE then return end
-
-	if type(func) ~= "function" then
-		if Core.Debug then
-			error("Bad argument to Group method 'SetCallback'. 'func' must be a function.", 2)
-		end
-		return
-	elseif arg and type(arg) ~= "table" then
-		if Core.Debug then
-			error("Bad argument to Group method 'SetCallback'. 'arg' must be a table or nil.", 2)
-		end
-		return
-	end
-
-	Callback:Register(self.ID, func, arg or false)
-	self.Callback = (selfCB and self) or self.ID
-end
-
+-- Renames the group.
 function GMT:SetName(Name)
 	if not self.StaticID then
 		return
@@ -228,6 +271,12 @@ function GMT:SetName(Name)
 	Core:UpdateSkinOptions(self)
 end
 
+----------------------------------------
+-- Internal Methods
+---
+
+-- Disables the group.
+-- * This methods is intended for internal use only.
 function GMT:__Disable(Silent)
 	self.db.Disabled = true
 	self.db.Scale = 1
@@ -238,7 +287,7 @@ function GMT:__Disable(Silent)
 	end
 
 	if not Silent then
-		FireCB(self)
+		self:__FireCB("Disabled", true)
 	end
 
 	local Subs = self.SubList
@@ -250,9 +299,12 @@ function GMT:__Disable(Silent)
 	end
 end
 
+-- Enables the group.
+-- * This methods is intended for internal use only.
 function GMT:__Enable()
 	self.db.Disabled = false
 	self:ReSkin()
+	self:__FireCB("Disabled", false)
 
 	local Subs = self.SubList
 
@@ -263,6 +315,23 @@ function GMT:__Enable()
 	end
 end
 
+-- Fires the callback.
+-- * This methods is intended for internal use only.
+function GMT:__FireCB(Option, Value)
+	local arg = self.__arg
+	local func = self.Callbacks[Option] or self.__func
+
+	if func then
+		if arg then
+			func(arg, self, Option, Value)
+		else
+			func(self, Option, Value)
+		end
+	end
+end
+
+-- Resets the group's skin settings.
+-- * This methods is intended for internal use only.
 function GMT:__Reset()
 	self.db.Backdrop = false
 	self.db.Shadow = false
@@ -276,6 +345,7 @@ function GMT:__Reset()
 	end
 
 	self:ReSkin()
+	self:__FireCB("Reset", true)
 
 	local Subs = self.SubList
 
@@ -286,6 +356,8 @@ function GMT:__Reset()
 	end
 end
 
+-- Validates and sets a skin option.
+-- * This methods is intended for internal use only.
 function GMT:__Set(Option, Value)
 	if not Option then return end
 
@@ -332,6 +404,8 @@ function GMT:__Set(Option, Value)
 		return
 	end
 
+	self:__FireCB(Option, Value)
+
 	local Subs = self.SubList
 
 	if Subs then
@@ -341,6 +415,8 @@ function GMT:__Set(Option, Value)
 	end
 end
 
+-- Sets the specified layer color.
+-- * This methods is intended for internal use only.
 function GMT:__SetColor(Layer, r, g, b, a)
 	if not Layer then return end
 
@@ -348,6 +424,7 @@ function GMT:__SetColor(Layer, r, g, b, a)
 	local Skin = Skins[db.SkinID] or DEFAULT_SKIN
 	local sr, sg, sb, sa = GetColor(Skin[Layer].Color)
 
+	-- Prevent saving the skin's default color.
 	if r and ((r ~= sr) or (g ~= sg) or (b ~= sb) or (a ~= sa)) then
 		db.Colors[Layer] = {r, g, b, a}
 	else
@@ -375,12 +452,15 @@ function GMT:__SetColor(Layer, r, g, b, a)
 	end
 end
 
+-- Updates the group on creation or profile activity.
+-- * This methods is intended for internal use only.
 function GMT:__Update(IsNew)
 	local db_Groups = Core.db.profile.Groups
 	local db = db_Groups[self.ID]
 
 	if db == self.db then return end
 
+	-- Update the DB the first time a StaticID is used.
 	if self.StaticID and not db.Upgraded then
 		local o_id = Core.GetID(self.Addon, self.Group)
 		local o_db = db_Groups[o_id]
@@ -396,13 +476,14 @@ function GMT:__Update(IsNew)
 
 	self.db = db
 
+	-- Inheritance
 	if self.Parent then
 		local p_db = self.Parent.db
 
 		if db.Inherit then
 			local Options = {"SkinID", "Backdrop", "Shadow", "Gloss", "Pulse", "Scale", "UseScale"}
 
-			for i, v in ipairs(Options) do
+			for _, v in ipairs(Options) do
 				db[v] = p_db[v]
 			end
 
@@ -436,6 +517,7 @@ function GMT:__Update(IsNew)
 	end
 
 	if IsNew then
+		-- Queue the group if PLAYER_LOGIN hasn't fired and the skin hasn't loaded.
 		if Core.Queue and not self.Queued and not Skins[db.SkinID] then
 			Core.Queue(self)
 		end
@@ -460,35 +542,25 @@ function GMT:__Update(IsNew)
 	end
 end
 
-GMT.Disable = NoOp
-GMT.Enable = NoOp
-GMT.SetColor = NoOp
+----------------------------------------
+-- Deprecated
+---
+
+-- Temporary function to catch add-ons using deprecated API.
+function GMT:SetCallback()
+	if self.ID == MASQUE then return end
+
+	local Warn = Core.db.profile.CB_Warn
+	local Addon = self.Addon
+
+	if Addon and Warn[Addon] then
+		-- print("|cffff8800Masque Warning:|r", Addon, "called the deprecated API method, |cff000099'SetCallback'|r.  Please notify the author or post in the relevant issue on the Masque project page.")--lnui
+		Warn[Addon] = false
+	end
+end
+
+----------------------------------------
+-- Core
+---
 
 Core.Group_MT = {__index = GMT}
-
-function GMT:ReSkinWithSub()
-    self:ReSkin(true)
-    local Subs = self.SubList
-    if Subs then
-        for _, Sub in pairs(Subs) do
-            Sub:ReSkinWithSub()
-        end
-    end
-end
-
--- 切换但是不修改状态
-function GMT:ToggleWithoutSave(enable)
-    if enable then
-        self:ReSkin(true)
-    else
-        for Button in pairs(self.Buttons) do
-            SkinButton(Button, self.Buttons[Button], "Classic")
-        end
-    end
-    local Subs = self.SubList
-    if Subs then
-        for _, Sub in pairs(Subs) do
-            Sub:ToggleWithoutSave(enable)
-        end
-    end
-end

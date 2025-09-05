@@ -1290,25 +1290,7 @@ local DeathLogBlackList = {
 local CLEUParser, CLEU
 
 function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13,val14)
-	--[[
-		val1	spellID
-		val2	_
-		val3	_
-		val4	amount
-		val5	overkill
-		val6	school
-		val7	resisted
-		val8	blocked
-		val9	absorbed
-		val10	critical
-		val11	glancing
-		val12	crushing
-		val13	isOffHand
-		val14	missType
-			--Note, missType param added by myself for tracking function
-	]]
 
-	--------------> Add damage
 	local destTable = fightData_damage[destGUID]	--destTable
 	if not destTable then
 		fightData_damage_seen[destGUID] = timestamp
@@ -1463,10 +1445,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 		spellTable.hitmax = val4
 	end
 
-
-	--------------> Add death
-	--local mobID = GUIDtoID(destGUID)
-	--if not DeathLogBlackList[mobID] then
 	do
 		local destData = deathLog[destGUID]	--destData
 		if not destData then
@@ -1611,19 +1589,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 				end
 			end
 		end
-	--[[
-	elseif val1 == 186439 then	-- Shadow Mend
-		local spellTable = spellFix_SM[destGUID]
-		if spellTable then
-			local damageTaken = val4 + val5 + (val9 or 0)
-			local amount = spellTable.amount
-			if amount < damageTaken then
-				spellTable.amount = 0
-			else
-				spellTable.amount = amount - damageTaken
-			end
-		end
-	]]
 	end
 
 	if val14 then
@@ -1631,21 +1596,7 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 end
 function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7)
-	--[[
-	Note about healing:
-	amount = healing + overhealing
-	absorbed = if spell absorbed by ability (ex. DK's egg, Koragh shadow phase)
-	absorbs = if spell is absorb (ex. PW:S, HPally mastery, BloodDK mastery)
-	]]
-	--[[
-		val1	spellID
-		val2	_
-		val3	school
-		val4	amount
-		val5	overhealing
-		val6	absorbed
-		val7	critical
-	]]
+
 	if val6 < 0 then return end	--Fix 8.2 boss
 
 	--------------> Add heal
@@ -1821,20 +1772,6 @@ function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName
 		activeTable.hm = UnitHealthMax( raidunit )
 	end
 
-
-	--------------> Other
-	--[[
-	if negateHealing[destGUID] then
-		spellTable.amount = spellTable.amount - val4
-		spellTable.over = spellTable.over + val4 + val6
-		spellTable.absorbed = spellTable.absorbed - val6
-		if val7 then
-			spellTable.crit = spellTable.crit - val4 - val6
-			spellTable.critcount = spellTable.critcount - 1
-			spellTable.critover = spellTable.critover - val5
-		end
-	end
-	]]
 	if val1 == 183998 then	--Light of the Martyr: effective healing fix
 		local lotmData = spellFix_LotM[sourceGUID]
 		if not lotmData then
@@ -1868,19 +1805,6 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 			sourceGUID = module.db.reductionPowerWordBarrierCaster or sourceGUID
 		elseif spellID == 194384 then
 			reduction = reductionAtonement[sourceGUID] or 1
-			--[[
-			if ExRT.A.Inspect then
-				local db = ExRT.A.Inspect.db.inspectDB
-				for k,v in pairs(db) do
-					if v.GUID == sourceGUID then
-						if v[7] == 1 then
-							reduction = 0.97
-						end
-						break
-					end
-				end
-			end
-			]]
 		end
 
 		local destData = var_reductionCurrent[ destGUID ]
@@ -2171,13 +2095,6 @@ function module.main.SPELL_CAST_START(timestamp,event,hideCaster,sourceGUID,sour
 	end
 end
 function module.main.SPELL_ABSORBED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11)
-	--[[
-	SPELL_ABSORBED event info:
-		for SWING
-	timestamp,attackerGUID,attackerName,attackerFlags,attackerFlags2,destGUID,destName,destFlags,destFlags2,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
-		OR for SPELL
-	timestamp,attackerGUID,attackerName,attackerFlags,attackerFlags2,destGUID,destName,destFlags,destFlags2,attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
-	]]
 
 	local attackerSpellId,attackerSpellName,attackerSchool,sourceGUID,sourceName,sourceFlags,sourceFlags2,spellID,spellName,school,amount
 	if not val11 then
@@ -2301,16 +2218,6 @@ function module.main.SPELL_AURA_REMOVED_DOSE(timestamp,event,hideCaster,sourceGU
 end
 function module.main.UNIT_DIED(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2)
 	fightData.dies[#fightData.dies+1] = {destGUID,destFlags,timestamp,destFlags2,s = active_segment}
-
-	--if DeathLogBlackList[GUIDtoID(destGUID)] then	return end
-	--[[
-	Death line type:
-	1: damage
-	2: heal
-	3: death
-	4: insta kill
-	5: death simulation (fd, sor proc)
-	]]
 
 	local destData = deathLog[destGUID]
 	if not destData then
@@ -2459,12 +2366,6 @@ CLEUParser = function(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFla
 	else
 		return
 	end
-
-	-- DAMAGE_SHIELD
-	-- DAMAGE_SHIELD_MISSED
-	-- UNIT_DISSIPATES
-	-- SPELL_BUILDING_DAMAGE
-	-- SPELL_BUILDING_HEAL
 end
 if ExRT.isClassic and not ExRT.isCata then
 	CLEUParser = function(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7,val8,val9,val10,val11,val12,val13)
@@ -2664,10 +2565,7 @@ function module:ClearData(isFirstLoad)
 end
 
 function BWInterfaceFrameLoad()
-	--if InCombatLockdown() then
-	--	print(L.SetErrorInCombat)
-	--	return
-	--end
+
 	isBWInterfaceFrameLoaded = true
 
 	if not module.db.data[1] then
@@ -2805,13 +2703,7 @@ function BWInterfaceFrameLoad()
 						--local spawnEpoch = GetServerTime() - (GetServerTime() % 2^23)
 						local spawnEpochOffset = bit.band(tonumber(string.sub(spawnID, 5), 16), 0x7fffff)
 						local spawnIndex = bit.rshift(bit.band(tonumber(string.sub(spawnID, 1, 5), 16), 0xffff8), 3)
-						--local spawnTime = spawnEpoch + spawnEpochOffset
-						
-						--if spawnTime > GetServerTime() then
-						--	spawnTime = spawnTime - ((2^23) - 1)
-						--end
-						
-						--mobSpawnID2 = format("%X",spawnEpochOffset)
+
 						mobSpawnID2 = spawnEpochOffset
 						mobSpawnID3 = spawnIndex
 					end
@@ -5427,12 +5319,6 @@ function BWInterfaceFrameLoad()
 		},
 	}
 	AurasTab_Variables.TotalWidth = AurasTab_Variables.NameWidth + AurasTab_Variables.WorkWidth
-	--[[
-	0x0001 - hostile
-	0x0010 - friendly
-	0x0100 - pets & guards
-	0x1000 - by GUID
-	]]
 
 	for i=5,#AurasTab_Variables.buffsFilters do
 		for _,sID in ipairs(AurasTab_Variables.buffsFilters[i][-2]) do

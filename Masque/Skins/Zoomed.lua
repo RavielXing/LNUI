@@ -29,12 +29,13 @@ local Hidden = Core.__Hidden
 Core.AddSkin("Zoomed", {
 	Template = "Blizzard Classic",
 	-- API_VERSION = Template.API_VERSION,
-	-- Shape = Template.Shape,
+	Shape = "Square",
 
 	-- Info
-	Description = L["A square skin with zoomed icons and a semi-transparent background."],
-	-- Version = Template.Version,
 	Authors = Core.Authors,
+	Description = L["A square skin with zoomed icons and a semi-transparent background."],
+	Discord = Core.Discord,
+	-- Version = Template.Version,
 	Websites = Core.Websites,
 
 	-- Skin
@@ -60,8 +61,6 @@ Core.AddSkin("Zoomed", {
 		TexCoords = {0.07, 0.93, 0.07, 0.93},
 		-- Color = {1, 1, 1, 1},
 		BlendMode = "BLEND",
-		DrawLayer = "BACKGROUND",
-		DrawLevel = 0,
 		Width = 36,
 		Height = 36,
 		Point = "CENTER",
@@ -95,7 +94,7 @@ Core.AddSkin("Zoomed", {
 		JustifyH = "RIGHT",
 		JustifyV = "MIDDLE",
 		DrawLayer = "OVERLAY",
-		Width = 36,
+		Width = 32,
 		Height = 0,
 		Anchor = "Icon",
 		Point = "TOPRIGHT",
@@ -376,6 +375,38 @@ Core.AddSkin("Zoomed", {
 		-- SetAllPoints = nil,
 	},
 	-- Highlight = Template.Highlight,
+	-- [ AutoCastOverlay (Retail) ]
+	-- AutoCast_Frame = Template.AutoCast_Frame,
+	-- AutoCast_Shine = Template.AutoCast_Shine,
+	AutoCast_Mask = {
+		-- Atlas = "UI-HUD-ActionBar-PetAutoCast-Mask",
+		-- UseAtlasSize = false,
+		Texture = [[Interface\AddOns\Masque\Textures\Square\AutoCast-Mask]],
+		-- TexCoords = {0, 1, 0, 1},
+		Width = 34,
+		Height = 34,
+		Point = "CENTER",
+		RelPoint = "CENTER",
+		OffsetX = 0,
+		OffsetY = 0,
+		-- SetAllPoints = nil,
+	},
+	AutoCast_Corners = {
+		Atlas = "UI-HUD-ActionBar-PetAutoCast-Corners",
+		UseAtlasSize = false,
+		-- Color = {1, 1, 1, 1},
+		BlendMode = "BLEND",
+		DrawLayer = "OVERLAY",
+		DrawLevel = 1,
+		Width = 38,
+		Height = 38,
+		Point = "CENTER",
+		RelPoint = "CENTER",
+		OffsetX = 0,
+		OffsetY = 0,
+		-- SetAllPoints = true,
+	},
+	-- [ AutoCastShine (Classic) ]
 	AutoCastShine = {
 		Width = 36,
 		Height = 36,
@@ -385,9 +416,10 @@ Core.AddSkin("Zoomed", {
 		OffsetY = -0.5
 		-- SetAllPoints = nil,
 	},
+	-- [ Cooldowns ]
 	Cooldown = {
-		-- Texture = nil,
-		EdgeTexture = [[Interface\AddOns\Masque\Textures\Cooldown\Edge]],
+		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
+		EdgeTexture = [[Interface\AddOns\Masque\Textures\Square\Edge]],
 		PulseTexture = [[Interface\Cooldown\star4]],
 		Color = {0, 0, 0, 0.8},
 		Width = 36,
@@ -399,4 +431,21 @@ Core.AddSkin("Zoomed", {
 		-- SetAllPoints = nil,
 	},
 	ChargeCooldown = "Cooldown",
+	-- [ SpellAlert ]
+	SpellAlert = {
+		Width = 40,
+		Height = 40,
+		Classic = {
+			Height = 34,
+			Width = 34,
+		},
+		Modern = {
+			Height = 34,
+			Width = 34,
+		},
+		Thin = {
+			Height = 30,
+			Width = 30,
+		},
+	},
 }, true)

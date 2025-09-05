@@ -3,7 +3,7 @@ CVar:RegisterEvent("PLAYER_ENTERING_WORLD")
 CVar:SetScript("OnEvent", function()
     SetCVar("displayFreeBagSlots",0)                              --背包剩余空间    1:开启      0:关闭
     SetCVar("xpBarText",1)                                        --经验条数值显示    1:开启      0:关闭
-    SetCVar("statusText",1)                                       --显示状态数值（上载具后载具两边的血量+蓝量 数值），0：只在鼠标移到上方时显示状态数字      1：永远显示 (注：7.0开始载具蓝量不能显示，是游戏的问题)
+    -- SetCVar("statusText",1)                                       --显示状态数值（上载具后载具两边的血量+蓝量 数值），0：只在鼠标移到上方时显示状态数字      1：永远显示 (注：7.0开始载具蓝量不能显示，是游戏的问题)
     SetCVar("screenshotQuality",10)                               --截图品质(10最高) 
     SetCVar("screenshotFormat", "jpg")                             --截图格式，tga或jpg 
     -- SetCVar("weatherDensity",3)                                   --天气效果 1-3表示效果，0是关闭 

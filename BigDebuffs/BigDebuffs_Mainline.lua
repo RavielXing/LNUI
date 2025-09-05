@@ -367,7 +367,7 @@ addon.Spells = {
     [132578] = { type = BUFF_DEFENSIVE }, -- Invoke Niuzao, the Black Ox
     [353319] = { type = IMMUNITY_SPELL }, -- Peaceweaver
     [456499] = { type = IMMUNITY }, -- Absolute Serenity
-    [432180] = { type = BUFF_DEFENSIVE }, -- Dance of the Wind
+    -- [432180] = { type = BUFF_DEFENSIVE }, -- Dance of the Wind，lnui
 
     -- Paladin
 
@@ -522,7 +522,7 @@ addon.Spells = {
 
     -- Shaman
 
-    [2645] = { type = BUFF_SPEED_BOOST, nounitFrames = true, nonameplates = true }, -- Ghost Wolf
+    -- [2645] = { type = BUFF_SPEED_BOOST, nounitFrames = true, nonameplates = true }, -- Ghost Wolf，lnui
     [8178] = { type = IMMUNITY_SPELL }, -- Grounding Totem Effect (PvP Talent)
     [208997] = { type = DEBUFF_OFFENSIVE, nounitFrames = true, nonameplates = true }, -- Counterstrike Totem (PvP Talent)
     [51514] = { type = CROWD_CONTROL }, -- Hex
@@ -634,7 +634,7 @@ addon.Spells = {
     [385954] = { type = CROWD_CONTROL }, -- Shield Charge
     [147833] = { type = BUFF_DEFENSIVE }, -- Intervene
     [184364] = { type = BUFF_DEFENSIVE }, -- Enraged Regeneration
-    [386208] = { type = BUFF_DEFENSIVE }, -- Defensive Stance
+    -- [386208] = { type = BUFF_DEFENSIVE }, -- Defensive Stance，lnui
     [208086] = { type = DEBUFF_OFFENSIVE, nounitFrames = true, nonameplates = true }, -- Colossus Smash
     [213871] = { type = BUFF_DEFENSIVE }, -- Bodyguard (Prot PvP Talent)
     [227847] = { type = IMMUNITY }, -- Bladestorm

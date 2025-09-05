@@ -750,40 +750,40 @@ function UUI.Top.Create(main)
     CoreUIEnableTooltip(main.lnui, "发布地址", "点击查看老农整合包发布地址。")
     UUI.AddChangeWithColsButton(main.lnui, "发布地址", "发布")
 
-    local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
-    StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒（魔兽世界） 倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
-        button1 = DONE,
-        hasEditBox = 1,
-        OnShow = function(self)
-            local editBox = self:GetEditBox()
-            editBox:SetText("https://space.bilibili.com/559926/") --可以随便定义
-            editBox:HighlightText()
-            editBox:SetScript("OnKeyDown", function(_, key)
-            if key == "C" and IsControlKeyDown() then
-                C_Timer.After(.1, function()
-                    editBox:GetParent():Hide()
-                    UIErrorsFrame:AddMessage("|cff00ff00已复制，请在浏览器里打开|r")
-                end)
-            end
-        end)
-    end,
-        EditBoxOnEnterPressed = function(self)
-            self:GetParent():Hide()
-        end,
-        EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
-        editBoxWidth = 230,
-        timeout = 0,
-        hideOnEscape = 1,
-    }
-    main.zhinan = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
-    :SetScript("OnMouseUp", function(self)
-        StaticPopup_Show(lnuiReleaseLinkDialog)
-    end)
-    CoreUIEnableTooltip(main.zhinan, "插件指南", "点击查看老农整合包插件指南视频。")
-    UUI.AddChangeWithColsButton(main.zhinan, "插件指南", "指南")
+    -- local lnuiReleaseLinkDialog = "163UIUI_Release_Link_zhinan" --可以随便定义，发布地址功能
+    -- StaticPopupDialogs[lnuiReleaseLinkDialog] = {
+        -- text = "|cff19CCF9插件指南视频由  抖音主播：鲨鱼辣椒（魔兽世界） 倾情制作|r（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
+        -- button1 = DONE,
+        -- hasEditBox = 1,
+        -- OnShow = function(self)
+            -- local editBox = self:GetEditBox()
+            -- editBox:SetText("https://space.bilibili.com/559926/") --可以随便定义
+            -- editBox:HighlightText()
+            -- editBox:SetScript("OnKeyDown", function(_, key)
+            -- if key == "C" and IsControlKeyDown() then
+                -- C_Timer.After(.1, function()
+                    -- editBox:GetParent():Hide()
+                    -- UIErrorsFrame:AddMessage("|cff00ff00已复制，请在浏览器里打开|r")
+                -- end)
+            -- end
+        -- end)
+    -- end,
+        -- EditBoxOnEnterPressed = function(self)
+            -- self:GetParent():Hide()
+        -- end,
+        -- EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
+        -- editBoxWidth = 230,
+        -- timeout = 0,
+        -- hideOnEscape = 1,
+    -- }
+    -- main.zhinan = TplPanelButton(main,nil, UUI.PANEL_BUTTON_HEIGHT):Set3Fonts(UUI.FONT_PANEL_BUTTON)
+    -- :SetScript("OnMouseUp", function(self)
+        -- StaticPopup_Show(lnuiReleaseLinkDialog)
+    -- end)
+    -- CoreUIEnableTooltip(main.zhinan, "插件指南", "点击查看老农整合包插件指南视频。")
+    -- UUI.AddChangeWithColsButton(main.zhinan, "插件指南", "指南")
 
-    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.reload, main.zhinan, main.changelog, main.lnui);
+    CoreUIAnchor(main,"TOPRIGHT","TOPRIGHT",-28-20,-12,"RIGHT", "LEFT",-8,0, main.setting, main.collect, main.profile, main.reload, main.changelog, main.lnui);--lnui，, 指南参数main.zhinan
 end
 
 function UUI.Top.ToggleQuickSettingDropDown(self)

@@ -351,16 +351,6 @@ local function GSUB_Group(anti,groups,msg)
 	end
 end
 
---[[
-formats:
-{time:75}
-{time:1:15}
-{time:2:30,p2}	--start on phase 2, works only with bigwigs
-{time:0:30,SCC:17:2}	--start on combat log event. format "event:spellID:counter", events: SCC (SPELL_CAST_SUCCESS), SCS (SPELL_CAST_START), SAA (SPELL_AURA_APPLIED), SAR (SPELL_AURA_REMOVED)
-{time:0:30,e,customevent}	--start on MRT.F.Note_Timer(customevent) function or "/rt note starttimer customevent" 
-{time:2:30,wa:nzoth_hs1}	--run weakauras custom event MRT_NOTE_TIME_EVENT with arg1 = nzoth_hs1, arg2 = time left (event runs every second when timer has 5 seconds or lower), arg3 = note line text
-]]
-
 local function GSUB_Time(preText,t,msg,newlinesym)
 	local timeText, opts = strsplit(",", t, 2)
 

@@ -80,6 +80,16 @@ TargetFrame.icon:SetScript("OnClick", function()
 	if InCombatLockdown() then return end
 	InitiateTrade("target")
 end)
+-- 添加鼠标提示：点击交易
+TargetFrame.icon:EnableMouse(true)
+TargetFrame.icon:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	GameTooltip:SetText("点击交易")
+	GameTooltip:Show()
+end)
+TargetFrame.icon:SetScript("OnLeave", function(self)
+	GameTooltip:Hide()
+end)
 
 hooksecurefunc(TargetFrame, "Update", function(self)
 	if not UnitExists(self.unit) then return end

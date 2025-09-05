@@ -27,14 +27,15 @@ local Hidden = Core.__Hidden
 ---
 
 Core.AddSkin("Dream", {
-	Template = "Blizzard Classic",
 	-- API_VERSION = Template.API_VERSION,
-	-- Shape = Template.Shape,
+	Shape = "Square",
+	Template = "Blizzard Classic",
 
 	-- Info
-	Description = L["A square skin with trimmed icons and a semi-transparent background."],
-	-- Version = Template.Version,
 	Authors = Core.Authors,
+	Description = L["A square skin with trimmed icons and a semi-transparent background."],
+	Discord = Core.Discord,
+	-- Version = Template.Version,
 	Websites = Core.Websites,
 
 	-- Skin
@@ -60,8 +61,6 @@ Core.AddSkin("Dream", {
 		TexCoords = {0.08, 0.92, 0.08, 0.92},
 		-- Color = {1, 1, 1, 1},
 		BlendMode = "BLEND",
-		DrawLayer = "BACKGROUND",
-		DrawLevel = 0,
 		Width = 30,
 		Height = 30,
 		Point = "CENTER",
@@ -110,7 +109,7 @@ Core.AddSkin("Dream", {
 		JustifyH = "RIGHT",
 		JustifyV = "MIDDLE",
 		DrawLayer = "OVERLAY",
-		Width = 36,
+		Width = 32,
 		Height = 0,
 		Anchor = "Icon",
 		Point = "TOPRIGHT",
@@ -420,6 +419,38 @@ Core.AddSkin("Dream", {
 		-- SetAllPoints = nil,
 		-- UseColor = nil,
 	},
+	-- [ AutoCastOverlay (Retail) ]
+	-- AutoCast_Frame = Template.AutoCast_Frame,
+	-- AutoCast_Shine = Template.AutoCast_Shine,
+	AutoCast_Mask = {
+		-- Atlas = "UI-HUD-ActionBar-PetAutoCast-Mask",
+		-- UseAtlasSize = false,
+		Texture = [[Interface\AddOns\Masque\Textures\Square\AutoCast-Mask]],
+		-- TexCoords = {0, 1, 0, 1},
+		Width = 28,
+		Height = 28,
+		Point = "CENTER",
+		RelPoint = "CENTER",
+		OffsetX = 0,
+		OffsetY = 0,
+		-- SetAllPoints = nil,
+	},
+	AutoCast_Corners = {
+		Atlas = "UI-HUD-ActionBar-PetAutoCast-Corners",
+		UseAtlasSize = false,
+		-- Color = {1, 1, 1, 1},
+		BlendMode = "BLEND",
+		DrawLayer = "OVERLAY",
+		DrawLevel = 1,
+		Width = 32,
+		Height = 32,
+		Point = "CENTER",
+		RelPoint = "CENTER",
+		OffsetX = 0,
+		OffsetY = 0,
+		-- SetAllPoints = true,
+	},
+	-- [ AutoCastShine (Classic) ]
 	AutoCastShine = {
 		Width = 28,
 		Height = 28,
@@ -429,9 +460,10 @@ Core.AddSkin("Dream", {
 		OffsetY = -0.5,
 		-- SetAllPoints = nil,
 	},
+	-- [ Cooldowns ]
 	Cooldown = {
-		-- Texture = nil,
-		EdgeTexture = [[Interface\AddOns\Masque\Textures\Cooldown\Edge]],
+		Texture = [[Interface\AddOns\Masque\Textures\Square\Mask]],
+		EdgeTexture = [[Interface\AddOns\Masque\Textures\Square\Edge]],
 		PulseTexture = [[Interface\Cooldown\star4]],
 		Color = {0, 0, 0, 0.8},
 		Width = 30,
@@ -443,4 +475,21 @@ Core.AddSkin("Dream", {
 		-- SetAllPoints = nil,
 	},
 	ChargeCooldown = "Cooldown",
+	-- [ SpellAlert ]
+	SpellAlert = {
+		Width = 34,
+		Height = 34,
+		Classic = {
+			Height = 30,
+			Width = 30,
+		},
+		Modern = {
+			Height = 29,
+			Width = 29,
+		},
+		Thin = {
+			Height = 26,
+			Width = 26,
+		},
+	},
 }, true)

@@ -113,11 +113,6 @@ if (not PixelUtil) then
 	end
 end
 
----return r, g, b, a for the default backdrop color used in addons
----@return number
----@return number
----@return number
----@return number
 function DF:GetDefaultBackdropColor()
 	return 0.1215, 0.1176, 0.1294, 0.8
 end
@@ -459,40 +454,6 @@ function DF.GetSpecializationRole(...)
 	return nil
 end
 
---[=[ dump of C_EncounterJournal
-	["GetEncountersOnMap"] = function,
-	["SetPreviewMythicPlusLevel"] = function,
-	["GetLootInfoByIndex"] = function,
-	["GetSlotFilter"] = function,
-	["IsEncounterComplete"] = function,
-	["SetTab"] = function,
-	["ResetSlotFilter"] = function,
-	["OnOpen"] = function,
-	["InstanceHasLoot"] = function,
-	["GetSectionIconFlags"] = function,
-	["SetPreviewPvpTier"] = function,
-	["GetEncounterJournalLink"] = function,
-	["GetInstanceForGameMap"] = function,
-	["GetSectionInfo"] = function,
-	["GetLootInfo"] = function,
-	["GetDungeonEntrancesForMap"] = function,
-	["OnClose"] = function,
-	["SetSlotFilter"] = function,
---]=]
-
---build dummy encounter journal functions if they doesn't exists
---this is done for compatibility with classic and if in the future EJ_ functions are moved to C_
----@class EncounterJournal : table
----@field EJ_GetInstanceForMap fun(mapId: number)
----@field EJ_GetInstanceInfo fun(journalInstanceID: number)
----@field EJ_SelectInstance fun(journalInstanceID: number)
----@field EJ_GetEncounterInfoByIndex fun(index: number, journalInstanceID: number?)
----@field EJ_GetEncounterInfo fun(journalEncounterID: number)
----@field EJ_SelectEncounter fun(journalEncounterID: number)
----@field EJ_GetSectionInfo fun(sectionID: number)
----@field EJ_GetCreatureInfo fun(index: number, journalEncounterID: number?)
----@field EJ_SetDifficulty fun(difficultyID: number)
----@field EJ_GetNumLoot fun(): number
 DF.EncounterJournal = {
 	EJ_GetInstanceForMap = EJ_GetInstanceForMap or function() return nil end,
 	EJ_GetInstanceInfo = EJ_GetInstanceInfo or function() return nil end,
@@ -670,10 +631,6 @@ end
 
 DF.table = {}
 
----find a value inside a table and return the index
----@param t table
----@param value any
----@return integer|nil
 function DF.table.find(t, value)
 	for i = 1, #t do
 		if (t[i] == value) then
@@ -682,10 +639,6 @@ function DF.table.find(t, value)
 	end
 end
 
----find a value inside a sub table
----@param index number
----@param value any
----@return integer|nil
 function DF.table.findsubtable(t, index, value)
 	for i = 1, #t do
 		if (type(t[i]) == "table") then
@@ -696,11 +649,6 @@ function DF.table.findsubtable(t, index, value)
 	end
 end
 
----Loop through parent of the passed object, making a string with parentKeys separated by a dot.
----The loop continues until a parentKey is not found or if the frame has no parent (reach UIParent).
----@param self table
----@param object any
----@return string
 function DF:GetParentKeyPath(object)
 	local parentKey = object:GetParentKey()
 	if (not parentKey) then
@@ -725,11 +673,6 @@ function DF:GetParentKeyPath(object)
 	return path
 end
 
----Loop through the parent of the passed object, creating a string with parent names and parent keys separated by dots, if the object has no name.
----The loop continues until a parentName is not found or if the frame has no parent (reach UIParent).
----@param self table
----@param object any
----@return string
 function DF:GetParentNamePath(object)
 	local parent = object
 	local path = ""
@@ -763,11 +706,6 @@ function DF:GetParentNamePath(object)
 	return result
 end
 
----get a value from a table using a path, e.g. getfrompath(tbl, "a.b.c") is the same as tbl.a.b.c
----@param t table
----@param path string
----@param subOffset number?
----@return any
 function DF.table.getfrompath(t, path, subOffset)
 	if (path:match("%.") or path:match("%[")) then
 		local value
@@ -796,11 +734,6 @@ function DF.table.getfrompath(t, path, subOffset)
 	end
 end
 
----set the value of a table using a path, e.g. setfrompath(tbl, "a.b.c", 10) is the same as tbl.a.b.c = 10
----@param t table
----@param path string
----@param value any
----@return boolean?
 function DF.table.setfrompath(t, path, value)
 	if (path:match("%.") or path:match("%[")) then
 		local lastTable
@@ -2585,26 +2518,6 @@ end
 		IsColorTable = true,
 	}
 
-	---* takes in a color in one format and converts it to another specified format.
-	---* here are the parameters it accepts:
-	---* newFormat (string): The format to convert the color to. It can be one of the following: "commastring", "tablestring", "table", "tablemembers", "numbers", "hex".
-	---* r (number|string): The red component of the color or a string representing the color.
-	---* g (number|nil): The green component of the color. This is optional if r is a string.
-	---* b (number|nil): The blue component of the color. This is optional if r is a string.
-	---* a (number|nil): The alpha component of the color. This is optional and defaults to 1 if not provided.
-	---* decimalsAmount (number|nil): The number of decimal places to round the color components to. This is optional and defaults to 4 if not provided.
-	---* The function returns the color in the new format. The return type depends on the newFormat parameter. It can be a string, a table, or four separate number values (for the "numbers" format).
-	---* For the "hex" format, it returns a string representing the color in hexadecimal format.
-	---@param newFormat string
-	---@param r number|string
-	---@param g number|nil
-	---@param b number|nil
-	---@param a number|nil
-	---@param decimalsAmount number|nil
-	---@return string|table|number|nil
-	---@return number|nil
-	---@return number|nil
-	---@return number|nil
 	function DF:FormatColor(newFormat, r, g, b, a, decimalsAmount)
 		a = a or 1
 		r, g, b, a = DF:ParseColors(r, g, b, a)
@@ -2646,10 +2559,6 @@ end
 		return t
 	end
 
-	---return true if DF.alias_text_colors has the colorName as a key
-	---DF.alias_text_colors is a table where key is a color name and value is an indexed table with the r g b values
-	---@param colorName any
-	---@return unknown
 	function DF:IsHtmlColor(colorName)
 		return DF.alias_text_colors[colorName]
 	end
@@ -2688,16 +2597,6 @@ end
 		end
 	end
 
-	---get the values passed and return r g b a color values
-	---the function accept color name, tables with r g b a members, indexed tables with r g b a values, numbers, html hex color
-	---@param red any
-	---@param green any
-	---@param blue any
-	---@param alpha any
-	---@return number
-	---@return number
-	---@return number
-	---@return number
 	function DF:ParseColors(red, green, blue, alpha)
 		local firstParameter = red
 
@@ -2980,14 +2879,6 @@ function DF:IsLatinLanguage(languageId)
 	return latinLanguageIdsMap[languageId]
 end
 
----return a font name to use for the client language
----@param self table
----@param languageId string?
----@param western string?
----@param cyrillic string?
----@param china string?
----@param korean string?
----@param taiwan string?
 function DF:GetBestFontForLanguage(languageId, western, cyrillic, china, korean, taiwan)
 	if (not languageId) then
 		languageId = DF.ClientLanguage
@@ -3036,10 +2927,6 @@ end
 DF.TemplateOnEnter = templateOnEnter
 DF.TemplateOnLeave = templateOnLeave
 
----set a details framework template into a regular frame
----@param self table
----@param frame uiobject
----@param template string
 function detailsFramework:SetTemplate(frame, template)
 	template = detailsFramework:ParseTemplate("button", template)
 
@@ -3343,13 +3230,6 @@ DF.slider_templates["MODERN_SLIDER_TEMPLATE"] = {
 
 local templateTables = {DF.dropdown_templates, DF.button_templates, DF.switch_templates, DF.slider_templates, DF.font_templates}
 
----template categories: "font", "dropdown", "button", "switch", "slider"
----receives a template category and a template name or table
----if a template name has been passed, the function will iterate over all template tables to find a template with the name passed
----@param self table
----@param templateCategory templatecategory
----@param template string|table
----@return table
 function DF:ParseTemplate(templateCategory, template)
 	if (type(template) == "string") then
 		local objectType = templateCategory
@@ -3390,12 +3270,6 @@ function DF:ParseTemplate(templateCategory, template)
 	return template
 end
 
----register a new template to be used with SetTemplate calls
----@param templateCategory templatecategory
----@param templateName string
----@param template table
----@param parentName any
----@return table
 function DF:InstallTemplate(templateCategory, templateName, template, parentName)
 	local newTemplate = {}
 
@@ -3600,16 +3474,6 @@ function DF:Mixin(object, ...) --safe copy from blizz api
 	return object
 end
 
------------------------------
---animations
-
----create an animation 'hub' which is an animationGroup but with some extra functions
---tags: create, animation, hub, group, animationgroup, createanimationhub
---prompt example: create an animation group for the object 'variable name' with the start animation function doing 'what to do' and the finish animation function doing 'what to do'
----@param parent uiobject
----@param onPlay function?
----@param onFinished function?
----@return animationgroup
 function DF:CreateAnimationHub(parent, onPlay, onFinished)
 	local newAnimation = parent:CreateAnimationGroup()
 	newAnimation:SetScript("OnPlay", onPlay)
@@ -3619,29 +3483,6 @@ function DF:CreateAnimationHub(parent, onPlay, onFinished)
 	return newAnimation
 end
 
----animation descriptions:
---tags: animation, create, alpha, scale, translation, rotation, path, vertexcolor, color, animation type, animation duration, animation order, animation object, return variable
---prompt example: create a new animation of type 'alpha' for the animation group 'variable name', with an order of 'number', a duration of 'number', from alpha 'number' to alpha 'number'
----* Create a new animation for an animation hub created with CreateAnimationHub().
----* Alpha: CreateAnimation(animGroup, "Alpha", order, duration, fromAlpha, toAlpha).
----* Scale: CreateAnimation(animGroup, "Scale", order, duration, fromScaleX, fromScaleY, toScaleX, toScaleY, originPoint, x, y).
----* Translation: CreateAnimation(animGroup, "Translation", order, duration, xOffset, yOffset).
----* Rotation: CreateAnimation(animGroup, "Rotation", order, duration, degrees, originPoint, x, y).
----* Path: CreateAnimation(animGroup, "Path", order, duration, xOffset, yOffset, curveType).
----* VertexColor: CreateAnimation(animGroup, "VertexColor", order, duration, r1, g1, b1, a1, r2, g2, b2, a2).
----@param animationGroup animationgroup the animation group created with CreateAnimationHub()
----@param animationType animationtype "Alpha", "Scale", "Translation", "Rotation", "Path", "VertexColor"
----@param order number the order of the animation, the lower the number, the earlier the animation will play
----@param duration number the duration of the animation in seconds
----@param arg1 any for Alpha: fromAlpha, for Scale: fromScaleX, for Translation: xOffset, for Rotation: degrees, for Path: xOffset, for VertexColor: r1
----@param arg2 any for Alpha: toAlpha, for Scale: fromScaleY, for Translation: yOffset, for Rotation: originPoint, for Path: yOffset, for VertexColor: g1
----@param arg3 any for Scale: toScaleX, for VertexColor: blue1, for Rotation: originXOffset, for Path: curveType, for VertexColor: b1
----@param arg4 any for Scale: toScaleY, for VertexColor: a1, for Rotation: originYOffset, for VertexColor: a1
----@param arg5 any for Scale: originPoint, for VertexColor: r2
----@param arg6 any for Scale: originXOffset, for VertexColor: g2
----@param arg7 any for Scale: originYOffset, for VertexColor: b2
----@param arg8 any for VertexColor: a2
----@return animation
 function DF:CreateAnimation(animationGroup, animationType, order, duration, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
 	---@type animation
 	local anim = animationGroup:CreateAnimation(animationType)
@@ -3703,13 +3544,6 @@ function DF:CreateAnimation(animationGroup, animationType, order, duration, arg1
 	return anim
 end
 
----receives an uiobject, when its parent get hover overed, starts the fade in animation
----start the fade out animation when the mouse leaves the parent
----@param UIObject uiobject
----@param fadeInTime number
----@param fadeOutTime number
----@param fadeInAlpha number
----@param fadeOutAlpha number
 function DF:CreateFadeAnimation(UIObject, fadeInTime, fadeOutTime, fadeInAlpha, fadeOutAlpha)
 	fadeInTime = fadeInTime or 0.1
 	fadeOutTime = fadeOutTime or 0.1
@@ -3977,40 +3811,6 @@ local frameshake_SetConfig = function(parent, shakeObject, duration, amplitude, 
 	shakeObject.OriginalDuration = shakeObject.Duration
 end
 
----@class df_frameshake : table
----@field Amplitude number
----@field Frequency number
----@field Duration number
----@field FadeInTime number
----@field FadeOutTime number
----@field ScaleX number
----@field ScaleY number
----@field AbsoluteSineX boolean
----@field AbsoluteSineY boolean
----@field IsPlaying boolean
----@field TimeLeft number
----@field OriginalScaleX number
----@field OriginalScaleY number
----@field OriginalFrequency number
----@field OriginalAmplitude number
----@field OriginalDuration number
----@field PlayFrameShake fun(parent:uiobject, shakeObject:df_frameshake, scaleDirection:number?, scaleAmplitude:number?, scaleFrequency:number?, scaleDuration:number?)
----@field StopFrameShake fun(parent:uiobject, shakeObject:df_frameshake)
----@field SetFrameShakeSettings fun(parent:uiobject, shakeObject:df_frameshake, duration:number?, amplitude:number?, frequency:number?, absoluteSineX:boolean?, absoluteSineY:boolean?, scaleX:number?, scaleY:number?, fadeInTime:number?, fadeOutTime:number?)
-
----create a frame shake object
----@param parent uiobject
----@param duration number?
----@param amplitude number?
----@param frequency number?
----@param absoluteSineX boolean?
----@param absoluteSineY boolean?
----@param scaleX number?
----@param scaleY number?
----@param fadeInTime number?
----@param fadeOutTime number?
----@param anchorPoints table?
----@return df_frameshake
 function DF:CreateFrameShake(parent, duration, amplitude, frequency, absoluteSineX, absoluteSineY, scaleX, scaleY, fadeInTime, fadeOutTime, anchorPoints)
 	--create the shake table
 	local frameShake = {
@@ -4139,11 +3939,6 @@ local glow_overlay_onhide = function(self)
 	glow_overlay_stop(self)
 end
 
----create a glow overlay around a frame, return a frame and also add parent.overlay to the parent frame
----@param self table
----@param parent frame
----@param antsColor any
----@param glowColor any
 function DF:CreateGlowOverlay(parent, antsColor, glowColor)
 	local parentName = parent:GetName()
 	local frameName = parentName and (parentName .. "Glow2") or "OverlayActionGlow" .. math.random(1, 10000000)
@@ -4209,15 +4004,6 @@ local ants_set_texture_offset = function(self, leftOffset, rightOffset, topOffse
 	self:SetPoint("bottomright", rightOffset, bottomOffset)
 end
 
-
----create an "ant" animation around the frame, the name "ant" comes from the animation looking like small bright dots moving around the frame
----@param parent frame
----@param antTable df_anttable
----@param leftOffset number?
----@param rightOffset number?
----@param topOffset number?
----@param bottomOffset number?
----@return frame
 function DF:CreateAnts(parent, antTable, leftOffset, rightOffset, topOffset, bottomOffset)
 	leftOffset = leftOffset or 0
 	rightOffset = rightOffset or 0
@@ -4245,15 +4031,6 @@ function DF:CreateAnts(parent, antTable, leftOffset, rightOffset, topOffset, bot
 
 	return antsFrame
 end
-
---[=[ --test ants
-do
-	local f = DF:CreateAnts (UIParent)
-end
---]=]
-
------------------------------
---borders
 
 local default_border_color1 = .5
 local default_border_color2 = .3
@@ -4301,13 +4078,6 @@ local SetLayerVisibility = function(self, layer1Shown, layer2Shown, layer3Shown)
 	end
 end
 
----create a border using three textures for each side of the frame, each texture has a different transparency creating a smooth gradient effect
----the parent frame receives three new methods: SetBorderAlpha(a1, a2, a3), SetBorderColor(r, g, b), SetLayerVisibility(layer1Shown, layer2Shown, layer3Shown)
----@param self table
----@param parent frame
----@param alpha1 number?
----@param alpha2 number?
----@param alpha3 number?
 function DF:CreateBorder(parent, alpha1, alpha2, alpha3)
 	parent.Borders = {
 		Layer1 = {},
@@ -4406,22 +4176,6 @@ function DF:CreateBorder(parent, alpha1, alpha2, alpha3)
 		table.insert(parent.Borders.Layer3, bottomBorder3)
 	end
 end
-
---DFNamePlateBorder as copy from "NameplateFullBorderTemplate" -> DF:CreateFullBorder (name, parent)
----@class df_nameplate_border_mixin : table
----@field SetVertexColor fun(self:border_frame, r:number, g:number, b:number, a:number)
----@field GetVertexColor fun(self:border_frame):number, number, number r, g, b
----@field SetBorderSizes fun(self:border_frame, borderSize:number, borderSizeMinPixels:number, upwardExtendHeightPixels:number, upwardExtendHeightMinPixels:number)
----@field UpdateSizes fun(self:border_frame)
----@field Left texture
----@field Right texture
----@field Bottom texture
----@field Top texture
----@field Textures texture[]
----@field borderSize number
----@field borderSizeMinPixels number
----@field upwardExtendHeightPixels number
----@field upwardExtendHeightMinPixels number
 
 local DFNamePlateBorderTemplateMixin = {}
 
@@ -4915,23 +4669,11 @@ function DF:QuickDispatch(func, ...)
 	return true
 end
 
----call a function in safe mode with payload
----@param func function
----@param ... any
----@return any
 function DF:Dispatch(func, ...)
 	assert(type(func) == "function", "DetailsFramework:Dispatch(func) expect a function as parameter 1. Received: " .. type(func) .. " instead.")
 	return select(2, xpcall(func, geterrorhandler(), ...))
 end
 
---[=[
-	DF:CoreDispatch(func, context, ...)
-	safe call a function making an error window with what caused, context and traceback of the error
-	this func is only used inside the framework for sensitive calls where the func must run without errors
-	@func = the function which will be called
-	@context = what made the function be called
-	... parameters to pass in the function call
---]=]
 function DF:CoreDispatch(context, func, ...)
 	if (type(func) ~= "function") then
 		local stack = debugstack(2)
@@ -4940,12 +4682,6 @@ function DF:CoreDispatch(context, func, ...)
 	end
 
 	local okay, result1, result2, result3, result4 = xpcall(func, geterrorhandler(), ...)
-
-	--if (not okay) then --when using pcall
-		--local stack = debugstack(2)
-		--local errortext = "D!Framework (" .. context .. ") error: " .. result1 .. "\n====================\n" .. stack .. "\n====================\n"
-		--error(errortext)
-	--end
 
 	return result1, result2, result3, result4
 end
@@ -5089,9 +4825,6 @@ function DF:GetCharacterRaceList()
 	return DF.RaceCache
 end
 
---get a list of talents for the current spec the player is using
---if onlySelected return an index table with only the talents the character has selected
---if onlySelectedHash return a hash table with [spelID] = true
 function DF:GetCharacterTalents(bOnlySelected, bOnlySelectedHash)
 	local talentList = {}
 	local version, build, date, tocversion = GetBuildInfo()
@@ -5613,14 +5346,6 @@ end
 function DF:GetWorldDeltaSeconds()
 	return deltaTimeFrame.deltaTime
 end
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---build the global script channel for scripts communication
---send and retrieve data sent by othe users in scripts
---Usage:
---DetailsFramework:RegisterScriptComm (ID, function(sourcePlayerName, ...) end)
---DetailsFramework:SendScriptComm (ID, ...)
-
 	local aceComm = LibStub:GetLibrary ("AceComm-3.0", true)
 	local LibAceSerializer = LibStub:GetLibrary ("AceSerializer-3.0", true)
 	local LibDeflate = LibStub:GetLibrary ("LibDeflate", true)
@@ -5799,34 +5524,6 @@ do
 			return #self.notUse + #self.inUse, #self.notUse, #self.inUse
 		end
 
-	---@class df_pool : table
-	---@field objectsCreated number --amount of objects created
-	---@field inUse table[] --objects in use
-	---@field notUse table[] --objects not in use
-	---@field payload table --payload to be sent to the newObjectFunc
-	---@field sortFunc fun(a:table, b:table):boolean --sort function
-	---@field onRelease fun(object:table) --function to be called when an object is released
-	---@field onReset fun(object:table) --function to be called when the pool is reset
-	---@field onAcquire fun(object:table) --function to be called when an object is acquired
-	---@field newObjectFunc fun(self:df_pool, ...):table --function to create a new object, it passes the pool and the payload
-	---@field PoolConstructor fun(self:df_pool, func:fun(object:table), ...:any) --constructor, in case to use an existing object to behave like a pool
-	---@field Get fun(self:df_pool):table --return an object from the pool
-	---@field Acquire fun(self:df_pool):table --alias for :Get()
-	---@field GetAllInUse fun(self:df_pool):table[] --return all objects in use
-	---@field Release fun(self:df_pool, object:table) --release a single object
-	---@field Reset fun(self:df_pool) --release all objects and calls OnReset function if any
-	---@field ReleaseAll fun(self:df_pool) --alias for :Reset()
-	---@field Hide fun(self:df_pool) --hide all objects in use by calling object:Hide()
-	---@field Show fun(self:df_pool) --show all objects in use by calling object:Show()
-	---@field GetAmount fun(self:df_pool):number, number, number --return the amount of objects in the pool in use + not in use, not in use, in use
-	---@field SetOnRelease fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is released
-	---@field SetCallbackOnRelease fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is released
-	---@field SetOnReset fun(self:df_pool, func:fun(object:table)) --set a function to be called when the pool is reset
-	---@field SetCallbackOnReleaseAll fun(self:df_pool, func:fun(object:table)) --alias for :SetOnReset()
-	---@field SetOnAcquire fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is acquired
-	---@field SetCallbackOnGet fun(self:df_pool, func:fun(object:table)) --alias for :SetOnAcquire()
-	---@field RunForInUse fun(self:df_pool, func:fun(object:table)) --run a function for each object in use
-	---@field Sort fun(self:df_pool, func:function?) --sort the objects in use
     local poolMixin = {
 		Get = get,
 		GetAllInUse = get_all_inuse,
@@ -5939,15 +5636,6 @@ function DF:RegisterEncounterTimeBar(func, ...)
 	table.insert(DETAILSFRAMEWORK_TIMEBARCALLBACKS, {callback = func, payload = {...}})
 end
 
---DF:RegisterEncounterTimeBar(function(...) DETAILSFRAMEWORK_TIMEBARCACHE[#DETAILSFRAMEWORK_TIMEBARCACHE+1] = {...} end)
-
---[=[
-bigwigs
-table: 0000019DA5382410 BigWigs_StartBar table: 0000019EF3E5B910 441362 Volatile Concoction: Jieon* 8 136227 false nil
-table: 0000019DA5382410 BigWigs_StartBar table: 0000019EF3E5B910 443274 Swirls (30) 7.5 538040 false nil
-]=]
-
---unregister time bar
 function DF:UnregisterEncounterTimeBar(func)
 	if (DETAILSFRAMEWORK_TIMEBARCALLBACKS) then
 		for i = #DETAILSFRAMEWORK_TIMEBARCALLBACKS, 1, -1 do

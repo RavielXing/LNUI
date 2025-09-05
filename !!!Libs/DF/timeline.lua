@@ -12,55 +12,6 @@ local CreateFrame = CreateFrame
 
 local PixelUtil = PixelUtil or DFPixelUtil
 
----@alias timelinecomponenttype
----| "line"
----| "block"
----| "length"
----| "header"
----| "timeline"
----| "body"
-
----@class df_timeline_options : table
----@field width number
----@field height number
----@field can_resize boolean
----@field line_height number
----@field line_padding number
----@field show_elapsed_timeline boolean
----@field elapsed_timeline_height number
----@field header_width number
----@field header_detached boolean if true the frameCanvas will have .headerFrame
----@field pixels_per_second number
----@field scale_min number
----@field scale_max number
----@field zoom_out_zero boolean if true, when the scale is reduced by mouse wheel, it will be set to 0
----@field use_perpixel_buttons boolean
----@field backdrop backdrop
----@field backdrop_color number[]
----@field backdrop_color_highlight number[]
----@field backdrop_border_color number[]
----@field slider_backdrop backdrop
----@field slider_backdrop_color number[]
----@field slider_backdrop_border_color number[]
----@field title_template string "ORANGE_FONT_TEMPLATE"
----@field text_tempate string "OPTIONS_FONT_TEMPLATE"
----@field on_enter fun(self:df_timeline_line) --line
----@field on_leave fun(self:df_timeline_line) --line
----@field on_create_line fun(self:df_timeline_line) --line
----@field on_refresh_line fun(self:df_timeline_line) --line
----@field block_on_enter fun(self:button)
----@field block_on_leave fun(self:button)
----@field block_on_click fun(self:button)
----@field block_on_create fun(self:df_timeline_line_block)
----@field block_on_set_data fun(self:button, data:table)
----@field block_on_create_auralength fun(self:df_timeline_line_block)
----@field block_on_create_blocklength fun(self:df_timeline_line_block)
----@field block_on_enter_auralength fun(self:df_timeline_line_block)
----@field block_on_leave_auralength fun(self:df_timeline_line_block)
----@field block_on_click_auralength fun(self:df_timeline_line_block, button:string)
----@field block_on_enter_blocklength fun(self:df_timeline_line_block)
----@field block_on_leave_blocklength fun(self:df_timeline_line_block)
----@field block_on_click_blocklength fun(self:df_timeline_line_block, button:string)
 local timeline_options = {
 	width = 400,
 	height = 700,
@@ -102,83 +53,8 @@ local timeline_options = {
 	on_leave = function(self)
 		self:SetBackdropColor(unpack(self.backdrop_color))
 	end,
-
---	block_on_enter = function(self)
---	end,
---	block_on_leave = function(self)
---	end,
---	block_on_click = function(self)
---	end,
---	block_on_set_data = function(self, data)
---	end,
---	block_on_enter_auralength = function()
---	end,
---	block_on_leave_auralength = function()
---	end,
 }
 
----@class df_timeline_block_data : table
----@field [1] number timeInSeconds
----@field [2] number length
----@field [3] boolean? isAura
----@field [4] number? auraDuration
----@field [5] number? blockSpellId
----@field payload any
----@field customIcon any
----@field customName any
----@field isIconRow boolean?
----@field showRightIcon boolean?
----@field blockLengthHeight number? --need to remove
----@field blockLengthYOffset number? --need to remove
----@field auraLengthColor any
----@field auraLengthTexture any
----@field auraHeight number?
----@field auraYOffset number?
-
----@class df_timeline_linedata : table
----@field spellId number
----@field icon any
----@field coords number[]?
----@field text string?
----@field timeline df_timeline_block_data[]
----@field lineHeight number?
----@field disabled boolean?
----@field type string|number? helper to identify the line, defined by user
-
----@class df_timeline_scrolldata : table
----@field length number
----@field defaultColor number[]
----@field useIconOnBlocks boolean
----@field lines df_timeline_linedata[]
-
----@class df_timeline_line_blockinfo : table
----@field time number
----@field duration number
----@field spellId number
----@field payload any
----@field customIcon any
----@field customName any
-
----@class df_timeline_line_block : button
----@field type timelinecomponenttype
----@field icon texture
----@field text fontstring
----@field background texture
----@field blockLength df_timeline_line_blocklength
----@field info df_timeline_line_blockinfo
----@field blockData df_timeline_block_data
----@field timeline df_timeline
----@field backgroundBorder border_frame
-
----@class df_timeline_line_blocklength : button
----@field type timelinecomponenttype
----@field isMoving boolean
----@field Texture texture
----@field RightIcon texture
----@field block df_timeline_line_block
----@field timeline df_timeline
-
----@param auraLengthFrame df_timeline_line_blocklength
 local registerForDrag = function(auraLengthFrame)
 	auraLengthFrame:SetMovable(true)
 	auraLengthFrame:SetScript("OnMouseDown", function()
@@ -210,17 +86,6 @@ local registerForDrag = function(auraLengthFrame)
 	end)
 end
 
----@class df_timeline_line_mixin : frame
----@field lineHeader frame
----@field blocks df_timeline_line_block[]
----@field CreateBlock fun(self:df_timeline_line, index:number):df_timeline_line_block
----@field GetBlock fun(self:df_timeline_line, index:number):df_timeline_line_block
----@field SetBlocksFromData fun(self:df_timeline_line)
----@field GetAllBlocks fun(self:df_timeline_line):df_timeline_line_block[]
----@field CreateBlockLength fun(block:df_timeline_line_block):df_timeline_line_blocklength
----@field OnEnterBlockLength fun(self:df_timeline_line_block)
----@field OnLeaveBlockLength fun(self:df_timeline_line_block)
----@field Reset fun(self:df_timeline_line)
 detailsFramework.TimeLine_LineMixin = {
 	GetAllBlocks = function(self)
 		return self.blocks
@@ -583,87 +448,6 @@ detailsFramework.TimeLine_LineMixin = {
 		self.lineHeader:Hide()
 	end,
 }
-
----@class df_timeline_header_body : frame
----@field Buttons button[]
----@field originalHeight number
----@field Lines frame[]
-
----@class df_timeline_header : scrollframe
----@field type timelinecomponenttype
----@field body frame
----@field headerBody df_timeline_header_body
----@field verticalSlider slider
-
----@class df_timeline_body : frame
----@field type timelinecomponenttype
----@field Buttons button[]
----@field originalHeight number
----@field effectiveWidth number
-
----@class df_timeline_line : button, df_timeline_line_mixin
----@field type timelinecomponenttype
----@field index number
----@field spellId number
----@field icon df_image
----@field text df_label
----@field dataIndex number
----@field backdrop_color table
----@field backdrop_color_highlight table
----@field enabled boolean
----@field lineData df_timeline_linedata
-
----@class df_timeline : scrollframe, df_timeline_mixin, df_optionsmixin, df_framelayout, df_lineindicator
----@field type timelinecomponenttype
----@field body df_timeline_body
----@field onClickCallback fun(...)
----@field onClickCallbackFunc fun(...)
----@field onClickCallbackArgs any[]
----@field headerFrame df_timeline_header headerFrame only exists if the options.header_detached is true
----@field headerBody frame headerBody only exists if the options.header_detached is true
----@field resizeButton button
----@field elapsedTimeFrame df_elapsedtime
----@field horizontalSlider slider
----@field scaleSlider slider
----@field verticalSlider slider
----@field oldScale number
----@field currentScale number
----@field oldMinWidth number
----@field oldMaxWidth number
----@field scrolledWidth number
----@field data df_timeline_scrolldata
----@field lines df_timeline_line[]
----@field options df_timeline_options
----@field pixelPerSecond number
----@field totalLength number
----@field defaultColor table
----@field headerWidth number
----@field delayButtonRefreshTimer timer
-
----@class df_timeline_mixin : table
----@field GetLine fun(self:df_timeline, index:number):df_timeline_line
----@field GetAllLines fun(self:df_timeline):df_timeline_line[]
----@field GetBlockUnderMouse fun(self:df_timeline):df_timeline_line_block?
----@field GetBlockOrLengthUnderMouse fun(self:df_timeline):df_timeline_line_block|df_timeline_line_blocklength?
----@field GetLineUnderMouse fun(self:df_timeline):df_timeline_line?
----@field GetTimeUnderMouse fun(self:df_timeline):number
----@field GetBodyWidthUnderMouse fun(self:df_timeline):number
----@field GetBlocksAtTime fun(self:df_timeline, time:number?):df_timeline_line_block[]
----@field GetHorizontalScrolledWidth fun(self:df_timeline):number
----@field GetEffectivePixelPerSecond fun(self:df_timeline):number
----@field SetData fun(self:df_timeline, data:table)
----@field GetData fun(self:df_timeline):table
----@field RefreshTimeLine fun(self:df_timeline, bDelayButtonRefresh:boolean?, bFromScale:boolean?)
----@field RefreshResize fun(self:df_timeline)
----@field RefreshPerPixelButtons fun(self:df_timeline)
----@field ResetAllLines fun(self:df_timeline)
----@field SetCanResize fun(self:df_timeline, canResize:boolean)
----@field OnSizeChanged fun(self:df_timeline)
----@field SetOnClickCallback fun(self:df_timeline, callback:fun(), ...:any)
----@field UpdateOnClickCallback fun(self:df_timeline, button:button?)
----@field HideVerticalScroll fun(self:df_timeline)
----@field SetScale fun(self:df_timeline, scale:number)
----@field GetScale fun(self:df_timeline):number
 
 detailsFramework.TimeLineMixin = {
 	GetHorizontalScrolledWidth = function(self)
@@ -1186,17 +970,6 @@ local timelineHeader = {
 
 local onScaleChange_RefreshTimer = nil
 
-
----@class df_timeline_body : frame, df_lineindicator
-
-
----creates a scrollable panel with vertical, horizontal and scale sliders to show a timeline
----also creates a frame for the elapsed timeline at the top, it shows the time in seconds
----@param parent frame
----@param name string
----@param timelineOptions df_timeline_options
----@param elapsedtimeOptions df_elapsedtime_options
----@return df_timeline, frame
 function detailsFramework:CreateTimeLineFrame(parent, name, timelineOptions, elapsedtimeOptions)
 	local width = timelineOptions and timelineOptions.width or timeline_options.width
 	local height = timelineOptions and timelineOptions.height or timeline_options.height

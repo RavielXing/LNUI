@@ -438,10 +438,6 @@ local HekiliSpecMixin = {
         CommitKey( key )
     end,
 
-    -- Phases are for more durable variables that should be recalculated over the course of recommendations.
-    -- The start/finish conditions are calculated on reset and that state is persistent between sets of recommendations.
-    -- Within a set of recommendations, the phase conditions are recalculated when the clock advances and/or when ability handlers are fired.
-    -- Notably, finish is only fired if we are currently in the phase.
     RegisterPhase = function( self, key, start, finish, ... )
         if start then start = setfenv( start, state ) end
         if finish then finish = setfenv( finish, state ) end
@@ -482,10 +478,6 @@ local HekiliSpecMixin = {
                     if phase.real[ d ] and phase.deactivate() then
                         phase.real[ d ] = false
                     end
-
-                    --[[ if phase.real[ d ] ~= original then
-                        if d == "Primary" then Hekili:Print( format( "Phase change for %s [ %s ] (from %s to %s).", key, d, tostring( original ), tostring( phase.real[ d ] ) ) ) end
-                    end ]]
 
                     phase.virtual[ d ] = phase.real[ d ]
 
@@ -634,10 +626,6 @@ local HekiliSpecMixin = {
         -- Hekili:Print( "|cFFFF0000[Hekili]|r Invalid input passed to RegisterGear." )
     end,
 
-
-    -- Check for the set bonus based on hidden aura instead of counting the number of equipped items.
-    -- This may be useful for tier set items that are crafted so their item ID doesn't match.
-    -- The alternative is *probably* to treat sets based on bonusIDs.
     RegisterSetBonus = function( self, key, spellID )
         self.setBonuses[ key ] = spellID
         CommitKey( key )
@@ -3693,35 +3681,6 @@ do
     } )
 end
 
-
--- 8.3 Corrupted On-Use
-
--- DNI, because potentially you have no enemies w/ Corruption w/in range.
---[[
-    all:RegisterAbility( "corrupted_gladiators_breach", {
-        cast = 0,
-        cooldown = 120,
-        gcd = "off",
-
-        item = 174276,
-        toggle = "defensives",
-
-        handler = function ()
-            applyBuff( "void_jaunt" )
-            -- +Debuff?
-        end,
-
-        auras = {
-            void_jaunt = {
-                id = 314517,
-                duration = 6,
-                max_stack = 1,
-            }
-        }
-} )
-]]
-
-
 all:RegisterAbility( "corrupted_gladiators_spite", {
     cast = 0,
     cooldown = 60,
@@ -3952,22 +3911,6 @@ local function addItemSettings( key, itemID, options )
 
     options = options or {}
 
-    --[[ options.icon = {
-        type = "description",
-        name = function () return select( 2, GetItemInfo( itemID ) ) or format( "[%d]", itemID )  end,
-        order = 1,
-        image = function ()
-            local tex = select( 10, GetItemInfo( itemID ) )
-            if tex then
-                return tex, 50, 50
-            end
-            return nil
-        end,
-        imageCoords = { 0.1, 0.9, 0.1, 0.9 },
-        width = "full",
-        fontSize = "large"
-    } ]]
-
     options.disabled = {
         type = "toggle",
         name = function () return format( "禁用%s通过|cff00ccff[使用道具]使用|r", select( 2, GetItemInfo( itemID ) ) or ( "[" .. itemID .. "]" ) ) end,
@@ -4011,17 +3954,6 @@ local function addItemSettings( key, itemID, options )
     }
 
 end
-
-
---[[ local function addUsableItem( key, id )
-    class.items = class.items or {}
-    class.items[ key ] = id
-
-    addGearSet( key, id )
-    addItemSettings( key, id )
-end
-ns.addUsableItem = addUsableItem ]]
-
 
 function Hekili:GetAbilityInfo( index )
 

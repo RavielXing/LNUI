@@ -650,6 +650,14 @@ local hp = function(unitFrame)
 	else
 		unitFrame.hp:Hide()
 	end
+	--破晨号尾王血量
+	if unitFrame.abs then
+		if not C_ChallengeMode.IsChallengeModeActive() then return end--不在大秘境中直接退出
+		local guid = UnitGUID(unitFrame.unit)
+		local _, _, _, _, _, id = strsplit("-", guid or "") 
+		if id ~= "213937" then return end--不是破晨号尾王退出
+		unitFrame.abs:SetText(ns.value(CurHealth - MaxHealth * 0.6,PlateColorDB.hpUnits))
+	end
 end
 hooksecurefunc("CompactUnitFrame_UpdateMaxHealth", hp)
 hooksecurefunc("CompactUnitFrame_UpdateHealth", hp)

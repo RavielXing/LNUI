@@ -13,34 +13,27 @@
 local MASQUE, Core = ...
 
 ----------------------------------------
--- Libraries
----
-
-local ACD = LibStub("AceConfigDialog-3.0")
-
-----------------------------------------
 -- WoW API
 ---
 
-local InterfaceOptionsFrame_OpenToCategory = InterfaceOptionsFrame_OpenToCategory
-local InterfaceOptionsFrame_Show = InterfaceOptionsFrame_Show
+local InCombatLockdown = InCombatLockdown
 
 ----------------------------------------
--- Internal
+-- Libraries
 ---
 
--- @ Masque
-local WOW_RETAIL = Core.WOW_RETAIL
+local LIB_ACD = LibStub("AceConfigDialog-3.0")
+local LIB_ACR = LibStub("AceConfigRegistry-3.0")
 
 ----------------------------------------
 -- Locals
 ---
 
--- Necessary for consistency across clients.
+-- Empty lines need a space.
 local CRLF = "\n "
 
--- Loader Frame
-local OPT_FRAME
+-- Options Loader Frame
+local OPT_LDR_FRAME
 
 ----------------------------------------
 -- Setup
@@ -85,13 +78,13 @@ function Setup.Core(self)
 
 	self.Options = Options
 
-	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable(MASQUE, self.Options)
+	LIB_ACR:RegisterOptionsTable(MASQUE, self.Options)
 
 	local Path = "Core"
-	self:AddOptionsPanel(Path, ACD:AddToBlizOptions(MASQUE, MASQUE, nil, Path))
+	self:AddOptionsPanel(Path, LIB_ACD:AddToBlizOptions(MASQUE, MASQUE, nil, Path))
 
-	OPT_FRAME = CreateFrame("Frame", "MSQ_OPT_FRAME", SettingsPanel or InterfaceOptionsFrame)
-	OPT_FRAME:SetScript("OnShow", function() Setup("LoD") end)
+	OPT_LDR_FRAME = CreateFrame("Frame", "MSQ_LDR_FRAME", SettingsPanel)
+	OPT_LDR_FRAME:SetScript("OnShow", function() Setup("LoD") end)
 
 	-- GC
 	Setup.Core = nil
@@ -108,8 +101,8 @@ function Setup.LoD(self)
 	Setup("Profiles")
 
 	-- GC
-	if OPT_FRAME then
-		OPT_FRAME:SetScript("OnShow", nil)
+	if OPT_LDR_FRAME then
+		OPT_LDR_FRAME:SetScript("OnShow", nil)
 	end
 
 	Setup.LoD = nil
@@ -119,7 +112,11 @@ end
 -- Core
 ---
 
+Core.LIB_ACD = LIB_ACD
+Core.LIB_ACR = LIB_ACR
+
 Core.CRLF = CRLF
+
 Core.Setup = setmetatable(Setup, {
 	__call = function(self, Name, ...)
 		local func = Name and self[Name]
@@ -148,35 +145,30 @@ end
 function Core:ToggleOptions()
 	if Setup.LoD then Setup("LoD") end
 
-	local IOF_Open = InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown()
-	local ACD_Open = ACD.OpenFrames[MASQUE]
+	if InCombatLockdown() then return end
 
-	-- Toggle the stand-alone GUI if enabled.
-	if self.db.profile.StandAlone then
-		if IOF_Open then
-			InterfaceOptionsFrame_Show()
-		elseif ACD_Open then
-			ACD:Close(MASQUE)
-		else
-			ACD:Open(MASQUE)
-			ACD:SelectGroup(MASQUE, "Skins", "Global")
+	if self.db.profile.Interface.StandAlone then
+		if SettingsPanel:IsShown() then
+			HideUIPanel(GameMenuFrame)
+			HideUIPanel(SettingsPanel)
 		end
-	-- Toggle the Interface Options frame.
-	else
-		if ACD_Open then
-			ACD:Close(MASQUE)
-		elseif IOF_Open then
-			InterfaceOptionsFrame_Show()
-		else
-			if WOW_RETAIL then
-				SettingsPanel:OpenToCategory(self.OptionsPanels.Core)
-			else
-				local Frames = self.OptionsPanels.Frames
 
-				-- Call twice to make sure the IOF opens to the proper category.
-				InterfaceOptionsFrame_OpenToCategory(Frames.Core)
-				InterfaceOptionsFrame_OpenToCategory(Frames.Skins)
-			end
+		if LIB_ACD.OpenFrames[MASQUE] then
+			LIB_ACD:Close(MASQUE)
+		else
+			LIB_ACD:Open(MASQUE)
+			LIB_ACD:SelectGroup(MASQUE, "Skins", "Global")
+		end
+	else
+		if LIB_ACD.OpenFrames[MASQUE] then
+			LIB_ACD:Close(MASQUE)
+		end
+
+		if SettingsPanel:IsShown() then
+			HideUIPanel(GameMenuFrame)
+			HideUIPanel(SettingsPanel)
+		else
+			SettingsPanel:OpenToCategory(self.OptionsPanels.Core)
 		end
 	end
 end
@@ -185,12 +177,24 @@ end
 -- Utility
 ---
 
--- Hides or shows panel titles.
-function Core.GetStandAlone()
-	return not ACD.OpenFrames[MASQUE]
-end
-
 -- Returns the 'arg' of an options group.
 function Core.GetArg(Info, ...)
 	return Info.arg
+end
+
+-- Generic getter function.
+function Core.GetOption(Info)
+	local Parent, Name = Info[#Info-1], Info[#Info]
+	return Core.db.profile[Parent][Name]
+end
+
+-- Generic setter function.
+function Core.SetOption(Info, Value)
+	local Parent, Name = Info[#Info-1], Info[#Info]
+	Core.db.profile[Parent][Name] = Value
+end
+
+-- Returns stand-alone options status.
+function Core.GetStandAlone()
+	return not LIB_ACD.OpenFrames[MASQUE]
 end

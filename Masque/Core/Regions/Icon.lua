@@ -31,7 +31,7 @@ local hooksecurefunc = hooksecurefunc
 ---
 
 -- @ Core\Utility
-local GetSize, GetTexCoords, SetPoints = Core.GetSize, Core.GetTexCoords, Core.SetPoints
+local GetSize, GetTexCoords, SetSkinPoint = Core.GetSize, Core.GetTexCoords, Core.SetSkinPoint
 local GetTypeSkin = Core.GetTypeSkin
 
 -- @ Core\Regions\Mask
@@ -70,16 +70,16 @@ end
 ---
 
 -- Types of buttons to hook.
-local IconHook = {
+local Hook_Icon = {
 	Action = true,
 	Pet = true,
 }
 
--- We don't need to hook these in Retail. 
+-- We don't need to hook these in Retail.
 -- @ Core\Button Hooks
 if not Core.WOW_RETAIL then
-	IconHook.BagSlot = true
-	IconHook.Item = true
+	Hook_Icon.BagSlot = true
+	Hook_Icon.Item = true
 end
 
 -- Sets a button's empty state to empty.
@@ -107,6 +107,11 @@ Core.SetEmpty = SetEmpty
 -- Skins the 'Icon' region of a button.
 function Core.SkinIcon(Region, Button, Skin, xScale, yScale)
 	local bType = Button.__MSQ_bType
+	local Layer = "BACKGROUND"
+
+	if bType == "Item" then
+		Layer = "BORDER"
+	end
 
 	Button.__MSQ_Icon = Region
 	Region.__MSQ_Button = Button
@@ -116,9 +121,10 @@ function Core.SkinIcon(Region, Button, Skin, xScale, yScale)
 
 	Region:SetParent(Button)
 	Region:SetTexCoord(GetTexCoords(Skin.TexCoords))
-	Region:SetDrawLayer(Skin.DrawLayer or "BACKGROUND", Skin.DrawLevel or 0)
+	Region:SetDrawLayer(Layer, 0)
 	Region:SetSize(GetSize(Skin.Width, Skin.Height, xScale, yScale, Button))
-	SetPoints(Region, Button, Skin, nil, Skin.SetAllPoints)
+
+	SetSkinPoint(Region, Button, Skin, nil, Skin.SetAllPoints)
 
 	-- Mask
 	SkinMask(Region, Button, Skin, xScale, yScale)
@@ -127,15 +133,16 @@ function Core.SkinIcon(Region, Button, Skin, xScale, yScale)
 		Region.__MSQ_Button = nil
 	end
 
-	if Button.__MSQ_EmptyType then
+	if Button.__MSQ_Empty_Type then
 		-- Empty Status
 		local IsEmpty = not Region:IsShown() or Region:GetAlpha() == 0
 		SetEmpty(Button, IsEmpty)
 
 		-- Hooks
-		if IconHook[bType] and not Region.__MSQ_Hooked then
+		if Hook_Icon[bType] and not Region.__MSQ_Hooked then
 			hooksecurefunc(Region, "Hide", Hook_Hide)
 			hooksecurefunc(Region, "Show", Hook_Show)
+
 			Region.__MSQ_Hooked = true
 		end
 	end
@@ -148,7 +155,7 @@ end
 -- Sets the button's empty status.
 function Core.API:SetEmpty(Button, IsEmpty)
 	if type(Button) ~= "table" then
-		if Core.db.profile.Debug then
+		if Core.Debug then
 			error("Bad argument to API method 'SetEmpty'. 'Button' must be a button object.", 2)
 		end
 		return

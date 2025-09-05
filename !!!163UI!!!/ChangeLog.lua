@@ -8,6 +8,17 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月3日更新内容][362版]：|r
+1.SUF头像增强修复武僧启用报错|cffFF8000（感谢 KeiraMetz @ NGA）|r
+2.按钮美化(Masque)升级到11.1.7
+3.Hekili输出助手(Hekili)升级到11.2.0-1.0.1d
+4.大米路线规划(MythicDungeonTools)升级到5.5.7
+5.距离提示(RangeDisplay)升级到6.2.2
+6.游戏界面移动(BlizzMove)升级到3.7.5
+7.团长工具(MRT)升级到5215
+8.任务指示线(WaypointUI)升级到0.0.7
+9.源生血条增强(PlateColor)升级到20250901
+
 |cff19CCF9[2025年8月29日更新内容][361版]：|r
 1.老农小功能集(LNui)升级到20250828
 2.修复聊天框点击无法互动的问题
