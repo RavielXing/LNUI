@@ -564,7 +564,7 @@ local settings = {
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
                             name = L["characterFrame.socket.displayMaxSockets"],
                             key = "characterFrame.socket.displayMaxSockets",
-                            default = true,--lnui
+                            default = false,
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets"
                             end,

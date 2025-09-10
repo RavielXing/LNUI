@@ -432,6 +432,36 @@ local mt_no_trinket = {
 }
 
 local no_trinket = state.trinket.none
+--[[
+local no_trinket = setmetatable( {
+    slot = "none",
+    __id = 0,
+    __ability = "null_cooldown",
+    __usable = false,
+    __has_use_buff = false,
+    __has_use_damage = false,
+    __use_buff_duration = nil,
+    __proc = false,
+    ilvl = 0,
+
+    stacking_stat = {
+        slot = "none"
+    },
+    has_stacking_stat = {
+        slot = "none"
+    },
+
+    stat = {
+        slot = "none"
+    },
+    has_stat = {
+        slot = "none",
+    },
+
+    is = {
+        slot = "none",
+    }
+}, mt_no_trinket ) ]]
 
 setmetatable( state.trinket, {
     __index = function( t, k )
@@ -558,6 +588,37 @@ setmetatable( state.trinket.none.is, mt_trinket_is )
 setmetatable( state.trinket.t1.is, mt_trinket_is )
 setmetatable( state.trinket.t2.is, mt_trinket_is )
 setmetatable( state.trinket.main_hand.is, mt_trinket_is )
+
+
+--[[ local mt_trinket_cooldown = {
+    __index = function(t, k)
+        if k == "duration" or k == "expires" then
+            -- Refresh the ID in case we changed specs and ability is spec dependent.
+            local start, duration = GetItemCooldown( state.trinket[ t.slot ].id )
+
+            t.duration = duration or 0
+            t.expires = start and ( start + duration ) or 0
+
+            return t[k]
+
+        elseif k == "remains" then
+            return max( 0, t.expires - ( state.query_time ) )
+
+        elseif k == "up" then
+            return t.remains == 0
+
+        elseif k == "down" then
+            return t.remains > 0
+
+        end
+
+        -- return Error( "UNK: " .. k )
+
+    end
+}
+
+setmetatable( state.trinket.t1.cooldown, mt_trinket_cooldown )
+setmetatable( state.trinket.t2.cooldown, mt_trinket_cooldown ) ]]
 
 local mt_trinket_has_stacking_stat = {
     __index = function( t, k )
@@ -926,6 +987,33 @@ do
             if not quiet then debug( " - cycle aura appears to be down, so we're sticking with our current target." ) end
         end
 
+        --[[ Possible future version:
+            local debuffIsUp = cDebuff.up
+
+            cycle.expires = cDebuff.duration + state.query_time
+
+            cycle.minTTD  = max( state.settings.cycle_min, ability.min_ttd or 0, cDebuff.duration / 2 )
+            cycle.maxTTD  = ability.max_ttd
+            cycle.aura = aura
+
+            if debuffIsUp and not ability.cycle_to and state.active_dot[ aura ] >= state.cycle_enemies then
+                debug( " - we will not use the ability on a different target, as we have enough targets with %s.", cycle.aura )
+                state.ClearCycle()
+                return
+            end
+
+            if not debuffIsUp and not ability.cycle_to then
+                debug( " - we will not use the ability on a different target, as current target does not have %s.", cycle.aura )
+                state.ClearCycle()
+                return
+            end
+
+            if not debuffIsUp and ability.cycle_to and active_dot[ aura ] == 0 then
+                debug( " - we will not use the ability on a different target, as no other target has %s applied.", cycle.aura)
+                state.ClearCycle()
+                return
+            end
+        ]]
     end
 
     function state.GetCycleInfo()
@@ -1079,6 +1167,9 @@ local function removeBuff( aura )
 end
 state.removeBuff = removeBuff
 
+
+-- Apply stacks of a buff to the current game state.
+-- Wraps around applyBuff() to check for an existing buff.
 local function addStack( aura, duration, stacks, value )
     local a = class.auras[ aura ]
 
@@ -1340,7 +1431,11 @@ function state.stopChanneling( reset, action )
 
     removeBuff( "casting" )
 end
+-- See mt_state for 'isChanneling'.
 
+
+-- Spell Targets, so I don't have to convert it in APLs any more.
+-- This will also factor in target caps and TTD restrictions.
 state.spell_targets = setmetatable( {}, {
     __index = function( t, k )
         if state.active_enemies == 1 then return 1 end
@@ -1598,6 +1693,11 @@ local resourceChange = function( amount, resource, overcap )
 
     return true
 end
+
+
+-- Noteworthy hooks for gain/spend:
+-- pregain - the hook is expected to return modified values for the resource (i.e., special cost reduction or refunds).
+-- gain    - the hook can do whatever it wants, but if it changes the same resource again it will cause another forecast.
 
 local gain = function( amount, resource, overcap, noforecast )
     amount, resource, overcap = ns.callHook( "pregain", amount, resource, overcap )
@@ -1928,9 +2028,26 @@ do
             attack_haste = 1,
         mastery_value = 1,
 
+        -- ???
+        -- Information may be "real" and durable, so we want to leave it be.
+        -- active = 1,
+        -- hardcast = 1,
+        -- miss_react = 1,
+        -- ranged = 1,
+        -- wait_for_gcd = 1,
+
+        -- Spec State Expressions (probably redundant here).
         effective_combo_points = 1,
         prowling = 1,
 
+        -- Real incoming damage/healing information (handled by autoReset metatable).
+        -- incoming_damage = 1,
+        -- incoming_heal = 1,
+        -- incoming_magic = 1,
+        -- incoming_physical = 1,
+        -- time_to_pct = 1,
+
+        -- Channels.
         channel = 1,
         channel_breakable = 1,
         channel_remains = 1,
@@ -1977,6 +2094,29 @@ do
         ticks_remain = 1,
         time_to_refresh = 1,
 
+        --[[ Macro conditionals.
+        advflyable = 1,
+        canexitvehicle = 1,
+        -- channeling = 1, -- already exists.
+        -- combat = 1, -- already exists.
+        flyable = 1,
+        flying = 1,
+        -- group = 1, -- already exists.
+        indoors = 1,
+        outdoors = 1,
+        -- mounted = 1, -- already exists.
+        petbattle = 1,
+        pvpcombat = 1,
+        resting = 1,
+        bonusbar = 1,
+        cursor = 1,
+        extrabar = 1,
+        mod = 1,
+        modifier = 1,
+        overridebar = 1,
+        possessbar = 1,
+        shapeshift = 1,
+        vehicleui = 1, ]]
     }, {
         __index = function ( t, k )
             -- Make sure to get anything that should be dynamic, in case it was set (via newindex).
@@ -2002,7 +2142,11 @@ do
 
     mt_state = {
         __index = function( t, k )
-
+            -- Simple rules for a resettable table.
+            -- If the information won't change (unless explicitly set), assign the value so it's more efficient when used multiple times.
+            -- If the information will change and is time-sensitive, just return the calculated value.
+            -- If something externally will set the value and it needs to persist, do not include in the reset table.
+            -- If it's possible that something will set a value during recommendations generation, the key should also be in the reset table so it'll get wiped for each new set of recommendations.
             if class.stateExprs[ k ] then return class.stateExprs[ k ]()
 
             -- Internal processing stuff.
@@ -2140,7 +2284,16 @@ do
                     targets = targets - Hekili:GetNumTTDsAfter( maxTTD )
                 end
 
+                -- So the reason we're stuck here is that we may need "cycle_enemies" when we *aren't* cycling targets.
+                -- I.e., we would cycle Festering Strike (festering_wound) but if we've already dotted our valid adds, we'd hit Death and Decay.
+
+                -- testing: don't force minimum targets for cycling purposes, since they may objectively not exist.
+                -- if t.min_targets > 0 then targets = max( t.min_targets, targets ) end
+
+                -- cap cycle_targets if forced into single-target model.
                 if t.max_targets > 0 then targets = min( t.max_targets, targets ) end
+
+                -- if Hekili.ActiveDebug then Hekili:Debug( "cycle min:%.2f, max:%.2f, ae:%d, before:%d, after:%d, cycle_enemies:%d", minTTD or 0, maxTTD or 0, t.active_enemies, minTTD and Hekili:GetNumTTDsBefore( minTTD ) or 0, maxTTD and Hekili:GetNumTTDsAfter( maxTTD ) or 0, max( 1, targets ) ) end
 
                 return max( 1, targets )
 
@@ -2381,10 +2534,20 @@ do
                 value = app and app[ k ]
                 if value ~= nil then return value end
 
+                -- This uses the default aura duration (if available) to keep pandemic windows accurate.
+                -- local duration = aura and aura.duration or 15
+
+                -- This allows for overridden tick times on a particular application of an aura (i.e., Exsanguinate).
+                -- local tick_time = app and app.tick_time or ( aura and aura.tick_time ) or ( 3 * t.haste )
+
                 if k == "up" or k == "ticking" then return false
                 elseif k == "down" then return true
                 elseif k == "duration" then return ( aura.duration or 15 )
                 elseif k == "refreshable" then return true
+                    -- When cycling targets, we want to consider that there may be a valid other target.
+                    -- if t.isCyclingTargets( action, aura_name ) then return true end
+                    -- if app then return app.remains < 0.3 * ( aura.duration or 15 ) end
+                    -- return true
 
                 elseif k == "remains" then return 0
                     -- if app then return app.remains end
@@ -3167,10 +3330,16 @@ do
                         duration = lossDuration
                     end
 
+                    --[[
+                        Void Emissary: Voidbinding
+                        If Voidbinding has 10s remaining, and the affected spell shows 15s remaining on its cooldown, then
+                        when 10s passes, the spell CD will jump from 5s to 6.5s.
+                    ]]--
+
                     if state.debuff.voidbinding.up and modRate and modRate ~= 1 then
                         local extraTime = start + duration - state.query_time - state.debuff.voidbinding.remains
                         if extraTime > 0 then
-                            if Hekili.ActiveDebug then Hekili:Debug( "Extending '%s' remaining cooldown by %.2f because the cooldown exceeds Voidbinding's remaining time by %.2f.", ( extraTime * 0.3 ), extraTime ) end
+                            if Hekili.ActiveDebug then Hekili:Debug( "Extending '%s' remaining cooldown by %.2f because the cooldown exceeds Voidbinding's remaining time by %.2f.", ability.key, ( extraTime * 0.3 ), extraTime ) end
                             duration = duration + ( extraTime * 0.3 )
                         end
                     end
@@ -3326,6 +3495,10 @@ do
     }
     ns.metatables.mt_default_cooldown = mt_default_cooldown
 
+
+    -- Table for gathering cooldown information. Some abilities with odd behavior are getting embedded here.
+    -- Probably need a better system that I can keep in the class modules.
+    -- Needs review.
     mt_cooldowns = {
         -- The action doesn't exist in our table so check the real game state, -- and copy it so we don't have to use the API next time.
         __index = function( t, k )
@@ -3552,6 +3725,22 @@ function state:TimeToResource( t, amount )
     local queryTime = state.query_time
     local deficit = amount - t.current
 
+    --[[ Handle rune-specific logic.
+    if t.resource == "runes" then
+        local totalTime = 0
+
+        -- Check `expiry` to calculate when the required runes will regenerate.
+        for i = 1, deficit do
+            if i > #t.expiry then break end
+            local nextRune = t.expiry[ i ] or 0
+            if nextRune > queryTime then
+                totalTime = max( totalTime, nextRune - queryTime )
+            end
+        end
+        return totalTime
+    end ]]
+
+    -- Handle tick-based resources (e.g., energy, focus).
     if t.resource == "energy" or t.resource == "focus" then
         -- Round any result requiring ticks to the next tick.
         lastTick = t.last_tick
@@ -4070,6 +4259,11 @@ do
             if v == nil then return end
 
             class.knownAuraAttributes[ k ] = true
+            -- Prevent a fixed value from being entered if it is calculated by a meta function.
+            -- 20220828:  This was bugged, and fixing it might cause new bugs.  Watch carefully.
+            --[[ if t.meta and t.meta[ k ] then
+                return
+            end ]]
 
             if autoReset[ k ] then Mark( t, k ) end
             rawset( t, k, v )
@@ -4093,6 +4287,12 @@ do
         v3 = 0,
         unit = "player"
     }, mt_default_buff )
+
+
+
+
+    -- This will currently accept any key and make an honest effort to find the buff on the player.
+    -- Unfortunately, that means a buff.dog_farts.up check will actually get a return value.
 
     local buffs_warned = {}
 
@@ -4538,6 +4738,16 @@ do
             end
         end
 
+        --[[ if preclusions then
+            for i, block in ipairs( preclusions ) do
+                local script = block.script
+                if script ~= 0 then
+                    insert( entry.mustFail, script )
+                    fullPath = fullPath .. "-" .. script
+                end
+            end
+        end ]]
+
         entry.fullPath = fullPath
         insert( data, entry )
     end
@@ -4637,6 +4847,16 @@ do
                             break
                         end
                     end
+
+                    --[[ if pathState[ currPath ] then
+                        for e, excl in ipairs( entry.mustFail ) do
+                            state.scriptID = excl
+                            if scripts:CheckScript( excl ) then
+                                pathState[ currPath ] = false
+                                break
+                            end
+                        end
+                    end ]]
                 end
 
                 if pathState[ currPath ] then
@@ -4654,6 +4874,21 @@ do
 
                         local conditions = "(none)"
                         local valueString = "(none)"
+
+                        --[[    add = "Add Value",
+                                ceil
+                                x default = "Set Default Value",
+                                div = "Divide Value",
+                                floor
+                                max = "Maximum Value",
+                                min = "Minimum Value",
+                                mod = "Modulo Value",
+                                mul = "Multiply Value",
+                                pow = "Raise Value to X Power",
+                                x reset = "Reset to Default",
+                                x set = "Set Value",
+                                x setif = "Set Value If...",
+                                sub = "Subtract Value" ]]
 
                         if op == "set" or op == "setif" then
                             if passed then
@@ -6496,6 +6731,11 @@ function state:RunHandler( key, noStart )
         return
     end
 
+    --[[ if self.channeling and not ability.dual_cast then
+        self.stopChanneling( false, ability.key )
+    end ]]
+
+    -- Any ability handler is likely to modify the game state enough to force a reset later.
     if not state.resetting then state.modified = true end
 
     if ability.channeled then
@@ -6739,6 +6979,46 @@ do
             state.setCooldown( "ascendance", state.buff.ascendance.remains + 165 )
         end
 
+        --[[ Trinkets that need special handling.
+        if state.buff.stormeaters_boon.up and state.debuff.rooted.down then
+            state.applyDebuff( "player", "rooted", state.buff.stormeaters_boon.remains )
+        end
+
+        -- BUGS: Windscar Whetstone invisibly keeps trinkets on CD for 6 additional seconds.
+        local ww_cd_remains = state.action.windscar_whetstone.lastCast + 26 - state.now
+        if ww_cd_remains > 0 then
+            state.putTrinketsOnCD( ww_cd_remains )
+        end
+
+        -- TODO: Move this all to those aura generator functions.
+        if state.set_bonus.cache_of_acquired_treasures > 0 then
+            -- This required changing how buffs are tracked (that applied time is greater than the query time, which was always just expected to be true before).
+            -- If this remains problematic, use QueueAuraExpiration instead.
+            if state.buff.acquired_sword.up then
+                state.applyBuff( "acquired_axe" )
+                state.buff.acquired_axe.expires = state.buff.acquired_sword.expires + 12
+                state.buff.acquired_axe.applied = state.buff.acquired_sword.expires
+                state.applyBuff( "acquired_wand" )
+                state.buff.acquired_wand.expires = state.buff.acquired_axe.expires + 12
+                state.buff.acquired_wand.applied = state.buff.acquired_axe.expires
+            elseif state.buff.acquired_axe.up then
+                state.applyBuff( "acquired_wand" )
+                state.buff.acquired_wand.expires = state.buff.acquired_axe.expires + 12
+                state.buff.acquired_wand.applied = state.buff.acquired_axe.expires
+                state.applyBuff( "acquired_sword" )
+                state.buff.acquired_sword.expires = state.buff.acquired_wand.expires + 12
+                state.buff.acquired_sword.applied = state.buff.acquired_wand.expires
+            elseif state.buff.acquired_wand.up then
+                state.applyBuff( "acquired_sword" )
+                state.buff.acquired_sword.expires = state.buff.acquired_wand.expires + 12
+                state.buff.acquired_sword.applied = state.buff.acquired_wand.expires
+                state.applyBuff( "acquired_axe" )
+                state.buff.acquired_axe.expires = state.buff.acquired_sword.expires + 12
+                state.buff.acquired_axe.applied = state.buff.acquired_sword.expires
+            end
+        end ]]
+
+        -- Hekili:Yield( "Reset Pre-Cast Hook" )
         ns.callHook( "reset_precast" )
         -- Hekili:Yield( "Reset Pre-Casting" )
 
@@ -6772,6 +7052,10 @@ do
             end
         end
 
+        -- Okay, two paths here.
+        -- 1.  We can cast while casting (i.e., Fire Blast for Fire Mage), so we want to hand off the current cast to the event system, and then let the recommendation engine sort it out.
+        -- 2.  We cannot cast anything while casting (typical), so we want to advance the clock, complete the cast, and then generate recommendations.
+
         if casting and cast_time > 0 then
             local channeled, destGUID = state.buff.casting.v3 == 1
 
@@ -6792,23 +7076,24 @@ do
             elseif not state:IsChanneling() and channeled then
                 state:QueueEvent( casting, state.buff.casting.applied, state.buff.casting.expires, "CHANNEL_FINISH", destGUID )
 
-                if channeled and ability then
+                if ability then
                     local tick_time = ability.tick_time or ( ability.aura and class.auras[ ability.aura ].tick_time )
 
                     if tick_time and tick_time > 0 then
-                        local eoc = state.buff.casting.expires - tick_time
+                        local next_tick = state.buff.casting.applied + tick_time
+                        local expires = state.buff.cast.expires
 
-                        while ( eoc > state.now ) do
-                            state:QueueEvent( casting, state.buff.casting.applied, eoc, "CHANNEL_TICK", destGUID )
-                            eoc = eoc - tick_time
+                        while( next_tick < expires ) do
+                            state:QueueEvent( casting, state.buff.casting.applied, next_tick, "CHANNEL_TICK", destGUID )
+                            next_tick = next_tick + tick_time
                         end
                     end
-                end
 
-                -- Projectile spells have two handlers, effectively.  An onCast handler, and then an onImpact handler.
-                if ability and ability.isProjectile then
-                    state:QueueEvent( ability.key, state.buff.casting.expires, nil, "PROJECTILE_IMPACT", destGUID )
-                    -- state:QueueEvent( action, "projectile", true )
+                        -- Projectile spells have two handlers, effectively.  An onCast handler, and then an onImpact handler.
+                    if ability.isProjectile then
+                        state:QueueEvent( ability.key, state.buff.casting.expires, nil, "PROJECTILE_IMPACT", destGUID )
+                        -- state:QueueEvent( action, "projectile", true )
+                    end
                 end
             end
 
@@ -7256,6 +7541,13 @@ do
 
         local option = ability.item and spec.items[ spell ] or spec.abilities[ spell ]
 
+        if ability.item and ability.toggle ~= "potions" then
+            local sp = rawget( profile.specs, state.spec.id )
+            if sp and sp.disable_items then
+                return true, "preference - spec disables gear/items"
+            end
+        end
+
         if not strict then
             local toggle = option.toggle
             if not toggle or toggle == "default" then toggle = ability.toggle end
@@ -7455,6 +7747,11 @@ do
             return false, "entry requires no movement and player is moving"
         end
 
+        -- Moved this into TimeToReady; we can see when the buff falls off.
+        --[[ if ability.nobuff and state.buff[ ability.nobuff ].up then
+            return false
+        end ]]
+
         return true
     end
 
@@ -7500,6 +7797,36 @@ end
 
 local power_tick_rate = 0.115
 
+
+--[[ Really dumb timing tool to find what was bottlenecking TTR.
+local longestTTR = 0
+
+local lastTime, lastName = 0, "nothing"
+local longTime, longName = 0, "nothing"
+
+local function profilestop( name, reset )
+    local newTime = debugprofilestop()
+
+    if reset then
+        lastTime = newTime
+        lastName = name
+
+        longTime = 0
+        longName = name
+
+        return lastTime
+    end
+
+    if newTime - lastTime > longTime then
+        longTime = newTime - lastTime
+        longName = name
+    end
+
+    lastTime = newTime
+    return newTime
+end ]]
+
+
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
@@ -7516,8 +7843,27 @@ function state:TimeToReady( action, pool )
     -- Need to ignore the wait for this part.
     local wait = self.cooldown[ action ].remains
 
+    -- Early exit for timeToReadyOverride. This is to fix the fact that some spells show as unavailable in game even though
+    -- the addon knows that it will become available on the next GCD due to a guaranteed buff/proc
+    --[[ Commenting out for now. After 11.1 review is finished we can revisit
+    if ability.timeToReadyOverride then
+        local override = ability.timeToReadyOverride
+        if override ~= nil then
+            override = max( override, self.cooldown.global_cooldown.remains )
+            if Hekili.ActiveDebug then
+                Hekili:Debug( "%s has a timeToReadyOverride. Returning %.2f.", action, override )
+            end
+            return max( override, self.delayMin )
+        end
+    end
+    --]]
+
+    -- Working variable.
     local z = ability.id
 
+    -- Don't use before the GCD expires, unless:
+    -- 1. The "use_off_gcd" flag is set in the priority.
+    -- 2. The ability is flagged as an interrupt or defensive.
     local requires = ability.toggle
     if requires ~= "interrupts" and requires ~= "defensives" and not self.safebool( self.args.use_off_gcd ) then
         wait = max( wait, self.cooldown.global_cooldown.remains )
@@ -7599,6 +7945,22 @@ function state:TimeToReady( action, pool )
             wait = z
         end
     end
+
+    --[[ Need to house this in an encounter module, really.
+    z = self.debuff.repeat_performance.remains
+    if z and z > 0 and self.prev[1][ action ] then
+        wait = max( wait, z )
+    end
+    profilestop( "post-repeat" ) ]]
+
+
+    -- If ready is a function, it returns time.
+    -- Ignore this if we are just checking pool_resources.
+
+    --[[ if state.spec.fire and state.buff.casting.up and ( ability.id > 0 or ability.id < -99 ) and ability.gcd ~= "off" and not ability.dual_cast then
+        wait = max( wait, state.buff.casting.remains )
+    end
+    profilestop( "post-casting" ) ]]
 
     z = ability.timeToReady
     if z and z > wait then

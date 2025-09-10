@@ -8,6 +8,29 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月10日更新内容][364版]：|r
+1.团队报警(DBM-Core)升级到11.2.13
+2.DBM五人副本模块(DBM-Dungeons)升级到211
+3.地图全笔记(HandyNotes_MapNotes)升级到3.0.6
+4.坐骑收藏增强(MountJournalEnhanced)升级到2.51.0
+5.全职业天赋汇总(MurlokExport)升级到20250909.011452
+6.缓解卡动作条(TalentTreeTweaks)升级到1.12.56
+7.大米路线规划(MythicDungeonTools)升级到5.6.1
+8.技能冷却计时(OmniCC)升级到11.2.6
+9.库文件(!!!Libs)升级到20250909
+
+|cff19CCF9[2025年9月6日更新内容][363版]：|r
+1.全职业天赋汇总(MurlokExport)新增
+2.库文件(!!!Libs)升级到20250904
+3.Hekili输出助手(Hekili)升级到11.2.0-1.0.1f
+4.站位提醒(GTFO)升级到5.18.7
+5.队友技能监控(omnicd)升级到2.8.25
+6.界任务增强(WorldQuestTracker)升级到11.2.0.537
+7.背包增强插件(Baganator)升级到735
+8.背包物品同步(Syndicator)升级到230
+9.便捷小工具插件(Plumber)升级到1.7.4-e
+10.拍卖小助手(Auctionator)升级到291
+
 |cff19CCF9[2025年9月3日更新内容][362版]：|r
 1.SUF头像增强修复武僧启用报错|cffFF8000（感谢 KeiraMetz @ NGA）|r
 2.按钮美化(Masque)升级到11.1.7

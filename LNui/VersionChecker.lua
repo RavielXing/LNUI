@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 362
+    local version = 364
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,16 +83,16 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月3日更新内容][362版]：|r
-1.SUF头像增强修复武僧启用报错|cffFF8000（感谢 KeiraMetz @ NGA）|r
-2.按钮美化(Masque)升级到11.1.7
-3.Hekili输出助手(Hekili)升级到11.2.0-1.0.1d
-4.大米路线规划(MythicDungeonTools)升级到5.5.7
-5.距离提示(RangeDisplay)升级到6.2.2
-6.游戏界面移动(BlizzMove)升级到3.7.5
-7.团长工具(MRT)升级到5215
-8.任务指示线(WaypointUI)升级到0.0.7
-9.源生血条增强(PlateColor)升级到20250901
+        content:SetText([[|cff19CCF9[2025年9月10日更新内容][364版]：|r
+1.团队报警(DBM-Core)升级到11.2.13
+2.DBM五人副本模块(DBM-Dungeons)升级到211
+3.地图全笔记(HandyNotes_MapNotes)升级到3.0.6
+4.坐骑收藏增强(MountJournalEnhanced)升级到2.51.0
+5.全职业天赋汇总(MurlokExport)升级到20250909.011452
+6.缓解卡动作条(TalentTreeTweaks)升级到1.12.56
+7.大米路线规划(MythicDungeonTools)升级到5.6.1
+8.技能冷却计时(OmniCC)升级到11.2.6
+9.库文件(!!!Libs)升级到20250909
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

@@ -9,6 +9,7 @@ U1PLUG["jinengyuyin"] = function()
         [390386] = true,
         [2825]   = true,    -- 嗜血/英勇
         [80353]  = true,    -- 时间扭曲
+        [444257]  = true,    -- 制皮鼓
         [264667] = true,
         [32182]  = true,    -- 英勇（旧版）
         [466904] = true,    -- 射击猎嗜血

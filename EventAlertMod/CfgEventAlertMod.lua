@@ -2,7 +2,7 @@ U1RegisterAddon("EventAlertMod", {
     title = LOCALE_zhCN and "技能触发图标" or "技能觸發圖標",
     defaultEnable = 0,
     load = "LOGIN", 
-    tags = { TAG_COMBATINFO },
+    tags = { TAG_COMBATINFO, TAG_GOOD },
     icon = [[Interface\AddOns\EventAlertMod\Images\eamico]],
     desc = LOCALE_zhCN and "图标式的技能特效报警，当要监控的技能满足条件时，在人物上方或下方显示对应的法术图标及时间。" or "圖標式的技能特效報警，當要監控的技能滿足條件時，在人物上方或下方顯示對應的法術圖標及時間。",
     pics = 2,

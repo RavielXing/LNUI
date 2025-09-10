@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\Auctionator\Images\Logo
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: 290
+## Version: 291
 ## Author: Borjamacare, plusmouse
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy

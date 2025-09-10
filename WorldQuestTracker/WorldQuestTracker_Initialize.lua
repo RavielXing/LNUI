@@ -195,7 +195,6 @@ do
 				[619] = false,
 			},
 
-
 			speed_run = {
 				auto_accept = false,
 				auto_complete = false,

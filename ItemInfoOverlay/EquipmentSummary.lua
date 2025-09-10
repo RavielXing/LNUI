@@ -72,7 +72,7 @@ IIOEquipmentSummaryEntryMixin = {}
 function IIOEquipmentSummaryEntryMixin:OnLoad()
     -- 创建类似TinyInspect中的槽位名称背景框
     self.SlotNameBackground = CreateFrame("Frame", nil, self, "BackdropTemplate")
-    self.SlotNameBackground:SetSize(34, 13)
+    self.SlotNameBackground:SetSize(30, 13)
     self.SlotNameBackground:SetPoint("LEFT")
     self.SlotNameBackground:SetBackdrop(SLOT_BACKDROP)
     self.SlotNameBackground:SetBackdropBorderColor(0, 0.9, 0.9, 0.2)
@@ -81,7 +81,7 @@ function IIOEquipmentSummaryEntryMixin:OnLoad()
     -- 将槽位名称文本放入背景框中
     self.SlotName:SetParent(self.SlotNameBackground)
     self.SlotName:ClearAllPoints()
-    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 8, 1)
+    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 6, 1)
     self.SlotName:SetTextColor(0, 0.9, 0.9)
     
     self:UpdateAppearance()
@@ -602,7 +602,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
             + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 8) or 0)
-            + (Module:GetConfig(CONFIG_FONT_SIZE) * 16)--lnui
+            + (Module:GetConfig(CONFIG_FONT_SIZE) * 17)--lnui
             + 12--lnui
         self:SetSize(width, height)
     else

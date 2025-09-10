@@ -87,6 +87,7 @@
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
     <Include file="..\..\BattleGroundEnemies\CfgBattleGroundEnemies.lua"/>
     <Include file="..\..\DragonSpeed\CfgDragonSpeed.lua"/>
+    <Include file="..\..\MurlokExport\CfgMurlokExport.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

@@ -13,7 +13,6 @@
 ## Notes-frFR: Menu de configuration d'OmniCC
 ## Notes-ruRU: Меню конфигурации OmniCC
 ## Author: Tuller
-## Dependencies: OmniCC
 ## LoadOnDemand: 1
 
 embeds.xml
