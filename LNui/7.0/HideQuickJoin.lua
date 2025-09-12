@@ -14,6 +14,6 @@ function U1Toggle_QuickJoinToasts(allow, loading)
         btn:UnregisterEvent("SOCIAL_QUEUE_UPDATE")
         btn.Toast:SetParent(hider)
         btn.Toast2:SetParent(hider)
-        U1Message(LOCALE_zhCN and "已屏蔽快速加入提示，可在'贴心小功能'中设置" or "已屏蔽快速加入提示，可在'貼心小功能'中設置", 1, .5, .5)
+        U1Message(LOCALE_zhCN and "已屏蔽快速加入提示，可在'老农小功能集'中设置" or "已屏蔽快速加入提示，可在'老农小功能集'中設置", 1, .5, .5)
     end
 end

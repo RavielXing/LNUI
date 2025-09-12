@@ -4,18 +4,10 @@ BuildEnv(...)
 MainPanel = Addon:NewModule(GUI:GetClass('Panel'):New(UIParent), 'MainPanel', 'AceEvent-3.0', 'AceBucket-3.0')
 
 function MainPanel:OnInitialize()
-    --修复不再同一个地区无法组队
-    local pre = C_BattleNet.GetFriendGameAccountInfo
-    C_BattleNet.GetFriendGameAccountInfo = function(...)
-        local gameAccountInfo = pre(...)
-        gameAccountInfo.isInCurrentRegion = true
-        return gameAccountInfo;
-    end
-
     GUI:Embed(self, 'Refresh', 'Help', 'Blocker')
 
     self:SetSize(922, 447)
-    self:SetText(L['集合石'] .. ' 开心快乐每一天 ' .. ADDON_VERSION .. ' ' .. ADDON_VERSION_DATE)
+	self:SetText(L['集合石'] .. ' 开心快乐每一天')
     --self:SetIcon(ADDON_LOGO)
     self:EnableUIPanel(true)
     self:SetTabStyle('BOTTOM')
@@ -319,14 +311,13 @@ function MainPanel:OnInitialize()
         -- CopyUpdUrlBtn:SetHighlightFontObject('GameFontHighlightSmall')
         -- CopyUpdUrlBtn:SetSize(70, 22)
         -- CopyUpdUrlBtn:SetPoint('TOPRIGHT', MainPanel, -30, 0)
-        -- CopyUpdUrlBtn:SetText('|Hurl:https://ngabbs.com/read.php?tid=35102502|h|cff00ffff[更新地址]|r|h')
+        -- CopyUpdUrlBtn:SetText('|Hurl:https://gitee.com/xmmmmm/meeting-stone_-happy|h|cff00ffff[更新地址]|r|h')
 
         -- CopyUpdUrlBtn:SetScript('OnEnter', function()
             -- local GameTooltip = self.GameTooltip
             -- GameTooltip:SetOwner(self, 'ANCHOR_CURSOR')
             -- GameTooltip:SetText(
                 -- '|cFFFF8040点|r|cFFFF8040击|r|cFFFF8040复|r|cFFFF8040制|r|cFFFF0080(|r|cFF8080C0不|r|cFF8080C0行|r|cFF8080C0就|r|cFF8080C0多|r|cFF8080C0点|r|cFF8080C0几|r|cFF8080C0下|r|cFFFF0080)|r')
-            -- GameTooltip:AddLine('|cFF0080FFhttps://ngabbs.com/read.php?tid=35102502|r', 1, 1, 1, true)
             -- GameTooltip:Show()
         -- end)
         -- CopyUpdUrlBtn:SetScript('OnLeave', function()
@@ -335,7 +326,33 @@ function MainPanel:OnInitialize()
         -- end)
 
         -- CopyUpdUrlBtn:SetScript('OnClick', function()
-            -- ApplyUrlButton(CopyUpdUrlBtn, 'https://ngabbs.com/read.php?tid=35102502')
+            -- ApplyUrlButton(CopyUpdUrlBtn,'https://gitee.com/xmmmmm/meeting-stone_-happy')
+        -- end)
+    -- end
+    -- 增加加群反馈
+    -- local JoinQUrlBtn
+    -- JoinQUrlBtn = CreateFrame('Button', nil, self)
+    -- do
+        -- JoinQUrlBtn:SetNormalFontObject('GameFontNormalSmall')
+        -- JoinQUrlBtn:SetHighlightFontObject('GameFontHighlightSmall')
+        -- JoinQUrlBtn:SetSize(70, 22)
+        -- JoinQUrlBtn:SetPoint('RIGHT', CopyUpdUrlBtn, -75, 0)
+        -- JoinQUrlBtn:SetText('|Hurl:https://gitee.com/xmmmmm/meeting-stone_-happy|h|cff00ffff[Bug反馈]|r|h')
+
+        -- JoinQUrlBtn:SetScript('OnEnter', function()
+            -- local GameTooltip = self.GameTooltip
+            -- GameTooltip:SetOwner(self, 'ANCHOR_CURSOR')
+            -- GameTooltip:SetText(
+                -- '|cFFFF8040点|r|cFFFF8040击|r|cFFFF8040复|r|cFFFF8040制|r|cFFFF0080(|r|cFF8080C0不|r|cFF8080C0行|r|cFF8080C0就|r|cFF8080C0多|r|cFF8080C0点|r|cFF8080C0几|r|cFF8080C0下|r|cFFFF0080)|r')
+            -- GameTooltip:Show()
+        -- end)
+        -- JoinQUrlBtn:SetScript('OnLeave', function()
+            -- local GameTooltip = self.GameTooltip
+            -- GameTooltip:Hide()
+        -- end)
+
+        -- JoinQUrlBtn:SetScript('OnClick', function()
+            -- ApplyUrlButton(JoinQUrlBtn,'https://jq.qq.com/?_wv=1027&k=R04aQLlV')
         -- end)
     -- end
 end
@@ -409,7 +426,6 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
             local info = activity:GetLeaderScoreInfo()
             if info and info.mapScore and info.mapScore > 0 then
                 local color = GetSpecificDungeonOverallScoreRarityColor(info.mapScore)
-
                 local levelText = format(info.finishedSuccess and "|cff00ff00%d层|r" or "|cff7f7f7f%d层|r",
                     info.bestRunLevel or 0)
                 tooltip:AddLine(format("队长当前副本: %s / %s", color:WrapTextInColorCode(info.mapScore), levelText))
@@ -435,30 +451,24 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     if activity:GetAge() > 0 then
         tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_AGE, SecondsToTime(activity:GetAge(), false, false, 1, false)))
     end
-    local groupHasLeaver = false
     --2022-11-17
     if activity:GetDisplayType() == Enum.LFGListDisplayType.ClassEnumerate then
         tooltip:AddSepatator()
         tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_MEMBERS_SIMPLE, activity:GetNumMembers()))
         for i = 1, activity:GetNumMembers() do
-            local role, class, classLocalized, specLocalized, _, isLeaver = LfgService:GetSearchResultMemberInfo(activity:GetID(), i)
+            local role, class, classLocalized, specLocalized = LfgService:GetSearchResultMemberInfo(activity:GetID(), i)
             local classColor                                 = RAID_CLASS_COLORS[class] or NORMAL_FONT_COLOR
-            local leaverString = isLeaver and " "..CreateAtlasMarkup("groupfinder-icon-leaver", 12, 12, 0, 0) or ""
-            tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_CLASS_ROLE, classLocalized, specLocalized or _G[role])..leaverString,
+            tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_CLASS_ROLE, classLocalized, specLocalized or _G[role]),
                 classColor.r,
                 classColor.g, classColor.b)
-            if not groupHasLeaver then
-                groupHasLeaver = isLeaver
-            end
         end
     else
         -- Modification begin
         -- Display Raid/Party Roles,code from PGF addon
         local roles = {}
         local classInfo = {}
-        local leavers = {}
         for i = 1, activity:GetNumMembers() do
-            local role, class, classLocalized, specLocalized, _, isLeaver = LfgService:GetSearchResultMemberInfo(activity:GetID(), i)
+            local role, class, classLocalized, specLocalized = LfgService:GetSearchResultMemberInfo(activity:GetID(), i)
             if (class) then
                 classInfo[class .. specLocalized] = {
                     name = classLocalized,
@@ -468,14 +478,6 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
                 if not roles[role] then roles[role] = {} end
                 if not roles[role][class .. specLocalized] then roles[role][class .. specLocalized] = 0 end
                 roles[role][class .. specLocalized] = roles[role][class .. specLocalized] + 1
-                if not groupHasLeaver then
-                    groupHasLeaver = isLeaver
-                end
-                if not leavers[role] then leavers[role] = {} end
-                if not leavers[role][class .. specLocalized] then leavers[role][class .. specLocalized] = false end
-                if not leavers[role][class .. specLocalized] then
-                    leavers[role][class .. specLocalized] = isLeaver
-                end
             end
         end
 
@@ -488,9 +490,6 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
                     "|c" ..
                     classInfo[classAndspec].color.colorStr ..
                     classInfo[classAndspec].name .. " - " .. classInfo[classAndspec].spec .. "|r "
-                if leavers[role][classAndspec] then
-                    text = text .. " " .. CreateAtlasMarkup("groupfinder-icon-leaver", 12, 12, 0, 0)
-                end
                 tooltip:AddLine(text)
             end
         end
@@ -554,11 +553,6 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     tooltip:AddLine('Mode: ' .. tostring(activity:GetMode()))
     --@end-debug@]=]
 
-    if groupHasLeaver then
-        tooltip:AddSepatator()
-        GameTooltip_AddErrorLine(tooltip, MYTHIC_PLUS_DESERTER_GROUP_WARNING)
-    end
-
     tooltip:Show()
 end
 
@@ -573,7 +567,9 @@ function MainPanel:OpenApplicantTooltip(applicant)
     local itemLevel = applicant:GetItemLevel()
     local comment = applicant:GetMsg()
     local useHonorLevel = applicant:IsUseHonorLevel()
-    local isLeaver = applicant:IsLeaver()
+    local specId = applicant:GetSpecID()
+
+    
 
     GameTooltip:SetOwner(self, 'ANCHOR_NONE')
     GameTooltip:SetPoint('TOPLEFT', self, 'TOPRIGHT', 0, 0)
@@ -581,19 +577,16 @@ function MainPanel:OpenApplicantTooltip(applicant)
     if name then
         local classTextColor = RAID_CLASS_COLORS[class]
         GameTooltip:AddHeader(name, classTextColor.r, classTextColor.g, classTextColor.b)
-        GameTooltip:AddLine(string.format(UNIT_TYPE_LEVEL_TEMPLATE, level, localizedClass), 1, 1, 1)
+        local classSpecializationName = localizedClass
+        if specId then
+            local specName = GetSpecNameBySpecID(specId)
+            if specName then
+                classSpecializationName = CLUB_FINDER_LOOKING_FOR_CLASS_SPEC:format(specName, classSpecializationName)
+            end
+        end    
+        GameTooltip:AddLine(string.format(UNIT_TYPE_LEVEL_TEMPLATE, level, classSpecializationName), 1, 1, 1)
     else
         GameTooltip:AddHeader(UnitName('none'), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
-    end
-    if isLeaver then
-        local textureSettings = {
-			width = 12,
-			height = 12,
-			anchor = Enum.TooltipTextureAnchor.LeftCenter,
-			margin = { left = 3, right = 5, top = 0, bottom = 0 },
-		}
-		GameTooltip:AddLine(MYTHIC_PLUS_DESERTER)
-		GameTooltip:AddAtlas("groupfinder-icon-leaver", textureSettings)
     end
     GameTooltip:AddLine(string.format(LFG_LIST_ITEM_LEVEL_CURRENT, itemLevel), 1, 1, 1)
     if useHonorLevel then
@@ -611,7 +604,6 @@ function MainPanel:OpenApplicantTooltip(applicant)
         local info = applicant:GetBestDungeonScore()
         if info and info.mapScore and info.mapScore > 0 then
             local color = GetSpecificDungeonOverallScoreRarityColor(info.mapScore)
-
             local levelText = format(info.finishedSuccess and "|cff00ff00%d层|r" or "|cff7f7f7f%d层|r",
                 info.bestRunLevel or 0)
             GameTooltip:AddLine(format("当前副本: %s / %s", color:WrapTextInColorCode(info.mapScore), levelText))
@@ -662,9 +654,9 @@ function MainPanel:OpenApplicantTooltip(applicant)
         end
     end
 
-    -- if RaiderIO and RaiderIO.GetProfile and Profile:GetEnableRaiderIO() then
-    --     RaiderIOService:appendRaiderIOData(applicant:GetName(), applicant:GetDungeonScore(), GameTooltip)
-    -- end
+    if RaiderIO and RaiderIO.GetProfile and Profile:GetEnableRaiderIO() then
+        RaiderIOService:appendRaiderIOData(applicant:GetName(), applicant:GetDungeonScore(), GameTooltip)
+    end
 
     GameTooltip:Show()
 end
@@ -683,4 +675,11 @@ function MainPanel:OpenRecentPlayerTooltip(player)
     tooltip:AddLine(player:GetNameText())
     tooltip:AddLine(player:GetNotes(), 1, 1, 1, true)
     tooltip:Show()
+end
+function GetSpecNameBySpecID(specID, playerSex)
+	playerSex = playerSex or UnitSex("player");
+	if playerSex then
+		return select(2, GetSpecializationInfoByID(specID, playerSex));
+	end
+	return "";
 end

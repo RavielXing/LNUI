@@ -8,6 +8,23 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月12日更新内容][365版]：|r
+1.Hekili输出助手(Hekili)下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除Hekili文件夹）|r
+2.拍卖小助手(Auctionator)升级到293
+3.背包物品同步(Syndicator)升级到231
+4.DBM五人副本模块(DBM-Dungeons)升级到212
+5.站位提醒(GTFO)升级到5.18.9
+6.地图标记主程序(HandyNotes)升级到1.6.26
+7.地图增强(Mapster)升级到1.12.6
+8.全职业天赋汇总(MurlokExport)升级到20250911.011446
+9.大米路线规划(MythicDungeonTools)升级到5.6.3
+10.便捷小工具插件(Plumber)升级到1.7.4-f
+11.稀有精英探测(RareScanner)升级到11.2.0.11
+12.集合石(MeetingStone)升级到Happy-20250825
+13.背包增强插件(Baganator)升级到738
+14.源生血条增强(PlateColor)升级到20250912
+
 |cff19CCF9[2025年9月10日更新内容][364版]：|r
 1.团队报警(DBM-Core)升级到11.2.13
 2.DBM五人副本模块(DBM-Dungeons)升级到211

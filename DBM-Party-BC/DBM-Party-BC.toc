@@ -30,7 +30,8 @@
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
 ## X-Wago-ID: xZKxZENk
-## Version: r211
+## Version: r212
+
 localization.en.lua
 localization.cn.lua
 localization.tw.lua

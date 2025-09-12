@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 364
+    local version = 365
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,16 +83,22 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月10日更新内容][364版]：|r
-1.团队报警(DBM-Core)升级到11.2.13
-2.DBM五人副本模块(DBM-Dungeons)升级到211
-3.地图全笔记(HandyNotes_MapNotes)升级到3.0.6
-4.坐骑收藏增强(MountJournalEnhanced)升级到2.51.0
-5.全职业天赋汇总(MurlokExport)升级到20250909.011452
-6.缓解卡动作条(TalentTreeTweaks)升级到1.12.56
-7.大米路线规划(MythicDungeonTools)升级到5.6.1
-8.技能冷却计时(OmniCC)升级到11.2.6
-9.库文件(!!!Libs)升级到20250909
+        content:SetText([[|cff19CCF9[2025年9月12日更新内容][365版]：|r
+1.Hekili输出助手(Hekili)下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除Hekili文件夹）|r
+2.拍卖小助手(Auctionator)升级到293
+3.背包物品同步(Syndicator)升级到231
+4.DBM五人副本模块(DBM-Dungeons)升级到212
+5.站位提醒(GTFO)升级到5.18.9
+6.地图标记主程序(HandyNotes)升级到1.6.26
+7.地图增强(Mapster)升级到1.12.6
+8.全职业天赋汇总(MurlokExport)升级到20250911.011446
+9.大米路线规划(MythicDungeonTools)升级到5.6.3
+10.便捷小工具插件(Plumber)升级到1.7.4-f
+11.稀有精英探测(RareScanner)升级到11.2.0.11
+12.集合石(MeetingStone)升级到Happy-20250825
+13.背包增强插件(Baganator)升级到738
+14.源生血条增强(PlateColor)升级到20250912
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
@@ -109,8 +115,8 @@
         frame.CloseButton:Disable()
         frame.CloseButton:SetAlpha(0.5) -- 半透明显示禁用状态
         
-        -- 添加10秒倒计时功能
-        local countdown = 10
+        -- 添加8秒倒计时功能
+        local countdown = 8
         confirmBtn:SetEnabled(false)
         confirmBtn:SetText("知道了 ("..countdown.."秒)")
         

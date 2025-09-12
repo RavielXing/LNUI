@@ -1,7 +1,7 @@
 local mod	= DBM:NewMod("EcoDomeAldaniTrash", "DBM-Party-WarWithin", 10)
 local L		= mod:GetLocalizedStrings()
 
-mod:SetRevision("20250909054443")
+mod:SetRevision("20250909224021")
 --mod:SetModelID(47785)
 mod.isTrashMod = true
 mod.isTrashModBossFightAllowed = true
@@ -13,8 +13,6 @@ mod:RegisterEvents(
 	"SPELL_CAST_SUCCESS 426893 1221190 1226111 1235368 1222356 1221679 1229510 1223000 1222341 1221483",
 	"SPELL_INTERRUPT",
 	"SPELL_AURA_APPLIED 1221133 1221483 1231608 1223000 1239229 1221190",
---	"SPELL_AURA_APPLIED_DOSE",
---	"SPELL_AURA_REMOVED",
 	"UNIT_DIED"
 )
 
