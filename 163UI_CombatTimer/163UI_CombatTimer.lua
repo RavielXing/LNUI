@@ -38,7 +38,13 @@ local CLASS_ICON_COORDS = {
 -- 阵营图标路径
 local FACTION_ICONS = {
     Alliance = "Interface\\FriendsFrame\\PlusManz-Alliance",
-    Horde = "Interface\\FriendsFrame\\PlusManz-Horde"
+    Horde = "Interface\\FriendsFrame\\PlusManz-Horde",
+}
+
+-- 阵营背景材质路径
+local FACTION_BACKGROUNDS = {
+    Horde = "Interface\\AddOns\\163UI_CombatTimer\\CombatIndicator1.tga",
+    Alliance = "Interface\\AddOns\\163UI_CombatTimer\\CombatIndicator2.tga",
 }
 
 -- 获取职业颜色
@@ -101,12 +107,22 @@ local function U1CT_SetClassIcon()
     -- 横幅图标设置（使用职业图标）
     if showClassIcon then
         for _, banner in pairs({CombatTimerEnterBanner, CombatTimerLeaveBanner}) do
+            -- 设置背景材质
+            local bgTexture = FACTION_BACKGROUNDS[faction] or FACTION_BACKGROUNDS.Alliance
+            banner.BG1:SetTexture(bgTexture)
+            banner.BG2:SetTexture(bgTexture)
+			-- 设置背景材质尺寸
+            banner.BG1:SetSize(345, 80)
+            banner.BG2:SetSize(345, 80)
+            
+            -- 设置职业图标
             banner.LeftFaction:SetTexture(texturePath)
             banner.RightFaction:SetTexture(texturePath)
             banner.LeftFaction:SetTexCoord(unpack(classCoords))
             banner.RightFaction:SetTexCoord(unpack(classCoords))
             banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
             banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
+            
             banner.LeftFaction:Show()
             banner.RightFaction:Show()
         end
@@ -116,8 +132,6 @@ local function U1CT_SetClassIcon()
             banner.RightFaction:SetTexture("")
             banner.LeftFaction:Hide()
             banner.RightFaction:Hide()
-            banner.LeftFaction:SetWidth(0)
-            banner.RightFaction:SetWidth(0)
         end
     end
 end
@@ -158,9 +172,26 @@ function U1CT_PlayBanner(enter)
     banner.TitleFlash:SetText(title)
     banner.Title:SetTextColor(classColor.r, classColor.g, classColor.b)
     banner.TitleFlash:SetTextColor(classColor.r, classColor.g, classColor.b)
+    
+    -- 调整文字位置（稍微下降）
+    if banner == CombatTimerEnterBanner then
+        banner.Title:ClearAllPoints()
+        banner.Title:SetPoint("CENTER", banner.BG1, "CENTER", 0, 2)  -- 原为16，下降10像素
+        banner.TitleFlash:ClearAllPoints()
+        banner.TitleFlash:SetPoint("CENTER", banner.BG1, "CENTER", 0, 2)
+    else
+        banner.Title:ClearAllPoints()
+        banner.Title:SetPoint("CENTER", banner.BG1, "CENTER", 0, -5) -- 原为4，下降10像素
+        banner.TitleFlash:ClearAllPoints()
+        banner.TitleFlash:SetPoint("CENTER", banner.BG1, "CENTER", 0, -5)
+    end
+    
     if label then 
         banner.BonusLabel:SetText(label)
         banner.BonusLabel:SetTextColor(classColor.r, classColor.g, classColor.b)
+        -- 调整副标题位置（跟随主标题下降）
+        banner.BonusLabel:ClearAllPoints()
+        banner.BonusLabel:SetPoint("TOP", banner.Title, "BOTTOM", 0, 0)
     end
 
     local trackerFrame = U1CT:IsVisible() and U1CT or banner

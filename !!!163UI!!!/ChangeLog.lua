@@ -1,29 +1,43 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新记录|r");
 -- 新增图片代码 --
-local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
-logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
-logo:SetSize(220, 220)
-logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+-- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+-- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+-- logo:SetSize(220, 220)
+-- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年9月12日更新内容][365版]：|r
-1.Hekili输出助手(Hekili)下架
-|cffFF1A1A（Interface\AddOns文件夹下，请删除Hekili文件夹）|r
-2.拍卖小助手(Auctionator)升级到293
-3.背包物品同步(Syndicator)升级到231
-4.DBM五人副本模块(DBM-Dungeons)升级到212
-5.站位提醒(GTFO)升级到5.18.9
-6.地图标记主程序(HandyNotes)升级到1.6.26
-7.地图增强(Mapster)升级到1.12.6
-8.全职业天赋汇总(MurlokExport)升级到20250911.011446
-9.大米路线规划(MythicDungeonTools)升级到5.6.3
-10.便捷小工具插件(Plumber)升级到1.7.4-f
-11.稀有精英探测(RareScanner)升级到11.2.0.11
-12.集合石(MeetingStone)升级到Happy-20250825
-13.背包增强插件(Baganator)升级到738
-14.源生血条增强(PlateColor)升级到20250912
+|cff19CCF9[2025年9月15日更新内容][367版]：|r
+1.老农插件中心(!!!163UI!!!)变好看了
+2.战斗计时(163UI_CombatTimer)变好看了
+3.全职业天赋汇总(MurlokExport)升级到20250912.011141
+4.便捷小工具插件(Plumber)升级到1.7.4-g
+5.大米路线规划(MythicDungeonTools)升级到5.6.4
+6.全职业天赋汇总(MurlokExport)升级到20250914.011816
+7.源生血条增强(PlateColor)升级到20250913
+8.坐骑收藏增强(MountJournalEnhanced)升级到2.51.1
+9.WA(WeakAuras)升级到5.20.3
+10.背包增强插件(Baganator)升级到740
+11.背包物品同步(Syndicator)升级到234
+12.队友技能监控(omnicd)升级到2.8.26
+13.Hekili输出助手(Hekili)升级到11.2.0-1.0.1h
+14.进一步修复问题和优化
+
+|cff19CCF9[2025年9月12日更新内容][365、6版]：|r
+1.拍卖小助手(Auctionator)升级到293
+2.背包物品同步(Syndicator)升级到231
+3.DBM五人副本模块(DBM-Dungeons)升级到212
+4.站位提醒(GTFO)升级到5.18.9
+5.地图标记主程序(HandyNotes)升级到1.6.26
+6.地图增强(Mapster)升级到1.12.6
+7.全职业天赋汇总(MurlokExport)升级到20250911.011446
+8.大米路线规划(MythicDungeonTools)升级到5.6.3
+9.便捷小工具插件(Plumber)升级到1.7.4-f
+10.稀有精英探测(RareScanner)升级到11.2.0.11
+11.集合石(MeetingStone)升级到Happy-20250825
+12.背包增强插件(Baganator)升级到738
+13.源生血条增强(PlateColor)升级到20250912
 
 |cff19CCF9[2025年9月10日更新内容][364版]：|r
 1.团队报警(DBM-Core)升级到11.2.13

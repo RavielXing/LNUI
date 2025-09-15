@@ -161,7 +161,7 @@ if tab.tab == "坚韧钥石（第3赛季）" then
         elseif tab.any_done then
             text = "|cff7fff7f★|r"
         elseif type(progress)=="string" and progress:find("^0%([0-9]+%)") then
-            text = "|cffff7f7f".. progress .. "|r/" .. max
+            text = "|cff959697".. progress .. "|r/" .. max
         else
             text = "|cff7fff7f".. progress .. "|r/" .. max
         end
@@ -387,7 +387,7 @@ function TS.SetupColumns(f)
             headerSpan = 1,
             onlyTab1 = 1,
             width = 48,
-            tip = "当前版本相关的英雄难度通关副本成就（引领潮流），同战网共享，跨角色。绿色为有，红色为没有",
+            tip = "当前版本相关的英雄难度通关副本成就（引领潮流），同战网共享，跨角色。绿色为有，灰色为没有",
             create = function(col,btn,idx) return btn:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"):SetFontHeight(14):SetJustifyH("CENTER"):Size(col.width, 24) end,
             update = function(line, widget, idx, colIdx)
                 local player = line.player
@@ -402,7 +402,7 @@ function TS.SetupColumns(f)
                         local id, bossname = VBOSSES[i], VBOSSES[i+1]
                         local statId = TS.mirror[id]
                         local text = stats and stats[statId] or 0
-                        s = s .. (text > 0 and "|cff7fff7f" or "|cffff7f7f") .. bossname .. "|r"
+                        s = s .. (text > 0 and "|cff7fff7f" or "|cff959697") .. bossname .. "|r"
                     end
                     widget:SetText(s)
                 end

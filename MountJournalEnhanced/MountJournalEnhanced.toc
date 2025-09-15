@@ -5,9 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\MountJournalEnhanced\UI\icons\mje.png
 ## Dependencies: !!!Libs
+## DefaultState: Disabled
 ## Notes: Extends the default Mount Journal
 ## Author: eXochron
-## Version: 2.51.0
+## Version: 2.51.1
 ## SavedVariablesPerCharacter: MJEPersonalSettings
 ## SavedVariables: MJEGlobalSettings, MJETrackingData
 ## X-Curse-Project-ID: 86372

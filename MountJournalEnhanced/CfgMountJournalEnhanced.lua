@@ -1,6 +1,6 @@
 ﻿U1RegisterAddon("MountJournalEnhanced", {
     title = LOCALE_zhCN and "坐骑收集增强" or "坐騎收集增強",
-    defaultEnable = 1,
+    defaultEnable = 0,
     load = "LOGIN",
     tags = { TAG_INTERFACE },
     icon = [[Interface\Addons\MountJournalEnhanced\UI\icons\mje.png]],

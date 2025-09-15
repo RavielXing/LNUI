@@ -6,7 +6,7 @@
 ## IconTexture: 133005
 ## Dependencies: !!!Libs
 ## Author: 桂花猫猫-暗影之月
-
+## Version: v20250914
 
 CombatTimerBanner.xml
 163UI_CombatTimer.lua

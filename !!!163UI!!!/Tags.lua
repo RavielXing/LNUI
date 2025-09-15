@@ -37,7 +37,7 @@ U1.TAGS = {
         order = 2,
     },
 
-    ABYUI = { hide = 1, filter = U1IsAbyUIVendor, },
+    ABYUI = { text = LOCALE_zhCN and "老农整合" or "老農整合", hide = 1, filter = U1IsAbyUIVendor, },
 
     SINGLE = {
         order = 6,

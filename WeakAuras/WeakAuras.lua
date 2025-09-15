@@ -3,7 +3,7 @@ local AddonName = ...
 ---@class Private
 local Private = select(2, ...)
 
-local internalVersion = 85
+local internalVersion = 86
 
 -- Lua APIs
 local insert = table.insert
@@ -39,6 +39,12 @@ local maxUpTime = 4294967; -- 2^32 / 1000
 
 Private.watched_trigger_events = {}
 
+-- The worlds simplest callback system.
+-- That supports 1:N, but no de-registration and breaks if registering in a callback
+--- @class callbacks
+--- @field events table
+--- @field RegisterCallback fun(self: callbacks, event: string, handler: function)
+--- @field Fire fun(self: callbacks, event: string, ... : any)
 Private.callbacks = {}
 Private.callbacks.events = {}
 
@@ -108,7 +114,7 @@ do
     if data then
       Private.AuraWarnings.UpdateWarning(data.uid, "LuaError", "error",
         L["This aura has caused a Lua error."] .. "\n" .. L["Install the addons BugSack and BugGrabber for detailed error logs."], true)
-      table.insert(juicedMessage, L["Lua error in aura '%s': %s"]:format(data.id, currentErrorHandlerContext or L["unknown location"]))
+      table.insert(juicedMessage, L["Lua error in Aura '%s': %s"]:format(data.id, currentErrorHandlerContext or L["unknown location"]))
     else
       table.insert(juicedMessage, L["Lua error"])
     end
@@ -268,6 +274,12 @@ BINDING_NAME_WEAKAURASTOGGLE = L["Toggle Options Window"]
 BINDING_NAME_WEAKAURASPROFILINGTOGGLE = L["Toggle Performance Profiling Window"]
 BINDING_NAME_WEAKAURASPRINTPROFILING = L["Print Profiling Results"]
 
+-- An alias for WeakAurasSaved, the SavedVariables
+-- Noteable properties:
+--  debug: If set to true, WeakAura.debug() outputs messages to the chat frame
+--  displays: All aura settings, keyed on their id
+
+---@class WeakAurasSaved
 local db;
 
 -- While true no events are handled. E.g. WeakAuras is paused while the Options dialog is open
@@ -320,6 +332,29 @@ local triggerTypes = Private.triggerTypes;
 
 -- Maps from trigger type to a function that can create options for the trigger
 Private.triggerTypesOptions = {};
+
+-- Trigger State, updated by trigger systems, then applied to regions by UpdatedTriggerState
+-- keyed on id, triggernum, cloneid
+-- cloneid can be a empty string
+
+-- Noteable properties:
+--  changed: Whether this trigger state was recently changed and its properties
+--           need to be applied to a region. The glue code resets this
+--           after syncing the region to the trigger state
+--  show: Whether the region for this trigger state should be shown
+--  progressType: Either "timed", "static"
+--    duration: The duration if the progressType is timed
+--    expirationTime: The expirationTime if the progressType is timed
+--    autoHide: If the aura should be hidden on expiring
+--    value: The value if the progressType is static
+--    total: The total if the progressType is static
+--    inverse: The static values should be interpreted inversely
+--  name: The name information
+--  icon: The icon information
+--  texture: The texture information
+--  stacks: The stacks information
+--  index: The index of the buff/debuff for the buff trigger system, used to set the tooltip
+--  spellId: spellId of the buff/debuff, used to set the tooltip
 
 local triggerState = {}
 
@@ -425,6 +460,18 @@ function Private.RegisterRegionType(name, createFunction, modifyFunction, defaul
   end
 end
 
+---@private
+---@param name string
+---@param displayName string
+---@param supportFunction function
+---@param createFunction function
+---@param modifyFunction function
+---@param onAcquire function
+---@param onRelease function
+---@param default table
+---@param addDefaultsForNewAura function
+---@param properties table
+---@param supportsAdd? boolean
 function WeakAuras.RegisterSubRegionType(name, displayName, supportFunction, createFunction, modifyFunction, onAcquire, onRelease, default, addDefaultsForNewAura, properties, supportsAdd)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionType - name is not defined", 2);
@@ -551,6 +598,11 @@ function Private.RegisterRegionOptions(name, createFunction, icon, displayName, 
   end
 end
 
+---@private
+---@param name string
+---@param createFunction function
+---@param description string
+---@param getAnchors function?
 function WeakAuras.RegisterSubRegionOptions(name, createFunction, description, getAnchors)
   if not(name) then
     error("Improper arguments to WeakAuras.RegisterSubRegionOptions - name is not defined", 2);
@@ -1494,7 +1546,10 @@ end
 
 local function CreateEncounterTable(encounter_id)
   local _, _, _, _, _, _, _, instanceId = GetInstanceInfo()
-
+  ---@class CurrentEncounter
+  ---@field encounterId number
+  ---@field zone_id number
+  ---@field boss_guids number[]
   WeakAuras.CurrentEncounter = {
     id = encounter_id,
     zone_id = instanceId,
@@ -1530,6 +1585,10 @@ local function GetInstanceTypeAndSize()
   local _, instanceType, difficultyIndex, _, _, _, _, instanceId = GetInstanceInfo()
   if inInstance or instanceType ~= "none" then
     size = Type
+    -- WORKAROUND Tol'Viron arena returning a difficulty index of 1
+    if Type == "arena" or Type == "pvp" then
+      difficultyIndex = 0
+    end
     local difficultyInfo = Private.difficulty_info[difficultyIndex]
     if difficultyInfo then
       size, difficulty = difficultyInfo.size, difficultyInfo.difficulty
@@ -1575,12 +1634,18 @@ local function scanForLoadsImpl(toCheck, event, arg1, ...)
 
   toCheck = toCheck or loadEvents[event or "SCAN_ALL"]
 
+  -- PET_BATTLE_CLOSE fires twice at the end of a pet battle. IsInBattle evaluates to TRUE during the
+  -- first firing, and FALSE during the second. I am not sure if this check is necessary, but the
+  -- following IF statement limits the impact of the PET_BATTLE_CLOSE event to the second one.
   if (event == "PET_BATTLE_CLOSE" and C_PetBattles.IsInBattle()) then return end
 
   if (event == "PLAYER_LEVEL_UP") then
     playerLevel = arg1;
   end
 
+  -- encounter id stuff, we are holding the current combat id to further load checks.
+  -- there is three ways to unload: encounter_end / zone changed (hearthstone used) / reload or disconnect
+  -- regen_enabled isn't good due to combat drop abilities such invisibility, vanish, fake death, etc.
   local encounter_id = WeakAuras.CurrentEncounter and WeakAuras.CurrentEncounter.id or 0
 
   if (event == "ENCOUNTER_START") then
@@ -2405,7 +2470,16 @@ function Private.ValidateUniqueDataIds(silent)
 end
 
 function Private.SyncParentChildRelationships(silent)
-
+  -- 1. Find all auras where data.parent ~= nil or data.controlledChildren ~= nil
+  --    If an aura has data.parent which doesn't exist, then remove data.parent
+  --    If an aura has data.parent which doesn't have data.controlledChildren, then remove data.parent
+  -- 2. For each aura with data.controlledChildren, iterate through the list of children and remove entries where:
+  --    The child doesn't exist in the database
+  --    The child ID is duplicated in data.controlledChildren (only the first will be kept)
+  --    The child's data.parent points to a different parent
+  --    The parent is a dynamic group and the child is a group/dynamic group
+  --    Otherwise, mark the child as having a valid parent relationship
+  -- 3. For each aura with data.parent, remove data.parent if it was not marked to have a valid relationship in 2.
   local parents = {}
   local children = {}
   local childHasParent = {}
@@ -2569,6 +2643,9 @@ function Private.AddMany(tbl, takeSnapshots)
     end
   end
 
+  -- Now fix up anchors, see #3971, where aura p was anchored to aura c and where c was a child of p, thus c was anchored to p
+  -- And #5395, where aura a was anchored to aura b, which was anchored to aura a
+  -- The game used to detect such anchoring circles. We can't detect all of them, but at least detect the one from the ticket.
   for _, source in pairs(anchorTargets) do
     -- We walk up the parent's of target, to check for source
     if Private.CheckForAnchorCycle(source) then
@@ -3472,7 +3549,7 @@ function Private.ReleaseClone(id, cloneId, regionType)
   end
 end
 
-function Private.HandleChatAction(message_type, message, message_dest, message_dest_isunit, message_channel, r, g, b, region, customFunc, when, formatters, voice)
+function Private.HandleChatAction(message_type, message, message_dest, message_dest_isunit, message_channel, r, g, b, region, customFunc, when, formatters)
   local useHiddenStates = when == "finish"
   if (message:find('%%')) then
     message = Private.ReplacePlaceHolders(message, region, customFunc, useHiddenStates, formatters);
@@ -3480,16 +3557,11 @@ function Private.HandleChatAction(message_type, message, message_dest, message_d
   if(message_type == "PRINT") then
     DEFAULT_CHAT_FRAME:AddMessage(message, r or 1, g or 1, b or 1);
   elseif message_type == "TTS" then
-    local validVoice = voice and Private.tts_voices[voice]
     if not Private.SquelchingActions() then
       pcall(function()
-        C_VoiceChat.SpeakText(
-          validVoice and voice or next(Private.tts_voices) or 0,
-          message,
-          1,
-          C_TTSSettings and C_TTSSettings.GetSpeechRate() or 0,
-          C_TTSSettings and C_TTSSettings.GetSpeechVolume() or 100
-        );
+        local voice = TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard)
+        if not voice then return end
+        TextToSpeech_Speak(message, voice)
       end)
     end
   elseif message_type == "ERROR" then
@@ -3778,7 +3850,7 @@ function Private.PerformActions(data, when, region)
 
   if(actions.do_message and actions.message_type and actions.message) then
     local customFunc = Private.customActionsFunctions[data.id][when .. "_message"];
-    Private.HandleChatAction(actions.message_type, actions.message, actions.message_dest, actions.message_dest_isunit, actions.message_channel, actions.r, actions.g, actions.b, region, customFunc, when, formatters, actions.message_tts_voice);
+    Private.HandleChatAction(actions.message_type, actions.message, actions.message_dest, actions.message_dest_isunit, actions.message_channel, actions.r, actions.g, actions.b, region, customFunc, when, formatters);
   end
 
   if (actions.stop_sound) then
@@ -4383,6 +4455,14 @@ function WeakAuras.EnsureString(input)
   return tostring(input);
 end
 
+-- Handle coroutines
+---@alias threadPriority 'urgent' | 'normal' | 'background' | 'instant'
+---@alias threadPool table<string, threadData>
+---@class threadData
+---@field thread thread
+---@field sequence table<string, number> to help debug problems in threads
+---@class Threads
+---@field pools table<threadPriority, threadPool>
 local threads = {
   frame = CreateFrame("Frame"),
   size = 0,
@@ -4405,6 +4485,10 @@ do
     instant = true,
   }
 
+  -- Add an action to be resumed via OnUpdate
+  ---@param name string
+  ---@param thread thread | function
+  ---@param prio threadPriority?
   function threads:Add(name, thread, prio)
     if not prio or not validPriorities[prio] then
       prio = "normal"
@@ -5007,7 +5091,10 @@ end
 
 local function ReplaceValuePlaceHolders(textStr, region, customFunc, state, formatter, trigger)
   local value;
-  if string.sub(textStr, 1, 1) == "c" then
+
+  local customIndexSubStr = textStr:match("^c(%d*)$")
+
+  if customIndexSubStr then
     local custom
     if customFunc then
       custom = Private.RunCustomTextFunc(region, customFunc)
@@ -5015,7 +5102,7 @@ local function ReplaceValuePlaceHolders(textStr, region, customFunc, state, form
       custom = region.values.custom
     end
 
-    local index = tonumber(textStr:match("^c(%d+)$") or 1)
+    local index = tonumber(customIndexSubStr) or 1
 
     if custom then
       value = custom[index]
@@ -5046,6 +5133,11 @@ local function ReplaceValuePlaceHolders(textStr, region, customFunc, state, form
   return type(value) ~= "table" and value or ""
 end
 
+-- States:
+-- 0 Normal state, text is just appended to result. Can transition to percent start state 1 via %
+-- 1 Percent start state, entered via %. Can transition to via { to braced, via % to normal, AZaz09 to percent rest state
+-- 2 Percent rest state, stay in it via AZaz09, transition to normal on anything else
+-- 3 Braced state, } transitions to normal, everything else stay in braced state
 local function nextState(char, state)
   if state == 0 then -- Normal State
     if char == 37 then -- % sign
@@ -5209,8 +5301,8 @@ function Private.ReplacePlaceHolders(textStr, region, customFunc, useHiddenState
     return textStr;
   end
 
-  if (endPos == 2) then
-    if string.byte(textStr, 1) == 37 then
+  if (endPos == 2) then -- Two byte string, quickly check for all cases
+    if string.byte(textStr, 1) == 37 then -- "%"
       local symbol = string.sub(textStr, 2)
       if symbol == "%" then
         return "%" -- Double % input
@@ -6187,7 +6279,10 @@ do
   ---@return boolean? result
   function WeakAuras.IsUntrackableSoftTarget(unit)
     if not Private.soft_target_cvars[unit] then return end
-
+    -- technically this is incorrect if user doesn't have KBM and sets CVar to "2" (KBM only)
+    -- but, there doesn't seem to be a way to detect 'user lacks KBM'
+    -- anyways, the intersection of people who know how to set cvars and also don't have KBM for WoW is probably nil
+    -- that might change if WoW ever ends up on playstation & friends, but also hell might freeze over so who knows
     local threshold = C_GamePad.IsEnabled() and 1 or 2
     return (tonumber(C_CVar.GetCVar(Private.soft_target_cvars[unit])) or 0) < threshold
   end

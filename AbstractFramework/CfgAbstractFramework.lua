@@ -1,7 +1,6 @@
 U1RegisterAddon("AbstractFramework", {
     title = LOCALE_zhCN and "大脚工匠/黑市" or "大脚工匠/黑市",
-    defaultEnable = 1,
-    optionsAfterVar = 1,
+    defaultEnable = 0,
     tags = { TAG_ITEM },
     icon = [[Interface\AddOns\AbstractFramework\Media\Icons\AF]],
     desc = LOCALE_zhCN and "大脚工匠/黑市插件。" or "大脚工匠/黑市插件。",

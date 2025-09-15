@@ -327,7 +327,7 @@ addon.frame = frame
 -- frame:SetSize(75, 68)
 -- frame:SetPoint("CENTER")
 frame:SetSize(50, 50)
-frame:SetPoint('BOTTOM', 400, 150)  -- LNui
+frame:SetPoint('BOTTOM', 600, 150)  -- LNui
 frame:SetMovable(true)
 frame:SetToplevel(true)
 frame:SetClampedToScreen(true)

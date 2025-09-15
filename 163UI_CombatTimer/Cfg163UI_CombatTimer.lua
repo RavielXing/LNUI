@@ -87,13 +87,42 @@ U1RegisterAddon("163UI_CombatTimer", {
             type = "input",
             text = LOCALE_zhCN and "主要文字" or "主要文字",
             var = "title",
-            default = LOCALE_zhCN and "战斗计时" or "戰鬥計時",
+            default = LOCALE_zhCN and "进入战斗" or "進入戰鬥",
+        },
+        {
+            type = "spin",
+            text = LOCALE_zhCN and "主要文字大小" or "主要文字大小",
+            var = "title_font_size",
+            range = { 12, 36, 1 },
+            default = 22,
+            callback = function(cfg, v, loading)
+                local font = CombatTimerEnterBanner.Title:GetFont()
+                CombatTimerEnterBanner.Title:SetFont(font, v)
+                CombatTimerEnterBanner.TitleFlash:SetFont(font, v)
+                if not loading then
+                    U1CT_PlayBanner(true)
+                end
+            end
         },
         {
             type = "input",
             text = LOCALE_zhCN and "次要文字" or "次要文字",
             var = "label",
-            default = LOCALE_zhCN and "进入战斗" or "進入戰鬥",
+            default = LOCALE_zhCN and "战斗计时" or "戰鬥計時",
+        },
+        {
+            type = "spin",
+            text = LOCALE_zhCN and "次要文字大小" or "次要文字大小",
+            var = "label_font_size",
+            range = { 10, 24, 1 },
+            default = 14,
+            callback = function(cfg, v, loading)
+                local font = CombatTimerEnterBanner.BonusLabel:GetFont()
+                CombatTimerEnterBanner.BonusLabel:SetFont(font, v)
+                if not loading then
+                    U1CT_PlayBanner(true)
+                end
+            end
         },
     },
 
@@ -128,6 +157,21 @@ U1RegisterAddon("163UI_CombatTimer", {
             text = LOCALE_zhCN and "提示文字" or "提示文字",
             var = "title",
             default = LOCALE_zhCN and "离开战斗" or "離開戰鬥",
+        },
+        {
+            type = "spin",
+            text = LOCALE_zhCN and "文字大小" or "文字大小",
+            var = "leave_font_size",
+            range = { 12, 36, 1 },
+            default = 22,
+            callback = function(cfg, v, loading)
+                local font = CombatTimerLeaveBanner.Title:GetFont()
+                CombatTimerLeaveBanner.Title:SetFont(font, v)
+                CombatTimerLeaveBanner.TitleFlash:SetFont(font, v)
+                if not loading then
+                    U1CT_PlayBanner(false)
+                end
+            end
         }
     },
 

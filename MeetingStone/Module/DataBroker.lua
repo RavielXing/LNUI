@@ -53,7 +53,7 @@ function DataBroker:OnInitialize()
     })
 
     local BrokerPanel = LibStub('LibWindow-1.1'):Embed(CreateFrame('Button', nil, UIParent, 'BackdropTemplate')) do
-        BrokerPanel:SetSize(160, 26)
+        BrokerPanel:SetSize(140, 26)--lnui
         BrokerPanel:SetToplevel(true)
         BrokerPanel:SetFrameStrata('HIGH')
         BrokerPanel:SetClampedToScreen(true)

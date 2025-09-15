@@ -208,7 +208,7 @@ local guid = {
 	["Player-877-060C4088"] = true,--gm
 }
 ns.sb = {
-	["Player-1672-02CFB2A6"] = "Supersb",
+	["Player-1672-02CFB2A6"] = "臭傻逼",
 	["版本斯达-白银之手"] = "臭傻逼",
 	["Jasonjdk-血色十字军"] = "臭傻逼",
 }

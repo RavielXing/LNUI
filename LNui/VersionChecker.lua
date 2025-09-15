@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 365
+    local version = 367
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,22 +83,21 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月12日更新内容][365版]：|r
-1.Hekili输出助手(Hekili)下架
-|cffFF1A1A（Interface\AddOns文件夹下，请删除Hekili文件夹）|r
-2.拍卖小助手(Auctionator)升级到293
-3.背包物品同步(Syndicator)升级到231
-4.DBM五人副本模块(DBM-Dungeons)升级到212
-5.站位提醒(GTFO)升级到5.18.9
-6.地图标记主程序(HandyNotes)升级到1.6.26
-7.地图增强(Mapster)升级到1.12.6
-8.全职业天赋汇总(MurlokExport)升级到20250911.011446
-9.大米路线规划(MythicDungeonTools)升级到5.6.3
-10.便捷小工具插件(Plumber)升级到1.7.4-f
-11.稀有精英探测(RareScanner)升级到11.2.0.11
-12.集合石(MeetingStone)升级到Happy-20250825
-13.背包增强插件(Baganator)升级到738
-14.源生血条增强(PlateColor)升级到20250912
+        content:SetText([[|cff19CCF9[2025年9月15日更新内容][367版]：|r
+1.老农插件中心(!!!163UI!!!)变好看了
+2.战斗计时(163UI_CombatTimer)变好看了
+3.全职业天赋汇总(MurlokExport)升级到20250912.011141
+4.便捷小工具插件(Plumber)升级到1.7.4-g
+5.大米路线规划(MythicDungeonTools)升级到5.6.4
+6.全职业天赋汇总(MurlokExport)升级到20250914.011816
+7.源生血条增强(PlateColor)升级到20250913
+8.坐骑收藏增强(MountJournalEnhanced)升级到2.51.1
+9.WA(WeakAuras)升级到5.20.3
+10.背包增强插件(Baganator)升级到740
+11.背包物品同步(Syndicator)升级到234
+12.队友技能监控(omnicd)升级到2.8.26
+13.Hekili输出助手(Hekili)升级到11.2.0-1.0.1h
+14.进一步修复问题和优化
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
