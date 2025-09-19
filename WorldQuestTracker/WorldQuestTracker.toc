@@ -10,7 +10,8 @@
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v11.2.0.537-Retail
+## Version: v11.2.0.538-Retail
+
 
 #@no-lib-strip@
 libs\libs.xml
@@ -19,6 +20,9 @@ libs\libs.xml
 locales\enUS.lua
 locales\zhCN.lua
 locales\zhTW.lua
+
+WorldQuestTrackerPathPinMixin.lua
+WorldQuestTrackerMixin.xml
 
 WorldQuestTracker.xml
 
@@ -41,7 +45,5 @@ WorldQuestTracker_WorldMap.lua
 WorldQuestTracker_Taxi.lua
 
 WorldQuestTracker_OptionsPanel.lua
-
-WorldQuestTrackerMixin.xml
 
 racing_helper.lua

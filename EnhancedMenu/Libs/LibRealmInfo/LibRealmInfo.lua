@@ -1,3 +1,13 @@
+--[[--------------------------------------------------------------------
+	LibRealmInfo
+	World of Warcraft library for obtaining information about realms.
+	Copyright 2014-2019 Phanx <addons@phanx.net>
+	Zlib license. Standalone distribution strongly discouraged.
+	https://github.com/phanx-wow/LibRealmInfo
+	https://wow.curseforge.com/projects/librealminfo
+	https://www.wowinterface.com/downloads/info22987-LibRealmInfo
+----------------------------------------------------------------------]]
+
 local MAJOR, MINOR = "LibRealmInfo", 17
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
@@ -135,6 +145,9 @@ function Unpack()
 	debug("Unpacking data...")
 
 	for id, info in pairs(realmData) do
+		-- Aegwynn,PvE,enUS,US,CST
+		-- Nathrezim,PvE,deDE,EU
+		-- Азурегос,PvE,ruRU,EU,Azuregos
 		local name, rules, locale, region, timezone = strsplit(",", info)
 
 		local englishName

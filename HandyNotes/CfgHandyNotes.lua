@@ -102,7 +102,7 @@ U1RegisterAddon("HandyNotes_TheWarWithin", {
 
 U1RegisterAddon("HandyNotes_Dragonflight", {
     title = "10-巨龙时代",
-    defaultEnable = 1,
+    defaultEnable = 0,
     load = "LATER",
     desc = "在10.0新地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -181,7 +181,7 @@ U1RegisterAddon("HandyNotes_WorldOfWarcraft", {
 })
 
 U1RegisterAddon("HandyNotes_WorldMapButton", {
-    title = "12-地图标记图标开关",
+    title = "12-标记一键开关",
     defaultEnable = 1,
     load = "LATER",
     desc = "地图标记图标开关",

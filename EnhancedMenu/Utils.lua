@@ -31,8 +31,9 @@ StaticPopupDialogs["ENHANCED_MENU_COPY_URL"] = {
         self:GetParent():Hide()
     end,
     OnShow = function(self)
-        local editBox = self:GetEditBox()
-        editBox:SetText(self.Text.text_arg2)
+		local editBox = self.GetEditBox and self:GetEditBox() or self.editBox
+		local text = self.GetTextFontString and self:GetTextFontString() or self.text
+        editBox:SetText(text.text_arg2)
         editBox:HighlightText()
         editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then

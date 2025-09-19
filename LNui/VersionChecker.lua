@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 367
+    local version = 368
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,21 +83,19 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月15日更新内容][367版]：|r
-1.老农插件中心(!!!163UI!!!)变好看了
-2.战斗计时(163UI_CombatTimer)变好看了
-3.全职业天赋汇总(MurlokExport)升级到20250912.011141
-4.便捷小工具插件(Plumber)升级到1.7.4-g
-5.大米路线规划(MythicDungeonTools)升级到5.6.4
-6.全职业天赋汇总(MurlokExport)升级到20250914.011816
-7.源生血条增强(PlateColor)升级到20250913
-8.坐骑收藏增强(MountJournalEnhanced)升级到2.51.1
-9.WA(WeakAuras)升级到5.20.3
-10.背包增强插件(Baganator)升级到740
-11.背包物品同步(Syndicator)升级到234
-12.队友技能监控(omnicd)升级到2.8.26
-13.Hekili输出助手(Hekili)升级到11.2.0-1.0.1h
-14.进一步修复问题和优化
+        content:SetText([[|cff19CCF9[2025年9月19日更新内容][368版]：|r
+1.背包增强插件(Baganator)升级到744
+2.团队报警(DBM-Core)升级到11.2.16
+3.DBM五人副本模块(DBM-Dungeons)升级到213
+4.地图标记(HandyNotes)各模块升级到125
+5.全职业天赋汇总(MurlokExport)升级到20250918.011232
+6.便捷小工具插件(Plumber)升级到1.7.5
+7.缓解卡动作条(TalentTreeTweaks)升级到1.12.57
+8.鼠标提示增强(TipTac)升级到25.09.16
+9.世界任务增强(WorldQuestTracker)升级到11.2.0.538
+10.团队框架(Cell)升级到262
+11.坐骑收集增强(MountJournalEnhanced)下架，使用(MountsJournal)
+|cffFF1A1A（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）|r
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

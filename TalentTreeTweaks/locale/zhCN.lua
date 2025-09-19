@@ -15,16 +15,14 @@ L["Adds a button to link the currently shown build in chat."] = "在下拉菜单
 L["Adds a few fixes for minor issues."] = "修正一些小问题。"
 L["Adds a mini tree in various tooltips for Talent Tree Builds"] = "在天赋相关的鼠标提示附加一个天赋树方案的剪影，例如天赋配置下拉菜单、观察目标界面右下的天赋按钮、玩家在聊天中发送的天赋配置等等。"
 L["Adds a more obvious highlight when you can relearn talents in bulk by shift-clicking them."] = "在点天赋的过程中，高亮你点过又取消的天赋，使你可以用 Shift  + 左键点击批量重点。当你更改某个浅层天赋节点时，这可以省去往后天赋都要重新再点一次的麻烦。"
---[[Translation missing --]]
-L["Adds a right-click menu option to directly inspect a player's talents."] = "Adds a right-click menu option to directly inspect a player's talents."
+L["Adds a right-click menu option to directly inspect a player's talents."] = "添加右键菜单选项，可直接查看玩家的天赋。"
 L["Adds a right-click option to the loadout dropdown to export your build."] = "在天赋配置下拉菜单中，右键点击即可导出该方案。"
 L["Adds options to adjust the background of the talent tree UI."] = "添加调整透明度的选项，使你可以调整天赋树界面的背景透明度。"
 L["Adds respec buttons to the talent tree UI."] = "在天赋介面添加专精按钮，用以快速切换专精。"
 L["Adds spell id and more to the various talent tree tooltips."] = "为天赋界面中的鼠标提示显示各种 ID。"
 L["Allows you to import talent loadouts into the currently selected loadout."] = "使你可以将新的天赋配置直接汇入至目前启用的配置中，而不需要建立一个新配置。"
 L["Allows you to press CTRL-C to copy the spellID of a talent, while hovering over it."] = "鼠标指向某个天赋时，按住 CTRL-C 可以复制该天赋的法术 ID。"
---[[Translation missing --]]
-L["Allows you to press CTRL-D to open a table inspector of your choice, with the nodeInfo associated with the node."] = "Allows you to press CTRL-D to open a table inspector of your choice, with the nodeInfo associated with the node."
+L["Allows you to press CTRL-D to open a table inspector of your choice, with the nodeInfo associated with the node."] = "允许您按下CTRL-D打开您选择的表格检查器，并显示与该节点相关的nodeInfo信息。"
 L["Allows you to right-click the Hero Talent button to quickly switch hero specs."] = "使你可以右键点击英雄天赋按钮来快速切换英雄专精。"
 L["Allows you to scale the talent tree with CTRL+Scrolling with the mousewheel."] = "使你可以用 CTRL + 滚轮滚动来缩放天赋树界面。"
 L["Allows you to search for talents by their spellID, nodeID, entryID, and definitionID."] = "使你可以用 spellID、nodeID、entryID 和 definitionID 查找天赋。"
@@ -32,28 +30,21 @@ L["ALT + Click:"] = "ALT + 点击："
 L["Always Replace Share Button"] = "始终替换分享按钮"
 L["Always Show Gates"] = "始终显示门槛"
 L["Always show the \"x more points required\" gates. Gates that are passed will be semi-transparent."] = "始终在鼠标提示上显示“再分配 x 个点数即可解锁这个天赋”的信息。已达成的限制条件会以半透明显示。"
---[[Translation missing --]]
-L["Apply DRIVE Upgrades"] = "Apply DRIVE Upgrades"
+L["Apply DRIVE Upgrades"] = "应用DRIVE升级"
 L["Auto Ride Along"] = "自动前进"
 L["Auto Surge Choice"] = "自动急冲选择"
---[[Translation missing --]]
-L["Auto Talent Purchaser"] = "Auto Talent Purchaser"
---[[Translation missing --]]
-L["Auto Talent Purchaser:"] = "Auto Talent Purchaser:"
+L["Auto Talent Purchaser"] = "自动天赋选择"
+L["Auto Talent Purchaser:"] = "自动天赋选择："
 L["Automatically enable/disable Ride Along the first time you log in on a character."] = "首次登录角色时自动启用/禁用\"自动前进\"。"
---[[Translation missing --]]
-L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."
---[[Translation missing --]]
-L["Automatically purchase %s talents when you have enough currency."] = "Automatically purchase %s talents when you have enough currency."
---[[Translation missing --]]
-L["Automatically purchase Horrific Visions talents when you have enough currency."] = "Automatically purchase Horrific Visions talents when you have enough currency."
---[[Translation missing --]]
-L["Automatically purchase Skyriding talents when you have enough currency."] = "Automatically purchase Skyriding talents when you have enough currency."
---[[Translation missing --]]
-L["Automatically purchases Skyriding and other generic talents when you have enough currency."] = "Automatically purchases Skyriding and other generic talents when you have enough currency."
---[[Translation missing --]]
-L["Automatically selects the DRIVE upgrades you want for all of your alts."] = "Automatically selects the DRIVE upgrades you want for all of your alts."
+L["Automatically pick Whirling Surge/Lightning Surge the first time you log in on a character."] = "首次登录角色时自动选择回旋急冲/奔雷疾冲。"
+L["Automatically purchase %s talents when you have enough currency."] = "当您拥有足够货币时自动购买 %s 天赋。"
+L["Automatically purchase Horrific Visions talents when you have enough currency."] = "当您拥有足够货币时自动购买惊魂幻象天赋。"
+L["Automatically purchase Skyriding talents when you have enough currency."] = "当您拥有足够货币时自动购买驭空术天赋。"
+L["Automatically purchases Skyriding and other generic talents when you have enough currency."] = "当您拥有足够货币时自动购买驭空术和其他通用天赋。"
+L["Automatically selects the DRIVE upgrades you want for all of your alts."] = "自动为您所有小号选择所需的DRIVE升级零件。"
 L["Automatically set"] = "自动设置"
+--[[Translation missing --]]
+L["Automatically upgrade the final Limits Unbound talent when you have enough currency."] = "Automatically upgrade the final Limits Unbound talent when you have enough currency."
 L["Background Transparency"] = "背景透明度"
 L["blocked in combat"] = "战斗中禁用"
 L["Change Background"] = "更改背景"
@@ -67,8 +58,7 @@ L["Copy SpellID on hover"] = "复制法术 ID"
 L["CTRL + Click:"] = "CTRL + 点击："
 L["CTRL-C to copy %s"] = "CTRL-C 复制 %s"
 L["CTRL-C to copy spellID"] = "CTRL-C 复制法术 ID"
---[[Translation missing --]]
-L["CTRL-D to debug nodeInfo"] = "CTRL-D to debug nodeInfo"
+L["CTRL-D to debug nodeInfo"] = "CTRL-D 调试节点信息"
 L["Debug Talent.nodeInfo"] = "Talent.nodeInfo 侦错"
 L["Disable detection for loadout strings in chat"] = "禁用聊天中的配置字符串检测"
 L["Disable MultiActionBar_ShowAllGrids on Show"] = "禁用 MultiActionBar_ShowAllGrids"
@@ -77,13 +67,10 @@ L["Disables the module from scanning your chat for any loadout string that was s
 L["Disables the MultiActionBar_ShowAllGrids function, which can cause action buttons to break."] = "禁用 MultiActionBar_ShowAllGrids 函数，这可能会导致动作按钮损坏。"
 L["Display Style"] = "显示样式"
 L["Do Nothing"] = "什么也不做"
---[[Translation missing --]]
-L["DRIVE Auto Selector:"] = "DRIVE Auto Selector:"
---[[Translation missing --]]
-L["DRIVE Auto Upgrades"] = "DRIVE Auto Upgrades"
+L["DRIVE Auto Selector:"] = "DRIVE自动选择:"
+L["DRIVE Auto Upgrades"] = "DRIVE自动升级"
 L["Dump the nodeInfo table to chat."] = "将 nodeInfo 的节点信息表转储至聊天。"
---[[Translation missing --]]
-L["Enable"] = "Enable"
+L["Enable"] = "启用"
 L["Enable Ride Along"] = "启用自动前进"
 L["Enable Talent Tree Viewer Diff"] = "启用Talent Tree Viewer （天赋模拟器）比对"
 L["Enable this module"] = "启用此模组"
@@ -91,22 +78,18 @@ L["Enabled"] = "已启用"
 L["Error opening in TalentTreeViewer. Showing default Blizzard inspect UI instead."] = "开启  TalentTreeViewer（天赋模拟器）时遇到错误，改以暴雪原生天赋界面开启。"
 L["Example of a loadout link"] = "配置链接示例"
 L["Example of a regular string"] = "常规字符串示例"
---[[Translation missing --]]
-L["Export / Inspect Loadouts"] = "Export / Inspect Loadouts"
+L["Export / Inspect Loadouts"] = "导出/查看天赋配置"
 L["Export on Right-Click"] = "右键点击导出"
 L["Fade Inactive Hero Trees"] = "淡出未激活的英雄天赋树"
 L["Fade Inactive Hero Trees, to more easily see which one is active."] = "淡出未激活的英雄天赋树，可以更容易看到哪一个英雄天赋是激活的"
---[[Translation missing --]]
-L["Failed to inspect %s"] = "Failed to inspect %s"
+L["Failed to inspect %s"] = "无法查看 %s"
 L["Fix issue that prevents linking choice talents in chat, when inspecting a build"] = "修复检查构建时无法在聊天链接中选择天赋的问题"
 L["Fix issue with the loadout dropdown not updating"] = "天赋配置下拉菜单刷新"
---[[Translation missing --]]
-L["Force apply the selected DRIVE upgrades. This automatically happens on login as well."] = "Force apply the selected DRIVE upgrades. This automatically happens on login as well."
+L["Force apply the selected DRIVE upgrades. This automatically happens on login as well."] = "强制应用选中的DRIVE升级。此操作在登录时也会自动执行。"
 L["Grey out inactive spec buttons, rather than the active spec button."] = "将未激活的天赋按钮变为灰色，而不是激活的天赋按钮变灰。"
 L["Hero Talents"] = "英雄天赋"
 L["Highlight Cascade Repurchable"] = "高亮批量点击"
---[[Translation missing --]]
-L["Horrific Visions"] = "Horrific Visions"
+L["Horrific Visions"] = "惊魂幻象"
 L["If checked, the imported build will be imported into the currently selected loadout."] = "若勾选，将会使新配置直接导入至目前启用的配置当中。"
 L["Implements various workarounds around taint."] = "尝试修复各种会引起污染的问题。"
 L["Import into current loadout"] = "导入至当前"
@@ -116,13 +99,13 @@ L["Import Loadout"] = "导入配置"
 L["Import string is corrupt, node type mismatch at nodeID %d. First option will be selected."] = "导入字符串损坏，nodeID %d 和类型错配，自动选择第一个选项代替。"
 L["Improved Loadout Links"] = "改进版配置链接"
 L["Inspect Diff"] = "差异比对"
---[[Translation missing --]]
-L["Inspect Talents"] = "Inspect Talents"
+L["Inspect Talents"] = "查看天赋"
 L["Inspected Build"] = "比对配置"
 L["Invert highlight"] = "反转高亮"
-L["Link in chat"] = "发送至聊天"
 --[[Translation missing --]]
-L["Loading..."] = "Loading..."
+L["Legion Remix: Limits Unbound"] = "Legion Remix: Limits Unbound"
+L["Link in chat"] = "发送至聊天"
+L["Loading..."] = "加载中..."
 L["Macros and certain addons that change loadouts, cause the dropdown to not update properly in some situations. This fixes that."] = "修正某些宏或插件更改方案后，天赋方案的下拉菜单可能不会立刻更新的问题。"
 L["Mini Tree in Tooltips"] = "迷你天赋树"
 L["Misc Fixes"] = "问题修复"
@@ -134,21 +117,17 @@ L["Opens Blizzard's table inspect window."] = "打开暴雪的表检查窗口。
 L["Path NodeId"] = "路径节点ID"
 L["Perk NodeId"] = "双重节点ID"
 L["Post in Chat"] = "发送至聊天"
---[[Translation missing --]]
-L["Print in chat whenever a different upgrade is selected."] = "Print in chat whenever a different upgrade is selected."
+L["Print in chat whenever a different upgrade is selected."] = "每当选择其他升级时，在聊天框中打印信息。"
 L["Print in chat whenever a new talent is purchased."] = "在聊天通知你学会了新的驭空术天赋。"
 L["Professions Tooltip"] = "专业鼠标提示"
 L["Purchased %d new talents."] = "学会了 %d 新天赋。"
 L["Reduce spam"] = "减少废话"
 L["Reduce Taint"] = "减少污染"
---[[Translation missing --]]
-L["Refresh the list of upgrades. May be useful if you have recently unlocked new upgrades."] = "Refresh the list of upgrades. May be useful if you have recently unlocked new upgrades."
---[[Translation missing --]]
-L["Refresh Upgrades List"] = "Refresh Upgrades List"
+L["Refresh the list of upgrades. May be useful if you have recently unlocked new upgrades."] = "刷新升级列表。如果您最近解锁了新升级，此功能可能很有用。"
+L["Refresh Upgrades List"] = "刷新升级列表"
 L["Replace the Share Loadout button, to open a copy/paste popup instead of automatically copying to clipboard when needed."] = "替换分享天赋配置的按钮，当你要分享时会打开一个复制配置字符串的窗口，而不是直接复制到剪贴板。"
 L["Replace the Share Loadout button, to open a copy/paste popup instead of automatically copying to clipboard when possible."] = "替换分享天赋配置的按钮，打开一个复制配置字符串的窗口，而不是直接复制到剪贴板。"
---[[Translation missing --]]
-L["Report On Selections"] = "Report On Selections"
+L["Report On Selections"] = "报告选择"
 L["Report Purchases"] = "学习通知"
 L["Reset Ride Along Cache"] = "重置自动前进缓存"
 L["Reset Surge Cache"] = "重置急冲缓存"
@@ -158,8 +137,7 @@ L["Reset the Ride Along cache, so all characters will match the current setting 
 L["Reset the Surge cache, so all characters will match the current setting on login."] = "重置急冲缓存，以便所有角色在登录时与当前设置相同。"
 L["Respec Buttons"] = "专精按钮"
 L["Right-click to share"] = "右键点击分享"
---[[Translation missing --]]
-L["Row %d"] = "Row %d"
+L["Row %d"] = "第 %d 行"
 L["Row/Col"] = "行/列"
 L["Row/Col Info"] = "行/列 信息"
 L["Scale"] = "缩放"
@@ -184,10 +162,8 @@ L["Shows the difference between your talent choices, and the inspected player's 
 L["Simple dots"] = "简易节点"
 L["Simple dots with custom diff colors"] = "有自定义差异颜色的简易节点"
 L["Simple dots with default diff colors"] = "有默认差异颜色的简易节点"
---[[Translation missing --]]
-L["Skyriding"] = "Skyriding"
---[[Translation missing --]]
-L["Specify the upgrade you want to select on login."] = "Specify the upgrade you want to select on login."
+L["Skyriding"] = "驭空术"
+L["Specify the upgrade you want to select on login."] = "指定您希望在登录时选择的升级。"
 L["Spell Icon"] = "法术图标"
 L["Spell ID"] = "法术 ID"
 L["Spellbook Background Transparency"] = "法术书背景透明"
@@ -202,21 +178,14 @@ L["They have a talent you don't"] = "你没选，对方选了"
 L["This addon consists of a number of modules, each of which can be enabled or disabled, to fine-tune your experience."] = "本插件由多个模块组成，能各自选择是否启用，使你获得最佳体验。"
 L["This loadout includes leveling information."] = "此配置包含升级信息。"
 L["This module is incompatible with BlizzMove, and has been disabled."] = "此模块与 BlizzMove 不兼容，已禁用。"
---[[Translation missing --]]
-L["This module is only available for characters that have unlocked to the DRIVE system."] = "This module is only available for characters that have unlocked to the DRIVE system."
---[[Translation missing --]]
-L["Toggle %s UI"] = "Toggle %s UI"
---[[Translation missing --]]
-L["Toggle D.R.I.V.E. UI"] = "Toggle D.R.I.V.E. UI"
---[[Translation missing --]]
-L["Toggle Horrific Visions UI"] = "Toggle Horrific Visions UI"
+L["This module is only available for characters that have unlocked to the DRIVE system."] = "此模块仅对已解锁DRIVE系统的角色可用。"
+L["Toggle %s UI"] = "切换 %s 界面"
+L["Toggle D.R.I.V.E. UI"] = "切换D.R.I.V.E.界面"
+L["Toggle Horrific Visions UI"] = "切换惊魂幻象界面"
 L["Toggle Skyriding UI"] = "打开驭空术界面"
---[[Translation missing --]]
-L["Toggle the %s UI to view and adjust talents."] = "Toggle the %s UI to view and adjust talents."
---[[Translation missing --]]
-L["Toggle the DRIVE UI to view and adjust upgrades."] = "Toggle the DRIVE UI to view and adjust upgrades."
---[[Translation missing --]]
-L["Toggle the Horrific Visions UI to view and adjust talents."] = "Toggle the Horrific Visions UI to view and adjust talents."
+L["Toggle the %s UI to view and adjust talents."] = "切换%s界面以查看和调整天赋。"
+L["Toggle the DRIVE UI to view and adjust upgrades."] = "切换DRIVE界面以查看和调整升级。"
+L["Toggle the Horrific Visions UI to view and adjust talents."] = "切换惊魂幻象界面以查看和调整天赋。"
 L["Toggle the Skyriding UI to view and adjust talents."] = "打开驭空术界面以查看和调整天赋。"
 L["Toggles for the Professions Tooltips."] = "专业天赋的鼠标提示"
 L["Toggles for the Talent Tooltips."] = "天赋的鼠标提示。"
@@ -239,11 +208,10 @@ L["When enabled, the import button will be unlocked even if you have reached the
 L["You can toggle any of the following on/off to enable/disable the integration with that debug tool."] = "你可以选择让 TalentTreeTweaks 转储哪种开发工具的除错日志。"
 L["You have a talent they don't"] = "你选了，对方没选"
 --[[Translation missing --]]
-L["You have not unlocked the %s system on this character yet."] = "You have not unlocked the %s system on this character yet."
---[[Translation missing --]]
-L["You have not unlocked the Horrific Visions system on this character yet."] = "You have not unlocked the Horrific Visions system on this character yet."
---[[Translation missing --]]
-L["You have not unlocked the Skyriding system on this character yet."] = "You have not unlocked the Skyriding system on this character yet."
+L["You have not unlocked Legion Remix artifact traits yet."] = "You have not unlocked Legion Remix artifact traits yet."
+L["You have not unlocked the %s system on this character yet."] = "您的此角色尚未解锁 %s 系统。"
+L["You have not unlocked the Horrific Visions system on this character yet."] = "您的此角色尚未解锁惊魂幻象系统。"
+L["You have not unlocked the Skyriding system on this character yet."] = "您的此角色尚未解锁驭空术系统。"
 L["You have selected a different choice, or different number of points in a talent"] = "多选天赋的选择不同，或多点数天赋投入的点数不同。"
 L["You have the same talents"] = "你有相同的天赋"
 L["You have to reload your UI after disabling this module, for some of the change to take effect."] = "你必需重载界面才能禁用此模块。"

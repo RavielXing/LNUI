@@ -5,12 +5,22 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TipTac\media\tiptac_logo
 ## Dependencies: !!!Libs, TipTac
-## Version: 25.08.14
-## Author: Frozn45, Aezay (Earthen Ring EU)
+## Version: 25.09.16
+## Author: Frozn45, Aezay (Earthen Ring EU), M.O.S.S
 ## Notes: Adds Talent Spec and Average Item Level to Player Tooltips
+## Notes-zhCN: 显示天赋及装等相关提示信息
 ## Category-enUS: User Interface
+## Category-deDE: Benutzerinterface
+## Category-esES: Interfaz de usuario
+## Category-esMX: Interfaz de usuario
+## Category-frFR: Interface utilisateur
+## Category-itIT: Interfaccia utente
+## Category-koKR: 사용자 인터페이스
+## Category-ptBR: Interface do usuário
+## Category-ruRU: Интерфейс пользователя
 ## Category-zhCN: 用户界面
-## Category-zhTW: 工具提示
+## Category-zhTW: 使用者介面
+## Group: TipTac
 ## OptionalDeps: TipTac
 ## X-Category: Tooltip
 ## X-Website: https://www.curseforge.com/wow/addons/tiptac-reborn

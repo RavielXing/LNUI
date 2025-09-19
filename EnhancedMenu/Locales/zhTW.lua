@@ -2,9 +2,9 @@ if not LOCALE_zhTW then return end
 
 local L = select( 2, ...).L
 
-L["ENHANCED_MENU"] = "其他選項"
-L["PRESS_TO_COPY"] = "按 |cff00ff00Ctrl + C|r 復製"
-L["COPIED_TO_CLIP"] = "|cff00ff00已複製到剪切板|r"
+L["ENHANCED_MENU"] = "增強菜單"
+L["PRESS_TO_COPY"] = "按 CTRL + C 複製"
+L["COPIED_TO_CLIP"] = "已複製到剪切板"
 L["GUILD_INVITE"] = "邀請入會"
 L["COPY_NAME"] = "複製名字"
 L["SEND_WHO"] = "查詢"

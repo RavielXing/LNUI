@@ -1,0 +1,40 @@
+## Interface: 110200
+## Title:|cff19CCF9[LNui][界面]|r MountsJournal
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑收集增强
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎收集增強
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\MountsJournal\textures\mje.png
+## Dependencies: !!!Libs
+## DefaultState: Disabled
+## Author: sfmict
+## Version: v11.2.7
+## Notes: Improved Mounts Journal.
+## Notes-ruRU: Улучшенный журнал средств передвижения.
+## Category-enUS: Collections
+## Category-deDE: Kriegsmeutesammlungen
+## Category-esES: Colecciones de banda guerrera
+## Category-esMX: Colecciones de tropa
+## Category-frFR: Collections du bataillon
+## Category-itIT: Collezioni della Brigata
+## Category-koKR: 전투부대 수집품
+## Category-ptBR: Coleções do Bando de Guerra
+## Category-ruRU: Коллекции отряда
+## Category-zhCN: 战团藏品
+## Category-zhTW: 戰隊收藏
+## SavedVariables: MountsJournalDB
+## SavedVariablesPerCharacter: MountsJournalChar
+## OptionalDeps: LibStub, LibSFDropDown, LibThingsLoad, LibDeflate, OPie
+embeds.xml
+locales.xml
+Util.lua
+widgets\Binding.lua
+templates.xml
+Mounts.lua
+Old.lua
+database\SpecificDB.lua
+database\ClassDB.lua
+database\FamilyDB.lua
+database\MountsDB.lua
+Journal.lua
+components\components.xml
+config\config.xml

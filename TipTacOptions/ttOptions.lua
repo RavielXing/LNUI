@@ -100,6 +100,10 @@ if (C_PlayerInfo.GetPlayerMythicPlusRatingSummary) then
 	tinsert(ttOptionsGeneral, { type = "DropDown", var = "mythicPlusDungeonScoreFormat", label = "钥石评分格式", list = { ["分数"] = "dungeonScore", ["分数 + 最高限时层数"] = "both", ["最高限时层数"] = "highestSuccessfullRun" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 end
 
+if (LibFroznFunctions:IsAddOnEnabled("MythicDungeonTools")) then
+	tinsert(ttOptionsGeneral, { type = "Check", var = "showMythicPlusForcesFromMDT", label = "显示MDT插件敌人分布", tip = "这将显示Mythic Dungeon Tools (MDT)插件的敌人分布情况。", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+end
+
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMount", label = "显示坐骑", tip = "这将显示该角色当前坐骑.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountCollected", label = "已收藏", tip = "此选项以图标（√）（×）的方式提示你是否拥有该坐骑.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 122 });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountIcon", label = "图标", tip = "这将显示坐骑图标.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 210 });
@@ -121,6 +125,9 @@ tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildRank", label = "角�
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "guildRankFormat", label = "会阶格式", list = { ["会阶名称"] = "title", ["会阶名称 + 级别"] = "both", ["级别"] = "level" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") and factory:GetConfigValue("showGuildRank") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildMemberNote", label = "角色公会备注", tip = "启用此选项后您将看到角色在公会中的备注.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildOfficerNote", label = "角色公会官员备注", tip = "启用次选项后您将看到角色在公会中关于官员的备注.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showPlayerLocation", label = "显示玩家位置", tip = "位置数据仅对玩家本人及其队伍成员可用。区域和子区域信息仅对玩家本人可见。只有当玩家所在地图与所在区域不同时，才会显示该玩家的地图。", list = { ["|cffffa0a0不显示"] = "none", ["显示地图/区域/子区域"] = "mapAndZoneAndSubzone", ["显示地图/区域"] = "mapAndZone", ["仅显示地图"] = "map", ["显示区域/子区域"] = "zoneAndSubzone", ["仅显示区域"] = "zone" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
+tinsert(ttOptionsGeneral, { type = "Check", var = "showPlayerLocationOnlyForeignMap", label = "仅在非本队/自身所属区域地图上\n显示队伍成员的地图位置.", tip = "此设置仅会在未探索或者陌生地图上显示队伍成员的地图位置。", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and LibFroznFunctions:ExistsInTable(factory:GetConfigValue("showPlayerLocation"), { "mapAndZoneAndSubzone", "mapAndZone", "map" }) end });
 
 tinsert(ttOptionsGeneral, { type = "Check", var = "showBattlePetTip", label = "战斗宠物提示", tip = "为野外小宠物战斗显示特有提示.  在非英语客户端内可能需要禁用.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
 
@@ -336,29 +343,29 @@ if (LibFroznFunctions.hasWoWFlavor.challengeMode) then
 	
 	tinsert(ttOptionsHiding, { type = "TextOnly", label = "进入战斗" });
 
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatWorldUnits", label = "战斗时隐藏世界单位", tip = "在大秘境中战斗状态下隐藏世界单位的鼠标提示.", y = 10 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatFrameUnits", label = "战斗时隐藏框架单位", tip = "在大秘境中战斗状态下隐藏框架单位的鼠标提示.", x = 160 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatWorldTips", label = "战斗时隐藏世界提示", tip = "在大秘境中战斗状态下隐藏世界提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatFrameTips", label = "战斗时隐藏框架提示", tip = "在大秘境中战斗状态下隐藏框架提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatWorldUnits", label = "隐藏世界单位", tip = "在大秘境中战斗状态下隐藏世界单位的鼠标提示.", y = 10 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatFrameUnits", label = "隐藏框架单位", tip = "在大秘境中战斗状态下隐藏框架单位的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatWorldTips", label = "隐藏世界提示", tip = "在大秘境中战斗状态下隐藏世界提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatFrameTips", label = "隐藏框架提示", tip = "在大秘境中战斗状态下隐藏框架提示.", x = 160 });
 	
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatUnitTips", label = "战斗时隐藏所有单位提示", tip = "在大秘境中战斗状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatSpellTips", label = "战斗时隐藏法术提示", tip = "在大秘境中战斗状态下隐藏法术和技能的鼠标提示.", x = 160 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatItemTips", label = "战斗时隐藏物品提示", tip = "在大秘境中战斗状态下隐藏物品的鼠标提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatActionTips", label = "战斗时隐藏动作条提示", tip = "在大秘境中战斗状态下隐藏动作条的鼠标提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatExpBarTips", label = "战斗时隐藏经验条提示", tip = "在大秘境中战斗状态下隐藏经验条的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatUnitTips", label = "隐藏所有单位提示", tip = "在大秘境中战斗状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatSpellTips", label = "隐藏法术提示", tip = "在大秘境中战斗状态下隐藏法术和技能的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatItemTips", label = "隐藏物品提示", tip = "在大秘境中战斗状态下隐藏物品的鼠标提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatActionTips", label = "隐藏动作条提示", tip = "在大秘境中战斗状态下隐藏动作条的鼠标提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeInCombatExpBarTips", label = "隐藏经验条提示", tip = "在大秘境中战斗状态下隐藏经验条的鼠标提示.", x = 160 });
 
 	tinsert(ttOptionsHiding, { type = "TextOnly", label = "脱离战斗", y = 10 });
 
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeWorldUnits", label = "脱战时隐藏世界单位", tip = "在大秘境中脱战状态下隐藏世界单位的鼠标提示.", y = 10 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeFrameUnits", label = "脱战时隐藏框架单位", tip = "在大秘境中脱战状态下隐藏框架单位的鼠标提示.", x = 160 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeWorldTips", label = "脱战时隐藏世界提示", tip = "在大秘境中脱战状态下隐藏世界提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeFrameTips", label = "脱战时隐藏框架提示", tip = "在大秘境中脱战状态下隐藏框架提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeWorldUnits", label = "隐藏世界单位", tip = "在大秘境中脱战状态下隐藏世界单位的鼠标提示.", y = 10 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeFrameUnits", label = "隐藏框架单位", tip = "在大秘境中脱战状态下隐藏框架单位的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeWorldTips", label = "隐藏世界提示", tip = "在大秘境中脱战状态下隐藏世界提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeFrameTips", label = "隐藏框架提示", tip = "在大秘境中脱战状态下隐藏框架提示.", x = 160 });
 
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeUnitTips", label = "脱战时隐藏所有单位提示", tip = "在大秘境中脱战状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeSpellTips", label = "脱战时隐藏法术提示", tip = "在大秘境中脱战状态下隐藏法术和技能的鼠标提示.", x = 160 });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeItemTips", label = "脱战时隐藏物品提示", tip = "在大秘境中脱战状态下隐藏物品的鼠标提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeActionTips", label = "脱战时隐藏动作条提示", tip = "在大秘境中脱战状态下隐藏动作条的鼠标提示." });
-	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeExpBarTips", label = "脱战时隐藏经验条提示", tip = "在大秘境中脱战状态下隐藏经验条的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeUnitTips", label = "隐藏所有单位提示", tip = "在大秘境中脱战状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeSpellTips", label = "隐藏法术提示", tip = "在大秘境中脱战状态下隐藏法术和技能的鼠标提示.", x = 160 });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeItemTips", label = "隐藏物品提示", tip = "在大秘境中脱战状态下隐藏物品的鼠标提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeActionTips", label = "隐藏动作条提示", tip = "在大秘境中脱战状态下隐藏动作条的鼠标提示." });
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringChallengeModeExpBarTips", label = "隐藏经验条提示", tip = "在大秘境中脱战状态下隐藏经验条的鼠标提示.", x = 160 });
 end
 
 priority = priority + 1;
@@ -366,29 +373,29 @@ tinsert(ttOptionsHiding, { type = "Header", label = "优先级#" .. priority .. 
 
 tinsert(ttOptionsHiding, { type = "TextOnly", label = "进入战斗" });
 
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatWorldUnits", label = "战斗时隐藏世界单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界单位的鼠标提示.", y = 10 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatFrameUnits", label = "战斗时隐藏框架单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏框架单位的鼠标提示.", x = 160 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatWorldTips", label = "战斗时隐藏世界提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatFrameTips", label = "战斗时隐藏框架提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏框架提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatWorldUnits", label = "隐藏世界单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界单位的鼠标提示.", y = 10 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatFrameUnits", label = "隐藏框架单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏框架单位的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatWorldTips", label = "隐藏世界提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatFrameTips", label = "隐藏框架提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏框架提示.", x = 160 });
 
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatUnitTips", label = "战斗时隐藏所有单位提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatSpellTips", label = "战斗时隐藏法术提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏法术和技能的鼠标提示.", x = 160 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatItemTips", label = "战斗时隐藏物品提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏物品的鼠标提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatActionTips", label = "战斗时隐藏动作条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏动作条的鼠标提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatExpBarTips", label = "战斗时隐藏经验条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏经验条的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatUnitTips", label = "隐藏所有单位提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatSpellTips", label = "隐藏法术提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏法术和技能的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatItemTips", label = "隐藏物品提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏物品的鼠标提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatActionTips", label = "隐藏动作条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏动作条的鼠标提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceInCombatExpBarTips", label = "隐藏经验条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中战斗状态下隐藏经验条的鼠标提示.", x = 160 });
 
 tinsert(ttOptionsHiding, { type = "TextOnly", label = "脱离战斗", y = 10 });
 
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceWorldUnits", label = "脱战时隐藏世界单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界单位的鼠标提示.", y = 10 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceFrameUnits", label = "脱战时隐藏框架单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏框架单位的鼠标提示.", x = 160 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceWorldTips", label = "脱战时隐藏世界提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceFrameTips", label = "脱战时隐藏框架提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏框架提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceWorldUnits", label = "隐藏世界单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界单位的鼠标提示.", y = 10 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceFrameUnits", label = "隐藏框架单位", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏框架单位的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceWorldTips", label = "隐藏世界提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceFrameTips", label = "隐藏框架提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏框架提示.", x = 160 });
 
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceUnitTips", label = "脱战时隐藏所有单位提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceSpellTips", label = "脱战时隐藏法术提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏法术和技能的鼠标提示.", x = 160 });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceItemTips", label = "脱战时隐藏物品提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏物品的鼠标提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceActionTips", label = "脱战时隐藏动作条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏动作条的鼠标提示." });
-tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceExpBarTips", label = "脱战时隐藏经验条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏经验条的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceUnitTips", label = "隐藏所有单位提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏世界单位和框架单位的鼠标提示.", y = 10 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceSpellTips", label = "隐藏法术提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏法术和技能的鼠标提示.", x = 160 });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceItemTips", label = "隐藏物品提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏物品的鼠标提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceActionTips", label = "隐藏动作条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏动作条的鼠标提示." });
+tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsDuringInstanceExpBarTips", label = "隐藏经验条提示", tip = "在副本（地下城、团队副本、玩家对战（PvP）、竞技场、场景战役）中脱战状态下隐藏经验条的鼠标提示.", x = 160 });
 
 if (LibFroznFunctions.hasWoWFlavor.skyriding) then
 	priority = priority + 1;
@@ -807,6 +814,7 @@ if (TipTacItemRef) then
 	
 	tinsert(ttifOptions, { type = "Check", var = "if_showIcon", label = "显示图标材质与堆叠数量(可用时)", tip = "在鼠标提示中显示图标. 对于物品在可用时将显示其堆叠数量", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_smartIcons", label = "智能图标外观", tip = "启用时, TipTacItemRef将根据提示的显示位置确定是否需要图标. 例如, 它不会显示在操作栏或包槽上, 因为它们已经显示了一个图标", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
+	tinsert(ttifOptions, { type = "Check", var = "if_smartIconsShowStackCount", label = "始终显示可堆叠计数的图标", tip = "启用后，若存在堆叠计数，则将始终显示该图标。", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_smartIcons") end });
 	tinsert(ttifOptions, { type = "DropDown", var = "if_stackCountToTooltip", label = "显示堆叠数量", list = { ["|cffffa0a0不显示"] = "none", ["永远显示"] = "always", ["只有图标不显示时"] = "noicon" }, enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_showIconId", label = "显示图标ID", tip = "在鼠标提示中显示图标编号", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_borderlessIcons", label = "无边图标", tip = "启用此选项将会去掉图标的边框", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
@@ -934,6 +942,7 @@ local function Reset_OnClick(self)
 		if (option.var) then
 			cfg[option.var] = nil;	-- when cleared, they will read the default value from the metatable
 		end
+		configDb:RegisterDefaults(configDb.defaults);
 	end
 	TipTac:ApplyConfig();
 	f:BuildCategoryPage();

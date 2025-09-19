@@ -8,6 +8,20 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月19日更新内容][368版]：|r
+1.背包增强插件(Baganator)升级到744
+2.团队报警(DBM-Core)升级到11.2.16
+3.DBM五人副本模块(DBM-Dungeons)升级到213
+4.地图标记(HandyNotes)各模块升级到125
+5.全职业天赋汇总(MurlokExport)升级到20250918.011232
+6.便捷小工具插件(Plumber)升级到1.7.5
+7.缓解卡动作条(TalentTreeTweaks)升级到1.12.57
+8.鼠标提示增强(TipTac)升级到25.09.16
+9.世界任务增强(WorldQuestTracker)升级到11.2.0.538
+10.团队框架(Cell)升级到262
+11.坐骑收集增强(MountJournalEnhanced)下架，使用(MountsJournal)
+|cffFF1A1A（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）|r
+
 |cff19CCF9[2025年9月15日更新内容][367版]：|r
 1.老农插件中心(!!!163UI!!!)变好看了
 2.战斗计时(163UI_CombatTimer)变好看了
@@ -56,7 +70,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 3.Hekili输出助手(Hekili)升级到11.2.0-1.0.1f
 4.站位提醒(GTFO)升级到5.18.7
 5.队友技能监控(omnicd)升级到2.8.25
-6.界任务增强(WorldQuestTracker)升级到11.2.0.537
+6.世界任务增强(WorldQuestTracker)升级到11.2.0.537
 7.背包增强插件(Baganator)升级到735
 8.背包物品同步(Syndicator)升级到230
 9.便捷小工具插件(Plumber)升级到1.7.4-e

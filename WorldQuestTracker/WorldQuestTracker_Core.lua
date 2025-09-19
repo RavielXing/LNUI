@@ -1289,12 +1289,6 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 				WQTPathFrame.bIsShowingLine = true
 			end
 
-			--pin mixin
-			WorldQuestTrackerPathPinMixin = CreateFromMixins(MapCanvasPinMixin)
-			function WorldQuestTrackerPathPinMixin:OnLoad()
-				self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
-			end
-
 			WQTPathFrame.texturePool = {}
 			WQTPathFrame.texturesNotInUse = {}
 
@@ -2451,13 +2445,13 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 				local l, r, t, b = unpack(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.coords)
 
 				if (WorldQuestTracker.db.profile.filter_always_show_faction_objectives) then
-					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
-					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
+					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"])
+					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
 					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
 				else
-					GameCooltip:AddLine("忽略新区域", "", 1, "silver")  --lnui
-					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)  --lnui
+					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"], "", 1, "silver")
+					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
 					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_faction_objectives)
@@ -2466,13 +2460,13 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				--[= --this is deprecated at the moment, but might be needed again in the future
 				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
-					GameCooltip:AddLine("Ignore New Zones", "", 1, "orange")
-					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon.", "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)
 					GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, 0, 1, 0, 1)
 					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
 				else
-					GameCooltip:AddLine("Ignore New Zones", "", 1, "silver")
-					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon", "", 2)
+					GameCooltip:AddLine("忽略新区域", "", 1, "silver")
+					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)
 					--GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_brokenshore_bypass)

@@ -339,7 +339,7 @@ function ns.RightArrow(frame)
 			frame.arrow = frame.healthBar:CreateTexture(nil, "ARTWORK")
 			frame.arrow:SetTexture("Interface\\Addons\\PlateColor\\texture\\blue.tga")
 			frame.arrow:SetSize(24, 24)										-- 箭头大小，lnui
-			frame.arrow:SetVertexColor(1,1,1)  -- 箭头颜色，lnui
+			frame.arrow:SetVertexColor(0,255,255)  -- 箭头颜色，lnui
 			frame.arrow:Hide()
 		end
 		if not frame.arrow then return end

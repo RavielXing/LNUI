@@ -77,7 +77,7 @@
     <Include file="..\..\TeleportMenu\CfgTeleportMenu.lua"/>
     <Include file="..\..\CaerdonWardrobe\CfgCaerdonWardrobe.lua"/>
     <Include file="..\..\TalentTreeTweaks\CfgTalentTreeTweaks.lua"/>
-    <Include file="..\..\MountJournalEnhanced\CfgMountJournalEnhanced.lua"/>
+    <Include file="..\..\MountsJournal\CfgMountsJournal.lua"/>
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
     <Include file="..\..\CooldownDone\CfgCooldownDone.lua"/>
     <Include file="..\..\PatronOffers\CfgPatronOffers.lua"/>
