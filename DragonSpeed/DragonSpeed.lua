@@ -4,7 +4,7 @@ local DB_NAME = "DragonSpeedDB"
 -- 默认配置
 local defaults = {
     showSpeed = true,
-    enableMountAnimation = true,
+    enableMountAnimation = true,  -- 新增：是否启用坐骑动画美化
     frameTheme = "gold",
     position = { point = "BOTTOM", relativeTo = "EncounterBar", relativePoint = "BOTTOM", x = 0, y = -18 }
 }
@@ -24,12 +24,9 @@ local COLOR = {
 }
 local FACTOR = 1  -- 8.1版本系数
 
--- 预定义字体路径
-local FONT_PATH = STANDARD_TEXT_FONT
-local FONT_SIZE = 14
-local FONT_FLAGS = "OUTLINE"
-
 -- 初始化变量
+local lastUpdate = 0
+local lastLagUpdate = 0
 local homeLatency, worldLatency
 local speedFrame
 
@@ -53,7 +50,7 @@ local function CreateSpeedFrame()
     
     -- 创建文本显示
     speedFrame.text = speedFrame:CreateFontString(nil, "OVERLAY")
-    speedFrame.text:SetFont(FONT_PATH, FONT_SIZE, FONT_FLAGS)
+    speedFrame.text:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
     speedFrame.text:SetPoint("CENTER")
     speedFrame.text:SetTextColor(COLOR.FAST[1], COLOR.FAST[2], COLOR.FAST[3])
     speedFrame.text:SetText("")
@@ -76,73 +73,49 @@ local function CreateSpeedFrame()
 end
 
 -- 核心更新函数
-local function UpdateSpeed()
-    if not ns.db.showSpeed or not speedFrame then
+local function UpdateSpeed(self, elapsed)
+    if not ns.db.showSpeed then
         if speedFrame then speedFrame:Hide() end
         return
     end
     
-    speedFrame:Show()
+    if speedFrame then speedFrame:Show() end
     
-    local isGliding, canGlide, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
-    
-    if isGliding and canGlide and forwardSpeed and forwardSpeed > 1 then
-        local speedValue = forwardSpeed * FACTOR
-        local displaySpeed = speedValue > 100 and ("> "..100) or math.floor(speedValue)
+    lastUpdate = lastUpdate + elapsed
+    lastLagUpdate = lastLagUpdate + elapsed
+
+    -- 每10秒更新网络延迟
+    if lastLagUpdate >= LAG_UPDATE_INTERVAL then
+        _, _, homeLatency, worldLatency = GetNetStats()
+        lastLagUpdate = 0
+    end
+
+    -- 每秒更新速度显示
+    if lastUpdate >= UPDATE_INTERVAL then
+        local isGliding, canGlide, forwardSpeed = C_PlayerInfo.GetGlidingInfo()
         
-        -- 设置颜色
-        if speedValue > 60 then
-            speedFrame.text:SetTextColor(unpack(COLOR.FAST))
-        elseif speedValue > 45 then
-            speedFrame.text:SetTextColor(unpack(COLOR.MEDIUM))
+        if isGliding and canGlide and forwardSpeed and forwardSpeed > 1 then
+            local speedValue = forwardSpeed * FACTOR
+            local displaySpeed = speedValue > 100 and ("> "..100) or math.floor(speedValue)
+            
+            -- 设置颜色
+            if speedValue > 60 then
+                speedFrame.text:SetTextColor(unpack(COLOR.FAST))
+            elseif speedValue > 45 then
+                speedFrame.text:SetTextColor(unpack(COLOR.MEDIUM))
+            else
+                speedFrame.text:SetTextColor(unpack(COLOR.SLOW))
+            end
+            
+            speedFrame.text:SetText(("%s%%"):format(displaySpeed))
+            speedFrame.background:Show()
         else
-            speedFrame.text:SetTextColor(unpack(COLOR.SLOW))
+            speedFrame.text:SetText("")
+            speedFrame.background:Hide()
         end
         
-        speedFrame.text:SetText(("%s%%"):format(displaySpeed))
-        speedFrame.background:Show()
-    else
-        speedFrame.text:SetText("")
-        speedFrame.background:Hide()
+        lastUpdate = 0
     end
-end
-
--- 内存回收函数
-local function CollectGarbageIfNeeded()
-    -- 每5分钟执行一次垃圾回收
-    if not ns.lastGCTime or GetTime() - ns.lastGCTime > 300 then
-        collectgarbage("collect")
-        ns.lastGCTime = GetTime()
-    end
-end
-
--- 设置定时器
-local function SetupTimers()
-    -- 移除原有的 OnUpdate 脚本
-    if speedFrame then
-        speedFrame:SetScript("OnUpdate", nil)
-    end
-    
-    -- 取消现有定时器
-    if ns.updateTimer then
-        ns.updateTimer:Cancel()
-        ns.updateTimer = nil
-    end
-    
-    if ns.lagTimer then
-        ns.lagTimer:Cancel()
-        ns.lagTimer = nil
-    end
-    
-    -- 创建新定时器
-    ns.updateTimer = C_Timer.NewTicker(UPDATE_INTERVAL, function()
-        UpdateSpeed()
-        CollectGarbageIfNeeded()
-    end)
-    
-    ns.lagTimer = C_Timer.NewTicker(LAG_UPDATE_INTERVAL, function()
-        _, _, homeLatency, worldLatency = GetNetStats()
-    end)
 end
 
 -- 坐骑动画特效模块
@@ -186,12 +159,6 @@ local function CreateOptionsPanel()
     enableCheckbox:SetChecked(ns.db.showSpeed)
     enableCheckbox:SetScript("OnClick", function(self)
         ns.db.showSpeed = self:GetChecked()
-        if ns.db.showSpeed then
-            speedFrame:Show()
-        else
-            speedFrame:Hide()
-        end
-        SetupTimers()
     end)
     
     -- 启用坐骑动画美化
@@ -252,6 +219,7 @@ end
 -- 初始化
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         -- 初始化设置
@@ -271,13 +239,15 @@ f:SetScript("OnEvent", function(self, event, arg1)
             speedFrame:Hide()
         end
         
+        self:UnregisterEvent("ADDON_LOADED")
+    elseif event == "PLAYER_ENTERING_WORLD" then
         -- 初始化坐骑动画模块
         SetupMountAnimation()
         
-        -- 设置定时器
-        SetupTimers()
+        -- 设置更新脚本
+        speedFrame:SetScript("OnUpdate", UpdateSpeed)
         
-        self:UnregisterEvent("ADDON_LOADED")
+        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     end
 end)
 

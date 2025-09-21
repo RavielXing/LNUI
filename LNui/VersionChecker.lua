@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 368
+    local version = 369
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,19 +83,22 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月19日更新内容][368版]：|r
-1.背包增强插件(Baganator)升级到744
+        content:SetText([[|cff19CCF9[2025年9月20日更新内容][369版]：|r
+1.背包增强插件(Baganator)升级到746
 2.团队报警(DBM-Core)升级到11.2.16
 3.DBM五人副本模块(DBM-Dungeons)升级到213
 4.地图标记(HandyNotes)各模块升级到125
-5.全职业天赋汇总(MurlokExport)升级到20250918.011232
+5.全职业天赋汇总(MurlokExport)升级到20250920.011116
 6.便捷小工具插件(Plumber)升级到1.7.5
 7.缓解卡动作条(TalentTreeTweaks)升级到1.12.57
 8.鼠标提示增强(TipTac)升级到25.09.16
 9.世界任务增强(WorldQuestTracker)升级到11.2.0.538
 10.团队框架(Cell)升级到262
-11.坐骑收集增强(MountJournalEnhanced)下架，使用(MountsJournal)
+11.稀有精英探测(RareScanner)升级到11.2.0.12
+12.坐骑收集增强(MountJournalEnhanced)下架，使用(MountsJournal)
 |cffFF1A1A（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）|r
+13.修复副本卡顿的问题
+14.集合石(MeetingStone)升级到20250823_经典UI版
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

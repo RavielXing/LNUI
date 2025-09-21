@@ -27,4 +27,5 @@
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
+
 MPlusAffixes.lua

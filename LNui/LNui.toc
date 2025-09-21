@@ -19,7 +19,6 @@ FriendsGuildTab.lua
 GuildRosterButtons.lua
 PingPing.lua
 QuestFont.lua
-Simc.lua
 SlashCommands.lua
 8.0\ChallengesGuildBest.xml
 

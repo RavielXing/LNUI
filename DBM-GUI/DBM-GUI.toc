@@ -30,7 +30,6 @@ localization.en.lua
 localization.cn.lua
 localization.tw.lua
 
-
 DBM-GUI.lua
 DBM-GUI_TestUI.lua
 DBM-GUI_DropDownNEW.lua

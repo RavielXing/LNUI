@@ -36,7 +36,6 @@
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
-
 JadeSerpentTemple\WiseMari.lua
 JadeSerpentTemple\LibraryEvent.lua
 JadeSerpentTemple\LiuFlameheart.lua

@@ -34,7 +34,6 @@
 localization.en.lua
 localization.cn.lua
 localization.tw.lua
-
 AhnKahet\Taldaram.lua
 AhnKahet\Nadox.lua
 AhnKahet\JedogaShadowseeker.lua

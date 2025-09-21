@@ -35,7 +35,6 @@
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
-
 Auchindoun\AuchTrash.lua
 Auchindoun\ProtectorOfAuch.lua
 Auchindoun\Nyami.lua
