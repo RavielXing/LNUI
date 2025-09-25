@@ -2,11 +2,29 @@ local ADDON_NAME = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(ADDON_NAME, "enUS", true)
 
 
+-- toggle maps
+L["Blocked in combat"] = true
+L["Required for"] = true
+L["Toggle Maps"] = true
+L["Toggle Maps function is disabled"] = true
+L["Switch after battle"] = true
+L["Changing the world map via a MapNotes icon will be done after the battle, as this is no longer possible during the battle without causing an error"] = true
+L["Shows an information on the screen when a map change has been attempted in battle"] = true
+L["Enables the ability to toggle the displayed world map by clicking on certain MapNotes icons"] = true
+L["This was previously enabled automatically and is now an option to enable or disable"] = true
+-- Flightmaster maps
+L["Button"] = true
+L["Show the MapNotes button on the Flightmap"] = true
+L["Show Instances"] = true
+L["Hide Instances"] = true
 -- Class Hall
 L["Artifact Forge"] = true
 L["Class Hall"] = true
 L["The entrance of each class must first be unlocked before they are accessible"] = true
 -- Worldmap
+L["Worldmap player arrow"] = true
+L["Changes the size of the display"] = true
+L["Enables the ability to change the size of the player arrow on the world map"] = true
 L["Change zone map"] = true
 L["This allows you to automatically switch the world map to the map of the new area when you leave one zone and enter a new one"] = true
 -- Npc
@@ -45,13 +63,18 @@ L["This will redisplay the previously discovered icons of the race category on a
 L["Travel to this point and click on the mole machine on site to unlock it"] = true
 L["The icons are only visible if you belong to the corresponding race"] = true
 L["Otherwise, the icons in this category are not visible to you"] = true
--- Minimap Arrow
+-- Minimap Arrow & coordinates
+L["Mouse coordinates"] = true
+L["Player coordinates"] = true
+L["Hold down Shift + Left mouse button to move"] = true
 L["The MapNotes player arrow disappears from the minimap for the set number of seconds when you hover over it"] = true
 L["This makes it easier for the player to see which other icon is currently under the player"] = true
 L["Unfortunately does not work in instances"] = true
 L["Minimap player arrow"] = true
 L["Displays the player arrow on the minimap layered above addon-created icons"] = true
 L["Coordinates"] = true
+L["Two mouse coordinate windows are created on the world map: one on the minimized world map and one on the maximized world map"] = true 
+L["The mouse coordinate windows share size and transparency, but can be positioned differently"] = true
 L["Creates a window for displaying the coordinates"] = true
 L["Only visible when the world map is open"] = true
 L["Function"] = true
@@ -112,6 +135,9 @@ L["Rogue"] = true
 L["Shaman"] = true
 L["Warlock"] = true
 L["Warrior"] = true
+L["Death Knight"] = true
+L["Monk"] = true
+L["Demon Hunter"] = true
 L["Weapon Master"] = true
 --0.08
 L["Has not been unlocked yet"] = true
@@ -220,6 +246,7 @@ L["Reveals unexplored areas and shows the individual areas of each zone that are
 L["Description"] = true
 L["Position of the real Instance Entrance"] = true
 L["Way to the Instance Entrance"] = true
+L["Way to the Delve Entrance"] = true
 L["Also disables all Blizzard Instance icons on the zone map. However, these can be reactivated on the map at the top right under the 'Map filter' dungeon entrance magnifying glass. Disable and enable MapNotes VS again. blizzard, deactivates the instance icons on the zone map again"] = true
 L["Hides certain Blizzard icons (e.g. Horde/Alliance/Neutral capitals icon or general travel icons on the map) and replaces them with almost identical MapNotes icons, providing additional information and functionality"] = true
 L["Removes the Blizzard symbols only where MapNotes symbols and Blizzard symbols overlap, thereby making the tooltip and the function of the MapNote symbols usable again on the overlapping points"] = true
@@ -242,6 +269,9 @@ L["Hide the MapNotes button on the worldmap"] = true
 L["hide MapNotes!"] = true
 L["Disable MapNotes, all icons will be hidden on each map and all categories will be disabled"] = true
 L["Adventure guide"] = true
+L["Adventure guide function is disabled"] = true
+L["Clicking on an instance icon outside of a zone map does not open the adventure guide, but rather the world map where the instance is located"] = true
+L["The „Toggle Maps“ function is responsible for this"] = true
 L["Left-clicking on a MapNotes raid (green), dungeon (blue) or multiple icon (green&blue) on the map opens the corresponding dungeon or raid map in the Adventure Guide"] = true
 L["TomTom waypoints"] = true
 L["extra information"] = true

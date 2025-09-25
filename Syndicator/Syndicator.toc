@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Syndicator\Assets\logo.tga
 ## Dependencies: !!!Libs, Baganator
-## Version: 234
+## Version: 238
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 
@@ -32,7 +32,7 @@ Core\Constants.lua
 Core\Config.lua
 Core\Utilities.lua
 Core\SlashCmd.lua
-Core\Main.lua
+Core\Initialize.lua
 
 Options\Initialize.lua
 
@@ -48,7 +48,7 @@ Tracking\AuctionCacheLegacy.lua
 Tracking\ItemSummaries.lua
 Tracking\Tooltips.lua
 Tracking\CurrencyTooltipData.lua
-Tracking\Main.lua
+Tracking\Initialize.lua
 
 Search\Constants.lua
 Search\Initialize.lua

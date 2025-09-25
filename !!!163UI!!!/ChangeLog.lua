@@ -8,12 +8,27 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月25日更新内容][370版]：|r
+1.拍卖小助手(Auctionator)升级到295
+2.背包增强插件(Baganator)升级到754
+3.多米诺动作条(Dominos)升级到11.2.2
+4.地图全笔记(HandyNotes_MapNotes)升级到3.0.9
+5.大米战利品查询(KeystoneLoot)升级到1.10.7
+6.全职业天赋汇总(MurlokExport)升级到20250924.011344
+7.技能冷却计时(OmniCC)升级到11.2.7
+8.背包物品同步(Syndicator)升级到236
+9.技能超距提示(tullaRange)升级到11.1.3
+10.库文件(!!!Libs)升级到20250928
+11.团队报警(DBM-Core)升级到11.2.17
+12.DBM五人副本模块(DBM-Dungeons)升级到214
+13.装备装等观察(ItemInfoOverlay)升级到2.3.21
+
 |cff19CCF9[2025年9月20日更新内容][369版]：|r
-1.背包增强插件(Baganator)升级到746
+1.背包增强插件(Baganator)升级到748
 2.团队报警(DBM-Core)升级到11.2.16
 3.DBM五人副本模块(DBM-Dungeons)升级到213
 4.地图标记(HandyNotes)各模块升级到125
-5.全职业天赋汇总(MurlokExport)升级到20250920.011116
+5.全职业天赋汇总(MurlokExport)升级到20250921.012026
 6.便捷小工具插件(Plumber)升级到1.7.5
 7.缓解卡动作条(TalentTreeTweaks)升级到1.12.57
 8.鼠标提示增强(TipTac)升级到25.09.16
@@ -24,6 +39,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 |cffFF1A1A（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）|r
 13.修复副本卡顿的问题
 14.集合石(MeetingStone)升级到20250823_经典UI版
+15.地图全笔记(HandyNotes_MapNotes)升级到3.0.8
 
 |cff19CCF9[2025年9月15日更新内容][367、8版]：|r
 1.老农插件中心(!!!163UI!!!)变好看了

@@ -54,45 +54,16 @@ local EQUIPMENT_SLOTS = {
     {slotId = 17, name = SECONDARYHANDSLOT}
 }
 
--- 从InspectUnit.lua中移植的背景框设置
-local SLOT_BACKDROP = {
-    bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
-    edgeFile = "Interface\\Buttons\\WHITE8X8",
-    tile     = true,
-    tileSize = 8,
-    edgeSize = 1,
-    insets   = {left = 1, right = 1, top = 1, bottom = 1}
-}
-
 --------------------
 -- Mixin
 --------------------
 IIOEquipmentSummaryEntryMixin = {}
 
 function IIOEquipmentSummaryEntryMixin:OnLoad()
-    -- 创建类似TinyInspect中的槽位名称背景框
-    self.SlotNameBackground = CreateFrame("Frame", nil, self, "BackdropTemplate")
-    self.SlotNameBackground:SetSize(30, 13)
-    self.SlotNameBackground:SetPoint("LEFT")
-    self.SlotNameBackground:SetBackdrop(SLOT_BACKDROP)
-    self.SlotNameBackground:SetBackdropBorderColor(0, 0.9, 0.9, 0.2)
-    self.SlotNameBackground:SetBackdropColor(0, 0.9, 0.9, 0.2)
-    
-    -- 将槽位名称文本放入背景框中
-    self.SlotName:SetParent(self.SlotNameBackground)
-    self.SlotName:ClearAllPoints()
-    self.SlotName:SetPoint("CENTER", self.SlotNameBackground, "CENTER", 6, 1)
-    self.SlotName:SetTextColor(0, 0.9, 0.9)
-    
     self:UpdateAppearance()
 end
 
 function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
-    -- 确保 SlotNameBackground 存在
-    if not self.SlotNameBackground then
-        self:OnLoad() -- 如果不存在，调用 OnLoad 创建它
-    end
-    
     local font, size, style = GameTooltipText:GetFont()
     self.SlotName:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemLevel:SetFont(font, Module:GetConfig(CONFIG_FONT_SIZE), style)
@@ -112,20 +83,31 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     self:SetHeight(Module:GetConfig(CONFIG_FONT_SIZE) + 2)
 
-    -- 确保 SlotNameBackground 存在后再进行操作
-    if self.SlotNameBackground then
-        if Module:GetConfig(CONFIG_SLOT_NAME) then
-            self.Crit:ClearAllPoints()
-            self.Crit:SetPoint("TOPLEFT", self.SlotNameBackground, "TOPRIGHT", 4, 0)
+    if Module:GetConfig(CONFIG_SLOT_NAME) then
+        self.Crit:ClearAllPoints()
+        self.Crit:SetPoint("TOPLEFT", self.SlotName, "TOPRIGHT", 2, 0)
 
-            self.SlotNameBackground:Show()
-            self.SlotName:Show()
-        else
-            self.Crit:ClearAllPoints()
-            self.Crit:SetPoint("TOPLEFT", self)
-            self.SlotNameBackground:Hide()
-            self.SlotName:Hide()
-        end
+        self.SlotName:SetTextColor(0, 0.9, 0.9)
+        self.SlotName:SetJustifyH("CENTER")
+        
+        self.SlotNameBackdrop:SetBackdrop({
+            bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Buttons\\WHITE8X8",
+            tile     = true,
+            tileSize = 8,
+            edgeSize = 1,
+            insets   = {left = 1, right = 1, top = 1, bottom = 1}
+        })
+        self.SlotNameBackdrop:SetBackdropBorderColor(0, 0.9, 0.9, 0.2)
+        self.SlotNameBackdrop:SetBackdropColor(0, 0.9, 0.9, 0.2)
+        self.SlotNameBackdrop:Show()
+
+        self.SlotName:Show()
+    else
+        self.Crit:ClearAllPoints()
+        self.Crit:SetPoint("TOPLEFT", self)
+        self.SlotName:Hide()
+        self.SlotNameBackdrop:Hide()
     end
 
     if Module:GetConfig(CONFIG_STAT_ICON) then
@@ -135,9 +117,9 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.ItemLevel:ClearAllPoints()
         self.ItemLevel:SetPoint(
             "TOPLEFT",
-            (Module:GetConfig(CONFIG_SLOT_NAME) and self.SlotNameBackground) or self,
+            (Module:GetConfig(CONFIG_SLOT_NAME) and self.SlotName) or self,
             (Module:GetConfig(CONFIG_SLOT_NAME) and "TOPRIGHT") or "TOPLEFT",
-            (Module:GetConfig(CONFIG_SLOT_NAME) and 4) or 0,
+            (Module:GetConfig(CONFIG_SLOT_NAME) and 2) or 0,
             0
         )
         self:ToggleStats()
@@ -145,15 +127,15 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     local temp = self.ItemLevel:GetText()
 
+    
+
     -- 重新计算宽度
     self.ItemLevel:SetText("1000")
     local itemLevelWidth = self.ItemLevel:GetUnboundedStringWidth()
     self.ItemLevel:SetWidth(itemLevelWidth)
     self.ItemLevel:SetText(temp)
-    self.ItemLevel:SetTextColor(1,0.82,0)
 
-    -- 增加ItemLink的宽度以容纳升级类别文本
-    self.ItemLink:SetWidth((Module:GetConfig(CONFIG_FONT_SIZE) * 20) - itemLevelWidth)
+    self.ItemLink:SetWidth((Module:GetConfig(CONFIG_FONT_SIZE) * 14) - itemLevelWidth + (Module:GetConfig("itemUpgradeTrack.enable") and ((Module:GetConfig("itemUpgradeTrack.level") and 4 or 2)  * Module:GetConfig(CONFIG_FONT_SIZE)) or 0))
 end
 
 function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, itemLink, itemLevel)
@@ -181,46 +163,23 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
         end
 
         self.ItemLevel:SetText(itemLevel)
-        
-        -- 添加装备升级信息显示
-        local itemText = itemLink:gsub("[%[%]]", "")
-        local upgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
-        if upgradeInfo and upgradeInfo.trackString then
-            -- 使用游戏内标准的装备升级轨道颜色
-            local color
-            local trackString = upgradeInfo.trackString:lower()
-            
-            if trackString:find("神话") or trackString:find("mythic") then
-                color = "FF7D00" -- 神话品质颜色
-            elseif trackString:find("英雄") or trackString:find("heroic") then
-                color = "A335EE" -- 英雄品质颜色
-            elseif trackString:find("勇士") or trackString:find("valor") then
-                color = "0070DD" -- 勇士品质颜色
-            elseif trackString:find("老兵") or trackString:find("veteran") then
-                color = "1EFF00" -- 老兵品质颜色
-            elseif trackString:find("探索者") or trackString:find("explorer") or 
-                   trackString:find("冒险者") or trackString:find("adventurer") then
-                color = "FFFFFF" -- 探索者和冒险者品质颜色
-            else
-                -- 默认颜色（根据当前等级与最大等级的比例）
-                local ratio = upgradeInfo.currentLevel / upgradeInfo.maxLevel
-                if ratio >= 0.75 then
-                    color = "1EFF00" -- 绿色
-                elseif ratio >= 0.5 then
-                    color = "0070DD" -- 蓝色
-                elseif ratio >= 0.25 then
-                    color = "A335EE" -- 紫色
+
+        if Module:GetConfig("itemUpgradeTrack.enable") then
+            local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
+            if itemUpgradeInfo and itemUpgradeInfo.trackString then
+                if Module:GetConfig("itemUpgradeTrack.level") then
+                    self.ItemLink:SetText(itemLink:gsub("[%[%]]", "")..Utils.GetColoredItemLevelText(" ["..itemUpgradeInfo.trackString..itemUpgradeInfo.currentLevel.."/"..itemUpgradeInfo.maxLevel.."]", itemLink))
                 else
-                    color = "FF7D00" -- 橙色
+                    self.ItemLink:SetText(itemLink:gsub("[%[%]]", "")..Utils.GetColoredItemLevelText(" ["..itemUpgradeInfo.trackString.."]", itemLink))
                 end
+                
+            else
+                self.ItemLink:SetText(itemLink:gsub("[%[%]]", ""))
             end
-            
-            itemText = itemText .. format(" |cff%s[%s %s/%s]|r", 
-                color, 
-                upgradeInfo.trackString, upgradeInfo.currentLevel, upgradeInfo.maxLevel)
+        else
+            self.ItemLink:SetText(itemLink:gsub("[%[%]]", ""))
         end
         
-        self.ItemLink:SetText(itemText)
     else
         self:ToggleStats()
         self.ItemLevel:SetText("-")
@@ -473,7 +432,6 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                             end
                         end
                     end
-
                 end
 
                 entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
@@ -602,8 +560,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local width = 12
             + (Module:GetConfig(CONFIG_SLOT_NAME) and 42 or 0)
             + (Module:GetConfig(CONFIG_STAT_ICON) and (Module:GetConfig(CONFIG_FONT_SIZE) * 4 + 8) or 0)
-            + (Module:GetConfig(CONFIG_FONT_SIZE) * 17)--lnui
-            + 12--lnui
+            + (Module:GetConfig(CONFIG_FONT_SIZE) * 13)--lnui
+            + 12
+            + (Module:GetConfig("itemUpgradeTrack.enable") and ((Module:GetConfig("itemUpgradeTrack.level") and 4 or 2) * Module:GetConfig(CONFIG_FONT_SIZE)) or 0)
         self:SetSize(width, height)
     else
 

@@ -374,7 +374,7 @@ function TeamStatsUI_CreateMinimapButton()
     local ldb = LibStub("LibDataBroker-1.1"):NewDataObject("AbyTeamStats", {
         type = "launcher",
         label = "团队信息统计",
-        icon = "Interface\\Icons\\Spell_Deathknight_UnholyPresence",
+        icon = "Interface\\AddOns\\AbyTeamStats\\logo",
         iconCoords = {0.08, 0.92, 0.08, 0.92},
         OnClick = function(self, button) CoreUIShowOrHide(TeamStatsFrame, not TeamStatsFrame:IsVisible()) end,
     })

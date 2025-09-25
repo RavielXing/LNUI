@@ -1083,7 +1083,7 @@ function UUI.Center.ScrollCreateOnButton(lineButton)
     b.UpdateTooltip = UUI.Center.ButtonUpdateTooltip; --无法换行了
 
     --如果直接贴texture则高光效果不同
-    local icon = b:Frame():Key("icon"):Size(UUI.ICON_W):TL(4, -4)
+    local icon = b:Frame():Key("icon"):Size(UUI.ICON_W):TL(4, -6)--lnui，图标位置
     :Texture():Key("tex"):ALL():SetTexture("Interface\\Buttons\\Button-Backpack-Up"):up()
     :un();
 

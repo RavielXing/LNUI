@@ -52,7 +52,7 @@ L["BtnAnnNoSelect"] = "請至少選擇一個團員";
 
 L["CopyDialogTitleText"] = "請按Ctrl+C復製到瀏覽器中打開";
 
-L["TitleText"] = "愛不易團員信息統計";
+L["TitleText"] = "團員信息統計";
 L["HeaderClass"] = CLASS;
 L["HeaderPlayerName"] = "成員名稱";
 L["HeaderGS"] = "裝等";

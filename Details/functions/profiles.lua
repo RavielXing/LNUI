@@ -1881,7 +1881,7 @@ function Details:RestoreState_CurrentMythicDungeonRun()
 				print("D! (debug) mythic level isn't equal.", mythicLevel, savedTable.level)
 			end
 		else
-			print("D! (debug) zone name or zone Id isn't the same:", zoneName, savedTable.dungeon_name, currentZoneID, savedTable.dungeon_zone_id)
+			-- print("D! (debug) zone name or zone Id isn't the same:", zoneName, savedTable.dungeon_name, currentZoneID, savedTable.dungeon_zone_id)--lnui
 		end
 
 		--mythic run is over

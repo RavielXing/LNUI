@@ -2,11 +2,29 @@
 local L = LibStub("AceLocale-3.0"):NewLocale(ADDON_NAME, "zhCN")
 if not L then return end
 
+-- toggle maps
+L["Blocked in combat"] = "战斗中被阻止"
+L["Required for"] = "需要于"
+L["Toggle Maps"] = "切換地圖"
+L["Toggle Maps function is disabled"] = "“切换地图”功能已禁用"
+L["Switch after battle"] = "战斗后切换"
+L["Changing the world map via a MapNotes icon will be done after the battle, as this is no longer possible during the battle without causing an error"] = "通过 MapNotes 图标更改世界地图将在战斗结束后进行，因为在战斗中这样做已无法避免错误"
+L["Shows an information on the screen when a map change has been attempted in battle"] = "当在战斗中尝试切换地图时，会在屏幕上显示提示"
+L["Enables the ability to toggle the displayed world map by clicking on certain MapNotes icons"] = "允许通过点击某些 MapNotes 图标来切换显示的世界地图"
+L["This was previously enabled automatically and is now an option to enable or disable"] = "此功能以前是自动启用的，现在可以选择启用或禁用"
+-- Flightmaster maps
+L["Button"] = "按鈕"
+L["Show the MapNotes button on the Flightmap"] = "在飛行地圖上顯示 MapNotes 按鈕"
+L["Show Instances"] = "显示副本"
+L["Hide Instances"] = "隐藏副本"
 -- Class Hall
 L["Artifact Forge"] = "神器熔炉"
 L["Class Hall"] = "职业大厅"
 L["The entrance of each class must first be unlocked before they are accessible"] = "必须先解锁每个职业的入口，才能进入"
 -- Worldmap
+L["Worldmap player arrow"] = "世界地图玩家箭头"
+L["Changes the size of the display"] = "更改显示大小"
+L["Enables the ability to change the size of the player arrow on the world map"] = "允许更改世界地图上玩家箭头的大小"
 L["Change zone map"] = "切换区域地图"
 L["This allows you to automatically switch the world map to the map of the new area when you leave one zone and enter a new one"] = "这将使你在离开一个区域并进入新区域时，世界地图自动切换到新区域的地图"
 -- Npc
@@ -45,13 +63,18 @@ L["This will redisplay the previously discovered icons of the race category on a
 L["Travel to this point and click on the mole machine on site to unlock it"] = "前往此地点并点击现场的地鼠机器以解锁它"
 L["The icons are only visible if you belong to the corresponding race"] = "只有属于相应种族时才会显示图标"
 L["Otherwise, the icons in this category are not visible to you"] = "否则，此类别中的图标对你不可见"
--- Minimap Arrow
+-- Minimap Arrow & coordinates
+L["Mouse coordinates"] = "鼠标坐标"
+L["Player coordinates"] = "玩家坐标"
+L["Hold down Shift + Left mouse button to move"] = "按住 Shift + 鼠标左键以移动"
 L["The MapNotes player arrow disappears from the minimap for the set number of seconds when you hover over it"] = "当鼠标悬停在其上时，MapNotes 玩家箭头将在设定的秒数内从小地图上消失"
 L["This makes it easier for the player to see which other icon is currently under the player"] = "这使玩家更容易看清当前位于玩家下方的其他图标"
 L["Unfortunately does not work in instances"] = "在副本中无法使用"
 L["Minimap player arrow"] = "小地图玩家箭头"
 L["Displays the player arrow on the minimap layered above addon-created icons"] = "在小地图上显示玩家箭头，位于插件创建的图标之上"
 L["Coordinates"] = "坐标"
+L["Two mouse coordinate windows are created on the world map: one on the minimized world map and one on the maximized world map"] = "世界地图上会创建两个鼠标坐标窗口：一个在缩小的世界地图上，另一个在放大的世界地图上"
+L["The mouse coordinate windows share size and transparency, but can be positioned differently"] = "鼠标坐标窗口共享大小和透明度，但可以放置在不同位置"
 L["Creates a window for displaying the coordinates"] = "创建用于显示坐标的窗口"
 L["Only visible when the world map is open"] = "仅在世界地图打开时可见"
 L["Function"] = "功能"
@@ -112,6 +135,9 @@ L["Rogue"] = "潜行者"
 L["Shaman"] = "萨满祭司"
 L["Warlock"] = "术士"
 L["Warrior"] = "战士"
+L["Death Knight"] = "死亡骑士"
+L["Monk"] = "武僧"
+L["Demon Hunter"] = "恶魔猎手"
 L["Weapon Master"] = "武器大师"
 --0.08
 L["Has not been unlocked yet"] = "尚未解锁"
@@ -220,6 +246,7 @@ L["Reveals unexplored areas and shows the individual areas of each zone that are
 L["Description"] = "描述"
 L["Position of the real Instance Entrance"] = "实际团队副本入口的位置"
 L["Way to the Instance Entrance"] = "前往团队副本入口的路径"
+L["Way to the Delve Entrance"] = "前往地下堡入口的道路"
 L["Also disables all Blizzard Instance icons on the zone map. However, these can be reactivated on the map at the top right under the 'Map filter' dungeon entrance magnifying glass. Disable and enable MapNotes VS again. blizzard, deactivates the instance icons on the zone map again"] = "同时禁用区域地图上的所有暴雪团队副本图标。不过，可以在地图右上方“地图过滤器”地下城入口放大镜内重新激活这些图标。暴雪，再次停用区域地图上的团队副本图标"
 L["Hides certain Blizzard icons (e.g. Horde/Alliance/Neutral capitals icon or general travel icons on the map) and replaces them with almost identical MapNotes icons, providing additional information and functionality"] = "隐藏某些暴雪图标（例如部落/联盟/中立主城图标或地图上的一般旅行图标），代之以几乎相同的 MapNotes 图标，提供更多信息和功能"
 L["Removes the Blizzard symbols only where MapNotes symbols and Blizzard symbols overlap, thereby making the tooltip and the function of the MapNote symbols usable again on the overlapping points"] = "仅在地图注释标记和暴雪图标重叠的地方移除暴雪图标，从而使鼠标提示和地图注释标记的功能在重叠点上再次可用"
@@ -242,6 +269,9 @@ L["Hide the MapNotes button on the worldmap"] = "隐藏世界地图上的mapnote
 L["hide MapNotes!"] = "隐藏地图注释！"
 L["Disable MapNotes, all icons will be hidden on each map and all categories will be disabled"] = "禁用MapNotes，每张地图上的所有图标将被隐藏，所有类别将被禁用"
 L["Adventure guide"] = "冒险指南"
+L["Adventure guide function is disabled"] = "“冒险指南”功能已禁用"
+L["Clicking on an instance icon outside of a zone map does not open the adventure guide, but rather the world map where the instance is located"] = "在区域地图之外点击副本图标不会打开“冒险指南”，而是会打开该副本所在区域的世界地图"
+L["The „Toggle Maps“ function is responsible for this"] = "这是由“切换地图”功能导致的"
 L["Left-clicking on a MapNotes raid (green), dungeon (blue) or multiple icon (green&blue) on the map opens the corresponding dungeon or raid map in the Adventure Guide"] = "左键单击地图上的 MapNotes 团队副本（绿色）、地下城（蓝色）或多个图标（绿色和蓝色）可在冒险指南中打开相应的地下城或团队地图"
 L["TomTom waypoints"] = "TomTom 航点"
 L["extra information"] = "更多信息"

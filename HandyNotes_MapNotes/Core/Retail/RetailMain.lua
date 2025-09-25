@@ -1,6 +1,6 @@
 local _, ns = ...
 local buildVersion, buildNumber, buildDate, interfaceVersion, localizedVersion, buildInfo = GetBuildInfo()
-ns.version = buildVersion -- ns.version == "11.1.0"
+ns.version = buildVersion -- ns.version == "12.2.0"
 
 local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes", true)
 if not HandyNotes then return end
@@ -18,101 +18,56 @@ local minimap = { }
 local lfgIDs = { }
 local extraInformations = { }
 
-ns.RestoreStaticPopUpsRetail()
-ns.ErrorMessages() -- RetailErrorMessage.lua
+ns.RestoreStaticPopUpsRetail() -- StaticPopUps.lua
+if ns.ErrorMessages then ns.ErrorMessages() end -- RetailErrorMessage.lua
 
 function MapNotesMiniButton:OnInitialize() --mmb.lua
-  self.db = LibStub("AceDB-3.0"):New("MNMiniMapButtonRetailDB", { profile = { minimap = { hide = true, }, }, }) --lnui
+  self.db = LibStub("AceDB-3.0"):New("MNMiniMapButtonRetailDB", { profile = { minimap = { hide = true, }, }, }) --lnui 
   MNMMBIcon:Register("MNMiniMapButton", ns.miniButton, self.db.profile.minimap)
 end
 
-local function updateextraInformation()
-  table.wipe(extraInformations)
+ns.alreadyWarned = ns.alreadyWarned or {}
+SLASH_DeveloperMode1 = "/mndevmode";
+function SlashCmdList.DeveloperMode(msg, editbox)
+  if ns.Addon.db.profile.DeveloperMode then
+    ns.Addon.db.profile.DeveloperMode = false
+    print("MapNotes DeveloperMode = Off")
+  else
+    ns.Addon.db.profile.DeveloperMode = true
+    print("MapNotes DeveloperMode = On")
 
-  for i = 1, GetNumSavedInstances() do
-    local name, _, _, _, locked, _, _, _, _, difficultyName, numEncounters, encounterProgress = GetSavedInstanceInfo(i)
-    if locked then
-      local entry = extraInformations[name]
-      if not entry then
-        entry = {}
-        extraInformations[name] = entry
-      end
-      entry[difficultyName] = {
-        progress = encounterProgress,
-        total = numEncounters
-      }
+    if ns.alreadyWarned then
+      table.wipe(ns.alreadyWarned)
+    end
+
+    if ns._MN_dbgSeen then
+      table.wipe(ns._MN_dbgSeen)
+    end
+
+    ns.RunDeveloperValidation()
+  end
+end
+
+function ns.RunDeveloperValidation()
+  if not (ns.Addon and ns.Addon.db and ns.Addon.db.profile.DeveloperMode) then return end
+
+  for mapID, mapNodes in pairs(ns.nodes or {}) do
+    for coord, value in pairs(mapNodes) do
+      ns.ValidateNodeEntry(value, coord, mapID, value and value.sourceFile or "?")
+    end
+  end
+
+  for mapID, mapNodes in pairs(ns.minimap or {}) do
+    for coord, value in pairs(mapNodes) do
+      ns.ValidateNodeEntry(value, coord, mapID, value and value.sourceFile or "?")
     end
   end
 end
 
-function ns.ChangingMapToPlayerZone()
-  if ns._MapChangeInit then return end
-  ns._MapChangeInit = true
-
-  local lastSet
-  local function SetToPlayerMap()
-    if not (ns.Addon and ns.Addon.db and ns.Addon.db.profile.MapChanging) then return end
-    if not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
-    local base = C_Map.GetBestMapForUnit("player")
-    if not base then return end
-    if base ~= lastSet and WorldMapFrame:GetMapID() ~= base then
-      ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-      WorldMapFrame:SetMapID(base)
-      lastSet = base
-    end
-  end
-
-  local f = CreateFrame("Frame")
-  f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-  f:RegisterEvent("LOADING_SCREEN_DISABLED")
-  f:RegisterEvent("PLAYER_CONTROL_GAINED")
-  f:SetScript("OnEvent", SetToPlayerMap)
-
-  local burstPending = false
-  local function StartTicker()
-    if burstPending or not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
-    burstPending = true
-    SetToPlayerMap()
-    C_Timer.After(0.5, function()
-      SetToPlayerMap()
-      burstPending = false
-    end)
-  end
-
-  local mini = CreateFrame("Frame")
-  mini:RegisterEvent("MINIMAP_UPDATE_ZOOM")
-  mini:SetScript("OnEvent", function(_, ev)
-    if not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
-
-    local base = C_Map.GetBestMapForUnit("player")
-    if not base then return end
-
-    if WorldMapFrame:GetMapID() ~= base or ev ~= "MINIMAP_UPDATE_ZOOM" then
-      StartTicker()
-    end
-  end)
-end
-
-function ns.ShowPlayersMap(targetType) -- Find the right maps for the activation options from the menu (zone/continent/dungeon (RetailOptions.lua))
-  local PlayerMapID = C_Map.GetBestMapForUnit("player")
-  if not PlayerMapID then return end
-
-  local info = C_Map.GetMapInfo(PlayerMapID)
-  while info and info.mapType and info.mapType > targetType and info.parentMapID do
-    info = C_Map.GetMapInfo(info.parentMapID)
-  end
-
-  if info and info.mapType == targetType then
-    ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-    WorldMapFrame:SetMapID(info.mapID)
-  end
-end
-
-local alreadyWarned = {}
 function ns.ValidateNodeEntry(value, coord, uiMapID, sourceFile)
 
   local warnKey = tostring(uiMapID) .. ":" .. tostring(coord)
-  if alreadyWarned[warnKey] then return end
+  if ns.alreadyWarned[warnKey] then return end
 
   local missing = {}
   if not value.name and not value.id then
@@ -133,145 +88,71 @@ function ns.ValidateNodeEntry(value, coord, uiMapID, sourceFile)
   end
 
   if #missing > 0 then
-    print("|cffff0000[MapNotes]|r Error: Missing entry: " .. table.concat(missing, " and ") .. "\n • type[mapID][coords]: " .. dataSource .. "[" .. coordStr .. "]" .. "\n • File: " .. source)
-    alreadyWarned[warnKey] = true
+    print(ns.COLORED_ADDON_NAME, ERRORS .. " • Datei: " .. tostring(source) ..  " • Zeile: " .. tostring(dataSource) .. "[" .. coordStr .. "]")
+    ns.alreadyWarned[warnKey] = true
     return nil
   end
 
   if hideInAllViews then
-    print("|cffff0000[MapNotes]|r Error: showInZone, showOnContinent, showOnMinimap are all set to false!" .. "\n • type[mapID][coords]: " .. dataSource .. "[" .. coordStr .. "]" .. "\n • File: " .. source)
-    alreadyWarned[warnKey] = true
+    print(ns.COLORED_ADDON_NAME, ERRORS .. " • showInZone, showOnContinent, showOnMinimap alles zugleich deaktiviert!" .. "\n • Datei: " .. tostring(source) ..  " • Zeile: " .. tostring(dataSource) .. "[" .. coordStr .. "]")
+    ns.alreadyWarned[warnKey] = true
   end
 
   local visibleEverywhere = value.showInZone and value.showOnContinent and value.showOnMinimap
   if visibleEverywhere then
-    print("|cffffff00[MapNotes]|r Hinweis: Icon ist überall sichtbar!" .. "\n • type[mapID][coords]: " .. dataSource .. "[" .. coordStr .. "]" .. "\n • File: " .. source)
-    alreadyWarned[warnKey] = true
+    print(ns.COLORED_ADDON_NAME, ERRORS .. " • showInZone, showOnContinent, showOnMinimap alles zugleich aktiviert!" .. "\n • Datei: " .. tostring(source) ..  " • Zeile: " .. tostring(dataSource) .. "[" .. coordStr .. "]")
+    ns.alreadyWarned[warnKey] = true
   end
 end
 
 local function LoadAndCheck(loadFunc, self)
+  local prevNodes, prevMinimap = ns.nodes, ns.minimap
+  local function newAuto() return setmetatable({}, { __index = function(t,k) local v={} rawset(t,k,v); return v end }) end
+  local tempNodes, tempMinimap = newAuto(), newAuto()
+  ns.nodes, ns.minimap = tempNodes, tempMinimap
 
-  if type(loadFunc) == "function" then
-    loadFunc(self)
-  end
-
-  -- no DeveloperMode active
-  if not (ns.Addon and ns.Addon.db and ns.Addon.db.profile and ns.Addon.db.profile.DeveloperMode) then
-    return
-  end
-
-  local previousNodes = ns.nodes
-  local tempNodes = {}
-
-  setmetatable(tempNodes, {
-    __index = function(t, k)
-      local new = {}
-      rawset(t, k, new)
-      return new
-    end
-  })
-
-  ns.nodes = tempNodes
-
-  local previousSource = ns._currentSourceFile
+  local prevSource = ns._currentSourceFile
   ns._currentSourceFile = nil
+  if type(loadFunc) == "function" then loadFunc(self) end
 
-  loadFunc(self)
-
-  local currentSource = ns._currentSourceFile or previousSource or "?"
-
-  for mapID, mapNodes in pairs(tempNodes) do
-    for coord, value in pairs(mapNodes) do
-      ns.ValidateNodeEntry(value, coord, mapID, currentSource)
-    end
-  end
-
-  for mapID, mapNodes in pairs(tempNodes) do
-      previousNodes[mapID] = previousNodes[mapID] or {}
+  local currentSource = ns._currentSourceFile or prevSource or "?"
+  local doValidate = ns.Addon and ns.Addon.db and ns.Addon.db.profile and ns.Addon.db.profile.DeveloperMode
+  local function mergeAndTag(temp, dest)
+    for mapID, mapNodes in pairs(temp) do
+      dest[mapID] = dest[mapID] or {}
       for coord, value in pairs(mapNodes) do
-          value.sourceFile = currentSource
-          previousNodes[mapID][coord] = value
+        value.sourceFile = currentSource
+        dest[mapID][coord] = value
+        if doValidate then
+          ns.ValidateNodeEntry(value, coord, mapID, currentSource)
+        end
       end
+    end
   end
 
-  ns.nodes = previousNodes
-  ns._currentSourceFile = previousSource
+  mergeAndTag(tempNodes,   prevNodes)
+  mergeAndTag(tempMinimap, prevMinimap)
+
+  ns.nodes, ns.minimap = prevNodes, prevMinimap
+  ns._currentSourceFile = prevSource
 end
 
-function ns.MiniMapPlayerArrow()
-    if MMPA then return MMPA end
+local function updateextraInformation()
+  table.wipe(extraInformations)
 
-    MMPA = CreateFrame("Frame", "MMPA", Minimap)
-    MMPA:SetFrameStrata("MEDIUM")
-    MMPA:SetPoint("CENTER")
-    MMPA:SetSize(10, 10)
-    MMPA.texture = MMPA:CreateTexture(nil, "OVERLAY")
-    MMPA.texture:SetAtlas("UI-HUD-Minimap-Arrow-Player", true)
-    MMPA.texture:SetScale(ns.Addon.db.profile.MinimapArrowScale)
-    MMPA.texture:SetPoint("CENTER")
-    MMPA.texture:SetTexelSnappingBias(0)
-    MMPA.texture:SetSnapToPixelGrid(false)
-    MMPA.elapsed = 0
-
-    MMPA:SetScript("OnEnter", function(self)
-      if ns.Addon.db.profile.activate.MinimapArrowOnEnter and ns.Addon.db.profile.activate.MinimapArrow then
-        self:Hide()
+  for i = 1, GetNumSavedInstances() do
+    local name, _, _, _, locked, _, _, _, _, difficultyName, numEncounters, encounterProgress = GetSavedInstanceInfo(i)
+    if locked then
+      local entry = extraInformations[name]
+      if not entry then
+        entry = {}
+        extraInformations[name] = entry
       end
-    end)
-
-    MMPA:SetScript("OnLeave", function(self)
-      if ns.Addon.db.profile.activate.MinimapArrowOnEnter and ns.Addon.db.profile.activate.MinimapArrow  then
-        C_Timer.After(ns.Addon.db.profile.activate.MinimapArrowOnEnterTime, function()
-          self:Show()
-        end)
-      end
-    end)
-
-    MMPA:SetScript("OnUpdate", function(self, elapsed)
-      self.elapsed = self.elapsed + elapsed
-      if self.elapsed < 0.05 then return end
-      self.elapsed = 0
-
-      if GetCVar("rotateMinimap") == "1" then
-        self.texture:SetRotation(0)
-        self.texture:Show()
-        return
-      end
-
-      local facing = GetPlayerFacing()
-      if not facing then
-        self.texture:Hide()
-        return
-      end
-
-      self.texture:Show()
-      if facing ~= self.facing then
-        self.facing = facing
-        self.texture:SetRotation(facing)
-      end
-
-    end)
-
-    if ns.Addon.db.profile.activate.MinimapArrow then
-        MMPA:Show()
-    else
-        MMPA:Hide()
+      entry[difficultyName] = {
+        progress = encounterProgress,
+        total = numEncounters
+      }
     end
-
-    return MMPA
-end
-
-function ns.UpdateMinimapArrow()
-  ns.Addon.db.profile.MinimapArrowScale = db.MinimapArrowScale
-  if MMPA and MMPA.texture then
-      MMPA.texture:SetScale(ns.Addon.db.profile.MinimapArrowScale)
-
-      if ns.Addon.db.profile.activate.MinimapArrow then
-          MMPA:Show()
-      else
-          MMPA:Hide()
-      end
   end
 end
 
@@ -327,8 +208,8 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
   local nodeData = nil
   local CurrentMapID = WorldMapFrame:GetMapID()
 
-  ns.nodes[uiMapId][coord] = nodes[uiMapId][coord]
-  ns.minimap[uiMapId][coord] = minimap[uiMapId][coord]
+  if ns.nodes[uiMapId] and nodes[uiMapId] then ns.nodes[uiMapId][coord] = nodes[uiMapId][coord] end
+  if ns.minimap[uiMapId] and minimap[uiMapId] then ns.minimap[uiMapId][coord] = minimap[uiMapId][coord] end
 
   if (minimap[uiMapId] and minimap[uiMapId][coord]) then
     nodeData = minimap[uiMapId][coord]
@@ -373,12 +254,12 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
 	end
 
   if (not nodeData.name) then return end
-
+  if type(nodeData.name) ~= "string" then return end
 	local instances = { strsplit("\n", nodeData.name) }
 
   ExtraToolTip()
 	updateextraInformation()
-  ns.AddTaxiStatusToTooltip(tooltip, nodeData.taxiID)
+  ns.AddTaxiStatusToTooltip(tooltip, nodeData.taxiID) -- TaxiIDNames.lua
 
   if nodeData.type and not ns.MapType0 then -- multi tooltips for instances above id names
 
@@ -411,8 +292,8 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
     end
   end
 
-  local isMulti = (nodeData.id and type(nodeData.id) == "table")
-  local total = isMulti and #instances or 1
+  ns.isMulti = (nodeData.id and type(nodeData.id) == "table")
+  ns.total = ns.isMulti and #instances or 1
 	for idx, v in pairs(instances) do
 
     --print(i, v)
@@ -620,14 +501,33 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
       end
     end
 
+    -- if ToggleMap or UseInBattle not active tooltip
+    if not ns.Addon.db.profile.activate.ToggleMap and ns.Addon.db.profile.activate.ToggleMapInfo and WorldMapFrame:IsShown() and (not ns.isMulti or idx == ns.total) then
+      if (nodeData.mnID and nodeData.leaveDelve and ns.icons["Delves"]) or nodeData.mnID then
+        tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. "|cff00ff00 " .. L["Toggle Maps function is disabled"], nil, nil, false)
+      end
+    end
+
+    -- delveID tooltips
+    if nodeData.delveID and WorldMapFrame:IsShown() then
+      tooltip:AddDoubleLine(TextIconMNL4:GetIconString() .. " " .. "|cff00ff00" .. "< " .. KEY_BUTTON3 .. " " .. L["to show delve map"] .. " > " .. TextIconMNL4:GetIconString(), nil, nil, false)       
+    end
+
     -- Extra Tooltip
-    if ns.OnlyDisplayedIfTheWorldmapIsAlsoOpen and (not isMulti or idx == total) then -- only show tooltips if worldmap is opend and hide it on all icons if worldmap is closed
+    if ns.OnlyDisplayedIfTheWorldmapIsAlsoOpen and (not ns.isMulti or idx == ns.total) then -- only show tooltips if worldmap is opend and hide it on all icons if worldmap is closed
       local mapInfo = C_Map.GetMapInfo(uiMapId)
       local isCosmicAndAzeroth = mapInfo and (mapInfo.mapType == 0 or mapInfo.mapType == 1) or false
       local isCosmic = mapInfo and mapInfo.mapType == 0 or false
       local isAzeroth  = mapInfo and mapInfo.mapType == 1 or false
 
-      if nodeData.mnID then -- show mnID map change information
+      -- Adventure Guide tooltip
+      if not ns.Addon.db.profile.journal then
+        if nodeData.id and not nodeData.mnID then
+          tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. "|cff00ff00 " .. L["Adventure guide function is disabled"], nil, nil, false)
+        end
+      end
+
+      if nodeData.mnID and (ns.Addon.db.profile.activate.ToggleMap or ns.Addon.db.profile.activate.UseInBattle) and not nodeData.delveID then -- show mnID map change information with ToggleMap or UseInBattle
         if ns.Addon.db.profile.activate.SwapButtons then -- Swap Buttons
           tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. L["< Right Click to show map >"], nil, nil, false)
         else -- Original Buttons
@@ -636,7 +536,7 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
       end
     
       if nodeData.id and not nodeData.mnID and ns.Addon.db.profile.journal then -- "id = " instance entrances
-        if ns.Addon.db.profile.activate.SwapButtons then -- Swap Buttons
+        if ns.Addon.db.profile.activate.SwapButtons and ns.Addon.db.profile.journal then -- Swap Buttons
           tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. L["< Right Click to open Adventure Guide >"], nil, nil, false) -- instance entrances into adventure guide
         else -- -- Original Buttons
           tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. L["< Left Click to open Adventure Guide >"], nil, nil, false) -- instance entrances into adventure guide
@@ -660,7 +560,7 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
         end
       end
 
-      if nodeData.mnID and nodeData.leaveDelve and ns.icons["Delves"] then -- inside delves to leave them
+      if nodeData.mnID and nodeData.leaveDelve and ns.icons["Delves"] and (ns.Addon.db.profile.activate.ToggleMap or ns.Addon.db.profile.activate.UseInBattle) then -- inside delves to leave them with ToggleMap or UseInBattle
         tooltip:AddDoubleLine(TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. "< " .. MIDDLE_BUTTON_STRING .. " " .. INSTANCE_LEAVE .. " (" .. DELVES_LABEL .. ") >", nil, nil, false)
       end
 
@@ -670,17 +570,6 @@ function ns.pluginHandler.OnEnter(self, uiMapId, coord)
     end
 
     tooltip:Show()
-  end
-end
-
-SLASH_DeveloperMode1 = "/mndevmode";
-function SlashCmdList.DeveloperMode(msg, editbox)
-  if ns.Addon.db.profile.DeveloperMode == true then
-    ns.Addon.db.profile.DeveloperMode = false
-    print("MapNotes DeveloperMode = Off")
-  else
-    ns.Addon.db.profile.DeveloperMode = true 
-    print("MapNotes DeveloperMode = On")
   end
 end
 
@@ -743,8 +632,8 @@ do
 			local anyLocked = false
 
       ns.SyncSingleScaleAlpha() -- synch single Icons
-      ns.SyncWithMinimapScaleAlpha() -- sync Capitals with Capitals - Minimap and/or Zones with Minimap Alpha/Scale
-      ns.ChangeToClassicImagesRetail() -- function to change the icon style from new images to old images
+      ns.SyncWithMinimapScaleAlpha() -- syncWithMinimap.lua - sync Capitals with Capitals - Minimap and/or Zones with Minimap Alpha/Scale
+      ns.ChangeToClassicImagesRetail() -- ClassicImages.lua - function to change the icon style from new images to old images
 
       ns.pathIcons = value.type == "PathO" or value.type == "PathRO" or value.type == "PathLO" or value.type == "PathU" or value.type == "PathLU" or value.type == "PathRU" or value.type == "PathL" or value.type == "PathR"
                           or value.type == "RedPathO" or value.type == "RedPathRO" or value.type == "RedPathLO" or value.type == "RedPathU" or value.type == "RedPathLU" or value.type == "RedPathRU" or value.type == "RedPathL" or value.type == "RedPathR"
@@ -789,20 +678,6 @@ do
                         or value.type == "Void11F" or value.type == "DarkDwarfM" or value.type == "DarkDwarfF" or value.type == "DracthyrM" or value.type == "DracthyrF" or value.type == "VulperaM" or value.type == "VulperaF" or value.type == "MechaGnomeM" 
                         or value.type == "MechaGnomeM" or value.type == "ZandalariTrollM" or value.type == "ZandalariTrollF"
 
-
-      ns.AllZoneIDs = ns.KalimdorIDs
-                      or ns.EasternKingdomIDs
-                      or ns.OutlandIDs
-                      or ns.NorthrendIDs
-                      or ns.DraenorIDs
-                      or ns.PandariaIDs
-                      or ns.BrokenIslesIDs
-                      or ns.ZandalarIDs
-                      or ns.KulTirasIDs
-                      or ns.ShadowlandIDs
-                      or ns.DragonIsleIDs
-                      or ns.KhazAlgar
-
       ns.MapType0 = mapInfo.mapType == 0 -- Cosmic map
       ns.MapType1 = mapInfo.mapType == 1 -- World map
       ns.MapType2 = mapInfo.mapType == 2 -- Continent maps
@@ -815,8 +690,10 @@ do
                       or CurrentMapID == 875 or CurrentMapID == 876 or CurrentMapID == 905 or CurrentMapID == 1978 or CurrentMapID == 1550 or CurrentMapID == 572
                       or CurrentMapID == 2274 or CurrentMapID == 948
 
-      ns.ClassHallIDs = CurrentMapID == 626 or CurrentMapID == 627 or CurrentMapID == 641 or CurrentMapID == 650 or CurrentMapID == 747 or CurrentMapID == 720 -- Class Hall
-                      or CurrentMapID == 721 or CurrentMapID == 726 or CurrentMapID == 739 or CurrentMapID == 23 or CurrentMapID == 24 or CurrentMapID == 734 or CurrentMapID == 735
+      ns.ClassHallIDs = CurrentMapID == 23 or CurrentMapID == 24 or CurrentMapID == 626 or CurrentMapID == 627 or CurrentMapID == 628 or CurrentMapID == 641 -- Class Hall
+                      or CurrentMapID == 646 or CurrentMapID == 647 or CurrentMapID == 648 or CurrentMapID == 650 or CurrentMapID == 695 or CurrentMapID == 720 -- Class Hall
+                      or CurrentMapID == 702 or CurrentMapID == 709 or CurrentMapID == 717 or CurrentMapID == 721 or CurrentMapID == 726 or CurrentMapID == 739 -- Class Hall
+                      or CurrentMapID == 734 or CurrentMapID == 735 or CurrentMapID == 747 -- Class Hall
 
       ns.CapitalIDs = CurrentMapID == 84 or CurrentMapID == 87 or CurrentMapID == 89 or CurrentMapID == 103 or CurrentMapID == 85 or CurrentMapID == 90 
                       or CurrentMapID == 86 or CurrentMapID == 88 or CurrentMapID == 110 or CurrentMapID == 111 or CurrentMapID == 125 or CurrentMapID == 126 
@@ -824,7 +701,7 @@ do
                       or CurrentMapID == 582 or CurrentMapID == 590 or CurrentMapID == 622 or CurrentMapID == 624 or CurrentMapID == 627 
                       or CurrentMapID == 831 or CurrentMapID == 832 or CurrentMapID == 628 or CurrentMapID == 629 or CurrentMapID == 1161 or CurrentMapID == 1163 
                       or CurrentMapID == 1164 or CurrentMapID == 1165 or CurrentMapID == 1670 or CurrentMapID == 1671 or CurrentMapID == 1672 or CurrentMapID == 1673 
-                      or CurrentMapID == 2112 or CurrentMapID == 2339 or CurrentMapID == 499 or CurrentMapID == 500 or CurrentMapID == 2266 
+                      or CurrentMapID == 2112 or CurrentMapID == 2339 or CurrentMapID == 499 or CurrentMapID == 500 or CurrentMapID == 2266
                             
       ns.AllianceCapitalIDs = CurrentMapID == 84 or CurrentMapID == 87 or CurrentMapID == 89 or CurrentMapID == 103 or CurrentMapID == 393 or CurrentMapID == 394
                       or CurrentMapID == 1161 or CurrentMapID == 622 or CurrentMapID == 582
@@ -837,14 +714,13 @@ do
                       or CurrentMapID == 125 or CurrentMapID == 126 or CurrentMapID == 627 or CurrentMapID == 628 or CurrentMapID == 269 or CurrentMapID == 2112 
                       or CurrentMapID == 407
 
-      ns.CapitalMiniMapIDs = PlayerMapID == 626 or PlayerMapID == 747 -- Class Hall
-                      or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85 or PlayerMapID == 90 
+      ns.CapitalMiniMapIDs = PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85 or PlayerMapID == 90 
                       or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111 or PlayerMapID == 125 or PlayerMapID == 126 
                       or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 or PlayerMapID == 394 or PlayerMapID == 407 or PlayerMapID == 503 
                       or PlayerMapID == 582 or PlayerMapID == 590 or PlayerMapID == 622 or PlayerMapID == 624 or PlayerMapID == 627 
-                      or PlayerMapID == 628 or PlayerMapID == 629 or PlayerMapID == 831 or PlayerMapID == 832 or PlayerMapID == 1161 or PlayerMapID == 1163 
+                      or PlayerMapID == 831 or PlayerMapID == 832 or PlayerMapID == 628 or PlayerMapID == 629 or PlayerMapID == 1161 or PlayerMapID == 1163 
                       or PlayerMapID == 1164 or PlayerMapID == 1165 or PlayerMapID == 1670 or PlayerMapID == 1671 or PlayerMapID == 1672 or PlayerMapID == 1673 
-                      or PlayerMapID == 2112 or PlayerMapID == 2339 or PlayerMapID == 499 or PlayerMapID== 500 or PlayerMapID == 2266
+                      or PlayerMapID == 2112 or PlayerMapID == 2339 or PlayerMapID == 499 or PlayerMapID == 500 or PlayerMapID == 2266
 
       ns.KalimdorIDs = CurrentMapID == 1 or CurrentMapID == 7 or CurrentMapID == 10 or CurrentMapID == 11 or CurrentMapID == 57 or CurrentMapID == 62 
                       or CurrentMapID == 63 or CurrentMapID == 64 or CurrentMapID == 65 or CurrentMapID == 66 or CurrentMapID == 67 or CurrentMapID == 68 
@@ -893,12 +769,30 @@ do
       ns.KhazAlgar = CurrentMapID == 2248 or CurrentMapID == 2214 or CurrentMapID == 2215 or CurrentMapID == 2255 or  CurrentMapID == 2256 or CurrentMapID == 2213 
                       or CurrentMapID == 2216 or CurrentMapID == 2369 or CurrentMapID == 2346 or CurrentMapID == 2371 or CurrentMapID == 2472
 
+      ns.AllZoneIDs = ns.KalimdorIDs
+                      or ns.EasternKingdomIDs
+                      or ns.OutlandIDs
+                      or ns.NorthrendIDs
+                      or ns.DraenorIDs
+                      or ns.PandariaIDs
+                      or ns.BrokenIslesIDs
+                      or ns.ZandalarIDs
+                      or ns.KulTirasIDs
+                      or ns.ShadowlandIDs
+                      or ns.DragonIsleIDs
+                      or ns.KhazAlgar
+
       -- Special mapIDs that are actually zones/subzones but are considered dungeons/microdungeons by the game are hereby correctly recognized as zones in the addon (no capitals)
       ns.ZoneIDs = CurrentMapID == 750 or CurrentMapID == 652 or CurrentMapID == 2266 or CurrentMapID == 2322
 
-			if value.name == nil then value.name = value.id or value.mnID end
+      if value.name == nil then value.name = value.id or value.mnID end
 
-			local instances = { strsplit("\n", value.name) }
+      local nameForSplit = value.name
+      if type(nameForSplit) ~= "string" or nameForSplit == "" then
+        nameForSplit = tostring(value.id or value.mnID or "")
+      end
+      local instances = (nameForSplit ~= "" and { strsplit("\n", nameForSplit) } or {})
+
 			for i, v in pairs(instances) do
 				if (not extraInformations[v] and not extraInformations[lfgIDs[v]]) then
 					allLocked = false
@@ -934,8 +828,6 @@ do
       end
 
       if (anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) then
-				alpha = db.mapnoteAlpha
-      else
 				alpha = db.mapnoteAlpha
 			end
 
@@ -1134,13 +1026,13 @@ do
       end
 
       -- inside Dungeon
-      if (mapInfo.mapType == 4 or mapInfo.mapType == 6) and not ns.CapitalIDs and not ns.ZoneIDs then
+      if (mapInfo.mapType == 4 or mapInfo.mapType == 6) and not (ns.CapitalIDs or ns.ClassHallIDs) and not ns.ZoneIDs then
           scale = db.dungeonScale
           alpha = db.dungeonAlpha
       end
 
       -- Dungeon Single scale / alpha
-      if (mapInfo.mapType == 4 or mapInfo.mapType == 6) and not ns.CapitalIDs and not ns.ZoneIDs then
+      if (mapInfo.mapType == 4 or mapInfo.mapType == 6) and not (ns.CapitalIDs or ns.ClassHallIDs) and not ns.ZoneIDs then
 
         if value.type == "Exit" then
           scale = db.DungeonMapScaleExit
@@ -1208,25 +1100,25 @@ do
       end
 
       -- Zone Transport icons
-      if not ns.CapitalIDs and ns.transportIcons and (value.showOnMinimap == false) then
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and ns.transportIcons and (value.showOnMinimap == false) then
         scale = db.ZoneTransportScale
         alpha = db.ZoneTransportAlpha
       end
 
       -- Zone Profession icons 
-      if not ns.CapitalIDs and ns.professionIcons and (value.showOnMinimap == false) then
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and ns.professionIcons and (value.showOnMinimap == false) then
         scale = db.ZoneProfessionsScale
         alpha = db.ZoneProfessionsAlpha
       end
 
       -- Zones General icons
-      if not ns.CapitalIDs and ns.generalIcons and (value.showOnMinimap == false) then
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and ns.generalIcons and (value.showOnMinimap == false) then
         scale = db.ZoneGeneralScale
         alpha = db.ZoneGeneralAlpha
       end
 
       -- Zone single icon scale / alpha
-      if not ns.CapitalIDs and (value.showOnMinimap == false) then
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and (value.showOnMinimap == false) then
 
         -- Instance Icons
         if value.type == "Raid" then
@@ -1435,6 +1327,16 @@ do
         alpha = db.cosmosAlpha
       end
 
+      if (value.type == "Delves" or value.type == "DelvesPassage") and value.showInZone and (mapInfo.mapType == 3 or mapInfo.mapType == 5) then-- zone fixed value for delves!
+        scale = 2
+        alpha = 1
+      end
+
+      if (value.type == "Delves" or value.type == "DelvesPassage") and value.showOnMinimap then-- minimap fixed value for delves!
+        scale = 1.5
+        alpha = 1
+      end
+
       -- mapType == X
       -- X = 0 =	Cosmic 	
       -- X = 1 =	World 	
@@ -1448,11 +1350,11 @@ do
         or t.uiMapId == 905 -- Argus Continent
         or (mapInfo.mapType == 0 and (ns.dbChar.AzerothDeletedIcons[t.uiMapId] and not ns.dbChar.AzerothDeletedIcons[t.uiMapId][state])) -- Cosmos
         or (mapInfo.mapType == 1 and (ns.dbChar.AzerothDeletedIcons[t.uiMapId] and not ns.dbChar.AzerothDeletedIcons[t.uiMapId][state])) -- Azeroth
-        or (not ns.CapitalIDs and (mapInfo.mapType == 4 or mapInfo.mapType == 6) and (ns.dbChar.DungeonDeletedIcons[t.uiMapId] and not ns.dbChar.DungeonDeletedIcons[t.uiMapId][state])) -- Dungeon
-        or (not ns.CapitalIDs and (ns.dbChar.ZoneDeletedIcons[t.uiMapId] and not ns.dbChar.ZoneDeletedIcons[t.uiMapId][state] and value.showInZone) and (mapInfo.mapType == 3 or mapInfo.mapType == 5 )) -- Zone without Capitals
-        or (ns.CapitalIDs and (ns.dbChar.CapitalsDeletedIcons[t.uiMapId] and not ns.dbChar.CapitalsDeletedIcons[t.uiMapId][state] and value.showInZone)) -- Capitals
-        or (ns.CapitalIDs and ns.dbChar.MinimapCapitalsDeletedIcons[t.minimapId] and not ns.dbChar.MinimapCapitalsDeletedIcons[t.minimapId][state] and value.showOnMinimap) -- Minimap Capitals
-        or (not ns.CapitalIDs and (mapInfo.mapType == 3 or mapInfo.mapType == 5) and ns.dbChar.MinimapZoneDeletedIcons[t.minimapId] and not ns.dbChar.MinimapZoneDeletedIcons[t.minimapId][state] and value.showOnMinimap) -- Minimap Zones
+        or (not (ns.CapitalIDs or ns.ClassHallIDs) and (mapInfo.mapType == 4 or mapInfo.mapType == 6) and (ns.dbChar.DungeonDeletedIcons[t.uiMapId] and not ns.dbChar.DungeonDeletedIcons[t.uiMapId][state])) -- Dungeon
+        or (not (ns.CapitalIDs or ns.ClassHallIDs) and (ns.dbChar.ZoneDeletedIcons[t.uiMapId] and not ns.dbChar.ZoneDeletedIcons[t.uiMapId][state] and value.showInZone) and (mapInfo.mapType == 3 or mapInfo.mapType == 5 )) -- Zone without Capitals
+        or ((ns.CapitalIDs or ns.ClassHallIDs) and (ns.dbChar.CapitalsDeletedIcons[t.uiMapId] and not ns.dbChar.CapitalsDeletedIcons[t.uiMapId][state] and value.showInZone)) -- Capitals
+        or ((ns.CapitalIDs or ns.ClassHallIDs) and ns.dbChar.MinimapCapitalsDeletedIcons[t.minimapId] and not ns.dbChar.MinimapCapitalsDeletedIcons[t.minimapId][state] and value.showOnMinimap) -- Minimap Capitals
+        or (not (ns.CapitalIDs or ns.ClassHallIDs) and (mapInfo.mapType == 3 or mapInfo.mapType == 5) and ns.dbChar.MinimapZoneDeletedIcons[t.minimapId] and not ns.dbChar.MinimapZoneDeletedIcons[t.minimapId][state] and value.showOnMinimap) -- Minimap Zones
       then
         return state, nil, icon, scale, alpha
       end
@@ -1476,14 +1378,20 @@ do
 				state, value = next(data, prestate)
 
 				while state do -- Have we reached the end of this continent?
-          local alpha
+          local alpha = db.continentAlpha
+          local scale = db.continentScale
           local icon = ns.icons[value.type]
           local mapInfo = C_Map.GetMapInfo(WorldMapFrame:GetMapID())
 
 					local allLocked = true
 					local anyLocked = false
           
-					local instances = { strsplit("\n", value.name) }
+					local nameForSplit = value.name
+          if type(nameForSplit) ~= "string" or nameForSplit == "" then
+            nameForSplit = tostring(value.id or value.mnID or "")
+          end
+
+          local instances = (nameForSplit ~= "" and { strsplit("\n", nameForSplit) } or {})
 					for i, v in pairs(instances) do
 						if (not extraInformations[v] and not extraInformations[lfgIDs[v]]) then
 							allLocked = false
@@ -1516,12 +1424,15 @@ do
 
           if (anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) then
 						alpha = db.continentAlpha
-          else
-            alpha = db.continentAlpha
+          end
+                  
+          if (value.type == "Delves" or value.type == "DelvesPassage") and value.showOnContinent and mapInfo.mapType == 2 then -- continent fixed value for delves!
+            scale = 2.1
+            alpha = 1
           end
               
           if (mapInfo.mapType == 2 and (ns.dbChar.ContinentDeletedIcons[t.contId] and not ns.dbChar.ContinentDeletedIcons[t.contId][state]) and value.showOnContinent) then -- Continent
-            return state, continent, icon, db.continentScale, alpha
+            return state, continent, icon, scale, alpha
           end
 
 					state, value = next(data, state)  -- Get next data
@@ -1683,15 +1594,6 @@ ns.hideLink = nodes[uiMapId][coord].hideLink
 
 local mapInfo = C_Map.GetMapInfo(uiMapId)
 local CurrentMapID = WorldMapFrame:GetMapID()
-local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747 
-                or CurrentMapID == 84 or CurrentMapID == 87 or CurrentMapID == 89 or CurrentMapID == 103 or CurrentMapID == 85
-                or CurrentMapID == 90 or CurrentMapID == 86 or CurrentMapID == 88 or CurrentMapID == 110 or CurrentMapID == 111
-                or CurrentMapID == 125 or CurrentMapID == 126 or CurrentMapID == 391 or CurrentMapID == 392 or CurrentMapID == 393
-                or CurrentMapID == 394 or CurrentMapID == 407 or CurrentMapID == 582 or CurrentMapID == 590 or CurrentMapID == 622
-                or CurrentMapID == 624 or CurrentMapID == 627 or CurrentMapID == 628 or CurrentMapID == 629
-                or CurrentMapID == 831 or CurrentMapID == 832 or CurrentMapID == 1161 or CurrentMapID == 1163 or CurrentMapID == 1164 
-                or CurrentMapID == 1165 or CurrentMapID == 1670 or CurrentMapID == 1671 or CurrentMapID == 1672 or CurrentMapID == 1673 
-                or CurrentMapID == 2112 or CurrentMapID == 2339 or CurrentMapID == 503 or CurrentMapID == 2266
 
   StaticPopupDialogs["Delete_Icon?"] = {
     text = TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. ": " .. L["Delete this icon"] .. " ? " .. TextIconMNL4:GetIconString(),
@@ -1700,7 +1602,7 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
     showAlert = true,
     exclusive  = true,
     OnAccept = function()
-      if CapitalIDs then
+      if ns.CapitalIDs or ns.ClassHallIDs then
         ns.dbChar.CapitalsDeletedIcons[uiMapId][coord] = true
         ns.dbChar.MinimapCapitalsDeletedIcons[uiMapId][coord] = true
         print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00", L["Capitals"] .. " & " .. L["Capitals"] .. " - " .. MINIMAP_LABEL .. " - " .. "|cff00ff00" .. L["A icon has been deleted"])
@@ -1716,13 +1618,13 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
         print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00", L["Continents"] .. " - " .. "|cff00ff00" .. L["A icon has been deleted"])
       end
     
-      if not CapitalIDs and mapInfo.mapType == 3 then -- Zone
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and mapInfo.mapType == 3 then -- Zone
         ns.dbChar.ZoneDeletedIcons[uiMapId][coord] = true
         ns.dbChar.MinimapZoneDeletedIcons[uiMapId][coord] = true
         print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00", L["Zones"] .. " & " .. MINIMAP_LABEL .. " - " .. "|cff00ff00" .. L["A icon has been deleted"])
       end
     
-      if not CapitalIDs and (mapInfo.mapType == 4 or mapInfo.mapType == 6) then -- Dungeon
+      if not (ns.CapitalIDs or ns.ClassHallIDs) and (mapInfo.mapType == 4 or mapInfo.mapType == 6) then -- Dungeon
         ns.dbChar.DungeonDeletedIcons[uiMapId][coord] = true
         print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00", DUNGEONS .. " - " .. "|cff00ff00" .. L["A icon has been deleted"])
       end
@@ -1782,8 +1684,7 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
     end
 
     if (button == "RightButton" and mnID and mnID2 or mnID3 and not IsShiftKeyDown() and not IsAltKeyDown()) then -- original left
-      ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-      WorldMapFrame:SetMapID(mnID)
+      ns.MapNotesOpenMap(mnID)
     end
   end
 
@@ -1831,14 +1732,12 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
     end
 
     if (button == "LeftButton" and mnID and mnID2 or mnID3 and not IsShiftKeyDown() and not IsAltKeyDown()) then -- original left
-      ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-      WorldMapFrame:SetMapID(mnID)
+      ns.MapNotesOpenMap(mnID)
     end
   end
 
   if (button == "MiddleButton" and mnID2 and not IsShiftKeyDown() and not IsAltKeyDown()) then
-    ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-    WorldMapFrame:SetMapID(mnID2)
+    ns.MapNotesOpenMap(mnID2)
   end
 
   -- npc targeting & rangecheck
@@ -1856,8 +1755,11 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
   end
 
   if (button == "MiddleButton" and mnID3 and not IsShiftKeyDown() and not IsAltKeyDown()) then
-    ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-    WorldMapFrame:SetMapID(mnID3)
+    ns.MapNotesOpenMap(mnID3)
+  end
+
+  if button == "MiddleButton" and delveID then
+    ns.MapNotesOpenMap(delveID)
   end
 
   if (not pressed) then return end
@@ -1910,14 +1812,7 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
   if ns.Addon.db.profile.activate.SwapButtons then -- New SwapButtons
     if (button == "RightButton" and not IsAltKeyDown()) then
       if mnID then
-        ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-        WorldMapFrame:SetMapID(mnID)
-        return
-      end
-
-      if delveID then
-        ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-        WorldMapFrame:SetMapID(delveID)
+        ns.MapNotesOpenMap(mnID)
         return
       end
     end
@@ -1967,16 +1862,7 @@ local CapitalIDs =  CurrentMapID == 626 or CurrentMapID == 747
   if not ns.Addon.db.profile.activate.SwapButtons then -- Original
     if (button == "LeftButton" and not IsAltKeyDown()) then
       if mnID then
-        if not ns.Addon.db.profile.DeveloperMode then
-          ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-        end
-        WorldMapFrame:SetMapID(mnID)
-        return
-      end
-
-      if delveID then
-        ns.SuppressInterfaceBlockedFor(0.8) -- Suppresses the error message in chat and from Blizzard and Bugsack regarding Frame:SetPropagateMouseClicks()
-        WorldMapFrame:SetMapID(delveID)
+        ns.MapNotesOpenMap(mnID)
         return
       end
     end
@@ -2036,7 +1922,7 @@ end
 function Addon:ZONE_CHANGED_NEW_AREA()
   local PlayerMapID = C_Map.GetBestMapForUnit("player")
   if PlayerMapID then
-    if ns.Addon.db.profile.ZoneChanged then
+    if ns.Addon.db.profile.ZoneTextChanged then
       print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00" .. " " .. L["Location"] .. ": ", "|cff00ff00" .. "==>  " .. C_Map.GetMapInfo(PlayerMapID).name .. "  <==")
     end
   end
@@ -2044,7 +1930,7 @@ end
 
 local subzone = GetSubZoneText()
 function Addon:ZONE_CHANGED_INDOORS()
-    if ns.Addon.db.profile.ZoneChanged and ns.Addon.db.profile.ZoneChangedDetail and not ns.CapitalMiniMapIDs then
+    if ns.Addon.db.profile.ZoneTextChanged and ns.Addon.db.profile.ZoneTextChangedDetail and not ns.CapitalMiniMapIDs then
       print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00" .. " " .. L["Location"] .. ": ", "|cff00ff00" .. "==>  " .. "|cff00ff00" .. GetZoneText() .. " " .. "|cff00ccff" .. GetSubZoneText().. "|cff00ff00" .. "  <==")
     end
 end
@@ -2052,7 +1938,7 @@ end
 function Addon:ZONE_CHANGED()
   local PlayerMapID = C_Map.GetBestMapForUnit("player")
   if PlayerMapID then
-    if ns.Addon.db.profile.ZoneChanged and ns.Addon.db.profile.ZoneChangedDetail and not ns.CapitalMiniMapIDs then
+    if ns.Addon.db.profile.ZoneTextChanged and ns.Addon.db.profile.ZoneTextChangedDetail and not ns.CapitalMiniMapIDs then
       print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. "|cffffff00" .. " " .. L["Location"] .. ": ", "|cff00ff00" .. "==>  " .. GetZoneText() .. " " .. "|cff00ccff" .. GetSubZoneText() .. "|cff00ff00" .. "  <==")
     end
   end
@@ -2063,20 +1949,27 @@ function Addon:OnProfileChanged(event, database, profileKeys)
   ns.dbChar = database.profile.deletedIcons
   ns.FogOfWar = database.profile.FogOfWarColor
 
-  ns.ApplySavedCoords()
-  ns.ReloadAreaMapSettings()
-  ns.UpdateMinimapArrow()
+  ns.ApplySavedCoords() -- RetailCoordsDisplay.lua
+  ns.ReloadAreaMapSettings() -- RetailAreaMap.lua
+  ns.UpdateMinimapArrow() -- RetailMiniMap.lua
+  ns.ApplyWorldMapArrowSize() -- RetailWorldmap.lua
 
-  if ns.SetAreaMapMenuVisibility then
+  if ns.SetAreaMapMenuVisibility then -- RetailAreaMap.lua
     ns.SetAreaMapMenuVisibility(ns.Addon.db.profile.areaMap.showAreaMapDropDownMenu)
   end
-  
+
+  if MapNotesMiniButton and MapNotesMiniButton.db then  -- Minimapbutton position
+    MapNotesMiniButton.db:SetProfile(database:GetCurrentProfile())
+    MNMMBIcon:Refresh("MNMiniMapButton", MapNotesMiniButton.db.profile.minimap)
+  end
+
   HandyNotes:GetModule("FogOfWarButton"):Refresh()
+  ns.Addon:FullUpdate()
+  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
+  
   if ns.Addon.db.profile.CoreChatMassage then
     print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. " " .. "|cffffff00" .. L["Profile has been changed"])
   end
-  ns.Addon:FullUpdate()
-  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
 end
 
 function Addon:OnProfileReset(event, database, profileKeys)
@@ -2084,20 +1977,21 @@ function Addon:OnProfileReset(event, database, profileKeys)
   ns.dbChar = database.profile.deletedIcons
   ns.FogOfWar = database.profile.FogOfWarColor
 
-  ns.DefaultPlayerCoords()
-  ns.DefaultMouseCoords()
-  ns.DefaultPlayerAlpha()
-  ns.DefaultMouseAlpha()
-  ns.UpdateAreaMapFogOfWar()
-  ns.ResetAreaMapToPlayerLocation()
-  ns.UpdateMinimapArrow()
+  ns.DefaultPlayerCoords() -- RetailCoordsDisplay.lua
+  ns.DefaultMouseCoords() -- RetailCoordsDisplay.lua
+  ns.DefaultPlayerAlpha() --RetailCoordsDisplay.lua
+  ns.DefaultMouseAlpha() -- RetailCoordsDisplay.lua
+  ns.HidePlayerCoordsFrame() -- RetailCoordsDisplay.lua
+  ns.HideMouseCoordsFrame() -- RetailCoordsDisplay.lua  
+  ns.UpdateAreaMapFogOfWar() -- RetailAreaMap.lua
+  ns.ResetAreaMapToPlayerLocation() -- RetailAreaMap.lua
+  ns.UpdateMinimapArrow() -- RetailMiniMap.lua
+  ns.ApplyWorldMapArrowSize() -- RetailWorldmap.lua
 
-  if ns.SetAreaMapMenuVisibility then
+  if ns.SetAreaMapMenuVisibility then -- RetailAreaMap.lua
     ns.SetAreaMapMenuVisibility(ns.Addon.db.profile.areaMap.showAreaMapDropDownMenu)
   end
 
-  wipe(ns.dbChar.CapitalsDeletedIcons)
-  wipe(ns.dbChar.MinimapCapitalsDeletedIcons)
   wipe(ns.dbChar.CapitalsDeletedIcons)
   wipe(ns.dbChar.MinimapCapitalsDeletedIcons)
   wipe(ns.dbChar.AzerothDeletedIcons)
@@ -2106,12 +2000,13 @@ function Addon:OnProfileReset(event, database, profileKeys)
   wipe(ns.dbChar.MinimapZoneDeletedIcons)
   wipe(ns.dbChar.DungeonDeletedIcons)
 
-  if ns.Addon.db.profile.CoreChatMassage then
-    print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. " " .. "|cffffff00" .. L["Profile has been reset to default"])
-  end
   HandyNotes:GetModule("FogOfWarButton"):Refresh()
   ns.Addon:FullUpdate()
   HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
+
+  if ns.Addon.db.profile.CoreChatMassage then
+    print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. " " .. "|cffffff00" .. L["Profile has been reset to default"])
+  end
 end
 
 function Addon:OnProfileCopied(event, database, profileKeys)
@@ -2119,20 +2014,35 @@ function Addon:OnProfileCopied(event, database, profileKeys)
   ns.dbChar = database.profile.deletedIcons
   ns.FogOfWar = database.profile.FogOfWarColor
 
-  ns.ApplySavedCoords()
-  ns.ReloadAreaMapSettings()
-  ns.UpdateMinimapArrow()
+  ns.ApplySavedCoords() -- RetailCoordsDisplay.lua
+  ns.ReloadAreaMapSettings() -- RetailAreaMap.lua
+  ns.UpdateMinimapArrow() -- RetailMiniMap.lua
+  ns.ApplyWorldMapArrowSize() -- RetailWorldmap.lua
 
-  if ns.SetAreaMapMenuVisibility then
+  if ns.SetAreaMapMenuVisibility then -- RetailAreaMap.lua
     ns.SetAreaMapMenuVisibility(ns.Addon.db.profile.areaMap.showAreaMapDropDownMenu)
   end
 
+  if MapNotesMiniButton and MapNotesMiniButton.db then -- Minimapbutton position
+    MapNotesMiniButton.db:SetProfile(database:GetCurrentProfile())
+    MapNotesMiniButton.db.profile.minimap = MapNotesMiniButton.db.profile.minimap or {}
+
+    if MapNotesMiniButton.db.profiles and MapNotesMiniButton.db.profiles[profileKeys] and MapNotesMiniButton.db.profiles[profileKeys].minimap then
+      for k, v in pairs(MapNotesMiniButton.db.profiles and MapNotesMiniButton.db.profiles[profileKeys] and MapNotesMiniButton.db.profiles[profileKeys].minimap) do
+        MapNotesMiniButton.db.profile.minimap[k] = v
+      end
+    end
+
+    MNMMBIcon:Refresh("MNMiniMapButton", MapNotesMiniButton.db.profile.minimap)
+  end
+
   HandyNotes:GetModule("FogOfWarButton"):Refresh()
+  ns.Addon:FullUpdate()
+  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
+
   if ns.Addon.db.profile.CoreChatMassage then
     print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. " " .. "|cffffff00" .. L["Profile has been adopted"])
   end
-  ns.Addon:FullUpdate()
-  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
 end
 
 function Addon:OnProfileDeleted(event, database, profileKeys)
@@ -2141,11 +2051,12 @@ function Addon:OnProfileDeleted(event, database, profileKeys)
   ns.FogOfWar = database.profile.FogOfWarColor
 
   HandyNotes:GetModule("FogOfWarButton"):Refresh()
+  ns.Addon:FullUpdate()
+  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
+
   if ns.Addon.db.profile.CoreChatMassage then
     print(TextIconMNL4:GetIconString() .. " " .. ns.COLORED_ADDON_NAME .. " " .. TextIconMNL4:GetIconString() .. " " .. "|cffffff00" .. L["Profile has been deleted"])
   end
-  ns.Addon:FullUpdate()
-  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
 end
 
 function Addon:PLAYER_ENTERING_WORLD()
@@ -2161,10 +2072,10 @@ end
 
 function Addon:PLAYER_LOGIN() -- OnInitialize()
   ns.Addon = Addon
-  ns.LoadOptions(self)
-  ns.BlizzardDelvesAddTT()
-  ns.BlizzardDelvesAddFunction()
-  ns.ChangingMapToPlayerZone()
+  ns.LoadOptions(self) -- RetailOptions.lua
+  ns.BlizzardDelvesAddTT() -- RetailDelves.lua
+  ns.BlizzardDelvesAddFunction() -- RetailDelves.lua
+  ns.ChangingMapToPlayerZone() -- RetailWorldMap.lua
 
   -- Register Database Profile
   self.db = LibStub("AceDB-3.0"):New("HandyNotes_MapNotesRetailDB", ns.defaults)
@@ -2195,20 +2106,23 @@ function Addon:PLAYER_LOGIN() -- OnInitialize()
   Addon:RegisterEvent("ZONE_CHANGED")
   Addon:RegisterEvent("ZONE_CHANGED_INDOORS")
 
+  -- UseInBattle
+  ns.SyncUseInBattleFromDB() -- RetailErrorMessage.lua
+
   -- Check for PlayerArrow on Minimap
-  ns.MiniMapPlayerArrow()
+  ns.MiniMapPlayerArrow() -- RetailMiniMap.lua
 
   -- Check for Links
-  ns.CreateAndCopyLink()
+  ns.CreateAndCopyLink() -- RetailCreateLinks.lua
 
   -- Check for Class
-  ns.AutomaticClassDetectionCapital()
+  ns.AutomaticClassDetectionCapital() -- ClassesDetection.lua
 
   -- Check for Professions
-  ns.AutomaticProfessionDetection()
+  ns.AutomaticProfessionDetection() -- ProfessionDetection.lua
 
   -- Remove& Refresh BlizzardPOIs (ns.BlizzAreaPoisInfo) and ZidormiPOIs (ns.BlizzAreaPoisInfoZidormi)
-  ns.RemoveBlizzPOIs()
+  ns.RemovePOIs() -- RetailPOIs.lua
 
   -- Check if Blizz Instance entrances is true then remove Blizzard Pins
   if ns.Addon.db.profile.activate.RemoveBlizzInstances then
@@ -2218,9 +2132,9 @@ function Addon:PLAYER_LOGIN() -- OnInitialize()
   end
 
   -- Check if Blizz Delves entrances is true then remove Blizzard Pins
-  if ns.Addon.db.profile.activate.ShowBlizzDelves then
+  if ns.Addon.db.profile.activate.HideBlizzDelves then
     SetCVar("showDelveEntrancesOnMap", 0)
-  elseif not ns.Addon.db.profile.activate.ShowBlizzDelves then
+  elseif not ns.Addon.db.profile.activate.HideBlizzDelves then
     SetCVar("showDelveEntrancesOnMap", 1)
   end
 
@@ -2261,7 +2175,7 @@ function Addon:PopulateTable()
   table.wipe(nodes)
   table.wipe(minimap)
 
-  ns.SyncWithMinimap(self) -- sync Capitals with Capitals - Minimap and/or Zones with Minimap
+  ns.SyncWithMinimap(self) -- syncWithMinimap.lua - sync Capitals with Capitals - Minimap and/or Zones with Minimap
 
   ns.LoadMapNotesNodesInfo() -- load nodes\Retail\RetailMapNotesNodesInfo.lua
   ns.LoadMapNotesMinimapInfo() -- load nodes\Retail\RetailMapNotesMinimapNodesInfo.lua
@@ -2281,18 +2195,19 @@ function Addon:PopulateTable()
   LoadAndCheck(ns.LoadPathsZoneLocationinfo,self) -- load nodes\Retail\RetailPathsZoneNodes.lua
   LoadAndCheck(ns.LoadPathsMiniMapLocationinfo,self) -- load nodes\Retail\RetailPathsMiniMapNodes.lua
 
-  LoadAndCheck(ns.LoadInsideDungeonNodesLocationInfo,self) -- load nodes\Retail\RetailInsideDungeonNodesLocation.lua
-
-  LoadAndCheck(ns.LoadWorldNodesLocationInfo, self) -- load nodes\Retail\RetailWorldNodesLocation.lua
-  --ns.LoadWorldNodesLocationInfo(self) -- load nodes\Retail\RetailWorldNodesLocation.lua
-
   LoadAndCheck(ns.LoadCapitalsLocationinfo,self) -- load nodes\Retail\RetailCapitals.lua
   LoadAndCheck(ns.LoadMinimapCapitalsLocationinfo,self) -- load nodes\Retail\RetailMinimapCapitals.lua
 
-  LoadAndCheck(ns.LoadSpecialLocations,self)
-  LoadAndCheck(ns.LoadClassHallZoneLocationinfo,self)
-  LoadAndCheck(ns.LoadClassHallMiniMapLocationinfo,self)
+  LoadAndCheck(ns.LoadClassHallZoneLocationinfo,self) -- load nodes\Retail\RetailClassHallZone.lua
+  LoadAndCheck(ns.LoadClassHallMiniMapLocationinfo,self) -- load nodes\Retail\RetailClassHallMiniMap.lua
 
+  LoadAndCheck(ns.LoadSpecialLocations,self) -- load nodes\Retail\RetailSpecialLocations.lua  
+
+  LoadAndCheck(ns.LoadInsideDungeonNodesLocationInfo,self) -- load nodes\Retail\RetailInsideDungeonNodesLocation.lua
+
+  LoadAndCheck(ns.LoadTaxiMapNodesLocationinfo,self) -- load nodes\Retail\RetailTaxiMapNodes.lua
+
+  LoadAndCheck(ns.LoadWorldNodesLocationInfo, self) -- load nodes\Retail\RetailWorldNodesLocation.lua
 end
 
 function Addon:UpdateInstanceNames(node)
@@ -2317,61 +2232,6 @@ function Addon:UpdateInstanceNames(node)
       node.name = node.name .. "\n" .. table.concat(nameList, "\n")
     else
       node.name = table.concat(nameList, "\n")
-    end
-
-    if ns.Addon.db.profile.TooltipInformations then
-      local tooltipInfo = ""
-
-      local currentMapID = CurrentMapID
-      if currentMapID and currentMapID ~= 946 then
-        if ns.Addon.db.profile.WayPointsShift then -- Shift
-          if ns.Addon.db.profile.activate.SwapButtons then -- SwapButtons
-            if not ns.Addon.db.profile.DeleteIcons and not ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"]
-            elseif ns.Addon.db.profile.DeleteIcons and ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Shift + Left Click sets a waypoint on a MapNotes icon >"] .. " \n" .. TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. L["< Right Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.DeleteIcons then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Shift + Left Click sets a waypoint on a MapNotes icon >"] .. " \n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"]
-            end
-          else -- Original Buttons
-            if not ns.Addon.db.profile.DeleteIcons and not ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"]
-            elseif ns.Addon.db.profile.DeleteIcons and ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Shift + Right Click sets a waypoint on a MapNotes icon >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.DeleteIcons then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Shift + Right Click sets a waypoint on a MapNotes icon >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"]
-            end
-          end
-        else
-          if ns.Addon.db.profile.activate.SwapButtons then -- SwapButtons
-            if not ns.Addon.db.profile.DeleteIcons and not ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"]
-            elseif ns.Addon.db.profile.DeleteIcons and ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click sets a waypoint on a MapNotes icon >"] .. " \n" .. TextIconInfo:GetIconString() .. " " .. "|cff00ff00" .. L["< Right Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.DeleteIcons then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click sets a waypoint on a MapNotes icon >"] .. " \n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click to show map >"]
-            end
-          else -- Original Buttons
-            if not ns.Addon.db.profile.DeleteIcons and not ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"]
-            elseif ns.Addon.db.profile.DeleteIcons and ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click sets a waypoint on a MapNotes icon >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.DeleteIcons then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cffff0000" .. L["< Alt + Right click to delete this icon >"]
-            elseif ns.Addon.db.profile.WayPoints then
-              tooltipInfo = TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Right Click sets a waypoint on a MapNotes icon >"] .. "\n" .. TextIconInfo:GetIconString() .. " |cff00ff00" .. L["< Left Click to show map >"]
-            end
-          end
-        end
-      end
-
-      node.name = node.name .. "\n" .. tooltipInfo
     end
 
   elseif id then

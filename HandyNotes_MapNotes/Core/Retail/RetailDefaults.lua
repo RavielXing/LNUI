@@ -4,8 +4,8 @@ ns.defaults = {
 
   profile = {
 
-    -- Advanced Options
-      MinimapArrowScale = 0.8,
+    -- Flightmap
+      showTaxiMapNodes = true,
       
     -- Instance single Zone icon scale and alpha
       ZoneInstanceScale = 2,
@@ -183,8 +183,8 @@ ns.defaults = {
       CoreChatMassage = false,--lnui
       MmbWmbChatMessage = false,--lnui
       ChatMassage = false,
-      ZoneChanged = false,
-      ZoneChangedDetail = true,
+      ZoneTextChanged = false,
+      ZoneTextChangedDetail = false,
       MapChanging = false,
       NpcNameTargetingChatText = true,
       TooltipInformations = true,
@@ -649,11 +649,20 @@ ns.defaults = {
         HideMapNote = false,
         HideMMB = true,--lnui
         EnemyFaction = true,
+        ToggleMap = true,
+        ToggleMapInfo = true,
+        ToggleMapAfterCombat = false,
+        InfoBlockedInCombat = true,
+        UseInBattle = false,
         SwapButtons = false,
+        FlightmapButton = true,
         showRacesIconsDiscovered = false,
         MinimapArrow = true,
+        MinimapArrowScale = 1,
         MinimapArrowOnEnter = true,
         MinimapArrowOnEnterTime = 3,
+        WorldMapArrow = false,
+        WorldMapArrowScale = 1,
         ClassicIcons = false,
         ClassicPortals = true,
         ClassicShips = true,

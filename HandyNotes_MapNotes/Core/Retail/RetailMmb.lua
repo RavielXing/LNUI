@@ -25,8 +25,10 @@ OnTooltipShow = function(tooltip)
     tooltip:AddLine(" ")
     tooltip:AddLine(L["Left-click => Open/Close"] .. " " .. ns.COLORED_ADDON_NAME,1,1,1)
     tooltip:AddLine(L["Shift + Right-click => hide"] .. " " .. "|cffffff00" .. L["-> MiniMapButton <-"],1,1,1)
-    tooltip:AddLine(L["Middle-Mouse-Button => Open/Close"] .. " " .. "|cff00ccff" .. "-> " .. WORLDMAP_BUTTON .." <-",1,1,1)
-
+    if ns.Addon.db.profile.activate.ToggleMap then
+      tooltip:AddLine(L["Middle-Mouse-Button => Open/Close"] .. " " .. "|cff00ccff" .. "-> " .. WORLDMAP_BUTTON .." <-",1,1,1)
+    end
+    tooltip:AddLine(SHIFT_KEY .. " + " .. KEY_BUTTON3 .. "|cff00ccff" .. " -> " .. UIOPTIONS_MENU .. " " .. RELOADUI .. " (" .. SLASH_RELOAD1 .. ")" .." <-",1,1,1)
 
 
   -- Zone without Sync function
@@ -34,7 +36,7 @@ OnTooltipShow = function(tooltip)
     and not (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
     or PlayerMapID == 2266 -- Millenia's Threshold
     or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-    or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+    or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
     or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
     or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
     or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -135,7 +137,7 @@ OnTooltipShow = function(tooltip)
     and not (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
     or PlayerMapID == 2266 -- Millenia's Threshold
     or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-    or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+    or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
     or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
     or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
     or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -236,7 +238,7 @@ OnTooltipShow = function(tooltip)
     and (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
     or PlayerMapID == 2266 -- Millenia's Threshold
     or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-    or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+    or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
     or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
     or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
     or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -255,7 +257,7 @@ OnTooltipShow = function(tooltip)
     and (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
     or PlayerMapID == 2266 -- Millenia's Threshold
     or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-    or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+    or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
     or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
     or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
     or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -269,14 +271,8 @@ OnTooltipShow = function(tooltip)
     tooltip:Show()
   end
 
-  if ns.Addon and ns.Addon.FullUpdate then
-    ns.Addon:FullUpdate()
-  end
-
-  if HandyNotes and HandyNotes.SendMessage then
-    HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
-  end
-
+  ns.Addon:FullUpdate()
+  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
 end,
 
 OnClick = function(self, button)
@@ -290,7 +286,7 @@ OnClick = function(self, button)
     if not ns.Addon.db.profile.activate.SyncZoneAndMinimap and (info.mapType == 3 or info.mapType == 4 or info.mapType == 5 or info.mapType == 6) 
       and not (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
       or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-      or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+      or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
       or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
       or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
       or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -499,7 +495,7 @@ OnClick = function(self, button)
       and not (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
       or PlayerMapID == 2266 -- Millenia's Threshold
       or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-      or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+      or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
       or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
       or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
       or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -708,7 +704,7 @@ OnClick = function(self, button)
       and (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
       or PlayerMapID == 2266 -- Millenia's Threshold
       or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-      or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+      or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
       or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
       or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
       or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -736,7 +732,7 @@ OnClick = function(self, button)
       and (PlayerMapID == 1454 or PlayerMapID == 1456 --Cata nodes
       or PlayerMapID == 2266 -- Millenia's Threshold
       or PlayerMapID == 24 or PlayerMapID == 626 or PlayerMapID == 747 or PlayerMapID == 720 or PlayerMapID == 721 or PlayerMapID == 726 or PlayerMapID == 739 -- Legion Class Halls
-      or PlayerMapID == 734 or PlayerMapID == 735 -- Legion Class Halls
+      or PlayerMapID == 734 or PlayerMapID == 735 or PlayerMapID == 695 or PlayerMapID == 702 or PlayerMapID == 647 or PlayerMapID == 648 or PlayerMapID == 709 or PlayerMapID == 717 -- Legion Class Halls
       or PlayerMapID == 84 or PlayerMapID == 87 or PlayerMapID == 89 or PlayerMapID == 103 or PlayerMapID == 85
       or PlayerMapID == 90 or PlayerMapID == 86 or PlayerMapID == 88 or PlayerMapID == 110 or PlayerMapID == 111
       or PlayerMapID == 125 or PlayerMapID == 126 or PlayerMapID == 391 or PlayerMapID == 392 or PlayerMapID == 393 
@@ -779,24 +775,29 @@ OnClick = function(self, button)
     end
   end
 
-  -- open/close Worldmap
-  if button == "MiddleButton" then
-    ns.SuppressInterfaceBlockedFor(0.8)
+  -- reload ui
+  if button == "MiddleButton" and IsShiftKeyDown() then
+    ReloadUI()
+  end
 
-    if WorldMapFrame:IsShown() then
-      ToggleWorldMap()
-      WorldMapFrame:Hide()
-    else
-      ToggleWorldMap()
-      WorldMapFrame:Show()
+  -- open/close Worldmap
+  if button == "MiddleButton" and not IsShiftKeyDown() then
+    if ns.Addon.db.profile.activate.ToggleMap then
+      if not InCombatLockdown() then
+        if WorldMapFrame:IsShown() then
+          WorldMapFrame:Hide()
+        else
+          C_Map.OpenWorldMap()
+        end
+      else
+        if ns.Addon.db.profile.activate.InfoBlockedInCombat then
+          UIErrorsFrame:AddMessage(ns.COLORED_ADDON_NAME .. "\n" .. ns.CombatLocked, 1, 0.82, 0)
+        end
+      end
     end
   end
 
-  if ns.Addon and ns.Addon.FullUpdate then
-    ns.Addon:FullUpdate()
-  end
-
-  if HandyNotes and HandyNotes.SendMessage then
-    HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
-  end
-end }
+  ns.Addon:FullUpdate()
+  HandyNotes:SendMessage("HandyNotes_NotifyUpdate", "MapNotes")
+end 
+}
