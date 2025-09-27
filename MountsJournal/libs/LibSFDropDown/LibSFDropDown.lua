@@ -63,6 +63,80 @@ end
 local v = lib._v
 local menuStyles = v.menuStyles
 
+--[[
+List of button attributes (examples: https://github.com/sfmict/LibSFDropDown/wiki/Examples)
+====================================================================================================
+info.text = [string, function(self, arg1, arg2)] -- The text of the button or function that returns the text
+info.rightText = [string, function(self, arg1, arg2)] -- The text on the right side of the button or function that returns the text
+info.value = [anything] -- The value that is set to button.value
+info.func = [function(self, arg1, arg2, checked)] -- The function that is called when you click the button
+info.checked = [nil, true, 2, function(self, arg1, arg2)] -- Check the button if true or function returns true (2 for square)
+info.isNotRadio = [nil, true] -- Check the button uses radial image if false check box image if true
+info.notCheckable = [nil, true] -- Shrink the size of the buttons and don't display a check box
+info.isTitle = [nil, true] -- If it's a title the button is disabled and the font color is set to yellow
+info.disabled = [nil, true, function(self, arg1, arg2)] -- Disable the button and show an invisible button that still traps the mouseover event so menu doesn't time out
+info.hasArrow = [nil, true] -- Show the expand arrow for multilevel menus
+info.hasArrowUp = [nil, true] -- The same as info.hasArrow but opens the menu up
+info.keepShownOnClick = [nil, true] -- Don't hide the dropdownlist after a button is clicked
+info.arg1 = [anything] -- This is the first argument used by info.func
+info.arg2 = [anything] -- This is the second argument used by info.func
+info.icon = [texture] -- An icon or an atlas for the button
+info.iconOnly = [nil, true] -- Stretches the texture to the width of the button
+info.iconInfo = [nil, table] -- A table that looks like {
+	tCoordLeft = [0.0 - 1.0], -- left for SetTexCoord func
+	tCoordRight = [0.0 - 1.0], -- right for SetTexCoord func
+	tCoordTop = [0.0 - 1.0], -- top for SetTexCoord func
+	tCoordBottom = [0.0 - 1.0], -- bottom for SetTexCoord func
+	tSizeX = [number], -- texture width
+	tSizeY = [number], -- texture height
+	tWrap = [nil, string]. -- horizontal wrapping type from SetTexture function
+	r = [0.0 - 1.0], -- r for SetVertexColor func
+	g = [0.0 - 1.0], -- g for SetVertexColor func
+	b = [0.0 - 1.0], -- b for SetVertexColor func
+	a = [0.0 - 1.0], -- a for SetVertexColor func
+}
+info.indent = [number] -- Number of pixels to pad the button on the left side
+info.remove = [function(self, arg1, arg2)] -- The function that is called when you click the remove button
+info.removeDoNotHide = [nil, true] -- Don't hide menu when clicking remove button
+info.order = [function(self, delta, arg1, arg2)] -- The function that is called when you click the up or down arrow button
+info.hasColorSwatch = [nil, true] -- Show color swatch or not, for color selection
+info.r = [0.0 - 1.0] -- Red color value of the color swatch
+info.g = [0.0 - 1.0] -- Green color value of the color swatch
+info.b = [0.0 - 1.0] -- Blue color value of the color swatch
+info.swatchFunc = [function] -- Function called by the color picker on color change
+info.hasOpacity = [nil, true] -- Show the opacity slider on the colorpicker frame
+info.opacity = [0.0 - 1.0] -- Percentatge of the opacity, 1.0 is fully shown, 0 is transparent
+info.opacityFunc = [function] -- Function called by the opacity slider when you change its value
+info.cancelFunc = [function(previousValues)] -- Function called by the colorpicker when you click the cancel button (it takes the previous values as its argument)
+info.justifyH = [nil, "CENTER", "RIGHT"] -- Justify button text
+info.fontObject = [fontObject] -- The font object replacement for Normal and Highlight
+info.rightFontObject = [fontObject] -- The font object replacement for info.rightText
+info.font = [font] -- The font replacement for Normal and HighLight
+info.rightFont = [font] -- The font replacement for info.rightText
+info.OnEnter = [function(self, arg1, arg2)] -- Handler OnEnter
+info.OnLeave = [function(self, arg1, arg2)] -- Handler OnLeave
+info.tooltipWhileDisabled = [nil, true] -- Show the tooltip, even when the button is disabled
+info.OnTooltipShow = [function(self, tooltipFrame, arg1, arg2)] -- Handler tooltip show
+info.widgets = [table] -- A table of widgets, that adds mini buttons to the button, looks like {
+	{
+		width = [nil, number], -- width of widget, default menuButtonHeight (20)
+		height = [nil, number], -- height of widget, default menuButtonHeight (20)
+		icon = [texture], -- An icon for the widget
+		iconInfo = [nil, table], -- A table looks like info.iconInfo (without rgba)
+		OnClick = [function(infoBtn, arg1, arg2)] -- The function that is called when you click the button
+		OnEnter = [function(infoBtn, arg1, arg2)] -- Handler OnEnter
+		OnLeave = [function(infoBtn, arg1, arg2)] -- Handler OnLeave
+		OnTooltipShow = [function(infoBtn, tooltipFrame, arg1, arg2)] -- Handler tooltip show
+	},
+}
+info.customFrame = [frame] -- Allows this button to be a completely custom frame
+info.fixedWidth = [nil, true] -- If nil then custom frame is stretched
+info.OnLoad = [function(customFrame)] -- Function called when the custom frame is attached
+info.search = [function(searchString, infoText, infoRightText, btnInfo)] -- Optional custom search function, must return true/false
+info.hideSearch = [nil, true] -- Remove SearchBox if info.list displays as scroll menu
+info.listMaxSize = [number] -- Number of max size info.list, after a scroll frame is added
+info.list = [table] -- The table of info buttons, if there are more than 20 (default) buttons, a scroll frame is added. Available attributes in table "dropDonwOptions".
+]]
 v.dropDownOptions = {
 	"text",
 	"rightText",

@@ -11,7 +11,15 @@ DF_COOLDOWN_RAID = 4
 DF_COOLDOWN_EXTERNAL = 3
 
 DF.CooldownsBySpec = {
+	-- 1 attack cooldown
+	-- 2 personal defensive cooldown
+	-- 3 targetted defensive cooldown
+	-- 4 raid defensive cooldown
+	-- 5 personal utility cooldown
 
+	--Shadowlands 9.0.2 revision by Juliana Maison
+
+	--MAGE
 		--arcane
 		[62]	= {
 			[12042] = 1, --Arcane Power

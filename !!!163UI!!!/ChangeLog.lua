@@ -8,6 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年9月26日更新内容][371版]：|r
+1.游戏界面移动(BlizzMove)升级到3.7.7
+2.伤害统计(Details)升级到20250918.13734.165
+3.坐骑收集增强(MountsJournal)升级到11.2.9
+4.全职业天赋汇总(MurlokExport)升级到20250926.011357
+5.智能快捷按钮(LiteBuff)新增土豪玩家专供的“虚灵强化符文”功能
+6.老农小功能集(LNui)升级到20250926
+7.背包增强插件(Baganator)升级到755
+8.邮箱增强(Postal)升级到4.3.1
+
 |cff19CCF9[2025年9月25日更新内容][370版]：|r
 1.拍卖小助手(Auctionator)升级到295
 2.背包增强插件(Baganator)升级到754

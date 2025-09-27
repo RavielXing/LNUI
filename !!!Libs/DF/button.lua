@@ -1,3 +1,12 @@
+
+--[=[
+	callback format:
+	function(blizzardButton, clickType, param1, param2)
+	end
+
+	Use .MyObject to get the framework button object
+--]=]
+
 local detailsFramework = _G["DetailsFramework"]
 
 if (not detailsFramework or not DetailsFrameworkCanLoad) then
@@ -270,6 +279,15 @@ detailsFramework:Mixin(ButtonMetaFunctions, detailsFramework.ScriptHookMixin)
 		end
 	end
 
+------------------------------------------------------------------------------------------------------------
+--methods
+
+	---change the function which will be called when the button is pressed
+	---callback function will receive the blizzard button as first parameter, click type as second, param1 and param2 as third and fourth
+	---@param func function
+	---@param param1 any
+	---@param param2 any
+	---@param clickType string|nil
 	function ButtonMetaFunctions:SetClickFunction(func, param1, param2, clickType)
 		if (not clickType or string.find(string.lower(clickType), "left")) then
 			if (func) then
@@ -335,6 +353,11 @@ detailsFramework:Mixin(ButtonMetaFunctions, detailsFramework.ScriptHookMixin)
 		detailsFramework:SetFontFace(self.button.text, font)
 	end
 
+	---comment
+	---@param normalTexture any
+	---@param highlightTexture any
+	---@param pressedTexture any
+	---@param disabledTexture any
 	function ButtonMetaFunctions:SetTexture(normalTexture, highlightTexture, pressedTexture, disabledTexture)
 		if (normalTexture) then
 			self.button:SetNormalTexture(normalTexture)
@@ -383,6 +406,20 @@ detailsFramework:Mixin(ButtonMetaFunctions, detailsFramework.ScriptHookMixin)
 
 	local noColor = {1, 1, 1, 1}
 
+	---add an icon to the left of the button text
+	---short method truncates the text: false = do nothing, nil = increate the button width, 1 = decrease the font size, 2 = truncate the text
+	---@param self table
+	---@param texture any
+	---@param width number|nil
+	---@param height number|nil
+	---@param layout "background|border|overlay|artwork"|nil
+	---@param texcoord table|nil
+	---@param overlay any
+	---@param textDistance number|nil
+	---@param leftPadding number|nil
+	---@param textHeight number|nil
+	---@param shortMethod any
+	---@param filterMode any
 	function ButtonMetaFunctions:SetIcon(texture, width, height, layout, texcoord, overlay, textDistance, leftPadding, textHeight, shortMethod, filterMode)
 		if (not self.icon) then
 			self.icon = self:CreateTexture(nil, "artwork")
@@ -732,6 +769,12 @@ detailsFramework:Mixin(ButtonMetaFunctions, detailsFramework.ScriptHookMixin)
 		end
 	end
 
+------------------------------------------------------------------------------------------------------------
+
+---receives a table where the keys are settings and the values are the values to set
+---this is the list of keys the table support:
+---width, height, icon|table, textcolor, textsize, textfont, textalign, backdrop, backdropcolor, backdropbordercolor, onentercolor, onleavecolor, onenterbordercolor, onleavebordercolor
+---@param template table|string
 function ButtonMetaFunctions:SetTemplate(template)
 	template = detailsFramework:ParseTemplate(self.type, template)
 
@@ -855,6 +898,62 @@ end
 		self:SetScript("OnEnable", onEnableFunc)
 	end
 
+	---@class df_blizzbutton : button
+	---@field text fontstring
+	---@field MyObject df_button
+
+	---@class df_button : button, df_scripthookmixin, df_widgets
+	---@field widget df_blizzbutton
+	---@field button df_blizzbutton
+	---@field tooltip string
+	---@field shown boolean
+	---@field width number
+	---@field height number
+	---@field text string
+	---@field clickfunction function
+	---@field texture string
+	---@field locked boolean
+	---@field fontcolor any
+	---@field fontface string
+	---@field fontsize number
+	---@field textcolor any
+	---@field textfont string
+	---@field textsize number
+	---@field icon texture created after calling SetIcon()
+	---@field SetTemplate fun(self: df_button, template: table|string) set the button visual by a template
+	---@field RightClick fun(self: df_button) right click the button executing its right click function
+	---@field Exec fun(self: df_button) execute the button function for the left button
+	---@field Disable fun(self: df_button) disable the button
+	---@field Enable fun(self: df_button) enable the button
+	---@field SetEnabled fun(self: df_button, enable: boolean) enable or disable the button
+	---@field IsEnabled fun(self: df_button) : boolean returns true if the button is enabled
+	---@field SetIcon fun(self: df_button,texture: string|number, width: number|nil, height: number|nil, layout: string|nil, texcoord: table|nil, overlay: table|nil, textDistance: number|nil, leftPadding: number|nil, textHeight: number|nil, shortMethod: any|nil)
+	---@field GetIconTexture fun(self: df_button) : string returns the texture path of the button icon
+	---@field SetTexture fun(self: df_button, normalTexture: any, highlightTexture: any, pressedTexture: any, disabledTexture: any) set the regular button textures
+	---@field SetFontFace fun(self: df_button, font: string) set the button font
+	---@field SetFontSize fun(self: df_button, size: number) set the button font size
+	---@field SetTextColor fun(self: df_button, color: any) set the button text color
+	---@field SetText fun(self: df_button, text: string) set the button text
+	---@field SetTextTruncated fun(self: df_button, text: string, maxWidth: number) set the button text and truncate it if it's too long
+	---@field SetParameters fun(self: df_button, param1: any, param2: any) set the parameters for the button callback function
+	---@field SetClickFunction fun(self: df_button, func: function, param1: any, param2: any, clickType: "left"|"right"|nil)
+	---@field SetIconFilterMode fun(self: df_button, filterMode: any) set the filter mode for the icon, execute after SetIcon()
+
+	---create a Details Framework button
+	---@param parent frame
+	---@param callback function
+	---@param width number
+	---@param height number
+	---@param text any
+	---@param param1 any|nil
+	---@param param2 any|nil
+	---@param texture any|nil
+	---@param member string|nil
+	---@param name string|nil
+	---@param shortMethod boolean|nil
+	---@param buttonTemplate table|nil
+	---@param textTemplate table|nil
+	---@return df_button
 	function detailsFramework:CreateButton(parent, callback, width, height, text, param1, param2, texture, member, name, shortMethod, buttonTemplate, textTemplate)
 		return detailsFramework:NewButton(parent, parent, name, member, width, height, callback, param1, param2, texture, text, shortMethod, buttonTemplate, textTemplate)
 	end
@@ -1060,6 +1159,23 @@ end
 		return self.color_texture:GetVertexColor()
 	end
 
+	---@class df_colorpickbutton : df_button
+	---@field color_callback function
+	---@field Cancel function
+	---@field SetColor function
+	---@field GetColor function
+	---@field __iscolorpicker boolean
+	---@field color_texture texture
+	---@field background_texture texture
+
+	---create a button which opens a color picker when clicked
+	---@param parent table
+	---@param name string|nil
+	---@param member string|nil
+	---@param callback function
+	---@param alpha number|nil
+	---@param buttonTemplate table|nil
+	---@return df_colorpickbutton
 	function detailsFramework:CreateColorPickButton(parent, name, member, callback, alpha, buttonTemplate)
 		return detailsFramework:NewColorPickButton(parent, name, member, callback, alpha, buttonTemplate)
 	end
@@ -1101,6 +1217,13 @@ end
 		return colorPickButton
 	end
 
+	---set the texture of all 4 textures of a button to the same texture
+	---@param button button
+	---@param texture textureid|texturepath
+	---@param left coordleft|table|nil
+	---@param right coordright|nil
+	---@param top coordtop|nil
+	---@param bottom coordbottom|nil
     function detailsFramework:SetButtonTexture(button, texture, left, right, top, bottom)
         if (type(left) == "table") then
             left, right, top, bottom = unpack(left)
@@ -1125,6 +1248,9 @@ end
 
 		if (type(texture) == "table") then
 			local normalTexturePath, pushedTexturePath, highlightTexturePath, disabledTexturePath = unpack(texture)
+			---@cast right number
+			---@cast top number
+			---@cast bottom number
 
 			if (normalTexturePath) then
 				normalTexture:SetTexture(normalTexturePath)
@@ -1158,6 +1284,9 @@ end
             highlightTexture:SetTexture(texture)
             disabledTexture:SetTexture(texture)
 
+			---@cast right number
+			---@cast top number
+			---@cast bottom number
             normalTexture:SetTexCoord(left, right, top, bottom)
             pushedTexture:SetTexCoord(left, right, top, bottom)
             highlightTexture:SetTexCoord(left, right, top, bottom)
@@ -1165,6 +1294,12 @@ end
         end
     end
 
+	---set the vertex color of all 4 textures of a button to the same color
+	---@param button button
+	---@param red any
+	---@param green number|nil
+	---@param blue number|nil
+	---@param alpha number|nil
 	function detailsFramework:SetButtonVertexColor(button, red, green, blue, alpha)
         red, green, blue, alpha = detailsFramework:ParseColor(red, green, blue, alpha)
         local normalTexture = button:GetNormalTexture()
@@ -1178,8 +1313,35 @@ end
         disabledTexture:SetVertexColor(red, green, blue, alpha)
     end
 
-detailsFramework.TabButtonMixin = {
 
+------------------------------------------------------------------------------------------------------------
+--tab button
+
+---@class df_tabbutton : button
+---@field LeftTexture texture
+---@field RightTexture texture
+---@field MiddleTexture texture
+---@field SelectedTexture texture
+---@field Text fontstring
+---@field CloseButton df_closebutton
+---@field leftTextureName string
+---@field rightTextureName string
+---@field middleTextureName string
+---@field leftTextureSelectedName string
+---@field rightTextureSelectedName string
+---@field middleTextureSelectedName string
+---@field bIsSelected boolean
+---@field SetText fun(self: df_tabbutton, text: string) --set the tab text
+---@field SetSelected fun(self: df_tabbutton, selected: boolean) --highlight the tab textures to indicate the tab is selected
+---@field SetShowCloseButton fun(self: df_tabbutton, show: boolean) --set if the close button can be shown or not
+---@field GetFontString fun(self: df_tabbutton) : fontstring --get the fontstring used to display the tab text
+---@field IsSelected fun(self: df_tabbutton): boolean --get a boolean representing if the tab is selected
+---@field Reset fun(self: df_tabbutton) --set all textures to their default values, set the text to an empty string, set the selected state to false
+
+detailsFramework.TabButtonMixin = {
+	---set the text of the tab button
+	---@param self df_tabbutton
+	---@param text string
 	SetText = function(self, text)
 		self.Text:SetText(text)
 		--adjust the width of the tab button to fit the text
@@ -1187,6 +1349,9 @@ detailsFramework.TabButtonMixin = {
 		self:SetWidth(fontStringLength + 20)
 	end,
 
+	---highlight the tab textures to indicate the tab is selected
+	---@param self df_tabbutton
+	---@param selected boolean
 	SetSelected = function(self, selected)
 		self.LeftTexture:SetAtlas(selected and self.leftTextureSelectedName or self.leftTextureName)
 		self.RightTexture:SetAtlas(selected and self.rightTextureSelectedName or self.rightTextureName)
@@ -1195,14 +1360,22 @@ detailsFramework.TabButtonMixin = {
 		self.bIsSelected = selected
 	end,
 
+	---set if the close button can be shown or not
+	---@param self df_tabbutton
+	---@param show boolean
 	SetShowCloseButton = function(self, show)
 		self.CloseButton:SetShown(show)
 	end,
 
+	---get a boolean representing if the tab is selected
+	---@param self df_tabbutton
+	---@return boolean
 	IsSelected = function(self)
 		return self.bIsSelected
 	end,
 
+	---set all textures to their default values, set the text to an empty string, set the selected state to false
+	---@param self df_tabbutton
 	Reset = function(self)
 		self.LeftTexture:SetAtlas(self.leftTextureName)
 		self.RightTexture:SetAtlas(self.rightTextureName)
@@ -1212,11 +1385,18 @@ detailsFramework.TabButtonMixin = {
 		self.SelectedTexture:Hide()
 	end,
 
+	---get the fontstring used to display the tab text
+	---@param self df_tabbutton
+	---@return fontstring
 	GetFontString = function(self)
 		return self.Text
 	end,
 }
 
+---create a button which can be used as a tab button, has textures for left, right, middle and a text
+---@param parent frame
+---@param frameName string|nil
+---@return df_tabbutton
 function detailsFramework:CreateTabButton(parent, frameName)
 	---@type df_tabbutton
 	local tabButton = CreateFrame("button", frameName, parent, "BackdropTemplate")
@@ -1276,6 +1456,41 @@ function detailsFramework:CreateTabButton(parent, frameName)
 	return tabButton
 end
 
+--[=[
+	--example:
+	local frame = CreateFrame("frame", "MyTestFrameForTabutton", UIParent)
+	frame:SetSize(650, 100)
+	frame:SetPoint("center", UIParent, "center", 0, 0)
+	DetailsFramework:ApplyStandardBackdrop(frame)
+	frame.TabButtons = {}
+
+	local tabOnClickCallback = function(self)
+		for _, tab in ipairs(frame.TabButtons) do
+			tab:SetSelected(false)
+		end
+		self:SetSelected(true)
+	end
+
+	for i = 1, 5 do
+		local tabButton = DetailsFramework:CreateTabButton(frame, "$parentTabButton" .. i)
+		tabButton:SetPoint("bottomleft", frame, "topleft", (i-1) * 130, 0)
+		tabButton:SetText("Tab " .. i)
+		tabButton:SetWidth(128)
+
+		table.insert(frame.TabButtons, tabButton)
+		tabButton:SetScript("OnClick", tabOnClickCallback)
+	end
+
+	--select a tab to be the default selected (if wanted)
+	frame.TabButtons[1]:SetSelected(true)
+
+	--set shown state of the close button (if wanted)
+	frame.TabButtons[2]:SetShowCloseButton(true)
+--]=]
+
+------------------------------------------------------------------------------------------------------------
+--close button
+
 detailsFramework.CloseButtonMixin = {
 	OnClick = function(self)
 		self:GetParent():Hide()
@@ -1290,6 +1505,15 @@ detailsFramework.CloseButtonMixin = {
 	end,
 }
 
+---@class df_closebutton : button
+---@field OnClick fun(self: df_closebutton)
+---@field OnEnter fun(self: df_closebutton)
+---@field OnLeave fun(self: df_closebutton)
+
+---create a close button which when clicked will hide the parent frame
+---@param parent frame
+---@param frameName string|nil
+---@return df_closebutton
 function detailsFramework:CreateCloseButton(parent, frameName)
 	---@type df_closebutton
 	local closeButton = CreateFrame("button", frameName, parent, "UIPanelCloseButton")
@@ -1320,3 +1544,12 @@ function detailsFramework:CreateCloseButton(parent, frameName)
 	return closeButton
 end
 
+--[=[
+	--example:
+	local frame = CreateFrame("frame", "MyTestFrameForCloseButton", UIParent)
+	frame:SetSize(200, 200)
+	frame:SetPoint("center", UIParent, "center", 0, 0)
+
+	local closeButton = detailsFramework:CreateCloseButton(frame, "$parentCloseButton")
+	closeButton:SetPoint("topright", frame, "topright", 0, 0)
+--]=]

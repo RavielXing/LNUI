@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
 ## Dependencies: !!!Libs
-## Version: 754
+## Version: 755
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -168,6 +168,7 @@ API\ItemButton.lua
 API\EquipmentSets.lua
 API\Sorting.lua
 API\Pawn.lua
+API\Skins.lua
 
 Compatibility\VanillaEngraving.lua
 Compatibility\Lockpicking.lua

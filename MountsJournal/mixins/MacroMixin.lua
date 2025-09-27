@@ -1,6 +1,6 @@
 local _, ns = ...
 local util = ns.util
-local type, pairs, rawget, GetUnitSpeed, IsFalling, InCombatLockdown, GetTime, C_Item, C_Spell, GetInventoryItemID, GetInventoryItemLink, EquipItemByName, IsMounted, IsSubmerged, C_UnitAuras, GetCVarBool = type, pairs, rawget, GetUnitSpeed, IsFalling, InCombatLockdown, GetTime, C_Item, C_Spell, GetInventoryItemID, GetInventoryItemLink, EquipItemByName, IsMounted, IsSubmerged, C_UnitAuras, GetCVarBool
+local type, pairs, next, concat, rawget, GetUnitSpeed, IsFalling, InCombatLockdown, GetTime, C_Item, C_Spell, GetInventoryItemID, GetInventoryItemLink, EquipItemByName, IsMounted, IsSubmerged, C_UnitAuras, GetCVarBool = type, pairs, next, table.concat, rawget, GetUnitSpeed, IsFalling, InCombatLockdown, GetTime, C_Item, C_Spell, GetInventoryItemID, GetInventoryItemLink, EquipItemByName, IsMounted, IsSubmerged, C_UnitAuras, GetCVarBool
 local macroFrame = CreateFrame("FRAME")
 ns.macroFrame = macroFrame
 util.setEventsMixin(macroFrame)
@@ -31,6 +31,7 @@ macroFrame:on("ADDON_INIT", function(self)
 	self.state = {}
 	self.checkRules = {}
 	self.class = select(2, UnitClass("player"))
+	self.isDruid = self.class == "DRUID"
 	self.fishingRodID = 133755
 
 	local classOptionMacro = ""
@@ -44,7 +45,7 @@ macroFrame:on("ADDON_INIT", function(self)
 		classOptionMacro = classOptionMacro..[[
 			local IsFalling, GetTime, GetUnitSpeed, C_UnitAuras = IsFalling, GetTime, GetUnitSpeed, C_UnitAuras
 		]]
-	elseif self.class == "DRUID" then
+	elseif self.isDruid then
 		local GetShapeshiftForm, GetShapeshiftFormInfo = GetShapeshiftForm, GetShapeshiftFormInfo
 		self.getFormSpellID = function()
 			local shapeshiftIndex = GetShapeshiftForm()
@@ -136,7 +137,7 @@ macroFrame:on("ADDON_INIT", function(self)
 				end
 			end
 		]]
-	elseif self.class == "DRUID" then
+	elseif self.isDruid then
 		self.classDismount = [[
 			-- DRUID LAST FORM
 			-- 768 - cat form
@@ -158,7 +159,7 @@ macroFrame:on("ADDON_INIT", function(self)
 					  or spellID == 783
 					  or spellID == 210053
 					  or self.sFlags.isIndoors and spellID == 768) then
-					return self:addLine(self:getDismountMacro(), "/cast "..self:getSpellName(self.charMacrosConfig.lastDruidFormSpellID))
+					return self:addLine(self:getDismountMacro(self.isDruid), "/cast "..self:getSpellName(self.charMacrosConfig.lastDruidFormSpellID))
 				end
 
 				if not self.classConfig.useDruidFormSpecialization then
@@ -242,18 +243,27 @@ end
 
 
 function macroFrame:setRuleFuncs()
+	local t_if = "if "
+	local t_then = "\nthen\n"
+	local t_end = "\nend\n"
+
 	local function addKeys(vars, keys)
 		if not vars then return end
 		for i = 1, #vars do
-			keys[vars[i]] = true
+			local k = vars[i]
+			if not keys[k] then
+				keys[k] = 1
+				keys[#keys + 1] = k
+			end
 		end
 	end
 
 	for i = 1, #self.currentRuleSet do
 		local rules = self.currentRuleSet[i]
-		local keys = {}
-		local func = [[
-local wipe = wipe
+		local keys = {"wipe", wipe = 1}
+		local func = {}
+		func[5] = [[
+
 return function(self, button, profileLoad, noMacro)
 	self.mounts:setFlags()
 	self.mounts:resetMountsList()
@@ -269,19 +279,21 @@ return function(self, button, profileLoad, noMacro)
 			local actionText, actionVars = self.actions:getFuncText(rule.action)
 			addKeys(condVars, keys)
 			addKeys(actionVars, keys)
-			func = ("%sif %s\nthen\n%s\nend\n"):format(func, condText, actionText)
+			local offset = (j - 1) * 5 + 6
+			func[offset] = t_if
+			func[offset + 1] = condText
+			func[offset + 2] = t_then
+			func[offset + 3] = actionText
+			func[offset + 4] = t_end
 		end
 
-		if next(keys) then
-			local vars = {}
-			for k in next, keys do
-				vars[#vars + 1] = k
-			end
-			local varsText = table.concat(vars, ", ")
-			func = ("local %s = %1$s\n%s"):format(varsText, func)
-		end
+		local varsText = concat(keys, ", ")
+		func[1] = "local "
+		func[2] = varsText
+		func[3] = " = "
+		func[4] = varsText
 
-		func = func..[[
+		func[#func + 1] = [[
 	self.mounts:updateFlagsWithMap()
 
 	if self.useMount then
@@ -302,7 +314,7 @@ return function(self, button, profileLoad, noMacro)
 	return self:getMacro(noMacro)
 end
 		]]
-		self.checkRules[i] = self:loadString(func)
+		self.checkRules[i] = self:loadString(concat(func))
 	end
 end
 
@@ -361,9 +373,9 @@ do
 end
 
 
-function macroFrame:getDismountMacro(isCombat)
+function macroFrame:getDismountMacro(isDruid, isCombat, config)
 	if isCombat then
-		if self.class == "DRUID" and self.classConfig.useMacroAlways then
+		if isDruid and (config or self.classConfig).useMacroAlways then
 			return "/dmount"
 		else
 			return "/mountNoError"
@@ -419,8 +431,8 @@ do
 	}
 
 
-	function macroFrame:getClassMacro(class, isCombat, cb)
-		local macro = self:getDismountMacro(isCombat)
+	function macroFrame:getClassMacro(class, isCombat, cb, config)
+		local macro = self:getDismountMacro(class == "DRUID", isCombat, config)
 
 		local classFunc = classFunc[class or self.class]
 		if type(classFunc) == "function" then
@@ -585,7 +597,7 @@ function macroFrame:getMacro(noMacro)
 		end
 	-- CLASSMACRO
 	elseif self.macro and
-		(self.class == "DRUID" and self.classConfig.useMacroAlways
+		(self.isDruid and self.classConfig.useMacroAlways
 		or not self.magicBroom and (self.sFlags.isIndoors or self:isMovingOrFalling()))
 	then
 		macro = self.macro
@@ -636,9 +648,10 @@ function macroFrame:getCombatMacro()
 
 	if self.combatMacro then
 		macro = self:addLine(macro, self.combatMacro)
-	elseif self.macro and self.class == "DRUID" and self.classConfig.useMacroAlways then
+	elseif self.macro and self.isDruid and self.classConfig.useMacroAlways then
 		macro = self:addLine(macro, self.macro)
 	else
+		if self.isDruid then macro = self:addLine(macro, "/cancelform") end
 		macro = self:addLine(macro, "/mount notNilModifier")
 	end
 

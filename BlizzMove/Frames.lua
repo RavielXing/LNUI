@@ -203,12 +203,6 @@ BlizzMoveAPI:RegisterFrames(
                 MinVersion = 60000, -- Added when?
                 MaxVersion = 100000,
             },
-            ["WhoListScrollFrame"] =
-            {
-                MinVersion = 40000, -- check comment below
-                MaxVersion = 100000,
-                SilenceCompatabilityWarnings = true,
-            },
             ["GuildFrame"] =
             {
                 MaxVersion = 60000, -- Moved to Blizzard_GuildUI when?

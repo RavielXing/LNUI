@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
 ## Dependencies: !!!Libs
 ## Notes-zhCN: 针对每个职业配置的快捷施法条
-## Version: 5.0
+## Version: 5.1
 ## Author: Abin, 沐风
 ## SavedVariables: LiteBuffDB
 ## SavedVariablesPerCharacter: LiteBuffCharDB

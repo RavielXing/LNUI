@@ -12,17 +12,17 @@ local AURA_NAME = C_Spell.GetSpellInfo(317065).name
 local CONFLICTS = addon:BuildSpellList(nil, 317065, 270058).conflicts --addon:BuildSpellList(nil, 127230, 105689, 105691, 105693, 105694, 105696, 242551).conflicts
 
 if UnitLevel("player") > 59 then
-    AURA_NAME = C_Spell.GetSpellInfo(367405).name --永恒增强
-    CONFLICTS = addon:BuildSpellList(nil, 367405, 347901).conflicts --隐晦强化
+    AURA_NAME = C_Spell.GetSpellInfo(1234969).name --虚灵强化符文buff的id
+    CONFLICTS = addon:BuildSpellList(nil, 1234969, 347901).conflicts --隐晦强化
 end
 
 local itemName, itemLink
 
 local button = addon:CreateActionButton("LightforgedRune", L["Lightning-Forged Augment Rune"], nil, 3600, "PLAYER_AURA", "ITEM")
 if UnitLevel("player") > 59 then
-    button:SetItem(190384)
-    button:RequireItem(190384)
-    LibItemQuery:QueryItem(190384, button, 1)
+    button:SetItem(243191)--虚灵强化符文物品id
+    button:RequireItem(243191)
+    LibItemQuery:QueryItem(243191, button, 1)
 else
     button:SetItem(174906) --160053
     button:RequireItem(174906)
