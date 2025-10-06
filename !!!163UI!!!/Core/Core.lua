@@ -805,45 +805,47 @@ U1STAFF={
 
 --抖音主播名单
 U1STAFFDY={
-    ["斜月如霜-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9just one|r|cFFFFFF00★|r",
-    ["冰曦乄格格-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9yoyo（抖音号：15646843）|r|cFFFFFF00★|r",
-    ["全体起立-蓝龙军团"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9黑黑的黑|r|cFFFFFF00★|r",
-    ["买买点穴-冰风岗"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9小鱼人买买（魔兽世界）|r|cFFFFFF00★|r",
-    ["月隐雷灬-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9LoRexxar|r|cFFFFFF00★|r", ["炎色雷灬-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9LoRexxar|r|cFFFFFF00★|r",
-    ["髦血尪-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9腿毛妇人|r|cFFFFFF00★|r",
-    ["魔兽小恶龙-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙-神圣之歌"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙啊-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽小恶龙|r|cFFFFFF00★|r",
-    ["老张头子-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老张头子（魔兽世界）|r|cFFFFFF00★|r", ["老张头来了-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老张头子（魔兽世界）|r|cFFFFFF00★|r",
-    ["穆禹千骑、-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9熊小仙|r|cFFFFFF00★|r",
-    ["圣光丶血蹄-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r", ["鲨鱼丶辣椒-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r", ["牛牛向前冲-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r",
-    ["凹凸丶-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9凹凸丶|r|cFFFFFF00★|r",
-    ["晴天丶飞雪-诺莫瑞根"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9晴天飞雪（魔兽世界）|r|cFFFFFF00★|r",
-    ["抖音老妖魔獣-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9老妖魔兽|r|cFFFFFF00★|r",
-    ["老衲饮酒-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9王王老五（魔兽世界）|r|cFFFFFF00★|r", ["王老五丶-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9王王老五（魔兽世界）|r|cFFFFFF00★|r", ["莽撞人小王-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9王王老五（魔兽世界）|r|cFFFFFF00★|r", ["莽撞人王某人-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9王王老五（魔兽世界）|r|cFFFFFF00★|r",
-    ["墨緯-红龙军团"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9爱玩游戏的小明同学|r|cFFFFFF00★|r",
-    ["黄瓜呀丶-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9黄瓜-魔兽世界|r|cFFFFFF00★|r",
-    ["感到幸福-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9感到幸福|r|cFFFFFF00★|r",
-    ["闪耀波丽露-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["爱的比心心-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["大女神之怒-破碎岭"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9闪耀波丽露（擦边主播）|r|cFFFFFF00★|r",
-    ["抖音丶玄灵沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r", ["玄灵沐沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r",
-    ["冬瓜骑士-轻风之语"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9冬瓜仔|r|cFFFFFF00★|r",
-    ["灬影子灬-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9影子魔兽|r|cFFFFFF00★|r", ["吃配吃土-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9影子魔兽|r|cFFFFFF00★|r",
+    ["斜月如霜-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00just one|r|cFFFFFF00★|r",
+    ["冰曦乄格格-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00yoyo（抖音号：15646843）|r|cFFFFFF00★|r",
+    ["全体起立-蓝龙军团"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00黑黑的黑|r|cFFFFFF00★|r",
+    ["买买点穴-冰风岗"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小鱼人买买（魔兽世界）|r|cFFFFFF00★|r",
+    ["月隐雷灬-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00LoRexxar|r|cFFFFFF00★|r", ["炎色雷灬-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00LoRexxar|r|cFFFFFF00★|r",
+    ["髦血尪-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00腿毛妇人|r|cFFFFFF00★|r",
+    ["魔兽小恶龙-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙-神圣之歌"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽小恶龙|r|cFFFFFF00★|r", ["魔兽小恶龙啊-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽小恶龙|r|cFFFFFF00★|r", ["小恶龙啵啵酱-索瑞森"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽小恶龙|r|cFFFFFF00★|r",
+    ["老张头子-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00老张头子（魔兽世界）|r|cFFFFFF00★|r", ["老张头来了-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00老张头子（魔兽世界）|r|cFFFFFF00★|r",
+    ["穆禹千骑、-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00熊小仙|r|cFFFFFF00★|r",
+    ["圣光丶血蹄-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r", ["鲨鱼丶辣椒-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r", ["牛牛向前冲-闪电之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00鲨鱼辣椒（魔兽世界）|r|cFFFFFF00★|r",
+    ["凹凸丶-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00凹凸丶|r|cFFFFFF00★|r",
+    ["晴天丶飞雪-诺莫瑞根"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00晴天飞雪（魔兽世界）|r|cFFFFFF00★|r",
+    ["抖音老妖魔獣-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00老妖魔兽|r|cFFFFFF00★|r",
+    ["老衲饮酒-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00王王老五（魔兽世界）|r|cFFFFFF00★|r", ["王老五丶-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00王王老五（魔兽世界）|r|cFFFFFF00★|r", ["莽撞人小王-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00王王老五（魔兽世界）|r|cFFFFFF00★|r", ["莽撞人王某人-血色十字军"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00王王老五（魔兽世界）|r|cFFFFFF00★|r",
+    ["墨緯-红龙军团"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00爱玩游戏的小明同学|r|cFFFFFF00★|r",
+    ["黄瓜呀丶-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00黄瓜-魔兽世界|r|cFFFFFF00★|r",
+    ["感到幸福-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00感到幸福|r|cFFFFFF00★|r",
+    ["闪耀波丽露-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["爱的比心心-冰霜之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00闪耀波丽露（擦边主播）|r|cFFFFFF00★|r", ["大女神之怒-破碎岭"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00闪耀波丽露（擦边主播）|r|cFFFFFF00★|r",
+    ["抖音丶玄灵沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r", ["玄灵沐沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r",
+    ["冬瓜骑士-轻风之语"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00冬瓜仔|r|cFFFFFF00★|r",
+    ["灬影子灬-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00影子魔兽|r|cFFFFFF00★|r", ["吃配吃土-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00影子魔兽|r|cFFFFFF00★|r",
+    ["文人魔客-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r",
+    ["离人心上秋-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00懒惰的小樱|r|cFFFFFF00★|r",
 }
 
 --B站主播名单
 U1STAFFBZ={
-    ["胖尔萨斯-迦拉克隆"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9魔兽海川|r|cFFFFFF00★|r",
-    ["戚家军-无尽之海"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9武僧戚家军|r|cFFFFFF00★|r",
-    ["山川神冢丶-亡语者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9山川神冢|r|cFFFFFF00★|r",
-    ["Bigmage-白银之手"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|cFFFFFF00★|r", ["至此已成艺术-死亡之翼"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9HWiNFO|r|cFFFFFF00★|r",
-    ["铁牛小和尚-贫瘠之地"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9铁牛爸爸666|r|cFFFFFF00★|r",
-    ["光之尘曦-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["乜芝麻的烧饼-末日行者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会法斯-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["神奇皮卡丘-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["潇潇北风-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["丷池寒枫丷-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["落叶蘸秋风-格瑞姆巴托"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["從未被超越-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会木诗-布兰卡德"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9诶哟-北风嘛|r|cFFFFFF00★|r",
+    ["胖尔萨斯-迦拉克隆"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽海川|r|cFFFFFF00★|r",
+    ["戚家军-无尽之海"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00武僧戚家军|r|cFFFFFF00★|r",
+    ["山川神冢丶-亡语者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00山川神冢|r|cFFFFFF00★|r",
+    ["Bigmage-白银之手"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00HWiNFO|r|cFFFFFF00★|r", ["至此已成艺术-死亡之翼"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00HWiNFO|r|cFFFFFF00★|r",
+    ["铁牛小和尚-贫瘠之地"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00铁牛爸爸666|r|cFFFFFF00★|r",
+    ["光之尘曦-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["乜芝麻的烧饼-末日行者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会法斯-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["神奇皮卡丘-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["潇潇北风-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["丷池寒枫丷-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["落叶蘸秋风-格瑞姆巴托"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["從未被超越-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会木诗-布兰卡德"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r",
 }
 
 --斗鱼主播名单
 U1STAFFDYZ={
-	["昭昭素月明-燃烧之刃"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|cFFFFFF00★|r", ["岁岁不知春-白银之手"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9无虞zzz|r|cFFFFFF00★|r",
-	["小天真-伊森利恩"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9小天真么么哒（魔兽世界第一大美女）|r|cFFFFFF00★|r",
-	["圣亞爱乐-试炼之环"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9圣亚爱乐|r|cFFFFFF00★|r",
-	["记忆酱-凤凰之神"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cff19CCF9寂寞de记忆|r|cFFFFFF00★|r",
+	["昭昭素月明-燃烧之刃"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r", ["岁岁不知春-白银之手"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r",
+	["小天真-伊森利恩"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小天真么么哒（魔兽世界第一大美女）|r|cFFFFFF00★|r",
+	["圣亞爱乐-试炼之环"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00圣亚爱乐|r|cFFFFFF00★|r",
+	["记忆酱-凤凰之神"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00寂寞de记忆|r|cFFFFFF00★|r",
 }
 
 function U1AddDonatorTitle(self, partOrFullName, returnOnly)

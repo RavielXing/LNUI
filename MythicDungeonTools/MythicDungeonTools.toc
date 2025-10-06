@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队|r MythicDungeonTools
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 大米路线规划
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 大米路線規劃
@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
 ## Author: Nnoggie
-## Version: 5.6.4
+## Version: 5.6.7
 ## X-Curse-Project-ID: 288981
 ## X-Wago-ID: rN4VrAKD
 ## Notes: Tool for planning and optimizing Mythic+ dungeon runs

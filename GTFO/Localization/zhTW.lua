@@ -85,4 +85,6 @@ if (GetLocale() == "zhTW") then
 	L.UI_VolumeSoft = "2: 柔和";
 	L.Version_Off = "版本更新提醒關閉";
 	L.Version_On = "版本更新提醒啟用";
+	L.UI_Vibration = "震動";
+	L.UI_VibrationDescription = "這能在發出警報時啟動遊戲手柄的震動功能。";
 end

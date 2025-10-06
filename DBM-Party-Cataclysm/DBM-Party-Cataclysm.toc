@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Cataclysm
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (大地的裂变)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (大地的裂變)
@@ -32,7 +32,7 @@
 ## X-DBM-Mod-MinExpansion: 3
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
-## Version: r214
+## Version: r215
 
 localization.en.lua
 localization.tw.lua

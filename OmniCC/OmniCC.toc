@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][战斗]|r OmniCC
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時

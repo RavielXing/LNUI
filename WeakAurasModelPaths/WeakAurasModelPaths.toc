@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r WeakAurasModelPaths
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r WeakAurasModelPaths
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r WeakAurasModelPaths

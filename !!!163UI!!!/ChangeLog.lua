@@ -1,12 +1,55 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新记录|r");
 -- 新增图片代码 --
--- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
--- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
--- logo:SetSize(220, 220)
--- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+logo:SetSize(220, 220)
+logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年10月7日更新内容][378版]：|r
+1.库文件(!!!Libs)升级到20251006
+2.老农小功能集(LNui)升级到20251006
+3.大脚黑市(BFBlackMarket)升级到r9
+4.大脚工匠(BFCraftsman)升级到r17，修复导致插件、WA“口口”乱码问题
+5.全职业天赋汇总(MurlokExport)升级到20251006.011442
+6.稀有精英探测(RareScanner)升级到11.2.0.13
+7.团队报警(DBM-Core)升级到12.0.0
+8.技能栏保存(Myslot)升级到5.23.4
+9.优化插件默认配置
+
+|cff19CCF9[2025年10月5日更新内容][374-7版]：|r
+1.库文件(!!!Libs)升级到20251004
+2.背包增强插件(Baganator)升级到7622
+3.坐骑收集增强(MountsJournal)升级到11.2.10
+4.团长工具(MRT)升级到5220
+5.全职业天赋汇总(MurlokExport)升级到20251004.011005
+6.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-1
+7.背包物品同步(Syndicator)升级到241
+8.鼠标提示增强(TipTac)升级到25.10.03
+9.游戏界面移动(BlizzMove)升级到3.7.8
+10.缓解卡动作条(TalentTreeTweaks)升级到1.12.58
+11.大米计时增强(AngryKeystones)升级到0.32.13
+12.拍卖小助手(Auctionator)升级到297
+
+|cff19CCF9[2025年10月1日更新内容][373版]：|r
+1.地图全笔记(HandyNotes_MapNotes)升级到3.1.0
+2.全职业天赋汇总(MurlokExport)升级到20251001.012229
+3.大米路线规划(MythicDungeonTools)升级到5.6.7
+4.队友技能监控(omnicd)升级到2.8.28
+5.传送菜单(TeleportMenu)升级到11.2
+6.任务指示线(WaypointUI)升级到0.0.7b
+7.团队报警(DBM-Core)升级到11.2.18
+8.DBM五人副本模块(DBM-Dungeons)升级到215
+
+|cff19CCF9[2025年9月30日更新内容][372版]：|r
+1.背包增强插件(Baganator)升级到760
+2.全职业天赋汇总(MurlokExport)升级到20250929.011553
+3.距离提示(RangeDisplay)升级到6.2.3
+4.站位提醒(GTFO)升级到5.19.2
+5.背包物品同步(Syndicator)升级到238
+6.拍卖小助手(Auctionator)升级到296
 
 |cff19CCF9[2025年9月26日更新内容][371版]：|r
 1.游戏界面移动(BlizzMove)升级到3.7.7

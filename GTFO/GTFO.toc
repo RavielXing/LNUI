@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][战斗]|r GTFO
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 站位提醒
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 站位提醒
@@ -10,10 +10,10 @@
 ## X-Min-Interface-BCC: 20504
 ## X-Min-Interface-Wrath: 30403
 ## X-Min-Interface-Cata: 40402
-## X-Min-Interface-Mists: 50500
+## X-Min-Interface-Mists: 50501
 ## Notes: GTFO, you're dying!
 ## Author: Zensunim of Dragonblight
-## Version: 5.19
+## Version: 5.19.2
 ## SavedVariables: GTFOData
 ## Category: Combat
 ## X-WoWI-ID: 17996

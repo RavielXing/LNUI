@@ -1,22 +1,6 @@
---[[
-Name: LibGraph-2.0
-Revision: $Rev: 62 $
-Author(s): Cryect (cryect@gmail.com), Xinhuan
-Website: http://www.wowace.com/
-Documentation: http://www.wowace.com/wiki/GraphLib
-SVN: http://svn.wowace.com/root/trunk/GraphLib/
-Description: Allows for easy creation of graphs
-]]
-
---Thanks to Nelson Minar for catching several errors where width was being used instead of height (damn copy and paste >_>)
-
 local major = "LibGraph-2.0"
 local minor = 90000 + tonumber(("$Revision: 62 $"):match("(%d+)"))
 
-
---Search for just Addon\\ at the front since the interface part often gets trimmed
---Do this before anything else, so if it errors, any existing loaded copy of LibGraph-2.0
---doesn't get modified with a newer revision (this one)
 local TextureDirectory
 do
 	local path = string.match(debugstack(1, 1, 0), "AddOns[\\/](.+)LibGraph%-2%.0%.lua")
@@ -74,12 +58,6 @@ lib.RegisteredGraphLine			= lib.RegisteredGraphLine or {}
 lib.RegisteredGraphScatterPlot	= lib.RegisteredGraphScatterPlot or {}
 lib.RegisteredGraphPieChart		= lib.RegisteredGraphPieChart or {}
 
-
---------------------------------------------------------------------------------
---Graph Creation Functions
---------------------------------------------------------------------------------
-
---Realtime Graph
 local function SetupGraphRealtimeFunctions(graph, upgrade)
 	local self = lib
 

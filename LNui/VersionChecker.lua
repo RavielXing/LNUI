@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 371
+    local version = 378
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,15 +83,16 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年9月26日更新内容][371版]：|r
-1.游戏界面移动(BlizzMove)升级到3.7.7
-2.伤害统计(Details)升级到20250918.13734.165
-3.坐骑收集增强(MountsJournal)升级到11.2.9
-4.全职业天赋汇总(MurlokExport)升级到20250926.011357
-5.智能快捷按钮(LiteBuff)新增土豪玩家专供的“虚灵强化符文”功能
-6.老农小功能集(LNui)升级到20250926
-7.背包增强插件(Baganator)升级到755
-8.邮箱增强(Postal)升级到4.3.1
+        content:SetText([[|cff19CCF9[2025年10月7日更新内容][378版]：|r
+1.库文件(!!!Libs)升级到20251006
+2.老农小功能集(LNui)升级到20251006
+3.大脚黑市(BFBlackMarket)升级到r9
+4.大脚工匠(BFCraftsman)升级到r17，修复导致插件、WA“口口”乱码问题
+5.全职业天赋汇总(MurlokExport)升级到20251006.011442
+6.稀有精英探测(RareScanner)升级到11.2.0.13
+7.团队报警(DBM-Core)升级到12.0.0
+8.技能栏保存(Myslot)升级到5.23.4
+9.优化插件默认配置
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

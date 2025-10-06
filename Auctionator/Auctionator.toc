@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][物品]|r Auctionator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 拍卖小助手
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 拍賣小助手
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\Auctionator\Images\Logo
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: 295
+## Version: 297
 ## Author: Borjamacare, plusmouse
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy

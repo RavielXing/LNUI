@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][界面]|r ShadowedUF_Options
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强-设置
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強-設置
@@ -9,7 +9,7 @@
 ## Notes: Configuration for Shadowed Unit Frames.
 ## Author: Shadowed
 ## LoadOnDemand: true
-## Category: ShadowedUnitFrames
+## Group: ShadowedUnitFrames
 
 #@no-lib-strip@
 libs\AceDBOptions-3.0\AceDBOptions-3.0.xml

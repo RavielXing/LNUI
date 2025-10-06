@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][界面]|r ShadowedUnitFrames
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強
@@ -8,13 +8,24 @@
 ## Dependencies: !!!Libs
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
-## Version: v4.4.12
+## Version: v4.4.12-1-g17631f9
 ## SavedVariables: ShadowedUFDB
 ## X-Website: https://www.wowace.com/addons/shadowed-unit-frames/
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, LibDualSpec-1.0, LibSpellRange-1.0, UTF8, Clique
 ## X-Curse-Project-ID: 19268
 ## X-WoWI-ID: 13494
-## Category: ShadowedUnitFrames
+## Category: Unit Frames
+## Category-deDE: Einheitenfenster
+## Category-esES: Marcos de unidades
+## Category-esMX: Marcos de unidades
+## Category-frFR: Portraits d'unités
+## Category-itIT: Riquadri delle unità
+## Category-koKR: 개체창
+## Category-ptBR: Quadros de unidade
+## Category-ruRU: Рамки юнитов
+## Category-zhCN: 单位框体
+## Category-zhTW: 單位框架
+## Group: ShadowedUnitFrames
 
 #@no-lib-strip@
 libs\LibStub\LibStub.lua

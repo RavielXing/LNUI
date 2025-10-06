@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][物品]|r AbstractFramework
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Author: enderneko
-## Version: r12
+## Version: r13
 ## SavedVariables: AFConfig
 
 ## X-Curse-Project-ID: 1131087

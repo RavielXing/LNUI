@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][战斗]|r Hekili
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r Hekili 输出助手
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r Hekili 輸出助手

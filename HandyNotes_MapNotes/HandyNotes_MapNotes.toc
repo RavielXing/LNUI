@@ -1,10 +1,10 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes_MapNotes
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-全笔记
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-全筆記
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\HandyNotes_MapNotes\Images\MNL4
-## Version: 3.0.9
+## Version: 3.1.0
 ## Notes: Shows instance entrances/exits and passageways, portals, ships and zeppelin symbols and many other things
 ## Notes-esES: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas
 ## Notes-esMX: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas

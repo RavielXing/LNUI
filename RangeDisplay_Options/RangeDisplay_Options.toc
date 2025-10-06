@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][战斗]|r RangeDisplay_Options
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 距离提示-设置
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 距離提示-設置
@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, RangeDisplay
 ## Author: mitch0
-## Version: v6.2.2
+## Version: v6.2.3
 ## Notes: Configuration options for RangeDisplay
 ## OptionalDeps: AceGUI-3.0-SharedMediaWidgets
 ## LoadOnDemand: 1

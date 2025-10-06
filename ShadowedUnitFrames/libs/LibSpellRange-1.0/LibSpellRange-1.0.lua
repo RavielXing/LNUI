@@ -1,3 +1,14 @@
+--- = Background =
+-- Blizzard's IsSpellInRange API has always been very limited - you either must have the name of the spell, or its spell book ID. Checking directly by spellID is simply not possible.
+-- Now, in Mists of Pandaria, Blizzard changed the way that many talents and specialization spells work - instead of giving you a new spell when leaned, they replace existing spells. These replacement spells do not work with Blizzard's IsSpellInRange function whatsoever; this limitation is what prompted the creation of this lib.
+-- = Usage = 
+-- **LibSpellRange-1.0** exposes an enhanced version of IsSpellInRange that:
+-- * Allows ranged checking based on both spell name and spellID.
+-- * Works correctly with replacement spells that will not work using Blizzard's IsSpellInRange method alone.
+--
+-- @class file
+-- @name LibSpellRange-1.0.lua
+
 local major = "SpellRange-1.0"
 local minor = 24
 
@@ -19,6 +30,18 @@ end
 Lib.updaterFrame:UnregisterAllEvents()
 
 if C_Spell.IsSpellInRange then
+	-- In TWW, IsSpellInRange supports both spell names and IDs
+	-- and also automatically handles override spells (i.e. when given a base spell
+	-- that has an active override, the range of the override is what's checked - 
+	-- no need to pass the input through C_Spell.GetOverrideSpell).
+	-- And it once again works with pet spells too!
+
+	-- It remains to be seen if C_Spell.IsSpellInRange will continue to be so well behaved
+	-- if/when it is brought to classic and era. May need to change the feature detection used.
+
+	-- Some good spells to test with:
+	-- 	Templar's Verdict (base) & Final Verdict (ret pally talent), talent has longer range than base
+	--	Growl (hunter pet) - pet spell with range.
 
 	local IsSpellInRange = C_Spell.IsSpellInRange
 	local SpellHasRange = C_Spell.SpellHasRange
@@ -162,6 +185,16 @@ local function UpdateBook(bookType)
 				currentSpellID = tonumber(link and link:gsub("|", "||"):match("spell:(%d+)"))
 			end
 
+			-- For each entry we add to a table,
+			-- only add it if there isn't anything there already.
+			-- This prevents weird passives from overwriting real, legit spells.
+			-- For example, in WoW 7.3.5 the ret paladin mastery 
+			-- was coming back with a base spell named "Judgement",
+			-- which was overwriting the real "Judgement".
+			-- Passives usually come last in the spellbook,
+			-- so this should work just fine as a workaround.
+			-- This issue with "Judgement" is gone in BFA because the mastery changed.
+			
 			if currentSpellName and not spellsByName[strlower(currentSpellName)] then
 				spellsByName[strlower(currentSpellName)] = spellBookID
 			end
@@ -224,6 +257,21 @@ end
 
 Lib.updaterFrame:SetScript("OnEvent", UpdateSpells)
 
+
+--- Improved spell range checking function.
+-- @name SpellRange.IsSpellInRange
+-- @paramsig spell, unit
+-- @param spell Name or spellID of a spell that you wish to check the range of. The spell must be a spell that you have in your spellbook or your pet's spellbook.
+-- @param unit UnitID of the spell that you wish to check the range on.
+-- @return Exact same returns as http://wowprogramming.com/docs/api/IsSpellInRange
+-- @usage
+-- -- Check spell range by spell name on unit "target"
+-- local SpellRange = LibStub("SpellRange-1.0")
+-- local inRange = SpellRange.IsSpellInRange("Stormstrike", "target")
+--
+-- -- Check spell range by spellID on unit "mouseover"
+-- local SpellRange = LibStub("SpellRange-1.0")
+-- local inRange = SpellRange.IsSpellInRange(17364, "mouseover")
 function Lib.IsSpellInRange(spellInput, unit)
 	if isNumber[spellInput] then
 		local spell = spellsByID_spell[spellInput]
@@ -246,6 +294,8 @@ function Lib.IsSpellInRange(spellInput, unit)
 			end
 		end
 
+		-- if "show all ranks" in spellbook is not ticked and the input was a lower rank of a spell, it won't exist in spellsByID_spell. 
+		-- Workaround this issue by testing by name when no result was found using spellbook
 		local name = GetSpellName(spellInput)
 		if name then
 			return IsSpellInRange(name, unit)
@@ -276,6 +326,20 @@ function Lib.IsSpellInRange(spellInput, unit)
 	end
 end
 
+
+--- Improved SpellHasRange.
+-- @name SpellRange.SpellHasRange
+-- @paramsig spell
+-- @param spell Name or spellID of a spell that you wish to check for a range. The spell must be a spell that you have in your spellbook or your pet's spellbook.
+-- @return Exact same returns as http://wowprogramming.com/docs/api/SpellHasRange
+-- @usage
+-- -- Check if a spell has a range by spell name
+-- local SpellRange = LibStub("SpellRange-1.0")
+-- local hasRange = SpellRange.SpellHasRange("Stormstrike")
+--
+-- -- Check if a spell has a range by spellID
+-- local SpellRange = LibStub("SpellRange-1.0")
+-- local hasRange = SpellRange.SpellHasRange(17364)
 function Lib.SpellHasRange(spellInput)
 	if isNumber[spellInput] then
 		local spell = spellsByID_spell[spellInput]

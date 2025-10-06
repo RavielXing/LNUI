@@ -5,6 +5,7 @@ local select, abs, max, ceil = select, abs, max, ceil
 local Round = AF.Round
 local ApproxZero = AF.ApproxZero
 local GetCursorPosition = GetCursorPosition
+local IsShiftKeyDown = IsShiftKeyDown
 
 local MIN_SCROLL_THUMB_HEIGHT = 20
 
@@ -27,7 +28,7 @@ local AF_ScrollFrameMixin = {}
 
 -- reset scrollContent height (reset scroll range)
 function AF_ScrollFrameMixin:ResetHeight()
-    AF.SetHeight(self.scrollContent, 5)
+    AF.SetHeight(self.scrollContent, 1)
 end
 
 -- reset scroll to top
@@ -57,35 +58,41 @@ function AF_ScrollFrameMixin:ScrollToBottom()
     self.scrollFrame:SetVerticalScroll(self:GetVerticalScrollRange())
 end
 
-function AF_ScrollFrameMixin:SetContentHeight(height, num, spacing, topPadding, bottomPadding)
-    self:ResetScroll()
-    if num and spacing then
-        AF.SetListHeight(self.scrollContent, num, height, spacing, topPadding, bottomPadding)
+---@param height number
+---@param useRawValue? boolean if true, set height directly, otherwise use AF.SetHeight
+function AF_ScrollFrameMixin:SetContentHeight(height, useRawValue)
+    if useRawValue then
+        self.scrollContent:SetHeight(height)
     else
         AF.SetHeight(self.scrollContent, height)
     end
+    self:ResetScroll()
 end
 
+---@param heights table heights of each item
+---@param spacing number spacing between items
+function AF_ScrollFrameMixin:SetContentHeights(heights, spacing)
+    AF.SetScrollContentHeight(self.scrollContent, heights, spacing)
+    self:ResetScroll()
+end
+
+---@param step number default is 25
 function AF_ScrollFrameMixin:SetScrollStep(step)
-    self.step = step
-end
-
-function AF_ScrollFrameMixin:ClearContent()
-    for _, c in pairs({self.scrollContent:GetChildren()}) do
-        c:SetParent(nil)
-        c:ClearAllPoints()
-        c:Hide()
-    end
-    self:ResetHeight()
+    self.step = step or 25
 end
 
 function AF_ScrollFrameMixin:Reset()
+    local children = self.contentChildren or {self.scrollContent:GetChildren()}
+    for _, c in pairs(children) do
+        AF.ClearPoints(c)
+        c:Hide()
+    end
+    self:ResetHeight()
     self:ResetScroll()
-    self:ClearContent()
 end
 
 function AF_ScrollFrameMixin:UpdatePixels()
-    -- scrollBar / scrollThumb / children already AddToPixelUpdater
+    -- scrollBar / scrollThumb / children already AddToPixelUpdater_OnShow
     --! scrollParent's UpdatePixels is Overrided here
     AF.ReSize(self)
     AF.RePoint(self)
@@ -101,6 +108,12 @@ function AF_ScrollFrameMixin:UpdatePixels()
     self:ResetScroll()
 end
 
+---@param parent Frame
+---@param name? string
+---@param width? number
+---@param height? number
+---@param color? string|table
+---@param borderColor? string|table
 ---@return AF_ScrollFrame scrollParent
 function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     local scrollParent = AF.CreateBorderedFrame(parent, name, width, height, color, borderColor)
@@ -114,11 +127,16 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
 
     -- scrollContent
-    local scrollContent = CreateFrame("Frame", nil, scrollFrame, "BackdropTemplate")
+    local scrollContent = CreateFrame("Frame", nil, scrollFrame)
     scrollParent.scrollContent = scrollContent
-    AF.SetSize(scrollContent, width, 5)
+    AF.SetHeight(scrollContent, 1)
+    scrollContent:SetWidth(scrollFrame:GetWidth())
     scrollFrame:SetScrollChild(scrollContent)
-    -- AF.SetPoint(scrollContent, "RIGHT") -- update width with scrollFrame
+
+    -- for debugging
+    -- local tex = scrollContent:CreateTexture(nil, "ARTWORK")
+    -- tex:SetAllPoints(scrollContent)
+    -- tex:SetColorTexture(0, 1, 0, 0.1)
 
     -- scrollBar
     local scrollBar = AF.CreateBorderedFrame(scrollParent, nil, 5, nil, color, borderColor)
@@ -172,6 +190,8 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
             local scrollP = scrollFrame:GetVerticalScroll() / scrollParent:GetVerticalScrollRange()
             local yoffset = -((scrollBar:GetHeight() - scrollThumb:GetHeight()) * scrollP)
             scrollThumb:SetPoint("TOP", 0, yoffset)
+        else
+            scrollThumb:SetPoint("TOP")
         end
     end
     scrollFrame:SetScript("OnVerticalScroll", OnVerticalScroll)
@@ -221,7 +241,7 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
         end
     end)
 
-    AF.AddToPixelUpdater(scrollParent)
+    AF.AddToPixelUpdater_OnShow(scrollParent)
 
     return scrollParent
 end
@@ -336,17 +356,7 @@ function AF_ScrollListMixin:SetSlotHeight(newHeight)
     self:SetSlotNum(self.slotNum)
 end
 
-function AF_ScrollListMixin:SetWidgets(widgets)
-    self:Reset()
-    self.widgets = widgets
-    self.widgetNum = #widgets
-    self:SetScroll(1)
-
-    -- call UpdatePixels on show
-    for _, w in ipairs(self.widgets) do
-        AF.RemoveFromPixelUpdater(w)
-    end
-
+local function ScrollList_UpdateScrollBar(self)
     if self.widgetNum > self.slotNum then -- can scroll
         self.scrollBar:Show()
         local p = self.slotNum / self.widgetNum
@@ -358,18 +368,91 @@ function AF_ScrollListMixin:SetWidgets(widgets)
     end
 end
 
+--- this method cannot be used together with SetWidgetPool/SetupButtonGroup
+--- load and scroll to the first item
+---@param widgets table
+function AF_ScrollListMixin:SetWidgets(widgets)
+    self.mode = "pre_created"
+
+    self:Reset()
+    self.widgets = widgets
+    self.widgetNum = #widgets
+
+    for _, w in next, self.widgets do
+        AF.RemoveFromPixelUpdater(w)
+    end
+
+    self:SetScroll(1)
+    ScrollList_UpdateScrollBar(self)
+end
+
+--- this method cannot be used together with SetWidgets/SetupButtonGroup
+---@param pool ObjectPool list will use widget:Load(value) to update widget
+function AF_ScrollListMixin:SetWidgetPool(pool)
+    self.mode = "pool_based"
+    self.pool = pool
+end
+
+local function IdToIndexProcessor(k, v)
+    return v.id or v.text, k
+end
+
+--- this method is only for SetWidgetPool/SetupButtonGroup
+--- load and scroll to the first item
+---@param data table Keys must be consecutive integers starting from 1; each value will be used for widget.Load(value)
+function AF_ScrollListMixin:SetData(data)
+    assert(self.pool, "AF_ScrollList:SetData requires a widget pool. Call SetWidgetPool/SetupButtonGroup first.")
+
+    self:Reset()
+    self.data = data
+    self.widgetNum = #data
+    self.idToIndex = AF.ConvertTable(data, IdToIndexProcessor)
+    self.lastClickedIndex = nil
+
+    if self.selected then
+        wipe(self.selected)
+    end
+
+    self:SetScroll(1)
+    ScrollList_UpdateScrollBar(self)
+end
+
 -- reset
 function AF_ScrollListMixin:Reset()
     self.widgets = {}
     self.widgetNum = 0
+
+    if not self.mode then return end
+
     -- hide slot widgets
-    for _, s in ipairs(self.slots) do
-        if s.widget then
-            s.widget:Hide()
+    if self.mode == "pre_created" then
+        for _, s in next, self.slots do
+            if s.widget then
+                s.widget:Hide()
+            end
+            s.widget = nil
+            s.widgetIndex = nil
         end
-        s.widget = nil
-        s.widgetIndex = nil
+    else -- pool_based or button_group
+        for w in self.pool:EnumerateActive() do
+            w:Hide()
+            w._slotIndex = nil
+        end
+        -- self:Select(nil) -- button_group
+        self.pool:ReleaseAll()
+        for _, s in next, self.slots do
+            s.widget = nil
+            s.widgetIndex = nil
+        end
+
+        if self.mode == "button_group" then
+            wipe(self.selected)
+            self.data = nil
+            self.idToIndex = nil
+            self.lastClickedIndex = nil
+        end
     end
+
     -- resize / repoint
     AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", 0, self.verticalMargin)
     self.scrollBar:Hide()
@@ -399,25 +482,58 @@ function AF_ScrollListMixin:SetScroll(startIndex)
     end
 
     -- fill
+    local slot
     local slotIndex = 1
-    for i, w in ipairs(self.widgets) do
-        w:ClearAllPoints()
-        if i < from or i > to then
+
+    if self.mode == "pre_created" then
+        for i, w in next, self.widgets do
+            slot = self.slots[slotIndex]
+            w:ClearAllPoints()
+            w:SetParent(self.slotFrame)
+
+            if i < from or i > to then
+                w:Hide()
+            else
+                w:SetAllPoints(slot)
+                w:Show()
+
+                if w.UpdatePixels then w:UpdatePixels() end
+                if w.Update then w:Update() end
+
+                w._slotIndex = slotIndex
+                slot.widget = w
+                slot.widgetIndex = i
+                slotIndex = slotIndex + 1
+            end
+        end
+    else -- pool_based or button_group
+        for w in self.pool:EnumerateActive() do
             w:Hide()
-        else
+            w._slotIndex = nil
+        end
+        self.pool:ReleaseAll()
+
+        for i = from, to do
+            slot = self.slots[slotIndex]
+
+            local w = self.pool:Acquire()
+            w:SetParent(self.slotFrame)
+            w:SetAllPoints(slot)
             w:Show()
-            w:SetAllPoints(self.slots[slotIndex])
-            if w.UpdatePixels then
-                w:UpdatePixels()
-            end
+
+            if w.UpdatePixels then w:UpdatePixels() end
+            if w.Update then w:Update() end
+            if w.Load then w:Load(self.data[i]) end
+
             w._slotIndex = slotIndex
-            if w.Update then
-                -- NOTE: fix some widget issues, define them manually
-                w:Update()
-            end
-            self.slots[slotIndex].widget = w
-            self.slots[slotIndex].widgetIndex = i
+            slot.widget = w
+            slot.widgetIndex = i
             slotIndex = slotIndex + 1
+        end
+
+
+        if self.mode == "button_group" then
+            self:Select() -- reselect
         end
     end
 
@@ -434,6 +550,26 @@ function AF_ScrollListMixin:SetScroll(startIndex)
     end
 end
 
+-- make target index widget visible
+function AF_ScrollListMixin:ScrollTo(index)
+    if type(index) ~= "number" then return end
+    if index <= 0 then
+        self:SetScroll(1)
+    elseif index >= self.widgetNum then
+        self:ScrollToBottom()
+    else
+        self:SetScroll(index - self.slotNum + 1)
+    end
+end
+
+function AF_ScrollListMixin:ScrollToID(id)
+    assert(self.mode == "button_group", "AF_ScrollList:ScrollToID requires button group mode")
+    local index = id and self.idToIndex[id]
+    if index then
+        self:ScrollTo(index)
+    end
+end
+
 function AF_ScrollListMixin:ScrollToBottom()
     self:SetScroll(self.widgetNum - self.slotNum + 1)
 end
@@ -445,9 +581,18 @@ function AF_ScrollListMixin:GetScroll()
     return self.slots[1].widgetIndex
 end
 
+---@param index number index of the slot
 function AF_ScrollListMixin:GetWidgetAt(index)
     if index and index > 0 and index <= self.slotNum then
         return self.slots[index].widget
+    end
+end
+
+function AF_ScrollListMixin:GetWidgets()
+    if self.mode == "pre_created" then
+        return self.widgets
+    else -- pool_based or button_group
+        return self.pool:GetAllActives()
     end
 end
 
@@ -464,6 +609,229 @@ function AF_ScrollListMixin:SetScrollStep(step)
     self.step = step
 end
 
+local function ButtonGroup_Select(self, b, skipCallback)
+    if b._hoverColor then b:SetBackdropColor(AF.UnpackColor(b._hoverColor)) end
+    if b._hoverBorderColor then b:SetBackdropBorderColor(AF.UnpackColor(b._hoverBorderColor)) end
+
+    if not skipCallback and self.onSelect then self.onSelect(b, b.id) end
+    -- self.selected[b.id] = true
+
+    if self.multiSelect then
+        b:SetTextColor("white")
+    end
+end
+
+local function ButtonGroup_Deselect(self, b, skipCallback)
+    if b._color then b:SetBackdropColor(AF.UnpackColor(b._color)) end
+    if b._borderColor then b:SetBackdropBorderColor(AF.UnpackColor(b._borderColor)) end
+
+    if not skipCallback and self.onDeselect then self.onDeselect(b, b.id) end
+    -- self.selected[b.id] = nil
+
+    if self.multiSelect then
+        b:SetTextColor("gray")
+    end
+end
+
+--- only works with SetupButtonGroup
+function AF_ScrollListMixin:Select(id, skipCallback)
+    assert(self.mode == "button_group", "AF_ScrollList:Select requires button group mode")
+
+    if not id then
+        for b in self.pool:EnumerateActive() do
+            if self.selected[b.id] then
+                ButtonGroup_Select(self, b, true)
+            else
+                ButtonGroup_Deselect(self, b, true)
+            end
+        end
+
+    elseif self.multiSelect then
+        if IsShiftKeyDown() and self.lastClickedIndex then
+            local from = self.lastClickedIndex
+            local to = self.idToIndex[id]
+            if from > to then
+                from, to = to, from
+            end
+
+            for b in self.pool:EnumerateActive() do
+                if self.idToIndex[b.id] >= from and self.idToIndex[b.id] <= to then
+                    ButtonGroup_Select(self, b, true)
+                else
+                    ButtonGroup_Deselect(self, b, true)
+                end
+            end
+
+            for _id, index in next, self.idToIndex do
+                if index >= from and index <= to then
+                    self.selected[_id] = index
+                else
+                    self.selected[_id] = nil
+                end
+            end
+        else
+            for b in self.pool:EnumerateActive() do
+                if id == b.id then
+                    if self.selected[b.id] then
+                        ButtonGroup_Deselect(self, b, true)
+                        self.selected[b.id] = nil
+                    else
+                        ButtonGroup_Select(self, b, true)
+                        self.selected[b.id] = self.idToIndex[b.id]
+                    end
+                end
+            end
+        end
+
+        if not skipCallback and self.onSelect then
+            self.onSelect(self.selected)
+        end
+
+    else
+        for b in self.pool:EnumerateActive() do
+            if id == b.id then
+                ButtonGroup_Select(self, b, skipCallback or self.selected[b.id])
+            else
+                ButtonGroup_Deselect(self, b, skipCallback or not self.selected[b.id])
+            end
+        end
+
+        for _id, index in next, self.idToIndex do
+            if id == _id then
+                self.selected[_id] = index
+            else
+                self.selected[_id] = nil
+            end
+        end
+    end
+end
+
+function AF_ScrollListMixin:InvertSelect()
+    assert(self.mode == "button_group", "AF_ScrollList:InvertSelect requires button group mode")
+
+    for id in next, self.idToIndex do
+        if self.selected[id] then
+            self.selected[id] = nil
+        else
+            self.selected[id] = true
+        end
+    end
+    self:Select()
+end
+
+function AF_ScrollListMixin:SelectAll()
+    assert(self.mode == "button_group", "AF_ScrollList:SelectAll requires button group mode")
+
+    self.lastClickedIndex = nil
+    for id in next, self.idToIndex do
+        self.selected[id] = true
+    end
+    self:Select()
+end
+
+---@return table
+function AF_ScrollListMixin:GetSelected()
+    assert(self.mode == "button_group", "AF_ScrollList:GetSelected requires button group mode")
+    return self.selected
+end
+
+---@param enabled boolean
+---@param checkGrayOut boolean normally no need, unless you want to gray out unselected buttons immediately AFTER SetData WITHOUT scrolling
+function AF_ScrollListMixin:SetMultiSelect(enabled, checkGrayOut)
+    assert(self.mode == "button_group", "AF_ScrollList:SetMultiSelect requires button group mode")
+
+    self.lastClickedIndex = nil
+    self.multiSelect = enabled
+
+    if checkGrayOut then
+        self:Select() -- reselect to gray out unselected buttons
+    end
+end
+
+function AF_ScrollListMixin:ClearSelected()
+    assert(self.mode == "button_group", "AF_ScrollList:ClearSelected requires button group mode")
+
+    self.lastClickedIndex = nil
+    for b in self.pool:EnumerateActive() do
+        if self.selected[b.id] then
+            ButtonGroup_Deselect(self, b, true)
+        end
+    end
+    wipe(self.selected)
+end
+
+---@private
+function AF_ScrollListMixin:InitButtonScripts(b)
+    if b._scriptInited then return end
+    b._scriptInited = true
+
+    b.id = b.id or b:GetText() or b:GetName() or tostring(b)
+
+    b:SetScript("OnClick", function()
+        if not IsShiftKeyDown() then
+            self.lastClickedIndex = self.idToIndex[b.id]
+        end
+        self:Select(b.id)
+    end)
+
+    b:SetScript("OnEnter", function()
+        if not self.selected[b.id] and b._hoverColor then
+            b:SetBackdropColor(AF.UnpackColor(b._hoverColor))
+        end
+        if self.onEnter then self.onEnter(b, b.id) end
+    end)
+
+    b:SetScript("OnLeave", function()
+        if not self.selected[b.id] and b._color then
+            b:SetBackdropColor(AF.UnpackColor(b._color))
+        end
+        if self.onLeave then self.onLeave(b, b.id) end
+    end)
+end
+
+--- this method cannot be used together with SetWidgets/SetWidgetPool
+--- use SetData to set each button's text and id, so each entry in data should be {text = (string), id = (string/number)}
+--- any other keys in data will be stored as button[k] = v
+---@param color string|table
+---@param onSelect fun(button:AF_Button, id:any) will pass "selected" table under multi-select mode
+---@param onDeselect fun(button:AF_Button, id:any) do not work under multi selection mode
+---@param onEnter fun(button:AF_Button, id:any)
+---@param onLeave fun(button:AF_Button, id:any)
+---@param onLoad fun(button:AF_Button, data:table)
+function AF_ScrollListMixin:SetupButtonGroup(color, onSelect, onDeselect, onEnter, onLeave, onLoad)
+    self.mode = "button_group"
+    self.selected = {}
+
+    self.onSelect = onSelect
+    self.onDeselect = onDeselect
+    self.onEnter = onEnter
+    self.onLeave = onLeave
+
+    self.pool = AF.CreateObjectPool(function()
+        local b = AF.CreateButton(self.slotFrame, nil, color, nil, nil, nil, "none", "")
+        b:SetTextJustifyH("LEFT")
+        b:EnablePushEffect(false)
+        self:InitButtonScripts(b)
+
+        function b:Load(data)
+            b:SetText(data.text)
+            b.id = data.id or data.text
+
+            for k, v in next, data do
+                if k ~= "text" and k ~= "id" then
+                    b[k] = v
+                end
+            end
+
+            if onLoad then
+                onLoad(b, data)
+            end
+        end
+
+        return b
+    end)
+end
+
 function AF_ScrollListMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
@@ -472,7 +840,7 @@ function AF_ScrollListMixin:UpdatePixels()
     self.scrollBar:UpdatePixels()
 
     -- update slots and widgets
-    for _, s in ipairs(self.slots) do
+    for _, s in next, self.slots do
         s:UpdatePixels()
         if s.widget and s.widget.UpdatePixels then
             s.widget:UpdatePixels()
@@ -486,9 +854,15 @@ function AF_ScrollListMixin:UpdatePixels()
     end
 end
 
+---@param parent Frame
+---@param name? string
 ---@param verticalMargin number top/bottom margin
 ---@param horizontalMargin number left/right margin
+---@param slotNum number number of slots
+---@param slotHeight number height of each slot
 ---@param slotSpacing number spacing between widgets next to each other
+---@param color? string|table background color
+---@param borderColor? string|table border color
 ---@return AF_ScrollList scrollList
 function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slotNum, slotHeight, slotSpacing, color, borderColor)
     local scrollList = AF.CreateBorderedFrame(parent, name, nil, nil, color, borderColor)
@@ -551,7 +925,7 @@ function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slo
     scrollThumb:SetScript("OnMouseUp", ScrollRoot_OnMouseUp)
     -----------------------------------------------------------------
 
-    AF.AddToPixelUpdater(scrollList)
+    AF.AddToPixelUpdater_OnShow(scrollList)
 
     return scrollList
 end
@@ -568,7 +942,7 @@ function AF_ScrollGridMixin:UpdateSlotPoint()
     for i = 1, self.slotNum do
         if i == 1 then
             AF.SetPoint(self.slots[i], "TOPLEFT")
-        elseif i % self.slotColumn == 1 then
+        elseif self.slotColumn == 1 or i % self.slotColumn == 1 then
             AF.SetPoint(self.slots[i], "TOPLEFT", self.slots[i - self.slotColumn], "BOTTOMLEFT", 0, -self.slotSpacing)
         else
             AF.SetPoint(self.slots[i], "TOPLEFT", self.slots[i - 1], "TOPRIGHT", self.slotSpacing, 0)
@@ -647,7 +1021,7 @@ function AF_ScrollGridMixin:SetWidgets(widgets)
     self:SetScroll(1)
 
     -- call UpdatePixels on show
-    for _, w in ipairs(self.widgets) do
+    for _, w in next, self.widgets do
         AF.RemoveFromPixelUpdater(w)
     end
 
@@ -671,7 +1045,7 @@ function AF_ScrollGridMixin:Reset()
     self.widgetNum = 0
 
     -- hide slot widgets
-    for _, s in ipairs(self.slots) do
+    for _, s in next, self.slots do
         if s.widget then
             s.widget:Hide()
         end
@@ -713,11 +1087,12 @@ function AF_ScrollGridMixin:SetScroll(startRow)
 
     -- fill
     local slotIndex = 1
-    for i, w in ipairs(self.widgets) do
+    for i, w in next, self.widgets do
         w:ClearAllPoints()
         if i < from or i > to then
             w:Hide()
         else
+            w:SetParent(self.slotFrame)
             w:Show()
             w:SetAllPoints(self.slots[slotIndex])
             if w.UpdatePixels then
@@ -758,10 +1133,15 @@ function AF_ScrollGridMixin:GetScroll()
     return ceil(self.slots[1].widgetIndex / self.slotColumn)
 end
 
+---@param index number index of the slot
 function AF_ScrollGridMixin:GetWidgetAt(index)
     if index and index > 0 and index <= self.slotNum then
         return self.slots[index].widget
     end
+end
+
+function AF_ScrollGridMixin:GetWidgets()
+    return self.widgets
 end
 
 function AF_ScrollGridMixin:GetScrollRange()
@@ -785,7 +1165,7 @@ function AF_ScrollGridMixin:UpdatePixels()
     self.scrollBar:UpdatePixels()
 
     -- update slots and widgets
-    for _, s in ipairs(self.slots) do
+    for _, s in next, self.slots do
         s:UpdatePixels()
         if s.widget and s.widget.UpdatePixels then
             s.widget:UpdatePixels()
@@ -870,7 +1250,7 @@ function AF.CreateScrollGrid(parent, name, verticalMargin, horizontalMargin, slo
     scrollThumb:SetScript("OnMouseUp", ScrollRoot_OnMouseUp)
     -----------------------------------------------------------------
 
-    AF.AddToPixelUpdater(scrollGrid)
+    AF.AddToPixelUpdater_OnShow(scrollGrid)
 
     return scrollGrid
 end

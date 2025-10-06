@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][战斗]|r SimpleRaidTargetIcons
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 快速标记助手
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 快速標記助手

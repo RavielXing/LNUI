@@ -1,6 +1,15 @@
 local _, NS = ...
 
 local changelog = [=[
+### v2.8.28
+-   Fix Celestial Infusion charges
+-   Disable Shadowlands Covenant/Soulbind abilities in dungeons
+-   Update healing potion name to current
+
+### v2.8.27
+-   Fix Reshii Wraps to show on tank spec only
+-   Support TPerl, andromeda
+
 ### v2.8.26
 -   Fix PvP talent Master and Commander CDR amount
 -   Fix PvP talent Dragon Charge not benefitting from Vicious Agility and Blessing of the Bronze

@@ -1,10 +1,10 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-KhazAlgar
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-卡兹阿加世界
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-卡茲阿加世界
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Version: 11.2.17
+## Version: 12.0.0
 ## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1

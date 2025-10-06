@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-BC
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (燃烧的远征)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (燃燒的遠征)
@@ -30,7 +30,7 @@
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
 ## X-Wago-ID: xZKxZENk
-## Version: r214
+## Version: r215
 
 localization.en.lua
 localization.cn.lua

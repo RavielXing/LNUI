@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][界面]|r DragonSpeed
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑能量条美化
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎能量條美化

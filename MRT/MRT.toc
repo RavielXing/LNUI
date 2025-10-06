@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r MRT
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团长工具
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團長工具
@@ -9,7 +9,7 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5215
+## Version: 5220
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 
 core.lua

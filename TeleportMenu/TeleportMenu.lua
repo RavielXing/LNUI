@@ -204,21 +204,8 @@ local GetItemCount = C_Item.GetItemCount
 --------------------------------------
 
 local function SetTextureByItemId(frame, itemId)
-    -- 添加安全检查，防止无效的itemId
-    if not itemId or itemId == 0 then
-        frame:SetNormalTexture(DEFAULT_ICON)
-        return
-    end
-    
-    -- 确保itemId是数字
-    local numItemId = tonumber(itemId)
-    if not numItemId then
-        frame:SetNormalTexture(DEFAULT_ICON)
-        return
-    end
-    
 	frame:SetNormalTexture(DEFAULT_ICON) -- Temp while loading
-	local item = Item:CreateFromItemID(numItemId)
+	local item = Item:CreateFromItemID(tonumber(itemId))
 	item:ContinueOnItemLoad(function()
 		local icon = item:GetItemIcon()
 		frame:SetNormalTexture(icon)
@@ -784,14 +771,6 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 	return button
 end
 
-function tpm:GetRandomHearthstone()
-    if #tpm.AvailableHearthstones == 0 then
-        return nil
-    end
-    local rng = math.random(#tpm.AvailableHearthstones)
-    return tpm.AvailableHearthstones[rng]
-end
-
 function tpm:updateHearthstone()
 	local hearthstoneButton = TeleportMeButtonsFrame.hearthstoneButton
 	if not hearthstoneButton then
@@ -799,16 +778,26 @@ function tpm:updateHearthstone()
 	end
 
 	if db["Teleports:Hearthstone"] == "rng" then
-        -- 检查是否有可用的随机炉石
-        local randomHearthstone = tpm:GetRandomHearthstone()
-        if not randomHearthstone then
-            hearthstoneButton:Hide()
-            return
-        end
-        
-		hearthstoneButton:SetNormalTexture(1669494) -- misc_rune_pvp_random
-		hearthstoneButton:SetAttribute("type", "toy")
-		hearthstoneButton:SetAttribute("toy", randomHearthstone)
+		-- 检查是否有可用的随机炉石
+		if #tpm.AvailableHearthstones > 0 then
+			local rng = math.random(#tpm.AvailableHearthstones)
+			hearthstoneButton:SetNormalTexture(1669494) -- misc_rune_pvp_random
+			hearthstoneButton:SetAttribute("type", "toy")
+			hearthstoneButton:SetAttribute("toy", tpm.AvailableHearthstones[rng])
+		else
+			-- 没有可用的随机炉石，使用普通炉石
+			if C_Item.GetItemCount(6948) == 0 then
+				print(APPEND .. L["No Hearthtone In Bags"])
+				hearthstoneButton:Hide()
+				return
+			end
+			SetTextureByItemId(hearthstoneButton, 6948)
+			hearthstoneButton:SetAttribute("type", "item")
+			hearthstoneButton:SetAttribute("item", "item:6948")
+			hearthstoneButton:SetScript("OnEnter", function(s)
+				setToolTip(s, "item", 6948, true)
+			end)
+		end
 	elseif db["Teleports:Hearthstone"] == "disabled" then
 		hearthstoneButton:Hide()
 		return
@@ -842,13 +831,11 @@ local function createAnchors()
 			return
 		end
 		if TeleportMeButtonsFrame:IsVisible() and db["Teleports:Hearthstone"] and db["Teleports:Hearthstone"] == "rng" then
-            -- 检查是否有可用的随机炉石
-            local randomHearthstone = tpm:GetRandomHearthstone()
-            if randomHearthstone then
-                TeleportMeButtonsFrame.hearthstoneButton:SetAttribute("toy", randomHearthstone)
-            else
-                TeleportMeButtonsFrame.hearthstoneButton:Hide()
-            end
+			-- 检查是否有可用的随机炉石
+			if #tpm.AvailableHearthstones > 0 then
+				local rng = tpm:GetRandomHearthstone()
+				TeleportMeButtonsFrame.hearthstoneButton:SetAttribute("toy", rng)
+			end
 		end
 		ClearAllInvalidHighlights()
 		return
@@ -880,20 +867,20 @@ local function createAnchors()
 		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
-            -- 检查随机炉石是否有可用选项
-            if db["Teleports:Hearthstone"] == "rng" then
-                local randomHearthstone = tpm:GetRandomHearthstone()
-                if randomHearthstone then
-                    known = true
-                    texture = 1669494 -- misc_rune_pvp_random
-                    teleport.id = randomHearthstone
-                else
-                    known = false
-                end
-            else
-                known = true
-                teleport.id = db["Teleports:Hearthstone"]
-            end
+			known = true
+			if db["Teleports:Hearthstone"] == "rng" then
+				-- 检查是否有可用的随机炉石
+				if #tpm.AvailableHearthstones > 0 then
+					texture = 1669494 -- misc_rune_pvp_random
+					teleport.id = tpm.AvailableHearthstones[math.random(#tpm.AvailableHearthstones)]
+				else
+					-- 没有可用的随机炉石，使用普通炉石
+					teleport.type = "item"
+					teleport.id = 6948
+				end
+			else
+				teleport.id = db["Teleports:Hearthstone"]
+			end
 			tpm:DebugPrint("Overwrite Info:", known, teleport.id, teleport.type, texture)
 		elseif teleport.type == "item" and C_Item.GetItemCount(teleport.id) > 0 then
 			known = true

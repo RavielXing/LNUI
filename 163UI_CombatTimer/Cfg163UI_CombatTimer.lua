@@ -40,7 +40,7 @@ U1RegisterAddon("163UI_CombatTimer", {
         var = "duration",
         type = "spin",
         range = { 0.5, 2.5, 0.1 },
-        default = 1,
+        default = 1.5,
         callback = function(cfg, v, loading)
             CombatTimerEnterBanner.Anim.BG1Alpha:SetStartDelay(v)
             CombatTimerEnterBanner.Anim.TitleAlpha:SetStartDelay(v)

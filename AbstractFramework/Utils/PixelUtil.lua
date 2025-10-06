@@ -10,6 +10,30 @@ function AF.GetPixelFactor()
     return 768.0 / physicalHeight
 end
 
+function AF.GetBestScale()
+    -- local physicalWidth, physicalHeight = GetPhysicalScreenSize()
+    -- local pixelFactor = 768.0 / physicalHeight
+
+    -- if physicalHeight >= 2160 then -- 4K
+    --     return 0.6
+    -- elseif physicalHeight >= 1440 then -- 2K/1440p
+    --     return 0.65
+    -- else -- 1080p
+    --     return AF.Clamp(pixelFactor, 0.5, 1.15)
+    -- end
+
+    local factor = AF.GetPixelFactor()
+    local mult
+    if factor >= 0.71 then -- 1080p
+        mult = 1
+    elseif factor >= 0.53 then -- 1440p
+        mult = 1.15
+    else -- 2160p
+        mult = 1.7
+    end
+    return AF.Clamp(AF.RoundToDecimal(factor * mult, 2), 0.5, 1.5)
+end
+
 function AF.GetNearestPixelSize(uiUnitSize, layoutScale, minPixels)
     if uiUnitSize == 0 and (not minPixels or minPixels == 0) then
         return 0
@@ -56,8 +80,8 @@ end
 ---------------------------------------------------------------------
 function AF.SetWidth(region, width, minPixels)
     -- clear conflicts
-    region._size_grid = nil
-    region._size_list_h = nil
+    region._gridWidth = nil
+    region._itemWidth = nil
     -- add new
     region._width = width
     region._minwidth = minPixels
@@ -66,8 +90,9 @@ end
 
 function AF.SetHeight(region, height, minPixels)
     -- clear conflicts
-    region._size_grid = nil
-    region._size_list_v = nil
+    region._gridHeight = nil
+    region._itemHeight = nil
+    region._contentHeights = nil
     -- add new
     region._height = height
     region._minheight = minPixels
@@ -82,12 +107,11 @@ end
 ---@param rightPadding number|nil
 function AF.SetListWidth(region, itemNum, itemWidth, itemSpacing, leftPadding, rightPadding)
     -- clear conflicts
-    region._size_grid = nil
+    region._gridWidth = nil
     region._width = nil
     region._minwidth = nil
 
     -- add new
-    region._size_list_h = true
     region._itemNumH = itemNum
     region._itemWidth = itemWidth
     region._itemSpacingX = itemSpacing
@@ -115,12 +139,11 @@ end
 ---@param bottomPadding number|nil
 function AF.SetListHeight(region, itemNum, itemHeight, itemSpacing, topPadding, bottomPadding)
     -- clear conflicts
-    region._size_grid = nil
+    region._gridHeight = nil
     region._height = nil
     region._minheight = nil
 
     -- add new
-    region._size_list_v = true
     region._itemNumV = itemNum
     region._itemHeight = itemHeight
     region._itemSpacingY = itemSpacing
@@ -140,6 +163,36 @@ function AF.SetListHeight(region, itemNum, itemHeight, itemSpacing, topPadding, 
     end
 end
 
+---@private
+function AF.SetScrollContentHeight(content, heights, spacing)
+    -- clear conflicts
+    content._height = nil
+    content._minheight = nil
+    content._itemHeight = nil
+    content._gridHeight = nil
+
+    -- add new
+    content._contentHeights = heights or {}
+    content._contentSpacing = spacing or 0
+
+    local totalHeight = 0
+
+    if #heights == 0 then
+        totalHeight = 1
+    else
+        for _, height in next, heights do
+            if type(height) == "number" then
+                totalHeight = totalHeight + AF.GetNearestPixelSize(height, content:GetEffectiveScale())
+            else
+                totalHeight = totalHeight + tonumber(height) or 0
+            end
+        end
+        totalHeight = totalHeight + AF.GetNearestPixelSize(spacing, content:GetEffectiveScale()) * (#heights - 1)
+    end
+
+    content:SetHeight(totalHeight)
+end
+
 ---@param region Frame
 ---@param gridWidth number
 ---@param gridHeight number
@@ -153,11 +206,13 @@ end
 ---@param rightPadding number|nil
 function AF.SetGridSize(region, gridWidth, gridHeight, gridSpacingX, gridSpacingY, columns, rows, topPadding, bottomPadding, leftPadding, rightPadding)
     -- clear conflicts
-    region._size_list_h = nil
-    region._size_list_v = nil
+    region._width = nil
+    region._height = nil
+    region._itemWidth = nil
+    region._itemHeight = nil
+    region._contentHeights = nil
 
     -- add new
-    region._size_grid = true
     region._gridWidth = gridWidth
     region._gridHeight = gridHeight
     region._gridSpacingX = gridSpacingX
@@ -193,6 +248,9 @@ function AF.SetGridSize(region, gridWidth, gridHeight, gridSpacingX, gridSpacing
     end
 end
 
+---@param region Region
+---@param width number|nil
+---@param height number|nil
 function AF.SetSize(region, width, height)
     -- height = height or width
     if width then AF.SetWidth(region, width) end
@@ -241,6 +299,8 @@ function AF.SetPoint(region, ...)
     end
 end
 
+---@param region Region
+---@param relativeTo Region|nil
 function AF.SetOnePixelInside(region, relativeTo)
     relativeTo = relativeTo or region:GetParent()
     AF.ClearPoints(region)
@@ -248,6 +308,8 @@ function AF.SetOnePixelInside(region, relativeTo)
     AF.SetPoint(region, "BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", -1, 1)
 end
 
+---@param region Region
+---@param relativeTo Region|nil
 function AF.SetOnePixelOutside(region, relativeTo)
     relativeTo = relativeTo or region:GetParent()
     AF.ClearPoints(region)
@@ -264,8 +326,8 @@ end
 ---@param offsetX number if not provided, offsetX = 0
 ---@param offsetY number|nil if not provided, offsetY = offsetX
 function AF.SetInside(region, relativeTo, offsetX, offsetY)
-    assert(offsetX, "SetInside: offsetX is nil")
     relativeTo = relativeTo or region:GetParent()
+    offsetX = offsetX or 0
     offsetY = offsetY or offsetX
     AF.ClearPoints(region)
     AF.SetPoint(region, "TOPLEFT", relativeTo, "TOPLEFT", offsetX, -offsetY)
@@ -277,8 +339,8 @@ end
 ---@param offsetX number if not provided, offsetX = 0
 ---@param offsetY number|nil if not provided, offsetY = offsetX
 function AF.SetOutside(region, relativeTo, offsetX, offsetY)
-    assert(offsetX, "SetOutside: offsetX is nil")
     relativeTo = relativeTo or region:GetParent()
+    offsetX = offsetX or 0
     offsetY = offsetY or offsetX
     AF.ClearPoints(region)
     AF.SetPoint(region, "TOPLEFT", relativeTo, "TOPLEFT", -offsetX, offsetY)
@@ -354,7 +416,7 @@ end
 -- re-set
 ---------------------------------------------------------------------
 function AF.ReSize(region)
-    if region._size_grid then
+    if region._gridWidth and region._gridHeight then
         AF.SetGridSize(region, region._gridWidth, region._gridHeight, region._gridSpacingX, region._gridSpacingY, region._columns, region._rows,
             region._topPadding, region._bottomPadding, region._leftPadding, region._rightPadding)
     else
@@ -364,11 +426,14 @@ function AF.ReSize(region)
         if region._height then
             AF.SetHeight(region, region._height, region._minheight)
         end
-        if region._size_list_h then
+        if region._itemWidth then
             AF.SetListWidth(region, region._itemNumH, region._itemWidth, region._itemSpacingX, region._leftPadding, region._rightPadding)
         end
-        if region._size_list_v then
+        if region._itemHeight then
             AF.SetListHeight(region, region._itemNumV, region._itemHeight, region._itemSpacingY, region._topPadding, region._bottomPadding)
+        end
+        if region._contentHeights then
+            AF.SetScrollContentHeight(region, region._contentHeights, region._contentSpacing)
         end
     end
 end
@@ -416,75 +481,346 @@ function AF.ReBorder(region)
 end
 
 ---------------------------------------------------------------------
--- pixel updater
+-- default pixel updater
 ---------------------------------------------------------------------
-local function DefaultUpdatePixels(self)
-    AF.ReSize(self)
-    AF.RePoint(self)
-    AF.ReBorder(self)
+local function DefaultUpdatePixels(f)
+    AF.ReSize(f)
+    AF.RePoint(f)
+    AF.ReBorder(f)
 end
-AF.DefaultUpdatePixels = DefaultUpdatePixels
 
-local components = {}
-AF.PIXEL_PERFECT_COMPONENTS = components
-local addonComponents = {}
-AF.PIXEL_PERFECT_ADDON_COMPONENTS = addonComponents
+local function DefaultUpdatePixels_FontString(fs)
+    -- TODO: ReFont
+    AF.RePoint(fs)
+end
 
----@param fn function
-function AF.AddToPixelUpdater(comp, fn)
-    comp.UpdatePixels = fn or comp.UpdatePixels or DefaultUpdatePixels
-    components[comp] = comp:GetName() or true
-    -- addon
-    local addon = AF.GetAddon()
-    if addon then
-        if not addonComponents[addon] then addonComponents[addon] = {} end
-        addonComponents[addon][comp] = comp:GetName() or true
+local function DefaultUpdatePixels_Texture(t)
+    AF.ReSize(t)
+    AF.RePoint(t)
+end
+
+local function GetDefaultUpdatePixelsForRegion(region)
+    if region:GetObjectType() == "FontString" then
+        return DefaultUpdatePixels_FontString
+    elseif region:GetObjectType() == "Texture" then
+        return DefaultUpdatePixels_Texture
+    else
+        return DefaultUpdatePixels
     end
 end
 
-function AF.RemoveFromPixelUpdater(r)
-    components[r] = nil
-    -- addon
-    local addon = AF.GetAddon()
-    if addon and addonComponents[addon] then
-        addonComponents[addon][r] = nil
-    end
+---@param frame Frame
+function AF.DefaultUpdatePixels(frame)
+    DefaultUpdatePixels(frame)
 end
 
-function AF.UpdatePixels()
-    local start = GetTimePreciseSec()
-    AF.Fire("AF_PIXEL_UPDATE_START")
-    for r in next, components do
+---------------------------------------------------------------------
+-- pixel updater (addon)
+---------------------------------------------------------------------
+--! not ideal, as AF.GetAddon() may not always return the correct addon
+-- local addonComponents = {}
+-- AF.PIXEL_PERFECT_ADDON_COMPONENTS = addonComponents
+
+-- local function AddAddonComponent(addon, r)
+--     if not addon then return end
+--     if not addonComponents[addon] then addonComponents[addon] = {} end
+--     addonComponents[addon][r] = r:GetName() or true
+-- end
+
+-- local function RemoveAddonComponent(addon, r)
+--     if not addon then return end
+--     if addonComponents[addon] then
+--         addonComponents[addon][r] = nil
+--     end
+--     if AF.IsEmpty(addonComponents[addon]) then
+--         addonComponents[addon] = nil
+--     end
+-- end
+
+-- function AF.UpdatePixels_Addon(addon)
+--     addon = addon or AF.GetAddon()
+--     if addon and addonComponents[addon] then
+--         for r in next, addonComponents[addon] do
+--             r:UpdatePixels()
+--         end
+--     end
+-- end
+
+---------------------------------------------------------------------
+-- combat safe pixel updater
+---------------------------------------------------------------------
+local InCombatLockdown = InCombatLockdown
+local queue = AF.NewQueue()
+
+local function UpdatePixelsForCombatSafeOnlyRegions()
+    local n = 0
+    while not InCombatLockdown() and not queue:isEmpty() do
+        local r = queue:pop()
         r:UpdatePixels()
+        n = n + 1
     end
-    AF.Fire("AF_PIXEL_UPDATE_END")
-    AF.Debug(AF.WrapTextInColor("Pixel update took %.3f seconds", "yellow"):format(GetTimePreciseSec() - start))
+    if n ~= 0 then
+        AF.Debug(AF.GetColorStr("yellow") .. "Updated pixels for combat safe only regions: ", n)
+    end
+end
+AF.CreateBasicEventHandler(UpdatePixelsForCombatSafeOnlyRegions, "PLAYER_REGEN_ENABLED")
+
+---------------------------------------------------------------------
+-- pixel updater (auto)
+---------------------------------------------------------------------
+local components = {}
+--[==[@debug@
+AF.PIXEL_PERFECT_AUTO_COMPONENTS = components
+--@end-debug@]==]
+
+-- Best used for always-visible or key UI widgets. Applying it broadly might overwhelm the client and cause freezes.
+-- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
+---@param r Region
+---@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
+---@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
+function AF.AddToPixelUpdater_Auto(r, fn, combatSafeOnly)
+    AF.RemoveFromPixelUpdater(r)
+
+    r.UpdatePixels = fn or r.UpdatePixels or GetDefaultUpdatePixelsForRegion(r)
+    r._pixelUpdateCombatSafeOnly = combatSafeOnly
+    r._pixelUpdateType = "auto"
+
+    local addon = AF.GetAddon()
+    -- AddAddonComponent(addon, r)
+
+    components[r] = r:GetName() or addon or true
 end
 
--- not ideal
-function AF.UpdatePixelsForAddon(addon)
-    addon = addon or AF.GetAddon()
-    if addon and addonComponents[addon] then
-        for r in next, addonComponents[addon] do
+local function RemoveFromPixelUpdater_Auto(r)
+    components[r] = nil
+end
+
+function AF.UpdatePixels_Auto()
+    -- TODO: if componentsCount > 10000 then popup
+    local n = 0
+    local start = GetTimePreciseSec()
+    -- AF.Fire("AF_PIXEL_UPDATE_START")
+    for r in next, components do
+        if r._pixelUpdateCombatSafeOnly and InCombatLockdown() then
+            queue:push(r)
+        else
             r:UpdatePixels()
+            n = n + 1
+        end
+    end
+    -- AF.Fire("AF_PIXEL_UPDATE_END")
+    AF.Debug(AF.WrapTextInColor("Automatically updated pixels for %d regions, took %.3f seconds", "yellow"):format(n, GetTimePreciseSec() - start))
+end
+
+---------------------------------------------------------------------
+-- pixel updater (onshow)
+---------------------------------------------------------------------
+local onShowComponents = {
+    -- [target] = {
+    --     [region] = name/true,
+    -- }, ...
+}
+--[==[@debug@
+AF.PIXEL_PERFECT_ONSHOW_COMPONENTS = onShowComponents
+--@end-debug@]==]
+
+local onShowHooks = {
+    -- [target] = hookFn,
+}
+
+local lastOnShows = {
+    -- [target] = lastOnShowTime,
+}
+
+local lastPixelUpdateTime
+AF.RegisterCallback("AF_PIXEL_UPDATE", function()
+    lastPixelUpdateTime = GetTime()
+end)
+
+local function ReHookOnShow(region, scriptType)
+    if scriptType == "OnShow" then
+        region:HookScript("OnShow", onShowHooks[region])
+    end
+end
+
+-- This function hooks target's OnShow/OnHide to track the frame visibility.
+-- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
+---@param r Region
+---@param target Frame|nil invoke r:UpdatePixels() when target is shown, if not provided, will use r
+---@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
+---@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
+function AF.AddToPixelUpdater_OnShow(r, target, fn, combatSafeOnly)
+    AF.RemoveFromPixelUpdater(r)
+
+    r.UpdatePixels = fn or r.UpdatePixels or GetDefaultUpdatePixelsForRegion(r)
+    r._pixelUpdateCombatSafeOnly = combatSafeOnly
+    r._pixelUpdateType = "onshow"
+
+    local addon = AF.GetAddon()
+    -- AddAddonComponent(addon, r)
+
+    if target then
+        if not onShowComponents[target] then onShowComponents[target] = {} end
+        onShowComponents[target][r] = r:GetName() or addon or true
+        r._pixelUpdateOnShowTarget = target
+    else
+        target = r
+        onShowComponents[target] = r:GetName() or addon or true
+        r._pixelUpdateOnShowTarget = "self"
+    end
+
+    if not onShowHooks[target] then
+        onShowHooks[target] = function(self)
+            if not lastPixelUpdateTime or (lastOnShows[self] == lastPixelUpdateTime) then
+                return -- prevent repeated updates
+            end
+            lastOnShows[self] = lastPixelUpdateTime
+
+            local components = onShowComponents[self]
+            if type(components) == "table" then
+                for region in next, components do
+                    if region._pixelUpdateCombatSafeOnly and InCombatLockdown() then
+                        queue:push(region)
+                    else
+                        region:UpdatePixels()
+                    end
+                end
+            elseif components then
+                if self._pixelUpdateCombatSafeOnly and InCombatLockdown() then
+                    queue:push(self)
+                else
+                    self:UpdatePixels()
+                end
+            end
+        end
+        target:HookScript("OnShow", onShowHooks[target])
+        hooksecurefunc(target, "SetScript", ReHookOnShow)
+    end
+end
+
+local function RemoveFromPixelUpdater_OnShow(r)
+    if not r._pixelUpdateOnShowTarget then return end
+
+    if r._pixelUpdateOnShowTarget ~= "self" then
+        local target = r._pixelUpdateOnShowTarget
+        if onShowComponents[target] then
+            onShowComponents[target][r] = nil
+        end
+        if AF.IsEmpty(onShowComponents[target]) then
+            onShowComponents[target] = nil
+        end
+    else
+        onShowComponents[r] = nil
+    end
+end
+
+---------------------------------------------------------------------
+-- pixel updater (customgroup)
+---------------------------------------------------------------------
+local customGroupComponents = {}
+--[==[@debug@
+AF.PIXEL_PERFECT_CUSTOMGROUP_COMPONENTS = customGroupComponents
+--@end-debug@]==]
+
+-- Only one PixelUpdater can be assigned per region; assigning a new one replaces the old.
+---@param group string
+---@param r Region
+---@param fn function|nil if not provided, will use r.UpdatePixels or DefaultUpdatePixels
+---@param combatSafeOnly boolean|nil if true, will update pixels when out of combat
+function AF.AddToPixelUpdater_CustomGroup(group, r, fn, combatSafeOnly)
+    AF.RemoveFromPixelUpdater(r)
+
+    r.UpdatePixels = fn or r.UpdatePixels or GetDefaultUpdatePixelsForRegion(r)
+    r._pixelUpdateCombatSafeOnly = combatSafeOnly
+    r._pixelUpdateType = "customgroup"
+    r._pixelUpdateGroup = group
+
+    if not customGroupComponents[group] then
+        customGroupComponents[group] = {}
+    end
+
+    local addon = AF.GetAddon()
+    -- AddAddonComponent(addon, r)
+    customGroupComponents[group][r] = r:GetName() or addon or true
+end
+
+local function RemoveFromPixelUpdater_CustomGroup(r)
+    local group = r._pixelUpdateGroup
+    if not group then return end
+
+    if customGroupComponents[group] then
+        customGroupComponents[group][r] = nil
+    end
+    if AF.IsEmpty(customGroupComponents[group]) then
+        customGroupComponents[group] = nil
+    end
+end
+
+---@param group string
+---@return table|nil
+function AF.GetPixelUpdaterCustomGroup(group)
+    return group and customGroupComponents[group]
+end
+
+---@param group string
+function AF.UpdatePixels_CustomGroup(group)
+    if group and customGroupComponents[group] then
+        for r in next, customGroupComponents[group] do
+            if r._pixelUpdateCombatSafeOnly and InCombatLockdown() then
+                queue:push(r)
+            else
+                r:UpdatePixels()
+            end
         end
     end
 end
 
--- some object types are not included in GetChildren(), such as Texture, FontString ...
+---------------------------------------------------------------------
+-- remove from pixel updater
+---------------------------------------------------------------------
+---@param r Region
+function AF.RemoveFromPixelUpdater(r)
+    if r._pixelUpdateType == "auto" then
+        RemoveFromPixelUpdater_Auto(r)
+    elseif r._pixelUpdateType == "onshow" then
+        RemoveFromPixelUpdater_OnShow(r)
+    elseif r._pixelUpdateType == "customgroup" then
+        RemoveFromPixelUpdater_CustomGroup(r)
+    end
+
+    r._pixelUpdateCombatSafeOnly = nil
+    r._pixelUpdateType = nil
+    r._pixelUpdateGroup = nil
+    r._pixelUpdateOnShowTarget = nil
+
+    -- RemoveAddonComponent(AF.GetAddon(), r)
+end
+
+---------------------------------------------------------------------
+-- UpdatePixelsForRegionAndChildren (not recommended)
+---------------------------------------------------------------------
 ---@param region Frame
 function AF.UpdatePixelsForRegionAndChildren(region)
-    if region and not region:IsForbidden() and region.GetChildren then
-        -- print(region:GetObjectType())
-        if region.UpdatePixels then
-            region:UpdatePixels()
-        else
-            DefaultUpdatePixels(region)
-        end
+    if not region or region:IsForbidden() then return end
 
-        for _, child in pairs({region:GetChildren()}) do
-            AF.UpdatePixelsForRegionAndChildren(child)
+    -- FontString or Texture
+    for _, subRegion in pairs({region:GetRegions()}) do
+        if subRegion.UpdatePixels then
+            subRegion:UpdatePixels()
+        else
+            DefaultUpdatePixels(subRegion)
         end
+    end
+
+    -- Frame
+    if region.UpdatePixels then
+        region:UpdatePixels()
+    else
+        DefaultUpdatePixels(region)
+    end
+
+    for _, child in pairs({region:GetChildren()}) do
+        AF.UpdatePixelsForRegionAndChildren(child)
     end
 end
 
@@ -501,13 +837,34 @@ function AF.SnapRegionToPixel(region)
 end
 
 ---------------------------------------------------------------------
--- update text container size
+-- re-anchor
 ---------------------------------------------------------------------
-function AF.SetSizeToFitText(frame, fontString, padding)
-    padding = padding or 0
-    local width = ceil(fontString:GetStringWidth() + padding)
-    local height = ceil(fontString:GetStringHeight() + padding)
-    frame:SetSize(width, height)
+-- region must have only one point set, relativeTo must be AF.UIParent
+---@param anchor string "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT".
+function AF.ReAnchorRegion(region, anchor)
+    if region:GetNumPoints() ~= 1 then return end
+
+    if anchor == "TOPLEFT" then
+        local left = AF.Round(region:GetLeft())
+        local top = AF.Round(region:GetTop())
+        AF.ClearPoints(region)
+        region:SetPoint(anchor, AF.UIParent, "BOTTOMLEFT", left, top)
+    elseif anchor == "TOPRIGHT" then
+        local right = AF.Round(region:GetRight())
+        local top = AF.Round(region:GetTop())
+        AF.ClearPoints(region)
+        region:SetPoint(anchor, AF.UIParent, "BOTTOMLEFT", right, top)
+    elseif anchor == "BOTTOMLEFT" then
+        local left = AF.Round(region:GetLeft())
+        local bottom = AF.Round(region:GetBottom())
+        AF.ClearPoints(region)
+        region:SetPoint(anchor, AF.UIParent, "BOTTOMLEFT", left, bottom)
+    elseif anchor == "BOTTOMRIGHT" then
+        local right = AF.Round(region:GetRight())
+        local bottom = AF.Round(region:GetBottom())
+        AF.ClearPoints(region)
+        region:SetPoint(anchor, AF.UIParent, "BOTTOMLEFT", right, bottom)
+    end
 end
 
 ---------------------------------------------------------------------
@@ -523,7 +880,7 @@ function AF.SetStatusBarValue(statusBar, value)
             statusBar:SetValue(value)
         else
             local numPixels = AF.GetNearestPixelSize(statusBar:GetWidth() * percent, statusBar:GetEffectiveScale())
-            local roundedValue = Lerp(min, max, numPixels / width)
+            local roundedValue = AF.Lerp(min, max, numPixels / width)
             statusBar:SetValue(roundedValue)
         end
     else
@@ -568,96 +925,55 @@ end
 ---------------------------------------------------------------------
 -- get anchor points
 ---------------------------------------------------------------------
----@return string point, string relativePoint, string newLineRelativePoint, number x, number y, number newLineX, number newLineY, string headerPoint
-function AF.GetAnchorPoints_Simple(anchor, orientation, spacingX, spacingY)
-    local point, relativePoint, newLineRelativePoint -- normal
-    local x, y, newLineX, newLineY -- normal
-    local headerPoint
+---@param arrangement "left_to_right"|"right_to_left"|"top_to_bottom"|"bottom_to_top"
+---@param spacingX number
+---@param spacingY number|nil if not provided, spacingY = spacingX
+---@return string point, string relativePoint, number x, number y
+function AF.GetAnchorPoints_Simple(arrangement, spacingX, spacingY)
+    local point, relativePoint, x, y
+    -- headerPoint = point
 
     spacingY = spacingY or spacingX
 
-    if orientation == "left_to_right" then
-        if strfind(anchor, "^BOTTOM") then
-            point = "BOTTOMLEFT"
-            relativePoint = "BOTTOMRIGHT"
-            newLineRelativePoint = "TOPLEFT"
-            y = 0
-            newLineY = spacingY
-        else
-            point = "TOPLEFT"
-            relativePoint = "TOPRIGHT"
-            newLineRelativePoint = "BOTTOMLEFT"
-            y = 0
-            newLineY = -spacingY
-        end
+    if arrangement == "left_to_right" then
+        point = "LEFT"
+        relativePoint = "RIGHT"
         x = spacingX
-        newLineX = 0
-        headerPoint = "LEFT"
+        y = 0
 
-    elseif orientation == "right_to_left" then
-        if strfind(anchor, "^BOTTOM") then
-            point = "BOTTOMRIGHT"
-            relativePoint = "BOTTOMLEFT"
-            newLineRelativePoint = "TOPRIGHT"
-            y = 0
-            newLineY = spacingY
-        else
-            point = "TOPRIGHT"
-            relativePoint = "TOPLEFT"
-            newLineRelativePoint = "BOTTOMRIGHT"
-            y = 0
-            newLineY = -spacingY
-        end
+    elseif arrangement == "right_to_left" then
+        point = "RIGHT"
+        relativePoint = "LEFT"
         x = -spacingX
-        newLineX = 0
-        headerPoint = "RIGHT"
+        y = 0
 
-    elseif orientation == "top_to_bottom" then
-        if strfind(anchor, "RIGHT$") then
-            point = "TOPRIGHT"
-            relativePoint = "BOTTOMRIGHT"
-            newLineRelativePoint = "TOPLEFT"
-            x = 0
-            newLineX = -spacingX
-        else
-            point = "TOPLEFT"
-            relativePoint = "BOTTOMLEFT"
-            newLineRelativePoint = "TOPRIGHT"
-            x = 0
-            newLineX = spacingX
-        end
+    elseif arrangement == "top_to_bottom" then
+        point = "TOP"
+        relativePoint = "BOTTOM"
+        x = 0
         y = -spacingY
-        newLineY = 0
-        headerPoint = "TOP"
 
-    elseif orientation == "bottom_to_top" then
-        if strfind(anchor, "RIGHT$") then
-            point = "BOTTOMRIGHT"
-            relativePoint = "TOPRIGHT"
-            newLineRelativePoint = "BOTTOMLEFT"
-            x = 0
-            newLineX = -spacingX
-        else
-            point = "BOTTOMLEFT"
-            relativePoint = "TOPLEFT"
-            newLineRelativePoint = "BOTTOMRIGHT"
-            x = 0
-            newLineX = spacingX
-        end
+    elseif arrangement == "bottom_to_top" then
+        point = "BOTTOM"
+        relativePoint = "TOP"
+        x = 0
         y = spacingY
-        newLineY = 0
-        headerPoint = "BOTTOM"
     end
 
-    return point, relativePoint, newLineRelativePoint, x, y, newLineX, newLineY, headerPoint
+    return point, relativePoint, x, y
 end
 
+---@param arrangement "left_to_right_then_down"|"left_to_right_then_up"|"right_to_left_then_down"|"right_to_left_then_up"|"bottom_to_top_then_left"|"bottom_to_top_then_right"|"top_to_bottom_then_left"|"top_to_bottom_then_right"
+---@param spacingX number
+---@param spacingY number|nil if not provided, spacingY = spacingX
 ---@return string point, string relativePoint, string newLineRelativePoint, number x, number y, number newLineX, number newLineY
-function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
+function AF.GetAnchorPoints_Complex(arrangement, spacingX, spacingY)
     local point, relativePoint, newLineRelativePoint
     local x, y, newLineX, newLineY
 
-    if orientation == "bottom_to_top_then_left" then
+    spacingY = spacingY or spacingX
+
+    if arrangement == "bottom_to_top_then_left" then
         point = "BOTTOMRIGHT"
         relativePoint = "TOPRIGHT"
         newLineRelativePoint = "BOTTOMLEFT"
@@ -665,7 +981,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = spacingY
         newLineX = -spacingX
         newLineY = 0
-    elseif orientation == "bottom_to_top_then_right" then
+    elseif arrangement == "bottom_to_top_then_right" then
         point = "BOTTOMLEFT"
         relativePoint = "TOPLEFT"
         newLineRelativePoint = "BOTTOMRIGHT"
@@ -673,7 +989,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = spacingY
         newLineX = spacingX
         newLineY = 0
-    elseif orientation == "top_to_bottom_then_left" then
+    elseif arrangement == "top_to_bottom_then_left" then
         point = "TOPRIGHT"
         relativePoint = "BOTTOMRIGHT"
         newLineRelativePoint = "TOPLEFT"
@@ -681,7 +997,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = -spacingY
         newLineX = -spacingX
         newLineY = 0
-    elseif orientation == "top_to_bottom_then_right" then
+    elseif arrangement == "top_to_bottom_then_right" then
         point = "TOPLEFT"
         relativePoint = "BOTTOMLEFT"
         newLineRelativePoint = "TOPRIGHT"
@@ -689,7 +1005,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = -spacingY
         newLineX = spacingX
         newLineY = 0
-    elseif orientation == "left_to_right_then_bottom" then
+    elseif arrangement == "left_to_right_then_down" then
         point = "TOPLEFT"
         relativePoint = "TOPRIGHT"
         newLineRelativePoint = "BOTTOMLEFT"
@@ -697,7 +1013,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = 0
         newLineX = 0
         newLineY = -spacingY
-    elseif orientation == "left_to_right_then_top" then
+    elseif arrangement == "left_to_right_then_up" then
         point = "BOTTOMLEFT"
         relativePoint = "BOTTOMRIGHT"
         newLineRelativePoint = "TOPLEFT"
@@ -705,7 +1021,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = 0
         newLineX = 0
         newLineY = spacingY
-    elseif orientation == "right_to_left_then_bottom" then
+    elseif arrangement == "right_to_left_then_down" then
         point = "TOPRIGHT"
         relativePoint = "TOPLEFT"
         newLineRelativePoint = "BOTTOMRIGHT"
@@ -713,7 +1029,7 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
         y = 0
         newLineX = 0
         newLineY = -spacingY
-    elseif orientation == "right_to_left_then_top" then
+    elseif arrangement == "right_to_left_then_up" then
         point = "BOTTOMRIGHT"
         relativePoint = "BOTTOMLEFT"
         newLineRelativePoint = "TOPRIGHT"
@@ -726,11 +1042,11 @@ function AF.GetAnchorPoints_Complex(orientation, spacingX, spacingY)
     return point, relativePoint, newLineRelativePoint, x, y, newLineX, newLineY
 end
 
-function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
+function AF.GetAnchorPoints_GroupHeader(arrangement, spacingX, spacingY)
     local point, relativePoint, x, y -- normal
     local headerPoint, columnAnchorPoint, columnSpacing -- SecureGroupHeader
 
-    if orientation == "bottom_to_top_then_left" then
+    if arrangement == "bottom_to_top_then_left" then
         point = "BOTTOMRIGHT"
         relativePoint = "TOPRIGHT"
         x = 0
@@ -738,7 +1054,7 @@ function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
         columnSpacing = -spacingX
         headerPoint = "BOTTOM"
         columnAnchorPoint = "RIGHT"
-    elseif orientation == "bottom_to_top_then_right" then
+    elseif arrangement == "bottom_to_top_then_right" then
         point = "BOTTOMLEFT"
         relativePoint = "TOPLEFT"
         x = 0
@@ -746,7 +1062,7 @@ function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
         columnSpacing = spacingX
         headerPoint = "BOTTOM"
         columnAnchorPoint = "LEFT"
-    elseif orientation == "top_to_bottom_then_left" then
+    elseif arrangement == "top_to_bottom_then_left" then
         point = "TOPRIGHT"
         relativePoint = "BOTTOMRIGHT"
         x = 0
@@ -754,7 +1070,7 @@ function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
         columnSpacing = -spacingX
         headerPoint = "TOP"
         columnAnchorPoint = "RIGHT"
-    elseif orientation == "top_to_bottom_then_right" then
+    elseif arrangement == "top_to_bottom_then_right" then
         point = "TOPLEFT"
         relativePoint = "BOTTOMLEFT"
         x = 0
@@ -762,15 +1078,15 @@ function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
         columnSpacing = spacingX
         headerPoint = "TOP"
         columnAnchorPoint = "LEFT"
-    elseif orientation == "left_to_right_then_bottom" then
+    elseif arrangement == "left_to_right_then_down" then
         point = "TOPLEFT"
         relativePoint = "TOPRIGHT"
         x = spacingX
         y = 0
-        columnSpacing = -spacingY
+        columnSpacing = spacingY
         headerPoint = "LEFT"
         columnAnchorPoint = "TOP"
-    elseif orientation == "left_to_right_then_top" then
+    elseif arrangement == "left_to_right_then_up" then
         point = "BOTTOMLEFT"
         relativePoint = "BOTTOMRIGHT"
         x = spacingX
@@ -778,15 +1094,15 @@ function AF.GetAnchorPoints_GroupHeader(orientation, spacingX, spacingY)
         columnSpacing = spacingY
         headerPoint = "LEFT"
         columnAnchorPoint = "BOTTOM"
-    elseif orientation == "right_to_left_then_bottom" then
+    elseif arrangement == "right_to_left_then_down" then
         point = "TOPRIGHT"
         relativePoint = "TOPLEFT"
         x = -spacingX
         y = 0
-        columnSpacing = -spacingY
+        columnSpacing = spacingY
         headerPoint = "RIGHT"
         columnAnchorPoint = "TOP"
-    elseif orientation == "right_to_left_then_top" then
+    elseif arrangement == "right_to_left_then_up" then
         point = "BOTTOMRIGHT"
         relativePoint = "BOTTOMLEFT"
         x = -spacingX
@@ -801,36 +1117,89 @@ end
 ---------------------------------------------------------------------
 -- load position
 ---------------------------------------------------------------------
+---@param region Frame
 ---@param pos table|string {point, x, y} or "point,x,y"
-function AF.LoadPosition(region, pos)
+function AF.LoadPosition(region, pos, relativeTo)
     region._useOriginalPoints = true
-    AF.ClearPoints(region)
+
     if type(pos) == "string" then
+        if AF.IsBlank(pos) then return end
+        AF.ClearPoints(region)
         pos = string.gsub(pos, " ", "")
         local point, x, y = strsplit(",", pos)
         x = tonumber(x)
         y = tonumber(y)
-        AF.SetPoint(region, point, x, y)
+        AF.SetPoint(region, point, relativeTo or region:GetParent(), x, y)
+
     elseif type(pos) == "table" then
-        AF.SetPoint(region, unpack(pos))
+        if AF.IsEmpty(pos) then return end
+        AF.ClearPoints(region)
+        AF.SetPoint(region, pos[1], relativeTo or region:GetParent(), pos[2], pos[3])
     end
 end
 
 ---------------------------------------------------------------------
 -- save position
 ---------------------------------------------------------------------
+local tconcat = table.concat
+
+-- the region must have only one point set, and relativeTo must be AF.UIParent
+---@param region Frame
+---@param t table|nil if provided, will save the position to the table, otherwise returns a new table
 function AF.SavePositionAsTable(region, t)
+    local point, x, y = AF.CalcPoint(region)
     if t then
         wipe(t)
-        t[1], t[2], t[3], t[4], t[5] = region:GetPoint()
+        t[1], t[2], t[3] = point, x, y
     else
-        return {region:GetPoint()}
+        return {point, x, y}
     end
 end
 
--- function AF.SavePositionAsString(region, t, i)
---     t[i] = table.concat({region:GetPoint()}, ",")
--- end
+-- the region must have only one point set, and relativeTo must be AF.UIParent
+---@param region Frame
+---@param t table
+---@param k any key to save the position under
+function AF.SavePositionAsString(region, t, k)
+    t[k] = tconcat(AF.SavePositionAsTable(region), ",")
+end
+
+---------------------------------------------------------------------
+-- adaptive anchor
+---------------------------------------------------------------------
+---@param frame Frame
+---@param verticalThreshold number between 0 and 1, default is 2/3
+---@return string point, string relativePoint, number yMult
+function AF.GetAdaptiveAnchor_Vertical(frame, verticalThreshold)
+    verticalThreshold = verticalThreshold or (2 / 3)
+
+    local scale = frame:GetScale()
+    local height = AF.UIParent:GetTop() / scale
+    local frameY = select(2, frame:GetCenter())
+
+    if frameY > (height * verticalThreshold) then
+        return "TOP", "BOTTOM", -1
+    else
+        return "BOTTOM", "TOP", 1
+    end
+end
+
+---@param frame Frame
+---@param horizontalThreshold number between 0 and 1, default is 2/3
+---@return string point, string relativePoint, number xMult
+function AF.GetAdaptiveAnchor_Horizontal(frame, horizontalThreshold)
+    horizontalThreshold = horizontalThreshold or (2 / 3)
+
+    local scale = frame:GetScale()
+    local width = AF.UIParent:GetRight() / scale
+    local frameX = frame:GetCenter()
+
+    if frameX > (width * horizontalThreshold) then
+        return "RIGHT", "LEFT", -1
+    else
+        return "LEFT", "RIGHT", 1
+    end
+end
 
 ---------------------------------------------------------------------
 -- pixel perfect (ElvUI)

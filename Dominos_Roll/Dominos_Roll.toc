@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][界面]|r Dominos_Roll
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条-ROLL界面
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條-ROLL界面

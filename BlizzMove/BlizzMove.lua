@@ -1,36 +1,35 @@
 -- up-value the globals
-local _G = getfenv(0);
-local InCombatLockdown = _G.InCombatLockdown;
-local LibStub = _G.LibStub;
-local pairs = _G.pairs;
-local type = _G.type;
-local IsAddOnLoaded = _G.IsAddOnLoaded or _G.C_AddOns.IsAddOnLoaded;
-local next = _G.next;
-local string__gmatch = _G.string.gmatch;
-local tonumber = _G.tonumber;
-local string__format = _G.string.format;
-local IsAltKeyDown = _G.IsAltKeyDown;
-local PlaySound = _G.PlaySound;
-local SOUNDKIT = _G.SOUNDKIT;
-local IsControlKeyDown = _G.IsControlKeyDown;
-local IsShiftKeyDown = _G.IsShiftKeyDown;
-local UpdateUIPanelPositions = _G.UpdateUIPanelPositions;
-local MouseIsOver = _G.MouseIsOver;
-local xpcall = _G.xpcall;
-local CallErrorHandler = _G.CallErrorHandler;
-local Settings_OpenToCategory = _G.Settings and _G.Settings.OpenToCategory or _G.InterfaceOptionsFrame_OpenToCategory;
-local strsplit = _G.strsplit;
-local LoadAddOn = _G.LoadAddOn or _G.C_AddOns.LoadAddOn;
-local EnableAddOn = _G.EnableAddOn or _G.C_AddOns.EnableAddOn;
-local GetBuildInfo = _G.GetBuildInfo;
-local tinsert = _G.tinsert;
-local unpack = _G.unpack;
-local wipe = _G.wipe;
-local GetScreenWidth = _G.GetScreenWidth;
-local GetScreenHeight = _G.GetScreenHeight;
-local CreateFrame = _G.CreateFrame;
-local abs = _G.abs;
-local GetMouseFoci = _G.GetMouseFoci or function() return { GetMouseFocus() }; end;
+local InCombatLockdown = InCombatLockdown;
+local LibStub = LibStub;
+local pairs = pairs;
+local type = type;
+local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
+local LoadAddOn = C_AddOns and C_AddOns.LoadAddOn or LoadAddOn;
+local EnableAddOn = C_AddOns and C_AddOns.EnableAddOn or EnableAddOn;
+local next = next;
+local string__gmatch = string.gmatch;
+local tonumber = tonumber;
+local string__format = string.format;
+local IsAltKeyDown = IsAltKeyDown;
+local PlaySound = PlaySound;
+local SOUNDKIT = SOUNDKIT;
+local IsControlKeyDown = IsControlKeyDown;
+local IsShiftKeyDown = IsShiftKeyDown;
+local UpdateUIPanelPositions = UpdateUIPanelPositions;
+local MouseIsOver = MouseIsOver;
+local xpcall = xpcall;
+local CallErrorHandler = CallErrorHandler;
+local Settings_OpenToCategory = Settings and Settings.OpenToCategory or InterfaceOptionsFrame_OpenToCategory;
+local strsplit = strsplit;
+local GetBuildInfo = GetBuildInfo;
+local tinsert = tinsert;
+local unpack = unpack;
+local wipe = wipe;
+local GetScreenWidth = GetScreenWidth;
+local GetScreenHeight = GetScreenHeight;
+local CreateFrame = CreateFrame;
+local abs = abs;
+local GetMouseFoci = GetMouseFoci or function() return { GetMouseFocus() }; end;
 
 local name = ... or "BlizzMove";
 --- @class BlizzMove: AceAddon,AceConsole-3.0,AceEvent-3.0,AceHook-3.0
@@ -901,19 +900,7 @@ end
 ------------------------------------------------------------------------------------------------------
 do
     local captureFrame
-    --[[
-    General idea of this setup:
-    - We have a frame that spans the entire screen, and overlaps all frames.
-    - When the user has CTRL down, and we're mousing over a BM handled frame that has scaling enabled,
-        and there's no frame overlapping it that captures the mousewheel, we enable the mousewheel on this frame.
-    - The mousewheel is then passed to the OnMouseWheel function, which does all the scaling magic (including scaling parent-/subframes).
-    - Whenever mousewheel is disabled, other frames will continue to capture it as normal.
-    - The above condtions are checked way more often than is needed, because my faith in any alternative working as expected is low.
-    - And we have to do all this crap because we can't simply propegate mousewheel events to children :/
 
-    The previous solution involved manually calling childFrame:GetScript("OnMouseWheel")(childFrame, delta)
-        which results in scrolling being tainted, which in rare situations would cause problems.
-    --]]
     function BlizzMove:InitMouseWheelCaptureFrame()
         captureFrame = CreateFrame("Frame");
         captureFrame:SetPoint("TOPLEFT", nil);
@@ -1094,24 +1081,7 @@ do
         frameData.moveHandles = {}; ---@diagnostic disable-line: inject-field
         local parentData = frameData;
         while parentData.parentData do
-            --[[
-            --[==[
-                todo: handle detachable frames in the context of protected frames
-                maybe that can be done by making DoOnMouseDown/Up check the relevant moveHandle themselves, but not sure..
-                since it might require multiple moveHandles which internally have their own frame stacks
-                maybe possible by creating a bunch of them, then reparenting them to a container frame, which then flattens the layers etc?
 
-                or maybe propagate mouse clicks (do all frames get the drag events? or just the topmost one?)
-                if propagation works, we'll just have to ensure only 1 moveHandle handles the main mouse events, depending on the detached state
-                or re-attach, disable the mouse events again, and re-enable them on the main moveHandle
-                alternatively, hiding the moveHandles for detachable frames, until detached, so only 1 moveHandle is shown at a time for a given frame
-
-                for now the only sitations where this is relevant is for plugins that add detachable frames
-            --]==]
-            if parentData.Detachable then
-                tinsert(frameData.moveHandles, MakeMoveHandle(frame, parentData.storage.frame));
-            end
-            --]]
             parentData = parentData.parentData;
         end
 
@@ -1121,11 +1091,7 @@ do
         BlizzMove.MoveHandles[moveHandle] = true;
     end
 
-    --- @param frame Frame
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
+
     local function MakeFrameMovable(frame, addOnName, frameName, frameData, frameParent)
         if not frame then return false; end
 
@@ -1269,11 +1235,6 @@ do
         return true;
     end
 
-    --- @param frame Frame
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
     function BlizzMove:MakeFrameMovable(frame, addOnName, frameName, frameData, frameParent)
         return xpcall(MakeFrameMovable, CallErrorHandler, frame, addOnName, frameName, frameData, frameParent);
     end
@@ -1282,11 +1243,6 @@ do
         return xpcall(MakeFrameUnmovable, CallErrorHandler, frame, frameData);
     end
 
-    --- @param addOnName string
-    --- @param frameName string
-    --- @param frameData BlizzMoveAPI_FrameData|BlizzMoveAPI_SubFrameData|BlizzMove_FrameData
-    --- @param frameParent Frame?
-    --- @param retriedAfterNotFound boolean?
     function BlizzMove:ProcessFrame(addOnName, frameName, frameData, frameParent, retriedAfterNotFound)
         if self:IsFrameDisabled(addOnName, frameName) then return; end
 

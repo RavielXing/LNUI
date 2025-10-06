@@ -1,4 +1,4 @@
-## Interface: 110200
+## Interface: 110205, 110200
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Core
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-核心
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-核心
@@ -15,7 +15,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 11.2.17
+## Version: 12.0.0
 ## X-Curse-Project-ID: 3358
 ## X-Wago-ID: qv633o6b
 ## X-Website: https://deadlybossmods.com
@@ -44,9 +44,9 @@ commonlocal.tw.lua
 commonlocal.cn.lua
 
 # Pre-core modules
+modules\objects\GameVersion.lua
 modules\objects\PrototypeRegistry.lua
 modules\objects\Testing.lua
-modules\objects\GameVersion.lua
 modules\objects\StringUtils.lua
 modules\objects\TableUtils.lua
 modules\objects\StandardFont.lua
