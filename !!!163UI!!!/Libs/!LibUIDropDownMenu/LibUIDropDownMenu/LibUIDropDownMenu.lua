@@ -10,8 +10,6 @@ local GetBuildInfo = _G.GetBuildInfo
 local GameTooltip, GetAppropriateTooltip, tooltip, GetValueOrCallFunction
 local CloseMenus, ShowUIPanel = _G.CloseMenus, _G.ShowUIPanel
 local GameTooltip_SetTitle, GameTooltip_AddInstructionLine, GameTooltip_AddNormalLine, GameTooltip_AddColoredLine = _G.GameTooltip_SetTitle, _G.GameTooltip_AddInstructionLine, _G.GameTooltip_AddNormalLine, _G.GameTooltip_AddColoredLine
-
--- ----------------------------------------------------------------------------
 local MAJOR_VERSION = "LibUIDropDownMenu-4.0"
 local MINOR_VERSION = 90000 + tonumber(("$Rev: 123 $"):match("%d+"))
 

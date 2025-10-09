@@ -77,6 +77,7 @@ L["Ara-Kara, City of Echoes"] = "AK"
 L["Darkflame Cleft"] = "DFC"
 L["Operation: Floodgate"] = "FL"
 L["Liberation of Undermine"] = "LOU"
+L["Manaforge Omega"] = "MOG"
 L["Eco-Dome Al'dani"] = "EDA"
 
 -- expansion abreviated Text

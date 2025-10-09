@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Interface-Classic: 11307
 ## Interface-BC: 20501
 ## Title: Archivist

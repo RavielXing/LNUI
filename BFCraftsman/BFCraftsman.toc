@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][物品]|r BFCraftsman
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠
@@ -6,11 +6,10 @@
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
-## Version: r17
+## Version: r18
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick
-
 ## X-Curse-Project-ID: 1229177
 ## X-Wago-ID: x61z0QK1
 
@@ -21,7 +20,6 @@ Comm.lua
 Professions.lua
 Recipes.lua
 Fix.lua
-
 Frames\MainFrame.lua
 Frames\BrowseFrame.lua
 Frames\PublishFrame.lua

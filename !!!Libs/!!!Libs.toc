@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][管理]|r !!!Libs
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 通用库
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 通用庫

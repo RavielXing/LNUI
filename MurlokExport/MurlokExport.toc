@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][管理]|r MurlokExport
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 全职业天赋汇总
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 全職業天賦匯總
@@ -6,6 +6,7 @@
 ## IconTexture: Interface/AddOns/MurlokExport/Artwork/MurlokExport.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Version: 1.3.0
 ## Notes: Simple addon to display Murlok.io rated Mythic+ or PvP data
 ## Author: Alexandrix (EU - Teldrassil)
 ## X-Credits: Big thanks to |cff00ccffMurlok.io|r team for providing rated data

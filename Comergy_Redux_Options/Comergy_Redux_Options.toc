@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][战斗]|r Comergy_Redux_Options
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 能量监控-设置
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 能量監控-設置

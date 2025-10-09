@@ -1,18 +1,15 @@
-local MAJOR, MINOR = "AceTimer-3.0", 17 -- Bump minor on changes
+local MAJOR, MINOR = "AceTimer-3.0", 17
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
-if not AceTimer then return end -- No upgrade needed
-AceTimer.activeTimers = AceTimer.activeTimers or {} -- Active timer list
-local activeTimers = AceTimer.activeTimers -- Upvalue our private data
-
--- Lua APIs
+if not AceTimer then return end
+AceTimer.activeTimers = AceTimer.activeTimers or {}
+local activeTimers = AceTimer.activeTimers
 local type, unpack, next, error, select = type, unpack, next, error, select
--- WoW APIs
 local GetTime, C_TimerAfter = GetTime, C_Timer.After
 
 local function new(self, loop, func, delay, ...)
 	if delay < 0.01 then
-		delay = 0.01 -- Restrict to the lowest time that the C_Timer API allows us
+		delay = 0.01
 	end
 
 	local timer = {
@@ -27,23 +24,17 @@ local function new(self, loop, func, delay, ...)
 
 	activeTimers[timer] = timer
 
-	-- Create new timer closure to wrap the "timer" object
 	timer.callback = function()
 		if not timer.cancelled then
 			if type(timer.func) == "string" then
-				-- We manually set the unpack count to prevent issues with an arg set that contains nil and ends with nil
-				-- e.g. local t = {1, 2, nil, 3, nil} print(#t) will result in 2, instead of 5. This fixes said issue.
 				timer.object[timer.func](timer.object, unpack(timer, 1, timer.argsCount))
 			else
 				timer.func(unpack(timer, 1, timer.argsCount))
 			end
 
 			if timer.looping and not timer.cancelled then
-				-- Compensate delay to get a perfect average delay, even if individual times don't match up perfectly
-				-- due to fps differences
 				local time = GetTime()
 				local ndelay = timer.delay - (time - timer.ends)
-				-- Ensure the delay doesn't go below the threshold
 				if ndelay < 0.01 then ndelay = 0.01 end
 				C_TimerAfter(ndelay, timer.callback)
 				timer.ends = time + ndelay
@@ -98,7 +89,6 @@ function AceTimer:CancelTimer(id)
 	end
 end
 
---- Cancels all timers registered to the current addon object ('self')
 function AceTimer:CancelAllTimers()
 	for k,v in next, activeTimers do
 		if v.object == self then
@@ -118,11 +108,9 @@ function AceTimer:TimeLeft(id)
 end
 
 if oldminor and oldminor < 10 then
-	-- disable old timer logic
 	AceTimer.frame:SetScript("OnUpdate", nil)
 	AceTimer.frame:SetScript("OnEvent", nil)
 	AceTimer.frame:UnregisterAllEvents()
-	-- convert timers
 	for object,timers in next, AceTimer.selfs do
 		for handle,timer in next, timers do
 			if type(timer) == "table" and timer.callback then
@@ -132,7 +120,6 @@ if oldminor and oldminor < 10 then
 				else
 					newTimer = AceTimer.ScheduleTimer(timer.object, timer.callback, timer.when - GetTime(), timer.arg)
 				end
-				-- Use the old handle for old timers
 				activeTimers[newTimer] = nil
 				activeTimers[handle] = newTimer
 				newTimer.handle = handle
@@ -143,16 +130,13 @@ if oldminor and oldminor < 10 then
 	AceTimer.hash = nil
 	AceTimer.debug = nil
 elseif oldminor and oldminor < 17 then
-	-- Upgrade from old animation based timers to C_Timer.After timers.
 	AceTimer.inactiveTimers = nil
 	AceTimer.frame = nil
 	local oldTimers = AceTimer.activeTimers
-	-- Clear old timer table and update upvalue
 	AceTimer.activeTimers = {}
 	activeTimers = AceTimer.activeTimers
 	for handle, timer in next, oldTimers do
 		local newTimer
-		-- Stop the old timer animation
 		local duration, elapsed = timer:GetDuration(), timer:GetElapsed()
 		timer:GetParent():Stop()
 		if timer.looping then
@@ -160,13 +144,11 @@ elseif oldminor and oldminor < 17 then
 		else
 			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, duration - elapsed, unpack(timer.args, 1, timer.argsCount))
 		end
-		-- Use the old handle for old timers
 		activeTimers[newTimer] = nil
 		activeTimers[handle] = newTimer
 		newTimer.handle = handle
 	end
 
-	-- Migrate transitional handles
 	if oldminor < 13 and AceTimer.hashCompatTable then
 		for handle, id in next, AceTimer.hashCompatTable do
 			local t = activeTimers[id]
@@ -179,9 +161,6 @@ elseif oldminor and oldminor < 17 then
 		AceTimer.hashCompatTable = nil
 	end
 end
-
--- ---------------------------------------------------------------------
--- Embed handling
 
 AceTimer.embeds = AceTimer.embeds or {}
 

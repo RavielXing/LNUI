@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][聊天]|r DuowanChat
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 多玩聊天条
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 多玩聊天條

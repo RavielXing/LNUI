@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][团队]|r Details_Vanguard
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计-坦克
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計-坦克

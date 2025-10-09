@@ -1,4 +1,4 @@
-## Interface: 110002
+## Interface: 110205, 50500
 ## Title: LibAsync
 ## Author: Nnoggie
 ## X-Curse-Project-ID: 904147

@@ -8,6 +8,23 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月9日更新内容][379版]：|r
+1.拍卖小助手(Auctionator)升级到298
+2.背包增强插件(Baganator)升级到763
+3.站位提醒(GTFO)升级到5.19.3
+4.装备装等观察(ItemInfoOverlay)升级到2.3.22
+5.全职业天赋汇总(MurlokExport)升级到20251009.011424
+6.装备比较评分(Pawn)升级到2.11.8
+7.背包物品同步(Syndicator)升级到242
+8.传送菜单(TeleportMenu)升级到11.3
+9.游戏界面移动(BlizzMove)升级到3.7.10
+10.大米路线规划(MythicDungeonTools)升级到5.7.1
+11.大脚黑市(BFBlackMarket)升级到r10
+12.大脚工匠(BFCraftsman)升级到r18
+13.坐骑收集增强(MountsJournal)升级到11.2.11
+14.便捷小工具插件(Plumber)升级到1.7.6
+15.“军团再临：幻境新生”不足之处，后续更新持续完善
+
 |cff19CCF9[2025年10月7日更新内容][378版]：|r
 1.库文件(!!!Libs)升级到20251006
 2.老农小功能集(LNui)升级到20251006
@@ -21,7 +38,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 
 |cff19CCF9[2025年10月5日更新内容][374-7版]：|r
 1.库文件(!!!Libs)升级到20251004
-2.背包增强插件(Baganator)升级到7622
+2.背包增强插件(Baganator)升级到762
 3.坐骑收集增强(MountsJournal)升级到11.2.10
 4.团长工具(MRT)升级到5220
 5.全职业天赋汇总(MurlokExport)升级到20251004.011005

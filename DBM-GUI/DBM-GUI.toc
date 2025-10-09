@@ -1,4 +1,4 @@
-## Interface: 110205, 110200
+## Interface: 110205, 50500
 ## Title:|cff19CCF9[LNui][团队]|r DBM-GUI
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-设置界面
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-設置界面
