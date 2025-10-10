@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 379
+    local version = 380
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -83,22 +83,24 @@
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        content:SetText([[|cff19CCF9[2025年10月9日更新内容][379版]：|r
-1.拍卖小助手(Auctionator)升级到298
-2.背包增强插件(Baganator)升级到763
-3.站位提醒(GTFO)升级到5.19.3
-4.装备装等观察(ItemInfoOverlay)升级到2.3.22
-5.全职业天赋汇总(MurlokExport)升级到20251009.011424
-6.装备比较评分(Pawn)升级到2.11.8
-7.背包物品同步(Syndicator)升级到242
-8.传送菜单(TeleportMenu)升级到11.3
-9.游戏界面移动(BlizzMove)升级到3.7.10
-10.大米路线规划(MythicDungeonTools)升级到5.7.1
-11.大脚黑市(BFBlackMarket)升级到r10
-12.大脚工匠(BFCraftsman)升级到r18
-13.坐骑收集增强(MountsJournal)升级到11.2.11
-14.便捷小工具插件(Plumber)升级到1.7.6
-15.“军团再临：幻境新生”不足之处，后续更新持续完善
+        
+        -- 设置为只读，无法编辑
+        content:SetEnabled(false)
+        content:SetMouseClickEnabled(false)
+        content:SetMouseMotionEnabled(false)
+        
+        content:SetText([[|cff19CCF9[2025年10月11日更新内容][380版]：|r
+1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
+2.大脚工匠(BFCraftsman)升级到r19
+3.装备升級提示(ItemUpgradeTip)升级到4.0.4
+4.老农小功能集(LNui)升级到20251010
+5.团队框架(Cell)升级到265
+6.全职业天赋汇总(MurlokExport)升级到20251010.011413
+7.便捷小工具插件(Plumber)升级到1.7.6-b
+8.WA(WeakAuras)升级到5.20.5
+9.聊天过滤器(WindChatFilter)升级到1.6.6
+|cffD56AFF10.军团幻境助手(LegionRemixHelper)新增
+（老农插件中心-管理工具-军团幻境助手，自行开启）|r
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
-## Version: r18
+## Version: r19
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick

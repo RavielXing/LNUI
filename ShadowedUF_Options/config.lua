@@ -9,6 +9,20 @@ ShadowUF.Config = Config
 local GetSpellName = C_Spell.GetSpellName
 local GetSpellTexture = C_Spell.GetSpellTexture
 
+--[[
+	The part that makes configuration a pain when you actually try is it gets unwieldly when you're adding special code to deal with
+	showing help for certain cases, swapping tabs etc that makes it work smoothly.
+
+	I'm going to have to split it out into separate files for each type to clean everything up but that takes time and I have other things
+	I want to get done with first.
+
+	-- dated 2009
+
+	In reality, this will never be cleaned up because jesus christ, I am not refactoring 7,000 lines of configuration.
+
+	*** HERE BE DRAGONS ***
+]]
+
 local unitCategories = {
 	player = {"player", "pet"},
 	general = {"target", "targettarget", "targettargettarget", "focus", "focustarget", "pettarget"},

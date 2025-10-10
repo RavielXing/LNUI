@@ -6,7 +6,7 @@
 ## IconTexture: Interface\Addons\WindChatFilter\Media\Icons\icon
 ## Dependencies: !!!Libs
 ## Author: fang2hou
-## Version: 1.6.5
+## Version: 1.6.6
 ## Notes: An addon aimed to filter some chat messages in game.
 ## Notes-zhCN: 是一个用于屏蔽游戏中部分聊天文字的插件.
 ## Notes-zhTW: 一個用於屏蔽遊戲中部分聊天文字的插件.

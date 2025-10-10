@@ -88,6 +88,7 @@
     <Include file="..\..\BattleGroundEnemies\CfgBattleGroundEnemies.lua"/>
     <Include file="..\..\DragonSpeed\CfgDragonSpeed.lua"/>
     <Include file="..\..\MurlokExport\CfgMurlokExport.lua"/>
+    <Include file="..\..\LegionRemixHelper\CfgLegionRemixHelper.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

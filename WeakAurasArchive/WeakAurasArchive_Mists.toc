@@ -1,0 +1,13 @@
+## Interface: 50500
+## Title:|cff19CCF9[LNui][团队]|r WeakAuras Archive
+## Title-zhCN:|cff19CCF9[LNui][团队]|r WeakAuras Archive
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r WeakAuras Archive
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\WeakAuras\Media\Textures\icon.blp
+## DefaultState: Disabled
+## Dependencies: !!!Libs, WeakAuras
+## Author: The WeakAuras Team
+## Version: 5.20.5
+## LoadOnDemand: 1
+## SavedVariables: WeakAurasArchive
+## AllowLoadGameType: mists
