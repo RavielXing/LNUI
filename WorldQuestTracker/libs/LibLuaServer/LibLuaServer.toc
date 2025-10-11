@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Title: LuaServerDefinitions
 ## Notes: Development Tools
 ## Version: #v11.2.0.535

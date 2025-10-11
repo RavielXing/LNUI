@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Title:|cff19CCF9[LNui][PVP]|r BigDebuffs
 ## Title-zhCN:|cff19CCF9[LNui][PVP]|r 控制技能提示
 ## Title-zhTW:|cff19CCF9[LNui][PVP]|r 控製技能提示

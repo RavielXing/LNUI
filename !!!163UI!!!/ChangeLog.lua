@@ -8,18 +8,19 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年10月11日更新内容][380版]：|r
+|cff19CCF9[2025年10月11日更新内容][380-1版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
 2.大脚工匠(BFCraftsman)升级到r19
 3.装备升級提示(ItemUpgradeTip)升级到4.0.4
 4.老农小功能集(LNui)升级到20251010
 5.团队框架(Cell)升级到265
-6.全职业天赋汇总(MurlokExport)升级到20251010.011413
-7.便捷小工具插件(Plumber)升级到1.7.6-b
+6.全职业天赋汇总(MurlokExport)升级到20251011.011131
+7.便捷小工具插件(Plumber)升级到1.7.6-C
 8.WA(WeakAuras)升级到5.20.5
 9.聊天过滤器(WindChatFilter)升级到1.6.6
-|cffD56AFF10.军团幻境助手(LegionRemixHelper)新增
-（老农插件中心-管理工具-军团幻境助手，自行开启）|r
+|cffD56AFF10.军团幻境助手(LegionRemixHelper)新增|r
+11.伤害统计(Details)升级到20251010.13801.166
+12.地图全笔记(HandyNotes_MapNotes)升级到3.1.1
 
 |cff19CCF9[2025年10月9日更新内容][379版]：|r
 1.拍卖小助手(Auctionator)升级到298

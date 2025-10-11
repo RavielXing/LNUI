@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Vanilla
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (地心之战)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (地心之戰)

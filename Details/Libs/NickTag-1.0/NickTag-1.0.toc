@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Title: NickTag-1.0
 ## Notes: Standalone version of the NickTag library.
 

@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Version: 2.4.1
 ## Author: BigRedBrent & LightSpell
 ## Title: SpellFlashCore

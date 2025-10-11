@@ -51,7 +51,7 @@ function lib:CreateAddon(name, db, defaultDB, loc, defaultLoc, ignoreError)
     self.RegisteredAddons[name] = addon
     addon.Version = C_AddOns.GetAddOnMetadata(name, "Version") or "1.0.0"
     addon.Name = name
-    addon.DisplayName = C_AddOns.GetAddOnMetadata(name, "LegionRemixHelper") or name--lnui
+    addon.DisplayName = C_AddOns.GetAddOnMetadata(name, "LegionRemixHelper") or name
     addon.Database = db
     addon.DefaultDatabase = defaultDB
 

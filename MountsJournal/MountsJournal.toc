@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Title:|cff19CCF9[LNui][界面]|r MountsJournal
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑收集增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎收集增強

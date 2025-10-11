@@ -4635,7 +4635,7 @@ function PawnGetItemLevelIncreaseProvidedByRelic(ItemLink)
 				ItemLink = PawnGetItemLinkFromParts(Parts)
 			else
 				-- 0 is a normal case, for non-scaling relics, which don't have this problem and don't need adjustment.
-				VgerCore.Assert(ScalingLevel == 0, "Relic level adjustment may have done the wrong thing: changing from " .. tostring(Parts[9]) .. " to " .. tostring(ScalingLevel) .. " due to NumBonusIDs = " .. NumBonusIDs)
+				-- VgerCore.Assert(ScalingLevel == 0, "Relic level adjustment may have done the wrong thing: changing from " .. tostring(Parts[9]) .. " to " .. tostring(ScalingLevel) .. " due to NumBonusIDs = " .. NumBonusIDs)--lnui
 			end
 		end
 	end

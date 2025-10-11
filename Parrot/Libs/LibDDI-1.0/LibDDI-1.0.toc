@@ -1,4 +1,4 @@
-## Interface: 110205, 50500
+## Interface: 110205
 ## Version: v10.2.3
 ## LoadOnDemand: 1
 ## Title: Lib: Dropdown Items
