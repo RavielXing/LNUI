@@ -9,9 +9,9 @@
 ## Notes: A movable casting bar, with timer
 ## Notes-zhCN: 一个可移动的带计时器的施法条
 ## Author: Tuller
-
 localization.xml
 DominosTimerBarTemplate.xml
 castBar.lua
+castBarModule.lua
 mirrorTimer.lua
-main.lua
+mirrorTimerModule.lua

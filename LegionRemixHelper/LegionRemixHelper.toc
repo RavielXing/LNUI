@@ -5,8 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\LegionRemixHelper\Media\Textures\logo.tga
 ## Dependencies: !!!Libs
-## Version: 1.3.3
+## Version: 1.4.0
 ## Author: Rasu | Larsj_02
+## DefaultState: enabled
 ## SavedVariables: LegionRemixHelperDB
 ## X-Curse-Project-ID: 1352479
 ## X-Wago-ID: aNDmz26o

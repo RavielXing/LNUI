@@ -22,13 +22,16 @@ local L, ui = newproxy(true), {syncID = 0} do
 	end
 end
 
+local function GetCraftingReagentCount(iid)
+	return C_Item.GetItemCount(iid, true, false, nil, true)
+end
 local function nextReagentOption(a, i)
 	i = (i or 0) + 1
 	local ri = a and a[i]
 	if not ri then return end
 	local iid, cid, cn, cq = ri.itemID, ri.currencyID
 	if iid then
-		cn = C_Item.GetItemCount(iid, false, false, true, true)
+		cn = GetCraftingReagentCount(iid)
 		cq = C_TradeSkillUI.GetItemReagentQualityByItemInfo(iid) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(iid)
 		cq = cq and "|A:Professions-Icon-Quality-Tier" .. cq .. ":20:20:" .. (cq == 1 and "0" or "2").. ":1:|a" or nil
 	elseif cid then
@@ -577,6 +580,260 @@ function EV:ITEM_DATA_LOAD_RESULT(iid, ok)
 			confOrderRow(ui.rows[i], oi, i, 'idlr-refresh')
 		end
 	end
+end
+
+local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.OrderView.OrderInfo, "MainMenuFrameButtonTemplate,InsecureActionButtonTemplate") do
+	local OrderView = ProfessionsFrame.OrdersPage.OrderView
+	local OrderInfo = OrderView.OrderInfo
+	local ConcToggleButton = OrderView.OrderDetails.SchematicForm.Details.CraftingChoicesContainer.ConcentrateContainer.ConcentrateToggleButton
+	local ConcMirrorButton = CreateFrame("CheckButton", nil, OrderMultiButton, "InsecureActionButtonTemplate") do
+		ConcMirrorButton:SetSize(28,28)
+		ConcMirrorButton:SetPoint("RIGHT", OrderMultiButton, "LEFT", -4, 0)
+		ConcMirrorButton:SetNormalAtlas("UI-HUD-ActionBar-IconFrame")
+		ConcMirrorButton:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Down")
+		ConcMirrorButton:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
+		ConcMirrorButton:SetCheckedTexture("Interface/ICONS/Temp")
+		ConcMirrorButton:GetCheckedTexture():SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
+		ConcMirrorButton:SetDisabledTexture("Interface/ICONS/UI_Concentration")
+		ConcMirrorButton:GetDisabledTexture():SetDesaturated(true)
+		local ico = ConcMirrorButton:CreateTexture(nil, "BACKGROUND")
+		ico:SetPoint("TOPLEFT")
+		ico:SetPoint("BOTTOMRIGHT", -2, 0)
+		ico:SetTexture("Interface/ICONS/UI_Concentration")
+		ConcMirrorButton:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
+		ConcMirrorButton:SetMotionScriptsWhileDisabled(true)
+		ConcMirrorButton:SetAttribute("useOnKeyDown", false)
+		ConcMirrorButton:SetAttribute("type", "click")
+		ConcMirrorButton:SetAttribute("clickbutton", ConcToggleButton)
+		ConcMirrorButton:SetScript("OnEnter", function(_, ...)
+			ConcToggleButton:GetScript("OnEnter")(ConcMirrorButton, ...)
+		end)
+		ConcMirrorButton:SetScript("OnLeave", function(_, ...)
+			ConcToggleButton:GetScript("OnLeave")(ConcMirrorButton, ...)
+		end)
+		for k in pairs(ProfessionsConcentrateToggleButtonMixin) do
+			ConcMirrorButton[k] = function(_, ...) return ConcToggleButton[k](ConcToggleButton, ...) end
+		end
+	end
+	local CastBar, ClearCastBarHold = CreateFrame("Frame", nil, OrderMultiButton) do
+		CastBar:SetPoint("BOTTOMLEFT", 4, 3)
+		CastBar:SetPoint("BOTTOMRIGHT", -4, 3)
+		CastBar:SetHeight(2)
+		CastBar:Hide()
+		local bg = CastBar:CreateTexture(nil, "BACKGROUND")
+		bg:SetColorTexture(0.2, 0.2, 0.2)
+		bg:SetHeight(2)
+		bg:SetPoint("LEFT")
+		bg:SetPoint("RIGHT")
+		local tex = CastBar:CreateTexture(nil, "ARTWORK")
+		tex:SetPoint("LEFT")
+		tex:SetHeight(2)
+		tex:SetColorTexture(1, 0.75, 0)
+		local trackGUID, hold
+		local function CastOnUpdate()
+			local _, _, _, st, et, isTrade, guid = UnitCastingInfo("player")
+			if isTrade and st and et then
+				local w, p = CastBar:GetWidth(), (GetTime()*1000-st)/(et-st)
+				tex:SetWidth(math.min(w, math.max(0.01, w*p)))
+				trackGUID = guid
+			elseif hold then
+				tex:SetWidth(CastBar:GetWidth())
+			else
+				CastBar:Hide()
+			end
+		end
+		local function WatchCast(_, e, _, guid)
+			if e == "UNIT_SPELLCAST_START" then
+				CastBar:Show()
+				CastOnUpdate(CastBar)
+			elseif e == "UNIT_SPELLCAST_SUCCEEDED" and guid == trackGUID then
+				hold = 1
+			elseif e == "UNIT_SPELLCAST_STOP" and not hold then
+				CastBar:Hide()
+			end
+		end
+		function ClearCastBarHold()
+			hold = nil
+		end
+		CastBar:SetScript("OnEvent", WatchCast)
+		CastBar:SetScript("OnUpdate", CastOnUpdate)
+		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+	end
+	local abName, abInner = "POFF!" do
+		local pfx, i = abName, 1
+		while _G[abName] ~= nil do
+			abName = pfx .. i
+		end
+		abInner = CreateFrame("Button", abName, nil, "InsecureActionButtonTemplate")
+		abInner:SetAttribute("useOnKeyDown", false)
+		local pendingClickA, pendingClickB = nil
+		local pendingSoundA = nil
+		local function startOrder()
+			return "click", OrderView.OrderInfo.StartOrderButton
+		end
+		local function craftOrderA()
+			local ok, psid = PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
+			pendingSoundA = ok and psid or nil
+			return "click", OrderView.CreateButton
+		end
+		local function craftOrderB()
+			local _, csp = StaticPopup_Visible("GENERIC_CONFIRMATION")
+			if csp and csp.data.text == CRAFTING_ORDERS_OWN_REAGENTS_CONFIRMATION then
+				return "click", csp:GetButton(1)
+			end
+		end
+		local function completeOrder()
+			return "click", OrderView.CompleteOrderButton
+		end
+		local function stopCasting()
+			-- Outer SABT will have already executed /stopcasting for us.
+			PlaySound(12334)
+		end
+		abInner:SetScript("PreClick", function()
+			local at, aa
+			if pendingClickA then
+				at, aa = pendingClickA()
+			end
+			pendingClickA, pendingClickB = pendingClickB, nil
+			if at == "click" then
+				abInner:SetAttribute("type", "click")
+				abInner:SetAttribute("clickbutton", aa)
+			else
+				abInner:SetAttribute("type", nil)
+			end
+		end)
+		OrderMultiButton:SetScript("PreClick", function()
+			if InCombatLockdown() then
+				GameTooltip:SetOwner(OrderMultiButton, "ANCHOR_TOP")
+				GameTooltip:SetText("|cffff2000" .. SPELL_FAILED_AFFECTING_COMBAT);
+				return -- InSABT OnClick won't do anything
+			end
+			local startOrderButton = OrderView.OrderInfo.StartOrderButton
+			local createButton = OrderView.CreateButton
+			local completeOrderButton = OrderView.CompleteOrderButton
+			if startOrderButton:IsShown() then
+				pendingClickA, pendingClickB = startOrder, nil
+			elseif createButton:IsShown() then
+				if UnitCastingInfo("player") then
+					pendingClickA, pendingClickB = stopCasting, nil
+				else
+					pendingClickA, pendingClickB = craftOrderA, craftOrderB
+				end
+			elseif completeOrderButton:IsShown() then
+				pendingClickA, pendingClickB = completeOrder, nil
+			end
+			OrderMultiButton:SetAttribute("type", pendingClickA and "macro" or nil)
+			if pendingClickA then
+				PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+			end
+		end)
+		OrderMultiButton:SetScript("PostClick", function()
+			local sid, ok, esh
+			sid, pendingClickA, pendingClickB, pendingSoundA = pendingSoundA
+			if sid then
+				ok, esh = PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
+				for i=sid, math.min(ok and esh or sid, sid+10) do
+					StopSound(i)
+				end
+			end
+		end)
+	end
+	OrderMultiButton:SetAttribute("useOnKeyDown", false)
+	OrderMultiButton:SetAttribute("type", "macro")
+	OrderMultiButton:SetAttribute("macrotext", SLASH_STOPCASTING1 .. "\n" .. (SLASH_CLICK1 .. " " .. abName .. "\n"):rep(2))
+	OrderMultiButton:SetHeight(32)
+	OrderMultiButton:SetPoint("BOTTOM", 4, 50)
+	OrderMultiButton:SetText("Magic Button")
+	OrderMultiButton:SetNormalFontObject(GameFontNormalMed3)
+	OrderMultiButton:SetHighlightFontObject(GameFontHighlightMedium)
+	OrderMultiButton:SetDisabledFontObject(GameFontDisableMed3)
+	local conParent = CreateFrame("Frame", nil, OrderInfo.StartOrderButton:GetParent())
+	conParent:SetAllPoints()
+	OrderInfo.StartOrderButton:SetParent(conParent)
+	local function FixHighlightFont(b)
+		b:LockHighlight()
+		b:UnlockHighlight()
+	end
+	local function ValidateMultiButton()
+		local b1, b2, b3 = OrderInfo.StartOrderButton, OrderView.CreateButton, OrderView.CompleteOrderButton
+		local oi, onCraftStep = OrderView.order, b2:IsShown()
+		OrderMultiButton:SetEnabled((not b1:IsShown() or b1:IsEnabled())
+		                        and (not onCraftStep  or b2:IsEnabled())
+		                        and (not b3:IsShown() or b3:IsEnabled()))
+		FixHighlightFont(OrderMultiButton) -- Client bug: SetEnabled ignores highlight font
+		if onCraftStep then
+			ConcMirrorButton:SetChecked(ConcToggleButton:GetChecked())
+			ConcMirrorButton:SetEnabled(ConcToggleButton:IsEnabled())
+			ConcMirrorButton:SetShown(onCraftStep and (oi and oi.minQuality or 0) > 1 and not ConcToggleButton:AtMaxQuality())
+		else
+			ClearCastBarHold()
+		end
+	end
+	local function GetMultiButtonMirror()
+		return OrderInfo.StartOrderButton:IsShown() and OrderInfo.StartOrderButton
+		    or OrderView.CreateButton:IsShown() and OrderView.CreateButton
+		    or OrderView.CompleteOrderButton:IsShown() and OrderView.CompleteOrderButton
+		    or nil
+	end
+	OrderMultiButton:HookScript("OnShow", function()
+		conParent:Hide()
+		ValidateMultiButton()
+	end)
+	OrderMultiButton:HookScript("OnHide", function()
+		conParent:Show()
+		OrderMultiButton:Hide()
+		if GameTooltip:IsOwned(OrderMultiButton) then
+			GameTooltip:Hide()
+		end
+	end)
+	local MirrorOnEnter do
+		local mirroredOnEnterFor
+		local function MirrorOnLeave(self)
+			local onLeave = mirroredOnEnterFor and mirroredOnEnterFor:GetScript("OnLeave")
+			if onLeave then
+				securecall(onLeave, self)
+			end
+			mirroredOnEnterFor = nil
+			if not OrderMultiButton:IsMouseMotionFocus() and GameTooltip:IsOwned(OrderMultiButton) then
+				GameTooltip:Hide()
+			end
+		end
+		function MirrorOnEnter(self, ...)
+			local m = GetMultiButtonMirror()
+			local mOnEnter = m and m:GetScript("OnEnter")
+			if mirroredOnEnterFor and mirroredOnEnterFor ~= m then
+				MirrorOnLeave(self)
+			end
+			mirroredOnEnterFor = mOnEnter and m
+			if mOnEnter then
+				mOnEnter(self, ...)
+			end
+		end
+		OrderMultiButton:SetScript("OnEnter", MirrorOnEnter)
+		OrderMultiButton:SetScript("OnLeave", MirrorOnLeave)
+	end
+	hooksecurefunc(OrderView, "SetOrderState", function(self)
+		if self ~= OrderView then return end
+		if self.OrderInfo.StartOrderButton:IsShown() then
+			OrderMultiButton:SetText(PROFESSIONS_START_ORDER)
+		elseif self.CreateButton:IsShown() then
+			OrderMultiButton:SetText(self.CreateButton:GetText())
+		elseif self.CompleteOrderButton:IsShown() then
+			OrderMultiButton:SetText(PROFESSIONS_COMPLETE_ORDER)
+		end
+		ValidateMultiButton()
+		if OrderMultiButton:IsMouseMotionFocus() then
+			MirrorOnEnter(OrderMultiButton)
+		end
+	end)
+	hooksecurefunc(OrderView, "UpdateCreateButton", ValidateMultiButton)
+	hooksecurefunc(OrderView, "UpdateStartOrderButton", ValidateMultiButton)
+	hooksecurefunc(OrderView, "SetOrder", function(_, order)
+		local isNPCOrder = order.orderType == Enum.CraftingOrderType.Npc
+		OrderMultiButton:SetShown(isNPCOrder)
+	end)
 end
 
 local function pickOfferIfMatch(orderInfo, q, n)
