@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 380.2
+    local version = 381
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,7 +89,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年10月12日更新内容][380-2版]：|r
+        content:SetText([[|cff19CCF9[2025年10月13日更新内容][381版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
 2.大脚工匠(BFCraftsman)升级到r19
 3.装备升級提示(ItemUpgradeTip)升级到4.0.4
@@ -104,6 +104,10 @@
 12.地图全笔记(HandyNotes_MapNotes)升级到3.1.1
 13.多米诺动作条(Dominos)升级到11.2.3
 14.直观客人订单列表(PatronOffers)升级到1.3
+15.头像血条颜色(HealthBarColor)升级到3.5.9
+16.大米战利品查询(KeystoneLoot)升级到1.10.8
+17.稀有精英探测(RareScanner)升级到11.2.5.1
+18.进一步修复问题和优化
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

@@ -8,4 +8,5 @@ if LSM then
    LSM.MediaTable.font.Unifont = nil
    LSM.MediaTable.font.Dolphin = nil
    LSM.MediaTable.font["Accidental Presidency"] = nil
+   LSM.MediaTable.font["Cal Sans"] = nil
 end

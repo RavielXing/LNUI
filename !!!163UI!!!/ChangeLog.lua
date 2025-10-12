@@ -8,7 +8,7 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年10月12日更新内容][380-2版]：|r
+|cff19CCF9[2025年10月13日更新内容][381版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
 2.大脚工匠(BFCraftsman)升级到r19
 3.装备升級提示(ItemUpgradeTip)升级到4.0.4
@@ -23,8 +23,12 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 12.地图全笔记(HandyNotes_MapNotes)升级到3.1.1
 13.多米诺动作条(Dominos)升级到11.2.3
 14.直观客人订单列表(PatronOffers)升级到1.3
+15.头像血条颜色(HealthBarColor)升级到3.5.9
+16.大米战利品查询(KeystoneLoot)升级到1.10.8
+17.稀有精英探测(RareScanner)升级到11.2.5.1
+18.进一步修复问题和优化
 
-|cff19CCF9[2025年10月9日更新内容][379版]：|r
+|cff19CCF9[2025年10月9日更新内容][379、380版]：|r
 1.拍卖小助手(Auctionator)升级到298
 2.背包增强插件(Baganator)升级到763
 3.站位提醒(GTFO)升级到5.19.3

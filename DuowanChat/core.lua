@@ -949,12 +949,10 @@ if ShortChannel then
 	end
 end
 
--- 新增聊天文字大小清單
+-- 聊天窗字体大小新增四款
 if not isGlassEnabled then
-	table.insert(CHAT_FONT_HEIGHTS, 5, 20)
 	table.insert(CHAT_FONT_HEIGHTS, 6, 22)
-	table.insert(CHAT_FONT_HEIGHTS, 7, 24)
-	table.insert(CHAT_FONT_HEIGHTS, 8, 28)
-	table.insert(CHAT_FONT_HEIGHTS, 9, 32)
-	table.insert(CHAT_FONT_HEIGHTS, 10, 36)
+	table.insert(CHAT_FONT_HEIGHTS, 9, 30)
+	table.insert(CHAT_FONT_HEIGHTS, 10, 32)
+	table.insert(CHAT_FONT_HEIGHTS, 11, 34)
 end
