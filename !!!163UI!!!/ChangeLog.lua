@@ -8,6 +8,19 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月16日更新内容][382版]：|r
+1.老农小功能集(LNui)升级到20251015
+2.库文件(!!!Libs)升级到20251015
+3.大脚黑市/工匠主程序(AbstractFramework)升级到r15
+4.任务指南(BtWQuests)升级到2.57.0
+新增军团再临（30.17），地心之战（10.1），巨龙时代（12.9）
+5.团队框架(Cell)升级到266
+6.军团幻境助手(LegionRemixHelper)升级到1.6.0
+7.全职业天赋汇总(MurlokExport)升级到20251015.011600
+8.稀有精英探测(RareScanner)升级到11.2.5.2
+9.缓解卡动作条(TalentTreeTweaks)下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除TalentTreeTweaks文件夹）|r
+
 |cff19CCF9[2025年10月13日更新内容][381版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
 2.大脚工匠(BFCraftsman)升级到r19

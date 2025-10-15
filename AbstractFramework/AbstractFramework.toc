@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Author: enderneko
-## Version: r14
+## Version: r15
 ## SavedVariables: AFConfig
 ## X-Curse-Project-ID: 1131087
 ## X-Wago-ID: mKOv2E6x

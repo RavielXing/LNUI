@@ -4,8 +4,11 @@ local Private = select(2, ...)
 local locales = Private.Locales or {}
 Private.Locales = locales
 local L = {
+    -- UI/Components/Dropdown.lua
+    ["Components.Dropdown.SelectOption"] = "選擇一個選項",
+
     -- UI/Tabs/ArtifactTraitsTabUI.lua
-    ["Tabs.ArtifactTraitsTabUI.AutoActivateForSpec"] = "自動啟用專精",
+    ["Tabs.ArtifactTraitsTabUI.AutoActivateForSpec"] = "Auto-Activate for Spec",
     ["Tabs.ArtifactTraitsTabUI.NoArtifactEquipped"] = "未裝備神兵武器",
 
     -- UI/Tabs/CollectionTabUI.lua
@@ -19,6 +22,8 @@ local L = {
     ["Tabs.CollectionTabUI.FilterSources"] = "來源",
     ["Tabs.CollectionTabUI.FilterCheckAll"] = "全選",
     ["Tabs.CollectionTabUI.FilterUncheckAll"] = "全不選",
+    ["Tabs.CollectionTabUI.FilterRaidVariants"] = "Show Raid Variants",
+    ["Tabs.CollectionTabUI.FilterUnique"] = "Only Remix-Specific Items",
     ["Tabs.CollectionTabUI.Type"] = "類型",
     ["Tabs.CollectionTabUI.Source"] = "來源",
     ["Tabs.CollectionTabUI.SearchInstructions"] = "搜尋",
@@ -58,10 +63,24 @@ local L = {
     ["ScrappingUI.MinItemLevelDifference"] = "最低物品等級差",
     ["ScrappingUI.MinItemLevelDifferenceInstructions"] = "比已裝備物品低 x 級",
     ["ScrappingUI.AutoScrap"] = "自動拆解",
+    ["ScrappingUI.ScraperListTabTitle"] = "Scrapper List",
+    ["ScrappingUI.AdvancedSettingsTabTitle"] = "More Settings",
+    ["ScrappingUI.JewelryTraitsToKeep"] = "Jewelry Traits to Keep",
+    ["ScrappingUI.AdvancedJewelryFilter"] = "Advanced Jewelry Filter",
+    ["ScrappingUI.FilterCheckAll"] = "Check All",
+    ["ScrappingUI.FilterUncheckAll"] = "Uncheck All",
+    ["ScrappingUI.Neck"] = "Neck traits",
+    ["ScrappingUI.Trinket"] = "Trinket traits",
+    ["ScrappingUI.Finger"] = "Ring traits",
 
     -- Utils/ArtifactTraitUtils.lua
     ["ArtifactTraitUtils.NoItemEquipped"] = "未裝備物品。",
     ["ArtifactTraitUtils.UnknownTrait"] = "未知特長",
+    ["ArtifactTraitUtils.ColumnNature"] = "自然",
+    ["ArtifactTraitUtils.ColumnFel"] = "混沌",
+    ["ArtifactTraitUtils.ColumnArcane"] = "秘法",
+    ["ArtifactTraitUtils.ColumnStorm"] = "風暴",
+    ["ArtifactTraitUtils.ColumnHoly"] = "神聖",
     ["ArtifactTraitUtils.JewelryFormat"] = "|T%s:16|t %s（+%d）",
     ["ArtifactTraitUtils.MaxTriesReached"] = "購買節點時達到最大嘗試次數。",
     ["ArtifactTraitUtils.SettingsCategoryPrefix"] = "神兵武器特質",
@@ -89,12 +108,23 @@ Example: /LRH s]],
     ["CommandUtils.SettingsCommand"] = "settings",
     ["CommandUtils.SettingsCommandShort"] = "s",
 
+    -- Utils/EditModeUtils.lua
+    ["EditModeUtils.ShowAddonSystems"] = "Legion-Remix-Helper-Systems",
+    ["EditModeUtils.SystemLabel.ToastUI"] = "Toasts",
+    ["EditModeUtils.SystemTooltip.ToastUI"] = "Move the position of the toasts.",
+
     -- Utils/ItemOpenerUtils.lua
     ["ItemOpenerUtils.SettingsCategoryPrefix"] = "自動開啟物品",
     ["ItemOpenerUtils.SettingsCategoryTooltip"] = "自動開啟物品功能設定",
     ["ItemOpenerUtils.AutoItemOpen"] = "自動開啟物品",
     ["ItemOpenerUtils.AutoItemOpenTooltip"] = "在背包中找到特定物品時自動開啟。（此功能仍在開發中）",
     ["ItemOpenerUtils.AutoOpenItemEntryTooltip"] = "在背包中發現 %s 時自動開啟。",
+
+    -- Utils/MerchantUtils.lua
+    ["MerchantUtils.SettingsCategoryPrefix"] = "Merchant Settings",
+    ["MerchantUtils.SettingsCategoryTooltip"] = "Settings for the Merchant feature",
+    ["MerchantUtils.HideCollectedMerchantItems"] = "Hide Collected Merchant Items",
+    ["MerchantUtils.HideCollectedMerchantItemsTooltip"] = "Hides items in the merchant window that you already have in your collection.",
 
     -- Utils/QuestUtils.lua
     ["QuestUtils.SettingsCategoryPrefix"] = "自動任務",

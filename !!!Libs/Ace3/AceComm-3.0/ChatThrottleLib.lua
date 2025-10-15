@@ -1,3 +1,27 @@
+--
+-- ChatThrottleLib by Mikk
+--
+-- Manages AddOn chat output to keep player from getting kicked off.
+--
+-- ChatThrottleLib:SendChatMessage/:SendAddonMessage functions that accept
+-- a Priority ("BULK", "NORMAL", "ALERT") as well as prefix for SendChatMessage.
+--
+-- Priorities get an equal share of available bandwidth when fully loaded.
+-- Communication channels are separated on extension+chattype+destination and
+-- get round-robinned. (Destination only matters for whispers and channels,
+-- obviously)
+--
+-- Will install hooks for SendChatMessage and SendAddonMessage to measure
+-- bandwidth bypassing the library and use less bandwidth itself.
+--
+--
+-- Fully embeddable library. Just copy this file into your addon directory,
+-- add it to the .toc, and it's done.
+--
+-- Can run as a standalone addon also, but, really, just embed it! :-)
+--
+-- LICENSE: ChatThrottleLib is released into the Public Domain
+--
 
 local CTL_VERSION = 31
 
@@ -89,6 +113,9 @@ function Ring:Remove(obj)
 	end
 end
 
+-- Note that this is local because there's no upgrade logic for existing ring
+-- metatables, and this isn't present on rings created in versions older than
+-- v25.
 local function Ring_Link(self, other)  -- Move and append all contents of another ring to this ring
 	if not self.pos then
 		-- This ring is empty, so just transfer ownership.
@@ -102,6 +129,13 @@ local function Ring_Link(self, other)  -- Move and append all contents of anothe
 		other.pos = nil
 	end
 end
+
+
+
+-----------------------------------------------------------------------
+-- Recycling bin for pipes
+-- A pipe is a plain integer-indexed queue of messages
+-- Pipes normally live in Rings of pipes  (3 rings total, one per priority)
 
 ChatThrottleLib.PipeBin = nil -- pre-v19, drastically different
 local PipeBin = setmetatable({}, {__mode="k"})
@@ -432,6 +466,10 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		self.BlockedQueuesDelay = 0
 	end
 
+	-- See how many of our priorities have queued messages. This is split
+	-- into two counters because priorities that consist only of blocked
+	-- queues must keep our OnUpdate alive, but shouldn't count toward
+	-- bandwidth distribution.
 	local nSendablePrios = 0
 	local nBlockedPrios = 0
 
@@ -463,6 +501,7 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		return
 	end
 
+	-- There's stuff queued. Hand out available bandwidth to priorities as needed and despool their queues
 	local avail = self.avail / nSendablePrios
 	self.avail = 0
 
@@ -473,6 +512,12 @@ function ChatThrottleLib.OnUpdate(this,delay)
 		end
 	end
 end
+
+
+
+
+-----------------------------------------------------------------------
+-- Spooling logic
 
 function ChatThrottleLib:Enqueue(prioname, pipename, msg)
 	local Prio = self.Prio[prioname]
@@ -506,6 +551,7 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 
 	nSize = nSize + self.MSG_OVERHEAD
 
+	-- Check if there's room in the global available bandwidth gauge to send directly
 	if not self.bQueueing and nSize < self:UpdateAvail() then
 		local sendResult = PerformSend(_G.C_ChatInfo.SendChatMessage or _G.SendChatMessage, text, chattype, language, destination)
 
@@ -544,6 +590,7 @@ end
 local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 	local nSize = #text + self.MSG_OVERHEAD
 
+	-- Check if there's room in the global available bandwidth gauge to send directly
 	if not self.bQueueing and nSize < self:UpdateAvail() then
 		local sendResult = PerformSend(sendFunction, prefix, text, chattype, target)
 
@@ -563,6 +610,7 @@ local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, 
 		end
 	end
 
+	-- Message needs to be queued
 	local msg = NewMsg()
 	msg.f = sendFunction
 	msg[1] = prefix
@@ -611,6 +659,14 @@ local function BNSendGameDataReordered(prefix, text, _, gameAccountID)
 end
 
 function ChatThrottleLib:BNSendGameData(prio, prefix, text, chattype, gameAccountID, queueName, callbackFn, callbackArg)
+	-- Note that this API is intentionally limited to 255 bytes of data
+	-- for reasons of traffic fairness, which is less than the 4078 bytes
+	-- BNSendGameData natively supports. Additionally, a chat type is required
+	-- but must always be set to 'WHISPER' to match what is exposed by the
+	-- receipt event.
+	--
+	-- If splitting messages, callers must also be aware that message
+	-- delivery over BNSendGameData is unordered.
 
 	if not self or not prio or not prefix or not text or not gameAccountID or not chattype or not self.Prio[prio] then
 		error('Usage: ChatThrottleLib:BNSendGameData("{BULK||NORMAL||ALERT}", "prefix", "text", "chattype", gameAccountID)', 2)
@@ -626,7 +682,20 @@ function ChatThrottleLib:BNSendGameData(prio, prefix, text, chattype, gameAccoun
 	SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, gameAccountID, queueName, callbackFn, callbackArg)
 end
 
+
+-----------------------------------------------------------------------
+-- Get the ball rolling!
+
 ChatThrottleLib:Init()
 
+--[[ WoWBench debugging snippet
+if(WOWB_VER) then
+	local function SayTimer()
+		print("SAY: "..GetTime().." "..arg1)
+	end
+	ChatThrottleLib.Frame:SetScript("OnEvent", SayTimer)
+	ChatThrottleLib.Frame:RegisterEvent("CHAT_MSG_SAY")
+end
+]]
 
 

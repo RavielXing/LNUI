@@ -4,6 +4,9 @@ local Private = select(2, ...)
 local locales = Private.Locales or {}
 Private.Locales = locales
 local L = {
+    -- UI/Components/Dropdown.lua
+    ["Components.Dropdown.SelectOption"] = "选择一个选项",
+
     -- UI/Tabs/ArtifactTraitsTabUI.lua
     ["Tabs.ArtifactTraitsTabUI.AutoActivateForSpec"] = "自动激活专精",
     ["Tabs.ArtifactTraitsTabUI.NoArtifactEquipped"] = "未装备神器",
@@ -19,6 +22,8 @@ local L = {
     ["Tabs.CollectionTabUI.FilterSources"] = "来源",
     ["Tabs.CollectionTabUI.FilterCheckAll"] = "全选",
     ["Tabs.CollectionTabUI.FilterUncheckAll"] = "全不选",
+    ["Tabs.CollectionTabUI.FilterRaidVariants"] = "显示团队副本的配色",
+    ["Tabs.CollectionTabUI.FilterUnique"] = "仅限幻境新生的专属物品",
     ["Tabs.CollectionTabUI.Type"] = "类型",
     ["Tabs.CollectionTabUI.Source"] = "来源",
     ["Tabs.CollectionTabUI.SearchInstructions"] = "搜索",
@@ -39,9 +44,9 @@ local L = {
     ["QuickActionBarUI.SettingsTitleInput"] = "动作栏名称",
     ["QuickActionBarUI.SettingsIconLabel"] = "图标：",
     ["QuickActionBarUI.SettingsIconInput"] = "图标ID或路径",
-    ["QuickActionBarUI.SettingsIDLabel"] = "动作ID：",
+    ["QuickActionBarUI.SettingsIDLabel"] = "ID：",
     ["QuickActionBarUI.SettingsIDInput"] = "物品/法术名称或ID",
-    ["QuickActionBarUI.SettingsTypeLabel"] = "动作类型：",
+    ["QuickActionBarUI.SettingsTypeLabel"] = "类型：",
     ["QuickActionBarUI.SettingsTypeInputSpell"] = "法术",
     ["QuickActionBarUI.SettingsTypeInputItem"] = "物品",
     ["QuickActionBarUI.SettingsCheckUsableLabel"] = "仅在可用时显示：",
@@ -58,10 +63,24 @@ local L = {
     ["ScrappingUI.MinItemLevelDifference"] = "最低物品等级",
     ["ScrappingUI.MinItemLevelDifferenceInstructions"] = "比装备低 x 级",
     ["ScrappingUI.AutoScrap"] = "自动拆解",
+    ["ScrappingUI.ScraperListTabTitle"] = "拆解列表",
+    ["ScrappingUI.AdvancedSettingsTabTitle"] = "更多设置",
+    ["ScrappingUI.JewelryTraitsToKeep"] = "需保留的物品及特质",
+    ["ScrappingUI.AdvancedJewelryFilter"] = "高级物品及特质",
+    ["ScrappingUI.FilterCheckAll"] = "全选",
+    ["ScrappingUI.FilterUncheckAll"] = "全不选",
+    ["ScrappingUI.Neck"] = "项链及特质",
+    ["ScrappingUI.Trinket"] = "饰品及特质",
+    ["ScrappingUI.Finger"] = "戒指及特质",
 
     -- Utils/ArtifactTraitUtils.lua
     ["ArtifactTraitUtils.NoItemEquipped"] = "未装备物品。",
     ["ArtifactTraitUtils.UnknownTrait"] = "未知专长",
+    ["ArtifactTraitUtils.ColumnNature"] = "自然",
+    ["ArtifactTraitUtils.ColumnFel"] = "混乱",
+    ["ArtifactTraitUtils.ColumnArcane"] = "奥术",
+    ["ArtifactTraitUtils.ColumnStorm"] = "风暴",
+    ["ArtifactTraitUtils.ColumnHoly"] = "神圣",
     ["ArtifactTraitUtils.JewelryFormat"] = "|T%s:16|t %s （+%d）",
     ["ArtifactTraitUtils.MaxTriesReached"] = "购买节点时达到最大尝试次数。",
     ["ArtifactTraitUtils.SettingsCategoryPrefix"] = "神器特质",
@@ -82,12 +101,17 @@ local L = {
 用法：/LRH 和 /LegionRH <子命令>
 子命令：
     collections (c) - 打开战团藏品。
-    settings (s) - 打开设置菜单。
+    settings (s) - 打开设置界面。
 例如：/LRH s]],
     ["CommandUtils.CollectionsCommand"] = "collections",
     ["CommandUtils.CollectionsCommandShort"] = "c",
     ["CommandUtils.SettingsCommand"] = "settings",
     ["CommandUtils.SettingsCommandShort"] = "s",
+
+    -- Utils/EditModeUtils.lua
+    ["EditModeUtils.ShowAddonSystems"] = "军团幻境-助手系统",
+    ["EditModeUtils.SystemLabel.ToastUI"] = "提示信息",
+    ["EditModeUtils.SystemTooltip.ToastUI"] = "移动提示信息位置。",
 
     -- Utils/ItemOpenerUtils.lua
     ["ItemOpenerUtils.SettingsCategoryPrefix"] = "自动开启物品",
@@ -95,6 +119,12 @@ local L = {
     ["ItemOpenerUtils.AutoItemOpen"] = "自动开启物品",
     ["ItemOpenerUtils.AutoItemOpenTooltip"] = "获得特定物品时自动开启背包中的物品。（此功能仍在开发中）",
     ["ItemOpenerUtils.AutoOpenItemEntryTooltip"] = "在背包中发现%s时自动开启。",
+
+    -- Utils/MerchantUtils.lua
+    ["MerchantUtils.SettingsCategoryPrefix"] = "商人设置",
+    ["MerchantUtils.SettingsCategoryTooltip"] = "商人功能的设置",
+    ["MerchantUtils.HideCollectedMerchantItems"] = "隐藏已收藏的物品",
+    ["MerchantUtils.HideCollectedMerchantItemsTooltip"] = "在商人窗口中隐藏你已收藏的物品。",
 
     -- Utils/QuestUtils.lua
     ["QuestUtils.SettingsCategoryPrefix"] = "自动任务",

@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
-## Version: 10.0
+## Version: 10.1
 ## Notes: The War Within quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsTheWarWithinPrologue

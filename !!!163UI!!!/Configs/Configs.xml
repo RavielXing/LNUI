@@ -76,7 +76,6 @@
     <Include file="..\..\Krowi_ExtendedVendorUI\CfgKrowi_ExtendedVendorUI.lua"/>
     <Include file="..\..\TeleportMenu\CfgTeleportMenu.lua"/>
     <Include file="..\..\CaerdonWardrobe\CfgCaerdonWardrobe.lua"/>
-    <Include file="..\..\TalentTreeTweaks\CfgTalentTreeTweaks.lua"/>
     <Include file="..\..\MountsJournal\CfgMountsJournal.lua"/>
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
     <Include file="..\..\CooldownDone\CfgCooldownDone.lua"/>

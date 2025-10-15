@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 381
+    local version = 382
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,25 +89,18 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年10月13日更新内容][381版]：|r
-1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
-2.大脚工匠(BFCraftsman)升级到r19
-3.装备升級提示(ItemUpgradeTip)升级到4.0.4
-4.老农小功能集(LNui)升级到20251010
-5.团队框架(Cell)升级到265
-6.全职业天赋汇总(MurlokExport)升级到20251012.011739
-7.便捷小工具插件(Plumber)升级到1.7.6-C
-8.WA(WeakAuras)升级到5.20.5
-9.聊天过滤器(WindChatFilter)升级到1.6.6
-10.军团幻境助手(LegionRemixHelper)升级到1.4.0
-11.伤害统计(Details)升级到20251010.13801.166
-12.地图全笔记(HandyNotes_MapNotes)升级到3.1.1
-13.多米诺动作条(Dominos)升级到11.2.3
-14.直观客人订单列表(PatronOffers)升级到1.3
-15.头像血条颜色(HealthBarColor)升级到3.5.9
-16.大米战利品查询(KeystoneLoot)升级到1.10.8
-17.稀有精英探测(RareScanner)升级到11.2.5.1
-18.进一步修复问题和优化
+        content:SetText([[|cff19CCF9[2025年10月16日更新内容][382版]：|r
+1.老农小功能集(LNui)升级到20251015
+2.库文件(!!!Libs)升级到20251015
+3.大脚黑市/工匠主程序(AbstractFramework)升级到r15
+4.任务指南(BtWQuests)升级到2.57.0
+新增军团再临（30.17），地心之战（10.1），巨龙时代（12.9）
+5.团队框架(Cell)升级到266
+6.军团幻境助手(LegionRemixHelper)升级到1.6.0
+7.全职业天赋汇总(MurlokExport)升级到20251015.011600
+8.稀有精英探测(RareScanner)升级到11.2.5.2
+9.缓解卡动作条(TalentTreeTweaks)下架
+|cffFF1A1A（Interface\AddOns文件夹下，请删除TalentTreeTweaks文件夹）|r
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

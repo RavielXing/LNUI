@@ -68,9 +68,7 @@ end
 ---@return boolean isEternusNPC
 function questUtils:IsEternusNPC()
     local guid = UnitGUID("npc")
-    if not guid then
-        return false
-    end
+    if not guid then return false end
     local npcID = select(6, strsplit("-", guid))
     return npcID and tonumber(npcID) == const.QUESTS.ETERNUS_NPC_ID
 end

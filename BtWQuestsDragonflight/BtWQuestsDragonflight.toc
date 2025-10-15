@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
-## Version: v12.8
+## Version: v12.9
 ## Notes: Dragonflight quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsDragonflightPrologue

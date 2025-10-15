@@ -245,6 +245,14 @@ function artifactTraitUtils:GetSpellIDFromNodeID(nodeID, configID)
     return self:GetSpellIDFromEntryID(nodeInfo.entryIDs[1], configID)
 end
 
+---@param itemID number
+---@return number?
+function artifactTraitUtils:GetJewelrySpellID(itemID)
+    local entryID = self:GetEntryIDFromItemID(itemID)
+    if not entryID then return end
+    return self:GetSpellIDFromEntryID(entryID)
+end
+
 ---@param itemLocation ItemLocation
 ---@return string tooltip
 function artifactTraitUtils:GetJewelryTooltip(itemLocation)
@@ -315,7 +323,7 @@ end
 function artifactTraitUtils:GetRowNames()
     local rowNames = {}
     for _, row in pairs(const.REMIX_ARTIFACT_TRAITS.ROWS) do
-        rowNames[row.ID] = row.NAME
+        rowNames[row.ID] = self.L[row.NAME_KEY] or row.NAME_KEY
     end
     return rowNames
 end

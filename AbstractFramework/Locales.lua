@@ -2,10 +2,10 @@
 local AF = _G.AbstractFramework
 
 AF.L = setmetatable({
+    ["AF_VERSION_REQUIRED"] = "AbstractFramework Version Mismatch\n%s requires: %s or higher\nCurrent: %s",
+
     ["Blizzard"] = string.gsub(_G.SLASH_TEXTTOSPEECH_BLIZZARD, "^%l", strupper),
-
     ["Shift Click"] = _G.WARDROBE_SHORTCUTS_TUTORIAL_2:match("%[(.+)%]"),
-
     ["WIP"] = "Work In Progress",
 
     ["TANK"] = _G["TANK"],
@@ -85,6 +85,8 @@ if L.DAMAGER == "Damage" then
 end
 
 if LOCALE_zhCN then
+    L["AF_VERSION_REQUIRED"] = "AbstractFramework 版本不匹配\n%s 需要：%s 及以上\n当前：%s"
+
     L["%d days"] = "%d天"
     L["%d hours"] = "%d小时"
     L["%d minutes"] = "%d分钟"
@@ -124,6 +126,15 @@ if LOCALE_zhCN then
 
     L["Sort Method"] = "排序方式"
     L["Sort Direction"] = "排序方向"
+
+    L["Time"] = "时间"
+    L["Index"] = "索引"
+
+    L["Before"] = "前"
+    L["After"] = "后"
+
+    L["Ascending"] = "升序"
+    L["Descending"] = "降序"
 
     L["Left to Right"] = "从左到右"
     L["Right to Left"] = "从右到左"
@@ -233,6 +244,8 @@ if LOCALE_zhCN then
     L["Relative To"] = "相对于"
     L["Width"] = "宽度"
     L["Height"] = "高度"
+    L["Margin"] = "外边距"
+    L["Padding"] = "内边距"
     L["Scale"] = "缩放"
     L["Alpha"] = "透明度"
     L["Outline"] = "轮廓"
