@@ -31,7 +31,7 @@ Options
 ------------------------------------------------------------------------------]]
 local _TEST=nil;
 local options = {
-	name = "True Stat Values",
+	name = "TSV数值统计",
 	handler = tsv,
 	childGroups = "tab",
 	type = "group",
@@ -42,14 +42,14 @@ local options = {
 			order = 1,
 			args = {
 				headerSettings = {
-					name = "True Stat Value 设置",
+					name = "TSV设置",
 					desc = "",
 					type = "header",
 					order = 1
 				},
 				showStatTooltips = {
 					name = "属性提示",
-					desc = "启用后，鼠标放在角色面板属性数值上显示详细数值信息。",
+					desc = "启用后，鼠标提示在角色界面属性上显示详细数值信息。",
 					type = "toggle",
 					order = 3,
 					width = "full",
@@ -58,7 +58,7 @@ local options = {
 				},
 				showItemTooltips = {
 					name = "装备提示",
-					desc = "选中后，将在装备鼠标提示中显示真实数值信息。[饰品]",
+					desc = "选中后，鼠标提示在部分装备中显示详细数值信息。[饰品]",
 					type = "toggle",
 					order = 5,
 					width = "full",
@@ -71,7 +71,7 @@ local options = {
 					order = 7,
 					get = function(info) return tsv.db.global.fontColor.r,tsv.db.global.fontColor.g,tsv.db.global.fontColor.b,tsv.db.global.fontColor.a end,
 					set = function(info,r,g,b,a) 
-						tsv.db.global.fontColor = Color(r,g,b,a);
+						tsv.db.global.fontColor = Color(r,g,b,a); --ignore alpha?
 					end
 				},
 			}

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 382
+    local version = 383
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,18 +89,17 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年10月16日更新内容][382版]：|r
-1.老农小功能集(LNui)升级到20251015
-2.库文件(!!!Libs)升级到20251015
-3.大脚黑市/工匠主程序(AbstractFramework)升级到r15
-4.任务指南(BtWQuests)升级到2.57.0
-新增军团再临（30.17），地心之战（10.1），巨龙时代（12.9）
-5.团队框架(Cell)升级到266
-6.军团幻境助手(LegionRemixHelper)升级到1.6.0
-7.全职业天赋汇总(MurlokExport)升级到20251015.011600
-8.稀有精英探测(RareScanner)升级到11.2.5.2
-9.缓解卡动作条(TalentTreeTweaks)下架
-|cffFF1A1A（Interface\AddOns文件夹下，请删除TalentTreeTweaks文件夹）|r
+        content:SetText([[|cff19CCF9[2025年10月17日更新内容][383版]：|r
+1.背包增强插件(Baganator)升级到764
+2.团队报警(DBM-Core)升级到12.0.1
+3.大米战利品查询(KeystoneLoot)升级到1.10.9
+4.军团幻境助手(LegionRemixHelper)升级到1.6.2，|cff1EFF00能保存插件设置了|r
+5.坐骑收集增强(MountsJournal)升级到11.2.12
+6.全职业天赋汇总(MurlokExport)升级到20251016.011537
+7.便捷小工具插件(Plumber)升级到1.7.6-E
+8.背包物品同步(Syndicator)升级到244
+9.属性溢出提示(TrueStatValues)升级到1.4.7
+10.地图全笔记(HandyNotes_MapNotes)升级到3.1.2
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

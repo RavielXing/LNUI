@@ -8,6 +8,18 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月17日更新内容][383版]：|r
+1.背包增强插件(Baganator)升级到764
+2.团队报警(DBM-Core)升级到12.0.1
+3.大米战利品查询(KeystoneLoot)升级到1.10.9
+4.军团幻境助手(LegionRemixHelper)升级到1.6.2，|cff1EFF00能保存插件设置了|r
+5.坐骑收集增强(MountsJournal)升级到11.2.12
+6.全职业天赋汇总(MurlokExport)升级到20251016.011537
+7.便捷小工具插件(Plumber)升级到1.7.6-E
+8.背包物品同步(Syndicator)升级到244
+9.属性溢出提示(TrueStatValues)升级到1.4.7
+10.地图全笔记(HandyNotes_MapNotes)升级到3.1.2
+
 |cff19CCF9[2025年10月16日更新内容][382版]：|r
 1.老农小功能集(LNui)升级到20251015
 2.库文件(!!!Libs)升级到20251015
@@ -19,7 +31,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 7.全职业天赋汇总(MurlokExport)升级到20251015.011600
 8.稀有精英探测(RareScanner)升级到11.2.5.2
 9.缓解卡动作条(TalentTreeTweaks)下架
-|cffFF1A1A（Interface\AddOns文件夹下，请删除TalentTreeTweaks文件夹）|r
+（Interface\AddOns文件夹下，请删除TalentTreeTweaks文件夹）
 
 |cff19CCF9[2025年10月13日更新内容][381版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.4.12-2
@@ -139,7 +151,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 10.团队框架(Cell)升级到262
 11.稀有精英探测(RareScanner)升级到11.2.0.12
 12.坐骑收集增强(MountJournalEnhanced)下架，使用(MountsJournal)
-|cffFF1A1A（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）|r
+（Interface\AddOns文件夹下，请删除MountJournalEnhanced文件夹）
 13.修复副本卡顿的问题
 14.集合石(MeetingStone)升级到20250823_经典UI版
 15.地图全笔记(HandyNotes_MapNotes)升级到3.0.8

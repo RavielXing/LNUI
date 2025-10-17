@@ -50,12 +50,12 @@ function lib:CreateAddon(name, db, defaultDB, loc, defaultLoc, ignoreError, char
     if self.RegisteredAddons[name] and not ignoreError then
         error("This addon name is already taken!", 2)
     end
-    ---@class RasuAddonBase : RasuBaseMixin
+    ---@class RasuAddonBase : RasuBaseMixin，lnui
     local addon = CreateFromMixins(AddonBase)
     self.RegisteredAddons[name] = addon
     addon.Version = C_AddOns.GetAddOnMetadata(name, "Version") or "1.0.0"
     addon.Name = name
-    addon.DisplayName = C_AddOns.GetAddOnMetadata(name, "Title") or name
+    addon.DisplayName = C_AddOns.GetAddOnMetadata(name, "LegionRemixHelper") or name
     addon.Database = db
     addon.DefaultDatabase = defaultDB
     addon.CharDatabase = charDB

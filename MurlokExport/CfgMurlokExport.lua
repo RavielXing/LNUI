@@ -1,6 +1,7 @@
 U1RegisterAddon("MurlokExport", {
     title = LOCALE_zhCN and "全职业天赋汇总" or "全職業天賦匯總",
     defaultEnable = 0,
+    load = "NORMAL",
     tags = { TAG_MANAGEMENT, TAG_GOOD },
     icon = [[Interface/AddOns/MurlokExport/Artwork/MurlokExport]],
     minimap = "LibDBIcon10_MurlokExport",

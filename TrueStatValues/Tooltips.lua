@@ -142,7 +142,7 @@ function addon.tsv:AddTrueStatValuesTooltip(tooltip, statId)
     local pctLabel = (statInfo.bracketPenalty > 0) and ("-" .. tostring(statInfo.bracketPenalty * 100) .. "%") or ("0%")
     local barLabel =
         tostring(statInfo.bracketRating) ..
-        "/" .. tostring(statInfo.bracketMaxRating) .. " [".."当前：".. pctLabel .. " 递减]"
+        "/" .. tostring(statInfo.bracketMaxRating) .. " [当前" .. pctLabel .. " 递减]"
     local r, g, b = addon.tsv.db.global.fontColor.r, addon.tsv.db.global.fontColor.g, addon.tsv.db.global.fontColor.b
 
     -- barLabel = "|cff0000ff"..barLabel.."|r";
