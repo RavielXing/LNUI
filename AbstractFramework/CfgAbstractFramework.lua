@@ -31,6 +31,7 @@ U1RegisterAddon("BFCraftsman", {
     minimap = "LibDBIcon10_BFCraftsman",
     title = LOCALE_zhCN and "勾选启用-大脚工匠" or "勾選啓用-大脚工匠",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     desc = LOCALE_zhCN and "大脚工匠。" or "大脚工匠。",
 })
 
@@ -39,5 +40,6 @@ U1RegisterAddon("BFBlackMarket", {
     minimap = "LibDBIcon10_BFBlackMarket",
     title = LOCALE_zhCN and "勾选启用-大脚黑市" or "勾選啓用-大脚黑市",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     desc = LOCALE_zhCN and "大脚黑市。" or "大脚黑市。",
 })

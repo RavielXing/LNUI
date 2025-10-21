@@ -103,6 +103,7 @@ U1RegisterAddon("HandyNotes_TheWarWithin", {
 U1RegisterAddon("HandyNotes_Dragonflight", {
     title = "10-巨龙时代",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "在10.0新地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -111,6 +112,7 @@ U1RegisterAddon("HandyNotes_Dragonflight", {
 U1RegisterAddon("HandyNotes_Shadowlands", {
     title = "09-暗影国度",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "在9.0新地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -119,6 +121,7 @@ U1RegisterAddon("HandyNotes_Shadowlands", {
 U1RegisterAddon("HandyNotes_BattleForAzeroth", {
     title = "08-争霸艾泽拉斯",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "争霸艾泽拉斯宝箱",
     modifier = "Vincero@NGA汉化",
@@ -127,6 +130,7 @@ U1RegisterAddon("HandyNotes_BattleForAzeroth", {
 U1RegisterAddon("HandyNotes_Legion", {
     title = "07-军团再临",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "在军团再临地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -135,6 +139,7 @@ U1RegisterAddon("HandyNotes_Legion", {
 U1RegisterAddon("HandyNotes_WarlordsOfDraenor", {
     title = "06-德拉诺之王",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "在德拉诺之王地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -143,6 +148,7 @@ U1RegisterAddon("HandyNotes_WarlordsOfDraenor", {
 U1RegisterAddon("HandyNotes_MistsOfPandaria", {
     title = "05-熊猫人之谜",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "在潘达利亚地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
@@ -151,6 +157,7 @@ U1RegisterAddon("HandyNotes_MistsOfPandaria", {
 U1RegisterAddon("HandyNotes_Cataclysm", {
     title = "04-大地的裂变",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "大灾变宝箱",
     modifier = "Vincero@NGA汉化",
@@ -159,6 +166,7 @@ U1RegisterAddon("HandyNotes_Cataclysm", {
 U1RegisterAddon("HandyNotes_WrathOfTheLichKing", {
     title = "03-巫妖王之怒",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "巫妖王之怒宝箱",
     modifier = "Vincero@NGA汉化",
@@ -167,6 +175,7 @@ U1RegisterAddon("HandyNotes_WrathOfTheLichKing", {
 U1RegisterAddon("HandyNotes_TheBurningCrusade", {
     title = "02-燃烧的远征",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "燃烧的远征宝箱",
     modifier = "Vincero@NGA汉化",
@@ -175,6 +184,7 @@ U1RegisterAddon("HandyNotes_TheBurningCrusade", {
 U1RegisterAddon("HandyNotes_WorldOfWarcraft", {
     title = "01-经典旧世",
     defaultEnable = 0,
+    ignoreLoadAll = 1,
     load = "LATER",
     desc = "旧世界宝箱",
     modifier = "Vincero@NGA汉化",

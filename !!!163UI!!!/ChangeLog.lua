@@ -8,6 +8,17 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月21日更新内容][384版]：|r
+1.背包增强插件(Baganator)升级到765
+2.地图全笔记(HandyNotes_MapNotes)升级到3.1.3
+3.地图标记(HandyNotes)各模块升级到126
+4.全职业天赋汇总(MurlokExport)升级到20251020.012116
+5.稀有精英探测(RareScanner)升级到11.2.5.3
+6.SUF头像增强(ShadowedUnitFrames)升级到4.4.13
+7.军团幻境助手(LegionRemixHelper)升级到2.0.0-beta-1
+8.鼠标提示增强(TipTac)升级到25.10.19
+9.进一步优化插件加载
+
 |cff19CCF9[2025年10月17日更新内容][383版]：|r
 1.背包增强插件(Baganator)升级到764
 2.团队报警(DBM-Core)升级到12.0.1

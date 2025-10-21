@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
-## Version: v4.4.12-2-g9e7a5c2
+## Version: v4.4.13
 ## SavedVariables: ShadowedUFDB
 ## X-Website: https://www.wowace.com/addons/shadowed-unit-frames/
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, LibDualSpec-1.0, LibSpellRange-1.0, UTF8, Clique
