@@ -1385,6 +1385,7 @@ function journal:init()
 
 	-- ON ALERT CLICK
 	hooksecurefunc("MountJournal_SelectByMountID", function(mountID)
+		util.openJournalTab(3)
 		self:setSelectedMount(mountID)
 	end)
 
@@ -1628,6 +1629,8 @@ end
 
 
 function journal:COMPANION_UPDATE(companionType)
+	--fprint("COMPANION_UPDATE", companionType, issecretvalue(companionType))
+	--C_Timer.After(0, function() fprint(companionType, IsMounted()) end)
 	if companionType == "MOUNT" and InCombatLockdown() then
 		self:updateMounted(not not util.getUnitMount("player"))
 	end
@@ -2084,6 +2087,7 @@ function journal:gridModelSceneInit(btn, data, force)
 	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = self:getMountInfo(mountID)
 	btn.spellID = spellID
 	btn.mountID = mountID
+	--fprint(issecretvalue(spellID), issecretvalue(active), issecretvalue(isUsable))
 
 	local needsFanfare, qualityColor
 	if type(mountID) == "number" then
@@ -2765,10 +2769,19 @@ function journal:updateMountDisplay(forceSceneChange, creatureID)
 				info.rarityValue:Hide()
 			end
 
+			local lang = mounts.config.wowheadLinkLang
+			local link = "wowhead.com"..(lang == "en" and "" or "/"..lang)
+			if isMount then
+				link = link.."/mount/"..self.selectedMountID
+			elseif self.selectedMountID.itemID then
+				link = link.."/item="..self.selectedMountID.itemID
+			else
+				link = link.."/spell="..self.selectedSpellID
+			end
+
 			info.link:SetShown(mounts.config.showWowheadLink)
 			info.linkLang:SetShown(mounts.config.showWowheadLink)
-			local lang = mounts.config.wowheadLinkLang
-			info.link:SetText("wowhead.com"..(lang == "en" and "" or "/"..lang).."/spell="..spellID)
+			info.link:SetText(link)
 			info.name:SetText(creatureName)
 			info.source:SetText(sourceText)
 			info.lore:SetText(descriptionText)

@@ -1,5 +1,5 @@
 local _, ns = ...
-local L = ns.L
+local L, util = ns.L, ns.util
 local strcmputf8i, concat = strcmputf8i, table.concat
 local conds = {}
 ns.conditions = conds
@@ -342,7 +342,7 @@ function conds.holiday:getValueList(value, cb, dd, notReset)
 			iconInfo = e.iconInfo,
 			text = e.isActive and ("%s (|cff00cc00%s|r)"):format(e.name, SPEC_ACTIVE) or e.name,
 			rightText = ("|cff80b5fd%s - %s|r"):format(startDate, endDate),
-			rightFont = ns.util.codeFont,
+			rightFont = util.codeFont,
 			arg1 = e.name,
 			arg2 = e.description,
 			value = e.eventID,
@@ -527,7 +527,9 @@ end
 -- rspell READY SPELL
 conds.rspell = {}
 conds.rspell.text = L["Spell is ready"]
+conds.rspell.combatLock = util.isMidnight
 conds.rspell.isNumeric = true
+conds.rspell.secretCond = "notSCooldowns and "
 
 function conds.rspell:getValueDescription()
 	return "SpellID (61304 for GCD)"
@@ -560,7 +562,9 @@ end
 -- hbuff HAS BUFF
 conds.hbuff = {}
 conds.hbuff.text = L["The player has a buff"]
+conds.hbuff.combatLock = util.isMidnight
 conds.hbuff.isNumeric = true
+conds.hbuff.secretCond = "notSAuras and "
 
 conds.hbuff.getValueDescription = conds.kspell.getValueDescription
 
@@ -575,7 +579,9 @@ end
 -- hdebuff HAS DEBUFF
 conds.hdebuff = {}
 conds.hdebuff.text = L["The player has a debuff"]
+conds.hdebuff.combatLock = util.isMidnight
 conds.hdebuff.isNumeric = true
+conds.hdebuff.secretCond = conds.hbuff.secretCond
 
 conds.hdebuff.getValueDescription = conds.kspell.getValueDescription
 
@@ -767,7 +773,7 @@ function conds.map:getValueText(value)
 	if value == ns.mounts.defMountsListID then
 		return WORLD
 	else
-		local mapInfo = ns.util.getMapFullNameInfo(value)
+		local mapInfo = util.getMapFullNameInfo(value)
 		if mapInfo then return mapInfo.name end
 	end
 end
@@ -1100,7 +1106,7 @@ function conds.tl:getValueList(value, func)
 			list[#list + 1] = {
 				text = ("%s - %s"):format(configInfo.name, specName),
 				rightText = ("|cff808080ID:%d|r"):format(configID),
-				rightFont = ns.util.codeFont,
+				rightFont = util.codeFont,
 				value = v,
 				func = func,
 				checked = v == value,
@@ -1190,7 +1196,7 @@ function conds.mtrack:getValueList(value, func)
 				text = trackingInfo.name,
 				icon = TRACKING_SPELL_OVERRIDE_ATLAS[trackingInfo.spellID] or trackingInfo.texture,
 				rightText = ("|cff808080%s|r"):format(v),
-				rightFont = ns.util.codeFont,
+				rightFont = util.codeFont,
 				value = v,
 				func = func,
 				checked = v == value,
@@ -1301,7 +1307,7 @@ function conds.equips:getValueList(value, func)
 		list[i] = {
 			text = name,
 			rightText = ("|cff808080ID:%d|r"):format(setID),
-			rightFont = ns.util.codeFont,
+			rightFont = util.codeFont,
 			icon = iconFileID,
 			value = v,
 			func = func,
@@ -1700,7 +1706,7 @@ function conds.title:getValueList(value, func)
 			list[#list + 1] = {
 				text = IsTitleKnown(i) and ("%s (|cff00cc00%s|r)"):format(name, GARRISON_MISSION_ADDED_TOAST2) or name,
 				rightText = ("|cff808080%d|r"):format(i),
-				rightFont = ns.util.codeFont,
+				rightFont = util.codeFont,
 				value = i,
 				func = func,
 				checked = i == value,
@@ -1724,20 +1730,30 @@ end
 ---------------------------------------------------
 -- METHODS
 function conds:getMenuList(value, func)
+	local combatStar = " (|cffff4444*|r)"
+	local combatText = NIGHT_FAE_BLUE_COLOR:WrapTextInColorCode(combatStar:sub(2).." "..L["Doesn't work in combat"])
 	local list = {}
+
+	local OnTooltipShow = function(btn, tooltip, v)
+		GameTooltip_SetTitle(tooltip, v.text)
+		if v.description then tooltip:AddLine(v.description, nil, nil, nil, true) end
+		if v.combatLock then
+			if v.description then tooltip:AddLine(" ") end
+			tooltip:AddLine(combatText, nil, nil, nil, true)
+		end
+	end
+
 	for k, v in next, self do
 		if type(v) == "table" then
 			list[#list + 1] = {
-				text = v.text,
+				text = v.combatLock and v.text..combatStar or v.text,
 				value = k,
+				arg1 = v,
 				func = func,
 				checked = k == value,
 			}
-			if v.description then
-				list[#list].OnTooltipShow = function(btn, tooltip)
-					GameTooltip_SetTitle(tooltip, v.text)
-					tooltip:AddLine(v.description, nil, nil, nil, true)
-				end
+			if v.description or v.combatLock then
+				list[#list].OnTooltipShow = OnTooltipShow
 			end
 		end
 	end
@@ -1746,18 +1762,31 @@ function conds:getMenuList(value, func)
 end
 
 
-function conds:getFuncText(conds)
+function conds:getFuncText(conds, keys)
 	local text = {}
 	local condText = ns.actions[conds.action[1]].condText
 	text[1] = condText and condText or "not (profileLoad or self.useMount)"
 
-	local vars = {}
-	for i = 1, #conds do
-		local cond = conds[i]
-		local condText, var = self[cond[2]]:getFuncText(cond[3])
-		if var then vars[#vars + 1] = var end
-		if cond[1] then condText = "not "..condText end
-		text[i + 1] = condText
+	local i = 1
+	local cond = conds[i]
+	while cond ~= nil do
+		local condt = self[cond[2]]
+		if condt ~= nil then
+			local condText, var = condt:getFuncText(cond[3])
+			if var ~= nil and keys[var] ~= 1 then
+				keys[var] = 1
+				keys[#keys + 1] = var
+			end
+			if cond[1] then condText = "not "..condText end
+			if util.isMidnight and condt.secretCond ~= nil then
+				condText = condt.secretCond..condText
+			end
+			i = i + 1
+			text[i] = condText
+		else
+			tremove(conds, i)
+		end
+		cond = conds[i]
 	end
-	return concat(text, "\nand "), #vars > 0 and vars
+	return concat(text, "\nand ")
 end

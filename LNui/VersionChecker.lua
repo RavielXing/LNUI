@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 384
+    local version = 385
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,16 +89,25 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年10月21日更新内容][384版]：|r
-1.背包增强插件(Baganator)升级到765
-2.地图全笔记(HandyNotes_MapNotes)升级到3.1.3
-3.地图标记(HandyNotes)各模块升级到126
-4.全职业天赋汇总(MurlokExport)升级到20251020.012116
-5.稀有精英探测(RareScanner)升级到11.2.5.3
-6.SUF头像增强(ShadowedUnitFrames)升级到4.4.13
-7.军团幻境助手(LegionRemixHelper)升级到2.0.0-beta-1
-8.鼠标提示增强(TipTac)升级到25.10.19
-9.进一步优化插件加载
+        content:SetText([[|cff19CCF9[2025年10月24日更新内容][385版]：|r
+1.老农小功能集(LNui)升级到20251023
+2.拍卖小助手(Auctionator)升级到299
+3.背包增强插件(Baganator)升级到766
+4.游戏界面移动(BlizzMove)升级到3.7.11
+5.DBM五人副本模块(DBM-Dungeons)升级到216
+6.一键驱散(Decursive)升级到2.7.30
+7.伤害统计(Details)升级到20251021.13809.166
+8.站位提醒(GTFO)升级到5.19.4
+9.按钮美化(Masque)升级到11.1.8
+10.坐骑收集增强(MountsJournal)升级到11.2.13
+11.全职业天赋汇总(MurlokExport)升级到20251023.011707
+12.装备比较评分(Pawn)升级到2.11.9
+13.便捷小工具插件(Plumber)升级到1.7.7-b
+14.邮箱增强(Postal)升级到4.3.3
+15.背包物品同步(Syndicator)升级到245
+16.任务指示线(WaypointUI)升级到1.0.2
+17.WA(WeakAuras)升级到5.20.6
+18.聊天过滤器(WindChatFilter)升级到1.6.8
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

@@ -8,6 +8,26 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月24日更新内容][385版]：|r
+1.老农小功能集(LNui)升级到20251023
+2.拍卖小助手(Auctionator)升级到299
+3.背包增强插件(Baganator)升级到766
+4.游戏界面移动(BlizzMove)升级到3.7.11
+5.DBM五人副本模块(DBM-Dungeons)升级到216
+6.一键驱散(Decursive)升级到2.7.30
+7.伤害统计(Details)升级到20251021.13809.166
+8.站位提醒(GTFO)升级到5.19.4
+9.按钮美化(Masque)升级到11.1.8
+10.坐骑收集增强(MountsJournal)升级到11.2.13
+11.全职业天赋汇总(MurlokExport)升级到20251023.011707
+12.装备比较评分(Pawn)升级到2.11.9
+13.便捷小工具插件(Plumber)升级到1.7.7-b
+14.邮箱增强(Postal)升级到4.3.3
+15.背包物品同步(Syndicator)升级到245
+16.任务指示线(WaypointUI)升级到1.0.2
+17.WA(WeakAuras)升级到5.20.6
+18.聊天过滤器(WindChatFilter)升级到1.6.8
+
 |cff19CCF9[2025年10月21日更新内容][384版]：|r
 1.背包增强插件(Baganator)升级到765
 2.地图全笔记(HandyNotes_MapNotes)升级到3.1.3

@@ -7,9 +7,11 @@
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Author: StormFX, JJSheets
-## Version: 11.1.7
+## Version: 11.2.5
+## Category: Masque
 ## OptionalDeps: Ace3, AceGUI-3.0_SFX-Widgets, LibDBIcon-1.0, LibDualSpec-1.0
 ## SavedVariables: MasqueDB
+
 ## Notes: A skinning engine for button-based add-ons.
 ## Notes-deDE: Eine Engine, um das Erscheinungsbild von schaltflächenbasierte Add-ons anzupassen.
 ## Notes-esMX: Un sistema de cambio de apariencia para los add-ons de botones.
@@ -18,10 +20,12 @@
 ## Notes-ruRU: Основа для аддонов, изменяющих внешний вид кнопок.
 ## Notes-zhCN: 一款基于按钮的外观美化插件。
 ## Notes-zhTW: 一個基於按鈕的外觀美化插件。
+
 ## X-Category: Interface Enhancements
 ## X-Credits: JJSheets
 ## X-Discord: https://discord.gg/7MTWRgDzz8
 ## X-Website: https://github.com/SFX-WoW/Masque
+
 ## X-Curse-Project-ID: 13592
 ## X-Wago-ID: kRNLgpGo
 ## X-WoWI-ID: 12097

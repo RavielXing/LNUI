@@ -826,7 +826,7 @@ U1STAFFDY={
     ["抖音丶玄灵沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r", ["玄灵沐沐-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00玄灵沐沐（魔兽世界）|r|cFFFFFF00★|r",
     ["冬瓜骑士-轻风之语"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00冬瓜仔|r|cFFFFFF00★|r",
     ["灬影子灬-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00影子魔兽|r|cFFFFFF00★|r", ["吃配吃土-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00影子魔兽|r|cFFFFFF00★|r",
-    ["文人魔客-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r",
+    ["文人魔客-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r", ["文人魔客-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r", ["文人魔客-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r",
     ["离人心上秋-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00懒惰的小樱|r|cFFFFFF00★|r",
 }
 

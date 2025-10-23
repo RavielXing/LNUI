@@ -11,12 +11,10 @@
 ## SavedVariables: _detalhes_global, __details_backup, __details_debug
 ## SavedVariablesPerCharacter: _detalhes_database
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, LibWindow-1.1, LibDBIcon-1.0, NickTag-1.0, LibDataBroker-1.1, LibGraph-2.0
-## Version: #Details.20251010.13801.166
+## Version: #Details.20251021.13809.166
 ## AddonCompartmentFunc: Details_OpenDefaultOptionsWindow
 ## X-Curse-Project-ID: 61284
 ## X-Wago-ID: qv63A7Gb
-## Notes-zhTW: Details! Damage Meter |n|n可以看自己和隊友的DPS、HPS...等模組化的傷害統計資訊，還有各種好用的戰鬥分析工具和外掛套件。|n|n|cffffd200使用方法: |r點小地圖按鈕，或從Esc>選項>插件>戰鬥-統計，進行設定。
-## Category-zhTW: 戰鬥
 
 #@no-lib-strip@
 Libs\libs.xml
