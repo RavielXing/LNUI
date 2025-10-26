@@ -210,11 +210,8 @@ local function _debugTooltipData(tooltipData, header) -- Debug C_TooltipInfo stu
 	return debugOutput
 end
 
--- Tooltip and scanning by Phanx @ http://www.wowinterface.com/forums/showthread.php?p=271406
--- Search string by Phanx @ https://github.com/Phanx/BetterBattlePetTooltip/blob/master/Addon.lua
 local S_PET_KNOWN = strmatch(_G.ITEM_PET_KNOWN, "[^%(]+")
 
--- Construct your search patterns based on the existing global strings:
 local S_ITEM_MIN_LEVEL = "^" .. gsub(_G.ITEM_MIN_LEVEL, "%%d", "(%%d+)")
 local S_ITEM_CLASSES_ALLOWED = "^" .. gsub(_G.ITEM_CLASSES_ALLOWED, "%%s", "(%%a+)")
 
@@ -231,8 +228,6 @@ local function _checkTooltipLine(text, i, tooltipTable, itemId, itemLink)
 	if text == _G.ITEM_SPELL_KNOWN or strmatch(text, S_PET_KNOWN) then
 		-- Known item or Pet
 		if db.debug then Print("%d - Tip %d/%d: %s (%s / %s)", itemId, i, lines, tostring(text), text == _G.ITEM_SPELL_KNOWN and "true" or "false", strmatch(text, S_PET_KNOWN) and "true" or "false") end
-		--knownTable[itemLink] = true -- Mark as known for later use
-		--return true -- Item is known and collected
 
 		if isAnyClassic then -- Fix for (BC)Classic, hope this covers all the cases.
 			knownTable[itemLink] = true -- Mark as known for later use
@@ -243,36 +238,20 @@ local function _checkTooltipLine(text, i, tooltipTable, itemId, itemLink)
 		end
 
 	elseif text == _G.TOY and toyLine == _G.ITEM_SPELL_KNOWN then
-		-- Check if items is Toy already known
+
 		if db.debug then Print("%d - Toy %d", itemId, i) end
 		knownTable[itemLink] = true
 		return true -- Item is known and collected
 
 	elseif text == _G.ITEM_COSMETIC then
-		-- Check if Cosmetic item has already known look (not all of them apparently get the "Already Known"-text added to the tooltip)
-		-- 1 function calls way, don't know if this is the right way, but seems to work according to my limited testing
+
 		local knownTransmog = C_TransmogCollection.PlayerHasTransmogByItemInfo(itemLink)
-		--[[
-		-- 2 function calls way, should work 100% of the time
-		local appearanceId, sourceId = C_TransmogCollection.GetItemInfo(itemLink)
-		local knownTransmog = C_TransmogCollection.GetSourceInfo(sourceId)
-		]]
+
 		if knownTransmog then
 			if db.debug then Print("%d - Cosmetic %d", itemId, i) end
 			knownTable[itemLink] = true
 			return true -- Item is known and collected
 		end
-
-	-- Debug
-	--[[
-	elseif strmatch(text, "Priest") then -- Retail PTR
-		knownTable[itemLink] = true
-		return true
-	elseif strmatch(text, "alcoholic beverage") then -- Wratch Classic PTR
-		Print("PTR Debug match:", text)
-		knownTable[itemLink] = true
-		return true
-	]]
 	end
 
 	return false
@@ -285,9 +264,7 @@ local function _checkIfKnown(itemLink)
 
 	local itemId, _, _, _, itemIcon, classId, subclassId = GetItemInfoInstant(itemLink)
 	itemId = itemId or tonumber(itemLink:match("item:(%d+)"))
-	--if itemId == 82800 then Print("itemLink:", gsub(itemLink, "\124", "\124\124")) end
-	-- How to handle Pet Cages inside GBanks? They look like this and don't have any information about the pet inside:
-	-- |cff0070dd|Hitem:82800::::::::120:269::::::|h[Pet Cage]|h|r
+
 	if itemId then
 		if questItems[itemId] then -- Check if item is a quest item.
 			if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted(questItems[itemId]) then -- Check if the quest for item is already done.
@@ -352,18 +329,7 @@ local function _checkIfKnown(itemLink)
 			for i = 1, numCompanions do
 				local creatureId, creatureName, creatureSpellId, icon, issummoned, mountType = GetCompanionInfo("CRITTER", i)
 				if db.debug then Print("C: (%d/%d) Id: %d -> %s - CId: %d (%s), SId: %d (%s), TId: %d (%s)", i, numCompanions, itemId, creatureName, creatureId, tostring(itemId == creatureId), creatureSpellId, tostring(itemId == creatureSpellId), icon, tostring(itemIcon == icon)) end
-				--[[
-					Pet's name and the item's name might not match
-						[Yellow Moth Egg] vs [Yellow Moth]
-					Same icon can be used for multiple different pets and items
-						[Blue Moth Egg], [White Moth Egg], [Yellow Moth Egg] and [Yellow Moth] all use textureId 236193
-					Pet's creatureId doesn't have link to itemId or itemLink
-						[Yellow Moth Egg] itemId 29903 vs [Yellow Moth] creatureId 21008
-					Pet's creatureSpellId doesn't have anything useful from GetSpellInfo
-						[Yellow Moth] creatureSpellId 35910
-				]]--
-				--Bandaid solution that is less than ideal:
-				--DevTools_Dump({ strmatch((GetItemInfo(itemId)), creatureName) })
+
 				return (itemIcon == icon and strmatch((GetItemInfo(itemId)), creatureName))
 			end
 		end
@@ -386,7 +352,6 @@ local function _checkIfKnown(itemLink)
 		scantip:ClearLines()
 		scantip:SetHyperlink(itemLink)
 
-		--for i = 2, scantip:NumLines() do -- Line 1 is always the name so you can skip it.
 		local lines = scantip:NumLines()
 		for i = 2, lines do -- Line 1 is always the name so you can skip it.
 			local text = _G["AKScanningTooltipTextLeft"..i]:GetText()
@@ -399,15 +364,12 @@ local function _checkIfKnown(itemLink)
 
 	end
 
-	--return false -- Item is not known, uncollected... or something went wrong
 	return knownTable[itemLink] and true or false
 end
 
 local function _hookNewAH(self) -- Most of this found from FrameXML/Blizzard_AuctionHouseUI/Blizzard_AuctionHouseItemList.lua
 	if isAnyClassic then return end -- Only for Retail 8.3 and newer
 
-	-- Derived from https://www.townlong-yak.com/framexml/10.0.0/Blizzard_AuctionHouseUI/Blizzard_AuctionHouseItemList.lua#322
-	--self.ScrollBox:ForEachFrame(function(button)
 	local children = { self.ScrollTarget:GetChildren() }
 	for i = 1, #children do
 		local button = children[i]
@@ -445,7 +407,6 @@ end
 local function _hookAH() -- Most of this found from FrameXML/Blizzard_AuctionUI/Blizzard_AuctionUI.lua
 	if not isAnyClassic then return end -- Retail 8.3 changed the AH, this old one is still used for (BC)Classic
 
-	-- https://www.townlong-yak.com/framexml/8.2.5/Blizzard_AuctionUI/Blizzard_AuctionUI.lua#763
 	local offset = FauxScrollFrame_GetOffset(BrowseScrollFrame)
 
 	for i=1, _G.NUM_BROWSE_TO_DISPLAY do
@@ -475,7 +436,7 @@ local function _hookAH() -- Most of this found from FrameXML/Blizzard_AuctionUI/
 end
 
 local function _hookMerchant() -- Most of this found from FrameXML/MerchantFrame.lua
-	-- https://www.townlong-yak.com/framexml/9.0.2/MerchantFrame.lua#197
+
 	for i = 1, _G.MERCHANT_ITEMS_PER_PAGE do
 		local index = (((MerchantFrame.page - 1) * _G.MERCHANT_ITEMS_PER_PAGE) + i)
 		local itemButton = _G["MerchantItem"..i.."ItemButton"]
@@ -498,8 +459,7 @@ end
 local AK_SLOTS_PER_TAB = _G.MAX_GUILDBANK_SLOTS_PER_TAB or 98 -- These ain't Globals anymore in the new Mixin version so fallback for hardcoded version
 local AK_SLOTS_PER_GROUP = _G.NUM_SLOTS_PER_GUILDBANK_GROUP or 14
 local function _hookGBank() -- FrameXML/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua
-	-- https://www.townlong-yak.com/framexml/9.0.2/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua#203 -- Old version (Classic and pre-9.1.5)
-	-- https://www.townlong-yak.com/framexml/9.1.5/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua#135 -- New Mixin-version (BCClassic and 9.1.5 ->)
+
 	local tab = GetCurrentGuildBankTab()
 	for i = 1, AK_SLOTS_PER_TAB do
 		local index = mod(i, AK_SLOTS_PER_GROUP)
@@ -513,12 +473,10 @@ local function _hookGBank() -- FrameXML/Blizzard_GuildBankUI/Blizzard_GuildBankU
 		else
 			button = _G["GuildBankColumn" .. column .. "Button" .. index] -- Old Classic/Pre-9.1.5 -version
 		end
-		--local texture = GetGuildBankItemInfo(tab, i)
+
 		local itemLink = GetGuildBankItemLink(tab, i)
 
-		--if texture and texture == 132599 then -- Inv_box_petcarrier_01 (BattlePet, itemId 82800)
 		if itemLink and itemLink:match("item:82800") then -- Check if item is Caged Battlepet (dummy item 82800)
-			-- Combining the Hook New AH -way and suggestion made by Dairyman @ Github to improve the detection of caged battlepets in GBank
 			local speciesId
 			if C_TooltipInfo then
 				local tooltipData = C_TooltipInfo.GetGuildBankItem(tab, i)
@@ -636,9 +594,9 @@ end
 
 local function _changedCallback(restore)
 	local R, G, B
-	if restore then -- The user bailed, we extract the old color from the table created by ShowColorPicker.
+	if restore then
 		R, G, B = unpack(restore)
-	else -- Something changed
+	else
 		R, G, B = ColorPickerFrame:GetColorRGB()
 	end
 
@@ -651,7 +609,7 @@ local function _ShowColorPicker(r, g, b, a, changedCallback)
 	ColorPickerFrame.previousValues = { r, g, b }
 	ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = changedCallback, changedCallback, changedCallback
 	ColorPickerFrame:SetColorRGB(r, g, b)
-	ColorPickerFrame:Hide() -- Need to run the OnShow handler.
+	ColorPickerFrame:Hide()
 	ColorPickerFrame:Show()
 end
 
@@ -706,7 +664,6 @@ SlashCmdList.ALREADYKNOWN = function(...)
 		local regionTable = {}
 		local regions = { _G.GameTooltip:GetRegions() }
 
-		-- https://warcraft.wiki.gg/wiki/ItemType
 		local _, _, _, _, _, _, _, _, _, _, _, classId, subclassId = C_Item.GetItemInfo(itemLink)
 		local itemClass, itemSubclass
 		for k, v in pairs(Enum.ItemClass) do
@@ -759,7 +716,7 @@ SlashCmdList.ALREADYKNOWN = function(...)
 				local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
 				line = line .. "\n" .. _debugTooltipData(tooltipData)
 			end
-			--Print(line)
+
 			local dialog = StaticPopup_Show("ALREADYKNOWN_DEBUG", tostring(itemLink)) -- Send to dialog for easy copy&paste for end user
  			if dialog then
      			dialog.data = line

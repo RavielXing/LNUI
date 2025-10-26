@@ -784,7 +784,7 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 			--toggle between by zone and by type
 			local ToggleQuestsSummaryButton = CreateFrame("button", "WorldQuestTrackerToggleQuestsSummaryButton", anchorFrame, "BackdropTemplate")
 			WorldQuestTracker.ToggleQuestsSummaryButton = ToggleQuestsSummaryButton
-			ToggleQuestsSummaryButton:SetSize(100, 14)
+			ToggleQuestsSummaryButton:SetSize(100, 20)
 			ToggleQuestsSummaryButton:SetFrameLevel(1025)
 
 			ToggleQuestsSummaryButton.Highlight = ToggleQuestsSummaryButton:CreateTexture(nil, "highlight")
@@ -799,10 +799,19 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 			--ToggleQuestsSummaryButton.ShadowBelow:SetTexture([[Interface\ENCOUNTERJOURNAL\DungeonJournal]])
 			--ToggleQuestsSummaryButton.ShadowBelow:SetTexCoord(900/1024, 934/1024, 15/512, 46/512)
 			ToggleQuestsSummaryButton.ShadowBelow:SetPoint("left", ToggleQuestsSummaryButton, "left", 0, 0)
-			ToggleQuestsSummaryButton.ShadowBelow:SetSize(100, 13)
+			ToggleQuestsSummaryButton.ShadowBelow:SetSize(100, 20)
+			ToggleQuestsSummaryButton.ShadowBelow:SetColorTexture(0, 0, 0, 0.3)
+
 
 			ToggleQuestsSummaryButton.TextLabel = DF:CreateLabel(ToggleQuestsSummaryButton, "Toggle Summary", DF:GetTemplate("font", "WQT_TOGGLEQUEST_TEXT"))
 			ToggleQuestsSummaryButton.TextLabel:SetPoint("center", ToggleQuestsSummaryButton, "center")
+			ToggleQuestsSummaryButton.TextLabel.textsize = 10
+
+			if (not WorldQuestTracker.db.profile.clicked_order_by_once) then
+				WorldQuestTracker.db.profile.clicked_order_by_once = true
+				ToggleQuestsSummaryButton.ShadowBelow:SetColorTexture(0, 0, 0, 1)
+				ToggleQuestsSummaryButton.TextLabel.textsize = 12
+			end
 
 			function ToggleQuestsSummaryButton:UpdateText()
 				if (WorldQuestTracker.db.profile.world_map_config.summary_showby == "byzone") then
@@ -1224,7 +1233,7 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 						if (not WorldQuestTracker.db.profile.tracker_is_locked) then
 							WorldQuestTrackerScreenPanel:EnableMouse(true)
-							
+
 						end
 					end
 
@@ -2444,21 +2453,6 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 				local l, r, t, b = unpack(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.coords)
 
-				if (WorldQuestTracker.db.profile.filter_always_show_faction_objectives) then
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"])
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
-					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b)
-					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
-				else
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES"], "", 1, "silver")
-					GameCooltip:AddLine(L["S_MAPBAR_FILTERMENU_FACTIONOBJECTIVES_DESC"], "", 2)
-					GameCooltip:AddIcon(WorldQuestTracker.MapData.GeneralIcons.CRITERIA.icon, 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
-				end
-				GameCooltip:AddMenu(1, toggle_faction_objectives)
-
-				GameCooltip:AddLine("$div")
-
-				--[= --this is deprecated at the moment, but might be needed again in the future
 				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
 					GameCooltip:AddLine("忽略新区域", "", 1, "orange")--lnui
 					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)
@@ -2467,6 +2461,21 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 				else
 					GameCooltip:AddLine("忽略新区域", "", 1, "silver")
 					GameCooltip:AddLine("新区域的世界杯将始终展示。\n\n当前新区：\n-纳沙塔尔\n-麦卡贡。", "", 2)
+					--GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
+				end
+				GameCooltip:AddMenu(1, toggle_brokenshore_bypass)
+
+				GameCooltip:AddLine("$div")
+
+				--[= --this is deprecated at the moment, but might be needed again in the future
+				if (WorldQuestTracker.db.profile.filter_force_show_brokenshore) then
+					GameCooltip:AddLine("Ignore New Zones", "", 1, "orange")
+					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon.", "", 2)
+					GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, 0, 1, 0, 1)
+					GameCooltip:AddIcon([[Interface\BUTTONS\UI-CheckBox-Check]], 1, 2, 16, 16, 0, 1, 0, 1, overlayColor, nil, true)
+				else
+					GameCooltip:AddLine("Ignore New Zones", "", 1, "silver")
+					GameCooltip:AddLine("World quets on new zones will always be shown.\n\nCurrent new zones:\n-Najatar\n-Machagon", "", 2)
 					--GameCooltip:AddIcon([[Interface\ICONS\70_inscription_vantus_rune_tomb]], 1, 1, 23*.54, 37*.40, l, r, t, b, nil, nil, true)
 				end
 				GameCooltip:AddMenu(1, toggle_brokenshore_bypass)

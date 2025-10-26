@@ -1444,6 +1444,10 @@ function AFKS:SetAFK(status)
 
 		if wowVersion == "retail" then
 			SetSpecPanel()
+			if PlayerIsTimerunning and PlayerIsTimerunning() then
+				local expansion = GetExpansionDisplayInfo(6)
+				self.AFKMode.bottom.logo:SetTexture(expansion.logo) -- Legion Remix fix
+			end
 		end
 
 		if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then

@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
 ## Author: sfmict
-## Version: v11.2.13
+## Version: v11.2.14
 ## Notes: Improved Mounts Journal.
 ## Notes-ruRU: Улучшенный журнал средств передвижения.
 ## Category-enUS: Collections

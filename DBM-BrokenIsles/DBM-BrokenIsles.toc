@@ -1,0 +1,54 @@
+## Interface: 110205
+## Title:|cff19CCF9[LNui][团队]|r DBM-Party-BC
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (破碎群岛)
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (破碎群島)
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## X-Min-Interface: 80000
+## Category: DBM
+## Author: MysticalOS
+## LoadOnDemand: 1
+## RequiredDeps: DBM-Core
+## SavedVariables: DBMBrokenIsles_AllSavedVars
+## SavedVariablesPerCharacter: DBMBrokenIsles_SavedStats
+## X-DBM-Mod: 1
+## X-DBM-Mod-Type: WORLDBOSS
+## X-DBM-Mod-Category: LEG
+## X-DBM-StatTypes: normal
+## X-DBM-Mod-SubCategoriesID: 1220,1779
+## X-DBM-Mod-Name: World Bosses (Legion)
+## X-DBM-Mod-Name-ruRU: Мировые боссы (Легион)
+## X-DBM-Mod-World-Boss: 1
+## X-DBM-Mod-Sort: 507
+## X-DBM-Mod-MapID: 1220,1779
+## X-DBM-Mod-LoadCID: 107023,106981,106984,106982,109943,109331,110378,99929,108879,110321,108678,112350,108829,117239,121124,117470,117303,102075,124625,124555,124719,124592,124492,124514
+## X-DBM-Mod-MinCoreRevision: 20210721040757
+## X-DBM-Mod-MinExpansion: 6
+## X-Curse-Project-ID: 301324
+## X-WoWI-ID: 24905
+## X-Wago-ID: lQNlbaKe
+## Version: r61
+localization.en.lua
+localization.cn.lua
+localization.tw.lua
+AnaMouz.lua
+Apocron.lua
+Brutallus.lua
+Calamir.lua
+Drugon.lua
+Flotsam.lua
+Humongris.lua
+Levantus.lua
+Malificus.lua
+Nazak.lua
+Nithogg.lua
+Sharthos.lua
+Sivash.lua
+Soultakers.lua
+WitheredJim.lua
+Meto.lua
+Occularus.lua
+Sotanathor.lua
+Alluradel.lua
+Folnuna.lua
+Vilemus.lua

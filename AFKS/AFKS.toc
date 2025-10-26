@@ -6,7 +6,7 @@
 ## IconTexture: Interface\Icons\SPELL_HOLY_BORROWEDTIME
 ## Dependencies: !!!Libs
 ## Author: Elnarfim
-## Version: 1.10.2
+## Version: 1.10.3
 ## Notes: an Enhanced standalone version of AFK Screen module of Elv UI
 ## Notes-koKR: 향상된 ElvUI의 자리 비움 스크린
 ## SavedVariables: AFKS_DB

@@ -8,6 +8,21 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月27日更新内容][386版]：|r
+1.库文件(!!!Libs)升级到20251024
+2.AFK屏保(AFKS)升级到1.10.3
+3.幻化装备提示(CaerdonWardrobe)升级到4.1.1
+4.伤害统计(Details)升级到20251023.13811.166
+5.全职业天赋汇总(MurlokExport)升级到20251026.012150
+6.便捷小工具插件(Plumber)升级到1.7.9
+7.世界任务增强(WorldQuestTracker)升级到11.2.0.540
+8.坐骑收集增强(MountsJournal)升级到11.2.14
+9.稀有精英探测(RareScanner)升级到11.2.5.4
+10.老农小功能集(LNui)升级到20251025
+11.任务指示线(WaypointUI)升级到1.0.3
+12.聊天过滤器(WindChatFilter)升级到1.6.9
+13.DBM新增军团幻彩模块
+
 |cff19CCF9[2025年10月24日更新内容][385版]：|r
 1.老农小功能集(LNui)升级到20251023
 2.拍卖小助手(Auctionator)升级到299
