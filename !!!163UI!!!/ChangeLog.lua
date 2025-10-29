@@ -8,6 +8,13 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年10月28日更新内容][387版]：|r
+1.团队框架(Cell)升级到267
+2.地图全笔记(HandyNotes_MapNotes)升级到3.1.4
+3.全职业天赋汇总(MurlokExport)升级到20251028.011543
+4.任务指示线(WaypointUI)升级到1.0.4
+5.幻化装备提示(CaerdonWardrobe)修复占用快捷键的问题
+
 |cff19CCF9[2025年10月27日更新内容][386版]：|r
 1.库文件(!!!Libs)升级到20251024
 2.AFK屏保(AFKS)升级到1.10.3

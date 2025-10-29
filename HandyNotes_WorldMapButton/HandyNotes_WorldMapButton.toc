@@ -4,14 +4,13 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 標記一鍵開關
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
-## Version: 110200.01-Release
+## Version: 110207.01-Release
 ## Notes: Adds a Button to the Worldmap that can toggle HandyNotes Icons
 ## Notes-deDE: Fügt der Weltkarte einen Button hinzu, mit dem HandyNotes Icons umgeschaltet werden können
 ## Notes-ruRU: Добавляет кнопку на карту мира, которая может переключать значки HandyNotes
 ## Author: fuba
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
-
 ## X-Curse-Project-ID: 298530
 ## X-Wago-ID: q96dVqGO
 

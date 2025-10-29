@@ -1,8 +1,8 @@
 <Bindings>
- <Binding name="COPYMOUSEOVERLINK" category="Caerdon Wardrobe" default="F11">
+ <Binding name="COPYMOUSEOVERLINK" category="Caerdon Wardrobe">
     CaerdonAPI:CopyMouseoverLink()
  </Binding>
- <Binding name="PRINTMOUSEOVERLINKDETAILS" category="Caerdon Wardrobe" default="F12">
+ <Binding name="PRINTMOUSEOVERLINKDETAILS" category="Caerdon Wardrobe">
     CaerdonAPI:DumpMouseoverLinkDetails()
  </Binding>
 </Bindings>

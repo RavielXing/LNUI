@@ -202,11 +202,11 @@ ns.defaults = {
       RestoreCapitalsDeletedIcons = false,
 
     -- 2.0 MiniMap Classic
-      minimapScale = 1.3,
+      minimapScale = 1,
       minimapAlpha = 1,
-      zoneScale = 1.3,
+      zoneScale = 1,
       zoneAlpha = 1,
-      instanceScale = 1.3,
+      instanceScale = 1,
       instanceAlpha = 1,
 
     --2.1 MiniMap tab
@@ -378,6 +378,7 @@ ns.defaults = {
       showContinentPetBattleDungeons = true,
       showContinentFP = true, -- only Classic and Cataclym
       showContinentPvPandPvEVendor = true,
+      showContinentRenownQuartermaster = true,
       showContinentKalimdor = true,
       showContinentEasternKingdom = true,
       showContinentOutland = true,
@@ -459,6 +460,7 @@ ns.defaults = {
       showCapitalsSot7S = true,
       showCapitalsStormshield = true,
       showCapitalsWarspear = true,
+      showCapitalsHousing = true,
       showCapitalsDazarAlor = true,
       showCapitalsBoralus = true,
       showCapitalsOribos = true,
@@ -564,6 +566,7 @@ ns.defaults = {
       showMinimapCapitalsSot7S = true,
       showMinimapCapitalsStormshield = true,
       showMinimapCapitalsWarspear = true,
+      showMinimapCapitalsHousing = true,
       showMinimapCapitalsDazarAlor = true,
       showMinimapCapitalsBoralus = true,
       showMinimapCapitalsOribos = true,
@@ -652,6 +655,9 @@ ns.defaults = {
       showMinimapCapitalsClassHallUpgrade = true,
       showMinimapCapitalsClassHallStablemaster = true,
 
+    -- DevMode
+      DeveloperMode = false,
+
     --10 ns.Addon.db.profile.activate.
       activate = {
         HideMapNote = false,
@@ -666,11 +672,11 @@ ns.defaults = {
         FlightmapButton = false,--lnui
         showRacesIconsDiscovered = false,
         MinimapArrow = true,
-        MinimapArrowScale = 1.3,
+        MinimapArrowScale = 1,
         MinimapArrowOnEnter = true,
         MinimapArrowOnEnterTime = 3,
         WorldMapArrow = false,
-        WorldMapArrowScale = 1.3,
+        WorldMapArrowScale = 1,
         ClassicIcons = false,
         ClassicPortals = true,
         ClassicShips = true,
@@ -805,7 +811,7 @@ ns.defaults = {
         showAreaMapDropDownMenuCapitalsIcons = false,
         showAreaMapDropDownMenuZonesIcons = false,
         showAreaMapUnexploredAreas = false,
-        areaMapScale = 1.3,
+        areaMapScale = 1,
         areaMapFogOfWarColorR = 1,
         areaMapFogOfWarColorG = 0,
         areaMapFogOfWarColorB = 0,
