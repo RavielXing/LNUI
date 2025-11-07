@@ -264,7 +264,7 @@ do  -- Checkbox
             local f = GameTooltip;
             f:Hide();
             f:SetOwner(self, "ANCHOR_RIGHT");
-            f:SetText(self.Label:GetText(), 1, 1, 1, true);
+            f:SetText(self.Label:GetText(), 1, 1, 1, 1, true);
             if type(self.tooltip) == "function" then
                 f:AddLine(self.tooltip(), 1, 0.82, 0, true);
             else
@@ -337,7 +337,11 @@ do  -- Checkbox
     function CheckboxMixin:OnEnable()
         self.CheckedTexture:SetDesaturated(false);
         self.CheckedTexture:SetVertexColor(1, 1, 1);
-        self.Label:SetTextColor(1, 0.82, 0);
+        if self.useWhiteLabel then
+            self.Label:SetTextColor(1, 1, 1);
+        else
+            self.Label:SetTextColor(1, 0.82, 0);
+        end
     end
 
     function CheckboxMixin:OnDisable()
@@ -3801,7 +3805,7 @@ do  --Shared Context Menu
                 tooltip:SetPoint("TOPLEFT", self.focusedButton, "TOPRIGHT", 4, 6);
             end
 
-            tooltip:SetText(self.focusedButton.Text:GetText(), 1, 1, 1, true);
+            tooltip:SetText(self.focusedButton.Text:GetText(), 1, 1, 1, 1, true);
             tooltip:AddLine(self.focusedButton.tooltip, 1, 0.82, 0, true);
             tooltip:Show();
         end
@@ -4325,7 +4329,7 @@ do  --Slider
             local f = GameTooltip;
             f:Hide();
             f:SetOwner(self, "ANCHOR_RIGHT");
-            f:SetText(self.Label:GetText(), 1, 1, 1, true);
+            f:SetText(self.Label:GetText(), 1, 1, 1, 1, true);
             f:AddLine(self.tooltip, 1, 0.82, 0, true);
             if self.tooltip2 then
                 local tooltip2;
@@ -4355,6 +4359,14 @@ do  --Slider
 
     function SliderFrameMixin:IsDraggingThumb()
         return self.isDraggingThumb
+    end
+
+    function SliderFrameMixin:SetEnabled(enabled)
+        if enabled then
+            self:Enable();
+        else
+            self:Disable();
+        end
     end
 
     local function CreateSlider(parent)
@@ -4573,7 +4585,7 @@ do  --KeybindButton
             local f = GameTooltip;
             f:Hide();
             f:SetOwner(self, "ANCHOR_RIGHT");
-            f:SetText(self.Label:GetText(), 1, 1, 1, true);
+            f:SetText(self.Label:GetText(), 1, 1, 1, 1, true);
             f:AddLine(self.tooltip, 1, 0.82, 0, true);
             f:Show();
         end
@@ -4881,6 +4893,7 @@ do  --EditMode
 
         checkbox.Label:SetFontObject("GameFontHighlightMedium");    --Fonts in EditMode and Options are different
         checkbox.Label:SetTextColor(1, 1, 1);
+        checkbox.useWhiteLabel = true;
 
         checkbox:SetData(widgetData);
         checkbox:SetChecked(addon.GetDBValue(checkbox.dbKey));
@@ -4976,6 +4989,7 @@ do  --EditMode
             for order, widgetData in ipairs(schematic.widgets) do
                 local widget;
                 if (not widgetData.validityCheckFunc) or (widgetData.validityCheckFunc()) then
+                    
                     if widgetData.type == "Checkbox" then
                         widget = self:CreateCheckbox(widgetData);
                     elseif widgetData.type == "RadioGroup" then
@@ -5005,6 +5019,10 @@ do  --EditMode
                         tinsert(self.activeWidgets, widget);
                         widget.widgetKey = widgetData.widgetKey;
                         widget.widgetType = widgetData.type;
+                        if widget.SetEnabled then
+                            local enabled = (widgetData.shouldEnableOption == nil) or (widgetData.shouldEnableOption and widgetData.shouldEnableOption());
+                            widget:SetEnabled(enabled);
+                        end
                     end
                 end
             end
@@ -5191,7 +5209,9 @@ do  --Radial Progress Bar
         if showNumber then
             if self.showNumber ~= true then
                 self.showNumber = true;
-                self.ValueText:Show();
+                if self.ValueText then
+                    self.ValueText:Show();
+                end
                 self.visualOffset = 0.07;
                 self.Border:SetTexCoord(0, 80/256, 80/256, 160/256);
                 self.BorderHighlight:SetTexCoord(0, 80/256, 80/256, 160/256);
@@ -5210,7 +5230,9 @@ do  --Radial Progress Bar
         else
             if self.showNumber ~= false then
                 self.showNumber = false;
-                self.ValueText:Hide();
+                if self.ValueText then
+                    self.ValueText:Hide();
+                end
                 self.visualOffset = 0.01;
                 self.Border:SetTexCoord(0, 80/256, 0/256, 80/256);
                 self.BorderHighlight:SetTexCoord(0, 80/256, 0/256, 80/256);
@@ -5229,7 +5251,21 @@ do  --Radial Progress Bar
         end
     end
 
-    local function CreateRadialProgressBar(parent)
+    function RadialProgressBarMixin:SetSwipeTexCoord(l, r, t, b)
+        local lowTexCoords =
+        {
+            x = l,
+            y = t,
+        };
+        local highTexCoords =
+        {
+            x = r,
+            y = b,
+        };
+        self:SetTexCoordRange(lowTexCoords, highTexCoords);
+    end
+
+    local function CreateRadialProgressBar(parent, createValueText)
         local f = CreateFrame("Cooldown", nil, parent, "PlumberRadialProgressBarTemplate");
         Mixin(f, RadialProgressBarMixin);
 
@@ -5239,10 +5275,12 @@ do  --Radial Progress Bar
         f.BorderHighlight:SetTexture(tex);
         f:SetSwipeTexture(tex);
 
-        f.ValueText = f:CreateFontString("OVERLAY", nil, "GameFontNormalLargeOutline");
-        f.ValueText:SetJustifyH("CENTER");
-        f.ValueText:SetPoint("CENTER", f, "BOTTOM", 2, 14);
-        f.ValueText:SetTextColor(1, 0.82, 0);
+        if createValueText then
+            f.ValueText = f:CreateFontString("OVERLAY", nil, "GameFontNormalLargeOutline");
+            f.ValueText:SetJustifyH("CENTER");
+            f.ValueText:SetPoint("CENTER", f, "BOTTOM", 2, 14);
+            f.ValueText:SetTextColor(1, 0.82, 0);
+        end
 
         f:ShowNumber(true);
 

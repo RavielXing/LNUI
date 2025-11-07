@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r WeakAuras
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r WeakAuras
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r WeakAuras

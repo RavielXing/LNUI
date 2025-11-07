@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][界面]|r Dominos
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條
@@ -10,9 +10,10 @@
 ## Notes-zhCN: 一种动作条替换方案
 ## Author: Tuller
 ## Category: Action Bars
-## Version: 11.2.3
+## Version: 11.2.4
 ## SavedVariables: DominosDB
 ## OptionalDeps: Ace3, LibKeyBound-1.0, LibSharedMedia-3.0, Masque, FlyPaper, LibDualSpec-1.0
+
 # stuff required for the addon to work
 embeds.xml
 localization.xml

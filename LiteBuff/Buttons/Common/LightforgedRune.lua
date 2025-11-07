@@ -8,54 +8,98 @@
 local _, addon = ...
 local L = addon.L
 
-local AURA_NAME = C_Spell.GetSpellInfo(317065).name
-local CONFLICTS = addon:BuildSpellList(nil, 317065, 270058).conflicts --addon:BuildSpellList(nil, 127230, 105689, 105691, 105693, 105694, 105696, 242551).conflicts
-
-if UnitLevel("player") > 59 then
-    AURA_NAME = C_Spell.GetSpellInfo(1234969).name --虚灵强化符文buff的id
-    CONFLICTS = addon:BuildSpellList(nil, 1234969, 347901).conflicts --隐晦强化
-end
+local AURA_NAME
+local CONFLICTS
 
 local itemName, itemLink
 
-local button = addon:CreateActionButton("LightforgedRune", L["Lightning-Forged Augment Rune"], nil, 3600, "PLAYER_AURA", "ITEM")
-if UnitLevel("player") > 59 then
-    button:SetItem(243191)--虚灵强化符文物品id
-    button:RequireItem(243191)
-    LibItemQuery:QueryItem(243191, button, 1)
-else
-    button:SetItem(174906) --160053
-    button:RequireItem(174906)
-    LibItemQuery:QueryItem(174906, button, 1)
+-- 定义所有符文物品ID
+local RUNE_ITEMS = {
+    ETHEREAL = 243191,  -- 虚灵强化符文
+    SOUL_EATING = 246492, -- 噬魂强化符文
+}
+
+-- 定义符文对应的法术ID
+local RUNE_SPELLS = {
+    [RUNE_ITEMS.ETHEREAL] = 1234969,  -- 虚灵强化符文buff的id
+    [RUNE_ITEMS.SOUL_EATING] = 1242347, -- 噬魂强化符文buff的id
+}
+
+-- 跟踪当前使用的物品ID
+local currentItemId = RUNE_ITEMS.ETHEREAL
+
+-- 选择要使用的符文物品ID
+local function GetPreferredRuneItem()
+    -- 检查背包中是否有虚灵强化符文
+    if GetItemCount(RUNE_ITEMS.ETHEREAL) > 0 then
+        return RUNE_ITEMS.ETHEREAL
+    -- 检查背包中是否有噬魂强化符文
+    elseif GetItemCount(RUNE_ITEMS.SOUL_EATING) > 0 then
+        return RUNE_ITEMS.SOUL_EATING
+    -- 如果没有符文，默认使用虚灵强化符文（即使没有物品）
+    else
+        return RUNE_ITEMS.ETHEREAL
+    end
 end
+
+-- 更新AURA_NAME和CONFLICTS基于当前选择的符文
+local function UpdateRuneSpellInfo(itemId)
+    local spellId = RUNE_SPELLS[itemId]
+    if spellId then
+        AURA_NAME = C_Spell.GetSpellInfo(spellId).name
+        CONFLICTS = addon:BuildSpellList(nil, spellId, 347901).conflicts -- 隐晦强化
+    end
+end
+
+local button = addon:CreateActionButton("LightforgedRune", L["Lightning-Forged Augment Rune"], nil, 3600, "PLAYER_AURA", "ITEM")
+
+-- 初始化设置符文物品
+local function SetupRuneItem()
+    local preferredItem = GetPreferredRuneItem()
+    currentItemId = preferredItem
+    button:SetItem(preferredItem)
+    button:RequireItem(preferredItem)
+    LibItemQuery:QueryItem(preferredItem, button, 1)
+    UpdateRuneSpellInfo(preferredItem)
+end
+
+SetupRuneItem()
+
 button:SetFlyProtect("type", "item")
 button.icon.text:Hide()
 
 function button:OnItemInfoReceived(itemId, name, link, quality, iLevel, reqLevel, class, subclass, maxStack, equipSlot, texture)
-	self:SetAttribute("item", name)
-	itemName = name
-	itemLink = "|cff0070dd"..name.."|r"
-	self.icon:SetIcon(texture)
+    self:SetAttribute("item", name)
+    itemName = name
+    itemLink = "|cff0070dd"..name.."|r"
+    self.icon:SetIcon(texture)
 end
 
 function button:OnTooltipTitle(tooltip)
-	if itemLink then
-		tooltip:AddLine(itemLink)
-	end
+    if itemLink then
+        tooltip:AddLine(itemLink)
+    end
 end
 
 function button:OnTooltipLeftText(tooltip)
-	if itemLink then
-		tooltip:AddLine(L["left click"]..L["use"].. itemLink, 1, 1, 1, 1)
-	end
+    if itemLink then
+        tooltip:AddLine(L["left click"]..L["use"].. itemLink, 1, 1, 1, 1)
+    end
 end
 
 function button:OnUpdateTimer(spell)
-	local conflict
-	local expires = addon:GetUnitBuffTimer("player", AURA_NAME)
-	if expires then
-		return 1, expires
-	end
+    -- 每次更新时检查是否有更优先的符文可用
+    local preferredItem = GetPreferredRuneItem()
+    
+    if currentItemId ~= preferredItem then
+        SetupRuneItem()
+    end
+    
+    local conflict
+    local expires = addon:GetUnitBuffTimer("player", AURA_NAME)
+    if expires then
+        return 1, expires
+    end
 
     if CONFLICTS then
         local other, icon
@@ -68,6 +112,6 @@ function button:OnUpdateTimer(spell)
         end
     end
 
-	self:SetConflictIcon(conflict)
-	return (expires or conflict) and "NONE" or "R", expires
+    self:SetConflictIcon(conflict)
+    return (expires or conflict) and "NONE" or "R", expires
 end

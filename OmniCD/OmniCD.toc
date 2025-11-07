@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r OmniCD
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 队友技能监控
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 隊友技能監控

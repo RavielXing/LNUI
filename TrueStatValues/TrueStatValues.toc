@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][界面]|r TrueStatValues
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 属性溢出提示
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 屬性溢出提示

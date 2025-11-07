@@ -1,11 +1,12 @@
 ---@class AbstractFramework
 local AF = _G.AbstractFramework
+local L = AF.L
 
-local YES = _G.YES
-local NO = _G.NO
-local OKAY = _G.OKAY
-local CANCEL = _G.CANCEL
-local GOT_IT = _G.HELP_TIP_BUTTON_GOT_IT
+local YES = AF.L["Yes"]
+local NO = AF.L["No"]
+local OKAY = AF.L["Okay"]
+local CANCEL = AF.L["Cancel"]
+local GOT_IT = AF.L["Got It"]
 local GOT_IT_COUNTDOWN = GOT_IT .. " (%d)"
 
 ---------------------------------------------------------------------
@@ -232,9 +233,6 @@ function AF.GetDialog(parent, text, width, noMask)
     AF.SetWidth(dialog, width or 200)
 
     dialog.text:SetText(text)
-
-    if yesText then dialog.yes:SetText(yesText) end
-    if noText then dialog.no:SetText(noText) end
 
     if not noMask then
         dialog.shownMask = AF.ShowMask(parent)

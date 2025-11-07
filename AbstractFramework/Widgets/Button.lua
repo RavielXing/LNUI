@@ -661,9 +661,10 @@ end
 ---@param noPushDownEffect? boolean
 ---@return AF_IconButton
 function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverColor, filterMode, noPushDownEffect)
-
     local b = CreateFrame("Button", nil, parent)
     AF.SetSize(b, width, height)
+
+    b.accentColor = AF.GetAddonAccentColorName()
 
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetPoint("CENTER")
@@ -688,6 +689,14 @@ function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverC
         if b._hoverBorder then
             b.border:Hide()
         end
+    end)
+    b:SetScript("OnEnable", function()
+        b.icon:SetDesaturated(false)
+        b.icon:SetVertexColor(AF.UnpackColor(b._color))
+    end)
+    b:SetScript("OnDisable", function()
+        b.icon:SetDesaturated(true)
+        b.icon:SetVertexColor(AF.GetColorRGB("disabled"))
     end)
 
     Mixin(b, AF_IconButtonMixin)
@@ -734,6 +743,9 @@ end
 function AF.CreateTipsButton(parent)
     local tipsButton = AF.CreateIconButton(parent, AF.GetIcon("Info_Square"), 16, 16, 0, "gray", "white", "NEAREST", true)
     Mixin(tipsButton, AF_TipsButtonMixin)
+
+    tipsButton.accentColor = AF.GetAddonAccentColorName()
+
     tipsButton:SetTipsPosition("TOPRIGHT", 0, 0)
     tipsButton:HookOnEnter(TipsButton_OnEnter)
     tipsButton:HookOnLeave(TipsButton_OnLeave)
@@ -863,10 +875,12 @@ function AF_SwitchMixin:SetSelectedValue(value, force)
         end
     end
 end
+AF_SwitchMixin.SetSelected = AF_SwitchMixin.SetSelectedValue
 
 function AF_SwitchMixin:GetSelectedValue()
     return self.selected
 end
+AF_SwitchMixin.GetSelected = AF_SwitchMixin.GetSelectedValue
 
 function AF_SwitchMixin:GetSelectedButton()
     for _, b in next, self.buttons do
@@ -894,6 +908,16 @@ end
 --     -- end
 -- end
 
+function AF_SwitchMixin:SetLabel(label)
+    if not self.label then
+        self.label = AF.CreateFontString(self, label)
+        self.label:SetJustifyH("LEFT")
+        AF.SetPoint(self.label, "BOTTOMLEFT", self, "TOPLEFT", 2, 2)
+    else
+        self.label:SetText(label)
+    end
+end
+
 ---@param labels table {{["text"]=(string), ["value"]=(any), ["callback|onClick"]=(function), ["disabled"]= (boolean|nil)}, ...}
 function AF_SwitchMixin:SetLabels(labels)
     if type(labels) ~= "table" then return end
@@ -910,7 +934,6 @@ function AF_SwitchMixin:SetLabels(labels)
         end
     end
 
-    local width = self._width and self._width / n
     local height = self._height
 
     for i, l in pairs(labels) do
@@ -1023,10 +1046,7 @@ function AF_SwitchMixin:SetLabels(labels)
         -- text
         buttons[i]:SetText(labels[i].text)
 
-        -- size
-        if width then
-            AF.SetWidth(buttons[i], width)
-        end
+        -- height
         AF.SetHeight(buttons[i], height)
 
         -- point
@@ -1044,14 +1064,12 @@ function AF_SwitchMixin:SetLabels(labels)
         buttons[i]:Show()
     end
 
-    if not width then
-        self:AutoResizeLabels()
-    end
+    self:AutoResizeLabels()
 end
 
 function AF_SwitchMixin:AutoResizeLabels()
-    local width = self:GetWidth()
     local n = #self.labels
+    local width = self:GetWidth() + AF.ConvertPixelsForRegion(1, self) * (n - 1)
 
     if n == 0 then return end
     local labelWidth = width / n
@@ -1063,11 +1081,10 @@ function AF_SwitchMixin:AutoResizeLabels()
 end
 
 ---@param parent Frame
----@param width? number if not set, will invoke AutoResizeLabels after SetLabels
+---@param width? number
 ---@param height? number default is 20
----@param labels? table {{["text"]=(string), ["value"]=(any), ["callback|onClick"]=(function)}, ...}
 ---@return AF_Switch switch
-function AF.CreateSwitch(parent, width, height, labels)
+function AF.CreateSwitch(parent, width, height)
     local switch = AF.CreateBorderedFrame(parent, nil, width, height or 20, "widget")
 
     switch.accentColor = AF.GetAddonAccentColorName()
@@ -1091,7 +1108,7 @@ function AF.CreateSwitch(parent, width, height, labels)
     Mixin(switch, AF_SwitchMixin)
     Mixin(switch, AF_BaseWidgetMixin)
 
-    switch:SetLabels(labels)
+    -- switch:SetLabels(labels)
 
     AF.AddToPixelUpdater_OnShow(switch)
 

@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][地图]|r BtWQuests: Legion
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 军团再临
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 軍團再臨

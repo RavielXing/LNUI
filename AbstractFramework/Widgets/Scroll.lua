@@ -20,6 +20,22 @@ local function ScorllThumb_OnLeave(self)
     self:SetBackdropColor(self.r, self.g, self.b, 0.7)
 end
 
+local function UpdateSlotFrameAnchor(self)
+    if self.disableSlotFrameReanchor or not self:CanScroll() then
+        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
+    else
+        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", self.scrollBar, "BOTTOMLEFT", -self.horizontalMargin, 0)
+    end
+end
+
+local function UpdateScrollFrameAnchor(self)
+    if self.disableScrollFrameReanchor or not self:CanScroll() then
+        AF.SetPoint(self.scrollFrame, "BOTTOMRIGHT")
+    else
+        AF.SetPoint(self.scrollFrame, "BOTTOMRIGHT", -7, 0)
+    end
+end
+
 ---------------------------------------------------------------------
 -- scroll frame
 ---------------------------------------------------------------------
@@ -42,6 +58,10 @@ function AF_ScrollFrameMixin:GetVerticalScrollRange()
     return range > 0 and range or 0
 end
 
+function AF_ScrollFrameMixin:CanScroll()
+    return self:GetVerticalScrollRange() > 0
+end
+
 -- for mouse wheel
 function AF_ScrollFrameMixin:VerticalScroll(step)
     local scroll = self.scrollFrame:GetVerticalScroll() + step
@@ -60,13 +80,15 @@ end
 
 ---@param height number
 ---@param useRawValue? boolean if true, set height directly, otherwise use AF.SetHeight
-function AF_ScrollFrameMixin:SetContentHeight(height, useRawValue)
+function AF_ScrollFrameMixin:SetContentHeight(height, useRawValue, skipScrollReset)
     if useRawValue then
         self.scrollContent:SetHeight(height)
     else
         AF.SetHeight(self.scrollContent, height)
     end
-    self:ResetScroll()
+    if not skipScrollReset then
+        self:ResetScroll()
+    end
 end
 
 ---@param heights table heights of each item
@@ -79,6 +101,18 @@ end
 ---@param step number default is 25
 function AF_ScrollFrameMixin:SetScrollStep(step)
     self.step = step or 25
+end
+
+function AF_ScrollFrameMixin:GetScrollStep()
+    return self.step
+end
+
+function AF_ScrollFrameMixin:SetScroll(offset)
+    self.scrollFrame:SetVerticalScroll(AF.Clamp(offset, 0, self:GetVerticalScrollRange()))
+end
+
+function AF_ScrollFrameMixin:GetScroll()
+    return self.scrollFrame:GetVerticalScroll()
 end
 
 function AF_ScrollFrameMixin:Reset()
@@ -108,6 +142,115 @@ function AF_ScrollFrameMixin:UpdatePixels()
     self:ResetScroll()
 end
 
+function AF_ScrollFrameMixin:DisableScrollFrameReanchor(disabled)
+    self.disableScrollFrameReanchor = disabled
+    UpdateScrollFrameAnchor(self)
+end
+
+local function ScrollFrame_OnSizeChanged(scrollFrame)
+    -- update scrollContent width
+    scrollFrame:GetScrollChild():SetWidth(scrollFrame:GetWidth())
+end
+
+local function ScrollFrame_OnVerticalScroll(scrollFrame, offset)
+    local scrollParent = scrollFrame:GetParent()
+    local scrollBar = scrollParent.scrollBar
+    local scrollThumb = scrollParent.scrollThumb
+
+    if scrollParent:GetVerticalScrollRange() ~= 0 then
+        local scrollP = scrollFrame:GetVerticalScroll() / scrollParent:GetVerticalScrollRange()
+        local offsetY = -((scrollBar:GetHeight() - scrollThumb:GetHeight()) * scrollP)
+        scrollThumb:SetPoint("TOP", 0, offsetY)
+    else
+        scrollThumb:SetPoint("TOP")
+    end
+end
+
+local function ScrollContent_OnSizeChanged(scrollContent)
+    -- check if it can scroll
+    -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
+    -- "invisible" widgets should be hidden, then the scroll range is NOT accurate!
+    -- scrollFrame:SetScript("OnScrollRangeChanged", function(self, xOffset, yOffset) end)
+
+    local scrollFrame = scrollContent:GetParent()
+    local scrollParent = scrollFrame:GetParent()
+    local scrollBar = scrollParent.scrollBar
+    local scrollThumb = scrollParent.scrollThumb
+
+    -- set thumb height (%)
+    local p = scrollFrame:GetHeight() / scrollContent:GetHeight()
+    p = tonumber(string.format("%.3f", p))
+    if p < 1 then -- can scroll
+        local height = max(scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT)
+
+        -- NOTE: prevent a visual issue
+        if height > scrollBar:GetHeight() - abs(select(5, scrollThumb:GetPoint())) then
+            scrollThumb:SetPoint("TOP", 0, -(scrollBar:GetHeight() - height))
+        end
+
+        scrollThumb:SetHeight(height)
+
+        -- space for scrollBar
+        -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT", -7, 0)
+        scrollBar:Show()
+    else
+        -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
+        scrollBar:Hide()
+        scrollFrame:SetVerticalScroll(0)
+    end
+
+    UpdateScrollFrameAnchor(scrollParent)
+end
+
+local function ScrollThumb_OnMouseDown(scrollThumb, button)
+    if button ~= "LeftButton" then return end
+
+    local scrollParent = scrollThumb:GetParent():GetParent()
+    local scrollFrame = scrollParent.scrollFrame
+    local scrollBar = scrollParent.scrollBar
+
+    -- scrollFrame:SetScript("OnVerticalScroll", nil) -- disable OnVerticalScroll
+
+    local offsetY = select(5, scrollThumb:GetPoint(1))
+    local mouseY = select(2, GetCursorPosition()) -- https://warcraft.wiki.gg/wiki/API_GetCursorPosition
+    local scale = scrollThumb:GetEffectiveScale()
+    -- local currentScroll = scrollFrame:GetVerticalScroll()
+    local maxOffsetY = scrollBar:GetHeight() - scrollThumb:GetHeight()
+
+    scrollThumb:SetScript("OnUpdate", function(self)
+        local newMouseY = select(2, GetCursorPosition())
+        ------------------ y offset before dragging + mouse offset
+        local newOffsetY = offsetY + (newMouseY - mouseY) / scale
+
+        if newOffsetY >= 0 then -- top
+            -- AF.SetPoint(self, "TOP")
+            newOffsetY = 0
+        elseif -newOffsetY >= maxOffsetY then -- bottom
+            -- AF.SetPoint(self, "TOP", 0, -maxOffsetY)
+            newOffsetY = -maxOffsetY
+        else
+            -- AF.SetPoint(self, "TOP", 0, newOffsetY)
+        end
+
+        local vs = (-newOffsetY / maxOffsetY) * scrollParent:GetVerticalScrollRange()
+        scrollFrame:SetVerticalScroll(vs)
+    end)
+end
+
+local function ScrollThumb_OnMouseUp(scrollThumb)
+    -- local scrollFrame = scrollThumb:GetParent():GetParent().scrollFrame
+    -- scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_OnVerticalScroll) -- enable OnVerticalScroll
+    scrollThumb:SetScript("OnUpdate", nil)
+end
+
+local function ScrollParent_OnMouseWheel(self, delta)
+    if delta == 1 then -- scroll up
+        self:VerticalScroll(AF.ConvertPixelsForRegion(-self.step, self))
+    elseif delta == -1 then -- scroll down
+        self:VerticalScroll(AF.ConvertPixelsForRegion(self.step, self))
+    end
+end
+
 ---@param parent Frame
 ---@param name? string
 ---@param width? number
@@ -129,14 +272,14 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     -- scrollContent
     local scrollContent = CreateFrame("Frame", nil, scrollFrame)
     scrollParent.scrollContent = scrollContent
-    AF.SetHeight(scrollContent, 1)
+    scrollContent:SetHeight(1)
     scrollContent:SetWidth(scrollFrame:GetWidth())
     scrollFrame:SetScrollChild(scrollContent)
 
     -- for debugging
     -- local tex = scrollContent:CreateTexture(nil, "ARTWORK")
     -- tex:SetAllPoints(scrollContent)
-    -- tex:SetColorTexture(0, 1, 0, 0.1)
+    -- tex:SetColorTexture(0, 1, 0, 0.5)
 
     -- scrollBar
     local scrollBar = AF.CreateBorderedFrame(scrollParent, nil, 5, nil, color, borderColor)
@@ -159,93 +302,23 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
 
     Mixin(scrollParent, AF_ScrollFrameMixin)
 
-    -- on width changed (scrollBar show/hide)
-    scrollFrame:SetScript("OnSizeChanged", function()
-        -- update scrollContent width
-        scrollContent:SetWidth(scrollFrame:GetWidth())
-    end)
-
-    -- check if it can scroll
-    -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
-    -- "invisible" widgets should be hidden, then the scroll range is NOT accurate!
-    -- scrollFrame:SetScript("OnScrollRangeChanged", function(self, xOffset, yOffset) end)
-    scrollContent:SetScript("OnSizeChanged", function()
-        -- set thumb height (%)
-        local p = scrollFrame:GetHeight() / scrollContent:GetHeight()
-        p = tonumber(string.format("%.3f", p))
-        if p < 1 then -- can scroll
-            scrollThumb:SetHeight(max(scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT))
-            -- space for scrollBar
-            AF.SetPoint(scrollFrame, "BOTTOMRIGHT", -7, 0)
-            scrollBar:Show()
-        else
-            AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
-            scrollBar:Hide()
-            scrollFrame:SetVerticalScroll(0)
-        end
-    end)
-
-    local function OnVerticalScroll(self, offset)
-        if scrollParent:GetVerticalScrollRange() ~= 0 then
-            local scrollP = scrollFrame:GetVerticalScroll() / scrollParent:GetVerticalScrollRange()
-            local yoffset = -((scrollBar:GetHeight() - scrollThumb:GetHeight()) * scrollP)
-            scrollThumb:SetPoint("TOP", 0, yoffset)
-        else
-            scrollThumb:SetPoint("TOP")
-        end
-    end
-    scrollFrame:SetScript("OnVerticalScroll", OnVerticalScroll)
+    scrollFrame:SetScript("OnSizeChanged", ScrollFrame_OnSizeChanged)
+    scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_OnVerticalScroll)
+    scrollContent:SetScript("OnSizeChanged", ScrollContent_OnSizeChanged)
 
     -- dragging and scrolling
-    scrollThumb:SetScript("OnMouseDown", function(self, button)
-        if button ~= "LeftButton" then return end
-        scrollFrame:SetScript("OnVerticalScroll", nil) -- disable OnVerticalScroll
-
-        local offsetY = select(5, scrollThumb:GetPoint(1))
-        local mouseY = select(2, GetCursorPosition()) -- https://warcraft.wiki.gg/wiki/API_GetCursorPosition
-        local scale = scrollThumb:GetEffectiveScale()
-        local currentScroll = scrollFrame:GetVerticalScroll()
-        self:SetScript("OnUpdate", function(self)
-            local newMouseY = select(2, GetCursorPosition())
-            ------------------ y offset before dragging + mouse offset
-            local newOffsetY = offsetY + (newMouseY - mouseY) / scale
-
-            -- even scrollThumb:SetPoint is already done in OnVerticalScroll, but it's useful in some cases.
-            if newOffsetY >= 0 then -- top
-                AF.SetPoint(scrollThumb, "TOP")
-                newOffsetY = 0
-            elseif (-newOffsetY) + scrollThumb:GetHeight() >= scrollBar:GetHeight() then -- bottom
-                AF.SetPoint(scrollThumb, "TOP", 0, -(scrollBar:GetHeight() - scrollThumb:GetHeight()))
-                newOffsetY = -(scrollBar:GetHeight() - scrollThumb:GetHeight())
-            else
-                AF.SetPoint(scrollThumb, "TOP", 0, newOffsetY)
-            end
-            local vs = (-newOffsetY / (scrollBar:GetHeight()-scrollThumb:GetHeight())) * scrollParent:GetVerticalScrollRange()
-            scrollFrame:SetVerticalScroll(vs)
-        end)
-    end)
-
-    scrollThumb:SetScript("OnMouseUp", function(self)
-        scrollFrame:SetScript("OnVerticalScroll", OnVerticalScroll) -- enable OnVerticalScroll
-        self:SetScript("OnUpdate", nil)
-    end)
+    scrollThumb:SetScript("OnMouseDown", ScrollThumb_OnMouseDown)
+    scrollThumb:SetScript("OnMouseUp", ScrollThumb_OnMouseUp)
 
     -- enable mouse wheel scroll
     scrollParent:SetScrollStep(25)
     scrollParent:EnableMouseWheel(true)
-    scrollParent:SetScript("OnMouseWheel", function(self, delta)
-        if delta == 1 then -- scroll up
-            scrollParent:VerticalScroll(AF.ConvertPixelsForRegion(-scrollParent.step, scrollFrame))
-        elseif delta == -1 then -- scroll down
-            scrollParent:VerticalScroll(AF.ConvertPixelsForRegion(scrollParent.step, scrollFrame))
-        end
-    end)
+    scrollParent:SetScript("OnMouseWheel", ScrollParent_OnMouseWheel)
 
     AF.AddToPixelUpdater_OnShow(scrollParent)
 
     return scrollParent
 end
-
 
 ---------------------------------------------------------------------
 -- ScrollListGrid shared
@@ -309,12 +382,24 @@ end
 local AF_ScrollListMixin = {}
 
 ---@private
+function AF_ScrollListMixin:UpdateSlotSize()
+    for i = 1, self.slotNum do
+        if self.slotHeight then
+            AF.SetHeight(self.slots[i], self.slotHeight)
+        else
+            local spacing = AF.ConvertPixelsForRegion(self.slotSpacing, self) * (self.slotNum - 1)
+            self.slots[i]:SetHeight((self.slotFrame:GetHeight() - spacing) / self.slotNum)
+        end
+    end
+end
+
+---@private
 function AF_ScrollListMixin:UpdateSlots()
     for i = 1, self.slotNum do
         if not self.slots[i] then
             self.slots[i] = AF.CreateFrame(self.slotFrame)
             AF.RemoveFromPixelUpdater(self.slots[i])
-            AF.SetHeight(self.slots[i], self.slotHeight)
+
             AF.SetPoint(self.slots[i], "RIGHT")
             if i == 1 then
                 AF.SetPoint(self.slots[i], "TOPLEFT")
@@ -332,6 +417,19 @@ function AF_ScrollListMixin:UpdateSlots()
             end
         end
     end
+
+    if self.slotHeight then
+        if self.slotNum == 0 then
+            AF.SetHeight(self, 5)
+        else
+            AF.SetListHeight(self, self.slotNum, self.slotHeight, self.slotSpacing, self.verticalMargin, self.verticalMargin)
+        end
+    else
+        RunNextFrame(function()
+            self:UpdateSlotSize()
+        end)
+    end
+
     -- hide unused slots
     for i = self.slotNum + 1, #self.slots do
         self.slots[i]:Hide()
@@ -343,35 +441,35 @@ end
 
 function AF_ScrollListMixin:SetSlotNum(newSlotNum)
     self.slotNum = newSlotNum
-    if self.slotNum == 0 then
-        AF.SetHeight(self, 5)
-    else
-        AF.SetListHeight(self, self.slotNum, self.slotHeight, self.slotSpacing, self.verticalMargin, self.verticalMargin)
-    end
     self:UpdateSlots()
 end
 
 function AF_ScrollListMixin:SetSlotHeight(newHeight)
     self.slotHeight = newHeight
-    self:SetSlotNum(self.slotNum)
+    self:UpdateSlots()
+end
+
+function AF_ScrollListMixin:DisableSlotFrameReanchor(disabled)
+    self.disableSlotFrameReanchor = disabled
+    UpdateSlotFrameAnchor(self)
 end
 
 local function ScrollList_UpdateScrollBar(self)
-    if self.widgetNum > self.slotNum then -- can scroll
+    if self:CanScroll() then
         self.scrollBar:Show()
         local p = self.slotNum / self.widgetNum
         self.scrollThumb:SetHeight(max(self.scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT))
-        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", self.scrollBar, "BOTTOMLEFT", -self.horizontalMargin, 0)
     else
         self.scrollBar:Hide()
-        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
     end
+    UpdateSlotFrameAnchor(self)
 end
 
 --- this method cannot be used together with SetWidgetPool/SetupButtonGroup
 --- load and scroll to the first item
 ---@param widgets table
-function AF_ScrollListMixin:SetWidgets(widgets)
+---@param scrollTo number|nil index to scroll to, default is 1
+function AF_ScrollListMixin:SetWidgets(widgets, scrollTo)
     self.mode = "pre_created"
 
     self:Reset()
@@ -382,8 +480,9 @@ function AF_ScrollListMixin:SetWidgets(widgets)
         AF.RemoveFromPixelUpdater(w)
     end
 
-    self:SetScroll(1)
+    self:UpdateSlotSize()
     ScrollList_UpdateScrollBar(self)
+    self:SetScroll(scrollTo or 1)
 end
 
 --- this method cannot be used together with SetWidgets/SetupButtonGroup
@@ -393,28 +492,34 @@ function AF_ScrollListMixin:SetWidgetPool(pool)
     self.pool = pool
 end
 
+-- for button_group
 local function IdToIndexProcessor(k, v)
     return v.id or v.text, k
 end
 
 --- this method is only for SetWidgetPool/SetupButtonGroup
 --- load and scroll to the first item
----@param data table Keys must be consecutive integers starting from 1; each value will be used for widget.Load(value)
-function AF_ScrollListMixin:SetData(data)
+---@param data table Keys must be consecutive integers starting from 1; each value will be used for widget:Load(value)
+---@param scrollTo number|nil index to scroll to, default is 1
+function AF_ScrollListMixin:SetData(data, scrollTo)
     assert(self.pool, "AF_ScrollList:SetData requires a widget pool. Call SetWidgetPool/SetupButtonGroup first.")
 
     self:Reset()
     self.data = data
     self.widgetNum = #data
-    self.idToIndex = AF.ConvertTable(data, IdToIndexProcessor)
     self.lastClickedIndex = nil
+
+    if self.mode == "button_group" then
+        self.idToIndex = AF.ConvertTable(data, IdToIndexProcessor)
+    end
 
     if self.selected then
         wipe(self.selected)
     end
 
-    self:SetScroll(1)
+    self:UpdateSlotSize()
     ScrollList_UpdateScrollBar(self)
+    self:SetScroll(scrollTo or 1)
 end
 
 -- reset
@@ -454,7 +559,7 @@ function AF_ScrollListMixin:Reset()
     end
 
     -- resize / repoint
-    AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", 0, self.verticalMargin)
+    AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
     self.scrollBar:Hide()
 end
 
@@ -645,7 +750,6 @@ function AF_ScrollListMixin:Select(id, skipCallback)
                 ButtonGroup_Deselect(self, b, true)
             end
         end
-
     elseif self.multiSelect then
         if IsShiftKeyDown() and self.lastClickedIndex then
             local from = self.lastClickedIndex
@@ -686,7 +790,6 @@ function AF_ScrollListMixin:Select(id, skipCallback)
         if not skipCallback and self.onSelect then
             self.onSelect(self.selected)
         end
-
     else
         for b in self.pool:EnumerateActive() do
             if id == b.id then
@@ -859,14 +962,14 @@ end
 ---@param verticalMargin number top/bottom margin
 ---@param horizontalMargin number left/right margin
 ---@param slotNum number number of slots
----@param slotHeight number height of each slot
+---@param slotHeight number|nil height of each slot, if not provided, you should manually set the height of the list
 ---@param slotSpacing number spacing between widgets next to each other
 ---@param color? string|table background color
 ---@param borderColor? string|table border color
 ---@return AF_ScrollList scrollList
 function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slotNum, slotHeight, slotSpacing, color, borderColor)
     local scrollList = AF.CreateBorderedFrame(parent, name, nil, nil, color, borderColor)
-    AF.SetListHeight(scrollList, slotNum, slotHeight, slotSpacing, verticalMargin, verticalMargin)
+    -- AF.SetListHeight(scrollList, slotNum, slotHeight, slotSpacing, verticalMargin, verticalMargin)
 
     scrollList.slotNum = slotNum
     scrollList.slotHeight = slotHeight
@@ -929,7 +1032,6 @@ function AF.CreateScrollList(parent, name, verticalMargin, horizontalMargin, slo
 
     return scrollList
 end
-
 
 ---------------------------------------------------------------------
 -- scrol grid
@@ -1014,6 +1116,11 @@ function AF_ScrollGridMixin:SetSlotSize(newWidth, newHeight)
     self:SetSlotRowsAndColumns(self.slotRow, self.slotColumn)
 end
 
+function AF_ScrollGridMixin:DisableSlotFrameReanchor(disabled)
+    self.disableSlotFrameReanchor = disabled
+    UpdateSlotFrameAnchor(self)
+end
+
 function AF_ScrollGridMixin:SetWidgets(widgets)
     self:Reset()
     self.widgets = widgets
@@ -1029,11 +1136,10 @@ function AF_ScrollGridMixin:SetWidgets(widgets)
         self.scrollBar:Show()
         local p = self.slotRow / ceil(self.widgetNum / self.slotColumn)
         self.scrollThumb:SetHeight(max(self.scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT))
-        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", self.scrollBar, "BOTTOMLEFT", -self.horizontalMargin, 0)
     else
         self.scrollBar:Hide()
-        AF.SetPoint(self.slotFrame, "BOTTOMRIGHT", -self.horizontalMargin, self.verticalMargin)
     end
+    UpdateSlotFrameAnchor(self)
 
     -- update slot size
     self:UpdateSlotSize()

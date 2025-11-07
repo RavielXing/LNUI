@@ -4251,8 +4251,8 @@ self:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
             if ns.seachID ~= "" and not string.find(useName, ns.seachID) then
                 -- 跳过不匹配的项目，继续下一个循环
             else
-                local option = {
-                    type = "group",
+            local option = {
+                type = "group",
                     -- EasyPlay提供的技能查询
                     name = function()
                         local name = useName .. (state:IsDisabled(v, true) and "|cFFFF0000禁|r" or "")
@@ -4516,9 +4516,8 @@ found = true end
             }
 
             db.args.abilities.plugins.actions[ v ] = option
-            end
         end
-        
+    end
         -- 如果有搜索条件但没有匹配结果，显示提示信息
         if ns.seachID ~= "" then
             local hasResults = false
@@ -4651,7 +4650,6 @@ found = true end
         if db.args and db.args.items and db.args.items.plugins and db.args.items.plugins.equipment then
             wipe(db.args.items.plugins.equipment)
         end
-
         local abilities = {}
         local toggles = {}
 
@@ -4664,13 +4662,12 @@ found = true end
 
         for k, v in orderedPairs( abilities ) do
             local ability = class.abilities[ v ]
-            
             -- 筛选功能：如果有搜索条件，只显示匹配的项目
             if ns.searchItemName ~= "" and not string.find(ability.name, ns.searchItemName) then
                 -- 跳过不匹配的项目，继续下一个循环
             else
-                local option = {
-                    type = "group",
+            local option = {
+                type = "group",
                     -- EasyPlay提供的装备和道具
                     name = function()
                         local name = ability.name .. (state:IsDisabled(v, true) and "|cFFFF0000禁|r" or "")
@@ -8994,7 +8991,6 @@ do
                         end,
                         get = function()
                         end
-
                     },
                     spec = {
                         type = "select",

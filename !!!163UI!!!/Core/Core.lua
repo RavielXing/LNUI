@@ -799,7 +799,7 @@ U1STAFF={
     ["兜糖嘤嘤樱丶-国王之谷"]="|cFFFFFF00★|r|cffff5900萌|r|cffffb300新|r|cFFFFFF00★|r",
     ["闹闹卝条子-暗影之月"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00赞|r|cff96ff00美|r|cff3cff00者|r|cFFFFFF00★|r",
     ["梅塔特隆-加里索斯"]="|cFFFFFF00★|r|cffff5900手|r|cffffb300残|r|cfff0ff00大|r|cff96ff00领|r|cff3cff00主|r|cFFFFFF00★|r",
-    ["梦里奔跑的树-霜之哀伤"]="|cFFFFFF00★|r|cffff5900沐|r|cffffb300风|r|cFFFFFF00★|r",
+    ["梦里奔跑的树-回音山"]="|cFFFFFF00★|r|cffff5900沐|r|cffffb300风|r|cFFFFFF00★|r", ["姝荼染尘-霜之哀伤"]="|cFFFFFF00★|r|cffff5900沐|r|cffffb300风|r|cFFFFFF00★|r",
     ["帝火剑-国王之谷"]="|cFFFFFF00★|r|cffff5900防|r|cffffb300爆|r|cfff0ff00战|r|cFFFFFF00★|r",
 }
 

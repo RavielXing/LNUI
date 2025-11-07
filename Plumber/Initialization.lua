@@ -1,5 +1,5 @@
 local VERSION_TEXT = "v1.7.9";
-local VERSION_DATE = 1761400000;
+local VERSION_DATE = 1762300000;
 
 
 local addonName, addon = ...
@@ -192,6 +192,8 @@ local DefaultValues = {
     ItemUpgradeUI = true,
     HolidayDungeon = true,              --Auto select holiday dungeons once
     StaticPopup_Confirm = true,         --Add a brief delay to purchase non-refundable items / Reduce item conversion confirm delay
+    QueueStatus = false,                --Add a progress bar to LFG Eye
+        QueueStatus_ShowTime = false,   --Relative Queue Time
 
 
     --Tooltip
@@ -202,6 +204,7 @@ local DefaultValues = {
     TooltipProfessionKnowledge = true,  --Show unspent points on GameTooltip
     TooltipDelvesItem = true,           --Show weekly Coffer Key cap on chest tooltip
     TooltipItemQuest = true,            --Show the quest of quest starting items in bags
+    TooltipHousing = true,              --TEMP Midnight BETA PTR
 
 
     --Reduction
@@ -282,6 +285,7 @@ local DefaultValues = {
         LegionRemix_AutoUpgrade = true,
         LegionRemix_PaperDollTraitDetail = false,
     LegionRemix_HideWorldTier = true,
+    LegionRemix_LFGSpam = true,
 
 
     EnableNewByDefault = false,             --Always enable newly added features
@@ -370,6 +374,8 @@ do
         return tocVersion >= targetVersion
     end
     addon.IsToCVersionEqualOrNewerThan = IsToCVersionEqualOrNewerThan;
+
+    addon.IS_MIDNIGHT = IsToCVersionEqualOrNewerThan(120000);
 
     addon.IS_CLASSIC = C_AddOns.GetAddOnMetadata(addonName, "X-Flavor") ~= "retail";
 

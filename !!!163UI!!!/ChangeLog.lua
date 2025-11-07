@@ -8,6 +8,42 @@ logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年11月6日更新内容][389版]：|r
+1.老农小功能集(LNui)升级到20251104
+2.智能快捷按钮(LiteBuff)升级到5.3
+3.拍卖小助手(Auctionator)升级到301
+4.幻化装备提示(CaerdonWardrobe)升级到4.3.4
+5.团队框架(Cell)升级到269
+6.技能CD就绪(CooldownDone)升级到1.5.3
+7.Hekili输出助手(Hekili)升级到11.2.5-1.0.0
+8.商人界面扩展(Krowi_ExtendedVendorUI)升级到14.3
+9.全职业天赋汇总(MurlokExport)升级到20251105.012005
+10.传送通报(TeleportAnnouncer)升级到1.7.2
+11.聊天过滤器(WindChatFilter)升级到1.7.0
+12.便捷小工具插件(Plumber)升级到1.7.9-d
+13.装备装等观察(ItemInfoOverlay)角色列表新增"PVP装等自动切换"功能
+
+|cff19CCF9[2025年11月2日更新内容][388版]：|r
+1.库文件(!!!Libs)升级到20251031
+2.大脚黑市/工匠主程序(AbstractFramework)升级到r16
+3.拍卖小助手(Auctionator)升级到300
+4.背包增强插件(Baganator)升级到768
+5.幻化装备提示(CaerdonWardrobe)升级到4.3.3
+6.团队框架(Cell)升级到268
+7.团队报警(DBM-Core)升级到12.0.3
+8.DBM五人副本模块(DBM-Dungeons)升级到218
+9.多米诺动作条(Dominos)升级到11.2.4
+10.坐骑收集增强(MountsJournal)升级到11.2.15
+11.全职业天赋汇总(MurlokExport)升级到20251102.012253
+12.直观客人订单列表(PatronOffers)升级到1.4
+13.便捷小工具插件(Plumber)升级到1.7.9-c
+14.邮箱增强(Postal)升级到4.3.4
+15.背包物品同步(Syndicator)升级到246
+16.稀有精英探测(RareScanner)升级到11.2.5.5
+17.大米路线规划(MythicDungeonTools)升级到5.7.2
+18.技能超距提示(tullaRange)升级到11.2.0
+19.智能快捷按钮(LiteBuff)新增勤俭玩家的“噬魂强化符文”功能
+
 |cff19CCF9[2025年10月28日更新内容][387版]：|r
 1.团队框架(Cell)升级到267
 2.地图全笔记(HandyNotes_MapNotes)升级到3.1.4

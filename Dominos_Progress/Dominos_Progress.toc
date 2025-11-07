@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][界面]|r Dominos_Progress
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 多米诺动作条-进度条
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 多米諾動作條-進度條
@@ -16,7 +16,7 @@ main.lua
 progressBar.lua
 xpBar.lua
 reputationBar.lua
-artifactBar.lua
-azeriteBar.lua
+artifactBar.lua [AllowLoadGameType mainline]
+azeriteBar.lua [AllowLoadGameType mainline]
 honorBar.lua
 goldBar.lua

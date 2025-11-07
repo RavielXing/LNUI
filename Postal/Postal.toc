@@ -1,14 +1,14 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][管理]|r Postal
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 邮箱增强
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 郵箱增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
 ## Dependencies: !!!Libs
-## Version: v4.3.3
-## X-Build: 661
-## X-ReleaseDate: 2025-10-22T14:39:28Z
-## X-Revision: 661
+## Version: v4.3.4
+## X-Build: 663
+## X-ReleaseDate: 2025-10-29T20:49:10Z
+## X-Revision: 663
 ## Author: Xinhuan
 ## X-Credits: Ammo, Rabbit, Grennon, Mikk, oscarucb, Jonny aka The_Original_Manbot
 ## X-Category: Mail

@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][战斗]|r CooldownDone
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r CD就绪
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r CD就緒
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\CooldownDone\icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
-## Version: 1.5.2
+## Version: 1.5.3
 ## Notes: TTS Voice alert when CD ready
 ## Notes-zhCN: 语音通报 CD 就绪
 ## Notes-zhTW: 語音通報 CD 就緒

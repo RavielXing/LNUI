@@ -7,6 +7,8 @@ local ADDON_NAME, ItemInfoOverlay = ...
 local L = ItemInfoOverlay.Locale
 
 L["addon.name"] = ADDON_NAME
+L["pvpAutoSwitch.enable.title"] = "PVP裝等自動切換"
+L["pvpAutoSwitch.enable.tooltip"] = "根據當前區域自動切換PVP裝備裝等顯示"
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000此功能來自「SanluliUtils」，若你已載入該插件，此功能不會生效|r"
 L["characterFrame.durability.title"] = "顯示耐久度"
 L["characterFrame.durability.tooltip"] = "在角色面板顯示裝備的耐久度百分比"

@@ -177,7 +177,7 @@ end
 function AF_EditBoxMixin:SetLabelAlt(label)
     if not self.labelAlt then
         self.labelAlt = AF.CreateFontString(self)
-        AF.SetPoint(self.labelAlt, "BOTTOMLEFT", self, "TOPLEFT", 0, 2)
+        AF.SetPoint(self.labelAlt, "BOTTOMLEFT", self, "TOPLEFT", 2, 2)
         self:HookOnEnable(function()
             self.labelAlt:SetColor("white")
         end)
@@ -188,11 +188,95 @@ function AF_EditBoxMixin:SetLabelAlt(label)
     self.labelAlt:SetText(label or "")
 end
 
+local function AF_EditBox_OnEditFocusGained(self)
+    if self.onEditFocusGained then self.onEditFocusGained(self) end
+    self:HighlightText()
+end
+
+local function AF_EditBox_OnEditFocusLost(self)
+    if self.onEditFocusLost then self.onEditFocusLost(self) end
+    self:HighlightText(0, 0)
+end
+
+local function AF_EditBox_OnEscapePressed(self)
+    if self.onEscapePressed then self.onEscapePressed(self) end
+    self:ClearFocus()
+end
+
+local function AF_EditBox_OnEnterPressed(self)
+    if self.onEnterPressed then self.onEnterPressed(self:GetValue(), self) end
+    self:ClearFocus()
+end
+
+local function AF_EditBox_OnDisable(self)
+    self:SetTextColor(AF.GetColorRGB("disabled"))
+    self:SetBackdropBorderColor(AF.GetColorRGB("border", 0.7))
+end
+
+local function AF_EditBox_OnEnable(self)
+    self:SetTextColor(1, 1, 1, 1)
+    if self._borderColor then
+        self:SetBackdropBorderColor(AF.UnpackColor(self._borderColor))
+    else
+        self:SetBackdropBorderColor(0, 0, 0, 1)
+    end
+end
+
+local function AF_EditBox_OnEnter(self)
+    if not self:IsEnabled() then return end
+    if self.highlight then self.highlight:Show() end
+end
+
+local function AF_EditBox_OnLeave(self)
+    if not self:IsEnabled() then return end
+    if self.highlight then self.highlight:Hide() end
+end
+
+local function AF_EditBox_OnTextChanged(self, userChanged)
+    -- NOTE: this is weird
+    -- OnTextChanged seems to be invoked immediately after this script is set & OnShow (if is hidden before)
+    --! be careful when using on a dialog
+
+    if self:GetText() == "" then
+        self.label:Show()
+    else
+        self.label:Hide()
+    end
+
+    local value = self:GetValue()
+
+    if self.onTextChanged then
+        self.onTextChanged(value, userChanged, self)
+    end
+
+    if userChanged then
+        if self.notUserChangable then
+            self:SetText(self.value or "") -- restore
+            self:SetCursorPosition(0)
+            return
+        end
+
+        if self.confirmBtn then
+            if self.value ~= value and (self.mode ~= "number" or value) then
+                self.confirmBtn:Show()
+            else
+                self.confirmBtn:Hide()
+            end
+        end
+    else
+        self.value = value -- update value
+    end
+end
+
+local function AF_EditBox_OnHide(self)
+    self:SetText(self.value or "") -- restore
+end
+
 ---@param parent Frame
 ---@param label? string
 ---@param width? number
 ---@param height? number
----@param mode? string "multiline"|"number"|"trim"|nil
+---@param mode? "multiline"|"number"|"trim"|nil
 ---@param font? string|Font
 ---@return AF_EditBox
 function AF.CreateEditBox(parent, label, width, height, mode, font)
@@ -222,94 +306,23 @@ function AF.CreateEditBox(parent, label, width, height, mode, font)
     eb:SetTextInsets(4, 4, 0, 0)
     eb:SetAutoFocus(false)
 
-    eb:SetScript("OnEditFocusGained", function()
-        if eb.onEditFocusGained then eb.onEditFocusGained(eb) end
-        eb:HighlightText()
-    end)
-
-    eb:SetScript("OnEditFocusLost", function()
-        if eb.onEditFocusLost then eb.onEditFocusLost(eb) end
-        eb:HighlightText(0, 0)
-    end)
-
-    eb:SetScript("OnEscapePressed", function()
-        if eb.onEscapePressed then eb.onEscapePressed(eb) end
-        eb:ClearFocus()
-    end)
-
-    eb:SetScript("OnEnterPressed", function()
-        if eb.onEnterPressed then eb.onEnterPressed(eb:GetValue(), eb) end
-        eb:ClearFocus()
-    end)
-
-    eb:SetScript("OnDisable", function()
-        eb:SetTextColor(AF.GetColorRGB("disabled"))
-        eb:SetBackdropBorderColor(AF.GetColorRGB("border", 0.7))
-    end)
-
-    eb:SetScript("OnEnable", function()
-        eb:SetTextColor(1, 1, 1, 1)
-        if eb._borderColor then
-            eb:SetBackdropBorderColor(AF.UnpackColor(eb._borderColor))
-        else
-            eb:SetBackdropBorderColor(0, 0, 0, 1)
-        end
-    end)
-
     eb.highlight = AF.CreateTexture(eb, nil, AF.GetColorTable(eb.accentColor, 0.07))
     AF.SetPoint(eb.highlight, "TOPLEFT", 1, -1)
     AF.SetPoint(eb.highlight, "BOTTOMRIGHT", -1, 1)
     eb.highlight:Hide()
 
-    eb:SetScript("OnEnter", function()
-        if not eb:IsEnabled() then return end
-        eb.highlight:Show()
-    end)
-
-    eb:SetScript("OnLeave", function()
-        if not eb:IsEnabled() then return end
-        eb.highlight:Hide()
-    end)
-
     eb.value = "" -- init value
 
-    -- NOTE: this is weird
-    -- OnTextChanged seems to be invoked immediately after this script is set & OnShow (if is hidden before)
-    --! be careful when using on a dialog
-    eb:SetScript("OnTextChanged", function(self, userChanged)
-        if eb:GetText() == "" then
-            eb.label:Show()
-        else
-            eb.label:Hide()
-        end
-
-        local value = eb:GetValue()
-
-        if eb.onTextChanged then
-            eb.onTextChanged(value, userChanged, self)
-        end
-
-        if userChanged then
-            if eb.notUserChangable then
-                eb:SetText(eb.value or "") -- restore
-                return
-            end
-
-            if eb.confirmBtn then
-                if eb.value ~= value and (self.mode ~= "number" or value) then
-                    eb.confirmBtn:Show()
-                else
-                    eb.confirmBtn:Hide()
-                end
-            end
-        else
-            eb.value = value -- update value
-        end
-    end)
-
-    eb:SetScript("OnHide", function()
-        eb:SetText(eb.value or "") -- restore
-    end)
+    eb:SetScript("OnTextChanged", AF_EditBox_OnTextChanged)
+    eb:SetScript("OnEditFocusGained", AF_EditBox_OnEditFocusGained)
+    eb:SetScript("OnEditFocusLost", AF_EditBox_OnEditFocusLost)
+    eb:SetScript("OnEscapePressed", AF_EditBox_OnEscapePressed)
+    eb:SetScript("OnEnterPressed", AF_EditBox_OnEnterPressed)
+    eb:SetScript("OnDisable", AF_EditBox_OnDisable)
+    eb:SetScript("OnEnable", AF_EditBox_OnEnable)
+    eb:SetScript("OnEnter", AF_EditBox_OnEnter)
+    eb:SetScript("OnLeave", AF_EditBox_OnLeave)
+    eb:SetScript("OnHide", AF_EditBox_OnHide)
 
     AF.AddToPixelUpdater_OnShow(eb)
 
@@ -330,6 +343,10 @@ end
 
 function AF_ScrollEditBoxMixin:GetText()
     return self.eb:GetText()
+end
+
+function AF_ScrollEditBoxMixin:GetValue()
+    return self.eb:GetValue()
 end
 
 function AF_ScrollEditBoxMixin:Clear()
@@ -454,6 +471,10 @@ function AF_ScrollEditBoxMixin:IsAutoFocus()
     return self.eb:IsAutoFocus()
 end
 
+function AF_ScrollEditBoxMixin:SetTextColor(...)
+    self.eb:SetTextColor(...)
+end
+
 ---@param start? number
 ---@param stop? number
 function AF_ScrollEditBoxMixin:HighlightText(start, stop)
@@ -465,16 +486,83 @@ function AF_ScrollEditBoxMixin:SetLabel(label)
     self.eb:SetLabel(label)
 end
 
+---@param label string
+function AF_ScrollEditBoxMixin:SetLabelAlt(label)
+    self.eb.SetLabelAlt(self, label)
+end
+
+--! NOTE: this may cause strange cursor and text misalignment issues
+function AF_ScrollEditBoxMixin:SetSpacing(spacing)
+    self.eb:SetSpacing(spacing)
+end
+
+local function AF_ScrollEditBox_ScrollFrame_OnEnter(scrollFrame)
+    if not scrollFrame:GetParent():IsEnabled() then return end
+    scrollFrame.highlight:Show()
+end
+
+local function AF_ScrollEditBox_ScrollFrame_OnLeave(scrollFrame)
+    if not scrollFrame:GetParent():IsEnabled() then return end
+    scrollFrame.highlight:Hide()
+end
+
+local function AF_ScrollEditBox_ScrollFrame_OnMouseDown(scrollFrame)
+    scrollFrame:GetParent().eb:SetFocus(true)
+end
+
+local function AF_ScrollEditBox_OnEnter(eb)
+    AF_ScrollEditBox_ScrollFrame_OnEnter(eb:GetParent():GetParent())
+end
+
+local function AF_ScrollEditBox_OnLeave(eb)
+    AF_ScrollEditBox_ScrollFrame_OnLeave(eb:GetParent():GetParent())
+end
+
+local function AF_ScrollEditBox_OnEnterPressed(eb)
+    eb:Insert("\n")
+end
+
+local function AF_ScrollEditBox_OnCursorChanged(eb, x, y, arg, lineHeight)
+    -- https://warcraft.wiki.gg/wiki/UIHANDLER_OnCursorChanged
+    local frame = eb:GetParent():GetParent():GetParent()
+    if not frame:IsEnabled() then return end
+
+    lineHeight = lineHeight + eb:GetSpacing()
+    frame:SetScrollStep(lineHeight)
+
+    local vs = frame.scrollFrame:GetVerticalScroll()
+    local h  = frame.scrollFrame:GetHeight()
+
+    if vs + y > 0 then
+        -- cursor above current view
+        frame.scrollFrame:SetVerticalScroll(-y)
+    elseif vs + y - lineHeight + h < 0 then
+        -- cursor below current view
+        -- insets + cursorHeight
+        local offset = AF.ConvertPixelsForRegion(4, eb) * 2 + lineHeight - y - h
+        if offset > frame.scrollFrame:GetVerticalScrollRange() then
+            frame:ScrollToBottom()
+        else
+            frame.scrollFrame:SetVerticalScroll(offset)
+        end
+    end
+end
+
+local function AF_ScrollEditBox_OnTextChanged(eb)
+    local frame = eb:GetParent():GetParent():GetParent()
+    frame:SetContentHeight(eb:GetHeight(), true, true)
+    if frame.scrollFrame:GetVerticalScroll() > frame.scrollFrame:GetVerticalScrollRange() then
+        frame:ScrollToBottom()
+    end
+end
+
 ---@param parent Frame
 ---@param name string
 ---@param label? string
 ---@param width? number
 ---@param height? number
----@param scrollStep? number default 1
 ---@return AF_ScrollEditBox frame
-function AF.CreateScrollEditBox(parent, name, label, width, height, scrollStep)
-    scrollStep = scrollStep or 1
-
+function AF.CreateScrollEditBox(parent, name, label, width, height)
     local frame = AF.CreateScrollFrame(parent, name, width, height, "none", "none")
     AF.ApplyDefaultBackdropWithColors(frame.scrollFrame, "widget")
     AF.ApplyDefaultBackdropWithColors(frame.scrollBar)
@@ -483,19 +571,13 @@ function AF.CreateScrollEditBox(parent, name, label, width, height, scrollStep)
 
     -- highlight
     local highlight = AF.CreateTexture(frame.scrollFrame, nil, AF.GetColorTable(frame.accentColor, 0.07))
+    frame.scrollFrame.highlight = highlight
     AF.SetPoint(highlight, "TOPLEFT", 1, -1)
     AF.SetPoint(highlight, "BOTTOMRIGHT", -1, 1)
     highlight:Hide()
 
-    frame.scrollFrame:SetScript("OnEnter", function()
-        if not frame:IsEnabled() then return end
-        highlight:Show()
-    end)
-
-    frame.scrollFrame:SetScript("OnLeave", function()
-        if not frame:IsEnabled() then return end
-        highlight:Hide()
-    end)
+    frame.scrollFrame:SetScript("OnEnter", AF_ScrollEditBox_ScrollFrame_OnEnter)
+    frame.scrollFrame:SetScript("OnLeave", AF_ScrollEditBox_ScrollFrame_OnLeave)
 
     -- edit box
     local eb = AF.CreateEditBox(frame.scrollContent, label, 10, 20, "multiline")
@@ -505,39 +587,13 @@ function AF.CreateScrollEditBox(parent, name, label, width, height, scrollStep)
     eb:SetPoint("TOPLEFT")
     eb:SetPoint("RIGHT")
     eb:SetTextInsets(4, 4, 4, 4)
-    eb:SetSpacing(2)
-    eb:SetScript("OnEnter", frame.scrollFrame:GetScript("OnEnter"))
-    eb:SetScript("OnLeave", frame.scrollFrame:GetScript("OnLeave"))
-
-    eb:SetScript("OnEnterPressed", function(self) self:Insert("\n") end)
-
-    -- https://warcraft.wiki.gg/wiki/UIHANDLER_OnCursorChanged
-    eb:SetScript("OnCursorChanged", function(self, x, y, arg, lineHeight)
-        if not frame:IsEnabled() then return end
-
-        frame:SetScrollStep((lineHeight + eb:GetSpacing()) * scrollStep)
-
-        local vs = frame.scrollFrame:GetVerticalScroll()
-        local h  = frame.scrollFrame:GetHeight()
-
-        local cursorHeight = lineHeight + abs(y) + 8 + eb:GetSpacing()
-
-        if vs + y > 0 then -- cursor above current view
-            frame.scrollFrame:SetVerticalScroll(-y)
-        elseif cursorHeight > h + vs then
-            frame.scrollFrame:SetVerticalScroll(cursorHeight-h)
-        end
-
-        if frame.scrollFrame:GetVerticalScroll() > frame.scrollFrame:GetVerticalScrollRange() then frame:ScrollToBottom() end
-    end)
-
-    eb:HookScript("OnTextChanged", function()
-        frame:SetContentHeight(eb:GetHeight(), true)
-    end)
-
-    frame.scrollFrame:SetScript("OnMouseDown", function()
-        eb:SetFocus(true)
-    end)
+    -- eb:SetSpacing(2)
+    eb:SetScript("OnEnter", AF_ScrollEditBox_OnEnter)
+    eb:SetScript("OnLeave", AF_ScrollEditBox_OnLeave)
+    eb:SetScript("OnEnterPressed", AF_ScrollEditBox_OnEnterPressed)
+    eb:SetScript("OnCursorChanged", AF_ScrollEditBox_OnCursorChanged)
+    eb:HookScript("OnTextChanged", AF_ScrollEditBox_OnTextChanged)
+    frame.scrollFrame:SetScript("OnMouseDown", AF_ScrollEditBox_ScrollFrame_OnMouseDown)
 
     frame._isEnabled = true
     Mixin(frame, AF_ScrollEditBoxMixin)

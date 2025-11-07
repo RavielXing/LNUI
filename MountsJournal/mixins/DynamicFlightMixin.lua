@@ -1,3 +1,4 @@
+local addon, ns = ...
 MJDynamicFlightModeButtonMixin = {}
 
 
@@ -38,7 +39,7 @@ end
 
 
 function MJDynamicFlightModeButtonMixin:onDragStart()
-	if InCombatLockdown() then return end
+	if InCombatLockdown() or ns.util.isMidnight then return end
 	C_MountJournal.PickupDynamicFlightMode()
 end
 
@@ -47,9 +48,11 @@ function MJDynamicFlightModeButtonMixin:displayTooltip()
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip:SetSpellByID(self.spellID)
 	GameTooltip_AddBlankLineToTooltip(GameTooltip)
-	GameTooltip_AddColoredLine(GameTooltip, FLIGHT_MODE_TOGGLE_TOOLTIP_SUBTEXT, GREEN_FONT_COLOR)
-	if InCombatLockdown() then
-		GameTooltip_AddErrorLine(GameTooltip, SPELL_FAILED_AFFECTING_COMBAT)
+	if not ns.util.isMidnight then
+		GameTooltip_AddColoredLine(GameTooltip, FLIGHT_MODE_TOGGLE_TOOLTIP_SUBTEXT, GREEN_FONT_COLOR)
+		if InCombatLockdown() then
+			GameTooltip_AddErrorLine(GameTooltip, SPELL_FAILED_AFFECTING_COMBAT)
+		end
 	end
 	GameTooltip:Show()
 end
@@ -71,7 +74,11 @@ end
 
 function MJDynamicFlightSkillTreeButtonMixin:onClick()
 	GenericTraitUI_LoadUI()
-	GenericTraitFrame:SetSystemID(Constants.MountDynamicFlightConsts.TRAIT_SYSTEM_ID)
+	if GenericTraitFrame.SetConfigIDBySystemID then -- midnight
+		GenericTraitFrame:SetConfigIDBySystemID(Constants.MountDynamicFlightConsts.TRAIT_SYSTEM_ID)
+	else
+		GenericTraitFrame:SetSystemID(Constants.MountDynamicFlightConsts.TRAIT_SYSTEM_ID)
+	end
 	GenericTraitFrame:SetTreeID(Constants.MountDynamicFlightConsts.TREE_ID)
 	ToggleFrame(GenericTraitFrame)
 end

@@ -1722,6 +1722,7 @@ AL["MAP_MENU_DISABLE_WEEKLY_REP_FILTER"] = "Show rare NPCs that don't give reput
 AL["MAP_MENU_EVENTS"] = "Event icons"
 AL["MAP_MENU_FILTER"] = "Filter:"
 AL["MAP_MENU_FILTER_ALL"] = "Deselect/Select all"
+AL["MAP_MENU_FILTER_ALL_GROUP"] = "Deselect/Select all in group '%s'."
 AL["MAP_MENU_FILTER_CONTAINERS"] = "Containers in this map"
 AL["MAP_MENU_FILTER_CONTAINERS_ACHIEVEMENT"] = "Filter already acquired containers that are part of an achievement"
 AL["MAP_MENU_FILTER_DESELECT"] = "Deselect to filter:"

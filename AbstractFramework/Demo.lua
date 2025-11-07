@@ -13,7 +13,7 @@ function AF.ShowDemo()
     local demo = AF.CreateHeaderedFrame(AF.UIParent, "AF_DEMO",
         AF.GetIconString("AF", 16) .. AF.GetGradientText("AbstractFramework", "blazing_tangerine", "vivid_raspberry")
         .. " " .. AF.WrapTextInColor(AF.GetAddOnVersion(AF.name) .. " Demo", "white"), 710, 520)
-    AF.SetPoint(demo, "LEFT", 100, 0)
+    AF.SetPoint(demo, "CENTER")
     demo:SetFrameLevel(500)
     demo:SetTitleJustify("LEFT")
 
@@ -230,7 +230,9 @@ function AF.ShowDemo()
     -----------------------------------------------------------------------------
     --                                  switch                                 --
     -----------------------------------------------------------------------------
-    local sw1 = AF.CreateSwitch(demo, 150, 20, {
+    local sw1 = AF.CreateSwitch(demo, 150, 20)
+    AF.SetPoint(sw1, "TOPLEFT", sf1, "BOTTOMLEFT", 0, -10)
+    sw1:SetLabels({
         {
             ["text"] = "20",
             ["value"] = 20,
@@ -253,14 +255,13 @@ function AF.ShowDemo()
             end,
         },
         {
-            ["text"] = "400",
-            ["value"] = 400,
+            ["text"] = "700",
+            ["value"] = 700,
             ["onClick"] = function()
-                sf1:SetContentHeight(400)
+                sf1:SetContentHeight(700)
             end,
         }
     })
-    AF.SetPoint(sw1, "TOPLEFT", sf1, "BOTTOMLEFT", 0, -10)
     sw1:SetSelectedValue(20)
 
 
@@ -336,8 +337,7 @@ function AF.ShowDemo()
 
     do
         local data = {
-            druid = {774, 8936, 190984},
-            monk = {119611, 124682, 450805},
+            druid = {774, 8936},
             priest = {139, 41635, 17},
         }
 

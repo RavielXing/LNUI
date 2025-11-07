@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
@@ -53,6 +53,10 @@ Modules\MerchantPrice.lua
 Modules\BossBanner.lua
 Modules\SoftTargetName.lua
 
+
+Modules\Beta\Beta.xml [AllowLoadGameType Mainline Beta]
+
+
 #TWW
 Modules\DelvesScenario.lua
 Modules\DelvesDashboard.lua
@@ -75,6 +79,7 @@ Modules\ExpansionLandingPage\ExpansionLandingPage_TWW.xml
 Modules\BlizzFix_ModelLoading.lua
 Modules\Timerunning\LegionRemix.xml
 Modules\HolidayDungeon.lua
+Modules\QueueStatus.lua
 
 #Modules\MerchantUI\MerchantUI.xml
 

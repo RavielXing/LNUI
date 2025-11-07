@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][界面]|r LiteBuff
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 智能快捷按钮
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 智能快捷按鈕
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
 ## Dependencies: !!!Libs
 ## Notes-zhCN: 针对每个职业配置的快捷施法条
-## Version: 5.1
+## Version: 5.3
 ## Author: Abin, 沐风
 ## SavedVariables: LiteBuffDB
 ## SavedVariablesPerCharacter: LiteBuffCharDB

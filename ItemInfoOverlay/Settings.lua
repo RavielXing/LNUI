@@ -814,6 +814,17 @@ local settings = {
                     onValueChanged = function(value)
                     end,
                 },
+                {
+                    -- PVP自动切换
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["pvpAutoSwitch.enable.title"],
+                    tooltip = L["pvpAutoSwitch.enable.tooltip"],
+                    key = "equipmentSummary.pvpAutoSwitch.enable",
+                    default = true,
+                    onValueChanged = function(value)
+                    end,
+                },
             }
         },
         {

@@ -3,6 +3,8 @@ local ADDON_NAME, ItemInfoOverlay = ...
 local L = ItemInfoOverlay.Locale
 
 L["addon.name"] = ADDON_NAME
+L["pvpAutoSwitch.enable.title"] = "PVP installation and automatic switching"
+L["pvpAutoSwitch.enable.tooltip"] = "Automatically switch PVP equipment display based on the current region"
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000This feature comes from \"SanluliUtils\". If you have this addon loaded, this feature will not work|r"
 L["characterFrame.durability.title"] = "Show Durability"
 L["characterFrame.durability.tooltip"] = "Display equipment durability percentage on character frame"

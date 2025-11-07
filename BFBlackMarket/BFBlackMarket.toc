@@ -1,4 +1,4 @@
-## Interface: 110205
+## Interface: 110205, 110207, 120000
 ## Title:|cff19CCF9[LNui][物品]|r BFBlackMarket
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚黑市
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚黑市
@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\BFBlackMarket\BFBM
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
-## Version: r10
+## Version: r11
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFBM_DB,BFBM_DataUpload
 ## AddonCompartmentFunc: BFBM_OnAddonCompartmentClick
