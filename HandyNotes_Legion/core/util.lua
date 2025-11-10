@@ -96,6 +96,9 @@ local function PrepareLinks(str)
 end
 
 local function RenderLinks(str, nameOnly)
+    -- 修复：检查 str 是否为 nil
+    if not str then return "" end
+    
     -- render numeric ids
     local links, _ = str:gsub('{(%l+):(%d+)(%l*)}', function(type, id, suffix)
         id = tonumber(id)

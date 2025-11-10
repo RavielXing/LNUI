@@ -5,10 +5,9 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Syndicator\Assets\logo.tga
 ## Dependencies: !!!Libs, Baganator
-## Version: 246
+## Version: 247
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
-
 ## Category-enUS: Inventory
 ## Category-deDE: Inventar
 ## Category-esES: Inventario

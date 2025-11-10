@@ -16,7 +16,6 @@ local CONFIG_ITEM_SETS = "itemSets.enable"
 local CONFIG_ITEM_SETS_UNIQUE = "itemSets.unique"
 local CONFIG_ITEM_STATS = "itemStats.enable"
 local CONFIG_ITEM_LEVEL_COLOR = "itemLevel.color"
-local CONFIG_PVP_AUTO_SWITCH = "pvpAutoSwitch.enable"
 
 local ITEM_LEVEL_AND_SPEC_FORMAT = "|cffffd200"..ITEM_LEVEL:gsub("%%d", "%%.1f").."|r %s%s%s|r\n "
 local ITEM_LEVEL_AND_SPEC_WITH_PVP_FORMAT = "|cffffd200"..ITEM_LEVEL:gsub("%%d", "%%.1f").."|r %s%s%s|r\n|cffffd200"..ITEM_UPGRADE_PVP_ITEM_LEVEL_STAT_FORMAT:gsub("%%d", "%%.1f").."|r\n "
@@ -54,51 +53,6 @@ local EQUIPMENT_SLOTS = {
     {slotId = 16, name = MAINHANDSLOT},
     {slotId = 17, name = SECONDARYHANDSLOT}
 }
-
--- PVP状态常量
-local PVP_STATES = {
-    NORMAL = 0,
-    WAR_MODE = 1,
-    BATTLEGROUND = 2,
-    ARENA = 3,
-    WORLD_PVP = 4
-}
-
---------------------
--- PVP状态检测函数
---------------------
-function Module:IsInPVPState()
-    if not Module:GetConfig(CONFIG_PVP_AUTO_SWITCH) then
-        return PVP_STATES.NORMAL
-    end
-    
-    -- 检查战争模式
-    if C_PvP.IsWarModeDesired() then
-        return PVP_STATES.WAR_MODE
-    end
-    
-    -- 检查是否在战场或竞技场中
-    local inInstance, instanceType = IsInInstance()
-    if inInstance then
-        if instanceType == "pvp" then
-            return PVP_STATES.BATTLEGROUND
-        elseif instanceType == "arena" then
-            return PVP_STATES.ARENA
-        end
-    end
-    
-    -- 检查是否在PVP区域 - 使用正确的API
-    local pvpType = GetZonePVPInfo()
-    if pvpType == "combat" or pvpType == "hostile" then
-        return PVP_STATES.WORLD_PVP
-    end
-	
-    return PVP_STATES.NORMAL
-end
-
-function Module:ShouldShowPVPEquipment()
-    return self:IsInPVPState() > PVP_STATES.NORMAL
-end
 
 --------------------
 -- Mixin
@@ -173,6 +127,8 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     local temp = self.ItemLevel:GetText()
 
+    
+
     -- 重新计算宽度
     self.ItemLevel:SetText("1000")
     local itemLevelWidth = self.ItemLevel:GetUnboundedStringWidth()
@@ -186,23 +142,9 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
     self.unit = unit
     self.slot = slot
     itemLink = itemLink or GetInventoryItemLink(unit, slot)
-    
-    -- 检查是否应该显示PVP装备
-    local showPVP = Module:ShouldShowPVPEquipment()
-    
     if itemLink then
-        local tooltipInfo = C_TooltipInfo.GetInventoryItem(unit, slot)
-        local itemLevelFromTooltip, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
-        itemLevel = itemLevel or itemLevelFromTooltip
-
-        -- 在PVP状态下优先显示PVP装备等级
-        if showPVP and pvpItemLevel and pvpItemLevel > itemLevel then
-            itemLevel = pvpItemLevel
-            -- 添加PVP标记
-            if not string.find(itemLevel, "|cff00ff00") then
-                itemLevel = "|cff00ff00" .. itemLevel .. "|r"
-            end
-        end
+        
+        itemLevel = itemLevel or Utils.GetItemLevelFromTooltipInfo(C_TooltipInfo.GetInventoryItem(unit, slot))
 
         if itemLevel and Module:GetConfig(CONFIG_ITEM_LEVEL_COLOR) then
             itemLevel = Utils.GetColoredItemLevelText(itemLevel, itemLink)
@@ -251,6 +193,7 @@ function IIOEquipmentSummaryEntryMixin:Clear()
     self.ItemLevel:SetText("|cff7f7f7f-|r")
     self.ItemLink:SetText("|cff7f7f7f"..(self.slotName or "-").."|r")
 end
+
 
 function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versatility)
     if crit then
@@ -425,20 +368,12 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local totalItemLevel = 0
         local totalPvpItemLevel = 0
 
-        -- 检查PVP状态
-        local showPVP = Module:ShouldShowPVPEquipment()
-
         for i, entry in pairs(self.slots) do
             local link = GetInventoryItemLink(self.unit, i)
 
             if link then
                 local tooltipInfo = C_TooltipInfo.GetInventoryItem(self.unit, i)
-                local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
-
-                -- 在PVP状态下优先使用PVP装备等级
-                if showPVP and pvpItemLevel and pvpItemLevel > itemLevel then
-                    itemLevel = pvpItemLevel
-                end
+                local itemLevel, currentItemLevel, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
                 if itemLevel then
                     totalItemLevel = totalItemLevel + itemLevel
@@ -446,6 +381,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 end
 
                 -- 从鼠标提示中获取物品属性, 以获得正确的主属性及附魔、宝石提供的属性
+                -- C_Item.GetItemStats(link)
                 local stats, pstat = Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
                 if stats then
@@ -499,7 +435,16 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                     end
                 end
 
-                entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
+                if Module:GetConfig("itemLevel.style") == 2 then
+                    -- 使用PvP物品等级
+                    entry:SetItemFromUnitInventory(self.unit, i, link, pvpItemLevel)
+                elseif Module:GetConfig("itemLevel.style") == 1 and currentItemLevel == pvpItemLevel then
+                    -- 随PvP状态动态调整
+                    entry:SetItemFromUnitInventory(self.unit, i, link, pvpItemLevel)
+                else
+                    entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
+                end
+
             else
                 if i == 17 then
                     link = GetInventoryItemLink(self.unit, 16)
@@ -522,7 +467,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             end
         end
 
-        self:RefreshItemLevelAndSpec(totalItemLevel / 16, totalPvpItemLevel / 16)
+        self:RefreshItemLevelAndSpec(totalItemLevel / 16, totalPvpItemLevel / 16, specName)
 
         if numItemSets > 0 then
             local text = format("|cffffd200%s:|r\n", LOOT_JOURNAL_ITEM_SETS)
@@ -656,9 +601,7 @@ function IIOEquipmentSummaryFrameMixin:RefreshItemLevelAndSpec(itemLevel, pvpIte
         _, specName, _, specIcon  = GetSpecializationInfoForSpecID(GetInspectSpecialization(self.unit))
     end
 
-    -- 在PVP状态下优先显示PVP装备等级
-    local showPVP = Module:ShouldShowPVPEquipment()
-    if showPVP and pvpItemLevel and pvpItemLevel > itemLevel then
+    if pvpItemLevel and pvpItemLevel > itemLevel then
         self.SubTitle:SetFormattedText(ITEM_LEVEL_AND_SPEC_WITH_PVP_FORMAT, itemLevel, hexColorMarkup, specName or "", className, pvpItemLevel)
     else
         self.SubTitle:SetFormattedText(ITEM_LEVEL_AND_SPEC_FORMAT, itemLevel, hexColorMarkup, specName or "", className)
@@ -670,19 +613,6 @@ function IIOEquipmentSummaryFrameMixin:RefreshItemLevelAndSpec(itemLevel, pvpIte
     else
         self.SpecIcon:Hide()
     end
-end
-
--- 防抖刷新机制
-function Module:ScheduleRefresh()
-    if self.refreshTimer then
-        self.refreshTimer:Cancel()
-    end
-    self.refreshTimer = C_Timer.NewTimer(0.1, function()
-        IIOEquipmentSummaryPlayerFrame:Refresh()
-        if IIOEquipmentSummaryInspectFrame:IsShown() then
-            IIOEquipmentSummaryInspectFrame:Refresh()
-        end
-    end)
 end
 
 local function UpdateSummaryPoints()
@@ -769,7 +699,7 @@ Module:RegisterEvent("UNIT_INVENTORY_CHANGED")
 
 -- 平均装等更新: 更新装等和专精
 function Module:PLAYER_AVG_ITEM_LEVEL_UPDATE()
-    -- IIOEquipmentSummaryPlayerFrame:RefreshItemLevelAndSpec()
+    IIOEquipmentSummaryPlayerFrame:Refresh()
 end
 Module:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 
@@ -778,40 +708,3 @@ function Module:ACTIVE_PLAYER_SPECIALIZATION_CHANGED()
     IIOEquipmentSummaryPlayerFrame:Refresh()
 end
 Module:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
-
--- PVP状态改变事件
-function Module:PLAYER_FLAGS_CHANGED(unit)
-    if unit == "player" then
-        self:ScheduleRefresh()
-    end
-end
-Module:RegisterEvent("PLAYER_FLAGS_CHANGED")
-
--- 区域改变事件
-function Module:ZONE_CHANGED_NEW_AREA()
-    self:ScheduleRefresh()
-end
-Module:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-
--- 进入/离开战场事件
-function Module:PVP_BRAWL_INFO_UPDATED()
-    self:ScheduleRefresh()
-end
-Module:RegisterEvent("PVP_BRAWL_INFO_UPDATED")
-
-function Module:ARENA_SEASON_WORLD_STATE()
-    self:ScheduleRefresh()
-end
-Module:RegisterEvent("ARENA_SEASON_WORLD_STATE")
-
--- 目标改变事件（用于检测PVP假人）
-function Module:PLAYER_TARGET_CHANGED()
-    self:ScheduleRefresh()
-end
-Module:RegisterEvent("PLAYER_TARGET_CHANGED")
-
--- 战争模式状态改变
-function Module:WAR_MODE_STATUS_UPDATE()
-    self:ScheduleRefresh()
-end
-Module:RegisterEvent("WAR_MODE_STATUS_UPDATE")

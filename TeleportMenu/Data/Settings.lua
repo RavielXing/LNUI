@@ -6,7 +6,7 @@ local GetItemCount, GetItemNameByID, GetItemIconByID, sort, push = C_Item.GetIte
 --- @type { [string|integer]: boolean|string|integer }
 tpm.SettingsBase = {
 	["Enabled"] = true,
-	["Teleports:Seasonal:Only"] = true,--lnui
+	["Teleports:Seasonal:Only"] = false,
 	["Teleports:Mage:Reverse"] = true,--lnui
 	["Teleports:Hearthstone"] = "rng",--lnui
 	["Button:Size"] = 40,

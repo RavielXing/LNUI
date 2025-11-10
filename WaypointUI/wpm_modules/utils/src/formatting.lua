@@ -22,14 +22,14 @@ end
 ---@return number rawSec
 ---@return string strHr
 ---@return string strMin
----@return string strSec
+---@return string strSec，lnui
 function Utils_Formatting:FormatTime(seconds)
     local rawHr = math.floor(seconds / 3600)
     local rawMin = math.floor((seconds % 3600) / 60)
     local rawSec = seconds % 60
-    local strHr = rawHr > 0 and rawHr .. "h " or ""
-    local strMin = rawMin > 0 and rawMin .. "m " or ""
-    local strSec = rawSec > 0 and rawSec .. "s" or ""
+    local strHr = rawHr > 0 and rawHr .. "小时 " or ""
+    local strMin = rawMin > 0 and rawMin .. "分 " or ""
+    local strSec = rawSec > 0 and rawSec .. "秒" or ""
 
     return rawHr, rawMin, rawSec, strHr, strMin, strSec
 end

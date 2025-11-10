@@ -1,12 +1,28 @@
 U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新记录|r");
 -- 新增图片代码 --
-local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
-logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
-logo:SetSize(220, 220)
-logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
+-- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
+-- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
+-- logo:SetSize(220, 220)
+-- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年11月10日更新内容][390-1版]：|r
+1.背包增强插件(Baganator)升级到769
+2.伤害统计(Details)升级到20251105.13857.166
+3.地图全笔记(HandyNotes_MapNotes)升级到3.1.6
+4.装备装等观察(ItemInfoOverlay)升级到2.3.23
+5.坐骑收集增强(MountsJournal)升级到11.2.16
+6.全职业天赋汇总(MurlokExport)升级到20251109.012229
+7.便捷小工具插件(Plumber)升级到1.7.9-e
+8.背包物品同步(Syndicator)升级到247
+9.大米路线规划(MythicDungeonTools)升级到5.7.3
+10.聊天过滤器(WindChatFilter)升级到1.7.1
+11.老农小功能集(LNui)升级到20251108
+12.大米计时增强(AngryKeystones)升级到0.32.14
+13.技能超距提示(tullaRange)升级到11.2.1
+14.游戏界面移动(BlizzMove)升级到3.7.13
 
 |cff19CCF9[2025年11月6日更新内容][389版]：|r
 1.老农小功能集(LNui)升级到20251104

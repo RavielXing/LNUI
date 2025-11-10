@@ -10,5 +10,8 @@
 ## Notes-ruRU: Конфигурация tullaRange
 ## LoadOnDemand: 1
 
-localization\localization.xml
+localization\_default.lua
+localization\enUS.lua
+localization\zhCN.lua
+localization\zhTW.lua
 ui.lua

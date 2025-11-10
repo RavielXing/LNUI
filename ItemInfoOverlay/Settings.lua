@@ -646,7 +646,7 @@ local settings = {
                 },
             }
         },
-        {
+        {   -- 装备总览
             name = L["equipmentSummary.title"],
             settings = {
                 {
@@ -754,6 +754,20 @@ local settings = {
                     },
                 },
                 {
+                    -- 物品等级
+                    controlType = CONTROL_TYPE.DROPDOWN,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["equipmentSummary.itemLevel.style.title"],
+                    tooltip = L["equipmentSummary.itemLevel.style.tooltip"],
+                    key = "equipmentSummary.itemLevel.style",
+                    default = 1,
+                    options = {
+                        { L["equipmentSummary.itemLevel.style.dynamic"], L["equipmentSummary.itemLevel.style.dynamic.tooltip"] },
+                        { L["equipmentSummary.itemLevel.style.pvp"], L["equipmentSummary.itemLevel.style.pvp.tooltip"] },
+                        { L["equipmentSummary.itemLevel.style.normal"], L["equipmentSummary.itemLevel.style.normal.tooltip"] }
+                    }
+                },
+                {
                     -- 使用物品等级颜色
                     controlType = CONTROL_TYPE.CHECKBOX,
                     settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -810,17 +824,6 @@ local settings = {
                     name = L["equipmentSummary.itemStats.title"],
                     tooltip = L["equipmentSummary.itemStats.tooltip"],
                     key = "equipmentSummary.itemStats.enable",
-                    default = true,
-                    onValueChanged = function(value)
-                    end,
-                },
-                {
-                    -- PVP自动切换
-                    controlType = CONTROL_TYPE.CHECKBOX,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["pvpAutoSwitch.enable.title"],
-                    tooltip = L["pvpAutoSwitch.enable.tooltip"],
-                    key = "equipmentSummary.pvpAutoSwitch.enable",
                     default = true,
                     onValueChanged = function(value)
                     end,
@@ -999,6 +1002,7 @@ local function Register()--lnui设置命令
 		Settings.OpenToCategory(category.ID)
 	end
 end
+
 
 function Module:OnLoad()
     Register()

@@ -8,7 +8,7 @@ ns.defaults = {
       showTaxiMapNodes = false,--lnui
       
     -- Instance single Zone icon scale and alpha
-      ZoneInstanceScale = 1.5,
+      ZoneInstanceScale = 1.3,
       ZoneInstanceAlpha = 1,
       ZoneScaleRaids = 2,
       ZoneAlphaRaids = 1,
@@ -26,7 +26,7 @@ ns.defaults = {
       ZoneAlphaPetBattleDungeons = 1,
       
       -- Instance single MiniMap icon scale and alpha
-      MiniMapInstanceScale = 1.5,
+      MiniMapInstanceScale = 1.3,
       MiniMapInstanceAlpha = 1,
       MiniMapScaleRaids = 2,
       MiniMapAlphaRaids = 1,
@@ -162,7 +162,7 @@ ns.defaults = {
       MiniMapAlphaPaths = 1,
 
       -- Dungeon single icon scale and alpha
-      dungeonScale = 1.5,
+      dungeonScale = 1.3,
       dungeonAlpha = 1,
       DungeonMapScaleExit = 2,
       DungeonMapAlphaExit = 1,
@@ -470,7 +470,7 @@ ns.defaults = {
       showCapitalsRaces = true,
 
     --Capital Instances
-      CapitalsInstanceScale = 1.5,
+      CapitalsInstanceScale = 1.3,
       CapitalsInstanceAlpha = 1,
       showCapitalsRaids = true,
       showCapitalsDungeons = true,
@@ -677,7 +677,7 @@ ns.defaults = {
         MinimapArrowOnEnterTime = 3,
         WorldMapArrow = false,
         WorldMapArrowScale = 1,
-        ClassicIcons = false,
+        noPassages = false,
         ClassicPortals = true,
         ClassicShips = true,
         ClassicZeppelin = true,
