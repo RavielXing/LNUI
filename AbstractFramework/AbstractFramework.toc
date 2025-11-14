@@ -11,6 +11,8 @@
 ## SavedVariables: AFConfig
 ## X-Curse-Project-ID: 1131087
 ## X-Wago-ID: mKOv2E6x
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 
 # libs
 Libs\utf8.lua

@@ -17,8 +17,8 @@
 ## Category-koKR: 소지품
 ## Category-ptBR: Inventário
 ## Category-ruRU: Инвентарь
-## Category-zhCN: 物品栏
-## Category-zhTW: 物品欄
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## SavedVariables: ItemInfoOverlayDB
 ## Author: Sanluli36li (Olddruid@CN-Galakrond)
 ## Version: 2.3.23

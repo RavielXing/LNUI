@@ -10,6 +10,8 @@
 ## Author: ldz5
 ## Version: 2.4.0.2
 ## SavedVariables: tdDropDownDB
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 
 localization.lua
 tdDropDown.lua

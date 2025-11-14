@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\Myslot\Myslot
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## X-Curse-Project-ID: 48863
 ## X-Wago-ID: BKpq0BGE
 ## Notes: Myslot is for transferring settings between accounts. Feedback farmer1992@gmail.com

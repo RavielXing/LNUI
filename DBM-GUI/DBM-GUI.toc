@@ -4,8 +4,9 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-設置界面
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Dependencies: DBM-Core
-## Category: DBM
 ## Group: DBM-Core
 ## Notes: GUI for Deadly Boss Mods
 ## Notes-deDE: Grafische Benutzeroberfläche für Deadly Boss Mods

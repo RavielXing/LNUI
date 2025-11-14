@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\MythicDungeonTools\Textures\MDTFull
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Author: Nnoggie
 ## Version: 5.7.3
 ## X-Curse-Project-ID: 288981

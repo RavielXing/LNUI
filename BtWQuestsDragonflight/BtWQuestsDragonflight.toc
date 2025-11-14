@@ -20,7 +20,8 @@
 ## X-Curse-Project-ID: 652343
 ## X-WoWI-ID: 26399
 ## X-Wago-ID: Xb6XkoNp
-
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 Defines.lua
 
 Localization.lua

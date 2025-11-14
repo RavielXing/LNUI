@@ -4,7 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-世界事件
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Category: DBM
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core

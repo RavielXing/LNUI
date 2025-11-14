@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 2065570
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Battle for Azeroth Notes
 ## OptionalDeps: Ace3

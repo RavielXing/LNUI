@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\PlateColor\texture\pc
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: /PC open the settings interface
 ## Author: CN-无尽之海-简繁丶
-## Category: NamePlates
-## Category-zhCN: 姓名版
 ## SavedVariables: PlateColorDB
 ## Version: 20250913
 

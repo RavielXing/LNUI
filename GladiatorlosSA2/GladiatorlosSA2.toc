@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\Achievement_PVP_O_14
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: PVP
+## Category-zhTW: PVP
 ## Notes: PvP Sound Alerter
 ## Author: Mulvark
 ## SavedVariables: GladiatorlosSADB

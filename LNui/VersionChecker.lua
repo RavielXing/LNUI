@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 390.1
+    local version = 391
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,21 +89,16 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年11月10日更新内容][390-1版]：|r
-1.背包增强插件(Baganator)升级到769
-2.伤害统计(Details)升级到20251105.13857.166
-3.地图全笔记(HandyNotes_MapNotes)升级到3.1.6
-4.装备装等观察(ItemInfoOverlay)升级到2.3.23
-5.坐骑收集增强(MountsJournal)升级到11.2.16
-6.全职业天赋汇总(MurlokExport)升级到20251109.012229
-7.便捷小工具插件(Plumber)升级到1.7.9-e
-8.背包物品同步(Syndicator)升级到247
-9.大米路线规划(MythicDungeonTools)升级到5.7.3
-10.聊天过滤器(WindChatFilter)升级到1.7.1
-11.老农小功能集(LNui)升级到20251108
-12.大米计时增强(AngryKeystones)升级到0.32.14
-13.技能超距提示(tullaRange)升级到11.2.1
-14.游戏界面移动(BlizzMove)升级到3.7.13
+        content:SetText([[|cff19CCF9[2025年11月13日更新内容][391版]：|r
+1.团长工具(MRT)升级到5230
+2.全职业天赋汇总(MurlokExport)升级到20251113.012017
+3.便捷小工具插件(Plumber)升级到1.7.10
+4.技能超距提示(tullaRange)升级到11.2.2
+5.拍卖小助手(Auctionator)升级到302
+6.游戏界面移动(BlizzMove)升级到3.7.14
+7.坐骑收集增强(MountsJournal)升级到11.2.18
+8.游戏自带插件管理分类优化
+9.更新说明窗倒计时减少2秒
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
@@ -120,8 +115,8 @@
         frame.CloseButton:Disable()
         frame.CloseButton:SetAlpha(0.5) -- 半透明显示禁用状态
         
-        -- 添加8秒倒计时功能
-        local countdown = 8
+        -- 添加6秒倒计时功能
+        local countdown = 6
         confirmBtn:SetEnabled(false)
         confirmBtn:SetText("知道了 ("..countdown.."秒)")
         

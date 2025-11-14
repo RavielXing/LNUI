@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 2838050
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Warlords of Draenor Notes
 ## OptionalDeps: Ace3

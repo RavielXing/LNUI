@@ -4,7 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-狀態條計時器
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Category: DBM
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Group: DBM-Core
 ## Notes: DBM - status bar timer library
 ## Notes-esES: DBM - librería de temporizadores de estado

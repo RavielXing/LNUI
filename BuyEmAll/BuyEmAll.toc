@@ -13,6 +13,8 @@
 ## LoadManagers: AddonLoader
 ## X-LoadOn-Merchant: true
 ## X-LoadOn-Slash: /buyemall
+## Category-zhCN: 商业
+## Category-zhTW: 商業
 
 Localization.zhTW.lua
 Localization.enUS.lua

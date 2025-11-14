@@ -17,8 +17,8 @@
 ## Category-koKR: 전투부대 수집품
 ## Category-ptBR: Coleções do Bando de Guerra
 ## Category-ruRU: Коллекции отряда
-## Category-zhCN: 战团藏品
-## Category-zhTW: 戰隊收藏
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Notes: Shows BOE / BOA, openable, and unlearned pets, toys, mounts and wardrobe indicator on bank / bag / auction / merchant / guild bank / loot frame / loot roll / encounter journal slots
 ## Author: Caerdon
 ## Version: v4.3.4

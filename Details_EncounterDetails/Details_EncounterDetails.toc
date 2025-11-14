@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Details\images\minimap
 ## DefaultState: Disabled
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Notes: Show detailed information about a boss encounter. Also provide damage per phase, graphic charts, easy weakauras creation.
 ## RequiredDeps: Details
 ## OptionalDeps: Ace3

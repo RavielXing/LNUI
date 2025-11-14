@@ -24,8 +24,8 @@
 ## Category-koKR: 퀘스트
 ## Category-ptBR: Missões
 ## Category-ruRU: Задания
-## Category-zhCN: 任务
-## Category-zhTW: 任務
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 
 Defines.lua
 BtWQuestsCharacters.lua

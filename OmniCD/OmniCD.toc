@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\OmniCD\Media\omnicd-logo64-c
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Notes: Party cooldown tracker. /oc
 ## Author: Treebonker
 ## Version: v2.8.28

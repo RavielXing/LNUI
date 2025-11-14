@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\Details\images\minimap
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Notes: Essential tool to impress that chick in your raid.
 ## Notes-ruRU: Анализирует сражение в реальном времени, предоставляя игрокам чистые визуальные данные
 ## SavedVariables: _detalhes_global, __details_backup, __details_debug
@@ -15,7 +17,6 @@
 ## AddonCompartmentFunc: Details_OpenDefaultOptionsWindow
 ## X-Curse-Project-ID: 61284
 ## X-Wago-ID: qv63A7Gb
-## Category-zhTW: 戰鬥
 
 #@no-lib-strip@
 Libs\libs.xml

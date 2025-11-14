@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Icon_PetFamily_Flying
 ## Dependencies: !!!Libs, Blizzard_FlightMap
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Notes: Replaces the regular flight map with the world map
 ## Author: Semlar
 ## Version: 11.1.0.1

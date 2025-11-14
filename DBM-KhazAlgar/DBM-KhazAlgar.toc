@@ -4,8 +4,9 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-卡茲阿加世界
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Version: 12.0.3
-## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core

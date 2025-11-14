@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\EventAlertMod\Images\eamico
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Version: 20240905
 ## X-WoWI-ID: 26550
 ## X-Curse-Project-ID: 826042

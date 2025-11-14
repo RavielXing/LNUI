@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## Dependencies: !!!Libs, Masque
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Parabole skin for Masque
 ## Author: Kelly Crabbé AKA MoonWitch
 ## Version: 10.1.1

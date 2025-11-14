@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 630783
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Burning Crusade Notes
 ## OptionalDeps: Ace3

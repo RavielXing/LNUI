@@ -7,6 +7,8 @@
 ## Dependencies: !!!Libs
 ## Author: 桂花猫猫-暗影之月
 ## Version: v20250914
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 
 CombatTimerBanner.xml
 163UI_CombatTimer.lua

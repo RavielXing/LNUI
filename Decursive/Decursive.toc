@@ -6,6 +6,8 @@
 ## IconTexture: Interface/AddOns/Decursive/iconON.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## X-Max-Interface: 110205
 ## X-Min-Interface: 11508
 ## X-Incompatible-With: 30405, 30406, 30407, 40402, 40403, 40404, 40405

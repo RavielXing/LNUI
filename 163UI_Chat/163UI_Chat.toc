@@ -9,6 +9,8 @@
 ## LoadOnDemand: 0
 ## Notes:  一些聊天窗口的设置，缩放、滚动、时间标记、记录行数等。
 ## Version: v20240826
+## Category-zhCN: 聊天
+## Category-zhTW: 聊天
 
 163UI_Chat.lua
 yTimeStamp.lua

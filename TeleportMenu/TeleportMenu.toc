@@ -5,10 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\inv_hearthstonepet
 ## Dependencies: !!!Libs, Blizzard_Collections
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Notes: Hearthstone and teleport buttons attached to the game menu.
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
 ## Notes-ruRU: Аддон, который добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
-## Category: User Interface
 ## Category-deDE: Benutzerinterface
 ## Category-esES: Interfaz de usuario
 ## Category-esMX: Interfaz de usuario
@@ -17,8 +18,6 @@
 ## Category-koKR: 사용자 인터페이스
 ## Category-ptBR: Interface do usuário
 ## Category-ruRU: Интерфейс пользователя
-## Category-zhCN: 用户界面
-## Category-zhTW: 使用者介面
 ## Author: Justwait
 ## Version: v11.3
 ## SavedVariables: TeleportMenuDB

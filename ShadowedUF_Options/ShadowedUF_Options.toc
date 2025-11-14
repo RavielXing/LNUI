@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, ShadowedUnitFrames
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Configuration for Shadowed Unit Frames.
 ## Author: Shadowed
 ## LoadOnDemand: true

@@ -4,6 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-地心之戰
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: The War Within Notes
 ## OptionalDeps: Ace3

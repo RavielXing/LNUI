@@ -20,10 +20,10 @@ ns.journal:on("MODULES_INIT", function(journal)
 	end
 
 	local drIconInfo = {
-		tCoordLeft = .20,
-		tCoordRight = .80,
-		tCoordTop = .20,
-		tCoordBottom = .80,
+		tCoordLeft = .2,
+		tCoordRight = .8,
+		tCoordTop = .2,
+		tCoordBottom = .8,
 	}
 	local list = {
 		{

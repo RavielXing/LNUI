@@ -6,9 +6,10 @@
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Author: StormFX, JJSheets
 ## Version: 11.2.5
-## Category: Masque
 ## OptionalDeps: Ace3, AceGUI-3.0_SFX-Widgets, LibDBIcon-1.0, LibDualSpec-1.0
 ## SavedVariables: MasqueDB
 

@@ -8,6 +8,17 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年11月14日更新内容][391版]：|r
+1.团长工具(MRT)升级到5230
+2.全职业天赋汇总(MurlokExport)升级到20251113.012017
+3.便捷小工具插件(Plumber)升级到1.7.10
+4.技能超距提示(tullaRange)升级到11.2.2
+5.拍卖小助手(Auctionator)升级到302
+6.游戏界面移动(BlizzMove)升级到3.7.14
+7.坐骑收集增强(MountsJournal)升级到11.2.18
+8.游戏自带插件管理分类优化
+9.更新说明窗倒计时减少2秒
+
 |cff19CCF9[2025年11月10日更新内容][390-1版]：|r
 1.背包增强插件(Baganator)升级到769
 2.伤害统计(Details)升级到20251105.13857.166

@@ -5,10 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## DefaultState: enabled
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## RequiredDeps: DBM-Core
 ## Author: 夏一可, Mini_Dragon
 ## Version: 20250409
-## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## Notes: https://github.com/Mini-Dragon/DBM-VoicePack-Yike
 ## X-DBM-Voice: 1
 ## X-DBM-Voice-Name: 夏一可(普通话女)

@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Cursor\pickup
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Author: Kraffs <Numinous-TarrenMill LootCouncil-TarrenMill>
 ## Version: 1.2.7
 ## Notes: Pesters people for loot because Personal Loot is fun! (Kirri mod)

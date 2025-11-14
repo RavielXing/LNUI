@@ -6,10 +6,12 @@
 ## IconTexture: Interface\AddOns\MRT\media\MiniMap.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5220
+## Version: 5230
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 
 core.lua

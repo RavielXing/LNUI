@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\HealthBarColor\Media\Textures\Icon
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Author: Slothpala
 ## SavedVariables: HealthBarColorDB
 ## OptionalDeps: Ace3, LibDeflate, LibDBIcon-1.0, LibDualSpec-1.0, LibSharedMedia-3.0, LibDDI-1.0, LibCanDispel-1.0

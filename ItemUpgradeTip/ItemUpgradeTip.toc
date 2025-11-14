@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 463447
 ## Dependencies: !!!Libs
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Notes: Add information to item tooltips for item upgrade costs
 ## OptionalDeps: _DebugLog, GW2_UI
 ## AddonCompartmentFuncOnEnter: ItemUpgradeTip_OnAddonCompartmentEnter
@@ -23,8 +25,6 @@
 ## Category-koKR: 장비
 ## Category-ptBR: Equipamento
 ## Category-ruRU: Экипировка
-## Category-zhCN: 装备
-## Category-zhTW: 裝備
 ## X-Curse-Project-ID: 709548
 ## X-WoWI-ID: 26580
 ## X-Wago-ID: WYK938NL

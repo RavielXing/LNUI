@@ -6,6 +6,8 @@
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
 ## Dependencies: Dominos
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Progress bars of all sorts
 ## Notes-zhCN: 各种进度条
 ## Author: Tuller

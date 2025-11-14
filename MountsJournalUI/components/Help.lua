@@ -20,7 +20,7 @@ function util.showHelpJournal()
 	HelpTip:HideAll(journal.bgFrame)
 	if step == 0 then
 		local helpTipInfo = {
-			text = L["ButtonsSelectedTooltipDescription"]:format(addon),
+			text = L["ButtonsSelectedTooltipDescription"]:format(ns.addon),
 			buttonStyle = HelpTip.ButtonStyle.Next,
 			targetPoint = HelpTip.Point.RightEdgeTop,
 			alignment = HelpTip.Alignment.Top,
@@ -53,7 +53,7 @@ function util.showHelpJournal()
 		HelpTip:Show(journal.bgFrame, helpTipInfo, journal.bgFrame.mapTab)
 	elseif step == 3 then
 		local helpTipInfo = {
-			text = L["SettingsTooltipDescription"]:format(addon),
+			text = L["SettingsTooltipDescription"]:format(ns.addon),
 			buttonStyle = HelpTip.ButtonStyle.GotIt,
 			targetPoint = HelpTip.Point.TopEdgeCenter,
 			alignment = HelpTip.Alignment.Right,

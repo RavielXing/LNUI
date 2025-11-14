@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_GIZMO_MANAPOTIONPACK
 ## Dependencies: !!!Libs
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Version: 2.0
 ## Author: Abin
 ## SavedVariables: MerchantExDB

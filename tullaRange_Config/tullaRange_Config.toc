@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/Icons/Inv_misc_punchcards_red
 ## Dependencies: !!!Libs, tullaRange
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Author: Tuller
 ## Notes: tullaRange's configuration interface
 ## Notes-ruRU: Конфигурация tullaRange

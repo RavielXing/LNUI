@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\Ability_Xaril_MasterPoisoner_White
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Author: Zimzarina, Roadblock
 ## X-Credits: ghostduke, Brodrick (aka Kirov), Qzot
 ## Version: 2.3.2

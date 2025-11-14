@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\Achievement_Reputation_04
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Extends popup menus.
 ## Notes-zhCN: 右键菜单增强
 ## Version: 2.1

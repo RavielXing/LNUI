@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DragonSpeed\icon
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: 显示龙骑滑翔速度并自定义坐骑能量条主题
 ## Author: 老农整合包（雪白的黑牛）
 ## Version: 1.0

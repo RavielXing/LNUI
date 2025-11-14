@@ -11,7 +11,7 @@ function tags:init()
 	self.init = nil
 
 	StaticPopupDialogs[util.addonName.."ADD_TAG"] = {
-		text = addon..": "..L["Add tag"],
+		text = ns.addon..": "..L["Add tag"],
 		button1 = ACCEPT,
 		button2 = CANCEL,
 		hasEditBox = 1,
@@ -36,12 +36,12 @@ function tags:init()
 		end,
 	}
 	StaticPopupDialogs[util.addonName.."TAG_EXISTS"] = {
-		text = addon..": "..L["Tag already exists."],
+		text = ns.addon..": "..L["Tag already exists."],
 		button1 = OKAY,
 		whileDead = 1,
 	}
 	StaticPopupDialogs[util.addonName.."DELETE_TAG"] = {
-		text = addon..": "..L["Are you sure you want to delete tag %s?"],
+		text = ns.addon..": "..L["Are you sure you want to delete tag %s?"],
 		button1 = DELETE,
 		button2 = CANCEL,
 		hideOnEscape = 1,
@@ -160,7 +160,7 @@ function tags:mountOptionsMenu_Init(btn, level, value)
 	local info = {}
 
 	if level == 1 then
-		local _,_,_, active, isUsable, _, isFavorite, _,_,_, isCollected = journal:getMountInfo(self.menuMountID)
+		local _,_,_, active, isUsable, _, isFavorite, _,_,_, isCollected = util.getMountInfo(self.menuMountID)
 		local isMount = type(self.menuMountID) == "number"
 		local needsFanfare = isMount and C_MountJournal.NeedsFanfare(self.menuMountID)
 		info.notCheckable = true

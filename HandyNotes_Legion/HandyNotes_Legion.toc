@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 236415
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Legion Notes
 ## OptionalDeps: Ace3

@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-icon
 ## Dependencies: !!!Libs
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Author: warbaby(爱不易), 老农整合包（雪白的黑牛）
 ## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, VC_DB
 ## Version: v20251108

@@ -10,6 +10,8 @@
 #--fix7 ,NGSwordsUI,NGSSymbolsUI
 ## SavedVariablesPerCharacter: U1DB
 ## Version: v20250914
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 
 #file order is very important: DEBUG > Core > RunFirst > AceEvent > 163UI
 #U1DBG 23K, U1DB.addons=25K, configs=3K, tags=2K, frames=3K,

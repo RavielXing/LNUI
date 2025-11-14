@@ -11,6 +11,8 @@
 ## Author: Asymptote & Allan
 ## Notes: Simple, nice-looking power bar addon for all classes.
 ## SavedVariablesPerCharacter: Comergy_Config
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 
 locales\localization.enUS.lua
 locales\localization.zhCN.lua

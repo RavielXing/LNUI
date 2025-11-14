@@ -17,8 +17,8 @@
 ## Category-koKR: 소지품
 ## Category-ptBR: Inventário
 ## Category-ruRU: Предметы
-## Category-zhCN: 物品栏
-## Category-zhTW: 物品欄
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 
 Locales.lua
 

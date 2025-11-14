@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\WeakAuras\Media\Textures\icon.blp
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, WeakAuras, WeakAurasOptions
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Author: The WeakAuras Team
 ## Version: 5.20.5
 ## Notes: Model paths for WeakAuras

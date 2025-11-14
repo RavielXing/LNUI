@@ -10,6 +10,8 @@
 ## SavedVariables: TeamStatsDB
 ## SavedVariablesPerCharacter: TeamStatsPCDB
 ## Version: 20250807
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 
 RequestProtection.lua
 

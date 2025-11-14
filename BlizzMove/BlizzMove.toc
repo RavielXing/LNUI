@@ -9,7 +9,7 @@
 ## Author: Kiatra, zaCade, Numy - github.com/Kiatra/BlizzMove/
 ## X-WoWI-ID: 23875
 ## X-Curse-Project-ID: 17809
-## Version: v3.7.13
+## Version: v3.7.14
 ## OptionalDeps: Ace3
 ## SavedVariables: BlizzMoveDB
 ## Category-enUS: User Interface
@@ -21,8 +21,8 @@
 ## Category-koKR: 사용자 인터페이스
 ## Category-ptBR: Interface do usuário
 ## Category-ruRU: Интерфейс пользователя
-## Category-zhCN: 用户界面
-## Category-zhTW: 使用者介面
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 
 # Libraries
 Libs\Libs.xml

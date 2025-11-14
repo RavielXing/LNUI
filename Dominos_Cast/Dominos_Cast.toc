@@ -6,6 +6,8 @@
 ## IconTexture: Interface/AddOns/Dominos/Dominos
 ## DefaultState: Disabled
 ## Dependencies: Dominos
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: A movable casting bar, with timer
 ## Notes-zhCN: 一个可移动的带计时器的施法条
 ## Author: Tuller

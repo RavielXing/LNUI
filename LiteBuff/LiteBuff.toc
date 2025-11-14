@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes-zhCN: 针对每个职业配置的快捷施法条
 ## Version: 5.3
 ## Author: Abin, 沐风

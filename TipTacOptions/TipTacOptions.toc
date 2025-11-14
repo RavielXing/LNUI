@@ -5,12 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TipTac\media\tiptac_logo
 ## Dependencies: !!!Libs, TipTac
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Version: 25.10.19
 ## Author: Frozn45, Aezay (Earthen Ring EU)
 ## Notes: Option Dialog for TipTac
-## Category-enUS: User Interface
-## Category-zhCN: 用户界面
-## Category-zhTW: 工具提示
 ## Group: TipTac
 ## LoadOnDemand: 1
 ## X-Category: Tooltip

@@ -8,22 +8,6 @@ config:Hide()
 -- config.secondMacroName = "MJSecondMacro"
 
 
--- BIND MOUNT
-mounts:on("ADDON_INIT", function(self)
-	local button1, button2, secure = binding:createBindingButtons(util.secureButtonNameMount, config, ("%s %s %d"):format(addon, SUMMONS, 1), "MJSecureActionButtonTemplate")
-	config.bindSummon1Key1 = button1
-	config.bindSummon1Key2 = button2
-	secure.id = 1
-
-	button1, button2, secure = binding:createBindingButtons(util.secureButtonNameSecondMount, config, ("%s %s %d"):format(addon, SUMMONS, 2), "MJSecureActionButtonTemplate")
-	config.bindSummon2Key1 = button1
-	config.bindSummon2Key2 = button2
-	secure.id = 2
-
-	self:event("CREATE_BUTTONS"):off("CREATE_BUTTONS")
-end)
-
-
 -- SHOW CONFIG
 config:SetScript("OnShow", function(self)
 	local lsfdd = LibStub("LibSFDropDown-1.5")
@@ -103,7 +87,7 @@ config:SetScript("OnShow", function(self)
 	summon1:SetText(SUMMONS.." 1")
 
 	-- BIND MOUNT 1
-	self.bindSummon1Key1:SetParent(self.leftPanel)
+	self.bindSummon1Key1, self.bindSummon1Key2 = binding:createBindingButtons(util.secureButtonNameMount, self.leftPanel, ("%s %s %d"):format(ns.addon, SUMMONS, 1))
 	self.bindSummon1Key1:SetWidth(258)
 	self.bindSummon1Key1:SetPoint("TOPLEFT", self.summon1Icon, "BOTTOMLEFT", -3, -8)
 	self.bindSummon1Key2:SetParent(self.leftPanel)
@@ -151,7 +135,7 @@ config:SetScript("OnShow", function(self)
 	summon2:SetText(SUMMONS.." 2")
 
 	-- BIND MOUNT 2
-	self.bindSummon2Key1:SetParent(self.leftPanel)
+	self.bindSummon2Key1, self.bindSummon2Key2 = binding:createBindingButtons(util.secureButtonNameSecondMount, self.leftPanel, ("%s %s %d"):format(ns.addon, SUMMONS, 2))
 	self.bindSummon2Key1:SetSize(258, 22)
 	self.bindSummon2Key1:SetPoint("TOPLEFT", self.summon2Icon, "BOTTOMLEFT", -3, -8)
 	self.bindSummon2Key2:SetParent(self.leftPanel)
@@ -543,8 +527,8 @@ config:SetScript("OnShow", function(self)
 	self.openLinks = CreateFrame("CheckButton", nil, self.rightPanelScroll.child, "MJCheckButtonTemplate")
 	self.openLinks:SetPoint("TOPLEFT", self.copyMountTarget, "BOTTOMLEFT", 0, -15)
 	self.openLinks.Text:SetPoint("RIGHT", self.rightPanelScroll)
-	self.openLinks.Text:SetText(L["Open links in %s"]:format(addon))
-	self.openLinks.tooltipText = L["Open links in %s"]:format(addon)
+	self.openLinks.Text:SetText(L["Open links in %s"]:format(ns.addon))
+	self.openLinks.tooltipText = L["Open links in %s"]:format(ns.addon)
 	local dressUpMod = ("-"):split(GetModifiedClick("DRESSUP"))
 	local chatLinkMod = ("-"):split(GetModifiedClick("CHATLINK"))
 	self.openLinks.tooltipRequirement = ("%s+%s %s\n%s+%s+%s %s"):format(dressUpMod, L["Click opens in"], addon, dressUpMod, chatLinkMod, L["Click opens in"], DRESSUP_FRAME)
@@ -698,7 +682,7 @@ config:SetScript("OnShow", function(self)
 		local icon = self["summon"..i.."Icon"].icon:GetTexture()
 		mounts.config["summon"..i.."Icon"] = icon
 		journal.bgFrame["summon"..i].icon:SetTexture(icon)
-		journal.summonPanel["summon"..i].icon:SetTexture(icon)
+		mounts.summonPanel["summon"..i].icon:SetTexture(icon)
 	end
 
 	-- COMMIT

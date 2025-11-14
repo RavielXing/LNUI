@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\ShadowedUnitFrames\media\textures\suf
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
 ## Version: v4.4.13
@@ -14,7 +16,6 @@
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, LibDualSpec-1.0, LibSpellRange-1.0, UTF8, Clique
 ## X-Curse-Project-ID: 19268
 ## X-WoWI-ID: 13494
-## Category: Unit Frames
 ## Category-deDE: Einheitenfenster
 ## Category-esES: Marcos de unidades
 ## Category-esMX: Marcos de unidades
@@ -23,8 +24,6 @@
 ## Category-koKR: 개체창
 ## Category-ptBR: Quadros de unidade
 ## Category-ruRU: Рамки юнитов
-## Category-zhCN: 单位框体
-## Category-zhTW: 單位框架
 ## Group: ShadowedUnitFrames
 
 #@no-lib-strip@

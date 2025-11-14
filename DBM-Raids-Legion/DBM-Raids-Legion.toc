@@ -4,8 +4,9 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (軍團幻彩)
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## X-Min-Interface: 80000
-## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core

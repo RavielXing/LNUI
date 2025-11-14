@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Addons\LegionRemixHelper\Media\Textures\logo.tga
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Version: 2.0.0-beta-1
 ## Author: Rasu | Larsj_02
 ## SavedVariables: LegionRemixHelperDB

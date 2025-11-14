@@ -11,7 +11,6 @@
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
 ## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE
 ## OptionalDependencies: WagoAnalytics
-
 ## Category-enUS: Inventory
 ## Category-deDE: Inventar
 ## Category-esES: Inventario
@@ -21,8 +20,8 @@
 ## Category-koKR: 소지품
 ## Category-ptBR: Inventário
 ## Category-ruRU: Предметы
-## Category-zhCN: 物品栏
-## Category-zhTW: 物品欄
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 
 Embeds\json.lua
 

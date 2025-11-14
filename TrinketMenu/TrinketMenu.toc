@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_13
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Version: 11.1.8
 ## Author: Gello, Resike
 ## Notes: Addon to manage trinkets.

@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 630785
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: World of Warcraft Original Zone Notes
 ## OptionalDeps: Ace3

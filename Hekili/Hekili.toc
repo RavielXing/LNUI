@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\Hekili\Textures\LOGO-ORANGE
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Version: v11.2.5-1.0.0
 ## Author: Hekili
 ## Notes: Priority helper based on SimulationCraft action lists.

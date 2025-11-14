@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/AddOns/WaypointUI/Art/Icon/IconAltLight.png
 ## Dependencies: !!!Libs
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Notes: This is the way.
 ## Author: AdaptiveX
 ## Version: 1.0.4

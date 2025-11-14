@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\spell_fire_fire
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## X-Min-Interface: 110205
 ## X-Min-Interface-BCC: 20504
 ## X-Min-Interface-Wrath: 30403
@@ -15,7 +17,6 @@
 ## Author: Zensunim of Dragonblight
 ## Version: 5.19.4
 ## SavedVariables: GTFOData
-## Category: Combat
 ## X-WoWI-ID: 17996
 ## X-Curse-Project-ID: 20697
 ## X-Wago-ID: PANz0MK4

@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_06
 ## Dependencies: !!!Libs
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Version: v4.3.4
 ## X-Build: 663
 ## X-ReleaseDate: 2025-10-29T20:49:10Z

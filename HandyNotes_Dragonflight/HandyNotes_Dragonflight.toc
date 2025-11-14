@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 4640486
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Dragonflight Notes
 ## OptionalDeps: Ace3

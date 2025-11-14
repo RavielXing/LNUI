@@ -89,9 +89,9 @@ function journal.filters.specific(dd, level)
 	info.icon = 136455
 	info.value = "class"
 	info.func = function(btn, _,_, checked)
-		local classes = ns.classFilterIDs
-		for i = 1, #classes do
-			specific[classes[i]] = checked
+		--local classes = ns.classFilterIDs
+		for i = 1, GetNumClasses() do
+			specific[i] = checked
 		end
 		journal:updateMountsList()
 		dd:ddRefresh(level + 1)

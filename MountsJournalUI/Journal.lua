@@ -128,7 +128,7 @@ function journal:init()
 			self:updateMountsList()
 		end
 		self:updateMountDisplay(true)
-		local isMounted = not not util.getUnitMount("player")
+		local isMounted = util.isMounted()
 		self.mountSpecial:SetEnabled(isMounted)
 		self.mountSpeed:SetShown(mounts.config.statCollection and isMounted)
 	end)
@@ -320,7 +320,7 @@ function journal:init()
 		self.mapSettings:SetShown(tab == 2)
 		self.bgFrame.profilesMenu:SetShown(tab ~= 1)
 		self.mountSpecial:SetShown(tab ~= 1)
-		self.bgFrame.summonPanelSettings:SetShown(tab ~= 1 and self.summonPanel:IsShown())
+		self.bgFrame.summonPanelSettings:SetShown(tab ~= 1 and mounts.summonPanel:IsShown())
 		self:event("TAB_CHANGED")
 	end
 
@@ -420,18 +420,18 @@ function journal:init()
 	summon1:SetAttribute("clickbutton", summon1Handler)
 	SecureHandlerWrapScript(summon1, "OnClick", summon1Handler, [[owner:SetAttribute("useOnKeyDown", false);return nil, "post"]], [[owner:SetAttribute("useOnKeyDown", nil)]])
 	summon1:SetScript("OnDragStart", function()
-		self.summonPanel:startDrag()
+		mounts.summonPanel:startDrag()
 	-- 	if not GetMacroInfo(config.macroName) then
 	-- 		config:createMacro(config.macroName, config.secureButtonNameMount, 413588)
 	-- 	end
 	-- 	PickupMacro(config.macroName)
 	end)
 	summon1:SetScript("OnDragStop", function()
-		self.summonPanel:stopDrag()
+		mounts.summonPanel:stopDrag()
 	end)
 	summon1:SetScript("OnEnter", function(btn)
 		GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-		GameTooltip_SetTitle(GameTooltip, ("%s \"%s %d\""):format(addon, SUMMONS, btn.id))
+		GameTooltip_SetTitle(GameTooltip, ("%s \"%s %d\""):format(ns.addon, SUMMONS, btn.id))
 		if ns.macroFrame.currentRuleSet[btn.id].altMode then
 			GameTooltip_AddNormalLine(GameTooltip, L["SecondMountTooltipDescription"]:gsub("\n\n", "\n"))
 		else
@@ -452,7 +452,7 @@ function journal:init()
 	summon2:SetAttribute("clickbutton", summon2Handler)
 	SecureHandlerWrapScript(summon2, "OnClick", summon2Handler, [[owner:SetAttribute("useOnKeyDown", false);return nil, "post"]], [[owner:SetAttribute("useOnKeyDown", nil)]])
 	summon2:SetScript("OnDragStart", function()
-		self.summonPanel:startDrag()
+		mounts.summonPanel:startDrag()
 	-- 	if InCombatLockdown() then return end
 	-- 	if not GetMacroInfo(config.secondMacroName) then
 	-- 		config:createMacro(config.secondMacroName, config.secureButtonNameSecondMount, 631718)
@@ -460,7 +460,7 @@ function journal:init()
 	-- 	PickupMacro(config.secondMacroName)
 	end)
 	summon2:SetScript("OnDragStop", function()
-		self.summonPanel:stopDrag()
+		mounts.summonPanel:stopDrag()
 	end)
 	summon2:SetScript("OnEnter", summon1:GetScript("OnEnter"))
 
@@ -1349,7 +1349,7 @@ function journal:init()
 	end)
 
 	-- MOUNT SPECIAL
-	local isMounted = not not util.getUnitMount("player")
+	local isMounted = util.isMounted()
 	self.mountSpecial:SetText("!")
 	self.mountSpecial.normal = self.mountSpecial:GetFontString()
 	self.mountSpecial.normal:ClearAllPoints()
@@ -1424,74 +1424,68 @@ end
 
 
 journal:SetScript("OnEvent", function(self, event, ...) self[event](self, ...) end)
-journal:RegisterEvent("ADDON_LOADED")
+journal.mjFiltersBackup = {sources = {}, types = {}}
+journal.frameState = {}
+journal.CollectionsJournal = CollectionsJournal
+journal.MountJournal = MountJournal
 
+journal.useMountsJournalButton = CreateFrame("CheckButton", nil, journal.MountJournal, "MJUseMountsJournalButtonTemplate")
+journal.useMountsJournalButton:SetPoint("BOTTOMLEFT", journal.CollectionsJournal, "BOTTOMLEFT", 281, 2)
+journal.useMountsJournalButton.Text:SetFontObject("GameFontNormal")
+journal.useMountsJournalButton.Text:SetText(ns.addon)
+journal.useMountsJournalButton:SetChecked(not mounts.config.useDefaultJournal)
 
-function journal:ADDON_LOADED(addonName)
-	if addonName == "Blizzard_Collections" and select(2, C_AddOns.IsAddOnLoaded(addon))
-	or addonName == addon and select(2, C_AddOns.IsAddOnLoaded("Blizzard_Collections")) then
-		self:UnregisterEvent("ADDON_LOADED")
-		self.ADDON_LOADED = nil
-
-		self.mjFiltersBackup = {sources = {}, types = {}}
-		self.frameState = {}
-		self.CollectionsJournal = CollectionsJournal
-		self.MountJournal = MountJournal
-
-		self.useMountsJournalButton = CreateFrame("CheckButton", nil, self.MountJournal, "MJUseMountsJournalButtonTemplate")
-		self.useMountsJournalButton:SetPoint("BOTTOMLEFT", self.CollectionsJournal, "BOTTOMLEFT", 281, 2)
-		self.useMountsJournalButton.Text:SetFontObject("GameFontNormal")
-		self.useMountsJournalButton.Text:SetText(addon)
-		self.useMountsJournalButton:SetChecked(not mounts.config.useDefaultJournal)
-
-		self.useMountsJournalButton:SetScript("OnEnter", function(btn)
-			if not btn:IsEnabled() then
-				GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-				GameTooltip_SetTitle(GameTooltip, addon)
-				GameTooltip_AddErrorLine(GameTooltip, SPELL_FAILED_AFFECTING_COMBAT)
-				GameTooltip:Show()
-			end
-		end)
-
-		self.useMountsJournalButton:SetScript("OnEnable", function(btn)
-			btn.Text:SetVertexColor(NORMAL_FONT_COLOR:GetRGB())
-		end)
-
-		self.useMountsJournalButton:HookScript("OnClick", function(btn)
-			local checked = btn:GetChecked()
-			mounts.config.useDefaultJournal = not checked
-			if checked then
-				if self.init then
-					self:init()
-				else
-					self:setMJFiltersBackup()
-					self:hideFrames()
-				end
-			else
-				self:restoreMJFilters()
-				self:restoreFrames()
-			end
-		end)
-
-		self.useMountsJournalButton:SetScript("OnShow", function(btn)
-			if InCombatLockdown() then
-				btn:Disable()
-			else
-				btn:Enable()
-				if not mounts.config.useDefaultJournal then
-					self:init()
-				end
-			end
-			self:RegisterEvent("PLAYER_REGEN_DISABLED")
-			self:RegisterEvent("PLAYER_REGEN_ENABLED")
-		end)
-
-		self.useMountsJournalButton:SetScript("OnHide", function()
-			self:UnregisterEvent("PLAYER_REGEN_DISABLED")
-			self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-		end)
+journal.useMountsJournalButton:SetScript("OnEnter", function(btn)
+	if not btn:IsEnabled() then
+		GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+		GameTooltip_SetTitle(GameTooltip, ns.addon)
+		GameTooltip_AddErrorLine(GameTooltip, SPELL_FAILED_AFFECTING_COMBAT)
+		GameTooltip:Show()
 	end
-end
+end)
+
+journal.useMountsJournalButton:SetScript("OnEnable", function(btn)
+	btn.Text:SetVertexColor(NORMAL_FONT_COLOR:GetRGB())
+end)
+
+journal.useMountsJournalButton:HookScript("OnClick", function(btn)
+	local checked = btn:GetChecked()
+	mounts.config.useDefaultJournal = not checked
+	if checked then
+		if journal.init then
+			btn:Disable()
+			journal:init()
+			C_Timer.After(0, function() btn:Enable() end)
+		else
+			journal:setMJFiltersBackup()
+			journal:hideFrames()
+		end
+	else
+		journal:restoreMJFilters()
+		journal:restoreFrames()
+	end
+end)
+
+journal.useMountsJournalButton:SetScript("OnShow", function(btn)
+	if InCombatLockdown() then
+		btn:Disable()
+	else
+		if mounts.config.useDefaultJournal then
+			btn:Enable()
+		else
+			btn:Disable()
+			journal:init()
+			C_Timer.After(0, function() btn:Enable() end)
+		end
+	end
+	journal:RegisterEvent("PLAYER_REGEN_DISABLED")
+	journal:RegisterEvent("PLAYER_REGEN_ENABLED")
+end)
+
+journal.useMountsJournalButton:SetScript("OnHide", function()
+	journal:UnregisterEvent("PLAYER_REGEN_DISABLED")
+	journal:UnregisterEvent("PLAYER_REGEN_ENABLED")
+end)
 
 
 function journal:setMJFiltersBackup()
@@ -1596,9 +1590,11 @@ end
 
 function journal:PLAYER_REGEN_ENABLED()
 	if self.init then
-		self.useMountsJournalButton:Enable()
-		if not mounts.config.useDefaultJournal then
+		if mounts.config.useDefaultJournal then
+			self.useMountsJournalButton:Enable()
+		else
 			self:init()
+			C_Timer.After(0, function() self.useMountsJournalButton:Enable() end)
 		end
 	else
 		self.leftInset:EnableKeyboard(true)
@@ -1635,10 +1631,8 @@ end
 
 
 function journal:COMPANION_UPDATE(companionType)
-	--fprint("COMPANION_UPDATE", companionType, issecretvalue(companionType))
-	--C_Timer.After(0, function() fprint(companionType, IsMounted()) end)
 	if companionType == "MOUNT" and InCombatLockdown() then
-		self:updateMounted(not not util.getUnitMount("player"))
+		self:updateMounted(util.isMounted())
 	end
 end
 
@@ -1649,7 +1643,7 @@ end
 
 
 function journal:setMountTooltip(mountID, spellID, showDescription)
-	local name, _,_,_,_,_,_,_, faction = self:getMountInfo(mountID)
+	local name, _,_,_,_,_,_,_, faction = util.getMountInfo(mountID)
 	local expansion, familyID, _,_, descriptionText, sourceText, _, mountType = self:getMountInfoExtra(mountID)
 	GameTooltip:SetText(name, nil, nil, nil, nil, true)
 
@@ -1722,16 +1716,6 @@ function journal:setMountTooltip(mountID, spellID, showDescription)
 		GameTooltip:AddLine(" ")
 		GameTooltip:AddLine(sourceText, 1,1,1, true)
 		GameTooltip:AddLine(descriptionText, 1,1,1, true)
-	end
-end
-
-
-function journal:getMountInfo(mount)
-	-- name, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, _, isForDragonriding
-	if type(mount) == "number" then
-		return C_MountJournal.GetMountInfoByID(mount)
-	else
-		return mount.name, mount.spellID, mount.icon, mount:isActive(), mount:isUsable(), 0, mount:getIsFavorite(), false, nil, not mount.isShown, mount:isCollected()
 	end
 end
 
@@ -1971,7 +1955,7 @@ end
 
 
 function journal:defaultInitMountButton(btn, data)
-	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = self:getMountInfo(data.mountID)
+	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = util.getMountInfo(data.mountID)
 
 	local needsFanfare, qualityColor
 	if type(data.mountID) == "number" then
@@ -2043,7 +2027,7 @@ end
 
 function journal:gridInitMountButton(btn, data)
 	local mountID = data.mountID
-	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = self:getMountInfo(mountID)
+	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = util.getMountInfo(mountID)
 
 	local needsFanfare, qualityColor
 	if type(mountID) == "number" then
@@ -2095,10 +2079,9 @@ function journal:gridModelSceneInit(btn, data, force)
 	btn:SetSize(self.gmsWidth, self.gmsWidth)
 	local mountID = data.mountID
 	local oldMountID = btn.mountID
-	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = self:getMountInfo(mountID)
+	local creatureName, spellID, icon, active, isUsable, sourceType, isFavorite, isFactionSpecific, faction, isFiltered, isCollected = util.getMountInfo(mountID)
 	btn.spellID = spellID
 	btn.mountID = mountID
-	--fprint(issecretvalue(spellID), issecretvalue(active), issecretvalue(isUsable))
 
 	local needsFanfare, qualityColor
 	if type(mountID) == "number" then
@@ -2754,7 +2737,7 @@ end
 function journal:updateMountDisplay(forceSceneChange, creatureID)
 	local info = self.mountDisplay.info
 	if self.selectedMountID then
-		local creatureName, spellID, icon, active, isUsable = self:getMountInfo(self.selectedMountID)
+		local creatureName, spellID, icon, active, isUsable = util.getMountInfo(self.selectedMountID)
 		local isMount = type(self.selectedMountID) == "number"
 		local needsFanfare = isMount and C_MountJournal.NeedsFanfare(self.selectedMountID)
 
@@ -2891,7 +2874,7 @@ function journal:setSelectedMount(mountID, spellID, index)
 	local scrollTo = not spellID
 	if not spellID then
 		local _
-		_, spellID = self:getMountInfo(mountID)
+		_, spellID = util.getMountInfo(mountID)
 	end
 	local oldSelectedID = self.selectedMountID
 	self.selectedMountID = mountID
@@ -3465,7 +3448,7 @@ end
 
 
 function journal:updateMountsList()
-	local filters, list, newMounts, tags, pets = mounts.filters, self.list, newMounts, self.tags, ns.pets
+	local filters, list, newMounts, tags, pets, getMountInfo = mounts.filters, self.list, newMounts, self.tags, ns.pets, util.getMountInfo
 	local sources, factions, pet, expansions = filters.sources, filters.factions, filters.pet, filters.expansions
 	local text = util.cleanText(self.searchBox:GetText())
 	local numMounts = 0
@@ -3473,7 +3456,7 @@ function journal:updateMountsList()
 
 	for i = 1, #self.mountIDs do
 		local mountID = self.mountIDs[i]
-		local name, spellID, _,_, isUsable, sourceType, _,_, mountFaction, shouldHideOnChar, isCollected = self:getMountInfo(mountID)
+		local name, spellID, _,_, isUsable, sourceType, _,_, mountFaction, shouldHideOnChar, isCollected = getMountInfo(mountID)
 		local expansion, familyID, rarity, _,_, sourceText, isSelfMount, mountType = self:getMountInfoExtra(mountID)
 		local petID = pets:getPetForProfile(self.petForMount, spellID)
 		local isMountHidden = self:isMountHidden(spellID)

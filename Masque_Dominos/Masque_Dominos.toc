@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## DefaultState: Disabled
 ## Dependencies: Masque
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Author: StormFX, Tuller
 ## Version: 11.1.7
 ## Notes: Dominos skin for Masque.

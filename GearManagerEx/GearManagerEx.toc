@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Gizmo_03
 ## Dependencies: !!!Libs
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Version: 3.01
 ## Author: Abin
 ## SavedVariablesPerCharacter: GearManagerExDB

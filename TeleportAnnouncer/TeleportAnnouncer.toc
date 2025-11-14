@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\TeleportAnnouncer\icon.tga
 ## Dependencies: !!!Libs
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Version: 1.7.2
 ## Notes-zhCN: 使用传送法术时，自动在队伍频道通报目的地
 ## Notes-zhTW: 使用傳送法術時，自動在隊伍頻道通報目的地

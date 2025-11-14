@@ -4,6 +4,8 @@
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 標記一鍵開關
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 110207.01-Release
 ## Notes: Adds a Button to the Worldmap that can toggle HandyNotes Icons
 ## Notes-deDE: Fügt der Weltkarte einen Button hinzu, mit dem HandyNotes Icons umgeschaltet werden können

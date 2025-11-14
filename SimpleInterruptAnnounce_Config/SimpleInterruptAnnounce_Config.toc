@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\Ability_Physical_Taunt
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, SimpleInterruptAnnounce
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Notes: Configuration panel for SIA
 ## Author: BeathsCurse (Bowmore - Silvermoon EU)
 ## LoadOnDemand: 1

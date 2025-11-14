@@ -16,7 +16,8 @@
 ## X-BtWQuests-AutoLoad: 1
 ## X-Part-Of: BtWQuests
 ## Group: BtWQuests
-
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 Defines.lua
 
 Localization.lua

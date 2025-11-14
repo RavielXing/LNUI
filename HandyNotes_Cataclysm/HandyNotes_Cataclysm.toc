@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 409545
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Cataclysm Notes
 ## OptionalDeps: Ace3

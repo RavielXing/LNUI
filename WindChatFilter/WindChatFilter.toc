@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\WindChatFilter\Media\Icons\icon
 ## Dependencies: !!!Libs
+## Category-zhCN: 聊天
+## Category-zhTW: 聊天
 ## Author: fang2hou
 ## Version: 1.7.1
 ## Notes: An addon aimed to filter some chat messages in game.

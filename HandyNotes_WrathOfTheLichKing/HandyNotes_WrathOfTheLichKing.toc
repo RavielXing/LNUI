@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: 630787
 ## DefaultState: Disabled
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Version: 126
 ## Notes: Wrath of the Lich King Notes
 ## OptionalDeps: Ace3

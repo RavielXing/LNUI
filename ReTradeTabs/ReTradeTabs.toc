@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\ABILITY_MONK_PATHOFMISTS
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Notes: Adds spellbook-style tabs to the TradeSkillFrame for easy swapping between production skills
 ## Author: tardmrr, Shadowhand
 ## Version 11.1.0-1

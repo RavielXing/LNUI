@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_04
 ## Dependencies: !!!Libs
+## Category-zhCN: 聊天
+## Category-zhTW: 聊天
 ## Notes-zhCN: 当你不在屏幕前的时候可以帮你记录M语,以防漏掉某些重要信息.通过图标闪烁的方式提醒你.
 ## Version: 4.30
 ## Author: Abin

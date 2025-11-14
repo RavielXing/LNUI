@@ -6,6 +6,8 @@
 ## IconTexture: 5747318
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## DefaultState: Disabled
+## Category-zhCN: 物品
+## Category-zhTW: 物品
 ## Author: foxlit
 ## Version: 1.4
 ## Notes: Improved listing of Patron (NPC) crafting orders.

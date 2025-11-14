@@ -4,7 +4,6 @@
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-鬥陣俱樂部
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
-## Category: DBM
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core
@@ -26,6 +25,8 @@
 ## X-DBM-Mod-Sort: 217
 ## X-DBM-Mod-MapID: 369,1043
 ## X-DBM-Mod-MinCoreRevision: 12473
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 localization.en.lua
 localization.cn.lua
 localization.tw.lua

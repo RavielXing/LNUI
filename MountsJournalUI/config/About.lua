@@ -20,7 +20,7 @@ aboutConfig:SetScript("OnShow", function(self)
 	-- ADDON NAME
 	local addonName = self:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	addonName:SetPoint("TOP", 0, -48)
-	addonName:SetText(addon)
+	addonName:SetText(ns.addon)
 	local font, size, flags = addonName:GetFont()
 	addonName:SetFont(font, 30, flags)
 
@@ -46,7 +46,7 @@ aboutConfig:SetScript("OnShow", function(self)
 	local helpText = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	helpText:SetPoint("TOP", version, "BOTTOM", 0, -48)
 	helpText:SetPoint("LEFT", 32, 0)
-	helpText:SetText(L["Help with translation of %s. Thanks."]:format(addon))
+	helpText:SetText(L["Help with translation of %s. Thanks."]:format(ns.addon))
 
 	local link = self:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	link:SetPoint("TOPLEFT", helpText, "BOTTOMLEFT", 8, -4)

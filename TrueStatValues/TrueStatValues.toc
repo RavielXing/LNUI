@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\Ability_Hunter_SilentHunter
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Author: .bastas (discord), tirain (discord), hinalover (discord)
 ## Version: 1.4.7
 ## Notes: Show Secondary-Stat Diminishing Returns in Tooltips.

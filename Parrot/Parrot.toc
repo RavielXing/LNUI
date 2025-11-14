@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\Spell_Nature_ForceOfNature
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Notes: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.
 ## Notes-esES: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.
 ## Notes-esMX: Floating Combat Text of awesomeness. Caw. It'll eat your crackers.

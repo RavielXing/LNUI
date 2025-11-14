@@ -5,11 +5,12 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Kib_QuestMobs\media\questicon_1
 ## Dependencies: !!!Libs
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Author: Tosaido
 ## Version: 1.15
 ## Notes: Keep it Basic: Quest Mobs. Adds a quest indicator above nameplates.
 ## OptionalDeps: Kib_Config
-
 
 a_localization.lua
 b_register.lua
