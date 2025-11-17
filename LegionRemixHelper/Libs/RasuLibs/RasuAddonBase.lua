@@ -1,35 +1,11 @@
----@class RasuAddon
----@field RegisteredAddons table<string, RasuAddonBase>
----@field CreateAddon fun(self:RasuAddon, name:string, db:string|table|?, defaultDB:table|?, loc:table|?, defaultLoc:string|?, ignoreError:boolean|?, charDB:string|table|?, defaultCharDB:table|?) : RasuAddonBase
----@field GetAddon fun(self:RasuAddon, name:string) : RasuAddonBase|?
 local lib = LibStub:NewLibrary("RasuAddon", 53)
 
 if not lib then
     return
 end
 
----@alias elapsedTime number
----@alias RasuEvent WowEvent
----|"EVERY_FRAME",  # `elapsedTime`
-
 lib.RegisteredAddons = {}
 
----@class RasuBaseMixin
----@field PrefixColor colorRGB
----@field Version string
----@field Name string
----@field DisplayName string
----@field Events table
----@field Commands table
----@field Loc table|?
----@field Database table|string|?
----@field CharDatabase table|string|?
----@field DefaultDatabase table|?
----@field DefaultCharDatabase table|?
----@field OnInitialize function|?
----@field OnEnable function|?
----@field OnDisable function|?
----@field EventsFrame Frame
 local AddonBase = {
     PrefixColor = CreateColorFromHexString("FFFFCA2E"),
     Version = "",
@@ -95,12 +71,6 @@ function lib:GetAddon(name)
     return self.RegisteredAddons[name]
 end
 
----@param event RasuEvent
----@param name string
----@param callbackFunc fun(self:RasuAddonBase, event:string, ...:any)
----@param args table|?
----@param cleuSubEvents table|?
----@return string
 function AddonBase:RegisterEventCallback(event, name, callbackFunc, args, cleuSubEvents)
     if not self.EventCallbacks[event] then
         self.EventCallbacks[event] = {}
@@ -123,16 +93,11 @@ function AddonBase:RegisterEventCallback(event, name, callbackFunc, args, cleuSu
     return name
 end
 
----@param event RasuEvent
----@param name string
----@return table|nil
 function AddonBase:GetEventCallback(event, name)
     if not self.EventCallbacks[event] then return end
     return self.EventCallbacks[event][name]
 end
 
----@param event RasuEvent
----@param name string
 function AddonBase:UnregisterEventCallback(event, name)
     if self:GetEventCallback(event, name) then
         wipe(self.EventCallbacks[event][name])
@@ -140,11 +105,6 @@ function AddonBase:UnregisterEventCallback(event, name)
     end
 end
 
----@param event RasuEvent
----@param callbackName string
----@param func string|fun(self:RasuAddonBase, event:string, ...:any)|?
----@param args table|?
----@param cleuSubEvents table|?
 function AddonBase:RegisterEvent(event, callbackName, func, args, cleuSubEvents)
     if event == "EVERY_FRAME" then
         self.EventsFrame:SetScript("OnUpdate", function(_, ...)
@@ -303,10 +263,6 @@ function AddonBase:OnEvent(event, ...)
     end
 end
 
----@param databasePath string
----@param silent boolean|?
----@param useCharDB boolean|?
----@return unknown value
 function AddonBase:GetDatabaseValue(databasePath, silent, useCharDB)
     local dbValue = useCharDB and self.CharDatabase or self.Database
     if type(dbValue) ~= "table" then
@@ -324,9 +280,6 @@ function AddonBase:GetDatabaseValue(databasePath, silent, useCharDB)
     return dbValue
 end
 
----@param databasePath string
----@param newValue any
----@param useCharDB boolean|?
 function AddonBase:SetDatabaseValue(databasePath, newValue, useCharDB)
     local dbTable = useCharDB and self.CharDatabase or self.Database
     if type(dbTable) ~= "table" then error("Database is not a table!", 2) end
@@ -352,9 +305,6 @@ function AddonBase:SetDatabaseValue(databasePath, newValue, useCharDB)
     end
 end
 
----@param tbl table
----@param keys table
----@return table|?
 function AddonBase:GetParentTable(tbl, keys)
     local parentTable = tbl
     for i = 1, #keys - 1 do
@@ -368,8 +318,6 @@ function AddonBase:GetParentTable(tbl, keys)
     return parentTable
 end
 
----@param databasePath string
----@param callback fun(path:string, value:any)
 function AddonBase:CreateDatabaseCallback(databasePath, callback)
     if not self.DatabaseCallbacks[databasePath] then
         self.DatabaseCallbacks[databasePath] = {}
@@ -378,17 +326,10 @@ function AddonBase:CreateDatabaseCallback(databasePath, callback)
     callback(databasePath, self:GetDatabaseValue(databasePath))
 end
 
----@param databasePath string
----@param forceState boolean?
----@param useCharDB boolean|?
 function AddonBase:ToggleDatabaseValue(databasePath, forceState, useCharDB)
     self:SetDatabaseValue(databasePath, forceState ~= nil and forceState or not self:GetDatabaseValue(databasePath, false, useCharDB), useCharDB)
 end
 
----@param databasePath string
----@param defaultValue any
----@param useCharDB boolean|?
----@return boolean? wasDefaultSet
 function AddonBase:InitDatabasePath(databasePath, defaultValue, useCharDB)
     local dbTable = useCharDB and self.CharDatabase or self.Database
     if type(dbTable) ~= "table" then error("Database is not a table!", 2) end

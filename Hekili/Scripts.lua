@@ -21,20 +21,6 @@ local format, trim = string.format, string.trim
 local twipe, insert = table.wipe, table.insert
 
 
--- Forgive the name, but this should properly replace ! characters with not, accounting for appropriate bracketing.
--- Why so complex?  Because "! 0 > 1" converted to Lua is "not 0 > 1" which evaluates to "false > 1" -- not the goal.
--- This should convert:
--- example 1:  ! 0 > 1
---             not ( 0 > 1 )
---
--- example 2:  ! ( 0 > 1 & ! ( false | true ) )
---             not ( 0 > 1 & not ( false | true ) )
---
--- example 3:  ! cooldown.x.remains > 1 * ( gcd * ( 8 % 3 ) )
---             not ( cooldown.x.remains > 1 * ( gcd * ( 8 % 3 ) ) )
---
--- Hopefully.
-
 local exprBreak = {
    ["&"] = true,
    ["|"] = true,
@@ -108,10 +94,6 @@ local function atToAbs( str )
     while found > 0 do
        str, found = str:gsub( "%s*@%s*(%b())%s*", " abs(safenum%1) " )
     end
-
-    -- The remaining conditions are not bracketed, but may include brackets.
-    -- Such as !5>2+(1*3).
-    -- So we'll start from the !, then go through the string until it's time to stop.
 
     local i = 1
     local substring
@@ -411,13 +393,6 @@ scripts.SimToLua = SimToLua
 
 
 do
-    -- Okay, this is the auto-recheck parser.
-
-    -- Part I:  Split into parts.
-    -- ex. combo_points<5&energy>=action.rake.cost&dot.rake.pmultiplier<2.1&buff.tigers_fury.up&(buff.bloodtalons.up|!talent.bloodtalons.enabled)&(!talent.incarnation.enabled|cooldown.incarnation.remains>18)&!buff.incarnation.up
-    -- ...and break it into each compartmentalized expression:
-    -- combo_points<5, energy>=action.rake.cost, dot.rake_multiplier<2.1.
-
     local boundaries = {
         ["&"] = true,
         ["|"] = true
@@ -1141,34 +1116,6 @@ local function SimCToSnapshot( str, modifier )
 
     str = SimcWithResources( str )
 
-    -- Replace '%' for division with actual division operator '/'.
-    -- str = str:gsub("%%", "/")
-
-    -- Replace '&' with ' and '.
-    -- str = str:gsub("&", " and ")
-
-    -- Replace '|' with ' or '.
-    -- str = str:gsub("||", " or "):gsub("|", " or ")
-
-    --[[ if not modifier then
-        -- Replace assignment '=' with comparison '=='
-        str = str:gsub("([^=])=([^=])", "%1==%2" )
-
-        -- Fix any conditional '==' that got impacted by previous.
-        str = str:gsub("==+", "==")
-        str = str:gsub(">=+", ">=")
-        str = str:gsub("<=+", "<=")
-        str = str:gsub("!=+", "~=")
-        str = str:gsub("~=+", "~=")
-    end
-
-    -- Condense whitespace.
-    str = str:gsub("%s%s", " ")
-
-    -- Condense parenthetical spaces.
-    str = str:gsub("[(][%s+]", "("):gsub("[%s+][)]", ")") ]]
-
-    -- Address equipped.number => equipped[number]
     str = str:gsub("equipped%.(%d+)", "equipped[%1]")
     str = str:gsub("main_hand%.(%d[a-zA-Z0-9_]+)", "main_hand['%1']")
     str = str:gsub("off_hand%.(%d[a-zA-Z0-9_]+)", "off_hand['%1']")
@@ -1342,15 +1289,6 @@ local valueModifiers = {
     strict_if = true
 }
 
-
---[[ local nameMap = {
-    call_action_list = "list_name",
-    run_action_list = "list_name",
-    variable = "var_name",
-    cancel_buff = "buff_name",
-} ]]
-
-
 local isString = {
     op = true,
 }
@@ -1439,11 +1377,6 @@ local function ConvertScript( node, hasModifiers, header )
 
     if t then sf, e = Hekili:Loadstring( "-- " .. header .. "\nreturn safebool( " .. t .. " )" ) end
     if sf then setfenv( sf, state ) end
-
-    --[[ if sf and not e then
-        local pass, val = pcall( sf )
-        if not pass then e = val end
-    end ]]
 
     if sf and not e then
         state:SetDefaultVariable( 1 )
@@ -1593,23 +1526,6 @@ local function ConvertScript( node, hasModifiers, header )
                 end
             end
         end
-
-        --[[ if modChecks then
-            local mcString = scripts:BuildRecheck( modChecks )
-            if mcString then
-                local mcTimes, emsg = Hekili:Loadstring( "-- var " .. header .. " mod recheck\n return " .. mcString )
-                if mcTimes then setfenv( mcTimes, state ) end
-
-                if type( mcTimes ) ~= "function" then
-                    Hekili:Error( "Modifier recheck function for " .. modChecks .. " ( " .. ( mcString or "nil" ) .. ") was unsuccessful somehow." )
-                    mcTimes = nil
-                end
-
-                output.VarRecheck = mcTimes
-                output.VarRecheckScript = mcString
-                output.VarRecheckError = emsg
-            end
-        end ]]
     end
 
     output.Modifiers = hasModifiers and modifiers
@@ -1891,12 +1807,6 @@ function Hekili.Scripts:LoadItemScripts()
 
                     local cInfo = self.Channels[ pack ][ data.action ]
 
-                    -- This will load the channel criteria for the first entry for this ability in any of the action lists.
-                    -- This seems OK as long as channel breakage criteria is based on the same logic for the same spell.
-                    -- There's genuinely no way to know if a person is channeling Mind Flay because it was recommended, or just because they felt like it.
-                    -- 2020-10-22:  Modified this to decide that if any breakchannel logic is met, you break the channel.
-                    -- TODO:  Phase 3 would be only using channel-break logic for channel entries that you've passed in the current APL run.
-
                     for k in pairs( channelModifiers ) do
                         if script.Modifiers[ k ] then
                             local newfunc = script.Modifiers[ k ]
@@ -1997,12 +1907,6 @@ function Hekili:LoadScript( pack, list, id )
             end
 
             local cInfo = scripts.Channels[ pack ][ data.action ]
-
-            -- This will load the channel criteria for the first entry for this ability in any of the action lists.
-            -- This seems OK as long as channel breakage criteria is based on the same logic for the same spell.
-            -- There's genuinely no way to know if a person is channeling Mind Flay because it was recommended, or just because they felt like it.
-            -- 2020-10-22:  Modified this to decide that if any breakchannel logic is met, you break the channel.
-            -- TODO:  Phase 3 would be only using channel-break logic for channel entries that you've passed in the current APL run.
 
             for k in pairs( channelModifiers ) do
                 if script.Modifiers[ k ] then

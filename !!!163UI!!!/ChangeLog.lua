@@ -8,9 +8,20 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年11月17日更新内容][392版]：|r
+1.团队报警(DBM-Core)升级到12.0.4
+2.DBM五人副本模块(DBM-Dungeons)升级到219
+3.地图标记(HandyNotes)各模块升级到127
+4.全职业天赋汇总(MurlokExport)升级到20251115.011726
+5.便捷小工具插件(Plumber)升级到1.8.0
+6.多米诺动作条(Dominos)升级到11.2.5
+7.坐骑收集增强(MountsJournal)升级到11.2.19
+8.聊天过滤器(WindChatFilter)升级到1.7.2
+9.游戏界面移动(BlizzMove)升级到3.7.15
+
 |cff19CCF9[2025年11月14日更新内容][391版]：|r
 1.团长工具(MRT)升级到5230
-2.全职业天赋汇总(MurlokExport)升级到20251113.012017
+2.全职业天赋汇总(MurlokExport)升级到20251116.012422
 3.便捷小工具插件(Plumber)升级到1.7.10
 4.技能超距提示(tullaRange)升级到11.2.2
 5.拍卖小助手(Auctionator)升级到302

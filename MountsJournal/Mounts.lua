@@ -14,6 +14,11 @@ mounts:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
 
 
 local function loadUI()
+	function mounts.setMetaNS(ui)
+		ui.addon = addon
+		setmetatable(ns, {__index = ui, __metatable = false})
+		setmetatable(ui, {__index = ns, __metatable = false})
+	end
 	mounts:UnregisterEvent("ADDON_LOADED")
 	mounts.ADDON_LOADED = nil
 	local name = addon.."UI"
@@ -22,6 +27,7 @@ local function loadUI()
 		C_AddOns.EnableAddOn(name)
 		C_AddOns.LoadAddOn(name)
 	end
+	mounts.setMetaNS = nil
 end
 
 
@@ -69,7 +75,7 @@ function mounts:ADDON_LOADED(addonName)
 		self.config.petViewToggle = self.config.petViewToggle or 1
 		self.config.summon1Icon = self.config.summon1Icon or 413588
 		self.config.summon2Icon = self.config.summon2Icon or 631718
-		self.config.wowheadLinkLang = self.config.wowheadLinkLang or "en"
+		self.config.wowheadLinkLang = self.config.wowheadLinkLang or "cn"--lnui
 		if self.config.mountDescriptionToggle == nil then
 			self.config.mountDescriptionToggle = true
 		end
@@ -86,13 +92,13 @@ function mounts:ADDON_LOADED(addonName)
 			self.config.showWowheadLink = true
 		end
 		if self.config.statCollection == nil then
-			self.config.statCollection = true
+			self.config.statCollection = false--lnui
 		end
 		if self.config.tooltipMount == nil then
-			self.config.tooltipMount = true
+			self.config.tooltipMount = false--lnui
 		end
 		if self.config.tooltipItems == nil then
-			self.config.tooltipItems = true
+			self.config.tooltipItems = false--lnui
 		end
 		self.config.useRepairMountsDurability = self.config.useRepairMountsDurability or 41
 		self.config.useRepairFlyableDurability = self.config.useRepairFlyableDurability or 31
@@ -168,13 +174,6 @@ function mounts:ADDON_LOADED(addonName)
 			t[spellID] = 100 - math.floor(rarity * .99 + .5)
 			return t[spellID]
 		end})
-
-		--ui ns
-		function self.setMetaNS(ui)
-			self.setMetaNS = nil
-			ui.addon = addon
-			setmetatable(ui, {__index = ns, __metatable = false})
-		end
 
 		if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
 			loadUI()
@@ -535,6 +534,7 @@ function mounts:UNIT_AURA(_, data)
 	if data.addedAuras and not self.auraInstanceID then
 		for i = 1, #data.addedAuras do
 			local aura, spellID = data.addedAuras[i]
+			if issecretvalue(aura.spellId) then return end
 			if ns.additionalMountBuffs[aura.spellId] then
 				spellID = ns.additionalMountBuffs[aura.spellId].spellID
 			elseif C_MountJournal.GetMountFromSpell(aura.spellId) then

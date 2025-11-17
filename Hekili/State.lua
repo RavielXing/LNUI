@@ -432,36 +432,6 @@ local mt_no_trinket = {
 }
 
 local no_trinket = state.trinket.none
---[[
-local no_trinket = setmetatable( {
-    slot = "none",
-    __id = 0,
-    __ability = "null_cooldown",
-    __usable = false,
-    __has_use_buff = false,
-    __has_use_damage = false,
-    __use_buff_duration = nil,
-    __proc = false,
-    ilvl = 0,
-
-    stacking_stat = {
-        slot = "none"
-    },
-    has_stacking_stat = {
-        slot = "none"
-    },
-
-    stat = {
-        slot = "none"
-    },
-    has_stat = {
-        slot = "none",
-    },
-
-    is = {
-        slot = "none",
-    }
-}, mt_no_trinket ) ]]
 
 setmetatable( state.trinket, {
     __index = function( t, k )
@@ -588,37 +558,6 @@ setmetatable( state.trinket.none.is, mt_trinket_is )
 setmetatable( state.trinket.t1.is, mt_trinket_is )
 setmetatable( state.trinket.t2.is, mt_trinket_is )
 setmetatable( state.trinket.main_hand.is, mt_trinket_is )
-
-
---[[ local mt_trinket_cooldown = {
-    __index = function(t, k)
-        if k == "duration" or k == "expires" then
-            -- Refresh the ID in case we changed specs and ability is spec dependent.
-            local start, duration = GetItemCooldown( state.trinket[ t.slot ].id )
-
-            t.duration = duration or 0
-            t.expires = start and ( start + duration ) or 0
-
-            return t[k]
-
-        elseif k == "remains" then
-            return max( 0, t.expires - ( state.query_time ) )
-
-        elseif k == "up" then
-            return t.remains == 0
-
-        elseif k == "down" then
-            return t.remains > 0
-
-        end
-
-        -- return Error( "UNK: " .. k )
-
-    end
-}
-
-setmetatable( state.trinket.t1.cooldown, mt_trinket_cooldown )
-setmetatable( state.trinket.t2.cooldown, mt_trinket_cooldown ) ]]
 
 local mt_trinket_has_stacking_stat = {
     __index = function( t, k )
@@ -987,33 +926,6 @@ do
             if not quiet then debug( " - cycle aura appears to be down, so we're sticking with our current target." ) end
         end
 
-        --[[ Possible future version:
-            local debuffIsUp = cDebuff.up
-
-            cycle.expires = cDebuff.duration + state.query_time
-
-            cycle.minTTD  = max( state.settings.cycle_min, ability.min_ttd or 0, cDebuff.duration / 2 )
-            cycle.maxTTD  = ability.max_ttd
-            cycle.aura = aura
-
-            if debuffIsUp and not ability.cycle_to and state.active_dot[ aura ] >= state.cycle_enemies then
-                debug( " - we will not use the ability on a different target, as we have enough targets with %s.", cycle.aura )
-                state.ClearCycle()
-                return
-            end
-
-            if not debuffIsUp and not ability.cycle_to then
-                debug( " - we will not use the ability on a different target, as current target does not have %s.", cycle.aura )
-                state.ClearCycle()
-                return
-            end
-
-            if not debuffIsUp and ability.cycle_to and active_dot[ aura ] == 0 then
-                debug( " - we will not use the ability on a different target, as no other target has %s applied.", cycle.aura)
-                state.ClearCycle()
-                return
-            end
-        ]]
     end
 
     function state.GetCycleInfo()
@@ -1694,11 +1606,6 @@ local resourceChange = function( amount, resource, overcap )
     return true
 end
 
-
--- Noteworthy hooks for gain/spend:
--- pregain - the hook is expected to return modified values for the resource (i.e., special cost reduction or refunds).
--- gain    - the hook can do whatever it wants, but if it changes the same resource again it will cause another forecast.
-
 local gain = function( amount, resource, overcap, noforecast )
     amount, resource, overcap = ns.callHook( "pregain", amount, resource, overcap )
     resourceChange( amount, resource, overcap )
@@ -2028,26 +1935,9 @@ do
             attack_haste = 1,
         mastery_value = 1,
 
-        -- ???
-        -- Information may be "real" and durable, so we want to leave it be.
-        -- active = 1,
-        -- hardcast = 1,
-        -- miss_react = 1,
-        -- ranged = 1,
-        -- wait_for_gcd = 1,
-
-        -- Spec State Expressions (probably redundant here).
         effective_combo_points = 1,
         prowling = 1,
 
-        -- Real incoming damage/healing information (handled by autoReset metatable).
-        -- incoming_damage = 1,
-        -- incoming_heal = 1,
-        -- incoming_magic = 1,
-        -- incoming_physical = 1,
-        -- time_to_pct = 1,
-
-        -- Channels.
         channel = 1,
         channel_breakable = 1,
         channel_remains = 1,
@@ -2093,30 +1983,6 @@ do
         ticks = 1,
         ticks_remain = 1,
         time_to_refresh = 1,
-
-        --[[ Macro conditionals.
-        advflyable = 1,
-        canexitvehicle = 1,
-        -- channeling = 1, -- already exists.
-        -- combat = 1, -- already exists.
-        flyable = 1,
-        flying = 1,
-        -- group = 1, -- already exists.
-        indoors = 1,
-        outdoors = 1,
-        -- mounted = 1, -- already exists.
-        petbattle = 1,
-        pvpcombat = 1,
-        resting = 1,
-        bonusbar = 1,
-        cursor = 1,
-        extrabar = 1,
-        mod = 1,
-        modifier = 1,
-        overridebar = 1,
-        possessbar = 1,
-        shapeshift = 1,
-        vehicleui = 1, ]]
     }, {
         __index = function ( t, k )
             -- Make sure to get anything that should be dynamic, in case it was set (via newindex).
@@ -2142,11 +2008,7 @@ do
 
     mt_state = {
         __index = function( t, k )
-            -- Simple rules for a resettable table.
-            -- If the information won't change (unless explicitly set), assign the value so it's more efficient when used multiple times.
-            -- If the information will change and is time-sensitive, just return the calculated value.
-            -- If something externally will set the value and it needs to persist, do not include in the reset table.
-            -- If it's possible that something will set a value during recommendations generation, the key should also be in the reset table so it'll get wiped for each new set of recommendations.
+
             if class.stateExprs[ k ] then return class.stateExprs[ k ]()
 
             -- Internal processing stuff.
@@ -2284,13 +2146,6 @@ do
                     targets = targets - Hekili:GetNumTTDsAfter( maxTTD )
                 end
 
-                -- So the reason we're stuck here is that we may need "cycle_enemies" when we *aren't* cycling targets.
-                -- I.e., we would cycle Festering Strike (festering_wound) but if we've already dotted our valid adds, we'd hit Death and Decay.
-
-                -- testing: don't force minimum targets for cycling purposes, since they may objectively not exist.
-                -- if t.min_targets > 0 then targets = max( t.min_targets, targets ) end
-
-                -- cap cycle_targets if forced into single-target model.
                 if t.max_targets > 0 then targets = min( t.max_targets, targets ) end
 
                 -- if Hekili.ActiveDebug then Hekili:Debug( "cycle min:%.2f, max:%.2f, ae:%d, before:%d, after:%d, cycle_enemies:%d", minTTD or 0, maxTTD or 0, t.active_enemies, minTTD and Hekili:GetNumTTDsBefore( minTTD ) or 0, maxTTD and Hekili:GetNumTTDsAfter( maxTTD ) or 0, max( 1, targets ) ) end
@@ -3725,22 +3580,6 @@ function state:TimeToResource( t, amount )
     local queryTime = state.query_time
     local deficit = amount - t.current
 
-    --[[ Handle rune-specific logic.
-    if t.resource == "runes" then
-        local totalTime = 0
-
-        -- Check `expiry` to calculate when the required runes will regenerate.
-        for i = 1, deficit do
-            if i > #t.expiry then break end
-            local nextRune = t.expiry[ i ] or 0
-            if nextRune > queryTime then
-                totalTime = max( totalTime, nextRune - queryTime )
-            end
-        end
-        return totalTime
-    end ]]
-
-    -- Handle tick-based resources (e.g., energy, focus).
     if t.resource == "energy" or t.resource == "focus" then
         -- Round any result requiring ticks to the next tick.
         lastTick = t.last_tick
@@ -4260,11 +4099,6 @@ do
             if v == nil then return end
 
             class.knownAuraAttributes[ k ] = true
-            -- Prevent a fixed value from being entered if it is calculated by a meta function.
-            -- 20220828:  This was bugged, and fixing it might cause new bugs.  Watch carefully.
-            --[[ if t.meta and t.meta[ k ] then
-                return
-            end ]]
 
             if autoReset[ k ] then Mark( t, k ) end
             rawset( t, k, v )

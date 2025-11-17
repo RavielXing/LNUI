@@ -71,7 +71,7 @@ local utilityMounts = {
     { id =  98718, underwater = 1 }, --驯服的海马
     { id = 134359, surface = 1 },  --飞天魔像
     { id = 121820, passenger = 1 }, --黑曜夜之翼
-    { id = 122708, passenger = 1, transmog = 1, }, --雄壮远足牦牛
+    { id = 122708, passenger = 1, transmog = 1, vendor = 1 }, --雄壮远足牦牛
     { id = 457485, passenger = 1, transmog = 1, }, --灰熊丘陵魁熊
     { id = 223814, surface = 1 }, --机械化木材采集器
     --{ id = 179244, passenger = 1 }, --代驾型机械路霸，只能自己坐

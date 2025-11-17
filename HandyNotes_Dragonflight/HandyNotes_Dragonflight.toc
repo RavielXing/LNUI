@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 126
+## Version: 127
 ## Notes: Dragonflight Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

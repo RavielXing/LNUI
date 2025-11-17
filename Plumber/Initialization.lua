@@ -1,5 +1,5 @@
-local VERSION_TEXT = "v1.7.10";
-local VERSION_DATE = 1762900000;
+local VERSION_TEXT = "v1.8.0";
+local VERSION_DATE = 1763100000;
 
 
 local addonName, addon = ...
@@ -167,7 +167,7 @@ local DefaultValues = {
     WoWAnniversary = true,              --QuickSlot for Mount Maniac Event
         VotingResultsExpanded = true,
     BlizzFixFishingArtifact = true,     --Fix Fishing Artifact Traits Not Showing bug
-    QuestItemDestroyAlert = true,       --Show related quest info when destroying a quest-starting item
+    QuestItemDestroyAlert = false,       --Show related quest info when destroying a quest-starting item，lnui
     SpellcastingInfo = false,           --Show the spell info when hovering over target/focus cast bars. Logging target spells and displayed it on UnitPopupMenu
     ChatOptions = true,                 --Add Leave button to Channel Context Menu
     NameplateWidget = true,             --Show required items on nameplate widget set
@@ -192,9 +192,10 @@ local DefaultValues = {
     ItemUpgradeUI = true,
     HolidayDungeon = true,              --Auto select holiday dungeons once
     StaticPopup_Confirm = true,         --Add a brief delay to purchase non-refundable items / Reduce item conversion confirm delay
-    QueueStatus = false,                --Add a progress bar to LFG Eye
+    QueueStatus = true,                --Add a progress bar to LFG Eye，lnui
         QueueStatus_ShowTime = false,   --Relative Queue Time
         QueueStatus_TextPosition = 1,   --0:Center, 1-4:Clockwise
+    InstanceDifficulty = false,         --Instance Difficulty Selector
 
 
     --Tooltip
@@ -210,7 +211,7 @@ local DefaultValues = {
 
 
     --Reduction
-    BossBanner_MasterSwitch = false,
+    BossBanner_MasterSwitch = true,--lnui
         BossBanner_HideLootWhenSolo = true,
         BossBanner_ValuableItemOnly = true,
 

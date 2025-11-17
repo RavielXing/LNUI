@@ -1459,44 +1459,6 @@ return "位置" end,
                                 order = 10,
 
                                 args = {
-                                    --[[
-                                    relativeTo = {
-                                        type = "select",
-                                        name = "锚定到",
-                                        values = {
-                                            SCREEN = "屏幕",
-                                            PERSONAL = "角色资源条",
-                                            CUSTOM = "自定义"
-                                        },
-                                        order = 1,
-                                        width = 1.49,
-                                    },
-
-                                    customFrame = {
-                                        type = "input",
-                                        name = "自定义框架",
-                                        desc = "指定该自定义锚定位置框架的名称。\n" ..
-                                                "如果框架不存在，则不会显示。",
-                                        order = 1.1,
-                                        width = 1.49,
-                                        hidden = function() return data.relativeTo ~= "CUSTOM" end,
-                                    },
-
-                                    setParent = {
-                                        type = "toggle",
-                                        name = "设置父对象为锚点",
-                                        desc = "如果勾选，则会在显示或隐藏锚点时同步显示隐藏。",
-                                        order = 3.9,
-                                        width = 1.49,
-                                        hidden = function() return data.relativeTo == "SCREEN" end,
-                                    },
-
-                                    preXY = {
-                                        type = "description",
-                                        name = " ",
-                                        width = "full",
-                                        order = 97
-                                    }, ]]
 
                                     x = {
                                         type = "range",

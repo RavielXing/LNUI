@@ -24,16 +24,18 @@ local newcomerChannelNames = {
 }
 
 local availableConfigKeys = {
-	"system",
-	"dnd",
 	"battleground",
+	"boss",
+	"dnd",
 	"emote",
 	"general",
 	"guild",
 	"instance",
+	"monster",
 	"party",
 	"raid",
 	"say",
+	"system",
 	"trade",
 	"whisper",
 	"yell",
@@ -44,19 +46,19 @@ local function getChannelFilter(rule)
 		return nil
 	end
 
-	local configIsVaild = false
+	local configIsValid = false
 	for _, key in pairs(availableConfigKeys) do
 		if rule.channel[key] then
-			configIsVaild = true
+			configIsValid = true
 			break
 		end
 	end
 
 	if rule.channel.channelNames and next(rule.channel.channelNames) then
-		configIsVaild = true
+		configIsValid = true
 	end
 
-	if not configIsVaild then
+	if not configIsValid then
 		return nil
 	end
 
@@ -106,6 +108,14 @@ local function getChannelFilter(rule)
 		end
 
 		if rule.channel.battleground and data.channel == "Battleground" then
+			return true
+		end
+
+		if rule.channel.boss and data.channel == "Boss" then
+			return true
+		end
+
+		if rule.channel.monster and data.channel == "Monster" then
 			return true
 		end
 

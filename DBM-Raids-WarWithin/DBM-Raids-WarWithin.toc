@@ -7,7 +7,7 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## X-Min-Interface: 100206
-## Version: 12.0.3
+## Version: 12.0.4
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core

@@ -5,13 +5,14 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\AbyTeamStats\logo
 ## Dependencies: !!!Libs
+## DefaultState: Disabled
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Notes: 自动获取全团成员的平均装备等级/韧性/副本击杀次数统计,以列表的方式集中呈现。
 ## Author: warbaby(爱不易)
 ## SavedVariables: TeamStatsDB
 ## SavedVariablesPerCharacter: TeamStatsPCDB
 ## Version: 20250807
-## Category-zhCN: 团队
-## Category-zhTW: 團隊
 
 RequestProtection.lua
 

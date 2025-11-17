@@ -464,6 +464,16 @@ local function channelOptions(context, order)
 						name = L["Do Not Disturb"],
 						order = 14,
 					},
+					boss = {
+						type = "toggle",
+						name = L["Boss"],
+						order = 15,
+					},
+					monster = {
+						type = "toggle",
+						name = L["Monster"],
+						order = 16,
+					},
 				},
 			},
 		},
@@ -497,6 +507,7 @@ local englishRaceToID = {
 	neutral = {
 		Pandaren = 24,
 		Dracthyr = 52,
+		EarthenDwarf = 85,
 	},
 	alliance = {
 		Human = 1,
@@ -1041,10 +1052,12 @@ local emptyRule = {
 	channel = {
 		enabled = false,
 		battleground = false,
+		boss = false,
 		emote = false,
 		general = false,
 		guild = false,
 		instance = false,
+		monster = false,
 		newcomer = false,
 		party = false,
 		raid = false,

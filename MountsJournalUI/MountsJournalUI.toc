@@ -9,18 +9,9 @@
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Author: sfmict
-## Version: v11.2.18
+## Version: v11.2.19
 ## Notes: Improved Mounts Journal.
 ## Notes-ruRU: Улучшенный журнал средств передвижения.
-## Category-enUS: Collections
-## Category-deDE: Kriegsmeutesammlungen
-## Category-esES: Colecciones de banda guerrera
-## Category-esMX: Colecciones de tropa
-## Category-frFR: Collections du bataillon
-## Category-itIT: Collezioni della Brigata
-## Category-koKR: 전투부대 수집품
-## Category-ptBR: Coleções do Bando de Guerra
-## Category-ruRU: Коллекции отряда
 ## OptionalDeps: LibStub, LibSFDropDown
 ## LoadOnDemand: 1
 embeds.xml

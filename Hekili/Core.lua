@@ -489,18 +489,6 @@ function Hekili:CheckChannel( ability, prio )
     local modifiers = scripts.Channels[ state.system.packName ]
     modifiers = modifiers and modifiers[ channel ] or default_modifiers
 
-    --[[ if self.ActiveDebug then
-        if default_modifiers == modifiers then
-            self:Debug( "Using default modifiers." )
-        else
-            local vals = ""
-            for k, v in pairs( modifiers ) do
-                vals = format( "%s%s = %s - ", vals, tostring( k ), tostring( type(v) == "function" and v() or v ) )
-            end
-
-            self:Debug( "Channel modifiers: %s", vals )
-        end
-    end ]]
 
     local tick_time = a.tick_time or aura.tick_time
     local remains = state.channel_remains
@@ -543,18 +531,7 @@ function Hekili:CheckChannel( ability, prio )
     end
 
     if channel ~= ability then
-        -- If interrupt_global is flagged, we interrupt for any potential cast.  Don't bother with additional testing.
-        -- REVISIT THIS:  Interrupt Global allows entries from any action list rather than just the current (sub) list.
-        -- That means interrupt / interrupt_if should narrow their scope to the current APL (at some point, anyway).
-        --[[ if modifiers.interrupt_global and modifiers.interrupt_global() then
-            if self.ActiveDebug then self:Debug( "CC:  Interrupt Global is true." ) end
-            return true
-        end ]]
 
-        -- We are concerned with chain and early_chain_if.
-
-        -- FIXME
-        -- Why are some conditions not correctly making it to/through here? Example: "!talent.entropic_rift" on shadowpriest void_torrent cancel
         if modifiers.interrupt_if and modifiers.interrupt_if() then
             local timing = last_tick or ( state.query_time - state.buff.casting.applied ) % tick_time < 0.25
             local imm = modifiers.interrupt_immediate and modifiers.interrupt_immediate()
@@ -587,11 +564,7 @@ do
 
     function Hekili:IsSpellKnown( spell )
         return state:IsKnown( spell )
-        --[[ local id = class.abilities[ spell ] and class.abilities[ spell ].id or spell
 
-        if knownCache[ id ] ~= nil then return knownCache[ id ], reasonCache[ id ] end
-        knownCache[ id ], reasonCache[ id ] = state:IsKnown( spell )
-        return knownCache[ id ], reasonCache[ id ] ]]
     end
 
 
@@ -981,12 +954,6 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                                                 self:PopStack()
 
-                                                -- REVISIT THIS:  IF A RUN_ACTION_LIST CALLER IS NOT TIME SENSITIVE, DON'T BOTHER LOOPING THROUGH IT IF ITS CONDITIONS DON'T PASS.
-                                                -- if action == "run_action_list" and not ts then
-                                                --    if debug then self:Debug( "This entry was not time-sensitive; exiting loop." ) end
-                                                --    break
-                                                -- end
-
                                             else
                                                 if debug then self:Debug( "Action list (%s) not found.  Skipping.", name or "no name" ) end
 
@@ -1184,41 +1151,6 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                 Timer:Track("Post Recheck")
 
                                                 if aScriptPass then
-                                                    --[[ if action == "potion" then
-                                                        local item = class.abilities.potion.item
-
-                                                        slot.scriptType = "simc"
-                                                        slot.script = scriptID
-                                                        slot.hook = caller
-
-                                                        slot.display = dispName
-                                                        slot.pack = packName
-                                                        slot.list = listName
-                                                        slot.listName = listName
-                                                        slot.action = actID
-                                                        slot.actionName = state.this_action
-                                                        slot.actionID = -1 * item
-
-                                                        slot.texture = select( 10, GetItemInfo( item ) )
-                                                        slot.caption = ability.caption or entry.caption
-                                                        slot.item = item
-
-                                                        slot.wait = state.delay
-                                                        slot.resource = state.GetResourceType( rAction )
-
-                                                        rAction = state.this_action
-                                                        rWait = state.delay
-
-                                                        if debug then
-                                                            -- scripts:ImplantDebugData( slot )
-                                                            self:Debug( "Action chosen:  %s at %.2f!", rAction, rWait )
-                                                            self:Debug( "显示的纹理：%s", slot.texture )
-                                                        end
-
-                                                        -- slot.indicator = ( entry.Indicator and entry.Indicator ~= "none" ) and entry.Indicator
-
-                                                        state.selection_time = state.delay
-                                                        state.selected_action = rAction ]]
 
                                                     if action == "wait" then
                                                         local sec = state.args.sec or 0.5
@@ -1299,9 +1231,6 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                                 -- Oops.  We only want to wait if
                                                                 local next_wait = state[ next_res ][ "time_to_" .. ( next_cost + extra_amt ) ]
 
-                                                                --[[ if next_wait > 0 then
-                                                                    if debug then self:Debug( "Next Wait: %.2f; TTR: %.2f, Resource(%.2f): %.2f", next_wait, state:TimeToReady( next_action, true ), next_cost + extra_amt, state[ next_res ][ "time_to_" .. ( next_cost + extra_amt ) ] ) end
-                                                                end ]]
 
                                                                 if next_wait <= 0 then
                                                                     if debug then self:Debug( "Attempted to Pool Resources for Next Entry ( %s ), but there is no need to wait.  Skipping.", next_action ) end
@@ -1332,15 +1261,9 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             end
 
                                                         else
-                                                            -- Pooling for a Wait Value.
-                                                            -- NYI.
-                                                            -- if debug then self:Debug( "Pooling for a specified period of time is not supported yet.  Skipping." ) end
+
                                                             if debug then self:Debug( "pool_resource is disabled as pooling is automatically accounted for by the forecasting engine." ) end
                                                         end
-
-                                                        -- if entry.PoolForNext or state.args.for_next == 1 then
-                                                        --    if debug then self:Debug( "Pool Resource is not used in the Predictive Engine; ignored." ) end
-                                                        -- end
 
                                                     else
                                                         slot.scriptType = "simc"
@@ -1444,8 +1367,6 @@ Hekili:ProfileCPU( "GetPredictionFromAPL", Hekili.GetPredictionFromAPL )
 function Hekili:GetNextPrediction( dispName, packName, slot )
     local debug = self.ActiveDebug
 
-    -- This is the entry point for the prediction engine.
-    -- Any cache-wiping should happen here.
     twipe( Stack )
     twipe( Block )
     twipe( InUse )
@@ -1733,23 +1654,7 @@ function Hekili.Update()
                             state:HandleEvent( event )
                             state.offset = state.offset + t
                             event = events[ 1 ]
-                        --[[ elseif t < 0.2 then
-                            if debug then Hekili:Debug( 1, "Finishing queued event #%d ( %s of %s ) due at %.2f because the event occurs w/in 0.2 seconds.\n", n, event.type, event.action, t ) end
-                            state.advance( t )
-                            if event == events[ 1 ] then
-                                state:HandleEvent( event )
-                            end
-                            event = events[ 1 ] ]]
                         else
-                            --[[
-                                Okay, new paradigm.  We're checking whether we should break channeled spells before we worry about casting while casting.
-                                Are we channeling?
-                                    a.  If yes, check whether conditions are met to break the channel.
-                                        i.  If yes, allow the channel to be broken by anything but the channeled spell itself.
-                                            If we get a condition-pass for the channeled spell, stop seeking recommendations and move on.
-                                        ii. If no, move on to checking whether we can cast while casting (old code).
-                                    b.  If no, move on to checking whether we can cast while casting (old code).
-                                ]]
 
                             local channeling, shouldBreak = state:IsChanneling(), false
 

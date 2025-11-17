@@ -1,6 +1,6 @@
 U1RegisterAddon("AbyTeamStats", {
     title = LOCALE_zhCN and "团员信息统计" or "團員信息統計",
-    defaultEnable = 1,
+    defaultEnable = 0,
     minimap = "LibDBIcon10_TeamStats", --默认不收集
     frames = {"TeamStatsFrame"}, --需要保存位置的框体
 
