@@ -58,8 +58,29 @@ local Acquire, Release do
 			GameTooltip:Hide()
 		end
 	end
+	local function Icon_OnLinkClick(self)
+		local s = GetShadow(self)
+		local link = s.item and select(2, C_Item.GetItemInfo(s.item)) or s.currency and C_CurrencyInfo.GetCurrencyLink(s.currency, tonumber(s.currencyCount) or 1001)
+		if link then
+			ChatEdit_InsertLink(link)
+			return true
+		end
+	end
+	local function Icons_OnLinkClick(wa)
+		for i=1, #wa do
+			if wa[i]:IsMouseOver() and Icon_OnLinkClick(wa[i]) then
+				return true
+			end
+		end
+	end
 	local function Order_OnClick(self)
-		ProfessionsFrame.OrdersPage:ViewOrder(GetShadow(self).orderInfo)
+		local s = GetShadow(self)
+		if IsModifiedClick("CHATLINK") then
+			if Icons_OnLinkClick(s.rewardsW) or Icons_OnLinkClick(s.reagentsW) then
+				return
+			end
+		end
+		ProfessionsFrame.OrdersPage:ViewOrder(s.orderInfo)
 	end
 	function C.OrderRow()
 		local f, s, t = CreateFrame("Button"), {}
@@ -98,25 +119,47 @@ local Acquire, Release do
 	local function Icon_OnEnter(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT", -self:GetWidth(), -14)
 		local s, o = GetShadow(self), ""
+		local ed = s.extraData
+		local isTableED = type(ed) == "table"
 		if s.item then
 			GameTooltip:SetHyperlink(type(s.item) == "number" and "item:" .. s.item or s.item)
 		elseif s.currency then
 			GameTooltip:SetCurrencyByID(s.currency)
+			if isTableED then
+				_G[GameTooltip:GetName() .. "TextLeft1"]:SetTextColor(1,1,1)
+			end
 		end
 		for _, cn, cq in nextReagentOption, s.altReagents do
 			if cn > 0 then
 				o = (o ~= "" and o .. " / " or "") .. cn .. (cq or "")
 			end
 		end
-		if o ~= "" or s.extraText then
+		if isTableED then
+			local cid, c1, c2, c3 = ed[1], ed[2], ed[3], ed[4]
+			local nc, wc, rc = NORMAL_FONT_COLOR_CODE, WHITE_FONT_COLOR_CODE, RED_FONT_COLOR_CODE
+			ed = nil
+			local aq = C_CurrencyInfo.GetCurrencyInfo(cid)
+			aq = aq and aq.quantity or 0
+			if c2 and c2 ~= c1 then
+				ed = nc .. L"With best available materials:" .. "|r " .. (aq >= c2 and wc or rc) .. c2 .. "|r"
+			end
+			if c3 and c3 ~= c2 and c3 ~= c1 then
+				ed = (ed and ed .. "\n" or "") ..
+				     nc .. L"With best materials:" .. "|r " .. (aq >= c3 and wc or rc) .. c3 .. "|r"
+			end
+			if ed and c1 then
+				ed = nc .. L"With available reagents:" .. "|r " .. (aq >= c1 and wc or rc) .. c1 .. "|r\n" .. ed
+			end
+		end
+		if o ~= "" or ed then
 			GameTooltip:AddLine(" ")
 		end
 		if o ~= "" then
 			GameTooltip:AddLine(NORMAL_FONT_COLOR_CODE .. L"Available:" .. "|r " .. HIGHLIGHT_FONT_COLOR_CODE .. o, 1,1,1)
 		end
-		if s.extraText then
+		if ed then
 			local nc = NORMAL_FONT_COLOR
-			GameTooltip:AddLine(s.extraText, nc.r, nc.g, nc.b, 1)
+			GameTooltip:AddLine(ed, nc.r, nc.g, nc.b, 1)
 		end
 		GameTooltip:Show()
 	end
@@ -253,6 +296,7 @@ local function releaseIconButtons(a, a2, ni)
 end
 
 local prepareOrders, sortOrders, mangleOrderName do
+	local MUTABLE_DATASLOT_TYPE = Enum.TradeskillSlotDataType.ModifiedReagent
 	local function itemLink(iid)
 		if iid then
 			local _, link = C_Item.GetItemInfo(iid)
@@ -306,25 +350,127 @@ local prepareOrders, sortOrders, mangleOrderName do
 		end
 		return a < b
 	end
+	local function cmpReagentPref(a,b)
+		return (a.concPref or 0) > (b.concPref or 0)
+	end
+	local function checkConcentrationCost(onlyAvailableReagents, useBestReagents, minQuality, recipeID, schematicReagentSlots, mutReagents, lowerCost)
+		if lowerCost == 0 then
+			return 0
+		end
+		local oldMutReagentCount = #mutReagents
+		for i=1, #schematicReagentSlots do
+			local rs = schematicReagentSlots[i]
+			local ra, isReq = rs.reagents, rs.required
+			local rn1, reqQuant = #ra+1, rs.quantityRequired
+			local fillSlot = (not rs.cover and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE and (isReq or useBestReagents))
+			for j=1, fillSlot and rn1-1 or 0 do
+				local rj = ra[useBestReagents and j or (rn1-j)]
+				local aq = (isReq or rj.concPref > 0) and (onlyAvailableReagents and GetCraftingReagentCount(rj.itemID) or reqQuant) or 0
+				if aq > 0 then
+					local uq = aq > reqQuant and reqQuant or aq
+					mutReagents[#mutReagents+1] = {itemID=rj.itemID, dataSlotIndex=rs.dataSlotIndex, quantity = uq}
+					reqQuant = reqQuant - uq
+					if reqQuant == 0 then
+						break
+					end
+				end
+			end
+		end
+		local ci = securecall(C_TradeSkillUI.GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
+		for i=#mutReagents, oldMutReagentCount+1, -1 do
+			mutReagents[i] = nil
+		end
+		if not ci or (ci.craftingQuality+1) < minQuality then
+			return math.huge
+		elseif ci.craftingQuality >= minQuality then
+			return 0
+		end
+		return ci.concentrationCost
+	end
+	local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
+		local recipeInfo, orderReagents = oi.recipeInfo, oi.reagents
+		local recipeID, minQuality = recipeInfo.recipeID, oi.minQuality or 0
+		local schematicReagentSlots = oi.recipeSchematic.reagentSlotSchematics
+		local coveredReagentSlots = {}
+		for i=1, #orderReagents do
+			local r = orderReagents[i]
+			coveredReagentSlots[r.slotIndex] = r.reagent
+		end
+		for i=1, #schematicReagentSlots do
+			local rs = schematicReagentSlots[i]
+			local cover = coveredReagentSlots[rs.slotIndex]
+			if cover then
+				rs.cover, cover.schematic = cover, rs
+			end
+			if rs.slotInfo then
+				rs.locked, rs.lockedReason = C_TradeSkillUI.GetReagentSlotStatus(rs.slotInfo.mcrSlotID, recipeInfo.recipeID, recipeInfo.skillLineAbilityID)
+			else
+				rs.locked, rs.lockedReason = nil, nil
+			end
+		end
+		if minQuality == 0 then
+			return
+		end
+		table.wipe(mutReagents)
+		for i=1, #orderReagents do
+			local r = orderReagents[i]
+			local rs = r.reagent.schematic
+			if (rs and rs.dataSlotType) == MUTABLE_DATASLOT_TYPE then
+				mutReagents[#mutReagents+1] = r.reagent
+			end
+		end
+		local GetCraftingOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo
+		local baseCraft = minQuality > 0 and securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
+		oi.concentrationCurrencyID = baseCraft and baseCraft.concentrationCurrencyID or oi.concentrationCurrencyID or nil
+		if not (baseCraft and (baseCraft.craftingQuality or 0) < minQuality) then
+			return
+		end
+		mutReagents[#mutReagents+1] = tempReagent
+		local bcQuality, bcConc = baseCraft.craftingQuality or 0, baseCraft.concentrationCost
+		local bcSkill, bcDifficulty = baseCraft.bonusSkill, baseCraft.bonusDifficulty
+		for i=1, #schematicReagentSlots do
+			local rs = schematicReagentSlots[i]
+			if not rs.cover and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE then
+				tempReagent.dataSlotIndex = rs.dataSlotIndex
+				tempReagent.quantity = rs.quantityRequired
+				for j=1, #rs.reagents do
+					local rj = rs.reagents[j]
+					local itemID = rj.itemID
+					local cachedConcPref = tempPrefCache[itemID]
+					if itemID and not cachedConcPref then
+						tempReagent.itemID = itemID
+						local pref, ci = 0, securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
+						if ci then
+							cachedConcPref = (ci.bonusSkill - bcSkill) - (ci.bonusDifficulty - bcDifficulty)
+							if pref == 0 and (ci.craftingQuality or 0) == bcQuality then
+								cachedConcPref = (bcConc - ci.concentrationCost)
+							end
+							tempPrefCache[itemID] = cachedConcPref
+						end
+					end
+					rj.concPref = cachedConcPref or 0
+				end
+				table.sort(rs.reagents, cmpReagentPref)
+			end
+		end
+		mutReagents[#mutReagents] = nil
+		oi.lameConcentrationCost = checkConcentrationCost(true, false, minQuality, recipeID, schematicReagentSlots, mutReagents)
+		oi.goodConcentrationCost = checkConcentrationCost(true,  true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.lameConcentrationCost)
+		oi.bestConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.goodConcentrationCost)
+	end
 	function prepareOrders(oa)
 		if oa and oa[1] and oa[1].orderType ~= 3 then
 			return {}, true
 		end
-		local badData = false
+		local badData, tc1, tc2, tc3 = false, {}, {}, {}
 		for i=1, oa and #oa or 0 do
-			local o, coveredReagentSlots, kp, ac = oa[i], {}, 0, 0
+			local o, kp, ac = oa[i], 0, 0
 			local si = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(o.skillLineAbilityID, 2)
-			local sm = C_TradeSkillUI.GetRecipeSchematic(si.recipeID, false)
+			local recipeID = si.recipeID
+			local sm = C_TradeSkillUI.GetRecipeSchematic(recipeID, false)
 			o.recipeInfo, o.recipeSchematic = si, sm
 			mangleOrderName(o)
-			for i=1, #o.reagents do
-				local r = o.reagents[i]
-				coveredReagentSlots[r.slotIndex] = r
-			end
-			for i=1,#sm.reagentSlotSchematics do
-				local rs = sm.reagentSlotSchematics[i]
-				rs.cover = coveredReagentSlots[rs.slotIndex]
-			end
+			augSchematicInfo(o, tc1, tc2, tc3)
 			for i=1, #(o.npcOrderRewards or "") do
 				local iid = ((o.npcOrderRewards[i].itemLink or ""):match("|Hitem:(%d+)") or 0) + 0
 				local c = iid and o.npcOrderRewards[i].count or 0
@@ -354,29 +500,41 @@ local prepareOrders, sortOrders, mangleOrderName do
 	end
 end
 
-local function confIconButton(ws, data, count, altReagents, extraText)
+local SHARED_CONC_DATA = {isConcentrationReagent=true}
+local function confIconButton(ws, data, count, altReagents, extraData)
 	local w, icon, qa, _ = ws.root
-	local item, cid = data.productItem or data.itemLink or data.itemID, data.currencyID
-	if data then
+	local item, cid, availQuant = data.productItem or data.itemLink or data.itemID, data.currencyID, data.availableQuantity
+	local infCount = count == math.huge
+	if item then
 		_,_,_,_, icon = C_Item.GetItemInfoInstant(item)
 		qa = QUALITY_SLOT_ATLAS[C_Item.GetItemQualityByID(item)]
 	elseif cid then
-		local ci = C_CurrencyInfo.GetBasicCurrencyInfo(cid, count)
-		icon, qa = ci and ci.icon, QUALITY_SLOT_ATLAS[ci and ci.quality]
+		local ci, ci2 = C_CurrencyInfo.GetBasicCurrencyInfo(cid, infCount and 1001 or count), C_CurrencyInfo.GetCurrencyInfo(cid)
+		icon, qa, availQuant = ci and ci.icon, QUALITY_SLOT_ATLAS[ci and ci.quality], ci2 and ci2.quantity or 0
 	end
-	ws.item, ws.currency, ws.altReagents, ws.extraText = item, cid, altReagents, extraText
+	ws.item, ws.currency, ws.altReagents, ws.extraData, ws.currencyCount = item, cid, altReagents, extraData, cid and not infCount and count or nil
 	w.item, w.currency = item, cid
-	local n = altReagents and 0 or count
+	local n = altReagents and 0 or availQuant or count
 	for _, cn in nextReagentOption, altReagents do
 		n = n + cn
 	end
 	local showCount = (count or 0) > 1 or (count and n < count)
+	local dispCount = showCount and (infCount and "●" or count)
 	ws.icon:SetTexture(icon or "Interface/Icons/Temp")
 	ws.border:SetAtlas(qa or QUALITY_SLOT_ATLAS[1])
-	ws.count:SetText(showCount and count or "")
+	ws.count:SetText(dispCount or "")
 	if count and n < count then
-		ws.count:SetTextColor(1, 0.15, 0)
-		ws.icon:SetVertexColor(0.7, 0.7, 0.7)
+		local r, g, b, a = 1, 0.15, 0, 0.7
+		if cid and data.isConcentrationReagent then
+			local c2, c3 = extraData[3], extraData[4]
+			if c2 and c2 <= n then
+				r,g,b,a = 1, 0.95, 0, 1
+			elseif c3 and c3 <= n then
+				r,g,b,a = 1, 0.4, 0, 1
+			end
+		end
+		ws.count:SetTextColor(r, g, b)
+		ws.icon:SetVertexColor(a, a, a)
 	else
 		ws.count:SetTextColor(1,1,1)
 		ws.icon:SetVertexColor(1,1,1)
@@ -439,6 +597,14 @@ local function confOrderRow(s, oi, i, _cause)
 			rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
 			confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents)
 		end
+	end
+	if (oi.lameConcentrationCost or 0) > 0 and oi.concentrationCurrencyID then
+		local c1, c2, c3 = oi.lameConcentrationCost, oi.goodConcentrationCost, oi.bestConcentrationCost
+		SHARED_CONC_DATA.currencyID = oi.concentrationCurrencyID
+		local rs = rr[ni] or Acquire("IconButton", wr)
+		rs.root:SetPoint("TOPLEFT", 21 + 36*ni, -18)
+		rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+		confIconButton(rs, SHARED_CONC_DATA, oi.lameConcentrationCost, nil, {oi.concentrationCurrencyID, c1, c2, c3})
 	end
 	releaseIconButtons(rr, rrw, ni)
 	s.artText:SetShown(ni == 1)
@@ -634,7 +800,7 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 			ConcMirrorButton[k] = function(_, ...) return ConcToggleButton[k](ConcToggleButton, ...) end
 		end
 	end
-	local CastBar, ClearCastBarHold = CreateFrame("Frame", nil, OrderMultiButton) do
+	local CastBar, ClearCastBarHold, ArmCastBarMirror = CreateFrame("Frame", nil, OrderMultiButton) do
 		CastBar:SetPoint("BOTTOMLEFT", 4, 3)
 		CastBar:SetPoint("BOTTOMRIGHT", -4, 3)
 		CastBar:SetHeight(2)
@@ -648,7 +814,7 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 		tex:SetPoint("LEFT")
 		tex:SetHeight(2)
 		tex:SetColorTexture(1, 1, 1)
-		local trackGUID, hold
+		local trackGUID, hold, armTime
 		local function CastOnUpdate()
 			local _, _, _, st, et, isTrade, guid = UnitCastingInfo("player")
 			if isTrade and st and et then
@@ -661,11 +827,17 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 				CastBar:Hide()
 			end
 		end
+		local function IsCurrentOrderCast()
+			local isTrade, _, _, sid = select(6, UnitCastingInfo("player"))
+			local co = OrderView.order
+			return isTrade and sid == (co and co.spellID)
+		end
 		local function WatchCast(_, e, _, guid)
-			if e == "UNIT_SPELLCAST_START" and select(6, UnitCastingInfo("player")) and OrderMultiButton:IsVisible() then
+			if e == "UNIT_SPELLCAST_START" and armTime and (GetTime() - armTime) < 5 and IsCurrentOrderCast() and OrderMultiButton:IsVisible() then
 				tex:SetVertexColor(1, 0.75, 0)
 				CastBar:Show()
 				CastOnUpdate(CastBar)
+				armTime = nil
 			elseif e == "UNIT_SPELLCAST_SUCCEEDED" and guid == trackGUID then
 				CastBar:Show()
 				tex:SetVertexColor(0.15, 0.85, 0.25)
@@ -676,6 +848,9 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 		end
 		function ClearCastBarHold()
 			hold = nil
+		end
+		function ArmCastBarMirror()
+			armTime = GetTime()
 		end
 		CastBar:SetScript("OnEvent", WatchCast)
 		CastBar:SetScript("OnUpdate", CastOnUpdate)
@@ -706,6 +881,7 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 		local function craftOrderB()
 			local ok, psid = PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
 			pendingSoundA = ok and psid or nil
+			ArmCastBarMirror()
 			return "click", OrderView.CreateButton
 		end
 		local function craftOrderC()
@@ -834,6 +1010,11 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 			mirroredOnEnterFor = mOnEnter and m
 			if mOnEnter then
 				mOnEnter(self, ...)
+				local tip = _G.GameTooltip
+				if tip:GetOwner() == mirroredOnEnterFor and tip:IsShown() then
+					tip:ClearAllPoints()
+					tip:SetPoint("TOPLEFT", self, "TOPRIGHT", 4, 8)
+				end
 			end
 		end
 		OrderMultiButton:SetScript("OnEnter", MirrorOnEnter)

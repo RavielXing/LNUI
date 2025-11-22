@@ -9,7 +9,7 @@
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Author: sfmict
-## Version: v11.2.19
+## Version: v11.2.20
 ## Notes: Improved Mounts Journal.
 ## Notes-ruRU: Улучшенный журнал средств передвижения.
 ## SavedVariables: MountsJournalDB

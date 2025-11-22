@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 25.10.19
+## Version: 25.11.21
 ## Author: Frozn45, Aezay (Earthen Ring EU)
 ## Notes: Highly Customizable Tooltip Enhancement Addon
 ## SavedVariables: TipTac_Config

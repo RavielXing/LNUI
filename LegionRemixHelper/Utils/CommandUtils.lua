@@ -48,7 +48,7 @@ function commandUtils:OnUnknownCommand(addon)
 end
 
 function commandUtils:OnSettingsCommand()
-    Private.SettingsUtils:Open()
+    Settings.OpenToCategory(Private.SettingsUtils:GetCategory():GetID() or 0)
 end
 
 function commandUtils:OnCollectionsCommand()

@@ -1,6 +1,6 @@
 U1RegisterAddon("LegionRemixHelper", {
     title = LOCALE_zhCN and "军团幻境助手" or "軍團幻境助手",
-    defaultEnable = 0,
+    defaultEnable = 1,
     load = "NORMAL",
     tags = { TAG_MANAGEMENT, TAG_GOOD  },
     icon = [[Interface\Addons\LegionRemixHelper\Media\Textures\logo]],

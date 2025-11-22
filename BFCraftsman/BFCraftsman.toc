@@ -21,7 +21,6 @@ Init.lua
 Comm.lua
 Professions.lua
 Recipes.lua
-Fix.lua
 Frames\MainFrame.lua
 Frames\BrowseFrame.lua
 Frames\PublishFrame.lua

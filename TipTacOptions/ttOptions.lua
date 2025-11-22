@@ -87,7 +87,7 @@ local ttOptionsGeneral = {
 	{ type = "Slider", var = "gttScale", label = "提示缩放大小", min = 0.2, max = 4, step = 0.05, y = 10 },
 	
 	{ type = "Header", label = "单位提示外观" },
-	{ type = "Check", var = "showUnitTip", label = "启用" .. PARENT_MOD_NAME .. "单位提示外观", tip = "Will change the appearance of how unit tips look. Many options in " .. PARENT_MOD_NAME .. " only work with this setting enabled.\nNOTE: Using this options with a non English client may cause issues!" },
+	{ type = "Check", var = "showUnitTip", label = "啓用" .. PARENT_MOD_NAME .. "单位提示外观", tip = "Will change the appearance of how unit tips look. Many options in " .. PARENT_MOD_NAME .. " only work with this setting enabled.\nNOTE: Using this options with a non English client may cause issues!" },
 	
 	{ type = "Check", var = "showStatus", label = "显示<离线>/<暂离>/<勿扰>状态", tip = "Will show the <DC>, <AFK> and <DND> status after the player name", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 },
 	{ type = "Check", var = "showTargetedBy", label = "看谁把该单位作爲目标", tip = "When in a raid or party, the tip will show who from your group is targeting the unit.\nWhen ungrouped, the visible nameplates (can be enabled under WoW options 'Game->Gameplay->Interface->Nameplates') are evaluated instead.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end },
@@ -113,13 +113,13 @@ tinsert(ttOptionsGeneral, { type = "Check", var = "showMountSource", label = "�
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountLore", label = "知识", tip = "This option makes the tip show the lore of the mount if available.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 210 });
 
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "nameType", label = "名字 & 称号", list = { ["只有名字"] = "normal", ["名字 + 称号"] = "title", ["复制自原始提示信息"] = "original", ["玛丽苏协定"] = "marysueprot" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "显示单位伺服器", list = { ["|cffffa0a0不显示伺服器"] = "none", ["显示伺服器"] = "show", ["显示伺服器在新行"] = "showInNewLine", ["显示 (*) 来代替"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showTarget", label = "显示单位目标", list = { ["|cffffa0a0不显示目标"] = "none", ["在名字后"] = "afterName", ["在名字/伺服器下面"] = "belowNameRealm", ["末行"] = "last" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "显示单位服务器", list = { ["|cffffa0a0不显示服务器"] = "none", ["显示服务器"] = "show", ["显示服务器在新行"] = "showInNewLine", ["显示 (*) 来代替"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showTarget", label = "显示单位目标", list = { ["|cffffa0a0不显示目标"] = "none", ["在名字后"] = "afterName", ["在名字/服务器下面"] = "belowNameRealm", ["末行"] = "last" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 
 tinsert(ttOptionsGeneral, { type = "Text", var = "targetYouText", label = "关注你文字", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
 
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuild", label = "显示玩家公会", tip = "This will show the guild of the player.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showGuildRealm", label = "显示玩家公会\n伺服器", tip = "Player guild realm will only be shown if the guild is from a foreign realm.", list = { ["|cffffa0a0Do not show realm"] = "none", ["Show realm"] = "show", ["Show realm in new line"] = "showInNewLine", ["Show (*) instead"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showGuild") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showGuildRealm", label = "显示玩家公会\n服务器", tip = "Player guild realm will only be shown if the guild is from a foreign realm.", list = { ["|cffffa0a0Do not show realm"] = "none", ["Show realm"] = "show", ["Show realm in new line"] = "showInNewLine", ["Show (*) instead"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildRank", label = "显示玩家公会阶级", tip = "In addition to the guild name, with this option on, you will also see their guild rank by title and/or level", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "guildRankFormat", label = "公会阶级格式", list = { ["只有抬头"] = "title", ["抬头 + 会阶"] = "both", ["只有会阶"] = "level" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") and factory:GetConfigValue("showGuildRank") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildMemberNote", label = "显示玩家公会成员注记", tip = "This will show the guild member note of the player.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
@@ -504,7 +504,7 @@ local options = {
 		enabled = { type = "Check", var = "enableBackdrop", tip = "启用背景修改\n注意: 重载UI (/reload) 是必须的以让设定套用效果" },
 		options = {
 			{ type = "DropDown", var = "tipBackdropBG", label = "背景材质", media = "background", enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
-			{ type = "DropDown", var = "tipBackdropBGLayout", label = "背景材质布局", list = { ["重複适应提示"] = "tile", ["伸展适应提示"] = "stretch" }, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
+			{ type = "DropDown", var = "tipBackdropBGLayout", label = "背景材质布局", list = { ["重复适应提示"] = "tile", ["伸展适应提示"] = "stretch" }, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
 			{ type = "DropDown", var = "tipBackdropEdge", label = "边框材质", media = "border", enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
 			
 			{ type = "Slider", var = "backdropEdgeSize", label = "背景边缘大小", min = -20, max = 64, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end, y = 10 },
@@ -535,8 +535,8 @@ local options = {
 	{
 		category = "单位分类",
 		options = {
-			{ type = "Text", var = "classification_minus", label = "僕从" },
-			{ type = "Text", var = "classification_trivial", label = "小喽囉" },
+			{ type = "Text", var = "classification_minus", label = "仆从" },
+			{ type = "Text", var = "classification_trivial", label = "小喽啰" },
 			{ type = "Text", var = "classification_normal", label = "普通" },
 			{ type = "Text", var = "classification_elite", label = "精英" },
 			{ type = "Text", var = "classification_worldboss", label = "首领" },
@@ -667,8 +667,8 @@ local options = {
 	},
 	-- Hyperlink
 	{
-		category = "超连结",
-		enabled = { type = "Check", var = "enableChatHoverTips", label = "启用 (公会 & 社群) 聊天框悬停超连结", tip = "When hovering the mouse over a link in the (Guild & Community) Chatframe, show the tooltip without having to click on it" }
+		category = "超链接",
+		enabled = { type = "Check", var = "enableChatHoverTips", label = "启用 (公会 & 社群) 聊天框悬停超链接", tip = "When hovering the mouse over a link in the (Guild & Community) Chatframe, show the tooltip without having to click on it" }
 	},
 };
 
@@ -811,8 +811,8 @@ if (TipTacItemRef) then
 	
 	tinsert(ttifOptions, { type = "Check", var = "if_showIcon", label = "显示图示材质及计数 (当可用时)", tip = "Shows an icon next to the tooltip. For items, the stack count will also be shown", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_smartIcons", label = "智能显示图示", tip = "When enabled, TipTacItemRef will determine if an icon is needed, based on where the tip is shown. It will not be shown on actionbars or bag slots for example, as they already show an icon", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
-	tinsert(ttifOptions, { type = "Check", var = "if_smartIconsShowStackCount", label = "当堆叠计数可用时总是显示图示", tip = "When eabled, the icon will always be shown if a stack count is available.", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_smartIcons") end });
-	tinsert(ttifOptions, { type = "DropDown", var = "if_stackCountToTooltip", label = "显示堆叠计数于\n工具提示", list = { ["|cffffa0a0不显示"] = "none", ["永远显示"] = "always", ["只有图示不显示时"] = "noicon" }, enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+	tinsert(ttifOptions, { type = "Check", var = "if_smartIconsShowStackCount", label = "当堆迭计数可用时总是显示图示", tip = "When eabled, the icon will always be shown if a stack count is available.", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_smartIcons") end });
+	tinsert(ttifOptions, { type = "DropDown", var = "if_stackCountToTooltip", label = "显示堆迭计数于\n工具提示", list = { ["|cffffa0a0不显示"] = "none", ["永远显示"] = "always", ["只有图示不显示时"] = "noicon" }, enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_showIconId", label = "显示图示编号", tip = "For tooltips with icon, show their iconID", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	tinsert(ttifOptions, { type = "Check", var = "if_borderlessIcons", label = "无边框图示", tip = "Turn off the border on icons", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
 	tinsert(ttifOptions, { type = "Slider", var = "if_iconSize", label = "图示尺寸", min = 16, max = 128, step = 1, enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
@@ -853,8 +853,8 @@ tinsert(options, {
 --		{ type = "Text", label = "Save Layout", func = nil },
 --		{ type = "DropDown", label = "Delete Layout", init = TipTacLayouts.DeleteLayout_Init },
 		
-		{ type = "Button", label = "导出设定", width = 140, click = TipTacLayouts.ExportSettings_SelectValue, y = 10 },
-		{ type = "Button", label = "导入设定", width = 140, click = TipTacLayouts.ImportSettings_SelectValue, x = 163 },
+		{ type = "Button", label = "汇出设定", width = 140, click = TipTacLayouts.ExportSettings_SelectValue, y = 10 },
+		{ type = "Button", label = "汇入设定", width = 140, click = TipTacLayouts.ImportSettings_SelectValue, x = 163 },
 		
 		{ type = "Button", label = "重设当前设定档回预设值", width = 303, click = TipTacLayouts.ResetProfile_SelectValue, y = 10 },
 		
@@ -1040,7 +1040,7 @@ local function Misc_DropDownOnInitialize(dropDownMenu, level, menuList)
 	if (level == 1) then
 		list:Push({
 			iconText = { "Interface\\HelpFrame\\HelpIcon-Bug", 64, 64, nil, nil, 0.1875, 0.78125, 0.1875, 0.78125 },
-			text = "反馈问题",
+			text = "回报问题",
 			menuList = "reportBug"
 		});
 		list:Push({
@@ -1111,8 +1111,8 @@ end
 
 local function Misc_OnEnter(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	GameTooltip:AddLine("其他", 1, 1, 1);
-	GameTooltip:AddLine("反馈问题或功能请求。", nil, nil, nil, 1);
+	GameTooltip:AddLine("杂项", 1, 1, 1);
+	GameTooltip:AddLine("回报问题或功能请求。", nil, nil, nil, 1);
 	GameTooltip:Show();
 end
 
@@ -1126,7 +1126,7 @@ f.btnMisc:SetPoint("LEFT",f.btnReset,"RIGHT",9,0);
 f.btnMisc:SetScript("OnClick", Misc_OnClick);
 f.btnMisc:SetScript("OnEnter", Misc_OnEnter);
 f.btnMisc:SetScript("OnLeave", Misc_OnLeave);
-f.btnMisc:SetText("其他");
+f.btnMisc:SetText("杂项");
 
 f.btnMisc.dropDownMenu = CreateFrame("Frame", nil, f.btnMisc, "UIDropDownMenuTemplate");
 UIDropDownMenu_Initialize(f.btnMisc.dropDownMenu, Misc_DropDownOnInitialize, "MENU");

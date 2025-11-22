@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 392
+    local version = 393
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,16 +89,23 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年11月17日更新内容][392版]：|r
-1.团队报警(DBM-Core)升级到12.0.4
-2.DBM五人副本模块(DBM-Dungeons)升级到219
-3.地图标记(HandyNotes)各模块升级到127
-4.全职业天赋汇总(MurlokExport)升级到20251115.011726
-5.便捷小工具插件(Plumber)升级到1.8.0
-6.多米诺动作条(Dominos)升级到11.2.5
-7.坐骑收集增强(MountsJournal)升级到11.2.19
-8.聊天过滤器(WindChatFilter)升级到1.7.2
-9.游戏界面移动(BlizzMove)升级到3.7.15
+        content:SetText([[|cff19CCF9[2025年11月22日更新内容][393版]：|r
+1.库文件(!!!Libs)升级到20251121
+2.团队报警(DBM-Core)升级到12.0.6
+3.DBM五人副本模块(DBM-Dungeons)升级到220
+4.多米诺动作条(Dominos)升级到11.2.8
+5.地图全笔记(HandyNotes_MapNotes)升级到3.1.7
+6.坐骑收集增强(MountsJournal)升级到11.2.20
+7.全职业天赋汇总(MurlokExport)升级到20251122.011616
+8.直观客人订单列表(PatronOffers)升级到1.5
+9.装备比较评分(Pawn)升级到2.12.0
+10.便捷小工具插件(Plumber)升级到1.8.0-c
+11.稀有精英探测(RareScanner)升级到11.2.5.7
+12.任务指示线(WaypointUI)升级到1.1.0
+13.聊天过滤器(WindChatFilter)升级到1.7.3
+14.集合石(MeetingStone)升级到20251106_经典版
+15.军团幻境助手(LegionRemixHelper)升级到1.6.4
+16.鼠标提示增强(TipTac)升级到25.11.21
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

@@ -5,10 +5,10 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Addons\LegionRemixHelper\Media\Textures\logo.tga
 ## Dependencies: !!!Libs
-## DefaultState: Disabled
+## DefaultState: enabled
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
-## Version: 2.0.0-beta-1
+## Version: 1.6.4
 ## Author: Rasu | Larsj_02
 ## SavedVariables: LegionRemixHelperDB
 ## SavedVariablesPerCharacter: LegionRemixHelperCharDB

@@ -9,7 +9,7 @@
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Author: StormFX, Tuller
-## Version: 11.1.7
+## Version: cd56314
 ## Notes: Dominos skin for Masque.
 ## Notes-deDE: Dominos-Skin für Masque.
 ## Notes-esMX: Skin Dominos para Masque.

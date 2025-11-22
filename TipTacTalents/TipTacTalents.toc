@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs, TipTac
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 25.10.03
+## Version: 25.11.21
 ## Author: Frozn45, Aezay (Earthen Ring EU)
 ## Notes: Adds Talent Spec and Average Item Level to Player Tooltips
 ## Group: TipTac

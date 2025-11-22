@@ -110,6 +110,9 @@ local RMTMessageKeywords = {
 	["亲自上"] = true,
 	["亲 自"] = true,
 	["欢 迎"] = true,
+	["深星水螅"] = true,
+	["英勇的缰绳"] = true,
+	["秒拿"] = true,
 }
 
 P.rules.blackList["__rmt_padaren_dk"] = {
@@ -1204,7 +1207,7 @@ P.rules.blackList["__craft"] = {
 			["免费稳"] = true,
 			["有做"] = true,
 			["五星"] = true,
-			["5 星"] = true,
+			["%d 星"] = true,
 			["公函"] = true,
 			["%d星"] = true,
 			["590"] = true,

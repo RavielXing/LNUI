@@ -23,10 +23,11 @@ end
 
 function uxUtils:CreateSettings()
     local settingsUtils = Private.SettingsUtils
+    local settingsCategory = settingsUtils:GetCategory()
     local settingsPrefix = self.L["UXUtils.SettingsCategoryPrefix"]
 
-    settingsUtils:CreateHeader(settingsPrefix, self.L["UXUtils.SettingsCategoryTooltip"],
+    settingsUtils:CreateHeader(settingsCategory, settingsPrefix, self.L["UXUtils.SettingsCategoryTooltip"],
         { settingsPrefix })
-    settingsUtils:CreatePanel(nil, nil, 75, "UXSettingsPanel", Private.UXUI:GetSettingsPanelInitializer(),
+    settingsUtils:CreatePanel(settingsCategory, nil, nil, 75, "UXSettingsPanel", Private.UXUI:GetSettingsPanelInitializer(),
         self:GetOnDefaulted(), { settingsPrefix })
 end

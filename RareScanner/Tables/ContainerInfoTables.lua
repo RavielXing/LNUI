@@ -41,7 +41,7 @@ private.CONTAINER_INFO = {
 				[2346] = { x = 6360, y = 3260, artID = { 1899 }, overlay = { "3320-6780","3580-1990","4660-6370","5040-1490","5040-8540","5210-4840","6320-3270","6330-7910","6890-6150" } };
 				[2369] = { x = 4250, y = 2880, artID = { 1919 }, overlay = { "3990-5130","4250-2880","4710-4450","5220-7080","5250-3530","6500-8770" } };
 				[2371] = { x = 6610, y = 4090, artID = { 1923 }, overlay = { "4270-5780","4580-5200","5100-6820","5760-5710","6580-4880","6610-4090","7240-4530","7520-2540","7820-4910" } };
-			  }, reset = true }; --null
+			  }, reset = true }; --War Supply Chest
 	[386140] = { zoneID = 84, artID = { 89 }, x = 7517, y = 8611, overlay = { "7517-8611" }, reset = false, questID = { 73952 }, event = 3, minieventID = 8 }; --Rumble Foil Bag
 	[386157] = { zoneID = 84, artID = { 89 }, x = 3878, y = 4604, overlay = { "3878-4604" }, reset = false, questID = { 74286 }, event = 3, minieventID = 8 }; --Rumble Foil Bag
 	[387696] = { zoneID = 84, artID = { 89 }, x = 3124, y = 3763, overlay = { "3124-3763","2730-4270" }, reset = false, questID = { 74844 }, event = 3, minieventID = 8 }; --Rumble Coin Bag
@@ -207,7 +207,7 @@ private.CONTAINER_INFO = {
 	[237724] = { zoneID = 590, artID = { 614 }, x = 4211, y = 4722, overlay = { "4211-4722","4310-4640","4140-4590","5370-5150" } }; --Full Garrison Cache
 	[244597] = { zoneID = 628, artID = { 651 }, x = 4610, y = 5520, overlay = { "4610-5520","4690-5410","5320-7250","5340-7130","5440-7260","5990-4590","6010-4760","6100-4910","6110-4570","6320-7340","6330-7520","6430-7240","6890-1970","6910-2190","7020-2000" } }; --Underbelly Hoard
 	[239803] = { zoneID = 630, artID = { 653 }, x = 6323, y = 1522, overlay = { "6323-1522" }, reset = false, questID = { 37832 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
-	[240354] = { zoneID = 630, artID = { 653 }, x = 6506, y = 6977, overlay = { "6506-6977" }, reset = false, questID = { 38239 }, achievementID = { 11256 }, minieventID = 47 }; --Seemingly Unguarded Treasure
+	[240354] = { zoneID = 630, artID = { 653 }, x = 6506, y = 6977, overlay = { "6506-6977" }, reset = false, questID = { 38239 }, achievementID = { 11256 }, minieventID = 47 }; --Genuinely Unguarded Treasure
 	[240629] = { zoneID = 630, artID = { 653 }, x = 5316, y = 6447, overlay = { "5316-6447" }, reset = false, questID = { 37829 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
 	[240630] = { zoneID = 630, artID = { 653 }, x = 4964, y = 3447, overlay = { "4964-3447" }, reset = false, questID = { 37831 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[240631] = { zoneID = 630, artID = { 653 }, x = 4057, y = 5766, overlay = { "4057-5766" }, reset = false, questID = { 38316 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
@@ -223,7 +223,7 @@ private.CONTAINER_INFO = {
 	[240645] = { zoneID = {
 				[630] = { x = 5032, y = 5436, artID = { 653 }, overlay = { "5032-5436" } };
 				[632] = { x = 6958, y = 4807, artID = { 654 }, overlay = { "6958-4807" } };
-			  }, reset = false, questID = { 37649 }, achievementID = { 11256 }, minieventID = 47 }; --null
+			  }, reset = false, questID = { 37649 }, achievementID = { 11256 }, minieventID = 47 }; --Glimmering Treasure Chest
 	[240646] = { zoneID = 630, artID = { 653 }, x = 4447, y = 3947, overlay = { "4447-3947" }, reset = false, questID = { 37713 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
 	[240690] = { zoneID = 630, artID = { 653 }, x = 5715, y = 3106, overlay = { "5715-3106" }, reset = false, questID = { 38419 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
 	[246037] = { zoneID = 630, artID = { 653 }, x = 5562, y = 1853, overlay = { "5562-1853" }, reset = false, questID = { 40711 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
@@ -242,7 +242,7 @@ private.CONTAINER_INFO = {
 	[250088] = { zoneID = {
 				[630] = { x = 5444, y = 3473, artID = { 653 }, overlay = { "5444-3473" } };
 				[631] = { x = 7173, y = 2166, artID = { 655 }, overlay = { "7173-2166" } };
-			  }, reset = false, questID = { 42285 }, achievementID = { 11256 }, minieventID = 47 }; --null
+			  }, reset = false, questID = { 42285 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[250090] = { zoneID = 630, artID = { 653 }, x = 5441, y = 3633, overlay = { "5441-3633" }, reset = false, questID = { 42287 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[250091] = { zoneID = 630, artID = { 653 }, x = 5537, y = 2775, overlay = { "5537-2775" }, reset = false, questID = { 42288 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[250092] = { zoneID = 630, artID = { 653 }, x = 5153, y = 2433, overlay = { "5153-2433" }, reset = false, questID = { 42289 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
@@ -250,7 +250,7 @@ private.CONTAINER_INFO = {
 	[250098] = { zoneID = {
 				[630] = { x = 4801, y = 5618, artID = { 653 }, overlay = { "4801-5618" } };
 				[632] = { x = 4528, y = 6681, artID = { 654 }, overlay = { "4528-6681" } };
-			  }, reset = false, questID = { 42291 }, achievementID = { 11256 }, minieventID = 47 }; --null
+			  }, reset = false, questID = { 42291 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[250102] = { zoneID = 630, artID = { 653 }, x = 4139, y = 3075, overlay = { "4139-3075" }, reset = false, questID = { 42292 }, achievementID = { 11256 }, minieventID = 47 }; --Treasure Chest
 	[250103] = { zoneID = 630, artID = { 653 }, x = 6364, y = 3917, overlay = { "6364-3917" }, reset = false, questID = { 42293 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
 	[250104] = { zoneID = 630, artID = { 653 }, x = 6281, y = 4479, overlay = { "6281-4479" }, reset = false, questID = { 42294 }, achievementID = { 11256 }, minieventID = 47 }; --Small Treasure Chest
@@ -385,6 +385,8 @@ private.CONTAINER_INFO = {
 	[254127] = { zoneID = 641, artID = { 664 }, x = 6271, y = 8526, overlay = { "6271-8526" }, reset = false, questID = { 44136 }, achievementID = { 11258 }, minieventID = 44 }; --Small Treasure Chest
 	[254128] = { zoneID = 641, artID = { 664 }, x = 4306, y = 8822, overlay = { "4306-8822" }, reset = false, questID = { 44138 }, achievementID = { 11258 }, minieventID = 44 }; --Treasure Chest
 	[254141] = { zoneID = 641, artID = { 664 }, x = 6391, y = 4557, overlay = { "6391-4557" }, reset = false, questID = { 44139 }, achievementID = { 11258 }, minieventID = 44 }; --Small Treasure Chest
+	[268468] = { zoneID = 646, artID = { 669 }, x = 6420, y = 1800, overlay = { "2830-6040","3010-6690","3070-5780","3090-3320","3100-4960","3290-3220","3380-5400","3660-2430","3680-7170","3780-6130","3790-4290","3860-3460","3900-5830","4010-6110","4060-7290","4120-5120","4130-3650","4160-3460","4200-1580","4200-6710","4210-4280","4290-6200","4320-2640","4340-4690","4350-5220","4460-3340","4570-4680","4590-6380","4610-4330","4620-5060","4730-6700","4740-4670","4760-3470","4830-3690","4900-1870","4980-4640","5040-4990","5080-5970","5170-7050","5190-7700","5200-4160","5230-2990","5240-5940","5300-8180","5340-1940","5360-2790","5360-4560","5460-7400","5630-6510","5700-1400","5700-5680","5730-5300","5740-4360","5800-3110","5800-5600","5810-5890","6070-2830","6090-1170","6090-5840","6140-4290","6140-5000","6190-3140","6200-3910","6250-5500","6290-5260","6300-2480","6390-3080","6420-1800","6470-4540","6790-4210","6840-1980","6940-3800","7010-1900","7070-3190","7170-4150","7280-3830","7370-3640","7470-2980","7590-3600","7900-3730","8220-3130","8240-4600","8540-5400","8580-2990" }, reset = true }; --Hidden Wyrmtongue Cache
+	[271554] = { zoneID = 646, artID = { 669 }, x = 4190, y = 3440, overlay = { "2840-6040","2950-5990","3000-6710","3070-5770","3090-3330","3090-4940","3110-3210","3290-3220","3390-5390","3640-2440","3680-7170","3780-6130","3790-4300","3860-3460","3890-5850","4010-6110","4060-7290","4120-5120","4140-3640","4160-3470","4190-4270","4200-1570","4200-6710","4290-6200","4330-2640","4340-4690","4340-5230","4460-3340","4570-4680","4590-6370","4610-4340","4620-5060","4730-6700","4740-3470","4740-4680","4820-3700","4890-1840","4910-7400","4980-4640","5010-8520","5040-4990","5070-5940","5170-7040","5200-4140","5200-7700","5230-2990","5240-5940","5300-8180","5330-1940","5340-2790","5360-4560","5460-7410","5520-5960","5620-6500","5700-5680","5710-1410","5720-5290","5740-4340","5800-3110","5800-5590","5810-5880","5890-7290","6070-2830","6080-1140","6090-5840","6140-4300","6140-5000","6180-3140","6190-3310","6190-3910","6240-5500","6280-5260","6300-2480","6390-3080","6420-1810","6470-4550","6730-6740","6800-4210","6840-1970","6880-5680","6940-3800","7000-1910","7070-3170","7170-4150","7280-3840","7370-3650","7470-2980","7610-3580","7710-2100","7900-3740","8240-3110","8240-4600","8440-6560","8490-2320","8540-5410","8580-2940","8960-4390","9040-5870" }, reset = true }; --Veiled Wyrmtongue Chest
 	[240649] = { zoneID = 649, artID = { 673 }, x = 6083, y = 5330, overlay = { "6083-5330" }, reset = false, questID = { 38383 }, achievementID = { 11259 }, minieventID = 45 }; --Small Treasure Chest
 	[241216] = { zoneID = 649, artID = { 673 }, x = 8332, y = 2458, overlay = { "8332-2458" }, reset = false, questID = { 38503 }, achievementID = { 11259 }, minieventID = 45 }; --Treasure Chest
 	[241267] = { zoneID = 649, artID = { 673 }, x = 7986, y = 2469, overlay = { "7986-2469" }, reset = false, questID = { 38510 }, achievementID = { 11259 }, minieventID = 45 }; --Small Treasure Chest
@@ -447,87 +449,87 @@ private.CONTAINER_INFO = {
 	[95958] = { zoneID = 650, artID = { 674 }, x = 4100, y = 4932, overlay = { "4100-4932","3738-4655","3834-4758","3993-4854","4204-5048","4200-5206" }, reset = false, questID = { 39494 }, achievementID = { 11257 }, minieventID = 43 }; --Floating Treasure
 	[245524] = { zoneID = 652, artID = { 683 }, x = 6300, y = 6771, overlay = { "6300-6771" }, reset = false, questID = { 40471 }, achievementID = { 11257 }, minieventID = 43 }; --Treasure Chest
 	[251124] = { zoneID = 657, artID = { 679 }, x = 5925, y = 4163, overlay = { "5925-4163" }, reset = false, questID = { 39606 } }; --Glimmering Treasure Chest
-	[246254] = { zoneID = 680, artID = { 704 }, x = 5274, y = 3131, overlay = { "5274-3131" }, reset = false, questID = { 40767 }, achievementID = { 11260 }, minieventID = 46 }; --Glimmering Treasure Chest
+	[246254] = { zoneID = 680, artID = { 704 }, x = 5274, y = 3131, overlay = { "5274-3131" }, reset = false, questID = { 40767 }, achievementID = { 11260 }, minieventID = 46 }; --Dusty Coffer
 	[246524] = { zoneID = {
 				[680] = { x = 3777, y = 7543, artID = { 704 }, overlay = { "3777-7543" } };
 				[682] = { x = 4051, y = 2899, artID = { 705 }, overlay = { "4051-2899" } };
-			  }, reset = false, questID = { 40902 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 40902 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[251052] = { zoneID = {
 				[680] = { x = 3425, y = 8660, artID = { 704 }, overlay = { "3425-8660" } };
 				[683] = { x = 3828, y = 4279, artID = { 712 }, overlay = { "3730-4322" } };
-			  }, reset = false, questID = { 44179 }, achievementID = { 11260 }, minieventID = 46 }; --null
-	[251416] = { zoneID = 680, artID = { 704 }, x = 2636, y = 4132, overlay = { "2636-4132" }, reset = false, questID = { 42827 }, achievementID = { 11260 }, minieventID = 46 }; --Glimmering Treasure Chest
+			  }, reset = false, questID = { 44179 }, achievementID = { 11260 }, minieventID = 46 }; --Protected Treasure Chest
+	[251416] = { zoneID = 680, artID = { 704 }, x = 2636, y = 4132, overlay = { "2636-4132" }, reset = false, questID = { 42827 }, achievementID = { 11260 }, minieventID = 46 }; --Ancient Mana Chunk
 	[252432] = { zoneID = 680, artID = { 704 }, x = 7963, y = 7286, overlay = { "7963-6856","7960-7280" }, reset = false, questID = { 43741 } }; --Shimmering Ancient Mana Cluster
 	[252446] = { zoneID = {
 				[680] = { x = 6492, y = 3474, artID = { 704 }, overlay = { "6491-3480","4830-1730","4910-1630","4970-1830" } };
 				[686] = { x = 4931, y = 1682, artID = { 713 }, overlay = { "4931-1682" } };
-			  }, reset = false, questID = { 43743 } }; --null
+			  }, reset = false, questID = { 43743 } }; --Shimmering Ancient Mana Cluster
 	[252447] = { zoneID = 680, artID = { 704 }, x = 4655, y = 2601, overlay = { "4655-2601" }, reset = false, questID = { 43744 } }; --Shimmering Ancient Mana Cluster
 	[252448] = { zoneID = 680, artID = { 704 }, x = 4196, y = 1918, overlay = { "4190-1920" }, reset = false, questID = { 43746 } }; --Shimmering Ancient Mana Cluster
 	[252449] = { zoneID = {
 				[680] = { x = 1838, y = 3997, artID = { 704 }, overlay = { "1838-3997","3530-3250" } };
 				[685] = { x = 3569, y = 3235, artID = { 708 }, overlay = { "3569-3235" } };
-			  }, reset = false, questID = { 43747 } }; --null
+			  }, reset = false, questID = { 43747 } }; --Shimmering Ancient Mana Cluster
 	[252450] = { zoneID = 680, artID = { 704 }, x = 2975, y = 8798, overlay = { "2970-8800" }, reset = false, questID = { 43748 } }; --Shimmering Ancient Mana Cluster
 	[252802] = { zoneID = 680, artID = { 704 }, x = 3814, y = 8712, overlay = { "3814-8712" }, reset = false, questID = { 43830 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252803] = { zoneID = 680, artID = { 704 }, x = 3195, y = 6252, overlay = { "3195-6252" }, reset = false, questID = { 43831 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252805] = { zoneID = 680, artID = { 704 }, x = 3228, y = 7709, overlay = { "3228-7709" }, reset = false, questID = { 43834 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252805] = { zoneID = 680, artID = { 704 }, x = 3228, y = 7709, overlay = { "3228-7709" }, reset = false, questID = { 43834 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252806] = { zoneID = {
 				[680] = { x = 3934, y = 7617, artID = { 704 }, overlay = { "3934-7617" } };
 				[682] = { x = 5463, y = 3795, artID = { 705 }, overlay = { "5463-3795" } };
-			  }, reset = false, questID = { 43835 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 43835 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252807] = { zoneID = {
 				[680] = { x = 2164, y = 3390, artID = { 704 }, overlay = { "2164-3390" } };
 				[684] = { x = 3861, y = 5413, artID = { 707 }, overlay = { "3862-5414" } };
-			  }, reset = false, questID = { 43838 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 43838 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252808] = { zoneID = {
 				[680] = { x = 2120, y = 4209, artID = { 704 }, overlay = { "2120-4209" } };
 				[685] = { x = 4861, y = 4260, artID = { 708 }, overlay = { "4861-4260" } };
-			  }, reset = false, questID = { 43840 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 43840 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252809] = { zoneID = {
 				[680] = { x = 2328, y = 4810, artID = { 704 }, overlay = { "2328-4810" } };
 				[685] = { x = 5841, y = 7019, artID = { 708 }, overlay = { "5841-7019" } };
-			  }, reset = false, questID = { 43839 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 43839 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252810] = { zoneID = 680, artID = { 704 }, x = 2340, y = 4877, overlay = { "2340-4877" }, reset = false, questID = { 43842 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252812] = { zoneID = 680, artID = { 704 }, x = 1727, y = 5462, overlay = { "1727-5462" }, reset = false, questID = { 43844 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252812] = { zoneID = 680, artID = { 704 }, x = 1727, y = 5462, overlay = { "1727-5462" }, reset = false, questID = { 43844 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252813] = { zoneID = 680, artID = { 704 }, x = 1978, y = 1604, overlay = { "1978-1604" }, reset = false, questID = { 43845 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252819] = { zoneID = 680, artID = { 704 }, x = 1660, y = 2975, overlay = { "1660-2975" }, reset = false, questID = { 43846 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252820] = { zoneID = 680, artID = { 704 }, x = 2682, y = 1696, overlay = { "2682-1696" }, reset = false, questID = { 43847 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252821] = { zoneID = 680, artID = { 704 }, x = 2926, y = 1612, overlay = { "2926-1612" }, reset = false, questID = { 43848 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252821] = { zoneID = 680, artID = { 704 }, x = 2926, y = 1612, overlay = { "2926-1612" }, reset = false, questID = { 43848 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252822] = { zoneID = 680, artID = { 704 }, x = 4248, y = 2047, overlay = { "4248-2047" }, reset = false, questID = { 43849 }, achievementID = { 11260 }, minieventID = 46 }; --Glimmering Treasure Chest
-	[252824] = { zoneID = 680, artID = { 704 }, x = 4427, y = 2286, overlay = { "4427-2286" }, reset = false, questID = { 43850 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252824] = { zoneID = 680, artID = { 704 }, x = 4427, y = 2286, overlay = { "4427-2286" }, reset = false, questID = { 43850 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252828] = { zoneID = 680, artID = { 704 }, x = 4813, y = 3399, overlay = { "4814-3399" }, reset = false, questID = { 43853 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252829] = { zoneID = 680, artID = { 704 }, x = 5227, y = 2989, overlay = { "5227-2989" }, reset = false, questID = { 43854 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252830] = { zoneID = 680, artID = { 704 }, x = 5150, y = 3861, overlay = { "5150-3861" }, reset = false, questID = { 43855 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252831] = { zoneID = 680, artID = { 704 }, x = 4404, y = 3193, overlay = { "4404-3193" }, reset = false, questID = { 43856 }, achievementID = { 11260 }, minieventID = 46 }; --Glimmering Treasure Chest
-	[252833] = { zoneID = 680, artID = { 704 }, x = 6732, y = 5510, overlay = { "6732-5510" }, reset = false, questID = { 43858 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252833] = { zoneID = 680, artID = { 704 }, x = 6732, y = 5510, overlay = { "6732-5510" }, reset = false, questID = { 43858 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252834] = { zoneID = 680, artID = { 704 }, x = 7147, y = 4976, overlay = { "7147-4976" }, reset = false, questID = { 43859 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252835] = { zoneID = 680, artID = { 704 }, x = 7686, y = 6151, overlay = { "7686-6151" }, reset = false, questID = { 43860 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252836] = { zoneID = 680, artID = { 704 }, x = 8196, y = 5746, overlay = { "8196-5746" }, reset = false, questID = { 43861 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252837] = { zoneID = 680, artID = { 704 }, x = 8398, y = 5764, overlay = { "8398-5764" }, reset = false, questID = { 43862 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252838] = { zoneID = 680, artID = { 704 }, x = 8312, y = 6933, overlay = { "8312-6933" }, reset = false, questID = { 43863 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252837] = { zoneID = 680, artID = { 704 }, x = 8398, y = 5764, overlay = { "8398-5764" }, reset = false, questID = { 43862 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[252838] = { zoneID = 680, artID = { 704 }, x = 8312, y = 6933, overlay = { "8312-6933" }, reset = false, questID = { 43863 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252839] = { zoneID = 680, artID = { 704 }, x = 4998, y = 8493, overlay = { "4998-8493" }, reset = false, questID = { 43864 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252840] = { zoneID = 680, artID = { 704 }, x = 4811, y = 7321, overlay = { "4811-7321" }, reset = false, questID = { 43865 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252841] = { zoneID = 680, artID = { 704 }, x = 4828, y = 8262, overlay = { "4828-8262" }, reset = false, questID = { 43866 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252842] = { zoneID = 680, artID = { 704 }, x = 4895, y = 7379, overlay = { "4895-7379" }, reset = false, questID = { 43867 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252844] = { zoneID = 680, artID = { 704 }, x = 5190, y = 8214, overlay = { "5190-8214" }, reset = false, questID = { 43868 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252842] = { zoneID = 680, artID = { 704 }, x = 4895, y = 7379, overlay = { "4895-7379" }, reset = false, questID = { 43867 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[252844] = { zoneID = 680, artID = { 704 }, x = 5190, y = 8214, overlay = { "5190-8214" }, reset = false, questID = { 43868 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252850] = { zoneID = 680, artID = { 704 }, x = 4438, y = 7587, overlay = { "4438-7587" }, reset = false, questID = { 43869 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252860] = { zoneID = 680, artID = { 704 }, x = 4257, y = 7667, overlay = { "4257-7667" }, reset = false, questID = { 43870 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
 	[252876] = { zoneID = 680, artID = { 704 }, x = 5569, y = 5481, overlay = { "5569-5481" }, reset = false, questID = { 43871 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252880] = { zoneID = 680, artID = { 704 }, x = 6135, y = 5549, overlay = { "6135-5549" }, reset = false, questID = { 43872 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252881] = { zoneID = 680, artID = { 704 }, x = 5732, y = 6038, overlay = { "5732-6038" }, reset = false, questID = { 43873 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252882] = { zoneID = 680, artID = { 704 }, x = 5769, y = 6198, overlay = { "5768-6197" }, reset = false, questID = { 43874 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[252883] = { zoneID = 680, artID = { 704 }, x = 5432, y = 6032, overlay = { "5432-6032" }, reset = false, questID = { 43875 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[252880] = { zoneID = 680, artID = { 704 }, x = 6135, y = 5549, overlay = { "6135-5549" }, reset = false, questID = { 43872 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[252881] = { zoneID = 680, artID = { 704 }, x = 5732, y = 6038, overlay = { "5732-6038" }, reset = false, questID = { 43873 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[252882] = { zoneID = 680, artID = { 704 }, x = 5769, y = 6198, overlay = { "5768-6197" }, reset = false, questID = { 43874 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[252883] = { zoneID = 680, artID = { 704 }, x = 5432, y = 6032, overlay = { "5432-6032" }, reset = false, questID = { 43875 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[252884] = { zoneID = 680, artID = { 704 }, x = 6035, y = 6850, overlay = { "6035-6850" }, reset = false, questID = { 43876 }, achievementID = { 11260 }, minieventID = 46 }; --Glimmering Treasure Chest
 	[255341] = { zoneID = 680, artID = { 704 }, x = 2941, y = 5328, overlay = { "2945-5332" }, reset = false, questID = { 44676 } }; --Llorian's Supplies
-	[257291] = { zoneID = 680, artID = { 704 }, x = 2263, y = 5072, overlay = { "2263-5072" }, reset = false, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[257393] = { zoneID = 680, artID = { 704 }, x = 4858, y = 7217, overlay = { "4858-7217" }, reset = false, questID = { 44323 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[257545] = { zoneID = 680, artID = { 704 }, x = 4856, y = 7163, overlay = { "4856-7163" }, reset = false, questID = { 44324 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
-	[257546] = { zoneID = 680, artID = { 704 }, x = 5006, y = 8060, overlay = { "5006-8060" }, reset = false, questID = { 44325 }, achievementID = { 11260 }, minieventID = 46 }; --Small Treasure Chest
+	[257291] = { zoneID = 680, artID = { 704 }, x = 2263, y = 5072, overlay = { "2263-5072" }, reset = false, achievementID = { 11260 }, minieventID = 46 }; --Nightborne Treasure Chest
+	[257393] = { zoneID = 680, artID = { 704 }, x = 4858, y = 7217, overlay = { "4858-7217" }, reset = false, questID = { 44323 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[257545] = { zoneID = 680, artID = { 704 }, x = 4856, y = 7163, overlay = { "4856-7163" }, reset = false, questID = { 44324 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
+	[257546] = { zoneID = 680, artID = { 704 }, x = 5006, y = 8060, overlay = { "5006-8060" }, reset = false, questID = { 44325 }, achievementID = { 11260 }, minieventID = 46 }; --Treasure Chest
 	[258034] = { zoneID = {
 				[680] = { x = 3802, y = 8793, artID = { 704 }, overlay = { "3802-8793" } };
 				[683] = { x = 7700, y = 6197, artID = { 712 }, overlay = { "7700-6197" } };
-			  }, reset = false, questID = { 43416 }, achievementID = { 11260 }, minieventID = 46 }; --null
+			  }, reset = false, questID = { 43416 }, achievementID = { 11260 }, minieventID = 46 }; --Protected Treasure Chest
 	[253992] = { zoneID = 713, artID = { 737 }, x = 8241, y = 4386, overlay = { "8241-4386" }, reset = true }; --null
 	[253999] = { zoneID = 731, artID = { 756 }, x = 7320, y = 8571, overlay = { "7320-8571" }, reset = true }; --null
 	[253982] = { zoneID = 733, artID = { 758 }, x = 5188, y = 5694, overlay = { "5188-5694" }, reset = true }; --null
@@ -537,6 +539,7 @@ private.CONTAINER_INFO = {
 	[245529] = { zoneID = 750, artID = { 775 }, x = 3237, y = 4175, overlay = { "3237-4175" }, reset = false, questID = { 40475 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[245545] = { zoneID = 750, artID = { 775 }, x = 1370, y = 5540, overlay = { "1370-5540" }, reset = false, questID = { 40491 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[257978] = { zoneID = 750, artID = { 775 }, x = 3190, y = 3840, overlay = { "3190-3840" }, reset = false, questID = { 44352 }, achievementID = { 11257 }, minieventID = 43 }; --Treasure Chest
+	[253974] = { zoneID = 751, artID = { 776 }, x = 6461, y = 7658, overlay = { "6461-7658" }, reset = true }; --null
 	[253981] = { zoneID = 761, artID = { 786 }, x = 6724, y = 4199, overlay = { "6724-4199" }, reset = true }; --Extravagant Chest
 	[271849] = { zoneID = 830, artID = { 855 }, x = 5845, y = 7978, overlay = { "5270-7610","5310-7310","5520-8110","5610-8020","5680-7220","5800-8050","5820-7180","5920-7350","6020-7600" }, questReset = true, questID = { 47753 } }; --Eredar War Supplies
 	[271850] = { zoneID = 830, artID = { 855 }, x = 4593, y = 6796, overlay = { "4593-6796","4040-7400","4060-7530","4110-7990","4160-8380","4240-8770","4270-7530","4280-8580","4380-6700","4380-6970","4400-8130","4410-8650","4580-7740","4590-7300","4640-8660","4650-8510","4660-8340","4680-7980","4830-7370","4980-7580" }, questReset = true, questID = { 47997 } }; --Eredar War Supplies
@@ -547,6 +550,7 @@ private.CONTAINER_INFO = {
 	[273222] = { zoneID = 830, artID = { 855 }, x = 6952, y = 6283, overlay = { "6300-6820","6760-6990","6780-6230","6780-7140","6820-6040","6920-8410","6940-6270","6970-7850","6980-5770","7080-7670","7090-7360","7140-6140","7180-7530","7280-6490","7350-7130","7410-6780","7500-6940","7510-6440" }, questReset = true, questID = { 48000 } }; --Eredar War Supplies
 	[277343] = { zoneID = 830, artID = { 855 }, x = 7517, y = 6974, overlay = { "7510-6980" } }; --Long-Lost Augari Treasure
 	[277344] = { zoneID = 830, artID = { 855 }, x = 5591, y = 7429, overlay = { "5590-7420" } }; --Precious Augari Keepsakes
+	[269939] = { zoneID = 846, artID = { 871 }, x = 4763, y = 1996, overlay = { "4763-1996" } }; --null
 	[277561] = { zoneID = 862, artID = { 887 }, x = 4949, y = 6526, overlay = { "4950-6530" }, questID = { 49257 }, achievementID = { 12851 } }; --Warlord's Cache
 	[278456] = { zoneID = 862, artID = { 887 }, x = 5633, y = 2072, overlay = { "5640-2070","5690-1950","5780-1830","5850-1940","5940-2070","5970-1920" }, questReset = true }; --Treasure Chest
 	[278459] = { zoneID = 862, artID = { 887 }, x = 4614, y = 5995, overlay = { "4570-6020","4580-6240","4600-6470","4670-5130","4700-6220","4730-6640","4750-6060","4770-5330","4770-6860","4830-6220","4840-5440","4840-6520" }, questReset = true, questID = { 50723 } }; --Treasure Chest
@@ -1936,15 +1940,15 @@ private.CONTAINER_INFO = {
 				[2371] = { x = 7944, y = 4682, artID = { 1923 }, overlay = { "4138-2074","4283-1689","4722-1588","6259-2325","6739-4205","6405-4693","6369-4065","5948-4862","7141-7431","7159-4671","7797-4869","8016-5360","7650-5546","7218-6091","7483-3703","5053-3618","4987-3822","5497-3086","7018-2456","4994-2548","7347-4508","4860-2718","5761-2176","5992-6304","6930-5508","5330-4995","6126-5984","6590-4912","5094-6935","5211-6827","5371-6402","5476-4822","5673-1744","5677-2082","5974-5374","5384-5932","5792-2428","5523-2644","4939-4905","6099-5583","4570-5630","4590-1970","4680-6260","4710-6720","5110-6540","5700-5320","5780-6090","5870-2840","7090-5130","7460-4810","7940-4680","4310-5360","4390-2640","5280-1970","5930-5800" } };
 				[2472] = { x = 5110, y = 7117, artID = { 1987 }, overlay = { "7184-3037","6289-6747","4059-5931","4043-3217","3135-6155","4182-2042","4725-3558","3401-3604","3744-8060","5110-7117","5800-6080" } };
 				[2477] = { x = 4450, y = 3560, artID = { 1995 }, overlay = { "4450-3560","4520-3350" } };
-			  }, reset = true }; --null
+			  }, reset = true }; --Ethereal Pocket-Storage
 	[516571] = { zoneID = {
-				[2371] = { x = 5371, y = 6402, artID = { 1923 }, overlay = { "4140-2070","4290-1690","4310-5360","4390-2640","4570-5620","4590-1970","4670-6250","4720-1580","4720-6720","4860-2720","4940-4900","4990-2540","4990-3830","5050-3620","5100-6940","5110-6540","5210-6820","5280-1970","5330-5000","5370-6410","5380-5930","5480-4820","5500-3090","5520-2640","5670-1740","5680-2080","5710-5320","5770-6090","5790-2430","5870-2840","5930-5800","5950-4870","5980-5380","5990-6310","6100-5580","6130-5990","6260-2320","6370-4070","6410-4690","6590-4910","6740-4210","6930-5510","7020-2460","7090-5130","7160-4670","7220-6100","7350-4510","7450-4810","7480-3710","7800-4870","7650-5550","7940-4680","8020-5370" } };
+				[2371] = { x = 4591, y = 1972, artID = { 1923 }, overlay = { "4140-2070","4290-1690","4310-5360","4390-2640","4570-5620","4590-1970","4670-6250","4720-1580","4720-6720","4860-2720","4940-4900","4990-2540","4990-3830","5050-3620","5100-6940","5110-6540","5210-6820","5280-1970","5330-5000","5370-6410","5380-5930","5480-4820","5500-3090","5520-2640","5670-1740","5680-2080","5710-5320","5770-6090","5790-2430","5870-2840","5930-5800","5950-4870","5980-5380","5990-6310","6100-5580","6130-5990","6260-2320","6370-4070","6410-4690","6590-4910","6740-4210","6930-5510","7020-2460","7090-5130","7160-4670","7220-6100","7350-4510","7450-4810","7480-3710","7800-4870","7650-5550","7940-4680","8020-5370" } };
 				[2472] = { x = 5110, y = 7117, artID = { 1987 }, overlay = { "3140-6130","3420-3620","3730-8080","4040-3200","4040-5910","4200-2040","4740-3580","5100-7130","5820-6120","6310-6730","7180-3040" } };
-			  }, reset = true }; --null
+			  }, reset = true }; --Broker Exchequer
 	[516626] = { zoneID = {
 				[2371] = { x = 7724, y = 5087, artID = { 1923 }, overlay = { "4881-3914","5851-5342","5839-5796","5377-4538","4599-5079","4457-5979","4619-6381","4803-6702","5262-6699","5204-6811","5061-5806","4988-5382","5653-5945","6140-5750","5986-6024","7272-2413","7024-3163","7720-4362","7411-4454","8139-4940","7724-5087","7594-5815","6588-4902","6486-4011","6154-4139","6123-3904","6207-4695","6100-2727","5884-2915","5766-1825","5234-2716","4585-2469","4669-2018","4736-1718","4880-1897","4910-1546","4434-1692","4337-1621","4097-2726","4204-2329","6877-7993","5620-4845","4960-2730","5100-3680","5210-4810","5240-6470","5780-2240","6810-3180","6840-5230","7190-3460","7700-3060","5370-5130","6230-2400","6800-4130","7060-5400" } };
 				[2472] = { x = 3859, y = 6444, artID = { 1987 }, overlay = { "6408-8176","5986-5612","4489-6221","4487-6934","4447-7948","3859-6444","3206-5978","4185-4533","4042-3220","4508-5104","3773-3935","5966-3307","3930-2310","4210-5910","4530-2530","5000-2730" } };
-			  }, reset = true }; --null
+			  }, reset = true }; --Phase-Lost Pocket-Storage
 	[527414] = { zoneID = 2371, artID = { 1923 }, x = 5205, y = 6832, overlay = { "5208-6833" }, reset = false, questID = { 89378 }, achievementID = { 42730,42741 }, minieventID = 42 }; --Ethereal Voidforged Container
 	[529525] = { zoneID = 2371, artID = { 1923 }, x = 5246, y = 4687, overlay = { "5249-4677" }, reset = false, questID = { 90511 }, achievementID = { 42741 }, minieventID = 42 }; --Light-Soaked Cleaver
 	[529537] = { zoneID = 2371, artID = { 1923 }, x = 7798, y = 4897, overlay = { "7799-4894" }, reset = false, questID = { 90514 }, achievementID = { 42741 }, minieventID = 42 }; --Efrat's Forgotten Bulwark
@@ -1956,16 +1960,16 @@ private.CONTAINER_INFO = {
 	[547995] = { zoneID = {
 				[2371] = { x = 5843, y = 2258, artID = { 1923 }, overlay = { "5843-2258" } };
 				[2477] = { x = 6277, y = 5209, artID = { 1995 }, overlay = { "6250-5237" } };
-			  }, reset = false, questID = { 91055 }, achievementID = { 42741 }, minieventID = 42 }; --null
+			  }, reset = false, questID = { 91055 }, achievementID = { 42741 }, minieventID = 42 }; --Warglaive of the Audacious Hunter
 	[548010] = { zoneID = 2371, artID = { 1923 }, x = 5081, y = 3530, overlay = { "5081-3534" }, reset = false, questID = { 91057 }, achievementID = { 42738,42741 }, minieventID = 42 }; --Phaseblade of the Void Marches
 	[548597] = { zoneID = {
 				[2371] = { x = 6994, y = 7081, artID = { 1923 }, overlay = { "6994-7081" } };
 				[2472] = { x = 6515, y = 1471, artID = { 1987 }, overlay = { "6515-1471" } };
-			  }, reset = false, questID = { 91058 }, achievementID = { 42741 }, minieventID = 42 }; --null
+			  }, reset = false, questID = { 91058 }, achievementID = { 42741 }, minieventID = 42 }; --Bladed Rifle of Unfettered Momentum
 	[549326] = { zoneID = {
-				[2371] = { x = 7696, y = 3054, artID = { 1923 }, overlay = { "7724-5087","8133-4933","4880-1890","4880-3830","4960-2730","5100-3680","5210-4810","5780-2240","6408-8176","4605-5086","4090-2730","4210-2330","4340-1610","4430-1690","4580-2460","4620-6390","4670-2030","4740-1720","4800-6700","4910-1550","4990-5390","5060-5810","5210-6810","5230-2710","5240-6470","5260-6700","5360-5130","5380-4530","5620-4840","5650-5940","5770-1820","5840-5790","5860-5340","5890-2910","5990-6020","6100-2720","6120-3900","6140-5760","6150-4140","6210-4690","6220-2400","6490-4010","6580-4900","6800-4130","6810-3190","6830-5230","7030-3160","7060-5400","7190-3460","7280-2410","7410-4460","7600-5810","7700-3050","7720-4360","4460-5980" } };
+				[2371] = { x = 4669, y = 2018, artID = { 1923 }, overlay = { "7724-5087","8133-4933","4880-1890","4880-3830","4960-2730","5100-3680","5210-4810","5780-2240","6408-8176","4605-5086","4090-2730","4210-2330","4340-1610","4430-1690","4580-2460","4620-6390","4670-2030","4740-1720","4800-6700","4910-1550","4990-5390","5060-5810","5210-6810","5230-2710","5240-6470","5260-6700","5360-5130","5380-4530","5620-4840","5650-5940","5770-1820","5840-5790","5860-5340","5890-2910","5990-6020","6100-2720","6120-3900","6140-5760","6150-4140","6210-4690","6220-2400","6490-4010","6580-4900","6800-4130","6810-3190","6830-5230","7030-3160","7060-5400","7190-3460","7280-2410","7410-4460","7600-5810","7700-3050","7720-4360","4460-5980" } };
 				[2472] = { x = 3859, y = 6444, artID = { 1987 }, overlay = { "3190-5930","3410-1180","3760-3960","3870-6410","3930-2290","4200-5900","4430-7920","4460-6900","4500-6200","4520-2540","4540-5090","4970-2780","5940-3300","4040-3230","4170-4520","5980-5640" } };
-			  }, reset = true }; --null
+			  }, reset = true }; --Phase-Lost Exchequer
 	[558108] = { zoneID = 2371, artID = { 1923 }, x = 4963, y = 2676, overlay = { "4963-2676" }, reset = false, questID = { 91643 }, achievementID = { 60890 }, minieventID = 41, criteria = 2 }; --Multiversal Energy Dynamics and the Murmuration Paradox
 	[558110] = { zoneID = 2371, artID = { 1923 }, x = 4229, y = 2093, overlay = { "4229-2093" }, reset = false, questID = { 91646 }, achievementID = { 60890 }, minieventID = 41, criteria = 3 }; --From Vengeance to Void
 	[558112] = { zoneID = 2371, artID = { 1923 }, x = 7212, y = 2940, overlay = { "7212-2940" }, reset = false, questID = { 91647 }, achievementID = { 60890 }, minieventID = 41, criteria = 4 }; --The Facets of K'aresh

@@ -2738,9 +2738,9 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 			textRight2:Show();
 		else
 			if (not showRewardLevel and showWeeklyRewardLevel) then
-				self:AddLine(format("每周奖励等级: %s", weeklyRewardLevelText), unpack(cfg.if_infoColor));
+				self:AddLine(format("每週奖励等级: %s", weeklyRewardLevelText), unpack(cfg.if_infoColor));
 			elseif (showRewardLevel and showWeeklyRewardLevel) then
-				self:AddLine(format("奖励等级: %s, 每周奖励等级: %s", endOfRunRewardLevelText, weeklyRewardLevelText), unpack(cfg.if_infoColor));
+				self:AddLine(format("奖励等级: %s, 每週奖励等级: %s", endOfRunRewardLevelText, weeklyRewardLevelText), unpack(cfg.if_infoColor));
 			elseif (showRewardLevel and not showWeeklyRewardLevel) then
 				self:AddLine(format("奖励等级: %s", endOfRunRewardLevelText), unpack(cfg.if_infoColor));
 			end

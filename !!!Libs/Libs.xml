@@ -35,6 +35,7 @@
 <Include file="UTF8\utf8data.lua"/>
 <Include file="UTF8\utf8.lua"/>
 <Include file="!External\LibGraph-2.0\LibGraph-2.0\LibGraph-2.0.lua"/>
+<Include file="!External\abin\Fix.lua"/>
 <Include file="Krowi_WorldMapButtons-1.4\Krowi_WorldMapButtons-1.4.xml"/>
 <Include file="DF\load.xml"/>
 <Include file="LibButtonGlow-1.0\LibButtonGlow-1.0.lua"/>

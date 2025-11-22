@@ -229,11 +229,12 @@ end
 
 function quickActionBarUtils:CreateSettings()
     local settingsUtils = Private.SettingsUtils
+    local settingsCategory = settingsUtils:GetCategory()
     local settingsPrefix = self.L["QuickActionBarUtils.SettingsCategoryPrefix"]
 
-    settingsUtils:CreateHeader(settingsPrefix, self.L["QuickActionBarUtils.SettingsCategoryTooltip"],
+    settingsUtils:CreateHeader(settingsCategory, settingsPrefix, self.L["QuickActionBarUtils.SettingsCategoryTooltip"],
         { settingsPrefix })
-    settingsUtils:CreatePanel(nil, nil, 400, "QuickActionBarSettingsPanel", Private.QuickActionBarUI:GetTreeSettingsInitializer(),
+    settingsUtils:CreatePanel(settingsCategory, nil, nil, 400, "QuickActionBarSettingsPanel", Private.QuickActionBarUI:GetTreeSettingsInitializer(),
         self:GetOnDefaulted(), { settingsPrefix })
 end
 
