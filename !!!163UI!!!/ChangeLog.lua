@@ -8,25 +8,26 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年11月22日更新内容][393版]：|r
+|cff19CCF9[2025年11月24日更新内容][394版]：|r
 1.库文件(!!!Libs)升级到20251121
 2.团队报警(DBM-Core)升级到12.0.6
 3.DBM五人副本模块(DBM-Dungeons)升级到220
-4.多米诺动作条(Dominos)升级到11.2.8
+4.多米诺动作条(Dominos)升级到11.2.9
 5.地图全笔记(HandyNotes_MapNotes)升级到3.1.7
 6.坐骑收集增强(MountsJournal)升级到11.2.20
-7.全职业天赋汇总(MurlokExport)升级到20251122.011616
+7.全职业天赋汇总(MurlokExport)升级到20251123.013755
 8.直观客人订单列表(PatronOffers)升级到1.5
 9.装备比较评分(Pawn)升级到2.12.0
 10.便捷小工具插件(Plumber)升级到1.8.0-c
 11.稀有精英探测(RareScanner)升级到11.2.5.7
 12.任务指示线(WaypointUI)升级到1.1.0
-13.聊天过滤器(WindChatFilter)升级到1.7.3
+13.聊天过滤器(WindChatFilter)升级到1.7.4
 14.集合石(MeetingStone)升级到20251106_经典版
 15.军团幻境助手(LegionRemixHelper)升级到1.6.4
 16.鼠标提示增强(TipTac)升级到25.11.21
+17.背包物品同步(Syndicator)升级到249
 
-|cff19CCF9[2025年11月17日更新内容][392版]：|r
+|cff19CCF9[2025年11月17日更新内容][392、3版]：|r
 1.团队报警(DBM-Core)升级到12.0.4
 2.DBM五人副本模块(DBM-Dungeons)升级到219
 3.地图标记(HandyNotes)各模块升级到127

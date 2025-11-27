@@ -16,7 +16,7 @@
 ## Category-zhTW: 物品
 
 Locales\LoadLocales.xml
-
+Fix.lua
 Init.lua
 Comm.lua
 Professions.lua
