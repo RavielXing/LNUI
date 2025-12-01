@@ -1,8 +1,8 @@
-## Interface: 110205, 110207, 120000
+## Interface: 11508, 20504, 30405, 40402, 50502, 50503, 110205, 110207, 120000
 
 ## Author: StormFX
 ## Title: AceGUI-3.0: SFX Widgets
-## Version: d60f9d4
+## Version: 3c5256b
 
 ## Category: Libraries
 ## Category-deDE: Bibliotheken

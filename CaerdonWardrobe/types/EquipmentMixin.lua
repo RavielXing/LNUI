@@ -27,15 +27,447 @@ local slotTable = {
     INVTYPE_HOLDABLE = 17,
     INVTYPE_AMMO = 0,
     INVTYPE_THROWN = 16,
-    INVTYPE_RANGEDRIGHT = 17,
+    INVTYPE_RANGEDRIGHT = 16,
     INVTYPE_QUIVER = 0,
     INVTYPE_RELIC = 0
 }
 
---[[static]] function CaerdonEquipment:CreateFromCaerdonItem(caerdonItem)
-	if type(caerdonItem) ~= "table" or not caerdonItem.GetCaerdonItemType then
-		error("Usage: CaerdonEquipment:CreateFromCaerdonItem(caerdonItem)", 2)
-	end
+local dualSlotInventoryTypes = {
+    INVTYPE_FINGER = { INVSLOT_FINGER1, INVSLOT_FINGER2 },
+    INVTYPE_TRINKET = { INVSLOT_TRINKET1, INVSLOT_TRINKET2 }
+}
+
+local singleSlotCache = {}
+local offhandInventoryTypes = {
+    INVTYPE_SHIELD = true,
+    INVTYPE_HOLDABLE = true,
+    INVTYPE_WEAPONOFFHAND = true
+}
+
+local twoHandedInventoryTypes = {
+    [Enum.InventoryType.Index2HweaponType] = true,
+    [Enum.InventoryType.IndexRangedType] = true,
+    [Enum.InventoryType.IndexRangedrightType] = true,
+    [Enum.InventoryType.IndexThrownType] = true
+}
+
+local twoHandedInventoryTypeNames = {
+    INVTYPE_2HWEAPON = true,
+    INVTYPE_RANGED = true,
+    INVTYPE_RANGEDRIGHT = true,
+    INVTYPE_THROWN = true
+}
+
+local function GetInventorySlotsForType(inventoryType)
+    if not inventoryType then
+        return nil
+    end
+
+    local dualSlots = dualSlotInventoryTypes[inventoryType]
+    if dualSlots then
+        return dualSlots
+    end
+
+    local slotID = slotTable[inventoryType]
+    if slotID then
+        local cached = singleSlotCache[inventoryType]
+        if not cached then
+            cached = { slotID }
+            singleSlotCache[inventoryType] = cached
+        end
+        return cached
+    end
+end
+
+local function GetComparableItemLevel(itemLink, itemLocation)
+    if not itemLink then
+        return nil
+    end
+
+    local itemLevel
+    if itemLocation and itemLocation:IsValid() and C_Item.DoesItemExist(itemLocation) then
+        itemLevel = C_Item.GetCurrentItemLevel(itemLocation)
+    end
+
+    if not itemLevel or itemLevel <= 0 then
+        itemLevel = select(1, GetDetailedItemLevelInfo(itemLink))
+    end
+
+    return itemLevel
+end
+
+local function IsTwoHandedMainHandEquipped()
+    local mainHandLocation = ItemLocation:CreateFromEquipmentSlot(INVSLOT_MAINHAND)
+    if not (mainHandLocation and mainHandLocation:IsValid() and C_Item.DoesItemExist(mainHandLocation)) then
+        return false
+    end
+
+    local inventoryType = C_Item.GetItemInventoryType(mainHandLocation)
+    if inventoryType and twoHandedInventoryTypes[inventoryType] then
+        return true
+    end
+
+    if not inventoryType then
+        local itemLink = C_Item.GetItemLink(mainHandLocation)
+        if itemLink then
+            local equipLoc = select(9, GetItemInfo(itemLink))
+            if equipLoc and twoHandedInventoryTypeNames[equipLoc] then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+local function ShouldIgnoreEmptySlot(slotID, inventoryTypeName)
+    if slotID ~= INVSLOT_OFFHAND then
+        return false
+    end
+
+    if not offhandInventoryTypes[inventoryTypeName] then
+        return false
+    end
+
+    if not IsTwoHandedMainHandEquipped() then
+        return false
+    end
+
+    local offhandLocation = ItemLocation:CreateFromEquipmentSlot(INVSLOT_OFFHAND)
+    if offhandLocation and offhandLocation:IsValid() and C_Item.DoesItemExist(offhandLocation) then
+        return false
+    end
+
+    return true
+end
+
+local function GetBlockedOffhandComparisonLevel()
+    if not IsTwoHandedMainHandEquipped() then
+        return nil
+    end
+
+    local mainHandLocation = ItemLocation:CreateFromEquipmentSlot(INVSLOT_MAINHAND)
+    if not (mainHandLocation and mainHandLocation:IsValid() and C_Item.DoesItemExist(mainHandLocation)) then
+        return nil
+    end
+
+    local mainHandLink = C_Item.GetItemLink(mainHandLocation)
+    return GetComparableItemLevel(mainHandLink, mainHandLocation)
+end
+
+local function IsOffhandSlotBlocked(inventoryTypeName)
+    return ShouldIgnoreEmptySlot(INVSLOT_OFFHAND, inventoryTypeName)
+end
+
+local function GetSlotUpgradeDiff(slotID, inventoryTypeName, candidateLevel)
+    local location = ItemLocation:CreateFromEquipmentSlot(slotID)
+    if location and location:IsValid() and C_Item.DoesItemExist(location) then
+        local equippedLink = C_Item.GetItemLink(location)
+        local equippedLevel = GetComparableItemLevel(equippedLink, location)
+        if equippedLevel then
+            return candidateLevel - equippedLevel
+        end
+
+        if appearanceID and playerClassID and C_TransmogCollection.GetValidAppearanceSourcesForClass then
+            local validSources = C_TransmogCollection.GetValidAppearanceSourcesForClass(appearanceID, playerClassID)
+            if type(validSources) == "table" then
+                for _, validSource in ipairs(validSources) do
+                    if validSource.sourceID == sourceID then
+                        validSourceInfoForPlayer = validSource
+                        if not sourceUseErrorType and validSource.useErrorType then
+                            sourceUseErrorType = validSource.useErrorType
+                        end
+                        if not sourceUseError and validSource.useError then
+                            sourceUseError = validSource.useError
+                        end
+
+                        if validSource.playerCanCollect then
+                            playerCanUseSource = true
+                        elseif playerCanUseSource ~= true then
+                            playerCanUseSource = validSource.isValidSourceForPlayer
+                        end
+                        break
+                    end
+                end
+            end
+        end
+    else
+        if ShouldIgnoreEmptySlot(slotID, inventoryTypeName) then
+            local comparisonLevel = GetBlockedOffhandComparisonLevel()
+            if comparisonLevel then
+                return candidateLevel - comparisonLevel
+            else
+                return candidateLevel
+            end
+        else
+            return candidateLevel
+        end
+    end
+end
+
+local function GetPlayerLootSpecID()
+    local playerSpec = GetSpecialization();
+    if not playerSpec then
+        return nil
+    end
+
+    local playerSpecID = GetSpecializationInfo(playerSpec, nil, nil, nil, UnitSex("player"));
+    local lootSpecID = GetLootSpecialization()
+    if lootSpecID == 0 then
+        lootSpecID = playerSpecID
+    end
+
+    return lootSpecID
+end
+
+local function BuildUniqueCategoryKey(limitCategoryID, limitCategoryName, itemIDOrLink)
+    if limitCategoryID and limitCategoryID ~= 0 then
+        return "id:" .. limitCategoryID
+    elseif limitCategoryName and limitCategoryName ~= "" then
+        return "name:" .. limitCategoryName
+    elseif itemIDOrLink then
+        return "item:" .. tostring(itemIDOrLink)
+    end
+end
+
+local function DetermineUniqueness(itemLinkOrID, itemID)
+    local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = C_Item.GetItemUniquenessByID(itemLinkOrID)
+    if not isUnique then
+        return nil
+    end
+
+    local key = BuildUniqueCategoryKey(limitCategoryID, limitCategoryName, itemID or itemLinkOrID)
+    if not key then
+        return nil
+    end
+
+    return key, limitCategoryCount or 1
+end
+
+local function GetUniqueUpgradeInfo(item)
+    if not item or not item.GetItemID then
+        return false, false, nil
+    end
+
+    local itemLink = item:GetItemLink()
+    local itemID = item:GetItemID()
+    if not itemLink and not itemID then
+        return false, false, nil
+    end
+
+    local uniqueCategoryKey, limitCategoryCount = DetermineUniqueness(itemLink or itemID, itemID)
+    if not uniqueCategoryKey then
+        return false, false, nil
+    end
+
+    limitCategoryCount = tonumber(limitCategoryCount) or 1
+    local candidateLevel = GetComparableItemLevel(itemLink, item:GetItemLocation())
+    local inventoryTypeName = item:GetInventoryTypeName()
+    local inventorySlots = GetInventorySlotsForType(inventoryTypeName)
+    local hasEmptyEquipSlot = false
+    if inventorySlots then
+        for _, equipSlotID in ipairs(inventorySlots) do
+            local equipLocation = ItemLocation:CreateFromEquipmentSlot(equipSlotID)
+            if not (equipLocation and equipLocation:IsValid() and C_Item.DoesItemExist(equipLocation)) then
+                if not ShouldIgnoreEmptySlot(equipSlotID, inventoryTypeName) then
+                    hasEmptyEquipSlot = true
+                    break
+                end
+            end
+        end
+    end
+
+    local equippedMatches = 0
+    local equippedBetterOrEqual = 0
+    local betterThanEquipped = false
+
+    local function EvaluateMatch(equippedLink, location, equippedCategoryKey)
+        if equippedCategoryKey and equippedCategoryKey == uniqueCategoryKey then
+            equippedMatches = equippedMatches + 1
+
+            local equippedLevel = GetComparableItemLevel(equippedLink, location)
+            if equippedLevel and candidateLevel then
+                if equippedLevel >= candidateLevel then
+                    equippedBetterOrEqual = equippedBetterOrEqual + 1
+                else
+                    betterThanEquipped = true
+                end
+            elseif equippedLevel and not candidateLevel then
+                equippedBetterOrEqual = equippedBetterOrEqual + 1
+            end
+            return true
+        end
+        return false
+    end
+
+    for slot = INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
+        local location = ItemLocation:CreateFromEquipmentSlot(slot)
+        if location and location:IsValid() and C_Item.DoesItemExist(location) then
+            local equippedLink = C_Item.GetItemLink(location)
+            local equippedID = C_Item.GetItemID(location)
+
+            local equippedCategoryKey = select(1, DetermineUniqueness(equippedLink or equippedID, equippedID))
+            EvaluateMatch(equippedLink, location, equippedCategoryKey)
+        end
+    end
+
+    local minMatches = math.min(limitCategoryCount, equippedMatches)
+    local uniqueUpgradeBlocked = equippedMatches >= limitCategoryCount and equippedBetterOrEqual >= minMatches
+    local uniqueUpgradeCandidate = betterThanEquipped or (hasEmptyEquipSlot and equippedMatches < limitCategoryCount)
+
+    return uniqueUpgradeBlocked, uniqueUpgradeCandidate, uniqueCategoryKey
+end
+
+local function NormalizeItemLevel(level)
+    if not level then
+        return nil
+    end
+
+    return math.floor(level + 0.5)
+end
+
+local function HasBetterOrEqualEquippedItem(item)
+    local inventoryType = item:GetInventoryTypeName()
+    local inventorySlots = GetInventorySlotsForType(inventoryType)
+    if not inventorySlots then
+        return false
+    end
+
+    local candidateLevel = GetComparableItemLevel(item:GetItemLink(), item:GetItemLocation())
+    if not candidateLevel then
+        return false
+    end
+
+    local normalizedCandidateLevel = NormalizeItemLevel(candidateLevel)
+    local filledSlots = 0
+    local strictlyBetterCount = 0
+    for _, slotID in ipairs(inventorySlots) do
+        local location = ItemLocation:CreateFromEquipmentSlot(slotID)
+        if location and location:IsValid() and C_Item.DoesItemExist(location) then
+            filledSlots = filledSlots + 1
+            local equippedLink = C_Item.GetItemLink(location)
+            local equippedLevel = GetComparableItemLevel(equippedLink, location)
+            if equippedLevel and NormalizeItemLevel(equippedLevel) > normalizedCandidateLevel then
+                strictlyBetterCount = strictlyBetterCount + 1
+            end
+        end
+    end
+
+    if filledSlots < #inventorySlots then
+        return false
+    end
+
+    return filledSlots > 0 and strictlyBetterCount == filledSlots
+end
+
+local function HasEqualEquippedItemLevel(item)
+    local itemLink = item:GetItemLink()
+    local itemID = item:GetItemID()
+    local inventoryType = item:GetInventoryTypeName()
+    local inventorySlots = GetInventorySlotsForType(inventoryType)
+    if not inventorySlots then
+        return false
+    end
+
+    local candidateLevel = GetComparableItemLevel(itemLink, item:GetItemLocation())
+    if not candidateLevel then
+        return false
+    end
+
+    local uniqueCategoryKey, limitCategoryCount = DetermineUniqueness(itemLink or itemID, itemID)
+    local uniqueLimitedToOne = uniqueCategoryKey and (tonumber(limitCategoryCount) or 1) == 1
+    local normalizedCandidateLevel = NormalizeItemLevel(candidateLevel)
+    local betterUniqueEquipped = false
+    local hasEqualMatch = false
+    for _, slotID in ipairs(inventorySlots) do
+        local location = ItemLocation:CreateFromEquipmentSlot(slotID)
+        if location and location:IsValid() and C_Item.DoesItemExist(location) then
+            local equippedLink = C_Item.GetItemLink(location)
+            local equippedLevel = GetComparableItemLevel(equippedLink, location)
+            if equippedLevel then
+                local normalizedEquipped = NormalizeItemLevel(equippedLevel)
+                if normalizedEquipped and normalizedEquipped == normalizedCandidateLevel then
+                    hasEqualMatch = true
+                end
+
+                if uniqueLimitedToOne and not betterUniqueEquipped then
+                    local equippedID = C_Item.GetItemID(location)
+                    local equippedUniqueKey = select(1, DetermineUniqueness(equippedLink or equippedID, equippedID))
+                    if equippedUniqueKey and equippedUniqueKey == uniqueCategoryKey and
+                        normalizedEquipped and normalizedEquipped > normalizedCandidateLevel then
+                        betterUniqueEquipped = true
+                    end
+                end
+            end
+        end
+    end
+
+    if uniqueLimitedToOne and betterUniqueEquipped then
+        return false
+    end
+
+    return hasEqualMatch
+end
+
+local function GetUpgradeItemLevelDelta(item)
+    local inventoryType = item:GetInventoryTypeName()
+    local inventorySlots = GetInventorySlotsForType(inventoryType)
+    if not inventorySlots then
+        return nil
+    end
+
+    local candidateLevel = GetComparableItemLevel(item:GetItemLink(), item:GetItemLocation())
+    if not candidateLevel then
+        return nil
+    end
+
+    local itemLink = item:GetItemLink()
+    local itemID = item:GetItemID()
+    local uniqueCategoryKey, limitCategoryCount = DetermineUniqueness(itemLink or itemID, itemID)
+    local restrictToMatchingUnique = uniqueCategoryKey and (tonumber(limitCategoryCount) or 1) == 1
+    local matchingUniqueSlots = nil
+    if restrictToMatchingUnique then
+        for _, slotID in ipairs(inventorySlots) do
+            local location = ItemLocation:CreateFromEquipmentSlot(slotID)
+            if location and location:IsValid() and C_Item.DoesItemExist(location) then
+                local equippedLink = C_Item.GetItemLink(location)
+                local equippedID = C_Item.GetItemID(location)
+                local equippedKey = select(1, DetermineUniqueness(equippedLink or equippedID, equippedID))
+                if equippedKey and equippedKey == uniqueCategoryKey then
+                    if not matchingUniqueSlots then
+                        matchingUniqueSlots = {}
+                    end
+                    matchingUniqueSlots[slotID] = true
+                end
+            end
+        end
+        if not matchingUniqueSlots then
+            restrictToMatchingUnique = false
+        end
+    end
+
+    local maxPositiveDiff = nil
+    for _, slotID in ipairs(inventorySlots) do
+        if not restrictToMatchingUnique or (matchingUniqueSlots and matchingUniqueSlots[slotID]) then
+            local diff = GetSlotUpgradeDiff(slotID, inventoryType, candidateLevel)
+            if diff and diff > 0 then
+                if not maxPositiveDiff or diff > maxPositiveDiff then
+                    maxPositiveDiff = diff
+                end
+            end
+        end
+    end
+
+    if maxPositiveDiff then
+        return math.floor(maxPositiveDiff + 0.5)
+    end
+end
+
+--[[static]]
+function CaerdonEquipment:CreateFromCaerdonItem(caerdonItem)
+    if type(caerdonItem) ~= "table" or not caerdonItem.GetCaerdonItemType then
+        error("Usage: CaerdonEquipment:CreateFromCaerdonItem(caerdonItem)", 2)
+    end
 
     local itemType = CreateFromMixins(CaerdonWardrobeItemDataMixin, CaerdonEquipmentMixin)
     itemType.item = caerdonItem
@@ -78,7 +510,8 @@ function CaerdonEquipmentMixin:LoadSources(callbackFunction)
             -- Using CaerdonItemEventListener instead of CaerdonItem here to avoid recursively diving
             if not waitingForItems[itemID] then
                 waitingForItems[itemID] = true
-                CaerdonItemEventListener:AddCallback(itemID, GenerateClosure(ProcessTheItem, itemID), GenerateClosure(FailTheItem, itemID))
+                CaerdonItemEventListener:AddCallback(itemID, GenerateClosure(ProcessTheItem, itemID),
+                    GenerateClosure(FailTheItem, itemID))
             end
         end
 
@@ -87,7 +520,7 @@ function CaerdonEquipmentMixin:LoadSources(callbackFunction)
         end
     end
 
-    return function () end -- No cancel function for now
+    return function() end -- No cancel function for now
 end
 
 -- Allows for override of continue return if additional data needs to get loaded from a specific mixin (i.e. equipment sources)
@@ -114,30 +547,30 @@ function CaerdonEquipmentMixin:GetEquipmentSets()
     -- Use equipment set for binding text if it's assigned to one
     if C_EquipmentSet.CanUseEquipmentSets() then
         local setIndex
-        for setIndex=1, C_EquipmentSet.GetNumEquipmentSets() do
+        for setIndex = 1, C_EquipmentSet.GetNumEquipmentSets() do
             local equipmentSetIDs = C_EquipmentSet.GetEquipmentSetIDs()
             local equipmentSetID = equipmentSetIDs[setIndex]
-            local name, icon, setID, isEquipped, numItems, numEquipped, numInventory, numMissing, numIgnored = C_EquipmentSet.GetEquipmentSetInfo(equipmentSetID)
+            local name, icon, setID, isEquipped, numItems, numEquipped, numInventory, numMissing, numIgnored =
+                C_EquipmentSet.GetEquipmentSetInfo(equipmentSetID)
 
             local equipLocations = C_EquipmentSet.GetItemLocations(equipmentSetID)
             if equipLocations then
                 local locationIndex
-                for locationIndex=INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
+                for locationIndex = INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
                     local location = equipLocations[locationIndex]
                     if location ~= nil then
-                        -- TODO: Keep an eye out for a new way to do this in the API
-                        local isPlayer, isBank, isBags, isVoidStorage, equipSlot, equipBag, equipTab, equipVoidSlot = EquipmentManager_UnpackLocation(location)
-                        equipSlot = tonumber(equipSlot)
-                        equipBag = tonumber(equipBag)
+                        local locationData = EquipmentManager_GetLocationData(location)
+                        local equipSlot = tonumber(locationData.slot)
+                        local equipBag = tonumber(locationData.bag)
 
                         local isFound = false
 
-                        if isBank and not equipBag then -- main bank container
+                        if locationData.isBank and not locationData.bag then -- main bank container
                             local foundLink = GetInventoryItemLink("player", equipSlot)
                             if foundLink == self.item:GetItemLink() then
                                 isFound = true
                             end
-                        elseif isBank or isBags then -- any other bag
+                        elseif locationData.isBank or locationData.isBags then -- any other bag
                             local itemLocation = ItemLocation:CreateFromBagAndSlot(equipBag, equipSlot)
                             if itemLocation:HasAnyLocation() and itemLocation:IsValid() then
                                 local foundLink = C_Item.GetItemLink(itemLocation)
@@ -169,6 +602,10 @@ end
 function CaerdonEquipmentMixin:GetTransmogInfo()
     local item = self.item
     local itemLink = item:GetItemLink()
+    local inventoryTypeName = item:GetInventoryTypeName()
+    local isTabard = inventoryTypeName == "INVTYPE_TABARD"
+    local isShirt = inventoryTypeName == "INVTYPE_BODY"
+    local itemLocation = item:GetItemLocation()
 
     if item:GetCaerdonItemType() ~= CaerdonItemType.Equipment then
         return
@@ -184,6 +621,30 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
     local otherSourceFound = false
     local otherSourceFoundForPlayer = false
     local canCollect = false
+    local playerCanUseSource = nil
+    local playerCanCollectSource = false
+    local playerCollectInfoReady = false
+    local playerLootSpecID
+    local _, _, playerClassID = UnitClass("player")
+    local sourceUseErrorType
+    local sourceUseError
+    local validSourceInfoForPlayer
+    local uniqueUpgradeBlocked, uniqueUpgradeCandidate, uniqueCategoryKey = GetUniqueUpgradeInfo(item)
+    local betterItemEquipped = HasBetterOrEqualEquippedItem(item)
+    local equalItemLevelEquipped = HasEqualEquippedItemLevel(item)
+    local upgradeItemLevelDelta = GetUpgradeItemLevelDelta(item)
+    local isArtifactItem = false
+    local blockedOffhandSlot = IsOffhandSlotBlocked(inventoryTypeName)
+    local isRecraftable = item:IsRecraftable()
+    if itemLocation and itemLocation:IsValid() and C_ArtifactUI and C_ArtifactUI.IsArtifactItem then
+        isArtifactItem = C_ArtifactUI.IsArtifactItem(itemLocation)
+    end
+    if not isArtifactItem then
+        local itemQuality = item:GetItemQuality()
+        if itemQuality and itemQuality == Enum.ItemQuality.Artifact then
+            isArtifactItem = true
+        end
+    end
 
     -- Keep available for debug info
     local appearanceInfo, sourceInfo
@@ -197,6 +658,20 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
     -- Appearance is the visual look - can have many sources
     -- Sets can have multiple appearances (normal vs mythic, etc.)
     local appearanceID, sourceID
+    sourceSpecs = C_Item.GetItemSpecInfo(itemLink)
+    if playerLootSpecID == nil then
+        playerLootSpecID = GetPlayerLootSpecID()
+    end
+
+    if sourceSpecs and #sourceSpecs > 0 and playerLootSpecID and playerLootSpecID > 0 then
+        matchesLootSpec = false
+        for _, validSpecID in ipairs(sourceSpecs) do
+            if validSpecID == playerLootSpecID then
+                matchesLootSpec = true
+                break
+            end
+        end
+    end
 
     if item.extraData and item.extraData.appearanceID and item.extraData.appearanceSourceID then
         appearanceID = item.extraData.appearanceID
@@ -223,7 +698,11 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
                 if transmogInfo then
                     sourceID = transmogInfo.appearanceID -- I don't know why, but it is.
                     if sourceID and sourceID ~= NO_TRANSMOG_SOURCE_ID then
-                        appearanceID = select(2, C_TransmogCollection.GetAppearanceSourceInfo(sourceID))
+                        local appearanceSourceInfo = CaerdonAPI and CaerdonAPI.GetAppearanceSourceInfo and
+                            CaerdonAPI:GetAppearanceSourceInfo(sourceID)
+                        if appearanceSourceInfo and appearanceSourceInfo.appearanceID then
+                            appearanceID = appearanceSourceInfo.appearanceID
+                        end
                     end
                 end
             end
@@ -231,11 +710,11 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
     end
 
     -- if sourceID then
-        -- TODO: Look into this more - doc indicates it's an itemModifiedAppearanceID returned from C_TransmogCollection.GetItemInfo (which may also be sourceID?)
-        -- PlayerKnowsSource just seems broken if that's true, though.
-        -- VisualID == AppearanceID, SourceID == ItemModifiedAppearanceID
-        -- Also check PlayerHasTransmog with the following
-        -- print(itemLink .. ",  PlayerHasTransmogItemModifiedAppearance: " .. tostring(C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID)) .. ", PlayerKnowsSource: " .. tostring(C_TransmogCollection.PlayerKnowsSource(sourceID)))
+    -- TODO: Look into this more - doc indicates it's an itemModifiedAppearanceID returned from C_TransmogCollection.GetItemInfo (which may also be sourceID?)
+    -- PlayerKnowsSource just seems broken if that's true, though.
+    -- VisualID == AppearanceID, SourceID == ItemModifiedAppearanceID
+    -- Also check PlayerHasTransmog with the following
+    -- print(itemLink .. ",  PlayerHasTransmogItemModifiedAppearance: " .. tostring(C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID)) .. ", PlayerKnowsSource: " .. tostring(C_TransmogCollection.PlayerKnowsSource(sourceID)))
     -- end
 
     if item:GetMinLevel() and item:GetMinLevel() > UnitLevel("player") then
@@ -247,23 +726,43 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
 
         local hasItemData
         hasItemData, accountCanCollect = C_TransmogCollection.AccountCanCollectSource(sourceID)
+        playerCollectInfoReady, playerCanCollectSource = C_TransmogCollection.PlayerCanCollectSource(sourceID)
 
         -- if not isInfoReady then
         --     print('Info not ready - source ID ' .. tostring(sourceID) .. ' for ' .. itemLink)
         -- end
 
-        sourceSpecs = C_Item.GetItemSpecInfo(itemLink)
-
         -- Only returns for sources that can be transmogged by current toon right now
         appearanceInfo = C_TransmogCollection.GetAppearanceInfoBySource(sourceID)
+        if not appearanceID and appearanceInfo and appearanceInfo.appearanceID then
+            appearanceID = appearanceInfo.appearanceID
+        end
 
-        local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID)
+        sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID)
+        if sourceInfo then
+            if not sourceUseErrorType and sourceInfo.useErrorType then
+                sourceUseErrorType = sourceInfo.useErrorType
+            end
+            if not sourceUseError and sourceInfo.useError then
+                sourceUseError = sourceInfo.useError
+            end
+
+            if (playerCollectInfoReady and playerCanCollectSource) or sourceInfo.playerCanCollect or sourceInfo.isValidSourceForPlayer then
+                playerCanUseSource = true
+            elseif playerCanUseSource ~= true then
+                playerCanUseSource = false
+            end
+        end
         -- TODO: If no appearance ID by now, might be able to use VisualID returned from here?  Not sure if needed...
         -- If the source is already collected, we don't need to check anything else for the source / appearance
         if sourceInfo and not sourceInfo.isCollected then
-            canCollect = sourceInfo.playerCanCollect
+            if playerCollectInfoReady then
+                canCollect = playerCanCollectSource
+            else
+                canCollect = sourceInfo.playerCanCollect
+            end
             currentSourceFound = sourceInfo.isCollected
-    
+
             local isValidSourceForPlayer = sourceInfo.isValidSourceForPlayer
             if appearanceID then
                 local sourceIndex, source
@@ -272,14 +771,14 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
                 for sourceIndex, source in pairs(appearanceSourceIDs) do
                     local isInfoReadySearch, canCollectSearch = C_TransmogCollection.PlayerCanCollectSource(source)
                     local info = C_TransmogCollection.GetSourceInfo(source)
-                        
+
                     -- TODO: This is how Blizz confirms data is loaded - need to look at CaerdonItem load handling and account for it
                     -- if info and info.quality then
                     --     -- Item is ready
                     -- else
                     --     print('Search SourceInfo quality not available: ' .. itemLink)
                     -- end
-            
+
                     if info then
                         if not appearanceSources then
                             appearanceSources = {}
@@ -288,20 +787,38 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
                         table.insert(appearanceSources, info)
 
                         -- Check if we've already collected it and if it works for the current toon
+                        if info.sourceID == sourceID then
+                            if not sourceUseErrorType and info.useErrorType then
+                                sourceUseErrorType = info.useErrorType
+                            end
+                            if not sourceUseError and info.useError then
+                                sourceUseError = info.useError
+                            end
+                        end
+
                         if info.sourceID ~= sourceID then -- already checked the current item's info
                             if info.isCollected then
                                 if info.isValidSourceForPlayer then
                                     otherSourceFoundForPlayer = true
+                                    playerCanUseSource = true
                                 else
                                     otherSourceFound = true
+                                    if playerCanUseSource ~= true then
+                                        playerCanUseSource = false
+                                    end
                                 end
                             end
+                        elseif info.isValidSourceForPlayer then
+                            playerCanUseSource = true
+                        elseif playerCanUseSource ~= true then
+                            playerCanUseSource = false
                         end
                     end
 
-                    local _, sourceType, sourceSubType, sourceEquipLoc, _, sourceTypeID, sourceSubTypeID = C_Item.GetItemInfoInstant(info.itemID)
+                    local _, sourceType, sourceSubType, sourceEquipLoc, _, sourceTypeID, sourceSubTypeID = C_Item
+                        .GetItemInfoInstant(info.itemID)
                     -- SubTypeID is returned from GetAppearanceSourceInfo, but it seems to be tied to the appearance, since it was wrong for an item that crossed over.
-                    info.itemSubTypeID = sourceSubTypeID -- stuff it in here (mostly for debug)
+                    info.itemSubTypeID = sourceSubTypeID             -- stuff it in here (mostly for debug)
                     info.specs = C_Item.GetItemSpecInfo(info.itemID) -- also this
 
                     local sourceMinLevel = (select(5, C_Item.GetItemInfo(info.itemID)))
@@ -309,7 +826,7 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
                         lowestLevelFound = sourceMinLevel
                     end
 
-                    if info.isCollected and (item:GetItemSubTypeID() == info.itemSubTypeID or info.itemSubTypeID == Enum.ItemArmorSubclass.Cosmetic) then 
+                    if info.isCollected and (item:GetItemSubTypeID() == info.itemSubTypeID or info.itemSubTypeID == Enum.ItemArmorSubclass.Cosmetic) then
                         -- Log any matched sources even if they're treated as not found due to other logic below (for debug)
                         table.insert(matchedSources, info)
                     end
@@ -341,31 +858,14 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
                         isCompletionistItem = otherSourceFound
                     end
                 end
+            else
+                -- No appearance ID means we can't enumerate alternates, but we still know the source is collectible.
+                if canCollect and isValidSourceForPlayer then
+                    needsItem = true
+                elseif accountCanCollect then
+                    otherNeedsItem = true
+                end
             end
-
-            if canCollect and isValidSourceForPlayer then
-                local playerSpecID = -1
-                local playerSpec = GetSpecialization();
-                if (playerSpec) then
-                    playerSpecID = GetSpecializationInfo(playerSpec, nil, nil, nil, UnitSex("player"));
-                end
-                local playerLootSpecID = GetLootSpecialization()
-                if playerLootSpecID == 0 then
-                    playerLootSpecID = playerSpecID
-                end
-            
-                if sourceSpecs then
-                    for specIndex = 1, #sourceSpecs do
-                        matchesLootSpec = false
-    
-                        local validSpecID = GetSpecializationInfo(specIndex, nil, nil, nil, UnitSex("player"));
-                        if validSpecID == playerLootSpecID then
-                            matchesLootSpec = true
-                            break
-                        end
-                    end
-                end
-            end    
         end
     else
         -- No source ID for some reason - last resort effort but assume another toon needs it.
@@ -373,10 +873,30 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
         needItem = false
         otherNeedsItem = not C_TransmogCollection.PlayerHasTransmogByItemInfo(C_Item.GetItemInfo(item:GetItemLink()))
         canCollect = true
+        playerCanCollectSource = true
+        playerCollectInfoReady = true
+        if playerCanUseSource == nil then
+            playerCanUseSource = true
+        end
     end
 
+    local sourceUseErrorBlocks = sourceUseErrorType and sourceUseErrorType ~= Enum.TransmogUseErrorType.None
+    if sourceUseErrorBlocks then
+        playerCanUseSource = false
+    end
+
+    if playerCanUseSource == nil then
+        playerCanUseSource = true
+    end
+
+    if not isTransmog then
+        playerCanUseSource = true
+    end
+
+    local upgradeMatchesSpec = matchesLootSpec ~= false
+
     local isUpgrade = nil
-    
+
     -- TODO: Add check if upgrading item will result in an unlearned appearance.
     -- if item:GetItemID() == 199446 then
     -- local itemLocation = item:GetItemLocation()
@@ -389,8 +909,59 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
     --     end
     -- end
 
-    if PawnShouldItemLinkHaveUpgradeArrow then
-        isUpgrade = PawnShouldItemLinkHaveUpgradeArrow(item:GetItemLink(), false)
+    local shouldShowUpgrade = false
+    local pawnIdentifiedUpgrade = false
+    if PawnShouldItemLinkHaveUpgradeArrowUnbudgeted then
+        local pawnRecommended = PawnShouldItemLinkHaveUpgradeArrowUnbudgeted(item:GetItemLink(), false)
+        local pawnUpgrade = pawnRecommended
+        if pawnUpgrade then
+            if blockedOffhandSlot then
+                pawnUpgrade = false
+            end
+            if playerLootSpecID == nil then
+                playerLootSpecID = GetPlayerLootSpecID()
+            end
+
+            if (playerLootSpecID and playerLootSpecID > 0 and not matchesLootSpec) or uniqueUpgradeBlocked then
+                pawnUpgrade = false
+            end
+        elseif uniqueUpgradeCandidate and not uniqueUpgradeBlocked then
+            pawnUpgrade = true
+        end
+
+        if pawnUpgrade and pawnRecommended then
+            pawnIdentifiedUpgrade = true
+        end
+
+        shouldShowUpgrade = pawnUpgrade
+    elseif uniqueUpgradeCandidate and not uniqueUpgradeBlocked then
+        shouldShowUpgrade = true
+    end
+
+    if not shouldShowUpgrade and upgradeItemLevelDelta and upgradeItemLevelDelta > 0 and not uniqueUpgradeBlocked and
+        not isTabard then
+        shouldShowUpgrade = true
+    end
+
+    if shouldShowUpgrade and not playerCanUseSource then
+        shouldShowUpgrade = false
+    end
+
+    if shouldShowUpgrade and blockedOffhandSlot then
+        shouldShowUpgrade = false
+    end
+
+    if isTabard or isShirt then
+        shouldShowUpgrade = false
+        upgradeItemLevelDelta = nil
+    end
+
+    if not playerCanUseSource then
+        upgradeItemLevelDelta = nil
+    end
+
+    if shouldShowUpgrade then
+        isUpgrade = true
     end
 
     return {
@@ -399,12 +970,24 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
         isBindOnPickup = isBindOnPickup,
         appearanceID = appearanceID,
         sourceID = sourceID,
-        canEquip = canCollect,
+        uniqueUpgradeBlocked = uniqueUpgradeBlocked,
+        uniqueUpgradeCandidate = uniqueUpgradeCandidate,
+        betterItemEquipped = betterItemEquipped,
+        equalItemLevelEquipped = equalItemLevelEquipped,
+        upgradeItemLevelDelta = shouldShowUpgrade and upgradeItemLevelDelta or nil,
+        pawnIdentifiedUpgrade = pawnIdentifiedUpgrade,
+        upgradeMatchesSpec = upgradeMatchesSpec,
+        isArtifactItem = isArtifactItem,
+        uniqueCategoryKey = uniqueCategoryKey,
+        canEquip = playerCanUseSource or canCollect,
+        canEquipForPlayer = playerCanUseSource,
         needsItem = needsItem,
         hasMetRequirements = hasMetRequirements,
         otherNeedsItem = otherNeedsItem,
+        playerCanCollectSource = playerCollectInfoReady and playerCanCollectSource or canCollect,
         isCompletionistItem = isCompletionistItem,
         matchesLootSpec = matchesLootSpec,
+        isRecraftable = isRecraftable,
         forDebugUseOnly = CaerdonWardrobeConfig.Debug.Enabled and {
             matchedSources = matchedSources,
             isInfoReady = isInfoReady,
@@ -414,8 +997,31 @@ function CaerdonEquipmentMixin:GetTransmogInfo()
             itemTypeData = itemTypeData,
             currentSourceFound = currentSourceFound,
             otherSourceFound = otherSourceFound,
+            otherSourceFoundForPlayer = otherSourceFoundForPlayer,
             sourceSpecs = sourceSpecs,
-            lowestLevelFound = lowestLevelFound
+            lowestLevelFound = lowestLevelFound,
+            uniqueUpgradeBlocked = uniqueUpgradeBlocked,
+            uniqueUpgradeCandidate = uniqueUpgradeCandidate,
+            betterItemEquipped = betterItemEquipped,
+            equalItemLevelEquipped = equalItemLevelEquipped,
+            pawnIdentifiedUpgrade = pawnIdentifiedUpgrade,
+            upgradeItemLevelDelta = upgradeItemLevelDelta,
+            isArtifactItem = isArtifactItem,
+            uniqueCategoryKey = uniqueCategoryKey,
+            playerCanUseSource = playerCanUseSource,
+            canCollect = canCollect,
+            playerCanCollectSource = playerCollectInfoReady and playerCanCollectSource or canCollect,
+            accountCanCollect = accountCanCollect,
+            matchesLootSpecRaw = matchesLootSpec,
+            playerLootSpecID = playerLootSpecID,
+            shouldShowUpgrade = shouldShowUpgrade,
+            blockedOffhandSlot = blockedOffhandSlot,
+            isTabard = isTabard,
+            isShirt = isShirt,
+            validSourceInfoForPlayer = validSourceInfoForPlayer,
+            sourceUseErrorType = sourceUseErrorType,
+            sourceUseError = sourceUseError,
+            sourceUseErrorBlocks = sourceUseErrorBlocks
         }
     }
 end

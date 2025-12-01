@@ -6,6 +6,7 @@ CaerdonItemMixin = {}
 
 local version, build, date, tocversion = GetBuildInfo()
 local isWarWithin = select(4, GetBuildInfo()) >= 110000
+local ITEM_CLASS_HOUSING = (Enum.ItemClass and Enum.ItemClass.Housing) or nil
 
 -- Should not be translated - used to provide me with screenshots for debugging.
 CaerdonItemType = {
@@ -20,6 +21,7 @@ CaerdonItemType = {
     Equipment = "Equipment",
     Miscellaneous = "Miscellaneous",
     Mount = "Mount",
+    Housing = "Housing",
     Profession = "Profession",
     Recipe = "Recipe",
     Quest = "Quest",
@@ -36,6 +38,14 @@ CaerdonItemBind = {
     Unknown = "Unknown",
     WarboundUntilEquip = "Warbound until Equip"
 }
+
+local function EnsureProfessionsFrameLoaded()
+    local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Blizzard_Professions"))
+        or (IsAddOnLoaded and IsAddOnLoaded("Blizzard_Professions"))
+    if (not isLoaded) and ProfessionsFrame_LoadUI then
+        ProfessionsFrame_LoadUI()
+    end
+end
 
 local function CreateItem()
     local item = CreateFromMixins(
@@ -276,11 +286,21 @@ end
 
 function CaerdonItemMixin:SetItemLink(itemLink)
     ItemMixin.SetItemLink(self, itemLink)
+    self.cachedTeleportUse = nil
+    self.cachedIsRecraftable = nil
 end
 
 function CaerdonItemMixin:SetItemID(itemID)
     -- Used for embedded item tooltip rewards
     ItemMixin.SetItemID(self, itemID)
+    self.cachedTeleportUse = nil
+    self.cachedIsRecraftable = nil
+end
+
+function CaerdonItemMixin:SetItemLocation(itemLocation)
+    ItemMixin.SetItemLocation(self, itemLocation)
+    self.cachedTeleportUse = nil
+    self.cachedIsRecraftable = nil
 end
 
 -- local itemID, itemType, itemSubType, itemEquipLoc, icon, itemTypeID, itemSubClassID = C_Item.GetItemInfoInstant(self:GetStaticBackingItem())
@@ -327,6 +347,87 @@ function CaerdonItemMixin:GetHasUse() -- requires item data to be loaded
         local spellName, spellID = C_Item.GetItemSpell(self:GetItemID())
         return spellID ~= nil
     end
+end
+
+local teleportKeywords = {
+    string.lower(L["teleport"]),
+    string.lower(L["portal"]),
+    string.lower(L["waygate"]),
+    string.lower(L["waystone"]),
+    string.lower(L["gateway"])
+}
+
+local function MatchesTeleportKeyword(text)
+    if not text or text == "" then
+        return false
+    end
+
+    local lowerText = string.lower(text)
+    for _, keyword in ipairs(teleportKeywords) do
+        if keyword ~= "" and string.find(lowerText, keyword, 1, true) then
+            return true
+        end
+    end
+
+    return false
+end
+
+function CaerdonItemMixin:HasTeleportUse()
+    if self.cachedTeleportUse ~= nil then
+        return self.cachedTeleportUse
+    end
+
+    self.cachedTeleportUse = false
+    if not self:GetHasUse() or self:IsItemEmpty() then
+        return false
+    end
+
+    local spellName, spellID = C_Item.GetItemSpell(self:GetItemID())
+    if MatchesTeleportKeyword(spellName) then
+        self.cachedTeleportUse = true
+        return true
+    end
+
+    if spellID then
+        local description = C_Spell and C_Spell.GetSpellDescription and C_Spell.GetSpellDescription(spellID)
+        if MatchesTeleportKeyword(description) then
+            self.cachedTeleportUse = true
+        end
+    end
+
+    return self.cachedTeleportUse
+end
+
+function CaerdonItemMixin:IsRecraftable()
+    if self.cachedIsRecraftable ~= nil then
+        return self.cachedIsRecraftable
+    end
+
+    self.cachedIsRecraftable = false
+
+    if not (C_TradeSkillUI and C_TradeSkillUI.GetOriginalCraftRecipeID) then
+        return false
+    end
+
+    EnsureProfessionsFrameLoaded()
+
+    local itemLocation = self:GetItemLocation()
+    if not (itemLocation and itemLocation:IsValid() and C_Item and C_Item.DoesItemExist(itemLocation)) then
+        return false
+    end
+
+    local itemGUID = C_Item.GetItemGUID and C_Item.GetItemGUID(itemLocation)
+    if not itemGUID then
+        return false
+    end
+
+    local recipeID = select(1, C_TradeSkillUI.GetOriginalCraftRecipeID(itemGUID))
+    if recipeID then
+        self.cachedIsRecraftable = true
+        return true
+    end
+
+    return false
 end
 
 -- local itemName, itemLinkInfo, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount,
@@ -492,6 +593,8 @@ function CaerdonItemMixin:GetCaerdonItemType()
                 caerdonType = CaerdonItemType.Recipe
             elseif typeID == Enum.ItemClass.Profession then
                 caerdonType = CaerdonItemType.Profession
+            elseif ITEM_CLASS_HOUSING and typeID == ITEM_CLASS_HOUSING then
+                caerdonType = CaerdonItemType.Housing
             else
                 print("Caerdon: Unknown item type " ..
                     tostring(typeID) .. ", " .. tostring(linkType) .. " (unknown): " .. itemLink)
@@ -822,6 +925,7 @@ function CaerdonItemMixin:IsCollectible()
     return caerdonType == CaerdonItemType.BattlePet or
         caerdonType == CaerdonItemType.CompanionPet or
         caerdonType == CaerdonItemType.Mount or
+        caerdonType == CaerdonItemType.Housing or
         caerdonType == CaerdonItemType.Recipe or
         caerdonType == CaerdonItemType.Toy
 end
@@ -999,9 +1103,12 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
     local caerdonType = self:GetCaerdonItemType()
     local itemData = self:GetItemData()
     local itemLocation = self:GetItemLocation()
+    local isArtifactItem = false
 
     local bindingResult = self:GetBindingStatus(tooltipData)
     local bindingStatus = bindingResult.bindingStatus
+    local playerCanEquipItem = not bindingResult.unusableItem
+    local playerCanEquipItem = not bindingResult.unusableItem
 
     local itemName, itemLinkInfo, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount,
     itemEquipLoc, iconFileDataID, itemSellPrice, itemClassID, itemSubClassID, bindType, expacID, itemSetID,
@@ -1107,9 +1214,39 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
         elseif currencyInfo.otherNeedsItem then
             mogStatus = "other"
         end
+    elseif caerdonType == CaerdonItemType.Housing then
+        local housingInfo = itemData and itemData.GetHousingInfo and itemData:GetHousingInfo()
+        if housingInfo then
+            local isServiceItem = housingInfo.isServiceItem
+            local treatAsUnowned = housingInfo.isUnowned or housingInfo.isPending
+            if treatAsUnowned then
+                if housingInfo.firstAcquisitionBonus and housingInfo.firstAcquisitionBonus > 0 then
+                    mogStatus = "own"
+                elseif isServiceItem then
+                    mogStatus = "own"
+                else
+                    mogStatus = "ownPlus"
+                end
+            else
+                local atCap = housingInfo.maxStack and housingInfo.maxStack > 0 and
+                housingInfo.totalOwned >= housingInfo.maxStack
+                if isServiceItem and atCap then
+                    mogStatus = ""
+                else
+                    mogStatus = "housingOwned"
+                end
+            end
+        end
     elseif caerdonType == CaerdonItemType.Equipment then
+        local sameLevelBehavior = CaerdonWardrobeConfig.Icon.SameLevelBehavior or "none"
         local transmogInfo = itemData:GetTransmogInfo()
         if transmogInfo then
+            if transmogInfo.canEquipForPlayer == nil then
+                transmogInfo.canEquipForPlayer = playerCanEquipItem
+            end
+            if transmogInfo.isArtifactItem then
+                isArtifactItem = true
+            end
             if transmogInfo.isTransmog then
                 if transmogInfo.needsItem then
                     if not transmogInfo.isCompletionistItem then
@@ -1177,11 +1314,47 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
                     bindingStatus = equipmentSets[1]
                 end
             else
+                local redundantForPlayer = transmogInfo and
+                (transmogInfo.uniqueUpgradeBlocked or transmogInfo.betterItemEquipped)
+                local canEquipEqualItem = transmogInfo and (transmogInfo.canEquipForPlayer or transmogInfo.canEquip)
+                local matchesCurrentSpec = transmogInfo and (transmogInfo.matchesLootSpec ~= false)
+                local protectEqualItemLevel = false
+                if sameLevelBehavior ~= "sellable" and transmogInfo and transmogInfo.equalItemLevelEquipped and
+                    canEquipEqualItem and
+                    matchesCurrentSpec and
+                    transmogInfo.hasMetRequirements then
+                    protectEqualItemLevel = true
+                end
+                local equipLocation = self:GetEquipLocation()
+                if equipLocation == "INVTYPE_TABARD" or equipLocation == "INVTYPE_BODY" then
+                    protectEqualItemLevel = false
+                end
+
+                local hasUseEffect = self:GetHasUse()
+                local preserveUtility = equipLocation == "INVTYPE_TABARD" and hasUseEffect
+                local isLegendaryItem = itemRarity == Enum.ItemQuality.Legendary
+                local preserveLegendary = isLegendaryItem and (hasUseEffect or bindingResult.hasEquipEffect)
+                local hasTeleportUse = self:HasTeleportUse()
+                local isCosmeticArmor = itemClassID == Enum.ItemClass.Armor and
+                    itemSubClassID == Enum.ItemArmorSubclass.Cosmetic
+                local preserveCosmeticEquipEffect = isCosmeticArmor and bindingResult.hasEquipEffect
+                local protectRecraftPotential = transmogInfo and transmogInfo.isRecraftable
+                if protectRecraftPotential then
+                    redundantForPlayer = false
+                end
+
                 if mogStatus == "collected" and
                     self:IsSellable() and
-                    not self:GetHasUse() and
-                    not self:GetSetID() and
-                    not bindingResult.hasEquipEffect then
+                    not isArtifactItem and
+                    not preserveLegendary and
+                    not preserveUtility and
+                    not preserveCosmeticEquipEffect and
+                    not hasTeleportUse and
+                    not protectEqualItemLevel and
+                    not protectRecraftPotential and
+                    (redundantForPlayer or (not hasUseEffect and
+                        not self:GetSetID() and
+                        not bindingResult.hasEquipEffect)) then
                     mogStatus = "sellable"
                 end
             end
@@ -1388,6 +1561,8 @@ function CaerdonItemMixin:GetItemData()
             self.caerdonItemData = CaerdonConsumable:CreateFromCaerdonItem(self)
         elseif caerdonType == CaerdonItemType.Currency then
             self.caerdonItemData = CaerdonCurrency:CreateFromCaerdonItem(self)
+        elseif caerdonType == CaerdonItemType.Housing then
+            self.caerdonItemData = CaerdonHousing:CreateFromCaerdonItem(self)
         elseif caerdonType == CaerdonItemType.Equipment then
             self.caerdonItemData = CaerdonEquipment:CreateFromCaerdonItem(self)
         elseif caerdonType == CaerdonItemType.Mount then

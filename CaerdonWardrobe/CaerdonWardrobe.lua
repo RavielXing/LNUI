@@ -4,6 +4,8 @@ local DEBUG_ENABLED = false
 -- local DEBUG_ITEM = 82800
 local ADDON_NAME, NS = ...
 local L = NS.L
+local isHousingSupported = select(4, GetBuildInfo()) >= 110207 and Enum and Enum.ItemClass and
+    Enum.ItemClass.Housing ~= nil
 
 BINDING_HEADER_CAERDON = L["Caerdon Addons"]
 BINDING_NAME_COPYMOUSEOVERLINK = L["Copy Mouseover Link"]
@@ -14,6 +16,70 @@ local availableFeatures = {}
 local registeredFeatures = {}
 
 CaerdonWardrobeMixin = {}
+
+local buttonState = setmetatable({}, { __mode = "k" })
+
+local function GetButtonState(originalButton, create)
+    if not originalButton then
+        return nil
+    end
+
+    local state = buttonState[originalButton]
+    if not state and create then
+        state = {}
+        buttonState[originalButton] = state
+    end
+
+    return state
+end
+
+function CaerdonWardrobeMixin:GetCaerdonButton(originalButton)
+    local state = GetButtonState(originalButton)
+    return state and state.caerdonButton
+end
+
+function CaerdonWardrobeMixin:EnsureCaerdonButton(originalButton)
+    local state = GetButtonState(originalButton, true)
+    if not state.caerdonButton then
+        local frame = CreateFrame("Frame", nil, originalButton)
+        frame.searchOverlay = originalButton.searchOverlay
+        state.caerdonButton = frame
+    end
+
+    return state.caerdonButton
+end
+
+function CaerdonWardrobeMixin:SetButtonLocationKey(originalButton, locationKey)
+    local state = GetButtonState(originalButton, locationKey ~= nil)
+    if state then
+        state.locationKey = locationKey
+    end
+end
+
+function CaerdonWardrobeMixin:GetButtonLocationKey(originalButton)
+    local state = GetButtonState(originalButton)
+    return state and state.locationKey
+end
+
+function CaerdonWardrobeMixin:SetButtonItemID(originalButton, itemID)
+    local state = GetButtonState(originalButton, itemID ~= nil)
+    if state then
+        state.itemID = itemID
+    end
+end
+
+function CaerdonWardrobeMixin:GetButtonItemID(originalButton)
+    local state = GetButtonState(originalButton)
+    return state and state.itemID
+end
+
+function CaerdonWardrobeMixin:ClearButtonState(originalButton)
+    local state = GetButtonState(originalButton)
+    if state then
+        state.locationKey = nil
+        state.itemID = nil
+    end
+end
 
 function CaerdonWardrobeMixin:OnLoad()
     -- AddonCompartmentFrame:RegisterAddon({
@@ -35,6 +101,13 @@ function CaerdonWardrobeMixin:OnLoad()
     self:RegisterEvent "EQUIPMENT_SETS_CHANGED"
     self:RegisterEvent "UPDATE_EXPANSION_LEVEL"
     self:RegisterEvent "VARIABLES_LOADED"
+    if isHousingSupported then
+        self:RegisterEvent "HOUSING_STORAGE_ENTRY_UPDATED"
+        self:RegisterEvent "HOUSING_STORAGE_UPDATED"
+        self:RegisterEvent "HOUSE_DECOR_ADDED_TO_CHEST"
+        self:RegisterEvent "DYE_COLOR_UPDATED"
+        self:RegisterEvent "DYE_COLOR_CATEGORY_UPDATED"
+    end
 
     hooksecurefunc("EquipPendingItem", function(...) self:OnEquipPendingItem(...) end)
 end
@@ -50,6 +123,11 @@ local ICON_SIZE_DIFFERENTIAL = 0.8
 function CaerdonWardrobeMixin:SetStatusIconPosition(icon, button, item, feature, locationInfo, options, mogStatus,
                                                     bindingStatus)
     if not item then return end
+
+    local caerdonButton = self:GetCaerdonButton(button)
+    if not caerdonButton then
+        return
+    end
 
     -- Scaling values if the icon is different than prominent-sized
     local iconWidth, iconHeight = icon:GetSize()
@@ -104,12 +182,12 @@ function CaerdonWardrobeMixin:SetStatusIconPosition(icon, button, item, feature,
     if not options.fixedStatusPosition then
         if background then
             background:ClearAllPoints()
-            background:SetPoint("CENTER", button.caerdonButton, statusPosition, xOffset + xBackgroundOffset,
+            background:SetPoint("CENTER", caerdonButton, statusPosition, xOffset + xBackgroundOffset,
                 yOffset + yBackgroundOffset)
         end
 
         icon:ClearAllPoints()
-        icon:SetPoint("CENTER", button.caerdonButton, statusPosition, xOffset, yOffset)
+        icon:SetPoint("CENTER", caerdonButton, statusPosition, xOffset, yOffset)
     elseif background then
         background:ClearAllPoints()
         background:SetPoint("CENTER", icon)
@@ -134,9 +212,9 @@ function CaerdonWardrobeMixin:AddRotation(group, order, degrees, duration, smoot
 end
 
 function CaerdonWardrobeMixin:SetItemButtonMogStatusFilter(originalButton, isFiltered)
-    local button = originalButton.caerdonButton
-    if button then
-        local mogStatus = button.mogStatus
+    local caerdonButton = self:GetCaerdonButton(originalButton)
+    if caerdonButton then
+        local mogStatus = caerdonButton.mogStatus
         if mogStatus then
             local mogStatusBackground = mogStatus.mogStatusBackground
             if not mogStatus:IsShown() then
@@ -159,12 +237,21 @@ function CaerdonWardrobeMixin:SetItemButtonMogStatusFilter(originalButton, isFil
             end
         end
 
-        local bindsOnText = button.bindsOnText
+        local bindsOnText = caerdonButton.bindsOnText
         if bindsOnText then
             if isFiltered then
                 bindsOnText:SetAlpha(0.3)
             else
                 bindsOnText:SetAlpha(1.0)
+            end
+        end
+
+        local upgradeDeltaText = caerdonButton.upgradeDeltaText
+        if upgradeDeltaText then
+            if isFiltered then
+                upgradeDeltaText:SetAlpha(0.3)
+            else
+                upgradeDeltaText:SetAlpha(1.0)
             end
         end
     end
@@ -175,11 +262,11 @@ function CaerdonWardrobeMixin:SetupCaerdonButton(originalButton, item, feature, 
         return
     end
 
-    local button = originalButton.caerdonButton
+    local button = self:GetCaerdonButton(originalButton)
+    local createdNew = false
     if not button then
-        button = CreateFrame("Frame", nil, originalButton)
-        button.searchOverlay = originalButton.searchOverlay
-        originalButton.caerdonButton = button
+        button = self:EnsureCaerdonButton(originalButton)
+        createdNew = true
     end
 
     if not button.mogStatus then
@@ -224,11 +311,30 @@ function CaerdonWardrobeMixin:SetupCaerdonButton(originalButton, item, feature, 
     if not button.bindsOnText then
         button.bindsOnText = button:CreateFontString(nil, "ARTWORK", "SystemFont_Outline_Small") -- TODO: Note: placing directly on button to enable search fade - need to check on other addons
     end
+
+    if not button.upgradeDeltaText then
+        button.upgradeDeltaText = button:CreateFontString(nil, "ARTWORK", "NumberFontNormalSmall")
+        button.upgradeDeltaText:SetPoint("BOTTOMRIGHT", originalButton, "BOTTOMRIGHT", -2, 2)
+        button.upgradeDeltaText:SetText("")
+        button.upgradeDeltaText:Hide()
+    end
+
+    if not button.housingCountText then
+        button.housingCountText = button:CreateFontString(nil, "ARTWORK", "NumberFontNormalSmall")
+        button.housingCountText:SetText("")
+        button.housingCountText:Hide()
+    end
+
+    return button, createdNew
 end
 
 function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature, locationInfo, options, status,
-                                                  bindingStatus)
-    local button = originalButton.caerdonButton
+                                                  bindingStatus, transmogInfo)
+    local caerdonButton = self:GetCaerdonButton(originalButton)
+    if not caerdonButton then
+        return
+    end
+
     -- Make sure it's sitting in front of the frame it's going to overlay
     local levelCheckFrame = originalButton
     if options and options.relativeFrame then
@@ -238,19 +344,18 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
             levelCheckFrame = options.relativeFrame
         end
     end
-
     if levelCheckFrame then
-        button:SetFrameStrata(levelCheckFrame:GetFrameStrata())
-        button:SetFrameLevel(levelCheckFrame:GetFrameLevel() + 1)
+        caerdonButton:SetFrameStrata(levelCheckFrame:GetFrameStrata())
+        caerdonButton:SetFrameLevel(levelCheckFrame:GetFrameLevel() + 1)
     end
 
-    button:ClearAllPoints()
-    button:SetSize(0, 0)
+    caerdonButton:ClearAllPoints()
+    caerdonButton:SetSize(0, 0)
 
     if options and options.relativeFrame then
-        button:SetAllPoints(options.relativeFrame)
+        caerdonButton:SetAllPoints(options.relativeFrame)
     else
-        button:SetAllPoints(originalButton)
+        caerdonButton:SetAllPoints(originalButton)
     end
 
     -- Had some addons messing with frame level resulting in this getting covered by the parent button.
@@ -260,12 +365,21 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
     -- button:SetFrameLevel(originalButton:GetFrameLevel() + 100)
 
     local iconBackgroundAdjustment = 0
-    local mogStatus = button.mogStatus
+    local mogStatus = caerdonButton.mogStatus
     local mogStatusBackground
     if mogStatus then
         mogStatusBackground = mogStatus.mogStatusBackground
     end
-    local mogAnim = button.mogAnim
+    local mogAnim = caerdonButton.mogAnim
+    local upgradeDeltaText = caerdonButton.upgradeDeltaText
+    if upgradeDeltaText then
+        upgradeDeltaText:SetText("")
+        upgradeDeltaText:Hide()
+    end
+    if caerdonButton.housingCountText then
+        caerdonButton.housingCountText:SetText("")
+        caerdonButton.housingCountText:Hide()
+    end
 
     if not options then
         options = {}
@@ -289,55 +403,113 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
             mogStatus.assignedAlpha = 0
             mogStatus:Hide()
         end
+        if upgradeDeltaText then
+            upgradeDeltaText:Hide()
+        end
+        if caerdonButton.housingCountText then
+            caerdonButton.housingCountText:SetText("")
+            caerdonButton.housingCountText:Hide()
+        end
         return
     end
 
-    -- local mogFlash = button.mogFlash
+    local itemData = item and item.GetItemData and item:GetItemData()
+    local sameLevelBehavior = CaerdonWardrobeConfig.Icon.SameLevelBehavior or "none"
+    local showNeutralSameLevel = sameLevelBehavior == "neutral"
+    local allowMismatchedSpecUpgrades = CaerdonWardrobeConfig.Icon.ShowMismatchedSpecUpgrades == true
+    local equipmentSets = itemData and itemData.GetEquipmentSets and itemData:GetEquipmentSets()
+    local isEquipmentSetItem = equipmentSets and #equipmentSets > 0
+    local showGearSetText = isEquipmentSetItem and bindingStatus and IsGearSetStatus(bindingStatus, item) and
+        CaerdonWardrobeConfig.Binding.ShowGearSets
+    local bindingAnchor = (options and options.overrideBindingPosition) or CaerdonWardrobeConfig.Binding.Position
+    caerdonButton.bindingBottomPadding = 0
+    local deltaAnchorFrame = (options and options.relativeFrame) or originalButton
+
+    -- local mogFlash = caerdonButton.mogFlash
     -- if not mogFlash then
-    -- 	mogFlash = button:CreateTexture(nil, "OVERLAY")
+    -- 	mogFlash = caerdonButton:CreateTexture(nil, "OVERLAY")
     -- 	mogFlash:SetAlpha(0)
     -- 	mogFlash:SetBlendMode("ADD")
     -- 	mogFlash:SetAtlas("bags-glow-flash", true)
     -- 	mogFlash:SetPoint("CENTER")
 
-    -- 	button.mogFlash = mogFlash
+    -- 	caerdonButton.mogFlash = mogFlash
     -- end
+
+    local upgradeDeltaShown = false
+
+    local function ShowUpgradeDeltaText(r, g, b)
+        if not upgradeDeltaText or not transmogInfo or not CaerdonWardrobeConfig.Icon.ShowUpgradeLevelDelta then
+            return
+        end
+
+        local delta = transmogInfo.upgradeItemLevelDelta
+        if not delta or delta <= 0 then
+            return
+        end
+
+        local baseYOffset = 2
+        if caerdonButton then
+            caerdonButton.upgradeDeltaBaseYOffset = baseYOffset
+            caerdonButton.upgradeDeltaAnchor = deltaAnchorFrame
+        end
+        upgradeDeltaText:SetFormattedText("+%d", delta)
+        if r then
+            upgradeDeltaText:SetTextColor(r, g, b)
+        else
+            upgradeDeltaText:SetTextColor(0.2, 1.0, 0.2)
+        end
+        upgradeDeltaText:SetAlpha(1.0)
+        upgradeDeltaText:Show()
+        self:UpdateUpgradeDeltaPosition(originalButton)
+        upgradeDeltaShown = true
+    end
+
+    local function ApplyUpgradeArrowColor(defaultR, defaultG, defaultB)
+        if transmogInfo and transmogInfo.upgradeMatchesSpec == false and allowMismatchedSpecUpgrades then
+            mogStatus:SetVertexColor(1, 0.35, 0.35)
+        elseif transmogInfo and transmogInfo.pawnIdentifiedUpgrade then
+            mogStatus:SetVertexColor(1, 1, 0)
+        else
+            mogStatus:SetVertexColor(defaultR, defaultG, defaultB)
+        end
+    end
 
     local showAnim = false
     if status == "waiting" then
         showAnim = true
 
-        if mogAnim and not button.isWaitingIcon then
+        if mogAnim and not caerdonButton.isWaitingIcon then
             if mogAnim:IsPlaying() then
                 mogAnim:Finish()
             end
 
             mogAnim = nil
-            button.mogAnim = nil
-            button.isWaitingIcon = false
+            caerdonButton.mogAnim = nil
+            caerdonButton.isWaitingIcon = false
         end
 
-        if not mogAnim or not button.isWaitingIcon then
+        if not mogAnim or not caerdonButton.isWaitingIcon then
             mogAnim = mogStatus:CreateAnimationGroup()
 
             self:AddRotation(mogAnim, 1, 360, 0.5, "IN_OUT")
 
             mogAnim:SetLooping("REPEAT")
-            button.mogAnim = mogAnim
-            button.isWaitingIcon = true
+            caerdonButton.mogAnim = mogAnim
+            caerdonButton.isWaitingIcon = true
         end
     else
         if status == "readyToCombine" or status == "own" or status == "ownPlus" or status == "otherSpec" or status == "otherSpecPlus" or status == "refundable" or status == "openable" or status == "locked" or status == "upgradeNonEquipment" or status == "readyToCombine" then
             showAnim = true
 
-            if mogAnim and button.isWaitingIcon then
+            if mogAnim and caerdonButton.isWaitingIcon then
                 if mogAnim:IsPlaying() then
                     mogAnim:Finish()
                 end
 
                 mogAnim = nil
-                button.mogAnim = nil
-                button.isWaitingIcon = false
+                caerdonButton.mogAnim = nil
+                caerdonButton.isWaitingIcon = false
             end
 
             if not mogAnim then
@@ -353,8 +525,8 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
                 end
 
                 mogAnim:SetLooping("REPEAT")
-                button.mogAnim = mogAnim
-                button.isWaitingIcon = false
+                caerdonButton.mogAnim = mogAnim
+                caerdonButton.isWaitingIcon = false
             end
         else
             showAnim = false
@@ -372,7 +544,7 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
     -- 		mogAnim.alpha1:SetFromAlpha(1);
     -- 		mogAnim.alpha1:SetToAlpha(0);
 
-    -- 		button.mogAnim = mogAnim
+    -- 		caerdonButton.mogAnim = mogAnim
     -- 	end
 
     if mogStatusBackground then
@@ -387,6 +559,15 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         displayInfo = feature:GetDisplayInfoInternal(button, item, feature, locationInfo, options, mogStatus,
             bindingStatus)
     end
+    local equipLocation = item and item.GetEquipLocation and item:GetEquipLocation()
+    local isTabard = equipLocation == "INVTYPE_TABARD"
+    local isShirt = equipLocation == "INVTYPE_BODY"
+    local globalUpgradeEnabled = CaerdonWardrobeConfig.Icon.ShowUpgradeIcon ~= false
+    local upgradeSlotAvailable = displayInfo and displayInfo.upgradeIcon.shouldShow and not isEquipmentSetItem and
+        not isTabard
+    local shouldShowUpgradeIcon = globalUpgradeEnabled and upgradeSlotAvailable
+    local canEquipForNeutral = transmogInfo and
+        ((transmogInfo.canEquipForPlayer ~= nil and transmogInfo.canEquipForPlayer) or transmogInfo.canEquip)
 
     local alpha = 1
 
@@ -399,6 +580,9 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
     mogStatus:SetTexture("")
 
     local isProminent = false
+    local caerdonType = item and item.GetCaerdonItemType and item:GetCaerdonItemType()
+    local housingInfo = (caerdonType == CaerdonItemType.Housing and item:GetItemData() and item:GetItemData():GetHousingInfo()) or
+        nil
 
     -- TODO: Possible gear set indicators
     -- MINIMAP / TempleofKotmogu_ball_cyan.PNG
@@ -447,7 +631,7 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         mogStatus:SetTexture("Interface\\Buttons\\JumpUpArrow")
     elseif status == "upgrade" then
         isProminent = false
-        if displayInfo and displayInfo.upgradeIcon.shouldShow then
+        if shouldShowUpgradeIcon then
             iconBackgroundAdjustment = 4
             mogStatusBackground:SetTexCoord((512 - 46 - 31) / 512, (512 - 31) / 512, 5 / 512, (5 + 46) / 512)
             mogStatusBackground:SetTexture("Interface\\HUD\\UIUnitFrameBoss2x")
@@ -455,10 +639,12 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
 
             mogStatus:SetTexCoord(-1 / 32, 33 / 32, -1 / 32, 33 / 32)
             mogStatus:SetTexture("Interface\\Buttons\\JumpUpArrow")
+            ApplyUpgradeArrowColor(0.4, 1, 0.2)
+            ShowUpgradeDeltaText()
         end
     elseif status == "upgradeLowSkill" then
         isProminent = false
-        if displayInfo and displayInfo.upgradeIcon.shouldShow then
+        if shouldShowUpgradeIcon then
             iconBackgroundAdjustment = 4
             mogStatusBackground:SetTexCoord((512 - 46 - 31) / 512, (512 - 31) / 512, 5 / 512, (5 + 46) / 512)
             mogStatusBackground:SetTexture("Interface\\HUD\\UIUnitFrameBoss2x")
@@ -466,7 +652,8 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
 
             mogStatus:SetTexCoord(-1 / 32, 33 / 32, -1 / 32, 33 / 32)
             mogStatus:SetTexture("Interface\\Buttons\\JumpUpArrow")
-            mogStatus:SetVertexColor(0.4, 1, 0)
+            ApplyUpgradeArrowColor(0.4, 1, 0.2)
+            ShowUpgradeDeltaText(0.9, 0.82, 0.1)
         end
     elseif status == "locked" then
         isProminent = true
@@ -534,6 +721,39 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
             -- 	mogStatus:SetVertexColor(0.4, 1, 0)
             -- end
         end
+    elseif status == "housingOwned" then
+        isProminent = true
+        iconBackgroundAdjustment = 2
+
+        local housingIconSet = false
+        if housingInfo then
+            if housingInfo.iconAtlas and mogStatus.SetAtlas then
+                mogStatus:SetAtlas(housingInfo.iconAtlas, false)
+                mogStatus:SetTexCoord(0, 1, 0, 1)
+                housingIconSet = true
+            elseif housingInfo.iconTexture then
+                mogStatus:SetTexture(housingInfo.iconTexture)
+                housingIconSet = true
+            end
+        end
+
+        if not housingIconSet then
+            mogStatus:SetTexCoord(16 / 64, 48 / 64, 16 / 64, 48 / 64)
+            mogStatus:SetTexture("Interface\\Store\\category-icon-featured")
+        end
+
+        local countWidget = caerdonButton.housingCountText
+        if countWidget and housingInfo then
+            -- Always show total owned for housing, even if showQuantity is false.
+            if housingInfo.totalOwned and housingInfo.totalOwned > 0 then
+                countWidget:ClearAllPoints()
+                countWidget:SetPoint("BOTTOMRIGHT", mogStatus, "BOTTOMRIGHT", -1, 1)
+                countWidget:SetText(housingInfo.totalOwned)
+                countWidget:SetTextColor(1, 1, 1, 1)
+                countWidget:Show()
+                options.hasCount = options.hasCount or true
+            end
+        end
     elseif status == "own" or status == "ownPlus" then
         isProminent = true
         if displayInfo and displayInfo.ownIcon.shouldShow then
@@ -579,7 +799,31 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         mogStatus:SetTexCoord(-1 / 32, 33 / 32, -1 / 32, 33 / 32)
         mogStatus:SetTexture("Interface\\MINIMAP\\MapQuestHub_Icon32")
     elseif status == "collected" then
-        if IsGearSetStatus(bindingStatus, item) and CaerdonWardrobeConfig.Binding.ShowGearSetsAsIcon then
+        local matchesCurrentSpec = transmogInfo and (transmogInfo.matchesLootSpec ~= false)
+        if shouldShowUpgradeIcon and transmogInfo and transmogInfo.upgradeMatchesSpec == false and
+            not allowMismatchedSpecUpgrades then
+            shouldShowUpgradeIcon = false
+        end
+        local showEqualLevel = transmogInfo and
+            showNeutralSameLevel and
+            transmogInfo.equalItemLevelEquipped and
+            canEquipForNeutral and
+            matchesCurrentSpec and
+            transmogInfo.hasMetRequirements and
+            not transmogInfo.isUpgrade and
+            upgradeSlotAvailable and
+            not isShirt
+
+        if showEqualLevel and not isEquipmentSetItem then
+            iconBackgroundAdjustment = 6
+            mogStatusBackground:SetTexCoord((512 - 46 - 31) / 512, (512 - 31) / 512, 5 / 512, (5 + 46) / 512)
+            mogStatusBackground:SetTexture("Interface\\HUD\\UIUnitFrameBoss2x")
+            mogStatusBackground:SetVertexColor(0.85, 0.85, 0.85)
+
+            mogStatus:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            mogStatus:SetTexture("Interface\\PaperDollInfoFrame\\StatSortArrows")
+            mogStatus:SetVertexColor(1, 0.95, 0.75)
+        elseif IsGearSetStatus(bindingStatus, item) and CaerdonWardrobeConfig.Binding.ShowGearSetsAsIcon then
             mogStatus:SetTexCoord(16 / 64, 48 / 64, 16 / 64, 48 / 64)
             mogStatus:SetTexture("Interface\\Store\\category-icon-clothes")
         end
@@ -596,6 +840,10 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         -- elseif IsGearSetStatus(bindingStatus, item) and CaerdonWardrobeConfig.Binding.ShowGearSetsAsIcon then
         -- 	mogStatus:SetTexCoord(16/64, 48/64, 16/64, 48/64)
         -- 	mogStatus:SetTexture("Interface\\Store\\category-icon-clothes")
+    end
+
+    if not upgradeDeltaShown and transmogInfo and transmogInfo.upgradeItemLevelDelta and transmogInfo.upgradeItemLevelDelta > 0 then
+        ShowUpgradeDeltaText()
     end
 
     local iconSize = ICON_PROMINENT_SIZE
@@ -620,7 +868,7 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
     mogStatus.assignedAlpha = alpha
 
     C_Timer.After(0, function()
-        if (button.searchOverlay and button.searchOverlay:IsShown()) then
+        if (caerdonButton.searchOverlay and caerdonButton.searchOverlay:IsShown()) then
             mogStatusBackground:SetAlpha(0.3)
             mogStatus:SetAlpha(0.3)
         end
@@ -649,9 +897,30 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
     end
 end
 
+function CaerdonWardrobeMixin:UpdateUpgradeDeltaPosition(originalButton)
+    if not originalButton then return end
+    local caerdonButton = self:GetCaerdonButton(originalButton)
+    if not caerdonButton then return end
+
+    local deltaText = caerdonButton.upgradeDeltaText
+    if not (deltaText and deltaText:IsShown()) then
+        return
+    end
+
+    local anchorFrame = caerdonButton.upgradeDeltaAnchor or originalButton
+    if not anchorFrame then
+        anchorFrame = originalButton
+    end
+    local baseYOffset = caerdonButton.upgradeDeltaBaseYOffset or 0
+    local padding = caerdonButton.bindingBottomPadding or 0
+
+    deltaText:ClearAllPoints()
+    deltaText:SetPoint("BOTTOMRIGHT", anchorFrame, "BOTTOMRIGHT", -2, baseYOffset + padding)
+end
+
 function CaerdonWardrobeMixin:SetItemButtonBindType(button, item, feature, locationInfo, options, mogStatus,
                                                     bindingStatus)
-    local caerdonButton = button.caerdonButton
+    local caerdonButton = self:GetCaerdonButton(button)
 
     local bindsOnText = caerdonButton and caerdonButton.bindsOnText
     if bindsOnText then
@@ -705,6 +974,10 @@ function CaerdonWardrobeMixin:SetItemButtonBindType(button, item, feature, locat
     end
 
     bindsOnText:SetText(bindingText)
+    bindsOnText:SetJustifyV("BOTTOM")
+    if caerdonButton then
+        caerdonButton.bindingBottomPadding = 0
+    end
 
     -- Measure text and resize accordingly
     bindsOnText:ClearAllPoints()
@@ -716,7 +989,8 @@ function CaerdonWardrobeMixin:SetItemButtonBindType(button, item, feature, locat
     if newWidth > button:GetWidth() then
         newWidth = button:GetWidth()
     end
-    local newHeight = bindsOnText:GetHeight()
+    local _, fontHeight = bindsOnText:GetFont()
+    local newHeight = fontHeight or bindsOnText:GetStringHeight() or bindsOnText:GetHeight()
 
     bindsOnText:ClearAllPoints()
     bindsOnText:SetSize(newWidth, newHeight)
@@ -736,8 +1010,18 @@ function CaerdonWardrobeMixin:SetItemButtonBindType(button, item, feature, locat
     local hasCount = (button.count and button.count > 1) or options.hasCount
 
     if string.find(bindingPosition, "BOTTOM") then
+        bindsOnText:SetJustifyV("BOTTOM")
+    elseif string.find(bindingPosition, "TOP") then
+        bindsOnText:SetJustifyV("TOP")
+    else
+        bindsOnText:SetJustifyV("MIDDLE")
+    end
+
+    if string.find(bindingPosition, "BOTTOM") then
         if hasCount then
             yOffset = options.itemCountOffset or 15
+        else
+            yOffset = yOffset - 2
         end
     end
 
@@ -750,13 +1034,26 @@ function CaerdonWardrobeMixin:SetItemButtonBindType(button, item, feature, locat
     end
 
     if options and options.relativeFrame then
-        bindsOnText:SetAllPoints(options.relativeFrame, xOffset, yOffset)
+        bindsOnText:SetPoint(bindingPosition, options.relativeFrame, bindingPosition, xOffset, yOffset)
     else
         bindsOnText:SetPoint(bindingPosition, xOffset, yOffset)
     end
 
     if (options.bindingScale) then
         bindsOnText:SetScale(options.bindingScale)
+    end
+
+    if caerdonButton then
+        local hasBindingText = bindingText ~= nil and bindingText ~= ""
+        if hasBindingText and bindingPosition and string.find(bindingPosition, "BOTTOM") then
+            local _, fontHeight = bindsOnText:GetFont()
+            local scale = bindsOnText:GetScale() or 1
+            local bindingHeight = (fontHeight or bindsOnText:GetHeight() or 0) * scale
+            caerdonButton.bindingBottomPadding = bindingHeight + 2
+        else
+            caerdonButton.bindingBottomPadding = 0
+        end
+        self:UpdateUpgradeDeltaPosition(button)
     end
 end
 
@@ -778,14 +1075,17 @@ function CaerdonWardrobeMixin:ProcessItem(button, item, feature, locationInfo, o
         return
     end
 
+    local transmogInfo
+
     if caerdonType == CaerdonItemType.Equipment then
-        local transmogInfo = itemData:GetTransmogInfo()
+        transmogInfo = itemData:GetTransmogInfo()
         if transmogInfo then
             if transmogInfo.isTransmog then
                 -- TODO: Exceptions need to be broken out
                 -- TODO: Instead maybe: mogStatus = feature:UpdateMogStatus(mogStatus)
-                if feature:GetName() == "EncounterJournal" or feature:GetName() == "Merchant" or feature:GetName() == "CustomerOrders" then
-                    if transmogInfo.needsItem and not feature:GetName() == "Merchant" then
+                local featureName = feature and feature:GetName()
+                if featureName == "EncounterJournal" or featureName == "Merchant" or featureName == "CustomerOrders" then
+                    if transmogInfo.needsItem and featureName ~= "Merchant" then
                         if not transmogInfo.matchesLootSpec then
                             if mogStatus == "own" or mogStatus == "lowSkill" then
                                 mogStatus = "otherSpecPlus"
@@ -796,7 +1096,27 @@ function CaerdonWardrobeMixin:ProcessItem(button, item, feature, locationInfo, o
                             end
                         end
                     elseif transmogInfo.otherNeedsItem then
-                        if bindingResult and bindingResult.isBindOnPickup then
+                        local playerCanCollectSource = transmogInfo.playerCanCollectSource
+                        local isBindOnPickup = bindingResult and bindingResult.isBindOnPickup
+                        local playerCollectRestricted = playerCanCollectSource == false
+                        local shouldShowNoLoot
+
+                        if featureName == "EncounterJournal" then
+                            -- Encounter Journal entries should flag as no-loot when the source is
+                            -- class/faction locked or when the drop itself is BoP (old behavior).
+                            shouldShowNoLoot = playerCollectRestricted or isBindOnPickup
+                        elseif featureName == "Merchant" then
+                            -- Merchant ensembles often surface as consumables, so fall back to the
+                            -- pre-commit behavior of only suppressing icons when the item is BoP.
+                            shouldShowNoLoot = isBindOnPickup
+                        else
+                            -- Customer Orders (and any other features that land here) still benefit
+                            -- from the new player-can-collect signal so completionists can see when
+                            -- the recipe truly cannot be learned.
+                            shouldShowNoLoot = playerCollectRestricted
+                        end
+
+                        if shouldShowNoLoot then
                             if not transmogInfo.isCompletionistItem then
                                 mogStatus = "otherNoLoot"
                             else
@@ -810,7 +1130,7 @@ function CaerdonWardrobeMixin:ProcessItem(button, item, feature, locationInfo, o
     end
 
     if button then
-        self:SetItemButtonStatus(button, item, feature, locationInfo, options, mogStatus, bindingStatus)
+        self:SetItemButtonStatus(button, item, feature, locationInfo, options, mogStatus, bindingStatus, transmogInfo)
         self:SetItemButtonMogStatusFilter(button, options.isFiltered)
         self:SetItemButtonBindType(button, item, feature, locationInfo, options, mogStatus, bindingStatus)
     end
@@ -835,7 +1155,8 @@ function CaerdonWardrobeMixin:GetFeature(name)
 end
 
 function CaerdonWardrobeMixin:ClearButton(button)
-    if button.caerdonButton then
+    local caerdonButton = self:GetCaerdonButton(button)
+    if caerdonButton then
         if self.waitingToProcess then
             for locationKey, processInfo in pairs(self.waitingToProcess) do
                 if processInfo.button == button then
@@ -889,7 +1210,7 @@ function CaerdonWardrobeMixin:CancelPending(feature)
 end
 
 function CaerdonWardrobeMixin:UpdateButton(button, item, feature, locationInfo, options)
-    self:SetupCaerdonButton(button, item, feature, locationInfo, options)
+    local _, createdNew = self:SetupCaerdonButton(button, item, feature, locationInfo, options)
 
     if item == nil then
         self:ClearButton(button)
@@ -899,8 +1220,8 @@ function CaerdonWardrobeMixin:UpdateButton(button, item, feature, locationInfo, 
         return
     end
 
-    if not button.caerdonButton then
-        self:SetItemButtonStatus(button, item, feature, locationInfo, options, "waiting", nil)
+    if createdNew then
+        self:SetItemButtonStatus(button, item, feature, locationInfo, options, "waiting", nil, nil)
     end
 
     local locationKey = locationInfo.locationKey
@@ -913,12 +1234,12 @@ function CaerdonWardrobeMixin:UpdateButton(button, item, feature, locationInfo, 
 
     if locationKey then -- opt-in to coroutine-based update
         locationKey = format("%s-%s", feature:GetName(), locationKey)
-        button.caerdonKey = locationKey
+        self:SetButtonLocationKey(button, locationKey)
 
         if not item:IsItemEmpty() then
             local itemID = item:GetItemID()
-            if not button.caerdonItemID or button.caerdonItemID ~= itemID then
-                button.caerdonItemID = itemID
+            if self:GetButtonItemID(button) ~= itemID then
+                self:SetButtonItemID(button, itemID)
                 self:ClearButton(button)
             end
         end
@@ -942,7 +1263,7 @@ function CaerdonWardrobeMixin:ProcessItem_Coroutine()
             local itemCount = 0
             for locationKey, processInfo in pairs(self.waitingToProcess) do
                 -- Don't process item if the key is different than expected
-                if processInfo.button.caerdonKey == locationKey then
+                if self:GetButtonLocationKey(processInfo.button) == locationKey then
                     itemCount = itemCount + 1
                     self.processQueue[locationKey] = processInfo
                 end
@@ -960,14 +1281,14 @@ function CaerdonWardrobeMixin:ProcessItem_Coroutine()
                 local locationInfo = processInfo.locationInfo
                 local options = processInfo.options
 
-                if feature:IsSameItem(button, item, locationInfo) and button.caerdonKey == locationKey then
+                if feature:IsSameItem(button, item, locationInfo) and self:GetButtonLocationKey(button) == locationKey then
                     if item:IsItemEmpty() then -- BattlePet or something else - assuming item is ready.
                         self:ProcessItem(button, item, feature, locationInfo, options)
                         itemsProcessedThisFrame = itemsProcessedThisFrame + 1
                     else
                         -- Check if item is already cached to process immediately
                         if item:IsItemDataCached() then
-                            if button.caerdonKey == locationKey then
+                            if self:GetButtonLocationKey(button) == locationKey then
                                 self:ProcessItem(button, item, feature, locationInfo, options)
                                 itemsProcessedThisFrame = itemsProcessedThisFrame + 1
                             else
@@ -1066,6 +1387,9 @@ function CaerdonWardrobeMixin:OnUpdate(elapsed)
 end
 
 function CaerdonWardrobeMixin:PLAYER_ENTERING_WORLD()
+    if isHousingSupported then
+        self:WarmHousingData()
+    end
 end
 
 function CaerdonWardrobeMixin:PLAYER_LOGOUT()
@@ -1126,4 +1450,72 @@ end
 function CaerdonWardrobeMixin:UPDATE_EXPANSION_LEVEL()
     -- Can change while logged in!
     self:RefreshItems()
+end
+
+function CaerdonWardrobeMixin:WarmHousingData()
+    if self.hasWarmedHousing or not isHousingSupported then
+        return
+    end
+
+    -- Load lightweight housing event handler to ensure housing events are wired even outside the housing UI.
+    if C_AddOns and C_AddOns.LoadAddOn then
+        pcall(C_AddOns.LoadAddOn, "Blizzard_HousingEventHandler")
+    elseif LoadAddOn then
+        pcall(LoadAddOn, "Blizzard_HousingEventHandler")
+    end
+
+    if C_HousingCatalog then
+        -- Trigger backend to populate storage/market info.
+        if C_HousingCatalog.RequestHousingMarketInfoRefresh then
+            pcall(C_HousingCatalog.RequestHousingMarketInfoRefresh)
+        end
+        if C_HousingCatalog.GetDecorTotalOwnedCount then
+            pcall(C_HousingCatalog.GetDecorTotalOwnedCount)
+        end
+        if C_HousingCatalog.SearchCatalogCategories then
+            pcall(C_HousingCatalog.SearchCatalogCategories,
+                { withOwnedEntriesOnly = true, includeFeaturedCategory = false })
+        end
+        if C_HousingCatalog.SearchCatalogSubcategories then
+            pcall(C_HousingCatalog.SearchCatalogSubcategories,
+                { withOwnedEntriesOnly = true, includeFeaturedCategory = false })
+        end
+    end
+
+    self.hasWarmedHousing = true
+end
+
+function CaerdonWardrobeMixin:HOUSING_STORAGE_ENTRY_UPDATED()
+    if isHousingSupported then
+        self:RefreshItems()
+        C_Timer.After(0.5, function() self:RefreshItems() end)
+    end
+end
+
+function CaerdonWardrobeMixin:HOUSING_STORAGE_UPDATED()
+    if isHousingSupported then
+        self:RefreshItems()
+        C_Timer.After(0.5, function() self:RefreshItems() end)
+    end
+end
+
+function CaerdonWardrobeMixin:HOUSE_DECOR_ADDED_TO_CHEST()
+    if isHousingSupported then
+        self:RefreshItems()
+        C_Timer.After(0.5, function() self:RefreshItems() end)
+    end
+end
+
+function CaerdonWardrobeMixin:DYE_COLOR_UPDATED()
+    if isHousingSupported then
+        self:RefreshItems()
+        C_Timer.After(0.5, function() self:RefreshItems() end)
+    end
+end
+
+function CaerdonWardrobeMixin:DYE_COLOR_CATEGORY_UPDATED()
+    if isHousingSupported then
+        self:RefreshItems()
+        C_Timer.After(0.5, function() self:RefreshItems() end)
+    end
 end

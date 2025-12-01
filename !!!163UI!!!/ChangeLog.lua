@@ -8,6 +8,17 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年12月1日更新内容][395版]：|r
+1.坐骑收集增强(MountsJournal)升级到11.2.21
+2.全职业天赋汇总(MurlokExport)升级到20251130.012855
+3.按钮美化(Masque)升级到11.2.6
+4.地图全笔记(HandyNotes_MapNotes)升级到3.1.8
+5.库文件(!!!Libs)升级到20251128
+6.幻化装备提示(CaerdonWardrobe)升级到4.5.0
+7.直观客人订单列表(PatronOffers)升级到1.5a
+8.WA(WeakAuras)升级到5.20.7
+9.装备比较评分(Pawn)升级到2.12.1
+
 |cff19CCF9[2025年11月24日更新内容][394版]：|r
 1.库文件(!!!Libs)升级到20251121
 2.团队报警(DBM-Core)升级到12.0.6

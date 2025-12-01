@@ -1,9 +1,10 @@
 local ADDON_NAME, ns = ...
 
-ns.CurrentAddonVersion = "3.1.7"
-ns.PreviousAddonVersion_1 = "3.1.6"
+ns.CurrentAddonVersion = "3.1.8"
+ns.PreviousAddonVersion_1 = "3.1.7"
 
 ns.LOCALE_CHANGELOGS = {
+  { version = "3.1.8", table = ns.LOCALE_CHANGELOG_3_1_8 },
   { version = "3.1.7", table = ns.LOCALE_CHANGELOG_3_1_7 },
   { version = "3.1.6", table = ns.LOCALE_CHANGELOG_3_1_6 },
   { version = "3.1.5", table = ns.LOCALE_CHANGELOG_3_1_5 },
@@ -56,6 +57,184 @@ ns.LOCALE_CHANGELOG_3_1_ = { -- empty backup file
 
   koKR = [[
 
+]],
+}
+
+ns.LOCALE_CHANGELOG_3_1_8 = { 
+  deDE = [[
+  Hey, ich grüße dich.
+
+    Da jetzt die Weihnachtszeit bevorsteht, 
+    
+    wünsche ich euch allen eine ruhige und erholsame Zeit sowie viel Gesundheit.
+
+    Für alle, die nichts mit Weihnachten zu tun haben oder haben möchten, 
+    
+    wünsche ich natürlich ebenfalls eine erholsame Zeit und viel Gesundheit.
+
+    Vielen Dank für euren Support.
+
+            Liebe Grüße Barny
+]],
+
+  enUS = [[
+  Hey, I greet you.
+
+    As the Christmas season approaches,
+    
+    I wish you all a peaceful and relaxing time, as well as good health.
+
+    For everyone who does not celebrate Christmas or prefers not to,
+    
+    I also wish you a restful time and good health.
+
+    Thank you very much for your support.
+
+            Kind regards, Barny
+]],
+
+  frFR = [[
+  Hey, je te salue.
+
+    À l’approche de la période de Noël,
+    
+    je vous souhaite à tous une période paisible et reposante, ainsi qu’une bonne santé.
+
+    Pour tous ceux qui ne célèbrent pas Noël ou préfèrent ne pas le faire,
+    
+    je souhaite également une période reposante et beaucoup de santé.
+
+    Merci beaucoup pour votre soutien.
+
+            Amitiés, Barny
+]],
+
+  itIT = [[
+  Ehi, ti saluto.
+
+    Con l’arrivo del periodo natalizio,
+    
+    auguro a tutti voi un momento tranquillo e rilassante, insieme a tanta salute.
+
+    A tutti coloro che non festeggiano il Natale o preferiscono non farlo,
+    
+    auguro comunque un periodo sereno e buona salute.
+
+    Grazie mille per il vostro supporto.
+
+            Un caro saluto, Barny
+]],
+
+  esES = [[
+  Hola, te saludo.
+
+    Con la llegada de la época navideña,
+    
+    os deseo a todos un tiempo tranquilo y relajante, así como mucha salud.
+
+    Para quienes no celebran la Navidad o prefieren no hacerlo,
+    
+    también les deseo un tiempo de descanso y buena salud.
+
+    Muchas gracias por vuestro apoyo.
+
+            Saludos, Barny
+]],
+
+  esMX = [[
+  Hola, te saludo.
+
+    Con la llegada de la temporada navideña,
+    
+    les deseo a todos un tiempo tranquilo y relajante, además de mucha salud.
+
+    Para quienes no celebran la Navidad o prefieren no hacerlo,
+    
+    también les deseo un tiempo de descanso y buena salud.
+
+    Muchas gracias por su apoyo.
+
+            Saludos, Barny
+]],
+
+  ptBR = [[
+  Olá, saudações.
+
+    Com a chegada da época de Natal,
+    
+    desejo a todos um período tranquilo e relaxante, além de muita saúde.
+
+    Para todos que não comemoram o Natal ou preferem não fazê-lo,
+    
+    também desejo um tempo de descanso e boa saúde.
+
+    Muito obrigado pelo apoio de vocês.
+
+            Abraços, Barny
+]],
+
+  ruRU = [[
+  Привет, рад тебя приветствовать.
+
+    В преддверии рождественского сезона
+    
+    желаю всем спокойного и приятного отдыха, а также крепкого здоровья.
+
+    Тем, кто не празднует Рождество или предпочитает не отмечать его,
+    
+    также желаю приятного отдыха и здоровья.
+
+    Большое спасибо за вашу поддержку.
+
+            С наилучшими пожеланиями, Барни
+]],
+
+  zhCN = [[
+  嗨，你好。
+
+    随着圣诞季节的到来，
+    
+    祝大家度过一个宁静放松的时光，并拥有健康的身体。
+
+    对于不庆祝圣诞节或不想参与圣诞节的人，
+    
+    我同样祝愿你们度过一段轻松的时光，并保持健康。
+
+    非常感谢你们的支持。
+
+            此致，Barny
+]],
+
+  zhTW = [[
+  嗨，你好。
+
+    隨著聖誕節即將到來，
+    
+    祝大家度過一段平靜又放鬆的時光，並保持健康。
+
+    對於不過聖誕節或不想慶祝的人，
+    
+    我同樣祝你們有個愉快且健康的時光。
+
+    非常感謝你們的支持。
+
+            祝福，Barny
+]],
+
+  koKR = [[
+  안녕하세요, 반갑습니다.
+
+    크리스마스 시즌이 다가오면서,
+    
+    여러분 모두에게 평온하고 편안한 시간, 그리고 건강을 기원합니다.
+
+    크리스마스를 기념하지 않거나 원하지 않는 분들께도
+    
+    편안한 시간과 건강을 함께 기원합니다.
+
+    여러분의 지원에 진심으로 감사드립니다.
+
+            감사합니다, Barny
 ]],
 }
 

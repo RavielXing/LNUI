@@ -9,7 +9,7 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Author: The WeakAuras Team
-## Version: 5.20.6
+## Version: 5.20.7
 ## Notes: Options for WeakAuras
 ## Notes-esES: Opciones para WeakAuras
 ## Notes-esMX: Opciones para WeakAuras
