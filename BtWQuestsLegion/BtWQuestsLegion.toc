@@ -1,12 +1,14 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][地图]|r BtWQuests: Legion
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 军团再临
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 軍團再臨
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## DefaultState: Disabled
-## Version: v30.17
+## Version: v30.18
 ## Notes: Legion quest data for BtWQuests
 ## Author: Breen
 ## LoadOnDemand: 1
@@ -20,8 +22,7 @@
 ## X-Curse-Project-ID: 297374
 ## X-WoWI-ID: 24770
 ## X-Wago-ID: BO67n0N3
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
+
 Defines.lua
 
 Localization.lua

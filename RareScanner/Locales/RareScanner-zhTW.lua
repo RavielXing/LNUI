@@ -457,9 +457,14 @@ AL["CONTAINER_269939"] = "燃燒軍團貯藏箱"
 AL["CONTAINER_271554"] = "難以發現的蟲舌魔寶箱"
 AL["CONTAINER_272633"] = "詛咒寶箱"
 AL["CONTAINER_276224"] = "不義之財寶箱"
+AL["CONTAINER_276226"] = "沾染虛無的寶箱"
 AL["CONTAINER_276229"] = "破碎的家中寶箱"
 AL["CONTAINER_276230"] = "末日尋者的寶藏"
+AL["CONTAINER_276489"] = "軍團高塔寶箱"
 AL["CONTAINER_276735"] = "天選者祭品"
+AL["CONTAINER_277204"] = "被遺忘的燃燒軍團補給品"
+AL["CONTAINER_277205"] = "古老燃燒軍團戰爭寶箱"
+AL["CONTAINER_277206"] = "魔縛寶箱"
 AL["CONTAINER_277207"] = "燃燒軍團囤積的財寶"
 AL["CONTAINER_277208"] = "古舊的魔化箱"
 AL["CONTAINER_277342"] = "奧加利物資"
@@ -1744,7 +1749,7 @@ AL["ZONE_318"] = "%s（不死區）"
 AL["ZONE_943"] = "%s（戰爭前線）"
 AL["ZONES_FILTER"] = "過濾區域"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "輸入區域名稱來過濾下方的清單"
-	
+
 	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
 		[9999] = "職業大廳"; --Class Halls

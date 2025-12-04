@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][管理]|r Teleport Menu
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 传送菜单
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 傳送菜單
@@ -10,16 +10,8 @@
 ## Notes: Hearthstone and teleport buttons attached to the game menu.
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
 ## Notes-ruRU: Аддон, который добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
-## Category-deDE: Benutzerinterface
-## Category-esES: Interfaz de usuario
-## Category-esMX: Interfaz de usuario
-## Category-frFR: Interface utilisateur
-## Category-itIT: Interfaccia utente
-## Category-koKR: 사용자 인터페이스
-## Category-ptBR: Interface do usuário
-## Category-ruRU: Интерфейс пользователя
 ## Author: Justwait
-## Version: v11.3
+## Version: v11.4
 ## SavedVariables: TeleportMenuDB
 ## X-Curse-Project-ID: 1087836
 

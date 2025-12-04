@@ -14,6 +14,9 @@ DuowanChat.cbuttons = {};
 DuowanChat.lines = {};
 local raidRosters = {}; DuowanChat.raidRosters = raidRosters --保存小队ID
 
+local ChatFrame_RemoveChannel = ChatFrame_RemoveChannel or ChatFrameMixin.RemoveChannel
+local ChatFrame_AddChannel = ChatFrame_AddChannel or ChatFrameMixin.AddChannel
+
 local SCCN_Chan_Replace= {
     [L["Guild"]]=L["GuildShort"],
     [L["Raid"]]=L["RaidShort"], 
@@ -494,20 +497,48 @@ end
 
 function DuowanChat:PLAYER_ENTERING_WORLD(...)
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-    hooksecurefunc("ChatFrame_AddChannel", function(chatframe, name)
-        if name==L["BigFootChannel"] then
-            --print("ChatFrame_AddChannel", chatframe:GetID(), name)
-            db.worldChannels = db.worldChannels or {}
-            db.worldChannels[_G[chatframe:GetName().."Tab"]:GetText()] = 1
+    -- 11.2.7 fix
+    if ChatFrameMixin then
+        for i = 1, (Constants.ChatFrameConstants.MaxChatWindows or 10) do
+            local chatFrame = _G["ChatFrame" .. i]
+            if chatFrame then
+                -- 使用 hooksecurefunc 钩子方法而不是 HookScript
+                if chatFrame.AddChannel then
+                    hooksecurefunc(chatFrame, "AddChannel", function(self, name)
+                        if name==L["BigFootChannel"] then
+                            --print("ChatFrame_AddChannel", self:GetID(), name)
+                            db.worldChannels = db.worldChannels or {}
+                            db.worldChannels[_G[self:GetName().."Tab"]:GetText()] = 1
+                        end
+                    end)
+                end
+                if chatFrame.RemoveChannel then
+                    hooksecurefunc(chatFrame, "RemoveChannel", function(self, name)
+                        if name==L["BigFootChannel"] then
+                            --print("ChatFrame_RemoveChannel", self:GetID(), name)
+                            db.worldChannels = db.worldChannels or {}
+                            db.worldChannels[_G[self:GetName().."Tab"]:GetText()] = nil
+                        end
+                    end)
+                end
+            end
         end
-    end)
-    hooksecurefunc("ChatFrame_RemoveChannel", function(chatframe, name)
-        if name==L["BigFootChannel"] then
-            --print("ChatFrame_RemoveChannel", chatframe:GetID(), name)
-            db.worldChannels = db.worldChannels or {}
-            db.worldChannels[_G[chatframe:GetName().."Tab"]:GetText()] = nil
-        end
-    end)
+    else
+        hooksecurefunc("ChatFrame_AddChannel", function(chatframe, name)
+            if name==L["BigFootChannel"] then
+                --print("ChatFrame_AddChannel", chatframe:GetID(), name)
+                db.worldChannels = db.worldChannels or {}
+                db.worldChannels[_G[chatframe:GetName().."Tab"]:GetText()] = 1
+            end
+        end)
+        hooksecurefunc("ChatFrame_RemoveChannel", function(chatframe, name)
+            if name==L["BigFootChannel"] then
+                --print("ChatFrame_RemoveChannel", chatframe:GetID(), name)
+                db.worldChannels = db.worldChannels or {}
+                db.worldChannels[_G[chatframe:GetName().."Tab"]:GetText()] = nil
+            end
+        end)
+    end
 
     if U1GetCfgValue and IsAddOnLoaded("163ui_chat") and not U1GetCfgValue("163ui_chat/worldchannel") then
         self:SetBFChannelMuted(true)

@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][地图]|r BtWQuests: Dragonflight
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 巨龙时代任务
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 巨龍時代任務
@@ -6,7 +6,9 @@
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
 ## DefaultState: Disabled
-## Version: v12.9
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
+## Version: v12.10
 ## Notes: Dragonflight quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsDragonflightPrologue
@@ -20,8 +22,7 @@
 ## X-Curse-Project-ID: 652343
 ## X-WoWI-ID: 26399
 ## X-Wago-ID: Xb6XkoNp
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
+
 Defines.lua
 
 Localization.lua

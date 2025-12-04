@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r Details!: Advanced Death Logs (plugin)
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计-进阶死亡纪录
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計-進階死亡紀錄

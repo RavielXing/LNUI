@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Interface-Retail: 110105
 ## Interface-Classic: 11507
 ## Interface-BCC: 20504

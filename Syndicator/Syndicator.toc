@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][物品]|r Syndicator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 背包物品同步
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包物品同步
@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs, Baganator
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 249
+## Version: 251
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 

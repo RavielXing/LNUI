@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-Legion
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (军团再临)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (軍團再臨)
@@ -32,7 +32,7 @@
 ## X-DBM-Mod-MinExpansion: 6
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
-## Version: r220
+## Version: r221
 
 localization.en.lua
 localization.cn.lua

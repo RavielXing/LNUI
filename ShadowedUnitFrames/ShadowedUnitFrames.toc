@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][界面]|r ShadowedUnitFrames
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強
@@ -10,20 +10,13 @@
 ## Category-zhTW: 界面
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
-## Version: v4.4.13
+## Version: v4.4.14
 ## SavedVariables: ShadowedUFDB
 ## X-Website: https://www.wowace.com/addons/shadowed-unit-frames/
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, LibDualSpec-1.0, LibSpellRange-1.0, UTF8, Clique
 ## X-Curse-Project-ID: 19268
 ## X-WoWI-ID: 13494
-## Category-deDE: Einheitenfenster
-## Category-esES: Marcos de unidades
-## Category-esMX: Marcos de unidades
-## Category-frFR: Portraits d'unités
-## Category-itIT: Riquadri delle unità
-## Category-koKR: 개체창
-## Category-ptBR: Quadros de unidade
-## Category-ruRU: Рамки юнитов
+
 ## Group: ShadowedUnitFrames
 
 #@no-lib-strip@

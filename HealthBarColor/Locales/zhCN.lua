@@ -122,3 +122,7 @@ L["Textures_desc"] = "使用自定义的“SharedMedia”纹理作为健康和�
 L["Textures_name"] = "材质"
 L["WARLOCK"] = "术士"
 L["WARRIOR"] = "战士"
+L["party1"] = "队伍 1"
+L["party2"] = "队伍 2"
+L["party3"] = "队伍 3"
+L["party4"] = "队伍 4"

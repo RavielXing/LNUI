@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-WoD
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (德拉诺之王)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (德拉諾之王)
@@ -31,7 +31,7 @@
 ## X-DBM-Mod-MinCoreRevision: 20200524142133
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
-## Version: r220
+## Version: r221
 ## X-DBM-Mod-MinExpansion: 5
 localization.en.lua
 localization.tw.lua

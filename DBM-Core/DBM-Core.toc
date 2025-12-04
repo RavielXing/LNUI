@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Core
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-核心
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-核心
@@ -16,7 +16,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 12.0.6
+## Version: 12.0.7
 ## X-Curse-Project-ID: 3358
 ## X-Wago-ID: qv633o6b
 ## X-Website: https://deadlybossmods.com

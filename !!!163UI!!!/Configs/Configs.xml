@@ -85,7 +85,6 @@
     <Include file="..\..\WaypointUI\CfgWaypointUI.lua"/>
     <Include file="..\..\Plumber\CfgPlumber.lua"/>
     <Include file="..\..\BattleGroundEnemies\CfgBattleGroundEnemies.lua"/>
-    <Include file="..\..\DragonSpeed\CfgDragonSpeed.lua"/>
     <Include file="..\..\MurlokExport\CfgMurlokExport.lua"/>
     <Include file="..\..\LegionRemixHelper\CfgLegionRemixHelper.lua"/>
 

@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][管理]|r Legion Remix Helper
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 军团幻境助手
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 軍團幻境助手

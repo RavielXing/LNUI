@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r Details_EncounterDetails
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 伤害统计-首领分析
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 傷害統計-首領分析

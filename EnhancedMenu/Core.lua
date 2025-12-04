@@ -1,6 +1,8 @@
 local addonName, EM = ...
 _G.EnhancedMenu = EM
 
+local ChatFrame_SendTell = ChatFrame_SendTell or ChatFrameUtil.SendTell;
+
 EM.funcs = {}
 local F = EM.funcs
 local L = EM.L
@@ -218,7 +220,17 @@ local function EnhancedMenu_ChatFrame_OnHyperlinkShow(self, playerString, text, 
     end
 end
 
-hooksecurefunc("ChatFrame_OnHyperlinkShow", EnhancedMenu_ChatFrame_OnHyperlinkShow)
+-- 11.2.7 fix
+if ChatFrameMixin then
+    for i = 1, (Constants.ChatFrameConstants.MaxChatWindows or 10) do
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame and chatFrame.HookScript then
+            chatFrame:HookScript("OnHyperlinkClick", EnhancedMenu_ChatFrame_OnHyperlinkShow)
+        end
+    end
+else
+    hooksecurefunc("ChatFrame_OnHyperlinkShow", EnhancedMenu_ChatFrame_OnHyperlinkShow)
+end
 
 -------------------------------------------------------
 -- MeetingStone

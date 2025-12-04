@@ -35,7 +35,7 @@
         default = false,
         callback = function(cfg, v, loading)
             RunOnNextFrame(function()
-                CoreUIShowOrHide(MainMenuBar.EndCaps, not v)
+                CoreUIShowOrHide(MainActionBar.EndCaps, not v)
             end)
         end
     },
@@ -45,8 +45,8 @@
         default = false,
         callback = function(cfg, v, loading)
             RunOnNextFrame(function()
-                CoreUIShowOrHide(MainMenuBar.Background, not v)
-                CoreUIShowOrHide(MainMenuBar.BorderArt, not v)
+                CoreUIShowOrHide(MainActionBar.Background, not v)
+                CoreUIShowOrHide(MainActionBar.BorderArt, not v)
                 for i=1, 11 do CoreUIShowOrHide(_G["ActionButton"..i].RightDivider, not v) end
             end)
         end
@@ -69,21 +69,6 @@
         end
     }
  });
-
-if hooksecurefunc and MainMenuBar_UpdateExperienceBars then
-    --满级以后的条
-    hooksecurefunc("MainMenuBar_UpdateExperienceBars", function(newLevel)
-        local name, reaction, min, max, value = GetWatchedFactionInfo();
-        if ( not newLevel ) then
-            newLevel = UnitLevel("player");
-        end
-        if ( name ) then
-            if not ( newLevel < MAX_PLAYER_LEVEL and not IsXPUserDisabled() ) then
-                ReputationWatchBar.StatusBar:SetHeight(11)
-            end
-        end
-    end)
-end
 
 --皮肤必须是load=NORMAL的，否则在启用设置之前，Skin还没有加载上
 U1RegisterAddon("Masque_Cainyx", { load = "NORMAL", protected = 1, hide = 1, });

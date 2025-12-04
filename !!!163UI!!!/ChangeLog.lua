@@ -8,6 +8,36 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年12月4日更新内容][396版]：|r
+|cffFF80001.修复已知Bug(发自内心感谢 KeiraMetz @ NGA)|r
+2.老农小功能集(LNui)升级到20251203
+3.拍卖小助手(Auctionator)升级到305
+4.背包增强插件(Baganator)升级到771
+5.任务指南(BtWQuests)升级到2.58.0
+军团再临（30.18），地心之战（10.2），巨龙时代（12.10）
+6.幻化装备提示(CaerdonWardrobe)升级到4.6.0
+7.团队报警(DBM-Core)升级到12.0.7
+8.DBM五人副本模块(DBM-Dungeons)升级到221
+9.大米战利品查询(KeystoneLoot)升级到1.10.10
+10.按钮美化(Masque)升级到11.2.7
+11.全职业天赋汇总(MurlokExport)升级到20251204.012144
+12.便捷小工具插件(Plumber)升级到1.8.1
+13.稀有精英探测(RareScanner)升级到11.2.7
+14.SUF头像增强(ShadowedUnitFrames)升级到4.4.14
+15.背包物品同步(Syndicator)升级到251
+16.任务指示线(WaypointUI)升级到1.1.2
+17.游戏界面移动(BlizzMove)升级到3.7.16
+18.地图全笔记(HandyNotes_MapNotes)升级到3.1.9
+19.头像血条颜色(HealthBarColor)升级到3.6.0
+20.商人界面扩展(Krowi_ExtendedVendorUI)升级到15.0
+21.坐骑收集增强(MountsJournal)升级到11.2.22
+22.大米路线规划(MythicDungeonTools)升级到5.8.0
+23.传送菜单(TeleportMenu)升级到11.4
+24.聊天过滤器(WindChatFilter)升级到1.7.5
+25.团队框架(Cell)升级到270
+26.坐骑能量条美化(DragonSpeed)下架
+（Interface\AddOns文件夹下，请删除DragonSpeed文件夹）
+
 |cff19CCF9[2025年12月1日更新内容][395版]：|r
 1.坐骑收集增强(MountsJournal)升级到11.2.21
 2.全职业天赋汇总(MurlokExport)升级到20251130.012855

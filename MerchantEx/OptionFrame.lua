@@ -3,7 +3,7 @@ local ipairs = ipairs
 local GetItemInfo = GetItemInfo
 local GetMerchantItemLink = GetMerchantItemLink
 local ClearCursor = ClearCursor
-local ChatEdit_GetActiveWindow = ChatEdit_GetActiveWindow
+local ChatEdit_GetActiveWindow = ChatEdit_GetActiveWindow or ChatFrameUtil.GetActiveWindow
 local IsShiftKeyDown = IsShiftKeyDown
 local GetCursorInfo = GetCursorInfo
 local type = type
@@ -296,7 +296,7 @@ local function AddDragDropSupport(frame, ...)
 	end
 end
 
-hooksecurefunc("ChatFrame_OnHyperlinkShow", function(self, id, link)
+local function ChatFrame_OnHyperlinkShow_hook(link)
 	local editbox
 	if ChatEdit_GetActiveWindow then
 		editbox = ChatEdit_GetActiveWindow()
@@ -307,7 +307,18 @@ hooksecurefunc("ChatFrame_OnHyperlinkShow", function(self, id, link)
 	if not editbox and IsShiftKeyDown() and frame:IsVisible() then
 		OnHyperlinkCapture(link)
 	end
-end)
+end
+-- 11.2.7
+if ChatFrameMixin then
+    for i = 1, (Constants.ChatFrameConstants.MaxChatWindows or 10) do
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame and chatFrame.HookScript then
+            chatFrame:HookScript("OnHyperlinkClick", function(self, link) ChatFrame_OnHyperlinkShow_hook(link) end)
+        end
+    end
+else
+    hooksecurefunc("ChatFrame_OnHyperlinkShow", function(self, link) ChatFrame_OnHyperlinkShow_hook(link) end)
+end
 
 AddDragDropSupport(list)
 AddDragDropSupport(confirmFrame, inputButton, qtyEdit, okayButton, cancelButton)

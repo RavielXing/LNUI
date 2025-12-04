@@ -1,4 +1,4 @@
-## Interface: 110205, 110207, 120000
+## Interface: 110207, 120000
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Brawlers
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-搏击俱乐部
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-鬥陣俱樂部

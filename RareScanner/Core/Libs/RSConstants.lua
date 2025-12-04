@@ -63,7 +63,7 @@ RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT = 3
 RSConstants.HEARTHSTONE_10TH_EVENT = 4
 RSConstants.NOBLEGARDEN_EVENT = 5
 RSConstants.WARWITHIN_PRE_PATCH_EVENT = 6
-RSConstants._20_ANNIVERSARY_EVENT = 7
+RSConstants.WOW_ANNIVERSARY_EVENT = 7
 
 RSConstants.EVENTS = {
 	-- [RareScanner_EVENTID] = true|false|holidayTextureID;
@@ -73,7 +73,7 @@ RSConstants.EVENTS = {
 	[RSConstants.HEARTHSTONE_10TH_EVENT] = false;
 	[RSConstants.NOBLEGARDEN_EVENT] = 235477;
 	[RSConstants.WARWITHIN_PRE_PATCH_EVENT] = false;
-	[RSConstants._20_ANNIVERSARY_EVENT] = true;
+	[RSConstants.WOW_ANNIVERSARY_EVENT] = 6238552;
 }
 
 ---============================================================================
@@ -127,6 +127,7 @@ RSConstants.LEGION_VALSHARAH_MINIEVENT = 44
 RSConstants.LEGION_STORMHEIM_MINIEVENT = 45
 RSConstants.LEGION_SURAMAR_MINIEVENT = 46
 RSConstants.LEGION_AZSUNA_MINIEVENT = 47
+RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT = 54
 
 -- Minievents that will have an option to filter/unfilter the icons from the worldmap
 RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
@@ -135,6 +136,7 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.LEGION_STORMHEIM_MINIEVENT] = { active = true, containers = true, mapIDs = { 634, 636, 649 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_STORMHEIM_CONTAINERS"] };
 	[RSConstants.LEGION_SURAMAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 680, 682, 683, 684, 685, 686 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_SURAMAR_CONTAINERS"] };
 	[RSConstants.LEGION_AZSUNA_MINIEVENT] = { active = true, containers = true, mapIDs = { 630, 631 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_AZSUNA_CONTAINERS"] };
+	[RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT] = { active = true, containers = true, mapIDs = { 830, 882, 885 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_SHOOT_FIRST_LOOT_LATER_CONTAINERS"] };
 	[RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "dreamsurge_hub-icon", text = AL["MAP_MENU_SHOW_DREAMSURGE_RARE_NPCS"] };
 	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Fire", text = AL["MAP_MENU_SHOW_FIRE_PRIMALSTORM_RARE_NPCS"] };
 	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Water", text = AL["MAP_MENU_SHOW_WATER_PRIMALSTORM_RARE_NPCS"] };
@@ -692,6 +694,10 @@ RSConstants.FIX_MULTIPLE_ALERTS = { 205490 }
 RSConstants.PHASE_DIVING = { 231981, 232127, 232128, 232193, 232189, 232111, 232077, 232182, 232006, 232195, 232199, 558108, 558110, 232129, 232108, 527414, 558117, 558375, 558112, 549326 }
 RSConstants.RESHII_WRAPS_CONTAINERS = { 516626, 548010, 529525, 529643, 529591, 529537, 529669, 547995, 529664, 548001, 529533, 548597, 529539 }
 RSConstants.PVP_CONTAINER = 433369
+RSConstants.CONTAINERS_LIGHTS_JUDGMENT = { 276225, 276224, 276491, 276489, 277206, 277205 }
+RSConstants.CONTAINERS_GOBLIN_GLIDER_KIT = { 276227, 276230, 276229 }
+RSConstants.CONTAINERS_SHROUD_ARCANE_ECHOES = { 277327, 277340, 277342, 277344, 277343, 277346 }
+RSConstants.CONTAINERS_LIGHTFORGED_WARFRAME = { 276226, 276223, 276490, 277204 }
 
 -- NPCs that spawn after completing an event
 RSConstants.NPCS_WITH_PRE_EVENT = {
