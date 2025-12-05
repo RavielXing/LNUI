@@ -2,7 +2,7 @@ U1RegisterAddon("LegionRemixHelper", {
     title = LOCALE_zhCN and "军团幻境助手" or "軍團幻境助手",
     defaultEnable = 1,
     load = "NORMAL",
-    tags = { TAG_MANAGEMENT, TAG_GOOD  },
+    tags = { TAG_MANAGEMENT },
     icon = [[Interface\Addons\LegionRemixHelper\Media\Textures\logo]],
     desc = LOCALE_zhCN and "军团幻境必备的专属插件，可以协助我们更好的玩军团幻境。" or "軍團幻境必備的專屬插件，可以協助我們更好的玩軍團幻境。",
 

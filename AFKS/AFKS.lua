@@ -9,7 +9,14 @@ local UIscale = 1
 local panelheight = GetScreenHeight() * 0.1
 
 if WOW_PROJECT_ID == WOW_PROJECT_CLASSIC then
-	wowVersion = "classic"
+	local tocNumber = select(4, GetBuildInfo())
+	if tocNumber >= 20000 and tocNumber < 30000 then
+		wowVersion = "bcc" -- bcc 20th anniversary realm
+	else
+		wowVersion = "classic"
+	end
+elseif WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC then
+	wowVersion = "bcc"
 elseif WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC then
 	wowVersion = "wrath" -- CN only
 elseif WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC then
@@ -79,8 +86,8 @@ local GetTalentTabInfo
 
 --Classic only API
 local CastingInfo
-local GetCurrentGameModeRecordID
-local GetGameModeDisplayInfoByRecordID
+local GetClassicExpansionLevel
+local GetCurrentGameModeDisplayInfo
 
 if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
 	GetNumDayEvents = _G.C_Calendar.GetNumDayEvents
@@ -94,8 +101,8 @@ if wowVersion == "cata" then
 end
 
 if wowVersion == "mop" then
-	GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
-	GetSpecialization = C_SpecializationInfo.GetSpecialization
+	GetSpecializationInfo = _G.C_SpecializationInfo.GetSpecializationInfo
+	GetSpecialization = _G.C_SpecializationInfo.GetSpecialization
 end
 
 if wowVersion == "retail" then
@@ -109,8 +116,8 @@ if wowVersion == "retail" then
 	GetGlidingInfo = _G.C_PlayerInfo.GetGlidingInfo
 else
 	CastingInfo = _G.CastingInfo
-	GetCurrentGameModeRecordID = _G.C_GameRules.GetCurrentGameModeRecordID
-	GetGameModeDisplayInfoByRecordID = _G.C_GameRules.GetGameModeDisplayInfoByRecordID
+	GetClassicExpansionLevel = _G.GetClassicExpansionLevel
+	GetCurrentGameModeDisplayInfo = _G.C_GameRules.GetCurrentGameModeDisplayInfo
 end
 
 --WoW Functions / Frames
@@ -168,7 +175,7 @@ function AFKS:OnEvent(event, ...)
 
 		self:Toggle()
 		self:RenderOptions()
-		if wowVersion == "classic" and C_GameRules.IsHardcoreActive() then
+		if (wowVersion == "classic" or wowVersion == "bcc") and C_GameRules.IsHardcoreActive() then
 			self.isHardcore = true
 		end
 	end
@@ -412,7 +419,12 @@ end
 ]]
 
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
-	local coloredName = GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14);
+	local coloredName = GetColoredName and GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+
+	if not coloredName then
+		coloredName = ChatFrameUtil.GetDecoratedSenderName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+	end
+
 	local type = strsub(event, 10)
 	local info = _G.ChatTypeInfo[type]
 
@@ -1069,13 +1081,18 @@ end
 
 local function GetWoWLogo()
 	local expansion
+	local rltype
+	if wowVersion ~= "retail" then
+		rltype = _G.LE_RELEASE_TYPE_CLASSIC or _G.Enum.ReleaseType.Classic
+	end
 	if wowVersion == "retail" then
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel())
-	elseif wowVersion == "wrath" or wowVersion == "cata" or wowVersion == "mop" then
-		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel(), _G.LE_RELEASE_TYPE_CLASSIC)
+	elseif wowVersion == "bcc" or wowVersion == "mop" then
+		expansion = GetExpansionDisplayInfo(GetClassicExpansionLevel(), rltype)
+	elseif wowVersion == "wrath" or wowVersion == "cata" then -- CN Only
+		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel(), rltype)
 	else
-		local gameModeRecordID = GetCurrentGameModeRecordID()
-		expansion = GetGameModeDisplayInfoByRecordID(gameModeRecordID)
+		expansion = GetCurrentGameModeDisplayInfo()
 	end
 	return expansion and expansion.logo
 end
@@ -1278,7 +1295,7 @@ function AFKS:Init()
 	self.AFKMode.bottom.name:SetPoint("TOPLEFT", self.AFKMode.bottom.faction, "TOPRIGHT", nameOffsetX, nameOffsetY)
 	self.AFKMode.bottom.name:SetTextColor(RAID_CLASS_COLORS[class].r, RAID_CLASS_COLORS[class].g, RAID_CLASS_COLORS[class].b)
 
-	if wowVersion ~= "classic" then
+	if (wowVersion ~= "classic" and wowVersion ~= "bcc") then
 		if wowVersion == "retail" then
 			self.AFKMode.bottom.specicon = self.AFKMode.bottom.leftend:CreateTexture(nil, "OVERLAY")
 		else
@@ -1438,7 +1455,7 @@ function AFKS:SetAFK(status)
 			self.AFKMode.bottom.guild:SetText(AFKS_NOGUILD)
 		end
 
-		if wowVersion ~= "classic" then
+		if (wowVersion ~= "classic" and wowVersion ~= "bcc") then
 			SetSpecIcon()
 		end
 

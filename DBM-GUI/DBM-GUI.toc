@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
+## Dependencies: DBM-Core
 ## Group: DBM-Core
 ## Notes: GUI for Deadly Boss Mods
 ## Notes-deDE: Grafische Benutzeroberfläche für Deadly Boss Mods
@@ -18,11 +19,10 @@
 ## Notes-frFR: IUG pour Deadly Boss Mods
 ## Notes-ptBR: IU para o Deadly Boss Mods
 ## Notes-itIT: Interfaccia Grafica per Deadly Boss Mods
-## Dependencies: DBM-Core
 ## LoadOnDemand: 1
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 12.0.7
+## Version: 12.0.8
 ## X-Website: https://deadlybossmods.com
 
 Polyfills.xml

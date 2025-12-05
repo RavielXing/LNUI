@@ -1,0 +1,21 @@
+## Interface: 110207, 120000
+## Title:|cff19CCF9[LNui][界面]|r Home Bound
+## Title-zhCN:|cff19CCF9[LNui][界面]|r 家宅伴侣
+## Title-zhTW:|cff19CCF9[LNui][界面]|r 家宅伴侶
+## X-Vendor: LNui
+## IconTexture: 7252953
+## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
+## DefaultState: Disabled
+## Author: Bettiold
+## Version: 1.11
+## Notes: 收集家宅装饰时的最佳伴侣！
+## SavedVariables: hb_settings, dbHB
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0.lua
+db.lua
+main.lua

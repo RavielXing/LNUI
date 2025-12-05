@@ -4,7 +4,7 @@
     minimap = "LibDBIcon10_Masque",
     load = "NORMAL", --支持其他第三方插件
 
-    tags = { TAG_INTERFACE, },
+    tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\Masque\Textures\Icon]],
     desc = "为动作条按钮提供样式切换，拥有众多的皮肤类扩展，是此类美化插件的第一选择。`在原版的基础上整合了玩家增益美化，并精选了几种有代表性的皮肤样式，可以用控制台轻松选择。当然，您也可以下载任意皮肤包放到插件目录里，对此提供良好的兼容。",
 
@@ -29,28 +29,29 @@
 
     },
 
-    {
-        text = "隐藏主动作条两侧材质",
-        var = "hidecap",
-        default = false,
-        callback = function(cfg, v, loading)
-            RunOnNextFrame(function()
-                CoreUIShowOrHide(MainActionBar.EndCaps, not v)
-            end)
-        end
-    },
-    {
-        text = "隐藏主动作条背景材质",
-        var = "hidebg",
-        default = false,
-        callback = function(cfg, v, loading)
-            RunOnNextFrame(function()
-                CoreUIShowOrHide(MainActionBar.Background, not v)
-                CoreUIShowOrHide(MainActionBar.BorderArt, not v)
-                for i=1, 11 do CoreUIShowOrHide(_G["ActionButton"..i].RightDivider, not v) end
-            end)
-        end
-	},
+    -- {
+        -- text = "隐藏主动作条两侧材质",
+        -- var = "hidecap",
+        -- default = false,
+        -- callback = function(cfg, v, loading)
+            -- RunOnNextFrame(function()
+                -- CoreUIShowOrHide(MainActionBar.EndCaps, not v)
+            -- end)
+        -- end
+    -- },
+    -- {
+        -- text = "隐藏主动作条背景材质",
+        -- var = "hidebg",
+        -- default = false,
+        -- callback = function(cfg, v, loading)
+            -- RunOnNextFrame(function()
+                -- CoreUIShowOrHide(MainActionBar.Background, not v)
+                -- CoreUIShowOrHide(MainActionBar.BorderArt, not v)
+                -- for i=1, 11 do CoreUIShowOrHide(_G["ActionButton"..i].RightDivider, not v) end
+            -- end)
+        -- end
+	-- },
+
     {
         text = "隐藏经验声望条",
         var = "hiderepexp",

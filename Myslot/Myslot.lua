@@ -840,7 +840,7 @@ function MySlot:RecoverData(msg, opt)
                     key = b.key1.keycode
                 end
                 key = (mod ~= "NONE" and (mod .. "-") or "") .. key
-                SetBinding(key, command, 1)
+                SetBinding(key, command)
             end
 
             if b.key2 then
@@ -912,7 +912,7 @@ function MySlot:Clear(what, opt)
 
             for _, key in pairs({ key1, key2 }) do
                 if key then
-                    SetBinding(key, nil, 1)
+                    SetBinding(key)
                 end
             end
         end

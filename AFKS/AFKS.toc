@@ -5,13 +5,13 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\SPELL_HOLY_BORROWEDTIME
 ## Dependencies: !!!Libs
+## Category-zhCN: 界面
+## Category-zhTW: 界面
 ## Author: Elnarfim
-## Version: 1.10.3
+## Version: 1.10.4
 ## Notes: an Enhanced standalone version of AFK Screen module of Elv UI
 ## Notes-koKR: 향상된 ElvUI의 자리 비움 스크린
 ## SavedVariables: AFKS_DB
-## Category-zhCN: 界面
-## Category-zhTW: 界面
 
 Locales\enUS.lua
 Locales\zhCN.lua

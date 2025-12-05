@@ -10,7 +10,7 @@ local select = select
 local PlaySoundFile = PlaySoundFile
 local wipe = wipe
 local tremove = tremove
-local C_FriendList = C_FriendList
+local SendWho = C_FriendList.SendWho  --api更新
 local min = min
 local max = max
 local GetPlayerInfoByGUID = GetPlayerInfoByGUID
@@ -22,7 +22,7 @@ local ChatFrame_GetMessageEventFilters = ChatFrame_GetMessageEventFilters
 local ChatEdit_ChooseBoxForSend = ChatEdit_ChooseBoxForSend
 local ChatEdit_ActivateChat = ChatEdit_ActivateChat
 local ChatEdit_ParseText = ChatEdit_ParseText
-local InviteUnit = InviteUnit
+local InviteUnit = C_PartyInfo.InviteUnit  --api更新
 local FriendsFrame_ShowDropdown = FriendsFrame_ShowDropdown
 local FriendsFrame_ShowBNDropdown = FriendsFrame_ShowBNDropdown
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
@@ -148,45 +148,43 @@ function addon:AddTooltipText(tooltip)
 end
 
 function addon:HandleAction(name, action)
-	if type(name) ~= "string" then
-		return
-	end
+    if type(name) ~= "string" then return end
+    local bnName,bnID,bnOnLine, characterName, realmName
+    if (addon:IsBattleTag(name)) then
+        bnName,bnID, bnOnLine, characterName, realmName  = self:GetBNInfoFromTag(name)
+        if not bnID then
+            return
+        end
+    end
 
-	local bnId, bnName, bnOnline
-	if addon:IsBattleTag(name) then
-		bnId, bnName, bnOnline = self:GetBNInfoFromTag(name)
-		if not bnId then
-			return
-		end
-	end
-
-	if action == "MENU" then
-		if bnId then
-			FriendsFrame_ShowBNDropdown(bnName, bnOnline, nil, nil, nil, 1, bnId)
-		else
-			FriendsFrame_ShowDropdown(name, 1)
-		end
-
-	elseif action == "WHO" then
-        C_FriendList.SendWho(WHO_TAG_EXACT..name)
-
-	elseif action == "INVITE" then
-		if bnId then
-			FriendsFrame_BattlenetInvite(nil, bnId)
-		else
-			InviteUnit(name)
-		end
-
-	elseif action == "WHISPER" then
+    if action == "MENU" then
+        if bnID then
+            FriendsFrame_ShowBNDropdown(bnName, bnOnline, nil, nil, nil, 1, bnID)
+        else
+            FriendsFrame_ShowDropdown(name, 1)
+        end
+    elseif action == "WHISPER" then
         if bnName then
             ChatFrame_SendBNetTell(bnName)
         else
-            local editbox = ChatEdit_ChooseBoxForSend()
-            ChatEdit_ActivateChat(editbox)
-            editbox:SetText("/w "..(name).." ")
-            ChatEdit_ParseText(editbox, 0)
+            ChatFrame_SendTell(name)
         end
-	end
+    elseif action == "WHO" then  
+        SendWho("n-"..(bnName or name))  --api更新
+    elseif action == "INVITE" then
+        if bnID then
+			local realm = ""
+			if myRealmName ~= realmName then
+				realm = "-"..realmName
+			end
+			print(characterName..realm)
+            InviteUnit(characterName..realm)         --api更新
+            --FriendsFrame_BattlenetInvite(nil, bnID)  
+        else
+			print(name)
+            InviteUnit(name)
+        end
+    end
 end
 
 function addon:PlaySound()

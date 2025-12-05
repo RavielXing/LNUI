@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 396
+    local version = 397
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,7 +89,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月4日更新内容][396版]：|r
+        content:SetText([[|cff19CCF9[2025年12月5日更新内容][397版]：|r
 |cffFF80001.修复已知Bug(发自内心感谢 KeiraMetz @ NGA)|r
 2.老农小功能集(LNui)升级到20251203
 3.拍卖小助手(Auctionator)升级到305
@@ -97,7 +97,7 @@
 5.任务指南(BtWQuests)升级到2.58.0
 军团再临（30.18），地心之战（10.2），巨龙时代（12.10）
 6.幻化装备提示(CaerdonWardrobe)升级到4.6.0
-7.团队报警(DBM-Core)升级到12.0.7
+7.团队报警(DBM-Core)升级到12.0.8
 8.DBM五人副本模块(DBM-Dungeons)升级到221
 9.大米战利品查询(KeystoneLoot)升级到1.10.10
 10.按钮美化(Masque)升级到11.2.7
@@ -117,7 +117,11 @@
 24.聊天过滤器(WindChatFilter)升级到1.7.5
 25.团队框架(Cell)升级到270
 26.坐骑能量条美化(DragonSpeed)下架
-（Interface\AddOns文件夹下，请删除DragonSpeed文件夹）
+|cffFF1A1A（Interface\AddOns文件夹下，请删除DragonSpeed文件夹）|r
+27.库文件(!!!Libs)升级到20251204
+28.AFK屏保(AFKS)升级到1.10.4
+29.家宅伴侣(HomeBound)新增，v1.11 电视卫士汉化版
+30.多米诺动作条(Dominos)升级到11.2.10
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
