@@ -8,7 +8,16 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年12月5日更新内容][397版]：|r
+|cff19CCF9[2025年12月5日更新内容][398版]：|r
+1.家宅伴侣(HomeBound)升级到1.12
+2.库文件(!!!Libs)升级到20251205
+3.夏一可语音包(DBM-VPYike)升级到20251205
+4.多米诺动作条(Dominos)升级到11.2.11
+5.站位提醒(GTFO)升级到5.19.5
+6.全职业天赋汇总(MurlokExport)升级到20251205.012203
+7.技能栏保存(Myslot)升级到5.24.0
+
+|cff19CCF9[2025年12月4日更新内容][397版]：|r
 |cffFF80001.修复已知Bug(发自内心感谢 KeiraMetz @ NGA)|r
 2.老农小功能集(LNui)升级到20251203
 3.拍卖小助手(Auctionator)升级到305

@@ -8,16 +8,17 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## X-Min-Interface: 110205
+## X-Min-Interface: 110207
+## X-Min-Interface-Classic: 11508
 ## X-Min-Interface-BCC: 20504
 ## X-Min-Interface-Wrath: 30403
 ## X-Min-Interface-Cata: 40402
 ## X-Min-Interface-Mists: 50501
 ## Notes: GTFO, you're dying!
 ## Author: Zensunim of Dragonblight
-## Version: 5.19.4
+## Version: 5.19.5
 ## SavedVariables: GTFOData
-## X-WoWI-ID: 17996
+## X-WoWI-ID: 17996 
 ## X-Curse-Project-ID: 20697
 ## X-Wago-ID: PANz0MK4
 

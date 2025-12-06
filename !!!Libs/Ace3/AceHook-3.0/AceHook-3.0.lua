@@ -177,7 +177,7 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 		if actives[uid] then
 			-- Only two sane choices exist here.  We either a) error 100% of the time or b) always unhook and then hook
 			-- choice b would likely lead to odd debuging conditions or other mysteries so we're going with a.
-			-- error(format("Attempting to rehook already active hook %s.", method))
+			error(format("Attempting to rehook already active hook %s.", method))
 		end
 
 		if handlers[uid] == handler then -- turn on a decative hook, note enclosures break this ability, small memory leak

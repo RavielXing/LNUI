@@ -2,8 +2,9 @@ local _, db = ...
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 
--- 由 电视卫士 于 2025/12/04 为 HomeBound 1.11 版本汉化，免费且随意分享，请勿用于任何盈利用途
--- 汉化版发布地址：https://bbs.nga.cn/read.php?tid=45680796，亦可于新手盒子、网易DD下载
+-- 由 电视卫士 于 2025/12/05 为 HomeBound 1.12 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子
+-- 感谢NGA男爵凯恩、水蓝群皮皮的信息支持和测试协助
 
 hb_settings = hb_settings or { scale = 1.1, hideCompleted = false, completedAchievs = {}, completedQuest = {}, showMinimapButton = true, filters = { achievement = true, quest = true, neutral = true, alliance = true, horde = true } }--lnui
 dbHB = {minimap = {hide = false}}
@@ -61,7 +62,7 @@ end
 --Generic completion check
 local function IsRewardComplete(reward)
     if currentTab == "vendors" then 
-        return true 
+        return false
     end
     
     if reward.type == "quest" then
@@ -119,6 +120,160 @@ frame:SetScript("OnMouseUp", function(self, button)
   end
 end)
 
+local vendorPopup = CreateFrame("Frame", "HB_VendorPopup", UIParent, "BackdropTemplate")
+vendorPopup:SetSize(350, 100) 
+vendorPopup:SetPoint("CENTER")
+vendorPopup:SetFrameStrata("DIALOG")
+vendorPopup:Hide()
+
+vendorPopup:SetBackdrop({
+  bgFile = "Interface\\Buttons\\WHITE8x8",
+  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+  edgeSize = 16,
+  insets = { left = 4, right = 4, top = 4, bottom = 4 }
+})
+vendorPopup:SetBackdropColor(0.1, 0.1, 0.1, 1)
+vendorPopup:SetBackdropBorderColor(0.64, 0.64, 0.64, 1)
+
+local popupGradient = vendorPopup:CreateTexture(nil, "BACKGROUND")
+popupGradient:SetPoint("TOPLEFT", 4, -4)
+popupGradient:SetPoint("BOTTOMRIGHT", -4, 4)
+popupGradient:SetColorTexture(1, 1, 1, 1)
+popupGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateColor(0.05, 0.05, 0.05, 1))
+
+local vendorPopupTitle = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+vendorPopupTitle:SetPoint("TOP", 0, -12)
+vendorPopupTitle:SetText("出售货品")
+vendorPopupTitle:SetTextColor(1, 0.82, 0)
+
+local titleSeparator = vendorPopup:CreateTexture(nil, "ARTWORK")
+titleSeparator:SetHeight(2)
+titleSeparator:SetColorTexture(0.4, 0.4, 0.4, 0.8)
+titleSeparator:SetPoint("TOPLEFT", 10, -36)
+titleSeparator:SetPoint("TOPRIGHT", -10, -36)
+
+local vendorPopupCloseBtn = CreateFrame("Button", nil, vendorPopup, "UIPanelCloseButton")
+vendorPopupCloseBtn:SetPoint("TOPRIGHT", 0, 0)
+vendorPopupCloseBtn:SetSize(30, 30)
+vendorPopupCloseBtn:SetScript("OnClick", function() vendorPopup:Hide() end)
+
+vendorPopup:EnableMouse(true)
+vendorPopup:SetMovable(true)
+vendorPopup:SetScript("OnMouseDown", function(self, button)
+  if button == "LeftButton" then
+    self:StartMoving()
+  end
+end)
+vendorPopup:SetScript("OnMouseUp", function(self, button)
+  if button == "LeftButton" then
+    self:StopMovingOrSizing()
+  end
+end)
+
+local vendorIconCache = {} 
+local function ShowVendorPopup(npcID, vendorName)
+    if not npcID or not db.vendorItems or not db.vendorItems[npcID] then 
+        print("HomeBound：未在数据库中找到商人售卖的任何货品")
+        return
+    end
+
+    local items = db.vendorItems[npcID]
+    vendorPopupTitle:SetText((vendorName or "Vendor") .. "出售：")
+    
+    --Hide all existing item frames
+    for _, frame in pairs(vendorIconCache) do
+        frame:Hide()
+    end
+
+    local tileSize = 50
+    local margin = 12 
+    local columns = 6
+    local startX = 25
+    local startY = -48
+
+    local row = 0
+    local col = 0
+
+    for i, itemID in ipairs(items) do
+        local itemFrame = vendorIconCache[i]
+        
+        if not itemFrame then
+            itemFrame = CreateFrame("Frame", nil, vendorPopup, "BackdropTemplate")
+            itemFrame:SetSize(tileSize, tileSize)
+            itemFrame:SetClipsChildren(true) 
+            
+            itemFrame:SetBackdrop({
+                edgeFile = "Interface\\Buttons\\WHITE8x8",
+                edgeSize = 2, 
+            })
+            itemFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+
+            local btn = CreateFrame("Button", nil, itemFrame)
+            btn:SetAllPoints(itemFrame)
+
+            local glow = btn:CreateTexture(nil, "BACKGROUND")
+            glow:SetPoint("TOPLEFT", -2, 2)
+            glow:SetPoint("BOTTOMRIGHT", 2, -2)
+            glow:SetColorTexture(0, 0, 0, 0.5)
+            btn.glow = glow
+
+            local icon = btn:CreateTexture(nil, "ARTWORK")
+            icon:SetPoint("TOPLEFT", 2, -2)
+            icon:SetPoint("BOTTOMRIGHT", -2, 2)
+            icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            btn.icon = icon
+
+            btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+            btn:GetHighlightTexture():SetBlendMode("ADD")
+            btn:GetHighlightTexture():SetAllPoints(icon)
+            
+            itemFrame.btn = btn
+
+            table.insert(vendorIconCache, itemFrame)
+        end
+
+        col = (i - 1) % columns
+        row = math.floor((i - 1) / columns)
+        
+        itemFrame:SetPoint("TOPLEFT", vendorPopup, "TOPLEFT", startX + (col * (tileSize + margin)), startY - (row * (tileSize + margin)))
+        
+        --Update the button data
+        local btn = itemFrame.btn
+        local texture = GetItemIcon(itemID)
+        btn.icon:SetTexture(texture or "Interface\\Icons\\INV_Misc_QuestionMark")
+        
+        btn:SetScript("OnEnter", function(self)
+            SetCursor("INSPECT_CURSOR")
+            itemFrame:SetBackdropBorderColor(1, 0.82, 0, 1)
+            self.glow:SetColorTexture(1, 0.82, 0, 0.2)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink("item:" .. itemID)
+            GameTooltip:Show()
+        end)
+        
+        btn:SetScript("OnLeave", function(self)
+            ResetCursor()
+            itemFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+            self.glow:SetColorTexture(0, 0, 0, 0.5)
+            GameTooltip:Hide()
+        end)
+        
+        btn:SetScript("OnClick", function()
+            DressUpItemLink("item:" .. itemID)
+        end)
+
+        itemFrame:Show()
+    end
+
+    local totalRows = math.floor((#items - 1) / columns) + 1
+    local totalHeight = math.abs(startY) + (totalRows * (tileSize + margin)) + 4
+    local totalWidth = (startX * 2) + (columns * (tileSize + margin)) - margin
+
+    vendorPopup:SetSize(totalWidth, totalHeight)
+    vendorPopup:SetScale(hb_settings.scale or 1.0) 
+    vendorPopup:Show()
+end
+
 --Temporary WIP message
 local wipPopupFirstTime = true
 local wipPopup = CreateFrame("Frame", nil, frame, "BackdropTemplate")
@@ -137,7 +292,7 @@ wipPopup:Hide()
 
 local wipText = wipPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 wipText:SetPoint("CENTER", 0, 0)
-wipText:SetText("供应商页签正在开发中")
+wipText:SetText("供应商页签还在开发中，收藏进度不准确")
 wipText:SetTextColor(1, 1, 1)
 
 wipPopup:EnableMouse(true)
@@ -160,7 +315,7 @@ previewFrame:Hide()
 local previewTitle = previewFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 previewTitle:SetFont(STANDARD_TEXT_FONT, 15)
 previewTitle:SetPoint("TOP", 0, -12)
-previewTitle:SetText("装饰奖励")
+previewTitle:SetText("住宅装饰")
 previewTitle:SetWidth(280)
 previewTitle:SetTextColor(1, 0.82, 0)
 
@@ -333,6 +488,9 @@ frame:SetScript("OnHide", function()
     if supportFrame and supportFrame:IsShown() then
         supportFrame:Hide()
     end
+    if vendorPopup and vendorPopup:IsShown() then
+        vendorPopup:Hide()
+    end
 end)
 
 local titleBg = frame:CreateTexture(nil, "BACKGROUND")
@@ -345,13 +503,13 @@ titleBg:SetGradient("VERTICAL", CreateColor(0.15, 0.15, 0.15, 1), CreateColor(0.
 local title = frame:CreateFontString(nil, "OVERLAY")
 title:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE")
 title:SetPoint("TOP", 0, -14)
-title:SetText("家宅装饰清单")
+title:SetText("HomeBound 家宅装饰清单")
 title:SetTextColor(1, 0.85, 0, 1)
 
 local subtitle = frame:CreateFontString(nil, "OVERLAY")
 subtitle:SetFont(STANDARD_TEXT_FONT, 11)
 subtitle:SetPoint("TOP", title, "BOTTOM", 0, -2)
-subtitle:SetText("追踪你的家宅装饰奖励")
+subtitle:SetText("追踪你的住宅装饰奖励")
 subtitle:SetTextColor(0.7, 0.7, 0.7, 1)
 
 --Info Icon
@@ -365,7 +523,7 @@ infoIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highligh
 
 infoIcon:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
-  GameTooltip:AddLine("家宅清单小提示", 1, 0.82, 0)
+  GameTooltip:AddLine("家宅清单提示", 1, 0.82, 0)
   GameTooltip:AddLine("\n右键单击可获取Wowhead链接", 1, 1, 1, true)
   GameTooltip:AddLine("左键点击可在成就面板中打开一项成就", 1, 1, 1, true)
   GameTooltip:AddLine("\n要准确追踪成就完成信息，请至少登录你的联盟和部落角色各一次", 1, 1, 1, true)
@@ -558,6 +716,7 @@ scaleSlider:SetScript("OnMouseUp", function(self)
   hb_settings.scale = roundedValue
   frame:SetScale(roundedValue)
   supportFrame:SetScale(roundedValue)
+  vendorPopup:SetScale(roundedValue)
 end)
 
 scaleValueText:SetText(string.format("UI缩放：%.2f", hb_settings.scale or 1.0))
@@ -706,7 +865,7 @@ local function CreateVendorLine(parent, vendor, y)
     collectedDot:SetSize(32, 32); collectedDot:SetScale(0.3); collectedDot:SetPoint("LEFT", 0, 0)
     
     --Temporary
-    collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\collected")
+    collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress")
     
     local text = line:CreateFontString(nil, "OVERLAY")
     text:SetFont(STANDARD_TEXT_FONT, 12); text:SetPoint("LEFT", 20, 0); text:SetJustifyH("LEFT")
@@ -741,22 +900,27 @@ local function CreateVendorLine(parent, vendor, y)
         GameTooltip:AddLine(vendor.title, 1, 1, 1)
         if vendor.mapID then 
             GameTooltip:AddLine(mapName, 1, 0.82, 0) 
-            GameTooltip:AddLine("点击设置导航点", 0.7, 0.7, 0.7) 
         end
+        GameTooltip:AddLine("\n|cff00ff00<左键点击>|r查看售卖商品", 1, 1, 1)
+        GameTooltip:AddLine("|cff00ff00<右键点击>|r创建地图标记", 1, 1, 1)
         GameTooltip:Show()
     end)
     
-    line:SetScript("OnClick", function(self)
-        if InCombatLockdown() then
-            return
-        end
+    line:SetScript("OnClick", function(self, button)
+        if button == "LeftButton" then
+             ShowVendorPopup(vendor.id, vendor.title)
+        elseif button == "RightButton" then
+            if InCombatLockdown() then
+                return
+            end
 
-        local targetMapID = vendor.mapIDWaypoint or vendor.mapID
-        if targetMapID and vendor.x and vendor.y then
-            local waypoint = UiMapPoint.CreateFromCoordinates(targetMapID, vendor.x / 100, vendor.y / 100)
-            C_Map.SetUserWaypoint(waypoint)
-            C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-            C_Map.OpenWorldMap(vendor.mapID)
+            local targetMapID = vendor.mapIDWaypoint or vendor.mapID
+            if targetMapID and vendor.x and vendor.y then
+                local waypoint = UiMapPoint.CreateFromCoordinates(targetMapID, vendor.x / 100, vendor.y / 100)
+                C_Map.SetUserWaypoint(waypoint)
+                C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+                C_Map.OpenWorldMap(vendor.mapID)
+            end
         end
     end)
 
@@ -825,7 +989,7 @@ local function CreateRewardLine(parent, reward, y)
 
   local typeText = line:CreateFontString(nil, "OVERLAY")
   typeText:SetFont(STANDARD_TEXT_FONT, 11); typeText:SetPoint("RIGHT", -10, 0)
-  --local rewardTypeString = reward.type and (reward.type:sub(1,1):upper() .. reward.type:sub(2)) or "Quest"
+  --local rewardTypeString = reward.type and (reward.type:sub(1,1):upper() .. reward.type:sub(2)) or "Achievement"
   local typeMap = { quest = "任务", achievement = "成就" }
   local rewardTypeString = typeMap[reward.type] or "成就"
   --汉化陷阱…
@@ -982,7 +1146,7 @@ function BuildUI()
   if not hasContent then
     local msg = scrollChild:CreateFontString(nil, "OVERLAY")
     msg:SetFont(STANDARD_TEXT_FONT, 14); msg:SetPoint("TOP", 0, -50)
-    msg:SetText("你已集齐所有物品！\n尝试调整筛选规则")
+    msg:SetText("此分类的成就/任务住宅装饰已集齐！\n尝试调整筛选规则")
     msg:SetTextColor(0.9, 0.9, 0.9, 1); table.insert(activeWidgets, msg)
   end
   scrollChild:SetHeight(math.abs(y) + 20)
@@ -1018,7 +1182,7 @@ init:SetScript("OnEvent", function(self, event, addon)
           end
         end
       })
-      function dataobj:OnTooltipShow() self:AddLine("|cffffffff家宅装饰清单|r"); self:AddLine("|cff00ff00<点击左键展开>"); self:SetScale(GameTooltip:GetScale()) end
+      function dataobj:OnTooltipShow() self:AddLine("|cffffffffHomeBound 家宅装饰清单|r"); self:AddLine("|cff00ff00<点击左键展开>"); self:SetScale(GameTooltip:GetScale()) end
       LibDBIcon:Register("HomeBound", dataobj, dbHB.minimap)
     end
   elseif event == "PLAYER_ENTERING_WORLD" then
@@ -1027,6 +1191,7 @@ init:SetScript("OnEvent", function(self, event, addon)
     local scale = hb_settings.scale or 1.0
     frame:SetScale(scale); supportFrame:SetScale(scale); scaleSlider:SetValue(scale)
     scaleValueText:SetText(string.format("UI缩放：%.2f", scale))
+    vendorPopup:SetScale(scale)
     BuildUI()
     if not hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound") end
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")

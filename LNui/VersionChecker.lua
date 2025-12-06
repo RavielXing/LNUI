@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 397
+    local version = 398
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,39 +89,14 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月5日更新内容][397版]：|r
-|cffFF80001.修复已知Bug(发自内心感谢 KeiraMetz @ NGA)|r
-2.老农小功能集(LNui)升级到20251203
-3.拍卖小助手(Auctionator)升级到305
-4.背包增强插件(Baganator)升级到771
-5.任务指南(BtWQuests)升级到2.58.0
-军团再临（30.18），地心之战（10.2），巨龙时代（12.10）
-6.幻化装备提示(CaerdonWardrobe)升级到4.6.0
-7.团队报警(DBM-Core)升级到12.0.8
-8.DBM五人副本模块(DBM-Dungeons)升级到221
-9.大米战利品查询(KeystoneLoot)升级到1.10.10
-10.按钮美化(Masque)升级到11.2.7
-11.全职业天赋汇总(MurlokExport)升级到20251204.012144
-12.便捷小工具插件(Plumber)升级到1.8.1
-13.稀有精英探测(RareScanner)升级到11.2.7
-14.SUF头像增强(ShadowedUnitFrames)升级到4.4.14
-15.背包物品同步(Syndicator)升级到251
-16.任务指示线(WaypointUI)升级到1.1.2
-17.游戏界面移动(BlizzMove)升级到3.7.16
-18.地图全笔记(HandyNotes_MapNotes)升级到3.1.9
-19.头像血条颜色(HealthBarColor)升级到3.6.0
-20.商人界面扩展(Krowi_ExtendedVendorUI)升级到15.0
-21.坐骑收集增强(MountsJournal)升级到11.2.22
-22.大米路线规划(MythicDungeonTools)升级到5.8.0
-23.传送菜单(TeleportMenu)升级到11.4
-24.聊天过滤器(WindChatFilter)升级到1.7.5
-25.团队框架(Cell)升级到270
-26.坐骑能量条美化(DragonSpeed)下架
-|cffFF1A1A（Interface\AddOns文件夹下，请删除DragonSpeed文件夹）|r
-27.库文件(!!!Libs)升级到20251204
-28.AFK屏保(AFKS)升级到1.10.4
-29.家宅伴侣(HomeBound)新增，v1.11 电视卫士汉化版
-30.多米诺动作条(Dominos)升级到11.2.10
+        content:SetText([[|cff19CCF9[2025年12月5日更新内容][398版]：|r
+1.家宅伴侣(HomeBound)升级到1.12
+2.库文件(!!!Libs)升级到20251205
+3.夏一可语音包(DBM-VPYike)升级到20251205
+4.多米诺动作条(Dominos)升级到11.2.11
+5.站位提醒(GTFO)升级到5.19.5
+6.全职业天赋汇总(MurlokExport)升级到20251205.012203
+7.技能栏保存(Myslot)升级到5.24.0
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
