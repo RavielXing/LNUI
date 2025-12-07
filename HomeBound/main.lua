@@ -2,11 +2,20 @@ local _, db = ...
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 
--- 由 电视卫士 于 2025/12/05 为 HomeBound 1.12 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2025/12/05 为 HomeBound 1.14 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子
--- 感谢NGA男爵凯恩、水蓝群皮皮的信息支持和测试协助
+-- 感谢NGA男爵凯恩、水蓝群群友（尤其是皮皮大佬）的信息支持和测试协助
 
-hb_settings = hb_settings or { scale = 1.1, hideCompleted = false, completedAchievs = {}, completedQuest = {}, showMinimapButton = true, filters = { achievement = true, quest = true, neutral = true, alliance = true, horde = true } }--lnui
+hb_settings = hb_settings or { 
+    scale = 1.1, --lnui
+    hideCompleted = false, 
+    useTomTom = true, 
+    completedAchievs = {}, 
+    completedQuest = {}, 
+    completedVendors = {}, 
+    showMinimapButton = true, 
+    filters = { achievement = true, quest = true, neutral = true, alliance = true, horde = true } 
+}
 dbHB = {minimap = {hide = false}}
 
 local activeWidgets = {}
@@ -62,6 +71,9 @@ end
 --Generic completion check
 local function IsRewardComplete(reward)
     if currentTab == "vendors" then 
+        if hb_settings.completedVendors[reward.id] then
+            return true
+        end
         return false
     end
     
@@ -143,7 +155,7 @@ popupGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateCo
 
 local vendorPopupTitle = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 vendorPopupTitle:SetPoint("TOP", 0, -12)
-vendorPopupTitle:SetText("出售货品")
+vendorPopupTitle:SetText("售卖商品")
 vendorPopupTitle:SetTextColor(1, 0.82, 0)
 
 local titleSeparator = vendorPopup:CreateTexture(nil, "ARTWORK")
@@ -173,12 +185,12 @@ end)
 local vendorIconCache = {} 
 local function ShowVendorPopup(npcID, vendorName)
     if not npcID or not db.vendorItems or not db.vendorItems[npcID] then 
-        print("HomeBound：未在数据库中找到商人售卖的任何货品")
+        print("HomeBound：未在数据库中找到商人售卖的任何商品")
         return
     end
 
     local items = db.vendorItems[npcID]
-    vendorPopupTitle:SetText((vendorName or "Vendor") .. "出售：")
+    vendorPopupTitle:SetText((vendorName or "Vendor") .. "售卖：")
     
     --Hide all existing item frames
     for _, frame in pairs(vendorIconCache) do
@@ -292,7 +304,7 @@ wipPopup:Hide()
 
 local wipText = wipPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 wipText:SetPoint("CENTER", 0, 0)
-wipText:SetText("供应商页签还在开发中，收藏进度不准确")
+wipText:SetText("商人页签仍在开发中")
 wipText:SetTextColor(1, 1, 1)
 
 wipPopup:EnableMouse(true)
@@ -417,7 +429,7 @@ local function ShowWowheadLinkPopup(id, rewardType)
 end
 
 local supportFrame = CreateFrame("Frame", "HB_SupportFrame", UIParent, "BackdropTemplate")
-supportFrame:SetSize(450, 184)
+supportFrame:SetSize(450, 224)
 supportFrame:SetPoint("CENTER")
 supportFrame:SetBackdrop({
   bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -431,10 +443,14 @@ supportFrame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
 supportFrame:SetFrameStrata("DIALOG")
 supportFrame:SetMovable(true)
 supportFrame:EnableMouse(true)
-supportFrame:RegisterForDrag("LeftButton")
-supportFrame:SetScript("OnDragStart", supportFrame.StartMoving)
-supportFrame:SetScript("OnDragStop", supportFrame.StopMovingOrSizing)
 supportFrame:Hide()
+
+supportFrame:SetScript("OnMouseDown", function(self, button)
+  if button == "LeftButton" then self:StartMoving() end
+end)
+supportFrame:SetScript("OnMouseUp", function(self, button)
+  if button == "LeftButton" then self:StopMovingOrSizing() end
+end)
 
 local supportTitleBg = supportFrame:CreateTexture(nil, "BACKGROUND")
 supportTitleBg:SetTexture("Interface\\Buttons\\WHITE8x8")
@@ -453,15 +469,29 @@ local supportCloseBtn = CreateFrame("Button", nil, supportFrame, "UIPanelCloseBu
 supportCloseBtn:SetPoint("TOPRIGHT", -2, -2)
 supportCloseBtn:SetSize(28, 28)
 
+local discordText = supportFrame:CreateFontString(nil, "OVERLAY")
+discordText:SetFont(STANDARD_TEXT_FONT, 13)
+discordText:SetPoint("TOPLEFT", 20, -54)
+discordText:SetText("加入我们的Discord社区！")
+discordText:SetTextColor(0.9, 0.9, 0.9, 1)
+
+local discordEditBox = CreateFrame("EditBox", nil, supportFrame, "InputBoxTemplate")
+discordEditBox:SetSize(408, 20)
+discordEditBox:SetPoint("TOPLEFT", 22, -74)
+discordEditBox:SetAutoFocus(false)
+discordEditBox:SetText("https://dsc.gg/homebound") 
+discordEditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+discordEditBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+
 local shareText = supportFrame:CreateFontString(nil, "OVERLAY")
 shareText:SetFont(STANDARD_TEXT_FONT, 13)
-shareText:SetPoint("TOPLEFT", 20, -60)
+shareText:SetPoint("TOPLEFT", 20, -110)
 shareText:SetText("分享本插件给你的朋友")
 shareText:SetTextColor(0.9, 0.9, 0.9, 1)
 
 local shareEditBox = CreateFrame("EditBox", nil, supportFrame, "InputBoxTemplate")
 shareEditBox:SetSize(408, 20)
-shareEditBox:SetPoint("TOPLEFT", 22, -80)
+shareEditBox:SetPoint("TOPLEFT", 22, -130)
 shareEditBox:SetAutoFocus(false)
 shareEditBox:SetText("https://www.curseforge.com/wow/addons/home-bound")
 shareEditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -469,13 +499,13 @@ shareEditBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
 local tipText = supportFrame:CreateFontString(nil, "OVERLAY")
 tipText:SetFont(STANDARD_TEXT_FONT, 13)
-tipText:SetPoint("TOPLEFT", 20, -120)
+tipText:SetPoint("TOPLEFT", 20, -166)
 tipText:SetText("欢迎赞赏！")
 tipText:SetTextColor(0.9, 0.9, 0.9, 1)
 
 local tipEditBox = CreateFrame("EditBox", nil, supportFrame, "InputBoxTemplate")
 tipEditBox:SetSize(408, 20)
-tipEditBox:SetPoint("TOPLEFT", 22, -140)
+tipEditBox:SetPoint("TOPLEFT", 22, -186)
 tipEditBox:SetAutoFocus(false)
 tipEditBox:SetText("https://buymeacoffee.com/bettiold")
 tipEditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -539,7 +569,7 @@ local supportIcon = CreateFrame("Button", nil, frame)
 supportIcon:SetSize(24, 24)
 supportIcon:SetPoint("LEFT", infoIcon, "RIGHT", 6, 0)
 local supportIconTexture = supportIcon:CreateTexture(nil, "ARTWORK")
-supportIconTexture:SetTexture("Interface\\FriendsFrame\\Battlenet-Portrait")
+supportIconTexture:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\discord")
 supportIconTexture:SetAllPoints(supportIcon)
 supportIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 
@@ -642,7 +672,7 @@ end
 
 --Create tabs
 local tabDecor = CreateBottomTab("Decor", "装饰", "Interface\\Icons\\INV_Crate_03")
-local tabVendors = CreateBottomTab("Vendors", "供应商", "Interface\\Icons\\INV_Misc_Bag_10")
+local tabVendors = CreateBottomTab("Vendors", "商人", "Interface\\Icons\\INV_Misc_Bag_10")
 UpdateTabStyles()
 
 --Filters dropdown
@@ -690,6 +720,19 @@ minimapCheckbox:SetScript("OnClick", function(self)
       hb_settings.showMinimapButton = true
     end
   end
+end)
+
+--TomTom
+local tomtomCheckbox = CreateFrame("CheckButton", "HB_TomTomCheckbox", frame, "UICheckButtonTemplate")
+tomtomCheckbox:SetPoint("LEFT", minimapCheckboxText, "RIGHT", 10, 0)
+tomtomCheckbox:SetSize(26, 26)
+tomtomCheckbox:Hide() 
+local tomtomCheckboxText = tomtomCheckbox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+tomtomCheckboxText:SetPoint("LEFT", tomtomCheckbox, "RIGHT", 2, 0)
+tomtomCheckboxText:SetText("TomTom")
+
+tomtomCheckbox:SetScript("OnClick", function(self)
+    hb_settings.useTomTom = self:GetChecked()
 end)
 
 local scaleSlider = CreateFrame("Slider", "HB_ScaleSlider", frame, "UISliderTemplate")
@@ -856,6 +899,8 @@ end
 
 --Create vendor line
 local function CreateVendorLine(parent, vendor, y)
+    local isComplete = IsRewardComplete(vendor)
+
     local line = CreateFrame("Button", nil, parent)
     line:SetPoint("TOPLEFT", 10, y)
     line:SetSize(590, 22)
@@ -864,13 +909,17 @@ local function CreateVendorLine(parent, vendor, y)
     local collectedDot = line:CreateTexture(nil, "OVERLAY")
     collectedDot:SetSize(32, 32); collectedDot:SetScale(0.3); collectedDot:SetPoint("LEFT", 0, 0)
     
-    --Temporary
-    collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress")
-    
     local text = line:CreateFontString(nil, "OVERLAY")
     text:SetFont(STANDARD_TEXT_FONT, 12); text:SetPoint("LEFT", 20, 0); text:SetJustifyH("LEFT")
     text:SetText(vendor.title or "未知NPC")
-    text:SetTextColor(0.9, 0.9, 0.9, 1)
+
+    if isComplete then
+        text:SetTextColor(0.64, 0.64, 0.64, 1)
+        collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\collected")
+    else
+        text:SetTextColor(0.9, 0.9, 0.9, 1)
+        collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress")
+    end
 
     --Icon
     if vendor.icon then
@@ -903,10 +952,23 @@ local function CreateVendorLine(parent, vendor, y)
         end
         GameTooltip:AddLine("\n|cff00ff00<左键点击>|r查看售卖商品", 1, 1, 1)
         GameTooltip:AddLine("|cff00ff00<右键点击>|r创建地图标记", 1, 1, 1)
+        GameTooltip:AddLine("\n|cffb0b0b0<Alt+左键点击>标记为已收集|r", 1, 1, 1)
+        GameTooltip:AddLine("|cffb0b0b0<Alt+右键点击>标记为未收集|r", 1, 1, 1)
         GameTooltip:Show()
     end)
     
     line:SetScript("OnClick", function(self, button)
+        if IsAltKeyDown() then
+            if button == "LeftButton" then
+              hb_settings.completedVendors[vendor.id] = true
+              BuildUI()
+            elseif button == "RightButton" then
+              hb_settings.completedVendors[vendor.id] = nil
+              BuildUI()
+            end
+            return
+        end
+
         if button == "LeftButton" then
              ShowVendorPopup(vendor.id, vendor.title)
         elseif button == "RightButton" then
@@ -916,10 +978,17 @@ local function CreateVendorLine(parent, vendor, y)
 
             local targetMapID = vendor.mapIDWaypoint or vendor.mapID
             if targetMapID and vendor.x and vendor.y then
+              if TomTom and hb_settings.useTomTom then
+                TomTom:AddWaypoint(targetMapID, vendor.x / 100, vendor.y / 100, {
+                    title = vendor.title
+                })
+              else
                 local waypoint = UiMapPoint.CreateFromCoordinates(targetMapID, vendor.x / 100, vendor.y / 100)
                 C_Map.SetUserWaypoint(waypoint)
                 C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-                C_Map.OpenWorldMap(vendor.mapID)
+              end
+
+              C_Map.OpenWorldMap(vendor.mapID)
             end
         end
     end)
@@ -952,7 +1021,6 @@ local function CreateRewardLine(parent, reward, y)
   end
 
   local isComplete = IsRewardComplete(reward)
-  if hb_settings.hideCompleted and isComplete then return y end
 
   local line = CreateFrame("Button", nil, parent)
   line:SetPoint("TOPLEFT", 10, y)
@@ -974,7 +1042,7 @@ local function CreateRewardLine(parent, reward, y)
   end
 
   if isComplete then
-    text:SetTextColor(0.5, 0.5, 0.5, 1); collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\collected")
+    text:SetTextColor(0.64, 0.64, 0.64, 1); collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\collected")
   else
     text:SetTextColor(0.9, 0.9, 0.9, 1); collectedDot:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\progress")
   end
@@ -1062,7 +1130,7 @@ local function CreateRewardLine(parent, reward, y)
   end)
 
   line:SetScript("OnLeave", function(self)
-    if isComplete then text:SetTextColor(0.5, 0.5, 0.5, 1) else text:SetTextColor(0.9, 0.9, 0.9, 1) end
+    if isComplete then text:SetTextColor(0.64, 0.64, 0.64, 1) else text:SetTextColor(0.9, 0.9, 0.9, 1) end
     GameTooltip:Hide()
     previewFrame:Hide()
     previewFrame.model:Hide()
@@ -1108,12 +1176,7 @@ function BuildUI()
                   local typeMatch = (rewardType == "quest" and hb_settings.filters.quest) or (rewardType == "achievement" and hb_settings.filters.achievement)
                   if not typeMatch then showItem = false end
               end
-              
-              --Apply Hide Completed Filter
-              if hb_settings.hideCompleted and IsRewardComplete(item) then
-                  showItem = false
-              end
-              
+
               if showItem then
                   table.insert(visibleRewards, item)
               end
@@ -1121,25 +1184,34 @@ function BuildUI()
       end
       
       if #visibleRewards > 0 then
-          local allInCategoryComplete = true
-          
+          local catTotal = 0
+          local catCompleted = 0
           for _, reward in ipairs(visibleRewards) do
-              if not IsRewardComplete(reward) then allInCategoryComplete = false; break end
-          end
-
-          hasContent = true
-          local header, collapsed, newY = CreateHeader(scrollChild, group, visibleRewards, y)
-          y = newY
-          if not collapsed then
-              local original_y = y
-              for _, item in ipairs(visibleRewards) do 
-                  if currentTab == "vendors" then
-                    y = CreateVendorLine(scrollChild, item, y)
-                  else
-                    y = CreateRewardLine(scrollChild, item, y) 
-                  end
+              catTotal = catTotal + 1
+              if IsRewardComplete(reward) then
+                  catCompleted = catCompleted + 1
               end
-              if y < original_y then y = y - 10 end
+          end
+          
+          local isFullyComplete = (catTotal > 0 and catTotal == catCompleted)
+
+          if not (hb_settings.hideCompleted and isFullyComplete) then
+              hasContent = true
+              local header, collapsed, newY = CreateHeader(scrollChild, group, visibleRewards, y)
+              y = newY
+              if not collapsed then
+                  local original_y = y
+                  for _, item in ipairs(visibleRewards) do 
+                      if not (hb_settings.hideCompleted and IsRewardComplete(item)) then
+                          if currentTab == "vendors" then
+                            y = CreateVendorLine(scrollChild, item, y)
+                          else
+                            y = CreateRewardLine(scrollChild, item, y) 
+                          end
+                      end
+                  end
+                  if y < original_y then y = y - 10 end
+              end
           end
       end
   end
@@ -1158,12 +1230,17 @@ init:RegisterEvent("ADDON_LOADED")
 init:RegisterEvent("PLAYER_ENTERING_WORLD")
 init:RegisterEvent("ACHIEVEMENT_EARNED")
 init:RegisterEvent("QUEST_TURNED_IN")
+init:RegisterEvent("MERCHANT_SHOW")
 
 init:SetScript("OnEvent", function(self, event, addon)
-  if event == "ADDON_LOADED" and addon == "HomeBound" then    
+  if event == "ADDON_LOADED" and addon == "HomeBound" then
     hb_settings.completedAchievs = hb_settings.completedAchievs or {}
     hb_settings.completedQuest = hb_settings.completedQuest or {}
+    hb_settings.completedVendors = hb_settings.completedVendors or {}
+    
     hb_settings.showMinimapButton = hb_settings.showMinimapButton == nil and true or hb_settings.showMinimapButton
+    if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
+
     hb_settings.filters = hb_settings.filters or { achievement = true, quest = true, neutral = true, alliance = true, horde = true }
 
     if hb_settings.filters.neutral == nil then hb_settings.filters.neutral = true end
@@ -1171,6 +1248,7 @@ init:SetScript("OnEvent", function(self, event, addon)
     if hb_settings.filters.horde == nil then hb_settings.filters.horde = true end
     
     minimapCheckbox:SetChecked(hb_settings.showMinimapButton)
+    
     if not AchievementFrame then AchievementFrame_LoadUI() end
     local ldb = LibStub:GetLibrary("LibDataBroker-1.1", true)
     if ldb then
@@ -1194,9 +1272,26 @@ init:SetScript("OnEvent", function(self, event, addon)
     vendorPopup:SetScale(scale)
     BuildUI()
     if not hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound") end
+
+    if TomTom then
+        tomtomCheckbox:Show()
+        tomtomCheckbox:SetChecked(hb_settings.useTomTom)
+    else tomtomCheckbox:Hide() end
+
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
   elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
     C_Timer.After(0.5, BuildUI)
+  elseif event == "MERCHANT_SHOW" then
+    local guid = UnitGUID("npc")
+    if guid then
+        local npcID = select(6, strsplit("-", guid))
+        npcID = tonumber(npcID)
+        if npcID and db.vendorItems[npcID] and not hb_settings.completedVendors[npcID] then
+          hb_settings.completedVendors[npcID] = true
+          print("|cffffd700Home Bound：|r新商人标记为已收集")
+          BuildUI()
+        end
+    end
   end
 end)
 

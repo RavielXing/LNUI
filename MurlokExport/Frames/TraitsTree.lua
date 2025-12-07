@@ -212,7 +212,7 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 			local entryInfo = C_Traits.GetEntryInfo(self:GetConfigID(), entryId)
 			local trait = traits[entryInfo.definitionID]
 			if entryInfo and entryInfo.definitionID and trait then
-				if trait.count > 0 or #button.nodeInfo.entryIDs == 2 then			
+				if trait.count > 0 or #button.nodeInfo.entryIDs == 2 then
 					if i == 1 then
 						firstSpendValue = trait.count
 						firstSpendRank = core:getRankColor(trait.rank)
@@ -252,6 +252,16 @@ end
 
 function TraitsFrameMixin:OnHide()
 	TalentFrameBaseMixin.OnHide(self)
+end
+
+function TraitsFrameMixin:OnUpdate()
+	-- 1.4.0: suppress TalentFrameBaseMixin.OnUpdate() to prevent reset of talent buttons
+	self:SetScript("OnUpdate", nil)
+	for button, isDirty in pairs(self.buttonsWithDirtyEdges) do
+		if isDirty then
+			self:UpdateEdgesForButton(button)
+		end
+	end
 end
 
 function TraitsFrameMixin:OnEvent(event, ...)

@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20250811" and now <= "20250814" then
+        if now >= "20251207" and now <= "20251213" then
             local greetings = {
-                {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}, {"如背包打不开，请删除Interface/AddOns/下的CanIMogIt文件夹。|cff96ff00每次更新，养成看【老农插件中心-更新说明】的习惯。|r"}
+                {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}, {"|cff19CCF9{老农}老农整合包|r在【网易DD、黑盒工坊、新手盒子、大脚】下载位置：正式服-插件库-整合插件。|cffFF1A1A非常不建议通过用户配置分享方式下载更新。|r|cff00ff00小地图“牛头”图标，进入老农插件中心，可对所有插件进行设置。|r"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20250811 + 1
+                local day = tonumber(now) - 20251207 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

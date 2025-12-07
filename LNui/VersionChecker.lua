@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 398
+    local version = 399
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,14 +89,14 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月5日更新内容][398版]：|r
-1.家宅伴侣(HomeBound)升级到1.12
-2.库文件(!!!Libs)升级到20251205
-3.夏一可语音包(DBM-VPYike)升级到20251205
-4.多米诺动作条(Dominos)升级到11.2.11
-5.站位提醒(GTFO)升级到5.19.5
-6.全职业天赋汇总(MurlokExport)升级到20251205.012203
-7.技能栏保存(Myslot)升级到5.24.0
+        content:SetText([[|cff19CCF9[2025年12月7日更新内容][399版]：|r
+1.家宅伴侣(HomeBound)升级到1.14
+2.全职业天赋汇总(MurlokExport)升级到20251207.013733
+3.便捷小工具插件(Plumber)升级到1.8.2
+4.聊天过滤器(WindChatFilter)升级到1.7.6
+5.密语管理(WhisperPop)升级到4.71
+6.库文件(!!!Libs)升级到20251206
+7.技能栏保存(Myslot)升级到5.24.1
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

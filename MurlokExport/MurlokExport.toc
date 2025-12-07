@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
-## Version: 1.3.0
+## Version: 1.4.0
 ## Notes: Simple addon to display Murlok.io rated Mythic+ or PvP data
 ## Author: Alexandrix (EU - Teldrassil)
 ## X-Credits: Big thanks to |cff00ccffMurlok.io|r team for providing rated data

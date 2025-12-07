@@ -12,7 +12,7 @@ if GetLocale() ~= "zhTW" then return end
 local _, addon = ...
 
 addon.L = {
-	["title"] = "WhisperPop",
+	["title"] = "密語管理",
 	["no new messages"] = "沒有未閱讀消息",
 	["desc"] = "顯示角色發送與接收到的密語聊天消息，並且將聊天記錄跨角色保存。",
 	["new messages from"] = "未閱讀消息來自: ",

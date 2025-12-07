@@ -9,7 +9,7 @@
 ## Category-zhTW: 界面
 ## DefaultState: Disabled
 ## Author: Bettiold
-## Version: 1.12
+## Version: 1.14
 ## Notes: 收集家宅装饰时的最佳伴侣！
 ## SavedVariables: hb_settings, dbHB
 

@@ -12,12 +12,12 @@ if GetLocale() ~= "zhCN" then return end
 local _, addon = ...
 
 addon.L = {
-	["title"] = "密语记录",
+	["title"] = "密语管理",
 	["desc"] = "显示角色发送与接收到的密语聊天消息，并且将聊天记录跨角色保存。",
 	["no new messages"] = "没有未阅读消息",
 	["new messages from"] = "未阅读消息来自: ",
 	["receive only"] = "仅显示接收到的消息",
-	["toggle frame"] = "打开/关闭密语记录窗口",
+	["toggle frame"] = "打开/关闭WhisperPop框体",
 	["general options"] = "一般选项",
 	["sound notify"] = "启用声音提示",
 	["timestamp"] = "显示时间戳",

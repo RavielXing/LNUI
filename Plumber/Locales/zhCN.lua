@@ -1,6 +1,4 @@
-﻿--
-
-if not (GetLocale() == "zhCN") then return end;
+﻿if not (GetLocale() == "zhCN") then return end;
 
 local _, addon = ...
 local L = addon.L;
@@ -38,6 +36,8 @@ L["Version"] = "版本";
 L["New Features"] = "新功能";
 L["New Feature Abbr"] = "新";
 L["Format Month Day"] = "%s%d日";
+L["Always On Module"] = "此模块将被一直启用。";
+L["Return To Module List"] = "返回模块列表";
 
 
 --Settings Category
@@ -62,6 +62,8 @@ L["KW Transmog"] = "幻化";
 L["KW Vendor"] = "商人";
 L["KW LegionRemix"] = "军团再临";
 L["KW Housing"] = "房屋住宅";
+L["KW Combat"] = "战斗";
+L["KW ActionBar"] = "动作条技能栏";
 
 --Filter Sort Method
 L["SortMethod 1"] = "名称";  --Alphabetical Order
@@ -582,6 +584,8 @@ L["Drawer Option Hide Unusable Tooltip"] = "隐藏身上没有的物品和未学
 L["Drawer Option Hide Unusable Tooltip 2"] = "消耗品例如药水不受此选项影响。"
 L["Drawer Option Update Frequently"] = "频繁更新";
 L["Drawer Option Update Frequently Tooltip"] = "在你背包或法术书发生变化时更新所有收纳宏。启用此选项可能会略微增加运算量。";
+L["ModuleName DrawerMacro"] = "技能收纳宏";
+L["ModuleDescription DrawerMacro"] = "创建自定义弹出菜单来整理你的物品、法术、宠物、坐骑、玩具。\n\n要创建技能收纳宏, 请先创建一个新宏，然后在宏编辑框中输入 |cffd7c0a3#plumber:drawer|r";
 
 
 --New Expansion Landing Page
@@ -709,3 +713,16 @@ L["Match Pattern Rep 1"] = "你的战团在(.+)中的声望值提高了([%d%,]+)
 L["Match Pattern Rep 2"] = "你在(.+)中的声望值提高了([%d%,]+)点";   --FACTION_STANDING_INCREASED
 
 L["Match Pattern Transmog Set Partially Known"] = "^包含(%d)";   --TRANSMOG_SET_PARTIALLY_KNOWN_CLASS
+
+--Player Housing
+L["ModuleName Housing_Macro"] = "住房宏观调控";
+L["ModuleDescription Housing_Macro"] = "您可以创建一个“传送回家”宏：首先新建一个宏，然后在命令输入框中输入 |cffd7c0a3#plumber:home|r。";
+L["Teleport Home"] = "传送到家";
+L["Instruction Drag To Action Bar"] = "<单击并将其拖动到您的操作栏>";
+L["Toggle Torch"] = "切换火炬";
+L["ModuleName Housing_DecorHover"] = "编辑器：对象名称和副本";
+L["ModuleDescription Housing_DecorHover"] = "在装饰模式下：\n\n-将光标悬停在装饰上以显示其名称和存储中的项目数。\n\n-允许您按Alt键“复制”装饰。\n\n新对象将不会继承当前的角度和比例。";
+L["Duplicate"] = "复制";
+L["Duplicate Decor Key"] = "\“复制”密钥";
+L["Enable Duplicate"] = "启用“复制”";
+L["Enable Duplicate tooltip"] = "在装饰模式下，您可以将光标悬停在装饰上，然后按键放置此对象的另一个实例。";

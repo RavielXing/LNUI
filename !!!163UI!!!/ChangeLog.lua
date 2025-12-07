@@ -8,13 +8,22 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年12月7日更新内容][399版]：|r
+1.家宅伴侣(HomeBound)升级到1.14
+2.全职业天赋汇总(MurlokExport)升级到20251207.013733
+3.便捷小工具插件(Plumber)升级到1.8.2
+4.聊天过滤器(WindChatFilter)升级到1.7.6
+5.密语管理(WhisperPop)升级到4.71
+6.库文件(!!!Libs)升级到20251206
+7.技能栏保存(Myslot)升级到5.24.1
+
 |cff19CCF9[2025年12月5日更新内容][398版]：|r
 1.家宅伴侣(HomeBound)升级到1.12
 2.库文件(!!!Libs)升级到20251205
 3.夏一可语音包(DBM-VPYike)升级到20251205
 4.多米诺动作条(Dominos)升级到11.2.11
 5.站位提醒(GTFO)升级到5.19.5
-6.全职业天赋汇总(MurlokExport)升级到20251205.012203
+6.全职业天赋汇总(MurlokExport)升级到20251205.142201
 7.技能栏保存(Myslot)升级到5.24.0
 
 |cff19CCF9[2025年12月4日更新内容][397版]：|r
