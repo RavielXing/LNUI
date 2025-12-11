@@ -118,9 +118,14 @@ function WayPointPositionButton.OnClick(widget, button, down)
             local xl = WayPointContainer.CoordX:GetText():len()
             local yl = WayPointContainer.CoordY:GetText():len()
             if xl ~= 0 and yl ~= 0 then
-                local x = WayPointContainer.CoordX:GetNumber()
-                local y = WayPointContainer.CoordY:GetNumber()
-                WayPointPositionButton:SetWayPoint(x, y)
+                -- 使用tonumber将文本转换为数字，支持小数
+                local x = tonumber(WayPointContainer.CoordX:GetText())
+                local y = tonumber(WayPointContainer.CoordY:GetText())
+                if x and y then
+                    WayPointPositionButton:SetWayPoint(x, y)
+                else
+                    print(LOCALE_zhCN and "|cFFFF0000请输入有效的坐标数字！|r" or "|cFFFF0000请输入有效的坐标数字！|r")
+                end
             end
             WayPointContainer:Close()
         else
@@ -167,7 +172,7 @@ end)
 local WayPointContainer = CreateFrame("Frame", "WayPointContainer",
                                       WorldMapFrame)
 WayPointContainer:SetFrameStrata("DIALOG")
-WayPointContainer:SetWidth(100)
+WayPointContainer:SetWidth(120) -- 增加宽度以容纳更多字符
 WayPointContainer:SetHeight(25)
 
 function WayPointContainer:ChangePointWithWorldMapFrameSize()
@@ -209,38 +214,115 @@ local function OnCoordEnterPressed(editBox)
             WayPointContainer.CoordY:SetFocus()
         end
     else
-        if WayPointContainer.CoordX:GetText():len() ~= 0 and
-            WayPointContainer.CoordY:GetText():len() ~= 0 then
-            local x = WayPointContainer.CoordX:GetNumber()
-            local y = WayPointContainer.CoordY:GetNumber()
-            WayPointPositionButton:SetWayPoint(x, y)
-            WayPointContainer:Close()
-        elseif WayPointContainer.CoordY:GetText():len() ~= 0 and
-            WayPointContainer.CoordX:GetText():len() == 0 then
+        local xText = WayPointContainer.CoordX:GetText()
+        local yText = WayPointContainer.CoordY:GetText()
+        
+        if xText:len() ~= 0 and yText:len() ~= 0 then
+            -- 使用tonumber将文本转换为数字，支持小数
+            local x = tonumber(xText)
+            local y = tonumber(yText)
+            if x and y then
+                WayPointPositionButton:SetWayPoint(x, y)
+                WayPointContainer:Close()
+            else
+                print(LOCALE_zhCN and "|cFFFF0000请输入有效的坐标数字！|r" or "|cFFFF0000请输入有效的坐标数字！|r")
+            end
+        elseif yText:len() ~= 0 and xText:len() == 0 then
             WayPointContainer.CoordY:ClearFocus()
             WayPointContainer.CoordX:SetFocus()
         end
     end
 end
 
+-- 创建坐标输入框
 WayPointContainer.CoordY = CreateFrame("EditBox", "WayPointCoordY",
-WayPointContainer, "InputBoxTemplate")
+                                       WayPointContainer, "InputBoxTemplate")
 WayPointContainer.CoordY:SetAutoFocus(false)
-WayPointContainer.CoordY:SetSize(30, 20)
-WayPointContainer.CoordY:SetNumeric(true)
-WayPointContainer.CoordY:SetMaxLetters(2)
-WayPointContainer.CoordY:SetPoint("LEFT", WayPointContainer, "CENTER", 0, 0)
+WayPointContainer.CoordY:SetSize(45, 20) -- 增加宽度
+WayPointContainer.CoordY:SetNumeric(false) -- 设置为false以支持小数点
+WayPointContainer.CoordY:SetMaxLetters(7) -- 允许更多字符，如"100.00"
+WayPointContainer.CoordY:SetPoint("LEFT", WayPointContainer, "CENTER", 5, 0) -- 调整位置
 WayPointContainer.CoordY:SetScript("OnTabPressed", OnCoordTabPressed)
 WayPointContainer.CoordY:SetScript("OnEnterPressed", OnCoordEnterPressed)
+
+-- 限制只能输入数字和小数点
+WayPointContainer.CoordY:SetScript("OnTextChanged", function(self)
+    local text = self:GetText()
+    -- 移除所有非数字和小数点的字符
+    local newText = text:gsub("[^0-9.]", "")
+    -- 确保只有一个小数点
+    local dotCount = 0
+    for i = 1, #newText do
+        if string.sub(newText, i, i) == "." then
+            dotCount = dotCount + 1
+            if dotCount > 1 then
+                newText = newText:sub(1, i-1) .. newText:sub(i+1)
+                break
+            end
+        end
+    end
+    -- 确保小数点后最多两位
+    local dotIndex = newText:find("%.")
+    if dotIndex then
+        local decimalPart = newText:sub(dotIndex + 1)
+        if #decimalPart > 2 then
+            newText = newText:sub(1, dotIndex + 2)
+        end
+    end
+    -- 确保整数部分不超过3位（0-100）
+    local integerPart = dotIndex and newText:sub(1, dotIndex - 1) or newText
+    if #integerPart > 3 then
+        newText = integerPart:sub(1, 3) .. (dotIndex and newText:sub(dotIndex) or "")
+    end
+    if text ~= newText then
+        self:SetText(newText)
+    end
+end)
+
 WayPointContainer.CoordX = CreateFrame("EditBox", "WayPointCoordX",
-WayPointContainer, "InputBoxTemplate")
+                                       WayPointContainer, "InputBoxTemplate")
 WayPointContainer.CoordX:SetAutoFocus(false)
-WayPointContainer.CoordX:SetSize(30, 20)
-WayPointContainer.CoordX:SetNumeric(true)
-WayPointContainer.CoordX:SetMaxLetters(2)
-WayPointContainer.CoordX:SetPoint("RIGHT", WayPointContainer, "CENTER", -10, 0)
+WayPointContainer.CoordX:SetSize(45, 20) -- 增加宽度
+WayPointContainer.CoordX:SetNumeric(false) -- 设置为false以支持小数点
+WayPointContainer.CoordX:SetMaxLetters(7) -- 允许更多字符，如"100.00"
+WayPointContainer.CoordX:SetPoint("RIGHT", WayPointContainer, "CENTER", -10, 0) -- 调整位置
 WayPointContainer.CoordX:SetScript("OnTabPressed", OnCoordTabPressed)
 WayPointContainer.CoordX:SetScript("OnEnterPressed", OnCoordEnterPressed)
+
+-- 对X坐标框也应用相同的文本验证
+WayPointContainer.CoordX:SetScript("OnTextChanged", function(self)
+    local text = self:GetText()
+    -- 移除所有非数字和小数点的字符
+    local newText = text:gsub("[^0-9.]", "")
+    -- 确保只有一个小数点
+    local dotCount = 0
+    for i = 1, #newText do
+        if string.sub(newText, i, i) == "." then
+            dotCount = dotCount + 1
+            if dotCount > 1 then
+                newText = newText:sub(1, i-1) .. newText:sub(i+1)
+                break
+            end
+        end
+    end
+    -- 确保小数点后最多两位
+    local dotIndex = newText:find("%.")
+    if dotIndex then
+        local decimalPart = newText:sub(dotIndex + 1)
+        if #decimalPart > 2 then
+            newText = newText:sub(1, dotIndex + 2)
+        end
+    end
+    -- 确保整数部分不超过3位（0-100）
+    local integerPart = dotIndex and newText:sub(1, dotIndex - 1) or newText
+    if #integerPart > 3 then
+        newText = integerPart:sub(1, 3) .. (dotIndex and newText:sub(dotIndex) or "")
+    end
+    if text ~= newText then
+        self:SetText(newText)
+    end
+end)
+
 WayPointContainer:Hide()
 
 

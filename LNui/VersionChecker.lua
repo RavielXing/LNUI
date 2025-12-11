@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 399
+    local version = 400
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,14 +89,17 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月7日更新内容][399版]：|r
-1.家宅伴侣(HomeBound)升级到1.14
-2.全职业天赋汇总(MurlokExport)升级到20251207.013733
-3.便捷小工具插件(Plumber)升级到1.8.2
-4.聊天过滤器(WindChatFilter)升级到1.7.6
-5.密语管理(WhisperPop)升级到4.71
-6.库文件(!!!Libs)升级到20251206
-7.技能栏保存(Myslot)升级到5.24.1
+        content:SetText([[|cff19CCF9[2025年12月11日更新内容][400版]：|r
+1.家宅装饰清单(HomeBound)升级到1.16c
+2.背包增强插件(Baganator)升级到773
+3.背包物品同步(Syndicator)升级到252
+4.团队框架(Cell)升级到272
+5.地图标记(HandyNotes)主程序升级到1.6.27，各模块升级到128
+6.商人界面扩展(Krowi_ExtendedVendorUI)升级到15.2
+7.团长工具(MRT)升级到5240
+8.全职业天赋汇总(MurlokExport)升级到20251210.012331
+9.任务指示线(WaypointUI)升级到1.2.1
+10.稀有精英探测(RareScanner)升级到11.2.7.1
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

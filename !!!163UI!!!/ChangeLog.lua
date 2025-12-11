@@ -8,8 +8,20 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年12月11日更新内容][400版]：|r
+1.家宅装饰清单(HomeBound)升级到1.16c
+2.背包增强插件(Baganator)升级到773
+3.背包物品同步(Syndicator)升级到252
+4.团队框架(Cell)升级到272
+5.地图标记(HandyNotes)主程序升级到1.6.27，各模块升级到128
+6.商人界面扩展(Krowi_ExtendedVendorUI)升级到15.2
+7.团长工具(MRT)升级到5240
+8.全职业天赋汇总(MurlokExport)升级到20251210.012331
+9.任务指示线(WaypointUI)升级到1.2.1
+10.稀有精英探测(RareScanner)升级到11.2.7.1
+
 |cff19CCF9[2025年12月7日更新内容][399版]：|r
-1.家宅伴侣(HomeBound)升级到1.14
+1.家宅装饰清单(HomeBound)升级到1.14
 2.全职业天赋汇总(MurlokExport)升级到20251207.013733
 3.便捷小工具插件(Plumber)升级到1.8.2
 4.聊天过滤器(WindChatFilter)升级到1.7.6
@@ -18,7 +30,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 7.技能栏保存(Myslot)升级到5.24.1
 
 |cff19CCF9[2025年12月5日更新内容][398版]：|r
-1.家宅伴侣(HomeBound)升级到1.12
+1.家宅装饰清单(HomeBound)升级到1.12
 2.库文件(!!!Libs)升级到20251205
 3.夏一可语音包(DBM-VPYike)升级到20251205
 4.多米诺动作条(Dominos)升级到11.2.11
@@ -57,7 +69,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 |cffFF1A1A（Interface\AddOns文件夹下，请删除DragonSpeed文件夹）|r
 27.库文件(!!!Libs)升级到20251204
 28.AFK屏保(AFKS)升级到1.10.4
-29.家宅伴侣(HomeBound)新增，v1.11 电视卫士汉化版
+29.家宅装饰清单(HomeBound)新增，v1.11 电视卫士汉化版
 30.多米诺动作条(Dominos)升级到11.2.10
 
 |cff19CCF9[2025年12月1日更新内容][395、6版]：|r

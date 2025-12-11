@@ -9,7 +9,7 @@
 ## Category-zhTW: 商業
 ## X-Prefix: KrowiEVU
 ## X-Acronym: KEVU
-## Version: 15.0
+## Version: 15.2
 ## Author: Krowi-Frostmane EU
 ## LoadWith: Blizzard_MerchantFrame
 ## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug

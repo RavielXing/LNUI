@@ -28,7 +28,7 @@ local BNGetNumFriends = BNGetNumFriends
 local BNGetFriendInfo = C_BattleNet.GetFriendAccountInfo
 local BNGetFriendInfoByID = C_BattleNet.GetAccountInfoByID
 local GMChatFrame_IsGM = GMChatFrame_IsGM
--- 不将 ChatFrame_GetMessageEventFilters 声明为局部变量，直接使用全局函数
+local ChatFrame_GetMessageEventFilters = ChatFrame_GetMessageEventFilters or ChatFrameUtil.GetMessageEventFilters
 local ChatFrame_SendTell = ChatFrame_SendTell or ChatFrameUtil.SendTell
 local ChatFrame_SendBNetTell = ChatFrame_SendBNetTell or ChatFrameUtil.SendBNetTell
 local InviteUnit = C_PartyInfo.InviteUnit  --api更新

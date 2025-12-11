@@ -5,29 +5,18 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
 ## Dependencies: !!!Libs
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Notes: Handy notes for your maps
 ## Notes-frFR: Notes pratiques pour vos cartes.
 ## Author: Xinhuan
-## Version: v1.6.26-2
+## Version: v1.6.27
 ## DefaultState: enabled
 ## X-eMail: xinhuan @ gmail DOT com
 ## OptionalDeps: Ace3, TomTom, HereBeDragons
 ## X-Curse-Project-ID: 14154
 ## X-WoWI-ID: 15716
 ## X-Wago-ID: mNwQMlKo
-
-## Category: Map
-## Category-deDE: Karte
-## Category-esES: Mapa
-## Category-esMX: Mapa
-## Category-frFR: Carte
-## Category-itIT: Mappa
-## Category-koKR: 지도
-## Category-ptBR: Mapa
-## Category-ruRU: Карта
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
-
 ## SavedVariables: HandyNotesDB, HandyNotes_HandyNotesDB
 
 # Library files

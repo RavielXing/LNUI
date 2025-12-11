@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 127
+## Version: 128
 ## Notes: Warlords of Draenor Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

@@ -6,7 +6,7 @@
 ## IconTexture: 5770811
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 127
+## Version: 128
 ## Notes: The War Within Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

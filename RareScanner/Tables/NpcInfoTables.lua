@@ -153,10 +153,18 @@ private.NPC_INFO = {
 	[241919] = { zoneID = 0, displayID = 71961 }; --Purple Peat
 	[244782] = { zoneID = 0, displayID = 126745 }; --Eye of Greed
 	[246366] = { zoneID = 0, displayID = 100503 }; --The Harvester
-	[248660] = { zoneID = 0, displayID = 63864 }; --Lost Legion Infernal
-	[248661] = { zoneID = 0, displayID = 68734 }; --Infernal of the End Times
-	[248688] = { zoneID = 0, displayID = 63864 }; --Lost Legion Infernal
-	[248689] = { zoneID = 0, displayID = 68734 }; --Infernal of the End Times
+	[248660] = { zoneID = {
+				[630] = { x = 4297, y = 2327, artID = { 653 }, overlay = { "4220-7136","4297-2327" } };
+				[634] = { x = 8504, y = 1047, artID = { 657 }, overlay = { "8504-1047" } };
+				[641] = { x = 5788, y = 6475, artID = { 664 }, overlay = { "5788-6475" } };
+				[643] = { x = 3553, y = 3727, artID = { 666 }, overlay = { "3553-3727" } };
+				[646] = { x = 5925, y = 5177, artID = { 669 }, overlay = { "5925-5177" } };
+				[650] = { x = 5039, y = 6491, artID = { 674 }, overlay = { "5039-6491" } };
+				[680] = { x = 3391, y = 8011, artID = { 704 }, overlay = { "3391-8011" } };
+			  }, displayID = 63864, reset = true, event = 8 }; --Lost Legion Infernal
+	[248661] = { zoneID = 0, displayID = 68734, reset = true, event = 8 }; --Infernal of the End Times
+	[248688] = { zoneID = 0, displayID = 63864, reset = true, event = 8 }; --Lost Legion Infernal
+	[248689] = { zoneID = 0, displayID = 68734, reset = true, event = 8 }; --Infernal of the End Times
 	[248925] = { zoneID = 0, displayID = 106055 }; --Eternus
 	[248954] = { zoneID = 0, displayID = 106055 }; --Eternus
 	[249008] = { zoneID = 0, displayID = 106055 }; --Eternus

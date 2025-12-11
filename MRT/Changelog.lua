@@ -1,7 +1,7 @@
 local GlobalAddonName, ExRT = ...
 
 ExRT.Options.Changelog = [=[
-v.5230
-* Added Midnight beta support
-* Fixes
+v.5240-MoP
+* ToT updates
+
 ]=]
