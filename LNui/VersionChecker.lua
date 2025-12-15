@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 400
+    local version = 401
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,17 +89,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月11日更新内容][400版]：|r
-1.家宅装饰清单(HomeBound)升级到1.16c
-2.背包增强插件(Baganator)升级到773
-3.背包物品同步(Syndicator)升级到252
-4.团队框架(Cell)升级到272
-5.地图标记(HandyNotes)主程序升级到1.6.27，各模块升级到128
-6.商人界面扩展(Krowi_ExtendedVendorUI)升级到15.2
-7.团长工具(MRT)升级到5240
-8.全职业天赋汇总(MurlokExport)升级到20251210.012331
-9.任务指示线(WaypointUI)升级到1.2.1
-10.稀有精英探测(RareScanner)升级到11.2.7.1
+        content:SetText([[|cff19CCF9[2025年12月15日更新内容][401版]：|r
+1.家宅装饰清单(HomeBound)升级到1.17
+2.伤害统计-进阶死亡纪录(Details_DeathGraphs)升级到11.2.7.134
+3.坐骑收集增强(MountsJournal)升级到11.2.23
+4.全职业天赋汇总(MurlokExport)升级到20251215.012627
+5.任务指示线(WaypointUI)升级到1.2.3
+6.世界任务增强(WorldQuestTracker)升级到11.2.0.541
+7.老农小功能集(LNui)升级到20251212
+8.便捷小工具插件(Plumber)升级到1.8.3
+9.游戏界面移动(BlizzMove)升级到3.7.18
+10.多米诺动作条(Dominos)升级到11.2.13
+11.技能冷却计时(OmniCC)升级到11.2.8
+12.技能超距提示(tullaRange)升级到11.2.3
+13.按钮美化(Masque)升级到11.2.8
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

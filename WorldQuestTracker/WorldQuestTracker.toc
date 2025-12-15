@@ -12,7 +12,8 @@
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v11.2.0.540-Retail
+
+## Version: v11.2.7.541-Retail
 
 
 #@no-lib-strip@

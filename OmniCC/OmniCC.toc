@@ -5,6 +5,8 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface/Icons/spell_nature_timestop
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Notes: Cooldown count for everything
 ## Notes-esMX: Contador de tiempo de reutilización
 ## Notes-esES: Contador de tiempo de reutilización
@@ -12,18 +14,7 @@
 ## Notes-frFR: Compte à rebours du temps de recharge
 ## Notes-ruRU: Время восстановления способностей и т.п.
 ## Author: Tuller
-## Category-enUS: Combat
-## Category-deDE: Kampf
-## Category-esES: Combate
-## Category-esMX: Combate
-## Category-frFR: Combat
-## Category-itIT: Combattimento
-## Category-koKR: 전투
-## Category-ptBR: Combate
-## Category-ruRU: Бой
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
-## Version: 11.2.7
+## Version: 11.2.8
 ## SavedVariables: OmniCCDB, OmniCC4Config
 
 embeds.xml

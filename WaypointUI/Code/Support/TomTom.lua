@@ -1,5 +1,6 @@
 local env            = select(2, ...)
 local L              = env.L
+local Config         = env.Config
 
 local LazyTimer      = env.WPM:Import("wpm_modules/lazy-timer")
 local MapPin         = env.WPM:Import("@/MapPin")
@@ -10,9 +11,10 @@ local Support_TomTom = env.WPM:New("@/Support/TomTom")
 -- Shared
 --------------------------------
 
-local lastClickTime = nil
+local lastClickTime         = nil
 local lastSetCrazyArrowTime = nil
-local TomTomWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
+local lastQuestInfo         = { time = nil, questID = nil }
+local TomTomWaypointInfo    = { name = nil, mapID = nil, x = nil, y = nil }
 
 local function handleAccept()
     Support_TomTom.PlaceWaypointAtSession()
@@ -38,6 +40,10 @@ local REPLACE_PROMPT_INFO = {
 -- Helpers
 --------------------------------
 
+local function isGlobalEnabled()
+    return Config.DBGlobal:GetVariable("TomTomSupportEnabled") == true
+end
+
 function Support_TomTom.PlaceWaypointAtSession()
     MapPin.NewUserNavigation(TomTomWaypointInfo.name, TomTomWaypointInfo.mapID, TomTomWaypointInfo.x, TomTomWaypointInfo.y, "TomTom_Waypoint")
     Support_TomTom.UpdateSuperTrackPinVisibility()
@@ -45,6 +51,13 @@ end
 
 function Support_TomTom.IsUserSetCrazyArrow()
     if lastSetCrazyArrowTime == lastClickTime then
+        return true
+    end
+    return false
+end
+
+function Support_TomTom.IsQuestConflictWithTomTomWaypoint()
+    if lastSetCrazyArrowTime == lastQuestInfo.time then
         return true
     end
     return false
@@ -60,8 +73,12 @@ end
 
 local HandleCrazyArrowTimer = LazyTimer.New()
 HandleCrazyArrowTimer:SetAction(function()
-    -- skip prompt if we're already tracking another TomTom waypoint
-    if not C_SuperTrack.IsSuperTrackingAnything() or (MapPin.IsUserNavigationFlagged("TomTom_Waypoint")) then
+    if Support_TomTom.IsQuestConflictWithTomTomWaypoint() then
+        return
+    end
+
+    -- skip prompt if we're already tracking another TomTom waypoint or auto replace is enabled
+    if Config.DBGlobal:GetVariable("TomTomAutoReplaceWaypoint") == true or (not C_SuperTrack.IsSuperTrackingAnything() or (MapPin.IsUserNavigationFlagged("TomTom_Waypoint"))) then
         Support_TomTom.PlaceWaypointAtSession()
         return
     elseif Support_TomTom.IsUserSetCrazyArrow() then -- only show prompt when specifically tracking TomTom waypoint `Set as waypoint arrow`
@@ -70,6 +87,8 @@ HandleCrazyArrowTimer:SetAction(function()
 end)
 
 local function OnSetCrazyArrow(_, uid, _, title)
+    if not isGlobalEnabled() then return end
+
     lastSetCrazyArrowTime = GetTime()
 
     TomTomWaypointInfo.name = title
@@ -81,6 +100,8 @@ local function OnSetCrazyArrow(_, uid, _, title)
 end
 
 local function OnClearCrazyArrow()
+    if not isGlobalEnabled() then return end
+
     if MapPin.IsUserNavigationFlagged("TomTom_Waypoint") then
         MapPin.ClearUserNavigation()
     end
@@ -93,10 +114,19 @@ end
 local function OnAddonLoad()
     local Events = CreateFrame("Frame")
     Events:RegisterEvent("USER_WAYPOINT_UPDATED")
+    Events:RegisterEvent("SUPER_TRACKING_CHANGED")
     Events:RegisterEvent("GLOBAL_MOUSE_UP")
     Events:SetScript("OnEvent", function(self, event, ...)
         if event == "USER_WAYPOINT_UPDATED" then
             Support_TomTom.UpdateSuperTrackPinVisibility()
+        end
+
+        if event == "SUPER_TRACKING_CHANGED" then
+            local questID = C_SuperTrack.GetSuperTrackedQuestID()
+            if questID then
+                lastQuestInfo.time = GetTime()
+                lastQuestInfo.questID = questID
+            end
         end
 
         if event == "GLOBAL_MOUSE_UP" then

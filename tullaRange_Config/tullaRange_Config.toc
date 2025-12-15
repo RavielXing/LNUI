@@ -13,7 +13,5 @@
 ## LoadOnDemand: 1
 
 localization\_default.lua
-localization\enUS.lua
-localization\zhCN.lua
-localization\zhTW.lua
+localization\[TextLocale].lua
 ui.lua

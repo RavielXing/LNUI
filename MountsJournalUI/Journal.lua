@@ -1,7 +1,9 @@
 local addon, ns = ...
 local L, util, mounts = ns.L, ns.util, ns.mounts
 local newMounts, mountsDB, specificDB, classDB = ns.newMounts, ns.mountsDB, ns.specificDB, ns.classDB
-local C_MountJournal, C_PetJournal, wipe, tinsert, next, pairs, ipairs, select, type, sort, math, concat, InCombatLockdown = C_MountJournal, C_PetJournal, wipe, tinsert, next, pairs, ipairs, select, type, sort, math, table.concat, InCombatLockdown
+local C_MountJournal, C_PetJournal, InCombatLockdown = C_MountJournal, C_PetJournal, InCombatLockdown
+local next, pairs, ipairs, type, select, math = next, pairs, ipairs, type, select, math
+local wipe, tinsert, sort, concat = wipe, table.insert, table.sort, table.concat
 local journal = CreateFrame("FRAME", "MountsJournalFrame")
 ns.journal = journal
 journal.mountTypes = util.mountTypes
@@ -1076,6 +1078,7 @@ function journal:init()
 	local msMountHint = self.mountDisplay.info.mountHint
 	msMountHint:SetPropagateMouseMotion(true)
 	msMountHint:SetScript("OnEnter", function(btn)
+		btn.isHover = true
 		btn.highlight:Show()
 		btn:SetAlpha(1)
 		GameTooltip:SetOwner(btn, "ANCHOR_NONE")
@@ -1085,13 +1088,14 @@ function journal:init()
 	end)
 
 	msMountHint:SetScript("OnLeave", function(btn)
+		btn.isHover = nil
 		btn.highlight:Hide()
 		btn:SetAlpha(.5)
 		GameTooltip:Hide()
 	end)
 
 	local function updateMountHint()
-		if msMountHint:IsMouseOver() then
+		if msMountHint.isHover then
 			msMountHint:GetScript("OnEnter")(msMountHint)
 		end
 	end

@@ -6,6 +6,8 @@
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
 ## Version: r272-release
 ## Author: enderneko
 ## X-Flavor: Mainline

@@ -8,6 +8,21 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2025年12月15日更新内容][401版]：|r
+1.家宅装饰清单(HomeBound)升级到1.17
+2.伤害统计-进阶死亡纪录(Details_DeathGraphs)升级到11.2.7.134
+3.坐骑收集增强(MountsJournal)升级到11.2.23
+4.全职业天赋汇总(MurlokExport)升级到20251215.012627
+5.任务指示线(WaypointUI)升级到1.2.3
+6.世界任务增强(WorldQuestTracker)升级到11.2.0.541
+7.老农小功能集(LNui)升级到20251212
+8.便捷小工具插件(Plumber)升级到1.8.3
+9.游戏界面移动(BlizzMove)升级到3.7.18
+10.多米诺动作条(Dominos)升级到11.2.13
+11.技能冷却计时(OmniCC)升级到11.2.8
+12.技能超距提示(tullaRange)升级到11.2.3
+13.按钮美化(Masque)升级到11.2.8
+
 |cff19CCF9[2025年12月11日更新内容][400版]：|r
 1.家宅装饰清单(HomeBound)升级到1.16c
 2.背包增强插件(Baganator)升级到773

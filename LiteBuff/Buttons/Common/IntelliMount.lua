@@ -10,7 +10,7 @@ button.icon:SetIcon(iconID)
 button.OnTooltipText =function(self, tooltip)
     GameTooltip:AddLine(L["left click"]..'智能坐骑', 1, 1, 1, 1)
     GameTooltip:AddLine(L["right click"]..'载客坐骑', 1, 1, 1, 1)
-    GameTooltip:AddLine('中键: 采药坐骑', 1, 1, 1, 1)
+    GameTooltip:AddLine('中键: 特色坐骑', 1, 1, 1, 1)
     GameTooltip:AddLine("ALT-"..L["left click"]..'修理坐骑', 1, 1, 1, 1)
     GameTooltip:AddLine("ALT-"..L["right click"]..'水下坐骑', 1, 1, 1, 1)
     GameTooltip:AddLine("ALT-中键: 取消坐骑", 1, 1, 1, 1)
@@ -69,11 +69,13 @@ local utilityMounts = {
     { id =  75973, passenger = 1 }, --火箭
     { id =  93326, passenger = 1 },  --砂石幼龙
     { id =  98718, underwater = 1 }, --驯服的海马
-    { id = 134359, surface = 1 },  --飞天魔像
     { id = 121820, passenger = 1 }, --黑曜夜之翼
     { id = 122708, passenger = 1, transmog = 1, vendor = 1 }, --雄壮远足牦牛
     { id = 457485, passenger = 1, transmog = 1, vendor = 1 }, --灰熊丘陵魁熊
-    { id = 223814, surface = 1 }, --机械化木材采集器
+    { id = 1262886, surface = 1 }, --磨轮号Mk. 11型
+    { id = 424607, surface = 1 },  --泰瓦恩
+    { id = 473472, surface = 1 },  --加尼的垃圾堆
+    { id = 440444, surface = 1 },  --佐瓦尔的噬魂者
     --{ id = 179244, passenger = 1 }, --代驾型机械路霸，只能自己坐
     { id = 214791, underwater = 1 },  --深海喂食者
     { id = 223018, underwater = 1 },  --深海水母
