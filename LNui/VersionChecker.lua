@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 401
+    local version = 402
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,8 +89,8 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月15日更新内容][401版]：|r
-1.家宅装饰清单(HomeBound)升级到1.17
+        content:SetText([[|cff19CCF9[2025年12月16日更新内容][402版]：|r
+1.家宅装饰清单(HomeBound)升级到1.18_CN
 2.伤害统计-进阶死亡纪录(Details_DeathGraphs)升级到11.2.7.134
 3.坐骑收集增强(MountsJournal)升级到11.2.23
 4.全职业天赋汇总(MurlokExport)升级到20251215.012627
@@ -103,6 +103,8 @@
 11.技能冷却计时(OmniCC)升级到11.2.8
 12.技能超距提示(tullaRange)升级到11.2.3
 13.按钮美化(Masque)升级到11.2.8
+14.鼠标提示增强(TipTac)升级到25.12.13_CN
+15.智能快捷按钮(LiteBuff)中键修改为版本成就坐骑
 
 |cffFFD100温馨提示：
 更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])

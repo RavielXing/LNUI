@@ -639,7 +639,7 @@ local tabProfessions = CreateBottomTab("Professions", "专业", "Interface\\Icon
 UpdateTabStyles()
 
 local filterButton = CreateFrame("DropdownButton", "HB_FilterButton", frame, "WowStyle1FilterDropdownTemplate")
-filterButton:SetSize(120, 24); filterButton:SetPoint("TOPLEFT", 10, -60); filterButton:SetText("Filters")
+filterButton:SetSize(120, 24); filterButton:SetPoint("TOPLEFT", 10, -60); filterButton:SetText("筛选")
 filterButton.Text:ClearAllPoints(); filterButton.Text:SetPoint("CENTER")
 filterButton:SetupMenu(function(dropdown, rootDescription)
   rootDescription:CreateCheckbox("隐藏已完成", function() return hb_settings.hideCompleted end, function() hb_settings.hideCompleted = not hb_settings.hideCompleted; BuildUI() end)
@@ -660,7 +660,7 @@ end)
 local minimapCheckbox = CreateFrame("CheckButton", "HB_MinimapCheckbox", frame, "UICheckButtonTemplate")
 minimapCheckbox:SetPoint("TOPLEFT", filterButton, "TOPRIGHT", 10, 0); minimapCheckbox:SetSize(26, 26)
 local minimapCheckboxText = minimapCheckbox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-minimapCheckboxText:SetPoint("LEFT", minimapCheckbox, "RIGHT", 2, 0); minimapCheckboxText:SetText("Minimap Button")
+minimapCheckboxText:SetPoint("LEFT", minimapCheckbox, "RIGHT", 2, 0); minimapCheckboxText:SetText("小地图按钮")
 minimapCheckbox:SetScript("OnClick", function(self)
   if LibDBIcon then
     if hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound"); hb_settings.showMinimapButton = false

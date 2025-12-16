@@ -28,12 +28,12 @@ local TT_LevelMatchPet = "^"..TOOLTIP_WILDBATTLEPET_LEVEL_CLASS:gsub("%%[^s ]*s"
 local TT_Unknown = UNKNOWN; -- "Unknown"
 local TT_UnknownObject = UNKNOWNOBJECT; -- "Unknown"
 local TT_Targeting = BINDING_HEADER_TARGETING;	-- "Targeting"
-local TT_TargetedBy = "被关注"; -- "Targeted by"
+local TT_TargetedBy = LibFroznFunctions:GetGlobalString("TIPTAC_TARGETED_BY") or "同目标角色"; -- "Targeted by"
 local TT_PlayerMap = BRAWL_TOOLTIP_MAP; -- "Map"
 local TT_PlayerZone = FRIENDS_LIST_ZONE; -- "Zone: "
-local TT_PlayerSubzone = LibFroznFunctions:GetGlobalString("TIPTAC_SUBZONE") or "Subzone"; -- "Subzone"
+local TT_PlayerSubzone = LibFroznFunctions:GetGlobalString("TIPTAC_SUBZONE") or "子区域"; -- "Subzone"
 local TT_MythicPlusDungeonScore = CHALLENGE_COMPLETE_DUNGEON_SCORE; -- "Mythic+ Rating: %s"
-local TT_Mount = LibFroznFunctions:GetGlobalString("RENOWN_REWARD_MOUNT_NAME_FORMAT") or "Mount: %s"; -- "Mount: %s"
+local TT_Mount = LibFroznFunctions:GetGlobalString("RENOWN_REWARD_MOUNT_NAME_FORMAT") or "坐骑：%s"; -- "Mount: %s"
 local TT_PlayerGuildMemberNote = GUILD .. " " .. LABEL_NOTE; -- "Guild" "Note"
 local TT_PlayerGuildOfficerNote = GUILD .. " " .. OFFICER_NOTE_COLON; -- "Guild" "Officer's Note"
 local TT_ReactionIcon = {
@@ -60,7 +60,7 @@ local TT_ReactionText = {
 	[LFF_UNIT_REACTION_INDEX.exaltedNPC] = FACTION_STANDING_LABEL8,         -- Exalted
 	[LFF_UNIT_REACTION_INDEX.dead] = DEAD                                   -- Dead
 };
-local TT_TipTacDeveloper = LibFroznFunctions:GetGlobalString("TIPTAC_TIPTAC_DEVELOPER") or "Developer of %s"; -- "Developer of %s"
+local TT_TipTacDeveloper = LibFroznFunctions:GetGlobalString("TIPTAC_TIPTAC_DEVELOPER") or "开发人员：%s"; -- "Developer of %s"
 
 -- colors
 local TT_COLOR = {
@@ -80,6 +80,76 @@ local TT_COLOR = {
 	}
 };
 
+--------------------------------------------------------------------------------------------------------
+--                                         Style Unit Tooltip                                         --
+--------------------------------------------------------------------------------------------------------
+
+-- structure of unit tooltips:
+--
+-- GameTooltip lines of the player (determined via: UnitIsUnit(unitID, "player")):
+--
+-- content                                           color                                                                    example
+-- ------------------------------------------------  -----------------------------------------------------------------------  ---------------------------------------------------------------------------------------------------
+--  1. <name with optional title>                    white (HIGHLIGHT_FONT_COLOR), color based on reaction if PvP is enabled  "Camassea", "Camassea, Hand von A'dal", "Camassea die Ehrfurchtgebietende" or "Chefköchin Camassea"
+-- [2. since bc: <guild>]                            white (HIGHLIGHT_FONT_COLOR)                                             "Blood Omen"
+-- [3. <reaction, only colorblind mode>]             white (HIGHLIGHT_FONT_COLOR)                                             "Freundlich"
+--  4. <level> - <race>, <class> (Spieler)           white (HIGHLIGHT_FONT_COLOR)                                             "Stufe 60 - Nachtelfe, Druidin (Spieler)"
+-- [5. since df 10.1.5: [<specialization> ]<class>]  white (HIGHLIGHT_FONT_COLOR)                                             "Gleichgewicht Druidin"
+-- [6. <faction>]                                    white (HIGHLIGHT_FONT_COLOR)                                             "Allianz" or "Horde"
+-- [7. PvP]                                          white (HIGHLIGHT_FONT_COLOR)
+--
+-- GameTooltip lines of other player (determined via: UnitIsPlayer(unitID) and not UnitIsUnit(unitID, "player")):
+--
+-- content                                           color                                                                    example
+-- ------------------------------------------------  -----------------------------------------------------------------------  ------------------------------------------
+--  1. <name with optional title>[-<realm>]          white (HIGHLIGHT_FONT_COLOR), color based on reaction if PvP is enabled  "Zoodirektorin Silvette-Alleria"
+-- [2. since bc: <guild>[-<realm>]]                  white (HIGHLIGHT_FONT_COLOR)                                             "Die teuflischen Engel-Alleria"
+-- [3. <reaction, only colorblind mode>]             white (HIGHLIGHT_FONT_COLOR)                                             "Freundlich"
+--  4. <level> - <race>, <class> (Spieler)           white (HIGHLIGHT_FONT_COLOR)                                             "Stufe 70 - Leerenelfe, Jägerin (Spieler)"
+-- [5. since df 10.1.5: [<specialization> ]<class>]  white (HIGHLIGHT_FONT_COLOR)                                             "Verwüstung Dämonenjäger" or "Druidin"
+-- [6. <faction>]                                    white (HIGHLIGHT_FONT_COLOR)                                             "Allianz" or "Horde"
+-- [7. PvP]                                          white (HIGHLIGHT_FONT_COLOR)
+--
+-- GameTooltip lines of NPC (determined via: not UnitIsPlayer(unitID) and not UnitPlayerControlled(unitID) and not UnitIsBattlePet(unitID)):
+--
+-- content                                color                         example
+-- -------------------------------------  ----------------------------  ----------------------------------------------
+--  1. <name>                             color based on reaction       "Melris Malagan" or "Stadtwache von Sturmwind" or "Versuchter Unterwerfer" or "Beckenvulpin"
+-- [2. <reaction, only colorblind mode>]  white (HIGHLIGHT_FONT_COLOR)  "Ehrfürchtig" or "Neutral"
+-- [3. <title>]                           white (HIGHLIGHT_FONT_COLOR)  "Hauptmann der Wache"
+--  4. <level>                            white (HIGHLIGHT_FONT_COLOR)  "Stufe 70" or "Stufe 30 (Elite)"
+--  5. <faction or creature type>         white (HIGHLIGHT_FONT_COLOR)  "Sturmwind" or "Entartung" or "Humanoid" or "Wildtier". currently unknown if creature type replaces the faction or belongs to a separate line.
+-- [6. PvP]                               white (HIGHLIGHT_FONT_COLOR)
+--
+-- GameTooltip lines of pet (determined via: not UnitIsPlayer(unitID) and UnitPlayerControlled(unitID)):
+--
+-- content                                                                     color                                                                    example
+-- ---------------------------------------------------------------------------------------------  -----------------------------------------------------------------------  ------------------------------------------
+--  1. <name>                                                                                     white (HIGHLIGHT_FONT_COLOR), color based on reaction if PvP is enabled  "Grimkresh" or "Wildwichtel"
+-- [2. <reaction, only colorblind mode>]                                                          white (HIGHLIGHT_FONT_COLOR)                                             "Freundlich"
+--  3. <"Diener von" or "Wächter von" or "Begleiter von"> <name of controlling player>[-<realm>]  white (HIGHLIGHT_FONT_COLOR)                                             "Diener von Eliyanna-Alleria" or "Wächter von Nijra-Alleria"
+--  4. <level>                                                                                    white (HIGHLIGHT_FONT_COLOR)                                             "Stufe 69"
+-- [5. PvP]                                                                                       white (HIGHLIGHT_FONT_COLOR)
+--
+-- GameTooltip lines of battle pet (determined via: UnitIsBattlePetCompanion(unitID)):
+--
+-- content                                                  color                         example
+-- -------------------------------------------------------  ----------------------------  ------------------------------------------
+--  1. <name>                                               color based on quality        "Schössling von Teldrassil"
+-- [2. <reaction, only colorblind mode>]                    white (HIGHLIGHT_FONT_COLOR)  "Freundlich"
+--  3. Gefährte von <name of controlling player>[-<realm>]  white (HIGHLIGHT_FONT_COLOR)  "Gefährte von Camassea"
+--  4. <level>, <type>                                      white (HIGHLIGHT_FONT_COLOR)  "Haustierstufe 1, Elementar"
+--
+-- GameTooltip lines of wild/tameable battle pet (determined via: UnitIsWildBattlePet(unitID)):
+--
+-- content                                color                         example
+-- -------------------------------------  ----------------------------  ------------------------------------------
+--  1. <name>                                                                  color based on reaction       "Kaninchen"
+-- [2. <reaction, only colorblind mode>]                                       white (HIGHLIGHT_FONT_COLOR)  "Neutral"
+--  3. <level>, <type>                                                         white (HIGHLIGHT_FONT_COLOR)  "Haustierstufe 1, Kleintier"
+--
+
+-- remove unwanted lines from tip, such as "Alliance", "Horde", "PvP" and "Shadow Priest".
 function ttStyle:RemoveUnwantedLinesFromTip(tip, unitRecord)
 	local creatureFamily = UnitCreatureFamily(unitRecord.id);
 	local creatureType = UnitCreatureType(unitRecord.id);
@@ -316,7 +386,7 @@ function ttStyle:GeneratePlayerLines(tip, currentDisplayParams, unitRecord, firs
 	lineName:Push(nameColor:WrapTextInColorCode(name));
 	-- dc, afk or dnd
 	if (cfg.showStatus) then
-		local status = (not UnitIsConnected(unitRecord.id) and " <DC>") or (UnitIsAFK(unitRecord.id) and " <AFK>") or (UnitIsDND(unitRecord.id) and " <DND>");
+		local status = (not UnitIsConnected(unitRecord.id) and " <离线>") or (UnitIsAFK(unitRecord.id) and " <离开>") or (UnitIsDND(unitRecord.id) and " <忙碌>");
 		if (status) then
 			lineName:Push(HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(status));
 		end
@@ -488,7 +558,7 @@ function ttStyle:GenerateNpcLines(tip, currentDisplayParams, unitRecord, first)
 	local race = creatureFamily or creatureType or TT_Unknown;
 	lineLevel:Push(" ");
 	lineLevel:Push(CreateColor(unpack(cfg.colorRace)):WrapTextInColorCode(race));
-	
+
 	-- creature type
 	if (unitRecord.isPet) and (creatureFamily) and (creatureType) then
 		lineLevel:Push("\n");
@@ -853,7 +923,9 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 	end
 	
 	local gttLine = _G["GameTooltipTextLeft" .. lineLevel.Index];
-
+	
+	-- 8.2 made the default XML template have only 2 lines, so it's possible to get here without the desired line existing (yet?)
+	-- Frozn45: The problem showed up in classic. Fixed it with adding the missing lines (see for-loop with GameTooltip:AddLine() above).
 	if (gttLine) then
 		local tipLineLevelText = TT_COLOR.text.default:WrapTextInColorCode(lineLevel:Concat());
 		
