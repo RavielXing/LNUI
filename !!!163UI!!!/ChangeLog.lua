@@ -8,7 +8,7 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年12月16日更新内容][402版]：|r
+|cff19CCF9[2025年12月16日更新内容][402-2版]：|r
 1.家宅装饰清单(HomeBound)升级到1.18_CN
 2.伤害统计-进阶死亡纪录(Details_DeathGraphs)升级到11.2.7.134
 3.坐骑收集增强(MountsJournal)升级到11.2.23
@@ -22,8 +22,8 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA
 11.技能冷却计时(OmniCC)升级到11.2.8
 12.技能超距提示(tullaRange)升级到11.2.3
 13.按钮美化(Masque)升级到11.2.8
-14.鼠标提示增强(TipTac)升级到25.12.13_CN
-15.智能快捷按钮(LiteBuff)中键修改为版本成就坐骑
+14.智能快捷按钮(LiteBuff)中键修改为版本成就坐骑
+15.伤害统计(Details)升级到20251212.13911.166
 
 |cff19CCF9[2025年12月11日更新内容][400、401版]：|r
 1.家宅装饰清单(HomeBound)升级到1.16c
