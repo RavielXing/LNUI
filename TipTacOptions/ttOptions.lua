@@ -112,14 +112,14 @@ tinsert(ttOptionsGeneral, { type = "Check", var = "showMountSourceIfNotCollected
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountSource", label = "来源", tip = "This option makes the tip show the source of the mount if available.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 122 });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showMountLore", label = "知识", tip = "This option makes the tip show the lore of the mount if available.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showMount") end, x = 210 });
 
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "nameType", label = "名字 & 称号", list = { ["只有名字"] = "normal", ["名字 + 称号"] = "title", ["复制自原始提示信息"] = "original", ["玛丽苏协定"] = "marysueprot" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "显示单位服务器", list = { ["|cffffa0a0不显示服务器"] = "none", ["显示服务器"] = "show", ["显示服务器在新行"] = "showInNewLine", ["显示 (*) 来代替"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showTarget", label = "显示单位目标", list = { ["|cffffa0a0不显示目标"] = "none", ["在名字后"] = "afterName", ["在名字/服务器下面"] = "belowNameRealm", ["末行"] = "last" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "nameType", label = "名字 & 称号", list = { ["只有名字"] = "normal", ["名字 + 称号"] = "title", ["複制自原始提示信息"] = "original", ["玛丽苏协定"] = "marysueprot" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showRealm", label = "显示单位伺服器", list = { ["|cffffa0a0不显示伺服器"] = "none", ["显示伺服器"] = "show", ["显示伺服器在新行"] = "showInNewLine", ["显示 (*) 来代替"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showTarget", label = "显示单位目标", list = { ["|cffffa0a0不显示目标"] = "none", ["在名字后"] = "afterName", ["在名字/伺服器下面"] = "belowNameRealm", ["末行"] = "last" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
 
 tinsert(ttOptionsGeneral, { type = "Text", var = "targetYouText", label = "关注你文字", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
 
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuild", label = "显示玩家公会", tip = "This will show the guild of the player.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end, y = 10 });
-tinsert(ttOptionsGeneral, { type = "DropDown", var = "showGuildRealm", label = "显示玩家公会\n服务器", tip = "Player guild realm will only be shown if the guild is from a foreign realm.", list = { ["|cffffa0a0Do not show realm"] = "none", ["Show realm"] = "show", ["Show realm in new line"] = "showInNewLine", ["Show (*) instead"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showGuild") end });
+tinsert(ttOptionsGeneral, { type = "DropDown", var = "showGuildRealm", label = "显示玩家公会\n伺服器", tip = "Player guild realm will only be shown if the guild is from a foreign realm.", list = { ["|cffffa0a0Do not show realm"] = "none", ["Show realm"] = "show", ["Show realm in new line"] = "showInNewLine", ["Show (*) instead"] = "asterisk" }, enabled = function(factory) return factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildRank", label = "显示玩家公会阶级", tip = "In addition to the guild name, with this option on, you will also see their guild rank by title and/or level", enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") end });
 tinsert(ttOptionsGeneral, { type = "DropDown", var = "guildRankFormat", label = "公会阶级格式", list = { ["只有抬头"] = "title", ["抬头 + 会阶"] = "both", ["只有会阶"] = "level" }, enabled = function(factory) return factory:GetConfigValue("showUnitTip") and factory:GetConfigValue("showGuild") and factory:GetConfigValue("showGuildRank") end });
 tinsert(ttOptionsGeneral, { type = "Check", var = "showGuildMemberNote", label = "显示玩家公会成员注记", tip = "This will show the guild member note of the player.", enabled = function(factory) return factory:GetConfigValue("showUnitTip") end });
@@ -438,9 +438,15 @@ tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsItemTips", label = "�
 tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsActionTips", label = "隐藏动作条提示", tip = "When you have this option checked, Action Bar Tips will be hidden." });
 tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsExpBarTips", label = "隐藏经验条提示", tip = "When you have this option checked, Experience Bar Tips will be hidden.", x = 160 });
 
+if (LibFroznFunctions:IsAddOnEnabled("Blizzard_EncounterJournal")) then
+	tinsert(ttOptionsHiding, { type = "Header", label = "隐藏其他提示" });
+
+	tinsert(ttOptionsHiding, { type = "Check", var = "hideTipsEJDungeonRaidSetItemsSTT", label = "为地城/团队副本/套装物品隐藏购物提示\n在冒险日志中", tip = "When you have this option checked, Shopping Tips of Dungeon/Raid/Set Items in Adventure Guide will be hidden." });
+end
+
 tinsert(ttOptionsHiding, { type = "Header", label = "其他" });
 
-tinsert(ttOptionsHiding, { type = "DropDown", var = "showHiddenModifierKey", label = "仍然显示隐藏的提示\n当按下\n快捷键时", list = { ["Shift"] = "shift", ["Ctrl"] = "ctrl", ["Alt"] = "alt", ["|cffffa0a0None"] = "无" } });
+tinsert(ttOptionsHiding, { type = "DropDown", var = "showHiddenModifierKey", label = "当按下\n快捷按键时\n仍然显示隐藏的提示", list = { ["Shift"] = "shift", ["Ctrl"] = "ctrl", ["Alt"] = "alt", ["|cffffa0a0None"] = "无" } });
 tinsert(ttOptionsHiding, { type = "TextOnly", label = "", y = -12 }); -- spacer for multi-line label above
 
 -- build options
@@ -504,7 +510,7 @@ local options = {
 		enabled = { type = "Check", var = "enableBackdrop", tip = "启用背景修改\n注意: 重载UI (/reload) 是必须的以让设定套用效果" },
 		options = {
 			{ type = "DropDown", var = "tipBackdropBG", label = "背景材质", media = "background", enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
-			{ type = "DropDown", var = "tipBackdropBGLayout", label = "背景材质布局", list = { ["重复适应提示"] = "tile", ["伸展适应提示"] = "stretch" }, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
+			{ type = "DropDown", var = "tipBackdropBGLayout", label = "背景材质布局", list = { ["重複适应提示"] = "tile", ["伸展适应提示"] = "stretch" }, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
 			{ type = "DropDown", var = "tipBackdropEdge", label = "边框材质", media = "border", enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end },
 			
 			{ type = "Slider", var = "backdropEdgeSize", label = "背景边缘大小", min = -20, max = 64, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableBackdrop") end, y = 10 },
@@ -536,7 +542,7 @@ local options = {
 		category = "单位分类",
 		options = {
 			{ type = "Text", var = "classification_minus", label = "仆从" },
-			{ type = "Text", var = "classification_trivial", label = "小喽啰" },
+			{ type = "Text", var = "classification_trivial", label = "小喽囉" },
 			{ type = "Text", var = "classification_normal", label = "普通" },
 			{ type = "Text", var = "classification_elite", label = "精英" },
 			{ type = "Text", var = "classification_worldboss", label = "首领" },
@@ -747,8 +753,8 @@ if (TipTacItemRef) then
 
 	tinsert(ttifOptions, { type = "Check", var = "if_showKeystoneRewardLevel", label = "显示钥石 (每週) 奖励等级", tip = "For keystone tooltips, show their rewardLevel and weeklyRewardLevel", enabled = function(factory) return factory:GetConfigValue("if_enable") end, y = 10 });
 	tinsert(ttifOptions, { type = "Check", var = "if_showKeystoneTimeLimit", label = "显示钥石时间限制", tip = "For keystone tooltips, show the instance timeLimit", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
-	tinsert(ttifOptions, { type = "Check", var = "if_showKeystoneAffixInfo", label = "显示钥石词缀资讯", tip = "For keystone tooltips, show the affix infos", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
-	tinsert(ttifOptions, { type = "Check", var = "if_modifyKeystoneTips", label = "更改钥石提示", tip = "更改钥石的工具提示以显示更多资讯\n注意: 有可能与其他钥石插件衝突", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+	tinsert(ttifOptions, { type = "Check", var = "if_showKeystoneAffixInfo", label = "显示钥石词缀信息", tip = "For keystone tooltips, show the affix infos", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+	tinsert(ttifOptions, { type = "Check", var = "if_modifyKeystoneTips", label = "更改钥石提示", tip = "更改钥石的工具提示以显示更多信息\n注意: 有可能与其他钥石插件衝突", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 	
 	tinsert(ttifOptions, { type = "Check", var = "if_spellColoredBorder", label = "显示法术提示包含边框着色r", tip = "When enabled and the tip is showing a spell, the tip border will have the standard spell color", enabled = function(factory) return factory:GetConfigValue("if_enable") end, y = 10 });
 	tinsert(ttifOptions, { type = "Check", var = "if_showSpellIdAndRank", label = "显示法术编号 & 等级", tip = "For spell tooltips, show their spellID and spellRank/subtext", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
@@ -762,6 +768,10 @@ if (TipTacItemRef) then
 	
 	tinsert(ttifOptions, { type = "Check", var = "if_showNpcId", label = "显示NPC编号", tip = "For npc or battle pet tooltips, show their npcID", enabled = function(factory) return factory:GetConfigValue("if_enable") end, y = 10 });
 	tinsert(ttifOptions, { type = "Check", var = "if_showMountId", label = "显示坐骑编号", tip = "For item, spell and aura tooltips, show their mountID", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+
+	if (LibFroznFunctions:IsAddOnEnabled("Blizzard_GlyphUI")) then
+		tinsert(ttifOptions, { type = "Check", var = "if_showGlyphId", label = "显示标志编号", tip = "For glyph tooltips, show their glyphID", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+	end
 	
 	tinsert(ttifOptions, { type = "Check", var = "if_questDifficultyBorder", label = "显示任务提示包含难度边框着色", tip = "When enabled and the tip is showing a quest, the tip border will have the color of the quest's difficulty", enabled = function(factory) return factory:GetConfigValue("if_enable") end, y = 10 });
 	tinsert(ttifOptions, { type = "Check", var = "if_showQuestLevel", label = "显示任务等级", tip = "For quest tooltips, show their questLevel (Combines with questID)", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
@@ -821,6 +831,16 @@ if (TipTacItemRef) then
 	tinsert(ttifOptions, { type = "Slider", var = "if_iconOffsetX", label = "图示水平位置", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
 	tinsert(ttifOptions, { type = "Slider", var = "if_iconOffsetY", label = "图示垂直位置", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
 
+	if (LibFroznFunctions.hasWoWFlavor.ShoppingTooltipHasCompareHeader) then
+		tinsert(ttifOptions, { type = "Header", label = "考虑购物工具提示比较标题", tip = "Settings about shopping tooltip compare header", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+		
+		tinsert(ttifOptions, { type = "DropDown", var = "if_modifyShoppingTooltipCH", label = "修改比较标题", list = { ["|cffffa0a0啥也不做"] = "doNothing", ["总是隐藏比较标题"] = "alwaysHideCH", ["如果图示显示则隐藏"] = { value = "hideCHIfIcon", disabled = function(factory) return not factory:GetConfigValue("if_showIcon") end } }, enabled = function(factory) return factory:GetConfigValue("if_enable") end });
+		tinsert(ttifOptions, { type = "Check", var = "if_modifyIconOffsetForCH", label = "修改图示 X/Y 偏移", tip = "Modify the X/Y offset of the icon to prevent overlapping with the shopping tooltip compare header", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") end });
+		tinsert(ttifOptions, { type = "Slider", var = "if_iconOffsetX_CH", label = "图示 X 偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_modifyIconOffsetForCH") end });
+		tinsert(ttifOptions, { type = "Check", var = "if_iconOffsetX_CH_addCHWidth", label = "为比较标题增加宽度", tip = "Dynamically add the width of the shopping tooltip compare header", enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_modifyIconOffsetForCH") end });
+		tinsert(ttifOptions, { type = "Slider", var = "if_iconOffsetY_CH", label = "图示 Y 偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("if_enable") and factory:GetConfigValue("if_showIcon") and factory:GetConfigValue("if_modifyIconOffsetForCH") end });
+	end
+
 	if (LibFroznFunctions.hasWoWFlavor.clickForSettingsTextInCurrencyTip) then
 		tinsert(ttifOptions, { type = "Header", label = "卸下工具提示的预设文本", enabled = function(factory) return factory:GetConfigValue("if_enable") end });
 		
@@ -847,7 +867,7 @@ tinsert(options, {
 		
 		{ type = "Header", label = "更换当前设定档" },
 		
-		{ type = "DropDown", label = "复制设定从\n其他设定档", init = TipTacLayouts.CopyProfile_Init, enabled = function(factory) return #LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true) >= 1 end },
+		{ type = "DropDown", label = "複制设定从\n其他设定档", init = TipTacLayouts.CopyProfile_Init, enabled = function(factory) return #LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true) >= 1 end },
 		
 		{ type = "DropDown", label = "载入预定义\n布局范本", init = TipTacLayouts.LoadLayout_Init },
 --		{ type = "Text", label = "Save Layout", func = nil },

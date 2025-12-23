@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 402.2
+    local version = 404.1
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -69,7 +69,7 @@
         -- 设置标题
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         title:SetPoint("TOP", 0, -5)
-        title:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新说明|r")
+        title:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r |CFFFFFFFF-|r |cffFFD100更新说明|r")
         
         -- 创建滚动框
         local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
@@ -89,25 +89,17 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月16日更新内容][402-2版]：|r
-1.家宅装饰清单(HomeBound)升级到1.18_CN
-2.伤害统计-进阶死亡纪录(Details_DeathGraphs)升级到11.2.7.134
-3.坐骑收集增强(MountsJournal)升级到11.2.23
-4.全职业天赋汇总(MurlokExport)升级到20251215.012627
-5.任务指示线(WaypointUI)升级到1.2.3
-6.世界任务增强(WorldQuestTracker)升级到11.2.0.541
-7.老农小功能集(LNui)升级到20251212
-8.便捷小工具插件(Plumber)升级到1.8.3
-9.游戏界面移动(BlizzMove)升级到3.7.18
-10.多米诺动作条(Dominos)升级到11.2.13
-11.技能冷却计时(OmniCC)升级到11.2.8
-12.技能超距提示(tullaRange)升级到11.2.3
-13.按钮美化(Masque)升级到11.2.8
-14.智能快捷按钮(LiteBuff)中键修改为版本成就坐骑
-15.伤害统计(Details)升级到20251212.13911.166
+        content:SetText([[|cff19CCF9[2025年12月22日更新内容][404-1版]：|r
+1.鼠标提示增强(TipTac)升级到25.12.21
+2.额外设置(163UI_MoreOptions)新增“按下按键时施法”设置
+3.全职业天赋汇总(MurlokExport)升级到20251222.012728
+4.老农插件中心(!!!163UI!!!)升级到20251220
+5.老农小功能集(LNui)升级到20251220
+6.便捷小工具插件(Plumber)升级到1.8.4-c
+7.家宅装饰清单(HomeBound)升级到1.19_CN
 
-|cffFFD100温馨提示：
-更多历史更新，可通过[ |cff19CCF9老农插件中心|r-|cff19CCF9更|r|cffffb300新|r|cffD56AFF记|r|cffFF2AA5录|r ]查看。|r]])
+|cffFF1A1A温馨提示：
+更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])
         scrollFrame:SetScrollChild(content)
         
         -- 创建确认按钮
@@ -201,7 +193,7 @@
         -- 新版本检测（12小时内只提醒一次）
         if remoteVersion > version and (time() - (VC_DB.lastNotify or 0) >= 43200) then
             VC_DB.lastNotify = time()
-            print("|cff19CCF9[{老农}老农整合包]|r: "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
+            print("|cff19CCF9[{老农}老农整合包]:|r "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
             self:PlayUpdateAlert()  -- 语音提醒
         end
     end

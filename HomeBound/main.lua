@@ -2,8 +2,8 @@ local _, db = ...
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 
--- 由 电视卫士 于 2025/12/11 为 HomeBound 1.17 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
--- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子
+-- 由 电视卫士 于 2025/12/22 为 HomeBound 1.19 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友（尤其是皮皮大佬）的信息支持和测试协助
 
 hb_settings = hb_settings or { 
@@ -33,6 +33,7 @@ local questTitleCache = {}
 local currentFaction = 1
 local currentTab = "decor"
 local hb_options_category = nil
+local currentSearchQuery = ""
 
 local function ApplyBackdrop(f, r, g, b, a)
   f:SetBackdrop({
@@ -657,39 +658,36 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
   rootDescription:CreateButton("重置筛选", function() hb_settings.filters.achievement = true; hb_settings.filters.quest = true; hb_settings.filters.neutral = true; hb_settings.filters.alliance = true; hb_settings.filters.horde = true; BuildUI() end)
 end)
 
-local minimapCheckbox = CreateFrame("CheckButton", "HB_MinimapCheckbox", frame, "UICheckButtonTemplate")
-minimapCheckbox:SetPoint("TOPLEFT", filterButton, "TOPRIGHT", 10, 0); minimapCheckbox:SetSize(26, 26)
-local minimapCheckboxText = minimapCheckbox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-minimapCheckboxText:SetPoint("LEFT", minimapCheckbox, "RIGHT", 2, 0); minimapCheckboxText:SetText("小地图按钮")
-minimapCheckbox:SetScript("OnClick", function(self)
-  if LibDBIcon then
-    if hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound"); hb_settings.showMinimapButton = false
-    else LibDBIcon:Show("HomeBound"); hb_settings.showMinimapButton = true end
-  end
+local searchBox = CreateFrame("EditBox", "HB_SearchBox", frame, "SearchBoxTemplate")
+searchBox:SetSize(172, 24)
+searchBox.Instructions:SetTextColor(0.8, 0.8, 0.8)
+searchBox:SetPoint("TOPRIGHT", -34, -48)
+searchBox:SetScale(1.2)
+searchBox:SetAutoFocus(false)
+
+local searchDebounce = nil
+searchBox:SetScript("OnTextChanged", function(self)
+    SearchBoxTemplate_OnTextChanged(self)
+    if searchDebounce then searchDebounce:Cancel() end
+    searchDebounce = C_Timer.NewTimer(1.0, function()
+        currentSearchQuery = string.lower(self:GetText())
+        BuildUI()
+    end)
 end)
 
-local tomtomCheckbox = CreateFrame("CheckButton", "HB_TomTomCheckbox", frame, "UICheckButtonTemplate")
-tomtomCheckbox:SetPoint("LEFT", minimapCheckboxText, "RIGHT", 10, 0); tomtomCheckbox:SetSize(26, 26); tomtomCheckbox:Hide() 
-local tomtomCheckboxText = tomtomCheckbox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-tomtomCheckboxText:SetPoint("LEFT", tomtomCheckbox, "RIGHT", 2, 0); tomtomCheckboxText:SetText("TomTom")
-tomtomCheckbox:SetScript("OnClick", function(self) hb_settings.useTomTom = self:GetChecked() end)
-
-local scaleSlider = CreateFrame("Slider", "HB_ScaleSlider", frame, "UISliderTemplate")
-scaleSlider:SetPropagateMouseMotion(true); scaleSlider:SetWidth(150); scaleSlider:SetHeight(22)
-scaleSlider:SetMinMaxValues(0.5, 1.5); scaleSlider:SetValueStep(0.05)
-scaleSlider:SetPoint("TOPRIGHT", -120, -60); scaleSlider:SetValue(hb_settings.scale or 1.0)
-
-local scaleValueText = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-scaleValueText:SetFont(STANDARD_TEXT_FONT, 14); scaleValueText:SetPoint("TOPLEFT", scaleSlider, "TOPRIGHT", 8, -3)
-scaleSlider:SetScript("OnValueChanged", function(_, value)
-  scaleValueText:SetText(string.format("UI缩放：%.2f", tonumber(string.format("%.2f", value))))
+local optionsBtn = CreateFrame("Button", nil, frame)
+optionsBtn:SetSize(22, 24)
+optionsBtn:SetPoint("TOPRIGHT", -10, -61)
+optionsBtn:SetNormalTexture(5684767)
+optionsBtn:GetNormalTexture():SetTexCoord(0.8057, 0.8350, 0.1201, 0.1514)
+optionsBtn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+optionsBtn:SetScript("OnClick", function() 
+    if hb_options_category then Settings.OpenToCategory(hb_options_category:GetID()) end 
 end)
-scaleSlider:SetScript("OnMouseUp", function(self)
-  local roundedValue = tonumber(string.format("%.2f", self:GetValue()))
-  hb_settings.scale = roundedValue
-  frame:SetScale(roundedValue); supportFrame:SetScale(roundedValue); vendorPopup:SetScale(roundedValue); wowheadPopup:SetScale(roundedValue)
+optionsBtn:SetScript("OnEnter", function(self) 
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT"); GameTooltip:SetText("选项"); GameTooltip:Show() 
 end)
-scaleValueText:SetText(string.format("UI缩放：%.2f", hb_settings.scale or 1.0))
+optionsBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "ScrollFrameTemplate")
 scrollFrame:SetPoint("TOPLEFT", 12, -90); scrollFrame:SetPoint("BOTTOMRIGHT", -32, 12)
@@ -1069,8 +1067,9 @@ function BuildUI()
     local items = (currentTab == "vendors" and group.npcs) or (currentTab == "drops" and group.items) or (currentTab == "professions" and group.items) or group.achievements
     if items then
       for _, item in ipairs(items) do
-        local rewardFaction = GetRewardFaction(item)
         local showItem = true
+        
+        local rewardFaction = GetRewardFaction(item)
         local factionMatch = (rewardFaction == "neutral" and hb_settings.filters.neutral) or (rewardFaction == "alliance" and hb_settings.filters.alliance) or (rewardFaction == "horde" and hb_settings.filters.horde)
         if not factionMatch then showItem = false end
         if currentTab == "decor" then
@@ -1078,6 +1077,29 @@ function BuildUI()
           local typeMatch = (rewardType == "quest" and hb_settings.filters.quest) or (rewardType == "achievement" and hb_settings.filters.achievement)
           if not typeMatch then showItem = false end
         end
+
+        if showItem and currentSearchQuery ~= "" then
+          local nameToCheck = ""
+          if currentTab == "vendors" then
+             nameToCheck = item.title or ""
+          elseif currentTab == "drops" or currentTab == "professions" then
+             nameToCheck = GetCachedItemName(item.id)
+          else
+             local primaryID = item.id
+             if type(item.id) == "table" then primaryID = item.id[currentFaction] end
+             if item.type == "quest" then
+                nameToCheck = questTitleCache[primaryID] or C_QuestLog.GetTitleForQuestID(primaryID) or ""
+             else
+                local _, achievName = GetAchievementInfo(primaryID)
+                nameToCheck = achievName or ""
+             end
+          end
+          
+          if nameToCheck == "" or not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true) then
+            showItem = false
+          end
+        end
+
         if showItem then table.insert(visibleRewards, item) end
       end
     end
@@ -1141,16 +1163,54 @@ local function CreateOptionsPanel()
   local configFrame = CreateFrame("Frame", "HB_ConfigFrame", UIParent)
   configFrame.name = "Home Bound"
   local configTitle = configFrame:CreateFontString(nil, "ARTWORK")
-  configTitle:SetFont(STANDARD_TEXT_FONT, 16); configTitle:SetPoint("TOPLEFT", 16, -16); configTitle:SetText("HomeBound设置")
+  configTitle:SetFont(STANDARD_TEXT_FONT, 16); configTitle:SetPoint("TOPLEFT", 16, -16); configTitle:SetText("HomeBound 设置")
   
   local escCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
   escCheck:SetPoint("TOPLEFT", configTitle, "BOTTOMLEFT", 0, -20)
-  escCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); escCheck.Text:SetTextColor(1, 0.82, 0); escCheck.Text:SetText("按ESC关闭HomeBound窗口")
+  escCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); escCheck.Text:SetTextColor(1, 0.82, 0); escCheck.Text:SetText(" 按ESC关闭HomeBound窗口")
   escCheck:SetChecked(hb_settings.closeOnEsc)
   escCheck:SetScript("OnClick", function(self) hb_settings.closeOnEsc = self:GetChecked(); UpdateEscBehavior() end)
   
+  local mmCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+  mmCheck:SetPoint("TOPLEFT", escCheck, "BOTTOMLEFT", 0, -10)
+  mmCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); mmCheck.Text:SetTextColor(1, 0.82, 0); mmCheck.Text:SetText(" 小地图按钮")
+  mmCheck:SetChecked(hb_settings.showMinimapButton)
+  mmCheck:SetScript("OnClick", function(self) 
+    hb_settings.showMinimapButton = self:GetChecked()
+    if LibDBIcon then
+       if hb_settings.showMinimapButton then LibDBIcon:Show("HomeBound") else LibDBIcon:Hide("HomeBound") end
+    end
+  end)
+
+  local tomCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+  tomCheck:SetPoint("TOPLEFT", mmCheck, "BOTTOMLEFT", 0, -10)
+  tomCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); tomCheck.Text:SetTextColor(1, 0.82, 0); tomCheck.Text:SetText(" 使用TomTom导航")
+  tomCheck:SetChecked(hb_settings.useTomTom)
+  tomCheck:SetScript("OnClick", function(self) hb_settings.useTomTom = self:GetChecked() end)
+  if not TomTom then tomCheck:Disable(); tomCheck.Text:SetText(" 使用TomTom导航（未安装）") end
+
+  local scaleLabel = configFrame:CreateFontString(nil, "ARTWORK")
+  scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText("UI缩放")
+  
+  local scaleSlider = CreateFrame("Slider", nil, configFrame, "MinimalSliderWithSteppersTemplate")
+  scaleSlider:SetWidth(200)
+  scaleSlider:SetHeight(20)
+  scaleSlider:SetPoint("TOPLEFT", scaleLabel, "BOTTOMLEFT", 0, -10)
+  scaleSlider:Init(hb_settings.scale or 1.0, 0.5, 1.5, 20, {
+    [MinimalSliderWithSteppersMixin.Label.Right] = function(value)
+      return string.format("%.2f", value)
+    end
+  })
+  scaleSlider.RightText:SetFont(STANDARD_TEXT_FONT, 14)
+  scaleSlider.Slider:SetValueStep(0.05)
+  scaleSlider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
+    local rounded = tonumber(string.format("%.2f", value))
+    hb_settings.scale = rounded
+    frame:SetScale(rounded); supportFrame:SetScale(rounded); vendorPopup:SetScale(rounded); wowheadPopup:SetScale(rounded)
+  end)
+
   local keybindLabel = configFrame:CreateFontString(nil, "ARTWORK")
-  keybindLabel:SetFont(STANDARD_TEXT_FONT, 14); keybindLabel:SetTextColor(1, 0.82, 0); keybindLabel:SetPoint("TOPLEFT", escCheck, "BOTTOMLEFT", 0, -20); keybindLabel:SetText("设置窗口快捷键")
+  keybindLabel:SetFont(STANDARD_TEXT_FONT, 14); keybindLabel:SetTextColor(1, 0.82, 0); keybindLabel:SetPoint("TOPLEFT", scaleSlider, "BOTTOMLEFT", 0, -30); keybindLabel:SetText("设置窗口快捷键")
   
   local keybindBtn = CreateFrame("Button", nil, configFrame, "UIPanelButtonTemplate")
   keybindBtn:SetPoint("LEFT", keybindLabel, "RIGHT", 10, 0); keybindBtn:SetSize(140, 28)
@@ -1197,7 +1257,7 @@ local function CreateOptionsPanel()
     end
   end)
 
-  local category = Settings.RegisterCanvasLayoutCategory(configFrame, "HomeBound装饰清单")
+  local category = Settings.RegisterCanvasLayoutCategory(configFrame, "HomeBound 装饰清单")
   Settings.RegisterAddOnCategory(category)
   hb_options_category = category
 end
@@ -1229,8 +1289,6 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
     if hb_settings.filters.alliance == nil then hb_settings.filters.alliance = true end
     if hb_settings.filters.horde == nil then hb_settings.filters.horde = true end
     
-    minimapCheckbox:SetChecked(hb_settings.showMinimapButton)
-    
     if not AchievementFrame then AchievementFrame_LoadUI() end
     local ldb = LibStub:GetLibrary("LibDataBroker-1.1", true)
     if ldb then
@@ -1242,7 +1300,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
           elseif button == "RightButton" then Settings.OpenToCategory(hb_options_category:GetID()) end
         end
       })
-      function dataobj:OnTooltipShow() self:AddLine("|cffffffffHomeBound装饰清单|r"); self:AddLine("|cff00ff00<左键打开窗口>\n<右键打开设置>"); self:SetScale(GameTooltip:GetScale()) end
+      function dataobj:OnTooltipShow() self:AddLine("|cffffffffHomeBound 装饰清单|r"); self:AddLine("|cff00ff00<左键打开窗口>\n<右键打开设置>"); self:SetScale(GameTooltip:GetScale()) end
       LibDBIcon:Register("HomeBound", dataobj, dbHB.minimap)
     end
   elseif event == "PLAYER_ENTERING_WORLD" then
@@ -1250,8 +1308,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 
     local scale = hb_settings.scale or 1.0
     frame:SetScale(scale); supportFrame:SetScale(scale); vendorPopup:SetScale(scale); wowheadPopup:SetScale(scale)
-    scaleSlider:SetValue(scale)
-    scaleValueText:SetText(string.format("UI缩放：%.2f", scale))
+
     BuildUI()
     CreateOptionsPanel()
     UpdateEscBehavior()
@@ -1264,10 +1321,6 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
     vendorPopup:ClearAllPoints()
     vendorPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
 
-    if TomTom then
-      tomtomCheckbox:Show()
-      tomtomCheckbox:SetChecked(hb_settings.useTomTom)
-    else tomtomCheckbox:Hide() end
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
   elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
     C_Timer.After(0.5, BuildUI)

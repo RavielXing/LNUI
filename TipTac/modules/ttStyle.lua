@@ -853,7 +853,9 @@ function ttStyle:ModifyUnitTooltip(tip, currentDisplayParams, unitRecord, first)
 	end
 	
 	local gttLine = _G["GameTooltipTextLeft" .. lineLevel.Index];
-
+	
+	-- 8.2 made the default XML template have only 2 lines, so it's possible to get here without the desired line existing (yet?)
+	-- Frozn45: The problem showed up in classic. Fixed it with adding the missing lines (see for-loop with GameTooltip:AddLine() above).
 	if (gttLine) then
 		local tipLineLevelText = TT_COLOR.text.default:WrapTextInColorCode(lineLevel:Concat());
 		

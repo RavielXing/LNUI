@@ -1,19 +1,4 @@
 
---[=[
-
-	SLIDER:
-	When the value of the slider is changed, it'll call self.OnValueChanged if the value exists.
-	slider.OnValueChanged = function(self, FixedValue, value) end
-	All hooks set for "OnValueChanged" will also be called, example: slider:SetHook("OnValueChanged", function(self, FixedValue, value) end)
-
-	SWITCH:
-	When the value of the switch is changed, it'll call self.OnSwitch if the key exists.
-	switch.OnSwitch = function(self, FixedValue, value) end
-	All hooks set for "OnSwitch" will also be called, example: switch:SetHook("OnSwitch", function(self, FixedValue, value) end)
-
---]=]
-
----@type detailsframework
 local DF = _G["DetailsFramework"]
 if (not DF or not DetailsFrameworkCanLoad) then
 	return

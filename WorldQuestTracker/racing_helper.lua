@@ -2027,13 +2027,3 @@ WQT_UseSameTrack = {
 }
 
 trackDebug = false
-
---[=[]]
-local spline = CreateCatmullRomSpline(2);
-for i = 1, #WQT_RaceData[70051].worldPositionsNormalized do
-    local thisPoint = WQT_RaceData[70051].worldPositionsNormalized[i]
-    spline:AddPoint(thisPoint.x, thisPoint.y);
-end
---]=]
-
-

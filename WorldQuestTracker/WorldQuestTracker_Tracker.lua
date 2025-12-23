@@ -409,22 +409,6 @@ function WorldQuestTracker.RefreshTrackerAnchor()
 		WorldQuestTrackerHeader:ClearAllPoints()
 		WorldQuestTrackerHeader:SetPoint("top", WorldQuestTrackerScreenPanel, "top", 0, 0)
 
-		--DF:DebugVisibility(WorldQuestTrackerScreenPanel)
-
-		--for i = 1, ObjectiveTrackerFrame:GetNumPoints() do
-			--local point, relativeTo, relativePoint, xOfs, yOfs = ObjectiveTrackerFrame:GetPoint (i)
-			--WorldQuestTrackerScreenPanel:SetPoint(point, relativeTo, relativePoint, -10 + xOfs, yOfs - WorldQuestTracker.TrackerHeight - 20)
-		--end
-
-		--if (WorldQuestTracker.TrackerAttachToModule) then
-			--WorldQuestTrackerScreenPanel:ClearAllPoints()
-			--WorldQuestTrackerScreenPanel:SetPoint("top", WorldQuestTracker.TrackerAttachToModule.Header, "bottom", 0, -WorldQuestTracker.TrackerHeight + 10)
-		--end
-
-		--WorldQuestTrackerHeader:ClearAllPoints()
-		--WorldQuestTrackerHeader:SetPoint("bottom", WorldQuestTrackerFrame, "top", 0, -26)
-
-		--hide the unlocked widgets
 		WorldQuestTrackerFrame_QuestHolder.LockButton:Hide()
 		WorldQuestTrackerFrame_QuestHolder.MoveMeLabel:Hide()
 		WorldQuestTrackerFrame_QuestHolder:SetBackdrop(nil)
@@ -477,29 +461,6 @@ local TrackerIconButtonOnClick = function(self, button)
 		C_SuperTrack.SetSuperTrackedQuestID(0)
 		C_SuperTrack.ClearSuperTrackedContent()
 		C_SuperTrack.IsSuperTrackingMapPin()
-
-		--started on wow 11.0, the objective tracker isn't always selecting a quest to supertrack.
-		--[=[
-		["SetSuperTrackedMapPin"] = function,
-		["IsSuperTrackingMapPin"] = function,
-		["ClearSuperTrackedContent"] = function,
-		["ClearSuperTrackedMapPin"] = function,
-		["GetSuperTrackedVignette"] = function,
-		["GetHighestPrioritySuperTrackingType"] = function,
-		["SetSuperTrackedContent"] = function,
-		["SetSuperTrackedQuestID"] = function,
-		["IsSuperTrackingAnything"] = function,
-		["SetSuperTrackedVignette"] = function,
-		["GetSuperTrackedMapPin"] = function,
-		["IsSuperTrackingQuest"] = function,
-		["GetSuperTrackedContent"] = function,
-		["GetSuperTrackedQuestID"] = function,
-		["SetSuperTrackedUserWaypoint"] = function,
-		["IsSuperTrackingContent"] = function,
-		["IsSuperTrackingUserWaypoint"] = function,
-		["ClearAllSuperTracked"] = function,
-		["IsSuperTrackingCorpse"] = function,
-		--]=]
 
 		return
 	end
@@ -618,10 +579,6 @@ local buildTooltip = function(self)
 	--percentage bar
 	local percent = C_TaskQuest.GetQuestProgressBarInfo (questID)
 	if ( percent ) then
-	-- WorldMapTaskTooltipStatusBar removed on 8.0
-	--	GameTooltip_InsertFrame(GameTooltip, WorldMapTaskTooltipStatusBar);
-	--	WorldMapTaskTooltipStatusBar.Bar:SetValue(percent);
-	--	WorldMapTaskTooltipStatusBar.Bar.Label:SetFormattedText(PERCENTAGE_STRING, percent);
 	end
 
 	-- rewards
@@ -721,13 +678,6 @@ end
 --from the user @ilintar on CurseForge
 --Doing that instead of just SetSuperTrackedQuestID(questID) will make the arrow stay. The code also ensures that only the selected world quest is present in the Blizzard window, as to not make it cluttered.
 	function WorldQuestTracker.SelectSingleQuestInBlizzardWQTracker (questID)
-		--for i = 1, C_QuestLog.GetNumWorldQuestWatches() do --removed on 9.0, looks like doesn't need to remove super tracked before adding
-			--local watchedWorldQuestID = C_QuestLog.GetQuestIDForWorldQuestWatchIndex(i)
-			--if (watchedWorldQuestID) then
-			--	BonusObjectiveTracker_UntrackWorldQuest(watchedWorldQuestID)
-			--end
-		--end
-		--BonusObjectiveTracker_TrackWorldQuest(questID, 0)
 		QuestUtil.TrackWorldQuest(questID, Enum.QuestWatchType.Automatic) --0
 		C_SuperTrack.SetSuperTrackedQuestID(questID)
 	end
@@ -1081,15 +1031,6 @@ local TrackerOnTick = function(self, deltaTime)
 		end
 		self.YardsDistance:SetText ("[|cFFC0C0C0" .. yards .. "|r]")
 
-		--super tracked
-		--	local worldPinPositionText = SuperTrackedFrame and SuperTrackedFrame.DistanceText:GetText() or ""
-		--	print ("------------------")
-		--	for key, value in pairs(SuperTrackedFrame) do
-		--		print(key, value)
-		--	end
-		--	print ("------------------")
-		--/dump SuperTrackedFrame:SetAlpha(1)
-
 		distance = abs (distance - 1)
 		self.info.LastDistance = distance
 
@@ -1262,14 +1203,6 @@ function WorldQuestTracker.RefreshTrackerWidgets()
 
 				if (WorldQuestTracker.db.profile.TutorialTracker == 1) then
 					WorldQuestTracker.db.profile.TutorialTracker = WorldQuestTracker.db.profile.TutorialTracker + 1
-				--	local alert = CreateFrame ("frame", "WorldQuestTrackerTrackerTutorialAlert1", worldFramePOIs, "AlertContainerTemplate")
-				--	alert:SetFrameLevel(302)
-				--	alert.label = "Tracked quests are shown here!"
-				--	alert.Text:SetSpacing (4)
-				--	alert:SetPoint("bottom", widget, "top", 0, 28)
-				--
-				--	MicroButtonAlert_SetText (alert, alert.label)
-				--	alert:Show()
 				end
 
 				if (WorldQuestTracker.JustAddedToTracker [quest.questID]) then
@@ -1612,32 +1545,6 @@ hooksecurefunc(QuestUtil, "UntrackWorldQuest", function()
 	C_Timer.After(0, onObjectiveTrackerChanges)
 end)
 
-
-
-
---[=[
-	["1"] = "ReleaseFrame",
-	["2"] = "ShowRewardsToast",
-	["3"] = "AddContainer",
-	["4"] = "OnVariablesLoaded",
-	["5"] = "HideRewardsToast",
-	["6"] = "HasRewardsToastForBlock",
-	["7"] = "UpdateModule",
-	["8"] = "SetTextSize",
-	["9"] = "OnCVarChanged",
-	["10"] = "UpdateAll",
-	["11"] = "UpdatePOIEnabled",
-	["12"] = "AssignModulesOrder",
-	["13"] = "OnPlayerEnteringWorld",
-	["14"] = "GetContainerForModule",
-	["15"] = "CanShowPOIs",
-	["16"] = "SetModuleContainer",
-	["17"] = "AcquireFrame",
-	["18"] = "SetOpacity",
---]=]
-
-
-
 local bHooked = false
 --dispara quando o tracker da interface � atualizado, precisa dar refresh na nossa ancora
 local On_ObjectiveTracker_Update = function()
@@ -1654,34 +1561,8 @@ local On_ObjectiveTracker_Update = function()
 
 	WorldQuestTracker.RefreshTrackerAnchor()
 
-	--[=[]] v7 up to v10
-		WorldQuestTracker.TrackerAttachToModule = nil
-
-		if (blizzObjectiveTracker.collapsed) then
-			WorldQuestTracker.TrackerHeight = 20
-		else
-			for moduleId = #blizzObjectiveTracker.MODULES_UI_ORDER, 1, -1 do
-				local module = blizzObjectiveTracker.MODULES_UI_ORDER[moduleId]
-				if (module.Header:IsShown()) then
-					WorldQuestTracker.TrackerAttachToModule = module
-					--for k,v in pairs(module) do
-					--	print(k)
-					--end
-					WorldQuestTracker.TrackerHeight = module.contentsHeight
-					break
-				end
-			end
-		end
-	--]=]
-	--update world quest tracker anchor
-	--WorldQuestTracker.RefreshTrackerAnchor()
-	
 end
 
---quando houver uma atualiza��o no quest tracker, atualizar as ancoras do nosso tracker
---hooksecurefunc ("ObjectiveTracker_Update", function (reason, id) --v10
---	On_ObjectiveTracker_Update()
---end)
 
 hooksecurefunc(ObjectiveTrackerManager, "UpdateAll", function()
 	On_ObjectiveTracker_Update() --v11
@@ -1693,10 +1574,6 @@ end)
 ObjectiveTrackerFrame.Header.MinimizeButton:HookScript("OnClick", function() --v11
 	On_ObjectiveTracker_Update()
 end)
---quando o jogador clicar no bot�o de minizar o quest tracker, atualizar as ancores do nosso tracker
---ObjectiveTrackerFrame.HeaderMenu.MinimizeButton:HookScript ("OnClick", function() --v10
---	On_ObjectiveTracker_Update()
---end)
 
 function WorldQuestTracker:FullTrackerUpdate()
 	On_ObjectiveTracker_Update()

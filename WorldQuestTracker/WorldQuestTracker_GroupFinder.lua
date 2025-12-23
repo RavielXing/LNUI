@@ -173,51 +173,6 @@ local isWorldQuest = QuestUtils_IsQuestWorldQuest
 
 		--hook search result lines to auto signup when clicking on them
 		C_Timer.After(1, function()
-			--hook onclick from buttons in the result frame
-			--LFGListFrame.SearchPanel.ScrollFrame doesn't exist in dragonflight
-			--[=[
-			for i = 1, #LFGListFrame.SearchPanel.ScrollFrame.buttons do
-				local button = LFGListFrame.SearchPanel.ScrollFrame.buttons[i]
-				button:HookScript("OnClick", function(self, button)
-
-					if (button == "RightButton") then
-						return
-					end
-
-					--if already applied to a group, reclicking should cancel the apply
-					--check if the entry is valid
-					if (LFGListFrame.SearchPanel.selectedResult) then
-						_G.LFGListSearchPanel_SignUp(LFGListFrame.SearchPanel)
-
-						--this should only work on questing and custom, player may want to select the role on other categories
-						local selectedCategory = LFGListFrame.SearchPanel.categoryID
-						if (selectedCategory ~= 1) then
-							return
-						end
-
-						--checking the boxes make them be saved for the next time player uses it
-	--						_G.LFGListApplicationDialog.TankButton.CheckButton:SetChecked(true)
-	--						_G.LFGListApplicationDialog.HealerButton.CheckButton:SetChecked(true)
-	--						_G.LFGListApplicationDialog.DamagerButton.CheckButton:SetChecked(true)
-						--_G.LFGListApplicationDialog.Description:SetText("World Quest Tracker.") - causing an error
-
-						_G.LFGListApplicationDialogSignUpButton_OnClick(_G.LFGListApplicationDialog.SignUpButton)
-					end
-				end)
-			end
-			--]=]
-
-			--hook onclick from the start group button
-			--LFGListSearchPanelScrollFrameScrollChild doesn't exists in dragonflight
-			--[=[
-			LFGListSearchPanelScrollFrameScrollChild.StartGroupButton:HookScript("OnClick", function(self)
-				--only work for category quest
-				local selectedCategory = LFGListFrame.SearchPanel.categoryID
-				if (selectedCategory ~= 1 and selectedCategory ~= 6) then
-					return
-				end
-			end)
-			--]=]
 		end)
 
 		--hiddenSearchButton
@@ -368,65 +323,6 @@ local isWorldQuest = QuestUtils_IsQuestWorldQuest
 				ff.hiddenSearchButton:Hide()
 				restoreFrames()
 			end)
-
-			--LFGListSearchPanelScrollFrameScrollChild isn't present on dragonflight
-			--start group OnClick hook
-
-			--[=[
-			LFGListSearchPanelScrollFrameScrollChild.StartGroupButton:HookScript("OnClick", function()
-				--hide the ff
-				ff.WasLFGWindowOpened = true
-				ff:Hide()
-
-				C_Timer.After(0.05, function()
-					if (not LFGListFrame.EntryCreation.Name.Instructions2) then
-						LFGListFrame.EntryCreation.Name.Instructions2 = WorldQuestTracker:CreateLabel(LFGListFrame.EntryCreation.Name)
-						LFGListFrame.EntryCreation.Name.Instructions2:SetPoint("right", -21, 0)
-						LFGListFrame.EntryCreation.Name.Instructions2.color = "gray"
-						LFGListFrame.EntryCreation.Name.Instructions2.alpha = 0.3
-						LFGListFrame.EntryCreation.Name.Instructions2.align = ">"
-
-						LFGListFrame.SearchPanel.SearchBox.Instructions2 = WorldQuestTracker:CreateLabel (LFGListFrame.SearchPanel.SearchBox)
-						LFGListFrame.SearchPanel.SearchBox.Instructions2:SetPoint("right", -21, 0)
-						LFGListFrame.SearchPanel.SearchBox.Instructions2.color = "gray"
-						LFGListFrame.SearchPanel.SearchBox.Instructions2.alpha = 0.3
-						LFGListFrame.SearchPanel.SearchBox.Instructions2.align = ">"
-
-						--ballon popup
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon = CreateFrame("frame", "WorldQuestTrackerGroupFinderPopup", LFGListFrame.EntryCreation.Name, "MicroButtonAlertTemplate_BFA")
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon:SetFrameLevel(2000)
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon.Text:SetSpacing(4)
-						DF:SetFontSize(LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon.Text, 20)
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon:SetPoint("bottomleft", LFGListFrame.SearchPanel.SearchBox, "topleft", 0, 20)
-
-						LFGListFrame.EntryCreation.Name:HookScript("OnEnterPressed", function()
-							LFGListFrame.EntryCreation.ListGroupButton:Click()
-						end)
-
-						LFGListFrame.EntryCreation.Name:HookScript("OnHide", function()
-							LFGListFrame.EntryCreation.Name.Instructions2.text = ""
-							LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon:Hide()
-						end)
-					end
-
-					if (ff.SearchTime and ff.SearchTime+30 > GetTime()) then
-						LFGListFrame.EntryCreation.Name.Instructions2.text = "Enter questID: " .. ff.CurrentWorldQuest
-						LFGListFrame.EntryCreation.Name.Instructions:SetText("")
-
-						LFGListFrame.SearchPanel.SearchBox.Instructions:SetText("")
-						LFGListFrame.SearchPanel.SearchBox:SetFocus(true)
-
-						LFGListFrame.SearchPanel.SearchBox.Instructions2.text = "Enter questID: " .. ff.CurrentWorldQuest
-						ff.SearchTime = GetTime()
-
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon.label = ff.CurrentWorldQuest
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon.Text:SetText(LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon.label)
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon:SetPoint("bottomleft", LFGListFrame.EntryCreation.Name, "topleft", 0, 20)
-						LFGListFrame.SearchPanel.SearchBox.QuestIDBalloon:Show()
-					end
-				end)
-			end)
-			--]=]
 		end
 
 		supportCaptchaFrame:RegisterEvent("LFG_LIST_SEARCH_RESULT_UPDATED")
@@ -651,18 +547,6 @@ local isWorldQuest = QuestUtils_IsQuestWorldQuest
 			C_PartyInfo.LeaveParty()
 		end, "Leave Group")
 
-	--place holder
-	--[=[
-		local groupButtons_PlaceHolder = CreateFrame("button", "$parentPlaceHolderButton", ff, "BackdropTemplate")
-		setupGroupButton(groupButtons_PlaceHolder, 5, [[Interface\Calendar\MeetingIcon]], nil, function()
-			_G.PVEFrame_ToggleFrame()
-			_G.LFGListUtil_OpenBestWindow()
-			_G.LFGListCategorySelection_SelectCategory(LFGListFrame.CategorySelection, 1, 0)
-		end)
-	--]=]
-
-
-	--leave group big button
 	local leaveButtonSolo = CreateFrame("button", "$parentLeaveButtonSolo", ff, "BackdropTemplate")
 	DF:ApplyStandardBackdrop(leaveButtonSolo)
 	leaveButtonSolo:SetPoint("top", ff, "top", 0, ff.topLevelY)
@@ -764,18 +648,6 @@ end
 	ff:RegisterEvent ("PLAYER_ENTERING_WORLD")
 	ff:RegisterEvent ("PLAYER_LOGIN")
 
-	--[=[
-	ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER", function (_, _, msg)
-		if (not WorldQuestTracker.db.profile.groupfinder.send_whispers) then
-			if (msg:find ("World Quest Tracker")) then
-				if (msg:find ("Invite for World Quest")) then
-					return true
-				end
-			end
-		end
-	end)
-	--]=]
-
 local playerEnteredWorldQuestZone = function(questID, npcID, npcName)
 
 	if (true) then
@@ -859,11 +731,6 @@ local playerEnteredWorldQuestZone = function(questID, npcID, npcName)
 				findButton:Show()
 				ff.overlayCaptcha:Show()
 
-				--TODO > arrumar o auto hide to painel quando completar a quest
-				--TODO > fechar o painel quando entrar em grupo
-				--TODO > reabrir o painel se sair do grupo e ainda estiver na quest
-				--TODO > não poder abrir o frame do LFG enquanto estiver em combate
-
 				ff.buttonAcquired = findButton
 			end
 		end
@@ -944,33 +811,6 @@ local playerEnteredWorldQuestZone = function(questID, npcID, npcName)
 		end
 	end
 end
-
---QuestObjectiveSetupBlockButton_AddRightButton
-
---[=[
-hooksecurefunc("QuestObjectiveSetupBlockButton_AddRightButton", function(block, groupFinderButton, buttonType)
-	if (buttonType == "groupFinder") then
---		for a, b in pairs(block.TrackedQuest) do
---			print(a,b)
---		end
---		groupFinderButton
-
-		local questID = block and block.TrackedQuest and block.TrackedQuest.questID
-		if (questID) then
-			local questName = C_TaskQuest.GetQuestInfoByQuestID(questID)
-			if (questName) then
-				C_Timer.After(0.5, function()
-					if (ff:IsShown()) then
-						if (ff.CurrentQuestName == questName) then
-							--print("Hello!")
-						end
-					end
-				end)
-			end
-		end
-	end
-end)
---]=]
 
 function ff:PlayerEnteredWorldQuestZone(questID, npcID, npcName)
 	C_Timer.After(0.6, function()
@@ -1120,10 +960,6 @@ function WorldQuestTracker.InviteFromGroupApply()
 		return
 	end
 	local active, activityID, ilvl, honorLevel, name, comment, voiceChat, duration, autoAccept, privateGroup, questID = a.active, a.activityID, a.ilvl, a.honorLevel, a.name, a.comment, a.voiceChat, a.duration, a.autoAccept, a.privateGroup, a.questID
-	--active = true --disabling to fix later
-
-	--print ("player applyind:", active, ff.CurrentWorldQuest, UnitIsGroupLeader ("player"), name:find ("ks2|"), name:find ("k000000|"), name == ff.CurrentWorldQuest)
-	--print (name, type (name))
 
 	local title, factionID, tagID, tagName, worldQuestType, rarity, isElite, tradeskillLineIndex = WorldQuestTracker.GetQuest_Info (ff.CurrentWorldQuest)
 	local activityTable = C_LFGList.GetActivityInfoTable(activityID)
@@ -1176,11 +1012,6 @@ function WorldQuestTracker.InviteFromGroupApply()
 				end
 			end
 		else
-			--> player doesn't have the quest from the popup window, the group should be deslisted or this is a group for another activity
-			--if (not ff:IsShown()) then
-				--> show the frame again so the player can click on the leave group
-			--	ff:ShowFrame()
-			--end
 		end
 	end
 end
@@ -1249,12 +1080,6 @@ ff:SetScript("OnEvent", function (self, event, questID, arg2, arg3)
 			local isWorldQuest = isWorldQuest(questID)
 
 			if ((isWorldQuest and isInArea) or allAssaultQuests[questID] or tagID == 112 or (isElite and rarity == LE_WORLD_QUEST_QUALITY_EPIC)) then
-				--FlashClientIcon()
-				--WorldQuestTracker.FindGroupForQuest (questID)
-
-				--> player entered in a world quest zone
-				--> need to handle when it leaves
-				--> show the panel, player entered in a world quest zone
 
 				if (WorldQuestTracker.db.profile.groupfinder.ignored_quests [questID]) then
 					return
@@ -1496,10 +1321,6 @@ function ff.AddButtonToBBlock (block, questID)
 		local icon = button:CreateTexture(nil, "OVERLAY")
 		icon:SetAtlas ("socialqueuing-icon-eye")
 		icon:SetSize(13, 13)
-
-		--icon:SetSize(22, 22)
-		--icon:SetTexture([[Interface\FriendsFrame\PlusManz-PlusManz]])
-		--icon:SetPoint("center", button, "center")
 
 		icon:SetPoint("center", button, "center", -1, 0)
 
@@ -1833,18 +1654,6 @@ function kspam.OnClickConfigButton()
 
 		{type = "blank"},
 
-		--[=[]]
-		{
-			type = "toggle",
-			get = function() return WorldQuestTracker.db.profile.groupfinder.kfilter.show_button end,
-			set = function(self, fixedparam, value)
-				WorldQuestTracker.db.profile.groupfinder.kfilter.show_button = value
-			end,
-			name = "Show Options Button",
-			desc = "Show Options Button",
-		},
-		--]=]
-
 	}
 
 	local options_text_template = DF:GetTemplate ("font", "OPTIONS_FONT_TEMPLATE")
@@ -1957,31 +1766,7 @@ function kspam.FilterSortedResult(results)
 
 			if (not canAdd) then
 				tremove(results, i)
-				--if (searchResultInfo1.leaderName) then
-					--if (WorldQuestTracker.db.profile.groupfinder.kfilter.ignore_leaders_enabled) then
-					--	WorldQuestTracker.db.profile.groupfinder.kfilter.leaders_ignored[searchResultInfo1.leaderName] = true
-					--end
-				--end
 			end
-
-			--[[ searchResultInfo1 members
-				.name
-				.autoAccept
-				.age
-				.comment
-				.numGuildMates
-				.leaderName
-				.leaderLevel
-				.activityID
-				.numBNetFriends
-				.numMembers
-				.requiredItemLevel
-				.searchResultID
-				.voiceChat
-				.requiredHonorLevel
-				.isDelisted
-				.numCharFriends
-			--]]
 		end
 	end
 end
@@ -2092,34 +1877,8 @@ function kspam.OnUpdateButtonStatus(button)
 			button.banButton:Hide()
 		end
 	end
-
-	--[=[
-		[18:26:50] LFGListSearchPanelScrollFrameButton5 312 36.000007629395
-		[18:26:50] 0 userdata: 000002E4B3633E58
-		[18:26:50] Spinner table: 000002E536255480
-		[18:26:50] Highlight table: 000002E536254DF0
-		[18:26:50] DataDisplay table: 000002E536255070
-			[18:28:18] Enumerate table: 000002E58EA65470
-			[18:28:18] PlayerCount table: 000002E58EA65C90
-			[18:28:18] RoleCount table: 000002E58EA644D0
-		[18:26:50] ActivityName table: 000002E536254CB0
-		[18:26:50] VoiceChat table: 000002E5362553E0
-		[18:26:50] PendingLabel table: 000002E536254D50
-		[18:26:50] ExpirationTime table: 000002E536254D00
-		[18:26:50] Selected table: 000002E536254DA0
-		[18:26:50] resultID 1255
-		[18:26:50] CancelButton table: 000002E536255700
-		[18:26:50] expiration 372979.737
-		[18:26:50] ResultBG table: 000002E536254BC0
-		[18:26:50] ApplicationBG table: 000002E536254C10
-		[18:26:50] Name table: 000002E536254C60
-
-	--]=]
-
-
 end
 
---hooksecurefunc("LFGListSearchEntry_Update", kspam.OnUpdateButtonStatus)
 
 
 

@@ -59,20 +59,23 @@ ruleEditor:HookScript("OnShow", function(self)
 	local function btnPoolOnHide(f)
 		self.btnPool:Release(f)
 	end
-	local function initBtnPoolFunc(f)
+	local function btnPoolInitFunc(f)
 		f:Hide()
 		f:SetScript("OnHide", btnPoolOnHide)
 	end
-	self.btnPool = CreateFramePool("BUTTON", nil, "MJConditionDropDownTemplate", resetPoolFunc, false, initBtnPoolFunc)
+	self.btnPool = CreateFramePool("BUTTON", nil, "MJConditionDropDownTemplate", resetPoolFunc, false, btnPoolInitFunc)
 
 	local function editPoolOnHide(f)
+		f.link.value = nil -- abort loading item
 		self.editPool:Release(f)
 	end
-	local function initEditPoolFunc(f)
+	local function editPoolInitFunc(f)
 		f:Hide()
 		f:SetScript("OnHide", editPoolOnHide)
+		f.link = f.linkFrame.link
+		util.setHyperlinkTooltip(f.linkFrame)
 	end
-	self.editPool = CreateFramePool("EditBox", nil, "MJConditionEditBoxTemplate", resetPoolFunc, false, initEditPoolFunc)
+	self.editPool = CreateFramePool("EditBox", nil, "MJConditionEditBoxTemplate", resetPoolFunc, false, editPoolInitFunc)
 
 	-- PANELS
 	self.panel = CreateFrame("FRAME", nil, self, "MJDarkPanelTemplate")
@@ -368,7 +371,7 @@ function ruleEditor:openCondValueMenu(btn, btnData)
 end
 
 
-function ruleEditor:setCondValueOption(panel, btnData)
+function ruleEditor:setCondValueOption(panel, btnData, setFocus)
 	if not btnData[2] then return end
 
 	if panel.optionValue then
@@ -400,8 +403,18 @@ function ruleEditor:setCondValueOption(panel, btnData)
 			else
 				btnData[3] = #text > 0 and text or nil
 			end
+			if cond.setValueLink then
+				cond:setValueLink(panel.optionValue.link, btnData[3])
+			else
+				panel.optionValue.link:SetText("")
+			end
 			self:checkRule()
 		end)
+		local receiveDrag = cond.receiveDrag and function(editBox)
+			cond:receiveDrag(editBox)
+		end
+		panel.optionValue:SetScript("OnMouseUp", receiveDrag)
+		panel.optionValue:SetScript("OnReceiveDrag", receiveDrag)
 	end
 
 	panel.optionValue:SetParent(panel)
@@ -409,6 +422,12 @@ function ruleEditor:setCondValueOption(panel, btnData)
 	panel.optionValue:SetPoint("RIGHT", panel.remove, "LEFT", -10, 0)
 	panel.optionValue:Show()
 	panel.optionValue:SetText(rules:getCondValueText(btnData))
+	if panel.optionValue.SetCursorPosition then
+		panel.optionValue:SetCursorPosition(0)
+	end
+	if setFocus and panel.optionValue.SetFocus then
+		panel.optionValue:SetFocus()
+	end
 	panel.optionValue.tooltip = self:getCondTooltip(btnData)
 end
 
@@ -418,7 +437,7 @@ function ruleEditor:openCondTypeMenu(btn, btnData)
 		btnData[2] = f.value
 		btnData[3] = nil
 		btn:SetText(f.text)
-		self:setCondValueOption(btn:GetParent(), btnData)
+		self:setCondValueOption(btn:GetParent(), btnData, true)
 		self:checkRule()
 	end
 
@@ -447,7 +466,7 @@ function ruleEditor:openActionValueMenu(btn, actionData)
 end
 
 
-function ruleEditor:setActionValueOption()
+function ruleEditor:setActionValueOption(setFocus)
 	local actionData = self.data.action
 	local panel = self.actionPanel
 	panel:SetHeight(50)
@@ -490,8 +509,18 @@ function ruleEditor:setActionValueOption()
 			else
 				actionData[2] = #text > 0 and text or nil
 			end
+			if action.setValueLink then
+				action:setValueLink(panel.optionValue.link, actionData[2])
+			else
+				panel.optionValue.link:SetText("")
+			end
 			self:checkRule()
 		end)
+		local receiveDrag = action.receiveDrag and function(editBox)
+			action:receiveDrag(editBox)
+		end
+		panel.optionValue:SetScript("OnMouseUp", receiveDrag)
+		panel.optionValue:SetScript("OnReceiveDrag", receiveDrag)
 	end
 
 	panel.optionValue:SetParent(panel)
@@ -499,6 +528,12 @@ function ruleEditor:setActionValueOption()
 	panel.optionValue:SetPoint("RIGHT", -30, 0)
 	panel.optionValue:Show()
 	panel.optionValue:SetText(rules:getActionValueText(actionData))
+	if panel.optionValue.SetCursorPosition then
+		panel.optionValue:SetCursorPosition(0)
+	end
+	if setFocus and panel.optionValue.SetFocus then
+		panel.optionValue:SetFocus()
+	end
 	panel.optionValue.tooltip = self:getActionTooltip(actionData)
 end
 
@@ -510,7 +545,7 @@ function ruleEditor:openActionTypeMenu(btn)
 		actionData[1] = f.value
 		actionData[2] = nil
 		btn.text:SetText(f.text)
-		self:setActionValueOption()
+		self:setActionValueOption(true)
 		self:checkRule()
 	end
 

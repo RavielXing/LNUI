@@ -136,7 +136,7 @@ U1REASON_SHORT_DEP_NOT_DEMAND_LOADED = "依赖非按需"
 --[[ 649]] L["将已启用的插件列表等保存为方案，例如任务模式、副本模式等，亦可以在多个角色之间共用。"] = true
 --[[ 650]] --L["方案管理"] = true
 --[[ 650]] L["方案"] = true
-L["更新记录"] = "|cff19CCF9更|cffffb300新|cffD56AFF记|cffFF2AA5录|r"
+L["更新记录"] = "更新记录"
 L["点击查看老农整合包更新内容。"] = true
 L["更新"] = true
 --[[ 666]] L["爱不易快捷设置"] = "老农快捷设置"
@@ -233,7 +233,7 @@ L["Change profile name: "] = "修改方案名称："
 
 --[[    ]] -- File: RunFirst.lua
 
---[[  32]] L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[{老农}老农整合包-|cFFFFFF00402-2|r版]|r- "
+--[[  32]] L["|cffcd1a1c【爱不易】|r- "] = "|cff19CCF9[{老农}老农整合包-|cFFFFFF00404-1|r版]|r- "
 
 --[[    ]] -- File: Tags.lua
 

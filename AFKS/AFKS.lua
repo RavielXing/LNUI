@@ -9,12 +9,7 @@ local UIscale = 1
 local panelheight = GetScreenHeight() * 0.1
 
 if WOW_PROJECT_ID == WOW_PROJECT_CLASSIC then
-	local tocNumber = select(4, GetBuildInfo())
-	if tocNumber >= 20000 and tocNumber < 30000 then
-		wowVersion = "bcc" -- bcc 20th anniversary realm
-	else
-		wowVersion = "classic"
-	end
+	wowVersion = "classic"
 elseif WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC then
 	wowVersion = "bcc"
 elseif WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC then
@@ -38,96 +33,81 @@ end
 local _G = _G
 local floor = math.floor
 local type, select = type, select
-local tonumber, tostring = tonumber, tostring
+local tonumber, tostring, pcall = tonumber, tostring, pcall
 local pairs = pairs
-local GetTime = GetTime
+local issecretvalue = issecretvalue
 --WoW API / Variables
+local CloseAllWindows = CloseAllWindows
 local CreateFrame = CreateFrame
 local GetBattlefieldStatus = GetBattlefieldStatus
 local GetGuildInfo = GetGuildInfo
-local GetZonePVPInfo = _G.C_PvP.GetZonePVPInfo
+local GetTime = GetTime
+local GetZonePVPInfo = C_PvP and C_PvP.GetZonePVPInfo
 local InCombatLockdown = InCombatLockdown
 local IsInGuild = IsInGuild
+local IsShiftKeyDown = IsShiftKeyDown
+local MoveViewLeftStart = MoveViewLeftStart
+local MoveViewLeftStop = MoveViewLeftStop
+local PVEFrame_ToggleFrame = PVEFrame_ToggleFrame
+local RemoveExtraSpaces = RemoveExtraSpaces
+local UIParent = UIParent
+local UnitIsAFK = UnitIsAFK
 local UnitFactionGroup = UnitFactionGroup
 local UnitIsPVP = UnitIsPVP
-local UnitIsAFK = UnitIsAFK
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
 local UnitOnTaxi = UnitOnTaxi
-local WantsAlteredForm = _G.C_UnitAuras.WantsAlteredForm
+local WantsAlteredForm = C_UnitAuras and C_UnitAuras.WantsAlteredForm
 local GetShapeshiftFormID = GetShapeshiftFormID
 local GetExpansionDisplayInfo = GetExpansionDisplayInfo
 local GetClientDisplayExpansionLevel = GetClientDisplayExpansionLevel
-local MoveViewLeftStart = MoveViewLeftStart
-local MoveViewLeftStop = MoveViewLeftStop
-local NewTicker, NewTimer, TimerAfter = _G.C_Timer.NewTicker, _G.C_Timer.NewTimer, _G.C_Timer.After
+local NewTicker, NewTimer, TimerAfter = C_Timer.NewTicker, C_Timer.NewTimer, C_Timer.After
 
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 --Retail only API
-local GetAtlasInfo
-local PetBattles_IsInBattle
-local IsRecipeRepeating
-local GetStreamInfo
-local GetClubInfo
-local GetGlidingInfo
+local GetAtlasInfo = C_Texture and C_Texture.GetAtlasInfo
+local PetBattles_IsInBattle = C_PetBattles and C_PetBattles.IsInBattle
+local IsRecipeRepeating = C_TradeSkillUI and C_TradeSkillUI.IsRecipeRepeating
+local GetStreamInfo = C_Club and C_Club.GetStreamInfo
+local GetClubInfo = C_Club and C_Club.GetClubInfo
+local GetGlidingInfo = C_PlayerInfo and C_PlayerInfo.GetGlidingInfo
 
 --Retail and Cata and MoP API
-local GetNumDayEvents
-local GetDayEvent
-local GetSpecializationInfo
-local GetSpecialization
-local GetLFGInfoServer
+local GetNumDayEvents = C_Calendar and C_Calendar.GetNumDayEvents
+local GetDayEvent = C_Calendar and C_Calendar.GetDayEvent
+local GetSpecializationInfo = C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization
+local GetLFGInfoServer = GetLFGInfoServer
 
 --Cata and Wrath API
-local GetNumTalentTabs
-local GetTalentTabInfo
+local GetNumTalentTabs = GetNumTalentTabs
+local GetTalentTabInfo = GetTalentTabInfo
 
 --Classic only API
-local CastingInfo
-local GetClassicExpansionLevel
-local GetCurrentGameModeDisplayInfo
+local CastingInfo = CastingInfo
+local GetClassicExpansionLevel = GetClassicExpansionLevel
+local GetCurrentGameModeDisplayInfo = C_GameRules and C_GameRules.GetCurrentGameModeDisplayInfo
+local GetPlayerInfoByGUID = GetPlayerInfoByGUID
+local GetClassColor = GetClassColor
 
-if wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" then
-	GetNumDayEvents = _G.C_Calendar.GetNumDayEvents
-	GetDayEvent = _G.C_Calendar.GetDayEvent
-	GetLFGInfoServer = _G.GetLFGInfoServer
+local animations = {
+	[2] = { name = "dance", id = 69, facing = 6, wait = 30, duration = 300 },
+	[3] = { name = "lean", id = 1260, facing = 5.8, wait = 10, duration = 600 },
+	[4] = { name = "salute", id = 113, facing = 6, wait = 30, duration = 5 },
+	[5] = { name = "talk", id = 60, facing = 6.2, wait = 15, duration = 10 },
+	[6] = { name = "shy", id = 83, facing = 6.2, wait = 30, duration = 10 },
+	[7] = { name = "roar", id = 74, facing = 6, wait = 30, duration = 5 },
+	[8] = { name = "bow", id = 66, facing = 6, wait = 30, duration = 7 },
+	[9] = { name = "cheer", id = 68, facing = 6, wait = 30, duration = 7 },
+	[10] = { name = "applause", id = 80, facing = 6, wait = 30, duration = 7 },
+	[11] = { name = "flex", id = 82, facing = 6, wait = 30, duration = 7 },
+}
+
+if wowVersion ~= "retail" then
+	table.remove(animations, 3)
 end
-
-if wowVersion == "cata" then
-	GetNumTalentTabs = _G.GetNumTalentTabs
-	GetTalentTabInfo = _G.GetTalentTabInfo
-end
-
-if wowVersion == "mop" then
-	GetSpecializationInfo = _G.C_SpecializationInfo.GetSpecializationInfo
-	GetSpecialization = _G.C_SpecializationInfo.GetSpecialization
-end
-
-if wowVersion == "retail" then
-	GetAtlasInfo = _G.C_Texture.GetAtlasInfo
-	GetSpecializationInfo = _G.GetSpecializationInfo
-	GetSpecialization = _G.GetSpecialization
-	IsRecipeRepeating = _G.C_TradeSkillUI.IsRecipeRepeating
-	PetBattles_IsInBattle = _G.C_PetBattles.IsInBattle
-	GetStreamInfo = _G.C_Club.GetStreamInfo
-	GetClubInfo = _G.C_Club.GetClubInfo
-	GetGlidingInfo = _G.C_PlayerInfo.GetGlidingInfo
-else
-	CastingInfo = _G.CastingInfo
-	GetClassicExpansionLevel = _G.GetClassicExpansionLevel
-	GetCurrentGameModeDisplayInfo = _G.C_GameRules.GetCurrentGameModeDisplayInfo
-end
-
---WoW Functions / Frames
---[[
-local ChatHistory_GetAccessID = _G.ChatHistory_GetAccessID
-local Chat_GetChatCategory = _G.Chat_GetChatCategory
-local ChatFrame_GetMobileEmbeddedTexture = _G.ChatFrame_GetMobileEmbeddedTexture
-local PVEFrame_ToggleFrame = PVEFrame_ToggleFrame
-]]
-local UIParent = _G.UIParent
 
 local ignoreKeys = {
 	LALT = true,
@@ -157,21 +137,31 @@ end
 
 local public_channels = {
 	["retail"] = {26, 42},
-	["cata"] = {23, 25, 26},
-	["mop"] = {23, 25, 26},
-	["classic"] = {23, 24, 25},
+	["mop"] = {23, 26},
+	["cata"] = {23, 26},
+	["wrath"] = {23, 25, 26},
+	["bcc"] = {23, 24, 25},
+	["classic"] = {23, 24, 25}
 }
 
 local default_options = {
 	enabled = true,
 	hidechat = true,  --lnui
 	group = false,
+	spin = true,
+	animation = 1
 }
 
 function AFKS:OnEvent(event, ...)
 	if event == "VARIABLES_LOADED" then
 		AFKS_DB = AFKS_DB or CopyTable(default_options)
 		self.options = AFKS_DB
+		if not AFKS_DB.animation then
+			self.options.animation = default_options.animation -- fetch new option vars
+		end
+		if not AFKS_DB.spin then
+			self.options.spin = default_options.spin -- fetch new option vars
+		end
 
 		self:Toggle()
 		self:RenderOptions()
@@ -180,40 +170,32 @@ function AFKS:OnEvent(event, ...)
 		end
 	end
 
-	if event == "PLAYER_REGEN_DISABLED" or event == "LFG_PROPOSAL_SHOW" or event == "UPDATE_BATTLEFIELD_STATUS" or event == "PARTY_INVITE_REQUEST" then
-		if event == "UPDATE_BATTLEFIELD_STATUS" then
-			local status = GetBattlefieldStatus(...)
-			if status == "confirm" then
-				self:SetAFK(false)
-			end
-		else
-			self:SetAFK(false)
-		end
-
-		if event == "PLAYER_REGEN_DISABLED" then
-			self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
-			if self.isAFK then
-				self.isInterrupted = true
-			end
-		end
-		return
-	end
-
-	if event == "PLAY_MOVIE" then
-		self.isCinematic = true
-	end
-
-	if event == "TALKINGHEAD_REQUESTED" and self.isAFK then
-		self:SetAFK(false)
-	end
-
 	if event == "PLAYER_REGEN_ENABLED" then
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 		if self.isInterrupted then
 			TimerAfter(0.5, function() self:SetAFK(false) end)
 			self.isInterrupted = false
 		end
+	elseif event == "UPDATE_BATTLEFIELD_STATUS" or event == "PLAYER_REGEN_DISABLED" or event == "LFG_PROPOSAL_SHOW" or event == "PARTY_INVITE_REQUEST" then
+		local arg1 = ...
+		if event ~= "UPDATE_BATTLEFIELD_STATUS" or (GetBattlefieldStatus(arg1) == "confirm") then
+			self:SetAFK(false)
+		end
+		
+		if event == "PLAYER_REGEN_DISABLED" then
+			self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+			if self.isAFK then
+				self.isInterrupted = true
+			end
+		end
+
+		return
 	end
+
+	if event == "TALKINGHEAD_REQUESTED" and self.isAFK then
+		self:SetAFK(false)
+	end
+
 	if event == "PLAYER_CONTROL_GAINED" and UnitOnTaxi("player") and UnitIsPVP("player") then
 		self:SetAFK(false)
 	end
@@ -222,26 +204,15 @@ function AFKS:OnEvent(event, ...)
 		return
 	end
 
-	if self.isCinematic then
-		if MovieFrame:IsShown() then
-			return
-		else
-			if not UnitIsAFK("player") then
-				self.isCinematic = false
-			end
-		end
+	if _G.CinematicFrame:IsShown() or _G.MovieFrame:IsShown() then
+		return
 	end
 
 	if self.isHardcore then
 		return
 	end
-	--[[
-	if UnitInParty("player") or UnitInRaid("player") or (wowVersion == "retail" and PetBattles_IsInBattle()) then
-		return
-	end
-	]]
 
-	if not self.options.group and (IsInGroup() or (wowVersion == "retail" and PetBattles_IsInBattle())) then
+	if not self.options.group and (IsInGroup() or ((wowVersion == "retail" or wowVersion == "mop") and PetBattles_IsInBattle())) then
 		return
 	end
 
@@ -271,7 +242,7 @@ function AFKS:OnEvent(event, ...)
 		end
 	end
 	
-	if ( wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop" ) and select(3, GetLFGInfoServer(1)) then
+	if (wowVersion == "retail" or wowVersion == "cata" or wowVersion == "mop") and select(3, GetLFGInfoServer(1)) then
 		return
 	end
 	
@@ -289,7 +260,7 @@ function AFKS:Toggle()
 		self:RegisterEvent("PLAYER_REGEN_DISABLED", "OnEvent")
 		self:RegisterEvent("PLAYER_CONTROL_GAINED", "OnEvent")
 		self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS", "OnEvent")
-		self:RegisterEvent("PLAY_MOVIE", "OnEvent")
+		--self:RegisterEvent("PLAY_MOVIE", "OnEvent")
 		if wowVersion == "retail" then
 			--self:RegisterEvent("LFG_PROPOSAL_SHOW", "OnEvent")
 			self:RegisterEvent("PARTY_INVITE_REQUEST", "OnEvent")
@@ -301,7 +272,7 @@ function AFKS:Toggle()
 		self:UnregisterEvent("PLAYER_REGEN_DISABLED")
 		self:UnregisterEvent("PLAYER_CONTROL_GAINED")
 		self:UnregisterEvent("UPDATE_BATTLEFIELD_STATUS")
-		self:UnregisterEvent("PLAY_MOVIE")
+		--self:UnregisterEvent("PLAY_MOVIE")
 		if wowVersion == "retail" then
 			--self:UnregisterEvent("LFG_PROPOSAL_SHOW")
 			self:UnregisterEvent("PARTY_INVITE_REQUEST")
@@ -387,108 +358,110 @@ local function GetCommunityName(clubId, streamId)
 	return communityName
 end
 
---[[
-local function GetBNFriendColor(name, id, useBTag)
-	local _, _, battleTag, _, _, bnetIDGameAccount = BNGetFriendInfoByID(id)
-	local TAG = useBTag and battleTag and strmatch(battleTag,"([^#]+)")
-	local Class
+local canChangeMessage = function(arg1, id)
+	if id and arg1 == "" then return id end
+end
 
-	if not bnetIDGameAccount then --dont know how this is possible
-		local firstToonClass = getFirstToonClassColor(id)
-		if firstToonClass then
-			Class = firstToonClass
-		else
-			return TAG or name
+local function MessageIsProtected(message)
+	if issecretvalue and issecretvalue(message) then return true end
+
+	return message and (message ~= gsub(message, "(:?|?)|K(.-)|k", canChangeMessage))
+end
+
+local function getColoredName(event, _, arg2, _, _, _, _, _, arg8, _, _, _, arg12)
+	if not arg2 then return end -- guild deaths is called here with no arg2
+
+	if issecretvalue and issecretvalue(arg2) then
+		return arg2
+	end
+
+	local chatType = strsub(event, 10)
+	local subType = strsub(chatType, 1, 7)
+	if subType == "WHISPER" then
+		chatType = "WHISPER"
+	elseif subType == "CHANNEL" then
+		chatType = "CHANNEL"..arg8
+	end
+
+	-- ambiguate guild chat names
+	local name = Ambiguate(arg2, (chatType == "GUILD" and "guild") or "none")
+
+	-- handle the class color
+	local info = name and arg12 and _G.ChatTypeInfo[chatType]
+	if info and info.colorNameByClass then
+		local data = select(2, GetPlayerInfoByGUID(arg12))
+		local color = data and select(4, GetClassColor(data))
+		if color then
+			return format("|c%s%s|r", color, name)
 		end
 	end
 
-	if not Class then
-		_, _, _, _, _, _, _, Class = BNGetGameAccountInfo(bnetIDGameAccount)
-	end
-
-	if Class and Class ~= "" then --other non-english locales require this
-		for k,v in pairs(LOCALIZED_CLASS_NAMES_MALE) do if Class == v then Class = k;break end end
-		for k,v in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do if Class == v then Class = k;break end end
-	end
-
-	local CLASS = Class and Class ~= "" and gsub(strupper(Class),"%s","")
-	local COLOR = CLASS and classcolors[CLASS]
-
-	return (COLOR and format("|c%s%s|r", COLOR.colorStr, TAG or name)) or TAG or name
+	return name
 end
-]]
 
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
-	local coloredName = GetColoredName and GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+	local infotype = strsub(event, 10)
+	local info = _G.ChatTypeInfo[infotype]
 
-	if not coloredName then
-		coloredName = ChatFrameUtil.GetDecoratedSenderName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory 
+	local GetDecoratedSenderName = _G.ChatFrameUtil and _G.ChatFrameUtil.GetDecoratedSenderName or _G.GetColoredName
+	if wowVersion == "bcc" then
+		GetDecoratedSenderName = getColoredName
 	end
 
-	local type = strsub(event, 10)
-	local info = _G.ChatTypeInfo[type]
-
---[[
-	if(event == "CHAT_MSG_BN_WHISPER") then
-		coloredName = GetBNFriendColor(arg2, arg13)
-	end
-]]
-	arg1 = RemoveExtraSpaces(arg1)
-
-	local chatGroup = _G.Chat_GetChatCategory(type)
-	local chatTarget, body
+	local chatTarget
+	local chatGroup = GetChatCategory(infotype)
 	if ( chatGroup == "BN_CONVERSATION" ) then
 		chatTarget = tostring(arg8)
 	elseif ( chatGroup == "WHISPER" or chatGroup == "BN_WHISPER" ) then
-		if(not(strsub(arg2, 1, 2) == "|K")) then
-			chatTarget = arg2:upper()
-		else
-			chatTarget = arg2
-		end
+		chatTarget = (not issecretvalue or not issecretvalue(arg2)) and strsub(arg2, 1, 2) ~= "|K" and strupper(arg2) or arg2
 	end
 
 	local playerLink
+	local linkTarget = chatTarget and (":"..chatTarget) or ""
 	local texture = ""
-	if type == "BN_WHISPER" then
+
+	if infotype ~= "BN_WHISPER" and infotype ~= "BN_CONVERSATION" then
+		playerLink = format("|Hplayer:%s:%s:%s%s|h", arg2, arg11, chatGroup, linkTarget)
+	else
 		local accountInfo = _G.C_BattleNet.GetAccountInfoByID(arg13)
 		if accountInfo and accountInfo.gameAccountInfo.clientProgram ~= "" then
-			texture = BNet_GetClientEmbeddedAtlas(accountInfo.gameAccountInfo.clientProgram, 14, 14)
+			texture = _G.BNet_GetClientEmbeddedAtlas(accountInfo.gameAccountInfo.clientProgram, 14, 14)
 		end
-		playerLink = texture.."|HBNplayer:"..arg2..":"..arg13..":"..arg11..":"..chatGroup..(chatTarget and ":"..chatTarget or "").."|h"
+		playerLink = texture..format("|HBNplayer:%s:%s:%s:%s%s|h", arg2, arg13, arg11, chatGroup, linkTarget)
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadbnet = AFKS.AFKMode.chatminbar.unreadbnet + 1
 			--print("bnet:"..AFKS.AFKMode.chatminbar.unreadbnet)
 		end
-	else
-		playerLink = "|Hplayer:"..arg2..":"..arg11..":"..chatGroup..(chatTarget and ":"..chatTarget or "").."|h"
-	end
-
-	local message = arg1
-	if ( arg14 ) then	--isMobile
-		message = _G.ChatFrame_GetMobileEmbeddedTexture(info.r, info.g, info.b)..message
-	end
+	end 
 	
-	--Escape any % characters, as it may otherwise cause an "invalid option in format" error in the next step
-	message = gsub(message, "%%", "%%%%")
+	local isProtected = MessageIsProtected(arg1)
+	if not isProtected then
+		arg1 = gsub(arg1, "%%", "%%%%") -- Escape any % characters, as it may otherwise cause an 'invalid option in format' error
+		arg1 = RemoveExtraSpaces(arg1) -- Remove groups of many spaces
+	end 
 
-	local success
-	success, body = pcall(format, _G["CHAT_"..type.."_GET"]..message, playerLink.."["..coloredName.."]".."|h")
-	if not success then
-		print("Error:", type, message, _G["CHAT_"..type.."_GET"])
-	end
-	if type == "COMMUNITIES_CHANNEL" then
+	local isMobile = arg14 and _G.ChatFrame_GetMobileEmbeddedTexture(info.r, info.g, info.b)
+	local message = format("%s%s", isMobile or "", arg1)
+
+	local coloredName = GetDecoratedSenderName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+	local senderLink = format("%s[%s]|h", playerLink, coloredName)
+	local success, body = pcall(format, _G["CHAT_"..infotype.."_GET"].."%s", senderLink, message)
+	if not success then return end
+
+	if infotype == "COMMUNITIES_CHANNEL" then
 		local prefix, channelCode = arg4:match("(%d+. )(.*)")
 		local clubId, streamId = channelCode:match("(%d+)%:(%d+)")
 		clubId = tonumber(clubId)
 		streamId = tonumber(streamId)
 
-		type = _G.Chat_GetCommunitiesChannel(clubId, streamId)
-		info = _G.ChatTypeInfo[type]
+		infotype = _G.Chat_GetCommunitiesChannel(clubId, streamId)
+		info = _G.ChatTypeInfo[infotype]
 		body = "[" .. prefix .. GetCommunityName(clubId, streamId) .. "] " .. body
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadchannel = AFKS.AFKMode.chatminbar.unreadchannel + 1
 		end
-	elseif type == "CHANNEL" then
+	elseif infotype == "CHANNEL" then
 		if arg7 == 1 or arg7 == 2 or arg7 == 22 then
 			return
 		end
@@ -497,7 +470,7 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 				return
 			end
 		end
-		info = _G.ChatTypeInfo[type..arg8]
+		info = _G.ChatTypeInfo[infotype..arg8]
 		body = "[" .. arg4 .. "]" .. body
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadchannel = AFKS.AFKMode.chatminbar.unreadchannel + 1
@@ -505,13 +478,13 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 	end
 
 	local accessID = _G.ChatHistory_GetAccessID(chatGroup, chatTarget)
-	local typeID = _G.ChatHistory_GetAccessID(type, chatTarget, arg12 == "" and arg13 or arg12)
+	local typeID = _G.ChatHistory_GetAccessID(infotype, chatTarget, arg12 or arg13)
 
 	if AFKS.AFKMode.chatminbar.minimized then
-		if type == "WHISPER" then
+		if infotype == "WHISPER" then
 			AFKS.AFKMode.chatminbar.unreadwhisper = AFKS.AFKMode.chatminbar.unreadwhisper + 1
 			--print("whisper:"..AFKS.AFKMode.chatminbar.unreadwhisper)
-		elseif type == "GUILD" then
+		elseif infotype == "GUILD" then
 			AFKS.AFKMode.chatminbar.unreadguild = AFKS.AFKMode.chatminbar.unreadguild + 1
 		end
 		local unreadwhisper, unreadbnet, unreadchannel = AFKS.AFKMode.chatminbar.unreadwhisper, AFKS.AFKMode.chatminbar.unreadbnet, AFKS.AFKMode.chatminbar.unreadchannel
@@ -539,15 +512,30 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 	self:AddMessage(body, info.r, info.g, info.b, info.id, false, accessID, typeID)
 end
 
-local function LoopAnimations()
-	if(AFKSPlayerModel.curAnimation == "wave") then
-		AFKSPlayerModel:SetAnimation(69)
-		AFKSPlayerModel.curAnimation = "dance"
-		AFKSPlayerModel.startTime = GetTime()
-		AFKSPlayerModel.duration = 300
-		AFKSPlayerModel.isIdle = false
-		AFKSPlayerModel.idleDuration = 120
+local function PlayAnimations()
+	local option
+	if AFKS.options.animation == 1 then -- random
+		if wowVersion == "retail" then
+			option = animations[math.random(2,11)]
+		else
+			option = animations[math.random(2,10)]
+		end
+		if option.name == "dance" or option.name == "lean" then
+			option.duration = 30
+		end
+		option.wait = 10
+	else
+		option = animations[AFKS.options.animation]
 	end
+	
+	AFKSPlayerModel.curAnimation = option.name
+	AFKSPlayerModel.startTime = GetTime()
+	AFKSPlayerModel.duration = option.duration
+	AFKSPlayerModel.isIdle = false
+	AFKSPlayerModel.idleDuration = option.wait
+
+	AFKSPlayerModel:SetFacing(option.facing)
+	AFKSPlayerModel:SetAnimation(option.id)
 end
 
 local function FontTemplate(fs, fontSize, outline)
@@ -1087,7 +1075,7 @@ local function GetWoWLogo()
 	end
 	if wowVersion == "retail" then
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel())
-	elseif wowVersion == "bcc" or wowVersion == "mop" then
+	elseif wowVersion == "mop" then
 		expansion = GetExpansionDisplayInfo(GetClassicExpansionLevel(), rltype)
 	elseif wowVersion == "wrath" or wowVersion == "cata" then -- CN Only
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel(), rltype)
@@ -1100,6 +1088,8 @@ end
 function AFKS:RenderOptions()
 	local panel = CreateFrame("Frame", "AFKS_OptionPanel")
 	panel.name = "AFKS"
+
+	local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
 
 	local title = panel:CreateFontString("ARTWORK", nil, "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 10, -10)
@@ -1133,7 +1123,80 @@ function AFKS:RenderOptions()
 	end)
 	group:SetChecked(self.options.group)
 
-	local category, layout = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+	local spin = CreateFrame("CheckButton", nil, panel, "ChatConfigCheckButtonTemplate")
+	spin:SetPoint("TOPLEFT", 10, -125)
+	spin.Text:SetText(AFKS_SPIN_TEXT)
+	spin.tooltip = AFKS_SPIN_TOOLTIP
+	spin:HookScript("OnClick", function(_, btn, down)
+		self.options.spin = spin:GetChecked()
+	end)
+	spin:SetChecked(self.options.spin)
+
+	local animationLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	animationLabel:SetPoint("TOPLEFT", panel.CheckButton, "TOPLEFT", 0, -30) 
+	animationLabel:SetText(AFKS_ANIMATION_TEXT)
+
+	local function OnClick(value)
+		AFKS.options.animation = value
+	end
+	
+	local animation = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+	animation:SetPoint("TOPLEFT", animationLabel, "TOPLEFT", 0, -20)
+	if wowVersion ~= "retail" then
+		animation:SetWidth(100)
+	end
+	animation:SetTooltip(function(tooltip)
+		GameTooltip_AddNormalLine(tooltip, AFKS_ANIMATION_TOOLTIP)
+	end)
+	animation:SetSelectionText(function(selections)
+		local optiontext = {
+			[1] = AFKS_ANIMATION_RANDOM,
+			[2] = AFKS_ANIMATION_DANCE,
+			[3] = AFKS_ANIMATION_LEAN,
+			[4] = AFKS_ANIMATION_SALUTE,
+			[5] = AFKS_ANIMATION_TALK,
+			[6] = AFKS_ANIMATION_SHY,
+			[7] = AFKS_ANIMATION_ROAR,
+			[8] = AFKS_ANIMATION_BOW,
+			[9] = AFKS_ANIMATION_CHEER,
+			[10] = AFKS_ANIMATION_APPLAUSE,
+			[11] = AFKS_ANIMATION_FLEX
+		}
+		if wowVersion ~= "retail" then
+			table.remove(optiontext, 3)
+		end
+		return optiontext[AFKS.options.animation]
+	end)
+
+	if wowVersion == "retail" then
+		MenuUtil.CreateButtonMenu(animation,
+			{AFKS_ANIMATION_RANDOM, OnClick, 1},
+			{AFKS_ANIMATION_DANCE, OnClick, 2},
+			{AFKS_ANIMATION_LEAN, OnClick, 3},
+			{AFKS_ANIMATION_SALUTE, OnClick, 4},
+			{AFKS_ANIMATION_TALK, OnClick, 5},
+			{AFKS_ANIMATION_SHY, OnClick, 6},
+			{AFKS_ANIMATION_ROAR, OnClick, 7},
+			{AFKS_ANIMATION_BOW, OnClick, 8},
+			{AFKS_ANIMATION_CHEER, OnClick, 9},
+			{AFKS_ANIMATION_APPLAUSE, OnClick, 10},
+			{AFKS_ANIMATION_FLEX, OnClick, 11}
+		)
+	else
+		MenuUtil.CreateButtonMenu(animation,
+			{AFKS_ANIMATION_RANDOM, OnClick, 1},
+			{AFKS_ANIMATION_DANCE, OnClick, 2},
+			{AFKS_ANIMATION_SALUTE, OnClick, 3},
+			{AFKS_ANIMATION_TALK, OnClick, 4},
+			{AFKS_ANIMATION_SHY, OnClick, 5},
+			{AFKS_ANIMATION_ROAR, OnClick, 6},
+			{AFKS_ANIMATION_BOW, OnClick, 7},
+			{AFKS_ANIMATION_CHEER, OnClick, 8},
+			{AFKS_ANIMATION_APPLAUSE, OnClick, 9},
+			{AFKS_ANIMATION_FLEX, OnClick, 10}
+		)
+	end
+	
 	Settings.RegisterAddOnCategory(category)
 	category.ID = panel.name
 end
@@ -1178,7 +1241,7 @@ function AFKS:Init()
 		AFKS.AFKMode.chat:Clear()
 
 		AFKS.isAFK = false
-		AFKS.isCinematic = false
+		--AFKS.isCinematic = false
 	end)
 	self.AFKMode.exitpanel:SetScript("OnMouseDown", function() AFKS.AFKMode.exitbutton:Show() end)
 
@@ -1351,16 +1414,19 @@ function AFKS:Init()
 	self.AFKMode.bottom.model:SetCamDistanceScale(4.5) --Since the model frame is huge, we need to zoom out quite a bit.
 	self.AFKMode.bottom.model:SetFacing(6)
 	self.AFKMode.bottom.model:SetScript("OnUpdate", function(self)
+		if self.isIdle then return end
+
 		local timePassed = GetTime() - self.startTime
-		if(timePassed > self.duration) and self.isIdle ~= true then
+		if timePassed >= self.duration then
 			self:SetAnimation(0)
 			self.isIdle = true
-			AFKS.animTimer = NewTimer(self.idleDuration, LoopAnimations)
+
+			AFKS.animTimer = NewTimer(self.idleDuration, PlayAnimations)
 		end
 	end)
 
 	self.isInterrupted = false
-	self.isCinematic = false
+	--self.isCinematic = false
 
 	self:SetScript("OnEvent", function(event, ...)
 		self:OnEvent(...)
@@ -1440,7 +1506,11 @@ function AFKS:SetAFK(status)
 			end
 		end
 
-		MoveViewLeftStart(0.035)
+		if self.options.spin then
+			MoveViewLeftStart(0.035)
+		else
+			MoveViewLeftStop()
+		end
 		self.AFKMode:Show()
 		CloseAllWindows()
 		UIParent:Hide()
@@ -1477,7 +1547,7 @@ function AFKS:SetAFK(status)
 		self.AFKMode.bottom.model:SetUnit("player")
 		self.AFKMode.bottom.model.isIdle = nil
 		self.AFKMode.bottom.model:SetAnimation(67)
-		self.AFKMode.bottom.model.idleDuration = 40
+		self.AFKMode.bottom.model.idleDuration = 25
 		self.startTime = GetTime()
 		self.timer = NewTicker(1, function() self:UpdateTimer() end)
 
@@ -1514,26 +1584,22 @@ function AFKS:SetAFK(status)
 		if wowVersion == "retail" and HasNewMail() then
 			MinimapCluster.IndicatorFrame.MailFrame.MailIcon:Show()
 		end
+
 		MoveViewLeftStop()
-
 		self.timer:Cancel()
-		if self.animTimer then
-			self.animTimer:Cancel()
-		end
-		self.AFKMode.bottom.timer:SetText("00:00")
+		self.animTimer:Cancel()
 
+		self.AFKMode.bottom.timer:SetText("00:00")
 		self.AFKMode.exitbutton:Hide()
 		self.AFKMode.chat:UnregisterAllEvents()
 		self.AFKMode.chat:Clear()
 
-		--[[
 		if wowVersion == "retail" and PVEFrame:IsShown() then --odd bug, frame is blank
 			PVEFrame_ToggleFrame()
 			PVEFrame_ToggleFrame()
 		end
-		]]
 
 		self.isAFK = false
-		self.isCinematic = false
+		--self.isCinematic = false
 	end
 end

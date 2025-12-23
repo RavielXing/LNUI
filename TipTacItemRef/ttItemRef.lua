@@ -67,13 +67,14 @@ local TTIF_DefaultConfig = {
 	if_spellColoredBorder = true,
 	if_showSpellIdAndRank = true, --LNui
 	if_auraSpellColoredBorder = true,
-	if_showAuraSpellIdAndRank = true, --LNui
+	if_showAuraSpellIdAndRank = false,
 	if_showMawPowerId = false,
 	if_showAuraCaster = true,
 	if_colorAuraCasterByReaction = true,
 	if_colorAuraCasterByClass = true, --LNui
 	if_showNpcId = false,
 	if_showMountId = false,
+	if_showGlyphId = false,
 	if_questDifficultyBorder = true,
 	if_showQuestLevel = false,
 	if_showQuestId = false,
@@ -116,6 +117,12 @@ local TTIF_DefaultConfig = {
 	if_iconTooltipAnchor = "TOPLEFT",
 	if_iconOffsetX = 2.5,
 	if_iconOffsetY = -2.5,
+	
+	if_modifyShoppingTooltipCH = "doNothing",
+	if_modifyIconOffsetForCH = true,
+	if_iconOffsetX_CH = 0,
+	if_iconOffsetX_CH_addCHWidth = true,
+	if_iconOffsetY_CH = -2.5,
 	
 	if_hideClickForSettingsTextInCurrencyTip = true
 };
@@ -329,6 +336,25 @@ local function ttifAddStackCount(tooltip, outputStackCount)
 		end
 	end
 
+-- Set Point
+local function ttSetIconPoint(tooltip, onlyAdjustForCHWidth)
+	if (onlyAdjustForCHWidth) and ((not tooltip.ttIcon) or (not tooltip.ttIcon:IsShown())) then
+		return;
+	end
+	
+	if (cfg.if_modifyIconOffsetForCH) and (tooltip.CompareHeader) then
+		if (onlyAdjustForCHWidth) and (not cfg.if_iconOffsetX_CH_addCHWidth) then
+			return;
+		end
+		
+		tooltip.ttIcon:ClearAllPoints();
+		tooltip.ttIcon:SetPoint(cfg.if_iconAnchor, tooltip, cfg.if_iconTooltipAnchor, cfg.if_iconOffsetX_CH + (cfg.if_iconOffsetX_CH_addCHWidth and tooltip.CompareHeader:GetWidth() or 0), cfg.if_iconOffsetY_CH);
+	elseif (not onlyAdjustForCHWidth) then
+		tooltip.ttIcon:ClearAllPoints();
+		tooltip.ttIcon:SetPoint(cfg.if_iconAnchor, tooltip, cfg.if_iconTooltipAnchor, cfg.if_iconOffsetX, cfg.if_iconOffsetY);
+	end
+end
+
 -- Set Texture and Text
 local function ttSetIconTextureAndText(self, texture, outputStackCount)
 	-- check if insecure interaction with the tip is currently forbidden
@@ -354,7 +380,7 @@ end
 -- Create Icon with Counter Text for Tooltip
 function ttif:CreateTooltipIcon(tip)
 	tip.ttIcon = tip:CreateTexture(nil, "BACKGROUND");
-	tip.ttIcon:SetPoint(cfg.if_iconAnchor,tip, cfg.if_iconTooltipAnchor, cfg.if_iconOffsetX, cfg.if_iconOffsetY);
+	ttSetIconPoint(tip);
 	tip.ttIcon:Hide();
 
 	tip.ttCount = tip:CreateFontString(nil, "ARTWORK");
@@ -443,8 +469,7 @@ function ttif:OnApplyConfig(_TT_CacheForFrames, _cfg, _TT_ExtendedConfig)
 				else
 					tip.ttIcon:SetTexCoord(0, 1, 0, 1);
 				end
-				tip.ttIcon:ClearAllPoints();
-				tip.ttIcon:SetPoint(cfg.if_iconAnchor, tip, cfg.if_iconTooltipAnchor, cfg.if_iconOffsetX, cfg.if_iconOffsetY);
+				ttSetIconPoint(tip);
 			elseif (tip.ttSetIconTextureAndText) then
 				tip.ttIcon:Hide();
 				tip.ttSetIconTextureAndText = nil;
@@ -453,17 +478,6 @@ function ttif:OnApplyConfig(_TT_CacheForFrames, _cfg, _TT_ExtendedConfig)
 	end
 end
 
---------------------------------------------------------------------------------------------------------
---                                       HOOK: Tooltip Functions                                      --
---------------------------------------------------------------------------------------------------------
-
--- apply workaround for the following "bug": on first mouseover over toy or unit aura after starting the game the gtt will be cleared (OnTooltipCleared) and internally set again. There ist no immediately following SetToyByItemID(), SetAction(), SetUnitAura() or SetAzeriteEssence() (only approx. 0.2-1 second later), but on the next OnUpdate the GetItem() aka TooltipUtil.GetDisplayedItem() is set again.
--- ttWorkaroundForFirstMouseoverStatus:
--- nil = no hooks applied (uninitialized)
--- 0   = hooks applied (initialized)
--- 1   = waiting for GameTooltip:OnTooltipCleared (armed, 1st stage)
--- 2   = waiting for GameTooltip:OnUpdate (armed, 2nd stage)
--- 3   = tooltip modification reapplied (triggered)
 function ttif:ApplyWorkaroundForFirstMouseover(self, isAura, source, link, linkType, id, rank)
 	local tooltip = self;
 	
@@ -1035,6 +1049,37 @@ local function SetToyByItemID_Hook(self, itemID)
 	end
 end
 
+-- HOOK: GameTooltip:SetGlyph
+local function SetGlyph_Hook(self, socketID, talentGroup)
+	if (cfg.if_enable) and (not tipDataAdded[self]) then
+		local enabled, glyphType, glyphIndex, glyphSpellID, iconFile, glyphID = GetGlyphSocketInfo(socketID, talentGroup);
+		if (glyphID) then
+			local name, _glyphType, isKnown, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID);
+			if (link) then
+				local linkType, _unknown, _glyphID = link:match("H?(%a+):(%d+):(%d+)");
+				if (_glyphID) then
+					tipDataAdded[self] = linkType;
+					LinkTypeFuncs.glyph(self, link, linkType, _unknown, _glyphID);
+				end
+			end
+		end
+	end
+end
+
+-- HOOK: GameTooltip:SetGlyphByID
+local function SetGlyphByID_Hook(self, glyphID)
+	if (cfg.if_enable) and (not tipDataAdded[self]) then
+		local name, glyphType, isKnown, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID);
+		if (link) then
+			local linkType, _unknown, _glyphID = link:match("H?(%a+):(%d+):(%d+)");
+			if (_glyphID) then
+				tipDataAdded[self] = linkType;
+				LinkTypeFuncs.glyph(self, link, linkType, _unknown, _glyphID);
+			end
+		end
+	end
+end
+
 -- HOOK: GameTooltip:SetLFGDungeonReward
 local function SetLFGDungeonReward_Hook(self, dungeonID, rewardIndex)
 	if (cfg.if_enable) and (not tipDataAdded[self]) and (self:IsShown()) then
@@ -1324,6 +1369,13 @@ local function OnTooltipSetItem(self, ...)
 				end
 			end
 		end
+	end
+
+	if (self.CompareHeader) and
+		((cfg.if_modifyShoppingTooltipCH == "alwaysHideCH") or
+			(cfg.if_modifyShoppingTooltipCH == "hideCHIfIcon") and (self.ttIcon) and (self.ttIcon:IsShown())) then
+			
+		self.CompareHeader:Hide();
 	end
 end
 
@@ -1974,6 +2026,8 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCompanionPet", SetCompanionPet_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetMountBySpellID", SetMountBySpellID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetToyByItemID", SetToyByItemID_Hook);
+				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetGlyph", SetGlyph_Hook);
+				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetGlyphByID", SetGlyphByID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetLFGDungeonReward", SetLFGDungeonReward_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetLFGDungeonShortageReward", SetLFGDungeonShortageReward_Hook);
 				-- since sl
@@ -2422,11 +2476,15 @@ local function SmartIconEvaluation(tip,linkType)
 			end
 		end
 	end
-
-	-- IconTexture sub texture
+	-- Glyph
 	local ownerName = owner:GetName();
 	if (ownerName) then
-		if (_G[ownerName.."IconTexture"]) or (ownerName:match("SendMailAttachment(%d+)")) then
+		if (linkType == "glyph") then
+			if (_G[ownerName.."Icon"]) or (_G[ownerName.."Glyph"]) then
+				return false;
+			end
+	-- IconTexture sub texture
+		elseif (_G[ownerName.."IconTexture"]) or (ownerName:match("SendMailAttachment(%d+)")) then
 			return false;
 		end
 	end
@@ -2533,6 +2591,9 @@ function LinkTypeFuncs:item(link, linkType, id)
 	end
 	
 	ttifAddStackCount(targetTooltip, outputStackCount);
+	
+	-- Set Point
+	ttSetIconPoint(targetTooltip, true);
 	
 	-- Quality Border
 	if (not self.IsEmbedded) and (cfg.if_itemQualityBorder) then
@@ -2725,7 +2786,7 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		if (showId) then
 			self:AddLine(format("物品编号: %d", itemID), unpack(cfg.if_infoColor)); --LNui
 		end
-
+		
 		if (cfg.if_modifyKeystoneTips) then
 			local textRight2 = _G[tipName.."TextRight2"];
 			if (not showRewardLevel and showWeeklyRewardLevel) then
@@ -3586,6 +3647,40 @@ function LinkTypeFuncs:azessence(link, linkType, essenceID, essenceRank)
 			local essenceColor = LibFroznFunctions:GetItemQualityColor(quality + 1);
 			ttif:SetBackdropBorderColorLocked(self, essenceColor:GetRGBA());
 		end
+	end
+end
+
+-- glyph
+function LinkTypeFuncs:glyph(link, linkType, _unknown, glyphID)
+	local name, glyphType, isKnown, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID);
+	
+	local rank = LibFroznFunctions:GetSpellSubtext(spellID);	-- will return nil at first unless its locally cached
+	rank = (rank and rank ~= "" and ", "..rank or "");
+	
+	-- Icon
+	local showIcon = (self.ttSetIconTextureAndText) and (not cfg.if_smartIcons or SmartIconEvaluation(self, linkType));
+	
+	if (showIcon) then
+		self:ttSetIconTextureAndText(icon);
+	end
+	
+	-- GlyphID + (SpellID + Rank) + IconID
+	local showGlyphID = (cfg.if_showGlyphId and glyphID);
+	local showSpellIdAndRank = (cfg.if_showSpellIdAndRank and spellID and (spellID ~= 0));
+	local showIconID = (cfg.if_showIconId and icon);
+	
+	if (showGlyphID) then
+		self:AddLine(format("标志编号: %d", glyphID), unpack(cfg.if_infoColor));
+	end
+	if (showSpellIdAndRank) then
+		self:AddLine(format("法术编号: %d", spellID)..rank, unpack(cfg.if_infoColor));
+	end
+	if (showIconID) then
+		self:AddLine(format("图示编号: %d", icon), unpack(cfg.if_infoColor));
+	end
+	
+	if (showGlyphID or shoshowSpellIdAndRankwIconID or showIconID) then
+		self:Show();	-- call Show() to resize tip after adding lines.
 	end
 end
 

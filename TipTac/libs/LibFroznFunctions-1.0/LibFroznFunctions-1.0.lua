@@ -9,7 +9,7 @@
 
 -- create new library
 local LIB_NAME = "LibFroznFunctions-1.0";
-local LIB_MINOR = 53; -- bump on changes
+local LIB_MINOR = 55; -- bump on changes
 
 if (not LibStub) then
 	error(LIB_NAME .. " requires LibStub.");
@@ -116,6 +116,7 @@ LFF_GEAR_SCORE_ALGORITHM = {
 --         .itemLevelOfFirstRaidTierSet                                = item level of first raid tier set. false if not defined (yet).
 --         .GameTooltipSetPaddingWithLeftAndTop                        = true/false if GameTooltip:SetPadding() has the optional left and top parameters (since BfA 8.2.0)
 --         .GameTooltipFadeOutNotBeCalledForWorldFrameUnitTips         = true/false if GameTooltip:FadeOut() will not be called for worldframe unit tips (till mopc)
+--         .ShoppingTooltipHasCompareHeader                            = true/false if ShoppingTooltip1/2.CompareHeader exist (since tww 11.2.7)
 --         .barMarginAdjustment                                        = bar margin adjustment (since bc till mopc)
 --         .experienceBarFrame                                         = frame of experience bar
 --         .experienceBarDockedToInterfaceBar                          = true/false if experience bar is docked to interface bar (till df 10.0.0)
@@ -139,6 +140,7 @@ LibFroznFunctions.hasWoWFlavor = {
 	itemLevelOfFirstRaidTierSet = false,
 	GameTooltipSetPaddingWithLeftAndTop = true,
 	GameTooltipFadeOutNotBeCalledForWorldFrameUnitTips = false,
+	ShoppingTooltipHasCompareHeader = true,
 	barMarginAdjustment = 0,
 	experienceBarFrame = MainStatusTrackingBarContainer,
 	experienceBarDockedToInterfaceBar = false,
@@ -181,6 +183,7 @@ end
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.BCC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) or (LibFroznFunctions.isWoWFlavor.DF) then
 	LibFroznFunctions.hasWoWFlavor.rightClickForFrameSettingsTextInUnitTip = false;
 	LibFroznFunctions.hasWoWFlavor.clickForSettingsTextInCurrencyTip = false;
+	LibFroznFunctions.hasWoWFlavor.ShoppingTooltipHasCompareHeader = false;
 end
 if (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) then
 	LibFroznFunctions.hasWoWFlavor.barMarginAdjustment = -1;
@@ -984,36 +987,37 @@ function LibFroznFunctions:CamelCaseText(text)
 	return (newText:lower():gsub("^%l", string.upper));
 end
 
--- format number
 --lnui
--- @param  number      number
--- @param  abbreviate  optional. true if number should be abbreviated.
--- @return formatted number
-function LibFroznFunctions:FormatNumber(number, abbreviate)
-	local realNumber = tonumber(number);
-	
-	if (abbreviate) then
+local LF = LibStub:GetLibrary("LibFroznFunctions-1.0", true)
 
-        local TEN_THOUSAND = 10000;  -- 万
-        local BILLION_NUMBER = 100000000; -- 亿		
-		local absRealNumber = math.abs(realNumber);
-		local abbreviatedRealNumber, abbreviatedFormat;
-		
-		if (absRealNumber >= BILLION_NUMBER) then
-			abbreviatedFormat = "%.1f亿";
-			abbreviatedRealNumber = realNumber / BILLION_NUMBER;
-		elseif (absRealNumber >= TEN_THOUSAND) then
-			abbreviatedFormat = "%.1f万";
-			abbreviatedRealNumber = realNumber / TEN_THOUSAND;
-		else
-			abbreviatedFormat = "%.0f";
-			abbreviatedRealNumber = realNumber;
-		end
-		
-		return string.format(abbreviatedFormat, abbreviatedRealNumber);
-	end
-	
-	return BreakUpLargeNumbers(realNumber);
+LF.FormatNumber = function(self, number, abbreviate)
+    local realNumber = tonumber(number);
+    
+    if (abbreviate) then        
+        local absRealNumber = math.abs(realNumber);
+        local abbreviatedRealNumber, abbreviatedFormat;
+        
+        if (absRealNumber >= 1e9) then
+            abbreviatedFormat = LOCALE_zhCN and "%.1f亿" or "%.1f億";
+            abbreviatedRealNumber = realNumber / 1e8;
+        elseif (absRealNumber >= 1e8) then
+            abbreviatedFormat = LOCALE_zhCN and "%.2f亿" or "%.2f億";
+            abbreviatedRealNumber = realNumber / 1e8;
+        elseif (absRealNumber >= 1e5) then
+            abbreviatedFormat = LOCALE_zhCN and "%.1f万" or "%.1f萬";
+            abbreviatedRealNumber = realNumber / 1e4;
+        elseif (absRealNumber >= 1e4) then
+            abbreviatedFormat = LOCALE_zhCN and "%.2f万" or "%.2f萬";
+            abbreviatedRealNumber = realNumber / 1e4;
+        else
+            abbreviatedFormat = "%.0f";
+            abbreviatedRealNumber = realNumber;
+        end
+        
+        return string.format(abbreviatedFormat, abbreviatedRealNumber);
+    end
+    
+    return realNumber
 end
 
 -- convert to table
@@ -1772,9 +1776,9 @@ end
 -- @param  indexOrName  index in the addon list (cannot query Blizzard addons by index) or name of the addon (as in TOC/folder filename, case insensitive)
 -- @return true if the addon is enabled, false otherwise.
 function LibFroznFunctions:IsAddOnEnabled(indexOrName)
-	local loaded, finished = C_AddOns.IsAddOnLoaded(indexOrName)
+	local loadable, reason = C_AddOns.IsAddOnLoadable(indexOrName, UnitGUID("player"), true);
 	
-	return loaded;
+	return loadable;
 end
 
 -- is addon finished loading
@@ -1782,7 +1786,7 @@ end
 -- @param  indexOrName  index in the addon list (cannot query Blizzard addons by index) or name of the addon (as in TOC/folder filename, case insensitive)
 -- @return true if the addon finished loading, false otherwise.
 function LibFroznFunctions:IsAddOnFinishedLoading(indexOrName)
-	local loaded, finished = C_AddOns.IsAddOnLoaded(indexOrName)
+	local loaded, finished = C_AddOns.IsAddOnLoaded(indexOrName);
 	
 	return loaded and finished;
 end
@@ -2173,6 +2177,43 @@ end
 --                                           Anchoring                                            --
 ----------------------------------------------------------------------------------------------------
 
+-- get anchor points
+--
+-- @return anchorPoints[] (point, relativeTo, relativePoint, offsetX, offsetY). returns nil for currently forbidden frames.
+function LibFroznFunctions:GetAnchorPoints(frame)
+	-- check if insecure interaction with the frame is currently forbidden
+	if (frame:IsForbidden()) then
+		return;
+	end
+	
+	-- get anchor points
+	local anchorPoints = {};
+	
+	for pointIndex = 1, frame:GetNumPoints() do
+		tinsert(anchorPoints, { frame:GetPoint(pointIndex) });
+	end
+	
+	return anchorPoints;
+end
+
+-- set anchor points
+--
+-- @param frame           frame to set anchorm points for
+-- @param anchorPoints[]  anchor points (anchor point: point, relativeTo, relativePoint, offsetX, offsetY)
+function LibFroznFunctions:SetAnchorPoints(frame, anchorPoints)
+	-- check if insecure interaction with the frame is currently forbidden
+	if (frame:IsForbidden()) then
+		return;
+	end
+	
+	-- set anchor points
+	frame:ClearAllPoints();
+	
+	for _, anchorPoint in ipairs(anchorPoints) do
+		frame:SetPoint(unpack(anchorPoint));
+	end
+end
+
 -- get anchor point side
 --
 -- @param  anchorPoint  anchor point, e.g. "TOP" or "BOTTOMRIGHT"
@@ -2403,7 +2444,7 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		local primaryTooltipPoint1 = (primaryTooltip:GetNumPoints() >= 1) and select(2, primaryTooltip:GetPoint(1));
 		local secondaryTooltipPoint1 = (secondaryTooltip:GetNumPoints() >= 1) and select(2, secondaryTooltip:GetPoint(1));
 		
-		self = { 
+		self = {
 			tooltip = primaryTooltip:GetOwner(),
 			anchorFrame = (primaryTooltipPoint1 ~= secondaryTooltip) and primaryTooltipPoint1 or (primaryTooltipPoint1 == secondaryTooltip) and secondaryTooltipPoint1 or primaryTooltip:GetOwner(),
 			comparisonItem = (primaryTooltip:IsShown())
@@ -2425,13 +2466,25 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		sideAnchorFrame = self.anchorFrame:GetParent():GetParent();
 	end
 	
+	-- recalculate size of tip, side anchor frame and shopping tips to ensure that they have the correct dimensions -- added start
+	LibFroznFunctions:RecalculateSizeOfGameTooltip(tooltip);
+	LibFroznFunctions:RecalculateSizeOfGameTooltip(sideAnchorFrame);
+	
+	if (primaryShown) then
+		LibFroznFunctions:RecalculateSizeOfGameTooltip(primaryTooltip);
+	end
+	
+	if (secondaryShown) then
+		LibFroznFunctions:RecalculateSizeOfGameTooltip(secondaryTooltip);
+	end -- added end
+	
+	-- sometimes the sideAnchorFrame is an actual tooltip, and sometimes it's a script region, so make sure we're getting the actual anchor type
+	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); -- moved here
+	
 	-- local leftPos = sideAnchorFrame:GetLeft(); -- removed
 	-- local rightPos = sideAnchorFrame:GetRight(); -- removed
 	local leftPos = (sideAnchorFrame:GetLeft() ~= nil) and (sideAnchorFrame:GetLeft() * sideAnchorFrame:GetEffectiveScale()); -- added
 	local rightPos = (sideAnchorFrame:GetRight() ~= nil) and (sideAnchorFrame:GetRight() * sideAnchorFrame:GetEffectiveScale()); -- added
-	
-	-- recalculate size of tip to ensure that it has the correct dimensions
-	LibFroznFunctions:RecalculateSizeOfGameTooltip(tooltip);
 	
 	-- local selfLeftPos = tooltip:GetLeft(); -- removed
 	-- local selfRightPos = tooltip:GetRight(); -- removed
@@ -2448,7 +2501,7 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	end
 	
 	-- sometimes the sideAnchorFrame is an actual tooltip, and sometimes it's a script region, so make sure we're getting the actual anchor type
-	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType();
+	-- local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); -- moved to top
 	
 	local totalWidth = 0;
 	if primaryShown then
@@ -2483,12 +2536,31 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		elseif ( (side == "right") and (rightPos + totalWidth) >  screenWidth ) then
 			slideAmount = screenWidth - (rightPos + totalWidth);
 		end
-
+		if sideAnchorFrame.SetAnchorType then -- added start
+			slideAmount = slideAmount / sideAnchorFrame:GetEffectiveScale();
+		else
+			slideAmount = slideAmount / tooltip:GetEffectiveScale();
+		end -- added end
+		
 		if slideAmount ~= 0 then -- if we calculated a slideAmount, we need to slide
+			local anchorPoints; -- added
+			
 			if sideAnchorFrame.SetAnchorType then
-				sideAnchorFrame:SetAnchorType(anchorType, slideAmount, 0);
+				-- sideAnchorFrame:SetAnchorType(anchorType, slideAmount, 0); -- removed. calling SetAnchorType() results in not visible ChatFrame hover tooltips with anchor type ANCHOR_NONE. additionally the current slide amount isn't considered, too.
+				anchorPoints = LibFroznFunctions:GetAnchorPoints(sideAnchorFrame); -- added start
+				
+				newOriginalSlideAmount = anchorPoints[1][4];
+				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
+				
+				LibFroznFunctions:SetAnchorPoints(sideAnchorFrame, anchorPoints); -- added end
 			else
-				tooltip:SetAnchorType(anchorType, slideAmount, 0);
+				-- tooltip:SetAnchorType(anchorType, slideAmount, 0); -- removed. calling SetAnchorType() results in not visible ChatFrame hover tooltips with anchor type ANCHOR_NONE. additionally the current slide amount isn't considered, too.
+				anchorPoints = LibFroznFunctions:GetAnchorPoints(tooltip); -- added start
+				
+				newOriginalSlideAmount = anchorPoints[1][4];
+				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
+				
+				LibFroznFunctions:SetAnchorPoints(tooltip, anchorPoints); -- added end
 			end
 		end
 	end
@@ -2581,11 +2653,12 @@ end
 -- @param  maxLevelBack           optional. max level to search back in frame chain, e.g. 1 = actual level, 2 = actual and one level back.
 -- @return true if frame or pattern in frame chain exists, false otherwise.
 function LibFroznFunctions:IsFrameBackInFrameChain(referenceFrame, framesAndNamePatterns, maxLevel)
+	local framesAndNamePatternsTable = self:ConvertToTable(framesAndNamePatterns);
 	local currentFrame = referenceFrame;
 	local currentLevel = 1;
 	
 	while (currentFrame) do
-		for _, frameAndNamePattern in ipairs(self:ConvertToTable(framesAndNamePatterns)) do
+		for _, frameAndNamePattern in ipairs(framesAndNamePatternsTable) do
 			if (type(frameAndNamePattern) == "table") then
 				if (currentFrame == frameAndNamePattern) then
 					return true;

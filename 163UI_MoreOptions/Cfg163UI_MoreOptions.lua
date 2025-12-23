@@ -41,8 +41,13 @@ U1RegisterAddon("163UI_MoreOptions", {
         tip = LOCALE_zhCN and "说明`打钩为开启全屏泛光，不打钩为关闭" or "說明`打鉤為開啟全屏泛光，不打鉤為關閉",
         reload = 1,
     }),
-	
-	    U1CfgMakeCVarOption(LOCALE_zhCN and "移动时大地图透明" or "移動時大地圖透明", "mapFade", 0, {
+
+    U1CfgMakeCVarOption(LOCALE_zhCN and "按下按键时施法" or "按下按鍵時施法", "ActionButtonUseKeyDown", nil, {
+        tip = LOCALE_zhCN and "说明`按下按键时，就施放技能;反之，就是在松开按键后施放" or "说明`按下按键时，就施放技能;反之，就是在松开按键后施放",
+        reload = 1,
+    }),
+
+	U1CfgMakeCVarOption(LOCALE_zhCN and "移动时大地图透明" or "移動時大地圖透明", "mapFade", 0, {
         tip = LOCALE_zhCN and "说明`移动时大地图透明" or "說明`移動時大地圖透明",
         reload = 1,
     }),

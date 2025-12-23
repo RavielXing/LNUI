@@ -1,4 +1,4 @@
-U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新记录|r");
+U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r |CFFFFFFFF-|r |cffFFD100更新记录|r");
 -- 新增图片代码 --
 -- local logo = U1ChangeLogFrame:CreateTexture(nil, "ARTWORK")
 -- logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\aitocar.blp")
@@ -7,6 +7,25 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老农整合包|r|cffFFFFFF-更新
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+
+|cff19CCF9[2025年12月22日更新内容][404-1版]：|r
+1.鼠标提示增强(TipTac)升级到25.12.21
+2.额外设置(163UI_MoreOptions)新增“按下按键时施法”设置
+3.全职业天赋汇总(MurlokExport)升级到20251222.012728
+4.老农插件中心(!!!163UI!!!)升级到20251220
+5.老农小功能集(LNui)升级到20251220
+6.便捷小工具插件(Plumber)升级到1.8.4-c
+7.家宅装饰清单(HomeBound)升级到1.19_CN
+
+|cff19CCF9[2025年12月19日更新内容][403版]：|r
+1.AFK屏保(AFKS)升级到1.11.0
+2.伤害统计(Details)升级到20251216.13912.166
+3.坐骑收集增强(MountsJournal)升级到11.2.24
+4.全职业天赋汇总(MurlokExport)升级到20251218.012048
+5.大米路线规划(MythicDungeonTools)升级到5.8.1
+6.便捷小工具插件(Plumber)升级到1.8.4
+7.地图全笔记(HandyNotes_MapNotes)升级到3.2.0
+8.稀有精英探测(RareScanner)升级到11.2.7.2
 
 |cff19CCF9[2025年12月16日更新内容][402-2版]：|r
 1.家宅装饰清单(HomeBound)升级到1.18_CN

@@ -47,7 +47,7 @@ end
 
 function addon:Print(msg, ...)
 	if msg then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff19CCF9"..L["title"].."|r: "..tostring(msg), ...)
+		DEFAULT_CHAT_FRAME:AddMessage("|cff19CCF9"..L["title"]..":|r "..tostring(msg), ...)--lnui
 	end
 end
 

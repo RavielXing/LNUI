@@ -307,6 +307,8 @@ L["ModuleDescription ExpansionLandingPage"] = "在概要界面上显示额外信
 L["Instruction Track Reputation"] = "<按住Shift点击追踪此声望>";
 L["Instruction Untrack Reputation"] = "<按住Shift点击停止追踪>";
 L["Error Show UI In Combat"] = "无法在战斗中打开或关闭此界面。";
+L["Error Show UI In Combat 1"] = "真的无法在战斗中打开或关闭此界面。";
+L["Error Show UI In Combat 2"] = "请不要再点啦";
 
 
 --Landing Page Switch
@@ -451,6 +453,10 @@ L["SoftTargetName QuestObjective Tooltip"] = "在名字下方显示任务目标�
 L["SoftTargetName QuestObjective Alert"] = "此功能需要你前往游戏选项> 辅助功能> 综合，并勾选|cffffffff动作瞄准提示信息|r。";   --See globals: TARGET_TOOLTIP_OPTION
 L["SoftTargetName ShowNPC"] = "包括NPC";
 L["SoftTargetName ShowNPC Tooltip"] = "若禁用此选项，我们将只显示可互动物体（Game Objects）的名字。";
+L["SoftTargetName HideIcon"] = "隐藏交互图标";
+L["SoftTargetName HideIcon Tooltip"] = "在房屋区域内不显示交互图标和环形施法条。";
+L["SoftTargetName HideName"] = "隐藏物体名字";
+L["SoftTargetName HideName Tooltip"] = "在房屋区域内不显示物体名字。"
 
 
 --LegionRemix
@@ -481,6 +487,7 @@ L["Error Drag Spell In Combat"] = "战斗中不可拖拽技能。";
 L["Error Change Trait In Combat"] = "战斗中不能更改特质。";
 L["Amount Required To Unlock Format"] = "%s 后解锁";   --Earn another x amount to unlock (something)
 L["Soon To Unlock"] = "即将解锁";
+L["You Can Unlock Title"] = "可以解锁";
 L["Artifact Ability Auto Unlock Tooltip"] = "此特质将在你获得足够的永恒能量后自动解锁。";
 L["Require More Bag Slot Alert"] = "你需要腾出一些背包格子才能进行此操作。";
 L["Spell Not Known"] = "未找到法术";
@@ -639,9 +646,14 @@ L["List Is Empty"] = "暂无可显示内容";
 
 
 --RaidCheck
-L["ModuleName InstanceDifficulty"] = "副本难度";
+L["ModuleName InstanceDifficulty"] = "副本难度选择器";
 L["ModuleDescription InstanceDifficulty"] = "- 在副本门口外显示难度选择界面\n\n- 当你进入副本时，在屏幕上方显示当前副本难度和进度。";
 L["Cannot Change Difficulty"] = "你暂时无法更改副本难度。";
+L["Cannot Reset Instance"] = "你暂时无法重置副本。";
+L["Difficulty Not Accurate"] = "无法准确显示难度，因为你不是队长";
+L["Instruction Click To Open Adventure Guide"] = "左键单击：|cffffffff打开冒险指南|r";
+L["Instruction Alt Click To Reset Instance"] = "按住Alt并右键单击：|cffffffff重置所有副本|r";
+L["Instruction Link Progress In Chat"] = "<按住Shift点击将副本进度链接到聊天框内>";
 
 
 --TransmogChatCommand
@@ -690,6 +702,32 @@ L["ModuleName TooltipDyeDeez"] = "鼠标提示：染料颜料";
 L["ModuleDescription TooltipDyeDeez"] = "在颜料的鼠标提示上显示其可制作的颜色名称。";
 L["Instruction Show More Info"] = "<按Alt键显示更多信息>";
 L["Instruction Show Less Info"] = "<按Alt键显示更少信息>";
+L["ModuleName Housing_ItemAcquiredAlert"] = "装饰品收集通知";
+L["ModuleDescription Housing_ItemAcquiredAlert"] = "允许你左键点击装饰品收集通知来预览其模型。";
+
+
+--Housing Clock
+L["ModuleName Housing_Clock"] = "编辑器：时钟";
+L["ModuleDescription Housing_Clock"] = "在使用房屋编辑器时，在屏幕上方显示一个时钟。\n\n记录你使用编辑器的时长。";
+L["Time Spent In Editor"] = "已使用编辑器时长";
+L["This Session Colon"] = "本次登录期间：";
+L["Time Spent Total Colon"] = "总计时间：";
+L["Right Click Show Settings"] = "右键单击以打开设置。";
+L["Plumber Clock"] = "Plumber时钟";
+L["Clock Type"] = "时钟类型";
+L["Clock Type Analog"] = "指针式时钟";
+L["Clock Type Digital"] = "数字时钟";
+
+
+--CatalogExtendedSearch
+L["ModuleName Housing_CatalogSearch"] = "装饰品: 搜索结果拓展";
+L["ModuleDescription Housing_CatalogSearch"] = "拓展装饰品搜索结果，允许你通过搜索成就、商人、区域或是所需货币来找到相关装饰品。\n\n在装饰品类别右侧显示搜索结果数量。";
+L["Match Sources"] = "匹配来源";
+
+
+--SourceAchievementLink
+L["ModuleName SourceAchievementLink"] = "可交互的来源信息";
+L["ModuleDescription SourceAchievementLink"] = "将以下界面上的成就名称变为可点击的链接，允许你查看成就详情或追踪它。\n\n- 装饰类别\n\n- 坐骑手册";
 
 
 --Generic

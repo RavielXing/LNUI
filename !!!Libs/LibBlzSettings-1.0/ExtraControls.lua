@@ -1,42 +1,7 @@
---[[
-    This is an extension of LibBlzSettings that provides some common controls that Blizzard does not use in the settings interface (and naturally does not implement).
-]]
-
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
 
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
 
-----------------------------------------
---- Editbox Control
---- Author: KeiraMetz88, Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to "LibBlzSettingsEditboxControlMixin", for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____EditboxControlTemplate" inherits="SettingsListElementTemplate" mixin="LibBlzSettingsEditboxControlMixin" virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = CONTROL_TYPE.EDITBOX,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "This is a Editbox",
-    tooltip = "This is Editbox Tooltip",
-    key = "settingsKey",
-    default = "Default Value",
-    template = "_____EditboxControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.EDITBOX = 4
 
 LibBlzSettingsEditboxControlMixin = CreateFromMixins(SettingsControlMixin)
@@ -147,42 +112,6 @@ LibBlzSettings.RegisterControl(
     {}
 )
 
-----------------------------------------
---- Checkbox and Editbox Control
---- Author: KeiraMetz88, Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to "LibBlzSettingsCheckboxEditboxControlMixin", for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____CheckboxEditboxControlTemplate" inherits="SettingsListElementTemplate" mixin="LibBlzSettingsCheckboxEditboxControlMixin" virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = CONTROL_TYPE.CHECKBOX_AND_EDITBOX,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "Checkbox and Editbox",
-    tooltip = "Tooltip",
-    key = "checkboxSettingsKey",
-    default = true,
-    editbox = {
-        settingType = SETTING_TYPE.ADDON_VARIABLE,
-        key = "editboxSettingsKey",
-        default = "Default Value",
-    }
-    template = "_____CheckboxEditboxControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.CHECKBOX_AND_EDITBOX = 24
 
 LibBlzSettingsCheckboxEditboxControlMixin = CreateFromMixins(SettingsListElementMixin)
@@ -346,38 +275,6 @@ LibBlzSettings.RegisterControl(
     { inherits = CONTROL_TYPE.CHECKBOX }
 )
 
-----------------------------------------
---- Color Control
---- Author: Sanluli36li
---- 
---- To use this control, define an XML template in your addon that inherits from "SettingsListElementTemplate" and set the mixin to LibBlzSettingsColorControlMixin, for example:
---- "_____" should be changed to a unique prefix (such as your addon name) to prevent conflicts with other addons
---[[
-
-<Frame name="_____ColorControlTemplate" inherits="SettingsListElementTemplate" mixin=LibBlzSettingsColorControlMixin virtual="true">
-    <Size x="280" y="26"/>
-    <Scripts>
-        <OnLoad method="OnLoad"/>
-    </Scripts>
-</Frame>
-
-]]
---- Then define your settings in the settings table:
---[[
-
-{
-    controlType = 5,
-    settingType = SETTING_TYPE.ADDON_VARIABLE,
-    name = "Select your Color",
-    tooltip = "Tooltip",
-    key = "color",
-    default = "#7f7f7f",
-    hasOpacity = true,      -- If true, the color picker can select the transparent channel
-    template = "_____ColorControlTemplate"
-},
-
-]]
-----------------------------------------
 CONTROL_TYPE.COLOR = 5
 
 LibBlzSettingsColorControlMixin = CreateFromMixins(SettingsControlMixin)

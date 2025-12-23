@@ -222,17 +222,33 @@ PetHitIndicator.SetText = function() end
 -- 隐藏目标框体名字下的蓝色背景颜色
 TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor:Hide();
 
---简化头像血量字体为中文格式
-local f=function(v)
+-- 简化头像血量字体为中文格式
+local f = function(v)
     if (v <= 0) then 
-        return("")
-    elseif (v >= 1e8) then
-        return (LOCALE_zhCN and "%.2f亿" or "%.2f億"):format(v / 1e8)  --如果要小数点，f前面加1
-    elseif (v >= 1e4) then
-        return (LOCALE_zhCN and "%.f万" or "%.f萬"):format(v / 1e4)
-    else
-        return ("%d"):format(v/1)
+        return ""
     end
+    
+    local absV = math.abs(v)
+    local formatStr, formattedValue
+    
+    if (absV >= 1e9) then
+        formatStr = LOCALE_zhCN and "%.1f亿" or "%.1f億"
+        formattedValue = v / 1e8
+    elseif (absV >= 1e8) then
+        formatStr = LOCALE_zhCN and "%.2f亿" or "%.2f億"
+        formattedValue = v / 1e8
+    elseif (absV >= 1e5) then
+        formatStr = LOCALE_zhCN and "%.1f万" or "%.1f萬"
+        formattedValue = v / 1e4
+    elseif (absV >= 1e4) then
+        formatStr = LOCALE_zhCN and "%.2f万" or "%.2f萬"
+        formattedValue = v / 1e4
+    else
+        formatStr = "%d"
+        formattedValue = v
+    end
+    
+    return string.format(formatStr, formattedValue)
 end
 
 local updateTextString=function(s)
