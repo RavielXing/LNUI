@@ -761,7 +761,17 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	tooltip:SetScale(RSConfigDB.GetChatTooltipsScale())
 	tooltip:SetFrameLevel(10)
 	tooltip:ClearAllPoints()
+	tooltip:SetMovable(true)
+	tooltip:EnableMouse(true)
 	tooltip:SetClampedToScreen(true)
+	tooltip:RegisterForDrag("LeftButton")
+	tooltip:SetScript("OnDragStart", tooltip.StartMoving)
+	tooltip:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		RSGeneralDB.SetChatTooltipPositionCoordinates(self:GetLeft(), self:GetBottom())
+	end)
+	
+	--tooltip:SetClampedToScreen(true)
 	
 	if (not tooltip.closeButton) then
 		tooltip.closeButton = CreateFrame("Button", "LinkCloseButton", tooltip, "UIPanelCloseButton")
@@ -808,11 +818,13 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	AddFilterStateTooltip(tooltip, pin, true)
 	
 	-- Some chat addons replace the chatframe causing issues
-	local retOk = pcall(function() tooltip:SmartAnchorTo(chatFrame, true) end)
-	if (not retOk) then
-		tooltip:ClearAllPoints()
-    	tooltip:SetClampedToScreen(true)
+	local x, y = RSGeneralDB.GetChatTooltipPositionCoordinates()
+	tooltip:ClearAllPoints()
+	
+	if (not x or not y) then
     	tooltip:SetPoint("CENTER")
+	else
+    	tooltip:SetPoint("BOTTOMLEFT", x, y)
 	end
 	
 	tooltip:Show()

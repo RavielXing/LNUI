@@ -1533,7 +1533,7 @@ function AFKS:SetAFK(status)
 			SetSpecPanel()
 			if PlayerIsTimerunning and PlayerIsTimerunning() then
 				local expansion = GetExpansionDisplayInfo(6)
-				self.AFKMode.bottom.logo:SetTexture(expansion.logo) -- Legion Remix fix
+				self.AFKMode.bottom.logo:SetTexture("Interface/AddOns/!!!163UI!!!/Textures/UI2-logo")  --lnui
 			end
 		end
 

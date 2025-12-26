@@ -31,11 +31,12 @@
 ## X-DBM-Mod-MinCoreRevision: 20200524142133
 ## X-Curse-Project-ID: 314994
 ## X-WoWI-ID: 24904
-## Version: r221
+## Version: r222
 ## X-DBM-Mod-MinExpansion: 5
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
+
 Auchindoun\AuchTrash.lua
 Auchindoun\ProtectorOfAuch.lua
 Auchindoun\Nyami.lua

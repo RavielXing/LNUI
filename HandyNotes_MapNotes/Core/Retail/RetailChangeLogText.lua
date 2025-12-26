@@ -1,9 +1,10 @@
 local ADDON_NAME, ns = ...
 
-ns.CurrentAddonVersion = "3.2.0"
-ns.PreviousAddonVersion_1 = "3.1.9"
+ns.CurrentAddonVersion = "3.2.1"
+ns.PreviousAddonVersion_1 = "3.2.0"
 
 ns.LOCALE_CHANGELOGS = {
+  { version = "3.2.1", table = ns.LOCALE_CHANGELOG_3_2_1 },
   { version = "3.2.0", table = ns.LOCALE_CHANGELOG_3_2_0 },
   { version = "3.1.9", table = ns.LOCALE_CHANGELOG_3_1_9 },
   { version = "3.1.8", table = ns.LOCALE_CHANGELOG_3_1_8 },
@@ -59,6 +60,74 @@ ns.LOCALE_CHANGELOG_3_2_ = { -- empty backup file
 
   koKR = [[
 
+]],
+}
+
+ns.LOCALE_CHANGELOG_3_2_1 = {
+  deDE = [[
+• Es wurde die Funktion zum Hervorheben des Spielerpfeils auf der Weltkarte hinzugefügt, womit es nun möglich ist, den eigenen Spielerpfeil auf der Karte schneller zu finden.
+  • Zufinden unter dem Reiter „Allgemein > Karten + > Weltkarte > Spielerpfeil hervorheben"
+  • Diese Funktion ist standardmäßig deaktiviert
+]],
+
+  enUS = [[
+• Added a feature to highlight the player arrow on the world map, making it easier to quickly locate your own player arrow.
+  • Can be found under “General > Maps + > World Map > Highlight Player Arrow”
+  • This feature is disabled by default
+]],
+
+  frFR = [[
+• Ajout d’une fonctionnalité permettant de mettre en surbrillance la flèche du joueur sur la carte du monde, afin de la repérer plus facilement.
+  • Disponible sous « Général > Cartes + > Carte du monde > Mettre en surbrillance la flèche du joueur »
+  • Cette fonctionnalité est désactivée par défaut
+]],
+
+  itIT = [[
+• Aggiunta una funzione per evidenziare la freccia del giocatore sulla mappa del mondo, rendendo più facile individuare rapidamente la propria freccia.
+  • Disponibile in “Generale > Mappe + > Mappa del mondo > Evidenzia freccia del giocatore”
+  • Questa funzione è disattivata di default
+]],
+
+  esES = [[
+• Se ha añadido una función para resaltar la flecha del jugador en el mapa del mundo, lo que permite encontrarla más fácilmente.
+  • Se encuentra en “General > Mapas + > Mapa del mundo > Resaltar flecha del jugador”
+  • Esta función está desactivada por defecto
+]],
+
+  esMX = [[
+• Se agregó una función para resaltar la flecha del jugador en el mapa del mundo, facilitando encontrarla más rápidamente.
+  • Disponible en “General > Mapas + > Mapa del mundo > Resaltar flecha del jugador”
+  • Esta función está desactivada de forma predeterminada
+]],
+
+  ptBR = [[
+• Foi adicionada uma função para destacar a seta do jogador no mapa-múndi, facilitando encontrar sua própria seta no mapa.
+  • Disponível em “Geral > Mapas + > Mapa-múndi > Destacar seta do jogador”
+  • Esta função vem desativada por padrão
+]],
+
+  ruRU = [[
+• Добавлена функция подсветки стрелки игрока на карте мира, позволяющая быстрее находить своего персонажа.
+  • Доступно в разделе «Общие > Карты + > Карта мира > Подсветка стрелки игрока»
+  • По умолчанию эта функция отключена
+]],
+
+  zhCN = [[
+• 新增了在世界地图上高亮玩家箭头的功能，使你可以更快地找到自己的玩家箭头。
+  • 位于“常规 > 地图 + > 世界地图 > 高亮玩家箭头”
+  • 该功能默认处于禁用状态
+]],
+
+  zhTW = [[
+• 新增在世界地圖上高亮玩家箭頭的功能，讓你能更快找到自己的玩家箭頭。
+  • 位於「一般 > 地圖 + > 世界地圖 > 高亮玩家箭頭」
+  • 此功能預設為停用
+]],
+
+  koKR = [[
+• 세계 지도에서 플레이어 화살표를 강조 표시하는 기능이 추가되어 자신의 플레이어 화살표를 더 쉽게 찾을 수 있습니다.
+  • “일반 > 지도 + > 세계 지도 > 플레이어 화살표 강조”에서 확인할 수 있습니다.
+  • 이 기능은 기본적으로 비활성화되어 있습니다
 ]],
 }
 

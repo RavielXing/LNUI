@@ -2,7 +2,7 @@
     <Script file="SearchBoxMixin.lua"/>
 
 	<EditBox name="KrowiEVU_SearchBox" mixin="KrowiEVU_SearchBoxMixin" inherits="SearchBoxTemplate" letters="40" parent="MerchantFrame"> <!-- virtual="true" -->
-	<Size x="100" y="22"/>
+	<Size x="144" y="22"/>
         <Anchors>
         	<Anchor point="RIGHT" relativeKey="$parent.FilterButton" relativePoint="LEFT" x="-10" y="0" />
         </Anchors>

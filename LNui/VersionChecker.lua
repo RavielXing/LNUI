@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 404.1
+    local version = 405
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,14 +89,19 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月22日更新内容][404-1版]：|r
-1.鼠标提示增强(TipTac)升级到25.12.21
-2.额外设置(163UI_MoreOptions)新增“按下按键时施法”设置
-3.全职业天赋汇总(MurlokExport)升级到20251222.012728
-4.老农插件中心(!!!163UI!!!)升级到20251220
-5.老农小功能集(LNui)升级到20251220
-6.便捷小工具插件(Plumber)升级到1.8.4-c
-7.家宅装饰清单(HomeBound)升级到1.19_CN
+        content:SetText([[|cff19CCF9[2025年12月26日更新内容][405版]：|r
+1.拍卖小助手(Auctionator)升级到306
+2.团队报警(DBM-Core)升级到12.0.9
+3.DBM五人副本模块(DBM-Dungeons)升级到222
+4.地图全笔记(HandyNotes_MapNotes)升级到3.2.1
+5.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.2
+6.按钮美化(Masque)升级到11.2.9
+7.坐骑收集增强(MountsJournal)升级到11.2.25
+8.全职业天赋汇总(MurlokExport)升级到20251226.012413
+9.稀有精英探测(RareScanner)升级到11.2.7.3
+10.务指示线(WaypointUI)升级到1.2.4
+11.游戏界面移动(BlizzMove)升级到3.7.19
+12.伤害统计(Details)升级到20251224.14202.166
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

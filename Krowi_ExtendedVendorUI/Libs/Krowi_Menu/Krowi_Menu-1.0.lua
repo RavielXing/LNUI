@@ -114,7 +114,7 @@ end
 
 function lib:Toggle(anchor, offsetX, offsetY, point, relativePoint, frameStrata, frameLevel)
 	if not DropDownList1:IsShown() then
-		self:Open(anchor, offsetX-45, offsetY, point, relativePoint, frameStrata, frameLevel);--lnui
+		self:Open(anchor, offsetX, offsetY, point, relativePoint, frameStrata, frameLevel);
 	else
 		DropDownList1:Hide();
 	end

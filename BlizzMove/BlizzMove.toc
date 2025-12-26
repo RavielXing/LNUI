@@ -9,7 +9,7 @@
 ## Author: Kiatra, zaCade, Numy - github.com/Kiatra/BlizzMove/
 ## X-WoWI-ID: 23875
 ## X-Curse-Project-ID: 17809
-## Version: v3.7.18
+## Version: v3.7.19
 ## OptionalDeps: Ace3
 ## SavedVariables: BlizzMoveDB
 ## Category-zhCN: 界面
