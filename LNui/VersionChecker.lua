@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 405
+    local version = 407
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,19 +89,15 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月26日更新内容][405版]：|r
-1.拍卖小助手(Auctionator)升级到306
-2.团队报警(DBM-Core)升级到12.0.9
-3.DBM五人副本模块(DBM-Dungeons)升级到222
-4.地图全笔记(HandyNotes_MapNotes)升级到3.2.1
-5.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.2
-6.按钮美化(Masque)升级到11.2.9
-7.坐骑收集增强(MountsJournal)升级到11.2.25
-8.全职业天赋汇总(MurlokExport)升级到20251226.012413
-9.稀有精英探测(RareScanner)升级到11.2.7.3
-10.务指示线(WaypointUI)升级到1.2.4
-11.游戏界面移动(BlizzMove)升级到3.7.19
-12.伤害统计(Details)升级到20251224.14202.166
+        content:SetText([[|cff19CCF9[2025年12月30日更新内容][407版]：|r
+1.团队框架(Cell)升级到273
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.3
+3.全职业天赋汇总(MurlokExport)升级到20251229.014054
+4.技能栏保存(Myslot)升级到5.25.0
+5.稀有精英探测(RareScanner)升级到11.2.7.4
+6.按钮美化(Masque)用回11.2.8，11.2.9会造成显示“一条横线”问题
+|cffffb3007.Hekili输出助手(Hekili)下架
+(Interface\AddOns文件夹下，请删除Hekili文件夹)|r
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

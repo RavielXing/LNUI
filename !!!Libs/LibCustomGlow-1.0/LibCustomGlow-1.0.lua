@@ -153,8 +153,6 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
     end
 end
 
-
---Pixel Glow Functions--
 local pCalc1 = function(progress,s,th,p)
     local c
     if progress>p[3] or progress<p[0] then
@@ -348,8 +346,6 @@ table.insert(lib.glowList, "Pixel Glow")
 lib.startList["Pixel Glow"] = lib.PixelGlow_Start
 lib.stopList["Pixel Glow"] = lib.PixelGlow_Stop
 
-
---Autocast Glow Functions--
 local function acUpdate(self,elapsed)
     local width,height = self:GetSize()
     if width ~= self.info.width or height ~= self.info.height then

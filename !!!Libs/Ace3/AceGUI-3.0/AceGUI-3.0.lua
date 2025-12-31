@@ -67,8 +67,6 @@ do
 			newObj.AceGUIWidgetVersion = WidgetVersions[widgetType]
 		else
 			objPools[widgetType][newObj] = nil
-			-- if the widget is older then the latest, don't even try to reuse it
-			-- just forget about it, and grab a new one.
 			if not newObj.AceGUIWidgetVersion or newObj.AceGUIWidgetVersion < WidgetVersions[widgetType] then
 				return newWidget(widgetType)
 			end
@@ -569,8 +567,6 @@ AceGUI:RegisterLayout("Flow",
 					oversize = true
 				end
 			else
-				-- if there isn't available width for the control start a new row
-				-- if a control is "fill" it will be on a row of its own full width
 				if usedwidth == 0 or ((framewidth) + usedwidth > width) or child.width == "fill" then
 					if isfullheight then
 						-- a previous row has already filled the entire height, there's nothing we can usefully do anymore

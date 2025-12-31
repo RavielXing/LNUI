@@ -8,21 +8,33 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2025年12月26日更新内容][405版]：|r
+|cff19CCF9[2025年12月30日更新内容][407版]：|r
+1.团队框架(Cell)升级到273
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.3
+3.全职业天赋汇总(MurlokExport)升级到20251229.014054
+4.技能栏保存(Myslot)升级到5.25.0
+5.稀有精英探测(RareScanner)升级到11.2.7.4
+6.按钮美化(Masque)用回11.2.8，11.2.9会造成显示“一条横线”问题
+|cffffb3007.Hekili输出助手(Hekili)下架
+(Interface\AddOns文件夹下，请删除Hekili文件夹)|r
+
+|cff19CCF9[2025年12月27日更新内容][406版]：|r
 1.拍卖小助手(Auctionator)升级到306
 2.团队报警(DBM-Core)升级到12.0.9
 3.DBM五人副本模块(DBM-Dungeons)升级到222
 4.地图全笔记(HandyNotes_MapNotes)升级到3.2.1
 5.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.2
 6.按钮美化(Masque)升级到11.2.9
-7.坐骑收集增强(MountsJournal)升级到11.2.25
-8.全职业天赋汇总(MurlokExport)升级到20251226.012413
-9.稀有精英探测(RareScanner)升级到11.2.7.3
-10.务指示线(WaypointUI)升级到1.2.4
-11.游戏界面移动(BlizzMove)升级到3.7.19
-12.伤害统计(Details)升级到20251224.14202.166
+7.全职业天赋汇总(MurlokExport)升级到20251227.012227
+8.稀有精英探测(RareScanner)升级到11.2.7.3
+9.务指示线(WaypointUI)升级到1.2.4
+10.游戏界面移动(BlizzMove)升级到3.7.19
+11.伤害统计(Details)升级到20251225.14203.166
+|cffffb30012.坐骑收集增强(MountsJournal)下架，使用(MountJournalEnhanced)
+(Interface\AddOns文件夹下，请删除MountsJournal文件夹)|r
+13.新增新年小彩蛋
 
-|cff19CCF9[2025年12月22日更新内容][404-1版]：|r
+|cff19CCF9[2025年12月22日更新内容][404、405版]：|r
 1.鼠标提示增强(TipTac)升级到25.12.21
 2.额外设置(163UI_MoreOptions)新增“按下按键时施法”设置
 3.全职业天赋汇总(MurlokExport)升级到20251222.012728

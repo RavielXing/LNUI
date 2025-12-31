@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
-## Version: r272-release
+## Version: r273-release
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup

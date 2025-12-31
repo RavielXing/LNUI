@@ -896,11 +896,11 @@ local default_profile = {
 		player_details_window = {
 			skin = "ElvUI",
 			bar_texture = "Skyline",
-			scale = 1.2,  --LNui
+			scale = 1.1,  --LNui
 		},
 
 		options_window = {
-			scale = 1.2,  --LNui
+			scale = 1.1,  --LNui
 		},
 
 	--segments
@@ -1878,7 +1878,7 @@ function Details:RestoreState_CurrentMythicDungeonRun()
 				end)
 				return
 			else
-				print("D! (debug) mythic level isn't equal.", mythicLevel, savedTable.level)
+				-- print("D! (debug) mythic level isn't equal.", mythicLevel, savedTable.level)
 			end
 		else
 			-- print("D! (debug) zone name or zone Id isn't the same:", zoneName, savedTable.dungeon_name, currentZoneID, savedTable.dungeon_zone_id)--lnui

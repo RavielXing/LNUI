@@ -7,6 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
+## DefaultState: Disabled
 ## Notes: Add information to item tooltips for item upgrade costs
 ## OptionalDeps: _DebugLog, GW2_UI
 ## AddonCompartmentFuncOnEnter: ItemUpgradeTip_OnAddonCompartmentEnter
@@ -16,15 +17,6 @@
 ## Author: Belazor
 ## Version: v4.0.4
 ## Group: ItemUpgradeTip
-## Category-enUS: Equipment
-## Category-deDE: Ausrüstung
-## Category-esES: Equipo
-## Category-esMX: Equipo
-## Category-frFR: Équipement
-## Category-itIT: Equipaggiamento
-## Category-koKR: 장비
-## Category-ptBR: Equipamento
-## Category-ruRU: Экипировка
 ## X-Curse-Project-ID: 709548
 ## X-WoWI-ID: 26580
 ## X-Wago-ID: WYK938NL

@@ -1,6 +1,6 @@
 U1RegisterAddon("ItemUpgradeTip", {
     title = LOCALE_zhCN and "装备升級提示" or "裝備升級提示",
-    defaultEnable = 1,
+    defaultEnable = 0,
     tags = {TAG_ITEM},
     desc = LOCALE_zhCN and "将有关装备升级成本的信息添加到鼠标提示里。" or "將有關裝備昇級成本的信息添加到鼠標提示裡。",
     icon = [[Interface\Icons\Achievement_dungeon_heroic_gloryoftheraider]],

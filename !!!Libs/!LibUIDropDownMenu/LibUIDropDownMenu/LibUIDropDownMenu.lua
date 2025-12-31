@@ -465,10 +465,7 @@ local function create_MenuButton(name, parent)
 	return f
 end
 
--- //////////////////////////////////////////////////////////////
--- L_UIDropDownListTemplate
 local function creatre_DropDownList(name, parent)
-	-- This has been removed from Backdrop.lua, so we added the definition here.
 	local BACKDROP_DIALOG_DARK = {
 		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
 		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -1711,7 +1708,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			listFrame.onShow = dropDownFrame.listFrameOnShow;
 		end
 
-		-- Check to see if the dropdownlist is off the screen, if it is anchor it to the top of the dropdown button
 		listFrame:Show();
 		-- Hack since GetCenter() is returning coords relative to 1024x768
 		local x, y = listFrame:GetCenter();

@@ -7,14 +7,6 @@ local pairs, assert, type = pairs, assert, type
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-----------------
--- Main Frame --
-----------------
---[[
-	Events :
-		OnClose
-
-]]
 do
 	local Type = "Window"
 	local Version = 8
@@ -102,7 +94,6 @@ do
 		end
 	end
 
-	-- called to set an external table to store status in
 	local function SetStatusTable(self, status)
 		assert(type(status) == "table")
 		self.status = status

@@ -219,10 +219,10 @@ local function Skin_Overlay(Region, Button, Skin)
 
 	if not _mcfg then return end
 
-	local Shape = _mcfg.Shape
+	local Shape = _mcfg.Shape or STR_SQUARE
 
 	-- Update the skin if the shape has changed.
-	if Region._MSQ_Shape ~= Shape then
+	if _mcfg.OverlayShape ~= Shape then
 		local Paths = Overlays[Shape] or Overlays.Square
 
 		local Ants_Texture = (Skin and Skin.Ants) or Paths.Ants
@@ -235,7 +235,7 @@ local function Skin_Overlay(Region, Button, Skin)
 		Region.outerGlowOver:SetTexture(Glow_Texture)
 		Region.spark:SetTexture(Glow_Texture)
 
-		Region._MSQ_Shape = Shape
+		_mcfg.OverlayShape = Shape
 	end
 end
 
@@ -503,8 +503,7 @@ end
 
 -- Hook for Classic spell alerts.
 local function Hook_ShowOverlayGlow(Button)
-	-- Account for LibCustomGlow.
-	local Region = Button.overlay or Button._ButtonGlow
+	local Region = Button and Button.overlay
 
 	if Region and Region.spark then
 		local _mcfg = Button._MSQ_CFG
@@ -533,7 +532,7 @@ end
 
 -- Calls the appropriate update function.
 local function Update_SpellAlert(Button)
-	if Button.overlay or Button._ButtonGlow then
+	if Button.overlay then
 		Hook_ShowOverlayGlow(Button)
 	else
 		Update_SpellActivationAlert(Button)

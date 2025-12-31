@@ -2,7 +2,7 @@ local addonName, Cell = ...
 local F = Cell.funcs
 
 Cell.defaults.appearance = {
-    ["scale"] = 1.1,--lnui
+    ["scale"] = 1,
     ["strata"] = "MEDIUM",
     ["accentColor"] = {"class_color", {1, 0.26667, 0.4}}, -- FF4466
     ["optionsFontSizeOffset"] = 0,
@@ -33,8 +33,8 @@ Cell.defaults.appearance = {
     ["healPrediction"] = {true, false, {1, 1, 1, 0.4}},
     ["healAbsorb"] = {Cell.isRetail or Cell.isMists, {1, 0.1, 0.1, 1}},
     ["healAbsorbInvertColor"] = false,
-    ["shield"] = {not Cell.isVanilla, {1, 1, 1, 0.4}},
-    ["overshield"] = {not Cell.isVanilla, {1, 1, 1, 1}},
+    ["shield"] = {not (Cell.isTBC or Cell.isVanilla), {1, 1, 1, 0.4}},
+    ["overshield"] = {not (Cell.isTBC or Cell.isVanilla), {1, 1, 1, 1}},
     ["overshieldReverseFill"] = false,
 }
 
