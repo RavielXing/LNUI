@@ -2030,17 +2030,6 @@ function DF:CreateCoolTip()
 				local chargesAvailable, maxCharges, chargeCooldownStart, rechargeTime, chargeModRate = GetSpellCharges(spellId)
 
 				local tResourceCost = C_Spell.GetSpellPowerCost(spellId)
-				--[=[
-					hasRequiredAura=false,
-					type=0,
-					name="MANA",
-					cost=7000,
-					minCost=7000,
-					requiredAuraID=0,
-					costPercent=3,
-					costPerSec=0
-				  }
-				--]=]
 
 				gameCooltip:Preset(2)
 				gameCooltip:SetOption("FixedWidth", 250)
@@ -2653,11 +2642,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-----------------------------------------------------------------------
-	--set cooltip type
-	--parameters: type(1 = tooltip | 2 = tooltip with bars | 3 = menu)
-
-	--return if the current shown cooltip is a menu
 	function gameCooltip:IsMenu()
 		return gameCooltip.frame1:IsShown() and gameCooltip.Type == 3
 	end
@@ -3060,11 +3044,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-----------------------------------------------------------------------
-	--adds a statusbar to the last line added.
-	--only works with cooltip type2 (tooltip with bars)
-	--parameters: value [, color red, color green, color blue, color alpha [, glow]]
-	--can also use a table or html color name in color red and send glow in color green
 	function gameCooltip:AddStatusBar(statusbarValue, menuType, colorRed, colorGreen, colorBlue, colorAlpha, statusbarGlow, backgroundBar, barTexture)
 		--need a previous line
 		if (gameCooltip.Indexes == 0) then
@@ -3151,14 +3130,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-	---set an image as wallpaper for the cooltip frame
-	---@param menuType any
-	---@param texture any
-	---@param texcoord table
-	---@param color any
-	---@param bDesaturated boolean?
-	---@param desaturation number?
-	---@return nil
 	function gameCooltip:SetWallpaper(menuType, texture, texcoord, color, bDesaturated, desaturation)
 		if (gameCooltip.Indexes == 0) then
 			return gameCooltip:PrintDebug("SetWallpaper() requires an already added line (Cooltip:AddLine()).")
@@ -3319,12 +3290,6 @@ function DF:CreateCoolTip()
 		texture:Show()
 	end
 
-----------------------------------------------------------------------
-	--adds a icon to the last line added.
-	--only works with cooltip type1 and 2 (tooltip and tooltip with bars)
-	--parameters: icon [, width [, height [, TexCoords L R T B ]]]
-	--texture support string path or texture object
-
 	function gameCooltip:AddTexture(iconTexture, menuType, side, iconWidth, iconHeight, leftCoord, rightCoord, topCoord, bottomCoord, overlayColor, point, desaturated)
 		return gameCooltip:AddIcon(iconTexture, menuType, side, iconWidth, iconHeight, leftCoord, rightCoord, topCoord, bottomCoord, overlayColor, point, desaturated)
 	end
@@ -3438,10 +3403,6 @@ function DF:CreateCoolTip()
 		end
 	end
 
-----------------------------------------------------------------------
-	--adds a line.
-	--only works with cooltip type1 and 2 (tooltip and tooltip with bars)
-	--parameters: left text, right text[, L color R, L color G, L color B, L color A[, R color R, R color G, R color B, R color A[, wrap]]] 
 	function gameCooltip:AddDoubleLine (leftText, rightText, menuType, ColorR1, ColorG1, ColorB1, ColorA1, ColorR2, ColorG2, ColorB2, ColorA2, fontSize, fontFace, fontFlag, textWidth, textHeight, textContour) --ãddline ~addline
 		return gameCooltip:AddLine(leftText, rightText, menuType, ColorR1, ColorG1, ColorB1, ColorA1, ColorR2, ColorG2, ColorB2, ColorA2, fontSize, fontFace, fontFlag, textWidth, textHeight, textContour)
 	end
@@ -3499,8 +3460,6 @@ function DF:CreateCoolTip()
 				gameCooltip.IndexesSub[gameCooltip.Indexes] = 0
 			end
 
-			--as a new line as been added, reset the amount of sub indexes
-			--this key is only used within functions that add something to the tooltip
 			gameCooltip.SubIndexes = 0
 
 			frameTableLeft = gameCooltip.LeftTextTable

@@ -75,8 +75,6 @@ local instanceIDOverrides = {
     [2275] = 870,  -- Vale of Eternal Blossoms N'zoth Minor Vision
 }
 
--- override map translations where a zone shares a continent map, but not the continent instance
--- these values are obtained from C_Map.GetMapRectOnMap(zone, continent)
 local zoneTranslateOverrides = {
     [2248] = {
         [2274] = { 0.5, 0.948, 0.01, 0.456 }, -- Isle of Dorn to Khaz Algar
@@ -91,17 +89,14 @@ local function overrideInstance(instance) return instanceIDOverrides[instance] o
 -- debug only
 HereBeDragons.___DIIDO = dynamicInstanceIDOverrides
 
--- gather map info, but only if this isn't an upgrade (or the upgrade version forces a re-map)
 if not oldversion or oldversion < 27 then
-    -- wipe old data, if required, otherwise the upgrade path isn't triggered
+
     if oldversion then
         wipe(mapData)
         wipe(worldMapData)
         wipe(transforms)
     end
 
-    -- map transform data extracted from UIMapAssignment.db2 (see HereBeDragons-Scripts on GitHub)
-    -- format: instanceID, newInstanceID, minY, maxY, minX, maxX, offsetY, offsetX
     local transformData
     if WoWClassic then
         transformData = {}
@@ -479,8 +474,6 @@ function HereBeDragons:TranslateZoneCoordinates(x, y, oZone, dZone, allowOutOfBo
         return TranslateAzerothWorldMapCoordinates(self, x, y, oZone, dZone, allowOutOfBounds)
     end
 
-    -- override translation for special cases that share a map but not an instance
-    -- these cases should typically just translate from a zone to their continent map
     if zoneTranslateOverrides[oZone] and zoneTranslateOverrides[oZone][dZone] then
         return Lerp(zoneTranslateOverrides[oZone][dZone][1], zoneTranslateOverrides[oZone][dZone][2], x), Lerp(zoneTranslateOverrides[oZone][dZone][3], zoneTranslateOverrides[oZone][dZone][4], y)
     end

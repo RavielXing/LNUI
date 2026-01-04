@@ -5,98 +5,6 @@ if (not detailsFramework or not DetailsFrameworkCanLoad) then
 	return
 end
 
----@class df_icongeneric : table, df_icon
----@field expirationTime number
----@field CooldownBrightnessTexture texture
----@field CooldownTexture texture
----@field CountdownText fontstring
----@field CooldownEdge texture
----@field options table
----@field NextIcon number
----@field IconPool table<number, df_icongeneric> table which store the icons created for this iconrow
-
----@class df_iconrow_generic_options : table
----@field icon_width number? @The width of the icon.
----@field icon_height number? @The height of the icon.
----@field texcoord table? @The texture coordinates of the icon.
----@field show_text boolean? @Whether to show text on the icon.
----@field text_color table? @The color of the text.
----@field text_size number? @The size of the text.
----@field text_font string? @The font of the text.
----@field text_outline string? @The outline style of the text.
----@field text_anchor df_anchor? @The anchor point of the text.
----@field text_alpha_by_percent boolean? @Whether to change the alpha of the text by the percentage of the cooldown.
----@field desc_text boolean? @Whether to show description text.
----@field desc_text_color table? @The color of the description text.
----@field desc_text_size number? @The size of the description text.
----@field desc_text_font string? @The font of the description text.
----@field desc_text_outline string? @The outline style of the description text.
----@field desc_text_anchor string? @The anchor point of the description text.
----@field desc_text_rel_anchor string? @The relative anchor point of the description text.
----@field desc_text_x_offset number? @The x offset of the description text.
----@field desc_text_y_offset number? @The y offset of the description text.
----@field stack_text boolean? @Whether to show stack text.
----@field stack_text_color table? @The color of the stack text.
----@field stack_text_size number? @The size of the stack text.
----@field stack_text_font string? @The font of the stack text.
----@field stack_text_outline string? @The outline style of the stack text.
----@field stack_text_anchor string? @The anchor point of the stack text.
----@field stack_text_rel_anchor string? @The relative anchor point of the stack text.
----@field stack_text_x_offset number? @The x offset of the stack text.
----@field stack_text_y_offset number? @The y offset of the stack text.
----@field left_padding number? @The distance between the right and left sides.
----@field top_padding number? @The distance between the top and bottom sides.
----@field icon_padding number? @The distance between each icon.
----@field backdrop table? @The backdrop options.
----@field backdrop_color table? @The color of the backdrop.
----@field backdrop_border_color table? @The color of the backdrop border.
----@field anchor table? @The anchor options.
----@field grow_direction number? @The direction in which the icons grow.
----@field center_alignment boolean? @Whether to align the icons in the center.
----@field surpress_blizzard_cd_timer boolean? @Whether to suppress the Blizzard cooldown timer.
----@field surpress_tulla_omni_cc boolean? @Whether to suppress the Tulla OmniCC cooldown count.
----@field on_tick_cooldown_update boolean? @Whether to update cooldowns on every tick.
----@field cooldown_max_brightness number? @The maximum brightness of the cooldown, it is adjusted by the percent.
----@field decimal_timer boolean? @Whether to display the timer in decimal format.
----@field show_cooldown boolean? @Whether to show blizzard cooldown animation.
----@field cooldown_reverse boolean? @Whether to reverse the cooldown animation.
----@field cooldown_swipe_enabled boolean? @Whether to enable the cooldown swipe animation.
----@field cooldown_edge_texture string? @The texture for the cooldown edge.
----@field show_horizontal_swipe boolean? @Whether to show the horizontal swipe animation.
----@field swipe_alpha number? @The alpha value for the swipe animation.
----@field swipe_brightness number? @The brightness value for the swipe animation.
----@field swipe_progressive_color boolean? @Whether to use progressive color for the swipe animation. Start on Green and goes to Red, follows percent amount.
----@field swipe_color table? @When the color isn't progressive, this is the color of the swipe
----@field swipe_color_start number[]? @Whether to use yellow color for the swipe animation.
----@field swipe_color_end number[]? @Whether to use red color for the swipe animation.
----@field remove_on_finish boolean? @Whether to remove the icon when the cooldown finishes. Only usable if the icon has a identifier (from setting specific).
----@field first_icon_use_anchor boolean? @The anchor point for the first ico will use the anchor set in options.anchor.
-
----@class df_iconrow_generic : df_iconrow
----@field SetCooldown fun(self:df_iconrow_generic, iconFrame:df_icongeneric)
----@field OnIconTick fun(iconFrame:df_icongeneric)
----@field FormatCooldownTime fun(thisTime:number)
----@field FormatCooldownTimeDecimal fun(formattedTime:number)
----@field GetIconGrowDirection fun(self:df_iconrow_generic):number
----@field OnOptionChanged fun(self:df_iconrow_generic, optionName:string)
----@field CreateIcon fun(self:df_iconrow_generic, iconName:string)
----@field GetIcon fun(self:df_iconrow_generic)
----@field SetStacks fun(self:df_iconrow_generic, iconFrame:df_icongeneric, bIsShown:boolean, stacksAmount:number?)
----@field AddSpecificIcon fun(self:df_iconrow_generic, identifierKey:any, spellId:number, borderColor:table, startTime:number, duration:number, forceTexture:string, descText:string, count:number, debuffType:string, caster:string, canStealOrPurge:boolean, spellName:string, isBuff:boolean, modRate:number, iconSettings:table)
----@field AddSpecificIconWithTemplate fun(self:df_iconrow_generic, iconTemplateTable:table)
----@field IsIconShown fun(self:df_iconrow_generic, identifierKey:any)
----@field SetIcon fun(self:df_iconrow_generic, spellId:number, borderColor:table, startTime:number, duration:number, iconTexture:string, descText:string, count:number, debuffType:string, caster:string, canStealOrPurge:boolean, spellName:string, isBuff:boolean, modRate:number, iconSettings:table, expirationTime:number?)
----@field RemoveSpecificIcon fun(self:df_iconrow_generic, identifierKey:any)
----@field ClearIcons fun(self:df_iconrow_generic, resetBuffs:boolean?, resetDebuffs:boolean?)
----@field AlignAuraIcons fun(self:df_iconrow_generic)
----@field SetAuraWithIconTemplate fun(self:df_iconrow_generic, auraInfo:aurainfo, iconTemplateTable:table)
----@field IconPool table<number, df_icongeneric>
----@field NextIcon number
----@field AuraCache table<any, boolean>
----@field shownAmount number
----@field options table
----@field SetSpecificAuraWithIconTemplate fun(self:df_iconrow_generic, identifierKey:any, auraInfo:aurainfo, iconTemplateTable:table)
-
 local unpack = unpack
 local CreateFrame = CreateFrame
 local PixelUtil = PixelUtil
@@ -127,10 +35,7 @@ local checkPointCallback = function(iconFrame)
 end
 
 detailsFramework.IconGenericMixin = {
-	---create a new icon frame
-	---@param self df_iconrow_generic the parent frame
-	---@param iconName string the name of the icon frame
-	---@return df_icongeneric
+
     CreateIcon = function(self, iconName)
 		---@type df_icongeneric
         local newIcon = CreateFrame("frame", iconName, self)
@@ -192,9 +97,6 @@ detailsFramework.IconGenericMixin = {
 		return newIcon
     end,
 
-	---get an icon frame from the pool
-	---@param self df_iconrow_generic the parent frame
-	---@return df_icongeneric
 	GetIcon = function(self)
 		---@type df_icongeneric
 		local iconFrame = self.IconPool[self.NextIcon]
@@ -245,8 +147,6 @@ detailsFramework.IconGenericMixin = {
 		end
 	end,
 
-	---adds only if not existing already in the cache
-	---@param self df_iconrow_generic the parent frame
 	AddSpecificIcon = function(self, identifierKey, spellId, borderColor, startTime, duration, forceTexture, descText, count, debuffType, caster, canStealOrPurge, spellName, isBuff, modRate, iconSettings)
 		if (not identifierKey or identifierKey == "") then
 			return
@@ -286,10 +186,6 @@ detailsFramework.IconGenericMixin = {
 		end
 	end,
 
-	---set an icon frame with a template
-	---@param self df_iconrow_generic the parent frame
-	---@param auraInfo aurainfo
-	---@param iconTemplateTable df_icontemplate
 	SetAuraWithIconTemplate = function(self, auraInfo, iconTemplateTable)
 		local startTime = auraInfo.expirationTime - auraInfo.duration
 
@@ -555,13 +451,6 @@ detailsFramework.IconGenericMixin = {
 			iconFrame.Cooldown:SetHideCountdownNumbers(options.surpress_blizzard_cd_timer)
 
 			iconFrame.Cooldown:SetSwipeTexture([[Interface\Masks\SquareMask]], 0, 0, 0, 0.3)
-			--iconFrame.Cooldown:SetSwipeColor(1, 1, 1, 1)
-			--iconFrame.Cooldown:SetSwipeColor(0, 0, 0, 0.1)
-
-			--iconFrame.Cooldown:SetDrawEdge(true) --the same shit as above
-			--iconFrame.Cooldown:SetDrawSwipe(true)
-			--iconFrame.Cooldown:SetDrawBling(true) --edge of the animation, a thin horizontal texture
-			--iconFrame.Cooldown:SetEdgeScale(4) --edge of the animation, a thin horizontal texture
 
 			if (not options.surpress_blizzard_cd_timer) then
 				detailsFramework:SetFontColor(iconFrame.Cooldown.CountdownText, self.options.text_color)
@@ -926,12 +815,6 @@ local default_iconrow_generic_options = {
 	first_icon_use_anchor = false,
 }
 
-
-
----@param parent frame
----@param name string?
----@param options table?
----@return df_iconrow_generic
 function detailsFramework:CreateIconRowGeneric(parent, name, options)
 	local newIconRowFrame = CreateFrame("frame", name, parent, "BackdropTemplate")
 	newIconRowFrame.IconPool = {}

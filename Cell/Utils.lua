@@ -51,20 +51,7 @@ local classFileToID = {}
 local classIDToFile = {}
 
 do
-    -- WARRIOR = 1,
-    -- PALADIN = 2,
-    -- HUNTER = 3,
-    -- ROGUE = 4,
-    -- PRIEST = 5,
-    -- DEATHKNIGHT = 6,
-    -- SHAMAN = 7,
-    -- MAGE = 8,
-    -- WARLOCK = 9,
-    -- MONK = 10,
-    -- DRUID = 11,
-    -- DEMONHUNTER = 12,
-    -- EVOKER = 13,
-    --! GetNumClasses returns the highest class ID (NOT IN CLASSIC)
+
     local highestClassID = GetNumClasses()
     if highestClassID < 11 then highestClassID = 11 end
     for i = 1, highestClassID do
@@ -136,55 +123,6 @@ elseif Cell.isWrath or Cell.isTBC or Cell.isVanilla then
     end
 end
 
--- local specRoles = {
---     ["DeathKnightBlood"] = "DAMAGER",
---     ["DeathKnightFrost"] = "TANK",
---     ["DeathKnightUnholy"] = "DAMAGER",
-
---     ["DruidRestoration"] = "HEALER",
---     ["DruidBalance"] = "DAMAGER",
---     -- ["DruidFeralCombat"] = nil,
-
---     ["HunterBeastMastery"] = "DAMAGER",
---     ["HunterSurvival"] = "DAMAGER",
---     ["HunterMarksmanship"] = "DAMAGER",
-
---     ["MageFrost"] = "DAMAGER",
---     ["MageArcane"] = "DAMAGER",
---     ["MageFire"] = "DAMAGER",
-
---     ["PaladinHoly"] = "HEALER",
---     ["PaladinCombat"] = "DAMAGER",
---     ["PaladinProtection"] = "TANK",
-
---     ["PriestShadow"] = "DAMAGER",
---     ["PriestHoly"] = "HEALER",
---     ["PriestDiscipline"] = "HEALER",
-
---     ["RogueCombat"] = "DAMAGER",
---     ["RogueSubtlety"] = "DAMAGER",
---     ["RogueAssassination"] = "DAMAGER",
-
---     ["ShamanElementalCombat"] = "DAMAGER",
---     ["ShamanEnhancement"] = "DAMAGER",
---     ["ShamanRestoration"] = "HEALER",
-
---     ["WarlockSummoning"] = "DAMAGER",
---     ["WarlockDestruction"] = "DAMAGER",
---     ["WarlockCurses"] = "DAMAGER",
-
---     ["WarriorArms"] = "DAMAGER",
---     ["WarriorFury"] = "DAMAGER",
---     ["WarriorProtection"] = "TANK",
--- }
-
--- function F.GetPlayerRole()
-
--- end
-
--------------------------------------------------
--- color
--------------------------------------------------
 function F.ConvertRGB(r, g, b, desaturation)
     if not desaturation then desaturation = 1 end
     r = r / 255 * desaturation
@@ -227,20 +165,6 @@ function F.ConvertHEXToRGB(hex)
     return tonumber("0x"..hex:sub(1,2)), tonumber("0x"..hex:sub(3,4)), tonumber("0x"..hex:sub(5,6))
 end
 
--- https://wowpedia.fandom.com/wiki/ColorGradient
--- function F.ColorGradient(perc, r1,g1,b1, r2,g2,b2, r3,g3,b3)
---     perc = perc or 1
---     if perc >= 1 then
---         return r3, g3, b3
---     elseif perc <= 0 then
---         return r1, g1, b1
---     end
-
---     local segment, relperc = math.modf(perc * 2)
---     local rr1, rg1, rb1, rr2, rg2, rb2 = select((segment * 3) + 1, r1,g1,b1, r2,g2,b2, r3,g3,b3)
-
---     return rr1 + (rr2 - rr1) * relperc, rg1 + (rg2 - rg1) * relperc, rb1 + (rb2 - rb1) * relperc
--- end
 
 function F.ColorGradient(perc, c1, c2, c3, lowBound, highBound)
     local r1, g1, b1 = c1[1], c1[2], c1[3]
@@ -283,25 +207,12 @@ function F.ColorThreshold(perc, c1, c2, c3, lowBound, highBound, useThresholdCol
     end
 end
 
---! From ColorPickerAdvanced by Feyawen-Llane
---[[ Convert RGB to HSV ---------------------------------------------------
-    Inputs:
-        r = Red [0, 1]
-        g = Green [0, 1]
-        b = Blue [0, 1]
-    Outputs:
-        H = Hue [0, 360]
-        S = Saturation [0, 1]
-        B = Brightness [0, 1]
-]]--
 function F.ConvertRGBToHSB(r, g, b)
     local colorMax = max(max(r, g), b)
     local colorMin = min(min(r, g), b)
     local delta = colorMax - colorMin
     local H, S, B
 
-    -- WoW's LUA doesn't handle floating point numbers very well (Somehow 1.000000 != 1.000000   WTF?)
-    -- So we do this weird conversion of, Number to String back to Number, to make the IF..THEN work correctly!
     colorMax = tonumber(format("%f", colorMax))
     r = tonumber(format("%f", r))
     g = tonumber(format("%f", g))
@@ -336,16 +247,6 @@ function F.ConvertRGBToHSB(r, g, b)
     return H, S, B
 end
 
---[[ Convert HSB to RGB ---------------------------------------------------
-    Inputs:
-        h = Hue [0, 360]
-        s = Saturation [0, 1]
-        b = Brightness [0, 1]
-    Outputs:
-        R = Red [0,1]
-        G = Green [0,1]
-        B = Blue [0,1]
-]]--
 function F.ConvertHSBToRGB(h, s, b)
     local chroma = b * s
     local prime = (h / 60) % 6
@@ -394,9 +295,6 @@ function F.InvertColor(r, g, b)
     return 1 - r, 1 - g, 1 - b
 end
 
--------------------------------------------------
--- number
--------------------------------------------------
 function F.Round(num, numDecimalPlaces)
     if numDecimalPlaces and numDecimalPlaces >= 0 then
         local mult = 10 ^ numDecimalPlaces
@@ -450,9 +348,6 @@ else
     end
 end
 
--------------------------------------------------
--- string
--------------------------------------------------
 function F.UpperFirst(str, lowerOthers)
     if lowerOthers then
         str = strlower(str)
@@ -521,9 +416,6 @@ function F.FitWidth(fs, text, alignment)
     end
 end
 
--------------------------------------------------
--- table
--------------------------------------------------
 function F.Getn(t)
     local count = 0
     for _ in next, t do
@@ -803,13 +695,6 @@ function F.FilterInvalidSpells(t)
     end
 end
 
--------------------------------------------------
--- general
--------------------------------------------------
--- function F.GetRealmName()
---     return string.gsub(GetRealmName(), " ", "")
--- end
-
 function F.UnitFullName(unit)
     if not unit or not UnitIsPlayer(unit) then return end
 
@@ -842,12 +727,6 @@ function F.FormatTime(s)
     return "%ds", floor(s)
 end
 
--- function F.SecondsToTime(seconds)
---     local m = seconds / 60
---     local s = seconds % 60
---     return format("%d:%02d", m, s)
--- end
-
 local SEC = _G.SPELL_DURATION_SEC
 local MIN = _G.SPELL_DURATION_MIN
 
@@ -872,27 +751,8 @@ function F.SecondsToTime(seconds)
     end
 end
 
--------------------------------------------------
--- unit buttons
--------------------------------------------------
 local combinedHeader = "CellRaidFrameHeader0"
 local separatedHeaders = {"CellRaidFrameHeader1", "CellRaidFrameHeader2", "CellRaidFrameHeader3", "CellRaidFrameHeader4", "CellRaidFrameHeader5", "CellRaidFrameHeader6", "CellRaidFrameHeader7", "CellRaidFrameHeader8"}
-
--- REVIEW:
--- Cell.clickCastFrames = {}
--- Cell.clickCastFrameQueue = {}
-
--- function F.RegisterFrame(frame)
---     Cell.clickCastFrames[frame] = true
---     Cell.clickCastFrameQueue[frame] = true  -- put into queue
---     Cell.Fire("UpdateQueuedClickCastings")
--- end
-
--- function F.UnregisterFrame(frame)
---     Cell.clickCastFrames[frame] = nil       -- ignore
---     Cell.clickCastFrameQueue[frame] = false -- mark for only cleanup
---     Cell.Fire("UpdateQueuedClickCastings")
--- end
 
 function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssists, skipShared)
     -- solo
@@ -1088,28 +948,6 @@ function F.GetMarkEscapeSequence(index)
     return string.format("|TInterface\\TargetingFrame\\UI-RaidTargetingIcons:0:0:0:0:64:64:%d:%d:%d:%d|t", left*64, right*64, top*64, bottom*64)
 end
 
--- local scriptObjects = {}
--- local frame = CreateFrame("Frame")
--- frame:RegisterEvent("PLAYER_REGEN_DISABLED")
--- frame:RegisterEvent("PLAYER_REGEN_ENABLED")
--- frame:SetScript("OnEvent", function(self, event)
---     if event == "PLAYER_REGEN_ENABLED" then
---         for _, obj in pairs(scriptObjects) do
---             obj:Show()
---         end
---     else
---         for _, obj in pairs(scriptObjects) do
---             obj:Hide()
---         end
---     end
--- end)
--- function F.SetHideInCombat(obj)
---     tinsert(scriptObjects, obj)
--- end
-
--------------------------------------------------
--- global functions
--------------------------------------------------
 local UnitGUID = UnitGUID
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
@@ -1128,9 +966,6 @@ local UnitIsGroupLeader = UnitIsGroupLeader
 local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitInPartyIsAI = UnitInPartyIsAI or function() end
 
--------------------------------------------------
--- frame colors
--------------------------------------------------
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 function F.GetClassColor(class)
     if class and class ~= "" and RAID_CLASS_COLORS[class] then
@@ -1608,25 +1443,8 @@ function F.GetFontItems()
             tinsert(items, {
                 ["text"] = name,
                 ["font"] = fonts[name],
-                -- ["onClick"] = function()
-                --     CellDB["appearance"]["font"] = name
-                --     Cell.Fire("UpdateAppearance", "font")
-                -- end,
             })
         end
-    -- else
-    --     fontNames = {defaultFontName}
-    --     fonts = {[defaultFontName] = defaultFont}
-
-    --     tinsert(items, {
-    --         ["text"] = defaultFontName,
-    --         ["font"] = defaultFont,
-    --         -- ["onClick"] = function()
-    --         --     CellDB["appearance"]["font"] = defaultFontName
-    --         --     Cell.Fire("UpdateAppearance", "font")
-    --         -- end,
-    --     })
-    -- end
     return items, fonts, defaultFontName, defaultFont
 end
 
@@ -1649,13 +1467,6 @@ function F.GetTexCoord(width, height)
     return texCoord
 end
 
--- function F.RotateTexture(tex, degrees)
---     local angle = math.rad(degrees)
---     local cos, sin = math.cos(angle), math.sin(angle)
---     tex:SetTexCoord((sin - cos), -(cos + sin), -cos, -sin, sin, -cos, 0, 0)
--- end
-
--- https://wowpedia.fandom.com/wiki/Applying_affine_transformations_using_SetTexCoord
 local s2 = sqrt(2)
 local function CalculateCorner(degrees)
     local r = math.rad(degrees)
@@ -1802,21 +1613,6 @@ function F.GetInstanceName()
     end
 end
 
--------------------------------------------------
--- spell
--------------------------------------------------
--- https://wow.gamepedia.com/UIOBJECT_GameTooltip
--- local function EnumerateTooltipLines_helper(...)
---     for i = 1, select("#", ...) do
---        local region = select(i, ...)
---        if region and region:GetObjectType() == "FontString" then
---           local text = region:GetText() -- string or nil
---           print(region:GetName(), text)
---        end
---     end
--- end
-
--- https://wowpedia.fandom.com/wiki/Patch_10.0.2/API_changes
 local lines = {}
 function F.GetSpellTooltipInfo(spellId)
     wipe(lines)
@@ -1923,15 +1719,6 @@ if Cell.isWrath or Cell.isTBC or Cell.isVanilla then
             end
         end
 
-        -- if spellSubText then
-        --     print("----------------------------------------------")
-        --     print(spellSubText, MATCH_PATTERN, tonumber(spellSubText:match(MATCH_PATTERN)))
-        --     print("Max Rank of " .. spellName .. ": " .. maxRank)
-        --     print("----------------------------------------------")
-        -- else
-        --     print("Rank info not found: " .. spellName)
-        -- end
-
         return maxRank
     end
 end
@@ -1966,9 +1753,6 @@ function F.IsSpellReady(spellId)
     end
 end
 
--------------------------------------------------
--- macro
--------------------------------------------------
 local mc = CreateFrame("Frame")
 mc:RegisterEvent("UPDATE_MACROS")
 
@@ -1989,13 +1773,6 @@ function F.GetMacroIndices()
     return macroIndices
 end
 
--------------------------------------------------
--- auras
--------------------------------------------------
--- name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId, canApplyAura, isBossDebuff, castByPlayer, nameplateShowAll, timeMod = UnitAura
--- NOTE: FrameXML/AuraUtil.lua
--- AuraUtil.FindAura(predicate, unit, filter, predicateArg1, predicateArg2, predicateArg3)
--- predicate(predicateArg1, predicateArg2, predicateArg3, ...)
 local function predicate(...)
     local idToFind = ...
     local id = select(13, ...)
@@ -2062,9 +1839,6 @@ else
     end
 end
 
--------------------------------------------------
--- OmniCD
--------------------------------------------------
 function F.UpdateOmniCDPosition(frame)
     if OmniCD and OmniCD[1].db and OmniCD[1].db.position.uf == frame then
         C_Timer.After(0.5, function()
@@ -2073,9 +1847,6 @@ function F.UpdateOmniCDPosition(frame)
     end
 end
 
--------------------------------------------------
--- LibGetFrame
--------------------------------------------------
 local frame_priorities = {}
 local inited_priorities = {}
 local modified_priorities = {}
@@ -2117,13 +1888,6 @@ function Cell.GetUnitFramesForLGF(unit, frames, priorities)
     end
 
     if spotlights then
-        -- for _, spotlight in pairs(spotlights) do
-        --     if not strfind(spotlight.unit, "target$") and spotlight.widgets and spotlight.widgets.highLevelFrame then
-        --         frames[spotlight.widgets.highLevelFrame] = "CellSpotlightUnitFrame"
-        --         break
-        --     end
-        -- end
-        --! just use the first (can be "XXtarget", whatever)
         if spotlights[1] then
             frames[spotlights[1].widgets.highLevelFrame] = "CellSpotlightUnitFrame"
         end
@@ -2150,9 +1914,6 @@ function Cell.GetUnitFramesForLGF(unit, frames, priorities)
     return frames
 end
 
--------------------------------------------------
--- range check
--------------------------------------------------
 local UnitIsVisible = UnitIsVisible
 local UnitInRange = UnitInRange
 local UnitCanAssist = UnitCanAssist
@@ -2163,10 +1924,6 @@ local IsItemInRange = C_Item.IsItemInRange
 local CheckInteractDistance = CheckInteractDistance
 local UnitIsDead = UnitIsDead
 local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
--- local GetSpellTabInfo = GetSpellTabInfo
--- local GetNumSpellTabs = GetNumSpellTabs
--- local GetSpellBookItemName = GetSpellBookItemName
--- local BOOKTYPE_SPELL = BOOKTYPE_SPELL
 local IsSpellBookKnown = C_SpellBook.IsSpellKnown
 
 local function IsSpellKnown(spellId)
@@ -2228,22 +1985,6 @@ local harmSpells = {
     ["WARRIOR"] = 355, -- 嘲讽
 }
 
--- local friendItems = {
---     ["DEATHKNIGHT"] = 34471,
---     ["DEMONHUNTER"] = 34471,
---     ["DRUID"] = 34471,
---     ["EVOKER"] = 1180, -- 30y
---     ["HUNTER"] = 34471,
---     ["MAGE"] = 34471,
---     ["MONK"] = 34471,
---     ["PALADIN"] = 34471,
---     ["PRIEST"] = 34471,
---     ["ROGUE"] = 34471,
---     ["SHAMAN"] = 34471,
---     ["WARLOCK"] = 34471,
---     ["WARRIOR"] = 34471,
--- }
-
 local harmItems = {
     ["DEATHKNIGHT"] = 28767, -- 40y
     ["DEMONHUNTER"] = 28767, -- 40y
@@ -2259,29 +2000,6 @@ local harmItems = {
     ["WARLOCK"] = 28767, -- 40y
     ["WARRIOR"] = 28767, -- 40y
 }
-
--- local FindSpellIndex
--- if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell then
---     FindSpellIndex = function(spellName)
---         if not spellName or spellName == "" then return end
---         return C_SpellBook.FindSpellBookSlotForSpell(spellName)
---     end
--- else
---     local function GetNumSpells()
---         local _, _, offset, numSpells = GetSpellTabInfo(GetNumSpellTabs())
---         return offset + numSpells
---     end
-
---     FindSpellIndex = function(spellName)
---         if not spellName or spellName == "" then return end
---         for i = 1, GetNumSpells() do
---             local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
---             if spell == spellName then
---                 return i
---             end
---         end
---     end
--- end
 
 local UnitInSpellRange
 if C_Spell and C_Spell.IsSpellInRange then
@@ -2326,13 +2044,6 @@ local function SPELLS_CHANGED()
     LoadSpellName(dead_id, function(name) spell_dead = name end)
     LoadSpellName(pet_id, function(name) spell_pet = name end)
 
-    -- F.Debug(
-    --     "[RANGE CHECK]",
-    --     "\nfriend:", spell_friend or "nil",
-    --     "\npet:", spell_pet or "nil",
-    --     "\nharm:", spell_harm or "nil",
-    --     "\ndead:", spell_dead or "nil"
-    -- )
 end
 
 local timer
@@ -2352,8 +2063,6 @@ function F.IsInRange(unit, check)
         return true
 
     elseif not check and F.UnitInGroup(unit) then
-        -- NOTE: UnitInRange only works with group players/pets
-        --! but not available for PLAYER PET when SOLO
         local inRange, checked = UnitInRange(unit)
         if not checked then
             return F.IsInRange(unit, true)
@@ -2401,9 +2110,6 @@ function F.IsInRange(unit, check)
     end
 end
 
--------------------------------------------------
--- RangeCheck debug
--------------------------------------------------
 local debug = CreateFrame("Frame", "CellRangeCheckDebug", CellParent, "BackdropTemplate")
 debug:SetBackdrop({bgFile = Cell.vars.whiteTexture})
 debug:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
@@ -2487,9 +2193,6 @@ function SlashCmdList.CELLRC()
     end
 end
 
----------------------------------------------------------------------
--- spec data
----------------------------------------------------------------------
 if Cell.isMists then
 
 end

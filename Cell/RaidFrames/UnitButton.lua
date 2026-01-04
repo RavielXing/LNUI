@@ -1629,30 +1629,6 @@ cleu:SetScript("OnEvent", function()
     if (subEvent == "SPELL_AURA_REMOVED" or subEvent == "SPELL_AURA_REFRESH") and SelfBarriers[spellId] and F.IsFriend(sourceFlags) then
         F.HandleUnitButton("guid", sourceGUID, UpdateMassBarrier, "SPELL_AURA_REMOVED")
     end
-
-    -- CLEU auras
-    -- if I.CheckCleuAura(spellId) and F.IsFriend(destFlags) then
-    --     local b1, b2 = F.GetUnitButtonByGUID(sourceGUID)
-    --     if subEvent == "SPELL_AURA_APPLIED" then
-    --         if b1 and b1.states.unit then
-    --             cleuUnits[b1.states.unit] = {GetTime(), unpack(I.CheckCleuAura(spellId))}
-    --             UnitButton_UpdateDebuffs(b1)
-    --         end
-    --         if b2 and b2.states.unit then
-    --             cleuUnits[b2.states.unit] = {GetTime(), unpack(I.CheckCleuAura(spellId))}
-    --             UnitButton_UpdateDebuffs(b2)
-    --         end
-    --     elseif subEvent == "SPELL_AURA_REMOVED" then
-    --         if b1 and b1.states.unit then
-    --             cleuUnits[b1.states.unit] = nil
-    --             UnitButton_UpdateDebuffs(b1)
-    --         end
-    --         if b2 and b2.states.unit then
-    --             cleuUnits[b2.states.unit] = nil
-    --             UnitButton_UpdateDebuffs(b2)
-    --         end
-    --     end
-    -- end
 end)
 
 -------------------------------------------------
@@ -2711,15 +2687,6 @@ local function UnitButton_RegisterEvents(self)
         self:RegisterEvent("READY_CHECK_CONFIRM")
     end
 
-    -- self:RegisterEvent("UNIT_PHASE") -- warmode, traditional sources of phasing such as progress through quest chains
-    -- self:RegisterEvent("PARTY_MEMBER_DISABLE")
-    -- self:RegisterEvent("PARTY_MEMBER_ENABLE")
-    -- self:RegisterEvent("INCOMING_RESURRECT_CHANGED")
-
-    -- self:RegisterEvent("VOICE_CHAT_CHANNEL_ACTIVATED")
-    -- self:RegisterEvent("VOICE_CHAT_CHANNEL_DEACTIVATED")
-
-    -- self:RegisterEvent("UNIT_PET")
     self:RegisterEvent("UNIT_PORTRAIT_UPDATE") -- pet summoned far away
 
     --! OnShow时立即执行，但UpdateIndicators可能并未执行完毕，导致在ResetCustomIndicators过程中指示器发生变化，进而报错
@@ -2936,25 +2903,6 @@ local function UnitButton_OnShow(self)
     self._powerUpdateRequired = 1
     UnitButton_RegisterEvents(self)
 
-    --[[
-    if self.states.unit then
-        -- NOTE: update Cell.vars.guids
-        local guid = UnitGUID(self.states.unit)
-        if guid then
-            Cell.vars.guids[guid] = self.states.unit
-        end
-        --! NOTE: can't get valid name immediately after an unseen player joining into group
-        self.__timer = C_Timer.NewTicker(0.5, function()
-            local name = GetUnitName(self.states.unit, true)
-            if name and name ~= _G.UNKNOWN then
-                Cell.vars.names[name] = self.states.unit
-                self.__timer:Cancel()
-                self.__timer = nil
-            end
-        end)
-        -- print("show", self.states.unit, guid, name)
-    end
-    ]]
 end
 
 local function UnitButton_OnHide(self)
@@ -3134,11 +3082,6 @@ local function IncomingHeal_SetValue_Horizontal(self, incomingPercent, healthPer
     local barWidth = self:GetParent():GetWidth()
     local incomingHealWidth = incomingPercent * barWidth
     local lostHealthWidth = barWidth * (1 - healthPercent)
-
-    -- print(incomingPercent, barWidth, incomingHealWidth, lostHealthWidth)
-    -- FIXME: if incomingPercent is a very tiny number, like 0.005
-    -- P.Scale(incomingHealWidth) ==> 0
-    --! if width is set to 0, then the ACTUAL width may be 256!!!
 
     if lostHealthWidth == 0 then
         self:Hide()
@@ -3702,27 +3645,8 @@ B.UpdateHealthMax = UnitButton_UpdateHealthMax
 B.UpdateAuras = UnitButton_UpdateAuras
 B.UpdateName = UnitButton_UpdateName
 
--------------------------------------------------
--- unit button init
--------------------------------------------------
--- local startTimeCache, statusCache = {}, {}
 local startTimeCache = {}
 
--- Layers ---------------------------------------
--- OVERLAY
--- ARTWORK
---  -2 overAbsorbGlow
---  -3 absorbsBar
---  -4 overShieldGlow, overShieldGlowR
---  -5 shieldBar, shieldBarR
---	-6 incomingHeal, damageFlashTex
---	-7 healthBar, healthBarLoss
--- BORDER
---  0 gapTexture
--- BACKGROUND
--------------------------------------------------
-
--- NOTE: prevent a nil method error
 local DumbFunc = function() end
 
 function CellUnitButton_OnLoad(button)
@@ -3742,50 +3666,20 @@ function CellUnitButton_OnLoad(button)
         return button.__unitGuid
     end
 
-    -- background
-    -- local background = button:CreateTexture(name.."Background", "BORDER")
-    -- button.widgets.background = background
-    -- background:SetAllPoints(button)
-    -- background:SetTexture(Cell.vars.whiteTexture)
-    -- background:SetVertexColor(0, 0, 0, 1)
-
-    -- NOTE: SecureUnitButton has no OnActionButtonPressAndHoldRelease
-    -- button:SetAttribute("pressAndHoldAction", true)
-    -- button:SetAttribute("typerelease", "macro")
-
-    -- backdrop
-    -- button:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(CELL_BORDER_SIZE)})
-    -- button:SetBackdropColor(0, 0, 0, 1)
-    -- button:SetBackdropBorderColor(unpack(CELL_BORDER_COLOR))
-
-    -- healthbar
     local healthBar = CreateFrame("StatusBar", name.."HealthBar", button)
     button.widgets.healthBar = healthBar
-    -- P.Point(healthBar, "TOPLEFT", button, "TOPLEFT", 1, -1)
-    -- P.Point(healthBar, "BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 4)
     healthBar:SetStatusBarTexture(Cell.vars.texture)
     healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     healthBar:SetFrameLevel(button:GetFrameLevel()+1)
     healthBar.SetBarValue = healthBar.SetValue
 
-    -- healthBar:SetScript("OnValueChanged", function(self, value)
-    --     if value == 0 then
-    --         healthBar:SetValue(0.1)
-    --     end
-    -- end)
-
-    -- hp loss
     local healthBarLoss = button:CreateTexture(name.."HealthBarLoss", "ARTWORK", nil , -7)
     button.widgets.healthBarLoss = healthBarLoss
-    -- P.Point(healthBarLoss, "TOPRIGHT", healthBar)
-    -- P.Point(healthBarLoss, "BOTTOMLEFT", healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
     healthBarLoss:SetTexture(Cell.vars.texture)
 
     -- powerbar
     local powerBar = CreateFrame("StatusBar", name.."PowerBar", button)
     button.widgets.powerBar = powerBar
-    -- P.Point(powerBar, "TOPLEFT", healthBar, "BOTTOMLEFT", 0, -1)
-    -- P.Point(powerBar, "BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 1)
     powerBar:SetStatusBarTexture(Cell.vars.texture)
     powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     powerBar:SetFrameLevel(button:GetFrameLevel()+2)
@@ -3793,16 +3687,11 @@ function CellUnitButton_OnLoad(button)
 
     local gapTexture = button:CreateTexture(nil, "BORDER")
     button.widgets.gapTexture = gapTexture
-    -- P.Point(gapTexture, "BOTTOMLEFT", powerBar, "TOPLEFT")
-    -- P.Point(gapTexture, "BOTTOMRIGHT", powerBar, "TOPRIGHT")
-    -- P.Height(gapTexture, 1)
     gapTexture:SetColorTexture(unpack(CELL_BORDER_COLOR))
 
     -- power loss
     local powerBarLoss = button:CreateTexture(name.."PowerBarLoss", "ARTWORK", nil , -7)
     button.widgets.powerBarLoss = powerBarLoss
-    -- P.Point(powerBarLoss, "TOPRIGHT", powerBar)
-    -- P.Point(powerBarLoss, "BOTTOMLEFT", powerBar:GetStatusBarTexture(), "BOTTOMRIGHT")
     powerBarLoss:SetTexture(Cell.vars.texture)
 
     -- incoming heal
@@ -3938,9 +3827,6 @@ function CellUnitButton_OnLoad(button)
     button.widgets.targetHighlight = targetHighlight
     targetHighlight:SetIgnoreParentAlpha(true)
     targetHighlight:SetFrameLevel(button:GetFrameLevel()+3)
-    -- targetHighlight:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-    -- P.Point(targetHighlight, "TOPLEFT", button, "TOPLEFT", -1, 1)
-    -- P.Point(targetHighlight, "BOTTOMRIGHT", button, "BOTTOMRIGHT", 1, -1)
     targetHighlight:Hide()
 
     -- mouseover highlight
@@ -3948,20 +3834,8 @@ function CellUnitButton_OnLoad(button)
     button.widgets.mouseoverHighlight = mouseoverHighlight
     mouseoverHighlight:SetIgnoreParentAlpha(true)
     mouseoverHighlight:SetFrameLevel(button:GetFrameLevel()+4)
-    -- mouseoverHighlight:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-    -- P.Point(mouseoverHighlight, "TOPLEFT", button, "TOPLEFT", -1, 1)
-    -- P.Point(mouseoverHighlight, "BOTTOMRIGHT", button, "BOTTOMRIGHT", 1, -1)
     mouseoverHighlight:Hide()
 
-    -- readyCheck highlight
-    -- local readyCheckHighlight = button:CreateTexture(name.."ReadyCheckHighlight", "BACKGROUND")
-    -- button.widgets.readyCheckHighlight = readyCheckHighlight
-    -- readyCheckHighlight:SetPoint("TOPLEFT", -1, 1)
-    -- readyCheckHighlight:SetPoint("BOTTOMRIGHT", 1, -1)
-    -- readyCheckHighlight:SetTexture(Cell.vars.whiteTexture)
-    -- readyCheckHighlight:Hide()
-
-    -- aggro bar
     local aggroBar = Cell.CreateStatusBar(name.."AggroBar", indicatorFrame, 20, 4, 100, true)
     button.indicators.aggroBar = aggroBar
     aggroBar:Hide()
@@ -3983,10 +3857,6 @@ function CellUnitButton_OnLoad(button)
     I.CreateShieldBar(button)
     I.CreateAoEHealing(button)
     I.CreateTankActiveMitigation(button)
-    -- I.CreateDefensiveCooldowns(button)
-    -- I.CreateExternalCooldowns(button)
-    -- I.CreateAllCooldowns(button)
-    -- I.CreateDebuffs(button)
     I.CreateDispels(button)
     I.CreateRaidDebuffs(button)
     I.CreatePrivateAuras(button)

@@ -3,12 +3,12 @@ local L = LibStub(addon.Libs.AceLocale):NewLocale(addonName, "zhCN");
 if not L then return end
 addon.L = L;
 
-addon.Plugins:LoadLocalization(L);
+KrowiEVU.PluginsApi:LoadPluginLocalization(L);
 
 -- [[ https://legacy.curseforge.com/wow/addons/krowi-extended-vendor-ui/localization ]] --
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2025-12-23 18-21-28 ]] --
+-- [[ Exported at 2025-12-30 18-32-36 ]] --
 L["Are you sure you want to hide the options button?"] = "是否确定隐藏按钮？再次显示按钮请到 {gameMenu} > {addOns} > 商人 > {general} > {options}"
 L["Author"] = "作者"
 L["Build"] = "版本"
@@ -47,10 +47,14 @@ L["Show options button Desc"] = "显示/隐藏商人界面的设置按钮"
 L["Toys"] = "玩具"
 L["Unchecked"] = "停用"
 L["Wago"] = true
-L["RememberFilter"] = "记住过滤器"
-L["Housing Quantity"] = "家宅数"
+L["Ensembles"] = "套装"
+L["Arsenals"] = "武器"
 L["Recipes"] = "食谱"
 L["Illusions"] = "幻化"
 L["Housing"] = "家宅"
-L["Ensembles"] = "套装"
-L["Arsenals"] = "武器"
+L["RememberSearch"] = "记忆搜索"
+L["RememberSearchBetweenVendors"] = "在商人之间搜索记录"
+L["Housing Quantity"] = "家宅数"
+L["RememberFilter"] = "记住过滤器"
+L["Token Banner"] = "代币条"
+L["Set custom"] = "设置自定义"

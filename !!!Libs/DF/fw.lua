@@ -486,40 +486,6 @@ function DF.GetSpecializationRole(...)
 	return nil
 end
 
---[=[ dump of C_EncounterJournal
-	["GetEncountersOnMap"] = function,
-	["SetPreviewMythicPlusLevel"] = function,
-	["GetLootInfoByIndex"] = function,
-	["GetSlotFilter"] = function,
-	["IsEncounterComplete"] = function,
-	["SetTab"] = function,
-	["ResetSlotFilter"] = function,
-	["OnOpen"] = function,
-	["InstanceHasLoot"] = function,
-	["GetSectionIconFlags"] = function,
-	["SetPreviewPvpTier"] = function,
-	["GetEncounterJournalLink"] = function,
-	["GetInstanceForGameMap"] = function,
-	["GetSectionInfo"] = function,
-	["GetLootInfo"] = function,
-	["GetDungeonEntrancesForMap"] = function,
-	["OnClose"] = function,
-	["SetSlotFilter"] = function,
---]=]
-
---build dummy encounter journal functions if they doesn't exists
---this is done for compatibility with classic and if in the future EJ_ functions are moved to C_
----@class EncounterJournal : table
----@field EJ_GetInstanceForMap fun(mapId: number)
----@field EJ_GetInstanceInfo fun(journalInstanceID: number)
----@field EJ_SelectInstance fun(journalInstanceID: number)
----@field EJ_GetEncounterInfoByIndex fun(index: number, journalInstanceID: number?)
----@field EJ_GetEncounterInfo fun(journalEncounterID: number)
----@field EJ_SelectEncounter fun(journalEncounterID: number)
----@field EJ_GetSectionInfo fun(sectionID: number)
----@field EJ_GetCreatureInfo fun(index: number, journalEncounterID: number?)
----@field EJ_SetDifficulty fun(difficultyID: number)
----@field EJ_GetNumLoot fun(): number
 DF.EncounterJournal = {
 	EJ_GetInstanceForMap = EJ_GetInstanceForMap or function() return nil end,
 	EJ_GetInstanceInfo = EJ_GetInstanceInfo or function() return nil end,
@@ -697,10 +663,6 @@ end
 
 DF.table = {}
 
----find a value inside a table and return the index
----@param t table
----@param value any
----@return integer|nil
 function DF.table.find(t, value)
 	for i = 1, #t do
 		if (t[i] == value) then
@@ -709,10 +671,6 @@ function DF.table.find(t, value)
 	end
 end
 
----find a value inside a sub table
----@param index number
----@param value any
----@return integer|nil
 function DF.table.findsubtable(t, index, value)
 	for i = 1, #t do
 		if (type(t[i]) == "table") then
@@ -723,11 +681,6 @@ function DF.table.findsubtable(t, index, value)
 	end
 end
 
----Loop through parent of the passed object, making a string with parentKeys separated by a dot.
----The loop continues until a parentKey is not found or if the frame has no parent (reach UIParent).
----@param self table
----@param object any
----@return string
 function DF:GetParentKeyPath(object)
 	local parentKey = object:GetParentKey()
 	if (not parentKey) then
@@ -752,11 +705,6 @@ function DF:GetParentKeyPath(object)
 	return path
 end
 
----Loop through the parent of the passed object, creating a string with parent names and parent keys separated by dots, if the object has no name.
----The loop continues until a parentName is not found or if the frame has no parent (reach UIParent).
----@param self table
----@param object any
----@return string
 function DF:GetParentNamePath(object)
 	local parent = object
 	local path = ""
@@ -793,11 +741,6 @@ function DF:GetParentNamePath(object)
 	return result
 end
 
----get a value from a table using a path, e.g. getfrompath(tbl, "a.b.c") is the same as tbl.a.b.c
----@param t table
----@param path string
----@param subOffset number?
----@return any
 function DF.table.getfrompath(t, path, subOffset)
 	if (path:match("%.") or path:match("%[")) then
 		local value
@@ -826,11 +769,6 @@ function DF.table.getfrompath(t, path, subOffset)
 	end
 end
 
----set the value of a table using a path, e.g. setfrompath(tbl, "a.b.c", 10) is the same as tbl.a.b.c = 10
----@param t table
----@param path string
----@param value any
----@return boolean?
 function DF.table.setfrompath(t, path, value)
 	if (path:match("%.") or path:match("%[")) then
 		local lastTable
@@ -1163,11 +1101,6 @@ DF.string = {}
 
 DF.strings = {}
 
----@class df_strings
----@field Acronym fun(phrase:string):string return the first upper case letter of each word of a string
----@field GetSortValueFromString fun(value:string):number return a number based on the first two letters of the string, useful to sort strings
----@field FormatDateByLocale fun(timestamp:number, ignoreYear:boolean?):string given a timestamp return a formatted date string
-
 function DF.string.Acronym(phrase)
 	local acronym = phrase:gsub("%-", ""):gsub("(%a)[^%s]*%s*", function(word)
 		--only use the first letter if it's uppercase
@@ -1209,11 +1142,6 @@ function DF.string.FormatDateByLocale(timestamp, ignoreYear)
 	end
 end
 
----receive an array and output a string with the values separated by commas
----if bDoCompression is true, the string will be compressed using LibDeflate
----@param t table
----@param bDoCompression boolean|nil
----@return string
 function DF.strings.tabletostring(t, bDoCompression)
 	local newString = ""
 	for i = 1, #t do
@@ -1275,9 +1203,7 @@ function DF:GetAsianNumberSymbols()
 end
 
 if (symbol_1K) then
-	---if symbol_1K is valid, the game has an Asian localization, 'DF.FormatNumber' will use Asian symbols to format numbers
-	---@param number number
-	---@return string
+
 	function DF.FormatNumber(number)
 		if (number > 99999999) then
 			return format("%.2f", number/100000000) .. symbol_1B
@@ -1310,10 +1236,6 @@ else
 	end
 end
 
----format a number with commas
----@param self table
----@param value number
----@return string
 function DF:CommaValue(value)
 	if (not value) then
 		return "0"
@@ -1329,10 +1251,6 @@ function DF:CommaValue(value)
 	return left .. (num:reverse():gsub('(%d%d%d)','%1,'):reverse()) .. right
 end
 
----call the function 'callback' for each group member passing the unitID and the extra arguments
----@param self table
----@param callback function
----@vararg any
 function DF:GroupIterator(callback, ...)
 	if (IsInRaid()) then
 		for i = 1, GetNumGroupMembers() do
@@ -1350,28 +1268,16 @@ function DF:GroupIterator(callback, ...)
 	end
 end
 
----receives an object and a percent amount, then calculate the return value by multiplying the min value of the object width or height by the percent received
----@param uiObject uiobject
----@param percent number
----@return number
 function DF:GetSizeFromPercent(uiObject, percent)
 	local width, height = uiObject:GetSize()
 	local minValue = math.min(width, height)
 	return minValue * percent
 end
 
----get an integer an format it as string with the time format 16:45
----@param self table
----@param value number
----@return string
 function DF:IntegerToTimer(value) --~formattime
 	return "" .. math.floor(value/60) .. ":" .. string.format("%02.f", value%60)
 end
 
---this function transform a number into a string showing the time format for cooldowns
----@param self table
----@param value number
----@return string
 function DF:IntegerToCooldownTime(value) --~formattime
 	if (value >= 3600) then
 		return floor(value/3600) .. "h"
@@ -1381,26 +1287,14 @@ function DF:IntegerToCooldownTime(value) --~formattime
 	return floor(value) .. "s"
 end
 
----remove the realm name from a name
----@param self table
----@param name string
----@return string, number
 function DF:RemoveRealmName(name)
 	return name:gsub(("%-.*"), "")
 end
 
----remove the owner name of the pet or guardian
----@param self table
----@param name string
----@return string, number
 function DF:RemoveOwnerName(name)
 	return name:gsub((" <.*"), "")
 end
 
----remove realm and owner names also remove brackets from spell actors
----@param self table
----@param name string
----@return string
 function DF:CleanUpName(name)
 	name =  DF:RemoveRealmName(name)
 	name = DF:RemoveOwnerName(name)
@@ -1410,27 +1304,15 @@ function DF:CleanUpName(name)
 	return name
 end
 
----remove the realm name from a name
----@param self table
----@param name string
----@return string, number
 function DF:RemoveRealName(name)
 	return name:gsub(("%-.*"), "")
 end
 
----get the UIObject of type 'FontString' named fontString and set the font size to the maximum value of the arguments
----@param self table
----@param fontString fontstring
----@vararg number
 function DF:SetFontSize(fontString, ...)
 	local font, _, flags = fontString:GetFont()
 	fontString:SetFont(font, math.max(...), flags)
 end
 
----get the UIObject of type 'FontString' named fontString and set the font to the argument fontface
----@param self table
----@param fontString fontstring
----@param fontface string
 function DF:SetFontFace(fontString, fontface)
 	if (fontface == "DEFAULT") then
 		DF:SetFontDefault(fontString)
@@ -1460,35 +1342,16 @@ function DF:GetTextWidth(text, size)
 	return dummyFontString:GetStringWidth()
 end
 
----get the UIObject of type 'FontString' and set the default game font into it
----@param self table
----@param fontString fontstring
 function DF:SetFontDefault(fontString)
 	local _, size, flags = fontString:GetFont()
 	return fontString:SetFont(defaultFontFile, size, flags)
 end
 
----get the FontString passed and set the font color
----@param self table
----@param fontString fontstring
----@param r any
----@param g number?
----@param b number?
----@param a number?
 function DF:SetFontColor(fontString, r, g, b, a)
 	r, g, b, a = DF:ParseColors(r, g, b, a)
 	fontString:SetTextColor(r, g, b, a)
 end
 
----get the FontString passed and set the font shadow color and offset
----@param self table
----@param fontString fontstring
----@param r any
----@param g number?
----@param b number?
----@param a number?
----@param x number?
----@param y number?
 function DF:SetFontShadow(fontString, r, g, b, a, x, y)
 	r, g, b, a = DF:ParseColors(r, g, b, a)
 	fontString:SetShadowColor(r, g, b, a)
@@ -1500,10 +1363,6 @@ function DF:SetFontShadow(fontString, r, g, b, a, x, y)
 	fontString:SetShadowOffset(x, y)
 end
 
----get the FontString object passed and set the rotation of the text shown
----@param self table
----@param fontString fontstring
----@param degrees number
 function DF:SetFontRotation(fontString, degrees) --deprecated, use fontString:SetRotation(degrees) | retail use fontString:SetRotation(math.rad(degrees))
 	if (type(degrees) == "number") then
 		if (not fontString.__rotationAnimation) then
@@ -1518,11 +1377,6 @@ function DF:SetFontRotation(fontString, degrees) --deprecated, use fontString:Se
 	end
 end
 
----receives a string and a color and return the string wrapped with the color using |c and |r scape codes
----@param self table
----@param text string
----@param color any
----@return string
 function DF:AddColorToText(text, color) --wrap text with a color
 	local r, g, b = DF:ParseColors(color)
 	if (not r) then
@@ -1549,11 +1403,6 @@ function DF:GetClassColorByClassId(classId)
 	return 1, 1, 1
 end
 
----receives a string 'text' and a class name and return the string wrapped with the class color using |c and |r scape codes
----@param self table
----@param text string
----@param className class
----@return string
 function DF:AddClassColorToText(text, className)
 	if (type(className) == "number") then
 		className = DF.ClassIndexToFileName[className]
@@ -1576,9 +1425,6 @@ function DF:AddClassColorToText(text, className)
 	return text
 end
 
----returns the class icon texture coordinates and texture file path
----@param class string|number
----@return number, number, number, number, string
 function DF:GetClassTCoordsAndTexture(class)
 	if (type(class) == "number") then
 		class = DF.ClassIndexToFileName[class]
@@ -1587,10 +1433,6 @@ function DF:GetClassTCoordsAndTexture(class)
 	return l, r, t, b, [[Interface\WORLDSTATEFRAME\Icons-Classes]]
 end
 
----create a string with the spell icon and the spell name using |T|t scape codes to add the icon inside the string
----@param self table
----@param spellId any
----@return string
 function DF:MakeStringFromSpellId(spellId)
 	local spellName, _, spellIcon = GetSpellInfo(spellId)
 	if (spellName) then
@@ -1599,13 +1441,6 @@ function DF:MakeStringFromSpellId(spellId)
 	return ""
 end
 
----wrap 'text' with the class icon of 'playerName' using |T|t scape codes
----@param text string
----@param playerName string
----@param englishClassName string this is the english class name, not the localized one, english class name is upper case
----@param useSpec boolean|nil
----@param iconSize number|nil
----@return string
 function DF:AddClassIconToText(text, playerName, englishClassName, useSpec, iconSize)
 	local size = iconSize or 16
 
@@ -1676,17 +1511,6 @@ function DF:AddSpecIconToString(text, specId, size)
 	end
 end
 
----create a table with information about a texture (deprecated, use: DetailsFramework:CreateAtlas())
----@param texture any
----@param textureWidth any
----@param textureHeight any
----@param imageWidth any
----@param imageHeight any
----@param left any
----@param right any
----@param top any
----@param bottom any
----@return table
 function DF:CreateTextureInfo(texture, textureWidth, textureHeight, left, right, top, bottom, imageWidth, imageHeight)
 	local textureInfo = {
 		texture = texture,
@@ -1701,12 +1525,6 @@ function DF:CreateTextureInfo(texture, textureWidth, textureHeight, left, right,
 	return textureInfo
 end
 
----add a texture to the start or end of a string
----@param text string
----@param textureInfo table
----@param bAddSpace any
----@param bAddAfterText any
----@return string
 function DF:AddTextureToText(text, textureInfo, bAddSpace, bAddAfterText)
 	local texture = textureInfo.texture
 	local textureWidth = textureInfo.width
@@ -1728,17 +1546,11 @@ function DF:AddTextureToText(text, textureInfo, bAddSpace, bAddAfterText)
 	end
 end
 
----return the size of a fontstring
----@param fontString table
----@return number
 function DF:GetFontSize(fontString)
 	local _, size = fontString:GetFont()
 	return size
 end
 
----return the font of a fontstring
----@param fontString table
----@return string
 function DF:GetFontFace(fontString)
 	local fontface = fontString:GetFont()
 	return fontface
@@ -1762,9 +1574,6 @@ DF.FontOutlineFlags = {
 	{"THICKOUTLINEMONOCHROME", "Thick Outline & Monochrome"},
 }
 
----set the outline of a fontstring, outline is a black border around the text, can be "NONE", "MONOCHROME", "OUTLINE" or "THICKOUTLINE"
----@param fontString table
----@param outline outline
 function DF:SetFontOutline(fontString, outline)
     local font, fontSize = fontString:GetFont()
     if (outline) then
@@ -1794,9 +1603,6 @@ function DF:SetFontOutline(fontString, outline)
     fontString:SetFont(font, fontSize, outline)
 end
 
----remove spaces from the start and end of the string
----@param string string
----@return string
 function DF:Trim(string)
 	return DF:trim(string)
 end
@@ -1805,9 +1611,6 @@ function DF:trim(string)
 	return from > #string and "" or string:match(".*%S", from)
 end
 
----truncate removing at a maximum of 10 character from the string
----@param fontString table
----@param maxWidth number
 function DF:TruncateTextSafe(fontString, maxWidth)
 	local text = fontString:GetText()
 	local numIterations = 10
@@ -1829,9 +1632,6 @@ function DF:TruncateTextSafe(fontString, maxWidth)
 	fontString:SetText(text)
 end
 
----truncate removing characters from the string until the maxWidth is reach
----@param fontString table
----@param maxWidth number
 function DF:TruncateText(fontString, maxWidth)
 	local text = fontString:GetText()
 
@@ -1847,9 +1647,6 @@ function DF:TruncateText(fontString, maxWidth)
 	fontString:SetText(text)
 end
 
----truncate removing text through a binary search with a max of 10 iterations
----@param fontString table
----@param maxWidth number
 function DF:TruncateTextSafeBinarySearch(fontString, maxWidth)
 	local text = fontString:GetText()
 	if text == nil or text == '' then return end
@@ -1879,9 +1676,6 @@ function DF:TruncateTextSafeBinarySearch(fontString, maxWidth)
 	fontString:SetText(DF:CleanTruncateUTF8String(text))
 end
 
----truncate removing characters from the string until the maxWidth is reach
----@param fontString table
----@param maxWidth number
 function DF:TruncateTextBinarySearch(fontString, maxWidth)
 	local text = fontString:GetText()
 	if text == nil or text == '' then return end
@@ -1930,10 +1724,6 @@ function DF:CleanTruncateUTF8String(text)
 	return text
 end
 
----truncate the amount of numbers used to show the fraction part of a number
----@param number number
----@param fractionDigits number
----@return number
 function DF:TruncateNumber(number, fractionDigits)
 	fractionDigits = fractionDigits or 2
 	local truncatedNumber = number
@@ -1987,9 +1777,6 @@ function DF.SortOrder3R(t1, t2)
 	return t1[3] < t2[3]
 end
 
----return a list of spells from the player spellbook
----@return table<string, boolean> spellNamesInSpellBook
----@return spellid[] spellIdsInSpellBook
 function DF:GetSpellBookSpells()
     local spellNamesInSpellBook = {}
 	local spellIdsInSpellBook = {}
@@ -2267,10 +2054,6 @@ local startFlash_Method = function(self, fadeInTime, fadeOutTime, flashDuration,
 	flashAnimation:Play()
 end
 
----create a flash animation for a frame
----@param frame table
----@param onFinishFunc function?
----@param onLoopFunc function?
 function DF:CreateFlashAnimation(frame, onFinishFunc, onLoopFunc)
 	local flashAnimation = frame:CreateAnimationGroup()
 
@@ -2362,12 +2145,6 @@ function DF:CheckPoints(point1, point2, point3, point4, point5, object)
 
 	return point1 or "topleft", point2, point3 or "topleft", point4 or 0, point5 or 0
 end
-
----@class df_anchor : table
----@field side number 1-8: topleft to top (clockwise); 9: center; 10-13: inside left right top bottom; 14-17: inside topleft, bottomleft bottomright topright
----@field x number
----@field y number
-
 
 DF.AnchorPoints = {
 	"Top Left",
@@ -2582,25 +2359,11 @@ local anchoringFunctions = {
 	end,
 }
 
----set the anchor point using a df_anchor table
----@param widget uiobject
----@param anchorTable df_anchor
----@param anchorTo uiobject?
 function DF:SetAnchor(widget, anchorTable, anchorTo)
 	anchorTo = anchorTo or widget:GetParent()
 	anchoringFunctions[anchorTable.side](widget, anchorTo, anchorTable.x, anchorTable.y)
 end
 
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---colors
-
-	---add a new color name, the color can be query using DetailsFramework:ParseColors(colorName)
-	---@param colorName string
-	---@param red number
-	---@param green number
-	---@param blue number
-	---@param alpha number?
-	---@return table
 	function DF:NewColor(colorName, red, green, blue, alpha)
 		assert(type(colorName) == "string", "DetailsFramework:NewColor(): colorName must be a string.")
 
@@ -2628,26 +2391,6 @@ end
 		IsColorTable = true,
 	}
 
-	---* takes in a color in one format and converts it to another specified format.
-	---* here are the parameters it accepts:
-	---* newFormat (string): The format to convert the color to. It can be one of the following: "commastring", "tablestring", "table", "tablemembers", "numbers", "hex".
-	---* r (number|string): The red component of the color or a string representing the color.
-	---* g (number|nil): The green component of the color. This is optional if r is a string.
-	---* b (number|nil): The blue component of the color. This is optional if r is a string.
-	---* a (number|nil): The alpha component of the color. This is optional and defaults to 1 if not provided.
-	---* decimalsAmount (number|nil): The number of decimal places to round the color components to. This is optional and defaults to 4 if not provided.
-	---* The function returns the color in the new format. The return type depends on the newFormat parameter. It can be a string, a table, or four separate number values (for the "numbers" format).
-	---* For the "hex" format, it returns a string representing the color in hexadecimal format.
-	---@param newFormat string
-	---@param r number|string
-	---@param g number|nil
-	---@param b number|nil
-	---@param a number|nil
-	---@param decimalsAmount number|nil
-	---@return string|table|number|nil
-	---@return number|nil
-	---@return number|nil
-	---@return number|nil
 	function DF:FormatColor(newFormat, r, g, b, a, decimalsAmount)
 		a = a or 1
 		r, g, b, a = DF:ParseColors(r, g, b, a)
@@ -2689,29 +2432,15 @@ end
 		return t
 	end
 
-	---return true if DF.alias_text_colors has the colorName as a key
-	---DF.alias_text_colors is a table where key is a color name and value is an indexed table with the r g b values
-	---@param colorName any
-	---@return unknown
 	function DF:IsHtmlColor(colorName)
 		return DF.alias_text_colors[colorName]
 	end
 
-	---return the brightness of a color from zero to one
-	---@param r number
-	---@param g number
-	---@param b number
-	---@return number
 	function DF:GetColorBrightness(r, g, b)
 		r, g, b = DF:ParseColors(r, g, b)
 		return 0.2134 * r + 0.7152 * g + 0.0721 * b
 	end
 
-	---return the hue of a color from red to blue to green to  yellow and back to red
-	---@param r number
-	---@param g number
-	---@param b number
-	---@return number
 	function DF:GetColorHue(r, g, b)
 		r, g, b = DF:ParseColors(r, g, b)
 
@@ -2731,16 +2460,6 @@ end
 		end
 	end
 
-	---get the values passed and return r g b a color values
-	---the function accept color name, tables with r g b a members, indexed tables with r g b a values, numbers, html hex color
-	---@param red any
-	---@param green any
-	---@param blue any
-	---@param alpha any
-	---@return number
-	---@return number
-	---@return number
-	---@return number
 	function DF:ParseColors(red, green, blue, alpha)
 		local firstParameter = red
 
@@ -2963,7 +2682,6 @@ local alphbets = {
 --fonts
 DF.font_templates = DF.font_templates or {}
 
---detect which language is the client and select the font accordingly
 local clientLanguage = GetLocale()
 if (clientLanguage == "enGB") then
 	clientLanguage = "enUS"
@@ -2971,8 +2689,6 @@ end
 
 DF.ClientLanguage = clientLanguage
 
----returns which region the language the client is running, return "western", "russia" or "asia"
----@return string
 function DF:GetClientRegion()
 	if (clientLanguage == "zhCN" or clientLanguage == "koKR" or clientLanguage == "zhTW") then
 		return "asia"
@@ -2985,10 +2701,6 @@ end
 
 DF.registeredFontPaths = DF.registeredFontPaths or {}
 
--- ~language ~locale ~fontpath
----get a font path to be used for a specific language
----@param languageId string enUS, deDE, esES, esMX, frFR, itIT, ptBR, ruRU, zhCN, zhTW, koKR
----@return string
 function DF:GetBestFontPathForLanguage(languageId)
 	local fontPath = DF.registeredFontPaths[languageId]
 	if (fontPath) then
@@ -3016,21 +2728,10 @@ function DF:GetBestFontPathForLanguage(languageId)
 	return [[Fonts\FRIZQT__.TTF]]
 end
 
----return true if the language paren is latin: enUS, deDE, esES, esMX, frFR, itIT, ptBR
----@param languageId string
----@return boolean
 function DF:IsLatinLanguage(languageId)
 	return latinLanguageIdsMap[languageId]
 end
 
----return a font name to use for the client language
----@param self table
----@param languageId string?
----@param western string?
----@param cyrillic string?
----@param china string?
----@param korean string?
----@param taiwan string?
 function DF:GetBestFontForLanguage(languageId, western, cyrillic, china, korean, taiwan)
 	if (not languageId) then
 		languageId = DF.ClientLanguage
@@ -3079,10 +2780,6 @@ end
 DF.TemplateOnEnter = templateOnEnter
 DF.TemplateOnLeave = templateOnLeave
 
----set a details framework template into a regular frame
----@param self table
----@param frame uiobject
----@param template string
 function detailsFramework:SetTemplate(frame, template)
 	template = detailsFramework:ParseTemplate("button", template)
 
@@ -3344,12 +3041,6 @@ DF.slider_templates = DF.slider_templates or {}
 DF.slider_templates["OPTIONS_SLIDER_TEMPLATE"] = {
 	backdrop = {edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 1, bgFile = [[Interface\Tooltips\UI-Tooltip-Background]], tileSize = 64, tile = true},
 
-	--original color wow10:
-	--backdropcolor = {1, 1, 1, .5},
-	--backdropbordercolor = {0, 0, 0, 1},
-	--onentercolor = {1, 1, 1, .5},
-	--onenterbordercolor = {1, 1, 1, 1},
-
 	backdropcolor = {0.2, 0.2, 0.2, .7},
 	onentercolor = {0.3, 0.3, 0.3, .7},
 	backdropbordercolor = {0, 0, 0, .4}, --0.7 original alpha wow10
@@ -3391,13 +3082,6 @@ DF.slider_templates["MODERN_SLIDER_TEMPLATE"] = {
 
 local templateTables = {DF.dropdown_templates, DF.button_templates, DF.switch_templates, DF.slider_templates, DF.font_templates}
 
----template categories: "font", "dropdown", "button", "switch", "slider"
----receives a template category and a template name or table
----if a template name has been passed, the function will iterate over all template tables to find a template with the name passed
----@param self table
----@param templateCategory templatecategory
----@param template string|table
----@return table
 function DF:ParseTemplate(templateCategory, template)
 	if (type(template) == "string") then
 		local objectType = templateCategory
@@ -3438,12 +3122,6 @@ function DF:ParseTemplate(templateCategory, template)
 	return template
 end
 
----register a new template to be used with SetTemplate calls
----@param templateCategory templatecategory
----@param templateName string
----@param template table
----@param parentName any
----@return table
 function DF:InstallTemplate(templateCategory, templateName, template, parentName)
 	local newTemplate = {}
 
@@ -3525,9 +3203,6 @@ end
 function DF:Error(errortext)
 	print("|cFFFF2222Details! Framework Error|r:", errortext, self.GetName and self:GetName(), self.WidgetType, debugstack (2, 3, 0))
 end
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---members
 
 DF.GlobalWidgetControlNames = {
 	textentry = "DF_TextEntryMetaFunctions",
@@ -3633,25 +3308,10 @@ function DF:OpenInterfaceProfile()
 	end
 end
 
------------------------------
----copy all members from #2 ... to #1 object
----@param object table
----@param ... any
----@return any
 function DF:Mixin(object, ...)
 	return Mixin(object, ...)
 end
 
------------------------------
---animations
-
----create an animation 'hub' which is an animationGroup but with some extra functions
---tags: create, animation, hub, group, animationgroup, createanimationhub
---prompt example: create an animation group for the object 'variable name' with the start animation function doing 'what to do' and the finish animation function doing 'what to do'
----@param parent uiobject
----@param onPlay function?
----@param onFinished function?
----@return animationgroup
 function DF:CreateAnimationHub(parent, onPlay, onFinished)
 	local newAnimation = parent:CreateAnimationGroup()
 	newAnimation:SetScript("OnPlay", onPlay)
@@ -3661,29 +3321,6 @@ function DF:CreateAnimationHub(parent, onPlay, onFinished)
 	return newAnimation
 end
 
----animation descriptions:
---tags: animation, create, alpha, scale, translation, rotation, path, vertexcolor, color, animation type, animation duration, animation order, animation object, return variable
---prompt example: create a new animation of type 'alpha' for the animation group 'variable name', with an order of 'number', a duration of 'number', from alpha 'number' to alpha 'number'
----* Create a new animation for an animation hub created with CreateAnimationHub().
----* Alpha: CreateAnimation(animGroup, "Alpha", order, duration, fromAlpha, toAlpha).
----* Scale: CreateAnimation(animGroup, "Scale", order, duration, fromScaleX, fromScaleY, toScaleX, toScaleY, originPoint, x, y).
----* Translation: CreateAnimation(animGroup, "Translation", order, duration, xOffset, yOffset).
----* Rotation: CreateAnimation(animGroup, "Rotation", order, duration, degrees, originPoint, x, y).
----* Path: CreateAnimation(animGroup, "Path", order, duration, xOffset, yOffset, curveType).
----* VertexColor: CreateAnimation(animGroup, "VertexColor", order, duration, r1, g1, b1, a1, r2, g2, b2, a2).
----@param animationGroup animationgroup the animation group created with CreateAnimationHub()
----@param animationType animationtype "Alpha", "Scale", "Translation", "Rotation", "Path", "VertexColor"
----@param order number the order of the animation, the lower the number, the earlier the animation will play
----@param duration number the duration of the animation in seconds
----@param arg1 any for Alpha: fromAlpha, for Scale: fromScaleX, for Translation: xOffset, for Rotation: degrees, for Path: xOffset, for VertexColor: r1
----@param arg2 any for Alpha: toAlpha, for Scale: fromScaleY, for Translation: yOffset, for Rotation: originPoint, for Path: yOffset, for VertexColor: g1
----@param arg3 any for Scale: toScaleX, for VertexColor: blue1, for Rotation: originXOffset, for Path: curveType, for VertexColor: b1
----@param arg4 any for Scale: toScaleY, for VertexColor: a1, for Rotation: originYOffset, for VertexColor: a1
----@param arg5 any for Scale: originPoint, for VertexColor: r2
----@param arg6 any for Scale: originXOffset, for VertexColor: g2
----@param arg7 any for Scale: originYOffset, for VertexColor: b2
----@param arg8 any for VertexColor: a2
----@return animation
 function DF:CreateAnimation(animationGroup, animationType, order, duration, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
 	---@type animation
 	local anim = animationGroup:CreateAnimation(animationType)
@@ -3745,13 +3382,6 @@ function DF:CreateAnimation(animationGroup, animationType, order, duration, arg1
 	return anim
 end
 
----receives an uiobject, when its parent get hover overed, starts the fade in animation
----start the fade out animation when the mouse leaves the parent
----@param UIObject uiobject
----@param fadeInTime number
----@param fadeOutTime number
----@param fadeInAlpha number
----@param fadeOutAlpha number
 function DF:CreateFadeAnimation(UIObject, fadeInTime, fadeOutTime, fadeInAlpha, fadeOutAlpha)
 	fadeInTime = fadeInTime or 0.1
 	fadeOutTime = fadeOutTime or 0.1
@@ -4019,40 +3649,6 @@ local frameshake_SetConfig = function(parent, shakeObject, duration, amplitude, 
 	shakeObject.OriginalDuration = shakeObject.Duration
 end
 
----@class df_frameshake : table
----@field Amplitude number
----@field Frequency number
----@field Duration number
----@field FadeInTime number
----@field FadeOutTime number
----@field ScaleX number
----@field ScaleY number
----@field AbsoluteSineX boolean
----@field AbsoluteSineY boolean
----@field IsPlaying boolean
----@field TimeLeft number
----@field OriginalScaleX number
----@field OriginalScaleY number
----@field OriginalFrequency number
----@field OriginalAmplitude number
----@field OriginalDuration number
----@field PlayFrameShake fun(parent:uiobject, shakeObject:df_frameshake, scaleDirection:number?, scaleAmplitude:number?, scaleFrequency:number?, scaleDuration:number?)
----@field StopFrameShake fun(parent:uiobject, shakeObject:df_frameshake)
----@field SetFrameShakeSettings fun(parent:uiobject, shakeObject:df_frameshake, duration:number?, amplitude:number?, frequency:number?, absoluteSineX:boolean?, absoluteSineY:boolean?, scaleX:number?, scaleY:number?, fadeInTime:number?, fadeOutTime:number?)
-
----create a frame shake object
----@param parent uiobject
----@param duration number?
----@param amplitude number?
----@param frequency number?
----@param absoluteSineX boolean?
----@param absoluteSineY boolean?
----@param scaleX number?
----@param scaleY number?
----@param fadeInTime number?
----@param fadeOutTime number?
----@param anchorPoints table?
----@return df_frameshake
 function DF:CreateFrameShake(parent, duration, amplitude, frequency, absoluteSineX, absoluteSineY, scaleX, scaleY, fadeInTime, fadeOutTime, anchorPoints)
 	--create the shake table
 	local frameShake = {
@@ -4181,11 +3777,6 @@ local glow_overlay_onhide = function(self)
 	glow_overlay_stop(self)
 end
 
----create a glow overlay around a frame, return a frame and also add parent.overlay to the parent frame
----@param self table
----@param parent frame
----@param antsColor any
----@param glowColor any
 function DF:CreateGlowOverlay(parent, antsColor, glowColor)
 	local parentName = parent:GetName()
 	local frameName = parentName and (parentName .. "Glow2") or "OverlayActionGlow" .. math.random(1, 10000000)
@@ -4251,15 +3842,6 @@ local ants_set_texture_offset = function(self, leftOffset, rightOffset, topOffse
 	self:SetPoint("bottomright", rightOffset, bottomOffset)
 end
 
-
----create an "ant" animation around the frame, the name "ant" comes from the animation looking like small bright dots moving around the frame
----@param parent frame
----@param antTable df_anttable
----@param leftOffset number?
----@param rightOffset number?
----@param topOffset number?
----@param bottomOffset number?
----@return frame
 function DF:CreateAnts(parent, antTable, leftOffset, rightOffset, topOffset, bottomOffset)
 	leftOffset = leftOffset or 0
 	rightOffset = rightOffset or 0
@@ -4288,14 +3870,6 @@ function DF:CreateAnts(parent, antTable, leftOffset, rightOffset, topOffset, bot
 	return antsFrame
 end
 
---[=[ --test ants
-do
-	local f = DF:CreateAnts (UIParent)
-end
---]=]
-
------------------------------
---borders
 
 local default_border_color1 = .5
 local default_border_color2 = .3
@@ -4343,13 +3917,6 @@ local SetLayerVisibility = function(self, layer1Shown, layer2Shown, layer3Shown)
 	end
 end
 
----create a border using three textures for each side of the frame, each texture has a different transparency creating a smooth gradient effect
----the parent frame receives three new methods: SetBorderAlpha(a1, a2, a3), SetBorderColor(r, g, b), SetLayerVisibility(layer1Shown, layer2Shown, layer3Shown)
----@param self table
----@param parent frame
----@param alpha1 number?
----@param alpha2 number?
----@param alpha3 number?
 function DF:CreateBorder(parent, alpha1, alpha2, alpha3)
 	parent.Borders = {
 		Layer1 = {},
@@ -4448,22 +4015,6 @@ function DF:CreateBorder(parent, alpha1, alpha2, alpha3)
 		table.insert(parent.Borders.Layer3, bottomBorder3)
 	end
 end
-
---DFNamePlateBorder as copy from "NameplateFullBorderTemplate" -> DF:CreateFullBorder (name, parent)
----@class df_nameplate_border_mixin : table
----@field SetVertexColor fun(self:border_frame, r:number, g:number, b:number, a:number)
----@field GetVertexColor fun(self:border_frame):number, number, number r, g, b
----@field SetBorderSizes fun(self:border_frame, borderSize:number, borderSizeMinPixels:number, upwardExtendHeightPixels:number, upwardExtendHeightMinPixels:number)
----@field UpdateSizes fun(self:border_frame)
----@field Left texture
----@field Right texture
----@field Bottom texture
----@field Top texture
----@field Textures texture[]
----@field borderSize number
----@field borderSizeMinPixels number
----@field upwardExtendHeightPixels number
----@field upwardExtendHeightMinPixels number
 
 local DFNamePlateBorderTemplateMixin = {}
 
@@ -5080,23 +4631,11 @@ function DF:QuickDispatch(func, ...)
 	return true
 end
 
----call a function in safe mode with payload
----@param func function
----@param ... any
----@return any
 function DF:Dispatch(func, ...)
 	assert(type(func) == "function", "DetailsFramework:Dispatch(func) expect a function as parameter 1. Received: " .. type(func) .. " instead.")
 	return select(2, xpcall(func, geterrorhandler(), ...))
 end
 
---[=[
-	DF:CoreDispatch(func, context, ...)
-	safe call a function making an error window with what caused, context and traceback of the error
-	this func is only used inside the framework for sensitive calls where the func must run without errors
-	@func = the function which will be called
-	@context = what made the function be called
-	... parameters to pass in the function call
---]=]
 function DF:CoreDispatch(context, func, ...)
 	if (type(func) ~= "function") then
 		local stack = debugstack(2)
@@ -5105,12 +4644,6 @@ function DF:CoreDispatch(context, func, ...)
 	end
 
 	local okay, result1, result2, result3, result4 = xpcall(func, geterrorhandler(), ...)
-
-	--if (not okay) then --when using pcall
-		--local stack = debugstack(2)
-		--local errortext = "D!Framework (" .. context .. ") error: " .. result1 .. "\n====================\n" .. stack .. "\n====================\n"
-		--error(errortext)
-	--end
 
 	return result1, result2, result3, result4
 end
@@ -5254,9 +4787,6 @@ function DF:GetCharacterRaceList()
 	return DF.RaceCache
 end
 
---get a list of talents for the current spec the player is using
---if onlySelected return an index table with only the talents the character has selected
---if onlySelectedHash return a hash table with [spelID] = true
 function DF:GetCharacterTalents(bOnlySelected, bOnlySelectedHash)
 	local talentList = {}
 	local version, build, date, tocversion = GetBuildInfo()
@@ -5377,12 +4907,6 @@ function DF:GetGroupTypes()
 	return DF.GroupTypes
 end
 
----@class roleinfo : table
----@field Name string
----@field ID string
----@field Texture string
-
----@type roleinfo[]
 local roles = {
 	{Name = _G.DAMAGER, ID = "DAMAGER", Texture = _G.INLINE_DAMAGER_ICON},
 	{Name = _G.HEALER, ID = "HEALER", Texture = _G.INLINE_HEALER_ICON},
@@ -5607,9 +5131,6 @@ DF.SpecListByClass = {
 	},
 }
 
----return if the specId is a valid spec, it'll return false for specIds from the tutorial area
----@param self table
----@param specId number
 function DF:IsValidSpecId(specId)
 	local _, class = UnitClass("player")
 	local specs = DF.ClassSpecs[class]
@@ -5656,8 +5177,6 @@ function DF.CatchString(...)
 	end
 end
 
---key is instanceId from GetInstanceInfo()
--- /dump GetInstanceInfo()
 DF.BattlegroundSizes = {
 	[2245] = 15, --Deepwind Gorge
 	[2106] = 10, --Warsong Gulch
@@ -5758,14 +5277,6 @@ end
 		end
 	end
 
-
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
----repair
---return the player gear durability in percent (0-100) and the durability of the lowest item equipped
----@param self detailsframework
----@return number gearDurability
----@return number lowestGearDurability
 function DF:GetDurability()
     local durabilityTotalPercent, totalItems = 0, 0
     --hold the lowest item durability of all the player gear
@@ -5814,13 +5325,6 @@ end
 function DF:GetWorldDeltaSeconds()
 	return deltaTimeFrame.deltaTime
 end
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---build the global script channel for scripts communication
---send and retrieve data sent by othe users in scripts
---Usage:
---DetailsFramework:RegisterScriptComm (ID, function(sourcePlayerName, ...) end)
---DetailsFramework:SendScriptComm (ID, ...)
 
 	local aceComm = LibStub:GetLibrary ("AceComm-3.0", true)
 	local LibAceSerializer = LibStub:GetLibrary ("AceSerializer-3.0", true)
@@ -6000,34 +5504,6 @@ do
 			return #self.notUse + #self.inUse, #self.notUse, #self.inUse
 		end
 
-	---@class df_pool : table
-	---@field objectsCreated number --amount of objects created
-	---@field inUse table[] --objects in use
-	---@field notUse table[] --objects not in use
-	---@field payload table --payload to be sent to the newObjectFunc
-	---@field sortFunc fun(a:table, b:table):boolean --sort function
-	---@field onRelease fun(object:table) --function to be called when an object is released
-	---@field onReset fun(object:table) --function to be called when the pool is reset
-	---@field onAcquire fun(object:table) --function to be called when an object is acquired
-	---@field newObjectFunc fun(self:df_pool, ...):table --function to create a new object, it passes the pool and the payload
-	---@field PoolConstructor fun(self:df_pool, func:fun(object:table), ...:any) --constructor, in case to use an existing object to behave like a pool
-	---@field Get fun(self:df_pool):table --return an object from the pool
-	---@field Acquire fun(self:df_pool):table --alias for :Get()
-	---@field GetAllInUse fun(self:df_pool):table[] --return all objects in use
-	---@field Release fun(self:df_pool, object:table) --release a single object
-	---@field Reset fun(self:df_pool) --release all objects and calls OnReset function if any
-	---@field ReleaseAll fun(self:df_pool) --alias for :Reset()
-	---@field Hide fun(self:df_pool) --hide all objects in use by calling object:Hide()
-	---@field Show fun(self:df_pool) --show all objects in use by calling object:Show()
-	---@field GetAmount fun(self:df_pool):number, number, number --return the amount of objects in the pool in use + not in use, not in use, in use
-	---@field SetOnRelease fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is released
-	---@field SetCallbackOnRelease fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is released
-	---@field SetOnReset fun(self:df_pool, func:fun(object:table)) --set a function to be called when the pool is reset
-	---@field SetCallbackOnReleaseAll fun(self:df_pool, func:fun(object:table)) --alias for :SetOnReset()
-	---@field SetOnAcquire fun(self:df_pool, func:fun(object:table)) --set a function to be called when an object is acquired
-	---@field SetCallbackOnGet fun(self:df_pool, func:fun(object:table)) --alias for :SetOnAcquire()
-	---@field RunForInUse fun(self:df_pool, func:fun(object:table)) --run a function for each object in use
-	---@field Sort fun(self:df_pool, func:function?) --sort the objects in use
     local poolMixin = {
 		Get = get,
 		GetAllInUse = get_all_inuse,
@@ -6140,15 +5616,6 @@ function DF:RegisterEncounterTimeBar(func, ...)
 	table.insert(DETAILSFRAMEWORK_TIMEBARCALLBACKS, {callback = func, payload = {...}})
 end
 
---DF:RegisterEncounterTimeBar(function(...) DETAILSFRAMEWORK_TIMEBARCACHE[#DETAILSFRAMEWORK_TIMEBARCACHE+1] = {...} end)
-
---[=[
-bigwigs
-table: 0000019DA5382410 BigWigs_StartBar table: 0000019EF3E5B910 441362 Volatile Concoction: Jieon* 8 136227 false nil
-table: 0000019DA5382410 BigWigs_StartBar table: 0000019EF3E5B910 443274 Swirls (30) 7.5 538040 false nil
-]=]
-
---unregister time bar
 function DF:UnregisterEncounterTimeBar(func)
 	if (DETAILSFRAMEWORK_TIMEBARCALLBACKS) then
 		for i = #DETAILSFRAMEWORK_TIMEBARCALLBACKS, 1, -1 do
@@ -6362,12 +5829,6 @@ detailsFramework.OnLoginSchedules[#detailsFramework.OnLoginSchedules+1] = create
 		return DF:SetEnvironment(func)
 	end
 
-
------------------------------------------------------------------------------------------------------------------------------------------------------------
-
----receives an object and print debug info about its visibility
----use to know why a frame is not showing
----@param UIObject any
 function DF:DebugVisibility(UIObject)
 	local bIsShown = UIObject:IsShown()
 	print("Is Shown:", bIsShown and "|cFF00FF00true|r" or "|cFFFF0000false|r")

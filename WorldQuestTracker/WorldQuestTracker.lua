@@ -1203,15 +1203,9 @@ function SlashCmdList.WQTRACKER (msg, editbox)
 	end
 end
 
---all quests are with red circle for invasion quests
---need to fill the factions of Shadowlands
---need to test the group finder
-
---old and simple alerts frame, all globals has been renamed to avoid conflicts
 local g_visibleMicroButtonAlerts = {};
 local g_acknowledgedMicroButtonAlerts = {};
 
---Micro Button alerts
 function MicroButtonAlert_SetText2(self, text)
 	self.Text:SetText(text or "");
 end
@@ -1245,10 +1239,8 @@ local talkingHeadSuppressFrame = CreateFrame("frame")
 talkingHeadSuppressFrame:RegisterEvent("TALKINGHEAD_REQUESTED")
 talkingHeadSuppressFrame:SetScript("OnEvent", function (self, event, arg1)
 	if (event == "TALKINGHEAD_REQUESTED") then
-		--get where the player is
 		local _, zoneType = GetInstanceInfo()
 
-		--check if the zone type is enbaled under the options panel
 		if (zoneType == "none") then
 			if (not WorldQuestTracker.db.profile.talking_heads_openworld) then
 				return
@@ -1270,7 +1262,6 @@ talkingHeadSuppressFrame:SetScript("OnEvent", function (self, event, arg1)
 			end
 		end
 
-		--if the player already heard the talking head, close it
 		local displayInfo, cameraID, vo, duration, lineNumber, numLines, name, text, isNewTalkingHead = C_TalkingHead.GetCurrentLineInfo()
 		if (WorldQuestTracker.db.profile.talking_heads_heard[vo]) then
 			_G.TalkingHeadFrame:CloseImmediately()

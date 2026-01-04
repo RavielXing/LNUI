@@ -27,21 +27,6 @@ if class then
     accentColor.s = "|c"..accentColor.s
 end
 
------------------------------------------
--- Font
------------------------------------------
--- local fonts = {}
--- local function SetFont(obj, font, size, flags)
---     -- store in fonts for resizing
---     tinsert(fonts, {
---         ["obj"] = obj,
---         ["font"] = font,
---         ["size"] = size,
---         ["flags"] = flags
---     })
---     obj:SetFont()
--- end
-
 local font_title_name = strupper(addonName).."_FONT_WIDGET_TITLE"
 local font_title_disable_name = strupper(addonName).."_FONT_WIDGET_TITLE_DISABLE"
 local font_name = strupper(addonName).."_FONT_WIDGET"
@@ -875,38 +860,6 @@ function Cell.CreateColorPicker(parent, label, hasOpacity, onChange, onConfirm)
     cp.mask:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     cp.mask:Hide()
 
-    -- local function ColorCallback(restore)
-    --     local newR, newG, newB, newA
-    --     if restore then
-    --         newR, newG, newB, newA = unpack(restore)
-    --     else
-    --         newA, newR, newG, newB = OpacitySliderFrame:GetValue(), ColorPickerFrame:GetColorRGB()
-    --     end
-
-    --     newR, newG, newB, newA = tonumber(string.format("%.3f", newR)), tonumber(string.format("%.3f", newG)), tonumber(string.format("%.3f", newB)), newA and tonumber(string.format("%.3f", newA))
-
-    --     newA = hasOpacity and newA or 1
-
-    --     cp:SetBackdropColor(newR, newG, newB, newA)
-    --     if func then
-    --         func(newR, newG, newB, newA)
-    --         cp.color[1] = newR
-    --         cp.color[2] = newG
-    --         cp.color[3] = newB
-    --         cp.color[4] = newA
-    --     end
-    -- end
-
-    -- local function ShowColorPicker()
-    --     ColorPickerFrame.hasOpacity = hasOpacity
-    --     ColorPickerFrame.opacity = cp.color[4]
-    --     ColorPickerFrame.previousValues = {unpack(cp.color)}
-    --     ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = ColorCallback, ColorCallback, ColorCallback
-    --     ColorPickerFrame:SetColorRGB(unpack(cp.color))
-    --     ColorPickerFrame:Hide()
-    --     ColorPickerFrame:Show()
-    -- end
-
     cp.hasOpacity = hasOpacity
 
     function cp:EnableAlpha(enable)
@@ -1220,31 +1173,6 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
             slider.afterValueChangedFn(value)
         end
     end)
-
-    --[[
-    slider:EnableMouseWheel(true)
-    slider:SetScript("OnMouseWheel", function(self, delta)
-        if not IsShiftKeyDown() then return end
-
-        -- NOTE: OnValueChanged may not be called: value == low
-        oldValue = oldValue and oldValue or low
-
-        local value
-        if delta == 1 then -- scroll up
-            value = oldValue + step
-            value = value > high and high or value
-        elseif delta == -1 then -- scroll down
-            value = oldValue - step
-            value = value < low and low or value
-        end
-
-        if value ~= oldValue then
-            slider:SetValue(value)
-            if slider.onValueChangedFn then slider.onValueChangedFn(value) end
-            if slider.afterValueChangedFn then slider.afterValueChangedFn(value) end
-        end
-    end)
-    ]]
 
     slider:SetValue(low) -- NOTE: needs to be after OnValueChanged
 
@@ -1711,11 +1639,6 @@ function Cell.CreateMask(parent, text, points) -- points = {topleftX, topleftY, 
         parent.mask.text:SetPoint("LEFT", 5, 0)
         parent.mask.text:SetPoint("RIGHT", -5, 0)
 
-        -- parent.mask:SetScript("OnUpdate", function()
-        -- 	if not parent:IsVisible() then
-        -- 		parent.mask:Hide()
-        -- 	end
-        -- end)
     end
 
     if not text then text = "" end
@@ -2337,22 +2260,6 @@ local function CreateItemButtons_Scroll(items, itemTable, limit, level)
             b:GetFontString():SetPoint("LEFT", P.Scale(5), 0)
         end
 
-        -- if item.marker then
-        --     if not b.marker then
-        --         b.marker = b:CreateTexture(nil, "OVERLAY")
-        --         P.Size(b.marker, 16, 16)
-        --         b.marker:SetAllPoints(b.iconBg)
-        --     end
-        --     b.marker:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\icon_marker.tga")
-        --     b.marker:SetVertexColor(1, 1, 1, 0.77)
-        --     b.marker:SetBlendMode("ADD")
-        --     b.marker:Show()
-        -- else
-        --     if b.marker then
-        --         b.marker:Hide()
-        --     end
-        -- end
-
         if item.children then
             -- create sub menu level+1
             if not menu[level+1] then
@@ -2675,21 +2582,6 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         end
     end
 
-    --[[ BUG: not reliable
-    -- to remove/hide widgets "widget:SetParent(nil)" MUST be called!!!
-    scrollFrame:SetScript("OnUpdate", function()
-        -- set content height, check if it CAN SCROLL
-        local x, y, w, h = content:GetBoundsRect()
-        -- NOTE: if content is not IN SCREEN -> x,y<0 -> h==-y!
-        if x > 0 and y > 0 then
-            content:SetHeight(h)
-        end
-    end)
-    ]]
-
-    -- stores all widgets on content frame
-    -- local autoWidthWidgets = {}
-
     function scrollFrame:ClearContent()
         for _, c in pairs({content:GetChildren()}) do
             c:SetParent(nil)  -- or it will show (OnUpdate)
@@ -2705,18 +2597,8 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         scrollFrame:ClearContent()
     end
 
-    -- function scrollFrame:SetWidgetAutoWidth(widget)
-    -- 	table.insert(autoWidthWidgets, widget)
-    -- end
-
-    -- on width changed, make the same change to widgets
     scrollFrame:SetScript("OnSizeChanged", function()
-        -- change widgets width (marked as auto width)
-        -- for i = 1, #autoWidthWidgets do
-        -- 	autoWidthWidgets[i]:SetWidth(scrollFrame:GetWidth())
-        -- end
 
-        -- update content width
         content:SetWidth(scrollFrame:GetWidth())
     end)
 
@@ -2740,11 +2622,6 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
         end
     end)
 
-    -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
-    -- "invisible" widgets should be hidden, then the scroll range is NOT accurate!
-    -- scrollFrame:SetScript("OnScrollRangeChanged", function(self, xOffset, yOffset) end)
-
-    -- dragging and scrolling
     scrollThumb:SetScript("OnMouseDown", function(self, button)
         if button ~= 'LeftButton' then return end
         local offsetY = select(5, scrollThumb:GetPoint(1))

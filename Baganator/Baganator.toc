@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 773
+## Version: 775
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
@@ -166,3 +166,4 @@ Compatibility\Refunds.lua
 Compatibility\Contexts.lua
 Compatibility\ItemLevels.lua
 Compatibility\AuctionValue.lua
+Compatibility\Midnight.lua

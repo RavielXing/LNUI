@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 306
+## Version: 307
 ## Author: plusmouse, Borjamacare
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy

@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\HandyNotes_MapNotes\Images\MNL4
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 3.2.1
+## Version: 3.2.2
 ## Notes: Shows instance entrances/exits and passageways, portals, ships and zeppelin symbols and many other things
 ## Notes-esES: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas
 ## Notes-esMX: Muestra entradas/salidas y pasillos de instancias, portales, símbolos de barcos y zepelines y muchas otras cosas

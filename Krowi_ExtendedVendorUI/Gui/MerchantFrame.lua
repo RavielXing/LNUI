@@ -1,99 +1,110 @@
--- [[ Namespaces ]] --
 local _, addon = ...;
 local merchantItemsContainer = addon.Gui.MerchantItemsContainer;
 local originalWidth, originalHeight = MerchantFrame:GetSize();
+originalHeight = originalHeight + 12
+originalWidth = originalWidth + 12
 
-do -- [[ Set some permanent MerchantFrame changes ]]
-	local tex = addon.Util.IsMainline and "Interface/MerchantFrame/Merchant" or "Interface/MerchantFrame/UI-Merchant-BottomBorder";
+addon.Gui.MerchantFrame = {}
+local merchantFrame = addon.Gui.MerchantFrame
 
-	if addon.Util.IsMainline then
-		MerchantFrameBottomLeftBorder:SetSize(256, 61);
-		MerchantFrameBottomLeftBorder:SetTexture(tex);
-		MerchantFrameBottomLeftBorder:SetTexCoord(0.001953125, 0.5, 0.00390625, 0.2421875);
-		MerchantFrameBottomLeftBorder:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", 1, 26);
+do
+	MerchantMoneyInset:ClearAllPoints()
+	MerchantMoneyInset:SetPoint("BOTTOMRIGHT", MerchantFrame, -6, 8)
+	MerchantMoneyInset:SetPoint("LEFT", MerchantFrame, 4, 0)
+	MerchantMoneyInset:SetHeight(22)
+
+	local buttonsInset = CreateFrame("Frame", "KrowiEVU_MerchantButtonsInset", MerchantFrame, "InsetFrameTemplate")
+	buttonsInset:SetPoint("BOTTOMLEFT", MerchantMoneyInset, "TOPLEFT", 0, 4)
+	buttonsInset:SetSize(185, 52)
+	local buybackInset = CreateFrame("Frame", "KrowiEVU_MerchantBuybackInset", MerchantFrame, "InsetFrameTemplate")
+	buybackInset:SetPoint("TOPLEFT", buttonsInset, "TOPRIGHT", 4, 0)
+	buybackInset:SetPoint("BOTTOMLEFT", buttonsInset, "BOTTOMRIGHT", 4, 0)
+	buybackInset:SetWidth(149)
+	local emptyInset = CreateFrame("Frame", "KrowiEVU_MerchantEmptyInset", MerchantFrame, "InsetFrameTemplate")
+	emptyInset:SetPoint("TOPLEFT", buybackInset, "TOPRIGHT", 4, 0)
+	emptyInset:SetPoint("BOTTOMLEFT", buybackInset, "BOTTOMRIGHT", 4, 0)
+	emptyInset:SetPoint("RIGHT", MerchantMoneyInset)
+
+	local function UpdateRepairButtons()
+		MerchantRepairItemButton:ClearAllPoints()
+		MerchantRepairItemButton:SetPoint("RIGHT", MerchantRepairAllButton, "LEFT", -8, 0)
+		MerchantRepairAllButton:ClearAllPoints()
+		MerchantRepairAllButton:SetPoint("LEFT", buttonsInset, 52, -1) -- Start with this to not trigger Default Blizzard errors
+		MerchantGuildBankRepairButton:ClearAllPoints()
+		MerchantGuildBankRepairButton:SetPoint("LEFT", MerchantRepairAllButton, "RIGHT", 8, 0)
+		if addon.Util.IsMainline then
+			MerchantSellAllJunkButton:ClearAllPoints()
+			MerchantSellAllJunkButton:SetPoint("LEFT", MerchantGuildBankRepairButton, "RIGHT", 8, 0)
+		else
+			MerchantRepairText:Hide()
+		end
 	end
+	merchantFrame.UpdateRepairButtons = UpdateRepairButtons -- Makes placing them correctly possible via plugins like ElvUI
+	hooksecurefunc("MerchantFrame_UpdateRepairButtons", UpdateRepairButtons)
 
-	local bottomExtensionRightBorder = MerchantFrame:CreateTexture("KrowiEVU_BottomExtensionRightBorder");
-	bottomExtensionRightBorder:SetSize(78, 61);
-	bottomExtensionRightBorder:SetTexture(tex);
-	bottomExtensionRightBorder:SetTexCoord(
-		addon.Util.IsMainline and 0.5 or 0,
-		addon.Util.IsMainline and 0.650390625 or 0.296875,
-		addon.Util.IsMainline and 0.00390625 or 0.4765625,
-		addon.Util.IsMainline and 0.2421875 or 0.953125);
-		bottomExtensionRightBorder:SetPoint("BOTTOMRIGHT", MerchantFrame, "BOTTOMRIGHT", addon.Util.IsMainline and -1 or -3, 26);
+	MerchantFrameInset:ClearPoint("BOTTOMRIGHT")
+	MerchantFrameInset:SetPoint("RIGHT", MerchantFrame, "RIGHT", -6, 0)
+	MerchantFrameInset:SetPoint("BOTTOM", buttonsInset, "TOP", 0, 4)
 
-	local bottomExtensionLeftBorder = MerchantFrame:CreateTexture("KrowiEVU_BottomExtensionLeftBorder");
-	bottomExtensionLeftBorder:SetSize(addon.Util.IsMainline and 78 or 83, 61);
-	bottomExtensionLeftBorder:SetTexture(tex);
-	bottomExtensionLeftBorder:SetTexCoord(
-		addon.Util.IsMainline and 0.240234375 or 90 / 256,
-		addon.Util.IsMainline and 0.390625 or 173 / 256,
-		addon.Util.IsMainline and 0.00390625 or 0,
-		addon.Util.IsMainline and 0.2421875 or 0.4765625);
-	bottomExtensionLeftBorder:SetPoint("TOPLEFT", MerchantFrameBottomLeftBorder, "TOPRIGHT", 0, 0);
+	MerchantPrevPageButton:ClearAllPoints()
+	MerchantPrevPageButton:SetPoint("BOTTOMLEFT", MerchantFrameInset, 5, 2);
+	MerchantNextPageButton:ClearAllPoints()
+	MerchantNextPageButton:SetPoint("BOTTOMRIGHT", MerchantFrameInset, -3, 2);
+	MerchantPageText:SetPoint("CENTER", MerchantFrameInset);
+	MerchantPageText:SetPoint("BOTTOM", buttonsInset, "TOP", 0, 17);
 
-	local bottomExtensionMidBorder = MerchantFrame:CreateTexture("KrowiEVU_BottomExtensionMidBorder");
-	bottomExtensionMidBorder:SetTexture(tex);
-		bottomExtensionMidBorder:SetTexCoord(
-		addon.Util.IsMainline and 0.01953125 or 8 / 256,
-		addon.Util.IsMainline and 0.373046875 or 158 / 256,
-		addon.Util.IsMainline and 0.00390625 or 0,
-		addon.Util.IsMainline and 0.2421875 or 0.4765625);
-	bottomExtensionMidBorder:SetPoint("TOPLEFT", bottomExtensionLeftBorder, "TOPRIGHT", 0, 0);
-	bottomExtensionMidBorder:SetPoint("BOTTOMRIGHT", bottomExtensionRightBorder, "BOTTOMLEFT", 0, 0);
+	BuybackBG:SetPoint("TOPLEFT", MerchantFrameInset)
+	BuybackBG:SetPoint("BOTTOMRIGHT", MerchantFrameInset)
 
-	MerchantPrevPageButton:SetPoint("BOTTOMLEFT", MerchantFrameBottomLeftBorder, "TOPLEFT", 8, -5);
-	MerchantNextPageButton:SetPoint("BOTTOMRIGHT", KrowiEVU_BottomExtensionRightBorder, "TOPRIGHT", -7, -5);
+	if not addon.Util.IsMainline then
+		MerchantFrameBtnCornerLeft:Hide()
+		MerchantFrameBtnCornerRight:Hide()
 
-	-- MerchantFrame.FilterDropdown:Hide();
-	-- MerchantFrameLootFilter:SetPoint("TOPRIGHT", MerchantFrame, -150, -28);
+		MerchantBuyBackItemNameFrame:SetWidth(112)
+		MerchantBuyBackItemNameFrame:SetPoint("LEFT", MerchantBuyBackItemSlotTexture, "RIGHT", -9, -11)
+	end
+end
 
-	MerchantMoneyInset:SetPoint("TOPLEFT", MerchantFrame, "BOTTOMRIGHT", -169, 27);
-	-- <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="-5" y="4"/>
-	-- MerchantExtraCurrencyInset:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMLEFT", 169, 27);
-	if addon.Util.IsMainline then
-		MerchantExtraCurrencyInset:ClearAllPoints();
-		MerchantExtraCurrencyInset:SetPoint("BOTTOMRIGHT", -167, 4);
-		MerchantExtraCurrencyInset:SetPoint("TOPLEFT", MerchantFrame, "BOTTOMRIGHT", -332, 27);
-		MerchantExtraCurrencyBg:ClearAllPoints();
-		MerchantExtraCurrencyBg:SetPoint("TOPRIGHT", MerchantExtraCurrencyInset, -3, -2);
-		MerchantExtraCurrencyBg:SetPoint("BOTTOMLEFT", MerchantExtraCurrencyInset, 3, 2);
+function merchantFrame.SetMerchantFrameSize()
+	if  MerchantFrame.selectedTab == 1 then
+		local numExtraColumns = addon.Options.db.profile.NumColumns - merchantItemsContainer.DefaultMerchantInfoNumColumns;
+		local numExtraRows = addon.Options.db.profile.NumRows - merchantItemsContainer.DefaultMerchantInfoNumRows;
+		local itemWidth = merchantItemsContainer.OffsetX + merchantItemsContainer.ItemWidth;
+		local itemHeight = merchantItemsContainer.OffsetMerchantInfoY + merchantItemsContainer.ItemHeight;
+		local width = originalWidth + numExtraColumns * itemWidth;
+		local height = originalHeight + numExtraRows * itemHeight + MerchantMoneyInset:GetHeight() - 23;
+		if not MerchantPageText:IsShown() then
+			height = height - 36;
+		end
+		MerchantFrame:SetSize(width, height);
+	else
+		MerchantFrame:SetSize(originalWidth, originalHeight);
 	end
 end
 
 hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
-	local numExtraColumns = addon.Options.db.profile.NumColumns - merchantItemsContainer.DefaultMerchantInfoNumColumns;
-	local numExtraRows = addon.Options.db.profile.NumRows - merchantItemsContainer.DefaultMerchantInfoNumRows;
-	local itemWidth = merchantItemsContainer.OffsetX + merchantItemsContainer.ItemWidth;
-	local itemHeight = merchantItemsContainer.OffsetMerchantInfoY + merchantItemsContainer.ItemHeight;
-	local width = originalWidth + numExtraColumns * itemWidth;
-	local height = originalHeight + numExtraRows * itemHeight;
-	if not MerchantPageText:IsShown() then
-		height = height - 36;
-	end
-	MerchantFrame:SetSize(width, height);
+	merchantFrame.SetMerchantFrameSize()
 	if addon.Util.IsMainline then
 		MerchantFrame.FilterDropdown:Hide();
 	end
+	KrowiEVU_FilterButton:Show();
+	KrowiEVU_SearchBox:Show();
+	KrowiEVU_OptionsButton:ShowHide();
+	local numExtraColumns = addon.Options.db.profile.NumColumns - merchantItemsContainer.DefaultMerchantInfoNumColumns;
 	if numExtraColumns > 0 then
-		KrowiEVU_BottomExtensionLeftBorder:Show();
-		KrowiEVU_BottomExtensionMidBorder:Show();
-		-- Re-arange Filter Button and Search Box if extra columns are shown
-		KrowiEVU_FilterButton:ClearAllPoints();
-		KrowiEVU_FilterButton:SetPoint("TOPRIGHT", -10, -31);
-		KrowiEVU_SearchBox:ClearAllPoints();
-		KrowiEVU_SearchBox:SetPoint("RIGHT", KrowiEVU_FilterButton, "LEFT", -10, 0);
+		addon.Gui.OptionsButton:ResetPointOffset();
+		addon.Gui.SearchBox:ResetPointOffset();
+		KrowiEVU_SearchBox:SetWidth(144);
+		KrowiEVU_MerchantEmptyInset:Show();
 	else
-		KrowiEVU_BottomExtensionLeftBorder:Hide();
-		KrowiEVU_BottomExtensionMidBorder:Hide();
-		-- Re-arange Filter Button and Search Box if no extra columns are shown
-		KrowiEVU_FilterButton:ClearAllPoints();
-		KrowiEVU_FilterButton:SetPoint("TOPRIGHT", -10, -21);
-		KrowiEVU_SearchBox:ClearAllPoints();
-		KrowiEVU_SearchBox:SetPoint("TOPRIGHT", KrowiEVU_FilterButton, "BOTTOMRIGHT", 0, 2);
+		addon.Gui.OptionsButton:SetPointOffset(-7);
+		addon.Gui.SearchBox:SetPointOffset(-2);
+		KrowiEVU_SearchBox:SetWidth(90);
+		KrowiEVU_MerchantEmptyInset:Hide();
 	end
-	KrowiEVU_BottomExtensionRightBorder:Show();
+	MerchantFrameInset:SetPoint("BOTTOM", KrowiEVU_MerchantButtonsInset, "TOP", 0, 4)
+	KrowiEVU_MerchantButtonsInset:Show();
+	KrowiEVU_MerchantBuybackInset:Show();
 	if not addon.Util.IsMainline then
 		MerchantFrameBottomRightBorder:Hide();
 	end
@@ -101,29 +112,22 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
 		MerchantToken4:ClearAllPoints();
 		MerchantToken4:SetPoint("BOTTOMRIGHT", -185, 8);
 	end
+	MerchantFrameBottomLeftBorder:Hide()
 end);
 
 hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function()
-	MerchantFrame:SetSize(originalWidth, originalHeight);
+	merchantFrame.SetMerchantFrameSize()
 	if addon.Util.IsMainline then
 		MerchantFrame.FilterDropdown:Hide();
 	end
-	KrowiEVU_BottomExtensionLeftBorder:Hide();
-	KrowiEVU_BottomExtensionMidBorder:Hide();
-	KrowiEVU_BottomExtensionRightBorder:Hide();
-	KrowiEVU_FilterButton:ClearAllPoints();
-	KrowiEVU_FilterButton:SetPoint("TOPRIGHT", -10, -21);
-	KrowiEVU_SearchBox:ClearAllPoints();
-	KrowiEVU_SearchBox:SetPoint("TOPRIGHT", KrowiEVU_FilterButton, "BOTTOMRIGHT", 0, 2);
+	KrowiEVU_OptionsButton:Hide();
+	KrowiEVU_SearchBox:Hide();
+	KrowiEVU_FilterButton:Hide();
+	MerchantFrameInset:SetPoint("BOTTOM", MerchantMoneyInset, "TOP", 0, 3)
+	KrowiEVU_MerchantButtonsInset:Hide();
+	KrowiEVU_MerchantBuybackInset:Hide();
+	KrowiEVU_MerchantEmptyInset:Hide();
 end);
-
-if addon.Util.IsMainline then
-	hooksecurefunc("MerchantFrame_UpdateRepairButtons", function()
-		if not CanMerchantRepair() then
-			MerchantSellAllJunkButton:SetPoint("BOTTOMRIGHT", MerchantFrame, "BOTTOMLEFT", 162, 33);
-		end
-	end);
-end
 
 addon.CachedItemIndices = {};
 

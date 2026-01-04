@@ -55,59 +55,6 @@ local PixelUtil = PixelUtil or DFPixelUtil
 local UnitGroupRolesAssigned = detailsFramework.UnitGroupRolesAssigned
 local cleanfunction = function() end
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---health bar frame
-
---[=[
-	DF:CreateHealthBar (parent, name, settingsOverride)
-	creates a health bar to show an unit health
-	@parent = frame to pass for the CreateFrame function
-	@name = absolute name of the frame, if omitted it uses the parent's name .. "HealthBar"
-	@settingsOverride = table with keys and values to replace the defaults from the framework
-
-	methods:
-	healthbar:SetUnit(unit)
-	healthBar:GetTexture()
-	healthBar:SetTexture(texture)
---]=]
-
----@class df_healthbarsettings : table
----@field CanTick boolean
----@field ShowHealingPrediction boolean
----@field ShowShields boolean
----@field BackgroundColor table
----@field Texture texturepath|textureid|atlasname
----@field ShieldIndicatorTexture texturepath|textureid|atlasname
----@field ShieldGlowTexture texturepath|textureid|atlasname
----@field ShieldGlowWidth number
----@field DontSetStatusBarTexture boolean
----@field Width number
----@field Height number
-
----@class df_healthbar : statusbar, df_scripthookmixin, df_statusbarmixin
----@field unit unit
----@field displayedUnit unit
----@field oldHealth number
----@field currentHealth number
----@field currentHealthMax number
----@field nextShieldHook number
----@field WidgetType string
----@field Settings df_healthbarsettings
----@field background texture
----@field incomingHealIndicator texture
----@field shieldAbsorbIndicator texture
----@field healAbsorbIndicator texture
----@field shieldAbsorbGlow texture
----@field barTexture texture
----@field SetUnit fun(self:df_healthbar, unit:unit?, displayedUnit:unit)
----@field GetTexture fun(self:df_healthbar) : texture
----@field SetTexture fun(self:df_healthbar, texture:texturepath|textureid|atlasname)
----@field SetColor fun(self:df_healthbar, red:number, green:number, blue:number, alpha:number)
----@field UpdateHealPrediction fun(self:df_healthbar)
----@field UpdateHealth fun(self:df_healthbar)
----@field UpdateMaxHealth fun(self:df_healthbar)
-
---healthBar meta prototype
 	local healthBarMetaPrototype = {
 		WidgetType = "healthBar",
 		dversion = detailsFramework.dversion,
@@ -507,40 +454,6 @@ function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 	return healthBar
 end
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---power bar frame
-
---[=[
-	DF:CreatePowerBar (parent, name, settingsOverride)
-	creates statusbar frame to show the unit power bar
-	@parent = frame to pass for the CreateFrame function
-	@name = absolute name of the frame, if omitted it uses the parent's name .. "PPowerBar"
-	@settingsOverride = table with keys and values to replace the defaults from the framework
---]=]
-
----@class df_powerbarsettings : table
----@field ShowAlternatePower boolean
----@field ShowPercentText boolean
----@field HideIfNoPower boolean
----@field CanTick boolean
----@field BackgroundColor table
----@field Texture texturepath|textureid|atlasname
----@field Width number
----@field Height number
-
----@class df_powerbar : statusbar, df_scripthookmixin, df_statusbarmixin
----@field unit string
----@field displayedUnit string
----@field WidgetType string
----@field currentPower number
----@field currentPowerMax number
----@field powerType number
----@field minPower number
----@field Settings df_powerbarsettings
----@field background texture
----@field percentText fontstring
----@field SetUnit fun(self:df_healthbar, unit:unit?, displayedUnit:unit?)
-
 detailsFramework.PowerFrameFunctions = {
 	WidgetType = "powerBar",
 
@@ -755,13 +668,6 @@ detailsFramework.PowerFrameFunctions = {
 
 detailsFramework:Mixin(detailsFramework.PowerFrameFunctions, detailsFramework.ScriptHookMixin)
 
--- ~powerbar
-
----create a power bar
----@param parent frame
----@param name string?
----@param settingsOverride table? a table with key/value pairs to override the default settings
----@return df_powerbar
 function detailsFramework:CreatePowerBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreatePowerBar parameter 'name' omitted and parent has no name.")
 
@@ -801,107 +707,6 @@ function detailsFramework:CreatePowerBar(parent, name, settingsOverride)
 
 	return powerBar
 end
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---cast bar frame
-
---[=[
-	DF:CreateCastBar (parent, name, settingsOverride)
-	creates a cast bar to show an unit cast
-	@parent = frame to pass for the CreateFrame function
-	@name = absolute name of the frame, if omitted it uses the parent's name .. "CastBar"
-	@settingsOverride = table with keys and values to replace the defaults from the framework
---]=]
-
----@class df_castbarsettings : table
----@field NoFadeEffects  boolean if true it won't play fade effects when a cast if finished
----@field ShowTradeSkills boolean if true, it shows cast for trade skills, e.g. creating an icon with blacksmith
----@field ShowShield boolean if true, shows the shield above the spell icon for non interruptible casts
----@field CanTick boolean if true it will run its OnTick function every tick.
----@field ShowCastTime boolean if true, show the remaining time to finish the cast, lazy tick must be enabled
----@field FadeInTime number amount of time in seconds to go from zero to 100% alpha when starting to cast
----@field FadeOutTime number amount of time in seconds to go from 100% to zero alpha when the cast finishes
----@field CanLazyTick boolean if true, it'll execute the lazy tick function, it ticks in a much slower pace comparece with the regular tick
----@field LazyUpdateCooldown number amount of time to wait for the next lazy update, this updates non critical things like the cast timer
----@field ShowEmpoweredDuration boolean full hold time for empowered spells
----@field FillOnInterrupt boolean
----@field HideSparkOnInterrupt boolean
----@field Width number
----@field Height number
----@field Colors df_castcolors
----@field BackgroundColor table
----@field Texture texturepath|textureid
----@field BorderShieldWidth number
----@field BorderShieldHeight number
----@field BorderShieldCoords table
----@field BorderShieldTexture number
----@field SpellIconWidth number
----@field SpellIconHeight number
----@field ShieldIndicatorTexture texturepath|textureid
----@field ShieldGlowTexture texturepath|textureid
----@field SparkTexture texturepath|textureid
----@field SparkWidth number
----@field SparkHeight number
----@field SparkOffset number
-
----@alias caststage_color
----| "Casting"
----| "Channeling"
----| "Interrupted"
----| "Failed"
----| "NotInterruptable"
----| "Finished"
-
----@class df_castcolors : table
----@field Casting table
----@field Channeling table
----@field Interrupted table
----@field Failed table
----@field NotInterruptable table
----@field Finished table
-
----@class df_castbar : statusbar, df_scripthookmixin, df_statusbarmixin
----@field unit string
----@field displayedUnit string
----@field WidgetType string
----@field value number
----@field maxValue number
----@field spellStartTime number
----@field spellEndTime number
----@field empowered boolean
----@field curStage number
----@field numStages number
----@field empStages {start:number, finish:number}[]
----@field stagePips texture[]
----@field holdAtMaxTime number
----@field casting boolean
----@field channeling boolean
----@field interrupted boolean
----@field failed boolean
----@field finished boolean
----@field canInterrupt boolean
----@field spellID spellid
----@field castID number
----@field spellName spellname
----@field spellTexture textureid
----@field Colors df_castcolors
----@field Settings df_castbarsettings
----@field background texture
----@field extraBackground texture
----@field Text fontstring
----@field BorderShield texture
----@field Icon texture
----@field Spark texture
----@field percentText fontstring
----@field barTexture texture
----@field flashTexture texture
----@field fadeOutAnimation animationgroup
----@field fadeInAnimation animationgroup
----@field flashAnimation animationgroup
----@field SetUnit fun(self:df_castbar, unit:string?)
----@field SetDefaultColor fun(self:df_castbar, colorType: caststage_color, red:any, green:number?, blue:number?, alpha:number?)
----@field UpdateCastColor fun(self:df_castbar) after setting a new color, call this function to update the bar color (while casting or channeling)
----@field GetCastColor fun(self:df_castbar) return a table with the color values for the current state of the casting process
 
 detailsFramework.CastFrameFunctions = {
 	WidgetType = "castBar",
@@ -1910,13 +1715,6 @@ detailsFramework.CastFrameFunctions = {
 
 detailsFramework:Mixin(detailsFramework.CastFrameFunctions, detailsFramework.ScriptHookMixin)
 
--- ~castbar
-
----create a castbar widget
----@param parent frame
----@param name string?
----@param settingsOverride table? a table with key/value pairs to override the default settings
----@return df_castbar
 function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreateCastBar parameter 'name' omitted and parent has no name.")
 
@@ -2006,55 +1804,9 @@ function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 	return castBar
 end
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---unit frame
-
---[=[
-	DF:CreateUnitFrame(parent, name, settingsOverride)
-	creates a very basic unit frame with a healthbar, castbar and power bar
-	each unit frame has a .Settings table which isn't shared among other unit frames created with this method
-	all members names are the same as the unit frame from the retail game
-
-	@parent = frame to pass for the CreateFrame function
-	@name = absolute name of the frame, if omitted a random name is created
-	@settingsOverride = table with keys and values to replace the defaults from the framework
-
---]=]
-
-
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---unit frame
-
-	--return true if the unit has been claimed by another player (health bar is gray)
 	local isUnitTapDenied = function(unit)
 		return unit and not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
 	end
-
-	---@class df_unitframesettings : table
-	---@field ClearUnitOnHide boolean true
-	---@field ShowCastBar boolean true
-	---@field ShowPowerBar boolean true
-	---@field ShowUnitName boolean true
-	---@field ShowBorder boolean true
-	---@field CanModifyHealhBarColor boolean true
-	---@field ColorByAggro boolean false
-	---@field FixedHealthColor boolean false
-	---@field UseFriendlyClassColor boolean true
-	---@field UseEnemyClassColor boolean true
-	---@field ShowTargetOverlay boolean true
-	---@field BorderColor table
-	---@field CanTick boolean
-	---@field Width number
-	---@field Height number
-	---@field PowerBarHeight number
-	---@field CastBarHeight number
-
-	---@class df_unitframemixin
-	---@field WidgetType string
-	---@field Settings df_unitframesettings
-	---@field SetHealthBarColor fun(self:df_unitframe, r:number, g:number?, b:number?, a:number?)
-	---@field SetUnit fun(self:df_unitframe, unit:string?) sets the unit to be shown in the unit frame
-	---@field OnTick fun(self:df_unitframe, deltaTime:number?) if CanTick is true, this function will be called every frame
 
 	detailsFramework.UnitFrameFunctions = {
 		WidgetType = "unitFrame",
@@ -2248,9 +2000,6 @@ end
 			end
 		end,
 
-		--if the unit is controlling a vehicle, need to show the vehicle instead
-		--.unit and .displayedUnit is always the same execept when the unit is controlling a vehicle, then .displayedUnit is the unitID for the vehicle
-		--todo: see what 'UnitTargetsVehicleInRaidUI' is, there's a call for this in the CompactUnitFrame.lua but zero documentation
 		CheckVehiclePossession = function(self)
 			--this unit is possessing a vehicle?
 			local unitPossessVehicle = (IS_WOW_PROJECT_MAINLINE) and UnitHasVehicleUI(self.unit)	or false
@@ -2481,33 +2230,8 @@ end
 		end,
 	}
 
----@class df_unitframe : button, df_unitframemixin
----@field unit string
----@field displayedUnit string
----@field guid guid
----@field class class
----@field name actorname
----@field unitInVehicle boolean
----@field border frame
----@field overlayFrame frame
----@field unitName fontstring
----@field healthBar df_healthbar
----@field castBar df_castbar
----@field powerBar df_powerbar
----@field targetOverlay texture
----@field Settings df_unitframesettings
-
 local globalBaseFrameLevel = 1 -- to be increased + used across each new plate
 
--- ~unitframe
----create a unit frame with a health bar, cast bar and power bar
----@param parent frame
----@param name string?
----@param unitFrameSettingsOverride table?
----@param healthBarSettingsOverride table?
----@param castBarSettingsOverride table?
----@param powerBarSettingsOverride table?
----@return df_unitframe
 function detailsFramework:CreateUnitFrame(parent, name, unitFrameSettingsOverride, healthBarSettingsOverride, castBarSettingsOverride, powerBarSettingsOverride)
 	local parentName = name or ("DetailsFrameworkUnitFrame" .. tostring(math.random(1, 100000000)))
 

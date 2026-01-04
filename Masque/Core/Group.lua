@@ -575,7 +575,7 @@ function GMT:SetCallback()
 	local Addon = self.Addon
 
 	if Addon and (not self.CB_Warned) then
-		-- print("|cffff8800Masque Warning:|r", Addon, "called the deprecated API method, |cff000099'SetCallback'|r.  Please notify the author or post in the relevant issue on the Masque project page.")--lnui
+		print("|cffff8800Masque Warning:|r", Addon, "called the deprecated API method |cff000099'SetCallback'|r. Please update", Addon, "or notify its author.")
 		self.CB_Warned = true
 	end
 end

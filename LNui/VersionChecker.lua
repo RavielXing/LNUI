@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 407
+    local version = 408
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,15 +89,18 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2025年12月30日更新内容][407版]：|r
-1.团队框架(Cell)升级到273
-2.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.3
-3.全职业天赋汇总(MurlokExport)升级到20251229.014054
-4.技能栏保存(Myslot)升级到5.25.0
-5.稀有精英探测(RareScanner)升级到11.2.7.4
-6.按钮美化(Masque)用回11.2.8，11.2.9会造成显示“一条横线”问题
-|cffffb3007.Hekili输出助手(Hekili)下架
-(Interface\AddOns文件夹下，请删除Hekili文件夹)|r
+        content:SetText([[|cff19CCF9[2026年1月3日更新内容][408版]：|r
+1.拍卖小助手(Auctionator)升级到307
+2.背包增强插件(Baganator)升级到775
+3.背包物品同步(Syndicator)升级到254
+4.地图全笔记(HandyNotes_MapNotes)升级到3.2.2
+5.家宅装饰清单(HomeBound)升级到1.21_CN
+6.商人界面扩展(Krowi_ExtendedVendorUI)升级到19.1
+7.按钮美化(Masque)升级到11.2.10
+8.全职业天赋汇总(MurlokExport)升级到20260103.012136
+9.一键驱散(Decursive)升级到2.7.32
+10.多米诺动作条(Dominos)升级到11.2.14
+11.库文件(!!!Libs)升级到20260103
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

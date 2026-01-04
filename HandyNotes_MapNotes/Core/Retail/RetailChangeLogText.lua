@@ -1,9 +1,10 @@
 local ADDON_NAME, ns = ...
 
-ns.CurrentAddonVersion = "3.2.1"
-ns.PreviousAddonVersion_1 = "3.2.0"
+ns.CurrentAddonVersion = "3.2.2"
+ns.PreviousAddonVersion_1 = "3.2.1"
 
 ns.LOCALE_CHANGELOGS = {
+  { version = "3.2.2", table = ns.LOCALE_CHANGELOG_3_2_2 },
   { version = "3.2.1", table = ns.LOCALE_CHANGELOG_3_2_1 },
   { version = "3.2.0", table = ns.LOCALE_CHANGELOG_3_2_0 },
   { version = "3.1.9", table = ns.LOCALE_CHANGELOG_3_1_9 },
@@ -60,6 +61,74 @@ ns.LOCALE_CHANGELOG_3_2_ = { -- empty backup file
 
   koKR = [[
 
+]],
+}
+
+ns.LOCALE_CHANGELOG_3_2_2 = {
+  deDE = [[
+• Zuerst wünsche euch allen ein gutes neues Jahr mit viel Glück und Gesundheit.
+
+• Die Option zum Ausblenden der MapNotes-Icons auf der Housingmap wurde unter „Hauptstadt“ und „Hauptstadt-Minimap“ hinzugefügt.
+]],
+
+  enUS = [[
+• First of all, I wish you all a happy new year with lots of luck and good health.
+
+• The option to hide MapNotes icons on the housing map has been added under "Capital City" and "Capital City Minimap".
+]],
+
+  frFR = [[
+• Tout d’abord, je vous souhaite à tous une bonne année, avec beaucoup de chance et de santé.
+
+• L’option permettant de masquer les icônes MapNotes sur la carte de logement a été ajoutée sous « Capitale » et « Mini-carte de la capitale ».
+]],
+
+  itIT = [[
+• Innanzitutto auguro a tutti voi un felice anno nuovo, con tanta fortuna e buona salute.
+
+• L’opzione per nascondere le icone MapNotes sulla mappa degli alloggi è stata aggiunta sotto "Capitale" e "Minimappa della capitale".
+]],
+
+  esES = [[
+• En primer lugar, os deseo a todos un feliz año nuevo con mucha suerte y salud.
+
+• La opción para ocultar los iconos de MapNotes en el mapa de viviendas se ha añadido en "Capital" y "Minimapa de la capital".
+]],
+
+  esMX = [[
+• Antes que nada, les deseo a todos un feliz año nuevo con mucha suerte y salud.
+
+• La opción para ocultar los iconos de MapNotes en el mapa de viviendas se agregó en "Capital" y "Minimapa de la capital".
+]],
+
+  ptBR = [[
+• Antes de tudo, desejo a todos um feliz ano novo, com muita sorte e saúde.
+
+• A opção para ocultar os ícones do MapNotes no mapa de habitação foi adicionada em "Capital" e "Minimapa da capital".
+]],
+
+  ruRU = [[
+• Прежде всего, желаю всем счастливого Нового года, удачи и крепкого здоровья.
+
+• Параметр скрытия значков MapNotes на карте жилья был добавлен в разделы «Столица» и «Мини-карта столицы».
+]],
+
+  zhCN = [[
+• 首先，祝大家新年快乐，幸福安康。
+
+• 已在“主城”和“主城小地图”中添加了在住宅地图上隐藏 MapNotes 图标的选项。
+]],
+
+  zhTW = [[
+• 首先，祝大家新年快樂，健康平安。
+
+• 已在「主城」與「主城小地圖」中新增在住宅地圖上隱藏 MapNotes 圖示的選項。
+]],
+
+  koKR = [[
+• 먼저, 모두에게 행운과 건강이 가득한 새해를 기원합니다.
+
+• 하우징 지도에서 MapNotes 아이콘을 숨기는 옵션이 "수도" 및 "수도 미니맵"에 추가되었습니다.
 ]],
 }
 

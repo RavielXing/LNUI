@@ -106,64 +106,6 @@ raid:SetScript("OnClick", function()
     F.ShowRaidRosterFrame()
 end)
 
--- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
--- tools:SetSize(20, 10)
--- tools:EnableMouse(true)
--- P.Point(tools, "LEFT", raid, "RIGHT", 1, 0)
--- RegisterButtonEvents(tools)
--- tools:SetAttribute("_onclick", [[
---     print(self:GetFrameRef("main"))
---     print(self:GetAttribute("main"))
--- ]])
--- SecureHandlerSetFrameRef(tools, "main", cellMainFrame)
-
--- REVIEW: raid tool button
---[===[
-local frame = CreateFrame("Frame", nil, cellMainFrame, "BackdropTemplate")
-Cell.StylizeFrame(frame)
-frame:SetSize(100, 100)
-frame:SetPoint("BOTTOMLEFT", cellMainFrame, "TOPLEFT", 0, 30)
-frame:Hide()
-
-local mark = Cell.CreateButton(frame, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
-mark:SetPoint("CENTER")
-mark:SetSize(20, 20)
-mark.texture = mark:CreateTexture(nil, "ARTWORK")
-mark.texture:SetColorTexture(1, 0, 0, 0.4)
-mark.texture:SetAllPoints(mark)
-mark:SetAttribute("type", "worldmarker")
-mark:SetAttribute("marker", 1)
-
--- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
-local tools = CreateFrame("Frame", nil, menuFrame, "BackdropTemplate,SecureHandlerMouseUpDownTemplate")
-Cell.StylizeFrame(tools)
-tools:SetSize(20, 10)
-tools:EnableMouse(true)
-P.Point(tools, "LEFT", raid, "RIGHT", 1, 0)
-tools:SetFrameStrata("MEDIUM")
-RegisterButtonEvents(tools)
--- tools:SetScript("_onclick", function()
---     print(frame:IsShown())
--- end)
-tools:SetFrameRef("frame", frame)
-
-tools:SetAttribute("_onmousedown", [=[
-    -- self, button
-    local frame = self:GetFrameRef("frame")
-    local raidMarksFrame = self:GetFrameRef("raidMarksFrame")
-    if frame:IsShown() then
-        frame:Hide()
-        raidMarksFrame:Hide()
-    else
-        frame:Show()
-        raidMarksFrame:Show()
-    end
-]=])
-]===]
-
--------------------------------------------------
--- LoadingBar
--------------------------------------------------
 local loadingBar = CreateFrame("StatusBar", "CellLoadingBar", options)
 loadingBar:Hide()
 loadingBar:SetStatusBarTexture(Cell.vars.whiteTexture)
@@ -172,28 +114,6 @@ P.Height(loadingBar, 1)
 P.Point(loadingBar, "BOTTOMLEFT", options, 1, 1)
 P.Point(loadingBar, "BOTTOMRIGHT", options, -1, 1)
 
--------------------------------------------------
--- MemoryUsage
--------------------------------------------------
---[==[@debug@
--- local memUsage = CreateFrame("Frame", nil, cellMainFrame)
--- memUsage:SetSize(10, 10)
--- memUsage:SetPoint("LEFT", raid, "RIGHT", 5, 0)
--- memUsage.text = memUsage:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
--- memUsage.text:SetPoint("LEFT")
--- memUsage:SetScript("OnUpdate", function(self, elapsed)
---     self.elapsed = (self.elapsed or 0) + elapsed
---     if self.elapsed > 1 then
---         UpdateAddOnMemoryUsage()
---         memUsage.text:SetFormattedText("%.2fMB", GetAddOnMemoryUsage("Cell")/1024)
---         self.elapsed = 0
---     end
--- end)
---@end-debug@]==]
-
--------------------------------------------------
--- fadeIn & fadeOut
--------------------------------------------------
 local fadingIn, fadedIn, fadingOut, fadedOut
 menuFrame.fadeIn = menuFrame:CreateAnimationGroup()
 menuFrame.fadeIn.alpha = menuFrame.fadeIn:CreateAnimation("alpha")
@@ -286,10 +206,6 @@ local function UpdateHoverFrame()
     end
 
     hoverFrame:ClearAllPoints()
-    -- hoverFrame:SetPoint("TOP", top, 0, hoverTop)
-    -- hoverFrame:SetPoint("BOTTOM", bottom, 0, hoverBottom)
-    -- hoverFrame:SetPoint("LEFT", left, hoverLeft, 0)
-    -- hoverFrame:SetPoint("RIGHT", right, hoverRight, 0)
     hoverFrame:SetPoint("TOP", top, 0, 1)
     hoverFrame:SetPoint("BOTTOM", bottom, 0, -1)
     hoverFrame:SetPoint("LEFT", left, -1, 0)
@@ -302,16 +218,6 @@ end
 local tankIcon = F.GetDefaultRoleIconEscapeSequence("TANK")
 local healerIcon = F.GetDefaultRoleIconEscapeSequence("HEALER")
 local damagerIcon = F.GetDefaultRoleIconEscapeSequence("DAMAGER")
-
--- local GetGroupMemberCountsForDisplay = GetGroupMemberCountsForDisplay
--- if not GetGroupMemberCountsForDisplay then
---     GetGroupMemberCountsForDispla = function()
---         local data = GetGroupMemberCounts()
---         data.DAMAGER = data.DAMAGER + data.NOROLE --People without a role count as damager
---         data.NOROLE = 0
---         return data
---     end
--- end
 
 local function GetRaidSetupDetail(role)
     local line = "  "
@@ -379,25 +285,6 @@ local function MainFrame_GroupTypeChanged(groupType)
 end
 Cell.RegisterCallback("GroupTypeChanged", "MainFrame_GroupTypeChanged", MainFrame_GroupTypeChanged)
 
--------------------------------------------------
--- event
--------------------------------------------------
--- cellMainFrame:RegisterEvent("PET_BATTLE_OPENING_START")
--- cellMainFrame:RegisterEvent("PET_BATTLE_OVER")
--- cellMainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
--- cellMainFrame:SetScript("OnEvent", function(self, event, ...)
---     if event == "PET_BATTLE_OPENING_START" then
---         cellMainFrame:Hide()
---     elseif event == "PET_BATTLE_OVER" then
---         cellMainFrame:Show()
---     -- elseif event == "PLAYER_ENTERING_WORLD" then
---     --     tools:SetFrameRef("raidMarksFrame", Cell.frames.raidMarksFrame)
---     end
--- end)
-
--------------------------------------------------
--- load & update
--------------------------------------------------
 local function UpdatePosition()
     local anchor = Cell.vars.currentLayoutTable["main"]["anchor"]
 
@@ -486,22 +373,6 @@ local function UpdateMenu(which)
     if not which or which == "fadeOut" then
         if CellDB["general"]["fadeOut"] then
             menuFrame.fadeOut:Play()
-            -- local totalElapsed = 0
-            -- menuFrame:SetScript("OnUpdate", function(self, elapsed)
-            --     totalElapsed = totalElapsed + elapsed
-            --     if totalElapsed >= 0.25 then
-            --         totalElapsed = 0
-            --         if (options:IsShown() and options:IsMouseOver(hoverTop, hoverBottom, hoverLeft, hoverRight)) or (raid:IsShown() and raid:IsMouseOver(hoverTop, hoverBottom, hoverLeft, hoverRight)) then -- mouseover
-            --             if not (fadingIn or fadedIn) then
-            --                 menuFrame.fadeIn:Play()
-            --             end
-            --         else -- mouseout
-            --             if not (fadingOut or fadedOut) then
-            --                 menuFrame.fadeOut:Play()
-            --             end
-            --         end
-            --     end
-            -- end)
         else
             menuFrame.fadeIn:Play()
             -- menuFrame:SetScript("OnUpdate", nil)

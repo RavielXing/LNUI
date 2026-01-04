@@ -17,18 +17,23 @@ loadHelper:RegisterEvent("ADDON_LOADED");
 function loadHelper:OnEvent(event, arg1, arg2)
     if event == "ADDON_LOADED" then
         if arg1 == addonName then -- This always needs to load
-            addon.Plugins:InjectOptions();
+            KrowiEVU.PluginsApi:InjectPluginOptions();
             addon.Options:Load(true);
 
-            addon.Plugins:Load();
+            KrowiEVU.PluginsApi:LoadPlugins();
 
             addon.Gui.MerchantItemsContainer:LoadMaxNumItemSlots();
+
+            addon.Gui.FilterButton:Load();
+            addon.Gui.SearchBox:Load();
+            addon.Gui.OptionsButton:Load();
+            -- if addon.Util.IsMainline then
+                addon.Gui.TokenBanner:Load();
+            -- end
 
             addon.Icon:Load();
 
             addon.Api.Load();
-
-            KrowiEVU_OptionsButton:ShowHide();
 
             if addon.Util.IsMainline then
                 C_HousingCatalog.CreateCatalogSearcher(); -- Pre-load the housing catalog searcher to prevent lag when first used

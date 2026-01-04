@@ -11,76 +11,6 @@ local unpack = unpack
 local wipe = table.wipe
 local _
 
---[=[
-    file description: this file has the code for the object editor
-    the object editor itself is a frame and has a scrollframe as canvas showing another frame where there's the options for the editing object
-
---]=]
-
-
---the editor doesn't know which key in the profileTable holds the current value for an attribute, so it uses a map table to find it.
---the mapTable is a table with the attribute name as a key, and the value is the profile key. For example, {["size"] = "text_size"} means profileTable["text_size"] = 10.
-
-
-
-
----@class df_editor : frame, df_optionsmixin, df_editormixin
----@field options table
----@field registeredObjects df_editor_objectinfo[]
----@field registeredObjectsByID table<any, df_editor_objectinfo>
----@field editingObject uiobject
----@field editingProfileTable table
----@field editingProfileMap table
----@field editingOptions df_editobjectoptions
----@field currentObjectNinePoints df_ninepoints
----@field editingExtraOptions table
----@field registeredObjectInfo df_editor_objectinfo
----@field moverGuideLines table<string, texture>
----@field onEditCallback function
----@field optionsFrame frame
----@field overTheTopFrame frame
----@field objectSelector df_scrollbox
----@field moverFrames df_editor_mover[]
----@field canvasScrollBox df_canvasscrollbox
----@field AnchorFrames df_editor_anchorframes
-
----@class df_editor_attribute
----@field key string?
----@field label string?
----@field widget string
----@field default any?
----@field minvalue number?
----@field maxvalue number?
----@field step number?
----@field usedecimals boolean?
----@field subkey string?
-
----@class df_editor_objectinfo : table
----@field object uiobject
----@field label string
----@field id any
----@field profiletable table
----@field profilekeymap table
----@field subtablepath string?
----@field extraoptions table
----@field callback function?
----@field options df_editobjectoptions
----@field selectButton button
----@field refFrame frame usually the parent of the object registered
-
----@class df_editor_mover_movinginfo : table
----@field startX number
----@field startY number
----@field restingX number
----@field restingY number
-
----@class df_editor_mover : frame
----@field MovingInfo df_editor_mover_movinginfo
----@field ObjectBackgroundTexture texture
----@field MoverIcon texture
----@field bIsMoving boolean
-
---which object attributes are used to build the editor menu for each object type
 local attributes = {
     ---@type df_editor_attribute[]
     Texture = {
@@ -327,54 +257,6 @@ local attributes = {
     },
 }
 
----@class df_editormixin : table
----@field CreateMoverGuideLines fun(self:df_editor)
----@field CreateMoverFrames fun(self:df_editor):df_editor_mover[]
----@field CreateObjectSelectionList fun(self:df_editor, scroll_width:number, scroll_height:number, scroll_lines:number, scroll_line_height:number):df_scrollbox
----@field GetAllRegisteredObjects fun(self:df_editor):df_editor_objectinfo[]
----@field GetEditingObject fun(self:df_editor):uiobject
----@field GetEditingObjectIndex fun(self:df_editor):number?
----@field GetEditingOptions fun(self:df_editor):df_editobjectoptions
----@field GetExtraOptions fun(self:df_editor):table
----@field GetEditingProfile fun(self:df_editor):table, table
----@field GetOnEditCallback fun(self:df_editor):function
----@field GetOptionsFrame fun(self:df_editor):df_menu
----@field GetCanvasScrollBox fun(self:df_editor):df_canvasscrollbox
----@field GetObjectSelector fun(self:df_editor):df_scrollbox
----@field GetOverTheTopFrame fun(self:df_editor):frame
----@field GetMoverFrames fun(self:df_editor):df_editor_move
----@field GetObjectById fun(self:df_editor, id:string):df_editor_objectinfo
----@field GetObjectByRef fun(self:df_editor, object:uiobject):df_editor_objectinfo
----@field GetObjectByIndex fun(self:df_editor, index:number):df_editor_objectinfo
----@field GetObjectByObjectInfo fun(self:df_editor, objectInfo:df_editor_objectinfo):df_editor_objectinfo
----@field GetEditingRegisteredObject fun(self:df_editor):df_editor_objectinfo
----@field EditObject fun(self:df_editor, object:df_editor_objectinfo)
----@field EditObjectById fun(self:df_editor, id:any)
----@field EditObjectByIndex fun(self:df_editor, index:number)
----@field PrepareObjectForEditing fun(self:df_editor)
----@field StartObjectMovement fun(self:df_editor, anchorSettings:df_anchor)
----@field StopObjectMovement fun(self:df_editor)
----@field RegisterObject fun(self:df_editor, object:uiobject, localizedLabel:string, id:string, profileTable:table, subTablePath:string, profileKeyMap:table, extraOptions:table?, callback:function?, options:df_editobjectoptions?, refFrame:frame):df_editor_objectinfo
----@field UnregisterObject fun(self:df_editor, object:uiobject)
----@field OnHide fun(self:df_editor)
----@field OnShow fun(self:df_editor)
----@field CreateSelectedTextures fun(self:df_editor)
----@field ShowSelectedTextures fun(self:df_editor, object:uiobject)
----@field GetProfileTableFromObject fun(self:df_editor, object:df_editor_objectinfo):table
----@field UpdateGuideLinesAnchors fun(self:df_editor)
----@field UpdateProfileTableOnAllRegisteredObjects fun(self:df_editor, profileTable:table)
----@field UpdateProfileTable fun(self:df_editor, identifier:any, profileTable:table):boolean change the profile table, identifier is the ID, index or object reference of the registered object info
----@field UpdateProfileSubTablePath fun(self:df_editor, identifier:any, subTablePath:string) change the subTablePath, identifier is the ID, index, object reference of the registered object info
----@field Refresh fun(self:df_editor) re-start editing the object that is currently being edited
-
----@class df_editobjectoptions : table
----@field use_colon boolean? if true a colon is shown after the option name
----@field can_move boolean? if true the object can be moved
----@field use_guide_lines boolean? if true guide lines are shown when the object is being moved
----@field text_template table
----@field icon any atlasName atlasTable (from DF:CreateAtlas) or texture path|id
-
----@type df_editobjectoptions
 local editObjectDefaultOptions = {
     use_colon = false,
     can_move = true,
@@ -382,24 +264,6 @@ local editObjectDefaultOptions = {
     text_template = detailsFramework:GetTemplate("font", "OPTIONS_FONT_TEMPLATE"),
 }
 
----@class df_editor_defaultoptions : table
----@field width number
----@field height number
----@field options_width number
----@field create_object_list boolean
----@field object_list_width number
----@field object_list_height number
----@field object_list_lines number
----@field object_list_line_height number
----@field text_template table
----@field no_anchor_points boolean
----@field start_editing_callback fun(editorFrame: df_editor, registeredObject: df_editor_objectinfo)?
----@field selection_texture string
----@field selection_size number
-
---editorFrame.options.text_template
-
----@type df_editor_defaultoptions
 local editorDefaultOptions = {
     width = 400,
     height = 548,
@@ -429,9 +293,6 @@ local getParentTable = function(profileTable, profileKey)
     return parentTable
 end
 
----@param self df_editor
----@param identifier any
----@return df_editor_objectinfo?
 local getRegisteredObject = function(self, identifier)
     if (type(identifier) == "string") then
         return self:GetObjectById(identifier)
@@ -618,18 +479,6 @@ detailsFramework.EditorMixin = {
         end
     end,
 
----@class df_editor_anchorframes : table
----@field anchorFrames table
----@field DisableAllAnchors fun(self:df_editor_anchorframes)
----@field SetupAnchorsForObject fun(self:df_editor_anchorframes, anchorTable:table)
----@field SelectAnchorPoint fun(self:df_editor_anchorframes)
----@field GetAnchorFrame fun(self:df_editor_anchorframes, index:number):frame
----@field SetNotInUseForAllAnchors fun(self:df_editor_anchorframes)
----@field SetNotInUse fun(self:df_editor_anchorframes, anchorFrame:frame)
----@field SetInUse fun(self:df_editor_anchorframes, anchorFrame:frame)
----@field CreateNineAnchors fun(self:df_editor_anchorframes)
-
-    --screen position offset is the XY screen position offset from the bottom left of the screen, they are always positive, they go from 0 to screen width or height
     CreateAnchorFrames = function(editorFrame)
         --table containing 9 buttons, each one in a different position of the object, indexes one to nine in this order: topleft, left, bottomleft, bottom, bottomright, right, topright, top, center
         editorFrame.AnchorFrames = {
@@ -819,12 +668,6 @@ detailsFramework.EditorMixin = {
                         moverFrame.MovingInfo.restingY = y
                         moverFrame:SetScript("OnUpdate", onTickNotMoving)
 
-                        --local currentNinePoints = editorFrame.currentObjectNinePoints
-                        --local startX, startY = moverFrame:GetCenter()
-                        --local closestPoint = editorFrame.currentObjectNinePoints:GetClosestPoint(CreateVector2D(startX, startY))
-                        --if (closestPoint ~= parentTable.side) then
-                            --print("side is different", closestPoint, parentTable.side)
-                        --end
                     end)
 
                     moverFrame:ClearAllPoints()
@@ -866,10 +709,6 @@ detailsFramework.EditorMixin = {
                 self.ObjectBackgroundTexture:SetPoint("topleft", object, "topleft", -2, 2)
                 self.ObjectBackgroundTexture:SetPoint("bottomright", object, "bottomright", 2, -2) --using points instead of size due to width height being secret values in some object
 
-                --local objectWidth = object:GetWidth()
-                --local objectHeight = object:GetHeight()
-                --print("object name:", object:GetName(), object:GetObjectType())
-                --self.ObjectBackgroundTexture:SetSize(objectWidth, objectHeight)
             end,
         }
 
@@ -1296,10 +1135,6 @@ detailsFramework.EditorMixin = {
         return true
     end,
 
-    ---@param self df_editor
-    ---@param identifier any
-    ---@param profileTable table
-    ---@return boolean
     UpdateProfileTable = function(self, identifier, profileTable)
         assert(identifier, "UpdateProfileTable() expects a registered object identifier on #1 parameter.")
         assert(type(profileTable) == "table", "UpdateProfileTable() expects a table on #2 parameter.")

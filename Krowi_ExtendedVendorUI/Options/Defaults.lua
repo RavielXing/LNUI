@@ -12,5 +12,15 @@ addon.Options.Defaults = {
         ShowOptionsButton = true,
         ShowHideOption = true,
         RememberFilter = false,
+        RememberSearch = false,
+        RememberSearchBetweenVendors = false,
+        TokenBanner = {
+            MoneyLabel = "Icon",
+            MoneyAbbreviate = "None",
+            ThousandsSeparator = "Space",
+            MoneyGoldOnly = false,
+            MoneyColored = true,
+	        CurrencyAbbreviate = "None",
+        }
     }
 };

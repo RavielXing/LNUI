@@ -216,15 +216,6 @@ for _, t in pairs(defaultSpecFilter) do
         specIcons[st[1]] = select(4, GetSpecializationInfoForSpecID(st[1]))
     end
 end
--- for class, classId in F.IterateClasses() do
---     local t = {class, {}}
---     for i = 1, GetNumSpecializationsForClassID(classId) do
---         local id, _, _, icon = GetSpecializationInfoForClassID(classId, i)
---         specIcons[id] = icon
---         tinsert(t[2], {id, true})
---     end
---     tinsert(defaultSpecFilter, t)
--- end
 
 local defaultQuickAssistTable = {
     ["enabled"] = false,

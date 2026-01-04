@@ -1,11 +1,5 @@
---sort when showing by zone
---faction buttons are hidding when summary hide()
-
--- ~review
-
 local addonId, wqtInternal = ...
 
---world quest tracker object
 local WorldQuestTracker = WorldQuestTrackerAddon
 if (not WorldQuestTracker) then
 	return
@@ -81,12 +75,6 @@ function WorldQuestTracker:WaitUntilWorldMapIsClose()
 	WorldQuestTracker.ScheduledMapFrameShownCheck = C_Timer.NewTicker(1, WorldQuestTracker.UpdateCurrentStandingZone)
 end
 
-
-
---~mapchange ~map change ~change map ~changemap
-
-
--- default world quest pins from the map
 hooksecurefunc(WorldMap_WorldQuestPinMixin, "RefreshVisuals", function(self)
 	if (self.questID) then
 		WorldQuestTracker.DefaultWorldQuestPin [self.questID] = self
@@ -128,9 +116,7 @@ local allow_map_change = function(...)
 	end
 end
 
--- 8.0 is this still applied? - argus button is nameless in 8.0
 if (BrokenIslesArgusButton) then
-	--> at the current PTR state, goes directly to argus map
 	BrokenIslesArgusButton:HookScript("OnClick", function(self)
 		if (not BrokenIslesArgusButton:IsProtected() and WorldQuestTracker.db.profile.rarescan.autosearch and WorldQuestTracker.db.profile.rarescan.add_from_premade and WorldQuestTracker.LastGFSearch + WorldQuestTracker.db.profile.rarescan.autosearch_cooldown < time()) then
 			C_LFGList.Search(6, LFGListSearchPanel_ParseSearchTerms(""))
@@ -260,9 +246,6 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 			wqtInternal.CreateSummary()
 
-			--> some addon is adding these words on the global namespace.
-			--> I trully believe that it's not intended at all, so let's just clear.
-			--> it is messing with the framework.
 			_G ["left"] = nil
 			_G ["right"] = nil
 			_G ["topleft"] = nil
@@ -526,13 +509,8 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 				WorldQuestTrackerBanPanel:Show()
 			end
 
-			--go to broken isles button ~worldquestbutton ~worldmapbutton ~worldbutton
-			--create two world quest button, for alliance and horde
-
 			local toggleButtonsAlpha = 0.75
 
-			--user reported on this line "attempt to index a nil value": The following error message appears ONCE when opening the world map after logging in. It appears regardless of windowed or full screen world map. It does not appear again after closing and reopening the world map:
-			--looks like ElvUI removes the highlight texture from the button
 			local closeButtonHighlightTexture = WorldMapFrame.SidePanelToggle.CloseButton:GetHighlightTexture()
 			if (closeButtonHighlightTexture) then
 				closeButtonHighlightTexture:SetAlpha(toggleButtonsAlpha)
@@ -694,8 +672,6 @@ WorldQuestTracker.OnToggleWorldMap = function(self)
 
 			--create shadow below order by zone button
 			ToggleQuestsSummaryButton.ShadowBelow = ToggleQuestsSummaryButton:CreateTexture(nil, "border")
-			--ToggleQuestsSummaryButton.ShadowBelow:SetTexture([[Interface\ENCOUNTERJOURNAL\DungeonJournal]])
-			--ToggleQuestsSummaryButton.ShadowBelow:SetTexCoord(900/1024, 934/1024, 15/512, 46/512)
 			ToggleQuestsSummaryButton.ShadowBelow:SetPoint("left", ToggleQuestsSummaryButton, "left", 0, 0)
 			ToggleQuestsSummaryButton.ShadowBelow:SetSize(100, 20)
 			ToggleQuestsSummaryButton.ShadowBelow:SetColorTexture(0, 0, 0, 0.3)

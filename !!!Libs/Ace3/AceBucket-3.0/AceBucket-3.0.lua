@@ -6,10 +6,8 @@ if not AceBucket then return end -- No Upgrade needed
 AceBucket.buckets = AceBucket.buckets or {}
 AceBucket.embeds = AceBucket.embeds or {}
 
--- the libraries will be lazyly bound later, to avoid errors due to loading order issues
 local AceEvent, AceTimer
 
--- Lua APIs
 local tconcat = table.concat
 local type, next, pairs, select = type, next, pairs, select
 local tonumber, tostring, rawset = tonumber, tostring, rawset
@@ -17,9 +15,6 @@ local assert, loadstring, error = assert, loadstring, error
 
 local bucketCache = setmetatable({}, {__mode='k'})
 
---[[
-	 xpcall safecall implementation
-]]
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -32,13 +27,9 @@ local function safecall(func, ...)
 	end
 end
 
--- FireBucket ( bucket )
---
--- send the bucket to the callback function and schedule the next FireBucket in interval seconds
 local function FireBucket(bucket)
 	local received = bucket.received
 
-	-- we dont want to fire empty buckets
 	if next(received) ~= nil then
 		local callback = bucket.callback
 		if type(callback) == "string" then
@@ -51,9 +42,8 @@ local function FireBucket(bucket)
 			received[k] = nil
 		end
 
-		-- if the bucket was not empty, schedule another FireBucket in interval seconds
 		bucket.timer = AceTimer.ScheduleTimer(bucket, FireBucket, bucket.interval, bucket)
-	else -- if it was empty, clear the timer and wait for the next event
+	else
 		bucket.timer = nil
 	end
 end
@@ -65,14 +55,12 @@ local function BucketHandler(self, event, arg1)
 
 	self.received[arg1] = (self.received[arg1] or 0) + 1
 
-	-- if we are not scheduled yet, start a timer on the interval for our bucket to be cleared
 	if not self.timer then
 		self.timer = AceTimer.ScheduleTimer(self, FireBucket, self.interval, self)
 	end
 end
 
 local function RegisterBucket(self, event, interval, callback, isMessage)
-	-- try to fetch the librarys
 	if not AceEvent or not AceTimer then
 		AceEvent = LibStub:GetLibrary("AceEvent-3.0", true)
 		AceTimer = LibStub:GetLibrary("AceTimer-3.0", true)
@@ -131,7 +119,6 @@ function AceBucket:UnregisterBucket(handle)
 		AceEvent.UnregisterAllEvents(bucket)
 		AceEvent.UnregisterAllMessages(bucket)
 
-		-- clear any remaining data in the bucket
 		for k in pairs(bucket.received) do
 			bucket.received[k] = nil
 		end
@@ -142,14 +129,11 @@ function AceBucket:UnregisterBucket(handle)
 		end
 
 		AceBucket.buckets[handle] = nil
-		-- store our bucket in the cache
 		bucketCache[bucket] = true
 	end
 end
 
---- Unregister all buckets of the current addon object (or custom "self").
 function AceBucket:UnregisterAllBuckets()
-	-- hmm can we do this more efficient? (it is not done often so shouldn't matter much)
 	for handle, bucket in pairs(AceBucket.buckets) do
 		if bucket.object == self then
 			AceBucket.UnregisterBucket(self, handle)
@@ -157,9 +141,6 @@ function AceBucket:UnregisterAllBuckets()
 	end
 end
 
-
-
--- embedding and embed handling
 local mixins = {
 	"RegisterBucketEvent",
 	"RegisterBucketMessage",
@@ -167,8 +148,6 @@ local mixins = {
 	"UnregisterAllBuckets",
 }
 
--- Embeds AceBucket into the target object making the functions from the mixins list available on target:..
--- @param target target object to embed AceBucket in
 function AceBucket:Embed( target )
 	for _, v in pairs( mixins ) do
 		target[v] = self[v]

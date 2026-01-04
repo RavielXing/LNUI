@@ -1023,7 +1023,7 @@ function PawnCommand(Command)
 			VgerCore.Message("Usage: /pawn compare [ left ItemID | ItemLink [ right ]] ItemID | ItemLink")
 			VgerCore.Message("  /pawn compare 16795")
 			VgerCore.Message("  /pawn compare left item:16795:0:0")
-			VgerCore.Message("  /pawn compare left |cffa335ee|Hitem:16795|h[Arcanist Crown]|h|r right 16914")
+			VgerCore.Message("  /pawn compare left |Hitem:16795|h[Arcanist Crown]|h right 16914")--lnui
 		end
 	else
 		PawnUsage()

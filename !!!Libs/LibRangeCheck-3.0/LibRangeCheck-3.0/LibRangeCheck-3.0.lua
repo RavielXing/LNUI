@@ -1,6 +1,5 @@
-
 local MAJOR_VERSION = "LibRangeCheck-3.0"
-local MINOR_VERSION = 30
+local MINOR_VERSION = 31
 
 ---@class lib
 local lib, oldminor = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
@@ -12,6 +11,7 @@ local interfaceVersion = select(4, GetBuildInfo())
 
 local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
+local isTBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 local isMidnight = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and interfaceVersion >= 120000
 
@@ -4001,7 +4001,6 @@ local function getCachedRange(unit, noItems, maxCacheAge)
     return cacheItem.minRange, cacheItem.maxRange
   end
 
-  -- otherwise create a new or update the existing cache item
   local result = cacheItem or {}
   result.minRange, result.maxRange = getRange(unit, noItems)
   result.updateTime = currentTime
@@ -4122,14 +4121,8 @@ lib.harmNoItemsRCInCombat = {}
 
 lib.failedItemRequests = {}
 
--- << Public API
-
---- The callback name that is fired when checkers are changed.
--- @field
 lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
--- "export" it, maybe someone will need it for formatting
---- Constant for Melee range (2yd).
--- @field
+
 lib.MeleeRange = MeleeRange
 
 function lib:findSpellIndex(spell)
@@ -4150,7 +4143,6 @@ function lib:getRangeAsString(unit, checkVisible, showOutOfRange)
   return minRange .. " - " .. maxRange
 end
 
--- initialize RangeCheck if not yet initialized or if "forced"
 function lib:init(forced)
   if self.initialized and not forced then
     return
@@ -4436,15 +4428,12 @@ function lib:scheduleAuraCheck()
   self.frame:Show()
 end
 
-
--- << load-time initialization
-
 function lib:activate()
   if not self.frame then
     local frame = CreateFrame("Frame")
     self.frame = frame
 
-    if not isMidnight then
+    if not (isMidnight or isTBC) then
       frame:RegisterEvent("LEARNED_SPELL_IN_TAB")
     end
     frame:RegisterEvent("CHARACTER_POINTS_CHANGED")
@@ -4460,7 +4449,6 @@ function lib:activate()
 
     local _, playerClass = UnitClass("player")
     if playerClass == "MAGE" or playerClass == "SHAMAN" then
-      -- Mage and Shaman gladiator gloves modify spell ranges
       frame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
     end
   end
@@ -4487,8 +4475,6 @@ function lib:activate()
 
   self:scheduleInit()
 end
-
---- BEGIN CallbackHandler stuff
 
 do
   lib.RegisterCallback = lib.RegisterCallback

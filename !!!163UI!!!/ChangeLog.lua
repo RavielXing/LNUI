@@ -8,6 +8,19 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFF8000★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年1月3日更新内容][408版]：|r
+1.拍卖小助手(Auctionator)升级到307
+2.背包增强插件(Baganator)升级到775
+3.背包物品同步(Syndicator)升级到254
+4.地图全笔记(HandyNotes_MapNotes)升级到3.2.2
+5.家宅装饰清单(HomeBound)升级到1.21_CN
+6.商人界面扩展(Krowi_ExtendedVendorUI)升级到19.1
+7.按钮美化(Masque)升级到11.2.10
+8.全职业天赋汇总(MurlokExport)升级到20260103.012136
+9.一键驱散(Decursive)升级到2.7.32
+10.多米诺动作条(Dominos)升级到11.2.14
+11.库文件(!!!Libs)升级到20260103
+
 |cff19CCF9[2025年12月30日更新内容][407版]：|r
 1.团队框架(Cell)升级到273
 2.商人界面扩展(Krowi_ExtendedVendorUI)升级到16.3
