@@ -10,7 +10,7 @@
 ## Category-zhTW: 團隊
 ## Notes: Party cooldown tracker. /oc
 ## Author: Treebonker
-## Version: v2.8.28
+## Version: v2.8.29
 ## SavedVariables: OmniCDDB
 ## OptionalDeps: Ace3, LibOmniCDC, LibDeflate, LibSharedMedia-3.0, UTF8, LibDualSpec-1.0
 ## X-License: All Rights Reserved

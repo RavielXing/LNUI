@@ -1,27 +1,28 @@
 local _, db = ...
 local STAR_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star"
 local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
-local HORDE_ICON_TEXTURE = STAR_TEXTURE
-local ALLIANCE_ICON_TEXTURE = STAR2_TEXTURE
+local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
+local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
+local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
 
-
--- 由 电视卫士 于 2026/01/03 为 HomeBound 1.21 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/01/07 为 HomeBound 1.22 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友（尤其是皮皮大佬）的信息支持和测试协助
 
-hb_settings = hb_settings or { 
-	scale = 1.0, 
-	hideCompleted = false, 
+hb_settings = hb_settings or {
+	scale = 1.0,
+	hideCompleted = false,
 	hideNonFavorited = false,
 	useTomTom = true,
 	closeOnEsc = true,
 	toggleKeybind = nil,
-	completedAchievs = {}, 
-	completedQuest = {}, 
+	completedAchievs = {},
+	completedQuest = {},
 	completedDrop = {},
-	favorites = {}, 
-	showMinimapButton = true, 
-	tabFilters = {}
+	favorites = {},
+	showMinimapButton = true,
+	tabFilters = {},
+	showVendorCheckmarks = true
 }
 dbHB = {minimap = {hide = false}}
 
@@ -39,6 +40,8 @@ local currentFaction = 1
 local currentTab = "decor"
 local hb_options_category = nil
 local currentSearchQuery = ""
+local currentPopupNpcID = nil
+local currentPopupNpcName = nil
 
 local function ApplyBackdrop(f, r, g, b, a)
 	f:SetBackdrop({
@@ -79,6 +82,23 @@ local function GetCachedItemName(itemID)
 		end)
 	end
 	return "物品加载中……", true
+end
+
+local function ItemPassesRequirements(itemID)
+	
+	local filters = hb_settings.tabFilters["vendors"]
+	if not filters then return true end
+	
+	if filters.achievement and filters.quest and filters.reputation then return true end
+
+	local data = db.decorItem and db.decorItem[itemID]
+	if not data then return true end
+
+	if data.reqAchiev and not filters.achievement then return false end
+	if data.reqQuest and not filters.quest then return false end
+	if data.reqRep and not filters.reputation then return false end
+
+	return true
 end
 
 local function AnchorPreviewToTooltip(previewFrame, tooltip)
@@ -266,6 +286,35 @@ popupGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateCo
 local vendorPopupTitle = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 vendorPopupTitle:SetPoint("TOP", 0, -12); vendorPopupTitle:SetText("售卖商品"); vendorPopupTitle:SetTextColor(1, 0.82, 0)
 
+local popupIconCache = {} 
+
+local vendorCheckmarkToggle = CreateFrame("CheckButton", nil, vendorPopup, "UICheckButtonTemplate")
+vendorCheckmarkToggle:SetSize(28, 28)
+vendorCheckmarkToggle:SetPoint("RIGHT", vendorPopupTitle, "LEFT", -6, 0) 
+vendorCheckmarkToggle.text:Hide()
+vendorCheckmarkToggle:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_TOP")
+	GameTooltip:SetText("展示醒目标记")
+	GameTooltip:Show()
+end)
+vendorCheckmarkToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+vendorCheckmarkToggle:SetScript("OnClick", function(self)
+	local isChecked = self:GetChecked()
+	hb_settings.showVendorCheckmarks = isChecked
+	for _, container in pairs(popupIconCache) do
+		if container:IsShown() and container.btn and container.btn.isCollected then
+			container.checkFrame:SetShown(isChecked)
+		end
+	end
+end)
+
+local vendorPopupHiddenText = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+vendorPopupHiddenText:SetFont(STANDARD_TEXT_FONT, 12)
+vendorPopupHiddenText:SetTextColor(0.9, 0.9, 0.9, 1)
+vendorPopupHiddenText:SetPoint("TOP", vendorPopupTitle, "BOTTOM", 0, -2)
+vendorPopupHiddenText:Hide()
+vendorPopup.hiddenText = vendorPopupHiddenText
+
 local titleSeparator = vendorPopup:CreateTexture(nil, "ARTWORK")
 titleSeparator:SetHeight(2); titleSeparator:SetColorTexture(0.4, 0.4, 0.4, 0.8)
 titleSeparator:SetPoint("TOPLEFT", 10, -36); titleSeparator:SetPoint("TOPRIGHT", -10, -36)
@@ -276,8 +325,6 @@ recipeTitle:SetFont(STANDARD_TEXT_FONT, 14); recipeTitle:SetText("图纸："); r
 local vendorPopupCloseBtn = CreateFrame("Button", nil, vendorPopup, "UIPanelCloseButton")
 vendorPopupCloseBtn:SetPoint("TOPRIGHT", 0, 0); vendorPopupCloseBtn:SetSize(30, 30)
 vendorPopupCloseBtn:SetScript("OnClick", function() vendorPopup:Hide() end)
-
-local popupIconCache = {} 
 
 local function GetPopupIconFrame(index)
 	local container = popupIconCache[index]
@@ -302,6 +349,20 @@ local function GetPopupIconFrame(index)
 		icon:SetPoint("TOPLEFT", 2, -2); icon:SetPoint("BOTTOMRIGHT", -2, 2)
 		icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 		container.icon = icon
+		
+		local checkFrame = CreateFrame("Frame", nil, container)
+		checkFrame:SetSize(18, 18)
+		checkFrame:SetPoint("BOTTOM", 0, -10)
+		checkFrame:SetFrameLevel(borderFrame:GetFrameLevel() + 10)
+		checkFrame:Hide()
+		
+		local checkTex = checkFrame:CreateTexture(nil, "ARTWORK")
+		checkTex:SetAllPoints()
+		checkTex:SetTexture(COLLECTED_ICON_TEXTURE)
+		checkFrame.texture = checkTex
+		
+		container.checkFrame = checkFrame
+
 		local countBar = CreateFrame("Frame", nil, container)
 		countBar:SetSize(50, 16)
 		countBar:SetPoint("TOP", borderFrame, "BOTTOM", 0, 0)
@@ -380,15 +441,24 @@ local function SetupPopupButton(container, data, typeStr)
 	if typeStr == "vendor" then
 		btn.isCollected = IsItemCollected(itemID)
 		borderFrame:SetBackdropBorderColor(btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, 1)
+		
+		if btn.isCollected and hb_settings.showVendorCheckmarks then 
+			container.checkFrame:Show() 
+		else 
+			container.checkFrame:Hide() 
+		end
+		
 		container:SetSize(50, 50)
 		container.countBar:Hide()
 	elseif typeStr == "reagent" then
 		borderFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+		container.checkFrame:Hide()
 		container:SetSize(50, 66)
 		container.countText:SetText(data.amount or 1)
 		container.countBar:Show()
 	else
 		borderFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+		container.checkFrame:Hide()
 		container:SetSize(50, 50)
 		container.countBar:Hide()
 	end
@@ -418,13 +488,48 @@ end
 
 local function ShowVendorPopup(npcID, vendorName)
 	if not npcID or not db.vendorItems or not db.vendorItems[npcID] then return end
-	local items = db.vendorItems[npcID]
-	vendorPopupTitle:SetText((vendorName or "Vendor") .. "售卖：")
+	
+	currentPopupNpcID = npcID
+	currentPopupNpcName = vendorName or currentPopupNpcName
+
+	local allItems = db.vendorItems[npcID]
+	
+	local addedItems = {}
+	local totalCount = #allItems
+	local hiddenCount = 0
+	
+	for _, itemID in ipairs(allItems) do
+		if ItemPassesRequirements(itemID) then
+			table.insert(addedItems, itemID)
+		else
+			hiddenCount = hiddenCount + 1
+		end
+	end
+
+	vendorPopupTitle:SetText((currentPopupNpcName or "Vendor") .. "售卖：")
+	
+	vendorCheckmarkToggle:Show()
+	vendorCheckmarkToggle:SetChecked(hb_settings.showVendorCheckmarks)
+	
 	recipeTitle:Hide()
 	for _, frame in pairs(popupIconCache) do frame:Hide() end
+	
+	local topOffset = -48
+	if hiddenCount > 0 then
+		vendorPopup.hiddenText:SetText("（" .. hiddenCount .. "个物品被隐藏）")
+		vendorPopup.hiddenText:Show()
+		titleSeparator:SetPoint("TOPLEFT", 10, -50)
+		titleSeparator:SetPoint("TOPRIGHT", -10, -50)
+		topOffset = -62
+	else
+		vendorPopup.hiddenText:Hide()
+		titleSeparator:SetPoint("TOPLEFT", 10, -36)
+		titleSeparator:SetPoint("TOPRIGHT", -10, -36)
+	end
+	
 	local tileSize, margin = 50, 12
 	local columns = 6
-	local _, height = LayoutPopupItems(items, "vendor", 0, 25, -48, tileSize + margin)
+	local _, height = LayoutPopupItems(addedItems, "vendor", 0, 25, topOffset, tileSize + margin)
 	local totalWidth = (25 * 2) + (columns * (tileSize + margin)) - margin
 	vendorPopup:SetSize(totalWidth, height + 4)
 	vendorPopup:Show()
@@ -434,6 +539,13 @@ local function ShowReagentsPopup(itemData)
 	local reagents = itemData.reagents
 	if not reagents then return end
 	vendorPopupTitle:SetText("需要材料：")
+	
+	vendorCheckmarkToggle:Hide()
+	
+	vendorPopup.hiddenText:Hide()
+	titleSeparator:SetPoint("TOPLEFT", 10, -36)
+	titleSeparator:SetPoint("TOPRIGHT", -10, -36)
+	
 	recipeTitle:Hide()
 	for _, frame in pairs(popupIconCache) do frame:Hide() end
 	local tileSize, margin, columns = 50, 12, 6
@@ -624,6 +736,12 @@ local tabDrops = CreateBottomTab("Drops", "掉落", "Interface\\Icons\\Achieveme
 local tabProfessions = CreateBottomTab("Professions", "专业", "Interface\\Icons\\Trade_Alchemy")
 UpdateTabStyles()
 
+local function RefreshVendorPopup()
+	if vendorPopup:IsShown() and currentPopupNpcID then
+		ShowVendorPopup(currentPopupNpcID, currentPopupNpcName)
+	end
+end
+
 local filterButton = CreateFrame("DropdownButton", "HB_FilterButton", frame, "WowStyle1FilterDropdownTemplate")
 filterButton:SetSize(120, 24); filterButton:SetPoint("TOPLEFT", 10, -60); filterButton:SetText("筛选")
 filterButton.Text:ClearAllPoints(); filterButton.Text:SetPoint("CENTER")
@@ -641,11 +759,21 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 	factionMenu:CreateCheckbox("中立", function() return activeFilters.neutral end, function() activeFilters.neutral = not activeFilters.neutral; BuildUI() end)
 	factionMenu:CreateCheckbox("联盟", function() return activeFilters.alliance end, function() activeFilters.alliance = not activeFilters.alliance; BuildUI() end)
 	factionMenu:CreateCheckbox("部落", function() return activeFilters.horde end, function() activeFilters.horde = not activeFilters.horde; BuildUI() end)
+	
+	if currentTab == "vendors" then
+		local reqMenu = rootDescription:CreateButton("需求")
+		reqMenu:CreateCheckbox("成就", function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI(); RefreshVendorPopup() end)
+		reqMenu:CreateCheckbox("任务", function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI(); RefreshVendorPopup() end)
+		reqMenu:CreateCheckbox("声望", function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
+	end
+
 	rootDescription:CreateDivider()
 	rootDescription:CreateButton("重置筛选", function() 
 		activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true; 
 		if currentTab == "decor" then activeFilters.achievement = true; activeFilters.quest = true; end
+		if currentTab == "vendors" then activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; end
 		BuildUI() 
+		RefreshVendorPopup()
 	end)
 end)
 
@@ -812,19 +940,19 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 	local star = line.starButton
 	if isFavorited then
 		 star:Show()
-		 star.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+		 star.icon:SetTexture(STAR2_TEXTURE)
 		 line.rightText:SetPoint("RIGHT", -32, 0) 
 	else
 		 star:Hide()
-		 star.icon:SetTexture(HORDE_ICON_TEXTURE)
+		 star.icon:SetTexture(STAR_TEXTURE)
 		 line.rightText:SetPoint("RIGHT", -10, 0)
 	end
 	star:SetScript("OnClick", function() ToggleFavorite(rewardData) end)
 	star:SetScript("OnEnter", function(self) 
 		if isFavorited then
-			self.icon:SetTexture(HORDE_ICON_TEXTURE)
+			self.icon:SetTexture(STAR_TEXTURE)
 		else
-			self.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+			self.icon:SetTexture(STAR2_TEXTURE)
 		end
 		ResetCursor() 
 		line:LockHighlight()
@@ -832,9 +960,9 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 	star:SetScript("OnLeave", function(self)
 		if self:GetParent():IsMouseOver() then
 			 if isFavorited then
-				self.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+				self.icon:SetTexture(STAR2_TEXTURE)
 			 else
-				self.icon:SetTexture(HORDE_ICON_TEXTURE)
+				self.icon:SetTexture(STAR_TEXTURE)
 			 end
 			 return
 		end
@@ -845,7 +973,7 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 			 self:Hide()
 			 line.rightText:SetPoint("RIGHT", -10, 0)
 		else
-			 self.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+			 self.icon:SetTexture(STAR2_TEXTURE)
 		end
 	end)
 end
@@ -872,14 +1000,14 @@ local function StandardizeLineScripts(line, onEnter, onClick, onLeave, isFavorit
 		self.rightText:SetPoint("RIGHT", -32, 0)
 		if self.starButton:IsMouseOver() then
 			if isFavorited then
-				self.starButton.icon:SetTexture(HORDE_ICON_TEXTURE)
+				self.starButton.icon:SetTexture(STAR_TEXTURE)
 			else
-				self.starButton.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+				self.starButton.icon:SetTexture(STAR2_TEXTURE)
 			end
 		elseif not isFavorited then
-			self.starButton.icon:SetTexture(HORDE_ICON_TEXTURE)
+			self.starButton.icon:SetTexture(STAR_TEXTURE)
 		else
-			self.starButton.icon:SetTexture(ALLIANCE_ICON_TEXTURE)
+			self.starButton.icon:SetTexture(STAR2_TEXTURE)
 		end
 		if onEnter then onEnter(self) end
 	end)
@@ -1109,6 +1237,9 @@ function BuildUI()
 		local items = (currentTab == "vendors" and group.npcs) or (currentTab == "drops" and group.items) or (currentTab == "professions" and group.items) or group.achievements
 		if items then
 			for _, item in ipairs(items) do
+				groupTotal = groupTotal + 1
+				if IsRewardComplete(item) then groupCompleted = groupCompleted + 1 end
+
 				local showStructural = true
 				local rewardFaction = GetRewardFaction(item)
 				local factionMatch = (rewardFaction == "neutral" and activeFilters.neutral) or (rewardFaction == "alliance" and activeFilters.alliance) or (rewardFaction == "horde" and activeFilters.horde)
@@ -1119,8 +1250,6 @@ function BuildUI()
 					if not typeMatch then showStructural = false end
 				end
 				if showStructural then
-					groupTotal = groupTotal + 1
-					if IsRewardComplete(item) then groupCompleted = groupCompleted + 1 end
 					local showSearch = true
 					if currentSearchQuery ~= "" then
 						local nameToCheck = ""
@@ -1142,7 +1271,23 @@ function BuildUI()
 							showSearch = false
 						end
 					end
-					if showSearch then table.insert(visibleRewards, item) end
+					
+					local showReqs = true
+					if currentTab == "vendors" then
+						local hasAnyPass = false
+						local vItems = db.vendorItems[item.id]
+						if vItems then
+							for _, vItem in ipairs(vItems) do
+								if ItemPassesRequirements(vItem) then
+									hasAnyPass = true
+									break
+								end
+							end
+						end
+						if not hasAnyPass then showReqs = false end
+					end
+
+					if showSearch and showReqs then table.insert(visibleRewards, item) end
 				end
 			end
 		end
@@ -1338,6 +1483,9 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		hb_settings.completedQuest = hb_settings.completedQuest or {}
 		hb_settings.completedDrop = hb_settings.completedDrop or {}
 		hb_settings.favorites = hb_settings.favorites or {}
+		
+		if hb_settings.showVendorCheckmarks == nil then hb_settings.showVendorCheckmarks = true end
+		
 		db.decorIdToItemId = {}
 		if db.decorItem then
 			for itemID, data in pairs(db.decorItem) do db.decorIdToItemId[data.decorID] = itemID end
@@ -1346,19 +1494,24 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
 		if hb_settings.closeOnEsc == nil then hb_settings.closeOnEsc = true end
 		hb_settings.tabFilters = hb_settings.tabFilters or {}
-		local function InitializeTabFilter(tabName, includeType)
+		local function InitializeTabFilter(tabName, includeType, includeReqs)
 			 if not hb_settings.tabFilters[tabName] then
 					 hb_settings.tabFilters[tabName] = { neutral = true, alliance = true, horde = true }
 					 if includeType then
 							 hb_settings.tabFilters[tabName].achievement = true
 							 hb_settings.tabFilters[tabName].quest = true
 					 end
+					 if includeReqs then
+						hb_settings.tabFilters[tabName].achievement = true
+						hb_settings.tabFilters[tabName].quest = true
+						hb_settings.tabFilters[tabName].reputation = true
+					 end
 			 end
 		end
-		InitializeTabFilter("decor", true)
-		InitializeTabFilter("vendors", false)
-		InitializeTabFilter("drops", false)
-		InitializeTabFilter("professions", false)
+		InitializeTabFilter("decor", true, false)
+		InitializeTabFilter("vendors", false, true)
+		InitializeTabFilter("drops", false, false)
+		InitializeTabFilter("professions", false, false)
 		local ldb = LibStub:GetLibrary("LibDataBroker-1.1", true)
 		if ldb then
 			local dataobj = ldb:NewDataObject("HomeBound", { type = "launcher", icon = 7252953, label = "HomeBound", text = "HomeBound", name = "HomeBound",

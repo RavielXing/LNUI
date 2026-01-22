@@ -5,7 +5,7 @@ local math_floor       = math.floor
 local Utils_Formatting = env.WPM:New("wpm_modules\\utils\\formatting")
 
 
--- API
+-- API，lnui
 ----------------------------------------------------------------------------------------------------
 
 function Utils_Formatting.FormatMoney(copperTotal)
@@ -25,4 +25,11 @@ function Utils_Formatting.FormatTime(seconds)
     local strSeconds = secs > 0 and secs .. "秒" or ""
 
     return hours, minutes, secs, strHours, strMinutes, strSeconds
+end
+
+function Utils_Formatting.FormatTimeNoSeconds(seconds)
+    if seconds >= 60 then
+        return SecondsToTime(seconds, false, false, 1)
+    end
+    return SecondsToTime(seconds)
 end

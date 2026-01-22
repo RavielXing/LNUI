@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs, Baganator
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 254
+## Version: 257
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 

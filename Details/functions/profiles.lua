@@ -867,6 +867,8 @@ local default_profile = {
 	fade_speed = 0.15,
 	use_self_color = false,
 
+	damage_meter_type = 0,
+
 	--minimap
 		minimap = {hide = false, radius = 160, minimapPos = 220, onclick_what_todo = 1, text_type = 1, text_format = 3},
 		data_broker_text = "",
@@ -1878,7 +1880,7 @@ function Details:RestoreState_CurrentMythicDungeonRun()
 				end)
 				return
 			else
-				-- print("D! (debug) mythic level isn't equal.", mythicLevel, savedTable.level)
+				-- print("D! (debug) mythic level isn't equal.", mythicLevel, savedTable.level)--lnui
 			end
 		else
 			-- print("D! (debug) zone name or zone Id isn't the same:", zoneName, savedTable.dungeon_name, currentZoneID, savedTable.dungeon_zone_id)--lnui

@@ -1,5 +1,34 @@
+---@diagnostic disable: assign-type-mismatch, cast-local-type
+-- *********************************************************
+-- **               Deadly Boss Mods - Core               **
+-- **              https://deadlybossmods.com             **
+-- **          https://patreon.com/deadlybossmods         **
+-- *********************************************************
+--
+-- This addon is written and copyrighted by:
+--    * Paul Emmerich (Tandanu @ EU-Aegwynn) (DBM-Core)
+--    * Martin Verges (Nitram @ EU-Azshara) (DBM-GUI)
+--    * Adam Williams (Omegal @ US-Whisperwind) (Primary boss mod author & DBM maintainer)
+--
+-- The localizations are written by:
+--    * enGB/enUS: Omegal				Twitter @MysticalOS
+--    * deDE: Ebmor
+--    * ruRU: TOM_RUS					https://curseforge.com/profiles/TOM_RUS/
+--    * zhTW: Whyv						ultrashining@gmail.com
+--    * koKR: Elnarfim					---
+--    * zhCN: Mini Dragon				projecteurs@gmail.com
+--
+--
+-- Special thanks to:
+--    * Arta
+--    * Tennberg (a lot of fixes in the enGB/enUS localization)
+--    * nBlueWiz (a lot of previous fixes in the koKR localization as well as boss mod work) Contact: everfinale@gmail.com
+--
+---@class DBMCoreNamespace
 local private = select(2, ...)
 
+--WARNING: DBM is dangerously close too 200 local variables, avoid adding locals to the file scope.
+--More modulation or scoping is needed to reduce this
 local DBMPrefix = "D5"
 local DBMSyncProtocol = 1
 private.DBMPrefix = DBMPrefix
@@ -47,19 +76,21 @@ end
 ---@class DBM
 local DBM = private:GetPrototype("DBM")
 _G.DBM = DBM
-DBM.Revision = parseCurseDate("20251223171631")
+DBM.Revision = parseCurseDate("20260106235910")
 DBM.TaintedByTests = false -- Tests may mess with some internal state, you probably don't want to rely on DBM for an important boss fight after running it in test mode
 
 local fakeBWVersion, fakeBWHash = 401, "34b582e"--401.4
 local PForceDisable
 -- The string that is shown as version
-DBM.DisplayVersion = "12.0.9"--Core version
+DBM.DisplayVersion = "12.0.10"--Core version
 DBM.classicSubVersion = 0
 DBM.dungeonSubVersion = 0
-DBM.ReleaseRevision = releaseDate(2025, 12, 23) -- the date of the latest stable version that is available, optionally pass hours, minutes, and seconds for multiple releases in one day
+DBM.ReleaseRevision = releaseDate(2026, 1, 6) -- the date of the latest stable version that is available, optionally pass hours, minutes, and seconds for multiple releases in one day
 PForceDisable = 20--When this is incremented, trigger force disable regardless of major patch
 DBM.HighestRelease = DBM.ReleaseRevision --Updated if newer version is detected, used by update nags to reflect critical fixes user is missing on boss pulls
 
+-- support for github downloads, which doesn't support curse keyword expansion
+-- just use the latest release revision
 if not DBM.Revision then
 	DBM.Revision = DBM.ReleaseRevision
 end
@@ -524,6 +555,11 @@ do
 	end
 end
 
+--------------------------------------------------------
+--  Cache frequently used global variables in locals  --
+--------------------------------------------------------
+-- these global functions are accessed all the time by the event handler
+-- so caching them is worth the effort
 local ipairs, pairs, next = ipairs, pairs, next
 local tonumber, tostring = tonumber, tostring
 local tinsert, tremove, twipe, tsort, tconcat = table.insert, table.remove, table.wipe, table.sort, table.concat
@@ -562,8 +598,18 @@ local RAID_CLASS_COLORS = _G["CUSTOM_CLASS_COLORS"] or RAID_CLASS_COLORS-- for P
 -- this is not technically a lib and instead a standalone addon but the api is available via LibStub
 local CustomNames = C_AddOns.IsAddOnLoaded("CustomNames") and LibStub and LibStub("CustomNames")
 
+---------------------------------
+--  General (local) functions  --
+---------------------------------
 local checkEntry, removeEntry = tableUtils.checkEntry, tableUtils.removeEntry
 
+---Whisper/Whisper Sync filter function
+---@param sender any string for non realId and number for realId. Pass to true for realID
+---@param checkFriends boolean? checks sender against friends list
+---@param checkGuild boolean? checks sender against guild roster
+---@param filterRaid boolean? checks sender against group members of your raid
+---@param isRealIdMessage boolean? set true if this is a RealID whisper/comm
+---@return boolean
 local function checkForSafeSender(sender, checkFriends, checkGuild, filterRaid, isRealIdMessage)
 	if checkFriends then
 		--Check Battle.net friends
@@ -620,6 +666,12 @@ local function checkForSafeSender(sender, checkFriends, checkGuild, filterRaid, 
 	return false
 end
 
+---Automatically sends an addon message to the appropriate channel (INSTANCE_CHAT, RAID or PARTY)
+---@param protocol number
+---@param prefix string
+---@param msg any
+---@param priority string ChatThottleLib sync priority
+---@param isLogged boolean?
 local function sendSync(protocol, prefix, msg, priority, isLogged)
 	if DBM:MidRestrictionsActive() then return end--Block all in instance syncs in Midnight Alpha
 	if dbmIsEnabled or prefix == "V" or prefix == "H" then--Only show version checks if force disabled, nothing else
@@ -650,6 +702,13 @@ local function sendSync(protocol, prefix, msg, priority, isLogged)
 end
 private.sendSync = sendSync
 
+---Wrapper to send non logged and logged syncs to a specific player via whisper
+---@param protocol number
+---@param prefix string
+---@param msg any
+---@param whisperTarget string
+---@param priority string ChatThottleLib sync priority
+---@param isLogged boolean?
 local function sendWhisperSync(protocol, prefix, msg, whisperTarget, priority, isLogged)
 	if DBM:MidRestrictionsActive() then return end--Block all in instance syncs in Midnight Alpha
 	local fullname = playerName .. "-" .. normalizedPlayerRealm
@@ -660,6 +719,10 @@ local function sendWhisperSync(protocol, prefix, msg, whisperTarget, priority, i
 	end
 end
 
+---Customized syncing specifically for guild comms
+---@param protocol number
+---@param prefix string
+---@param msg any
 local function sendGuildSync(protocol, prefix, msg)
 	if DBM:MidRestrictionsActive() then return end--Block all in instance syncs in Midnight Alpha
 	if IsInGuild() and (dbmIsEnabled or prefix == "V" or prefix == "H") then--Only show version checks if force disabled, nothing else
@@ -670,6 +733,12 @@ local function sendGuildSync(protocol, prefix, msg)
 end
 private.sendGuildSync = sendGuildSync
 
+---Sync Object specifically for out in the world sync messages that have different rules than standard syncs
+---@param self DBM
+---@param protocol number
+---@param prefix string
+---@param msg any
+---@param noBNet boolean?
 local function SendWorldSync(self, protocol, prefix, msg, noBNet)
 	if not dbmIsEnabled then return end--Block all world syncs if force disabled
 	if DBM:MidRestrictionsActive() then return end--Block all in instance syncs in Midnight Alpha
@@ -726,6 +795,11 @@ local function SendWorldSync(self, protocol, prefix, msg, noBNet)
 	end
 end
 
+---Automatically sends an addon message to the appropriate channel (INSTANCE_CHAT, RAID or PARTY)
+---@param prefix string
+---@param msg any
+---@param channel string
+---@param priority string ChatThottleLib sync priority
 local function sendBWSync(prefix, msg, channel, priority)
 	if DBM:MidRestrictionsActive() then return end--Block all in instance syncs in Midnight Alpha
 	if dbmIsEnabled and not IsTrialAccount() then--Only show version checks if force disabled, nothing else
@@ -735,6 +809,8 @@ local function sendBWSync(prefix, msg, channel, priority)
 end
 private.sendBWSync = sendBWSync
 
+-- sends a whisper to a player by their character name or BNet presence id
+-- returns true if the message was sent, nil otherwise
 local function sendWhisper(target, msg)
 	if DBM:MidRestrictionsActive() then return end--Block all in instance chat messages in Midnight Alpha
 	if IsTrialAccount() then return end
@@ -747,6 +823,11 @@ local function sendWhisper(target, msg)
 	end
 end
 
+-----------------------
+--  Utility Methods  --
+-----------------------
+
+---@param season SeasonID?
 function DBM:IsSeasonal(season)
 	if season and Enum.SeasonID then
 		return Enum.SeasonID[season] == private.currentSeason
@@ -755,6 +836,9 @@ function DBM:IsSeasonal(season)
 	end
 end
 
+
+--Catch alls to basically allow encounter mods to use pre retail changes within mods
+---@param self DBMModOrDBM
 function DBM:IsClassic()
 	return not private.isRetail
 end
@@ -826,6 +910,11 @@ function bossModPrototype:CheckBigWigs(name)
 	end
 end
 
+---Automatic spell icon parsing
+---@param spellId any
+---@param objectType string?
+---@param fallbackIcon any?
+---@return any
 function DBM:ParseSpellIcon(spellId, objectType, fallbackIcon)
 	local icon
 	if objectType and objectType == "achievement" then
@@ -846,6 +935,10 @@ function DBM:ParseSpellIcon(spellId, objectType, fallbackIcon)
 	return icon or fallbackIcon or 136116
 end
 
+---Automatic spell name parsing
+---@param spellId any
+---@param objectType string?
+---@return any
 function DBM:ParseSpellName(spellId, objectType)
 	local spellName
 	if objectType and objectType == "achievement" then
@@ -864,7 +957,9 @@ end
 
 do
 	local customSpellNamesByspellId = {}
-
+	---Function for Registering Spell Renames/ShortText to original spellIDs
+	---@param spellId number Original spellID of spell and not alternate ID
+	---@param AltName string Custom name used for the spell and not alternateID
 	function DBM:RegisterAltSpellName(spellId, AltName)
 		--Protection against internal and external misuse
 		--Also filters spellIds 0-5 which are typically not real spellids such as phase announces or spell-less timer objects
@@ -881,6 +976,11 @@ do
 	end
 end
 
+--------------
+--  Events  --
+--------------
+---@alias DBMModOrDBM DBMMod|DBM
+---@alias DBMEvent WowEvent|CombatlogEvent|DBMUnfilteredEvent
 do
 	local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 	---@type table<DBMEvent, DBMModOrDBM[]>
@@ -933,7 +1033,17 @@ do
 	--Function exclusively used in classic era to make it a little cleaner to mass unifiy modules to auto check spellid or spellName based on game flavor
 	--As of 1.15.0 classic era now has spellids, but want to keep wrapper for now in case they ever revert this or they decide to do classic fresh with no IDs one day
 	function argsMT:IsSpell(...)
-
+--		if isClassic then
+--			--ugly ass performance wasting checks that have to first convert Ids to names because #nochanges
+--			for i = 1, select('#', ...) do
+--				local spellName = DBM:GetSpellInfo(select(i, ...))
+--				if spellName and spellName == args.spellName then
+--					return true
+--				end
+--			end
+--			return false
+--		else
+		--Just simple table comoparison
 		for i = 1, select('#', ...) do
 			if args.spellId == select(i, ...) then
 				return true
@@ -2011,7 +2121,49 @@ do
 	end
 end
 
+-----------------
+--  Callbacks  --
+-----------------
 do
+	---@alias DBMCallbackEvent DBMTestEvent
+	--- |"BossMod_ShowNameplateAura"
+	--- |"BossMod_HideNameplateAura"
+	--- |"BossMod_EnableHostileNameplates"
+	--- |"BossMod_EnableFriendlyNameplates"
+	--- |"BossMod_DisableFriendlyNameplates"
+	--- |"BossMod_DisableHostileNameplates"
+	--- |"DBM_Debug"
+	--- |"DBM_SetStage"
+	--- |"DBM_AffixEvent"
+	--- |"DBM_EnemyEngaged"
+	--- |"DBM_TimerBegin"
+	--- |"DBM_TimerStart" Deprecated
+	--- |"DBM_TimerStop"
+	--- |"DBM_TimerFadeUpdate"
+	--- |"DBM_TimerUpdate"
+	--- |"DBM_TimerPause"
+	--- |"DBM_TimerResume"
+	--- |"DBM_TimerUpdateIcon"
+	--- |"DBM_NameplateBegin"
+	--- |"DBM_NameplateStart"
+	--- |"DBM_NameplateStop"
+	--- |"DBM_NameplateStopAll"
+	--- |"DBM_NameplatePause"
+	--- |"DBM_NameplateResume"
+	--- |"DBM_NameplateUpdate"
+	--- |"DBM_Announce"
+	--- |"DBM_raidJoin"
+	--- |"DBM_raidLeave"
+	--- |"DBM_partyJoin"
+	--- |"DBM_partyLeave"
+	--- |"DBM_MusicStart"
+	--- |"DBM_MusicStop"
+	--- |"DBM_UpdateZone"
+	--- |"DBM_Pull"
+	--- |"DBM_Kill"
+	--- |"DBM_Wipe"
+	--- |"DBM_PlaySound"
+	--- |"DBM_TestModStarted"
 	local callbacks = {}
 
 	function fireEvent(event, ...)
@@ -2282,6 +2434,15 @@ function DBM:CreateBreakTimer(timer)
 		return self:AddMsg(L.BREAK_USAGE)
 	end
 	timer = timer * 60
+	--Make sure 1 minute break timer is sent as a break timer and not a pull timer
+	--if timer == 60 then
+	--	timer = 61
+	--end
+	--if not private.isWrath then
+	--	--Send blizzard countdown timer that all users see (including modless)
+	--	C_PartyInfo.DoCountdown(timer)
+	--	DBM:Debug("Sending Blizzard Countdown Timer")
+	--else
 	private.sendSync(private.DBMSyncProtocol, "BT", timer, "ALERT")
 	self:Debug("Sending DBM Break Timer")
 	--end
@@ -2319,7 +2480,14 @@ do
 	end
 
 	local ignore = {}
-
+	---Standard Pizza Timer
+	---@param time number --time in seconds
+	---@param text string --timer text
+	---@param broadcast boolean? --if it should be broadcast to the raid
+	---@param sender any --who sent it (if it was started by sync)
+	---@param loop boolean? --if the timer should loop indefinitely
+	---@param terminate boolean? --if this is true, terminates the timer
+	---@param whisperTarget any
 	function DBM:CreatePizzaTimer(time, text, broadcast, sender, loop, terminate, whisperTarget)
 		if terminate or time == 0 then
 			self:Unschedule(loopTimer)
@@ -2415,7 +2583,7 @@ do
 			return
 		end
 		if self.NewerVersion and showConstantReminder >= 1 then
-			-- AddMsg(self, L.UPDATEREMINDER_HEADER:format(self.NewerVersion, showRealDate(self.HighestRelease)))
+			AddMsg(self, L.UPDATEREMINDER_HEADER:format(self.NewerVersion, showRealDate(self.HighestRelease)))
 		end
 		local firstLoad = false
 		if not C_AddOns.IsAddOnLoaded("DBM-GUI") then
@@ -2847,10 +3015,16 @@ do
 		"boss1", "boss2", "boss3", "boss4", "boss5", "boss6", "boss7", "boss8", "boss9", "boss10"
 	}
 
+	---Used Strictly to look up Enemy UnitId by GUID
+	---@param self DBMModOrDBM
+	---@param enemyGUID string
+	---@param bossOnly boolean? --Used when you only need to check "boss" unitids. Bypasses UnitTokenFromGUID (which checks EVERYTHING)
 	function DBM:GetUnitIdFromGUID(enemyGUID, bossOnly)
 		if self:IsPostMidnight() and IsInInstance() then return end
 		local returnUnitID
-
+		--First use blizzard internal client token check but only if it's not boss only
+		--(because blizzard checks every token imaginable, even more than fullEnemyUids does and they have boss as the END in their order selection)
+		--DBM prioiritzes the most common/useful tokens first, and rarely iterates passed even boss1, which is first token in OUR priorities
 		if UnitTokenFromGUID and not bossOnly then
 			returnUnitID = UnitTokenFromGUID(enemyGUID)
 		end
@@ -2867,6 +3041,10 @@ do
 		end
 	end
 
+	---Not to be confused with GetUnitIdFromGUID, in this function we don't know a specific guid so can't use UnitTokenFromGUID
+	---@param self DBMModOrDBM
+	---@param creatureID number
+	---@param bossOnly boolean? --Used when you only need to check "boss" unitids.
 	function DBM:GetUnitIdFromCID(creatureID, bossOnly)
 		if self:IsPostMidnight() and IsInInstance() then return end
 		--Always prioritize a quick boss unit scan on retail first
@@ -3014,6 +3192,9 @@ function DBM:GetNumGroupMembers()
 	return IsInGroup() and GetNumGroupMembers() or 1
 end
 
+---For returning the number of players actually in zone with us for status functions
+---<br>This is very touchy though and will fail if everyone isn't in same SUB zone (ie same room/area)
+---<br>It should work for pretty much any case but outdoor
 function DBM:GetNumRealGroupMembers()
 	if not IsInInstance() then--Not accurate outside of instances (such as world bosses)
 		return IsInGroup() and GetNumGroupMembers() or 1--So just return regular group members.
@@ -3043,6 +3224,11 @@ function DBM:GetModByCreatureId(cId)
 	return bossIds[cId]
 end
 
+--Creature/Vehicle/Pet
+----<type>:<subtype>:<realmID>:<mapID>:<serverID>:<dbID>:<creationbits>
+--Player/Item
+----<type>:<realmID>:<dbID>
+---@param self DBMModOrDBM
 function DBM:GetCIDFromGUID(guid)
 	if issecretvalue then
 		if issecretvalue(guid) then
@@ -3076,6 +3262,10 @@ function DBM:IsCreatureGUID(guid)
 	return guidType and (guidType == "Creature" or guidType == "Vehicle")--To determine, add pet or not?
 end
 
+--Scope, will only check if a unit is within 43 yards now
+---@param self DBMModOrDBM
+---@param range number
+---@param targetname string?
 function DBM:CheckNearby(range, targetname)
 	if not targetname and DBM.RangeCheck:GetDistanceAll(range) then--Do not use self on this function, because self might be bossModPrototype
 		return true--No target name means check if anyone is near self, period
@@ -3092,6 +3282,11 @@ function DBM:CheckNearby(range, targetname)
 	return false
 end
 
+--Ugly, Needs improvement in code style to just dump all numeric values as args
+--it's not meant to just wrap C_GossipInfo.GetOptions() but to dump out the meaningful values from it
+---@param self DBMModOrDBM
+---@param force boolean?
+---@return number?
 function DBM:GetGossipID(force)
 	if DBM.Options.DontAutoGossip and not force then return nil end
 	local table = C_GossipInfo.GetOptions()
@@ -3112,6 +3307,9 @@ function DBM:GetGossipID(force)
 	return nil
 end
 
+---Hybrid all in one object to auto check and confirm multiple gossip IDs at once
+---@param self DBMModOrDBM
+---@param confirm boolean?
 function DBM:SelectMatchingGossip(confirm, ...)
 	if DBM.Options.DontAutoGossip then return false end
 	local requestedIds = {...}
@@ -3135,6 +3333,9 @@ function DBM:SelectMatchingGossip(confirm, ...)
 	return false
 end
 
+---@param self DBMModOrDBM
+---@param gossipOptionID number
+---@param confirm boolean?
 function DBM:SelectGossip(gossipOptionID, confirm)
 	if gossipOptionID and not DBM.Options.DontAutoGossip then
 		if gossipOptionID < 10 then--Using Index
@@ -3155,6 +3356,9 @@ function DBM:SelectGossip(gossipOptionID, confirm)
 	end
 end
 
+---------------
+--  Options  --
+---------------
 function DBM:AddDefaultOptions(t1, t2)
 	for i, v in pairs(t2) do
 		if t1[i] == nil then
@@ -4192,6 +4396,9 @@ do
 		DBM:CheckAvailableModsByMap()
 	end
 
+	---Special event that fires when changing zones in TWW
+	---@param oldZone number if oldZone is -1, it means it's a loading screen
+	---@param newZone number
 	function DBM:PLAYER_MAP_CHANGED(oldZone, newZone)
 		self:Debug("PLAYER_MAP_CHANGED fired with oldZone " .. oldZone .. " and newZone " .. newZone, 2)
 		if oldZone == -1 then return end--Let legacy LOADING_SCREEN_DISABLED handle it for now. In future, PLAYER_MAP_CHANGED may replace LSD if classic gets it
@@ -4236,6 +4443,9 @@ do
 		end
 	end
 
+	---@param checkTable string
+	---@param checkValue any
+	---@param delay number?
 	function DBM:LoadModsOnDemand(checkTable, checkValue, delay)
 		self:Debug("LoadModsOnDemand fired for table " .. checkTable .. " value " .. tostring(checkValue))
 		local dmfMod
@@ -4411,9 +4621,19 @@ do
 	end
 end
 
+-----------------------------
+--  Handle Incoming Syncs  --
+-----------------------------
+
+--NOTE. Don't ever try to move this out of core. My testing showed it required storing nearly every local variable in core in private, gravely poluting and inflating it beyond any kind of rational
+
 do
 	local GetItemInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
 	local function checkForActualPull()
+		-- We don't need to check `RecordOnlyBosses` as it's already checked in where this function is called
+		-- If you have more than 1 mob, keep logging
+		-- If you're in mythic+, keep logging
+		-- Otherwise, stop logging post-pull timer ended
 		if #inCombat == 0 and difficulties.difficultyIndex ~= 8 then
 			DBM:StopLogging()
 		end
@@ -4422,6 +4642,29 @@ do
 	local DBMZoneCombatScanner = private:GetModule("TrashCombatScanningModule")
 
 	local syncHandlers, whisperSyncHandlers, guildSyncHandlers = {}, {}, {}
+
+	-- DBM uses the following prefixes since 4.1 as pre-4.1 sync code is going to be incompatible anways, so this is the perfect opportunity to throw away the old and long names
+	-- M = Mod
+	-- C = Combat start
+	-- ZC = Zone Combat
+	-- GC = Guild Combat Start
+	-- IS = Icon set info
+	-- K = Kill
+	-- H = Hi!
+	-- V = Incoming version information
+	-- U = User Timer
+	-- PT = Pull Timer (for sound effects, the timer itself is still sent as a normal timer)
+	-- RT = Request Timers
+	-- CI = Combat Info
+	-- TR = Timer Recovery
+	-- IR = Instance Info Request
+	-- IRE = Instance Info Requested Ended/Canceled
+	-- II = Instance Info
+	-- WBE = World Boss engage info
+	-- WBD = World Boss defeat info
+	-- WBA = World Buff Activation
+	-- RLO = Raid Leader Override
+	-- NS = Note Share
 
 	syncHandlers["M"] = function(sender, _, mod, revision, event, ...)
 		mod = DBM:GetModByName(mod or "")
@@ -4566,6 +4809,10 @@ do
 
 	local dummyMod -- dummy mod for the pull timer
 
+	---@param self DBM
+	---@param sender string
+	---@param timer any string or number only, but luaLS bitches if I actually tell it that
+	---@param blizzardTimer boolean?
 	local function pullTimerStart(self, sender, timer, blizzardTimer)
 		if not timer then return end
 		if not blizzardTimer then return end--Ignore old DBM version comms
@@ -4658,7 +4905,10 @@ do
 
 	do
 		local dummyMod2 -- dummy mod for the break timer
-
+		---@param self DBM
+		---@param timer number
+		---@param sender string
+		---@param isRecovery boolean?
 		function breakTimerStart(self, timer, sender, isRecovery)
 			local LFGTankException = IsPartyLFG and IsPartyLFG() and UnitGroupRolesAssigned(sender) == "TANK"
 			if not isRecovery and ((self:GetRaidRank(sender) == 0 and IsInGroup() and not LFGTankException) or select(2, IsInInstance()) == "pvp" or private.IsEncounterInProgress()) then
@@ -4717,6 +4967,9 @@ do
 			return
 		end
 		if timer == 0 or DBM:AntiSpam(1, "BT" .. sender) then
+			--For some reawson LuaLS is really stupid here. despite fact for it to be IMPOSSIBLE for timer to be anything but a valid number
+			--It expects an extra number check for no reason at all
+			---@diagnostic disable-next-line: param-type-mismatch
 			breakTimerStart(DBM, timer, sender)
 		end
 	end
@@ -4787,8 +5040,8 @@ do
 					end
 					--Find min revision.
 					updateNotificationDisplayed = 2
-					-- AddMsg(DBM, L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
-					-- AddMsg(DBM, L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, showRealDate(version)))
+					AddMsg(DBM, L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
+					AddMsg(DBM, L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, showRealDate(version)))
 					showConstantReminder = 1
 				elseif #newerVersionPerson >= 3 and updateNotificationDisplayed < 3 then--The following code requires at least THREE people to send that higher revision. That should be more than adaquate
 					--Disable if out of date and at least 3 players sent a higher forceDisable revision
@@ -4849,6 +5102,12 @@ do
 	guildSyncHandlers["GH"] = function()
 		if DBM.ReleaseRevision >= DBM.HighestRelease then--Do not send version to guild if it's not up to date, since this is only used for update notifcation
 			DBM:Unschedule(SendVersion, true)
+			--Throttle so we don't needlessly send tons of comms
+			--For every 50 players online, DBM has an increasingly lower chance of replying to a version check request. This is because only 3 people actually need to reply
+			--50 people or less, 100% chance anyone who saw request will reply
+			--100 people on, only 50% chance DBM users replies to request
+			--150 people on, only 33% chance a DBM user replies to request
+			--1000 people online, only 5% chance a DBM user replies to request
 			local _, online = GetNumGuildMembers()
 			local chances = (online or 1) / 50
 			if chances < 1 then chances = 1 end
@@ -5142,6 +5401,17 @@ do
 		end
 	end
 
+	--Function to correct a blizzard bug where off realm players have realm name stripped
+	--Had to be custom function due to bugs with two players with same name on different realms
+	--local function VerifyRaidName(apiName, SyncedName)
+	--	local _, serverName = string.split("-", SyncedName)
+	--	if serverName and serverName ~= playerRealm and serverName ~= normalizedPlayerRealm then
+	--		return SyncedName--Use synced name with realm added back on
+	--	else
+	--		return apiName--Use api name without realm
+	--	end
+	--end
+
 	handleSync = function(channel, sender, _, protocol, prefix, ...)--dbmSender unused for now
 		protocol = tonumber(protocol)
 		if not protocol then
@@ -5168,7 +5438,12 @@ do
 			handler = syncHandlers[prefix]
 		end
 		if handler then
-
+			--if dbmSender then
+			--	--Strip spaces from realm name, since this is what Unit Tokens expect
+			--	--(newer versions of DBM do this on send, but we double check for older versions)
+			--	dbmSender = dbmSender:gsub("[%s-]+", "")--Needs to be fixed, if this is ever uncommented as right now it'd strip realm
+			--	sender = VerifyRaidName(sender, dbmSender)
+			--end
 			return handler(sender, protocol, ...)
 		end
 	end
@@ -5539,6 +5814,10 @@ do
 		return false
 	end
 
+	---called for all mob chat events
+	---@param self DBM
+	---@param type string
+	---@param msg string
 	local function onMonsterMessage(self, type, msg)
 		-- pull detection
 		if dbmIsEnabled and combatInfo[LastInstanceMapID] then
@@ -5558,7 +5837,8 @@ do
 				end
 			end
 		end
-
+		-- kill detection (wipe detection would also be nice to have)
+		-- todo: add sync
 		for i = #inCombat, 1, -1 do
 			local v = inCombat[i]
 			if not v.combatInfo then return end
@@ -5776,6 +6056,12 @@ do
 		end
 	end
 
+	---@param mod DBMMod
+	---@param delay number
+	---@param event string?
+	---@param synced boolean?
+	---@param syncedStartHp number?
+	---@param syncedEvent string?
 	function DBM:StartCombat(mod, delay, event, synced, syncedStartHp, syncedEvent)
 		---@class DBMMod
 		mod = mod
@@ -5974,13 +6260,25 @@ do
 				--Update Elected Icon Setter
 				self:ElectIconSetter(mod)
 				--call OnCombatStart
-				if mod.OnCombatStart then
-					local startEvent = syncedEvent or event
-					local nonZeroDelay = delay or 0
-					if nonZeroDelay == 0 then
-						nonZeroDelay = 0.000001
+				if not self:IsPostMidnight() then
+					if mod.OnCombatStart then
+						local startEvent = syncedEvent or event
+						local nonZeroDelay = delay or 0
+						if nonZeroDelay == 0 then
+							nonZeroDelay = 0.000001
+						end
+						mod:OnCombatStart(nonZeroDelay, startEvent == "PLAYER_REGEN_DISABLED_AND_MESSAGE" or startEvent == "SPELL_CAST_SUCCESS" or startEvent == "MONSTER_MESSAGE", startEvent == "ENCOUNTER_START")
 					end
-					mod:OnCombatStart(nonZeroDelay, startEvent == "PLAYER_REGEN_DISABLED_AND_MESSAGE" or startEvent == "SPELL_CAST_SUCCESS" or startEvent == "MONSTER_MESSAGE", startEvent == "ENCOUNTER_START")
+				else
+					--call OnLimitedCombatStart (for mods that need to start separate oncombat start rules for retail vs classic due to retail restrictions)
+					if mod.OnLimitedCombatStart then
+						local startEvent = syncedEvent or event
+						local nonZeroDelay = delay or 0
+						if nonZeroDelay == 0 then
+							nonZeroDelay = 0.000001
+						end
+						mod:OnLimitedCombatStart(nonZeroDelay, startEvent == "PLAYER_REGEN_DISABLED_AND_MESSAGE" or startEvent == "SPELL_CAST_SUCCESS" or startEvent == "MONSTER_MESSAGE", startEvent == "ENCOUNTER_START")
+					end
 				end
 				--send "C" sync
 				if not synced and not mod.soloChallenge then
@@ -6119,6 +6417,10 @@ do
 	end
 	DBM.UNIT_HEALTH_FREQUENT = DBM.UNIT_HEALTH
 
+	---@param mod DBMMod
+	---@param wipe boolean?
+	---@param srmIncluded boolean? unregister all events including SPELL_AURA_REMOVED events
+	---@param event string?
 	function DBM:EndCombat(mod, wipe, srmIncluded, event)
 		---@class DBMMod
 		mod = mod
@@ -6235,7 +6537,9 @@ do
 				end
 				if showConstantReminder == 2 and IsInGroup() then
 					showConstantReminder = 1
-
+					--Show message any time this is a mod that has a newer hotfix revision and it's a wipe
+					--These people need to know the wipe could very well be their fault.
+					-- self:AddMsg(L.OUT_OF_DATE_NAG)
 				end
 				local msg
 				for k, _ in pairs(autoRespondSpam) do
@@ -6600,6 +6904,10 @@ function DBM:GetCurrentArea()
 	return LastInstanceMapID
 end
 
+--Public api for requesting what phase a boss is in, in case they missed the DBM_SetStage callback
+--ModId would be journal Id or mod string of mod.
+--Encounter ID, so api can be used in event two or more bosses are engaged at same time, ID can be used to verify which encounter they're requesting
+--If not mod is not provided, it'll simply return stage for first boss in combat table if a boss is engaged
 function DBM:GetStage(modId)
 	if modId then
 		local mod = self:GetModByName(modId)
@@ -6846,7 +7154,13 @@ do
 	local GetPlayerAuraBySpellID = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
 	local GetAuraDataBySpellName = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName
 	local newUnitAuraAPIs = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName and true--Purposely separate from GetAuraDataBySpellName upvalue because I don't want to spam check if a function exists in such a frequent API call
-
+	---Custom UnitAura wrapper that can check spells by spellID or spell name for up to 5 spells at once
+	---@param uId string
+	---@param spellInput number|string|nil|unknown --required, accepts spellname or spellid
+	---@param spellInput2 number|string|nil|unknown? --optional 2nd spell, accepts spellname or spellid
+	---@param spellInput3 number|string|nil|unknown? --optional 3rd spell, accepts spellname or spellid
+	---@param spellInput4 number|string|nil|unknown? --optional 4th spell, accepts spellname or spellid
+	---@param spellInput5 number|string|nil|unknown? --optional 5th spell, accepts spellname or spellid
 	function DBM:UnitAura(uId, spellInput, spellInput2, spellInput3, spellInput4, spellInput5)
 		if not uId then return end
 		if self:MidRestrictionsActive(true) then return end--Block access to UnitAura in combat in midnight
@@ -6882,6 +7196,13 @@ do
 		end
 	end
 
+	---Custom UnitDebuff wrapper that can check spells by spellID or spell name for up to 5 spells at once
+	---@param uId string
+	---@param spellInput number|string|nil|unknown --required, accepts spellname or spellid
+	---@param spellInput2 number|string|nil|unknown? --optional 2nd spell, accepts spellname or spellid
+	---@param spellInput3 number|string|nil|unknown? --optional 3rd spell, accepts spellname or spellid
+	---@param spellInput4 number|string|nil|unknown? --optional 4th spell, accepts spellname or spellid
+	---@param spellInput5 number|string|nil|unknown? --optional 5th spell, accepts spellname or spellid
 	function DBM:UnitDebuff(uId, spellInput, spellInput2, spellInput3, spellInput4, spellInput5)
 		if not uId then return end
 		if self:MidRestrictionsActive(true) then return end--Block access to UnitAura in combat in midnight
@@ -6917,6 +7238,13 @@ do
 		end
 	end
 
+	---Custom UnitBuff wrapper that can check spells by spellID or spell name for up to 5 spells at once
+	---@param uId string
+	---@param spellInput number|string|nil|unknown --required, accepts spellname or spellid
+	---@param spellInput2 number|string|nil|unknown? --optional 2nd spell, accepts spellname or spellid
+	---@param spellInput3 number|string|nil|unknown? --optional 3rd spell, accepts spellname or spellid
+	---@param spellInput4 number|string|nil|unknown? --optional 4th spell, accepts spellname or spellid
+	---@param spellInput5 number|string|nil|unknown? --optional 5th spell, accepts spellname or spellid
 	function DBM:UnitBuff(uId, spellInput, spellInput2, spellInput3, spellInput4, spellInput5)
 		if not uId then return end
 		if self:MidRestrictionsActive(true) then return end--Block access to UnitAura in combat in midnight
@@ -6952,6 +7280,12 @@ do
 		end
 	end
 
+	---Function for returning if ANYONE in raid has a buff
+	---@param spellInput number|string|nil|unknown --required, accepts spellname or spellid
+	---@param spellInput2 number|string|nil|unknown? --optional 2nd spell, accepts spellname or spellid
+	---@param spellInput3 number|string|nil|unknown? --optional 3rd spell, accepts spellname or spellid
+	---@param spellInput4 number|string|nil|unknown? --optional 4th spell, accepts spellname or spellid
+	---@param spellInput5 number|string|nil|unknown? --optional 5th spell, accepts spellname or spellid
 	function DBM:RaidUnitBuff(spellInput, spellInput2, spellInput3, spellInput4, spellInput5)
 		if self:MidRestrictionsActive(true) then return false end--Block access to UnitAura in combat in midnight
 		for uId in DBM:GetGroupMembers() do
@@ -6963,6 +7297,12 @@ do
 		return false
 	end
 
+	---Function for returning if ANYONE in raid has a debuff
+	---@param spellInput number|string|nil|unknown --required, accepts spellname or spellid
+	---@param spellInput2 number|string|nil|unknown? --optional 2nd spell, accepts spellname or spellid
+	---@param spellInput3 number|string|nil|unknown? --optional 3rd spell, accepts spellname or spellid
+	---@param spellInput4 number|string|nil|unknown? --optional 4th spell, accepts spellname or spellid
+	---@param spellInput5 number|string|nil|unknown? --optional 5th spell, accepts spellname or spellid
 	function DBM:RaidUnitDebuff(spellInput, spellInput2, spellInput3, spellInput4, spellInput5)
 		if self:MidRestrictionsActive(true) then return false end--Block access to UnitAura in combat in midnight
 		for uId in DBM:GetGroupMembers() do
@@ -7299,6 +7639,9 @@ do
 	end
 end
 
+--This completely unregisteres or registers distruptive events so they don't obstruct combat
+--Toggle is for if we are turning off or on.
+--Custom is for external mods to call function without duplication and allowing pvp mods custom toggle.
 do
 	local unregisteredEvents = {}
 	local function DisableEvent(frameName, eventName)
@@ -7420,6 +7763,16 @@ do
 	end
 end
 
+-----------------------
+--  Misc. Functions  --
+-----------------------
+---@param self DBMModOrDBM
+---@param text string
+---@param prefix string|boolean?
+---@param useSound boolean?
+---@param allowHiddenChatFrame boolean?
+---@param isDebug boolean? Used to play debug sounds on timer refresh warnings
+---@param customColor number? Custom color index from WarningColors table
 function DBM:AddMsg(text, prefix, useSound, allowHiddenChatFrame, isDebug, customColor)
 	---@diagnostic disable-next-line: undefined-field
 	local tag = prefix or (self.localization and self.localization.general.name) or L.DBM
@@ -7568,6 +7921,11 @@ function DBM:RoleCheck(ignoreLoot)
 	end
 end
 
+-- An anti spam function to throttle spammy events (e.g. SPELL_AURA_APPLIED on all group members)
+---@param self DBMModOrDBM
+---@param time number? time to wait between two events (optional, default 2.5 seconds)
+---@param id any? id to distinguish different events (optional, only necessary if your mod keeps track of two different spam events at the same time)
+---@param targetName any? string optional extra ID to filter spams per target
 function DBM:AntiSpam(time, id, targetName)
 	id = id or "(nil)"
 	if targetName then
@@ -7697,8 +8055,27 @@ do
 	end
 end
 
+---------------------
+--  Class Methods  --
+---------------------
 do
+	--[[function bossModPrototype:GetRoleFlagValue(flag)
+		if not flag then return false end
+		local flags = {strsplit("|", flag)}
+		for i = 1, #flags do
+			local flagText = flags[i]
+			flagText = flagText:gsub("-", "")
+			if not specFlags[flagText] then
+				print("bad flag found : " .. flagText)
+			end
+		end
+		self:GetRoleFlagValue2(flag)
+	end]]
 
+	--to check flag is correct, remove comment block specFlags table and GetRoleFlagValue function, change this to GetRoleFlagValue2
+	--disable flag check normally because double flag check comsumes more cpu on mod load.
+	---@param flag SpecFlags
+	---@return boolean
 	function bossModPrototype:GetRoleFlagValue(flag)
 		if not flag then return false end
 		if (not currentSpecID or currentSpecID == 0) then
@@ -7943,6 +8320,15 @@ function DBM:IsHealer(uId)
 end
 bossModPrototype.IsHealer = DBM.IsHealer
 
+---@param self DBMModOrDBM
+---@param playerUnitID playerUUIDs|targetUIDs? unitID of requested unit. this or isName must be provided
+---@param enemyUnitID enemyUIDs|targetUIDs? unitID of tanked unit we're checking. This or enemyGUID must be provided
+---@param isName string? name of the requested unit. This or playerUnitID must be provided
+---@param onlyRequested boolean? true if tight search, false if loose search that will return ALL tank specs
+---@param enemyGUID string? guid of tanked unit we're checking. This or enemyUnitID must be provided
+---@param includeTarget boolean? set to true to allow bosses target to be good enough if threat check fails
+---@param onlyS3 boolean? true for tight threat check (status 3 securly tanked required). loose threat otherwise
+---@return boolean
 function DBM:IsTanking(playerUnitID, enemyUnitID, isName, onlyRequested, enemyGUID, includeTarget, onlyS3)
 	--Didn't have playerUnitID so combat log name was passed
 	if isName then
@@ -8180,6 +8566,19 @@ do
 	end
 end
 
+
+---------------
+--  Options  --
+---------------
+---@param name any Option name must be string, but language server gets confused if it's not set to any
+---@param default SpecFlags|boolean?
+---@param cat string? category type: ie "timer", "announce", "misc", "sound", etc
+---@param func any? Custom function to call when option is changed
+---@param extraOption string|number? Used for attached options such as timer color or special warning sound
+---@param extraOptionTwo string|number? Used for attached options such as countdown voice or special warning note
+---@param spellId any? spellId to group with other options for same spell
+---@param optionSubType string? ie "gtfo", "adds", "achievement", "stage", etc
+---@param waCustomName string? used to inject custom weak aura spellId key text
 function bossModPrototype:AddBoolOption(name, default, cat, func, extraOption, extraOptionTwo, spellId, optionSubType, waCustomName)
 	if checkDuplicateObjects[name] and name ~= "timer_berserk" then
 		DBM:Debug("|cffff0000Option already exists for: |r" .. name)
@@ -8220,6 +8619,13 @@ function bossModPrototype:AddBoolOption(name, default, cat, func, extraOption, e
 	end
 end
 
+---@param name any
+---@param default SpecFlags|boolean?
+---@param defaultSound number|string? Can be number for built in spec warn sound 1-4 or string for custom sound path
+---@param cat string? category type: ie "timer", "announce", "misc", "sound", etc
+---@param spellId any? spellId to group with other options for same spell
+---@param optionType string?
+---@param waCustomName string? used to inject custom weak aura spellId key text
 function bossModPrototype:AddSpecialWarningOption(name, default, defaultSound, cat, spellId, optionType, waCustomName)
 	if checkDuplicateObjects[name] then
 		DBM:Debug("|cffff0000Option already exists for: |r" .. name)
@@ -8267,6 +8673,24 @@ function bossModPrototype:AddPrivateAuraSoundOption(auraspellId, default, groupS
 	self:SetOptionCategory("PrivateAuraSound" .. auraspellId, "paura", nil, nil, true)
 end
 
+---@meta
+---@alias iconTypes
+---|0: Player icon using no sorting. Most common in boss mods
+---|1: Player icon using melee > ranged with alphabetical sorting on multiple melee
+---|2: Player icon using melee > ranged with raid roster index sorting on multiple melee
+---|3: Player icon using ranged > melee with alphabetical sorting on multiple ranged
+---|4: Player icon using ranged > melee with raid roster index sorting on multiple ranged
+---|5: NPC icon using feature that chooses ideal setter. Always use 5 for NPCS
+---|6: Player icon using only alphabetical sorting
+---|7: Player icon using only raid roster index sorting
+---|8: Player icon using tank > non tank with alphabetical sorting on multiple melee
+---|9: Player icon using tank > non tank with raid roster index sorting on multiple melee
+---|10: Player icon using melee > ranged > healer
+---|11: Player icon using tank > dps > healer
+---@param default SpecFlags|boolean?
+---@param iconType iconTypes|number?
+---@param iconsUsed table? table defining used icons such as {1, 2, 3}
+---@param conflictWarning boolean? set to true if this mod has 2 or more icon options that use the same icons
 function bossModPrototype:AddSetIconOption(name, spellId, default, iconType, iconsUsed, conflictWarning, groupSpellId)
 	self.DefaultOptions[name] = (default == nil) or default
 	if type(default) == "string" then
@@ -8336,6 +8760,16 @@ function bossModPrototype:AddSetIconOption(name, spellId, default, iconType, ico
 	end
 end
 
+---Still used for situations we may use static arrows to point for a specific way to move. Legacy arrows also supported toward/away from specific player units
+---@meta
+---@alias arrowTypes
+---|1: Shows an arrow pointing toward player target
+---|2: Shows an arrow pointing away from player target
+---|3: Shows an arrow pointing toward specific location
+---@param name string Option name
+---@param spellId number if used, auto localizes using spell or journal id. if left blank uses generic description
+---@param default SpecFlags|boolean?
+---@param isRunTo arrowTypes|number
 function bossModPrototype:AddArrowOption(name, spellId, default, isRunTo)
 	if isRunTo == true then isRunTo = 2 end--Support legacy
 	self.DefaultOptions[name] = (default == nil) or default
@@ -8354,6 +8788,10 @@ function bossModPrototype:AddArrowOption(name, spellId, default, isRunTo)
 	end
 end
 
+---Legacy object at this point. Range checks aren't added to new modules due to no longer being usable inside raids. they should NOT be removed from old modules in event blizzard ever adds built in functionality we can automate
+---@param range number|string Non optional, should be number if fixed ranged or string with custom string such as "various" or "10/6"
+---@param spellId number? if used, auto localizes using spell or journal id. if left blank uses generic description
+---@param default SpecFlags|boolean?
 function bossModPrototype:AddRangeFrameOption(range, spellId, default)
 	self.DefaultOptions["RangeFrame"] = (default == nil) or default
 	if type(default) == "string" then
@@ -8369,6 +8807,10 @@ function bossModPrototype:AddRangeFrameOption(range, spellId, default)
 	self:SetOptionCategory("RangeFrame", "misc")
 end
 
+---Legacy object at this point. HUD checks aren't added to new modules due to no longer being usable inside raids.
+---@param name string Option name
+---@param spellId number? if used, auto localizes using spell or journal id. if left blank uses generic description
+---@param default SpecFlags|boolean?
 function bossModPrototype:AddHudMapOption(name, spellId, default)
 	self.DefaultOptions[name] = (default == nil) or default
 	if type(default) == "string" then
@@ -8384,6 +8826,10 @@ function bossModPrototype:AddHudMapOption(name, spellId, default)
 	self:SetOptionCategory(name, "misc")
 end
 
+---@param name string Option name
+---@param spellId number if used, auto localizes using spell or journal id. if left blank uses generic description
+---@param default SpecFlags|boolean?
+---@param forceDBM boolean? Used in very rare cases we need to use nameplate feature without a clean place to use enable/disable callbacks for 3rd party NP addons
 function bossModPrototype:AddNamePlateOption(name, spellId, default, forceDBM)
 	if not spellId then
 		error("AddNamePlateOption must provide valid spellId", 2)
@@ -8423,6 +8869,14 @@ function bossModPrototype:AddInfoFrameOption(spellId, default, optionVersion, op
 	self:SetOptionCategory("InfoFrame" .. oVersion, "misc")
 end
 
+
+---@meta
+---@alias gossipTypes
+---|"Action": Auto select gossip choice(s) to perform actions (such as using transports)
+---|"Encounter": Auto select gossip choice to start encounter
+---|"Buff": Auto select gossip choice(s) for npc or profession buffs
+---@param default SpecFlags|boolean?
+---@param gossipType gossipTypes|string
 function bossModPrototype:AddGossipOption(default, gossipType, optionVersion)
 	local oVersion = ""
 	if optionVersion then
@@ -8469,6 +8923,14 @@ function bossModPrototype:AddSpeedClearOption(name, default)
 	self.localization.options["SpeedClearTimer"] = L.AUTO_SPEEDCLEAR_OPTION_TEXT:format(name)
 end
 
+-- FIXME: this function does not reset any settings to default if you remove an option in a later revision and a user has selected this option in an earlier revision were it still was available
+-- this will be fixed as soon as it is necessary due to removed options ;-)
+---@param name string Option Name
+---@param options table Options table
+---@param default any Which table entry is default
+---@param cat string? Option Category. If left blank, defaults to "misc"
+---@param func any?
+---@param spellId number? spellId used for option category grouping
 function bossModPrototype:AddDropdownOption(name, options, default, cat, func, spellId)
 	cat = cat or "misc"
 	self.DefaultOptions[name] = {type = "dropdown", value = default}
@@ -8664,6 +9126,26 @@ function bossModPrototype:SetOptionCategory(name, cat, optionSubType, waCustomNa
 	end
 end
 
+--------------
+--  Combat  --
+--------------
+---@meta
+---@alias combatTypes
+---|"combat": Default Option. Triggers Combat on ENCOUNTER_START, INSTANCE_ENCOUNTER_ENGAGE_UNIT, UNIT_HEALTH, PLAYER_REGEN_DISABLED
+---|"yell": Triggers Combat on CHAT_MSG_MONSTER_YELL
+---|"say": Triggers Combat on CHAT_MSG_SAY or CHAT_MSG_MONSTER_SAY
+---|"emote": Triggers Combat on CHAT_MSG_EMOTE or CHAT_MSG_MONSTER_EMOTE
+---|"yell_regex": Triggers Combat on CHAT_MSG_MONSTER_YELL using regex matching
+---|"say_regex": Triggers Combat on CHAT_MSG_SAY or CHAT_MSG_MONSTER_SAY using regex matching
+---|"emote_regex": Triggers Combat on CHAT_MSG_EMOTE or CHAT_MSG_MONSTER_EMOTE using regex matching
+---|"combat_yell": Same as combat, but also uses CHAT_MSG_MONSTER_YELL exact matching
+---|"combat_say": Same as combat, but also uses CHAT_MSG_SAY or CHAT_MSG_MONSTER_SAY exact matching
+---|"combat_emote": Same as combat, but also uses CHAT_MSG_EMOTE or CHAT_MSG_MONSTER_EMOTE exact matching
+---|"combat_yellfind": Same as combat, but also uses CHAT_MSG_MONSTER_YELL loose matching
+---|"combat_sayfind": Same as combat, but also uses CHAT_MSG_SAY or CHAT_MSG_MONSTER_SAY loose matching
+---|"combat_emotefind": Same as combat, but also uses CHAT_MSG_EMOTE or CHAT_MSG_MONSTER_EMOTE loose matching
+---|"scenario": Tells mod to treat an entire scenario as combat
+---@param cType combatTypes
 function bossModPrototype:RegisterCombat(cType, ...)
 	if cType then
 		cType = cType:lower()
@@ -9039,7 +9521,7 @@ function bossModPrototype:ReceiveSync(event, sender, revision, ...)
 	end
 end
 
----@param revision number|string Either a number in the format "202101010000" (year, month, day, hour, minute) or string "20251223171631" to be auto set by packager
+---@param revision number|string Either a number in the format "202101010000" (year, month, day, hour, minute) or string "20260106233929" to be auto set by packager
 function bossModPrototype:SetRevision(revision)
 	revision = parseCurseDate(revision or "")
 	if not revision or type(revision) == "string" then

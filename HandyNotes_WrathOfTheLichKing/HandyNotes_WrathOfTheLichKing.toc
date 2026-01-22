@@ -7,7 +7,7 @@
 ## DefaultState: Disabled
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 128
+## Version: 129
 ## Notes: Wrath of the Lich King Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
