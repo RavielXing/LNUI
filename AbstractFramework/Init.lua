@@ -1,16 +1,19 @@
 ---@class AbstractFramework
-local AF = {}
+local AF = select(2, ...)
 _G.AbstractFramework = AF
 AF.name = "AbstractFramework"
 
 -- no operation
 AF.noop = function() end
 AF.noop_true = function() return true end
+AF.noop_false = function() return false end
 
 ---------------------------------------------------------------------
 -- libs
 ---------------------------------------------------------------------
 AF.Libs = {}
+
+-- external libs
 AF.Libs.LSM = LibStub("LibSharedMedia-3.0")
 AF.Libs.LCG = LibStub("LibCustomGlow-1.0")
 AF.Libs.LibDeflate = LibStub("LibDeflate")
@@ -18,6 +21,9 @@ AF.Libs.LibSerialize = LibStub("LibSerialize")
 AF.Libs.Comm = LibStub("AceComm-3.0")
 AF.Libs.LibDataBroker = LibStub("LibDataBroker-1.1")
 AF.Libs.LibDBIcon = LibStub("LibDBIcon-1.0")
+
+-- embedded libs
+AF.Libs.FAIAP = LibStub("AF_FAIAP")
 
 AF.Libs.MD5 = LibStub("AF_MD5")
 ---@type fun(str:string):string
@@ -110,6 +116,7 @@ function AF.UIParent:FIRST_FRAME_RENDERED()
     AF.UIParent:UnregisterEvent("FIRST_FRAME_RENDERED")
     AF.UIParent:RegisterEvent("UI_SCALE_CHANGED")
     AF.SetupPopups(AFConfig.popups)
+    AF.Fire("AF_FIRST_FRAME_RENDERED")
     AF.Fire("AF_POPUPS_READY")
 end
 

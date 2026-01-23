@@ -829,6 +829,7 @@ U1STAFFDY={
     ["文人魔客-罗宁"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r", ["文人魔客-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r", ["文人魔客-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00文人魔客|r|cFFFFFF00★|r",
     ["离人心上秋-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00懒惰的小樱|r|cFFFFFF00★|r",
     ["穿名堂丶-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小名战士|r|cFFFFFF00★|r",
+    ["深秋-戈提克"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00艾泽拉斯的野男人|r|cFFFFFF00★|r", ["南宫恨-戈提克"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00艾泽拉斯的野男人|r|cFFFFFF00★|r",
 }
 
 --B站主播名单
@@ -862,24 +863,45 @@ function U1AddDonatorTitle(self, partOrFullName, returnOnly)
 end
 
 RunOnNextFrame(function()
-    CoreRegisterEvent("INIT_COMPLETED", { INIT_COMPLETED = function()
-        CoreScheduleTimer(false, 1, function()
-            TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
-                local _, unit = TooltipUtil.GetDisplayedUnit(tip)
-                if not unit or not UnitIsPlayer(unit) then return end --or not self:IsVisible()
-                U1AddDonatorTitle(tip, U1UnitFullName(unit))
-            end)
-            hooksecurefunc(GameTooltip, "Show", function(self)
-                local owner = self:GetOwner()
-                if owner and owner.GetMemberInfo then
-                    local memberInfo = owner:GetMemberInfo()
-                    if memberInfo then
-                        U1AddDonatorTitle(self, memberInfo.name)
+    CoreRegisterEvent("INIT_COMPLETED", {
+        INIT_COMPLETED = function()
+            CoreScheduleTimer(false, 1, function()
+                -- 为 Unit 类型的提示框添加后调用处理
+                TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
+                    local _, unit = TooltipUtil.GetDisplayedUnit(tip)
+                    
+                    -- 先检查 unit 是否存在且是一个有效的字符串
+                    if not unit or type(unit) ~= "string" then 
+                        return 
                     end
-                end
+                    
+                    -- 再检查是否在战斗中（某些情况下，战斗中不允许调用 UnitIsPlayer）
+                    if InCombatLockdown() then 
+                        return 
+                    end
+                    
+                    -- 使用 pcall 安全地调用 UnitIsPlayer
+                    local success, isPlayer = pcall(UnitIsPlayer, unit)
+                    if not success or not isPlayer then 
+                        return 
+                    end
+                    
+                    U1AddDonatorTitle(tip, U1UnitFullName(unit))
+                end)
+                
+                -- 挂钩 GameTooltip 的 Show 方法
+                hooksecurefunc(GameTooltip, "Show", function(self)
+                    local owner = self:GetOwner()
+                    if owner and owner.GetMemberInfo then
+                        local memberInfo = owner:GetMemberInfo()
+                        if memberInfo then
+                            U1AddDonatorTitle(self, memberInfo.name)
+                        end
+                    end
+                end)
             end)
-        end)
-    end })
+        end
+    })
 end)
 
 local debugFrame = CreateFrame("Frame")

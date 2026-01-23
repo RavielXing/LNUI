@@ -204,6 +204,6 @@ end
 
 local category = Settings.RegisterCanvasLayoutCategory(AddonSettingsFrame, "tullaRange")
 
-category.ID = "tullaRange"
+-- category.ID = "tullaRange"--lnui
 
 Settings.RegisterAddOnCategory(category)

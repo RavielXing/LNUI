@@ -15,6 +15,7 @@ local bShowRingIndicators = false
 
 local trackDebug = false
 
+--all minimaps has a size of 256x256
 local translateWorldCoordinateToMinimapCoords = function(posX, posY)
     local WQT_raceData = WQT_RaceData[currentRaceId]
 
@@ -44,6 +45,8 @@ local translateWorldCoordinateToMinimapCoords = function(posX, posY)
     local minimapStartX = 0
     local minimapStartY = 0
 
+	--the minimap has 256x256 pixels and the initial anchor is at the top left corner.
+    --this projects the player position in the world to the position in the minimap
     local resultX = detailsFramework.Math.MapRangeClamped(normalizedMinX, normalizedMaxX, minimapStartX, miniMapWidth, x)
     local resultY = detailsFramework.Math.MapRangeClamped(normalizedMinY, normalizedMaxY, minimapStartY, miniMapHeight, y)
 
@@ -2024,3 +2027,13 @@ WQT_UseSameTrack = {
 }
 
 trackDebug = false
+
+--[=[]]
+local spline = CreateCatmullRomSpline(2);
+for i = 1, #WQT_RaceData[70051].worldPositionsNormalized do
+    local thisPoint = WQT_RaceData[70051].worldPositionsNormalized[i]
+    spline:AddPoint(thisPoint.x, thisPoint.y);
+end
+--]=]
+
+

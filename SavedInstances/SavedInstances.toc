@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][管理]|r SavedInstances
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 角色进度查询
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 角色進度查詢
@@ -9,10 +9,10 @@
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!
-## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, также ежедневные/еженедельные квесты, валюту и многое другое!
+## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, а также ежедневные/еженедельные квесты, валюту и многое другое!
 ## Author: oscarucb and the Saved Instances Community
-## Version: 11.2.1
-## X-ReleaseDate: 2025-08-08T08:31:44Z
+## Version: 12.0.0
+## X-ReleaseDate: 2026-01-19T06:49:16Z
 ## X-License: All Rights Reserved
 ## X-Category: Raid
 ## X-LoadOn-Always: delayed
@@ -21,15 +21,6 @@
 ## OptionalDeps: Ace3, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, LibQTip-1.0
 ## SavedVariables: SavedInstancesDB
 ## LoadManagers: AddonLoader
-## Category-enUS: Dungeons & Raids
-## Category-deDE: Dungeons & Schlachtzüge
-## Category-esES: Mazmorras y bandas
-## Category-esMX: Calabozos y bandas
-## Category-frFR: Donjons et raids
-## Category-itIT: Spedizioni e incursioni
-## Category-koKR: 던전 및 공격대
-## Category-ptBR: Masmorras e Raides
-## Category-ruRU: Подземелья и рейды
 
 # external code + initialization
 embeds.xml

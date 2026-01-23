@@ -519,6 +519,7 @@ function U1_MMBCreateCoordsButton()
     --位面ID
     local function getPhaseIdFromGUID(guid)
         if not guid then return end
+		if issecretvalue(guid) then return end
         local unit_type, zero, server_id, instance_id, zone_uid, npc_id, spawn_uid = strsplit("-", guid)
         if unit_type and unit_type ~= "Player" and unit_type ~= "Pet" then
             return zone_uid

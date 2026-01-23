@@ -1,26 +1,17 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][战斗]|r AngryKeystones
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 大米计时增强
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 大米計時增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Relics_Hourglass
 ## Dependencies: !!!Libs
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
 ## Notes: Displays additional information for Mythic Keystone dungeons
 ## Author: Ermad
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data
 ## SavedVariablesPerCharacter: AngryKeystones_CharacterConfig
-## X-Packaged-Version: v0.32.14
-## Category: Dungeons & Raids
-## Category-deDE: Dungeons & Schlachtzüge
-## Category-esES: Mazmorras y bandas
-## Category-esMX: Calabozos y bandas
-## Category-frFR: Donjons et raids
-## Category-itIT: Spedizioni e incursioni
-## Category-koKR: 던전 및 공격대
-## Category-ptBR: Masmorras e Raides
-## Category-ruRU: Подземелья и рейды
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
+## X-Packaged-Version: v0.32.16
 
 embeds.xml
 

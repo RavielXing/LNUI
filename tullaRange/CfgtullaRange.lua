@@ -9,8 +9,7 @@ U1RegisterAddon("tullaRange", {
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-            local func = CoreIOF_OTC or InterfaceOptionsFrame_OpenToCategory
-            func("tullaRange")
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("tullaRange"))
         end
     }
 });

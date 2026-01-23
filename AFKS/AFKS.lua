@@ -32,6 +32,7 @@ end
 --Lua functions
 local _G = _G
 local floor = math.floor
+local random = math.random
 local type, select = type, select
 local tonumber, tostring, pcall = tonumber, tostring, pcall
 local pairs = pairs
@@ -44,6 +45,7 @@ local GetGuildInfo = GetGuildInfo
 local GetTime = GetTime
 local GetZonePVPInfo = C_PvP and C_PvP.GetZonePVPInfo
 local InCombatLockdown = InCombatLockdown
+local IsInInstance = IsInInstance
 local IsInGuild = IsInGuild
 local IsShiftKeyDown = IsShiftKeyDown
 local MoveViewLeftStart = MoveViewLeftStart
@@ -91,6 +93,7 @@ local GetClassicExpansionLevel = GetClassicExpansionLevel
 local GetCurrentGameModeDisplayInfo = C_GameRules and C_GameRules.GetCurrentGameModeDisplayInfo
 local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local GetClassColor = GetClassColor
+
 
 local animations = {
 	[2] = { name = "dance", id = 69, facing = 6, wait = 30, duration = 300 },
@@ -165,7 +168,7 @@ function AFKS:OnEvent(event, ...)
 
 		self:Toggle()
 		self:RenderOptions()
-		if (wowVersion == "classic" or wowVersion == "bcc") and C_GameRules.IsHardcoreActive() then
+		if wowVersion == "classic" and C_GameRules.IsHardcoreActive() then
 			self.isHardcore = true
 		end
 	end
@@ -192,6 +195,12 @@ function AFKS:OnEvent(event, ...)
 		return
 	end
 
+	--[[
+	if event == "PLAY_MOVIE" then
+		self.isCinematic = true
+	end
+	]]
+
 	if event == "TALKINGHEAD_REQUESTED" and self.isAFK then
 		self:SetAFK(false)
 	end
@@ -216,7 +225,7 @@ function AFKS:OnEvent(event, ...)
 		return
 	end
 
-	if wowVersion == "retail" and GetGlidingInfo() then
+	if wowVersion == "retail" and (GetGlidingInfo() or IsInInstance()) then
 		return
 	end
 
@@ -368,36 +377,36 @@ local function MessageIsProtected(message)
 	return message and (message ~= gsub(message, "(:?|?)|K(.-)|k", canChangeMessage))
 end
 
-local function getColoredName(event, _, arg2, _, _, _, _, _, arg8, _, _, _, arg12)
-	if not arg2 then return end -- guild deaths is called here with no arg2
+--[[
+local function GetBNFriendColor(name, id, useBTag)
+	local _, _, battleTag, _, _, bnetIDGameAccount = BNGetFriendInfoByID(id)
+	local TAG = useBTag and battleTag and strmatch(battleTag,"([^#]+)")
+	local Class
 
-	if issecretvalue and issecretvalue(arg2) then
-		return arg2
-	end
-
-	local chatType = strsub(event, 10)
-	local subType = strsub(chatType, 1, 7)
-	if subType == "WHISPER" then
-		chatType = "WHISPER"
-	elseif subType == "CHANNEL" then
-		chatType = "CHANNEL"..arg8
-	end
-
-	-- ambiguate guild chat names
-	local name = Ambiguate(arg2, (chatType == "GUILD" and "guild") or "none")
-
-	-- handle the class color
-	local info = name and arg12 and _G.ChatTypeInfo[chatType]
-	if info and info.colorNameByClass then
-		local data = select(2, GetPlayerInfoByGUID(arg12))
-		local color = data and select(4, GetClassColor(data))
-		if color then
-			return format("|c%s%s|r", color, name)
+	if not bnetIDGameAccount then --dont know how this is possible
+		local firstToonClass = getFirstToonClassColor(id)
+		if firstToonClass then
+			Class = firstToonClass
+		else
+			return TAG or name
 		end
 	end
 
-	return name
+	if not Class then
+		_, _, _, _, _, _, _, Class = BNGetGameAccountInfo(bnetIDGameAccount)
+	end
+
+	if Class and Class ~= "" then --other non-english locales require this
+		for k,v in pairs(LOCALIZED_CLASS_NAMES_MALE) do if Class == v then Class = k;break end end
+		for k,v in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do if Class == v then Class = k;break end end
+	end
+
+	local CLASS = Class and Class ~= "" and gsub(strupper(Class),"%s","")
+	local COLOR = CLASS and classcolors[CLASS]
+
+	return (COLOR and format("|c%s%s|r", COLOR.colorStr, TAG or name)) or TAG or name
 end
+]]
 
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
 	local infotype = strsub(event, 10)
@@ -405,9 +414,6 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 
 	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory 
 	local GetDecoratedSenderName = _G.ChatFrameUtil and _G.ChatFrameUtil.GetDecoratedSenderName or _G.GetColoredName
-	if wowVersion == "bcc" then
-		GetDecoratedSenderName = getColoredName
-	end
 
 	local chatTarget
 	local chatGroup = GetChatCategory(infotype)
@@ -516,14 +522,16 @@ local function PlayAnimations()
 	local option
 	if AFKS.options.animation == 1 then -- random
 		if wowVersion == "retail" then
-			option = animations[math.random(2,11)]
+			option = animations[random(2,11)]
 		else
-			option = animations[math.random(2,10)]
+			option = animations[random(2,10)]
 		end
 		if option.name == "dance" or option.name == "lean" then
 			option.duration = 30
 		end
-		option.wait = 10
+		if option.wait == 30 then
+			option.wait = random(10, 25)
+		end
 	else
 		option = animations[AFKS.options.animation]
 	end
@@ -631,33 +639,34 @@ local function SetSpecPanel()
 	local function SetLeftEndColor(specid)
 		local ColorBySpecID = {
 			-- Death Knight
-			[250] = {0.082, 0.078, 0.078},
-			[251] = {0.019, 0.11, 0.176},
-			[252] = {0.07, 0.082, 0.027},
+			[250] = {0.078, 0.078, 0.078},
+			[251] = {0.019, 0.131, 0.203},
+			[252] = {0.075, 0.087, 0.027},
 
 			-- Demon Hunter
-			[577] = {0.043, 0.1, 0.078},
+			[577] = {0.049, 0.099, 0.081},
 			[581] = {0.07, 0.055, 0.18},
+			[1480] = {0.047, 0.031, 0.137},
 
 			-- Druid
 			[102] = {0.086, 0.1, 0.243},
-			[103] = {0.082, 0.129, 0.188},
-			[104] = {0.172, 0.086, 0.002},
+			[103] = {0.077, 0.112, 0.178},
+			[104] = {0.189, 0.0902, 0.029},
 			[105] = {0.058, 0.086, 0.002},
 
 			-- Evoker
 			[1467] = {0.1, 0.063, 0.1},
-			[1468] = {0.062, 0.121, 0.105},
-			[1473] = {0.1, 0.1, 0.067},
+			[1468] = {0.087, 0.146, 0.131},
+			[1473] = {0.083, 0.075, 0.051},
 
 			-- Hunter
-			[253] = {0.082, 0.098, 0.235},
+			[253] = {0.09, 0.101, 0.271},
 			[254] = {0.066, 0.09, 0.043},
-			[255] = {0.176, 0.152, 0.137},
+			[255] = {0.166, 0.131, 0.123},
 
 			-- Mage
-			[62] = {0.066, 0.023, 0.141},
-			[63] = {0.1, 0.059, 0.035},
+			[62] = {0.075, 0.026, 0.171},
+			[63] = {0.095, 0.064, 0.017},
 			[64] = {0.062, 0.078, 0.145},
 
 			-- Monk
@@ -666,33 +675,33 @@ local function SetSpecPanel()
 			[270] = {0.118, 0.149, 0.255},
 
 			-- Paladin
-			[65] = {0.1, 0.067, 0.047},
-			[66] = {0.176, 0.067, 0.129},
+			[65] = {0.094, 0.072, 0.042},
+			[66] = {0.176, 0.0615, 0.121},
 			[70] = {0.184, 0.145, 0.047},
 
 			-- Priest
 			[256] = {0.066, 0.086, 0.1},
-			[257] = {0.18, 0.145, 0.122},
-			[258] = {0.113, 0.07, 0.086},
+			[257] = {0.173, 0.143, 0.1195},
+			[258] = {0.083, 0.068, 0.077},
 
 			-- Rogue
-			[259] = {0.113, 0.066, 0.003},
+			[259] = {0.087, 0.058, 0.041},
 			[260] = {0.043, 0.086, 0.082},
-			[261] = {0.075, 0.043, 0.075},
+			[261] = {0.058, 0.039, 0.065},
 
 			-- Shaman
-			[262] = {0.003, 0.078, 0.149},
-			[263] = {0.074, 0.07, 0.156},
+			[262] = {0.04, 0.078, 0.152},
+			[263] = {0.068, 0.074, 0.191},
 			[264] = {0.082, 0.086, 0.121},
 
 			-- Warlock
-			[265] = {0.07, 0.063, 0.22},
+			[265] = {0.095, 0.075, 0.254},
 			[266] = {0.078, 0.078, 0.074},
-			[267] = {0.1, 0.055, 0.031},
+			[267] = {0.114, 0.055, 0.027},
 
 			-- Warrior
 			[71] = {0.05, 0.078, 0.082},
-			[72] = {0.066, 0.07, 0.074},
+			[72] = {0.055, 0.061, 0.07},
 			[73] = {0.1, 0.078, 0.071},
 		}
 
@@ -711,6 +720,7 @@ local function SetSpecPanel()
 		-- Demon Hunter
 		[577] = "talents-background-demonhunter-havoc",
 		[581] = "talents-background-demonhunter-vengeance",
+		[1480] = "talents-background-demonhunter-devourer",
 
 		-- Druid
 		[102] = "talents-background-druid-balance",
@@ -769,41 +779,42 @@ local function SetSpecPanel()
 		[73] = "talents-background-warrior-protection",
 	}
 
-	local panel_offset = { -- 0.049 + offset to toptexcoord
-		[63] = 0.01, -- Fire Mage
-		[64] = 0.05, -- Frost Mage
-		[65] = -0.015, -- Holy Paladin
-		[66] = 0.01, -- Protect Paladin
-		[70] = 0.075, -- Ret Paladin
-		[71] = 0.042, -- Arms Warrior
-		[72] = 0.005, -- Fury Warrior
-		[73] = 0.037, -- Protect Warrior
-		[102] = 0.006, -- Balance Druid
-		[103] = 0.037, -- Feral Druid
-		[104] = 0.025, -- Guardian Druid
-		[105] = 0.01, -- Resto Druid
-		[250] = -0.02, -- Blood DK
-		[251] = -0.01, -- Frost DK
-		[252] = 0.117, -- Unholy DK
-		[253] = -0.01, -- Beast Hunter
-		[254] = 0.005, -- Marksmanship Hunter
-		[255] = 0.057, -- Survival Hunter
-		[256] = 0.012, -- Discipline Priest
-		[259] = 0.02, -- Assassination Rogue
-		[261] = 0.064, -- Subtlety Rogue
-		[262] = 0.037, -- Elemental Shaman
-		[263] = -0.01, -- Enhancement Shaman
-		[264] = 0.037, -- Resto Shaman
-		[265] = 0.02, -- Affl Warlock
-		[266] = -0.035, -- Demon Warlock
-		[267] = 0.03, -- Dest Warlock
-		[268] = 0.025, -- Brew Monk
-		[269] = 0.015, -- Wind Monk
-		[577] = 0.012, -- Havoc DH
-		[581] = 0.022, -- Vengeance DH
-		[1467] = 0.014, -- Devast Evoker
-		[1468] = 0.023, -- Preserv Evoker
-		[1473] = 0.023, -- Augment Evoker
+	local panel_offset = {
+		[63] = 0.059, -- Fire Mage
+		[64] = 0.099, -- Frost Mage
+		[65] = 0.034, -- Holy Paladin
+		[66] = 0.059, -- Protect Paladin
+		[70] = 0.124, -- Ret Paladin
+		[71] = 0.091, -- Arms Warrior
+		[72] = 0.054, -- Fury Warrior
+		[73] = 0.086, -- Protect Warrior
+		[102] = 0.055, -- Balance Druid
+		[103] = 0.086, -- Feral Druid
+		[104] = 0.08, -- Guardian Druid
+		[105] = 0.059, -- Resto Druid
+		[250] = 0.025, -- Blood DK
+		[251] = 0.048, -- Frost DK
+		[252] = 0.166, -- Unholy DK
+		[253] = 0.048, -- Beast Hunter
+		[254] = 0.054, -- Marksmanship Hunter
+		[255] = 0.106, -- Survival Hunter
+		[256] = 0.061, -- Discipline Priest
+		[259] = 0.069, -- Assassination Rogue
+		[261] = 0.113, -- Subtlety Rogue
+		[262] = 0.086, -- Elemental Shaman
+		[263] = 0.048, -- Enhancement Shaman
+		[264] = 0.086, -- Resto Shaman
+		[265] = 0.069, -- Affl Warlock
+		[266] = 0.014, -- Demon Warlock
+		[267] = 0.079, -- Dest Warlock
+		[268] = 0.074, -- Brew Monk
+		[269] = 0.064, -- Wind Monk
+		[577] = 0.051, -- Havoc DH
+		[581] = 0.071, -- Vengeance DH
+		[1480] = 0.174, -- Devourer DH
+		[1467] = 0.063, -- Devast Evoker
+		[1468] = 0.072, -- Preserv Evoker
+		[1473] = 0.072, -- Augment Evoker
 	}
 
 	local model_yoffset = {
@@ -900,16 +911,21 @@ local function SetSpecPanel()
 	AFKS.AFKMode.bottom.modelHolder:ClearAllPoints()
 	AFKS.AFKMode.bottom.modelHolder:SetPoint("BOTTOMRIGHT", AFKS.AFKMode.bottom, "BOTTOMRIGHT", -220, 265 + yoffset)
 
-	local specid = select(1, GetSpecializationInfo(GetSpecialization())) 
-	local atlasinfo = specid and SpecIDToBackgroundAtlas[specid]
-	local offset = panel_offset[specid] or 0
-	local info = atlasinfo and GetAtlasInfo(atlasinfo)
+	local specid = select(1, GetSpecializationInfo(GetSpecialization()))
+	local atlasname = specid and SpecIDToBackgroundAtlas[specid]
+	local offset = panel_offset[specid] or 0.049	-- default offset 0.049
+	local info = atlasname and GetAtlasInfo(atlasname)
 
 	if info then
+		local scaleFactor = 16.93 / ( GetScreenWidth() / panelheight )
+		local fixedHeight = (info.bottomTexCoord - info.topTexCoord) * scaleFactor
+		local top = info.topTexCoord + offset
+		local bottom = top + fixedHeight
+
 		AFKS.AFKMode.bottom:SetBackdropColor(.06, .06, .06, 0)
 		AFKS.AFKMode.bottom.specpanel:Show()
 		AFKS.AFKMode.bottom.specpanel:SetTexture(info.file)
-		AFKS.AFKMode.bottom.specpanel:SetTexCoord(info.leftTexCoord, info.rightTexCoord, info.topTexCoord+0.049+offset, info.bottomTexCoord)
+		AFKS.AFKMode.bottom.specpanel:SetTexCoord(info.leftTexCoord, info.rightTexCoord, top, bottom)
 		if GetScreenWidth() - 1567 > 0 then
 			SetLeftEndColor(specid)
 		else
@@ -945,7 +961,7 @@ local function SetSpecIcon()
 			local spent = 0
 			local specicon
 
-			for i=1, GetNumTalentTabs() do
+			for i = 1, GetNumTalentTabs() do
 				talent_points[i] = {}
 				talent_points[i]["icon"] = select(4, GetTalentTabInfo(i))
 				talent_points[i]["spent"] = select(5, GetTalentTabInfo(i))
@@ -968,31 +984,20 @@ local function SetSpecIcon()
 				AFKS.AFKMode.bottom.specicon:Hide()
 			end
 		else
+			-- BCC Anniversary and Era Classic
+			local maxPoints = -1
 			local primaryTalent
-			local talent_tree = {}
-
-			for i=1, GetNumTalentTabs() do
-				talent_tree[i] = select(3, GetTalentTabInfo(i))
-			end
-			for k, v in pairs(talent_tree) do
-				if k > 1 and v > talent_tree[k-1] then
-					primaryTalent = k
-				else
-					primaryTalent = 1
+		
+			for i = 1, GetNumTalentTabs() do
+				local spentPoints = select(5, GetTalentTabInfo(i))
+				if spentPoints >= maxPoints then
+					maxPoints = spentPoints
+					primaryTalent = i
 				end
 			end
-			if primaryTalent == 1 and talent_tree[1] == 0 then
-				AFKS.AFKMode.bottom.specicon:Hide()
-				return
-			end
 
-			local specicon = select(2, GetTalentTabInfo(primaryTalent))
-			if specicon then
-				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
-				AFKS.AFKMode.bottom.specicon:Show()
-			else
-				AFKS.AFKMode.bottom.specicon:Hide()
-			end
+			AFKS.AFKMode.bottom.specicon:SetTexture(select(4, GetTalentTabInfo(primaryTalent)))
+			AFKS.AFKMode.bottom.specicon:Show()
 		end
 	else
 		AFKS.AFKMode.bottom.specicon:Hide()
@@ -1198,7 +1203,7 @@ function AFKS:RenderOptions()
 	end
 	
 	Settings.RegisterAddOnCategory(category)
-	category.ID = panel.name
+	-- category.ID = panel.name
 end
 
 function AFKS:Init()
@@ -1358,16 +1363,14 @@ function AFKS:Init()
 	self.AFKMode.bottom.name:SetPoint("TOPLEFT", self.AFKMode.bottom.faction, "TOPRIGHT", nameOffsetX, nameOffsetY)
 	self.AFKMode.bottom.name:SetTextColor(RAID_CLASS_COLORS[class].r, RAID_CLASS_COLORS[class].g, RAID_CLASS_COLORS[class].b)
 
-	if (wowVersion ~= "classic" and wowVersion ~= "bcc") then
-		if wowVersion == "retail" then
-			self.AFKMode.bottom.specicon = self.AFKMode.bottom.leftend:CreateTexture(nil, "OVERLAY")
-		else
-			self.AFKMode.bottom.specicon = self.AFKMode.bottom:CreateTexture(nil, "OVERLAY")
-		end
-		self.AFKMode.bottom.specicon:SetPoint("CENTER", self.AFKMode.bottom.name, "RIGHT", 15, -2)
-		self.AFKMode.bottom.specicon:SetSize(25, 25)
-		self.AFKMode.bottom.specicon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+	if wowVersion == "retail" then
+		self.AFKMode.bottom.specicon = self.AFKMode.bottom.leftend:CreateTexture(nil, "OVERLAY")
+	else
+		self.AFKMode.bottom.specicon = self.AFKMode.bottom:CreateTexture(nil, "OVERLAY")
 	end
+	self.AFKMode.bottom.specicon:SetPoint("CENTER", self.AFKMode.bottom.name, "RIGHT", 15, -2)
+	self.AFKMode.bottom.specicon:SetSize(25, 25)
+	self.AFKMode.bottom.specicon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 
 	if wowVersion == "retail" then
 		self.AFKMode.bottom.guild = self.AFKMode.bottom.leftend:CreateFontString(nil, "OVERLAY")
@@ -1525,9 +1528,7 @@ function AFKS:SetAFK(status)
 			self.AFKMode.bottom.guild:SetText(AFKS_NOGUILD)
 		end
 
-		if (wowVersion ~= "classic" and wowVersion ~= "bcc") then
-			SetSpecIcon()
-		end
+		SetSpecIcon()
 
 		if wowVersion == "retail" then
 			SetSpecPanel()
@@ -1587,7 +1588,7 @@ function AFKS:SetAFK(status)
 
 		MoveViewLeftStop()
 		self.timer:Cancel()
-		self.animTimer:Cancel()
+		if self.animTimer then self.animTimer:Cancel() end
 
 		self.AFKMode.bottom.timer:SetText("00:00")
 		self.AFKMode.exitbutton:Hide()

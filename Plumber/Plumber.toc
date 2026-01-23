@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
@@ -9,7 +9,7 @@
 ## Category-zhTW: 管理
 ## X-Flavor: retail
 ## X-Expansion: TWW
-## Version: 1.8.4
+## Version: 1.8.5
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
 ## Author: Peterodox
@@ -26,6 +26,7 @@ Modules\SharedWidgets.xml
 Modules\SharedTooltip.lua
 Modules\BlizzardEditMode.lua
 Modules\ScenarioTracker.lua
+Modules\ReputationTracker.lua
 #Modules\DirectionArrow.lua
 #Modules\SuperTrack.xml
 
@@ -87,6 +88,7 @@ Modules\TransmogUtil.lua
 Modules\QuestWatchCycle.lua
 Modules\CraftSearchExtended.lua
 Modules\SourceAchievementLink.lua
+Modules\OutfitSelect.lua
 
 #Modules\MerchantUI\MerchantUI.xml
 

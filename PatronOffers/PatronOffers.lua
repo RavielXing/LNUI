@@ -62,7 +62,7 @@ local Acquire, Release do
 		local s = GetShadow(self)
 		local link = s.item and select(2, C_Item.GetItemInfo(s.item)) or s.currency and C_CurrencyInfo.GetCurrencyLink(s.currency, tonumber(s.currencyCount) or 1001)
 		if link then
-			ChatEdit_InsertLink(link)
+			ChatFrameUtil.InsertLink(link)
 			return true
 		end
 	end
@@ -212,7 +212,7 @@ local Acquire, Release do
 		t:SetSize(215, 36)
 		t:SetHitRectInsets(4,4,4,4)
 		t:SetNormalFontObject(GameFontNormal)
-		t:SetText("|cffa0a0a0" .. StripHyperlinks(C_AddOns.GetAddOnMetadata(ADDON_NAME, "Title")) .. " |cffe0e0e0v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
+		t:SetText("|cffa0a0a0" .. C_StringUtil.StripHyperlinks(C_AddOns.GetAddOnMetadata(ADDON_NAME, "Title")) .. " |cffe0e0e0v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
 		t:SetScript("OnEnter", Root_ShowVersionTip)
 		t:SetScript("OnLeave", ReleaseOwnedTooltip)
 		t, ui.version = t:CreateTexture(nil, "BACKGROUND"), t
@@ -333,7 +333,7 @@ local prepareOrders, sortOrders, mangleOrderName do
 			end
 		end
 		o.requestName = ((nn or "???"):gsub("|h%[(.*)%]|h", "|h%1|h"):gsub("(|A:[^:]+:[^:|]*:[^:|]*:[^:|]*):[^:|]*", "%1:4"))
-		o.badName, o.plainName = bad, StripHyperlinks(o.requestName)
+		o.badName, o.plainName = bad, C_StringUtil.StripHyperlinks(o.requestName)
 	end
 	local sortByFields, sortOrderData, sortBy = {"plainName", "rewardScore", "expirationTime"}
 	local function cmpOrder(a, b)
@@ -358,6 +358,7 @@ local prepareOrders, sortOrders, mangleOrderName do
 			return 0
 		end
 		local oldMutReagentCount = #mutReagents
+		local nextMutReagent = oldMutReagentCount+1
 		for i=1, #schematicReagentSlots do
 			local rs = schematicReagentSlots[i]
 			local ra, isReq = rs.reagents, rs.required
@@ -368,7 +369,8 @@ local prepareOrders, sortOrders, mangleOrderName do
 				local aq = (isReq or rj.concPref > 0) and (onlyAvailableReagents and GetCraftingReagentCount(rj.itemID) or reqQuant) or 0
 				if aq > 0 then
 					local uq = aq > reqQuant and reqQuant or aq
-					mutReagents[#mutReagents+1] = {itemID=rj.itemID, dataSlotIndex=rs.dataSlotIndex, quantity = uq}
+					local mr = {itemID=rj.itemID, dataSlotIndex=rs.dataSlotIndex, quantity = uq}
+					mutReagents[nextMutReagent], mr.reagent, nextMutReagent = mr, mr, nextMutReagent + 1
 					reqQuant = reqQuant - uq
 					if reqQuant == 0 then
 						break
@@ -394,6 +396,7 @@ local prepareOrders, sortOrders, mangleOrderName do
 		local coveredReagentSlots = {}
 		for i=1, #orderReagents do
 			local r = orderReagents[i]
+			r.reagent = r.reagentInfo
 			coveredReagentSlots[r.slotIndex] = r.reagent
 		end
 		for i=1, #schematicReagentSlots do
@@ -463,6 +466,7 @@ local prepareOrders, sortOrders, mangleOrderName do
 			return {}, true
 		end
 		local badData, tc1, tc2, tc3 = false, {}, {}, {}
+		tc2.reagent = tc2
 		for i=1, oa and #oa or 0 do
 			local o, kp, ac = oa[i], 0, 0
 			local si = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(o.skillLineAbilityID, 2)

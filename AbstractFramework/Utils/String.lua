@@ -1,9 +1,10 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 local tonumber = tonumber
 local format, gsub, strlower, strupper, strsplit, strtrim = string.format, string.gsub, string.lower, string.upper, string.split, string.trim
 local utf8len, len, utf8sub = string.utf8len, string.len, string.utf8sub
+local strfind = string.find
 local tinsert, tconcat = table.insert, table.concat
 
 ---------------------------------------------------------------------
@@ -21,6 +22,12 @@ end
 function AF.LowerFirst(str)
     if AF.IsBlank(str) then return str end
     return (str:gsub("^%u", strlower))
+end
+
+function AF.RemoveWhitespaces(str)
+    if type(str) == "string" then
+        return (str:gsub("%s+", ""))
+    end
 end
 
 local function CapitalizeWord(space, firstChar, rest)
@@ -97,21 +104,35 @@ function AF.IsBlank(str)
     return str == "" or strtrim(str) == ""
 end
 
+function AF.GetNumStringLines(str)
+    if str == "" then return 0 end
+
+    local count = 0
+    local i = 1
+    while true do
+        local start = strfind(str, "\n", i, true) -- plain search
+        if not start then break end
+        count = count + 1
+        i = start + 1
+    end
+    return count + 1
+end
+
 ---------------------------------------------------------------------
 -- number format
 ---------------------------------------------------------------------
-local symbol_1K, symbol_10K, symbol_1B = "千", "万", "亿"
+local abbr_1K, abbr_10K, abbr_100000K = "千", "万", "亿"
 if LOCALE_zhTW then
-    symbol_1K, symbol_10K, symbol_1B = "千", "萬", "億"
+    abbr_1K, abbr_10K, abbr_100000K = "千", "萬", "億"
 elseif LOCALE_koKR then
-    symbol_1K, symbol_10K, symbol_1B = "천", "만", "억"
+    abbr_1K, abbr_10K, abbr_100000K = "천", "만", "억"
 end
 
 function AF.FormatNumber_Asian(n)
     if abs(n) >= 100000000 then
-        return AF.RoundToDecimal(n / 100000000, 2) .. symbol_1B
+        return AF.RoundToDecimal(n / 100000000, 2) .. abbr_100000K
     elseif abs(n) >= 10000 then
-        return AF.RoundToDecimal(n / 10000, 1) .. symbol_10K
+        return AF.RoundToDecimal(n / 10000, 1) .. abbr_10K
     else
         return n
     end
@@ -127,6 +148,34 @@ function AF.FormatNumber(n)
     else
         return n
     end
+end
+
+---------------------------------------------------------------------
+-- number format (secret)
+---------------------------------------------------------------------
+local AbbreviateNumbers = AbbreviateNumbers
+
+local asianNumberAbbrevOptions = {
+   breakpointData = {
+      {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23亿
+      {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2万
+   },
+}
+
+local westernNumberAbbrevOptions = {
+   breakpointData = {
+      {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23B
+      {breakpoint = 1000000, abbreviation = "M", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false}, -- 1.23M
+      {breakpoint = 1000, abbreviation = "K", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false}, -- 1.2K
+   },
+}
+
+function AF.FormatSecretNumber_Asian(n)
+    return AbbreviateNumbers(n, asianNumberAbbrevOptions)
+end
+
+function AF.FormatSecretNumber(n)
+    return AbbreviateNumbers(n, westernNumberAbbrevOptions)
 end
 
 ---------------------------------------------------------------------

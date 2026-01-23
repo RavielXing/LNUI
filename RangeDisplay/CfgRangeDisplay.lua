@@ -18,11 +18,11 @@ U1RegisterAddon("RangeDisplay", {
         end,
     },
     {
-        text = "配置选项",
-        tip = "快捷命令`/rangedisplay",
-        callback = function(cfg, v, loading) SlashCmdList["RANGEDISPLAY"]() end,
-    },
-    --]]
+        text = LOCALE_zhCN and "配置选项" or "配置選項",
+        callback = function(cfg, v, loading)
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("RangeDisplay"))
+        end
+    }
 });
 
 U1RegisterAddon("RangeDisplay_Options", { protected = 1, hide = 1 })

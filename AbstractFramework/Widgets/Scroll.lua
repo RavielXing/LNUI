@@ -1,5 +1,5 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 local select, abs, max, ceil = select, abs, max, ceil
 local Round = AF.Round
@@ -62,7 +62,21 @@ function AF_ScrollFrameMixin:CanScroll()
     return self:GetVerticalScrollRange() > 0
 end
 
--- for mouse wheel
+local function ScrollFrame_UpdateScrollThumb(scrollFrame)
+    local scrollParent = scrollFrame:GetParent()
+    local scrollBar = scrollParent.scrollBar
+    local scrollThumb = scrollParent.scrollThumb
+
+    if scrollParent:GetVerticalScrollRange() ~= 0 then
+        local scrollP = scrollFrame:GetVerticalScroll() / scrollParent:GetVerticalScrollRange()
+        local offsetY = -((scrollBar:GetHeight() - scrollThumb:GetHeight()) * scrollP)
+        scrollThumb:SetPoint("TOP", 0, offsetY)
+    else
+        scrollThumb:SetPoint("TOP")
+    end
+end
+
+---@private for mouse wheel
 function AF_ScrollFrameMixin:VerticalScroll(step)
     local scroll = self.scrollFrame:GetVerticalScroll() + step
     if scroll <= 0 then
@@ -72,6 +86,8 @@ function AF_ScrollFrameMixin:VerticalScroll(step)
     else
         self.scrollFrame:SetVerticalScroll(scroll)
     end
+
+    ScrollFrame_UpdateScrollThumb(self.scrollFrame)
 end
 
 function AF_ScrollFrameMixin:ScrollToBottom()
@@ -98,9 +114,9 @@ function AF_ScrollFrameMixin:SetContentHeights(heights, spacing)
     self:ResetScroll()
 end
 
----@param step number default is 25
+---@param step number default is 50
 function AF_ScrollFrameMixin:SetScrollStep(step)
-    self.step = step or 25
+    self.step = step or 50
 end
 
 function AF_ScrollFrameMixin:GetScrollStep()
@@ -147,25 +163,6 @@ function AF_ScrollFrameMixin:DisableScrollFrameReanchor(disabled)
     UpdateScrollFrameAnchor(self)
 end
 
-local function ScrollFrame_OnSizeChanged(scrollFrame)
-    -- update scrollContent width
-    scrollFrame:GetScrollChild():SetWidth(scrollFrame:GetWidth())
-end
-
-local function ScrollFrame_OnVerticalScroll(scrollFrame, offset)
-    local scrollParent = scrollFrame:GetParent()
-    local scrollBar = scrollParent.scrollBar
-    local scrollThumb = scrollParent.scrollThumb
-
-    if scrollParent:GetVerticalScrollRange() ~= 0 then
-        local scrollP = scrollFrame:GetVerticalScroll() / scrollParent:GetVerticalScrollRange()
-        local offsetY = -((scrollBar:GetHeight() - scrollThumb:GetHeight()) * scrollP)
-        scrollThumb:SetPoint("TOP", 0, offsetY)
-    else
-        scrollThumb:SetPoint("TOP")
-    end
-end
-
 local function ScrollContent_OnSizeChanged(scrollContent)
     -- check if it can scroll
     -- DO NOT USE OnScrollRangeChanged to check whether it can scroll.
@@ -184,22 +181,38 @@ local function ScrollContent_OnSizeChanged(scrollContent)
         local height = max(scrollBar:GetHeight() * p, MIN_SCROLL_THUMB_HEIGHT)
 
         -- NOTE: prevent a visual issue
-        if height > scrollBar:GetHeight() - abs(select(5, scrollThumb:GetPoint())) then
-            scrollThumb:SetPoint("TOP", 0, -(scrollBar:GetHeight() - height))
-        end
+        -- if height > scrollBar:GetHeight() - abs(select(5, scrollThumb:GetPoint())) then
+        --     scrollThumb:SetPoint("TOP", 0, -(scrollBar:GetHeight() - height))
+        -- end
 
         scrollThumb:SetHeight(height)
+        ScrollFrame_UpdateScrollThumb(scrollFrame)
 
         -- space for scrollBar
         -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT", -7, 0)
         scrollBar:Show()
+        scrollParent:SetScroll(scrollFrame:GetVerticalScroll()) -- re-check scroll position
     else
         -- AF.SetPoint(scrollFrame, "BOTTOMRIGHT")
         scrollBar:Hide()
-        scrollFrame:SetVerticalScroll(0)
+        scrollParent:SetScroll(0)
     end
 
     UpdateScrollFrameAnchor(scrollParent)
+end
+
+local function ScrollFrame_OnSizeChanged(scrollFrame)
+    -- update scrollContent width
+    local scrollContent = scrollFrame:GetScrollChild()
+    local oldWidth = scrollContent:GetWidth()
+    local newWidth = scrollFrame:GetWidth()
+    if AF.ApproxEqual(oldWidth, newWidth, 0.01) then
+        -- height changed
+        ScrollContent_OnSizeChanged(scrollContent)
+    else
+        -- width changed
+        scrollContent:SetWidth(newWidth)
+    end
 end
 
 local function ScrollThumb_OnMouseDown(scrollThumb, button)
@@ -248,6 +261,15 @@ local function ScrollParent_OnMouseWheel(self, delta)
         self:VerticalScroll(AF.ConvertPixelsForRegion(-self.step, self))
     elseif delta == -1 then -- scroll down
         self:VerticalScroll(AF.ConvertPixelsForRegion(self.step, self))
+    end
+end
+
+---@private for ScrollEditBox
+function AF_ScrollFrameMixin:EnableScroll(enabled)
+    if enabled then
+        self:EnableMouseWheel(true)
+    else
+        self:EnableMouseWheel(false)
     end
 end
 
@@ -303,7 +325,7 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     Mixin(scrollParent, AF_ScrollFrameMixin)
 
     scrollFrame:SetScript("OnSizeChanged", ScrollFrame_OnSizeChanged)
-    scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_OnVerticalScroll)
+    scrollFrame:SetScript("OnVerticalScroll", ScrollFrame_UpdateScrollThumb)
     scrollContent:SetScript("OnSizeChanged", ScrollContent_OnSizeChanged)
 
     -- dragging and scrolling
@@ -311,7 +333,7 @@ function AF.CreateScrollFrame(parent, name, width, height, color, borderColor)
     scrollThumb:SetScript("OnMouseUp", ScrollThumb_OnMouseUp)
 
     -- enable mouse wheel scroll
-    scrollParent:SetScrollStep(25)
+    scrollParent:SetScrollStep()
     scrollParent:EnableMouseWheel(true)
     scrollParent:SetScript("OnMouseWheel", ScrollParent_OnMouseWheel)
 

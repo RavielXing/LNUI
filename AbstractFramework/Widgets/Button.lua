@@ -1,12 +1,12 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 local PlaySoundFile = PlaySoundFile
 local PlaySound = PlaySound
 
 local function RegisterMouseDownUp(b)
     b:SetScript("OnMouseDown", function()
-        if b:IsEnabled() and b._pushEffectEnabled then
+        if b:IsEnabled() and b._pushEffectEnabled and not b._pushed then
             b._pushed = true
             b:HandleMouseDownText()
             b:HandleMouseDownTexture()
@@ -100,6 +100,7 @@ function AF_ButtonMixin:GetFontString()
     return self.text
 end
 
+---@param color string
 function AF_ButtonMixin:SetTextColor(color)
     self.text:SetColor(color)
 end
@@ -166,6 +167,19 @@ function AF_ButtonMixin:SetBorderColor(color)
     self:SetBackdropBorderColor(AF.UnpackColor(self._borderColor))
 end
 
+local function Button_OnEnter(self)
+    self:SetBackdropColor(AF.UnpackColor(self._hoverColor))
+    if self.highlightText then self.highlightText() end
+    if self.highlightBorder then self.highlightBorder() end
+end
+
+local function Button_OnLeave(self)
+    if self._highlightLocked then return end
+    self:SetBackdropColor(AF.UnpackColor(self._color))
+    if self.unhighlightText then self.unhighlightText() end
+    if self.unhighlightBorder then self.unhighlightBorder() end
+end
+
 ---@param color string|table if table, color[1] is normal color, color[2] is hover color
 function AF_ButtonMixin:SetColor(color)
     if not color then return end
@@ -183,16 +197,18 @@ function AF_ButtonMixin:SetColor(color)
     self:SetBackdropColor(AF.UnpackColor(self._color))
 
     -- OnEnter / OnLeave ------------------------
-    self:SetScript("OnEnter", function()
-        self:SetBackdropColor(AF.UnpackColor(self._hoverColor))
-        if self.highlightText then self.highlightText() end
-        if self.highlightBorder then self.highlightBorder() end
-    end)
-    self:SetScript("OnLeave", function()
-        self:SetBackdropColor(AF.UnpackColor(self._color))
-        if self.unhighlightText then self.unhighlightText() end
-        if self.unhighlightBorder then self.unhighlightBorder() end
-    end)
+    self:SetScript("OnEnter", Button_OnEnter)
+    self:SetScript("OnLeave", Button_OnLeave)
+end
+
+function AF_ButtonMixin:LockHighlight()
+    self._highlightLocked = true
+    Button_OnEnter(self)
+end
+
+function AF_ButtonMixin:UnlockHighlight()
+    self._highlightLocked = nil
+    Button_OnLeave(self)
 end
 
 function AF_ButtonMixin:GetOnClick()
@@ -225,6 +241,7 @@ function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH,
         self:HookScript("OnDisable", function()
             self.realTexture:SetDesaturated(true)
             self.realTexture:SetVertexColor(AF.GetColorRGB("disabled"))
+            AF.RePoint(self.texture)
         end)
 
         size = size or {16, 16}
@@ -309,6 +326,77 @@ function AF_ButtonMixin:HideTexture()
     AF.SetPoint(self.text, "RIGHT", -self.textPadding, 0)
 end
 
+local cooldownPool = AF.CreateObjectPool(function(pool)
+    local f = CreateFrame("Frame")
+    f:EnableMouse(true)
+    f:Hide()
+
+    f.texture = AF.CreateTexture(f, nil, AF.GetColorTable("disabled", 0.7), "BORDER", -1)
+    f.texture:SetPoint("TOPRIGHT", f)
+    f.texture:SetPoint("BOTTOMRIGHT", f)
+
+    function f:SetCooldown(btn, sec)
+        self.btn = btn
+        btn.cooldown = self
+
+        self.duration = sec
+        self.width = btn:GetWidth()
+        self.start = GetTimePreciseSec()
+
+        self:SetParent(btn)
+        self:SetAllPoints(btn)
+        self:SetFrameLevel(btn:GetFrameLevel() + 1)
+        self.texture:SetParent(btn)
+        self.texture:SetWidth(self.width)
+
+        self:Show()
+
+        self.ticker = C_Timer.NewTicker(0, function(ticker)
+            local owner = ticker.owner
+            owner.newWidth = owner.width * (1 - (GetTimePreciseSec() - owner.start) / owner.duration)
+
+            if owner.newWidth <= 0 then
+                pool:Release(owner)
+            else
+                owner.texture:SetWidth(owner.newWidth)
+            end
+        end)
+        self.ticker.owner = self
+    end
+
+    function f:Release()
+        pool:Release(self)
+    end
+
+    return f
+end, function(_, f)
+    if f.ticker then
+        f.ticker:Cancel()
+        f.ticker = nil
+    end
+    if f.btn then
+        f.btn.cooldown = nil
+        f.btn = nil
+    end
+    f.duration = nil
+    f.width = nil
+    f.start = nil
+    f.newWidth = nil
+    f:Hide()
+    f:ClearAllPoints()
+end)
+
+---@param sec number
+function AF_ButtonMixin:StartCooldown(sec)
+    cooldownPool:Acquire():SetCooldown(self, sec)
+end
+
+function AF_ButtonMixin:StopCooldown()
+    if self.cooldown then
+        self.cooldown:Release()
+    end
+end
+
 function AF_ButtonMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
@@ -381,6 +469,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
 
     b:SetScript("OnDisable", function()
         b.text:SetColor("disabled")
+        AF.RePoint(b.text)
         -- UnregisterMouseDownUp(b)
     end)
 
@@ -420,7 +509,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
         b:SetScript("PostClick", function(self, button, down)
             if self._noSound then return end
             local play
-            if b._isSecure then
+            if self._isSecure then
                 if down == GetCVarBool("ActionButtonUseKeyDown") then
                     play = true
                 end
@@ -428,11 +517,11 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
                 play = true
             end
             if play then
-                if b._customSound then
-                    if strlower(b._customSound):find("^interface") then
-                        PlaySoundFile(b._customSound)
+                if self._customSound then
+                    if strlower(self._customSound):find("^interface") then
+                        PlaySoundFile(self._customSound)
                     else
-                        AF.PlaySound(b._customSound)
+                        AF.PlaySound(self._customSound)
                     end
                 else
                     PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
@@ -440,13 +529,13 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
             end
         end)
     else
-        b:SetScript("PostClick", function()
+        b:SetScript("PostClick", function(self)
             if self._noSound then return end
-            if b._customSound then
-                if strlower(b._customSound):find("^interface") then
-                    PlaySoundFile(b._customSound)
+            if self._customSound then
+                if strlower(self._customSound):find("^interface") then
+                    PlaySoundFile(self._customSound)
                 else
-                    AF.PlaySound(b._customSound)
+                    AF.PlaySound(self._customSound)
                 end
             else
                 PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
@@ -591,7 +680,12 @@ function AF_IconButtonMixin:SetIcon(icon, filterMode)
         self._filterMode = filterMode
     end
     self._iconPath = icon
-    self.icon:SetTexture(icon, nil, nil, self._filterMode)
+
+    if AF.IsAtlas(icon) then
+        self.icon:SetAtlas(icon, nil, self._filterMode)
+    else
+        self.icon:SetTexture(icon, nil, nil, self._filterMode)
+    end
 end
 
 ---@param color string|table
@@ -660,8 +754,8 @@ end
 ---@param filterMode? string
 ---@param noPushDownEffect? boolean
 ---@return AF_IconButton
-function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverColor, filterMode, noPushDownEffect)
-    local b = CreateFrame("Button", nil, parent)
+function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverColor, filterMode, noPushDownEffect, template)
+    local b = CreateFrame("Button", nil, parent, template)
     AF.SetSize(b, width, height)
 
     b.accentColor = AF.GetAddonAccentColorName()
@@ -670,7 +764,12 @@ function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverC
     b.icon:SetPoint("CENTER")
     AF.SetInside(b.icon, b, padding)
 
-    b.icon:SetTexture(icon, nil, nil, filterMode)
+    if AF.IsAtlas(icon) then
+        b.icon:SetAtlas(icon, nil, filterMode)
+    else
+        b.icon:SetTexture(icon, nil, nil, filterMode)
+    end
+
     b._iconPath = icon
     b._filterMode = filterMode
 
@@ -1118,27 +1217,46 @@ end
 ---------------------------------------------------------------------
 -- resize button
 ---------------------------------------------------------------------
+---@param target Frame
+---@param minWidth number|nil default is 16
+---@param minHeight number|nil default is 16
+---@param maxWidth number|nil default is screen width
+---@param maxHeight number|nil default is screen height
 ---@return Button|AF_BaseWidgetMixin
 function AF.CreateResizeButton(target, minWidth, minHeight, maxWidth, maxHeight)
+    target:SetResizable(true)
+
     local b = CreateFrame("Button", nil, target)
     Mixin(b, PanelResizeButtonMixin)
     Mixin(b, AF_BaseWidgetMixin)
+
+    local screenW, screenH = GetPhysicalScreenSize()
+    maxWidth = maxWidth or screenW
+    maxHeight = maxHeight or screenH
+    minHeight = minHeight or 16
+    minWidth = minWidth or 16
 
     b:Init(target, minWidth, minHeight, maxWidth, maxHeight)
 
     AF.SetSize(b, 16, 16)
     AF.SetPoint(b, "BOTTOMRIGHT", -1, 1)
 
-
-    b:SetScript("OnEnter", b.OnEnter)
-    b:SetScript("OnLeave", b.OnLeave)
-    b:SetScript("OnMouseDown", b.OnMouseDown)
-    b:SetScript("OnMouseUp", b.OnMouseUp)
-
     local tex = b:CreateTexture(nil, "ARTWORK")
     b.tex = tex
     tex:SetAllPoints()
-    tex:SetTexture(AF.GetIcon("ResizeButton"))
+    tex:SetTexture(AF.GetIcon("ResizeButton2"))
+    tex:SetAlpha(0.5)
+
+    b:SetScript("OnEnter", function(self)
+        self:OnEnter()
+        self.tex:SetAlpha(1)
+    end)
+    b:SetScript("OnLeave", function(self)
+        self:OnLeave()
+        self.tex:SetAlpha(0.5)
+    end)
+    b:SetScript("OnMouseDown", b.OnMouseDown)
+    b:SetScript("OnMouseUp", b.OnMouseUp)
 
     return b
 end

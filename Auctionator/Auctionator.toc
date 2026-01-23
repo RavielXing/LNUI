@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][物品]|r Auctionator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 拍卖小助手
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 拍賣小助手
@@ -8,7 +8,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 307
+## Version: 311
 ## Author: plusmouse, Borjamacare
 ## X-Website: https://www.curseforge.com/wow/addons/auctionator
 ## X-Category: Auction/Economy

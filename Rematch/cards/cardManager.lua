@@ -5,12 +5,96 @@ local settings = rematch.settings
 
 rematch.cardManager = {}
 
+--[[
+    Pet Cards, Notes, Preferences, Win Record, potentially Team Cards all use this to handle card mouseover/click behavior.
+    The normal behavior is that mouseover of a pet or button will wait a quarter of a second before showing the card.
+    (This is so moving the mouse across the UI doesn't cause 30 different pets you're not interested in to flicker on screen.)
+    Until the pet or button is clicked, the card behaves as a tooltip. Moving the mouse off the card will hide it. However,
+    if a pet or button is clicked, the card is "locked" and remains on screen to be interactable. While the card is locked,
+    the mouse entering/leaving other pets or buttons will not dismiss the card. This allows the user to mouseover or click
+    elements within the card.  Either dismissing or clicking the pet/button again will "unlock" the card and return it to its
+    tooltip behavior.
+
+    To use, register a card's frame (such as Rematch.petCard) with functions for updating, locking and (if possible) pinning:
+
+        rematch.cardManager:Register(cardname,frame,{
+            update = function(self,subject), -- function to update the card (required)
+            lockUpdate = function(self,subject), -- function to run when card locks/unlocks
+            pinUpdate = function(self,subject), -- function to run when card is pinned/unpinned
+            shouldShow = function(self,subject), -- function to return true if card should show
+            noAnchor = boolean, -- if true, card manager will never attempt to anchor the card
+            noHide = function(self,subject), -- function to return true if card should hide from HideAllCards
+            noEscape = function(self,subject), -- function to return true if card should close from ESC
+        })
+
+        -- an example with self as rematch.petCard
+        rematch.cardManager:Register("PetCard",self,{
+            update = self.Update,
+            lockUpdate = self.UpdateLock,
+            pinUpdate = self.UpdatePinButton,
+            shouldShow = self.ShouldShow
+        })
+
+    Unless a card is pinned, it will anchor to the pet/button that summoned the card. While pinned, it will remain in the
+    place it was last dragged.  Pinning is only possible if pinUpdate has a value.
+
+    The position of cards, pin status (and a setting whether a card can be pinned) are savedvars named after the cardname,
+    or "PetCard" in the above example.
+
+    To handle a tooltip-like card appearing beneath the mouse, it needs to make all clickable elements mouse-disabled while
+    unlocked. Registering will do that automatically, but if you add new elements after the card is registered:
+
+        rematch.cardManager:AddClickableElementToCard(frame,element)
+
+    Now in your OnEnter/OnLeave/OnClick script handlers for the pet/buttons, call the appropriate function here:
+
+        rematch.cardManager:OnEnter(frame,relativeTo,subject)
+        rematch.cardManager:OnLeave(frame)
+        rematch.cardManager:OnClick(frame,relativeTo,subject)
+
+        In the above:
+        - frame is the card's frame, such as Rematch.petCard
+        - relativeTo is the button the card is summoned from (used as an anchor for unpinned cards)
+        - subject is a card-specific value such as a petID or teamID
+
+    This module doesn't handle any visible elements of the card. The update, lockUpdate and pinUpdate are callbacks for
+    the card to handle that on its own.
+]]
+
+--[[
+    cardInfo[frame] = {
+        cardname=string, -- identifier for the card such as "PetCard" or "Notes"
+        timer=func, -- the timer function to show the card in normal mode (created during Register)
+        update=func, -- the card's function to update its content (passed in register)
+        postFunc=func, -- function to run after the card has been updated and anchored
+        lockUpdate=func, -- callback function when the card's lock status changes
+        pinUpdate=func, -- callback function when the card's pin status changes
+        shouldShow=func, -- callback function to determine if subject should show the card
+        locked=boolean, -- whether the card is locked and interactable or unlocked and tooltip-like
+        enteredRelativeTo=frame, -- the frame/button/texture the card attaches to (if unpinned)
+        enteredSubject=string, -- an identifier for the content of the card (petID, teamKey, etc)
+        lockedRelativeTo=frame, --
+        lockedSubject=string, --
+        savedvarCanPin, -- <cardname>CanPin setting that the card is pinnable
+        savedvarIsPinned, -- <cardname>IsPinned setting for whether the card is pinned
+        savedvarXPos, -- <cardname>XPos setting for the x pos of the pinned card (from TOPLEFT relativeTo BOTTOMLEFT of UIParent)
+        savedvarYPos, -- <cardname>YPos setting for the y pos of the pinned card (from TOPLEFT relativeTo BOTTOMLEFT of UIParent)
+        savedvarItemRefXPos, -- <cardname>ItemRefXPos setting for the x pos of the unattached/unpinned card (unpinnable)
+        savedvarItemRefYPos, -- <cardname>ItemRefYPos setting for the y pox of the unattached/unpinned card (unpinnable)
+        noAnchor=boolean, -- true to let calling functions handle anchoring
+    }
+]]
 local cardInfo = {}
 
 -- for AddAnchorExceptions to make an unpinned card anchor differently to a specific frame
 -- eg: rematch.cardManager:AddAnchorException(rematch.petCard,PetBattleFrame.ActiveAlly,"TOPRIGHT",PetBattleFrame.ActiveAlly,"BOTTOMRIGHT")
 local anchorExceptions = {}
 
+-- name is the name of the card (the pinned/position savedvars will be made from this)
+-- frame is a reference to the card's frame
+-- update is the function(self,subject) that updates the contents of the card
+-- neverPinnable whether the card should never be allowed to be pinned
+--function rematch.cardManager:Register(cardname,frame,update,lockUpdate,pinUpdate,shouldShow,noAnchor)
 function rematch.cardManager:Register(cardname,frame,def)
     -- assert a few important bits that will make everything explode in a fiery mess if incorrectly defined
     assert(type(cardname)=="string" and cardname:len()>0,"Invalid card cardname: '"..(cardname or "nil"))
@@ -141,6 +225,17 @@ function rematch.cardManager:OnLeave(frame)
     end
 end
 
+-- OnClick:
+--   "Normal": If card not shown and timer running, show and lock card
+--             If card shown and locked and relativeTo or subject changed, re-anchor and update content
+--             If card shown and unlocked, lock it
+--             Else if card shown and locked, unlock it
+--   "Fast":   If card shown and unlocked, lock it
+--             Else if card shown and locked, unlock it
+--   "Click":  If card shown and click subject == card subject, hide it
+--             Else if card shown and click subject <> card subject, update subject
+--             Else if card not shown, show it and lock it
+-- (Note to self: DO NOT refactor to reduce duplicate code! There are three DIFFERENT behaviors here!)
 function rematch.cardManager:OnClick(frame,relativeTo,subject)
     local behavior = settings.CardBehavior
     local info = cardInfo[frame]

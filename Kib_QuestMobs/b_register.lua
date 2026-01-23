@@ -40,13 +40,13 @@ local ThisAddon, AddonDB = ...
         DisableInCombat = true,
         DisableInInstance = true,
         TextureVariant = 1,
-        Alpha = 0.9,
+        Alpha = 1,  --lnui
         -- NormalQuestcolor = {r = 1, g = 0.1, b = 0.1},  --lnui
         -- GroupQuestcolor = {r = 0.9, g = 0.4, b = 0.04}, --lnui
         -- AreaQuestcolor = {r = 0.3, g = 0.3, b = 1}, --lnui
-        Scale = 1,
+        Scale = 1,  --lnui
         IconXOffset = 0,
-        IconYOffset = 0,
+        IconYOffset = 15,  --lnui
         TasksXOffset = 0,
         TasksYOffset = 0,
         TextSize = 8,

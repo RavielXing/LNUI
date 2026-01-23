@@ -1,31 +1,22 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][地图]|r Mapster
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图增强
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\UI-World-Icon
 ## Dependencies: !!!Libs
+## Category-zhCN: 地图
+## Category-zhTW: 地圖
 ## Notes: Simple Map Mod
 ## Notes-zhCN: 简单实用的地图模块
 ## Notes-frFR: Simples modifications de la carte.
 ## Author: Nevcairiel
 ## SavedVariables: MapsterDB
-## Version: 1.12.5-1
+## Version: 1.13.0
 ## OptionalDeps: Ace3, LibWindow-1.1
 ## X-License: All rights reserved.
 ## X-Curse-Project-ID: 14376
 ## X-WoWI-ID: 8306
-## Category: Map
-## Category-deDE: Karte
-## Category-esES: Mapa
-## Category-esMX: Mapa
-## Category-frFR: Carte
-## Category-itIT: Mappa
-## Category-koKR: 지도
-## Category-ptBR: Mapa
-## Category-ruRU: Карта
-## Category-zhCN: 地图
-## Category-zhTW: 地圖
 
 #@no-lib-strip@
 Libs\LibStub\LibStub.lua

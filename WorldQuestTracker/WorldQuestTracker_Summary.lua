@@ -90,6 +90,9 @@ function wqtInternal.CreateSummary()
         worldSummary.MaxWidgetsPerRow = WorldQuestTracker.db.profile.world_map_config.summary_widgets_per_row
     end
 
+    --return which side of the world map the anchor is attached to
+    --if requesting the raw value it'll directly get the value from the user profile
+    --if not, it'll consider what is the type of anchor being used
     function worldSummary.GetAnchorSide(isRaw, anchor)
         if (isRaw) then
             return WorldQuestTracker.db.profile.world_map_config.summary_anchor
@@ -323,6 +326,9 @@ function wqtInternal.CreateSummary()
         anchor.QuestType = worldSummary.QuestTypesByIndex[i]
     end
 
+    --called when using the anchor for the first time after addin a quest square
+    --it'll iterate among all anchors in use and reorder them the sort order defined by the user under the 'Sort Order' menu
+    --if the user set to show quest by map, it will ignore the order and use positions from the built-in map tables in WQT
     local anchorReorderFunc = function(anchor1, anchor2)
         return anchor1.AnchorOrder < anchor2.AnchorOrder
     end
@@ -738,6 +744,27 @@ function wqtInternal.CreateSummary()
         local buttonOnEnter = function(self)
             self.MyObject.Icon:SetBlendMode("BLEND")
 
+            --local data = C_MajorFactions.GetMajorFactionData(self.MyObject.FactionID)
+
+            --dumpt(data)
+            --[=[
+                ["unlockDescription"] = "Complete the quest For the Benefit of the Queen near the Ruby Life Pools in the Waking Shores.",
+                ["renownReputationEarned"] = 0,
+                ["bountySetID"] = 119,
+                ["renownLevel"] = 0,
+                ["isUnlocked"] = false,
+                ["factionID"] = 2510,
+                ["expansionID"] = 9,
+                ["celebrationSoundKit"] = 213204,
+                ["name"] = "Valdrakken Accord",
+                ["renownFanfareSoundKitID"] = 213208,
+                ["renownLevelThreshold"] = 2500,
+                ["textureKit"] = "Valdrakken",
+                ["unlockOrder"] = 4,
+            ]=]
+
+            --local name = data.name
+
             local name, description, standingID, barMin, barMax, barValue, atWarWith, canToggleAtWar, isHeader, isCollapsed, hasRep, isWatched, isChild, factionID, hasBonusRepGain, canBeLFGBonus = WorldQuestTracker.GetFactionDataByID(self.MyObject.FactionID)
             barMax = barMax - barMin
             barValue = barValue - barMin
@@ -909,6 +936,13 @@ function wqtInternal.CreateSummary()
                     factionIconHighlight:SetTexCoord(.1, .9, .1, .96)
                     factionIconHighlight:SetBlendMode("ADD")
                     factionIconHighlight:SetAlpha(.5)
+
+                    --local amountQuestsBackground = factionButton:CreateTexture(nil, "artwork")
+                    --amountQuestsBackground:SetPoint("bottom", factionIcon, "top", 0, 0)
+                    --amountQuestsBackground:SetTexture([[Interface\AddOns\WorldQuestTracker\media\background_blackgradientT]])
+                    --amountQuestsBackground:SetSize(34, 12)
+                    --amountQuestsBackground:SetAlpha(.5)
+                    --amountQuestsBackground:Hide()
 
                     local amountQuestsBackground2 = factionButton:CreateTexture(nil, "artwork", nil, 3)
                     --amountQuestsBackground2:SetPoint("bottomright", factionIcon, "bottomright", 0, 0)

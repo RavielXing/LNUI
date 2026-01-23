@@ -1,5 +1,5 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 local select, type, tonumber = select, type, tonumber
 local next, pairs, ipairs = next, pairs, ipairs
@@ -91,6 +91,19 @@ function AF.LastIndexOf(t, v)
     return nil
 end
 
+-- returns the last value and its index for sequence-style tables (1-based, contiguous, no nil gaps)
+---@param t table sequence-style table (array part only)
+---@return any? value the last value
+---@return number? key the index of the last value
+function AF.GetLast(t)
+    local lastIndex = #t
+    if lastIndex == 0 then
+        return nil, nil
+    end
+
+    return t[lastIndex], lastIndex
+end
+
 -- insert into the first empty slot
 function AF.Insert(t, v)
     local i, done = 1
@@ -130,6 +143,18 @@ function AF.Merge(t, ...)
     end
 end
 
+-- merge into the first table without copying sub-tables
+---@param t table
+---@param ... table
+function AF.MergeRaw(t, ...)
+    for i = 1, select("#", ...) do
+        local _t = select(i, ...)
+        for k, v in next, _t do
+            t[k] = v
+        end
+    end
+end
+
 -- merge into the first table, but only if the key already exists
 ---@param t table
 ---@param ... table
@@ -138,6 +163,24 @@ function AF.MergeExistingKeys(t, ...)
         local _t = select(i, ...)
         for k, v in next, _t do
             if type(t[k]) ~= "nil" then
+                if type(v) == "table" then
+                    t[k] = AF.Copy(v)
+                else
+                    t[k] = v
+                end
+            end
+        end
+    end
+end
+
+-- merge into the first table, but only if the key does not already exist
+---@param t table
+---@param ... table
+function AF.MergeMissingKeys(t, ...)
+    for i = 1, select("#", ...) do
+        local _t = select(i, ...)
+        for k, v in next, _t do
+            if type(t[k]) == "nil" then
                 if type(v) == "table" then
                     t[k] = AF.Copy(v)
                 else

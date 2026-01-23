@@ -29,7 +29,7 @@
 	<Script file="Rogue\WeaponPoison.lua"/>
 
 	<!--<Script file="Warlock\DarkIntent.lua"/>-->
-	<Script file="Warlock\Pets.lua"/>
+	<!-- <Script file="Warlock\Pets.lua"/> -->
 	<Script file="Warlock\Healthstone.lua"/>
 	<Script file="Warlock\Circle.lua"/>
 	<Script file="Warlock\Curse.lua"/>

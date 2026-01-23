@@ -1,3 +1,10 @@
+--[[
+    Name: LibBlzSettings
+    Author: Sanluli36li (Olddruid@CN-Galakrond)
+
+    This library is based on the Blizzard Settings API and is used to quickly serialize tables into Blizzard Vertical Settings Categories.
+]]
+
 local MAJOR, MINOR = "LibBlzSettings-1.0", 110200
 
 local LibBlzSettings = LibStub:NewLibrary(MAJOR, MINOR)
@@ -434,6 +441,29 @@ local CONTROL_TYPE_METADATA = {
         end,
 
         onControlInit = function (frame, dataTbl)
+            --[[
+            local source = {}
+            --
+            frame.Control.Dropdown:RegisterCallback(DropdownButtonMixin.Event.OnUpdate, function (...)
+                local lib = LibStub("LibSharedMedia-3.0")
+
+                if dataTbl.mediaType == lib.MediaType.FONT then
+                    source.font, source.fontSize = frame.Control.Dropdown.Text:GetFont()
+                    frame.Control.Dropdown.Text:SetFont(frame:GetSetting():GetValue(), source.fontSize)
+                end
+                
+            end)
+
+            frame.Control.Dropdown:RegisterCallback(DropdownButtonMixin.Event.OnMenuOpen, function (...)
+                if frame.Control.Dropdown.menu then
+                end
+            end)
+            frame.Release = function()
+                frame.Control.Dropdown.Text:SetFont(source.font, source.fontSize)
+                frame.Release = SettingsDropdownControlMixin.Release
+                SettingsDropdownControlMixin.Release(frame)
+            end
+            ]]
         end
     }
 }
@@ -748,6 +778,14 @@ hooksecurefunc(SettingsCheckboxDropdownControlMixin, "Init", function (self, ini
     end
 end)
 
+--[[
+    STATIC
+    - mustChooseKey boolean 若为false, 可以选择不绑定任何按键
+    - altTooltip    string  ALT键鼠标提示信息
+    - ctrlTooltip   string  CTRL键鼠标提示信息
+    - shiftTooltip  string  SHIFT键鼠标提示信息
+    - noneTooltip   string  不绑定键位的鼠标提示信息
+]]
 function LibBlzSettings.ModifiedClickOptions(mustChooseKey, altTooltip, ctrlTooltip, shiftTooltip, noneTooltip)
     return {
         {value = "ALT", name = ALT_KEY, tooltip = altTooltip},
@@ -768,6 +806,12 @@ function LibBlzSettings.RegisterControl(name, buildFunction, requireArguments, s
     end
 end
 
+--[[
+    - addOnName     string  插件名称, 这个名称将作为Settings中设置项内部的键名前缀
+    - dataTbl       table   选项数据表
+    - database      table   储存数据的表, 它必须是一个table类型, 否则选项菜单能够正常工作, 但是你所有的选项都不会被保存
+    - addToOptions  boolean 如果留空或为true, LibBlzSettings将会将此分类页面直接添加到选项菜单的插件页下
+]]
 function LibBlzSettings:RegisterVerticalSettingsTable(addOnName, dataTbl, database, addToOptions)
     if addToOptions == nil then
         addToOptions = true

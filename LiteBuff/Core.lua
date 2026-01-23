@@ -164,7 +164,7 @@ UnitBuff = function(unitToken, index)
 		return nil;
 	end
 
-	return AuraUtil.UnpackAuraData(auraData);
+	-- return AuraUtil.UnpackAuraData(auraData);lnui
 end
 -- Retrieves buff remain time
 function addon:GetUnitBuffTimer(unit, buff, mine)
@@ -430,7 +430,7 @@ end
 
 local f = CreateFrame'Frame'
 f:SetScript('OnEvent', onEvent)
-f:RegisterEvent'LEARNED_SPELL_IN_TAB'
+-- f:RegisterEvent'LEARNED_SPELL_IN_TAB'--lnui
 f:RegisterEvent'PLAYER_SPECIALIZATION_CHANGED'
 
 function addon:__163_OnSpellChanged(callback)

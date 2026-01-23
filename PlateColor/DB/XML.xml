@@ -1,5 +1,0 @@
-<Ui>
-	<Script file="AuraNpcDB.lua"/>
-	<Script file="DefaultDB.lua"/>
-	<Script file="Setting.lua"/>
-</Ui>

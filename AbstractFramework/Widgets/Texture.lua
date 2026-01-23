@@ -1,5 +1,10 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
+
+local GetAtlasExists = C_Texture.GetAtlasExists or AF.noop_true
+function AF.IsAtlas(atlas)
+    return type(atlas) == "string" and not atlas:find("[/\\.]") and GetAtlasExists(atlas)
+end
 
 ---------------------------------------------------------------------
 -- texture
@@ -11,7 +16,7 @@ local AF_TextureMixin = {}
 function AF_TextureMixin:SetColor(color)
     if type(color) == "string" then color = AF.GetColorTable(color) end
     color = color or {1, 1, 1, 1}
-    if self:GetTexture() or self:GetAtlas() then
+    if self:HasTexture() then
         self:SetVertexColor(AF.UnpackColor(color))
     else
         self:SetColorTexture(AF.UnpackColor(color))
@@ -22,11 +27,28 @@ end
 -- - For path/fileID, "..." are wrapModeHorizontal, wrapModeVertical, filterMode
 -- - For atlas, "..." are useAtlasSize, filterMode, resetTexCoords
 function AF_TextureMixin:SetTextureOrAtlas(texture, ...)
-    if type(texture) == "string" and not texture:find("[/\\]") then
+    if AF.IsAtlas(texture) then
         self:SetAtlas(texture, ...)
     else
         self:SetTexture(texture, ...)
     end
+end
+
+---@return boolean hasTexture
+---@return string|nil texType "texture"|"atlas"
+---@return string|number|nil tex texture path/fileID or atlas
+function AF_TextureMixin:HasTexture()
+    return self._tex ~= nil, self._texType, self._tex
+end
+
+local function SetTexture(tex, value)
+    tex._texType = value and "texture" or nil
+    tex._tex = value
+end
+
+local function SetAtlas(tex, value)
+    tex._texType = value and "atlas" or nil
+    tex._tex = value
 end
 
 ---@param parent Frame
@@ -42,8 +64,11 @@ function AF.CreateTexture(parent, texture, color, drawLayer, subLevel, wrapModeH
     local tex = parent:CreateTexture(nil, drawLayer or "ARTWORK", nil, subLevel)
     Mixin(tex, AF_TextureMixin)
 
+    hooksecurefunc(tex, "SetTexture", SetTexture)
+    hooksecurefunc(tex, "SetAtlas", SetAtlas)
+
     if texture and texture ~= "" then
-        if type(texture) == "string" and not texture:find("[/\\]") then
+        if AF.IsAtlas(texture) then
             tex:SetAtlas(texture, nil, filterMode)
         else
             tex:SetTexture(texture, wrapModeHorizontal, wrapModeVertical, filterMode)
@@ -85,9 +110,11 @@ end
 -- calc texcoord
 ---------------------------------------------------------------------
 ---calculates texture coordinates with adjustments for aspect ratio and cropping
----@param crop? number cropping percentage
----@param targetAspectRatio? number target aspect ratio (targetWidth / targetHeight), defaults to 1
----@param originalAspectRatio? number original texture aspect ratio (width/height), defaults to 1
+---@param crop number|nil cropping percentage
+---@param targetAspectRatio number|nil target aspect ratio (targetWidth / targetHeight), defaults to 1
+---@param originalAspectRatio number|nil original texture aspect ratio (width/height), defaults to 1
+---@param anchor FramePoint|nil defaults to "CENTER"
+---@param unpack boolean|nil if true, returns 8 separate values instead of a table
 ---@return table coordinates {ULx, ULy, LLx, LLy, URx, URy, LRx, LRy}
 function AF.CalcTexCoordPreCrop(crop, targetAspectRatio, originalAspectRatio, anchor, unpack)
     crop = crop or 0
@@ -165,20 +192,32 @@ end
 ---------------------------------------------------------------------
 -- gradient texture
 ---------------------------------------------------------------------
+---@class AF_GradientTexture:Texture
+local AF_GradientTextureMixin = {}
+
 ---@param orientation "HORIZONTAL"|"VERTICAL"
----@param color1 table|string
----@param color2 table|string
----@return Texture tex
-function AF.CreateGradientTexture(parent, orientation, color1, color2, texture, drawLayer, subLevel, filterMode)
-    texture = texture or AF.GetPlainTexture()
+---@param color1 string|table|nil
+---@param color2 string|table|nil
+function AF_GradientTextureMixin:SetColor(orientation, color1, color2)
     if type(color1) == "string" then color1 = AF.GetColorTable(color1) end
     if type(color2) == "string" then color2 = AF.GetColorTable(color2) end
     color1 = color1 or {0, 0, 0, 0}
     color2 = color2 or {0, 0, 0, 0}
+    self:SetGradient(orientation:upper(), CreateColor(AF.UnpackColor(color1)), CreateColor(AF.UnpackColor(color2)))
+end
+
+---@param orientation "HORIZONTAL"|"VERTICAL"
+---@param color1 table|string
+---@param color2 table|string
+---@return AF_GradientTexture tex
+function AF.CreateGradientTexture(parent, orientation, color1, color2, texture, drawLayer, subLevel, filterMode)
+    texture = texture or AF.GetPlainTexture()
 
     local tex = parent:CreateTexture(nil, drawLayer or "ARTWORK", nil, subLevel)
+    Mixin(tex, AF_GradientTextureMixin)
+
     tex:SetTexture(texture, nil, nil, filterMode)
-    tex:SetGradient(orientation:upper(), CreateColor(unpack(color1)), CreateColor(unpack(color2)))
+    tex:SetColor(orientation, color1, color2)
 
     AF.AddToPixelUpdater_OnShow(tex)
 
@@ -186,8 +225,36 @@ function AF.CreateGradientTexture(parent, orientation, color1, color2, texture, 
 end
 
 ---------------------------------------------------------------------
--- line
+-- separator
 ---------------------------------------------------------------------
+---@class AF_Separator:Texture
+local AF_SeparatorMixin = {}
+
+---@param color1 table|string
+---@param color2 table|string|nil if provided, creates a gradient instead of solid
+function AF_SeparatorMixin:SetColor(color1, color2)
+    if type(color1) == "string" then color1 = AF.GetColorTable(color1) end
+    color1 = color1 or AF.GetAddonAccentColorTable()
+
+    if type(color2) == "string" then color2 = AF.GetColorTable(color2) end
+
+    if color2 then
+        self:SetTexture(AF.GetPlainTexture())
+        self:SetGradient(self.isVertical and "VERTICAL" or "HORIZONTAL", CreateColor(AF.UnpackColor(color1)), CreateColor(AF.UnpackColor(color2)))
+    else
+        self:SetColorTexture(AF.UnpackColor(color1))
+    end
+
+    if self.shadow then
+        if color2 then
+            self.shadow:SetTexture(AF.GetPlainTexture())
+            self.shadow:SetGradient(self.isVertical and "VERTICAL" or "HORIZONTAL", CreateColor(AF.GetColorRGB("border", color1[4])), CreateColor(AF.GetColorRGB("border", color2[4])))
+        else
+            self.shadow:SetColorTexture(AF.GetColorRGB("border", color1[4]))
+        end
+    end
+end
+
 local function Separator_UpdatePixels(self)
     AF.ReSize(self)
     AF.RePoint(self)
@@ -200,16 +267,16 @@ end
 ---@param parent Frame
 ---@param size number|nil
 ---@param thickness number
----@param color table|string
----@param isVertical? boolean
----@param noShadow? boolean
----@return Texture separator
-function AF.CreateSeparator(parent, size, thickness, color, isVertical, noShadow)
-    if type(color) == "string" then color = AF.GetColorTable(color) end
-    color = color or AF.GetAddonAccentColorTable()
-
+---@param color1 table|string
+---@param color2 table|string|nil if provided, creates a gradient instead of solid
+---@param isVertical boolean|nil
+---@param noShadow boolean|nil
+---@return AF_Separator separator
+function AF.CreateSeparator(parent, size, thickness, color1, color2, isVertical, noShadow)
     local separator = parent:CreateTexture(nil, "ARTWORK", nil, 0)
-    separator:SetColorTexture(AF.UnpackColor(color))
+    Mixin(separator, AF_SeparatorMixin)
+
+    separator.isVertical = isVertical or false
     if isVertical then
         AF.SetSize(separator, thickness, size)
     else
@@ -219,7 +286,6 @@ function AF.CreateSeparator(parent, size, thickness, color, isVertical, noShadow
     if not noShadow then
         local shadow = parent:CreateTexture(nil, "ARTWORK", nil, -1)
         separator.shadow = shadow
-        shadow:SetColorTexture(AF.GetColorRGB("black", color[4])) -- use line alpha
         if isVertical then
             AF.SetWidth(shadow, thickness)
             AF.SetPoint(shadow, "TOPLEFT", separator, "TOPRIGHT", 0, -thickness)
@@ -241,6 +307,8 @@ function AF.CreateSeparator(parent, size, thickness, color, isVertical, noShadow
         end)
     end
 
+    separator:SetColor(color1, color2)
+
     AF.AddToPixelUpdater_OnShow(separator, nil, Separator_UpdatePixels)
 
     return separator
@@ -254,8 +322,8 @@ local AF_IconMixin = {}
 
 ---@param color string|table
 function AF_IconMixin:SetBackgroundColor(color)
+    color = color or "border"
     if type(color) == "string" then color = AF.GetColorTable(color) end
-    color = color or {0, 0, 0, 1}
     self.bg:SetColorTexture(AF.UnpackColor(color))
 end
 
@@ -282,7 +350,7 @@ end
 ---@param parent Frame
 ---@param icon string|nil texture path or atlas
 ---@param size number|nil default is 16
----@param bgColor string|table|nil background color, defaults to "black"
+---@param bgColor string|table|nil background color, defaults to "border"
 ---@return AF_Icon
 function AF.CreateIcon(parent, icon, size, bgColor)
     local frame = CreateFrame("Frame", nil, parent)

@@ -49,7 +49,7 @@ U1RegisterAddon("DBM-Party-WoD", { title = "5人本-德拉诺之王", });
 U1RegisterAddon("DBM-Party-WotLK", { title = "5人本-巫妖王之怒", });
 U1RegisterAddon("DBM-Raids-WarWithin", { title = "团本-地心之战", });
 U1RegisterAddon("DBM-StatusBarTimers", { title = "状态条计时器", load = "NORMAL", protected = nil, defaultEnable = 1, hide = 1, });
-U1RegisterAddon("DBM-VPYike", { title = "夏一可語音包", load = "NORMAL", protected = 1 });
+-- U1RegisterAddon("DBM-VPYike", { title = "夏一可語音包", load = "NORMAL", protected = 1 });
 U1RegisterAddon("DBM-WorldEvents", { title = "世界事件模块", });
 U1RegisterAddon("DBM-Delves-WarWithin", { title = "地下堡-地心之战", });
 U1RegisterAddon("DBM-Party-WarWithin", { title = "5人本-地心之战", });

@@ -21,7 +21,7 @@ local CONFIG_EXTRA_INFO_FONT_SIZE = "extraInfo.fontSize"
 local CONFIG_EXTRA_INFO_BONDING_TYPE = "extraInfo.bondingType"
 local CONFIG_EXTRA_INFO_PVP_ITEM_LEVEL = "extraInfo.pvpItemLevel"
 
-local itemInfoOverlayPoor = {}
+local pool = CreateFramePool("Frame", UIParent, "IIOItemInfoOverlayTemplate")
 
 local POINTS = {
     "TOPLEFT",
@@ -390,11 +390,12 @@ end
 --------------------
 
 function Module:CreateItemInfoOverlay(frame)
-    frame.ItemInfoOverlay = CreateFrame("Frame", nil, frame, "IIOItemInfoOverlayTemplate")
+    frame.ItemInfoOverlay = pool:Acquire()
+    frame.ItemInfoOverlay:SetParent(frame)
+    -- frame.ItemInfoOverlay = CreateFrame("Frame", nil, frame, "IIOItemInfoOverlayTemplate")
 
     local overlay = frame.ItemInfoOverlay
-
-    tinsert(itemInfoOverlayPoor, overlay)
+    overlay.frame = frame
 
     if frame.IconOverlay then
         overlay:SetAllPoints(frame.IconOverlay)
@@ -407,8 +408,16 @@ function Module:CreateItemInfoOverlay(frame)
     return overlay
 end
 
+function Module:ReleaseItemInfoOverlay(frame)
+    if frame.ItemInfoOverlay and pool:IsActive(frame.ItemInfoOverlay) then
+        frame.ItemInfoOverlay.frame = nil
+        pool:Release(frame.ItemInfoOverlay)
+        frame.ItemInfoOverlay = nil
+    end
+end
+
 function Module:UpdateAllAppearance()
-    for i, overlay in ipairs(itemInfoOverlayPoor) do
+    for overlay in pool:EnumerateActive() do
         overlay:UpdateAppearance()
     end
 end
@@ -429,12 +438,13 @@ hooksecurefunc("SetItemButtonQuality", function(button, quality, itemIDOrLink, s
             return
         end
     end
-    Utils.GetItemInfoOverlay(button):Hide()
+    Module:ReleaseItemInfoOverlay(button)
 end)
 
-hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function (button, quality, itemIDOrLink, suppressOverlays, isBound)
+hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function(button, quality, itemIDOrLink, suppressOverlays, isBound)
     if button.location then
         -- EquipmentFlyoutButton 需要确认使用的是ItemLocation还是button.location
+        Utils.GetItemInfoOverlay(button):SetItemFromLocation(button:GetItemLocation())
         if
             EquipmentFlyoutFrame and
             EquipmentFlyoutFrame.button and
@@ -443,19 +453,19 @@ hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function (button, qualit
             EquipmentFlyoutFrame.button:GetParent().flyoutSettings.useItemLocation
         then
             -- 使用ItemLocation
-            Utils.GetItemInfoOverlay(button):SetItemFromLocation(button:GetItemLocation())
+            
             return
         else
             -- 使用button.location
-            local player, bank, bags, voidStorage, slot, bag, tab, voidSlot = EquipmentManager_UnpackLocation(button.location)
-            if bags then
+            local data = EquipmentManager_GetLocationData(button.location)
+            if data.isBags then
                 -- 背包中的物品
-                Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
+                Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(data.bag, data.slot))
                 return
-            elseif player then
-                -- 玩家物品栏
-                Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromEquipmentSlot(slot))
+            elseif data.isPlayer then
+                Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromEquipmentSlot(data.slot))
                 return
+            else
             end
         end
         
@@ -475,8 +485,9 @@ hooksecurefunc(ItemButtonMixin, "SetItemButtonQuality", function (button, qualit
             return
         end
     end
-    Utils.GetItemInfoOverlay(button):Hide()
+    Module:ReleaseItemInfoOverlay(button)
 end)
+
 --[[
 hooksecurefunc("BankFrameItemButton_Update", function(button)
     -- 银行/材料银行
@@ -489,6 +500,7 @@ hooksecurefunc("BankFrameItemButton_Update", function(button)
     Utils.GetItemInfoOverlay(button):SetItemFromLocation(ItemLocation:CreateFromBagAndSlot(bag, slot))
 end)
 ]]
+
 hooksecurefunc("MerchantFrameItem_UpdateQuality", function(button, link, isBound)
     -- 商人界面
     Utils.GetItemInfoOverlay(button.ItemButton):SetItemFromLink(link)

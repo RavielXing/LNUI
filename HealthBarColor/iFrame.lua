@@ -201,13 +201,13 @@ end)
 
 
 ------Debuff图标大小-------------
-hooksecurefunc("TargetFrame_UpdateDebuffAnchor", function(_, buff)
-    local auraInstanceID = buff.auraInstanceID
-    local aqqa = C_UnitAuras.GetAuraDataByAuraInstanceID("target", auraInstanceID)
-    if aqqa and aqqa["sourceUnit"] == "player" then
-        buff:SetSize(28,28) --这里改大小
-    end
-end)
+-- hooksecurefunc("TargetFrame_UpdateDebuffAnchor", function(_, buff)
+    -- local auraInstanceID = buff.auraInstanceID
+    -- local aqqa = C_UnitAuras.GetAuraDataByAuraInstanceID("target", auraInstanceID)
+    -- if aqqa and aqqa["sourceUnit"] == "player" then
+        -- buff:SetSize(28,28) --这里改大小
+    -- end
+-- end)
 
 --头像框架上伤害数字大小
 -- PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator.HitText:SetFont(SystemFont_Outline_Small:GetFont(), 30, "OUTLINE")
@@ -221,53 +221,3 @@ PetHitIndicator.SetText = function() end
 
 -- 隐藏目标框体名字下的蓝色背景颜色
 TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor:Hide();
-
--- 简化头像血量字体为中文格式
-local f = function(v)
-    if (v <= 0) then 
-        return ""
-    end
-    
-    local absV = math.abs(v)
-    local formatStr, formattedValue
-    
-    if (absV >= 1e9) then
-        formatStr = LOCALE_zhCN and "%.1f亿" or "%.1f億"
-        formattedValue = v / 1e8
-    elseif (absV >= 1e8) then
-        formatStr = LOCALE_zhCN and "%.2f亿" or "%.2f億"
-        formattedValue = v / 1e8
-    elseif (absV >= 1e5) then
-        formatStr = LOCALE_zhCN and "%.1f万" or "%.1f萬"
-        formattedValue = v / 1e4
-    elseif (absV >= 1e4) then
-        formatStr = LOCALE_zhCN and "%.2f万" or "%.2f萬"
-        formattedValue = v / 1e4
-    else
-        formatStr = "%d"
-        formattedValue = v
-    end
-    
-    return string.format(formatStr, formattedValue)
-end
-
-local updateTextString=function(s)
-        if not GetCVarBool("statusTextPercentage") then
-            if    s.TextString and s.currValue then
-                s.TextString:SetText(f(s:GetValue()))
-            end
-            if    s.RightText and s.currValue then
-                s.RightText:SetText(f(s:GetValue()))
-            end
-        end
-end
-
--- 方案一：全局显示
-hooksecurefunc("UnitFrameHealthBar_OnUpdate", updateTextString)--血量
-hooksecurefunc("UnitFrameManaBar_OnUpdate", updateTextString)--蓝量
-
--- 方案二：只头像和目标显示
--- hooksecurefunc(PlayerFrame_GetHealthBar(),"UpdateTextString",updateTextString)
-hooksecurefunc(TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar,"UpdateTextString",updateTextString)
--- hooksecurefunc(PlayerFrame_GetManaBar(), "UpdateTextString", updateTextString)
-hooksecurefunc(TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar, "UpdateTextString", updateTextString)

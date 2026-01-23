@@ -191,6 +191,7 @@ clues.enUS = {
 	coinpurse = "Coinpurse",
 	potion = "Potion",
 }
+clues.enGB = clues.enUS
 
 rumors.enUS = {
 	["I heard somewhere that the spy isn't female."]="male",

@@ -74,6 +74,8 @@ local utilityMounts = {
     { id = 457485, passenger = 1, transmog = 1, vendor = 1 }, --灰熊丘陵魁熊
     { id = 1262886, surface = 1 }, --磨轮号Mk. 11型
     { id = 424607, surface = 1 },  --泰瓦恩
+    { id = 42776, surface = 1 },  --幽灵虎
+    { id = 42777, surface = 1 },  --迅捷幽灵虎
     { id = 473472, surface = 1 },  --加尼的垃圾堆
     { id = 440444, surface = 1 },  --佐瓦尔的噬魂者
     --{ id = 179244, passenger = 1 }, --代驾型机械路霸，只能自己坐

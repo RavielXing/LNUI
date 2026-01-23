@@ -218,7 +218,7 @@
 								</Layers>
 							</Button>	
 							<Frame parentKey="ExpandedContainer" frameLevel="100" hidden="false">
-								<Size x="242" y="362"/>
+								<Size x="300" y="362"/>
 								<Anchors>
 									<Anchor point="TOP" relativeKey="$parent.HeroSpecButton" relativePoint="BOTTOM" y="34"/>
 								</Anchors>

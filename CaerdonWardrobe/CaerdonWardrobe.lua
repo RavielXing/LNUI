@@ -319,12 +319,6 @@ function CaerdonWardrobeMixin:SetupCaerdonButton(originalButton, item, feature, 
         button.upgradeDeltaText:Hide()
     end
 
-    if not button.housingCountText then
-        button.housingCountText = button:CreateFontString(nil, "ARTWORK", "NumberFontNormalSmall")
-        button.housingCountText:SetText("")
-        button.housingCountText:Hide()
-    end
-
     return button, createdNew
 end
 
@@ -376,11 +370,6 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         upgradeDeltaText:SetText("")
         upgradeDeltaText:Hide()
     end
-    if caerdonButton.housingCountText then
-        caerdonButton.housingCountText:SetText("")
-        caerdonButton.housingCountText:Hide()
-    end
-
     if not options then
         options = {}
     end
@@ -405,10 +394,6 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         end
         if upgradeDeltaText then
             upgradeDeltaText:Hide()
-        end
-        if caerdonButton.housingCountText then
-            caerdonButton.housingCountText:SetText("")
-            caerdonButton.housingCountText:Hide()
         end
         return
     end
@@ -740,19 +725,6 @@ function CaerdonWardrobeMixin:SetItemButtonStatus(originalButton, item, feature,
         if not housingIconSet then
             mogStatus:SetTexCoord(16 / 64, 48 / 64, 16 / 64, 48 / 64)
             mogStatus:SetTexture("Interface\\Store\\category-icon-featured")
-        end
-
-        local countWidget = caerdonButton.housingCountText
-        if countWidget and housingInfo then
-            -- Always show total owned for housing, even if showQuantity is false.
-            if housingInfo.totalOwned and housingInfo.totalOwned > 0 then
-                countWidget:ClearAllPoints()
-                countWidget:SetPoint("BOTTOMRIGHT", mogStatus, "BOTTOMRIGHT", -1, 1)
-                countWidget:SetText(housingInfo.totalOwned)
-                countWidget:SetTextColor(1, 1, 1, 1)
-                countWidget:Show()
-                options.hasCount = options.hasCount or true
-            end
         end
     elseif status == "own" or status == "ownPlus" then
         isProminent = true
@@ -1106,9 +1078,10 @@ function CaerdonWardrobeMixin:ProcessItem(button, item, feature, locationInfo, o
                             -- class/faction locked or when the drop itself is BoP (old behavior).
                             shouldShowNoLoot = playerCollectRestricted or isBindOnPickup
                         elseif featureName == "Merchant" then
-                            -- Merchant ensembles often surface as consumables, so fall back to the
-                            -- pre-commit behavior of only suppressing icons when the item is BoP.
-                            shouldShowNoLoot = isBindOnPickup
+                            -- Merchant items should only show no-loot when this character truly can't
+                            -- collect the source (class/race/faction restriction). BoP cosmetics and
+                            -- cross-armor pieces remain completionist-learnable, so keep them visible.
+                            shouldShowNoLoot = playerCollectRestricted
                         else
                             -- Customer Orders (and any other features that land here) still benefit
                             -- from the new player-can-collect signal so completionists can see when
@@ -1452,9 +1425,28 @@ function CaerdonWardrobeMixin:UPDATE_EXPANSION_LEVEL()
     self:RefreshItems()
 end
 
-function CaerdonWardrobeMixin:WarmHousingData()
-    if self.hasWarmedHousing or not isHousingSupported then
+function CaerdonWardrobeMixin:WarmHousingData(force)
+    if true then
         return
+    end
+
+    if not isHousingSupported then
+        return
+    end
+
+    if self.hasWarmedHousing and not force then
+        return
+    end
+
+    if force then
+        local now = GetTime and GetTime() or 0
+        if now > 0 then
+            self.lastHousingWarmup = self.lastHousingWarmup or 0
+            if (now - self.lastHousingWarmup) < 2 then
+                return
+            end
+            self.lastHousingWarmup = now
+        end
     end
 
     -- Load lightweight housing event handler to ensure housing events are wired even outside the housing UI.
@@ -1465,6 +1457,7 @@ function CaerdonWardrobeMixin:WarmHousingData()
     end
 
     if C_HousingCatalog then
+        local ownedOnly = not force
         -- Trigger backend to populate storage/market info.
         if C_HousingCatalog.RequestHousingMarketInfoRefresh then
             pcall(C_HousingCatalog.RequestHousingMarketInfoRefresh)
@@ -1474,11 +1467,11 @@ function CaerdonWardrobeMixin:WarmHousingData()
         end
         if C_HousingCatalog.SearchCatalogCategories then
             pcall(C_HousingCatalog.SearchCatalogCategories,
-                { withOwnedEntriesOnly = true, includeFeaturedCategory = false })
+                { withOwnedEntriesOnly = ownedOnly, includeFeaturedCategory = false })
         end
         if C_HousingCatalog.SearchCatalogSubcategories then
             pcall(C_HousingCatalog.SearchCatalogSubcategories,
-                { withOwnedEntriesOnly = true, includeFeaturedCategory = false })
+                { withOwnedEntriesOnly = ownedOnly, includeFeaturedCategory = false })
         end
     end
 
@@ -1488,34 +1481,34 @@ end
 function CaerdonWardrobeMixin:HOUSING_STORAGE_ENTRY_UPDATED()
     if isHousingSupported then
         self:RefreshItems()
-        C_Timer.After(0.5, function() self:RefreshItems() end)
+        C_Timer.After(0.1, function() self:RefreshItems() end)
     end
 end
 
 function CaerdonWardrobeMixin:HOUSING_STORAGE_UPDATED()
     if isHousingSupported then
         self:RefreshItems()
-        C_Timer.After(0.5, function() self:RefreshItems() end)
+        C_Timer.After(0.1, function() self:RefreshItems() end)
     end
 end
 
 function CaerdonWardrobeMixin:HOUSE_DECOR_ADDED_TO_CHEST()
     if isHousingSupported then
         self:RefreshItems()
-        C_Timer.After(0.5, function() self:RefreshItems() end)
+        C_Timer.After(0.1, function() self:RefreshItems() end)
     end
 end
 
 function CaerdonWardrobeMixin:DYE_COLOR_UPDATED()
     if isHousingSupported then
         self:RefreshItems()
-        C_Timer.After(0.5, function() self:RefreshItems() end)
+        C_Timer.After(0.1, function() self:RefreshItems() end)
     end
 end
 
 function CaerdonWardrobeMixin:DYE_COLOR_CATEGORY_UPDATED()
     if isHousingSupported then
         self:RefreshItems()
-        C_Timer.After(0.5, function() self:RefreshItems() end)
+        C_Timer.After(0.1, function() self:RefreshItems() end)
     end
 end

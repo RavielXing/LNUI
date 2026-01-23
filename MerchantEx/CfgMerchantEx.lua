@@ -47,10 +47,3 @@ U1RegisterAddon("MerchantEx", {
     },
 
 });
-
-U1RegisterAddon("BuyEmAll", {
-    parent = "MerchantEx",
-    title = LOCALE_zhCN and "批量购买助手" or "批量購買助手",
-    defaultEnable = 1,
-    desc = LOCALE_zhCN and "提供比默认批量购买更方便的批量购买界面，并且支持金币之外的购买，使用时请小心，有些货物无法退换。" or "提供比默認批量購買更方便的批量購買界面，並且支持金幣之外的購買，使用時請小心，有些貨物無法退換。",
-})

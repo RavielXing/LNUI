@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 409
+    local version = 411
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,18 +89,11 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年1月13日更新内容][409版]：|r
-1.团队报警(DBM-Core)升级到12.0.10
-2.伤害统计(Details)升级到20260107.14250.166
-3.地图标记(HandyNotes)各模块升级到129
-4.家宅装饰清单(HomeBound)升级到1.22_CN
-5.商人界面扩展(Krowi_ExtendedVendorUI)升级到20.1
-6.全职业天赋汇总(MurlokExport)升级到20260112.014042
-7.队友技能监控(omnicd)升级到2.8.29
-8.直观客人订单列表(PatronOffers)升级到1.5b
-9.背包物品同步(Syndicator)升级到257
-10.任务指示线(WaypointUI)升级到1.2.5
-11.地图全笔记(HandyNotes_MapNotes)升级到3.2.3
+        content:SetText([[|cff19CCF9[2026年1月23日更新内容][411版]：|r
+|cff96ff001.崩溃啊，努力适配12.0中.../(ㄒoㄒ)/~~|r
+|cffffb3002.跪谢 KeiraMetz @ NGA 再次相助O(∩_∩)O|r
+注意1：游戏大版本更新，请删除Interface和WTF文件夹一次。
+注意2：优先保证基本功能适配，其他原有功能争取早日归来。
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

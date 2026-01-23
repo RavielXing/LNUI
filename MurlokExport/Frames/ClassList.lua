@@ -13,7 +13,8 @@ ClassConfig = {
 		class = {id = 12, icon = 1260827},
 		specs = {
 			["havoc"] = {id = 577, icon = 1247264},
-			["vengeance"] = {id = 581, icon = 1247265}
+			["vengeance"] = {id = 581, icon = 1247265},
+			["devourer"] = {id = 1480, icon = 7455385}
 		}
 	},
 	["druid"] = {
@@ -196,6 +197,7 @@ function ClassListFrameMixin:InitClassButton(button, elementData)
 	button.hilightFrame.ActiveTexture:Hide()
 	button.classId = elementData.classId
 	button.specId = elementData.specId
+	button.heroId = elementData.heroId
 	button.hero = elementData.hero
 	button.classIndex = elementData.classIndex
 	button.stats = elementData.stats
@@ -261,6 +263,7 @@ function ClassListItemMixin:OnClick(button)
         local frame = UIMurlokExport.ClassListFrame
 		frame.activeClassId = self.classId
 		frame.activeSpecId = self.specId
+		frame.activeHeroId = self.heroId
 		frame.activeHero = self.hero
 		frame.activeStats = self.stats
 		frame.ClassSelectionBehavior:Select(self)

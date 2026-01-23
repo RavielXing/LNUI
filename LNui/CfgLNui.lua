@@ -36,15 +36,15 @@ U1RegisterAddon("LNui", {
         callback = function(cfg, v, loading) SlashCmdList["EALIGN_UPDATED"]("") end,
     },
 
-    {
-        var = "jinengyuyin",
-        text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
-    },
+    -- {
+        -- var = "jinengyuyin",
+        -- text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
+        -- default = true,
+        -- callback = function(cfg, v, loading)
+            -- load(cfg, v, loading, nil, nil, cfg.text)
+        -- end,
+        -- tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
+    -- },
 
     {
         var = "VersionChecker",
@@ -54,56 +54,6 @@ U1RegisterAddon("LNui", {
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
         tip = LOCALE_zhCN and "说明`当老农整合包有新版更新时，在聊天框中提示。" or "說明`當老農整合包有新版更新時，在聊天框中提示。",
-    },
-
-    {
-        var = "CastSound",
-        text = LOCALE_zhCN and "战斗节奏音" or "战斗节奏音",
-        default = "none",
-        tip = LOCALE_zhCN and "说明`实验功能，在成功释放技能后播放一个音效，说不定有用呢。" or "说明`实验功能，在成功释放技能后播放一个音效，说不定有用呢。",
-        type = "radio",
-        options = {
-            LOCALE_zhCN and "无" or "无", "none", "D3", "Ding3.ogg", "D5", "Ding5.ogg", "D7", "Ding7.ogg",
-            "D9", "Ding9.ogg", "P3", "Pling4.ogg", "P4", "Pling5.ogg", "P5", "Pling6.ogg",
-        },
-        cols = 4,
-        callback = function(cfg, v, loading)
-            if not _G.U1CastSoundFrame then
-                _G.U1CastSoundFrame = CreateFrame("Frame")
-                ---[[
-                local lastSpell
-                _G.U1CastSoundFrame:SetScript("OnEvent", function(self, event, ...)
-                    if event == "COMBAT_LOG_EVENT_UNFILTERED" then
-                        local timeStamp, subevent, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags, destGUID, destName, destFlags, destRaidFlags, spellId = CombatLogGetCurrentEventInfo()
-                        if sourceGUID == UnitGUID("player") and (subevent=="SPELL_CAST_START" or subevent=="SPELL_CAST_SUCCESS") then
-                            --print(subevent, spellId, lastSpell, GetSpellLink(spellId), destName)
-                        end
-                        if sourceGUID == UnitGUID("player") and (subevent=="SPELL_CAST_START" or subevent=="SPELL_CAST_SUCCESS") and lastSpell and (InCombatLockdown() or UnitExists("boss1")) then
-                            if lastSpell == spellId then
-                                lastSpell = nil
-                                PlaySoundFile("Interface\\AddOns\\LNui\\sounds\\"..self.sound, "MASTER")
-                            end
-                        end
-                    elseif event == "UNIT_SPELLCAST_SENT" then
-                        local unit, target, castid, spell = ...
-                        if unit == "player" then
-                            lastSpell = spell
-                            --print(event, unit, spell)
-                            --PlaySoundFile("Interface\\AddOns\\LNui\\Sounds\\"..self.sound, "MASTER")
-                        end
-                    end
-                end)
-            end
-            if v ~= "none" then
-                _G.U1CastSoundFrame.sound = v
-                _G.U1CastSoundFrame:RegisterEvent("UNIT_SPELLCAST_SENT")
-                _G.U1CastSoundFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-                if not loading then PlaySoundFile("Interface\\AddOns\\LNui\\Sounds\\"..v, "MASTER") end
-            else
-                _G.U1CastSoundFrame:UnregisterEvent("UNIT_SPELLCAST_SENT")
-                _G.U1CastSoundFrame:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-            end
-        end
     },
 
     {
@@ -230,6 +180,16 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "Mytip",
+        text = LOCALE_zhCN and "鼠标提示信息" or "滑鼠提示訊息",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`鼠标提示信息插件Mytip，平替ztip的轻量级插件，麻雀虽小五脏俱全。" or "说明`滑鼠提示訊息外掛Mytip，平替ztip的輕量級外掛，麻雀雖小五臟俱全。",
+    },
+
+    {
         var = "ConvertRatings",
         text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
         default = false,
@@ -239,15 +199,15 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`装备属性框的绿字进行百分比显示。" or "说明`装备属性框的绿字进行百分比显示。",
     },
 
-    {
-        var = "zZ_Bufftimes",
-        text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`在右上角Buff时间显示。" or "说明`在右上角Buff時間顯示。",
-    },
+    -- {
+        -- var = "zZ_Bufftimes",
+        -- text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
+        -- default = true,
+        -- callback = function(cfg, v, loading)
+            -- load(cfg, v, loading, nil, nil, cfg.text)
+        -- end,
+        -- tip = LOCALE_zhCN and "说明`在右上角Buff时间显示。" or "说明`在右上角Buff時間顯示。",
+    -- },
 
     {
         var = "CastBar",
@@ -360,15 +320,15 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦" or "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦",
     },
 
-    {
-        var = "FiveCombo",
-        text = LOCALE_zhCN and "满星时动作条技能高亮" or "满星时动作条技能高亮",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥" or "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥",
-    },
+    -- {
+        -- var = "FiveCombo",
+        -- text = LOCALE_zhCN and "满星时动作条技能高亮" or "满星时动作条技能高亮",
+        -- default = true,
+        -- callback = function(cfg, v, loading)
+            -- load(cfg, v, loading, nil, nil, cfg.text)
+        -- end,
+        -- tip = LOCALE_zhCN and "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥" or "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥",
+    -- },
 
     {
         var = "CosHelper",

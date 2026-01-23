@@ -1,5 +1,5 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 ---------------------------------------------------------------------
 -- colors
@@ -32,9 +32,11 @@ local COLORS = {
 
     -- for regions
     ["background"] = {["hex"] = "d91a1a1a", ["t"] = {0.1, 0.1, 0.1, 0.85}},
+    ["background_lighter"] = {["hex"] = "d9333333", ["t"] = {0.2, 0.2, 0.2, 0.85}},
     ["border"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
     ["header"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}}, -- header background
     ["widget"] = {["hex"] = "ff262626", ["t"] = {0.15, 0.15, 0.15, 1}}, -- widget background
+    ["widget_dark"] = {["hex"] = "ff202020", ["t"] = {0.127, 0.127, 0.127, 1}},
     ["widget_highlight"] = {["hex"] = "ff333333", ["t"] = {0.2, 0.2, 0.2, 1}},
     ["mask"] = {["hex"] = "b3333333", ["t"] = {0.2, 0.2, 0.2, 0.7}},
     ["combat_mask"] = {["hex"] = "bf332b2b", ["t"] = {0.2, 0.17, 0.17, 0.75}},
@@ -42,7 +44,10 @@ local COLORS = {
     ["none"] = {["hex"] = "00000000", ["t"] = {0, 0, 0, 0}},
     ["yellow_text"] = {["hex"] = "ffffd100", ["t"] = {1, 0.82, 0, 1}},
     ["shadow"] = {["hex"] = "3f000000", ["t"] = {0, 0, 0, 0.25}},
+    ["font_shadow"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0, 1}},
     ["tip"] = {["hex"] = "ffb2b2b2", ["t"] = {0.7, 0.7, 0.7, 1}},
+    ["highlight"] = {["hex"] = "40ffffff", ["t"] = {1, 1, 1, 0.25}},
+    ["highlight_add"] = {["hex"] = "ff1a1a1a", ["t"] = {0.1, 0.1, 0.1, 1}}, -- for "ADD" blend mode
 
     -- sheet
     ["sheet_normal"] = {["t"] = {0.15, 0.15, 0.15, 0.9}}, -- row/column normal
@@ -310,15 +315,26 @@ function AF.GetAuraTypeColor(auraType, alpha)
 end
 
 local GetItemQualityColor = C_Item.GetItemQualityColor
+local QUALITY_MAP = AF.TransposeTable(Enum.ItemQuality)
+
 ---@param quality number
+---@param useDefault boolean use default color from C_Item.GetItemQualityColor
 ---@return number r
 ---@return number g
 ---@return number b
-function AF.GetItemQualityColor(quality)
+function AF.GetItemQualityColor(quality, useDefault)
     if not quality then
         return 0, 0, 0
     end
-    local r, g, b = GetItemQualityColor(quality)
+
+    local r, g, b
+
+    if useDefault then
+        r, g, b = GetItemQualityColor(quality)
+    else
+        r, g, b = AF.GetColorRGB(QUALITY_MAP[quality] or "none")
+    end
+
     return r, g, b
 end
 
@@ -762,12 +778,14 @@ end
 -- button colors
 ---------------------------------------------------------------------
 local BUTTON_COLOR_NORMAL = COLORS.widget.t
+local BUTTON_COLOR_HOVER = COLORS.widget_highlight.t
 local BUTTON_COLOR_TRANSPARENT = COLORS.none.t
 local BUTTON_COLORS = {
     -- ["accent"] = {["normal"] = COLORS["accent"]["normal"], ["hover"] = COLORS["accent"]["hover"]},
     -- ["accent_hover"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = COLORS["accent"]["hover"]},
     -- ["accent_transparent"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = COLORS["accent"]["hover"]},
     ["static"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = BUTTON_COLOR_NORMAL},
+    ["widget"] = {["normal"] = BUTTON_COLOR_NORMAL, ["hover"] = BUTTON_COLOR_HOVER},
     ["none"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = BUTTON_COLOR_TRANSPARENT},
     ["gray_hover"] = {["normal"] = BUTTON_COLOR_TRANSPARENT, ["hover"] = {1, 1, 1, 0.1}},
     ["red"] = {["normal"] = {0.6, 0.1, 0.1, 0.6}, ["hover"] = {0.6, 0.1, 0.1, 1}},

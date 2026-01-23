@@ -160,7 +160,8 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
 
     function LocalDatabase.UNIT_THREAT_LIST_UPDATE(UnitID)
         if not SavedVars.DisableInCombat then return end
-        
+        if (SavedVars.DisableInInstance and inInstance) then return end
+
         local UnitPlate = Visible_Plates[UnitID] 
         if not UnitPlate then return end
 

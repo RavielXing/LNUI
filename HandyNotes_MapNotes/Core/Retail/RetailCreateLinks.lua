@@ -178,7 +178,7 @@ function ns.CreateAndCopyLink()
 
     CaCLFrame.text = CaCLFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     CaCLFrame.text:SetPoint("TOP", 0, -15)
-    CaCLFrame.text:SetText("|cffff0000Map|r|cff00ccffNotes|r\n" .. L["Use CTRL + C to copy the link"] .. "\n" .. L["The window closes automatically after copying"])
+    CaCLFrame.text:SetText("|cffff0000老农|r|cff00ccff整合包|r\n" .. L["Use CTRL + C to copy the link"] .. "\n" .. L["The window closes automatically after copying"])--lnui
 
     CaCLFrame.editBox = CreateFrame("EditBox", nil, CaCLFrame, "InputBoxTemplate")
     CaCLFrame.editBox:SetSize(370, 30)

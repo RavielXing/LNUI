@@ -28,12 +28,12 @@ local function IconFrame_UpdateCooldown(self)
 	end
 
 
-	if start and start > 0 and duration > 0 and enable then
-		self.cooldown:SetCooldown(start, duration)
-		self.cooldown:Show()
-	else
-		self.cooldown:Hide()
-	end
+	-- if start and start > 0 and duration > 0 and enable then
+		-- self.cooldown:SetCooldown(start, duration)
+		-- self.cooldown:Show()
+	-- else
+		-- self.cooldown:Hide()
+	-- end
 end
 
 local function IconFrame_SetSpell(self, data)

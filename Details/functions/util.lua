@@ -74,6 +74,7 @@
 	---@field GetNumericalSystem fun(self:details):number
 	---@field SelectNumericalSystem fun(self:details, system:number)
 	---@field UpdateToKFunctions fun(self:details)
+	---@field ArePlayersInCombat fun(self:details):boolean
 
 
 	local playerRealmName = GetRealmName()
@@ -149,58 +150,69 @@
 		end
 	end
 
-	---return the unitId by passing a unit serial (guid)
-	---@param unitSerial serial
-	---@return unit|nil unitId
-	function Details:FindUnitIDByUnitSerial(unitSerial)
-		--target
-		if (UnitExists("target")) then
-			if (UnitGUID("target") == unitSerial) then
-				return "target"
-			end
-		end
+---return the unitId by passing a unit serial (guid)
+---@param unitSerial serial
+---@return unit|nil unitId
+function Details:FindUnitIDByUnitSerial(unitSerial)
+    -- 首先检查unitSerial是否为nil或不是字符串
+    if not unitSerial or type(unitSerial) ~= "string" then
+        return nil
+    end
+    
+    --target
+    if (UnitExists("target")) then
+        -- 使用pcall保护UnitGUID调用
+        local success, targetGuid = pcall(UnitGUID, "target")
+        if success and targetGuid and targetGuid == unitSerial then
+            return "target"
+        end
+    end
 
-		--focus
-		if (UnitExists("focus")) then
-			if (UnitGUID("focus") == unitSerial) then
-				return "focus"
-			end
-		end
+    --focus
+    if (UnitExists("focus")) then
+        local success, focusGuid = pcall(UnitGUID, "focus")
+        if success and focusGuid and focusGuid == unitSerial then
+            return "focus"
+        end
+    end
 
-		--boss
-		for i = 1, 9 do
-			local unitId = Details222.UnitIdCache.Boss[i]
-			if (UnitExists(unitId)) then
-				if (UnitGUID(unitId) == unitSerial) then
-					return unitId
-				end
-			else
-				break
-			end
-		end
+    --boss
+    for i = 1, 9 do
+        local unitId = Details222.UnitIdCache.Boss[i]
+        if (UnitExists(unitId)) then
+            local success, bossGuid = pcall(UnitGUID, unitId)
+            if success and bossGuid and bossGuid == unitSerial then
+                return unitId
+            end
+        else
+            break
+        end
+    end
 
-		--nameplate
-		for i = 1, 40 do
-			local unitId = Details222.UnitIdCache.Nameplate[i]
-			if (UnitExists(unitId)) then
-				if (UnitGUID(unitId) == unitSerial) then
-					return unitId
-				end
-			end
-		end
+    --nameplate
+    for i = 1, 40 do
+        local unitId = Details222.UnitIdCache.Nameplate[i]
+        if (UnitExists(unitId)) then
+            local success, nameplateGuid = pcall(UnitGUID, unitId)
+            if success and nameplateGuid and nameplateGuid == unitSerial then
+                return unitId
+            end
+        end
+    end
 
-		--arena enemies
-		for i = 1, #Details222.UnitIdCache.Arena do
-			local unitId = Details222.UnitIdCache.Arena[i]
-			if (UnitExists(unitId)) then
-				if (UnitGUID(unitId) == unitSerial) then
-					return unitId
-				end
-			else
-				break
-			end
-		end
-	end
+    --arena enemies
+    for i = 1, #Details222.UnitIdCache.Arena do
+        local unitId = Details222.UnitIdCache.Arena[i]
+        if (UnitExists(unitId)) then
+            local success, arenaGuid = pcall(UnitGUID, unitId)
+            if success and arenaGuid and arenaGuid == unitSerial then
+                return unitId
+            end
+        else
+            break
+        end
+    end
+end
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --fade handler
@@ -459,9 +471,26 @@
 --details api functions
 
 	--get the npc id from guid
-	function Details:GetNpcIdFromGuid(guid)
-		return tonumber(guid:match("^[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-([^%-]*)")) or 0
-	end
+--get the npc id from guid
+function Details:GetNpcIdFromGuid(guid)
+    -- 首先检查guid是否为nil或者不是字符串
+    if not guid or type(guid) ~= "string" then
+        return 0
+    end
+    
+    -- 使用pcall来安全地执行字符串匹配，防止"secret value"错误
+    local success, npcId = pcall(function()
+        -- 尝试进行字符串匹配
+        return tonumber(guid:match("^[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-([^%-]*)")) or 0
+    end)
+    
+    -- 如果pcall失败（例如guid是"secret value"），返回0
+    if not success then
+        return 0
+    end
+    
+    return npcId
+end
 
 	function Details:GetSourceFromNpcId (npcId)
 		for index, container in ipairs(Details.tabela_vigente) do
@@ -888,7 +917,7 @@
 			language = "auto"
 		end
 		Details.numerical_system_symbols = language
-		Details:Msg(Loc["NumSystem override is now:"], language)
+		Details:Msg("NumSystem override is now:", language)
 
 		Details:SelectNumericalSystem()
 	end
@@ -949,7 +978,7 @@
 
 		local okey, value = _pcall (func, parameters_cache [1], parameters_cache [2], parameters_cache [3], parameters_cache [4], arguments_cache[1], arguments_cache[2], arguments_cache[3])
 		if (not okey) then
-			Details:Msg(Loc["|cFFFF9900error on custom text|r:"], value)
+			Details:Msg("|cFFFF9900error on custom text|r:", value)
 			return 0
 		end
 		return value or 0
@@ -1386,16 +1415,42 @@ end
 
 		--check if the player is a rogue and has the aura Vanish
 		if (Details.playerclass == "ROGUE") then
-			--if the player has vanish aura, skip this check
-			---@type aurainfo
-			local auraInfo = C_UnitAuras.GetPlayerAuraBySpellID(11327)
-			if (auraInfo) then
-				return true
+			if not DetailsFramework.IsAddonApocalypseWow() then
+				--if the player has vanish aura, skip this check
+				---@type aurainfo
+				local auraInfo = C_UnitAuras.GetPlayerAuraBySpellID(11327)
+				if (auraInfo) then
+					return true
+				end
 			end
 		end
 
 		Details:StopCombatTicker()
 		Details:SairDoCombate()
+		return false
+	end
+
+	function Details:ArePlayersInCombat()
+		if (UnitAffectingCombat("player")) then
+			return true
+
+		elseif (IsInRaid()) then
+			local unitIdCache = Details222.UnitIdCache.Raid
+			for i = 1, GetNumGroupMembers() do
+				if (UnitAffectingCombat(unitIdCache[i])) then
+					return true
+				end
+			end
+
+		elseif (IsInGroup()) then
+			local unitIdCache = Details222.UnitIdCache.Party
+			for i = 1, GetNumGroupMembers() do
+				if (UnitAffectingCombat(unitIdCache[i])) then
+					return true
+				end
+			end
+		end
+
 		return false
 	end
 
@@ -1477,7 +1532,7 @@ end
 						if (ThisGradient.Func) then
 							local okey, errortext = _pcall (ThisGradient.Func, ThisGradient.FuncParam)
 							if (not okey) then
-								Details:Msg(Loc["GradientEffect() end function error:"], errortext)
+								Details:Msg("GradientEffect() end function error:", errortext)
 							end
 						end
 
@@ -1905,8 +1960,8 @@ end
     Details222.BarIconSetList = {
         {value = [[]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE1"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize, iconcolor = {1, 1, 1, .3}},
         {value = [[Interface\AddOns\Details\images\classes_small]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE2"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
-        {value = [[Interface\AddOns\Details\images\spec_icons_normal]], label = Loc["Specialization"], isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
-        {value = [[Interface\AddOns\Details\images\spec_icons_normal_alpha]], label = Loc["Specialization Alpha"], isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
+        {value = [[Interface\AddOns\Details\images\spec_icons_normal]], label = "Specialization", isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
+        {value = [[Interface\AddOns\Details\images\spec_icons_normal_alpha]], label = "Specialization Alpha", isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_bw]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE3"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_alpha]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE4"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_alpha_bw]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE6"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},

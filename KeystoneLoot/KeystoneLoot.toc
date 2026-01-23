@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
@@ -12,7 +12,7 @@
 ## Notes-ruRU: Компактный аддон, который показывает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 1.10.10
+## Version: 1.10.11
 ## OptionalDeps: LibStub
 ## SavedVariables: KeystoneLootDB
 ## SavedVariablesPerCharacter: KeystoneLootCharDB

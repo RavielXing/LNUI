@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][地图]|r BtWQuestsTheWarWithin
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地心之战任务
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地心之戰任務
@@ -7,7 +7,7 @@
 ## Dependencies: BtWQuests
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 10.1
+## Version: 11.0
 ## Notes: The War Within quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsTheWarWithinPrologue
@@ -40,7 +40,6 @@ Database/Objects.zhTW.lua
 Database/Index.enUS.lua
 Database/Index.zhCN.lua
 Database/Index.zhTW.lua
-Database/Index.11.2.lua
 
 General.lua
 IsleOfDorn.lua
@@ -51,3 +50,4 @@ SirenIsle.lua
 11.1.lua
 11.1.7.lua
 11.2.lua
+11.2.7.lua

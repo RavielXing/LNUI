@@ -1593,6 +1593,27 @@ function WorldQuestTrackerAddon.OpenOptionsPanel()
     end
 
     do --Rare Finder Settings
+        --[=[
+        local optionsTable = {
+            always_boxfirst = true,
+            language_addonId = addonId,
+            labelbreakline = true, --will place the text in one line and the dropdown in the next line
+
+            {
+                type = "toggle",
+                get = function()
+                    return WorldQuestTracker.db.profile.rarescan.playsound
+                end,
+                set = function(self, fixedparam, value)
+                    WorldQuestTracker.SetSetting("use_tracker", "rarescan", "playsound", value)
+                end,
+                name = "S_RAREFINDER_SOUND_ENABLED",
+                desc = "S_RAREFINDER_SOUND_ENABLED",
+            },
+        }
+
+        DF:BuildMenu(raresSettingsFrame, optionsTable, xStart, yStart, tabFrameHeight, false, options_text_template, options_dropdown_template, options_switch_template, true, options_slider_template, options_button_template, globalCallback)
+        --]=]
     end
 end
 

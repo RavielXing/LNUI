@@ -718,30 +718,30 @@ function BrowsePanel:SwitchPanel(panel)
     end
 end
 
--- function lfgMSGfunc(data, event, resultid, status, prevstatus, title)
-    -- if not resultid or not (status == 'inviteaccepted') then
-        -- return false
-    -- end
+function lfgMSGfunc(data, event, resultid, status, prevstatus, title)
+    if not resultid or not (status == 'inviteaccepted') then
+        return false
+    end
     
-    -- local info = C_LFGList.GetSearchResultInfo(resultid)
-    -- local activityID = nil
-    -- for _, v in pairs (info.activityIDs) do
-        -- activityID = v
-        -- break
-    -- end
+    local info = C_LFGList.GetSearchResultInfo(resultid)
+    local activityID = nil
+    for _, v in pairs (info.activityIDs) do
+        activityID = v
+        break
+    end
     
-    -- if not activityID then
-        -- return false
-    -- end    
+    if not activityID then
+        return false
+    end    
     
-    -- local name = C_LFGList.GetActivityFullName(activityID) or "未知活动"
-    -- local msg =  "队伍详情：" .. name .. " - " .. (title or "")
-    -- print(">>>> " .. msg)
-    -- return true
--- end
--- local lfgMSG = CreateFrame("Frame", nil, UIParent);
--- lfgMSG:RegisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED");
--- lfgMSG:SetScript("OnEvent", lfgMSGfunc);
+    local name = C_LFGList.GetActivityFullName(activityID) or "未知活动"
+    local msg =  "队伍详情：" .. name .. " - " .. (title or "")
+    print(">>>> " .. msg)
+    return true
+end
+local lfgMSG = CreateFrame("Frame", nil, UIParent);
+lfgMSG:RegisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED");
+lfgMSG:SetScript("OnEvent", lfgMSGfunc);
 
 local isChecked = false
 function checkRemix()

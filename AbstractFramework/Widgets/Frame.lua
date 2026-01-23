@@ -1,5 +1,5 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 ---------------------------------------------------------------------
 -- normal frame
@@ -30,13 +30,17 @@ local AF_HeaderedFrameMixin = {}
 
 ---@param justify "LEFT" | "RIGHT" | "CENTER"
 function AF_HeaderedFrameMixin:SetTitleJustify(justify)
+    self.header.text:SetJustifyH(justify)
     AF.ClearPoints(self.header.text)
     if justify == "LEFT" then
         AF.SetPoint(self.header.text, "LEFT", 5, 0)
+        AF.SetPoint(self.header.text, "RIGHT", self.header.closeBtn, "LEFT", -5, 0)
     elseif justify == "RIGHT" then
+        AF.SetPoint(self.header.text, "LEFT", 5, 0)
         AF.SetPoint(self.header.text, "RIGHT", self.header.closeBtn, "LEFT", -5, 0)
     else
-        AF.SetPoint(self.header.text, "CENTER")
+        AF.SetPoint(self.header.text, "LEFT", 5, 0)
+        AF.SetPoint(self.header.text, "RIGHT", -5, 0)
     end
 end
 
@@ -98,7 +102,7 @@ end
 
 ---@param parent Frame
 ---@param name? string
----@param title string
+---@param title? string
 ---@param width? number
 ---@param height? number
 ---@param frameStrata? string default is "HIGH"
@@ -145,7 +149,7 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     AF.ApplyDefaultBackdropWithColors(header, "header")
 
     header.text = AF.CreateFontString(header, title, AF.GetAddonAccentColorName(), "AF_FONT_TITLE")
-    header.text:SetPoint("CENTER")
+    header.text:SetWordWrap(false)
 
     header.closeBtn = AF.CreateCloseButton(header, f, 20, 20)
     header.closeBtn:SetPoint("TOPRIGHT")
@@ -187,6 +191,7 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     Mixin(f, AF_BaseWidgetMixin)
 
     f:SetMovable(true)
+    f:SetTitleJustify("CENTER")
 
     AF.AddToPixelUpdater_OnShow(f)
 
@@ -199,19 +204,23 @@ end
 ---@class AF_BorderedFrame:AF_Frame
 local AF_BorderedFrameMixin = {}
 
+---@param label text
+---@param fontColor string|nil only for the first call
+---@param font FontObject|string|nil only for the first call
+---@param isInside boolean|nil whether the label is inside the frame, only for the first call
 function AF_BorderedFrameMixin:SetLabel(label, fontColor, font, isInside)
     if not self.label then
         self.label = AF.CreateFontString(self, label, fontColor or self.accentColor, font)
         self.label:SetJustifyH("LEFT")
+
+        AF.ClearPoints(self.label)
+        if isInside then
+            AF.SetPoint(self.label, "TOPLEFT", 5, -5)
+        else
+            AF.SetPoint(self.label, "BOTTOMLEFT", self, "TOPLEFT", 2, 2)
+        end
     else
         self.label:SetText(label)
-    end
-
-    AF.ClearPoints(self.label)
-    if isInside then
-        AF.SetPoint(self.label, "TOPLEFT", 2, -2)
-    else
-        AF.SetPoint(self.label, "BOTTOMLEFT", self, "TOPLEFT", 2, 2)
     end
 end
 
@@ -406,19 +415,25 @@ function AF_CooldownMixin:SetOnCooldownDone(func)
 end
 
 ---@param parent Frame
----@param name? string
+---@param name string|nil
 ---@param texture string
----@param color? string default is white
+---@param color string|table|nil default is "white"
 ---@param reverse? boolean
 ---@return AF_Cooldown
 function AF.CreateCooldown(parent, name, texture, color, reverse)
     local cd = CreateFrame("Cooldown", name, parent)
     cd:SetSwipeTexture(texture)
-    cd:SetSwipeColor(AF.GetColorRGB(color or "white"))
     cd:SetDrawEdge(false)
     cd:SetDrawSwipe(true)
     cd:SetDrawBling(false)
     cd:SetReverse(reverse)
+
+    color = color or "white"
+    if type(color) == "string" then
+        cd:SetSwipeColor(AF.GetColorRGB(color))
+    elseif type(color) == "table" then
+        cd:SetSwipeColor(AF.UnpackColor(color))
+    end
 
     -- disable omnicc
     cd.noCooldownCount = true

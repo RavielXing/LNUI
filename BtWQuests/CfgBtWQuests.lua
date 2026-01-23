@@ -10,4 +10,3 @@ U1RegisterAddon("BtWQuests", {
 
 U1RegisterAddon("BtWQuestsTheWarWithin", { title = "地心之战任务", defaultEnable = 1, load="NORMAL", desc = "地心之战任务", });
 U1RegisterAddon("BtWQuestsDragonflight", { title = "巨龙时代任务", defaultEnable = 0, load="NORMAL", ignoreLoadAll = 1, desc = "巨龙时代任务。" });
-U1RegisterAddon("BtWQuestsLegion", { title = "军团再临任务", defaultEnable = 0, load="NORMAL", ignoreLoadAll = 1, desc = "军团再临任务。" });

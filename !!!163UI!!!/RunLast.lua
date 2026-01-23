@@ -4,13 +4,13 @@ CoreRegisterEvent("INIT_COMPLETED", {
     INIT_COMPLETED = function()
         if not U1DBG then return end
         local now = date("%Y%m%d")
-        if now >= "20260101" and now <= "20260103" then
+        if now >= "20260123" and now <= "20260125" then
             local greetings = {
-                {"敬永不落幕的冒险——愿炉石永远亮着，下次远征，我们依然并肩！新年快乐，勇士！艾泽拉斯因你而真实。"}, {"愿新年战旗永不倒，副本掉落总飙红，BOSS机制一眼穿，集合石队友皆战神！"}, {"愿你的坐骑多如星辰，幻化帅炸主城，金币堆满银行，日常任务全自动完成！"}
+                {"努力适配12.0中...注意1：游戏大版本更新，请删除Interface和WTF文件夹一次。注意2：优先保证基本功能适配，其他原有功能争取早日归来。"}, {"努力适配12.0中...注意1：游戏大版本更新，请删除Interface和WTF文件夹一次。注意2：优先保证基本功能适配，其他原有功能争取早日归来。"}, {"努力适配12.0中...注意1：游戏大版本更新，请删除Interface和WTF文件夹一次。注意2：优先保证基本功能适配，其他原有功能争取早日归来。"}
             }
             if U1DBG.GreetingCNY ~= now then
                 U1DBG.GreetingCNY = now
-                local day = tonumber(now) - 20260101 + 1
+                local day = tonumber(now) - 20260123 + 1
                 if greetings[day] then
                     C_Timer.After(3, function()
                         U1Message(#greetings[day] == 1 and greetings[day][1] or "休息时间总是过的飞快"..greetings[day][1].."，离春节假期还有N天"..greetings[day][2].."！", 1, 1, 0)

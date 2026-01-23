@@ -262,6 +262,33 @@ local questButton_OnEnter = function(self)
 		self.UpdateTooltip = TaskPOI_OnEnter -- function()end
 		TaskPOI_OnEnter(self)
 
+		--[=[
+		for key, tooltip in pairs(_G) do
+			if (type(tooltip) == "table" and tooltip.GetName) then
+				if (tooltip.IsShown and tooltip.HookScript and not tooltip.widget and not tooltip.MyObject and not tooltip.dframework and not tooltip.WidgetType and not tooltip.dversion) then
+					if (tooltip.GetObjectType) then
+						local run = pcall(function()tooltip:GetObjectType()end)
+						if (run and tooltip:GetObjectType() == "GameTooltip") then
+							if (tooltip:IsShown()) then
+								print(tooltip:GetName())
+
+								if (tooltip:GetName() == "GameTooltipTooltip") then
+									local tooltipData = tooltip:GetTooltipData()
+									print(tooltipData)
+									if (tooltipData) then
+										for a,b in pairs(tooltipData) do
+											print(a,b)
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		--]=]
+
 		WorldQuestTracker.HighlightOnWorldMap(self.questID, 1.3, "orange")
 
 		if (WorldMapFrame.mapID == WorldQuestTracker.MapData.ZoneIDs.AZEROTH) then
@@ -1551,6 +1578,49 @@ function WorldQuestTracker.UpdateWorldQuestsOnWorldMap(noCache, showFade, isQues
 							factionAmountForEachMap[mapId] = (factionAmountForEachMap[mapId] or 0) + 1
 						end
 
+						--add to the update schedule
+						---@class wqt_questdata
+						---@field questID number
+						---@field mapID number
+						---@field numObjectives number
+						---@field questCounter number
+						---@field title string
+						---@field x number
+						---@field y number
+						---@field filter number
+						---@field worldQuestType number
+						---@field isCriteria boolean
+						---@field isNew boolean
+						---@field timeLeft number
+						---@field order number
+						---@field rarity number
+						---@field isElite boolean
+						---@field tradeskillLineIndex number
+						---@field factionID number
+						---@field bWarband boolean?
+						---@field bWarbandRep boolean?
+						---@field tagID number
+						---@field tagName string
+						---@field gold number
+						---@field goldFormated string
+						---@field rewardName string
+						---@field rewardTexture string
+						---@field numRewardItems number
+						---@field itemName string
+						---@field itemTexture string
+						---@field itemLevel number
+						---@field quantity number
+						---@field quality number
+						---@field isUsable boolean
+						---@field itemID number
+						---@field isArtifact boolean
+						---@field artifactPower number
+						---@field isStackable boolean
+						---@field stackAmount number
+						---@field inProgress boolean
+						---@field selected boolean
+						---@field isSpellTarget boolean
+
 						local bWarband, bWarbandRep = WorldQuestTracker.GetQuestWarbandInfo(questID, factionID)
 
 						---@type wqt_questdata
@@ -1642,6 +1712,21 @@ function WorldQuestTracker.UpdateWorldQuestsOnWorldMap(noCache, showFade, isQues
 		end
 	end
 
+	--[=[
+	if (showFade) then
+		worldFramePOIs.fadeInAnimation:Play()
+
+	elseif (type(showFade) ~= "boolean") then --showFade is nil only in the first update
+		print("wait a minute")
+		if (not bScheduledUpdate) then
+			loadQuestData()
+			WorldQuestTracker.ScheduleWorldMapUpdate(CONST_QUEST_LOADINGTIME, {})
+			WorldQuestTracker.PlayLoadingAnimation()
+			bScheduledUpdate = true
+		end
+	end
+	--]=]
+
 	if (availableQuests == 0 and (WorldQuestTracker.InitAt or 0) + 10 > GetTime()) then
 		if (not bScheduledUpdate) then
 			loadQuestData()
@@ -1712,10 +1797,16 @@ function WorldQuestTracker.RemoveQuestFromCache(questID)
 	end
 end
 
+---return a indexed table with all quests data for the world and zone
+---@return wqt_questdata[]
+---@return wqt_questdata[]
 function WorldQuestTracker.GetDataForAllQuests()
 	return WorldQuestTracker.QuestData_World, WorldQuestTracker.QuestData_Zone
 end
 
+---@param questID questid
+---@param bCreateQuestData boolean
+---@return wqt_questdata?
 function WorldQuestTracker.GetQuestDataFromCache(questID, bCreateQuestData)
 	local questData = WorldQuestTracker.QuestData_WorldHash[questID] or WorldQuestTracker.QuestData_ZoneHash[questID]
 	if (questData) then

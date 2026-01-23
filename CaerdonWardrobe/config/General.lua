@@ -11,7 +11,7 @@ function CaerdonWardrobeConfigGeneral:Register()
     self:Init()
 
 	self.options = {
-        enableDebug = { key = "enableDebug", text = "启用侦错", tooltip = "Enables debugging info in tooltips", configSection="Debug", configSubsection=nil, configValue="Enabled" },
+        enableDebug = { key = "enableDebug", text = "启用纠错", tooltip = "Enables debugging info in tooltips", configSection="Debug", configSubsection=nil, configValue="Enabled" },
         enableIconAnimation = { key = "enableIconAnimation", text = "显示图示动画", tooltip = "Turns icon animation on / off (largely in unlearned and openable items)", configSection="Icon", configValue="EnableAnimation"},
         iconPosition = { key = "iconPosition", text = "选择图示位置", tooltip = "Configures placement of the primary collectible icon", configSection="Icon", configValue="Position"},
         sameLookDifferentItem = { key = "sameLookDifferentItem", text = "包含不同物品 有/ 相同外观 (你完美主义者, 你)", tooltip = "Ensures that you learn every single item that provides the same exact appearance for no other reason than you know you don't have that one.",  configSection="Icon", configSubsection="ShowLearnable", configValue="SameLookDifferentItem"},
@@ -41,7 +41,7 @@ function CaerdonWardrobeConfigGeneral:Register()
     self:ConfigureCheckboxNew(self.options["sameLookDifferentItem"])
     self:ConfigureCheckboxNew(self.options["sameLookDifferentLevel"])
 
-    self:ConfigureSection(L["Show Old Expansion Items"], "OldExpansionSection")
+    self:ConfigureSection("显示旧资料片物品", "OldExpansionSection")--lnui
     self:ConfigureCheckboxNew(self.options["showOldExpansionReagents"])
     self:ConfigureCheckboxNew(self.options["showOldExpansionUsable"])
     self:ConfigureCheckboxNew(self.options["showOldExpansionOther"])

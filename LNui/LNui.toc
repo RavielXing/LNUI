@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][管理]|r LNui
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 老农小功能集
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 老农小功能集
@@ -46,14 +46,12 @@ HeXie.lua
 Killauctionlowprice.lua
 LootMoneyIcon.lua
 Pinup.lua
-zZ_Bufftimes.lua
 DejaPRFader.lua
 Focuser.lua
 MountSource.lua
 AchievementsBackButton.lua
 countQuests.lua
 AutoLootPlus.lua
-jinengyuyin.lua
 AlreadyKnown.lua
 ConvertRatings.lua
 minimapdifficulty.lua
@@ -61,3 +59,4 @@ AddonProfilerToggle.lua
 LFGInviteAnnouncer.lua
 VersionChecker.lua
 ItemUpgradeTooltip.lua
+Mytip.lua

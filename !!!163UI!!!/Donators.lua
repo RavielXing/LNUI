@@ -246,6 +246,7 @@ local recentDonators = {
 	["艾莫莉丝"] = "hM,一不行",
 	["海达希亚"] = "hM,恶魔唯伊,伊洛赫",
 	["朵丹尼尔"] = "hM,阿则西",
+	["戈提克"] = "hM,深秋,南宫恨",
 	["图拉杨"] = "hM,朱比的红叶,斩炎"
 	};
 local start, now = { year = 2019, month = 8, day = 3, hour = 7, min = 0, sec = 0 }, time()

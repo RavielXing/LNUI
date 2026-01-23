@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][物品]|r ItemUpgradeTip
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 装备升級提示
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 裝備升級提示
@@ -15,7 +15,7 @@
 ## AddonCompartmentFunc: ItemUpgradeTip_OnAddonCompartmentClick
 ## SavedVariables: ItemUpgradeTipDB
 ## Author: Belazor
-## Version: v4.0.4
+## Version: v4.1.0
 ## Group: ItemUpgradeTip
 ## X-Curse-Project-ID: 709548
 ## X-WoWI-ID: 26580

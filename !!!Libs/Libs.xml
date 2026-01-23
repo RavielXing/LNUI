@@ -26,7 +26,7 @@
 <Include file="LibDialog-1.0\LibDialog-1.0.lua"/><!--Archy,AtlasLoot,Broker_Dura,MethodDungeonTools,NPCScan,Details-->
 <Include file="LibCompress\LibCompress.lua"/><!--WeakAuras,MDT,Details-->
 <Include file="LibDeflate\LibDeflate.lua"/><!--ExRT,WeakAuras,Details,MethodDungeonTools-->
-<Include file="LibGroupInSpecT-1.1\LibGroupInSpecT-1.1.lua"/><!--Detail,ZenTracker-->
+
 <Include file="!LibUIDropDownMenu\LibUIDropDownMenu\LibUIDropDownMenu.lua"/><!--Dominos,RareScanner,AngryKeystones-->
 <Include file="LibSerialize\LibSerialize.lua"/><!--BGE,WA,DBM,CELL-->
 <Include file="LibCustomGlow-1.0\LibCustomGlow-1.0.lua"/><!--Cell,MRT,Grid,WA,zmpHelper-->

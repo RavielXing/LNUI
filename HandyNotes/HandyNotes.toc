@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記
@@ -10,7 +10,7 @@
 ## Notes: Handy notes for your maps
 ## Notes-frFR: Notes pratiques pour vos cartes.
 ## Author: Xinhuan
-## Version: v1.6.27
+## Version: v1.6.28
 ## DefaultState: enabled
 ## X-eMail: xinhuan @ gmail DOT com
 ## OptionalDeps: Ace3, TomTom, HereBeDragons

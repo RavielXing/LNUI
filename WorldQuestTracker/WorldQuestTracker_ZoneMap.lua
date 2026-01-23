@@ -646,9 +646,125 @@ function WorldQuestTracker.UpdateZoneWidgets(forceUpdate)
 	--detect where the fly points are
 	local map = WorldQuestTrackerDataProvider:GetMap()
 
+	--[=[ pin templates
+		FlightPointPinTemplate
+		HereBeDragonsPinsTemplate
+		WorldMap_WorldQuestPinTemplate
+		MapLinkPinTemplate
+		VignettePinTemplate
+		StorylineQuestPinTemplate
+		AreaPOIPinTemplate
+		WorldQuestSpellEffectPinTemplate
+		GroupMembersPinTemplate
+		QuestBlobPinTemplate
+		QuestPinTemplate
+		WorldQuestTrackerPathPinTemplate
+		DungeonEntrancePinTemplate
+		MapHighlightPinTemplate
+		FogOfWarPinTemplate
+		MapExplorationPinTemplate
+		ScenarioBlobPinTemplate
+	--]=]
+
+	--[=[ pin members
+		zoomedInNudge 1
+		endScale 1.2
+		zoomedOutNudge 1.25
+		startScale 1
+		normalizedY 1.4144917726517
+		name Azure Archives, Azure Span
+		normalizedX 0.16435858607292
+		pinFrameLevelType PIN_FRAME_LEVEL_FLIGHT_POINT
+		scaleFactor 1
+		nudgeTargetFactor 0.015
+		Texture table: 000001B027B233D0
+		pinFrameLevel PIN_FRAME_LEVEL_FLIGHT_POINT
+		pinTemplate FlightPointPinTemplate
+		owningMap
+		ApplyFrameLevel
+		ApplyCurrentPosition
+		ApplyCurrentAlpha
+		ApplyCurrentScale
+		HighlightTexture
+		PanAndZoomTo
+		CreateSubPin
+		ClearNudgeSettings
+		DisableInheritedMotionScriptsWarning
+		GetFrameLevelType
+		GetHighlightType
+		GetNudgeSourceZoomedInMagnitude
+		GetNudgeSourcePinZoomedInNudgeFactor
+		GetNudgeSourceZoomedOutMagnitude
+		GetNudgeVector
+		GetNudgeFactor
+		GetNudgeSourcePinZoomedOutNudgeFactor
+		GetNudgeSourceRadius
+		GetNudgeTargetFactor
+		GetNudgeZoomFactor
+		GetMap
+		GetGlobalPosition
+		GetPosition
+		GetZoomedOutNudgeFactor
+		GetZoomedInNudgeFactor
+		IsIgnoringGlobalPinScale
+		IgnoresNudging
+		OnMouseEnter
+		OnMouseUp
+		OnAcquired
+		OnLoad
+		OnReleased
+		OnCanvasPanChanged
+		OnCanvasScaleChanged
+		OnClick
+		OnMouseLeave
+		OnMapInsetMouseEnter
+		OnMapInsetSizeChanged
+		OnMapInsetMouseLeave
+		OnMouseDown
+		OnCanvasSizeChanged
+		PanTo
+		SetAlphaStyle
+		SetAlphaLimits
+		SetIgnoreGlobalPinScale
+		SetNudgeTargetFactor
+		SetNudgeFactor
+		SetNudgeZoomedInFactor
+		SetNudgeSourceMagnitude
+		SetNudgeSourceRadius
+		SetNudgeVector
+		SetNudgeZoomedOutFactor
+		SetPosition
+		SetScaleStyle
+		SetScalingLimits
+		SetTexture
+		UseFrameLevelType
+		UseFrameLevelTypeFromRangeTop
+	--]=]
+
 	for pin in map:EnumeratePinsByTemplate("DungeonEntrancePinTemplate") do
 		pin.Texture:SetAlpha(0.934)
 	end
+
+	--for pin in map:EnumeratePinsByTemplate("DelveEntrancePinTemplate") do
+		--pin.Texture:SetTexture([[Interface\AddOns\WorldQuestTracker\media\well.png]], nil, nil, "TRILINEAR")
+		--pin.Texture:SetAlpha(0.834)
+		--pin.Texture:SetScale(0.7)
+	--end
+
+	---@class poiinfo : table
+	---@field areaPoiID number
+	---@field description string
+	---@field addPaddingAboveTooltipWidgets boolean
+	---@field isAlwaysOnFlightmap boolean
+	---@field isPrimaryMapForPOI boolean
+	---@field tooltipWidgetSet number
+	---@field highlightVignettesOnHover boolean
+	---@field name string
+	---@field position table
+	---@field shouldGlow boolean
+	---@field isCurrentEvent boolean
+	---@field highlightWorldQuestsOnHover boolean
+	---@field atlasName string
 
 	WorldQuestTrackerDataProvider:GetMap():RemoveAllPinsByTemplate("WorldQuestTrackerPOIPinTemplate")
 	WorldQuestTracker.HideAllPOIPins()
@@ -707,6 +823,15 @@ function WorldQuestTracker.UpdateZoneWidgets(forceUpdate)
 
 						-- Check if worldPosition is valid before using it
 						if (worldPosition and worldPosition.x and worldPosition.y) then
+							---@class wqt_poidata
+							---@field poiID number
+							---@field mapID number
+							---@field zoneX number
+							---@field zoneY number
+							---@field continentID number
+							---@field worldX number
+							---@field worldY number
+							---@field tooltipSetId number
 
 							local pointOfInterestData = {
 								["poiID"] = poiId,
@@ -1474,6 +1599,15 @@ function WorldQuestTracker.SetupWorldQuestButton(self, questData)
 				okay = true
 			end
 
+			-- poder de artefato
+			--local artifactXP = GetQuestLogRewardArtifactXP(questID)
+			--if ( artifactXP > 0 ) then
+				--seta icone de poder de artefato
+				--return
+			--end
+
+
+			-- resource
 			local rewardName, rewardTexture, numRewardItems = questData.rewardName, questData.rewardTexture, questData.numRewardItems
 			if (rewardName and not okay) then
 				if (rewardTexture) then
@@ -1694,6 +1828,14 @@ ZoneSumaryFrame.Header.BlackBackground:SetSize(150, ZoneSumaryFrame.Header.Backg
 ZoneSumaryFrame.Header.BlackBackground:SetPoint("topleft", ZoneSumaryFrame.Header.Background, "topleft", 8, -14)
 ZoneSumaryFrame.Header.BlackBackground:SetPoint("bottomright", ZoneSumaryFrame.Header.Background, "bottomright", 0, 0)
 
+---@class wqt_zonesummarywidget : button
+---@field Icon frame
+---@field Text fontstring
+---@field factionIcon texture
+---@field timeLeftText fontstring
+---@field BlackBackground texture
+---@field Highlight texture
+
 function WorldQuestTracker.GetOrCreateZoneSummaryWidget(index, parent, pool)
 	if (not pool) then
 		pool = WorldQuestTracker.ZoneSumaryWidgets
@@ -1792,10 +1934,36 @@ function WorldQuestTracker.GetOrCreateZoneSummaryWidget(index, parent, pool)
 	mouseoverHighlight:SetSize(80, 80)
 	mouseoverHighlight:SetBlendMode("ADD")
 
+	--clicking is disable at the moment
+	--[=[
+	button:SetScript("OnClick", function(self)
+		--WorldQuestTracker.AddQuestToTracker(self.Icon)
+		for i = 1, #WorldQuestTracker.Cache_ShownWidgetsOnZoneMap do
+			if (WorldQuestTracker.Cache_ShownWidgetsOnZoneMap[i].questID == self.Icon.questID) then
+				WorldQuestTracker.Cache_ShownWidgetsOnZoneMap[i]:GetScript("OnClick")(WorldQuestTracker.Cache_ShownWidgetsOnZoneMap[i])
+				break
+			end
+		end
+		print("click")
+	end)
+	--]=]
+
+
 	button:SetScript("OnEnter", function(self)
 		WorldQuestTracker.HaveZoneSummaryHover = self
 		self.Icon:GetScript("OnEnter")(self.Icon)
 		WorldQuestTracker.HighlightOnZoneMap(self.Icon.questID, 1.2, "orange")
+
+		--procura o icone da quest no mapa e indica ele
+		--[=[
+		for i = 1, #WorldQuestTracker.Cache_ShownWidgetsOnZoneMap do
+			if (WorldQuestTracker.Cache_ShownWidgetsOnZoneMap[i].questID == self.Icon.questID) then
+				mouseoverHighlight:SetPoint("center", WorldQuestTracker.Cache_ShownWidgetsOnZoneMap[i], "center")
+				mouseoverHighlight:Show()
+				break
+			end
+		end
+		--]=]
 	end)
 
 	button:SetScript("OnLeave", function(self)
@@ -2217,6 +2385,10 @@ if (bountyBoard) then
 						WorldQuestTracker.ForceRefreshBountyBoard()
 					else
 
+						--the current priority order is: item > currency with biggest amount
+						--all emisary quests gives gold and artifact power, some gives 400 gold others give 2000
+						--same thing for artifact power
+
 						local itemName, itemTexture, quantity, quality, isUsable, itemID = GetQuestLogRewardInfo(1, bountyQuestID)
 						if (itemName) then
 							bountyButton.RewardPreview.texture = itemTexture
@@ -2271,6 +2443,8 @@ if (bountyBoard) then
 
 	hooksecurefunc(bountyBoard, "RefreshBountyTabs", function(self, mapID)
 		UpdateBountyBoard(self, mapID)
+		--don't remmember why I added a delay, using a direct call now
+		--C_Timer.After(0.1, function() UpdateBountyBoard(self, mapID) end)
 	end)
 
 	function WorldQuestTracker.ForceRefreshBountyBoard()

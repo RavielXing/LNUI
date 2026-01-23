@@ -1,5 +1,5 @@
 ---@class AbstractFramework
-local AF = _G.AbstractFramework
+local AF = select(2, ...)
 
 local next = next
 local abs, min, max = math.abs, math.min, math.max
@@ -337,6 +337,9 @@ local function Sizing(_, elapsed)
                 if frame and SIZEFRAMES[frame] then
                     if frame._size then
                         frame._size.sizeTimer = nil
+                        if frame._size.hideAfterResize and not frame:IsProtected() then
+                            frame:Hide()
+                        end
                     end
                     SIZEFRAMES[frame] = nil
                 end
@@ -376,7 +379,7 @@ end
 ---@param startHeight number|nil default is current height
 ---@param endWidth number|nil default is current width
 ---@param endHeight number|nil default is current height
-function AF.FrameResizeTo(frame, timeToSize, startWidth, startHeight, endWidth, endHeight)
+function AF.FrameResizeTo(frame, timeToSize, startWidth, startHeight, endWidth, endHeight, hideAfterResize)
     if frame._size then
         frame._size.sizeTimer = nil
     else
@@ -390,6 +393,7 @@ function AF.FrameResizeTo(frame, timeToSize, startWidth, startHeight, endWidth, 
     frame._size.endHeight = FixZero(endHeight or frame:GetHeight())
     frame._size.diffWidth = frame._size.endWidth - frame._size.startWidth
     frame._size.diffHeight = frame._size.endHeight - frame._size.startHeight
+    frame._size.hideAfterResize = hideAfterResize
 
     if frame._size.startWidth ~= frame._size.endWidth or frame._size.startHeight ~= frame._size.endHeight then
         FrameSize(frame, frame._size)
@@ -399,17 +403,17 @@ end
 ---@param timeToSize number|nil default is 0.25
 ---@param startWidth number|nil default is current width
 ---@param endWidth number|nil default is current width
-function AF.FrameResizeWidth(frame, timeToSize, startWidth, endWidth)
+function AF.FrameResizeWidth(frame, timeToSize, startWidth, endWidth, hideAfterResize)
     local currentHeight = frame:GetHeight()
-    AF.FrameResizeTo(frame, timeToSize, startWidth, currentHeight, endWidth, currentHeight)
+    AF.FrameResizeTo(frame, timeToSize, startWidth, currentHeight, endWidth, currentHeight, hideAfterResize)
 end
 
 ---@param timeToSize number|nil default is 0.25
 ---@param startHeight number|nil default is current height
 ---@param endHeight number|nil default is current height
-function AF.FrameResizeHeight(frame, timeToSize, startHeight, endHeight)
+function AF.FrameResizeHeight(frame, timeToSize, startHeight, endHeight, hideAfterResize)
     local currentWidth = frame:GetWidth()
-    AF.FrameResizeTo(frame, timeToSize, currentWidth, startHeight, currentWidth, endHeight)
+    AF.FrameResizeTo(frame, timeToSize, currentWidth, startHeight, currentWidth, endHeight, hideAfterResize)
 end
 
 ---------------------------------------------------------------------
@@ -720,26 +724,33 @@ end
 ---------------------------------------------------------------------
 -- blink
 ---------------------------------------------------------------------
----@param region Region
+---@param region Region will create a animation group: region.blink
 ---@param duration number|nil default is 0.5
----@param enableShowHideHook boolean|nil whether to hook OnShow/OnHide to control the animation
-function AF.CreateBlinkAnimation(region, duration, enableShowHideHook)
+---@param hook "scripts"|"functions"|nil determine whether to hook OnShow/OnHide scripts or Show/Hide functions, default is play immediately
+function AF.CreateBlinkAnimation(region, duration, hook)
     local blink = region:CreateAnimationGroup()
     region.blink = blink
 
     local alpha = blink:CreateAnimation("Alpha")
     blink.alpha = alpha
-    alpha:SetFromAlpha(0.25)
-    alpha:SetToAlpha(1)
+    alpha:SetFromAlpha(1)
+    alpha:SetToAlpha(0.25)
     alpha:SetDuration(duration or 0.5)
 
     blink:SetLooping("BOUNCE")
 
-    if enableShowHideHook then
+    if hook == "scripts" or hook == true then -- true for backward compatibility
         region:HookScript("OnShow", function()
-            blink:Play()
+            blink:Restart()
         end)
         region:HookScript("OnHide", function()
+            blink:Stop()
+        end)
+    elseif hook == "functions" then
+        hooksecurefunc(region, "Show", function()
+            blink:Restart()
+        end)
+        hooksecurefunc(region, "Hide", function()
             blink:Stop()
         end)
     else

@@ -135,8 +135,27 @@ function WorldQuestTracker.UpdateExtraMapTextures()
 			textureInfo.Pin:Hide()
 		end
 	end
+
+	--alternative way to deal with it:
+	--[=[
+	local map = WorldQuestTrackerDataProvider:GetMap()
+	for pin in map:EnumeratePinsByTemplate("WorldQuestTrackerWorldMapPinTemplate") do
+		if (pin.MapTextureInfo.MapID ~= WorldMapFrame.mapID) then
+			pin.Texture:Hide()
+		else
+			pin.Texture:Show()
+		end
+	end
+	--]=]
 end
 
+---@param mapID number the mapID to show the texture, if the map does not match, the texture won't be shown
+---@param texturePath any
+---@param x number the x position of the texture
+---@param y number the y position of the texture
+---@param width number
+---@param height number
+---@param onClickMapID number the mapID to switch when the texture is clicked
 function WorldQuestTracker.AddExtraMapTexture(mapID, texturePath, x, y, width, height, onClickMapID)
 	local mapTextureInfo = WorldQuestTracker.ExtraMapTextures[texturePath]
 	if (not mapTextureInfo) then
@@ -184,6 +203,12 @@ function WorldQuestTracker.AddExtraMapTexture(mapID, texturePath, x, y, width, h
 
 		pin.MapTextureInfo = mapTextureInfo
 		WorldQuestTracker.ExtraMapTextures[texturePath] = mapTextureInfo
+
+		--debug
+		--print("WorldQuestTracker.AddExtraMapTexture", texturePath, x, y, width, height)
+		--print(texture, pin, mapTextureInfo)
+		--DetailsFramework:DebugVisibility(texture)
+		--DetailsFramework:DebugVisibility(pin)
 	end
 end
 
@@ -316,6 +341,10 @@ function WorldQuestTracker:OnInit()
 
 		local mapInfo = WorldQuestTracker.GetMapInfo()
 		local mapFileName = mapInfo and mapInfo.name
+
+		--> we are using where the map file name which always start with "InvasionPoint"
+		--> this makes easy to localize group between different languages on the group finder
+		--> this won't work with greater invasions which aren't scenarios
 
 		if (mapFileName and mapFileName:find ("InvasionPoint")) then
 			--the player is inside a invasion
@@ -642,6 +671,8 @@ function WorldQuestTracker:OnInit()
 
 	function WorldQuestTracker:QUEST_LOOT_RECEIVED(event, questID, item, amount, ...)
 		if (isWorldQuest(questID)) then
+		--	local title, questType, texture, factionID, tagID, tagName, worldQuestType, rarity, isElite, tradeskillLineIndex, selected, isSpellTarget, timeLeft, isCriteria, gold, goldFormated, rewardName, rewardTexture, numRewardItems, itemName, itemTexture, itemLevel, quantity, quality, isUsable, itemID, isArtifact, artifactPower, isStackable = WorldQuestTracker:GetQuestFullInfo (questID)
+		--	print ("QINFO:", goldFormated, rewardName, numRewardItems, itemName, isArtifact, artifactPower)
 		end
 	end
 
@@ -830,6 +861,11 @@ end
 		end
 	end
 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--> build up our standing frame
+
+--point of interest frame ~poiframe ~frame ~start
+--local worldFramePOIs = CreateFrame ("frame", "WorldQuestTrackerWorldMapPOI", WorldMapFrame.BorderFrame)
 local worldFramePOIs = CreateFrame ("frame", "WorldQuestTrackerWorldMapPOI", WorldMapFrame.ScrollContainer, "BackdropTemplate")
 worldFramePOIs:SetAllPoints()
 worldFramePOIs:SetFrameLevel(6701)
@@ -1203,9 +1239,15 @@ function SlashCmdList.WQTRACKER (msg, editbox)
 	end
 end
 
+--all quests are with red circle for invasion quests
+--need to fill the factions of Shadowlands
+--need to test the group finder
+
+--old and simple alerts frame, all globals has been renamed to avoid conflicts
 local g_visibleMicroButtonAlerts = {};
 local g_acknowledgedMicroButtonAlerts = {};
 
+--Micro Button alerts
 function MicroButtonAlert_SetText2(self, text)
 	self.Text:SetText(text or "");
 end
@@ -1235,12 +1277,29 @@ function MicroButtonAlert_OnHide2(self)
 	MainMenuMicroButton_UpdateAlertsEnabled(self);
 end
 
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+--[=[ --user posted on discord
+local TalkingHeadFrame = _G.TalkingHeadFrame
+if TalkingHeadFrame then
+    hooksecurefunc(_G["TalkingHeadFrame"], "PlayCurrent", function()
+        TalkingHeadFrame:Hide()
+    end)
+    hooksecurefunc(_G["TalkingHeadFrame"], "Reset", function()
+        TalkingHeadFrame:Hide()
+    end)
+end
+]=]
+
 local talkingHeadSuppressFrame = CreateFrame("frame")
 talkingHeadSuppressFrame:RegisterEvent("TALKINGHEAD_REQUESTED")
 talkingHeadSuppressFrame:SetScript("OnEvent", function (self, event, arg1)
 	if (event == "TALKINGHEAD_REQUESTED") then
+		--get where the player is
 		local _, zoneType = GetInstanceInfo()
 
+		--check if the zone type is enbaled under the options panel
 		if (zoneType == "none") then
 			if (not WorldQuestTracker.db.profile.talking_heads_openworld) then
 				return
@@ -1262,6 +1321,7 @@ talkingHeadSuppressFrame:SetScript("OnEvent", function (self, event, arg1)
 			end
 		end
 
+		--if the player already heard the talking head, close it
 		local displayInfo, cameraID, vo, duration, lineNumber, numLines, name, text, isNewTalkingHead = C_TalkingHead.GetCurrentLineInfo()
 		if (WorldQuestTracker.db.profile.talking_heads_heard[vo]) then
 			_G.TalkingHeadFrame:CloseImmediately()
@@ -1277,6 +1337,9 @@ end)
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 function WorldQuestTracker.InitiateFlyMasterTracker()
+	--get the location
+	--/dump C_Map.GetPlayerMapPosition(C_Map.GetBestMapForUnit("player"), "player")
+	--flymaster npc location
 	local flymasterX = 0.60903662443161 -- -1906.8000488281
 	local flymasterY = 0.6869769692421 -- 1210.3000488281
 	--korthia portal location
@@ -1486,3 +1549,70 @@ function WorldQuestTracker.InitiateFlyMasterTracker()
 
 	C_Timer.After(0.1, checkIfIsInOribosSecondFloor)
 end
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--> faction bounty
+
+--function WorldMapMixin:AddOverlayFrame(templateName, templateType, anchorPoint, relativeTo, relativePoint, offsetX, offsetY)
+--this return the bounty board frame, just check if templatename is "WorldMapBountyBoardTemplate"
+--[=[
+hooksecurefunc (WorldMapFrame, "AddOverlayFrame", function (...)
+	print ("Hi ya", ...)
+end)
+
+
+--coloca a quantidade de quests completas para cada fac��o em cima do icone da fac��o
+function WorldQuestTracker.SetBountyAmountCompleted (self, numCompleted, numTotal)
+	if (not self.objectiveCompletedText) then
+		self.objectiveCompletedText = self:CreateFontString (nil, "overlay", "GameFontNormal")
+		self.objectiveCompletedText:SetPoint("bottom", self, "top", 1, 0)
+		self.objectiveCompletedBackground = self:CreateTexture(nil, "background")
+		self.objectiveCompletedBackground:SetPoint("bottom", self, "top", 0, -1)
+		self.objectiveCompletedBackground:SetTexture([[Interface\AddOns\WorldQuestTracker\media\background_blackgradientT]])
+		self.objectiveCompletedBackground:SetSize(42, 12)
+	end
+	if (numCompleted) then
+		self.objectiveCompletedText:SetText (numCompleted .. "/" .. numTotal)
+		self.objectiveCompletedBackground:SetAlpha(.4)
+	else
+		self.objectiveCompletedText:SetText ("")
+		self.objectiveCompletedBackground:SetAlpha(0)
+	end
+end
+
+--quando selecionar uma fac��o, atualizar todas as quests no world map para que seja atualiza a quiantidade de quests que ha em cada mapa para esta fac�ao
+hooksecurefunc (WorldMapFrame.UIElementsFrame.BountyBoard, "SetSelectedBountyIndex", function (self)
+	if (WorldQuestTracker.IsWorldQuestHub (WorldMapFrame.mapID)) then
+		WorldQuestTracker.UpdateWorldQuestsOnWorldMap (false, false, false, true)
+	end
+end)
+
+--> do not switch the map if we are in the world map
+--world quest tracker is replacing the function "FindBestMapForSelectedBounty"
+--if you need to use this function, call directly from the mixin: WorldMapBountyBoardMixin.FindBestMapForSelectedBounty
+--or WorldQuestTrackerAddon.FindBestMapForSelectedBounty_Original()
+
+WorldQuestTracker.FindBestMapForSelectedBounty_Original = WorldMapFrame.UIElementsFrame.BountyBoard.FindBestMapForSelectedBounty
+WorldMapFrame.UIElementsFrame.BountyBoard.FindBestMapForSelectedBounty = function()end
+
+hooksecurefunc (WorldMapFrame.UIElementsFrame.BountyBoard, "OnTabClick", function (...)
+	if (WorldQuestTrackerAddon.GetCurrentZoneType() == "zone") then
+		WorldQuestTracker.FindBestMapForSelectedBounty_Original (...)
+		WorldQuestTracker.LastMapID = WorldQuestTracker.GetCurrentMapAreaID()
+		WorldQuestTracker.ScheduleZoneMapUpdate (0.5, true)
+	end
+end)
+
+hooksecurefunc (WorldMapFrame.UIElementsFrame.BountyBoard, "AnchorBountyTab", function (self, tab)
+	local bountyData = self.bounties [tab.bountyIndex]
+	if (bountyData) then
+		local numCompleted, numTotal = self:CalculateBountySubObjectives (bountyData)
+		if (numCompleted and numTotal) then
+			WorldQuestTracker.SetBountyAmountCompleted (tab, numCompleted, numTotal)
+		end
+	else
+		WorldQuestTracker.SetBountyAmountCompleted (tab, false)
+	end
+end)
+--]=]

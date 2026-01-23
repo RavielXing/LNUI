@@ -146,13 +146,14 @@ local function getOptions()
 end
 
 local function optFunc()
-	Settings.OpenToCategory("Mapster")
+	Settings.OpenToCategory(Mapster.SettingsCategory)
 end
 
 function Mapster:SetupOptions()
 	-- setup options table
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("Mapster", getOptions)
-	LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Mapster", nil, nil, "general")
+	local _frame, category = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Mapster", nil, nil, "general")
+	self.SettingsCategory = category
 
 	self:RegisterModuleOptions("Profiles", LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db), "Profiles")
 
@@ -169,7 +170,7 @@ function Mapster:SetupMapButton()
 	self.optionsButton = CreateFrame("Button", "MapsterOptionsButton", WorldMapFrame.BorderFrame.TitleContainer or WorldMapFrame, "UIPanelButtonTemplate")
 	self.optionsButton:SetWidth(95)
 	self.optionsButton:SetHeight(18)
-	self.optionsButton:SetText(LOCALE_zhCN and "地图设置" or "地圖設置")
+	self.optionsButton:SetText(LOCALE_zhCN and "地图设置" or "地圖設置")--lnui
 	self.optionsButton:ClearAllPoints()
 	self.optionsButton:SetPoint("TOPRIGHT", WorldMapFrame.BorderFrame.TitleContainer, "TOPRIGHT", -48, -1)
 

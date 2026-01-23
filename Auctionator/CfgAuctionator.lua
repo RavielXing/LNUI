@@ -7,12 +7,10 @@ U1RegisterAddon("Auctionator", {
     desc = LOCALE_zhCN and "老牌拍卖助手，功能较多。" or "老牌拍賣助手，功能較多。",
     icon = [[Interface\AddOns\Auctionator\Images\logo]],
 
-    ------- Options --------
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-            local func = CoreIOF_OTC or InterfaceOptionsFrame_OpenToCategory
-            func("Auctionator")
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("Auctionator"))
         end
     }
 });

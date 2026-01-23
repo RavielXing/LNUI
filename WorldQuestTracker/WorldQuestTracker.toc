@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120000, 110207
 ## Title:|cff19CCF9[LNui][地图]|r WorldQuestTracker
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 世界任务增强
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 世界任務增強
@@ -12,9 +12,7 @@
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-
-## Version: v11.2.7.541-Retail
-
+## Version: v12.0.0.545-Retail
 
 #@no-lib-strip@
 libs\libs.xml

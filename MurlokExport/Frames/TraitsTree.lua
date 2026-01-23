@@ -69,6 +69,10 @@ PvPTraitsButtonMixin = {}
 function PvPTraitsButtonMixin:Init(elementData)
 	self.talentId = elementData.talentId
 	self.talentInfo = C_SpecializationInfo.GetPvpTalentInfo(elementData.talentId)
+	if self.talentInfo == nil then
+		return
+	end
+
 	self.Name:SetText(self.talentInfo.name)
 	self.SpendText:SetText(core:getRankColor(elementData.rank) .. elementData.count .. "|r")
 	self.Icon:SetTexture(self.talentInfo.icon)
@@ -110,7 +114,9 @@ end
 TraitsFrameMixin = CreateFromMixins(TalentFrameBaseMixin)
 function TraitsFrameMixin:ShouldInstantiateNode(nodeId, nodeInfo)
 	if nodeInfo.subTreeID then
-		nodeInfo.subTreeActive = true
+		local heroId = UIMurlokExport.ClassListFrame.activeHeroId
+		nodeInfo.subTreeActive = heroId == nodeInfo.subTreeID
+		return nodeInfo.isVisible and self.requiredNodeIds[nodeId] and nodeInfo.subTreeActive
 	end
 	return nodeInfo.isVisible and self.requiredNodeIds[nodeId]
 end
@@ -126,8 +132,8 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 	local requiredNodeIds = {}
 	local groupIds = {}
 
-	-- warriror spec groupids to exclude
-	local excludedGroupIds = {[9033]=true, [9034]=true}
+	-- warriror, daemon-hunter (MN) spec groupids to exclude
+	local excludedGroupIds = {[9033]=true, [9034]=true, [9076]=true, [9079]=true, [12014]=true}
 
 	local function addIds(source, target)
 		for _, id in ipairs(source) do
@@ -233,6 +239,13 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 		local dX = (self.ButtonsParent:GetWidth() - math.abs(maxX - minX))/2
 		local dY = (self.ButtonsParent:GetHeight() - math.abs(maxY - minY))/2
 		for _, button in pairs(self.nodeIDToButton) do
+			-- use this to identify minX button to exclude groupIDs
+			-- local _, _, _, offsetX, offsetY = button:GetPointByName("CENTER")
+			-- if math.abs(offsetX) == minX then
+			-- 	local nodeInfo = C_Traits.GetNodeInfo(self:GetConfigID(), nodeId)
+			-- 	DevTools_Dump(nodeInfo)
+			-- end
+
 			button:AdjustPointsOffset(-minX + dX, minY - dY)
 		end
 	end

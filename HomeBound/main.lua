@@ -4,10 +4,16 @@ local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
+local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\drop"
 
--- 由 电视卫士 于 2026/01/07 为 HomeBound 1.22 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+local TWITCH_DROP_ITEM_ID = 263301
+local TWITCH_DROP_DECOR_ID = 15151
+local TWITCH_DROP_END_TIME = 1771351200 
+local TWITCH_DROP_URL = "https://worldofwarcraft.blizzard.com/en-gb/news/24244883/twitch-drop-now-live-get-the-cuddly-green-grrgle-housing-decor-item"
+
+-- 由 电视卫士 于 2026/01/21 为 HomeBound 1.24c 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
--- 感谢NGA男爵凯恩、水蓝群群友（尤其是皮皮大佬）的信息支持和测试协助
+-- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 
 hb_settings = hb_settings or {
 	scale = 1.0,
@@ -22,7 +28,9 @@ hb_settings = hb_settings or {
 	favorites = {},
 	showMinimapButton = true,
 	tabFilters = {},
-	showVendorCheckmarks = true
+	showVendorCheckmarks = true,
+	showMerchantCheckmarks = false,
+	hideTwitchDrop = true --国服无此活动，改为默认隐藏
 }
 dbHB = {minimap = {hide = false}}
 
@@ -42,6 +50,10 @@ local hb_options_category = nil
 local currentSearchQuery = ""
 local currentPopupNpcID = nil
 local currentPopupNpcName = nil
+
+local MAX_ITEMS_PER_PAGE = 36
+local currentVendorPage = 1
+local vendorFilteredItems = {}
 
 local function ApplyBackdrop(f, r, g, b, a)
 	f:SetBackdrop({
@@ -315,6 +327,47 @@ vendorPopupHiddenText:SetPoint("TOP", vendorPopupTitle, "BOTTOM", 0, -2)
 vendorPopupHiddenText:Hide()
 vendorPopup.hiddenText = vendorPopupHiddenText
 
+local vendorPrevBtn = CreateFrame("Button", nil, vendorPopup)
+vendorPrevBtn:SetSize(32, 32)
+vendorPrevBtn:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up")
+vendorPrevBtn:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Down")
+vendorPrevBtn:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Disabled")
+vendorPrevBtn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+vendorPrevBtn:SetPoint("BOTTOMLEFT", 10, 8)
+vendorPrevBtn:Hide()
+
+local vendorNextBtn = CreateFrame("Button", nil, vendorPopup)
+vendorNextBtn:SetSize(32, 32)
+vendorNextBtn:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
+vendorNextBtn:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Down")
+vendorNextBtn:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Disabled")
+vendorNextBtn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+vendorNextBtn:SetPoint("BOTTOMRIGHT", -10, 8)
+vendorNextBtn:Hide()
+
+local vendorPageText = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+vendorPageText:SetFont(STANDARD_TEXT_FONT, 12)
+vendorPageText:SetTextColor(0.9, 0.9, 0.9, 1)
+vendorPageText:SetPoint("CENTER", vendorPopup, "BOTTOM", 0, 24)
+vendorPageText:Hide()
+
+local UpdateVendorPopup
+
+vendorPrevBtn:SetScript("OnClick", function()
+	if currentVendorPage > 1 then
+		currentVendorPage = currentVendorPage - 1
+		UpdateVendorPopup()
+	end
+end)
+
+vendorNextBtn:SetScript("OnClick", function()
+	local totalPages = math.ceil(#vendorFilteredItems / MAX_ITEMS_PER_PAGE)
+	if currentVendorPage < totalPages then
+		currentVendorPage = currentVendorPage + 1
+		UpdateVendorPopup()
+	end
+end)
+
 local titleSeparator = vendorPopup:CreateTexture(nil, "ARTWORK")
 titleSeparator:SetHeight(2); titleSeparator:SetColorTexture(0.4, 0.4, 0.4, 0.8)
 titleSeparator:SetPoint("TOPLEFT", 10, -36); titleSeparator:SetPoint("TOPRIGHT", -10, -36)
@@ -486,6 +539,51 @@ local function LayoutPopupItems(items, typeStr, startIndex, startX, startY, vert
 	return i, totalHeight
 end
 
+UpdateVendorPopup = function()
+	for _, frame in pairs(popupIconCache) do frame:Hide() end
+	
+	local itemsToShow = {}
+	local totalItems = #vendorFilteredItems
+	local totalPages = math.ceil(totalItems / MAX_ITEMS_PER_PAGE)
+	
+	if totalPages > 1 then
+		local startIndex = (currentVendorPage - 1) * MAX_ITEMS_PER_PAGE + 1
+		local endIndex = math.min(startIndex + MAX_ITEMS_PER_PAGE - 1, totalItems)
+		for i = startIndex, endIndex do
+			table.insert(itemsToShow, vendorFilteredItems[i])
+		end
+		
+		vendorPrevBtn:Show()
+		vendorNextBtn:Show()
+		vendorPageText:Show()
+		vendorPageText:SetText(string.format("%d/%d页", currentVendorPage, totalPages))
+		
+		if currentVendorPage <= 1 then vendorPrevBtn:Disable() else vendorPrevBtn:Enable() end
+		if currentVendorPage >= totalPages then vendorNextBtn:Disable() else vendorNextBtn:Enable() end
+	else
+		itemsToShow = vendorFilteredItems
+		vendorPrevBtn:Hide()
+		vendorNextBtn:Hide()
+		vendorPageText:Hide()
+	end
+	
+	local topOffset = -48
+	if vendorPopup.hiddenText:IsShown() then
+		topOffset = -62
+	end
+
+	local tileSize, margin = 50, 12
+	local columns = 6
+	local _, height = LayoutPopupItems(itemsToShow, "vendor", 0, 25, topOffset, tileSize + margin)
+	local totalWidth = (25 * 2) + (columns * (tileSize + margin)) - margin
+	
+	if totalPages > 1 then
+		height = math.abs(topOffset) + (6 * (tileSize + margin)) + 40
+	end
+	
+	vendorPopup:SetSize(totalWidth, height + 4)
+end
+
 local function ShowVendorPopup(npcID, vendorName)
 	if not npcID or not db.vendorItems or not db.vendorItems[npcID] then return end
 	
@@ -494,13 +592,12 @@ local function ShowVendorPopup(npcID, vendorName)
 
 	local allItems = db.vendorItems[npcID]
 	
-	local addedItems = {}
-	local totalCount = #allItems
+	vendorFilteredItems = {}
 	local hiddenCount = 0
 	
 	for _, itemID in ipairs(allItems) do
 		if ItemPassesRequirements(itemID) then
-			table.insert(addedItems, itemID)
+			table.insert(vendorFilteredItems, itemID)
 		else
 			hiddenCount = hiddenCount + 1
 		end
@@ -512,26 +609,21 @@ local function ShowVendorPopup(npcID, vendorName)
 	vendorCheckmarkToggle:SetChecked(hb_settings.showVendorCheckmarks)
 	
 	recipeTitle:Hide()
-	for _, frame in pairs(popupIconCache) do frame:Hide() end
 	
-	local topOffset = -48
 	if hiddenCount > 0 then
 		vendorPopup.hiddenText:SetText("（" .. hiddenCount .. "个物品被隐藏）")
 		vendorPopup.hiddenText:Show()
 		titleSeparator:SetPoint("TOPLEFT", 10, -50)
 		titleSeparator:SetPoint("TOPRIGHT", -10, -50)
-		topOffset = -62
 	else
 		vendorPopup.hiddenText:Hide()
 		titleSeparator:SetPoint("TOPLEFT", 10, -36)
 		titleSeparator:SetPoint("TOPRIGHT", -10, -36)
 	end
 	
-	local tileSize, margin = 50, 12
-	local columns = 6
-	local _, height = LayoutPopupItems(addedItems, "vendor", 0, 25, topOffset, tileSize + margin)
-	local totalWidth = (25 * 2) + (columns * (tileSize + margin)) - margin
-	vendorPopup:SetSize(totalWidth, height + 4)
+	currentVendorPage = 1
+	UpdateVendorPopup()
+	
 	vendorPopup:Show()
 end
 
@@ -541,8 +633,12 @@ local function ShowReagentsPopup(itemData)
 	vendorPopupTitle:SetText("需要材料：")
 	
 	vendorCheckmarkToggle:Hide()
-	
 	vendorPopup.hiddenText:Hide()
+	
+	vendorPrevBtn:Hide()
+	vendorNextBtn:Hide()
+	vendorPageText:Hide()
+	
 	titleSeparator:SetPoint("TOPLEFT", 10, -36)
 	titleSeparator:SetPoint("TOPRIGHT", -10, -36)
 	
@@ -689,6 +785,71 @@ supportIcon:SetScript("OnClick", function() supportFrame:Show() end)
 
 local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", -2, -2); closeBtn:SetSize(28, 28)
+
+local twitchDropFrame = CreateFrame("Button", "HB_TwitchDropFrame", frame)
+twitchDropFrame:SetSize(140, 46)
+twitchDropFrame:SetPoint("TOPRIGHT", -39, -7)
+twitchDropFrame:Hide()
+
+local twitchDropBg = twitchDropFrame:CreateTexture(nil, "BACKGROUND")
+twitchDropBg:SetAllPoints()
+twitchDropBg:SetTexture(DROP_REMINDER_TEXTURE)
+
+local twitchDropTitle = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+twitchDropTitle:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
+twitchDropTitle:SetPoint("TOP", 19, -8)
+twitchDropTitle:SetText("Twitch掉宝")
+twitchDropTitle:SetTextColor(1, 0.82, 0)
+
+local twitchDropTimer = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+twitchDropTimer:SetFont(STANDARD_TEXT_FONT, 12, "OUTLINE")
+twitchDropTimer:SetPoint("TOPLEFT", twitchDropTitle, "BOTTOMLEFT", 0, -1)
+twitchDropTimer:SetTextColor(0.9, 0.9, 0.9)
+
+local function UpdateTwitchDrop()
+	if hb_settings.hideTwitchDrop then
+		twitchDropFrame:Hide()
+		return
+	end
+
+	local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(1, TWITCH_DROP_DECOR_ID, true)
+	if info and (info.quantity > 0 or info.remainingRedeemable > 0) then
+		twitchDropFrame:Hide()
+		return
+	end
+
+	local currentTime = GetServerTime()
+	local timeLeft = TWITCH_DROP_END_TIME - currentTime
+	
+	if timeLeft <= 0 then
+		twitchDropFrame:Hide()
+	else
+		local daysLeft = math.ceil(timeLeft / 86400)
+		if daysLeft == 1 then
+			twitchDropTimer:SetText("仅剩1天")
+		else
+			twitchDropTimer:SetText("还有" .. daysLeft .. "天")
+		end
+		twitchDropFrame:Show()
+	end
+end
+
+twitchDropFrame:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+	GameTooltip:SetItemByID(TWITCH_DROP_ITEM_ID)
+	GameTooltip:Show()
+end)
+twitchDropFrame:SetScript("OnLeave", function(self) GameTooltip:Hide() end)
+twitchDropFrame:SetScript("OnClick", function(self)
+	if IsControlKeyDown() then
+		DressUpItemLink("item:" .. TWITCH_DROP_ITEM_ID)
+	else
+		wowheadPopupEditBox:SetText(TWITCH_DROP_URL)
+		wowheadPopup:Show()
+		wowheadPopupEditBox:SetFocus()
+		wowheadPopupEditBox:HighlightText()
+	end
+end)
 
 local tabs = {}
 local currentTabX = 0
@@ -1062,15 +1223,29 @@ local function CreateDropLine(parent, dropItem, y)
 	local itemName, isLoading = GetCachedItemName(dropItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local leftText = itemName
-	if not isLoading and dropItem.sources and #dropItem.sources >= 2 then leftText = leftText .. "（" .. #dropItem.sources .. "个来源）" end
+	
 	local rightTextString = "未知来源"
 	local mapName = "未知区域"
-	if dropItem.sources and #dropItem.sources > 0 then
+	
+	if dropItem.encounter then
+		local name = EJ_GetEncounterInfo(dropItem.encounter)
+		local encounterName = name or "未知副本"
+		
+		if dropItem.mapID then
+			local mapInfo = C_Map.GetMapInfo(dropItem.mapID)
+			if mapInfo and mapInfo.name then mapName = mapInfo.name end
+		end
+		rightTextString = encounterName .. " - " .. mapName
+	elseif dropItem.other then
+		rightTextString = dropItem.other
+	elseif dropItem.sources and #dropItem.sources > 0 then
+		if not isLoading and #dropItem.sources >= 2 then leftText = leftText .. "（" .. #dropItem.sources .. "个来源）" end
 		local firstSource = dropItem.sources[1]
 		local mapInfo = C_Map.GetMapInfo(firstSource.mapID)
 		if mapInfo and mapInfo.name then mapName = mapInfo.name end
 		rightTextString = (#dropItem.sources == 1) and (firstSource.title .. " - " .. mapName) or ("多处掉落：" .. mapName)
 	end
+	
 	local isFav = IsFavorited(dropItem)
 	ConfigureLineBase(line, leftText, rightTextString, isComplete, nil, isFav, dropItem)
 	StandardizeLineScripts(line, function(self)
@@ -1078,10 +1253,28 @@ local function CreateDropLine(parent, dropItem, y)
 		local item = Item:CreateFromItemID(dropItem.id)
 		item:ContinueOnItemLoad(function()
 			if not self:IsMouseOver() and not self.starButton:IsMouseOver() then return end
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(dropItem.id); GameTooltip:AddLine("\n掉落自：", 1, 0.82, 0)
-			if dropItem.sources then for _, src in ipairs(dropItem.sources) do GameTooltip:AddLine(src.title, 1, 1, 1) end end
-			GameTooltip:AddLine("\n|cff00ff00<左键点击>|r查看装饰预览", 1, 1, 1)
-			GameTooltip:AddLine("|cff00ff00<右键点击>|r创建地图标记", 1, 1, 1)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(dropItem.id); 
+			
+			if dropItem.encounter then
+				GameTooltip:AddLine("\n掉落自：", 1, 0.82, 0)
+				local name = EJ_GetEncounterInfo(dropItem.encounter)
+				GameTooltip:AddLine(name or "未知副本", 1, 1, 1)
+			elseif dropItem.other then
+				GameTooltip:AddLine("\n来源：", 1, 0.82, 0)
+				GameTooltip:AddLine(dropItem.other, 1, 1, 1)
+			elseif dropItem.sources then 
+				GameTooltip:AddLine("\n掉落自：", 1, 0.82, 0)
+				for _, src in ipairs(dropItem.sources) do GameTooltip:AddLine(src.title, 1, 1, 1) end 
+			end
+			
+			GameTooltip:AddLine("\n|cff00ff00<左键点击>|r预览装饰", 1, 1, 1)
+			
+			if dropItem.encounter or (dropItem.other and dropItem.mapID) then
+				GameTooltip:AddLine("|cff00ff00<右键点击>|r打开地图", 1, 1, 1)
+			elseif dropItem.sources then
+				GameTooltip:AddLine("|cff00ff00<右键点击>|r创建地图标记", 1, 1, 1)
+			end
+			
 			GameTooltip:Show()
 			local decorData = db.decorItem[dropItem.id]
 			if decorData and not decorData.thumbnailID then
@@ -1100,7 +1293,12 @@ local function CreateDropLine(parent, dropItem, y)
 		elseif button == "LeftButton" then DressUpItemLink("item:" .. dropItem.id)
 		elseif button == "RightButton" then
 			if InCombatLockdown() then return end
-			if dropItem.sources and #dropItem.sources > 0 then
+			
+			if dropItem.encounter then
+				if dropItem.mapID then C_Map.OpenWorldMap(dropItem.mapID) end
+			elseif dropItem.other then
+				if dropItem.mapID then C_Map.OpenWorldMap(dropItem.mapID) end
+			elseif dropItem.sources and #dropItem.sources > 0 then
 				local firstSource = dropItem.sources[1]
 				if TomTom and hb_settings.useTomTom then
 					for _, src in ipairs(dropItem.sources) do if src.mapID and src.x and src.y then TomTom:AddWaypoint(src.mapID, src.x / 100, src.y / 100, { title = src.title }) end end
@@ -1183,7 +1381,7 @@ local function CreateRewardLine(parent, reward, y)
 		local nextButton = CreateFrame("Button", nil, line)
 		nextButton:SetPoint("RIGHT", line.rightText, "LEFT", -8, 0); nextButton:SetSize(48, 22)
 		local nextButtonText = nextButton:CreateFontString(nil, "ARTWORK", "GameFontNormal"); nextButtonText:SetAllPoints(); nextButtonText:SetFont(STANDARD_TEXT_FONT, 12)
-		nextButtonText:SetText("（下一步）"); nextButton:SetPropagateMouseMotion(true)
+		nextButtonText:SetText("(切换)"); nextButton:SetPropagateMouseMotion(true)
 		nextButton.text = nextButtonText
 		nextButton:SetScript("OnClick", function() CycleReward(1) end)
 		line.nextButton = nextButton
@@ -1376,6 +1574,15 @@ local function UpdateKeyBinding()
 	end
 end
 
+local function HideMerchantCheckmarks()
+	for i = 1, MERCHANT_ITEMS_PER_PAGE do
+		local button = _G["MerchantItem"..i.."ItemButton"]
+		if button and button.hbCheckmark then
+			button.hbCheckmark:Hide()
+		end
+	end
+end
+
 local function CreateOptionsPanel()
 	local configFrame = CreateFrame("Frame", "HB_ConfigFrame", UIParent)
 	configFrame.name = "Home Bound"
@@ -1396,14 +1603,34 @@ local function CreateOptionsPanel()
 			 if hb_settings.showMinimapButton then LibDBIcon:Show("HomeBound") else LibDBIcon:Hide("HomeBound") end
 		end
 	end)
+	local merchantCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+	merchantCheck:SetPoint("TOPLEFT", mmCheck, "BOTTOMLEFT", 0, -10)
+	merchantCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); merchantCheck.Text:SetTextColor(1, 0.82, 0); merchantCheck.Text:SetText(" 在商人框架中包含醒目标记")
+	merchantCheck:SetChecked(hb_settings.showMerchantCheckmarks)
+	merchantCheck:SetScript("OnClick", function(self)
+		local checked = self:GetChecked()
+		hb_settings.showMerchantCheckmarks = checked
+		if not checked then HideMerchantCheckmarks()
+		else MerchantFrame_Update() end
+	end)
 	local tomCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
-	tomCheck:SetPoint("TOPLEFT", mmCheck, "BOTTOMLEFT", 0, -10)
+	tomCheck:SetPoint("TOPLEFT", merchantCheck, "BOTTOMLEFT", 0, -10)
 	tomCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); tomCheck.Text:SetTextColor(1, 0.82, 0); tomCheck.Text:SetText(" 使用TomTom导航")
 	tomCheck:SetChecked(hb_settings.useTomTom)
 	tomCheck:SetScript("OnClick", function(self) hb_settings.useTomTom = self:GetChecked() end)
 	if not TomTom then tomCheck:Disable(); tomCheck.Text:SetText(" 使用TomTom导航（未安装）") end
+
+	local twitchCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+	twitchCheck:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -10)
+	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText(" 隐藏Twitch掉宝提醒")
+	twitchCheck:SetChecked(hb_settings.hideTwitchDrop)
+	twitchCheck:SetScript("OnClick", function(self) 
+		hb_settings.hideTwitchDrop = self:GetChecked() 
+		UpdateTwitchDrop()
+	end)
+
 	local scaleLabel = configFrame:CreateFontString(nil, "ARTWORK")
-	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText("UI缩放")
+	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText("UI缩放")
 	local scaleSlider = CreateFrame("Slider", nil, configFrame, "MinimalSliderWithSteppersTemplate")
 	scaleSlider:SetWidth(200)
 	scaleSlider:SetHeight(20)
@@ -1470,6 +1697,52 @@ local function CreateOptionsPanel()
 	hb_options_category = category
 end
 
+local function HookMerchantFrame()
+	hooksecurefunc("MerchantFrame_Update", function()
+		if not hb_settings.showMerchantCheckmarks then return end
+
+		local guid = UnitGUID("npc")
+		if not guid then return end
+		local npcID = select(6, strsplit("-", guid))
+		npcID = tonumber(npcID)
+
+		if not npcID or not db.vendorItems[npcID] then
+			HideMerchantCheckmarks()
+			return
+		end
+
+		local numMerchantItems = GetMerchantNumItems()
+		
+		for i = 1, MERCHANT_ITEMS_PER_PAGE do
+			local index = (((MerchantFrame.page - 1) * MERCHANT_ITEMS_PER_PAGE) + i)
+			local button = _G["MerchantItem"..i.."ItemButton"]
+			
+			if button and button:IsShown() then
+				if not button.hbCheckmark then
+					local check = button:CreateTexture(nil, "OVERLAY", nil, 7)
+					check:SetSize(18, 18)
+					check:SetPoint("BOTTOM", 0, -8)
+					check:SetTexture(COLLECTED_ICON_TEXTURE)
+					button.hbCheckmark = check
+				end
+				
+				local checked = false
+				if index <= numMerchantItems then
+					local itemLink = GetMerchantItemLink(index)
+					if itemLink then
+						local itemID = GetItemInfoInstant(itemLink)
+						if itemID and IsItemCollected(itemID) then
+							checked = true
+						end
+					end
+				end
+				
+				button.hbCheckmark:SetShown(checked)
+			end
+		end
+	end)
+end
+
 local init = CreateFrame("Frame")
 init:RegisterEvent("ADDON_LOADED")
 init:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1485,6 +1758,8 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		hb_settings.favorites = hb_settings.favorites or {}
 		
 		if hb_settings.showVendorCheckmarks == nil then hb_settings.showVendorCheckmarks = true end
+		if hb_settings.showMerchantCheckmarks == nil then hb_settings.showMerchantCheckmarks = false end
+		if hb_settings.hideTwitchDrop == nil then hb_settings.hideTwitchDrop = false end
 		
 		db.decorIdToItemId = {}
 		if db.decorItem then
@@ -1533,6 +1808,8 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		CreateOptionsPanel()
 		UpdateEscBehavior()
 		UpdateKeyBinding()
+		HookMerchantFrame()
+		UpdateTwitchDrop()
 		if not hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound") end
 		wowheadPopup:ClearAllPoints()
 		wowheadPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
@@ -1551,6 +1828,9 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 			end
 			collectionCache[itemID] = nil
 			BuildUI()
+		end
+		if decorID == TWITCH_DROP_DECOR_ID then
+			UpdateTwitchDrop()
 		end
 	end
 end)

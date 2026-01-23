@@ -1,25 +1,54 @@
+--[[-------------------------------------------------------------------------
+-- Simple Interrupt Announce
+--
+-- Copyright 2011-2024 BeathsCurse (Bowmore - Silvermoon EU)
+--
+-- Licensed under the Apache License, Version 2.0 (the "License");
+-- you may not use this file except in compliance with the License.
+-- You may obtain a copy of the License at
+--
+-- http://www.apache.org/licenses/LICENSE-2.0
+--
+-- Unless required by applicable law or agreed to in writing, software
+-- distributed under the License is distributed on an "AS IS" BASIS,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the License for the specific language governing permissions and
+-- limitations under the License.
+-------------------------------------------------------------------------]]--
+
 local addonName, addon = ...
 addon.version = C_AddOns.GetAddOnMetadata(addonName, 'Version')
 
+-- Expose our addon table through a global variable
 _G[addonName] = addon
 
+-- Configuration table with default values
+-- Note: Valid values for own and other are: off, self, say, party, raid,
+-- and instance (which work depends on status).
 addon.cfg = {
 	cfgversion = 1,
 	isEnabled = true,
 	soundOwn = '',
 	soundOther = '',
+	-- When solo, how to announce your own interrupts and those of others
 	solo = { own = 'self', other = 'off' },
+	-- When in an instance group
 	instance = { own = 'self', other = 'self' },
+	-- When in a party
 	party = { own = 'self', other = 'self' },
+	-- When in a raid
 	raid = { own = 'say', other = 'self' },
 }
 
+-- Create frame for handling events
 addon.frame = CreateFrame('Frame', addonName .. 'Frame')
 addon.frame:Hide()
 
+-- Local shorthands for accessing the configuration and frame
 local cfg = addon.cfg
 local frame = addon.frame
 
+-- Function to enable addon
 function addon:Enable()
 	if not self.cfg.isEnabled then
 		self.cfg.isEnabled = true
@@ -27,6 +56,7 @@ function addon:Enable()
 	end
 end
 
+-- Function to disable addon
 function addon:Disable()
 	if self.cfg.isEnabled then
 		self.cfg.isEnabled = false
@@ -34,6 +64,7 @@ function addon:Disable()
 	end
 end
 
+-- Table for looking up raid icon id from destFlags
 local raidIconLookup = {
 	[COMBATLOG_OBJECT_RAIDTARGET1]=1,
 	[COMBATLOG_OBJECT_RAIDTARGET2]=2,
@@ -45,6 +76,7 @@ local raidIconLookup = {
 	[COMBATLOG_OBJECT_RAIDTARGET8]=8,
 }
 
+-- Strings used to insert a raid icon in message to self
 local raidIconMsgStrings = {
 	'|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1.blp:0|t',
 	'|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_2.blp:0|t',
@@ -56,11 +88,13 @@ local raidIconMsgStrings = {
 	'|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_8.blp:0|t',
 }
 
+-- Strings used to insert a raid icon in chat message
 local raidIconChatStrings = {
 	'{rt1}', '{rt2}', '{rt3}', '{rt4}',
 	'{rt5}', '{rt6}', '{rt7}', '{rt8}',
 }
 
+-- Table for looking up compact modes
 local compactModeLookup = {
 	o='off',
 	m='self',
@@ -70,8 +104,10 @@ local compactModeLookup = {
 	i='instance',
 }
 
+-- Variables used to prevent flooding on AoE interrupts
 local lastTime, lastSpellID
 
+-- Local names for globals used in CLEU handler
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local GetSpellLink = C_Spell.GetSpellLink
 local IsInGroup = IsInGroup
@@ -81,29 +117,40 @@ local UnitClass = UnitClass
 local UnitCreatureFamily = UnitCreatureFamily
 local UnitName = UnitName
 
+-- Update configuration table
+-- Note: Assumes all keys are simple and values are tables or simple.
+-- Will overwrite a non-table with a table, but not the other way around.
 local function UpdateCfg(dst, src)
 	for k, v in pairs(src) do
 		if type(v) == 'table' then
 			if type(dst[k]) == 'table' then
+				-- Update a table with a table
 				UpdateCfg(dst[k], v)
 			else
+				-- Overwrite a value with a table
 				dst[k] = UpdateCfg({}, v)
 			end
 		elseif type(dst[k]) ~= 'table' then
+			-- Update a value with a value
 			dst[k] = v
 		end
 	end
 	return dst
 end
 
+-- Split a string into whitespace delimited parts and return them as a list
+-- Note: Simple and slow, but we only use it to parse the slash commands.
 local function SplitString(s)
 	local t = {}
+	-- Loop over matches of non-whitespace sequences in s, adding them to t
 	for w in s:gmatch('%S+') do
 		t[#t + 1] = w
 	end
 	return unpack(t)
 end
 
+-- Create possessive form by appending 's to the string, unless it ends
+-- with s, x, or z, in which case only ' is added.
 local function StringOwns(s)
 	if s:sub(-1):find('[sxzSXZ]') then
 		return s .. '\''
@@ -112,6 +159,10 @@ local function StringOwns(s)
 	end
 end
 
+-- Get name of player
+-- Note: We cannot read the name into a local variable on load since
+-- UnitName may return UNKNOWNOBJECT until the player has fully loaded.
+-- We could potentially use the GUID instead.
 local GetPlayerName
 do
 	local playerName
@@ -127,6 +178,7 @@ do
 	end
 end
 
+-- Get spell link for a spellID
 local GetSpellLinkCached
 do
 	local spellLinkCache = {}
@@ -141,6 +193,7 @@ do
 	end
 end
 
+-- Get string for raid icon based on chat mode
 local function GetRaidIconString(raidIcon, mode)
 	local s = ''
 
@@ -155,6 +208,7 @@ local function GetRaidIconString(raidIcon, mode)
 	return s
 end
 
+-- Event dispatcher
 frame:SetScript('OnEvent', function(self, event, ...)
 	local a = self[event]
 	if a then
@@ -162,45 +216,69 @@ frame:SetScript('OnEvent', function(self, event, ...)
 	end
 end)
 
+-- Perform actions once all saved variables are loaded
 function frame:ADDON_LOADED(name)
 	if name ~= addonName then return end
 
+	-- We do not have to be called for any further addons
 	self:UnregisterEvent('ADDON_LOADED')
 
+	-- Update current configuration table with saved
 	if not SIACFG then SIACFG = {} end
 	UpdateCfg(cfg, SIACFG)
 
+	-- Register combat log event handling if announcing is on
 	if cfg.isEnabled then
 		self:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 	end
 end
 
+-- Perform actions as player is about to enter world
 function frame:PLAYER_LOGIN()
+	-- Add slash command
 	SLASH_SIA1 = '/sia'
 	SlashCmdList['SIA'] = function(msg)
 		self:OnSlashCmd(SplitString((msg or ''):lower()))
 	end
 end
 
+-- Perform actions as player is about to leave world
 function frame:PLAYER_LOGOUT()
+	-- Update saved configuration table with current
 	UpdateCfg(SIACFG, cfg)
 end
 
+-- The actual combat log event handler
+-- Note: Naming the args was faster than select, and Lua adjusts the number
+-- of arguments automatically.
 function frame:COMBAT_LOG_EVENT_UNFILTERED()
 	local timeStamp, subEvent, _, _, sourceName, sourceFlags, _, _, destName, _, destRaidFlags, spellID, _, _, extraSpellID = CombatLogGetCurrentEventInfo()
 
+	-- Check if event was a spell interrupt
 	if subEvent ~= 'SPELL_INTERRUPT' then return end
 
+	-- Check if time and ID was same as last
+	-- Note: This is to prevent flooding announcements on AoE interrupts.
 	if timeStamp == lastTime and spellID == lastSpellID then return end
 
+	-- Update last time and ID
 	lastTime, lastSpellID = timeStamp, spellID
 
+	-- Figure out grouping status
+	-- Note: Passing LE_PARTY_CATEGORY_INSTANCE to IsInGroup() and IsInRaid()
+	-- appears to check if we are in a group assembled through the instance
+	-- finder (LFG/LFR/BG/etc.), where the chat channel is now INSTANCE_CHAT.
+	-- Passing LE_PARTY_CATEGORY_HOME checks if we are in a normal group. If
+	-- you join the instance finder as a group, you will be in both the
+	-- original group/raid and the instance group. Passing nothing checks for
+	-- either.
 	local inInstanceGroup = IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 	local inGroup, inRaid = IsInGroup(), IsInRaid()
 	local inInstance = IsInInstance()
 
 	local config
 
+	-- Select config based on grouping status
 	if inInstanceGroup then
 		config = inInstance and cfg.instance or cfg.solo
 	elseif inRaid then
@@ -211,62 +289,81 @@ function frame:COMBAT_LOG_EVENT_UNFILTERED()
 		config = cfg.solo
 	end
 
+	-- Get id of raid icon on target, or nil if none
 	local raidIcon = raidIconLookup[bit.band(destRaidFlags, COMBATLOG_OBJECT_RAIDTARGET_MASK)]
 
+	-- Check if source was the player, player's pet, or other
 	if sourceName == GetPlayerName() then
 		local mode = config.own
 
+		-- If mode is off for this config, return
 		if mode == 'off' then return end
 
+		-- Outside instances, change say to self
 		if not inInstance and mode == 'say' then mode = 'self' end
 
+		-- Announce interrupt
 		self:AnnounceInterrupt(mode, string.format('已打断 %s%s %s', GetRaidIconString(raidIcon, mode), StringOwns(destName or '?'), GetSpellLinkCached(extraSpellID)), cfg.soundOwn)
 	elseif bit.band(sourceFlags, COMBATLOG_OBJECT_AFFILIATION_MINE) ~= 0 then
 		local mode = config.own
 
+		-- If mode is off for this config, return
 		if mode == 'off' then return end
 
+		-- Outside instances, change say to self
 		if not inInstance and mode == 'say' then mode = 'self' end
 
+		-- Announce interrupt
 		self:AnnounceInterrupt(mode, string.format('My %s 已打断 %s%s %s', sourceName or '?', GetRaidIconString(raidIcon, mode), StringOwns(destName or '?'), GetSpellLinkCached(extraSpellID)), cfg.soundOwn)
 	else
 		local mode = config.other
 
+		-- If mode is off for this config, return
 		if mode == 'off' then return end
 
+		-- Outside instances, change say to self
 		if not inInstance and mode == 'say' then mode = 'self' end
 
+		-- Announce if source was a player/pet in our party/raid
 		if (inRaid and bit.band(sourceFlags, COMBATLOG_OBJECT_AFFILIATION_RAID) ~= 0) or (inGroup and bit.band(sourceFlags, COMBATLOG_OBJECT_AFFILIATION_PARTY) ~= 0) then
 			local name = sourceName or '?'
 
+			-- Apply class color to name if announcing to self and source was a player
 			if mode == 'self' and bit.band(sourceFlags, COMBATLOG_OBJECT_TYPE_PLAYER) ~= 0 then
 				local _, classFileName = UnitClass(name)
 				name = '|c' .. RAID_CLASS_COLORS[classFileName or 'PRIEST'].colorStr .. name .. '|r'
 			end
 
-			self:AnnounceInterrupt(mode, string.format('%s 已打断 %s%s %s', name, GetRaidIconString(raidIcon, mode), StringOwns(destName or '?'), GetSpellLinkCached(extraSpellID)), cfg.soundOther)  --lnui
+			self:AnnounceInterrupt(mode, string.format('%s 已打断 %s%s %s', name, GetRaidIconString(raidIcon, mode), StringOwns(destName or '?'), GetSpellLinkCached(extraSpellID)), cfg.soundOther)
 		end
 	end
 end
 
+-- Register the events we handle
 frame:RegisterEvent('ADDON_LOADED')
 frame:RegisterEvent('PLAYER_LOGIN')
 frame:RegisterEvent('PLAYER_LOGOUT')
 
+-- Print with SIA prefix
 function frame:Print(...)
-	return print(LOCALE_zhCN and '|cFFFFFF00提醒|r:' or '|cFFFFFF00提醒|r:', ...)  --lnui
+	return print('|cFFF0F050SIA提醒|r:', ...)
 end
 
+-- Formatted print with SIA prefix
 function frame:Printf(s, ...)
-	return print(LOCALE_zhCN and '|cFFFFFF00提醒|r:' or '|cFFFFFF00提醒|r:', string.format(s, ...))  --lnui
+	return print('|cFFF0F050SIA提醒|r:', string.format(s, ...))
 end
 
+-- Announce message to self or channel based on mode
+-- Note: mode has to be self, say, party, raid, or instance
 function frame:AnnounceInterrupt(mode, msg, sound)
 	if mode == 'self' then
 		self:Print(msg)
 	else
+		-- If we are announcing to instance, change mode to INSTANCE_CHAT.
 		if (mode == 'instance') then mode = 'INSTANCE_CHAT' end
 
+		-- Here mode is say, party, raid, or INSTANCE_CHAT
 		SendChatMessage(msg, mode:upper())
 	end
 	if sound ~= '' then
@@ -274,11 +371,14 @@ function frame:AnnounceInterrupt(mode, msg, sound)
 	end
 end
 
+-- Print a line with own and other modes in config
 function frame:PrintMode(mode, config)
 	self:Printf('|cFF20E020%s|r modes: own -> |cFF20E020%s|r, other -> |cFF20E020%s|r', mode, config.own, config.other)
 end
 
+-- Update config with the modes from own and other
 function frame:ParseCmdModes(cmd, config, own, other)
+	-- Update own mode
 	if own then
 		if own == 'off' then
 			config.own = 'off'
@@ -298,6 +398,7 @@ function frame:ParseCmdModes(cmd, config, own, other)
 		end
 	end
 
+	-- Update other mode
 	if other then
 		if other == 'off' then
 			config.other = 'off'
@@ -318,6 +419,7 @@ function frame:ParseCmdModes(cmd, config, own, other)
 	end
 end
 
+-- Update config with modes in compact form
 function frame:ParseCompactCmdModes(cmd)
 	if cmd:len() ~= 9 then
 		self:Print('compact mode must contain 8 characters')
@@ -329,11 +431,14 @@ function frame:ParseCompactCmdModes(cmd)
 	self:ParseCmdModes('raid', cfg.raid, compactModeLookup[cmd:sub(8, 8)], compactModeLookup[cmd:sub(9, 9)])
 end
 
+-- Slash command handler
 function frame:OnSlashCmd(cmd, ...)
 	if cmd == 'on' then
+		-- Register combat log event handling to start announcing
 		self:Print('Announce turned |cFF20E020on|r')
 		addon:Enable()
 	elseif cmd == 'off' then
+		-- Unregister combat log event handling to stop announcing
 		self:Print('Announce turned |cFFE02020off|r')
 		addon:Disable()
 	elseif cmd == 'solo' then
@@ -351,6 +456,7 @@ function frame:OnSlashCmd(cmd, ...)
 	elseif cmd and cmd:sub(1, 1) == '!' then
 		self:ParseCompactCmdModes(cmd)
 	elseif cmd == 'info' then
+		-- Show a little profiling info
 		UpdateAddOnMemoryUsage()
 		local usedKB = GetAddOnMemoryUsage(addonName)
 		self:Printf('Mem usage %.2f KB', usedKB)
@@ -362,6 +468,7 @@ function frame:OnSlashCmd(cmd, ...)
 			self:Printf('Frame CPU usage %.2f in %d calls (%.4f per call)', frameTime, frameCount, frameTime / frameCount)
 		end
 	elseif cmd == 'help' then
+		-- Show an explanation of status and modes
 		self:Print('For each status (|cFF20E020solo instance party|r and |cFF20E020raid|r), own and')
 		self:Print('other mode can be set to |cFF20E020off self say instance party|r or |cFF20E020raid|r.')
 		self:Print('Own covers interrupts made by you or your pet, other covers')
@@ -371,6 +478,7 @@ function frame:OnSlashCmd(cmd, ...)
 		self:Print('  |cFF20E020/sia solo self|r - when solo, own interrupts to yourself')
 		self:Print('  |cFF20E020/sia raid say self|r - when raid, own to say, others to self')
 	else
+		-- By default, show status and options
 		self:Print(addonName, addon.version)
 		self:Print('Syntax: /sia <command> [options]')
 		self:Print('  |cFF20E020on/off|r - turn announcing on/off')

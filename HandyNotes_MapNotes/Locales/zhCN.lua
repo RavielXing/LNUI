@@ -106,7 +106,7 @@ L["Shift + Right Click on a MapNotes icon adds a waypoint to it"] = "按住Shift
 L["Too many boss names – click on this icon and then choose one of the dungeons or raids"] = "首领名称过多 – 点击此图标后选择一个地下城或团队副本"
 L["If TomTom is installed, a TomTom waypoint is created. If TomTom is not installed, a waypoint is created using the Blizzard waypoint system"] = "如果安装了TomTom，将创建一个TomTom路径点。如果没有安装TomTom，将使用暴雪的路径点系统创建路径点。"
 -- create and copy links
-L["Use CTRL + C to copy the link"] = "使用 CTRL + C 复制链接"
+L["Use CTRL + C to copy the link"] = "按 |cff00ff00Ctrl+C|r 复制"--lnui
 L["Enable „Link“ in MapNotes („General“ - „Chat-Options“)"] = "在 MapNotes 中启用“链接”（“常规” - “聊天选项”）"
 L["to create clickable quest or achievement links in chat"] = "在聊天中创建可点击的任务或成就链接"
 L["Activate the 'Link' function in the MapNotes menu to generate a clickable web link"] = "在 MapNotes 菜单中启用“链接”功能以生成可点击的网页链接"

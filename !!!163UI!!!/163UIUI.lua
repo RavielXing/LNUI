@@ -719,7 +719,7 @@ function UUI.Top.Create(main)
 
     local lnuiReleaseLinkDialog = "163UIUI_Release_Link_Dialog" --可以随便定义，发布地址功能
     StaticPopupDialogs[lnuiReleaseLinkDialog] = {
-        text = "|cff19CCF9老农整合包|r-发布地址（按 |cff00ff00Ctrl+C|r 复制链接）", --可以随便定义
+        text = "|cffff0000老农|r|cff00ccff整合包|r-发布地址\n按 |cff00ff00Ctrl+C|r 复制", --可以随便定义
         button1 = DONE,
         hasEditBox = 1,
         OnShow = function(self)

@@ -242,32 +242,28 @@ local defaults = {
       colorModeName = 4,
       colorModeHealth = 4,
     },
-    Font_focus = 
+    Font_focus =
     {
       colorModeName = 4,
       colorModeHealth = 4,
     },
-    Font_focustarget = 
+    Font_focustarget =
     {
       colorModeName = 4,
       colorModeHealth = 4,
     },
-    PartyColor = 
-    {
-      enabled = true,  --LNUI
-    },
-    MinimapButton = 
+    MinimapButton =
     {
       enabled = true,
     },
-    Textures = 
+    Textures =
     {
       enabled = true,  --LNUI
       healthBarTexture = "123",  --LNUI
       excludePowerBar = true,  --LNUI
       powerBarTexture = "123",  --LNUI
     },
-    BackgroundTextures = 
+    BackgroundTextures =
     {
       texture = "123",  --LNUI
       color =
@@ -281,6 +277,13 @@ local defaults = {
     BiggerHealthBars =
     {
       enabled = true,
+    },
+    PersonalResourceDisplay =
+    {
+      enabled = true,
+      healthBarTexture = "123",  --LNUI
+      colorMode = 1,
+      powerBarTexture = "123",  --LNUI
     },
     addonColors =
     {

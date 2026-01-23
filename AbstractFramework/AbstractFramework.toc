@@ -6,13 +6,14 @@
 ## IconTexture: Interface\AddOns\AbstractFramework\Media\Icons\AF
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
-## Author: enderneko
-## Version: r16
-## SavedVariables: AFConfig
-## X-Curse-Project-ID: 1131087
-## X-Wago-ID: mKOv2E6x
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
+## Author: enderneko
+## Version: r18
+## SavedVariables: AFConfig
+
+## X-Curse-Project-ID: 1131087
+## X-Wago-ID: mKOv2E6x
 
 # libs
 Libs\utf8.lua
@@ -23,6 +24,7 @@ Libs\json.lua
 Libs\md5.lua
 Libs\sha256.lua
 Libs\qrcode.lua
+Libs\FAIAP.lua
 Libs\TaintLess\TaintLess.xml
 Libs\LibSharedMedia-3.0\lib.xml
 Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.xml
@@ -34,7 +36,18 @@ Libs\LibDBIcon-1.0\lib.xml
 
 # init
 Init.lua
-Locales.lua
+Locales\enUS.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\Post.lua
 
 # data
 Data\ObjectPool.lua
@@ -55,13 +68,15 @@ System\CallbackHandler.lua
 System\EventHandler.lua
 System\Communication.lua
 System\Hooks.lua
+System\Scripts.lua
 
 # Executors
 Executors\OnUpdateExecutor.lua
 Executors\ItemLoadExecutor.lua
 
-# utils/pixel
+# utils (others)
 Utils\PixelUtil.lua
+Utils\AsyncLoaders.lua
 
 # units/player
 Units\Player.lua
@@ -80,7 +95,7 @@ Widgets\Frame.lua
 Widgets\Scroll.lua
 Widgets\Glow.lua
 Widgets\TooltipTemplate.xml [AllowLoadGameType mainline]
-Widgets\TooltipTemplate_Classic.xml [AllowLoadGameType vanilla,mists]
+Widgets\TooltipTemplate_Classic.xml [AllowLoadGameType classic]
 Widgets\Tooltip.lua
 Widgets\Mover.lua
 Widgets\FontString.lua
@@ -102,6 +117,9 @@ Widgets\Aura.lua
 Widgets\Misc.lua
 Widgets\DataBroker.lua
 Widgets\DragSorter.lua
+Widgets\ImageViewer.lua
+Widgets\ImagePane.lua
+Widgets\TimeFormat.lua
 
 # media/glyphs
 Media\Glyphs.lua

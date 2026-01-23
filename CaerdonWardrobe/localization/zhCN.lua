@@ -46,24 +46,5 @@ if LOCALE == "zhCN" then
 	L["Identifies transmog appearances that still need to be learned"] = "鑑别需要被收藏的塑形外观"
 	L["General"] = "一般"
 	L["These are general settings that apply broadly to Caerdon Wardrobe."] = "这裡是广泛适用于Caerdon Wardrobe的一般设置。"
-	L[ [[
-This addon started as a simple way for me to track unlearned transmog appearances.  Over the years, it has grown into so much more!
 
-Caerdon Wardrobe now provides tracking of unlearned recipes, pets, mounts, toys, and transmog appearances.  It shows locked and openable containers.  It tracks BoE and BoA bindings, equipment sets, and can highlight gear to sell that is not tradeable, not part of a set, and has no other potentially interesting use.
-
-New for Shadowlands, it also tracks unlearned conduits, and I've even added an old expansion indicator that can help you clean out your bags for your new journey!
-
-Caerdon Wardrobe leverages a set of icons and text where appropriate to call out all of the above items in the following locations: Bank & Bags, Guild Banks, Auction House, Merchants, Dungeon and Raid Journal, Loot Pickup, Group Loot Roll, and the World Map.
-
-It also provides integration for your favorite bag add-ons: AdiBags, ArkInventory, Bagnon, Baud Bag, cargBags_Nivaya, Combuctor, ElvUI, Inventorian, and LiteBag.  Additionally it supports a few other World Quest addons: World Quest Tab and Zygor World Quest Planner.
-
-I don't like slow addons and try my best to keep this addon from impacting your fun.  If Caerdon Wardrobe is causing a performance impact on your game, please let me know!
-]] ] = [[这个插件起初是我追踪未收藏的塑形外观的一种简单方法。多年来，它已发展成更多。
-
-现在，Caerdon Wardrobe可以追踪未学到的食谱，宠物，坐骑，玩具和塑形的外观。它显示了可上锁的容器。它追踪BoE和BoA的绑定，装备套装，并突出显示不可交易，出售不属于套装的一部分并且没有其他潜在有趣用途的设备。暗影之境的新功能，它还可以追踪未学习的传导器，我甚至还添加了一个旧的资料片指示器，可以帮助您清理行李以进行新的旅程！
-
-Caerdon Wardrobe在适当的位置利用了一组图示和文字来在以下位置调用上述所有项目：银行与背包，公会银行，拍卖行，商人，地下城与团队日记，战利品拾取，团体战利品掷骰以及世界地图。它还为您喜欢的包包插件提供整合：AdiBags，ArkInventory，Bagnon，Baud Bag，cargBags_Nivaya，Combuctor，ElvUI，Inventorian和LiteBag。此外，它还支持其他一些World Quest插件：World Quest Tab和Zygor World Quest Planner。
-
-我试图真正专注于性能。如果Caerdon Wardrobe对您的游戏性能造成影响，请告诉我！]]
-	
 return end

@@ -161,6 +161,7 @@ DBFrame:SetScript("OnEvent", function(_, event, addonName)
     if not HandyNotes_MapNotesRetailChangelogDB.lastChangelogVersion then
       HandyNotes_MapNotesRetailChangelogDB.lastChangelogVersion = ns.PreviousAddonVersion
     end
+
 --lnui
     -- if HandyNotes_MapNotesRetailChangelogDB.lastChangelogVersion ~= ns.PreviousAddonVersion then
       -- ns.ShowLoginChangelogWindow()
