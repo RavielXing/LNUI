@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][团队]|r AbyTeamStats
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团员信息统计
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團員信息統計
@@ -14,13 +14,12 @@
 ## SavedVariablesPerCharacter: TeamStatsPCDB
 ## Version: 20250807
 
-RequestProtection.lua
+Libs\LibInspectLess-1.0.lua
 
+RequestProtection.lua
 Localization.lua
 Local.TABS.lua
-
 TeamStats.lua
 TeamStatsUI.ann.lua
 TeamStatsUI.cols.lua
 TeamStatsUI.lua
-

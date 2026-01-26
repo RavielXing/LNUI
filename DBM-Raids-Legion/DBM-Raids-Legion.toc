@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-BC
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (军团幻彩)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (軍團幻彩)

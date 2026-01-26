@@ -218,11 +218,24 @@ detailsFramework:Mixin(LabelMetaFunctions, detailsFramework.ScriptHookMixin)
 		end
 	end
 
+------------------------------------------------------------------------------------------------------------
+--methods
+
+	---set the text of the label and truncate it is its width passes 'maxWidth' threshold
+	---@param self df_label
+	---@param text string
+	---@param maxWidth width
 	function LabelMetaFunctions:SetTextTruncated(text, maxWidth)
 		self.widget:SetText(text)
 		detailsFramework:TruncateText(self.widget, maxWidth)
 	end
 
+	---set the text color
+	---@param self df_label
+	---@param red any
+	---@param green number|nil
+	---@param blue number|nil
+	---@param alpha number|nil
 	function LabelMetaFunctions:SetTextColor(red, green, blue, alpha)
 		red, green, blue, alpha = detailsFramework:ParseColors(red, green, blue, alpha)
 		return self.label:SetTextColor(red, green, blue, alpha)
@@ -252,10 +265,65 @@ detailsFramework:Mixin(LabelMetaFunctions, detailsFramework.ScriptHookMixin)
 		end
 	end
 
+------------------------------------------------------------------------------------------------------------
+--object constructor
+
+---@class df_label: fontstring, df_widgets
+---@field widget fontstring widget and label points to the same fontstring
+---@field label fontstring widget and label points to the same fontstring
+---@field align justifyh
+---@field valign justifyv
+---@field text string
+---@field width width
+---@field height height
+---@field fontcolor any
+---@field color any
+---@field fontface string
+---@field fontsize number
+---@field textcolor any
+---@field textfont string
+---@field textsize number
+---@field shadow fontflags
+---@field outline fontflags
+---@field rotation number
+---@field SetPoint fun(self: df_label, point: any, relativeTo: any, relativePoint: any, x: any, y: any) set the label position
+---@field SetTemplate fun(self: df_label, template: table) set the fontstring visual by a template
+---@field SetTextColor fun(self: df_label, red: any, green: number|nil, blue: number|nil, alpha: number|nil) set the button text color
+---@field SetTextTruncated fun(self: df_label, text: string, maxWidth: width)
+
+--there are two calls to create a label: detailsFramework:CreateLabel and detailsFramework:NewLabel
+--NewLabel is the original function, CreateLabel is an alias with different parameters order to make it easier to use
+--When converting the NewLabel() call with CreateLabel() do this:
+--rename NewLabel to CreateLabel;
+--change the order of the parameters: parent, container, name, member, text, font, size, color, layer => parent, text, size, color, font, member, name, layer
+--container is gone from the parameters pm CreateLabel
+--detailsFramework:CreateLabel(parent, text, size, color, font, member, name, layer)
+--detailsFramework:NewLabel(parent, container, name, member, text, font, size, color, layer)
+
+---create a new label object
+---@param parent frame
+---@param text string|table for used for localization, expects a locTable from the language system
+---@param size any?
+---@param color any|nil
+---@param font string|nil
+---@param member string|nil
+---@param name string|nil
+---@param layer drawlayer|nil
+---@return df_label|nil
 function detailsFramework:CreateLabel(parent, text, size, color, font, member, name, layer)
 	return detailsFramework:NewLabel(parent, parent, name, member, text, font, size, color, layer)
 end
 
+---create a new label object
+---@param parent frame
+---@param container frame
+---@param name string?
+---@param member string?
+---@param text string|table regular text or a locTable from the language system
+---@param font string?
+---@param size any?
+---@param color any?
+---@param layer drawlayer?
 function detailsFramework:NewLabel(parent, container, name, member, text, font, size, color, layer)
 	if (not parent) then
 		return error("Details! Framework: parent not found.", 2)
@@ -349,6 +417,12 @@ function detailsFramework:NewLabel(parent, container, name, member, text, font, 
 
 	return labelObject
 end
+
+---@class df_errorlabel : df_label
+---@field ShowErrorMsg fun(self: df_errorlabel, msg: string) show an error message to the user
+---@field fadeInAnimationHub animationgroup
+---@field fadeOutAnimationHub animationgroup
+---@field shake df_frameshake
 
 local showErrorMsg = function(self, text)
 	if (self.HideTimer) then

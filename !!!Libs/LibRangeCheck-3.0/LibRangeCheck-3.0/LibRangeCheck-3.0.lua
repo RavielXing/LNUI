@@ -1,3 +1,44 @@
+--[[
+Name: LibRangeCheck-3.0
+Author(s): mitch0, WoWUIDev Community
+Website: https://www.curseforge.com/wow/addons/librangecheck-3-0
+Description: A range checking library based on interact distances and spell ranges
+Dependencies: LibStub
+License: MIT
+]]
+
+--- LibRangeCheck-3.0 provides an easy way to check for ranges and get suitable range checking functions for specific ranges.\\
+-- The checkers use spell and item range checks, or interact based checks for special units where those two cannot be used.\\
+-- The lib handles the refreshing of checker lists in case talents / spells change and in some special cases when equipment changes (for example some of the mage pvp gloves change the range of the Fire Blast spell), and also handles the caching of items used for item-based range checks.\\
+-- A callback is provided for those interested in checker changes.
+-- @usage
+-- local rc = LibStub("LibRangeCheck-3.0")
+--
+-- rc.RegisterCallback(self, rc.CHECKERS_CHANGED, function() print("need to refresh my stored checkers") end)
+--
+-- local minRange, maxRange = rc:GetRange('target')
+-- if not minRange then
+--     print("cannot get range estimate for target")
+-- elseif not maxRange then
+--     print("target is over " .. minRange .. " yards")
+-- else
+--     print("target is between " .. minRange .. " and " .. maxRange .. " yards")
+-- end
+--
+-- local meleeChecker = rc:GetFriendMaxChecker(rc.MeleeRange) or rc:GetFriendMinChecker(rc.MeleeRange) -- use the closest checker (MinChecker) if no valid Melee checker is found
+-- for i = 1, 4 do
+--     -- TODO: check if unit is valid, etc
+--     if meleeChecker("party" .. i) then
+--         print("Party member " .. i .. " is in Melee range")
+--     end
+-- end
+--
+-- local safeDistanceChecker = rc:GetHarmMinChecker(30)
+-- -- negate the result of the checker!
+-- local isSafelyAway = not safeDistanceChecker('target')
+--
+-- @class file
+-- @name LibRangeCheck-3.0
 local MAJOR_VERSION = "LibRangeCheck-3.0"
 local MINOR_VERSION = 31
 
@@ -3681,6 +3722,34 @@ else
     [300] = {
       201414, -- Qalashi Wingshredder
     },
+    -- [50000] = {
+    --   34026,  -- Feathered Charm
+    --   130867, -- Tag Toy
+    --   136403, -- Staff of Four Winds
+    --   146406, -- Vantus Rune: Tomb of Sargeras
+    --   151610, -- Vantus Rune: Antorus, the Burning Throne
+    --   153673, -- Vantus Rune: Uldir
+    --   165692, -- Vantus Rune: Battle of Dazar'alor
+    --   165733, -- Vantus Rune: Crucible of Storms
+    --   168624, -- Vantus Rune: The Eternal Palace
+    --   171203, -- Vantus Rune: Ny'alotha, the Waking City
+    --   173067, -- Vantus Rune: Castle Nathria
+    --   186662, -- Vantus Rune: Sanctum of Domination
+    --   187805, -- Vantus Rune: Sepulcher of the First Ones
+    --   189584, -- Sepulcher's Savior
+    --   198491, -- Vantus Rune: Vault of the Incarnates
+    --   198492, -- Vantus Rune: Vault of the Incarnates
+    --   198493, -- Vantus Rune: Vault of the Incarnates
+    --   204858, -- Vantus Rune: Aberrus, the Shadowed Crucible
+    --   204859, -- Vantus Rune: Aberrus, the Shadowed Crucible
+    --   204860, -- Vantus Rune: Aberrus, the Shadowed Crucible
+    --   210247, -- Vantus Rune: Amirdrassil, the Dream's Hope
+    --   210248, -- Vantus Rune: Amirdrassil, the Dream's Hope
+    --   210249, -- Vantus Rune: Amirdrassil, the Dream's Hope
+    --   226034, -- Vantus Rune: Nerub-ar Palace
+    --   226035, -- Vantus Rune: Nerub-ar Palace
+    --   226036, -- Vantus Rune: Nerub-ar Palace
+    -- },
   }
 end
 
@@ -4001,6 +4070,7 @@ local function getCachedRange(unit, noItems, maxCacheAge)
     return cacheItem.minRange, cacheItem.maxRange
   end
 
+  -- otherwise create a new or update the existing cache item
   local result = cacheItem or {}
   result.minRange, result.maxRange = getRange(unit, noItems)
   result.updateTime = currentTime
@@ -4102,6 +4172,12 @@ local minItemChecker = function(item)
   end
 end
 
+-- OK, here comes the actual lib
+
+-- pre-initialize the checkerLists here so that we can return some meaningful result even if
+-- someone manages to call us before we're properly initialized. miscRC should be independent of
+-- race/class/talents, so it's safe to initialize it here
+-- friendRC and harmRC will be properly initialized later when we have all the necessary data for them
 lib.checkerCache_Spell = lib.checkerCache_Spell or {}
 lib.checkerCache_Item = lib.checkerCache_Item or {}
 lib.miscRC = createCheckerList(nil, nil, DefaultInteractList)
@@ -4121,8 +4197,14 @@ lib.harmNoItemsRCInCombat = {}
 
 lib.failedItemRequests = {}
 
-lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
+-- << Public API
 
+--- The callback name that is fired when checkers are changed.
+-- @field
+lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
+-- "export" it, maybe someone will need it for formatting
+--- Constant for Melee range (2yd).
+-- @field
 lib.MeleeRange = MeleeRange
 
 function lib:findSpellIndex(spell)
@@ -4132,6 +4214,9 @@ function lib:findSpellIndex(spell)
   return findSpellIdx(spell)
 end
 
+-- returns the range estimate as a string
+-- deprecated, use :getRange(unit) instead and build your own strings
+-- @param checkVisible if set to true, then a UnitIsVisible check is made, and **nil** is returned if the unit is not visible
 function lib:getRangeAsString(unit, checkVisible, showOutOfRange)
   local minRange, maxRange = self:getRange(unit, checkVisible)
   if not minRange then
@@ -4143,6 +4228,7 @@ function lib:getRangeAsString(unit, checkVisible, showOutOfRange)
   return minRange .. " - " .. maxRange
 end
 
+-- initialize RangeCheck if not yet initialized or if "forced"
 function lib:init(forced)
   if self.initialized and not forced then
     return
@@ -4180,62 +4266,115 @@ function lib:init(forced)
   end
 end
 
+--- Return an iterator for checkers usable on friendly units as (**range**, **checker**) pairs.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
 function lib:GetFriendCheckers(inCombat)
   return rcIterator(inCombat and self.friendRCInCombat or self.friendRC)
 end
 
+--- Return an iterator for checkers usable on friendly units as (**range**, **checker**) pairs.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
 function lib:GetFriendCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.friendNoItemsRCInCombat or self.friendNoItemsRC)
 end
 
+
+--- Return an iterator for checkers usable on enemy units as (**range**, **checker**) pairs.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
 function lib:GetHarmCheckers(inCombat)
   return rcIterator(inCombat and self.harmRCInCombat or self.harmRC)
 end
 
+
+--- Return an iterator for checkers usable on enemy units as (**range**, **checker**) pairs.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
 function lib:GetHarmCheckersNoItems(inCombat)
   return rcIterator(inCombat and self.harmNoItemsRCInCombat or self.harmNoItemsRC)
 end
 
+
+--- Return an iterator for checkers usable on miscellaneous units as (**range**, **checker**) pairs.  These units are neither enemy nor friendly, such as people in sanctuaries or corpses.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
 function lib:GetMiscCheckers(inCombat)
   return rcIterator(inCombat and self.miscRCInCombat or self.miscRC)
 end
 
+--- Return a checker suitable for out-of-range checking on friendly units, that is, a checker whose range is equal or larger than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetFriendMinChecker(range, inCombat)
   return getMinChecker(inCombat and self.friendRCInCombat or self.friendRC , range)
 end
 
+--- Return a checker suitable for out-of-range checking on enemy units, that is, a checker whose range is equal or larger than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetHarmMinChecker(range, inCombat)
   return getMinChecker(inCombat and self.harmRCInCombat or self.harmRC, range)
 end
 
+--- Return a checker suitable for out-of-range checking on miscellaneous units, that is, a checker whose range is equal or larger than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetMiscMinChecker(range, inCombat)
   return getMinChecker(inCombat and self.miscRCInCombat or self.miscRC, range)
 end
 
+--- Return a checker suitable for in-range checking on friendly units, that is, a checker whose range is equal or smaller than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetFriendMaxChecker(range, inCombat)
   return getMaxChecker(inCombat and self.friendRCInCombat or self.friendRC, range)
 end
 
+--- Return a checker suitable for in-range checking on enemy units, that is, a checker whose range is equal or smaller than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetHarmMaxChecker(range, inCombat)
   return getMaxChecker(inCombat and self.harmRCInCombat or self.harmRC, range)
 end
 
+--- Return a checker suitable for in-range checking on miscellaneous units, that is, a checker whose range is equal or smaller than the requested range.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker**, **range** pair or **nil** if no suitable checker is available. **range** is the actual range the returned **checker** checks for.
 function lib:GetMiscMaxChecker(range, inCombat)
   return getMaxChecker(inCombat and self.miscRCInCombat and self.miscRC, range)
 end
 
+--- Return a checker for the given range for friendly units.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function or **nil** if no suitable checker is available.
 function lib:GetFriendChecker(range, inCombat)
   return getChecker(inCombat and self.friendRCInCombat or self.friendRC, range)
 end
 
+--- Return a checker for the given range for enemy units.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function or **nil** if no suitable checker is available.
 function lib:GetHarmChecker(range, inCombat)
   return getChecker(inCombat and self.harmRCInCombat or self.harmRC, range)
 end
 
+--- Return a checker for the given range for miscellaneous units.
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function or **nil** if no suitable checker is available.
 function lib:GetMiscChecker(range, inCombat)
   return getChecker(inCombat and self.miscRCInCombat or self.miscRC, range)
 end
 
+--- Return a checker suitable for out-of-range checking that checks the unit type and calls the appropriate checker (friend/harm/misc).
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function.
 function lib:GetSmartMinChecker(range, inCombat)
   if inCombat then
     return createSmartChecker(getMinChecker(self.friendRCInCombat, range),
@@ -4248,6 +4387,10 @@ function lib:GetSmartMinChecker(range, inCombat)
   end
 end
 
+--- Return a checker suitable for in-range checking that checks the unit type and calls the appropriate checker (friend/harm/misc).
+-- @param range the range to check for.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function.
 function lib:GetSmartMaxChecker(range, inCombat)
   if inCombat then
     return createSmartChecker(getMaxChecker(self.friendRCInCombat, range),
@@ -4260,6 +4403,11 @@ function lib:GetSmartMaxChecker(range, inCombat)
   end
 end
 
+--- Return a checker for the given range that checks the unit type and calls the appropriate checker (friend/harm/misc).
+-- @param range the range to check for.
+-- @param fallback optional fallback function that gets called as fallback(unit) if a checker is not available for the given type (friend/harm/misc) at the requested range. The default fallback function return nil.
+-- @param inCombat if true, only checkers that can be used in combat ar returned
+-- @return **checker** function.
 function lib:GetSmartChecker(range, fallback, inCombat)
   if inCombat then
     return createSmartChecker(getChecker(self.friendRCInCombat, range) or fallback,
@@ -4272,6 +4420,17 @@ function lib:GetSmartChecker(range, fallback, inCombat)
   end
 end
 
+--- Get a range estimate as **minRange**, **maxRange**.
+-- @param unit the target unit to check range to.
+-- @param checkVisible if set to true, then a UnitIsVisible check is made, and **nil** is returned if the unit is not visible
+-- @param noItems if set to true, no items and only spells are being used for the range check
+-- @param maxCacheAge the timespan a cached range value is considered valid (default 0.1 seconds, maximum 1 second)
+-- @return **minRange**, **maxRange** pair if a range estimate could be determined, **nil** otherwise. **maxRange** is **nil** if **unit** is further away than the highest possible range we can check.
+-- Includes checks for unit validity and friendly/enemy status.
+-- @usage
+-- local rc = LibStub("LibRangeCheck-3.0")
+-- local minRange, maxRange = rc:GetRange('target')
+-- local minRangeIfVisible, maxRangeIfVisible = rc:GetRange('target', true)
 function lib:GetRange(unit, checkVisible, noItems, maxCacheAge)
   if not UnitExists(unit) then
     return nil
@@ -4428,6 +4587,9 @@ function lib:scheduleAuraCheck()
   self.frame:Show()
 end
 
+
+-- << load-time initialization
+
 function lib:activate()
   if not self.frame then
     local frame = CreateFrame("Frame")
@@ -4449,6 +4611,7 @@ function lib:activate()
 
     local _, playerClass = UnitClass("player")
     if playerClass == "MAGE" or playerClass == "SHAMAN" then
+      -- Mage and Shaman gladiator gloves modify spell ranges
       frame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
     end
   end
@@ -4476,7 +4639,17 @@ function lib:activate()
   self:scheduleInit()
 end
 
+--- BEGIN CallbackHandler stuff
+
 do
+  --- Register a callback to get called when checkers are updated
+  -- @class function
+  -- @name lib.RegisterCallback
+  -- @usage
+  -- rc.RegisterCallback(self, rc.CHECKERS_CHANGED, "myCallback")
+  -- -- or
+  -- rc.RegisterCallback(self, "CHECKERS_CHANGED", someCallbackFunction)
+  -- @see CallbackHandler-1.0 documentation for more details
   lib.RegisterCallback = lib.RegisterCallback
     or function(...)
       local CBH = LibStub("CallbackHandler-1.0")
@@ -4486,5 +4659,7 @@ do
       return lib.RegisterCallback(...)
     end
 end
+
+--- END CallbackHandler stuff
 
 lib:activate()

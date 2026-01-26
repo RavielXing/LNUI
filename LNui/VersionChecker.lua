@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 411
+    local version = 414.2
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,11 +89,19 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年1月23日更新内容][411版]：|r
-|cff96ff001.崩溃啊，努力适配12.0中.../(ㄒoㄒ)/~~|r
-|cffffb3002.跪谢 KeiraMetz @ NGA 再次相助O(∩_∩)O|r
-注意1：游戏大版本更新，请删除Interface和WTF文件夹一次。
-注意2：优先保证基本功能适配，其他原有功能争取早日归来。
+        content:SetText([[|cff19CCF9[2026年1月25日更新内容][414-2版]：|r
+1.SUF头像增强(ShadowedUnitFrames)回归
+2.批量购买助手(BuyEmAll)回归
+3.团队报警(DBM-Core)升级到12.0.15
+4.库文件(!!!Libs)升级到20260125
+5.全职业天赋汇总(MurlokExport)升级到20260125.014515
+6.姓名板助手(Platynator)升级到283
+7.宠物战队(Rematch)升级到5_3_1
+8.传送菜单(TeleportMenu)升级到11.4
+9.鼠标提示增强(TinyTooltip-Remake)暂时使用
+10.家宅装饰清单(HomeBound)升级到1.25_CN
+11.右键菜单增强(EnhancedMenu)临时下架，因战斗中无法调取
+(Interface\AddOns文件夹下，请手动删除EnhancedMenu文件夹)
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])
@@ -191,14 +199,14 @@
         if remoteVersion > version and (time() - (VC_DB.lastNotify or 0) >= 43200) then
             VC_DB.lastNotify = time()
             print("|cff19CCF9[{老农}老农整合包]:|r "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
-            self:PlayUpdateAlert()  -- 语音提醒
+            -- self:PlayUpdateAlert()  -- 语音提醒
         end
     end
 
     -- 播放更新提示音效
-    function VC:PlayUpdateAlert()
-        PlaySound(962, "Master")  -- 使用系统提示音效ID
-    end
+    -- function VC:PlayUpdateAlert()
+        -- PlaySound(962, "Master")  -- 使用系统提示音效ID
+    -- end
 
     -- 手动触发版本检查（已注释）
     -- SLASH_VERSIONCHECK1 = "/vc"

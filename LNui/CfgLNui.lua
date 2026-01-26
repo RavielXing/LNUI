@@ -180,16 +180,6 @@ U1RegisterAddon("LNui", {
     },
 
     {
-        var = "Mytip",
-        text = LOCALE_zhCN and "鼠标提示信息" or "滑鼠提示訊息",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`鼠标提示信息插件Mytip，平替ztip的轻量级插件，麻雀虽小五脏俱全。" or "说明`滑鼠提示訊息外掛Mytip，平替ztip的輕量級外掛，麻雀雖小五臟俱全。",
-    },
-
-    {
         var = "ConvertRatings",
         text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
         default = false,
@@ -306,11 +296,6 @@ U1RegisterAddon("LNui", {
     },
 
     {
-        var = "AutoSwapRacial", text = LOCALE_zhCN and "自动替换种族天赋" or "自动替换种族天赋", default = false,
-        tip = LOCALE_zhCN and "说明`（测试功能）在达萨罗之战剧情更换种族时，自动替换动作栏上的主动种族天赋。" or "说明`（测试功能）在达萨罗之战剧情更换种族时，自动替换动作栏上的主动种族天赋。",
-    },
-
-    {
         var = "SlashCommands",
         text = LOCALE_zhCN and "快捷命令" or "快捷命令",
         default = true,
@@ -319,45 +304,4 @@ U1RegisterAddon("LNui", {
         end,
         tip = LOCALE_zhCN and "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦" or "说明`增加若干命令行指令`● /tele 传入传出随机副本`● /in 秒数 其他命令`　　延迟N秒后执行其他命令`　　例如/in 1 /yell 开怪啦",
     },
-
-    -- {
-        -- var = "FiveCombo",
-        -- text = LOCALE_zhCN and "满星时动作条技能高亮" or "满星时动作条技能高亮",
-        -- default = true,
-        -- callback = function(cfg, v, loading)
-            -- load(cfg, v, loading, nil, nil, cfg.text)
-        -- end,
-        -- tip = LOCALE_zhCN and "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥" or "说明`潜行者和德鲁伊有效，满星的时候动作条技能闪烁，此功能来自多玩盒子哥",
-    -- },
-
-    {
-        var = "CosHelper",
-        text = LOCALE_zhCN and "群星庭院通报可交互类型" or "群星庭院通报可交互类型",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等" or "说明`7.0时候的功能，鼠标移到各个物体上能通报适合什么职业/专业/种族等",
-    },
-
-    {
-        var = "AddonProfilerToggle",
-        text = LOCALE_zhCN and "关闭CPU性能分析" or "關閉CPU性能分析",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
-    },
-
-    {
-        var = "ItemUpgradeTooltip",
-        text = LOCALE_zhCN and "装备升级装等范围" or "裝備升級裝等範圍",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "在装备界面显示装备升级装等范围。" or "在裝備界面顯示裝備升級裝等範圍。",
-    },
-
 })

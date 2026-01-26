@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][界面]|r Rematch
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 宠物战队
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 寵物戰隊
@@ -10,7 +10,7 @@
 ## Category-zhTW: 界面
 ## Notes: A pet journal alternative for managing pets and teams
 ## Author: Gello
-## Version: 5.3.0
+## Version: 5.3.1
 ## SavedVariables: Rematch5Settings, Rematch5SavedTeams, Rematch5SavedGroups, Rematch5SavedTargets, Rematch4Saved, Rematch4Settings, RematchSaved, RematchSettings
 ## AddonCompartmentFunc: RematchToggleWindow
 

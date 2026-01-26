@@ -57,6 +57,11 @@ do
 	local defaultWidth = 200
 	local defaultMaxHeight = 600
 
+	--[[ UI Event Handlers ]]--
+
+	-- HACK: This should be no part of the pullout, but there
+	--       is no other 'clean' way to response to any item-OnEnter
+	--       Used to close Submenus when an other item is entered
 	local function OnEnter(item)
 		local self = item.pullout
 		for k, v in ipairs(self.items) do
@@ -79,6 +84,9 @@ do
 		this.obj:FixScroll()
 	end
 
+	--[[ Exported methods ]]--
+
+	-- exported
 	local function SetScroll(self, value)
 		local status = self.scrollStatus
 		local frame, child = self.scrollFrame, self.itemFrame
@@ -341,6 +349,10 @@ do
 	local widgetType = "Dropdown"
 	local widgetVersion = 36
 
+	--[[ Static data ]]--
+
+	--[[ UI event handler ]]--
+
 	local function Control_OnEnter(this)
 		this.obj.button:LockHighlight()
 		this.obj:Fire("OnEnter")
@@ -427,6 +439,9 @@ do
 		end
 	end
 
+	--[[ Exported methods ]]--
+
+	-- exported, AceGUI callback
 	local function OnAcquire(self)
 		local pullout = AceGUI:Create("Dropdown-Pullout")
 		self.pullout = pullout

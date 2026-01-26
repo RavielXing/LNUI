@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][战斗]|r SimpleInterruptAnnounce_Config
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r SIA设置平台
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r SIA設置平臺

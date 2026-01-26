@@ -31,8 +31,7 @@ U1RegisterAddon("DBM-Core", {
     },
 
 });
-
-U1RegisterAddon("DBM-Affixes", { title = "副本词缀模块", });
+-- U1RegisterAddon("DBM-Affixes", { title = "副本词缀模块", });
 U1RegisterAddon("DBM-Brawlers", { title = '搏击俱乐部', });
 U1RegisterAddon("DBM-Challenges", { title = "个人挑战模块", });
 U1RegisterAddon("DBM-KhazAlgar", { title = "卡兹阿加世界", });

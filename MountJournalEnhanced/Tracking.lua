@@ -12,6 +12,11 @@ local function isEnabled()
 end
 
 local function initData(mountId)
+    -- 添加 nil 检查，避免空索引
+    if not mountId then
+        return nil
+    end
+    
     if not MJETrackingData[mountId] then
         MJETrackingData[mountId] = {
             [INDEX_USE_COUNT] = 0,
@@ -33,7 +38,7 @@ end
 function ADDON:SetLearnedDate(mountId, year, month, day)
     if mountId and isEnabled() then
         local blob = initData(mountId)
-        if blob[INDEX_LEARNED_TIME] == nil and year >= 2000 and year < 2050 and month >= 1 and month <= 12 and day >= 1 and day <= 31 then
+        if blob and blob[INDEX_LEARNED_TIME] == nil and year >= 2000 and year < 2050 and month >= 1 and month <= 12 and day >= 1 and day <= 31 then
             blob[INDEX_LEARNED_TIME] = time({ year = year, month = month, day = day, hour = 12, min = 0, sec = 0 })
             return true
         end
@@ -41,7 +46,7 @@ function ADDON:SetLearnedDate(mountId, year, month, day)
 end
 
 local function updateDistance(mountId)
-    if MJETrackingData[mountId] then
+    if mountId and MJETrackingData[mountId] then
         local blob = MJETrackingData[mountId]
         local currentPosX, currentPosY, currentZone = HBD:GetPlayerZonePosition()
         local distance = HBD:GetZoneDistance(startZone, startPositionX, startPositionY, currentZone, currentPosX, currentPosY)
@@ -53,33 +58,40 @@ local function updateDistance(mountId)
 end
 
 ADDON.Events:RegisterCallback("OnMountUp", function(_, mount, isOnLogin)
-    if isEnabled() then
+    if isEnabled() and mount then  -- 添加 mount 存在性检查
         local blob = initData(mount)
-        blob[INDEX_LAST_USE_TIME] = GetServerTime()
-        if not isOnLogin then
-            blob[INDEX_USE_COUNT] = blob[INDEX_USE_COUNT] + 1
+        if blob then  -- 确保 blob 不为 nil
+            blob[INDEX_LAST_USE_TIME] = GetServerTime()
+            if not isOnLogin then
+                blob[INDEX_USE_COUNT] = blob[INDEX_USE_COUNT] + 1
+            end
+            startPositionX, startPositionY, startZone = HBD:GetPlayerZonePosition()
+            travelTicker = C_Timer.NewTicker(5, function()
+                updateDistance(mount)
+            end)
         end
-        startPositionX, startPositionY, startZone = HBD:GetPlayerZonePosition()
-        travelTicker = C_Timer.NewTicker(5, function()
-            updateDistance(mount)
-        end)
     end
 end, "tracking")
-ADDON.Events:RegisterCallback("OnMountDown", function(_, mount)
-    if isEnabled() then
-        local blob = initData(mount)
-        blob[INDEX_TRAVEL_TIME] = blob[INDEX_TRAVEL_TIME] + (GetServerTime() - blob[INDEX_LAST_USE_TIME])
 
-        travelTicker:Cancel()
-        updateDistance(mount)
-        startZone, startPositionX, startPositionY = nil, nil, nil
+ADDON.Events:RegisterCallback("OnMountDown", function(_, mount)
+    if isEnabled() and mount then  -- 添加 mount 存在性检查
+        local blob = initData(mount)
+        if blob then  -- 确保 blob 不为 nil
+            blob[INDEX_TRAVEL_TIME] = blob[INDEX_TRAVEL_TIME] + (GetServerTime() - blob[INDEX_LAST_USE_TIME])
+
+            if travelTicker then
+                travelTicker:Cancel()
+            end
+            updateDistance(mount)
+            startZone, startPositionX, startPositionY = nil, nil, nil
+        end
     end
 end, "tracking")
 
 ADDON.Events:RegisterCallback("OnNewMount", function(_, mountId)
     if mountId and isEnabled() then
         local blob = initData(mountId)
-        if nil == blob[INDEX_LEARNED_TIME] then
+        if blob and nil == blob[INDEX_LEARNED_TIME] then
             blob[INDEX_LEARNED_TIME] = GetServerTime()
         end
     end
@@ -97,35 +109,43 @@ local function parseLearnedDateForMount(mountId, achievementIds)
                 local _, _, _, completed, month, day, year = GetAchievementInfo(achievementId)
                 if completed then
                     local blob = initData(mountId)
-                    blob[INDEX_LEARNED_TIME] = time({
-                        ["year"] = 2000 + year,
-                        ["month"] = month,
-                        ["day"] = day,
-                    })
+                    if blob then
+                        blob[INDEX_LEARNED_TIME] = time({
+                            ["year"] = 2000 + year,
+                            ["month"] = month,
+                            ["day"] = day,
+                        })
+                    end
                     break
                 end
             end
         end
     end
 end
+
 local function parseLearnedDates()
     if isEnabled() then
         for spellId, achievementIds in pairs(ADDON.DB.Source.Achievement) do
             if achievementIds ~= true then
                 local mountId = C_MountJournal.GetMountFromSpell(spellId)
-                if type(achievementIds) == "number" then
-                    achievementIds = { achievementIds }
+                if mountId then  -- 确保 mountId 存在
+                    if type(achievementIds) == "number" then
+                        achievementIds = { achievementIds }
+                    end
+                    parseLearnedDateForMount(mountId, achievementIds)
                 end
-                parseLearnedDateForMount(mountId, achievementIds)
             end
         end
 
         for mountId, achievementId in pairs(ADDON.DB.FeatsOfStrength) do
-            if type(achievementId) == "number" then
-                achievementId = { achievementId }
+            if mountId then  -- 确保 mountId 存在
+                if type(achievementId) == "number" then
+                    achievementId = { achievementId }
+                end
+                parseLearnedDateForMount(mountId, achievementId)
             end
-            parseLearnedDateForMount(mountId, achievementId)
         end
     end
 end
+
 ADDON.Events:RegisterCallback("preloadUI", parseLearnedDates, "tracking")

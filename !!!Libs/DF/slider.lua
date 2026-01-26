@@ -1,4 +1,19 @@
 
+--[=[
+
+	SLIDER:
+	When the value of the slider is changed, it'll call self.OnValueChanged if the value exists.
+	slider.OnValueChanged = function(self, FixedValue, value) end
+	All hooks set for "OnValueChanged" will also be called, example: slider:SetHook("OnValueChanged", function(self, FixedValue, value) end)
+
+	SWITCH:
+	When the value of the switch is changed, it'll call self.OnSwitch if the key exists.
+	switch.OnSwitch = function(self, FixedValue, value) end
+	All hooks set for "OnSwitch" will also be called, example: switch:SetHook("OnSwitch", function(self, FixedValue, value) end)
+
+--]=]
+
+---@type detailsframework
 local DF = _G["DetailsFramework"]
 if (not DF or not DetailsFrameworkCanLoad) then
 	return
@@ -994,6 +1009,25 @@ local createExtraSpaceToClick = function(self, label, widgetWidth, highlight)
     return extraSpaceFrame, highlightTexture
 end
 
+---@class df_checkbox : df_button, df_widgets
+---@field OnSwitch fun(self:df_checkbox, fixedValue:any, value:boolean)
+---@field SetValue fun(self:df_button, value:boolean, state:string?)
+---@field GetValue fun(self:df_button):boolean
+---@field SetFixedParameter fun(self:df_button, value:any)
+---@field GetFixedParameter fun(self:df_button):any
+---@field Disable fun(self:df_button)
+---@field Enable fun(self:df_button)
+---@field SetAsCheckBox fun(self:df_button)
+---@field SetTemplate fun(self:df_button, template: table|string)
+---@field GetSwitchFunction fun(self:df_button):function
+---@field SetSwitchFunction fun(self:df_button, newOnSwitchFunction: function)
+---@field GetCapsule fun(self:df_button):df_button capsule only exists in the actual frame of the encapsulated widget
+---@field SetCheckedTexture fun(self:df_button, texture:string)
+---@field SetChecked fun(self:df_button, value:boolean)
+---@field GetChecked fun(self:df_button):boolean
+---@field CreateExtraSpaceToClick fun(self:df_button, label:df_label, widgetWidth:number?, highlight:any?):button
+
+
 function DF:CreateSwitch(parent, onSwitch, defaultValue, width, height, leftText, rightText, member, name, colorInverted, switchFunc, returnFunc, withLabel, switch_template, label_template)
 	local switch, label = DF:NewSwitch(parent, parent, name, member, width or 60, height or 20, leftText, rightText, defaultValue, colorInverted, switchFunc, returnFunc, withLabel, switch_template, label_template)
 	if (onSwitch) then
@@ -1206,6 +1240,38 @@ function DFSliderMetaFunctions:SetTemplate(template)
 	end
 end
 
+--DF:Mixin(DFSliderMetaFunctions, DF.SetPointMixin)
+--DF:Mixin(DFSliderMetaFunctions, DF.FrameMixin)
+--DF:Mixin(DFSliderMetaFunctions, DF.TooltipHandlerMixin)
+
+---@class df_slider : slider, df_scripthookmixin, df_widgets
+---@field tooltip string?
+---@field widget slider
+---@field slider slider
+---@field type string
+---@field dframework boolean
+---@field SetTemplate fun(self:df_slider, template: table|string)
+---@field SetFixedParameter fun(value: any)
+---@field GetFixedParameter fun()
+---@field SetValueNoCallback fun(value: number)
+---@field SetThumbSize fun(width:number, height:number)
+---@field ClearFocus fun()
+---@field SetValueChangedFunction fun(self:df_slider, func: function)
+
+---@param parent frame
+---@param width number? default 150
+---@param height number? default 20
+---@param minValue number? default 1
+---@param maxValue number? default 2
+---@param step number? default 1
+---@param defaultv number? default to minValue
+---@param isDecemal boolean? default false
+---@param member string?
+---@param name string?
+---@param label string?
+---@param sliderTemplate string|table|nil
+---@param labelTemplate string|table|nil
+---@return df_slider, df_label?
 function DF:CreateSlider (parent, width, height, minValue, maxValue, step, defaultv, isDecemal, member, name, label, sliderTemplate, labelTemplate)
 	local slider, labelText = DF:NewSlider(parent, parent, name, member, width, height, minValue, maxValue, step, defaultv, isDecemal, false, label, sliderTemplate, labelTemplate)
 	return slider, labelText
@@ -1318,7 +1384,7 @@ function DF:NewSlider (parent, container, name, member, width, height, minValue,
 	SliderObject.slider_middle:SetPoint("bottomright", SliderObject.slider_right, "bottomleft", 0, 0)
 
 	if (not isSwitch) then
-		SliderObject.have_tooltip = "点右键来输入值"
+		SliderObject.have_tooltip = "點右鍵來輸入值"
 	end
 
 	SliderObject.amt = SliderObject.slider:CreateFontString(nil, "overlay", "GameFontHighlight")
@@ -1363,7 +1429,7 @@ function DF:NewSlider (parent, container, name, member, width, height, minValue,
 
 	setmetatable(SliderObject, DFSliderMetaFunctions)
 
-	SliderObject:SetTooltip("点右键来输入值")
+	SliderObject:SetTooltip("點右鍵來輸入值")
 
 	if (with_label) then
 		local label = DF:CreateLabel(SliderObject.slider, with_label, nil, nil, nil, "label", nil, "overlay")

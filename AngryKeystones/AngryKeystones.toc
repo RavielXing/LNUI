@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][战斗]|r AngryKeystones
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 大米计时增强
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 大米計時增強
@@ -11,7 +11,7 @@
 ## Author: Ermad
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data
 ## SavedVariablesPerCharacter: AngryKeystones_CharacterConfig
-## X-Packaged-Version: v0.32.16
+## X-Packaged-Version: v0.32.17
 
 embeds.xml
 

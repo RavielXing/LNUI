@@ -6,14 +6,15 @@ local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\drop"
 
+-- 由 电视卫士 于 2026/01/24 为 HomeBound 1.25 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
+-- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
+-- 这应该是最后一版硬编码汉化了，作者已经应我请求加入了本地化框架，今后的本地化适配将在原始发布渠道进行
+
 local TWITCH_DROP_ITEM_ID = 263301
 local TWITCH_DROP_DECOR_ID = 15151
 local TWITCH_DROP_END_TIME = 1771351200 
 local TWITCH_DROP_URL = "https://worldofwarcraft.blizzard.com/en-gb/news/24244883/twitch-drop-now-live-get-the-cuddly-green-grrgle-housing-decor-item"
-
--- 由 电视卫士 于 2026/01/21 为 HomeBound 1.24c 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
--- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
--- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 
 hb_settings = hb_settings or {
 	scale = 1.0,
@@ -37,7 +38,9 @@ dbHB = {minimap = {hide = false}}
 local vendorSessionCache = {}
 local activeWidgets = {}
 local collapsedHeaders = {}
-local itemNameCache = {} 
+local itemNameCache = {}
+local npcNameCache = {}
+local pendingNpcRequests = {}
 local collectionCache = {} 
 local widgetPool = { headers = {}, lines = {} } 
 
@@ -50,10 +53,29 @@ local hb_options_category = nil
 local currentSearchQuery = ""
 local currentPopupNpcID = nil
 local currentPopupNpcName = nil
+local isRebuilding = false
 
 local MAX_ITEMS_PER_PAGE = 36
 local currentVendorPage = 1
 local vendorFilteredItems = {}
+
+local QuestEventListener = CreateFrame("Frame")
+QuestEventListener.callbacks = {}
+QuestEventListener:RegisterEvent("QUEST_DATA_LOAD_RESULT")
+QuestEventListener:SetScript("OnEvent", function(self, event, questID, success)
+	if self.callbacks[questID] then
+		for _, callback in ipairs(self.callbacks[questID]) do
+			callback(questID, success)
+		end
+		self.callbacks[questID] = nil 
+	end
+end)
+
+function QuestEventListener:AddCallback(questID, func)
+	if not self.callbacks[questID] then self.callbacks[questID] = {} end
+	table.insert(self.callbacks[questID], func)
+	C_QuestLog.RequestLoadQuestByID(questID) 
+end
 
 local function ApplyBackdrop(f, r, g, b, a)
 	f:SetBackdrop({
@@ -85,6 +107,7 @@ local function RequestUpdate()
 end
 
 local function GetCachedItemName(itemID)
+	if not itemID then return "Unknown Item", false end
 	if itemNameCache[itemID] then return itemNameCache[itemID], false end
 	local item = Item:CreateFromItemID(itemID)
 	if not item:IsItemEmpty() then
@@ -93,11 +116,25 @@ local function GetCachedItemName(itemID)
 			RequestUpdate() 
 		end)
 	end
-	return "物品加载中……", true
+	return db.L_LOADING_ITEM, true
+end
+
+local function GetCachedNpcName(npcID)
+	if npcNameCache[npcID] then return npcNameCache[npcID], false end
+	local link = "unit:Creature-0-0-0-0-" .. npcID
+	local data = C_TooltipInfo.GetHyperlink(link)
+	if data and data.lines and data.lines[1] then
+		local lineText = data.lines[1].leftText
+		if lineText and lineText ~= "" and lineText ~= UNKNOWN and lineText ~= "Unknown" then
+			npcNameCache[npcID] = lineText
+			return lineText, false
+		end
+	end
+	pendingNpcRequests[npcID] = true
+	return db.L_LOADING_VENDOR, true
 end
 
 local function ItemPassesRequirements(itemID)
-	
 	local filters = hb_settings.tabFilters["vendors"]
 	if not filters then return true end
 	
@@ -260,7 +297,7 @@ whGradient:SetColorTexture(1, 1, 1, 1)
 whGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateColor(0.05, 0.05, 0.05, 1))
 
 local wowheadPopupTitle = wowheadPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-wowheadPopupTitle:SetPoint("TOP", 0, -14); wowheadPopupTitle:SetText("按Ctrl+C复制"); wowheadPopupTitle:SetTextColor(1, 0.82, 0)
+wowheadPopupTitle:SetPoint("TOP", 0, -14); wowheadPopupTitle:SetText(db.L_CTRL_C_COPY); wowheadPopupTitle:SetTextColor(1, 0.82, 0)
 
 local wowheadPopupEditBox = CreateFrame("EditBox", nil, wowheadPopup, "InputBoxTemplate")
 wowheadPopupEditBox:SetSize(300, 20); wowheadPopupEditBox:SetPoint("CENTER", 0, -5); wowheadPopupEditBox:SetAutoFocus(false)
@@ -272,9 +309,9 @@ wowheadPopupCloseBtn:SetScript("OnClick", function() wowheadPopup:Hide() end)
 
 local function ShowWowheadLinkPopup(id, rewardType)
 	local url = ""
-	if rewardType == "quest" then url = "https://www.wowhead.com/cn/quest=" .. tostring(id)
-	elseif rewardType == "item" then url = "https://www.wowhead.com/cn/item=" .. tostring(id)
-	else url = "https://www.wowhead.com/cn/achievement=" .. tostring(id) end
+	if rewardType == "quest" then url = "https://www.wowhead.com/quest=" .. tostring(id)
+	elseif rewardType == "item" then url = "https://www.wowhead.com/item=" .. tostring(id)
+	else url = "https://www.wowhead.com/achievement=" .. tostring(id) end
 	wowheadPopupEditBox:SetText(url)
 	wowheadPopup:Show()
 	wowheadPopupEditBox:SetFocus()
@@ -296,7 +333,7 @@ popupGradient:SetColorTexture(1, 1, 1, 1)
 popupGradient:SetGradient("VERTICAL", CreateColor(0.12, 0.12, 0.12, 1), CreateColor(0.05, 0.05, 0.05, 1))
 
 local vendorPopupTitle = vendorPopup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-vendorPopupTitle:SetPoint("TOP", 0, -12); vendorPopupTitle:SetText("售卖商品"); vendorPopupTitle:SetTextColor(1, 0.82, 0)
+vendorPopupTitle:SetPoint("TOP", 0, -12); vendorPopupTitle:SetText("Vendor Items"); vendorPopupTitle:SetTextColor(1, 0.82, 0)
 
 local popupIconCache = {} 
 
@@ -306,7 +343,7 @@ vendorCheckmarkToggle:SetPoint("RIGHT", vendorPopupTitle, "LEFT", -6, 0)
 vendorCheckmarkToggle.text:Hide()
 vendorCheckmarkToggle:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
-	GameTooltip:SetText("展示醒目标记")
+	GameTooltip:SetText(db.L_INCLUDE_CHECKMARKS)
 	GameTooltip:Show()
 end)
 vendorCheckmarkToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -373,7 +410,7 @@ titleSeparator:SetHeight(2); titleSeparator:SetColorTexture(0.4, 0.4, 0.4, 0.8)
 titleSeparator:SetPoint("TOPLEFT", 10, -36); titleSeparator:SetPoint("TOPRIGHT", -10, -36)
 
 local recipeTitle = vendorPopup:CreateFontString(nil, "OVERLAY")
-recipeTitle:SetFont(STANDARD_TEXT_FONT, 14); recipeTitle:SetText("图纸："); recipeTitle:Hide()
+recipeTitle:SetFont(STANDARD_TEXT_FONT, 14); recipeTitle:SetText(db.L_RECIPE); recipeTitle:Hide()
 
 local vendorPopupCloseBtn = CreateFrame("Button", nil, vendorPopup, "UIPanelCloseButton")
 vendorPopupCloseBtn:SetPoint("TOPRIGHT", 0, 0); vendorPopupCloseBtn:SetSize(30, 30)
@@ -556,7 +593,7 @@ UpdateVendorPopup = function()
 		vendorPrevBtn:Show()
 		vendorNextBtn:Show()
 		vendorPageText:Show()
-		vendorPageText:SetText(string.format("%d/%d页", currentVendorPage, totalPages))
+		vendorPageText:SetText(string.format(db.L_PAGE_NUM, currentVendorPage, totalPages))
 		
 		if currentVendorPage <= 1 then vendorPrevBtn:Disable() else vendorPrevBtn:Enable() end
 		if currentVendorPage >= totalPages then vendorNextBtn:Disable() else vendorNextBtn:Enable() end
@@ -603,15 +640,15 @@ local function ShowVendorPopup(npcID, vendorName)
 		end
 	end
 
-	vendorPopupTitle:SetText((currentPopupNpcName or "Vendor") .. "售卖：")
-	
+	vendorPopupTitle:SetText(string.format(db.L_VENDOR_SELLS, currentPopupNpcName or "Vendor"))
+
 	vendorCheckmarkToggle:Show()
 	vendorCheckmarkToggle:SetChecked(hb_settings.showVendorCheckmarks)
 	
 	recipeTitle:Hide()
 	
 	if hiddenCount > 0 then
-		vendorPopup.hiddenText:SetText("（" .. hiddenCount .. "个物品被隐藏）")
+		vendorPopup.hiddenText:SetText(string.format(db.L_NUM_HIDDEN, hiddenCount))
 		vendorPopup.hiddenText:Show()
 		titleSeparator:SetPoint("TOPLEFT", 10, -50)
 		titleSeparator:SetPoint("TOPRIGHT", -10, -50)
@@ -630,7 +667,7 @@ end
 local function ShowReagentsPopup(itemData)
 	local reagents = itemData.reagents
 	if not reagents then return end
-	vendorPopupTitle:SetText("需要材料：")
+	vendorPopupTitle:SetText(db.L_REAGENTS_REQ)
 	
 	vendorCheckmarkToggle:Hide()
 	vendorPopup.hiddenText:Hide()
@@ -667,7 +704,7 @@ ApplyBackdrop(previewFrame, 0.05, 0.05, 0.05, 0.98)
 previewFrame:Hide()
 
 local previewTitle = previewFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-previewTitle:SetFont(STANDARD_TEXT_FONT, 15); previewTitle:SetPoint("TOP", 0, -12); previewTitle:SetText("装饰奖励")
+previewTitle:SetFont(STANDARD_TEXT_FONT, 15); previewTitle:SetPoint("TOP", 0, -12); previewTitle:SetText("Decor Reward")
 previewTitle:SetWidth(280); previewTitle:SetTextColor(1, 0.82, 0)
 
 previewFrame.currentReward = nil
@@ -680,6 +717,7 @@ previewTexture:SetTexCoord(0.08, 0.92, 0.08, 0.92); previewFrame.texture = previ
 
 local previewModel = CreateFrame("PlayerModel", nil, previewFrame)
 previewModel:SetSize(288, 288); previewModel:SetPoint("BOTTOM", 0, 6)
+previewModel.currentModelID = nil
 previewModel:SetScript("OnModelLoaded", function(self)
 	self:MakeCurrentCameraCustom()
 	local modelID = self:GetModelFileID()
@@ -721,7 +759,7 @@ supportTitleBg:SetTexture("Interface\\Buttons\\WHITE8x8")
 supportTitleBg:SetPoint("TOPLEFT", 4, -4); supportTitleBg:SetPoint("TOPRIGHT", -4, -4); supportTitleBg:SetHeight(40)
 supportTitleBg:SetGradient("VERTICAL", CreateColor(0.15, 0.15, 0.15, 1), CreateColor(0.08, 0.08, 0.08, 1))
 local supportTitle = supportFrame:CreateFontString(nil, "OVERLAY")
-supportTitle:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE"); supportTitle:SetPoint("TOP", 0, -16); supportTitle:SetText("社区与支持"); supportTitle:SetTextColor(1, 0.85, 0, 1)
+supportTitle:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE"); supportTitle:SetPoint("TOP", 0, -16); supportTitle:SetText(db.L_COMMUNITY); supportTitle:SetTextColor(1, 0.85, 0, 1)
 local supportCloseBtn = CreateFrame("Button", nil, supportFrame, "UIPanelCloseButton")
 supportCloseBtn:SetPoint("TOPRIGHT", -2, -2); supportCloseBtn:SetSize(28, 28)
 
@@ -733,9 +771,9 @@ local function CreateSupportEditBox(text, url, yOffset)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 end
 
-CreateSupportEditBox("加入我们的Discord社区！", "https://dsc.gg/homebound", -54)
-CreateSupportEditBox("分享本插件给你的朋友", "https://www.curseforge.com/wow/addons/home-bound", -110)
-CreateSupportEditBox("欢迎赞赏！", "https://buymeacoffee.com/bettiold", -166)
+CreateSupportEditBox(db.L_LINK1, "https://dsc.gg/homebound", -54)
+CreateSupportEditBox(db.L_LINK2, "https://www.curseforge.com/wow/addons/home-bound", -110)
+CreateSupportEditBox(db.L_LINK3, "https://buymeacoffee.com/bettiold", -166)
 
 frame:SetScript("OnHide", function()
 	if wowheadPopup and wowheadPopup:IsShown() then wowheadPopup:Hide() end
@@ -749,10 +787,10 @@ titleBg:SetPoint("TOPLEFT", 4, -4); titleBg:SetPoint("TOPRIGHT", -4, -4); titleB
 titleBg:SetGradient("VERTICAL", CreateColor(0.15, 0.15, 0.15, 1), CreateColor(0.08, 0.08, 0.08, 1))
 
 local title = frame:CreateFontString(nil, "OVERLAY")
-title:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE"); title:SetPoint("TOP", 0, -14); title:SetText("HomeBound 家宅装饰清单"); title:SetTextColor(1, 0.85, 0, 1)
+title:SetFont(STANDARD_TEXT_FONT, 16, "OUTLINE"); title:SetPoint("TOP", 0, -14); title:SetText("Home Bound"); title:SetTextColor(1, 0.85, 0, 1)
 
 local subtitle = frame:CreateFontString(nil, "OVERLAY")
-subtitle:SetFont(STANDARD_TEXT_FONT, 11); subtitle:SetPoint("TOP", title, "BOTTOM", 0, -2); subtitle:SetText("追踪你的住宅装饰奖励"); subtitle:SetTextColor(0.7, 0.7, 0.7, 1)
+subtitle:SetFont(STANDARD_TEXT_FONT, 11); subtitle:SetPoint("TOP", title, "BOTTOM", 0, -2); subtitle:SetText(db.L_DESCRIPTION); subtitle:SetTextColor(0.7, 0.7, 0.7, 1)
 
 local infoIcon = CreateFrame("Button", nil, frame)
 infoIcon:SetSize(24, 24); infoIcon:SetPoint("TOPLEFT", 8, -8)
@@ -761,10 +799,8 @@ iconTexture:SetTexture("Interface\\BUTTONS\\UI-GuildButton-PublicNote-Up"); icon
 infoIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 infoIcon:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
-	GameTooltip:AddLine("家宅清单提示", 1, 0.82, 0)
-	GameTooltip:AddLine("\n右键点击可获取Wowhead链接", 1, 1, 1, true)
-	GameTooltip:AddLine("左键点击可在成就面板打开一个成就", 1, 1, 1, true)
-	GameTooltip:AddLine("\n要准确追踪成就进度，请至少登录联盟和部落角色各一次", 1, 1, 1, true)
+	GameTooltip:AddLine(db.L_TIPS_TITLE, 1, 0.82, 0)
+	GameTooltip:AddLine(db.L_TIPS, 1, 1, 1, true)
 	GameTooltip:Show()
 end)
 infoIcon:SetScript("OnLeave", function(self) GameTooltip:Hide() end)
@@ -776,8 +812,8 @@ supportIconTexture:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\discord"); 
 supportIcon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 supportIcon:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
-	GameTooltip:AddLine("社区与支持", 1, 0.82, 0)
-	GameTooltip:AddLine("\n点击分享本插件", 1, 1, 1, true)
+	GameTooltip:AddLine(db.L_COMMUNITY, 1, 0.82, 0)
+	GameTooltip:AddLine("\n" .. db.L_CLICK_TO_SHARE, 1, 1, 1, true)
 	GameTooltip:Show()
 end)
 supportIcon:SetScript("OnLeave", function(self) GameTooltip:Hide() end)
@@ -798,7 +834,7 @@ twitchDropBg:SetTexture(DROP_REMINDER_TEXTURE)
 local twitchDropTitle = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 twitchDropTitle:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
 twitchDropTitle:SetPoint("TOP", 19, -8)
-twitchDropTitle:SetText("Twitch掉宝")
+twitchDropTitle:SetText(db.L_TWITCH_DROP)
 twitchDropTitle:SetTextColor(1, 0.82, 0)
 
 local twitchDropTimer = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -826,9 +862,9 @@ local function UpdateTwitchDrop()
 	else
 		local daysLeft = math.ceil(timeLeft / 86400)
 		if daysLeft == 1 then
-			twitchDropTimer:SetText("仅剩1天")
+			twitchDropTimer:SetText(db.L_1_DAY_LEFT)
 		else
-			twitchDropTimer:SetText("还有" .. daysLeft .. "天")
+			twitchDropTimer:SetText(string.format(db.L_NUM_DAYS_LEFT, daysLeft))
 		end
 		twitchDropFrame:Show()
 	end
@@ -891,10 +927,10 @@ local function CreateBottomTab(id, text, iconPath)
 	return tab
 end
 
-local tabDecor = CreateBottomTab("Decor", "可解锁", "Interface\\Icons\\INV_Crate_03")
-local tabVendors = CreateBottomTab("Vendors", "商人", "Interface\\Icons\\INV_Misc_Bag_10")
-local tabDrops = CreateBottomTab("Drops", "掉落", "Interface\\Icons\\Achievement_Boss_Onyxia") 
-local tabProfessions = CreateBottomTab("Professions", "专业", "Interface\\Icons\\Trade_Alchemy")
+local tabDecor = CreateBottomTab("Decor", db.L_TAB1_UNLOCKABLES, "Interface\\Icons\\INV_Crate_03")
+local tabVendors = CreateBottomTab("Vendors", db.L_TAB2_VENDORS, "Interface\\Icons\\INV_Misc_Bag_10")
+local tabDrops = CreateBottomTab("Drops", db.L_TAB3_DROPS, "Interface\\Icons\\Achievement_Boss_Onyxia") 
+local tabProfessions = CreateBottomTab("Professions", db.L_TAB4_PROFESSIONS, "Interface\\Icons\\Trade_Alchemy")
 UpdateTabStyles()
 
 local function RefreshVendorPopup()
@@ -904,32 +940,32 @@ local function RefreshVendorPopup()
 end
 
 local filterButton = CreateFrame("DropdownButton", "HB_FilterButton", frame, "WowStyle1FilterDropdownTemplate")
-filterButton:SetSize(120, 24); filterButton:SetPoint("TOPLEFT", 10, -60); filterButton:SetText("筛选")
+filterButton:SetSize(120, 24); filterButton:SetPoint("TOPLEFT", 10, -60); filterButton:SetText(db.L_FILTERS)
 filterButton.Text:ClearAllPoints(); filterButton.Text:SetPoint("CENTER")
 filterButton:SetupMenu(function(dropdown, rootDescription)
 	local activeFilters = hb_settings.tabFilters[currentTab] or {}
-	rootDescription:CreateCheckbox("隐藏已完成", function() return hb_settings.hideCompleted end, function() hb_settings.hideCompleted = not hb_settings.hideCompleted; BuildUI() end)
-	rootDescription:CreateCheckbox("隐藏非偏好物品", function() return hb_settings.hideNonFavorited end, function() hb_settings.hideNonFavorited = not hb_settings.hideNonFavorited; BuildUI() end)
+	rootDescription:CreateCheckbox(db.L_HIDE_COMPLETED, function() return hb_settings.hideCompleted end, function() hb_settings.hideCompleted = not hb_settings.hideCompleted; BuildUI() end)
+	rootDescription:CreateCheckbox(db.L_HIDE_NONFAVORITED, function() return hb_settings.hideNonFavorited end, function() hb_settings.hideNonFavorited = not hb_settings.hideNonFavorited; BuildUI() end)
 	rootDescription:CreateDivider()
 	if currentTab == "decor" then
-		rootDescription:CreateCheckbox("成就", function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI() end)
-		rootDescription:CreateCheckbox("任务", function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI() end)
+		rootDescription:CreateCheckbox(db.L_ACHIEVEMENTS, function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI() end)
+		rootDescription:CreateCheckbox(db.L_QUESTS, function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI() end)
 		rootDescription:CreateDivider()
 	end
-	local factionMenu = rootDescription:CreateButton("阵营")
-	factionMenu:CreateCheckbox("中立", function() return activeFilters.neutral end, function() activeFilters.neutral = not activeFilters.neutral; BuildUI() end)
-	factionMenu:CreateCheckbox("联盟", function() return activeFilters.alliance end, function() activeFilters.alliance = not activeFilters.alliance; BuildUI() end)
-	factionMenu:CreateCheckbox("部落", function() return activeFilters.horde end, function() activeFilters.horde = not activeFilters.horde; BuildUI() end)
+	local factionMenu = rootDescription:CreateButton(db.L_FACTION)
+	factionMenu:CreateCheckbox(db.L_NEUTRAL, function() return activeFilters.neutral end, function() activeFilters.neutral = not activeFilters.neutral; BuildUI() end)
+	factionMenu:CreateCheckbox(db.L_ALLIANCE, function() return activeFilters.alliance end, function() activeFilters.alliance = not activeFilters.alliance; BuildUI() end)
+	factionMenu:CreateCheckbox(db.L_HORDE, function() return activeFilters.horde end, function() activeFilters.horde = not activeFilters.horde; BuildUI() end)
 	
 	if currentTab == "vendors" then
-		local reqMenu = rootDescription:CreateButton("需求")
-		reqMenu:CreateCheckbox("成就", function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI(); RefreshVendorPopup() end)
-		reqMenu:CreateCheckbox("任务", function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI(); RefreshVendorPopup() end)
-		reqMenu:CreateCheckbox("声望", function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
+		local reqMenu = rootDescription:CreateButton(db.L_REQUIRES)
+		reqMenu:CreateCheckbox(db.L_ACHIEVEMENT, function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI(); RefreshVendorPopup() end)
+		reqMenu:CreateCheckbox(db.L_QUEST, function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI(); RefreshVendorPopup() end)
+		reqMenu:CreateCheckbox(db.L_REPUTATION, function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
 	end
 
 	rootDescription:CreateDivider()
-	rootDescription:CreateButton("重置筛选", function() 
+	rootDescription:CreateButton(db.L_RESET_FILTERS, function() 
 		activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true; 
 		if currentTab == "decor" then activeFilters.achievement = true; activeFilters.quest = true; end
 		if currentTab == "vendors" then activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; end
@@ -965,7 +1001,7 @@ optionsBtn:SetScript("OnClick", function()
 	if hb_options_category then Settings.OpenToCategory(hb_options_category:GetID()) end 
 end)
 optionsBtn:SetScript("OnEnter", function(self) 
-	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT"); GameTooltip:SetText("选项"); GameTooltip:Show() 
+	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT"); GameTooltip:SetText(db.L_OPTIONS); GameTooltip:Show() 
 end)
 optionsBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
@@ -1036,8 +1072,10 @@ local function ClearWidgets()
 end
 
 local function CreateHeader(parent, group, total, completed, y)
-	if collapsedHeaders[group.name] == nil then collapsedHeaders[group.name] = true end
-	local collapsed = collapsedHeaders[group.name]
+	if not collapsedHeaders[currentTab] then collapsedHeaders[currentTab] = {} end
+	if collapsedHeaders[currentTab][group.name] == nil then collapsedHeaders[currentTab][group.name] = true end
+	
+	local collapsed = collapsedHeaders[currentTab][group.name]
 	local percent = total > 0 and math.floor((completed / total) * 100) or 0
 	local header = AcquireHeader(parent)
 	header:SetPoint("TOPLEFT", 0, y)
@@ -1046,7 +1084,10 @@ local function CreateHeader(parent, group, total, completed, y)
 	header.text:SetText(group.name); header.text:SetTextColor(1, 1, 1, 1)
 	local color = (percent == 100) and CreateColor(0.2, 1, 0.2, 1) or ((percent >= 50) and CreateColor(1, 0.82, 0, 1) or CreateColor(0.9, 0.9, 0.9, 1))
 	header.progress:SetText(string.format("%d/%d (%d%%)", completed, total, percent)); header.progress:SetTextColor(color:GetRGBA())
-	header:SetScript("OnClick", function() collapsedHeaders[group.name] = not collapsed; BuildUI() end)
+	header:SetScript("OnClick", function() 
+		collapsedHeaders[currentTab][group.name] = not collapsed
+		BuildUI() 
+	end)
 	header:SetScript("OnEnter", function(self) self.bg:SetGradient("HORIZONTAL", CreateColor(0.18, 0.18, 0.18, 1), CreateColor(0.12, 0.12, 0.12, 1)) end)
 	header:SetScript("OnLeave", function(self) self.bg:SetGradient("HORIZONTAL", CreateColor(0.12, 0.12, 0.12, 0.8), CreateColor(0.08, 0.08, 0.08, 0.8)) end)
 	table.insert(activeWidgets, header)
@@ -1057,13 +1098,34 @@ local function UpdatePreviewDisplay()
 	if not previewFrame.currentReward or not previewFrame:IsShown() then return end
 	local reward = previewFrame.currentReward
 	local index = previewFrame.currentRewardIndex
-	local titleText = (type(reward.title) == "table") and reward.title[index] or reward.title or "装饰奖励"
+	
+	local titleText = db.L_LOADING_ITEM
+	local itemIDForName = reward.itemID
+	
+	if type(itemIDForName) == "table" then
+		itemIDForName = itemIDForName[index]
+	end
+	
+	if itemIDForName then
+		titleText = GetCachedItemName(itemIDForName)
+	else
+		titleText = (type(reward.title) == "table") and reward.title[index] or reward.title or "Decor Reward"
+	end
+	
 	previewTitle:SetText(titleText)
+	
 	local hasPreview = false
 	if reward.model3D then
 		local modelId = (type(reward.model3D) == "table") and reward.model3D[index] or reward.model3D
 		if modelId then
-			previewFrame.model:Show(); previewFrame.texture:Hide(); previewFrame.model:SetModel(modelId); rotation = 0; hasPreview = true
+			previewFrame.model:Show(); previewFrame.texture:Hide(); 
+			
+			if previewFrame.model.currentModelID ~= modelId then
+				previewFrame.model:SetModel(modelId)
+				previewFrame.model.currentModelID = modelId
+				rotation = 0
+			end
+			hasPreview = true
 		end
 	elseif reward.texture then
 		local textureId = (type(reward.texture) == "table") and reward.texture[index] or reward.texture
@@ -1144,8 +1206,10 @@ local function CleanupLineState(line, isFavorited)
 	ResetCursor()
 	GameTooltip:Hide()
 	smallPreviewFrame:Hide()
-	if previewFrame then
-		previewFrame:Hide(); previewFrame.model:Hide(); previewFrame.texture:Hide(); previewFrame.currentReward = nil; 
+	if previewFrame and not isRebuilding then
+		previewFrame:Hide(); previewFrame.model:Hide(); 
+		previewFrame.texture:Hide(); previewFrame.currentReward = nil;
+		previewFrame.model.currentModelID = nil 
 		if line.nextButton then line.nextButton:Hide() end
 	end
 	if not isFavorited then
@@ -1174,6 +1238,7 @@ local function StandardizeLineScripts(line, onEnter, onClick, onLeave, isFavorit
 	end)
 	line:SetScript("OnClick", onClick)
 	line:SetScript("OnLeave", function(self)
+		if isRebuilding then return end
 		if self.starButton:IsMouseOver() then return end
 		CleanupLineState(self, isFavorited)
 		if onLeave then onLeave(self) end
@@ -1183,9 +1248,14 @@ end
 local function CreateVendorLine(parent, vendor, y)
 	local isComplete, missingCount = GetVendorStatus(vendor.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
-	local nameText = vendor.title or "未知NPC"
-	if not isComplete and missingCount > 0 then nameText = nameText .. "（" .. missingCount .. "缺失）" end
-	local mapName = "未知区域"
+	
+	local realName, isLoading = GetCachedNpcName(vendor.id)
+	local nameText = realName
+	if not isLoading and not isComplete and missingCount > 0 then 
+		nameText = string.format("%s " .. db.L_NUM_MISSING, nameText, missingCount)
+	end
+
+	local mapName = "Unknown Zone"
 	if vendor.mapID then
 		local mapInfo = C_Map.GetMapInfo(vendor.mapID); if mapInfo and mapInfo.name then mapName = mapInfo.name end
 	end
@@ -1194,13 +1264,16 @@ local function CreateVendorLine(parent, vendor, y)
 	StandardizeLineScripts(line, function(self)
 		if not self.starButton:IsMouseOver() then SetCursor("BUY_CURSOR") end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:AddLine(vendor.title, 1, 1, 1)
+		
+		local tipName = npcNameCache[vendor.id] or vendor.title
+		GameTooltip:AddLine(tipName, 1, 1, 1)
+		
 		if vendor.mapID then GameTooltip:AddLine(mapName, 1, 0.82, 0) end
-		GameTooltip:AddLine("\n|cff00ff00<左键点击>|r查看售卖商品", 1, 1, 1)
-		GameTooltip:AddLine("|cff00ff00<右键点击>|r添加地图标记", 1, 1, 1)
+		GameTooltip:AddLine(db.L_OPEN_VENDOR_ITEMS, 1, 1, 1)
+		GameTooltip:AddLine(db.L_ADD_MAP_PIN, 1, 1, 1)
 		GameTooltip:Show()
 	end, function(self, button)
-		if button == "LeftButton" then ShowVendorPopup(vendor.id, vendor.title)
+		if button == "LeftButton" then ShowVendorPopup(vendor.id, npcNameCache[vendor.id] or vendor.title)
 		elseif button == "RightButton" then
 			if InCombatLockdown() then return end
 			local targetMapID = vendor.mapIDWaypoint or vendor.mapID
@@ -1224,26 +1297,26 @@ local function CreateDropLine(parent, dropItem, y)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local leftText = itemName
 	
-	local rightTextString = "未知来源"
-	local mapName = "未知区域"
+	local rightTextString = "Unknown Source"
+	local mapName = "Unknown Zone"
 	
 	if dropItem.encounter then
 		local name = EJ_GetEncounterInfo(dropItem.encounter)
-		local encounterName = name or "未知副本"
+		local encounterName = name or "Unknown Encounter"
 		
 		if dropItem.mapID then
 			local mapInfo = C_Map.GetMapInfo(dropItem.mapID)
 			if mapInfo and mapInfo.name then mapName = mapInfo.name end
 		end
-		rightTextString = encounterName .. " - " .. mapName
+		rightTextString = string.format(db.L_NPC_IN_ZONE, encounterName, mapName)
 	elseif dropItem.other then
 		rightTextString = dropItem.other
 	elseif dropItem.sources and #dropItem.sources > 0 then
-		if not isLoading and #dropItem.sources >= 2 then leftText = leftText .. "（" .. #dropItem.sources .. "个来源）" end
+		if not isLoading and #dropItem.sources >= 2 then leftText = string.format("%s " .. db.L_NUM_SOURCES, leftText, #dropItem.sources) end
 		local firstSource = dropItem.sources[1]
 		local mapInfo = C_Map.GetMapInfo(firstSource.mapID)
 		if mapInfo and mapInfo.name then mapName = mapInfo.name end
-		rightTextString = (#dropItem.sources == 1) and (firstSource.title .. " - " .. mapName) or ("多处掉落：" .. mapName)
+		rightTextString = (#dropItem.sources == 1) and (string.format(db.L_NPC_IN_ZONE, firstSource.title, mapName)) or (string.format(db.L_MULTIPLE_DROPS, mapName))
 	end
 	
 	local isFav = IsFavorited(dropItem)
@@ -1256,23 +1329,23 @@ local function CreateDropLine(parent, dropItem, y)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(dropItem.id); 
 			
 			if dropItem.encounter then
-				GameTooltip:AddLine("\n掉落自：", 1, 0.82, 0)
+				GameTooltip:AddLine(db.L_DROPS_FROM, 1, 0.82, 0)
 				local name = EJ_GetEncounterInfo(dropItem.encounter)
-				GameTooltip:AddLine(name or "未知副本", 1, 1, 1)
+				GameTooltip:AddLine(name or "Unknown Encounter", 1, 1, 1)
 			elseif dropItem.other then
-				GameTooltip:AddLine("\n来源：", 1, 0.82, 0)
+				GameTooltip:AddLine(db.L_SOURCE, 1, 0.82, 0)
 				GameTooltip:AddLine(dropItem.other, 1, 1, 1)
 			elseif dropItem.sources then 
-				GameTooltip:AddLine("\n掉落自：", 1, 0.82, 0)
+				GameTooltip:AddLine(db.L_DROPS_FROM, 1, 0.82, 0)
 				for _, src in ipairs(dropItem.sources) do GameTooltip:AddLine(src.title, 1, 1, 1) end 
 			end
 			
-			GameTooltip:AddLine("\n|cff00ff00<左键点击>|r预览装饰", 1, 1, 1)
+			GameTooltip:AddLine(db.L_OPEN_DECOR, 1, 1, 1)
 			
 			if dropItem.encounter or (dropItem.other and dropItem.mapID) then
-				GameTooltip:AddLine("|cff00ff00<右键点击>|r打开地图", 1, 1, 1)
+				GameTooltip:AddLine(db.L_OPEN_MAP, 1, 1, 1)
 			elseif dropItem.sources then
-				GameTooltip:AddLine("|cff00ff00<右键点击>|r创建地图标记", 1, 1, 1)
+				GameTooltip:AddLine(db.L_ADD_MAP_PIN, 1, 1, 1)
 			end
 			
 			GameTooltip:Show()
@@ -1327,8 +1400,8 @@ local function CreateProfessionLine(parent, profItem, y)
 		item:ContinueOnItemLoad(function()
 			if not self:IsMouseOver() and not self.starButton:IsMouseOver() then return end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(profItem.id); 
-			GameTooltip:AddLine("\n|cff00ff00<左键点击>|r查看装饰预览", 1, 1, 1)
-			GameTooltip:AddLine("|cff00ff00<右键点击>|r查看制作材料", 1, 1, 1)
+			GameTooltip:AddLine(db.L_OPEN_DECOR, 1, 1, 1)
+			GameTooltip:AddLine(db.L_OPEN_REAGENTS, 1, 1, 1)
 			GameTooltip:Show()
 			local decorData = db.decorItem[profItem.id]
 			if decorData and not decorData.thumbnailID then
@@ -1357,10 +1430,10 @@ local function CreateRewardLine(parent, reward, y)
 	local displayName, isQuestLoading = nil, false
 	if reward.type == "quest" then
 		displayName = questTitleCache[primaryID] or C_QuestLog.GetTitleForQuestID(primaryID)
-		if displayName then questTitleCache[primaryID] = displayName else displayName = "任务加载中……"; isQuestLoading = true end
+		if displayName then questTitleCache[primaryID] = displayName else displayName = db.L_LOADING_QUEST; isQuestLoading = true end
 	else
 		local _, name = GetAchievementInfo(primaryID)
-		displayName = name or "未知成就"
+		displayName = name or "Unknown Achievement"
 	end
 	local isComplete = IsRewardComplete(reward)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
@@ -1374,14 +1447,14 @@ local function CreateRewardLine(parent, reward, y)
 		QuestEventListener:AddCallback(primaryID, function()
 			local newName = C_QuestLog.GetTitleForQuestID(primaryID)
 			if newName and line.text:IsVisible() then line.text:SetText(newName); questTitleCache[primaryID] = newName
-			elseif line.text:IsVisible() then line.text:SetText("未知任务") end
+			elseif line.text:IsVisible() then line.text:SetText("Unknown Quest") end
 		end)
 	end
 	if not line.nextButton then
 		local nextButton = CreateFrame("Button", nil, line)
 		nextButton:SetPoint("RIGHT", line.rightText, "LEFT", -8, 0); nextButton:SetSize(48, 22)
 		local nextButtonText = nextButton:CreateFontString(nil, "ARTWORK", "GameFontNormal"); nextButtonText:SetAllPoints(); nextButtonText:SetFont(STANDARD_TEXT_FONT, 12)
-		nextButtonText:SetText("(切换)"); nextButton:SetPropagateMouseMotion(true)
+		nextButtonText:SetText(db.L_NEXT_BUTTON); nextButton:SetPropagateMouseMotion(true)
 		nextButton.text = nextButtonText
 		nextButton:SetScript("OnClick", function() CycleReward(1) end)
 		line.nextButton = nextButton
@@ -1395,7 +1468,14 @@ local function CreateRewardLine(parent, reward, y)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		if reward.type == "quest" then GameTooltip:SetHyperlink("quest:" .. primaryID) else GameTooltip:SetHyperlink(GetAchievementLink(primaryID)) end
 		GameTooltip:Show()
-		previewFrame.currentReward = reward; previewFrame.currentRewardIndex = 1
+		
+		local isSameReward = previewFrame:IsShown() and previewFrame.currentReward == reward
+		
+		previewFrame.currentReward = reward
+		if not isSameReward then
+			previewFrame.currentRewardIndex = 1
+		end
+		
 		local rewardsTable = reward.model3D or reward.texture
 		if type(rewardsTable) == "table" then previewFrame.totalRewards = #rewardsTable
 		else previewFrame.totalRewards = (rewardsTable ~= nil and rewardsTable ~= "") and 1 or 0 end
@@ -1422,11 +1502,12 @@ local function CreateRewardLine(parent, reward, y)
 end
 
 function BuildUI()
+	isRebuilding = true
 	ClearWidgets()
 	local y = 0
 	local hasContent = false
 	local dataSource = (currentTab == "vendors" and db.vendors) or (currentTab == "drops" and db.drops) or (currentTab == "professions" and db.professions) or db.collections
-	if not dataSource then return end
+	if not dataSource then isRebuilding = false; return end
 	local activeFilters = hb_settings.tabFilters[currentTab] or {}
 	for _, group in ipairs(dataSource) do
 		local groupTotal = 0
@@ -1452,20 +1533,39 @@ function BuildUI()
 					if currentSearchQuery ~= "" then
 						local nameToCheck = ""
 						if currentTab == "vendors" then
-							 nameToCheck = item.title or ""
+							nameToCheck = GetCachedNpcName(item.id)
 						elseif currentTab == "drops" or currentTab == "professions" then
-							 nameToCheck = GetCachedItemName(item.id)
+							nameToCheck = GetCachedItemName(item.id)
 						else
-							 local primaryID = item.id
-							 if type(item.id) == "table" then primaryID = item.id[currentFaction] end
-							 if item.type == "quest" then
-									nameToCheck = questTitleCache[primaryID] or C_QuestLog.GetTitleForQuestID(primaryID) or ""
-							 else
-									local _, achievName = GetAchievementInfo(primaryID)
-									nameToCheck = achievName or ""
-							 end
+							local primaryID = item.id
+							if type(item.id) == "table" then primaryID = item.id[currentFaction] end
+							if item.type == "quest" then
+								local qID = primaryID
+								if questTitleCache[qID] then
+									nameToCheck = questTitleCache[qID]
+								else
+									local t = C_QuestLog.GetTitleForQuestID(qID)
+									if t then
+										questTitleCache[qID] = t
+										nameToCheck = t
+									else
+										nameToCheck = ""
+										QuestEventListener:AddCallback(qID, function() 
+											local newT = C_QuestLog.GetTitleForQuestID(qID)
+											if newT then 
+												questTitleCache[qID] = newT
+												RequestUpdate()
+											end
+										end)
+									end
+								end
+							else
+								local _, achievName = GetAchievementInfo(primaryID)
+								nameToCheck = achievName or ""
+							end
 						end
-						if nameToCheck == "" or not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true) then
+						
+						if nameToCheck == "" or (nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true)) then
 							showSearch = false
 						end
 					end
@@ -1549,10 +1649,11 @@ function BuildUI()
 	if not hasContent then
 		local msg = scrollChild:CreateFontString(nil, "OVERLAY")
 		msg:SetFont(STANDARD_TEXT_FONT, 14); msg:SetPoint("TOP", 0, -50)
-		msg:SetText("此分类的住宅装饰已集齐！\n尝试调整筛选规则")
+		msg:SetText(db.L_ALL_COLLECTED)
 		msg:SetTextColor(0.9, 0.9, 0.9, 1); table.insert(activeWidgets, msg)
 	end
 	scrollChild:SetHeight(math.abs(y) + 20)
+	isRebuilding = false
 end
 
 local function UpdateEscBehavior()
@@ -1587,15 +1688,15 @@ local function CreateOptionsPanel()
 	local configFrame = CreateFrame("Frame", "HB_ConfigFrame", UIParent)
 	configFrame.name = "Home Bound"
 	local configTitle = configFrame:CreateFontString(nil, "ARTWORK")
-	configTitle:SetFont(STANDARD_TEXT_FONT, 16); configTitle:SetPoint("TOPLEFT", 16, -16); configTitle:SetText("HomeBound 设置")
+	configTitle:SetFont(STANDARD_TEXT_FONT, 16); configTitle:SetPoint("TOPLEFT", 16, -16); configTitle:SetText(db.L_SETTINGS_TITLE)
 	local escCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	escCheck:SetPoint("TOPLEFT", configTitle, "BOTTOMLEFT", 0, -20)
-	escCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); escCheck.Text:SetTextColor(1, 0.82, 0); escCheck.Text:SetText(" 按ESC关闭HomeBound窗口")
+	escCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); escCheck.Text:SetTextColor(1, 0.82, 0); escCheck.Text:SetText(db.L_ESC_TO_CLOSE)
 	escCheck:SetChecked(hb_settings.closeOnEsc)
 	escCheck:SetScript("OnClick", function(self) hb_settings.closeOnEsc = self:GetChecked(); UpdateEscBehavior() end)
 	local mmCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	mmCheck:SetPoint("TOPLEFT", escCheck, "BOTTOMLEFT", 0, -10)
-	mmCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); mmCheck.Text:SetTextColor(1, 0.82, 0); mmCheck.Text:SetText(" 小地图按钮")
+	mmCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); mmCheck.Text:SetTextColor(1, 0.82, 0); mmCheck.Text:SetText(db.L_MINIMAP_BUTTON)
 	mmCheck:SetChecked(hb_settings.showMinimapButton)
 	mmCheck:SetScript("OnClick", function(self) 
 		hb_settings.showMinimapButton = self:GetChecked()
@@ -1605,7 +1706,7 @@ local function CreateOptionsPanel()
 	end)
 	local merchantCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	merchantCheck:SetPoint("TOPLEFT", mmCheck, "BOTTOMLEFT", 0, -10)
-	merchantCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); merchantCheck.Text:SetTextColor(1, 0.82, 0); merchantCheck.Text:SetText(" 在商人框架中包含醒目标记")
+	merchantCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); merchantCheck.Text:SetTextColor(1, 0.82, 0); merchantCheck.Text:SetText(db.L_INCLUDE_CHECKMARKS_MERCHANT)
 	merchantCheck:SetChecked(hb_settings.showMerchantCheckmarks)
 	merchantCheck:SetScript("OnClick", function(self)
 		local checked = self:GetChecked()
@@ -1615,14 +1716,14 @@ local function CreateOptionsPanel()
 	end)
 	local tomCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	tomCheck:SetPoint("TOPLEFT", merchantCheck, "BOTTOMLEFT", 0, -10)
-	tomCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); tomCheck.Text:SetTextColor(1, 0.82, 0); tomCheck.Text:SetText(" 使用TomTom导航")
+	tomCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); tomCheck.Text:SetTextColor(1, 0.82, 0); tomCheck.Text:SetText(db.L_TOMTOM)
 	tomCheck:SetChecked(hb_settings.useTomTom)
 	tomCheck:SetScript("OnClick", function(self) hb_settings.useTomTom = self:GetChecked() end)
-	if not TomTom then tomCheck:Disable(); tomCheck.Text:SetText(" 使用TomTom导航（未安装）") end
+	if not TomTom then tomCheck:Disable(); tomCheck.Text:SetText(db.L_TOMTOM_NOT_INSTALLED) end
 
 	local twitchCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	twitchCheck:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -10)
-	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText(" 隐藏Twitch掉宝提醒")
+	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText(db.L_HIDE_TWITCH_DROP)
 	twitchCheck:SetChecked(hb_settings.hideTwitchDrop)
 	twitchCheck:SetScript("OnClick", function(self) 
 		hb_settings.hideTwitchDrop = self:GetChecked() 
@@ -1630,7 +1731,7 @@ local function CreateOptionsPanel()
 	end)
 
 	local scaleLabel = configFrame:CreateFontString(nil, "ARTWORK")
-	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText("UI缩放")
+	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText(db.L_UI_SCALE)
 	local scaleSlider = CreateFrame("Slider", nil, configFrame, "MinimalSliderWithSteppersTemplate")
 	scaleSlider:SetWidth(200)
 	scaleSlider:SetHeight(20)
@@ -1648,16 +1749,16 @@ local function CreateOptionsPanel()
 		frame:SetScale(rounded); supportFrame:SetScale(rounded); vendorPopup:SetScale(rounded); wowheadPopup:SetScale(rounded)
 	end)
 	local keybindLabel = configFrame:CreateFontString(nil, "ARTWORK")
-	keybindLabel:SetFont(STANDARD_TEXT_FONT, 14); keybindLabel:SetTextColor(1, 0.82, 0); keybindLabel:SetPoint("TOPLEFT", scaleSlider, "BOTTOMLEFT", 0, -30); keybindLabel:SetText("设置窗口快捷键")
+	keybindLabel:SetFont(STANDARD_TEXT_FONT, 14); keybindLabel:SetTextColor(1, 0.82, 0); keybindLabel:SetPoint("TOPLEFT", scaleSlider, "BOTTOMLEFT", 0, -30); keybindLabel:SetText(db.L_TOGGLE_KEYBIND)
 	local keybindBtn = CreateFrame("Button", nil, configFrame, "UIPanelButtonTemplate")
 	keybindBtn:SetPoint("LEFT", keybindLabel, "RIGHT", 10, 0); keybindBtn:SetSize(140, 28)
 	keybindBtn.Text:SetFont(STANDARD_TEXT_FONT, 14); keybindBtn:RegisterForClicks("AnyUp")
-	keybindBtn:SetText(hb_settings.toggleKeybind or "未绑定")
+	keybindBtn:SetText(hb_settings.toggleKeybind or db.L_NOT_BOUND)
 	keybindBtn:SetScript("OnEnter", function(self)
 		if hb_settings.toggleKeybind and hb_settings.toggleKeybind ~= "" then
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:AddLine("HomeBound（" .. hb_settings.toggleKeybind .. "）", 1, 1, 1)
-			GameTooltip:AddLine("|cff00ff00<右键点击解除绑定>", 1, 1, 1)
+			GameTooltip:AddLine("Home Bound (" .. hb_settings.toggleKeybind .. ")", 1, 1, 1)
+			GameTooltip:AddLine(db.L_UNBIND, 1, 1, 1)
 			GameTooltip:Show()
 		end
 	end)
@@ -1665,17 +1766,17 @@ local function CreateOptionsPanel()
 	keybindBtn:SetScript("OnClick", function(self, button)
 		if button == "RightButton" then
 			hb_settings.toggleKeybind = nil
-			self:SetText("未绑定")
+			self:SetText(db.L_NOT_BOUND)
 			UpdateKeyBinding()
 			GameTooltip:Hide()
 		else
-			self:SetText("请设置按键……")
+			self:SetText(db.L_PRESS_A_KEY)
 			self:EnableKeyboard(true)
 			self:SetScript("OnKeyDown", function(btn, key)
 				if key == "LSHIFT" or key == "RSHIFT" or key == "LCTRL" or key == "RCTRL" or key == "LALT" or key == "RALT" then return end
 				if key == "ESCAPE" then
 					btn:EnableKeyboard(false)
-					btn:SetText(hb_settings.toggleKeybind or "未绑定")
+					btn:SetText(hb_settings.toggleKeybind or db.L_NOT_BOUND)
 					btn:SetScript("OnKeyDown", nil)
 				else
 					local modifier = ""
@@ -1692,7 +1793,7 @@ local function CreateOptionsPanel()
 			end)
 		end
 	end)
-	local category = Settings.RegisterCanvasLayoutCategory(configFrame, "HomeBound 装饰清单")
+	local category = Settings.RegisterCanvasLayoutCategory(configFrame, "Home Bound")
 	Settings.RegisterAddOnCategory(category)
 	hb_options_category = category
 end
@@ -1749,6 +1850,7 @@ init:RegisterEvent("PLAYER_ENTERING_WORLD")
 init:RegisterEvent("ACHIEVEMENT_EARNED")
 init:RegisterEvent("QUEST_TURNED_IN")
 init:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
+init:RegisterEvent("TOOLTIP_DATA_UPDATE")
 
 init:SetScript("OnEvent", function(self, event, addon, ...)
 	if event == "ADDON_LOADED" and addon == "HomeBound" then
@@ -1797,7 +1899,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 					elseif button == "RightButton" then Settings.OpenToCategory(hb_options_category:GetID()) end
 				end
 			})
-			function dataobj:OnTooltipShow() self:AddLine("|cffffffffHomeBound 装饰清单|r"); self:AddLine("|cff00ff00<左键打开窗口>\n<右键打开设置>"); self:SetScale(GameTooltip:GetScale()) end
+			function dataobj:OnTooltipShow() self:AddLine("|cffffffffHome Bound|r"); self:AddLine(db.L_MINIMAP_DESCRIPTION); self:SetScale(GameTooltip:GetScale()) end
 			LibDBIcon:Register("HomeBound", dataobj, dbHB.minimap)
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
@@ -1831,6 +1933,23 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		end
 		if decorID == TWITCH_DROP_DECOR_ID then
 			UpdateTwitchDrop()
+		end
+	elseif event == "TOOLTIP_DATA_UPDATE" then
+		if next(pendingNpcRequests) then
+			local foundNew = false
+			for npcID in pairs(pendingNpcRequests) do
+				local link = "unit:Creature-0-0-0-0-" .. npcID
+				local data = C_TooltipInfo.GetHyperlink(link)
+				if data and data.lines and data.lines[1] then
+					local lineText = data.lines[1].leftText
+					if lineText and lineText ~= "" and lineText ~= UNKNOWN and lineText ~= "Unknown" then
+						npcNameCache[npcID] = lineText
+						pendingNpcRequests[npcID] = nil 
+						foundNew = true
+					end
+				end
+			end
+			if foundNew then RequestUpdate() end
 		end
 	end
 end)

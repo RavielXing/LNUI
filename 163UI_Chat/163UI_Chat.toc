@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][聊天]|r 163UI_Chat
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 聊天增强
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 聊天增強

@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][界面]|r Mount Journal Enhanced
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 坐骑收集增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 坐騎收集增強

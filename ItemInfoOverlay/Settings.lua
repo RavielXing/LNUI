@@ -229,7 +229,7 @@ local settings = {
             name = L["tooltip.itemLevel.title"],
             tooltip = L["tooltip.itemLevel.tooltip"],
             key = "tooltip.itemLevel.enable",
-            default = false,--lnui
+            default = true,--lnui
         },
         {
             -- 聊天链接增强

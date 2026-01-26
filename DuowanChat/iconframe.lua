@@ -260,6 +260,11 @@ if CoreOnEvent then
     CoreOnEvent("PLAYER_ENTERING_WORLD", function()
         local origs = {}
         local function ChatFrame_ReplaceIconAndGroupExpressions(message, noIconReplacement)
+            -- 检查消息是否为字符串类型，如果不是（可能是secret value）直接返回
+            if type(message) ~= "string" then
+                return message;
+            end
+            
             for tag in string.gmatch(message, "%b{}") do
                 local term = strlower(string.gsub(tag, "[{}]", ""));
                 if ( not noIconReplacement and ICON_TAG_LIST[term] and ICON_LIST[ICON_TAG_LIST[term]] ) then
@@ -268,9 +273,17 @@ if CoreOnEvent then
             end
             return message;
         end
+        
         local addMessageReplace = function(self, msg, ...)
-            origs[self](self, msg and ChatFrame_ReplaceIconAndGroupExpressions(msg) or msg, ...)
+            -- 添加消息类型检查
+            if type(msg) == "string" then
+                origs[self](self, ChatFrame_ReplaceIconAndGroupExpressions(msg), ...)
+            else
+                -- 如果是非字符串类型（如secret value），直接传递原始消息
+                origs[self](self, msg, ...)
+            end
         end
+        
         WithAllAndFutureChatFrames(function(cf)
             if cf:GetID() == 2 then return end
             origs[cf] = cf.AddMessage
@@ -313,4 +326,3 @@ function DWC_OnUpdate(self,elapsed)
 		self.showTimer = self.showTimer - elapsed; 
 	end 
 end
-

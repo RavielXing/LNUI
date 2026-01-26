@@ -1,4 +1,4 @@
-## Interface: 100105
+## Interface: 120000, 120001
 ## Title: LuaServerDefinitions
 ## Notes: Development Tools
 ## Version: #v12.0.0.545

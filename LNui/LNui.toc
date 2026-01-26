@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][管理]|r LNui
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 老农小功能集
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 老农小功能集
@@ -55,8 +55,6 @@ AutoLootPlus.lua
 AlreadyKnown.lua
 ConvertRatings.lua
 minimapdifficulty.lua
-AddonProfilerToggle.lua
 LFGInviteAnnouncer.lua
 VersionChecker.lua
-ItemUpgradeTooltip.lua
-Mytip.lua
+

@@ -11,6 +11,75 @@ local unpack = unpack
 local wipe = table.wipe
 local _
 
+--[=[
+    file description: this file has the code for the object editor
+    the object editor itself is a frame and has a scrollframe as canvas showing another frame where there's the options for the editing object
+
+--]=]
+
+
+--the editor doesn't know which key in the profileTable holds the current value for an attribute, so it uses a map table to find it.
+--the mapTable is a table with the attribute name as a key, and the value is the profile key. For example, {["size"] = "text_size"} means profileTable["text_size"] = 10.
+
+
+
+
+---@class df_editor : frame, df_optionsmixin, df_editormixin
+---@field options table
+---@field registeredObjects df_editor_objectinfo[]
+---@field registeredObjectsByID table<any, df_editor_objectinfo>
+---@field editingObject uiobject
+---@field editingProfileTable table
+---@field editingProfileMap table
+---@field editingOptions df_editobjectoptions
+---@field currentObjectNinePoints df_ninepoints
+---@field editingExtraOptions table
+---@field registeredObjectInfo df_editor_objectinfo
+---@field moverGuideLines table<string, texture>
+---@field onEditCallback function
+---@field optionsFrame frame
+---@field overTheTopFrame frame
+---@field objectSelector df_scrollbox
+---@field moverObject moverobject
+---@field canvasScrollBox df_canvasscrollbox
+---@field ObjectBackgroundTexture texture
+---@field AnchorFrames df_editor_anchorframes
+---@field undoHistory undostate[]
+---@field redoHistory undostate[]
+
+---@class df_editor_attribute
+---@field key string?
+---@field label string?
+---@field widget string
+---@field default any?
+---@field minvalue number?
+---@field maxvalue number?
+---@field step number?
+---@field usedecimals boolean?
+---@field subkey string?
+
+---@class df_editor_objectinfo : table
+---@field object uiobject
+---@field label string
+---@field id any
+---@field profiletable table
+---@field profilekeymap table
+---@field subtablepath string?
+---@field extraoptions table
+---@field callback function?
+---@field options df_editobjectoptions
+---@field selectButton button
+---@field refFrame frame usually the parent of the object registered
+
+---@class df_editor_mover_movinginfo : table
+---@field startX number
+---@field startY number
+---@field restingX number
+---@field restingY number
+
+
+
+--which object attributes are used to build the editor menu for each object type
 local attributes = {
     ---@type df_editor_attribute[]
     Texture = {
@@ -257,13 +326,83 @@ local attributes = {
     },
 }
 
+---@class df_editormixin : table
+---@field AddToUndoHistory fun(self:df_editor, undoData:undostate)
+---@field AddToRedoHistory fun(self:df_editor, undoData:undostate)
+---@field CreateMoverGuideLines fun(self:df_editor)
+---@field CreateMoverFrame fun(self:df_editor):df_editor_mover[]
+---@field CreateUndoManager fun(self:df_editor)
+---@field CreateObjectSelectionList fun(self:df_editor, scroll_width:number, scroll_height:number, scroll_lines:number, scroll_line_height:number):df_scrollbox
+---@field GetAllRegisteredObjects fun(self:df_editor):df_editor_objectinfo[]
+---@field GetEditingObject fun(self:df_editor):uiobject
+---@field GetEditingObjectIndex fun(self:df_editor):number?
+---@field GetEditingOptions fun(self:df_editor):df_editobjectoptions
+---@field GetExtraOptions fun(self:df_editor):table
+---@field GetEditingProfile fun(self:df_editor):table, table
+---@field GetOnEditCallback fun(self:df_editor):function
+---@field GetOptionsFrame fun(self:df_editor):df_menu
+---@field GetCanvasScrollBox fun(self:df_editor):df_canvasscrollbox
+---@field GetObjectSelector fun(self:df_editor):df_scrollbox
+---@field GetOverTheTopFrame fun(self:df_editor):frame
+---@field GetMoverObject fun(self:df_editor):moverobject
+---@field GetObjectById fun(self:df_editor, id:string):df_editor_objectinfo
+---@field GetObjectByRef fun(self:df_editor, object:uiobject):df_editor_objectinfo
+---@field GetObjectByIndex fun(self:df_editor, index:number):df_editor_objectinfo
+---@field GetObjectByObjectInfo fun(self:df_editor, objectInfo:df_editor_objectinfo):df_editor_objectinfo
+---@field GetEditingRegisteredObject fun(self:df_editor):df_editor_objectinfo
+---@field EditObject fun(self:df_editor, object:df_editor_objectinfo)
+---@field EditObjectById fun(self:df_editor, id:any)
+---@field EditObjectByIndex fun(self:df_editor, index:number)
+---@field PrepareObjectForEditing fun(self:df_editor)
+---@field StartObjectMovement fun(self:df_editor, anchorSettings:df_anchor)
+---@field StopObjectMovement fun(self:df_editor)
+---@field RegisterObject fun(self:df_editor, object:uiobject, localizedLabel:string, id:string, profileTable:table, subTablePath:string, profileKeyMap:table, extraOptions:table?, callback:function?, options:df_editobjectoptions?, refFrame:frame):df_editor_objectinfo
+---@field UnregisterObject fun(self:df_editor, object:uiobject)
+---@field OnHide fun(self:df_editor)
+---@field OnShow fun(self:df_editor)
+---@field CreateSelectedTextures fun(self:df_editor)
+---@field ShowSelectedTextures fun(self:df_editor, object:uiobject) 90 degree corner on each corner of the object
+---@field GetProfileTableFromObject fun(self:df_editor, object:df_editor_objectinfo):table
+---@field UpdateGuideLinesAnchors fun(self:df_editor)
+---@field UpdateProfileTableOnAllRegisteredObjects fun(self:df_editor, profileTable:table)
+---@field UpdateProfileTable fun(self:df_editor, identifier:any, profileTable:table):boolean change the profile table, identifier is the ID, index or object reference of the registered object info
+---@field UpdateProfileSubTablePath fun(self:df_editor, identifier:any, subTablePath:string) change the subTablePath, identifier is the ID, index, object reference of the registered object info
+---@field Undo fun(self:df_editor)
+---@field Refresh fun(self:df_editor) re-start editing the object that is currently being edited
+
+---@class df_editobjectoptions : table
+---@field use_colon boolean? if true a colon is shown after the option name
+---@field can_move boolean? if true the object can be moved
+---@field use_guide_lines boolean? if true guide lines are shown when the object is being moved
+---@field icon any atlasName atlasTable (from DF:CreateAtlas) or texture path|id
+
+---@type df_editobjectoptions
 local editObjectDefaultOptions = {
     use_colon = false,
     can_move = true,
     use_guide_lines = true,
-    text_template = detailsFramework:GetTemplate("font", "OPTIONS_FONT_TEMPLATE"),
 }
 
+---@class df_editor_defaultoptions : table
+---@field width number
+---@field height number
+---@field options_width number
+---@field create_object_list boolean
+---@field object_list_width number
+---@field object_list_height number
+---@field object_list_lines number
+---@field object_list_line_height number
+---@field text_template table
+---@field dropdown_template table
+---@field switch_template table
+---@field button_template table
+---@field slider_template table
+---@field no_anchor_points boolean
+---@field start_editing_callback fun(editorFrame: df_editor, registeredObject: df_editor_objectinfo)?
+---@field selection_texture string
+---@field selection_size number
+
+---@type df_editor_defaultoptions
 local editorDefaultOptions = {
     width = 400,
     height = 548,
@@ -273,6 +412,10 @@ local editorDefaultOptions = {
     object_list_height = 420,
     object_list_lines = 20,
     object_list_line_height = 20,
+    dropdown_template = detailsFramework:GetTemplate("dropdown", "OPTIONS_DROPDOWN_TEMPLATE"),
+    switch_template = detailsFramework:GetTemplate("switch", "OPTIONS_CHECKBOX_TEMPLATE"),
+    button_template = detailsFramework:GetTemplate("button", "OPTIONS_BUTTON_TEMPLATE"),
+    slider_template = detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE"),
     text_template = detailsFramework:GetTemplate("font", "OPTIONS_FONT_TEMPLATE"),
     no_anchor_points = false,
     start_editing_callback = nil,
@@ -293,6 +436,9 @@ local getParentTable = function(profileTable, profileKey)
     return parentTable
 end
 
+---@param self df_editor
+---@param identifier any
+---@return df_editor_objectinfo?
 local getRegisteredObject = function(self, identifier)
     if (type(identifier) == "string") then
         return self:GetObjectById(identifier)
@@ -368,8 +514,8 @@ detailsFramework.EditorMixin = {
         return self.overTheTopFrame
     end,
 
-    GetMoverFrames = function(self)
-        return self.moverFrames
+    GetMoverObject = function(self)
+        return self.moverObject
     end,
 
     GetCanvasScrollBox = function(self)
@@ -402,6 +548,7 @@ detailsFramework.EditorMixin = {
         end
     end,
 
+    --90 degree corner on each corner of the object
     ShowSelectedTextures = function(self, object)
         local textures = self.SelectedTextures
         local size = self.options.selection_size
@@ -479,6 +626,69 @@ detailsFramework.EditorMixin = {
         end
     end,
 
+    --creates the undo and redo history tables and the functions to add states to them
+    CreateUndoManager = function(self)
+        self.undoHistory = {}
+        self.redoHistory = {}
+    end,
+
+    AddToUndoHistory = function(self, state)
+        table.insert(self.undoHistory, state)
+        wipe(self.redoHistory)
+    end,
+
+    AddToRedoHistory = function(self, state)
+        table.insert(self.redoHistory, state)
+    end,
+
+    Undo = function(self)
+        ---@type undostate
+        local nextUndo = table.remove(self.undoHistory)
+        if nextUndo then
+            self:AddToRedoHistory(nextUndo)
+
+            local originalStates = nextUndo.oldState
+            for i = 1, #originalStates do
+                local thisSettingState = originalStates[i]
+                local key = thisSettingState.key
+                local value = thisSettingState.value
+                local configTable = thisSettingState.settingTable
+                configTable[key] = value
+            end
+
+            --get the object by id
+            local objectId = nextUndo.objectId
+
+            ---@type df_editor_objectinfo
+            local objectRegistered = self:GetObjectById(objectId)
+--PAREI AQUI, PRECISA TESTAR - terminei de fazer o loop for i = 1, #originalStates do
+--terminei de adicionar os dois self:EditObject(objectRegistered)
+--o que espero ver: a localização do uiobject retornar ao estado anterior quando chamar a Undo
+            local currentObjectRegistered = self:GetEditingRegisteredObject()
+            --if the current object being edited is different from the one being undone, switch to it
+            if currentObjectRegistered and objectId ~= currentObjectRegistered.id then
+                self:EditObject(objectRegistered)
+                self.objectSelector:RefreshMe()
+            else
+                self:EditObject(currentObjectRegistered)
+                self.objectSelector:RefreshMe()
+            end
+
+        end
+    end,
+
+---@class df_editor_anchorframes : table
+---@field anchorFrames table
+---@field DisableAllAnchors fun(self:df_editor_anchorframes)
+---@field SetupAnchorsForObject fun(self:df_editor_anchorframes, anchorTable:table)
+---@field SelectAnchorPoint fun(self:df_editor_anchorframes)
+---@field GetAnchorFrame fun(self:df_editor_anchorframes, index:number):frame
+---@field SetNotInUseForAllAnchors fun(self:df_editor_anchorframes)
+---@field SetNotInUse fun(self:df_editor_anchorframes, anchorFrame:frame)
+---@field SetInUse fun(self:df_editor_anchorframes, anchorFrame:frame)
+---@field CreateNineAnchors fun(self:df_editor_anchorframes)
+
+    --screen position offset is the XY screen position offset from the bottom left of the screen, they are always positive, they go from 0 to screen width or height
     CreateAnchorFrames = function(editorFrame)
         --table containing 9 buttons, each one in a different position of the object, indexes one to nine in this order: topleft, left, bottomleft, bottom, bottomright, right, topright, top, center
         editorFrame.AnchorFrames = {
@@ -600,146 +810,176 @@ detailsFramework.EditorMixin = {
         return editorFrame.AnchorFrames
     end,
 
+    ---@class moverobject : table
+    ---@field bIsMoving boolean
+    ---@field lastMoveInfo table
+    ---@field MoverFrame df_editor_mover
+    ---@field AddUndoState fun(self:moverobject) add a undo state into the editor object undo state manager
+    ---@field Setup fun(self:moverobject, object:uiobject, registeredObject:df_editor_objectinfo, onTickWhileMoving:function, onTickNotMoving:function)
+    ---@field Hide fun(self:moverobject)
+    ---@field Stop fun(self:moverobject)
+    ---@field UpdatePosition fun(self:moverobject, moverFrame:df_editor_mover)
+
+    ---@class df_editor_mover : frame
+    ---@field undoInfo table
+    ---@field moved boolean
+    ---@field anchorName string
+    ---@field MovingInfo df_editor_mover_movinginfo
+    ---@field MoverIcon texture
+    ---@field bIsMoving boolean
+    ---@field OnTickWhileMoving fun(self:df_editor_mover, deltaTime:number)
+    ---@field OnTickNotMoving fun(self:df_editor_mover, deltaTime:number)
+
+    ---@class undostate : table
+    ---@field objectId string
+    ---@field oldState table
+    ---@field newState table
+
     ---create a frame to move the object, the frame is attached into the bottom right of the selected object
     ---@param editorFrame df_editor
-    ---@return df_editor_movermain
-    CreateMoverFrames = function(editorFrame)
-        local amountOfMovers = 1
-
+    ---@return moverobject
+    CreateMoverFrame = function(editorFrame)
         --frame that is used to move the object
-        ---@type df_editor_movermain
-        local movers = {
-            anchorNames = {"bottomright", "bottomleft", "topright", "topleft"},
+        ---@type moverobject
+        ---@diagnostic disable-next-line: missing-fields
+        local moverObject = {
+            bIsMoving = false,
 
-            Hide = function(self)
-                for i = 1, amountOfMovers do
-                    self[i]:Hide()
-                end
-            end,
+            AddUndoState = function(self)
+                local moverFrame = self.MoverFrame
 
-            Stop = function(self)
-                self.bIsMoving = false
-                for i = 1, amountOfMovers do
-                    local moverFrame = self[i]
-                    moverFrame:StopMovingOrSizing()
-                    moverFrame:SetScript("OnUpdate", nil)
-                end
-            end,
+                local editor = editorFrame
+                local registeredObject = editor:GetEditingRegisteredObject()
+                local profileTable, profileMap = editor:GetEditingProfile()
+                local objectId = registeredObject.id
+                local objectType = registeredObject.object:GetObjectType()
 
-            UpdatePosition = function(self, moverFrame)
-                for i = 1, amountOfMovers do
-                    local thisMoverFrame = self[i]
-                    if (thisMoverFrame ~= moverFrame) then
-                        thisMoverFrame.OnTickNotMoving(thisMoverFrame, 0)
-                    end
-                end
+                local anchorSettingsTable = self.lastMoveInfo.anchorSettings
+                local xKey = self.lastMoveInfo.keyX
+                local yKey = self.lastMoveInfo.keyY
+                local stateX = self.lastMoveInfo.defaultX
+                local stateY = self.lastMoveInfo.defaultY
+
+                ---@type undostate
+                local newUndoState = {
+                    objectId = objectId, --to start editing the object
+                    oldState = {
+                        {key = xKey, settingTable = anchorSettingsTable, value = stateX},
+                        {key = yKey, settingTable = anchorSettingsTable, value = stateY},
+                    },
+                    newState = {
+                        {key = xKey, settingTable = anchorSettingsTable, value = anchorSettingsTable[xKey]},
+                        {key = yKey, settingTable = anchorSettingsTable, value = anchorSettingsTable[yKey]},
+                    },
+                }
+
+                --add the undo state to the editor undo state
+                editorFrame:AddToUndoHistory(newUndoState)
             end,
 
             Setup = function(self, object, registeredObject, onTickWhileMoving, onTickNotMoving)
-                for i = 1, amountOfMovers do
-                    local moverFrame = self[i]
-                    moverFrame:Show()
+                local moverFrame = self.MoverFrame
+                moverFrame:Show()
+                moverFrame:EnableMouse(true)
+                moverFrame.OnTickWhileMoving = onTickWhileMoving
+                moverFrame.OnTickNotMoving = onTickNotMoving
+                moverFrame.anchorName = "center"
+
+                moverFrame:SetScript("OnMouseDown", function()
+                    --save the current position of the object
+                    local startX, startY = moverFrame:GetCenter()
+                    moverFrame.MovingInfo.startX = startX
+                    moverFrame.MovingInfo.startY = startY
+
+                    editorFrame.currentObjectNinePoints = detailsFramework.Math.GetNinePoints(registeredObject.refFrame)
+
+                    --start moving
+                    moverFrame:SetScript("OnUpdate", onTickWhileMoving)
+                    moverFrame.bIsMoving = true
+                    moverFrame:StartMoving()
+                end)
+
+                moverFrame:SetScript("OnMouseUp", function()
+                    self:Stop()
                     moverFrame:EnableMouse(true)
-                    moverFrame.OnTickWhileMoving = onTickWhileMoving
-                    moverFrame.OnTickNotMoving = onTickNotMoving
-                    moverFrame.anchorName = self.anchorNames[i]
 
-                    moverFrame:SetScript("OnMouseDown", function()
-                        --save the current position of the object
-                        local startX, startY = moverFrame:GetCenter()
-                        moverFrame.MovingInfo.startX = startX
-                        moverFrame.MovingInfo.startY = startY
-
-                        editorFrame.currentObjectNinePoints = detailsFramework.Math.GetNinePoints(registeredObject.refFrame)
-
-                        --start moving
-                        moverFrame:SetScript("OnUpdate", onTickWhileMoving)
-                        moverFrame.bIsMoving = true
-                        moverFrame:StartMoving()
-                    end)
-
-                    moverFrame:SetScript("OnMouseUp", function()
-                        self:Stop()
-                        moverFrame:EnableMouse(true)
-
-                        --save the current position of the object selected
-                        local x, y = object:GetCenter()
-                        moverFrame.MovingInfo.restingX = x
-                        moverFrame.MovingInfo.restingY = y
-                        moverFrame:SetScript("OnUpdate", onTickNotMoving)
-
-                    end)
-
-                    moverFrame:ClearAllPoints()
-
-                    if (i == 1) then
-                        if (amountOfMovers == 1) then
-                            moverFrame:SetPoint("topleft", object, "topleft", 0, 0)
-                            moverFrame:SetPoint("bottomright", object, "bottomright", 0, 0)
-                        else
-                            moverFrame:SetPoint("center", object, "bottomright", 0, 0)
-                        end
-                    elseif (i == 2) then
-                        moverFrame:SetPoint("center", object, "bottomleft", 0, 0)
-                    elseif (i == 3) then
-                        moverFrame:SetPoint("center", object, "topright", 0, 0)
-                    elseif (i == 4) then
-                        moverFrame:SetPoint("center", object, "topleft", 0, 0)
-                        moverFrame:SetSize(object:GetWidth(), object:GetHeight())
-                    end
-
-                    local x, y = moverFrame:GetCenter()
-                    --moverFrame:SetPoint("center", UIParent, "bottomleft", x, y)
-
-                    --current position of object selected
+                    --save the current position of the object selected
                     local x, y = object:GetCenter()
                     moverFrame.MovingInfo.restingX = x
                     moverFrame.MovingInfo.restingY = y
                     moverFrame:SetScript("OnUpdate", onTickNotMoving)
 
-                    --problem, I don't remember why caused the issue of the hide on click on others tabs, I think the mover was anchored to parent frame all points
-                    if (not moverFrame.moved) then
-                        moverFrame:GetScript("OnMouseDown")(moverFrame)
-                        moverFrame:GetScript("OnMouseUp")(moverFrame)
-                        --moverFrame.moved = true
-                    end
+                    local editingObject = editorFrame:GetEditingObject()
+
+                    --which object, from which table, path to property, key, old value, new value
+                    self:AddUndoState()
+                end)
+
+                moverFrame:ClearAllPoints()
+
+                --setting all points on the object
+                moverFrame:SetPoint("topleft", object, "topleft", 0, 0)
+                moverFrame:SetPoint("bottomright", object, "bottomright", 0, 0)
+
+                --current position of object selected
+                local x, y = object:GetCenter()
+                moverFrame.MovingInfo.restingX = x
+                moverFrame.MovingInfo.restingY = y
+                moverFrame:SetScript("OnUpdate", onTickNotMoving)
+
+                --problem, I don't remember why caused the issue of the hide on click on others tabs, I think the mover was anchored to parent frame all points
+                if (not moverFrame.moved) then
+                    moverFrame:GetScript("OnMouseDown")(moverFrame)
+                    moverFrame:GetScript("OnMouseUp")(moverFrame)
+                    --moverFrame.moved = true
                 end
+            end,
 
+            Hide = function(self)
+                self.MoverFrame:Hide()
+            end,
 
-                self.ObjectBackgroundTexture:SetPoint("topleft", object, "topleft", -2, 2)
-                self.ObjectBackgroundTexture:SetPoint("bottomright", object, "bottomright", 2, -2) --using points instead of size due to width height being secret values in some object
+            Stop = function(self)
+                self.bIsMoving = false
+                local moverFrame = self.MoverFrame
+                moverFrame:StopMovingOrSizing()
+                moverFrame:SetScript("OnUpdate", nil)
+            end,
 
+            UpdatePosition = function(self, moverFrame)
+                local thisMoverFrame = self.MoverFrame
+                if (thisMoverFrame ~= moverFrame) then --what?
+                    thisMoverFrame.OnTickNotMoving(thisMoverFrame, 0)
+                end
             end,
         }
 
-        for i = 1, amountOfMovers do
-            ---@type df_editor_mover
-            local moverFrame = CreateFrame("button", "$parentMover" .. i, UIParent, "BackdropTemplate")
-            moverFrame:SetFrameStrata("TOOLTIP")
-            moverFrame:SetSize(16, 16)
-            moverFrame:SetClampedToScreen(true)
-            moverFrame:EnableMouse(true)
-            moverFrame:SetMovable(true)
-            moverFrame:SetFrameLevel(math.abs(i-5))
-            moverFrame.MovingInfo = {
-                startX = 0,
-                startY = 0,
-                restingX = 0,
-                restingY = 0,
-            }
+        ---@type df_editor_mover
+        local moverFrame = CreateFrame("button", editorFrame:GetName() .. "MoverFrame", UIParent, "BackdropTemplate")
+        moverObject.MoverFrame = moverFrame
+        moverFrame:SetFrameStrata("TOOLTIP")
+        moverFrame:SetSize(16, 16)
+        moverFrame:SetClampedToScreen(true)
+        moverFrame:EnableMouse(true)
+        moverFrame:SetMovable(true)
+        moverFrame:SetFrameLevel(4)
+        moverFrame.MovingInfo = {
+            startX = 0,
+            startY = 0,
+            restingX = 0,
+            restingY = 0,
+        }
+        --create the mover texture background
+        moverFrame:SetBackdrop({bgFile = [[Interface\Tooltips\UI-Tooltip-Background]], tileSize = 64, tile = true})
+        moverFrame:SetBackdropColor(1, 0, 0, 0.2)
 
-            movers[i] = moverFrame
+        --white dot in the middle of the mover frame
+        moverFrame.MoverIcon = moverFrame:CreateTexture("$parentMoverIcon", "overlay")
+        moverFrame.MoverIcon:SetTexture([[Interface\CHATFRAME\CHATFRAMEBACKGROUND]])
+        moverFrame.MoverIcon:SetSize(6, 6) --default: 6
+        moverFrame.MoverIcon:SetPoint("center", moverFrame, "center", 0, 0)
 
-            moverFrame.MoverIcon = moverFrame:CreateTexture("$parentMoverIcon", "overlay")
-            moverFrame.MoverIcon:SetTexture([[Interface\CHATFRAME\CHATFRAMEBACKGROUND]])
-            moverFrame.MoverIcon:SetSize(6, 6)
-            moverFrame.MoverIcon:SetPoint("center", moverFrame, "center", 0, 0)
-        end
-
-        movers.ObjectBackgroundTexture = movers[1]:CreateTexture("$parentMoverObjectBackground", "artwork")
-        movers.ObjectBackgroundTexture:SetColorTexture(1, 1, 1, 0.25)
-
-        return movers
+        return moverObject
     end,
 
     EditObjectById = function(self, id)
@@ -810,6 +1050,9 @@ detailsFramework.EditorMixin = {
         if (not object or not profileTable) then
             return
         end
+
+        self.ObjectBackgroundTexture:SetPoint("topleft", object, "topleft", -2, 2)
+        self.ObjectBackgroundTexture:SetPoint("bottomright", object, "bottomright", 2, -2) --using points instead of size due to width height being secret values in some objects
 
         --get the object type
         local objectType = object:GetObjectType()
@@ -944,6 +1187,9 @@ detailsFramework.EditorMixin = {
 
                                     if (editingOptions.can_move) then
                                         self:StartObjectMovement(anchorSettings)
+                                    else
+                                        --hide mover frame
+                                        self.moverObject:Hide()
                                     end
                                 else
                                     option.setter(object, newValue)
@@ -992,17 +1238,20 @@ detailsFramework.EditorMixin = {
         optionsFrame:SetHeight(optionsFrameHeight)
 
         --templates
-        local options_text_template = self.options.text_template or detailsFramework:GetTemplate("font", "OPTIONS_FONT_TEMPLATE")
-        local options_dropdown_template = detailsFramework:GetTemplate("dropdown", "OPTIONS_DROPDOWN_TEMPLATE")
-        local options_switch_template = detailsFramework:GetTemplate("switch", "OPTIONS_CHECKBOX_TEMPLATE")
-        local options_slider_template = detailsFramework:GetTemplate("slider", "OPTIONS_SLIDER_TEMPLATE")
-        local options_button_template = detailsFramework:GetTemplate("button", "OPTIONS_BUTTON_TEMPLATE")
+        local options_dropdown_template = self.options.dropdown_template
+        local options_switch_template = self.options.switch_template
+        local options_button_template = self.options.button_template
+        local options_slider_template = self.options.slider_template
+        local options_text_template = self.options.text_template
 
         --~build ~menu ~volatile
         detailsFramework:BuildMenuVolatile(optionsFrame, menuOptions, 2, -2, maxHeight, bUseColon, options_text_template, options_dropdown_template, options_switch_template, bSwitchIsCheckbox, options_slider_template, options_button_template)
 
         if (editingOptions.can_move) then
             self:StartObjectMovement(anchorSettings)
+        else
+            --hide mover frame
+            self.moverObject:Hide()
         end
 
         self:ShowSelectedTextures(object)
@@ -1025,19 +1274,38 @@ detailsFramework.EditorMixin = {
         local registeredObject = self:GetEditingRegisteredObject()
         local optionsFrame = self:GetOptionsFrame()
         local objectParent = object:GetParent()
-        local moverFrames = self:GetMoverFrames()
+        local moverObject = self:GetMoverObject()
+        --the mover frame set its point to the object being moved
+        --the move frame center dot keep under the mouse, but the object moves much faster
+
+        moverObject.lastMoveInfo = {
+            anchorSettings = anchorSettings,
+            keyX = "x",
+            keyY = "y",
+            defaultX = anchorSettings.x,
+            defaultY = anchorSettings.y,
+        }
 
         local onTickWhileMoving = function(moverFrame, deltaTime)
             local startX, startY = moverFrame:GetCenter()
             local xOffset = startX - moverFrame.MovingInfo.startX
             local yOffset = startY - moverFrame.MovingInfo.startY
 
+            local uiScale = UIParent:GetEffectiveScale()
+            local objectScale = object:GetEffectiveScale()
+            local scaleScaled = uiScale / objectScale
+
+            xOffset = xOffset * scaleScaled
+            yOffset = yOffset * scaleScaled
+
             if (xOffset ~= 0 or yOffset ~= 0) then
                 assert(anchorSettings, "StartObjectMovement() anchorSettings is nil for object: " .. registeredObject.id)
                 moverFrame.MovingInfo.startX = startX
                 moverFrame.MovingInfo.startY = startY
+
                 anchorSettings.x = anchorSettings.x + xOffset
                 anchorSettings.y = anchorSettings.y + yOffset
+
                 detailsFramework:SetAnchor(object, anchorSettings, objectParent)
 
                 --update the slider offset in the options frame
@@ -1063,7 +1331,7 @@ detailsFramework.EditorMixin = {
                     self:GetOnEditCallback()(object, "y", anchorSettings.y, profileTable, profileKey)
                 end
 
-                moverFrames:UpdatePosition(moverFrame)
+                moverObject:UpdatePosition(moverFrame)
             end
         end
 
@@ -1080,12 +1348,12 @@ detailsFramework.EditorMixin = {
             end
         end
 
-        moverFrames:Setup(object, registeredObject, onTickWhileMoving, onTickNotMoving)
+        moverObject:Setup(object, registeredObject, onTickWhileMoving, onTickNotMoving)
     end,
 
     ---@param self df_editor
     StopObjectMovement = function(self)
-        local moverFrame = self:GetMoverFrames()
+        local moverFrame = self:GetMoverObject()
         moverFrame:Stop()
 
         --hide all four guidelines
@@ -1135,6 +1403,10 @@ detailsFramework.EditorMixin = {
         return true
     end,
 
+    ---@param self df_editor
+    ---@param identifier any
+    ---@param profileTable table
+    ---@return boolean
     UpdateProfileTable = function(self, identifier, profileTable)
         assert(identifier, "UpdateProfileTable() expects a registered object identifier on #1 parameter.")
         assert(type(profileTable) == "table", "UpdateProfileTable() expects a table on #2 parameter.")
@@ -1191,6 +1463,8 @@ detailsFramework.EditorMixin = {
 
         registeredObjects[#registeredObjects+1] = objectRegistered
         self.registeredObjectsByID[id] = objectRegistered
+
+        selectButton:SetFrameLevel(self:GetFrameLevel() + #registeredObjects)
 
         local objectSelector = self:GetObjectSelector()
         objectSelector:RefreshMe()
@@ -1375,9 +1649,10 @@ detailsFramework.EditorMixin = {
 
     OnHide = function(self)
         self:StopObjectMovement()
-        local moverFrames = self:GetMoverFrames()
-        moverFrames:Hide()
+        local moverObject = self:GetMoverObject()
+        moverObject:Hide()
         self.AnchorFrames:DisableAllAnchors()
+        self.overTheTopFrame:Hide()
     end,
 
     ---@param self df_editor
@@ -1388,12 +1663,14 @@ detailsFramework.EditorMixin = {
             self:EditObjectByIndex(objectIndex)
             self.objectSelector:RefreshMe()
         end
+        self.overTheTopFrame:Show()
     end,
 }
 
 
 function detailsFramework:CreateEditor(parent, name, options)
     name = name or ("DetailsFrameworkEditor" .. math.random(100000, 10000000))
+    ---@type df_editor
     local editorFrame = CreateFrame("frame", name, parent, "BackdropTemplate")
 
     detailsFramework:Mixin(editorFrame, detailsFramework.EditorMixin)
@@ -1441,14 +1718,19 @@ function detailsFramework:CreateEditor(parent, name, options)
         canvasFrame:SetPoint("bottomleft", editorFrame, "bottomleft", 2, 0)
     end
 
+    --background below the selected object, its point is set when the movers are setup and set directly on the object being edited
+    editorFrame.ObjectBackgroundTexture = editorFrame:CreateTexture("$parentMoverObjectBackground", "artwork")
+    editorFrame.ObjectBackgroundTexture:SetColorTexture(1, 0, 1, 0.25)
+
     --over the top frame is a frame that is always on top of everything else
     local OTTFrame = CreateFrame("frame", "$parentOTTFrame", UIParent)
     OTTFrame:SetFrameStrata("TOOLTIP")
     editorFrame.overTheTopFrame = OTTFrame
 
     editorFrame:CreateAnchorFrames()
+    editorFrame:CreateUndoManager()
 
-    editorFrame.moverFrames = editorFrame:CreateMoverFrames()
+    editorFrame.moverObject = editorFrame:CreateMoverFrame()
     editorFrame:CreateMoverGuideLines()
 
     editorFrame:CreateSelectedTextures()

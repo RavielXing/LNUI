@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Core
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-核心
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-核心
@@ -16,7 +16,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: enabled
 ## Author: MysticalOS, QartemisT
-## Version: 12.0.13
+## Version: 12.0.15
 ## X-Curse-Project-ID: 3358
 ## X-Wago-ID: qv633o6b
 ## X-Website: https://deadlybossmods.com
@@ -37,26 +37,12 @@ Libs\LibSpecialization\LibSpecialization.lua
 Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.xml
 
 localization.en.lua
-localization.br.lua
 localization.cn.lua
-localization.de.lua
-localization.es.lua
-localization.fr.lua
-localization.it.lua
-localization.kr.lua
-localization.ru.lua
 localization.tw.lua
 
 commonlocal.en.lua
 commonlocal.tw.lua
-commonlocal.br.lua
 commonlocal.cn.lua
-commonlocal.de.lua
-commonlocal.es.lua
-commonlocal.fr.lua
-commonlocal.it.lua
-commonlocal.kr.lua
-commonlocal.ru.lua
 
 # Pre-core modules
 modules\objects\GameVersion.lua

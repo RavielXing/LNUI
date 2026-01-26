@@ -39,6 +39,6 @@ function addonTable.CustomiseDialog.Initialize()
   optionsFrame.OnRefresh = function() end
 
   local category = Settings.RegisterCanvasLayoutCategory(optionsFrame, addonTable.Locales.PLATYNATOR)
-  category.ID = addonTable.Locales.PLATYNATOR
+  -- category.ID = addonTable.Locales.PLATYNATOR
   Settings.RegisterAddOnCategory(category)
 end

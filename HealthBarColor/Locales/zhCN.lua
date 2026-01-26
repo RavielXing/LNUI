@@ -2,127 +2,238 @@ local addonName = ...
 
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "zhCN")
 if not L then return end
-L["HideTotemFrame_name"] = "隐藏图腾框架"
-L["HideTotemFrame_desc"] = "隐藏玩家头像框图腾框架"
-L["BackgroundTextures_desc"] = "在血条下创建背景纹理."
-L["BackgroundTextures_name"] = "背景材质"
-L["BetterBossFrames_desc"] = "移除凸台框架周围的艺术作品，并调整其血条的大小，以获得更好的视觉清晰度。"
-L["BetterBossFrames_name"] = "更好的boss框架"
-L["BiggerHealthBar_desc"] = "调整玩家的血条大小以覆盖整个玩家内部框架。"
-L["BiggerHealthBar_name"] = "更大的血条框架"
-L["BiggerHealthBars_desc"] = "为玩家和目标框架使用较大的血条。"
-L["BiggerHealthBars_name"] = "更大的血条框架"
+
+--[[Translation missing --]]
+L["BackgroundTextures_desc"] = "Create background Textures beneath health bars."
+--[[Translation missing --]]
+L["BackgroundTextures_name"] = "Background Textures"
+--[[Translation missing --]]
+L["BetterBossFrames_desc"] = "Remove the artwork around the Boss Frames and resize their health bars for better visual clarity."
+--[[Translation missing --]]
+L["BetterBossFrames_name"] = "BetterBossFrames"
+--[[Translation missing --]]
+L["BiggerHealthBar_desc"] = "Resizes the player's health bar to cover the entire inner player frame."
+--[[Translation missing --]]
+L["BiggerHealthBar_name"] = "BiggerHealthBar"
+--[[Translation missing --]]
+L["BiggerHealthBars_desc"] = "Use larger health bars for player and target frames."
+--[[Translation missing --]]
+L["BiggerHealthBars_name"] = "BiggerHealthBars"
+--[[Translation missing --]]
 L["boss1"] = "Boss 1"
+--[[Translation missing --]]
 L["boss2"] = "Boss 2"
+--[[Translation missing --]]
 L["boss3"] = "Boss 3"
+--[[Translation missing --]]
 L["boss4"] = "Boss 4"
+--[[Translation missing --]]
 L["boss5"] = "Boss 5"
-L["classColor_name"] = "职业颜色"
-L["classColors"] = "职业颜色"
-L["colorMode"] = "颜色依据："
-L["colorPicker_desc"] = "颜色选择器"
-L["colorPicker_name"] = "颜色"
-L["colorResetButton_desc"] = "仅还原此特定条目的默认值。"
-L["colorResetButton_name"] = "重置"
-L["colors_tab_label"] = "添加颜色"
-L["DarkFrames_desc"] = "使用深色单位材质。"
-L["DarkFrames_name"] = "暗黑材质"
-L["DEATHKNIGHT"] = "死亡骑士"
-L["DebuffColor_desc"] = "如果你受到可以驱散的debuff的影响，用debuff颜色给玩家的健康条上色。"
-L["DebuffColor_name"] = "Debuff颜色"
-L["debuffColor_name"] = "Debuff 颜色"
-L["debuffColors"] = "Debuff 颜色"
-L["DEMONHUNTER"] = "恶魔猎人"
-L["DRUID"] = "德鲁伊"
-L["enabledModules"] = "启用的模块："
-L["ENERGY"] = "能量"
-L["EVOKER"] = "取消"
-L["excludePowerBar_desc"] = "排除经验条，使其无法应用纹理。"
-L["excludePowerBar_name"] = "排除"
-L["FOCUS"] = "焦点"
-L["focus"] = "焦点"
-L["focustarget"] = "焦点目标"
-L["font_module_desc"] = "使用自定义SharedMedia字体并自定义字体大小和颜色。"
-L["font_module_name"] = "字体"
-L["fonts_tab_label"] = "字体"
-L["Friendly"] = "友好的"
-L["FURY"] = "激怒"
-L["Glow_desc"] = "隐藏或重新着色信誉颜色（单位名称下方的光晕）。"
-L["Glow_name"] = "发光"
-L["gradientEnd_desc"] = "此颜色用于状态栏的末尾。"
-L["gradientEnd_name"] = "渐变结束"
-L["gradientStart_desc"] = "此颜色用于状态栏的开头。"
-L["gradientStart_name"] = "渐变启动"
-L["Health Bar"] = "血量条"
-L["healthBars_tab_label"] = "血量条"
-L["healthFont"] = "血量"
-L["healthFontSize"] = "血量 - 大小"
-L["HideClassPowerBar_desc"] = "隐藏职业能量条（僧池条、术士灵魂碎片、组合点等）"
-L["HideClassPowerBar_name"] = "隐藏职业能量条"
-L["hideOption"] = "隐藏"
-L["Hostile"] = "敌对的"
-L["HUNTER"] = "猎人"
-L["import_decoding_failed_error"] = "解码失败。中止"
-L["import_empty_string_error"] = "未提供导入字符串。中止"
-L["import_uncompression_failed_error"] = "解压缩失败。中止"
-L["INSANITY"] = "疯狂"
-L["invalid_profile_error"] = "无效的配置文件。中止"
-L["LUNAR_POWER"] = "日月条"
-L["MAELSTROM"] = "漩涡"
-L["MAGE"] = "法师"
-L["MANA"] = "威望"
-L["MinimapButton_desc"] = "创建一个小地图按钮以访问附加组件设置。"
-L["MinimapButton_name"] = "小地图按钮"
-L["modules_tab_label"] = "模块"
-L["MONK"] = "武僧"
-L["nameFont"] = "名字"
-L["nameFontSize"] = "名字 - 大小"
-L["Neutral"] = "中立的"
-L["optionBlizzard"] = "暴雪绿"
-L["optionClass"] = "职业"
-L["optionClassBlizzard"] = "职业 / 暴雪绿"
-L["optionClassCustom"] = "职业 / 习惯"
-L["optionClassReaction"] = "职业 / 反应"
-L["optionCustom"] = "习惯"
-L["optionPower"] = "能量类型"
-L["optionReaction"] = "反应"
-L["outlineMode"] = "概述框架"
-L["Overabsorbs_desc"] = "如果存在超过最大使用寿命的吸收护罩，则从右向左重新拧紧吸收棒以填充。"
-L["Overabsorbs_name"] = "过量吸收"
-L["PALADIN"] = "圣骑士"
-L["PartyColor_name"] = "小队颜色"
-L["PartyColor_desc"] = "为小队启用类颜色（非突袭风格）。"
-L["pet"] = "宠物"
-L["player"] = "玩家"
-L["Power Bar"] = "能量条"
-L["powerColor_name"] = "能量条颜色"
-L["powerColors"] = "能量条颜色"
-L["powerFont"] = "能量条"
-L["powerFontSize"] = "能量条 - 大小"
-L["PRIEST"] = "牧师"
-L["profile_management_group_name"] = "配置文件管理"
-L["profiles_tab_label"] = "简介"
-L["RAGE"] = "愤怒"
-L["reactionColor_name"] = "反应颜色"
-L["reactionColors"] = "反应颜色"
-L["ROGUE"] = "恶魔猎手"
-L["RUNIC_POWER"] = "符文力量"
-L["SHAMAN"] = "萨满"
-L["share_profile_desc_row1"] = "要导出当前配置文件，请复制以下代码。"
-L["share_profile_desc_row2"] = "要导入配置文件，请替换下面的代码，然后按Accept。"
-L["share_profile_header"] = "共享您的个人配置或导入一个"
-L["share_profile_input_desc"] = "注意：导入配置文件将覆盖您当前的配置文件。"
-L["share_profile_input_name"] = "从当前配置文件导入/导出或导出到当前配置文件"
-L["share_profile_title"] = "导入/导出配置文件"
-L["singleColor_desc"] = "当渐变色不可用时，使用此颜色。"
-L["target"] = "目标"
-L["targettarget"] = "目标的目标"
-L["Texture"] = "材质"
-L["Textures_desc"] = "使用自定义的“SharedMedia”纹理作为健康和电源条。有关更多纹理，请下载“SharedMedia”插件。"
-L["Textures_name"] = "材质"
-L["WARLOCK"] = "术士"
-L["WARRIOR"] = "战士"
-L["party1"] = "队伍 1"
-L["party2"] = "队伍 2"
-L["party3"] = "队伍 3"
-L["party4"] = "队伍 4"
+--[[Translation missing --]]
+L["classColor_name"] = "Class Color"
+--[[Translation missing --]]
+L["classColors"] = "Class Colors"
+--[[Translation missing --]]
+L["colorMode"] = "Color by: "
+--[[Translation missing --]]
+L["colorPicker_desc"] = "colorPicker_desc"
+--[[Translation missing --]]
+L["colorPicker_name"] = "Color"
+--[[Translation missing --]]
+L["colorResetButton_desc"] = "Restore defaults for this specific entry only."
+--[[Translation missing --]]
+L["colorResetButton_name"] = "reset"
+--[[Translation missing --]]
+L["colors_tab_label"] = "Addon Colors"
+--[[Translation missing --]]
+L["DarkFrames_desc"] = "Use dark unit frame textures."
+--[[Translation missing --]]
+L["DarkFrames_name"] = "Dark Frames"
+--[[Translation missing --]]
+L["DEATHKNIGHT"] = "Death Knight"
+--[[Translation missing --]]
+L["DebuffColor_desc"] = "Color the player health bar by debuff color if you are affected by a debuff that you can dispel."
+--[[Translation missing --]]
+L["DebuffColor_name"] = "DebuffColor"
+--[[Translation missing --]]
+L["debuffColor_name"] = "Debuff Color"
+--[[Translation missing --]]
+L["debuffColors"] = "Debuff Colors"
+--[[Translation missing --]]
+L["DEMONHUNTER"] = "Demon Hunter"
+--[[Translation missing --]]
+L["DRUID"] = "Druid"
+--[[Translation missing --]]
+L["enabledModules"] = "Enabled Modules:"
+--[[Translation missing --]]
+L["ENERGY"] = "Energy"
+--[[Translation missing --]]
+L["EVOKER"] = "Evoker"
+--[[Translation missing --]]
+L["excludePowerBar_desc"] = "Exclude the Power Bar from getting a Texture applied to it."
+--[[Translation missing --]]
+L["excludePowerBar_name"] = "Exclude"
+--[[Translation missing --]]
+L["FOCUS"] = "Focus"
+--[[Translation missing --]]
+L["focus"] = "Focus"
+--[[Translation missing --]]
+L["focustarget"] = "Target of Focus"
+--[[Translation missing --]]
+L["font_module_desc"] = "Use custom SharedMedia fonts and customize font size and color."
+--[[Translation missing --]]
+L["font_module_name"] = "Fonts"
+--[[Translation missing --]]
+L["fonts_tab_label"] = "Fonts"
+--[[Translation missing --]]
+L["Friendly"] = "Friendly"
+--[[Translation missing --]]
+L["FURY"] = "Fury"
+--[[Translation missing --]]
+L["Glow_desc"] = "Hide or recolor the Reputation Color (the glow beneath the unit's name)."
+--[[Translation missing --]]
+L["Glow_name"] = "Glow"
+--[[Translation missing --]]
+L["gradientEnd_desc"] = "This color is used at the end of a status bar."
+--[[Translation missing --]]
+L["gradientEnd_name"] = "Gradient End"
+--[[Translation missing --]]
+L["gradientStart_desc"] = "This color is used at the beginning of a status bar."
+--[[Translation missing --]]
+L["gradientStart_name"] = "Gradient Start"
+--[[Translation missing --]]
+L["Health Bar"] = "Health Bar"
+--[[Translation missing --]]
+L["healthBars_tab_label"] = "Health Bars"
+--[[Translation missing --]]
+L["healthFont"] = "Health"
+--[[Translation missing --]]
+L["healthFontSize"] = "Health - Size"
+--[[Translation missing --]]
+L["HideClassPowerBar_desc"] = "Hide the class power bar (Monk Chi Bar, Warlock Soul Shards, Combo Points, etc.)"
+--[[Translation missing --]]
+L["HideClassPowerBar_name"] = "HideClassPowerBar"
+--[[Translation missing --]]
+L["hideOption"] = "Hide"
+--[[Translation missing --]]
+L["Hostile"] = "Hostile"
+--[[Translation missing --]]
+L["HUNTER"] = "Hunter"
+--[[Translation missing --]]
+L["import_decoding_failed_error"] = "Decoding failed. Abort"
+--[[Translation missing --]]
+L["import_empty_string_error"] = "No import string provided. Abort"
+--[[Translation missing --]]
+L["import_uncompression_failed_error"] = "Uncompressing failed. Abort"
+--[[Translation missing --]]
+L["INSANITY"] = "Insanity"
+--[[Translation missing --]]
+L["invalid_profile_error"] = "Invalid profile. Abort"
+--[[Translation missing --]]
+L["LUNAR_POWER"] = "Lunar Power"
+--[[Translation missing --]]
+L["MAELSTROM"] = "Maelstrom"
+--[[Translation missing --]]
+L["MAGE"] = "Mage"
+--[[Translation missing --]]
+L["MANA"] = "Mana"
+--[[Translation missing --]]
+L["MinimapButton_desc"] = "Create a minimap button to access the add-on settings."
+--[[Translation missing --]]
+L["MinimapButton_name"] = "Minimap Button"
+--[[Translation missing --]]
+L["modules_tab_label"] = "Modules"
+--[[Translation missing --]]
+L["MONK"] = "Monk"
+--[[Translation missing --]]
+L["nameFont"] = "Name"
+--[[Translation missing --]]
+L["nameFontSize"] = "Name - Size"
+--[[Translation missing --]]
+L["Neutral"] = "Neutral"
+--[[Translation missing --]]
+L["optionBlizzard"] = "Blizzard green"
+--[[Translation missing --]]
+L["optionClass"] = "Class"
+--[[Translation missing --]]
+L["optionClassBlizzard"] = "Class / Blizzard green"
+--[[Translation missing --]]
+L["optionClassCustom"] = "Class / Custom"
+--[[Translation missing --]]
+L["optionClassReaction"] = "Class / Reaction"
+--[[Translation missing --]]
+L["optionCustom"] = "Custom"
+--[[Translation missing --]]
+L["optionPower"] = "Power Type"
+--[[Translation missing --]]
+L["optionReaction"] = "Reaction"
+--[[Translation missing --]]
+L["outlineMode"] = "Outlinemode"
+--[[Translation missing --]]
+L["Overabsorbs_desc"] = "Reanchor the absorb bar to fill from right to left if an absorb shield above max life is present."
+--[[Translation missing --]]
+L["Overabsorbs_name"] = "Overabsorbs"
+--[[Translation missing --]]
+L["PALADIN"] = "Paladin"
+--[[Translation missing --]]
+L["PartyColor"] = "Party Color"
+--[[Translation missing --]]
+L["pet"] = "Pet"
+--[[Translation missing --]]
+L["player"] = "Player"
+--[[Translation missing --]]
+L["Power Bar"] = "Power Bar"
+--[[Translation missing --]]
+L["powerColor_name"] = "Power Color"
+--[[Translation missing --]]
+L["powerColors"] = "Power Colors"
+--[[Translation missing --]]
+L["powerFont"] = "Power"
+--[[Translation missing --]]
+L["powerFontSize"] = "Power - Size"
+--[[Translation missing --]]
+L["PRIEST"] = "Priest"
+--[[Translation missing --]]
+L["profile_management_group_name"] = "Profile Management"
+--[[Translation missing --]]
+L["profiles_tab_label"] = "Profiles"
+--[[Translation missing --]]
+L["RAGE"] = "Rage"
+--[[Translation missing --]]
+L["reactionColor_name"] = "Reaction Color"
+--[[Translation missing --]]
+L["reactionColors"] = "Reaction Colors"
+--[[Translation missing --]]
+L["ROGUE"] = "Rogue"
+--[[Translation missing --]]
+L["RUNIC_POWER"] = "Runic Power"
+--[[Translation missing --]]
+L["SHAMAN"] = "Shaman"
+--[[Translation missing --]]
+L["share_profile_desc_row1"] = "To export your current profile copy the code below."
+--[[Translation missing --]]
+L["share_profile_desc_row2"] = "To import a profile replace the code below and press Accept."
+--[[Translation missing --]]
+L["share_profile_header"] = "Share your profile or import one"
+--[[Translation missing --]]
+L["share_profile_input_desc"] = "Caution: Importing a profile will overwrite your current profile."
+--[[Translation missing --]]
+L["share_profile_input_name"] = "import/export from or to your current profile"
+--[[Translation missing --]]
+L["share_profile_title"] = "Import/Export Profile"
+--[[Translation missing --]]
+L["singleColor_desc"] = "This color is used when the gradient color is not possible."
+--[[Translation missing --]]
+L["target"] = "Target"
+--[[Translation missing --]]
+L["targettarget"] = "Target of Target"
+--[[Translation missing --]]
+L["Texture"] = "Texture"
+--[[Translation missing --]]
+L["Textures_desc"] = "Use custom \"SharedMedia\" textures for health and power bars. For more textures, download the \"SharedMedia\" add-on."
+--[[Translation missing --]]
+L["Textures_name"] = "Textures"
+--[[Translation missing --]]
+L["WARLOCK"] = "Warlock"
+--[[Translation missing --]]
+L["WARRIOR"] = "Warrior"

@@ -27,7 +27,7 @@ local CreateImageEditorFrame = function()
 		self:StopMovingOrSizing()
 	end)
 
-	DF:CreateTitleBar (background_frame, "图片编辑器")
+	DF:CreateTitleBar (background_frame, "圖片編輯器")
 	DF:ApplyStandardBackdrop(background_frame, false, 0.98)
 	DF:CreateStatusBar(background_frame)
 
@@ -191,7 +191,9 @@ local CreateImageEditorFrame = function()
 	local buttonsBackground = DF:NewPanel(background_frame, nil, "DetailsFrameworkImageEditButtonsBg", nil, 115, 230, false)
 	--buttonsBackground:SetPoint("topleft", window, "topright", 2, 0)
 	buttonsBackground:SetPoint("topright", background_frame, "topright", -8, -10)
-
+	--buttonsBackground:Hide()
+	--buttonsBackground:SetMovable(true)
+	--tinsert(UISpecialFrames, "DetailsFrameworkImageEditButtonsBg")
 	buttonsBackground:SetFrameStrata("TOOLTIP")
 
 		local alphaFrameShown = false
@@ -602,6 +604,8 @@ end
 		window:GetParent():Show()
 		window.callback_func = callback
 		window.extra_param = extraParam
+		--DetailsFrameworkImageEditButtonsBg:Show()
+		--DetailsFrameworkImageEditButtonsBg:SetBackdrop(nil)
 
 		table.wipe(window.hooks)
 	end

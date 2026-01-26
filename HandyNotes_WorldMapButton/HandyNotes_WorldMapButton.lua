@@ -1,3 +1,5 @@
+-- Handynotes Worldmap Button by fuba
+
 local AddOnName, AddOn = ...
 
 local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
@@ -21,6 +23,7 @@ local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes_WorldMapButton", false)
 local iconDefault = [[Interface\AddOns\]] .. AddOnName .. [[\Buttons\Default]];
 local iconDisabled = [[Interface\AddOns\]] .. AddOnName .. [[\Buttons\Disabled]];
 
+-- Create the Button for WorldMap Border
 local ButtonName = "HandyNotesWorldMapButton"
 local btn = _G[ButtonName] or CreateFrame("Button", ButtonName, WorldMapFrame, "UIPanelButtonTemplate");
 btn:RegisterForClicks("AnyUp");
@@ -108,6 +111,7 @@ btn:SetScript("OnClick", btnOnClick);
 btn:SetScript("OnEnter", btnOnEnter);
 btn:SetScript("OnLeave", btnOnLeave);
 
+-- Hook "WorldMapFrame, OnShow" to set the Button's Position
 WorldMapFrame:HookScript("OnShow", function(self)
 	local btn = _G[ButtonName]
 	if not btn then return end
@@ -116,6 +120,7 @@ WorldMapFrame:HookScript("OnShow", function(self)
 	local parent = _G.WorldMapFrame
 	local x, y = 0, 0
 
+	-- Set different Values for different Expansions (Client Versions)
 	if isClassicWow then
 		alignmentFrame = _G.WorldMapFrame.MaximizeMinimizeFrame or _G.WorldMapFrameCloseButton or _G.WorldMapFrame;
 		parent = alignmentFrame:GetParent();
@@ -143,6 +148,8 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		y = 0;
 	end
 	if (not alignmentFrame) or (not parent) then return end
+	
+	-- Set the Button for the WorldMap Border or Create it it
 	
 	btn:ClearAllPoints();
 	btn:SetPoint("RIGHT", alignmentFrame, "LEFT", -4, 0);  --LNui
@@ -187,6 +194,17 @@ WorldMapFrame:HookScript("OnShow", function(self)
 				btn:SetSize(18, 18);
 			end
 		else
+			-- disabled because Leatrix Maps not Retail is now handled diferent
+			--[[
+			if LeaMapsDB and (LeaMapsDB["UseDefaultMap"] == "Off") then
+				btn = _G[ButtonName] or CreateFrame("Button", ButtonName, WorldMapFrame, "UIPanelButtonTemplate");
+				btn:ClearAllPoints();
+				btn:SetPoint("TOPLEFT", WorldMapFrame.ScrollContainer, "TOPLEFT", 5, -5);
+				btn:SetFrameStrata(WorldMapFrame.ScrollContainer:GetFrameStrata());
+				btn:SetFrameLevel(5000);
+				btn:SetSize(24, 24);
+			end
+			]]
 		end
 	end
 
@@ -197,10 +215,15 @@ WorldMapFrame:HookScript("OnShow", function(self)
 	
 end)
 
+---------------------------------------------------------------------
+-- Add Worldmap Filter Button if Client is Retail
+----------------------------------------------------------------------
+
 local function AddButtonToWorldMapMenu()
 	if (not Menu) then return end
 	if (not MenuUtil) then return end
 
+	-- Create checkbox entry
 	local button = MenuUtil.CreateCheckbox(L["TEXT_TOOLTIP_SHOW_ICONS"], IsHandyNotesEnabled, function()
 		if not HandyNotes then return end
 		local db = LibStub("AceDB-3.0"):New("HandyNotesDB", defaults);
@@ -219,6 +242,13 @@ local function AddButtonToWorldMapMenu()
 		
 	end)
 
+	-- Add tooltip to menu button
+	--local function OnTooltipShow(tooltipFrame, elementDescription)
+		--GameTooltip_SetTitle(tooltipFrame, L["TEXT_TOOLTIP_TOGGLE_ICONS"])
+	--end
+	--button:SetTooltip(OnTooltipShow)
+
+	-- Insert button to menu
 	Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", function(ownerRegion, rootDescription, contextData)
 		rootDescription:CreateDivider()
 		rootDescription:CreateTitle("地图标记: 选项")--lnui

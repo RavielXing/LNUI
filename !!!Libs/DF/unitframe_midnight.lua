@@ -49,6 +49,7 @@ local IS_WOW_PROJECT_MAINLINE = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IS_WOW_PROJECT_NOT_MAINLINE = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE
 local IS_WOW_PROJECT_CLASSIC_ERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IS_WOW_PROJECT_AT_LEAST_CLASSIC_MOP = IS_WOW_PROJECT_MAINLINE or (ClassicExpansionAtLeast and LE_EXPANSION_MISTS_OF_PANDARIA and ClassicExpansionAtLeast(LE_EXPANSION_MISTS_OF_PANDARIA))
+local IS_MIDNIGHT_PRE_PATCH = detailsFramework.Toc == 120000
 
 local CastInfo = detailsFramework.CastInfo
 
@@ -57,6 +58,59 @@ local PixelUtil = PixelUtil or DFPixelUtil
 local UnitGroupRolesAssigned = detailsFramework.UnitGroupRolesAssigned
 local cleanfunction = function() end
 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--health bar frame
+
+--[=[
+	DF:CreateHealthBar (parent, name, settingsOverride)
+	creates a health bar to show an unit health
+	@parent = frame to pass for the CreateFrame function
+	@name = absolute name of the frame, if omitted it uses the parent's name .. "HealthBar"
+	@settingsOverride = table with keys and values to replace the defaults from the framework
+
+	methods:
+	healthbar:SetUnit(unit)
+	healthBar:GetTexture()
+	healthBar:SetTexture(texture)
+--]=]
+
+---@class df_healthbarsettings : table
+---@field CanTick boolean
+---@field ShowHealingPrediction boolean
+---@field ShowShields boolean
+---@field BackgroundColor table
+---@field Texture texturepath|textureid|atlasname
+---@field ShieldIndicatorTexture texturepath|textureid|atlasname
+---@field ShieldGlowTexture texturepath|textureid|atlasname
+---@field ShieldGlowWidth number
+---@field DontSetStatusBarTexture boolean
+---@field Width number
+---@field Height number
+
+---@class df_healthbar : statusbar, df_scripthookmixin, df_statusbarmixin
+---@field unit unit
+---@field displayedUnit unit
+---@field oldHealth number
+---@field currentHealth number
+---@field currentHealthMax number
+---@field nextShieldHook number
+---@field WidgetType string
+---@field Settings df_healthbarsettings
+---@field background texture
+---@field incomingHealIndicator texture
+---@field shieldAbsorbIndicator texture
+---@field healAbsorbIndicator texture
+---@field shieldAbsorbGlow texture
+---@field barTexture texture
+---@field SetUnit fun(self:df_healthbar, unit:unit?, displayedUnit:unit)
+---@field GetTexture fun(self:df_healthbar) : texture
+---@field SetTexture fun(self:df_healthbar, texture:texturepath|textureid|atlasname)
+---@field SetColor fun(self:df_healthbar, red:number, green:number, blue:number, alpha:number)
+---@field UpdateHealPrediction fun(self:df_healthbar)
+---@field UpdateHealth fun(self:df_healthbar)
+---@field UpdateMaxHealth fun(self:df_healthbar)
+
+--healthBar meta prototype
 	local healthBarMetaPrototype = {
 		WidgetType = "healthBar",
 		dversion = detailsFramework.dversion,
@@ -138,7 +192,7 @@ local cleanfunction = function() end
 				self.currentHealth = UnitHealth(unit)
 				self.currentHealthMax = UnitHealthMax(unit)
 				self.currentHealthMissing = UnitHealthMissing(unit, true)
-				self.currentHealthPercent = UnitHealthPercent(unit, true, true)
+				self.currentHealthPercent = UnitHealthPercent(unit, true, CurveConstants.ScaleTo100)
 
 				for _, eventTable in ipairs(self.HealthBarEvents) do
 					local event = eventTable[1]
@@ -167,6 +221,7 @@ local cleanfunction = function() end
 					end
 					self.shieldAbsorbIndicator:Hide()
 					self.shieldAbsorbGlow:Hide()
+					self.shieldAbsorbIndicatorBar:SetAlpha(0)
 				end
 
 				--set scripts
@@ -233,14 +288,82 @@ local cleanfunction = function() end
 			eventFunc(self, ...)
 		end
 	end
+	
+	healthBarMetaFunctions.UpdateAllHealth = function(self, updateMaxHealth)
+		
+		if IS_MIDNIGHT_PRE_PATCH then
+			self:UpdateMaxHealth()
+			self:UpdateHealth()
+			self:UpdateHealPrediction()
+			return
+		end
+	
+		local calculator = self.healCalculator
+		calculator:SetMaximumHealthMode(self.Settings.ShowShields and Enum.UnitMaximumHealthMode.WithAbsorbs or Enum.UnitMaximumHealthMode.Default)
+		UnitGetDetailedHealPrediction(self.displayedUnit, nil, calculator)
+		
+		local maxHealth = calculator:GetMaximumDamageAbsorbs() --calculator:GetMaximumHealth()
+		self:SetMinMaxValues(0, maxHealth, Enum.StatusBarInterpolation.Immediate)
+		self.currentHealthMax = maxHealth
+		
+		if updateMaxHealth then
+			if (self.OnHealthMaxChange) then --direct call
+				self.OnHealthMaxChange(self, self.displayedUnit)
+			else
+				self:RunHooksForWidget("OnHealthMaxChange", self, self.displayedUnit)
+			end
+		end
+		
+		self.oldHealth = self.currentHealth
+		local health = calculator:GetCurrentHealth()
+		self.currentHealth = health
+		self.currentHealthMissing = calculator:GetMissingHealth()
+		self.currentHealthPercent = UnitHealthPercent(self.displayedUnit, true, CurveConstants.ScaleTo100)
+		self:SetValue(health, updateMaxHealth and Enum.StatusBarInterpolation.Immediate or Enum.StatusBarInterpolation.ExponentialEaseOut)
+
+		if (self.OnHealthChange) then --direct call
+			self.OnHealthChange(self, self.displayedUnit)
+		else
+			self:RunHooksForWidget("OnHealthChange", self, self.displayedUnit)
+		end
+		
+		if (self.Settings.ShowShields) then
+			local absorb, clamp = calculator:GetDamageAbsorbs()
+			
+			--damage absorbs
+			local unitDamageAbsorb = calculator:GetMaximumDamageAbsorbs() -- this is full life with all?
+			self.currentAbsorb = absorb
+			self.currentAbsorbMaxHealth = unitDamageAbsorb
+			self.currentAbsorbClamped = absorb
+			self.currentAbsorbIsClamped = clapmped
+			
+
+			self.shieldAbsorbIndicatorBar:SetAlpha(unitDamageAbsorb)
+			
+			self.shieldAbsorbGlow:Show()
+			self.shieldAbsorbGlow:SetAlphaFromBoolean(clamp, 1, 0)
+			
+			self.shieldAbsorbIndicatorBar:SetMinMaxValues(health, self.currentHealthMax) --TODO
+			self.shieldAbsorbIndicatorBar:SetValue(absorb)
+			
+			self.nextShieldHook = self.nextShieldHook or 0
+			if (GetTime() >= self.nextShieldHook) then
+				self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, -1)
+				self.nextShieldHook = GetTime() + 0.2
+			end
+		end
+		
+		--GetMaximumHealAbsorbs
+		
+	end
 
 	--when the unit max health is changed
 	healthBarMetaFunctions.UpdateMaxHealth = function(self)
 		local maxHealth = UnitHealthMax(self.displayedUnit)
-		self:SetMinMaxValues(0, maxHealth, Enum.StatusBarInterpolation.ExponentialEaseOut)
+		self:SetMinMaxValues(0, maxHealth, Enum.StatusBarInterpolation.Immediate)
 		self.currentHealthMax = maxHealth
 		self.currentHealthMissing = UnitHealthMissing(self.displayedUnit, true)
-		self.currentHealthPercent = UnitHealthPercent(self.displayedUnit, true, true)
+		self.currentHealthPercent = UnitHealthPercent(self.displayedUnit, true, CurveConstants.ScaleTo100)
 
 		if (self.OnHealthMaxChange) then --direct call
 			self.OnHealthMaxChange(self, self.displayedUnit)
@@ -250,12 +373,16 @@ local cleanfunction = function() end
 	end
 
 	healthBarMetaFunctions.UpdateHealth = function(self)
+		-- update max health regardless to avoid weird wrong values on UpdateMaxHealth sometimes
+		-- local maxHealth = UnitHealthMax(self.displayedUnit)
+		-- self:SetMinMaxValues(0, maxHealth)
+		-- self.currentHealthMax = maxHealth
 
 		self.oldHealth = self.currentHealth
 		local health = UnitHealth(self.displayedUnit)
 		self.currentHealth = health
 		self.currentHealthMissing = UnitHealthMissing(self.displayedUnit, true)
-		self.currentHealthPercent = UnitHealthPercent(self.displayedUnit, true, true)
+		self.currentHealthPercent = UnitHealthPercent(self.displayedUnit, true, CurveConstants.ScaleTo100)
 		self:SetValue(health, Enum.StatusBarInterpolation.ExponentialEaseOut)
 
 		if (self.OnHealthChange) then --direct call
@@ -267,9 +394,36 @@ local cleanfunction = function() end
 
 	--health and absorbs prediction
 	healthBarMetaFunctions.UpdateHealPrediction = function(self)
-		-- arithmetics not allowed, we will see...
-		if true then return end --MIDNIGHT!!
+		local calculator = self.healCalculator
+		UnitGetDetailedHealPrediction(self.displayedUnit, nil, calculator)
+		--print(self.displayedUnit, UnitHealth(self.displayedUnit), UnitHealthMax(self.displayedUnit), UnitGetTotalAbsorbs(self.displayedUnit), calculator:GetDamageAbsorbs())
 		
+		if (self.Settings.ShowShields) then
+			local absorb, clamp = calculator:GetDamageAbsorbs()
+			
+			--damage absorbs
+			local unitDamageAbsorb = UnitGetTotalAbsorbs (self.displayedUnit)
+			self.currentAbsorb = unitDamageAbsorb
+			self.currentAbsorbClamped = absorb
+			self.currentAbsorbIsClamped = clapmped
+			
+
+			self.shieldAbsorbIndicatorBar:SetAlpha(unitDamageAbsorb)
+			
+			self.shieldAbsorbGlow:Show()
+			self.shieldAbsorbGlow:SetAlphaFromBoolean(clamp, 1, 0)
+			
+			self.shieldAbsorbIndicatorBar:SetMinMaxValues(0, self.currentHealthMax)
+			self.shieldAbsorbIndicatorBar:SetValue(absorb)
+			
+			self.nextShieldHook = self.nextShieldHook or 0
+			if (GetTime() >= self.nextShieldHook) then
+				self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, -1)
+				self.nextShieldHook = GetTime() + 0.2
+			end
+		end
+		
+		if true then return end --MIDNIGHT!!
 		
 		local currentHealth = self.currentHealth
 		local currentHealthMax = self.currentHealthMax
@@ -311,95 +465,63 @@ local cleanfunction = function() end
 			end
 		end
 
-		if (self.Settings.ShowShields and UnitGetTotalAbsorbs) then
-			--damage absorbs
-			local unitDamageAbsorb = self.displayedUnit and UnitGetTotalAbsorbs (self.displayedUnit)
-
-			if (unitDamageAbsorb > 0) then
-				local damageAbsorbPercent = unitDamageAbsorb / currentHealthMax
-				self.shieldAbsorbIndicator:Show()
-				--set the width where the max width size is what is lower: the absorb size or the missing amount of health in the health bar
-				--/dump NamePlate1PlaterUnitFrameHealthBar.shieldAbsorbIndicator:GetSize()
-				self.shieldAbsorbIndicator:SetWidth(max(1, min (width * damageAbsorbPercent, abs(healthPercent - 1) * width)))
-				self.shieldAbsorbIndicator:SetPoint("topleft", self, "topleft", width * healthPercent, 0)
-				self.shieldAbsorbIndicator:SetPoint("bottomleft", self, "bottomleft", width * healthPercent, 0)
-
-				--if the absorb percent pass 100%, show the glow
-				if ((healthPercent + damageAbsorbPercent) > 1) then
-					self.nextShieldHook = self.nextShieldHook
-
-					if (GetTime() >= self.nextShieldHook) then
-						self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, healthPercent + damageAbsorbPercent - 1)
-						self.nextShieldHook = GetTime() + 0.2
-					end
-
-					self.shieldAbsorbGlow:Show()
-				else
-					self.shieldAbsorbGlow:Hide()
-					if (self.nextShieldHook) then
-						self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, 0)
-						self.nextShieldHook = nil
-					end
-				end
-			else
-				self.shieldAbsorbIndicator:Hide()
-				self.shieldAbsorbGlow:Hide()
-				if (self.nextShieldHook) then
-					self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, 0)
-					self.nextShieldHook = nil
-				end
-			end
-		else
-			self.shieldAbsorbIndicator:Hide()
-			self.shieldAbsorbGlow:Hide()
-			if (self.nextShieldHook) then
-				self:RunHooksForWidget("OnAbsorbOverflow", self, self.displayedUnit, 0)
-				self.nextShieldHook = nil
-			end
-		end
 	end
 
 	--Health Events
 		healthBarMetaFunctions.PLAYER_ENTERING_WORLD = function(self, ...)
-			self:UpdateMaxHealth()
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(true)
+			--self:UpdateMaxHealth()
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_HEALTH = function(self, unitId)
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(false)
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_MAXHEALTH = function(self, unitId)
-			self:UpdateMaxHealth()
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(true)
+			--self:UpdateMaxHealth()
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_HEALTH_FREQUENT = function(self, ...)
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(false)
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_HEAL_PREDICTION = function(self, ...)
-			self:UpdateMaxHealth()
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(true)
+			--self:UpdateMaxHealth()
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_ABSORB_AMOUNT_CHANGED = function(self, ...)
-			self:UpdateMaxHealth()
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(false)
+			--self:UpdateMaxHealth()
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
 		healthBarMetaFunctions.UNIT_HEAL_ABSORB_AMOUNT_CHANGED = function(self, ...)
-			self:UpdateMaxHealth()
-			self:UpdateHealth()
-			self:UpdateHealPrediction()
+			self:UpdateAllHealth(false)
+			--self:UpdateMaxHealth()
+			--self:UpdateHealth()
+			--self:UpdateHealPrediction()
 		end
 
+-- ~healthbar
+
+---comment
+---@param parent frame
+---@param name string?
+---@param settingsOverride table?  a table with key/value pairs to override the default settings
+---@return df_healthbar
 function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreateHealthBar parameter 'name' omitted and parent has no name.")
 
@@ -408,6 +530,9 @@ function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 			--background
 			healthBar.background = healthBar:CreateTexture(nil, "background")
 			healthBar.background:SetDrawLayer("background", -6)
+			
+			--statusbar texture
+			healthBar.barTexture = healthBar:CreateTexture(nil, "artwork", nil, 1)
 
 			--artwork
 			--healing incoming
@@ -416,14 +541,31 @@ function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 			--current shields on the unit
 			healthBar.shieldAbsorbIndicator =  healthBar:CreateTexture(nil, "artwork", nil, 3)
 			healthBar.shieldAbsorbIndicator:SetDrawLayer("artwork", 5)
+			
+			healthBar.shieldAbsorbIndicatorBar = CreateFrame("StatusBar", name or (parent:GetName() .. "AbsorbBar"), healthBar, "BackdropTemplate")
+			healthBar.shieldAbsorbIndicatorBar.barTexture = healthBar.shieldAbsorbIndicatorBar:CreateTexture(nil, "artwork", nil, 3)
+			healthBar.shieldAbsorbIndicatorBar:SetStatusBarTexture(healthBar.shieldAbsorbIndicatorBar.barTexture)
+			healthBar.shieldAbsorbIndicatorBar.barTexture:SetTexture([[Interface\RaidFrame\Shield-Fill]])
+			healthBar.shieldAbsorbIndicatorBar:SetPoint ("topleft", healthBar.barTexture, "topright")
+			healthBar.shieldAbsorbIndicatorBar:SetPoint ("bottomright", healthBar, "bottomright")
+			-- not so nice, but works in compatibility
+			healthBar.SetFrameLevelOrig = healthBar.SetFrameLevel
+			healthBar.SetFrameLevel = function(self, level)
+				self:SetFrameLevelOrig(level)
+				self.shieldAbsorbIndicatorBar:SetFrameLevel(level)
+			end
+			healthBar.SetFrameStrataOrig = healthBar.SetFrameStrata
+			healthBar.SetFrameStrata = function(self, strata)
+				self:SetFrameStrataOrig(strata)
+				self.shieldAbsorbIndicatorBar:SetFrameStrata(strata)
+			end
+			
 			--debuff absorbing heal
 			healthBar.healAbsorbIndicator = healthBar:CreateTexture(nil, "artwork", nil, 4)
 			healthBar.healAbsorbIndicator:SetDrawLayer("artwork", 6)
 			--the shield fills all the bar, show that cool glow
 			healthBar.shieldAbsorbGlow = healthBar:CreateTexture(nil, "artwork", nil, 6)
 			healthBar.shieldAbsorbGlow:SetDrawLayer("artwork", 7)
-			--statusbar texture
-			healthBar.barTexture = healthBar:CreateTexture(nil, "artwork", nil, 1)
 		end
 
 	--mixins
@@ -448,12 +590,54 @@ function detailsFramework:CreateHealthBar(parent, name, settingsOverride)
 
 	--hook list
 	healthBar.HookList = detailsFramework.table.copy({}, healthBarMetaFunctions.HookList)
+	
+	--absorb calculator
+	healthBar.healCalculator = CreateUnitHealPredictionCalculator();
+	healthBar.healCalculator:SetDamageAbsorbClampMode(Enum.UnitDamageAbsorbClampMode.MaximumHealth)
+	healthBar.healCalculator:SetHealAbsorbClampMode(Enum.UnitHealAbsorbClampMode.MaximumHealth)
+	healthBar.healCalculator:SetHealAbsorbMode(Enum.UnitHealAbsorbMode.Total)
+	healthBar.healCalculator:SetIncomingHealClampMode(Enum.UnitIncomingHealClampMode.MissingHealth)
+	healthBar.healCalculator:SetIncomingHealOverflowPercent(1)
 
 	--initialize the cast bar
 	healthBar:Initialize()
 
 	return healthBar
 end
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--power bar frame
+
+--[=[
+	DF:CreatePowerBar (parent, name, settingsOverride)
+	creates statusbar frame to show the unit power bar
+	@parent = frame to pass for the CreateFrame function
+	@name = absolute name of the frame, if omitted it uses the parent's name .. "PPowerBar"
+	@settingsOverride = table with keys and values to replace the defaults from the framework
+--]=]
+
+---@class df_powerbarsettings : table
+---@field ShowAlternatePower boolean
+---@field ShowPercentText boolean
+---@field HideIfNoPower boolean
+---@field CanTick boolean
+---@field BackgroundColor table
+---@field Texture texturepath|textureid|atlasname
+---@field Width number
+---@field Height number
+
+---@class df_powerbar : statusbar, df_scripthookmixin, df_statusbarmixin
+---@field unit string
+---@field displayedUnit string
+---@field WidgetType string
+---@field currentPower number
+---@field currentPowerMax number
+---@field powerType number
+---@field minPower number
+---@field Settings df_powerbarsettings
+---@field background texture
+---@field percentText fontstring
+---@field SetUnit fun(self:df_healthbar, unit:unit?, displayedUnit:unit?)
 
 detailsFramework.PowerFrameFunctions = {
 	WidgetType = "powerBar",
@@ -578,22 +762,28 @@ detailsFramework.PowerFrameFunctions = {
 	UpdateMaxPower = function(self)
 		self.currentPowerMax = UnitPowerMax(self.displayedUnit, self.powerType)
 		self.currentPowerMissing = UnitPowerMissing(self.displayedUnit, self.powerType)
-		self.currentPowerPercent = UnitPowerPercent(self.displayedUnit, self.powerType, false, true)
+		self.currentPowerPercent = UnitPowerPercent(self.displayedUnit, self.powerType, false, CurveConstants.ScaleTo100)
 		self:SetMinMaxValues(self.minPower, self.currentPowerMax)
 
 		if (not issecretvalue(self.currentPowerMax) and self.currentPowerMax == 0 and self.Settings.HideIfNoPower) then
 			self:Hide()
+		else
+			self:SetAlpha(self.currentPowerMax)
 		end
 	end,
 
 	UpdatePower = function(self)
 		self.currentPower = UnitPower(self.displayedUnit, self.powerType)
 		self.currentPowerMissing = UnitPowerMissing(self.displayedUnit, self.powerType)
-		self.currentPowerPercent = UnitPowerPercent(self.displayedUnit, self.powerType, false, true)
+		self.currentPowerPercent = UnitPowerPercent(self.displayedUnit, self.powerType, false, CurveConstants.ScaleTo100)
 		self:SetValue(self.currentPower)
 
 		if (self.Settings.ShowPercentText) then
-			self.percentText:SetText(format("%.3g%%", self.currentPowerPercent))
+			if (issecretvalue(self.currentPowerMax) or self.currentPowerMax > 0) then
+				self.percentText:SetText(format("%.3g%%", self.currentPowerPercent))
+			else
+				self.percentText:SetText("")
+			end
 		end
 	end,
 
@@ -673,6 +863,13 @@ detailsFramework.PowerFrameFunctions = {
 
 detailsFramework:Mixin(detailsFramework.PowerFrameFunctions, detailsFramework.ScriptHookMixin)
 
+-- ~powerbar
+
+---create a power bar
+---@param parent frame
+---@param name string?
+---@param settingsOverride table? a table with key/value pairs to override the default settings
+---@return df_powerbar
 function detailsFramework:CreatePowerBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreatePowerBar parameter 'name' omitted and parent has no name.")
 
@@ -712,6 +909,107 @@ function detailsFramework:CreatePowerBar(parent, name, settingsOverride)
 
 	return powerBar
 end
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--cast bar frame
+
+--[=[
+	DF:CreateCastBar (parent, name, settingsOverride)
+	creates a cast bar to show an unit cast
+	@parent = frame to pass for the CreateFrame function
+	@name = absolute name of the frame, if omitted it uses the parent's name .. "CastBar"
+	@settingsOverride = table with keys and values to replace the defaults from the framework
+--]=]
+
+---@class df_castbarsettings : table
+---@field NoFadeEffects  boolean if true it won't play fade effects when a cast if finished
+---@field ShowTradeSkills boolean if true, it shows cast for trade skills, e.g. creating an icon with blacksmith
+---@field ShowShield boolean if true, shows the shield above the spell icon for non interruptible casts
+---@field CanTick boolean if true it will run its OnTick function every tick.
+---@field ShowCastTime boolean if true, show the remaining time to finish the cast, lazy tick must be enabled
+---@field FadeInTime number amount of time in seconds to go from zero to 100% alpha when starting to cast
+---@field FadeOutTime number amount of time in seconds to go from 100% to zero alpha when the cast finishes
+---@field CanLazyTick boolean if true, it'll execute the lazy tick function, it ticks in a much slower pace comparece with the regular tick
+---@field LazyUpdateCooldown number amount of time to wait for the next lazy update, this updates non critical things like the cast timer
+---@field ShowEmpoweredDuration boolean full hold time for empowered spells
+---@field FillOnInterrupt boolean
+---@field HideSparkOnInterrupt boolean
+---@field Width number
+---@field Height number
+---@field Colors df_castcolors
+---@field BackgroundColor table
+---@field Texture texturepath|textureid
+---@field BorderShieldWidth number
+---@field BorderShieldHeight number
+---@field BorderShieldCoords table
+---@field BorderShieldTexture number
+---@field SpellIconWidth number
+---@field SpellIconHeight number
+---@field ShieldIndicatorTexture texturepath|textureid
+---@field ShieldGlowTexture texturepath|textureid
+---@field SparkTexture texturepath|textureid
+---@field SparkWidth number
+---@field SparkHeight number
+---@field SparkOffset number
+
+---@alias caststage_color
+---| "Casting"
+---| "Channeling"
+---| "Interrupted"
+---| "Failed"
+---| "NotInterruptable"
+---| "Finished"
+
+---@class df_castcolors : table
+---@field Casting table
+---@field Channeling table
+---@field Interrupted table
+---@field Failed table
+---@field NotInterruptable table
+---@field Finished table
+
+---@class df_castbar : statusbar, df_scripthookmixin, df_statusbarmixin
+---@field unit string
+---@field displayedUnit string
+---@field WidgetType string
+---@field value number
+---@field maxValue number
+---@field spellStartTime number
+---@field spellEndTime number
+---@field empowered boolean
+---@field curStage number
+---@field numStages number
+---@field empStages {start:number, finish:number}[]
+---@field stagePips texture[]
+---@field holdAtMaxTime number
+---@field casting boolean
+---@field channeling boolean
+---@field interrupted boolean
+---@field failed boolean
+---@field finished boolean
+---@field canInterrupt boolean
+---@field spellID spellid
+---@field castID number
+---@field spellName spellname
+---@field spellTexture textureid
+---@field Colors df_castcolors
+---@field Settings df_castbarsettings
+---@field background texture
+---@field extraBackground texture
+---@field Text fontstring
+---@field BorderShield texture
+---@field Icon texture
+---@field Spark texture
+---@field percentText fontstring
+---@field barTexture texture
+---@field flashTexture texture
+---@field fadeOutAnimation animationgroup
+---@field fadeInAnimation animationgroup
+---@field flashAnimation animationgroup
+---@field SetUnit fun(self:df_castbar, unit:string?)
+---@field SetDefaultColor fun(self:df_castbar, colorType: caststage_color, red:any, green:number?, blue:number?, alpha:number?)
+---@field UpdateCastColor fun(self:df_castbar) after setting a new color, call this function to update the bar color (while casting or channeling)
+---@field GetCastColor fun(self:df_castbar) return a table with the color values for the current state of the casting process
 
 detailsFramework.CastFrameFunctions = {
 	WidgetType = "castBar",
@@ -767,6 +1065,7 @@ detailsFramework.CastFrameFunctions = {
 			Channeling = detailsFramework:CreateColorTable (1, 0.73, .1, 1),
 			Finished = detailsFramework:CreateColorTable (0, 1, 0, 1),
 			NonInterruptible = detailsFramework:CreateColorTable (.7, .7, .7, 1),
+			Important = detailsFramework:CreateColorTable (.5, .0, .5, 1),
 			Failed = detailsFramework:CreateColorTable (.4, .4, .4, 1),
 			Interrupted = detailsFramework:CreateColorTable (.965, .754, .154, 1),
 		},
@@ -827,33 +1126,90 @@ detailsFramework.CastFrameFunctions = {
 		assert(type(colorType) == "string", "DetailsFramework: CastBar:SetDefaultColor require a string in the first argument.")
 		self.Colors[colorType]:SetColor(r, g, b, a)
 	end,
+	
+	SplitEvaluateColor = function(state, r1, g1, b1, a1, r2, g2, b2, a2)
+		return C_CurveUtil.EvaluateColorValueFromBoolean(state, r1, r2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, g1, g2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, b1, b2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, a1 or 1, a2 or 1)
+	end,
 
 	--this get a color suggestion based on the type of cast being shown in the cast bar
 	GetCastColor = function(self)
-		if (not self.canInterrupt) then
-			return self.Colors.NonInterruptible
-
-		elseif (self.channeling) then
-			return self.Colors.Channeling
-
-		elseif (self.failed) then
-			return self.Colors.Failed
-
-		elseif (self.interrupted) then
-			return self.Colors.Interrupted
-
-		elseif (self.finished) then
-			return self.Colors.Finished
-
-		else
-			return self.Colors.Casting
+		local r, g, b, a = 0, 0, 0, 0
+		
+		if (self.casting ~= nil) then
+			local c = self.Colors.Casting
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.casting, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
 		end
+		if (self.finished ~= nil) then
+			local c = self.Colors.Finished
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.finished, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		if (self.interrupted ~= nil) then
+			local c = self.Colors.Interrupted
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.interrupted, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		if (self.failed ~= nil) then
+			local c = self.Colors.Failed
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.failed, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		if (self.channeling ~= nil) then
+			local c = self.Colors.Channeling
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.channeling, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		if (self.isImportant ~= nil) then
+			local c = self.Colors.Important
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.isImportant, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		if (self.notInterruptible ~= nil) then
+			local c = self.Colors.NonInterruptible
+			if c then
+				r, g, b, a = self.SplitEvaluateColor(self.notInterruptible, c.r, c.g, c.b, c.a, r, g, b, a)
+			end
+		end
+		
+		--if not self.CastColorPriority then
+		--	self.CastColorPriority = {}
+		--	table.insert(self.CastColorPriority, { c = "NonInterruptible", m = "notInterruptible", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Important", m = "isImportant", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Channeling", m = "channeling", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Failed", m = "failed", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Interrupted", m = "interrupted", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Finished", m = "finished", invert = false })
+		--	table.insert(self.CastColorPriority, { c = "Casting", m = "casting", invert = false })
+		--end
+		--
+		--for index = #self.CastColorPriority, 1, -1 do
+		--	local colorInfo = self.CastColorPriority[index]
+		--	local tc = self.Colors[colorInfo.c]
+		--	if tc and self[colorInfo.m] ~= nil then
+		--		if colorInfo.invert then
+		--			r, g, b, a = self.SplitEvaluateColor(self[colorInfo.m], r, g, b, a, tc.r, tc.g, tc.b, tc.a)
+		--		else
+		--			r, g, b, a = self.SplitEvaluateColor(self[colorInfo.m], tc.r, tc.g, tc.b, tc.a, r, g, b, a)
+		--		end
+		--	end
+		--end
+		return {r = r, g = g, b = b, a = a}
 	end,
 
 	--update all colors of the cast bar
 	UpdateCastColor = function(self)
 		local castColor = self:GetCastColor()
-		self:SetColor(castColor) --SetColor handles with ParseColors()
+		self:GetStatusBarTexture():SetVertexColor(castColor.r, castColor.g, castColor.b, castColor.a)
 	end,
 
 	--initial checks to know if this is a valid cast and should show the cast bar, if this fails the cast bar won't show
@@ -878,10 +1234,11 @@ detailsFramework.CastFrameFunctions = {
 	--handle the interrupt state of the cast
 	--this does not change the cast bar color because this function is called inside the start cast where is already handles the cast color
 	UpdateInterruptState = function(self)
-		if (self.Settings.ShowShield and not self.canInterrupt) then
-			self.BorderShield:Show()
+		self.BorderShield:Show()
+		if self.notInterruptible ~= nil then
+			self.BorderShield:SetAlphaFromBoolean(self.notInterruptible, 1, 0)
 		else
-			self.BorderShield:Hide()
+			self.BorderShield:SetAlpha(0)
 		end
 	end,
 
@@ -932,7 +1289,7 @@ detailsFramework.CastFrameFunctions = {
 			--reset the cast bar
 			self.casting = nil
 			self.channeling = nil
-			self.caninterrupt = nil
+			self.canInterrupt = nil
 
 			--register events
 			if (unit) then
@@ -1041,6 +1398,8 @@ detailsFramework.CastFrameFunctions = {
 		self:CancelScheduleToHide()
 	end,
 
+	--just update the current value if a spell is being cast since it wasn't running its tick function during the hide state
+	--everything else should be in the correct state
 	OnShow = function(self)
 		self.flashTexture:Hide()
 
@@ -1094,25 +1453,16 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	OnTick_LazyTick = function(self)
-		if true then
-			self.percentText:SetText("")
-			return self.Settings.CanLazyTick
-		end
-		
 		--run the lazy tick if allowed
 		if (self.Settings.CanLazyTick) then
 			--update the cast time
 			if (self.Settings.ShowCastTime) then
 				if (self.casting) then
-					self.percentText:SetText(format("%.1f", abs(self.value - self.maxValue)))
+					self.percentText:SetText(format("%.1f", self.durationObject:GetRemainingDuration()))
 
 				elseif (self.channeling) then
-					local remainingTime = self.empowered and abs(self.value - self.maxValue) or abs(self.value)
-					if (remainingTime > 999) then
-						self.percentText:SetText("")
-					else
-						self.percentText:SetText(format("%.1f", remainingTime))
-					end
+					--local remainingTime = self.empowered and abs(self.value - self.maxValue) or abs(self.value)
+					self.percentText:SetText(format("%.1f", self.durationObject:GetRemainingDuration()))
 				else
 					self.percentText:SetText("")
 				end
@@ -1126,29 +1476,37 @@ detailsFramework.CastFrameFunctions = {
 
 	--tick function for regular casts
 	OnTick_Casting = function(self, deltaTime)
-		self.value = GetTimePreciseSec() * 1000
-		self:SetValue(self.value)
-		
 		if (self:CheckCastIsDone()) then
-			return
-		else
-			self:SetValue(self.value)
+			return false
 		end
+		
+--[[
+		self.value = self.value + deltaTime
 
+		--update spark position
+		local sparkPosition = self.value / self.maxValue * self:GetWidth()
+		self.Spark:SetPoint("center", self, "left", sparkPosition + self.Settings.SparkOffset, 0)
+
+]]--
+		--in order to allow the lazy tick run, it must return true, it tell that the cast didn't finished
 		return true
 	end,
 
 	--tick function for channeling casts
 	OnTick_Channeling = function(self, deltaTime)
-		self.value = GetTimePreciseSec() * 1000
-		self:SetValue(self.value)
-		
 		if (self:CheckCastIsDone()) then
-			return
-		else
-			self:SetValue(self.value)
+			return false
 		end
+		
+--[[
+		self.value = self.empowered and self.value + deltaTime or self.value - deltaTime
 
+		--update spark position
+		local sparkPosition = self.value / self.maxValue * self:GetWidth()
+		self.Spark:SetPoint("center", self, "left", sparkPosition + self.Settings.SparkOffset, 0)
+
+		self:CreateOrUpdateEmpoweredPips()
+]]--
 		return true
 	end,
 
@@ -1201,6 +1559,7 @@ detailsFramework.CastFrameFunctions = {
 		local castBar = self:GetParent()
 		castBar:Show()
 		castBar:SetAlpha(1)
+		castBar:UpdateInterruptState()
 	end,
 
 	--animation calls
@@ -1249,18 +1608,6 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	PLAYER_ENTERING_WORLD = function(self, unit, arg1)
-		--midnight
-		if true then
-			self.casting = nil
-			self.channeling = nil
-			self.failed = nil
-			self.finished = nil
-			self.interrupted = nil
-			self.Spark:Hide()
-			self:Hide()
-			return
-		end
-		
 		local isChannel = CastInfo.UnitChannelInfo(unit)
 		local isRegularCast = CastInfo.UnitCastingInfo(unit)
 
@@ -1286,17 +1633,46 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	UpdateCastingInfo = function(self, unit, ...)
-		local unitID, castID, spellID = ...
+		local unitID, castID, spellID, castBarID = ...
 		local name, text, texture, startTime, endTime, isTradeSkill, uciCastID, notInterruptible, uciSpellID = CastInfo.UnitCastingInfo(unit)
 		spellID = uciSpellID --or spellID
 		castID = uciCastID --or castID
+		local durationObject = UnitCastingDuration(unit)
+		
+--[[
+		if spellID and (not name or not texture or not text) then
+			local siName, _, siIcon, siCastTime = GetSpellInfo(spellID)
+			texture = texture or siIcon
+			name = name or siName
+			text = text or siName
+			if not startTime then
+				startTime = GetTime()
+				endTime = startTime + siCastTime
+			end
+		end
+		
 
+		--is valid?
+		if (not self:IsValid(unit, name, isTradeSkill, true)) then
+			return
+		end
+		
+
+		--empowered? no!
+			self.holdAtMaxTime = nil
+			self.empowered = false
+			self.curStage = nil
+			self.numStages = nil
+			self.empStages = nil
+			self:CreateOrUpdateEmpoweredPips()
+]]--
+		--setup cast
 			self.casting = true
 			self.channeling = nil
 			self.interrupted = nil
 			self.failed = nil
 			self.finished = nil
-			self.canInterrupt = true --not notInterruptible
+			self.canInterrupt = nil
 			self.notInterruptible = notInterruptible
 			self.spellID = spellID
 			self.castID = castID
@@ -1307,9 +1683,15 @@ detailsFramework.CastFrameFunctions = {
 			self.value = GetTimePreciseSec() * 1000 --GetTime() - self.spellStartTime
 			self.minValue = startTime
 			self.maxValue = endTime --self.spellEndTime - self.spellStartTime
+			self.durationObject = durationObject
+			self.isImportant = C_Spell.IsSpellImportant(spellID)
+			self.castBarID = castBarID
+			self.interruptedBy = nil
 
-			self:SetMinMaxValues(self.minValue, self.maxValue)
-			self:SetValue(self.value)
+			--self:SetMinMaxValues(self.minValue, self.maxValue)
+			--self:SetValue(self.value)
+			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.ElapsedTime)
+			
 			if (not self.Settings.DontUpdateAlpha) then
 				self:SetAlpha(1)
 			end
@@ -1332,17 +1714,15 @@ detailsFramework.CastFrameFunctions = {
 			--set the statusbar color
 			self:UpdateCastColor()
 
-			if (not self:IsShown() and not self.Settings.NoFadeEffects) then
-				self:Animation_FadeIn()
-			end
-
 			self.Spark:Show()
 			self:Show()
-			
-			self:SetReverseFill(false)
 
 		--update the interrupt cast border
-		self:UpdateInterruptState()
+			self:UpdateInterruptState()
+			
+		if (not self:IsShown() and not self.Settings.NoFadeEffects) then
+			self:Animation_FadeIn()
+		end
 	end,
 
 	UNIT_SPELLCAST_START = function(self, unit, ...)
@@ -1386,6 +1766,9 @@ detailsFramework.CastFrameFunctions = {
 				end
 
 				stagePip:ClearAllPoints()
+				--stagePip:SetPoint("TOP", self, "TOPLEFT", offset, -1)
+				--stagePip:SetPoint("BOTTOM", self, "BOTTOMLEFT", offset, 1)
+				--stagePip.BasePip:SetVertexColor(1, 1, 1, 1)
 				stagePip:SetPoint("CENTER", self, "LEFT", offset, 0)
 				stagePip:SetVertexColor(1, 1, 1, 1)
 				stagePip:Show()
@@ -1394,17 +1777,74 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	UpdateChannelInfo = function(self, unit, ...)
-		local unitID, castID, spellID = ...
+		local unitID, castID, spellID, castBarID = ...
 		local name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, uciSpellID, _, numStages = CastInfo.UnitChannelInfo (unit)
 		spellID = uciSpellID --or spellID
-		castID = uciCastID --or castID
+		--castID = uciCastID --or castID
+		local durationObject = UnitChannelDuration(unit)
+		
+--[[
+		if spellID and (not name or not texture or not text) then
+			local siName, _, siIcon, siCastTime = GetSpellInfo(spellID)
+			texture = texture or siIcon
+			name = name or siName
+			text = text or siName
+			if not startTime then
+				startTime = GetTime()
+				endTime = startTime + siCastTime
+			end
+		end
 
+		--is valid?
+		if (not self:IsValid (unit, name, isTradeSkill, true)) then
+			return
+		end
+
+		--empowered?
+			self.empStages = {}
+			self.stagePips = self.stagePips or {}
+			for i, stagePip in pairs(self.stagePips) do
+				stagePip:Hide()
+			end
+
+			if numStages and numStages > 0 then
+				self.holdAtMaxTime = GetUnitEmpowerHoldAtMaxTime(self.unit)
+				self.empowered = true
+				self.numStages = numStages
+
+				local lastStageEndTime = 0
+				for i = 1, numStages do
+					self.empStages[i] = {
+						start = lastStageEndTime,
+						finish = lastStageEndTime + GetUnitEmpowerStageDuration(unit, i - 1) / 1000,
+					}
+					lastStageEndTime = self.empStages[i].finish
+
+					if startTime / 1000 + lastStageEndTime <= GetTime() then
+						self.curStage = i
+					end
+				end
+
+				if (self.Settings.ShowEmpoweredDuration) then
+					endTime = endTime + self.holdAtMaxTime
+				end
+
+				--create/update pips
+				self:CreateOrUpdateEmpoweredPips(unit, numStages, startTime, endTime)
+			else
+				self.holdAtMaxTime = nil
+				self.empowered = false
+				self.curStage = nil
+				self.numStages = nil
+			end
+]]--
+		--setup cast
 			self.casting = nil
 			self.channeling = true
 			self.interrupted = nil
 			self.failed = nil
 			self.finished = nil
-			self.canInterrupt = true --not notInterruptible
+			self.canInterrupt = nil
 			self.notInterruptible = notInterruptible
 			self.spellID = spellID
 			self.castID = castID
@@ -1416,9 +1856,14 @@ detailsFramework.CastFrameFunctions = {
 			self.minValue = startTime
 			self.maxValue = endTime --self.spellEndTime - self.spellStartTime
 			self.reverseChanneling = self.empowered
+			self.durationObject = durationObject
+			self.isImportant = C_Spell.IsSpellImportant(spellID)
+			self.castBarID = castBarID
+			self.interruptedBy = nil
 
-			self:SetMinMaxValues(self.minValue, self.maxValue)
-			self:SetValue(self.value)
+			--self:SetMinMaxValues(self.minValue, self.maxValue)
+			--self:SetValue(self.value)
+			self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
 
 			if (not self.Settings.DontUpdateAlpha) then
 				self:SetAlpha(1)
@@ -1441,18 +1886,15 @@ detailsFramework.CastFrameFunctions = {
 			--set the statusbar color
 			self:UpdateCastColor()
 
-			if (not self:IsShown() and not self.Settings.NoFadeEffects) then
-				self:Animation_FadeIn()
-			end
-
 			self.Spark:Show()
 			self:Show()
-			
-			self:SetReverseFill(true)
 
 		--update the interrupt cast border
-		self:UpdateInterruptState()
+			self:UpdateInterruptState()
 
+		if (not self:IsShown() and not self.Settings.NoFadeEffects) then
+			self:Animation_FadeIn()
+		end
 	end,
 
 	UNIT_SPELLCAST_CHANNEL_START = function(self, unit, ...)
@@ -1462,65 +1904,37 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	UNIT_SPELLCAST_STOP = function(self, unit, ...)
-		local unitID, castID, spellID = ...
-		if (self.interrupted) then
-			if (self.Settings.HideSparkOnInterrupt) then
+		local unitID, castID, spellID, castBarID = ...
+		if (castBarID == self.castBarID) then
+			if (self.interrupted) then
+				if (self.Settings.HideSparkOnInterrupt) then
+					self.Spark:Hide()
+				end
+			else
 				self.Spark:Hide()
 			end
-		else
-			self.Spark:Hide()
-		end
 
-		self.percentText:Hide()
-
-		local value = self:GetValue()
-		local _, maxValue = self:GetMinMaxValues()
-
-		if (self.interrupted) then
-			if (self.Settings.FillOnInterrupt) then
-				self:SetValue(maxValue)
-			end
-		else
-			self:SetValue(maxValue)
-		end
-
-		self.casting = nil
-		self.channeling = nil
-		self.finished = true
-		self.castID = nil
-
-		if (not self:HasScheduledHide()) then
-			--check if settings has no fade option or if its parents are not visible
-			if (not self:IsVisible()) then
-				self:Hide()
-
-			elseif (self.Settings.NoFadeEffects) then
-				self:ScheduleToHide (0.3)
-
-			else
-				self:Animation_Flash()
-				self:Animation_FadeOut()
-			end
-		end
-
-		self:UpdateCastColor()
-	end,
-
-	UNIT_SPELLCAST_CHANNEL_STOP = function(self, unit, ...)
-		local unitID, castID, spellID = ...
-
-		if (self.channeling) then --and castID == self.castID) then
-			self.Spark:Hide()
 			self.percentText:Hide()
 
 			local value = self:GetValue()
-			local _, maxValue = self:GetMinMaxValues()
-			self:SetValue(maxValue)
+			local minValue, maxValue = self:GetMinMaxValues()
+
+			if (self.interrupted) then
+				if (self.Settings.FillOnInterrupt) then
+					self:SetMinMaxValues(minValue, maxValue)
+					self:SetValue(maxValue)
+				end
+			else
+				self:SetMinMaxValues(minValue, maxValue)
+				self:SetValue(maxValue)
+			end
 
 			self.casting = nil
 			self.channeling = nil
 			self.finished = true
 			self.castID = nil
+			self.castBarID = nil
+			self.interruptedBy = nil
 
 			if (not self:HasScheduledHide()) then
 				--check if settings has no fade option or if its parents are not visible
@@ -1540,6 +1954,47 @@ detailsFramework.CastFrameFunctions = {
 		end
 	end,
 
+	UNIT_SPELLCAST_CHANNEL_STOP = function(self, unit, ...)
+		local unitID, castID, spellID, interruptedBy, castBarID = ...
+
+		if (self.channeling and castBarID == self.castBarID) then --and castID == self.castID) then
+			if interruptedBy1 ~= nil then
+				self:UNIT_SPELLCAST_INTERRUPTED(unit, unitID, castID, spellID, interruptedBy, castBarID)
+			else
+				self.Spark:Hide()
+				self.percentText:Hide()
+
+				local value = self:GetValue()
+				local minValue, maxValue = self:GetMinMaxValues()
+				self:SetMinMaxValues(minValue, maxValue)
+				self:SetValue(maxValue)
+
+				self.casting = nil
+				self.channeling = nil
+				self.finished = true
+				self.castID = nil
+				self.castBarID = nil
+				self.interruptedBy = interruptedBy
+
+				if (not self:HasScheduledHide()) then
+					--check if settings has no fade option or if its parents are not visible
+					if (not self:IsVisible()) then
+						self:Hide()
+
+					elseif (self.Settings.NoFadeEffects) then
+						self:ScheduleToHide (0.3)
+
+					else
+						self:Animation_Flash()
+						self:Animation_FadeOut()
+					end
+				end
+				
+				self:UpdateCastColor()
+			end
+		end
+	end,
+
 	UNIT_SPELLCAST_EMPOWER_START = function(self, unit, ...)
 		self:UNIT_SPELLCAST_CHANNEL_START(unit, ...)
 	end,
@@ -1553,17 +2008,20 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	UNIT_SPELLCAST_FAILED = function(self, unit, ...)
-		local unitID, castID, spellID = ...
+		local unitID, castID, spellID, castBarID = ...
 
 		--if ((self.casting or self.channeling) and castID == self.castID and not self.fadeOut) then
-		if ((self.casting or self.channeling) and not self.fadeOut) then
+		if ((self.casting or self.channeling) and castBarID == self.castBarID and not self.fadeOut) then
 			self.casting = nil
 			self.channeling = nil
 			self.failed = true
 			self.finished = true
 			self.castID = nil
-			local _, maxValue = self:GetMinMaxValues()
-			self:SetValue(maxValue)
+			self.castBarID = nil
+			self.interruptedBy = nil
+			--local _, maxValue = self:GetMinMaxValues()
+			self:SetMinMaxValues(self.minValue, self.maxValue)
+			self:SetValue(self.maxValue)
 
 			--set the statusbar color
 			self:UpdateCastColor()
@@ -1577,26 +2035,28 @@ detailsFramework.CastFrameFunctions = {
 	end,
 
 	UNIT_SPELLCAST_INTERRUPTED = function(self, unit, ...)
-		local unitID, castID, spellID = ...
+		local unitID, castID, spellID, interruptedBy, castBarID = ...
 
-		if ((self.casting or self.channeling) and not self.fadeOut) then
+		if ((self.casting or self.channeling) and castBarID == self.castBarID and not self.fadeOut) then
 			self.casting = nil
 			self.channeling = nil
 			self.interrupted = true
 			self.finished = true
 			self.castID = nil
+			self.castBarID = nil
+			self.interruptedBy = interruptedBy
 
 			if (self.Settings.FillOnInterrupt) then
-				local _, maxValue = self:GetMinMaxValues()
-				self:SetValue(maxValue)
+				--local _, maxValue = self:GetMinMaxValues()
+				self:SetMinMaxValues(self.minValue, self.maxValue)
+				self:SetValue(self.maxValue)
 			end
 
 			if (self.Settings.HideSparkOnInterrupt) then
 				self.Spark:Hide()
 			end
-
-			local castColor = self:GetCastColor()
-			self:SetColor(castColor) --SetColor handles with ParseColors()
+			
+			self:UpdateCastColor()
 
 			self.percentText:Hide()
 			self.Text:SetText(INTERRUPTED) --auto locale within the global namespace
@@ -1607,6 +2067,7 @@ detailsFramework.CastFrameFunctions = {
 
 	UNIT_SPELLCAST_DELAYED = function(self, unit, ...)
 		local name, text, texture, startTime, endTime, isTradeSkill, castID, notInterruptible = CastInfo.UnitCastingInfo (unit)
+		local durationObject = UnitCastingDuration(unit)
 
 		if (not self:IsValid (unit, name, isTradeSkill)) then
 			return
@@ -1617,11 +2078,14 @@ detailsFramework.CastFrameFunctions = {
 		self.spellEndTime = endTime --endTime / 1000
 		self.value = GetTimePreciseSec() * 1000 --GetTime() - self.spellStartTime
 		self.maxValue = endTime --self.spellEndTime - self.spellStartTime
-		self:SetMinMaxValues(self.minValue, self.maxValue)
+		--self:SetMinMaxValues(self.minValue, self.maxValue)
+		self.durationObject = durationObject
+		self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.ElapsedTime)
 	end,
 
 	UNIT_SPELLCAST_CHANNEL_UPDATE = function(self, unit, ...)
 		local name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID, _, numStages = CastInfo.UnitChannelInfo (unit)
+		local durationObject = UnitChannelDuration(unit)
 
 		if (not self:IsValid(unit, name, isTradeSkill)) then
 			return
@@ -1633,18 +2097,16 @@ detailsFramework.CastFrameFunctions = {
 		self.value = GetTimePreciseSec() * 1000 --self.empowered and (GetTime() - self.spellStartTime) or (self.spellEndTime - GetTime())
 		self.maxValue = startTime --self.spellEndTime - self.spellStartTime
 
---[[
-		if (self.value < 0 or self.value > self.maxValue) then
-			self.value = 0
-		end
-]]--
-		self:SetMinMaxValues(self.minValue, self.maxValue)
-		self:SetValue(self.value)
+		--self:SetMinMaxValues(self.minValue, self.maxValue)
+		--self:SetValue(self.value)
+		self.durationObject = durationObject
+		self:SetTimerDuration(durationObject, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
 	end,
 
 	--cast changed its state to interruptable
 	UNIT_SPELLCAST_INTERRUPTIBLE = function(self, unit, ...)
 		self.canInterrupt = true
+		self.notInterruptible = false
 		self:UpdateCastColor()
 		self:UpdateInterruptState()
 	end,
@@ -1652,6 +2114,7 @@ detailsFramework.CastFrameFunctions = {
 	--cast changed its state to non interruptable
 	UNIT_SPELLCAST_NOT_INTERRUPTIBLE = function(self, unit, ...)
 		self.canInterrupt = false
+		self.notInterruptible = true
 		self:UpdateCastColor()
 		self:UpdateInterruptState()
 	end,
@@ -1659,12 +2122,25 @@ detailsFramework.CastFrameFunctions = {
 
 detailsFramework:Mixin(detailsFramework.CastFrameFunctions, detailsFramework.ScriptHookMixin)
 
+-- ~castbar
+
+---create a castbar widget
+---@param parent frame
+---@param name string?
+---@param settingsOverride table? a table with key/value pairs to override the default settings
+---@return df_castbar
 function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 	assert(name or parent:GetName(), "DetailsFramework:CreateCastBar parameter 'name' omitted and parent has no name.")
 
 	local castBar = CreateFrame("StatusBar", name or (parent:GetName() .. "CastBar"), parent, "BackdropTemplate")
 
 		do --layers
+
+			--these widgets was been made with back compatibility in mind
+			--they are using the same names as the retail game uses on the nameplate castbar
+			--this should make Plater core and Plater scripts made by users compatible with the new unit frame made on the framework
+
+			--background
 			castBar.background = castBar:CreateTexture(nil, "background", nil, -6)
 			castBar.extraBackground = castBar:CreateTexture(nil, "background", nil, -5)
 
@@ -1674,7 +2150,8 @@ function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 			castBar.Text:SetPoint("center", 0, 0)
 
 			castBar.BorderShield = castBar:CreateTexture(nil, "overlay", nil, 5)
-			castBar.BorderShield:Hide()
+			castBar.BorderShield:Show()
+			
 
 			castBar.Icon = castBar:CreateTexture(nil, "overlay", nil, 4)
 			castBar.Icon:Hide()
@@ -1742,9 +2219,55 @@ function detailsFramework:CreateCastBar(parent, name, settingsOverride)
 	return castBar
 end
 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--unit frame
+
+--[=[
+	DF:CreateUnitFrame(parent, name, settingsOverride)
+	creates a very basic unit frame with a healthbar, castbar and power bar
+	each unit frame has a .Settings table which isn't shared among other unit frames created with this method
+	all members names are the same as the unit frame from the retail game
+
+	@parent = frame to pass for the CreateFrame function
+	@name = absolute name of the frame, if omitted a random name is created
+	@settingsOverride = table with keys and values to replace the defaults from the framework
+
+--]=]
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--unit frame
+
+	--return true if the unit has been claimed by another player (health bar is gray)
 	local isUnitTapDenied = function(unit)
 		return unit and not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
 	end
+
+	---@class df_unitframesettings : table
+	---@field ClearUnitOnHide boolean true
+	---@field ShowCastBar boolean true
+	---@field ShowPowerBar boolean true
+	---@field ShowUnitName boolean true
+	---@field ShowBorder boolean true
+	---@field CanModifyHealhBarColor boolean true
+	---@field ColorByAggro boolean false
+	---@field FixedHealthColor boolean false
+	---@field UseFriendlyClassColor boolean true
+	---@field UseEnemyClassColor boolean true
+	---@field ShowTargetOverlay boolean true
+	---@field BorderColor table
+	---@field CanTick boolean
+	---@field Width number
+	---@field Height number
+	---@field PowerBarHeight number
+	---@field CastBarHeight number
+
+	---@class df_unitframemixin
+	---@field WidgetType string
+	---@field Settings df_unitframesettings
+	---@field SetHealthBarColor fun(self:df_unitframe, r:number, g:number?, b:number?, a:number?)
+	---@field SetUnit fun(self:df_unitframe, unit:string?) sets the unit to be shown in the unit frame
+	---@field OnTick fun(self:df_unitframe, deltaTime:number?) if CanTick is true, this function will be called every frame
 
 	detailsFramework.UnitFrameFunctions = {
 		WidgetType = "unitFrame",
@@ -1938,6 +2461,9 @@ end
 			end
 		end,
 
+		--if the unit is controlling a vehicle, need to show the vehicle instead
+		--.unit and .displayedUnit is always the same execept when the unit is controlling a vehicle, then .displayedUnit is the unitID for the vehicle
+		--todo: see what 'UnitTargetsVehicleInRaidUI' is, there's a call for this in the CompactUnitFrame.lua but zero documentation
 		CheckVehiclePossession = function(self)
 			--this unit is possessing a vehicle?
 			local unitPossessVehicle = (IS_WOW_PROJECT_MAINLINE) and UnitHasVehicleUI(self.unit)	or false
@@ -2168,8 +2694,33 @@ end
 		end,
 	}
 
+---@class df_unitframe : button, df_unitframemixin
+---@field unit string
+---@field displayedUnit string
+---@field guid guid
+---@field class class
+---@field name actorname
+---@field unitInVehicle boolean
+---@field border frame
+---@field overlayFrame frame
+---@field unitName fontstring
+---@field healthBar df_healthbar
+---@field castBar df_castbar
+---@field powerBar df_powerbar
+---@field targetOverlay texture
+---@field Settings df_unitframesettings
+
 local globalBaseFrameLevel = 1 -- to be increased + used across each new plate
 
+-- ~unitframe
+---create a unit frame with a health bar, cast bar and power bar
+---@param parent frame
+---@param name string?
+---@param unitFrameSettingsOverride table?
+---@param healthBarSettingsOverride table?
+---@param castBarSettingsOverride table?
+---@param powerBarSettingsOverride table?
+---@return df_unitframe
 function detailsFramework:CreateUnitFrame(parent, name, unitFrameSettingsOverride, healthBarSettingsOverride, castBarSettingsOverride, powerBarSettingsOverride)
 	local parentName = name or ("DetailsFrameworkUnitFrame" .. tostring(math.random(1, 100000000)))
 

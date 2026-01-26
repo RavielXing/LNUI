@@ -1,4 +1,4 @@
-## Interface: 120000, 110207
+## Interface: 120000, 120001
 ## Title:|cff19CCF9[LNui][界面]|r Home Bound
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 家宅装饰清单
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 家宅裝飾清單
@@ -9,13 +9,14 @@
 ## Category-zhTW: 界面
 ## DefaultState: Disabled
 ## Author: Bettiold
-## Version: 1.24c_CN
-## Notes: 收集家宅装饰时的最佳伴侣！
+## Version: 1.25
+## Notes: Your ultimate companion for collecting housing rewards
 ## SavedVariables: hb_settings, dbHB
 
 Libs\LibStub.lua
 Libs\CallbackHandler-1.0.lua
 Libs\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0.lua
+localization.lua
 db.lua
 main.lua

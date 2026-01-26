@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 274
+## Version: 283
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -76,5 +76,6 @@ CustomiseDialog/AddWidgetsList.lua
 CustomiseDialog/WidgetsConfiguration.lua
 CustomiseDialog/Designer.lua
 CustomiseDialog/ImportDialog.lua
+CustomiseDialog/ImportExport.lua
 CustomiseDialog/Main.lua
 CustomiseDialog/Initialize.lua

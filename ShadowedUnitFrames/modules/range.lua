@@ -1,0 +1,228 @@
+local GetSpellName = C_Spell.GetSpellName
+local IsSpellUsable = C_Spell.IsSpellUsable
+local Range = {
+	friendly = {
+		["PRIEST"] = {
+			(GetSpellName(17)), -- Power Word: Shield
+			(GetSpellName(527)), -- Purify
+		},
+		["DRUID"] = {
+			(GetSpellName(774)), -- Rejuvenation
+			(GetSpellName(2782)), -- Remove Corruption
+		},
+		["PALADIN"] = GetSpellName(19750), -- Flash of Light
+		["SHAMAN"] = GetSpellName(8004), -- Healing Surge
+		["WARLOCK"] = GetSpellName(5697), -- Unending Breath
+		["DEATHKNIGHT"] = GetSpellName(61999), -- Raise Ally
+		["MONK"] = GetSpellName(115450), -- Detox
+		["MAGE"] = GetSpellName(130), -- Slow Fall
+		["WARRIOR"] = GetSpellName(3411), -- Intervene
+		["EVOKER"] = GetSpellName(361469), -- Living Flame
+		--["ROGUE"] = GetSpellName(57934), -- Tricks of the Trade (100yd)
+		--["DEMONHUNTER"] = nil, 
+	},
+	hostile = {
+		["DEATHKNIGHT"] = {
+			(GetSpellName(47541)), -- Death Coil
+			(GetSpellName(49576)), -- Death Grip
+		},
+		["DEMONHUNTER"] = GetSpellName(185123), -- Throw Glaive
+		["DRUID"] = GetSpellName(8921),  -- Moonfire
+		["HUNTER"] = {
+			(GetSpellName(193455)), -- Cobra Shot
+			(GetSpellName(19434)), -- Aimed Short
+			(GetSpellName(193265)), -- Hatchet Toss
+		},
+		["MAGE"] = {
+			(GetSpellName(116)), -- Frostbolt
+			(GetSpellName(30451)), -- Arcane Blast
+			(GetSpellName(133)), -- Fireball
+		},
+		["MONK"] = GetSpellName(115546), -- Provoke
+		["PALADIN"] = GetSpellName(62124), -- Hand of Reckoning
+		["PRIEST"] = GetSpellName(585), -- Smite
+		["ROGUE"] = {
+			(GetSpellName(185565)), -- Poisoned Knife
+			(GetSpellName(185763)), -- Pistol Shot
+			(GetSpellName(114014)), -- Shuriken Toss
+		},
+		["SHAMAN"] = GetSpellName(188196), -- Lightning Bolt
+		["WARLOCK"] = GetSpellName(686), -- Shadow Bolt
+		["WARRIOR"] = GetSpellName(355), -- Taunt
+		["EVOKER"] = GetSpellName(361469), -- Living Flame
+	},
+}
+
+ShadowUF:RegisterModule(Range, "range", ShadowUF.L["Range indicator"])
+
+local LSR = LibStub("SpellRange-1.0")
+
+local playerClass = select(2, UnitClass("player"))
+local rangeSpells = {}
+
+local UnitPhaseReason_o = UnitPhaseReason
+local UnitPhaseReason = function(unit)
+	local phase = UnitPhaseReason_o(unit)
+	if (phase == Enum.PhaseReason.WarMode or phase == Enum.PhaseReason.ChromieTime or phase == Enum.PhaseReason.TimerunningHwt) and UnitIsVisible(unit) then
+		return nil
+	end
+	return phase
+end
+
+local function SafeAlphaFromBool(v, inAlpha, oorAlpha)
+    local ok, alpha = pcall(function()
+        return v and inAlpha or oorAlpha
+    end)
+    if ok then
+        return alpha
+    end
+    -- If v is a secret boolean (or otherwise forbidden), we can't branch on it.
+    -- Default to "in range" so we don't dim incorrectly and don't error.
+    return inAlpha
+end
+
+local scrub = scrubsecretvalues or function(v) return v end
+
+
+local function SafeIsSpellInRange(spell, unit)
+    local ok, res = pcall(LSR.IsSpellInRange, spell, unit)
+    if not ok then return nil end
+
+    -- res can also become secret; do the compare inside pcall.
+    local ok2, inRange = pcall(function() return res == 1 end)
+    if not ok2 then return nil end
+
+    return inRange
+end
+
+
+local function checkRange(self)
+    local frame = self.parent
+    local cfg = ShadowUF.db.profile.units[frame.unitType].range
+    local inAlpha, oorAlpha = cfg.inAlpha, cfg.oorAlpha
+
+    -- Check which spell to use
+    local spell
+    if UnitCanAssist("player", frame.unit) then
+        spell = rangeSpells.friendly
+    elseif UnitCanAttack("player", frame.unit) then
+        spell = rangeSpells.hostile
+    end
+
+    if (not UnitIsConnected(frame.unit)) or UnitPhaseReason(frame.unit) then
+        frame:SetRangeAlpha(oorAlpha)
+        return
+    end
+
+    if spell then
+        local inRange = SafeIsSpellInRange(spell, frame.unit)
+        if inRange == nil then
+            -- Can't safely evaluate (secret/taint/etc). Don't error; just keep bright.
+            frame:SetRangeAlpha(inAlpha)
+        else
+            frame:SetRangeAlpha(inRange and inAlpha or oorAlpha)
+        end
+        return
+    end
+
+    -- Group fallback: UnitInRange can return secret booleans; don't branch on it directly.
+if UnitInRaid(frame.unit) or UnitInParty(frame.unit) then
+    local ok, inRange, checkedRange = pcall(UnitInRange, frame.unit)
+
+    -- checkedRange can be a secret boolean; scrub it before branching
+    local checked = ok and scrub(checkedRange)
+
+    if checked then
+        -- inRange may also be secret; SafeAlphaFromBool already handles that safely
+        frame:SetRangeAlpha(SafeAlphaFromBool(inRange, inAlpha, oorAlpha))
+    else
+        -- If we can't safely check range, keep bright (no errors, no false-dimming)
+        frame:SetRangeAlpha(inAlpha)
+    end
+    return
+end
+
+
+    -- Default
+    frame:SetRangeAlpha(inAlpha)
+end
+
+local function updateSpellCache(category)
+	rangeSpells[category] = nil
+	if( ShadowUF.db.profile.range[category .. playerClass] and IsSpellUsable(ShadowUF.db.profile.range[category .. playerClass]) ) then
+		rangeSpells[category] = ShadowUF.db.profile.range[category .. playerClass]
+
+	elseif( ShadowUF.db.profile.range[category .. "Alt" .. playerClass] and IsSpellUsable(ShadowUF.db.profile.range[category .. "Alt" .. playerClass]) ) then
+		rangeSpells[category] = ShadowUF.db.profile.range[category .. "Alt" .. playerClass]
+
+	elseif( Range[category][playerClass] ) then
+		if( type(Range[category][playerClass]) == "table" ) then
+			for i = 1, #Range[category][playerClass] do
+				local spell = Range[category][playerClass][i]
+				if( spell and IsSpellUsable(spell) ) then
+					rangeSpells[category] = spell
+					break
+				end
+			end
+		elseif( Range[category][playerClass] and IsSpellUsable(Range[category][playerClass]) ) then
+			rangeSpells[category] = Range[category][playerClass]
+		end
+	end
+end
+
+local function createTimer(frame)
+	if( not frame.range.timer ) then
+		frame.range.timer = C_Timer.NewTicker(0.5, checkRange)
+		frame.range.timer.parent = frame
+	end
+end
+
+local function cancelTimer(frame)
+	if( frame.range and frame.range.timer ) then
+		frame.range.timer:Cancel()
+		frame.range.timer = nil
+	end
+end
+
+function Range:ForceUpdate(frame)
+	if( UnitIsUnit(frame.unit, "player") ) then
+		frame:SetRangeAlpha(ShadowUF.db.profile.units[frame.unitType].range.inAlpha)
+		cancelTimer(frame)
+	else
+		createTimer(frame)
+		checkRange(frame.range.timer)
+	end
+end
+
+function Range:OnEnable(frame)
+	if( not frame.range ) then
+		frame.range = CreateFrame("Frame", nil, frame)
+	end
+
+	frame:RegisterNormalEvent("PLAYER_SPECIALIZATION_CHANGED", self, "SpellChecks")
+	frame:RegisterUpdateFunc(self, "ForceUpdate")
+
+	createTimer(frame)
+end
+
+function Range:OnLayoutApplied(frame)
+	self:SpellChecks(frame)
+end
+
+function Range:OnDisable(frame)
+	frame:UnregisterAll(self)
+
+	if( frame.range ) then
+		cancelTimer(frame)
+		frame:SetRangeAlpha(1.0)
+	end
+end
+
+
+function Range:SpellChecks(frame)
+	updateSpellCache("friendly")
+	updateSpellCache("hostile")
+	if( frame.range and ShadowUF.db.profile.units[frame.unitType].range.enabled ) then
+		self:ForceUpdate(frame)
+	end
+end

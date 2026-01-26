@@ -240,14 +240,60 @@ detailsFramework:Mixin(ImageMetaFunctions, detailsFramework.ScriptHookMixin)
 		self.image:SetGradient(gradientType, fromColor, toColor)
 	end
 
+------------------------------------------------------------------------------------------------------------
+--object constructor
+
+	---@class df_image : df_setpoint, texture, df_widgets
+	---@field SetGradient fun(gradientType: "vertical"|"horizontal", fromColor: table, toColor: table)
+	---@field SetPoint fun(self: table, anchorName1: anchor_name, anchorObject: table?, anchorName2: string?, xOffset: number?, yOffset: number?)
+	---@field image texture
+
+	---@class df_gradienttable : table
+	---@field gradient "vertical"|"horizontal"
+	---@field fromColor table|string
+	---@field toColor table|string
+	---@field invert boolean?
+
+	---create an object that encapsulates a texture and add additional methods to it
+	---this function is an alias of NewImage() with a different name and parameters in different order
+	---@param parent frame
+	---@param texture texturepath|textureid|df_gradienttable|nil
+	---@param width number?
+	---@param height number?
+	---@param layer drawlayer?
+	---@param coords {key1: number, key2: number, key3: number, key4: number}?
+	---@param member string?
+	---@param name string?
+	---@return df_image
 	function detailsFramework:CreateTexture(parent, texture, width, height, layer, coords, member, name)
 		return detailsFramework:NewImage(parent, texture, width, height, layer, coords, member, name)
 	end
 
+	---create an object that encapsulates a texture and add additional methods to it
+	---this function is an alias of NewImage() with a different name and parameters in different order
+	---@param parent frame
+	---@param texture texturepath|textureid|df_gradienttable|nil
+	---@param width number?
+	---@param height number?
+	---@param layer drawlayer?
+	---@param coords {key1: number, key2: number, key3: number, key4: number}?
+	---@param member string?
+	---@param name string?
+	---@return df_image
 	function detailsFramework:CreateImage(parent, texture, width, height, layer, coords, member, name)
 		return detailsFramework:NewImage(parent, texture, width, height, layer, coords, member, name)
 	end
 
+	---create an object that encapsulates a texture and add additional methods to it
+	---@param parent frame
+	---@param texture texturepath|textureid|df_gradienttable|nil
+	---@param width number?
+	---@param height number?
+	---@param layer drawlayer?
+	---@param texCoord {key1: number, key2: number, key3: number, key4: number}?
+	---@param member string?
+	---@param name string?
+	---@return df_image
 	function detailsFramework:NewImage(parent, texture, width, height, layer, texCoord, member, name)
 		if (not parent) then
 			return error("DetailsFrameWork: NewImage() parent not found.", 2)
@@ -300,6 +346,8 @@ detailsFramework:Mixin(ImageMetaFunctions, detailsFramework.ScriptHookMixin)
 				if (texture.gradient) then
 					---@type df_gradienttable
 					local gradientTable = texture
+
+					--DF.IsTBCWow()
 
 					if (detailsFramework.IsDragonflightAndBeyond() or detailsFramework.IsNonRetailWowWithRetailAPI()) then
 						ImageObject.image:SetColorTexture(1, 1, 1, 1)
@@ -399,6 +447,14 @@ function detailsFramework:CreateHighlightTexture(parent, parentKey, alpha, name,
 	return highlightTexture
 end
 
+---Set an atlas to a texture object
+---Accpets a string (atlasname) or a table (atlasinfo)
+---@param self table
+---@param textureObject texture
+---@param atlas atlasinfo|atlasname
+---@param useAtlasSize boolean?
+---@param filterMode texturefilter?
+---@param resetTexCoords boolean?
 function detailsFramework:SetAtlas(textureObject, atlas, useAtlasSize, filterMode, resetTexCoords)
 	local isAtlas = C_Texture.GetAtlasInfo(type(atlas) == "string" and atlas or "--")
 	if (isAtlas and type(atlas) == "string") then
@@ -457,6 +513,14 @@ function detailsFramework:SetAtlas(textureObject, atlas, useAtlasSize, filterMod
 	end
 end
 
+---get the passed atlas, convert it to string with a texture escape sequence, and return it
+---textureHeight overrides the height of the atlas
+---textureWidth overrides the width of the atlas
+---@param self table
+---@param atlas atlasinfo|atlasname
+---@param textureHeight number?
+---@param textureWidth number?
+---@return string
 function detailsFramework:CreateAtlasString(atlas, textureHeight, textureWidth)
 	local file, width, height, leftTexCoord, rightTexCoord, topTexCoord, bottomTexCoord, r, g, b, a, nativeWidth, nativeHeight = detailsFramework:ParseTexture(atlas)
 
@@ -479,6 +543,34 @@ function detailsFramework:CreateAtlasString(atlas, textureHeight, textureWidth)
 	end
 end
 
+---Receives a texturepath or a textureid or an atlasname or an atlasinfo.
+---Parse the data received and return the texture path or id, width, height and texcoords, what is available.
+---nativeWidth and nativeHeight are the dimentions of the texture file in pixels.
+---@param self table
+---@param texture texturepath|textureid|atlasname|atlasinfo
+---@param width number?
+---@param height number?
+---@param leftTexCoord number?
+---@param rightTexCoord number?
+---@param topTexCoord number?
+---@param bottomTexCoord number?
+---@param vertexRed number?
+---@param vertexGreen number?
+---@param vertexBlue number?
+---@param vertexAlpha number?
+---@return any texture
+---@return number? width
+---@return number? height
+---@return number? leftTexCoord
+---@return number? rightTexCoord
+---@return number? topTexCoord
+---@return number? bottomTexCoord
+---@return number? red
+---@return number? green
+---@return number? blue
+---@return number? alpha
+---@return number? nativeWidth
+---@return number? nativeHeight
 function detailsFramework:ParseTexture(texture, width, height, leftTexCoord, rightTexCoord, topTexCoord, bottomTexCoord, vertexRed, vertexGreen, vertexBlue, vertexAlpha)
 	local isAtlas
 	if (type(texture) == "string") then
@@ -517,6 +609,25 @@ function detailsFramework:ParseTexture(texture, width, height, leftTexCoord, rig
 	return texture, width, height, leftTexCoord or 0, rightTexCoord or 1, topTexCoord or 0, bottomTexCoord or 1, vertexRed, vertexGreen, vertexBlue, vertexAlpha
 end
 
+---Use the passed arguments to create a table imitate an atlasinfo
+---@param self table
+---@param file any
+---@param width number? width of the texture
+---@param height number? height of the texture
+---@param leftTexCoord number? left texture coordinate to use with SetTexCoord as firt parameter
+---@param rightTexCoord number? right texture coordinate to use with SetTexCoord as second parameter
+---@param topTexCoord number? top texture coordinate to use with SetTexCoord as third parameter
+---@param bottomTexCoord number? bottom texture coordinate to use with SetTexCoord as fourth parameter
+---@param tilesHorizontally boolean? if the texture should tile horizontally, used with texture:SetHorizTile(value)
+---@param tilesVertically boolean? if the texture should tile vertically, used with texture:SetVertTile(value)
+---@param vertexRed number|string? red color to use with SetVertexColor or a color name to be parsed with ParseColors
+---@param vertexGreen number? green color to use with SetVertexColor
+---@param vertexBlue number? blue color to use with SetVertexColor
+---@param vertexAlpha number? alpha color to use with SetVertexColor
+---@param desaturated boolean? if the texture should be desaturated
+---@param desaturation number? the amount of desaturation to use with SetDesaturation
+---@param alpha number? the alpha to use with SetAlpha
+---@return df_atlasinfo
 function detailsFramework:CreateAtlas(file, width, height, leftTexCoord, rightTexCoord, topTexCoord, bottomTexCoord, tilesHorizontally, tilesVertically, vertexRed, vertexGreen, vertexBlue, vertexAlpha, desaturated, desaturation, alpha)
 	---@type df_atlasinfo
 	local atlasInfo = {
@@ -549,6 +660,11 @@ function detailsFramework:CreateAtlas(file, width, height, leftTexCoord, rightTe
 	return atlasInfo
 end
 
+---Return the texture passed can be parsed as a texture
+---@param self table
+---@param texture any
+---@param bCheckTextureObject boolean?
+---@return boolean
 function detailsFramework:IsTexture(texture, bCheckTextureObject)
 	--if is a string, can be a path or an atlasname, so can be parsed
 	if (type(texture) == "string") then
@@ -582,6 +698,10 @@ function detailsFramework:IsTexture(texture, bCheckTextureObject)
 	return false
 end
 
+---Return if the table passed has the structure of an atlasinfo
+---@param self table
+---@param atlasTale table
+---@return boolean
 function detailsFramework:TableIsAtlas(atlasTale)
 	if (type(atlasTale) == "table") then
 		if (atlasTale.file or atlasTale.filename) then
@@ -664,6 +784,11 @@ function detailsFramework:SetTexture(object, texture)
 	error("DetailsFramework:SetTexture() invalid texture.")
 end
 
+---Receives a texture object and a texture to use as mask
+---If the mask texture is not created, it will be created and added to a key named MaskTexture
+---@param self table
+---@param texture texture
+---@param maskTexture string|number|table
 function detailsFramework:SetMask(texture, maskTexture)
 	if (not texture.MaskTexture) then
 		local parent = texture:GetParent()

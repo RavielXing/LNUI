@@ -781,7 +781,7 @@ end
 ---------------------------------------------------------------]]
 core.funcs = {} --for Donators
 U1STAFF={
-    ["加冰的茉莉茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的橙汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的可乐-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的鲜橙多-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的喜茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的龙井茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的二锅头-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酸梅汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的牛奶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的苹果汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柚子茶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的竹叶青-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的玉米汁-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酒鬼酒-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的茅台-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的优酪乳-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的红牛-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柠檬汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的重生-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r",
+    ["加冰的茉莉茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的橙汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的可乐-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的鲜橙多-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的喜茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的龙井茶-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的二锅头-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酸梅汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的牛奶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的苹果汁-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柚子茶-末日行者"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的竹叶青-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的玉米汁-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的雪碧-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的酒鬼酒-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的茅台-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的优酪乳-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的红牛-雷霆之王"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r", ["加冰的柠檬汁-伊森利恩"]="|cFFFFFF00★|r|cffff5900老|r|cffffb300农|r|cfff0ff00整|r|cff96ff00合|r|cff3cff00包|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r",
     ["养一只小月亮-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["一抹微笑-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["小桃婲-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["梨涡浅浅-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["雨淇-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["龙莉娅-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["我的棒棒糖呢-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["小芙-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["小芙蝶-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["杨梅-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["小桑果-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["西梅-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r", ["奶黄包-伊森利恩"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00小|r|cff3cff00芙|r|cff00ffd2蝶|r|cFFFFFF00★|r",
     ["身騎白馬-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r", ["到此為止-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r", ["行走的魚-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r", ["尋人啟事-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r", ["以上皆非-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r", ["你敢不敢-霜之哀伤"]="|cFFFFFF00★|r|cffff5900Wow114.com|r|cffffb300魔兽导航及资料站|r|cFFFFFF00★|r",
     ["丶红酥手丶-死亡之翼"]="|cFFFFFF00★|r|cffff5900大|r|cffffb300哥|r|cfff0ff00的|r|cff96ff00资|r|cffffb300深|r|cfff0ff00舔|r|cff96ff00狗|r|cFFFFFF00★|r",
@@ -863,45 +863,25 @@ function U1AddDonatorTitle(self, partOrFullName, returnOnly)
 end
 
 RunOnNextFrame(function()
-    CoreRegisterEvent("INIT_COMPLETED", {
-        INIT_COMPLETED = function()
-            CoreScheduleTimer(false, 1, function()
-                -- 为 Unit 类型的提示框添加后调用处理
-                TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
-                    local _, unit = TooltipUtil.GetDisplayedUnit(tip)
-                    
-                    -- 先检查 unit 是否存在且是一个有效的字符串
-                    if not unit or type(unit) ~= "string" then 
-                        return 
-                    end
-                    
-                    -- 再检查是否在战斗中（某些情况下，战斗中不允许调用 UnitIsPlayer）
-                    if InCombatLockdown() then 
-                        return 
-                    end
-                    
-                    -- 使用 pcall 安全地调用 UnitIsPlayer
-                    local success, isPlayer = pcall(UnitIsPlayer, unit)
-                    if not success or not isPlayer then 
-                        return 
-                    end
-                    
-                    U1AddDonatorTitle(tip, U1UnitFullName(unit))
-                end)
-                
-                -- 挂钩 GameTooltip 的 Show 方法
-                hooksecurefunc(GameTooltip, "Show", function(self)
-                    local owner = self:GetOwner()
-                    if owner and owner.GetMemberInfo then
-                        local memberInfo = owner:GetMemberInfo()
-                        if memberInfo then
-                            U1AddDonatorTitle(self, memberInfo.name)
-                        end
-                    end
-                end)
+    CoreRegisterEvent("INIT_COMPLETED", { INIT_COMPLETED = function()
+        CoreScheduleTimer(false, 1, function()
+            TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
+                local _, unit = TooltipUtil.GetDisplayedUnit(tip)
+				if issecretvalue(unit) then return end
+                if not unit or not UnitIsPlayer(unit) then return end --or not self:IsVisible()
+                U1AddDonatorTitle(tip, U1UnitFullName(unit))
             end)
-        end
-    })
+            hooksecurefunc(GameTooltip, "Show", function(self)
+                local owner = self:GetOwner()
+                if owner and owner.GetMemberInfo then
+                    local memberInfo = owner:GetMemberInfo()
+                    if memberInfo then
+                        U1AddDonatorTitle(self, memberInfo.name)
+                    end
+                end
+            end)
+        end)
+    end })
 end)
 
 local debugFrame = CreateFrame("Frame")

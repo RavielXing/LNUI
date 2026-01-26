@@ -1,3 +1,15 @@
+--[[
+Name: LibWindow-1.1
+Revision: $Rev: 8 $
+Author(s): Mikk (dpsgnome@mail.com)
+Website: http://old.wowace.com/wiki/LibWindow-1.1
+Documentation: http://old.wowace.com/wiki/LibWindow-1.1
+SVN: http://svn.wowace.com/root/trunk/WindowLib/Window-1.0
+Description: A library that handles the basics of "window" style frames: scaling, smart position saving, dragging..
+Dependencies: none
+License: Public Domain
+]]
+
 local MAJOR = "LibWindow-1.1"
 local MINOR = tonumber(("$Revision: 8 $"):match("(%d+)"))
 
@@ -15,11 +27,22 @@ local function print(msg) ChatFrame1:AddMessage(MAJOR..": "..tostring(msg)) end
 lib.utilFrame = lib.utilFrame or CreateFrame("Frame")
 lib.delayedSavePosition = lib.delayedSavePosition or {}
 lib.windowData = lib.windowData or {} 
+  --[frameref]={ 
+  --  names={optional names data from .RegisterConfig()}
+  --  storage= -- tableref where config data is read/written
+  --  altEnable=true/false
+  --}
 
 
 lib.embeds = lib.embeds or {}
 
 local mixins = {} -- "FuncName"=true
+
+
+
+---------------------------------------------------------
+-- UTILITIES
+---------------------------------------------------------
 
 
 local function getStorageName(frame, name)
@@ -57,6 +80,11 @@ local function queueSavePosition(frame)
 	lib.utilFrame:Show()
 end
 
+
+---------------------------------------------------------
+-- IMPORTANT APIS
+---------------------------------------------------------
+
 mixins["RegisterConfig"]=true
 function lib.RegisterConfig(frame, storage, names)
 	if not lib.windowData[frame] then
@@ -64,7 +92,21 @@ function lib.RegisterConfig(frame, storage, names)
 	end
 	lib.windowData[frame].names = names
 	lib.windowData[frame].storage = storage
+	
+	--[[ debug
+	frame.tx = frame:CreateTexture()
+	frame.tx:SetTexture(0,0,0, 0.4)
+	frame.tx:SetAllPoints(frame)
+	frame.tx:Show()
+	]]
 end
+
+
+
+
+---------------------------------------------------------
+-- POSITIONING AND SCALING
+---------------------------------------------------------
 
 local nilParent = {
 	GetWidth = function()
