@@ -7,13 +7,12 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 781
+## Version: 784
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
 ## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE
 ## OptionalDependencies: WagoAnalytics
-
 
 Locales.lua
 

@@ -4,48 +4,49 @@ local FADE_TIME = 0.30
 
 ShadowUF:RegisterModule(Cast, "castBar", L["Cast bar"], true)
 
--- I'm not really thrilled with this method of detecting fake unit casts, mostly because it's inefficient and ugly
+-- Fake units use polling since events don't fire for them
+-- 12.0: Use durationObject to avoid secret value errors
 local function monitorFakeCast(self)
-	local spell, displayName, icon, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(self.parent.unit)
+	local unit = self.parent.unit
+	local spell, displayName, icon, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unit)
 	local isChannelled
+	
 	if( not spell ) then
-		spell, displayName, icon, startTime, endTime, isTradeSkill, notInterruptible, spellID = UnitChannelInfo(self.parent.unit)
-		isChannelled = true
+		spell, displayName, icon, startTime, endTime, isTradeSkill, notInterruptible, spellID = UnitChannelInfo(unit)
+		if spell then
+			isChannelled = true
+		end
 	end
 
-	-- Cast started
-	if( not self.endTime and endTime ) then
-		self.endTime = endTime
-		self.notInterruptible = notInterruptible
-		self.spellName = spell
-		self.spellID = spellID
-		Cast:UpdateCast(self.parent, self.parent.unit, isChannelled, spell, displayName, icon, startTime, endTime, isTradeSkill, notInterruptible, spellID, castID)
-	-- Cast stopped
-	elseif( self.endTime and not endTime ) then
-		if( GetTime() <= (self.endTime / 1000) ) then
-			Cast:EventInterruptCast(self.parent, nil, self.parent.unit, nil, self.spellID)
+	-- No active cast detected - stop if we had one tracked
+	if( not spell ) then
+		local cast = self.parent.castBar.bar
+		if( cast and cast.spellName ) then
+			Cast:EventStopCast(self.parent, "UNIT_SPELLCAST_STOP", unit, cast.castID, cast.spellID)
 		end
-
-		self.notInterruptible = nil
+		
+		-- Clean up monitor state
+		self.durationObj = nil
 		self.spellName = nil
-		self.endTime = nil
+		self.spellID = nil
 		return
 	end
 
-	-- Cast delayed
-	if( self.endTime and endTime ~= self.endTime ) then
-		self.endTime = endTime
-		Cast:UpdateDelay(self.parent, spell, displayName, icon, startTime, endTime)
+	-- Get duration object
+	local durationObj
+	if (isChannelled) then
+		if (UnitEmpoweredChannelDuration) then durationObj = UnitEmpoweredChannelDuration(unit) end
+		if (not durationObj and UnitChannelDuration) then durationObj = UnitChannelDuration(unit) end
+	else
+		if (UnitCastingDuration) then durationObj = UnitCastingDuration(unit) end
 	end
-
-	-- Cast interruptible status changed
-	if( self.spellName and self.notInterruptible ~= notInterruptible ) then
-		self.notInterruptible = notInterruptible
-		if( notInterruptible ) then
-			Cast:EventUninterruptible(self.parent)
-		else
-			Cast:EventInterruptible(self.parent)
-		end
+	
+	-- New cast or cast changed
+	if (durationObj and (not self.durationObj or self.durationObj ~= durationObj)) then
+		self.durationObj = durationObj
+		self.spellName = spell
+		self.spellID = spellID
+		Cast:UpdateCast(self.parent, unit, isChannelled, spell, displayName, icon, startTime, endTime, isTradeSkill, notInterruptible, spellID, castID)
 	end
 end
 
@@ -117,10 +118,24 @@ function Cast:OnLayoutApplied(frame, config)
 	frame.castBar.bar:GetStatusBarTexture():SetHorizTile(false)
 	frame.castBar.background:SetVertexColor(0, 0, 0, 0)
 	frame.castBar.background:SetHorizTile(false)
+	
+	-- Create overlay StatusBar for non-interruptible casts (animates with cast)
+	if (not frame.castBar.uninterruptibleOverlay) then
+		frame.castBar.uninterruptibleOverlay = CreateFrame("StatusBar", nil, frame.castBar.bar)
+		frame.castBar.uninterruptibleOverlay:SetAlpha(0)
+	end
+	frame.castBar.uninterruptibleOverlay:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
+	local c = ShadowUF.db.profile.castColors.uninterruptible or {r = 0.6, g = 0.6, b = 0.6}
+	frame.castBar.uninterruptibleOverlay:SetStatusBarColor(c.r, c.g, c.b, 1)
+	frame.castBar.uninterruptibleOverlay:SetAllPoints(frame.castBar.bar)
+	frame.castBar.uninterruptibleOverlay:SetMinMaxValues(0, 1)
+	frame.castBar.uninterruptibleOverlay:SetValue(0)
 
 	-- Setup fill
 	frame.castBar.bar:SetOrientation(config.castBar.vertical and "VERTICAL" or "HORIZONTAL")
 	frame.castBar.bar:SetReverseFill(config.castBar.reverse and true or false)
+	frame.castBar.uninterruptibleOverlay:SetOrientation(config.castBar.vertical and "VERTICAL" or "HORIZONTAL")
+	frame.castBar.uninterruptibleOverlay:SetReverseFill(config.castBar.reverse and true or false)
 
 	-- Setup the main bar + icon
 	frame.castBar.bar:ClearAllPoints()
@@ -222,27 +237,9 @@ end
 
 local function castOnUpdate(self, elapsed)
 	if( self.usingDurationObject ) then
-		-- 12.0 Object logic
 		if( self.time.enabled ) then
 			local remaining = self.durationObject:GetRemainingDuration()
-			-- If secret, we can't know when it ends via polling. Wait for Stop Event.
-			--if( _G.issecretvalue and _G.issecretvalue(remaining) ) then 
-			--	self.time:SetText("") -- Hide timer if secret
-			--	return 
-			--end
-
-			if(GetTime() <= (self.endTime / 1000)) then
-				self.time:SetText("0.0")
-				-- Finished
-				setBarColor(self, ShadowUF.db.profile.castColors.finished.r, ShadowUF.db.profile.castColors.finished.g, ShadowUF.db.profile.castColors.finished.b)
-				self.spellName = nil
-				self.fadeElapsed = FADE_TIME
-				self.fadeStart = FADE_TIME
-				self:SetScript("OnUpdate", fadeOnUpdate)
-				return
-			else
-				self.time:SetFormattedText("%.1f", remaining)
-			end
+			self.time:SetFormattedText("%.1f", remaining)
 		end
 		return
 	end
@@ -280,27 +277,9 @@ end
 
 local function channelOnUpdate(self, elapsed)
 	if( self.usingDurationObject ) then
-		-- 12.0 Object logic
 		if( self.time.enabled ) then
 			local remaining = self.durationObject:GetRemainingDuration()
-			-- If secret, we can't know when it ends via polling. Wait for Stop Event.
-			--if( _G.issecretvalue and _G.issecretvalue(remaining) ) then 
-			--	self.time:SetText("") -- Hide timer if secret
-			--	return 
-			--end
-			
-			if(GetTime() <= (self.endTime / 1000)) then
-				self.time:SetText("0.0")
-				-- Finished
-				setBarColor(self, ShadowUF.db.profile.castColors.finished.r, ShadowUF.db.profile.castColors.finished.g, ShadowUF.db.profile.castColors.finished.b)
-				self.spellName = nil
-				self.fadeElapsed = FADE_TIME
-				self.fadeStart = FADE_TIME
-				self:SetScript("OnUpdate", fadeOnUpdate)
-				return
-			else
-				self.time:SetFormattedText("%.1f", remaining)
-			end
+			self.time:SetFormattedText("%.1f", remaining)
 		end
 		return
 	end
@@ -557,48 +536,39 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 	cast.isChannelled = channelled
 	cast.usingDurationObject = nil
 	
-	-- Sanitize interruptible status (can be secret)
-	if (_G.issecretvalue and _G.issecretvalue(notInterruptible)) then
-		notInterruptible = false -- Assume interruptible if secret (safer default)
-	end
 	
-	-- 12.0 DurationObject support
-	local durationObj
-	if (channelled) then
-		if (UnitEmpoweredChannelDuration) then durationObj = UnitEmpoweredChannelDuration(frame.unit) end
-		if (not durationObj and UnitChannelDuration) then durationObj = UnitChannelDuration(frame.unit) end
-	else
-		if (UnitCastingDuration) then durationObj = UnitCastingDuration(frame.unit) end
-	end
+	-- Check if time values are secret
+	local hasSecretTimes = _G.issecretvalue and (_G.issecretvalue(startTime) or _G.issecretvalue(endTime))
 	
-	if (durationObj and type(durationObj) == "userdata") then
-		cast.usingDurationObject = true
-		cast.durationObject = durationObj
-		if (cast.SetTimerDuration) then
-			cast:SetTimerDuration(durationObj)
+	if (hasSecretTimes) then
+		local durationObj
+		if (channelled) then
+			if (UnitEmpoweredChannelDuration) then durationObj = UnitEmpoweredChannelDuration(frame.unit) end
+			if (not durationObj and UnitChannelDuration) then durationObj = UnitChannelDuration(frame.unit) end
+		else
+			if (UnitCastingDuration) then durationObj = UnitCastingDuration(frame.unit) end
 		end
-		-- Fake values to keep color logic sanity
-		cast.startTime = GetTime()
-		cast.endTime = cast.startTime + 1
-		cast.endSeconds = 1
-		cast.elapsed = 0
-	else
-		-- Legacy fallback
-		local s, startSeconds = pcall(function() return startTime / 1000 end)
-		local e, endSeconds = pcall(function() return endTime / 1000 end)
 		
-		if( not s or not e ) then
-			startSeconds = GetTime()
-			endSeconds = startSeconds + 1.5 
+		if (durationObj and type(durationObj) == "userdata") then
+			cast.usingDurationObject = true
+			cast.durationObject = durationObj
 			
-			if (spellID) then
-				local spellInfo = C_Spell.GetSpellInfo(spellID)
-				if (spellInfo and spellInfo.castTime and spellInfo.castTime > 0) then
-					endSeconds = startSeconds + (spellInfo.castTime / 1000)
-				end
+			if (cast.SetTimerDuration) then
+				local direction = channelled and Enum.StatusBarTimerDirection.RemainingTime or Enum.StatusBarTimerDirection.ElapsedTime
+				cast:SetMinMaxValues(0, 1)
+				cast:SetTimerDuration(durationObj, Enum.StatusBarInterpolation.Immediate, direction)
 			end
-			notInterruptible = false
+			
+			-- For fake values
+			cast.startTime = GetTime()
+			cast.endTime = cast.startTime + 1
+			cast.endSeconds = 1
+			cast.elapsed = 0
 		end
+	else
+		-- Non-secret values
+		local startSeconds = startTime / 1000
+		local endSeconds = endTime / 1000
 	
 		cast.startTime = startSeconds
 		cast.endTime = endSeconds
@@ -625,9 +595,28 @@ function Cast:UpdateCast(frame, unit, channelled, spell, displayName, icon, star
 		cast:SetScript("OnUpdate", castOnUpdate)
 	end
 	
-	if( notInterruptible ) then
-		setBarColor(cast, ShadowUF.db.profile.castColors.uninterruptible.r, ShadowUF.db.profile.castColors.uninterruptible.g, ShadowUF.db.profile.castColors.uninterruptible.b)
-	elseif( cast.isChannelled ) then
+	-- Uninterruptible overlay (handles secret values and animates with bar)
+	local overlay = frame.castBar.uninterruptibleOverlay
+	if (overlay) then
+		-- Animate overlay same as main bar
+		if (cast.usingDurationObject and cast.durationObject) then
+			if (overlay.SetTimerDuration) then
+				local direction = channelled and Enum.StatusBarTimerDirection.RemainingTime or Enum.StatusBarTimerDirection.ElapsedTime
+				overlay:SetMinMaxValues(0, 1)
+				overlay:SetTimerDuration(cast.durationObject, Enum.StatusBarInterpolation.Immediate, direction)
+			end
+		else
+			overlay:SetMinMaxValues(0, cast.endSeconds)
+			overlay:SetValue(cast.elapsed)
+		end
+		-- Show/hide based on notInterruptible (handles secret values)
+		if (overlay.SetAlphaFromBoolean) then
+			overlay:SetAlphaFromBoolean(notInterruptible, 1, 0)
+		end
+	end
+	
+	-- Always use cast/channel color, overlay handles the non-interruptible visual
+	if( cast.isChannelled ) then
 		setBarColor(cast, ShadowUF.db.profile.castColors.channel.r, ShadowUF.db.profile.castColors.channel.g, ShadowUF.db.profile.castColors.channel.b)
 	else
 		setBarColor(cast, ShadowUF.db.profile.castColors.cast.r, ShadowUF.db.profile.castColors.cast.g, ShadowUF.db.profile.castColors.cast.b)
@@ -637,8 +626,7 @@ end
 -- Trigger checks on fake cast
 function Cast:UpdateFakeCast(f)
 	local monitor = f.castBar.monitor
-	monitor.endTime = nil
-	monitor.notInterruptible = nil
+	monitor.durationObj = nil
 	monitor.spellName = nil
 	monitor.spellID = nil
 	monitorFakeCast(monitor)

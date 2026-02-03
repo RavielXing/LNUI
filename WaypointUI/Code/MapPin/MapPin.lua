@@ -1,28 +1,21 @@
-local env                                 = select(2, ...)
-local Config                              = env.Config
+local env = select(2, ...)
+local Config = env.Config
+local Sound = env.WPM:Import("wpm_modules\\sound")
+local CallbackRegistry = env.WPM:Import("wpm_modules\\callback-registry")
+local MapPin = env.WPM:New("@\\MapPin")
 
-local SetSuperTrackedUserWaypoint         = C_SuperTrack.SetSuperTrackedUserWaypoint
-local IsSuperTrackingAnything             = C_SuperTrack.IsSuperTrackingAnything
-local ClearAllSuperTracked                = C_SuperTrack.ClearAllSuperTracked
+local SetSuperTrackedUserWaypoint = C_SuperTrack.SetSuperTrackedUserWaypoint
+local IsSuperTrackingAnything = C_SuperTrack.IsSuperTrackingAnything
+local ClearAllSuperTracked = C_SuperTrack.ClearAllSuperTracked
 local GetHighestPrioritySuperTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType
-local CanSetUserWaypointOnMap             = C_Map.CanSetUserWaypointOnMap
-local SetUserWaypoint                     = C_Map.SetUserWaypoint
-local ClearUserWaypoint                   = C_Map.ClearUserWaypoint
-local HasUserWaypoint                     = C_Map.HasUserWaypoint
-local CreateFrame                         = CreateFrame
-local hooksecurefunc                      = hooksecurefunc
-local tostring                            = tostring
+local CanSetUserWaypointOnMap = C_Map.CanSetUserWaypointOnMap
+local SetUserWaypoint = C_Map.SetUserWaypoint
+local ClearUserWaypoint = C_Map.ClearUserWaypoint
+local HasUserWaypoint = C_Map.HasUserWaypoint
+local CreateFrame = CreateFrame
+local tostring = tostring
 
-local Sound                               = env.WPM:Import("wpm_modules\\sound")
-local CallbackRegistry                    = env.WPM:Import("wpm_modules\\callback-registry")
-local LazyTimer                           = env.WPM:Import("wpm_modules\\lazy-timer")
-local MapPin                              = env.WPM:New("@\\MapPin")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
-
-local session = {
+local SessionData = {
     name  = nil,
     mapID = nil,
     x     = nil,
@@ -30,23 +23,24 @@ local session = {
     flags = nil
 }
 
-
--- Helper
-----------------------------------------------------------------------------------------------------
-
 local function GetUserWaypointPosition()
     local userWaypoint = C_Map.GetUserWaypoint()
     if not userWaypoint then return nil end
 
-    return {
-        mapID = userWaypoint.uiMapID,
-        pos   = userWaypoint.position
-    }
+    return userWaypoint.uiMapID, userWaypoint.position
 end
 
+local function ApplySavedNavigation(saved)
+    if not saved then return SessionData end
 
--- Audio
-----------------------------------------------------------------------------------------------------
+    SessionData.name = saved.name
+    SessionData.mapID = saved.mapID
+    SessionData.x = saved.x
+    SessionData.y = saved.y
+    SessionData.flags = saved.flags
+
+    return SessionData
+end
 
 local function PlayUserNavigationAudio()
     local Setting_CustomAudio = Config.DBGlobal:GetVariable("AudioCustom")
@@ -60,10 +54,6 @@ local function PlayUserNavigationAudio()
 
     Sound.PlaySound("Main", soundID)
 end
-
-
--- User Navigation (/way)
-----------------------------------------------------------------------------------------------------
 
 function MapPin.ClearUserNavigation()
     if MapPin.IsUserNavigation() then ClearUserWaypoint() end
@@ -81,35 +71,21 @@ function MapPin.ClearDestination()
 end
 
 function MapPin.SetUserNavigation(name, mapID, x, y, flags)
-    session = {
-        name  = name,
-        mapID = mapID,
-        x     = x,
-        y     = y,
-        flags = flags
-    }
-
-    Config.DBLocal:SetVariable("slashWayCache", session)
+    SessionData.name = name
+    SessionData.mapID = mapID
+    SessionData.x = x
+    SessionData.y = y
+    SessionData.flags = flags
+    Config.DBLocal:SetVariable("slashWayCache", SessionData)
 end
 
 function MapPin.GetUserNavigation()
     local savedWay = Config.DBLocal:GetVariable("slashWayCache")
-
+    local navigation = ApplySavedNavigation(savedWay)
     if not savedWay then
-        session = {
-            name  = nil,
-            mapID = nil,
-            x     = nil,
-            y     = nil,
-            flags = nil
-        }
-
-        Config.DBLocal:SetVariable("slashWayCache", session)
-    else
-        session = savedWay
+        Config.DBLocal:SetVariable("slashWayCache", navigation)
     end
-
-    return session
+    return navigation
 end
 
 function MapPin.NewUserNavigation(name, mapID, x, y, flags)
@@ -131,15 +107,16 @@ end
 function MapPin.IsUserNavigation()
     if not HasUserWaypoint() then return false end
 
-    local pinTracked                = GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.UserWaypoint
-    local userWaypoint              = GetUserWaypointPosition()
+    local pinTracked = GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.UserWaypoint
+    local waypointMapID, waypointPos = GetUserWaypointPosition()
     local currentUserNavigationInfo = MapPin.GetUserNavigation()
 
-    if not userWaypoint or not currentUserNavigationInfo or not currentUserNavigationInfo.mapID or not currentUserNavigationInfo.x or not currentUserNavigationInfo.y then return false end
+    if not waypointMapID or not waypointPos then return false end
+    if not currentUserNavigationInfo or not currentUserNavigationInfo.mapID or not currentUserNavigationInfo.x or not currentUserNavigationInfo.y then return false end
 
-    local mapIDMatch = tostring(userWaypoint.mapID) == tostring(currentUserNavigationInfo.mapID)
-    local xMatch     = string.format("%0.1f", userWaypoint.pos.x * 100) == string.format("%0.1f", currentUserNavigationInfo.x * 100)
-    local yMatch     = string.format("%0.1f", userWaypoint.pos.y * 100) == string.format("%0.1f", currentUserNavigationInfo.y * 100)
+    local mapIDMatch = tostring(waypointMapID) == tostring(currentUserNavigationInfo.mapID)
+    local xMatch = string.format("%0.1f", waypointPos.x * 100) == string.format("%0.1f", currentUserNavigationInfo.x * 100)
+    local yMatch = string.format("%0.1f", waypointPos.y * 100) == string.format("%0.1f", currentUserNavigationInfo.y * 100)
 
     return (pinTracked and mapIDMatch and xMatch and yMatch)
 end
@@ -152,10 +129,6 @@ function MapPin.IsUserNavigationFlagged(flag)
     return false
 end
 
-
--- Super Track
-----------------------------------------------------------------------------------------------------
-
 function MapPin.ToggleSuperTrackedPinDisplay(shown)
     for pin in WorldMapFrame:EnumeratePinsByTemplate("WaypointLocationPinTemplate") do
         pin:SetAlpha(shown and 1 or 0)
@@ -163,11 +136,7 @@ function MapPin.ToggleSuperTrackedPinDisplay(shown)
     end
 end
 
-
--- Additional Features
-----------------------------------------------------------------------------------------------------
-
-do -- Clear super track when user waypoint is cleared with `C_Map.ClearUserWaypoint`
+do --Automatically clear supertracking when the user waypoint is removed
     local f = CreateFrame("Frame")
     f:RegisterEvent("USER_WAYPOINT_UPDATED")
     f:SetScript("OnEvent", function(self, event, ...)
@@ -176,10 +145,6 @@ do -- Clear super track when user waypoint is cleared with `C_Map.ClearUserWaypo
         end
     end)
 end
-
-
--- Setup
-----------------------------------------------------------------------------------------------------
 
 local function OnAddonLoad()
     MapPin.GetUserNavigation()

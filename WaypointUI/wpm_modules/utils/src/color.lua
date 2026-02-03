@@ -1,45 +1,39 @@
-local env         = select(2, ...)
-
-local type        = type
-local assert      = assert
-local tonumber    = tonumber
-local math_min    = math.min
-local string_gsub = string.gsub
-local string_sub  = string.sub
-
+local env = select(2, ...)
 local Utils_Color = env.WPM:New("wpm_modules\\utils\\color")
 
-
--- API
-----------------------------------------------------------------------------------------------------
+local assert = assert
+local tonumber = tonumber
+local min = math.min
+local gsub = string.gsub
+local sub = string.sub
 
 function Utils_Color.StripColorCodes(text)
     if text == nil then return "" end
 
-    local stripped = string_gsub(text, "|cff%x%x%x%x%x%x%x%x", "")
-    stripped = string_gsub(stripped, "|r", "")
-    stripped = string_gsub(stripped, "|cn.-:", "")
+    local stripped = gsub(text, "|cff%x%x%x%x%x%x%x%x", "")
+    stripped = gsub(stripped, "|r", "")
+    stripped = gsub(stripped, "|cn.-:", "")
     return stripped
 end
 
 function Utils_Color.ParseRGBA(obj)
-    obj.r = math_min(obj.r / 255, 1)
-    obj.g = math_min(obj.g / 255, 1)
-    obj.b = math_min(obj.b / 255, 1)
-    obj.a = math_min(obj.a or 1, 1)
+    obj.r = min(obj.r / 255, 1)
+    obj.g = min(obj.g / 255, 1)
+    obj.b = min(obj.b / 255, 1)
+    obj.a = min(obj.a or 1, 1)
     return obj
 end
 
 function Utils_Color.ParseHex(obj)
     assert(obj and obj.hex, "Invalid `hex` format!")
 
-    local hex = string_gsub(obj.hex, "^#?%s*", "")
+    local hex = gsub(obj.hex, "^#?%s*", "")
     if #hex == 6 then hex = hex .. "FF" end
 
-    obj.a = tonumber(string_sub(hex, 1, 2), 16) / 255
-    obj.r = tonumber(string_sub(hex, 3, 4), 16) / 255
-    obj.g = tonumber(string_sub(hex, 5, 6), 16) / 255
-    obj.b = tonumber(string_sub(hex, 7, 8), 16) / 255
+    obj.a = tonumber(sub(hex, 1, 2), 16) / 255
+    obj.r = tonumber(sub(hex, 3, 4), 16) / 255
+    obj.g = tonumber(sub(hex, 5, 6), 16) / 255
+    obj.b = tonumber(sub(hex, 7, 8), 16) / 255
 
     return obj
 end

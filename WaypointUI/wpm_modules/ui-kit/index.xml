@@ -7,7 +7,6 @@
 	<Include file="src\primitives\index.xml"/>
 	<Include file="src\renderer\index.xml"/>
 	<Include file="src\ui\index.xml"/>
-	<Include file="src\prefab\index.xml"/>
-
+	<Include file="src\template\index.xml"/>
 	<Script file="index.lua"/>
 </Ui>

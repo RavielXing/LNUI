@@ -14,8 +14,10 @@
 ## X-LoadOn-Always: delayed
 ## RequiredDeps: MeetingStone
 
-
 CheckBox.lua
 MeetingStoneEX.lua
 IgnoreListPanel.lua
 MysticRemark.lua
+
+
+## X-Vendor: AbyUI

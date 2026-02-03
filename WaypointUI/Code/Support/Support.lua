@@ -1,16 +1,12 @@
-local env           = select(2, ...)
+local env = select(2, ...)
 
-local CreateFrame   = CreateFrame
+local CreateFrame = CreateFrame
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-local ipairs        = ipairs
-local tinsert       = table.insert
+local ipairs = ipairs
+local tinsert = table.insert
 
-local Support       = env.WPM:New("@\\Support")
-local list          = {}
-
-
--- Public API
-----------------------------------------------------------------------------------------------------
+local Support = env.WPM:New("@\\Support")
+local list = {}
 
 function Support.Add(addonName, loadFunc)
     tinsert(list, {
@@ -18,10 +14,6 @@ function Support.Add(addonName, loadFunc)
         loadFunc = loadFunc
     })
 end
-
-
--- Events
-----------------------------------------------------------------------------------------------------
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")

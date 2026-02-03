@@ -5,6 +5,8 @@ local _, tpm = ...
 --------------------------------------
 
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
+local MSQ = LibStub("Masque", true)
+local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
 
 --------------------------------------
 -- Locales
@@ -14,11 +16,12 @@ local db = {}
 local APPEND = L["AddonNamePrint"]
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 local globalWidth, globalHeight = 40, 40 -- defaults
+tpm.TEXTURE_SCALE = 0
 
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 
 local issecretvalue = issecretvalue or function() return false end
-local function isSecret(value)
+function tpm:IsSecret(value)
 	return issecretvalue(value)
 end
 
@@ -171,7 +174,8 @@ local shortNames = {
 local tpTable = {
 	-- Hearthstones
 	{ id = 6948, type = "item", hearthstone = true }, -- Hearthstone
-	{ id = 1233637, type = "housing"}, -- Teleport Home (Housing)
+	{ id = 1233637, type = "housing", faction = "Alliance"}, -- Teleport Home (Alliance House)
+	{ id = 1233637, type = "housing", faction = "Horde"}, -- Teleport Home (Horde House)
 	{ id = 556, type = "spell" }, -- Astral Recall (Shaman)
 	{ id = 110560, type = "toy", quest = { 34378, 34586 } }, -- Garrison Hearthstone
 	{ id = 140192, type = "toy", quest = { 44184, 44663 } }, -- Dalaran Hearthstone
@@ -203,7 +207,7 @@ local tpTable = {
 	{ id = 227, type = "flyout", iconId = 4640496, name = L["Dragonflight"], subtype = "path" }, -- Hero's Path: Dragonflight
 	{ id = 231, type = "flyout", iconId = 5342925, name = L["Dragonflight Raids"], subtype = "path" }, -- Hero's Path: Dragonflight Raids
 	{ id = 232, type = "flyout", iconId = 5872031, name = L["The War Within"], subtype = "path" }, -- Hero's Path: The War Within
-	{ id = 242, type = "flyout", iconId = 6392630, name = L["The War Within Raids"], subtype = "path", currentExpansion=true }, -- Hero's Path: The War Within Raids
+	{ id = 242, type = "flyout", iconId = 6997112, name = L["The War Within Raids"], subtype = "path", currentExpansion=true }, -- Hero's Path: The War Within Raids
 }
 
 local GetItemCount = C_Item.GetItemCount
@@ -213,39 +217,13 @@ local GetItemCount = C_Item.GetItemCount
 --------------------------------------
 
 local function SetTextureByItemId(frame, itemId)
-	frame:SetNormalTexture(DEFAULT_ICON) -- Temp while loading
+	frame.icon:SetTexture(DEFAULT_ICON) -- Temp while loading
 	local item = Item:CreateFromItemID(tonumber(itemId))
 	item:ContinueOnItemLoad(function()
 		local icon = item:GetItemIcon()
-		frame:SetNormalTexture(icon)
+		frame.icon:SetTexture(icon)
 	end)
 end
-
--- local function retrySetNormalTexture(button, itemId, attempt)
--- 	local attempts = attempt or 1
--- 	local _, _, _, _, _, _, _, _, _, itemTexture = C_Item.GetItemInfo(itemId)
--- 	if itemTexture then
--- 		button:SetNormalTexture(itemTexture)
--- 		return
--- 	end
--- 	if attempts < 5 then
--- 		C_Timer.After(1, function()
--- 			retrySetNormalTexture(button, itemId, attempts + 1)
--- 		end)
--- 	else
--- 		print(APPEND .. L["Missing Texture %s"]:format(itemId))
--- 	end
--- end
-
--- local function retryGetToyTexture(toyId, attempt)
--- 	local attempts = attempt or 1
--- 	local _, name, texture = C_ToyBox.GetToyInfo(toyId)
--- 	if attempts < 5 then
--- 		C_Timer.After(0.1, function()
--- 			retryGetToyTexture(toyId, attempts + 1)
--- 		end)
--- 	end
--- end
 
 --------------------------------------
 --- Tooltip
@@ -259,7 +237,7 @@ local function setCombatTooltip(self)
 	GameTooltip:Show()
 end
 
-local function setToolTip(self, type, id, hs)
+local function setToolTip(self, tpType, id, hs)
 	GameTooltip:SetOwner(self, "ANCHOR_NONE")
 	local yOffset = globalHeight / 2
 	GameTooltip:SetPoint("BOTTOMLEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
@@ -267,24 +245,24 @@ local function setToolTip(self, type, id, hs)
 		local bindLocation = GetBindLocation()
 		GameTooltip:SetText(L["Random Hearthstone"], 1, 1, 1)
 		GameTooltip:AddLine(L["Random Hearthstone Tooltip"], 1, 1, 1)
-		GameTooltip:AddLine(L["Random Hearthstone Location"]:format(bindLocation), 1, 1, 1)
-	elseif type == "item" then
+		GameTooltip:AddLine(L["Random Hearthstone Location"]:format(bindLocation), 1, 1, 1, true) -- `false` is supposed to disable text wrapping, but somehow `true` works that way in action
+	elseif tpType == "item" then
 		GameTooltip:SetItemByID(id)
-	elseif type == "item_teleports" then
+	elseif tpType == "item_teleports" then
 		GameTooltip:SetText(L["Item Teleports"] .. "\n" .. L["Item Teleports Tooltip"], 1, 1, 1)
-	elseif type == "toy" then
+	elseif tpType == "toy" then
 		GameTooltip:SetToyByItemID(id)
-	elseif type == "spell" then
+	elseif tpType == "spell" then
 		GameTooltip:SetSpellByID(id)
-	elseif type == "flyout" then
+	elseif tpType == "flyout" then
 		local name = GetFlyoutInfo(id)
 		GameTooltip:SetText(name, 1, 1, 1)
-	elseif type == "profession" then
+	elseif tpType == "profession" then
 		local professionInfo = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
 		if professionInfo then
 			GameTooltip:SetText(professionInfo.professionName, 1, 1, 1)
 		end
-	elseif type == "seasonalteleport" then
+	elseif tpType == "seasonalteleport" then
 		local currExpID = GetExpansionLevel()
 		local expName = _G["EXPANSION_NAME" .. currExpID]
 		local title = MYTHIC_DUNGEON_SEASON:format(expName, tpm.settings.current_season)
@@ -330,7 +308,7 @@ local function createCooldownFrame(frame)
 			duration = cooldown.duration
 			enabled = true
 		end
-		if enabled and not isSecret(duration) and duration > 0 then
+		if enabled and not tpm:IsSecret(duration) and duration > 0 then
 			self:SetCooldown(start, duration)
 		else
 			self:Clear()
@@ -352,29 +330,45 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 		flyOutButton = table.remove(flyOutButtonsPool)
 	else
 		flyOutButton = CreateFrame("Button", nil, side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight, "SecureActionButtonTemplate")
+
+
+		function flyOutButton:SetFlyOutFrame(frame)
+			self.flyoutFrame = frame
+		end
+
+		function flyOutButton:Recycle()
+			self:ClearAllPoints()
+			self:SetFlyOutFrame(nil)
+			self:Hide()
+			table.insert(flyOutButtonsPool, self)
+
+			if MasqueGroup then
+				MasqueGroup:RemoveButton(self)
+			end
+		end
+
+		-- Text
 		flyOutButton.text = flyOutButton:CreateFontString(nil, "OVERLAY")
 		flyOutButton.text:SetPoint("BOTTOM", flyOutButton, "BOTTOM", 0, 5)
+		flyOutButton.text:SetTextColor(1, 1, 1, 1)
+
+		-- Icon
+		flyOutButton.icon = flyOutButton:CreateTexture(nil, "BACKGROUND")
+		flyOutButton.icon:SetAllPoints()
+
+		-- Frame Levels
+		flyOutButton:SetFrameStrata("HIGH")
+		flyOutButton:SetFrameLevel(101)
+
+		-- Mouse Interaction
+		flyOutButton:EnableMouse(true)
+		flyOutButton:RegisterForClicks("AnyDown", "AnyUp")
+		flyOutButton:SetAttribute("useOnKeyDown", true)
 
 		table.insert(flyOutButtons, flyOutButton)
 	end
 
-	-- Functions
-	function flyOutButton:SetFlyOutFrame(frame)
-		flyOutButton.flyoutFrame = frame
-	end
-
 	flyOutButton:SetFlyOutFrame(flyOutFrame)
-
-	function flyOutButton:Recycle()
-		self:ClearAllPoints()
-		self:SetFlyOutFrame(nil)
-		self:Hide()
-		table.insert(flyOutButtonsPool, self)
-	end
-
-	-- Mouse Interaction
-	flyOutButton:EnableMouse(true)
-	flyOutButton:RegisterForClicks("AnyDown", "AnyUp")
 
 	-- Tooltips
 	local tooltipType = "flyout"
@@ -397,23 +391,27 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 	end)
 
 	-- Text
-	flyOutButton.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
-	flyOutButton.text:SetTextColor(1, 1, 1, 1)
 	flyOutButton.text:Hide()
 	if db["Button:Text:Show"] == true and flyoutData.name then
+		flyOutButton.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
 		flyOutButton.text:SetText(flyoutData.name)
 		flyOutButton.text:Show()
 	end
 
 	-- Texture
-	flyOutButton:SetNormalTexture(flyoutData.iconId)
+	flyOutButton.icon:SetTexture(flyoutData.iconId)
+	local zoomFactor = tpm.TEXTURE_SCALE
+	local offset = zoomFactor / 2
+	flyOutButton.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
 
-	-- Positioning/Size
-	flyOutButton:SetFrameStrata("HIGH")
-	flyOutButton:SetFrameLevel(101)
+	-- Size
 	flyOutButton:SetSize(globalWidth, globalHeight)
-
 	flyOutButton:Show()
+
+	if MasqueGroup then
+		MasqueGroup:AddButton(flyOutButton, { Icon = flyOutButton.icon })
+	end
+
 	return flyOutButton
 end
 
@@ -423,28 +421,30 @@ local function createFlyOutFrame(side)
 		flyOutFrame = table.remove(flyOutFramesPool)
 	else
 		flyOutFrame = CreateFrame("Frame", "FlyOutFrame" .. #flyOutFrames + 1)
+
+		function flyOutFrame:Recycle()
+			self:ClearAllPoints()
+			self:Hide()
+			table.insert(flyOutFramesPool, self)
+		end
+
+		flyOutFrame:SetFrameStrata("HIGH")
+		flyOutFrame:SetFrameLevel(103)
+		flyOutFrame:SetPropagateMouseClicks(true)
+		flyOutFrame:SetPropagateMouseMotion(true)
+		flyOutFrame:SetScript("OnLeave", function(self)
+			GameTooltip:Hide()
+			if not InCombatLockdown() then -- XXX Needed?
+				self:Hide()
+			end
+		end)
+
 		table.insert(flyOutFrames, flyOutFrame)
 	end
+
 	flyOutFrame:SetParent(side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight)
-
-	function flyOutFrame:Recycle()
-		self:ClearAllPoints()
-		self:Hide()
-		table.insert(flyOutFramesPool, self)
-	end
-
-	flyOutFrame:SetFrameStrata("HIGH")
-	flyOutFrame:SetFrameLevel(103)
-	flyOutFrame:SetPropagateMouseClicks(true)
-	flyOutFrame:SetPropagateMouseMotion(true)
-	flyOutFrame:SetScript("OnLeave", function(self)
-		GameTooltip:Hide()
-		if not InCombatLockdown() then -- XXX Needed?
-			self:Hide()
-		end
-	end)
-
 	flyOutFrame:Hide()
+
 	return flyOutFrame
 end
 
@@ -467,110 +467,133 @@ local function ClearAllInvalidHighlights()
 	end
 end
 
-local housingButton = nil
 
 ---@param frame Frame
----@param type string
+---@param buttonType string
 ---@param text string|nil
 ---@param id integer
 ---@param hearthstone? boolean
 ---@return Frame
-local function CreateSecureButton(frame, type, text, id, hearthstone)
+local function CreateSecureButton(frame, buttonType, text, id, hearthstone)
 	local button
-	if type == "housing" then -- special case for now
-		button = housingButton
-		if not button then
-			button = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
-			button:SetAttribute("type1", "macro")
-			local IsInsideHouseOrPlot = C_Housing.IsInsideHouseOrPlot()
-			button:SetAttribute("macrotext1", "/run local h=C_Housing.GetCurrentHouseInfo()C_Housing.TeleportHome(h.neighborhoodGUID,h.houseGUID,h.plotID)") -- Housing Macro
-			button.text = button:CreateFontString(nil, "OVERLAY")
-			button:LockHighlight()
-			button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
-			button.cooldownFrame = createCooldownFrame(button)
-			housingButton = button
-		end
+
+	if next(secureButtonsPool) then
+		button = table.remove(secureButtonsPool)
 	else
-		if next(secureButtonsPool) then
-			button = table.remove(secureButtonsPool)
-		else
-			button = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
-			button.cooldownFrame = createCooldownFrame(button)
-			button.text = button:CreateFontString(nil, "OVERLAY")
-			button:LockHighlight()
-			button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
-			table.insert(secureButtons, button)
-		end
-	end
+		button = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
 
-	function button:Recycle()
-		self:SetParent(nil)
-		self:ClearAllPoints()
-		self:Hide()
-		if type == "item" and not C_Item.IsEquippedItem(id) then
+		function button:Recycle()
+			self.buttonType = nil
+			self.id = nil
+			self.hearthstone = nil
+
 			self:ClearHighlightTexture()
+			self:SetParent(nil)
+			self:ClearAllPoints()
+			self:Hide()
+			table.insert(secureButtonsPool, self)
+
+			if MasqueGroup then
+				MasqueGroup:RemoveButton(self)
+			end
 		end
-		table.insert(secureButtonsPool, self)
+
+		-- Icon
+		button.icon = button:CreateTexture(nil, "BACKGROUND")
+		button.icon:SetAllPoints()
+
+		-- Cooldown Frame
+		button.cooldownFrame = createCooldownFrame(button)
+
+		function button:CheckCooldown()
+			self.cooldownFrame:CheckCooldown(self.id, self.buttonType)
+		end
+
+		-- Text
+		button.text = button:CreateFontString(nil, "OVERLAY")
+		button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
+		button.text:SetTextColor(1, 1, 1, 1)
+
+		-- Highlighting
+		function button:Highlight()
+			self:SetHighlightAtlas("talents-node-choiceflyout-square-green")
+		end
+		button:LockHighlight()
+
+		-- Mouse Interaction
+		button:EnableMouse(true)
+		button:RegisterForClicks("AnyDown", "AnyUp")
+		button:SetAttribute("useOnKeyDown", true)
+
+		-- Scripts
+		button:SetScript("OnLeave", function(self)
+			GameTooltip:Hide()
+		end)
+
+		button:SetScript("PostClick", function(self)
+			if self.buttonType == "item" and C_Item.IsEquippableItem(id) then
+				C_Timer.After(0.25, function() -- Slight delay due to equipping the item not being instant.
+					if IsItemEquipped(id) then
+						ClearAllInvalidHighlights()
+						self:Highlight()
+					end
+				end)
+				if IsItemEquipped(id) then
+					tpm:CloseMainMenu()
+				end
+			else
+				tpm:CloseMainMenu()
+			end
+		end)
+
+		button:SetScript("OnEnter", function(self)
+			setToolTip(self, self.buttonType, self.id, self.hearthstone)
+		end)
+
+		button:SetScript("OnShow", function(self)
+			self:CheckCooldown()
+		end)
+
+		table.insert(secureButtons, button)
 	end
 
-	function button:Highlight()
-		self:SetHighlightAtlas("talents-node-choiceflyout-square-green")
-	end
-
-	button:EnableMouse(true)
-	button:RegisterForClicks("AnyDown", "AnyUp")
+	-- Properties
+	button.buttonType = buttonType
+	button.id = id
+	button.hearthstone = hearthstone
 
 	-- Text
-	button.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
-	button.text:SetTextColor(1, 1, 1, 1)
 	button.text:Hide()
 	if db["Button:Text:Show"] == true and text then
+		button.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
 		button.text:SetText(text)
 		button.text:Show()
 	end
 
-	-- Scripts
-	button:SetScript("OnLeave", function(self)
-		GameTooltip:Hide()
-	end)
-	button:SetScript("OnEnter", function(self)
-		setToolTip(self, type, id, hearthstone)
-	end)
-	button:SetScript("OnShow", function(self)
-		self.cooldownFrame:CheckCooldown(id, type)
-	end)
-	button:SetScript("PostClick", function(self)
-		if type == "item" and C_Item.IsEquippableItem(id) then
-			C_Timer.After(0.25, function() -- Slight delay due to equipping the item not being instant.
-				if IsItemEquipped(id) then
-					ClearAllInvalidHighlights()
-					self:Highlight()
-				end
-			end)
-		end
-	end)
-	button.cooldownFrame:CheckCooldown(id, type)
+	-- Cooldown
+	button:CheckCooldown()
 
 	-- Textures
-	if type == "spell" then
+	if buttonType == "spell" then
 		local spellTexture = C_Spell.GetSpellTexture(id)
-		button:SetNormalTexture(spellTexture)
-	elseif type == "housing" then
-		local spellTexture = C_Spell.GetSpellTexture(1263273)
-		button:SetNormalTexture(spellTexture)
+		button.icon:SetTexture(spellTexture)
 	else -- item or toy
 		SetTextureByItemId(button, id)
 	end
 
+	local zoomFactor = tpm.TEXTURE_SCALE
+	local offset = zoomFactor / 2
+	button.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
+
 	-- Attributes
-	button:SetAttribute("type", type)
-	if type == "item" then
-		button:SetAttribute(type, "item:" .. id)
+	button:SetAttribute("type", buttonType)
+	if buttonType == "item" then
+		button:SetAttribute(buttonType, "item:" .. id)
 		if C_Item.IsEquippableItem(id) and IsItemEquipped(id) then
 			button:Highlight()
 		end
 	else
-		button:SetAttribute(type, id)
+		button:SetAttribute(buttonType, id)
 	end
 
 	-- Positioning/Size
@@ -578,6 +601,10 @@ local function CreateSecureButton(frame, type, text, id, hearthstone)
 	button:SetSize(globalWidth, globalHeight)
 	button:SetFrameStrata("HIGH")
 	button:SetFrameLevel(102) -- This needs to be lower than the flyout frame
+
+	if MasqueGroup then
+		MasqueGroup:AddButton(button, { Icon = button.icon })
+	end
 
 	button:Show()
 	return button
@@ -788,7 +815,7 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 	local yOffset = -globalHeight * TeleportMeButtonsFrameLeft:GetButtonAmount()
 
 	local flyOutFrame = createFlyOutFrame("LEFT")
-	flyOutFrame:SetPoint("RIGHT", TeleportMeButtonsFrameLeft, "TOPLEFT", 0, yOffset)
+	flyOutFrame:SetPoint("RIGHT", TeleportMeButtonsFrameLeft, "TOPLEFT", globalWidth, yOffset)
 
 	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "item_teleports" }, "LEFT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
@@ -803,7 +830,7 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 		flyoutsCreated = flyoutsCreated + 1
 		local isToy = tpm:IsToyTeleport(itemTeleportId)
 		local flyOutButton = CreateSecureButton(flyOutFrame, isToy and "toy" or "item", nil, itemTeleportId)
-		flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+		flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
 	end
 
 	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
@@ -814,13 +841,16 @@ end
 
 function tpm:updateHearthstone()
 	local hearthstoneButton = TeleportMeButtonsFrameLeft.hearthstoneButton
+	if MasqueGroup then
+		MasqueGroup:RemoveButton(hearthstoneButton)
+	end
 	if not hearthstoneButton then
 		return
 	end
 
 	if db["Teleports:Hearthstone"] == "rng" then
 		local rng = math.random(#tpm.AvailableHearthstones)
-		hearthstoneButton:SetNormalTexture(1669494) -- misc_rune_pvp_random
+		hearthstoneButton.icon:SetTexture(1669494) -- misc_rune_pvp_random
 		hearthstoneButton:SetAttribute("type", "toy")
 		hearthstoneButton:SetAttribute("toy", tpm.AvailableHearthstones[rng])
 	elseif db["Teleports:Hearthstone"] == "disabled" then
@@ -846,6 +876,15 @@ function tpm:updateHearthstone()
 			setToolTip(s, "item", 6948, true)
 		end)
 	end
+
+	local zoomFactor = tpm.TEXTURE_SCALE
+	local offset = zoomFactor / 2
+	hearthstoneButton.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
+
+	if MasqueGroup then
+		MasqueGroup:AddButton(hearthstoneButton, { Icon = hearthstoneButton.icon })
+	end
+
 	hearthstoneButton:Show()
 end
 
@@ -890,8 +929,8 @@ local function createAnchors()
 	buttonsFrameRight.buttonAmount = 0
 	buttonsFrameLeft.buttonAmount = 0
 	local buttonFrameYOffset = globalHeight / 2
-	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight, -buttonFrameYOffset-35)--lnui
-	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct,  "TOPRIGHT", 0, -buttonFrameYOffset-35)--lnui
+	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight - 1, -buttonFrameYOffset - 35)--lnui
+	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct,  "TOPRIGHT", 0, -buttonFrameYOffset - 35)--lnui
 
 	for _, teleport in ipairs(tpTable) do
 		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
@@ -941,10 +980,14 @@ local function createAnchors()
 			end
 			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
-			local button = CreateSecureButton(buttonsFrameLeft, teleport.type)
-			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
-			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
-			buttonsFrameLeft:IncrementButtons()
+			local playerFaction = UnitFactionGroup("player")
+			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then -- only 1 house for now, fix more
+				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
+				button:SetParent(buttonsFrameLeft)
+				local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
+				button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
+				buttonsFrameLeft:IncrementButtons()
+			end
 		elseif teleport.type == "wormholes" then
 			local created = tpm:CreateWormholeFlyout(teleport)
 			if created then
@@ -976,6 +1019,9 @@ local function createAnchors()
 end
 
 function tpm:ReloadFrames()
+	if not GameMenuFrame:IsShown() then
+		return
+	end
 	if InCombatLockdown() then
 		return
 	end
@@ -983,6 +1029,8 @@ function tpm:ReloadFrames()
 		globalWidth = db["Button:Size"]
 		globalHeight = db["Button:Size"]
 	end
+
+	tpm.TEXTURE_SCALE = db["Button:Texture:Zoom"] or 0
 
 	for _, button in ipairs(flyOutButtons) do
 		button:Recycle()
@@ -993,12 +1041,24 @@ function tpm:ReloadFrames()
 	for _, secureButton in ipairs(secureButtons) do
 		secureButton:Recycle()
 	end
+	tpm.Housing:RecycleHousingButtons()
 
 	if TeleportMeButtonsFrameRight then
 		TeleportMeButtonsFrameRight.reload = true
 	end
 
+	-- Why can't we clear these? causes bugs when re-sizing.
+	-- secureButtons = {}
+	-- housingButtons = {}
+
 	createAnchors()
+end
+
+function tpm:CloseMainMenu()
+	local db = tpm:GetOptions()
+	if db["General:AutoClose"] and GameMenuFrame:IsShown() then
+		HideUIPanel(GameMenuFrame)
+	end
 end
 
 --lnui
@@ -1054,6 +1114,7 @@ function tpm:Setup()
 	tpm:UpdateAvailableWormholes()
 	tpm:UpdateAvailableSeasonalTeleports()
 	tpm:UpdateAvailableItemTeleports()
+	tpm:LoadHouses()
 
 	if
 		db["Teleports:Hearthstone"]
@@ -1087,7 +1148,7 @@ function events:ADDON_LOADED(...)
 		db = tpm:GetOptions()
 		tpm.settings.current_season = 3
 
-		db.debug = true
+		db.debug = false
 		f:UnregisterEvent("ADDON_LOADED")
 	end
 end

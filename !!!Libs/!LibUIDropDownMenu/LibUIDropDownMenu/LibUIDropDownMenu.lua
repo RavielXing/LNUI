@@ -1,3 +1,7 @@
+-- $Id: LibUIDropDownMenu.lua 135 2024-02-05 16:50:14Z arithmandar $
+-- ----------------------------------------------------------------------------
+-- Localized Lua globals.
+-- ----------------------------------------------------------------------------
 local _G = getfenv(0)
 local tonumber, type, string, table = _G.tonumber, _G.type, _G.string, _G.table
 local tinsert = table.insert
@@ -118,8 +122,11 @@ function lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)
 	return false;
 end
 
-local function create_MenuButton(name, parent)
 
+-- //////////////////////////////////////////////////////////////
+-- L_UIDropDownMenuButtonTemplate
+local function create_MenuButton(name, parent)
+	-- UIDropDownMenuButton Scripts BEGIN
 	local function button_OnEnter(self)
 		if ( self.hasArrow ) then
 			local level =  self:GetParent():GetID() + 1;
@@ -134,7 +141,8 @@ local function create_MenuButton(name, parent)
 		if (WoWClassicEra or WoWClassicTBC or WoWWOTLKC) then
 	    		lib:UIDropDownMenu_StopCounting(self:GetParent());
 		end
-
+		-- To check: do we need special handle for classic since there is no UIDropDownMenuButton_ShouldShowIconTooltip()?
+		-- if ( self.tooltipTitle and not self.noTooltipWhileEnabled ) then
 		if ( self.tooltipTitle and not self.noTooltipWhileEnabled and not lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)) then
 			if ( self.tooltipOnButton ) then
 				tooltip:SetOwner(self, "ANCHOR_RIGHT");
@@ -231,7 +239,9 @@ local function create_MenuButton(name, parent)
 			PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON);
 		end
 	end
-
+	-- UIDropDownMenuButton Scripts END
+	
+	-- UIDropDownMenuButtonIcon Script BEGIN
 	local function icon_OnClick(self, button)
 		local buttonParent = self:GetParent()
 		if not buttonParent then
@@ -465,7 +475,10 @@ local function create_MenuButton(name, parent)
 	return f
 end
 
+-- //////////////////////////////////////////////////////////////
+-- L_UIDropDownListTemplate
 local function creatre_DropDownList(name, parent)
+	-- This has been removed from Backdrop.lua, so we added the definition here.
 	local BACKDROP_DIALOG_DARK = {
 		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
 		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -598,6 +611,8 @@ local function creatre_DropDownList(name, parent)
 	return f
 end
 
+-- //////////////////////////////////////////////////////////////
+-- L_UIDropDownMenuTemplate
 local function create_DropDownMenu(name, parent)
 	local f
 	if type(name) == "table" then
@@ -701,7 +716,11 @@ local function create_DropDownMenu(name, parent)
 	
 	return f
 end
+-- End of frame templates
+-- //////////////////////////////////////////////////////////////
 
+-- //////////////////////////////////////////////////////////////
+-- Handling two frames from LibUIDropDownMenu.xml
 local function create_DropDownButtons()
 	L_DropDownList1 = creatre_DropDownList("L_DropDownList1")
 	L_DropDownList1:SetToplevel(true)
@@ -726,6 +745,12 @@ local function create_DropDownButtons()
 	L_DropDownList3:SetID(3)
 	L_DropDownList3:SetSize(180, 10)
 
+	-- UIParent integration; since we customize the name of DropDownList, we need to add it to golbal UIMenus table.
+	--tinsert(UIMenus, "L_DropDownList1");
+	--tinsert(UIMenus, "L_DropDownList2");
+	--tinsert(UIMenus, "L_DropDownList3");
+	
+	-- Alternative by Dahk Celes (DDC) that avoids tainting UIMenus and CloseMenus()
 	hooksecurefunc("CloseMenus", function()
 		L_DropDownList1:Hide()
 		L_DropDownList2:Hide()
@@ -739,6 +764,8 @@ do
 	end
 end
 
+-- //////////////////////////////////////////////////////////////
+-- Global function to replace L_UIDropDownMenuTemplate
 function lib:Create_UIDropDownMenu(name, parent)
     return create_DropDownMenu(name, parent)
 end
@@ -785,7 +812,8 @@ function lib:UIDropDownMenu_SetInitializeFunction(frame, initFunction)
 end
 
 function lib:UIDropDownMenu_SetDisplayMode(frame, displayMode)
-
+	-- Change appearance based on the displayMode
+	-- Note: this is a one time change based on previous behavior.
 	if ( displayMode == "MENU" ) then
 		local name = frame:GetName();
 		GetChild(frame, name, "Left"):Hide();
@@ -842,6 +870,65 @@ function lib:UIDropDownMenu_StopCounting(frame)
 	end
 end
 
+
+--[[
+List of button attributes
+======================================================
+info.text = [STRING]  --  The text of the button
+info.value = [ANYTHING]  --  The value that L_UIDROPDOWNMENU_MENU_VALUE is set to when the button is clicked
+info.func = [function()]  --  The function that is called when you click the button
+info.checked = [nil, true, function]  --  Check the button if true or function returns true
+info.isNotRadio = [nil, true]  --  Check the button uses radial image if false check box image if true
+info.isTitle = [nil, true]  --  If it's a title the button is disabled and the font color is set to yellow
+info.disabled = [nil, true]  --  Disable the button and show an invisible button that still traps the mouseover event so menu doesn't time out
+info.tooltipWhileDisabled = [nil, 1] -- Show the tooltip, even when the button is disabled.
+info.hasArrow = [nil, true]  --  Show the expand arrow for multilevel menus
+info.arrowXOffset = [nil, NUMBER] -- Number of pixels to shift the button's icon to the left or right (positive numbers shift right, negative numbers shift left).
+info.hasColorSwatch = [nil, true]  --  Show color swatch or not, for color selection
+info.r = [1 - 255]  --  Red color value of the color swatch
+info.g = [1 - 255]  --  Green color value of the color swatch
+info.b = [1 - 255]  --  Blue color value of the color swatch
+info.colorCode = [STRING] -- "|cAARRGGBB" embedded hex value of the button text color. Only used when button is enabled
+info.swatchFunc = [function()]  --  Function called by the color picker on color change
+info.hasOpacity = [nil, 1]  --  Show the opacity slider on the colorpicker frame
+info.opacity = [0.0 - 1.0]  --  Percentatge of the opacity, 1.0 is fully shown, 0 is transparent
+info.opacityFunc = [function()]  --  Function called by the opacity slider when you change its value
+info.cancelFunc = [function(previousValues)] -- Function called by the colorpicker when you click the cancel button (it takes the previous values as its argument)
+info.notClickable = [nil, 1]  --  Disable the button and color the font white
+info.notCheckable = [nil, 1]  --  Shrink the size of the buttons and don't display a check box
+info.owner = [Frame]  --  Dropdown frame that "owns" the current dropdownlist
+info.keepShownOnClick = [nil, 1]  --  Don't hide the dropdownlist after a button is clicked
+info.tooltipTitle = [nil, STRING] -- Title of the tooltip shown on mouseover
+info.tooltipText = [nil, STRING] -- Text of the tooltip shown on mouseover
+info.tooltipWarning = [nil, STRING] -- Warning-style text of the tooltip shown on mouseover
+info.tooltipInstruction = [nil, STRING] -- Instruction-style text of the tooltip shown on mouseover
+info.tooltipOnButton = [nil, 1] -- Show the tooltip attached to the button instead of as a Newbie tooltip.
+info.tooltipBackdropStyle = [nil, TABLE] -- Optional Backdrop style of the tooltip shown on mouseover
+info.justifyH = [nil, "CENTER"] -- Justify button text
+info.arg1 = [ANYTHING] -- This is the first argument used by info.func
+info.arg2 = [ANYTHING] -- This is the second argument used by info.func
+info.fontObject = [FONT] -- font object replacement for Normal and Highlight
+info.menuList = [TABLE] -- This contains an array of info tables to be displayed as a child menu
+info.menuListDisplayMode = [nil, "MENU"] -- If menuList is set, show the sub drop down with an override display mode.
+info.noClickSound = [nil, 1]  --  Set to 1 to suppress the sound when clicking the button. The sound only plays if .func is set.
+info.padding = [nil, NUMBER] -- Number of pixels to pad the text on the right side
+info.topPadding = [nil, NUMBER] -- Extra spacing between buttons.
+info.leftPadding = [nil, NUMBER] -- Number of pixels to pad the button on the left side
+info.minWidth = [nil, NUMBER] -- Minimum width for this line
+info.customFrame = frame -- Allows this button to be a completely custom frame, should inherit from UIDropDownCustomMenuEntryTemplate and override appropriate methods.
+info.icon = [TEXTURE] -- An icon for the button.
+info.iconXOffset = [nil, NUMBER] -- Number of pixels to shift the button's icon to the left or right (positive numbers shift right, negative numbers shift left).
+info.iconTooltipTitle = [nil, STRING] -- Title of the tooltip shown on icon mouseover
+info.iconTooltipText = [nil, STRING] -- Text of the tooltip shown on icon mouseover
+info.iconTooltipBackdropStyle = [nil, TABLE] -- Optional Backdrop style of the tooltip shown on icon mouseover
+info.mouseOverIcon = [TEXTURE] -- An override icon when a button is moused over.
+info.ignoreAsMenuSelection [nil, true] -- Never set the menu text/icon to this, even when this button is checked
+info.registerForRightClick [nil, true] -- Register dropdown buttons for right clicks
+info.registerForAnyClick [nil, true] -- Register dropdown buttons for any clicks
+info.showNewLabel
+]]
+
+-- Create (return) empty table
 function lib:UIDropDownMenu_CreateInfo()
 	return {};
 end
@@ -918,7 +1005,12 @@ function lib:UIDropDownMenu_AddSpace(level)
 end
 
 function lib:UIDropDownMenu_AddButton(info, level)
-
+	--[[
+	Might to uncomment this if there are performance issues
+	if ( not L_UIDROPDOWNMENU_OPEN_MENU ) then
+		return;
+	end
+	]]
 	if ( not level ) then
 		level = 1;
 	end
@@ -946,7 +1038,8 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	local button = _G[listFrameName.."Button"..index];
 	local normalText = _G[button:GetName().."NormalText"];
 	local icon = _G[button:GetName().."Icon"];
-
+	-- This button is used to capture the mouse OnEnter/OnLeave events if the dropdown button is disabled, since a disabled button doesn't receive any events
+	-- This is used specifically for drop down menu time outs
 	local invisibleButton = _G[button:GetName().."InvisibleButton"];
 
 	-- Default settings
@@ -1524,6 +1617,15 @@ function lib:UIDropDownMenu_GetSelectedID(frame)
 	if ( frame.selectedID ) then
 		return frame.selectedID;
 	else
+		-- If no explicit selectedID then try to send the id of a selected value or name
+--[[		local maxNum;
+		if (WoWClassicEra or WoWClassicTBC or WoWWOTLKC) then
+			maxNum = L_UIDROPDOWNMENU_MAXBUTTONS
+		else
+			local listFrame = _G["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL];
+			maxNum = listFrame.numButtons
+		end
+		for i=1, maxNum do]]
 		local listFrame = _G["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL];
 		for i=1, listFrame.numButtons do
 			local button = _G["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i];
@@ -1708,6 +1810,7 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			listFrame.onShow = dropDownFrame.listFrameOnShow;
 		end
 
+		-- Check to see if the dropdownlist is off the screen, if it is anchor it to the top of the dropdown button
 		listFrame:Show();
 		-- Hack since GetCenter() is returning coords relative to 1024x768
 		local x, y = listFrame:GetCenter();
@@ -1752,6 +1855,7 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				listFrame:SetPoint(point, relativeTo, relativePoint, xOffset + xAddOffset, yOffset + yAddOffset);
 			end
 		else
+			-- Determine whether the menu is off the screen or not
 			local offscreenY, offscreenX;
 			if ( (y - listFrame:GetHeight()/2) < 0 ) then
 				offscreenY = 1;
@@ -1803,7 +1907,7 @@ function lib:CloseDropDownMenus(level)
 	for i=level, L_UIDROPDOWNMENU_MAXLEVELS do
 		_G["L_DropDownList"..i]:Hide();
 	end
-
+	-- yes, we also want to close the menus which created by built-in UIDropDownMenus
 	for i=level, UIDROPDOWNMENU_MAXLEVELS do
 		_G["DropDownList"..i]:Hide();
 	end
@@ -1824,7 +1928,10 @@ local function containsMouse()
 			result = true;
 		end
 	end
-
+	-- TeeloJubeithos: 
+	--   If the menu is open, and you click the button to close it, 
+	--   the Global Mouse Down triggers to close it, but then the MouseDown for the button triggers to open it back up again.
+	--   I fixed this by adding a filter to the global mouse down check, don't count it if the mouse is still over the DropDownMenu's Button
 	if L_UIDROPDOWNMENU_OPEN_MENU and L_UIDROPDOWNMENU_OPEN_MENU.Button:IsMouseOver() then
 		result = true;
 	end
@@ -1836,6 +1943,7 @@ function lib:containsMouse()
 	containsMouse()
 end
 
+-- GLOBAL_MOUSE_DOWN event is only available in retail, not classic
 function lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 	if event == "GLOBAL_MOUSE_DOWN" and (button == "LeftButton" or button == "RightButton") then
 		if not containsMouse() then
@@ -1844,6 +1952,7 @@ function lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 	end
 end
 
+-- hooking UIDropDownMenu_HandleGlobalMouseEvent
 do
 	if lib and WoWRetail then
 		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event) 
@@ -1911,6 +2020,7 @@ function lib:UIDropDownMenu_GetText(frame)
 end
 
 function lib:UIDropDownMenu_ClearAll(frame)
+	-- Previous code refreshed the menu quite often and was a performance bottleneck
 	frame.selectedID = nil;
 	frame.selectedName = nil;
 	frame.selectedValue = nil;
@@ -2044,6 +2154,7 @@ function lib:UIDropDownMenu_SetDropDownEnabled(dropDown, enabled, disabledtoolti
 	if button then
 		button:SetEnabled(enabled);
 
+		-- Clear any previously set disabledTooltip (it will be reset below if needed).
 		if button:GetMotionScriptsWhileDisabled() then
 			button:SetMotionScriptsWhileDisabled(false);
 			button:SetScript("OnEnter", nil);
@@ -2076,6 +2187,7 @@ function lib:UIDropDownMenu_IsEnabled(dropDown)
 end
 
 function lib:UIDropDownMenu_GetValue(id)
+	--Only works if the dropdown has just been initialized, lame, I know =(
 	local button = _G["L_DropDownList1Button"..id];
 	if ( button ) then
 		return _G["L_DropDownList1Button"..id].value;
@@ -2095,6 +2207,7 @@ function lib:OpenColorPicker(info)
 		ColorPickerFrame.previousValues = {r = info.r, g = info.g, b = info.b, opacity = info.opacity};
 		ColorPickerFrame.cancelFunc = info.cancelFunc;
 		ColorPickerFrame.extraInfo = info.extraInfo;
+		-- This must come last, since it triggers a call to ColorPickerFrame.func()
 		ColorPickerFrame:SetColorRGB(info.r, info.g, info.b);
 		ShowUIPanel(ColorPickerFrame);
 	end
@@ -2108,6 +2221,16 @@ function lib:ColorPicker_GetPreviousValues()
 		return ColorPickerFrame.previousValues.r, ColorPickerFrame.previousValues.g, ColorPickerFrame.previousValues.b;
 	end
 end
+
+-- //////////////////////////////////////////////////////////////
+-- LibUIDropDownMenuTemplates
+-- //////////////////////////////////////////////////////////////
+
+-- Custom dropdown buttons are instantiated by some external system.
+-- When calling L_UIDropDownMenu_AddButton that system sets info.customFrame to the instance of the frame it wants to place on the menu.
+-- The dropdown menu creates its button for the entry as it normally would, but hides all elements.  The custom frame is then anchored
+-- to that button and assumes responsibility for all relevant dropdown menu operations.
+-- The hidden button will request a size that it should become from the custom frame.
 
 lib.DropDownMenuButtonMixin = {}
 
@@ -2169,6 +2292,7 @@ function lib.UIDropDownCustomMenuEntryMixin:GetPreferredEntryHeight()
 end
 
 function lib.UIDropDownCustomMenuEntryMixin:OnSetOwningButton()
+	-- for derived objects to implement
 end
 
 function lib.UIDropDownCustomMenuEntryMixin:SetOwningButton(button)
@@ -2196,11 +2320,14 @@ function lib.ColorSwatchMixin:SetColor(color)
 	self.Color:SetVertexColor(color:GetRGB());
 end
 
+-- //////////////////////////////////////////////////////////////
+-- L_UIDropDownCustomMenuEntryTemplate
 function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 	local f = _G[name] or CreateFrame("Frame", name, parent or nil)
 	f:EnableMouse(true)
 	f:Hide()
-
+	
+	-- I am not 100% sure if below works for replacing the mixins
 	f:SetScript("GetPreferredEntryWidth", function(self)
 		return self:GetWidth()
 	end)
@@ -2222,6 +2349,31 @@ function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 	return f
 end
 
+-- //////////////////////////////////////////////////////////////
+-- UIDropDownMenuButtonScriptTemplate
+--
+-- TBD
+--
+
+-- //////////////////////////////////////////////////////////////
+-- LargeUIDropDownMenuTemplate
+--
+-- TBD
+--
+
+-- //////////////////////////////////////////////////////////////
+-- EasyMenu
+-- Simplified Menu Display System
+--	This is a basic system for displaying a menu from a structure table.
+--
+--	Args:
+--		menuList - menu table
+--		menuFrame - the UI frame to populate
+--		anchor - where to anchor the frame (e.g. CURSOR)
+--		x - x offset
+--		y - y offset
+--		displayMode - border type
+--		autoHideDelay - how long until the menu disappears
 local function easyMenu_Initialize( frame, level, menuList )
 	for index = 1, #menuList do
 		local value = menuList[index]

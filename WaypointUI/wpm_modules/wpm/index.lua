@@ -1,19 +1,14 @@
 local env = select(2, ...)
-
 local WPM = {}
 env.WPM = WPM
 
-
--- API
-----------------------------------------------------------------------------------------------------
-
 function WPM:New(name)
-	env["wpm:" .. name] = {}
-	return env["wpm:" .. name]
+    env["wpm:" .. name] = {}
+    return env["wpm:" .. name]
 end
 
 function WPM:Import(name)
-	return env["wpm:" .. name]
+    return env["wpm:" .. name]
 end
 
 local awaitMetatable = {

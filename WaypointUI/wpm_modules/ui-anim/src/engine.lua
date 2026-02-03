@@ -1,55 +1,50 @@
-local env              = select(2, ...)
+local env = select(2, ...)
 
-local CreateFrame      = CreateFrame
-local type             = type
-local setmetatable     = setmetatable
-local error            = error
-local math_pi          = math.pi
+local CreateFrame = CreateFrame
+local type = type
+local setmetatable = setmetatable
+local error = error
+local math_pi = math.pi
 
 local UIAnim_Processor = env.WPM:Import("wpm_modules\\ui-anim\\processor")
-local UIAnim_Enum      = env.WPM:Import("wpm_modules\\ui-anim\\enum")
-local UIAnim_Engine    = env.WPM:New("wpm_modules\\ui-anim\\engine")
+local UIAnim_Enum = env.WPM:Import("wpm_modules\\ui-anim\\enum")
+local UIAnim_Engine = env.WPM:New("wpm_modules\\ui-anim\\engine")
 
 
--- Shared
-----------------------------------------------------------------------------------------------------
+local MIN_TICK = 1 / 60
+local STATE_WAIT = 0
+local STATE_PLAY = 1
+local STATE_LOOP_DELAY = 2
 
-local MIN_TICK                  = 1 / 60
-local STATE_WAIT                = 0
-local STATE_PLAY                = 1
-local STATE_LOOP_DELAY          = 2
+local APPLY_METHOD = 1
+local APPLY_POS_X = 2
+local APPLY_POS_Y = 3
+local APPLY_ROTATION = 4
 
-local APPLY_METHOD              = 1
-local APPLY_POS_X               = 2
-local APPLY_POS_Y               = 3
-local APPLY_ROTATION            = 4
+local LOOP_YOYO = UIAnim_Enum.Looping and UIAnim_Enum.Looping.Yoyo
 
-local LOOP_YOYO                 = UIAnim_Enum.Looping and UIAnim_Enum.Looping.Yoyo
+local Processor_Apply = UIAnim_Processor.Apply
+local Processor_Read = UIAnim_Processor.Read
+local Processor_GetEasing = UIAnim_Processor.GetEasing
+local Processor_PrepareApply = UIAnim_Processor.PrepareApply
+local Processor_ResolveTarget = UIAnim_Processor.ResolveTarget
+local LINEAR_EASE = Processor_GetEasing(UIAnim_Enum.Easing.Linear)
 
-local Processor_Apply           = UIAnim_Processor.Apply
-local Processor_Read            = UIAnim_Processor.Read
-local Processor_GetEasing       = UIAnim_Processor.GetEasing
-local Processor_PrepareApply    = UIAnim_Processor.PrepareApply
-local Processor_ResolveTarget   = UIAnim_Processor.ResolveTarget
-local LINEAR_EASE               = Processor_GetEasing(UIAnim_Enum.Easing.Linear)
-
-local activeInstances           = {}
-local activeInstanceCount       = 0
-local instancePool              = {}
-local instancePoolCount         = 0
-local wrapperRegistry           = setmetatable({}, { __mode = "k" })
-local currentWrapper            = nil
+local activeInstances = {}
+local activeInstanceCount = 0
+local instancePool = {}
+local instancePoolCount = 0
+local wrapperRegistry = setmetatable({}, { __mode = "k" })
+local currentWrapper = nil
 local currentWrapperIsAnimation = false
-local currentAnimationName      = nil
-local currentRunId              = 0
-local lastPlayedWrapper         = nil
-local updateFrame               = CreateFrame("Frame")
-local isRunning                 = false
-local nextDefId                 = 0
+local currentAnimationName = nil
+local currentRunId = 0
+local lastPlayedWrapper = nil
+local updateFrame = CreateFrame("Frame")
+local isRunning = false
+local nextDefId = 0
 
 
--- Internal
-----------------------------------------------------------------------------------------------------
 
 local function PushActive(instance)
     activeInstanceCount = activeInstanceCount + 1
@@ -127,8 +122,6 @@ local function FinalizeInstance(inst)
 end
 
 
--- Definition Prototype
-----------------------------------------------------------------------------------------------------
 
 local DefProto = {}
 DefProto.__index = DefProto
@@ -146,15 +139,33 @@ local function AllocateDefinition()
     return setmetatable(def, DefProto)
 end
 
-function DefProto:wait(s)           self.__waitStart = s or 0;              return self end
-function DefProto:property(p)       self.__property = p;                    return self end
-function DefProto:duration(s)       self.__duration = s;                    return self end
-function DefProto:easing(e)         self.__easing = e;                      return self end
-function DefProto:from(v)           self.__from, self.__hasFrom = v, true;  return self end
-function DefProto:to(v)             self.__to = v;                          return self end
-function DefProto:loop(t)           self.__loopType = t;                    return self end
-function DefProto:loopDelayStart(s) self.__loopDelayStart = s or 0;         return self end
-function DefProto:loopDelayEnd(s)   self.__loopDelayEnd = s or 0;           return self end
+function DefProto:wait(s)
+    self.__waitStart = s or 0; return self
+end
+function DefProto:property(p)
+    self.__property = p; return self
+end
+function DefProto:duration(s)
+    self.__duration = s; return self
+end
+function DefProto:easing(e)
+    self.__easing = e; return self
+end
+function DefProto:from(v)
+    self.__from, self.__hasFrom = v, true; return self
+end
+function DefProto:to(v)
+    self.__to = v; return self
+end
+function DefProto:loop(t)
+    self.__loopType = t; return self
+end
+function DefProto:loopDelayStart(s)
+    self.__loopDelayStart = s or 0; return self
+end
+function DefProto:loopDelayEnd(s)
+    self.__loopDelayEnd = s or 0; return self
+end
 
 local function CreateInstance(def, target, wrapper, wrapperInfo, runId)
     local inst
@@ -237,8 +248,6 @@ function DefProto:Play(target)
 end
 
 
--- Wrapper Prototype
-----------------------------------------------------------------------------------------------------
 
 local WrapperProto = {}
 WrapperProto.__index = WrapperProto
@@ -277,9 +286,13 @@ function WrapperProto:Play(target, name)
     local info = wrapperRegistry[self]
     if not info then return self end
     local stateTarget, stateName
-    if type(name) == "string" then stateName, stateTarget = name, target
-    elseif type(target) == "string" then stateName, stateTarget = target, name
-    else stateTarget, stateName = target, name end
+    if type(name) == "string" then
+        stateName, stateTarget = name, target
+    elseif type(target) == "string" then
+        stateName, stateTarget = target, name
+    else
+        stateTarget, stateName = target, name
+    end
     if not stateName then return self end
     local animStates = info.animationStates
     local animFn = animStates and animStates[stateName]
@@ -320,8 +333,11 @@ function WrapperProto:IsPlaying(target, name)
     local info = wrapperRegistry[self]
     if not info then return false end
     local queryTarget, queryState
-    if name == nil and type(target) == "string" then queryState = target
-    else queryTarget, queryState = target, name end
+    if name == nil and type(target) == "string" then
+        queryState = target
+    else
+        queryTarget, queryState = target, name
+    end
     local resolved = queryTarget and Processor_ResolveTarget(queryTarget)
     for i = 1, activeInstanceCount do
         local inst = activeInstances[i]
@@ -338,7 +354,9 @@ function WrapperProto.onFinish(cb)
     local wrapper = lastPlayedWrapper
     if not wrapper then return WrapperProto end
     local info = wrapperRegistry[wrapper]
-    if not info then lastPlayedWrapper = nil; return WrapperProto end
+    if not info then
+        lastPlayedWrapper = nil; return WrapperProto
+    end
     if cb then
         if (info.pendingCount or 0) == 0 then cb() else info.finishCallback = cb end
     end
@@ -350,7 +368,9 @@ function WrapperProto.onStart(cb)
     local wrapper = lastPlayedWrapper
     if not wrapper then return WrapperProto end
     local info = wrapperRegistry[wrapper]
-    if not info then lastPlayedWrapper = nil; return WrapperProto end
+    if not info then
+        lastPlayedWrapper = nil; return WrapperProto
+    end
     if cb then
         if info.startNotified then cb() else info.startCallback = cb end
     end
@@ -377,8 +397,6 @@ function WrapperProto:Stop(cancelAnims)
 end
 
 
--- Engine Update
-----------------------------------------------------------------------------------------------------
 
 local function StepInstance(inst, dt)
     local info = inst.wrapperInfo
@@ -395,14 +413,18 @@ local function StepInstance(inst, dt)
         inst.wrapperInfo = info
     end
     local accum = inst.accum + dt
-    if accum < MIN_TICK then inst.accum = accum; return false end
+    if accum < MIN_TICK then
+        inst.accum = accum; return false
+    end
     inst.accum = 0
     local remain = accum
     while remain > 0 do
         local state = inst.state
         if state == STATE_WAIT then
             local timer = inst.timer
-            if remain < timer then inst.timer = timer - remain; return false end
+            if remain < timer then
+                inst.timer = timer - remain; return false
+            end
             remain = remain - timer
             inst.state, inst.t, inst.timer = STATE_PLAY, 0, 0
             TriggerStart(inst)
@@ -454,7 +476,9 @@ local function StepInstance(inst, dt)
             end
         elseif state == STATE_LOOP_DELAY then
             local timer = inst.timer
-            if remain < timer then inst.timer = timer - remain; return false end
+            if remain < timer then
+                inst.timer = timer - remain; return false
+            end
             remain = remain - timer
             inst.state, inst.t, inst.timer = STATE_PLAY, 0, 0
             TriggerStart(inst)
@@ -477,8 +501,6 @@ function UIAnim_Engine.OnUpdate(_, dt)
 end
 
 
--- API
-----------------------------------------------------------------------------------------------------
 
 function UIAnim_Engine.New()
     local wrapper = {}
@@ -492,11 +514,15 @@ function UIAnim_Engine.Animate()
         if info and info.activeStateName then
             local cache = info.defCache
             local defs = cache[info.activeStateName]
-            if not defs then defs = { idx = 0 }; cache[info.activeStateName] = defs end
+            if not defs then
+                defs = { idx = 0 }; cache[info.activeStateName] = defs
+            end
             local idx = defs.idx + 1
             defs.idx = idx
             local cached = defs[idx]
-            if cached then ResetDefinition(cached); return cached end
+            if cached then
+                ResetDefinition(cached); return cached
+            end
             local new = AllocateDefinition()
             defs[idx] = new
             return new

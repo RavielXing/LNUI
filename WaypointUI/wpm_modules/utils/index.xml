@@ -10,6 +10,4 @@
 	<Script file="src\sort.lua"/>
 	<Script file="src\standard.lua"/>
 	<Script file="src\texture.lua"/>
-
-	<Script file="index.lua"/>
 </Ui>

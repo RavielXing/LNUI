@@ -1,14 +1,9 @@
-local env             = select(2, ...)
-
-local rawset          = rawset
-local rawget          = rawget
-local setmetatable    = setmetatable
-
+local env = select(2, ...)
 local Utils_LazyTable = env.WPM:New("wpm_modules\\utils\\lazy-table")
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local rawset = rawset
+local rawget = rawget
+local setmetatable = setmetatable
 
 local prefixCache = setmetatable({}, {
     __index = function(self, name)
@@ -19,10 +14,6 @@ local prefixCache = setmetatable({}, {
 })
 
 local indexKeyCache = {}
-
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function GetIndexKey(prefix, index)
     local cache = indexKeyCache[prefix]
@@ -38,10 +29,6 @@ local function GetIndexKey(prefix, index)
     end
     return key
 end
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function Utils_LazyTable.New(parent, name)
     rawset(parent, prefixCache[name], 0)

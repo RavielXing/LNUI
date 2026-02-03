@@ -1,23 +1,17 @@
-local env                       = select(2, ...)
-
-local type                      = type
-local unpack                    = unpack
-
-local UIKit_TagManager          = env.WPM:Import("wpm_modules\\ui-kit\\tag-manager")
-local UIKit_Renderer            = env.WPM:Import("wpm_modules\\ui-kit\\renderer")
-local UIKit_Utils               = env.WPM:Import("wpm_modules\\ui-kit\\utils")
-local UIKit_Define              = env.WPM:Import("wpm_modules\\ui-kit\\define")
-local UIKit_Enum                = env.WPM:Import("wpm_modules\\ui-kit\\enum")
-local UIKit_Primitives_Frame    = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\frame")
-local UIKit_UI_Scanner          = env.WPM:Import("wpm_modules\\ui-kit\\ui\\scanner")
+local env = select(2, ...)
+local UIKit_TagManager = env.WPM:Import("wpm_modules\\ui-kit\\tag-manager")
+local UIKit_Renderer = env.WPM:Import("wpm_modules\\ui-kit\\renderer")
+local UIKit_Utils = env.WPM:Import("wpm_modules\\ui-kit\\utils")
+local UIKit_Define = env.WPM:Import("wpm_modules\\ui-kit\\define")
+local UIKit_Enum = env.WPM:Import("wpm_modules\\ui-kit\\enum")
+local UIKit_Primitives_Frame = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\frame")
+local UIKit_UI_Scanner = env.WPM:Import("wpm_modules\\ui-kit\\ui\\scanner")
 local UIKit_Renderer_Background = env.WPM:Import("wpm_modules\\ui-kit\\renderer\\background")
-local React                     = env.WPM:Import("wpm_modules\\react")
+local React = env.WPM:Import("wpm_modules\\react")
 
-local FrameProps                = UIKit_Primitives_Frame.FrameProps
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local type = type
+local unpack = unpack
+local FrameProps = UIKit_Primitives_Frame.FrameProps
 
 local reactKeyCache = setmetatable({}, {
     __index = function(self, propName)
@@ -31,11 +25,7 @@ local reactKeyCache = setmetatable({}, {
     end
 })
 
-
--- Helpers
-----------------------------------------------------------------------------------------------------
-
-local function ResolveFrameReference(frameOrId, groupID)
+local function ResolveFrameReference(frameOrId)
     if type(frameOrId) ~= "string" then
         return frameOrId
     end
@@ -45,7 +35,7 @@ local function ResolveFrameReference(frameOrId, groupID)
         return UIKit_TagManager.GetElementById(resolvedId, resolvedGroupId)
     end
 
-    return UIKit_TagManager.GetElementById(frameOrId, groupID)
+    return UIKit_TagManager.GetElementById(frameOrId)
 end
 
 local function HandleReact(frame, value, propName, argumentIndex)
@@ -97,27 +87,27 @@ local function IsTextOrInput(frameType)
     return frameType == "Text" or frameType == "Input"
 end
 
-local function IsScrollableView(frameType)
+local function IsScrollView(frameType)
     return frameType == "ScrollView" or frameType == "LazyScrollView"
 end
 
+local function IsScrollViewExtension(frameType)
+    return frameType == "ScrollBar" or frameType == "ScrollViewEdge"
+end
 
--- General
-----------------------------------------------------------------------------------------------------
-
-do
+do -- General
     FrameProps["id"] = function(frame, value, groupID)
         UIKit_TagManager.Id.Add(frame, value, groupID)
     end
 
-    FrameProps["under"] = function(frame, aliasName)
+    FrameProps["as"] = function(frame, aliasName)
         assert(aliasName, "Invalid variable `aliasName`")
         frame.uk_prop_under = aliasName
     end
 
-    FrameProps["parent"] = function(frame, targetFrame, targetGroupId)
-        assert(targetFrame, "Invalid variable `target`")
-        targetFrame = ResolveFrameReference(targetFrame, targetGroupId)
+    FrameProps["parent"] = function(frame, targetFrame)
+        assert(targetFrame, "Invalid variable `parent`: target frame is required")
+        targetFrame = ResolveFrameReference(targetFrame)
 
         local currentParent = frame:GetFrameParent()
         if currentParent == targetFrame then return end
@@ -273,8 +263,7 @@ do
         local function EnsureHandleTarget(frame)
             if frame.uk_prop_handleTarget then return end
             local targetId = frame.uk_prop_moveHandle_targetId or frame.uk_prop_resizeHandle_targetId
-            local targetGroupId = frame.uk_prop_moveHandle_targetGroupId or frame.uk_prop_resizeHandle_targetGroupId
-            frame.uk_prop_handleTarget = UIKit_TagManager.GetElementById(targetId, targetGroupId)
+            frame.uk_prop_handleTarget = ResolveFrameReference(targetId)
         end
 
         local function OnMoveMouseDown(frame)
@@ -301,16 +290,14 @@ do
             frame.uk_prop_handleTarget:StopMovingOrSizing()
         end
 
-        FrameProps["moveHandle"] = function(frame, targetId, targetGroupId)
+        FrameProps["moveHandle"] = function(frame, targetId)
             frame.uk_prop_moveHandle_targetId = targetId
-            frame.uk_prop_moveHandle_targetGroupId = targetGroupId
             frame:HookScript("OnMouseDown", OnMoveMouseDown)
             frame:HookScript("OnMouseUp", OnMoveMouseUp)
         end
 
-        FrameProps["resizeHandle"] = function(frame, targetId, targetGroupId)
+        FrameProps["resizeHandle"] = function(frame, targetId)
             frame.uk_prop_resizeHandle_targetId = targetId
-            frame.uk_prop_resizeHandle_targetGroupId = targetGroupId
             frame:HookScript("OnMouseDown", OnResizeMouseDown)
             frame:HookScript("OnMouseUp", OnResizeMouseUp)
         end
@@ -527,15 +514,11 @@ do
     end
 end
 
-
--- Layout Group
-----------------------------------------------------------------------------------------------------
-
-do
+do -- Layout Group
     -- React
     FrameProps["layoutSpacing"] = function(frame, spacingValue)
         spacingValue = HandleReact(frame, spacingValue, "layoutSpacing")
-        assert(type(spacingValue) == "number" or spacingValue == UIKit_Define.Percentage, "Invalid variable `spacing`: Must be of type `number` or `UIKit.Define.Percentage`")
+        assert(type(spacingValue) == "number" or spacingValue == UIKit_Define.Percentage, "Invalid variable `layoutSpacing`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_layoutSpacing = spacingValue
     end
 
@@ -556,7 +539,7 @@ do
     -- React
     FrameProps["layoutDirection"] = function(frame, directionValue)
         directionValue = HandleReact(frame, directionValue, "layoutDirection")
-        assert(directionValue == UIKit_Enum.Direction.Horizontal or directionValue == UIKit_Enum.Direction.Vertical, "Invalid variable `direction`: Must be of type `UIKit.Enum.Direction.Horizontal` or `UIKit.Enum.Direction.Vertical`")
+        assert(directionValue == UIKit_Enum.Direction.Horizontal or directionValue == UIKit_Enum.Direction.Vertical, "Invalid variable `layoutDirection`: Must be of type `UIKit.Enum.Direction.Horizontal` or `UIKit.Enum.Direction.Vertical`")
         frame.uk_prop_layoutDirection = directionValue
     end
 
@@ -575,14 +558,10 @@ do
     end
 end
 
-
--- Scrolling
-----------------------------------------------------------------------------------------------------
-
-do
+do -- Scrolling
     FrameProps["scrollDirection"] = function(frame, scrollDir)
         local frameType = frame.uk_type
-        assert(frameType == "ScrollBar" or IsScrollableView(frameType), "Invalid variable `scrollDirection`: Must be called on `ScrollBar` or `ScrollView` or `LazyScrollView`")
+        assert(IsScrollViewExtension(frameType) or IsScrollView(frameType), "Invalid variable `scrollDirection`: Must be called on `ScrollBar` or `ScrollViewEdge` or `ScrollView` or `LazyScrollView`")
 
         local isVertical = scrollDir == "VERTICAL" or scrollDir == "BOTH"
         local isHorizontal = scrollDir == "HORIZONTAL" or scrollDir == "BOTH"
@@ -594,17 +573,17 @@ do
         end
     end
 
-    FrameProps["scrollBarTarget"] = function(frame, targetFrame, targetGroupId)
-        targetFrame = ResolveFrameReference(targetFrame, targetGroupId)
-        assert(frame.uk_type == "ScrollBar" and targetFrame and IsScrollableView(targetFrame.uk_type), "Invalid variable `scrollBarTarget`: Must be called on `ScrollBar` with a `ScrollView` or `LazyScrollView` target")
-        frame.uk_prop_scrollBarTarget = targetFrame
-        frame:SetTarget(targetFrame)
+    FrameProps["linkedScrollView"] = function(frame, targetFrame)
+        targetFrame = ResolveFrameReference(targetFrame)
+        assert(IsScrollViewExtension(frame.uk_type) and targetFrame and IsScrollView(targetFrame.uk_type), "Invalid variable `linkedScrollView`: Must be called on `ScrollBar` or `ScrollViewEdge` with a `ScrollView` or `LazyScrollView` target")
+        frame.uk_prop_linkedScrollView = targetFrame
+        frame:SetLinkedScrollView(targetFrame)
     end
 
     -- React
     FrameProps["scrollViewContentWidth"] = function(frame, contentWidth)
         contentWidth = HandleReact(frame, contentWidth, "scrollViewContentWidth")
-        assert(IsScrollableView(frame.uk_type), "Invalid variable `scrollViewContentWidth`: Must be called on `ScrollView` or `LazyScrollView`")
+        assert(IsScrollView(frame.uk_type), "Invalid variable `scrollViewContentWidth`: Must be called on `ScrollView` or `LazyScrollView`")
         assert(type(contentWidth) == "number" or contentWidth == UIKit_Define.Percentage or contentWidth == UIKit_Define.Fit, "Invalid variable `scrollViewContentWidth`: Must be of type `number`, `UIKit.Define.Percentage` or `UIKit.Define.Fit`")
         local contentFrame = frame:GetContentFrame()
         contentFrame.uk_prop_width = contentWidth
@@ -614,7 +593,7 @@ do
     -- React
     FrameProps["scrollViewContentHeight"] = function(frame, contentHeight)
         contentHeight = HandleReact(frame, contentHeight, "scrollViewContentHeight")
-        assert(IsScrollableView(frame.uk_type), "Invalid variable `scrollViewContentHeight`: Must be called on `ScrollView` or `LazyScrollView`")
+        assert(IsScrollView(frame.uk_type), "Invalid variable `scrollViewContentHeight`: Must be called on `ScrollView` or `LazyScrollView`")
         assert(type(contentHeight) == "number" or contentHeight == UIKit_Define.Percentage or contentHeight == UIKit_Define.Fit, "Invalid variable `scrollViewContentHeight`: Must be of type `number`, `UIKit.Define.Percentage` or `UIKit.Define.Fit`")
         local contentFrame = frame:GetContentFrame()
         contentFrame.uk_prop_height = contentHeight
@@ -624,7 +603,7 @@ do
     -- React
     FrameProps["scrollInterpolation"] = function(frame, interpolationValue)
         interpolationValue = HandleReact(frame, interpolationValue, "scrollInterpolation")
-        assert(IsScrollableView(frame.uk_type), "Invalid variable `scrollInterpolation`: Must be called on `ScrollView` or `LazyScrollView`")
+        assert(IsScrollView(frame.uk_type), "Invalid variable `scrollInterpolation`: Must be called on `ScrollView` or `LazyScrollView`")
         assert(type(interpolationValue) == "number", "Invalid variable `scrollInterpolation`: Must be a number")
         frame.uk_prop_scrollInterpolation = interpolationValue
         frame:SetSmoothScrolling((interpolationValue ~= nil), interpolationValue)
@@ -633,18 +612,39 @@ do
     -- React
     FrameProps["scrollStepSize"] = function(frame, stepSizeValue)
         stepSizeValue = HandleReact(frame, stepSizeValue, "scrollStepSize")
-        assert(IsScrollableView(frame.uk_type), "Invalid variable `scrollStepSize`: Must be called on `ScrollView` or `LazyScrollView`")
+        assert(IsScrollView(frame.uk_type), "Invalid variable `scrollStepSize`: Must be called on `ScrollView` or `LazyScrollView`")
         assert(type(stepSizeValue) == "number", "Invalid variable `scrollStepSize`: Must be a number")
         frame.uk_prop_scrollStepSize = stepSizeValue
         frame:SetStepSize(stepSizeValue)
     end
+
+    FrameProps["scrollEdgeMin"] = function(frame, value)
+        assert(frame.uk_type == "ScrollViewEdge", "Invalid variable `scrollEdgeMin`: Must be called on `ScrollViewEdge`")
+        assert(type(value) == "number", "Invalid variable `scrollEdgeMin`: Must be a number")
+        frame:SetScrollEdgeMin(value)
+    end
+
+    FrameProps["scrollEdgeMax"] = function(frame, value)
+        assert(frame.uk_type == "ScrollViewEdge", "Invalid variable `scrollEdgeMax`: Must be called on `ScrollViewEdge`")
+        assert(type(value) == "number", "Invalid variable `scrollEdgeMax`: Must be a number")
+        frame:SetScrollEdgeMax(value)
+    end
+
+    FrameProps["scrollEdgeDirection"] = function(frame, direction)
+        assert(frame.uk_type == "ScrollViewEdge", "Invalid variable `scrollEdgeDirection`: Must be called on `ScrollViewEdge`")
+        assert(direction == UIKit_Enum.ScrollEdgeDirection.Leading or direction == UIKit_Enum.ScrollEdgeDirection.Trailing, "Invalid variable `scrollEdgeDirection`: Must be `Leading` or `Trailing`")
+        frame:SetScrollEdgeDirection(direction)
+    end
+
+    FrameProps["scrollEdgeLinkedScrollView"] = function(frame, targetFrame)
+        targetFrame = ResolveFrameReference(targetFrame)
+        assert(frame.uk_type == "ScrollViewEdge", "Invalid variable `scrollEdgeLinkedScrollView`: Must be called on `ScrollViewEdge`")
+        assert(targetFrame and IsScrollView(targetFrame.uk_type), "Invalid variable `scrollEdgeLinkedScrollView`: Target must be `ScrollView` or `LazyScrollView`")
+        frame:SetLinkedScrollView(targetFrame)
+    end
 end
 
-
--- Text
-----------------------------------------------------------------------------------------------------
-
-do
+do -- Text
     -- React
     FrameProps["text"] = function(frame, textValue)
         textValue = HandleReact(frame, textValue, "text")
@@ -870,11 +870,7 @@ do
     end
 end
 
-
--- Linear Slider
-----------------------------------------------------------------------------------------------------
-
-do
+do -- Linear Slider
     FrameProps["linearSliderOrientation"] = function(frame, sliderOrientation)
         sliderOrientation = HandleReact(frame, sliderOrientation, "linearSliderOrientation")
         assert(frame.uk_type == "LinearSlider", "Invalid variable `linearSliderOrientation`: Must be called on `LinearSlider`")
@@ -898,8 +894,8 @@ do
 
     FrameProps["linearSliderThumbSize"] = function(frame, thumbWidth, thumbHeight)
         assert(frame.uk_type == "LinearSlider", "Invalid variable `linearSliderThumbSize`: Must be called on `LinearSlider`")
-        assert(thumbWidth and type(thumbWidth) == "number", "Invalid variable `linearSliderThumbSize`: Must be a number")
-        assert(thumbHeight and type(thumbHeight) == "number", "Invalid variable `linearSliderThumbSize`: Must be a number")
+        assert(thumbWidth and type(thumbWidth) == "number", "Invalid variable `linearSliderThumbWidth`: Must be a number")
+        assert(thumbHeight and type(thumbHeight) == "number", "Invalid variable `linearSliderThumbHeight`: Must be a number")
         if thumbWidth then frame:linearSliderThumbWidth(thumbWidth) end
         if thumbHeight then frame:linearSliderThumbHeight(thumbHeight) end
     end
@@ -913,51 +909,43 @@ do
     end
 end
 
-
--- Interactive Rect
-----------------------------------------------------------------------------------------------------
-
-do
+do -- HitRect
     FrameProps["onEnter"] = function(frame, callback)
-        assert(frame.uk_type == "InteractiveRect", "Invalid variable `onEnter`: Must be called on `InteractiveRect`")
+        assert(frame.uk_type == "HitRect", "Invalid variable `onEnter`: Must be called on `HitRect`")
         frame:AddOnEnter(callback)
     end
 
     FrameProps["onLeave"] = function(frame, callback)
-        assert(frame.uk_type == "InteractiveRect", "Invalid variable `onLeave`: Must be called on `InteractiveRect`")
+        assert(frame.uk_type == "HitRect", "Invalid variable `onLeave`: Must be called on `HitRect`")
         frame:AddOnLeave(callback)
     end
 
     FrameProps["onMouseDown"] = function(frame, callback)
-        assert(frame.uk_type == "InteractiveRect", "Invalid variable `onMouseDown`: Must be called on `InteractiveRect`")
+        assert(frame.uk_type == "HitRect", "Invalid variable `onMouseDown`: Must be called on `HitRect`")
         frame:AddOnMouseDown(callback)
     end
 
     FrameProps["onMouseUp"] = function(frame, callback)
-        assert(frame.uk_type == "InteractiveRect", "Invalid variable `onMouseUp`: Must be called on `InteractiveRect`")
+        assert(frame.uk_type == "HitRect", "Invalid variable `onMouseUp`: Must be called on `HitRect`")
         frame:AddOnMouseUp(callback)
     end
 end
 
-
--- Pooling
-----------------------------------------------------------------------------------------------------
-
-do
+do -- Pooling
     local function IsPoolableView(frameType)
         return frameType == "List" or frameType == "LazyScrollView"
     end
 
-    FrameProps["poolOnElementUpdate"] = function(frame, updateFunc)
-        assert(IsPoolableView(frame.uk_type), "Invalid variable `poolOnElementUpdate`: Must be called on `List` or `LazyScrollView`")
-        assert(type(updateFunc) == "function", "Invalid variable `func`: Must be a function")
+    FrameProps["poolElementUpdate"] = function(frame, updateFunc)
+        assert(IsPoolableView(frame.uk_type), "Invalid variable `poolElementUpdate`: Must be called on `List` or `LazyScrollView`")
+        assert(type(updateFunc) == "function", "Invalid variable `updateFunc`: Must be a function")
         frame:SetOnElementUpdate(updateFunc)
     end
 
-    FrameProps["poolPrefab"] = function(frame, prefabFunc)
-        assert(IsPoolableView(frame.uk_type), "Invalid variable `poolPrefab`: Must be called on `List` or `LazyScrollView`")
-        assert(type(prefabFunc) == "function" or type(prefabFunc) == "table", "Invalid variable `prefabFunc`: Must be a function or a table")
-        frame:SetPrefab(prefabFunc)
+    FrameProps["poolTemplate"] = function(frame, templateFunc)
+        assert(IsPoolableView(frame.uk_type), "Invalid variable `poolTemplate`: Must be called on `List` or `LazyScrollView`")
+        assert(type(templateFunc) == "function" or type(templateFunc) == "table", "Invalid variable `templateFunc`: Must be a function or a table")
+        frame:SetTemplate(templateFunc)
     end
 
     FrameProps["lazyScrollViewElementHeight"] = function(frame, elementHeight)

@@ -1,21 +1,13 @@
-local env               = select(2, ...)
-local Utils_InlineIcon  = env.WPM:New("wpm_modules\\utils\\inline-icon")
+local env = select(2, ...)
+local Utils_InlineIcon = env.WPM:New("wpm_modules\\utils\\inline-icon")
 
-local type              = type
-local assert            = assert
-local string_gsub       = string.gsub
-local string_format     = string.format
 local CreateAtlasMarkup = CreateAtlasMarkup
-
-
--- API
-----------------------------------------------------------------------------------------------------
+local type = type
+local assert = assert
+local gsub = string.gsub
+local format = string.format
 
 function Utils_InlineIcon.New(texturePath, height, width, offsetX, offsetY, color)
-    assert(texturePath, "`InlineIcon`: expected string `path`, got " .. type(texturePath))
-    assert(height, "`InlineIcon`: expected number `height`, got " .. type(height))
-    assert(width, "`InlineIcon`: expected number `width`, got " .. type(width))
-
     offsetX = offsetX or 0
     offsetY = offsetY or 0
     local r, g, b, a
@@ -43,19 +35,19 @@ function Utils_InlineIcon.New(texturePath, height, width, offsetX, offsetY, colo
 
         -- |Ttexture:dispWidth:dispHeight:offX:offY:texWidth:texHeight:texCoordLeft:texCoordRight:texCoordTop:texCoordBottom|r:g:b:a|t
         if r then
-            return string_format("|T%s:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d|t", file, width, height, offsetX, offsetY, tw, th, texLeft, texRight, texTop, texBottom, r, g, b, a)
+            return format("|T%s:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d|t", file, width, height, offsetX, offsetY, tw, th, texLeft, texRight, texTop, texBottom, r, g, b, a)
         end
-        return string_format("|T%s:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d|t", file, width, height, offsetX, offsetY, tw, th, texLeft, texRight, texTop, texBottom)
+        return format("|T%s:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d|t", file, width, height, offsetX, offsetY, tw, th, texLeft, texRight, texTop, texBottom)
     end
 
     if r then
-        return string_format("|T%s:%d:%d:%d:%d:%g:%g:%g:%g|t", texturePath, width, height, offsetX, offsetY, r, g, b, a)
+        return format("|T%s:%d:%d:%d:%d:%g:%g:%g:%g|t", texturePath, width, height, offsetX, offsetY, r, g, b, a)
     end
     return "|T" .. texturePath .. ":" .. height .. ":" .. width .. ":" .. offsetX .. ":" .. offsetY .. "|t"
 end
 
 function Utils_InlineIcon.ApplyOffsetToIcon(iconString, newOffsetX, newOffsetY)
-    return string_gsub(iconString, ":(%d+):(%d+)|a", ":" .. newOffsetX .. ":" .. newOffsetY .. "|a")
+    return gsub(iconString, ":(%d+):(%d+)|a", ":" .. newOffsetX .. ":" .. newOffsetY .. "|a")
 end
 
 function Utils_InlineIcon.ApplyColorToIcon(iconString, r, g, b, a)
@@ -65,5 +57,5 @@ function Utils_InlineIcon.ApplyColorToIcon(iconString, r, g, b, a)
     if hasColor then
         iconString = iconString:gsub(":%-?[%d%.]+:%-?[%d%.]+:%-?[%d%.]+:%-?[%d%.]+|t$", "|t", 1)
     end
-    return iconString:gsub("|t$", string_format(":%g:%g:%g:%g|t", r, g, b, a))
+    return iconString:gsub("|t$", format(":%g:%g:%g:%g|t", r, g, b, a))
 end

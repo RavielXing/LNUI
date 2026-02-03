@@ -1,9 +1,5 @@
-local env        = select(2, ...)
+local env = select(2, ...)
 local UIKit_Enum = env.WPM:New("wpm_modules\\ui-kit\\enum")
-
-
--- Prop
-----------------------------------------------------------------------------------------------------
 
 UIKit_Enum.FrameStrata = {
     Tooltip          = "TOOLTIP",
@@ -17,7 +13,7 @@ UIKit_Enum.FrameStrata = {
     World            = "WORLD"
 }
 
-UIKit_Enum.Point       = {
+UIKit_Enum.Point = {
     Top         = "TOP",
     TopLeft     = "TOPLEFT",
     TopRight    = "TOPRIGHT",
@@ -29,7 +25,7 @@ UIKit_Enum.Point       = {
     BottomRight = "BOTTOMRIGHT"
 }
 
-UIKit_Enum.BlendMode   = {
+UIKit_Enum.BlendMode = {
     Disable  = "DISABLE",
     Blend    = "BLEND",
     AlphaKey = "ALPHAKEY",
@@ -37,7 +33,7 @@ UIKit_Enum.BlendMode   = {
     Mod      = "MOD"
 }
 
-UIKit_Enum.Direction   = {
+UIKit_Enum.Direction = {
     Both       = "BOTH",
     Vertical   = "VERTICAL",
     Horizontal = "HORIZONTAL",
@@ -46,14 +42,15 @@ UIKit_Enum.Direction   = {
     Trailing   = "TRAILING"
 }
 
+UIKit_Enum.ScrollEdgeDirection = {
+    Leading  = "LEADING",
+    Trailing = "TRAILING"
+}
+
 UIKit_Enum.Orientation = {
     Horizontal = "HORIZONTAL",
     Vertical   = "VERTICAL"
 }
-
-
--- Flag
-----------------------------------------------------------------------------------------------------
 
 UIKit_Enum.UpdateMode = {
     None                      = "NONE",

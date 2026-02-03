@@ -1,278 +1,232 @@
-local env                    = select(2, ...)
-
-local Mixin                  = Mixin
-
+local env = select(2, ...)
 local UIKit_Primitives_Frame = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\frame")
 local UIKit_Primitives_Input = env.WPM:New("wpm_modules\\ui-kit\\primitives\\input")
 
+local Mixin = Mixin
+local CreateFrame = CreateFrame
+local getmetatable = getmetatable
+local select = select
+local assert = assert
+local hooksecurefunc = hooksecurefunc
 
--- Shared
-----------------------------------------------------------------------------------------------------
 
 local dummy = CreateFrame("EditBox"); dummy:Hide()
 local Method_SetFont = getmetatable(dummy).__index.SetFont
 
-
--- Input
-----------------------------------------------------------------------------------------------------
-
 local InputMixin = {}
-do
-    -- Init
-    ----------------------------------------------------------------------------------------------------
 
-    function InputMixin:Init()
-        self.__isMultiLine = false
-        self.__textPlaceholder = nil
-        self.__caretWidth = nil
-        self.__caretOffsetX = nil
-    end
+local function UpdatePlaceholder(inputFrame)
+    local placeholder = inputFrame.__Placeholder
+    placeholder:SetFont(inputFrame:GetFont())
+    placeholder:SetJustifyH(inputFrame:GetJustifyH())
+    placeholder:SetJustifyV(inputFrame:GetJustifyV())
+    placeholder:SetShadowOffset(inputFrame:GetShadowOffset())
+    placeholder:SetShadowColor(inputFrame:GetShadowColor())
+end
 
+local function HideDefaultCaret(caret)
+    caret:Hide()
+end
 
-    -- Accessor
-    ----------------------------------------------------------------------------------------------------
+function InputMixin:OnLoad()
+    self.__isMultiLine = false
+    self.__textPlaceholder = nil
+    self.__caretWidth = nil
+    self.__caretOffsetX = nil
+end
 
-    function InputMixin:GetTextObject()
-        return self.__Text
-    end
+function InputMixin:GetTextObject()
+    return self.__Text
+end
 
-    function InputMixin:GetPlaceholderObject()
-        return self.__Placeholder
-    end
+function InputMixin:GetPlaceholderObject()
+    return self.__Placeholder
+end
 
-    function InputMixin:GetCaret()
-        return self.__Caret
-    end
+function InputMixin:GetCaret()
+    return self.__Caret
+end
 
-    function InputMixin:GetCaretAnchor()
-        return self.__CaretAnchor
-    end
+function InputMixin:GetCaretAnchor()
+    return self.__CaretAnchor
+end
 
+function InputMixin:FitContent()
+    local _, fitY = self:GetFitContent()
+    if not fitY then return end
 
-    -- Layout
-    ----------------------------------------------------------------------------------------------------
-
-    function InputMixin:FitContent()
-        local _, fitY = self:GetFitContent()
-
-        if not fitY then return end
-        if not self.__isMultiLine then
-            local textHeight = select(2, self.__Text:GetFont())
-            self:SetHeight(textHeight)
-        end
-    end
-
-
-    -- Caret
-    ----------------------------------------------------------------------------------------------------
-
-    function InputMixin:SetCaretWidth(width)
-        if not width then return end
-        self.__caretWidth = width
-    end
-
-    function InputMixin:SetCaretOffsetX(offset)
-        if not offset then return end
-        self.__caretOffsetX = offset
-    end
-
-
-    -- Font
-    ----------------------------------------------------------------------------------------------------
-
-    function InputMixin:SetFont(path)
-        if not path then return end
-
-        local _, size, flags = self:GetFont()
-        Method_SetFont(self, path, size, flags)
-    end
-
-    function InputMixin:SetFontSize(size)
-        if not size then return end
-
-        local path, _, flags = self:GetFont()
-        Method_SetFont(self, path, size, flags)
-    end
-
-    function InputMixin:SetFontFlags(flags)
-        if not flags then return end
-
-        local path, size = self:GetFont()
-        Method_SetFont(self, path, size, flags)
-    end
-
-
-    -- Placeholder
-    ----------------------------------------------------------------------------------------------------
-
-    local function UpdatePlaceholder(self)
-        self.__Placeholder:SetFont(self:GetFont())
-        self.__Placeholder:SetJustifyH(self:GetJustifyH())
-        self.__Placeholder:SetJustifyV(self:GetJustifyV())
-        self.__Placeholder:SetShadowOffset(self:GetShadowOffset())
-        self.__Placeholder:SetShadowColor(self:GetShadowColor())
-    end
-
-    function InputMixin:ShowPlaceholder()
-        UpdatePlaceholder(self)
-        self.__Placeholder:Show()
-    end
-
-    function InputMixin:HidePlaceholder()
-        self.__Placeholder:Hide()
-    end
-
-    function InputMixin:SetPlaceholder(text)
-        assert(text, "Invalid variable `text`")
-        self.__Placeholder:SetText(text)
-        self.__textPlaceholder = text
-    end
-
-    function InputMixin:SetPlaceholderFont(path)
-        if not path then return end
-
-        local _, size, flags = self.__Placeholder:GetFont()
-        self.__Placeholder:SetFont(path, size, flags)
-    end
-
-    function InputMixin:SetPlaceholderFontSize(size)
-        if not size then return end
-
-        local path, _, flags = self.__Placeholder:GetFont()
-        self.__Placeholder:SetFont(path, size, flags)
-    end
-
-    function InputMixin:SetPlaceholderFontFlags(flags)
-        if not flags then return end
-
-        local path, size = self.__Placeholder:GetFont()
-        self.__Placeholder:SetFont(path, size, flags)
+    if not self.__isMultiLine then
+        local textHeight = select(2, self.__Text:GetFont())
+        self:SetHeight(textHeight)
     end
 end
 
-local function InitCustomCaret(self)
-    self.__caretWidth = 2.5
-
-    -- Hide default caret
-    self.__Caret:HookScript("OnShow", function()
-        self.__Caret:Hide()
-    end)
-
-    local caretAnchor = UIKit_Primitives_Frame.New("Frame", "$parent.CaretAnchor", self)
-    caretAnchor:SetSize(self.__caretWidth, 12)
-    caretAnchor:Hide()
-
-    return caretAnchor
+function InputMixin:SetCaretWidth(width)
+    if not width then return end
+    self.__caretWidth = width
 end
 
-local function UpdateCaretPosition(self, x, y, w, h)
-    local caretAnchor = self.__CaretAnchor
+function InputMixin:SetCaretOffsetX(offset)
+    if not offset then return end
+    self.__caretOffsetX = offset
+end
+
+function InputMixin:SetFont(path)
+    if not path then return end
+    local _, size, flags = self:GetFont()
+    Method_SetFont(self, path, size, flags)
+end
+
+function InputMixin:SetFontSize(size)
+    if not size then return end
+    local path, _, flags = self:GetFont()
+    Method_SetFont(self, path, size, flags)
+end
+
+function InputMixin:SetFontFlags(flags)
+    if not flags then return end
+    local path, size = self:GetFont()
+    Method_SetFont(self, path, size, flags)
+end
+
+function InputMixin:ShowPlaceholder()
+    UpdatePlaceholder(self)
+    self.__Placeholder:Show()
+end
+
+function InputMixin:HidePlaceholder()
+    self.__Placeholder:Hide()
+end
+
+function InputMixin:SetPlaceholder(text)
+    assert(text, "Invalid variable `text`")
+    self.__Placeholder:SetText(text)
+    self.__textPlaceholder = text
+end
+
+function InputMixin:SetPlaceholderFont(path)
+    if not path then return end
+    local _, size, flags = self.__Placeholder:GetFont()
+    self.__Placeholder:SetFont(path, size, flags)
+end
+
+function InputMixin:SetPlaceholderFontSize(size)
+    if not size then return end
+    local path, _, flags = self.__Placeholder:GetFont()
+    self.__Placeholder:SetFont(path, size, flags)
+end
+
+function InputMixin:SetPlaceholderFontFlags(flags)
+    if not flags then return end
+    local path, size = self.__Placeholder:GetFont()
+    self.__Placeholder:SetFont(path, size, flags)
+end
+
+local function OnCursorChanged(inputFrame, x, y, w, h)
+    local caretAnchor = inputFrame.__CaretAnchor
     if not caretAnchor then return end
 
+    local caretWidth = inputFrame.__caretWidth or 1
     local height = (h and h > 0) and h or 12
-    if caretAnchor:GetWidth() ~= self.__caretWidth or caretAnchor:GetHeight() ~= height then
-        caretAnchor:SetSize(self.__caretWidth or 1, height)
+
+    if caretAnchor:GetWidth() ~= caretWidth or caretAnchor:GetHeight() ~= height then
+        caretAnchor:SetSize(caretWidth, height)
     end
 
     caretAnchor:ClearAllPoints()
-    caretAnchor:SetPoint(self:IsMultiLine() and "TOPLEFT" or "LEFT", self, (x or 0) + (self.__caretOffsetX or 0), (y or 0))
+    caretAnchor:SetPoint(
+        inputFrame:IsMultiLine() and "TOPLEFT" or "LEFT",
+        inputFrame,
+        (x or 0) + (inputFrame.__caretOffsetX or 0),
+        y or 0
+    )
 
-    if self:HasFocus() then
+    if inputFrame:HasFocus() then
         caretAnchor:Show()
     end
 end
 
-local function OnTextChanged(self, userInput)
-    if self.__textPlaceholder then
-        if not self:HasText() then
-            self:ShowPlaceholder()
+local function OnTextChanged(inputFrame, userInput)
+    if inputFrame.__textPlaceholder then
+        if inputFrame:HasText() then
+            inputFrame:HidePlaceholder()
         else
-            self:HidePlaceholder()
+            inputFrame:ShowPlaceholder()
         end
     end
 
-    self:FitContent()
-
-    self:TriggerEvent("OnSizeChanged")
-    self:TriggerEvent("OnTextChanged", self:GetText(), userInput)
+    inputFrame:FitContent()
+    inputFrame:TriggerEvent("OnSizeChanged")
+    inputFrame:TriggerEvent("OnTextChanged", inputFrame:GetText(), userInput)
 end
 
-local function OnFocusGained(self)
-    self.__CaretAnchor:Show()
-    self:TriggerEvent("OnFocusGained")
+local function OnFocusGained(inputFrame)
+    inputFrame.__CaretAnchor:Show()
+    inputFrame:TriggerEvent("OnFocusGained")
 end
 
-local function OnFocusLost(self)
-    self.__CaretAnchor:Hide()
-    self:TriggerEvent("OnFocusLost")
+local function OnFocusLost(inputFrame)
+    inputFrame.__CaretAnchor:Hide()
+    inputFrame:TriggerEvent("OnFocusLost")
 end
 
-local function OnEscapePressed(self)
-    self:TriggerEvent("OnEscapePressed")
-    self:ClearFocus()
+local function OnEscapePressed(inputFrame)
+    inputFrame:TriggerEvent("OnEscapePressed")
+    inputFrame:ClearFocus()
 end
 
-local function OnSetMultiLine(self, multiLine)
-    self.__isMultiLine = multiLine
+local function OnSetMultiLine(inputFrame, multiLine)
+    inputFrame.__isMultiLine = multiLine
 end
 
-local function OnShow(self)
-    if self.isVisible == false then
-        self.isVisible = true
-        self:GetParent():SetCursorPosition(0)
+local function OnTextRegionShow(textRegion)
+    if textRegion.uk_isVisible == false then
+        textRegion.uk_isVisible = true
+        textRegion:GetParent():SetCursorPosition(0)
     end
 end
 
-local function OnHide(self)
-    self.isVisible = false
+local function OnTextRegionHide(textRegion)
+    textRegion.uk_isVisible = false
 end
-
 
 function UIKit_Primitives_Input.New(name, parent)
     name = name or "undefined"
 
-
     local frame = UIKit_Primitives_Frame.New("EditBox", name, parent)
     Mixin(frame, InputMixin)
-    frame:Init()
+    frame:OnLoad()
     frame:SetFontObject("GameFontNormal")
     frame:SetAutoFocus(false)
-
-
-    -- Placeholder
-    ----------------------------------------------------------------------------------------------------
 
     local placeholder = frame:CreateFontString(name .. ".Placeholder", "OVERLAY", "GameFontNormal")
     placeholder:SetAllPoints(frame)
     placeholder:Hide()
 
-
-    -- References
-    ----------------------------------------------------------------------------------------------------
-
-    frame.__Text        = select(1, frame:GetRegions())
+    frame.__Text = select(1, frame:GetRegions())
     frame.__Placeholder = placeholder
-    frame.__Caret       = select(2, frame:GetRegions())
-    frame.__CaretAnchor = InitCustomCaret(frame)
+    frame.__Caret = select(2, frame:GetRegions())
+
+    frame.__caretWidth = 2.5
+    frame.__Caret:HookScript("OnShow", HideDefaultCaret)
+
+    local caretAnchor = UIKit_Primitives_Frame.New("Frame", "$parent.CaretAnchor", frame)
+    caretAnchor:SetSize(frame.__caretWidth, 12)
+    caretAnchor:Hide()
+    frame.__CaretAnchor = caretAnchor
 
     frame:AddAlias("INPUT_TEXT", frame.__Text)
-    frame:AddAlias("INPUT_PLACEHOLDER", frame.__Placeholder)
-    frame:AddAlias("INPUT_CARET", frame.__CaretAnchor)
-
-
-    -- Events
-    ----------------------------------------------------------------------------------------------------
+    frame:AddAlias("INPUT_PLACEHOLDER", placeholder)
+    frame:AddAlias("INPUT_CARET", caretAnchor)
 
     frame:HookScript("OnTextChanged", OnTextChanged)
-    frame:HookScript("OnCursorChanged", UpdateCaretPosition)
+    frame:HookScript("OnCursorChanged", OnCursorChanged)
     frame:HookScript("OnEditFocusGained", OnFocusGained)
     frame:HookScript("OnEditFocusLost", OnFocusLost)
     frame:HookScript("OnEscapePressed", OnEscapePressed)
-    frame.__Text:HookScript("OnShow", OnShow)
-    frame.__Text:HookScript("OnHide", OnHide)
+    frame.__Text:HookScript("OnShow", OnTextRegionShow)
+    frame.__Text:HookScript("OnHide", OnTextRegionHide)
     hooksecurefunc(frame, "SetMultiLine", OnSetMultiLine)
-
-
 
     _G[name .. ".Placeholder"] = nil
     return frame

@@ -1,0 +1,25 @@
+## Interface: 120000, 120001
+## Title:|cff19CCF9[LNui][聊天]|r ChannelBar
+## Title-zhCN:|cff19CCF9[LNui][聊天]|r 简易聊天条
+## Title-zhTW:|cff19CCF9[LNui][聊天]|r 簡易聊天條
+## X-Vendor: LNui
+## IconTexture: Interface\ICONS\Achievement_halloween_smiley_01
+## Dependencies: !!!Libs
+## Category-zhCN: 聊天
+## Category-zhTW: 聊天
+## Notes: 聊天频道快捷条
+## Author: CHANGEEN
+## Version: 2.0.0
+## SavedVariables: ChannelBarDB
+## X-Category: Chat
+## X-Website: https://nga.178.com/read.php?tid=46087806
+## X-Feedback: https://nga.178.com/read.php?tid=46087806
+## X-Localizations: zhCN
+## X-Compatible-With: 120000
+## License: MIT
+## License-URL: https://opensource.org/licenses/MIT
+## X-Credits: 感谢DeepSeek AI助手帮助编写代码
+## X-Permissions: 允许修改和分发，请保留版权声明和许可证信息，转载整合请注明来源。
+
+ChannelBar.lua
+tab.lua

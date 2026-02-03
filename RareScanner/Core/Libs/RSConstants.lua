@@ -29,7 +29,7 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 205
+RSConstants.CURRENT_DB_VERSION = 206
 RSConstants.CURRENT_LOOT_DB_VERSION = 183
 
 ---============================================================================
@@ -944,6 +944,8 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[249712] = 242034;
 	--Voidstorm
 	[617692] = 256926;
+	--Twilight Highlands
+	[253605] = 253378;
 }
 
 -- Contains that spawn after completing an event

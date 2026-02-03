@@ -9,9 +9,10 @@
 ## Category-zhTW: 界面
 ## DefaultState: Disabled
 ## Author: Bettiold
-## Version: 1.25
+## Version: 1.29
 ## Notes: Your ultimate companion for collecting housing rewards
 ## SavedVariables: hb_settings, dbHB
+## AddonCompartmentFunc: HomeBound_OnAddonCompartmentClick
 
 Libs\LibStub.lua
 Libs\CallbackHandler-1.0.lua

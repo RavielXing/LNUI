@@ -6,6 +6,6 @@
 ## IconTexture: Interface\Icons\Achievement_BG_overcome500disadvantage
 ## Dependencies: !!!Libs
 ## Author: warbaby(爱不易)
-## Version: v20251220
+## Version: v20260130
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理

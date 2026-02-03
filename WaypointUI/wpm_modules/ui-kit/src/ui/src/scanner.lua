@@ -1,26 +1,18 @@
-local env                    = select(2, ...)
-local UIKit_Enum             = env.WPM:Import("wpm_modules\\ui-kit\\enum")
-local UIKit_Renderer         = env.WPM:Import("wpm_modules\\ui-kit\\renderer")
+local env = select(2, ...)
+local UIKit_Enum = env.WPM:Import("wpm_modules\\ui-kit\\enum")
+local UIKit_Renderer = env.WPM:Import("wpm_modules\\ui-kit\\renderer")
 local UIKit_Renderer_Cleaner = env.WPM:Import("wpm_modules\\ui-kit\\renderer\\cleaner")
-local UIKit_UI_Scanner       = env.WPM:New("wpm_modules\\ui-kit\\ui\\scanner")
+local UIKit_UI_Scanner = env.WPM:New("wpm_modules\\ui-kit\\ui\\scanner")
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
-
-local UpdateMode_None                     = UIKit_Enum.UpdateMode.None
-local UpdateMode_All                      = UIKit_Enum.UpdateMode.All
+local UpdateMode_None = UIKit_Enum.UpdateMode.None
+local UpdateMode_All = UIKit_Enum.UpdateMode.All
 local UpdateMode_ExcludeVisibilityChanged = UIKit_Enum.UpdateMode.ExcludeVisibilityChanged
 local UpdateMode_ChildrenVisibilityChanged = UIKit_Enum.UpdateMode.ChildrenVisibilityChanged
 
-local BLOCK_VISIBILITY_MODES = {
-    [UpdateMode_None] = true,
-    [UpdateMode_ExcludeVisibilityChanged] = true,
+local BLOCK_VISIBILITY_MODE_LOOKUP = {
+    [UpdateMode_None]                     = true,
+    [UpdateMode_ExcludeVisibilityChanged] = true
 }
- 
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function OnVisibilityChanged(frame)
     local parentFrame = frame.uk_parent
@@ -28,7 +20,7 @@ local function OnVisibilityChanged(frame)
     while parentFrame do
         local parentUpdateMode = parentFrame.uk_flag_updateMode
 
-        if not parentUpdateMode or BLOCK_VISIBILITY_MODES[parentUpdateMode] then
+        if not parentUpdateMode or BLOCK_VISIBILITY_MODE_LOOKUP[parentUpdateMode] then
             return
         end
 
@@ -69,10 +61,6 @@ local function SetupFrame(frame)
 
     frame.uk_ready = true
 end
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function UIKit_UI_Scanner.SetupFrame(frame)
     SetupFrame(frame)

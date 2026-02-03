@@ -1694,7 +1694,7 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 					removeFilter = true
 				end
 				if (not removeFilter and filters[RSConstants.EXPLORER_FILTER_ACHIEVEMENT_CRITERIA] and npcInfo.achievementID) then			
-					if (RSAchievementDB.IsNotCompletedAchievementCriteria(npcID, npcInfo.achievementID, npcInfo.criteria)) then
+					if (RSAchievementDB.IsNotCompletedAchievementCriteria(npcID, npcInfo.achievementID, npcInfo.questID, npcInfo.criteria)) then
 						removeFilter = true
 					end
 				end
@@ -1768,7 +1768,7 @@ function RSCollectionsDB.ApplyFilters(filters, callback)
 							end
 						end
 					else
-						if (RSAchievementDB.IsNotCompletedAchievementCriteria(containerID, containerInfo.achievementID, containerInfo.criteria, true)) then
+						if (RSAchievementDB.IsNotCompletedAchievementCriteria(containerID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) then
 							removeFilter = true
 						end
 					end

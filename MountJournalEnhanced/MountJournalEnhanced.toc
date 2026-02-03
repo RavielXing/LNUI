@@ -9,7 +9,7 @@
 ## Category-zhTW: 界面
 ## Notes: Extends the default Mount Journal
 ## Author: eXochron
-## Version: 2.53.0
+## Version: 2.53.1
 ## SavedVariablesPerCharacter: MJEPersonalSettings
 ## SavedVariables: MJEGlobalSettings, MJETrackingData
 ## X-Curse-Project-ID: 86372
@@ -67,7 +67,7 @@ UI\DisplayBackground.lua
 UI\DisplayCamera.lua
 UI\DisplayText.lua
 UI\DRIVEButton.lua
-UI\SkyridingButtons.lua
+UI\SkyridingButtons.lua [AllowLoadGameType mainline]
 UI\SyncTarget.lua
 UI\Resize.lua
 UI\DisplayStatistics.lua

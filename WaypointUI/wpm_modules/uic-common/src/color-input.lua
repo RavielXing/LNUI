@@ -1,101 +1,88 @@
-local env                                                                                                                                          = select(2, ...)
-local Path                                                                                                                                         = env.WPM:Import("wpm_modules\\path")
-local Sound                                                                                                                                        = env.WPM:Import("wpm_modules\\sound")
-local UIKit                                                                                                                                        = env.WPM:Import("wpm_modules\\ui-kit")
-local Frame, LayoutGrid, LayoutVertical, LayoutHorizontal, ScrollView, ScrollBar, Text, Input, LinearSlider, InteractiveRect, LazyScrollView, List = UIKit.UI.Frame, UIKit.UI.LayoutGrid, UIKit.UI.LayoutVertical, UIKit.UI.LayoutHorizontal, UIKit.UI.ScrollView, UIKit.UI.ScrollBar, UIKit.UI.Text, UIKit.UI.Input, UIKit.UI.LinearSlider, UIKit.UI.InteractiveRect, UIKit.UI.LazyScrollView, UIKit.UI.List
-local UIAnim                                                                                                                                       = env.WPM:Import("wpm_modules\\ui-anim")
-local UICSharedMixin                                                                                                                               = env.WPM:Import("wpm_modules\\uic-sharedmixin")
-local Utils_Texture                                                                                                                                = env.WPM:Import("wpm_modules\\utils\\texture")
+local env = select(2, ...)
+local Path = env.WPM:Import("wpm_modules\\path")
+local Sound = env.WPM:Import("wpm_modules\\sound")
+local UIKit = env.WPM:Import("wpm_modules\\ui-kit")
+local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollView, LazyScrollView, ScrollBar, ScrollViewEdge, Input, LinearSlider, HitRect, List = unpack(UIKit.UI.Frames)
+local UIAnim = env.WPM:Import("wpm_modules\\ui-anim")
+local UICSharedMixin = env.WPM:Import("wpm_modules\\uic-sharedmixin")
+local Utils_Texture = env.WPM:Import("wpm_modules\\utils\\texture")
+local UICCommonColorInput = env.WPM:New("wpm_modules\\uic-common\\color-input")
 
-local Mixin                                                                                                                                        = Mixin
-local CreateFromMixins                                                                                                                             = CreateFromMixins
+local Mixin = Mixin
+local CreateFromMixins = CreateFromMixins
 
-local UICCommonColorInput                                                                                                                            = env.WPM:New("wpm_modules\\uic-common\\color-input")
+Utils_Texture.Preload(Path.Root .. "\\wpm_modules\\uic-common\\resources\\color-input.png")
+local ATLAS = UIKit.Define.Texture_Atlas{ path = Path.Root .. "\\wpm_modules\\uic-common\\resources\\color-input.png", inset = 37, scale = 0.5 }
+local UIDef = {
+    UIColorInput              = ATLAS{ left = 0 / 384, right = 128 / 384, top = 0 / 128, bottom = 64 / 128 },
+    UIColorInput_Disabled     = ATLAS{ left = 256 / 384, right = 384 / 384, top = 0 / 128, bottom = 64 / 128 },
+    UIColorInputFill          = ATLAS{ left = 0 / 384, right = 128 / 384, top = 64 / 128, bottom = 128 / 128 },
+    UIColorInputFill_Pushed   = ATLAS{ left = 128 / 384, right = 256 / 384, top = 64 / 128, bottom = 128 / 128 },
+    UIColorInputFill_Disabled = ATLAS{ left = 256 / 384, right = 384 / 384, top = 64 / 128, bottom = 128 / 128 }
+}
 
+do --Color Input
+    local ColorInputMixin = CreateFromMixins(UICSharedMixin.ColorInputMixin)
 
--- Shared
-----------------------------------------------------------------------------------------------------
+    function ColorInputMixin:OnLoad()
+        self:InitColorInput()
 
-local PATH        = Path.Root .. "\\wpm_modules\\uic-common\\resources\\"
-local ATLAS       = UIKit.Define.Texture_Atlas{ path = PATH .. "color-input.png", inset = 37, scale = 0.5 }
-local TEXTURE_NIL = UIKit.Define.Texture_NineSlice{ path = nil, inset = 1, scale = 1 }
-
-Utils_Texture.PreloadAsset(PATH .. "color-input.png")
-
-
--- Base
-----------------------------------------------------------------------------------------------------
-
-local CONTENT_SIZE                = UIKit.Define.Percentage{ value = 100 }
-
-local BACKGROUND_FRAME            = ATLAS{ left = 0 / 384, right = 128 / 384, top = 0 / 128, bottom = 64 / 128 }
-local BACKGROUND_FRAME_DISABLED   = ATLAS{ left = 256 / 384, right = 384 / 384, top = 0 / 128, bottom = 64 / 128 }
-local BACKGROUND_FILL             = ATLAS{ left = 0 / 384, right = 128 / 384, top = 64 / 128, bottom = 128 / 128 }
-local BACKGROUND_FILL_PUSHED      = ATLAS{ left = 128 / 384, right = 256 / 384, top = 64 / 128, bottom = 128 / 128 }
-local BACKGROUND_FILL_DISABLED    = ATLAS{ left = 256 / 384, right = 384 / 384, top = 64 / 128, bottom = 128 / 128 }
-
-
-local ColorInputMixin = CreateFromMixins(UICSharedMixin.ColorInputMixin)
-
-function ColorInputMixin:OnLoad()
-    self:InitColorInput()
-
-    self:RegisterMouseEvents()
-    self:HookButtonStateChange(self.UpdateAnimation)
-    self:HookEnableChange(self.UpdateAnimation)
-    self:HookColorChange(self.OnColorChange)
-    self:HookMouseUp(self.OnClick)
-    self:HookMouseUp(self.PlayInteractSound)
-    self:UpdateAnimation()
-end
-
-function ColorInputMixin:OnColorChange(color)
-    self.FillTexture:SetColor(color)
-end
-
-function ColorInputMixin:UpdateAnimation()
-    local buttonState = self:GetButtonState()
-    local enabled = self:IsEnabled()
-
-    self:background(enabled and BACKGROUND_FRAME or BACKGROUND_FRAME_DISABLED)
-    if not enabled then
-        self.Fill:background(BACKGROUND_FILL_DISABLED)
-        return
+        self:RegisterMouseEvents()
+        self:HookButtonStateChange(self.UpdateAnimation)
+        self:HookEnableChange(self.UpdateAnimation)
+        self:HookColorChange(self.OnColorChange)
+        self:HookMouseUp(self.OnClick)
+        self:HookMouseUp(self.PlayInteractSound)
+        self:UpdateAnimation()
     end
 
-    if buttonState == "NORMAL" or buttonState == "HIGHLIGHTED" then
-        self.Fill:background(BACKGROUND_FILL)
-    elseif buttonState == "PUSHED" then
-        self.Fill:background(BACKGROUND_FILL_PUSHED)
+    function ColorInputMixin:OnColorChange(color)
+        self.FillTexture:SetColor(color)
     end
-end
 
-function ColorInputMixin:PlayInteractSound()
-    Sound.PlaySound("UI", SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-end
+    function ColorInputMixin:UpdateAnimation()
+        local buttonState = self:GetButtonState()
+        local enabled = self:IsEnabled()
 
+        self:background(enabled and UIDef.UIColorInput or UIDef.UIColorInput_Disabled)
+        if not enabled then
+            self.Fill:background(UIDef.UIColorInputFill_Disabled)
+            return
+        end
 
-UICCommonColorInput.New = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Frame(name .. ".Fill", {
-                unpack(children)
+        if buttonState == "NORMAL" or buttonState == "HIGHLIGHTED" then
+            self.Fill:background(UIDef.UIColorInputFill)
+        elseif buttonState == "PUSHED" then
+            self.Fill:background(UIDef.UIColorInputFill_Pushed)
+        end
+    end
+
+    function ColorInputMixin:PlayInteractSound()
+        Sound.PlaySound("UI", SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+    end
+
+    UICCommonColorInput.New = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            Frame(name, {
+                Frame(name .. ".Fill", {
+                    unpack(children)
+                })
+                    :id("Fill", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :size(UIKit.UI.P_FILL, UIKit.UI.P_FILL)
+                    :background(UIKit.UI.TEXTURE_NIL)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
-                :id("Fill", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(CONTENT_SIZE, CONTENT_SIZE)
-                :background(TEXTURE_NIL)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-        })
-        :background(BACKGROUND_FRAME)
-        :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            :background(UIDef.UIColorInput)
+            :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
 
-    frame.Texture = frame:GetTextureFrame()
-    frame.Fill = UIKit.GetElementById("Fill", id)
-    frame.FillTexture = frame.Fill:GetTextureFrame()
+        frame.Texture = frame:GetTextureFrame()
+        frame.Fill = UIKit.GetElementById("Fill", id)
+        frame.FillTexture = frame.Fill:GetTextureFrame()
 
-    Mixin(frame, ColorInputMixin)
-    frame:OnLoad(true)
+        Mixin(frame, ColorInputMixin)
+        frame:OnLoad(true)
 
-    return frame
-end)
+        return frame
+    end)
+end

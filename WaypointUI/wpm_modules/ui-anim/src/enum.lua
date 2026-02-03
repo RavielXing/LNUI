@@ -1,6 +1,5 @@
-local env         = select(2, ...)
+local env = select(2, ...)
 local UIAnim_Enum = env.WPM:New("wpm_modules\\ui-anim\\enum")
-
 
 UIAnim_Enum.Easing = {
     Linear       = "Linear",
@@ -36,16 +35,16 @@ UIAnim_Enum.Easing = {
 }
 
 UIAnim_Enum.Looping = {
-    Reset = "reset",
-    Yoyo  = "yoyo"
+    Reset = 1,
+    Yoyo  = 2
 }
 
 UIAnim_Enum.Property = {
-    Alpha    = "alpha",
-    Width    = "width",
-    Height   = "height",
-    PosX     = "x",
-    PosY     = "y",
-    Scale    = "scale",
-    Rotation = "rotation"
+    Alpha    = 1,
+    Width    = 2,
+    Height   = 3,
+    PosX     = 4,
+    PosY     = 5,
+    Scale    = 6,
+    Rotation = 7
 }

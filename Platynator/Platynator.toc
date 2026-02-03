@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 283
+## Version: 298
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -50,6 +50,7 @@ Display/CastTargetText.lua
 Display/CastInterrupterText.lua
 Display/LevelText.lua
 Display/UnitTargetText.lua
+Display/QuestText.lua
 Display/AutomaticHighlight.lua
 Display/TargetHighlight.lua
 Display/SoftTargetHighlight.lua

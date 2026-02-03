@@ -70,7 +70,7 @@ local positionList = {["C"] = L["Center"], ["RT"] = L["Right Top"], ["RC"] = L["
 
 local unitOrder = {}
 for order, unit in pairs(ShadowUF.unitList) do unitOrder[unit] = order end
-local fullReload = {["bars"] = true, ["auras"] = true, ["backdrop"] = true, ["font"] = true, ["classColors"] = true, ["powerColors"] = true, ["healthColors"] = true, ["xpColors"] = true, ["omnicc"] = true}
+local fullReload = {["bars"] = true, ["auras"] = true, ["backdrop"] = true, ["font"] = true, ["classColors"] = true, ["powerColors"] = true, ["healthColors"] = true, ["xpColors"] = true, ["omnicc"] = true, ["blizzardcc"] = true, ["castColors"] = true}
 local quickIDMap = {}
 
 -- Helper functions
@@ -732,14 +732,6 @@ local function loadGeneralOptions()
 								name = "",
 								width = "full",
 							},
-							omnicc = {
-								order = 2.5,
-								type = "toggle",
-								name = L["Disable OmniCC Cooldown Count"],
-								desc = L["Disables showing Cooldown Count timers in all Shadowed Unit Frame auras."],
-								arg = "omnicc",
-								width = "double",
-							},
 							blizzardcc = {
 								order = 2.5,
 								type = "toggle",
@@ -905,9 +897,9 @@ local function loadGeneralOptions()
 								arg = "font.color",
 								hidden = hideAdvancedOption,
 							},
-							sep = {order = 1.25, type = "description", name = "", hidden = hideAdvancedOption},
+							sep = {order = 2, type = "description", name = "", hidden = hideAdvancedOption},
 							font = {
-								order = 1.5,
+								order = 3,
 								type = "select",
 								name = L["Font"],
 								dialogControl = "LSM30_Font",
@@ -915,18 +907,61 @@ local function loadGeneralOptions()
 								arg = "font.name",
 							},
 							size = {
-								order = 2,
+								order = 4,
 								type = "range",
 								name = L["Size"],
 								min = 1, max = 50, step = 1, softMin = 1, softMax = 20,
 								arg = "font.size",
 							},
 							outline = {
-								order = 3,
+								order = 5,
 								type = "select",
 								name = L["Outline"],
 								values = {["OUTLINE"] = L["Thin outline"], ["THICKOUTLINE"] = L["Thick outline"], ["MONOCHROMEOUTLINE"] = L["Monochrome Outline"], [""] = L["None"]},
 								arg = "font.extra",
+								hidden = hideAdvancedOption,
+							},
+						},
+					},
+					cooldown = {
+						order = 3.5,
+						type = "group",
+						inline = true,
+						name = L["Aura font"],
+						args = {
+							color = {
+								order = 1,
+								type = "color",
+								name = L["Default color"],
+								desc = L["Default font color, any color tags inside individual tag texts will override this."],
+								hasAlpha = true,
+								set = setColor,
+								get = getColor,
+								arg = "font.cooldownColor",
+								hidden = hideAdvancedOption,
+							},
+							sep = {order = 2, type = "description", name = "", hidden = hideAdvancedOption},
+							font = {
+								order = 3,
+								type = "select",
+								name = L["Font"],
+								dialogControl = "LSM30_Font",
+								values = getMediaData,
+								arg = "font.cooldownName",
+							},
+							size = {
+								order = 4,
+								type = "range",
+								name = L["Size"],
+								min = 1, max = 50, step = 1, softMin = 1, softMax = 20,
+								arg = "font.cooldownSize",
+							},
+							outline = {
+								order = 5,
+								type = "select",
+								name = L["Outline"],
+								values = {["OUTLINE"] = L["Thin outline"], ["THICKOUTLINE"] = L["Thick outline"], ["MONOCHROMEOUTLINE"] = L["Monochrome Outline"], [""] = L["None"]},
+								arg = "font.cooldownOutline",
 								hidden = hideAdvancedOption,
 							},
 						},

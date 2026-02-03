@@ -1,23 +1,14 @@
-local env          = select(2, ...)
+local env = select(2, ...)
+local Utils_Sort = env.WPM:New("wpm_modules\\utils\\sort")
 
-local pairs        = pairs
-local tostring     = tostring
-local tonumber     = tonumber
-local table_sort   = table.sort
-local string_lower = string.lower
-local string_find  = string.find
-
-local Utils_Sort   = env.WPM:New("wpm_modules\\utils\\sort")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local pairs = pairs
+local tostring = tostring
+local tonumber = tonumber
+local sort = table.sort
+local lower = string.lower
+local find = string.find
 
 local decoratedPool = {}
-
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function ResolveNestedPath(source, pathKeys, pathLength)
     if pathLength == 0 then return source end
@@ -31,17 +22,19 @@ local function ResolveNestedPath(source, pathKeys, pathLength)
 end
 
 local function ContainsString(haystack, needle)
+    if haystack == nil or needle == nil then return false end
     if Utils_Sort.FindString then
         return Utils_Sort.FindString(haystack, needle)
     end
-    return string_find(haystack, needle, 1, true) ~= nil
+    return find(haystack, needle, 1, true) ~= nil
 end
 
 local function CompareNumberDescending(valueA, valueB)
     if valueA == nil and valueB == nil then return false end
     if valueA == nil then return false end
     if valueB == nil then return true end
-    local numA, numB = tonumber(valueA) or valueA, tonumber(valueB) or valueB
+    local numA = tonumber(valueA) or valueA
+    local numB = tonumber(valueB) or valueB
     return numA < numB
 end
 
@@ -49,20 +42,21 @@ local function CompareNumberAscending(valueA, valueB)
     if valueA == nil and valueB == nil then return false end
     if valueA == nil then return false end
     if valueB == nil then return true end
-    local numA, numB = tonumber(valueA) or valueA, tonumber(valueB) or valueB
+    local numA = tonumber(valueA) or valueA
+    local numB = tonumber(valueB) or valueB
     return numA > numB
 end
 
 local function CompareAlphaDescending(valueA, valueB)
     valueA = (valueA == nil) and "" or tostring(valueA)
     valueB = (valueB == nil) and "" or tostring(valueB)
-    return string_lower(valueA) > string_lower(valueB)
+    return lower(valueA) > lower(valueB)
 end
 
 local function CompareAlphaAscending(valueA, valueB)
     valueA = (valueA == nil) and "" or tostring(valueA)
     valueB = (valueB == nil) and "" or tostring(valueB)
-    return string_lower(valueA) < string_lower(valueB)
+    return lower(valueA) < lower(valueB)
 end
 
 local function DecorateSortAndUnwrap(list, pathKeys, comparator)
@@ -90,7 +84,7 @@ local function DecorateSortAndUnwrap(list, pathKeys, comparator)
         decorated[i] = nil
     end
 
-    table_sort(decorated, function(a, b)
+    sort(decorated, function(a, b)
         return comparator(a.key, b.key)
     end)
 
@@ -100,10 +94,6 @@ local function DecorateSortAndUnwrap(list, pathKeys, comparator)
 
     return list
 end
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function Utils_Sort.FindKeyPositionInTable(tbl, targetKey)
     if tbl == nil then return nil end
@@ -154,19 +144,19 @@ function Utils_Sort.SortListByAlphabeticalOrder(list, pathKeys, descending)
 end
 
 function Utils_Sort.FilterListByVariable(list, pathKeys, filterValue, roughMatch, caseSensitive, customCheck)
-    if not list then return {} end
+    if not list or #list == 0 then return {} end
 
     local results = {}
     local resultCount = 0
-    local isCaseSensitive = (caseSensitive == nil) and true or caseSensitive
+    local isCaseSensitive = (caseSensitive ~= false)
     local isRoughMatch = not not roughMatch
     local pathLength = (pathKeys and #pathKeys) or 0
 
     local needle = filterValue
-    if not isCaseSensitive and filterValue ~= nil then
-        needle = string_lower(tostring(filterValue))
+    if not isCaseSensitive and needle ~= nil then
+        needle = lower(tostring(needle))
     end
-    local needleString = tostring(needle)
+    local needleString = (needle ~= nil) and tostring(needle) or nil
 
     for i = 1, #list do
         local entry = list[i]
@@ -181,7 +171,7 @@ function Utils_Sort.FilterListByVariable(list, pathKeys, filterValue, roughMatch
             if resolved ~= nil then
                 if isRoughMatch then
                     local haystack = tostring(resolved)
-                    if not isCaseSensitive then haystack = string_lower(haystack) end
+                    if not isCaseSensitive then haystack = lower(haystack) end
                     if ContainsString(haystack, needleString) then
                         resultCount = resultCount + 1
                         results[resultCount] = entry
@@ -192,7 +182,7 @@ function Utils_Sort.FilterListByVariable(list, pathKeys, filterValue, roughMatch
                         results[resultCount] = entry
                     end
                 else
-                    if string_lower(tostring(resolved)) == needleString then
+                    if lower(tostring(resolved)) == needleString then
                         resultCount = resultCount + 1
                         results[resultCount] = entry
                     end

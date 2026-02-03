@@ -2,10 +2,11 @@
     WaypointUI API Documentation
 
     `WaypointUIAPI.Navigation`
-        `ClearUserNavigation()`                    -- Clear current /way marker
-        `GetUserNavigation()`                      -- Returns the current /way SessionInfo if available
-        `NewUserNavigation(name, mapID, x, y)`     -- Sets a new /way marker
-        `IsUserNavigation()`                       -- Returns true if a /way marker is set
+        `ClearDestination()`                            -- Clears any active navigation (user waypoint or supertracked content)
+        `ClearUserNavigation()`                         -- Clears the current user-placed waypoint marker
+        `GetUserNavigation()`                           -- Returns the current waypoint session info (name, mapID, x, y, flags) or nil
+        `NewUserNavigation(name, mapID, x, y, flags)`   -- Creates and tracks a new user waypoint at the specified coordinates
+        `IsUserNavigation()`                            -- Returns true if a user waypoint is currently being tracked
 
     `WaypointUIAPI.OpenSettingUI()`
 ]]
@@ -18,7 +19,6 @@ do -- @\\MapPin
     WaypointUIAPI.Navigation = {
         ClearDestination    = MapPin.ClearDestination,
         ClearUserNavigation = MapPin.ClearUserNavigation,
-        SetUserNavigation   = MapPin.SetUserNavigation,
         GetUserNavigation   = MapPin.GetUserNavigation,
         NewUserNavigation   = MapPin.NewUserNavigation,
         IsUserNavigation    = MapPin.IsUserNavigation
@@ -26,7 +26,7 @@ do -- @\\MapPin
 end
 
 do -- @\\Setting
-    local Setting_Logic = env.WPM:Await("@\\Setting\\Logic")
-    WaypointUIAPI_OpenSettingUI = Setting_Logic.OpenSettingUI
-    WaypointUIAPI.OpenSettingUI = Setting_Logic.OpenSettingUI
+    local Setting = env.WPM:Await("@\\Setting")
+    WaypointUIAPI_OpenSettingUI = Setting.OpenSettingUI
+    WaypointUIAPI.OpenSettingUI = Setting.OpenSettingUI
 end

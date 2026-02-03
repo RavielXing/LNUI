@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 11506, 11507, 20504, 30404, 40402, 40401, 50500, 110105, 110107, 110100
 ## LoadOnDemand: 1
 ## Title: Lib: DualSpec-1.0
 ## Version: v1.27.0

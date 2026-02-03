@@ -1,21 +1,12 @@
-local env              = select(2, ...)
-local Utils_LazyTable  = env.WPM:Import("wpm_modules\\utils\\lazy-table")
-
-local LazyTable_Length = Utils_LazyTable.Length
-local LazyTable_Get    = Utils_LazyTable.Get
-
+local env = select(2, ...)
+local Utils_LazyTable = env.WPM:Import("wpm_modules\\utils\\lazy-table")
 local UIKit_FrameCache = env.WPM:New("wpm_modules\\ui-kit\\frame-cache")
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local LazyTable_Length = Utils_LazyTable.Length
+local LazyTable_Get = Utils_LazyTable.Get
 
 local cache = {}
 local cacheVersion = 0
-
-
--- Cache
-----------------------------------------------------------------------------------------------------
 
 function UIKit_FrameCache.Add(id, frame)
     cache[id] = frame
@@ -36,7 +27,6 @@ function UIKit_FrameCache.Get(id)
 end
 
 function UIKit_FrameCache.GetFramesInLazyTable(frame, name)
-    -- Check whether frame has children
     local numChildren = LazyTable_Length(frame, name)
     if not numChildren then return end
 
@@ -71,6 +61,5 @@ function UIKit_FrameCache.GetFramesInLazyTable(frame, name)
     frame.__frameCacheLength = numChildren
     frame.__frameCacheVersion = cacheVersion
 
-    -- Return cached children
     return result
 end

@@ -1,15 +1,11 @@
-local env               = select(2, ...)
-
-local CreateFrame       = CreateFrame
-local InCombatLockdown  = InCombatLockdown
-
-local CallbackRegistry  = env.WPM:Import("wpm_modules\\callback-registry")
-local LazyTimer         = env.WPM:Import("wpm_modules\\lazy-timer")
+local env = select(2, ...)
+local CallbackRegistry = env.WPM:Import("wpm_modules\\callback-registry")
+local LazyTimer = env.WPM:Import("wpm_modules\\lazy-timer")
 local WoWClient_Keybind = env.WPM:New("wpm_modules\\wow-client\\keybind")
 
+local CreateFrame = CreateFrame
+local InCombatLockdown = InCombatLockdown
 
--- Events
-----------------------------------------------------------------------------------------------------
 
 local function OnKeyDown(self, key)
     CallbackRegistry.Trigger("WoWClient.OnKeyDown", key)
@@ -22,7 +18,6 @@ local function OnKeyUp(self, key)
     CallbackRegistry.Trigger("WoWClient.OnKeyUp", key)
 end
 
-
 local KeybindEvents = CreateFrame("Frame")
 KeybindEvents:SetScript("OnKeyDown", OnKeyDown)
 KeybindEvents:SetScript("OnKeyUp", OnKeyUp)
@@ -32,7 +27,6 @@ if not InCombatLockdown() then
 else
     KeybindEvents.awaitingPropagateKeyboardInput = true
     KeybindEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
-
     KeybindEvents:SetScript("OnEvent", function(self, event)
         if not InCombatLockdown() then
             self.awaitingPropagateKeyboardInput = false
@@ -42,9 +36,6 @@ else
     end)
 end
 
-
--- API
-----------------------------------------------------------------------------------------------------
 
 local function DisableKeyPropagation()
     if InCombatLockdown() then return end
@@ -68,10 +59,10 @@ end
 
 local function HandleModifierKey(key, bindingKey)
     if not bindingKey then return false end
-    local requiresAlt   = bindingKey:find("ALT%-") ~= nil
-    local requiresCtrl  = bindingKey:find("CTRL%-") ~= nil
+    local requiresAlt = bindingKey:find("ALT%-") ~= nil
+    local requiresCtrl = bindingKey:find("CTRL%-") ~= nil
     local requiresShift = bindingKey:find("SHIFT%-") ~= nil
-    local requiresMeta  = bindingKey:find("META%-") ~= nil
+    local requiresMeta = bindingKey:find("META%-") ~= nil
 
     if requiresAlt and not IsAltKeyDown() then return false end
     if requiresCtrl and not IsControlKeyDown() then return false end

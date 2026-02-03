@@ -5,6 +5,5 @@
 	<Script file="src\processor.lua"/>
 	<Script file="src\cleaner.lua"/>
 	<Script file="src\scanner.lua"/>
-
 	<Script file="index.lua"/>
 </Ui>

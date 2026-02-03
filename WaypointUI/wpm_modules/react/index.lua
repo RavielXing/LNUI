@@ -1,35 +1,10 @@
---[[
-    local React = env.WPM:Import("wpm_modules\\react")
+local env = select(2, ...)
+local React = env.WPM:New("wpm_modules\\react")
 
-
-    -- React variables used a shared instance...
-
-    local var = React.New(1)
-    var:OnChange(function()
-        print("var changed to:", var:Get())
-    end)
-
-    var:Set(2)
-    -- var changed to: 2
-    var:Set(3)
-    -- var changed to: 3
-
-    local var1 = var
-    var1:Set(1)
-    -- var changed to: 1
-]]
-
-local env     = select(2, ...)
-
-local assert  = assert
-local type    = type
+local assert = assert
+local type = type
 local tinsert = table.insert
 
-local React   = env.WPM:New("wpm_modules\\react")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
 
 local db = {}
 
@@ -55,15 +30,12 @@ local function HandleGet(self)
 end
 
 
--- API
-----------------------------------------------------------------------------------------------------
-
-local idCounter = 0
+local nextId = 0
 
 function React.New(defaultValue)
     local var = {}
-    local id = idCounter
-    idCounter = idCounter + 1
+    local id = nextId
+    nextId = nextId + 1
 
     var.__id = id
     var.__isReact = true

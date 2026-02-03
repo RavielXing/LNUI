@@ -1,9 +1,7 @@
-local env                        = select(2, ...)
+local env = select(2, ...)
 local UIKit_Renderer_Positioning = env.WPM:New("wpm_modules\\ui-kit\\renderer\\positioning")
 
-
--- Position
-----------------------------------------------------------------------------------------------------
+local type = type
 
 function UIKit_Renderer_Positioning.SetPoint(frame, point, relativePoint)
     local _, relativeTo, _, offsetX, offsetY = frame:GetPoint()
@@ -35,16 +33,12 @@ function UIKit_Renderer_Positioning.SetOffsetY(frame, y)
     frame:SetPoint(point or "TOPLEFT", relativeTo or frame:GetParent(), relativePoint or point, offsetX or 0, y)
 end
 
-
--- Sizing
-----------------------------------------------------------------------------------------------------
-
 function UIKit_Renderer_Positioning.Fill(frame, insets)
-    if frame.uk_fillApplied and frame.uk_lastParent == frame:GetParent() then return end
-    frame.uk_fillApplied = true
-    frame.uk_lastParent = frame:GetParent()
-
     local parent = frame:GetParent() or UIParent
+    if frame.uk_fillApplied and frame.uk_lastParent == parent then return end
+    frame.uk_fillApplied = true
+    frame.uk_lastParent = parent
+
     local leftInset, rightInset, topInset, bottomInset = 0, 0, 0, 0
 
     if type(insets) == "table" then
@@ -53,12 +47,12 @@ function UIKit_Renderer_Positioning.Fill(frame, insets)
         topInset = insets.top or 0
         bottomInset = insets.bottom or 0
 
-        if not (insets.left or insets.right or insets.top or insets.bottom) and insets.delta then
-            local split = (insets.delta or 0) * 0.5
+        if leftInset == 0 and rightInset == 0 and topInset == 0 and bottomInset == 0 and insets.delta then
+            local split = insets.delta * 0.5
             leftInset, rightInset, topInset, bottomInset = split, split, split, split
         end
-    else
-        local split = (insets or 0) * 0.5
+    elseif insets then
+        local split = insets * 0.5
         leftInset, rightInset, topInset, bottomInset = split, split, split, split
     end
 

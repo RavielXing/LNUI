@@ -1,19 +1,10 @@
-local env             = select(2, ...)
+local env = select(2, ...)
+local LazyTimer = env.WPM:New("wpm_modules\\lazy-timer")
 
-local Mixin           = Mixin
-
-local LazyTimer       = env.WPM:New("wpm_modules\\lazy-timer")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local Mixin = Mixin
 
 local dummy = CreateFrame("Frame"); dummy:Hide()
 local Method_SetScript = getmetatable(dummy).__index.SetScript
-
-
--- Timer
-----------------------------------------------------------------------------------------------------
 
 local TimerMixin = {}
 
@@ -45,7 +36,6 @@ end
 function TimerMixin.Stop(self)
     Method_SetScript(self, "OnUpdate", nil)
 end
-
 
 function LazyTimer.New()
     local timer = CreateFrame("Frame")

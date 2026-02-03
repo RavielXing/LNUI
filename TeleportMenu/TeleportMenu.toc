@@ -9,14 +9,16 @@
 ## Category-zhTW: 管理
 ## Notes: Hearthstone and teleport buttons attached to the game menu.
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
-## Notes-ruRU: Аддон, который добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
+## Notes-ruRU: Добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
 ## Author: Justwait
-## Version: v11.4
+## Version: v12
 ## SavedVariables: TeleportMenuDB
+## OptionalDeps: Masque
 ## X-Curse-Project-ID: 1087836
 
 embeds.xml
 Locales\Locales.xml
 Data\Data.xml
 Options.lua
+Buttons\Housing.lua
 TeleportMenu.lua

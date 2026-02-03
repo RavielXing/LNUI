@@ -1,34 +1,29 @@
-local env                     = select(2, ...)
-local UIKit_Renderer_Cleaner  = env.WPM:Import("wpm_modules\\ui-kit\\renderer\\cleaner")
-local UIKit_Define            = env.WPM:Import("wpm_modules\\ui-kit\\define")
-local UIKit_Renderer_Scanner  = env.WPM:New("wpm_modules\\ui-kit\\renderer\\scanner")
+local env = select(2, ...)
+local UIKit_Renderer_Cleaner = env.WPM:Import("wpm_modules\\ui-kit\\renderer\\cleaner")
+local UIKit_Define = env.WPM:Import("wpm_modules\\ui-kit\\define")
+local UIKit_Renderer_Scanner = env.WPM:New("wpm_modules\\ui-kit\\renderer\\scanner")
 
-local AddDirty                = UIKit_Renderer_Cleaner.AddDirty
+local type = type
+local AddDirty = UIKit_Renderer_Cleaner.AddDirty
 local UIKit_Define_Percentage = UIKit_Define.Percentage
-local UIKit_Define_Fit        = UIKit_Define.Fit
+local UIKit_Define_Fit = UIKit_Define.Fit
+local ACTION_SIZE_STATIC = UIKit_Renderer_Cleaner.ACTION_SIZE_STATIC
+local ACTION_SIZE_FIT = UIKit_Renderer_Cleaner.ACTION_SIZE_FIT
+local ACTION_SIZE_FILL = UIKit_Renderer_Cleaner.ACTION_SIZE_FILL
+local ACTION_POSITION_OFFSET = UIKit_Renderer_Cleaner.ACTION_POSITION_OFFSET
+local ACTION_ANCHOR = UIKit_Renderer_Cleaner.ACTION_ANCHOR
+local ACTION_POINT = UIKit_Renderer_Cleaner.ACTION_POINT
+local ACTION_LAYOUT = UIKit_Renderer_Cleaner.ACTION_LAYOUT
+local ACTION_SCROLLBAR = UIKit_Renderer_Cleaner.ACTION_SCROLLBAR
 
-local ACTION_SIZE_STATIC      = UIKit_Renderer_Cleaner.ACTION_SIZE_STATIC
-local ACTION_SIZE_FIT         = UIKit_Renderer_Cleaner.ACTION_SIZE_FIT
-local ACTION_SIZE_FILL        = UIKit_Renderer_Cleaner.ACTION_SIZE_FILL
-local ACTION_POSITION_OFFSET  = UIKit_Renderer_Cleaner.ACTION_POSITION_OFFSET
-local ACTION_ANCHOR           = UIKit_Renderer_Cleaner.ACTION_ANCHOR
-local ACTION_POINT            = UIKit_Renderer_Cleaner.ACTION_POINT
-local ACTION_LAYOUT           = UIKit_Renderer_Cleaner.ACTION_LAYOUT
-local ACTION_SCROLLBAR        = UIKit_Renderer_Cleaner.ACTION_SCROLLBAR
-
-
--- Helper
-----------------------------------------------------------------------------------------------------
-
-local scanStack    = {}
+local scanStack = {}
 local scanStackTop = 0
 
-local LAYOUT_TYPES = {
+local LAYOUT_TYPE_LOOKUP = {
     LayoutGrid       = true,
     LayoutVertical   = true,
     LayoutHorizontal = true
 }
-
 
 local function AnalyzeFrameProperty(frame)
     local frameType = frame.uk_type
@@ -51,7 +46,7 @@ local function AnalyzeFrameProperty(frame)
     if propWidth == UIKit_Define_Fit or propHeight == UIKit_Define_Fit then AddDirty(ACTION_SIZE_FIT, frame) end
 
     -- Layout
-    if LAYOUT_TYPES[frameType] and (propWidth or propHeight) then AddDirty(ACTION_LAYOUT, frame) end
+    if LAYOUT_TYPE_LOOKUP[frameType] and (propWidth or propHeight) then AddDirty(ACTION_LAYOUT, frame) end
 
     -- Size Fill
     if frame.uk_prop_fill then AddDirty(ACTION_SIZE_FILL, frame) end
@@ -59,10 +54,6 @@ local function AnalyzeFrameProperty(frame)
     -- Scroll Bar
     if frameType == "ScrollBar" then AddDirty(ACTION_SCROLLBAR, frame) end
 end
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function UIKit_Renderer_Scanner.ScanFrame(rootFrame)
     -- Reset stack and push root frame

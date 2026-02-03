@@ -99,7 +99,7 @@ local T = {
     ["spell.background"]                    = "背景顔色",
     ["spell.borderColor"]                   = "邊框顔色",
     ["spell.showIcon"]                      = "法術圖標",
-    
+    ["Mythic+ Score"]                       = "史詩評分",
     ["dropdown.inherit"]        = "|cffffee00繼承全局|r",
     ["dropdown.default"]        = "|cffaaaaaa系統默認|r",
     ["dropdown.angular"]        = "直角邊框",

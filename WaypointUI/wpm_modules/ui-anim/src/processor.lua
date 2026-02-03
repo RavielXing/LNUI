@@ -1,46 +1,32 @@
-local env              = select(2, ...)
-
-local type             = type
-local math_pi          = math.pi
-
+local env = select(2, ...)
 local UIKit_TagManager = env.WPM:Import("wpm_modules\\ui-kit\\tag-manager")
-local UIAnim_Easing    = env.WPM:Import("wpm_modules\\ui-anim\\easing")
-local UIAnim_Enum      = env.WPM:Import("wpm_modules\\ui-anim\\enum")
+local UIAnim_Easing = env.WPM:Import("wpm_modules\\ui-anim\\easing")
+local UIAnim_Enum = env.WPM:Import("wpm_modules\\ui-anim\\enum")
 local UIAnim_Processor = env.WPM:New("wpm_modules\\ui-anim\\processor")
 
-local PROP_ALPHA       = UIAnim_Enum.Property.Alpha
-local PROP_SCALE       = UIAnim_Enum.Property.Scale
-local PROP_WIDTH       = UIAnim_Enum.Property.Width
-local PROP_HEIGHT      = UIAnim_Enum.Property.Height
-local PROP_POSX        = UIAnim_Enum.Property.PosX
-local PROP_POSY        = UIAnim_Enum.Property.PosY
-local PROP_ROTATION    = UIAnim_Enum.Property.Rotation
+local type = type
+local math_pi = math.pi
 
-local APPLY_METHOD     = 1
-local APPLY_POS_X      = 2
-local APPLY_POS_Y      = 3
-local APPLY_ROTATION   = 4
-
-
--- Target
-----------------------------------------------------------------------------------------------------
+local PROP_ALPHA = UIAnim_Enum.Property.Alpha
+local PROP_SCALE = UIAnim_Enum.Property.Scale
+local PROP_WIDTH = UIAnim_Enum.Property.Width
+local PROP_HEIGHT = UIAnim_Enum.Property.Height
+local PROP_POSX = UIAnim_Enum.Property.PosX
+local PROP_POSY = UIAnim_Enum.Property.PosY
+local PROP_ROTATION = UIAnim_Enum.Property.Rotation
+local APPLY_METHOD = 1
+local APPLY_POS_X = 2
+local APPLY_POS_Y = 3
+local APPLY_ROTATION = 4
 
 function UIAnim_Processor.ResolveTarget(target)
     return type(target) == "string" and UIKit_TagManager.GetElementById(target) or target
 end
 
-
--- Easing
-----------------------------------------------------------------------------------------------------
-
 function UIAnim_Processor.GetEasing(easingName)
     local func = UIAnim_Easing[easingName]
     return type(func) == "function" and func or UIAnim_Easing.Linear
 end
-
-
--- Apply
-----------------------------------------------------------------------------------------------------
 
 function UIAnim_Processor.Apply(target, property, value)
     if not target then return end
@@ -72,10 +58,6 @@ function UIAnim_Processor.Apply(target, property, value)
     end
 end
 
-
--- Read
-----------------------------------------------------------------------------------------------------
-
 function UIAnim_Processor.Read(target, property)
     if not target then return 0 end
 
@@ -98,10 +80,6 @@ function UIAnim_Processor.Read(target, property)
 
     return 0
 end
-
-
--- Prepare
-----------------------------------------------------------------------------------------------------
 
 function UIAnim_Processor.PrepareApply(target, property)
     if not target then return end

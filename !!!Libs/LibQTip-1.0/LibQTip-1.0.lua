@@ -1,5 +1,5 @@
 local MAJOR = "LibQTip-1.0"
-local MINOR = 49
+local MINOR = 49 -- Should be manually increased
 local LibStub = _G.LibStub
 
 assert(LibStub, MAJOR .. " requires LibStub")
@@ -8,8 +8,11 @@ local lib, oldMinor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not lib then
     return
-end
+end -- No upgrade needed
 
+------------------------------------------------------------------------------
+-- Upvalued globals
+------------------------------------------------------------------------------
 local table = _G.table
 local tinsert = table.insert
 local tremove = table.remove
@@ -31,6 +34,9 @@ local UIParent = _G.UIParent
 
 local geterrorhandler = _G.geterrorhandler
 
+------------------------------------------------------------------------------
+-- Tables and locals
+------------------------------------------------------------------------------
 lib.frameMetatable = lib.frameMetatable or {__index = CreateFrame("Frame")}
 
 lib.tipPrototype = lib.tipPrototype or setmetatable({}, lib.frameMetatable)
@@ -73,7 +79,9 @@ highlightTexture:SetTexture(DEFAULT_HIGHLIGHT_TEXTURE_PATH)
 highlightTexture:SetBlendMode("ADD")
 highlightTexture:SetAllPoints(highlightFrame)
 
-
+------------------------------------------------------------------------------
+-- Private methods for Caches and Tooltip
+------------------------------------------------------------------------------
 local AcquireTooltip, ReleaseTooltip
 local AcquireCell, ReleaseCell
 local AcquireTable, ReleaseTable
@@ -82,13 +90,31 @@ local InitializeTooltip, SetTooltipSize, ResetTooltipSize, FixCellSizes
 local ClearTooltipScripts
 local SetFrameScript, ClearFrameScripts
 
+------------------------------------------------------------------------------
+-- Cache debugging.
+------------------------------------------------------------------------------
+-- @debug @
 local usedTables, usedFrames, usedTooltips = 0, 0, 0
+--@end-debug@]==]
 
-
+------------------------------------------------------------------------------
+-- Internal constants to tweak the layout
+------------------------------------------------------------------------------
 local TOOLTIP_PADDING = 10
 local CELL_MARGIN_H = 6
 local CELL_MARGIN_V = 3
 
+------------------------------------------------------------------------------
+-- Public library API
+------------------------------------------------------------------------------
+--- Create or retrieve the tooltip with the given key.
+-- If additional arguments are passed, they are passed to :SetColumnLayout for the acquired tooltip.
+-- @name LibQTip:Acquire(key[, numColumns, column1Justification, column2justification, ...])
+-- @param key string or table - the tooltip key. Any value that can be used as a table key is accepted though you should try to provide unique keys to avoid conflicts.
+-- Numbers and booleans should be avoided and strings should be carefully chosen to avoid namespace clashes - no "MyTooltip" - you have been warned!
+-- @return tooltip Frame object - the acquired tooltip.
+-- @usage Acquire a tooltip with at least 5 columns, justification : left, center, left, left, left
+-- <pre>local tip = LibStub('LibQTip-1.0'):Acquire('MyFooBarTooltip', 5, "LEFT", "CENTER")</pre>
 function lib:Acquire(key, ...)
     if key == nil then
         error("attempt to use a nil key", 2)
@@ -103,6 +129,7 @@ function lib:Acquire(key, ...)
     end
 
     if select("#", ...) > 0 then
+        -- Here we catch any error to properly report it for the calling code
         local ok, msg = pcall(tooltip.SetColumnLayout, tooltip, ...)
 
         if not ok then
@@ -136,11 +163,17 @@ function lib:IterateTooltips()
     return pairs(activeTooltips)
 end
 
+------------------------------------------------------------------------------
+-- Frame cache (for lines and columns)
+------------------------------------------------------------------------------
 local frameHeap = lib.frameHeap
 
 local function AcquireFrame(parent)
     local frame = tremove(frameHeap) or CreateFrame("Frame", nil, nil, BackdropTemplateMixin and "BackdropTemplate")
     frame:SetParent(parent)
+    --[==[@debug@
+    usedFrames = usedFrames + 1
+    --@end-debug@]==]
     return frame
 end
 
@@ -153,8 +186,14 @@ local function ReleaseFrame(frame)
     ClearFrameScripts(frame)
 
     tinsert(frameHeap, frame)
+    --[==[@debug@
+    usedFrames = usedFrames - 1
+    --@end-debug@]==]
 end
 
+------------------------------------------------------------------------------
+-- Timer cache
+------------------------------------------------------------------------------
 local timerHeap = lib.timerHeap
 
 local function AcquireTimer(parent)
@@ -172,6 +211,9 @@ local function ReleaseTimer(frame)
     tinsert(timerHeap, frame)
 end
 
+------------------------------------------------------------------------------
+-- Dirty layout handler
+------------------------------------------------------------------------------
 lib.layoutCleaner = lib.layoutCleaner or CreateFrame("Frame")
 
 local layoutCleaner = lib.layoutCleaner
@@ -194,6 +236,9 @@ end
 
 layoutCleaner:SetScript("OnUpdate", layoutCleaner.CleanupLayouts)
 
+------------------------------------------------------------------------------
+-- CellProvider and Cell
+------------------------------------------------------------------------------
 function providerPrototype:AcquireCell()
     local cell = tremove(self.heap)
 
@@ -252,6 +297,9 @@ function lib:CreateCellProvider(baseProvider)
     return newCellProvider, newCellPrototype, cellBasePrototype
 end
 
+------------------------------------------------------------------------------
+-- Basic label provider
+------------------------------------------------------------------------------
 if not lib.LabelProvider then
     lib.LabelProvider, lib.LabelPrototype = lib:CreateCellProvider()
 end
@@ -268,6 +316,7 @@ function labelPrototype:SetupCell(tooltip, value, justification, font, leftPaddi
     local fontString = self.fontString
     local line = tooltip.lines[self._line]
 
+    -- detatch fs from cell for size calculations
     fontString:ClearAllPoints()
     fontString:SetFontObject(font or (line.is_header and tooltip:GetHeaderFont() or tooltip:GetFont()))
     fontString:SetJustifyH(justification)
@@ -295,11 +344,14 @@ function labelPrototype:SetupCell(tooltip, value, justification, font, leftPaddi
     end
 
     fontString:SetWidth(width - (leftPadding + rightPadding))
+    -- Use GetHeight() instead of GetStringHeight() so lines which are longer than width will wrap.
     local height = fontString:GetHeight()
 
+    -- reanchor fs to cell
     fontString:SetWidth(0)
     fontString:SetPoint("TOPLEFT", self, "TOPLEFT", leftPadding, 0)
     fontString:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -rightPadding, 0)
+    --~ 	fs:SetPoint("TOPRIGHT", self, "TOPRIGHT", -r_pad, 0)
 
     self._paddingL = leftPadding
     self._paddingR = rightPadding
@@ -321,8 +373,12 @@ function labelPrototype:GetPosition()
     return self._line, self._column
 end
 
+------------------------------------------------------------------------------
+-- Tooltip cache
+------------------------------------------------------------------------------
 local tooltipHeap = lib.tooltipHeap
 
+-- Returns a tooltip
 function AcquireTooltip()
     local tooltip = tremove(tooltipHeap)
 
@@ -344,9 +400,13 @@ function AcquireTooltip()
         setmetatable(tooltip, tipMetatable)
     end
 
+    --[==[@debug@
+    usedTooltips = usedTooltips + 1
+    --@end-debug@]==]
     return tooltip
 end
 
+-- Cleans the tooltip and stores it in the cache
 function ReleaseTooltip(tooltip)
     if tooltip.releasing then
         return
@@ -402,6 +462,7 @@ function ReleaseTooltip(tooltip)
     layoutCleaner.registry[tooltip] = nil
 
     if TooltipBackdropTemplateMixin and not tooltip.NineSlice then
+        -- don't recycle outdated tooltips into heap
         tooltip = nil
     end
 
@@ -412,8 +473,15 @@ function ReleaseTooltip(tooltip)
     highlightTexture:SetTexture(DEFAULT_HIGHLIGHT_TEXTURE_PATH)
     highlightTexture:SetTexCoord(0, 1, 0, 1)
 
+    --[==[@debug@
+    usedTooltips = usedTooltips - 1
+    --@end-debug@]==]
 end
 
+------------------------------------------------------------------------------
+-- Cell 'cache' (just a wrapper to the provider's cache)
+------------------------------------------------------------------------------
+-- Returns a cell for the given tooltip from the given provider
 function AcquireCell(tooltip, provider)
     local cell = provider:AcquireCell(tooltip)
 
@@ -424,6 +492,7 @@ function AcquireCell(tooltip, provider)
     return cell
 end
 
+-- Cleans the cell hands it to its provider for storing
 function ReleaseCell(cell)
     if cell.fontString and cell.r then
         cell.fontString:SetTextColor(cell.r, cell.g, cell.b, cell.a)
@@ -446,21 +515,36 @@ function ReleaseCell(cell)
     cell._provider = nil
 end
 
+------------------------------------------------------------------------------
+-- Table cache
+------------------------------------------------------------------------------
 local tableHeap = lib.tableHeap
 
+-- Returns a table
 function AcquireTable()
     local tbl = tremove(tableHeap) or {}
+    --[==[@debug@
+    usedTables = usedTables + 1
+    --@end-debug@]==]
     return tbl
 end
 
+-- Cleans the table and stores it in the cache
 function ReleaseTable(tableInstance)
     wipe(tableInstance)
     tinsert(tableHeap, tableInstance)
+    --[==[@debug@
+    usedTables = usedTables - 1
+    --@end-debug@]==]
 end
 
-
+------------------------------------------------------------------------------
+-- Tooltip prototype
+------------------------------------------------------------------------------
 function InitializeTooltip(tooltip, key)
-
+    ----------------------------------------------------------------------
+    -- (Re)set frame settings
+    ----------------------------------------------------------------------
     if TooltipBackdropTemplateMixin then
         tooltip.layoutType = GameTooltip.layoutType
         NineSlicePanelMixin.OnLoad(tooltip.NineSlice)
@@ -484,6 +568,10 @@ function InitializeTooltip(tooltip, key)
     tooltip:SetFrameStrata("TOOLTIP")
     tooltip:SetClampedToScreen(false)
 
+    ----------------------------------------------------------------------
+    -- Internal data. Since it's possible to Acquire twice without calling
+    -- release, check for pre-existence.
+    ----------------------------------------------------------------------
     tooltip.key = key
     tooltip.columns = tooltip.columns or AcquireTable()
     tooltip.lines = tooltip.lines or AcquireTable()
@@ -494,6 +582,9 @@ function InitializeTooltip(tooltip, key)
     tooltip.cell_margin_h = tooltip.cell_margin_h or CELL_MARGIN_H
     tooltip.cell_margin_v = tooltip.cell_margin_v or CELL_MARGIN_V
 
+    ----------------------------------------------------------------------
+    -- Finishing procedures
+    ----------------------------------------------------------------------
     tooltip:SetAutoHideDelay(nil)
     tooltip:Hide()
     ResetTooltipSize(tooltip)
@@ -569,6 +660,9 @@ function tipPrototype:AddColumn(justification)
     return colNum
 end
 
+------------------------------------------------------------------------------
+-- Convenient methods
+------------------------------------------------------------------------------
 function tipPrototype:Release()
     lib:Release(self)
 end
@@ -577,6 +671,9 @@ function tipPrototype:IsAcquiredBy(key)
     return key ~= nil and self.key == key
 end
 
+------------------------------------------------------------------------------
+-- Script hooks
+------------------------------------------------------------------------------
 local RawSetScript = lib.frameMetatable.__index.SetScript
 
 function ClearTooltipScripts(tooltip)
@@ -603,10 +700,15 @@ function tipPrototype:SetScript(scriptType, handler)
     end
 end
 
+-- That might break some addons ; those addons were breaking other
+-- addons' tooltip though.
 function tipPrototype:HookScript()
     geterrorhandler()(":HookScript is not allowed on LibQTip tooltips")
 end
 
+------------------------------------------------------------------------------
+-- Scrollbar data and functions
+------------------------------------------------------------------------------
 local BACKDROP_SLIDER_8_8 = BACKDROP_SLIDER_8_8 or {
     bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
     edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
@@ -634,13 +736,16 @@ local function tooltip_OnMouseWheel(self, delta)
     end
 end
 
+-- Set the step size for the scroll bar
 function tipPrototype:SetScrollStep(step)
     self.step = step
 end
 
+-- will resize the tooltip to fit the screen and show a scrollbar if needed
 function tipPrototype:UpdateScrolling(maxheight)
     self:SetClampedToScreen(false)
 
+    -- all data is in the tooltip; fix colspan width and prevent the layout cleaner from messing up the tooltip later
     FixCellSizes(self)
     layoutCleaner.registry[self] = nil
 
@@ -650,6 +755,7 @@ function tipPrototype:UpdateScrolling(maxheight)
     local screensize = UIParent:GetHeight() / scale
     local tipsize = (topside - bottomside)
 
+    -- if the tooltip would be too high, limit its height and show the slider
     if bottomside < 0 or topside > screensize or (maxheight and tipsize > maxheight) then
         local shrink = (bottomside < 0 and (5 - bottomside) or 0) + (topside > screensize and (topside - screensize + 5) or 0)
 
@@ -700,6 +806,9 @@ function tipPrototype:UpdateScrolling(maxheight)
     end
 end
 
+------------------------------------------------------------------------------
+-- Tooltip methods for changing its contents.
+------------------------------------------------------------------------------
 function tipPrototype:Clear()
     for i, line in ipairs(self.lines) do
         for _, cell in pairs(line.cells) do
@@ -766,6 +875,7 @@ function SetTooltipSize(tooltip, width, height)
     tooltip.scrollChild:SetWidth(width)
 end
 
+-- Add 2 pixels to height so dangling letters (g, y, p, j, etc) are not clipped.
 function ResetTooltipSize(tooltip)
     local h_margin = tooltip.cell_margin_h or CELL_MARGIN_H
 
@@ -794,10 +904,12 @@ function FixCellSizes(tooltip)
     local lines = tooltip.lines
     local h_margin = tooltip.cell_margin_h or CELL_MARGIN_H
 
+    -- resize columns to make room for the colspans
     while next(colspans) do
         local maxNeedCols
         local maxNeedWidthPerCol = 0
 
+        -- calculate the colspan with the highest additional width need per column
         for colRange, width in pairs(colspans) do
             local left, right = colRange:match("^(%d+)%-(%d+)$")
 
@@ -821,6 +933,7 @@ function FixCellSizes(tooltip)
             end
         end
 
+        -- resize all columns for that colspan
         if maxNeedCols then
             local left, right = maxNeedCols:match("^(%d+)%-(%d+)$")
 
@@ -832,6 +945,7 @@ function FixCellSizes(tooltip)
         end
     end
 
+    --now that the cell width is set, recalculate the rows' height
     for _, line in ipairs(lines) do
         if #(line.cells) > 0 then
             local lineheight = 0
@@ -853,6 +967,7 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
     local line = tooltip.lines[lineNum]
     local cells = line.cells
 
+    -- Unset: be quick
     if value == nil then
         local cell = cells[colNum]
 
@@ -869,24 +984,30 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
 
     font = font or (line.is_header and tooltip.headerFont or tooltip.regularFont)
 
+    -- Check previous cell
     local cell
     local prevCell = cells[colNum]
 
     if prevCell then
+        -- There is a cell here
         justification = justification or prevCell._justification
         colSpan = colSpan or prevCell._colSpan
 
+        -- Clear the currently marked colspan
         for i = colNum + 1, colNum + prevCell._colSpan - 1 do
             cells[i] = nil
         end
 
         if provider == nil or prevCell._provider == provider then
+            -- Reuse existing cell
             cell = prevCell
             provider = cell._provider
         else
+            -- A new cell is required
             cells[colNum] = ReleaseCell(prevCell)
         end
     elseif prevCell == nil then
+        -- Creating a new cell, using meaningful defaults.
         provider = provider or tooltip.labelProvider
         justification = justification or tooltip.columns[colNum].justification or "LEFT"
         colSpan = colSpan or 1
@@ -904,10 +1025,13 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
             error("ColSpan too big, cell extends beyond right-most column", 3)
         end
     else
+        -- Zero or negative: count back from right-most columns
         rightColNum = max(colNum, tooltipWidth + colSpan)
+        -- Update colspan to its effective value
         colSpan = 1 + rightColNum - colNum
     end
 
+    -- Cleanup colspans
     for i = colNum + 1, rightColNum do
         local columnCell = cells[i]
 
@@ -920,30 +1044,38 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
         cells[i] = false
     end
 
+    -- Create the cell
     if not cell then
         cell = AcquireCell(tooltip, provider)
         cells[colNum] = cell
     end
 
+    -- Anchor the cell
     cell:SetPoint("LEFT", tooltip.columns[colNum])
     cell:SetPoint("RIGHT", tooltip.columns[rightColNum])
     cell:SetPoint("TOP", line)
     cell:SetPoint("BOTTOM", line)
 
+    -- Store the cell settings directly into the cell
+    -- That's a bit risky but is really cheap compared to other ways to do it
     cell._font, cell._justification, cell._colSpan, cell._line, cell._column = font, justification, colSpan, lineNum, colNum
 
+    -- Setup the cell content
     local width, height = cell:SetupCell(tooltip, value, justification, font, ...)
     cell:Show()
 
     if colSpan > 1 then
+        -- Postpone width changes until the tooltip is shown
         local colRange = colNum .. "-" .. rightColNum
 
         tooltip.colspans[colRange] = max(tooltip.colspans[colRange] or 0, width)
         layoutCleaner:RegisterForCleanup(tooltip)
     else
+        -- Enlarge the column and tooltip if need be
         EnlargeColumn(tooltip, tooltip.columns[colNum], width)
     end
 
+    -- Enlarge the line and tooltip if need be
     if height > line.height then
         SetTooltipSize(tooltip, tooltip.width, tooltip.height + height - line.height)
 
@@ -1011,7 +1143,7 @@ do
 
         return line, col
     end
-end
+end -- do-block
 
 local GenericBackdrop = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background"
@@ -1159,7 +1291,9 @@ do
         self.headerFont = is_string and _G[font] or font
     end
 
+    -- TODO: fixed argument positions / remove checks for performance?
     function tipPrototype:SetCell(lineNum, colNum, value, ...)
+        -- Mandatory argument checking
         if type(lineNum) ~= "number" then
             error("line number must be a number, not: " .. tostring(lineNum), 2)
         elseif lineNum < 1 or lineNum > #self.lines then
@@ -1170,6 +1304,7 @@ do
             error("column number out of range: " .. tostring(colNum), 2)
         end
 
+        -- Variable argument checking
         local font, justification, colSpan, provider
         local i, arg = 1, ...
 
@@ -1209,7 +1344,9 @@ function tipPrototype:GetColumnCount()
     return #self.columns
 end
 
-
+------------------------------------------------------------------------------
+-- Frame Scripts
+------------------------------------------------------------------------------
 local scripts = {
     OnEnter = function(frame, ...)
         highlightFrame:SetParent(frame)
@@ -1256,6 +1393,7 @@ function SetFrameScript(frame, script, func, arg)
         end
     end
 
+    -- if at least one script is set, set the OnEnter/OnLeave scripts for the highlight
     if frame._OnEnter_func or frame._OnLeave_func or frame._OnMouseDown_func or frame._OnMouseUp_func or frame._OnReceiveDrag_func then
         frame:EnableMouse(true)
         frame:SetScript("OnEnter", scripts.OnEnter)
@@ -1309,6 +1447,11 @@ function tipPrototype:SetCellScript(lineNum, colNum, script, func, arg)
     end
 end
 
+------------------------------------------------------------------------------
+-- Auto-hiding feature
+------------------------------------------------------------------------------
+
+-- Script of the auto-hiding child frame
 local function AutoHideTimerFrame_OnUpdate(self, elapsed)
     self.checkElapsed = self.checkElapsed + elapsed
 
@@ -1327,6 +1470,10 @@ local function AutoHideTimerFrame_OnUpdate(self, elapsed)
     end
 end
 
+-- Usage:
+-- :SetAutoHideDelay(0.25) => hides after 0.25sec outside of the tooltip
+-- :SetAutoHideDelay(0.25, someFrame) => hides after 0.25sec outside of both the tooltip and someFrame
+-- :SetAutoHideDelay() => disable auto-hiding (default)
 function tipPrototype:SetAutoHideDelay(delay, alternateFrame, releaseHandler)
     local timerFrame = self.autoHideTimerFrame
     delay = tonumber(delay) or 0
@@ -1363,6 +1510,9 @@ function tipPrototype:SetAutoHideDelay(delay, alternateFrame, releaseHandler)
     end
 end
 
+------------------------------------------------------------------------------
+-- "Smart" Anchoring
+------------------------------------------------------------------------------
 local function GetTipAnchor(frame)
     local x, y = frame:GetCenter()
 
@@ -1386,7 +1536,10 @@ function tipPrototype:SmartAnchorTo(frame)
     self:SetPoint(GetTipAnchor(frame))
 end
 
-
+------------------------------------------------------------------------------
+-- Debug slashcmds
+------------------------------------------------------------------------------
+-- @debug @
 local print = print
 local function PrintStats()
     local tipCache = tostring(#tooltipHeap)
@@ -1409,4 +1562,4 @@ end
 
 SLASH_LibQTip1 = "/qtip"
 _G.SlashCmdList["LibQTip"] = PrintStats
-
+--@end-debug@]==]

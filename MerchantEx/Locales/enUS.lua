@@ -6,7 +6,7 @@
 ------------------------------------------------------------
 
 MERCHANTEX_LOCALE = {
-	["title"] = "[{老农}老农整合包]",
+	["title"] = "[老农整合包]",
 	["auto options"] = "Automatic options",
 	["repair"] = "Repair equipments",
 	["guild repair"] = "Charge guild bank",

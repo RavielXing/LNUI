@@ -1,12 +1,13 @@
-local env                            = select(2, ...)
+local env = select(2, ...)
 local UIKit_Primitives_Utils_Texture = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\utils\\texture")
-local UIKit_Define                   = env.WPM:Import("wpm_modules\\ui-kit\\define")
-local UIKit_Utils                    = env.WPM:Import("wpm_modules\\ui-kit\\utils")
-local UIKit_Renderer_Background      = env.WPM:New("wpm_modules\\ui-kit\\renderer\\background")
+local UIKit_Define = env.WPM:Import("wpm_modules\\ui-kit\\define")
+local UIKit_Utils = env.WPM:Import("wpm_modules\\ui-kit\\utils")
+local UIKit_Renderer_Background = env.WPM:New("wpm_modules\\ui-kit\\renderer\\background")
 
-
--- Mask
-----------------------------------------------------------------------------------------------------
+local UIKit_Define_Texture = UIKit_Define.Texture
+local UIKit_Define_Texture_NineSlice = UIKit_Define.Texture_NineSlice
+local UIKit_Define_Texture_Backdrop = UIKit_Define.Texture_Backdrop
+local UIKit_Define_Texture_Atlas = UIKit_Define.Texture_Atlas
 
 function UIKit_Renderer_Background.SetMaskTexture(frame, mask)
     if not frame.Background then return end
@@ -14,14 +15,10 @@ function UIKit_Renderer_Background.SetMaskTexture(frame, mask)
 
     if mask.GetTextureFrame and mask:GetTextureFrame().__isMaskTexture == true then
         frame.Background:SetMaskFromObject(mask)
-    elseif mask == UIKit_Define.Texture then
+    elseif mask == UIKit_Define_Texture then
         frame.Background:SetMaskFromTexture(mask.path)
     end
 end
-
-
--- Background
-----------------------------------------------------------------------------------------------------
 
 function UIKit_Renderer_Background.SetBackground(frame, isMaskTexture)
     local backgroundInfo = frame.uk_prop_background
@@ -40,13 +37,13 @@ function UIKit_Renderer_Background.SetBackground(frame, isMaskTexture)
     end
 
     -- Set background object texture
-    if backgroundInfo == UIKit_Define.Texture then
+    if backgroundInfo == UIKit_Define_Texture then
         frame.Background:SetTexture(backgroundInfo.path)
-    elseif backgroundInfo == UIKit_Define.Texture_NineSlice then
+    elseif backgroundInfo == UIKit_Define_Texture_NineSlice then
         frame.Background:SetNineSlice(backgroundInfo.path, backgroundInfo.inset, backgroundInfo.scale, backgroundInfo.sliceMode)
-    elseif backgroundInfo == UIKit_Define.Texture_Backdrop then
+    elseif backgroundInfo == UIKit_Define_Texture_Backdrop then
         frame.Background:SetBackdrop(backgroundInfo)
-    elseif backgroundInfo == UIKit_Define.Texture_Atlas then
+    elseif backgroundInfo == UIKit_Define_Texture_Atlas then
         frame.Background:SetAtlas(backgroundInfo)
     end
 end

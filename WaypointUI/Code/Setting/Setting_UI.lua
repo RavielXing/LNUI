@@ -1,97 +1,91 @@
-local env                                                                                                                                          = select(2, ...)
-local Path                                                                                                                                         = env.WPM:Import("wpm_modules\\path")
-local UIKit                                                                                                                                        = env.WPM:Import("wpm_modules\\ui-kit")
-local Frame, LayoutGrid, LayoutVertical, LayoutHorizontal, ScrollView, ScrollBar, Text, Input, LinearSlider, InteractiveRect, LazyScrollView, List = UIKit.UI.Frame, UIKit.UI.LayoutGrid, UIKit.UI.LayoutVertical, UIKit.UI.LayoutHorizontal, UIKit.UI.ScrollView, UIKit.UI.ScrollBar, UIKit.UI.Text, UIKit.UI.Input, UIKit.UI.LinearSlider, UIKit.UI.InteractiveRect, UIKit.UI.LazyScrollView, UIKit.UI.List
-local UIAnim                                                                                                                                       = env.WPM:Import("wpm_modules\\ui-anim")
+local env = select(2, ...)
+local Path = env.WPM:Import("wpm_modules\\path")
+local UIKit = env.WPM:Import("wpm_modules\\ui-kit")
+local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollView, LazyScrollView, ScrollBar, ScrollViewEdge, Input, LinearSlider, HitRect, List = unpack(UIKit.UI.Frames)
+local UIAnim = env.WPM:Import("wpm_modules\\ui-anim")
+local UICCommon = env.WPM:Import("wpm_modules\\uic-common")
+local Setting_Preload = env.WPM:Import("@\\Setting\\Preload")
 
-local UICCommon                                                                                                                                      = env.WPM:Import("wpm_modules\\uic-common")
-local Setting_Shared                                                                                                                               = env.WPM:Import("@\\Setting\\Shared")
+do -- Setting
+    local name = Setting_Preload.FRAME_NAME
+    local id = Setting_Preload.FRAME_NAME
 
+    local frame = Frame(name .. ".Frame", {
+        Frame(name .. ".Sidebar", {
+            Frame(name .. ".Sidebar.Divider")
+                :id("Sidebar.Divider", id)
+                :point(UIKit.Enum.Point.Right)
+                :size(2, UIKit.Define.Percentage{ value = 100 })
+                :background(Setting_Preload.UIDef.Divider)
+                :backgroundColor(UIKit.Define.Color_RGBA{ r = 142.5, g = 142.5, b = 142.5, a = 0.2375 }),
 
--- Shared
-----------------------------------------------------------------------------------------------------
+            Frame(name .. ".Sidebar.Content", {
+                LayoutVertical(name .. ".Sidebar.Tab")
+                    :id("Sidebar.Tab", id)
+                    :point(UIKit.Enum.Point.Top)
+                    :size(UIKit.Define.Percentage{ value = 100 }, UIKit.Define.Percentage{ value = 100, operator = "-", delta = 75 })
+                    :layoutSpacing(3),
 
-local FRAME_NAME = Setting_Shared.FRAME_NAME
-
-
--- Frame
-----------------------------------------------------------------------------------------------------
-
-local TEXTURE_DIVIDER = UIKit.Define.Texture{ path = Path.Root .. "\\Art\\Shape\\Square.png" }
-
-
-Frame(FRAME_NAME .. ".Frame", {
-    Frame(FRAME_NAME .. ".Sidebar", {
-        Frame(FRAME_NAME .. ".Sidebar.Divider")
-            :id(FRAME_NAME .. ".Sidebar.Divider")
-            :point(UIKit.Enum.Point.Right)
-            :size(2, UIKit.Define.Percentage{ value = 100 })
-            :background(TEXTURE_DIVIDER)
-            :backgroundColor(UIKit.Define.Color_RGBA{ r = 142.5, g = 142.5, b = 142.5, a = 0.2375 }),
-
-        Frame(FRAME_NAME .. ".Sidebar.Content", {
-            LayoutVertical(FRAME_NAME .. ".Sidebar.Tab")
-                :id(FRAME_NAME .. ".Sidebar.Tab")
-                :point(UIKit.Enum.Point.Top)
-                :size(UIKit.Define.Percentage{ value = 100 }, UIKit.Define.Percentage{ value = 100, operator = "-", delta = 75 })
-                :layoutSpacing(3),
-
-            LayoutVertical(FRAME_NAME .. ".Sidebar.Footer")
-                :id(FRAME_NAME .. ".Sidebar.Footer")
-                :point(UIKit.Enum.Point.Bottom)
-                :size(UIKit.Define.Percentage{ value = 100 }, 75)
-                :layoutAlignmentV(UIKit.Enum.Direction.Trailing)
-                :layoutSpacing(3)
+                LayoutVertical(name .. ".Sidebar.Footer")
+                    :id("Sidebar.Footer", id)
+                    :point(UIKit.Enum.Point.Bottom)
+                    :size(UIKit.Define.Percentage{ value = 100 }, 75)
+                    :layoutAlignmentV(UIKit.Enum.Direction.Trailing)
+                    :layoutSpacing(3)
+            })
+                :id("Sidebar.Content", id)
+                :size(UIKit.Define.Fill{ delta = 45 })
         })
-            :id(FRAME_NAME .. ".Sidebar.Content")
-            :size(UIKit.Define.Fill{ delta = 45 })
+            :id("Sidebar", id)
+            :point(UIKit.Enum.Point.Left)
+            :size(212, UIKit.Define.Percentage{ value = 100 }),
+
+        Frame(name .. ".Content", {
+            Frame(name .. ".Content.Container")
+                :id("Content.Container", id)
+                :point(UIKit.Enum.Point.Center)
+                :size(UIKit.Define.Percentage{ value = 100, operator = "-", delta = 35 }, UIKit.Define.Percentage{ value = 100 })
+        })
+            :id("Content", id)
+            :point(UIKit.Enum.Point.Right)
+            :size(UIKit.Define.Percentage{ value = 100, operator = "-", delta = 212 }, UIKit.Define.Percentage{ value = 100 })
     })
-        :id(FRAME_NAME .. ".Sidebar")
-        :point(UIKit.Enum.Point.Left)
-        :size(212, UIKit.Define.Percentage{ value = 100 }),
 
-    Frame(FRAME_NAME .. ".Content", {
-        Frame(FRAME_NAME .. ".Content.Container")
-            :id(FRAME_NAME .. ".Content.Container")
-            :point(UIKit.Enum.Point.Center)
-            :size(UIKit.Define.Percentage{ value = 100, operator = "-", delta = 35 }, UIKit.Define.Percentage{ value = 100 })
-    })
-        :id(FRAME_NAME .. ".Content")
-        :point(UIKit.Enum.Point.Right)
-        :size(UIKit.Define.Percentage{ value = 100, operator = "-", delta = 212 }, UIKit.Define.Percentage{ value = 100 })
-})
-    :id(FRAME_NAME)
+    frame.Sidebar = UIKit.GetElementById("Sidebar", id)
+    frame.Sidebar.Content = UIKit.GetElementById("Sidebar.Content", id)
+    frame.Sidebar.Image = UIKit.GetElementById("Sidebar.Image", id)
+    frame.Sidebar.Tab = UIKit.GetElementById("Sidebar.Tab", id)
+    frame.Sidebar.Footer = UIKit.GetElementById("Sidebar.Footer", id)
+    frame.Content = UIKit.GetElementById("Content", id)
+    frame.Content.Container = UIKit.GetElementById("Content.Container", id)
+    _G[name] = frame
+end
 
-_G[FRAME_NAME] = UIKit.GetElementById(FRAME_NAME)
-_G[FRAME_NAME].Sidebar = UIKit.GetElementById(FRAME_NAME .. ".Sidebar")
-_G[FRAME_NAME].Sidebar.Content = UIKit.GetElementById(FRAME_NAME .. ".Sidebar.Content")
-_G[FRAME_NAME].Sidebar.Image = UIKit.GetElementById(FRAME_NAME .. ".Sidebar.Image")
-_G[FRAME_NAME].Sidebar.Tab = UIKit.GetElementById(FRAME_NAME .. ".Sidebar.Tab")
-_G[FRAME_NAME].Sidebar.Footer = UIKit.GetElementById(FRAME_NAME .. ".Sidebar.Footer")
-_G[FRAME_NAME].Content = UIKit.GetElementById(FRAME_NAME .. ".Content")
-_G[FRAME_NAME].Content.Container = UIKit.GetElementById(FRAME_NAME .. ".Content.Container")
+do -- Prompt
+    local name = Setting_Preload.FRAME_NAME
+    local id = Setting_Preload.FRAME_NAME
 
+    local frame = UICCommon.Prompt(name .. ".Prompt")
+        :frameStrata(UIKit.Enum.FrameStrata.FullscreenDialog, 100)
+        :parent(UIParent)
+        :anchor(StaticPopup1)
+        :point(UIKit.Enum.Point.Center)
+        :_Render()
 
--- Prompt
-----------------------------------------------------------------------------------------------------
+    frame:Hide()
+    _G[Setting_Preload.FRAME_NAME].Prompt = frame
+end
 
-UICCommon.Prompt(FRAME_NAME .. ".Prompt")
-    :id(FRAME_NAME .. ".Prompt")
-    :frameStrata(UIKit.Enum.FrameStrata.FullscreenDialog, 100)
-    :parent(UIParent)
-    :anchor(StaticPopup1)
-    :point(UIKit.Enum.Point.Center)
-    :_Render()
+do -- Selection Menu
+    local name = Setting_Preload.FRAME_NAME
+    local id = Setting_Preload.FRAME_NAME
 
-_G[FRAME_NAME].Prompt = UIKit.GetElementById(FRAME_NAME .. ".Prompt")
-_G[FRAME_NAME].Prompt:Hide()
+    local frame = UICCommon.SelectionMenu(name .. ".SelectionMenu")
+        :parent(_G[Setting_Preload.FRAME_NAME])
+        :frameStrata(UIKit.Enum.FrameStrata.FullscreenDialog)
+        :size(175, UIKit.Define.Fit{})
+        :_Render()
 
-
--- Selection Menu
-----------------------------------------------------------------------------------------------------
-
-_G[FRAME_NAME].SelectionMenu = UICCommon.SelectionMenu(FRAME_NAME .. ".SelectionMenu")
-    :parent(_G[FRAME_NAME])
-    :frameStrata(UIKit.Enum.FrameStrata.FullscreenDialog)
-    :size(175, UIKit.Define.Fit{})
-    :_Render()
+    frame:Hide()
+    _G[Setting_Preload.FRAME_NAME].SelectionMenu = frame
+end

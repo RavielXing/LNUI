@@ -438,29 +438,81 @@ end
 CoreOnEvent("PLAYER_ENTERING_WORLD", function()
     local origs = {}
     local addMessageReplace = function(self, msg, ...)
+        -- 检查是否在副本中
+        local inInstance, instanceType = IsInInstance()
+        if inInstance and (instanceType == "party" or instanceType == "raid") then
+            -- 在副本中，使用原始AddMessage
+            return origs[self](self, msg, ...)
+        end
+        
         msg = msg and tostring(msg) or ""
         local h, t, part1, fullname, part2 = msg:find("(\124Hplayer:(.-):.-:.-:.-\124h%[)(\124c.........-\124r%]\124h)")
 
-		--抖音主播的专属LOGO
-		if U1IsDonatorDY(fullname) then
+        --抖音主播的专属LOGO
+        if U1IsDonatorDY(fullname) then
             msg = msg:sub(1,h-1) .. part1 .. '\124TInterface\\AddOns\\!!!163UI!!!\\Textures\\dy:' .. (20) .. '\124t' .. part2 .. msg:sub(t+1);
-		--B站主播的专属LOGO
-		elseif U1IsDonatorBZ(fullname) then
+        --B站主播的专属LOGO
+        elseif U1IsDonatorBZ(fullname) then
             msg = msg:sub(1,h-1) .. part1 .. '\124TInterface\\AddOns\\!!!163UI!!!\\Textures\\bz:' .. (20) .. '\124t' .. part2 .. msg:sub(t+1);
-		--斗鱼主播的专属LOGO
-		elseif U1IsDonatorDYZ(fullname) then
+        --斗鱼主播的专属LOGO
+        elseif U1IsDonatorDYZ(fullname) then
             msg = msg:sub(1,h-1) .. part1 .. '\124TInterface\\AddOns\\!!!163UI!!!\\Textures\\dyz:' .. (20) .. '\124t' .. part2 .. msg:sub(t+1);
-		--所有人的LOGO
+        --所有人的LOGO
         elseif fullname and U1IsDonator(fullname) then
             msg = msg:sub(1,h-1) .. part1 .. '\124TInterface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo-small:' .. (20) .. '\124t' .. part2 .. msg:sub(t+1);			
         end
 
         origs[self](self, msg, ...)
     end
-    WithAllAndFutureChatFrames(function(cf)
-        if cf:GetID() == 2 then return end
+    
+    local function SetupChatFrame(cf)
+        if cf:GetID() == 2 then return end  -- 跳过战斗日志
+        
         origs[cf] = cf.AddMessage
         cf.AddMessage = addMessageReplace
+    end
+    
+    local lastInstanceStatus = nil
+    local function CheckInstanceStatus()
+        local inInstance, instanceType = IsInInstance()
+        local currentStatus = inInstance and (instanceType == "party" or instanceType == "raid")
+        
+        -- 只有当状态发生变化时才更新
+        if currentStatus ~= lastInstanceStatus then
+            lastInstanceStatus = currentStatus
+            
+            WithAllAndFutureChatFrames(function(cf)
+                if cf:GetID() == 2 then return end
+                
+                if currentStatus then
+                    -- 在副本中，恢复原始AddMessage
+                    if origs[cf] and cf.AddMessage == addMessageReplace then
+                        cf.AddMessage = origs[cf]
+                    end
+                else
+                    -- 不在副本中，使用修改的AddMessage
+                    if not origs[cf] then
+                        origs[cf] = cf.AddMessage
+                    end
+                    cf.AddMessage = addMessageReplace
+                end
+            end)
+        end
+    end
+    
+    -- 初始设置聊天框
+    WithAllAndFutureChatFrames(SetupChatFrame)
+    
+    -- 创建定时器定期检查副本状态（每3秒检查一次）
+    local checkTimer = C_Timer.NewTicker(3, function()
+        CheckInstanceStatus()
     end)
+    
+    -- 初始检查
+    CheckInstanceStatus()
+    
+    -- 保存定时器引用，防止被垃圾回收
+    U1Donators.checkTimer = checkTimer
+    
     return "remove"
 end)

@@ -1,14 +1,10 @@
-local env              = select(2, ...)
-
-local tinsert     = table.insert
-local floor       = math.floor
-
+local env = select(2, ...)
 local CallbackRegistry = env.WPM:New("wpm_modules\\callback-registry")
-local db               = {}
 
+local tinsert = table.insert
+local floor = math.floor
 
--- Helpers
-----------------------------------------------------------------------------------------------------
+local db = {}
 
 local function insertCallback(callbacks, entry)
     local low, high = 1, #callbacks
@@ -24,10 +20,6 @@ local function insertCallback(callbacks, entry)
 
     tinsert(callbacks, low, entry)
 end
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function CallbackRegistry.Add(id, func, priority)
     local callbacks = db[id]

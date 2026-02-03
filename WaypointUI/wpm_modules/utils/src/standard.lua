@@ -1,18 +1,7 @@
-local env            = select(2, ...)
-
-local pairs          = pairs
-
+local env = select(2, ...)
 local Utils_Standard = env.WPM:New("wpm_modules\\utils\\standard")
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
-
-local idCounter = 0
-
-
--- API
-----------------------------------------------------------------------------------------------------
+local pairs = pairs
 
 function Utils_Standard.GetTableLength(tbl)
     local count = 0
@@ -31,7 +20,9 @@ function Utils_Standard.ReverseTable(tbl)
     return reversed
 end
 
-function Utils_Standard.GenerateRandomID()
-    idCounter = idCounter + 1
-    return idCounter
+local nextUniqueID = 0
+
+function Utils_Standard.GetUniqueID()
+    nextUniqueID = nextUniqueID + 1
+    return nextUniqueID
 end

@@ -191,11 +191,18 @@ function Highlight:UpdateAura(frame)
 			local index = slots[i]
 			local auraData = C_UnitAuras.GetAuraDataBySlot(frame.unit, index)
 			if( auraData and auraData.dispelName ) then
-				local auraType = auraData.dispelName
-				if( auraType == "" ) then auraType = "Enrage" end
+				-- 12.0: Protective pcall against secret values, hoping Blizzard gives us something
+				local success, foundType = pcall(function()
+					local auraType = auraData.dispelName
+					if( auraType == "" ) then auraType = "Enrage" end
 
-				if( canCure[auraType] ) then
-					frame.highlight.hasDebuff = auraType
+					if( canCure[auraType] ) then
+						return auraType
+					end
+				end)
+				
+				if( success and foundType ) then
+					frame.highlight.hasDebuff = foundType
 					break
 				end
 			end

@@ -1,4 +1,5 @@
 local Auras = {}
+local SML = LibStub("LibSharedMedia-3.0")
 local playerUnits = {player = true, vehicle = true, pet = true}
 local mainHand, offHand, tempEnchantScan = {time = 0}, {time = 0}
 local canCure = ShadowUF.Units.canCure
@@ -12,6 +13,56 @@ function Auras:OnEnable(frame)
 	frame:RegisterUpdateFunc(self, "Update")
 
 	self:UpdateFilter(frame)
+end
+
+function Auras:GetDispelColorCurve(auraType)
+	local isBuff = (auraType == "buffs")
+	local cacheKey = isBuff and "_buffCurve" or "_debuffCurve"
+	
+	if( self[cacheKey] ) then return self[cacheKey] end
+	if( not C_CurveUtil or not C_CurveUtil.CreateColorCurve ) then return nil end
+
+	local curve = C_CurveUtil.CreateColorCurve()
+	-- Use Enum values if available to ensure correct mapping
+	local E = Enum and Enum.AuraDispelType
+	local noneID = (E and E.None) or 0
+	local magicID = (E and E.Magic) or 1
+	local curseID = (E and E.Curse) or 2
+	local diseaseID = (E and E.Disease) or 3
+	local poisonID = (E and E.Poison) or 4
+	
+	if( curve.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Step ) then
+		curve:SetType(Enum.LuaCurveType.Step)
+	end
+
+	-- Hardcode standard colors
+	local baseR, baseG, baseB
+	if( isBuff ) then
+		baseR, baseG, baseB = 0.6, 0.6, 0.6
+	else
+		baseR, baseG, baseB = 0.8, 0, 0 -- Red
+	end
+	
+	-- Add points using the resolved IDs
+	curve:AddPoint(noneID, CreateColor(baseR, baseG, baseB))
+	curve:AddPoint(magicID, CreateColor(0.2, 0.6, 1))   -- Magic (Blue)
+	curve:AddPoint(curseID, CreateColor(0.6, 0, 1))     -- Curse (Purple)
+	curve:AddPoint(diseaseID, CreateColor(0.6, 0.4, 0)) -- Disease (Brown)
+	curve:AddPoint(poisonID, CreateColor(0, 0.6, 0))    -- Poison (Green)
+	
+	-- Add a "Cap" point to catch any IDs higher than Poison (e.g. Bleeds if they are > 4)
+	-- This forces them to fallback to Base Color (Red for Debuffs) instead of clamping to Green
+	local capID = math.max(noneID, magicID, curseID, diseaseID, poisonID) + 1
+	curve:AddPoint(capID, CreateColor(baseR, baseG, baseB))
+	curve:AddPoint(255, CreateColor(baseR, baseG, baseB)) -- Safety max
+	
+    -- Ensure the curve covers the range
+    if( curve.SetMinMaxValues ) then
+	    curve:SetMinMaxValues(0, 255)
+    end
+	
+	self[cacheKey] = curve
+	return curve
 end
 
 function Auras:OnDisable(frame)
@@ -272,7 +323,11 @@ local function updateButton(id, group, config)
 	end
 
 	-- Set the button sizing
-	button.cooldown.noCooldownCount = ShadowUF.db.profile.omnicc
+	-- button.cooldown.noCooldownCount = ShadowUF.db.profile.omnicc
+	-- OmniCC support removed / automated by Blizzard text now.
+	
+	-- If 'blizzardcc' is true ("Disable Blizzard Cooldown Count"), we HIDE valid numbers.
+	-- If false, we SHOW valid numbers.
 	button.cooldown:SetHideCountdownNumbers(ShadowUF.db.profile.blizzardcc)
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
@@ -287,6 +342,43 @@ local function updateButton(id, group, config)
 
 	-- Position the button quickly
 	positionButton(id, group, config)
+	
+	-- Update Cooldown Text Styling
+	Auras:UpdateCooldownText(button)
+end
+
+function Auras:UpdateCooldownText(button)
+	if( not button or not button.cooldown ) then return end
+
+	-- Try to get the cooldown text region if we haven't already
+	if( not button.cooldown.timerText ) then
+		for _, region in pairs({button.cooldown:GetRegions()}) do
+			if( region:GetObjectType() == "FontString" ) then
+				button.cooldown.timerText = region
+				break
+			end
+		end
+	end
+	
+	local text = button.cooldown.timerText
+	if( text ) then
+		-- Apply Font Settings
+		local fontDetails = ShadowUF.db.profile.font
+		local font = SML:Fetch("font", fontDetails.cooldownName or fontDetails.name)
+		local size = fontDetails.cooldownSize or fontDetails.size
+		local outline = fontDetails.cooldownOutline
+		if( outline == nil ) then outline = fontDetails.extra end -- Fallback to general setting if specific not set
+		
+		text:SetFont(font, size, outline)
+		
+		-- Apply Color
+		local color = fontDetails.cooldownColor
+		if( color ) then
+			text:SetTextColor(color.r, color.g, color.b, color.a or 1)
+		else
+			text:SetTextColor(1, 1, 1, 1)
+		end
+	end
 end
 
 -- Let the mover access this for creating aura things
@@ -575,12 +667,25 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	local button = frame.buttons[frame.totalAuras]
 	if( isRemovable and not isFriendly and not ShadowUF.db.profile.auras.disableColor ) then
 		button.border:SetVertexColor(ShadowUF.db.profile.auraColors.removable.r, ShadowUF.db.profile.auraColors.removable.g, ShadowUF.db.profile.auraColors.removable.b)
-	elseif( ( not isFriendly or type == "debuffs" ) and not ShadowUF.db.profile.auras.disableColor ) then
-		-- Standard DebuffTypeColor lookup
-		local DTC = DebuffTypeColor or {}
-		local isSecret = _G.issecretvalue and _G.issecretvalue(auraType)
-		local color = (not isSecret and auraType and DTC[auraType]) or DTC.none or {r=0.8, g=0, b=0}
-		button.border:SetVertexColor(color.r, color.g, color.b)
+	elseif( not ShadowUF.db.profile.auras.disableColor ) then
+		-- 12.0: GetAuraDispelTypeColor to color auras.
+		if( C_UnitAuras.GetAuraDispelTypeColor and C_CurveUtil ) then
+			local curve = Auras:GetDispelColorCurve(type)
+			if( curve ) then
+				local color = C_UnitAuras.GetAuraDispelTypeColor(frame.parent.unit, auraInstanceID, curve)
+				if( color ) then
+					button.border:SetVertexColor(color:GetRGB())
+				else
+					if( type == "buffs" ) then
+						button.border:SetVertexColor(0.6, 0.6, 0.6)
+					else
+						button.border:SetVertexColor(0.8, 0, 0)
+					end
+				end
+			else
+				button.border:SetVertexColor(0.8, 0, 0)
+			end
+		end
 	else
 		button.border:SetVertexColor(0.60, 0.60, 0.60)
 	end

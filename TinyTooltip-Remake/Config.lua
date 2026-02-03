@@ -39,7 +39,7 @@ addon.db = {
             anchor = { position = "inherit", hiddenInCombat = false, returnInCombat = false, returnOnUnitFrame = false, cp = "BOTTOM", p = "BOTTOMRIGHT", },
             showTarget = true,                      --顯示目標
             showTargetBy = true,                    --顯示被關注
-            showModel = true,                       --顯示模型
+            showModel = false,                       --顯示模型
             grayForDead = false,                    --灰色死亡目標
             elements = {
                 raidIcon    = { enable = true, filter = "none" },
@@ -63,14 +63,16 @@ addon.db = {
                 factionName = { enable = true, color = "faction", wildcard = "%s",  filter = "none" }, 
                 gender      = { enable = false, color = "999999",  wildcard = "%s", filter = "none" }, 
                 raceName    = { enable = true, color = "cccccc",  wildcard = "%s",  filter = "none" }, 
-                className   = { enable = true, color = "ffffff",  wildcard = "%s",  filter = "none" }, 
+                className   = { enable = true, color = "class",   wildcard = "%s",  filter = "none" }, 
                 isPlayer    = { enable = false, color = "ffffff",  wildcard = "(%s)", filter = "none" }, 
                 role        = { enable = false, color = "ffffff",  wildcard = "(%s)", filter = "none" },
                 moveSpeed   = { enable = false, color = "e8e7a8",  wildcard = "%d%%", filter = "none" },
-                zone        = { enable = true,  color = "ffffff",  wildcard = "%s", filter = "none" },
+                mplusScore  = { enable = true,  color = "mplus",   wildcard = "%s",  filter = "none" },
+                zone        = { enable = false,  color = "ffffff",  wildcard = "%s", filter = "none" },
                 { "friendIcon", "raidIcon", "roleIcon", "pvpIcon", "factionIcon", "classIcon", "title", "name", "realm", "statusAFK", "statusDND", "statusDC", },
                 { "guildName", "guildIndex", "guildRank", "guildRealm", },
                 { "levelValue", "factionName", "gender", "raceName", "className", "isPlayer", "role", "moveSpeed", },
+                { "mplusScore" },
                 { "zone" },
             },
         },
@@ -80,7 +82,7 @@ addon.db = {
             showTarget = true,
             showTargetBy = true,
             grayForDead = false,
-            showModel = true,
+            showModel = false,
             anchor = { position = "inherit", hiddenInCombat = false, returnInCombat = false, returnOnUnitFrame = false, cp = "BOTTOM", p = "BOTTOMRIGHT", },
             elements = {
                 factionBig   = { enable = false, filter = "none" },

@@ -8,7 +8,7 @@
 
 if GetLocale() == "zhCN" then
 	MERCHANTEX_LOCALE = {
-		["title"] = "[{老农}老农整合包]",
+		["title"] = "[老农整合包]",
 		["auto options"] = "自动选项",
 		["repair"] = "修理装备",
 		["guild repair"] = "公会银行支付",

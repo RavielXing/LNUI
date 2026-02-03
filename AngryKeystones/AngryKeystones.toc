@@ -11,7 +11,7 @@
 ## Author: Ermad
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data
 ## SavedVariablesPerCharacter: AngryKeystones_CharacterConfig
-## X-Packaged-Version: v0.32.17
+## X-Packaged-Version: v0.32.19
 
 embeds.xml
 
@@ -20,7 +20,6 @@ Locale.lua
 Config.lua
 
 ObjectiveTracker.lua
-ProgressTracker.lua
 Keystone.lua
 Gossip.lua
 Splits.lua

@@ -231,7 +231,7 @@ function Postal:MAIL_CLOSED()
 end
 
 function Postal:Print(...)
-	local text = "|cff19CCF9[{老农}老农整合包]|r:"--lnui
+	local text = "|cff19CCF9[老农整合包]|r:"--lnui
 	for i = 1, select("#", ...) do
 		text = text.." "..tostring(select(i, ...))
 	end

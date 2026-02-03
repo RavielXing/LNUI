@@ -1,13 +1,8 @@
-local env           = select(2, ...)
-
-local CreateFrame   = CreateFrame
-
+local env = select(2, ...)
 local Utils_Texture = env.WPM:New("wpm_modules\\utils\\texture")
 
+local CreateFrame = CreateFrame
 
--- API
-----------------------------------------------------------------------------------------------------
-
-function Utils_Texture.PreloadAsset(texturePath)
+function Utils_Texture.Preload(texturePath)
     CreateFrame("Frame"):CreateTexture():SetTexture(texturePath)
 end

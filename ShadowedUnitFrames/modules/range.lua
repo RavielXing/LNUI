@@ -185,7 +185,9 @@ local function cancelTimer(frame)
 end
 
 function Range:ForceUpdate(frame)
-	if( UnitIsUnit(frame.unit, "player") ) then
+	-- UnitIsUnit can return secret values for fake units, boolean test must be inside pcall
+	local ok, isPlayer = pcall(function() return UnitIsUnit(frame.unit, "player") and true or false end)
+	if( ok and isPlayer ) then
 		frame:SetRangeAlpha(ShadowUF.db.profile.units[frame.unitType].range.inAlpha)
 		cancelTimer(frame)
 	else

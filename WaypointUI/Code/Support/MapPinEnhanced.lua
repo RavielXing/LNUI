@@ -1,16 +1,10 @@
-local env                    = select(2, ...)
-
-local MPE_TRACKER_FRAME      = MapPinEnhancedSuperTrackedPin
-local MPE_DATABASE           = MapPinEnhancedDB
-local CreateFrame            = CreateFrame
-local pairs, ipairs          = pairs, ipairs
-
-local Support                = env.WPM:Import("@\\Support")
+local env = select(2, ...)
+local Support = env.WPM:Import("@\\Support")
 local Support_MapPinEnhanced = env.WPM:New("@\\Support\\MapPinEnhanced")
 
-
--- Methods
-----------------------------------------------------------------------------------------------------
+local MPE_TRACKER_FRAME = MapPinEnhancedSuperTrackedPin
+local MPE_DATABASE = MapPinEnhancedDB
+local CreateFrame = CreateFrame
 
 function Support_MapPinEnhanced.SetupEvents()
     MPE_TRACKER_FRAME:HookScript("OnShow", function()
@@ -20,9 +14,8 @@ end
 
 function Support_MapPinEnhanced.GetReferences()
     if MPE_TRACKER_FRAME and MPE_DATABASE then return end
-
     MPE_TRACKER_FRAME = MapPinEnhancedSuperTrackedPin
-    MPE_DATABASE      = MapPinEnhancedDB
+    MPE_DATABASE = MapPinEnhancedDB
 end
 
 --[[
@@ -35,9 +28,6 @@ end
 	end
 ]]
 
--- Setup
-----------------------------------------------------------------------------------------------------
-
 local function OnAddonLoad()
     local f = CreateFrame("Frame")
     f:RegisterEvent("SUPER_TRACKING_CHANGED")
@@ -49,6 +39,6 @@ local function OnAddonLoad()
             f:Hide()
         end
     end)
-
 end
+
 Support.Add("MapPinEnhanced", OnAddonLoad)

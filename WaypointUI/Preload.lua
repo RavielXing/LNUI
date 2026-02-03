@@ -1,25 +1,24 @@
-local env              = select(2, ...)
-
-local IsAddOnLoaded    = C_AddOns.IsAddOnLoaded
-
-local Sound            = env.WPM:Import("wpm_modules\\sound")
+local env = select(2, ...)
+local Sound = env.WPM:Import("wpm_modules\\sound")
 local CallbackRegistry = env.WPM:Import("wpm_modules\\callback-registry")
-local UIFont           = env.WPM:Import("wpm_modules\\ui-font")
-local CVarUtil         = env.WPM:Import("wpm_modules\\cvar-util")
-local SavedVariables   = env.WPM:Import("wpm_modules\\saved-variables")
-local SlashCommand     = env.WPM:Import("wpm_modules\\slash-command")
-local Path             = env.WPM:Import("wpm_modules\\path")
+local UIFont = env.WPM:Import("wpm_modules\\ui-font")
+local CVarUtil = env.WPM:Import("wpm_modules\\cvar-util")
+local SavedVariables = env.WPM:Import("wpm_modules\\saved-variables")
+local SlashCommand = env.WPM:Import("wpm_modules\\slash-command")
+local Path = env.WPM:Import("wpm_modules\\path")
 local Utils_InlineIcon = env.WPM:Import("wpm_modules\\utils\\inline-icon")
-local GenericEnum      = env.WPM:Import("wpm_modules\\generic-enum")
-local Support_TomTom   = env.WPM:Await("@\\Support\\TomTom")
+local GenericEnum = env.WPM:Import("wpm_modules\\generic-enum")
+local Support_TomTom = env.WPM:Await("@\\Support\\TomTom")
+
+local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
 
-env.NAME           = "Waypoint UI"
-env.ICON           = Path.Root .. "\\Art\\Icon\\Icon.png"
-env.ICON_ALT       = Path.Root .. "\\Art\\Icon\\IconAltLight.png"
-env.VERSION_STRING = "1.2.5"
-env.VERSION_NUMBER = 010205
-env.DEBUG_MODE     = false
+env.NAME = "Waypoint UI"
+env.ICON = Path.Root .. "\\Art\\Icon\\Icon.png"
+env.ICON_ALT = Path.Root .. "\\Art\\Icon\\IconAltLight.png"
+env.VERSION_STRING = "1.3.1"
+env.VERSION_NUMBER = 010301
+env.DEBUG_MODE = false
 
 
 local L = {}; env.L = L
@@ -53,18 +52,18 @@ end
 
 local Config = {}; env.Config = Config
 do
-    Config.DBGlobal                      = nil
-    Config.DBGlobalPersistent            = nil
-    Config.DBLocal                       = nil
-    Config.DBLocalPersistent             = nil
+    Config.DBGlobal = nil
+    Config.DBGlobalPersistent = nil
+    Config.DBLocal = nil
+    Config.DBLocalPersistent = nil
 
-    local NAME_GLOBAL                    = "WaypointDB_Global"
-    local NAME_GLOBAL_PERSISTENT         = "WaypointDB_Global_Persistent"
-    local NAME_LOCAL                     = "WaypointDB_Local"
-    local NAME_LOCAL_PERSISTENT          = "WaypointDB_Local_Persistent"
+    local NAME_GLOBAL = "WaypointDB_Global"
+    local NAME_GLOBAL_PERSISTENT = "WaypointDB_Global_Persistent"
+    local NAME_LOCAL = "WaypointDB_Local"
+    local NAME_LOCAL_PERSISTENT = "WaypointDB_Local_Persistent"
 
     ---@format enable
-    local DB_GLOBAL_DEFAULTS             = {
+    local DB_GLOBAL_DEFAULTS = {
         lastLoadedVersion                      = nil,
 
         WaypointSystemType                     = 1,
@@ -114,13 +113,15 @@ do
         AutoTrackChatLinkPinEnabled            = true,
         GuidePinAssistantEnabled               = true,
         TomTomSupportEnabled                   = true,
-        TomTomAutoReplaceWaypoint              = true
+        TomTomAutoReplaceWaypoint              = true,
+        DugisSupportEnabled                    = true,
+        DugisAutoReplaceWaypoint               = true
     }
-    local DB_GLOBAL_PERSISTENT_DEFAULTS  = {}
-    local DB_LOCAL_DEFAULTS              = {
+    local DB_GLOBAL_PERSISTENT_DEFAULTS = {}
+    local DB_LOCAL_DEFAULTS = {
         slashWayCache = nil
     }
-    local DB_LOCAL_PERSISTENT_DEFAULTS   = {}
+    local DB_LOCAL_PERSISTENT_DEFAULTS = {}
     ---@format disable
 
     local DB_GLOBAL_MIGRATION            = {
@@ -339,8 +340,7 @@ do
         else
             -- Migrate if new version
             SavedVariables.RegisterDatabase(NAME_GLOBAL).defaults(DB_GLOBAL_DEFAULTS).migrationPlan(DB_GLOBAL_MIGRATION)
-            SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS)
-                .migrationPlan(DB_GLOBAL_PERSISTENT_MIGRATION)
+            SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS).migrationPlan(DB_GLOBAL_PERSISTENT_MIGRATION)
         end
 
         SavedVariables.RegisterDatabase(NAME_LOCAL).defaults(DB_LOCAL_DEFAULTS)
@@ -358,143 +358,135 @@ end
 
 local SlashCmdRegister = {}
 do
-    -- /way
-    ----------------------------------------------------------------------------------------------------
+    local Handlers = {}
+    do -- /way
+        local GetBestMapForUnit = C_Map.GetBestMapForUnit
+        local GetPlayerMapPosition = C_Map.GetPlayerMapPosition
 
-    local GetBestMapForUnit    = C_Map.GetBestMapForUnit
-    local GetPlayerMapPosition = C_Map.GetPlayerMapPosition
+        local INLINE_ADDON_ICON = Utils_InlineIcon.New(env.ICON_ALT, 16, 16)
+        local PATH_CHAT_DIVIDER = Utils_InlineIcon.New(Path.Root .. "\\Art\\Chat\\Subdivider.png", 16, 16)
 
-    local INLINE_ADDON_ICON    = Utils_InlineIcon.New(env.ICON_ALT, 16, 16)
-    local PATH_CHAT_DIVIDER    = Utils_InlineIcon.New(Path.Root .. "\\Art\\Chat\\Subdivider.png", 16, 16)
-
-    local INVALID_WAY_MSG_1    = INLINE_ADDON_ICON ..
-        " /way " .. GenericEnum.ColorHEX.Yellow .. "#<mapID> <x> <y> <name>" .. "|r"
-    local INVALID_WAY_MSG_2    = PATH_CHAT_DIVIDER .. " /way " .. GenericEnum.ColorHEX.Yellow .. "<x> <y> <name>" .. "|r"
-    local INVALID_WAY_MSG_3    = PATH_CHAT_DIVIDER .. " /way " .. GenericEnum.ColorHEX.Yellow .. "reset" .. "|r"
+        local INVALID_WAY_MSG_1 = INLINE_ADDON_ICON .. " /way " .. GenericEnum.ColorHEX.Yellow .. "#<mapID> <x> <y> <name>" .. "|r"
+        local INVALID_WAY_MSG_2 = PATH_CHAT_DIVIDER .. " /way " .. GenericEnum.ColorHEX.Yellow .. "<x> <y> <name>" .. "|r"
+        local INVALID_WAY_MSG_3 = PATH_CHAT_DIVIDER .. " /way " .. GenericEnum.ColorHEX.Yellow .. "reset" .. "|r"
 
 
-    local function PrintPosition()
-        local playerMapID = GetBestMapForUnit("player")
-        local playerPosition = playerMapID and GetPlayerMapPosition(playerMapID, "player") or nil
+        local function PrintPosition()
+            local playerMapID = GetBestMapForUnit("player")
+            local playerPosition = playerMapID and GetPlayerMapPosition(playerMapID, "player") or nil
 
-        local message1 =
-            (playerMapID and
-                PATH_CHAT_DIVIDER .. " " ..
-                L["SlashCommand - /way - Map ID - Prefix"] .. playerMapID .. L["SlashCommand - /way - Map ID - Suffix"])
-            or ""
-        local message2 =
-            (playerPosition and
-                PATH_CHAT_DIVIDER .. " " ..
-                L["SlashCommand - /way - Position - Axis (X) - Prefix"] .. math.ceil(playerPosition.x * 100) .. L["SlashCommand - /way - Position - Axis (X) - Suffix"] ..
-                L["SlashCommand - /way - Position - Axis (Y) - Prefix"] .. math.ceil(playerPosition.y * 100) .. L["SlashCommand - /way - Position - Axis (Y) - Suffix"])
-            or ""
+            local message1 =
+                (playerMapID and
+                    PATH_CHAT_DIVIDER .. " " ..
+                    L["SlashCommand - /way - Map ID - Prefix"] .. playerMapID .. L["SlashCommand - /way - Map ID - Suffix"])
+                or ""
+            local message2 =
+                (playerPosition and
+                    PATH_CHAT_DIVIDER .. " " ..
+                    L["SlashCommand - /way - Position - Axis (X) - Prefix"] .. math.ceil(playerPosition.x * 100) .. L["SlashCommand - /way - Position - Axis (X) - Suffix"] ..
+                    L["SlashCommand - /way - Position - Axis (Y) - Prefix"] .. math.ceil(playerPosition.y * 100) .. L["SlashCommand - /way - Position - Axis (Y) - Suffix"])
+                or ""
 
-        DEFAULT_CHAT_FRAME:AddMessage(message1)
-        DEFAULT_CHAT_FRAME:AddMessage(message2)
-    end
-
-    local function ThrowSlashWayError()
-        DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_1)
-        DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_2)
-        DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_3)
-
-        PrintPosition()
-    end
-
-    -- locale-aware decimal separator normalization (e.g. "50,5" -> "50.5" or vice versa)
-    local localeUsesDecimalPoint = tonumber("1.1") ~= nil
-    local invalidDecimalPattern = "(%d)" .. (localeUsesDecimalPoint and "," or ".") .. "(%d)"
-    local validDecimalReplacement = "%1" .. (localeUsesDecimalPoint and "." or ",") .. "%2"
-    local tokens = {}
-
-    local function HandleSlashCmd_Way(inputMessage)
-        if IsAddOnLoaded("TomTom") then
-            Support_TomTom.PlaceWaypointAtSession()
-            return
-        end
-        if not inputMessage or inputMessage == "" then return ThrowSlashWayError() end
-
-        -- normalize input: separate comma-joined coords and fix decimal separators
-        local normalizedInput = inputMessage:gsub("(%d)[%.,] (%d)", "%1 %2"):gsub(invalidDecimalPattern,
-                                                                                  validDecimalReplacement)
-
-        wipe(tokens)
-        for word in normalizedInput:gmatch("%S+") do tokens[#tokens + 1] = word end
-        if #tokens == 0 then return ThrowSlashWayError() end
-
-        -- handle reset/clear commands
-        local commandLower = tokens[1]:lower()
-        if commandLower == "reset" or commandLower == "clear" then
-            return WaypointUIAPI.Navigation.ClearUserNavigation()
+            DEFAULT_CHAT_FRAME:AddMessage(message1)
+            DEFAULT_CHAT_FRAME:AddMessage(message2)
         end
 
-        -- helper: safely convert token at index to number
-        local function ParseTokenAsNumber(index)
-            return tokens[index] and tonumber(tokens[index])
+        local function ThrowSlashWayError()
+            DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_1)
+            DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_2)
+            DEFAULT_CHAT_FRAME:AddMessage(INVALID_WAY_MSG_3)
+
+            PrintPosition()
         end
 
-        local zoneMapId, coordX, coordY, labelName = nil, nil, nil, nil
-        local firstToken = tokens[1]
-        local tokenCount = #tokens
+        -- locale-aware decimal separator normalization (e.g. "50,5" -> "50.5" or vice versa)
+        local localeUsesDecimalPoint = tonumber("1.1") ~= nil
+        local invalidDecimalPattern = "(%d)" .. (localeUsesDecimalPoint and "," or ".") .. "(%d)"
+        local validDecimalReplacement = "%1" .. (localeUsesDecimalPoint and "." or ",") .. "%2"
+        local tokens = {}
 
-        -- format: #<mapID> <x> <y> [name]
-        if firstToken:sub(1, 1) == "#" then
-            zoneMapId = tonumber(firstToken:sub(2))
-            coordX, coordY = ParseTokenAsNumber(2), ParseTokenAsNumber(3)
-            if not (zoneMapId and coordX and coordY) then return ThrowSlashWayError() end
-            if tokenCount > 3 then labelName = table.concat(tokens, " ", 4) end
+        function Handlers.HandleSlashCmd_Way(inputMessage)
+            if IsAddOnLoaded("TomTom") then
+                Support_TomTom.PlaceWaypointAtSession()
+                return
+            end
+            if not inputMessage or inputMessage == "" then return ThrowSlashWayError() end
 
-            -- format: <x> <y> [name] OR <mapID> <x> <y> [name]
-        elseif tonumber(firstToken) then
-            local num1, num2, num3 = tonumber(firstToken), ParseTokenAsNumber(2), ParseTokenAsNumber(3)
-            if not (num1 and num2) then return ThrowSlashWayError() end
+            -- normalize input: separate comma-joined coords and fix decimal separators
+            local normalizedInput = inputMessage:gsub("(%d)[%.,] (%d)", "%1 %2"):gsub(invalidDecimalPattern,
+                validDecimalReplacement)
 
-            if num3 then
-                zoneMapId, coordX, coordY = num1, num2, num3
-                if tokenCount > 3 then labelName = table.concat(tokens, " ", 4) end
-            else
-                zoneMapId, coordX, coordY = GetBestMapForUnit("player"), num1, num2
-                if tokenCount > 2 then labelName = table.concat(tokens, " ", 3) end
+            wipe(tokens)
+            for word in normalizedInput:gmatch("%S+") do tokens[#tokens + 1] = word end
+            if #tokens == 0 then return ThrowSlashWayError() end
+
+            -- handle reset/clear commands
+            local commandLower = tokens[1]:lower()
+            if commandLower == "reset" or commandLower == "clear" then
+                return WaypointUIAPI.Navigation.ClearUserNavigation()
             end
 
-            -- format: <name> <x> <y> (name prefix before coordinates)
-        else
-            local coordStartIndex = nil
-            for i = 1, tokenCount do
-                if tonumber(tokens[i]) then
-                    coordStartIndex = i; break
+            -- helper: safely convert token at index to number
+            local function ParseTokenAsNumber(index)
+                return tokens[index] and tonumber(tokens[index])
+            end
+
+            local zoneMapId, coordX, coordY, labelName = nil, nil, nil, nil
+            local firstToken = tokens[1]
+            local tokenCount = #tokens
+
+            -- format: #<mapID> <x> <y> [name]
+            if firstToken:sub(1, 1) == "#" then
+                zoneMapId = tonumber(firstToken:sub(2))
+                coordX, coordY = ParseTokenAsNumber(2), ParseTokenAsNumber(3)
+                if not (zoneMapId and coordX and coordY) then return ThrowSlashWayError() end
+                if tokenCount > 3 then labelName = table.concat(tokens, " ", 4) end
+
+                -- format: <x> <y> [name] OR <mapID> <x> <y> [name]
+            elseif tonumber(firstToken) then
+                local num1, num2, num3 = tonumber(firstToken), ParseTokenAsNumber(2), ParseTokenAsNumber(3)
+                if not (num1 and num2) then return ThrowSlashWayError() end
+
+                if num3 then
+                    zoneMapId, coordX, coordY = num1, num2, num3
+                    if tokenCount > 3 then labelName = table.concat(tokens, " ", 4) end
+                else
+                    zoneMapId, coordX, coordY = GetBestMapForUnit("player"), num1, num2
+                    if tokenCount > 2 then labelName = table.concat(tokens, " ", 3) end
+                end
+
+                -- format: <name> <x> <y> (name prefix before coordinates)
+            else
+                local coordStartIndex = nil
+                for i = 1, tokenCount do
+                    if tonumber(tokens[i]) then
+                        coordStartIndex = i; break
+                    end
+                end
+                if not coordStartIndex then return ThrowSlashWayError() end
+
+                coordX, coordY = ParseTokenAsNumber(coordStartIndex), ParseTokenAsNumber(coordStartIndex + 1)
+                if not (coordX and coordY) then return ThrowSlashWayError() end
+
+                zoneMapId = GetBestMapForUnit("player")
+                labelName = coordStartIndex > 1 and table.concat(tokens, " ", 1, coordStartIndex - 1) or nil
+            end
+
+            if not (zoneMapId and coordX and coordY) then return ThrowSlashWayError() end
+            WaypointUIAPI.Navigation.NewUserNavigation(labelName, zoneMapId, coordX, coordY)
+        end
+    end
+    do -- /waypoint /wp
+        function Handlers.HandleSlashCmd_Waypoint(msg, tokens)
+            if #tokens >= 1 then
+                local firstToken = tokens[1]:lower()
+
+                if firstToken == "reset" or firstToken == "clear" or firstToken == "r" or firstToken == "c" then
+                    WaypointUIAPI.Navigation.ClearDestination()
                 end
             end
-            if not coordStartIndex then return ThrowSlashWayError() end
-
-            coordX, coordY = ParseTokenAsNumber(coordStartIndex), ParseTokenAsNumber(coordStartIndex + 1)
-            if not (coordX and coordY) then return ThrowSlashWayError() end
-
-            zoneMapId = GetBestMapForUnit("player")
-            labelName = coordStartIndex > 1 and table.concat(tokens, " ", 1, coordStartIndex - 1) or nil
-        end
-
-        if not (zoneMapId and coordX and coordY) then return ThrowSlashWayError() end
-        WaypointUIAPI.Navigation.NewUserNavigation(labelName, zoneMapId, coordX, coordY)
-    end
-
-
-    -- /waypoint /wp
-    ----------------------------------------------------------------------------------------------------
-
-    local function HandleSlashCmd_Waypoint(msg, tokens)
-        if #tokens >= 1 then
-            local firstToken = tokens[1]:lower()
-
-            if firstToken == "reset" or firstToken == "clear" or firstToken == "r" or firstToken == "c" then
-                WaypointUIAPI.Navigation.ClearDestination()
-            end
         end
     end
-
-
-    -- Load
-    ----------------------------------------------------------------------------------------------------
 
     local Schema = {
         -- /way
@@ -502,14 +494,14 @@ do
             name     = "WAYPOINT_UI_WAY",
             hook     = "TOMTOM_WAY",
             command  = "way",
-            callback = HandleSlashCmd_Way
+            callback = Handlers.HandleSlashCmd_Way
         },
         -- /waypoint /wp
         {
             name     = "WAYPOINT_UI",
             hook     = nil,
             command  = { "waypoint", "wp" },
-            callback = HandleSlashCmd_Waypoint
+            callback = Handlers.HandleSlashCmd_Waypoint
         }
     }
 
@@ -547,13 +539,7 @@ do
         local selectedFontIndex = Config.DBGlobal:GetVariable("PrefFont")
         local fontPath = UIFont.CustomFont.GetFontPathForIndex(selectedFontIndex)
 
-        UIFont.UIFontObjectNormal8:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal10:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal11:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal12:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal14:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal16:SetFontFile(fontPath)
-        UIFont.UIFontObjectNormal18:SetFontFile(fontPath)
+        UIFont.SetNormalFont(fontPath)
     end
 
     SavedVariables.OnChange("WaypointDB_Global", "PrefFont", UpdateFonts)

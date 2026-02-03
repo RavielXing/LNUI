@@ -7,22 +7,15 @@ local tinsert = table.insert
 local UIFont_CustomFont = env.WPM:New("wpm_modules\\ui-font\\custom-font")
 
 
--- Lib Shared Media
-----------------------------------------------------------------------------------------------------
-
 local LibSharedMedia = nil
 
-local function ResolveLibSharedMedia()
+local function GetLibSharedMedia()
     if not LibSharedMedia and LibStub then
         LibSharedMedia = LibStub:GetLibrary("LibSharedMedia-3.0", true)
     end
-
     return LibSharedMedia ~= nil
 end
 
-
--- Font
-----------------------------------------------------------------------------------------------------
 
 local fonts = { names = {}, paths = {} }
 
@@ -30,13 +23,13 @@ function UIFont_CustomFont.RefreshFontList()
     wipe(fonts.names)
     wipe(fonts.paths)
 
-    -- Game Font always first
+    -- Always add the default game font first
     local gameFontPath = GameFontNormal:GetFont()
     tinsert(fonts.names, "Game Font")
     tinsert(fonts.paths, gameFontPath)
 
-    -- Get and sort LibSharedMedia fonts
-    if ResolveLibSharedMedia() then
+    -- Populate LibSharedMedia fonts
+    if GetLibSharedMedia() then
         local lsmFonts = {}
         for name, path in pairs(LibSharedMedia:HashTable("font")) do
             tinsert(lsmFonts, { name = name, path = path })

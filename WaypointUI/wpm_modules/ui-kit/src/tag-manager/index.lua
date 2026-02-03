@@ -1,31 +1,28 @@
-local env              = select(2, ...)
-
-local type             = type
-local find             = string.find
-
+local env = select(2, ...)
 local UIKit_TagManager = env.WPM:New("wpm_modules\\ui-kit\\tag-manager")
-UIKit_TagManager.Id    = { Registry = {} }
-UIKit_TagManager.Tag   = { Registry = {} }
+
+local type = type
+local find = string.find
+local match = string.match
 
 
--- Helper
-----------------------------------------------------------------------------------------------------
+UIKit_TagManager.Id = { Registry = {} }
+UIKit_TagManager.Tag = { Registry = {} }
+
+
 
 local function WithGroup(value, groupID)
     return (value and groupID) and (value .. "_" .. groupID) or value
 end
 
-
--- Group Capture String
-----------------------------------------------------------------------------------------------------
+local GROUP_CAPTURE_PATTERN = "(.-)$groupID(.+)"
 
 function UIKit_TagManager.NewGroupCaptureString(id, groupID)
-    return tostring(id .. "$groupID" .. groupID)
+    return id .. "$groupID" .. groupID
 end
 
 function UIKit_TagManager.ReadGroupCaptureString(groupCaptureString)
-    local id, groupID = string.match(groupCaptureString, "(.-)$groupID(.+)")
-    return id, groupID
+    return match(groupCaptureString, GROUP_CAPTURE_PATTERN)
 end
 
 function UIKit_TagManager.IsGroupCaptureString(groupCaptureString)
@@ -36,8 +33,6 @@ function UIKit_TagManager.IsGroupCaptureString(groupCaptureString)
 end
 
 
--- Id
-----------------------------------------------------------------------------------------------------
 
 function UIKit_TagManager.Id.Add(frame, id, groupID)
     local registry = UIKit_TagManager.Id.Registry
@@ -69,17 +64,9 @@ function UIKit_TagManager.Id.Remove(id, groupID)
     end
 end
 
-
--- Get
-----------------------------------------------------------------------------------------------------
-
 function UIKit_TagManager.GetElementById(id, groupID)
     return UIKit_TagManager.Id.Registry[WithGroup(id, groupID)]
 end
-
-
--- Clean up
-----------------------------------------------------------------------------------------------------
 
 function UIKit_TagManager.CleanupFrame(frame)
     if not frame then return end

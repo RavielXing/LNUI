@@ -30,9 +30,9 @@ local settings = {
   STACK_REGION_SCALE_Y = {key = "stack_region_scale_y", default = 1.4, refresh = {addonTable.Constants.RefreshReason.StackingBehaviour}},
 
   SHOW_NAMEPLATES_ONLY_NEEDED = {key = "show_nameplates_only_needed", default = false, refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},
-  SHOW_NAMEPLATES = {key = "show_nameplates", default = {friendlyNPC = false, friendlyPlayer = false, friendlyMinion = false, enemy = true, enemyMinion = true, enemyMinor = true}, refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},--lnui
-  SHOW_FRIENDLY_IN_INSTANCES = {key = "show_friendly_in_instances_1", default = "never", refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},--lnui
-  SIMPLIFIED_NAMEPLATES = {key = "simplified_nameplates", default = {minion = true, minor = false, instancesNormal = true}, refresh = {addonTable.Constants.RefreshReason.Simplified}},--lnui
+  SHOW_NAMEPLATES = {key = "show_nameplates", default = {friendlyNPC = false, friendlyPlayer = false, friendlyMinion = false, enemy = true, enemyMinion = true, enemyMinor = true}, refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},
+  SHOW_FRIENDLY_IN_INSTANCES = {key = "show_friendly_in_instances_1", default = "never", refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},
+  SIMPLIFIED_NAMEPLATES = {key = "simplified_nameplates", default = {minion = true, minor = false, instancesNormal = true}, refresh = {addonTable.Constants.RefreshReason.Simplified}},
 
   SIMPLIFIED_SCALE = {key = "simplified_scale", default = 0.4, refresh = {addonTable.Constants.RefreshReason.SimplifiedScale}},
 

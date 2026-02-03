@@ -7,9 +7,9 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Notes: TinyTooltip-Remake
+## Notes: A powerful tooltip enhancement addon based on TinyTooltip.
 ## Author: 星野绫-罗宁 CN
-## Version: 0.9.6
+## Version: 1.0.1
 ## SavedVariables: TinyTooltipRemakeDB 
 ## SavedVariablesPerCharacter: TinyTooltipRemakeCharacterDB
 

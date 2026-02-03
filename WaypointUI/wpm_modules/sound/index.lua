@@ -1,15 +1,7 @@
-local env    = select(2, ...)
-local Sound  = env.WPM:New("wpm_modules\\sound")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local env   = select(2, ...)
+local Sound = env.WPM:New("wpm_modules\\sound")
 
 local layers = {}
-
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function InitLayer(layer)
     layers[layer] = true
@@ -20,14 +12,9 @@ local function IsLayerEnabled(layer)
     return layers[layer]
 end
 
-
--- API
-----------------------------------------------------------------------------------------------------
-
 function Sound.PlaySoundFile(layer, filePath, force)
     assert(filePath, "Invalid variable `filePath`")
     if not force and IsLayerEnabled(layer) == false then return end
-
     PlaySoundFile(filePath, "SFX")
 end
 
@@ -35,7 +22,6 @@ function Sound.PlaySound(layer, soundID, force)
     assert(soundID, "Invalid variable `soundID`")
     if not tonumber(soundID) then return end
     if not force and IsLayerEnabled(layer) == false then return end
-
     PlaySound(soundID, "SFX")
 end
 

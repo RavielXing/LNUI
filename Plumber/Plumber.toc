@@ -9,7 +9,7 @@
 ## Category-zhTW: 管理
 ## X-Flavor: retail
 ## X-Expansion: TWW
-## Version: 1.8.5
+## Version: 1.8.6
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
 ## Author: Peterodox
@@ -20,11 +20,8 @@ Initialization.lua
 Locales\Localization.xml
 API.lua
 
-Modules\SharedData.lua
-Modules\SharedFonts.xml
-Modules\SharedWidgets.xml
-Modules\SharedTooltip.lua
-Modules\BlizzardEditMode.lua
+Modules\Shared\Load.xml
+
 Modules\ScenarioTracker.lua
 Modules\ReputationTracker.lua
 #Modules\DirectionArrow.lua
@@ -72,6 +69,7 @@ Modules\UnderlightAngler.lua
 Modules\SpellcastInfo.lua
 Modules\ChatOptions.lua
 Modules\NameplateResources.lua
+Modules\NameplateQuestIndicator.lua
 Modules\StaticPopupEnhancement.xml
 Modules\PlayerTitleUI.lua
 Modules\BlizzardSuperTrack.lua

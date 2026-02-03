@@ -1,7 +1,7 @@
-## Interface: 120000, 120001
+## Interface: 100105
 ## Title: LuaServerDefinitions
 ## Notes: Development Tools
-## Version: #v12.0.0.545
+## Version: #v12.0.0.547
 
 ## X-Curse-Project-ID: 889573
 

@@ -6,15 +6,22 @@ local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\drop"
 
--- 由 电视卫士 于 2026/01/24 为 HomeBound 1.25 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/02/02 为 HomeBound 1.29 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
--- 这应该是最后一版硬编码汉化了，作者已经应我请求加入了本地化框架，今后的本地化适配将在原始发布渠道进行
+-- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
 
 local TWITCH_DROP_ITEM_ID = 263301
 local TWITCH_DROP_DECOR_ID = 15151
 local TWITCH_DROP_END_TIME = 1771351200 
 local TWITCH_DROP_URL = "https://worldofwarcraft.blizzard.com/en-gb/news/24244883/twitch-drop-now-live-get-the-cuddly-green-grrgle-housing-decor-item"
+
+local EXPANSION_NAMES = {
+	[1] = "经典旧世", [2] = "燃烧的远征", [3] = "巫妖王之怒",
+	[4] = "大地的裂变", [5] = "熊猫人之谜", [6] = "德拉诺之王",
+	[7] = "军团再临", [8] = "争霸艾泽拉斯", [9] = "暗影国度",
+	[10] = "巨龙时代", [11] = "地心之战"
+}
 
 hb_settings = hb_settings or {
 	scale = 1.0,
@@ -132,6 +139,27 @@ local function GetCachedNpcName(npcID)
 	end
 	pendingNpcRequests[npcID] = true
 	return db.L_LOADING_VENDOR, true
+end
+
+local function VendorMatchesQuery(npcID, query)
+	local vendorName, isVendorLoading = GetCachedNpcName(npcID)
+	if vendorName and vendorName ~= db.L_LOADING_VENDOR and string.find(string.lower(vendorName), query, 1, true) then
+		return true
+	end
+
+	local items = db.vendorItems[npcID]
+	if items then
+		for _, itemID in ipairs(items) do
+			local itemName, isItemLoading = GetCachedItemName(itemID)
+			if not isItemLoading and itemName and itemName ~= db.L_LOADING_ITEM then
+				if string.find(string.lower(itemName), query, 1, true) then
+					return true
+				end
+			end
+		end
+	end
+
+	return false
 end
 
 local function ItemPassesRequirements(itemID)
@@ -706,10 +734,12 @@ previewFrame:Hide()
 local previewTitle = previewFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 previewTitle:SetFont(STANDARD_TEXT_FONT, 15); previewTitle:SetPoint("TOP", 0, -12); previewTitle:SetText("Decor Reward")
 previewTitle:SetWidth(280); previewTitle:SetTextColor(1, 0.82, 0)
+previewFrame.title = previewTitle
 
 previewFrame.currentReward = nil
 previewFrame.currentRewardIndex = 1
 previewFrame.totalRewards = 0
+previewFrame.isRotating = true
 
 local previewTexture = previewFrame:CreateTexture(nil, "ARTWORK")
 previewTexture:SetSize(288, 288); previewTexture:SetPoint("BOTTOM", 0, 6)
@@ -719,13 +749,17 @@ local previewModel = CreateFrame("PlayerModel", nil, previewFrame)
 previewModel:SetSize(288, 288); previewModel:SetPoint("BOTTOM", 0, 6)
 previewModel.currentModelID = nil
 previewModel:SetScript("OnModelLoaded", function(self)
-	self:MakeCurrentCameraCustom()
-	local modelID = self:GetModelFileID()
-	local posData = db.modelPositions[modelID]
-	if posData then
-		self:SetPosition(posData.model_x, 0, posData.model_z); self:SetCameraPosition(0, 0, posData.camera_y); self:SetCameraDistance(posData.zoom)
+	if currentTab == "vendors" then
+		self:SetPosition(0, 0, 0); self:SetRotation(0); self:SetPortraitZoom(0)
 	else
-		self:SetPosition(0, 0, 0); self:SetCameraPosition(0, 0, 4); self:SetCameraDistance(10)
+		self:MakeCurrentCameraCustom()
+		local modelID = self:GetModelFileID()
+		local posData = db.modelPositions[modelID]
+		if posData then
+			self:SetPosition(posData.model_x, 0, posData.model_z); self:SetCameraPosition(0, 0, posData.camera_y); self:SetCameraDistance(posData.zoom)
+		else
+			self:SetPosition(0, 0, 0); self:SetCameraPosition(0, 0, 4); self:SetCameraDistance(10)
+		end
 	end
 end)
 previewFrame.model = previewModel; previewModel:Hide()
@@ -741,7 +775,7 @@ smallPreviewTexture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 local rotation = 0
 local rotationSpeed = 0.5
 previewFrame:SetScript("OnUpdate", function(self, elapsed)
-	if self:IsShown() and self.model:IsShown() then
+	if self:IsShown() and self.model:IsShown() and self.isRotating then
 		rotation = rotation + (rotationSpeed * elapsed)
 		if rotation >= (math.pi * 2) then rotation = rotation - (math.pi * 2) end
 		self.model:SetFacing(rotation)
@@ -964,11 +998,21 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 		reqMenu:CreateCheckbox(db.L_REPUTATION, function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
 	end
 
+	if currentTab == "professions" then
+		local expMenu = rootDescription:CreateButton(db.L_EXPANSION)
+		for i, name in ipairs(EXPANSION_NAMES) do
+			expMenu:CreateCheckbox(name, function() return activeFilters["expansion"..i] end, function() activeFilters["expansion"..i] = not activeFilters["expansion"..i]; BuildUI() end)
+		end
+	end
+
 	rootDescription:CreateDivider()
-	rootDescription:CreateButton(db.L_RESET_FILTERS, function() 
+	rootDescription:CreateButton(db.L_RESET_FILTERS, function()
 		activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true; 
 		if currentTab == "decor" then activeFilters.achievement = true; activeFilters.quest = true; end
 		if currentTab == "vendors" then activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; end
+		if currentTab == "professions" then
+			for i = 1, #EXPANSION_NAMES do activeFilters["expansion"..i] = true end
+		end
 		BuildUI() 
 		RefreshVendorPopup()
 	end)
@@ -1099,43 +1143,58 @@ local function UpdatePreviewDisplay()
 	local reward = previewFrame.currentReward
 	local index = previewFrame.currentRewardIndex
 	
-	local titleText = db.L_LOADING_ITEM
-	local itemIDForName = reward.itemID
-	
-	if type(itemIDForName) == "table" then
-		itemIDForName = itemIDForName[index]
-	end
-	
-	if itemIDForName then
-		titleText = GetCachedItemName(itemIDForName)
-	else
-		titleText = (type(reward.title) == "table") and reward.title[index] or reward.title or "Decor Reward"
-	end
-	
-	previewTitle:SetText(titleText)
-	
-	local hasPreview = false
-	if reward.model3D then
-		local modelId = (type(reward.model3D) == "table") and reward.model3D[index] or reward.model3D
-		if modelId then
-			previewFrame.model:Show(); previewFrame.texture:Hide(); 
-			
-			if previewFrame.model.currentModelID ~= modelId then
-				previewFrame.model:SetModel(modelId)
-				previewFrame.model.currentModelID = modelId
-				rotation = 0
+	if currentTab == "vendors" then
+		previewFrame.title:Hide(); previewFrame:SetHeight(300); previewFrame.isRotating = false
+		if reward.model3D then
+			previewFrame.model:Show(); previewFrame.texture:Hide()
+			if previewFrame.model.currentModelID ~= reward.model3D then
+				previewFrame.model:SetDisplayInfo(reward.model3D)
+				previewFrame.model.currentModelID = reward.model3D
 			end
-			hasPreview = true
+		else
+			previewFrame:Hide()
 		end
-	elseif reward.texture then
-		local textureId = (type(reward.texture) == "table") and reward.texture[index] or reward.texture
-		if textureId and textureId ~= "" then
-			previewFrame.model:Hide(); previewFrame.texture:Show()
-			local fullTexturePath = GetFullTexturePath(tostring(textureId))
-			if fullTexturePath then previewFrame.texture:SetTexture(fullTexturePath); hasPreview = true end
+	else
+		previewFrame.title:Show(); previewFrame:SetHeight(330); previewFrame.isRotating = true
+
+		local titleText = db.L_LOADING_ITEM
+		local itemIDForName = reward.itemID
+		
+		if type(itemIDForName) == "table" then
+			itemIDForName = itemIDForName[index]
 		end
+		
+		if itemIDForName then
+			titleText = GetCachedItemName(itemIDForName)
+		else
+			titleText = (type(reward.title) == "table") and reward.title[index] or reward.title or "Decor Reward"
+		end
+		
+		previewTitle:SetText(titleText)
+		
+		local hasPreview = false
+		if reward.model3D then
+			local modelId = (type(reward.model3D) == "table") and reward.model3D[index] or reward.model3D
+			if modelId then
+				previewFrame.model:Show(); previewFrame.texture:Hide(); 
+				
+				if previewFrame.model.currentModelID ~= modelId then
+					previewFrame.model:SetModel(modelId)
+					previewFrame.model.currentModelID = modelId
+					rotation = 0
+				end
+				hasPreview = true
+			end
+		elseif reward.texture then
+			local textureId = (type(reward.texture) == "table") and reward.texture[index] or reward.texture
+			if textureId and textureId ~= "" then
+				previewFrame.model:Hide(); previewFrame.texture:Show()
+				local fullTexturePath = GetFullTexturePath(tostring(textureId))
+				if fullTexturePath then previewFrame.texture:SetTexture(fullTexturePath); hasPreview = true end
+			end
+		end
+		if not hasPreview then previewFrame:Hide() end
 	end
-	if not hasPreview then previewFrame:Hide() end
 end
 
 local function CycleReward(direction)
@@ -1272,6 +1331,14 @@ local function CreateVendorLine(parent, vendor, y)
 		GameTooltip:AddLine(db.L_OPEN_VENDOR_ITEMS, 1, 1, 1)
 		GameTooltip:AddLine(db.L_ADD_MAP_PIN, 1, 1, 1)
 		GameTooltip:Show()
+
+		if vendor.model3D then
+			previewFrame.currentReward = vendor
+			previewFrame.totalRewards = 1
+			previewFrame.currentRewardIndex = 1
+			AnchorPreviewToTooltip(previewFrame, GameTooltip)
+			UpdatePreviewDisplay()
+		end
 	end, function(self, button)
 		if button == "LeftButton" then ShowVendorPopup(vendor.id, npcNameCache[vendor.id] or vendor.title)
 		elseif button == "RightButton" then
@@ -1370,7 +1437,18 @@ local function CreateDropLine(parent, dropItem, y)
 			if dropItem.encounter then
 				if dropItem.mapID then C_Map.OpenWorldMap(dropItem.mapID) end
 			elseif dropItem.other then
-				if dropItem.mapID then C_Map.OpenWorldMap(dropItem.mapID) end
+				if dropItem.mapID then
+					if dropItem.x and dropItem.y then
+						if TomTom and hb_settings.useTomTom then
+							TomTom:AddWaypoint(dropItem.mapID, dropItem.x / 100, dropItem.y / 100, { title = dropItem.other })
+						else
+							local waypoint = UiMapPoint.CreateFromCoordinates(dropItem.mapID, dropItem.x / 100, dropItem.y / 100)
+							C_Map.SetUserWaypoint(waypoint)
+							C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+						end
+					end
+					C_Map.OpenWorldMap(dropItem.mapID)
+				end
 			elseif dropItem.sources and #dropItem.sources > 0 then
 				local firstSource = dropItem.sources[1]
 				if TomTom and hb_settings.useTomTom then
@@ -1528,48 +1606,60 @@ function BuildUI()
 					local typeMatch = (rewardType == "quest" and activeFilters.quest) or (rewardType == "achievement" and activeFilters.achievement)
 					if not typeMatch then showStructural = false end
 				end
+				
+				if currentTab == "professions" then
+					local expID = item.expansion or 0
+					if expID > 0 and not activeFilters["expansion"..expID] then
+						showStructural = false
+					end
+				end
+
 				if showStructural then
 					local showSearch = true
 					if currentSearchQuery ~= "" then
-						local nameToCheck = ""
 						if currentTab == "vendors" then
-							nameToCheck = GetCachedNpcName(item.id)
-						elseif currentTab == "drops" or currentTab == "professions" then
-							nameToCheck = GetCachedItemName(item.id)
+							if not VendorMatchesQuery(item.id, currentSearchQuery) then
+								showSearch = false
+							end
 						else
-							local primaryID = item.id
-							if type(item.id) == "table" then primaryID = item.id[currentFaction] end
-							if item.type == "quest" then
-								local qID = primaryID
-								if questTitleCache[qID] then
-									nameToCheck = questTitleCache[qID]
-								else
-									local t = C_QuestLog.GetTitleForQuestID(qID)
-									if t then
-										questTitleCache[qID] = t
-										nameToCheck = t
-									else
-										nameToCheck = ""
-										QuestEventListener:AddCallback(qID, function() 
-											local newT = C_QuestLog.GetTitleForQuestID(qID)
-											if newT then 
-												questTitleCache[qID] = newT
-												RequestUpdate()
-											end
-										end)
-									end
-								end
+							local nameToCheck = ""
+							if currentTab == "drops" or currentTab == "professions" then
+								nameToCheck = GetCachedItemName(item.id)
 							else
-								local _, achievName = GetAchievementInfo(primaryID)
-								nameToCheck = achievName or ""
+								local primaryID = item.id
+								if type(item.id) == "table" then primaryID = item.id[currentFaction] end
+								if item.type == "quest" then
+									local qID = primaryID
+									if questTitleCache[qID] then
+										nameToCheck = questTitleCache[qID]
+									else
+										local t = C_QuestLog.GetTitleForQuestID(qID)
+										if t then
+											questTitleCache[qID] = t
+											nameToCheck = t
+										else
+											nameToCheck = ""
+											QuestEventListener:AddCallback(qID, function() 
+												local newT = C_QuestLog.GetTitleForQuestID(qID)
+												if newT then 
+													questTitleCache[qID] = newT
+													RequestUpdate()
+												end
+											end)
+										end
+									end
+								else
+									local _, achievName = GetAchievementInfo(primaryID)
+									nameToCheck = achievName or ""
+								end
+							end
+							
+							if nameToCheck == "" or (nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true)) then
+								showSearch = false
 							end
 						end
-						
-						if nameToCheck == "" or (nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true)) then
-							showSearch = false
-						end
 					end
-					
+
 					local showReqs = true
 					if currentTab == "vendors" then
 						local hasAnyPass = false
@@ -1871,7 +1961,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
 		if hb_settings.closeOnEsc == nil then hb_settings.closeOnEsc = true end
 		hb_settings.tabFilters = hb_settings.tabFilters or {}
-		local function InitializeTabFilter(tabName, includeType, includeReqs)
+		local function InitializeTabFilter(tabName, includeType, includeReqs, includeExpansions)
 			 if not hb_settings.tabFilters[tabName] then
 					 hb_settings.tabFilters[tabName] = { neutral = true, alliance = true, horde = true }
 					 if includeType then
@@ -1883,12 +1973,17 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 						hb_settings.tabFilters[tabName].quest = true
 						hb_settings.tabFilters[tabName].reputation = true
 					 end
+					 if includeExpansions then
+						for i = 1, #EXPANSION_NAMES do
+							hb_settings.tabFilters[tabName]["expansion"..i] = true
+						end
+					 end
 			 end
 		end
-		InitializeTabFilter("decor", true, false)
-		InitializeTabFilter("vendors", false, true)
-		InitializeTabFilter("drops", false, false)
-		InitializeTabFilter("professions", false, false)
+		InitializeTabFilter("decor", true, false, false)
+		InitializeTabFilter("vendors", false, true, false)
+		InitializeTabFilter("drops", false, false, false)
+		InitializeTabFilter("professions", false, false, true)
 		local ldb = LibStub:GetLibrary("LibDataBroker-1.1", true)
 		if ldb then
 			local dataobj = ldb:NewDataObject("HomeBound", { type = "launcher", icon = 7252953, label = "HomeBound", text = "HomeBound", name = "HomeBound",
@@ -1903,20 +1998,30 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 			LibDBIcon:Register("HomeBound", dataobj, dbHB.minimap)
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
-		if UnitFactionGroup("player") == "Horde" then currentFaction = 2 end
-		local scale = hb_settings.scale or 1.0
-		frame:SetScale(scale); supportFrame:SetScale(scale); vendorPopup:SetScale(scale); wowheadPopup:SetScale(scale)
-		BuildUI()
-		CreateOptionsPanel()
-		UpdateEscBehavior()
-		UpdateKeyBinding()
-		HookMerchantFrame()
-		UpdateTwitchDrop()
-		if not hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound") end
-		wowheadPopup:ClearAllPoints()
-		wowheadPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
-		vendorPopup:ClearAllPoints()
-		vendorPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
+		local catalogSearcher = C_HousingCatalog.CreateCatalogSearcher()
+		local searcherTimer
+
+		catalogSearcher:SetResultsUpdatedCallback(function()
+			if searcherTimer then searcherTimer:Cancel(); searcherTimer = nil end
+			if UnitFactionGroup("player") == "Horde" then currentFaction = 2 end
+			local scale = hb_settings.scale or 1.0
+			frame:SetScale(scale); supportFrame:SetScale(scale); vendorPopup:SetScale(scale); wowheadPopup:SetScale(scale)
+			BuildUI()
+			CreateOptionsPanel()
+			UpdateEscBehavior()
+			UpdateKeyBinding()
+			HookMerchantFrame()
+			UpdateTwitchDrop()
+			if not hb_settings.showMinimapButton then LibDBIcon:Hide("HomeBound") end
+			wowheadPopup:ClearAllPoints()
+			wowheadPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
+			vendorPopup:ClearAllPoints()
+			vendorPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
+			catalogSearcher:SetResultsUpdatedCallback(function() end)
+		end)
+
+		catalogSearcher:RunSearch()
+		searcherTimer = C_Timer.NewTicker(0.5, function() catalogSearcher:RunSearch() end)
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
 		C_Timer.After(0.5, BuildUI)
@@ -1960,3 +2065,5 @@ SlashCmdList["HB"] = function()
 	if not frame:IsShown() then BuildUI() end
 	frame:SetShown(not frame:IsShown())
 end
+
+function HomeBound_OnAddonCompartmentClick() SlashCmdList["HB"]() end

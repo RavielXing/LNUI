@@ -1,359 +1,338 @@
-local env                                                                                                                                          = select(2, ...)
-local Path                                                                                                                                         = env.WPM:Import("wpm_modules\\path")
-local Sound                                                                                                                                        = env.WPM:Import("wpm_modules\\sound")
-local UIFont                                                                                                                                       = env.WPM:Import("wpm_modules\\ui-font")
-local UIKit                                                                                                                                        = env.WPM:Import("wpm_modules\\ui-kit")
-local Frame, LayoutGrid, LayoutVertical, LayoutHorizontal, ScrollView, ScrollBar, Text, Input, LinearSlider, InteractiveRect, LazyScrollView, List = UIKit.UI.Frame, UIKit.UI.LayoutGrid, UIKit.UI.LayoutVertical, UIKit.UI.LayoutHorizontal, UIKit.UI.ScrollView, UIKit.UI.ScrollBar, UIKit.UI.Text, UIKit.UI.Input, UIKit.UI.LinearSlider, UIKit.UI.InteractiveRect, UIKit.UI.LazyScrollView, UIKit.UI.List
-local UIAnim                                                                                                                                       = env.WPM:Import("wpm_modules\\ui-anim")
-local UICSharedMixin                                                                                                                               = env.WPM:Import("wpm_modules\\uic-sharedmixin")
-local GenericEnum                                                                                                                                  = env.WPM:Import("wpm_modules\\generic-enum")
-local Utils_Texture                                                                                                                                = env.WPM:Import("wpm_modules\\utils\\texture")
+local env = select(2, ...)
+local Path = env.WPM:Import("wpm_modules\\path")
+local Sound = env.WPM:Import("wpm_modules\\sound")
+local UIFont = env.WPM:Import("wpm_modules\\ui-font")
+local UIKit = env.WPM:Import("wpm_modules\\ui-kit")
+local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollView, LazyScrollView, ScrollBar, ScrollViewEdge, Input, LinearSlider, HitRect, List = unpack(UIKit.UI.Frames)
+local UIAnim = env.WPM:Import("wpm_modules\\ui-anim")
+local UICSharedMixin = env.WPM:Import("wpm_modules\\uic-sharedmixin")
+local GenericEnum = env.WPM:Import("wpm_modules\\generic-enum")
+local Utils_Texture = env.WPM:Import("wpm_modules\\utils\\texture")
+local UICCommonButton = env.WPM:New("wpm_modules\\uic-common\\button")
 
-local Mixin                                                                                                                                        = Mixin
-local CreateFromMixins                                                                                                                             = CreateFromMixins
+local Mixin = Mixin
+local CreateFromMixins = CreateFromMixins
 
-local UICCommonButton                                                                                                                              = env.WPM:New("wpm_modules\\uic-common\\button")
+Utils_Texture.Preload(Path.Root .. "\\wpm_modules\\uic-common\\resources\\button.png")
+local ATLAS = UIKit.Define.Texture_Atlas{ path = Path.Root .. "\\wpm_modules\\uic-common\\resources\\button.png", inset = 37, scale = 0.5 }
+local UIDef = {
+    Close                           = ATLAS{ left = 64 / 512, top = 256 / 320, right = 128 / 512, bottom = 320 / 320 },
+    SelectionMenu                   = ATLAS{ left = 0 / 512, top = 256 / 320, right = 64 / 512, bottom = 320 / 320 },
 
+    --Red
+    UIButtonRed                     = ATLAS{ left = 0 / 512, top = 0 / 320, right = 128 / 512, bottom = 64 / 320 },
+    UIButtonRed_Highlighted         = ATLAS{ left = 128 / 512, top = 0 / 320, right = 256 / 512, bottom = 64 / 320 },
+    UIButtonRed_Pushed              = ATLAS{ left = 256 / 512, top = 0 / 320, right = 384 / 512, bottom = 64 / 320 },
+    UIButtonRed_Disabled            = ATLAS{ left = 384 / 512, top = 0 / 320, right = 512 / 512, bottom = 64 / 320 },
 
--- Shared
-----------------------------------------------------------------------------------------------------
+    UIButtonRedCompact              = ATLAS{ left = 0 / 512, top = 128 / 320, right = 64 / 512, bottom = 192 / 320 },
+    UIButtonRedCompact_Highlighted  = ATLAS{ left = 64 / 512, top = 128 / 320, right = 128 / 512, bottom = 192 / 320 },
+    UIButtonRedCompact_Pushed       = ATLAS{ left = 128 / 512, top = 128 / 320, right = 192 / 512, bottom = 192 / 320 },
+    UIButtonRedCompact_Disabled     = ATLAS{ left = 192 / 512, top = 128 / 320, right = 256 / 512, bottom = 192 / 320 },
 
-local PATH        = Path.Root .. "\\wpm_modules\\uic-common\\resources\\"
-local FILL        = UIKit.Define.Fill{}
-local ATLAS       = UIKit.Define.Texture_Atlas{ path = PATH .. "button.png", inset = 37, scale = 0.5 }
-local TEXTURE_NIL = UIKit.Define.Texture_NineSlice{ path = nil, inset = 1, scale = 1 }
+    --Gray
+    UIButtonGray                    = ATLAS{ left = 0 / 512, top = 64 / 320, right = 128 / 512, bottom = 128 / 320 },
+    UIButtonGray_Highlighted        = ATLAS{ left = 128 / 512, top = 64 / 320, right = 256 / 512, bottom = 128 / 320 },
+    UIButtonGray_Pushed             = ATLAS{ left = 256 / 512, top = 64 / 320, right = 384 / 512, bottom = 128 / 320 },
+    UIButtonGray_Disabled           = ATLAS{ left = 384 / 512, top = 64 / 320, right = 512 / 512, bottom = 128 / 320 },
 
+    UIButtonGrayCompact             = ATLAS{ left = 0 / 512, top = 192 / 320, right = 64 / 512, bottom = 256 / 320 },
+    UIButtonGrayCompact_Highlighted = ATLAS{ left = 64 / 512, top = 192 / 320, right = 128 / 512, bottom = 256 / 320 },
+    UIButtonGrayCompact_Pushed      = ATLAS{ left = 128 / 512, top = 192 / 320, right = 192 / 512, bottom = 256 / 320 },
+    UIButtonGrayCompact_Disabled    = ATLAS{ left = 192 / 512, top = 192 / 320, right = 256 / 512, bottom = 256 / 320 }
+}
 
-Utils_Texture.PreloadAsset(PATH .. "button.png")
+do --Button
+    local CONTENT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 19 }
+    local CONTENT_SIZE_SQUARE = UIKit.Define.Percentage{ value = 100 }
+    local CONTENT_Y = 0
+    local CONTENT_Y_HIGHLIGHTED = 0
+    local CONTENT_Y_PRESSED = -1
+    local CONTENT_ALPHA_ENABLED = 1
+    local CONTENT_ALPHA_DISABLED = 0.5
 
+    local ButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
--- Base
-----------------------------------------------------------------------------------------------------
+    function ButtonMixin:OnLoad(isRed, isCompact)
+        self:InitButton()
+        self.isRed = isRed
+        self.isCompact = isCompact
 
-local CONTENT_SIZE                            = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 19 }
-local CONTENT_SIZE_SQUARE                     = UIKit.Define.Percentage{ value = 100 }
-
-local BASE_BACKGROUND_RED                     = ATLAS{ left = 0 / 512, top = 0 / 320, right = 128 / 512, bottom = 64 / 320 }
-local BASE_BACKGROUND_RED_HIGHLIGHTED         = ATLAS{ left = 128 / 512, top = 0 / 320, right = 256 / 512, bottom = 64 / 320 }
-local BASE_BACKGROUND_RED_PUSHED              = ATLAS{ left = 256 / 512, top = 0 / 320, right = 384 / 512, bottom = 64 / 320 }
-local BASE_BACKGROUND_RED_DISABLED            = ATLAS{ left = 384 / 512, top = 0 / 320, right = 512 / 512, bottom = 64 / 320 }
-local BASE_BACKGROUND_RED_SQUARE              = ATLAS{ left = 0 / 512, top = 128 / 320, right = 64 / 512, bottom = 192 / 320 }
-local BASE_BACKGROUND_RED_SQUARE_HIGHLIGHED   = ATLAS{ left = 64 / 512, top = 128 / 320, right = 128 / 512, bottom = 192 / 320 }
-local BASE_BACKGROUND_RED_SQUARE_PUSHED       = ATLAS{ left = 128 / 512, top = 128 / 320, right = 192 / 512, bottom = 192 / 320 }
-local BASE_BACKGROUND_RED_SQUARE_DISABLED     = ATLAS{ left = 192 / 512, top = 128 / 320, right = 256 / 512, bottom = 192 / 320 }
-
-local BASE_BACKGROUND_GRAY                    = ATLAS{ left = 0 / 512, top = 64 / 320, right = 128 / 512, bottom = 128 / 320 }
-local BASE_BACKGROUND_GRAY_HIGHLIGHTED        = ATLAS{ left = 128 / 512, top = 64 / 320, right = 256 / 512, bottom = 128 / 320 }
-local BASE_BACKGROUND_GRAY_PUSHED             = ATLAS{ left = 256 / 512, top = 64 / 320, right = 384 / 512, bottom = 128 / 320 }
-local BASE_BACKGROUND_GRAY_DISABLED           = ATLAS{ left = 384 / 512, top = 64 / 320, right = 512 / 512, bottom = 128 / 320 }
-local BASE_BACKGROUND_GRAY_SQUARE             = ATLAS{ left = 0 / 512, top = 192 / 320, right = 64 / 512, bottom = 256 / 320 }
-local BASE_BACKGROUND_GRAY_SQUARE_HIGHLIGHTED = ATLAS{ left = 64 / 512, top = 192 / 320, right = 128 / 512, bottom = 256 / 320 }
-local BASE_BACKGROUND_GRAY_SQUARE_PUSHED      = ATLAS{ left = 128 / 512, top = 192 / 320, right = 192 / 512, bottom = 256 / 320 }
-local BASE_BACKGROUND_GRAY_SQUARE_DISABLED    = ATLAS{ left = 192 / 512, top = 192 / 320, right = 256 / 512, bottom = 256 / 320 }
-
-local CONTENT_Y                               = 0
-local CONTENT_Y_HIGHLIGHTED                   = 0
-local CONTENT_Y_PRESSED                       = -1
-local CONTENT_ALPHA_ENABLED                   = 1
-local CONTENT_ALPHA_DISABLED                  = 0.5
-
-
-local ButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
-
-function ButtonMixin:OnLoad(isRed, is1x)
-    self:InitButton()
-    self.isRed = isRed
-    self.is1x = is1x
-
-    self:RegisterMouseEvents()
-    self:HookButtonStateChange(self.UpdateAnimation)
-    self:HookEnableChange(self.UpdateAnimation)
-    self:HookMouseUp(self.PlayInteractSound)
-    self:UpdateAnimation()
-end
-
-function ButtonMixin:UpdateAnimation()
-    local enabled = self:IsEnabled()
-    local buttonState = self:GetButtonState()
-
-    if not enabled then
-        local texture =
-            self.is1x and (self.isRed and BASE_BACKGROUND_RED_SQUARE_DISABLED or BASE_BACKGROUND_GRAY_SQUARE_DISABLED) or
-            (self.isRed and BASE_BACKGROUND_RED_DISABLED or BASE_BACKGROUND_GRAY_DISABLED)
-
-        self.Texture:background(texture)
-        self.Content:ClearAllPoints()
-        self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
-    elseif buttonState == "NORMAL" then
-        local texture =
-            self.is1x and (self.isRed and BASE_BACKGROUND_RED_SQUARE or BASE_BACKGROUND_GRAY_SQUARE) or
-            (self.isRed and BASE_BACKGROUND_RED or BASE_BACKGROUND_GRAY)
-
-        self.Texture:background(texture)
-        self.Content:ClearAllPoints()
-        self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
-    elseif buttonState == "HIGHLIGHTED" then
-        local texture =
-            self.is1x and (self.isRed and BASE_BACKGROUND_RED_SQUARE_HIGHLIGHED or BASE_BACKGROUND_GRAY_SQUARE_HIGHLIGHTED) or
-            (self.isRed and BASE_BACKGROUND_RED_HIGHLIGHTED or BASE_BACKGROUND_GRAY_HIGHLIGHTED)
-
-        self.Texture:background(texture)
-        self.Content:ClearAllPoints()
-        self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_HIGHLIGHTED, CONTENT_Y_HIGHLIGHTED)
-    elseif buttonState == "PUSHED" then
-        local texture =
-            self.is1x and (self.isRed and BASE_BACKGROUND_RED_SQUARE_PUSHED or BASE_BACKGROUND_GRAY_SQUARE_PUSHED) or
-            (self.isRed and BASE_BACKGROUND_RED_PUSHED or BASE_BACKGROUND_GRAY_PUSHED)
-
-        self.Texture:background(texture)
-        self.Content:ClearAllPoints()
-        self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_PRESSED, CONTENT_Y_PRESSED)
+        self:RegisterMouseEvents()
+        self:HookButtonStateChange(self.UpdateAnimation)
+        self:HookEnableChange(self.UpdateAnimation)
+        self:HookMouseUp(self.PlayInteractSound)
+        self:UpdateAnimation()
     end
 
-    self.Content:SetAlpha(enabled and CONTENT_ALPHA_ENABLED or CONTENT_ALPHA_DISABLED)
-end
+    function ButtonMixin:UpdateAnimation()
+        local enabled = self:IsEnabled()
+        local buttonState = self:GetButtonState()
 
-function ButtonMixin:PlayInteractSound()
-    Sound.PlaySound("UI", SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-end
+        if not enabled then
+            local texture =
+                self.isCompact and (self.isRed and UIDef.UIButtonRedCompact_Disabled or UIDef.UIButtonGrayCompact_Disabled) or
+                (self.isRed and UIDef.UIButtonRed_Disabled or UIDef.UIButtonGray_Disabled)
 
+            self.Texture:background(texture)
+            self.Content:ClearAllPoints()
+            self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
+        elseif buttonState == "NORMAL" then
+            local texture =
+                self.isCompact and (self.isRed and UIDef.UIButtonRedCompact or UIDef.UIButtonGrayCompact) or
+                (self.isRed and UIDef.UIButtonRed or UIDef.UIButtonGray)
 
-UICCommonButton.RedBase = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Frame(name .. ".Content", {
-                unpack(children)
-            })
-                :id("Content", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(CONTENT_SIZE, CONTENT_SIZE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-        })
-        :background(TEXTURE_NIL)
-        :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            self.Texture:background(texture)
+            self.Content:ClearAllPoints()
+            self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
+        elseif buttonState == "HIGHLIGHTED" then
+            local texture =
+                self.isCompact and (self.isRed and UIDef.UIButtonRedCompact_Highlighted or UIDef.UIButtonGrayCompact_Highlighted) or
+                (self.isRed and UIDef.UIButtonRed_Highlighted or UIDef.UIButtonGray_Highlighted)
 
-    frame.Texture = frame:GetTextureFrame()
-    frame.Content = UIKit.GetElementById("Content", id)
+            self.Texture:background(texture)
+            self.Content:ClearAllPoints()
+            self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_HIGHLIGHTED, CONTENT_Y_HIGHLIGHTED)
+        elseif buttonState == "PUSHED" then
+            local texture =
+                self.isCompact and (self.isRed and UIDef.UIButtonRedCompact_Pushed or UIDef.UIButtonGrayCompact_Pushed) or
+                (self.isRed and UIDef.UIButtonRed_Pushed or UIDef.UIButtonGray_Pushed)
 
-    Mixin(frame, ButtonMixin)
-    frame:OnLoad(true)
+            self.Texture:background(texture)
+            self.Content:ClearAllPoints()
+            self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_PRESSED, CONTENT_Y_PRESSED)
+        end
 
-    return frame
-end)
-
-UICCommonButton.GrayBase = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Frame(name .. ".Content", {
-                unpack(children)
-            })
-                :id("Content", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(CONTENT_SIZE, CONTENT_SIZE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-        })
-        :background(TEXTURE_NIL)
-        :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
-    frame.Texture = frame:GetTextureFrame()
-    frame.Content = UIKit.GetElementById("Content", id)
-
-    Mixin(frame, ButtonMixin)
-    frame:OnLoad(false)
-
-    return frame
-end)
-
-UICCommonButton.RedBaseSquare = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Frame(name .. ".Content", {
-                unpack(children)
-            })
-                :id("Content", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(CONTENT_SIZE_SQUARE, CONTENT_SIZE_SQUARE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-        })
-        :background(TEXTURE_NIL)
-        :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
-    frame.Texture = frame:GetTextureFrame()
-    frame.Content = UIKit.GetElementById("Content", id)
-
-    Mixin(frame, ButtonMixin)
-    frame:OnLoad(true, true)
-
-    return frame
-end)
-
-UICCommonButton.GrayBaseSquare = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Frame(name .. ".Content", {
-                unpack(children)
-            })
-                :id("Content", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(CONTENT_SIZE_SQUARE, CONTENT_SIZE_SQUARE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-        })
-        :background(TEXTURE_NIL)
-        :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
-    frame.Texture = frame:GetTextureFrame()
-    frame.Content = UIKit.GetElementById("Content", id)
-
-    Mixin(frame, ButtonMixin)
-    frame:OnLoad(false, true)
-
-    return frame
-end)
-
-
--- Text
-----------------------------------------------------------------------------------------------------
-
-local VARIANT_RED_TEXT_COLOR              = GenericEnum.UIColorRGB.NormalText
-local VARIANT_RED_TEXT_COLOR_HIGHLIGHTED  = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
-local VARIANT_GRAY_TEXT_COLOR             = UIKit.Define.Color_RGBA{ r = 216, g = 216, b = 216, a = 1 }
-local VARIANT_GRAY_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
-
-
-local ButtonTextMixin = {}
-
-function ButtonTextMixin:ButtonText_OnLoad()
-    self:HookButtonStateChange(self.ButtonText_UpdateAnimation)
-end
-
-function ButtonTextMixin:ButtonText_UpdateAnimation()
-    local isRed = self.isRed
-    local enabled = self:IsEnabled()
-    local buttonState = self:GetButtonState()
-
-    if not enabled then
-        self.Text:textColor(isRed and VARIANT_RED_TEXT_COLOR or VARIANT_GRAY_TEXT_COLOR)
-    elseif buttonState == "NORMAL" then
-        self.Text:textColor(isRed and VARIANT_RED_TEXT_COLOR or VARIANT_GRAY_TEXT_COLOR)
-    elseif buttonState == "HIGHLIGHTED" then
-        self.Text:textColor(isRed and VARIANT_RED_TEXT_COLOR_HIGHLIGHTED or VARIANT_GRAY_TEXT_COLOR_HIGHLIGHTED)
-    elseif buttonState == "PUSHED" then
-        self.Text:textColor(isRed and VARIANT_RED_TEXT_COLOR_HIGHLIGHTED or VARIANT_GRAY_TEXT_COLOR_HIGHLIGHTED)
+        self.Content:SetAlpha(enabled and CONTENT_ALPHA_ENABLED or CONTENT_ALPHA_DISABLED)
     end
 
+    function ButtonMixin:PlayInteractSound()
+        Sound.PlaySound("UI", SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+    end
+
+    UICCommonButton.RedBase = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            Frame(name, {
+                Frame(name .. ".Content", {
+                    unpack(children)
+                })
+                    :id("Content", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :size(CONTENT_SIZE, CONTENT_SIZE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            })
+            :background(UIKit.UI.TEXTURE_NIL)
+            :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
+        frame.Texture = frame:GetTextureFrame()
+        frame.Content = UIKit.GetElementById("Content", id)
+
+        Mixin(frame, ButtonMixin)
+        frame:OnLoad(true)
+
+        return frame
+    end)
+
+    UICCommonButton.GrayBase = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            Frame(name, {
+                Frame(name .. ".Content", {
+                    unpack(children)
+                })
+                    :id("Content", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :size(CONTENT_SIZE, CONTENT_SIZE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            })
+            :background(UIKit.UI.TEXTURE_NIL)
+            :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
+        frame.Texture = frame:GetTextureFrame()
+        frame.Content = UIKit.GetElementById("Content", id)
+
+        Mixin(frame, ButtonMixin)
+        frame:OnLoad(false)
+
+        return frame
+    end)
+
+    UICCommonButton.RedBaseSquare = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            Frame(name, {
+                Frame(name .. ".Content", {
+                    unpack(children)
+                })
+                    :id("Content", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :size(CONTENT_SIZE_SQUARE, CONTENT_SIZE_SQUARE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            })
+            :background(UIKit.UI.TEXTURE_NIL)
+            :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
+        frame.Texture = frame:GetTextureFrame()
+        frame.Content = UIKit.GetElementById("Content", id)
+
+        Mixin(frame, ButtonMixin)
+        frame:OnLoad(true, true)
+
+        return frame
+    end)
+
+    UICCommonButton.GrayBaseSquare = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            Frame(name, {
+                Frame(name .. ".Content", {
+                    unpack(children)
+                })
+                    :id("Content", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :size(CONTENT_SIZE_SQUARE, CONTENT_SIZE_SQUARE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+            })
+            :background(UIKit.UI.TEXTURE_NIL)
+            :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
+        frame.Texture = frame:GetTextureFrame()
+        frame.Content = UIKit.GetElementById("Content", id)
+
+        Mixin(frame, ButtonMixin)
+        frame:OnLoad(false, true)
+
+        return frame
+    end)
 end
 
-function ButtonTextMixin:SetText(text)
-    self.Text:SetText(text)
+do --Button (Text)
+    local RED_TEXT_COLOR = GenericEnum.UIColorRGB.NormalText
+    local RED_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
+    local GRAY_TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 216, g = 216, b = 216, a = 1 }
+    local GRAY_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
+
+    local ButtonTextMixin = {}
+
+    function ButtonTextMixin:ButtonText_OnLoad()
+        self:HookButtonStateChange(self.ButtonText_UpdateAnimation)
+    end
+
+    function ButtonTextMixin:ButtonText_UpdateAnimation()
+        local isRed = self.isRed
+        local enabled = self:IsEnabled()
+        local buttonState = self:GetButtonState()
+
+        if not enabled then
+            self.Text:textColor(isRed and RED_TEXT_COLOR or GRAY_TEXT_COLOR)
+        elseif buttonState == "NORMAL" then
+            self.Text:textColor(isRed and RED_TEXT_COLOR or GRAY_TEXT_COLOR)
+        elseif buttonState == "HIGHLIGHTED" then
+            self.Text:textColor(isRed and RED_TEXT_COLOR_HIGHLIGHTED or GRAY_TEXT_COLOR_HIGHLIGHTED)
+        elseif buttonState == "PUSHED" then
+            self.Text:textColor(isRed and RED_TEXT_COLOR_HIGHLIGHTED or GRAY_TEXT_COLOR_HIGHLIGHTED)
+        end
+    end
+
+    function ButtonTextMixin:SetText(text)
+        self.Text:SetText(text)
+    end
+
+    function ButtonTextMixin:GetText()
+        return self.Text:GetText()
+    end
+
+    UICCommonButton.RedWithText = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            UICCommonButton.RedBase(name, {
+                Text(name .. ".Text")
+                    :id("Text", id)
+                    :fontObject(UIFont.UIFontObjectNormal12)
+                    :textColor(RED_TEXT_COLOR)
+                    :size(UIKit.UI.FILL)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
+                unpack(children)
+            })
+            :id("Button", id)
+
+        frame.Text = UIKit.GetElementById("Text", id)
+
+        Mixin(frame, ButtonTextMixin)
+        frame:ButtonText_OnLoad()
+
+        return frame
+    end)
+
+    UICCommonButton.GrayWithText = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            UICCommonButton.GrayBase(name, {
+                Text(name .. ".Text")
+                    :id("Text", id)
+                    :fontObject(UIFont.UIFontObjectNormal12)
+                    :size(UIKit.UI.FILL)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
+                unpack(children)
+            })
+
+        frame.Text = UIKit.GetElementById("Text", id)
+
+        Mixin(frame, ButtonTextMixin)
+        frame:ButtonText_OnLoad()
+
+        return frame
+    end)
 end
 
-function ButtonTextMixin:GetText()
-    return self.Text:GetText()
+do --Button (Close)
+    local SIZE = UIKit.Define.Percentage{ value = 62 }
+
+    UICCommonButton.RedClose = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            UICCommonButton.RedBaseSquare(name, {
+                Frame(name .. ".Close")
+                    :id("Close", id)
+                    :point(UIKit.Enum.Point.Center)
+                    :background(UIDef.Close)
+                    :size(SIZE, SIZE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
+                unpack(children)
+            })
+
+        frame.Close = UIKit.GetElementById("Close", id)
+        frame.CloseTexture = frame.Close:GetTextureFrame()
+
+        return frame
+    end)
 end
 
+do --Button (Selection Menu)
+    local SIZE = 12
 
-UICCommonButton.RedWithText = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        UICCommonButton.RedBase(name, {
-            Text(name .. ".Text")
-                :id("Text", id)
-                :fontObject(UIFont.UIFontObjectNormal12)
-                :textColor(VARIANT_RED_TEXT_COLOR)
-                :size(FILL)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+    local ButtonSelectionMenuMixin = CreateFromMixins(UICSharedMixin.SelectionMenuRemoteMixin)
 
-            unpack(children)
-        })
-        :id("Button", id)
+    function ButtonSelectionMenuMixin:OnLoad()
+        self:InitSelectionMenuRemoteMixin()
+    end
 
-    frame.Text = UIKit.GetElementById("Text", id)
+    UICCommonButton.SelectionMenu = UIKit.Template(function(id, name, children, ...)
+        local frame =
+            UICCommonButton.GrayWithText(name, {
+                Frame(name .. ".Arrow")
+                    :id("Arrow", id)
+                    :point(UIKit.Enum.Point.Right)
+                    :background(UIDef.SelectionMenu)
+                    :size(SIZE, SIZE)
+                    :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
 
-    Mixin(frame, ButtonTextMixin)
-    frame:ButtonText_OnLoad()
+                unpack(children)
+            })
 
-    return frame
-end)
+        frame.Text:textAlignment("LEFT", "MIDDLE")
+        frame.Arrow = UIKit.GetElementById("Arrow", id)
 
-UICCommonButton.GrayWithText = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        UICCommonButton.GrayBase(name, {
-            Text(name .. ".Text")
-                :id("Text", id)
-                :fontObject(UIFont.UIFontObjectNormal12)
-                :size(FILL)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+        Mixin(frame, ButtonSelectionMenuMixin)
+        frame:OnLoad()
 
-            unpack(children)
-        })
-
-    frame.Text = UIKit.GetElementById("Text", id)
-
-    Mixin(frame, ButtonTextMixin)
-    frame:ButtonText_OnLoad()
-
-    return frame
-end)
-
-
--- Close
-----------------------------------------------------------------------------------------------------
-
-local C_TEXTURE = ATLAS{ left = 64 / 512, top = 256 / 320, right = 128 / 512, bottom = 320 / 320 }
-local C_SIZE = UIKit.Define.Percentage{ value = 62 }
-
-
-UICCommonButton.RedClose = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        UICCommonButton.RedBaseSquare(name, {
-            Frame(name .. ".Close")
-                :id("Close", id)
-                :point(UIKit.Enum.Point.Center)
-                :background(C_TEXTURE)
-                :size(C_SIZE, C_SIZE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
-            unpack(children)
-        })
-
-    frame.Close = UIKit.GetElementById("Close", id)
-    frame.CloseTexture = frame.Close:GetTextureFrame()
-
-    return frame
-end)
-
-
--- Selection Menu
-----------------------------------------------------------------------------------------------------
-
-local SM_ARROW_TEXTURE = ATLAS{ left = 0 / 512, top = 256 / 320, right = 64 / 512, bottom = 320 / 320 }
-local SM_ARROW_SIZE    = 12
-
-
-local ButtonSelectionMenuMixin = CreateFromMixins(UICSharedMixin.SelectionMenuRemote)
-
-function ButtonSelectionMenuMixin:OnLoad()
-    self:InitSelectionMenuRemote()
+        return frame
+    end)
 end
-
-
-UICCommonButton.SelectionMenu = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        UICCommonButton.GrayWithText(name, {
-            Frame(name .. ".Arrow")
-                :id("Arrow", id)
-                :point(UIKit.Enum.Point.Right)
-                :background(SM_ARROW_TEXTURE)
-                :size(SM_ARROW_SIZE, SM_ARROW_SIZE)
-                :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
-            unpack(children)
-        })
-
-    frame.Text:textAlignment("LEFT", "MIDDLE")
-    frame.Arrow = UIKit.GetElementById("Arrow", id)
-
-    Mixin(frame, ButtonSelectionMenuMixin)
-    frame:OnLoad()
-
-    return frame
-end)

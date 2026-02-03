@@ -8,7 +8,7 @@ ns.defaults = {
       showTaxiMapNodes = false,--lnui
       
     -- Instance single Zone icon scale and alpha
-      ZoneInstanceScale = 1.5,
+      ZoneInstanceScale = 2,
       ZoneInstanceAlpha = 1,
       ZoneScaleRaids = 2,
       ZoneAlphaRaids = 1,
@@ -26,7 +26,7 @@ ns.defaults = {
       ZoneAlphaPetBattleDungeons = 1,
       
       -- Instance single MiniMap icon scale and alpha
-      MiniMapInstanceScale = 1.5,
+      MiniMapInstanceScale = 2,
       MiniMapInstanceAlpha = 1,
       MiniMapScaleRaids = 2,
       MiniMapAlphaRaids = 1,
@@ -44,7 +44,7 @@ ns.defaults = {
       MiniMapAlphaPetBattleDungeons = 1,
 
     -- Transport single Zone icon scale and alpha 
-      ZoneTransportScale = 1.3,
+      ZoneTransportScale = 1.5,
       ZoneTransportAlpha = 1,
       ZoneScalePortals = 1.5,
       ZoneAlphaPortals = 1,
@@ -68,7 +68,7 @@ ns.defaults = {
       ZoneAlphaRaces = 1,
 
       -- Transport single MiniMap icon scale and alpha 
-      MiniMapTransportScale = 1.3,
+      MiniMapTransportScale = 1.5,
       MiniMapTransportAlpha = 1,
       MiniMapScalePortals = 1.5,
       MiniMapAlphaPortals = 1,
@@ -92,7 +92,7 @@ ns.defaults = {
       MiniMapAlphaRaces = 1,
 
     -- General single Zone icon scale and alpha
-      ZoneGeneralScale = 1.3,
+      ZoneGeneralScale = 1.5,
       ZoneGeneralAlpha = 1,
       ZoneScaleMapNotesIcons = 1.5,
       ZoneAlphaMapNotesIcons = 1,
@@ -128,7 +128,7 @@ ns.defaults = {
       ZoneAlphaPaths = 1,
 
       -- General single MiniMap icon scale and alpha
-      MiniMapGeneralScale = 1.3,
+      MiniMapGeneralScale = 1.5,
       MiniMapGeneralAlpha = 1,
       MiniMapScaleHordeAllyIcons = 1.5,
       MiniMapAlphaHordeAllyIcons = 1,
@@ -162,7 +162,7 @@ ns.defaults = {
       MiniMapAlphaPaths = 1,
 
       -- Dungeon single icon scale and alpha
-      dungeonScale = 1.5,
+      dungeonScale = 2,
       dungeonAlpha = 1,
       DungeonMapScaleExit = 2,
       DungeonMapAlphaExit = 1,
@@ -193,7 +193,7 @@ ns.defaults = {
       NpcNameTargetingChatText = false,--lnui
       TooltipInformations = true,
       DeleteIcons = false,
-      CreateAndCopyLinks = true,--lnui
+      CreateAndCopyLinks = false,
       RestoreAllIcons = false,
       RestoreZoneDeletedIcons = false,
       RestoreContinentDeletedIcons = false,
@@ -223,6 +223,7 @@ ns.defaults = {
       showMiniMapShadowlands = true,
       showMiniMapDragonIsles = true,
       showMiniMapKhazAlgar = true,
+      showMiniMapQuelThalas = true,
     -- MiniMap Instance
       showMiniMapRaids = true,
       showMiniMapDungeons = true,
@@ -243,7 +244,7 @@ ns.defaults = {
       showMiniMapDarkmoon = true,
       showMiniMapRaces = true,
     -- MiniMap Professions
-      MiniMapProfessionsScale = 1.3,
+      MiniMapProfessionsScale = 1.5,
       MiniMapProfessionsAlpha = 1,
       showMiniMapProfessionDetection = false,
       showMiniMapProfessionOrders = true,
@@ -280,7 +281,7 @@ ns.defaults = {
       showMiniMapCatalyst = true,
       showMiniMapZidormi = true,
     -- MiniMap Paths
-      MiniMapPathsScale = 1.3,
+      MiniMapPathsScale = 1.5,
       MiniMapPathsAlpha = 1,
       showMiniMapPaths = true,
       
@@ -298,6 +299,7 @@ ns.defaults = {
       showZoneShadowlands = true,
       showZoneDragonIsles = true,
       showZoneKhazAlgar = true,
+      showZoneQuelThalas = true,
     -- Zone Instance
       showZoneRaids = true,
       showZoneDungeons = true,
@@ -318,7 +320,7 @@ ns.defaults = {
       showZoneDarkmoon = true,
       showZoneRaces = true,
       -- Zone Professions
-      ZoneProfessionsScale = 1.3,
+      ZoneProfessionsScale = 1.5,
       ZoneProfessionsAlpha = 1,
       ZoneProfessionsMixed = true,
       showZoneProfessionDetection = false,
@@ -358,7 +360,7 @@ ns.defaults = {
       showZonePaths = true,
       
     --3 Continent map tab
-      continentScale = 1.3,
+      continentScale = 1.5,
       continentAlpha = 1,
       showContinentMapNotes = true,
       showContinentRaids = true,
@@ -391,9 +393,10 @@ ns.defaults = {
       showContinentShadowlands = true,
       showContinentDragonIsles = true,
       showContinentKhazAlgar = true,
+      showContinentQuelThalas = true,
 
       --4 Azeroth map tab
-      azerothScale = 1.3,
+      azerothScale = 1.5,
       azerothAlpha = 1,
       showAzerothMapNotes = true,
       showAzerothRaids = false,--lnui
@@ -421,7 +424,7 @@ ns.defaults = {
       showAzerothKhazAlgar = true,
 
     --5 Cosmos map tab
-      cosmosScale = 1.3,
+      cosmosScale = 1.5,
       cosmosAlpha = 1,
       showCosmosKalimdor = true,
       showCosmosEasternKingdom = true,
@@ -435,6 +438,7 @@ ns.defaults = {
       showCosmosShadowlands = true,
       showCosmosDragonIsles = true,
       showCosmosKhazAlgar = true,
+      showCosmosQuelThalas = true,
 
     --6 Inside Dungeon Map tab
       showDungeonExit = true,
@@ -468,9 +472,10 @@ ns.defaults = {
       showCapitalsDornogal = true,
       showCapitalsDarkmoon = true,
       showCapitalsRaces = true,
+      showCapitalsSilvermoonMN = true,
 
     --Capital Instances
-      CapitalsInstanceScale = 1.5,
+      CapitalsInstanceScale = 2,
       CapitalsInstanceAlpha = 1,
       showCapitalsRaids = true,
       showCapitalsDungeons = true,
@@ -478,7 +483,7 @@ ns.defaults = {
       showCapitalsMultiple = true,
 
     --Capital Transport
-      CapitalsTransportScale = 1.3,
+      CapitalsTransportScale = 1.5,
       CapitalsTransportAlpha = 1,
       showCapitalsPortals = true,
       showCapitalsZeppelins = true,
@@ -489,7 +494,7 @@ ns.defaults = {
       showCapitalsFP = true,
 
     -- Capital Professions
-      CapitalsProfessionsScale = 1.3,
+      CapitalsProfessionsScale = 1.5,
       CapitalsProfessionsAlpha = 1,
       showCapitalsProfessionDetection = false,
       showCapitalsProfessionsMixed = true,
@@ -511,7 +516,7 @@ ns.defaults = {
       showCapitalsFirstAid = true,
 
     --Capital General
-      CapitalsGeneralScale = 1.3,
+      CapitalsGeneralScale = 1.5,
       CapitalsGeneralAlpha = 1,
       showCapitalsMapNotes = true,
       showCapitalsInnkeeper = true,
@@ -533,7 +538,7 @@ ns.defaults = {
       showCapitalsMountMerchent = true,
 
     -- Capital Class Hall
-      CapitalsClassHallScale = 1.3,
+      CapitalsClassHallScale = 1.5,
       CapitalsClassHallAlpha = 1,
       showCapitalsClassHallEntrance = true,
       showCapitalsClassHallPaths = true,
@@ -574,9 +579,10 @@ ns.defaults = {
       showMinimapCapitalsDornogal = true,
       showMinimapCapitalsDarkmoon = true,
       showMinimapCapitalsRaces = true,
+      showMinimapCapitalsSilvermoonMN = true,
 
     --Capital Minimap Instances
-      MinimapCapitalsInstanceScale = 1.3,
+      MinimapCapitalsInstanceScale = 1.5,
       MinimapCapitalsInstanceAlpha = 1,
       showMinimapCapitalsRaids = true,
       showMinimapCapitalsDungeons = true,
@@ -584,7 +590,7 @@ ns.defaults = {
       showMinimapCapitalsMultiple = true,
 
     --Capital Minimap Transport
-      MinimapCapitalsTransportScale = 1.3,
+      MinimapCapitalsTransportScale = 1.5,
       MinimapCapitalsTransportAlpha = 1,
       showMinimapCapitalsPortals = true,
       showMinimapCapitalsZeppelins = true,
@@ -595,7 +601,7 @@ ns.defaults = {
       showMinimapCapitalsFP = true,
 
     -- Capital Minimap Professions
-      MinimapCapitalsProfessionsScale = 1.3,
+      MinimapCapitalsProfessionsScale = 1.5,
       MinimapCapitalsProfessionsAlpha = 1,
       showMinimapCapitalsProfessionDetection = false,
       showMinimapCapitalsProfessionsMixed = true,
@@ -617,7 +623,7 @@ ns.defaults = {
       showMinimapCapitalsFirstAid = true,
 
     --Capital Minimap General
-      MinimapCapitalsGeneralScale = 1.3,
+      MinimapCapitalsGeneralScale = 1.5,
       MinimapCapitalsGeneralAlpha = 1,   
       showMinimapCapitalsMapNotes = true,     
       showMinimapCapitalsInnkeeper = true,
@@ -639,7 +645,7 @@ ns.defaults = {
       showMinimapCapitalsMountMerchent = true,
 
     -- Capital Class Hall
-      MinimapCapitalsClassHallScale = 1.3,
+      MinimapCapitalsClassHallScale = 1.5,
       MinimapCapitalsClassHallAlpha = 1,
       showMinimapCapitalsClassHallEntrance = true,
       showMinimapCapitalsClassHallPaths = true,

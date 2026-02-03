@@ -1,5 +1,5 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("Details", "zhTW") 
-
+local L = LibStub("AceLocale-3.0"):NewLocale("Details", "zhTW") 
 if not L then return end 
 
 L["ABILITY_ID"] = "技能 ID"
@@ -186,7 +186,7 @@ L["STRING_DODGE"] = "閃避"
 L["STRING_DOT"] = "持續性傷害 (DoT)"
 L["STRING_DPS"] = "每秒傷害 (DPS)"
 L["STRING_EMPTY_SEGMENT"] = "空的戰鬥記錄"
-L["STRING_ENABLE_DO_NOT_DISTURB"] = "啟用勿打擾"
+L["STRING_ENABLE_DO_NOT_DISTURB"] = "啟用請勿打擾"
 L["STRING_ENABLED"] = "啟用"
 L["STRING_ENVIRONMENTAL_DROWNING"] = "環境 (溺水)"
 L["STRING_ENVIRONMENTAL_FALLING"] = "環境 (墜落)"
@@ -324,7 +324,7 @@ L["STRING_LAST_COOLDOWN"] = "最後的冷卻時間"
 L["STRING_LEFT"] = "左"
 L["STRING_LEFT_CLICK_SHARE"] = "點一下左鍵來報告。"
 L["STRING_LEFT_TO_RIGHT"] = "由左到右"
-L["STRING_LIKES_YOU_GAVE"] = "你按過的讚"
+L["STRING_LIKES_YOU_GAVE"] = "你給的讚"
 L["STRING_LOCK_DESC"] = "鎖定或解鎖視窗"
 L["STRING_LOCK_WINDOW"] = "鎖定"
 L["STRING_MASTERY"] = "精通"
@@ -862,8 +862,6 @@ L["STRING_OPTIONS_MPLUS_AUTO_CLOSE_TIME_DESC"] = "多久後要自動關閉「顯
 L["STRING_OPTIONS_MPLUS_BOSSNEWCOMBAT"] = "開王開始新的戰鬥"
 L["STRING_OPTIONS_MPLUS_BOSSNEWCOMBAT_DESC"] = "如果正在戰鬥中時拉到首領了，會結束原本的戰鬥，然後開始新的首領戰鬥記錄。"
 L["STRING_OPTIONS_MPLUS_DPS_ANCHOR"] = "整場戰鬥記錄 DPS 計算"
-L["STRING_OPTIONS_MPLUS_MAKEOVERALL"] = "產生整場戰鬥記錄"
-L["STRING_OPTIONS_MPLUS_MAKEOVERALL_DESC"] = "通關後，此選項會建立新的戰鬥記錄，包含這次通關的戰鬥資料。"
 L["STRING_OPTIONS_MPLUS_MERGETRASH"] = "合併清理小怪"
 L["STRING_OPTIONS_MPLUS_PANELS_ANCHOR"] = "面板"
 L["STRING_OPTIONS_MPLUS_SHOWENDPANEL"] = "顯示 M+ 結束面板"
@@ -1469,6 +1467,7 @@ L["STRING_QUERY_INSPECT_REFRESH"] = "需要重新整理"
 L["STRING_RAID_WIDE"] = "[*] 團隊冷卻時間"
 L["STRING_RAIDCHECK_PLUGIN_DESC"] = "在團隊副本內時，在 Details! 的標題列顯示圖示，表示精煉、食物和偷爆發藥水的使用狀態。"
 L["STRING_RAIDCHECK_PLUGIN_NAME"] = "準備確認"
+L["STRING_RECENT_PLAYERS"] = "近期玩家："
 L["STRING_REPORT"] = "來自"
 L["STRING_REPORT_BUTTON_TOOLTIP"] = "點一下打開報告對話框"
 L["STRING_REPORT_FIGHT"] = "戰鬥"
@@ -1536,6 +1535,23 @@ L["STRING_SEGMENTS_LIST_WASTED_TIME"] = "非戰鬥中"
 L["STRING_SHIELD_HEAL"] = "阻擋"
 L["STRING_SHIELD_OVERHEAL"] = "浪費"
 L["STRING_SHORTCUT_RIGHTCLICK"] = "點右鍵關閉"
+L["STRING_SIMPLE_TEXT_FORMAT"] = "使用簡單文字格式"
+L["STRING_SIMPLE_TEXT_FORMAT_ASLIGNED"] = "使用對齊文字"
+L["STRING_SIMPLE_TEXT_FORMAT_ASLIGNED_DESC"] = "文字以欄位對齊，設定欄位之間的間距。"
+L["STRING_SIMPLE_TEXT_FORMAT_ASLIGNED_SPACE_BETWEEN"] = "欄位間距"
+L["STRING_SIMPLE_TEXT_FORMAT_DESC"] = "啟用下面三條規則。"
+L["STRING_SIMPLE_TEXT_FORMAT_TEMPLATE2"] = "不顯示百分比"
+L["STRING_SIMPLE_TEXT_FORMAT_TEMPLATE3"] = "僅顯示總計"
+L["STRING_SIMPLE_TEXT_FORMAT_TEMPLATE4"] = "使用 | 作為分隔符"
+L["STRING_SIMPLE_TEXT_FORMAT_TEMPLATE5"] = "使用 [方括號] 分隔"
+L["STRING_SIMPLE_TEXT_FORMAT_TEMPLATE6"] = "總計 (DPS) 百分比"
+L["STRING_SIMPLE_TEXT_FORMAT_TITLE"] = "右側文字：簡單或對齊"
+L["STRING_SIMPLE_TEXT_FORMAT_TYPE1"] = [=[當該行包含總計與百分比資訊時。
+|cFFAAAAAA%s 順序：總計，百分比。]=]
+L["STRING_SIMPLE_TEXT_FORMAT_TYPE2"] = [=[當該行包含總計與每秒資訊時。
+|cFFAAAAAA%s 順序：總計，每秒。]=]
+L["STRING_SIMPLE_TEXT_FORMAT_TYPE3"] = [=[當該行包含總計、每秒與百分比資訊時。
+|cFFAAAAAA%s 順序：總計，每秒，百分比。]=]
 L["STRING_SLASH_API_DESC"] = "打開 API 面板來建立外掛套件、自訂顯示內容、提醒效果...等。"
 L["STRING_SLASH_CAPTURE_DESC"] = "打開或關閉所有資料擷取。"
 L["STRING_SLASH_CAPTUREOFF"] = "全部的資料擷取都已關閉。"
@@ -1588,6 +1604,7 @@ L["STRING_TOOOLD"] = "無法安裝，因為你的 Details! 版本太舊。"
 L["STRING_TOP"] = "上"
 L["STRING_TOP_TO_BOTTOM"] = "從上到下"
 L["STRING_TOTAL"] = "總計"
+L["STRING_TRAINING_DUMMY"] = "訓練假人"
 L["STRING_TRANSLATE_LANGUAGE"] = "請幫忙翻譯 Details!"
 L["STRING_TUTORIAL_FULLY_DELETE_WINDOW"] = [=[你關閉了視窗，任何時候都可以再次將它打開。
 

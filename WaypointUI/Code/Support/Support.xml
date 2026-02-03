@@ -5,4 +5,5 @@
 	<Script file="UnlimitedMapPinDistance.lua"/>
 	<Script file="MapPinEnhanced.lua"/>
 	<Script file="TomTom.lua"/>
+	<Script file="DugisGuideViewerZ.lua"/>
 </Ui>

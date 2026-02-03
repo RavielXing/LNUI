@@ -1,20 +1,11 @@
-local env          = select(2, ...)
-
-local type         = type
-local getmetatable = getmetatable
-local gmatch       = string.gmatch
-
+local env = select(2, ...)
 local SlashCommand = env.WPM:New("wpm_modules\\slash-command")
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
+local type = type
+local getmetatable = getmetatable
+local gmatch = string.gmatch
 
 local commandIndexes = {}
-
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function ParseTokens(message)
     local tokens = {}
@@ -67,10 +58,6 @@ local function RemoveCommand(name)
     commandIndexes[name] = nil
 end
 
-
--- API
-----------------------------------------------------------------------------------------------------
-
 function SlashCommand.GetTokens(message)
     return ParseTokens(message)
 end
@@ -103,9 +90,9 @@ function SlashCommand.AddFromSchema(schema)
             local commands = entry.command
             local name = entry.name
             if type(commands) == "table" then
-                for j = 1, #commands do
+                for _, cmd in ipairs(commands) do
                     commandIndexes[name] = (commandIndexes[name] or 0) + 1
-                    RegisterCommand(name, commands[j], entry.callback, commandIndexes[name])
+                    RegisterCommand(name, cmd, entry.callback, commandIndexes[name])
                 end
             else
                 commandIndexes[name] = (commandIndexes[name] or 0) + 1

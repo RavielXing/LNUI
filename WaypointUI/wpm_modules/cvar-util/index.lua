@@ -1,13 +1,11 @@
-local env      = select(2, ...)
-
-local GetCVar  = GetCVar
-local SetCVar  = SetCVar
-local wipe     = table.wipe
-local tinsert  = table.insert
-
+local env = select(2, ...)
 local CVarUtil = env.WPM:New("wpm_modules\\cvar-util")
 
-CVarUtil.Enum  = {
+local GetCVar = GetCVar
+local SetCVar = SetCVar
+local wipe = table.wipe
+
+CVarUtil.Enum = {
     TemporaryType = {
         Permanent           = 1,
         UntilLogout         = 2,
@@ -15,10 +13,6 @@ CVarUtil.Enum  = {
         ManualOrLogout      = 4
     }
 }
-
-
--- Temporary cvar handler
-----------------------------------------------------------------------------------------------------
 
 local untilLogoutList = {}
 local untilCombatOrLogoutList = {}
@@ -37,21 +31,21 @@ local function AddToTemporaryList(temporaryType, name, originalValue)
     end
 end
 
-local function ClearTemporaryList(temporaryType)
+function CVarUtil.ClearTemporaryList(temporaryType)
     local list = LIST_LOOKUP[temporaryType]
     if list then
         wipe(list)
     end
 end
 
-local function RemoveFromTemporaryList(temporaryType, name)
+function CVarUtil.RemoveFromTemporaryList(temporaryType, name)
     local list = LIST_LOOKUP[temporaryType]
     if list then
         list[name] = nil
     end
 end
 
-local function WashList(temporaryType)
+function CVarUtil.WashList(temporaryType)
     local list = LIST_LOOKUP[temporaryType]
     if list then
         for k, v in pairs(list) do
@@ -61,55 +55,19 @@ local function WashList(temporaryType)
     end
 end
 
-local TemporaryEL = CreateFrame("Frame")
-TemporaryEL:RegisterEvent("ADDONS_UNLOADING")
-TemporaryEL:RegisterEvent("PLAYER_REGEN_DISABLED")
-TemporaryEL:SetScript("OnEvent", function(self, event, ...)
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDONS_UNLOADING")
+f:RegisterEvent("PLAYER_REGEN_DISABLED")
+f:SetScript("OnEvent", function(self, event, ...)
     if event == "ADDONS_UNLOADING" then
-        WashList(CVarUtil.Enum.TemporaryType.UntilLogout)
-        WashList(CVarUtil.Enum.TemporaryType.UntilCombatOrLogout)
-        WashList(CVarUtil.Enum.TemporaryType.ManualOrLogout)
+        CVarUtil.WashList(CVarUtil.Enum.TemporaryType.UntilLogout)
+        CVarUtil.WashList(CVarUtil.Enum.TemporaryType.UntilCombatOrLogout)
+        CVarUtil.WashList(CVarUtil.Enum.TemporaryType.ManualOrLogout)
     elseif event == "PLAYER_REGEN_DISABLED" then
-        WashList(CVarUtil.Enum.TemporaryType.UntilCombatOrLogout)
+        CVarUtil.WashList(CVarUtil.Enum.TemporaryType.UntilCombatOrLogout)
     end
 end)
 
-
--- Protected event handler
-----------------------------------------------------------------------------------------------------
-
---[[
-local dirtyNames = {}
-local dirtyValues = {}
-local dirtyTemporaryTypes = {}
-
-local function Wash()
-    if InCombatLockdown() or not dirtyNames or not dirtyValues or not dirtyTemporaryTypes then return end
-
-    for i = 1, #dirtyNames do
-        local name = dirtyNames[i]
-        local value = dirtyValues[i]
-        local temporaryType = dirtyTemporaryTypes[i]
-
-        SetCVar(name, value)
-
-        if temporaryType ~= CVarUtil.Enum.TemporaryType.Permanent then
-            addToTemporaryList(temporaryType, name, previousValue)
-        end
-    end
-
-    wipe(dirtyNames)
-    wipe(dirtyValues)
-    wipe(dirtyTemporaryTypes)
-end
-
-local ProtectedEL = CreateFrame("Frame")
-ProtectedEL:RegisterEvent("PLAYER_REGEN_ENABLED")
-ProtectedEL:SetScript("OnEvent", Wash)
-]]
-
--- API
-----------------------------------------------------------------------------------------------------
 
 function CVarUtil.GetCVar(name)
     return GetCVar(name)
@@ -125,9 +83,5 @@ function CVarUtil.SetCVar(name, value, temporaryType)
 end
 
 function CVarUtil.ResetManualCVars()
-    WashList(CVarUtil.Enum.TemporaryType.ManualOrLogout)
+    CVarUtil.WashList(CVarUtil.Enum.TemporaryType.ManualOrLogout)
 end
-
-CVarUtil.ClearTemporaryList      = ClearTemporaryList
-CVarUtil.RemoveFromTemporaryList = RemoveFromTemporaryList
-CVarUtil.WashList                = WashList

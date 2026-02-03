@@ -1,22 +1,17 @@
 local addonName, env = ...
+local CallbackRegistry = env.WPM:Import("wpm_modules\\callback-registry")
+local WoWClient_Events = env.WPM:New("wpm_modules\\wow-client\\events")
 
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 
-local CallbackRegistry = env.WPM:Import("wpm_modules\\callback-registry")
-local WoWClient_Events = env.WPM:New("wpm_modules\\wow-client\\events")
-
-
--- Events
-----------------------------------------------------------------------------------------------------
-
 do -- UI Scale Changed
     local lastChangedTime = 0
-    local thresholdToClassifyAsEnd = 0.25
+    local scaleChangeDebounceTime = 0.25
 
     local awaitScaleEnd = CreateFrame("Frame")
     awaitScaleEnd:SetScript("OnUpdate", function()
-        if GetTime() < lastChangedTime + thresholdToClassifyAsEnd then return end
+        if GetTime() < lastChangedTime + scaleChangeDebounceTime then return end
         awaitScaleEnd:Hide()
         CallbackRegistry.Trigger("WoWClient.OnUIScaleChanged")
     end)

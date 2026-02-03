@@ -1,22 +1,13 @@
-local env          = select(2, ...)
+local env = select(2, ...)
+local Struct = env.WPM:New("wpm_modules\\struct")
 
-local type         = type
-local next         = next
-local rawget       = rawget
-local rawset       = rawset
+local type = type
+local next = next
+local rawget = rawget
+local rawset = rawset
 local setmetatable = setmetatable
 
-local Struct       = env.WPM:New("wpm_modules\\struct")
-
-
--- Shared
-----------------------------------------------------------------------------------------------------
-
 local cachedMetatables = setmetatable({}, { __mode = "k" })
-
-
--- Helpers
-----------------------------------------------------------------------------------------------------
 
 local function IsStruct(value)
     return type(value) == "table" and rawget(value, "isStruct")
@@ -119,12 +110,12 @@ local function IndexDefinition(structType, key)
 end
 
 local function CreateInstance(structType, initialValues)
-    local schema        = rawget(structType, "definition")
-    local instance      = initialValues or {}
+    local schema = rawget(structType, "definition")
+    local instance = initialValues or {}
 
-    instance.id         = rawget(structType, "id")
+    instance.id = rawget(structType, "id")
     instance.definition = schema
-    instance.isStruct   = true
+    instance.isStruct = true
 
     setmetatable(instance, GetOrCreateInstanceMetatable(schema))
 
@@ -144,10 +135,6 @@ local definitionMetatable = {
     __eq    = CompareById,
     __call  = CreateInstance
 }
-
-
--- API
-----------------------------------------------------------------------------------------------------
 
 local structID = 0
 

@@ -1,30 +1,20 @@
-local env            = select(2, ...)
-
-local type           = type
-local CreateFrame    = CreateFrame
-
-local UIAnim_Easing  = env.WPM:Import("wpm_modules\\ui-anim\\easing")
+local env = select(2, ...)
+local UIAnim_Easing = env.WPM:Import("wpm_modules\\ui-anim\\easing")
 local UIAnim_Methods = env.WPM:New("wpm_modules\\ui-anim\\methods")
 
-local LINEAR_EASING  = UIAnim_Easing.Linear
+local type = type
+local CreateFrame = CreateFrame
+local LINEAR_EASING = UIAnim_Easing.Linear
 
-
--- Shared
-----------------------------------------------------------------------------------------------------
-
-local activeInstances     = {}
+local activeInstances = {}
 local activeInstanceCount = 0
-local instancePool        = {}
-local instancePoolCount   = 0
-local updateFrame         = CreateFrame("Frame")
-local isRunning           = false
+local instancePool = {}
+local instancePoolCount = 0
+local updateFrame = CreateFrame("Frame")
+local isRunning = false
 
-local noopHandle          = {}
+local noopHandle = {}
 function noopHandle:Stop() end
-
-
--- Internal
-----------------------------------------------------------------------------------------------------
 
 local function StopAnimation(instance)
     if instance then
@@ -97,10 +87,6 @@ local function ProcessAnimations(_, deltaTime)
     end
 end
 
-
--- API
-----------------------------------------------------------------------------------------------------
-
 function UIAnim_Methods.AnimateNumber(startValue, endValue, duration, easing, onUpdate, onFinish)
     local easingFunction = type(easing) == "function" and easing or UIAnim_Easing[easing] or LINEAR_EASING
 
@@ -119,17 +105,17 @@ function UIAnim_Methods.AnimateNumber(startValue, endValue, duration, easing, on
         instance = { Stop = StopAnimation }
     end
 
-    instance.startValue                  = startValue
-    instance.valueDelta                  = endValue - startValue
-    instance.inverseDuration             = 1 / duration
-    instance.elapsedTime                 = 0
-    instance.easingFunction              = easingFunction
-    instance.updateCallback              = onUpdate
-    instance.finishCallback              = onFinish
-    instance.stopped                     = false
+    instance.startValue = startValue
+    instance.valueDelta = endValue - startValue
+    instance.inverseDuration = 1 / duration
+    instance.elapsedTime = 0
+    instance.easingFunction = easingFunction
+    instance.updateCallback = onUpdate
+    instance.finishCallback = onFinish
+    instance.stopped = false
 
-    activeInstanceCount                  = activeInstanceCount + 1
-    instance.index                       = activeInstanceCount
+    activeInstanceCount = activeInstanceCount + 1
+    instance.index = activeInstanceCount
     activeInstances[activeInstanceCount] = instance
 
     if not isRunning then
@@ -140,12 +126,11 @@ function UIAnim_Methods.AnimateNumber(startValue, endValue, duration, easing, on
     return instance
 end
 
-
 --[[
 local value = 0
 local UIAnim_Enum = env.WPM:Import("wpm_modules\\ui-anim\\enum")
 UIAnim_Methods.AnimateNumber(0, 100, 5, UIAnim_Enum.Easing.ExpoIn, function(val)
     value = val
-    print("Animated value:", value)
+    print(value)
 end)
 ]]

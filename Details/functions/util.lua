@@ -5,6 +5,8 @@
 	local Loc = LibStub("AceLocale-3.0"):GetLocale ( "Details" )
 	local addonName, Details222 = ...
 	local _
+	---@type detailsframework
+	local detailsFramework = DetailsFramework
 
 	local upper = string.upper --lua local
 	local ipairs = ipairs --lua local
@@ -32,50 +34,47 @@
 	local UnitAffectingCombat = UnitAffectingCombat --wow api local
 	local _InCombatLockdown = InCombatLockdown --wow api local
 
+	function Details:SimpleFormat(fontString2, fontString3, fontString4, total, perSecond, perCent, ruleToUse)
+		if Details.righttext_simple_formatting.enabled then
+			if (ruleToUse == 3) then
+				local string = Details.righttext_simple_formatting.format_tsp
+				fontString4:SetText(string.format(string, total, perSecond, perCent))
 
-	---@class details : table
-	---@field gump detailsframework
-	---@field tabela_instancias instance[]
-	---@field tabela_vigente combat
-	---@field tabela_overall_combat combat
-	---@field tabela_pets table
-	---@field IsInMythicPlus fun(self:details):boolean
-	---@field FindBuffDuration fun(self:details, unitId:string, spellId:number, casterName:string):number|nil, number|nil
-	---@field FindBuffDurationByUnitName fun(self:details, targetString:string, spellId:number, casterString:string):number|nil, number|nil
-	---@field FindDebuffDuration fun(self:details, unitId:string, spellId:number, casterName:string):number|nil, number|nil
-	---@field FindDebuffDurationByUnitName fun(self:details, targetString:string, spellId:number, casterString:string):number|nil, number|nil
-	---@field FindBuffCastedBy fun(self:details, unitId:string, buffSpellId:number, casterName:string):string|nil, string|nil, number|nil, string|nil, number|nil, number|nil, string|nil, boolean|nil, boolean|nil, number|nil, boolean|nil, boolean|nil, boolean|nil, boolean|nil
-	---@field FindBuffCastedByUnitName fun(self:details, targetString:string, buffSpellId:number, casterString:string):string|nil, string|nil, number|nil, string|nil, number|nil, number|nil, string|nil, boolean|nil, boolean|nil, number|nil, boolean|nil, boolean|nil, boolean|nil, boolean|nil
-	---@field FindUnitIDByUnitSerial fun(self:details, unitSerial:string):string|nil
-	---@field GetNpcIdFromGuid fun(self:details, guid:string):number
-	---@field GetSourceFromNpcId fun(self:details, npcId:number):string?
-	---@field GetRaidLeader fun(self:details):string, string
-	---@field GetOrderNumber fun(self:details):number
-	---@field LowerizeKeys fun(self:details, _table:table):table
-	---@field UseEastAsianNumericalSystem fun(self:details)
-	---@field UseWestNumericalSystem fun(self:details)
-	---@field ToK fun(self:details, numero:number):string
-	---@field ToK2 fun(self:details, numero:number):string
-	---@field ToK0 fun(self:details, numero:number):string
-	---@field ToKMin fun(self:details, numero:number):string
-	---@field ToK2Min fun(self:details, numero:number):string
-	---@field ToK0Min fun(self:details, numero:number):string
-	---@field ToKReport fun(self:details, numero:number):string
-	---@field Format fun(self:details, n:number, custom:string):string
-	---@field comma_value fun(self:details, n:number):string
-	---@field comma_value_raw fun(self:details, n:string):string
-	---@field FadeHandler table
-	---@field FadeHandler.frames table
-	---@field FadeHandler.OnUpdateFrame frame
-	---@field FadeHandler.Fader fun(self:details, frame:frame, animationType:string, speed:number, hideType:string, param5:string)
-	---@field NoToK fun(self:details, numero:number):number
-	---@field GetCurrentToKFunction fun(self:details):function
-	---@field SetNumericalSystemOverride fun(self:details, language:string)
-	---@field GetNumericalSystem fun(self:details):number
-	---@field SelectNumericalSystem fun(self:details, system:number)
-	---@field UpdateToKFunctions fun(self:details)
-	---@field ArePlayersInCombat fun(self:details):boolean
+			elseif (ruleToUse == 2) then
+				local string = Details.righttext_simple_formatting.format_ts
+				fontString4:SetText(string.format(string, total, perSecond))
+				return
 
+			elseif (ruleToUse == 1) then
+				local string = Details.righttext_simple_formatting.format_tp
+				fontString4:SetText(string.format(string, total, perCent))
+			else -- -1 default to just show total
+				fontString4:SetText(total)
+			end
+
+		elseif (Details.righttext_simple_formatting.use_alignment) then
+			if (ruleToUse == 3) then
+				fontString2:SetText(total)
+				fontString3:SetText(perSecond)
+				fontString4:SetText(perCent)
+
+			elseif (ruleToUse == 2) then
+				fontString2:SetText("")
+				fontString3:SetText(total)
+				fontString4:SetText(perSecond)
+
+			elseif (ruleToUse == 1) then
+				fontString2:SetText("")
+				fontString3:SetText(total)
+				fontString4:SetText(perCent)
+
+			else -- -1 default to just show total
+				fontString2:SetText("")
+				fontString3:SetText("")
+				fontString4:SetText(total)
+			end
+		end
+	end
 
 	local playerRealmName = GetRealmName()
 
@@ -94,12 +93,6 @@
 	end
 
 	do
-		---find the duration of a debuff by passing the spellId and the caster name
-		---@param unitId unit
-		---@param spellId spellid
-		---@param casterName actorname
-		---@return auraduration|nil auraDuration
-		---@return number|nil expirationTime
 		function Details:FindDebuffDuration(unitId, spellId, casterName)
 			local name, texture, count, debuffType, duration, expirationTime = AuraUtil.FindAura(predicateFunc, unitId, "HARMFUL", spellId, casterName)
 			if (name) then
@@ -115,12 +108,6 @@
 	end
 
 	do
-		---find the duration of a buff by passing the spellId and the caster name
-		---@param unitId unit
-		---@param spellId spellid
-		---@param casterName actorname
-		---@return auraduration|nil auraDuration
-		---@return number|nil expirationTime
 		function Details:FindBuffDuration(unitId, spellId, casterName) --not called anywhere else except the function below
 			local name, texture, count, debuffType, duration, expirationTime = AuraUtil.FindAura(predicateFunc, unitId, "HELPFUL", spellId, casterName)
 			if (name) then
@@ -150,69 +137,55 @@
 		end
 	end
 
----return the unitId by passing a unit serial (guid)
----@param unitSerial serial
----@return unit|nil unitId
-function Details:FindUnitIDByUnitSerial(unitSerial)
-    -- 首先检查unitSerial是否为nil或不是字符串
-    if not unitSerial or type(unitSerial) ~= "string" then
-        return nil
-    end
-    
-    --target
-    if (UnitExists("target")) then
-        -- 使用pcall保护UnitGUID调用
-        local success, targetGuid = pcall(UnitGUID, "target")
-        if success and targetGuid and targetGuid == unitSerial then
-            return "target"
-        end
-    end
+	function Details:FindUnitIDByUnitSerial(unitSerial)
+		--target
+		if (UnitExists("target")) then
+			if (UnitGUID("target") == unitSerial) then
+				return "target"
+			end
+		end
 
-    --focus
-    if (UnitExists("focus")) then
-        local success, focusGuid = pcall(UnitGUID, "focus")
-        if success and focusGuid and focusGuid == unitSerial then
-            return "focus"
-        end
-    end
+		--focus
+		if (UnitExists("focus")) then
+			if (UnitGUID("focus") == unitSerial) then
+				return "focus"
+			end
+		end
 
-    --boss
-    for i = 1, 9 do
-        local unitId = Details222.UnitIdCache.Boss[i]
-        if (UnitExists(unitId)) then
-            local success, bossGuid = pcall(UnitGUID, unitId)
-            if success and bossGuid and bossGuid == unitSerial then
-                return unitId
-            end
-        else
-            break
-        end
-    end
+		--boss
+		for i = 1, 9 do
+			local unitId = Details222.UnitIdCache.Boss[i]
+			if (UnitExists(unitId)) then
+				if (UnitGUID(unitId) == unitSerial) then
+					return unitId
+				end
+			else
+				break
+			end
+		end
 
-    --nameplate
-    for i = 1, 40 do
-        local unitId = Details222.UnitIdCache.Nameplate[i]
-        if (UnitExists(unitId)) then
-            local success, nameplateGuid = pcall(UnitGUID, unitId)
-            if success and nameplateGuid and nameplateGuid == unitSerial then
-                return unitId
-            end
-        end
-    end
+		--nameplate
+		for i = 1, 40 do
+			local unitId = Details222.UnitIdCache.Nameplate[i]
+			if (UnitExists(unitId)) then
+				if (UnitGUID(unitId) == unitSerial) then
+					return unitId
+				end
+			end
+		end
 
-    --arena enemies
-    for i = 1, #Details222.UnitIdCache.Arena do
-        local unitId = Details222.UnitIdCache.Arena[i]
-        if (UnitExists(unitId)) then
-            local success, arenaGuid = pcall(UnitGUID, unitId)
-            if success and arenaGuid and arenaGuid == unitSerial then
-                return unitId
-            end
-        else
-            break
-        end
-    end
-end
+		--arena enemies
+		for i = 1, #Details222.UnitIdCache.Arena do
+			local unitId = Details222.UnitIdCache.Arena[i]
+			if (UnitExists(unitId)) then
+				if (UnitGUID(unitId) == unitSerial) then
+					return unitId
+				end
+			else
+				break
+			end
+		end
+	end
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --fade handler
@@ -467,11 +440,7 @@ end
 		end
 	end
 
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---details api functions
-
-	--get the npc id from guid
---get the npc id from guid
+--lnui
 function Details:GetNpcIdFromGuid(guid)
     -- 首先检查guid是否为nil或者不是字符串
     if not guid or type(guid) ~= "string" then
@@ -516,17 +485,6 @@ end
 		end
 	end
 
-	---unpack a death table
-	---@param deathTable table
-	---@return actorname actorName name of the actor
-	---@return actorclass actorClass class of the actor
-	---@return unixtime deathTime unittime of when the death occurred
-	---@return combattime deathCombatTime time in seconds since the combat start
-	---@return timestring deathTimeString time in string format
-	---@return number maxHealth max health of the actor
-	---@return table deathEvents events that lead the actor to death
-	---@return {key1: unixtime, key2: spellid}
-	---@return specializationid specId
 	function Details:UnpackDeathTable(deathTable)
 		local deathEvents = deathTable[1]
 		local deathTime = deathTable[2]
@@ -917,7 +875,7 @@ end
 			language = "auto"
 		end
 		Details.numerical_system_symbols = language
-		Details:Msg("NumSystem override is now:", language)
+		Details:Msg(Loc["NumSystem override is now:"], language)
 
 		Details:SelectNumericalSystem()
 	end
@@ -978,7 +936,7 @@ end
 
 		local okey, value = _pcall (func, parameters_cache [1], parameters_cache [2], parameters_cache [3], parameters_cache [4], arguments_cache[1], arguments_cache[2], arguments_cache[3])
 		if (not okey) then
-			Details:Msg("|cFFFF9900error on custom text|r:", value)
+			Details:Msg(Loc["|cFFFF9900error on custom text|r:"], value)
 			return 0
 		end
 		return value or 0
@@ -1318,27 +1276,31 @@ end
 --internal functions
 
 	function Details:HealthTick()
-		if (UnitExists("boss1") and IsInRaid() and IsInInstance()) then
-			local health = (UnitHealth ("boss1") or 0) / (UnitHealthMax ("boss1") or 0)
-			if (Details.boss1_health_percent) then
-				if (Details.boss1_health_percent < health) then
-					return
+		if not detailsFramework.IsAddonApocalypseWow() then
+			if (UnitExists("boss1") and IsInRaid() and IsInInstance()) then
+				local health = (UnitHealth ("boss1") or 0) / (UnitHealthMax ("boss1") or 0)
+				if (Details.boss1_health_percent) then
+					if (Details.boss1_health_percent < health) then
+						return
+					end
 				end
+				Details.boss1_health_percent = health
 			end
-			Details.boss1_health_percent = health
 		end
 	end
 
 	function Details:PlayerHealthTick()
-		for i = 1, #Details.cache_damage_group do
-			local actor = Details.cache_damage_group[i]
-			if (actor) then
-				local health = UnitHealth(actor.nome)
-				if (health) then
-					Details.HealthCache[actor.serial] = health
-					local healthmax = UnitHealthMax(actor.nome)
-					if (healthmax) then
-						Details.HealthMaxCache[actor.serial] = healthmax
+		if not detailsFramework.IsAddonApocalypseWow() then
+			for i = 1, #Details.cache_damage_group do
+				local actor = Details.cache_damage_group[i]
+				if (actor) then
+					local health = UnitHealth(actor.nome)
+					if (health) then
+						Details.HealthCache[actor.serial] = health
+						local healthmax = UnitHealthMax(actor.nome)
+						if (healthmax) then
+							Details.HealthMaxCache[actor.serial] = healthmax
+						end
 					end
 				end
 			end
@@ -1532,7 +1494,7 @@ end
 						if (ThisGradient.Func) then
 							local okey, errortext = _pcall (ThisGradient.Func, ThisGradient.FuncParam)
 							if (not okey) then
-								Details:Msg("GradientEffect() end function error:", errortext)
+								Details:Msg(Loc["GradientEffect() end function error:"], errortext)
 							end
 						end
 
@@ -1960,8 +1922,8 @@ end
     Details222.BarIconSetList = {
         {value = [[]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE1"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize, iconcolor = {1, 1, 1, .3}},
         {value = [[Interface\AddOns\Details\images\classes_small]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE2"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
-        {value = [[Interface\AddOns\Details\images\spec_icons_normal]], label = "Specialization", isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
-        {value = [[Interface\AddOns\Details\images\spec_icons_normal_alpha]], label = "Specialization Alpha", isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
+        {value = [[Interface\AddOns\Details\images\spec_icons_normal]], label = Loc["Specialization"], isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
+        {value = [[Interface\AddOns\Details\images\spec_icons_normal_alpha]], label = Loc["Specialization Alpha"], isSpec = true, icon = [[Interface\AddOns\Details\images\icons]], texcoord = defaultSpecIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_bw]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE3"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_alpha]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE4"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},
         {value = [[Interface\AddOns\Details\images\classes_small_alpha_bw]], label = Loc ["STRING_OPTIONS_BAR_ICONFILE6"], icon = defaultIconTexture, texcoord = defaultClassIconCoords, iconsize = defaultIconSize},

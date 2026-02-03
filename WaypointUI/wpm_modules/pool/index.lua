@@ -2,9 +2,6 @@ local env = select(2, ...)
 local Pool = env.WPM:New("wpm_modules\\pool")
 
 
--- Helpers
-----------------------------------------------------------------------------------------------------
-
 local function Reserve(pool, capacity)
     pool.capacity = capacity or math.huge
 
@@ -21,28 +18,25 @@ local function GetObjectIsInvalidMsg(object, poolCollection)
 end
 
 
--- Pool
-----------------------------------------------------------------------------------------------------
-
 local PoolBaseMixin = {}
-do
-    function PoolBaseMixin:Acquire()
-        if self:GetNumActive() == self.capacity then
-            return nil, false
-        end
 
-        local object = self:PopInactiveObject()
-        local new = object == nil
-        if new then
-            object = self:CallCreate()
+function PoolBaseMixin:Acquire()
+    if self:GetNumActive() == self.capacity then
+        return nil, false
+    end
 
-            --[[
+    local object = self:PopInactiveObject()
+    local new = object == nil
+    if new then
+        object = self:CallCreate()
+
+        --[[
                 While pools don't necessarily need to only contain tables, support for other types
                 has not been tested, and therefore isn't allowed until we can justify a use for them.
             ]]
-            assert(type(object) == "table")
+        assert(type(object) == "table")
 
-            --[[
+        --[[
                 The reset function will error if forbidden actions are attempted insecurely,
                 particularly in scenarios involving forbidden and protected frames. If an error
                 is thrown, it will do so before we make any further modifications to this pool.
@@ -50,95 +44,94 @@ do
                 Note this does create a potential for a dangling frame or region, but that is less of a
                 concern than mutating the pool.
             ]]
-            self:CallReset(object, new)
-        end
-
-        self:AddObject(object)
-        return object, new
+        self:CallReset(object, new)
     end
 
-    function PoolBaseMixin:Release(object, canFailToFindObject)
-        local active = self:IsActive(object)
+    self:AddObject(object)
+    return object, new
+end
 
-        if not canFailToFindObject then
-            assertsafe(active, GetObjectIsInvalidMsg, object, self)
-        end
+function PoolBaseMixin:Release(object, canFailToFindObject)
+    local active = self:IsActive(object)
 
-        if active then
-            self:CallReset(object)
-
-            self:ReclaimObject(object)
-        end
-
-        return active
+    if not canFailToFindObject then
+        assertsafe(active, GetObjectIsInvalidMsg, object, self)
     end
 
-    function PoolBaseMixin:Dump()
-        for index, object in self:EnumerateActive() do
-            print(tostring(object))
-        end
+    if active then
+        self:CallReset(object)
+
+        self:ReclaimObject(object)
+    end
+
+    return active
+end
+
+function PoolBaseMixin:Dump()
+    for index, object in self:EnumerateActive() do
+        print(tostring(object))
     end
 end
 
+
 local PoolMixin = CreateFromMixins(PoolBaseMixin)
-do
-    function PoolMixin:Init(createFunc, resetFunc, capacity)
-        self.createFunc = createFunc
-        self.resetFunc = resetFunc
-        self.activeObjects = {}
-        self.inactiveObjects = {}
-        self.activeObjectCount = 0
 
-        Reserve(self, capacity)
-    end
+function PoolMixin:Init(createFunc, resetFunc, capacity)
+    self.createFunc = createFunc
+    self.resetFunc = resetFunc
+    self.activeObjects = {}
+    self.inactiveObjects = {}
+    self.activeObjectCount = 0
 
-    function PoolMixin:CallReset(object, new)
-        if not self.resetFunc then return end
-        self.resetFunc(self, object, new)
-    end
+    Reserve(self, capacity)
+end
 
-    function PoolMixin:CallCreate()
-        -- The pool argument 'self' is passed only for addons already reliant on it.
-        return self.createFunc(self)
-    end
+function PoolMixin:CallReset(object, new)
+    if not self.resetFunc then return end
+    self.resetFunc(self, object, new)
+end
 
-    function PoolMixin:PopInactiveObject()
-        return tremove(self.inactiveObjects)
-    end
+function PoolMixin:CallCreate()
+    -- The pool argument 'self' is passed only for addons already reliant on it.
+    return self.createFunc(self)
+end
 
-    function PoolMixin:AddObject(object)
-        local dummy = true
-        self.activeObjects[object] = dummy
-        self.activeObjectCount = self.activeObjectCount + 1
-    end
+function PoolMixin:PopInactiveObject()
+    return tremove(self.inactiveObjects)
+end
 
-    function PoolMixin:ReclaimObject(object)
-        tinsert(self.inactiveObjects, object)
-        self.activeObjects[object] = nil
-        self.activeObjectCount = self.activeObjectCount - 1
-    end
+function PoolMixin:AddObject(object)
+    local dummy = true
+    self.activeObjects[object] = dummy
+    self.activeObjectCount = self.activeObjectCount + 1
+end
 
-    function PoolMixin:ReleaseAll()
-        for object in pairs(self.activeObjects) do
-            self:Release(object)
-        end
-    end
+function PoolMixin:ReclaimObject(object)
+    tinsert(self.inactiveObjects, object)
+    self.activeObjects[object] = nil
+    self.activeObjectCount = self.activeObjectCount - 1
+end
 
-    function PoolMixin:EnumerateActive()
-        return pairs(self.activeObjects)
+function PoolMixin:ReleaseAll()
+    for object in pairs(self.activeObjects) do
+        self:Release(object)
     end
+end
 
-    function PoolMixin:GetNextActive(current)
-        return next(self.activeObjects, current)
-    end
+function PoolMixin:EnumerateActive()
+    return pairs(self.activeObjects)
+end
 
-    function PoolMixin:IsActive(object)
-        return self.activeObjects[object] ~= nil
-    end
+function PoolMixin:GetNextActive(current)
+    return next(self.activeObjects, current)
+end
 
-    function PoolMixin:GetNumActive()
-        return self.activeObjectCount
-    end
+function PoolMixin:IsActive(object)
+    return self.activeObjects[object] ~= nil
+end
+
+function PoolMixin:GetNumActive()
+    return self.activeObjectCount
 end
 
 

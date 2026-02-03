@@ -1,651 +1,335 @@
-local env                             = select(2, ...)
-
-local Mixin                           = Mixin
-local CreateFrame                     = CreateFrame
-local abs                             = math.abs
-local max                             = math.max
-local min                             = math.min
-local exp                             = math.exp
-local huge                            = math.huge
-local IsShiftKeyDown                  = IsShiftKeyDown
-local tinsert                         = table.insert
-local assert                          = assert
-
-local UIKit_Primitives_Frame          = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\frame")
+local env = select(2, ...)
+local UIKit_Primitives_Frame = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\frame")
+local UIKit_Primitives_ScrollBase = env.WPM:Import("wpm_modules\\ui-kit\\primitives\\scroll-view-base")
 local UIKit_Primitives_LazyScrollView = env.WPM:New("wpm_modules\\ui-kit\\primitives\\lazy-scroll-view")
 
+local Mixin = Mixin
+local huge = math.huge
+local tinsert = table.insert
+local assert = assert
+local ipairs = ipairs
+local ScrollViewBaseMixin = UIKit_Primitives_ScrollBase.Mixin
+local MouseWheelHandler = UIKit_Primitives_ScrollBase.MouseWheelHandler
+local UpdateContentExtentEvents = UIKit_Primitives_ScrollBase.UpdateContentExtentEvents
 
--- Helper
-----------------------------------------------------------------------------------------------------
-
-local function UpdateContentExtentEvents(frame)
-    local hasContentAbove = frame:HasContentAbove()
-    local hasContentBelow = frame:HasContentBelow()
-    local hasContentLeft = frame:HasContentLeft()
-    local hasContentRight = frame:HasContentRight()
-
-    if hasContentAbove ~= frame.__lastHasContentAboveState then
-        frame:TriggerEvent("OnContentAboveChanged", hasContentAbove)
-    end
-    if hasContentBelow ~= frame.__lastHasContentBelowState then
-        frame:TriggerEvent("OnContentBelowChanged", hasContentBelow)
-    end
-    if hasContentLeft ~= frame.__lastHasContentLeftState then
-        frame:TriggerEvent("OnContentLeftChanged", hasContentLeft)
-    end
-    if hasContentRight ~= frame.__lastHasContentRightState then
-        frame:TriggerEvent("OnContentRightChanged", hasContentRight)
-    end
-
-    frame.__lastHasContentAboveState = hasContentAbove
-    frame.__lastHasContentBelowState = hasContentBelow
-    frame.__lastHasContentLeftState = hasContentLeft
-    frame.__lastHasContentRightState = hasContentRight
-end
-
-
--- LazyScrollView
-----------------------------------------------------------------------------------------------------
 
 local LazyScrollViewPoolingMixin = {}
-do
-    -- Init
-    ----------------------------------------------------------------------------------------------------
 
-    function LazyScrollViewPoolingMixin:InitLazyScrollViewPooling()
-        self.__elementPool = {}
-        self.__data = nil
-        self.__prefabConstructorFunc = nil
-        self.__onElementUpdateFunc = nil
-        self.__elementHeight = 25
-        self.__elementWidth = 25
-        self.__numVisibleElements = 0
-        self.__visibleStartingIndex = nil
-        self.__lastUpdateStartingIndex = nil
-    end
+function LazyScrollViewPoolingMixin:InitLazyScrollViewPooling()
+    self.__elementPool = {}
+    self.__data = nil
+    self.__templateConstructorFunc = nil
+    self.__onElementUpdateFunc = nil
+    self.__elementHeight = 25
+    self.__elementWidth = 25
+    self.__numVisibleElements = 0
+    self.__visibleStartingIndex = nil
+    self.__lastUpdateStartingIndex = nil
+end
 
+function LazyScrollViewPoolingMixin:UpdateAllVisibleElements()
+    if not self.__data or not self.__visibleStartingIndex then return end
 
-    -- API
-    ----------------------------------------------------------------------------------------------------
+    local startingIndex = self.__visibleStartingIndex
 
-    function LazyScrollViewPoolingMixin:UpdateAllVisibleElements()
-        if not self.__data or not self.__visibleStartingIndex then return end
+    for i = 1, self.__numVisibleElements do
+        local dataIndex = startingIndex + i - 1
+        local dataValue = self.__data[dataIndex]
 
-        local startingIndex = self.__visibleStartingIndex
+        local element = self:GetElement(i)
 
-        for i = 1, self.__numVisibleElements do
-            local dataIndex = startingIndex + i - 1
-            local dataValue = self.__data[dataIndex]
-
-            local element = self:GetElement(i)
-
-            if dataIndex > #self.__data then
-                element:Hide()
-            else
-                element:Show()
-
-                if self.__onElementUpdateFunc then
-                    self.__onElementUpdateFunc(element, dataIndex, dataValue)
-                end
-            end
-        end
-    end
-
-    function LazyScrollViewPoolingMixin:SetPrefab(prefabConstructorFunc)
-        self.__prefabConstructorFunc = prefabConstructorFunc
-    end
-
-    function LazyScrollViewPoolingMixin:SetOnElementUpdate(func)
-        self.__onElementUpdateFunc = func
-    end
-
-    function LazyScrollViewPoolingMixin:SetData(data)
-        self.__data = data
-        self:ResetScrolling()
-        self:UpdateContentExtent()
-        self:RenderElements()
-
-        C_Timer.After(0, function()
-            self:UpdateScrolling()
-        end)
-    end
-
-    function LazyScrollViewPoolingMixin:SetElementHeight(height)
-        self.__elementHeight = height
-        self:UpdateAfterSizingChange()
-    end
-
-    function LazyScrollViewPoolingMixin:SetElementWidth(width)
-        self.__elementWidth = width
-        self:UpdateAfterSizingChange()
-    end
-
-    function LazyScrollViewPoolingMixin:ScrollToIndex(index)
-        if not self.__data then return end
-
-        local elementPosition = self:GetElementPosition(index + 1) - self:GetScrollFrame():GetHeight() / 2
-        self:SetVerticalScroll(elementPosition)
-    end
-
-    function LazyScrollViewPoolingMixin:GetElementHeight()
-        return self.__elementHeight
-    end
-
-    function LazyScrollViewPoolingMixin:GetElementWidth()
-        return self.__elementWidth
-    end
-
-    function LazyScrollViewPoolingMixin:GetElementPosition(index)
-        if not self.__data then return end
-
-        local elementSize = self:GetPrimaryElementSize()
-        local elementPosition = (index - 1) * elementSize
-        return elementPosition
-    end
-
-    function LazyScrollViewPoolingMixin:IsHorizontalPrimary()
-        return self.__isHorizontal and not self.__isVertical
-    end
-
-    function LazyScrollViewPoolingMixin:IsVerticalPrimary()
-        return self.__isVertical and not self.__isHorizontal
-    end
-
-    function LazyScrollViewPoolingMixin:GetPrimaryElementSize()
-        local size
-        if self:IsHorizontalPrimary() then
-            size = self.__elementWidth
-            if (not size or size <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetWidth then
-                size = self.__elementPool[1]:GetWidth()
-            end
+        if dataIndex > #self.__data then
+            element:Hide()
         else
-            size = self.__elementHeight
-            if (not size or size <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
-                size = self.__elementPool[1]:GetHeight()
-            end
-        end
-
-        return size and size > 0 and size or 1
-    end
-
-    function LazyScrollViewPoolingMixin:GetPoolingContentHeight()
-        if not self.__data then return 0 end
-        local elementHeight = self.__elementHeight
-        if (not elementHeight or elementHeight <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
-            elementHeight = self.__elementPool[1]:GetHeight()
-        end
-        return (elementHeight or 1) * #self.__data
-    end
-
-    function LazyScrollViewPoolingMixin:GetPoolingContentWidth()
-        if not self.__data then return 0 end
-        local elementWidth = self.__elementWidth
-        if (not elementWidth or elementWidth <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetWidth then
-            elementWidth = self.__elementPool[1]:GetWidth()
-        end
-        if (not elementWidth or elementWidth <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
-            elementWidth = self.__elementPool[1]:GetHeight()
-        end
-        return (elementWidth or 1) * #self.__data
-    end
-
-    function LazyScrollViewPoolingMixin:GetData()
-        return self.__data
-    end
-
-
-    -- Internal
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewPoolingMixin:GetNumElementsToDisplay()
-        local shouldFitWidth, shouldFitHeight = self:GetFitContent()
-
-        local scrollFrame = self:GetScrollFrame()
-        local elementSize = self:GetPrimaryElementSize()
-        local frameExtent
-
-        if self:IsHorizontalPrimary() then
-            frameExtent = scrollFrame:GetWidth()
-            if shouldFitWidth then
-                local maxWidth = self:GetMaxWidth()
-                frameExtent = maxWidth or huge
-            end
-        else
-            frameExtent = scrollFrame:GetHeight()
-            if shouldFitHeight then
-                local maxHeight = self:GetMaxHeight()
-                frameExtent = maxHeight or huge
-            end
-        end
-
-        return math.ceil(frameExtent / elementSize) + 1
-    end
-
-    function LazyScrollViewPoolingMixin:HideElements()
-        for k, v in ipairs(self.__elementPool) do
-            v:Hide()
-        end
-    end
-
-    function LazyScrollViewPoolingMixin:NewElement()
-        assert(self.__prefabConstructorFunc, "No prefab constructor set!")
-        local index = #self.__elementPool + 1
-        local name = self:GetDebugName() .. ".Element" .. index
-        local element = self.__prefabConstructorFunc(name)
-
-        element:parent(self:GetContentFrame())
-
-        tinsert(self.__elementPool, element)
-
-        return element
-    end
-
-    function LazyScrollViewPoolingMixin:GetElement(index)
-        local element = nil
-
-        if #self.__elementPool < index then
-            element = self:NewElement()
-        else
-            element = self.__elementPool[index]
-        end
-
-        return element
-    end
-
-    function LazyScrollViewPoolingMixin:RenderElements()
-        self:HideElements()
-        if not self.__data then
-            self.__numVisibleElements = 0
-            self:UpdateContentExtent()
-            return
-        end
-
-        local numElementsToDisplay = self:GetNumElementsToDisplay()
-        local elementsToCreate = math.min(numElementsToDisplay, #self.__data)
-        self.__numVisibleElements = math.min(numElementsToDisplay, #self.__data)
-
-        for i = 1, elementsToCreate do
-            -- Create elements
-            local element = self:GetElement(i)
             element:Show()
+
+            if self.__onElementUpdateFunc then
+                self.__onElementUpdateFunc(element, dataIndex, dataValue)
+            end
         end
+    end
+end
 
-        self:UpdateContentExtent()
+function LazyScrollViewPoolingMixin:SetTemplate(templateConstructorFunc)
+    self.__templateConstructorFunc = templateConstructorFunc
+end
 
-        -- Update elements
+function LazyScrollViewPoolingMixin:SetOnElementUpdate(func)
+    self.__onElementUpdateFunc = func
+end
+
+function LazyScrollViewPoolingMixin:SetData(data)
+    self.__data = data
+    self:ResetScrolling()
+    self:UpdateContentExtent()
+    self:RenderElements()
+
+    C_Timer.After(0, function()
         self:UpdateScrolling()
-    end
+    end)
+end
 
-    function LazyScrollViewPoolingMixin:UpdateContentExtent()
-        local contentFrame = self:GetContentFrame()
-        if not contentFrame then return end
+function LazyScrollViewPoolingMixin:SetElementHeight(height)
+    self.__elementHeight = height
+    self:UpdateAfterSizingChange()
+end
 
-        local dataCount = self.__data and #self.__data or 0
+function LazyScrollViewPoolingMixin:SetElementWidth(width)
+    self.__elementWidth = width
+    self:UpdateAfterSizingChange()
+end
 
-        local primarySize = self:GetPrimaryElementSize() * dataCount
+function LazyScrollViewPoolingMixin:ScrollToIndex(index)
+    if not self.__data then return end
 
-        local scrollFrame = self:GetScrollFrame()
-        if self:IsHorizontalPrimary() then
-            contentFrame:SetWidth(primarySize)
-            if not self.__isVertical then
-                contentFrame:SetHeight(scrollFrame:GetHeight())
-            end
-        else
-            contentFrame:SetHeight(primarySize)
-            if not self.__isHorizontal then
-                contentFrame:SetWidth(scrollFrame:GetWidth())
-            end
+    local elementPosition = self:GetElementPosition(index + 1) - self:GetScrollFrame():GetHeight() / 2
+    self:SetVerticalScroll(elementPosition)
+end
+
+function LazyScrollViewPoolingMixin:GetElementHeight()
+    return self.__elementHeight
+end
+
+function LazyScrollViewPoolingMixin:GetElementWidth()
+    return self.__elementWidth
+end
+
+function LazyScrollViewPoolingMixin:GetElementPosition(index)
+    if not self.__data then return end
+
+    local elementSize = self:GetPrimaryElementSize()
+    local elementPosition = (index - 1) * elementSize
+    return elementPosition
+end
+
+function LazyScrollViewPoolingMixin:IsHorizontalPrimary()
+    return self.__isHorizontal and not self.__isVertical
+end
+
+function LazyScrollViewPoolingMixin:IsVerticalPrimary()
+    return self.__isVertical and not self.__isHorizontal
+end
+
+function LazyScrollViewPoolingMixin:GetPrimaryElementSize()
+    local size
+    if self:IsHorizontalPrimary() then
+        size = self.__elementWidth
+        if (not size or size <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetWidth then
+            size = self.__elementPool[1]:GetWidth()
+        end
+    else
+        size = self.__elementHeight
+        if (not size or size <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
+            size = self.__elementPool[1]:GetHeight()
         end
     end
 
-    function LazyScrollViewPoolingMixin:UpdateAfterSizingChange()
+    return size and size > 0 and size or 1
+end
+
+function LazyScrollViewPoolingMixin:GetPoolingContentHeight()
+    if not self.__data then return 0 end
+    local elementHeight = self.__elementHeight
+    if (not elementHeight or elementHeight <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
+        elementHeight = self.__elementPool[1]:GetHeight()
+    end
+    return (elementHeight or 1) * #self.__data
+end
+
+function LazyScrollViewPoolingMixin:GetPoolingContentWidth()
+    if not self.__data then return 0 end
+    local elementWidth = self.__elementWidth
+    if (not elementWidth or elementWidth <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetWidth then
+        elementWidth = self.__elementPool[1]:GetWidth()
+    end
+    if (not elementWidth or elementWidth <= 0) and self.__elementPool and self.__elementPool[1] and self.__elementPool[1].GetHeight then
+        elementWidth = self.__elementPool[1]:GetHeight()
+    end
+    return (elementWidth or 1) * #self.__data
+end
+
+function LazyScrollViewPoolingMixin:GetData()
+    return self.__data
+end
+
+function LazyScrollViewPoolingMixin:GetNumElementsToDisplay()
+    local shouldFitWidth, shouldFitHeight = self:GetFitContent()
+
+    local scrollFrame = self:GetScrollFrame()
+    local elementSize = self:GetPrimaryElementSize()
+    local frameExtent
+
+    if self:IsHorizontalPrimary() then
+        frameExtent = scrollFrame:GetWidth()
+        if shouldFitWidth then
+            local maxWidth = self:GetMaxWidth()
+            frameExtent = maxWidth or huge
+        end
+    else
+        frameExtent = scrollFrame:GetHeight()
+        if shouldFitHeight then
+            local maxHeight = self:GetMaxHeight()
+            frameExtent = maxHeight or huge
+        end
+    end
+
+    return math.ceil(frameExtent / elementSize) + 1
+end
+
+function LazyScrollViewPoolingMixin:HideElements()
+    for k, v in ipairs(self.__elementPool) do
+        v:Hide()
+    end
+end
+
+function LazyScrollViewPoolingMixin:NewElement()
+    assert(self.__templateConstructorFunc, "No template constructor set!")
+    local index = #self.__elementPool + 1
+    local name = self:GetDebugName() .. ".Element" .. index
+    local element = self.__templateConstructorFunc(name)
+
+    element:parent(self:GetContentFrame())
+
+    tinsert(self.__elementPool, element)
+
+    return element
+end
+
+function LazyScrollViewPoolingMixin:GetElement(index)
+    local element = nil
+
+    if #self.__elementPool < index then
+        element = self:NewElement()
+    else
+        element = self.__elementPool[index]
+    end
+
+    return element
+end
+
+function LazyScrollViewPoolingMixin:GetAllElementsInPool()
+    return self.__elementPool
+end
+
+function LazyScrollViewPoolingMixin:RenderElements()
+    self:HideElements()
+    if not self.__data then
+        self.__numVisibleElements = 0
         self:UpdateContentExtent()
-        self:UpdateScrolling()
+        return
     end
 
+    local numElementsToDisplay = self:GetNumElementsToDisplay()
+    local elementsToCreate = math.min(numElementsToDisplay, #self.__data)
+    self.__numVisibleElements = math.min(numElementsToDisplay, #self.__data)
 
-    -- Positioning
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewPoolingMixin:ResetScrolling()
-        self.__visibleStartingIndex = nil
-        self.__lastUpdateStartingIndex = nil
+    for i = 1, elementsToCreate do
+        local element = self:GetElement(i)
+        element:Show()
     end
 
-    function LazyScrollViewPoolingMixin:UpdateScrolling()
-        if not self.__data then return end
-
-        local scrollFrame = self:GetScrollFrame()
-        local elementSize = self:GetPrimaryElementSize()
-        local scrollOffset
-
-        local useHorizontal = self:IsHorizontalPrimary()
-
-        if useHorizontal then
-            scrollOffset = scrollFrame:GetHorizontalScroll()
-        else
-            scrollOffset = scrollFrame:GetVerticalScroll()
-        end
-
-        self.__visibleStartingIndex = math.floor(scrollOffset / elementSize) + 1
-
-        -- Update index is different
-        if self.__lastUpdateStartingIndex ~= self.__visibleStartingIndex then
-            self.__lastUpdateStartingIndex = self.__visibleStartingIndex
-
-            -- Update visible elements
-            for i = 1, self.__numVisibleElements do
-                local element = self:GetElement(i)
-                if not element then break end
-
-                element:ClearAllPoints()
-                local offset = elementSize * ((i - 1) + (self.__visibleStartingIndex - 1))
-                if useHorizontal then
-                    element:SetPoint("TOPLEFT", self:GetContentFrame(), "TOPLEFT", offset, 0)
-                else
-                    element:SetPoint("TOPLEFT", self:GetContentFrame(), "TOPLEFT", 0, -offset)
-                end
-            end
-
-            -- Update all visible elements, if out of data range; it'll be hidden
-            self:UpdateAllVisibleElements()
-        end
-
-        -- Update content extent events
-        UpdateContentExtentEvents(self)
-    end
+    self:UpdateContentExtent()
+    self:UpdateScrolling()
 end
 
-local LazyScrollViewMixin = {}
-do
-    -- Init
-    ----------------------------------------------------------------------------------------------------
+function LazyScrollViewPoolingMixin:UpdateContentExtent()
+    local contentFrame = self:GetContentFrame()
+    if not contentFrame then return end
 
-    function LazyScrollViewMixin:Init()
-        self.__isVertical = true
-        self.__isHorizontal = false
-        self.__stepSize = 150
-        self.__interpolate = false
-        self.__interpolateRatio = 8
-        self.__targetVertical = 0
-        self.__targetHorizontal = 0
+    local dataCount = self.__data and #self.__data or 0
 
-        self.__lastHasContentAboveState = nil
-        self.__lastHasContentBelowState = nil
-        self.__lastHasContentLeftState = nil
-        self.__lastHasContentRightState = nil
-    end
+    local primarySize = self:GetPrimaryElementSize() * dataCount
 
-
-    -- Accessor
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewMixin:GetContentFrame()
-        return self.__ContentFrame
-    end
-
-    function LazyScrollViewMixin:GetScrollFrame()
-        return self.__ScrollFrame
-    end
-
-
-    -- Get
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewMixin:HasContentAbove()
-        local verticalScroll = self:GetScrollFrame():GetVerticalScroll()
-        return verticalScroll > 1
-    end
-
-    function LazyScrollViewMixin:HasContentBelow()
-        local scrollFrameHeight = self:GetScrollFrame():GetHeight()
-        local contentFrameHeight = self:GetContentFrame():GetHeight()
-        local bottomPoint = contentFrameHeight - scrollFrameHeight
-        local verticalScroll = self:GetScrollFrame():GetVerticalScroll()
-
-        return verticalScroll < bottomPoint - 1
-    end
-
-    function LazyScrollViewMixin:HasContentLeft()
-        local horizontalScroll = self:GetScrollFrame():GetHorizontalScroll()
-        return horizontalScroll > 1
-    end
-
-    function LazyScrollViewMixin:HasContentRight()
-        local scrollFrameWidth = self:GetScrollFrame():GetWidth()
-        local contentFrameWidth = self:GetContentFrame():GetWidth()
-        local rightPoint = contentFrameWidth - scrollFrameWidth
-        local horizontalScroll = self:GetScrollFrame():GetHorizontalScroll()
-        return horizontalScroll < rightPoint - 1
-    end
-
-    function LazyScrollViewMixin:GetContentHeight()
-        return self:GetContentFrame():GetHeight()
-    end
-
-    function LazyScrollViewMixin:GetContentWidth()
-        return self:GetContentFrame():GetWidth()
-    end
-
-
-    -- Set
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewMixin:SetDirection(vertical, horizontal)
-        self.__isVertical = vertical ~= false
-        self.__isHorizontal = horizontal == true
-    end
-
-    function LazyScrollViewMixin:SetStepSize(size)
-        self.__stepSize = size or 150
-    end
-
-
-    -- Fit Content
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewMixin:CustomFitContent()
-        local shouldFitWidth, shouldFitHeight = self:GetFitContent()
-        self:FitContent(shouldFitWidth, shouldFitHeight, { self:GetContentFrame() })
-    end
-
-
-    -- Smooth Scrolling
-    ----------------------------------------------------------------------------------------------------
-
-    local STOP_EPSILON = 0.05
-
-    local function SmoothOnUpdate(frame, elapsed)
-        local container = frame:GetParent()
-        local scrollFrame = container:GetScrollFrame()
-        local speed = container.__interpolateRatio
-
-        local currentV, currentH = scrollFrame:GetVerticalScroll(), scrollFrame:GetHorizontalScroll()
-        local targetV, targetH = container.__targetVertical, container.__targetHorizontal
-        local deltaV, deltaH = targetV - currentV, targetH - currentH
-        local moving = false
-
-        local t = 1 - exp(-speed * elapsed)
-
-        if abs(deltaV) > STOP_EPSILON then
-            scrollFrame:SetVerticalScroll(currentV + deltaV * t)
-            moving = true
-        elseif deltaV ~= 0 then
-            scrollFrame:SetVerticalScroll(targetV)
+    local scrollFrame = self:GetScrollFrame()
+    if self:IsHorizontalPrimary() then
+        contentFrame:SetWidth(primarySize)
+        if not self.__isVertical then
+            contentFrame:SetHeight(scrollFrame:GetHeight())
         end
-
-        if abs(deltaH) > STOP_EPSILON then
-            scrollFrame:SetHorizontalScroll(currentH + deltaH * t)
-            moving = true
-        elseif deltaH ~= 0 then
-            scrollFrame:SetHorizontalScroll(targetH)
-        end
-
-        if not moving then
-            frame:SetScript("OnUpdate", nil)
-        end
-
-        UpdateContentExtentEvents(container)
-    end
-
-
-    local function SetScroll(self, isVertical, value, instant)
-        local contentFrame = self:GetContentFrame()
-        local scrollFrame = self:GetScrollFrame()
-        local contentSize = isVertical and contentFrame:GetHeight() or contentFrame:GetWidth()
-        local frameSize = isVertical and scrollFrame:GetHeight() or scrollFrame:GetWidth()
-        local maxScrollValue = max(0, contentSize - frameSize)
-        local clampedValue = min(maxScrollValue, max(0, value))
-
-        if self.__interpolate and not instant then
-            if isVertical then
-                self.__targetVertical = clampedValue
-            else
-                self.__targetHorizontal = clampedValue
-            end
-
-            local current = isVertical and scrollFrame:GetVerticalScroll() or scrollFrame:GetHorizontalScroll()
-            if abs(current - clampedValue) > STOP_EPSILON then
-                local smooth = self.uk_smoothFrame
-                if not smooth then
-                    smooth = CreateFrame("Frame", nil, self)
-                    self.uk_smoothFrame = smooth
-                end
-                if not smooth:GetScript("OnUpdate") then
-                    smooth:SetScript("OnUpdate", SmoothOnUpdate)
-                end
-            else
-                if isVertical then
-                    scrollFrame:SetVerticalScroll(clampedValue)
-                else
-                    scrollFrame:SetHorizontalScroll(clampedValue)
-                end
-                local smooth = self.uk_smoothFrame
-                if smooth then smooth:SetScript("OnUpdate", nil) end
-            end
-        else
-            if self.__interpolate and instant then
-                if isVertical then
-                    self.__targetVertical = clampedValue
-                else
-                    self.__targetHorizontal = clampedValue
-                end
-            end
-
-            if isVertical then
-                scrollFrame:SetVerticalScroll(clampedValue)
-            else
-                scrollFrame:SetHorizontalScroll(clampedValue)
-            end
-
-            UpdateContentExtentEvents(self)
-        end
-    end
-
-    function LazyScrollViewMixin:SetSmoothScrolling(enabled, ratio)
-        self.__interpolate = enabled
-        self.__interpolateRatio = ratio or 8
-
-        if not enabled then
-            local smooth = self.uk_smoothFrame
-            if smooth then smooth:SetScript("OnUpdate", nil) end
-            return
-        end
-
-        local scrollFrame = self:GetScrollFrame()
-        self.__targetVertical = self.__targetVertical or scrollFrame:GetVerticalScroll()
-        self.__targetHorizontal = self.__targetHorizontal or scrollFrame:GetHorizontalScroll()
-
-        local deltaV = abs((self.__targetVertical or 0) - scrollFrame:GetVerticalScroll())
-        local deltaH = abs((self.__targetHorizontal or 0) - scrollFrame:GetHorizontalScroll())
-        if deltaV >= 1 or deltaH >= 1 then
-            local smooth = self.uk_smoothFrame
-            if not smooth then
-                smooth = CreateFrame("Frame", nil, self)
-                self.uk_smoothFrame = smooth
-            end
-            if not smooth:GetScript("OnUpdate") then
-                smooth:SetScript("OnUpdate", SmoothOnUpdate)
-            end
-        end
-    end
-
-
-    -- Scroll
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewMixin:SetVerticalScroll(value, instant)
-        SetScroll(self, true, value, instant)
-    end
-
-    function LazyScrollViewMixin:SetHorizontalScroll(value, instant)
-        SetScroll(self, false, value, instant)
-    end
-
-    function LazyScrollViewMixin:GetVerticalScroll()
-        return self.__interpolate and self.__targetVertical or self:GetScrollFrame():GetVerticalScroll()
-    end
-
-    function LazyScrollViewMixin:GetHorizontalScroll()
-        return self.__interpolate and self.__targetHorizontal or self:GetScrollFrame():GetHorizontalScroll()
-    end
-
-    function LazyScrollViewMixin:ScrollToTop()
-        self:SetVerticalScroll(0)
-    end
-
-    function LazyScrollViewMixin:ScrollToBottom()
-        self:SetVerticalScroll(max(0, self:GetContentFrame():GetHeight() - self:GetScrollFrame():GetHeight()))
-    end
-
-    function LazyScrollViewMixin:ScrollToLeft()
-        self:SetHorizontalScroll(0)
-    end
-
-    function LazyScrollViewMixin:ScrollToRight()
-        self:SetHorizontalScroll(max(0, self:GetContentFrame():GetWidth() - self:GetScrollFrame():GetWidth()))
-    end
-end
-
-local LazyScrollViewContentMixin = {}
-do
-    -- Accessor
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewContentMixin:GetParent()
-        return self.__parentRef
-    end
-
-
-    -- Fit Content
-    ----------------------------------------------------------------------------------------------------
-
-    function LazyScrollViewContentMixin:CustomFitContent()
-        local shouldFitWidth, shouldFitHeight = self:GetFitContent()
-        local parent = self:GetParent()
-
-        if shouldFitHeight and parent.__isVertical then
-            self:SetHeight(parent:GetPoolingContentHeight())
-        end
-
-        if shouldFitWidth and parent.__isHorizontal then
-            self:SetWidth(parent:GetPoolingContentWidth())
+    else
+        contentFrame:SetHeight(primarySize)
+        if not self.__isHorizontal then
+            contentFrame:SetWidth(scrollFrame:GetWidth())
         end
     end
 end
 
-local function MouseWheelHandler(self, delta)
-    local container = self:GetParent()
-    if not container then return end
+function LazyScrollViewPoolingMixin:UpdateAfterSizingChange()
+    self:UpdateContentExtent()
+    self:UpdateScrolling()
+end
 
-    local useHorizontal = (IsShiftKeyDown() and container.__isHorizontal) or (not container.__isVertical and container.__isHorizontal)
+function LazyScrollViewPoolingMixin:ResetScrolling()
+    self.__visibleStartingIndex = nil
+    self.__lastUpdateStartingIndex = nil
+end
+
+function LazyScrollViewPoolingMixin:UpdateScrolling()
+    if not self.__data then return end
+
+    local useHorizontal = self:IsHorizontalPrimary()
+    local scrollFrame = self:GetScrollFrame()
+    local elementSize = self:GetPrimaryElementSize()
+    local scrollOffset = nil
 
     if useHorizontal then
-        local current = container.__interpolate and container.__targetHorizontal or container:GetHorizontalScroll()
-        container:SetHorizontalScroll(current + container.__stepSize * delta)
-    elseif container.__isVertical then
-        local current = container.__interpolate and container.__targetVertical or container:GetVerticalScroll()
-        container:SetVerticalScroll(current - container.__stepSize * delta)
+        scrollOffset = scrollFrame:GetHorizontalScroll()
+    else
+        scrollOffset = scrollFrame:GetVerticalScroll()
+    end
+
+    self.__visibleStartingIndex = math.floor(scrollOffset / elementSize) + 1
+    if self.__lastUpdateStartingIndex ~= self.__visibleStartingIndex then
+        self.__lastUpdateStartingIndex = self.__visibleStartingIndex
+
+        for i = 1, self.__numVisibleElements do
+            local element = self:GetElement(i)
+            if not element then break end
+
+            element:ClearAllPoints()
+            local offset = elementSize * ((i - 1) + (self.__visibleStartingIndex - 1))
+            if useHorizontal then
+                element:SetPoint("TOPLEFT", self:GetContentFrame(), "TOPLEFT", offset, 0)
+            else
+                element:SetPoint("TOPLEFT", self:GetContentFrame(), "TOPLEFT", 0, -offset)
+            end
+        end
+
+        self:UpdateAllVisibleElements()
+    end
+
+    UpdateContentExtentEvents(self)
+end
+
+
+local LazyScrollViewMixin = {}
+
+function LazyScrollViewMixin:CustomFitContent()
+    local shouldFitWidth, shouldFitHeight = self:GetFitContent()
+    self:FitContent(shouldFitWidth, shouldFitHeight, { self.__ContentFrame })
+end
+
+function LazyScrollViewMixin:OnSmoothScrollUpdate()
+    self:UpdateScrolling()
+end
+
+
+local LazyScrollViewContentMixin = {}
+
+function LazyScrollViewContentMixin:GetParent()
+    return self.__parentRef
+end
+
+function LazyScrollViewContentMixin:CustomFitContent()
+    local shouldFitWidth, shouldFitHeight = self:GetFitContent()
+    local parent = self:GetParent()
+
+    if shouldFitHeight and parent.__isVertical then
+        self:SetHeight(parent:GetPoolingContentHeight())
+    end
+
+    if shouldFitWidth and parent.__isHorizontal then
+        self:SetWidth(parent:GetPoolingContentWidth())
     end
 end
 
@@ -653,121 +337,36 @@ end
 function UIKit_Primitives_LazyScrollView.New(name, parent)
     name = name or "undefined"
 
+    local frame = UIKit_Primitives_Frame.New("Frame", name, parent)
+    Mixin(frame, ScrollViewBaseMixin)
+    Mixin(frame, LazyScrollViewPoolingMixin)
+    Mixin(frame, LazyScrollViewMixin)
+    frame:InitScrollViewBase()
+    frame:InitLazyScrollViewPooling()
 
-    local lazyScrollView = UIKit_Primitives_Frame.New("Frame", name, parent)
-    Mixin(lazyScrollView, LazyScrollViewPoolingMixin)
-    Mixin(lazyScrollView, LazyScrollViewMixin)
-    lazyScrollView:InitLazyScrollViewPooling()
-    lazyScrollView:Init()
-
-
-    -- Scroll Frame
-    ----------------------------------------------------------------------------------------------------
-
-    local scrollFrame = UIKit_Primitives_Frame.New("ScrollFrame", "$parent.ScrollFrame", lazyScrollView)
-    scrollFrame:SetAllPoints(lazyScrollView)
+    local scrollFrame = UIKit_Primitives_Frame.New("ScrollFrame", "$parent.ScrollFrame", frame)
+    scrollFrame:SetAllPoints(frame)
     scrollFrame:SetClipsChildren(true)
     scrollFrame:EnableMouseWheel(true)
 
-
-    -- Content Frame
-    ----------------------------------------------------------------------------------------------------
-
     local contentFrame = UIKit_Primitives_Frame.New("Frame", "$parent.ContentFrame", scrollFrame)
     contentFrame.uk_type = "LazyScrollViewContent"
-    contentFrame.__parentRef = lazyScrollView
+    contentFrame.__parentRef = frame
     Mixin(contentFrame, LazyScrollViewContentMixin)
     scrollFrame:SetScrollChild(contentFrame)
 
-
-    -- References
-    ----------------------------------------------------------------------------------------------------
-
-    lazyScrollView.__ScrollFrame = scrollFrame
-    lazyScrollView.__ContentFrame = contentFrame
-
-
-    -- Events
-    ----------------------------------------------------------------------------------------------------
+    frame.__ScrollFrame = scrollFrame
+    frame.__ContentFrame = contentFrame
 
     scrollFrame:SetScript("OnMouseWheel", MouseWheelHandler)
-
     scrollFrame:HookScript("OnVerticalScroll", function()
-        lazyScrollView:TriggerEvent("OnVerticalScroll"); lazyScrollView:UpdateScrolling()
+        frame:TriggerEvent("OnVerticalScroll")
+        frame:UpdateScrolling()
     end)
-
     scrollFrame:HookScript("OnHorizontalScroll", function()
-        lazyScrollView:TriggerEvent("OnHorizontalScroll"); lazyScrollView:UpdateScrolling()
+        frame:TriggerEvent("OnHorizontalScroll")
+        frame:UpdateScrolling()
     end)
-
-
-
-    return lazyScrollView
-end
-
-
---[[
-local BACKGROUND = UIKit.Define.Texture_NineSlice{ path = Path.Root .. "\\wpm_modules\\uic-common\\resources\\InputCaret.png", inset = 128, scale = 1 }
-
-local MyRowPrefab = UIKit.Prefab(function(id, name, children, ...)
-    local frame =
-        Frame(name, {
-            Text(name .. ".Text")
-                :id("Text", id)
-                :point(UIKit.Enum.Point.Center)
-                :size(25, UIKit.Define.Fit{})
-                :fontSize(11)
-                :textAlignment("LEFT", "MIDDLE")
-        })
-        :size(25, UIKit.Define.Percentage{ value = 100 })
-        :background(BACKGROUND)
-        :backgroundColor(UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.5 })
-
-    frame.Text = UIKit.GetElementById("Text", id)
-    frame.Background = frame:GetTextureFrame()
 
     return frame
-end)
-
-local function OnElementUpdate(element, index, value)
-    element.Text:SetText(value)
-    element.Background:SetShown(index % 2 == 0)
 end
-
-Frame{
-    LazyScrollView{
-
-    }
-        :id("myLazyScrollView")
-        :point(UIKit.Enum.Point.Center)
-        :size(UIKit.Define.Fit{}, UIKit.Define.Percentage{value = 100})
-        :maxWidth(325)
-        :poolPrefab(MyRowPrefab)
-        :poolOnElementUpdate(OnElementUpdate)
-        :lazyScrollViewElementHeight(25)
-        :scrollDirection(UIKit.Enum.Direction.Horizontal)
-        :scrollInterpolation(5)
-        :scrollStepSize(150)
-        :scrollViewContentWidth(UIKit.Define.Fit{})
-        :scrollViewContentHeight(UIKit.Define.Percentage{value = 100})
-        :background(BACKGROUND)
-        :backgroundColor(UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.5 })
-        :layoutDirection(UIKit.Enum.Direction.Vertical)
-        :layoutSpacing(7.5)
-}
-    :id("myFrame")
-    :point(UIKit.Enum.Point.Center)
-    :size(UIKit.Define.Fit{}, 325)
-    :background(BACKGROUND)
-    :backgroundColor(UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.5 })
-    :_Render()
-
-data = { }
-for i = 1, 500 do
-    table.insert(data, "entry" .. i)
-end
-
-myFrame = UIKit.GetElementById("myFrame")
-myLazyScrollView = UIKit.GetElementById("myLazyScrollView")
-myLazyScrollView:SetData(data)
-]]

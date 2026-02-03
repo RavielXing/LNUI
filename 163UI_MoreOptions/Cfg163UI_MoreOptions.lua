@@ -23,11 +23,11 @@ U1RegisterAddon("163UI_MoreOptions", {
         callback = function(cfg, v, loading) SetCVar("overrideArchive", v and "0" or "1") end,
     }),
 
-    { text = LOCALE_zhCN and "伤害数字大小" or "傷害數字大小", tip = LOCALE_zhCN and "说明`数字越大，字体越大" or "說明`數字越大，字體越大",  var = "WorldTextScale", type = "spin", range = {1, 4, 0.5}, default = 1, callback = function(cfg, v, loading) SetCVar("WorldTextScale", v or 1.0) end, },
+    { text = LOCALE_zhCN and "伤害数字大小" or "傷害數字大小", tip = LOCALE_zhCN and "说明`数字越大，字体越大" or "說明`數字越大，字體越大",  var = "WorldTextScale_v2", type = "spin", range = {1, 4, 0.5}, default = 1, callback = function(cfg, v, loading) SetCVar("WorldTextScale_v2", v or 1.0) end, },
 
-    { text = LOCALE_zhCN and "伤害数字跳跃范围" or "傷害數字跳躍範圍", tip = LOCALE_zhCN and "说明`数字越大，跳跃越快、范围越大" or "說明`數字越大，跳躍越快、範圍越大", var = "floatingCombatTextCombatDamageDirectionalScale", type = "spin", range = {0, 5}, default = 1, callback = function(cfg, v, loading) SetCVar("floatingCombatTextCombatDamageDirectionalScale", v or 1.0) end, },
+    { text = LOCALE_zhCN and "伤害数字跳跃范围" or "傷害數字跳躍範圍", tip = LOCALE_zhCN and "说明`数字越大，跳跃越快、范围越大" or "說明`數字越大，跳躍越快、範圍越大", var = "floatingCombatTextCombatDamage_v2DirectionalScale", type = "spin", range = {0, 5}, default = 1, callback = function(cfg, v, loading) SetCVar("floatingCombatTextCombatDamage_v2DirectionalScale", v or 1.0) end, },
 
-    U1CfgMakeCVarOption(LOCALE_zhCN and "伤害数字千分符" or "傷害數字千分符", "breakUpLargeNumbers", 1, {
+    U1CfgMakeCVarOption(LOCALE_zhCN and "伤害数字千分符" or "傷害數字千分符", "breakUpLargeNumbers_v2", 1, {
         tip = LOCALE_zhCN and "说明`是否伤害数字显示千分符" or "說明`是否傷害數字顯示千分符",
         reload = 1,
     }),
@@ -190,11 +190,11 @@ U1RegisterAddon("163UI_MoreOptions", {
     ---------------------------------------------------------------]]
     {
         text = LOCALE_zhCN and "暴雪伤害数字设置" or "暴雪傷害數字設置", type = "text",
-        U1CfgMakeCVarOption(LOCALE_zhCN and "人物伤害" or "人物傷害", "floatingCombatTextCombatDamage", 1),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "人物治疗" or "人物治療", "floatingCombatTextCombatHealing", 1),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "人物持续伤害" or "人物持續傷害", "floatingCombatTextCombatLogPeriodicSpells", 1),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物普攻" or "寵物普攻", "floatingCombatTextPetMeleeDamage", nil),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物技能" or "寵物技能", "floatingCombatTextPetSpellDamage", 1),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "人物伤害" or "人物傷害", "floatingCombatTextCombatDamage_v2", 1),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "人物治疗" or "人物治療", "floatingCombatTextCombatHealing_v2", 1),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "人物持续伤害" or "人物持續傷害", "floatingCombatTextCombatLogPeriodicSpells_v2", 1),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物普攻" or "寵物普攻", "floatingCombatTextPetMeleeDamage_v2", nil),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物技能" or "寵物技能", "floatingCombatTextPetSpellDamage_v2", 1),
         --fctSpellMechanics floatingCombatTextAllSpellMechanics floatingCombatTextSpellMechanics floatingCombatTextSpellMechanicsOther
     }
 
