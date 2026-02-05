@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 424
+    local version = 425
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,15 +89,21 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年2月3日更新内容][424]：|r
-1.名字前粉丝、主播专属Logo回归
-2.全职业天赋汇总(MurlokExport)升级到20260202.015803
-3.姓名板助手(Platynator)升级到298
-4.传送菜单(TeleportMenu)升级到12
-6.属性溢出提示(TrueStatValues)升级到1.5
-7.任务导航线(WaypointUI)升级到1.3.1
-8.家宅装饰清单(HomeBound)升级到1.29_CN
-9.修复一些已知的Bug，给自己加个鸡腿
+        content:SetText([[|cff19CCF9[2026年2月5日更新内容][425]：|r
+1.老农小功能集(LNui)升级到20260203
+2.拍卖小助手(Auctionator)升级到315
+3.地图全笔记(HandyNotes_MapNotes)升级到3.2.7
+4.装备装等观察(ItemInfoOverlay)升级到2.3.29
+5.全职业天赋汇总(MurlokExport)升级到20260204.015136
+6.姓名板助手(Platynator)升级到300
+7.背包物品同步(Syndicator)升级到260
+8.游戏界面移动(BlizzMove)升级到3.7.24
+9.集合石(MeetingStone)升级到20260203
+10.智能快捷按钮(LiteBuff)升级到20260130
+11.嗜血重生版(EnhBloodlustReborn)升级到20260130
+12.简易聊天条(ChannelBar)升级到20260203
+13.库文件(!!!Libs)升级到20260204
+14.便捷小工具插件(Plumber)升级到1.8.6-b
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

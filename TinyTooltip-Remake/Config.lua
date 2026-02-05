@@ -35,7 +35,7 @@ addon.db = {
     unit = {
         player = {
             coloredBorder = "class",                --玩家邊框顔色 default|class|level|reaction|itemQuality|selection|faction|HEX
-            background = { colorfunc = "class", alpha = 0.6, },
+            background = { colorfunc = "class", alpha = 0.7, },
             anchor = { position = "inherit", hiddenInCombat = false, returnInCombat = false, returnOnUnitFrame = false, cp = "BOTTOM", p = "BOTTOMRIGHT", },
             showTarget = true,                      --顯示目標
             showTargetBy = true,                    --顯示被關注
@@ -45,7 +45,7 @@ addon.db = {
                 raidIcon    = { enable = true, filter = "none" },
                 roleIcon    = { enable = true, filter = "none" },
                 pvpIcon     = { enable = true, filter = "none" },
-                factionIcon = { enable = true, filter = "none" },
+                factionIcon = { enable = false, filter = "none" },
                 factionBig  = { enable = true, filter = "none" },
                 classIcon   = { enable = true, filter = "none" },
                 friendIcon  = { enable = true, filter = "none" },
@@ -57,8 +57,8 @@ addon.db = {
                 statusDC    = { enable = true, color = "999999", wildcard = "(%s)", filter = "none" },
                 guildName   = { enable = true, color = "ff00ff", wildcard = "<%s>", filter = "none" },
                 guildIndex  = { enable = false, color = "cc88ff", wildcard = "%s",  filter = "none" },
-                guildRank   = { enable = true, color = "cc88ff", wildcard = "(%s)", filter = "none" },
-                guildRealm  = { enable = true, color = "00cccc", wildcard = "%s",   filter = "none" },
+                guildRank   = { enable = false, color = "cc88ff", wildcard = "(%s)", filter = "none" },
+                guildRealm  = { enable = false, color = "00cccc", wildcard = "%s",   filter = "none" },
                 levelValue  = { enable = true, color = "level",   wildcard = "%s",  filter = "none" }, 
                 factionName = { enable = true, color = "faction", wildcard = "%s",  filter = "none" }, 
                 gender      = { enable = false, color = "999999",  wildcard = "%s", filter = "none" }, 
@@ -78,7 +78,7 @@ addon.db = {
         },
         npc = {
             coloredBorder = "reaction",
-            background = { colorfunc = "default", alpha = 0.6, },
+            background = { colorfunc = "default", alpha = 0.7, },
             showTarget = true,
             showTargetBy = true,
             grayForDead = false,

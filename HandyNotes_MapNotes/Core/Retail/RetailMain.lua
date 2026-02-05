@@ -124,7 +124,7 @@ function ns.deleteALLSavedVariables() -- delete all profiles
 end
 
 function MapNotesMiniButton:OnInitialize() --mmb.lua
-  self.db = LibStub("AceDB-3.0"):New("MNMiniMapButtonRetailDB", { profile = { minimap = { hide = true, }, }, }) --lnui 
+  self.db = LibStub("AceDB-3.0"):New("MNMiniMapButtonRetailDB", { profile = { minimap = { hide = true, }, }, }) --lnui
   MNMMBIcon:Register("MNMiniMapButton", ns.miniButton, self.db.profile.minimap)
 end
 

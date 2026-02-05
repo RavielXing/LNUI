@@ -121,6 +121,7 @@ local function UpdateMountsData()
                 if(mountType==230 or mountType==269 or mountType==284)then
                     mountsData[spellId].groundOnly = 1
                 end
+                if mountType==407 then  mountsData[spellId].normalFlyOnly = 1 end
             end
             if mountID == 1304 or mountID == 1442 or mountID == 1441 then table.insert(maw, (isFavorite and -1 or 1) * mountID) end --渊誓猎魂犬 1304 --回廊潜行猎犬 1442 --被缚的影犬 1441
         end

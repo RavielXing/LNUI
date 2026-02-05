@@ -72,7 +72,6 @@ local inRelevantInstance = false
 
 local instanceTracker = CreateFrame("Frame")
 instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
-instanceTracker:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 instanceTracker:SetScript("OnEvent", function()
   inRelevantInstance = addonTable.Display.Utilities.IsInRelevantInstance()
   if PLATYNATOR_LAST_INSTANCE == nil or inRelevantInstance ~= PLATYNATOR_LAST_INSTANCE.inInstance or PLATYNATOR_LAST_INSTANCE.lastLFGInstanceID ~= select(10, GetInstanceInfo()) then
@@ -310,7 +309,7 @@ function addonTable.Display.GetColor(settings, state, unit)
         if classification == "elite" then
           local level = UnitEffectiveLevel(unit)
           local playerLevel = PLATYNATOR_LAST_INSTANCE.level
-          if level >= playerLevel + 2 then
+          if level >= playerLevel + 2 or level == -1 then
             table.insert(colorQueue, {color = s.colors.boss})
             break
           elseif level == playerLevel + 1 then

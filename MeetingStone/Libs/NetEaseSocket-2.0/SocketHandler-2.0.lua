@@ -345,6 +345,7 @@ function EventHandler:PLAYER_LOGIN()
     end
 end
 
+--来自https://bbs.nga.cn/read.php?tid=46107166的修改 ngaid:winada 
 function EventHandler:CHAT_MSG_SYSTEM(_, msg)
     if type(msg) ~= 'string' then
         return

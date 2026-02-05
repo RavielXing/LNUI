@@ -150,13 +150,6 @@ function addon:UpdateSpellListIcons(spellList)
 	end
 end
 
-getUnitBuff = function (unitToken, indexOrName)
-	for i = 1, 40 do
-		local name, icon, count, dispelType, duration, expires, caster, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, v1, nameplateShowAll, timeMod, value1, value2, value3, v3, v4, v5 = UnitBuff(unitToken, i)
-		if not name then return end
-		if name == indexOrName then return name, nil, icon, count, dispelType, duration, expires, caster, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, v1, nameplateShowAll, timeMod, value1, value2, value3, v3, v4, v5 end
-	end
-end
 
 UnitBuff = function(unitToken, index)
 	local auraData = C_UnitAuras.GetBuffDataByIndex(unitToken, index);
@@ -167,14 +160,16 @@ UnitBuff = function(unitToken, index)
 	-- return AuraUtil.UnpackAuraData(auraData);lnui
 end
 -- Retrieves buff remain time
+
 function addon:GetUnitBuffTimer(unit, buff, mine)
 	if unit and buff then
-		local name, _, _, count, _, _, expires, caster = getUnitBuff(unit, buff)
+		local name, _, _, count, _, _, expires, caster = C_UnitAuras.GetAuraDataBySpellName(unit, buff)
 		if name and (not mine or caster == "player") then
-			return expires or 0, count or 1
+			return expires or 0, expirationTime or 1
 		end
 	end
 end
+
 
 -- Generates a gradient color for text displaying
 function addon:GetGradientColor(number, threshold)

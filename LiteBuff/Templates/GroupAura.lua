@@ -12,7 +12,6 @@ local UnitIsVisible = UnitIsVisible
 local type = type
 local pairs = pairs
 local wipe = wipe
-local GetTime = GetTime
 local format = format
 
 local _, addon = ...
