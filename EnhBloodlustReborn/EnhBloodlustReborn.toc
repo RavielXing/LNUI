@@ -1,26 +1,4 @@
 ## Interface: 110207, 120000
-## Title:|cff19CCF9[LNui][战斗]|r EnhBloodlustReborn
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 嗜血重生版
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 嗜血重生版
-## X-Vendor: LNui
-## IconTexture: Interface\Icons\spell_nature_bloodlust
-## Dependencies: !!!Libs
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
-## Notes: Play custom audio when Bloodlust/Heroism is activated! For configuration please check EnhBloodlustConfig.lua from addon folder.
-## Notes-zhCN: 当嗜血/英勇激活时播放自定义音乐！配置请查看插件文件夹下的EnhBloodlustConfig.lua文件。
-## Notes-zhTW: Enhanced Bloodlust |n|n在嗜血/英勇期間播放自訂音樂。|n|n使用方法請先找到插件資料夾的EnhBloodlustConfig.lua。
-## Author: Fontan, addon based on _ForgeUser53673
-## Version: 4.1.0
-## SavedVariables: EnhBloodlustDB
-## X-License: _ForgeUser53673 All Rights Reserved (See README)
-## 指令列表:
-## /enhbl 或 /enhbloodlust - 主指令
-##   test - 测试普通嗜血音乐
-##   testshort - 测试短嗜血音乐
-##   debug - 显示调试信息
-##   stop - 停止当前音乐
-##   help - 显示帮助信息
-
-EnhBloodlustConfig.lua
-EnhBloodlust.lua
+## Title:|cff19CCF9[LNui][战斗]|r 请删除-EnhBloodlustReborn
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 请删除-嗜血重生版
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 请删除-嗜血重生版

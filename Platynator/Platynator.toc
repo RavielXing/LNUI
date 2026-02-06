@@ -7,7 +7,7 @@
 ## Dependencies: !!!Libs
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 300
+## Version: 303
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE

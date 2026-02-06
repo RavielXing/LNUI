@@ -36,19 +36,19 @@ U1RegisterAddon("LNui", {
         callback = function(cfg, v, loading) SlashCmdList["EALIGN_UPDATED"]("") end,
     },
 
-    -- {
-        -- var = "jinengyuyin",
-        -- text = LOCALE_zhCN and "嗜血等技能语音" or "嗜血等技能語音",
-        -- default = true,
-        -- callback = function(cfg, v, loading)
-            -- load(cfg, v, loading, nil, nil, cfg.text)
-        -- end,
-        -- tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
-    -- },
+    {
+        var = "elong",
+        text = LOCALE_zhCN and U1_NEW_ICON.."嗜血技能语音" or U1_NEW_ICON.."嗜血技能語音",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`为嗜血与英勇等重要技能添加语音文件。" or "說明`為嗜血與英勇等重要技能添加語音文件。",
+    },
 
     {
         var = "VersionChecker",
-        text = LOCALE_zhCN and U1_NEW_ICON.."有新版整合包更新通报" or U1_NEW_ICON.."有新版整合包更新通報",
+        text = LOCALE_zhCN and "有新版整合包更新通报" or "有新版整合包更新通報",
         default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)

@@ -8,23 +8,23 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cFFFFFF00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年2月5日更新内容][425版]：|r
+|cff19CCF9[2026年2月6日更新内容][426版]：|r
 1.老农小功能集(LNui)升级到20260203
 2.拍卖小助手(Auctionator)升级到315
 3.地图全笔记(HandyNotes_MapNotes)升级到3.2.7
 4.装备装等观察(ItemInfoOverlay)升级到2.3.29
-5.全职业天赋汇总(MurlokExport)升级到20260204.015136
-6.姓名板助手(Platynator)升级到300
+5.全职业天赋汇总(MurlokExport)升级到20260205.015327
+6.姓名板助手(Platynator)升级到303
 7.背包物品同步(Syndicator)升级到260
 8.游戏界面移动(BlizzMove)升级到3.7.24
 9.集合石(MeetingStone)升级到20260203
 10.智能快捷按钮(LiteBuff)升级到20260130
-11.嗜血重生版(EnhBloodlustReborn)升级到20260130
-12.简易聊天条(ChannelBar)升级到20260203
+11.嗜血重生版回归
+12.简易聊天条(ChannelBar)升级到20260205
 13.库文件(!!!Libs)升级到20260204
 14.便捷小工具插件(Plumber)升级到1.8.6-b
 
-|cff19CCF9[2026年2月3日更新内容][424版]：|r
+|cff19CCF9[2026年2月3日更新内容][424、5版]：|r
 1.名字前粉丝、主播专属Logo回归
 2.全职业天赋汇总(MurlokExport)升级到20260202.015803
 3.姓名板助手(Platynator)升级到298

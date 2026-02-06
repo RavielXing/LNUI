@@ -77,7 +77,6 @@
     <Include file="..\..\Details\CfgDetails.lua"/>
     <Include file="..\..\ShadowedUnitFrames\CfgShadowedUnitFrames.lua"/>
     <Include file="..\..\TinyTooltip-Remake\CfgTinyTooltip-Remake.lua"/>
-    <Include file="..\..\EnhBloodlustReborn\CfgEnhBloodlustReborn.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

@@ -1,7 +1,10 @@
 -- ========================================================================================================================
 -- 魔兽世界聊天输入框调整与频道切换插件
--- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 频道名缩写
+-- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 频道名缩写 4. 聊天链接鼠标提示
 -- ========================================================================================================================
+
+-- 插件名称
+local addonName = "lnuichat"
 
 -- ========================================================================================================================
 -- 第一部分：聊天输入框位置调整
@@ -209,7 +212,60 @@ local function InitializeChannelNameAbbreviation()
 end
 
 -- ========================================================================================================================
--- 第四部分：统一初始化函数
+-- 第四部分：聊天链接鼠标提示功能
+-- ========================================================================================================================
+local chatLinkTooltipHooked = false
+
+-- 鼠标进入聊天框的处理函数
+local function OnHyperlinkEnter(frame, link, button)
+    GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
+    
+    if strfind(link, "^item:") then
+        -- 物品链接
+        GameTooltip:SetHyperlink(link)
+    elseif strfind(link, "^spell:") then
+        -- 法术链接
+        GameTooltip:SetHyperlink(link)
+    elseif strfind(link, "^enchant:") then
+        -- 附魔链接
+        GameTooltip:SetHyperlink(link)
+    elseif strfind(link, "^glyph:") then
+        -- 雕文链接
+        GameTooltip:SetHyperlink(link)
+    elseif strfind(link, "^instancelock:") then
+        -- 团队副本锁定链接
+        GameTooltip:SetHyperlink(link)
+    elseif strfind(link, "^trade:") then
+        -- 专业技能链接
+        GameTooltip:SetHyperlink(link)
+    end
+    
+    GameTooltip:Show()
+end
+
+-- 鼠标离开聊天框的处理函数
+local function OnHyperlinkLeave(frame, link, button)
+    GameTooltip:Hide()
+end
+
+-- 钩子聊天框链接提示
+local function InitializeChatLinkTooltip()
+    if chatLinkTooltipHooked then return end
+    
+    for i = 1, NUM_CHAT_WINDOWS do
+        local chatFrame = _G["ChatFrame"..i]
+        if chatFrame then
+            -- 钩子超链接事件
+            chatFrame:SetScript("OnHyperlinkEnter", OnHyperlinkEnter)
+            chatFrame:SetScript("OnHyperlinkLeave", OnHyperlinkLeave)
+        end
+    end
+    
+    chatLinkTooltipHooked = true
+end
+
+-- ========================================================================================================================
+-- 第五部分：统一初始化函数
 -- ========================================================================================================================
 -- 初始化所有功能
 local function InitializeAllFeatures()
@@ -221,10 +277,13 @@ local function InitializeAllFeatures()
     
     -- 初始化频道名缩写功能
     InitializeChannelNameAbbreviation()
+    
+    -- 初始化聊天链接鼠标提示功能
+    InitializeChatLinkTooltip()
 end
 
 -- ========================================================================================================================
--- 第五部分：事件处理框架
+-- 第六部分：事件处理框架
 -- ========================================================================================================================
 -- 创建主事件处理器
 local mainFrame = CreateFrame("Frame")
@@ -242,8 +301,8 @@ end)
 local loadFrame = CreateFrame("Frame")
 loadFrame:RegisterEvent("ADDON_LOADED")
 
-loadFrame:SetScript("OnEvent", function(self, event, addonName)
-    if addonName == "ChatEnhancements" then  -- 假设插件名为ChatEnhancements
+loadFrame:SetScript("OnEvent", function(self, event, addonNameLoaded)
+    if addonNameLoaded == addonName then
         -- 延迟一点时间确保游戏环境完全准备好
         C_Timer.After(0.5, InitializeAllFeatures)
     end
@@ -266,5 +325,8 @@ chatFrameHook:SetScript("OnEvent", function(self, event, ...)
     end
     if not channelNameHooked then
         InitializeChannelNameAbbreviation()
+    end
+    if not chatLinkTooltipHooked then
+        InitializeChatLinkTooltip()
     end
 end)

@@ -9,7 +9,7 @@
 ## Category-zhTW: 聊天
 ## Notes: 聊天频道快捷条
 ## Author: CHANGEEN
-## Version: 2.0.0
+## Version: 20260205
 ## SavedVariables: ChannelBarDB
 ## X-Category: Chat
 ## X-Website: https://nga.178.com/read.php?tid=46087806
@@ -22,4 +22,4 @@
 ## X-Permissions: 允许修改和分发，请保留版权声明和许可证信息，转载整合请注明来源。
 
 ChannelBar.lua
-tab.lua
+lnuichat.lua
