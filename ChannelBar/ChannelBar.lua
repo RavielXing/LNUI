@@ -46,7 +46,7 @@ local colorSchemes = {
         ["就"] = {0.15, 0.70, 0.00},
         ["倒"] = {0.80, 0.30, 0.00},
         ["骰"] = {1.00, 1.00, 1.00},
-        ["R"] = {0.00, 0.80, 1.00},
+        ["重"] = {0.00, 0.80, 1.00},
     },
     
     DEFAULT = {
@@ -61,7 +61,7 @@ local colorSchemes = {
         ["就"] = {1.00, 0.82, 0.00},
         ["倒"] = {1.00, 0.82, 0.00},
         ["骰"] = {1.00, 0.82, 0.00},
-        ["R"] = {1.00, 0.82, 0.00},
+        ["重"] = {1.00, 0.82, 0.00},
     }
 }
 
@@ -86,7 +86,7 @@ local buttonDefinitions = {
     {text = "骰", func = function() 
         if RandomRoll then RandomRoll(1, 100) end 
     end, type = "function"},
-    {text = "R", func = ReloadUI, type = "function"}
+    {text = "重", func = ReloadUI, type = "function"}
 }
 
 -- 工具函数模块

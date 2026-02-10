@@ -34,7 +34,7 @@
     <!-- <Include file="..\..\SimpleRaidTargetIcons\CfgSimpleRaidTargetIcons.lua"/> -->
     <Include file="..\..\TargetNameplateIndicator\CfgTargetNameplateIndicator.lua"/>
     <Include file="..\..\ItemInfoOverlay\CfgItemInfoOverlay.lua"/>
-    <Include file="..\..\TrinketMenu\CfgTrinketMenu.lua"/>
+    <!-- <Include file="..\..\TrinketMenu\CfgTrinketMenu.lua"/> -->
     <Include file="..\..\WhisperPop\CfgWhisperPop.lua"/>
     <Include file="..\..\WorldFlightMap\CfgWorldFlightMap.lua"/>
     <Include file="..\..\tullaRange\CfgtullaRange.lua"/>
@@ -42,7 +42,7 @@
     <Include file="..\..\LNui\CfgLNui.lua"/>
     <!-- <Include file="..\..\WindChatFilter\CfgWindChatFilter.lua"/> -->
     <Include file="..\..\Auctionator\CfgAuctionator.lua"/>
-    <Include file="..\..\HealthBarColor\CfgHealthBarColor.lua"/>
+    <!-- <Include file="..\..\HealthBarColor\CfgHealthBarColor.lua"/> -->
     <Include file="..\..\AbyTeamStats\CfgAbyTeamStats.lua"/>
     <Include file="..\..\ItemUpgradeTip\CfgItemUpgradeTip.lua"/>
     <Include file="..\..\Baganator\CfgBaganator.lua"/>
@@ -74,9 +74,10 @@
     <Include file="..\..\TrueStatValues\CfgTrueStatValues.lua"/>
     <!-- <Include file="..\..\TipTac\CfgTipTac.lua"/> -->
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
-    <Include file="..\..\Details\CfgDetails.lua"/>
+    <!-- <Include file="..\..\Details\CfgDetails.lua"/> -->
     <Include file="..\..\ShadowedUnitFrames\CfgShadowedUnitFrames.lua"/>
     <Include file="..\..\TinyTooltip-Remake\CfgTinyTooltip-Remake.lua"/>
+    <Include file="..\..\tullaCTC\CfgtullaCTC.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

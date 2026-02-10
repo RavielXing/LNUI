@@ -18,11 +18,12 @@ addon.db = {
         statusbarFontSize = 10,                     --HP文字大小
         statusbarFontFlag = "THINOUTLINE",          --HP文字樣式
         statusbarText     = true,                   --HP文字
+        statusbarPercent  = true,                  --HP百分比
         statusbarHide     = false,                  --隱藏狀態條
         statusbarColor    = "auto",                 --HP顔色 default|auto|smooth
         statusbarTexture  = "Interface\\AddOns\\TinyTooltip\\texture\\StatusBar", --HP材質
         anchor            = { position = "cursorRight", hiddenInCombat = false, returnInCombat = false, returnOnUnitFrame = false, cp = "BOTTOM", p = "BOTTOMRIGHT", }, --鼠標位置 default|cursor|static|cursorRight
-        alwaysShowIdInfo  = true,
+        alwaysShowIdInfo  = false,
         skinMoreFrames    = true,
         headerFont        = "default",
         headerFontSize    = "default",
@@ -31,6 +32,7 @@ addon.db = {
         bodyFontSize      = "default",
         bodyFontFlag      = "default",
         SavedVariablesPerCharacter = false,
+        hideUnitFrameHint = true,                  --隐藏头像框右键设置提示
     },
     unit = {
         player = {
@@ -51,7 +53,7 @@ addon.db = {
                 friendIcon  = { enable = true, filter = "none" },
                 title       = { enable = true, color = "ccffff", wildcard = "%s",   filter = "none" },
                 name        = { enable = true, color = "class",  wildcard = "%s",   filter = "none" },
-                realm       = { enable = true, color = "00eeee", wildcard = "%s",   filter = "none" },
+                realm       = { enable = false, color = "00eeee", wildcard = "%s",   filter = "none" },
                 statusAFK   = { enable = true, color = "ffd200", wildcard = "(%s)", filter = "none" },
                 statusDND   = { enable = true, color = "ffd200", wildcard = "(%s)", filter = "none" },
                 statusDC    = { enable = true, color = "999999", wildcard = "(%s)", filter = "none" },
@@ -69,9 +71,11 @@ addon.db = {
                 moveSpeed   = { enable = false, color = "e8e7a8",  wildcard = "%d%%", filter = "none" },
                 mplusScore  = { enable = true,  color = "mplus",   wildcard = "%s",  filter = "none" },
                 zone        = { enable = false,  color = "ffffff",  wildcard = "%s", filter = "none" },
+                mount       = { enable = true,  color = "ffffff",  wildcard = "%s", filter = "none" },
                 { "friendIcon", "raidIcon", "roleIcon", "pvpIcon", "factionIcon", "classIcon", "title", "name", "realm", "statusAFK", "statusDND", "statusDC", },
                 { "guildName", "guildIndex", "guildRank", "guildRealm", },
                 { "levelValue", "factionName", "gender", "raceName", "className", "isPlayer", "role", "moveSpeed", },
+                { "mount" },
                 { "mplusScore" },
                 { "zone" },
             },
@@ -105,7 +109,7 @@ addon.db = {
     },
     item = {
         coloredItemBorder = true,  --邊框按品質染色
-        showItemIcon = false,      --物品圖標
+        showItemIcon = true,      --物品圖標
     },
     spell = {
         borderColor = {0.6, 0.6, 0.6, 0.8},

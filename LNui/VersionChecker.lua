@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 426
+    local version = 427
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,21 +89,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年2月6日更新内容][426]：|r
-1.老农小功能集(LNui)升级到20260203
-2.拍卖小助手(Auctionator)升级到315
-3.地图全笔记(HandyNotes_MapNotes)升级到3.2.7
-4.装备装等观察(ItemInfoOverlay)升级到2.3.29
-5.全职业天赋汇总(MurlokExport)升级到20260205.015327
-6.姓名板助手(Platynator)升级到303
-7.背包物品同步(Syndicator)升级到260
-8.游戏界面移动(BlizzMove)升级到3.7.24
-9.集合石(MeetingStone)升级到20260203
-10.智能快捷按钮(LiteBuff)升级到20260130
-11.嗜血重生版回归
-12.简易聊天条(ChannelBar)升级到20260205
-13.库文件(!!!Libs)升级到20260204
-14.便捷小工具插件(Plumber)升级到1.8.6-b
+        content:SetText([[|cff19CCF9[2026年2月10日更新内容][427]：|r
+|cffD56AFF1.饰品管理(TrinketMenu)、技能冷却计时(MinimalistCooldownEdge)、
+伤害统计(Details)、头像血条颜色(HealthBarColor)下架
+（更新后，请在Interface\AddOns里删除TrinketMenu、
+MinimalistCooldownEdge、Details名开头的、HealthBarColor文件夹）|r
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到21.1
+3.姓名板助手(Platynator)升级到308
+4.距离提示(RangeDisplay)升级到6.3.0
+5.稀有精英探测(RareScanner)升级到12.0.0.11
+6.技能冷却计时((tullaCTC)新增
+7.全职业天赋汇总(MurlokExport)升级到20260210.021005
+8.库文件(!!!Libs)升级到20260210
+9.背包增强插件(Baganator)升级到785
+10.幻化装备提示(CaerdonWardrobe)升级到4.8.0
+11.地图全笔记(HandyNotes_MapNotes)升级到3.2.8
+|cff3cff0012.修复一些已知Bug，给自己加瓶加冰的可乐|r
 
 |cffFF1A1A温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF1A1A]查看。|r]])

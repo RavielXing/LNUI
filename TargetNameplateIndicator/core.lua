@@ -191,7 +191,7 @@ end
 -- - If an equal or higher priority indicator is displaying, this returns false.
 function Indicator:CheckAndHideLowerPriorityIndicators()
 	for unit, indicator in pairs(TNI.Indicators) do
-		if indicator.enabled and self.unit ~= indicator.unit and UnitIsUnit(self.unit, unit) then -- If the indicator is for a different unit token but it's the same unit,
+		if indicator.enabled and self.unit ~= indicator.unit and UnitIsUnit(self.unit, unit) == true then -- If the indicator is for a different unit token but it's the same unit,
 			if self.priority > indicator.priority then                                      -- If this indicator is a higher priority, hide the other indicator and return true
 				indicator:Update()
 				return true
@@ -294,7 +294,7 @@ function NonTargetIndicator:OnUpdate()
 	end
 
 	-- If there's a current nameplate and it's still this indicator's unit, do nothing
-	if self.currentNameplate and self:VerifyNameplateUnit() and UnitIsUnit(self.unit, GetNamePlateUnit(self.currentNameplate)) then
+	if self.currentNameplate and self:VerifyNameplateUnit() and UnitIsUnit(self.unit, GetNamePlateUnit(self.currentNameplate)) == true then
 		return
 	end
 

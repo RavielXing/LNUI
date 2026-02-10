@@ -158,78 +158,6 @@ local function positionButton(id,  group, config)
 end
 
 
-local columnsHaveScale = {}
-local function positionAllButtons(group, config)
-	local position = positionData[group.forcedAnchorPoint or config.anchorPoint]
-
-	-- Figure out which columns have scaling so we can work out positioning
-	local columnID = 0
-	for id, button in pairs(group.buttons) do
-		if( id % config.perRow == 1 or config.perRow == 1 ) then
-			columnID = columnID + 1
-			columnsHaveScale[columnID] = nil
-		end
-
-		if( not columnsHaveScale[columnID] and button.isSelfScaled ) then
-			local size = math.ceil(button:GetSize() * button:GetScale())
-			columnsHaveScale[columnID] = columnsHaveScale[columnID] and math.max(size, columnsHaveScale[columnID]) or size
-		end
-	end
-
-	columnID = 1
-	for id, button in pairs(group.buttons) do
-		if( id > 1 ) then
-			if( id % config.perRow == 1 or config.perRow == 1 ) then
-				columnID = columnID + 1
-
-				local anchorButton = group.buttons[id - config.perRow]
-				local previousScale, currentScale = columnsHaveScale[columnID - 1], columnsHaveScale[columnID]
-				local offset = 0
-				-- Previous column has a scaled aura, and the button we are anchoring to is not scaled
-				if( previousScale and not anchorButton.isSelfScaled ) then
-					offset = (previousScale / 4)
-				end
-
-				-- Current column has a scaled aura, and the button isn't scaled
-				if( currentScale and not button.isSelfScaled ) then
-					offset = offset + (currentScale / 4)
-				end
-
-				-- Current anchor is scaled, previous is not
-				if( button.isSelfScaled and not anchorButton.isSelfScaled ) then
-					offset = offset - (currentScale / 6)
-				end
-
-				-- At least one of them is scaled
-				if( ( not button.isSelfScaled or not anchorButton.isSelfScaled ) and offset > 0 ) then
-					offset = offset + 1
-				end
-
-				position.column(button, anchorButton, math.ceil(offset))
-			else
-				position.aura(button, group.buttons[id - 1])
-			end
-		else
-			-- If the initial column is self scaled, but the initial anchor isn't, will have to reposition it
-			local offset = 0
-			if( columnsHaveScale[columnID] ) then
-				offset = math.ceil(columnsHaveScale[columnID] / 8)
-				if( button.isSelfScaled ) then
-					offset = -(offset / 2)
-				else
-					offset = offset + 2
-				end
-
-				offset = offset
-			end
-
-			if( offset ~= button.anchorOffset ) then
-				position.initialAnchor(button, offset)
-			end
-		end
-	end
-end
-
 -- Aura button functions
 -- Updates the X seconds left on aura tooltip while it's shown
 local function updateTooltip(self)
@@ -273,6 +201,19 @@ local function hideTooltip(self)
 	end
 end
 
+local function cancelAura(self, mouseButton)
+	if( mouseButton ~= "RightButton" ) then return end
+	if( InCombatLockdown() ) then return end
+	if( not self.filter or not self.filter:find("HELPFUL") ) then return end
+	if( not self.unit or not UnitIsUnit(self.unit, "player") ) then return end
+	
+	if( self.auraInstanceID ) then
+		local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("player", self.auraInstanceID)
+		if( auraData and auraData.name ) then
+			CancelSpellByName(auraData.name)
+		end
+	end
+end
 
 local function updateButton(id, group, config)
 	local button = group.buttons[id]
@@ -385,37 +326,34 @@ end
 Auras.updateButton = updateButton
 
 -- Create an aura anchor as well as the buttons to contain it
-local function updateGroup(self, type, config, reverseConfig)
-	self.auras[type] = self.auras[type] or CreateFrame("Frame", nil, self.highFrame)
+local function updateGroup(self, groupKey, config, reverseConfig)
+	self.auras[groupKey] = self.auras[groupKey] or CreateFrame("Frame", nil, self.highFrame)
 
-	local group = self.auras[type]
+	local group = self.auras[groupKey]
 	group.buttons = group.buttons or {}
 
 	group.maxAuras = config.perRow * config.maxRows
 	group.totalAuras = 0
 	group.temporaryEnchants = 0
-	group.type = type
+	group.groupKey = groupKey
 	group.parent = self
 	group.anchorTo = self
 	group:SetFrameLevel(self.highFrame:GetFrameLevel() + 1)
 	group:Show()
 
-	-- If debuffs are anchored to buffs, debuffs need to grow however buffs do
-	if( config.anchorOn and reverseConfig.enabled ) then
-		group.forcedAnchorPoint = reverseConfig.anchorPoint
-	end
-
-	if( self.unit == "player" ) then
+	-- Temp enchants only for player buffs frame 1
+	if( self.unit == "player" and groupKey == "buffs1" ) then
 		mainHand.time = 0
 		offHand.time = 0
-
 		group:SetScript("OnUpdate", config.temporary and tempEnchantScan or nil)
 	else
 		group:SetScript("OnUpdate", nil)
 	end
 
-	-- Update filters used for the anchor
-	group.filter = group.type == "buffs" and "HELPFUL" or group.type == "debuffs" and "HARMFUL" or ""
+	-- Extract base type from groupKey
+	local baseType = groupKey:match("^(%a+)%d*$") or groupKey
+	group.type = baseType
+	group.filter = baseType == "buffs" and "HELPFUL" or baseType == "debuffs" and "HARMFUL" or ""
 
 	for id, button in pairs(group.buttons) do
 		updateButton(id, group, config)
@@ -423,49 +361,73 @@ local function updateGroup(self, type, config, reverseConfig)
 end
 
 -- Update aura positions based off of configuration
+-- Support multiple frames per type
 function Auras:OnLayoutApplied(frame, config)
+	-- Hide all existing aura buttons first
 	if( frame.auras ) then
-		if( frame.auras.buffs ) then
-			for _, button in pairs(frame.auras.buffs.buttons) do
-				button:Hide()
-			end
-		end
-		if( frame.auras.debuffs ) then
-			for _, button in pairs(frame.auras.debuffs.buttons) do
-				button:Hide()
+		for auraType, _ in pairs({buffs = true, debuffs = true}) do
+			for i = 1, 4 do
+				local groupKey = auraType .. i
+				if( frame.auras[groupKey] and frame.auras[groupKey].buttons ) then
+					for _, button in pairs(frame.auras[groupKey].buttons) do
+						button:Hide()
+					end
+				end
 			end
 		end
 	end
 
 	if( not frame.visibility.auras ) then return end
 
-	if( config.auras.buffs.enabled ) then
-		updateGroup(frame, "buffs", config.auras.buffs, config.auras.debuffs)
-	end
-
-	if( config.auras.debuffs.enabled ) then
-		updateGroup(frame, "debuffs", config.auras.debuffs, config.auras.buffs)
-	end
-
-	-- Anchor an aura group to another aura group
-	frame.auras.anchorAurasOn = nil
-	if( config.auras.buffs.enabled and config.auras.debuffs.enabled ) then
-		if( config.auras.buffs.anchorOn ) then
-			frame.auras.anchorAurasOn = frame.auras.debuffs
-			frame.auras.anchorAurasChild = frame.auras.buffs
-		elseif( config.auras.debuffs.anchorOn ) then
-			frame.auras.anchorAurasOn = frame.auras.buffs
-			frame.auras.anchorAurasChild = frame.auras.debuffs
+	-- Setup enabled aura frames
+	for _, auraType in pairs({"buffs", "debuffs"}) do
+		local typeConfig = config.auras[auraType]
+		if( typeConfig ) then
+			for i = 1, 4 do
+				local frameConfig = typeConfig[i]
+				if( frameConfig and frameConfig.enabled ) then
+					local groupKey = auraType .. i
+					-- Create the unique frame for this slot
+					updateGroup(frame, groupKey, frameConfig, nil)
+					-- Store the aura type for scan()
+					frame.auras[groupKey].auraType = auraType
+					frame.auras[groupKey].frameIndex = i
+					frame.auras[groupKey].filterType = frameConfig.filter
+				end
+			end
 		end
 	end
 
-	-- Check if either auras are anchored to each other
-	if( config.auras.buffs.anchorPoint == config.auras.debuffs.anchorPoint and config.auras.buffs.enabled and config.auras.debuffs.enabled and not config.auras.buffs.anchorOn and not config.auras.debuffs.anchorOn ) then
-		frame.auras.anchor = frame.auras[config.auras.buffs.prioritize and "buffs" or "debuffs"]
-		frame.auras.primary = config.auras.buffs.prioritize and "buffs" or "debuffs"
-		frame.auras.secondary = frame.auras.primary == "buffs" and "debuffs" or "buffs"
-	else
-		frame.auras.anchor = nil
+	-- Setup anchor-to-anchor logic
+	frame.auras.anchorPairs = {}
+	
+	for i = 1, 4 do
+		local buffsConfig = config.auras.buffs and config.auras.buffs[i]
+		local debuffsConfig = config.auras.debuffs and config.auras.debuffs[i]
+		local buffsGroup = frame.auras["buffs" .. i]
+		local debuffsGroup = frame.auras["debuffs" .. i]
+		
+		if( buffsConfig and buffsConfig.enabled and debuffsConfig and debuffsConfig.enabled and buffsGroup and debuffsGroup ) then
+			if( buffsConfig.anchorOn ) then
+				-- Buffs anchored to Debuffs
+				frame.auras.anchorPairs[i] = {
+					parent = debuffsGroup,
+					child = buffsGroup,
+					parentConfig = debuffsConfig,
+					childConfig = buffsConfig
+				}
+				buffsGroup.forcedAnchorPoint = debuffsConfig.anchorPoint
+			elseif( debuffsConfig.anchorOn ) then
+				-- Debuffs anchored to Buffs
+				frame.auras.anchorPairs[i] = {
+					parent = buffsGroup,
+					child = debuffsGroup,
+					parentConfig = buffsConfig,
+					childConfig = debuffsConfig
+				}
+				debuffsGroup.forcedAnchorPoint = buffsConfig.anchorPoint
+			end
+		end
 	end
 
 	self:UpdateFilter(frame)
@@ -509,15 +471,6 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 		button.cooldown:Show()
 	end
 
-	-- Enlarge our own auras
-	if( config.enlarge.SELF ) then
-		button.isSelfScaled = true
-		button:SetScale(config.selfScale)
-	else
-		button.isSelfScaled = nil
-		button:SetScale(1)
-	end
-
 	-- Size it
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
@@ -528,8 +481,6 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 	button.auraID = slot
 	button.filter = "TEMP"
 	button.unit = nil
-	button.columnHasScaled = nil
-	button.previousHasScale = nil
 	button.icon:SetTexture(GetInventoryItemTexture("player", slot))
 	button.stack:SetText(charges > 1 and charges or "")
 	button:Show()
@@ -591,76 +542,36 @@ function Auras:UpdateFilter(frame)
 
 	local id = zone .. frame.unitType
 
-	local white = ShadowUF.db.profile.filters.zonewhite[zone .. frame.unitType]
-	local black = ShadowUF.db.profile.filters.zoneblack[zone .. frame.unitType]
-	local override = ShadowUF.db.profile.filters.zoneoverride[zone .. frame.unitType]
-	frame.auras.whitelist = white and ShadowUF.db.profile.filters.whitelists[white] or filterDefault
-	frame.auras.blacklist = black and ShadowUF.db.profile.filters.blacklists[black] or filterDefault
-	frame.auras.overridelist = override and ShadowUF.db.profile.filters.overridelists[override] or filterDefault
+
+	frame.auras.whitelist = filterDefault
+	frame.auras.blacklist = filterDefault
+	frame.auras.overridelist = filterDefault
+	
+	-- Original logic disabled:
+	-- local white = ShadowUF.db.profile.filters.zonewhite[zone .. frame.unitType]
+	-- local black = ShadowUF.db.profile.filters.zoneblack[zone .. frame.unitType]
+	-- local override = ShadowUF.db.profile.filters.zoneoverride[zone .. frame.unitType]
+	-- frame.auras.whitelist = white and ShadowUF.db.profile.filters.whitelists[white] or filterDefault
+	-- frame.auras.blacklist = black and ShadowUF.db.profile.filters.blacklists[black] or filterDefault
+	-- frame.auras.overridelist = override and ShadowUF.db.profile.filters.overridelists[override] or filterDefault
 end
 
-local function categorizeAura(type, curable, auraType, caster, isRemovable, canApplyAura, isBossDebuff, isPlayerAura)
-	-- Player casted it
-	if( isPlayerAura ) then
-		return "player"
-	-- Boss aura
-	elseif( isBossDebuff ) then
-		return "boss"
-	-- Can dispell / Stealable
-	-- isRemovable is now a SAFE BOOLEAN derived from RAID filter in scan()
-	elseif( curable and isRemovable ) then
-		return "raid"
-	elseif( type == "debuffs" and isRemovable ) then 
-		return "raid"
-	-- Can apply it ourselves (Buffs on friends)
-	elseif( type == "buffs" and canApplyAura ) then
-		return "raid"
-	elseif( type == "buffs" and isRemovable ) then -- Stealable buffs on enemies
-		return "raid"
-	else
-		return "misc"
-	end
-end
+
+
+-- 12.0: categorizeAura function removed - filtering is now done via API filters directly
 
 local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, isPlayerAura, auraInstanceID)
-	-- aura filters are all saved as strings, so need to override here
-	spellID = tostring(spellID)
-	
-	local isNameSecret = _G.issecretvalue and _G.issecretvalue(name)
-	local isIDSecret = _G.issecretvalue and _G.issecretvalue(spellID)
-
-	-- 12.0 Filtering
-	if( parent.whitelist[type] ) then
-		local inList = false
-		if( not isNameSecret and parent.whitelist[name] ) then inList = true end
-		if( not isIDSecret and parent.whitelist[spellID] ) then inList = true end
-		if( isNameSecret or isIDSecret ) then inList = true end
-		
-		if( not inList ) then return end
-	end
-
-	-- Check Blacklist
-	if( parent.blacklist[type] ) then
-		if( not isNameSecret and parent.blacklist[name] ) then return end
-		if( not isIDSecret and parent.blacklist[spellID] ) then return end
-	end
-
-	-- Now do our type filter
-	local category = categorizeAura(type, curable, auraType, caster, isRemovable, canApplyAura, isBossDebuff, isPlayerAura)
-	
-	-- check override and type filters
-	local inOverride = false
-	if( parent.overridelist[type] ) then
-		if( not isNameSecret and parent.overridelist[name] ) then inOverride = true end
-		if( not isIDSecret and parent.overridelist[spellID] ) then inOverride = true end
-	end
-	
-	if( not inOverride and not config.show[category] and (not config.show.relevant or (type == "debuffs") ~= isFriendly) ) then return end
+	-- 12.0: Filtering is now done via API filters (PLAYER, RAID, etc.)
 
 	-- Create any buttons we need
 	frame.totalAuras = frame.totalAuras + 1
 	if( #(frame.buttons) < frame.totalAuras ) then
-		updateButton(frame.totalAuras, frame, ShadowUF.db.profile.units[frame.parent.unitType].auras[frame.type])
+		-- Get the correct config for this frame
+		local unitConfig = ShadowUF.db.profile.units[frame.parent.unitType]
+		local auraConfig = unitConfig.auras[frame.type]
+		local frameIndex = frame.frameIndex or 1
+		local frameConfig = auraConfig and auraConfig[frameIndex] or config
+		updateButton(frame.totalAuras, frame, frameConfig)
 	end
 
 	-- Show debuff border, or a special colored border if it's stealable
@@ -691,7 +602,8 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	end
 
 	-- Show the cooldown ring
-	if( not ShadowUF.db.profile.auras.disableCooldown and durationObject and ( config.timers.ALL or ( category == "player" and config.timers.SELF ) or ( category == "boss" and config.timers.BOSS ) ) ) then
+	-- 12.0: Simplified - always show timers if enabled (ALL) or for player auras (SELF)
+	if( not ShadowUF.db.profile.auras.disableCooldown and durationObject and ( config.timers.ALL or ( isPlayerAura and config.timers.SELF ) ) ) then
 		local durationInfo = C_UnitAuras.GetAuraDuration(frame.parent.unit, auraInstanceID)
 		if( durationInfo ) then
 			button.cooldown:SetCooldownFromDurationObject(durationInfo)
@@ -703,28 +615,17 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 		button.cooldown:Hide()
 	end
 
-	-- Enlarge auras
-	if( ( category == "player" and config.enlarge.SELF ) or ( category == "boss" and config.enlarge.BOSS ) or ( config.enlarge.REMOVABLE and ( ( isRemovable and not isFriendly ) or ( curable and isRemovable ) ) ) ) then
-		button.isSelfScaled = true
-		button:SetScale(config.selfScale)
-	else
-		button.isSelfScaled = nil
-		button:SetScale(1)
-	end
-
 	-- Size it
 	button:SetHeight(config.size)
 	button:SetWidth(config.size)
 	button.border:SetHeight(config.size + 1)
 	button.border:SetWidth(config.size + 1)
 
-	-- Stack + icon + show! Never understood why, auras sometimes return 1 for stack even if they don't stack
+	-- Stack + icon + show!
 	button.auraID = index
 	button.auraInstanceID = auraInstanceID
 	button.filter = filter
 	button.unit = frame.parent.unit
-	button.columnHasScaled = nil
-	button.previousHasScale = nil
 	button.icon:SetTexture(texture)
 	
 	-- Stack count
@@ -737,9 +638,98 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 end
 
 
+-- Generate test auras for config mode preview
+local function scanConfigMode(parent, frame, type, config, displayConfig, filter)
+	local testCount = config.perRow * config.maxRows
+	local isBuff = (type == "buffs")
+	
+	for i = 1, testCount do
+		local mod = i % 5
+		local auraType = mod == 0 and "Magic" or mod == 1 and "Curse" or mod == 2 and "Poison" or mod == 3 and "Disease" or ""
+		
+		-- Create test data
+		local name = ShadowUF.L["Test Aura"]
+		local texture = isBuff and "Interface\\Icons\\Spell_Nature_Rejuvenation" or "Interface\\Icons\\Ability_DualWield"
+		local count = i % 3 == 0 and math.random(1, 5) or 0
+		local isPlayerAura = i % 2 == 0
+		local isRemovable = (type == "debuffs" and i % 3 == 0) or (type == "buffs" and i % 4 == 0)
+		local spellID = 1000 + i
+		local auraInstanceID = i
+		
+		-- Create any buttons we need
+		frame.totalAuras = frame.totalAuras + 1
+		if( #(frame.buttons) < frame.totalAuras ) then
+			updateButton(frame.totalAuras, frame, config)
+		end
+		
+		local button = frame.buttons[frame.totalAuras]
+		
+		-- Set border color based on aura type
+		if( not ShadowUF.db.profile.auras.disableColor ) then
+			if( isRemovable and not isBuff ) then
+				button.border:SetVertexColor(ShadowUF.db.profile.auraColors.removable.r, ShadowUF.db.profile.auraColors.removable.g, ShadowUF.db.profile.auraColors.removable.b)
+			elseif( auraType == "Magic" ) then
+				button.border:SetVertexColor(0.2, 0.6, 1)
+			elseif( auraType == "Curse" ) then
+				button.border:SetVertexColor(0.6, 0, 1)
+			elseif( auraType == "Disease" ) then
+				button.border:SetVertexColor(0.6, 0.4, 0)
+			elseif( auraType == "Poison" ) then
+				button.border:SetVertexColor(0, 0.6, 0)
+			elseif( isBuff ) then
+				button.border:SetVertexColor(0.6, 0.6, 0.6)
+			else
+				button.border:SetVertexColor(0.8, 0, 0)
+			end
+		else
+			button.border:SetVertexColor(0.60, 0.60, 0.60)
+		end
+		
+		-- Show cooldown for test
+		if( not ShadowUF.db.profile.auras.disableCooldown and ( config.timers.ALL or ( isPlayerAura and config.timers.SELF ) ) ) then
+			local duration = 300
+			local startTime = GetTime() - (i * 20)
+			button.cooldown:SetCooldown(startTime, duration)
+			button.cooldown:Show()
+		else
+			button.cooldown:Hide()
+		end
+		
+		-- Size it
+		button:SetHeight(config.size)
+		button:SetWidth(config.size)
+		button.border:SetHeight(config.size + 1)
+		button.border:SetWidth(config.size + 1)
+		
+		-- Set button properties
+		button.auraID = i
+		button.auraInstanceID = auraInstanceID
+		button.filter = filter
+		button.unit = frame.parent.unit
+		button.icon:SetTexture(texture)
+		
+		-- Stack count
+		if( button.stack ) then
+			button.stack:SetText(count > 0 and count or "")
+			button.stack:Show()
+		end
+		
+		button:Show()
+		
+		if( frame.totalAuras >= frame.maxAuras ) then break end
+	end
+	
+	for i=frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
+end
+
 -- Scan for auras
 local function scan(parent, frame, type, config, displayConfig, filter)
 	if( frame.totalAuras >= frame.maxAuras or not config.enabled ) then return end
+
+	-- Config mode: show test auras
+	if( frame.parent.configMode ) then
+		return scanConfigMode(parent, frame, type, config, displayConfig, filter)
+	end
 
 	-- UnitIsFriend returns true during a duel, which breaks stealable/curable detection
 	if not frame.parent.unit then return end
@@ -790,11 +780,6 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 	end -- end for loop
 
 	for i=frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
-
-	-- The default 1.30 scale doesn't need special handling, after that it does
-	if( config.selfScale > 1.30 ) then
-		positionAllButtons(frame, displayConfig)
-	end
 end
 
 Auras.scan = scan
@@ -831,34 +816,52 @@ end
 Auras.anchorGroupToGroup = anchorGroupToGroup
 
 -- Do an update and figure out what we need to scan
+-- Support multiple frames per type
 function Auras:Update(frame)
 	local config = ShadowUF.db.profile.units[frame.unitType].auras
-	if( frame.auras.anchor ) then
-		frame.auras.anchor.totalAuras = frame.auras.anchor.temporaryEnchants
-
-		scan(frame.auras, frame.auras.anchor, frame.auras.primary, config[frame.auras.primary], config[frame.auras.primary], frame.auras[frame.auras.primary].filter)
-		scan(frame.auras, frame.auras.anchor, frame.auras.secondary, config[frame.auras.secondary], config[frame.auras.primary], frame.auras[frame.auras.secondary].filter)
-	else
-		if( config.buffs.enabled ) then
-			frame.auras.buffs.totalAuras = frame.auras.buffs.temporaryEnchants
-			local ok, err = pcall(scan, frame.auras, frame.auras.buffs, "buffs", config.buffs, config.buffs, frame.auras.buffs.filter)
-			if not ok and not frame.auras.buffs.hasErrored then
-				ShadowUF:Print("Error scanning buffs (logged once): " .. tostring(err))
-				frame.auras.buffs.hasErrored = true
+	
+	-- Iterate over all possible aura frames
+	for _, auraType in pairs({"buffs", "debuffs"}) do
+		local typeConfig = config[auraType]
+		if( typeConfig ) then
+			for i = 1, 4 do
+				local frameConfig = typeConfig[i]
+				local groupKey = auraType .. i
+				local group = frame.auras[groupKey]
+				
+				if( group and frameConfig and frameConfig.enabled ) then
+					group.totalAuras = (groupKey == "buffs1") and group.temporaryEnchants or 0
+					
+					-- Build the filter string based on configuration
+					local baseFilter = auraType == "buffs" and "HELPFUL" or "HARMFUL"
+					local filterValue = frameConfig.filter or "ALL"
+					local effectiveFilter = baseFilter
+					
+					if filterValue == "PLAYER" then
+						effectiveFilter = baseFilter .. "|PLAYER"
+					elseif filterValue == "RAID" then
+						effectiveFilter = baseFilter .. "|RAID"
+					-- "ALL" = just base filter (no additional filtering)
+					end
+					
+					local ok, err = pcall(scan, frame.auras, group, auraType, frameConfig, frameConfig, effectiveFilter)
+					if not ok and not group.hasErrored then
+						ShadowUF:Print("Error scanning " .. groupKey .. " (logged once): " .. tostring(err))
+						group.hasErrored = true
+					end
+				end
 			end
 		end
-
-		if( config.debuffs.enabled ) then
-			frame.auras.debuffs.totalAuras = 0
-			local ok, err = pcall(scan, frame.auras, frame.auras.debuffs, "debuffs", config.debuffs, config.debuffs, frame.auras.debuffs.filter)
-			if not ok and not frame.auras.debuffs.hasErrored then
-				ShadowUF:Print("Error scanning debuffs (logged once): " .. tostring(err))
-				frame.auras.debuffs.hasErrored = true
+	end
+	
+	-- Apply anchor-to-anchor positioning for each configured pair
+	-- This dynamically anchors the child group to the last visible aura of the parent group
+	if( frame.auras.anchorPairs ) then
+		for i = 1, 4 do
+			local pair = frame.auras.anchorPairs[i]
+			if( pair and pair.parent and pair.child ) then
+				anchorGroupToGroup(frame, pair.parentConfig, pair.parent, pair.childConfig, pair.child)
 			end
-		end
-
-		if( frame.auras.anchorAurasOn ) then
-			anchorGroupToGroup(frame, config[frame.auras.anchorAurasOn.type], frame.auras.anchorAurasOn, config[frame.auras.anchorAurasChild.type], frame.auras.anchorAurasChild)
 		end
 	end
 end

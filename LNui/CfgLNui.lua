@@ -57,6 +57,16 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "touxiang",
+        text = LOCALE_zhCN and "原生头像美化" or "原生頭像美化",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`原生头像框体生命条按职业颜色作色。" or "說明`原生頭像框體生命條按職業顏色作色。",
+    },
+
+    {
         var = "MythicScore", text = LOCALE_zhCN and "史诗钥石界面直接显示分数" or "史诗钥石界面直接显示分数", default = true,
     },
 

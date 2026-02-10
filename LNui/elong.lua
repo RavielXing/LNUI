@@ -10,7 +10,7 @@ local EnhBloodlust = CreateFrame("frame")
 -- 配置设置 (只保留短音效)
 local config = {
     sound = {
-        {"Interface/AddOns/LNui/elong.mp3", 40}
+        {"Interface/AddOns/LNui/sounds/elong.mp3", 40}
     },
     
     channel = "Master",

@@ -1112,7 +1112,10 @@ function U1SimulateEvent(event, ...)
             --print("SIM ACE ", v[1], event, ...)
             pcall(v[2], event, ...); --regfunc已经封装了self
         else
-            if v and v.GetScript and v:GetScript("OnEvent") and v.IsEventRegistered and (event=="PLAYER_LOGIN" or v:IsEventRegistered(event)) then --在PLAYER_LOGIN里加载的插件，注册PLAYER_LOGIN事件返回为nil, IsEventRegistered无效
+            -- 添加保护检查：跳过受保护的帧
+            if v and v.GetScript and v:GetScript("OnEvent") and v.IsEventRegistered and 
+               (event=="PLAYER_LOGIN" or v:IsEventRegistered(event)) and 
+               not (v.IsProtected and v:IsProtected()) then -- 新增的保护检查
                 --print("SIM ", event, v:GetName() or v, ...)
                 pcall(v:GetScript("OnEvent"), v, event, ...)
                 if event=="VARIABLES_LOADED" or event=="PLAYER_LOGIN" then v:UnregisterEvent(event) end --防止VARIABLES_LOADED在ENTERING_WORLD之后触发

@@ -7,7 +7,8 @@ addon.L = addon.L or {}
 local L = addon.L
 local T = {
 ["general.mask"]                        = "顶部遮罩",
-    ["general.statusbarText"]               = "HP文字",
+["general.statusbarText"]               = "显示HP数字",
+    ["general.statusbarPercent"]            = "显示HP百分比",
     ["general.background"]                  = "背景颜色",
     ["general.borderColor"]                 = "边框颜色",
     ["general.scale"]                       = "框架缩放",
@@ -25,21 +26,22 @@ local T = {
     ["general.statusbarColor"]              = "HP颜色",
     ["general.statusbarHide"]               = "隐藏状态条",
     ["general.anchor.position"]             = "框架锚点",
-    ["general.anchor.returnInCombat"]       = "战斗时固定",
+    ["general.anchor.returnInCombat"]       = "战斗时固定至默认位置",
     ["general.anchor.hiddenInCombat"]       = "战斗时隐藏",
-    ["general.anchor.returnOnUnitFrame"]    = "UnitFrame上固定",
+    ["general.anchor.returnOnUnitFrame"]    = "单位框体时固定至默认位置",
     ["general.alwaysShowIdInfo"]            = "始终显示id信息(关闭后按住alt/shift显示)",
     ["general.skinMoreFrames"]              = "样式应用于更多框架 |cffcccc33(重载生效)|r",
     ["general.SavedVariablesPerCharacter"]  = "为每个角色保存独立配置",
+    ["general.hideUnitFrameHint"]            = "隐藏头像框右键设置提示",
     
     ["item.coloredItemBorder"]              = "物品边框染色",
     ["item.showItemIcon"]                   = "显示物品图标",
     ["quest.coloredQuestBorder"]            = "任务边框染色",
     
     ["unit.player.anchor.position"]         = "框架锚点",
-    ["unit.player.anchor.returnInCombat"]   = "战斗时固定",
+    ["unit.player.anchor.returnInCombat"]   = "战斗时固定至默认位置",
     ["unit.player.anchor.hiddenInCombat"]   = "战斗时隐藏",
-    ["unit.player.anchor.returnOnUnitFrame"] = "UnitFrame上固定",
+    ["unit.player.anchor.returnOnUnitFrame"] = "单位框体时固定至默认位置",
     ["unit.player.background"]              = "背景染色",
     ["unit.player.coloredBorder"]           = "边框染色",
     ["unit.player.showTarget"]              = "显示目标",
@@ -75,9 +77,9 @@ local T = {
     ["unit.player.elements.zone"]           = "地区",
     
     ["unit.npc.anchor.position"]            = "框架锚点",
-    ["unit.npc.anchor.returnInCombat"]      = "战斗时固定",
+    ["unit.npc.anchor.returnInCombat"]      = "战斗时固定至默认位置",
     ["unit.npc.anchor.hiddenInCombat"]      = "战斗时隐藏",
-    ["unit.npc.anchor.returnOnUnitFrame"]   = "UnitFrame上固定",
+    ["unit.npc.anchor.returnOnUnitFrame"]   = "单位框体时固定至默认位置",
     ["unit.npc.background"]                 = "背景染色",
     ["unit.npc.coloredBorder"]              = "边框染色",
     ["unit.npc.showTarget"]                 = "显示目标",
@@ -101,7 +103,7 @@ local T = {
     ["spell.background"]                    = "背景顔色",
     ["spell.borderColor"]                   = "边框颜色",
     ["spell.showIcon"]                      = "法术图标",
-    ["Mythic+ Score"]                       = "史诗评分",
+    ["Mythic+ Score"]                       = "史诗钥石评分",
     
     ["dropdown.inherit"]        = "|cffffee00继承全局|r",
     ["dropdown.default"]        = "|cffaaaaaa系统默认|r",
@@ -155,6 +157,11 @@ local T = {
     ["Anchor"]   = "锚点器",
     
     ["TargetBy"] = "被关注",
+    ["unit.player.elements.mount"] = "坐骑",
+    ["mount"] = "坐骑",
+    ["Mount"] = "坐骑",
+    ["collected"] = "已收集",
+    ["uncollected"] = "未收集",
     ["menu.general"] = "综合",
     ["menu.player"] = "玩家",
     ["menu.npc"] = "NPC",
@@ -173,10 +180,20 @@ local T = {
     ["about.help.title"] = "提交 Bug / 反馈",
     ["about.credits.title"] = "致谢",
     ["about.credits.content"] = "感谢TinyTooltip原作者 M 及所有贡献者\n",
+    ["wildcard.help"]               = "自定义格式：按回车生效",
+    ["wildcard.help.example"]       = "示例：(%s) 或 [%s]",
+    ["wildcard.help.moveSpeed"]     = "示例：%d%%",
 
+    ["<Drag element to customize the style>"] = "<拖动元素以自定义样式>",
 
-
-    ["<Drag element to customize the style>"] = "<拖动元素以自定义样式>"
+    ["hint.anchor.returnInCombat"]          = "当在战斗中获取鼠标提示时将显示在默认位置",
+    ["hint.anchor.returnOnUnitFrame"]       = "单位框体获取的鼠标提示将被固定在默认位置",
+    ["anchor.offset.locked"]                = "锚定位置为下方时无法调节偏移量",
+    ["anchor.none"]                         = "无",
+    ["id.item"]                             = "物品ID",
+    ["id.spell"]                            = "法术ID",
+    ["id.icon"]                             = "图标ID",
+    ["id.maxStack"]                         = "最大堆叠数",
 }
 for k, v in pairs(T) do
     L[k] = v

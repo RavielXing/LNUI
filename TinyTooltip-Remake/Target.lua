@@ -9,6 +9,14 @@ local TOOLTIP_UPDATE_TIME = TOOLTIP_UPDATE_TIME or 0.2
 
 local addon = TinyTooltip
 
+local function GetUnitSettings()
+    local db = addon.db
+    if (not db or not db.unit) then
+        return
+    end
+    return db.unit.player, db.unit.npc
+end
+
 local function SafeBool(fn, ...)
     local ok, value = pcall(fn, ...)
     if (not ok) then
@@ -107,16 +115,69 @@ local function UpdateTargetLine(tip, targetUnit)
     if (addon.AutoSetTooltipWidth) then
         addon:AutoSetTooltipWidth(tip)
     end
-    tip:Show()
+    -- tip:Show()
+    if (addon and addon.HideLine) then
+        if (FACTION_ALLIANCE) then addon:HideLine(tip, "^" .. FACTION_ALLIANCE) end
+        if (FACTION_HORDE) then addon:HideLine(tip, "^" .. FACTION_HORDE) end
+        if (UNIT_POPUP_RIGHT_CLICK) then addon:HideLine(tip, UNIT_POPUP_RIGHT_CLICK) end
+    end
+    if (addon and addon.db and addon.db.general and addon.db.general.hideUnitFrameHint) then
+        for i = 2, tip:NumLines() do
+            local line = _G[tip:GetName() .. "TextLeft" .. i]
+            local text
+            if (line and line.GetText) then
+                local ok, value = pcall(line.GetText, line)
+                if (ok) then
+                    text = value
+                end
+            end
+            if (type(text) == "string") then
+                if (issecretvalue and issecretvalue(text)) then
+                    -- can't safely read/strip secret text
+                else
+                    local ok, stripped = pcall(function()
+                        local s = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+                        return s:gsub("^%s+", ""):gsub("%s+$", "")
+                    end)
+                    if (ok and type(stripped) == "string") then
+                        if (UNIT_POPUP_RIGHT_CLICK and stripped == UNIT_POPUP_RIGHT_CLICK) then
+                            line:SetText(nil)
+
+                        end
+                    end
+                end
+            end
+        end
+    end
+    -- tip:Show()
 end
 
 LibEvent:attachTrigger("tooltip:unit", function(self, tip, unit)
+    tip.ttIsUnit = true
+    local player, npc = GetUnitSettings()
+    if (not player or not npc) then return end
     if SafeIsUnit(unit, "player") then
-        UpdateTargetLine(tip, "playertarget")
+        if (player.showTarget) then
+            UpdateTargetLine(tip, "playertarget")
+        else
+            UpdateTargetLine(tip)
+        end
     elseif SafeIsUnit(unit, "mouseover") then
-        UpdateTargetLine(tip, "mouseovertarget")
+        local isPlayer = SafeBool(UnitIsPlayer, "mouseover")
+        if ((isPlayer and player.showTarget)
+            or (not isPlayer and npc.showTarget)) then
+            UpdateTargetLine(tip, "mouseovertarget")
+        else
+            UpdateTargetLine(tip)
+        end
     else
         if (type(unit) ~= "string") then return end
+        local isPlayer = SafeBool(UnitIsPlayer, unit)
+        if ((isPlayer and not player.showTarget)
+            or (not isPlayer and not npc.showTarget)) then
+            UpdateTargetLine(tip)
+            return
+        end
         local okConcat, targetUnit = pcall(function() return unit .. "target" end)
         if (not okConcat or type(targetUnit) ~= "string") then return end
         if (SafeBool(UnitExists, targetUnit)) then
@@ -125,9 +186,18 @@ LibEvent:attachTrigger("tooltip:unit", function(self, tip, unit)
     end
 end)
 
+LibEvent:attachTrigger("tooltip:item, tooltip:spell", function(self, tip)
+    tip.ttIsUnit = false
+    if (tip.ttTargetLine) then
+        tip.ttTargetLine:SetText(nil)
+        tip.ttTargetLine = nil
+    end
+end)
+
 LibEvent:attachTrigger("tooltip:cleared, tooltip:hide", function(self, tip)
     if (tip) then
         tip.ttTargetLine = nil
+        tip.ttIsUnit = nil
     end
 end)
 
@@ -139,10 +209,13 @@ GameTooltip:HookScript("OnUpdate", function(self, elapsed)
         if (owner and (owner.unit or (owner.GetAttribute and owner:GetAttribute("unit")))) then
             return
         end
+        if (not self.ttIsUnit) then return end
         if (not SafeBool(UnitExists, "mouseover")) then return end
         local isPlayer = SafeBool(UnitIsPlayer, "mouseover")
-        if (addon.db.unit.player.showTarget and isPlayer)
-            or (addon.db.unit.npc.showTarget and not isPlayer) then
+        local player, npc = GetUnitSettings()
+        if (not player or not npc) then return end
+        if (player.showTarget and isPlayer)
+            or (npc.showTarget and not isPlayer) then
             UpdateTargetLine(self, "mouseovertarget")
         end
     end
@@ -180,9 +253,11 @@ LibEvent:attachTrigger("tooltip:unit", function(self, tip, unit)
     if (not UnitExists("mouseover")) then return end
     local num = GetNumGroupMembers()
     if (num >= 1) then
+        local player, npc = GetUnitSettings()
+        if (not player or not npc) then return end
         local isPlayer = SafeBool(UnitIsPlayer, "mouseover")
-        if (addon.db.unit.player.showTargetBy and isPlayer)
-          or (addon.db.unit.npc.showTargetBy and not isPlayer) then
+        if (player.showTargetBy and isPlayer)
+          or (npc.showTargetBy and not isPlayer) then
             local text = GetTargetByString("mouseover", num, tip)
             if (text) then
                 tip:AddLine(format("%s: %s", addon.L and addon.L.TargetBy or "Targeted By", text), nil, nil, nil, true)

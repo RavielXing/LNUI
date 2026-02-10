@@ -1,17 +1,4 @@
 ## Interface: 110207, 120000
-## Title:|cff19CCF9[LNui][战斗]|r MinimalistCooldownEdge
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
-## X-Vendor: LNui
-## IconTexture: Interface/Icons/spell_nature_timestop
-## Dependencies: !!!Libs
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
-## Notes: Clean cooldowns with category-specific styles.
-## Author: Anahkas
-## Version: 1.9.3
-## SavedVariables: MinimalistCooldownEdgeDB
-
-Config.lua
-Core.lua
-GUI.lua
+## Title:请删除-MinimalistCooldownEdge
+## Title-zhCN:请删除-技能冷却计时
+## Title-zhTW:请删除-技能冷卻計時

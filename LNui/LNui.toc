@@ -47,7 +47,6 @@ LootMoneyIcon.lua
 Pinup.lua
 DejaPRFader.lua
 Focuser.lua
-MountSource.lua
 AchievementsBackButton.lua
 countQuests.lua
 AutoLootPlus.lua
@@ -58,3 +57,4 @@ LFGInviteAnnouncer.lua
 VersionChecker.lua
 PlsFixMe_Midnight_Tooltips.lua
 elong.lua
+touxiang.lua

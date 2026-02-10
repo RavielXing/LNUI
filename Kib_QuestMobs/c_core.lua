@@ -56,10 +56,10 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
     local function HandleQuestData(plateData)                                                   --GlobalDatabase.EventBucket_AddLine("Kib_QuestMobs", "Plate Updated: " .. plateData.unitName)
         local plateFrame, QuestData = plateData.unitFrame, CachedMobs[plateData.unitName]
 
-        if QuestData.QuestType > 0 then
+        if QuestData and QuestData.QuestType and QuestData.QuestType > 0 then
             if not plateFrame.Quest_Icon then CreateQuestIcon(plateFrame) end 
 
-            local NumTasks = #QuestData.QuestTasks
+            local NumTasks = QuestData.QuestTasks and #QuestData.QuestTasks or 0
 
             if SavedVars.ShowQuestTask and NumTasks > 0 then
                 for i = 1, #plateFrame.Quest_TextLines do plateFrame.Quest_TextLines[i]:Hide() end
@@ -78,7 +78,7 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
 
             plateFrame.Quest_Icon:Show()
         else
-            if plateFrame.Quest_Icon then plateFrame.Quest_Icon:Hide() end
+            if plateFrame and plateFrame.Quest_Icon then plateFrame.Quest_Icon:Hide() end
         end
 
     end
@@ -88,7 +88,7 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
     for _, v in ipairs(IgnoredQuests) do IgnoredQuests[C_TaskQuest.GetQuestInfoByQuestID(v)] = true end
     local ObjectiveLines = {}
     local function ScanPlate(plateData)                                                         --GlobalDatabase.EventBucket_AddLine("Kib_QuestMobs", "Plate Scanned and Cached: " .. plateData.unitName)
-        local PlayerQuest, GroupQuest, AreaQuest, QuestTasks = nil, nil, nil, _empty_table --{}
+        local PlayerQuest, GroupQuest, AreaQuest, QuestTasks = nil, nil, nil, {}
 
         Tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
         Tooltip:SetHyperlink("unit:" .. plateData.unitGUID)
@@ -104,27 +104,34 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
                     if anchorName then
                         local lineStr = anchorName:sub(#"KibQuestTooltipTextLeft" + 1)
                         local line = tonumber(lineStr)
-                        if line then
-                            --一个人的时候是 <任务>\n - 进度，组队的时候是 <任务>\n人名\n-进度
+                        if line and line >= 1 then
+                            -- 修复：使用更安全的方法处理
                             if GetNumGroupMembers() == 0 then
-                                local quest = _G["KibQuestTooltipTextLeft" .. (line-1)]
-                                quest = quest and quest:GetText()
-                                if not IgnoredQuests[quest] then
-                                    ObjectiveLines[line] = true
-                                end
-                                -- 不需要记录false
-                            else
-                                if ObjectiveLines[line - 2] == true then
-                                    ObjectiveLines[line] = true
-                                elseif ObjectiveLines[line - 2] == false then
-                                    ObjectiveLines[line] = false
-                                else
-                                    local quest = _G["KibQuestTooltipTextLeft" .. (line-2)]
+                                -- 单人模式
+                                if line >= 2 then
+                                    local quest = _G["KibQuestTooltipTextLeft" .. (line-1)]
                                     quest = quest and quest:GetText()
-                                    if IgnoredQuests[quest] then
+                                    if not IgnoredQuests[quest] then
+                                        ObjectiveLines[line] = true
+                                    end
+                                end
+                            else
+                                -- 组队模式
+                                if line >= 3 then
+                                    -- 检查 ObjectiveLines[line-2] 是否存在
+                                    local prevValue = ObjectiveLines[line-2]
+                                    if prevValue == true then
+                                        ObjectiveLines[line] = true
+                                    elseif prevValue == false then
                                         ObjectiveLines[line] = false
                                     else
-                                        ObjectiveLines[line] = true
+                                        local quest = _G["KibQuestTooltipTextLeft" .. (line-2)]
+                                        quest = quest and quest:GetText()
+                                        if IgnoredQuests[quest] then
+                                            ObjectiveLines[line] = false
+                                        else
+                                            ObjectiveLines[line] = true
+                                        end
                                     end
                                 end
                             end
@@ -134,17 +141,22 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
             end
         end
 
+        -- 添加更多安全检查
         for i = 3, Tooltip:NumLines() do
             local line = _G["KibQuestTooltipTextLeft" .. i]
             if line then
                 local text = line:GetText()
-                -- local text_r, text_g, text_b = line:GetTextColor()
-                if not ObjectiveLines[i] and ObjectiveLines[i+1] then
-                    if text == UnitName("player") or GetNumGroupMembers() == 0 then
-                        PlayerQuest = true
-                        break -- not support QuestTasks
-                    else
-                        GroupQuest = true
+                if text then
+                    -- 只检查当前行的ObjectiveLines值，避免使用不存在的索引
+                    local currentLineValue = ObjectiveLines[i]
+                    local nextLineValue = ObjectiveLines[i+1]
+                    if not currentLineValue and nextLineValue then
+                        if text == UnitName("player") or GetNumGroupMembers() == 0 then
+                            PlayerQuest = true
+                            break
+                        else
+                            GroupQuest = true
+                        end
                     end
                 end
             end
@@ -169,7 +181,7 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
 
     function LocalDatabase.UNIT_THREAT_LIST_UPDATE(UnitID)
         if not SavedVars.DisableInCombat then return end
-		if (SavedVars.DisableInInstance and inInstance) then return end
+        if (SavedVars.DisableInInstance and inInstance) then return end
         
         local UnitPlate = Visible_Plates[UnitID] 
         if not UnitPlate then return end
@@ -204,16 +216,18 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
 
     function LocalDatabase.ResetAllElements()
         for _, plateFrame in pairs(Modified_Plates) do
-            plateFrame.Quest_Icon:SetPoint("BOTTOM", plateFrame, "TOP", SavedVars.IconXOffset, SavedVars.IconYOffset)
-            plateFrame.Quest_Icon:SetSize(Width * SavedVars.Scale, Height * SavedVars.Scale)
-            plateFrame.Quest_IconTexture:SetTexture("Interface\\AddOns\\Kib_QuestMobs\\media\\questicon_" .. SavedVars.TextureVariant)
-            plateFrame.Quest_TextFrame:SetPoint("TOPLEFT", plateFrame, "BOTTOMLEFT", SavedVars.TasksXOffset, SavedVars.TasksYOffset + -15)
+            if plateFrame and plateFrame.Quest_Icon then
+                plateFrame.Quest_Icon:SetPoint("BOTTOM", plateFrame, "TOP", SavedVars.IconXOffset, SavedVars.IconYOffset)
+                plateFrame.Quest_Icon:SetSize(Width * SavedVars.Scale, Height * SavedVars.Scale)
+                plateFrame.Quest_IconTexture:SetTexture("Interface\\AddOns\\Kib_QuestMobs\\media\\questicon_" .. SavedVars.TextureVariant)
+                plateFrame.Quest_TextFrame:SetPoint("TOPLEFT", plateFrame, "BOTTOMLEFT", SavedVars.TasksXOffset, SavedVars.TasksYOffset + -15)
 
-            for i = 1, #plateFrame.Quest_TextLines do
-                plateFrame.Quest_TextLines[i]:SetFont(GlobalDatabase.Font, SavedVars.TextSize)
+                for i = 1, #plateFrame.Quest_TextLines do
+                    plateFrame.Quest_TextLines[i]:SetFont(GlobalDatabase.Font, SavedVars.TextSize)
 
-                plateFrame.Quest_TextLines[i]:SetPoint("TOPLEFT", plateFrame.Quest_TextFrame, "TOPLEFT", 0, SavedVars.TextSize * -(i - 1))
-                plateFrame.Quest_TextLines[i]:SetPoint("BOTTOMRIGHT", plateFrame.Quest_TextFrame, "TOPRIGHT", 0, SavedVars.TextSize * -i)
+                    plateFrame.Quest_TextLines[i]:SetPoint("TOPLEFT", plateFrame.Quest_TextFrame, "TOPLEFT", 0, SavedVars.TextSize * -(i - 1))
+                    plateFrame.Quest_TextLines[i]:SetPoint("BOTTOMRIGHT", plateFrame.Quest_TextFrame, "TOPRIGHT", 0, SavedVars.TextSize * -i)
+                end
             end
         end
         ScanAllPlates()

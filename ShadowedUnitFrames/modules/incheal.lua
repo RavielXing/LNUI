@@ -44,7 +44,7 @@ function IncHeal:OnLayoutApplied(frame)
 	-- if the main bar has a transparency set, then we need a more complicated method to stop the health bar from being darker with incoming heals up
 	if( ( ShadowUF.db.profile.units[frame.unitType].healthBar.invert and ShadowUF.db.profile.bars.backgroundAlpha == 0 ) or ( not ShadowUF.db.profile.units[frame.unitType].healthBar.invert and ShadowUF.db.profile.bars.alpha == 1 ) ) then
 		bar.simple = true
-		bar:SetFrameLevel(frame.topFrameLevel - self.frameLevelMod)
+		bar:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
 
 		if( bar:GetOrientation() == "HORIZONTAL" ) then
 			bar:SetWidth(frame.healthBar:GetWidth() * cap)
@@ -118,10 +118,86 @@ function IncHeal:PositionBar(frame, incAmount)
 	if( not bar.total ) then bar:Show() end
 	bar.total = incAmount
 
+	-- Get anchor mode setting
+	local anchorMode = ShadowUF.db.profile.units[frame.unitType][self.frameKey].anchorMode or "healthBar"
+	
+	-- Frame Anchor Mode: Bar anchored to frame edge with reverse fill
+	if( anchorMode == "frame" ) then
+		self:PositionBarFrameMode(frame, bar, incAmount, maxHealth)
+	else
+		-- Health Bar Anchor Mode (default): Original behavior with cropper
+		self:PositionBarHealthMode(frame, bar, incAmount, maxHealth)
+	end
+end
 
+-- New Frame Anchor Mode: Bar anchored to frame edge, growing inward with reverse fill
+function IncHeal:PositionBarFrameMode(frame, bar, incAmount, maxHealth)
+	local frameSize = ShadowUF.db.profile.units[frame.unitType][self.frameKey].frameSize or 0.80
+	-- frameSize is the "start position" from the left (0.90 = starts at 90%, so max coverage is 10%)
+	-- Coverage = (1 - frameSize), e.g. 0.90 -> 10% coverage, 0.50 -> 50% coverage
+	local coverage = 1 - frameSize
+	
+	-- Hide cropper if it exists (not used in this mode)
+	if( frame[self.frameKey].cropper ) then
+		frame[self.frameKey].cropper:Hide()
+	end
+	
+	if( bar.background ) then bar.background:Hide() end
+	
+	-- Reparent to healthBar
+	bar:SetParent(frame.healthBar)
+	bar:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
+	bar:ClearAllPoints()
+	
+	-- Force reverse fill for this mode
+	bar:SetReverseFill(true)
+	
+	local orientation = frame.healthBar:GetOrientation()
+	
+	if( orientation == "HORIZONTAL" ) then
+		local barWidth = frame.healthBar:GetWidth() * coverage
+		bar:SetWidth(barWidth)
+		bar:SetHeight(frame.healthBar:GetHeight())
+		
+		-- Anchor to right edge of frame
+		bar:SetPoint("RIGHT", frame.healthBar, "RIGHT", 0, 0)
+		bar:SetPoint("TOP", frame.healthBar, "TOP", 0, 0)
+		bar:SetPoint("BOTTOM", frame.healthBar, "BOTTOM", 0, 0)
+	else -- VERTICAL
+		local barHeight = frame.healthBar:GetHeight() * coverage
+		bar:SetWidth(frame.healthBar:GetWidth())
+		bar:SetHeight(barHeight)
+		
+		-- Anchor to top edge of frame
+		bar:SetPoint("TOP", frame.healthBar, "TOP", 0, 0)
+		bar:SetPoint("LEFT", frame.healthBar, "LEFT", 0, 0)
+		bar:SetPoint("RIGHT", frame.healthBar, "RIGHT", 0, 0)
+	end
+	
+	-- Calculate maxHealth for the bar proportional to coverage
+	-- If the bar covers 10% of frame, it should represent 10% of maxHealth when full
+	-- Use pcall for the calculation in case maxHealth is a "secret value" (hostile units)
+	local success, barMaxHealth = pcall(function() return maxHealth * coverage end)
+	if not success then
+		-- Can't calculate, hide the bar for this unit
+		bar.total = nil
+		bar:Hide()
+		return
+	end
+	
+	-- Set Values
+	bar:SetMinMaxValues(0, barMaxHealth)
+	bar:SetValue(incAmount)
+end
+
+-- Original Health Bar Anchor Mode with cropper
+function IncHeal:PositionBarHealthMode(frame, bar, incAmount, maxHealth)
 	-- Visual Anchoring + Cropper
 	-- Implement Cap (Overlay/Overflow size) support
 	bar:ClearAllPoints()
+	
+	-- Restore original reverse fill setting
+	bar:SetReverseFill(frame.healthBar:GetReverseFill())
 	
 	local cap = ShadowUF.db.profile.units[frame.unitType][self.frameKey].cap or 1.30
 	local healthTexture = frame.healthBar:GetStatusBarTexture()
@@ -140,7 +216,7 @@ function IncHeal:PositionBar(frame, incAmount)
 	
 	local cropper = frame[self.frameKey].cropper
 	cropper:Show()
-	cropper:SetFrameLevel(math.max(1, frame.topFrameLevel - self.frameLevelMod))
+	cropper:SetFrameLevel(frame.topFrameLevel + 5 - self.frameLevelMod)
 	cropper:ClearAllPoints()
 
 	

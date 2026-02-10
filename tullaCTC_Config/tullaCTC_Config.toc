@@ -1,0 +1,22 @@
+## Interface: 110207, 120000
+## Title:|cff19CCF9[LNui][战斗]|r tullaCTC Config
+## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时-设置
+## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時-設置
+## X-Vendor: LNui
+## IconTexture: Interface/Icons/inv_misc_pocketwatch_02
+## Dependencies: !!!Libs, tullaCTC
+## Category-zhCN: 战斗
+## Category-zhTW: 戰鬥
+## Notes: tullaCTC's configuration menu
+## Author: Tuller
+## LoadOnDemand: 1
+
+embeds.xml
+localization\default.lua
+localization\[TextLocale].lua
+utils.lua
+settings.lua
+preview.lua
+themes.lua
+rules.lua
+options.lua
