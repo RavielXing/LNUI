@@ -42,6 +42,11 @@ U1RegisterAddon("163UI_MoreOptions", {
         reload = 1,
     }),
 
+    U1CfgMakeCVarOption(LOCALE_zhCN and "24小时制" or "24小時制", "timeMgrUseMilitaryTime", 1, {
+        tip = LOCALE_zhCN and "说明`24小时时间制" or "說明`24小時時間制",
+        reload = 1,
+    }),
+
     U1CfgMakeCVarOption(LOCALE_zhCN and "按下按键时施法" or "按下按鍵時施法", "ActionButtonUseKeyDown", nil, {
         tip = LOCALE_zhCN and "说明`按下按键时，就施放技能;反之，就是在松开按键后施放" or "说明`按下按键时，就施放技能;反之，就是在松开按键后施放",
         reload = 1,

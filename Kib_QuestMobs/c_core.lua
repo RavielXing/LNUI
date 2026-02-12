@@ -118,16 +118,17 @@ local LocalDatabase, GlobalDatabase, SavedVars = unpack(select(2, ...))
                             else
                                 -- 组队模式
                                 if line >= 3 then
-                                    -- 检查 ObjectiveLines[line-2] 是否存在
-                                    local prevValue = ObjectiveLines[line-2]
+                                    -- 检查 ObjectiveLines[line-2] 是否存在，确保索引有效
+                                    local prevIndex = line-2
+                                    local prevValue = ObjectiveLines[prevIndex]
                                     if prevValue == true then
                                         ObjectiveLines[line] = true
                                     elseif prevValue == false then
                                         ObjectiveLines[line] = false
                                     else
-                                        local quest = _G["KibQuestTooltipTextLeft" .. (line-2)]
+                                        local quest = _G["KibQuestTooltipTextLeft" .. prevIndex]
                                         quest = quest and quest:GetText()
-                                        if IgnoredQuests[quest] then
+                                        if quest and IgnoredQuests[quest] then
                                             ObjectiveLines[line] = false
                                         else
                                             ObjectiveLines[line] = true

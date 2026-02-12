@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 427
+    local version = 428
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,13 +89,13 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年2月10日更新内容][427]：|r
+        content:SetText([[|cff19CCF9[2026年2月11日更新内容][428]：|r
 |cffD56AFF1.饰品管理(TrinketMenu)、技能冷却计时(MinimalistCooldownEdge)、
 伤害统计(Details)、头像血条颜色(HealthBarColor)下架
 （更新后，请在Interface\AddOns里删除TrinketMenu、
 MinimalistCooldownEdge、Details名开头的、HealthBarColor文件夹）|r
 2.商人界面扩展(Krowi_ExtendedVendorUI)升级到21.1
-3.姓名板助手(Platynator)升级到308
+3.姓名板助手(Platynator)升级到310
 4.距离提示(RangeDisplay)升级到6.3.0
 5.稀有精英探测(RareScanner)升级到12.0.0.11
 6.技能冷却计时((tullaCTC)新增

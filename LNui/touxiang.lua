@@ -140,34 +140,32 @@ local function ColorUnitHealthBar(unit)
         end
     end
     
-    -- 检查并恢复文字显示
-    C_Timer.After(0.05, function()
-        local bar
-        if unit == "player" then
-            bar = PlayerFrame.healthbar
-        elseif unit == "target" then
-            bar = TargetFrame.healthbar
-        elseif unit == "focus" then
-            bar = FocusFrame.healthbar
+    -- 立即检查并恢复文字显示，移除延迟
+    local bar
+    if unit == "player" then
+        bar = PlayerFrame.healthbar
+    elseif unit == "target" then
+        bar = TargetFrame.healthbar
+    elseif unit == "focus" then
+        bar = FocusFrame.healthbar
+    end
+    
+    if bar and bar.TextString then
+        local currentText = GetSafeText(bar.TextString)
+        
+        -- 安全的检查方式：先判断是否是秘密值
+        if currentText == nil then
+            -- 是秘密值，不做任何处理
+            return
         end
         
-        if bar and bar.TextString then
-            local currentText = GetSafeText(bar.TextString)
-            
-            -- 安全的检查方式：先判断是否是秘密值
-            if currentText == nil then
-                -- 是秘密值，不做任何处理
-                return
-            end
-            
-            -- 不是秘密值，再检查是否为空
-            if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                -- 如果文字被清空但不是秘密值，尝试触发更新
-                -- 使用pcall防止错误
-                pcall(TextStatusBar_UpdateTextString, bar)
-            end
+        -- 不是秘密值，再检查是否为空
+        if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
+            -- 如果文字被清空但不是秘密值，尝试触发更新
+            -- 使用pcall防止错误
+            pcall(TextStatusBar_UpdateTextString, bar)
         end
-    end)
+    end
 end
 
 -- === 4. 添加点击交易功能 ===
@@ -243,6 +241,7 @@ frame:RegisterEvent("PLAYER_TARGET_CHANGED")
 frame:RegisterEvent("PLAYER_FOCUS_CHANGED")
 frame:RegisterEvent("UNIT_HEALTH")
 frame:RegisterEvent("UNIT_MAXHEALTH")
+frame:RegisterEvent("UNIT_FACTION") -- 添加阵营变化事件
 
 frame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
@@ -254,64 +253,64 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- 添加点击交易图标
         AddTradeIconToTargetFrame()
         
-        -- 延迟设置颜色
+        -- 延迟设置颜色（保留初始化延迟确保UI加载完成）
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
             
             if UnitExists("target") then
-                C_Timer.After(0.2, function()
-                    ColorUnitHealthBar("target")
-                end)
+                ColorUnitHealthBar("target")
             end
+            
             if UnitExists("focus") then
-                C_Timer.After(0.3, function()
-                    ColorUnitHealthBar("focus")
-                end)
+                ColorUnitHealthBar("focus")
             end
             
             -- print("|cff00ff00职业颜色已启用|r")
         end)
         
     elseif event == "PLAYER_TARGET_CHANGED" then
-        C_Timer.After(0.1, function()
-            ColorUnitHealthBar("target")
-        end)
+        -- 立即更新颜色，移除延迟
+        ColorUnitHealthBar("target")
         
     elseif event == "PLAYER_FOCUS_CHANGED" then
-        C_Timer.After(0.1, function()
-            ColorUnitHealthBar("focus")
-        end)
+        -- 立即更新颜色，移除延迟
+        ColorUnitHealthBar("focus")
+        
+    elseif event == "UNIT_FACTION" then
+        -- 单位阵营变化时也更新颜色
+        unit = ...
+        if unit == "target" or unit == "focus" then
+            ColorUnitHealthBar(unit)
+        end
         
     elseif (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") then
         -- 血量变化时检查是否是我们的单位
         if unit == "player" or unit == "target" or unit == "focus" then
-            C_Timer.After(0.05, function()
-                -- 检查并确保文字显示
-                local bar
-                if unit == "player" then
-                    bar = PlayerFrame.healthbar
-                elseif unit == "target" then
-                    bar = TargetFrame.healthbar
-                elseif unit == "focus" then
-                    bar = FocusFrame.healthbar
+            -- 立即检查并确保文字显示，移除延迟
+            local bar
+            if unit == "player" then
+                bar = PlayerFrame.healthbar
+            elseif unit == "target" then
+                bar = TargetFrame.healthbar
+            elseif unit == "focus" then
+                bar = FocusFrame.healthbar
+            end
+            
+            if bar and bar.TextString then
+                local currentText = GetSafeText(bar.TextString)
+                
+                -- 安全的检查方式：先判断是否是秘密值
+                if currentText == nil then
+                    -- 是秘密值，不做任何处理
+                    return
                 end
                 
-                if bar and bar.TextString then
-                    local currentText = GetSafeText(bar.TextString)
-                    
-                    -- 安全的检查方式：先判断是否是秘密值
-                    if currentText == nil then
-                        -- 是秘密值，不做任何处理
-                        return
-                    end
-                    
-                    -- 不是秘密值，再检查是否为空
-                    if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                        -- 使用pcall防止错误
-                        pcall(TextStatusBar_UpdateTextString, bar)
-                    end
+                -- 不是秘密值，再检查是否为空
+                if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
+                    -- 使用pcall防止错误
+                    pcall(TextStatusBar_UpdateTextString, bar)
                 end
-            end)
+            end
         end
     end
 end)
@@ -319,17 +318,15 @@ end)
 -- === 6. Hook框架显示事件 ===
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
-        C_Timer.After(0.05, function()
-            ColorUnitHealthBar("target")
-        end)
+        -- 立即更新颜色，移除延迟
+        ColorUnitHealthBar("target")
     end)
 end
 
 if FocusFrame then
     FocusFrame:HookScript("OnShow", function()
-        C_Timer.After(0.05, function()
-            ColorUnitHealthBar("focus")
-        end)
+        -- 立即更新颜色，移除延迟
+        ColorUnitHealthBar("focus")
     end)
 end
 
@@ -338,30 +335,28 @@ local function HookMouseEvents(frame)
     if not frame then return end
     
     frame:HookScript("OnEnter", function()
-        C_Timer.After(0.01, function()
-            local bar = frame.healthbar or frame.HealthBar
-            if bar and bar.TextString then
-                local currentText = GetSafeText(bar.TextString)
-                
-                -- 安全的检查方式：先判断是否是秘密值
-                if currentText == nil then
-                    return
-                end
-                
-                if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                    -- 使用pcall防止错误
-                    pcall(TextStatusBar_UpdateTextString, bar)
-                end
+        -- 立即检查文字，移除延迟
+        local bar = frame.healthbar or frame.HealthBar
+        if bar and bar.TextString then
+            local currentText = GetSafeText(bar.TextString)
+            
+            -- 安全的检查方式：先判断是否是秘密值
+            if currentText == nil then
+                return
             end
-        end)
+            
+            if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
+                -- 使用pcall防止错误
+                pcall(TextStatusBar_UpdateTextString, bar)
+            end
+        end
     end)
 end
 
-C_Timer.After(2, function()
-    HookMouseEvents(PlayerFrame)
-    HookMouseEvents(TargetFrame)
-    HookMouseEvents(FocusFrame)
-end)
+-- 立即挂钩鼠标事件，移除延迟
+HookMouseEvents(PlayerFrame)
+HookMouseEvents(TargetFrame)
+HookMouseEvents(FocusFrame)
 
 
 

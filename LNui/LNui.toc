@@ -55,6 +55,5 @@ ConvertRatings.lua
 minimapdifficulty.lua
 LFGInviteAnnouncer.lua
 VersionChecker.lua
-PlsFixMe_Midnight_Tooltips.lua
 elong.lua
 touxiang.lua
