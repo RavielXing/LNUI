@@ -1,13 +1,14 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][聊天]|r WhisperPop
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 密语管理
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 密語管理
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Letter_04
 ## Dependencies: !!!Libs
+## Category: 聊天
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
-## Version: 4.71
+## Version: 4.72
 ## Author: Abin
 ## X-Category: Chat/Communication
 ## SavedVariables: WhisperPopDB

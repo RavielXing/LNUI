@@ -72,12 +72,11 @@
     <Include file="..\..\Platynator\CfgPlatynator.lua"/>	
     <Include file="..\..\PatronOffers\CfgPatronOffers.lua"/>
     <Include file="..\..\TrueStatValues\CfgTrueStatValues.lua"/>
-    <!-- <Include file="..\..\TipTac\CfgTipTac.lua"/> -->
+    <Include file="..\..\TipTac\CfgTipTac.lua"/>
     <Include file="..\..\AbstractFramework\CfgAbstractFramework.lua"/>
-    <!-- <Include file="..\..\Details\CfgDetails.lua"/> -->
+    <Include file="..\..\RoyMapGuide\CfgRoyMapGuide.lua"/>
     <Include file="..\..\ShadowedUnitFrames\CfgShadowedUnitFrames.lua"/>
-    <Include file="..\..\TinyTooltip-Remake\CfgTinyTooltip-Remake.lua"/>
-    <Include file="..\..\tullaCTC\CfgtullaCTC.lua"/>
+    <Include file="..\..\BattleGroundEnemiesFixed\CfgBattleGroundEnemiesFixed.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

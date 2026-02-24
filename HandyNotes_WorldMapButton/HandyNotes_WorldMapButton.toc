@@ -1,9 +1,10 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes_WorldMapButton
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 标记一键开关
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 標記一鍵開關
 ## X-Vendor: LNui
 ## IconTexture: Interface\WorldMap\gravepicker-selected
+## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
 ## Version: 120000.02-Release

@@ -198,8 +198,8 @@ U1RegisterAddon("163UI_MoreOptions", {
         U1CfgMakeCVarOption(LOCALE_zhCN and "人物伤害" or "人物傷害", "floatingCombatTextCombatDamage_v2", 1),
         U1CfgMakeCVarOption(LOCALE_zhCN and "人物治疗" or "人物治療", "floatingCombatTextCombatHealing_v2", 1),
         U1CfgMakeCVarOption(LOCALE_zhCN and "人物持续伤害" or "人物持續傷害", "floatingCombatTextCombatLogPeriodicSpells_v2", 1),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物普攻" or "寵物普攻", "floatingCombatTextPetMeleeDamage_v2", nil),
-        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物技能" or "寵物技能", "floatingCombatTextPetSpellDamage_v2", 1),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物普攻" or "寵物普攻", "floatingCombatTextPetMeleeDamage_v2", 0),
+        U1CfgMakeCVarOption(LOCALE_zhCN and "宠物技能" or "寵物技能", "floatingCombatTextPetSpellDamage_v2", 0),
         --fctSpellMechanics floatingCombatTextAllSpellMechanics floatingCombatTextSpellMechanics floatingCombatTextSpellMechanicsOther
     }
 

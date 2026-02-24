@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][物品]|r DoYouNeedThat?
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 你要这装备吗？
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 你要這裝備嗎？
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\Cursor\pickup
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Author: Kraffs <Numinous-TarrenMill LootCouncil-TarrenMill>

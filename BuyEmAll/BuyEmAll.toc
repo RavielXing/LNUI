@@ -1,10 +1,11 @@
-## Interface: 110207, 120000
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][商业]|r BuyEmAll
 ## Title-zhCN:|cff19CCF9[LNui][商业]|r 批量购买
 ## Title-zhTW:|cff19CCF9[LNui][商業]|r 批量購買
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\INV_Misc_Head_Dragon_01
 ## Dependencies: !!!Libs
+## Category: 商业
 ## Category-zhCN: 商业
 ## Category-zhTW: 商業
 ## Author: Jordy141

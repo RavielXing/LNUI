@@ -96,6 +96,53 @@ local function GetClassColor(unit)
 end
 
 -- === 3. 着色血条 ===
+-- 目标框体特效背景纹理
+local targetBackgroundTexture = nil
+
+-- 更新目标框体特殊效果（纹理脱色、混合模式、背景、Boss头像）
+local function UpdateTargetFrameSpecialEffects()
+    local unit = "target"
+    if not TargetFrame then return end
+
+    -- 安全获取目标血条及纹理
+    local healthBar = TargetFrame.TargetFrameContent and 
+                      TargetFrame.TargetFrameContent.TargetFrameContentMain and 
+                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and 
+                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
+    if not healthBar then return end
+    local healthBarTexture = healthBar.HealthBarTexture
+    local bossPortrait = TargetFrame.TargetFrameContainer and 
+                         TargetFrame.TargetFrameContainer.BossPortraitFrameTexture
+
+    if UnitExists(unit) and UnitIsPlayer(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
+        local classColor = GetClassColor(unit)
+        if classColor then
+            local r, g, b = classColor.r, classColor.g, classColor.b
+
+            -- 背景框颜色
+            if targetBackgroundTexture then
+                targetBackgroundTexture:SetColorTexture(r, g, b, 1)
+            end
+
+            -- Boss头像效果
+            if bossPortrait then
+                bossPortrait:SetAtlas("UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold", 
+                                       TextureKitConstants and TextureKitConstants.UseAtlasSize)
+                bossPortrait:SetPoint("TOPRIGHT", -11, -8)
+                bossPortrait:Show()
+                bossPortrait:SetDesaturated(true)
+                bossPortrait:SetVertexColor(r, g, b, 1)
+            end
+        end
+    else
+        -- Boss头像仅重置颜色和脱色，不还原图集和位置
+        if bossPortrait then
+            bossPortrait:SetDesaturated(false)
+            bossPortrait:SetVertexColor(1, 1, 1, 1)
+        end
+    end
+end
+
 local function ColorUnitHealthBar(unit)
     if unit == "player" then
         local bar = PlayerFrame.healthbar or PlayerFrame.HealthBar
@@ -121,6 +168,8 @@ local function ColorUnitHealthBar(unit)
                 bar:SetStatusBarDesaturated(true)
             end
         end
+        -- 调用目标框体特殊效果
+        UpdateTargetFrameSpecialEffects()
         
     elseif unit == "focus" then
         local bar = FocusFrame.healthbar or FocusFrame.HealthBar
@@ -140,7 +189,7 @@ local function ColorUnitHealthBar(unit)
         end
     end
     
-    -- 立即检查并恢复文字显示，移除延迟
+    -- 立即检查并恢复文字显示
     local bar
     if unit == "player" then
         bar = PlayerFrame.healthbar
@@ -168,7 +217,7 @@ local function ColorUnitHealthBar(unit)
     end
 end
 
--- === 4. 添加点击交易功能 ===
+-- === 4. 添加职业图标及点击交易功能 ===
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
     
@@ -199,24 +248,29 @@ local function AddTradeIconToTargetFrame()
     -- 创建图标
     TargetFrame.icon = CreateClassIcon(TargetFrame, 1, "TOPRIGHT", "TOPRIGHT", -14, -5)
     
-    -- 设置点击交易功能
+    -- 设置点击功能：默认观察，Alt点击交易
     TargetFrame.icon:SetScript("OnClick", function()
         if InCombatLockdown() then return end
-        InitiateTrade("target")
+        if IsAltKeyDown() then
+            InitiateTrade("target")
+        else
+            InspectUnit("target")
+        end
     end)
     
-    -- 添加鼠标提示：点击交易
+    -- 鼠标提示
     TargetFrame.icon:EnableMouse(true)
     TargetFrame.icon:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("点击交易")
+        GameTooltip:SetText("点击观察目标")
+        GameTooltip:AddLine("按住 Alt 点击交易", 1, 1, 0)
         GameTooltip:Show()
     end)
     TargetFrame.icon:SetScript("OnLeave", function(self)
         GameTooltip:Hide()
     end)
     
-    -- Hook TargetFrame更新函数来显示/隐藏职业图标
+    -- Hook TargetFrame更新函数，仅更新图标
     hooksecurefunc(TargetFrame, "Update", function(self)
         if not self.icon then return end
         
@@ -253,7 +307,17 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- 添加点击交易图标
         AddTradeIconToTargetFrame()
         
-        -- 延迟设置颜色（保留初始化延迟确保UI加载完成）
+        -- 创建目标框体背景特效
+        if TargetFrame then
+            local bgFrame = CreateFrame("Frame", nil, TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar)
+            targetBackgroundTexture = bgFrame:CreateTexture(nil, "BACKGROUND")
+            bgFrame:SetAllPoints(TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.HealthBarTexture)
+            targetBackgroundTexture:SetAllPoints(bgFrame)
+            targetBackgroundTexture:SetColorTexture(1, 1, 1, 1)
+            bgFrame:SetFrameLevel(TargetFrame:GetFrameLevel()-1)
+        end
+        
+        -- 延迟设置颜色
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
             
@@ -286,7 +350,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
     elseif (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") then
         -- 血量变化时检查是否是我们的单位
         if unit == "player" or unit == "target" or unit == "focus" then
-            -- 立即检查并确保文字显示，移除延迟
+            -- 立即检查并确保文字显示
             local bar
             if unit == "player" then
                 bar = PlayerFrame.healthbar
@@ -318,14 +382,14 @@ end)
 -- === 6. Hook框架显示事件 ===
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
-        -- 立即更新颜色，移除延迟
+        -- 立即更新颜色
         ColorUnitHealthBar("target")
     end)
 end
 
 if FocusFrame then
     FocusFrame:HookScript("OnShow", function()
-        -- 立即更新颜色，移除延迟
+        -- 立即更新颜色
         ColorUnitHealthBar("focus")
     end)
 end
@@ -335,7 +399,7 @@ local function HookMouseEvents(frame)
     if not frame then return end
     
     frame:HookScript("OnEnter", function()
-        -- 立即检查文字，移除延迟
+        -- 立即检查文字
         local bar = frame.healthbar or frame.HealthBar
         if bar and bar.TextString then
             local currentText = GetSafeText(bar.TextString)
@@ -353,16 +417,14 @@ local function HookMouseEvents(frame)
     end)
 end
 
--- 立即挂钩鼠标事件，移除延迟
+-- 立即挂钩鼠标事件
 HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
-
-
----------------------
+----------------------
 ------ 一些小修改 -------
----------------------
+----------------------
 -- 隐藏玩家头像伤害治疗数字
 PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator:Hide()
 PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator.Show = function() end
@@ -378,5 +440,26 @@ end)
 
 -- 隐藏目标框体名字下的蓝色背景颜色
 TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor:Hide();
+
+-- 隐藏宠物头像血量数字
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterEvent("CVAR_UPDATE")
+frame:SetScript("OnEvent", function()
+    C_Timer.After(0.1, function()
+        -- 处理两个可能的文字框架
+        local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
+        
+        for _, text in ipairs(texts) do
+            if text and text:IsObjectType("FontString") then
+                text:Hide()
+                hooksecurefunc(text, "Show", function() text:Hide() end)
+                hooksecurefunc(text, "SetShown", function(self, shown)
+                    if shown then self:Hide() end
+                end)
+            end
+        end
+    end)
+end)
 
 end

@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][团队|r MythicDungeonTools
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 大米路线规划
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 大米路線規劃
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\MythicDungeonTools\Textures\MDTFull
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 团队
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Author: Nnoggie

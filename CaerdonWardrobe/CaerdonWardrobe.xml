@@ -29,12 +29,14 @@
 	<Script file="features\EncounterJournal.lua" />
 	<Script file="features\GroupLoot.lua" />
 	<Script file="features\GuildBank.lua" />
+	<Script file="features\ItemConversion.lua" />
 	<Script file="features\Loot.lua" />
 	<Script file="features\Mail.lua" />
 	<Script file="features\Merchant.lua" />
 	<Script file="features\Mission.lua" />
 	<Script file="features\QuestLog.lua" />
 	<Script file="features\TradeSkill.lua" />
+	<Script file="features\WeeklyRewards.lua" />
 	<Script file="features\WorldMap.lua" />
 	<Script file="features\Tooltip.lua" />
 	<Script file="features\DebugFrame.lua" />

@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][战斗]|r RangeDisplay
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 距离提示
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 距離提示
@@ -6,10 +6,11 @@
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
 ## Author: mitch0
-## Version: v6.3.0
+## Version: v6.3.2
 ## Notes: Estimated range display. Type /rangedisplay for config
 ## Notes-ruRU: Дисплей с указанием расстояния до цели. Введите /rangedisplay для справки
 ## LoadManagers: AddonLoader

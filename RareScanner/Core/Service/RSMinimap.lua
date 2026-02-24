@@ -52,12 +52,12 @@ function RSMinimap.LoadMinimapButton()
 		label = "RareScanner",
 		icon = RSConstants.NORMAL_NPC_TEXTURE,
 		OnClick = function(self, button) 
-			if (button == "LeftButton") then
-				if (not InCombatLockdown()) then
+			if (not InCombatLockdown()) then
+				if (button == "LeftButton") then
 					RSExplorerFrame:Show()
+				elseif (button == "RightButton") then
+					Settings.OpenToCategory(AceConfigDialog.BlizOptionsIDMap["RareScanner"])
 				end
-			elseif (button == "RightButton") then
-				Settings.OpenToCategory(AceConfigDialog.BlizOptionsIDMap["RareScanner"])
 			end
 		end,
 		OnTooltipShow = function(tooltip)

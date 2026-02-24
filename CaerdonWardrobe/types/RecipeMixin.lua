@@ -293,6 +293,11 @@ end
 function CaerdonRecipeMixin:LoadCreatedItems(callbackFunction)
     local item = self.item
 
+    -- Lazy re-evaluation (same as GetRecipeInfo)
+    if not self.recipe and item then
+        self.recipe = GetRecipe(item)
+    end
+
     local continuableContainer = ContinuableContainer:Create();
     local cancelFunc = function() end;
 
@@ -324,7 +329,11 @@ function CaerdonRecipeMixin:ContinueOnItemDataLoad(callbackFunction)
         error("Usage: NonEmptyItem:ContinueOnLoad(callbackFunction)", 2);
     end
 
-    self:LoadCreatedItems(callbackFunction)
+    -- Call callback immediately. The recipe's own status (learned/canLearn)
+    -- doesn't require the created item to be loaded first. Waiting for it
+    -- via LoadCreatedItems delays UpdateButton, which prevents the icon from
+    -- appearing on merchant items before the display settles.
+    callbackFunction()
 end
 
 -- Allows for override of continue return if additional data needs to get loaded from a specific mixin (i.e. created items)
@@ -338,6 +347,13 @@ end
 
 function CaerdonRecipeMixin:GetRecipeInfo()
     local item = self.item
+
+    -- Lazy re-evaluation: if recipe was nil at creation time (e.g. merchant items
+    -- where GetItemName() wasn't available yet), retry now that data may be loaded.
+    if not self.recipe and item then
+        self.recipe = GetRecipe(item)
+    end
+
     local result = {
         schematic = nil,
         firstCraft = false,
@@ -351,8 +367,19 @@ function CaerdonRecipeMixin:GetRecipeInfo()
 
         result.firstCraft = self.recipe.firstCraft
         result.learned = self.recipe.learned or false
+
+        -- C_TradeSkillUI.GetRecipeInfo().learned can return false when the profession
+        -- window isn't open (e.g. browsing the AH). Fall back to the saved known
+        -- recipes data which was populated when the profession window was last open.
+        if not result.learned and PlayerRecipeData and PlayerRecipeData.knownRecipes then
+            local recipeName = self.recipe.name
+            if recipeName and PlayerRecipeData.knownRecipes[recipeName] then
+                result.learned = true
+            end
+        end
+
         result.createdItem = nil
-        result.canLearn = C_TradeSkillUI.IsRecipeProfessionLearned(self.recipe.recipeID)
+        result.canLearn = not result.learned and C_TradeSkillUI.IsRecipeProfessionLearned(self.recipe.recipeID)
 
         if result.schematic.outputItemID ~= nil then
             result.createdItem = CaerdonItem:CreateFromItemID(result.schematic.outputItemID)

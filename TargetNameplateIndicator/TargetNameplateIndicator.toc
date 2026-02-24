@@ -1,4 +1,4 @@
-## Interface: 110207, 120000
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][战斗]|r TargetNameplateIndicator 
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 目标姓名板标记
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 目標姓名板標記
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\Icons\Ability_Hunter_MarkedForDeath
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
 ## Notes: Puts a texture on the nameplates of your target, mouseover and focus to make them stand out.

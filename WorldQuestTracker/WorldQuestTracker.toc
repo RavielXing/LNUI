@@ -1,10 +1,11 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][地图]|r WorldQuestTracker
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 世界任务增强
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 世界任務增強
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\icon_treasuremap
 ## Dependencies: !!!Libs
+## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
 ## Notes: An addon by Terciob. Make more easy to see world quests
@@ -12,8 +13,7 @@
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v12.0.0.547-Retail
-
+## Version: v12.0.1.548-Retail
 
 #@no-lib-strip@
 libs\libs.xml

@@ -1,4 +1,5 @@
 local env = select(2, ...)
+local L = env.L
 local Config = env.Config
 local MapPin = env.WPM:Import("@\\MapPin")
 local Support = env.WPM:Import("@\\Support")
@@ -8,17 +9,29 @@ local function IsModuleEnabled() return Config.DBGlobal:GetVariable("DugisSuppor
 local DugisWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
 
 
-function Support_DugisGuideViewerZ.PlaceWaypointAtSession()
-    MapPin.NewUserNavigation(DugisWaypointInfo.name, DugisWaypointInfo.mapID, DugisWaypointInfo.x, DugisWaypointInfo.y, "Dugis_Waypoint")
-    Support_DugisGuideViewerZ.UpdateSuperTrackPinVisibility()
+local function HandleAccept()
+    Support_DugisGuideViewerZ.PlaceWaypointAtSession()
 end
 
-function Support_DugisGuideViewerZ.UpdateSuperTrackPinVisibility()
-    if MapPin.IsUserNavigation() and MapPin.IsUserNavigationFlagged("Dugis_Waypoint") then
-        MapPin.ToggleSuperTrackedPinDisplay(false)
-    else
-        MapPin.ToggleSuperTrackedPinDisplay(true)
-    end
+local REPLACE_PROMPT_INFO = {
+    text         = L["DugisGuideViewerZ - ReplacePrompt"],
+    options      = {
+        {
+            text     = L["DugisGuideViewerZ - ReplacePrompt - Yes"],
+            callback = HandleAccept
+        },
+        {
+            text     = L["DugisGuideViewerZ - ReplacePrompt - No"],
+            callback = nil
+        }
+    },
+    hideOnEscape = true,
+    timeout      = 10
+}
+
+
+function Support_DugisGuideViewerZ.PlaceWaypointAtSession()
+    MapPin.NewUserNavigation(DugisWaypointInfo.name, DugisWaypointInfo.mapID, DugisWaypointInfo.x, DugisWaypointInfo.y, "Dugis_Waypoint")
 end
 
 local function OnWaypointsChanged()
@@ -40,16 +53,12 @@ local function OnWaypointsChanged()
 
     if Config.DBGlobal:GetVariable("DugisAutoReplaceWaypoint") == true or not C_SuperTrack.IsSuperTrackingAnything() or MapPin.IsUserNavigationFlagged("Dugis_Waypoint") then
         Support_DugisGuideViewerZ.PlaceWaypointAtSession()
+    else
+        WUISharedPrompt:Open(REPLACE_PROMPT_INFO, DugisWaypointInfo.name)
     end
 end
 
 local function OnAddonLoad()
-    local f = CreateFrame("Frame")
-    f:RegisterEvent("USER_WAYPOINT_UPDATED")
-    f:SetScript("OnEvent", function()
-        Support_DugisGuideViewerZ.UpdateSuperTrackPinVisibility()
-    end)
-
     local scanner = nil
     scanner = C_Timer.NewTicker(0.1, function()
         if DugisArrowGlobal and DugisArrowGlobal.WaypointsChanged and type(DugisArrowGlobal.WaypointsChanged) == "function" then

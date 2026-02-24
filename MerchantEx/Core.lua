@@ -46,8 +46,9 @@ function addon:GetItemId(link)
 end
 
 function addon:Print(msg, ...)
+    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"  -- 老农图标
 	if msg then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff19CCF9"..L["title"]..":|r "..tostring(msg), ...)--lnui
+		DEFAULT_CHAT_FRAME:AddMessage(LNicon .. "|cff19CCF9"..L["title"]..":|r "..tostring(msg), ...)--lnui
 	end
 end
 

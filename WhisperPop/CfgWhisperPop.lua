@@ -30,11 +30,6 @@
     },
 
     {
-        text = LOCALE_zhCN and "配置选项" or "配置選項",
-        callback = function(cfg, v, loading) WhisperPopOptionFrame:Open() end
-    },
-
-    {
         text = LOCALE_zhCN and "重置提示按钮位置" or "重置提示按鈕位置",
         callback = function(cfg, v, loading)
             local button = WhisperPopNotifyButton

@@ -1,10 +1,11 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][界面]|r LiteBuff
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 智能快捷按钮
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 智能快捷按鈕
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\LiteBuff\LiteBuff
 ## Dependencies: !!!Libs
+## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Notes-zhCN: 针对每个职业配置的快捷施法条

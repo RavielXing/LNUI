@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][管理]|r SavedInstances
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 角色进度查询
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 角色進度查詢
@@ -6,6 +6,7 @@
 ## IconTexTure: Interface\AddOns\SavedInstances\Media\Icon.tga
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 管理
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!

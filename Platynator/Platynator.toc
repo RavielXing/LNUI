@@ -1,13 +1,14 @@
-## Interface: 120000, 110207
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][界面]|r Platynator
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 姓名板助手
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 姓名板助手
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Platynator\Assets\logo.tga
 ## Dependencies: !!!Libs
+## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 310
+## Version: 327
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -72,6 +73,7 @@ API/Main.lua
 
 Design.lua
 Assets.lua
+AssetsLegacy.lua
 
 CustomiseDialog/Components.lua
 CustomiseDialog/ColorsConfiguration.lua

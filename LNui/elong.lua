@@ -7,16 +7,16 @@ U1PLUG["elong"] = function()
 -- 创建主框架
 local EnhBloodlust = CreateFrame("frame")
 
--- 配置设置 (只保留短音效)
+-- 配置设置
 local config = {
     sound = {
-        {"Interface/AddOns/LNui/sounds/elong.mp3", 40}
+        {"Interface/AddOns/LNui/sounds/elong.mp3", 42}
     },
     
     channel = "Master",
     enableIncreaseChannel = true,
     enableSoundCut = true,
-    soundCutDuration = 15,
+    soundCutDuration = 42,
     enableTrueRandomize = false
 }
 
@@ -276,7 +276,7 @@ function EnhBloodlust:BLOODLUST()
         currentSoundHandle = soundHandle
         
         if config.enableSoundCut then
-            actualDuration = config.soundCutDuration or 15
+            actualDuration = config.soundCutDuration or 42
         else
             actualDuration = musicData[2] + 1
         end

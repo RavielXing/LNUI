@@ -100,7 +100,8 @@ function normalize(num, min, max)
 end
 
 function U1Message(text, r, g, b, chatFrame)
-    (chatFrame or DEFAULT_CHAT_FRAME):AddMessage(L["|cffcd1a1c【爱不易】|r- "]..text, r, g, b);
+    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"  -- 老农图标
+    (chatFrame or DEFAULT_CHAT_FRAME):AddMessage(LNicon .. L["|cffcd1a1c【爱不易】|r- "] .. text, r, g, b);
 end
 
 local allChatFrameFuncs = {}

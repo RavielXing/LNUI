@@ -1,17 +1,18 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][管理]|r !!!163UI!!!
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r |cff19CCF9老|cffffb300農|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\!!!163UI!!!\Textures\UI2-logo
 ## Dependencies: !!!Libs
+## Category: 管理
+## Category-zhCN: 管理
+## Category-zhTW: 管理
 ## Author: warbaby(爱不易)
 ## SavedVariables: U1DBG
 #--fix7 ,NGSwordsUI,NGSSymbolsUI
 ## SavedVariablesPerCharacter: U1DB
-## Version: v20251220
-## Category-zhCN: 管理
-## Category-zhTW: 管理
+## Version: v20260223
 
 #file order is very important: DEBUG > Core > RunFirst > AceEvent > 163UI
 #U1DBG 23K, U1DB.addons=25K, configs=3K, tags=2K, frames=3K,

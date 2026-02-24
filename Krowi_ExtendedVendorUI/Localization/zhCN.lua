@@ -6,7 +6,7 @@ KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-01-15 22-18-37 ]] --
+-- [[ Exported at 2026-02-08 10-26-38 ]] --
 L["Are you sure you want to hide the options button?"] = "是否确定隐藏按钮？再次显示按钮请到 {gameMenu} > {addOns} > 商人 > {general} > {options}"
 L["Columns"] = "列数"
 L["Columns first"] = "先竖后横排列"
@@ -44,3 +44,7 @@ L["Housing Quantity"] = "家宅数"
 L["RememberFilter"] = "记住过滤器"
 L["Token Banner"] = "代币条"
 L["Set custom"] = "设置自定义"
+L["Token Format"] = "标签格式"
+L["Need"] = "需要"
+L["Have"] = "拥有"
+L["Both"] = "都要"

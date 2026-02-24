@@ -49,8 +49,10 @@ local function InitResetRecentlySeenTimer()
 			else
 				for xy, info in pairs (entityInfo) do
 					local RESET_TIMER = RSConstants.RECENTLY_SEEN_RESET_TIMER
+					local isInInstance, _ = IsInInstance()
+					
 					-- In instances keep showing the icons longer
-					if (IsInInstance()) then
+					if (isInInstance) then
 						RESET_TIMER = RSConstants.RECENTLY_SEEN_INSTANCE_RESET_TIMER
 					end
 					

@@ -1,3 +1,91 @@
+-----------------------------------------------------------
+-- InterfaceOptionPage-1.0.lua
+-----------------------------------------------------------
+-- A simple function set for implementing Blizzard Interface Option style option
+-- pages and common GUI option elements.
+--
+-----------------------------------------------------------
+-- Sample Usage:
+-----------------------------------------------------------
+--
+-- page = UICreateInterfaceOptionPage("name", "title" [, "subTitle" [, "categoryParent" [, parentFrame]]])
+-- page:AnchorToTopLeft(control [, xOffset, yOffset])
+-- page:AddCombatDisableItem(control)
+-- page:Open() -- Show the frame
+-- page:SetDialogStyle("style" [, hideOnEscape]) -- Set dialog style for stand-alone option frames, style must be one of "TITLE_DIALOG", "DIALOG", "TOOLTIP", "THIN", "NONE", default is "NONE" which removes existing dialog style
+-- page:Toggle() -- Show/hide the frame, only for stand-alone option frames
+
+-- slider = page:CreateSlider("text", minVal, maxVal [, step [, "valueFormat" [, disableInCombat]]])
+-- slider = page:CreateSmallSlider("text", minVal, maxVal [, step [, "valueFormat" [, disableInCombat]]]) -- The slider is smaller
+
+-- function slider:OnSliderInit() return someValue end
+-- function slider:OnSliderChanged(value) end
+
+-- combo = page:CreateComboBox("text" [, horizontal [, disableInCombat]])
+-- combo:AddLine("text", value [, icon [, flags [, r, g, b [, position]]]]) -- flags: 1-isTitle, 2-disabled, 3-notClickable, 4-notCheckable
+-- combo:AddLine("text", value [, icon [, "flags" [, r, g, b [, position]]]]) -- "flags": combination of flags separated by commas, i.e. "isTitle, disabled, notClickable, notCheckable"
+-- combo:AddLine(data) -- Add table directly in format of { text = "text", value = something, isTitle = 1, ... }
+-- combo:OnMenuRequest() -- Callback, if this function exists, "AddLine" will have no effect outside of "OnMenuRequest"
+-- combo:SetText("text") - Specify the text of the combo itself, not its label
+-- combo:SetTextColor(r, g, b) -- Specify text color of the combo box
+-- combo:SetTextColor(colorTable) -- Specify text color of the combo box, color table { r=?, g=?, b=? }
+-- combo:DeleteLine(value [, noNotify])
+-- combo:NumLines()
+-- combo:GetLineData(position)
+-- combo:FindLineData(value) -- return (position, data) if found
+-- combo:GetSelection()
+-- combo:SetSelection(value [, noNotify])
+-- combo:SetSelectionByPosition(position [, noNotify])
+-- combo:GetValueByPosition(position)
+
+-- function combo:OnComboInit() return someValue end
+-- function combo:OnComboChanged(value) end
+
+-- editbox = page:CreateEditBox("text" [, horizontal [, disableInCombat]])
+-- editBox.autoCommit: boolean (false by default), if true, the editbox automatically calls editbox:CommitText() when it loses focus or hides
+-- editBox.autoTrim: boolean (true by default), if true, leading and trailing whitespaces are automatically trimmed upon text commit, THIS VALUE IS TRUE BY DEFAULT!
+-- editBox.handleClick: string ("link" by default), "link" or "name" which causes shift-clicks on an item copy link/name into the activated editbox
+
+-- editbox:CommitText() -- Commit the text and clear focus if succeeds
+-- editbox:CancelText() -- Cancel any text changes
+
+-- function editbox:OnTextValidate(text) return cancel, newText end -- called when ENTER key is pressed
+-- function editbox:OnTextCommit(text) end -- called after editbox:OnTextValidate succeeds
+-- function editbox:OnTextCancel() return newText end -- called when ESC key is pressed
+
+-- button = page:CreatePressButton("text" [, disableInCombat])
+-- button = page:CreateRoundButton("name", parent, "icon" [, "text" [, disableInCombat]])
+
+-- function button:OnClick() end
+
+-- multiGroup = page:CreateMultiSelectionGroup("title" [, horizontal])
+-- multiGroup:AddButton("text", value [, disableInCombat [, key1, value1 [, ...]])
+-- multiGroup:AddDummy("text", checked)
+-- multiGroup:SetChecked(value, checked [, noNotify])
+-- multiGroup:GetChecked(value)
+
+-- function multiGroup:OnCheckInit(value) return someValue end
+-- function multiGroup:OnCheckChanged(value, checked) end
+
+-- singleGroup = page:CreateSingleSelectionGroup("title" [, horizontal])
+-- singleGroup:AddButton("text", value [, disableInCombat [, key1, value1 [, ...]])
+-- singleGroup:AddDummy("text", checked)
+-- singleGroup:SetSelection(value [, noNotify])
+-- singleGroup:GetSelection()
+
+-- function singleGroup:OnCheckInit(value) return value == someValue end
+-- function singleGroup:OnSelectionChanged(value) end
+
+-- page:CreatePanel(frame [, noBkgnd [, noBorder]]) -- Creates or decorates a panel with backgroud and border
+
+-- control.tooltipTitle -- string, tooltip title to display
+-- control.tooltipText -- string, tooltip text to display
+
+-- function control:OnTooltipRequest(tooltip) end
+
+
+-----------------------------------------------------------
+
 local pcall = pcall
 local type = type
 local error = error
@@ -16,10 +104,38 @@ local strupper = strupper
 local getglobal = getglobal
 local hooksecurefunc = hooksecurefunc
 local CloseDropDownMenus = CloseDropDownMenus
+
 local GetCurrentKeyBoardFocus = GetCurrentKeyBoardFocus
 local strmatch = strmatch
 local _G = _G
 local UISpecialFrames = UISpecialFrames
+
+local InterfaceOptions_AddCategory = InterfaceOptions_AddCategory or function(frame)
+	frame.OnCommit = frame.okay
+	frame.OnDefault = frame.default
+	frame.OnRefresh = frame.refresh
+
+	if frame.parent then
+		local category = Settings.GetCategory(frame.parent.categoryID)
+		local subcategory = Settings.RegisterCanvasLayoutSubcategory(category, frame, frame.name)
+		frame.categoryID = subcategory.ID
+		return subcategory, category
+	else
+		local category = Settings.RegisterCanvasLayoutCategory(frame, frame.name)
+		frame.categoryID = category.ID
+		Settings.RegisterAddOnCategory(category)
+		return category
+	end
+end
+
+local InterfaceOptionsFrame_OpenToCategory = InterfaceOptionsFrame_OpenToCategory or function(categoryIDOrFrame)
+	if type(categoryIDOrFrame) == "table" then
+		local categoryID = categoryIDOrFrame.categoryID
+		return Settings.OpenToCategory(categoryID)
+	else
+		return Settings.OpenToCategory(categoryIDOrFrame)
+	end
+end
 
 local MAJOR_VERSION = 1
 local MINOR_VERSION = 85
@@ -118,7 +234,7 @@ local function SubControl_OnLeave(self)
 end
 
 local function CreateSubControl(self, frameType, text, template, disableInCombat)
-	local frame = CreateFrameAby(frameType, self:GetNextControlName(frameType), self, template)
+	local frame = CreateFrame(frameType, self:GetNextControlName(frameType), self, template)
 	frame.text = getglobal(frame:GetName().."Text")
 
 	if text then
@@ -141,8 +257,7 @@ end
 
 local function CreatePanel(self, frame, noBackground, noEdge)
 	if type(frame) ~= "table" then
-		local _
-		frame = CreateSubControl(self, "Frame", _, "BackdropTemplate")
+		frame = CreateSubControl(self, "Frame", nil, "BackdropTemplate")
 	end
 
 	local backdrop = {}
@@ -168,7 +283,7 @@ end
 
 local function CheckButton_GetChecked(self)
 	if self:GetChecked() then
-		return 1
+		return 1 -- Just make sure it's 1/nil, not true/false, I hate the chaos
 	end
 end
 
@@ -177,7 +292,7 @@ local function CheckButton_Text_OnSetText(self)
 end
 
 local function CheckButton_OnEnable(self)
-	self.text:SetTextColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
+	self.text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
 end
 
 local function CheckButton_OnDisable(self)
@@ -191,8 +306,8 @@ end
 local function CreateCheckButton(self, text, disableInCombat)
 	local button = CreateSubControl(self, "CheckButton", text, "InterfaceOptionsCheckButtonTemplate", disableInCombat)
 	button:SetMotionScriptsWhileDisabled(true)
-	hooksecurefunc(button.text, "SetText", CheckButton_Text_OnSetText)
-	button.text:SetText(text)
+	hooksecurefunc(button.Text, "SetText", CheckButton_Text_OnSetText)
+	button.Text:SetText(text)
 	button:SetScript("OnClick", nil)
 	hooksecurefunc(button, "Enable", CheckButton_OnEnable)
 	hooksecurefunc(button, "Disable", CheckButton_OnDisable)
@@ -508,7 +623,7 @@ end
 local function ComboBox_AddLine(self, text, value, icon, flags, r, g, b, position)
 	local line
 	if type(text) == "table" then
-		line = text
+		line = text -- Add data directly in format of { text = "text", value = something, isTitle = 1, ... }
 	else
 		line = { text = text, value = value, icon = icon }
 		if type(flags) == "string" then
@@ -627,7 +742,7 @@ local function ComboBox_OnDisable(self)
 end
 
 local function CreateComboBox(self, text, horizontal, disableInCombat, textColor)
-	local frame = CreateSubControl(self, "Button", nil, nil, disableInCombat)
+	local frame = CreateSubControl(self, "Button", nil, "BackdropTemplate", disableInCombat)
 	frame:SetWidth(160)
 	frame:SetHeight(26)
 	frame:SetMotionScriptsWhileDisabled(true)
@@ -814,31 +929,6 @@ local function EditBox_OnEscapePressed(self)
 	self:ClearFocus()
 end
 
-hooksecurefunc("ChatEdit_InsertLink", function(link)
-	if type(link) ~= "string" then
-		return
-	end
-
-	local editBox = GetCurrentKeyBoardFocus()
-	if not editBox then
-		return
-	end
-
-	local handleClick = editBox.handleClick
-	if type(handleClick) ~= "string" then
-		return
-	end
-
-	handleClick = strlower(handleClick)
-
-	if handleClick == "link" then
-		editBox:SetText(link)
-	elseif handleClick == "name" then
-		local name = strmatch(link, "%[(.+)%]")
-		editBox:SetText(name or link)
-	end
-end)
-
 local function CreateEditBox(self, text, horizontal, disableInCombat, textColor)
 	local editbox = CreateSubControl(self, "EditBox", nil, "BackdropTemplate", disableInCombat)
 	editbox:SetAutoFocus(false)
@@ -951,9 +1041,9 @@ local function Toggle(self)
 	end
 end
 
---lnui，11.0修正设置无法打开问退
 local function OpenInterfaceOptionPage(self)
-    Settings.OpenToCategory(self.settingsCategory.ID)
+	InterfaceOptionsFrame_OpenToCategory(self)
+	InterfaceOptionsFrame_OpenToCategory(self)
 end
 
 local DIALOG_STYLES = {
@@ -961,11 +1051,14 @@ local DIALOG_STYLES = {
 		self:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 32, edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", edgeSize = 32, insets = {left = 11, right = 12, top = 12, bottom = 11 }, })
 		self.title:SetPoint("TOP", 0, 1)
 
+		-- this style needs a dialog header
 		if not self.headerTexture then
 			self.headerTexture = self:CreateTexture(nil, "ARTWORK")
 			self.headerTexture:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header")
 			self.headerTexture:SetHeight(62)
 			self.headerTexture:SetPoint("TOP", 1, 13)
+
+			-- Set text will also need to resize header texture
 			self.title.parent = self
 			hooksecurefunc(self.title, "SetText", function(self)
 				self.parent.headerTexture:SetWidth(self:GetWidth() + 200)
@@ -1093,7 +1186,7 @@ function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, pare
 		return
 	end
 
-	local page = CreateFrameAby("Frame", name, parentFrame)
+	local page = CreateFrame("Frame", name, parentFrame, "BackdropTemplate")
 	page:Hide()
 
 	page.title = page:CreateFontString(name.."Title", "ARTWORK", "GameFontNormal")
@@ -1112,19 +1205,10 @@ function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, pare
 		page.Open = page.Show
 		page.Toggle = Toggle
 	else
-
+		-- Inject to Blizzard UI option
 		page.name = title
 		page.parent = categoryParent
-		-- InterfaceOptions_AddCategory(page)，--lnui，11.0修正设置无法打开问退
-        if categoryParent then
-            local category = Settings.GetCategory(categoryParent);
-            local subcategory, _ = Settings.RegisterCanvasLayoutSubcategory(categoryParent, page, page.name, page.name);
-            page.settingsCategory = subcategory;
-        else
-            local category, _ = Settings.RegisterCanvasLayoutCategory(page, page.name, page.name);
-            Settings.RegisterAddOnCategory(category);
-            page.settingsCategory = category;
-        end
+		InterfaceOptions_AddCategory(page)
 		page.Open = OpenInterfaceOptionPage
 	end
 

@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][团队]|r AbyTeamStats
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团员信息统计
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團員信息統計
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\AbyTeamStats\logo
 ## Dependencies: !!!Libs
 ## DefaultState: Disabled
+## Category: 团队
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Notes: 自动获取全团成员的平均装备等级/韧性/副本击杀次数统计,以列表的方式集中呈现。

@@ -17,6 +17,7 @@ local settings = {
   CAST_SCALE = {key = "cast_scale", default = 1.1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   CAST_ALPHA = {key = "cast_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   NOT_TARGET_ALPHA = {key = "not_target_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
+  MOUSEOVER_ALPHA = {key = "mouseover_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
 
   OBSCURED_ALPHA = {key = "obscured_alpha", default = 0.4},
 
@@ -34,7 +35,8 @@ local settings = {
   SHOW_FRIENDLY_IN_INSTANCES = {key = "show_friendly_in_instances_1", default = "never", refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},
   SIMPLIFIED_NAMEPLATES = {key = "simplified_nameplates", default = {minion = true, minor = false, instancesNormal = true}, refresh = {addonTable.Constants.RefreshReason.Simplified}},
 
-  SIMPLIFIED_SCALE = {key = "simplified_scale", default = 0.4, refresh = {addonTable.Constants.RefreshReason.SimplifiedScale}},
+  SIMPLIFIED_SCALE = {key = "simplified_scale", default = 0.6, refresh = {addonTable.Constants.RefreshReason.SimplifiedScale}},
+  BLIZZARD_WIDGET_SCALE = {key = "blizzard_widget_scale", default = 1.2},
 
   APPLY_CVARS = {key = "apply_cvars", default = true},
 }

@@ -1,4 +1,0 @@
-## Interface: 120000, 120001
-## Title:请删除-HealthBarColor
-## Title-zhCN:请删除-头像血条颜色
-## Title-zhTW:请删除-頭像血條顏色

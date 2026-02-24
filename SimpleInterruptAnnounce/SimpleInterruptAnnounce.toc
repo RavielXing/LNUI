@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][战斗]|r Simple Interrupt Announce
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 打断提醒通报
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 打斷提醒通報
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\Icons\Ability_Physical_Taunt
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs
+## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
 ## Notes: A simple interrupt announcer

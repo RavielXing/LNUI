@@ -31,6 +31,7 @@ RegisterStateDriver(petBattleFrame, "petbattle", "[petbattle] active; none")
 
 -- Frame shown, do a full update
 local function FullUpdate(self)
+	if( not self.unit or (not self.configMode and not UnitExists(self.unit)) ) then return end
 	for i=1, #(self.fullUpdates), 2 do
 		local handler = self.fullUpdates[i]
 		handler[self.fullUpdates[i + 1]](handler, self)
@@ -279,7 +280,20 @@ local function SetVisibility(self)
 			if( key == "auras" or key == "indicators" or key == "highlight" ) then
 				enabled = nil
 				for _, option in pairs(ShadowUF.db.profile.units[self.unitType][key]) do
-					if( type(option) == "table" and option.enabled or option == true ) then
+					if( type(option) == "table" ) then
+						if( option.enabled ) then
+							enabled = true
+							break
+						end
+						-- Check for new multi-frame auras format (buffs[1].enabled, debuffs[1].enabled, etc.)
+						for subKey, subOption in pairs(option) do
+							if( type(subKey) == "number" and type(subOption) == "table" and subOption.enabled ) then
+								enabled = true
+								break
+							end
+						end
+						if( enabled ) then break end
+					elseif( option == true ) then
 						enabled = true
 						break
 					end
@@ -347,7 +361,7 @@ local function checkVehicleData(self, elapsed)
 			self:FullUpdate()
 
 		-- Got data, stop checking and do a full frame update
-		elseif( UnitIsConnected(self.unit) or UnitExists(self.unit) ) then
+		elseif( UnitExists(self.unit) ) then
 			self.timeElapsed = nil
 			self.dataAttempts = nil
 			self:SetScript("OnUpdate", nil)
@@ -363,7 +377,7 @@ function Units:CheckVehicleStatus(frame, event, unit)
 	if( event and frame.unitOwner ~= unit ) then return end
 
 	-- Not in a vehicle yet, and they entered one that has a UI or they were in a vehicle but the GUID changed (vehicle -> vehicle)
-	if( ( not frame.inVehicle or frame.unitGUID ~= UnitGUID(frame.vehicleUnit) ) and UnitHasVehicleUI(frame.unitOwner) and UnitHasVehiclePlayerFrameUI(frame.unitOwner) and not ShadowUF.db.profile.units[frame.unitType].disableVehicle ) then
+	if( ( not frame.inVehicle or (UnitExists(frame.vehicleUnit) and frame.unitGUID ~= UnitGUID(frame.vehicleUnit)) ) and UnitHasVehicleUI(frame.unitOwner) and UnitHasVehiclePlayerFrameUI(frame.unitOwner) and not ShadowUF.db.profile.units[frame.unitType].disableVehicle ) then
 		frame.inVehicle = true
 		frame.unit = frame.vehicleUnit
 
@@ -380,14 +394,21 @@ function Units:CheckVehicleStatus(frame, event, unit)
 	elseif( frame.inVehicle and ( not UnitHasVehicleUI(frame.unitOwner) or not UnitHasVehiclePlayerFrameUI(frame.unitOwner) or ShadowUF.db.profile.units[frame.unitType].disableVehicle ) ) then
 		frame.inVehicle = false
 		frame.unit = frame.unitOwner
-		frame.unitGUID = UnitGUID(frame.unit)
+		frame.unitGUID = UnitExists(frame.unit) and UnitGUID(frame.unit) or nil
 		frame:FullUpdate()
 	end
 end
 
 -- Handles checking for GUID changes for doing a full update, this fixes frames sometimes showing the wrong unit when they change
 function Units:CheckUnitStatus(frame)
-	local guid = frame.unit and UnitGUID(frame.unit)
+	if( not frame.unit or not UnitExists(frame.unit) ) then
+		if( frame.unitGUID ) then
+			frame.unitGUID = nil
+		end
+		return
+	end
+
+	local guid = UnitGUID(frame.unit)
 	
 	-- Global 'issecretvalue' check for both current and stored GUID
 	local checkSecret = _G.issecretvalue
@@ -433,7 +454,7 @@ function Units:CheckGroupedUnitStatus(frame)
 		frame.unit = frame.unitOwner
 		frame.unitGUID = UnitGUID(frame.unit)
 		frame:FullUpdate()
-	else
+	elseif( UnitExists(frame.unit) ) then
 		frame.unitGUID = UnitGUID(frame.unit)
 		frame:FullUpdate()
 	end
@@ -721,6 +742,7 @@ end
 
 -- Create the generic things that we want in every secure frame regardless if it's a button or a header
 local function ClassToken(self)
+	if( not self.unit or not UnitExists(self.unit) ) then return nil end
 	return (select(2, UnitClass(self.unit)))
 end
 
@@ -762,6 +784,21 @@ function Units:CreateUnit(...)
 	frame:HookScript("OnLeave", OnLeave)
 	frame:SetScript("OnShow", OnShow)
 	frame:SetScript("OnHide", OnHide)
+
+	-- 3D portrait models don't inherit parent alpha for their 3D rendering,
+	-- so we propagate alpha changes explicitly (same pattern as tempAuraFader)
+	hooksecurefunc(frame, "SetAlpha", function(self, alpha)
+		if self.portraitModel and self.portraitModel:IsShown() then
+			self.portraitModel:SetAlpha(alpha)
+		end
+	end)
+	-- SetAlphaFromBoolean is a separate C method (used for secret UnitInRange booleans)
+	-- that does NOT trigger the SetAlpha hook above.
+	hooksecurefunc(frame, "SetAlphaFromBoolean", function(self, value, alphaIfTrue, alphaIfFalse)
+		if self.portraitModel and self.portraitModel:IsShown() then
+			self.portraitModel:SetAlphaFromBoolean(value, alphaIfTrue, alphaIfFalse)
+		end
+	end)
 
 	frame.OnEnter = SUF_OnEnter
 	frame.OnLeave = SUF_OnLeave
@@ -1539,6 +1576,9 @@ local function checkCurableSpells()
 	if( not curableSpells ) then return end
 
 	table.wipe(Units.canCure)
+	
+	-- Bump version so highlight ColorCurve can invalidate its cache
+	Units.canCureVersion = (Units.canCureVersion or 0) + 1
 
 	for spellID, cures in pairs(curableSpells) do
 		if( IsPlayerSpell(spellID) or IsSpellKnown(spellID, true) ) then

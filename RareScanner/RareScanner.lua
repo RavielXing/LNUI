@@ -45,9 +45,6 @@ local RSCommandLine = private.ImportLib("RareScannerCommandLine")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 
--- RareScanner other addons integration services
-local RSTomtom = private.ImportLib("RareScannerTomtom")
-
 -- Main button
 local scanner_button = CreateFrame("Button", RSConstants.RS_BUTTON_NAME, UIParent, "SecureActionButtonTemplate, BackdropTemplate")
 scanner_button:Hide();
@@ -82,12 +79,7 @@ scanner_button:SetScript("PostClick", function(self, button)
 	end
 	
 	-- Add waypoints
-	if (RSConfigDB.IsTomtomSupportEnabled() and not RSConfigDB.IsAddingTomtomWaypointsAutomatically()) then
-		RSTomtom.AddTomtomWaypoint(self.mapID, self.x, self.y, self.name)
-	end
-	if (RSConfigDB.IsWaypointsSupportEnabled() and not RSConfigDB.IsAddingWaypointsAutomatically()) then
-		RSWaypoints.AddWaypoint(self.mapID, self.x, self.y, self.name)
-	end
+	RSWaypoints.AddWaypoint(self.mapID, self.x, self.y, self.name)
 end)
 scanner_button.closebutton = function(self)
 	if (not InCombatLockdown()) then
@@ -172,7 +164,7 @@ scanner_button.CloseButton = CreateFrame("Button", "CloseButton", scanner_button
 scanner_button.CloseButton:SetPoint("BOTTOMRIGHT", -4, 4)
 scanner_button.CloseButton:SetSize(16, 16)
 scanner_button.CloseButton:HookScript("OnClick", function(self)
-	RSTomtom.RemoveCurrentTomtomWaypoint();
+	RSWaypoints.RemoveCurrentWaypoints()
 end)
 
 -- Filtering buttons

@@ -4,17 +4,20 @@ local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
-local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\drop"
+local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl" --国服限定
+local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
--- 由 电视卫士 于 2026/02/02 为 HomeBound 1.29 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/02/21 为 HomeBound 1.31 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
 
-local TWITCH_DROP_ITEM_ID = 263301
-local TWITCH_DROP_DECOR_ID = 15151
-local TWITCH_DROP_END_TIME = 1771351200 
-local TWITCH_DROP_URL = "https://worldofwarcraft.blizzard.com/en-gb/news/24244883/twitch-drop-now-live-get-the-cuddly-green-grrgle-housing-decor-item"
+--国服限定
+local TWITCH_DROP_ITEM_ID = 253257
+local TWITCH_DROP_DECOR_ID = 9273
+local TWITCH_DROP_END_TIME = 1773417599
+local TWITCH_DROP_URL = "https://mp.weixin.qq.com/s/IJ9Cr6iEEBqAs37BCvQXjQ"
+--国服限定
 
 local EXPANSION_NAMES = {
 	[1] = "经典旧世", [2] = "燃烧的远征", [3] = "巫妖王之怒",
@@ -38,7 +41,7 @@ hb_settings = hb_settings or {
 	tabFilters = {},
 	showVendorCheckmarks = true,
 	showMerchantCheckmarks = false,
-	hideTwitchDrop = true --国服无此活动，改为默认隐藏
+	hideTwitchDrop = false
 }
 dbHB = {minimap = {hide = false}}
 
@@ -190,19 +193,34 @@ local function AnchorPreviewToTooltip(previewFrame, tooltip)
 	previewFrame:Show()
 end
 
-local function IsItemCollected(itemID)
+local function IsItemCollected(itemID, noxp)
 	if hb_settings.completedDrop[itemID] then return true end
 	if collectionCache[itemID] ~= nil then return collectionCache[itemID] end
-	local decorID = db.decorItem[itemID] and db.decorItem[itemID].decorID
+	
+	local decorData = db.decorItem and db.decorItem[itemID]
+	local decorID = decorData and decorData.decorID
 	if not decorID then 
 		collectionCache[itemID] = false
 		return false 
 	end
+	
+	if noxp == nil and decorData.noxp ~= nil then noxp = decorData.noxp end
+	
 	local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(1, decorID, true)
-	if info and info.firstAcquisitionBonus == 0 then
-		hb_settings.completedDrop[itemID] = true
-		return true
+	if info then
+		local isCollected = false
+		if noxp then
+			if info.quantity > 0 or info.remainingRedeemable > 0 then isCollected = true end
+		else
+			if info.firstAcquisitionBonus == 0 then isCollected = true end
+		end
+		
+		if isCollected then
+			hb_settings.completedDrop[itemID] = true
+			return true
+		end
 	end
+	
 	collectionCache[itemID] = false
 	return false
 end
@@ -254,7 +272,7 @@ local function IsRewardComplete(reward)
 		local complete = GetVendorStatus(reward.id)
 		return complete
 	elseif currentTab == "drops" or currentTab == "professions" then
-		return IsItemCollected(reward.id)
+		return IsItemCollected(reward.id, reward.noxp)
 	end
 	if reward.type == "quest" then return IsQuestComplete(reward.id)
 	else return IsAchievementComplete(reward.id) end
@@ -311,6 +329,20 @@ bindingFrame:SetScript("OnClick", function()
 	frame:SetShown(not frame:IsShown())
 end)
 
+local noteTooltip = CreateFrame("Frame", "HB_NoteTooltip", UIParent, "BackdropTemplate")
+noteTooltip:SetFrameStrata("TOOLTIP")
+ApplyBackdrop(noteTooltip, 0.05, 0.05, 0.05, 0.98)
+noteTooltip:SetBackdropBorderColor(1, 0.82, 0, 1)
+noteTooltip:Hide()
+noteTooltip.text = noteTooltip:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+noteTooltip.text:SetFont(STANDARD_TEXT_FONT, 12)
+noteTooltip.text:SetPoint("TOPLEFT", 10, -10)
+noteTooltip.text:SetPoint("TOPRIGHT", -10, -10)
+noteTooltip.text:SetJustifyH("LEFT")
+noteTooltip.text:SetWidth(200)
+noteTooltip.text:SetTextColor(1, 1, 1)
+noteTooltip.text:SetWordWrap(true)
+
 local wowheadPopup = CreateFrame("Frame", "HB_WowheadLinkFrame", UIParent, "BackdropTemplate")
 wowheadPopup:SetSize(350, 90)
 wowheadPopup:SetFrameStrata("FULLSCREEN_DIALOG") 
@@ -337,9 +369,9 @@ wowheadPopupCloseBtn:SetScript("OnClick", function() wowheadPopup:Hide() end)
 
 local function ShowWowheadLinkPopup(id, rewardType)
 	local url = ""
-	if rewardType == "quest" then url = "https://www.wowhead.com/quest=" .. tostring(id)
-	elseif rewardType == "item" then url = "https://www.wowhead.com/item=" .. tostring(id)
-	else url = "https://www.wowhead.com/achievement=" .. tostring(id) end
+	if rewardType == "quest" then url = "https://cn.wowhead.com/quest=" .. tostring(id)
+	elseif rewardType == "item" then url = "https://cn.wowhead.com/item=" .. tostring(id)
+	else url = "https://cn.wowhead.com/achievement=" .. tostring(id) end
 	wowheadPopupEditBox:SetText(url)
 	wowheadPopup:Show()
 	wowheadPopupEditBox:SetFocus()
@@ -557,7 +589,7 @@ local function SetupPopupButton(container, data, typeStr)
 	btn.isRecipe = (typeStr == "recipe")
 	btn.isCollected = false
 	if typeStr == "vendor" then
-		btn.isCollected = IsItemCollected(itemID)
+		btn.isCollected = IsItemCollected(itemID, data.noxp)
 		borderFrame:SetBackdropBorderColor(btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, 1)
 		
 		if btn.isCollected and hb_settings.showVendorCheckmarks then 
@@ -868,7 +900,7 @@ twitchDropBg:SetTexture(DROP_REMINDER_TEXTURE)
 local twitchDropTitle = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 twitchDropTitle:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
 twitchDropTitle:SetPoint("TOP", 19, -8)
-twitchDropTitle:SetText(db.L_TWITCH_DROP)
+twitchDropTitle:SetText("新春福运秘宝") --国服限定
 twitchDropTitle:SetTextColor(1, 0.82, 0)
 
 local twitchDropTimer = twitchDropFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1082,6 +1114,16 @@ local function AcquireLine(parent)
 		f.rightText = f:CreateFontString(nil, "OVERLAY"); f.rightText:SetFont(STANDARD_TEXT_FONT, 11); 
 		f.rightText:SetPoint("RIGHT", -10, 0)
 		f.specialIcon = f:CreateTexture(nil, "OVERLAY"); f.specialIcon:SetSize(22, 22); f.specialIcon:SetPoint("LEFT", f.text, "RIGHT", 16, 0)
+		
+		local noteBtn = CreateFrame("Button", nil, f)
+		noteBtn:SetSize(22, 22)
+		noteBtn:SetPropagateMouseMotion(true)
+		local noteTex = noteBtn:CreateTexture(nil, "ARTWORK")
+		noteTex:SetAllPoints()
+		noteTex:SetTexture(NOTE_ICON_TEXTURE)
+		noteBtn.texture = noteTex
+		f.noteButton = noteBtn
+
 		local starBtn = CreateFrame("Button", nil, f)
 		starBtn:SetSize(22, 22)
 		starBtn:SetPoint("RIGHT", -8, 0)
@@ -1097,6 +1139,7 @@ local function AcquireLine(parent)
 	f.starButton:Hide()
 	f.rightText:SetPoint("RIGHT", -10, 0)
 	if f.specialIcon then f.specialIcon:Hide() end
+	if f.noteButton then f.noteButton:Hide() end
 	if f.nextButton then f.nextButton:Hide() end
 	f.text:SetTextColor(0.9, 0.9, 0.9, 1)
 	f:SetScript("OnEnter", nil); f:SetScript("OnLeave", nil); f:SetScript("OnClick", nil)
@@ -1218,6 +1261,31 @@ local function ConfigureLineBase(line, text, rightText, isComplete, icon, isFavo
 	if icon then
 		line.specialIcon:Show(); line.specialIcon:SetTexture(icon)
 	end
+	
+	if rewardData and rewardData.note then
+		line.noteButton:Show()
+		if icon then
+			line.noteButton:SetPoint("LEFT", line.specialIcon, "RIGHT", 0, 0)
+		else
+			line.noteButton:SetPoint("LEFT", line.text, "RIGHT", 16, 0)
+		end
+		
+		line.noteButton:SetScript("OnEnter", function(self)
+			line:LockHighlight()
+			noteTooltip:SetScale(hb_settings.scale or 1.0)
+			noteTooltip.text:SetText(rewardData.note)
+			local height = noteTooltip.text:GetStringHeight()
+			noteTooltip:SetSize(220, height + 20)
+			noteTooltip:ClearAllPoints()
+			noteTooltip:SetPoint("BOTTOM", self, "TOP", 0, 5)
+			noteTooltip:Show()
+		end)
+		
+		line.noteButton:SetScript("OnLeave", function(self) noteTooltip:Hide() end)
+	else
+		line.noteButton:Hide()
+	end
+
 	line.rightText:SetText(rightText or ""); line.rightText:SetTextColor(0.7, 0.7, 0.7)
 	local star = line.starButton
 	if isFavorited then
@@ -1298,7 +1366,7 @@ local function StandardizeLineScripts(line, onEnter, onClick, onLeave, isFavorit
 	line:SetScript("OnClick", onClick)
 	line:SetScript("OnLeave", function(self)
 		if isRebuilding then return end
-		if self.starButton:IsMouseOver() then return end
+		if (self.starButton:IsShown() and self.starButton:IsMouseOver()) or (self.noteButton:IsShown() and self.noteButton:IsMouseOver()) then return end
 		CleanupLineState(self, isFavorited)
 		if onLeave then onLeave(self) end
 	end)
@@ -1359,7 +1427,7 @@ local function CreateVendorLine(parent, vendor, y)
 end
 
 local function CreateDropLine(parent, dropItem, y)
-	local isComplete = IsItemCollected(dropItem.id)
+	local isComplete = IsItemCollected(dropItem.id, dropItem.noxp)
 	local itemName, isLoading = GetCachedItemName(dropItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local leftText = itemName
@@ -1466,7 +1534,7 @@ local function CreateDropLine(parent, dropItem, y)
 end
 
 local function CreateProfessionLine(parent, profItem, y)
-	local isComplete = IsItemCollected(profItem.id)
+	local isComplete = IsItemCollected(profItem.id, profItem.noxp)
 	local itemName = GetCachedItemName(profItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local skillString = (profItem.skill or "Skill") .. " (" .. (profItem.skillNeeded or 0) .. ")"
@@ -1625,9 +1693,14 @@ function BuildUI()
 							local nameToCheck = ""
 							if currentTab == "drops" or currentTab == "professions" then
 								nameToCheck = GetCachedItemName(item.id)
+								if nameToCheck == "" or (nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true)) then
+									showSearch = false
+								end
 							else
+								local matches = false
 								local primaryID = item.id
 								if type(item.id) == "table" then primaryID = item.id[currentFaction] end
+								
 								if item.type == "quest" then
 									local qID = primaryID
 									if questTitleCache[qID] then
@@ -1652,10 +1725,31 @@ function BuildUI()
 									local _, achievName = GetAchievementInfo(primaryID)
 									nameToCheck = achievName or ""
 								end
-							end
-							
-							if nameToCheck == "" or (nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and not string.find(string.lower(nameToCheck), currentSearchQuery, 1, true)) then
-								showSearch = false
+								
+								if nameToCheck and nameToCheck ~= db.L_LOADING_VENDOR and nameToCheck ~= db.L_LOADING_ITEM and string.find(string.lower(nameToCheck), currentSearchQuery, 1, true) then
+									matches = true
+								end
+
+								if not matches then
+									if item.title then
+										local titles = (type(item.title) == "table") and item.title or {item.title}
+										for _, t in ipairs(titles) do
+											if t and string.find(string.lower(t), currentSearchQuery, 1, true) then matches = true; break end
+										end
+									end
+									
+									if not matches and item.itemID then
+										local ids = (type(item.itemID) == "table") and item.itemID or {item.itemID}
+										for _, id in ipairs(ids) do
+											local iName, isLoading = GetCachedItemName(id)
+											if not isLoading and iName and iName ~= db.L_LOADING_ITEM then
+												if string.find(string.lower(iName), currentSearchQuery, 1, true) then matches = true; break end
+											end
+										end
+									end
+								end
+
+								if not matches then showSearch = false end
 							end
 						end
 					end
@@ -1813,7 +1907,7 @@ local function CreateOptionsPanel()
 
 	local twitchCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	twitchCheck:SetPoint("TOPLEFT", tomCheck, "BOTTOMLEFT", 0, -10)
-	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText(db.L_HIDE_TWITCH_DROP)
+	twitchCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); twitchCheck.Text:SetTextColor(1, 0.82, 0); twitchCheck.Text:SetText("隐藏国服专属活动") --国服限定
 	twitchCheck:SetChecked(hb_settings.hideTwitchDrop)
 	twitchCheck:SetScript("OnClick", function(self) 
 		hb_settings.hideTwitchDrop = self:GetChecked() 

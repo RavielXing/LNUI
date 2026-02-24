@@ -1,16 +1,17 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][聊天]|r ChannelBar
 ## Title-zhCN:|cff19CCF9[LNui][聊天]|r 简易聊天条
 ## Title-zhTW:|cff19CCF9[LNui][聊天]|r 簡易聊天條
 ## X-Vendor: LNui
 ## IconTexture: Interface\ICONS\Achievement_halloween_smiley_01
 ## Dependencies: !!!Libs
+## Category: 聊天
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
 ## Notes: 聊天频道快捷条
 ## Author: CHANGEEN
-## Version: 20260205
-## SavedVariables: ChannelBarDB
+## Version: 20260223
+## SavedVariables: ChannelBarDB, ChannelBarHistoryDB
 ## X-Category: Chat
 ## X-Website: https://nga.178.com/read.php?tid=46087806
 ## X-Feedback: https://nga.178.com/read.php?tid=46087806

@@ -39,6 +39,44 @@ CaerdonItemBind = {
     WarboundUntilEquip = "Warbound until Equip"
 }
 
+-- Static lookup table for binding text in tooltip parsing (constant, avoids per-call recreation)
+local bindTextTable = {
+    [ITEM_ACCOUNTBOUND]        = L["BoA"],
+    [ITEM_BNETACCOUNTBOUND]    = L["BoA"],
+    [ITEM_BIND_TO_ACCOUNT]     = L["BoA"],
+    [ITEM_BIND_TO_BNETACCOUNT] = L["BoA"]
+}
+
+-- Module-level cache for GetCaerdonStatus results, keyed by itemLink (+ bound state)
+-- Invalidated by CaerdonItem:InvalidateStatusCache() on transmog/equipment events
+local statusCache = {}
+function CaerdonItem:InvalidateStatusCache()
+    wipe(statusCache)
+end
+
+-- Reusable table for GetTooltipData output to avoid per-call allocation.
+-- Safe because GetTooltipData is only called synchronously within GetCaerdonStatus.
+local recycledTooltipData = {}
+local function ResetTooltipData(embeddedLink)
+    local t = recycledTooltipData
+    t.canLearn = false
+    t.canCombine = false
+    t.hasEquipEffect = false
+    t.isRelearn = false
+    t.bindingStatus = nil
+    t.isRetrieving = false
+    t.isSoulbound = false
+    t.isKnownSpell = false
+    t.isLocked = false
+    t.isOpenable = false
+    t.supercedingSpellNotKnown = false
+    t.foundRedRequirements = false
+    t.requiredTradeSkillMissingOrUnleveled = false
+    t.requiredTradeSkillTooLow = false
+    t.embeddedLink = embeddedLink
+    return t
+end
+
 local function EnsureProfessionsFrameLoaded()
     local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Blizzard_Professions"))
         or (IsAddOnLoaded and IsAddOnLoaded("Blizzard_Professions"))
@@ -205,7 +243,9 @@ function CaerdonItemMixin:ContinueOnItemLoad(callbackFunction)
             local questID = tonumber(strsplit(":", linkOptions), 10)
             CaerdonQuestEventListener:AddCallback(questID, GenerateClosure(ProcessTheItem), FailTheItem)
         else
-            ProcessTheItem()
+            -- Item is empty and not cached - nothing to load, just call callback
+            self.customDataLoaded = true
+            callbackFunction()
         end
     else
         ProcessTheItem()
@@ -625,34 +665,11 @@ function CaerdonItemMixin:GetTooltipData(data)
         data = C_TooltipInfo and C_TooltipInfo.GetHyperlink(self:GetItemLink()) or nil
     end
 
-    if not data then return {} end
+    if not data then return ResetTooltipData(nil) end
 
-    local bindTextTable = {
-        [ITEM_ACCOUNTBOUND]        = L["BoA"],
-        [ITEM_BNETACCOUNTBOUND]    = L["BoA"],
-        [ITEM_BIND_TO_ACCOUNT]     = L["BoA"],
-        [ITEM_BIND_TO_BNETACCOUNT] = L["BoA"]
-        -- [ITEM_BIND_ON_EQUIP]       = L["BoE"],
-        -- [ITEM_BIND_ON_USE]         = L["BoE"]
-    }
-
-    local tooltipData = {
-        canLearn = false,
-        canCombine = false,
-        hasEquipEffect = false,
-        isRelearn = false,
-        bindingStatus = nil,
-        isRetrieving = false,
-        isSoulbound = false,
-        isKnownSpell = false,
-        isLocked = false,
-        isOpenable = false,
-        supercedingSpellNotKnown = false,
-        foundRedRequirements = false,
-        requiredTradeSkillMissingOrUnleveled = false,
-        requiredTradeSkillTooLow = false,
-        embeddedLink = data.hyperlink
-    }
+    -- bindTextTable is now module-level (constant)
+    -- tooltipData is recycled to avoid per-call allocation
+    local tooltipData = ResetTooltipData(data.hyperlink)
 
     -- TODO: Hack to handle Pet Cage - need to move down into BattlePetMixin and get CaerdonItem to handle it upfront if needed.
     local isBattlePet = self:GetCaerdonItemType() == CaerdonItemType.BattlePet
@@ -710,7 +727,10 @@ function CaerdonItemMixin:GetTooltipData(data)
                                 tooltipData.canLearn = false
                                 -- print(self:GetItemLink() .. " already learned")
                             else
-                                tooltipData.canLearn = true
+                                -- Also verify the player has the required profession - old recipes
+                                -- may lack a RestrictedSkill tooltip line so the profession check
+                                -- in that handler never fires.
+                                tooltipData.canLearn = C_TradeSkillUI.IsRecipeProfessionLearned(recipeInfo.recipeID)
                                 -- print("Can learn " .. self:GetItemLink() .. " creates " .. data.hyperlink)
                             end
                             -- TODO: Likely don't need this now that profession data load is handled upfront.
@@ -1052,9 +1072,12 @@ function CaerdonItemMixin:GetBindingStatus(tooltipData)
     elseif caerdonType == CaerdonItemType.Recipe then
         local recipeInfo = itemData:GetRecipeInfo()
         -- DevTools_Dump(recipeInfo)
-        if recipeInfo and recipeInfo.learned then -- TODO: This still ends up flagging a few of the weird self-referential ones that aren't learned... look into later.
+        if (recipeInfo and recipeInfo.learned) or tooltipData.isKnownSpell then
             needsItem = false
-        elseif tooltipData.canLearn then
+        elseif tooltipData.canLearn or (recipeInfo and recipeInfo.canLearn) then
+            -- tooltipData.canLearn is set by RestrictedSkill tooltip lines (modern recipes).
+            -- recipeInfo.canLearn is from the RecipeMixin's name-based lookup and handles
+            -- old-world recipes that lack RestrictedSkill lines in their tooltip data.
             needsItem = true
         else
             needsItem = false
@@ -1086,9 +1109,20 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
         return
     end
 
+    -- Pet Cage results depend on feature/location so they can't be cached by itemLink alone
+    local isPetCage = self:GetItemName() == L["Pet Cage"]
+    local statusCacheKey
+    if not isPetCage then
+        local isBound = self:IsSoulbound()
+        statusCacheKey = isBound and (itemLink .. "|B") or itemLink
+        local cached = statusCache[statusCacheKey]
+        if cached then
+            return cached[1], cached[2], cached[3], cached[4]
+        end
+    end
 
     local data = nil
-    if self:GetItemName() == L["Pet Cage"] then
+    if isPetCage then
         -- Was hoping to just use the item link but battlepets in particular cause issues showing up as Pet Cage.
         -- Could check CaerdonItemType for BattlePet, but just going to do this for now.
         data = C_TooltipInfo and feature and feature:GetTooltipData(self, locationInfo) or nil
@@ -1098,7 +1132,7 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
 
     if tooltipData and tooltipData.isRetrieving then -- Tooltip data isn't loaded yet....
         isReady = false
-        return isReady
+        return isReady -- Don't cache: result will change once tooltip data loads
     end
 
     local itemID = self:GetItemID()
@@ -1175,6 +1209,11 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
         end
     elseif caerdonType == CaerdonItemType.Consumable then
         local consumableInfo = itemData:GetConsumableInfo()
+        if consumableInfo.isNotReady then
+            -- Transmog source data not yet available; defer to avoid caching a wrong result.
+            isReady = false
+            return isReady
+        end
         if consumableInfo.needsItem then
             -- Use canEquip instead of validForCharacter to handle ensembles with cross-class sources
             if consumableInfo.canEquip then
@@ -1247,6 +1286,10 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
         local sameLevelBehavior = CaerdonWardrobeConfig.Icon.SameLevelBehavior or "none"
         local transmogInfo = itemData:GetTransmogInfo()
         if transmogInfo then
+            if transmogInfo.isNotReady then
+                isReady = false
+                return isReady
+            end
             if transmogInfo.canEquipForPlayer == nil then
                 transmogInfo.canEquipForPlayer = playerCanEquipItem
             end
@@ -1548,6 +1591,10 @@ function CaerdonItemMixin:GetCaerdonStatus(feature, locationInfo) -- TODO: Need 
                 end
             end
         end
+    end
+
+    if statusCacheKey then
+        statusCache[statusCacheKey] = {isReady, mogStatus, bindingStatus, bindingResult}
     end
 
     return isReady, mogStatus, bindingStatus, bindingResult

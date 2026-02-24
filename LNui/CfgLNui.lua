@@ -47,6 +47,16 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "na",
+        text = LOCALE_zhCN and "Buff栏显示N/A" or "Buff欄顯示N/A",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`BUFF和DEBUFF显示N/A功能。" or "說明`BUFF和DEBUFF顯示N/A功能。",
+    },
+
+    {
         var = "VersionChecker",
         text = LOCALE_zhCN and "有新版整合包更新通报" or "有新版整合包更新通報",
         default = true,
@@ -77,6 +87,16 @@ U1RegisterAddon("LNui", {
     {
         var = "AlwaysShowAltBarText", text = LOCALE_zhCN and "始终显示特殊能量条的文字" or "始终显示特殊能量条的文字", default = true,
         tip = LOCALE_zhCN and "说明`在大小幻象里，始终显示能量条上面的文字，便于查看。" or "说明`在大小幻象里，始终显示能量条上面的文字，便于查看。",
+    },
+
+    {
+        var = "AddonProfilerToggle",
+        text = LOCALE_zhCN and "关闭CPU性能分析" or "關閉CPU性能分析",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
     },
 
     {
@@ -267,22 +287,6 @@ U1RegisterAddon("LNui", {
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
         tip = LOCALE_zhCN and "开启银行时打开全部背包" or "开启银行时打开全部背包",
-    },
-
-    {
-        var = "PingPing", text = LOCALE_zhCN and "显示小地图点击者名字" or "显示小地图点击者名字", default = true,
-        callback = function(_, v, loading)
-            if(not loading) then
-                local addon = LibStub('AceAddon-3.0'):GetAddon('163PingPing')
-                if(addon) then
-                    if(v) then
-                        addon:Enable()
-                    else
-                        addon:Disable()
-                    end
-                end
-            end
-        end,
     },
 
     {

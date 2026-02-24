@@ -695,6 +695,22 @@ local function OnItemTextClose()
 end
 
 ---============================================================================
+-- Event: PLAYER_ENTERING_WORLD
+-- Fired when a changing a zone
+---============================================================================
+
+local function OnPlayerEnteringWorld(rareScannerButton)
+	if (not RSConfigDB.IsAutohidingInIntances()) then
+		return
+	end
+	
+	local isInInstance, instanceType = IsInInstance()
+	if (isInInstance) then
+		rareScannerButton:HideButton()
+	end
+end
+
+---============================================================================
 -- Event handler
 ---============================================================================
 
@@ -753,6 +769,8 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnItemTextClose()
 	elseif (event == "HOUSE_DECOR_ADDED_TO_CHEST") then
 		OnHouseDecorAddedToChest(...)
+	elseif (event == "PLAYER_ENTERING_WORLD") then
+		OnPlayerEnteringWorld(rareScannerButton)
 	end
 end
 
@@ -782,6 +800,7 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("PET_BATTLE_CLOSE")
 	rareScannerButton:RegisterEvent("ITEM_TEXT_CLOSED")
 	rareScannerButton:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
+	rareScannerButton:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 	-- Captures all events
 	rareScannerButton:SetScript("OnEvent", function(self, event, ...)

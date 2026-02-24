@@ -63,7 +63,7 @@ local INDICATOR_DESC = {
 		["role"] = L["Raid role indicator, adds a shield indicator for main tanks and a sword icon for main assists."], ["status"] = L["Status indicator, shows if the unit is currently in combat. For the player it will also show if you are rested."], ["class"] = L["Class icon for players."],
 		["arenaSpec"] = L["Talent spec of your arena opponents."]
 }
-local TAG_GROUPS = {["classification"] = L["Classifications"], ["health"] = L["Health"], ["misc"] = L["Miscellaneous"], ["playerthreat"] = L["Player threat"], ["power"] = L["Power"], ["status"] = L["Status"], ["threat"] = L["Threat"], ["raid"] = L["Raid"], ["classspec"] = L["Class Specific"], ["classtimer"] = L["Class Timer"]}
+local TAG_GROUPS = {["classification"] = L["Classifications"], ["health"] = L["Health"], ["misc"] = L["Miscellaneous"], ["playerthreat"] = L["Player threat"], ["power"] = L["Power"], ["status"] = L["Status"], ["threat"] = L["Threat"], --[==[["raid"] = L["Raid"],]==] ["classspec"] = L["Class Specific"], ["classtimer"] = L["Class Timer"]}
 
 local pointPositions = {["BOTTOM"] = L["Bottom"], ["TOP"] = L["Top"], ["LEFT"] = L["Left"], ["RIGHT"] = L["Right"], ["TOPLEFT"] = L["Top Left"], ["TOPRIGHT"] = L["Top Right"], ["BOTTOMLEFT"] = L["Bottom Left"], ["BOTTOMRIGHT"] = L["Bottom Right"], ["CENTER"] = L["Center"]}
 local positionList = {["C"] = L["Center"], ["RT"] = L["Right Top"], ["RC"] = L["Right Center"], ["RB"] = L["Right Bottom"], ["LT"] = L["Left Top"], ["LC"] = L["Left Center"], ["LB"] = L["Left Bottom"], ["BL"] = L["Bottom Left"], ["BC"] = L["Bottom Center"], ["BR"] = L["Bottom Right"], ["TR"] = L["Top Right"], ["TC"] = L["Top Center"], ["TL"] = L["Top Left"]}
@@ -471,6 +471,9 @@ local function loadGeneralOptions()
 		name = "",
 	}
 
+	local rebuildTextEntries
+	local ensureTextsReady
+
 	local addText = {
 		order = function(info) return info[#(info)] + 0.5 end,
 		type = "execute",
@@ -495,14 +498,120 @@ local function loadGeneralOptions()
 		confirm = true,
 		func = function(info)
 			local id = tonumber(info[#(info)])
+			ensureTextsReady()
 			for _, unit in pairs(ShadowUF.unitList) do
 				table.remove(ShadowUF.db.profile.units[unit].text, id)
 			end
 
-			addTextParent.args[info[#(info)]] = nil
+			rebuildTextEntries()
 			ShadowUF.Layout:Reload()
 		end,
 	}
+
+	-- Materializes all unit text tables so table.insert/table.remove work correctly.
+	-- Also cleans up orphaned entries from past buggy deletes that left text entries on some units but not on player.
+	local NUM_DEFAULT_TEXTS = 6
+	ensureTextsReady = function()
+		local playerText = ShadowUF.db.profile.units.player.text
+
+		for i = 1, NUM_DEFAULT_TEXTS do
+			local _ = playerText[i]
+		end
+
+		local playerCount = NUM_DEFAULT_TEXTS
+		while rawget(playerText, playerCount + 1) ~= nil do
+			playerCount = playerCount + 1
+		end
+
+		for _, unit in pairs(ShadowUF.unitList) do
+			local text = ShadowUF.db.profile.units[unit].text
+
+			for i = 1, NUM_DEFAULT_TEXTS do
+				local _ = text[i]
+			end
+
+			for i = NUM_DEFAULT_TEXTS + 1, playerCount do
+				local pEntry = rawget(playerText, i)
+				if pEntry then
+					if not rawget(text, i) then
+						-- Entry missing: create from player
+						text[i] = {
+							enabled = pEntry.enabled,
+							name = pEntry.name or "",
+							text = "",
+							anchorTo = pEntry.anchorTo or "",
+							anchorPoint = pEntry.anchorPoint or "C",
+							width = pEntry.width or 0.50,
+							size = pEntry.size or 0,
+							x = pEntry.x or 0,
+							y = pEntry.y or 0,
+						}
+					else
+						-- Entry exists but may have stale structural data from past index shifts. Force-sync name and anchor from player.
+						local uEntry = rawget(text, i)
+						uEntry.name = pEntry.name
+						uEntry.anchorTo = pEntry.anchorTo
+					end
+				end
+			end
+
+			-- Delete ALL orphaned entries, leftovers from past buggy deletes.
+			local j = playerCount + 1
+			while rawget(text, j) do
+				rawset(text, j, nil)
+				j = j + 1
+			end
+		end
+	end
+
+	-- Rebuilds all text management UI entries and tag wizard entries from current data.
+	rebuildTextEntries = function()
+		table.wipe(addTextParent.args)
+
+		-- Remove anchor parent groups from text management options
+		local keysToRemove = {}
+		for key in pairs(options.args.general.args.text.args) do
+			if type(key) == "string" and string.sub(key, 1, 1) == "$" then
+				keysToRemove[#keysToRemove + 1] = key
+			end
+		end
+		for _, key in ipairs(keysToRemove) do
+			options.args.general.args.text.args[key] = nil
+		end
+
+		-- Wipe
+		if Config.parentTable then
+			local savedHelp = Config.parentTable.args.help
+			table.wipe(Config.parentTable.args)
+			if savedHelp then
+				Config.parentTable.args.help = savedHelp
+			end
+		end
+
+		table.wipe(quickIDMap)
+
+		-- Rebuild from current data
+		for id, text in pairs(ShadowUF.db.profile.units.player.text) do
+			
+			if text.anchorTo ~= "" and not text.default then
+				addTextParent.args[id .. ":label"] = addTextLabel
+				addTextParent.args[tostring(id)] = addText
+				addTextParent.args[id .. ":sep"] = addTextSep
+				options.args.general.args.text.args[text.anchorTo] = addTextParent
+			end
+
+			if Config.parentTable and text.anchorTo and text.anchorTo ~= "" then
+				local parent = string.sub(text.anchorTo, 2)
+				local module = ShadowUF.modules[parent]
+				if not (module and module.moduleClass and module.moduleClass ~= playerClass) then
+					Config.tagWizard[parent] = Config.tagWizard[parent] or Config.parentTable
+					Config.tagWizard[parent].args[tostring(id)] = Config.tagTextTable
+					Config.tagWizard[parent].args[tostring(id) .. ":adv"] = Config.advanceTextTable
+					quickIDMap[tostring(id) .. ":adv"] = id
+				end
+			end
+		end
+	end
 
 	local function validateSpell(info, spell)
 		if( spell and spell ~= "" and not GetSpellName(spell) ) then
@@ -1553,24 +1662,15 @@ local function loadGeneralOptions()
 									textData.name = string.trim(textData.name)
 									textData.name = textData.name ~= "" and textData.name or nil
 
+									-- Ensure all units have their text tables materialized
+									ensureTextsReady()
+
 									-- Add the new entry
 									for _, unit in pairs(ShadowUF.unitList) do
 										table.insert(ShadowUF.db.profile.units[unit].text, {enabled = true, name = textData.name or "??", text = "", anchorTo = textData.parent, x = 0, y = 0, anchorPoint = "C", size = 0, width = 0.50})
 									end
 
-									-- Add it to the GUI
-									local id = tostring(#(ShadowUF.db.profile.units.player.text))
-									addTextParent.args[id .. ":label"] = addTextLabel
-									addTextParent.args[id] = addText
-									addTextParent.args[id .. ":sep"] = addTextSep
-									options.args.general.args.text.args[textData.parent] = options.args.general.args.text.args[textData.parent] or addTextParent
-
-									local parent = string.sub(textData.parent, 2)
-									Config.tagWizard[parent] = Config.tagWizard[parent] or Config.parentTable
-									Config.tagWizard[parent].args[id] = Config.tagTextTable
-									Config.tagWizard[parent].args[id .. ":adv"] = Config.advanceTextTable
-
-									quickIDMap[id .. ":adv"] = #(ShadowUF.db.profile.units.player.text)
+									rebuildTextEntries()
 
 									-- Reset
 									textData.name = nil
@@ -1585,6 +1685,9 @@ local function loadGeneralOptions()
 			layout = layoutManager,
 		},
 	}
+
+	-- Sync all unit text tables on load (repairs any existing desyncs from past bugs)
+	ensureTextsReady()
 
 	-- Load text
 	for id, text in pairs(ShadowUF.db.profile.units.player.text) do
@@ -2078,17 +2181,22 @@ local function loadUnitOptions()
 				},
 			},
 		}
-
+		
 		for parent, list in pairs(parentList) do
 			parent = string.sub(parent, 2)
-			tagWizard[parent] = Config.parentTable
-			Config.parentTable.args.help = nagityNagNagTable
+			
+			-- Skip modules that have a class restriction not matching the player's class
+			local module = ShadowUF.modules[parent]
+			if not (module and module.moduleClass and module.moduleClass ~= playerClass) then
+				tagWizard[parent] = Config.parentTable
+				Config.parentTable.args.help = nagityNagNagTable
 
-			for id in pairs(list) do
-				tagWizard[parent].args[tostring(id)] = Config.tagTextTable
-				tagWizard[parent].args[tostring(id) .. ":adv"] = Config.advanceTextTable
+				for id in pairs(list) do
+					tagWizard[parent].args[tostring(id)] = Config.tagTextTable
+					tagWizard[parent].args[tostring(id) .. ":adv"] = Config.advanceTextTable
 
-				quickIDMap[tostring(id) .. ":adv"] = id
+					quickIDMap[tostring(id) .. ":adv"] = id
+				end
 			end
 		end
 	end
@@ -2119,8 +2227,8 @@ local function loadUnitOptions()
 		return buffs.anchorPoint == debuffs.anchorPoint
 	end
 
-	local defaultAuraList = {["BL"] = L["Bottom"], ["TL"] = L["Top"], ["LT"] = L["Left"], ["RT"] = L["Right"]}
-	local advancedAuraList = {["BL"] = L["Bottom Left"], ["BR"] = L["Bottom Right"], ["TL"] = L["Top Left"], ["TR"] = L["Top Right"], ["RT"] = L["Right Top"], ["RB"] = L["Right Bottom"], ["LT"] = L["Left Top"], ["LB"] = L["Left Bottom"]}
+	local defaultAuraList = {["BL"] = L["Bottom"], ["TL"] = L["Top"], ["LT"] = L["Left"], ["RT"] = L["Right"], ["C"] = L["Center"], ["CLI"] = L["Center Left"], ["CRI"] = L["Center Right"]}
+	local advancedAuraList = {["BL"] = L["Bottom Left"], ["BR"] = L["Bottom Right"], ["TL"] = L["Top Left"], ["TR"] = L["Top Right"], ["RT"] = L["Right Top"], ["RB"] = L["Right Bottom"], ["LT"] = L["Left Top"], ["LB"] = L["Left Bottom"], ["C"] = L["Center"], ["CLI"] = L["Center Left"], ["CRI"] = L["Center Right"]}
 	local function getAuraAnchors()
 		return ShadowUF.db.profile.advanced and advancedAuraList or defaultAuraList
 	end
@@ -2147,17 +2255,58 @@ local function loadUnitOptions()
 	local aurasDisabled = function(info) return not getVariable(info[2], "auras", info[#(info) - 2], "enabled") end
 
 	-- 12.0: New multi-frame aura configuration
-	-- Supports up to 4 frames per type (buffs/debuffs) with filter dropdown
+	-- Supports up to 6 frames per type (buffs/debuffs) with filter dropdown
+	local filterDescriptions = {
+		buffs = {
+			["ALL"] = L["Shows all buffs on the unit without any filtering."],
+			["PLAYER"] = L["Only shows buffs you cast yourself."],
+			["RAID"] = L["Only shows buff types that your class can cast (e.g. a Priest sees Fortitude and Renew), regardless of who cast them."],
+			["PLAYER|RAID"] = L["Only shows your class buff types that you cast yourself."],
+			["BIG_DEFENSIVE"] = L["Only shows major defensive cooldowns (Shield Wall, Ice Block, Divine Shield, etc.). List maintained by Blizzard."],
+			["PLAYER|BIG_DEFENSIVE"] = L["Only shows major defensive cooldowns that you activated yourself."],
+			["EXTERNAL_DEFENSIVE"] = L["Only shows defensive buffs received from another player (Pain Suppression, Ironbark, Life Cocoon, etc.)."],
+			["PLAYER|EXTERNAL_DEFENSIVE"] = L["Only shows external defensives that you cast on someone."],
+			["RAID_PLAYER_DISPELLABLE"] = L["Only shows buffs that can be purged, stolen or dispelled by your class."],
+			["RAID_IN_COMBAT"] = L["Only shows buffs deemed useful in combat (e.g. HoTs)."],
+			["PLAYER|RAID_IN_COMBAT"] = L["Only shows your buffs deemed useful in combat by Blizzard."],
+			["IMPORTANT"] = L["Only shows buffs marked as important by Blizzard. Server-maintained list."],
+		},
+		debuffs = {
+			["ALL"] = L["Shows all debuffs on the unit without any filtering."],
+			["PLAYER"] = L["Only shows debuffs you applied yourself."],
+			["RAID"] = L["Shows debuffs relevant in a group or raid context (boss mechanics, important debuffs)."],
+			["PLAYER|RAID"] = L["Only shows debuffs you applied that are relevant in a group or raid context."],
+			["RAID_PLAYER_DISPELLABLE"] = L["Only shows debuffs whose dispel type matches your class (Holy Priest = Magic + Disease, Resto Druid = Magic + Curse + Poison, etc.)."],
+			["CROWD_CONTROL"] = L["Only shows crowd control effects (Stun, Root, Silence, Fear, Polymorph, Cyclone, etc.)."],
+			["RAID_IN_COMBAT"] = L["Only shows debuffs deemed useful in combat by Blizzard."],
+			["IMPORTANT"] = L["Only shows debuffs marked as important by Blizzard. Server-maintained list."],
+		}
+	}
+
 	local filterValues = {
 		buffs = {
 			["ALL"] = L["All Auras"],
 			["PLAYER"] = L["My Auras"],
-			["RAID"] = L["Class auras (group, raid)"],
+			["RAID"] = L["Class-filtered auras"],
+			["PLAYER|RAID"] = L["My class auras"],
+			["BIG_DEFENSIVE"] = L["Big defensive cooldowns"],
+			["PLAYER|BIG_DEFENSIVE"] = L["My big defensives"],
+			["EXTERNAL_DEFENSIVE"] = L["External defensives"],
+			["PLAYER|EXTERNAL_DEFENSIVE"] = L["My external defensives"],
+			["RAID_PLAYER_DISPELLABLE"] = L["Purgeable/Stealable"],
+			["RAID_IN_COMBAT"] = L["Combat auras"],
+			["PLAYER|RAID_IN_COMBAT"] = L["My combat auras"],
+			["IMPORTANT"] = L["Important auras"],
 		},
 		debuffs = {
 			["ALL"] = L["All Auras"],
 			["PLAYER"] = L["My Auras"],
-			["RAID"] = L["Contextual auras (group, raid)"],
+			["RAID"] = L["Group/Raid debuffs"],
+			["PLAYER|RAID"] = L["My group/raid debuffs"],
+			["RAID_PLAYER_DISPELLABLE"] = L["Dispellable by me"],
+			["CROWD_CONTROL"] = L["Crowd control effects"],
+			["RAID_IN_COMBAT"] = L["Combat debuffs"],
+			["IMPORTANT"] = L["Important auras"],
 		}
 	}
 
@@ -2248,7 +2397,14 @@ local function loadUnitOptions()
 					order = 2,
 					type = "select",
 					name = L["Filter"],
-					desc = L["Which auras to show in this frame"],
+					width = "full",
+					desc = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						local currentFilter = cfg and cfg.filter or "ALL"
+						local descs = filterDescriptions[auraType] or filterDescriptions.buffs
+						return descs[currentFilter] or L["Which auras to show in this frame"]
+					end,
 					values = function(info)
 						local auraType = info[#(info) - 2]
 						return filterValues[auraType] or filterValues.buffs
@@ -2389,6 +2545,64 @@ local function loadUnitOptions()
 						return not (cfg and cfg.enabled)
 					end,
 				},
+				enlargePlayer = {
+					order = 9,
+					type = "toggle",
+					name = L["Enlarge my auras"],
+					desc = L["Scale up auras that were cast by the player to make them more visible."],
+					hidden = function(info)
+						-- Hide when filter is PLAYER since all auras are already player auras
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.filter == "PLAYER"
+					end,
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.enlarge and cfg.enlarge.PLAYER
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						local config = ShadowUF.db.profile.units[info[2]]
+						if config and config.auras and config.auras[auraType] and config.auras[auraType][frameIndex] then
+							config.auras[auraType][frameIndex].enlarge = config.auras[auraType][frameIndex].enlarge or {}
+							config.auras[auraType][frameIndex].enlarge.PLAYER = value
+							reloadUnitAuras()
+						end
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return not (cfg and cfg.enabled)
+					end,
+				},
+				selfScale = {
+					order = 10,
+					type = "range",
+					name = L["Enlarged scale"],
+					desc = L["Scale multiplier applied to player auras when enlargement is enabled."],
+					min = 1.0, max = 2.0, step = 0.05,
+					hidden = function(info)
+						-- Hide when filter is PLAYER since all auras are already player auras
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.filter == "PLAYER"
+					end,
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.selfScale or 1.30
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						setAuraFrameValue(info[2], auraType, frameIndex, "selfScale", value)
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return not (cfg and cfg.enabled) or not (cfg and cfg.enlarge and cfg.enlarge.PLAYER)
+					end,
+				},
 			}
 		}
 	end
@@ -2404,7 +2618,188 @@ local function loadUnitOptions()
 			frame2 = createAuraFrameOptions(2),
 			frame3 = createAuraFrameOptions(3),
 			frame4 = createAuraFrameOptions(4),
+			frame5 = createAuraFrameOptions(5),
+			frame6 = createAuraFrameOptions(6),
 		}
+	}
+
+	-- Boss Debuffs (Private Auras) configuration
+	-- Uses Blizzard's secure AddPrivateAuraAnchor API for friendly units
+	Config.bossDebuffsTable = {
+		type = "group",
+		name = L["Boss Debuffs"],
+		order = 3,
+		hidden = function(info)
+			-- Private auras only work with stable unit tokens (player, party, raid)
+			local unit = info[2]
+			if unit == "global" then return false end
+			return unit ~= "player" and unit ~= "party" and unit ~= "raid"
+		end,
+		args = {
+			description = {
+				order = 0,
+				type = "description",
+				name = L["Private auras from bosses and encounters displayed using Blizzard's secure API."],
+			},
+			enabled = {
+				order = 1,
+				type = "toggle",
+				name = L["Enable"],
+				width = "half",
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.enabled
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.enabled = value
+					ShadowUF.Layout:Reload()
+				end,
+			},
+			anchorPoint = {
+				order = 2,
+				type = "select",
+				name = L["Position"],
+				values = function()
+					return ShadowUF.db.profile.advanced and advancedAuraList or defaultAuraList
+				end,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.anchorPoint or "C"
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.anchorPoint = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			size = {
+				order = 3,
+				type = "range",
+				name = L["Icon Size"],
+				min = 16, max = 64, step = 1,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.size or 32
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.size = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			perRow = {
+				order = 4,
+				type = "range",
+				name = L["Per row"],
+				min = 1, max = 10, step = 1,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.perRow or 3
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.perRow = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			maxRows = {
+				order = 5,
+				type = "range",
+				name = L["Max rows"],
+				min = 1, max = 5, step = 1,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.maxRows or 1
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.maxRows = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			x = {
+				order = 6,
+				type = "range",
+				name = L["X Offset"],
+				min = -200, max = 200, step = 1, softMin = -100, softMax = 100,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.x or 0
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.x = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			y = {
+				order = 7,
+				type = "range",
+				name = L["Y Offset"],
+				min = -200, max = 200, step = 1, softMin = -100, softMax = 100,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.y or 0
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.y = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			showCooldown = {
+				order = 8,
+				type = "toggle",
+				name = L["Show cooldown"],
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.showCooldown ~= false
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.showCooldown = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+			showCooldownNumbers = {
+				order = 9,
+				type = "toggle",
+				name = L["Show cooldown numbers"],
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return cfg and cfg.showCooldownNumbers ~= false
+				end,
+				set = function(info, value)
+					ShadowUF.db.profile.units[info[2]].auras.bossDebuffs.showCooldownNumbers = value
+					ShadowUF.Layout:Reload()
+				end,
+				disabled = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]].auras.bossDebuffs
+					return not (cfg and cfg.enabled)
+				end,
+			},
+		},
 	}
 
 	local function hideBarOption(info)
@@ -2788,7 +3183,7 @@ local function loadUnitOptions()
 								name = L["On curable debuff"],
 								desc = L["Highlight units that are debuffed with something you can cure."],
 								arg = "highlight.debuff",
-								hidden = function(info) return info[2] ~= "boss" and ( ShadowUF.Units.zoneUnits[info[2]] or info[2] == "battlegroundpet" or info[2] == "arenapet" ) end,
+								hidden = function(info) return info[2] ~= "boss" and ( ShadowUF.Units.zoneUnits[info[2]] or info[2] == "battlegroundpet" or info[2] == "arenapet" or (ShadowUF.fakeUnits[info[2]] and info[2] ~= "targettarget") ) end,
 							},
 							raremob = {
 								order = 6.10,
@@ -4316,8 +4711,18 @@ local function loadUnitOptions()
 									order = 2,
 									type = "select",
 									name = L["Anchor mode"],
-									desc = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."] .. "\n\n" .. L["Bar anchored to the right edge of the frame, growing inward with reverse fill."],
-									values = {["healthBar"] = L["Attached to health bar"], ["frame"] = L["Attached to frame"]},
+									width = "full",
+									desc = function(info)
+										local mode = getVariable(info[2], "healAbsorb", nil, "anchorMode") or "healthBar"
+										local descs = {
+											healthBar = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."],
+											frame = L["Bar anchored to the frame edge, growing inward with reverse fill."],
+											overlay = L["Bar overlaid on the health bar with reverse fill, growing inward from the health fill edge."],
+											healthBarOverflow = L["Bar fills missing health then overflows as reverse overlay on the health bar."],
+										}
+										return descs[mode] or ""
+									end,
+									values = {["healthBar"] = L["Health bar"], ["frame"] = L["Frame"], ["overlay"] = L["Health fill (reverse)"], ["healthBarOverflow"] = L["Health bar (fill + reverse overlay)"]},
 									arg = "healAbsorb.anchorMode",
 									hidden = false,
 								},
@@ -4328,16 +4733,7 @@ local function loadUnitOptions()
 									desc = L["Percentage value of how far outside the unit frame the absorbed health bar can go. 130% means it will go 30% outside the frame, 100% means it will not go outside."],
 									min = 1, max = 1.50, step = 0.05, isPercent = true,
 									arg = "healAbsorb.cap",
-									hidden = function(info) return getVariable(info[2], "healAbsorb", nil, "anchorMode") == "frame" end,
-								},
-							frameSize = {
-								order = 4,
-								min = 0.50, max = 0.90, step = 0.05, isPercent = true,
-								type = "range",
-								name = L["Bar interior"],
-								desc = L["Percentage value of how far inside the unit frame the absorbed health bar can go. 90% means it will go 10% inside the frame, 50% means it will go up to the middle of the frame."],
-								arg = "healAbsorb.frameSize",
-								hidden = function(info) return getVariable(info[2], "healAbsorb", nil, "anchorMode") ~= "frame" end,
+									hidden = function(info) return getVariable(info[2], "healAbsorb", nil, "anchorMode") ~= "healthBar" end,
 								},
 						},
 					},
@@ -4365,8 +4761,18 @@ local function loadUnitOptions()
 								order = 2,
 								type = "select",
 								name = L["Anchor mode"],
-								desc = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."] .. "\n\n" .. L["Bar anchored to the right edge of the frame, growing inward with reverse fill."],
-								values = {["healthBar"] = L["Attached to health bar"], ["frame"] = L["Attached to frame"]},
+								width = "full",
+								desc = function(info)
+									local mode = getVariable(info[2], "incHeal", nil, "anchorMode") or "healthBar"
+									local descs = {
+										healthBar = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."],
+										frame = L["Bar anchored to the frame edge, growing inward with reverse fill."],
+										overlay = L["Bar overlaid on the health bar with reverse fill, growing inward from the health fill edge."],
+										healthBarOverflow = L["Bar fills missing health then overflows as reverse overlay on the health bar."],
+									}
+									return descs[mode] or ""
+								end,
+								values = {["healthBar"] = L["Health bar"], ["frame"] = L["Frame"], ["overlay"] = L["Health fill (reverse)"], ["healthBarOverflow"] = L["Health bar (fill + reverse overlay)"]},
 								arg = "incHeal.anchorMode",
 								hidden = false,
 							},
@@ -4377,16 +4783,7 @@ local function loadUnitOptions()
 								desc = L["Percentage value of how far outside the unit frame the incoming heal bar can go. 130% means it will go 30% outside the frame, 100% means it will not go outside."],
 								min = 1, max = 1.50, step = 0.05, isPercent = true,
 								arg = "incHeal.cap",
-								hidden = function(info) return getVariable(info[2], "incHeal", nil, "anchorMode") == "frame" end,
-							},
-							frameSize = {
-								order = 4,
-								type = "range",
-								name = L["Bar interior"],
-								desc = L["Percentage value of how far inside the unit frame the incoming heal bar can go. 90% means it will go 10% inside the frame, 50% means it will go up to the middle of the frame."],
-								min = 0.50, max = 0.90, step = 0.05, isPercent = true,
-								arg = "incHeal.frameSize",
-								hidden = function(info) return getVariable(info[2], "incHeal", nil, "anchorMode") ~= "frame" end,
+								hidden = function(info) return getVariable(info[2], "incHeal", nil, "anchorMode") ~= "healthBar" end,
 							},
 						},
 					},
@@ -4414,8 +4811,18 @@ local function loadUnitOptions()
 								order = 2,
 								type = "select",
 								name = L["Anchor mode"],
-								desc = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."] .. "\n\n" .. L["Bar anchored to the right edge of the frame, growing inward with reverse fill."],
-								values = {["healthBar"] = L["Attached to health bar"], ["frame"] = L["Attached to frame"]},
+								width = "full",
+								desc = function(info)
+									local mode = getVariable(info[2], "incAbsorb", nil, "anchorMode") or "healthBar"
+									local descs = {
+										healthBar = L["Bar anchored to the end of the health bar, growing outward (uses overflow limit)."],
+										frame = L["Bar anchored to the frame edge, growing inward with reverse fill."],
+										overlay = L["Bar overlaid on the health bar with reverse fill, growing inward from the health fill edge."],
+										healthBarOverflow = L["Bar fills missing health then overflows as reverse overlay on the health bar."],
+									}
+									return descs[mode] or ""
+								end,
+								values = {["healthBar"] = L["Health bar"], ["frame"] = L["Frame"], ["overlay"] = L["Health fill (reverse)"], ["healthBarOverflow"] = L["Health bar (fill + reverse overlay)"]},
 								arg = "incAbsorb.anchorMode",
 								hidden = false,
 							},
@@ -4426,16 +4833,7 @@ local function loadUnitOptions()
 								desc = L["Percentage value of how far outside the unit frame the incoming absorb bar can go. 130% means it will go 30% outside the frame, 100% means it will not go outside."],
 								min = 1, max = 1.50, step = 0.05, isPercent = true,
 								arg = "incAbsorb.cap",
-								hidden = function(info) return getVariable(info[2], "incAbsorb", nil, "anchorMode") == "frame" end,
-							},
-							frameSize = {
-								order = 4,
-								type = "range",
-								name = L["Bar interior"],
-								desc = L["Percentage value of how far inside the unit frame the incoming absorb bar can go. 90% means it will go 10% inside the frame, 50% means it will go up to the middle of the frame."],
-								min = 0.50, max = 0.90, step = 0.05, isPercent = true,
-								arg = "incAbsorb.frameSize",
-								hidden = function(info) return getVariable(info[2], "incAbsorb", nil, "anchorMode") ~= "frame" end,
+								hidden = function(info) return getVariable(info[2], "incAbsorb", nil, "anchorMode") ~= "healthBar" end,
 							},
 						},
 					},
@@ -4767,13 +5165,21 @@ local function loadUnitOptions()
 				order = 5,
 				name = L["Auras"],
 				type = "group",
-				hidden = isModifiersSet,
+				hidden = function(info)
+					if( isModifiersSet(info) ) then return true end
+					-- 12.0: Aura APIs block compound unit tokens (focustarget, targettargettarget, boss1target, etc) :(
+					-- "targettarget" is the only exempted compound token
+					local unit = info[2]
+					if( unit ~= "global" and ShadowUF.fakeUnits[unit] and unit ~= "targettarget" ) then return true end
+					return false
+				end,
 				set = setUnit,
 				get = getUnit,
 				childGroups = "tree",
 				args = {
 					buffs = Config.auraTable,
 					debuffs = Config.auraTable,
+					bossDebuffs = Config.bossDebuffsTable,
 				},
 			},
 			indicators = {
@@ -5153,8 +5559,10 @@ local function loadFilterOptions()
 
 	local function reloadUnitAuras()
 		for _, frame in pairs(ShadowUF.Units.unitFrames) do
-			if( UnitExists(frame.unit) and frame.visibility.auras ) then
-				ShadowUF.modules.auras:UpdateFilter(frame)
+			if( UnitExists(frame.unit) ) then
+				-- Re-evaluate visibility (handles enabling/disabling aura frames)
+				frame:SetVisibility()
+				ShadowUF.Layout:Load(frame)
 				frame:FullUpdate()
 			end
 		end

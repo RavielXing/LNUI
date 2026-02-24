@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][物品]|r BFCraftsman
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠
@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\BFCraftsman\BFC
 ## DefaultState: Disabled
 ## Dependencies: !!!Libs, AbstractFramework
+## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Version: r20

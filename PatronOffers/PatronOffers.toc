@@ -1,4 +1,4 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][物品]|r Patron Offers
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 直观客人订单列表
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 直觀客人訂單列表
@@ -6,10 +6,11 @@
 ## IconTexture: 5747318
 ## Dependencies: !!!Libs, Blizzard_Professions
 ## DefaultState: Disabled
+## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Author: foxlit
-## Version: 8.1.1
+## Version: 8.1.2
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-deDE: Verbesserte Auflistung der Handwerksaufträge von Auftraggebern (NPCs).
 ## Notes-frFR: Amélioration de l’affichage des commandes d’artisanat (PNJ).

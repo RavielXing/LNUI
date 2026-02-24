@@ -1002,18 +1002,18 @@ private.NPC_INFO = {
 	[246460] = { zoneID = 241, artID = { 338,252 }, x = 7102, y = 3053, overlay = { "7097-3059" }, displayID = 130734, reset = true, achievementID = { 42300 }, event = 9 }; --Ray of Putrescence
 	[246462] = { zoneID = 241, artID = { 338,252 }, x = 4258, y = 1722, overlay = { "4258-1722" }, displayID = 38992, reset = true, achievementID = { 42300 }, event = 9 }; --Archbishop Benedictus
 	[246471] = { zoneID = 241, artID = { 338,252 }, x = 4668, y = 2506, overlay = { "4680-2510" }, displayID = 125294, reset = true, achievementID = { 42300 }, event = 9 }; --Ix the Bloodfallen
-	[246478] = { zoneID = 241, artID = { 338,252 }, x = 4545, y = 4896, overlay = { "4540-4907" }, displayID = 124451, reset = true, achievementID = { 42300 }, event = 9 }; --Commander Ix'vaarha
+	[246478] = { zoneID = 241, artID = { 338,252 }, x = 4527, y = 4907, overlay = { "4540-4907" }, displayID = 124451, reset = true, achievementID = { 42300 }, event = 9 }; --Commander Ix'vaarha
 	[246549] = { zoneID = 241, artID = { 338,252 }, x = 6489, y = 5253, overlay = { "6489-5253" }, displayID = 124444, reset = true, achievementID = { 42300 }, event = 9 }; --Ez'Haadosh the Liminality
 	[246558] = { zoneID = 241, artID = { 338,252 }, x = 4253, y = 1759, overlay = { "4258-1722" }, displayID = 131489, reset = true, achievementID = { 42300 }, event = 9 }; --Saligrum the Observer
-	[246559] = { zoneID = 241, artID = { 338,252 }, x = 4258, y = 1722, overlay = { "4258-1722" }, displayID = 124453, reset = true, achievementID = { 42300 }, event = 9 }; --Sharfadi, Bulwark of the Night
-	[246565] = { zoneID = 241, artID = { 338,252 }, x = 7065, y = 3139, overlay = { "7097-3059","7040-3180" }, displayID = 130683, reset = true, achievementID = { 42300 }, event = 9 }; --Gustavan, Herald of the End
+	[246559] = { zoneID = 241, artID = { 338,252 }, x = 4253, y = 1746, overlay = { "4258-1722" }, displayID = 124453, reset = true, achievementID = { 42300 }, event = 9 }; --Sharfadi, Bulwark of the Night
+	[246565] = { zoneID = 241, artID = { 338,252 }, x = 7097, y = 3059, overlay = { "7097-3059","7040-3180" }, displayID = 130683, reset = true, achievementID = { 42300 }, event = 9 }; --Gustavan, Herald of the End
 	[246566] = { zoneID = 241, artID = { 338,252 }, x = 4540, y = 4907, overlay = { "4540-4907" }, displayID = 125627, reset = true, achievementID = { 42300 }, event = 9 }; --Mirrorvise
 	[246572] = { zoneID = 241, artID = { 338,252 }, x = 6524, y = 5268, overlay = { "6489-5253" }, displayID = 126845, reset = true, achievementID = { 42300 }, event = 9 }; --Redeye the Skullchewer
 	[246577] = { zoneID = 241, artID = { 338,252 }, x = 6403, y = 5257, overlay = { "6489-5253","6540-5380","6540-5140" }, displayID = 130632, reset = true, achievementID = { 42300 }, event = 9 }; --Nedrand the Eyegorger
-	[246578] = { zoneID = 241, artID = { 338,252 }, x = 4703, y = 2505, overlay = { "4680-2510" }, displayID = 130707, reset = true, achievementID = { 42300 }, event = 9 }; --Voidclaw Hexathor
+	[246578] = { zoneID = 241, artID = { 338,252 }, x = 4668, y = 2605, overlay = { "4680-2510" }, displayID = 130707, reset = true, achievementID = { 42300 }, event = 9 }; --Voidclaw Hexathor
 	[246840] = { zoneID = 241, artID = { 338,252 }, x = 5804, y = 7459, overlay = { "5753-7538" }, displayID = 130586, reset = true, achievementID = { 42300 }, event = 9 }; --Executioner Lynthelma
 	[246844] = { zoneID = 241, artID = { 338,252 }, x = 5768, y = 7538, overlay = { "5753-7538" }, displayID = 131373, reset = true, achievementID = { 42300 }, event = 9 }; --T'aavihan the Unbound
-	[253378] = { zoneID = 241, artID = { 338,252 }, x = 4740, y = 4521, overlay = { "5652-7321","6912-2951","4020-1440","4720-4500","4840-2380","6640-5320" }, displayID = 69705, reset = true, achievementID = { 42300 }, event = 9 }; --Voice of the Eclipse
+	[253378] = { zoneID = 241, artID = { 338,252 }, x = 4869, y = 2396, overlay = { "5652-7321","6912-2951","4020-1440","4720-4500","4840-2380","6640-5320" }, displayID = 69705, reset = true, achievementID = { 42300 }, event = 9 }; --Voice of the Eclipse
 	[50085] = { zoneID = 241, artID = { 338,252 }, x = 5800, y = 3380, overlay = { "5780-3340" }, displayID = 36711 }; --Overlord Sunderfury
 	[50086] = { zoneID = 241, artID = { 338,252 }, x = 5100, y = 8240, overlay = { "5080-8260" }, displayID = 36714 }; --Tarvus the Vile
 	[50089] = { zoneID = 241, artID = { 338,252 }, x = 5980, y = 0680, overlay = { "5020-0880","5080-0740","5200-0720","5220-1060","5240-0920","5320-0800","5320-1200","5360-1080","5500-1180","5620-1260","5640-0820","5660-1100","5700-0700","5800-0960","5880-0620","4960-0740","6000-0640" }, displayID = 24301 }; --Julak-Doom <The Eye of Zor>

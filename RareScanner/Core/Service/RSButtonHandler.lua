@@ -31,9 +31,6 @@ local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker"
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSAudioAlerts = private.ImportLib("RareScannerAudioAlerts")
 
--- RareScanner other addons integration services
-local RSTomtom = private.ImportLib("RareScannerTomtom")
-
 -- Timers
 local BUTTON_TIMER
 local PREFOUND_TIMER
@@ -397,8 +394,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 			-- disable button alert for containers
 			if (not RSConfigDB.IsButtonDisplayingForContainers()) then
 				RSRecentlySeenTracker.AddRecentlySeen(entityID, vignetteInfo.atlasName, false)
-				RSTomtom.AddTomtomAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y, vignetteInfo.name)
-				RSWaypoints.AddAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y)
+				RSWaypoints.AddAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y, vignetteInfo.name)
 	
 				if (RSNotificationTracker.IsAlreadyNotificated(vignetteInfo.id, false, entityID)) then
 					RSLogger:PrintDebugMessage(string.format("El contenedor [%s] se ignora porque se ha avisado de esta hace menos de 2 minutos", entityID))
@@ -513,8 +509,7 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 
 	-- If navigation disabled, control Tomtom waypoint externally
 	if (not RSConfigDB.IsButtonDisplaying() or not RSConfigDB.IsDisplayingNavigationArrows()) then
-		RSTomtom.AddTomtomAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y, vignetteInfo.name)
-		RSWaypoints.AddAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y)
+		RSWaypoints.AddAutomaticWaypoint(mapID, vignettePosition.x, vignettePosition.y, vignetteInfo.name)
 	end
 
 	-- Add recently seen
@@ -611,7 +606,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 	end
 	-- Apply filters
 	local mapID = RSGeneralDB.GetBestMapForUnit(entityID, vignetteInfo.atlasName)
-	local isInstance, _ = IsInInstance()
+	local isInInstance, _ = IsInInstance()
 	
 	-- Check it it is an entity that use a vignette but it isn't a rare, event or treasure
 	if (RSUtils.Contains(RSConstants.IGNORED_VIGNETTES, entityID)) then
@@ -634,7 +629,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		RSLogger:PrintDebugMessageEntityID(entityID, string.format("La entidad [%s] se ignora por estar reproduciendose un video", entityID))
 		return
 	-- disable ALL alerts in instances
-	elseif (isInstance == true and not isNavigating and not RSConfigDB.IsScanningInInstances()) then
+	elseif (isInInstance == true and not isNavigating and not RSConfigDB.IsScanningInInstances()) then
 		RSLogger:PrintDebugMessageEntityID(entityID, string.format("La entidad [%s] se ignora por estar en una instancia", entityID))
 		return
 	-- disable alerts while flying

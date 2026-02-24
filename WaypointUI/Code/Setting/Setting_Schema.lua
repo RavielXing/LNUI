@@ -803,6 +803,20 @@ do -- Schema
                             indent            = 1
                         }
                     }
+                },
+                {
+                    widgetName = L["Config - ExtraFeature - SilverDragonSupport"],
+                    widgetType = Setting_Enum.WidgetType.Container,
+                    showWhen   = function() return IsAddOnLoaded("SilverDragon") end,
+
+                    children   = {
+                        {
+                            widgetName        = L["Config - ExtraFeature - SilverDragonSupport - Enable"],
+                            widgetDescription = Setting_Define.Descriptor{ description = L["Config - ExtraFeature - SilverDragonSupport - Enable - Description"] },
+                            widgetType        = Setting_Enum.WidgetType.CheckButton,
+                            key               = "SilverDragonSupportEnabled"
+                        },
+                    }
                 }
             }
         },

@@ -59,6 +59,17 @@ local function createConfigEnv()
 		UnitGetTotalAbsorbs = function(unit)
 			return getValue("UnitGetTotalAbsorbs", unit, math.random(2500, 5000))
 		end,
+		UnitGetDetailedHealPrediction = function(unit, healerUnit, calculator)
+			local unitKey = string.gsub(unit, "(%d+)", "")
+			calculator:SetPredictedValues({
+				health = getValue("UnitHealth", unitKey, math.random(20000, 50000)),
+				healthMax = 50000,
+				totalIncomingHeals = getValue("UnitGetIncomingHeals", unitKey, math.random(10000, 15000)),
+				totalIncomingHealsFromHealer = 0,
+				totalDamageAbsorbs = getValue("UnitGetTotalAbsorbs", unitKey, math.random(2500, 5000)),
+				totalHealAbsorbs = getValue("UnitGetTotalHealAbsorbs", unitKey, math.random(5000, 10000)),
+			})
+		end,
 		UnitPowerMax = function(unit, powerType)
 			if( powerType == Enum.PowerType.Rage or powerType == Enum.PowerType.Energy or powerType == Enum.PowerType.RunicPower
 			 or powerType == Enum.PowerType.LunarPower or powerType == Enum.PowerType.Maelstrom or powerType == Enum.PowerType.Insanity
@@ -81,6 +92,11 @@ local function createConfigEnv()
 		UnitInOtherParty = function(unit) return getValue("UnitInOtherParty", unit, math.random(0, 1) == 1) end,
 		UnitPhaseReason = function(unit) return nil end,
 		UnitExists = function(unit) return true end,
+		UnitGUID = function(unit) return "Player-0-00000000" end,
+		UnitPowerPercent = function(unit, powerType, unmodified, curve) return getValue("UnitPowerPercent", unit, math.random(20, 100)) end,
+		UnitHealthPercent = function(unit, usePredicted, curve) return getValue("UnitHealthPercent", unit, math.random(20, 100)) end,
+		UnitHealthMissing = function(unit) return getValue("UnitHealthMissing", unit, math.random(5000, 15000)) end,
+		UnitPowerMissing = function(unit) return getValue("UnitPowerMissing", unit, math.random(5000, 15000)) end,
 		UnitIsGroupLeader = function() return true end,
 		UnitIsPVP = function(unit) return true end,
 		UnitIsDND = function(unit) return false end,
@@ -287,6 +303,12 @@ function Movers:Enable()
 
 	-- Setup the headers
 	for _, header in pairs(ShadowUF.Units.headerFrames) do
+		-- Force show headers hidden by state monitors
+		-- so SecureGroupHeaderTemplate creates children with negative startingIndex
+		if( ShadowUF.db.profile.units[header.unitType].enabled and not header:IsShown() ) then
+			header:Show()
+		end
+
 		for key in pairs(attributeBlacklist) do
 			header:SetAttribute(key, nil)
 		end

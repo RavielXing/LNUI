@@ -116,10 +116,12 @@ local function U1CT_SetClassIcon()
             banner.BG2:SetSize(345, 80)
             
             -- 设置职业图标
+            -- 设置职业图标
             banner.LeftFaction:SetTexture(texturePath)
             banner.RightFaction:SetTexture(texturePath)
-            banner.LeftFaction:SetTexCoord(unpack(classCoords))
-            banner.RightFaction:SetTexCoord(unpack(classCoords))
+            local l, r, t, b = unpack(classCoords)
+            banner.LeftFaction:SetTexCoord(l, r, t, b)        -- 左侧正常
+            banner.RightFaction:SetTexCoord(r, l, t, b)       -- 右侧水平翻转
             banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
             banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
             
@@ -264,9 +266,21 @@ end
 -- 离开战斗逻辑
 function U1CT_Leave(encounter)
     if not U1CT.start then return end
-    if U1CT.encounter and not encounter and not U1CT_IsSolo() then return end
-    U1CT.encounter = nil
 
+    -- 如果是首领战激活状态，但离开事件不是 ENCOUNTER_END，且不是单人
+    if U1CT.encounter and not encounter and not U1CT_IsSolo() then
+        -- 检查首领战是否真的还在进行（API 仅在副本内有效，但安全调用）
+        local inProgress = C_EncounterInfo and C_EncounterInfo.IsEncounterInProgress and C_EncounterInfo.IsEncounterInProgress()
+        if inProgress then
+            -- 首领战仍在进行，不停止计时（符合预期）
+            return
+        else
+            -- 首领战未进行，说明 ENCOUNTER_END 可能丢失，强制清除标记并继续停止
+            U1CT.encounter = nil
+        end
+    end
+
+    U1CT.encounter = nil
     U1CT_StartTimer(false)
 
     if U1GetCfgValue(addon, "leave_anim") then

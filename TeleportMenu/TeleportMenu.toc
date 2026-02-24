@@ -1,10 +1,11 @@
-## Interface: 120000, 120001
+## Interface: 120001
 ## Title:|cff19CCF9[LNui][管理]|r Teleport Menu
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 传送菜单
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 傳送菜單
 ## X-Vendor: LNui
 ## IconTexture: Interface\Icons\inv_hearthstonepet
 ## Dependencies: !!!Libs, Blizzard_Collections
+## Category: 管理
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## Notes: Hearthstone and teleport buttons attached to the game menu.

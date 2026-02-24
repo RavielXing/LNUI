@@ -92,6 +92,14 @@
     }
 });
 
+U1RegisterAddon("HandyNotes_LunarFestival", {
+    title = "14-春节",
+    defaultEnable = 0,
+    load = "LATER",
+    desc = "春节活动，先祖硬币.",
+    modifier = "Vincero@NGA汉化",
+})
+
 U1RegisterAddon("HandyNotes_TheWarWithin", {
     title = "11-地心之战",
     defaultEnable = 1,
@@ -198,9 +206,3 @@ U1RegisterAddon("HandyNotes_WorldMapButton", {
     modifier = "Vincero@NGA汉化",
 })
 
-U1RegisterAddon("HandyNotes_MapNotes", {
-    title = "13-地图全笔记",
-    defaultEnable = 1,
-    load = "LATER",
-    desc = "地图全笔记",
-})

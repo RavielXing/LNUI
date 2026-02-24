@@ -67,6 +67,7 @@ end
 
 function Auras:OnDisable(frame)
 	frame:UnregisterAll(self)
+	self:ClearBossDebuffs(frame)
 end
 
 -- Aura positioning code
@@ -366,7 +367,7 @@ function Auras:OnLayoutApplied(frame, config)
 	-- Hide all existing aura buttons first
 	if( frame.auras ) then
 		for auraType, _ in pairs({buffs = true, debuffs = true}) do
-			for i = 1, 4 do
+			for i = 1, 6 do
 				local groupKey = auraType .. i
 				if( frame.auras[groupKey] and frame.auras[groupKey].buttons ) then
 					for _, button in pairs(frame.auras[groupKey].buttons) do
@@ -383,7 +384,7 @@ function Auras:OnLayoutApplied(frame, config)
 	for _, auraType in pairs({"buffs", "debuffs"}) do
 		local typeConfig = config.auras[auraType]
 		if( typeConfig ) then
-			for i = 1, 4 do
+			for i = 1, 6 do
 				local frameConfig = typeConfig[i]
 				if( frameConfig and frameConfig.enabled ) then
 					local groupKey = auraType .. i
@@ -401,7 +402,7 @@ function Auras:OnLayoutApplied(frame, config)
 	-- Setup anchor-to-anchor logic
 	frame.auras.anchorPairs = {}
 	
-	for i = 1, 4 do
+	for i = 1, 6 do
 		local buffsConfig = config.auras.buffs and config.auras.buffs[i]
 		local debuffsConfig = config.auras.debuffs and config.auras.debuffs[i]
 		local buffsGroup = frame.auras["buffs" .. i]
@@ -431,6 +432,285 @@ function Auras:OnLayoutApplied(frame, config)
 	end
 
 	self:UpdateFilter(frame)
+	
+	-- Setup Boss Debuffs if enabled
+	if config.auras.bossDebuffs and config.auras.bossDebuffs.enabled then
+		self:SetupBossDebuffs(frame, config.auras.bossDebuffs)
+	else
+		self:ClearBossDebuffs(frame)
+	end
+end
+
+-- Private Auras (Boss Debuffs) support
+-- Current implementation only works with stable unit tokens (player, party, raid)
+local AddPrivateAuraAnchor = C_UnitAuras and C_UnitAuras.AddPrivateAuraAnchor
+local RemovePrivateAuraAnchor = C_UnitAuras and C_UnitAuras.RemovePrivateAuraAnchor
+local privateAuraUnits = {
+	player = true,
+	party = true,
+	raid = true,
+}
+
+function Auras:ClearBossDebuffs(frame)
+	if not frame.bossDebuffs then return end
+
+	local anchors = frame.bossDebuffs.anchorIDs
+	if anchors and RemovePrivateAuraAnchor then
+		for i = 1, #anchors do
+			if anchors[i] then
+				RemovePrivateAuraAnchor(anchors[i])
+				anchors[i] = nil
+			end
+		end
+	end
+
+	-- Hide config mode placeholders
+	if frame.bossDebuffs.testButtons then
+		for i = 1, #frame.bossDebuffs.testButtons do
+			frame.bossDebuffs.testButtons[i]:Hide()
+		end
+	end
+
+	if frame.bossDebuffs.container then
+		frame.bossDebuffs.container:Hide()
+	end
+	frame.bossDebuffs.unit = nil
+end
+
+function Auras:SetupBossDebuffs(frame, config)
+	if not privateAuraUnits[frame.unitType] then
+		self:ClearBossDebuffs(frame)
+		return
+	end
+
+	-- Create container even without AddPrivateAuraAnchor so config mode placeholders work
+	if not frame.bossDebuffs then
+		frame.bossDebuffs = {}
+		frame.bossDebuffs.anchorIDs = {}
+		frame.bossDebuffs.testButtons = {}
+		frame.bossDebuffs.container = CreateFrame("Frame", nil, frame.highFrame)
+	end
+
+	local container = frame.bossDebuffs.container
+	local perRow = config.perRow or 3
+	local maxRows = config.maxRows or 1
+	local maxAuras = perRow * maxRows
+	local iconSize = config.size or 32
+	local spacing = 2
+
+	-- Calculate total size
+	local totalWidth = (iconSize * perRow) + (spacing * (perRow - 1))
+	local totalHeight = (iconSize * maxRows) + (spacing * (maxRows - 1))
+
+	container:SetSize(totalWidth, totalHeight)
+	container:ClearAllPoints()
+
+	-- Position based on anchorPoint
+	local point = ShadowUF.Layout:GetPoint(config.anchorPoint)
+	local relativePoint = ShadowUF.Layout:GetRelative(config.anchorPoint)
+	container:SetPoint(point, frame, relativePoint, config.x or 0, config.y or 0)
+	container:SetFrameLevel(frame.highFrame:GetFrameLevel() + 2)
+	container:Show()
+
+	-- Store config for update
+	frame.bossDebuffs.config = config
+	frame.bossDebuffs.maxAuras = maxAuras
+	frame.bossDebuffs.perRow = perRow
+	frame.bossDebuffs.iconSize = iconSize
+	frame.bossDebuffs.spacing = spacing
+
+	-- Force update
+	frame.bossDebuffs.unit = nil
+	Auras:UpdateBossDebuffs(frame)
+end
+
+function Auras:UpdateBossDebuffs(frame)
+	if not frame.bossDebuffs or not frame.bossDebuffs.container then return end
+
+	if not privateAuraUnits[frame.unitType] then return end
+
+	-- Config mode: show placeholders (same pattern as scanConfigMode for regular auras)
+	if frame.configMode then
+		self:ShowBossDebuffsPlaceholders(frame)
+		return
+	end
+
+	-- Hide placeholders when leaving config mode
+	if frame.bossDebuffs.testButtons then
+		for i = 1, #frame.bossDebuffs.testButtons do
+			frame.bossDebuffs.testButtons[i]:Hide()
+		end
+	end
+
+	if not AddPrivateAuraAnchor then return end
+
+	local unit = frame.unit
+	if not unit then
+		self:ClearBossDebuffs(frame)
+		return
+	end
+
+	if frame.bossDebuffs.unit == unit then return end
+
+	-- Clear old anchors
+	local anchors = frame.bossDebuffs.anchorIDs
+	if RemovePrivateAuraAnchor then
+		for i = 1, #anchors do
+			if anchors[i] then
+				RemovePrivateAuraAnchor(anchors[i])
+				anchors[i] = nil
+			end
+		end
+	end
+
+	local config = frame.bossDebuffs.config
+	local container = frame.bossDebuffs.container
+	local maxAuras = frame.bossDebuffs.maxAuras
+	local perRow = frame.bossDebuffs.perRow
+	local iconSize = frame.bossDebuffs.iconSize
+	local spacing = frame.bossDebuffs.spacing
+
+	-- Create anchor points for Private Auras
+	for i = 1, maxAuras do
+		local row = math.floor((i - 1) / perRow)
+		local col = (i - 1) % perRow
+		local xOffset = col * (iconSize + spacing)
+		local yOffset = -row * (iconSize + spacing)
+
+		local auraAnchor = {
+			unitToken = unit,
+			auraIndex = i,
+			parent = container,
+			showCountdownFrame = config.showCooldown ~= false,
+			showCountdownNumbers = config.showCooldownNumbers ~= false,
+			iconInfo = {
+				iconWidth = iconSize,
+				iconHeight = iconSize,
+				borderScale = iconSize / 18,
+				iconAnchor = {
+					point = "TOPLEFT",
+					relativeTo = container,
+					relativePoint = "TOPLEFT",
+					offsetX = xOffset,
+					offsetY = yOffset,
+				},
+			},
+		}
+
+		local anchorID = AddPrivateAuraAnchor(auraAnchor)
+		if anchorID then
+			anchors[i] = anchorID
+		end
+	end
+
+	frame.bossDebuffs.unit = unit
+end
+
+-- Config mode placeholders for Private Auras
+-- Same visual structure as scanConfigMode buttons (icon, border, cooldown, stack)
+-- Grid positioning matches the real AddPrivateAuraAnchor layout
+local bossTestTextures = {
+	"Interface\\Icons\\Spell_Shadow_AuraOfDarkness",
+	"Interface\\Icons\\Spell_Shadow_CurseOfTongues",
+	"Interface\\Icons\\Spell_Fire_Incinerate",
+	"Interface\\Icons\\Spell_Shadow_UnholyFrenzy",
+	"Interface\\Icons\\Spell_Nature_Earthquake",
+	"Interface\\Icons\\Spell_Fire_FelFlameRing",
+}
+
+function Auras:ShowBossDebuffsPlaceholders(frame)
+	local bd = frame.bossDebuffs
+	local container = bd.container
+	local maxAuras = bd.maxAuras
+	local perRow = bd.perRow
+	local iconSize = bd.iconSize
+	local spacing = bd.spacing
+	local config = bd.config
+
+	for i = 1, maxAuras do
+		local button = bd.testButtons[i]
+		if not button then
+			-- Same structure as updateButton: icon, border, cooldown, stack
+			button = CreateFrame("Button", nil, container)
+
+			button.cooldown = CreateFrame("Cooldown", (frame:GetName() or "SUFBossAura") .. "BossAura" .. i .. "Cooldown", button, "CooldownFrameTemplate")
+			button.cooldown:SetAllPoints(button)
+			button.cooldown:SetReverse(true)
+			button.cooldown:SetDrawEdge(false)
+			button.cooldown:SetDrawSwipe(true)
+			button.cooldown:SetSwipeColor(0, 0, 0, 0.8)
+			button.cooldown:Hide()
+
+			button.stack = button:CreateFontString(nil, "OVERLAY")
+			button.stack:SetFont("Interface\\AddOns\\ShadowedUnitFrames\\media\\fonts\\Myriad Condensed Web.ttf", 10, "OUTLINE")
+			button.stack:SetShadowColor(0, 0, 0, 1.0)
+			button.stack:SetShadowOffset(0.50, -0.50)
+			button.stack:SetHeight(1)
+			button.stack:SetWidth(1)
+			button.stack:SetAllPoints(button)
+			button.stack:SetJustifyV("BOTTOM")
+			button.stack:SetJustifyH("RIGHT")
+
+			button.border = button:CreateTexture(nil, "OVERLAY")
+			button.border:SetPoint("CENTER", button)
+
+			button.icon = button:CreateTexture(nil, "BACKGROUND")
+			button.icon:SetAllPoints(button)
+			button.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+
+			bd.testButtons[i] = button
+		end
+
+		-- Sizing (same as updateButton)
+		button:SetSize(iconSize, iconSize)
+		button.border:SetSize(iconSize + 1, iconSize + 1)
+		button.stack:SetFont("Interface\\AddOns\\ShadowedUnitFrames\\media\\fonts\\Myriad Condensed Web.ttf", math.floor((iconSize * 0.60) + 0.5), "OUTLINE")
+		button.cooldown:SetHideCountdownNumbers(ShadowUF.db.profile.blizzardcc)
+
+		-- Grid position (matches AddPrivateAuraAnchor layout)
+		local row = math.floor((i - 1) / perRow)
+		local col = (i - 1) % perRow
+		button:ClearAllPoints()
+		button:SetPoint("TOPLEFT", container, "TOPLEFT", col * (iconSize + spacing), -row * (iconSize + spacing))
+
+		-- Test texture
+		local texIndex = ((i - 1) % #bossTestTextures) + 1
+		button.icon:SetTexture(bossTestTextures[texIndex])
+
+		-- Border (same logic as updateButton)
+		if ShadowUF.db.profile.auras.borderType == "" then
+			button.border:Hide()
+		elseif ShadowUF.db.profile.auras.borderType == "blizzard" then
+			button.border:SetTexture("Interface\\Buttons\\UI-Debuff-Overlays")
+			button.border:SetTexCoord(0.296875, 0.5703125, 0, 0.515625)
+			button.border:Show()
+		else
+			button.border:SetTexture("Interface\\AddOns\\ShadowedUnitFrames\\media\\textures\\border-" .. ShadowUF.db.profile.auras.borderType)
+			button.border:SetTexCoord(0, 1, 0, 1)
+			button.border:Show()
+		end
+		button.border:SetVertexColor(0.80, 0.20, 0.80)
+
+		-- Test cooldown
+		if config.showCooldown ~= false then
+			button.cooldown:SetCooldown(GetTime() - (i * 15), 300)
+			button.cooldown:Show()
+		else
+			button.cooldown:Hide()
+		end
+
+		-- Test stack (some with stacks like scanConfigMode)
+		local testStacks = (i % 3 == 0) and math.random(2, 5) or 0
+		button.stack:SetText(testStacks > 0 and testStacks or "")
+
+		Auras:UpdateCooldownText(button)
+		button:Show()
+	end
+
+	-- Hide extra buttons from previous config
+	for i = maxAuras + 1, #bd.testButtons do
+		bd.testButtons[i]:Hide()
+	end
 end
 
 -- Temporary enchant support
@@ -530,38 +810,17 @@ tempEnchantScan = function(self, elapsed)
 	end
 end
 
--- Nice and simple, don't need to do a full update because either this is called in an OnEnable or
--- the zone monitor will handle it all cleanly. The fun part of this code is aura filtering itself takes 10 seconds
--- but making the configuration clean takes two weeks and another 2-3 days of implementing
--- This isn't actually filled with data, it's just to stop any errors from triggering if no filter is added
-local filterDefault = {}
+-- 12.0: Aura filtering now done via API filters (PLAYER, RAID, etc.) instead of addon-side lists
+-- This function is kept as a stub for compatibility with existing calls
 function Auras:UpdateFilter(frame)
-	local zone = select(2, IsInInstance()) or "none"
-	if( zone == "scenario" ) then zone = "party" end
-	if( zone == "interior" ) then zone = "neighborhood" end
-
-	local id = zone .. frame.unitType
-
-
-	frame.auras.whitelist = filterDefault
-	frame.auras.blacklist = filterDefault
-	frame.auras.overridelist = filterDefault
-	
-	-- Original logic disabled:
-	-- local white = ShadowUF.db.profile.filters.zonewhite[zone .. frame.unitType]
-	-- local black = ShadowUF.db.profile.filters.zoneblack[zone .. frame.unitType]
-	-- local override = ShadowUF.db.profile.filters.zoneoverride[zone .. frame.unitType]
-	-- frame.auras.whitelist = white and ShadowUF.db.profile.filters.whitelists[white] or filterDefault
-	-- frame.auras.blacklist = black and ShadowUF.db.profile.filters.blacklists[black] or filterDefault
-	-- frame.auras.overridelist = override and ShadowUF.db.profile.filters.overridelists[override] or filterDefault
+	-- No-op: filtering handled by C_UnitAuras API
 end
 
 
 
 -- 12.0: categorizeAura function removed - filtering is now done via API filters directly
 
-local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, isPlayerAura, auraInstanceID)
-	-- 12.0: Filtering is now done via API filters (PLAYER, RAID, etc.)
+local function renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, nameplateShowPersonal, spellID, canApplyAura, isPlayerAura, auraInstanceID)
 
 	-- Create any buttons we need
 	frame.totalAuras = frame.totalAuras + 1
@@ -576,7 +835,7 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 
 	-- Show debuff border, or a special colored border if it's stealable
 	local button = frame.buttons[frame.totalAuras]
-	if( isRemovable and not isFriendly and not ShadowUF.db.profile.auras.disableColor ) then
+	if( isRemovable and not ShadowUF.db.profile.auras.disableColor ) then
 		button.border:SetVertexColor(ShadowUF.db.profile.auraColors.removable.r, ShadowUF.db.profile.auraColors.removable.g, ShadowUF.db.profile.auraColors.removable.b)
 	elseif( not ShadowUF.db.profile.auras.disableColor ) then
 		-- 12.0: GetAuraDispelTypeColor to color auras.
@@ -602,8 +861,8 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	end
 
 	-- Show the cooldown ring
-	-- 12.0: Simplified - always show timers if enabled (ALL) or for player auras (SELF)
-	if( not ShadowUF.db.profile.auras.disableCooldown and durationObject and ( config.timers.ALL or ( isPlayerAura and config.timers.SELF ) ) ) then
+	-- 12.0: Simplified - always show timers if enabled (ALL) or for player auras (PLAYER)
+	if( not ShadowUF.db.profile.auras.disableCooldown and durationObject and ( config.timers.ALL or ( isPlayerAura and config.timers.PLAYER ) ) ) then
 		local durationInfo = C_UnitAuras.GetAuraDuration(frame.parent.unit, auraInstanceID)
 		if( durationInfo ) then
 			button.cooldown:SetCooldownFromDurationObject(durationInfo)
@@ -620,6 +879,13 @@ local function renderAura(parent, frame, type, config, displayConfig, index, fil
 	button:SetWidth(config.size)
 	button.border:SetHeight(config.size + 1)
 	button.border:SetWidth(config.size + 1)
+
+	-- Scale player auras if enlarge.PLAYER is enabled
+	if isPlayerAura and config.enlarge and config.enlarge.PLAYER then
+		button:SetScale(config.selfScale or 1.30)
+	else
+		button:SetScale(1)
+	end
 
 	-- Stack + icon + show!
 	button.auraID = index
@@ -686,7 +952,7 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 		end
 		
 		-- Show cooldown for test
-		if( not ShadowUF.db.profile.auras.disableCooldown and ( config.timers.ALL or ( isPlayerAura and config.timers.SELF ) ) ) then
+		if( not ShadowUF.db.profile.auras.disableCooldown and ( config.timers.ALL or ( isPlayerAura and config.timers.PLAYER ) ) ) then
 			local duration = 300
 			local startTime = GetTime() - (i * 20)
 			button.cooldown:SetCooldown(startTime, duration)
@@ -723,6 +989,32 @@ local function scanConfigMode(parent, frame, type, config, displayConfig, filter
 end
 
 -- Scan for auras
+-- Helper: process a single auraData and call renderAura
+local function processAura(parent, frame, type, config, displayConfig, filter, unit, isFriendly, curable, index, auraData)
+	local name = auraData.name or "Unknown"
+	local texture = auraData.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
+	local count = auraData.applications
+	local durationObject = auraData
+	local baseFilter = (type == "debuffs") and "HARMFUL" or "HELPFUL"
+
+	local isPlayerAura = (config.filter == "PLAYER") or
+		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|PLAYER")
+
+	local isRaid = (config.filter == "RAID") or
+		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|RAID")
+
+	-- Removable = dispellable debuffs on friendlies OR stealable/purgeable buffs on enemies
+	local canRemove = (type == "debuffs" and isFriendly) or (type == "buffs" and not isFriendly)
+	local isRemovable = canRemove and not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|RAID_PLAYER_DISPELLABLE")
+
+	local canApplyAura = (type == "buffs") and isRaid
+	local caster = isPlayerAura and "player" or nil
+	local spellID = auraData.spellId or 0
+	local auraType = auraData.dispelName
+
+	renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, auraData.nameplateShowPersonal, spellID, canApplyAura, isPlayerAura, auraData.auraInstanceID)
+end
+
 local function scan(parent, frame, type, config, displayConfig, filter)
 	if( frame.totalAuras >= frame.maxAuras or not config.enabled ) then return end
 
@@ -731,53 +1023,31 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 		return scanConfigMode(parent, frame, type, config, displayConfig, filter)
 	end
 
-	-- UnitIsFriend returns true during a duel, which breaks stealable/curable detection
 	if not frame.parent.unit then return end
-	local isFriendly = not UnitIsEnemy(frame.parent.unit, "player")
+	local unit = frame.parent.unit
+
+	-- UnitIsFriend returns true during a duel, which breaks stealable/curable detection
+	local isFriendly = not UnitIsEnemy(unit, "player")
 	local curable = (isFriendly and type == "debuffs")
-	
-	-- 12.0 iteration using GetAuraSlots
-	local slots = {C_UnitAuras.GetAuraSlots(frame.parent.unit, filter)}
-	
-	-- Index 1 is continuation token (if any), slots start at 2
+
+	-- 12.0: All aura APIs use UnitTokenRestrictedForAddOns which blocks compound unit tokens
+	-- (focustarget, boss1target, etc.) except "targettarget" which is explicitly exempted.
+	-- pcall to silently skip unsupported units instead of throwing errors.
+	local ok, slots = pcall(function() return {C_UnitAuras.GetAuraSlots(unit, filter)} end)
+	if( not ok ) then
+		for i = frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
+		return
+	end
+
+	-- Index 1 is continuation token, slots start at 2
 	for i = 2, #slots do
 		local index = slots[i]
-		
-		-- Use GetAuraDataBySlot
-		local auraData = C_UnitAuras.GetAuraDataBySlot(frame.parent.unit, index)
+		local auraData = C_UnitAuras.GetAuraDataBySlot(unit, index)
 		if( auraData ) then
-			local name = auraData.name or "Unknown"
-			local texture = auraData.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
-			local count = auraData.applications
-			local durationObject = auraData
-			local isPlayerAura = not C_UnitAuras.IsAuraFilteredOutByInstanceID(frame.parent.unit, auraData.auraInstanceID, filter .. "|PLAYER")
-			
-			-- Check Boss
-			local isBossDebuff = not C_UnitAuras.IsAuraFilteredOutByInstanceID(frame.parent.unit, auraData.auraInstanceID, "HARMFUL|BOSS")
-			
-			-- Check Raid/Curable/Castable
-			local isRaid = not C_UnitAuras.IsAuraFilteredOutByInstanceID(frame.parent.unit, auraData.auraInstanceID, filter .. "|RAID")
-			
-			-- Check Stealable
-			local isStealable = false
-			if( type == "buffs" ) then
-				isStealable = not C_UnitAuras.IsAuraFilteredOutByInstanceID(frame.parent.unit, auraData.auraInstanceID, "HELPFUL|STEALABLE")
-			end
-			
-			local canApplyAura = (type == "buffs") and isRaid
-			local isRemovable = (type == "debuffs" and isRaid) or (type == "buffs" and isStealable)
-			
-			local caster = isPlayerAura and "player" or nil
-			local spellID = auraData.spellId or 0
-			local auraType = auraData.dispelName
-			
-			local relativeIndex = i - 1
-			renderAura(parent, frame, type, config, displayConfig, relativeIndex, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, auraData.nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, isPlayerAura, auraData.auraInstanceID)
+			processAura(parent, frame, type, config, displayConfig, filter, unit, isFriendly, curable, i - 1, auraData)
 		end
-		
-		-- Too many auras shown, break out
 		if( frame.totalAuras >= frame.maxAuras ) then break end
-	end -- end for loop
+	end
 
 	for i=frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
 end
@@ -824,26 +1094,23 @@ function Auras:Update(frame)
 	for _, auraType in pairs({"buffs", "debuffs"}) do
 		local typeConfig = config[auraType]
 		if( typeConfig ) then
-			for i = 1, 4 do
+			for i = 1, 6 do
 				local frameConfig = typeConfig[i]
 				local groupKey = auraType .. i
 				local group = frame.auras[groupKey]
-				
+
 				if( group and frameConfig and frameConfig.enabled ) then
 					group.totalAuras = (groupKey == "buffs1") and group.temporaryEnchants or 0
-					
+
 					-- Build the filter string based on configuration
 					local baseFilter = auraType == "buffs" and "HELPFUL" or "HARMFUL"
 					local filterValue = frameConfig.filter or "ALL"
 					local effectiveFilter = baseFilter
-					
-					if filterValue == "PLAYER" then
-						effectiveFilter = baseFilter .. "|PLAYER"
-					elseif filterValue == "RAID" then
-						effectiveFilter = baseFilter .. "|RAID"
-					-- "ALL" = just base filter (no additional filtering)
+
+					if filterValue ~= "ALL" then
+						effectiveFilter = baseFilter .. "|" .. filterValue
 					end
-					
+
 					local ok, err = pcall(scan, frame.auras, group, auraType, frameConfig, frameConfig, effectiveFilter)
 					if not ok and not group.hasErrored then
 						ShadowUF:Print("Error scanning " .. groupKey .. " (logged once): " .. tostring(err))
@@ -857,11 +1124,14 @@ function Auras:Update(frame)
 	-- Apply anchor-to-anchor positioning for each configured pair
 	-- This dynamically anchors the child group to the last visible aura of the parent group
 	if( frame.auras.anchorPairs ) then
-		for i = 1, 4 do
+		for i = 1, 6 do
 			local pair = frame.auras.anchorPairs[i]
 			if( pair and pair.parent and pair.child ) then
 				anchorGroupToGroup(frame, pair.parentConfig, pair.parent, pair.childConfig, pair.child)
 			end
 		end
 	end
+	
+	-- Update Boss Debuffs
+	self:UpdateBossDebuffs(frame)
 end

@@ -29,7 +29,6 @@ local RSEventPOI = private.ImportLib("RareScannerEventPOI")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
-local RSTomtom = private.ImportLib("RareScannerTomtom")
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 
 -- Types
@@ -151,23 +150,19 @@ function RSHyperlinks.HookHyperLinks()
 			elseif (button == "RightButton") then
 				-- Add waypoint
 				if (not IsShiftKeyDown()) then
-					if (RSConfigDB.IsAddingchatTomtomWaypoints()) then
-						RSTomtom.AddWorldMapTomtomWaypoint(mapIDs, x, y, name)
-					end
-					if (RSConfigDB.IsAddingchatIngameWaypoints()) then
-						RSWaypoints.AddWorldMapWaypoint(mapIDs, x, y)
-					end
+					RSWaypoints.AddChatMapWaypoint(mapIDs, x, y, name)
 				-- Add waypoint and share in chat
 				elseif (IsShiftKeyDown()) then
-					RSWaypoints.AddWorldMapWaypoint(mapIDs, x, y)
+					RSWaypoints.AddIngameWaypoint(mapIDs, x, y)
 					
 					local generalID = GetGeneralChatID()
-					if (not generalID) then
+					local waypointHyperlink = C_Map.GetUserWaypointHyperlink()
+					if (not generalID or not waypointHyperlink) then
 						return
 					end
 					
 					-- Notification without health
-					C_ChatInfo.SendChatMessage(string.format(AL["CHAT_NOTIFICATION_RARE"], name, C_Map.GetUserWaypointHyperlink()), "CHANNEL", nil, generalID)
+					C_ChatInfo.SendChatMessage(string.format(AL["CHAT_NOTIFICATION_RARE"], name, waypointHyperlink), "CHANNEL", nil, generalID)
 				end
 			end
 		end

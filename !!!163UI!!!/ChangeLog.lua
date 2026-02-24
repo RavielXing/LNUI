@@ -8,7 +8,84 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cFFFFFF00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年2月11日更新内容][428版]：|r
+|cff19CCF9[2026年2月24日更新内容][445版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20260223
+2.技能冷却计时(MinimalistCooldownEdge)升级到3.0.5
+3.简易聊天条(ChannelBar)升级到20260223
+4.姓名板助手(Platynator)升级到327
+5.便捷小工具插件(Plumber)升级到1.8.8
+6.全职业天赋汇总(MurlokExport)升级到20260223.015806
+7.SUF头像增强(ShadowedUnitFrames)升级到4.4.24
+8.幻化装备提示(CaerdonWardrobe)升级到4.10.4
+9.全地图NPC标记(RoyMapGuide)新增，感谢 |cffFF2AA5二十发寒冰箭 @ NGA|r
+10.地图全笔记(HandyNotes_MapNotes)下架
+(Interface\AddOns文件夹下，请手动删除HandyNotes_MapNotes文件夹)
+
+|cff19CCF9[2026年2月22日更新内容][444版]：|r
+1.背包增强插件(Baganator)升级到787
+2.幻化装备提示(CaerdonWardrobe)升级到4.10.3
+3.地图全笔记(HandyNotes_MapNotes)升级到3.3.0
+4.技能冷却计时(MinimalistCooldownEdge)升级到2.9.2
+5.姓名板助手(Platynator)升级到326
+6.SUF头像增强(ShadowedUnitFrames)升级到4.4.23
+7.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.12
+8.任务导航线(WaypointUI)升级到1.3.6
+9.全职业天赋汇总(MurlokExport)升级到20260222.015705
+10.鼠标提示增强(TipTac)升级到26.02.18
+11.背包物品同步(Syndicator)升级到263
+12.春节硬币(HandyNotes_LunarFestival)升级到4.33
+13.稀有精英探测(RareScanner)升级到12.0.1.2
+14.老农小功能集(LNui)升级到20260222
+15.简易聊天条(ChannelBar)升级到20260221
+16.装备装等观察(ItemInfoOverlay)升级到2.3.30-1-4
+17.库文件(!!!Libs)升级到20260221
+18.商人界面扩展(Krowi_ExtendedVendorUI)升级到21.3
+19.世界任务增强(WorldQuestTracker)升级到12.0.0.548
+20.坐骑收藏增强(MountJournalEnhanced)升级到2.53.2
+21.家宅装饰清单(HomeBound)升级到1.31_CN
+22.战斗计时(163UI_CombatTimer)升级到20260221
+23.密语管理(WhisperPop)升级到4.72
+24.优化和修复一些已知的Bug
+
+|cff19CCF9[2026年2月17日更新内容][437到443版]：|r
+1.简易聊天条(ChannelBar)优化，Ctrl + 左键移动，战网角色通用（感谢 plutodom @ NGA ）
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.10
+3.技能冷却计时(MinimalistCooldownEdge)升级到2.8.2
+4.便捷小工具插件(Plumber)升级到1.8.7-a
+5.姓名板助手(Platynator)升级到319
+6.家宅装饰清单(HomeBound)升级到1.30_CN
+7.鼠标提示增强(TipTac)升级到26.02.12fix-cn（感谢 MO-SS @ NGA ）
+8.全职业天赋汇总(MurlokExport)升级到20260216.015731
+9.幻化装备提示(CaerdonWardrobe)升级到4.9.1
+10.距离提示(RangeDisplay)升级到6.3.2
+11.老农小功能集(LNui)升级到20260215
+12.优化和修复一些已知的Bug
+13.任务导航线(WaypointUI)升级到1.3.3
+14.春节硬币(HandyNotes_LunarFestival)，“地图标记-12-春节”，打勾开启
+
+|cff19CCF9[2026年2月14日更新内容][433、4、5、6版]：|r
+1.艾泽拉斯的勇士们，祝各位新春快乐，万事如意！
+|cffD56AFF2.更新后，Interface\AddOns里如有Kib_QuestMobs、TinyTooltip-Remake、
+tullaCTC、tullaCTC_Config、163UI_Info文件夹，请删除。|r
+
+|cff19CCF9[2026年2月13日更新内容][430、1、2版]：|r
+1.新增buff栏N/A，感谢 shray929 @ NGA
+2.拍卖小助手(Auctionator)升级到316
+3.背包增强插件(Baganator)升级到786
+4.幻化装备提示(CaerdonWardrobe)升级到4.9.0
+5.全职业天赋汇总(MurlokExport)升级到20260213.020213
+6.姓名板助手(Platynator)升级到314
+7.背包物品同步(Syndicator)升级到261
+8.游戏界面移动(BlizzMove)升级到3.7.25
+9.大米战利品查询(KeystoneLoot)升级到1.10.13
+10.装备装等观察(ItemInfoOverlay)升级到2.3.30-1
+11.任务导航线(WaypointUI)升级到1.3.2
+12.老农小功能集(LNui)升级到20260213
+13.地图全笔记(HandyNotes_MapNotes)升级到3.2.9
+14.鼠标提示增强(TipTac)回归
+15.SUF头像增强(ShadowedUnitFrames)升级到4.4.19
+
+|cff19CCF9[2026年2月11日更新内容][427、8、9版]：|r
 |cffD56AFF1.饰品管理(TrinketMenu)、技能冷却计时(MinimalistCooldownEdge)、
 伤害统计(Details)、头像血条颜色(HealthBarColor)下架
 （更新后，请在Interface\AddOns里删除TrinketMenu、
@@ -17,7 +94,7 @@ MinimalistCooldownEdge、Details名开头的、HealthBarColor文件夹）|r
 3.姓名板助手(Platynator)升级到310
 4.距离提示(RangeDisplay)升级到6.3.0
 5.稀有精英探测(RareScanner)升级到12.0.0.11
-6.技能冷却计时((tullaCTC)新增
+6.技能冷却计时(tullaCTC)新增
 7.全职业天赋汇总(MurlokExport)升级到20260210.021005
 8.库文件(!!!Libs)升级到20260210
 9.背包增强插件(Baganator)升级到785
