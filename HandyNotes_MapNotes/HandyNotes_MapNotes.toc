@@ -1,4 +1,2 @@
 ## Interface: 120001
-## Title:请删除-HandyNotes_MapNotes
-## Title-zhCN:请删除-地图标记-全笔记
-## Title-zhTW:请删除-地圖標記-全筆記
+## Title:请删除-HandyNotes_MapNotes（地图全笔记）

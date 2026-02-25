@@ -20,27 +20,27 @@ f:RegisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED")
 
 -- 创建主框架
 local announceFrame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-announceFrame:SetSize(600, 80)
+announceFrame:SetSize(300, 80)
 announceFrame:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
 announceFrame:Hide()
 announceFrame:SetMovable(true)
 announceFrame:EnableMouse(false)
 
--- 添加地心之战风格背景
+-- 添加至暗之夜风格背景
 local bg = announceFrame:CreateTexture(nil, "BACKGROUND")
-bg:SetAtlas("thewarwithin-scenario-titlebg")
+bg:SetAtlas("midnight-scenario-titlebg")
 bg:SetPoint("TOPLEFT", -15, 15)
 bg:SetPoint("BOTTOMRIGHT", 15, -15)
 
 -- 添加金色边框
 local border = announceFrame:CreateTexture(nil, "BORDER")
-border:SetAtlas("thewarwithin-scenario-titlebarborder")
+border:SetAtlas("midnight-scenario-titlebarborder")
 border:SetPoint("TOPLEFT", -20, 20)
 border:SetPoint("BOTTOMRIGHT", 20, -20)
 
 -- 添加熔岩效果层
 local lava = announceFrame:CreateTexture(nil, "ARTWORK")
-lava:SetAtlas("thewarwithin-scenario-titlebar-lava")
+lava:SetAtlas("midnight-scenario-titlebar-lava")
 lava:SetPoint("BOTTOMLEFT", -10, -15)
 lava:SetPoint("BOTTOMRIGHT", 10, -15)
 lava:SetHeight(15)
@@ -48,14 +48,14 @@ lava:SetBlendMode("ADD")
 
 -- 添加符文装饰
 local rune = announceFrame:CreateTexture(nil, "OVERLAY")
-rune:SetAtlas("thewarwithin-scenario-titlebar-rune")
+rune:SetAtlas("midnight-scenario-titlebar-rune")
 rune:SetPoint("TOPLEFT", 10, -10)
 rune:SetSize(32, 32)
 rune:SetBlendMode("ADD")
 
 -- 文字设置
 announceFrame.text = announceFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-announceFrame.text:SetFont(ChatFontNormal:GetFont(), 36, "OUTLINE")
+announceFrame.text:SetFont(ChatFontNormal:GetFont(), 26, "OUTLINE")
 announceFrame.text:SetPoint("CENTER")
 announceFrame.text:SetTextColor(1, 0.8, 0.4, 1)  -- 金色文字
 announceFrame.text:SetShadowColor(0, 0, 0, 1)
@@ -111,7 +111,7 @@ SlashCmdList["LFGIA"] = function(msg)
             movingMode = true
             announceFrame:Show()
             announceFrame:EnableMouse(true)
-            announceFrame.text:SetText("拖动我到你想要的位置\n拖完松开鼠标自动保存\n再次输入 /lfgia move 退出拖动")
+            announceFrame.text:SetText("拖动我到你想要的位置")
             announceFrame:SetMovable(true)
             announceFrame:RegisterForDrag("LeftButton")
             announceFrame:SetScript("OnDragStart", StartMoving)

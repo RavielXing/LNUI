@@ -5,7 +5,7 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\Masque\Textures\Icon
 ## DefaultState: Disabled
-## Dependencies: !!!Libs, Masque
+## Dependencies: Masque
 ## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面

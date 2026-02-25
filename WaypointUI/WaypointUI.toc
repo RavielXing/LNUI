@@ -8,12 +8,13 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 1.3.6
+## Version: 1.3.7
 ## Notes: An in-world waypoint and pinpoint to show relevant information directly in world-space.
 ## Author: AdaptiveX
 ## SavedVariables: WaypointDB_Global, WaypointDB_Global_Persistent
 ## SavedVariablesPerCharacter: WaypointDB_Local, WaypointDB_Local_Persistent
 ## AddonCompartmentFunc: WaypointUIAPI_OpenSettingUI
+
 
 wpm_modules\packages.xml
 

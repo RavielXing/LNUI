@@ -206,3 +206,9 @@ U1RegisterAddon("HandyNotes_WorldMapButton", {
     modifier = "Vincero@NGA汉化",
 })
 
+U1RegisterAddon("HandyNotes_DungeonLocations", {
+    title = "13-副本入口",
+    defaultEnable = 1,
+    load = "LATER",
+    desc = "副本入口",
+})

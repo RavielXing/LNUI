@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 445
+    local version = 446
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,18 +89,21 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年2月24日更新内容][445版]：|r
+        content:SetText([[|cff19CCF9[2026年2月25日更新内容][446版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20260223
 2.技能冷却计时(MinimalistCooldownEdge)升级到3.0.5
-3.简易聊天条(ChannelBar)升级到20260223
+3.简易聊天条(ChannelBar)升级到20260224
 4.姓名板助手(Platynator)升级到327
 5.便捷小工具插件(Plumber)升级到1.8.8
-6.全职业天赋汇总(MurlokExport)升级到20260223.015806
+6.全职业天赋汇总(MurlokExport)升级到20260224.015457
 7.SUF头像增强(ShadowedUnitFrames)升级到4.4.24
-8.幻化装备提示(CaerdonWardrobe)升级到4.10.4
-9.全地图NPC标记(RoyMapGuide)新增，感谢 |cffFF2AA5二十发寒冰箭 @ NGA|r
-10.地图全笔记(HandyNotes_MapNotes)下架
-(Interface\AddOns文件夹下，请手动删除HandyNotes_MapNotes文件夹)
+8.任务导航线(WaypointUI)升级到1.3.7
+9.老农小功能集(LNui)升级到20260224
+10.集合石(MeetingStone)解决卡顿问题，感谢 |cffFF2AA5微微 @veranusxia|r
+11.幻化装备提示(CanIMogIt)新增
+12.全地图NPC标记(RoyMapGuide)新增，感谢 |cffFF2AA5二十发寒冰箭 @ NGA|r
+|cffFFD10013.地图全笔记(HandyNotes_MapNotes)、幻化装备提示(CaerdonWardrobe)下架
+(Interface\AddOns文件夹下，请手动删除HandyNotes_MapNotes、CaerdonWardrobe文件夹)|r
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

@@ -43,7 +43,7 @@ local settings = {
   ICON_TEXT_QUALITY_COLORS = {key = "icon_text_quality_colors", default = false, refresh = {Refresh.ItemWidgets}},
   ICON_MARK_UNUSABLE  = {key = "icon_mark_unusable", default = false, refresh = {Refresh.ItemWidgets}},
   ICON_TEXT_FONT_SIZE = {key = "icon_text_font_size", default = 14, refresh = {Refresh.ItemTextures}},
-  ICON_TOP_LEFT_CORNER_ARRAY = {key = "icon_top_left_corner_array", default = {"pawn", "caerdon_wardrobe_status"}, refresh = {Refresh.ItemTextures, Refresh.ItemWidgets}},--LNUI
+  ICON_TOP_LEFT_CORNER_ARRAY = {key = "icon_top_left_corner_array", default = {"pawn", "can_i_mog_it"}, refresh = {Refresh.ItemTextures, Refresh.ItemWidgets}},--LNUI
   ICON_TOP_RIGHT_CORNER_ARRAY = {key = "icon_top_right_corner_array", default = {}, refresh = {Refresh.ItemTextures, Refresh.ItemWidgets}},
   ICON_BOTTOM_LEFT_CORNER_ARRAY = {key = "icon_bottom_left_corner_array", default = {"equipment_set"}, refresh = {Refresh.ItemTextures, Refresh.ItemWidgets}},
   ICON_BOTTOM_RIGHT_CORNER_ARRAY = {key = "icon_bottom_right_corner_array", default = {"quantity"}, refresh = {Refresh.ItemTextures, Refresh.ItemWidgets}},

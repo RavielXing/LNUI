@@ -10,7 +10,7 @@
 ## Category-zhTW: 聊天
 ## Notes: 聊天频道快捷条
 ## Author: CHANGEEN
-## Version: 20260223
+## Version: 20260224
 ## SavedVariables: ChannelBarDB, ChannelBarHistoryDB
 ## X-Category: Chat
 ## X-Website: https://nga.178.com/read.php?tid=46087806

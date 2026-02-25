@@ -239,13 +239,17 @@ local historyMessages = nil
 
 -- 判断是否处于限制区域（所有实例中均限制，仅主城和野外可用）
 function ChatCopy:IsRestricted()
-    -- 任何实例内均禁止（地下城、团队副本、战场、竞技场、大秘境、地下堡等）
+    -- 任何实例内均禁止（地下城、团队副本、战场、竞技场、大秘境、地下堡、追随者地下城等）
     local inInstance = IsInInstance()
     if inInstance then
         return true
     end
     -- 额外检查大秘境（尽管大秘境也属于实例，但保留以防万一）
     if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
+        return true
+    end
+    -- 检查是否在场景战役中（追随者地下城通常作为场景战役）
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
         return true
     end
     return false
