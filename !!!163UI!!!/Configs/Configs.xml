@@ -16,7 +16,7 @@
     <!-- <Include file="..\..\DBM_Mods_BfA\CfgDBM_Mods_BfA.lua"/> -->
     <!-- <Include file="..\..\Decursive\CfgDecursive.lua"/> -->
     <Include file="..\..\Dominos\CfgDominos.lua"/>
-    <Include file="..\..\ChannelBar\CfgChannelBar.lua"/>
+    <Include file="..\..\LNuiChat\CfgLNuiChat.lua"/>
     <Include file="..\..\MRT\CfgMRT.lua"/>
     <Include file="..\..\GearManagerEx\CfgGearManagerEx.lua"/>
     <!-- <Include file="..\..\GladiatorlosSA_zhCN\CfgGladiatorlosSA_zhCN.lua"/> -->
@@ -40,7 +40,7 @@
     <Include file="..\..\tullaRange\CfgtullaRange.lua"/>
     <Include file="..\..\RareScanner\CfgRareScanner.lua"/>
     <Include file="..\..\LNui\CfgLNui.lua"/>
-    <!-- <Include file="..\..\WindChatFilter\CfgWindChatFilter.lua"/> -->
+    <Include file="..\..\WindChatFilter\CfgWindChatFilter.lua"/>
     <Include file="..\..\Auctionator\CfgAuctionator.lua"/>
     <!-- <Include file="..\..\HealthBarColor\CfgHealthBarColor.lua"/> -->
     <Include file="..\..\AbyTeamStats\CfgAbyTeamStats.lua"/>

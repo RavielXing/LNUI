@@ -30,7 +30,7 @@ RSConstants.LOOT_ITEM_ID = nil
 ---============================================================================
 
 RSConstants.CURRENT_DB_VERSION = 207
-RSConstants.CURRENT_LOOT_DB_VERSION = 184
+RSConstants.CURRENT_LOOT_DB_VERSION = 185
 
 ---============================================================================
 -- Current maps (newer)
@@ -1063,7 +1063,6 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[254811] = 612891;
 	[257141] = 618016;
 	--Zul'Aman
-	[539046] = 613727;
 	[613727] = 539046;
 }
 

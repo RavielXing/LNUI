@@ -5,7 +5,7 @@
 ShadowUF = select(2, ...)
 
 local L = ShadowUF.L
-ShadowUF.dbRevision = 64
+ShadowUF.dbRevision = 66
 ShadowUF.playerUnit = "player"
 ShadowUF.enabledUnits = {}
 ShadowUF.modules = {}
@@ -278,6 +278,7 @@ function ShadowUF:CheckUpgrade()
 						-- Migrate to new structure: old config becomes frame 1
 						local newFrame = {
 							enabled = oldAura.enabled,
+							temporary = (unit == "player"),
 							filter = "ALL", -- Default to showing all
 							perRow = oldAura.perRow or 10,
 							maxRows = oldAura.maxRows or 4,
@@ -303,6 +304,42 @@ function ShadowUF:CheckUpgrade()
 				-- Add bossDebuffs if not present
 				if( not config.auras.bossDebuffs ) then
 					config.auras.bossDebuffs = {enabled = false, size = 32, maxAuras = 3, anchorPoint = "C", x = 0, y = 0}
+				end
+			end
+		end
+	end
+
+	-- Clean up temporary = true on non-player unit types
+	if( revision <= 64 ) then
+		for unit, config in pairs(self.db.profile.units) do
+			if unit ~= "player" and config.auras then
+				for _, key in pairs({"buffs", "debuffs"}) do
+					local typeConfig = config.auras[key]
+					if typeConfig then
+						for i = 1, 6 do
+							if typeConfig[i] then
+								typeConfig[i].temporary = nil
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- Disable auras on compound unit tokens (boss1target, party1target, etc.)
+	if( revision <= 65 ) then
+		local nonCompound = { ["targettarget"] = true, ["focustarget"] = true }
+		for unit, config in pairs(self.db.profile.units) do
+			if( config.auras and ShadowUF.fakeUnits[unit] and not nonCompound[unit] ) then
+				for _, key in pairs({"buffs", "debuffs"}) do
+					if( config.auras[key] ) then
+						for i = 1, 6 do
+							if( config.auras[key][i] ) then
+								config.auras[key][i].enabled = false
+							end
+						end
+					end
 				end
 			end
 		end
@@ -378,20 +415,20 @@ function ShadowUF:LoadUnitDefaults()
 			auraIndicators = {enabled = false},
 			auras = {
 				buffs = {
-					[1] = {enabled = false, filter = "ALL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},--lnui
-					[2] = {enabled = false, filter = "PLAYER", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
-					[3] = {enabled = false, filter = "RAID", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
-					[4] = {enabled = false, filter = "BIG_DEFENSIVE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
-					[5] = {enabled = false, filter = "EXTERNAL_DEFENSIVE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
-					[6] = {enabled = false, filter = "IMPORTANT", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
+					[1] = {enabled = false, temporary = (unit == "player"), clickThrough = false, filter = "ALL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},--lnui
+					[2] = {enabled = false, clickThrough = false, filter = "PLAYER", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
+					[3] = {enabled = false, clickThrough = false, filter = "RAID", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
+					[4] = {enabled = false, clickThrough = false, filter = "BIG_DEFENSIVE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
+					[5] = {enabled = false, clickThrough = false, filter = "EXTERNAL_DEFENSIVE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
+					[6] = {enabled = false, clickThrough = false, filter = "IMPORTANT", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "TL", x = 0, y = 0, enlarge = {}, timers = {ALL = true}},
 				},
 				debuffs = {
-					[1] = {enabled = true, filter = "ALL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
-					[2] = {enabled = false, filter = "PLAYER", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
-					[3] = {enabled = false, filter = "RAID_PLAYER_DISPELLABLE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
-					[4] = {enabled = false, filter = "RAID", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
-					[5] = {enabled = false, filter = "CROWD_CONTROL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
-					[6] = {enabled = false, filter = "IMPORTANT", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[1] = {enabled = true, clickThrough = false, filter = "ALL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[2] = {enabled = false, clickThrough = false, filter = "PLAYER", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[3] = {enabled = false, clickThrough = false, filter = "RAID_PLAYER_DISPELLABLE", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[4] = {enabled = false, clickThrough = false, filter = "RAID", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[5] = {enabled = false, clickThrough = false, filter = "CROWD_CONTROL", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
+					[6] = {enabled = false, clickThrough = false, filter = "IMPORTANT", perRow = 10, maxRows = 1, size = 16, selfScale = 1.30, anchorPoint = "BL", x = 0, y = 0, enlarge = {PLAYER = true}, timers = {ALL = true}},
 				},
 				-- Boss debuffs (Private Auras) - player only
 				bossDebuffs = {enabled = false, size = 32, perRow = 3, maxRows = 1, anchorPoint = "C", x = 0, y = 0, showCooldown = true, showCooldownNumbers = true},
@@ -402,9 +439,9 @@ function ShadowUF:LoadUnitDefaults()
 			self.defaults.profile.units[unit].combatText = {enabled = true, anchorTo = "$parent", anchorPoint = "C", x = 0, y = 0}
 
 			if( unit ~= "battleground" and unit ~= "battlegroundpet" and unit ~= "arena" and unit ~= "arenapet" and unit ~= "boss" ) then
-				self.defaults.profile.units[unit].incHeal = {enabled = true, cap = 1.20, anchorMode = "healthBar"}
-				self.defaults.profile.units[unit].incAbsorb = {enabled = true, cap = 1.30, anchorMode = "healthBar"}
-				self.defaults.profile.units[unit].healAbsorb = {enabled = true, cap = 1.30, anchorMode = "healthBar"}
+				self.defaults.profile.units[unit].incHeal = {enabled = true, cap = 1.20, anchorMode = "healthBar", barSize = 1.0, barAlign = "CENTER"}
+				self.defaults.profile.units[unit].incAbsorb = {enabled = true, cap = 1.30, anchorMode = "healthBar", barSize = 1.0, barAlign = "CENTER"}
+				self.defaults.profile.units[unit].healAbsorb = {enabled = true, cap = 1.30, anchorMode = "healthBar", barSize = 1.0, barAlign = "CENTER"}
 			end
 		end
 

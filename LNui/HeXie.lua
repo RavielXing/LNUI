@@ -58,14 +58,14 @@ local tempstatFrame
       statFrame:Show(); 
 end) 
 
---始终显示额外能量条的数值
-hooksecurefunc("UnitPowerBarAlt_SetUp", function(self)
-	local statusFrame = self.statusFrame
-	if statusFrame.enabled then
-		statusFrame:Show()
-		statusFrame.Hide = statusFrame.Show
-	end
-end)
+--始终显示额外能量条的数值，临时去掉
+-- hooksecurefunc("UnitPowerBarAlt_SetUp", function(self)
+	-- local statusFrame = self.statusFrame
+	-- if statusFrame.enabled then
+		-- statusFrame:Show()
+		-- statusFrame.Hide = statusFrame.Show
+	-- end
+-- end)
 
 -- 输入坐标标记位置
 local WayPointPositionButton = CreateFrame("Button", "WayPointPositionButton",

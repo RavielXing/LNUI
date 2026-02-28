@@ -199,8 +199,6 @@ local knownTexts = {
 -- List of all Unknown texts
 local unknownTexts = {
     [CanIMogIt.UNKNOWN] = true,
-    [CanIMogIt.UNKNOWABLE_BY_CHARACTER] = true,
-    [CanIMogIt.UNKNOWABLE_BY_CHARACTER_WARBOUND] = true,
 }
 
 
@@ -1097,11 +1095,12 @@ function CanIMogIt:PreLogicOptionsContinue(itemData)
     local toyCheck = CanIMogItOptions["showToyItems"] and itemData.isItemToy
     local petCheck = CanIMogItOptions["showPetItems"] and itemData.isItemPet
     local ensembleCheck = CanIMogItOptions["showEnsembleItems"] and itemData.isItemEnsemble
+    local decorCheck = CanIMogItOptions["showDecorItems"] and itemData.isItemDecor
 
     -- If showEquippableOnly is checked, only show equippable items.
     if CanIMogItOptions["showEquippableOnly"] and not itemData.isItemEquippable then
         -- Unless it's a mount, toy, pet, etc, and their respective option is enabled.
-        if not (mountCheck or toyCheck or petCheck or ensembleCheck) then
+        if not (mountCheck or toyCheck or petCheck or ensembleCheck or decorCheck) then
             return false
         end
     end
@@ -1240,6 +1239,9 @@ function CanIMogIt:CalculateTooltipText(itemLink, bag, slot, tooltipData)
     elseif itemData.type == CanIMogIt.ItemTypes.Ensemble then
         -- This item is an ensemble, so let's figure out if we know it!
         text, unmodifiedText = CanIMogIt:CalculateEnsembleText(itemLink)
+    elseif itemData.type == CanIMogIt.ItemTypes.Decor then
+        -- This item is a decor, so let's figure out if we know it!
+        text, unmodifiedText = CanIMogIt:CalculateDecorText(itemLink)
     else  -- itemData.type == CanIMogIt.ItemTypes.Other
         -- This item is never transmogable.
         if bindData.type == CanIMogIt.BindTypes.Warbound then

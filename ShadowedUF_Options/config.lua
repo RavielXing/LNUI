@@ -1412,26 +1412,12 @@ local function loadGeneralOptions()
 								arg = "powerColors.LUNAR_POWER",
 								hidden = function(info) return select(2, UnitClass("player")) ~= "DRUID" end,
 							},
-							MUSHROOMS = {
-								order = 17,
-								type = "color",
-								name = L["Mushrooms"],
-								arg = "powerColors.MUSHROOMS",
-								hidden = function(info) return select(2, UnitClass("player")) ~= "DRUID" end,
-							},
 							STATUE = {
 								order = 17,
 								type = "color",
 								name = L["Statue"],
 								arg = "powerColors.STATUE",
 								hidden = function(info) return select(2, UnitClass("player")) ~= "MONK" end,
-							},
-							RUNEOFPOWER = {
-								order = 17.5,
-								type = "color",
-								name = L["Rune of Power"],
-								arg = "powerColors.RUNEOFPOWER",
-								hidden = function(info) return select(2, UnitClass("player")) ~= "MAGE" end,
 							},
 							ALTERNATE = {
 								order = 19,
@@ -2351,6 +2337,38 @@ local function loadUnitOptions()
 						setAuraFrameValue(info[2], auraType, frameIndex, "enabled", value)
 					end,
 				},
+				temporary = {
+					order = 1.2,
+					type = "toggle",
+					name = L["Enable temporary enchants"],
+					desc = L["Adds temporary enchants to the buffs for the player."],
+					hidden = function(info)
+						local auraType = info[#(info) - 2]
+						return auraType ~= "buffs" or info[2] ~= "player"
+					end,
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.temporary
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						-- Exclusivity: disable temporary on all other buffs frames
+						if value then
+							for i = 1, 6 do
+								if i ~= frameIndex then
+									setAuraFrameValue(info[2], auraType, i, "temporary", false)
+								end
+							end
+						end
+						setAuraFrameValue(info[2], auraType, frameIndex, "temporary", value)
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return not (cfg and cfg.enabled)
+					end,
+				},
 				anchorOn = {
 					order = 1.5,
 					type = "toggle",
@@ -2391,6 +2409,26 @@ local function loadUnitOptions()
 						local otherCfg = getAuraFrameConfig(info[2], otherType, frameIndex)
 						-- Disabled if this frame is not enabled, or if the other frame is not enabled, or if the other frame has anchorOn
 						return not (cfg and cfg.enabled) or not (otherCfg and otherCfg.enabled) or (otherCfg and otherCfg.anchorOn)
+					end,
+				},
+				clickThrough = {
+					order = 1.7,
+					type = "toggle",
+					name = L["Click through"],
+					desc = L["Allow clicks to pass through auras to select the unit behind them. Tooltips still work on hover."],
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.clickThrough
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						setAuraFrameValue(info[2], auraType, frameIndex, "clickThrough", value)
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return not (cfg and cfg.enabled)
 					end,
 				},
 				filter = {
@@ -4735,6 +4773,30 @@ local function loadUnitOptions()
 									arg = "healAbsorb.cap",
 									hidden = function(info) return getVariable(info[2], "healAbsorb", nil, "anchorMode") ~= "healthBar" end,
 								},
+								barSize = {
+									order = 4,
+									type = "range",
+									name = L["Bar thickness"],
+									desc = L["Relative size of the bar perpendicular to the fill direction. 100% matches the health bar exactly."],
+									min = 0.1, max = 1.0, step = 0.05, isPercent = true,
+									arg = "healAbsorb.barSize",
+									hidden = false,
+								},
+								barAlign = {
+									order = 5,
+									type = "select",
+									name = L["Bar alignment"],
+									desc = L["Position of the bar when thickness is less than 100%."],
+									values = function(info)
+										if( getVariable(info[2], "healthBar", nil, "vertical") ) then
+											return {["START"] = L["Left"], ["CENTER"] = L["Center"], ["END"] = L["Right"]}
+										else
+											return {["START"] = L["Top"], ["CENTER"] = L["Center"], ["END"] = L["Bottom"]}
+										end
+									end,
+									arg = "healAbsorb.barAlign",
+									hidden = function(info) return (getVariable(info[2], "healAbsorb", nil, "barSize") or 1.0) >= 1.0 end,
+								},
 						},
 					},
 					incHeal = {
@@ -4784,6 +4846,30 @@ local function loadUnitOptions()
 								min = 1, max = 1.50, step = 0.05, isPercent = true,
 								arg = "incHeal.cap",
 								hidden = function(info) return getVariable(info[2], "incHeal", nil, "anchorMode") ~= "healthBar" end,
+							},
+							barSize = {
+								order = 4,
+								type = "range",
+								name = L["Bar thickness"],
+								desc = L["Relative size of the bar perpendicular to the fill direction. 100% matches the health bar exactly."],
+								min = 0.1, max = 1.0, step = 0.05, isPercent = true,
+								arg = "incHeal.barSize",
+								hidden = false,
+							},
+							barAlign = {
+								order = 5,
+								type = "select",
+								name = L["Bar alignment"],
+								desc = L["Position of the bar when thickness is less than 100%."],
+								values = function(info)
+									if( getVariable(info[2], "healthBar", nil, "vertical") ) then
+										return {["START"] = L["Left"], ["CENTER"] = L["Center"], ["END"] = L["Right"]}
+									else
+										return {["START"] = L["Top"], ["CENTER"] = L["Center"], ["END"] = L["Bottom"]}
+									end
+								end,
+								arg = "incHeal.barAlign",
+								hidden = function(info) return (getVariable(info[2], "incHeal", nil, "barSize") or 1.0) >= 1.0 end,
 							},
 						},
 					},
@@ -4835,14 +4921,39 @@ local function loadUnitOptions()
 								arg = "incAbsorb.cap",
 								hidden = function(info) return getVariable(info[2], "incAbsorb", nil, "anchorMode") ~= "healthBar" end,
 							},
+							barSize = {
+								order = 4,
+								type = "range",
+								name = L["Bar thickness"],
+								desc = L["Relative size of the bar perpendicular to the fill direction. 100% matches the health bar exactly."],
+								min = 0.1, max = 1.0, step = 0.05, isPercent = true,
+								arg = "incAbsorb.barSize",
+								hidden = false,
+							},
+							barAlign = {
+								order = 5,
+								type = "select",
+								name = L["Bar alignment"],
+								desc = L["Position of the bar when thickness is less than 100%."],
+								values = function(info)
+									if( getVariable(info[2], "healthBar", nil, "vertical") ) then
+										return {["START"] = L["Left"], ["CENTER"] = L["Center"], ["END"] = L["Right"]}
+									else
+										return {["START"] = L["Top"], ["CENTER"] = L["Center"], ["END"] = L["Bottom"]}
+									end
+								end,
+								arg = "incAbsorb.barAlign",
+								hidden = function(info) return (getVariable(info[2], "incAbsorb", nil, "barSize") or 1.0) >= 1.0 end,
+							},
 						},
 					},
 					totemBar = {
 						order = 3.6,
 						type = "group",
 						inline = false,
-						name = ShadowUF.modules.totemBar.moduleName,
+						name = ShadowUF.modules.totemBar and ShadowUF.modules.totemBar.moduleName or "",
 						hidden = function(info)
+							if( not ShadowUF.modules.totemBar ) then return true end
 							local unit = info[2]
 							if( unit == "global" ) then
 								return not globalConfig.totemBar
@@ -4854,9 +4965,9 @@ local function loadUnitOptions()
 							enabled = {
 								order = 1,
 								type = "toggle",
-								name = string.format(L["Enable %s"], ShadowUF.modules.totemBar.moduleName),
+								name = string.format(L["Enable %s"], ShadowUF.modules.totemBar and ShadowUF.modules.totemBar.moduleName or ""),
 								desc = function(info)
-									return select(2, UnitClass("player")) == "SHAMAN" and L["Adds totem bars with timers before they expire to the player frame."] or select(2, UnitClass("player")) == "DEATHKNIGHT" and L["Adds a bar indicating how much time is left on your ghoul timer, only used if you do not have a permanent ghoul."] or select(2, UnitClass("player")) == "MAGE" and L["Adds a bar indicating how much time is left on your Rune of Power."] or L["Adds a bar indicating how much time is left on your mushrooms."]
+									return select(2, UnitClass("player")) == "SHAMAN" and L["Adds totem bars with timers before they expire to the player frame."] or L["Adds a bar indicating how much time is left on your statue."]
 								end,
 								arg = "totemBar.enabled",
 							},
@@ -5167,10 +5278,10 @@ local function loadUnitOptions()
 				type = "group",
 				hidden = function(info)
 					if( isModifiersSet(info) ) then return true end
-					-- 12.0: Aura APIs block compound unit tokens (focustarget, targettargettarget, boss1target, etc) :(
-					-- "targettarget" is the only exempted compound token
+					-- 12.0: Aura APIs block compound unit tokens (boss1target, party1target, etc.)
+					-- targettarget and focustarget are not compound
 					local unit = info[2]
-					if( unit ~= "global" and ShadowUF.fakeUnits[unit] and unit ~= "targettarget" ) then return true end
+					if( unit ~= "global" and ShadowUF.fakeUnits[unit] and unit ~= "targettarget" and unit ~= "focustarget" ) then return true end
 					return false
 				end,
 				set = setUnit,

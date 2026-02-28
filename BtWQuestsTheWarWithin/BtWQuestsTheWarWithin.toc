@@ -5,10 +5,11 @@
 ## X-Vendor: LNui
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 ## Dependencies: BtWQuests
+## DefaultState: Disabled
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 11.0
+## Version: 11.1
 ## Notes: The War Within quest data for BtWQuests
 ## Author: Breen
 ## OptionalDeps: BtWQuestsTheWarWithinPrologue

@@ -92,24 +92,16 @@
     }
 });
 
-U1RegisterAddon("HandyNotes_LunarFestival", {
-    title = "14-春节",
-    defaultEnable = 0,
-    load = "LATER",
-    desc = "春节活动，先祖硬币.",
-    modifier = "Vincero@NGA汉化",
-})
-
 U1RegisterAddon("HandyNotes_TheWarWithin", {
-    title = "11-地心之战",
-    defaultEnable = 1,
+    title = "02-地心之战",
+    defaultEnable = 0,
     load = "LATER",
     desc = "在11.0新地图上显示宝藏和稀有精英的位置, 数据量很大, 可能会造成卡顿, 请在需要时开启.",
     modifier = "Vincero@NGA汉化",
 })
 
 U1RegisterAddon("HandyNotes_Dragonflight", {
-    title = "10-巨龙时代",
+    title = "03-巨龙时代",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -118,7 +110,7 @@ U1RegisterAddon("HandyNotes_Dragonflight", {
 })
 
 U1RegisterAddon("HandyNotes_Shadowlands", {
-    title = "09-暗影国度",
+    title = "04-暗影国度",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -127,7 +119,7 @@ U1RegisterAddon("HandyNotes_Shadowlands", {
 })
 
 U1RegisterAddon("HandyNotes_BattleForAzeroth", {
-    title = "08-争霸艾泽拉斯",
+    title = "05-争霸艾泽拉斯",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -136,7 +128,7 @@ U1RegisterAddon("HandyNotes_BattleForAzeroth", {
 })
 
 U1RegisterAddon("HandyNotes_Legion", {
-    title = "07-军团再临",
+    title = "06-军团再临",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -145,7 +137,7 @@ U1RegisterAddon("HandyNotes_Legion", {
 })
 
 U1RegisterAddon("HandyNotes_WarlordsOfDraenor", {
-    title = "06-德拉诺之王",
+    title = "07-德拉诺之王",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -154,7 +146,7 @@ U1RegisterAddon("HandyNotes_WarlordsOfDraenor", {
 })
 
 U1RegisterAddon("HandyNotes_MistsOfPandaria", {
-    title = "05-熊猫人之谜",
+    title = "08-熊猫人之谜",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -163,7 +155,7 @@ U1RegisterAddon("HandyNotes_MistsOfPandaria", {
 })
 
 U1RegisterAddon("HandyNotes_Cataclysm", {
-    title = "04-大地的裂变",
+    title = "09-大地的裂变",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -172,7 +164,7 @@ U1RegisterAddon("HandyNotes_Cataclysm", {
 })
 
 U1RegisterAddon("HandyNotes_WrathOfTheLichKing", {
-    title = "03-巫妖王之怒",
+    title = "10-巫妖王之怒",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -181,7 +173,7 @@ U1RegisterAddon("HandyNotes_WrathOfTheLichKing", {
 })
 
 U1RegisterAddon("HandyNotes_TheBurningCrusade", {
-    title = "02-燃烧的远征",
+    title = "11-燃烧的远征",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -190,7 +182,7 @@ U1RegisterAddon("HandyNotes_TheBurningCrusade", {
 })
 
 U1RegisterAddon("HandyNotes_WorldOfWarcraft", {
-    title = "01-经典旧世",
+    title = "12-经典旧世",
     defaultEnable = 0,
     ignoreLoadAll = 1,
     load = "LATER",
@@ -199,7 +191,7 @@ U1RegisterAddon("HandyNotes_WorldOfWarcraft", {
 })
 
 U1RegisterAddon("HandyNotes_WorldMapButton", {
-    title = "12-标记一键开关",
+    title = "13-标记一键开关",
     defaultEnable = 1,
     load = "LATER",
     desc = "地图标记图标开关",
@@ -207,8 +199,15 @@ U1RegisterAddon("HandyNotes_WorldMapButton", {
 })
 
 U1RegisterAddon("HandyNotes_DungeonLocations", {
-    title = "13-副本入口",
+    title = "14-副本入口",
     defaultEnable = 1,
     load = "LATER",
     desc = "副本入口",
+})
+
+U1RegisterAddon("HandyNotes_Midnight", {
+    title = "01-至暗之夜",
+    defaultEnable = 1,
+    load = "LATER",
+    desc = "至暗之夜",
 })

@@ -173,11 +173,11 @@ local function BaudErrorFrameAdd(Error, Retrace)
         end)
 
     BaudErrorFrameMinimapCount:SetText(#ErrorList - (BaudErrorFrame.lastCount or 0));
-
-    if U1MMB_ShouldCollect and U1MMB_ShouldCollect("LibDBIcon10_BaudErrorFrame") and _G[U1_FRAME_NAME] and not _G[U1_FRAME_NAME]:IsVisible() and LibDBIcon10_U1MMB then
-        --U1_MMBStartFlash()
-        U1_MMBCollect(LibDBIcon10_BaudErrorFrame)
-    end
+--去掉触发报错，小地图图标闪烁
+    -- if U1MMB_ShouldCollect and U1MMB_ShouldCollect("LibDBIcon10_BaudErrorFrame") and _G[U1_FRAME_NAME] and not _G[U1_FRAME_NAME]:IsVisible() and LibDBIcon10_U1MMB then
+        -- U1_MMBStartFlash()
+        -- U1_MMBCollect(LibDBIcon10_BaudErrorFrame)
+    -- end
 
     LibDBIcon10_BaudErrorFrame:Show();
     BaudErrorFrameScrollBar_Update();

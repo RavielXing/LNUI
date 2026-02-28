@@ -17,10 +17,10 @@ end
 
 U1_NEW_ICON = U1_NEW_ICON or '|TInterface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon:0:0:0:-1|t'
 U1RegisterAddon("LNui", {
-    title = LOCALE_zhCN and "老农小功能集" or "老农小功能集",
+    title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
     defaultEnable = 1,
     load = "NORMAL",
-    tags = { TAG_MANAGEMENT, TAG_GOOD },
+    tags = { TAG_MANAGEMENT },
     icon = [[Interface\AddOns\!!!163UI!!!\Textures\UI2-icon]],
     desc = LOCALE_zhCN and "各种贴心小功能" or "各种贴心小功能",
     nopic = 1,

@@ -1,5 +1,4 @@
--- Overlay for the loot roll frames.-- Common functions used for overlays.
-
+-- Overlay for loot frame.
 
 ----------------------------
 -- UpdateIcon functions   --
@@ -8,16 +7,16 @@
 
 function LootFrame_CIMIUpdateIcon(self)
     if not self then return end
-    -- Sets the icon overlay for the loot frame.
-    local lootID = self:GetParent():GetParent().rollID
-    if not CIMI_CheckOverlayIconEnabled() or lootID == nil then
+    if not CIMI_CheckOverlayIconEnabled() then
         self.CIMIIconTexture:SetShown(false)
         self:SetScript("OnUpdate", nil)
         return
     end
 
-    local itemLink = GetLootRollItemLink(lootID)
-    CIMI_SetIcon(self, LootFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
+    local itemLink = GetLootSlotLink(self:GetParent():GetParent():GetSlotIndex())
+    if itemLink then
+        CIMI_SetIcon(self, LootFrame_CIMIUpdateIcon, CanIMogIt:GetTooltipText(itemLink))
+    end
 end
 
 
@@ -26,21 +25,18 @@ end
 ------------------------
 
 
-local function HookOverlayLoot(event)
-    -- Add hook for the loot frames.
-    for i=1,CanIMogIt.NUM_GROUP_LOOT_FRAMES do
-        local frame = _G["GroupLootFrame"..i].IconFrame
-        if frame then
-            local cimiFrame = frame.CanIMogItOverlay
+function UpdateLootButtons()
+    for _, frame in next, LootFrame.ScrollBox.view.frames do
+        if frame.Item then
+            local cimiFrame = frame.Item.CanIMogItOverlay
             if not cimiFrame then
-                cimiFrame = CIMI_AddToFrame(frame, LootFrame_CIMIUpdateIcon)
+                cimiFrame = CIMI_AddToFrame(frame.Item, LootFrame_CIMIUpdateIcon)
             end
             LootFrame_CIMIUpdateIcon(cimiFrame)
         end
     end
 end
-
-CanIMogIt.eventFrame:AddSmartEvent(HookOverlayLoot, {"PLAYER_LOGIN", "START_LOOT_ROLL"})
+LootFrame:HookScript("OnShow", UpdateLootButtons)
 
 
 ------------------------
@@ -85,10 +81,8 @@ local function ChatMessageLootEvent(event, message, _, _, _, target)
 
     -- Remove the cache for this item
     CanIMogIt.cache:RemoveItem(link)
-
 end
 
 -- FIXME
 -- CanIMogIt.eventFrame:AddOverlayEventFunction(ChatMessageLootEvent)
-
 CanIMogIt:RegisterMessage("OptionUpdate", ChatMessageLootEvent)

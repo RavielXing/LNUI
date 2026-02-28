@@ -6,23 +6,43 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 -- logo:SetPoint("LEFT", U1ChangeLogFrame.TitleText, "RIGHT", 50, -125)
 
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
-U1ChangeLogFrame.ContentText:SetText([[|cFFFFFF00★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
+U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年2月25日更新内容][446版]：|r
+|cff19CCF9[2026年2月27日更新内容][447版]：|r
+1.老农聊天条(LNuiChat)升级到20260226
+2.背包增强插件(Baganator)升级到789
+3.地图标记(HandyNotes)各模块升级到132
+4.库文件(!!!Libs)升级到20260226
+5.全职业天赋汇总(MurlokExport)升级到20260227.015136
+6.装备比较评分(Pawn)升级到2.13.5
+7.姓名板助手(Platynator)升级到330
+8.SUF头像增强(ShadowedUnitFrames)升级到4.4.26
+9.世界任务增强(WorldQuestTracker)升级到12.0.0.549
+10.团长工具(MRT)升级到5260
+11.老农工具箱(LNui)升级到20260226
+12.任务增强(BtWQuests)升级到2.61.0
+13.幻化装备提示(CanIMogIt)升级到12.0.0v2.8.4
+14.便捷小工具插件(Plumber)升级到1.8.8-b
+15.稀有精英探测(RareScanner)升级到12.0.1.3
+16.属性溢出提示(TrueStatValues)升级到1.6
+17.聊天过滤器(WindChatFilter)升级到1.7.10
+|cFFFFFF00(Interface\AddOns下，请删除ChannelBar文件夹)|r
+
+|cff19CCF9[2026年2月25日更新内容][446-1版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20260223
 2.技能冷却计时(MinimalistCooldownEdge)升级到3.0.5
 3.简易聊天条(ChannelBar)升级到20260224
 4.姓名板助手(Platynator)升级到327
 5.便捷小工具插件(Plumber)升级到1.8.8
-6.全职业天赋汇总(MurlokExport)升级到20260224.015457
+6.全职业天赋汇总(MurlokExport)升级到20260225.015726
 7.SUF头像增强(ShadowedUnitFrames)升级到4.4.24
 8.任务导航线(WaypointUI)升级到1.3.7
-9.老农小功能集(LNui)升级到20260224
+9.老农工具箱(LNui)升级到20260224
 10.集合石(MeetingStone)解决卡顿问题，感谢 |cffFF2AA5微微 @veranusxia|r
 11.幻化装备提示(CanIMogIt)新增
 12.全地图NPC标记(RoyMapGuide)新增，感谢 |cffFF2AA5二十发寒冰箭 @ NGA|r
-|cffFFD10013.地图全笔记(HandyNotes_MapNotes)、幻化装备提示(CaerdonWardrobe)下架
-(Interface\AddOns文件夹下，请手动删除HandyNotes_MapNotes、CaerdonWardrobe文件夹)|r
+|cFFFFFF0013.地图全笔记(HandyNotes_MapNotes)、幻化装备提示(CaerdonWardrobe)下架
+(Interface\AddOns下，删除HandyNotes_MapNotes（单独1个就好）、CaerdonWardrobe文件夹)|r
 
 |cff19CCF9[2026年2月22日更新内容][444、445版]：|r
 1.背包增强插件(Baganator)升级到787
@@ -38,7 +58,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cFFFFFF00★衷心感谢 KeiraMetz @ NGA
 11.背包物品同步(Syndicator)升级到263
 12.春节硬币(HandyNotes_LunarFestival)升级到4.33
 13.稀有精英探测(RareScanner)升级到12.0.1.2
-14.老农小功能集(LNui)升级到20260222
+14.老农工具箱(LNui)升级到20260222
 15.简易聊天条(ChannelBar)升级到20260221
 16.装备装等观察(ItemInfoOverlay)升级到2.3.30-1-4
 17.库文件(!!!Libs)升级到20260221
@@ -61,7 +81,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cFFFFFF00★衷心感谢 KeiraMetz @ NGA
 8.全职业天赋汇总(MurlokExport)升级到20260216.015731
 9.幻化装备提示(CaerdonWardrobe)升级到4.9.1
 10.距离提示(RangeDisplay)升级到6.3.2
-11.老农小功能集(LNui)升级到20260215
+11.老农工具箱(LNui)升级到20260215
 12.优化和修复一些已知的Bug
 13.任务导航线(WaypointUI)升级到1.3.3
 14.春节硬币(HandyNotes_LunarFestival)，“地图标记-12-春节”，打勾开启
@@ -83,7 +103,7 @@ tullaCTC、tullaCTC_Config、163UI_Info文件夹，请删除。|r
 9.大米战利品查询(KeystoneLoot)升级到1.10.13
 10.装备装等观察(ItemInfoOverlay)升级到2.3.30-1
 11.任务导航线(WaypointUI)升级到1.3.2
-12.老农小功能集(LNui)升级到20260213
+12.老农工具箱(LNui)升级到20260213
 13.地图全笔记(HandyNotes_MapNotes)升级到3.2.9
 14.鼠标提示增强(TipTac)回归
 15.SUF头像增强(ShadowedUnitFrames)升级到4.4.19
@@ -106,7 +126,7 @@ MinimalistCooldownEdge、Details名开头的、HealthBarColor文件夹）|r
 |cff3cff0012.修复一些已知Bug，给自己加瓶加冰的可乐|r
 
 |cff19CCF9[2026年2月6日更新内容][426版]：|r
-1.老农小功能集(LNui)升级到20260203
+1.老农工具箱(LNui)升级到20260203
 2.拍卖小助手(Auctionator)升级到315
 3.地图全笔记(HandyNotes_MapNotes)升级到3.2.7
 4.装备装等观察(ItemInfoOverlay)升级到2.3.29
@@ -142,7 +162,7 @@ MinimalistCooldownEdge、Details名开头的、HealthBarColor文件夹）|r
 
 |cff19CCF9[2026年1月31日更新内容][420、421、422版]：|r
 1.额外设置(163UI_MoreOptions)升级到20260130
-2.老农小功能集(LNui)升级到20260130
+2.老农工具箱(LNui)升级到20260130
 3.装备装等观察(ItemInfoOverlay)升级到2.3.28
 4.技能冷却计时(MinimalistCooldownEdge)升级到1.9.3
 5.全职业天赋汇总(MurlokExport)升级到20260130.015112
