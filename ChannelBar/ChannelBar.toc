@@ -1,2 +1,0 @@
-## Interface: 120001
-## Title: 请删除-ChannelBar（简易聊天条）

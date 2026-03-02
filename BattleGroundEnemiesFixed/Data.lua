@@ -4,7 +4,6 @@ local AddonName = ...
 local Data = select(2, ...)
 
 local L = Data.L
--- local DRList = LibStub("DRList-1.0") -- Removed
 
 local table_insert = table.insert
 
@@ -203,7 +202,7 @@ Data.Interruptdurations = {
 Data.SpellPriorities = {}
 
 Data.BattlegroundspezificBuffs =
-  { --key = mapID, value = table with key = faction(0 for hode, 1 for alliance) value spellId of the flag, minecart
+  { --key = mapID, value = table with key = faction(0 for horde, 1 for alliance) value spellId of the flag, minecart
     [1339] = { -- Warsong Gulch, used to be mapID 443 before BFA
       [0] = 156621, -- Alliance Flag
       [1] = 156618, -- Horde Flag

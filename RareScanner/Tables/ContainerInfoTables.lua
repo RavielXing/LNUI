@@ -890,6 +890,7 @@ private.CONTAINER_INFO = {
 	[358040] = { zoneID = 1525, artID = { 1306 }, x = 6736, y = 3032, overlay = { "6734-3025" }, questID = { 62252 } }; --Catacombs Cache
 	[358292] = { zoneID = 1525, artID = { 1306 }, x = 6301, y = 7236, overlay = { "6290-7230" }, questID = { 62199 }, achievementID = { 14314 } }; --Ingress and Egress Rites
 	[358298] = { zoneID = 1525, artID = { 1306 }, x = 4736, y = 5534, overlay = { "4740-5530" }, questID = { 62243 }, achievementID = { 14314 } }; --Forbidden Chamber Lockbox
+	[364482] = { zoneID = 1525, artID = { 1306 }, x = 7295, y = 5204, overlay = { "7295-5204" } }; --Collected Sinstone Fragments
 	[324413] = { zoneID = 1527, artID = { 1343 }, x = 8158, y = 5359, overlay = { "7830-5070","8060-5120","8080-5610","8160-5370","8450-4540","8490-6190","8500-5090","8500-5400" } }; --Amathet Cache
 	[325626] = { zoneID = 1527, artID = { 1343 }, x = 6446, y = 3415, overlay = { "6450-3410","6690-2410","6740-4290","7330-7350","7370-5040","7600-4200","8310-6020" } }; --Amathet Reliquary
 	[325973] = { zoneID = 1527, artID = { 1343 }, x = 7221, y = 6422, overlay = { "7030-5810","7120-6840","7130-5930","7220-6410","7310-7290","7370-7400","7400-7090","7430-6470","7830-6200","7910-6490" } }; --Amathet Cache
@@ -1022,6 +1023,7 @@ private.CONTAINER_INFO = {
 	[355980] = { zoneID = 1536, artID = { 1323 }, x = 6466, y = 2475, overlay = { "6470-2470" }, reset = false, questID = { 61539 }, achievementID = { 14312 } }; --Ritualist's Cache
 	[356535] = { zoneID = 1536, artID = { 1323 }, x = 3173, y = 7003, overlay = { "3180-7000" }, reset = false, questID = { 61491 }, achievementID = { 14312 } }; --Runespeaker's Trove
 	[364531] = { zoneID = 1536, artID = { 1323 }, x = 2729, y = 4610, overlay = { "2720-4610","2860-3410","3120-2520","3220-3710","3240-2560","3490-3080" }, questReset = true, questID = { 61115 }, worldmap = true }; --Runebound Coffer
+	[345455] = { zoneID = 1536, artID = { 1323 }, x = 3885, y = 4194, overlay = { "3885-4194" } }; --Construct Supply Chest
 	[368205] = { zoneID = 1543, artID = { 1329,1693 }, x = 3216, y = 6738, overlay = { "3040-5600","3220-6740" }, zoneQuestId = { 63543 }, questID = { 63815 } }; --Mawsworn Cache
 	[368206] = { zoneID = 1543, artID = { 1329,1693 }, x = 3009, y = 6497, overlay = { "3020-6500" }, zoneQuestId = { 63543 } }; --Mawsworn Cache
 	[368207] = { zoneID = 1543, artID = { 1329,1693 }, x = 3413, y = 6158, overlay = { "3410-6140" }, zoneQuestId = { 63543 } }; --Mawsworn Cache
@@ -1996,6 +1998,7 @@ private.CONTAINER_INFO = {
 	[525904] = { zoneID = 2393, artID = { 1932 }, x = 3588, y = 6137, overlay = { "3572-6121" }, reset = false, questID = { 89079 }, prof = 197 }; --A Really Nice Curtain
 	[525914] = { zoneID = 2393, artID = { 1932 }, x = 4485, y = 5621, overlay = { "4476-5626" }, reset = false, questID = { 89096 }, prof = 165 }; --Artisan's Considered Order
 	[525924] = { zoneID = 2393, artID = { 1932 }, x = 5551, y = 4784, overlay = { "5543-4781" }, reset = false, questID = { 89127 }, prof = 755 }; --Vintage Soul Gem
+	[525927] = { zoneID = 2393, artID = { 1932 }, x = 2862, y = 4638, overlay = { "2862-4638" }, reset = true, questID = { 89124 }, prof = 755 }; --Dual-Function Magnifiers
 	[525929] = { zoneID = 2393, artID = { 1932 }, x = 5059, y = 5651, overlay = { "5049-5658" }, reset = false, questID = { 89122 }, prof = 755 }; --Sin'dorei Masterwork Chisel
 	[525931] = { zoneID = 2393, artID = { 1932 }, x = 4751, y = 5042, overlay = { "4759-5040" }, reset = false, questID = { 89073 }, prof = 773 }; --Songwriter's Pen
 	[525939] = { zoneID = 2393, artID = { 1932 }, x = 5115, y = 5715, overlay = { "5120-5724" }, reset = false, questID = { 89139 }, prof = 202 }; --What To Do When Nothing Works

@@ -218,7 +218,7 @@ local ButtonConfigs = {
         text = "重",
         func = ReloadUI,
         rightFunc = function() ResetInstances() end,
-        tooltip = "左键：重载界面\n右键：重置副本"
+        tooltip = "左键双击：重载界面\n右键：重置副本",
     },
 }
 
@@ -316,7 +316,7 @@ function Core:HandleLFGChannel(button)
 end
 
 function Core:HandleNormalButton(cfg, button)
-    if button == "LeftButton" then
+    if button == "LeftButton" or button == "LeftButtonDoubleClick" then
         if cfg.cmd then
             Utils:SwitchToChannel(cfg.cmd)
         elseif cfg.func then
@@ -375,7 +375,14 @@ function Core:CreateButton(parent, cfg, prevBtn)
     local btn = CreateFrame("Button", nil, parent, "UIMenuButtonStretchTemplate")
     btn:SetSize(CONFIG.BUTTON.SIZE, CONFIG.BUTTON.SIZE)
     btn:SetText(cfg.text)
-    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+    -- 统一注册左键单击和右键单击（所有按钮均如此，重载按钮的双击通过模拟实现）
+    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")  -- 如果依然报错，可尝试 "LeftButton RightButton"
+
+    -- 为“重”按钮添加双击检测变量
+    if cfg.text == "重" then
+        btn.lastClickTime = 0
+    end
 
     local isRBtn = (cfg.text == "R")
     local fontSize = isRBtn and CONFIG.BUTTON.FONT.NORMAL_SIZE or CONFIG.BUTTON.FONT.SMALL_SIZE
@@ -423,8 +430,28 @@ function Core:CreateButton(parent, cfg, prevBtn)
         btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
 
-    btn:SetScript("OnClick", function(_, button)
-        if button == "LeftButton" and IsControlKeyDown() then return end
+    btn:SetScript("OnClick", function(self, button)
+        -- 拖拽保护：左键单击或双击时若按住 Ctrl 则跳过功能执行
+        if (button == "LeftButton" or button == "LeftButtonDoubleClick") and IsControlKeyDown() then
+            return
+        end
+
+        -- 模拟双击：只有“重”按钮且为左键单击时进行判断
+        if cfg.text == "重" and button == "LeftButton" then
+            local now = GetTime()
+            if now - self.lastClickTime <= 0.3 then  -- 0.3秒内两次点击视为双击
+                self.lastClickTime = 0  -- 重置，防止连续触发
+                -- 执行左键双击功能（重载界面）
+                if cfg.func then
+                    cfg.func()
+                end
+            else
+                self.lastClickTime = now  -- 记录第一次点击时间
+            end
+            return  -- 左键处理完毕，不再执行后续通用逻辑
+        end
+
+        -- 其他按钮的正常处理
         if cfg.isWorldChannel then
             Core:HandleWorldChannel(button)
         elseif cfg.isTradeChannel then

@@ -238,6 +238,7 @@ local function CreateMainFrame(playerType)
 
   function mainframe:RemoveAllPlayersFromAllSources()
     self:InitializeAllPlayerSources()
+    self.RealPlayerCount = nil
     self:AfterPlayerSourceUpdate()
   end
 

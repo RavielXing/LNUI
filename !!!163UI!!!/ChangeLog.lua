@@ -8,7 +8,24 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年2月27日更新内容][447版]：|r
+|cff19CCF9[2026年3月2日更新内容][449版]：|r
+1.老农聊天条(LNuiChat)升级到20260301
+2.大米计时增强(AngryKeystones)升级到0.32.20
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.13
+4.控制技能提示(BigDebuffs)升级到60
+5.家宅装饰清单(HomeBound)升级到1.32CN
+6.全职业天赋汇总(MurlokExport)升级到20260228.014253
+7.姓名板助手(Platynator)升级到331
+8.稀有精英探测(RareScanner)升级到12.0.1.5
+9.地图NPC标记(RoyMapGuide)升级到20260228
+10.背包增强插件(Baganator)升级到791
+11.游戏界面移动(BlizzMove)升级到3.7.28
+12.技能超距提示(tullaRange)升级到12.0.0
+13.任务导航线(WaypointUI)升级到1.3.8
+14.老农工具箱(LNui)升级到20260301
+15.修复一些已知的Bug
+
+|cff19CCF9[2026年2月27日更新内容][447、8版]：|r
 1.老农聊天条(LNuiChat)升级到20260226
 2.背包增强插件(Baganator)升级到789
 3.地图标记(HandyNotes)各模块升级到132

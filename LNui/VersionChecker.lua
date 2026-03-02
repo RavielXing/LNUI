@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 447
+    local version = 449
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,25 +89,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年2月27日更新内容][447版]：|r
-1.老农聊天条(LNuiChat)升级到20260226
-2.背包增强插件(Baganator)升级到789
-3.地图标记(HandyNotes)各模块升级到132
-4.库文件(!!!Libs)升级到20260226
-5.全职业天赋汇总(MurlokExport)升级到20260227.015136
-6.装备比较评分(Pawn)升级到2.13.5
-7.姓名板助手(Platynator)升级到330
-8.SUF头像增强(ShadowedUnitFrames)升级到4.4.26
-9.世界任务增强(WorldQuestTracker)升级到12.0.0.549
-10.团长工具(MRT)升级到5260
-11.老农工具箱(LNui)升级到20260226
-12.任务增强(BtWQuests)升级到2.61.0
-13.幻化装备提示(CanIMogIt)升级到12.0.0v2.8.4
-14.便捷小工具插件(Plumber)升级到1.8.8-b
-15.稀有精英探测(RareScanner)升级到12.0.1.3
-16.属性溢出提示(TrueStatValues)升级到1.6
-17.聊天过滤器(WindChatFilter)升级到1.7.10
-|cFFFFFF00(Interface\AddOns下，请删除ChannelBar文件夹)|r
+        content:SetText([[|cff19CCF9[2026年3月2日更新内容][449版]：|r
+1.老农聊天条(LNuiChat)升级到20260301
+2.大米计时增强(AngryKeystones)升级到0.32.20
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.13
+4.控制技能提示(BigDebuffs)升级到60
+5.家宅装饰清单(HomeBound)升级到1.32CN
+6.全职业天赋汇总(MurlokExport)升级到20260228.014253
+7.姓名板助手(Platynator)升级到331
+8.稀有精英探测(RareScanner)升级到12.0.1.5
+9.地图NPC标记(RoyMapGuide)升级到20260228
+10.背包增强插件(Baganator)升级到791
+11.游戏界面移动(BlizzMove)升级到3.7.28
+12.技能超距提示(tullaRange)升级到12.0.0
+13.任务导航线(WaypointUI)升级到1.3.8
+14.老农工具箱(LNui)升级到20260301
+15.修复一些已知的Bug
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

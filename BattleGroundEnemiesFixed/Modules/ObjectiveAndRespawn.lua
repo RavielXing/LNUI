@@ -186,8 +186,7 @@ end
 
 -- Module-level function to check flags for all arena units (WSG, Twin Peaks, Deephaul Ravine)
 local function CheckAllFlags()
-
-  -- -- First: clear stale arena tokens for buttons that no longer have flags
+  -- First: clear stale arena tokens for buttons that no longer have flags
   for i = 1, 2 do
     local unitID = "arena" .. i
     local button = BattleGroundEnemies.ArenaIDToPlayerButton[unitID]
@@ -201,6 +200,7 @@ local function CheckAllFlags()
     end
   end
 
+  -- Second: show flags on players who have them
   for i = 1, 2 do
     local unitID = "arena" .. i
     if UnitExists(unitID) then
@@ -226,7 +226,9 @@ objectiveEventFrame:RegisterEvent("ARENA_OPPONENT_UPDATE")
 objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
   if event == "UPDATE_UI_WIDGET" then
     local widgetInfo = ...
-    if not widgetInfo or not widgetInfo.widgetID then return end
+    if not widgetInfo or not widgetInfo.widgetID then
+      return
+    end
     local id = widgetInfo.widgetID
     -- 1683: Kotmogu (Orbs), 1640: WSG/Twin Peaks (Flags), 1672: EotS (Flags)
     if id == 1683 then

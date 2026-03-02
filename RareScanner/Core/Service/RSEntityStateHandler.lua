@@ -333,8 +333,14 @@ function RSEntityStateHandler.SetContainerOpen(containerID, loadingAddon)
 		end
 		
 		-- Refresh minimap
-		if (not loadingAddon and x and y) then
-			RSMinimap.HideIcon(containerID, x, y)
+		if (not loadingAddon) then
+			if (RSContainerDB.IsInternalContainerMultiZone(containerID)) then
+				if (x and y) then
+					RSMinimap.HideIcon(containerID, x, y)
+				end
+			else
+				RSMinimap.HideIcon(containerID)
+			end
 		end
 		
 	-- If we dont have this entity in our database we can ignore it
@@ -462,6 +468,6 @@ function RSEntityStateHandler.SetEventCompleted(eventID, loadingAddon)
 		
 	-- Refresh minimap
 	if (not loadingAddon) then
-		RSMinimap.HideIcon(eventID, x, y)
+		RSMinimap.HideIcon(eventID)
 	end
 end

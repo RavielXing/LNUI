@@ -270,8 +270,8 @@ local TT_DefaultConfig = {
 	barFontFace = "",          -- set during event ADDON_LOADED
 	barFontFlags = "",         -- set during event ADDON_LOADED
 	barFontSize = 0,           -- set during event ADDON_LOADED
-	barTexture = "Interface\\Addons\\!!!163UI!!!\\Textures\\statusbar\\123",--lnui
-	barHeight = 8,--lnui
+	barTexture = "Interface\\TargetingFrame\\UI-StatusBar",
+	barHeight = 6,
 	barEnableTipMinimumWidth = true,
 	barTipMinimumWidth = 170,
 	
@@ -294,7 +294,7 @@ local TT_DefaultConfig = {
 	iconFaction = false,
 	iconCombat = false,
 	iconClass = false,
-	auraSize = 24,--lnui
+	iconSize = 24,
 	iconMaxIcons = 4,
 	iconAnchor = "LEFT",
 	iconAnchorHorizontalAlign = "LEFT",
@@ -1676,7 +1676,7 @@ end)(), MOD_NAME);
 -- addon compartment
 function tt:SetAddonCompartmentText(tip)
 	tip:SetText(MOD_NAME);
-	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击设置"));--lnui
+	tip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("点击打开Tiptac设置"));
 end
 
 function TipTac_OnAddonCompartmentClick(addonName, mouseButton)

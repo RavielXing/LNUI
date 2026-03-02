@@ -22,10 +22,10 @@ RoyMapGuide_MAP_DATA = {
         { coord = 75685411, icon = 134414, text = "旅店", title = "旅店（旧城区）", info = "梅根·提尔曼", color = "inn" },
         { coord = 64933194, icon = 134414, text = "◆旅店", title = "旅店（矮人区）", info = "塔格娜·耕石", color = "inn", textA = "RIGHT" },
         { coord = 49891572, icon = 134414, text = "旅店", title = "旅店（大使馆）", info = "莎妮·护界", color = "inn" },
-        { coord = 61167080, icon = 133784, text = "拍卖", title = "拍卖行（贸易区）", color = "auction" },
-        { coord = 60113221, icon = 133784, text = "拍卖", title = "拍卖行（矮人区）", color = "auction" },
-        { coord = 63037883, icon = 413587, text = "银行", title = "银行及公会银行（贸易区）", color = "bank" },
-        { coord = 64802853, icon = 413587, text = "银行", title = "银行及公会银行（矮人区）", color = "bank" },
+        { coord = 61167080, icon = 133784, text = "拍卖", title = "拍卖行（贸易区）", color = "official" },
+        { coord = 60113221, icon = 133784, text = "拍卖", title = "拍卖行（矮人区）", color = "official" },
+        { coord = 63037883, icon = 413587, text = "银行", title = "银行及公会银行（贸易区）", color = "official" },
+        { coord = 64802853, icon = 413587, text = "银行", title = "银行及公会银行（矮人区）", color = "official" },
         -- 专业
         { coord = 85822595, icon = 441139, text = "考古", title = "考古学训练师", info = "哈里森·琼斯", color = "profession", type = "Archaeology" },
         { coord = 55668608, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "莉琳希亚·夜风", color = "profession", type = "Alchemy" },
@@ -43,17 +43,17 @@ RoyMapGuide_MAP_DATA = {
         { coord = 59513777, icon = 4620679, text = "采矿", title = "采矿训练师（矮人区）", info = "吉尔曼·石手", color = "profession", type = "Mining" },
         { coord = 53088135, icon = 4620681, text = "裁缝", title = "裁缝训练师（法师区）", info = "乔吉奥·波利罗", color = "profession", type = "Tailoring" },
         { coord = 52011952, icon = 4620681, text = "裁缝", title = "裁缝训练师（大使馆）", info = "艾维多斯", color = "profession", type = "Tailoring" },
-        { coord = 71916264, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "西蒙·坦纳尔/马瑞斯·格兰治", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
-        { coord = 49101237, icon = 1392955, text = "工程/锻造/采矿◆", title = "工程学/锻造/采矿训练师（大使馆）", info = "技师法鲁德/伊莱娅/德鲁本·粗臂", color = "profession", type = {"Engineering", "Blacksmithing", "Mining"}, textA = "LEFT" },
+        { coord = 71916264, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "西蒙·坦纳尔/马瑞斯·格兰治", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
+        { coord = 49101237, icon = 1392955, text = "工程/锻造/采矿◆", title = "工程学/锻造/采矿训练师（大使馆）", info = "技师法鲁德/伊莱娅/德鲁本·粗臂", color = "profession", type = { "Engineering", "Blacksmithing", "Mining" }, textA = "LEFT" },
         -- 其他
-        { coord = 61516461, icon = 133801, text = "理发", title = "理发店", info = "耶利尼克·沙希尔", color = "barber" },
-        { coord = 50766074, icon = 133564, text = "幻化", title = "幻化师/遗忘传说供应商", info = "织幻者哈沙姆\n搜寻者纳杰德：出售|cFF00FF00丢失的老版本橙装|r", color = "transmog" },
-        { coord = 51037195, icon = 4696085, text = "商栈", title = "商栈", info = "陶妮和怀尔德商栈/宠物幻化处", color = "tradingpost" },
-        { coord = 42546050, icon = 1769016, text = "兽栏/制皮◆", title = "兽栏/制皮训练师（雄狮之眠）", info = "塞丽斯塔/泰龙尼斯", color = "stable", tags = {"stable", "profession" }, textA = "LEFT" },
+        { coord = 61516461, icon = 133801, text = "理发", title = "理发店", info = "耶利尼克·沙希尔", color = "service" },
+        { coord = 50766074, icon = 133564, text = "幻化", title = "幻化师/遗忘传说供应商", info = "织幻者哈沙姆\n搜寻者纳杰德：出售|cFF00FF00丢失的老版本橙装|r", color = "service" },
+        { coord = 51037195, icon = 4696085, text = "商栈", title = "商栈", info = "陶妮和怀尔德商栈/宠物幻化处", color = "service" },
+        { coord = 42546050, icon = 1769016, text = "兽栏/制皮◆", title = "兽栏/制皮训练师（雄狮之眠）", info = "塞丽斯塔/泰龙尼斯", color = "stable", tags = { "stable", "profession" }, textA = "LEFT" },
         { coord = 67263767, icon = 1769016, text = "兽栏", title = "兽栏（矮人区）", info = "耶诺瓦·石盾", color = "stable" },
         { coord = 53271283, icon = 1769016, text = "◆兽栏", title = "兽栏（大使馆）", info = "阿什利·黯叶", color = "stable", textA = "RIGHT" },
         { coord = 76926801, icon = 413588, text = "坐骑", title = "坐骑", info = "凯蒂·斯托克斯：出售人类种族坐骑战马", color = "collection" },
-        { coord = 73005952, icon = 413588, text = "◆坐骑/幸运商人", title = "摩托商人/幸运商人", info = "保利：出售坐骑|cFF00FF00勇士的践踏之刃|r\n\n“巧手”雷尼·麦考伊：出售玩具|cFF00FF00波贝的炫彩酱汁|r和幸运相关的道具\n\n|cFFEE8800作者描述：背包内常年放满幸运道具，相信玄学！|r", color = "collection", tags = {"collection", "vendor" }, textA = "RIGHT" },
+        { coord = 73005952, icon = 413588, text = "◆坐骑/幸运商人", title = "摩托商人/幸运商人", info = "保利：出售坐骑|cFF00FF00勇士的践踏之刃|r\n\n“巧手”雷尼·麦考伊：出售玩具|cFF00FF00波贝的炫彩酱汁|r和幸运相关的道具\n\n|cFFEE8800作者描述：背包内常年放满幸运道具，相信玄学！|r", color = "collection", tags = { "collection", "vendor" }, textA = "RIGHT" },
         { coord = 38096439, icon = 135265, text = "玩具", title = "玩具旅行者的篝火", info = "对安多哈尔的索拉尔使用/疲倦，可以获得玩具|cFF00FF00旅行者的篝火|r", color = "collection" },
         { coord = 61332268, icon = 1109100, text = "玩具", title = "玩具自拍神器", info = "阿丽尔·闪拍：完成任务可获得玩具|cFF00FF00自拍神器|r", color = "collection" },
         { coord = 69482515, icon = 652131, text = "宠物", title = "战斗宠物训练师", info = "奥黛丽·伯恩赫普", color = "collection" },
@@ -76,12 +76,12 @@ RoyMapGuide_MAP_DATA = {
         { coord = 51176790, text = "监狱", color = "instance" }
     },
 
-    [499] = {  -- 暴风城：矿道地铁
+    [499] = { -- 暴风城：矿道地铁
         group = "Stormwind",
         { coord = 52324805, icon = 132334, text = "搏击俱乐部", title = "搏击俱乐部", info = "矿道地铁下方入口", color = "portal" }
     },
 
-    [500] = {  -- 暴风城：搏击俱乐部
+    [500] = { -- 暴风城：搏击俱乐部
         group = "Stormwind",
         { coord = 54202521, icon = 2737713, text = "搏击俱乐部", title = "搏击俱乐部军需官", info = "奎肯布什：出售坐骑/宠物/战袍/衬衣/传家宝/家宅装饰/传送到搏击俱乐部的戒指", color = "quartermaster" }
     },
@@ -95,8 +95,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 76435115, icon = 132334, text = "地铁", title = "矿道地铁", info = "乘坐矿道地铁可通往暴风城", color = "portal" },
         -- 主要
         { coord = 18125142, icon = 134414, text = "旅店", title = "旅店", info = "洛雷·火酒", color = "inn" },
-        { coord = 24817379, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 34986131, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 24817379, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 34986131, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 75591113, icon = 441139, text = "考古", title = "考古学训练师", info = "学者教授铁裤", color = "profession", type = "Archaeology" },
         { coord = 66615565, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "塔雷·浆泡", color = "profession", type = "Alchemy" },
@@ -105,11 +105,11 @@ RoyMapGuide_MAP_DATA = {
         { coord = 68454353, icon = 4620673, text = "工程", title = "工程学训练师", info = "宾斯匹德", color = "profession", type = "Engineering" },
         { coord = 55905914, icon = 4620675, text = "草药", title = "草药学训练师", info = "雷纳·石枝", color = "profession", type = "Herbalism" },
         { coord = 43142937, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "约莫德:石眉", color = "profession", type = "Tailoring" },
-        { coord = 60124535, icon = 1392955, text = "◆附魔/铭文", title = "附魔/铭文训练师", info = "吉布·草须/艾莉丝·布莱里特", color = "profession", type = {"Enchanting", "Inscription"}, textA = "RIGHT" },
-        { coord = 50782640, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工/采矿训练师", info = "哈尼尔·坚石/吉尔弗拉姆·石趾", color = "profession", type = {"Jewelcrafting", "Mining"}, textA = "RIGHT" },
-        { coord = 40033307, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "费布·钢轴/巴尔萨斯·裂石", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 60124535, icon = 1392955, text = "◆附魔/铭文", title = "附魔/铭文训练师", info = "吉布·草须/艾莉丝·布莱里特", color = "profession", type = { "Enchanting", "Inscription" }, textA = "RIGHT" },
+        { coord = 50782640, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工/采矿训练师", info = "哈尼尔·坚石/吉尔弗拉姆·石趾", color = "profession", type = { "Jewelcrafting", "Mining" }, textA = "RIGHT" },
+        { coord = 40033307, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "费布·钢轴/巴尔萨斯·裂石", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
-        { coord = 25954934, icon = 133801, text = "理发", title = "理发店", info = "贝拉·布拉鲁斯", color = "barber" },
+        { coord = 25954934, icon = 133801, text = "理发", title = "理发店", info = "贝拉·布拉鲁斯", color = "service" },
         { coord = 69308361, icon = 1769016, text = "兽栏", title = "兽栏", info = "乌布雷克·火拳", color = "stable" },
         { coord = 76140809, icon = 7449410, text = "家宅", title = "图书馆陈列爱好者", info = "因葛·明视：出售2款书柜类家宅装饰", color = "collection" },
         { coord = 36288582, icon = 514261, text = "公会", title = "公会商人/注册员/战袍商人", info = "斯蒂格·赫斯克尔勒/乔多·钢眉/利莎·钢眉", color = "vendor" },
@@ -125,13 +125,13 @@ RoyMapGuide_MAP_DATA = {
     [89] = {
         group = "Darnassus",
         -- 传送
-        { coord = 44067849, icon = 237556, text = "◆外域/埃索达/传送", title = "地狱火半岛/埃索达传送门/传送门训练师", info = "埃莉萨·杜马斯", color = "portal",  tags = {"portal", "special" }, textA = "RIGHT" },
+        { coord = 44067849, icon = 237556, text = "◆外域/埃索达/传送", title = "地狱火半岛/埃索达传送门/传送门训练师", info = "埃莉萨·杜马斯", color = "portal", tags = { "portal", "special" }, textA = "RIGHT" },
         { coord = 37095050, icon = 237556, text = "鲁瑟兰村", title = "鲁瑟兰村传送门", info = "走进粉色区域自动传送", color = "portal" },
         -- 主要
         { coord = 48421499, icon = 134414, text = "旅店", title = "旅店（风嚎橡树）", info = "格温·阿姆斯特", color = "inn" },
         { coord = 62533278, icon = 134414, text = "旅店", title = "旅店（工匠区）", info = "塞琳尼", color = "inn" },
-        { coord = 54875837, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 43615100, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 54875837, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 43615100, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 42638333, icon = 441139, text = "考古", title = "考古学训练师", info = "隐世者汉蒙", color = "profession", type = "Archaeology" },
         { coord = 53913853, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "安尼希尔", color = "profession", type = "Alchemy" },
@@ -140,9 +140,9 @@ RoyMapGuide_MAP_DATA = {
         { coord = 49126098, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "阿斯坦娅", color = "profession", type = "Fishing" },
         { coord = 49146880, icon = 4620675, text = "草药", title = "草药学训练师", info = "菲罗迪恩·唤月", color = "profession", type = "Herbalism" },
         { coord = 53983111, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "艾莎·银露", color = "profession", type = "Jewelcrafting" },
-        { coord = 49623237, icon = 4620673, text = "◆工程/采矿", title = "工程学（1楼）/采矿训练师（2楼）", info = "塔娜·伦特危尔/工头佩尔尼奇", color = "profession", type = {"Engineering", "Mining"}, textA = "RIGHT", offsetY = -5 },
-        { coord = 56423101, icon = 1392955, text = "◆附魔/铭文", title = "附魔（1楼）/铭文训练师（2楼）", info = "塔兰丹/芬迪·达金", color = "profession", type = {"Enchanting", "Inscription"}, textA = "RIGHT" },
-        { coord = 60493683, icon = 1392955, text = "◆裁缝/制皮/剥皮", title = "裁缝（1楼）/制皮/剥皮训练师（2楼）", info = "迈里恩/泰龙尼斯/艾拉迪尔", color = "profession", type = {"Tailoring", "Leatherworking", "Skinning"}, textA = "RIGHT" },
+        { coord = 49623237, icon = 4620673, text = "◆工程/采矿", title = "工程学（1楼）/采矿训练师（2楼）", info = "塔娜·伦特危尔/工头佩尔尼奇", color = "profession", type = { "Engineering", "Mining" }, textA = "RIGHT", offsetY = -5 },
+        { coord = 56423101, icon = 1392955, text = "◆附魔/铭文", title = "附魔（1楼）/铭文训练师（2楼）", info = "塔兰丹/芬迪·达金", color = "profession", type = { "Enchanting", "Inscription" }, textA = "RIGHT" },
+        { coord = 60493683, icon = 1392955, text = "◆裁缝/制皮/剥皮", title = "裁缝（1楼）/制皮/剥皮训练师（2楼）", info = "迈里恩/泰龙尼斯/艾拉迪尔", color = "profession", type = { "Tailoring", "Leatherworking", "Skinning" }, textA = "RIGHT" },
         -- 其他
         { coord = 43172893, icon = 1769016, text = "兽栏", title = "兽栏", info = "阿拉辛", color = "stable" },
         { coord = 64055357, icon = 652131, text = "宠物", title = "猫头鹰训练师", info = "夏琳奈尔：出售2款宠物|cFF00FF00猫头鹰|r", color = "collection" },
@@ -164,8 +164,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48356292, icon = 135763, text = "暴风", title = "暴风城传送门", color = "portal" },
         -- 主要
         { coord = 59511877, icon = 134414, text = "旅店", title = "旅店", info = "布雷尔", color = "inn" },
-        { coord = 63255869, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 45434389, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 63255869, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 45434389, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 33646637, icon = 441139, text = "考古", title = "考古学训练师", info = "蒂亚", color = "profession", type = "Archaeology" },
         { coord = 55742671, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "穆曼", color = "profession", type = "Cooking" },
@@ -173,10 +173,10 @@ RoyMapGuide_MAP_DATA = {
         { coord = 31951467, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "伊雷特", color = "profession", type = "Fishing" },
         { coord = 44882423, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "法里", color = "profession", type = "Jewelcrafting" },
         { coord = 64426900, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "雷菲克", color = "profession", type = "Tailoring" },
-        { coord = 27466284, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师", info = "鲁克/塞摩尔汉", color = "profession", type = {"Alchemy", "Herbalism"}, textA = "LEFT" },
-        { coord = 59708777, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师", info = "米阿尔/穆亚特", color = "profession", type = {"Blacksmithing", "Mining"}, textA = "RIGHT" },
-        { coord = 40183924, icon = 1392955, text = "附魔/铭文◆", title = "附魔/铭文训练师", info = "纳霍加/索斯", color = "profession", type = {"Enchanting", "Inscription"}, textA = "LEFT" },
-        { coord = 65667458, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "阿克汉姆/雷米勒", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "RIGHT" },
+        { coord = 27466284, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师", info = "鲁克/塞摩尔汉", color = "profession", type = { "Alchemy", "Herbalism" }, textA = "LEFT" },
+        { coord = 59708777, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师", info = "米阿尔/穆亚特", color = "profession", type = { "Blacksmithing", "Mining" }, textA = "RIGHT" },
+        { coord = 40183924, icon = 1392955, text = "附魔/铭文◆", title = "附魔/铭文训练师", info = "纳霍加/索斯", color = "profession", type = { "Enchanting", "Inscription" }, textA = "LEFT" },
+        { coord = 65667458, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "阿克汉姆/雷米勒", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "RIGHT" },
         -- 其他
         { coord = 60192521, icon = 1769016, text = "兽栏", title = "兽栏", info = "阿尔泰德", color = "stable" },
         { coord = 30073377, icon = 652131, text = "宠物", title = "宠物商人", info = "希克斯：出售3款|cFF00FF00蛾子宠物|r", color = "collection" },
@@ -193,8 +193,8 @@ RoyMapGuide_MAP_DATA = {
         group = "Gilneas",
         -- 主要
         { coord = 39006111, icon = 134414, text = "旅店", title = "旅店", info = "格温·阿姆斯特", color = "inn" },
-        { coord = 59423774, icon = 413587, text = "银行", title = "银行", color = "bank" },
-        { coord = 58352756, icon = 1392955, text = "专业", title = "全专业技能训练师", info = "杰克·“万金油”·德林顿", color = "profession", type = {"Alchemy", "Blacksmithing", "Enchanting","Engineering","Herbalism","Inscription","Jewelcrafting","Leatherworking","Mining","Skinning","Tailoring"} },
+        { coord = 59423774, icon = 413587, text = "银行", title = "银行", color = "official" },
+        { coord = 58352756, icon = 1392955, text = "专业", title = "全专业技能训练师", info = "杰克·“万金油”·德林顿", color = "profession", type = { "Alchemy", "Blacksmithing", "Enchanting", "Engineering", "Herbalism", "Inscription", "Jewelcrafting", "Leatherworking", "Mining", "Skinning", "Tailoring" } },
         -- 其他
         { coord = 35977079, icon = 1769016, text = "兽栏", title = "兽栏", info = "费尼甘·考布勒", color = "stable" },
         { coord = 41903770, icon = 463876, text = "管家", title = "格雷迈恩管家", info = "和管家对话后可以使城内所有NPC消失一天", color = "special" },
@@ -211,8 +211,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 36384114, icon = 237556, text = "雄狮岗哨◆", title = "雄狮岗哨传送门", info = "通往塔纳安丛林的雄狮岗哨，需要完成任务线才可看到", color = "portal", textA = "LEFT" },
         -- 主要
         { coord = 35707789, icon = 134414, text = "旅店", title = "旅店", info = "加西亚·悦花", color = "inn" },
-        { coord = 54056634, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 54684868, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 54056634, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 54684868, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 49023319, icon = 441139, text = "考古", title = "考古学训练师/考古碎片", info = "曼达·达洛维\n\n格拉吉斯（左1）：出售以下商品\n\n各种考古碎片，至少考古600（|cFF4499FF修复的遗物|r）\n\n|cFF00FF00德拉诺考古学家的地图|r：随机分布德拉诺挖掘场（需要|cFF00FF00鸦人流亡者|r声望崇拜）\n\n|cFF00FF00德拉诺考古学家的磁石|r：随机传送到德拉诺可用的挖掘场（需要|cFF00FF00鸦人流亡者|r声望崇拜）", color = "profession", type = "Archaeology" },
         { coord = 49264640, icon = 4620670, text = "锻造", title = "锻造训练师", info = "艾米·金炉", color = "profession", type = "Blacksmithing" },
@@ -224,10 +224,10 @@ RoyMapGuide_MAP_DATA = {
         { coord = 43483390, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "技师妮希亚", color = "profession", type = "Jewelcrafting" },
         { coord = 47294364, icon = 4620679, text = "采矿", title = "采矿训练师", info = "乔纳斯·链拳", color = "profession", type = "Mining" },
         { coord = 51513709, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "约书亚·福斯汀", color = "profession", type = "Tailoring" },
-        { coord = 52394273, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "吉斯顿·锐羽/游侠兰顿", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "RIGHT" },
-        { coord = 37396922, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师", info = "贾登·塔斯克/洁·野花", color = "profession", type = {"Alchemy", "Herbalism"}, textA = "LEFT" },
+        { coord = 52394273, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "吉斯顿·锐羽/游侠兰顿", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "RIGHT" },
+        { coord = 37396922, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师", info = "贾登·塔斯克/洁·野花", color = "profession", type = { "Alchemy", "Herbalism" }, textA = "LEFT" },
         -- 其他
-        { coord = 63113543, icon = 133564, text = "幻化◆", title = "幻化师(1楼)", info = "织幻者沙尔", color = "transmog", textA = "LEFT" },
+        { coord = 63113543, icon = 133564, text = "幻化◆", title = "幻化师(1楼)", info = "织幻者沙尔", color = "service", textA = "LEFT" },
         { coord = 33356486, icon = 1769016, text = "兽栏", title = "兽栏", info = "奥维尔·曼弗雷德", color = "stable" },
         { coord = 29645292, icon = 1001490, text = "图纸", title = "要塞图纸商人", info = "金凯德·加科布", color = "unique" },
         { coord = 48506225, icon = 1061300, text = "水晶", title = "埃匹希斯水晶商人", info = "共有6位，出售坐骑|cFF00FF00苔皮淡水兽|r/要塞追随者合约|cFF00FF00寻晨者鲁卡里斯|r", color = "unique" },
@@ -250,16 +250,16 @@ RoyMapGuide_MAP_DATA = {
         -- 传送
         { coord = 70581713, icon = 237556, text = "传送大厅◆", title = "传送门训练师/暴风城/希利苏斯/纳沙塔尔/埃索达/铁炉堡传送门", info = "伊薇娅·维弗邦德\n\n希利苏斯传送门：需要|cFF00FF00切回当前时间线|r才能看到\n\n纳沙塔尔传送门：需要|cFF00FF00完成主线任务|r才能看到)", color = "portal", textA = "LEFT" },
         -- 主要
-        { coord = 74111265, icon = 134414, text = "◆旅店/随机本", title = "旅店/随机本", info = "维斯雷·洛克霍德\n\n基库：可排奥迪尔/达萨罗之战/风暴熔炉/永恒王宫/尼奥罗萨，觉醒之城的随机本", color = "inn", tags = {"inn", "instance" }, textA = "RIGHT" },
-        { coord = 75871756, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 74111265, icon = 134414, text = "◆旅店/随机本", title = "旅店/随机本", info = "维斯雷·洛克霍德\n\n基库：可排奥迪尔/达萨罗之战/风暴熔炉/永恒王宫/尼奥罗萨，觉醒之城的随机本", color = "inn", tags = { "inn", "instance" }, textA = "RIGHT" },
+        { coord = 75871756, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 68330848, icon = 441139, text = "考古", title = "考古学训练师", info = "简·哈德森", color = "profession", type = "Archaeology" },
         { coord = 71211067, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "“船长”拜伦·梅尔萨克", color = "profession", type = "Cooking" },
         { coord = 74160558, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "阿伦·高尔", color = "profession", type = "Fishing" },
         { coord = 73450849, icon = 1392955, text = "专业区域", title = "各种专业训练师", info = "主要专业区域\n\n|cFFEE8800作者描述：范围太小，无法详细标注|r", color = "profession" },
         -- 其他
-        { coord = 64602818, icon = 133801, text = "理发", title = "理发店", info = "特里·罗克菲尔德", color = "barber" },
-        { coord = 71581369, icon = 133564, text = "◆幻化/R币", title = "幻化师/R币兑换", info = "织幻者艾基尔\n\n特兹兰：可用金币/职业大厅资源/荣耀印记兑换|cFF00FF00战痕命运印记|r", color = "transmog", tags = {"transmog", "special" }, textA = "RIGHT", offsetY = -5 },
+        { coord = 64602818, icon = 133801, text = "理发", title = "理发店", info = "特里·罗克菲尔德", color = "service" },
+        { coord = 71581369, icon = 133564, text = "◆幻化/R币", title = "幻化师/R币兑换", info = "织幻者艾基尔\n\n特兹兰：可用金币/职业大厅资源/荣耀印记兑换|cFF00FF00战痕命运印记|r", color = "service", tags = { "service", "special" }, textA = "RIGHT", offsetY = -5 },
         { coord = 69601316, icon = 1769016, text = "兽栏", title = "兽栏", info = "莱拉·斯塔福德", color = "stable" },
         { coord = 50934593, icon = 652131, text = "宠物", title = "宠物补给", info = "达纳·普尔", color = "collection" },
         { coord = 70201476, icon = 514261, text = "公会", title = "公会商人", info = "派瑞·查尔顿", color = "vendor" },
@@ -283,15 +283,15 @@ RoyMapGuide_MAP_DATA = {
         -- 传送
         { coord = 55326473, icon = 237556, text = "◆暴风/其他", title = "暴风城/黑海岸/海加尔山/瓦尔莎拉传送门", info = "暴风城传送门在左边亭子里，其他3个传送门在右边房间里", color = "portal", textA = "RIGHT" },
         -- 主要
-        { coord = 48295403, icon = 134414, text = "旅店/附魔/烹饪/兽栏/商人◆", title = "旅店/附魔训练师/烹饪训练师/兽栏/杂货商", info = "塞琳尼/附魔师法尔林·树影/阿雷贡/阿拉辛\n\n艾兰蒂斯：出售7款家宅装饰（|cFF4499FF巨龙群岛补给|r）", color = "inn", tags = {"inn", "profession", "stable", "vendor"}, textA = "LEFT" },
+        { coord = 48295403, icon = 134414, text = "旅店/附魔/烹饪/兽栏/商人◆", title = "旅店/附魔训练师/烹饪训练师/兽栏/杂货商", info = "塞琳尼/附魔师法尔林·树影/阿雷贡/阿拉辛\n\n艾兰蒂斯：出售7款家宅装饰（|cFF4499FF巨龙群岛补给|r）", color = "inn", tags = { "inn", "profession", "stable", "vendor" }, textA = "LEFT" },
         -- 专业
         { coord = 52885592, icon = 4620673, text = "工程", title = "工程学训练师", info = "渡鸦工匠塔里尔", color = "profession", type = "Engineering" },
         { coord = 48196402, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "垂钓者阿斯坦娅", color = "profession", type = "Fishing" },
         { coord = 54736190, icon = 4620676, text = "◆铭文", title = "铭文训练师", info = "芬迪·达金", color = "profession", type = "Inscription", textA = "RIGHT" },
         { coord = 48825796, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "埃德尔鲁·夏叶", color = "profession", type = "Tailoring" },
-        { coord = 54905941, icon = 4620669, text = "◆炼金/草药", title = "炼金术/草药学训练师", info = "泰兰希尔/艾什教授", color = "profession", type = {"Alchemy", "Herbalism"}, textA = "RIGHT" },
-        { coord = 54576069, icon = 4620678, text = "制皮/剥皮/商人◆", title = "制皮/剥皮训练师/交易货物商人", info = "达丽亚娜/耶蕾娜·夜空\n\n迈斯林迪尔：出售2款家宅装饰（|cFF4499FF巨龙群岛补给|r）", color = "vendor", tags = {"profession", "vendor"}, textA = "LEFT" },
-        { coord = 47895674, icon = 1392955, text = "珠宝/锻造/采矿◆", title = "珠宝加工/锻造/采矿训练师", info = "艾莎·银露/塞兰妮亚/帕莉亚蕾", color = "profession", type = {"Jewelcrafting", "Blacksmithing", "Mining"}, textA = "LEFT" },
+        { coord = 54905941, icon = 4620669, text = "◆炼金/草药", title = "炼金术/草药学训练师", info = "泰兰希尔/艾什教授", color = "profession", type = { "Alchemy", "Herbalism" }, textA = "RIGHT" },
+        { coord = 54576069, icon = 4620678, text = "制皮/剥皮/商人◆", title = "制皮/剥皮训练师/交易货物商人", info = "达丽亚娜/耶蕾娜·夜空\n\n迈斯林迪尔：出售2款家宅装饰（|cFF4499FF巨龙群岛补给|r）", color = "vendor", tags = { "profession", "vendor" }, textA = "LEFT" },
+        { coord = 47895674, icon = 1392955, text = "珠宝/锻造/采矿◆", title = "珠宝加工/锻造/采矿训练师", info = "艾莎·银露/塞兰妮亚/帕莉亚蕾", color = "profession", type = { "Jewelcrafting", "Blacksmithing", "Mining" }, textA = "LEFT" },
         -- 其他
         { coord = 51426602, icon = 413588, text = "坐骑", title = "驯豹人", info = "莱兰奈：出售暗夜精灵种族坐骑猎豹", color = "collection" },
         { coord = 50165924, icon = 1109100, text = "动画", title = "过往先知", info = "女祭司瑟尔德雷：可观看|cFF00FF00贝拉梅斯的建立/伊瑟拉的离别/玛法里奥的归来|r3段动画", color = "special" },
@@ -307,6 +307,7 @@ RoyMapGuide_MAP_DATA = {
     [85] = {
         group = "Orgrimmar",
         -- 传送
+        { coord = 48006260, text = "暗月马戏团", color = "vendor" },
         { coord = 39955091, icon = 135758, text = "月光林地◆", title = "月光林地传送门", info = "和赛纳里奥使者托尔·黑蹄对话（|cFF00FF00有海加尔守护者声望需求|r）", color = "portal", textA = "LEFT" },
         { coord = 43046470, icon = 135765, text = "雷霆崖", title = "通往雷霆崖的飞艇", color = "portal" },
         { coord = 50755557, icon = 135766, text = "幽暗城", title = "幽暗城传送门", color = "portal" },
@@ -322,17 +323,17 @@ RoyMapGuide_MAP_DATA = {
         { coord = 52435328, text = "荆棘谷", color = "portal" },
         -- 主要
         { coord = 53637877, icon = 134414, text = "旅店", title = "旅店（力量谷）", info = "格雷什卡", color = "inn" },
-        { coord = 32406476, icon = 134414, text = "旅店/兽栏/拍卖/银行◆", title = "旅店/兽栏/拍卖/银行（精神谷）", info = "希加姆比/克苏卡(1楼)\n\n拍卖/银行（2楼）", color = "inn", tags = {"inn", "stable", "service" }, textA = "LEFT" },
-        { coord = 38894864, icon = 134414, text = "旅店/兽栏/剥皮/裁缝◆", title = "旅店/裁缝训练师/剥皮训练师/兽栏（智慧谷）", info = "米瓦娜/希瓦希·三羽\n\n雷恩托/伦托", color = "inn", tags = {"inn", "profession", "stable"}, textA = "LEFT" },
+        { coord = 32406476, icon = 134414, text = "旅店/兽栏/拍卖/银行◆", title = "旅店/兽栏/拍卖/银行（精神谷）", info = "希加姆比/克苏卡(1楼)\n\n拍卖/银行（2楼）", color = "inn", tags = { "inn", "stable", "service" }, textA = "LEFT" },
+        { coord = 38894864, icon = 134414, text = "旅店/兽栏/剥皮/裁缝◆", title = "旅店/裁缝训练师/剥皮训练师/兽栏（智慧谷）", info = "米瓦娜/希瓦希·三羽\n\n雷恩托/伦托", color = "inn", tags = { "inn", "profession", "stable" }, textA = "LEFT" },
         { coord = 71304997, icon = 134414, text = "旅店", title = "旅店（荣誉谷）", info = "努法", color = "inn" },
-        { coord = 40828011, icon = 134414, text = "旅店/烹饪/草药/克罗米◆", title = "旅店/烹饪训练师/草药训练师/克罗米（大使馆）", info = "缇兹娜·银杯/风苏/林地栽培者卡多斯\n\n克罗米：切换时间线", color = "inn", tags = {"inn", "profession", "special" }, textA = "LEFT" },
-        { coord = 53987324, icon = 133784, text = "拍卖", title = "拍卖行（力量谷）", color = "auction" },
-        { coord = 41674887, icon = 133784, text = "拍卖", title = "拍卖行（智慧谷）", color = "auction" },
-        { coord = 66633627, icon = 133784, text = "拍卖", title = "拍卖行（荣誉谷）", color = "auction" },
-        { coord = 35857730, icon = 133784, text = "拍卖", title = "拍卖行（大使馆）", color = "auction" },
-        { coord = 48838319, icon = 413587, text = "银行", title = "银行及公会银行（力量谷）", color = "bank" },
-        { coord = 39904629, icon = 413587, text = "银行", title = "银行及公会银行（智慧谷）", color = "bank" },
-        { coord = 67585259, icon = 413587, text = "银行", title = "银行及公会银行（荣誉谷）", color = "bank" },
+        { coord = 40828011, icon = 134414, text = "旅店/烹饪/草药/克罗米◆", title = "旅店/烹饪训练师/草药训练师/克罗米（大使馆）", info = "缇兹娜·银杯/风苏/林地栽培者卡多斯\n\n克罗米：切换时间线", color = "inn", tags = { "inn", "profession", "special" }, textA = "LEFT" },
+        { coord = 53987324, icon = 133784, text = "拍卖", title = "拍卖行（力量谷）", color = "official" },
+        { coord = 41674887, icon = 133784, text = "拍卖", title = "拍卖行（智慧谷）", color = "official" },
+        { coord = 66633627, icon = 133784, text = "拍卖", title = "拍卖行（荣誉谷）", color = "official" },
+        { coord = 35857730, icon = 133784, text = "拍卖", title = "拍卖行（大使馆）", color = "official" },
+        { coord = 48838319, icon = 413587, text = "银行", title = "银行及公会银行（力量谷）", color = "official" },
+        { coord = 39904629, icon = 413587, text = "银行", title = "银行及公会银行（智慧谷）", color = "official" },
+        { coord = 67585259, icon = 413587, text = "银行", title = "银行及公会银行（荣誉谷）", color = "official" },
         -- 专业
         { coord = 49067056, icon = 441139, text = "考古", title = "考古学训练师（室内1楼）", info = "贝洛克·辉刃", color = "profession", type = "Archaeology" },
         { coord = 55684577, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "耶尔玛克", color = "profession", type = "Alchemy" },
@@ -349,16 +350,16 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55095587, icon = 4620676, text = "铭文", title = "铭文训练师（上层）（暗巷区）", info = "内罗格", color = "profession", type = "Inscription" },
         { coord = 39038551, icon = 4620679, text = "采矿", title = "采矿训练师（大使馆）", info = "蕾拉·碎石", color = "profession", type = "Mining" },
         { coord = 60745913, icon = 4620681, text = "裁缝", title = "裁缝训练师（暗巷区）", info = "玛加尔", color = "profession", type = "Tailoring" },
-        { coord = 44927771, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师（力量谷）", info = "罗格/古恩托", color = "profession", type = {"Blacksmithing", "Mining"}, textA = "RIGHT" },
-        { coord = 72313491, icon = 4620677, text = "珠宝/采矿◆", title = "珠宝加工/采矿训练师（荣誉谷）", info = "鲁格娜/马卡鲁", color = "profession", type = {"Jewelcrafting", "Mining"}, textA = "LEFT" },
-        { coord = 60905489, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师（暗巷区）", info = "卡洛雷克/苏尔德", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "RIGHT" },
+        { coord = 44927771, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师（力量谷）", info = "罗格/古恩托", color = "profession", type = { "Blacksmithing", "Mining" }, textA = "RIGHT" },
+        { coord = 72313491, icon = 4620677, text = "珠宝/采矿◆", title = "珠宝加工/采矿训练师（荣誉谷）", info = "鲁格娜/马卡鲁", color = "profession", type = { "Jewelcrafting", "Mining" }, textA = "LEFT" },
+        { coord = 60905489, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师（暗巷区）", info = "卡洛雷克/苏尔德", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "RIGHT" },
         -- 其他
-        { coord = 40346060, icon = 133801, text = "理发/外观◆", title = "理发店/眼镜外观兑换", info = "贝布莉·科弗库尔\n\n卡尼斯：出售5款|cFF00FF00眼镜外观|r", color = "barber", tags = {"barber", "vendor"}, textA = "LEFT" },
-        { coord = 47647448, icon = 133564, text = "幻化", title = "幻化师（力量谷）", info = "织幻者祖姆基", color = "transmog" },
-        { coord = 57926551, icon = 133564, text = "幻化", title = "幻化师/遗忘传说供应商（暗巷区）", info = "织幻者杜沙尔\n搜寻者克拉斯：出售|cFF00FF00丢失的老版本橙装|r", color = "transmog" },
-        { coord = 48837605, icon = 4696085, text = "商栈", title = "商栈", info = "赞希里商栈/宠物幻化处", color = "tradingpost" },
-        { coord = 38138713, icon = 1769016, text = "兽栏/裁缝◆", title = "兽栏/裁缝训练师（大使馆）", info = "赫恩·石羽/织魔者奥莉尔", color = "stable", tags = {"stable", "profession"}, textA = "LEFT" },
-        { coord = 62153527, icon = 1769016, text = "兽栏/坐骑◆", title = "兽栏/驯狼者（荣誉谷）", info = "姆罗格\n\n奥古纳罗：出售兽人职业坐骑战狼", color = "stable", tags = {"stable", "collection"}, textA = "LEFT" },
+        { coord = 40346060, icon = 133801, text = "理发/外观◆", title = "理发店/眼镜外观兑换", info = "贝布莉·科弗库尔\n\n卡尼斯：出售5款|cFF00FF00眼镜外观|r", color = "service", textA = "LEFT" },
+        { coord = 47647448, icon = 133564, text = "幻化", title = "幻化师（力量谷）", info = "织幻者祖姆基", color = "service" },
+        { coord = 57926551, icon = 133564, text = "幻化", title = "幻化师/遗忘传说供应商（暗巷区）", info = "织幻者杜沙尔\n搜寻者克拉斯：出售|cFF00FF00丢失的老版本橙装|r", color = "service" },
+        { coord = 48837605, icon = 4696085, text = "商栈", title = "商栈", info = "赞希里商栈/宠物幻化处", color = "service" },
+        { coord = 38138713, icon = 1769016, text = "兽栏/裁缝◆", title = "兽栏/裁缝训练师（大使馆）", info = "赫恩·石羽/织魔者奥莉尔", color = "stable", tags = { "stable", "profession" }, textA = "LEFT" },
+        { coord = 62153527, icon = 1769016, text = "兽栏/坐骑◆", title = "兽栏/驯狼者（荣誉谷）", info = "姆罗格\n\n奥古纳罗：出售兽人职业坐骑战狼", color = "stable", tags = { "stable", "collection" }, textA = "LEFT" },
         { coord = 38067808, icon = 413588, text = "坐骑", title = "三轮摩托商人", info = "卡尔·万金：出售地精种族坐骑三轮摩托", color = "collection" },
         { coord = 47995865, icon = 413588, text = "坐骑", title = "驭风者饲养员", info = "卓卡玛：出售双足飞龙坐骑", color = "collection" },
         { coord = 52555926, icon = 652131, text = "宠物", title = "战斗宠物训练师", info = "瓦佐克", color = "collection" },
@@ -367,7 +368,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48378114, icon = 7449410, text = "家宅", title = "促销装饰补给", info = "佳比：出售1款家宅装饰|cFF00FF00黑暗之门|r", color = "collection" },
         { coord = 47148002, icon = 514261, text = "公会", title = "公会商人/注册员/战袍商人", info = "古拉姆/乌特伦/伽雷尔：出售燃烧的远征版本的声望战袍", color = "vendor" },
         { coord = 48187177, icon = 1030900, text = "外观◆", title = "勇气/正义/传承正义军需官（室外2楼）", info = "杰姆斯瓦兹/贡娜/鲁戈克", color = "vendor", textA = "LEFT" },
-        { coord = 35786854, icon = 237556, text = "◆传送/铭文", title = "传送门训练师/铭文训练师（2楼）（精神谷）", info = "观星者吉拉吉/犹尔曼", color = "special", tags = {"special", "profession"}, textA = "RIGHT" },
+        { coord = 35786854, icon = 237556, text = "◆传送/铭文", title = "传送门训练师/铭文训练师（2楼）（精神谷）", info = "观星者吉拉吉/犹尔曼", color = "special", tags = { "special", "profession" }, textA = "RIGHT" },
         { coord = 74914326, icon = 237556, text = "传送", title = "传送门训练师（1楼）（荣誉谷）", info = "拉茜丝蕾·金星", color = "special" },
         { coord = 74274432, icon = 894556, text = "经验锁定◆", title = "经验锁定（3楼）", info = "斯拉兹", color = "special", textA = "LEFT" },
         { coord = 43903941, icon = 1109100, text = "动画", title = "动画短片", info = "伊萨里奥斯勋爵：可观看巨龙之魂副本中|cFF00FF00击败死亡之翼的动画|r", color = "special" },
@@ -379,7 +380,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 62174848, icon = 236179, text = "木桩", title = "木桩（城墙上）", color = "pvp" }
     },
 
-    [503] = {  -- 奥格瑞玛：搏击俱乐部
+    [503] = { -- 奥格瑞玛：搏击俱乐部
         group = "Orgrimmar",
         { coord = 50872916, icon = 2737714, text = "搏击俱乐部", title = "搏击俱乐部军需官", info = "保尔·诺斯：出售坐骑/宠物/战袍/衬衣/传家宝/家宅装饰/传送到搏击俱乐部的戒指", color = "quartermaster" }
     },
@@ -393,11 +394,11 @@ RoyMapGuide_MAP_DATA = {
         { coord = 15402567, icon = 135759, text = "奥格", title = "通往奥格瑞玛的飞艇", color = "portal" },
         -- 主要
         { coord = 45816471, icon = 134414, text = "旅店", title = "旅店", info = "帕拉", color = "inn" },
-        { coord = 40405178, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 47605859, icon = 413587, text = "银行", title = "银行", color = "bank" },
+        { coord = 40405178, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 47605859, icon = 413587, text = "银行", title = "银行", color = "official" },
         -- 专业
         { coord = 75042810, icon = 441139, text = "考古", title = "考古学训练师", info = "欧托·灰皮", color = "profession", type = "Archaeology" },
-        { coord = 46623331, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "本娜·冰蹄", color = "profession", type = "Alchemy" },
+        { coord = 46623319, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "本娜·冰蹄", color = "profession", type = "Alchemy" },
         { coord = 39385509, icon = 4620670, text = "锻造", title = "锻造训练师", info = "卡恩·石蹄", color = "profession", type = "Blacksmithing" },
         { coord = 50745311, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "阿丝卡·迷雾行者", color = "profession", type = "Cooking" },
         { coord = 45323849, icon = 4620672, text = "附魔", title = "附魔训练师", info = "泰戈·晨行者", color = "profession", type = "Enchanting" },
@@ -426,16 +427,16 @@ RoyMapGuide_MAP_DATA = {
         -- 传送
         { coord = 85271707, icon = 236778, text = "外域", title = "地狱火半岛传送门", color = "portal" },
         -- 主要
-        { coord = 67733788, icon = 134414, text = "旅店/兽栏◆", title = "旅店/兽栏（上层）", info = "诺曼/安雅·玛尔雷", color = "inn", tags = {"inn", "stable"}, textA = "LEFT" },
-        { coord = 71434666, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 67555242, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 64415240, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 60484645, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 60504171, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 64393582, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 67633589, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 71514190, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 65984409, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 67733788, icon = 134414, text = "旅店/兽栏◆", title = "旅店/兽栏（上层）", info = "诺曼/安雅·玛尔雷", color = "inn", tags = { "inn", "stable" }, textA = "LEFT" },
+        { coord = 71434666, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 67555242, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 64415240, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 60484645, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 60504171, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 64393582, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 67633589, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 71514190, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 65984409, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 75423770, icon = 441139, text = "考古", title = "考古学训练师", info = "亚当·霍萨克", color = "profession", type = "Archaeology" },
         { coord = 47777332, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "赫伯特·哈尔希医生", color = "profession", type = "Alchemy" },
@@ -447,10 +448,10 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54024957, icon = 4620675, text = "草药", title = "草药学训练师", info = "马尔萨·奥列斯塔", color = "profession", type = "Herbalism" },
         { coord = 61065800, icon = 4620676, text = "铭文", title = "铭文训练师", info = "玛尔迦·帕克雷", color = "profession", type = "Inscription" },
         { coord = 70763072, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "乔瑟夫·格里高利", color = "profession", type = "Tailoring" },
-        { coord = 56273687, icon = 4620677, text = "珠宝/采矿◆", title = "珠宝加工/采矿训练师", info = "内勒尔·费恩/布罗姆·基里安", color = "profession", type = {"Jewelcrafting", "Mining"}, textA = "LEFT" },
-        { coord = 70155918, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "亚瑟·摩尔/基里安·哈根", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "RIGHT" },
+        { coord = 56273687, icon = 4620677, text = "珠宝/采矿◆", title = "珠宝加工/采矿训练师", info = "内勒尔·费恩/布罗姆·基里安", color = "profession", type = { "Jewelcrafting", "Mining" }, textA = "LEFT" },
+        { coord = 70155918, icon = 4620678, text = "◆制皮/剥皮", title = "制皮/剥皮训练师", info = "亚瑟·摩尔/基里安·哈根", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "RIGHT" },
         -- 其他
-        { coord = 69974658, icon = 133801, text = "理发◆", title = "理发店（上层）", info = "纳兹尼克·苏萨弗", color = "barber", textA = "LEFT" },
+        { coord = 69974658, icon = 133801, text = "理发◆", title = "理发店（上层）", info = "纳兹尼克·苏萨弗", color = "service", textA = "LEFT" },
         { coord = 69864371, icon = 514261, text = "公会", title = "公会商人/注册员/战袍商人（下层）", info = "金·霍恩/克里斯托弗·德库尔/迈瑞尔·普莱森斯：出售燃烧的远征版本的声望战袍", color = "vendor" },
         { coord = 78167563, icon = 135360, text = "传家宝", title = "传家宝管理员", info = "艾斯特蕾·根德瑞：出售传家宝/传家宝升级道具/各个地图玩具|cFF00FF00侦查地图|r", color = "vendor" },
         { coord = 84151555, icon = 237556, text = "传送", title = "传送门训练师", info = "莱克斯顿·莫泰姆", color = "special" },
@@ -467,8 +468,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60805161, icon = 135759, text = "奥格", title = "奥格瑞玛传送门", color = "portal" },
         -- 主要
         { coord = 44974323, icon = 134414, text = "旅店", title = "旅店", info = "娜宁·晨光", color = "inn" },
-        { coord = 54672562, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 51376191, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 54672562, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 51376191, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 专业
         { coord = 73613118, icon = 441139, text = "考古", title = "考古学训练师/考古碎片", info = "丽娜·碎轮\n\n瑟卡（墙外）：出售以下商品\n\n各种考古碎片，至少考古600（|cFF4499FF修复的遗物|r）\n\n|cFF00FF00德拉诺考古学家的地图|r：随机分布德拉诺挖掘场（需要|cFF00FF00鸦人流亡者|r声望崇拜）\n\n|cFF00FF00德拉诺考古学家的磁石|r：随机传送到德拉诺可用的挖掘场（需要|cFF00FF00鸦人流亡者|r声望崇拜）", color = "profession", type = "Archaeology" },
         { coord = 60952638, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "克里斯托弗·柯西", color = "profession", type = "Alchemy" },
@@ -485,7 +486,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48703130, icon = 4620680, text = "剥皮", title = "剥皮训练师", info = "孔达尔·猎誓", color = "profession", type = "Skinning" },
         { coord = 59424281, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "塞莎·银血", color = "profession", type = "Tailoring" },
         -- 其他
-        { coord = 58565293, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者贾索尔", color = "transmog" },
+        { coord = 58565293, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者贾索尔", color = "service" },
         { coord = 77435949, icon = 1769016, text = "兽栏", title = "兽栏", info = "乌佳", color = "stable" },
         { coord = 42553642, icon = 1001490, text = "图纸", title = "要塞图纸商人", info = "托格·菲力克辛顿", color = "unique" },
         { coord = 66636426, icon = 1061300, text = "水晶", title = "埃匹希斯水晶商人", info = "共有6位，出售坐骑|cFF00FF00苔皮淡水兽|r/要塞追随者合约|cFF00FF00寻晨者鲁卡里斯|r", color = "unique" },
@@ -509,21 +510,21 @@ RoyMapGuide_MAP_DATA = {
         { coord = 34751160, icon = 134414, text = "旅店", title = "旅店（佐卡罗广场上）", info = "可悲的拉克尔", color = "inn" },
         { coord = 38651627, icon = 134414, text = "旅店", title = "旅店（佐卡罗广场下）", info = "保镖“铁手伙计”罗茜", color = "inn" },
         { coord = 52631722, icon = 134414, text = "旅店", title = "旅店（赞枢尔）", info = "塔努布", color = "inn" },
-        { coord = 45034021, icon = 133784, text = "◆拍卖/拆解/工程", title = "拍卖行（工程限定）/拆解大师Mk1型/工程学训练师", color = "auction", tags = {"auction", "special", "profession"}, textA = "RIGHT" },
+        { coord = 45034021, icon = 133784, text = "◆拍卖/拆解/工程", title = "拍卖行（工程限定）/拆解大师Mk1型/工程学训练师", color = "official", tags = { "official", "special", "profession" }, textA = "RIGHT" },
         -- 专业
         { coord = 42223797, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "聪明的库玛莉", color = "profession", type = "Alchemy" },
         { coord = 52469044, icon = 4620671, text = "烹饪◆", title = "烹饪训练师（2层）", info = "豪查", color = "profession", type = "Cooking", textA = "LEFT" },
-        { coord = 38091416, icon = 4620671, text = "烹饪", title = "烹饪训练师（2层）", info = "豪查", color = "profession", type = "Cooking" }, 
+        { coord = 38091416, icon = 4620671, text = "烹饪", title = "烹饪训练师（2层）", info = "豪查", color = "profession", type = "Cooking" },
         { coord = 50522336, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "安静的塔莉", color = "profession", type = "Fishing" },
         { coord = 42103560, icon = 4620675, text = "草药", title = "草药学训练师", info = "贾登·弗拉", color = "profession", type = "Herbalism" },
         { coord = 42333971, icon = 4620676, text = "铭文", title = "铭文训练师", info = "记载者伽祖尔（工匠平台）", color = "profession", type = "Inscription" },
         { coord = 39201745, icon = 4620676, text = "铭文", title = "铭文训练师", info = "托可（佐卡罗广场）", color = "profession", type = "Inscription" },
         { coord = 36551789, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "米力奈·哈吉特", color = "profession", type = "Tailoring" },
-        { coord = 43623830, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师", info = "掌炉者扎克阿尔/金匠西科特", color = "profession", type = {"Blacksmithing", "Mining"}, textA = "RIGHT" },
-        { coord = 44073462, icon = 1392955, text = "◆裁缝/制皮/剥皮", title = "裁缝/制皮/剥皮训练师（工匠平台）", info = "耐心的品金/赞约/“快刀”拉娜", color = "profession", type = {"Tailoring", "Leatherworking", "Skinning"}, textA = "RIGHT" },
+        { coord = 43623830, icon = 4620670, text = "◆锻造/采矿", title = "锻造/采矿训练师", info = "掌炉者扎克阿尔/金匠西科特", color = "profession", type = { "Blacksmithing", "Mining" }, textA = "RIGHT" },
+        { coord = 44073462, icon = 1392955, text = "◆裁缝/制皮/剥皮", title = "裁缝/制皮/剥皮训练师（工匠平台）", info = "耐心的品金/赞约/“快刀”拉娜", color = "profession", type = { "Tailoring", "Leatherworking", "Skinning" }, textA = "RIGHT" },
         -- 其他
-        { coord = 47358105, icon = 133801, text = "理发", title = "理发店（2层）", info = "康纳·响痕", color = "barber" },
-        { coord = 54488849, icon = 133564, text = "◆幻化/R币", title = "幻化师/R币兑换（2层）", info = "织幻者哈伊里\n\n祖尔温：可用金币/职业大厅资源/荣耀印记兑换|cFF00FF00战痕命运印记|r", tags = {"transmog", "special" }, color = "transmog" },
+        { coord = 47358105, icon = 133801, text = "理发", title = "理发店（2层）", info = "康纳·响痕", color = "service" },
+        { coord = 54488849, icon = 133564, text = "◆幻化/R币", title = "幻化师/R币兑换（2层）", info = "织幻者哈伊里\n\n祖尔温：可用金币/职业大厅资源/荣耀印记兑换|cFF00FF00战痕命运印记|r", tags = { "service", "special" }, color = "service" },
         { coord = 47968914, icon = 1769016, text = "兽栏◆", title = "兽栏（3层）", info = "驭兽者苏佳妮", color = "stable", textA = "LEFT" },
         { coord = 45773630, icon = 1769016, text = "兽栏", title = "兽栏（巨擘封印）", info = "驭兽者卡拉塔克", color = "stable" },
         { coord = 55933236, icon = 652131, text = "宠物", title = "宠物商人（室内）", info = "快乐的霍罗阿：出售2款玩具和4款宠物", color = "collection" },
@@ -535,7 +536,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 51833502, icon = 236179, text = "木桩", title = "木桩（室内）", color = "pvp" }
     },
 
-    [1163] = {  -- 达萨罗：巨擘封印
+    [1163] = { -- 达萨罗：巨擘封印
         group = "Dazaralor",
         -- 传送
         { coord = 73796238, icon = 135761, text = "银月城", title = "银月城传送门", color = "portal" },
@@ -545,14 +546,14 @@ RoyMapGuide_MAP_DATA = {
         { coord = 62948538, icon = 3012072, text = "纳沙塔尔", title = "纳沙塔尔传送门", info = "需要|cFF00FF00做主线任务|r才能看到", color = "portal" },
         -- 主要
         { coord = 48757191, icon = 134414, text = "旅店", title = "旅店", info = "“美人”布丽琳", color = "inn" },
-        { coord = 30526779, icon = 413587, text = "银行", title = "银行及公会银行", info = "|cFFEE8800作者吐槽：室外是“巨擘封印”地图，室内是“祖达萨”区域地图，直接退了2级，离谱|r",color = "bank" },
+        { coord = 30526779, icon = 413587, text = "银行", title = "银行及公会银行", info = "|cFFEE8800作者吐槽：室外是“巨擘封印”地图，室内是“祖达萨”区域地图，直接退了2级，离谱|r", color = "official" },
         -- 专业
         { coord = 32003112, icon = 441139, text = "考古", title = "考古学训练师", info = "考察者阿勒琳达", color = "profession", type = "Archaeology" },
         -- 其他
         { coord = 66997347, icon = 237556, text = "传送", title = "传送门训练师", info = "首席传送师欧库勒斯", color = "special" }
     },
 
-    [1164] = {  -- 达萨罗：记载者大厅
+    [1164] = { -- 达萨罗：记载者大厅
         group = "Dazaralor",
         -- 专业
         { coord = 28524989, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "皇家大厨提萨拉", color = "profession", type = "Cooking" },
@@ -579,10 +580,10 @@ RoyMapGuide_MAP_DATA = {
         -- 主要
         { coord = 28294936, icon = 134414, text = "旅店", title = "旅店（奥尔多）", info = "旅店老板米娜蕾", color = "inn" },
         { coord = 56328155, icon = 134414, text = "旅店", title = "旅店（占星者）", info = "旅店老板海索恩", color = "inn" },
-        { coord = 51192696, icon = 133784, text = "拍卖", title = "拍卖行（奥尔多）", color = "auction" },
-        { coord = 56896273, icon = 133784, text = "拍卖", title = "拍卖行（占星者）", color = "auction" },
-        { coord = 48092930, icon = 413587, text = "银行", title = "银行及公会银行（奥尔多）", color = "bank" },
-        { coord = 60176037, icon = 413587, text = "银行", title = "银行及公会银行（占星者）", color = "bank" },
+        { coord = 51192696, icon = 133784, text = "拍卖", title = "拍卖行（奥尔多）", color = "official" },
+        { coord = 56896273, icon = 133784, text = "拍卖", title = "拍卖行（占星者）", color = "official" },
+        { coord = 48092930, icon = 413587, text = "银行", title = "银行及公会银行（奥尔多）", color = "official" },
+        { coord = 60176037, icon = 413587, text = "银行", title = "银行及公会银行（占星者）", color = "official" },
         -- 专业
         { coord = 62667033, icon = 441139, text = "考古", title = "考古学训练师", info = "搜寻者波杜鲁", color = "profession", type = "Archaeology" },
         { coord = 45632151, icon = 4620669, text = "炼金", title = "炼金术训练师（2层）（贫民窟）", info = "罗罗基姆", color = "profession", type = "Alchemy" },
@@ -590,18 +591,18 @@ RoyMapGuide_MAP_DATA = {
         { coord = 63106837, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "杰克·塔博尔", color = "profession", type = "Cooking" },
         { coord = 36022074, icon = 4620677, text = "珠宝", title = "珠宝加工训练师（奥尔多上）", info = "哈曼纳尔", color = "profession", type = "Jewelcrafting" },
         { coord = 63976590, icon = 4620680, text = "剥皮", title = "剥皮训练师（贫民窟）", info = "塞莫尔", color = "profession", type = "Skinning" },
-        { coord = 38473015, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师（奥尔多）", info = "炼金师卡恩胡/吉嘉", color = "profession", type = {"Alchemy", "Herbalism"}, textA = "LEFT" },
-        { coord = 38297097, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师（占星者）", info = "埃尔辛/草药学家奥莱拉", color = "profession", type = {"Alchemy", "Herbalism"}, textA = "LEFT" },
-        { coord = 37663161, icon = 1392955, text = "◆工程/锻造", title = "工程/锻造训练师（奥尔多）", info = "技师米希拉/奥努度", color = "profession", type = {"Engineering", "Blacksmithing"}, textA = "RIGHT" },
-        { coord = 43656509, icon = 1392955, text = "◆工程/锻造", title = "工程学/锻造训练师（占星者）", info = "工程师辛蓓/巴利尔", color = "profession", type = {"Engineering", "Blacksmithing"}, textA = "RIGHT" },
-        { coord = 36294393, icon = 1392955, text = "◆铭文/附魔", title = "铭文/附魔训练师（奥尔多）", info = "记录员利迪欧/苏蕾", color = "profession", type = {"Inscription", "Enchanting"}, textA = "RIGHT" },
-        { coord = 55747451, icon = 1392955, text = "铭文/附魔◆", title = "铭文/附魔训练师（占星者）", info = "抄写员兰罗尔/附魔师安蒂亚拉", color = "profession", type = {"Inscription", "Enchanting"}, textA = "LEFT" },
-        { coord = 36034830, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工（奥尔多下）/采矿训练师", info = "奈米哈/弗诺", color = "profession", type = {"Jewelcrafting", "Mining"}, textA = "RIGHT" },
-        { coord = 58527511, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工/采矿训练师（占星者）", info = "吉蕾布莉·银丝/韩里尔", color = "profession", type = {"Jewelcrafting", "Mining"}, textA = "RIGHT" },
-        { coord = 67276742, icon = 1392955, text = "◆制皮/特殊裁缝", title = "制皮/暗纹/魔焰/月布裁缝训练师（贫民窟）", info = "达尔玛里/安迪恩·达克斯宾/金吉·斯比维尔/纳丝玛拉·月歌", color = "profession", type = {"Leatherworking", "Tailoring"}, textA = "RIGHT" },
-        { coord = 41006334, icon = 1392955, text = "剥皮/裁缝/制皮◆", title = "剥皮/裁缝/制皮训练师（占星者）", info = "伊尔杜/米拉丽丝/戴恩瑞尔", color = "profession", type = {"Skinning", "Tailoring", "Leatherworking"}, textA = "LEFT" },
-        { coord = 37452724, icon = 1392955, text = "剥皮/裁缝/制皮◆", title = "剥皮/裁缝/制皮训练师（奥尔多）", info = "德雷姆/编织者欧尔/库里姆", color = "profession", type = {"Skinning", "Tailoring","Leatherworking" }, textA = "LEFT" },
-        { coord = 43998965, icon = 1392955, text = "专业", title = "全专业技能（奥尔多）", info = "每个书柜代表一个专业，可学习外域专业技能和制作外域家宅装饰", type = {"Alchemy", "Blacksmithing", "Enchanting", "Engineering", "Herbalism", "Inscription", "Jewelcrafting", "Leatherworking", "Mining", "Skinning", "Tailoring"}, color = "profession" },
+        { coord = 38473015, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师（奥尔多）", info = "炼金师卡恩胡/吉嘉", color = "profession", type = { "Alchemy", "Herbalism" }, textA = "LEFT" },
+        { coord = 38297097, icon = 4620669, text = "炼金/草药◆", title = "炼金术/草药学训练师（占星者）", info = "埃尔辛/草药学家奥莱拉", color = "profession", type = { "Alchemy", "Herbalism" }, textA = "LEFT" },
+        { coord = 37663161, icon = 1392955, text = "◆工程/锻造", title = "工程/锻造训练师（奥尔多）", info = "技师米希拉/奥努度", color = "profession", type = { "Engineering", "Blacksmithing" }, textA = "RIGHT" },
+        { coord = 43656509, icon = 1392955, text = "◆工程/锻造", title = "工程学/锻造训练师（占星者）", info = "工程师辛蓓/巴利尔", color = "profession", type = { "Engineering", "Blacksmithing" }, textA = "RIGHT" },
+        { coord = 36294393, icon = 1392955, text = "◆铭文/附魔", title = "铭文/附魔训练师（奥尔多）", info = "记录员利迪欧/苏蕾", color = "profession", type = { "Inscription", "Enchanting" }, textA = "RIGHT" },
+        { coord = 55747451, icon = 1392955, text = "铭文/附魔◆", title = "铭文/附魔训练师（占星者）", info = "抄写员兰罗尔/附魔师安蒂亚拉", color = "profession", type = { "Inscription", "Enchanting" }, textA = "LEFT" },
+        { coord = 36034830, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工（奥尔多下）/采矿训练师", info = "奈米哈/弗诺", color = "profession", type = { "Jewelcrafting", "Mining" }, textA = "RIGHT" },
+        { coord = 58527511, icon = 4620677, text = "◆珠宝/采矿", title = "珠宝加工/采矿训练师（占星者）", info = "吉蕾布莉·银丝/韩里尔", color = "profession", type = { "Jewelcrafting", "Mining" }, textA = "RIGHT" },
+        { coord = 67276742, icon = 1392955, text = "◆制皮/特殊裁缝", title = "制皮/暗纹/魔焰/月布裁缝训练师（贫民窟）", info = "达尔玛里/安迪恩·达克斯宾/金吉·斯比维尔/纳丝玛拉·月歌", color = "profession", type = { "Leatherworking", "Tailoring" }, textA = "RIGHT" },
+        { coord = 41006334, icon = 1392955, text = "剥皮/裁缝/制皮◆", title = "剥皮/裁缝/制皮训练师（占星者）", info = "伊尔杜/米拉丽丝/戴恩瑞尔", color = "profession", type = { "Skinning", "Tailoring", "Leatherworking" }, textA = "LEFT" },
+        { coord = 37452724, icon = 1392955, text = "剥皮/裁缝/制皮◆", title = "剥皮/裁缝/制皮训练师（奥尔多）", info = "德雷姆/编织者欧尔/库里姆", color = "profession", type = { "Skinning", "Tailoring", "Leatherworking" }, textA = "LEFT" },
+        { coord = 43998965, icon = 1392955, text = "专业", title = "全专业技能（奥尔多）", info = "每个书柜代表一个专业，可学习外域专业技能和制作外域家宅装饰", type = { "Alchemy", "Blacksmithing", "Enchanting", "Engineering", "Herbalism", "Inscription", "Jewelcrafting", "Leatherworking", "Mining", "Skinning", "Tailoring" }, color = "profession" },
         -- 其他
         { coord = 28604777, icon = 1769016, text = "兽栏", title = "兽栏（奥尔多）", info = "奥尔鲁赫", color = "stable" },
         { coord = 55987999, icon = 1769016, text = "兽栏", title = "兽栏（占星者）", info = "伊苏瑞尔", color = "stable" },
@@ -636,11 +637,11 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50253952, icon = 134414, text = "旅店", title = "旅店（中立）", info = "艾米丝·埃索盖斯", color = "inn" },
         { coord = 44676333, icon = 134414, text = "旅店", title = "旅店（联盟）", info = "伊丝拉米·轻风", color = "inn" },
         { coord = 65633217, icon = 134414, text = "旅店", title = "旅店（部落）", info = "兽女乌达", color = "inn" },
-        { coord = 38522511, icon = 133784, text = "拍卖", title = "蒸汽动力拍卖师", color = "auction" },
-        { coord = 37095479, icon = 133784, text = "拍卖/套装◆", title = "蒸汽动力拍卖师/传承正义军需官（银色领地2楼）", info = "布拉斯博特·机钳/5位传承正义军需官", color = "auction", tags = {"auction", "vendor"}, textA = "LEFT" },
-        { coord = 65512345, icon = 133784, text = "◆拍卖/套装", title = "蒸汽动力拍卖师/传承正义军需官", info = "雷加纳德·弧炎/5位传承正义军需官", color = "auction", tags = {"auction", "vendor"}, textA = "RIGHT" },
-        { coord = 43977693, icon = 413587, text = "银行", title = "银行及公会银行（联盟旁）", color = "bank" },
-        { coord = 52861801, icon = 413587, text = "银行", title = "银行及公会银行（部落旁）", color = "bank" },
+        { coord = 38522511, icon = 133784, text = "拍卖", title = "蒸汽动力拍卖师", color = "official" },
+        { coord = 37095479, icon = 133784, text = "拍卖/套装◆", title = "蒸汽动力拍卖师/传承正义军需官（银色领地2楼）", info = "布拉斯博特·机钳/5位传承正义军需官", color = "official", tags = { "official", "vendor" }, textA = "LEFT" },
+        { coord = 65512345, icon = 133784, text = "◆拍卖/套装", title = "蒸汽动力拍卖师/传承正义军需官", info = "雷加纳德·弧炎/5位传承正义军需官", color = "official", tags = { "official", "vendor" }, textA = "RIGHT" },
+        { coord = 43977693, icon = 413587, text = "银行", title = "银行及公会银行（联盟旁）", color = "official" },
+        { coord = 52861801, icon = 413587, text = "银行", title = "银行及公会银行（部落旁）", color = "official" },
         -- 专业
         { coord = 48353820, icon = 441139, text = "考古", title = "考古学训练师", info = "博学者达瑞妮斯", color = "profession", type = "Archaeology" },
         { coord = 42653204, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "林奇·黑箭", color = "profession", type = "Alchemy" },
@@ -655,9 +656,9 @@ RoyMapGuide_MAP_DATA = {
         { coord = 40673536, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "提莫斯·琼斯\n\n哈罗德·温斯顿：出售戒指|cFF00FF00肯瑞托戒指|r，可传送到达拉然", color = "profession", type = "Jewelcrafting" },
         { coord = 41492568, icon = 4620679, text = "采矿", title = "采矿训练师", info = "杰迪安·汉德尔斯", color = "profession", type = "Mining" },
         { coord = 36133355, icon = 4620681, text = "裁缝", title = "裁缝训练师/特殊裁缝商人", info = "查理·沃尔斯/月布裁缝专家埃德尔鲁·夏叶/魔焰裁缝专家兰尔拉·亮纹/暗纹裁缝专家琳娜·布鲁德", color = "profession", type = "Tailoring" },
-        { coord = 34762842, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "蒂亚妮·坎宁斯/迪尔克·马克斯", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 34762842, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "蒂亚妮·坎宁斯/迪尔克·马克斯", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
-        { coord = 52283154, icon = 133801, text = "理发", title = "理发店", info = "吉兹·考波克利", color = "barber" },
+        { coord = 52283154, icon = 133801, text = "理发", title = "理发店", info = "吉兹·考波克利", color = "service" },
         { coord = 59633741, icon = 1769016, text = "兽栏", title = "兽栏", info = "塔西娅·幽谷", color = "stable" },
         { coord = 58833900, icon = 652131, text = "宠物", title = "宠物补给", info = "布琳妮：出售2款玩具和4款宠物", color = "collection" },
         { coord = 44814562, icon = 134508, text = "玩具", title = "玩具商人", info = "耶比托·乔巴斯/发条助手：出售多款玩具和宠物", color = "collection" },
@@ -677,11 +678,11 @@ RoyMapGuide_MAP_DATA = {
         { coord = 66396774, text = "紫罗兰监狱", color = "instance" }
     },
 
-    [126] = {  -- 达拉然（诺森德）：下水道
+    [126] = { -- 达拉然（诺森德）：下水道
         group = "DalaranNorthrend",
         -- 主要
         { coord = 35465758, icon = 134414, text = "旅店", title = "旅店", info = "旅店老板埃因·格林", color = "inn" },
-        { coord = 32515535, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
+        { coord = 32515535, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
         -- 其他
         { coord = 64171658, icon = 1030900, text = "商人", title = "魔法材料商人", info = "达拉希尔：出售1款宠物|cFF00FF00魅影精灵|r", color = "vendor" },
         { coord = 47362760, icon = 133740, text = "书商", title = "鬼祟的书商", info = "卡维兹·洛典：出售各种|cFF00FF00一部催人泪下的言情小说|r和萨满技能|cFF00FF00妖术书：蟑螂|r", color = "unique" },
@@ -704,14 +705,14 @@ RoyMapGuide_MAP_DATA = {
         { coord = 49794013, icon = 134414, text = "旅店", title = "旅店（中立）", info = "艾米丝·埃索盖斯", color = "inn" },
         { coord = 44196374, icon = 134414, text = "旅店", title = "旅店（联盟）", info = "伊丝拉米·轻风", color = "inn" },
         { coord = 65423222, icon = 134414, text = "旅店", title = "旅店（部落）", info = "兽女乌达", color = "inn" },
-        { coord = 43497742, icon = 413587, text = "银行", title = "银行及公会银行（联盟旁）", color = "bank" },
-        { coord = 52441805, icon = 413587, text = "银行", title = "银行及公会银行（部落旁）", color = "bank" },
+        { coord = 43497742, icon = 413587, text = "银行", title = "银行及公会银行（联盟旁）", color = "official" },
+        { coord = 52441805, icon = 413587, text = "银行", title = "银行及公会银行（部落旁）", color = "official" },
         -- 专业
         { coord = 41212644, icon = 441139, text = "考古", title = "考古学训练师", info = "博学者达瑞妮斯", color = "profession", type = "Archaeology" },
         { coord = 42043177, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "林奇·黑箭/德崔斯·瓦德拉", color = "profession", type = "Alchemy" },
         { coord = 39706651, icon = 4620671, text = "烹饪", title = "烹饪训练师/烹饪订单（联盟）", info = "凯瑟琳·李\n\n诺米：可下达烹饪订单", color = "profession", type = "Cooking" },
         { coord = 69973895, icon = 4620671, text = "◆烹饪", title = "烹饪训练师/烹饪订单（部落）", info = "埃维罗·隆古巴\n\n诺米：可下达烹饪订单", color = "profession", type = "Cooking", textA = "RIGHT" },
-        { coord = 39224093, icon = 4620672, text = "附魔/幻化◆", title = "附魔训练师/幻化师", info = "附魔师纳萨尼斯/织幻者图维斯", color = "profession", tags = {"profession", "transmog"}, textA = "LEFT" },
+        { coord = 39224093, icon = 4620672, text = "附魔/幻化◆", title = "附魔训练师/幻化师", info = "附魔师纳萨尼斯/织幻者图维斯", color = "profession", tags = { "profession", "service" }, textA = "LEFT" },
         { coord = 38812472, icon = 4620673, text = "工程", title = "工程学训练师", info = "迪墨菲·欧申克/钳工蒂迪", color = "profession", type = "Engineering" },
         { coord = 52836560, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "玛西娅·切斯", color = "profession", type = "Fishing" },
         { coord = 42343389, icon = 4620675, text = "草药", title = "草药学训练师", info = "莉亚娜·泰/奎茵·柔步", color = "profession", type = "Herbalism" },
@@ -719,9 +720,9 @@ RoyMapGuide_MAP_DATA = {
         { coord = 40053529, icon = 4620677, text = "珠宝", title = "珠宝加工训练师/珠宝商人", info = "提莫斯·琼斯\n\n斯米克斯·璃目：出售戒指|cFF00FF00肯瑞托强化指环|r，可传送到达拉然", color = "profession", type = "Jewelcrafting" },
         { coord = 46092664, icon = 4620679, text = "采矿", title = "采矿训练师", info = "迪格丝大妈", color = "profession", type = "Mining" },
         { coord = 35003461, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "坦妮瑟娅", color = "profession", type = "Tailoring" },
-        { coord = 35082943, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "娜穆·月水/蒂亚妮·坎宁斯/泰尼德·怒金\n孔达尔·猎誓", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 35082943, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "娜穆·月水/蒂亚妮·坎宁斯/泰尼德·怒金\n孔达尔·猎誓", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
-        { coord = 51863166, icon = 133801, text = "理发", title = "理发店", info = "吉兹·考波克利", color = "barber" },
+        { coord = 51863166, icon = 133801, text = "理发", title = "理发店", info = "吉兹·考波克利", color = "service" },
         { coord = 59233762, icon = 1769016, text = "兽栏", title = "兽栏", info = "塔西娅·幽谷", color = "stable" },
         { coord = 58453916, icon = 652131, text = "◆宠物/哀嚎/死矿", title = "宠物商人/哀嚎洞穴/死亡矿井传送门", info = "达姆斯：出售6款宠物和玩具|cFF00FF00娜茜萨的镜子|r，让宠物变成你的样子\n\n缇菲·机簧（联盟）/吉雅达·金索（部落）：出售6款宠物和玩具|cFF00FF00魔法宠物镜|r，让你变成宠物的样子\n\n玛纳波夫：对话可传送到|cFF00FF00哀嚎洞穴/死亡矿井|r", color = "collection", textA = "RIGHT" },
         { coord = 43904662, icon = 134508, text = "玩具", title = "玩具商人", info = "耶比托·乔巴斯：出售多款玩具和宠物，包括玩具|cFF00FF00棱彩装饰|r", color = "collection" },
@@ -734,7 +735,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 44743195, icon = 1417744, text = "血商", title = "血商", info = "伊尔妮雅·血棘：出售军团版本各种材料和职业大厅资源（|cFF4499FF萨格拉斯之血|r）", color = "unique" },
         { coord = 57115353, icon = 133939, text = "外观", title = "卖花女", info = "爱丽丝·普里洛斯：出售6款|cFF00FF00花朵副手外观|r", color = "vendor" },
         { coord = 48811361, icon = 1604168, text = "古怪硬币◆", title = "虚空宝库管理员", info = "苏伊奥斯：出售坐骑|cFF00FF00阿坎迪安战龟|r/玩具|cFF00FF00圣光微粒|r（商品随机刷新）", color = "unique" },
-        { coord = 45172908, icon = 236521, text = "◆橙装/锻造", title = "橙装商人/锻造训练师", info = "奥法工匠维迪尔：出售军团版本全职业橙装（|cFF4499FF觉醒精华|r）/奥拉尔德·施米尔", color = "special", tags = {"unique", "profession"}, textA = "RIGHT" },
+        { coord = 45172908, icon = 236521, text = "◆橙装/锻造", title = "橙装商人/锻造训练师", info = "奥法工匠维迪尔：出售军团版本全职业橙装（|cFF4499FF觉醒精华|r）/奥拉尔德·施米尔", color = "special", tags = { "unique", "profession" }, textA = "RIGHT" },
         { coord = 55994701, icon = 237556, text = "传送", title = "传送门训练师", info = "大法师塞琳德拉", color = "special" },
         { coord = 56906716, icon = 1604167, text = "R币", title = "R币兑换", info = "大法师兰达洛克：可用金币/职业大厅资源/荣耀印记兑换|cFF00FF00破碎命运印记|r", color = "special" },
         { coord = 25914458, icon = 134156, text = "动画/克罗米◆", title = "动画短片/场景战役", info = "罗伯特·纽哈斯：可观看|cFF00FF00伊利丹动画/卡德加动画|r\n\n克罗米的影像：可进入|cFF00FF00拯救克罗米|r场景战役，退出会被传送到诺森德龙眠神殿顶层", color = "special", textA = "LEFT" },
@@ -745,9 +746,9 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65576746, text = "紫罗兰监狱", color = "instance" }
     },
 
-    [628] = {  -- 达拉然（破碎群岛）：下水道
+    [628] = { -- 达拉然（破碎群岛）：下水道
         group = "DalaranLegion",
-        { coord = 71401794, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "blackmarket" },
+        { coord = 71401794, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "official" },
         { coord = 58265750, icon = 652131, text = "宠物", title = "宠物商人", info = "劳拉·马利：出售宠物|cFF00FF00阴沟水母|r和2款制皮图样，学习后可制作玩具|cFF00FF00火圈/皮质宠物缰绳|r（|cFF4499FF盲目之眼|r）", color = "collection" },
         { coord = 46605613, icon = 801132, text = "商人", title = "凶狠的术士", info = "马修·莱比斯：出售铭文工艺图|cFF00FF00魔典：空灵领主|r，学习后可制作术士空灵领主宠物外观，并在理发店解锁（|cFF4499FF盲目之眼|r）", color = "vendor" },
         { coord = 66217418, icon = 801132, text = "商人", title = "魔法物品（2楼）", info = "达兹克·“普罗德摩尔”：出售裁缝图样|cFF00FF00衣柜：达拉然平民|r（|cFF4499FF盲目之眼|r）", color = "vendor" },
@@ -755,7 +756,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 76108359, icon = 134743, text = "◆语言药剂", title = "语言药剂商人", info = "菲兹·电胆：出售|cFF00FF00语言药剂|r，可看懂敌对阵营说话", color = "unique", textA = "RIGHT" }
     },
 
-    [629] = {  -- 达拉然（破碎群岛）：守护者大厅
+    [629] = { -- 达拉然（破碎群岛）：守护者大厅
         group = "DalaranLegion",
         -- 传送
         { coord = 33867859, icon = 5927657, text = "◆泰洛古斯裂隙", title = "泰洛古斯裂隙传送门", color = "portal", textA = "RIGHT" },
@@ -765,7 +766,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 32027155, icon = 1530372, text = "卡拉赞", title = "卡拉赞传送门", color = "portal" },
         -- 其他
         { coord = 33348447, icon = 3015740, text = "残忆", title = "残忆商人（绝版）", info = "怀念者阿穆尔", color = "unique" },
-        { coord = 30588120, icon = 1033586, text = "升级", title = "物品升级", info = "库佐尔兹", color = "upgrade" }
+        { coord = 30588120, icon = 1033586, text = "升级", title = "物品升级", info = "库佐尔兹", color = "service" }
     },
 
     --------------------------------------------------------------------------------
@@ -782,25 +783,25 @@ RoyMapGuide_MAP_DATA = {
         { coord = 52105785, icon = 450907, text = "上楼", title = "上楼", color = "portal" },
         -- 主要
         { coord = 67465034, icon = 134414, text = "旅店", title = "旅店", info = "旅店老板塔·雷拉", color = "inn" },
-        { coord = 60442939, icon = 413587, text = "银行", title = "银行", color = "bank" },
-        { coord = 65193601, icon = 413587, text = "◆公会银行", title = "公会银行", color = "bank", textA = "RIGHT" },
+        { coord = 60442939, icon = 413587, text = "银行", title = "银行", color = "official" },
+        { coord = 65193601, icon = 413587, text = "◆公会银行", title = "公会银行", color = "official", textA = "RIGHT" },
         -- 专业
         { coord = 39244039, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "炼药师奥·派尔", color = "profession", type = "Alchemy" },
         { coord = 40513147, icon = 4620670, text = "锻造", title = "锻造训练师", info = "匠人奥·伯克", color = "profession", type = "Blacksmithing" },
         { coord = 46822266, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "厨师奥·克鲁特", color = "profession", type = "Cooking" },
         { coord = 48392942, icon = 4620672, text = "附魔", title = "附魔训练师", info = "灌魔师奥·弗雷什", color = "profession", type = "Enchanting" },
-        { coord = 38084474, icon = 4620673, text = "◆工程/拍卖", title = "工程学训练师/全息拍卖师（工程学限定）", info = "机械师奥·古尔/光子齿轮议价者", color = "profession", tags = {"profession", "auction"}, textA = "RIGHT" },
+        { coord = 38084474, icon = 4620673, text = "◆工程/拍卖", title = "工程学训练师/全息拍卖师（工程学限定）", info = "机械师奥·古尔/光子齿轮议价者", color = "profession", tags = { "profession", "official" }, textA = "RIGHT" },
         { coord = 46172636, icon = 4620674, text = "钓鱼", title = "钓鱼训练师/钓鱼商人", info = "寻回者奥·普林\n\n经销商奥·那格勒：出售|cFF00FF00“掮灵垂钓器”|r", color = "profession", type = "Fishing" },
         { coord = 40223827, icon = 4620675, text = "草药", title = "草药学训练师", info = "遴选师奥·玛尔", color = "profession", type = "Herbalism" },
         { coord = 36503670, icon = 4620676, text = "铭文", title = "铭文训练师", info = "抄写员奥·泰希", color = "profession", type = "Inscription" },
         { coord = 35234138, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "鉴定师奥·威森克", color = "profession", type = "Jewelcrafting" },
         { coord = 39303299, icon = 4620679, text = "采矿", title = "采矿训练师", info = "挖掘者奥·非尔", color = "profession", type = "Mining" },
         { coord = 45503178, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "缝合者奥·菲斯", color = "profession", type = "Tailoring" },
-        { coord = 42172725, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "制革师奥·吉尔/剥皮者奥·克姆", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 42172725, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "制革师奥·吉尔/剥皮者奥·克姆", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
-        { coord = 64456426, icon = 133801, text = "理发", title = "理发店", info = "美容师塔·维兹基", color = "barber" },
-        { coord = 64596988, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者塔·奥伦", color = "transmog" },
-        { coord = 34605652, icon = 1033586, text = "升级", title = "物品升级", info = "侵攻者佐·达什", color = "upgrade" },
+        { coord = 64456426, icon = 133801, text = "理发", title = "理发店", info = "美容师塔·维兹基", color = "service" },
+        { coord = 64596988, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者塔·奥伦", color = "service" },
+        { coord = 34605652, icon = 1033586, text = "升级", title = "物品升级", info = "侵攻者佐·达什", color = "service" },
         { coord = 59237543, icon = 1769016, text = "兽栏", title = "兽栏", info = "守护者塔·沙兰", color = "stable" },
         { coord = 65176755, icon = 652131, text = "宠物", title = "宠物商人", info = "饲养者塔·希尔特：出售以下商品\n\n|cFF00FF00黄晶珠蜒/绿松石珠蜒/红宝石珠蜒|r（|cFF4499FF特定的灰色品质物品|r）\n\n|cFF00FF00无暇的紫晶珠蜒|r：概率提供彩虹飘带特效（|cFF4499FF宠物符咒|r）\n\n附魔公式|cFF00FF00心能活化宠物绳|r：学习后可制作同名玩具（|cFF4499FF宠物符咒|r）", color = "collection" },
         { coord = 23304897, icon = 237556, text = "传送", title = "传送门训练师", info = "传送代理商（仅法师可见）", color = "special" },
@@ -814,7 +815,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 41367144, icon = 397907, text = "随机本", title = "随机本", info = "塔·艾尔法：可排纳斯利亚堡/统御圣所/初诞者圣墓的随机本", color = "instance" }
     },
 
-    [1671] = {  -- 奥利波斯：转移之环
+    [1671] = { -- 奥利波斯：转移之环
         group = "Oribos",
         --传送
         { coord = 49565159, icon = 3257863, text = "噬渊", title = "噬渊", info = "一跃而下", color = "portal" },
@@ -824,7 +825,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60027110, icon = 3726261, text = "◆盟约道具", title = "传家宝掮灵", info = "奥·达拉：出售以下商品\n\n|cFF00FF00旅行者的心能宝箱|r：用于心能转移，可存战团银行（|cFF4499FF贮藏心能|r）\n\n|cFF00FF00掮灵的卓越印记|r：当前盟约直升60级\n\n|cFF00FF00无穷熏香|r：学会所有导灵器并提升至200等级\n\n|cFF00FF00时缚沉思|r：使一名盟约伙伴直升30级\n\n玩具|cFF00FF00侦察地图：深入暗影界|r", color = "unique", textA = "RIGHT" }
     },
 
-    [1672] = {  -- 奥利波斯：掮灵之居
+    [1672] = { -- 奥利波斯：掮灵之居
         group = "Oribos",
         { coord = 50304318, icon = 236456, text = "格里伏塔◆", title = "绝世宝物商人", info = "格里伏塔|cFFEE8800\n\n作者吐槽：很多上千金的灰色时尚小垃圾|r", color = "unique", textA = "LEFT" }
     },
@@ -844,7 +845,7 @@ RoyMapGuide_MAP_DATA = {
         -- 主要
         { coord = 46932996, icon = 134414, text = "旅店", title = "旅店", info = "塔巴尼·夜愿", color = "inn" },
         -- 其他
-        { coord = 56274805, icon = 1033586, text = "升级", title = "物品升级", info = "淤肠", color = "upgrade" },
+        { coord = 56274805, icon = 1033586, text = "升级", title = "物品升级", info = "淤肠", color = "service" },
         { coord = 60984648, icon = 3614361, text = "外观", title = "4难度纳斯利亚武器匠", info = "麦利萨·绝命/莫迪斯·艾尔弗森/泰亚·塔瑟雷/奥迪欧斯·谷欧", color = "vendor" },
         { coord = 46694238, icon = 1391776, text = "灵魂", title = "灵魂守护者", info = "奥斯伯恩·布莱克：灵魂用于升级盟约圣所", color = "special" },
         { coord = 52793829, text = "圣所升级", title = "圣所升级", color = "special" },
@@ -882,7 +883,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60185349, icon = 236179, text = "木桩", title = "木桩", color = "pvp" }
     },
 
-    [1700] = {  -- 堕罪堡：深渊
+    [1700] = { -- 堕罪堡：深渊
         group = "Sinfall",
         -- 传送
         { coord = 71053798, icon = 450907, text = "上层", title = "通往堕罪堡上层", color = "portal" },
@@ -891,7 +892,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 64155271, text = "赎罪大厅", color = "portal" },
         { coord = 80174860, text = "统御要塞", color = "portal" },
         -- 其他
-        { coord = 73382480, icon = 1033586, text = "升级", title = "物品升级", info = "凯·耶尔莫", color = "upgrade" },
+        { coord = 73382480, icon = 1033586, text = "升级", title = "物品升级", info = "凯·耶尔莫", color = "service" },
         { coord = 53834640, icon = 3614361, text = "随机", title = "随机纳斯利亚武器匠", info = "夜幕卫士杰丝莱莎", color = "vendor" },
         { coord = 55385435, icon = 3614361, text = "普通", title = "普通纳斯利亚武器匠", info = "阿法纳斯勋爵", color = "vendor" },
         { coord = 45366531, icon = 3614361, text = "英雄", title = "英雄纳斯利亚武器匠", info = "纺尸者麦康奈尔", color = "vendor" },
@@ -911,7 +912,7 @@ RoyMapGuide_MAP_DATA = {
         -- 主要
         { coord = 54785617, icon = 134414, text = "旅店", title = "旅店", info = "科瓦林", color = "inn" },
         -- 其他
-        { coord = 46945683, icon = 1033586, text = "升级", title = "物品升级", info = "工匠大师拉姆达", color = "upgrade" },
+        { coord = 46945683, icon = 1033586, text = "升级", title = "物品升级", info = "工匠大师拉姆达", color = "service" },
         { coord = 33944351, icon = 1391776, text = "灵魂", title = "灵魂守护者", info = "翩翩：灵魂用于升级盟约圣所", color = "special" },
         { coord = 37982463, icon = 3586268, text = "形态", title = "灵魂变形形态", info = "曼恩女士/丘法：改变法夜盟约技能灵魂变形的形态外观", color = "special" },
         { coord = 40733292, text = "圣所升级", title = "圣所升级（下层）", color = "special" },
@@ -924,7 +925,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53857865, icon = 236179, text = "木桩", title = "木桩", color = "pvp" }
     },
 
-    [1702] = {  -- 森林之心：树根
+    [1702] = { -- 森林之心：树根
         group = "HeartoftheForest",
         -- 传送
         { coord = 59972849, icon = 3847780, text = "◆奥利波斯", title = "奥利波斯传送门", color = "portal", textA = "RIGHT" },
@@ -936,7 +937,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 57386556, text = "女王的温室", color = "special" }
     },
 
-    [1819] = {  -- 森林之心：蘑网之环
+    [1819] = { -- 森林之心：蘑网之环
         group = "HeartoftheForest",
         -- 传送
         { coord = 58136202, text = "森林之心", color = "portal" },
@@ -976,10 +977,10 @@ RoyMapGuide_MAP_DATA = {
         { coord = 28774057, text = "晋升之路", title = "晋升之路", color = "special" }
     },
 
-    [1708] = {  -- 极乐堡：羁绊圣所
+    [1708] = { -- 极乐堡：羁绊圣所
         group = "ElysianHold",
         -- 其他
-        { coord = 57373018, icon = 1033586, text = "升级", title = "物品升级（下层）", info = "铸手非罗", color = "upgrade" },
+        { coord = 57373018, icon = 1033586, text = "升级", title = "物品升级（下层）", info = "铸手非罗", color = "service" },
         { coord = 59513418, icon = 1391776, text = "灵魂", title = "灵魂守护者（下层）", info = "灵魂向导戴丽雅：灵魂用于升级盟约圣所", color = "special", offsetY = 5 },
         { coord = 42635313, text = "圣所升级", title = "圣所升级", color = "special" },
         { coord = 43334109, text = "指挥台", color = "special" },
@@ -995,7 +996,7 @@ RoyMapGuide_MAP_DATA = {
     [2112] = {
         group = "Valdrakken",
         -- 传送
-        { coord = 59774169, icon = 135763, text = "暴风/传送◆", title = "暴风城传送门/传送门训练师", info = "艾蕾苟萨", color = "portal", tags = {"portal", "special"}, textA = "LEFT" },
+        { coord = 59774169, icon = 135763, text = "暴风/传送◆", title = "暴风城传送门/传送门训练师", info = "艾蕾苟萨", color = "portal", tags = { "portal", "special" }, textA = "LEFT" },
         { coord = 56653831, icon = 135759, text = "奥格", title = "奥格瑞玛传送门", color = "portal" },
         { coord = 61953214, icon = 237556, text = "顶层", title = "传送到守护巨龙之座（顶层）", color = "portal" },
         { coord = 62675729, icon = 1396974, text = "◆翡翠梦境", title = "翡翠梦境传送门", color = "portal", textA = "RIGHT" },
@@ -1003,28 +1004,28 @@ RoyMapGuide_MAP_DATA = {
         -- 主要
         { coord = 47994878, icon = 134414, text = "旅店", title = "旅店", info = "玛琳斯", color = "inn" },
         { coord = 72504716, icon = 134414, text = "旅店", title = "旅店", info = "麦拉多尔米", color = "inn" },
-        { coord = 43065961, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 57605654, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
-        { coord = 15135294, icon = 626190, text = "黑市入口", title = "黑市入口（悬崖下方）", color = "blackmarket" },
-        { coord = 20184917, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "blackmarket" },
+        { coord = 43065961, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 57605654, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
+        { coord = 15135294, icon = 626190, text = "黑市入口", title = "黑市入口（悬崖下方）", color = "official" },
+        { coord = 20184917, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "official" },
         -- 专业
         { coord = 36407169, icon = 4620669, text = "炼金", title = "炼金术训练师", info = "康弗拉苟", color = "profession", type = "Alchemy" },
         { coord = 36944663, icon = 4620670, text = "锻造", title = "锻造训练师", info = "塑金者库洛科", color = "profession", type = "Blacksmithing" },
         { coord = 46514624, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "艾鲁苟萨：出售2款|cFF00FF00单手锤外观|r", color = "profession", type = "Cooking" },
         { coord = 31056137, icon = 4620672, text = "附魔", title = "附魔训练师", info = "索拉苟萨", color = "profession", type = "Enchanting" },
         { coord = 42254863, icon = 4620673, text = "工程", title = "工程学训练师", info = "克林基克里克·碎轰", color = "profession", type = "Engineering" },
-        { coord = 44827471, icon = 4620674, text = "钓鱼", title = "钓鱼训练师/渔具商人", info = "托克洛\n\n帕卡克：出售宠物|cFF00FF00小野鸭|r", color = "profession", tags = {"profession", "vendor"} },
+        { coord = 44827471, icon = 4620674, text = "钓鱼", title = "钓鱼训练师/渔具商人", info = "托克洛\n\n帕卡克：出售宠物|cFF00FF00小野鸭|r", color = "profession", tags = { "profession", "vendor" } },
         { coord = 37426835, icon = 4620675, text = "草药", title = "草药学训练师", info = "阿格里库斯", color = "profession", type = "Herbalism" },
         { coord = 38847342, icon = 4620676, text = "铭文", title = "铭文训练师", info = "塔伦达拉", color = "profession", type = "Inscription" },
         { coord = 40806111, icon = 4620677, text = "珠宝", title = "珠宝加工训练师", info = "图鲁拉多米", color = "profession", type = "Jewelcrafting" },
         { coord = 38905142, icon = 4620679, text = "采矿", title = "采矿训练师", info = "潜地者赛基塔", color = "profession", type = "Mining" },
         { coord = 32136626, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "寻线者帕克斯/寻线者弗拉冯", color = "profession", type = "Tailoring" },
-        { coord = 28536086, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "塑皮者科鲁兹/粗犷的莱拉索尔", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 28536086, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "塑皮者科鲁兹/粗犷的莱拉索尔", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
-        { coord = 30355284, icon = 133801, text = "理发", title = "理发店", info = "经营者瓦拉斯塔萨", color = "barber" },
-        { coord = 74455606, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者达耶里斯", color = "transmog" },
-        { coord = 34636155, icon = 1103069, text = "订单", title = "制造订单", info = "下达制造业订单", color = "workorder" },
-        { coord = 45673825, icon = 1033586, text = "升级", title = "物品升级", info = "考尔克夏恩", color = "upgrade" },
+        { coord = 30355284, icon = 133801, text = "理发", title = "理发店", info = "经营者瓦拉斯塔萨", color = "service" },
+        { coord = 74455606, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者达耶里斯", color = "service" },
+        { coord = 34636155, icon = 1103069, text = "订单", title = "制造订单", info = "下达制造业订单", color = "service" },
+        { coord = 45673825, icon = 1033586, text = "升级", title = "物品升级", info = "考尔克夏恩", color = "service" },
         { coord = 46747889, icon = 1769016, text = "兽栏", title = "兽栏", info = "凯斯塔兹：出售以下商品\n\n玩具|cFF00FF00宠物绳|r\n\n宠物|cFF00FF00吓人的箱子/滑鳗|r\n\n6款|cFF00FF00驭空术坐骑外观|r（|cFF4499FF巨龙版本材料+巨龙群岛补给|r）", color = "stable" },
         { coord = 48308293, icon = 652131, text = "宠物", title = "宠物补给", info = "莱辛德拉", color = "collection" },
         { coord = 74496315, icon = 652131, text = "宠物", title = "宠物商人", info = "园丁卡玛：出售2款|cFF00FF00始祖龙宠物|r（|cFF4499FF原始熊脊骨+巨大而坚硬的股骨+巨龙群岛补给|r）", color = "collection" },
@@ -1036,7 +1037,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 77543868, icon = 135360, text = "传家宝", title = "传家宝商人", info = "赫雷多穆：出售传家宝装备和武器60-70级升级道具", color = "vendor" },
         { coord = 73804552, icon = 4555657, text = "青铜锭", title = "古老的青铜锭（绝版）", info = "米莉欧辛：出售坐骑|cFF00FF00老基格沃斯先生|r和众多装备幻化（|cFF4499FF古老的青铜锭|r）\n\n|cFFEE8800作者描述：只有仍然拥有该货币的人才能看到兑换NPC|r", color = "unique" },
         { coord = 42804270, icon = 4638431, text = "◆血腥硬币", title = "血腥硬币商人（进门右边墙角）", info = "护战者格雷什：出售玩具|cFF00FF00恶龙克星的胜利旗帜|r（|cFF4499FF血腥硬币|r）", color = "unique", textA = "RIGHT" },
-        { coord = 38113773, icon = 134388, text = "升级/元素◆", title = "物品升级/元素涌流商人", info = "艾尔扎\n\n密斯莱莎：出售以下商品（|cFF4499FF元素涌流|r）\n\n各职业|cFF00FF00狂怒风暴套装|r\n\n宠物|cFF00FF00魅火/斯托米|r\n\n坐骑|cFF00FF00雷革蝾螈|r", color = "unique", tags = {"service", "unique"}, textA = "LEFT" },
+        { coord = 38113773, icon = 134388, text = "升级/元素◆", title = "物品升级/元素涌流商人", info = "艾尔扎\n\n密斯莱莎：出售以下商品（|cFF4499FF元素涌流|r）\n\n各职业|cFF00FF00狂怒风暴套装|r\n\n宠物|cFF00FF00魅火/斯托米|r\n\n坐骑|cFF00FF00雷革蝾螈|r", color = "unique", tags = { "service", "unique" }, textA = "LEFT" },
         { coord = 60264230, icon = 1109100, text = "◆动画", title = "动画短片（上楼右转）", info = "斯托里多米：可观看|cFF00FF00龙希尔的起源/奈萨里奥的陨落/巨龙的黎明|r3段动画", color = "special", textA = "RIGHT" },
         { coord = 25015070, icon = 4640486, text = "幻形", title = "幻形讲坛", color = "special" },
         { coord = 26074003, icon = 4638429, text = "泰坦圣物◆", title = "首席泰坦研究员", info = "索罗缇丝：用|cFF00FF00泰坦圣物|r兑换瓦德拉肯联军声望", color = "special", textA = "LEFT" },
@@ -1052,6 +1053,7 @@ RoyMapGuide_MAP_DATA = {
     --------------------------------------------------------------------------------
     [2339] = {
         group = "Dornogal",
+        -- 传送
         { coord = 41172269, icon = 237556, text = "◆卡雷什/暴风", title = "卡雷什/暴风城传送门", color = "portal", textA = "RIGHT" },
         { coord = 38162723, icon = 135759, text = "奥格", title = "奥格瑞玛传送门", color = "portal" },
         { coord = 53583868, text = "时间流", color = "portal" },
@@ -1059,10 +1061,12 @@ RoyMapGuide_MAP_DATA = {
         { coord = 35756022, text = "喧鸣深窟", color = "portal" },
         { coord = 73550530, text = "海妖岛", title = "海妖岛飞艇", info = "和天空船长卡贝克拉对话", color = "portal" },
         { coord = 52485045, text = "安德麦", color = "portal" },
+        -- 主要
         { coord = 45204722, icon = 134414, text = "旅店", title = "旅店", info = "罗耐什", color = "inn" },
-        { coord = 56754720, icon = 133784, text = "拍卖", title = "拍卖行", color = "auction" },
-        { coord = 53274426, icon = 413587, text = "银行", title = "银行及公会银行", color = "bank" },
-        { coord = 64765260, icon = 626190, text = "◆黑市", title = "黑市首领", info = "郭雅夫人", color = "blackmarket", textA = "RIGHT" },
+        { coord = 56754720, icon = 133784, text = "拍卖", title = "拍卖行", color = "official" },
+        { coord = 53274426, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
+        { coord = 64765260, icon = 626190, text = "◆黑市", title = "黑市首领", info = "郭雅夫人", color = "official", textA = "RIGHT" },
+        -- 专业
         { coord = 49066323, icon = 4620670, text = "锻造", title = "锻造训练师", info = "达利恩", color = "profession", type = "Blacksmithing" },
         { coord = 44194585, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "阿索达斯", color = "profession", type = "Cooking" },
         { coord = 52487135, icon = 4620672, text = "附魔", title = "附魔训练师", info = "纳嘉德", color = "profession", type = "Enchanting" },
@@ -1073,13 +1077,14 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53035279, icon = 4620679, text = "采矿", title = "采矿训练师", info = "塔里布", color = "profession", type = "Mining" },
         { coord = 54455697, icon = 4620680, text = "剥皮", title = "剥皮训练师", info = "基纳德", color = "profession", type = "Skinning" },
         { coord = 54576342, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "科塔格", color = "profession", type = "Tailoring" },
-        { coord = 48807092, icon = 1392955, text = "炼金/铭文/珠宝◆", title = "炼金/铭文/珠宝加工训练师", info = "塔里格/布里甘/马吉尔", color = "profession", type = {"Alchemy", "Inscription", "Jewelcrafting"}, textA = "LEFT" },
-        { coord = 58615264, icon = 133801, text = "理发", title = "理发店", info = "织线者格雷卡", color = "barber" },
-        { coord = 58074878, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者戴基兰", color = "transmog" },
-        { coord = 44645608, icon = 4696085, text = "商栈", title = "商栈", info = "安蒂·海髯/忒哈", color = "tradingpost" },
-        { coord = 52054200, icon = 1033586, text = "升级", title = "物品升级", info = "库佐尔兹", color = "upgrade" },
-        { coord = 47864440, icon = 1064187, text = "地下堡", title = "地下堡行者总部", info = "雷诺·杰克逊（左）：出售地下堡外观（|cFF4499FF共鸣水晶|r）\n\n芬利·莫格顿爵士（右）：出售地下堡钥匙/道具/幻化/装备（|cFF4499FF晦幽铸币|r）", color = "delvers" },
-        { coord = 58055645, icon = 1103069, text = "订单", title = "制造订单", info = "办事员格雷塔尔：下达制造业订单\n\n赛奈特（右1）：出售|cFF00FF00装备纹章|r和|cFF00FF00强化矩阵|r\n\n达拉·伏罗希（右2）：重置专业专精点（|cFF00FF00仅限1次|r）", color = "workorder" },
+        { coord = 48807092, icon = 1392955, text = "炼金/铭文/珠宝◆", title = "炼金/铭文/珠宝加工训练师", info = "塔里格/布里甘/马吉尔", color = "profession", type = { "Alchemy", "Inscription", "Jewelcrafting" }, textA = "LEFT" },
+        -- 其他
+        { coord = 58615264, icon = 133801, text = "理发", title = "理发店", info = "织线者格雷卡", color = "service" },
+        { coord = 58074878, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者戴基兰", color = "service" },
+        { coord = 44645608, icon = 4696085, text = "商栈", title = "商栈", info = "安蒂·海髯/忒哈", color = "service" },
+        { coord = 52054200, icon = 1033586, text = "升级", title = "物品升级", info = "库佐尔兹", color = "service" },
+        { coord = 47864440, icon = 1064187, text = "地下堡", title = "地下堡行者总部", info = "雷诺·杰克逊（左）：出售地下堡外观（|cFF4499FF共鸣水晶|r）\n\n芬利·莫格顿爵士（右）：出售地下堡钥匙/道具/幻化/装备（|cFF4499FF晦幽铸币|r）", color = "service" },
+        { coord = 58055645, icon = 1103069, text = "订单", title = "制造订单", info = "办事员格雷塔尔：下达制造业订单\n\n赛奈特（右1）：出售|cFF00FF00装备纹章|r和|cFF00FF00强化矩阵|r\n\n达拉·伏罗希（右2）：重置专业专精点（|cFF00FF00仅限1次|r）", color = "service" },
         { coord = 55366711, icon = 1769016, text = "兽栏", title = "兽栏", info = "卡尔甘德", color = "stable" },
         { coord = 58506486, icon = 652131, text = "宠物", title = "宠物商人", info = "埃拉尼：出售5款宠物", color = "collection" },
         { coord = 57266084, icon = 1030900, text = "套装", title = "套装商人", info = "欧斯迪恩：出售众多幻化套装（优先|cFF4499FF土壳宝石|r，其次|cFF4499FF共鸣水晶|r）\n\n乔里德（左1）：出售1款家宅装饰", color = "vendor" },
@@ -1090,12 +1095,13 @@ RoyMapGuide_MAP_DATA = {
         { coord = 39102417, icon = 5891369, text = "多恩议会◆", title = "多恩诺嘉尔议会军需官", info = "审计员巴乌尔兹", color = "quartermaster", textA = "LEFT" },
         { coord = 59825641, icon = 4557373, text = "◆工匠商盟", title = "工匠商盟军需官", info = "莱伦达尔：出售专业图纸配方（|cFF4499FF匠人之敏|r）", color = "quartermaster", textA = "RIGHT" },
         { coord = 55237685, icon = 1455894, text = "PVP商人", title = "配方/战争模式军需官/荣誉军需官", info = "霍萨恩：出售PVP装备配方和材料（|cFF4499FF荣誉点数|r）\n\n吉尔德兰：出售老兵等级PVP装备（|cFF4499FF血腥硬币|r）\n\n维勒尔德：出售探索者等级PVP装备和2款家宅装饰（|cFF4499FF荣誉点数|r）\n\n拉兰迪：出售勇士等级PVP装备（|cFF4499FF征服点数|r）", color = "pvp" },
-        { coord = 59996972, icon = 1455894, text = "◆升级/PVP商人", title = "物品升级/精锐征服军需官/战争补给", info = "雷多尼尔：物品升级\n\n罗古恩：出售PVP武器外观（|cFF4499FF荣耀印记|r）\n\n玛尔拉：出售PVP药水和道具（|cFF4499FF荣誉点数|r）", color = "pvp", tags = {"upgrade", "pvp"}, textA = "RIGHT" },
+        { coord = 59996972, icon = 1455894, text = "◆升级/PVP商人", title = "物品升级/精锐征服军需官/战争补给", info = "雷多尼尔：物品升级\n\n罗古恩：出售PVP武器外观（|cFF4499FF荣耀印记|r）\n\n玛尔拉：出售PVP药水和道具（|cFF4499FF荣誉点数|r）", color = "pvp", tags = { "service", "pvp" }, textA = "RIGHT" },
         { coord = 57677324, icon = 236179, text = "木桩", title = "木桩", color = "pvp" },
+        -- 副本
         { coord = 31903569, text = "驭雷栖巢", color = "instance" }
     },
 
-    [2266] = {  -- 多恩诺嘉尔：千禧阈限
+    [2266] = { -- 多恩诺嘉尔：千禧阈限
         group = "Dornogal",
         { coord = 40204880, icon = 5901551, text = "◆多恩诺嘉尔", title = "多恩诺嘉尔传送门", color = "portal", textA = "RIGHT" },
         { coord = 74424716, icon = 4062727, text = "塔扎维什", title = "塔扎维什传送门", info = "通往塔扎维什，纬纱集市", color = "portal" },
@@ -1111,17 +1117,17 @@ RoyMapGuide_MAP_DATA = {
         { coord = 49782190, icon = 134414, text = "旅店", title = "旅店（上层）", info = "伊弗加瓦尔", color = "inn" },
         { coord = 57073948, icon = 134414, text = "旅店", title = "旅店（下层）", info = "遭嫌弃的艾里基", color = "inn" },
         -- 专业
-        { coord = 45831356, icon = 4620669, text = "◆炼金/商人", title = "炼金术训练师", info = "夏尔巴\n\n炼金术供应商赛斯巴格：出售|cFF00FF00变形翻译药水：蛛魔语|r（|cFF4499FF刻基|r）", color = "profession", tags = {"profession", "vendor"}, textA = "RIGHT" },
+        { coord = 45831356, icon = 4620669, text = "◆炼金/商人", title = "炼金术训练师", info = "夏尔巴\n\n炼金术供应商赛斯巴格：出售|cFF00FF00变形翻译药水：蛛魔语|r（|cFF4499FF刻基|r）", color = "profession", tags = { "profession", "vendor" }, textA = "RIGHT" },
         { coord = 47892464, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "调味厨师德鲁克", color = "profession", type = "Cooking" },
         { coord = 45583449, icon = 4620672, text = "附魔", title = "附魔训练师", info = "希尔拉菲", color = "profession", type = "Enchanting" },
         { coord = 57493275, icon = 4620673, text = "工程", title = "工程学训练师", info = "拉兰基", color = "profession", type = "Engineering" },
         { coord = 51432521, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "玛拉克罗兹", color = "profession", type = "Fishing" },
         { coord = 47271667, icon = 4620675, text = "草药", title = "草药学训练师", info = "卡瓦里斯", color = "profession", type = "Herbalism" },
         { coord = 41752648, icon = 4620676, text = "铭文", title = "铭文训练师", info = "奎尔", color = "profession", type = "Inscription" },
-        { coord = 47771942, icon = 4620677, text = "◆珠宝/玩具", title = "珠宝加工训练师/商人", info = "格万罗\n\n珠宝加工供应商阿尔弗斯·瓦拉乌鲁:出售玩具|cFF00FF00爱蛛者眼镜语|r（|cFF4499FF刻基|r）", color = "profession", tags = {"profession", "collection"}, textA = "RIGHT" },
+        { coord = 47771942, icon = 4620677, text = "◆珠宝/玩具", title = "珠宝加工训练师/商人", info = "格万罗\n\n珠宝加工供应商阿尔弗斯·瓦拉乌鲁:出售玩具|cFF00FF00爱蛛者眼镜语|r（|cFF4499FF刻基|r）", color = "profession", tags = { "profession", "collection" }, textA = "RIGHT" },
         { coord = 49721742, icon = 4620681, text = "裁缝", title = "裁缝训练师", info = "喜丝者瓦利", color = "profession", type = "Tailoring" },
-        { coord = 46832256, icon = 4620670, text = "锻造/采矿◆", title = "锻造/采矿训练师", info = "麦尔/不倦的敏泰恩", color = "profession", type = {"Blacksmithing", "Mining"}, textA = "LEFT" },
-        { coord = 43771960, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "戈什/法约尼", color = "profession", type = {"Leatherworking", "Skinning"}, textA = "LEFT" },
+        { coord = 46832256, icon = 4620670, text = "锻造/采矿◆", title = "锻造/采矿训练师", info = "麦尔/不倦的敏泰恩", color = "profession", type = { "Blacksmithing", "Mining" }, textA = "LEFT" },
+        { coord = 43771960, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "戈什/法约尼", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
         -- 其他
         { coord = 44211713, icon = 652131, text = "宠物", title = "宠物商人", info = "巢穴之母马恩提克：出售2款宠物（|cFF4499FF刻基|r）", color = "collection" },
         { coord = 57334587, icon = 1030900, text = "套装", title = "套装兑换/商人（下层）", info = "阿布克萨/伊普克萨/基尔克萨：出售尼鲁巴尔王宫套装（|cFF4499FF至高探洞者的印记/裹网珍玩|r）\n\n止渴者阿夏拉萨拉：出售饮料|cFF00FF00元气饱满|r，进食充分后加速提高2点并且可以水上行走（|cFF4499FF刻基|r）", color = "vendor" },
@@ -1135,7 +1141,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 07833386, icon = 5779390, text = "◆泽克维尔的巢穴", title = "宿敌地下堡", color = "delve", textA = "RIGHT" }
     },
 
-    [2216] = {  -- 千丝之城：下层
+    [2216] = { -- 千丝之城：下层
         group = "CityofThreads",
         -- 主要
         { coord = 57073948, icon = 134414, text = "旅店", title = "旅店（下层）", info = "遭嫌弃的艾里基", color = "inn" },
@@ -1154,8 +1160,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 18805221, icon = 2065640, text = "赞达拉", title = "赞达拉深沟钻机", info = "和比格兹·快道对话，通往祖达萨的卡亚海滨", color = "portal" },
         { coord = 27815405, text = "多恩诺嘉尔", color = "portal" },
         -- 主要
-        { coord = 43515170, icon = 134414, text = "◆旅店/合约/军需官/套装", title = "旅店/财阀招募/安德麦财阀军需官/套装兑换（2楼右边）", info = "帕克斯·紧身：和NPC对话可单人剧情模式体验解放安德麦尾王\n\n凯蒂·板环：签订每周财阀声望\n\n专业论述（|cFF4499FF匠人之敏|r）\n\n坐骑|cFF00FF00紫罗兰装甲惊哮犬/紧身特快|r（|cFF4499FF共鸣水晶|r）\n\n4款家宅装饰（|cFF4499FF共鸣水晶|r）\n\n卡莉·炸桥：出售团本解放安德麦套装（|cFF4499FF浮华嵌宝珍玩|r）", color = "inn", tags = {"inn", "special", "quartermaster", "vendor"}, textA = "RIGHT" },
-        { coord = 24464486, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "blackmarket" },
+        { coord = 43515170, icon = 134414, text = "◆旅店/合约/军需官/套装", title = "旅店/财阀招募/安德麦财阀军需官/套装兑换（2楼右边）", info = "帕克斯·紧身：和NPC对话可单人剧情模式体验解放安德麦尾王\n\n凯蒂·板环：签订每周财阀声望\n\n专业论述（|cFF4499FF匠人之敏|r）\n\n坐骑|cFF00FF00紫罗兰装甲惊哮犬/紧身特快|r（|cFF4499FF共鸣水晶|r）\n\n4款家宅装饰（|cFF4499FF共鸣水晶|r）\n\n卡莉·炸桥：出售团本解放安德麦套装（|cFF4499FF浮华嵌宝珍玩|r）", color = "inn", tags = { "inn", "special", "quartermaster", "vendor" }, textA = "RIGHT" },
+        { coord = 24464486, icon = 626190, text = "黑市", title = "黑市首领", info = "郭雅夫人", color = "official" },
         -- 其他
         { coord = 32128220, icon = 652131, text = "宠物", title = "战斗宠物训练师", info = "克里奇", color = "collection" },
         { coord = 59622725, icon = 652131, text = "宠物", title = "战斗宠物训练师", info = "普雷兹里·斩浪", color = "collection" },
@@ -1170,7 +1176,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53317272, icon = 6323360, text = "风险", title = "风险军需官", info = "拆废者薛兹：出售以下商品（|cFF4499FF共鸣水晶|r）\n\n玩具|cFF00FF00风险投资公司旗帜/投掷锯刃|r\n\n宠物|cFF00FF00火箭拳|r\n\n坐骑|cFF00FF00黄褐运载火箭|r\n\n2款家宅装饰", color = "quartermaster" },
         { coord = 30743891, icon = 6124649, text = "暗索", title = "暗索军需官（下水道入口）", info = "希奇·内幕：出售以下商品\n\n|cFF00FF00一箱暗索杂物|r：开出声望道具（|cFF4499FF市场研究|r）\n\n幻化|cFF00FF00暗索内幕外套|r（|cFF4499FF共鸣水晶|r）\n\n2款家宅装饰（|cFF4499FF共鸣水晶|r）", color = "quartermaster" },
         -- 副本
-        { coord = 41584878, text = "解放安德麦", color = "instance"},
+        { coord = 41584878, text = "解放安德麦", color = "instance" },
         -- 地下堡
         { coord = 35215288, text = "闸板陋巷", color = "delve" },
         { coord = 50330942, text = "破拆穹顶", title = "宿敌地下堡", color = "delve" }
@@ -1190,7 +1196,7 @@ RoyMapGuide_MAP_DATA = {
         -- 专业
         { coord = 46021831, icon = 4620671, text = "烹饪", title = "烹饪训练师", info = "巴·迪巴拉", color = "profession", type = "Cooking" },
         -- 其他
-        { coord = 43012875, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者雅顿", color = "transmog" },
+        { coord = 43012875, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者雅顿", color = "service" },
         { coord = 47412689, icon = 1769016, text = "兽栏", title = "兽栏", info = "巴·西姆塔尔", color = "stable" },
         { coord = 51865387, icon = 134508, text = "玩具", title = "异域玩具", info = "管理员威·卡：出售玩具|cFF00FF00柔软的泡沫塑料剑/静默耳塞|r", color = "collection" },
         { coord = 54315584, icon = 1392955, text = "◆采集兑换", title = "采集兑换", info = "欧·米特：兑换卡兹阿加基础草药（|cFF4499FF幻影蕾/卡雷什莲花|r）\n\n欧·米尤兹：兑换卡兹阿加基础矿石（|cFF4499FF凄棱石/卡雷什共鸣之石|r）", color = "vendor", textA = "RIGHT" },
@@ -1198,12 +1204,49 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53195412, icon = 133740, text = "◆书商", title = "异域书籍", info = "佐·法尔：出售各种|cFF00FF00一部催人泪下的言情小说|r", color = "unique", textA = "RIGHT" },
         { coord = 49453917, icon = 876371, text = "奸商", title = "奸商1号", info = "塔·莱克斯\n\n|cFFEE8800作者吐槽：就单纯想标记一下，比格里伏塔还过分的千金垃圾|r", color = "unique" },
         { coord = 43293549, icon = 876371, text = "奸商", title = "奸商2号", info = "塔·萨姆：出售1款家宅装饰|cFF00FF00财团收藏家的笼子|r\n\n|cFFEE8800作者吐槽：比奸商1号还过分的万金垃圾|r", color = "unique" },
-        { coord = 39992966, icon = 6937965, text = "升级/托拉斯◆", title = "物品升级/卡雷什托拉斯名望军需官", info = "圣物匠赛·德斯\n\n欧·西里克：出售众多家宅装饰（|cFF4499FF共鸣水晶|r）\n\n", color = "quartermaster", tags = {"quartermaster", "upgrade"}, textA = "LEFT" },
+        { coord = 39992966, icon = 6937965, text = "升级/托拉斯◆", title = "物品升级/卡雷什托拉斯名望军需官", info = "圣物匠赛·德斯\n\n欧·西里克：出售众多家宅装饰（|cFF4499FF共鸣水晶|r）\n\n", color = "quartermaster", tags = { "quartermaster", "service" }, textA = "LEFT" },
         -- 副本
-        { coord = 36301217, text = "纬纱集市", color = "instance"},
-        { coord = 43880399, text = "生态园顶", color = "instance"},
+        { coord = 36301217, text = "纬纱集市", color = "instance" },
+        { coord = 43880399, text = "生态园顶", color = "instance" },
         -- 地下堡
         { coord = 38415117, text = "虚空之锋庇护所", title = "宿敌地下堡", color = "delve" }
+    },
+
+    --------------------------------------------------------------------------------
+    -- 银月城（至暗之夜）
+    --------------------------------------------------------------------------------
+    [2393] = {
+        group = "SilvermoonCityMidnight",
+        -- 传送
+        { coord = 52706528, text = "传送大厅", title = "暴风/奥格传送门/传送门训练师", info = "", color = "portal" },
+        { coord = 42125831, icon = 4622479, text = "时间流", title = "时间流", color = "portal" },
+        -- 主要
+        { coord = 56467035, icon = 134414, text = "◆旅店/烹饪", title = "旅店/烹饪训练师（上层）", info = "约维娅/塞莱恩", color = "inn", tags = { "inn", "profession" }, textA = "RIGHT" },
+        { coord = 51097610, icon = 133784, text = "拍卖", title = "拍卖行(下层)", color = "official" },
+        { coord = 50816522, icon = 413587, text = "银行", title = "银行及公会银行", color = "official" },
+        -- 专业
+        { coord = 44836038, icon = 4620674, text = "钓鱼", title = "钓鱼训练师", info = "德拉森", color = "profession", type = "Fishing" },
+        { coord = 43175565, icon = 4620678, text = "制皮/剥皮◆", title = "制皮/剥皮训练师", info = "塔尔玛/提恩", color = "profession", type = { "Leatherworking", "Skinning" }, textA = "LEFT" },
+        { coord = 46915162, icon = 1392955, text = "◆铭文/炼金/草药", title = "铭文/炼金/草药学训练师", info = "赞塔希娅/卡博隆/植物学家娜萨兰", color = "profession", type = { "Inscription", "Alchemy", "Herbalism" }, textA = "RIGHT" },
+        { coord = 47985365, icon = 1392955, text = "◆附魔/裁缝/珠宝", title = "附魔/裁缝/珠宝加工训练师", info = "多洛索斯/贾兰娜/埃米恩", color = "profession", type = { "Enchanting", "Tailoring", "Jewelcrafting" }, textA = "RIGHT" },
+        { coord = 43655178, icon = 1392955, text = "工程/锻造/采矿◆", title = "工程/锻造/采矿训练师", info = "丹文\n波玛尔\n比利尔（室内）", color = "profession", type = { "Blacksmithing", "Engineering", "Mining" }, textA = "LEFT" },
+        -- 其他
+        { coord = 42257851, icon = 133801, text = "理发", title = "理发店", info = "墙上的镜子", color = "service" },
+        { coord = 52865743, icon = 133564, text = "幻化", title = "幻化师", info = "织幻者迪弗尔拉", color = "service" },
+        { coord = 45655557, icon = 1103069, text = "◆订单/工商/兽栏", title = "制造订单/工匠商盟军需官/兽栏管理员", info = "玛尔娜：下达制造业订单\n\n莱伦达尔：出售众多图纸配方（|cFF4499FF匠人之魄|r）\n\n塞拉菲娜·血心", color = "service", tags = { "service", "quartermaster", "stable" }, textA = "RIGHT" },
+        { coord = 48937812, icon = 4696085, text = "商栈", title = "商栈（上层）", info = "珊迪·海髯/扎尔菈妮", color = "service" },
+        { coord = 48656203, icon = 1033586, text = "升级", title = "物品升级", info = "库佐尔兹（进门右手边）", color = "service" },
+        { coord = 52557827, icon = 1064187, text = "◆地下堡", title = "地下堡行者总部（上层）", info = "娜蕾迪亚·流光（左）：\n\n传送师阿斯特兰迪斯（右）：", color = "service", textA = "RIGHT" },
+        { coord = 27267738, icon = 1769016, text = "兽栏", title = "兽栏", info = "沙尔蕾恩", color = "stable" },
+        { coord = 41726638, icon = 1030900, text = "◆套装/传家宝", title = "套装商人/传家宝商人", info = "安德拉：出售众多幻化套装（|cFF4499FF华服资金|r|r）\n\n附魔师埃罗丁（左）：出售众多传家宝", color = "vendor", textA = "RIGHT" },
+        { coord = 40386492, icon = 2000852, text = "化生台", title = "化生台", info = "套装转化", color = "special" },
+        { coord = 52187367, icon = 4640486, text = "幻形", title = "幻形讲坛（上层）", color = "special" },
+        { coord = 55766595, icon = 4554435, text = "狩猎", title = "痛苦名录/狩猎模式军需官/装饰专家（下层）", info = "痛苦名录：查看狩猎玩法等级\n\n狩猎模式军需官构造体瓦诺雷：出售坐骑/玩具/宠物/幻化/附魔公式/铭文家宅装饰工艺图（|cFF4499FF痛苦残渣|r和|cFF4499FF匠人之魄|r）\n\n装饰专家构造体阿里艾：出售众多家宅装饰，有成就限制（|cFF4499FF痛苦残渣|r）", color = "quartermaster" },
+        { coord = 36258449, icon = 236179, text = "木桩", title = "木桩", color = "pvp" },
+        -- 副本
+        { coord = 57166099, text = "密谋小径", color = "instance" },
+        -- 地下堡
+        { coord = 40785411, text = "学府骚动", color = "delve" }
     },
 
     -- ========================================================================================================================
@@ -1237,12 +1280,12 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55565500, icon = 236669, text = "裁缝", title = "裁缝任务", info = "萨琳娜·杜洛曼（裁缝材料：|cFF00FF00红色染料x1，蓝色染料x1，粗线x1|r）", color = "special" },
     },
 
-    [7] = {  -- 暗月马戏团：莫高雷入口
+    [7] = { -- 暗月马戏团：莫高雷入口
         group = "Darkmoonfaire",
         { coord = 36843586, icon = 669449, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "专业任务材料准备：\n\n考古：|cFF00FF00化石碎片x15|r\n\n炼金：|cFF00FF00月莓汁x5，泡沫饮料x5|r\n\n锻造：|cFF00FF00铁砧x1|r\n\n烹饪：|cFF00FF00面粉x5|r\n\n铭文：|cFF00FF00轻羊皮纸x5|r\n\n制皮：|cFF00FF00蓝色染料x5，闪光的小珠x10，粗线x5|r\n\n裁缝：|cFF00FF00红色染料x1，蓝色染料x1，粗线x1|r", color = "portal" }
     },
 
-    [37] = {  -- 暗月马戏团：闪金镇入口
+    [37] = { -- 暗月马戏团：闪金镇入口
         group = "Darkmoonfaire",
         { coord = 41796948, icon = 669449, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "专业任务材料准备：\n\n考古：|cFF00FF00化石碎片x15|r\n\n炼金：|cFF00FF00月莓汁x5，泡沫饮料x5|r\n\n锻造：|cFF00FF00铁砧x1|r\n\n烹饪：|cFF00FF00面粉x5|r\n\n铭文：|cFF00FF00轻羊皮纸x5|r\n\n制皮：|cFF00FF00蓝色染料x5，闪光的小珠x10，粗线x5|r\n\n裁缝：|cFF00FF00红色染料x1，蓝色染料x1，粗线x1|r", color = "portal" }
     },
@@ -1250,7 +1293,7 @@ RoyMapGuide_MAP_DATA = {
     --------------------------------------------------------------------------------
     -- 卡兹阿加
     --------------------------------------------------------------------------------
-    [2248] = {  -- 多恩岛
+    [2248] = { -- 多恩岛
         group = "IsleofDorn",
         -- 传送
         { coord = 67333107, text = "喧鸣深窟", title = "通往喧鸣深窟的电梯", color = "portal" },
@@ -1264,7 +1307,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 38587392, text = "地匍矿洞", color = "delve", offsetY = 0 }
     },
 
-    [2214] = {  -- 喧鸣深窟
+    [2214] = { -- 喧鸣深窟
         group = "TheRingingDeeps",
         -- 传送
         { coord = 72957320, icon = 2011121, text = "安德麦", title = "安德麦深沟钻机", info = "斯黛里亚：通往安德麦", color = "portal" },
@@ -1284,7 +1327,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 76009653, text = "九号挖掘场", color = "delve" }
     },
 
-    [2215] = {  -- 陨圣峪
+    [2215] = { -- 陨圣峪
         group = "Hallowfall",
         -- 传送
         { coord = 38297385, icon = 450905, text = "艾基卡赫特", title = "通往艾基卡赫特的通道", color = "portal" },
@@ -1301,7 +1344,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65436158, text = "飞掠裂口", color = "delve" }
     },
 
-    [2255] = {  -- 艾基卡赫特
+    [2255] = { -- 艾基卡赫特
         group = "AzjKahet",
         -- 传送
         { coord = 25623158, icon = 450907, text = "陨圣峪", title = "通往陨圣峪的通道", color = "portal" },
@@ -1319,7 +1362,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 34097695, icon = 5779390, text = "泽克维尔的巢穴◆", title = "宿敌地下堡", color = "delve", textA = "LEFT" }
     },
 
-    [2371] = {  -- 卡雷什
+    [2371] = { -- 卡雷什
         group = "KAresh",
         -- 传送
         { coord = 69368834, text = "多恩诺嘉尔", color = "portal" },
@@ -1337,11 +1380,11 @@ RoyMapGuide_MAP_DATA = {
         { coord = 65898009, text = "相位", color = "portal" },
         -- 主要
         { coord = 76733443, icon = 134414, text = "◆旅店", title = "旅店", info = "欧·伏特", color = "inn", textA = "RIGHT" },
-        { coord = 60722764, icon = 134414, text = "◆旅店/兽栏", title = "旅店/兽栏", info = "黑炉洛丝琳姆/虚空驯服者哈尔帕拉", color = "inn", tags = {"inn", "stable"}, textA = "RIGHT" },
+        { coord = 60722764, icon = 134414, text = "◆旅店/兽栏", title = "旅店/兽栏", info = "黑炉洛丝琳姆/虚空驯服者哈尔帕拉", color = "inn", tags = { "inn", "stable" }, textA = "RIGHT" },
         -- 其他
-        { coord = 75603417, icon = 1392955, text = "采集兑换/钓鱼◆", title = "采集兑换/钓鱼训练师", info = "欧·雷卡：兑换卡兹阿加基础矿石（|cFF4499FF凄棱石/卡雷什共鸣之石|r）\n\n欧·科塔：兑换卡兹阿加基础草药（|cFF4499FF幻影蕾/卡雷什莲花|r）\n\n经销商巴·纳科尔", color = "vendor", tags = {"vendor", "profession"}, textA = "LEFT" },
+        { coord = 75603417, icon = 1392955, text = "采集兑换/钓鱼◆", title = "采集兑换/钓鱼训练师", info = "欧·雷卡：兑换卡兹阿加基础矿石（|cFF4499FF凄棱石/卡雷什共鸣之石|r）\n\n欧·科塔：兑换卡兹阿加基础草药（|cFF4499FF幻影蕾/卡雷什莲花|r）\n\n经销商巴·纳科尔", color = "vendor", tags = { "vendor", "profession" }, textA = "LEFT" },
         { coord = 50363630, icon = 135752, text = "披风/相位◆", title = "雷什裹布升级员/相位潜行商人", info = "哈希姆：领取披风及披风升级（|cFF4499FF虚灵丝线|r）\n\n莎德安妮丝：出售众多坐骑/宠物/幻化套装/玩具（|cFF4499FF无拘钱币|r）", color = "special", textA = "LEFT" },
-        { coord = 41972253, icon = 6997112, text = "破袭队", title = "法力熔炉破袭队名望军需官", info = "收购者巴·赛欧姆（左1）：出售团本法力熔炉：欧米伽套装（|cFF4499FF饥渴虚空珍玩|r）\n\n巴·丘索（左2）：出售团本法力熔炉：欧米伽披风外观（|cFF4499FF织丝兽的流丝官|r）\n\n佐·图鲁（右1）：查看名望等级\n\n佐·罗伯（右2）：出售团本法力熔炉：欧米伽武器外观（|cFF4499FF虚灵精华残缕|r）", color = "quartermaster", tags = {"quartermaster", "vendor"}, offsetY = -5 },
+        { coord = 41972253, icon = 6997112, text = "破袭队", title = "法力熔炉破袭队名望军需官", info = "收购者巴·赛欧姆（左1）：出售团本法力熔炉：欧米伽套装（|cFF4499FF饥渴虚空珍玩|r）\n\n巴·丘索（左2）：出售团本法力熔炉：欧米伽披风外观（|cFF4499FF织丝兽的流丝官|r）\n\n佐·图鲁（右1）：查看名望等级\n\n佐·罗伯（右2）：出售团本法力熔炉：欧米伽武器外观（|cFF4499FF虚灵精华残缕|r）", color = "quartermaster", tags = { "quartermaster", "vendor" }, offsetY = -5 },
         -- 副本
         { coord = 63597023, text = "纬纱集市", color = "instance" },
         { coord = 65286847, text = "生态园顶", color = "instance" },
@@ -1349,5 +1392,57 @@ RoyMapGuide_MAP_DATA = {
         -- 地下堡
         { coord = 55104809, text = "档案馆", color = "delve" },
         { coord = 64037897, text = "虚空之锋庇护所", title = "宿敌地下堡", color = "delve" }
-    }
+    },
+
+    --------------------------------------------------------------------------------
+    -- 奎尔萨拉斯
+    --------------------------------------------------------------------------------
+    [2395] = { -- 永歌森林
+        group = "EversongWoods",
+        -- 副本
+        { coord = 35437879, text = "风行者之塔", color = "instance" },
+        -- 地下堡
+        { coord = 49062236, text = "学府骚动", color = "delve" },
+        { coord = 45408607, text = "聚影领地", color = "delve" },
+        { coord = 63788000, text = "阿塔阿曼", color = "delve" }
+    },
+
+    [2405] = { -- 虚影风暴
+        group = "Voidstorm",
+        -- 副本
+        { coord = 51641880, text = "虚空之痕竞技场", color = "instance" },
+        { coord = 64926172, text = "节点希纳斯", color = "instance" },
+        { coord = 45216472, text = "虚影尖塔", color = "instance" },
+        -- 地下堡
+        { coord = 37134898, text = "影卫营", color = "delve" },
+        { coord = 54794709, text = "戮日圣殿", color = "delve" }
+    },
+
+    [2424] = { -- 奎尔丹纳斯岛
+        group = "IsleofQuelDanas",
+        { coord = 52618529, text = "进军奎尔丹纳斯", color = "instance" },
+        { coord = 63441536, text = "魔导师平台", color = "instance" }
+    },
+
+    [2437] = { -- 祖阿曼
+        group = "ZulAman",
+        -- 副本
+        { coord = 43843948, text = "迈萨拉洞窟", color = "instance" },
+        { coord = 29878444, text = "纳洛拉克的洞穴", color = "instance" },
+        -- 地下堡
+        { coord = 05495918, text = "聚影领地", color = "delve" },
+        { coord = 24765296, text = "阿塔阿曼", color = "delve" },
+        { coord = 25398437, text = "暮光地穴", color = "delve" },
+    },
+
+    [2413] = { -- 哈籁恩达尔
+        group = "Harandar",
+        -- 副本
+        { coord = 26497803, text = "夺目谷", color = "instance" },
+        { coord = 61416287, text = "梦境裂隙", color = "instance" },
+        -- 地下堡
+        { coord = 36244914, text = "回忆深沟", color = "delve" },
+        { coord = 70466487, text = "憎怨斗坑", color = "delve" }
+    },
+
 }

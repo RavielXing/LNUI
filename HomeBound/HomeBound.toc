@@ -10,7 +10,7 @@
 ## Category-zhTW: 界面
 ## DefaultState: Disabled
 ## Author: Bettiold
-## Version: 1.31
+## Version: 1.32
 ## Notes: Your ultimate companion for collecting housing rewards
 ## SavedVariables: hb_settings, dbHB
 ## AddonCompartmentFunc: HomeBound_OnAddonCompartmentClick

@@ -552,6 +552,22 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if not self:GetRect() then
       return
     end --the position of the button is not set yet
+
+    -- Phase 1: Clear ALL module points upfront before any SetPoint calls.
+    -- This prevents circular anchor errors when pairs() iteration order causes
+    -- a module to anchor to another that still has stale points from a previous profile.
+    for moduleName, moduleFrame in pairs(BattleGroundEnemies.ButtonModules) do
+      local moduleFrameOnButton = self[moduleName]
+      local config = moduleFrameOnButton.config
+      if not config then
+        return
+      end
+      if config.Points then
+        moduleFrameOnButton:ClearAllPoints()
+      end
+    end
+
+    -- Phase 2: Set points, sizes, and parents (retry loop for dependency ordering)
     local i = 1
     repeat -- we basically run this roop to get out of the anchring hell (making sure all the frames that a module is depending on is set)
       local allModulesSet = true
@@ -564,10 +580,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
         end
 
         if config.Points then
-          if i == 1 then
-            moduleFrameOnButton:ClearAllPoints()
-          end
-
           for j = 1, config.ActivePoints do
             local pointConfig = config.Points[j]
             if pointConfig then

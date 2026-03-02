@@ -10,7 +10,7 @@
 ## Category-zhTW: 聊天
 ## Notes: 聊天频道快捷条
 ## Author: 雪白的黑牛（老农整合包）
-## Version: 20260226
+## Version: 20260301
 ## SavedVariables: LNuiChatDB
 ## X-Category: Chat
 

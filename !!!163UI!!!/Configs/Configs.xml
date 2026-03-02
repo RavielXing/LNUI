@@ -9,7 +9,7 @@
     <Include file="..\..\163UI_MoreOptions\Cfg163UI_MoreOptions.lua"/>
     <Include file="..\..\AngryKeystones\CfgAngryKeystones.lua"/>
     <Include file="..\..\AutoTurnIn\CfgAutoTurnIn.lua"/>
-    <!-- <Include file="..\..\BigDebuffs\CfgBigDebuffs.lua"/>> -->
+    <Include file="..\..\BigDebuffs\CfgBigDebuffs.lua"/>>
     <Include file="..\..\BlizzMove\CfgBlizzMove.lua"/>
     <!-- <Include file="..\..\DBM-Core\CfgDBM-Core.lua"/> -->
     <!-- <Include file="..\..\DBM_Mods_Legion\CfgDBM_Mods_Legion.lua"/> -->

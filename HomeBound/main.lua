@@ -7,7 +7,7 @@ local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl" --国服限定
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
--- 由 电视卫士 于 2026/02/21 为 HomeBound 1.31 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/02/27 为 HomeBound 1.32 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -23,7 +23,7 @@ local EXPANSION_NAMES = {
 	[1] = "经典旧世", [2] = "燃烧的远征", [3] = "巫妖王之怒",
 	[4] = "大地的裂变", [5] = "熊猫人之谜", [6] = "德拉诺之王",
 	[7] = "军团再临", [8] = "争霸艾泽拉斯", [9] = "暗影国度",
-	[10] = "巨龙时代", [11] = "地心之战"
+	[10] = "巨龙时代", [11] = "地心之战", [12] = "至暗之夜"
 }
 
 hb_settings = hb_settings or {

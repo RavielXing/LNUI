@@ -70,7 +70,7 @@ function addonTable.CustomiseDialog.Initialize()
     optionsFrame.OnRefresh = function() end
 
     local category = Settings.RegisterCanvasLayoutCategory(optionsFrame, addonTable.Locales.BAGANATOR)
-    -- category.ID = addonTable.Locales.BAGANATOR
+    category.ID = addonTable.Locales.BAGANATOR
     Settings.RegisterAddOnCategory(category)
   end
 end

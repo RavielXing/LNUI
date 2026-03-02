@@ -8,9 +8,9 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Notes: 全地图NPC标记
-## Author: NGA二十发寒冰箭Roy
-## Version: 1.0
+## Notes: 地图点位标记插件
+## Author: Sir丶雨轩、NGA二十发寒冰箭Roy
+## Version: 1.1
 ## SavedVariables: RoyMapGuideDB
 
 Config.lua

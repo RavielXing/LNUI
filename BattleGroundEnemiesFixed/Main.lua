@@ -4,7 +4,6 @@ local AddonName = ...
 local Data = select(2, ...)
 local L = Data.L
 local LSM = LibStub("LibSharedMedia-3.0")
--- local DRList = LibStub("DRList-1.0") -- Removed
 
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
@@ -316,10 +315,6 @@ function BattleGroundEnemies:FlipSettingsHorizontallyRecursive(dblocation)
   return dbLocationFlippedHorizontally
 end
 
-local drCategorySpells
-local function GetAllDrCategorySpells()
-  return {} -- Disabled due to DRList removal
-end
 
 function BattleGroundEnemies:GetPlayerCountsFromConfig(playerCountConfig)
   if type(playerCountConfig) ~= "table" then
@@ -808,8 +803,9 @@ BattleGroundEnemies.GeneralEvents = {
   "UNIT_POWER_FREQUENT",
   "UNIT_POWER_UPDATE",
   "UNIT_MAXPOWER",
-  "PLAYER_REGEN_ENABLED",
-  "PLAYER_REGEN_DISABLED",
+  -- PLAYER_REGEN_ENABLED and PLAYER_REGEN_DISABLED are registered permanently
+  -- in PLAYER_LOGIN so they survive UnregisterEvents(). This ensures the combat
+  -- lockdown queue drains even after Disable() unregisters other events.
   "PLAYER_SOFT_ENEMY_CHANGED",
   "PVP_MATCH_STATE_CHANGED",
   "UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED",
@@ -1177,6 +1173,11 @@ function BattleGroundEnemies:PLAYER_LOGIN()
   --DBObjectLib:ResetProfile(noChildren, noCallbacks)
 
   self:GROUP_ROSTER_UPDATE() --Scan again, the user could have reloaded the UI so GROUP_ROSTER_UPDATE didnt fire
+
+  -- Register permanently so the combat lockdown queue always drains,
+  -- even after UnregisterEvents() runs during Disable().
+  self:RegisterEvent("PLAYER_REGEN_ENABLED")
+  self:RegisterEvent("PLAYER_REGEN_DISABLED")
 
   self:UnregisterEvent("PLAYER_LOGIN")
 end

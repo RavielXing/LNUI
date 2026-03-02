@@ -1,5 +1,8 @@
 ﻿U1PLUG["touxiang"] = function()
 
+-- 自定义血条材质路径
+local CUSTOM_STATUS_BAR_TEXTURE = "Interface\\AddOns\\LNui\\123.tga"
+
 -- 检查是否为秘密值的函数
 local function IsSecretValue(text)
     -- 如果存在issecretvalue函数，使用它来判断
@@ -95,7 +98,7 @@ local function GetClassColor(unit)
     return nil
 end
 
--- === 3. 着色血条 ===
+-- === 3. 着色血条（并应用自定义材质） ===
 -- 目标框体特效背景纹理
 local targetBackgroundTexture = nil
 
@@ -150,6 +153,8 @@ local function ColorUnitHealthBar(unit)
         if bar and color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
             bar:SetStatusBarDesaturated(true)
+            -- 应用自定义材质
+            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
         end
         
     elseif unit == "target" then
@@ -158,6 +163,8 @@ local function ColorUnitHealthBar(unit)
         if bar and color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
             bar:SetStatusBarDesaturated(true)
+            -- 应用自定义材质
+            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
         elseif bar and not color then
             -- 非玩家目标：按关系着色
             local reaction = UnitReaction("target", "player")
@@ -166,6 +173,8 @@ local function ColorUnitHealthBar(unit)
                 elseif reaction == 4 then bar:SetStatusBarColor(1, 1, 0) -- 中立
                 else bar:SetStatusBarColor(1, 0, 0) end                 -- 敌对
                 bar:SetStatusBarDesaturated(true)
+                -- 应用自定义材质
+                bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
             end
         end
         -- 调用目标框体特殊效果
@@ -177,6 +186,8 @@ local function ColorUnitHealthBar(unit)
         if bar and color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
             bar:SetStatusBarDesaturated(true)
+            -- 应用自定义材质
+            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
         elseif bar and not color then
             -- 非玩家焦点：按关系着色
             local reaction = UnitReaction("focus", "player")
@@ -185,6 +196,8 @@ local function ColorUnitHealthBar(unit)
                 elseif reaction == 4 then bar:SetStatusBarColor(1, 1, 0)
                 else bar:SetStatusBarColor(1, 0, 0) end
                 bar:SetStatusBarDesaturated(true)
+                -- 应用自定义材质
+                bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
             end
         end
     end
@@ -317,7 +330,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             bgFrame:SetFrameLevel(TargetFrame:GetFrameLevel()-1)
         end
         
-        -- 延迟设置颜色
+        -- 延迟设置颜色（并自动应用材质）
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
             
@@ -333,11 +346,11 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end)
         
     elseif event == "PLAYER_TARGET_CHANGED" then
-        -- 立即更新颜色，移除延迟
+        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("target")
         
     elseif event == "PLAYER_FOCUS_CHANGED" then
-        -- 立即更新颜色，移除延迟
+        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("focus")
         
     elseif event == "UNIT_FACTION" then
@@ -382,14 +395,14 @@ end)
 -- === 6. Hook框架显示事件 ===
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
-        -- 立即更新颜色
+        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("target")
     end)
 end
 
 if FocusFrame then
     FocusFrame:HookScript("OnShow", function()
-        -- 立即更新颜色
+        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("focus")
     end)
 end

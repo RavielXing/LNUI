@@ -7,34 +7,27 @@ local COMPENSATION_FACTOR = 0.08
 local MARKER_FRAME_STRATA = "MEDIUM"
 local MARKER_FRAME_LEVEL = 2200
 local GLOW_ATLAS = "GearEnchant_IconBorder"
-local GLOW_COLOR = {r = 1, g = 1, b = 1, a = 1}
+local GLOW_COLOR = { r = 1, g = 1, b = 1, a = 1 }
 local GLOW_BLEND_MODE = "ADD"
 local GLOW_SCALE = 1.3
 local floor = math.floor
 
 -- 颜色定义表
 local COLOR_TABLE = {
-    ["portal"] = {r = 0, g = 0.87, b = 1},
-    ["inn"] = {r = 0, g = 1, b = 0},
-    ["auction"] = {r = 1, g = 1, b = 0},
-    ["bank"] = {r = 1, g = 1, b = 0},
-    ["blackmarket"] = {r = 1, g = 1, b = 0},
-    ["profession"] = {r = 1, g = 1, b = 1},
-    ["barber"] = {r = 1, g = 0, b = 1},
-    ["transmog"] = {r = 1, g = 0, b = 1},
-    ["tradingpost"] = {r = 1, g = 0, b = 1},
-    ["upgrade"] = {r = 1, g = 0, b = 1},
-    ["workorder"] = {r = 1, g = 0, b = 1},
-    ["delvers"] = {r = 1, g = 0, b = 1},
-    ["stable"] = {r = 1, g = 0.6, b = 0},
-    ["collection"] = {r = 1, g = 0.53, b = 0.8},
-    ["vendor"] = {r = 0.67, g = 0.2, b = 1},
-    ["unique"] = {r = 0.2, g = 0.4, b = 1},
-    ["special"] = {r = 0, g = 1, b = 0.73},
-    ["quartermaster"] = {r = 1, g = 0.31, b = 0},
-    ["pvp"] = {r = 1, g = 0.25, b = 0.25},
-    ["instance"] = {r = 1, g = 0, b = 0.33},
-    ["delve"] = {r = 0.47, g = 0.47, b = 1},
+    ["portal"] = { r = 0, g = 0.87, b = 1 },
+    ["inn"] = { r = 0, g = 1, b = 0 },
+    ["official"] = { r = 1, g = 1, b = 0 },
+    ["profession"] = { r = 1, g = 1, b = 1 },
+    ["service"] = { r = 1, g = 0, b = 1 },
+    ["stable"] = { r = 1, g = 0.6, b = 0 },
+    ["collection"] = { r = 1, g = 0.53, b = 0.8 },
+    ["vendor"] = { r = 0.67, g = 0.2, b = 1 },
+    ["unique"] = { r = 0.2, g = 0.4, b = 1 },
+    ["special"] = { r = 0, g = 1, b = 0.73 },
+    ["quartermaster"] = { r = 1, g = 0.31, b = 0 },
+    ["pvp"] = { r = 1, g = 0.25, b = 0.25 },
+    ["instance"] = { r = 1, g = 0, b = 0.33 },
+    ["delve"] = { r = 0.47, g = 0.47, b = 1 },
 }
 
 -- 专业映射表
@@ -80,6 +73,8 @@ local MapMarkers = {
     }
 }
 
+local quickWaypointInput
+
 --------------------------------------------------------------------------------
 -- 工具函数
 --------------------------------------------------------------------------------
@@ -96,12 +91,12 @@ function MapMarkers:GetMapScaleFactor()
     if not WorldMapFrame.ScrollContainer or not WorldMapFrame.ScrollContainer.Child then
         return 1.0
     end
-    
+
     local mapScale = WorldMapFrame.ScrollContainer.Child:GetScale()
     if not mapScale or mapScale == 0 then
         return 1.0
     end
-    
+
     return (1 / mapScale) ^ 0.7
 end
 
@@ -119,25 +114,25 @@ end
 -- 更新玩家专业信息
 function MapMarkers:UpdatePlayerProfessions()
     local prof1, prof2, arch, fish, cook = GetProfessions()
-    
+
     for k in pairs(self.playerProfessions) do
         self.playerProfessions[k] = nil
     end
-    
-    for _, prof in ipairs({prof1, prof2, arch, fish, cook}) do
+
+    for _, prof in ipairs({ prof1, prof2, arch, fish, cook }) do
         if prof then
             local name, _, _, _, _, _, skillLine = GetProfessionInfo(prof)
             self.playerProfessions[skillLine] = name
         end
     end
-    
+
     self.professionLastUpdate = GetTime()
 end
 
 -- 初始化专业系统
 function MapMarkers:InitializeProfessions()
     self:UpdatePlayerProfessions()
-    
+
     self.professionEventFrame = CreateFrame("Frame")
     self.professionEventFrame:RegisterEvent("SKILL_LINES_CHANGED")
     self.professionEventFrame:SetScript("OnEvent", function()
@@ -151,49 +146,42 @@ function MapMarkers:ShouldShowByProfession(marker)
     if not RoyMapGuideDB or not RoyMapGuideDB.mapMarkerProfessionFilter then
         return true
     end
-    
+
     if not marker.type then
         return true
     end
-    
+
     local types = {}
-    
+
     if type(marker.type) == "table" then
         types = marker.type
     elseif type(marker.type) == "string" then
-        types = {marker.type}
+        types = { marker.type }
     else
         return true
     end
-    
+
     for _, professionType in ipairs(types) do
         local skillLine = PROFESSION_TO_SKILLLINE[professionType]
         if skillLine and self.playerProfessions[skillLine] then
             return true
         end
     end
-    
+
     return false
 end
 
 -- 类型开关检查
 function MapMarkers:ShouldShowByType(marker)
     if not RoyMapGuideDB then return true end
-    
+
     -- 类型开关表
     local typeSwitches = {
         portal = RoyMapGuideDB.mapMarkersPortal,
         inn = RoyMapGuideDB.mapMarkersInn,
-        auction = RoyMapGuideDB.mapMarkersAuction,
-        bank = RoyMapGuideDB.mapMarkersBank,
-        blackmarket = RoyMapGuideDB.mapMarkersBlackMarket,
+        official = RoyMapGuideDB.mapMarkersOfficial,
         profession = RoyMapGuideDB.mapMarkersProfession,
-        barber = RoyMapGuideDB.mapMarkersBarber,
-        transmog = RoyMapGuideDB.mapMarkersTransmog,
-        tradingpost = RoyMapGuideDB.mapMarkersTradingPost,
-        upgrade = RoyMapGuideDB.mapMarkersUpgrade,
-        workorder = RoyMapGuideDB.mapMarkersWorkOrder,
-        delvers = RoyMapGuideDB.mapMarkersDelvers,
+        service = RoyMapGuideDB.mapMarkersService,
         stable = RoyMapGuideDB.mapMarkersStable,
         collection = RoyMapGuideDB.mapMarkersCollection,
         vendor = RoyMapGuideDB.mapMarkersVendor,
@@ -204,32 +192,32 @@ function MapMarkers:ShouldShowByType(marker)
         instance = RoyMapGuideDB.mapMarkersInstance,
         delve = RoyMapGuideDB.mapMarkersDelve
     }
-    
+
     -- 处理混合标记
     if marker.tags and #marker.tags > 0 then
         -- 去重检查
         local checked = {}
-        
+
         for _, tag in ipairs(marker.tags) do
             if not checked[tag] then
                 checked[tag] = true
-                
+
                 local switchValue = typeSwitches[tag]
                 if switchValue == nil or switchValue == true then
                     return true
                 end
             end
         end
-        
+
         return false
     end
-    
+
     -- 处理普通标记
     if not marker.color then return true end
-    
+
     local colorType = marker.color
     local switchValue = typeSwitches[colorType]
-    
+
     return switchValue == nil or switchValue == true
 end
 
@@ -249,7 +237,7 @@ end
 function MapMarkers:ShouldShowByCity(mapData)
     if not mapData or not mapData.group then return true end
     if not RoyMapGuideDB then return true end
-    
+
     local configKey = "show" .. mapData.group
     return RoyMapGuideDB[configKey] ~= false
 end
@@ -257,7 +245,7 @@ end
 function MapMarkers:GetCityScale(mapData)
     if not mapData or not mapData.group then return 1.0 end
     if not RoyMapGuideDB then return 1.0 end
-    
+
     local configKey = "scale" .. mapData.group
     local scale = RoyMapGuideDB[configKey]
     if scale and type(scale) == "number" then
@@ -266,18 +254,34 @@ function MapMarkers:GetCityScale(mapData)
     return 1.0
 end
 
-function MapMarkers:GetMarkers(mapData)
-    if not mapData then return {} end
-    
+function MapMarkers:GetMarkers(mapData, mapID)
     local markers = {}
-    
-    for i = 1, #mapData do
-        local item = mapData[i]
-        if type(item) == "table" and item.coord then
-            table.insert(markers, item)
+
+    if mapData then
+        for i = 1, #mapData do
+            local item = mapData[i]
+            if type(item) == "table" and item.coord then
+                table.insert(markers, item)
+            end
         end
     end
-    
+
+    -- 追加用户自定义坐标
+    if RoyMapGuideDB and RoyMapGuideDB.customMarkers and mapID then
+        local customList = RoyMapGuideDB.customMarkers[mapID]
+        if type(customList) == "table" then
+            for _, item in ipairs(customList) do
+                if type(item) == "table" and item.coord then
+                    item.isCustom = true
+                    if item.note == nil and item.info then
+                        item.note = item.info
+                    end
+                    table.insert(markers, item)
+                end
+            end
+        end
+    end
+
     return markers
 end
 
@@ -285,29 +289,69 @@ end
 -- 鼠标提示
 --------------------------------------------------------------------------------
 function MapMarkers:AddMarkerTooltip(frame, marker)
-    local tooltipsEnabled = RoyMapGuideDB and RoyMapGuideDB.mapMarkerTooltips
-    if not tooltipsEnabled or not marker.title then 
-        frame:EnableMouse(false)
-        frame:SetScript("OnEnter", nil)
-        frame:SetScript("OnLeave", nil)
-        return 
+    local baseColor = marker.customColor or COLOR_TABLE[marker.color] or { r = 1, g = 1, b = 1 }
+    local detailText = marker.info
+    if marker.isCustom then
+        detailText = marker.note or ""
+        if detailText == "" then
+            detailText = "自定义坐标"
+        end
     end
-    
-    frame:EnableMouse(true)
-    
+    local titleText = marker.title or marker.text or "标记"
+
     frame:SetScript("OnEnter", function(self)
-        if not (RoyMapGuideDB and RoyMapGuideDB.mapMarkerTooltips) then return end
-        
+        if self.fontString then
+            local hr = math.min(baseColor.r + 0.25, 1)
+            local hg = math.min(baseColor.g + 0.25, 1)
+            local hb = math.min(baseColor.b + 0.25, 1)
+            self.fontString:SetTextColor(hr, hg, hb, 1)
+        elseif self.texture then
+            self.texture:SetVertexColor(1, 0.95, 0.65, 1)
+        end
+
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(marker.title, 1, 0.82, 0)
-        if marker.info then
-            GameTooltip:AddLine(marker.info, 1, 1, 1, true)
+        GameTooltip:SetText(titleText, 1, 0.82, 0)
+        if detailText and detailText ~= "" then
+            GameTooltip:AddLine(detailText, 1, 1, 1, true)
         end
         GameTooltip:Show()
     end)
-    
+
     frame:SetScript("OnLeave", function(self)
+        if self.fontString then
+            self.fontString:SetTextColor(baseColor.r, baseColor.g, baseColor.b, 1)
+        elseif self.texture then
+            self.texture:SetVertexColor(1, 1, 1, 1)
+        end
         GameTooltip:Hide()
+    end)
+end
+
+-- 绑定点击：设置用户导航点
+function MapMarkers:AddMarkerClickHandler(frame, marker)
+    if not marker or not marker.coord then
+        frame:SetScript("OnMouseUp", nil)
+        frame:SetMouseClickEnabled(false)
+        return
+    end
+
+    frame:SetMouseClickEnabled(true)
+    frame:SetScript("OnMouseUp", function(_, button)
+        if button ~= "LeftButton" then return end
+
+        local mapID = WorldMapFrame and WorldMapFrame:GetMapID()
+        if not mapID then return end
+
+        local x, y = self:GetXY(marker.coord)
+        if not x or not y then return end
+
+        local waypoint = UiMapPoint.CreateFromCoordinates(mapID, x, y)
+        if not waypoint then return end
+
+        C_Map.SetUserWaypoint(waypoint)
+        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+            C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+        end
     end)
 end
 
@@ -327,30 +371,32 @@ end
 -- 放回标记到对象池
 function MapMarkers:ReturnMarkerToPool(frame)
     if not frame then return end
-    
+
     frame:Hide()
     frame:ClearAllPoints()
     frame:SetParent(nil)
-    
+    frame:SetScale(1)
+
     -- 清除事件脚本
     frame:SetScript("OnEnter", nil)
     frame:SetScript("OnLeave", nil)
-    
+    frame:SetScript("OnMouseUp", nil)
+
     -- 清理但不销毁
     if frame.fontString then
         frame.fontString:SetText("")
         frame.fontString:Hide()
     end
-    
+
     if frame.texture then
         frame.texture:SetTexture(nil)
         frame.texture:Hide()
     end
-    
+
     if frame.Glow then
         frame.Glow:Hide()
     end
-    
+
     table.insert(self.markerPool.frames, frame)
 end
 
@@ -359,11 +405,11 @@ end
 --------------------------------------------------------------------------------
 function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, cityScale)
     cityScale = cityScale or 1.0
-    
+
     -- 尝试从对象池获取
     local textFrame = self:GetMarkerFromPool()
     local isReused = textFrame ~= nil
-    
+
     if not textFrame then
         -- 创建新标记
         textFrame = CreateFrame("Frame", nil, parent)
@@ -376,7 +422,7 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
         textFrame:SetFrameStrata(MARKER_FRAME_STRATA)
         textFrame:SetFrameLevel(MARKER_FRAME_LEVEL)
     end
-    
+
     local fontString = textFrame.fontString
 
     if not fontString then
@@ -384,51 +430,49 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
         fontString = textFrame.fontString
     end
     fontString:Show()
-    
+
     -- 计算位置和大小
     local x, y = self:GetXY(marker.coord)
     local reverseScale = self:GetMapScaleFactor()
 
     -- 应用城市缩放倍数：全局大小 × 城市缩放倍数 × 地图缩放系数
     local finalTextSize = self:GetGlobalSize() * cityScale * reverseScale
-    
+
     local fontPath = GameFontNormal:GetFont()
     local outlineStyle = RoyMapGuideDB and RoyMapGuideDB.mapMarkerTextOutline or ""
     fontString:SetFont(fontPath, finalTextSize, outlineStyle)
     fontString:SetShadowOffset(0, 0)
-    
+
     fontString:SetText(marker.text or "")
-    local color = COLOR_TABLE[marker.color] or {r = 1, g = 1, b = 1}
+    local color = marker.customColor or COLOR_TABLE[marker.color] or { r = 1, g = 1, b = 1 }
     fontString:SetTextColor(color.r, color.g, color.b, 1)
 
     if textFrame.texture then
         textFrame.texture:Hide()
     end
-    
+
     local textWidth = fontString:GetStringWidth()
     local textHeight = fontString:GetStringHeight()
     textFrame:SetSize(textWidth, textHeight)
-    
+
     local posX = x * mapWidth
     local posY = -y * mapHeight
     local offsetX = (marker.offsetX or 0) * reverseScale
     local offsetY = (marker.offsetY or 0) * reverseScale
-    
+
     -- 设置锚点和位置
     local textAnchor = marker.textA or "CENTER"
-    
+
     if textAnchor == "CENTER" then
         fontString:SetPoint("CENTER", textFrame, "CENTER", 0, 0)
         fontString:SetJustifyH("CENTER")
         textFrame:SetPoint("CENTER", parent, "TOPLEFT", posX + offsetX, posY + offsetY)
-        
     elseif textAnchor == "RIGHT" then
         fontString:SetPoint("LEFT", textFrame, "LEFT", 0, 0)
         fontString:SetJustifyH("LEFT")
         local compensation = textWidth * COMPENSATION_FACTOR
         local finalX = posX - compensation + offsetX
         textFrame:SetPoint("LEFT", parent, "TOPLEFT", finalX, posY + offsetY)
-        
     elseif textAnchor == "LEFT" then
         fontString:SetPoint("RIGHT", textFrame, "RIGHT", 0, 0)
         fontString:SetJustifyH("RIGHT")
@@ -436,12 +480,12 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
         local finalX = posX + compensation + offsetX
         textFrame:SetPoint("RIGHT", parent, "TOPLEFT", finalX, posY + offsetY)
     end
-    
+
     -- 添加鼠标提示
     self:AddMarkerTooltip(textFrame, marker)
+    self:AddMarkerClickHandler(textFrame, marker)
     textFrame:EnableMouse(true)
-    textFrame:SetMouseClickEnabled(false)
-    
+
     -- 存储标记数据以便缩放时更新
     if not isReused then
         textFrame.markerData = {}
@@ -452,9 +496,10 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
     textFrame.markerData.cityScale = cityScale
     textFrame.markerData.text = marker.text
     textFrame.markerData.color = marker.color
+    textFrame.markerData.customColor = marker.customColor
     textFrame.markerData.textA = marker.textA
     textFrame.markerData.isIcon = false
-    
+
     return textFrame
 end
 
@@ -463,11 +508,11 @@ end
 --------------------------------------------------------------------------------
 function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, cityScale)
     cityScale = cityScale or 1.0
-    
+
     -- 尝试从对象池获取
     local iconFrame = self:GetMarkerFromPool()
     local isReused = iconFrame ~= nil
-    
+
     if not iconFrame then
         -- 创建新标记
         iconFrame = CreateFrame("Frame", nil, parent)
@@ -475,10 +520,10 @@ function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, citySc
         -- 复用现有标记
         iconFrame:SetParent(parent)
     end
-    
+
     iconFrame:SetFrameStrata(MARKER_FRAME_STRATA)
     iconFrame:SetFrameLevel(MARKER_FRAME_LEVEL)
-    
+
     -- 计算大小
     local x, y = self:GetXY(marker.coord)
     local reverseScale = self:GetMapScaleFactor()
@@ -493,7 +538,7 @@ function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, citySc
     end
     iconFrame.texture:Show()
     iconFrame.texture:SetTexture(marker.icon or 134414)
-    
+
     -- 发光效果
     local glowEnabled = RoyMapGuideDB and RoyMapGuideDB.mapMarkerIconGlow == "GLOW"
     if glowEnabled then
@@ -514,19 +559,19 @@ function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, citySc
     if iconFrame.fontString then
         iconFrame.fontString:Hide()
     end
-    
+
     local posX = x * mapWidth
     local posY = -y * mapHeight
     local offsetX = (marker.offsetX or 0) * reverseScale
     local offsetY = (marker.offsetY or 0) * reverseScale
-    
+
     iconFrame:SetPoint("CENTER", parent, "TOPLEFT", posX + offsetX, posY + offsetY)
-    
+
     -- 添加鼠标提示
     self:AddMarkerTooltip(iconFrame, marker)
+    self:AddMarkerClickHandler(iconFrame, marker)
     iconFrame:EnableMouse(true)
-    iconFrame:SetMouseClickEnabled(false)
-    
+
     -- 存储标记数据
     if not isReused then
         iconFrame.markerData = {}
@@ -537,7 +582,7 @@ function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, citySc
     iconFrame.markerData.cityScale = cityScale
     iconFrame.markerData.icon = marker.icon
     iconFrame.markerData.isIcon = true
-    
+
     return iconFrame
 end
 
@@ -546,16 +591,16 @@ end
 --------------------------------------------------------------------------------
 function MapMarkers:CreateMarker(parent, marker, mapWidth, mapHeight, cityScale)
     cityScale = cityScale or 1.0
-    
+
     local markerType = RoyMapGuideDB and RoyMapGuideDB.mapMarkerType or "TEXT"
-    
+
     -- 检查标记类型是否变更
-    if self.markerPool.currentMarkerType and 
-       self.markerPool.currentMarkerType ~= markerType then
+    if self.markerPool.currentMarkerType and
+        self.markerPool.currentMarkerType ~= markerType then
         self.markerPool.frames = {}
     end
     self.markerPool.currentMarkerType = markerType
-    
+
     -- 图标模式：只显示有icon字段的标记
     if markerType == "ICON" then
         if marker.icon then
@@ -563,7 +608,7 @@ function MapMarkers:CreateMarker(parent, marker, mapWidth, mapHeight, cityScale)
         end
         return nil
     end
-    
+
     -- 文本模式：显示所有标记
     return self:CreateTextMarker(parent, marker, mapWidth, mapHeight, cityScale)
 end
@@ -584,32 +629,32 @@ end
 -- 缩放时更新位置（不重建）
 function MapMarkers:UpdateMarkerPositions()
     if #self.activeMarkers == 0 then return end
-    
+
     local canvas = WorldMapFrame:GetCanvas()
     if not canvas then return end
-    
+
     local mapWidth = canvas:GetWidth()
     local mapHeight = canvas:GetHeight()
     local reverseScale = self:GetMapScaleFactor()
-    
+
     for _, markerFrame in ipairs(self.activeMarkers) do
         if markerFrame and markerFrame.markerData then
             local data = markerFrame.markerData
-            
+
             -- 重新计算位置
             local x, y = self:GetXY(data.coord)
             local posX = x * mapWidth
             local posY = -y * mapHeight
             local offsetX = (data.offsetX or 0) * reverseScale
             local offsetY = (data.offsetY or 0) * reverseScale
-            
+
             -- 更新位置
             if data.isIcon then
                 -- 图标标记：更新位置和大小
                 local finalIconSize = self:GetGlobalSize() * (data.cityScale or 1.0) * 1.4 * reverseScale
                 markerFrame:SetSize(finalIconSize, finalIconSize)
                 markerFrame:SetPoint("CENTER", canvas, "TOPLEFT", posX + offsetX, posY + offsetY)
-                
+
                 -- 更新发光效果大小
                 if markerFrame.Glow and markerFrame.Glow:IsShown() then
                     markerFrame.Glow:SetSize(finalIconSize * GLOW_SCALE, finalIconSize * GLOW_SCALE)
@@ -621,12 +666,12 @@ function MapMarkers:UpdateMarkerPositions()
                 local outlineStyle = RoyMapGuideDB and RoyMapGuideDB.mapMarkerTextOutline or ""
                 markerFrame.fontString:SetFont(fontPath, finalTextSize, outlineStyle)
                 markerFrame.fontString:SetShadowOffset(0, 0)
-                
+
                 -- 重新计算文本大小
                 local textWidth = markerFrame.fontString:GetStringWidth()
                 local textHeight = markerFrame.fontString:GetStringHeight()
                 markerFrame:SetSize(textWidth, textHeight)
-                
+
                 -- 更新位置（考虑锚点）
                 local textAnchor = data.textA or "CENTER"
                 if textAnchor == "CENTER" then
@@ -654,64 +699,69 @@ function MapMarkers:UpdateMapMarkers(forceRecreate)
         self:ClearAllMarkers()
         return
     end
-    
+
     if not WorldMapFrame or not WorldMapFrame:IsVisible() then
         self:ClearAllMarkers()
         return
     end
-    
+
     -- 如果标记功能被禁用，直接清除并返回
     if not RoyMapGuideDB.enableMapMarkers then
         self:ClearAllMarkers()
         return
     end
-    
+
     -- 如果是缩放操作，只更新位置
     if not forceRecreate and #self.activeMarkers > 0 then
         local mapID = WorldMapFrame:GetMapID()
         local mapData = MARKER_DATABASE[mapID]
-        
+        local hasCustomMarkers = RoyMapGuideDB and RoyMapGuideDB.customMarkers and
+            RoyMapGuideDB.customMarkers[mapID] and #RoyMapGuideDB.customMarkers[mapID] > 0
+
         -- 检查是否需要完全重建（地图切换或设置变更）
-        if mapData and self:ShouldShowByCity(mapData) then
+        if (mapData and self:ShouldShowByCity(mapData)) or hasCustomMarkers then
             self:UpdateMarkerPositions()
             return
         end
     end
-    
+
     -- 完全重建标记
     self:ClearAllMarkers()
-    
+
     if not RoyMapGuideDB then
         return
     end
-    
+
     if not WorldMapFrame or not WorldMapFrame:IsShown() then
         return
     end
-    
+
     local mapID = WorldMapFrame:GetMapID()
     if not mapID then return end
-    
+
     local mapData = MARKER_DATABASE[mapID]
-    if not mapData then return end
-    
+    local customList = RoyMapGuideDB and RoyMapGuideDB.customMarkers and RoyMapGuideDB.customMarkers[mapID]
+    local hasCustomMarkers = type(customList) == "table" and #customList > 0
+
+    if not mapData and not hasCustomMarkers then return end
+
     -- 城市过滤检查
-    if not self:ShouldShowByCity(mapData) then
+    if mapData and not self:ShouldShowByCity(mapData) then
         return
     end
-    
+
     -- 获取城市缩放倍数
-    local cityScale = self:GetCityScale(mapData)
-    
+    local cityScale = mapData and self:GetCityScale(mapData) or 1.0
+
     -- 获取标记数组
-    local markers = self:GetMarkers(mapData)
-    
+    local markers = self:GetMarkers(mapData, mapID)
+
     local canvas = WorldMapFrame:GetCanvas()
     if not canvas then return end
-    
+
     local mapWidth = canvas:GetWidth()
     local mapHeight = canvas:GetHeight()
-    
+
     for _, marker in ipairs(markers) do
         if self:ShouldShowByProfession(marker) and self:ShouldShowByType(marker) then
             local markerFrame = self:CreateMarker(canvas, marker, mapWidth, mapHeight, cityScale)
@@ -720,6 +770,87 @@ function MapMarkers:UpdateMapMarkers(forceRecreate)
             end
         end
     end
+end
+
+--------------------------------------------------------------------------------
+-- 快速坐标导航输入
+--------------------------------------------------------------------------------
+local function ParseQuickCoordInput(text)
+    local xStr, yStr = tostring(text or ""):match("^%s*([%d%.]+)[,%s]+([%d%.]+)%s*$")
+    if not xStr or not yStr then return nil, nil end
+
+    local x = tonumber(xStr)
+    local y = tonumber(yStr)
+    if not x or not y then return nil, nil end
+
+    if x > 1 or y > 1 then
+        x = x / 100
+        y = y / 100
+    end
+
+    if x < 0 or x > 1 or y < 0 or y > 1 then
+        return nil, nil
+    end
+
+    return x, y
+end
+
+local function InitializeQuickWaypointInput()
+    if quickWaypointInput or not WorldMapFrame then return end
+
+    local anchorParent = WorldMapFrame.BorderFrame or WorldMapFrame
+    quickWaypointInput = CreateFrame("EditBox", nil, anchorParent, "InputBoxTemplate")
+    quickWaypointInput:SetSize(170, 18)
+    quickWaypointInput:SetPoint("TOPLEFT", anchorParent, "TOPLEFT", 8, -8)
+    quickWaypointInput:SetAutoFocus(false)
+    quickWaypointInput:SetMaxLetters(32)
+    quickWaypointInput:SetTextInsets(6, 6, 0, 0)
+    quickWaypointInput:SetFontObject(GameFontHighlightSmall)
+    quickWaypointInput.cursorOffset = 0
+
+    quickWaypointInput.hint = quickWaypointInput:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    quickWaypointInput.hint:SetPoint("LEFT", quickWaypointInput, "LEFT", 8, 0)
+    quickWaypointInput.hint:SetText("坐标: 12.34 56.78")
+
+    quickWaypointInput:SetScript("OnTextChanged", function(self)
+        local hasText = self:GetText() and self:GetText() ~= ""
+        self.hint:SetShown(not hasText)
+    end)
+
+    quickWaypointInput:SetScript("OnEscapePressed", function(self)
+        self:ClearFocus()
+    end)
+
+    quickWaypointInput:SetScript("OnEditFocusGained", function(self)
+        if self.cursorOffset == nil then
+            self.cursorOffset = 0
+        end
+    end)
+
+    quickWaypointInput:SetScript("OnEnterPressed", function(self)
+        local mapID = WorldMapFrame and WorldMapFrame:GetMapID()
+        if not mapID then
+            self:ClearFocus()
+            return
+        end
+
+        local x, y = ParseQuickCoordInput(self:GetText())
+        if not x or not y then
+            print("|cFF33FF99RoyMapGuide|r丨坐标格式错误，示例：12.34 56.78")
+            return
+        end
+
+        local waypoint = UiMapPoint.CreateFromCoordinates(mapID, x, y)
+        if waypoint then
+            C_Map.SetUserWaypoint(waypoint)
+            if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+                C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+            end
+            print(string.format("|cFF33FF99RoyMapGuide|r丨已设置导航点：%.2f %.2f", x * 100, y * 100))
+        end
+
+        self:ClearFocus()
+    end)
 end
 
 --------------------------------------------------------------------------------
@@ -740,7 +871,7 @@ local function InitializeMapMarkers()
     WorldMapFrame:HookScript("OnShow", function()
         MapMarkers:UpdateMapMarkers(true)
     end)
-    
+
     WorldMapFrame:HookScript("OnHide", function()
         MapMarkers:ClearAllMarkers()
         -- 清理对象池
@@ -748,15 +879,16 @@ local function InitializeMapMarkers()
             MapMarkers:CleanupObjectPool()
         end
     end)
-    
+
     hooksecurefunc(WorldMapFrame, "OnMapChanged", OnMapChanged)
-    
+
     if WorldMapFrame.ScrollContainer then
         hooksecurefunc(WorldMapFrame.ScrollContainer, "ZoomIn", OnMapZoom)
         hooksecurefunc(WorldMapFrame.ScrollContainer, "ZoomOut", OnMapZoom)
     end
-    
+
     MapMarkers:InitializeProfessions()
+    InitializeQuickWaypointInput()
 end
 
 --------------------------------------------------------------------------------

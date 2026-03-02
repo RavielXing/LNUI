@@ -112,7 +112,7 @@ local TTIF_DefaultConfig = {
 	if_stackCountToTooltip = "none",
 	if_showIconId = false,
 	if_borderlessIcons = false,
-	if_iconSize = 36, --LNui
+	if_iconSize = 42,
 	if_iconAnchor = "BOTTOMLEFT",
 	if_iconTooltipAnchor = "TOPLEFT",
 	if_iconOffsetX = 2.5,
@@ -2807,17 +2807,17 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		local weeklyRewardLevelText = (weeklyRewardLevel == 0 and "-" or weeklyRewardLevel);
 
 		if (showId) then
-			self:AddLine(format("物品编号: %d", itemID), unpack(cfg.if_infoColor)); --LNui
+			self:AddLine(format("ItemID: %d", itemID), unpack(cfg.if_infoColor));
 		end
-		
+
 		if (cfg.if_modifyKeystoneTips) then
 			local textRight2 = _G[tipName.."TextRight2"];
 			if (not showRewardLevel and showWeeklyRewardLevel) then
-				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("低保: %s", weeklyRewardLevelText))); --LNui
+				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("WRL: %s", weeklyRewardLevelText)));
 			elseif (showRewardLevel and showWeeklyRewardLevel) then
-				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("掉落: %s, 低保: %s", endOfRunRewardLevelText, weeklyRewardLevelText))); --LNui
+				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("RL: %s, WRL: %s", endOfRunRewardLevelText, weeklyRewardLevelText)));
 			elseif (showRewardLevel and not showWeeklyRewardLevel) then
-				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("掉落: %s", endOfRunRewardLevelText))); --LNui
+				textRight2:SetText(infoColorMixin:WrapTextInColorCode(format("RL: %s", endOfRunRewardLevelText)));
 			end
 			textRight2:Show();
 		else

@@ -235,11 +235,8 @@ function ChatCopy:RegisterChatEvents()
         "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
         "CHAT_MSG_RAID_WARNING", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER",
         "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_CHANNEL", "CHAT_MSG_EMOTE",
-        "CHAT_MSG_TEXT_EMOTE", "CHAT_MSG_SYSTEM", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL",
-        "CHAT_MSG_MONSTER_EMOTE", "CHAT_MSG_MONSTER_WHISPER",
-        "CHAT_MSG_ACHIEVEMENT", "CHAT_MSG_GUILD_ACHIEVEMENT",
-        "CHAT_MSG_BG_SYSTEM_NEUTRAL", "CHAT_MSG_BG_SYSTEM_ALLIANCE", "CHAT_MSG_BG_SYSTEM_HORDE",
-        "CHAT_MSG_FILTERED",
+        "CHAT_MSG_TEXT_EMOTE",
+        "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_EMOTE", "CHAT_MSG_MONSTER_WHISPER",
     }
     for _, event in ipairs(events) do
         eventFrame:RegisterEvent(event)
@@ -267,13 +264,6 @@ local eventHandlers = {
     CHAT_MSG_OFFICER             = {prefix = "[官]", format = "%s: %s"},
     CHAT_MSG_EMOTE               = {prefix = "[表情]", format = "%s %s"},
     CHAT_MSG_TEXT_EMOTE          = {prefix = "[文本表情]", format = "%s %s"},
-    CHAT_MSG_SYSTEM              = {prefix = "[系统]", format = "%s"},
-    CHAT_MSG_ACHIEVEMENT         = {prefix = "[成就]", format = "%s"},
-    CHAT_MSG_GUILD_ACHIEVEMENT   = {prefix = "[成就]", format = "%s"},
-    CHAT_MSG_BG_SYSTEM_NEUTRAL   = {prefix = "[战场]", format = "%s"},
-    CHAT_MSG_BG_SYSTEM_ALLIANCE  = {prefix = "[战场]", format = "%s"},
-    CHAT_MSG_BG_SYSTEM_HORDE     = {prefix = "[战场]", format = "%s"},
-    CHAT_MSG_FILTERED            = {prefix = "[过滤]", format = "%s"},
 }
 -- 怪物消息统一处理
 local monsterPrefix = "[怪物]"
@@ -287,18 +277,15 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
     end
     if not historyMessages then return end
 
-    -- 只记录玩家聊天（白名单）
+    -- 白名单：仅记录玩家相关的聊天
     if not (event:find("^CHAT_MSG_") and (
         event == "CHAT_MSG_SAY" or event == "CHAT_MSG_YELL" or event == "CHAT_MSG_WHISPER" or
         event == "CHAT_MSG_WHISPER_INFORM" or event == "CHAT_MSG_PARTY" or event == "CHAT_MSG_PARTY_LEADER" or
         event == "CHAT_MSG_RAID" or event == "CHAT_MSG_RAID_LEADER" or event == "CHAT_MSG_RAID_WARNING" or
         event == "CHAT_MSG_INSTANCE_CHAT" or event == "CHAT_MSG_INSTANCE_CHAT_LEADER" or
         event == "CHAT_MSG_GUILD" or event == "CHAT_MSG_OFFICER" or event == "CHAT_MSG_CHANNEL" or
-        event == "CHAT_MSG_EMOTE" or event == "CHAT_MSG_TEXT_EMOTE" or event == "CHAT_MSG_SYSTEM" or
-        event:find("^CHAT_MSG_MONSTER") or
-        event == "CHAT_MSG_ACHIEVEMENT" or event == "CHAT_MSG_GUILD_ACHIEVEMENT" or
-        event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" or event == "CHAT_MSG_BG_SYSTEM_ALLIANCE" or
-        event == "CHAT_MSG_BG_SYSTEM_HORDE" or event == "CHAT_MSG_FILTERED"
+        event == "CHAT_MSG_EMOTE" or event == "CHAT_MSG_TEXT_EMOTE" or
+        event:find("^CHAT_MSG_MONSTER")
     )) then
         return
     end
@@ -316,11 +303,7 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
         body = string.format("%s: %s", tostring(sender or "未知"), tostring(text or ""))
     elseif handler then
         prefix = handler.prefix
-        if handler.format == "%s: %s" then
-            body = string.format(handler.format, tostring(sender or ""), tostring(text or ""))
-        else
-            body = string.format(handler.format, text)
-        end
+        body = string.format(handler.format, tostring(sender or ""), tostring(text or ""))
     else
         prefix = "[聊天]"
         body = string.format("%s: %s", tostring(sender or "未知"), tostring(text or ""))
@@ -791,3 +774,7 @@ chatFrameHook:SetScript("OnEvent", function()
     if not tabSwitchHooked then InitializeTabSwitch() end
     if not chatLinkTooltipHooked then InitializeChatLinkTooltip() end
 end)
+
+-- 取消密语聊天类型的粘性
+ChatTypeInfo["WHISPER"].sticky = 0 -- 取消密语粘性
+ChatTypeInfo["BN_WHISPER"].sticky = 0 -- 取消战网密语粘性
