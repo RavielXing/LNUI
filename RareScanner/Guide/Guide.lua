@@ -2986,6 +2986,9 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.STEP5] = { x = 0.5135, y = 0.5599, comment = AL["NOTE_591054_5"], questID = 93146 };
 		[RSConstants.STEP6] = { x = 0.5115, y = 0.5856, comment = AL["NOTE_591054_6"], questID = 93146 };
 	}; --Gift of the Cycle
+	["6182922505"] = {
+		[RSConstants.PATH_START] = { x = 0.5313, y = 0.2154 };
+	}; --Sturdy Chest
 }
 
 ---============================================================================

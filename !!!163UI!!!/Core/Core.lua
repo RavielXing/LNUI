@@ -832,6 +832,7 @@ U1STAFFDY={
     ["穿名堂丶-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小名战士|r|cFFFFFF00★|r",
     ["深秋-戈提克"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00艾泽拉斯的野男人|r|cFFFFFF00★|r", ["南宫恨-戈提克"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00艾泽拉斯的野男人|r|cFFFFFF00★|r",
     ["套路过张柏芝-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00Even|r|cFFFFFF00★|r", ["爱慕过张柏芝-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00Even|r|cFFFFFF00★|r", ["我就伸伸-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00Even|r|cFFFFFF00★|r", ["迷恋过张柏芝-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00Even|r|cFFFFFF00★|r", ["不能射的秘密-白银之手"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00Even|r|cFFFFFF00★|r",
+    ["华丽华尔兹-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00芯馨|r|cFFFFFF00★|r",
 }
 
 --B站主播名单

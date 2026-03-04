@@ -10,7 +10,7 @@
 ## Category-zhTW: 戰鬥
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 3.0.5
+## Version: 3.0.7
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2, MinimalistCooldownEdge_DebugLog
 

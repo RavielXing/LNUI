@@ -77,14 +77,21 @@ for _, fb in ipairs(fallbackCategoryData) do
 end
 
 -- LoC API fallback: map locType strings to our DR category keys
+-- Note: locType is the CC mechanic type, NOT the DR category — these are separate systems.
+-- STUN locType = "breaks on damage" (Sap, Gouge) = Incap DR (not Stun DR)
+-- STUN_MECHANIC locType = hard stun (Kidney Shot, etc.) = Stun DR
+-- FEAR locType = horror (Mortal Coil) = Incap DR (not Disorient DR)
+-- FEAR_MECHANIC locType = actual fear = Disorient DR
+-- PACIFYSILENCE locType = Cyclone (cannot attack or cast) = Disorient DR
+-- CYCLONE is NOT a valid locType — Cyclone returns PACIFYSILENCE
 local locTypeToDRCategory = {
-  STUN = "stun",
-  STUN_MECHANIC = "stun",
-  FEAR = "disorient",
-  FEAR_MECHANIC = "disorient",
+  STUN = "incap",             -- breaks on damage (Sap, Gouge)
+  STUN_MECHANIC = "stun",     -- hard stun (Kidney Shot, Cheap Shot)
+  FEAR = "incap",             -- horror (Mortal Coil)
+  FEAR_MECHANIC = "disorient", -- actual fear (Warlock Fear, Psychic Scream)
   CHARM = "disorient",
-  CYCLONE = "disorient",
-  CONFUSE = "incap",
+  PACIFYSILENCE = "disorient", -- Cyclone, Hex
+  CONFUSE = "incap",           -- best-guess: Polymorph=incap, Blind=disorient (ambiguous)
   ROOT = "root",
   SILENCE = "silence",
   DISARM = "disarm",
@@ -430,7 +437,7 @@ local function pollLoCForUnit(container, unitToken)
     -- Skip generic entries with no spell info
     -- 12.0: spellID can be a secret value in PvP — truthiness works, comparison does not
     if data.spellID then
-      local catKey = data.locType and locTypeToDRCategory[data.locType]
+      local catKey = data.locType and not issecretvalue(data.locType) and locTypeToDRCategory[data.locType]
       if catKey and not seenThisPoll[catKey] then
         seenThisPoll[catKey] = true
 

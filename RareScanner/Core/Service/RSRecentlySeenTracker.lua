@@ -88,7 +88,7 @@ function RSRecentlySeenTracker.AddRecentlySeen(entityID, atlasName, isNavigating
 	local currentTime = time()
 	
 	-- Extracts info from internal database
-	local entityInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID)
+	local entityInfo = RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName)
 	if (not entityInfo) then
 		return
 	end

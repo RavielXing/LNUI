@@ -8,6 +8,26 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年3月3日更新内容][450版]：|r
+1.集合石(MeetingStone)新增12.01数据（感谢 电视卫士 @ NGA）
+2.地图增强(Mapster)新增12.01数据
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.15
+4.全职业天赋汇总(MurlokExport)升级到20260303.015706
+5.姓名板助手(Platynator)升级到334
+6.稀有精英探测(RareScanner)升级到12.0.1.
+7.世界任务增强(WorldQuestTracker)升级到12.0.0.550
+8.拍卖小助手(Auctionator)升级到317
+9.SUF头像增强(ShadowedUnitFrames)升级到4.4.28
+10.游戏界面移动(BlizzMove)升级到3.7.29
+11.地图标记(HandyNotes)各模块升级到134
+12.技能冷却计时(MinimalistCooldownEdge)升级到3.0.7
+13.便捷小工具插件(Plumber)升级到1.8.8-c
+14.传送菜单(TeleportMenu)升级到12.1
+15.团员信息统计(AbyTeamStats)新增12.01数据（感谢 电视卫士 @ NGA）
+16.老农聊天条(LNuiChat)升级到20260303
+|cFFFFFF0017.打断提醒通报(SimpleInterruptAnnounce)下架，12版不起作用了
+(Interface\AddOns下，请删除SimpleInterruptAnnounce、SimpleInterruptAnnounce_Config文件夹)|r
+
 |cff19CCF9[2026年3月2日更新内容][449版]：|r
 1.老农聊天条(LNuiChat)升级到20260301
 2.大米计时增强(AngryKeystones)升级到0.32.20
@@ -16,7 +36,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 5.家宅装饰清单(HomeBound)升级到1.32CN
 6.全职业天赋汇总(MurlokExport)升级到20260228.014253
 7.姓名板助手(Platynator)升级到331
-8.稀有精英探测(RareScanner)升级到12.0.1.5
+8.稀有精英探测(RareScanner)升级到12.0.1.7
 9.地图NPC标记(RoyMapGuide)升级到20260228
 10.背包增强插件(Baganator)升级到791
 11.游戏界面移动(BlizzMove)升级到3.7.28

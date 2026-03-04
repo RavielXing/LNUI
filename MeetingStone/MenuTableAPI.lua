@@ -295,7 +295,7 @@ function GetActivitesMenuTable(menuType)
             menuTable = RefreshHistoryMenuTable(menuType),
         })
 		 tinsert(list, 2, {
-            text = L['|cffffff00当前版本地下城|r'],
+            text = L['|cff19CCF9至暗之夜-S1|r'],--lnui
             notClickable = true,
             hasArrow = true,
             menuTable = ListOfDungeons(menuType),
@@ -420,8 +420,8 @@ function ListOfDungeons(menuType)
 
     -- 11.2.7 leg
 
-    local Dungeons = { 323, 324, 326, 371, 381, 261 ,280,281}
-    local Activitys = {1284,1281,1285,1550,1694,699,1016,1017} 
+    local Dungeons = {370,399,401,400,302,133,9,52}
+    local Activitys = {1542,1760,1768,1764,1160,486,182,1770} 
   
     -- C_MythicPlus.IsMythicPlusActive()
     -- C_LFGList.GetActivityInfoTable(i)

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 449
+    local version = 450
     local minVersion = 1.0
 
     -- 修复点：确保数据库字段总是存在
@@ -89,22 +89,25 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月2日更新内容][449版]：|r
-1.老农聊天条(LNuiChat)升级到20260301
-2.大米计时增强(AngryKeystones)升级到0.32.20
-3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.13
-4.控制技能提示(BigDebuffs)升级到60
-5.家宅装饰清单(HomeBound)升级到1.32CN
-6.全职业天赋汇总(MurlokExport)升级到20260228.014253
-7.姓名板助手(Platynator)升级到331
-8.稀有精英探测(RareScanner)升级到12.0.1.5
-9.地图NPC标记(RoyMapGuide)升级到20260228
-10.背包增强插件(Baganator)升级到791
-11.游戏界面移动(BlizzMove)升级到3.7.28
-12.技能超距提示(tullaRange)升级到12.0.0
-13.任务导航线(WaypointUI)升级到1.3.8
-14.老农工具箱(LNui)升级到20260301
-15.修复一些已知的Bug
+        content:SetText([[|cff19CCF9[2026年3月3日更新内容][450版]：|r
+1.集合石(MeetingStone)新增12.01数据（感谢 电视卫士 @ NGA）
+2.地图增强(Mapster)新增12.01数据
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.15
+4.全职业天赋汇总(MurlokExport)升级到20260303.015706
+5.姓名板助手(Platynator)升级到334
+6.稀有精英探测(RareScanner)升级到12.0.1.
+7.世界任务增强(WorldQuestTracker)升级到12.0.0.550
+8.拍卖小助手(Auctionator)升级到317
+9.SUF头像增强(ShadowedUnitFrames)升级到4.4.28
+10.游戏界面移动(BlizzMove)升级到3.7.29
+11.地图标记(HandyNotes)各模块升级到134
+12.技能冷却计时(MinimalistCooldownEdge)升级到3.0.7
+13.便捷小工具插件(Plumber)升级到1.8.8-c
+14.传送菜单(TeleportMenu)升级到12.1
+15.团员信息统计(AbyTeamStats)新增12.01数据（感谢 电视卫士 @ NGA）
+16.老农聊天条(LNuiChat)升级到20260303
+|cFFFFFF0017.打断提醒通报(SimpleInterruptAnnounce)下架，12版不起作用了
+(Interface\AddOns下，请删除SimpleInterruptAnnounce、SimpleInterruptAnnounce_Config文件夹)|r
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

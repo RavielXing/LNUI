@@ -402,13 +402,13 @@ function Core:CreateButton(parent, cfg, prevBtn)
 
     -- 设置图标（按文本匹配）
     local iconMap = {
-        ["骰"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 3},
+        ["骰"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 0},
         ["世"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\shijie", offset = 8},
         ["重"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\chongzhi", offset = 4},
         ["倒"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\daojishi", offset = 6},
-        ["就"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\jiuwei", offset = 6},
-        ["复"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\fuzhi", offset = 12},
-        ["表"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\biaoqing", offset = 4},
+        ["就"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\jiuwei", offset = 8},
+        ["复"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\fuzhi", offset = 6},
+        ["表"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\biaoqing", offset = 0},
     }
     local iconInfo = iconMap[cfg.text]
     if iconInfo then

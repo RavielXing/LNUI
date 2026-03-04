@@ -231,7 +231,8 @@ function Postal:MAIL_CLOSED()
 end
 
 function Postal:Print(...)
-	local text = "|cff19CCF9[老农整合包]|r:"--lnui
+    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"--lnui
+	local text = LNicon .. "|cff19CCF9[老农整合包]|r:"--lnui
 	for i = 1, select("#", ...) do
 		text = text.." "..tostring(select(i, ...))
 	end

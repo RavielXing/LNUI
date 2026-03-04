@@ -38,25 +38,29 @@ local EVENT_TYPE = "3";
 
 local pin = {}
 
-function RSHyperlinks.GetEntityHyperLink(entityID, name)
-	-- NPC
-	local alreadyFound = RSGeneralDB.GetAlreadyFoundEntity(entityID)
-	
-	-- Avoid weird error if the database isn't recorded fast enough
-	if (not alreadyFound) then
-		return
-	end
-	
+function RSHyperlinks.GetEntityHyperLink(entityID, name)	
 	if (RSNpcDB.GetInternalNpcInfo(entityID)) then
 		local npcName = name and name or RSNpcDB.GetNpcName(entityID)
+		local alreadyFound = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
+		if (not alreadyFound) then
+			return
+		end
 		return string.format("|cff%s|Haddon:RareScanner:%s:%s:%s:%s:%s:%s|h[%s]|h|r", RSConfigDB.GetChatLinkColorNpc(), NPC_TYPE, entityID, alreadyFound.mapID, RSUtils.FixCoord(alreadyFound.coordX), RSUtils.FixCoord(alreadyFound.coordY), alreadyFound.foundTime, npcName)
 	-- Container
 	elseif (RSContainerDB.GetInternalContainerInfo(entityID)) then
 		local containerName = name and name or RSContainerDB.GetContainerName(entityID)
+		local alreadyFound = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.CONTAINER_VIGNETTE)
+		if (not alreadyFound) then
+			return
+		end
 		return string.format("|cff%s|Haddon:RareScanner:%s:%s:%s:%s:%s:%s|h[%s]|h|r", RSConfigDB.GetChatLinkColorContainer(), CONTAINER_TYPE, entityID, alreadyFound.mapID, RSUtils.FixCoord(alreadyFound.coordX), RSUtils.FixCoord(alreadyFound.coordY), alreadyFound.foundTime, containerName)
 	-- Event
 	elseif (RSEventDB.GetInternalEventInfo(entityID)) then
 		local eventName = name and name or RSEventDB.GetEventName(entityID)
+		local alreadyFound = RSGeneralDB.GetAlreadyFoundEntity(entityID, RSConstants.EVENT_VIGNETTE)
+		if (not alreadyFound) then
+			return
+		end
 		return string.format("|cff%s|Haddon:RareScanner:%s:%s:%s:%s:%s:%s|h[%s]|h|r", RSConfigDB.GetChatLinkColorEvent(), EVENT_TYPE, entityID, alreadyFound.mapID, RSUtils.FixCoord(alreadyFound.coordX), RSUtils.FixCoord(alreadyFound.coordY), alreadyFound.foundTime, eventName)
 	end
 end

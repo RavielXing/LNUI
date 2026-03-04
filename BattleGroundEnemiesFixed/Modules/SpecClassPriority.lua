@@ -257,7 +257,7 @@ local function attachToPlayerButton(playerButton)
     local count = C_LossOfControl.GetActiveLossOfControlDataCountByUnit(unitID) or 0
     for i = 1, count do
       local data = C_LossOfControl.GetActiveLossOfControlDataByUnit(unitID, i)
-      if data and data.locType and data.locType ~= "SCHOOL_INTERRUPT" then
+      if data and data.locType and not issecretvalue(data.locType) and data.locType ~= "SCHOOL_INTERRUPT" then
         local priority = locTypePriority[data.locType]
         if priority then
           -- 12.0: timeRemaining/duration/spellID/iconTexture can be secret values.
@@ -338,7 +338,7 @@ local function attachToPlayerButton(playerButton)
         local stillActive = false
         for j = 1, activeCount do
           local d = C_LossOfControl.GetActiveLossOfControlDataByUnit(unitID, j)
-          if d and d.locType and d.locType ~= "SCHOOL_INTERRUPT" and locTypePriority[d.locType] then
+          if d and d.locType and not issecretvalue(d.locType) and d.locType ~= "SCHOOL_INTERRUPT" and locTypePriority[d.locType] then
             stillActive = true
             break
           end

@@ -56,7 +56,7 @@ do
     if MEETINGSTONE_CHARACTER_DB.Remix then
         Activitys = {1793,1794,1782,1783,1785,1789,1788,1795,1790,1791,1787}
     else      
-        Activitys = {1284,1281,1285,1550,1694,699,1016,1017}
+        Activitys = {1542,1760,1768,1764,1160,486,182,1770}
     end  
     for k, actId in ipairs(Activitys) do
         local info = C_LFGList.GetActivityInfoTable(actId)

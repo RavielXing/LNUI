@@ -333,4 +333,5 @@ private.MONSTER_EMOTE = {
 -- Relation between mapIDs and MajorFactionIDs
 private.MAP_RENOWN_IDS = {
 	[2413] = { factionID = 2704, containers = true, npcs = false }; --Hara'ti
+	[2576] = { factionID = 2704, containers = true, npcs = false }; --Hara'ti
 }

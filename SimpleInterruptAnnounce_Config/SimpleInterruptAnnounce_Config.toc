@@ -1,16 +1,3 @@
 ## Interface: 120001
-## Title:|cff19CCF9[LNui][战斗]|r SimpleInterruptAnnounce_Config
-## Title-zhCN:|cff19CCF9[LNui][战斗]|r SIA设置平台
-## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r SIA設置平臺
-## X-Vendor: LNui
-## IconTexture: Interface\Icons\Ability_Physical_Taunt
+## Title: 请删除-SimpleInterruptAnnounce_Config（SIA设置平台）
 ## DefaultState: Disabled
-## Dependencies: !!!Libs, SimpleInterruptAnnounce
-## Category: 战斗
-## Category-zhCN: 战斗
-## Category-zhTW: 戰鬥
-## Notes: Configuration panel for SIA
-## Author: BeathsCurse (Bowmore - Silvermoon EU)
-## LoadOnDemand: 1
-
-ConfigurationPanel.lua

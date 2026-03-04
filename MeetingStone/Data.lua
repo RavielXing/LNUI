@@ -354,6 +354,38 @@ CATEGORY = {
             [1289] = true, -- 世界首领
         },
     },
+    [11] = {
+        groups = {
+            [370] = true, -- 风行者之塔
+            [399] = true, -- 魔导师平台
+            [396] = true, -- 密谋小径
+            [392] = true, -- 纳洛拉克的洞穴
+            [400] = true, -- 迈萨拉洞窟
+            [401] = true, -- 夺目谷
+            [398] = true, -- 虚空之痕竞技场
+            [402] = true, -- 虚影尖塔
+            [404] = true, -- 梦境裂隙
+            [403] = true, -- 进军奎尔丹纳斯
+            [413] = true, -- 聚影领地
+            [405] = true, -- 学府骚动
+            [406] = true, -- 幻日广场
+            [415] = true, -- 黑暗回廊
+            [414] = true, -- 暮光地穴
+            [411] = true, -- 阿塔阿曼
+            [410] = true, -- 憎怨斗坑
+            [412] = true, -- 回忆深沟
+            [407] = true, -- 戮日圣殿
+            [408] = true, -- 磨难高地
+            [409] = true, -- 影卫营
+            [302] = true, -- 艾杰斯亚学院
+            [133] = true, -- 执政官之座
+            [9] = true, -- 通天峰
+            [52] = true, -- 萨隆矿坑
+        },
+        activities = {
+            [1735] = true, -- 世界首领
+        },
+    },
 }
 
 --/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivityGroups(a.selectedCategory, bit.bor(a.baseFilters, a.selectedFilters)))

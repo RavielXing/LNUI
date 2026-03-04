@@ -13,7 +13,7 @@
 ## SavedVariablesPerCharacter: WQTrackerDBChr
 ## X-Curse-Project-ID: 100610
 ## X-Wago-ID: lQNlrEKe
-## Version: v12.0.1.549-Retail
+## Version: v12.0.1.550-Retail
 
 #@no-lib-strip@
 libs\libs.xml
@@ -47,5 +47,7 @@ WorldQuestTracker_WorldMap.lua
 WorldQuestTracker_Taxi.lua
 
 WorldQuestTracker_OptionsPanel.lua
+
+WorldQuestTracker_Tooltip.lua
 
 racing_helper.lua

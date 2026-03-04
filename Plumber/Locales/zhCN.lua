@@ -695,7 +695,7 @@ L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"] = "去除小地图按钮�
 L["LandingButtonOption PrimaryUI"] = "左键点击以打开";
 L["LandingButtonOption PrimaryUI Tooltip"] = "选择左键点击小地图按钮后打开的界面。";
 L["LandingButtonOption SmartExpansion"] = "自动选择资料片";
-L["LandingButtonOption SmartExpansion Tooltip 1"] = "勾选时：左键点击小地图按钮将自动打开适合当前游戏内容的界面。例如当你在暗影过度时打开圣所报告。";
+L["LandingButtonOption SmartExpansion Tooltip 1"] = "勾选时：左键点击小地图按钮将自动打开适合当前游戏内容的界面。例如当你在暗影国度时打开圣所报告。";
 L["LandingButtonOption SmartExpansion Tooltip 2"] = "未勾选时：左键点击小地图按钮将仅打开%s。";
 L["LandingButtonOption ReduceSize"] = "缩小按钮";
 L["LandingButtonOption DarkColor"] = "深色模式";
@@ -820,8 +820,10 @@ L["BreakTime Option Delay"] = "推迟时长";
 L["BreakTime Option Delay Tooltip"] = "按下推迟按钮推迟的分钟数。";
 L["BreakTime Option FlashTaskbar"] = "任务栏图标闪烁";
 L["BreakTime Option FlashTaskbar Tooltip"] = "到预定休息时间时让系统任务栏里的魔兽图标闪烁。";
+L["BreakTime AFK Pause"] = "由于你处于暂离状态，倒计时已暂停。";
 L["BreakTime Reset Cancellation"] = "重置已取消的休息时间";
 L["BreakTime Annouce Timer Deferred Combat"] = "战斗过后请记得休息！";
+L["BreakTime Shared Countdown Tooltip Format"] = "计划休息将于|cffffffff%d|r分钟后开始。";
 
 
 --Generic
@@ -887,6 +889,13 @@ L["Match Pattern Copper"] = "([%d]+) 铜";
 
 L["Match Pattern Rep 1"] = "你的战团在(.+)中的声望值提高了([%d%,]+)点";   --FACTION_STANDING_INCREASED_ACCOUNT_WIDE
 L["Match Pattern Rep 2"] = "你在(.+)中的声望值提高了([%d%,]+)点";   --FACTION_STANDING_INCREASED
+
+L["Upgrade Track 1"] = "冒险者";
+L["Upgrade Track 2"] = "探险者";
+L["Upgrade Track 3"] = "老兵";
+L["Upgrade Track 4"] = "勇士";
+L["Upgrade Track 5"] = "英雄";
+L["Upgrade Track 6"] = "神话";
 
 L["Match Pattern Transmog Set Partially Known"] = "^包含(%d)";   --TRANSMOG_SET_PARTIALLY_KNOWN_CLASS
 

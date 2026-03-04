@@ -2150,11 +2150,11 @@ private.CONTAINER_INFO = {
 				[2405] = { x = 4961, y = 1280, artID = { 1936 }, overlay = { "4961-1280" } };
 				[2444] = { x = 4904, y = 2012, artID = { 2066 }, overlay = { "4904-2012" } };
 			  }, reset = false, questID = { 94387 }, achievementID = { 62126 }, minieventID = 51, criteria = 7 }; --Scout's Pack
-	[618542] = { zoneID = 2405, artID = { 1936 }, x = 6341, y = 7821, overlay = { "6341-7821" }, reset = false, questID = { 94389 }, achievementID = { 62104 }, minieventID = 49, criteria = 19 }; --Void Armor
-	[618554] = { zoneID = 2405, artID = { 1936 }, x = 5031, y = 8768, overlay = { "5031-8768" }, reset = false, questID = { 94394 }, achievementID = { 62104 }, minieventID = 49, criteria = 20 }; --Ancient Tablet
-	[618558] = { zoneID = 2405, artID = { 1936 }, x = 4048, y = 5863, overlay = { "4048-5863" }, reset = false, questID = { 94395 }, achievementID = { 62104 }, minieventID = 49, criteria = 21 }; --Abandoned Telescope
-	[618569] = { zoneID = 2405, artID = { 1936 }, x = 6038, y = 4547, overlay = { "6038-4547" }, reset = false, questID = { 94397 }, achievementID = { 62104 }, minieventID = 49, criteria = 22 }; --Tattered Page
-	[618571] = { zoneID = 2405, artID = { 1936 }, x = 2783, y = 5401, overlay = { "2783-5401" }, reset = false, questID = { 94398 }, achievementID = { 62104 }, minieventID = 49, criteria = 19 }; --Void Armor
+	[618542] = { zoneID = 2405, artID = { 1936 }, x = 6341, y = 7821, overlay = { "6341-7821" }, reset = false, questID = { 94389 }, achievementID = { 62104 }, minieventID = 49, criteria = 18 }; --Void Armor
+	[618554] = { zoneID = 2405, artID = { 1936 }, x = 5031, y = 8768, overlay = { "5031-8768" }, reset = false, questID = { 94394 }, achievementID = { 62104 }, minieventID = 49, criteria = 19 }; --Ancient Tablet
+	[618558] = { zoneID = 2405, artID = { 1936 }, x = 4048, y = 5863, overlay = { "4048-5863" }, reset = false, questID = { 94395 }, achievementID = { 62104 }, minieventID = 49, criteria = 20 }; --Abandoned Telescope
+	[618569] = { zoneID = 2405, artID = { 1936 }, x = 6038, y = 4547, overlay = { "6038-4547" }, reset = false, questID = { 94397 }, achievementID = { 62104 }, minieventID = 49, criteria = 21 }; --Tattered Page
+	[618571] = { zoneID = 2405, artID = { 1936 }, x = 2783, y = 5401, overlay = { "2783-5401" }, reset = false, questID = { 94398 }, achievementID = { 62104 }, minieventID = 49, criteria = 22 }; --Shadowgraft Harness
 	[619661] = { zoneID = 2405, artID = { 1936 }, x = 3968, y = 6115, overlay = { "3968-6115" }, reset = false, questID = { 94551 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
 	[619662] = { zoneID = 2405, artID = { 1936 }, x = 3650, y = 4430, overlay = { "3650-4430" }, reset = false, questID = { 94552 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
 	[619663] = { zoneID = 2405, artID = { 1936 }, x = 5545, y = 6717, overlay = { "5545-6717" }, reset = false, questID = { 94553 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
@@ -2339,11 +2339,11 @@ private.CONTAINER_INFO = {
 				[2576] = { x = 4722, y = 5073, artID = { 2078 }, overlay = { "4722-5073" } };
 			  }, reset = false, questID = { 93144 }, achievementID = { 61263 }, minieventID = 52, criteria = 6 }; --Gift of the Cycle
 	[613392] = { zoneID = 2413, artID = { 1942 }, x = 2678, y = 6765, overlay = { "2672-6759" }, reset = false, questID = { 93508 }, achievementID = { 61263 }, minieventID = 52, criteria = 7 }; --Sealed Gourd
-	[613818] = { zoneID = 2413, artID = { 1942 }, x = 5567, y = 5402, overlay = { "5567-5402" }, reset = false, questID = { 93554 }, achievementID = { 62104 }, minieventID = 49, criteria = 14 }; --Tarnished Mural
-	[613823] = { zoneID = 2413, artID = { 1942 }, x = 3333, y = 6084, overlay = { "3333-6084" }, reset = false, questID = { 93556 }, achievementID = { 62104 }, minieventID = 49, criteria = 15 }; --Ancient Moon Runestone
-	[613827] = { zoneID = 2413, artID = { 1942 }, x = 7244, y = 3809, overlay = { "7244-3809" }, reset = false, questID = { 93557 }, achievementID = { 62104 }, minieventID = 49, criteria = 16 }; --Derelict Mural
-	[613828] = { zoneID = 2413, artID = { 1942 }, x = 6821, y = 2379, overlay = { "6821-2379" }, reset = false, questID = { 93558 }, achievementID = { 62104 }, minieventID = 49, criteria = 17 }; --Forgotten Mural
-	[613829] = { zoneID = 2413, artID = { 1942 }, x = 4761, y = 4723, overlay = { "4761-4723" }, reset = false, questID = { 93559 }, achievementID = { 62104 }, minieventID = 49, criteria = 18 }; --A Frayed Scroll
+	[613818] = { zoneID = 2413, artID = { 1942 }, x = 5567, y = 5402, overlay = { "5567-5402" }, reset = false, questID = { 93554 }, achievementID = { 62104 }, minieventID = 49, criteria = 13 }; --Tarnished Mural
+	[613823] = { zoneID = 2413, artID = { 1942 }, x = 3333, y = 6084, overlay = { "3333-6084" }, reset = false, questID = { 93556 }, achievementID = { 62104 }, minieventID = 49, criteria = 14 }; --Ancient Runestone
+	[613827] = { zoneID = 2413, artID = { 1942 }, x = 7244, y = 3809, overlay = { "7244-3809" }, reset = false, questID = { 93557 }, achievementID = { 62104 }, minieventID = 49, criteria = 15 }; --Derelict Mural
+	[613828] = { zoneID = 2413, artID = { 1942 }, x = 6821, y = 2379, overlay = { "6821-2379" }, reset = false, questID = { 93558 }, achievementID = { 62104 }, minieventID = 49, criteria = 16 }; --Forgotten Mural
+	[613829] = { zoneID = 2413, artID = { 1942 }, x = 4761, y = 4723, overlay = { "4761-4723" }, reset = false, questID = { 93559 }, achievementID = { 62104 }, minieventID = 49, criteria = 17 }; --A Frayed Scroll
 	[614483] = { zoneID = 2413, artID = { 1942 }, x = 4063, y = 2802, overlay = { "4063-2802" }, reset = false, questID = { 93587 }, achievementID = { 61263 }, minieventID = 52, criteria = 9 }; --Peculiar Cauldron
 	[615963] = { zoneID = 2413, artID = { 1942 }, x = 4665, y = 6781, overlay = { "4665-6778" }, reset = false, questID = { 93650 }, achievementID = { 61263 }, minieventID = 52, criteria = 8 }; --Sporespawned Cache
 	[619656] = { zoneID = 2413, artID = { 1942 }, x = 6916, y = 4638, overlay = { "6916-4638" }, reset = false, questID = { 94546 }, achievementID = { 62057 }, minieventID = 58 }; --High Peak
@@ -2396,7 +2396,6 @@ private.CONTAINER_INFO = {
 				[2536] = { x = 4909, y = 2321, artID = { 2045 }, overlay = { "4909-2321" } };
 			  }, reset = false, questID = { 89116 }, prof = 171 }; --Measured Ladle
 	[525966] = { zoneID = 2437, artID = { 1963 }, x = 4041, y = 5123, overlay = { "4039-5117" }, reset = false, questID = { 89114 }, prof = 171 }; --Vial of Zul'Aman Oddities
-	[539042] = { zoneID = 2437, artID = { 1963 }, x = 4432, y = 5619, overlay = { "4432-5619" } }; --Ruz'avalt's Prized Tackle
 	[539047] = { zoneID = 2437, artID = { 1963 }, x = 4472, y = 4409, overlay = { "4472-4409" }, reset = false, questID = { 90794 }, achievementID = { 62125 }, minieventID = 50, criteria = 1 }; --Abandoned Ritual Skull
 	[539049] = { zoneID = 2437, artID = { 1963 }, x = 2085, y = 6657, overlay = { "2084-6654" }, reset = false, questID = { 90795 }, achievementID = { 62125 }, minieventID = 50, criteria = 4 }; --Bait and Tackle
 	[539050] = { zoneID = 2437, artID = { 1963 }, x = 4200, y = 4773, overlay = { "4199-4777" }, reset = false, questID = { 90796 }, achievementID = { 62125 }, minieventID = 50, criteria = 5 }; --Burrow Bounty
@@ -2421,9 +2420,8 @@ private.CONTAINER_INFO = {
 	[620321] = { zoneID = 2437, artID = { 1963 }, x = 3207, y = 3164, overlay = { "3207-3164" }, reset = false, questID = { 94628 }, achievementID = { 62104 }, minieventID = 49, criteria = 8 }; --Tablet of Halazzi
 	[620323] = { zoneID = 2437, artID = { 1963 }, x = 5511, y = 1761, overlay = { "5511-1761" }, reset = false, questID = { 94631 }, achievementID = { 62104 }, minieventID = 49, criteria = 9 }; --Tablet of Jan'alai
 	[620324] = { zoneID = 2437, artID = { 1963 }, x = 3016, y = 8466, overlay = { "3016-8466" }, reset = false, questID = { 94632 }, achievementID = { 62104 }, minieventID = 49, criteria = 10 }; --Tablet of Nalorakk
-	[620325] = { zoneID = 2437, artID = { 1963 }, x = 3749, y = 2669, overlay = { "3749-2669" }, reset = false, questID = { 94633 }, achievementID = { 62104 }, minieventID = 49, criteria = 11 }; --Tablet of the Witherbark
-	[620326] = { zoneID = 2437, artID = { 1963 }, x = 3926, y = 4472, overlay = { "3926-4472" }, reset = false, questID = { 94673 }, achievementID = { 62104 }, minieventID = 49, criteria = 12 }; --Tablet of Kulzi
-	[620327] = { zoneID = 2437, artID = { 1963 }, x = 5292, y = 3212, overlay = { "5292-3212" }, reset = false, questID = { 94674 }, achievementID = { 62104 }, minieventID = 49, criteria = 13 }; --Tablet of Filo
+	[620326] = { zoneID = 2437, artID = { 1963 }, x = 3926, y = 4472, overlay = { "3926-4472" }, reset = false, questID = { 94673 }, achievementID = { 62104 }, minieventID = 49, criteria = 11 }; --Tablet of Kulzi
+	[620327] = { zoneID = 2437, artID = { 1963 }, x = 5292, y = 3212, overlay = { "5292-3212" }, reset = false, questID = { 94674 }, achievementID = { 62104 }, minieventID = 49, criteria = 12 }; --Tablet of Filo
 	[525900] = { zoneID = 2444, artID = { 2066 }, x = 6139, y = 8512, overlay = { "6139-8512" }, reset = false, questID = { 89083 }, prof = 197 }; --Satin Throw Pillow
 	[525901] = { zoneID = 2444, artID = { 2066 }, x = 6201, y = 8351, overlay = { "6201-8351" }, reset = false, questID = { 89082 }, prof = 197 }; --Book of Sin'dorei Stitches
 	[527903] = { zoneID = 2444, artID = { 2066 }, x = 4785, y = 3982, overlay = { "4785-3982" }, reset = true }; --Spectral Battle Chest
@@ -2444,7 +2442,7 @@ private.CONTAINER_INFO = {
 	[618289] = { zoneID = 2504, artID = { 2014 }, x = 4691, y = 4996, overlay = { "4691-4996" }, reset = false, questID = { 94037 }, achievementID = { 61896 } }; --Sturdy Chest
 	[618272] = { zoneID = 2505, artID = { 2015 }, x = 5260, y = 8150, overlay = { "5260-8150" }, reset = false, questID = { 94016 }, achievementID = { 61898 } }; --Sturdy Chest
 	[618278] = { zoneID = 2505, artID = { 2015 }, x = 5425, y = 2519, overlay = { "5425-2519" }, reset = false, questID = { 94023 }, achievementID = { 61898 } }; --Sturdy Chest
-	[618292] = { zoneID = 2505, artID = { 2015 }, x = 3452, y = 4618, overlay = { "3452-4618" }, reset = false, questID = { 94041 }, achievementID = { 61898 } }; --Sturdy Chest
+	[618292] = { zoneID = 2505, artID = { 2015 }, x = 5552, y = 2615, overlay = { "5552-2615" }, reset = false, questID = { 94041 }, achievementID = { 61898 } }; --Sturdy Chest
 	[618273] = { zoneID = 2506, artID = { 2016 }, x = 4179, y = 5376, overlay = { "4179-5376" }, reset = false, questID = { 94017 }, achievementID = { 61900 } }; --Sturdy Chest
 	[618281] = { zoneID = 2506, artID = { 2016 }, x = 5824, y = 4151, overlay = { "5824-4151" }, reset = false, questID = { 94025 }, achievementID = { 61900 } }; --Sturdy Chest
 	[618295] = { zoneID = 2506, artID = { 2016 }, x = 5864, y = 6053, overlay = { "5864-6053" }, reset = false, questID = { 94044 }, achievementID = { 61900 } }; --Sturdy Chest
@@ -2457,7 +2455,7 @@ private.CONTAINER_INFO = {
 	[618293] = { zoneID = 2528, artID = { 2036 }, x = 3815, y = 4904, overlay = { "3815-4904" }, reset = false, questID = { 94042 }, achievementID = { 61899 } }; --Sturdy Chest
 	[618270] = { zoneID = 2535, artID = { 2053 }, x = 4833, y = 5051, overlay = { "4833-5051" }, reset = false, questID = { 94014 }, achievementID = { 61863 } }; --Sturdy Chest
 	[618290] = { zoneID = 2535, artID = { 2053 }, x = 5299, y = 6535, overlay = { "5299-6535" }, reset = false, questID = { 94038 }, achievementID = { 61863 } }; --Sturdy Chest
-	[618852] = { zoneID = 2535, artID = { 2053 }, x = 5306, y = 5797, overlay = { "5306-5797" }, reset = false, questID = { 94000 }, achievementID = { 61863 } }; --Sturdy Chest
+	[617852] = { zoneID = 2535, artID = { 2053 }, x = 5306, y = 5797, overlay = { "5306-5797" }, reset = false, questID = { 94000 }, achievementID = { 61863 } }; --Sturdy Chest
 	[618113] = { zoneID = 2545, artID = { 2051 }, x = 2241, y = 6106, overlay = { "2241-6106" }, reset = false, questID = { 94015 }, achievementID = { 61893 } }; --Sturdy Chest
 	[618275] = { zoneID = 2545, artID = { 2051 }, x = 0963, y = 5034, overlay = { "0963-5034" }, reset = false, questID = { 94019 }, achievementID = { 61893 } }; --Sturdy Chest
 	[618287] = { zoneID = 2545, artID = { 2051 }, x = 4111, y = 8681, overlay = { "4111-8681" }, reset = false, questID = { 94033 }, achievementID = { 61893 } }; --Sturdy Chest

@@ -55,7 +55,7 @@
     <Include file="..\..\!tdDropDown\Cfg!tdDropDown.lua"/>
     <Include file="..\..\Rematch\CfgRematch.lua"/>
     <Include file="..\..\WorldQuestTracker\CfgWorldQuestTracker.lua"/>	
-    <Include file="..\..\SimpleInterruptAnnounce\CfgSimpleInterruptAnnounce.lua"/>
+    <!-- <Include file="..\..\SimpleInterruptAnnounce\CfgSimpleInterruptAnnounce.lua"/> -->
     <!-- <Include file="..\..\Hekili\CfgHekili.lua"/> -->
     <!-- <Include file="..\..\EnhancedMenu\CfgEnhancedMenu.lua"/> -->
     <Include file="..\..\DoYouNeedThat\CfgDoYouNeedThat.lua"/>
