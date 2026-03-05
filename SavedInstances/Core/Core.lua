@@ -4,7 +4,7 @@ local QTip = SI.Libs.QTip
 local db
 local maxdiff = 33 -- max number of instance difficulties
 local maxcol = 4 -- max columns per player+instance
-local maxid = 3000 -- highest possible value for an instanceID, current max (Battle of Dazar'alor) is 2070
+local maxid = 4000 -- highest possible value for an instanceID, current max (The Voidspire) is 3159
 
 local table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub =
   table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub
@@ -66,7 +66,7 @@ SI.Indicators = {
 
 SI.Categories = {}
 local maxExpansion
-for i = 0, 10 do
+for i = 0, GetServerExpansionLevel() do
   local ename = _G["EXPANSION_NAME" .. i]
   if ename then
     maxExpansion = i
@@ -380,22 +380,34 @@ SI.defaultDB = {
     TrackPlayed = true,
     AugmentBonus = true,
     CurrencyValueColor = true,
-    Currency2803 = true, -- Undercoin
-    Currency2815 = true, -- Resonance Crystals
+    Currency3316 = true, -- Voidlight Marl
+    Currency3373 = true, -- Angler Pearls
+    Currency3376 = true, -- Shard of Dundun
+    Currency3377 = true, -- Unalloyed Abundance
+    Currency3379 = true, -- Brimming Arcana
+    Currency3385 = true, -- Luminous Dust
+    Currency3392 = true, -- Remnant of Anguish
+    Currency3400 = true, -- Uncontaminated Void Sample
+    Currency3256 = true, -- Artisan Alchemist's Moxie
+    Currency3257 = true, -- Artisan Blacksmith's Moxie
+    Currency3258 = true, -- Artisan Enchanter's Moxie
+    Currency3259 = true, -- Artisan Engineer's Moxie
+    Currency3260 = true, -- Artisan Herbalist's Moxie
+    Currency3261 = true, -- Artisan Scribe's Moxie
+    Currency3262 = true, -- Artisan Jewelcrafter's Moxie
+    Currency3263 = true, -- Artisan Leatherworker's Moxie
+    Currency3264 = true, -- Artisan Miner's Moxie
+    Currency3265 = true, -- Artisan Skinner's Moxie
+    Currency3266 = true, -- Artisan Tailor's Moxie
     Currency3028 = true, -- Restored Coffer Key
-    Currency3056 = true, -- Kej
-    Currency3008 = true, -- Valorstones
-    Currency3149 = true, -- Displaced Corrupted Mementos
-    Currency3278 = true, -- Ethereal Strands
-    Currency3303 = true, -- Untethered Coin
-    Currency3356 = true, -- Untainted Mana-Crystals
-    Currency3269 = true, -- Ethereal Voidsplinter
-    Currency3284 = true, -- Weathered Ethereal Crest
-    Currency3286 = true, -- Carved Ethereal Crest
-    Currency3288 = true, -- Runed Ethereal Crest
-    Currency3290 = true, -- Gilded Ethereal Crest
-    Currency3141 = true, -- Starlight Spark Dust
-    Currency3319 = true, -- Twilight's Blade Insignia
+    Currency3310 = true, -- Coffer Key Shards
+    Currency3212 = true, -- Radiant Spark Dust
+    Currency3378 = true, -- Dawnlight Manaflux
+    Currency3383 = true, -- Adventurer Dawncrest
+    Currency3341 = true, -- Veteran Dawncrest
+    Currency3343 = true, -- Champion Dawncrest
+    Currency3345 = true, -- Hero Dawncrest
+    Currency3347 = true, -- Myth Dawncrest
     CurrencyMax = false,
     CurrencyEarned = true,
     CurrencySortName = false,
@@ -2514,7 +2526,7 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   --[==[@debug@
-  if versionString == "12.0.1" then
+  if versionString == "12.0.2" then
     versionString = "Dev"
   end
   --@end-debug@]==]
@@ -2923,6 +2935,9 @@ function SI:histZoneKey()
     return nil
   end
   if C_Garrison.IsOnGarrisonMap() then -- Garrisons don't count
+    return nil
+  end
+  if C_Housing.IsOnNeighborhoodMap() then -- Housing Neighborhood doesn't count
     return nil
   end
   -- check if we're locked (using FindInstance so we don't complain about unsaved unknown instances)

@@ -2685,9 +2685,6 @@ private.CONTAINER_GUIDE = {
 	["6178812393"] = {
 		[RSConstants.FLAG] = { x = 0.2483, y = 0.6941, comment = AL["NOTE_617881_1"], questID = 94626 };
 	}; --ookery Cache
-	["6138292413"] = {
-		[RSConstants.ENTRANCE] = { x = 0.4780, y = 0.4699 };
-	}; --A Frayed Scroll
 	["5711412413"] = {
 		[RSConstants.ENTRANCE..1] = { x = 0.5193, y = 0.4932 };
 		[RSConstants.ENTRANCE..2] = { x = 0.5429, y = 0.5289 };

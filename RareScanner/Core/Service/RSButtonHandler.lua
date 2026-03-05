@@ -613,7 +613,7 @@ function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		RSLogger:PrintDebugMessageEntityID(entityID, string.format("El NPC [%s] se ignora por estar ignorado", entityID))
 		return
 	-- Check if ignored Container
-	elseif (RSConstants.IsContainerAtlas(vignetteInfo.atlasName) and RSUtils.Contains(IGNORED_VIGNETTES_CONTAINERS, entityID)) then
+	elseif (RSConstants.IsContainerAtlas(vignetteInfo.atlasName) and RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_CONTAINERS, entityID)) then
 		RSLogger:PrintDebugMessageEntityID(entityID, string.format("El contenedor [%s] se ignora por estar ignorado", entityID))
 		return
 	-- Check if it should be ignored with a tracking system different than vignettes

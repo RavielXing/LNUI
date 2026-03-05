@@ -75,7 +75,7 @@ function RSGeneralDB.RefreshAlreadyFoundEntitiesNoDB()
 			
 			for i = numEntities, 1, -1 do
 				local entityID = entitiesIDs[i]
-				if (RSNpcDB.GetInternalNpcInfo(entityID) or RSContainerDB.GetInternalContainerInfo(entityID) or RSEventDB.GetInternalEventInfo(entityID)) then
+				if (RSNpcDB.GetInternalNpcInfo(entityID) or RSContainerDB.GetInternalContainerInfo(entityID) or RSEventDB.GetInternalEventInfo(entityID) or RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_NPCS, entityID) or RSUtils.Contains(RSConstants.IGNORED_VIGNETTES_CONTAINERS, entityID)) then
 		            table.remove(entitiesIDs, i)
 		        -- Check if pre-events
 		        else

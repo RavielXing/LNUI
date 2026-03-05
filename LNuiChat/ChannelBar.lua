@@ -5,12 +5,31 @@ local ChannelBar = CreateFrame("Frame", addonName, UIParent)
 -- 局部化全局函数以提高性能
 local str_gsub, t_insert, print, pcall, type, tostring, ipairs, pairs, select, unpack, math = 
       string.gsub, table.insert, print, pcall, type, tostring, ipairs, pairs, select, unpack, math
-local GetChannelName, JoinPermanentChannel, LeaveChannelByName, UnitAffectingCombat, UnitInParty =
-      GetChannelName, JoinPermanentChannel, LeaveChannelByName, UnitAffectingCombat, UnitInParty
-local C_PartyInfo, C_Timer, ChatFrame_AddChannel, C_ChatInfo, IsControlKeyDown, ReloadUI, ResetInstances, RandomRoll =
-      C_PartyInfo, C_Timer, ChatFrame_AddChannel, C_ChatInfo, IsControlKeyDown, ReloadUI, ResetInstances, RandomRoll
-local ChatEdit_ChooseBoxForSend, ChatEdit_SendText, ChatFrame_OpenChat, SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME =
-      ChatEdit_ChooseBoxForSend, ChatEdit_SendText, ChatFrame_OpenChat, SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME
+
+-- 12.0 API 更新：使用 C_ 命名空间API
+local GetChannelName = GetChannelName  -- 仍可用，但考虑迁移到 C_ChatInfo
+local JoinPermanentChannel = JoinPermanentChannel
+local LeaveChannelByName = LeaveChannelByName
+local UnitAffectingCombat = UnitAffectingCombat
+local IsInGroup = IsInGroup  -- 12.0 推荐替代 UnitInParty
+local C_PartyInfo = C_PartyInfo
+local C_Timer = C_Timer
+local C_ChatInfo = C_ChatInfo  -- 12.0 新增命名空间
+local IsControlKeyDown = IsControlKeyDown
+local ReloadUI = ReloadUI
+local ResetInstances = ResetInstances
+local RandomRoll = RandomRoll
+local ChatEdit_ChooseBoxForSend = ChatEdit_ChooseBoxForSend
+local ChatEdit_SendText = ChatEdit_SendText
+local ChatFrame_OpenChat = ChatFrame_OpenChat
+local SELECTED_DOCK_FRAME = SELECTED_DOCK_FRAME
+local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
+local GetTime = GetTime
+
+-- 12.0 兼容性：检查 API 可用性
+local IsInInstance = IsInInstance
+local C_ChallengeMode = C_ChallengeMode
+local C_Scenario = C_Scenario
 
 local CONFIG = {
     BUTTON = {
@@ -90,10 +109,10 @@ local Utils = {}
 
 function Utils:GetConfig()
     if not State.config then
-        if not LNuiChatDB then
-            LNuiChatDB = { colorScheme = CONFIG.FEATURE.DEFAULT_COLOR_SCHEME }
+        if not _G.LNuiChatDB then
+            _G.LNuiChatDB = { colorScheme = CONFIG.FEATURE.DEFAULT_COLOR_SCHEME }
         end
-        State.config = LNuiChatDB
+        State.config = _G.LNuiChatDB
     end
     return State.config
 end
@@ -133,6 +152,20 @@ function Utils:ExecuteChatCommand(cmd)
     ChatEdit_SendText(editBox, 1)
 end
 
+-- 12.0 新增：检查是否处于限制环境（副本/大秘境/场景战役）
+function Utils:IsRestrictedEnvironment()
+    if IsInInstance() then
+        return true
+    end
+    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
+        return true
+    end
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return true
+    end
+    return false
+end
+
 -- ========================== 提前声明核心模块 ==========================
 local Core = {}
 
@@ -163,9 +196,17 @@ local ButtonConfigs = {
     },
     {
         text = "就",
-        func = DoReadyCheck,
+        func = function()
+            -- 12.0 使用 C_PartyInfo.DoReadyCheck
+            if C_PartyInfo and C_PartyInfo.DoReadyCheck then
+                C_PartyInfo.DoReadyCheck()
+            else
+                DoReadyCheck()  -- 回退
+            end
+        end,
         rightFunc = function()
-            if UnitInParty("player") then
+            -- 12.0 更新：使用 IsInGroup 替代 UnitInParty
+            if IsInGroup() then
                 C_PartyInfo.LeaveParty()
             else
                 Utils:PrintColored("WARNING", "你当前不在队伍中！")
@@ -183,8 +224,9 @@ local ButtonConfigs = {
         text = "骰",
         func = function() RandomRoll(1, 100) end,
         rightFunc = function()
-            if GroupLootHistoryFrame then
-                GroupLootHistoryFrame:Show()
+            -- 12.0 兼容性检查
+            if _G.GroupLootHistoryFrame then
+                _G.GroupLootHistoryFrame:Show()
             else
                 Utils:PrintColored("ERROR", "无法打开掷骰记录界面！")
             end
@@ -198,33 +240,56 @@ local ButtonConfigs = {
                 Utils:PrintColored("WARNING", "请在战斗结束后使用！")
                 return
             end
-            ChatCopy:CopyFromFrame(nil, false) 
+            -- 12.0 限制检查
+            if Utils:IsRestrictedEnvironment() then
+                Utils:PrintColored("WARNING", "当前场景无法使用复制功能！")
+                return
+            end
+            if _G.ChatCopy and _G.ChatCopy.CopyFromFrame then
+                _G.ChatCopy:CopyFromFrame(nil, false) 
+            end
         end,
         rightFunc = function() 
             if UnitAffectingCombat("player") then
                 Utils:PrintColored("WARNING", "请在战斗结束后使用！")
                 return
             end
-            ChatCopy:CopyFromFrame(nil, true) 
+            if Utils:IsRestrictedEnvironment() then
+                Utils:PrintColored("WARNING", "当前场景无法使用复制功能！")
+                return
+            end
+            if _G.ChatCopy and _G.ChatCopy.CopyFromFrame then
+                _G.ChatCopy:CopyFromFrame(nil, true) 
+            end
         end,
         tooltip = "左键：复制聊天内容\n注意：大秘境等特殊场景无法使用",
     },
     {
         text = "表",
-        func = function() if LNuiChatEmote and LNuiChatEmote.Toggle then LNuiChatEmote.Toggle() end end,
+        func = function() 
+            if _G.LNuiChatEmote and _G.LNuiChatEmote.Toggle then 
+                _G.LNuiChatEmote.Toggle() 
+            end 
+        end,
         tooltip = "打开/关闭表情选择面板\n注意：大秘境等特殊场景无法使用",
     },
     {
         text = "重",
         func = ReloadUI,
-        rightFunc = function() ResetInstances() end,
+        rightFunc = function() 
+            if not Utils:IsRestrictedEnvironment() then
+                ResetInstances() 
+            else
+                Utils:PrintColored("WARNING", "副本中无法重置副本！")
+            end
+        end,
         tooltip = "左键双击：重载界面\n右键：重置副本",
     },
 }
 
 -- ========================== 核心业务模块 ==========================
 function Core:HandleWorldChannel(button)
-    local chatFrame = SELECTED_DOCK_FRAME
+    local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
 
     if button == "RightButton" then
         local channelID, channelName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
@@ -233,7 +298,10 @@ function Core:HandleWorldChannel(button)
             C_Timer.After(2, function()
                 local newID, newName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
                 if newName and newName ~= "" then
-                    JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
+                    -- 12.0 兼容性：检查 JoinPermanentChannel 可用性
+                    if JoinPermanentChannel then
+                        JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
+                    end
                 else
                     Utils:PrintColored("ERROR", "加入大脚世界频道失败，请手动输入 /join 大脚世界频道！")
                 end
@@ -259,14 +327,20 @@ function Core:HandleTradeChannel(button)
     if button == "RightButton" then
         local channelID, channelName = GetChannelName(tradeName)
         if not channelName then
-            JoinPermanentChannel(tradeName, nil, 1, 1)
+            if JoinPermanentChannel then
+                JoinPermanentChannel(tradeName, nil, 1, 1)
+            else
+                -- 12.0 回退方案
+                Utils:ExecuteChatCommand("/join " .. tradeName)
+            end
             C_Timer.After(0.1, function()
-                -- 优先使用新API
+                -- 12.0 优先使用 C_ChatInfo API
                 if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
                     local chatFrameID = chatFrame:GetID() or 1
                     C_ChatInfo.AddChannelToChatWindow(chatFrameID, tradeName)
-                elseif ChatFrame_AddChannel then
-                    ChatFrame_AddChannel(chatFrame, tradeName)
+                -- 旧版 API 回退
+                elseif _G.ChatFrame_AddChannel then
+                    _G.ChatFrame_AddChannel(chatFrame, tradeName)
                 end
             end)
             Utils:PrintColored("SUCCESS", "已加入交易频道！")
@@ -291,13 +365,17 @@ function Core:HandleLFGChannel(button)
     if button == "RightButton" then
         local channelID, channelName = GetChannelName(lfgName)
         if not channelName then
-            JoinPermanentChannel(lfgName, nil, 1, 1)
+            if JoinPermanentChannel then
+                JoinPermanentChannel(lfgName, nil, 1, 1)
+            else
+                Utils:ExecuteChatCommand("/join " .. lfgName)
+            end
             C_Timer.After(0.1, function()
                 if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
                     local chatFrameID = chatFrame:GetID() or 1
                     C_ChatInfo.AddChannelToChatWindow(chatFrameID, lfgName)
-                elseif ChatFrame_AddChannel then
-                    ChatFrame_AddChannel(chatFrame, lfgName)
+                elseif _G.ChatFrame_AddChannel then
+                    _G.ChatFrame_AddChannel(chatFrame, lfgName)
                 end
             end)
             Utils:PrintColored("SUCCESS", "已加入寻求组队频道！")
@@ -334,7 +412,10 @@ function Core:HandleCountdown(seconds, trigger)
         if cd.timerHandle then
             cd.timerHandle:Cancel()
         end
-        C_PartyInfo.DoCountdown(0)
+        -- 12.0 使用 C_PartyInfo.DoCountdown
+        if C_PartyInfo and C_PartyInfo.DoCountdown then
+            C_PartyInfo.DoCountdown(0)
+        end
         cd.isCounting = false
         cd.timerHandle = nil
         cd.trigger = nil
@@ -344,7 +425,9 @@ function Core:HandleCountdown(seconds, trigger)
             if cd.timerHandle then
                 cd.timerHandle:Cancel()
             end
-            C_PartyInfo.DoCountdown(0)
+            if C_PartyInfo and C_PartyInfo.DoCountdown then
+                C_PartyInfo.DoCountdown(0)
+            end
             cd.isCounting = false
             cd.timerHandle = nil
             cd.trigger = nil
@@ -352,7 +435,9 @@ function Core:HandleCountdown(seconds, trigger)
 
         cd.isCounting = true
         cd.trigger = trigger
-        C_PartyInfo.DoCountdown(seconds)
+        if C_PartyInfo and C_PartyInfo.DoCountdown then
+            C_PartyInfo.DoCountdown(seconds)
+        end
         cd.timerHandle = C_Timer.NewTimer(seconds, function()
             cd.isCounting = false
             cd.timerHandle = nil
@@ -376,10 +461,10 @@ function Core:CreateButton(parent, cfg, prevBtn)
     btn:SetSize(CONFIG.BUTTON.SIZE, CONFIG.BUTTON.SIZE)
     btn:SetText(cfg.text)
 
-    -- 统一注册左键单击和右键单击（所有按钮均如此，重载按钮的双击通过模拟实现）
-    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")  -- 如果依然报错，可尝试 "LeftButton RightButton"
+    -- 统一注册左键单击和右键单击
+    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
-    -- 为“重”按钮添加双击检测变量
+    -- 为"重"按钮添加双击检测变量
     if cfg.text == "重" then
         btn.lastClickTime = 0
     end
@@ -436,7 +521,7 @@ function Core:CreateButton(parent, cfg, prevBtn)
             return
         end
 
-        -- 模拟双击：只有“重”按钮且为左键单击时进行判断
+        -- 模拟双击：只有"重"按钮且为左键单击时进行判断
         if cfg.text == "重" and button == "LeftButton" then
             local now = GetTime()
             if now - self.lastClickTime <= 0.3 then  -- 0.3秒内两次点击视为双击
@@ -513,7 +598,9 @@ function Core:AutoJoinWorldChannel()
         C_Timer.After(2, function()
             local newID, newName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
             if newName and newName ~= "" then
-                JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
+                if JoinPermanentChannel then
+                    JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
+                end
             else
                 Utils:PrintColored("ERROR", "自动加入失败，请手动右键点击「大脚」图标按钮加入！")
             end
@@ -521,7 +608,13 @@ function Core:AutoJoinWorldChannel()
     end
 end
 
+-- 12.0 优化：增强安全性检查，避免在限制环境中处理聊天消息
 function Core:OptimizeChatFrameMessages()
+    -- 12.0 检查：如果在副本中，跳过聊天优化以避免违规
+    if Utils:IsRestrictedEnvironment() then
+        return
+    end
+    
     local patterns = CONFIG.CHANNEL.REPLACE_PATTERNS
     for i = 1, CONFIG.FRAME.NUM_CHAT_WINDOWS do
         local f = _G["ChatFrame"..i]
@@ -529,7 +622,7 @@ function Core:OptimizeChatFrameMessages()
             local orig_AddMessage = f.AddMessage
             f.AddMessage_Original = orig_AddMessage
             f.AddMessage = function(frame, text, ...)
-                -- 快速判断是否为特殊值（如taint）
+                -- 12.0 安全检查：快速判断是否为特殊值（如taint）
                 local isSecretValue = false
                 local secretCheck = pcall(function()
                     local test = text .. ""
@@ -640,7 +733,11 @@ local function OnEvent(self, event, arg1)
         end
         SetupFrame()
         Core:InitializeButtons(ChannelBar)
-        Core:OptimizeChatFrameMessages()
+        
+        -- 12.0 延迟优化聊天消息，避免在登录时立即执行
+        C_Timer.After(3, function()
+            Core:OptimizeChatFrameMessages()
+        end)
     end
 end
 

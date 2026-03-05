@@ -2116,7 +2116,6 @@ private.CONTAINER_INFO = {
 				[2405] = { x = 4691, y = 7989, artID = { 1936 }, overlay = { "4691-7989" } };
 				[2527] = { x = 2370, y = 8392, artID = { 2038 }, overlay = { "2371-8393" } };
 			  }, reset = false, questID = { 94454 }, achievementID = { 62126 }, minieventID = 51, criteria = 6 }; --Forgotten Researcher's Cache
-	[560325] = { zoneID = 2405, artID = { 1936 }, x = 2691, y = 6778, overlay = { "2691-6781" }, questReset = true, questID = { 91719 } }; --Stormarion Resupply Chest
 	[572819] = { zoneID = 2405, artID = { 1936 }, x = 2577, y = 6724, overlay = { "2575-6728" }, reset = false, questID = { 92414 }, achievementID = { 62126 }, minieventID = 51, criteria = 2 }; --Void-Shielded Tomb
 	[587194] = { zoneID = 2405, artID = { 1936 }, x = 5125, y = 2608, overlay = { "4290-6509","5132-5716","4004-7092","4012-6595","3079-5519","2461-5983","3793-6858","4847-8857","4525-8790","4714-7272","6582-7424","5771-5076","4237-5511","5032-5290","3925-3995","3839-3857","4558-5598","4296-2728","4381-2238","5011-3026","3995-3259","5321-3704","5047-3863","3307-6677","4914-2327","5125-2608","3513-4886","2880-5909","3409-5031","4488-3305","5387-2744","3765-5472","4249-6086","4701-1929","3452-6564","4294-8087","4166-1822","4669-2160","3930-7645","4899-2603","4004-4972","5245-6453","5018-3406","3638-8414","5130-8213","6457-7141","4296-7638","3520-4356","3680-4597","5369-3407","3569-5483","5722-5604" }, reset = true }; --Stashed Singularity Supplies
 	[587195] = { zoneID = {
@@ -2150,11 +2149,11 @@ private.CONTAINER_INFO = {
 				[2405] = { x = 4961, y = 1280, artID = { 1936 }, overlay = { "4961-1280" } };
 				[2444] = { x = 4904, y = 2012, artID = { 2066 }, overlay = { "4904-2012" } };
 			  }, reset = false, questID = { 94387 }, achievementID = { 62126 }, minieventID = 51, criteria = 7 }; --Scout's Pack
-	[618542] = { zoneID = 2405, artID = { 1936 }, x = 6341, y = 7821, overlay = { "6341-7821" }, reset = false, questID = { 94389 }, achievementID = { 62104 }, minieventID = 49, criteria = 18 }; --Void Armor
-	[618554] = { zoneID = 2405, artID = { 1936 }, x = 5031, y = 8768, overlay = { "5031-8768" }, reset = false, questID = { 94394 }, achievementID = { 62104 }, minieventID = 49, criteria = 19 }; --Ancient Tablet
-	[618558] = { zoneID = 2405, artID = { 1936 }, x = 4048, y = 5863, overlay = { "4048-5863" }, reset = false, questID = { 94395 }, achievementID = { 62104 }, minieventID = 49, criteria = 20 }; --Abandoned Telescope
-	[618569] = { zoneID = 2405, artID = { 1936 }, x = 6038, y = 4547, overlay = { "6038-4547" }, reset = false, questID = { 94397 }, achievementID = { 62104 }, minieventID = 49, criteria = 21 }; --Tattered Page
-	[618571] = { zoneID = 2405, artID = { 1936 }, x = 2783, y = 5401, overlay = { "2783-5401" }, reset = false, questID = { 94398 }, achievementID = { 62104 }, minieventID = 49, criteria = 22 }; --Shadowgraft Harness
+	[618542] = { zoneID = 2405, artID = { 1936 }, x = 6341, y = 7821, overlay = { "6341-7821" }, reset = false, questID = { 94389 }, achievementID = { 62104 }, minieventID = 49, criteria = 17 }; --Void Armor
+	[618554] = { zoneID = 2405, artID = { 1936 }, x = 5031, y = 8768, overlay = { "5031-8768" }, reset = false, questID = { 94394 }, achievementID = { 62104 }, minieventID = 49, criteria = 18 }; --Ancient Tablet
+	[618558] = { zoneID = 2405, artID = { 1936 }, x = 4048, y = 5863, overlay = { "4048-5863" }, reset = false, questID = { 94395 }, achievementID = { 62104 }, minieventID = 49, criteria = 19 }; --Abandoned Telescope
+	[618569] = { zoneID = 2405, artID = { 1936 }, x = 6038, y = 4547, overlay = { "6038-4547" }, reset = false, questID = { 94397 }, achievementID = { 62104 }, minieventID = 49, criteria = 20 }; --Tattered Page
+	[618571] = { zoneID = 2405, artID = { 1936 }, x = 2783, y = 5401, overlay = { "2783-5401" }, reset = false, questID = { 94398 }, achievementID = { 62104 }, minieventID = 49, criteria = 21 }; --Shadowgraft Harness
 	[619661] = { zoneID = 2405, artID = { 1936 }, x = 3968, y = 6115, overlay = { "3968-6115" }, reset = false, questID = { 94551 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
 	[619662] = { zoneID = 2405, artID = { 1936 }, x = 3650, y = 4430, overlay = { "3650-4430" }, reset = false, questID = { 94552 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
 	[619663] = { zoneID = 2405, artID = { 1936 }, x = 5545, y = 6717, overlay = { "5545-6717" }, reset = false, questID = { 94553 }, achievementID = { 62057 }, minieventID = 59 }; --High Peak
@@ -2343,7 +2342,6 @@ private.CONTAINER_INFO = {
 	[613823] = { zoneID = 2413, artID = { 1942 }, x = 3333, y = 6084, overlay = { "3333-6084" }, reset = false, questID = { 93556 }, achievementID = { 62104 }, minieventID = 49, criteria = 14 }; --Ancient Runestone
 	[613827] = { zoneID = 2413, artID = { 1942 }, x = 7244, y = 3809, overlay = { "7244-3809" }, reset = false, questID = { 93557 }, achievementID = { 62104 }, minieventID = 49, criteria = 15 }; --Derelict Mural
 	[613828] = { zoneID = 2413, artID = { 1942 }, x = 6821, y = 2379, overlay = { "6821-2379" }, reset = false, questID = { 93558 }, achievementID = { 62104 }, minieventID = 49, criteria = 16 }; --Forgotten Mural
-	[613829] = { zoneID = 2413, artID = { 1942 }, x = 4761, y = 4723, overlay = { "4761-4723" }, reset = false, questID = { 93559 }, achievementID = { 62104 }, minieventID = 49, criteria = 17 }; --A Frayed Scroll
 	[614483] = { zoneID = 2413, artID = { 1942 }, x = 4063, y = 2802, overlay = { "4063-2802" }, reset = false, questID = { 93587 }, achievementID = { 61263 }, minieventID = 52, criteria = 9 }; --Peculiar Cauldron
 	[615963] = { zoneID = 2413, artID = { 1942 }, x = 4665, y = 6781, overlay = { "4665-6778" }, reset = false, questID = { 93650 }, achievementID = { 61263 }, minieventID = 52, criteria = 8 }; --Sporespawned Cache
 	[619656] = { zoneID = 2413, artID = { 1942 }, x = 6916, y = 4638, overlay = { "6916-4638" }, reset = false, questID = { 94546 }, achievementID = { 62057 }, minieventID = 58 }; --High Peak
@@ -2403,7 +2401,6 @@ private.CONTAINER_INFO = {
 	[539052] = { zoneID = 2437, artID = { 1963 }, x = 4044, y = 3593, overlay = { "4047-3595" }, reset = false, questID = { 90798 }, achievementID = { 62125 }, minieventID = 50, criteria = 7 }; --Secret Formula
 	[539053] = { zoneID = 2437, artID = { 1963 }, x = 4262, y = 5249, overlay = { "4264-5243" }, reset = false, questID = { 90799 }, achievementID = { 62125 }, minieventID = 50, criteria = 8 }; --Abandoned Nest
 	[555462] = { zoneID = 2437, artID = { 1963 }, x = 3376, y = 5788, overlay = { "2995-2422","4145-2143","3347-2258","3082-2189","3527-2053","3472-1690","4011-2456","4530-4205","4707-4401","4387-4740","4884-4541","4951-4086","3228-5210","5253-7887","4840-8136","4390-7129","4249-6688","4008-6022","3799-6050","3087-5853","2656-5983","2580-5671","2666-5194","3382-5022","2511-7018","3583-7782","2410-7901","2863-7842","4204-5394","3873-5070","3553-2990","3766-2674","4704-6639","4443-6663","4334-6882","3632-6572","2833-2523","3129-3989","4579-6546","4124-3018","3639-5316","3376-5788","3758-3495","3919-3899","4697-8198","5333-8529" }, reset = true }; --Forgotten Amani Cache
-	[555480] = { zoneID = 2437, artID = { 1963 }, x = 4572, y = 7017, overlay = { "4572-7017" }, reset = false, questID = { 91395 } }; --Inscribed Oar
 	[582157] = { zoneID = 2437, artID = { 1963 }, x = 4486, y = 8084, overlay = { "3242-8076","4329-7886","3424-8784","3738-8428","3948-8571","4392-8185","4346-7525","3254-8696","3061-8911","3088-8381","4486-8084","4493-7784" }, reset = true }; --Spiritpaw Satchel
 	[582179] = { zoneID = 2437, artID = { 1963 }, x = 2863, y = 7664, overlay = { "2597-7405","2419-8292","2863-7664","2593-8077","2159-7770","2164-6913","2491-6330","2403-7889","2091-6250","2812-7506","2312-6160" }, reset = true }; --Twilight Ordinance
 	[583965] = { zoneID = 2437, artID = { 1963 }, x = 4194, y = 3960, overlay = { "4664-4004","4803-5050","3446-3830","4196-3963" }, reset = true }; --Maisara Vilevessel

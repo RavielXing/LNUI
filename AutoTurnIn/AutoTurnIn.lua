@@ -1098,22 +1098,23 @@ function AutoTurnIn:QUEST_COMPLETE()
 				self:TurnInQuest(db.tournament)
 				return
 			end
+			
+			-- 以下代码已禁用：IsArtifactPowerItem 和 IsArtifactRelicItem API 在12.0版本中已被移除
+			-- if (db.relictoggle or db.artifactpowertoggle) then
+				-- for i=1, numOptions do					
+					-- local link = GetQuestItemLink("choice", i)
+					-- local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
-			if (db.relictoggle or db.artifactpowertoggle) then
-				for i=1, numOptions do					
-					local link = GetQuestItemLink("choice", i)
-					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
-
-					if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
-						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
-						return
-					end
-					if (link and db.relictoggle and IsArtifactRelicItem(itemID)) then
-						self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
-						return
-					end
-				end
-			end
+					-- if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
+						-- self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
+						-- return
+					-- end
+					-- if (link and db.relictoggle and IsArtifactRelicItem(itemID)) then
+						-- self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
+						-- return
+					-- end
+				-- end
+			-- end
 
 			if (db.lootreward > 1) then -- Auto Loot enabled!
 				self.forceGreed = false

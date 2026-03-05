@@ -19,8 +19,13 @@ button:SetAttribute("totem-slot2", 1)
 
 function button:OnUpdateTimer()
     local haveTotem, name, startTime, duration = GetTotemInfo(1)
-    -- 通过 startTime 和 duration 判断图腾是否存在（避免使用 haveTotem）
-    if type(startTime) == "number" and startTime > 0 and type(duration) == "number" and duration > 0 then
+    
+    -- 修复：使用 tonumber() 避免 taint 问题
+    -- 在战斗中，GetTotemInfo 返回的数值可能被标记为受保护值
+    startTime = tonumber(startTime)
+    duration = tonumber(duration)
+    
+    if startTime and startTime > 0 and duration and duration > 0 then
         return "NONE", startTime + duration
     end
     return "R"

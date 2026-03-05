@@ -1204,10 +1204,10 @@ local function UpdateRareNamesDB(currentDbVersion)
 			RSGeneralDB.RemoveAlreadyFoundEntity(RSConstants.FORBIDDEN_REACH_ANCESTRAL_SPIRIT, RSConstants.NPC_VIGNETTE)
 			
 			-- Remove ignored entities
-			for _, entityID in ipairs (RSConstants.RSConstants.IGNORED_VIGNETTES_NPCS) do
+			for _, entityID in ipairs (RSConstants.IGNORED_VIGNETTES_NPCS) do
 				RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.NPC_VIGNETTE)
 			end
-			for _, entityID in ipairs (RSConstants.RSConstants.IGNORED_VIGNETTES_CONTAINERS) do
+			for _, entityID in ipairs (RSConstants.IGNORED_VIGNETTES_CONTAINERS) do
 				RSGeneralDB.RemoveAlreadyFoundEntity(entityID, RSConstants.CONTAINER_VIGNETTE)
 			end
 			

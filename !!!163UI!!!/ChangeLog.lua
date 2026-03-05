@@ -8,6 +8,23 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年3月5日更新内容][451版]：|r
+1.幻化装备提示(CanIMogIt)升级到12.0.0v2.8.5
+2.装备装等观察(ItemInfoOverlay)升级到2.3.31
+3.装备升級提示(ItemUpgradeTip)升级到4.2.0
+4.技能冷却计时(MinimalistCooldownEdge)升级到3.0.8
+5.全职业天赋汇总(MurlokExport)升级到20260305.015351
+6.姓名板助手(Platynator)升级到336
+7.稀有精英探测(RareScanner)升级到12.0.1.10
+8.老农聊天条(LNuiChat)升级到20260304
+9.任务导航线(WaypointUI)升级到1.3.9
+10.右键菜单增强(EnhancedMenu)仅限主城、野外环境使用
+11.集合石(MeetingStone)升级到20260305
+12.便捷小工具插件(Plumber)升级到1.8.8-d
+13.角色进度查询(SavedInstances)升级到12.0.2
+14.世界任务增强(WorldQuestTab)新增使用
+|cFFFFFF00(Interface\AddOns下，请删除WorldQuestTracker文件夹)|r
+
 |cff19CCF9[2026年3月3日更新内容][450版]：|r
 1.集合石(MeetingStone)新增12.01数据（感谢 电视卫士 @ NGA）
 2.地图增强(Mapster)新增12.01数据

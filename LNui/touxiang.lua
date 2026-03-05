@@ -1,72 +1,120 @@
 ﻿U1PLUG["touxiang"] = function()
 
--- 自定义血条材质路径
+-- ==========================================
+-- 配置区域
+-- ==========================================
 local CUSTOM_STATUS_BAR_TEXTURE = "Interface\\AddOns\\LNui\\123.tga"
 
--- 检查是否为秘密值的函数
+-- ==========================================
+-- 工具函数：安全文本获取（适配12.0秘密值机制）
+-- ==========================================
 local function IsSecretValue(text)
-    -- 如果存在issecretvalue函数，使用它来判断
     if issecretvalue then
         return issecretvalue(text)
     end
-    -- 备用检测方法：如果文字是空字符串或nil，可能是秘密值
-    return text == "" or text == nil
+    -- 12.0 备用检测：空字符串、nil、或特定加密标记
+    return text == "" or text == nil or text == "??" or text == "??? "
 end
 
--- 安全地获取文本
 local function GetSafeText(textObject)
-    if not textObject then return nil end
+    if not textObject or not textObject.GetText then return nil end
     
-    -- 先检查文本对象是否存在
-    if not textObject.GetText then return nil end
-    
-    -- 尝试获取文本，使用pcall防止错误
     local success, text = pcall(textObject.GetText, textObject)
-    if not success then
-        return nil
-    end
+    if not success then return nil end
     
-    -- 检查是否是秘密值
-    if IsSecretValue(text) then
-        return nil
-    end
+    -- 12.0 增强检测：处理可能的表类型返回值
+    if type(text) == "table" then return nil end
+    if IsSecretValue(text) then return nil end
     
     return text
 end
 
--- === 1. 改进的暴雪文字系统处理 ===
+-- ==========================================
+-- 工具函数：获取职业颜色（12.0兼容）
+-- ==========================================
+local function GetClassColor(unit)
+    if not UnitExists(unit) then return nil end
+    
+    if UnitIsPlayer(unit) then
+        local _, class = UnitClass(unit)
+        -- 12.0 使用新的颜色获取方式
+        if class then
+            local color = C_ClassColor.GetClassColor(class)
+            if color then return color end
+            -- 备用方案
+            if RAID_CLASS_COLORS and RAID_CLASS_COLORS[class] then
+                return RAID_CLASS_COLORS[class]
+            end
+        end
+    end
+    return nil
+end
+
+-- ==========================================
+-- 工具函数：安全设置血条颜色和材质
+-- ==========================================
+local function SafeSetStatusBarColor(bar, r, g, b, a)
+    if not bar or not bar.SetStatusBarColor then return end
+    if InCombatLockdown() then return end -- 12.0 战斗保护增强
+    
+    local success = pcall(function()
+        bar:SetStatusBarColor(r, g, b, a or 1)
+    end)
+    return success
+end
+
+local function SafeSetStatusBarTexture(bar, texture)
+    if not bar or not bar.SetStatusBarTexture then return end
+    if InCombatLockdown() then return end
+    
+    local success = pcall(function()
+        bar:SetStatusBarTexture(texture)
+    end)
+    return success
+end
+
+-- ==========================================
+-- 1. 暴雪文字系统处理（12.0 优化版）
+-- ==========================================
 local function HandleBlizzardHealthText()
     if not TextStatusBar_Update then return end
     
     local origUpdate = TextStatusBar_Update
     TextStatusBar_Update = function(statusFrame, ...)
-        local unit = statusFrame.unit or statusFrame:GetParent().unit
+        -- 12.0 安全检查：确保 statusFrame 有效
+        if not statusFrame or statusFrame:IsForbidden() then 
+            return origUpdate(statusFrame, ...) 
+        end
         
-        -- 只处理我们关心的三个框体
-        if statusFrame == PlayerFrame.healthbar or 
-           statusFrame == TargetFrame.healthbar or 
-           statusFrame == FocusFrame.healthbar then
-            
+        local unit = statusFrame.unit
+        if not unit and statusFrame.GetParent then
+            local parent = statusFrame:GetParent()
+            if parent then
+                unit = parent.unit
+            end
+        end
+        
+        -- 只处理特定框体
+        local isOurFrame = statusFrame == PlayerFrame.healthbar or 
+                          statusFrame == TargetFrame.healthbar or 
+                          statusFrame == FocusFrame.healthbar
+        
+        if isOurFrame then
             local text = statusFrame.TextString
             if text then
                 local currentText = GetSafeText(text)
                 
-                -- 检查是否是秘密值
+                -- 如果是秘密值，跳过更新但不清空
                 if currentText == nil then
-                    -- 如果是秘密值，暂时不显示，但不永久清空
                     return
                 end
-                
-                -- 不是秘密值，调用原始函数显示
-                return origUpdate(statusFrame, ...)
             end
         end
         
-        -- 其他框体正常处理
         return origUpdate(statusFrame, ...)
     end
     
-    -- 初始化时处理现有文字
+    -- 延迟初始化
     C_Timer.After(0.5, function()
         local frames = {
             {frame = PlayerFrame.healthbar, unit = "player"},
@@ -78,163 +126,158 @@ local function HandleBlizzardHealthText()
             if data.frame and data.frame.TextString then
                 local currentText = GetSafeText(data.frame.TextString)
                 if currentText == nil then
-                    data.frame.TextString:SetText("")
+                    -- 12.0 安全清空
+                    pcall(function() data.frame.TextString:SetText("") end)
                 end
             end
         end
     end)
 end
 
--- === 2. 获取职业颜色 ===
-local function GetClassColor(unit)
-    if not UnitExists(unit) then return nil end
-    
-    if UnitIsPlayer(unit) then
-        local _, class = UnitClass(unit)
-        if class and RAID_CLASS_COLORS[class] then
-            return RAID_CLASS_COLORS[class]
+-- ==========================================
+-- 2. 目标框体特效（12.0 结构适配）
+-- ==========================================
+local targetBackgroundTexture = nil
+
+-- 12.0 新的框体路径获取
+local function GetTargetHealthBar()
+    -- 尝试 12.0 新路径
+    if TargetFrame and TargetFrame.TargetFrameContent then
+        local content = TargetFrame.TargetFrameContent.TargetFrameContentMain
+        if content and content.HealthBarsContainer then
+            return content.HealthBarsContainer.HealthBar
         end
+    end
+    -- 备用路径
+    return TargetFrame and (TargetFrame.healthbar or TargetFrame.HealthBar)
+end
+
+local function GetTargetBossPortrait()
+    if TargetFrame and TargetFrame.TargetFrameContainer then
+        return TargetFrame.TargetFrameContainer.BossPortraitFrameTexture
     end
     return nil
 end
 
--- === 3. 着色血条（并应用自定义材质） ===
--- 目标框体特效背景纹理
-local targetBackgroundTexture = nil
-
--- 更新目标框体特殊效果（纹理脱色、混合模式、背景、Boss头像）
 local function UpdateTargetFrameSpecialEffects()
     local unit = "target"
-    if not TargetFrame then return end
-
-    -- 安全获取目标血条及纹理
-    local healthBar = TargetFrame.TargetFrameContent and 
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain and 
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and 
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
+    local healthBar = GetTargetHealthBar()
     if not healthBar then return end
-    local healthBarTexture = healthBar.HealthBarTexture
-    local bossPortrait = TargetFrame.TargetFrameContainer and 
-                         TargetFrame.TargetFrameContainer.BossPortraitFrameTexture
+    
+    local healthBarTexture = healthBar.HealthBarTexture or healthBar:GetStatusBarTexture()
+    local bossPortrait = GetTargetBossPortrait()
 
     if UnitExists(unit) and UnitIsPlayer(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
         local classColor = GetClassColor(unit)
         if classColor then
             local r, g, b = classColor.r, classColor.g, classColor.b
 
-            -- 背景框颜色
+            -- 背景颜色
             if targetBackgroundTexture then
-                targetBackgroundTexture:SetColorTexture(r, g, b, 1)
+                pcall(function()
+                    targetBackgroundTexture:SetColorTexture(r, g, b, 1)
+                end)
             end
 
             -- Boss头像效果
             if bossPortrait then
-                bossPortrait:SetAtlas("UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold", 
-                                       TextureKitConstants and TextureKitConstants.UseAtlasSize)
-                bossPortrait:SetPoint("TOPRIGHT", -11, -8)
-                bossPortrait:Show()
-                bossPortrait:SetDesaturated(true)
-                bossPortrait:SetVertexColor(r, g, b, 1)
+                pcall(function()
+                    -- 12.0 使用 TextureKitConstants 或备用方案
+                    local useAtlasSize = TextureKitConstants and TextureKitConstants.UseAtlasSize or true
+                    bossPortrait:SetAtlas("UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold", useAtlasSize)
+                    bossPortrait:SetPoint("TOPRIGHT", -11, -8)
+                    bossPortrait:Show()
+                    bossPortrait:SetDesaturated(true)
+                    bossPortrait:SetVertexColor(r, g, b, 1)
+                end)
             end
         end
     else
-        -- Boss头像仅重置颜色和脱色，不还原图集和位置
+        -- 重置Boss头像
         if bossPortrait then
-            bossPortrait:SetDesaturated(false)
-            bossPortrait:SetVertexColor(1, 1, 1, 1)
+            pcall(function()
+                bossPortrait:SetDesaturated(false)
+                bossPortrait:SetVertexColor(1, 1, 1, 1)
+            end)
         end
     end
 end
 
+-- ==========================================
+-- 3. 着色血条（12.0 安全版）
+-- ==========================================
 local function ColorUnitHealthBar(unit)
-    if unit == "player" then
-        local bar = PlayerFrame.healthbar or PlayerFrame.HealthBar
-        local color = GetClassColor("player")
-        if bar and color then
-            bar:SetStatusBarColor(color.r, color.g, color.b)
-            bar:SetStatusBarDesaturated(true)
-            -- 应用自定义材质
-            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
-        end
-        
-    elseif unit == "target" then
-        local bar = TargetFrame.healthbar or TargetFrame.HealthBar
-        local color = GetClassColor("target")
-        if bar and color then
-            bar:SetStatusBarColor(color.r, color.g, color.b)
-            bar:SetStatusBarDesaturated(true)
-            -- 应用自定义材质
-            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
-        elseif bar and not color then
-            -- 非玩家目标：按关系着色
-            local reaction = UnitReaction("target", "player")
-            if reaction then
-                if reaction >= 5 then bar:SetStatusBarColor(0, 1, 0)     -- 友好
-                elseif reaction == 4 then bar:SetStatusBarColor(1, 1, 0) -- 中立
-                else bar:SetStatusBarColor(1, 0, 0) end                 -- 敌对
-                bar:SetStatusBarDesaturated(true)
-                -- 应用自定义材质
-                bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
-            end
-        end
-        -- 调用目标框体特殊效果
-        UpdateTargetFrameSpecialEffects()
-        
-    elseif unit == "focus" then
-        local bar = FocusFrame.healthbar or FocusFrame.HealthBar
-        local color = GetClassColor("focus")
-        if bar and color then
-            bar:SetStatusBarColor(color.r, color.g, color.b)
-            bar:SetStatusBarDesaturated(true)
-            -- 应用自定义材质
-            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
-        elseif bar and not color then
-            -- 非玩家焦点：按关系着色
-            local reaction = UnitReaction("focus", "player")
-            if reaction then
-                if reaction >= 5 then bar:SetStatusBarColor(0, 1, 0)
-                elseif reaction == 4 then bar:SetStatusBarColor(1, 1, 0)
-                else bar:SetStatusBarColor(1, 0, 0) end
-                bar:SetStatusBarDesaturated(true)
-                -- 应用自定义材质
-                bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
-            end
-        end
-    end
+    if not unit then return end
     
-    -- 立即检查并恢复文字显示
     local bar
     if unit == "player" then
-        bar = PlayerFrame.healthbar
+        bar = PlayerFrame.healthbar or PlayerFrame.HealthBar
     elseif unit == "target" then
-        bar = TargetFrame.healthbar
+        bar = GetTargetHealthBar()
     elseif unit == "focus" then
-        bar = FocusFrame.healthbar
+        bar = FocusFrame.healthbar or FocusFrame.HealthBar
     end
     
-    if bar and bar.TextString then
-        local currentText = GetSafeText(bar.TextString)
+    if not bar then return end
+    
+    local color = GetClassColor(unit)
+    
+    if color then
+        SafeSetStatusBarColor(bar, color.r, color.g, color.b)
+        -- 12.0 使用安全调用设置去饱和
+        pcall(function() bar:SetStatusBarDesaturated(true) end)
+        SafeSetStatusBarTexture(bar, CUSTOM_STATUS_BAR_TEXTURE)
+    else
+        -- 非玩家：按关系着色
+        local reaction = UnitReaction(unit, "player")
+        if reaction then
+            local r, g, b
+            if reaction >= 5 then 
+                r, g, b = 0, 1, 0      -- 友好
+            elseif reaction == 4 then 
+                r, g, b = 1, 1, 0      -- 中立
+            else 
+                r, g, b = 1, 0, 0      -- 敌对
+            end
+            
+            SafeSetStatusBarColor(bar, r, g, b)
+            pcall(function() bar:SetStatusBarDesaturated(true) end)
+            SafeSetStatusBarTexture(bar, CUSTOM_STATUS_BAR_TEXTURE)
+        end
+    end
+    
+    -- 目标特殊效果
+    if unit == "target" then
+        UpdateTargetFrameSpecialEffects()
+    end
+    
+    -- 文字显示检查
+    local textBar = (unit == "player" and PlayerFrame.healthbar) or
+                    (unit == "target" and TargetFrame.healthbar) or
+                    (unit == "focus" and FocusFrame.healthbar)
+    
+    if textBar and textBar.TextString then
+        local currentText = GetSafeText(textBar.TextString)
         
-        -- 安全的检查方式：先判断是否是秘密值
         if currentText == nil then
-            -- 是秘密值，不做任何处理
-            return
+            return -- 秘密值，不处理
         end
         
-        -- 不是秘密值，再检查是否为空
         if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-            -- 如果文字被清空但不是秘密值，尝试触发更新
-            -- 使用pcall防止错误
-            pcall(TextStatusBar_UpdateTextString, bar)
+            pcall(TextStatusBar_UpdateTextString, textBar)
         end
     end
 end
 
--- === 4. 添加职业图标及点击交易功能 ===
+-- ==========================================
+-- 4. 职业图标及点击交易（12.0 安全版）
+-- ==========================================
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
     
-    -- 创建职业图标
+    -- 避免重复创建
+    if TargetFrame.touxiangClassIcon then return end
+    
     local function CreateClassIcon(parent, scale, ap, rp, x, y)
         local icon = CreateFrame("Button", nil, parent)
         icon:Hide()
@@ -259,132 +302,126 @@ local function AddTradeIconToTargetFrame()
     end
     
     -- 创建图标
-    TargetFrame.icon = CreateClassIcon(TargetFrame, 1, "TOPRIGHT", "TOPRIGHT", -14, -5)
+    local icon = CreateClassIcon(TargetFrame, 1, "TOPRIGHT", "TOPRIGHT", -14, -5)
+    TargetFrame.touxiangClassIcon = icon  -- 使用唯一命名避免冲突
     
-    -- 设置点击功能：默认观察，Alt点击交易
-    TargetFrame.icon:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
+    -- 12.0 增强战斗保护
+    icon:SetScript("OnClick", function()
+        if InCombatLockdown() then 
+            UIErrorsFrame:AddMessage("战斗中无法执行此操作", 1.0, 0.1, 0.1, 1.0)
+            return 
+        end
+        
         if IsAltKeyDown() then
-            InitiateTrade("target")
+            -- 12.0 安全检查
+            if UnitExists("target") and UnitIsPlayer("target") then
+                InitiateTrade("target")
+            end
         else
             InspectUnit("target")
         end
     end)
     
     -- 鼠标提示
-    TargetFrame.icon:EnableMouse(true)
-    TargetFrame.icon:SetScript("OnEnter", function(self)
+    icon:EnableMouse(true)
+    icon:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText("点击观察目标")
         GameTooltip:AddLine("按住 Alt 点击交易", 1, 1, 0)
         GameTooltip:Show()
     end)
-    TargetFrame.icon:SetScript("OnLeave", function(self)
+    icon:SetScript("OnLeave", function(self)
         GameTooltip:Hide()
     end)
     
-    -- Hook TargetFrame更新函数，仅更新图标
+    -- Hook 更新函数
     hooksecurefunc(TargetFrame, "Update", function(self)
-        if not self.icon then return end
+        if not self.touxiangClassIcon then return end
         
         if UnitExists(self.unit) and UnitIsPlayer(self.unit) then
-            local coord = CLASS_ICON_TCOORDS[select(2, UnitClass(self.unit))]
+            local _, class = UnitClass(self.unit)
+            local coord = CLASS_ICON_TCOORDS[class]
             if coord then
-                self.icon.tex:SetTexCoord(unpack(coord))
-                self.icon:Show()
+                self.touxiangClassIcon.tex:SetTexCoord(unpack(coord))
+                self.touxiangClassIcon:Show()
             else
-                self.icon:Hide()
+                self.touxiangClassIcon:Hide()
             end
         else
-            self.icon:Hide()
+            self.touxiangClassIcon:Hide()
         end
     end)
 end
 
--- === 5. 主事件处理 ===
-local frame = CreateFrame("Frame")
-frame:RegisterEvent("PLAYER_LOGIN")
-frame:RegisterEvent("PLAYER_TARGET_CHANGED")
-frame:RegisterEvent("PLAYER_FOCUS_CHANGED")
-frame:RegisterEvent("UNIT_HEALTH")
-frame:RegisterEvent("UNIT_MAXHEALTH")
-frame:RegisterEvent("UNIT_FACTION") -- 添加阵营变化事件
+-- ==========================================
+-- 5. 主事件处理（12.0 优化）
+-- ==========================================
+local eventFrame = CreateFrame("Frame")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
+eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+eventFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
+eventFrame:RegisterEvent("UNIT_HEALTH")
+eventFrame:RegisterEvent("UNIT_MAXHEALTH")
+eventFrame:RegisterEvent("UNIT_FACTION")
 
-frame:SetScript("OnEvent", function(self, event, ...)
+-- 12.0 新增：单位显示更新事件
+if C_EventUtils and C_EventUtils.IsEventValid("UNIT_AURA") then
+    eventFrame:RegisterEvent("UNIT_AURA")
+end
+
+eventFrame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
     
     if event == "PLAYER_LOGIN" then
-        -- 改进的暴雪文字系统处理
         HandleBlizzardHealthText()
-        
-        -- 添加点击交易图标
         AddTradeIconToTargetFrame()
         
-        -- 创建目标框体背景特效
+        -- 创建目标框体背景特效（12.0 安全路径）
         if TargetFrame then
-            local bgFrame = CreateFrame("Frame", nil, TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar)
-            targetBackgroundTexture = bgFrame:CreateTexture(nil, "BACKGROUND")
-            bgFrame:SetAllPoints(TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.HealthBarTexture)
-            targetBackgroundTexture:SetAllPoints(bgFrame)
-            targetBackgroundTexture:SetColorTexture(1, 1, 1, 1)
-            bgFrame:SetFrameLevel(TargetFrame:GetFrameLevel()-1)
+            local targetHealthBar = GetTargetHealthBar()
+            if targetHealthBar then
+                local bgFrame = CreateFrame("Frame", nil, targetHealthBar)
+                targetBackgroundTexture = bgFrame:CreateTexture(nil, "BACKGROUND")
+                
+                local texture = targetHealthBar.HealthBarTexture or targetHealthBar:GetStatusBarTexture()
+                if texture then
+                    bgFrame:SetAllPoints(texture)
+                    targetBackgroundTexture:SetAllPoints(bgFrame)
+                    targetBackgroundTexture:SetColorTexture(1, 1, 1, 1)
+                    bgFrame:SetFrameLevel(TargetFrame:GetFrameLevel()-1)
+                end
+            end
         end
         
-        -- 延迟设置颜色（并自动应用材质）
+        -- 延迟初始化
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
-            
-            if UnitExists("target") then
-                ColorUnitHealthBar("target")
-            end
-            
-            if UnitExists("focus") then
-                ColorUnitHealthBar("focus")
-            end
-            
-            -- print("|cff00ff00职业颜色已启用|r")
+            if UnitExists("target") then ColorUnitHealthBar("target") end
+            if UnitExists("focus") then ColorUnitHealthBar("focus") end
         end)
         
     elseif event == "PLAYER_TARGET_CHANGED" then
-        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("target")
         
     elseif event == "PLAYER_FOCUS_CHANGED" then
-        -- 立即更新颜色（材质会自动应用）
         ColorUnitHealthBar("focus")
         
     elseif event == "UNIT_FACTION" then
-        -- 单位阵营变化时也更新颜色
-        unit = ...
         if unit == "target" or unit == "focus" then
             ColorUnitHealthBar(unit)
         end
         
-    elseif (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH") then
-        -- 血量变化时检查是否是我们的单位
+    elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
         if unit == "player" or unit == "target" or unit == "focus" then
-            -- 立即检查并确保文字显示
-            local bar
-            if unit == "player" then
-                bar = PlayerFrame.healthbar
-            elseif unit == "target" then
-                bar = TargetFrame.healthbar
-            elseif unit == "focus" then
-                bar = FocusFrame.healthbar
-            end
+            local bar = (unit == "player" and PlayerFrame.healthbar) or
+                       (unit == "target" and TargetFrame.healthbar) or
+                       (unit == "focus" and FocusFrame.healthbar)
             
             if bar and bar.TextString then
                 local currentText = GetSafeText(bar.TextString)
+                if currentText == nil then return end
                 
-                -- 安全的检查方式：先判断是否是秘密值
-                if currentText == nil then
-                    -- 是秘密值，不做任何处理
-                    return
-                end
-                
-                -- 不是秘密值，再检查是否为空
                 if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                    -- 使用pcall防止错误
                     pcall(TextStatusBar_UpdateTextString, bar)
                 end
             end
@@ -392,87 +429,131 @@ frame:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
--- === 6. Hook框架显示事件 ===
+-- ==========================================
+-- 6. 框架显示事件（12.0 安全版）
+-- ==========================================
+local function SafeHookScript(frame, scriptType, handler)
+    if not frame or not frame.HookScript then return end
+    if frame:IsForbidden() then return end
+    
+    pcall(function()
+        frame:HookScript(scriptType, handler)
+    end)
+end
+
 if TargetFrame then
-    TargetFrame:HookScript("OnShow", function()
-        -- 立即更新颜色（材质会自动应用）
+    SafeHookScript(TargetFrame, "OnShow", function()
         ColorUnitHealthBar("target")
     end)
 end
 
 if FocusFrame then
-    FocusFrame:HookScript("OnShow", function()
-        -- 立即更新颜色（材质会自动应用）
+    SafeHookScript(FocusFrame, "OnShow", function()
         ColorUnitHealthBar("focus")
     end)
 end
 
--- Hook鼠标悬浮事件（可以帮助解冻文字）
+-- 鼠标悬浮事件
 local function HookMouseEvents(frame)
     if not frame then return end
     
-    frame:HookScript("OnEnter", function()
-        -- 立即检查文字
+    SafeHookScript(frame, "OnEnter", function()
         local bar = frame.healthbar or frame.HealthBar
         if bar and bar.TextString then
             local currentText = GetSafeText(bar.TextString)
-            
-            -- 安全的检查方式：先判断是否是秘密值
-            if currentText == nil then
-                return
-            end
+            if currentText == nil then return end
             
             if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                -- 使用pcall防止错误
                 pcall(TextStatusBar_UpdateTextString, bar)
             end
         end
     end)
 end
 
--- 立即挂钩鼠标事件
 HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
-----------------------
------- 一些小修改 -------
-----------------------
+-- ==========================================
+-- 7. 小修改（12.0 安全版）
+-- ==========================================
+
 -- 隐藏玩家头像伤害治疗数字
-PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator:Hide()
-PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator.Show = function() end
-PetHitIndicator:Hide()
-PetHitIndicator.Show = function() end
+local function HideHitIndicator()
+    -- 12.0 多重路径检查
+    local indicators = {
+        PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain and 
+            PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator,
+        PlayerFrame and PlayerFrame.HitIndicator
+    }
+    
+    for _, indicator in ipairs(indicators) do
+        if indicator then
+            pcall(function()
+                indicator:Hide()
+                indicator.Show = function() end
+            end)
+        end
+    end
+    
+    -- 宠物
+    if PetHitIndicator then
+        pcall(function()
+            PetHitIndicator:Hide()
+            PetHitIndicator.Show = function() end
+        end)
+    end
+end
 
-
--- 隐藏休息区动画（框体边缘闪光和Z字形动画效果）
-hooksecurefunc("PlayerFrame_UpdateStatus", function()
-	PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.StatusTexture:Hide()
-	--PlayerFrame.PlayerFrameContent.PlayerFrameContentContextual.PlayerRestLoop.PlayerRestLoopAnim:Stop()  --这段只是停止Z字形的动画效果，依然保留一个Z字形 
-end)
-
--- 隐藏目标框体名字下的蓝色背景颜色
-TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor:Hide();
-
--- 隐藏宠物头像血量数字
-local frame = CreateFrame("Frame")
-frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-frame:RegisterEvent("CVAR_UPDATE")
-frame:SetScript("OnEvent", function()
-    C_Timer.After(0.1, function()
-        -- 处理两个可能的文字框架
-        local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
-        
-        for _, text in ipairs(texts) do
-            if text and text:IsObjectType("FontString") then
-                text:Hide()
-                hooksecurefunc(text, "Show", function() text:Hide() end)
-                hooksecurefunc(text, "SetShown", function(self, shown)
-                    if shown then self:Hide() end
-                end)
-            end
+-- 隐藏休息区动画
+local function HideRestingAnimation()
+    hooksecurefunc("PlayerFrame_UpdateStatus", function()
+        -- 12.0 安全路径
+        if PlayerFrame and PlayerFrame.PlayerFrameContent and 
+           PlayerFrame.PlayerFrameContent.PlayerFrameContentMain and 
+           PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.StatusTexture then
+            PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.StatusTexture:Hide()
         end
     end)
-end)
+end
+
+-- 隐藏目标框体名字下的蓝色背景
+local function HideReputationColor()
+    if TargetFrame and TargetFrame.TargetFrameContent and 
+       TargetFrame.TargetFrameContent.TargetFrameContentMain and 
+       TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor then
+        TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor:Hide()
+    end
+end
+
+-- 隐藏宠物头像血量数字
+local function HidePetHealthText()
+    local petFrame = CreateFrame("Frame")
+    petFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+    petFrame:RegisterEvent("CVAR_UPDATE")
+    petFrame:SetScript("OnEvent", function()
+        C_Timer.After(0.1, function()
+            local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
+            
+            for _, text in ipairs(texts) do
+                if text and text:IsObjectType("FontString") then
+                    pcall(function()
+                        text:Hide()
+                        hooksecurefunc(text, "Show", function() text:Hide() end)
+                        hooksecurefunc(text, "SetShown", function(self, shown)
+                            if shown then self:Hide() end
+                        end)
+                    end)
+                end
+            end
+        end)
+    end)
+end
+
+-- 执行小修改
+HideHitIndicator()
+HideRestingAnimation()
+HideReputationColor()
+HidePetHealthText()
 
 end

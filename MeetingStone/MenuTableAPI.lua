@@ -44,6 +44,10 @@ local function MakeActivityMenuTable(activityId, baseFilter, customId, menuType)
 	local categoryId = activityInfo.categoryID;
 	local groupId = activityInfo.groupFinderActivityGroupID;
 	local filters = activityInfo.filters;
+    --1574这个地下堡的中文翻译错了11层写成了10层
+    if activityId == 1574 then
+        fullName = string.gsub(fullName , '10' , '11')
+    end 
 	
     if customId then
         fullName = ACTIVITY_CUSTOM_NAMES[customId]
@@ -193,7 +197,7 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
     local menuTable = {}
     makedCategorys[categoryId] = true
 
-    if categoryId == 2 or categoryId == 3 then
+    if categoryId == 2 or categoryId == 3 or categoryId == 121 then
         -- for i = #MAX_PLAYER_LEVEL_TABLE, 0, -1 do
         for i = #CATEGORY, 0, -1 do
             local versionMenu = MakeVersionMenuTable(categoryId, i, baseFilter, menuType)
@@ -420,8 +424,8 @@ function ListOfDungeons(menuType)
 
     -- 11.2.7 leg
 
-    local Dungeons = {370,399,401,400,302,133,9,52}
-    local Activitys = {1542,1760,1768,1764,1160,486,182,1770} 
+    local Dungeons = { 396, 370,382,392, 398, 399, 400 ,401}
+    --local Activitys = {1284,1281,1285,1550,1694,699,1016,1017} 
   
     -- C_MythicPlus.IsMythicPlusActive()
     -- C_LFGList.GetActivityInfoTable(i)
@@ -429,35 +433,41 @@ function ListOfDungeons(menuType)
 	
     for k, groupId in ipairs(Dungeons) do
         local data = {}
-        local actInfo = C_LFGList.GetActivityInfoTable(Activitys[k])
-		data.text = actInfo.fullName -- C_LFGList.GetActivityGroupInfo(groupId)
-		data.fullName = actInfo.fullName -- data.text
-		data.categoryId = 2
-		data.groupId = groupId
-        data.activityId = Activitys[k]
-		data.baseFilter = 4
-		data.customId = 0
-		data.notClickable = true
-		data.value =  format('2-%d-%d-0',  groupId , Activitys[k])
-        if data then
-            local item = {
-                categoryId = data.categoryId,
-                groupId = groupId,
-                activityId = data.activityId,
-                customId = data.customId,
-                baseFilter = data.baseFilter,
-                value = data.value,
-                text = data.text, -- ..activitytypeText7,
-                fullName = data.fullName,
-            }
-			
-            if menuType == ACTIVITY_FILTER_BROWSE then
-				--2022-11-17
-				local categoryInfo = C_LFGList.GetLfgCategoryInfo(data.categoryId);
-				item.full = categoryInfo.name
-            end
+        local _activities = C_LFGList.GetAvailableActivities(GROUP_FINDER_CATEGORY_ID_DUNGEONS,groupId)
+        local activityId = tonumber(_activities[#_activities])
+        if activityId then
+            local actInfo = C_LFGList.GetActivityInfoTable(activityId)
+            if actInfo then
+                data.text = actInfo.fullName -- C_LFGList.GetActivityGroupInfo(groupId)
+                data.fullName = actInfo.fullName -- data.text
+                data.categoryId = 2
+                data.groupId = groupId
+                data.activityId = activityId
+                data.baseFilter = 4
+                data.customId = 0
+                data.notClickable = true
+                data.value =  format('2-%d-%d-0',  groupId , activityId)
+                if data then
+                    local item = {
+                        categoryId = data.categoryId,
+                        groupId = groupId,
+                        activityId = data.activityId,
+                        customId = data.customId,
+                        baseFilter = data.baseFilter,
+                        value = data.value,
+                        text = data.text, -- ..activitytypeText7,
+                        fullName = data.fullName,
+                    }
+                    
+                    if menuType == ACTIVITY_FILTER_BROWSE then
+                        --2022-11-17
+                        local categoryInfo = C_LFGList.GetLfgCategoryInfo(data.categoryId);
+                        item.full = categoryInfo.name
+                    end
 
-            tinsert(DungeonsList, item)
+                    tinsert(DungeonsList, item)
+                end
+            end
         end
     end
     return DungeonsList

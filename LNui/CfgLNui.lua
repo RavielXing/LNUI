@@ -209,16 +209,6 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`打开拾取界面的瞬间捡起里面所有东西(只在开启自动拾取时有效)。" or "说明`打開拾取界面的瞬間撿起裏面所有東西(只在開啟自動拾取時有效)。",
     },
 
-    {
-        var = "ConvertRatings",
-        text = LOCALE_zhCN and "装备绿字百分比" or "裝備绿字百分比",
-        default = false,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`装备属性框的绿字进行百分比显示。" or "说明`装备属性框的绿字进行百分比显示。",
-    },
-
     -- {
         -- var = "zZ_Bufftimes",
         -- text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
