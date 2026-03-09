@@ -3,5 +3,13 @@ U1RegisterAddon("LNuiChat", {
     defaultEnable = 1,
     tags = {TAG_CHAT},
     icon = [[Interface\AddOns\LNuiChat\Media\LNuiChat]],
-    desc = LOCALE_zhCN and "ctrl+左键拖动位置；tab切换频道。" or "ctrl+左鍵拖動位置；tab切換頻道",
+    desc = LOCALE_zhCN and "请通过 ESC -> 选项 -> 插件 -> LNuiChat 打开设置。" or "请通过 ESC -> 选项 -> 插件 -> LNuiChat 打开设置。",
+
+    {
+        text = LOCALE_zhCN and "配置选项" or "配置選項",
+        callback = function(cfg, v, loading)
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("LNuiChat"))
+        end
+    }
+
 });

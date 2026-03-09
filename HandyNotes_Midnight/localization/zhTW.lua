@@ -77,9 +77,9 @@ L['altar_of_wisdom_note'] = '與 {object:智慧祭壇} 互動後，將 {item:257
 ---------------------------------- VOIDSTORM ----------------------------------
 -------------------------------------------------------------------------------
 
-L['bloody_sack_note'] = '從附近的骨堆收集 {object:滴水的肉} 以餵食 {object:被遺忘的密牢}。'
-L['malignant_chest_note'] = '啟動洞穴中的 {object:怨毒節點} 以解鎖寶箱。'
-L['malignant_node'] = '怨毒節點'
+L['bloody_sack_note'] = '從附近的骨堆收集 {object:滴水的肉} 以餵食 {npc:254756}。'
+L['malignant_chest_note'] = '啟動洞穴中的 {object:惡意節點} 以解鎖寶箱。'
+L['malignant_node'] = '惡意節點'
 
 -------------------------------------------------------------------------------
 ---------------------------------- ZUL'AMAN ----------------------------------
@@ -96,7 +96,13 @@ L['options_icons_spiritpaw_marathon_desc'] = '顯示 {achievement:62202} 成就�
 L['spiritpaw_marathon_note'] = '與 {npc:258938} 交談，然後抱起附近的 {npc:250100}，並在 30 分鐘內將牠們帶到 {location:加亞萊的神廟} 內的 {dot:Pink} 位置。\n\n ' .. ns.color.Red('請勿上坐騎，否則會失去增益效果。')
 
 L['options_icons_gnome_alone'] = '{achievement:62200}'
-L['options_icons_gnome_alone_desc'] = nil
+L['options_icons_gnome_alone_desc'] = '顯示 {achievement:62200} 成就的手稿位置。'
+
+L['abandoned_ritual_skull'] = '被遺棄的儀式顱骨'
+
+L['options_icons_put_a_pin_in_it'] = '{achievement:62199}'
+L['options_icons_put_a_pin_in_it_desc'] = nil
+L['kalika_note'] = nil
 
 -------------------------------------------------------------------------------
 ---------------------------------- 亞肯提納 ----------------------------------

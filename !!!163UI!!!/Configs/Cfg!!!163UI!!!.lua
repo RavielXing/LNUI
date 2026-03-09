@@ -80,48 +80,6 @@ U1RegisterAddon("!!!163UI!!!", {
     },
 
     {
-        var = "soundRedirect",
-        text = LOCALE_zhCN and "插件声音通过主声道播放" or "插件聲音通過主聲道播放",
-        tip = LOCALE_zhCN and "说明`开启此选项后，第三方的插件音效会从主声道播放，而不是默认的'声音效果'声道。这样就可以把所有的音效都关掉，但不会错过插件提示的声音。`注意，'系统-声音'设置里最上面的'开启声效'不能管, 要关的是'声音效果'和'环境音效'" or "說明`開啟此選項後，第三方的插件音效會從主聲道播放，而不是默認的'聲音效果'聲道。這樣就可以把所有的音效都關掉，但不會錯過插件提示的聲音。`註意，'系統-聲音'設置裏最上面的'開啟聲效'不能管, 要關的是'聲音效果'和'環境音效'",
-        default = 1,
-        callback = function(cfg, v, loading)
-            if loading then
-                local config = cfg._path
-                local playS, playSF = PlaySound, PlaySoundFile
-                local wipe, playing, looping, updater = table.wipe, {}, {}, CreateFrame("Frame", "U1_SOUND_REDIRECT")
-                looping[SOUNDKIT.UI_BONUS_LOOT_ROLL_LOOP or ""] = true --LootFrame
-                looping[SOUNDKIT.IG_CREATURE_AGGRO_SELECT or 0] = true --TargetFrame_OnEvent
-                looping[SOUNDKIT.IG_CHARACTER_NPC_SELECT or 0] = true --TargetFrame_OnEvent
-                looping[SOUNDKIT.IG_CREATURE_NEUTRAL_SELECT or 0] = true --TargetFrame_OnEvent
-                looping[SOUNDKIT.INTERFACE_SOUND_LOST_TARGET_UNIT or 0] = true --TargetFrame_OnHide
-                updater:SetScript("OnUpdate", function(self) wipe(playing) end)
-                if CreateLoopingSoundEffectEmitter then hooksecurefunc("CreateLoopingSoundEffectEmitter", function(startingSound, loopingSound) looping[loopingSound] = true end) end
-                local function shouldRedirect(channel, sound)
-                    if looping[sound] then return end
-                    if(not U1GetCfgValue(config)) then return end
-                    channel = channel and type(channel) == "string" and channel:upper() or "SFX"
-                    if(channel == "MASTER") then return end
-                    if playing[sound] then return end
-                    if(GetCVarBool("Sound_EnableSFX") and channel~="MUSIC" and channel~="MASTER" and channel~="AMBIENCE") then return end
-                    playing[sound] = true
-                    return true
-                end
-                hooksecurefunc("PlaySound", function(sound, channel) if shouldRedirect(channel, sound) then playS(sound, "Master") end end)
-                hooksecurefunc("PlaySoundFile", function(sound, channel) if shouldRedirect(channel, sound) then playSF(sound, "Master") end end)
-            else
-                if v then
-                    if GetCVarBool("Sound_EnableSFX") then
-                        U1Message(LOCALE_zhCN and "已关闭游戏音效，现在只会听到插件的声音" or "已關閉遊戲音效，現在只會聽到插件的聲音")
-                    end
-                    SetCVar("Sound_EnableSFX", "0")
-                    SetCVar("Sound_EnableAmbience", "0")
-                    Sound_GameSystem_RestartSoundSystem()
-                end
-            end
-            CoreUIShowOrHide(U1_SOUND_REDIRECT, v)
-        end
-    },
-    {
         var = "ahkeep",
         text = LOCALE_zhCN and "保持拍卖行等界面开启" or "保持拍賣行等界面開啟",
         tip = LOCALE_zhCN and "说明`打开交易技能等界面时保持拍卖行界面开启，适用于屏幕分辨率不高的玩家。如果遇到拍卖行无法打开的情况，请尝试关闭此选项。" or "說明`打開交易技能等界面時保持拍賣行界面開啟，適用於屏幕分辨率不高的玩家。如果遇到拍賣行無法打開的情況，請嘗試關閉此選項。",

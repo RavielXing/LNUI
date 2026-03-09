@@ -1,159 +1,197 @@
 local addonName = ...
-local ChannelBar = CreateFrame("Frame", addonName, UIParent)
+_G.ChannelBar = CreateFrame("Frame", addonName, UIParent)
+local ChannelBar = _G.ChannelBar
 
--- ========================== 核心配置 ==========================
--- 局部化全局函数以提高性能
-local str_gsub, t_insert, print, pcall, type, tostring, ipairs, pairs, select, unpack, math = 
-      string.gsub, table.insert, print, pcall, type, tostring, ipairs, pairs, select, unpack, math
+-- 局部化函数
+local CreateFrame, tinsert, wipe, pairs, ipairs, print, pcall, type, tostring, select, unpack, math, string = 
+      CreateFrame, table.insert, table.wipe, pairs, ipairs, print, pcall, type, tostring, select, unpack, math, string
+local GetChannelName, JoinPermanentChannel, LeaveChannelByName = GetChannelName, JoinPermanentChannel, LeaveChannelByName
+local UnitAffectingCombat, IsInGroup = UnitAffectingCombat, IsInGroup
+local C_PartyInfo, C_Timer, C_ChatInfo = C_PartyInfo, C_Timer, C_ChatInfo
+local IsControlKeyDown, ReloadUI, ResetInstances = IsControlKeyDown, ReloadUI, ResetInstances
+local RandomRoll, ChatFrame_OpenChat = RandomRoll, ChatFrame_OpenChat
+local ChatEdit_ChooseBoxForSend, ChatEdit_SendText = ChatEdit_ChooseBoxForSend, ChatEdit_SendText
+local SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME = SELECTED_DOCK_FRAME, DEFAULT_CHAT_FRAME
+local GetTime, IsInInstance = GetTime, IsInInstance
+local C_ChallengeMode, C_Scenario = C_ChallengeMode, C_Scenario
+local GameTooltip = GameTooltip
+local str_gsub = string.gsub
+local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 
--- 12.0 API 更新：使用 C_ 命名空间API
-local GetChannelName = GetChannelName  -- 仍可用，但考虑迁移到 C_ChatInfo
-local JoinPermanentChannel = JoinPermanentChannel
-local LeaveChannelByName = LeaveChannelByName
-local UnitAffectingCombat = UnitAffectingCombat
-local IsInGroup = IsInGroup  -- 12.0 推荐替代 UnitInParty
-local C_PartyInfo = C_PartyInfo
-local C_Timer = C_Timer
-local C_ChatInfo = C_ChatInfo  -- 12.0 新增命名空间
-local IsControlKeyDown = IsControlKeyDown
-local ReloadUI = ReloadUI
-local ResetInstances = ResetInstances
-local RandomRoll = RandomRoll
-local ChatEdit_ChooseBoxForSend = ChatEdit_ChooseBoxForSend
-local ChatEdit_SendText = ChatEdit_SendText
-local ChatFrame_OpenChat = ChatFrame_OpenChat
-local SELECTED_DOCK_FRAME = SELECTED_DOCK_FRAME
-local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
-local GetTime = GetTime
+-- 配置
+local BUTTON_SIZE = 24
+local BUTTON_GAP = 1
 
--- 12.0 兼容性：检查 API 可用性
-local IsInInstance = IsInInstance
-local C_ChallengeMode = C_ChallengeMode
-local C_Scenario = C_Scenario
+-- 数据库
+local DB = nil
 
-local CONFIG = {
-    BUTTON = {
-        SIZE = 24,
-        GAP = 1,
-        FONT = {
-            SMALL_SIZE = 14,
-            NORMAL_SIZE = 16,
-            DEFAULT_PATH = "Fonts\\FRIZQT__.TTF",
-            NORMAL_FONT_OBJECT = "GameFontNormal",
-            SMALL_FONT_OBJECT = "GameFontNormalSmall"
-        }
-    },
-    CHANNEL = {
-        WORLD_NAME = "大脚世界频道",
-        TRADE_NAME = "交易",
-        LFG_NAME = "寻求组队",
-        AUTO_JOIN_DELAY = 5,
-        REPLACE_PATTERNS = {
-            {pattern = '|h%[(%d+)%. 大脚世界频道%]|h', replace = '|h%[世界]|h'},
-            {pattern = '|h%[(%d+)%. 综合.-%]|h', replace = '|h%[综合]|h'},
-            {pattern = '|h%[(%d+)%. 交易.-%]|h', replace = '|h%[交易]|h'},
-            {pattern = '|h%[(%d+)%. 寻求组队.-%]|h', replace = '|h%[组队]|h'},
-            {pattern = '|h%[(%d+)%. 本地防务.-%]|h', replace = '|h%[防务]|h'},
-            {pattern = '|h%[(%d+)%. 预创建队伍%]|h', replace = '|h%[预建]|h'},
-            {pattern = '|h%[(%d+)%. 公会招募%]|h', replace = '|h%[招募]|h'},
-        }
-    },
-    FRAME = {
-        ATTACH_OFFSET_Y = -5,
-        CLAMP_TO_SCREEN = true,
-        MOVABLE = true,
-        ENABLE_MOUSE = true,
-        NUM_CHAT_WINDOWS = 10
-    },
-    FEATURE = {
-        COUNTDOWN_SECONDS = 10,
-        COLOR_SCHEMES = {
-            COLORFUL = {
-                ["说"] = {1.00, 1.00, 1.00}, ["喊"] = {1.00, 0.25, 0.25},
-                ["队"] = {0.67, 0.67, 1.00}, ["团"] = {1.00, 0.50, 0.00},
-                ["副"] = {1.00, 1.00, 0.00}, ["会"] = {0.25, 1.00, 0.25},
-                ["世"] = {1.00, 0.75, 0.75}, ["交"] = {0.15, 0.70, 0.00},
-                ["就"] = {0.75, 0.75, 0.00}, ["倒"] = {0.80, 0.30, 0.00},
-                ["骰"] = {1.00, 1.00, 1.00}, ["重"] = {0.00, 0.80, 1.00},
-                ["综"] = {0.50, 0.50, 1.00}, ["寻"] = {0.50, 0.50, 1.00},
-            },
-            DEFAULT = setmetatable({}, {
-                __index = function(_, _) return {1.00, 0.82, 0.00} end
-            })
-        },
-        DEFAULT_COLOR_SCHEME = "DEFAULT",
-        DRAG_CTRL_KEY = true,
-        PRINT_COLORS = {
-            SUCCESS = "00ff00",
-            WARNING = "ffd700",
-            ERROR = "ff0000"
-        }
-    }
-}
--- 保护配置不被意外修改
-setmetatable(CONFIG, {__index = function() error("Attempt to modify read-only CONFIG") end})
-
--- ========================== 状态管理 ==========================
-local State = {
-    countdown = {
-        isCounting = false,
-        timerHandle = nil,
-        trigger = nil,
-    },
-    config = nil,
-    buttons = {}          -- 存储创建的按钮，便于快速遍历
+-- 图标映射
+local ICONS = {
+    ["骰"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 0},
+    ["世"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\shijie", offset = 8},
+    ["重"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\chongzhi", offset = 4},
+    ["倒"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\daojishi", offset = 6},
+    ["就"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\jiuwei", offset = 8},
+    ["复"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\fuzhi", offset = 6},
+    ["表"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\biaoqing", offset = 0},
 }
 
--- ========================== 工具函数模块 ==========================
-local Utils = {}
+-- 彩色方案颜色表
+local COLORFUL_COLORS = {
+    ["新"]={0.4,0.8,1}, ["说"]={1,1,1}, ["喊"]={1,0.25,0.25}, ["队"]={0.67,0.67,1},
+    ["团"]={1,0.5,0}, ["副"]={1,1,0}, ["会"]={0.25,1,0.25},
+    ["世"]={1,0.75,0.75}, ["交"]={0.15,0.7,0}, ["就"]={0.75,0.75,0},
+    ["倒"]={0.8,0.3,0}, ["骰"]={1,1,1}, ["重"]={0,0.8,1},
+    ["综"]={0.5,0.5,1}, ["寻"]={1,0.3,0.75}, ["复"]={1,0.82,0}, ["表"]={1,0.82,0},
+}
 
-function Utils:GetConfig()
-    if not State.config then
-        if not _G.LNuiChatDB then
-            _G.LNuiChatDB = { colorScheme = CONFIG.FEATURE.DEFAULT_COLOR_SCHEME }
+-- 默认金色
+local DEFAULT_COLOR = {1, 0.82, 0}
+
+-- 大脚世界频道简化规则
+local REPLACE_PATTERNS = {
+    {pattern = '|h%[(%d+)%. 新手聊天%]|h', replace = '|h%[新手]|h'},
+    {pattern = '|h%[(%d+)%. 大脚世界频道%]|h', replace = '|h%[世界]|h'},
+    {pattern = '|h%[(%d+)%. 综合.-%]|h', replace = '|h%[综合]|h'},
+    {pattern = '|h%[(%d+)%. 交易.-%]|h', replace = '|h%[交易]|h'},
+    {pattern = '|h%[(%d+)%. 寻求组队.-%]|h', replace = '|h%[组队]|h'},
+    {pattern = '|h%[(%d+)%. 本地防务.-%]|h', replace = '|h%[防务]|h'},
+    {pattern = '|h%[(%d+)%. 预创建队伍%]|h', replace = '|h%[预建]|h'},
+    {pattern = '|h%[(%d+)%. 公会招募%]|h', replace = '|h%[招募]|h'},
+}
+
+-- 所有按钮配置
+local ALL_BUTTONS = {
+    {key="newbie", text="新", isNewbie=true, tooltip="左键：新手频道发言\n右键：加入/离开新手频道"},
+    {key="say", text="说", cmd="/s "},
+    {key="yell", text="喊", cmd="/y "},
+    {key="party", text="队", cmd="/p "},
+    {key="raid", text="团", cmd="/ra "},
+    {key="instance", text="副", cmd="/i "},
+    {key="guild", text="会", cmd="/g "},
+    {key="general", text="综", cmd="/1 "},
+    {key="lfg", text="寻", isLFG=true, tooltip="左键：寻求组队发言\n右键：加入/离开频道"},
+    {key="trade", text="交", isTrade=true, tooltip="左键：交易频道发言\n右键：加入/离开频道"},
+    {key="world", text="世", isWorld=true, tooltip="左键：世界频道\n右键：加入/离开大脚世界频道"},
+    {key="ready", text="就", func=function()
+        local ok, err = pcall(function()
+            if C_PartyInfo and C_PartyInfo.DoReadyCheck then
+                C_PartyInfo.DoReadyCheck()
+            elseif DoReadyCheck then
+                DoReadyCheck()
+            else
+            end
+        end)
+        if not ok then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败, " .. tostring(err))
         end
-        State.config = _G.LNuiChatDB
+    end, rightFunc=function() 
+        local ok, err = pcall(function()
+            if IsInGroup() then 
+                if C_PartyInfo and C_PartyInfo.LeaveParty then
+                    C_PartyInfo.LeaveParty()
+                elseif LeaveParty then
+                    LeaveParty()
+                else
+                end
+            else 
+                print(LNicon .. "|cff19CCF9[老农聊天条]:|r 不在队伍中！") 
+            end 
+        end)
+        if not ok then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 离开队伍失败, " .. tostring(err))
+        end
+    end, tooltip="左键：就位确认\n右键：离开队伍"},
+    {key="countdown", text="倒", func=function() 
+        local ok, err = pcall(function()
+            if C_PartyInfo and C_PartyInfo.DoCountdown then
+                HandleCountdown(5, "Left")
+            else
+            end
+        end)
+        if not ok then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败, " .. tostring(err))
+        end
+    end, rightFunc=function() 
+        local ok, err = pcall(function()
+            if C_PartyInfo and C_PartyInfo.DoCountdown then
+                HandleCountdown(10, "Right")
+            else
+            end
+        end)
+        if not ok then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败, " .. tostring(err))
+        end
+    end, tooltip="左键：5秒倒计时\n右键：10秒倒计时"},
+    {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
+    {key="copy", text="复", func=function() 
+        if UnitAffectingCombat("player") then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 战斗中无法使用！")
+            return
+        end
+        if IsInInstance() then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法使用复制功能！")
+            return
+        end
+        if ChatCopy then ChatCopy:CopyFromFrame() end 
+    end, tooltip="复制聊天内容（副本/战斗中不可用）"},
+    {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, tooltip="表情面板"},
+    {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
+        if not IsInInstance() then 
+            ResetInstances() 
+        else
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法重置副本！")
+        end
+    end, tooltip="左键双击：重载\n右键：重置副本（副本外可用）"},
+}
+
+-- 当前显示的按钮表
+local activeButtons = {}
+local countdownState = {
+    isCounting = false,
+    timerHandle = nil,
+    trigger = nil,
+}
+
+-- 工具函数
+local function Print(msg, color)
+    color = color or "19CCF9"
+    print(LNicon .. "|cff" .. color .. "[老农聊天条]:|r " .. msg)
+end
+
+local function GetDB()
+    if not DB then
+        if not _G.LNuiChatDB then
+            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false}
+        end
+        if not _G.LNuiChatDB.visible then
+            _G.LNuiChatDB.visible = {}
+        end
+        if not _G.LNuiChatDB.colorScheme then
+            _G.LNuiChatDB.colorScheme = "DEFAULT"
+        end
+        if _G.LNuiChatDB.hasMoved == nil then
+            _G.LNuiChatDB.hasMoved = false
+        end
+        DB = _G.LNuiChatDB
     end
-    return State.config
+    return DB
 end
 
-function Utils:PrintColored(type, message)
-    local color = CONFIG.FEATURE.PRINT_COLORS[type] or "ffffff"
-    print(string.format("|cff%s%s|r", color, message))
-end
-
--- 颜色缓存，避免重复查表
-local colorCache = setmetatable({}, {__mode = "v"})
-function Utils:GetButtonTextColor(btnText)
-    local config = self:GetConfig()
-    local scheme = CONFIG.FEATURE.COLOR_SCHEMES[config.colorScheme] or CONFIG.FEATURE.COLOR_SCHEMES.COLORFUL
-    local cacheKey = config.colorScheme .. "_" .. btnText
-    if colorCache[cacheKey] then
-        return unpack(colorCache[cacheKey])
+local function IsVisible(key)
+    local db = GetDB()
+    if db.visible[key] == nil then
+        -- 默认隐藏"新"(新手频道)、"交"(交易)和"寻"(寻求组队)按钮
+        if key == "newbie" or key == "trade" or key == "lfg" then
+            return false
+        end
+        return true
     end
-    local color = scheme[btnText] or CONFIG.FEATURE.COLOR_SCHEMES.DEFAULT[btnText]
-    color = color or {1.0, 1.0, 1.0}
-    colorCache[cacheKey] = color
-    return unpack(color)
+    return db.visible[key]
 end
 
-function Utils:ValidatePosition(pos)
-    return pos or {}
-end
-
-function Utils:SwitchToChannel(channelCmd)
-    local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
-    ChatFrame_OpenChat(channelCmd, chatFrame)
-end
-
-function Utils:ExecuteChatCommand(cmd)
-    local editBox = ChatEdit_ChooseBoxForSend()
-    editBox:SetText(cmd)
-    ChatEdit_SendText(editBox, 1)
-end
-
--- 12.0 新增：检查是否处于限制环境（副本/大秘境/场景战役）
-function Utils:IsRestrictedEnvironment()
+-- 检查是否在限制环境（副本/大秘境/场景战役）
+local function IsRestrictedEnvironment()
     if IsInInstance() then
         return true
     end
@@ -166,278 +204,82 @@ function Utils:IsRestrictedEnvironment()
     return false
 end
 
--- ========================== 提前声明核心模块 ==========================
-local Core = {}
-
--- ========================== 按钮配置 ==========================
-local ButtonConfigs = {
-    {text = "说", cmd = "/s ", tooltip = nil},
-    {text = "喊", cmd = "/y ", tooltip = nil},
-    {text = "队", cmd = "/p ", tooltip = nil},
-    {text = "团", cmd = "/ra ", tooltip = nil},
-    {text = "副", cmd = "/i ", tooltip = nil},
-    {text = "会", cmd = "/g ", tooltip = nil},
-    {text = "综", cmd = "/1 ", tooltip = nil},
-    {
-        text = "寻",
-        isLFGChannel = true,
-        tooltip = "左键：寻求组队频道发言\n右键：加入或离开寻求组队频道"
-    },
-    {
-        text = "交",
-        isTradeChannel = true,
-        tooltip = "左键：交易频道发言\n右键：加入或离开交易频道"
-    },
-    {
-        text = "世",
-        cmd = "/1 ",
-        isWorldChannel = true,
-        tooltip = "左键：世界频道交流\n右键：加入或离开大脚世界频道"
-    },
-    {
-        text = "就",
-        func = function()
-            -- 12.0 使用 C_PartyInfo.DoReadyCheck
-            if C_PartyInfo and C_PartyInfo.DoReadyCheck then
-                C_PartyInfo.DoReadyCheck()
-            else
-                DoReadyCheck()  -- 回退
-            end
-        end,
-        rightFunc = function()
-            -- 12.0 更新：使用 IsInGroup 替代 UnitInParty
-            if IsInGroup() then
-                C_PartyInfo.LeaveParty()
-            else
-                Utils:PrintColored("WARNING", "你当前不在队伍中！")
-            end
-        end,
-        tooltip = "左键：就位确认\n右键：离开队伍"
-    },
-    {
-        text = "倒",
-        tooltip = "左键：5秒倒计时\n右键：10秒倒计时",
-        func = function() Core:HandleCountdown(5, "Left") end,
-        rightFunc = function() Core:HandleCountdown(10, "Right") end,
-    },
-    {
-        text = "骰",
-        func = function() RandomRoll(1, 100) end,
-        rightFunc = function()
-            -- 12.0 兼容性检查
-            if _G.GroupLootHistoryFrame then
-                _G.GroupLootHistoryFrame:Show()
-            else
-                Utils:PrintColored("ERROR", "无法打开掷骰记录界面！")
-            end
-        end,
-        tooltip = "左键：Roll点\n右键：打开掷骰记录"
-    },
-    {
-        text = "复",
-        func = function() 
-            if UnitAffectingCombat("player") then
-                Utils:PrintColored("WARNING", "请在战斗结束后使用！")
-                return
-            end
-            -- 12.0 限制检查
-            if Utils:IsRestrictedEnvironment() then
-                Utils:PrintColored("WARNING", "当前场景无法使用复制功能！")
-                return
-            end
-            if _G.ChatCopy and _G.ChatCopy.CopyFromFrame then
-                _G.ChatCopy:CopyFromFrame(nil, false) 
-            end
-        end,
-        rightFunc = function() 
-            if UnitAffectingCombat("player") then
-                Utils:PrintColored("WARNING", "请在战斗结束后使用！")
-                return
-            end
-            if Utils:IsRestrictedEnvironment() then
-                Utils:PrintColored("WARNING", "当前场景无法使用复制功能！")
-                return
-            end
-            if _G.ChatCopy and _G.ChatCopy.CopyFromFrame then
-                _G.ChatCopy:CopyFromFrame(nil, true) 
-            end
-        end,
-        tooltip = "左键：复制聊天内容\n注意：大秘境等特殊场景无法使用",
-    },
-    {
-        text = "表",
-        func = function() 
-            if _G.LNuiChatEmote and _G.LNuiChatEmote.Toggle then 
-                _G.LNuiChatEmote.Toggle() 
-            end 
-        end,
-        tooltip = "打开/关闭表情选择面板\n注意：大秘境等特殊场景无法使用",
-    },
-    {
-        text = "重",
-        func = ReloadUI,
-        rightFunc = function() 
-            if not Utils:IsRestrictedEnvironment() then
-                ResetInstances() 
-            else
-                Utils:PrintColored("WARNING", "副本中无法重置副本！")
-            end
-        end,
-        tooltip = "左键双击：重载界面\n右键：重置副本",
-    },
-}
-
--- ========================== 核心业务模块 ==========================
-function Core:HandleWorldChannel(button)
-    local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
-
-    if button == "RightButton" then
-        local channelID, channelName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
-        if not channelName or channelName == "" then
-            Utils:ExecuteChatCommand("/join " .. CONFIG.CHANNEL.WORLD_NAME)
-            C_Timer.After(2, function()
-                local newID, newName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
-                if newName and newName ~= "" then
-                    -- 12.0 兼容性：检查 JoinPermanentChannel 可用性
-                    if JoinPermanentChannel then
-                        JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
-                    end
-                else
-                    Utils:PrintColored("ERROR", "加入大脚世界频道失败，请手动输入 /join 大脚世界频道！")
-                end
-            end)
-        else
-            LeaveChannelByName(CONFIG.CHANNEL.WORLD_NAME)
-            Utils:ExecuteChatCommand("/leave " .. channelID)
-        end
+-- 获取当前颜色方案
+local function GetColorForText(text)
+    local db = GetDB()
+    local scheme = db.colorScheme or "DEFAULT"
+    if scheme == "COLORFUL" then
+        return COLORFUL_COLORS[text] or DEFAULT_COLOR
     else
-        local channelID, channelName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
-        if not channelName or channelName == "" then
-            Utils:PrintColored("WARNING", "你不在大脚世界频道，右键点击按钮以加入！")
-        else
-            Utils:SwitchToChannel("/" .. channelID .. " ")
-        end
+        return DEFAULT_COLOR
     end
 end
 
-function Core:HandleTradeChannel(button)
-    local tradeName = CONFIG.CHANNEL.TRADE_NAME
-    local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+-- 设置按钮可见性
+function ChannelBar:SetButtonVisible(key, show)
+    local db = GetDB()
+    db.visible[key] = show
+    self:Rebuild()
+    if _G.LNuiChatSettings_Update then
+        _G.LNuiChatSettings_Update()
+    end
+end
 
-    if button == "RightButton" then
-        local channelID, channelName = GetChannelName(tradeName)
-        if not channelName then
-            if JoinPermanentChannel then
-                JoinPermanentChannel(tradeName, nil, 1, 1)
-            else
-                -- 12.0 回退方案
-                Utils:ExecuteChatCommand("/join " .. tradeName)
+function ChannelBar:GetAllButtonConfigs()
+    return ALL_BUTTONS
+end
+
+function ChannelBar:GetButtonVisibility()
+    return GetDB().visible
+end
+
+-- 更新所有按钮颜色
+function ChannelBar:UpdateColors()
+    for _, btn in ipairs(activeButtons) do
+        if btn and btn.cfgText then
+            local color = GetColorForText(btn.cfgText)
+            local fs = btn:GetFontString()
+            if fs then
+                fs:SetTextColor(unpack(color))
             end
-            C_Timer.After(0.1, function()
-                -- 12.0 优先使用 C_ChatInfo API
-                if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
-                    local chatFrameID = chatFrame:GetID() or 1
-                    C_ChatInfo.AddChannelToChatWindow(chatFrameID, tradeName)
-                -- 旧版 API 回退
-                elseif _G.ChatFrame_AddChannel then
-                    _G.ChatFrame_AddChannel(chatFrame, tradeName)
-                end
-            end)
-            Utils:PrintColored("SUCCESS", "已加入交易频道！")
-        else
-            LeaveChannelByName(tradeName)
-            Utils:PrintColored("WARNING", "已离开交易频道！")
-        end
-    else
-        local channelID, channelName = GetChannelName(tradeName)
-        if not channelName then
-            Utils:PrintColored("WARNING", "你不在交易频道，右键点击按钮以加入！")
-        else
-            Utils:SwitchToChannel("/" .. channelID .. " ")
         end
     end
+    
+    local db = GetDB()
+    local schemeName = db.colorScheme == "COLORFUL" and "彩色" or "默认金色"
+    Print("已切换到" .. schemeName .. "方案！")
 end
 
-function Core:HandleLFGChannel(button)
-    local lfgName = CONFIG.CHANNEL.LFG_NAME
-    local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
-
-    if button == "RightButton" then
-        local channelID, channelName = GetChannelName(lfgName)
-        if not channelName then
-            if JoinPermanentChannel then
-                JoinPermanentChannel(lfgName, nil, 1, 1)
-            else
-                Utils:ExecuteChatCommand("/join " .. lfgName)
-            end
-            C_Timer.After(0.1, function()
-                if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
-                    local chatFrameID = chatFrame:GetID() or 1
-                    C_ChatInfo.AddChannelToChatWindow(chatFrameID, lfgName)
-                elseif _G.ChatFrame_AddChannel then
-                    _G.ChatFrame_AddChannel(chatFrame, lfgName)
-                end
-            end)
-            Utils:PrintColored("SUCCESS", "已加入寻求组队频道！")
-        else
-            LeaveChannelByName(lfgName)
-            Utils:PrintColored("WARNING", "已离开寻求组队频道！")
-        end
-    else
-        local channelID, channelName = GetChannelName(lfgName)
-        if not channelName then
-            Utils:PrintColored("WARNING", "你不在寻求组队频道，右键点击按钮以加入！")
-        else
-            Utils:SwitchToChannel("/" .. channelID .. " ")
-        end
+-- 倒计时处理（支持取消）
+function HandleCountdown(seconds, trigger)
+    if not C_PartyInfo or not C_PartyInfo.DoCountdown then
+        return
     end
-end
-
-function Core:HandleNormalButton(cfg, button)
-    if button == "LeftButton" or button == "LeftButtonDoubleClick" then
-        if cfg.cmd then
-            Utils:SwitchToChannel(cfg.cmd)
-        elseif cfg.func then
-            cfg.func()
-        end
-    elseif button == "RightButton" and cfg.rightFunc then
-        cfg.rightFunc()
-    end
-end
-
-function Core:HandleCountdown(seconds, trigger)
-    local cd = State.countdown
-
+    
+    local cd = countdownState
+    
     if cd.isCounting and cd.trigger == trigger then
+        -- 取消倒计时
         if cd.timerHandle then
             cd.timerHandle:Cancel()
         end
-        -- 12.0 使用 C_PartyInfo.DoCountdown
-        if C_PartyInfo and C_PartyInfo.DoCountdown then
-            C_PartyInfo.DoCountdown(0)
-        end
+        C_PartyInfo.DoCountdown(0)
         cd.isCounting = false
         cd.timerHandle = nil
         cd.trigger = nil
-        Utils:PrintColored("WARNING", "倒计时已取消！")
+        Print("倒计时已取消！")
     else
+        -- 开始新的倒计时
         if cd.isCounting then
             if cd.timerHandle then
                 cd.timerHandle:Cancel()
             end
-            if C_PartyInfo and C_PartyInfo.DoCountdown then
-                C_PartyInfo.DoCountdown(0)
-            end
-            cd.isCounting = false
-            cd.timerHandle = nil
-            cd.trigger = nil
+            C_PartyInfo.DoCountdown(0)
         end
-
+        
         cd.isCounting = true
         cd.trigger = trigger
-        if C_PartyInfo and C_PartyInfo.DoCountdown then
-            C_PartyInfo.DoCountdown(seconds)
-        end
+        C_PartyInfo.DoCountdown(seconds)
         cd.timerHandle = C_Timer.NewTimer(seconds, function()
             cd.isCounting = false
             cd.timerHandle = nil
@@ -446,305 +288,362 @@ function Core:HandleCountdown(seconds, trigger)
     end
 end
 
--- 统一图标创建辅助函数
-local function SetIconButton(btn, iconFile, sizeOffset)
-    btn:SetText("")
-    local icon = btn:CreateTexture(nil, "OVERLAY")
-    icon:SetTexture(iconFile)
-    local iconSize = CONFIG.BUTTON.SIZE - (sizeOffset or 0)
-    icon:SetSize(iconSize, iconSize)
-    icon:SetPoint("CENTER")
-end
-
-function Core:CreateButton(parent, cfg, prevBtn)
-    local btn = CreateFrame("Button", nil, parent, "UIMenuButtonStretchTemplate")
-    btn:SetSize(CONFIG.BUTTON.SIZE, CONFIG.BUTTON.SIZE)
-    btn:SetText(cfg.text)
-
-    -- 统一注册左键单击和右键单击
-    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-
-    -- 为"重"按钮添加双击检测变量
-    if cfg.text == "重" then
-        btn.lastClickTime = 0
+-- 创建单个按钮
+local function CreateButton(cfg, prevBtn)
+    local btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, "UIMenuButtonStretchTemplate")
+    btn:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    btn.cfgKey = cfg.key
+    btn.cfgText = cfg.text
+    
+    -- 检查是否有图标
+    local iconData = ICONS[cfg.text]
+    
+    if iconData then
+        btn:SetText("")
+        local icon = btn:CreateTexture(nil, "OVERLAY")
+        icon:SetTexture(iconData.path)
+        local size = BUTTON_SIZE - iconData.offset
+        icon:SetSize(size, size)
+        icon:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btn.iconTexture = icon
+    else
+        btn:SetText(cfg.text)
+        btn:SetNormalFontObject("GameFontNormalSmall")
+        btn:SetHighlightFontObject("GameFontNormalSmall")
+        
+        local color = GetColorForText(cfg.text)
+        local fs = btn:GetFontString()
+        if fs then
+            fs:SetTextColor(unpack(color))
+        end
     end
-
-    local isRBtn = (cfg.text == "R")
-    local fontSize = isRBtn and CONFIG.BUTTON.FONT.NORMAL_SIZE or CONFIG.BUTTON.FONT.SMALL_SIZE
-    local fontObject = isRBtn and CONFIG.BUTTON.FONT.NORMAL_FONT_OBJECT or CONFIG.BUTTON.FONT.SMALL_FONT_OBJECT
-
-    btn:SetNormalFontObject(fontObject)
-    btn:SetHighlightFontObject(fontObject)
-    btn:SetDisabledFontObject(fontObject)
-
-    local textObj = btn:GetFontString()
-    if textObj then
-        textObj:SetPoint("CENTER")
-        local fontPath, _, flags = textObj:GetFont()
-        textObj:SetFont(fontPath or CONFIG.BUTTON.FONT.DEFAULT_PATH, fontSize, flags or "")
-        textObj:SetTextColor(Utils:GetButtonTextColor(cfg.text))
+    
+    -- 定位
+    if prevBtn then
+        btn:SetPoint("LEFT", prevBtn, "RIGHT", BUTTON_GAP, 0)
+    else
+        btn:SetPoint("LEFT", ChannelBar, "LEFT", 0, 0)
     end
-
-    -- 设置图标（按文本匹配）
-    local iconMap = {
-        ["骰"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 0},
-        ["世"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\shijie", offset = 8},
-        ["重"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\chongzhi", offset = 4},
-        ["倒"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\daojishi", offset = 6},
-        ["就"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\jiuwei", offset = 8},
-        ["复"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\fuzhi", offset = 6},
-        ["表"] = {file = "Interface\\AddOns\\LNuiChat\\Media\\biaoqing", offset = 0},
-    }
-    local iconInfo = iconMap[cfg.text]
-    if iconInfo then
-        SetIconButton(btn, iconInfo.file, iconInfo.offset)
-    end
-
-    if btn.Left and btn.Middle and btn.Right then
-        btn.Left:SetSize(8, CONFIG.BUTTON.SIZE)
-        btn.Right:SetSize(8, CONFIG.BUTTON.SIZE)
-    end
-
+    
+    -- 提示
     if cfg.tooltip then
-        btn:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 5)
-            GameTooltip:ClearLines()
-            GameTooltip:AddLine(cfg.tooltip, 1, 1, 1)
+        btn:SetScript("OnEnter", function()
+            GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
+            GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
             GameTooltip:Show()
         end)
         btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
-
-    btn:SetScript("OnClick", function(self, button)
-        -- 拖拽保护：左键单击或双击时若按住 Ctrl 则跳过功能执行
-        if (button == "LeftButton" or button == "LeftButtonDoubleClick") and IsControlKeyDown() then
-            return
-        end
-
-        -- 模拟双击：只有"重"按钮且为左键单击时进行判断
+    
+    -- 点击处理
+    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    
+    -- 双击检测（仅"重"按钮）
+    if cfg.text == "重" then
+        btn.lastClickTime = 0
+    end
+    
+    btn:SetScript("OnClick", function(_, button)
+        if IsControlKeyDown() then return end
+        
+        -- 双击检测
         if cfg.text == "重" and button == "LeftButton" then
             local now = GetTime()
-            if now - self.lastClickTime <= 0.3 then  -- 0.3秒内两次点击视为双击
-                self.lastClickTime = 0  -- 重置，防止连续触发
-                -- 执行左键双击功能（重载界面）
-                if cfg.func then
-                    cfg.func()
+            if now - btn.lastClickTime <= 0.3 then
+                btn.lastClickTime = 0
+                ReloadUI()
+                return
+            else
+                btn.lastClickTime = now
+            end
+        end
+        
+        if cfg.isWorld then
+            -- 世界频道
+            if button == "RightButton" then
+                local id, name = GetChannelName("大脚世界频道")
+                if not name then
+                    -- 加入频道
+                    local editBox = ChatEdit_ChooseBoxForSend()
+                    editBox:SetText("/join 大脚世界频道")
+                    ChatEdit_SendText(editBox, 1)
+                    C_Timer.After(2, function()
+                        local newId, newName = GetChannelName("大脚世界频道")
+                        if newName and JoinPermanentChannel then
+                            JoinPermanentChannel("大脚世界频道", nil, 1, 1)
+                        end
+                        -- 加入成功提示
+                        if newName then
+                            Print("已加入大脚世界频道！")
+                        end
+                    end)
+                else
+                    -- 离开频道
+                    LeaveChannelByName("大脚世界频道")
+                    local editBox = ChatEdit_ChooseBoxForSend()
+                    editBox:SetText("/leave " .. id)
+                    ChatEdit_SendText(editBox, 1)
+                    Print("已离开大脚世界频道！")
                 end
             else
-                self.lastClickTime = now  -- 记录第一次点击时间
+                local id = GetChannelName("大脚世界频道")
+                if id and id > 0 then 
+                    ChatFrame_OpenChat("/"..id.." ") 
+                else 
+                    Print("未加入大脚世界频道，右键点击加入！") 
+                end
             end
-            return  -- 左键处理完毕，不再执行后续通用逻辑
-        end
-
-        -- 其他按钮的正常处理
-        if cfg.isWorldChannel then
-            Core:HandleWorldChannel(button)
-        elseif cfg.isTradeChannel then
-            Core:HandleTradeChannel(button)
-        elseif cfg.isLFGChannel then
-            Core:HandleLFGChannel(button)
+            
+        elseif cfg.isNewbie then
+            -- 新手频道
+            local id, name = GetChannelName("新手聊天")
+            if button == "RightButton" then
+                if not name then 
+                    if JoinPermanentChannel then
+                        JoinPermanentChannel("新手聊天", nil, 1, 1)
+                    end
+                    C_Timer.After(0.1, function()
+                        local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+                        if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
+                            C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, "新手聊天")
+                        end
+                    end)
+                    Print("已加入新手聊天频道！")
+                else 
+                    LeaveChannelByName("新手聊天") 
+                    Print("已离开新手聊天频道！")
+                end
+            else
+                if id and id > 0 then 
+                    ChatFrame_OpenChat("/"..id.." ") 
+                else 
+                    Print("未加入新手聊天频道，右键点击加入！") 
+                end
+            end
+            
+        elseif cfg.isTrade then
+            local id, name = GetChannelName("交易")
+            if button == "RightButton" then
+                if not name then 
+                    if JoinPermanentChannel then
+                        JoinPermanentChannel("交易", nil, 1, 1)
+                    end
+                    C_Timer.After(0.1, function()
+                        local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+                        if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
+                            C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, "交易")
+                        end
+                    end)
+                    Print("已加入交易频道！")
+                else 
+                    LeaveChannelByName("交易") 
+                    Print("已离开交易频道！")
+                end
+            else
+                if id and id > 0 then 
+                    ChatFrame_OpenChat("/"..id.." ") 
+                else 
+                    Print("未加入交易频道，右键点击加入！") 
+                end
+            end
+            
+        elseif cfg.isLFG then
+            local id, name = GetChannelName("寻求组队")
+            if button == "RightButton" then
+                if not name then 
+                    if JoinPermanentChannel then
+                        JoinPermanentChannel("寻求组队", nil, 1, 1)
+                    end
+                    C_Timer.After(0.1, function()
+                        local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+                        if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
+                            C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, "寻求组队")
+                        end
+                    end)
+                    Print("已加入寻求组队频道！")
+                else 
+                    LeaveChannelByName("寻求组队") 
+                    Print("已离开寻求组队频道！")
+                end
+            else
+                if id and id > 0 then 
+                    ChatFrame_OpenChat("/"..id.." ") 
+                else 
+                    Print("未加入寻求组队频道，右键点击加入！") 
+                end
+            end
+            
+        elseif cfg.text == "倒" then
+            -- 倒计时按钮特殊处理
+            if button == "RightButton" then
+                local ok, err = pcall(function()
+                    if C_PartyInfo and C_PartyInfo.DoCountdown then
+                        HandleCountdown(10, "Right")
+                    else
+                    end
+                end)
+                if not ok then
+                    print(LNicon .. "|cff19CCF9[老农聊天条];|r 倒计时失败, " .. tostring(err))
+                end
+            else
+                local ok, err = pcall(function()
+                    if C_PartyInfo and C_PartyInfo.DoCountdown then
+                        HandleCountdown(5, "Left")
+                    else
+                    end
+                end)
+                if not ok then
+                    print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败, " .. tostring(err))
+                end
+            end
+            
         else
-            Core:HandleNormalButton(cfg, button)
+            -- 普通按钮
+            if button == "RightButton" and cfg.rightFunc then
+                cfg.rightFunc()
+            elseif cfg.func then
+                cfg.func()
+            elseif cfg.cmd then
+                ChatFrame_OpenChat(cfg.cmd)
+            end
         end
     end)
-
-    -- 拖动处理（复用函数减少闭包）
-    local function ToggleDrag(self, button, isStart)
-        if button == "LeftButton" and IsControlKeyDown() == CONFIG.FEATURE.DRAG_CTRL_KEY then
-            if isStart then
-                parent:StartMoving()
-                parent.isDragging = true
-            else
-                if parent.isDragging then
-                    parent:StopMovingOrSizing()
-                    parent.isDragging = false
-                    local config = Utils:GetConfig()
-                    config.position = {
-                        point = "BOTTOMLEFT",
-                        relativePoint = "BOTTOMLEFT",
-                        x = parent:GetLeft(),
-                        y = parent:GetBottom()
-                    }
-                    Utils:PrintColored("SUCCESS", "位置已保存（战网角色通用）！")
-                end
+    
+    -- 拖动
+    btn:SetScript("OnMouseDown", function(_, btn2)
+        if btn2 == "LeftButton" and IsControlKeyDown() then
+            ChannelBar:StartMoving()
+            ChannelBar.isDrag = true
+        end
+    end)
+    btn:SetScript("OnMouseUp", function(_, btn2)
+        if btn2 == "LeftButton" and ChannelBar.isDrag then
+            ChannelBar:StopMovingOrSizing()
+            ChannelBar.isDrag = false
+            GetDB().pos = {x=ChannelBar:GetLeft(), y=ChannelBar:GetBottom()}
+            -- 标记位置已改变，通知聊天输入框更新位置
+            GetDB().hasMoved = true
+            Print("位置已保存！")
+            -- 触发聊天输入框位置更新
+            if _G.LNuiChat_UpdateInputPosition then
+                _G.LNuiChat_UpdateInputPosition()
             end
         end
-    end
-    btn:SetScript("OnMouseDown", function(self, button) ToggleDrag(self, button, true) end)
-    btn:SetScript("OnMouseUp", function(self, button) ToggleDrag(self, button, false) end)
-
-    if prevBtn then
-        btn:SetPoint("LEFT", prevBtn, "RIGHT", CONFIG.BUTTON.GAP, 0)
-    else
-        btn:SetPoint("LEFT")
-    end
-
-    t_insert(State.buttons, btn)  -- 保存按钮引用
+    end)
+    
     return btn
 end
 
-function Core:InitializeButtons(parent)
-    local prevBtn = nil
-    State.buttons = {}
-    for _, cfg in ipairs(ButtonConfigs) do
-        prevBtn = self:CreateButton(parent, cfg, prevBtn)
+-- 重建所有按钮
+function ChannelBar:Rebuild()
+    for _, btn in ipairs(activeButtons) do
+        if btn then
+            btn:Hide()
+            btn:SetParent(nil)
+        end
+    end
+    wipe(activeButtons)
+    
+    local prev = nil
+    local count = 0
+    
+    for _, cfg in ipairs(ALL_BUTTONS) do
+        if IsVisible(cfg.key) then
+            local btn = CreateButton(cfg, prev)
+            tinsert(activeButtons, btn)
+            prev = btn
+            count = count + 1
+        end
+    end
+    
+    local w = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
+    self:SetSize(w, BUTTON_SIZE)
+    
+    if count == 0 then
+        self:Hide()
+        Print("所有按钮已隐藏！")
+    else
+        self:Show()
+    end
+    
+    -- 重建按钮后，同步更新聊天输入框位置
+    if _G.LNuiChat_UpdateInputPosition then
+        _G.LNuiChat_UpdateInputPosition()
     end
 end
 
-function Core:AutoJoinWorldChannel()
-    local channelID, channelName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
-    if not channelName or channelName == "" then
-        Utils:ExecuteChatCommand("/join " .. CONFIG.CHANNEL.WORLD_NAME)
-        C_Timer.After(2, function()
-            local newID, newName = GetChannelName(CONFIG.CHANNEL.WORLD_NAME)
-            if newName and newName ~= "" then
-                if JoinPermanentChannel then
-                    JoinPermanentChannel(CONFIG.CHANNEL.WORLD_NAME, nil, 1, 1)
-                end
-            else
-                Utils:PrintColored("ERROR", "自动加入失败，请手动右键点击「大脚」图标按钮加入！")
-            end
-        end)
-    end
-end
-
--- 12.0 优化：增强安全性检查，避免在限制环境中处理聊天消息
-function Core:OptimizeChatFrameMessages()
-    -- 12.0 检查：如果在副本中，跳过聊天优化以避免违规
-    if Utils:IsRestrictedEnvironment() then
+-- 大脚世界频道简化功能
+local function OptimizeChatMessages()
+    -- 副本中不处理，避免违规
+    if IsRestrictedEnvironment() then
         return
     end
     
-    local patterns = CONFIG.CHANNEL.REPLACE_PATTERNS
-    for i = 1, CONFIG.FRAME.NUM_CHAT_WINDOWS do
-        local f = _G["ChatFrame"..i]
-        if f and f.AddMessage and not f.AddMessage_Original then
-            local orig_AddMessage = f.AddMessage
-            f.AddMessage_Original = orig_AddMessage
-            f.AddMessage = function(frame, text, ...)
-                -- 12.0 安全检查：快速判断是否为特殊值（如taint）
-                local isSecretValue = false
-                local secretCheck = pcall(function()
+    for i = 1, 10 do
+        local chatFrame = _G["ChatFrame"..i]
+        if chatFrame and chatFrame.AddMessage and not chatFrame.AddMessage_Original then
+            local orig = chatFrame.AddMessage
+            chatFrame.AddMessage_Original = orig
+            
+            chatFrame.AddMessage = function(frame, text, ...)
+                -- 安全检查
+                local ok, isTaint = pcall(function()
                     local test = text .. ""
-                    if test == "" then isSecretValue = true end
+                    return test == ""
                 end)
-                if not secretCheck then
-                    isSecretValue = true
+                if not ok or isTaint then
+                    return orig(frame, text, ...)
                 end
-                if isSecretValue then
-                    return orig_AddMessage(frame, text, ...)
-                end
-
-                local processedText = text
-                local success, result = pcall(function()
+                
+                -- 处理文本
+                local result = text
+                local success, processed = pcall(function()
                     local temp = text
-                    for _, p in ipairs(patterns) do
+                    for _, p in ipairs(REPLACE_PATTERNS) do
                         temp = str_gsub(temp, p.pattern, p.replace)
                     end
                     return temp
                 end)
+                
                 if success then
-                    processedText = result
+                    result = processed
                 end
-                return orig_AddMessage(frame, processedText, ...)
+                
+                return orig(frame, result, ...)
             end
         end
     end
 end
 
-function Core:SwitchColorScheme(schemeName)
-    if not CONFIG.FEATURE.COLOR_SCHEMES[schemeName] then
-        Utils:PrintColored("ERROR", "无效的配色方案：" .. tostring(schemeName))
-        return
-    end
-
-    local config = Utils:GetConfig()
-    config.colorScheme = schemeName
-
-    -- 使用保存的按钮列表遍历，更高效
-    for idx, btn in ipairs(State.buttons) do
-        local btnCfg = ButtonConfigs[idx]
-        if btnCfg then
-            local textObj = btn:GetFontString()
-            if textObj then
-                textObj:SetTextColor(Utils:GetButtonTextColor(btnCfg.text))
-            end
-        end
-    end
-
-    local schemeText = schemeName == "COLORFUL" and "彩色" or "默认"
-    Utils:PrintColored("SUCCESS", "已切换至" .. schemeText .. "配色方案")
-end
-
--- ========================== 框架初始化 ==========================
-local function SetupFrame()
-    local config = Utils:GetConfig()
-    ChannelBar:ClearAllPoints()
-
-    if config.position and type(config.position) == "table" then
-        ChannelBar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", config.position.x or 0, config.position.y or 0)
-    else
-        ChannelBar:SetPoint("TOPLEFT", ChatFrame1, "BOTTOMLEFT", 0, CONFIG.FRAME.ATTACH_OFFSET_Y)
-    end
-
-    ChannelBar:SetMovable(CONFIG.FRAME.MOVABLE)
-    ChannelBar:EnableMouse(CONFIG.FRAME.ENABLE_MOUSE)
-    ChannelBar:SetClampedToScreen(CONFIG.FRAME.CLAMP_TO_SCREEN)
-
-    local btnCount = #ButtonConfigs
-    local totalWidth = CONFIG.BUTTON.SIZE * btnCount + CONFIG.BUTTON.GAP * (btnCount - 1)
-    ChannelBar:SetSize(totalWidth, CONFIG.BUTTON.SIZE)
-
-    ChannelBar:SetScript("OnMouseDown", function(self, button)
-        if button == "LeftButton" and IsControlKeyDown() == CONFIG.FEATURE.DRAG_CTRL_KEY then
-            self:StartMoving()
-            self.isDragging = true
-        end
-    end)
-    ChannelBar:SetScript("OnMouseUp", function(self, button)
-        if button == "LeftButton" and IsControlKeyDown() == CONFIG.FEATURE.DRAG_CTRL_KEY and self.isDragging then
-            self:StopMovingOrSizing()
-            self.isDragging = false
-            local config = Utils:GetConfig()
-            config.position = {
-                point = "BOTTOMLEFT",
-                relativePoint = "BOTTOMLEFT",
-                x = self:GetLeft(),
-                y = self:GetBottom()
-            }
-            Utils:PrintColored("SUCCESS", "位置已保存（战网角色通用）！")
-        end
-    end)
-    ChannelBar:SetScript("OnHide", function(self)
-        if self.isDragging then
-            self:StopMovingOrSizing()
-            self.isDragging = false
-        end
-    end)
-end
-
--- ========================== 事件处理 ==========================
-local function OnEvent(self, event, arg1)
-    if event == "ADDON_LOADED" and arg1 == addonName then
+-- 初始化
+ChannelBar:RegisterEvent("ADDON_LOADED")
+ChannelBar:SetScript("OnEvent", function(self, event, name)
+    if event == "ADDON_LOADED" and name == addonName then
         self:UnregisterEvent("ADDON_LOADED")
-        if not Core or not Utils then
-            print("|cffff0000初始化失败：核心模块未加载！|r")
-            return
-        end
-        SetupFrame()
-        Core:InitializeButtons(ChannelBar)
         
-        -- 12.0 延迟优化聊天消息，避免在登录时立即执行
+        GetDB()
+        
+        -- 定位
+        local db = GetDB()
+        self:ClearAllPoints()
+        if db.pos then
+            self:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", db.pos.x, db.pos.y)
+        else
+            self:SetPoint("TOPLEFT", _G.ChatFrame1, "BOTTOMLEFT", 0, -5)
+        end
+        
+        self:SetMovable(true)
+        self:EnableMouse(true)
+        self:SetClampedToScreen(true)
+        
+        -- 创建按钮
+        self:Rebuild()
+        
+        -- 延迟优化聊天消息
         C_Timer.After(3, function()
-            Core:OptimizeChatFrameMessages()
+            OptimizeChatMessages()
         end)
     end
-end
+end)
 
--- ========================== 暴露接口 ==========================
-ChannelBar.SwitchColorScheme = function(...)
-    Core:SwitchColorScheme(...)
-end
-
-ChannelBar:SetScript("OnEvent", OnEvent)
-ChannelBar:RegisterEvent("ADDON_LOADED")
+_G.LNuiChat = ChannelBar

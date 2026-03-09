@@ -1,0 +1,354 @@
+local addonName = "LNuiChat"
+
+local NAMES = {
+    newbie="新", say="说", yell="喊", party="队", raid="团", instance="副", guild="会",
+    general="综", lfg="寻", trade="交", world="世", ready="就", countdown="倒",
+    roll="骰", copy="复", emote="表", reload="重"
+}
+
+-- 密语粘性配置键名
+local WHISPER_STICKY_KEY = "whisperSticky"
+
+function _G.LNuiChatSettings_Update()
+    local panel = _G.LNuiChatSettingsPanel
+    if not panel or not panel.boxes then return end
+    
+    local cb = _G.ChannelBar or _G.LNuiChat
+    if not cb then return end
+    
+    -- 更新按钮可见性复选框
+    local vis = cb.GetButtonVisibility and cb:GetButtonVisibility() or {}
+    for key, box in pairs(panel.boxes) do
+        if box and box.SetChecked then
+            local v = vis[key]
+            if v == nil then
+                -- 默认隐藏"交"(交易)和"寻"(寻求组队)按钮
+                if key == "newbie" or key == "trade" or key == "lfg" then
+                    v = false
+                else
+                    v = true
+                end
+            end
+            box:SetChecked(v)
+        end
+    end
+    
+    -- 更新配色方案单选按钮
+    local db = _G.LNuiChatDB or {}
+    local scheme = db.colorScheme or "DEFAULT"
+    if panel.colorDefault then
+        panel.colorDefault:SetChecked(scheme == "DEFAULT")
+    end
+    if panel.colorColorful then
+        panel.colorColorful:SetChecked(scheme == "COLORFUL")
+    end
+    
+    -- 同步密语粘性复选框状态
+    if panel.whisperStickyCheck then
+        local stickyEnabled = db.whisperStickyEnabled or false
+        panel.whisperStickyCheck:SetChecked(stickyEnabled)
+    end
+end
+
+local function CreatePanel()
+    local f = CreateFrame("Frame")
+    f.name = addonName
+    _G.LNuiChatSettingsPanel = f
+    f.boxes = {}
+    
+    local t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    t:SetPoint("TOPLEFT", 16, -16)
+    t:SetText("|cff19CCF9[老农聊天条]:|r 设置")
+    
+    local st = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    st:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
+    st:SetText("勾选要显示的按钮（Ctrl+拖动移动聊天条）")
+    
+    -- 全选/全不选按钮
+    local all = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    all:SetSize(80, 22)
+    all:SetPoint("TOPRIGHT", -20, -20)
+    all:SetText("全选")
+    
+    local none = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    none:SetSize(80, 22)
+    none:SetPoint("RIGHT", all, "LEFT", -5, 0)
+    none:SetText("全不选")
+    
+    f:SetScript("OnShow", function()
+        if f.created then 
+            _G.LNuiChatSettings_Update()
+            return 
+        end
+        f.created = true
+        
+        local cb = _G.ChannelBar or _G.LNuiChat
+        if not cb then return end
+        
+        local configs = cb.GetAllButtonConfigs and cb:GetAllButtonConfigs() or {}
+        local y, col = -70, 0
+        
+        -- 全选功能
+        all:SetScript("OnClick", function()
+            for _, cfg in ipairs(configs) do
+                if cb.SetButtonVisible then
+                    cb:SetButtonVisible(cfg.key, true)
+                end
+            end
+            for _, box in pairs(f.boxes) do 
+                if box and box.SetChecked then
+                    box:SetChecked(true) 
+                end
+            end
+        end)
+        
+        -- 全不选功能
+        none:SetScript("OnClick", function()
+            for _, cfg in ipairs(configs) do
+                if cb.SetButtonVisible then
+                    cb:SetButtonVisible(cfg.key, false)
+                end
+            end
+            for _, box in pairs(f.boxes) do 
+                if box and box.SetChecked then
+                    box:SetChecked(false) 
+                end
+            end
+        end)
+        
+        -- 创建按钮可见性复选框
+        for _, cfg in ipairs(configs) do
+            local x = col == 0 and 20 or 200
+            
+            local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, f, "InterfaceOptionsCheckButtonTemplate")
+            box:SetPoint("TOPLEFT", x, y)
+            box:SetSize(24, 24)
+            
+            local lbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            lbl:SetPoint("LEFT", box, "RIGHT", 5, 0)
+            lbl:SetText((NAMES[cfg.key] or cfg.text) .. " (" .. cfg.key .. ")")
+            
+            box.key = cfg.key
+            box:SetScript("OnClick", function(self)
+                local checked = self:GetChecked()
+                local key = self.key
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetButtonVisible then
+                    bar:SetButtonVisible(key, checked)
+                end
+            end)
+            
+            f.boxes[cfg.key] = box
+            
+            col = col + 1
+            if col >= 2 then col = 0 y = y - 30 end
+        end
+        
+        -- 分组间距
+        y = y - 20
+        
+        -- ==================== 配色方案设置 ====================
+        local colorTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        colorTitle:SetPoint("TOPLEFT", 16, y)
+        colorTitle:SetText("|cffffd700配色方案|r")
+        y = y - 25
+        
+        -- 获取当前配色方案
+        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        local currentScheme = _G.LNuiChatDB.colorScheme or "DEFAULT"
+        
+        -- 默认金色方案（默认选中）
+        local defaultBtn = CreateFrame("CheckButton", "LNColorDefault", f, "UIRadioButtonTemplate")
+        defaultBtn:SetPoint("TOPLEFT", 20, y)
+        defaultBtn:SetSize(26, 26)
+        f.colorDefault = defaultBtn
+        
+        local defaultLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        defaultLbl:SetPoint("LEFT", defaultBtn, "RIGHT", 5, 0)
+        defaultLbl:SetText("默认金色（推荐）")
+        
+        -- 彩色方案
+        local colorfulBtn = CreateFrame("CheckButton", "LNColorColorful", f, "UIRadioButtonTemplate")
+        colorfulBtn:SetPoint("TOPLEFT", 220, y)
+        colorfulBtn:SetSize(26, 26)
+        f.colorColorful = colorfulBtn
+        
+        local colorfulLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        colorfulLbl:SetPoint("LEFT", colorfulBtn, "RIGHT", 5, 0)
+        colorfulLbl:SetText("彩色方案（各频道不同色）")
+        
+        -- 设置初始状态
+        defaultBtn:SetChecked(currentScheme == "DEFAULT")
+        colorfulBtn:SetChecked(currentScheme == "COLORFUL")
+        
+        -- 默认方案点击事件
+        defaultBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                colorfulBtn:SetChecked(false)
+                _G.LNuiChatDB.colorScheme = "DEFAULT"
+                -- 通知ChannelBar更新颜色
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.UpdateColors then
+                    bar:UpdateColors()
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 彩色方案点击事件
+        colorfulBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                defaultBtn:SetChecked(false)
+                _G.LNuiChatDB.colorScheme = "COLORFUL"
+                -- 通知ChannelBar更新颜色
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.UpdateColors then
+                    bar:UpdateColors()
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 提示文字
+        y = y - 35
+        local hint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        hint:SetPoint("TOPLEFT", 20, y)
+        hint:SetText("提示：默认金色方案显示效果最佳，彩色方案各频道按钮显示不同颜色")
+        
+        -- ==================== 密语粘性设置 ====================
+        y = y - 40
+        
+        local whisperTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        whisperTitle:SetPoint("TOPLEFT", 16, y)
+        whisperTitle:SetText("|cffffd700密语设置|r")
+        y = y - 25
+        
+        -- 获取当前密语粘性设置
+        if not _G.LNuiChatDB.whisperStickyEnabled then
+            _G.LNuiChatDB.whisperStickyEnabled = false  -- 默认关闭（取消粘性）
+        end
+        local stickyEnabled = _G.LNuiChatDB.whisperStickyEnabled
+        
+        -- 启用粘性复选框
+        local stickyCheck = CreateFrame("CheckButton", "LNWhisperSticky", f, "InterfaceOptionsCheckButtonTemplate")
+        stickyCheck:SetPoint("TOPLEFT", 20, y)
+        stickyCheck:SetSize(24, 24)
+        f.whisperStickyCheck = stickyCheck
+        
+        local stickyLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        stickyLbl:SetPoint("LEFT", stickyCheck, "RIGHT", 5, 0)
+        stickyLbl:SetText("启用密语粘性（保持上次密语目标）")
+        
+        -- 设置初始状态（复选框选中 = 启用粘性）
+        stickyCheck:SetChecked(stickyEnabled)
+        
+        -- 立即应用当前设置
+        local function ApplyWhisperSticky(enabled)
+            if enabled then
+                -- 启用粘性（恢复默认）
+                ChatTypeInfo["WHISPER"].sticky = 1
+                ChatTypeInfo["BN_WHISPER"].sticky = 1
+            else
+                -- 取消粘性
+                ChatTypeInfo["WHISPER"].sticky = 0
+                ChatTypeInfo["BN_WHISPER"].sticky = 0
+            end
+        end
+        
+        -- 初始应用
+        ApplyWhisperSticky(stickyEnabled)
+        
+        -- 点击事件
+        stickyCheck:SetScript("OnClick", function(self)
+            local enabled = self:GetChecked()
+            _G.LNuiChatDB.whisperStickyEnabled = enabled
+            ApplyWhisperSticky(enabled)
+            
+            local status = enabled and "已启用!" or "已取消!"
+            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t |cff19CCF9[老农聊天条]:|r 密语粘性" .. status)
+        end)
+        
+        -- 提示文字
+        y = y - 25
+        local whisperHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        whisperHint:SetPoint("TOPLEFT", 20, y)
+        whisperHint:SetText("提示：取消粘性后，每次发送密语后输入框会自动切换回普通频道")
+        
+        -- 重置位置按钮
+        y = y - 30
+        local resetBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        resetBtn:SetSize(120, 22)
+        resetBtn:SetPoint("TOPLEFT", 20, y)
+        resetBtn:SetText("重置聊天条位置")
+        resetBtn:SetScript("OnClick", function()
+            if _G.LNuiChatDB then
+                _G.LNuiChatDB.pos = nil
+                _G.LNuiChatDB.hasMoved = false  -- 清除移动标志
+            end
+            ReloadUI()
+        end)
+        
+        -- 初始状态同步
+        _G.LNuiChatSettings_Update()
+    end)
+    
+    return f
+end
+
+local function Init()
+    -- 确保数据库存在并设置默认值
+    if not _G.LNuiChatDB then
+        _G.LNuiChatDB = {}
+    end
+    -- 默认使用DEFAULT（金色），不是COLORFUL
+    if not _G.LNuiChatDB.colorScheme then
+        _G.LNuiChatDB.colorScheme = "DEFAULT"
+    end
+    if _G.LNuiChatDB.hasMoved == nil then
+        _G.LNuiChatDB.hasMoved = false
+    end
+    
+    -- 密语粘性默认关闭（取消粘性）
+    if _G.LNuiChatDB.whisperStickyEnabled == nil then
+        _G.LNuiChatDB.whisperStickyEnabled = false
+    end
+    
+    -- 创建设置面板
+    local panel = CreatePanel()
+    local categoryID = addonName  -- 使用 "LNuiChat" 作为ID
+    
+    -- 注册到暴雪原生设置系统
+    if Settings and Settings.RegisterCanvasLayoutCategory then
+        local cat = Settings.RegisterCanvasLayoutCategory(panel, addonName)
+        -- cat.ID = categoryID
+        Settings.RegisterAddOnCategory(cat)
+        
+        -- 保存到全局变量，供U1查询
+        _G.LNuiChatSettingsCategory = cat
+        
+        -- 注册到U1兼容表（如果U1存在）
+        if _G.U1CfgFrames then
+            _G.U1CfgFrames[addonName] = cat
+        end
+    else
+        -- 旧版兼容
+        InterfaceOptions_AddCategory(panel)
+        _G.LNuiChatSettingsPanel = panel
+    end
+    
+    -- 提供U1查询函数，供CfgLNuiChat.lua使用
+    -- 这是关键：让 U1GetSettingCategoryIDByName("LNuiChat") 能返回正确的值
+    _G.U1GetSettingCategoryIDByName = _G.U1GetSettingCategoryIDByName or function(name)
+        if name == addonName then
+            -- 返回设置类别对象，Settings.OpenToCategory 可以接受对象或ID
+            return _G.LNuiChatSettingsCategory or categoryID
+        end
+        return nil
+    end
+end
+
+C_Timer.After(2, Init)

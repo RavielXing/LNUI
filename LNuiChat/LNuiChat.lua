@@ -1,6 +1,5 @@
 -- ========================================================================================================================
 -- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 聊天链接鼠标提示 4. 聊天内容复制窗口（跨角色历史，战斗中不记录）
--- 12.0 至暗之夜版本优化：适配新API限制，增强副本环境检测
 -- ========================================================================================================================
 
 -- 局部化常用全局函数/变量
@@ -9,7 +8,7 @@ local string_gsub, table_insert, table_concat, date, type, tostring, print, pcal
 local GetChannelName = GetChannelName
 local UnitAffectingCombat = UnitAffectingCombat
 local IsInInstance = IsInInstance
-local IsInGroup = IsInGroup  -- 12.0 推荐替代 UnitInParty
+local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
 local IsInGuild = IsInGuild
 local GetCVar = GetCVar
@@ -22,9 +21,8 @@ local C_Timer = C_Timer
 local C_ChallengeMode = C_ChallengeMode
 local C_Scenario = C_Scenario
 local C_PartyInfo = C_PartyInfo
-local C_ChatInfo = C_ChatInfo  -- 12.0 新增
+local C_ChatInfo = C_ChatInfo
 local GetTime = GetTime
-
 -- 12.0 兼容性变量
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 
@@ -60,14 +58,14 @@ local function L(key, ...)
         ["UI_COPY_TOOLTIP_TITLE"] = "复制聊天内容",
         ["MSG_COPY_EMPTY"] = "没有可复制的聊天内容！",
         ["MSG_COPY_DISABLED"] = "当前无法使用复制功能！",
-        ["MSG_COPY_RESTRICTED"] = "副本/大秘境中无法使用复制功能！",  -- 12.0 新增
+        ["MSG_COPY_RESTRICTED"] = "副本/大秘境中无法使用复制功能！",
     }
     return string.format(localeTable[key] or key, ...)
 end
 
 local function PrintMessage(key, ...)
-    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"
-    print(LNicon .. "|cff19CCF9[老农整合包]:|r " .. L(key, ...))
+    local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
+    print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L(key, ...))
 end
 
 -- 清理聊天消息的格式化标记（避免污点索引）
@@ -75,9 +73,9 @@ local function StripChatMarkup(text)
     if type(text) ~= "string" then
         return ""
     end
-    -- 12.0 优化：使用 pcall 包装字符串操作以避免安全限制错误
+
     local success, output = pcall(function()
-        local result = "" .. text  -- 创建无污点副本
+        local result = "" .. text
         result = string_gsub(result, "||", "\001")
         result = string_gsub(result, "|[cC]%x%x%x%x%x%x%x%x", "")
         result = string_gsub(result, "|[rR]", "")
@@ -90,7 +88,7 @@ local function StripChatMarkup(text)
     end)
     
     if not success then
-        return ""  -- 12.0 安全回退
+        return ""
     end
     return output
 end
@@ -129,7 +127,7 @@ function ChatCopy:IsRestricted()
         return true
     end
     
-    -- 12.0 新增：检查是否在战场或竞技场
+    -- 战场或竞技场检查
     local inInstance, instanceType = IsInInstance()
     if inInstance and (instanceType == "pvp" or instanceType == "arena") then
         return true
@@ -282,7 +280,6 @@ function ChatCopy:RegisterChatEvents()
     if self.eventFrame then return end
 
     local eventFrame = CreateFrame("Frame")
-    -- 12.0 优化：精简事件监听，避免监听可能受限的事件
     local events = {
         "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
         "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
@@ -291,7 +288,7 @@ function ChatCopy:RegisterChatEvents()
         "CHAT_MSG_TEXT_EMOTE",
     }
     
-    -- 12.0 移除：怪物聊天事件在副本中可能受限，移至白名单检查
+    -- 怪物聊天事件在副本中可能受限，移至白名单检查
     for _, event in ipairs(events) do
         eventFrame:RegisterEvent(event)
     end
@@ -302,7 +299,7 @@ function ChatCopy:RegisterChatEvents()
     self.eventFrame = eventFrame
 end
 
--- 事件处理表（12.0 优化：简化处理逻辑）
+-- 事件处理表
 local eventHandlers = {
     CHAT_MSG_SAY                 = {prefix = "[说]", format = "%s: %s"},
     CHAT_MSG_YELL                = {prefix = "[喊]", format = "%s: %s"},
@@ -321,7 +318,7 @@ local eventHandlers = {
     CHAT_MSG_TEXT_EMOTE          = {prefix = "[文本表情]", format = "%s %s"},
 }
 
--- 12.0 优化：使用安全的字符串处理
+-- 使用安全的字符串处理
 function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channelNumber, ...)
     -- 严格的环境限制检查
     if self:IsRestricted() then
@@ -335,7 +332,6 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
     
     if not historyMessages then return end
 
-    -- 12.0 优化：使用 pcall 包装所有处理逻辑
     local success, result = pcall(function()
         local timestamp = date("%H:%M:%S")
         local handler = eventHandlers[event]
@@ -349,7 +345,7 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
             prefix = handler.prefix
             body = string.format(handler.format, tostring(sender or ""), tostring(text or ""))
         else
-            return nil  -- 不处理未定义的事件
+            return nil
         end
 
         local line = string.format("[%s] %s %s", timestamp, prefix, body)
@@ -380,8 +376,7 @@ function ChatCopy:UpdateCopyFrameContent()
     
     C_Timer.After(0, function()
         if not frame:IsShown() then return end
-        
-        -- 12.0 安全检查
+
         if self:IsRestricted() then
             frame:Hide()
             PrintMessage("MSG_COPY_RESTRICTED")
@@ -413,7 +408,7 @@ function ChatCopy:BuildCopyText()
 end
 
 function ChatCopy:CopyFromFrame(chatFrame, copyAll)
-    -- 12.0 严格限制检查
+
     if self:IsRestricted() then
         PrintMessage("MSG_COPY_RESTRICTED")
         return
@@ -437,6 +432,9 @@ function ChatCopy:Init()
     if not _G.LNuiChatDB.history then
         _G.LNuiChatDB.history = {}
     end
+    if _G.LNuiChatDB.hasMoved == nil then
+        _G.LNuiChatDB.hasMoved = false
+    end
     historyMessages = _G.LNuiChatDB.history
 
     self:RegisterChatEvents()
@@ -448,21 +446,42 @@ _G.ChatCopy = ChatCopy
 -- ========================================================================================================================
 -- 第二部分：聊天输入框位置调整
 -- ========================================================================================================================
-local function AdjustChatInputPosition()
+
+-- 全局函数：更新聊天输入框位置
+-- 根据ChannelBar是否被拖动决定偏移量：
+-- - 初始状态（未拖动）：ChannelBar在ChatFrame1下方-5，chatInput在-55
+-- - 拖动后：ChannelBar在任意位置，chatInput在0
+function _G.LNuiChat_UpdateInputPosition()
     local chatInput = DEFAULT_CHAT_FRAME.editBox
     if not chatInput then return end
+    
+    -- 检查 ChannelBar 是否被拖动过
+    local hasMoved = false
+    if _G.LNuiChatDB and _G.LNuiChatDB.hasMoved then
+        hasMoved = true
+    end
     
     local originalWidth = chatInput:GetWidth()
     local originalHeight = chatInput:GetHeight()
     chatInput:ClearAllPoints()
-    chatInput:SetPoint("BOTTOM", ChatFrame1, "BOTTOM", 0, -55)
+    
+    -- 根据 ChannelBar 是否被拖动决定偏移量
+    -- 未拖动（初始状态）：偏移-55（给ChannelBar留出空间）
+    -- 已拖动：偏移0（紧贴ChatFrame1底部）
+    local offsetY = hasMoved and -35 or -55
+    chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", 0, offsetY)
+    
     chatInput:SetWidth(originalWidth)
     chatInput:SetHeight(originalHeight)
 end
 
+-- 保持旧函数名兼容，实际调用新函数
+local function AdjustChatInputPosition()
+    _G.LNuiChat_UpdateInputPosition()
+end
+
 -- ========================================================================================================================
 -- 第三部分：TAB频道切换功能
--- 12.0 优化：适配新的API限制，增强安全性
 -- ========================================================================================================================
 local tabSwitchHooked = false
 
@@ -536,7 +555,7 @@ local cycles = {
 }
 
 local function TabSwitchFunction(self)
-    -- 12.0 安全检查：确保输入内容安全
+
     local text = tostring(self:GetText() or "")
     if strsub(text, 1, 1) == "/" then return end
 
@@ -570,8 +589,7 @@ end
 
 local function InitializeTabSwitch()
     if tabSwitchHooked then return end
-    
-    -- 12.0 安全赋值
+
     if type(ChatEdit_CustomTabPressed) == "function" or ChatEdit_CustomTabPressed == nil then
         ChatEdit_CustomTabPressed = TabSwitchFunction
         tabSwitchHooked = true
@@ -580,21 +598,19 @@ end
 
 -- ========================================================================================================================
 -- 第四部分：聊天链接鼠标提示功能
--- 12.0 优化：增强安全性和错误处理
 -- ========================================================================================================================
 local chatLinkTooltipHooked = false
 
 local function OnHyperlinkEnter(frame, link, button)
-    -- 12.0 安全检查
+
     if not link or type(link) ~= "string" then return end
     
     GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
-    
-    -- 12.0 优化：使用 pcall 包装 SetHyperlink
+
     local success = pcall(function()
         if link:find("^item:") or link:find("^spell:") or link:find("^enchant:") or
            link:find("^glyph:") or link:find("^instancelock:") or link:find("^trade:") or
-           link:find("^unit:") or link:find("^achievement:") then  -- 12.0 新增类型
+           link:find("^unit:") or link:find("^achievement:") then
             GameTooltip:SetHyperlink(link)
         end
     end)
@@ -616,7 +632,7 @@ local function InitializeChatLinkTooltip()
     for i = 1, NUM_CHAT_WINDOWS do
         local chatFrame = _G["ChatFrame"..i]
         if chatFrame then
-            -- 12.0 优化：安全地设置脚本
+
             pcall(function()
                 chatFrame:SetScript("OnHyperlinkEnter", OnHyperlinkEnter)
                 chatFrame:SetScript("OnHyperlinkLeave", OnHyperlinkLeave)
@@ -628,7 +644,6 @@ end
 
 -- ========================================================================================================================
 -- 第五部分：聊天表情模块
--- 12.0 优化：适配新的环境限制
 -- ========================================================================================================================
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
@@ -698,7 +713,7 @@ local emotes = {
 local EmoteTableFrame = nil
 local fmtstring = nil
 local customEmoteStartIndex = 1
-local emotePatterns = {}  -- 用于一次性替换
+local emotePatterns = {}
 
 -- 构建替换表
 local function BuildEmotePatterns(iconSize)
@@ -711,8 +726,7 @@ end
 
 local function ChatEmoteFilter(self, event, msg, ...)
     if not fmtstring or not msg then return false, msg, ... end
-    
-    -- 12.0 优化：使用 pcall 包装替换操作
+
     local success, result = pcall(function()
         return string_gsub(msg, "({[^}]+})", function(match)
             return emotePatterns[match] or match
@@ -800,7 +814,6 @@ function _G.LNuiChatEmote.Init()
         end
     end
 
-    -- 12.0 优化：精简事件过滤，避免受限事件
     local filterEvents = {
         "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
         "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_GUILD", "CHAT_MSG_AFK", "CHAT_MSG_DND",
@@ -809,7 +822,7 @@ function _G.LNuiChatEmote.Init()
     }
     
     for _, event in ipairs(filterEvents) do
-        -- 12.0 安全注册
+
         pcall(function()
             ChatFrame_AddMessageEventFilter(event, ChatEmoteFilter)
         end)
@@ -823,13 +836,12 @@ function _G.LNuiChatEmote.Toggle()
 
     -- 动态调整锚点：优先依附于频道条（_G.LNuiChat）上方，否则回退到输入框下方
     EmoteTableFrame:ClearAllPoints()
-    
-    -- 12.0 优化：安全地检查全局变量
+
     local channelBar = _G.LNuiChat or _G.ChannelBar
     if channelBar then
         EmoteTableFrame:SetPoint("BOTTOM", channelBar, "TOP", 250, 5)
     else
-        local editBox = ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
+        local editBox = _G.ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
         if editBox then
             EmoteTableFrame:SetPoint("BOTTOM", editBox, "BOTTOM", 290, 55)
         else
@@ -845,8 +857,32 @@ function _G.LNuiChatEmote.Toggle()
 end
 
 -- ========================================================================================================================
--- 第六部分：统一初始化
--- 12.0 优化：延迟初始化，避免登录时冲突
+-- 第六部分：密语粘性设置
+-- 默认取消粘性，但可以通过设置界面开启
+-- ========================================================================================================================
+local function InitializeWhisperSticky()
+    -- 等待数据库初始化
+    C_Timer.After(0.1, function()
+        if not _G.LNuiChatDB then
+            _G.LNuiChatDB = {}
+        end
+        
+        -- 默认值为 false（取消粘性），除非用户明确启用
+        local enabled = _G.LNuiChatDB.whisperStickyEnabled
+        
+        if enabled then
+            ChatTypeInfo["WHISPER"].sticky = 1
+            ChatTypeInfo["BN_WHISPER"].sticky = 1
+        else
+            -- 默认取消粘性
+            ChatTypeInfo["WHISPER"].sticky = 0
+            ChatTypeInfo["BN_WHISPER"].sticky = 0
+        end
+    end)
+end
+
+-- ========================================================================================================================
+-- 第七部分：统一初始化
 -- ========================================================================================================================
 local addonName = "LNuiChat"
 
@@ -860,18 +896,20 @@ local function InitializeAllFeatures()
     InitializeChatLinkTooltip()
     
     -- 安全地设置 Alt 箭头键模式
-    if ChatFrame1EditBox then
-        ChatFrame1EditBox:SetAltArrowKeyMode(false)
+    if _G.ChatFrame1EditBox then
+        _G.ChatFrame1EditBox:SetAltArrowKeyMode(false)
     end
     
     _G.LNuiChatEmote.Init()
+    
+    -- 初始化密语粘性设置
+    InitializeWhisperSticky()
 end
 
 local mainFrame = CreateFrame("Frame")
 mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 mainFrame:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_ENTERING_WORLD" then
-        -- 12.0 优化：增加延迟以确保所有API已加载
         C_Timer.After(2, InitializeAllFeatures)
     end
 end)
@@ -885,7 +923,7 @@ loadFrame:SetScript("OnEvent", function(self, event, addonNameLoaded)
     end
 end)
 
--- 保持原有功能挂钩（12.0 优化：增加安全检查）
+-- 保持原有功能挂钩
 local chatFrameHook = CreateFrame("Frame")
 chatFrameHook:RegisterEvent("CHAT_MSG_CHANNEL")
 chatFrameHook:RegisterEvent("CHAT_MSG_SAY")

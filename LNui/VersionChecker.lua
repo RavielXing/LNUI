@@ -2,9 +2,11 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 451
+    local version = 453
     local minVersion = 1.0
-
+    
+    -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
+    -- 建议在实际使用时在.toc文件中定义：## SavedVariables: LNuiVersionCheckerDB
     local function InitDB()
         if not LNuiVersionCheckerDB then
             LNuiVersionCheckerDB = {}
@@ -100,6 +102,14 @@
         frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
         frame:SetFrameStrata("DIALOG")
         
+        -- 12.0优化：添加窗口关闭时的清理逻辑
+        frame:SetScript("OnHide", function(self)
+            if self.timer then
+                self.timer:Cancel()
+                self.timer = nil
+            end
+        end)
+        
         -- 添加LOGO
         local logo = frame:CreateTexture(nil, "OVERLAY")
         logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo.blp")
@@ -130,22 +140,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月5日更新内容][451版]：|r
-1.幻化装备提示(CanIMogIt)升级到12.0.0v2.8.5
-2.装备装等观察(ItemInfoOverlay)升级到2.3.31
-3.装备升級提示(ItemUpgradeTip)升级到4.2.0
-4.技能冷却计时(MinimalistCooldownEdge)升级到3.0.8
-5.全职业天赋汇总(MurlokExport)升级到20260305.015351
-6.姓名板助手(Platynator)升级到336
-7.稀有精英探测(RareScanner)升级到12.0.1.10
-8.老农聊天条(LNuiChat)升级到20260304
-9.任务导航线(WaypointUI)升级到1.3.9
-10.右键菜单增强(EnhancedMenu)仅限主城、野外环境使用
-11.集合石(MeetingStone)升级到20260305
-12.便捷小工具插件(Plumber)升级到1.8.8-d
-13.角色进度查询(SavedInstances)升级到12.0.2
-14.世界任务增强(WorldQuestTab)新增使用
-|cFFFFFF00(Interface\AddOns下，请删除WorldQuestTracker文件夹)|r
+        content:SetText([[|cff19CCF9[2026年3月8日更新内容][453版]：|r
+1.老农聊天条(LNuiChat)输入框可根据聊天条位置自动定位，并适配自建窗口
+2.技能冷却计时(MinimalistCooldownEdge)升级到3.2.1
+3.装备比较评分(Pawn)升级到2.13.6
+4.库文件(!!!Libs)升级到20260307
+5.稀有精英探测(RareScanner)升级到12.0.1.11
+6.姓名板助手(Platynator)升级到341
+7.全职业天赋汇总(MurlokExport)升级到20260308.015527
+8.老农插件中心(!!!163UI!!!)升级到20260307
+9.聊天过滤器(WindChatFilter)升级到1.7.12
+10.便捷小工具插件(Plumber)升级到1.8.8-e
+11.装备绿字百分比(MidnightRatings)新增
+12.集合石(MeetingStone)升级到20260305
+13.修复一些已知的Bug
+|cFFFFFF0014.控制技能提示(BigDebuffs)下架，使用MiniCC
+(Interface\AddOns下，请删除BigDebuffs文件夹)|r
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
@@ -157,6 +167,32 @@
         confirmBtn:SetPoint("BOTTOM", 0, 15)
         confirmBtn:SetText("知道了")
         confirmBtn:SetScript("OnClick", function() frame:Hide() end)
+        
+        -- 禁用右上角的关闭按钮
+        frame.CloseButton:Disable()
+        frame.CloseButton:SetAlpha(0.5) -- 半透明显示禁用状态
+        
+        -- 添加6秒倒计时功能
+        local countdown = 6
+        confirmBtn:SetEnabled(false)
+        confirmBtn:SetText("知道了 ("..countdown.."秒)")
+        
+        -- 创建倒计时定时器
+        frame.timer = C_Timer.NewTicker(1, function()
+            countdown = countdown - 1
+            if countdown > 0 then
+                confirmBtn:SetText("知道了 ("..countdown.."秒)")
+            else
+                confirmBtn:SetText("知道了")
+                confirmBtn:SetEnabled(true)
+                frame.CloseButton:Enable() -- 启用关闭按钮
+                frame.CloseButton:SetAlpha(1) -- 恢复不透明度
+                if frame.timer then
+                    frame.timer:Cancel()
+                    frame.timer = nil
+                end
+            end
+        end)
         
         -- 显示窗口
         frame:Show()
@@ -241,6 +277,27 @@
         if remoteVersion > version and (currentTime - lastNotify >= 43200) then
             VC_DB.lastNotify = currentTime
             print("|cff19CCF9[老农整合包]:|r "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
+            
+            -- 12.0优化：可选的音效提醒（需要用户确认）
+            -- if VC_DB.enableSound then
+            --     PlaySound(962, "Master")
+            -- end
         end
     end
+
+    -- 12.0新增：手动触发版本检查（可选功能）
+    --[[
+    function VC:ManualCheck()
+        self:BroadcastToGuild()
+        self:BroadcastToGroup()
+        print("|cff19CCF9老农整合包:|r 已广播版本信息。")
+    end
+    
+    -- 注册斜杠命令
+    SLASH_VERSIONCHECK1 = "/vc"
+    SLASH_VERSIONCHECK2 = "/versioncheck"
+    SlashCmdList["VERSIONCHECK"] = function()
+        VC:ManualCheck()
+    end
+    --]]
 end

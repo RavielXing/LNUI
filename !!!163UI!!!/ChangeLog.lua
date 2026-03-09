@@ -8,6 +8,35 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年3月8日更新内容][453版]：|r
+1.老农聊天条(LNuiChat)输入框可根据聊天条位置自动定位，并适配自建窗口
+2.技能冷却计时(MinimalistCooldownEdge)升级到3.2.1
+3.装备比较评分(Pawn)升级到2.13.6
+4.库文件(!!!Libs)升级到20260307
+5.稀有精英探测(RareScanner)升级到12.0.1.11
+6.姓名板助手(Platynator)升级到341
+7.全职业天赋汇总(MurlokExport)升级到20260308.015527
+8.老农插件中心(!!!163UI!!!)升级到20260307
+9.聊天过滤器(WindChatFilter)升级到1.7.12
+10.便捷小工具插件(Plumber)升级到1.8.8-e
+11.装备绿字百分比(MidnightRatings)新增
+12.集合石(MeetingStone)升级到20260305
+13.修复一些已知的Bug
+|cFFFFFF0014.控制技能提示(BigDebuffs)下架，使用MiniCC
+(Interface\AddOns下，请删除BigDebuffs文件夹)|r
+
+
+|cff19CCF9[2026年3月6日更新内容][452版]：|r
+1.老农聊天条(LNuiChat)新增设置界面
+2.集合石(MeetingStone)修复Activity报错问题
+3.地图标记(HandyNotes)各模块升级到137
+4.老农工具箱(LNui)升级到20260306
+5.传送菜单(TeleportMenu)升级到12.2
+6.装备装等观察(ItemInfoOverlay)升级到2.3.32-3
+7.全职业天赋汇总(MurlokExport)升级到20260306.015502
+8.世界任务增强(WorldQuestTracker)回归
+|cFFFFFF00(Interface\AddOns下，请删除WorldQuestTab文件夹)|r
+
 |cff19CCF9[2026年3月5日更新内容][451版]：|r
 1.幻化装备提示(CanIMogIt)升级到12.0.0v2.8.5
 2.装备装等观察(ItemInfoOverlay)升级到2.3.31

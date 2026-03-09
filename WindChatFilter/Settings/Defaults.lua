@@ -1,7 +1,6 @@
 local W, F, L, P = unpack(select(2, ...))
 
 local RMTMessageKeywords = {
-	["%.%.%.%.%."] = true,
 	["10M"] = true,
 	["10层"] = true,
 	["10層"] = true,
@@ -26,7 +25,6 @@ local RMTMessageKeywords = {
 	["专业團隊"] = true,
 	["专车"] = true,
 	["业务"] = true,
-	["两件"] = true,
 	["亲手"] = true,
 	["亲自"] = true,
 	["信："] = true,
@@ -128,6 +126,7 @@ local RMTMessageKeywords = {
 	["便宜賣"] = true,
 	["2500分"] = true,
 	["賣M"] = true,
+	["收.+坐骑"] = true,
 }
 
 P.rules.blackList["__rmt_padaren_dk"] = {
@@ -518,7 +517,7 @@ P.rules.blackList["__rmt_cn_2"] = {
 		enabled = true,
 		mainCity = true,
 		mapIDs = {
-			["2339"] = true,
+			["2393"] = true,
 		},
 	},
 	message = {
@@ -905,6 +904,8 @@ P.rules.blackList["__netease"] = {
 		keywords = {
 			["即能获得探险者的套装"] = true,
 			["^重返艾泽拉斯（第"] = true,
+			["^即刻登录魔兽世界"] = true,
+			["^快号召你的朋友"] = true,
 		},
 	},
 }
@@ -1199,7 +1200,7 @@ P.rules.blackList["__craft"] = {
 	message = {
 		enabled = true,
 		keywords = {
-			["h%[卡兹阿加"] = true,
+			["h%[至暗之夜"] = true,
 			["代工"] = true,
 			["代做"] = true,
 			["帮做"] = true,
@@ -1208,6 +1209,7 @@ P.rules.blackList["__craft"] = {
 			["帮制"] = true,
 			["代制"] = true,
 			["秒做"] = true,
+			["有做"] = true,
 			["立刻做"] = true,
 			["下单"] = true,
 			["纹章"] = true,
@@ -1220,13 +1222,21 @@ P.rules.blackList["__craft"] = {
 			["包60"] = true,
 			["包材料"] = true,
 			["免费稳"] = true,
-			["有做"] = true,
 			["五星"] = true,
+			["包叁"] = true,
+			["包三"] = true,
+			["包3"] = true,
+			["包 叁"] = true,
+			["包 三"] = true,
+			["包 3"] = true,
+			["包满"] = true,
+			["包 满"] = true,
 			["%d 星"] = true,
+			["3星"] = true,
+			["5星"] = true,
 			["公函"] = true,
+			["论述"] = true,
 			["%d星"] = true,
-			["590"] = true,
-			["606"] = true,
 		},
 	},
 }

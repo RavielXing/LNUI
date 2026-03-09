@@ -1,0 +1,440 @@
+---@type string, Addon
+local addonName, addon = ...
+local mini = addon.Core.Framework
+local array = addon.Utils.Array
+local wowEx = addon.Utils.WoWEx
+local maxParty = MAX_PARTY_MEMBERS or 4
+local maxRaid = MAX_RAID_MEMBERS or 40
+local maxTestFrames = 3
+local testPartyFrames = {}
+local testFramesContainer = nil
+---@type Db
+local db
+local initialised = false
+---@class Frames
+local M = {}
+addon.Core.Frames = M
+
+local function CreateTestFrame(i)
+	local frame = CreateFrame("Frame", addonName .. "TestFrame" .. i, UIParent, "BackdropTemplate")
+	frame:SetSize(144, 72)
+
+	local _, class = UnitClass("player")
+	local colour = RAID_CLASS_COLORS[class] or NORMAL_FONT_COLOR
+
+	frame:SetBackdrop({
+		bgFile = "Interface\\Buttons\\WHITE8X8",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		edgeSize = 12,
+		insets = { left = 2, right = 2, top = 2, bottom = 2 },
+	})
+
+	frame:SetBackdropColor(colour.r, colour.g, colour.b, 0.9)
+	frame:SetBackdropBorderColor(0, 0, 0, 1)
+
+	frame.Text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	frame.Text:SetPoint("CENTER")
+	frame.Text:SetText(("party%d"):format(i))
+	frame.Text:SetTextColor(1, 1, 1)
+
+	-- some modules expect this, e.g. trinket module
+	frame.unit = "party" .. i
+	frame:Hide()
+
+	return frame
+end
+
+local function CreateTestFrames()
+	testFramesContainer = CreateFrame("Frame", addonName .. "TestContainer")
+	testFramesContainer:SetClampedToScreen(true)
+	testFramesContainer:EnableMouse(true)
+	testFramesContainer:SetMovable(true)
+	testFramesContainer:RegisterForDrag("LeftButton")
+	testFramesContainer:SetScript("OnDragStart", function(containerSelf)
+		containerSelf:StartMoving()
+	end)
+	testFramesContainer:SetScript("OnDragStop", function(containerSelf)
+		containerSelf:StopMovingOrSizing()
+	end)
+	testFramesContainer:SetPoint("CENTER", UIParent, "CENTER", -450, 0)
+	testFramesContainer:Hide()
+
+	local width, height = 144, 72
+	local padding = 10
+
+	for i = 1, maxTestFrames do
+		local frame = testPartyFrames[i]
+		if not frame then
+			frame = CreateTestFrame(i)
+			testPartyFrames[i] = frame
+		end
+
+		frame:ClearAllPoints()
+		frame:SetSize(width, height)
+		frame:SetPoint("TOP", testFramesContainer, "TOP", 0, (i - 1) * -frame:GetHeight() - padding)
+	end
+
+	testFramesContainer:SetSize(width + padding * 2, height * maxTestFrames + padding * 2)
+end
+
+---Retrieves a list of Blizzard compact party/raid member frames.
+---@param visibleOnly boolean
+---@return table
+function M:BlizzardFrames(visibleOnly)
+	local frames = {}
+
+	-- + 1 for player/self
+	for i = 1, maxParty + 1 do
+		local frame = _G["CompactPartyFrameMember" .. i]
+
+		if frame and (frame:IsVisible() or not visibleOnly) then
+			frames[#frames + 1] = frame
+		end
+	end
+
+	for i = 1, maxRaid do
+		local frame = _G["CompactRaidFrame" .. i]
+
+		if frame and (frame:IsVisible() or not visibleOnly) then
+			frames[#frames + 1] = frame
+		end
+	end
+
+	return frames
+end
+
+---Retrieves a list of visible DandersFrames frames.
+---@return table
+function M:DandersFrames()
+	local frames
+
+	if DandersFrames_GetAllFrames then
+		local dandersSuccess, result = pcall(DandersFrames_GetAllFrames)
+		if dandersSuccess then
+			frames = result
+		end
+	end
+
+	frames = frames or {}
+
+	return frames
+end
+
+---Retrieves a list of Grid2 frames.
+---@param visibleOnly boolean
+---@return table
+function M:Grid2Frames(visibleOnly)
+	if not Grid2 or not Grid2.GetUnitFrames then
+		return {}
+	end
+
+	local frames = {}
+	local playerSuccess, playerFrames = pcall(Grid2.GetUnitFrames, Grid2, "player")
+	local playerFrame = playerSuccess and playerFrames and next(playerFrames)
+
+	if playerFrame and (playerFrame:IsVisible() or not visibleOnly) then
+		frames[#frames + 1] = playerFrame
+	end
+
+	for i = 1, maxParty do
+		local partySuccess, partyFrames = pcall(Grid2.GetUnitFrames, Grid2, "party" .. i)
+		local frame = partySuccess and partyFrames and next(partyFrames)
+
+		if not frame then
+			break
+		end
+
+		if frame:IsVisible() or not visibleOnly then
+			frames[#frames + 1] = frame
+		end
+	end
+
+	for i = 1, maxRaid do
+		local raidSuccess, raidFrames = pcall(Grid2.GetUnitFrames, Grid2, "raid" .. i)
+		local frame = raidSuccess and raidFrames and next(raidFrames)
+
+		if frame and (frame:IsVisible() or not visibleOnly) then
+			frames[#frames + 1] = frame
+		end
+	end
+
+	return frames
+end
+
+---Retrieves a list of ElvUI frames.
+---@param visibleOnly boolean
+---@return table
+function M:ElvUIFrames(visibleOnly)
+	if not ElvUI then
+		return {}
+	end
+
+	---@diagnostic disable-next-line: deprecated
+	local elvuiSuccess, E = pcall(unpack, ElvUI)
+
+	if not elvuiSuccess or not E then
+		return {}
+	end
+
+	local ufSuccess, UF = pcall(E.GetModule, E, "UnitFrames")
+
+	if not ufSuccess or not UF then
+		return {}
+	end
+
+	local frames = {}
+
+	for groupName in pairs(UF.headers) do
+		local group = UF[groupName]
+		if group and group.GetChildren then
+			local groupFrames = { group:GetChildren() }
+
+			for _, frame in ipairs(groupFrames) do
+				-- is this a unit frame or a subgroup?
+				if not frame.Health then
+					local children = { frame:GetChildren() }
+
+					for _, child in ipairs(children) do
+						if child.unit and (child:IsVisible() or not visibleOnly) then
+							frames[#frames + 1] = child
+						end
+					end
+				elseif frame.unit and (frame:IsVisible() or not visibleOnly) then
+					frames[#frames + 1] = frame
+				end
+			end
+		end
+	end
+
+	return frames
+end
+
+---Retrieves a list of Shadowed Unit Frames (SUF) frames.
+---@param visibleOnly boolean
+---@return table
+function M:ShadowedUFFrames(visibleOnly)
+	if not SUFUnitplayer and not SUFHeaderpartyUnitButton1 and not SUFHeaderraidUnitButton1 then
+		return {}
+	end
+
+	local frames = {}
+
+	local function Add(frame)
+		if not frame then
+			return
+		end
+		if frame.IsForbidden and frame:IsForbidden() then
+			return
+		end
+		if (not visibleOnly) or frame:IsVisible() then
+			frames[#frames + 1] = frame
+		end
+	end
+
+	local unitNames = {
+		"player",
+		"pet",
+		"pettarget",
+		"target",
+		"targettarget",
+		"targettargettarget",
+		"focus",
+		"focustarget",
+	}
+
+	for _, unitName in ipairs(unitNames) do
+		Add(_G["SUFUnit" .. unitName])
+	end
+
+	-- Party / Raid header buttons (SUFHeaderpartyUnitButton# / SUFHeaderraidUnitButton#) :contentReference[oaicite:2]{index=2}
+	for i = 1, maxParty do
+		Add(_G["SUFHeaderpartyUnitButton" .. i])
+
+		-- Some layouts/forks also expose party as SUFUnitparty#
+		Add(_G["SUFUnitparty" .. i])
+	end
+
+	for i = 1, maxRaid do
+		Add(_G["SUFHeaderraidUnitButton" .. i])
+
+		-- Some layouts/forks also expose raid as SUFUnitraid#
+		Add(_G["SUFUnitraid" .. i])
+	end
+
+	return frames
+end
+
+---Retrieves a list of Plexus raid/party unit frames from PlexusLayoutHeader frames only.
+---@param visibleOnly boolean
+---@return table
+function M:PlexusFrames(visibleOnly)
+	-- Plexus must be loaded
+	if not PlexusLayoutHeader1 then
+		return {}
+	end
+
+	local frames = {}
+	local seen = {}
+
+	local function Add(frame)
+		if not frame then
+			return
+		end
+		if seen[frame] then
+			return
+		end
+		if frame.IsForbidden and frame:IsForbidden() then
+			return
+		end
+		if visibleOnly and not frame:IsVisible() then
+			return
+		end
+
+		seen[frame] = true
+		frames[#frames + 1] = frame
+	end
+
+	local headerIndex = 1
+
+	while true do
+		local header = _G["PlexusLayoutHeader" .. headerIndex]
+		if not header then
+			break
+		end
+
+		-- These are secure header children = actual unit buttons
+		for _, child in ipairs({ header:GetChildren() }) do
+			local unit = child.unit or (child.GetAttribute and child:GetAttribute("unit"))
+
+			if unit and unit ~= "" then
+				Add(child)
+			end
+		end
+
+		headerIndex = headerIndex + 1
+	end
+
+	return frames
+end
+
+---Retrieves a list of custom frames from our saved vars.
+---@param visibleOnly boolean
+---@return table
+function M:CustomFrames(visibleOnly)
+	local frames = {}
+	local i = 1
+	local anchor = db["Anchor" .. i]
+
+	while anchor and anchor ~= "" do
+		local frame = _G[anchor]
+
+		if not frame then
+			mini:Notify("Bad anchor%d: '%s'.", i, anchor)
+		elseif frame:IsVisible() or not visibleOnly then
+			frames[#frames + 1] = frame
+		end
+
+		i = i + 1
+		anchor = db["Anchor" .. i]
+	end
+
+	return frames
+end
+
+function M:GetTestFrameContainer()
+	return testFramesContainer
+end
+
+function M:GetTestFrames()
+	return testPartyFrames
+end
+
+function M:GetAll(visibleOnly, includeTestFrames)
+	local anchors = {}
+	local elvui = M:ElvUIFrames(visibleOnly)
+	local grid2 = M:Grid2Frames(visibleOnly)
+	local danders = M:DandersFrames()
+	local blizzard = not wowEx:IsDandersEnabled() and M:BlizzardFrames(visibleOnly) or {}
+	local suf = M:ShadowedUFFrames(visibleOnly)
+	local plexus = M:PlexusFrames(visibleOnly)
+	local custom = M:CustomFrames(visibleOnly)
+
+	array:Append(blizzard, anchors)
+	array:Append(elvui, anchors)
+	array:Append(grid2, anchors)
+	array:Append(danders, anchors)
+	array:Append(suf, anchors)
+	array:Append(plexus, anchors)
+	array:Append(custom, anchors)
+
+	if includeTestFrames then
+		local testFrames = M:GetTestFrames()
+		array:Append(testFrames, anchors)
+	end
+
+	return anchors
+end
+
+local strataOrder = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP" }
+local strataIndex = {}
+for i, v in ipairs(strataOrder) do strataIndex[v] = i end
+
+---Returns the frame strata one level above the given strata, clamped at TOOLTIP.
+---@param strata string
+---@return string
+function M:GetNextStrata(strata)
+	return strataOrder[math.min((strataIndex[strata] or 1) + 1, #strataOrder)]
+end
+
+function M:IsFriendlyCuf(frame)
+	if frame:IsForbidden() then
+		return false
+	end
+
+	local name = frame:GetName()
+	if not name then
+		return false
+	end
+
+	return string.find(name, "CompactParty") ~= nil or string.find(name, "CompactRaid") ~= nil
+end
+
+---@param frame table
+---@param anchor table
+---@param isTest boolean
+---@param excludePlayer boolean
+function M:ShowHideFrame(frame, anchor, isTest, excludePlayer)
+	if anchor:IsForbidden() then
+		frame:Hide()
+		return
+	end
+
+	local unit = frame:GetAttribute("unit") or anchor.unit or anchor:GetAttribute("unit")
+
+	if unit and unit ~= "" then
+		if excludePlayer and UnitIsUnit(unit, "player") then
+			frame:Hide()
+			return
+		end
+	end
+
+	if anchor:IsVisible() then
+		-- technically it can be visible but have an alpha of 0, or even worse a secret alpha of 0
+		-- but we're going to assume frame addons are sane and properly hide frames instead of doing that
+		frame:SetAlpha(1)
+		frame:Show()
+	else
+		frame:Hide()
+	end
+end
+
+function M:Init()
+	if initialised then
+		return
+	end
+
+	db = mini:GetSavedVars()
+	CreateTestFrames()
+
+	initialised = true
+end

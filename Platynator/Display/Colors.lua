@@ -12,13 +12,6 @@ local roleType = {
   Tank = 3,
 }
 
-local legacyDungeonNoLieutenant = {}
-local mythicKeystoneDifficulty = 8
-
-for _, dungeonID in ipairs(addonTable.Constants.LegacyDungeons) do
-  legacyDungeonNoLieutenant[dungeonID] = true
-end
-
 local roleMap = {
   ["DAMAGER"] = roleType.Damage,
   ["TANK"] = roleType.Tank,
@@ -79,19 +72,45 @@ end
 local inRelevantThreatInstance = false
 local inRelevantEliteInstance = false
 
+-- Checking for party members below the player's level which indicates the mobs will be shifted down one
+-- Except when the dungeon is already at its minimum level, in which case the level won't shift.
 local instanceTracker = CreateFrame("Frame")
 instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
-instanceTracker:SetScript("OnEvent", function()
-  inRelevantThreatInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, delve = true, pvp = true})
-  inRelevantEliteInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true})
-  local _, _, difficultyID, _, _, _, _, instanceID, _, lfgDungeonID = GetInstanceInfo()
-  if PLATYNATOR_LAST_INSTANCE == nil or (inRelevantThreatInstance or inRelevantEliteInstance) ~= PLATYNATOR_LAST_INSTANCE.inInstance or PLATYNATOR_LAST_INSTANCE.lastLFGInstanceID ~= lfgDungeonID then
+instanceTracker:RegisterEvent("PLAYER_LEVEL_UP")
+instanceTracker:RegisterEvent("GROUP_ROSTER_UPDATE")
+local instanceTrackerInitTime = 0
+instanceTracker:SetScript("OnEvent", function(_, event)
+  if event == "PLAYER_ENTERING_WORLD" then
+    instanceTrackerInitTime = GetTimePreciseSec()
+  end
+  inRelevantThreatInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true, pvp = true})
+  inRelevantEliteInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true})
+  local _, _, _, _, _, _, _, _, _, lfgDungeonID = GetInstanceInfo()
+  if PLATYNATOR_LAST_INSTANCE == nil
+    or (inRelevantThreatInstance or inRelevantEliteInstance) ~= PLATYNATOR_LAST_INSTANCE.inInstance
+    or PLATYNATOR_LAST_INSTANCE.lastLFGInstanceID ~= lfgDungeonID
+    or not (inRelevantThreatInstance or inRelevantEliteInstance)
+    or GetTimePreciseSec() - instanceTrackerInitTime < 1 and event == "GROUP_ROSTER_UPDATE" then
     PLATYNATOR_LAST_INSTANCE = {
-      level = UnitEffectiveLevel("player"),
       lastLFGInstanceID = lfgDungeonID,
       inInstance = inRelevantThreatInstance or inRelevantEliteInstance,
-      isLegacy = legacyDungeonNoLieutenant[instanceID] and difficultyID ~= mythicKeystoneDifficulty,
     }
+    local playerLevel = UnitEffectiveLevel("player")
+    if lfgDungeonID and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true}) then
+      local _, _, _, minLevel = GetLFGDungeonInfo(lfgDungeonID)
+      local dungeonLevel = playerLevel
+      for i = 1, 5 do
+        if UnitExists("party" .. i) then
+          local level = UnitLevel("party" .. i)
+          if level > 0 and level < playerLevel then
+            dungeonLevel = math.max(playerLevel - 1, minLevel)
+          end
+        end
+      end
+      PLATYNATOR_LAST_INSTANCE.level = dungeonLevel
+    else
+      PLATYNATOR_LAST_INSTANCE.level = playerLevel
+    end
   end
 end)
 
@@ -340,12 +359,11 @@ function addonTable.Display.GetColor(settings, state, unit)
         if classification == "elite" then
           local level = UnitEffectiveLevel(unit)
           local playerLevel = PLATYNATOR_LAST_INSTANCE.level
-          local isLegacy = PLATYNATOR_LAST_INSTANCE.isLegacy
           local isRetail = addonTable.Constants.IsRetail
-          if isRetail and ((isLegacy and level == playerLevel + 1) or UnitIsLieutenant(unit)) then
+          if isRetail and level == playerLevel + 1 then
             table.insert(colorQueue, {color = s.colors.miniboss})
             break
-          elseif isRetail and ((isLegacy and level == playerLevel + 2) or (not isLegacy and level > playerLevel)) or level == -1 then
+          elseif isRetail and level == playerLevel + 2 or level == -1 then
             table.insert(colorQueue, {color = s.colors.boss})
             break
           else

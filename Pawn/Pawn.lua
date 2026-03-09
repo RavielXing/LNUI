@@ -1,6 +1,20 @@
-﻿
-PawnVersion = 2.1305
+﻿-- Pawn by Vger-Azjol-Nerub
+-- www.vgermods.com
+-- © 2006-2026 Travis Spomer.  This mod is released under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 license.
+-- See Readme.md for more information.
 
+--
+-- Main non-UI code
+------------------------------------------------------------
+
+PawnVersion = 2.1306
+
+-- Remove this when 12.0's tooltip secret taint bugs are fixed.
+-- 1. Pawn hooks ShoppingTooltip1.ProcessInfo with PawnUpdateTooltip
+-- 2. We call GameTooltip:Show at the end of PawnUpdateTooltip
+-- 3. That calls calls Blizzard_MoneyFrame's UpdateFunc
+-- 4. If we're in combat, we introduce taint into MoneyFrame.staticMoney
+-- 5. Later calls to MoneyFrame_Update fail due to taint
 PawnTempBlockShoppingTooltipUpdates = VgerCore.IsMidnight
 
 -- Pawn requires this version of VgerCore:

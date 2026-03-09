@@ -5,6 +5,7 @@ local C = W.Utilities.Color
 
 local format = format
 local gsub = gsub
+local issecretvalue = issecretvalue
 local pairs = pairs
 local strfind = strfind
 
@@ -160,8 +161,6 @@ end
 ---------------------------------------------------------------
 
 function GIG:Reject(name, type)
-	-- 将名字转换为安全字符串，避免后续字符串操作出错
-	name = Ambiguate(name, "none")
 	self:Log("debug", "Rejected group invitation from player: " .. name)
 
 	if self.db.displayMessageAfterRejecting and declinedPlayers[name] ~= true then
@@ -196,7 +195,7 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 		return
 	end
 
-	if not guid or guid == "" or guid == W.myGUID then
+	if issecretvalue(guid) or issecretvalue(name) or not guid or guid == "" or guid == W.myGUID then
 		return
 	end
 
@@ -232,19 +231,18 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 				self:Reject(name, inviteType)
 			end
 
-			-- 使用安全名字进行字符串匹配
 			for namePattern, _ in pairs(smartModeNames) do
-				if strfind(ambiguatedName, namePattern) then
+				if strfind(name, namePattern) then
 					self:Reject(name, inviteType)
 					break
 				end
 			end
 
-			if linkedPlayers[ambiguatedName] then
-				for linkedName, _ in pairs(linkedPlayers[ambiguatedName]) do
+			if linkedPlayers[name] then
+				for linkedName, _ in pairs(linkedPlayers[name]) do
 					for namePattern, _ in pairs(smartModeNames) do
 						if strfind(linkedName, namePattern) then
-							self:Reject(format("%s (%s)", ambiguatedName, linkedName), inviteType)
+							self:Reject(format("%s (%s)", name, linkedName), inviteType)
 							break
 						end
 					end
@@ -254,9 +252,9 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 	end
 
 	if self.db.chatFilterMode then
-		local nameForChatFilter = ambiguatedName
-		if linkedPlayers[ambiguatedName] then
-			for linkedName, _ in pairs(linkedPlayers[ambiguatedName]) do
+		local nameForChatFilter = name
+		if linkedPlayers[name] then
+			for linkedName, _ in pairs(linkedPlayers[name]) do
 				nameForChatFilter = nameForChatFilter .. " " .. linkedName
 			end
 		end
@@ -269,14 +267,17 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 end
 
 function GIG:LinkPlayers(_, message)
+	if issecretvalue(message) or not message then
+		return
+	end
+
 	local inviter, leader
-	-- 使用 pcall 保护 gsub，避免因秘密字符串导致崩溃
-	local success = pcall(function()
-		gsub(message, suggestInvitePattern, function(...)
-			inviter, leader = ...
-		end)
+
+	local _ = gsub(message, suggestInvitePattern, function(...)
+		inviter, leader = ...
 	end)
-	if success and inviter and leader then
+
+	if inviter and leader then
 		if not linkedPlayers[inviter] then
 			linkedPlayers[inviter] = {}
 		end
@@ -292,7 +293,7 @@ function GIG:LinkPlayers(_, message)
 end
 
 function GIG:RecordWhisperedTarget(_, _, playerName)
-	if playerName then
+	if not issecretvalue(playerName) and playerName then
 		whisperedTarget[Ambiguate(playerName, "none")] = true
 	end
 end
@@ -309,27 +310,26 @@ function GIG:OnInitialize()
 		priority = -1000,
 		func = function(data)
 			if data.channel and data.channel == "System" then
-				-- 使用 pcall 保护所有 match 调用，防止秘密字符串错误
-				local success, inviter = pcall(function() return data.message:match(pattern_normal_invite) end)
-				if success and inviter and declinedPlayers[inviter] then
-					return true
-				end
-
-				local success2, suggester, inviter2 = pcall(function() return data.message:match(pattern_suggest) end)
-				if success2 and suggester and inviter2 then
-					if declinedPlayers[inviter2] or declinedPlayers[suggester] then
+				if data.message:match(pattern_normal_invite) then
+					local inviter = data.message:match(pattern_normal_invite)
+					if declinedPlayers[inviter] then
 						return true
 					end
-				end
-
-				local success3, inviter3 = pcall(function() return data.message:match(pattern_already_in_group) end)
-				if success3 and inviter3 and declinedPlayers[inviter3] then
-					return true
-				end
-
-				local success4, inviter4 = pcall(function() return data.message:match(pattern_requested_invite) end)
-				if success4 and inviter4 and declinedPlayers[inviter4] then
-					return true
+				elseif data.message:match(pattern_suggest) then
+					local suggester, inviter = data.message:match(pattern_suggest)
+					if declinedPlayers[inviter] or declinedPlayers[suggester] then
+						return true
+					end
+				elseif data.message:match(pattern_already_in_group) then
+					local inviter = data.message:match(pattern_already_in_group)
+					if declinedPlayers[inviter] then
+						return true
+					end
+				elseif data.message:match(pattern_requested_invite) then
+					local inviter = data.message:match(pattern_requested_invite)
+					if declinedPlayers[inviter] then
+						return true
+					end
 				end
 
 				return false

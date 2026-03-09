@@ -660,7 +660,10 @@ end
 
 function AutoTurnIn:GetNPCGUID()
 	local a = UnitGUID("npc")
-	return a and select(3, a:find("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")) or nil
+	if not a then return nil end
+	-- 使用 tostring() 来去污染安全字符串，使其可以进行字符串操作
+	a = tostring(a)
+	return select(3, a:find("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
 end
 
 function AutoTurnIn:isDarkmoonAndAllowed(questCount)

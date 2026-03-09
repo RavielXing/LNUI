@@ -1,5 +1,5 @@
-local VERSION_TEXT = "1.8.8 d";
-local VERSION_DATE = 1772630000;
+local VERSION_TEXT = "1.8.8 e";
+local VERSION_DATE = 1772900000;
 
 
 local addonName, addon = ...
@@ -250,7 +250,7 @@ local DefaultValues = {
         LandingButton_SmartExpansion = false,
         LandingButton_ReduceSize = false,
         LandingButton_DarkColor = false,
-        LandingButton_HideWhenIdle = false,
+        LandingButton_HideWhenIdle = true,--lnui
         --LandingButton_UseLibDBIcon = nil,     --Addon-dependant. Init on first load
         LandingButton_UseLibDBIcon_NoBorder = true, --Remove the golden button border if supported
 

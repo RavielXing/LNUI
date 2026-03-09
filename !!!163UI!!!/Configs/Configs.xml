@@ -9,7 +9,7 @@
     <Include file="..\..\163UI_MoreOptions\Cfg163UI_MoreOptions.lua"/>
     <Include file="..\..\AngryKeystones\CfgAngryKeystones.lua"/>
     <Include file="..\..\AutoTurnIn\CfgAutoTurnIn.lua"/>
-    <Include file="..\..\BigDebuffs\CfgBigDebuffs.lua"/>>
+    <Include file="..\..\MiniCC\CfgMiniCC.lua"/>>
     <Include file="..\..\BlizzMove\CfgBlizzMove.lua"/>
     <!-- <Include file="..\..\DBM-Core\CfgDBM-Core.lua"/> -->
     <!-- <Include file="..\..\DBM_Mods_Legion\CfgDBM_Mods_Legion.lua"/> -->
@@ -36,7 +36,7 @@
     <Include file="..\..\ItemInfoOverlay\CfgItemInfoOverlay.lua"/>
     <!-- <Include file="..\..\TrinketMenu\CfgTrinketMenu.lua"/> -->
     <Include file="..\..\WhisperPop\CfgWhisperPop.lua"/>
-    <Include file="..\..\WorldFlightMap\CfgWorldFlightMap.lua"/>
+    <Include file="..\..\WorldQuestTracker\CfgWorldQuestTracker.lua"/>
     <Include file="..\..\tullaRange\CfgtullaRange.lua"/>
     <Include file="..\..\RareScanner\CfgRareScanner.lua"/>
     <Include file="..\..\LNui\CfgLNui.lua"/>
@@ -54,9 +54,9 @@
     <!-- <Include file="..\..\SpellActivationText\CfgSpellActivationText.lua"/> -->
     <Include file="..\..\!tdDropDown\Cfg!tdDropDown.lua"/>
     <Include file="..\..\Rematch\CfgRematch.lua"/>
-    <Include file="..\..\WorldQuestTab\CfgWorldQuestTab.lua"/>	
+    <Include file="..\..\WorldFlightMap\CfgWorldFlightMap.lua"/>	
     <!-- <Include file="..\..\SimpleInterruptAnnounce\CfgSimpleInterruptAnnounce.lua"/> -->
-    <!-- <Include file="..\..\Hekili\CfgHekili.lua"/> -->
+    <Include file="..\..\MidnightRatings\CfgMidnightRatings.lua"/>
     <Include file="..\..\EnhancedMenu\CfgEnhancedMenu.lua"/>
     <Include file="..\..\DoYouNeedThat\CfgDoYouNeedThat.lua"/>
     <Include file="..\..\Krowi_ExtendedVendorUI\CfgKrowi_ExtendedVendorUI.lua"/>
