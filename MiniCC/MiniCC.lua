@@ -102,7 +102,6 @@ local function OnAddonLoaded()
 	config:Init()
 	scheduler:Init()
 	frames:Init()
-	instanceOptions:Init()
 	addon.Utils.ModuleUtil:Init()
 
 	for _, module in ipairs(modules) do
@@ -142,10 +141,6 @@ function addon:ToggleTest(isRaid)
 	end
 
 	addon:Refresh()
-
-	if InCombatLockdown() then
-		mini:Notify("Can't test during combat, we'll test once combat drops.")
-	end
 end
 
 ---@param isRaid boolean?

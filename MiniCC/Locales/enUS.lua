@@ -38,6 +38,8 @@ L:SetDefaultStrings({
 	["Reverse swipe"] = "Reverse swipe",
 	["Reverses the direction of the cooldown swipe animation."] = "Reverses the direction of the cooldown swipe animation.",
 	["Settings"] = "Settings",
+	["Open Settings"] = "Open Settings",
+	["Use /minicc, /mcc, or /cc to open the MiniCC config window."] = "Use /minicc, /mcc, or /cc to open the MiniCC config window.",
 	["Show a glow around the icons."] = "Show a glow around the icons.",
 	["Test"] = "Test",
 	["Test these settings"] = "Test these settings",
@@ -103,6 +105,8 @@ L:SetDefaultStrings({
 	["TTS Volume"] = "TTS Volume",
 	["Voice"] = "Voice",
 	["You must choose a voice in your language for this to work."] = "You must choose a voice in your language for this to work.",
+	["These voices come from your installed system language packs and you can add more through your Windows settings."] = "These voices come from your installed system language packs and you can add more through your Windows settings.",
+	["Note that some voices don't perform well, for example Microsoft Hazel is bad and Microsoft Zira is good."] = "Note that some voices don't perform well, for example Microsoft Hazel is bad and Microsoft Zira is good.",
 
 	-- CC tab
 	["CC"] = "CC",
@@ -123,7 +127,7 @@ L:SetDefaultStrings({
 	["Shows CC icons on party/raid frames."] = "Shows CC icons on party/raid frames.",
 
 	-- Indicator tab
-	["Indicator"] = "Indicator",
+	["Auras"] = "Auras",
 	["Change the colour of the glow/border. Defensive spells are green and Important spells are red."] = "Change the colour of the glow/border. Defensive spells are green and Important spells are red.",
 	["Defensive"] = "Defensive",
 	["Don't forget to disable the Blizzard 'center big defensives' option when using this."] = "Don't forget to disable the Blizzard 'center big defensives' option when using this.",
@@ -183,7 +187,7 @@ L:SetDefaultStrings({
 
 	-- Party Trinkets tab
 	[" - Doesn't work if your team mates trinket in the starting room."] = " - Doesn't work if your team mates trinket in the starting room.",
-	[" - Doesn't work in the open world."] = " - Doesn't work in the open world.",
+	[" - Only works inside arena."] = " - Only works inside arena.",
 	["Party Trinkets"] = "Party Trinkets",
 	["Party Trinkets_Short"] = "Trinkets",
 

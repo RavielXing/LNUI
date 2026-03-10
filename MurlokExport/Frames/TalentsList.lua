@@ -43,6 +43,10 @@ function TalentsTryOutMixin:OnClick(button)
 		elseif UIMurlokExport.ClassListFrame.ClassInset.selectedTab == 2 then
 			mode = "solo_pvp_"
 		end
+		-- fix Blizzards casting bar bug
+		PlayerSpellsFrame.TalentsFrame.enableCommitEndFlash = false
+		PlayerSpellsFrame.TalentsFrame.enableCommitSpinner = false
+		PlayerSpellsFrame.TalentsFrame.enableCommitCastBar = false
 		PlayerSpellsFrame.TalentsFrame:ImportLoadout(self.talentBox.EditBox:GetText(), "ME_" .. mode .. date("%Y-%m-%dT%H:%M"))
 	end
 end

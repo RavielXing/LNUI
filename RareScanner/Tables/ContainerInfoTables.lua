@@ -1998,7 +1998,7 @@ private.CONTAINER_INFO = {
 	[525904] = { zoneID = 2393, artID = { 1932 }, x = 3588, y = 6137, overlay = { "3572-6121" }, reset = false, questID = { 89079 }, prof = 197 }; --A Really Nice Curtain
 	[525914] = { zoneID = 2393, artID = { 1932 }, x = 4485, y = 5621, overlay = { "4476-5626" }, reset = false, questID = { 89096 }, prof = 165 }; --Artisan's Considered Order
 	[525924] = { zoneID = 2393, artID = { 1932 }, x = 5551, y = 4784, overlay = { "5543-4781" }, reset = false, questID = { 89127 }, prof = 755 }; --Vintage Soul Gem
-	[525927] = { zoneID = 2393, artID = { 1932 }, x = 2862, y = 4638, overlay = { "2862-4638" }, reset = true, prof = 755 }; --Dual-Function Magnifiers
+	[525927] = { zoneID = 2393, artID = { 1932 }, x = 2862, y = 4638, overlay = { "2862-4638" }, reset = false, questID = { 89124 }, prof = 755 }; --Dual-Function Magnifiers
 	[525929] = { zoneID = 2393, artID = { 1932 }, x = 5059, y = 5651, overlay = { "5049-5658" }, reset = false, questID = { 89122 }, prof = 755 }; --Sin'dorei Masterwork Chisel
 	[525931] = { zoneID = 2393, artID = { 1932 }, x = 4751, y = 5042, overlay = { "4759-5040" }, reset = false, questID = { 89073 }, prof = 773 }; --Songwriter's Pen
 	[525939] = { zoneID = 2393, artID = { 1932 }, x = 5115, y = 5715, overlay = { "5120-5724" }, reset = false, questID = { 89139 }, prof = 202 }; --What To Do When Nothing Works

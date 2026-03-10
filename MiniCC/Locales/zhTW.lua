@@ -41,6 +41,8 @@ L:SetStrings({
 	["Reverse swipe"] = "反向滑動",
 	["Reverses the direction of the cooldown swipe animation."] = "反轉冷卻時間滑動動畫的方向。",
 	["Settings"] = "設定",
+	["Open Settings"] = "開啟設定",
+	["Use /minicc, /mcc, or /cc to open the MiniCC config window."] = "使用 /minicc、/mcc 或 /cc 開啟 MiniCC 設定視窗。",
 	["Show a glow around the icons."] = "在圖示周圍顯示發光。",
 	["Test"] = "測試",
 	["Test these settings"] = "測試這些設定",
@@ -106,6 +108,8 @@ L:SetStrings({
 	["TTS Volume"] = "TTS音量",
 	["Voice"] = "語音",
 	["You must choose a voice in your language for this to work."] = "必須選擇與你的語言相符的語音才能使其運作。",
+	["These voices come from your installed system language packs and you can add more through your Windows settings."] = "這些語音來自已安裝的系統語言包，你可以透過 Windows 設定新增更多語音。",
+	["Note that some voices don't perform well, for example Microsoft Hazel is bad and Microsoft Zira is good."] = "請注意，某些語音效果不佳，例如 Microsoft Hazel 較差，而 Microsoft Zira 較好。",
 
 	-- CC tab
 	["CC"] = "控制",
@@ -126,7 +130,7 @@ L:SetStrings({
 	["Shows CC icons on party/raid frames."] = "在隊伍/團隊框架上顯示控制圖示。",
 
 	-- Indicator tab
-	["Indicator"] = "指示器",
+	["Auras"] = "光環",
 	["Change the colour of the glow/border. Defensive spells are green and Important spells are red."] = "更改發光/邊框的顏色。防禦法術為綠色，重要法術為紅色。",
 	["Defensive"] = "防禦",
 	["Don't forget to disable the Blizzard 'center big defensives' option when using this."] = "使用此功能時不要忘記停用暴雪的「置中顯示大型防禦技能」選項。",
@@ -187,7 +191,7 @@ L:SetStrings({
 
 	-- Party Trinkets tab
 	[" - Doesn't work if your team mates trinket in the starting room."] = " - 如果隊友在起始房間使用飾品則無效。",
-	[" - Doesn't work in the open world."] = " - 在開放世界中無效。",
+	[" - Only works inside arena."] = " - 僅在競技場內有效。",
 	["Party Trinkets"] = "隊伍飾品",
 	["Party Trinkets_Short"] = "飾品",
 

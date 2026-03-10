@@ -7,7 +7,7 @@ local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl" --国服限定
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
--- 由 电视卫士 于 2026/02/27 为 HomeBound 1.32 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/03/09 为 HomeBound 1.33 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -183,13 +183,12 @@ end
 
 local function AnchorPreviewToTooltip(previewFrame, tooltip)
 	previewFrame:ClearAllPoints()
-	local tooltipBottomY = tooltip:GetBottom()
-	local previewScaledHeight = previewFrame:GetHeight() * previewFrame:GetEffectiveScale()
-	if tooltipBottomY and (tooltipBottomY - previewScaledHeight - 30 < 0) then 
+	local _, cursorY = GetCursorPosition()
+	
+	if cursorY / UIParent:GetEffectiveScale() < (GetScreenHeight() * 0.35) then
 		previewFrame:SetPoint("BOTTOMLEFT", tooltip, "TOPLEFT", 0, 5)
-	else 
-		previewFrame:SetPoint("TOPLEFT", tooltip, "BOTTOMLEFT", 0, -5) 
-	end
+	else previewFrame:SetPoint("TOPLEFT", tooltip, "BOTTOMLEFT", 0, -5) end
+
 	previewFrame:Show()
 end
 

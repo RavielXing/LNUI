@@ -13,7 +13,7 @@
 ## Notes-frFR: Simples modifications de la carte.
 ## Author: Nevcairiel
 ## SavedVariables: MapsterDB
-## Version: 1.13.0
+## Version: 1.13.1
 ## OptionalDeps: Ace3, LibWindow-1.1
 ## X-License: All rights reserved.
 ## X-Curse-Project-ID: 14376

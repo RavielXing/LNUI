@@ -194,22 +194,25 @@ function LBIntelliMountSummon(utility, delay)
     --如果只收藏了地面坐骑则只会召唤地面的
     if #chosen > 0 and IsFlyableArea() then
         local hasFlyingFav = false
+        local FlyingModeOpen = C_UnitAuras.GetPlayerAuraBySpellID(404464)
         for _, id in next, chosen do
             if not mountsData[id].groundOnly then
                 hasFlyingFav = true
                 break
             end
         end
+       
         --移除groundOnly的
         if hasFlyingFav then
             for i = #chosen, 1, -1 do
-                if mountsData[chosen[i]].groundOnly then
+                if mountsData[chosen[i]].groundOnly or (FlyingModeOpen and mountsData[chosen[i]].normalFlyOnly) then
                     tremove(chosen, i)
                 end
             end
         else
             --逻辑问题: 不会去召唤可以飞行的特殊坐骑
         end
+       
     end
 
     if #chosen==0 then

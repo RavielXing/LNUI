@@ -1,4 +1,5 @@
 ﻿<Ui xmlns="http://www.blizzard.com/wow/ui/">	
+	<Script file="Common\Refreshment.lua"/>
 
 	<Script file="DeathKnight\Presences.lua"/>	
 	<Script file="DeathKnight\Ghoul.lua"/>	

@@ -10,7 +10,7 @@
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Author: .bastas (discord), tirain (discord), hinalover (discord)
-## Version: 1.5.0
+## Version: 1.5.1
 ## Notes: Show Secondary-Stat Diminishing Returns in Tooltips.
 ## Notes-zhCN: 在属性栏显示数值详细递减信息。
 ## SavedVariables: TSV_DB 

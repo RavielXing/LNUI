@@ -5,7 +5,7 @@ local mini = addon.Core.Framework
 local L = addon.L
 ---@class Db
 local dbDefaults = {
-	Version = 32,
+	Version = 33,
 	WhatsNew = {},
 	NotifiedChanges = true,
 	GlowType = "Proc Glow",
@@ -1831,6 +1831,7 @@ function M:UpgradeToVersion30(vars)
 
 	if vars.Modules and vars.Modules.FriendlyIndicatorModule then
 		local fi = vars.Modules.FriendlyIndicatorModule
+
 		local instanceSettings = {
 			ExcludePlayer = fi.ExcludePlayer,
 			ShowDefensives = fi.ShowDefensives,
@@ -1840,11 +1841,30 @@ function M:UpgradeToVersion30(vars)
 			Grow = fi.Grow,
 			Icons = fi.Icons and mini:CopyTable(fi.Icons) or nil,
 		}
-		fi.Default = instanceSettings
-		fi.Raid = mini:CopyTable(instanceSettings)
+
+		-- Write into the existing table shells so upvalue references captured by
+		-- Config UI closures during Build() remain valid after a profile import.
+		local function MergeInPlace(target, src)
+			for key, value in pairs(src) do
+				if type(value) == "table" then
+					target[key] = target[key] or {}
+					for subKey, subValue in pairs(value) do
+						target[key][subKey] = subValue
+					end
+				else
+					target[key] = value
+				end
+			end
+		end
+
+		fi.Default = fi.Default or {}
+		MergeInPlace(fi.Default, instanceSettings)
+
+		fi.Raid = fi.Raid or {}
+		MergeInPlace(fi.Raid, instanceSettings)
 		fi.Raid.ShowCC = true
 
-		-- nil old values that are no longer used
+		-- nil old flat values that are no longer used
 		fi.ExcludePlayer = nil
 		fi.ShowDefensives = nil
 		fi.ShowImportant = nil
@@ -1857,6 +1877,7 @@ function M:UpgradeToVersion30(vars)
 	vars.Version = 30
 	return true
 end
+
 
 function M:UpgradeToVersion31(vars)
 	if vars.Version ~= 30 then
@@ -1888,6 +1909,29 @@ function M:UpgradeToVersion32(vars)
 	end
 
 	vars.Version = 32
+	return true
+end
+
+function M:UpgradeToVersion33(vars)
+	if vars.Version ~= 32 then
+		return false
+	end
+
+	-- If the CC module is enabled in battlegrounds AND the friendly indicator is also
+	-- showing CC icons for groups greater than 5 members, disable the latter to avoid
+	-- both modules displaying CC icons simultaneously in battlegrounds.
+	-- this is to fix a migration where the CC module used to be enabled "always"
+	-- and Show CC is defaulted to true for the indicator module in bgs, which would result in both modules showing CC icons in bgs after the migration
+	local mods = vars.Modules
+	if mods and mods.CCModule and mods.FriendlyIndicatorModule then
+		local ccEnabledBGs = mods.CCModule.Enabled and mods.CCModule.Enabled.BattleGrounds
+		local fiRaidShowCC = mods.FriendlyIndicatorModule.Raid and mods.FriendlyIndicatorModule.Raid.ShowCC
+		if ccEnabledBGs and fiRaidShowCC then
+			mods.FriendlyIndicatorModule.Raid.ShowCC = false
+		end
+	end
+
+	vars.Version = 33
 	return true
 end
 

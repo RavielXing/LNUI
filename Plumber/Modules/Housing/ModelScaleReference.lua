@@ -71,7 +71,7 @@ local function OnModelLoadedCallback(self)
                 local h = string.format("%.2f", Round(height / REF_UNIT));
                 --print(string.format("%s x %s x %s ba", l, w, h))
 
-                self.plumberRefActor.FooterFrame:SetText(string.format("%s x %s x %s", l, w, h));--lnui
+                self.plumberRefActor.FooterFrame:SetText(string.format("%s x %s x %s ba", l, w, h));
             end
         end);
     end

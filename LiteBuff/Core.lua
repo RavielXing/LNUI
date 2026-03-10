@@ -425,7 +425,7 @@ end
 
 local f = CreateFrame'Frame'
 f:SetScript('OnEvent', onEvent)
--- f:RegisterEvent'LEARNED_SPELL_IN_TAB'--lnui
+f:RegisterEvent'LEARNED_SPELL_IN_SKILL_LINE'--lnui
 f:RegisterEvent'PLAYER_SPECIALIZATION_CHANGED'
 
 function addon:__163_OnSpellChanged(callback)

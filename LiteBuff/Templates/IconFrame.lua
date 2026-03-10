@@ -100,9 +100,9 @@ function templates.CreateIconFrame(parent)
     --frame.border:SetAlpha(0.9)
     --frame.border:SetTexCoord(14/64, 49/64, 15/64, 50/64)
 
-	frame.text = frame:CreateFontString(nil, "ARTWORK", "TextStatusBarText")
+	frame.text = frame:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
 	frame.text:ClearAllPoints()
-	frame.text:SetPoint("BOTTOM", frame, "BOTTOMRIGHT", 0, -3)
+	frame.text:SetPoint("BOTTOM", frame, "BOTTOMRIGHT", -12, 5)
 
 	frame.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
 	frame.cooldown:SetAllPoints(frame.icon)

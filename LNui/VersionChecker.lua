@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 453
+    local version = 454
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,22 +140,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月8日更新内容][453版]：|r
-1.老农聊天条(LNuiChat)输入框可根据聊天条位置自动定位，并适配自建窗口
-2.技能冷却计时(MinimalistCooldownEdge)升级到3.2.1
-3.装备比较评分(Pawn)升级到2.13.6
-4.库文件(!!!Libs)升级到20260307
-5.稀有精英探测(RareScanner)升级到12.0.1.11
-6.姓名板助手(Platynator)升级到341
-7.全职业天赋汇总(MurlokExport)升级到20260308.015527
-8.老农插件中心(!!!163UI!!!)升级到20260307
-9.聊天过滤器(WindChatFilter)升级到1.7.12
-10.便捷小工具插件(Plumber)升级到1.8.8-e
-11.装备绿字百分比(MidnightRatings)新增
-12.集合石(MeetingStone)升级到20260305
-13.修复一些已知的Bug
-|cFFFFFF0014.控制技能提示(BigDebuffs)下架，使用MiniCC
-(Interface\AddOns下，请删除BigDebuffs文件夹)|r
+        content:SetText([[|cff19CCF9[2026年3月10日更新内容][454版]：|r
+1.地图增强(Mapster)升级到1.13.1
+2.任务导航线(WaypointUI)升级到1.3.10
+3.大米战利品查询(KeystoneLoot)升级到2.0.2
+4.控制技能提示(MiniCC)升级到2.30.1
+5.拍卖小助手(Auctionator)升级到318
+6.背包增强插件(Baganator)升级到792
+7.家宅装饰清单(HomeBound)升级到1.33CN
+8.装备装等观察(ItemInfoOverlay)升级到2.3.34
+9.全职业天赋汇总(MurlokExport)升级到20260309.015638
+10.名板助手(Platynator)升级到342
+11.捷小工具插件(Plumber)升级到1.8.9-a
+12.性溢出提示(TrueStatValues)升级到1.7
+13.智能快捷按钮(LiteBuff)升级到20260307（感谢 悲情的阿尔萨斯 @ NGA）
+14.技能冷却计时(MinimalistCooldownEdge)升级到3.3.1
+15.稀有精英探测(RareScanner)升级到12.0.1.12
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
