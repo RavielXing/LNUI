@@ -1,0 +1,34 @@
+## Interface: 120001
+## Title:|cff19CCF9[LNui][团队]|r World Bosses (Midnight)
+## Title-zhCN:|cff19CCF9[LNui][团队]|r 世界boss (至暗之夜)
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r 世界boss (至暗之夜)
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category: 团队
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
+## Version: 12.0.30
+## Author: MysticalOS
+## LoadOnDemand: 1
+## RequiredDeps: DBM-Core
+## SavedVariables: DBMMidnight_AllSavedVars
+## SavedVariablesPerCharacter: DBMMidnight_SavedStats
+## X-DBM-Mod: 1
+## X-DBM-Mod-Type: WORLDBOSS
+## X-DBM-Mod-Category: MIDNIGHT
+## X-DBM-StatTypes: normal
+## X-DBM-Mod-Name: World Bosses (Midnight)
+## X-DBM-Mod-Name-koKR: 필드 보스 (한밤)
+## X-DBM-Mod-Name-ruRU: Мировые боссы (Полночь)
+## X-DBM-Mod-World-Boss: 1
+## X-DBM-Mod-Sort: 99
+## X-DBM-Mod-MapID: 2930
+## X-DBM-Mod-LoadCID: 249776,244424,244762,248864
+## X-DBM-Mod-MinCoreRevision: 17286
+## X-DBM-Mod-MinExpansion: 11
+
+Cragpine.lua
+Luashal.lua
+Predaxas.lua
+Thormbelan.lua
+

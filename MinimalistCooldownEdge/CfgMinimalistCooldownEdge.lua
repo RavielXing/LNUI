@@ -9,7 +9,7 @@ U1RegisterAddon("MinimalistCooldownEdge", {
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-			Settings.OpenToCategory(U1GetSettingCategoryIDByName("MinimalistCooldownEdge"))
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("MiniCE"))
         end
     },
 });

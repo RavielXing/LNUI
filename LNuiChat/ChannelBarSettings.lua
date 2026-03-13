@@ -16,13 +16,13 @@ function _G.LNuiChatSettings_Update()
     local cb = _G.ChannelBar or _G.LNuiChat
     if not cb then return end
     
-    -- 更新按钮可见性复选框
+    -- 按钮可见性复选框
     local vis = cb.GetButtonVisibility and cb:GetButtonVisibility() or {}
     for key, box in pairs(panel.boxes) do
         if box and box.SetChecked then
             local v = vis[key]
             if v == nil then
-                -- 默认隐藏"交"(交易)和"寻"(寻求组队)按钮
+                -- 默认隐藏"新"(新手聊天)、"交"(交易)和"寻"(寻求组队)按钮
                 if key == "newbie" or key == "trade" or key == "lfg" then
                     v = false
                 else
@@ -33,7 +33,7 @@ function _G.LNuiChatSettings_Update()
         end
     end
     
-    -- 更新配色方案单选按钮
+    -- 配色方案单选按钮
     local db = _G.LNuiChatDB or {}
     local scheme = db.colorScheme or "DEFAULT"
     if panel.colorDefault then
@@ -48,13 +48,24 @@ function _G.LNuiChatSettings_Update()
         local stickyEnabled = db.whisperStickyEnabled or false
         panel.whisperStickyCheck:SetChecked(stickyEnabled)
     end
+    
+    -- 同步图标模式复选框状态
+    if panel.iconModeCheck then
+        local iconMode = db.iconMode
+        -- 默认为true（图标版）
+        panel.iconModeCheck:SetChecked(iconMode ~= false)
+    end
 end
 
 local function CreatePanel()
+    -- 创建普通面板框架
     local f = CreateFrame("Frame")
     f.name = addonName
     _G.LNuiChatSettingsPanel = f
     f.boxes = {}
+    
+    -- 设置面板大小（调整高度，移除历史消息设置后减小）
+    f:SetSize(600, 400)
     
     local t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     t:SetPoint("TOPLEFT", 16, -16)
@@ -116,17 +127,21 @@ local function CreatePanel()
             end
         end)
         
-        -- 创建按钮可见性复选框
+        -- 创建按钮可见性复选框（3列布局，更紧凑）
+        local colWidth = 130  -- 每列宽度
+        local rowHeight = 26  -- 每行高度
+        
         for _, cfg in ipairs(configs) do
-            local x = col == 0 and 20 or 200
+            local x = 20 + col * colWidth
             
             local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, f, "InterfaceOptionsCheckButtonTemplate")
             box:SetPoint("TOPLEFT", x, y)
-            box:SetSize(24, 24)
+            box:SetSize(22, 22)
             
             local lbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            lbl:SetPoint("LEFT", box, "RIGHT", 5, 0)
+            lbl:SetPoint("LEFT", box, "RIGHT", 3, 0)
             lbl:SetText((NAMES[cfg.key] or cfg.text) .. " (" .. cfg.key .. ")")
+            lbl:SetFontObject("GameFontHighlightSmall")  -- 使用小字体
             
             box.key = cfg.key
             box:SetScript("OnClick", function(self)
@@ -141,11 +156,19 @@ local function CreatePanel()
             f.boxes[cfg.key] = box
             
             col = col + 1
-            if col >= 2 then col = 0 y = y - 30 end
+            if col >= 3 then  -- 3列后换行
+                col = 0 
+                y = y - rowHeight 
+            end
         end
         
-        -- 分组间距
-        y = y - 20
+        -- 如果最后一行未满，也要换行到下一区域
+        if col > 0 then
+            y = y - rowHeight
+        end
+        
+        -- 分组间距（减小）
+        y = y - 15
         
         -- ==================== 配色方案设置 ====================
         local colorTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -214,13 +237,13 @@ local function CreatePanel()
         end)
         
         -- 提示文字
-        y = y - 35
+        y = y - 25
         local hint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         hint:SetPoint("TOPLEFT", 20, y)
         hint:SetText("提示：默认金色方案显示效果最佳，彩色方案各频道按钮显示不同颜色")
         
-        -- ==================== 密语粘性设置 ====================
-        y = y - 40
+        -- ==================== 密语设置 ====================
+        y = y - 30
         
         local whisperTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         whisperTitle:SetPoint("TOPLEFT", 16, y)
@@ -269,17 +292,65 @@ local function CreatePanel()
             ApplyWhisperSticky(enabled)
             
             local status = enabled and "已启用!" or "已取消!"
-            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t |cff19CCF9[老农聊天条]:|r 密语粘性" .. status)
+            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 密语粘性" .. status)
         end)
         
         -- 提示文字
-        y = y - 25
+        y = y - 20
         local whisperHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         whisperHint:SetPoint("TOPLEFT", 20, y)
         whisperHint:SetText("提示：取消粘性后，每次发送密语后输入框会自动切换回普通频道")
         
-        -- 重置位置按钮
+        -- ==================== 图标模式设置 ====================
         y = y - 30
+        
+        local iconModeTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        iconModeTitle:SetPoint("TOPLEFT", 16, y)
+        iconModeTitle:SetText("|cffffd700显示模式设置|r")
+        y = y - 25
+        
+        -- 获取当前图标模式设置（默认为true）
+        local iconModeEnabled = true
+        if _G.LNuiChatDB and _G.LNuiChatDB.iconMode ~= nil then
+            iconModeEnabled = _G.LNuiChatDB.iconMode
+        end
+        
+        -- 图标模式复选框
+        local iconModeCheck = CreateFrame("CheckButton", "LNIconMode", f, "InterfaceOptionsCheckButtonTemplate")
+        iconModeCheck:SetPoint("TOPLEFT", 20, y)
+        iconModeCheck:SetSize(24, 24)
+        f.iconModeCheck = iconModeCheck
+        
+        local iconModeLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        iconModeLbl:SetPoint("LEFT", iconModeCheck, "RIGHT", 5, 0)
+        iconModeLbl:SetText("使用图标模式（推荐）")
+        
+        -- 设置初始状态（默认为true）
+        iconModeCheck:SetChecked(iconModeEnabled)
+        
+        -- 点击事件
+        iconModeCheck:SetScript("OnClick", function(self)
+            local enabled = self:GetChecked()
+            _G.LNuiChatDB.iconMode = enabled
+            
+            -- 通知ChannelBar重建按钮
+            local bar = _G.ChannelBar or _G.LNuiChat
+            if bar and bar.SetIconMode then
+                bar:SetIconMode(enabled)
+            end
+            
+            local status = enabled and "图标版!" or "纯文字版!"
+            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 已切换为" .. status)
+        end)
+        
+        -- 提示文字
+        y = y - 20
+        local iconModeHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        iconModeHint:SetPoint("TOPLEFT", 20, y)
+        iconModeHint:SetText("提示：关闭后，聊天条将显示纯文字按钮（骰、世、重等将显示为文字）")
+        
+        -- 重置位置按钮
+        y = y - 25
         local resetBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
         resetBtn:SetSize(120, 22)
         resetBtn:SetPoint("TOPLEFT", 20, y)
@@ -317,14 +388,19 @@ local function Init()
         _G.LNuiChatDB.whisperStickyEnabled = false
     end
     
+    -- 图标模式默认为true（图标版）
+    if _G.LNuiChatDB.iconMode == nil then
+        _G.LNuiChatDB.iconMode = true
+    end
+    
     -- 创建设置面板
     local panel = CreatePanel()
     local categoryID = addonName  -- 使用 "LNuiChat" 作为ID
     
     -- 注册到暴雪原生设置系统
     if Settings and Settings.RegisterCanvasLayoutCategory then
+        -- 直接使用面板（无滚动框架）
         local cat = Settings.RegisterCanvasLayoutCategory(panel, addonName)
-        -- cat.ID = categoryID
         Settings.RegisterAddOnCategory(cat)
         
         -- 保存到全局变量，供U1查询

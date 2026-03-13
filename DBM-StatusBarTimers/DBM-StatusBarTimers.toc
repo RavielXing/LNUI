@@ -1,0 +1,26 @@
+## Interface: 120000, 120001
+## Title:|cff19CCF9[LNui][团队]|r DBM-StatusBarTimers
+## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-状态条计时器
+## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-狀態條計時器
+## X-Vendor: LNui
+## IconTexture: Interface\AddOns\DBM-Core\textures\dbm_airhorn
+## Category: 团队
+## Category-zhCN: 团队
+## Category-zhTW: 團隊
+## Group: DBM-Core
+## Notes: DBM - status bar timer library
+## Notes-esES: DBM - librería de temporizadores de estado
+## Notes-esMX: DBM - librería de temporizadores de estado
+## Notes-itIT: DBM - libreria barre di stato temporizzatori
+## Notes-koKR: DBM - 상태 바 타이머 라이브러리
+## Notes-zhTW: DBM 狀態條計時器函式庫
+## Notes-zhCN: DBM 状态条计时器函数库
+## Notes-ruRU: DBM - библиотека таймеров
+## SavedVariables: DBT_AllPersistentOptions
+## LoadOnDemand: 0
+## DefaultState: enabled
+## Author: MysticalOS, QartemisT
+## Version: 12.0.30
+## X-Website: https://deadlybossmods.com
+
+DBT.lua

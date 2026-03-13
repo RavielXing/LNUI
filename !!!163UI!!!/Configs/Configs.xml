@@ -11,9 +11,7 @@
     <Include file="..\..\AutoTurnIn\CfgAutoTurnIn.lua"/>
     <Include file="..\..\MiniCC\CfgMiniCC.lua"/>>
     <Include file="..\..\BlizzMove\CfgBlizzMove.lua"/>
-    <!-- <Include file="..\..\DBM-Core\CfgDBM-Core.lua"/> -->
-    <!-- <Include file="..\..\DBM_Mods_Legion\CfgDBM_Mods_Legion.lua"/> -->
-    <!-- <Include file="..\..\DBM_Mods_BfA\CfgDBM_Mods_BfA.lua"/> -->
+    <Include file="..\..\DBM-Core\CfgDBM-Core.lua"/>
     <!-- <Include file="..\..\Decursive\CfgDecursive.lua"/> -->
     <Include file="..\..\Dominos\CfgDominos.lua"/>
     <Include file="..\..\LNuiChat\CfgLNuiChat.lua"/>
@@ -77,6 +75,7 @@
     <Include file="..\..\RoyMapGuide\CfgRoyMapGuide.lua"/>
     <Include file="..\..\ShadowedUnitFrames\CfgShadowedUnitFrames.lua"/>
     <Include file="..\..\BattleGroundEnemiesFixed\CfgBattleGroundEnemiesFixed.lua"/>
+    <Include file="..\..\Cell\CfgCell.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

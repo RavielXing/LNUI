@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 454
+    local version = 456.1
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,22 +140,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月10日更新内容][454版]：|r
-1.地图增强(Mapster)升级到1.13.1
-2.任务导航线(WaypointUI)升级到1.3.10
-3.大米战利品查询(KeystoneLoot)升级到2.0.2
-4.控制技能提示(MiniCC)升级到2.30.1
-5.拍卖小助手(Auctionator)升级到318
-6.背包增强插件(Baganator)升级到792
-7.家宅装饰清单(HomeBound)升级到1.33CN
-8.装备装等观察(ItemInfoOverlay)升级到2.3.34
-9.全职业天赋汇总(MurlokExport)升级到20260309.015638
-10.名板助手(Platynator)升级到342
-11.捷小工具插件(Plumber)升级到1.8.9-a
-12.性溢出提示(TrueStatValues)升级到1.7
-13.智能快捷按钮(LiteBuff)升级到20260307（感谢 悲情的阿尔萨斯 @ NGA）
-14.技能冷却计时(MinimalistCooldownEdge)升级到3.3.1
-15.稀有精英探测(RareScanner)升级到12.0.1.12
+        content:SetText([[|cff19CCF9[2026年3月12日更新内容][456-1版]：|r
+1.老农聊天条(LNuiChat)：①输入框自适应聊天框长度；
+②图标/纯文字模式切换(设置界面默认为图标)；③优化
+2.便捷小工具插件(Plumber)升级到1.8.9-c
+3.全职业天赋汇总(MurlokExport)升级到20260311.014906
+4.地图标记(HandyNotes)各模块升级到140
+5.控制技能提示(MiniCC)升级到2.33.0
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.3.5
+7.稀有精英探测(RareScanner)升级到12.0.1.14
+8.装备装等观察(ItemInfoOverlay)升级到2.3.35
+9.地图标记(HandyNotes)各模块升级到141
+10.团队报警(DBM)回归（DBM-Core-12.0.30、DBM-Dungeons-r237）
+11.Cell团队框架(Cell)升级到回归
+12.游戏界面移动(BlizzMove)升级到3.7.30
+13.装备装等观察(ItemInfoOverlay)升级到2.3.36
+14.老农插件中心(!!!163UI!!!)升级到20260311
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

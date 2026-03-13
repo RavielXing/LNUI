@@ -1,26 +1,13 @@
 
 {
-	[4248] = {
-		255284,"https://us.api.blizzard.com/profile/wow/character/tichondrius/heckindoggo/equipment?namespace=profile-us&locale=en_US"
-	},
-	[5437] = {
-		265739,"https://us.api.blizzard.com/profile/wow/character/sargeras/sallaya/equipment?namespace=profile-us&locale=en_US"
-	},
-	[7052] = {
-		256994,"https://us.api.blizzard.com/profile/wow/character/illidan/bigdookers/equipment?namespace=profile-us&locale=en_US"
-	},
-	[7426] = "Enchanted: Illusory Adornment: Crystal",
-	[7534] = {
-		255893,"https://kr.api.blizzard.com/profile/wow/character/azshara/%ED%8F%AC%EB%8F%84%EC%A0%9C%ED%8B%B0/equipment?namespace=profile-kr&locale=en_US"
+	[4217] = {
+		259951,"https://us.api.blizzard.com/profile/wow/character/illidan/sanira/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7601] = {
 		251198,"https://kr.api.blizzard.com/profile/wow/character/azshara/kaljengdh/equipment?namespace=profile-kr&locale=en_US"
 	},
-	[7938] = {
-		257005,"https://eu.api.blizzard.com/profile/wow/character/gordunni/%D0%B3%D0%BE%D0%BB%D0%BE%D1%89%D0%B5%D0%BF/equipment?namespace=profile-eu&locale=en_US"
-	},
 	[7939] = {
-		251198,"https://eu.api.blizzard.com/profile/wow/character/ravencrest/veonski/equipment?namespace=profile-eu&locale=en_US"
+		255886,"https://eu.api.blizzard.com/profile/wow/character/howling-fjord/%D1%82%D0%BE%D1%88%D0%B0%D0%BD%D1%8F%D0%BD%D1%8F%D1%88%D0%B0/equipment?namespace=profile-eu&locale=en_US"
 	},
 	[7956] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7957] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -51,6 +38,7 @@
 	[7987] = "Enchanted: Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7988] = "Enchanted: Enchant Helm - Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7989] = "Enchanted: Enchant Helm - Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
+	[7990] = "Enchanted: Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7991] = "Enchanted: Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7992] = "Enchanted: Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7993] = "Enchanted: Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -80,7 +68,9 @@
 	[8025] = "Enchanted: Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8026] = "Enchanted: Enchant Ring - Silvermoon's Tenacity |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8027] = "Enchanted: Enchant Ring - Silvermoon's Tenacity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[8028] = "Enchanted: Enchant Shoulders - Thalassian Recovery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
+	[8028] = {
+		259946,"https://us.api.blizzard.com/profile/wow/character/wildhammer/nightov/equipment?namespace=profile-us&locale=en_US"
+	},
 	[8029] = "Enchanted: Enchant Shoulders - Thalassian Recovery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8030] = "Enchanted: Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8031] = {
@@ -92,19 +82,10 @@
 	[8039] = "Enchanted: Enchant Weapon - Acuity of the Ren'dorei |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8040] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8041] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[8158] = {
-		251170,"https://eu.api.blizzard.com/profile/wow/character/booty-bay/%D0%B7%D0%B0%D0%BB%D0%B0%D1%80%D0%B8%D1%8F/equipment?namespace=profile-eu&locale=en_US"
-	},
-	[8159] = {
-		251104,"https://eu.api.blizzard.com/profile/wow/character/ravencrest/r%C3%BFn%C3%ABx/equipment?namespace=profile-eu&locale=en_US"
-	},
 	[8160] = {
 		259929,"https://us.api.blizzard.com/profile/wow/character/moon-guard/fastblast/equipment?namespace=profile-us&locale=en_US"
 	},
 	[8161] = {
-		257002,"https://eu.api.blizzard.com/profile/wow/character/ravencrest/sillken/equipment?namespace=profile-eu&locale=en_US"
-	},
-	[8613] = {
-		264645,"https://eu.api.blizzard.com/profile/wow/character/booty-bay/%D0%B7%D0%B0%D0%BB%D0%B0%D1%80%D0%B8%D1%8F/equipment?namespace=profile-eu&locale=en_US"
+		255910,"https://us.api.blizzard.com/profile/wow/character/kelthuzad/chadsmanship/equipment?namespace=profile-us&locale=en_US"
 	}
 }

@@ -13,6 +13,7 @@ L["Unit Frames"] = true
 L["CooldownManager"] = true
 L["MiniCC"] = true
 L["Others"] = true
+L["Profiles"] = true
 
 -- Group Headers
 L["General"] = true
@@ -35,7 +36,12 @@ L["Size"] = true
 L["Outline"] = true
 L["Color"] = true
 L["Hide Numbers"] = true
+L["Compact Party / Raid Aura Text"] = true
+L["Enable Party Aura Text"] = true
+L["Enable Raid Aura Text"] = true
 L["Hide the text entirely (useful if you only want the swipe edge or stacks)."] = true
+L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."] = true
+L["Shows styled countdown text on Blizzard CompactRaidFrame buff and debuff icons. Disabling this hides aura countdown text on raid frames."] = true
 L["Anchor Point"] = true
 L["Offset X"] = true
 L["Offset Y"] = true
@@ -72,6 +78,26 @@ L["Center"] = true
 -- General Tab
 L["Factory Reset (All)"] = true
 L["Resets the entire profile to default values and reloads the UI."] = true
+L["Import / Export"] = true
+L["PROFILE_IMPORT_EXPORT_DESC"] = "Export the active AceDB profile to a shareable string, or import a string to replace the current profile settings."
+L["Export current profile"] = true
+L["Generate export"] = true
+L["Export code"] = true
+L["Generate an export string, then click inside this box and copy it with Ctrl+C."] = true
+L["Import profile"] = true
+L["Import code"] = true
+L["Paste an exported string here, then click Import."] = true
+L["Import"] = true
+L["Importing will overwrite the current profile settings. Continue?"] = true
+L["Export string generated. Copy it with Ctrl+C."] = true
+L["Profile import completed."] = true
+L["No active profile available."] = true
+L["Failed to encode export string."] = true
+L["Paste an import string first."] = true
+L["Invalid import string format."] = true
+L["Failed to decode import string."] = true
+L["Failed to decompress import string."] = true
+L["Failed to deserialize import string."] = true
 
 -- Banner
 L["BANNER_DESC"] = "Minimalist configuration for your cooldowns. Select a category on the left to begin."
@@ -87,6 +113,7 @@ L["OFF"] = "OFF"
 -- General Dashboard
 L["Enable categories styling"] = true
 L["LIVE_CONTROLS_DESC"] = "Changes apply instantly. Keep only the categories you actively use enabled for a cleaner setup."
+L["COMPACT_PARTY_AURA_TEXT_DESC"] = "Shows styled countdown text on Blizzard CompactPartyFrame and CompactRaidFrame buff and debuff icons. Party and raid can be toggled separately. This is independent from Others."
 
 -- Links
 L["Copy this link to open the CurseForge project page in your browser."] = true
@@ -125,6 +152,7 @@ L["Dynamic Text Colors"] = true
 L["Color by Remaining Time"] = true
 L["Dynamically colors the countdown text based on how much time is left."] = true
 L["DYNAMIC_COLORS_DESC"] = "Changes the text color based on the remaining cooldown duration. Overrides the static color above when enabled."
+L["DYNAMIC_COLORS_GENERAL_DESC"] = "Applies the same remaining-time thresholds to every enabled MiniCE category, including Compact Party / Raid aura text. Midnight-safe duration handling is used when Blizzard exposes secret values."
 L["Expiring Soon"] = true
 L["Short Duration"] = true
 L["Long Duration"] = true
@@ -132,3 +160,9 @@ L["Beyond Thresholds"] = true
 L["Threshold (seconds)"] = true
 L["Default Color"] = true
 L["Color used when the remaining time exceeds all thresholds."] = true
+
+-- Abbreviation
+L["Abbreviate Above"] = true
+L["Abbreviate Above (seconds)"] = true
+L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."] = true
+L["ABBREV_THRESHOLD_DESC"] = "Controls when cooldown numbers switch to abbreviated format. Timers above this threshold display shortened values like 5m or 1h."

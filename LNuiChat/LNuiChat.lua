@@ -3,8 +3,8 @@
 -- ========================================================================================================================
 
 -- 局部化常用全局函数/变量
-local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub =
-      string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub
+local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub, time, difftime =
+      string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub, time, difftime
 local GetChannelName = GetChannelName
 local UnitAffectingCombat = UnitAffectingCombat
 local IsInInstance = IsInInstance
@@ -23,11 +23,10 @@ local C_Scenario = C_Scenario
 local C_PartyInfo = C_PartyInfo
 local C_ChatInfo = C_ChatInfo
 local GetTime = GetTime
--- 12.0 兼容性变量
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 
 -- ========================================================================================================================
--- 第一部分：聊天复制模块 (ChatCopy) - 支持跨角色历史
+-- 第一部分：聊天复制模块 (ChatCopy) - 支持跨角色历史，带时间戳
 -- 12.0 限制：副本/大秘境/场景战役中禁用聊天读取功能
 -- ========================================================================================================================
 
@@ -59,6 +58,7 @@ local function L(key, ...)
         ["MSG_COPY_EMPTY"] = "没有可复制的聊天内容！",
         ["MSG_COPY_DISABLED"] = "当前无法使用复制功能！",
         ["MSG_COPY_RESTRICTED"] = "副本/大秘境中无法使用复制功能！",
+        ["MSG_HISTORY_RESTORED"] = "已恢复 %d 条近期聊天记录！",
     }
     return string.format(localeTable[key] or key, ...)
 end
@@ -273,8 +273,36 @@ function ChatCopy:ShowCopyText(text)
     frame:Raise()
 end
 
--- ==================== 跨角色聊天历史存储 ====================
+-- ==================== 跨角色聊天历史存储（带时间戳） ====================
 local historyMessages = nil
+
+-- 检查消息是否在10分钟内
+local function IsMessageRecent(msgData)
+    if not msgData or not msgData.timestamp then return false end
+    local now = time()
+    return difftime(now, msgData.timestamp) <= HISTORY_TIME_LIMIT
+end
+
+-- 格式化消息用于显示（增强容错性）
+local function FormatMessageForDisplay(msgData)
+    if not msgData then return nil end
+
+    -- 防御性编程：确保是表且包含必要字段
+    if type(msgData) ~= "table" then
+        return nil
+    end
+    
+    if not msgData.timestamp or not msgData.text then
+        return nil
+    end
+    
+    if type(msgData.timestamp) ~= "number" or type(msgData.text) ~= "string" then
+        return nil
+    end
+
+    local timeStr = date("%H:%M:%S", msgData.timestamp)
+    return string.format("[%s] %s", timeStr, msgData.text)
+end
 
 function ChatCopy:RegisterChatEvents()
     if self.eventFrame then return end
@@ -288,7 +316,6 @@ function ChatCopy:RegisterChatEvents()
         "CHAT_MSG_TEXT_EMOTE",
     }
     
-    -- 怪物聊天事件在副本中可能受限，移至白名单检查
     for _, event in ipairs(events) do
         eventFrame:RegisterEvent(event)
     end
@@ -333,7 +360,7 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
     if not historyMessages then return end
 
     local success, result = pcall(function()
-        local timestamp = date("%H:%M:%S")
+        local timestamp = time()
         local handler = eventHandlers[event]
         local prefix, body
 
@@ -348,10 +375,15 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
             return nil
         end
 
-        local line = string.format("[%s] %s %s", timestamp, prefix, body)
+        local line = string.format("%s %s", prefix, body)
         line = StripChatMarkup(line)
         
-        return line
+        -- 返回带时间戳的数据结构
+        return {
+            timestamp = timestamp,
+            text = line,
+            rawText = text,  -- 保存原始文本用于可能的恢复显示
+        }
     end)
     
     if not success or not result then
@@ -360,6 +392,7 @@ function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channe
     
     table_insert(historyMessages, result)
     
+    -- 限制历史大小
     if #historyMessages > MAX_HISTORY_MESSAGES then
         table.remove(historyMessages, 1)
     end
@@ -404,11 +437,19 @@ function ChatCopy:BuildCopyText()
     if not historyMessages or #historyMessages == 0 then
         return nil
     end
-    return table_concat(historyMessages, "\n")
+    
+    local lines = {}
+    for _, msgData in ipairs(historyMessages) do
+        local formatted = FormatMessageForDisplay(msgData)
+        if formatted then
+            table_insert(lines, formatted)
+        end
+    end
+    
+    return table_concat(lines, "\n")
 end
 
 function ChatCopy:CopyFromFrame(chatFrame, copyAll)
-
     if self:IsRestricted() then
         PrintMessage("MSG_COPY_RESTRICTED")
         return
@@ -435,12 +476,28 @@ function ChatCopy:Init()
     if _G.LNuiChatDB.hasMoved == nil then
         _G.LNuiChatDB.hasMoved = false
     end
+    
     historyMessages = _G.LNuiChatDB.history
+
+    if historyMessages then
+        for i = #historyMessages, 1, -1 do
+            local msg = historyMessages[i]
+            -- 如果不是表，或者缺少必要字段，或者字段类型不对，则删除
+            if type(msg) ~= "table" 
+               or not msg.timestamp 
+               or not msg.text 
+               or type(msg.timestamp) ~= "number"
+               or type(msg.text) ~= "string" then
+                table.remove(historyMessages, i)
+            end
+        end
+    end
+    -- ===== 清洗结束 =====
 
     self:RegisterChatEvents()
     self.initialized = true
+    -- 注意：移除了 RestoreRecentHistory 的调用
 end
-
 _G.ChatCopy = ChatCopy
 
 -- ========================================================================================================================
@@ -448,34 +505,36 @@ _G.ChatCopy = ChatCopy
 -- ========================================================================================================================
 
 -- 全局函数：更新聊天输入框位置
--- 根据ChannelBar是否被拖动决定偏移量：
--- - 初始状态（未拖动）：ChannelBar在ChatFrame1下方-5，chatInput在-55
--- - 拖动后：ChannelBar在任意位置，chatInput在0
 function _G.LNuiChat_UpdateInputPosition()
     local chatInput = DEFAULT_CHAT_FRAME.editBox
     if not chatInput then return end
     
-    -- 检查 ChannelBar 是否被拖动过
     local hasMoved = false
     if _G.LNuiChatDB and _G.LNuiChatDB.hasMoved then
         hasMoved = true
     end
     
-    local originalWidth = chatInput:GetWidth()
-    local originalHeight = chatInput:GetHeight()
+    -- 获取聊天框的宽度，用于自适应调整
+    local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
+    
     chatInput:ClearAllPoints()
     
-    -- 根据 ChannelBar 是否被拖动决定偏移量
-    -- 未拖动（初始状态）：偏移-55（给ChannelBar留出空间）
-    -- 已拖动：偏移0（紧贴ChatFrame1底部）
     local offsetY = hasMoved and -35 or -55
-    chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", 0, offsetY)
+    chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
     
-    chatInput:SetWidth(originalWidth)
+    -- 根据聊天框宽度调整输入框宽度（留一些边距）
+    if chatFrameWidth > 100 then
+        -- 设置宽度为聊天框宽度减去边距，确保美观
+        local targetWidth = chatFrameWidth - 0
+        chatInput:SetWidth(targetWidth)
+    end
+    
+    -- 保持原始高度
+    local originalHeight = chatInput:GetHeight()
     chatInput:SetHeight(originalHeight)
 end
 
--- 保持旧函数名兼容，实际调用新函数
+-- 保持旧函数名兼容
 local function AdjustChatInputPosition()
     _G.LNuiChat_UpdateInputPosition()
 end

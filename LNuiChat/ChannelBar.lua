@@ -162,7 +162,7 @@ end
 local function GetDB()
     if not DB then
         if not _G.LNuiChatDB then
-            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false}
+            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false, iconMode = true}
         end
         if not _G.LNuiChatDB.visible then
             _G.LNuiChatDB.visible = {}
@@ -172,6 +172,10 @@ local function GetDB()
         end
         if _G.LNuiChatDB.hasMoved == nil then
             _G.LNuiChatDB.hasMoved = false
+        end
+        -- 图标模式默认为true（图标版）
+        if _G.LNuiChatDB.iconMode == nil then
+            _G.LNuiChatDB.iconMode = true
         end
         DB = _G.LNuiChatDB
     end
@@ -250,6 +254,20 @@ function ChannelBar:UpdateColors()
     Print("已切换到" .. schemeName .. "方案！")
 end
 
+-- 切换图标模式
+function ChannelBar:SetIconMode(enabled)
+    local db = GetDB()
+    db.iconMode = enabled
+    self:Rebuild()
+    local modeName = enabled and "图标版" or "纯文字版"
+end
+
+-- 获取当前图标模式状态
+function ChannelBar:GetIconMode()
+    local db = GetDB()
+    return db.iconMode ~= false  -- 默认为true
+end
+
 -- 倒计时处理（支持取消）
 function HandleCountdown(seconds, trigger)
     if not C_PartyInfo or not C_PartyInfo.DoCountdown then
@@ -297,8 +315,11 @@ local function CreateButton(cfg, prevBtn)
     
     -- 检查是否有图标
     local iconData = ICONS[cfg.text]
+    local db = GetDB()
+    local useIconMode = db.iconMode ~= false  -- 默认为true
     
-    if iconData then
+    if iconData and useIconMode then
+        -- 图标模式：显示图标
         btn:SetText("")
         local icon = btn:CreateTexture(nil, "OVERLAY")
         icon:SetTexture(iconData.path)
@@ -306,7 +327,9 @@ local function CreateButton(cfg, prevBtn)
         icon:SetSize(size, size)
         icon:SetPoint("CENTER", btn, "CENTER", 0, 0)
         btn.iconTexture = icon
+        btn.isIconMode = true
     else
+        -- 文字模式：显示文字（包括没有图标的按钮或关闭图标模式时）
         btn:SetText(cfg.text)
         btn:SetNormalFontObject("GameFontNormalSmall")
         btn:SetHighlightFontObject("GameFontNormalSmall")
@@ -316,6 +339,7 @@ local function CreateButton(cfg, prevBtn)
         if fs then
             fs:SetTextColor(unpack(color))
         end
+        btn.isIconMode = false
     end
     
     -- 定位
@@ -352,10 +376,10 @@ local function CreateButton(cfg, prevBtn)
             if now - btn.lastClickTime <= 0.3 then
                 btn.lastClickTime = 0
                 ReloadUI()
-                return
             else
                 btn.lastClickTime = now
             end
+            return
         end
         
         if cfg.isWorld then
