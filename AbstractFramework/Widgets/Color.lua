@@ -131,6 +131,9 @@ local COLORS = {
     ["FRIENDLY"] = {["hex"] = "ff4ab04d", ["t"] = {0.29, 0.69, 0.3}},
     ["NEUTRAL"] = {["hex"] = "ffd9c45c", ["t"] = {0.85, 0.77, 0.36}},
     ["HOSTILE"] = {["hex"] = "ffc74040", ["t"] = {0.78, 0.25, 0.25}},
+    ["OFFLINE"] = {["hex"] = "ff666666", ["t"] = {0.4, 0.4, 0.4}},
+    ["CHARMED"] = {["hex"] = "ff8000ff", ["t"] = {0.5, 0, 1}},
+    ["TAP_DENIED"] = {["hex"] = "ff7f7f7f", ["t"] = {0.5, 0.5, 0.5}},
 
     -- aura
     ["aura_curse"] = {["hex"] = "ff9900ff", ["t"] = {0.6, 0, 1}},
@@ -138,7 +141,8 @@ local COLORS = {
     ["aura_magic"] = {["hex"] = "ff3399ff", ["t"] = {0.2, 0.6, 1}},
     ["aura_poison"] = {["hex"] = "ff009900", ["t"] = {0, 0.6, 0}},
     ["aura_bleed"] = {["hex"] = "ffff3399", ["t"] = {1, 0.2, 0.6}},
-    ["aura_none"] = {["hex"] = "ffcc0000", ["t"] = {0.8, 0, 0}},
+    ["aura_debuff"] = {["hex"] = "ffcc0000", ["t"] = {0.8, 0, 0}},
+    ["aura_none"] = {["hex"] = "ff000000", ["t"] = {0, 0, 0}},
     ["aura_castbyme"] = {["hex"] = "ff00cc00", ["t"] = {0, 0.8, 0}},
     ["aura_dispellable"] = {["hex"] = "ffffff00", ["t"] = {1, 1, 0}},
 
@@ -632,7 +636,7 @@ function AF.GetPowerColor(power, unit, alpha, factor)
     if unit then
         local r, g, b = select(3, UnitPowerType(unit))
         if r then
-            return r, g, b, alpha
+            return r * factor, g * factor, b * factor, alpha
         end
     end
 

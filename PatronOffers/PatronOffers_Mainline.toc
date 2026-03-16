@@ -1,0 +1,29 @@
+## Interface: 120001,120005
+## Title:|cff19CCF9[LNui][物品]|r Patron Offers
+## Title-zhCN:|cff19CCF9[LNui][物品]|r 直观客人订单列表
+## Title-zhTW:|cff19CCF9[LNui][物品]|r 直觀客人訂單列表
+## X-Vendor: LNui
+## IconTexture: 5747318
+## Dependencies: !!!Libs, Blizzard_Professions
+## DefaultState: Disabled
+## Category: 物品
+## Category-zhCN: 物品
+## Category-zhTW: 物品
+## Author: foxlit
+## Version: 8.3.2
+## Notes: Improved listing of Patron (NPC) crafting orders.
+## Notes-deDE: Verbesserte Auflistung der Handwerksaufträge von Auftraggebern (NPCs).
+## Notes-frFR: Amélioration de l’affichage des commandes d’artisanat (PNJ).
+## Notes-ruRU: Улучшенный список заказов на создание предметов у NPC.
+## Notes-zhCN: 直观的客人（NPC）制造订单列表
+## Notes-zhTW: 改進委託人（NPC）訂單列表。
+## X-Website: https://www.townlong-yak.com/addons/poff
+## License: All rights reserved. Do not redistribute, in whole or in part, without explicit prior permission from the author.
+## LoadOnDemand: 1
+## LoadWith: Blizzard_Professions
+Libs/Evie.lua
+Libs/NotGameTooltip.lua
+Libs/exui/exui.lua
+Libs/exui/ScrollBar.lua
+Locale.lua
+PatronOffers.lua

@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
@@ -51,7 +51,7 @@ Modules\Lockpicking.lua
 Modules\TalkingHead.lua
 Modules\AzerothianArchives.lua
 Modules\MerchantPrice.lua
-Modules\BossBanner.lua
+#Modules\BossBanner.lua
 Modules\SoftTargetName.lua
 
 

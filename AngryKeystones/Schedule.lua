@@ -329,12 +329,18 @@ function Mod:CheckAffixes()
 	currentWeek = nil
 	local currentAffixes = C_MythicPlus.GetCurrentAffixes()
 
-	if currentAffixes then
+	if currentAffixes and #currentAffixes >= 4 then
 		for index, affixes in ipairs(affixSchedule) do
-			if affixes[1] == currentAffixes[1].id and affixes[2] == currentAffixes[2].id and affixes[3] == currentAffixes[3].id and affixes[4] == currentAffixes[4].id then
-				currentWeek = index
-				affixScheduleUnknown = false
-				break
+			-- 安全检查：确保所有需要的索引都存在且有 id 字段
+			if currentAffixes[1] and currentAffixes[2] and currentAffixes[3] and currentAffixes[4] then
+				if affixes[1] == currentAffixes[1].id and 
+				   affixes[2] == currentAffixes[2].id and 
+				   affixes[3] == currentAffixes[3].id and 
+				   affixes[4] == currentAffixes[4].id then
+					currentWeek = index
+					affixScheduleUnknown = false
+					break
+				end
 			end
 		end
 	end

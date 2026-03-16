@@ -8,7 +8,6 @@ local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 
 -- === UPVALUE LOCALS (Performance) ===
 local pcall = pcall
-local InCombatLockdown = InCombatLockdown
 local select = select
 local tostring = tostring
 local tconcat = table.concat
@@ -82,6 +81,7 @@ local function CategoryDefaults(enabled, fontSize)
         hideCountdownNumbers = false,
         edgeEnabled = true, edgeScale = 1.4,
         stackEnabled = true,
+        hideStackText = false,
         stackFont = "GAMEDEFAULT", stackSize = 16, stackStyle = "OUTLINE",
         stackColor = { r = 1, g = 1, b = 1, a = 1 },
         stackAnchor = "BOTTOMRIGHT", stackOffsetX = -3, stackOffsetY = 3,
@@ -91,6 +91,7 @@ end
 local function DurationTextColorDefaults()
     return {
         enabled = true,
+        offset = 0,
         thresholds = {
             { threshold = 5,    color = { r = 1.0, g = 0.0,  b = 0.0,  a = 1.0 } },
             { threshold = 60,   color = { r = 1.0, g = 0.8,  b = 0.0,  a = 1.0 } },
@@ -101,6 +102,8 @@ local function DurationTextColorDefaults()
 end
 
 local actionbarDefaults = CategoryDefaults(true, 18)
+actionbarDefaults.hideChargeTimers = true
+actionbarDefaults.swipeAlpha = 80
 
 local defaultDurationTextColors = DurationTextColorDefaults()
 
@@ -111,6 +114,10 @@ local function EnsureDurationTextColorConfig(config)
 
     if config.enabled == nil then
         config.enabled = defaultDurationTextColors.enabled
+    end
+
+    if type(config.offset) ~= "number" then
+        config.offset = defaultDurationTextColors.offset
     end
 
     if type(config.thresholds) ~= "table" then
@@ -255,10 +262,11 @@ function MCE:OnDisable()
 end
 
 function MCE:SlashCommand(input)
-    if InCombatLockdown() then
-        self:Print(L["Cannot open options in combat."])
+    if AceConfigDialog.OpenFrames and AceConfigDialog.OpenFrames[addonName] then
+        AceConfigDialog:Close(addonName)
         return
     end
+
     AceConfigDialog:Open(addonName)
 end
 

@@ -75,6 +75,9 @@ db.L_QUEST_RACE_TAUREN = "This quest is only available to the Tauren race."
 db.L_QUEST_RACE_NELF = "This quest is only available to the Night Elf race."
 db.L_QUEST_HEALER = "This quest is only available while in a healing specialization."
 db.L_ZILLOW = "Connect your Battle.net account at Zillow.com/Warcraft by september 30."
+db.L_ZILLOW2 = "Get a free sample by finding a secret advertisement at Zillow.com/Warcraft."
+db.COST = "Cost: "
+db.HIDE_COSTS = " Hide Vendor Item Costs"
 
 if GetLocale() == "frFR" then --French
   db.L_LOADING_ITEM = "Chargement..."
@@ -152,6 +155,9 @@ if GetLocale() == "frFR" then --French
   db.L_QUEST_RACE_NELF = "Cette quête est réservée à la race Elfe de la nuit."
   db.L_QUEST_HEALER = "Cette quête est disponible uniquement avec une spécialisation de soins."
   db.L_ZILLOW = "Liez votre compte Battle.net sur Zillow.com/Warcraft avant le 30 septembre."
+  db.L_ZILLOW2 = "Obtenez un échantillon gratuit en trouvant une publicité secrète sur Zillow.com/Warcraft."
+  db.COST = "Coût : "
+  db.HIDE_COSTS = " Masquer le coût des objets du vendeur"
 elseif GetLocale() == "deDE" then --German
   db.L_LOADING_ITEM = "Lade Gegenstand..."
   db.L_LOADING_VENDOR = "Lade Händler..."
@@ -228,6 +234,9 @@ elseif GetLocale() == "deDE" then --German
   db.L_QUEST_RACE_NELF = "Diese Quest ist nur für das Volk der Nachtelfen verfügbar."
   db.L_QUEST_HEALER = "Diese Quest ist nur in einer Heilspezialisierung verfügbar."
   db.L_ZILLOW = "Verbinde deinen Battle.net-Account bis zum 30. September auf Zillow.com/Warcraft."
+  db.L_ZILLOW2 = "Erhalte eine kostenlose Probe, indem du eine geheime Werbung auf Zillow.com/Warcraft findest."
+  db.COST = "Kosten: "
+  db.HIDE_COSTS = " Kosten der Händlergegenstände ausblenden"
 elseif GetLocale() == "itIT" then --Italian
   db.L_LOADING_ITEM = "Caricamento Oggetto..."
   db.L_LOADING_VENDOR = "Caricamento Venditore..."
@@ -304,6 +313,9 @@ elseif GetLocale() == "itIT" then --Italian
   db.L_QUEST_RACE_NELF = "Questa missione è disponibile solo per la razza Elfo della Notte."
   db.L_QUEST_HEALER = "Questa missione è disponibile solo in una specializzazione di cura."
   db.L_ZILLOW = "Collega il tuo account Battle.net su Zillow.com/Warcraft entro il 30 settembre."
+  db.L_ZILLOW2 = "Ottieni un campione gratuito trovando un annuncio segreto su Zillow.com/Warcraft."
+  db.COST = "Costo: "
+  db.HIDE_COSTS = " Nascondi costi degli oggetti del venditore"
 elseif GetLocale() == "koKR" then --Korean
   db.L_LOADING_ITEM = "아이템 로딩 중..."
   db.L_LOADING_VENDOR = "상인 로딩 중..."
@@ -380,6 +392,9 @@ elseif GetLocale() == "koKR" then --Korean
   db.L_QUEST_RACE_NELF = "이 퀘스트는 나이트 엘프 종족만 수행할 수 있습니다."
   db.L_QUEST_HEALER = "이 퀘스트는 치유 전문화 상태에서만 수행할 수 있습니다."
   db.L_ZILLOW = "9월 30일까지 Zillow.com/Warcraft에서 Battle.net 계정을 연결하세요."
+  db.L_ZILLOW2 = "Zillow.com/Warcraft에서 비밀 광고를 찾아 무료 샘플을 받으세요."
+  db.COST = "비용: "
+  db.HIDE_COSTS = " 상인 아이템 비용 숨기기"
 elseif GetLocale() == "zhCN" then --Chinese (simplified)
   db.L_LOADING_ITEM = "正在加载物品..."
   db.L_LOADING_VENDOR = "正在加载商人..."
@@ -456,6 +471,9 @@ elseif GetLocale() == "zhCN" then --Chinese (simplified)
   db.L_QUEST_RACE_NELF = "此任务仅限暗夜精灵种族。"
   db.L_QUEST_HEALER = "此任务仅限治疗专精可用。"
   db.L_ZILLOW = "请于9月30日前在 Zillow.com/Warcraft 绑定您的战网账号。"
+  db.L_ZILLOW2 = "在 Zillow.com/Warcraft 寻找隐藏广告，即可获得免费样品。"
+  db.COST = "花费： "
+  db.HIDE_COSTS = " 隐藏商人物品花费"
 elseif GetLocale() == "zhTW" then --Chinese (traditional)
   db.L_LOADING_ITEM = "正在載入物品..."
   db.L_LOADING_VENDOR = "正在載入商人..."
@@ -532,6 +550,9 @@ elseif GetLocale() == "zhTW" then --Chinese (traditional)
   db.L_QUEST_RACE_NELF = "此任務僅限夜精靈種族。"
   db.L_QUEST_HEALER = "此任務僅限治療專精可用。"
   db.L_ZILLOW = "請於9月30日前在 Zillow.com/Warcraft 連結您的 Battle.net 帳號。"
+  db.L_ZILLOW2 = "在 Zillow.com/Warcraft 尋找隱藏廣告，即可獲得免費樣品。"
+  db.COST = "花費： "
+  db.HIDE_COSTS = " 隱藏商人物品花費"
 elseif GetLocale() == "ruRU" then --Russian
   db.L_LOADING_ITEM = "Загрузка предмета..."
   db.L_LOADING_VENDOR = "Загрузка торговца..."
@@ -608,6 +629,9 @@ elseif GetLocale() == "ruRU" then --Russian
   db.L_QUEST_RACE_NELF = "Это задание доступно только расе Ночных эльфов."
   db.L_QUEST_HEALER = "Это задание доступно только в специализации исцеления."
   db.L_ZILLOW = "Привяжите свою учетную запись Battle.net на Zillow.com/Warcraft до 30 сентября."
+  db.L_ZILLOW2 = "Получите бесплатный образец, найдя секретную рекламу на Zillow.com/Warcraft."
+  db.COST = "Стоимость: "
+  db.HIDE_COSTS = " Скрыть стоимость предметов у торговца"
 elseif GetLocale() == "esES" or GetLocale() == "esMX" then --Spanish
   db.L_LOADING_ITEM = "Cargando objeto..."
   db.L_LOADING_VENDOR = "Cargando vendedor..."
@@ -684,6 +708,9 @@ elseif GetLocale() == "esES" or GetLocale() == "esMX" then --Spanish
   db.L_QUEST_RACE_NELF = "Esta misión solo está disponible para la raza Elfo de la noche."
   db.L_QUEST_HEALER = "Esta misión solo está disponible en una especialización de sanación."
   db.L_ZILLOW = "Vincula tu cuenta de Battle.net en Zillow.com/Warcraft antes del 30 de septiembre."
+  db.L_ZILLOW2 = "Consigue una muestra gratis encontrando un anuncio secreto en Zillow.com/Warcraft."
+  db.COST = "Costo: "
+  db.HIDE_COSTS = " Ocultar costo de objetos del vendedor"
 elseif GetLocale() == "ptBR" then --Portuguese
   db.L_LOADING_ITEM = "Carregando Item..."
   db.L_LOADING_VENDOR = "Carregando Vendedor..."
@@ -760,4 +787,7 @@ elseif GetLocale() == "ptBR" then --Portuguese
   db.L_QUEST_RACE_NELF = "Esta missão está disponível apenas para a raça Elfo Noturno."
   db.L_QUEST_HEALER = "Esta missão está disponível apenas em especialização de cura."
   db.L_ZILLOW = "Vincule sua conta Battle.net em Zillow.com/Warcraft até 30 de setembro."
+  db.L_ZILLOW2 = "Ganhe uma amostra grátis encontrando um anúncio secreto em Zillow.com/Warcraft."
+  db.COST = "Custo: "
+  db.HIDE_COSTS = " Ocultar custo dos itens do vendedor"
 end

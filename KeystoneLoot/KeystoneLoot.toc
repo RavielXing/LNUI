@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
@@ -13,7 +13,7 @@
 ## Notes-ruRU: Компактный аддон, который показывает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 2.0.2
+## Version: 2.1.2
 ## OptionalDeps: LibStub
 ## SavedVariables: KeystoneLootDB
 ## SavedVariablesPerCharacter: KeystoneLootCharDB
@@ -21,7 +21,6 @@
 # Initialization
 config.lua
 app.lua
-KeystoneLoot_AllRaids.lua
 
 # Locales
 locales/locale.lua
@@ -47,6 +46,7 @@ modules/keystone.lua
 
 # UI
 ui/keystone_tooltip.lua
+ui/item_tooltip.lua
 
 ui/templates/mixins/icon_button.lua
 ui/templates/mixins/entry_frame.lua
@@ -56,6 +56,7 @@ ui/templates/templates.xml
 ui/dungeons_frame/mixins/dungeons_frame.lua
 ui/dungeons_frame/dungeons_frame.xml
 
+ui/raids_frame/mixins/block_frame.lua
 ui/raids_frame/mixins/raids_frame.lua
 ui/raids_frame/mixins/raid_dropdown.lua
 ui/raids_frame/raids_frame.xml

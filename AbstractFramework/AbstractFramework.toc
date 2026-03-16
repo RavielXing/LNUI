@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][物品]|r AbstractFramework
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠/黑市插件
@@ -10,9 +10,8 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Author: enderneko
-## Version: r18
+## Version: r20
 ## SavedVariables: AFConfig
-
 ## X-Curse-Project-ID: 1131087
 ## X-Wago-ID: mKOv2E6x
 
@@ -40,15 +39,6 @@ Init.lua
 Locales\enUS.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
-Locales\deDE.lua
-Locales\esES.lua
-Locales\esMX.lua
-Locales\frFR.lua
-Locales\itIT.lua
-Locales\koKR.lua
-Locales\ptBR.lua
-Locales\ruRU.lua
-Locales\Post.lua
 
 # data
 Data\ObjectPool.lua
@@ -62,6 +52,7 @@ Utils\DateTime.lua
 Utils\Delay.lua
 Utils\Serialization.lua
 Utils\Color.lua
+Utils\Curve.lua
 
 # system
 System\Addon.lua
@@ -79,7 +70,7 @@ Executors\ItemLoadExecutor.lua
 Utils\PixelUtil.lua
 Utils\AsyncLoaders.lua
 
-# units/player
+# units\player
 Units\Player.lua
 
 # media
@@ -113,8 +104,6 @@ Widgets\Popup.lua
 Widgets\Calendar.lua
 Widgets\Sheet.lua
 Widgets\HelpTip.lua
-Widgets\AuraCooldown.xml
-Widgets\Aura.lua
 Widgets\Misc.lua
 Widgets\DataBroker.lua
 Widgets\DragSorter.lua
@@ -122,7 +111,7 @@ Widgets\ImageViewer.lua
 Widgets\ImagePane.lua
 Widgets\TimeFormat.lua
 
-# media/glyphs
+# media\glyphs
 Media\Glyphs.lua
 
 # units
@@ -130,6 +119,7 @@ Units\Common.lua
 Units\Class.lua
 Units\RangeCheck.lua
 Units\ItemLevel.lua
+Units\StatusTimer.lua
 
 # spells
 Spells\Common.lua
@@ -138,9 +128,21 @@ Spells\CrowdControls.lua
 Spells\Dispellables.lua [AllowLoadGameType mainline]
 Spells\Dispellables_Mists.lua [AllowLoadGameType mists]
 Spells\Interrupts.lua
+# Spells\Dispels.lua [AllowLoadGameType mainline]
+# Spells\Casts.lua
 
 # system\events
 System\Events.lua
+
+# secret widgets
+# Widgets_UnitFrames\AuraCooldown.xml
+# Widgets_UnitFrames\Aura.lua
+# Widgets_UnitFrames\SecretHealthBar.lua [AllowLoadGameType mainline]
+# Widgets_UnitFrames\SecretPowerBar.lua [AllowLoadGameType mainline]
+# Widgets_UnitFrames\SecretCastBar.lua [AllowLoadGameType mainline]
+# Widgets_UnitFrames\SecretNameText.lua [AllowLoadGameType mainline]
+# Widgets_UnitFrames\SecretHealthText.lua [AllowLoadGameType mainline]
+# Widgets_UnitFrames\SecretPowerText.lua [AllowLoadGameType mainline]
 
 # demo
 Demo.lua

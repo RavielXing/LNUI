@@ -32,7 +32,7 @@
     <!-- <Include file="..\..\SimpleRaidTargetIcons\CfgSimpleRaidTargetIcons.lua"/> -->
     <Include file="..\..\TargetNameplateIndicator\CfgTargetNameplateIndicator.lua"/>
     <Include file="..\..\ItemInfoOverlay\CfgItemInfoOverlay.lua"/>
-    <!-- <Include file="..\..\TrinketMenu\CfgTrinketMenu.lua"/> -->
+    <Include file="..\..\GearBar\CfgGearBar.lua"/>
     <Include file="..\..\WhisperPop\CfgWhisperPop.lua"/>
     <Include file="..\..\WorldQuestTracker\CfgWorldQuestTracker.lua"/>
     <Include file="..\..\tullaRange\CfgtullaRange.lua"/>
@@ -76,6 +76,7 @@
     <Include file="..\..\ShadowedUnitFrames\CfgShadowedUnitFrames.lua"/>
     <Include file="..\..\BattleGroundEnemiesFixed\CfgBattleGroundEnemiesFixed.lua"/>
     <Include file="..\..\Cell\CfgCell.lua"/>
+    <Include file="..\..\CooldownDone\CfgCooldownDone.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

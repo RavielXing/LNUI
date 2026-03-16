@@ -12,6 +12,7 @@ local strfind = string.find
 local setmetatable = setmetatable
 local select = select
 local C_Timer_After = C_Timer.After
+local GetTime = GetTime
 local InCombatLockdown = InCombatLockdown
 local EnumerateFrames  = EnumerateFrames
 local hooksecurefunc = hooksecurefunc
@@ -31,11 +32,13 @@ local cooldownTextRegionState = setmetatable({}, { __mode = "k" })
 local lastAppliedEdge      = setmetatable({}, { __mode = "k" })
 local lastAppliedEdgeScale = setmetatable({}, { __mode = "k" })
 local lastAppliedHideNums  = setmetatable({}, { __mode = "k" })
+local lastAppliedSwipeColor = setmetatable({}, { __mode = "k" })
 
 -- Re-entrancy guards for API enforcement hooks
 local suppressEdgeEnforcement      = setmetatable({}, { __mode = "k" })
 local suppressEdgeScaleEnforcement = setmetatable({}, { __mode = "k" })
 local suppressHideNumsEnforcement  = setmetatable({}, { __mode = "k" })
+local suppressSwipeColorEnforcement = setmetatable({}, { __mode = "k" })
 local hookedFontStringSetFont      = setmetatable({}, { __mode = "k" })
 local suppressFontStringSetFont    = setmetatable({}, { __mode = "k" })
 
@@ -74,22 +77,94 @@ end
 
 local compactPartyAuraFrames = setmetatable({}, { __mode = "k" })
 local RefreshTrackedDurationColor
+local pendingAuraDurationRefresh = setmetatable({}, { __mode = "k" })
+
+local MAX_COOLDOWN_OWNER_SCAN_DEPTH = 10
+local MAX_COMPACT_AURA_SCAN_DEPTH = 10
+
+local function ExtractUnitToken(unit)
+    if type(unit) == "string" then
+        return unit ~= "" and unit or nil
+    end
+
+    if type(unit) ~= "table" then
+        return nil
+    end
+
+    local token = unit.unitid
+        or unit.unitID
+        or unit.unitToken
+        or unit.displayedUnit
+        or unit.memberUnit
+        or unit.unit
+
+    if type(token) == "string" and token ~= "" then
+        return token
+    end
+
+    return nil
+end
+
+local function GetFrameUnitToken(frame)
+    if not frame then return nil end
+
+    return ExtractUnitToken(frame.unitToken)
+        or ExtractUnitToken(frame.unit)
+        or ExtractUnitToken(frame.displayedUnit)
+        or ExtractUnitToken(frame.memberUnit)
+        or ExtractUnitToken(frame.auraDataUnit)
+end
+
+local function GetFrameAuraInstanceID(frame)
+    if not frame then return nil end
+
+    return frame.auraInstanceID
+        or frame.auraDataInstanceID
+        or frame.auraInstanceId
+        or frame.auraDataInstanceId
+end
+
+local function GetCompactGroupFrameTypeFromUnit(unitToken)
+    if type(unitToken) ~= "string" then
+        return nil
+    end
+
+    if strfind(unitToken, "raid", 1, true) == 1 then
+        return "raid"
+    end
+
+    if strfind(unitToken, "party", 1, true) == 1 then
+        return "party"
+    end
+
+    return nil
+end
 
 local function GetCompactPartyAuraFrameType(cdFrame)
     local current = cdFrame
+    local sawAuraContext = false
 
-    for _ = 1, 4 do
+    for _ = 1, MAX_COMPACT_AURA_SCAN_DEPTH do
         if not current then break end
 
         local name = current.GetName and current:GetName() or ""
-        local isAuraFrame = strfind(name, "Buff", 1, true) or strfind(name, "Debuff", 1, true)
+        local isAuraFrame = strfind(name, "Buff", 1, true)
+            or strfind(name, "Debuff", 1, true)
+            or strfind(name, "Aura", 1, true)
         if isAuraFrame then
+            sawAuraContext = true
             if strfind(name, "CompactPartyFrame", 1, true) then
                 return "party"
             end
             if strfind(name, "CompactRaidFrame", 1, true) then
                 return "raid"
             end
+        end
+
+        local unitToken = GetFrameUnitToken(current)
+        local unitType = GetCompactGroupFrameTypeFromUnit(unitToken)
+        if sawAuraContext and unitType and strfind(name, "Compact", 1, true) then
+            return unitType
         end
 
         current = current.GetParent and current:GetParent() or nil
@@ -146,6 +221,44 @@ local function IsNearlyEqual(a, b)
 
     local approxOk, approxSame = pcall(rawNearlyEqual, a, b)
     return approxOk and approxSame or false
+end
+
+local function GetSwipeShadeAlpha(config)
+    local alphaPercent = config and config.swipeAlpha
+    if type(alphaPercent) ~= "number" then
+        alphaPercent = 80
+    end
+
+    if alphaPercent < 0 then
+        alphaPercent = 0
+    elseif alphaPercent > 100 then
+        alphaPercent = 100
+    end
+
+    return alphaPercent / 100
+end
+
+local function IsSameSwipeColor(state, r, g, b, a)
+    return state
+       and IsNearlyEqual(state.r, r)
+       and IsNearlyEqual(state.g, g)
+       and IsNearlyEqual(state.b, b)
+       and IsNearlyEqual(state.a, a)
+end
+
+local function ResetSwipeColor(cdFrame)
+    if not cdFrame or type(cdFrame.SetSwipeColor) ~= "function" then
+        return
+    end
+
+    if not lastAppliedSwipeColor[cdFrame] then
+        return
+    end
+
+    suppressSwipeColorEnforcement[cdFrame] = true
+    pcall(cdFrame.SetSwipeColor, cdFrame, 0, 0, 0)
+    suppressSwipeColorEnforcement[cdFrame] = nil
+    lastAppliedSwipeColor[cdFrame] = nil
 end
 
 local function GetFontStringStyleState(region)
@@ -389,6 +502,34 @@ local function GetActionIDFromButton(parent)
     return nil
 end
 
+local function GetOwningActionButton(frame)
+    local current = frame
+
+    for _ = 1, MAX_COOLDOWN_OWNER_SCAN_DEPTH do
+        if not current then break end
+        if GetActionIDFromButton(current) then
+            return current
+        end
+        current = current.GetParent and current:GetParent() or nil
+    end
+
+    return nil
+end
+
+local function GetAssistedCombatOwnerButton(frame)
+    if type(MCE.GetAssistedCombatOwnerButton) == "function" then
+        return MCE:GetAssistedCombatOwnerButton(frame)
+    end
+
+    return nil
+end
+
+local function HideAssistedCombatText(button)
+    if type(MCE.HideAssistedCombatText) == "function" then
+        MCE:HideAssistedCombatText(button)
+    end
+end
+
 -- Scratch table reused by GetCooldownTextRegions to avoid per-call allocation
 local textRegionScratch = {}
 
@@ -408,6 +549,16 @@ local function FilterFontStringRegions(count, firstRegion, ...)
 end
 
 local function GetCooldownTextRegions(cdFrame)
+    local assistButton = GetAssistedCombatOwnerButton(cdFrame)
+    if assistButton then
+        HideAssistedCombatText(assistButton)
+
+        for i = 1, #textRegionScratch do
+            textRegionScratch[i] = nil
+        end
+        return textRegionScratch, 0
+    end
+
     -- Reuse scratch table; track count for accurate iteration
     local count = 0
     local firstRegion = nil
@@ -455,16 +606,27 @@ local function BuildColorCurve(durationConfig)
     local c1 = sortedThresholds[1].color
     curve:AddPoint(0, CreateColor(c1.r, c1.g, c1.b, c1.a or 1))
 
+    local offset = durationConfig.offset
+    if type(offset) ~= "number" then
+        offset = 0
+    end
+    
     -- Intermediate threshold points (use exact threshold values for precise transitions)
     for i = 2, #sortedThresholds do
-        local startAt = sortedThresholds[i - 1].threshold or 0
+        local startAt = (sortedThresholds[i - 1].threshold or 0) + offset
+        if startAt < 0 then
+            startAt = 0
+        end
         local c = sortedThresholds[i].color
         curve:AddPoint(startAt, CreateColor(c.r, c.g, c.b, c.a or 1))
     end
 
     -- Default color for durations beyond the last threshold
     if durationConfig.defaultColor then
-        local startAt = sortedThresholds[#sortedThresholds].threshold or 0
+        local startAt = (sortedThresholds[#sortedThresholds].threshold or 0) + offset
+        if startAt < 0 then
+            startAt = 0
+        end
         local dc = durationConfig.defaultColor
         curve:AddPoint(startAt, CreateColor(dc.r, dc.g, dc.b, dc.a or 1))
     end
@@ -487,6 +649,20 @@ local function GetDurationTextSourceConfig(sourceKey)
 
     local categories = MCE.db and MCE.db.profile and MCE.db.profile.categories
     return categories and categories[sourceKey] or nil
+end
+
+local function IsDurationColorEnabledForSource(cdFrame, sourceKey, config)
+    local durationConfig = GetDurationTextColorsConfig()
+    if not durationConfig or not durationConfig.enabled or not config then
+        return false
+    end
+
+    if sourceKey == "compactPartyAura" then
+        local frameType = GetCompactPartyAuraFrameType(cdFrame)
+        return frameType and ShouldUseCompactPartyAuraText(config, frameType) or false
+    end
+
+    return config.enabled == true
 end
 
 local function ApplyTextColorToCooldownRegions(cdFrame, color)
@@ -520,6 +696,19 @@ local function CreateDurationFromEndTime(endTime, duration, modRate)
     return durationObject
 end
 
+local function IsSupportedDurationObject(durationObject)
+    local durationType = type(durationObject)
+    if durationType ~= "table" and durationType ~= "userdata" then
+        return false
+    end
+
+    local okMethod, evaluateRemainingDuration = pcall(function()
+        return durationObject.EvaluateRemainingDuration
+    end)
+
+    return okMethod and type(evaluateRemainingDuration) == "function"
+end
+
 local function IsChargeCooldownFrame(cooldown, parent)
     if not cooldown or not parent then return false end
     return parent.chargeCooldown == cooldown or parent.ChargeCooldown == cooldown
@@ -538,13 +727,101 @@ local function GetCooldownSpellID(owner)
     return owner.spellID
 end
 
+local function FindCooldownOwner(cdFrame, predicate)
+    local current = cdFrame and cdFrame.GetParent and cdFrame:GetParent() or nil
+
+    for _ = 1, MAX_COOLDOWN_OWNER_SCAN_DEPTH do
+        if not current then break end
+        if predicate(current) then
+            return current
+        end
+        current = current.GetParent and current:GetParent() or nil
+    end
+
+    return nil
+end
+
+local function GetAuraDurationContext(cdFrame)
+    local current = cdFrame and cdFrame.GetParent and cdFrame:GetParent() or nil
+    local auraInstanceID
+    local unitToken
+    local auraOwner
+
+    for _ = 1, MAX_COOLDOWN_OWNER_SCAN_DEPTH do
+        if not current then break end
+
+        if not auraInstanceID then
+            auraInstanceID = GetFrameAuraInstanceID(current)
+            if auraInstanceID then
+                auraOwner = current
+            end
+        end
+
+        if not unitToken then
+            unitToken = GetFrameUnitToken(current)
+        end
+
+        if auraInstanceID and unitToken then
+            return auraInstanceID, unitToken, auraOwner or current
+        end
+
+        current = current.GetParent and current:GetParent() or nil
+    end
+
+    return nil, nil, nil
+end
+
+local function GetSpellCooldownOwner(cdFrame)
+    return FindCooldownOwner(cdFrame, function(frame)
+        return GetCooldownSpellID(frame) ~= nil
+    end)
+end
+
+local function ShouldUseAuraDurationFallback(cdFrame)
+    local category = Classifier:GetCategory(cdFrame)
+    if category ~= "cooldownmanager" then
+        return true
+    end
+
+    local viewerType = Classifier:GetCooldownManagerViewerType(cdFrame)
+    return viewerType == "bufficon"
+end
+
+local function IsAuraDrivenCooldown(cdFrame)
+    if not ShouldUseAuraDurationFallback(cdFrame) then
+        return false
+    end
+
+    local auraInstanceID, unitToken = GetAuraDurationContext(cdFrame)
+    if auraInstanceID and unitToken then
+        return true
+    end
+
+    local owner = cdFrame and cdFrame.GetParent and cdFrame:GetParent() or nil
+    for _ = 1, MAX_COOLDOWN_OWNER_SCAN_DEPTH do
+        if not owner then break end
+
+        local name = owner.GetName and owner:GetName() or ""
+        if strfind(name, "Buff", 1, true)
+            or strfind(name, "Debuff", 1, true)
+            or strfind(name, "Aura", 1, true) then
+            return true
+        end
+
+        owner = owner.GetParent and owner:GetParent() or nil
+    end
+
+    return false
+end
+
 local function GetFallbackDurationObject(cdFrame)
     local parent = cdFrame and cdFrame.GetParent and cdFrame:GetParent()
     if not parent then return nil end
 
-    local actionID = GetActionIDFromButton(parent)
+    local actionButton = GetOwningActionButton(parent) or parent
+    local actionID = GetActionIDFromButton(actionButton)
     if actionID and C_ActionBar then
-        if IsChargeCooldownFrame(cdFrame, parent) and C_ActionBar.GetActionChargeDuration then
+        if IsChargeCooldownFrame(cdFrame, actionButton) and C_ActionBar.GetActionChargeDuration then
             local ok, durationObject = pcall(C_ActionBar.GetActionChargeDuration, actionID)
             if ok and durationObject then
                 return durationObject
@@ -559,34 +836,19 @@ local function GetFallbackDurationObject(cdFrame)
         end
     end
 
-    local auraInstanceID = parent.auraInstanceID
-    local unitToken = parent.unitToken or parent.unit or parent.auraDataUnit
+    if ShouldUseAuraDurationFallback(cdFrame) then
+        local auraInstanceID, unitToken = GetAuraDurationContext(cdFrame)
 
-    if not (auraInstanceID and unitToken) then
-        local grandparent = parent.GetParent and parent:GetParent() or nil
-        if grandparent then
-            auraInstanceID = auraInstanceID or grandparent.auraInstanceID
-            unitToken = unitToken or grandparent.unitToken or grandparent.unit or grandparent.auraDataUnit
+        if auraInstanceID and unitToken and C_UnitAuras and C_UnitAuras.GetAuraDuration then
+            local ok, durationObject = pcall(C_UnitAuras.GetAuraDuration, unitToken, auraInstanceID)
+            if ok and durationObject then
+                return durationObject
+            end
         end
     end
 
-    if auraInstanceID and unitToken and C_UnitAuras and C_UnitAuras.GetAuraDuration then
-        local ok, durationObject = pcall(C_UnitAuras.GetAuraDuration, unitToken, auraInstanceID)
-        if ok and durationObject then
-            return durationObject
-        end
-    end
-
-    local spellOwner = parent
+    local spellOwner = GetSpellCooldownOwner(cdFrame) or actionButton or parent
     local spellID = GetCooldownSpellID(spellOwner)
-    if not spellID then
-        local grandparent = parent.GetParent and parent:GetParent() or nil
-        spellOwner = grandparent
-        spellID = GetCooldownSpellID(grandparent)
-        if grandparent then
-            parent = grandparent
-        end
-    end
 
     if spellID and C_Spell then
         if IsChargeCooldownFrame(cdFrame, spellOwner or parent) and C_Spell.GetSpellChargeDuration then
@@ -614,6 +876,10 @@ local function SetCooldownDurationObject(cdFrame, durationObject)
         durationObject = nil
     end
 
+    if durationObject and not IsSupportedDurationObject(durationObject) then
+        durationObject = nil
+    end
+
     if not durationObject then
         durationObject = GetFallbackDurationObject(cdFrame)
     end
@@ -631,6 +897,16 @@ local function SetCooldownDurationObject(cdFrame, durationObject)
 end
 
 local function GetCooldownDurationObject(cdFrame)
+    if IsAuraDrivenCooldown(cdFrame) then
+        local durationObject = GetFallbackDurationObject(cdFrame)
+        if durationObject then
+            SetCooldownDurationObject(cdFrame, durationObject)
+        else
+            cooldownDurationInfo[cdFrame] = nil
+        end
+        return durationObject
+    end
+
     local info = cooldownDurationInfo[cdFrame]
     if info and info.durationObject then
         return info.durationObject
@@ -681,16 +957,10 @@ local function ApplyCooldownDurationColor(cdFrame, config, curve)
         return false
     end
 
-    local durationType = type(duration)
-    if durationType ~= "table" and durationType ~= "userdata" then
-        ResetCountdownTextColor(cdFrame, config)
-        return false
-    end
-
     local okMethod, evaluateRemainingDuration = pcall(function()
         return duration.EvaluateRemainingDuration
     end)
-    if not okMethod or type(evaluateRemainingDuration) ~= "function" then
+    if not IsSupportedDurationObject(duration) or not okMethod or type(evaluateRemainingDuration) ~= "function" then
         ResetCountdownTextColor(cdFrame, config)
         return false
     end
@@ -732,10 +1002,13 @@ local function UpdateDurationColors()
     for cdFrame, sourceKey in pairs(durationColoredFrames) do
         local config = GetDurationTextSourceConfig(sourceKey)
         if cdFrame and not MCE:IsForbidden(cdFrame)
-           and config
+           and IsDurationColorEnabledForSource(cdFrame, sourceKey, config)
            and ApplyCooldownDurationColor(cdFrame, config, curve) then
             activeCount = activeCount + 1
         else
+            if config then
+                ResetCountdownTextColor(cdFrame, config)
+            end
             durationColoredFrames[cdFrame] = nil
         end
     end
@@ -751,8 +1024,7 @@ local function StartDurationColorTicker()
 end
 
 RefreshTrackedDurationColor = function(cdFrame, sourceKey, config)
-    local durationConfig = GetDurationTextColorsConfig()
-    if not durationConfig or not durationConfig.enabled then
+    if not IsDurationColorEnabledForSource(cdFrame, sourceKey, config) then
         durationColoredFrames[cdFrame] = nil
         ResetCountdownTextColor(cdFrame, config)
         return false
@@ -773,13 +1045,51 @@ end
 local function HandleCooldownDurationUpdate(cooldown, durationObject)
     if not cooldown or MCE:IsForbidden(cooldown) or IsSecretValue(cooldown) then return end
 
-    SetCooldownDurationObject(cooldown, durationObject)
+    local actionButton = GetOwningActionButton(cooldown)
+    if actionButton and GetActionIDFromButton(actionButton) then
+        cooldownDurationInfo[cooldown] = nil
+    else
+        SetCooldownDurationObject(cooldown, durationObject)
+    end
+
+    local sourceKey = durationColoredFrames[cooldown]
+    if sourceKey then
+        local curve = GetColorCurve()
+        local config = GetDurationTextSourceConfig(sourceKey)
+        if curve and IsDurationColorEnabledForSource(cooldown, sourceKey, config) then
+            ApplyCooldownDurationColor(cooldown, config, curve)
+        else
+            if config then
+                ResetCountdownTextColor(cooldown, config)
+            end
+            durationColoredFrames[cooldown] = nil
+        end
+    end
 
     if SyncCompactPartyAuraCooldown(cooldown) then
         return
     end
 
     Styler:QueueUpdate(cooldown)
+
+    if IsAuraDrivenCooldown(cooldown) and not pendingAuraDurationRefresh[cooldown] then
+        pendingAuraDurationRefresh[cooldown] = true
+        C_Timer_After(0, function()
+            pendingAuraDurationRefresh[cooldown] = nil
+
+            if not cooldown or MCE:IsForbidden(cooldown) or IsSecretValue(cooldown) then
+                return
+            end
+
+            cooldownDurationInfo[cooldown] = nil
+
+            if SyncCompactPartyAuraCooldown(cooldown) then
+                return
+            end
+
+            Styler:QueueUpdate(cooldown)
+        end)
+    end
 end
 
 local function CreateDurationObjectFromCooldownArgs(startTime, duration, modRate)
@@ -875,6 +1185,7 @@ function Styler:OnDisable()
         self.nameplateTicker:Cancel()
         self.nameplateTicker = nil
     end
+
     for cd in pairs(compactPartyAuraFrames) do
         if cd and not MCE:IsForbidden(cd) then
             SetCompactPartyAuraNativeTextVisible(cd, true)
@@ -920,6 +1231,10 @@ local function IsMainCooldownWithActiveChargeCooldown(cdFrame)
 end
 
 local function GetDesiredHideCountdownNumbers(cdFrame, category, config)
+    if GetAssistedCombatOwnerButton(cdFrame) then
+        return true
+    end
+
     local hideNums = config.hideCountdownNumbers
 
     if category == "minicc" then
@@ -952,12 +1267,17 @@ local function GetDesiredHideCountdownNumbers(cdFrame, category, config)
         return hideNums
     end
 
-    -- Charge-based abilities: force-hide numbers on the main cooldown
-    -- when a charge cooldown is actively displaying its own timer,
-    -- preventing overlapping countdown text.
-    if category == "actionbar" and not hideNums
-       and IsMainCooldownWithActiveChargeCooldown(cdFrame) then
-        hideNums = true
+    if category == "actionbar" and not hideNums then
+        local parent = cdFrame.GetParent and cdFrame:GetParent() or nil
+        local isChargeCooldown = IsChargeCooldownFrame(cdFrame, parent)
+
+        if config.hideChargeTimers and isChargeCooldown then
+            hideNums = true
+        elseif not config.hideChargeTimers
+           and IsMainCooldownWithActiveChargeCooldown(cdFrame) then
+            -- Default behavior: keep only the per-charge timer visible.
+            hideNums = true
+        end
     end
 
     return hideNums
@@ -967,11 +1287,9 @@ end
 -- STACK COUNT STYLING  (action bar + CooldownManager viewers)
 -- =========================================================================
 
-function Styler:StyleStackCount(cdFrame, config, category)
-    if not config.stackEnabled then return end
-
+local function GetStackCountRegion(cdFrame, category)
     local parent = cdFrame:GetParent()
-    if not parent then return end
+    if not parent then return nil, nil end
 
     local countRegion
 
@@ -997,9 +1315,33 @@ function Styler:StyleStackCount(cdFrame, config, category)
         end
     end
 
-    if not countRegion or not countRegion.GetObjectType then return end
-    if countRegion:GetObjectType() ~= "FontString" then return end
-    if MCE:IsForbidden(countRegion) then return end
+    if not countRegion or not countRegion.GetObjectType then return nil, parent end
+    if countRegion:GetObjectType() ~= "FontString" then return nil, parent end
+    if MCE:IsForbidden(countRegion) then return nil, parent end
+
+    return countRegion, parent
+end
+
+function Styler:StyleStackCount(cdFrame, config, category)
+    local countRegion, parent = GetStackCountRegion(cdFrame, category)
+    if not countRegion or not parent then return end
+
+    if category == "actionbar" and GetAssistedCombatOwnerButton(cdFrame) then
+        countRegion:SetAlpha(0)
+        countRegion:Hide()
+        return
+    end
+
+    if config.hideStackText then
+        countRegion:SetAlpha(0)
+        countRegion:Hide()
+        return
+    end
+
+    countRegion:SetAlpha(1)
+    countRegion:Show()
+
+    if not config.stackEnabled then return end
 
     ApplyFontStringStyle(
         countRegion,
@@ -1057,7 +1399,8 @@ end
 -- =========================================================================
 -- Main entry point called from the batch processor (ProcessDirtyFrames).
 -- Uses change-detection on edge/countdown APIs to prevent visual flicker:
--- SetDrawEdge, SetEdgeScale, SetHideCountdownNumbers are only called when
+-- SetDrawEdge, SetEdgeScale, SetSwipeColor, and SetHideCountdownNumbers are
+-- only called when
 -- their value actually differs from the last-applied value.
 
 -- Aura-pending retry batching: coalesces deferred aura classifications
@@ -1069,9 +1412,17 @@ local function ProcessPendingAuras()
     auraRetryTimerScheduled = false
     for cdFrame in pairs(pendingAuras) do
         if cdFrame and not MCE:IsForbidden(cdFrame) then
-            local retryCategory = Classifier:ClassifyFrame(cdFrame)
-            if retryCategory == "aura_pending" then
-                retryCategory = "global"
+            local cachedCategory = nil
+            if Classifier:IsCached(cdFrame) then
+                cachedCategory = Classifier:GetCategory(cdFrame)
+            end
+
+            local retryCategory = cachedCategory
+            if retryCategory == nil or retryCategory == "global" or retryCategory == "aura_pending" then
+                retryCategory = Classifier:ClassifyFrame(cdFrame)
+                if retryCategory == "aura_pending" then
+                    retryCategory = cachedCategory ~= "aura_pending" and cachedCategory or "global"
+                end
             end
             Classifier:SetCategory(cdFrame, retryCategory)
             Styler:ApplyStyle(cdFrame)
@@ -1118,9 +1469,14 @@ function Styler:ApplyStyle(cdFrame, forcedCategory)
 
     local config = MCE.db.profile.categories[category]
     if not config or not config.enabled then
+        local hadTrackedDurationColor = durationColoredFrames[cdFrame] ~= nil
         ClearTrackedDurationColor(cdFrame)
+        if hadTrackedDurationColor and config then
+            ResetCountdownTextColor(cdFrame, config)
+        end
         lastAppliedEdgeScale[cdFrame] = nil
         lastAppliedHideNums[cdFrame] = nil
+        ResetSwipeColor(cdFrame)
 
         if category == "minicc" then
             local textRegions, textRegionCount = GetCooldownTextRegions(cdFrame)
@@ -1164,6 +1520,21 @@ function Styler:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
+    -- === Swipe shade override (action bars) — black shade with alpha slider ===
+    if cdFrame.SetSwipeColor then
+        if category == "actionbar" then
+            local r, g, b, a = 0, 0, 0, GetSwipeShadeAlpha(config)
+            if not IsSameSwipeColor(lastAppliedSwipeColor[cdFrame], r, g, b, a) then
+                suppressSwipeColorEnforcement[cdFrame] = true
+                pcall(cdFrame.SetSwipeColor, cdFrame, r, g, b, a)
+                suppressSwipeColorEnforcement[cdFrame] = nil
+                lastAppliedSwipeColor[cdFrame] = { r = r, g = g, b = b, a = a }
+            end
+        else
+            ResetSwipeColor(cdFrame)
+        end
+    end
+
     -- === Hide/show countdown numbers — only call API when value changed ===
     if cdFrame.SetHideCountdownNumbers then
         local hideNums = GetDesiredHideCountdownNumbers(cdFrame, category, config)
@@ -1198,10 +1569,11 @@ function Styler:ApplyStyle(cdFrame, forcedCategory)
 
     if needsFullRestyle then
         styledCategory[cdFrame] = styleKey
-
-        -- Stack / charge counts (actionbar + CooldownManager viewers)
-        self:StyleStackCount(cdFrame, config, category)
     end
+
+    -- Stack / charge counts can be shown again by Blizzard button updates,
+    -- so visibility enforcement needs to run on every style pass.
+    self:StyleStackCount(cdFrame, config, category)
 
     if needsFullRestyle or textRegionsChanged then
         -- Font string styling & positioning
@@ -1348,6 +1720,20 @@ function Styler:SetupHooks()
                     end)
                 end
 
+                if type(cooldownAPI.SetSwipeColor) == "function" then
+                    hooksecurefunc(cooldownAPI, "SetSwipeColor", function(cooldown, r, g, b, a)
+                        if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
+                        if suppressSwipeColorEnforcement[cooldown] then return end
+
+                        local desired = lastAppliedSwipeColor[cooldown]
+                        if not desired or IsSameSwipeColor(desired, r, g, b, a) then return end
+
+                        suppressSwipeColorEnforcement[cooldown] = true
+                        pcall(cooldown.SetSwipeColor, cooldown, desired.r, desired.g, desired.b, desired.a)
+                        suppressSwipeColorEnforcement[cooldown] = nil
+                    end)
+                end
+
                 if type(cooldownAPI.SetCooldown) == "function" then
                     hooksecurefunc(cooldownAPI, "SetCooldown", function(cooldown, startTime, duration, modRate)
                         if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
@@ -1358,8 +1744,16 @@ function Styler:SetupHooks()
                 end
 
                 if type(cooldownAPI.SetCooldownDuration) == "function" then
-                    hooksecurefunc(cooldownAPI, "SetCooldownDuration", function(cooldown, durationObject)
+                    hooksecurefunc(cooldownAPI, "SetCooldownDuration", function(cooldown, duration, modRate)
                         if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
+
+                        local durationObject
+                        if CanAccessAllValues(duration, modRate)
+                           and type(duration) == "number"
+                           and duration > 0 then
+                            durationObject = CreateDurationFromEndTime(GetTime() + duration, duration, modRate or 1)
+                        end
+
                         HandleCooldownDurationUpdate(cooldown, durationObject)
                     end)
                 end

@@ -14,11 +14,11 @@ local VERSION_ALERTS = {
 
 function Alerts:PrintAlert(versionLine, updateLine)
     if versionLine and versionLine ~= "" then
-        MCE:Print(versionLine)
+        -- MCE:Print(versionLine)
     end
 
     if updateLine and updateLine ~= "" then
-        MCE:Print(updateLine)
+        -- MCE:Print(updateLine)
     end
 end
 
@@ -37,5 +37,5 @@ function Alerts:OnEnable()
     end
 
     db.global.versionAlertsShown[addonVersion] = true
-    -- self:PrintAlert("|cff93c5fdv" .. tostring(addonVersion) .. "|r", alertData.updateLine)
+    self:PrintAlert("|cff93c5fdv" .. tostring(addonVersion) .. "|r", alertData.updateLine)
 end

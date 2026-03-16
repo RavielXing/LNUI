@@ -906,6 +906,7 @@ end
 ---------------------------------------------------------------------
 -- load widget position
 ---------------------------------------------------------------------
+---@param pos table {point, relativePoint, offsetX, offsetY}
 function AF.LoadWidgetPosition(widget, pos, relativeTo)
     AF.ClearPoints(widget)
     AF.SetPoint(widget, pos[1], relativeTo or widget:GetParent(), pos[2], pos[3], pos[4])
@@ -914,31 +915,40 @@ end
 ---------------------------------------------------------------------
 -- load text position
 ---------------------------------------------------------------------
-function AF.LoadTextPosition(text, pos, relativeTo)
-    if strfind(pos[1], "LEFT$") then
-        text:SetJustifyH("LEFT")
-    elseif strfind(pos[1], "RIGHT$") then
-        text:SetJustifyH("RIGHT")
+---@param fs FontString
+---@param point string
+function AF.AlignTextBasedOnPoint(fs, point)
+    if point:find("LEFT$") then
+        fs:SetJustifyH("LEFT")
+    elseif point:find("RIGHT$") then
+        fs:SetJustifyH("RIGHT")
     else
-        text:SetJustifyH("CENTER")
+        fs:SetJustifyH("CENTER")
     end
 
-    if strfind(pos[1], "^TOP") then
-        text:SetJustifyV("TOP")
-    elseif strfind(pos[1], "^BOTTOM") then
-        text:SetJustifyV("BOTTOM")
+    if point:find("^TOP") then
+        fs:SetJustifyV("TOP")
+    elseif point:find("^BOTTOM") then
+        fs:SetJustifyV("BOTTOM")
     else
-        text:SetJustifyV("MIDDLE")
+        fs:SetJustifyV("MIDDLE")
     end
+end
+
+---@param fs FontString
+---@param pos table {point, relativePoint, offsetX, offsetY}
+---@param relativeTo Region|nil if not provided, relativeTo = fs:GetParent()
+function AF.LoadTextPosition(fs, pos, relativeTo)
+    AF.AlignTextBasedOnPoint(fs, pos[1])
 
     -- NOTE: text positioning is a pain!
-    text._useOriginalPoints = true
-    AF.ClearPoints(text)
-    AF.SetPoint(text, pos[1], relativeTo or text:GetParent(), pos[2], pos[3], pos[4])
+    fs._useOriginalPoints = true
+    AF.ClearPoints(fs)
+    AF.SetPoint(fs, pos[1], relativeTo or fs:GetParent(), pos[2], pos[3], pos[4])
 end
 
 ---------------------------------------------------------------------
--- get anchor points
+-- arrangements
 ---------------------------------------------------------------------
 ---@param arrangement "left_to_right"|"right_to_left"|"top_to_bottom"|"bottom_to_top"
 ---@param spacingX number
@@ -1129,27 +1139,47 @@ function AF.GetAnchorPoints_GroupHeader(arrangement, spacingX, spacingY)
     return point, relativePoint, x, y, columnSpacing, headerPoint, columnAnchorPoint
 end
 
+local ceil, min = math.ceil, math.min
+
+function AF.UpdateContainerSizeForArrangement(container, arrangement, numItems, numItemsPerLine, itemWidth, itemHeight, spacingX, spacingY)
+    local columns, rows
+
+    if arrangement == "left_to_right_then_top" or arrangement == "right_to_left_then_top" or arrangement == "left_to_right_then_down" or arrangement == "right_to_left_then_down" then
+        columns = min(numItems, numItemsPerLine)
+        rows = ceil(numItems / numItemsPerLine)
+    else
+        columns = ceil(numItems / numItemsPerLine)
+        rows = min(numItems, numItemsPerLine)
+    end
+
+    AF.SetGridSize(container, itemWidth, itemHeight, spacingX, spacingY or spacingX, columns, rows)
+end
+
 ---------------------------------------------------------------------
 -- load position
 ---------------------------------------------------------------------
 ---@param region Frame
----@param pos table|string {point, x, y} or "point,x,y"
+---@param pos table|string {point, x, y} | {point, relativePoint, x, y} | "point,x,y" | "point,relativePoint,x,y"
 function AF.LoadPosition(region, pos, relativeTo)
     region._useOriginalPoints = true
+    relativeTo = relativeTo or region:GetParent()
 
     if type(pos) == "string" then
         if AF.IsBlank(pos) then return end
         AF.ClearPoints(region)
-        pos = string.gsub(pos, " ", "")
-        local point, x, y = strsplit(",", pos)
-        x = tonumber(x)
-        y = tonumber(y)
-        AF.SetPoint(region, point, relativeTo or region:GetParent(), x, y)
+        pos = pos:gsub(" ", "")
+
+        local point, v2, v3, v4 = strsplit(",", pos)
+        if v4 then
+            AF.SetPoint(region, point, relativeTo, v2, tonumber(v3), tonumber(v4))
+        else
+            AF.SetPoint(region, point, relativeTo, tonumber(v2), tonumber(v3))
+        end
 
     elseif type(pos) == "table" then
         if AF.IsEmpty(pos) then return end
         AF.ClearPoints(region)
-        AF.SetPoint(region, pos[1], relativeTo or region:GetParent(), pos[2], pos[3])
+        AF.SetPoint(region, pos[1], relativeTo, pos[2], pos[3], pos[4])
     end
 end
 
@@ -1161,6 +1191,7 @@ local tconcat = table.concat
 -- the region must have only one point set, and relativeTo must be AF.UIParent
 ---@param region Frame
 ---@param t table|nil if provided, will save the position to the table, otherwise returns a new table
+---@return table|nil ret if t is not provided, a table containing {point, x, y}
 function AF.SavePositionAsTable(region, t)
     local point, x, y = AF.CalcPoint(region)
     if t then
@@ -1173,10 +1204,16 @@ end
 
 -- the region must have only one point set, and relativeTo must be AF.UIParent
 ---@param region Frame
----@param t table
----@param k any key to save the position under
+---@param t table|nil if provided, will save the position to the table, otherwise returns a new string
+---@param k any|nil key to save the position under, if t is provided
+---@return string|nil ret if t is not provided, a string in the format of "point,x,y"
 function AF.SavePositionAsString(region, t, k)
-    t[k] = tconcat(AF.SavePositionAsTable(region), ",")
+    local pos = tconcat(AF.SavePositionAsTable(region), ",")
+    if t and k then
+        t[k] = pos
+    else
+        return pos
+    end
 end
 
 ---------------------------------------------------------------------

@@ -57,8 +57,14 @@ L["Show Swipe Edge"] = true
 L["Shows the white line indicating cooldown progress."] = true
 L["Edge Thickness"] = true
 L["Scale of the swipe line (1.0 = Default)."] = true
+L["Swipe Shade Alpha"] = true
+L["0% = transparent, 100% = full dark."] = true
 L["Customize Stack Text"] = true
 L["Take control over the charge counter (e.g., 2 stacks of Conflagrate)."] = true
+L["Hide Charge Timers"] = true
+L["Hide timers while charges are restoring (only show timer when all charges are spent)."] = true
+L["Hide Stack Text"] = true
+L["Hide stacks and charges entirely."] = true
 L["Reset %s"] = true
 L["Revert this category to default settings."] = true
 L["Toggle MiniCC's built-in test icons using /minicc test."] = true
@@ -153,11 +159,17 @@ L["Color by Remaining Time"] = true
 L["Dynamically colors the countdown text based on how much time is left."] = true
 L["DYNAMIC_COLORS_DESC"] = "Changes the text color based on the remaining cooldown duration. Overrides the static color above when enabled."
 L["DYNAMIC_COLORS_GENERAL_DESC"] = "Applies the same remaining-time thresholds to every enabled MiniCE category, including Compact Party / Raid aura text. Midnight-safe duration handling is used when Blizzard exposes secret values."
+L["Behavior"] = true
 L["Expiring Soon"] = true
 L["Short Duration"] = true
 L["Long Duration"] = true
-L["Beyond Thresholds"] = true
+L["Advanced Threshold Settings"] = true
+L["Threshold Colors"] = true
+L["THRESHOLD_COLORS_DESC"] = "Each band defines the cutoff and color used for that remaining-time range."
 L["Threshold (seconds)"] = true
+L["Threshold Transition Offset"] = true
+L["Moves the start of each next color band. Negative values switch slightly earlier."] = true
+L["Beyond Thresholds Color"] = true
 L["Default Color"] = true
 L["Color used when the remaining time exceeds all thresholds."] = true
 

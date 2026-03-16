@@ -7,7 +7,7 @@ local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl" --国服限定
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
 
--- 由 电视卫士 于 2026/03/09 为 HomeBound 1.33 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/03/16 为 HomeBound 1.35 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -36,12 +36,14 @@ hb_settings = hb_settings or {
 	completedAchievs = {},
 	completedQuest = {},
 	completedDrop = {},
+	completedDropNoXP = {},
 	favorites = {},
 	showMinimapButton = true,
 	tabFilters = {},
 	showVendorCheckmarks = true,
 	showMerchantCheckmarks = false,
-	hideTwitchDrop = false
+	hideTwitchDrop = false,
+	hideVendorCosts = false
 }
 dbHB = {minimap = {hide = false}}
 
@@ -192,30 +194,34 @@ local function AnchorPreviewToTooltip(previewFrame, tooltip)
 	previewFrame:Show()
 end
 
-local function IsItemCollected(itemID, noxp)
-	if hb_settings.completedDrop[itemID] then return true end
+local function IsItemCollected(itemID)
+	local decorData = db.decorItem and db.decorItem[itemID]
+	local noxp = decorData and decorData.noxp
+
+	if noxp and hb_settings.completedDropNoXP[itemID] then return true end
+	if not noxp and hb_settings.completedDrop[itemID] then return true end
+
 	if collectionCache[itemID] ~= nil then return collectionCache[itemID] end
 	
-	local decorData = db.decorItem and db.decorItem[itemID]
 	local decorID = decorData and decorData.decorID
-	if not decorID then 
+	if not decorID then
 		collectionCache[itemID] = false
-		return false 
+		return false
 	end
-	
-	if noxp == nil and decorData.noxp ~= nil then noxp = decorData.noxp end
 	
 	local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(1, decorID, true)
 	if info then
 		local isCollected = false
 		if noxp then
-			if info.quantity > 0 or info.remainingRedeemable > 0 then isCollected = true end
+			if info.quantity > 0 or info.remainingRedeemable > 0 or info.numPlaced > 0 then isCollected = true end
 		else
 			if info.firstAcquisitionBonus == 0 then isCollected = true end
 		end
 		
 		if isCollected then
-			hb_settings.completedDrop[itemID] = true
+			if noxp then hb_settings.completedDropNoXP[itemID] = true
+			else hb_settings.completedDrop[itemID] = true end
+			collectionCache[itemID] = true
 			return true
 		end
 	end
@@ -271,7 +277,7 @@ local function IsRewardComplete(reward)
 		local complete = GetVendorStatus(reward.id)
 		return complete
 	elseif currentTab == "drops" or currentTab == "professions" then
-		return IsItemCollected(reward.id, reward.noxp)
+		return IsItemCollected(reward.id)
 	end
 	if reward.type == "quest" then return IsQuestComplete(reward.id)
 	else return IsAchievementComplete(reward.id) end
@@ -341,6 +347,17 @@ noteTooltip.text:SetJustifyH("LEFT")
 noteTooltip.text:SetWidth(200)
 noteTooltip.text:SetTextColor(1, 1, 1)
 noteTooltip.text:SetWordWrap(true)
+
+local costTooltip = CreateFrame("Frame", "HB_CostTooltip", UIParent, "BackdropTemplate")
+costTooltip:SetFrameStrata("TOOLTIP")
+ApplyBackdrop(costTooltip, 0.05, 0.05, 0.05, 0.98)
+costTooltip:SetBackdropBorderColor(1, 0.82, 0, 1)
+costTooltip:Hide()
+costTooltip.text = costTooltip:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+costTooltip.text:SetFont(STANDARD_TEXT_FONT, 12)
+costTooltip.text:SetPoint("LEFT", 10, 0)
+costTooltip.text:SetJustifyH("LEFT")
+costTooltip.text:SetTextColor(1, 1, 1)
 
 local wowheadPopup = CreateFrame("Frame", "HB_WowheadLinkFrame", UIParent, "BackdropTemplate")
 wowheadPopup:SetSize(350, 90)
@@ -473,7 +490,9 @@ recipeTitle:SetFont(STANDARD_TEXT_FONT, 14); recipeTitle:SetText(db.L_RECIPE); r
 
 local vendorPopupCloseBtn = CreateFrame("Button", nil, vendorPopup, "UIPanelCloseButton")
 vendorPopupCloseBtn:SetPoint("TOPRIGHT", 0, 0); vendorPopupCloseBtn:SetSize(30, 30)
-vendorPopupCloseBtn:SetScript("OnClick", function() vendorPopup:Hide() end)
+vendorPopupCloseBtn:SetScript("OnClick", function() 
+	vendorPopup:Hide(); costTooltip:Hide()
+end)
 
 local function GetPopupIconFrame(index)
 	local container = popupIconCache[index]
@@ -531,6 +550,16 @@ local function GetPopupIconFrame(index)
 	return container
 end
 
+local function addCommasToNum(amount)
+	local formatted = tostring(amount)
+	local k
+	while true do  
+		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", '%1,%2')
+		if (k == 0) then break end
+	end
+	return formatted
+end
+
 local function PopupButton_OnEnter(self)
 	local container = self:GetParent():GetParent()
 	local borderFrame = container.borderFrame
@@ -549,8 +578,55 @@ local function PopupButton_OnEnter(self)
 			glow:SetColorTexture(1, 0.82, 0, 0.2)
 		end
 	end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	GameTooltip:SetHyperlink("item:" .. self.itemID)
+
+	local decorData = db.decorItem and db.decorItem[self.itemID]
+	local addCostTooltip = decorData and decorData.cost and not hb_settings.hideVendorCosts
+	local hasPopulatedCost = false
+
+	if addCostTooltip then
+		local cost = decorData.cost
+		local lines = {}
+		
+		if cost.gold then
+			table.insert(lines, string.format("%s |TInterface\\MoneyFrame\\UI-GoldIcon:16:16:0:0|t", addCommasToNum(cost.gold)))
+		end
+		if cost.currencies then
+			for currencyID, amount in pairs(cost.currencies) do
+				local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
+				local icon = info and info.iconFileID or "Interface\\Icons\\INV_Misc_QuestionMark"
+				table.insert(lines, string.format("%s |T%s:20:20:0:0|t", addCommasToNum(amount), icon))
+			end
+		end
+		if cost.items then
+			for reqItemID, amount in pairs(cost.items) do
+				local icon = GetItemIcon(reqItemID) or "Interface\\Icons\\INV_Misc_QuestionMark"
+				table.insert(lines, string.format("%s |T%s:20:20:0:0|t", addCommasToNum(amount), icon))
+			end
+		end
+		
+		if #lines > 0 then
+			costTooltip.text:SetText("|cffffd100".. db.COST .. "|r" .. table.concat(lines, "  "))
+			local textWidth = costTooltip.text:GetStringWidth()
+			local width = textWidth + 20
+			costTooltip:SetSize(width, 30)
+			
+			costTooltip:ClearAllPoints()
+			costTooltip:SetPoint("BOTTOMLEFT", self, "TOPRIGHT", 0, 0)
+			costTooltip:Show()
+			hasPopulatedCost = true
+		end
+	end
+
+	if hasPopulatedCost then
+		GameTooltip:SetOwner(self, "ANCHOR_NONE")
+		GameTooltip:SetHyperlink("item:" .. self.itemID)
+		GameTooltip:ClearAllPoints()
+		GameTooltip:SetPoint("BOTTOMLEFT", costTooltip, "TOPLEFT", 0, 0)
+	else
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetHyperlink("item:" .. self.itemID)
+	end
+	
 	GameTooltip:Show()
 end
 
@@ -565,7 +641,7 @@ local function PopupButton_OnLeave(self)
 		borderFrame:SetBackdropBorderColor(1, 1, 1, 1)
 	end
 	glow:SetColorTexture(0, 0, 0, 0.5)
-	GameTooltip:Hide()
+	GameTooltip:Hide(); costTooltip:Hide()
 end
 
 local function PopupButton_OnClick(self, button)
@@ -588,7 +664,7 @@ local function SetupPopupButton(container, data, typeStr)
 	btn.isRecipe = (typeStr == "recipe")
 	btn.isCollected = false
 	if typeStr == "vendor" then
-		btn.isCollected = IsItemCollected(itemID, data.noxp)
+		btn.isCollected = IsItemCollected(itemID)
 		borderFrame:SetBackdropBorderColor(btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, 1)
 		
 		if btn.isCollected and hb_settings.showVendorCheckmarks then 
@@ -844,6 +920,7 @@ frame:SetScript("OnHide", function()
 	if wowheadPopup and wowheadPopup:IsShown() then wowheadPopup:Hide() end
 	if supportFrame and supportFrame:IsShown() then supportFrame:Hide() end
 	if vendorPopup and vendorPopup:IsShown() then vendorPopup:Hide() end
+	if costTooltip and costTooltip:IsShown() then costTooltip:Hide() end
 end)
 
 local titleBg = frame:CreateTexture(nil, "BACKGROUND")
@@ -914,7 +991,7 @@ local function UpdateTwitchDrop()
 	end
 
 	local info = C_HousingCatalog.GetCatalogEntryInfoByRecordID(1, TWITCH_DROP_DECOR_ID, true)
-	if info and (info.quantity > 0 or info.remainingRedeemable > 0) then
+	if info and (info.quantity > 0 or info.remainingRedeemable > 0 or info.numPlaced > 0) then
 		twitchDropFrame:Hide()
 		return
 	end
@@ -1426,7 +1503,7 @@ local function CreateVendorLine(parent, vendor, y)
 end
 
 local function CreateDropLine(parent, dropItem, y)
-	local isComplete = IsItemCollected(dropItem.id, dropItem.noxp)
+	local isComplete = IsItemCollected(dropItem.id)
 	local itemName, isLoading = GetCachedItemName(dropItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local leftText = itemName
@@ -1533,7 +1610,7 @@ local function CreateDropLine(parent, dropItem, y)
 end
 
 local function CreateProfessionLine(parent, profItem, y)
-	local isComplete = IsItemCollected(profItem.id, profItem.noxp)
+	local isComplete = IsItemCollected(profItem.id)
 	local itemName = GetCachedItemName(profItem.id)
 	local line = AcquireLine(parent); line:SetPoint("TOPLEFT", 10, y)
 	local skillString = (profItem.skill or "Skill") .. " (" .. (profItem.skillNeeded or 0) .. ")"
@@ -1913,14 +1990,21 @@ local function CreateOptionsPanel()
 		UpdateTwitchDrop()
 	end)
 
+	local hideCostsCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+	hideCostsCheck:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -10)
+	hideCostsCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); hideCostsCheck.Text:SetTextColor(1, 0.82, 0); hideCostsCheck.Text:SetText(db.HIDE_COSTS)
+	hideCostsCheck:SetChecked(hb_settings.hideVendorCosts)
+	hideCostsCheck:SetScript("OnClick", function(self)
+		hb_settings.hideVendorCosts = self:GetChecked()
+	end)
+
 	local scaleLabel = configFrame:CreateFontString(nil, "ARTWORK")
-	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText(db.L_UI_SCALE)
+	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", hideCostsCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText(db.L_UI_SCALE)
 	local scaleSlider = CreateFrame("Slider", nil, configFrame, "MinimalSliderWithSteppersTemplate")
 	scaleSlider:SetWidth(200)
 	scaleSlider:SetHeight(20)
 	scaleSlider:SetPoint("TOPLEFT", scaleLabel, "BOTTOMLEFT", 0, -10)
-	scaleSlider:Init(hb_settings.scale or 1.0, 0.5, 1.5, 20, {
-		[MinimalSliderWithSteppersMixin.Label.Right] = function(value)
+	scaleSlider:Init(hb_settings.scale or 1.0, 0.5, 1.5, 20, {[MinimalSliderWithSteppersMixin.Label.Right] = function(value)
 			return string.format("%.2f", value)
 		end
 	})
@@ -1929,7 +2013,7 @@ local function CreateOptionsPanel()
 	scaleSlider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
 		local rounded = tonumber(string.format("%.2f", value))
 		hb_settings.scale = rounded
-		frame:SetScale(rounded); supportFrame:SetScale(rounded); vendorPopup:SetScale(rounded); wowheadPopup:SetScale(rounded)
+		frame:SetScale(rounded); supportFrame:SetScale(rounded); vendorPopup:SetScale(rounded); wowheadPopup:SetScale(rounded); costTooltip:SetScale(rounded)
 	end)
 	local keybindLabel = configFrame:CreateFontString(nil, "ARTWORK")
 	keybindLabel:SetFont(STANDARD_TEXT_FONT, 14); keybindLabel:SetTextColor(1, 0.82, 0); keybindLabel:SetPoint("TOPLEFT", scaleSlider, "BOTTOMLEFT", 0, -30); keybindLabel:SetText(db.L_TOGGLE_KEYBIND)
@@ -2040,16 +2124,21 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		hb_settings.completedAchievs = hb_settings.completedAchievs or {}
 		hb_settings.completedQuest = hb_settings.completedQuest or {}
 		hb_settings.completedDrop = hb_settings.completedDrop or {}
+		hb_settings.completedDropNoXP = hb_settings.completedDropNoXP or {}
 		hb_settings.favorites = hb_settings.favorites or {}
 		
 		if hb_settings.showVendorCheckmarks == nil then hb_settings.showVendorCheckmarks = true end
 		if hb_settings.showMerchantCheckmarks == nil then hb_settings.showMerchantCheckmarks = false end
 		if hb_settings.hideTwitchDrop == nil then hb_settings.hideTwitchDrop = false end
+		if hb_settings.hideVendorCosts == nil then hb_settings.hideVendorCosts = false end
 		
 		db.decorIdToItemId = {}
 		if db.decorItem then
-			for itemID, data in pairs(db.decorItem) do db.decorIdToItemId[data.decorID] = itemID end
+			for itemID, data in pairs(db.decorItem) do
+				db.decorIdToItemId[data.decorID] = itemID
+			end
 		end
+		
 		hb_settings.showMinimapButton = hb_settings.showMinimapButton == nil and true or hb_settings.showMinimapButton
 		if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
 		if hb_settings.closeOnEsc == nil then hb_settings.closeOnEsc = true end
@@ -2098,7 +2187,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 			if searcherTimer then searcherTimer:Cancel(); searcherTimer = nil end
 			if UnitFactionGroup("player") == "Horde" then currentFaction = 2 end
 			local scale = hb_settings.scale or 1.0
-			frame:SetScale(scale); supportFrame:SetScale(scale); vendorPopup:SetScale(scale); wowheadPopup:SetScale(scale)
+			frame:SetScale(scale); supportFrame:SetScale(scale); vendorPopup:SetScale(scale); wowheadPopup:SetScale(scale); costTooltip:SetScale(scale)
 			BuildUI()
 			CreateOptionsPanel()
 			UpdateEscBehavior()
@@ -2121,13 +2210,30 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 	elseif event == "HOUSE_DECOR_ADDED_TO_CHEST" then
 		local decorID = ...
 		local itemID = db.decorIdToItemId[decorID]
-		if itemID and not hb_settings.completedDrop[itemID] then
-			hb_settings.completedDrop[itemID] = true
-			for npcID, info in pairs(vendorSessionCache) do
-				if not info.isComplete then vendorSessionCache[npcID] = nil; GetVendorStatus(npcID) end
+		if itemID then
+			local decorData = db.decorItem and db.decorItem[itemID]
+			local noxp = decorData and decorData.noxp
+			
+			local isNewlyCollected = false
+			if noxp then
+				if not hb_settings.completedDropNoXP[itemID] then
+					hb_settings.completedDropNoXP[itemID] = true
+					isNewlyCollected = true
+				end
+			else
+				if not hb_settings.completedDrop[itemID] then
+					hb_settings.completedDrop[itemID] = true
+					isNewlyCollected = true
+				end
 			end
-			collectionCache[itemID] = nil
-			BuildUI()
+			
+			if isNewlyCollected then
+				for npcID, info in pairs(vendorSessionCache) do
+					if not info.isComplete then vendorSessionCache[npcID] = nil; GetVendorStatus(npcID) end
+				end
+				collectionCache[itemID] = nil
+				BuildUI()
+			end
 		end
 		if decorID == TWITCH_DROP_DECOR_ID then
 			UpdateTwitchDrop()

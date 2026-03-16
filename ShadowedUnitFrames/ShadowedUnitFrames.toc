@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][界面]|r ShadowedUnitFrames
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r SUF头像增强
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r SUF頭像增強
@@ -11,7 +11,7 @@
 ## Category-zhTW: 界面
 ## Notes: Moooooooooooooooooo
 ## Author: Shadowed
-## Version: v4.4.27
+## Version: v4.4.28
 ## SavedVariables: ShadowedUFDB
 ## X-Website: https://www.curseforge.com/wow/addons/shadowed-unit-frames
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, LibDualSpec-1.0, LibSpellRange-1.0, UTF8, Clique
@@ -35,6 +35,7 @@ localization\zhTW.lua
 
 ShadowedUnitFrames.xml
 ShadowedUnitFrames.lua
+modules\performance.lua
 modules\helpers.lua
 modules\units.lua
 modules\layout.lua

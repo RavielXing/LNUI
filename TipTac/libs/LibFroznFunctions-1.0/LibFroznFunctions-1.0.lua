@@ -9,7 +9,7 @@
 
 -- create new library
 local LIB_NAME = "LibFroznFunctions-1.0";
-local LIB_MINOR = 58; -- bump on changes
+local LIB_MINOR = 59; -- bump on changes
 
 if (not LibStub) then
 	error(LIB_NAME .. " requires LibStub.");
@@ -131,6 +131,7 @@ LFF_GEAR_SCORE_ALGORITHM = {
 --         .optionsSliderTemplate                                                              = options slider template ("OptionsSliderTemplate". since df 10.0.0, catac 4.4.0 and 1.15.4 "UISliderTemplateWithLabels")
 --         .skyriding                                                                          = true/false if skyriding is available (since df 10.0.2)
 --         .challengeMode                                                                      = true/false if challenge mode is available (since Legion 7.0.3)
+--         .unitCanBeSecretValue                                                               = true/false if unit can be a secret value (since mn 12.0.0)
 --         .GetMountFromSpellNotPossibleInCombat                                               = true/false if calling C_MountJournal.GetMountFromSpell() isn't possible in combat because spellID is a secret value in this case (since mn 12.0.0)
 --         .aurasCooldownCountAndDebuffTypeNotAvailableInCombat                                = true/false if the cooldown, count and debuff type of the auras are not available in combat because of secret values (since mn 12.0.0)
 LibFroznFunctions.hasWoWFlavor = {
@@ -157,6 +158,7 @@ LibFroznFunctions.hasWoWFlavor = {
 	optionsSliderTemplate = "UISliderTemplateWithLabels",
 	skyriding = (C_MountJournal and C_MountJournal.SwapDynamicFlightMode and true or false), -- see MountJournalDynamicFlightModeButtonMixin:OnClick() in "Blizzard_MountCollection.lua"
 	challengeMode = (C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and true or false),
+	unitCanBeSecretValue = true,
 	GetMountFromSpellNotPossibleInCombat = true,
 	aurasCooldownCountAndDebuffTypeNotAvailableInCombat = true
 };
@@ -196,6 +198,7 @@ if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.
 	LibFroznFunctions.hasWoWFlavor.ShoppingTooltipHasCompareHeader = false;
 end
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) or (LibFroznFunctions.isWoWFlavor.DF) or (LibFroznFunctions.isWoWFlavor.TWW) then
+	LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue = false;
 	LibFroznFunctions.hasWoWFlavor.GetMountFromSpellNotPossibleInCombat = false;
 	LibFroznFunctions.hasWoWFlavor.aurasCooldownCountAndDebuffTypeNotAvailableInCombat = false;
 end
@@ -248,6 +251,25 @@ end
 function LibFroznFunctions:IsSecretValue(value)
 	if (issecretvalue) then
 		return issecretvalue(value);
+	end
+	
+	return false;
+end
+
+-- check if GameTooltip has any child frame with tainted widget container's property shownWidgetCount
+--
+-- workaround for blizzard bug in mn 12.0.0:
+-- WorldQuestsList (tainting the AreaPOI hover chain) can taint property shownWidgetCount on widget container frames of the GameTooltip.
+-- calling SetPadding() or SetBackdrop() when this is tainted infects the tooltip's layout state with secret values and
+-- can trigger a comparison error in "LayoutFrame.lua" via the widget layout update mechanism.
+--
+-- @param  tip  tooltip
+-- @return true if any child frame has tainted property shownWidgetCount, false otherwise.
+function LibFroznFunctions:HasTipTaintedWidgetContainer(tip)
+	for _, child in next, { tip:GetChildren() } do
+		if (self:IsSecretValue(child.shownWidgetCount)) then
+			return true;
+		end
 	end
 	
 	return false;
@@ -1806,7 +1828,7 @@ function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCate
 		if (parentCategoryName) then
 			local category = Settings.GetCategory(parentCategoryName);
 			local subcategory, layout = Settings.RegisterCanvasLayoutSubcategory(category, frame, categoryName, categoryName);
-			-- subcategory.ID = categoryName;
+			subcategory.ID = categoryName;
 		else
 			local category, layout = Settings.RegisterCanvasLayoutCategory(frame, categoryName, categoryName);
 			-- category.ID = categoryName;
@@ -2191,7 +2213,7 @@ local function getClassColor(classFile, customClassColors)
 end
 
 function LibFroznFunctions:GetClassColor(classID, alternateClassIDIfNotFound, customClassColors)
-	local classInfo = (classID and C_CreatureInfo.GetClassInfo(classID)) or (alternateClassIDIfNotFound and C_CreatureInfo.GetClassInfo(alternateClassIDIfNotFound));
+	local classInfo = ((not self:IsSecretValue(classID)) and classID and C_CreatureInfo.GetClassInfo(classID)) or (alternateClassIDIfNotFound and C_CreatureInfo.GetClassInfo(alternateClassIDIfNotFound));
 	
 	return classInfo and getClassColor(classInfo.classFile, customClassColors);
 end
@@ -2203,7 +2225,7 @@ end
 -- @param  customClassColors             optional. custom class colors
 -- @return ColorMixin  returns nil if class file for param "classFile" and "alternateClassFileIfNotFound" doesn't exist.
 function LibFroznFunctions:GetClassColorByClassFile(classFile, alternateClassFileIfNotFound)
-	return getClassColor(classFile, customClassColors) or getClassColor(alternateClassFileIfNotFound, customClassColors);
+	return ((not self:IsSecretValue(classFile)) and getClassColor(classFile, customClassColors)) or (alternateClassFileIfNotFound and getClassColor(alternateClassFileIfNotFound, customClassColors));
 end
 
 -- get power color
@@ -3248,7 +3270,7 @@ function LibFroznFunctions:RecalculateSizeOfGameTooltip(tip)
 	
 	local paddingRight, paddingBottom, paddingLeft, paddingTop = tip:GetPadding();
 	
-	if (self:IsSecretValue(paddingRight)) then
+	if (self:IsSecretValue(paddingRight)) or (self:HasTipTaintedWidgetContainer(tip)) then
 		return;
 	end
 	
@@ -3397,7 +3419,7 @@ function LFF_GetAuraDescriptionFromSpellData(unitID, index, filter, callbackForA
 	if (type(callbackForAuraData) == "function") and (unitGUID) then
 		local _unitGUID = UnitGUID(unitID);
 		
-		if (_unitGUID ~= unitGUID) then
+		if (LibFroznFunctions:IsSecretValue(_unitGUID)) or (_unitGUID ~= unitGUID) then
 			return;
 		end
 	end
@@ -3598,7 +3620,9 @@ function LibFroznFunctions:TextureExists(textureFile)
 	textureExistsTexture:SetTexture("?");
 	textureExistsTexture:SetTexture(textureFile);
 	
-	return (textureExistsTexture:GetTexture() ~= "?");
+	local currentTextureFile = textureExistsTexture:GetTexture();
+	
+	return (currentTextureFile) and (currentTextureFile ~= "?");
 end
 
 -- create texture markup with aspect ratio

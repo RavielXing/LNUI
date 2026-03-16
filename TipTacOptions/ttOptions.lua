@@ -368,6 +368,29 @@ tinsert(ttOptionsAnchors, { type = "Header", label = "鼠标跟随设置", enabl
 tinsert(ttOptionsAnchors, { type = "Slider", var = "mouseOffsetX", label = "鼠标跟随X轴偏移值", min = -200, max = 200, step = 1, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end });
 tinsert(ttOptionsAnchors, { type = "Slider", var = "mouseOffsetY", label = "鼠标跟随Y轴偏移值", min = -200, max = 200, step = 1, enabled = function(factory) return factory:GetConfigValue("enableAnchor") end });
 
+-- Icons
+local ttOptionsIcons = {
+	{ type = "Header", label = "目标单位提示图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
+};
+
+if (LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue) then
+	tinsert(ttOptionsIcons, { type = "Check", var = "iconUnitIsSecretValue", label = "显示\"秘密值属性\"图标", tip = "若目标单位属性为秘密值，则在提示旁显示锁定图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end });
+end
+
+tinsert(ttOptionsIcons, { type = "Check", var = "iconRaid", label = "显示团队标记图标", tip = "在提示旁显示团队标记图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end });
+tinsert(ttOptionsIcons, { type = "Check", var = "iconFaction", label = "显示阵营图标", tip = "若目标单位开启PvP状态，则在提示旁显示阵营图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end });
+tinsert(ttOptionsIcons, { type = "Check", var = "iconCombat", label = "显示战斗状态图标", tip = "若目标单位处于战斗状态，则在提示旁显示战斗图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end });
+tinsert(ttOptionsIcons, { type = "Check", var = "iconClass", label = "显示职业图标", tip = "对玩家单位，将在鼠标提示旁显示职业图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end });
+
+tinsert(ttOptionsIcons, { type = "Slider", var = "iconSize", label = "图标大小", min = 8, max = 100, step = 1, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
+tinsert(ttOptionsIcons, { type = "Slider", var = "iconMaxIcons", label = "最大图标数", min = 1, max = 4, step = 1, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
+tinsert(ttOptionsIcons, { type = "DropDown", var = "iconAnchor", label = "图标锚点", list = DROPDOWN_ANCHORPOS, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end, y = 10 });
+tinsert(ttOptionsIcons, { type = "DropDown", var = "iconAnchorHorizontalAlign", label = "水平对齐", list = DROPDOWN_ANCHORHALIGN, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) and (factory:GetConfigValue("iconAnchor") == "TOP" or factory:GetConfigValue("iconAnchor") == "BOTTOM") end });
+tinsert(ttOptionsIcons, { type = "DropDown", var = "iconAnchorVerticalAlign", label = "垂直对齐", list = DROPDOWN_ANCHORVALIGN, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) and (factory:GetConfigValue("iconAnchor") == "LEFT" or factory:GetConfigValue("iconAnchor") == "RIGHT") end });
+tinsert(ttOptionsIcons, { type = "DropDown", var = "iconAnchorGrowDirection", label = "延展方向", list = DROPDOWN_ANCHORGROWDIRECTION, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
+tinsert(ttOptionsIcons, { type = "Slider", var = "iconOffsetX", label = "图标X轴偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
+tinsert(ttOptionsIcons, { type = "Slider", var = "iconOffsetY", label = "图标Y轴偏移", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end });
+
 -- Hiding
 local ttOptionsHiding = {};
 priority = 0;
@@ -664,23 +687,7 @@ local options = {
 	{
 		category = "图标",
 		enabled = { type = "Check", var = "enableIcons", tip = "启用鼠标提示额外图标" },
-		options = {
-			{ type = "Header", label = "框架和单位提示的图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
-			
-			{ type = "Check", var = "iconRaid", label = "显示团队标记", tip = "在TipTac旁边显示团队标记图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
-			{ type = "Check", var = "iconFaction", label = "显示阵营", tip = "在TipTac旁边显示阵营图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
-			{ type = "Check", var = "iconCombat", label = "显示战斗状态", tip = "当目标处于战斗状态时，在TipTac旁边显示战斗状态图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
-			{ type = "Check", var = "iconClass", label = "显示职业", tip = "当目标为玩家角色时，在TipTac旁边显示职业图标", enabled = function(factory) return factory:GetConfigValue("enableIcons") end },
-			
-			{ type = "Slider", var = "iconSize", label = "图标大小", min = 8, max = 100, step = 1, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end },
-			{ type = "Slider", var = "iconMaxIcons", label = "图标数量", min = 1, max = 4, step = 1, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end },
-			{ type = "DropDown", var = "iconAnchor", label = "图标锚点", list = DROPDOWN_ANCHORPOS, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end, y = 10 },
-			{ type = "DropDown", var = "iconAnchorHorizontalAlign", label = "水平对齐", list = DROPDOWN_ANCHORHALIGN, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) and (factory:GetConfigValue("iconAnchor") == "TOP" or factory:GetConfigValue("iconAnchor") == "BOTTOM") end },
-			{ type = "DropDown", var = "iconAnchorVerticalAlign", label = "垂直对齐", list = DROPDOWN_ANCHORVALIGN, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) and (factory:GetConfigValue("iconAnchor") == "LEFT" or factory:GetConfigValue("iconAnchor") == "RIGHT") end },
-			{ type = "DropDown", var = "iconAnchorGrowDirection", label = "排列方向", list = DROPDOWN_ANCHORGROWDIRECTION, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end },
-			{ type = "Slider", var = "iconOffsetX", label = "图标X轴位置", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end },
-			{ type = "Slider", var = "iconOffsetY", label = "图标Y轴位置", min = -200, max = 200, step = 0.5, enabled = function(factory) return factory:GetConfigValue("enableIcons") and (factory:GetConfigValue("iconRaid") or factory:GetConfigValue("iconFaction") or factory:GetConfigValue("iconCombat") or factory:GetConfigValue("iconClass")) end },
-		}
+		options = ttOptionsIcons
 	},
 	-- Anchors
 	{
@@ -981,8 +988,8 @@ local function Reset_OnClick(self)
 		if (option.var) then
 			cfg[option.var] = nil;	-- when cleared, they will read the default value from the metatable
 		end
-		configDb:RegisterDefaults(configDb.defaults);
 	end
+	configDb:RegisterDefaults(configDb.defaults);
 	TipTac:ApplyConfig();
 	f:BuildCategoryPage();
 	f:BuildCategoryList();

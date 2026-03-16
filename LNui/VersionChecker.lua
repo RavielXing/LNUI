@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 456.1
+    local version = 458
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,22 +140,38 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月12日更新内容][456-1版]：|r
-1.老农聊天条(LNuiChat)：①输入框自适应聊天框长度；
-②图标/纯文字模式切换(设置界面默认为图标)；③优化
-2.便捷小工具插件(Plumber)升级到1.8.9-c
-3.全职业天赋汇总(MurlokExport)升级到20260311.014906
-4.地图标记(HandyNotes)各模块升级到140
-5.控制技能提示(MiniCC)升级到2.33.0
-6.技能冷却计时(MinimalistCooldownEdge)升级到3.3.5
-7.稀有精英探测(RareScanner)升级到12.0.1.14
-8.装备装等观察(ItemInfoOverlay)升级到2.3.35
-9.地图标记(HandyNotes)各模块升级到141
-10.团队报警(DBM)回归（DBM-Core-12.0.30、DBM-Dungeons-r237）
-11.Cell团队框架(Cell)升级到回归
-12.游戏界面移动(BlizzMove)升级到3.7.30
-13.装备装等观察(ItemInfoOverlay)升级到2.3.36
-14.老农插件中心(!!!163UI!!!)升级到20260311
+        content:SetText([[|cff19CCF9[2026年3月17日更新内容][458版]：|r
+1.新增：恶龙咆哮采用双重确认机制，减少误报（感谢 男爵凯恩 @ NGA）
+2.新增：拍卖行购物助手（感谢 独处。 @ NGA）
+3.新增：头像和目标血条数值简化“万亿”
+4.大脚工匠(BFCraftsman)升级到21
+5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.17
+6.大米战利品查询(KeystoneLoot)升级到2.1.2
+7.技能冷却计时(MinimalistCooldownEdge)升级到3.4.6
+8.全职业天赋汇总(MurlokExport)升级到20260315.020730
+9.直观客人订单列表(PatronOffers)各模块升级到8.3.2
+10.便捷小工具插件(Plumber)升级到1.8.9-d
+11.稀有精英探测(RareScanner)升级到12.0.1.15
+12.角色进度查询(SavedInstances)升级到12.0.3
+13.拍卖小助手(Auctionator)升级到319
+14.背包增强插件(Baganator)升级到793
+15.地图标记(HandyNotes)各模块升级到142
+16.装备比较评分(Pawn)升级到2.13.7
+17.姓名板助手(Platynator)升级到347
+18.背包物品同步(Syndicator)升级到264
+19.世界任务增强(WorldQuestTracker)升级到12.0.1.553
+20.CD就緒(CooldownDone)回归（1.6.1）
+21.多米诺动作条(Dominos)升级到11.2.19
+22.家宅装饰清单(HomeBound)升级到1.35_CN
+23.老农聊天条(LNuiChat)升级到20260315
+24.饰品管理(GearBar)新增
+25.坐骑收藏增强(MountJournalEnhanced)升级到2.53.3
+26.大米路线规划(MythicDungeonTools)升级到6.0.7
+27.地图NPC标记(RoyMapGuide)升级到1.3
+28.SUF头像增强(ShadowedUnitFrames)升级到4.4.29
+29.库文件(!!!Libs)升级到20260316
+30.鼠标提示增强(TipTac)升级到26.03.15
+31.控制技能提示(MiniCC)升级到2.34.0
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

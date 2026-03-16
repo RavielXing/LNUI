@@ -661,9 +661,8 @@ end
 function AutoTurnIn:GetNPCGUID()
 	local a = UnitGUID("npc")
 	if not a then return nil end
-	-- 使用 tostring() 来去污染安全字符串，使其可以进行字符串操作
-	a = tostring(a)
-	return select(3, a:find("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+	-- 12.0版本中 UnitGUID 返回安全字符串，必须使用 string.find 而不是 :find
+	return select(3, string.find(tostring(a), "Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
 end
 
 function AutoTurnIn:isDarkmoonAndAllowed(questCount)
@@ -1089,7 +1088,7 @@ function AutoTurnIn:QUEST_COMPLETE()
 		if numOptions > 1 then
 			local function getItemId(typeStr, index)
 				local link = GetQuestItemLink(typeStr, index)
-				return link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
+				return link and string.match(link, "%b::"):gsub(":", "") or self.ERRORVALUE
 			end
 
 			local itemID = getItemId("choice", 1)

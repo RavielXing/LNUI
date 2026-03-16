@@ -91,10 +91,10 @@ local function ResizeToFitText(self, frame, fontString, hPadding, vPadding, call
 
     self:SetScript("OnUpdate", function(self, elapsed)
         if hPadding then
-            frame:SetWidth(ceil(fontString:GetWidth() + hPadding))
+            frame:SetWidth(ceil(fontString:GetStringWidth() + hPadding))
         end
         if vPadding then
-            frame:SetHeight(ceil(fontString:GetHeight() + vPadding))
+            frame:SetHeight(ceil(fontString:GetStringHeight() + vPadding))
         end
 
         self.elapsed = self.elapsed + elapsed
@@ -437,10 +437,10 @@ end
 ---@param length? number
 ---@param prefix? string|number
 ---@param suffix? string|number
-function AF.SetText(fs, text, length, prefix, suffix)
+function AF.SetText(fs, text, length, prefix, suffix, relativeTo)
     if length and length > 0 then
         if length <= 1 then
-            local width = fs:GetParent():GetWidth() - 2
+            local width = (relativeTo or fs:GetParent()):GetWidth() - 2
             for i = utf8len(text), 0, -1 do
                 fs:SetText(utf8sub(text, 1, i))
                 if fs:GetWidth() / width <= length then

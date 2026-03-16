@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][团队]|r DBM-Party-MoP
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r DBM-队伍 (熊猫人之谜)
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r DBM-隊伍 (熊貓人之謎)

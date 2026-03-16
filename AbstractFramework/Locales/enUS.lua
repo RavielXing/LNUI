@@ -1,4 +1,5 @@
 ---@class AbstractFramework
+---@field L AF_Locale
 local AF = select(2, ...)
 
 ---@class AF_Locale
@@ -38,6 +39,7 @@ local AF = select(2, ...)
 ---@field ["Bleed"] string
 ---@field ["Blizzard"] string
 ---@field ["Border Color"] string
+---@field ["Border"] string
 ---@field ["Bottom to Top, then Left"] string
 ---@field ["Bottom to Top, then Right"] string
 ---@field ["Bottom to Top"] string
@@ -61,8 +63,10 @@ local AF = select(2, ...)
 ---@field ["Confirm deletion?"] string
 ---@field ["Contributors"] string
 ---@field ["Copy"] string
+---@field ["Cosine"] string
 ---@field ["Create"] string
 ---@field ["Ctrl Click"] string
+---@field ["Cubic"] string
 ---@field ["Current"] string
 ---@field ["Curse"] string
 ---@field ["Custom"] string
@@ -90,6 +94,9 @@ local AF = select(2, ...)
 ---@field ["Enabled"] string
 ---@field ["Export"] string
 ---@field ["Feedback & Suggestions"] string
+---@field ["Feign"] string
+---@field ["FEIGN"] string
+---@field ["Fill"] string
 ---@field ["Font Size"] string
 ---@field ["Font"] string
 ---@field ["Fonts"] string
@@ -128,6 +135,7 @@ local AF = select(2, ...)
 ---@field ["LEFT"] string
 ---@field ["Length"] string
 ---@field ["Level"] string
+---@field ["Linear"] string
 ---@field ["Link"] string
 ---@field ["Links"] string
 ---@field ["Loading..."] string
@@ -162,6 +170,7 @@ local AF = select(2, ...)
 ---@field ["Next"] string
 ---@field ["No"] string
 ---@field ["None"] string
+---@field ["Normal"] string
 ---@field ["Offline"] string
 ---@field ["OFFLINE"] string
 ---@field ["Offset"] string
@@ -170,6 +179,7 @@ local AF = select(2, ...)
 ---@field ["Options"] string
 ---@field ["Orientation"] string
 ---@field ["Outline"] string
+---@field ["Overlay"] string
 ---@field ["Padding"] string
 ---@field ["Parent"] string
 ---@field ["Paste"] string
@@ -220,6 +230,7 @@ local AF = select(2, ...)
 ---@field ["Sort Method"] string
 ---@field ["Sort"] string
 ---@field ["Spacing"] string
+---@field ["Step"] string
 ---@field ["Style"] string
 ---@field ["TANK"] string
 ---@field ["Text Color"] string
@@ -243,6 +254,7 @@ local AF = select(2, ...)
 ---@field ["TOPRIGHT"] string
 ---@field ["Total"] string
 ---@field ["Translators"] string
+---@field ["Type"] string
 ---@field ["Undo"] string
 ---@field ["Up"] string
 ---@field ["Version"] string
@@ -310,6 +322,7 @@ AF.L = setmetatable({
     ["Default"] = _G.DEFAULT,
     ["Custom"] = _G.CUSTOM,
     ["Class"] = _G.CLASS,
+    ["Type"] = _G.TYPE,
 
     ["High"] = _G.HIGH,
     ["Medium"] = _G.LOAD_MEDIUM,

@@ -22,7 +22,6 @@ local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSProvider = private.ImportLib("RareScannerProvider")
-local RSTooltip = private.ImportLib("RareScannerTooltip")
 
 -- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");

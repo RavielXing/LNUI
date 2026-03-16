@@ -117,6 +117,34 @@ function AF.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha, hideAfterFade)
     end
 end
 
+---@param timeToFade number|nil default is 0.25
+---@param targetAlpha number target alpha value (0~1)
+function AF.FrameFadeTo(frame, timeToFade, targetAlpha)
+    if frame._fade then
+        frame._fade.fadeTimer = nil
+    else
+        frame._fade = {}
+    end
+
+    local startAlpha = frame:GetAlpha()
+    frame._fade.timeToFade = timeToFade or 0.25
+    frame._fade.startAlpha = startAlpha
+    frame._fade.endAlpha = targetAlpha
+    frame._fade.hideAfterFade = nil
+
+    if targetAlpha >= startAlpha then
+        frame._fade.mode = "IN"
+        frame._fade.diffAlpha = targetAlpha - startAlpha
+    else
+        frame._fade.mode = "OUT"
+        frame._fade.diffAlpha = startAlpha - targetAlpha
+    end
+
+    if frame._fade.startAlpha ~= frame._fade.endAlpha then
+        FrameFade(frame, frame._fade)
+    end
+end
+
 ---------------------------------------------------------------------
 -- continual fade in and out
 ---------------------------------------------------------------------
@@ -590,7 +618,7 @@ end
 --                         self managed animations                         --
 -----------------------------------------------------------------------------
 ---------------------------------------------------------------------
--- fade-in/out animation group
+-- fade-in/out
 ---------------------------------------------------------------------
 local fade_in_out = {
     FadeIn = function(region)
@@ -618,8 +646,17 @@ local fade_in_out = {
         region:SetAlpha(0)
         region:Hide()
     end,
+
+    SetFadeDuration = function(region, duration)
+        if not (duration and region.fadeIn and region.fadeOut) then return end
+
+        region.fadeIn.alpha:SetDuration(duration)
+        region.fadeOut.alpha:SetDuration(duration)
+    end
 }
 
+-- add serveral methods to region for fade-in-out animation
+-- methods: FadeIn, FadeOut, ShowNow, HideNow, SetFadeDuration
 function AF.CreateFadeInOutAnimation(region, duration, noHide)
     duration = duration or 0.25
 
@@ -671,12 +708,12 @@ function AF.CreateFadeInOutAnimation(region, duration, noHide)
     -----------------------------------------------------------------
 end
 
-function AF.SetFadeInOutAnimationDuration(region, duration)
-    if not (duration and region.fadeIn and region.fadeOut) then return end
+-- function AF.SetFadeInOutAnimationDuration(region, duration)
+--     if not (duration and region.fadeIn and region.fadeOut) then return end
 
-    region.fadeIn.alpha:SetDuration(duration)
-    region.fadeOut.alpha:SetDuration(duration)
-end
+--     region.fadeIn.alpha:SetDuration(duration)
+--     region.fadeOut.alpha:SetDuration(duration)
+-- end
 
 ---------------------------------------------------------------------
 -- continual fade-in-out
@@ -685,6 +722,7 @@ local function FadeInOut(region)
     region.fade:Restart()
 end
 
+-- add a "FadeInOut" method to region, which plays fade in and out animation continually with a delay between them
 function AF.CreateContinualFadeInOutAnimation(region, duration, delay)
     duration = duration or 0.25
     delay = delay or 1

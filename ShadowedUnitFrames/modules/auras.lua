@@ -5,6 +5,18 @@ local mainHand, offHand, tempEnchantScan = {time = 0}, {time = 0}
 local canCure = ShadowUF.Units.canCure
 ShadowUF:RegisterModule(Auras, "auras", ShadowUF.L["Auras"])
 
+local FILTER_STRINGS = {
+	HELPFUL = {PLAYER = "HELPFUL|PLAYER", RAID = "HELPFUL|RAID", RAID_PLAYER_DISPELLABLE = "HELPFUL|RAID_PLAYER_DISPELLABLE"},
+	HARMFUL = {PLAYER = "HARMFUL|PLAYER", RAID = "HARMFUL|RAID", RAID_PLAYER_DISPELLABLE = "HARMFUL|RAID_PLAYER_DISPELLABLE"},
+}
+
+local AURA_TYPES = {"buffs", "debuffs"}
+
+local _scanUnit, _scanFilter
+local function _safeGetAuraSlots()
+	return {C_UnitAuras.GetAuraSlots(_scanUnit, _scanFilter)}
+end
+
 function Auras:OnEnable(frame)
 	frame.auras = frame.auras or {}
 
@@ -407,7 +419,7 @@ local function updateGroup(self, groupKey, config, reverseConfig)
 		mainHand.has = false
 		offHand.time = 0
 		offHand.has = false
-		timeElapsed = 0.50 -- Force immediate scan on next OnUpdate
+		timeElapsed = ShadowUF.Performance:GetRate("tempEnchantScan") -- Force immediate scan on next OnUpdate
 		group:SetScript("OnUpdate", tempEnchantScan)
 	else
 		group:SetScript("OnUpdate", nil)
@@ -463,32 +475,45 @@ function Auras:OnLayoutApplied(frame, config)
 
 	-- Setup anchor-to-anchor logic
 	frame.auras.anchorPairs = {}
-	
+
 	for i = 1, 6 do
 		local buffsConfig = config.auras.buffs and config.auras.buffs[i]
 		local debuffsConfig = config.auras.debuffs and config.auras.debuffs[i]
 		local buffsGroup = frame.auras["buffs" .. i]
 		local debuffsGroup = frame.auras["debuffs" .. i]
-		
+
+		-- Clear skipScan on both groups (may have been set by a previous layout)
+		if( buffsGroup ) then buffsGroup.skipScan = nil end
+		if( debuffsGroup ) then debuffsGroup.skipScan = nil end
+
 		if( buffsConfig and buffsConfig.enabled and debuffsConfig and debuffsConfig.enabled and buffsGroup and debuffsGroup ) then
+			local anchorOnConfig, parentGroup, childGroup, parentConfig, childConfig
 			if( buffsConfig.anchorOn ) then
-				-- Buffs anchored to Debuffs
-				frame.auras.anchorPairs[i] = {
-					parent = debuffsGroup,
-					child = buffsGroup,
-					parentConfig = debuffsConfig,
-					childConfig = buffsConfig
-				}
-				buffsGroup.forcedAnchorPoint = debuffsConfig.anchorPoint
+				anchorOnConfig = buffsConfig
+				parentGroup, childGroup = debuffsGroup, buffsGroup
+				parentConfig, childConfig = debuffsConfig, buffsConfig
 			elseif( debuffsConfig.anchorOn ) then
-				-- Debuffs anchored to Buffs
+				anchorOnConfig = debuffsConfig
+				parentGroup, childGroup = buffsGroup, debuffsGroup
+				parentConfig, childConfig = buffsConfig, debuffsConfig
+			end
+
+			if( anchorOnConfig ) then
+				local isSequential = (anchorOnConfig.anchorMode == "SEQUENTIAL")
 				frame.auras.anchorPairs[i] = {
-					parent = buffsGroup,
-					child = debuffsGroup,
-					parentConfig = buffsConfig,
-					childConfig = debuffsConfig
+					parent = parentGroup,
+					child = childGroup,
+					parentConfig = parentConfig,
+					childConfig = childConfig,
+					sequential = isSequential,
 				}
-				debuffsGroup.forcedAnchorPoint = buffsConfig.anchorPoint
+				childGroup.forcedAnchorPoint = parentConfig.anchorPoint
+
+				if( isSequential ) then
+					-- Sequential mode: child scans into parent group, expand parent capacity
+					parentGroup.maxAuras = parentGroup.maxAuras + childGroup.maxAuras
+					childGroup.skipScan = true
+				end
 			end
 		end
 	end
@@ -856,8 +881,9 @@ tempEnchantScan = function(self, elapsed)
 	end
 
 	timeElapsed = timeElapsed + elapsed
-	if( timeElapsed < 0.50 ) then return end
-	timeElapsed = timeElapsed - 0.50
+	local tempEnchantRate = ShadowUF.Performance:GetRate("tempEnchantScan")
+	if( timeElapsed < tempEnchantRate ) then return end
+	timeElapsed = timeElapsed - tempEnchantRate
 
 
 	local hasMain, mainTimeLeft, mainCharges, mainEnchantId, hasOff, offTimeLeft, offCharges, offEnchantId = GetWeaponEnchantInfo()
@@ -1082,17 +1108,17 @@ local function processAura(parent, frame, type, config, displayConfig, filter, u
 	local texture = auraData.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 	local count = auraData.applications
 	local durationObject = auraData
-	local baseFilter = (type == "debuffs") and "HARMFUL" or "HELPFUL"
+	local filterStrings = (type == "debuffs") and FILTER_STRINGS.HARMFUL or FILTER_STRINGS.HELPFUL
 
 	local isPlayerAura = (config.filter == "PLAYER") or
-		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|PLAYER")
+		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, filterStrings.PLAYER)
 
 	local isRaid = (config.filter == "RAID") or
-		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|RAID")
+		not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, filterStrings.RAID)
 
 	-- Removable = dispellable debuffs on friendlies OR stealable/purgeable buffs on enemies
 	local canRemove = (type == "debuffs" and isFriendly) or (type == "buffs" and not isFriendly)
-	local isRemovable = canRemove and not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, baseFilter .. "|RAID_PLAYER_DISPELLABLE")
+	local isRemovable = canRemove and not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraData.auraInstanceID, filterStrings.RAID_PLAYER_DISPELLABLE)
 
 	local canApplyAura = (type == "buffs") and isRaid
 	local caster = isPlayerAura and "player" or nil
@@ -1120,7 +1146,8 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 	-- 12.0: All aura APIs use UnitTokenRestrictedForAddOns which blocks compound unit tokens
 	-- (focustarget, boss1target, etc.) except "targettarget" which is explicitly exempted.
 	-- pcall to silently skip unsupported units instead of throwing errors.
-	local ok, slots = pcall(function() return {C_UnitAuras.GetAuraSlots(unit, filter)} end)
+	_scanUnit, _scanFilter = unit, filter
+	local ok, slots = pcall(_safeGetAuraSlots)
 	if( not ok ) then
 		for i = frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
 		return
@@ -1178,7 +1205,7 @@ function Auras:Update(frame)
 	local config = ShadowUF.db.profile.units[frame.unitType].auras
 	
 	-- Iterate over all possible aura frames
-	for _, auraType in pairs({"buffs", "debuffs"}) do
+	for _, auraType in ipairs(AURA_TYPES) do
 		local typeConfig = config[auraType]
 		if( typeConfig ) then
 			for i = 1, 6 do
@@ -1186,7 +1213,7 @@ function Auras:Update(frame)
 				local groupKey = auraType .. i
 				local group = frame.auras[groupKey]
 
-				if( group and frameConfig and frameConfig.enabled ) then
+				if( group and frameConfig and frameConfig.enabled and not group.skipScan ) then
 					group.totalAuras = (frameConfig.temporary and frame.unit == "player") and group.temporaryEnchants or 0
 
 					-- Build the filter string based on configuration
@@ -1212,14 +1239,37 @@ function Auras:Update(frame)
 			end
 		end
 	end
-	
+
 	-- Apply anchor-to-anchor positioning for each configured pair
-	-- This dynamically anchors the child group to the last visible aura of the parent group
 	if( frame.auras.anchorPairs ) then
 		for i = 1, 6 do
 			local pair = frame.auras.anchorPairs[i]
-			if( pair and pair.parent and pair.child ) then
-				anchorGroupToGroup(frame, pair.parentConfig, pair.parent, pair.childConfig, pair.child)
+			if( pair ) then
+				if( pair.sequential ) then
+					-- Sequential mode: scan child auras into parent group (continuing after parent's auras)
+					local childAuraType = pair.child.auraType
+					local baseFilter = childAuraType == "buffs" and "HELPFUL" or "HARMFUL"
+					local filterValue = pair.childConfig.filter or "ALL"
+					local effectiveFilter = filterValue ~= "ALL" and (baseFilter .. "|" .. filterValue) or baseFilter
+
+					-- Use parentConfig as displayConfig so buttons share the same size/style
+					local ok, err = pcall(scan, frame.auras, pair.parent, childAuraType, pair.childConfig, pair.parentConfig, effectiveFilter)
+					if not ok and not pair.parent.hasErrored then
+						ShadowUF:Print("Error scanning sequential auras (logged once): " .. tostring(err))
+						pair.parent.hasErrored = true
+					end
+
+					-- Flow layout: reposition if enlarged auras present after sequential scan
+					if( pair.parentConfig.enlarge and pair.parentConfig.enlarge.PLAYER and pair.parent.totalAuras > 0 ) then
+						positionAllButtons(pair.parent, pair.parentConfig)
+					end
+
+					-- Hide unused child group buttons
+					for j = 1, #(pair.child.buttons) do pair.child.buttons[j]:Hide() end
+				elseif( pair.parent and pair.child ) then
+					-- Column mode: anchor child group below/after parent group
+					anchorGroupToGroup(frame, pair.parentConfig, pair.parent, pair.childConfig, pair.child)
+				end
 			end
 		end
 	end

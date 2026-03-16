@@ -85,7 +85,10 @@ local ANCHOR_OPTIONS = {
 local function CatGet(key, field, fallback)
     return function()
         local v = MCE.db.profile.categories[key][field]
-        return (v ~= nil) and v or fallback
+        if v ~= nil then
+            return v
+        end
+        return fallback
     end
 end
 
@@ -94,6 +97,7 @@ local function CatSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
         MCE:ForceUpdateAll(key == "minicc")
+        AceConfigRegistry:NotifyChange(addonName)
     end
 end
 
@@ -158,7 +162,10 @@ local function ProfileTableGet(tableKey, field, fallback)
     return function()
         local group = MCE.db.profile[tableKey]
         local v = group and group[field]
-        return (v ~= nil) and v or fallback
+        if v ~= nil then
+            return v
+        end
+        return fallback
     end
 end
 
@@ -166,6 +173,7 @@ local function ProfileTableSet(tableKey, field)
     return function(_, val)
         MCE.db.profile[tableKey][field] = val
         MCE:ForceUpdateAll(true)
+        AceConfigRegistry:NotifyChange(addonName)
     end
 end
 
@@ -202,6 +210,21 @@ end
 local function DurationColorsEnabled()
     local config = GetDurationTextColorsConfig()
     return config and config.enabled or false
+end
+
+local function DurationColorsDisabled()
+    return not DurationColorsEnabled()
+end
+
+local function DurationOffsetGet()
+    local config = GetDurationTextColorsConfig()
+    return config.offset
+end
+
+local function DurationOffsetSet(_, val)
+    local config = GetDurationTextColorsConfig()
+    config.offset = val
+    MCE:RequestDebouncedOptionRefresh(true)
 end
 
 local function DurationThresholdValueGet(index)
@@ -249,7 +272,8 @@ local function IsCatDisabled(key)
 end
 
 local function IsStackHidden(key)
-    return not MCE.db.profile.categories[key].stackEnabled
+    local config = MCE.db.profile.categories[key]
+    return not config.stackEnabled or config.hideStackText
 end
 
 local function ResolveOptionValue(value)
@@ -435,6 +459,7 @@ local function CreateCategoryOptions(order, name, key, desc)
     local stackHiddenFn = function() return IsStackHidden(key) end
     local isCooldownManager = (key == "cooldownmanager")
     local isMiniCC = (key == "minicc")
+    local isStackCategory = (key == "actionbar" or key == "cooldownmanager")
 
     return {
         type = "group",
@@ -525,13 +550,33 @@ local function CreateCategoryOptions(order, name, key, desc)
                         set = CatColorSet(key, "textColor"),
                     },
                     hideCountdownNumbers = {
-                        type = "toggle", order = 5, width = "full",
+                        type = "toggle", order = 5, width = "1",
                         name = L["Hide Numbers"],
                         desc = L["Hide the text entirely (useful if you only want the swipe edge or stacks)."],
                         get = CatGet(key, "hideCountdownNumbers"),
                         set = CatSet(key, "hideCountdownNumbers"),
                         hidden = function() return isMiniCC end,
-                    },
+                    },                    
+                    hideStackText = isStackCategory and {
+                        type = "toggle", order = 5.01, width = "1",
+                        name = L["Hide Stack Text"],
+                        desc = L["Hide stacks and charges entirely."],
+                        get = CatGet(key, "hideStackText", false),
+                        set = CatSet(key, "hideStackText"),
+                    } or nil,
+                    hideChargeTimers = (key == "actionbar") and {
+                        type = "toggle", order = 5.02, width = "full",
+                        name = L["Hide Charge Timers"],
+                        desc = L["Hide timers while charges are restoring (only show timer when all charges are spent)."],
+                        get = function()
+                            return MCE.db.profile.categories.actionbar.hideChargeTimers and true or false
+                        end,
+                        set = function(_, val)
+                            MCE.db.profile.categories.actionbar.hideChargeTimers = val and true or false
+                            MCE:ForceUpdateAll(false)
+                            AceConfigRegistry:NotifyChange(addonName)
+                        end,
+                    } or nil,
                     cooldownManagerHeaderTopSpacing = isCooldownManager and SectionSpacer(5.05) or nil,
                     cooldownManagerHeader = isCooldownManager and {
                         type = "header", name = L["CooldownManager Viewers"], order = 5.1,
@@ -659,16 +704,27 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "edgeScale"),
                         set = CatRangeSet(key, "edgeScale"),
                     },
+                    swipeAlpha = (key == "actionbar") and {
+                        type = "range", order = 3,
+                        name = L["Swipe Shade Alpha"],
+                        desc = L["0% = transparent, 100% = full dark."],
+                        min = 0, max = 100, step = 1,
+                        get = CatGet(key, "swipeAlpha", 80),
+                        set = CatRangeSet(key, "swipeAlpha"),
+                    } or nil,
                 },
             },
 
             -- ── 4. Stack Counters / Charges ────────────────────────────
-            stackGroup = (key == "actionbar" or key == "cooldownmanager") and {
+            stackGroup = isStackCategory and {
                 type = "group", name = "|cffffd100" .. L["Stack Counters / Charges"] .. "|r",
                 inline = true, order = 30, disabled = disabledFn,
+                hidden = function()
+                    return MCE.db.profile.categories[key].hideStackText
+                end,
                 args = {
                     stackEnabled = {
-                        type = "toggle", order = 1, width = "full",
+                        type = "toggle", order = 2, width = "full",
                         name = L["Customize Stack Text"],
                         desc = L["Take control over the charge counter (e.g., 2 stacks of Conflagrate)."],
                         get = CatGet(key, "stackEnabled"),
@@ -848,7 +904,7 @@ function MCE:GetOptions()
                                 name = "|cff88bbdd" .. L["DYNAMIC_COLORS_GENERAL_DESC"] .. "|r\n",
                             },
                             dynamicEnabled = {
-                                type = "toggle", order = 1, width = "full",
+                                type = "toggle", order = 2, width = "full",
                                 name = L["Color by Remaining Time"],
                                 desc = L["Dynamically colors the countdown text based on how much time is left."],
                                 get = DurationColorsEnabled,
@@ -856,74 +912,85 @@ function MCE:GetOptions()
                                     local config = GetDurationTextColorsConfig()
                                     config.enabled = val
                                     MCE:ForceUpdateAll(true)
+                                    AceConfigRegistry:NotifyChange(addonName)
                                 end,
                             },
-                            t1Header = {
-                                type = "header", name = L["Expiring Soon"], order = 10,
-                                hidden = function() return not DurationColorsEnabled() end,
+                            thresholdsRowBreak = RowBreak(3.1),
+                            thresholdsHeader = {
+                                type = "header", name = L["Threshold Colors"], order = 10,
+                                hidden = DurationColorsDisabled,
                             },
+                            thresholdsHeaderSpacing = SectionSpacer(10.05, DurationColorsDisabled),
                             t1Value = {
-                                type = "range", order = 11, width = 1.0,
-                                name = L["Threshold (seconds)"], min = 1, max = 60, step = 1,
+                                type = "range", order = 11, width = 1.2,
+                                name = L["Expiring Soon"],
+                                desc = L["Threshold (seconds)"], min = 1, max = 60, step = 1,
                                 get = DurationThresholdValueGet(1),
                                 set = DurationThresholdValueSet(1),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
                             t1Color = {
                                 type = "color", order = 12, width = 0.5,
                                 name = L["Color"], hasAlpha = true,
                                 get = DurationThresholdColorGet(1),
                                 set = DurationThresholdColorSet(1),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
-                            t2Header = {
-                                type = "header", name = L["Short Duration"], order = 20,
-                                hidden = function() return not DurationColorsEnabled() end,
-                            },
+                            t1RowBreak = RowBreak(12.1, DurationColorsDisabled),
                             t2Value = {
-                                type = "range", order = 21, width = 1.0,
-                                name = L["Threshold (seconds)"], min = 5, max = 300, step = 1,
+                                type = "range", order = 20, width = 1.2,
+                                name = L["Short Duration"],
+                                desc = L["Threshold (seconds)"], min = 5, max = 300, step = 1,
                                 get = DurationThresholdValueGet(2),
                                 set = DurationThresholdValueSet(2),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
                             t2Color = {
-                                type = "color", order = 22, width = 0.5,
+                                type = "color", order = 21, width = 0.5,
                                 name = L["Color"], hasAlpha = true,
                                 get = DurationThresholdColorGet(2),
                                 set = DurationThresholdColorSet(2),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
-                            t3Header = {
-                                type = "header", name = L["Long Duration"], order = 30,
-                                hidden = function() return not DurationColorsEnabled() end,
-                            },
+                            t2RowBreak = RowBreak(21.1, DurationColorsDisabled),
                             t3Value = {
-                                type = "range", order = 31, width = 1.0,
-                                name = L["Threshold (seconds)"], min = 60, max = 3600, step = 60,
+                                type = "range", order = 30, width = 1.2,
+                                name = L["Long Duration"],
+                                desc = L["Threshold (seconds)"], min = 60, max = 3600, step = 60,
                                 get = DurationThresholdValueGet(3),
                                 set = DurationThresholdValueSet(3),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
                             t3Color = {
-                                type = "color", order = 32, width = 0.5,
+                                type = "color", order = 31, width = 0.5,
                                 name = L["Color"], hasAlpha = true,
                                 get = DurationThresholdColorGet(3),
                                 set = DurationThresholdColorSet(3),
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
                             },
+                            footerRowBreak = RowBreak(31.1, DurationColorsDisabled),
                             defaultHeader = {
-                                type = "header", name = L["Beyond Thresholds"], order = 40,
-                                hidden = function() return not DurationColorsEnabled() end,
+                                type = "header", name = L["Advanced Threshold Settings"], order = 40,
+                                hidden = DurationColorsDisabled,
                             },
+                            defaultHeaderSpacing = SectionSpacer(40.05, DurationColorsDisabled),                            
                             defaultDurationColor = {
-                                type = "color", order = 41, width = 0.8,
-                                name = L["Default Color"],
+                                type = "color", order = 41, width = 1.3,
+                                name = L["Beyond Thresholds Color"],
                                 desc = L["Color used when the remaining time exceeds all thresholds."],
                                 hasAlpha = true,
                                 get = DefaultDurationColorGet,
                                 set = DefaultDurationColorSet,
-                                hidden = function() return not DurationColorsEnabled() end,
+                                hidden = DurationColorsDisabled,
+                            },
+                            dynamicOffset = {
+                                type = "range", order = 42, width = 1.4,
+                                name = L["Threshold Transition Offset"],
+                                desc = L["Moves the start of each next color band. Negative values switch slightly earlier."],
+                                min = -2, max = 2, step = 0.05,
+                                hidden = DurationColorsDisabled,
+                                get = DurationOffsetGet,
+                                set = DurationOffsetSet,
                             },
                         },
                     },
@@ -962,7 +1029,7 @@ function MCE:GetOptions()
                                 type = "toggle", order = 1, width = "1",
                                 name = L["Enable Party Aura Text"],
                                 desc = L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."],
-                                get = ProfileTableGet("compactPartyAuraText", "enabled", false),
+                                get = ProfileTableGet("compactPartyAuraText", "enabled", true),
                                 set = ProfileTableSet("compactPartyAuraText", "enabled"),
                             },
                             compactRaidEnabled = {

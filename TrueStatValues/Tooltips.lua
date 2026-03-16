@@ -78,6 +78,8 @@ local blackList = {
     ["Thief's Versatility"] = true,
     ["Voodoo Mastery"] = true,
     ["全能解毒剂"] = true,
+    ["转换精通"] = true,
+    ["炼金精通"] = true,
     ["预见精通"] = true
 }
 

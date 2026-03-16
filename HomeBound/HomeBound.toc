@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][界面]|r Home Bound
 ## Title-zhCN:|cff19CCF9[LNui][界面]|r 家宅装饰清单
 ## Title-zhTW:|cff19CCF9[LNui][界面]|r 家宅裝飾清單
@@ -10,7 +10,7 @@
 ## Category-zhTW: 界面
 ## DefaultState: Disabled
 ## Author: Bettiold
-## Version: 1.33
+## Version: 1.35_CN
 ## Notes: Your ultimate companion for collecting housing rewards
 ## SavedVariables: hb_settings, dbHB
 ## AddonCompartmentFunc: HomeBound_OnAddonCompartmentClick

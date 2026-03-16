@@ -25,7 +25,7 @@ end
 ----------------------------------------------------------------------------------------------------
 
 -- config
-local cfg;
+local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
 
@@ -60,7 +60,7 @@ local TTT_TEXT = {
 	ailAndGSPrefix = STAT_AVERAGE_ITEM_LEVEL, -- Item Level
 	onlyGSPrefix = "GearScore",
 	loading = SEARCH_LOADING_TEXT, -- Loading...
-	outOfRange = ERR_SPELL_OUT_OF_RANGE:sub(1, -4), -- Out of range.
+	outOfRange = ERR_SPELL_OUT_OF_RANGE:sub(1, -2), -- Out of range.
 	none = NONE_KEY, -- None
 	-- na = NOT_APPLICABLE:lower() -- N/A
 };
@@ -108,14 +108,14 @@ ttt:RegisterEvent("ADDON_LOADED");
 -- setup config
 function ttt:SetupConfig()
 	-- Use TipTac config if installed
-	cfg = select(2, LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTT_DefaultConfig));
+	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTT_DefaultConfig);
 end
 
 ----------------------------------------------------------------------------------------------------
 --                                         Element Events                                         --
 ----------------------------------------------------------------------------------------------------
 
-function ttt:OnApplyConfig(_TT_CacheForFrames, _cfg, _TT_ExtendedConfig)
+function ttt:OnApplyConfig(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
 	TT_CacheForFrames = _TT_CacheForFrames;
 	TT_ExtendedConfig = _TT_ExtendedConfig;
 end

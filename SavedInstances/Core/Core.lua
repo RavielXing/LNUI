@@ -66,7 +66,7 @@ SI.Indicators = {
 
 SI.Categories = {}
 local maxExpansion
-for i = 0, GetServerExpansionLevel() do
+for i = 0, GetExpansionLevel() do
   local ename = _G["EXPANSION_NAME" .. i]
   if ename then
     maxExpansion = i
@@ -1207,6 +1207,10 @@ function SI:UpdateInstance(id)
     -- lfr process can be attached to the other difficulty raid instance found by name
     return nil, nil, true
   end
+  if difficulty == 220 then
+    -- ignore Story difficulty, which has no save and has wrong infos (issue #1036)
+    return nil, nil, true
+  end
   if typeID == 1 and subtypeID == 5 and difficulty == 14 and maxPlayers == 25 then
     --print("ignoring "..id, GetLFGDungeonInfo(id))
     return nil, nil, true -- ignore old Flex entries
@@ -1325,6 +1329,7 @@ function SI:UpdateToonData()
           or id == 2274 -- Random Timewalking Dungeon (Legion)
           or id == 2634 -- Random Timewalking Dungeon (Classic)
           or id == 2874 -- Random Timewalking Dungeon (Battle for Azeroth)
+          or id == 3076 -- Random Timewalking Dungeon (Shadowlands)
           or id == 2714 -- The Codex of Chromie
         )
       then -- donetoday flag is falsely set for some level/dungeon combos where no daily incentive is available
@@ -2526,7 +2531,7 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   --[==[@debug@
-  if versionString == "12.0.2" then
+  if versionString == "12.0.3" then
     versionString = "Dev"
   end
   --@end-debug@]==]
@@ -2612,8 +2617,7 @@ function SI:OnInitialize()
           if InCombatLockdown() then
             return
           end
-          ToggleFriendsFrame(4) -- open Blizzard Raid window
-          RaidInfoFrame:Show()
+          ToggleRaidFrame()
         elseif button == "LeftButton" then
           Tooltip:ToggleDetached()
         else

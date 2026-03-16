@@ -36,8 +36,7 @@ local RSLoot = private.ImportLib("RareScannerLoot")
 -- Shared tooltip
 --=====================================================
 
-RSTooltip.Tooltip = CreateFrame("GameTooltip", "RSSharedTooltip", nil, "GameTooltipTemplate")
-RSTooltip.Tooltip:SetScale(RSConstants.TOOLTIPS_SCALE)
+RSTooltip.Tooltip = RSGameTooltip
 
 --=====================================================
 -- LibQtip provider for groups

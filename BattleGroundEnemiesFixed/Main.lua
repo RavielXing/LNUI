@@ -315,7 +315,6 @@ function BattleGroundEnemies:FlipSettingsHorizontallyRecursive(dblocation)
   return dbLocationFlippedHorizontally
 end
 
-
 function BattleGroundEnemies:GetPlayerCountsFromConfig(playerCountConfig)
   if type(playerCountConfig) ~= "table" then
     error("playerCountConfig must be a table")
@@ -475,7 +474,6 @@ end
 BattleGroundEnemies:RegisterEvent("PLAYER_TARGET_CHANGED")
 
 BattleGroundEnemies:SetScript("OnEvent", function(self, event, ...)
-  -- 12.0.0 Safety: Only call if function exists. Prevents crashes from deprecated events like UNIT_AURA.
   if self[event] then
     self[event](self, ...)
   end
@@ -790,7 +788,7 @@ BattleGroundEnemies:RegisterEvent("PLAYER_LOGIN") --Fired on reload UI and on in
 BattleGroundEnemies.GeneralEvents = {
   "LOSS_OF_CONTROL_ADDED",
   "LOSS_OF_CONTROL_UPDATE",
-  "UNIT_HEALTH_FREQUENT", -- 12.0.0 replacement for health tracking
+  "UNIT_HEALTH_FREQUENT",
   "UPDATE_MOUSEOVER_UNIT",
   "PLAYER_TARGET_CHANGED",
   "PLAYER_FOCUS_CHANGED",
@@ -1357,7 +1355,6 @@ function BattleGroundEnemies:SafeGetUnitName(unitID)
 
   local fullName
   local ok2 = pcall(function()
-    -- 12.0.0 Fix: Cleanse secret values using tostring() within pcall
     if name then
       name = tostring(name)
     end
@@ -1590,15 +1587,29 @@ do
   -- across ScanTargets iterations. Cleared at the start of each ScanTargets call.
   local scanCycleCache = {}
 
+  -- Cross-tick sticky cache: prevents PID oscillation between scan cycles.
+  -- Once a unitID resolves to a button, it stays pinned until:
+  --   1) ClearPIDCaches (roster change)
+  --   2) UNIT_TARGET fires for the source unit (target changed)
+  --   3) Class validation fails (definitely a different player)
+  local stickyPIDCache = {}
+
   function BattleGroundEnemies:ClearPIDCaches()
     wipe(guidInfoCache)
     wipe(scanCycleCache)
+    wipe(stickyPIDCache)
     self.DuplicateLog = {}
     self.PlayerGUIDs = {}
   end
 
   function BattleGroundEnemies:ClearScanCycleCache()
     wipe(scanCycleCache)
+  end
+
+  -- Invalidate a specific sticky cache entry (called when UNIT_TARGET fires
+  -- for the source unit, meaning the compound token now points to someone else)
+  function BattleGroundEnemies:InvalidateStickyPID(unitID)
+    stickyPIDCache[unitID] = nil
   end
 
   -- @param playerType: "Enemies" or "Allies" - specifies which player table to search
@@ -1664,6 +1675,56 @@ do
       end
     end
 
+    -- Try name-based lookup (fast, reliable, bypasses PID ambiguity).
+    -- UnitName works for most tokens (nameplates, target, focus, arena, party, raid)
+    -- even when UnitGUID fails or the GUID isn't in our cache yet.
+    local playersTable = playerType == "Allies" and self.Allies and self.Allies.Players
+      or playerType == "Enemies" and self.Enemies and self.Enemies.Players
+    if playersTable then
+      local okName, unitName = pcall(GetUnitName, unitID, true)
+      if okName and unitName then
+        -- unitName may be a secret string (type()=="string" but crashes as table key).
+        -- pcall the table lookup itself to handle this safely.
+        local okLookup, nameButton = pcall(function()
+          return playersTable[unitName]
+        end)
+        if okLookup and nameButton then
+          if not ignoreExistingArena then
+            scanCycleCache[unitID] = nameButton
+          end
+          return nameButton
+        end
+      end
+    end
+
+    -- Check cross-tick sticky cache (prevents PID oscillation between scan cycles).
+    -- Only used when GUID lookup failed (combat taint, compound tokens, etc.).
+    -- Validates that the cached button still exists in the roster and class still matches.
+    local sticky = stickyPIDCache[unitID]
+    if sticky then
+      local stickyValid = false
+      if sticky.button and playersTable and playersTable[sticky.button.PlayerName] == sticky.button then
+        -- Button still in roster — verify class still matches the unit
+        local okClass, _, classToken = pcall(UnitClass, unitID)
+        if okClass and classToken and sticky.classToken == classToken then
+          stickyValid = true
+        elseif not okClass or not classToken then
+          -- Can't verify class (combat taint on compound token) — trust the sticky cache
+          -- This is the exact scenario that causes oscillation: PID re-resolves differently
+          -- each tick because UnitClass/UnitGUID fail intermittently in combat.
+          stickyValid = true
+        end
+      end
+      if stickyValid then
+        if not ignoreExistingArena then
+          scanCycleCache[unitID] = sticky.button
+        end
+        return sticky.button
+      else
+        stickyPIDCache[unitID] = nil
+      end
+    end
+
     -- Calculate Target PID (includes race, class, gender, honor level)
     -- 5 tiers: fullPID (gender+race+class+honor), basePID (gender+race+class), corePID (race+class), classGenderPID (gender+class), classPID (class only)
     local targetPID, targetBasePID, targetCorePID, targetClassGenderPID, targetClassPID = EN_UnitPID(unitID)
@@ -1674,9 +1735,7 @@ do
     local classGenderCandidates = {} -- fallback tier 3: race nil/mismatched but gender+class match
     local classCandidates = {} -- fallback tier 4: class only (broadest)
 
-    -- Search the appropriate Players table based on playerType
-    local playersTable = playerType == "Allies" and self.Allies and self.Allies.Players
-      or playerType == "Enemies" and self.Enemies and self.Enemies.Players
+    -- playersTable already resolved above (name-based lookup section)
 
     if targetClassPID > 0 then
       if playersTable then
@@ -1842,6 +1901,18 @@ do
     end
 
     scanCycleCache[unitID] = result or false -- cache nil as false
+
+    -- Store in sticky cache for cross-tick stability (prevents PID oscillation).
+    -- We record the class token so we can detect when the unitID starts pointing
+    -- at a genuinely different player (e.g. raid3 retargets to a different class).
+    if result then
+      local okClass, _, classToken = pcall(UnitClass, unitID)
+      stickyPIDCache[unitID] = {
+        button = result,
+        classToken = (okClass and classToken) or (result.PlayerDetails and result.PlayerDetails.PlayerClass),
+      }
+    end
+
     return result
   end
 end
@@ -2052,13 +2123,11 @@ function BattleGroundEnemies:ScanTargets()
       local ok, name, server = pcall(GetUnitName, targetUnitID, true)
       local targetName = nil
       if ok and name then
-        -- 12.0.0 Fix: Sanitize secret values before using as table index
         local ok2 = pcall(function()
           name = tostring(name)
           if server then
             server = tostring(server)
           end
-          -- Check if values are still secret after tostring
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end
@@ -2238,13 +2307,11 @@ function BattleGroundEnemies:ScanTargets()
       local ok, name, server = pcall(GetUnitName, targetUnitID, true)
       local targetName = nil
       if ok and name then
-        -- 12.0.0 Fix: Sanitize secret values before using as table index
         local ok2 = pcall(function()
           name = tostring(name)
           if server then
             server = tostring(server)
           end
-          -- Check if values are still secret after tostring
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end
@@ -2779,8 +2846,6 @@ function BattleGroundEnemies:UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED(unitToke
   end
 end
 
--- UNIT_AURA removed for 12.0 performance (Aura support deprecated)
-
 function BattleGroundEnemies:UNIT_HEALTH(unitID) --gets health of nameplates, player, target, focus, raid1 to raid40, partymember
   local playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
@@ -2895,13 +2960,17 @@ function BattleGroundEnemies:PLAYER_DEAD()
 end
 
 function BattleGroundEnemies:UNIT_TARGET(unitID)
+  -- Invalidate sticky PID cache — this unit changed target so the compound
+  -- token (unitID.."target") now points to a different player.
+  self:InvalidateStickyPID(unitID .. "target")
+
   local playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
   if playerButton and playerButton ~= self.UserButton then --we use Player_target_changed for the player
     playerButton:UpdateTarget()
   end
 
-  -- 12.0.0 Enhancement: Snapshot update for the unit being targeted
+  -- Enhancement: Snapshot update for the unit being targeted
   -- Restriction: Only check targets of friendly players (party/raid) to avoid secret value crashes for nameplates
   if string.find(unitID, "^party") or string.find(unitID, "^raid") or unitID == "player" then
     local targetUnitID = unitID .. "target"
@@ -2909,13 +2978,11 @@ function BattleGroundEnemies:UNIT_TARGET(unitID)
       local ok, name, server = pcall(GetUnitName, targetUnitID, true)
       local targetName = nil
       if ok and name then
-        -- 12.0.0 Fix: Sanitize secret values before using as table index
         local ok2 = pcall(function()
           name = tostring(name)
           if server then
             server = tostring(server)
           end
-          -- Check if values are still secret after tostring
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end

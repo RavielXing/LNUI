@@ -31,14 +31,14 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
                     config = CreateAbbreviateConfig({
                         [1] = {
                             breakpoint = BILLION_NUMBER,
-                            abbreviation = "亿",
+                            abbreviation = LOCALE_zhCN and "亿" or "億",
                             significandDivisor = BILLION_NUMBER / 100,
                             fractionDivisor = 100,
                             abbreviationIsGlobal = false
                         },
                         [2] = {
                             breakpoint = 10000,
-                            abbreviation = "万",
+                            abbreviation = LOCALE_zhCN and "万" or "萬",
                             significandDivisor = 100,
                             fractionDivisor = 100,
                             abbreviationIsGlobal = false
@@ -60,10 +60,10 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
             local abbreviatedRealNumber, abbreviatedFormat;
 
             if (absRealNumber >= BILLION_NUMBER) then
-                abbreviatedFormat = "%0.1f亿";
+                abbreviatedFormat = LOCALE_zhCN and "0.1f亿" or "0.1f億";
                 abbreviatedRealNumber = realNumber / BILLION_NUMBER;
             elseif (absRealNumber >= 10000) then
-                abbreviatedFormat = "%.0f万";
+                abbreviatedFormat = LOCALE_zhCN and "%.0f万" or "%.0f萬";
                 abbreviatedRealNumber = realNumber / 10000;
             else
                 abbreviatedFormat = "%.0f";
@@ -82,7 +82,7 @@ end
 ----------------------------------------------------------------------------------------------------
 
 -- config
-local cfg;
+local configDb, cfg;
 
 -- default config
 local TT_DefaultConfig = {
@@ -290,6 +290,7 @@ local TT_DefaultConfig = {
 	
 	-- icons
 	enableIcons = true,
+	iconUnitIsSecretValue = true,
 	iconRaid = true,
 	iconFaction = false,
 	iconCombat = false,
@@ -1486,7 +1487,7 @@ end
 
 -- register for group events
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
-	OnConfigLoaded = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnConfigLoaded = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- show TipTac anchor on default position if no position for it is set
 		if (not cfg.left) or (not cfg.top) then
 			showTipTacAnchorOnDefaultPosition()
@@ -1498,7 +1499,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 		end
 	end,
-	OnApplyConfig = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- show TipTac anchor on default position if no position for it is set
 		if (not cfg.left) or (not cfg.top) then
 			showTipTacAnchorOnDefaultPosition()
@@ -1529,12 +1530,12 @@ function tt:ADDON_LOADED(event, addOnName, containsBindings)
 	self:SetupConfig();
 	
 	-- inform group that the config is about to be loaded
-	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigPreLoaded", TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigPreLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 	
 	-- inform group that the config has been loaded
 	TT_IsConfigLoaded = true;
 	
-	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 end
 
 -- EVENT: player login (one-time-event)
@@ -1545,7 +1546,7 @@ function tt:PLAYER_LOGIN(event)
 	self:ApplyConfig();
 	
 	-- inform group that the tooltip's appearance and hooking needs to be applied
-	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnApplyTipAppearanceAndHooking", TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnApplyTipAppearanceAndHooking", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 	
 	-- cleanup
 	self:UnregisterEvent(event);
@@ -1568,10 +1569,10 @@ tt:RegisterEvent("PLAYER_LOGIN");
 --
 -- eventName                           description                                                                             additional payload
 -- ----------------------------------  --------------------------------------------------------------------------------------  ------------------------------------------------------------
--- OnConfigPreLoaded                   before config has been loaded                                                           TT_CacheForFrames, cfg, TT_ExtendedConfig
--- OnConfigLoaded                      config has been loaded                                                                  TT_CacheForFrames, cfg, TT_ExtendedConfig
--- OnApplyConfig                       config settings need to be applied                                                      TT_CacheForFrames, cfg, TT_ExtendedConfig
--- OnApplyTipAppearanceAndHooking      every tooltip's appearance and hooking needs to be applied                              TT_CacheForFrames, cfg, TT_ExtendedConfig
+-- OnConfigPreLoaded                   before config has been loaded                                                           TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig
+-- OnConfigLoaded                      config has been loaded                                                                  TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig
+-- OnApplyConfig                       config settings need to be applied                                                      TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig
+-- OnApplyTipAppearanceAndHooking      every tooltip's appearance and hooking needs to be applied                              TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig
 --                                                                                                                             
 -- OnTipAddedToCache                   tooltip has been added to cache for frames                                              TT_CacheForFrames, tooltip
 --                                                                                                                             
@@ -1762,7 +1763,7 @@ TT_LDB_DataObject = LibDataBroker:NewDataObject(MOD_NAME, {
 local minimapIconRegistered = false;
 
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
-	OnConfigLoaded = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnConfigLoaded = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- minimap icon already registered to LibDBIcon-1.0
 		if (minimapIconRegistered) then
 			return;
@@ -1773,7 +1774,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		
 		minimapIconRegistered = true;
 	end,
-	OnApplyConfig = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- show/hide minimap icon
 		if (cfg.showMinimapIcon) then
 			local minimapButton = LibDBIcon:GetMinimapButton(MOD_NAME);
@@ -1887,7 +1888,7 @@ function tt:SetupConfig()
 	TT_DefaultConfig.barFontFlags = TT_DefaultConfig.barFontFlags:match("^[^,]*");
 
 	-- set config
-	cfg = select(2, LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TT_DefaultConfig));
+	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TT_DefaultConfig);
 	
 	-- set custom class colors config
 	self:SetCustomClassColorsConfig();
@@ -1919,11 +1920,27 @@ function tt:SetTipBackdropConfig()
 	if (currentConfig.tipBackdropBG == "nil") then
 		TT_ExtendedConfig.tipBackdrop.bgFile = nil;
 	else
+		-- set default texture if texture in config is not valid
+		if (TT_IsConfigLoaded) and (not LibFroznFunctions:TextureExists(currentConfig.tipBackdropBG)) then
+			currentConfig.tipBackdropBG = nil;
+			configDb:RegisterDefaults(configDb.defaults);
+
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误:选项标签{highlight:背景}中未设置有效的背景材质，已切换为默认背景材质。}");
+		end
+		
 		TT_ExtendedConfig.tipBackdrop.bgFile = currentConfig.tipBackdropBG;
 	end
 	if (currentConfig.tipBackdropEdge == "nil") then
 		TT_ExtendedConfig.tipBackdrop.edgeFile = nil;
 	else
+		-- set default texture if texture in config is not valid
+		if (TT_IsConfigLoaded) and (not LibFroznFunctions:TextureExists(currentConfig.tipBackdropEdge)) then
+			currentConfig.tipBackdropEdge = nil;
+			configDb:RegisterDefaults(configDb.defaults);
+
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误:选项标签{highlight:背景}中未设置有效的背景材质，已切换为默认背景材质。}");
+		end
+		
 		TT_ExtendedConfig.tipBackdrop.edgeFile = currentConfig.tipBackdropEdge;
 	end
 	
@@ -1998,7 +2015,7 @@ function tt:ApplyConfig()
 	end
 	
 	-- inform group that the config has been applied
-	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnApplyConfig", TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnApplyConfig", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 end
 
 -- set font to GameTooltip
@@ -2017,7 +2034,9 @@ function tt:SetFontToGameTooltip()
 		-- set default font if font in config is not valid
 		if (not LibFroznFunctions:FontExists(cfg.fontFace)) then
 			cfg.fontFace = nil;
-			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标签{highlight:Font}未找到有效字体设置，切換回默认字体。}");
+			configDb:RegisterDefaults(configDb.defaults);
+
+			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标签{highlight:Font}未找到有效字体设置，切換回默认字体。}");			
 		end
 		
 		-- set font to GameTooltip
@@ -2431,18 +2450,18 @@ end
 -- use isSettingScaleToTip to prevent endless loop when calling tt:SetScaleToTip()
 local isSettingScaleToTip = false;
 
-function tt:SetScaleToTip(tip, noFireGroupEvent)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
-		return;
-	end
-	
+function tt:SetScaleToTip(tip, noFireGroupEvent)	
 	-- check if we're already setting scale to tip
 	if (isSettingScaleToTip) then
 		return;
 	end
 	
 	isSettingScaleToTip = false;
+	
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
+		return;
+	end	
 	
 	-- get current display and tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -2738,18 +2757,18 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 -- use isSettingBackdropToTip to prevent endless loop when calling tt:SetBackdropToTip()
 local isSettingBackdropToTip = false;
 
-function tt:SetBackdropToTip(tip)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
+function tt:SetBackdropToTip(tip)	
 	-- check if we're already setting backdrop to tip
 	if (isSettingBackdropToTip) then
 		return;
 	end
 	
 	isSettingBackdropToTip = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
+		return;
+	end
 	
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -2884,18 +2903,18 @@ end
 -- use isSettingPaddingToTip to prevent endless loop when calling tt:SetPaddingToTip()
 local isSettingPaddingToTip = false;
  
-function tt:SetPaddingToTip(tip)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
+function tt:SetPaddingToTip(tip)	
 	-- check if we're already setting padding to tip
 	if (isSettingPaddingToTip) then
 		return;
 	end
 	
 	isSettingPaddingToTip = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
+		return;
+	end
 	
 	-- SetPadding() isn't available for e.g. BattlePetTooltip, FloatingBattlePetTooltip, PetJournalPrimaryAbilityTooltip, PetJournalSecondaryAbilityTooltip, PetBattlePrimaryUnitTooltip, PetBattlePrimaryAbilityTooltip, FloatingPetBattleAbilityTooltip, EncounterJournalTooltip and DropDownList
 	if (tip:GetObjectType() ~= "GameTooltip") then
@@ -3041,7 +3060,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end);
 		end);
 	end,
-	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- HOOK: SharedTooltip_SetBackdropStyle() to reapply backdrop and padding if necessary (e.g. needed for OnTooltipSetItem() or AreaPOIPinMixin:OnMouseEnter() on world map (e.g. Torghast) or VignettePin on world map (e.g. weekly event in Maw))
 		hooksecurefunc("SharedTooltip_SetBackdropStyle", function(tip, style, embedded)
 			-- set backdrop to tip
@@ -3272,18 +3291,18 @@ end
 -- use isSettingBackdropLocked to prevent endless loop when calling tt:SetBackdropLocked()
 local isSettingBackdropLocked = false;
 
-function tt:SetBackdropLocked(tip, backdropInfo)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
-		return;
-	end
-	
+function tt:SetBackdropLocked(tip, backdropInfo)	
 	-- check if we're already setting backdrop color locked
 	if (isSettingBackdropLocked) then
 		return;
 	end
 	
 	isSettingBackdropLocked = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
+		return;
+	end
 	
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -3327,18 +3346,18 @@ end
 -- use isSettingBackdropColorLocked to prevent endless loop when calling tt:SetBackdropColorLocked()
 local isSettingBackdropColorLocked = false;
 
-function tt:SetBackdropColorLocked(tip, r, g, b, a)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
+function tt:SetBackdropColorLocked(tip, r, g, b, a)	
 	-- check if we're already setting backdrop color locked
 	if (isSettingBackdropColorLocked) then
 		return;
 	end
 	
 	isSettingBackdropColorLocked = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) then
+		return;
+	end
 	
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -3376,17 +3395,17 @@ end
 local isSettingBackdropBorderColorLocked = false;
 
 function tt:SetBackdropBorderColorLocked(tip, r, g, b, a)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
 	-- check if we're already setting backdrop border color locked
 	if (isSettingBackdropBorderColorLocked) then
 		return;
 	end
 	
 	isSettingBackdropBorderColorLocked = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) then
+		return;
+	end
 
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -3424,17 +3443,17 @@ end
 local isSettingCenterColorLocked = false;
 
 function tt:SetCenterColorLocked(tip, r, g, b, a)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
 	-- check if we're already setting center color locked
 	if (isSettingCenterColorLocked) then
 		return;
 	end
 	
 	isSettingCenterColorLocked = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) then
+		return;
+	end
 	
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -3472,17 +3491,17 @@ end
 local isSettingBorderColorLocked = false;
 
 function tt:SetBorderColorLocked(tip, r, g, b, a)
-	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) then
-		return;
-	end
-	
 	-- check if we're already setting border color locked
 	if (isSettingBorderColorLocked) then
 		return;
 	end
 	
 	isSettingBorderColorLocked = false;
+
+	-- check if insecure interaction with the tip is currently forbidden
+	if (tip:IsForbidden()) then
+		return;
+	end
 	
 	-- get tip parameters
 	local frameParams = TT_CacheForFrames[tip];
@@ -3702,7 +3721,7 @@ function tt:SetAnchorToTip(tip)
 	elseif (anchorType == "parent") then	
 		local parentFrame = currentDisplayParams.defaultAnchoredParentFrame;
 		
-		if (parentFrame) and (not parentFrame:IsForbidden()) and (parentFrame ~= UIParent) then
+		if (parentFrame) and (not parentFrame:IsForbidden()) and (not LibFroznFunctions:IsSecretValue(parentFrame:GetWidth())) and (parentFrame ~= UIParent) then
 			-- anchor to the opposite edge of the parent frame
 			offsetX, offsetY = LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, parentFrame, tip, UIParent);
 
@@ -4036,7 +4055,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		-- refresh anchoring of shopping tooltips after re-anchoring of tip to prevent overlapping tooltips
 		LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
 	end,
-	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- HOOK: GameTooltip_SetDefaultAnchor() for re-anchoring
 		hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tip, parent)
 			tt:SetDefaultAnchorHook(tip, parent);
@@ -4126,14 +4145,26 @@ function tt:SetUnitRecordFromTip(tip)
 	
 	-- sometimes when you move your mouse quickly over units in the worldframe, we can get here without a unit id.
 	if (LibFroznFunctions:IsSecretValue(unitID)) or (not unitID) then
+		currentDisplayParams.unitRecord = LFF_UNIT_RECORD.SecretValue;
+		return;
+	end
+
+	if (not unitID) then
 		currentDisplayParams.unitRecord = nil;
 		return;
 	end
 	
 	-- a "mouseover" unitID is better to have as we can then safely say the tip should no longer show when it becomes invalid. Harder to say with a "party2" unit.
 	-- this also helps fix the problem that "mouseover" units aren't valid for group members out of range, a bug that has been in WoW since about 3.0.2.
-	if (UnitIsUnit(unitID, "mouseover")) then
+	local mouseOverUnit = UnitIsUnit(unitID, "mouseover");
+
+	if (mouseOverUnit) then
 		unitID = "mouseover";
+	end
+
+	if (LibFroznFunctions:IsSecretValue(mouseOverUnit)) then
+		currentDisplayParams.unitRecord = LFF_UNIT_RECORD.SecretValue;
+		return;
 	end
 	
 	-- set unit record
@@ -4445,7 +4476,7 @@ end
 local eventsForHideWorldTipsHooked = false;
 
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
-	OnApplyConfig = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- register/unregister cursor changed event
 		if (cfg.hideWorldTips) then
 			if (not eventsForHideWorldTipsHooked) then
@@ -4516,7 +4547,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 -- register for group events
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
-	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- HOOK: GameTooltip_ShowCompareItem() to hide shopping tooltips
 		hooksecurefunc("GameTooltip_ShowCompareItem", function(self, anchorFrame)
 			local tip = (self or GameTooltip);
@@ -4653,7 +4684,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 -- register for group events
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
-	OnConfigPreLoaded = function(self, TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	OnConfigPreLoaded = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- consider upgrading TipTac_Config on version change (necessary if e.g. options are renamed or reused differently)
 		local configChanges = {		
 		-- changes in config with 24.08.05:

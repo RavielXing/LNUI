@@ -60,6 +60,7 @@
 	
 	<!-- Tooltips -->
 	<Include file="Plugins\Tooltips\RSNotes.lua"/>
+	<Include file="Plugins\Tooltips\RSTooltip.xml"/>
 	<Include file="Plugins\Tooltips\RSTooltip.lua"/>
 	
 	<!-- Hyperlinks -->

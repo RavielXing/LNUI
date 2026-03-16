@@ -57,6 +57,16 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "AuctionBuyer",
+        text = LOCALE_zhCN and "拍卖行购物助手" or "拍賣行購物助手",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`拍卖行界面右侧扩展快速搜索[消耗品][宝石][附魔]的工具。" or "說明`拍賣行界面右側擴展快速搜索[消耗品][寶石][附魔]的工具。",
+    },
+
+    {
         var = "VersionChecker",
         text = LOCALE_zhCN and "有新版整合包更新通报" or "有新版整合包更新通報",
         default = true,

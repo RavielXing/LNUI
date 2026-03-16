@@ -21,9 +21,12 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, ttAuras, MOD_NAME .. " - Aura
 ----------------------------------------------------------------------------------------------------
 
 -- config
-local cfg;
+local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
+
+-- constants
+local TT_DEFAULT_AURAS_PER_ROW = 8;
 
 -- valid units to filter the auras in DisplayUnitTipsAuras() with the "cfg.selfAurasOnly" setting on
 local validSelfCasterUnits = {
@@ -37,18 +40,19 @@ local validSelfCasterUnits = {
 ----------------------------------------------------------------------------------------------------
 
 -- config has been loaded
-function ttAuras:OnConfigLoaded(_TT_CacheForFrames, _cfg, _TT_ExtendedConfig)
+function ttAuras:OnConfigLoaded(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
 	-- set config
 	TT_CacheForFrames = _TT_CacheForFrames;
+	configDb = _configDb;
 	cfg = _cfg;
 	TT_ExtendedConfig = _TT_ExtendedConfig;
 end
 
 -- config settings need to be applied
-function ttAuras:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig)
+function ttAuras:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 	-- set size of auras
 	for aura, _ in self.aurasPool:EnumerateActive() do
-		aura:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		aura:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 	end
 	
 	-- setup active unit tip's auras
@@ -151,7 +155,8 @@ function ttAuras:DisplayUnitTipsAuras(tip, currentDisplayParams, auraType, start
 	end
 	
 	-- queries auras of the specific auraType, sets up the aura frame and anchors it in the desired place.
-	local aurasPerRow = floor((tip:GetWidth() - 4) / (cfg.auraSize + 2)); -- auras we can fit into one row based on the current size of the tooltip
+	local tipWidth = tip:GetWidth();
+	local aurasPerRow = (not LibFroznFunctions:IsSecretValue(tipWidth)) and (floor((tipWidth - 4) / (cfg.auraSize + 2))) or TT_DEFAULT_AURAS_PER_ROW; -- auras we can fit into one row based on the current size of the tooltip
 	
 	if (aurasPerRow <= 0) then
 		aurasPerRow = 1;
@@ -188,7 +193,7 @@ function ttAuras:DisplayUnitTipsAuras(tip, currentDisplayParams, auraType, start
 			local aura = self.aurasPool:Acquire();
 			
 			aura:SetParent(tip);
-			aura:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+			aura:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 			
 			-- anchor aura frame
 			aura:ClearAllPoints();
@@ -310,14 +315,14 @@ ttAuras.aurasPool = CreateFramePool("Frame", nil, nil, nil, false, function(aura
 	aura.border:SetTexCoord(0.296875, 0.5703125, 0, 0.515625);
 	
 	-- config settings need to be applied
-	function aura:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig)
+	function aura:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- set size of auras
 		self:SetSize(cfg.auraSize, cfg.auraSize);
 		self.count:SetFont(GameFontNormal:GetFont(), cfg.auraSize / 2, "OUTLINE");
 		self.cooldown.noCooldownCount = cfg.noCooldownCount;
 	end
 	
-	aura:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	aura:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 end);
 
 -- hide unit tip's auras

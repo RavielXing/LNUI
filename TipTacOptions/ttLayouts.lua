@@ -41,7 +41,7 @@ local layout_presets = {
 		colorNameByClass = false,
 		classColoredBorder = false,
 
-		barFontFace = STANDARD_TEXT_FONT,
+		barFontFace = "Fonts\\ARIALN.TTF",
 		barFontSize = 10,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
@@ -90,7 +90,7 @@ local layout_presets = {
 		colorNameByClass = false,
 		classColoredBorder = false,
 
-		barFontFace = STANDARD_TEXT_FONT,
+		barFontFace = "Fonts\\FRIZQT__.TTF",
 		barFontSize = 12,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
@@ -133,7 +133,7 @@ local layout_presets = {
 		colorNameByClass = false,
 		classColoredBorder = false,
 
-		barFontFace = STANDARD_TEXT_FONT,
+		barFontFace = "Fonts\\ARIALN.TTF",
 		barFontSize = 12,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
@@ -221,7 +221,7 @@ local layout_presets = {
 		tipBorderColor = { 1, 1, 1, 1 },
 		gradientTip = false,
 
-		fontFace = STANDARD_TEXT_FONT,
+		fontFace = "Fonts\\FRIZQT__.TTF",
 		fontSize = 12,
 		fontFlags = "",
 		fontSizeDelta = 2,
@@ -396,7 +396,7 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 			LibFroznFunctions:MixinWholeObjects(cfg, newCfg);
 
 			-- inform group that the config has been loaded
-			-- LibFroznFunctions:FireGroupEvent(PARENT_MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, cfg, TT_ExtendedConfig);
+			-- LibFroznFunctions:FireGroupEvent(PARENT_MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 			-- apply config
 			TipTac:ApplyConfig();

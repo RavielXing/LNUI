@@ -126,7 +126,7 @@ local TTIF_DefaultConfig = {
 	
 	if_hideClickForSettingsTextInCurrencyTip = true
 };
-local cfg;
+local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
 
@@ -446,11 +446,11 @@ function ttif:VARIABLES_LOADED(event)
 	end
 
 	-- Use TipTac config if installed
-	cfg = select(2, LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTIF_DefaultConfig));
+	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTIF_DefaultConfig);
 
 	-- Hook Tips & Apply Settings
 	self:HookTips();
-	self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+	self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 	-- Re-Trigger event ADDON_LOADED for TipTacItemRef if config wasn't ready
 	self:ADDON_LOADED("ADDON_LOADED", MOD_NAME);
@@ -465,7 +465,7 @@ end
 --------------------------------------------------------------------------------------------------------
 
 -- Apply Settings -- It seems this may be called from TipTac:OnApplyConfig() before we have received our VARIABLES_LOADED, so ensure we have created the tip objects
-function ttif:OnApplyConfig(_TT_CacheForFrames, _cfg, _TT_ExtendedConfig)
+function ttif:OnApplyConfig(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
 	TT_CacheForFrames = _TT_CacheForFrames;
 	TT_ExtendedConfig = _TT_ExtendedConfig;
 
@@ -501,9 +501,7 @@ end
 -- 1   = waiting for GameTooltip:OnTooltipCleared (armed, 1st stage)
 -- 2   = waiting for GameTooltip:OnUpdate (armed, 2nd stage)
 -- 3   = tooltip modification reapplied (triggered)
-function ttif:ApplyWorkaroundForFirstMouseover(self, isAura, source, link, linkType, id, rank)
-	local tooltip = self;
-
+function ttif:ApplyWorkaroundForFirstMouseover(tooltip, isAura, source, link, linkType, id, rank)
 	-- check if insecure interaction with the tip is currently forbidden
 	if (tooltip:IsForbidden()) then
 		return;
@@ -669,6 +667,9 @@ function ttif:SetHyperlink_Hook(self, hyperlink)
 						ttif:ApplyWorkaroundForFirstMouseover(self, false, nil, link, linkType, _essenceID, _essenceRank);
 					end
 				end
+			elseif (linkType == "unit") then
+				local unitGUID = select(2, (":"):split(refString));
+				LinkTypeFuncs.unit(self, refString, "unit", nil, unitGUID);
 			else
 				LinkTypeFuncs[linkType](self, refString, (":"):split(refString));
 			end
@@ -758,7 +759,7 @@ local function SetAction_Hook(self, slot)
 		if (actionType == "spell" and subType == "pet") then
 			local line = _G[self:GetName().."TextLeft1"]; -- id is always 0. as a workaround find pet action in pet spell book by name.
 			local name = line and (line:GetText() or "");
-			if (name ~= "" and PetHasSpellbook()) then
+			if (not LibFroznFunctions:IsSecretValue(name)) and (name ~= "") and (PetHasSpellbook()) then
 				local numPetSpells, petToken = LibFroznFunctions:HasPetSpells(); -- returns numPetSpells = nil for feral spirit (shaman wolves) in wotlkc
 
 				if (numPetSpells) then
@@ -1371,7 +1372,7 @@ local function OnTooltipSetUnit(self, ...)
 		local _, unitID = LibFroznFunctions:GetUnitFromTooltip(self);
 		if (unitID) then
 			tipDataAdded[self] = "unit";
-			LinkTypeFuncs.unit(self, nil, "unit", unitID);
+			LinkTypeFuncs.unit(self, nil, "unit", unitID, nil);
 		end
 	end
 end
@@ -2060,7 +2061,7 @@ function ttif:ApplyHooksToTips(tips, resolveGlobalNamedObjects, addToTipsToModif
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetAzeriteEssenceSlot", SetAzeriteEssenceSlot_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetCurrencyByID", SetCurrencyByID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetQuestPartyProgress", SetQuestPartyProgress_Hook);
-				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetRecipeReagentItem", SetRecipeReagentItem_Hook);
+				-- LibFroznFunctions:HookSecureFuncIfExists(tip, "SetRecipeReagentItem", SetRecipeReagentItem_Hook); -- #todo: temporary disabled, see https://github.com/frozn/TipTac/issues/478
 				-- since df
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitBuffByAuraInstanceID", SetUnitBuffByAuraInstanceID_Hook);
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitDebuffByAuraInstanceID", SetUnitBuffByAuraInstanceID_Hook);
@@ -2181,7 +2182,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			"PetJournalSecondaryAbilityTooltip"
 		}, true, true);
 
-		self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		-- Function to apply necessary hooks to WardrobeCollectionFrame
 		if (WardrobeCollectionFrame) then
@@ -2257,7 +2258,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			-- "EncounterJournalTooltip"
 		-- }, true, true);
 
-		-- self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		-- self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		if (addOnName == MOD_NAME) then
 			addOnsLoaded["Blizzard_EncounterJournal"] = true;
@@ -2285,7 +2286,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			"PerksProgramTooltip"
 		}, true, true);
 
-		self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		if (addOnName == MOD_NAME) then
 			addOnsLoaded["Blizzard_PerksProgram"] = true;
@@ -2302,7 +2303,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			"PetBattlePrimaryAbilityTooltip"
 		}, true, true);
 
-		self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		if (addOnName == MOD_NAME) then
 			addOnsLoaded["Blizzard_PetBattleUI"] = true;
@@ -2344,7 +2345,7 @@ function ttif:ADDON_LOADED(event, addOnName, containsBindings)
 			"ElvUI_SpellBookTooltip"
 		}, true, true);
 
-		self:OnApplyConfig(TT_CacheForFrames, cfg, TT_ExtendedConfig);
+		self:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 
 		if (addOnName == MOD_NAME) then
 			addOnsLoaded["ElvUI"] = true;
@@ -3247,14 +3248,29 @@ function LinkTypeFuncs:achievement(link, linkType, achievementID, guid, complete
 end
 
 -- unit
-function LinkTypeFuncs:unit(link, linkType, unitID)
-	local unitRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
+function LinkTypeFuncs:unit(link, linkType, unitID, unitGUID)
+	local npcID;
+
+	if (unitID) then
+		local unitRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
+		
+		-- 修复：添加空值检查
+		if (unitRecord) then
+			npcID = unitRecord.npcID;
+		end
+	elseif (unitGUID) then
+		local unitType, _, serverID, instanceID, zoneUID, ID, spawnUID = ("-"):split(unitGUID);
+
+		if (LibFroznFunctions:ExistsInTable(unitType, { "Creature", "Pet", "GameObject", "Vehicle" })) then
+			npcID = ID;
+		end
+	end
 
 	-- NpcID -- Only alter the tip if we got a valid "npcID"
-	local showId = (unitRecord and unitRecord.npcID and cfg.if_showNpcId);
+	local showId = (npcID and cfg.if_showNpcId);
 
 	if (showId) then
-		self:AddLine(format("NpcID: %d", tonumber(unitRecord.npcID)), unpack(cfg.if_infoColor));
+		self:AddLine(format("NpcID: %d", tonumber(npcID)), unpack(cfg.if_infoColor));
 	end
 end
 

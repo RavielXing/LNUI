@@ -59,7 +59,7 @@ local settings = {
   UPGRADE_PLUGIN = {key = "upgrade_plugin", default = "none", refresh = {Refresh.Searches, Refresh.ItemWidgets}},
   UPGRADE_PLUGINS_IGNORED = {key = "upgrade_plugin_ignored", default = {}},
 
-  MAIN_VIEW_POSITION = {key = "bag_view_position", default = {"BOTTOMRIGHT", addonTable.Constants.IsRetail and -110 or -30, 150}},  --lnui背包位置
+  MAIN_VIEW_POSITION = {key = "bag_view_position", default = {"BOTTOMRIGHT", addonTable.Constants.IsRetail and -115 or -30, 85}},
   MAIN_VIEW_SHOW_BAG_SLOTS = {key = "bag_view_show_bag_slots", default = false, refresh = {Refresh.Buttons}, zone = {Zone.Bags}},
   BANK_ONLY_VIEW_POSITION = {key = "bank_view_position", default = {"BOTTOMLEFT", 30, addonTable.Constants.IsRetail and 75 or 85}},
   BANK_ONLY_VIEW_SHOW_BAG_SLOTS = {key = "bank_view_show_bag_slots", default = false, refresh = {Refresh.Buttons}, zone = {Zone.CharacterBank}},

@@ -544,38 +544,39 @@ end
 -- ========================================================================================================================
 local tabSwitchHooked = false
 
+-- 修正：统一 use 函数签名
 local cycles = {
     {
         chatType = "SAY",
-        use = function(self, editbox)
-            return 1
+        use = function(cycleEntry, editbox) 
+            return true 
         end
     },
     --大喊
     {
         chatType = "YELL",
-        use = function(self, editbox)
-            return 1
+        use = function(cycleEntry, editbox)
+            return true
         end
     },
     --小队
     {
         chatType = "PARTY",
-        use = function(self, editbox)
+        use = function(cycleEntry, editbox)
             return IsInGroup()
         end
     },
     --团队
     {
         chatType = "RAID",
-        use = function(self, editbox)
+        use = function(cycleEntry, editbox)
             return IsInRaid()
         end
     },
-    --实时聊天
+    --战场/竞技场
     {
         chatType = "INSTANCE_CHAT",
-        use = function(self, editbox)
+        use = function(cycleEntry, editbox)
             local inInstance, instanceType = IsInInstance()
             return inInstance and instanceType == "pvp"
         end
@@ -583,14 +584,53 @@ local cycles = {
     --公会
     {
         chatType = "GUILD",
-        use = function(self, editbox)
+        use = function(cycleEntry, editbox)
             return IsInGuild()
         end
     },
-    --频道
+    --密语（悄悄话）
+    {
+        chatType = "WHISPER",
+        use = function(cycleEntry, editbox)
+            -- 检查是否已有密语目标
+            local tellTarget = editbox:GetAttribute("tellTarget")
+            if tellTarget and tellTarget ~= "" then
+                return true
+            end
+            -- 尝试使用上次密语的目标
+            if ChatEdit_GetLastTellTarget then
+                local lastTarget = ChatEdit_GetLastTellTarget()
+                if lastTarget and lastTarget ~= "" then
+                    editbox:SetAttribute("tellTarget", lastTarget)
+                    return true
+                end
+            end
+            return false
+        end
+    },
+    --战网密语（BN）
+    {
+        chatType = "BN_WHISPER",
+        use = function(cycleEntry, editbox)
+            local tellTarget = editbox:GetAttribute("tellTarget")
+            if tellTarget and tellTarget ~= "" then
+                return true
+            end
+            if ChatEdit_GetLastBNTellTarget then
+                local lastTarget = ChatEdit_GetLastBNTellTarget()
+                if lastTarget and lastTarget ~= "" then
+                    editbox:SetAttribute("tellTarget", lastTarget)
+                    return true
+                end
+            end
+            return false
+        end
+    },
+    --频道（大脚世界频道）
     {
         chatType = "CHANNEL",
-        use = function(editbox, currChatType)
+        use = function(cycleEntry, editbox)
+            local currChatType = editbox:GetAttribute("chatType")
             local currNum
             if currChatType ~= "CHANNEL" then
                 currNum = IsShiftKeyDown() and 21 or 0
@@ -608,35 +648,42 @@ local cycles = {
                     return true
                 end
             end
+            return false
         end
     },
-    { chatType = "SAY",            use = function() return 1 end },  -- 循环回起始
+    { 
+        chatType = "SAY",            
+        use = function(cycleEntry, editbox) 
+            return true 
+        end 
+    },  -- 循环回起始
 }
 
 local function TabSwitchFunction(self)
-
     local text = tostring(self:GetText() or "")
     if strsub(text, 1, 1) == "/" then return end
 
     local currChatType = self:GetAttribute("chatType")
-    if currChatType == "WHISPER" or currChatType == "CHANNEL" or currChatType == "BN_WHISPER" then
-        self:SetAttribute("chatType", "SAY")
-        ChatEdit_UpdateHeader(self)
-        return
-    end
-
+    
+    -- 查找当前chatType在cycles中的位置
     for i, curr in ipairs(cycles) do
         if curr.chatType == currChatType then
+            -- 从下一个位置开始搜索，CHANNEL特殊处理保持索引
             local startIndex = (currChatType == "CHANNEL") and i or (i + 1)
+            
+            -- 向后查找
             for j = startIndex, #cycles do
-                if cycles[j].use(self, currChatType) then
+                -- 修正参数传递：cycles[j] 作为第一个参数，editbox作为第二个参数
+                if cycles[j].use(cycles[j], self) then
                     self:SetAttribute("chatType", cycles[j].chatType)
                     ChatEdit_UpdateHeader(self)
                     return
                 end
             end
+            
+            -- 循环到开头继续查找
             for j = 1, i do
-                if cycles[j].use(self, currChatType) then
+                if cycles[j].use(cycles[j], self) then
                     self:SetAttribute("chatType", cycles[j].chatType)
                     ChatEdit_UpdateHeader(self)
                     return
@@ -661,7 +708,6 @@ end
 local chatLinkTooltipHooked = false
 
 local function OnHyperlinkEnter(frame, link, button)
-
     if not link or type(link) ~= "string" then return end
     
     GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
@@ -691,7 +737,6 @@ local function InitializeChatLinkTooltip()
     for i = 1, NUM_CHAT_WINDOWS do
         local chatFrame = _G["ChatFrame"..i]
         if chatFrame then
-
             pcall(function()
                 chatFrame:SetScript("OnHyperlinkEnter", OnHyperlinkEnter)
                 chatFrame:SetScript("OnHyperlinkLeave", OnHyperlinkLeave)
@@ -881,7 +926,6 @@ function _G.LNuiChatEmote.Init()
     }
     
     for _, event in ipairs(filterEvents) do
-
         pcall(function()
             ChatFrame_AddMessageEventFilter(event, ChatEmoteFilter)
         end)

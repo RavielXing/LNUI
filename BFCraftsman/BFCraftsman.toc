@@ -1,4 +1,4 @@
-## Interface: 120001
+## Interface: 120001,120005
 ## Title:|cff19CCF9[LNui][物品]|r BFCraftsman
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大脚工匠
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大脚工匠
@@ -9,7 +9,7 @@
 ## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: r20
+## Version: r21
 ## Author: enderneko (BigFootTeam)
 ## SavedVariables: BFC_DB
 ## AddonCompartmentFunc: BFC_OnAddonCompartmentClick
@@ -22,6 +22,7 @@ Init.lua
 Comm.lua
 Professions.lua
 Recipes.lua
+SchematicForm.lua
 
 Frames\MainFrame.lua
 Frames\BrowseFrame.lua

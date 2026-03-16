@@ -12,6 +12,12 @@ local DIFFICULTY_COLOR_CODE = {[0]=DIFFICULT_DIFFICULTY_COLOR_CODE, FAIR_DIFFICU
 local ACUITY_ITEM_ID, KNOWLEDGE_ITEMS = 210814, {
 	[228729]=2, [228731]=2, [228727]=2, [228733]=2, [228739]=2, [228735]=2, [228725]=2, [228737]=2,
 	[228738]=1, [228730]=1, [228726]=1, [228732]=1, [228724]=1, [228734]=1, [228728]=1, [228736]=1,
+	-- Midnight
+	[246321]=2, [246323]=2, [246325]=2, [246327]=2, [246329]=2, [246331]=2, [246333]=2, [246335]=2,
+	[246320]=1, [246322]=1, [246324]=1, [246326]=1, [246328]=1, [246330]=1, [246332]=1, [246334]=1,
+}
+local ACUITY_CURRENCY_IDS = {
+	[3256]=1, [3257]=1, [3258]=1, [3259]=1, [3261]=1, [3262]=1, [3263]=1, [3266]=1,
 }
 local EXPIRE_THRESHOLDS = {"|cffa0a0a0", 6*3600, "|cffe8e800", 3600, "|cffd84000", -math.huge}
 
@@ -476,10 +482,11 @@ local prepareOrders, sortOrders, mangleOrderName do
 			mangleOrderName(o)
 			augSchematicInfo(o, tc1, tc2, tc3)
 			for i=1, #(o.npcOrderRewards or "") do
-				local iid = ((o.npcOrderRewards[i].itemLink or ""):match("|Hitem:(%d+)") or 0) + 0
-				local c = iid and o.npcOrderRewards[i].count or 0
-				kp = kp + (KNOWLEDGE_ITEMS[iid] or 0)*c
-				ac = ac + (iid == ACUITY_ITEM_ID and c or 0)
+				local ri = o.npcOrderRewards[i]
+				local iid = ((ri.itemLink or ""):match("|Hitem:(%d+)") or 0) + 0
+				local c = iid and ri.count or 0
+				local isAcuity = iid == ACUITY_ITEM_ID or ACUITY_CURRENCY_IDS[ri.currencyType]
+				kp, ac = kp + (KNOWLEDGE_ITEMS[iid] or 0)*c, ac + (isAcuity and c or 0)
 			end
 			local gold = (o.tipAmount - 0) - (o.consortiumCut or 0)
 			o.rewardKnowledge, o.rewardAcuity = kp, ac
@@ -505,9 +512,9 @@ local prepareOrders, sortOrders, mangleOrderName do
 end
 
 local SHARED_CONC_DATA = {isConcentrationReagent=true}
-local function confIconButton(ws, data, count, altReagents, extraData)
+local function confIconButton(ws, data, count, altReagents, extraData, isReagent)
 	local w, icon, qa, _ = ws.root
-	local item, cid, availQuant = data.productItem or data.itemLink or data.itemID, data.currencyID, data.availableQuantity
+	local item, cid, availQuant = data.productItem or data.itemLink or data.itemID, data.currencyID or data.currencyType, data.availableQuantity
 	local infCount = count == math.huge
 	if item then
 		_,_,_,_, icon = C_Item.GetItemInfoInstant(item)
@@ -527,7 +534,7 @@ local function confIconButton(ws, data, count, altReagents, extraData)
 	ws.icon:SetTexture(icon or "Interface/Icons/Temp")
 	ws.border:SetAtlas(qa or QUALITY_SLOT_ATLAS[1])
 	ws.count:SetText(dispCount or "")
-	if count and n < count then
+	if isReagent and count and n < count then
 		local r, g, b, a = 1, 0.15, 0, 0.7
 		if cid and data.isConcentrationReagent then
 			local c2, c3 = extraData[3], extraData[4]
@@ -599,7 +606,7 @@ local function confOrderRow(s, oi, i, _cause)
 			local rs = rr[ni] or Acquire("IconButton", wr)
 			rs.root:SetPoint("TOPLEFT", 21 + 36*ni, -18)
 			rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
-			confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents)
+			confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents, nil, true)
 		end
 	end
 	if (oi.lameConcentrationCost or 0) > 0 and oi.concentrationCurrencyID then
@@ -608,7 +615,7 @@ local function confOrderRow(s, oi, i, _cause)
 		local rs = rr[ni] or Acquire("IconButton", wr)
 		rs.root:SetPoint("TOPLEFT", 21 + 36*ni, -18)
 		rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
-		confIconButton(rs, SHARED_CONC_DATA, oi.lameConcentrationCost, nil, {oi.concentrationCurrencyID, c1, c2, c3})
+		confIconButton(rs, SHARED_CONC_DATA, oi.lameConcentrationCost, nil, {oi.concentrationCurrencyID, c1, c2, c3}, true)
 	end
 	releaseIconButtons(rr, rrw, ni)
 	s.artText:SetShown(ni == 1)
@@ -645,12 +652,14 @@ local syncOrderList do
 		end
 	}
 	function syncOrderList(cause)
-		local oa;
+		local oa, profID, syncID;
 		oa, ui.partialData = prepareOrders(C_CraftingOrders.GetCrafterOrders())
-		if (ui.partialData or #oa ~= ui.orderCount and ui.orderCount ~= 0) and cause ~= "rco-callback" then
-			local info, syncID = C_TradeSkillUI.GetBaseProfessionInfo(), ui.syncID
-			if C_TradeSkillUI.IsNearProfessionSpellFocus(info.profession) then
-				request.profession = info.profession
+		if cause == "rco-callback" then
+			ui.callbackSyncID, ui.callbackTime = ui.syncID, nil
+		elseif (ui.partialData or #oa ~= ui.orderCount and ui.orderCount ~= 0 or not ui.callbackSyncID) then
+			profID, syncID = C_TradeSkillUI.GetBaseProfessionInfo().profession, ui.syncID
+			if profID and C_TradeSkillUI.IsNearProfessionSpellFocus(profID) then
+				request.profession, ui.callbackTime = profID, GetTime()
 				C_CraftingOrders.RequestCrafterOrders(request)
 				if ui.syncID ~= syncID then
 					return
@@ -670,6 +679,8 @@ do -- UI
 	ui.clip:SetScript("OnUpdate", function()
 		if ui.forceResync then
 			syncOrderList(ui.forceResync)
+		elseif ui.callbackTime and ui.callbackTime < (GetTime() - 0.125) then
+			syncOrderList("rco-poll")
 		elseif ui.nextUpdateTick and ui.nextUpdateTick < GetTime() then
 			ui.nextUpdateTick = GetTime() + 60
 			for i=1, #ui.rows do
@@ -720,7 +731,7 @@ function EV:CRAFTINGORDERS_UPDATE_ORDER_COUNT(ot, count)
 	end
 end
 function EV:CRAFTINGORDERS_CAN_REQUEST()
-	if (ui.syncCount ~= ui.orderCount or ui.partialData) and ui.root:IsVisible() then
+	if (ui.syncCount ~= ui.orderCount or ui.partialData or not ui.callbackSyncID) and ui.root:IsVisible() then
 		ui.forceResync = "ccr-resync"
 	end
 end
@@ -750,6 +761,9 @@ function EV:ITEM_DATA_LOAD_RESULT(iid, ok)
 			confOrderRow(ui.rows[i], oi, i, 'idlr-refresh')
 		end
 	end
+end
+function EV:TRADE_SKILL_DATA_SOURCE_CHANGED()
+	ui.callbackSyncID = nil
 end
 
 local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.OrderView.OrderInfo, "MainMenuFrameButtonTemplate,InsecureActionButtonTemplate") do
@@ -1040,8 +1054,9 @@ local OrderMultiButton = CreateFrame("Button", nil, ProfessionsFrame.OrdersPage.
 end
 
 local function pickOfferIfMatch(orderInfo, q, n)
+	local qIsAcuity = q == "acuity" or q == "moxie"
 	if orderInfo.recipeInfo.learned and
-	  (q == "acuity" and orderInfo.rewardAcuity >= n or
+	  (qIsAcuity and orderInfo.rewardAcuity >= n or
 	   q == "kp" and orderInfo.rewardKnowledge >= n or
 	   q == "") then
 		return true, ProfessionsFrame.OrdersPage:ViewOrder(orderInfo)
@@ -1068,4 +1083,8 @@ function SlashCmdList.POFF_PICK(msg)
 		ui.pendingPickWarning = 1
 		C_Timer.After(0, maybeShowPickWarning)
 	end
+end
+
+function ProfessionsFrame.OrdersPage.OrderView:SetOverrideCastBarActive()
+	-- The original chokes on secrets when the view is tainted
 end

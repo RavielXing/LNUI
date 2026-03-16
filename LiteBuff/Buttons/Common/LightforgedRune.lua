@@ -16,13 +16,13 @@ local itemName, itemLink
 -- 定义所有符文物品ID
 local RUNE_ITEMS = {
     ETHEREAL = 243191,  -- 虚灵强化符文
-    SOUL_EATING = 224572, -- 晶化强化符文
+    SOUL_EATING = 259085, -- 虚触强化符文
 }
 
 -- 定义符文对应的法术ID
 local RUNE_SPELLS = {
     [RUNE_ITEMS.ETHEREAL] = 1234969,  -- 虚灵强化符文buff的id
-    [RUNE_ITEMS.SOUL_EATING] = 453250, -- 晶化强化符文buff的id
+    [RUNE_ITEMS.SOUL_EATING] = 1264426, -- 虚触强化符文buff的id
 }
 
 -- 跟踪当前使用的物品ID

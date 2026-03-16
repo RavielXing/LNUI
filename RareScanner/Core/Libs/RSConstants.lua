@@ -204,7 +204,7 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.MIDNIGHT_TREASURES_VOIDSTORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_VOIDSTORM_CONTAINERS"] };
 	[RSConstants.MIDNIGHT_TREASURES_HARANDAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HARANDAR_CONTAINERS"] };
 	[RSConstants.MIDNIGHT_EVERSONG_WOODS_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_EVERSONG_WOODS_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "fruit-minimap-icon", text = AL["MAP_MENU_SHOW_DUST_EM_OFF_CONTAINERS"] };
+	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "AncientMana", text = AL["MAP_MENU_SHOW_DUST_EM_OFF_CONTAINERS"] };
 	[RSConstants.MIDNIGHT_CHRONICLER_HARANIR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "housing-map-deed", text = AL["MAP_MENU_SHOW_CHRONICLER_HARANIR_CONTAINERS"] };
 	[RSConstants.MIDNIGHT_ZUL_AMAN_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437, 2536, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_ZUL_AMAN_CONTAINERS"] };
 	[RSConstants.MIDNIGHT_HARANDAR_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_HARANDAR_CONTAINERS"] };
@@ -578,6 +578,7 @@ RSConstants.CONTAINER_LORE_OBJECT = "loreobject-32x32"
 RSConstants.CONTAINER_HIGH_PEAK_OBJECT = "Warfronts-FieldMapIcons-Empty-Banner-Minimap-small"
 RSConstants.CONTAINER_PVP_AIRPLANE_OBJECT = "Vehicle-Air-Occupied"
 RSConstants.CONTAINER_PVP_FLAGS_OBJECT = "CrossedFlags"
+RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT = "AncientMana"
 
 RSConstants.EVENT_VIGNETTE = "VignetteEvent"
 RSConstants.EVENT_ELITE_VIGNETTE = "VignetteEventElite"
@@ -622,6 +623,7 @@ RSConstants.CONTINENTS_WARBAND_REPUTATION = { 2274, 2537 }
 RSConstants.UNDERMINE = 2346
 RSConstants.RINGING_DEEPS = 2214
 RSConstants.EASTERN_KINGDOMS_MIDNIGHT_CONTINENT = 2537
+RSConstants.HARANDAR = 2413
 
 ---============================================================================
 -- Entity IDs
@@ -952,6 +954,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[249712] = 242034;
 	--Voidstorm
 	[617692] = 256926;
+	[248907] = 248823;
 	--Twilight Highlands
 	[253605] = 253378;
 }
@@ -1077,7 +1080,7 @@ RSConstants.NPCS_WITH_PRE_NPCS = {
 
 -- 156480 Next door entity inside Torghast
 -- 155660 Summons from the Depths
-RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 248907, 247220 }
+RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220 }
 RSConstants.IGNORED_VIGNETTES_CONTAINERS = { 370467, 370466, 376210, 250642, 239887, 253216, 253224, 253228 }
 RSConstants.IGNORED_FRIENDLY_NPCS = { 227984 }
 RSConstants.NPCS_WITH_EVENT_VIGNETTE = { 72156, 154154, 154330, 164547, 164477, 160629, 175012, 157833, 166398, 164064, 162829, 157964, 162844, 171317, 170774, 162849, 170301, 170302, 170711, 170634, 170731, 172862, 172577, 158025, 158278, 170303, 179684, 179791, 179805, 177444, 180246, 179108, 179853, 179755, 179768, 179779, 179460, 179851, 179735, 169827, 203280, 213665, 129904, 90217, 91579, 91892, 96072, 97653, 95872, 98299, 150191, 153898, 149653, 150468, 154148, 153928, 90244  }
@@ -1122,12 +1125,6 @@ RSConstants.GARRISON_CACHE_IDS = { 236916, 237191, 237724, 237722, 237723, 23772
 ---============================================================================
 
 RSConstants.TSM_SOURCES = { "DBMinBuyout", "DBMarket", "DBRegionMarketAvg" }
-
----============================================================================
--- Tooltips
----============================================================================
-
-RSConstants.TOOLTIPS_SCALE = 0.65
 
 ---============================================================================
 -- Eternal states
