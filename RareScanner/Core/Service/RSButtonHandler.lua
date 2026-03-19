@@ -161,6 +161,9 @@ local function FixVignetteInfo(vignetteInfo)
 	-- Track glowing moths (new icon)
 	if (vignetteInfo.atlasName == RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT and mapID == RSConstants.HARANDAR) then
 		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
+	-- Track containers eversong woods (new icon)
+	elseif (vignetteInfo.atlasName == RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT and mapID == RSConstants.EVERSONG_WOODS) then
+		vignetteInfo.atlasName = RSConstants.CONTAINER_VIGNETTE
 	end
 	
 	-- This container keeps updating the ID, so create one based on its coordinates

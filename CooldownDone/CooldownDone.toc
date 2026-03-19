@@ -9,7 +9,7 @@
 ## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## Version: 1.6.1
+## Version: 1.6.2
 ## Notes: TTS Voice alert when CD ready
 ## Notes-zhCN: 语音通报 CD 就绪
 ## Notes-zhTW: 語音通報 CD 就緒

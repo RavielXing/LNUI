@@ -115,14 +115,25 @@ function trinket:AttachToPlayerButton(playerButton)
 
   function frame:SetTrinketCooldown(startTime, duration)
     if startTime ~= 0 and duration ~= 0 then
+      -- Don't restart a cooldown that's already running. Multiple events
+      -- (ARENA_COOLDOWNS_UPDATE, ARENA_CROWD_CONTROL_SPELL_UPDATE) can fire
+      -- back to back for the same trinket use, and when the FAKE_TRINKET
+      -- path uses GetTime() as startTime, each call would reset the timer.
+      local endTime = startTime + duration
+      if self.cooldownEndTime and GetTime() < self.cooldownEndTime then
+        return
+      end
+      self.cooldownEndTime = endTime
       self.Cooldown:SetCooldown(startTime, duration)
     else
+      self.cooldownEndTime = nil
       self.Cooldown:Clear()
     end
   end
 
   function frame:Reset()
     self.spellId = false
+    self.cooldownEndTime = nil
     self.Icon:SetTexture(nil)
     self.Cooldown:Clear()
   end

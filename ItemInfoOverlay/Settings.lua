@@ -23,6 +23,7 @@ local POINTS = {
 
 local category, layout
 local characterFrameSelector
+local ItemInfoOverlaySelector
 
 local settings = {
     name = L["addon.name"],
@@ -35,188 +36,26 @@ local settings = {
             template = "IIOItemInfoOverlaySettingPriviewTemplate"
         },
         {
-            -- 物品等级
-            controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
-            settingType = SETTING_TYPE.ADDON_VARIABLE,
-            name = L["itemInfoOverlay.itemLevel.title"],
-            tooltip = L["itemInfoOverlay.itemLevel.tooltip"],
-            key = "itemInfoOverlay.itemLevel.enable",
-            default = true,
-            onValueChanged = function(value)
-                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-            end,
-            dropdown = {
-                -- 物品等级锚点
-                settingType = SETTING_TYPE.ADDON_VARIABLE,
-                key = "itemInfoOverlay.itemLevel.point",
-                default = 3,--lnui
-                options = POINTS,
-                onValueChanged = function(value)
-                    ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                end
-            },
-            subSettings = {
-                {
-                    -- 物品等级字体
-                    controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.itemLevel.font"],
-                    key = "itemInfoOverlay.itemLevel.font",
-                    mediaType = LibSharedMedia.MediaType.FONT,
-                    default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                },
-                {
-                    -- 物品等级文字大小
-                    controlType = CONTROL_TYPE.SLIDER,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.itemLevel.fontSize"],
-                    key = "itemInfoOverlay.itemLevel.fontSize",
-                    minValue = 5,
-                    maxValue = 20,
-                    step = 1,
-                    default = 14,
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                }
-            }
+            -- 编辑按钮
+            controlType = CONTROL_TYPE.BUTTON,
+            buttonText = L["itemInfoOverlay.editButton"],
+            execute = function()
+                LibBlzSettings:OpenToCategory(ADDON_NAME, L["itemInfoOverlay.title"])
+            end
         },
         {
-            -- 物品分类
-            controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
-            settingType = SETTING_TYPE.ADDON_VARIABLE,
-            name = L["itemInfoOverlay.itemType.title"],
-            tooltip = L["itemInfoOverlay.itemType.tooltip"],
-            key = "itemInfoOverlay.itemType.enable",
-            default = true,
-            onValueChanged = function(value)
-                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-            end,
-            dropdown = {
-                -- 物品分类锚点
-                settingType = SETTING_TYPE.ADDON_VARIABLE,
-                key = "itemInfoOverlay.itemType.point",
-                default = 8,
-                options = POINTS,
-                onValueChanged = function(value)
-                    ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                end
-            },
-            subSettings = {
-                {
-                    -- 物品分类字体
-                    controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.itemType.font"],
-                    key = "itemInfoOverlay.itemType.font",
-                    mediaType = LibSharedMedia.MediaType.FONT,
-                    default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                },
-                {
-                    -- 物品分类文字大小
-                    controlType = CONTROL_TYPE.SLIDER,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.itemType.fontSize"],
-                    key = "itemInfoOverlay.itemType.fontSize",
-                    minValue = 5,
-                    maxValue = 20,
-                    step = 1,
-                    default = 12,
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                }
-            }
+            -- 预览
+            controlType = CONTROL_TYPE.CUSTOM_FRAME,
+            name = PREVIEW,
+            template = "IIOCharacterFrameItemInfoOverlaySettingPriviewTemplate"
         },
         {
-            -- 绑定类型
-            controlType = CONTROL_TYPE.CHECKBOX,
-            settingType = SETTING_TYPE.ADDON_VARIABLE,
-            name = L["itemInfoOverlay.extraInfo.title"],
-            tooltip = L["itemInfoOverlay.extraInfo.tooltip"],
-            key = "itemInfoOverlay.extraInfo.enable",
-            default = true,
-            onValueChanged = function(value)
-                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-            end,
-            subSettings = {
-                {
-                    -- 显示绑定类型
-                    controlType = CONTROL_TYPE.CHECKBOX,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.extraInfo.bondingType"],
-                    tooltip = L["itemInfoOverlay.extraInfo.bondingType.tooltip"],
-                    key = "itemInfoOverlay.extraInfo.bondingType",
-                    default = true,
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                },
-                {
-                    -- 显示PvP物品等级
-                    controlType = CONTROL_TYPE.CHECKBOX,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.extraInfo.pvpItemLevel"],
-                    key = "itemInfoOverlay.extraInfo.pvpItemLevel",
-                    default = true,
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                },
-                {
-                    -- 额外信息独立锚点
-                    controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.customAnchor"],
-                    key = "itemInfoOverlay.extraInfo.customAnchor",
-                    default = true,--lnui
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end,
-                    dropdown = {
-                        -- 绑定类型锚点
-                        settingType = SETTING_TYPE.ADDON_VARIABLE,
-                        key = "itemInfoOverlay.extraInfo.point",
-                        default = 5,--lnui
-                        options = POINTS,
-                        onValueChanged = function(value)
-                            ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                        end
-                    },
-                },
-                {
-                    -- 额外信息字体
-                    controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.extraInfo.font"],
-                    key = "itemInfoOverlay.extraInfo.font",
-                    mediaType = LibSharedMedia.MediaType.FONT,
-                    default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                },
-                {
-                    -- 额外信息字体大小
-                    controlType = CONTROL_TYPE.SLIDER,
-                    settingType = SETTING_TYPE.ADDON_VARIABLE,
-                    name = L["itemInfoOverlay.extraInfo.fontSize"],
-                    key = "itemInfoOverlay.extraInfo.fontSize",
-                    minValue = 5,
-                    maxValue = 20,
-                    step = 1,
-                    default = 12,
-                    onValueChanged = function(value)
-                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
-                    end
-                }
-            }
+            -- 编辑角色面板按钮
+            controlType = CONTROL_TYPE.BUTTON,
+            buttonText = L["characterFrame.editButton"],
+            execute = function()
+                LibBlzSettings:OpenToCategory(ADDON_NAME, L["characterFrame.title"])
+            end
         },
         {
             controlType = CONTROL_TYPE.SECTION_HEADER,
@@ -308,6 +147,351 @@ local settings = {
     },
     subCategorys = {
         {
+            name = L["itemInfoOverlay.title"],
+            settings = {
+                {
+                    -- 预览
+                    controlType = CONTROL_TYPE.CUSTOM_FRAME,
+                    name = PREVIEW,
+                    template = "IIOItemInfoOverlaySettingPriviewTemplate"
+                },
+                {
+                    controlType = CONTROL_TYPE.DROPDOWN,
+                    settingType = SETTING_TYPE.PROXY,
+                    name = "|cffffffff"..L["selector.title"].."|r",
+                    key = "itemInfoOverlay.selector",
+                    options = {
+                        { value = "itemLevel", name = L["selector.itemLevel"] },
+                        { value = "type", name = L["selector.type"] },
+                        { value = "other", name = L["selector.other"] },
+                    },
+                    getValue = function ()
+                        return ItemInfoOverlaySelector or "itemLevel"
+                    end,
+                    setValue = function (value)
+                        ItemInfoOverlaySelector = value
+                    end,
+                    canSearch = false,
+                },
+                {
+                    -- 物品等级
+                    controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.itemLevel.title"],
+                    tooltip = L["itemInfoOverlay.itemLevel.tooltip"],
+                    key = "itemInfoOverlay.itemLevel.enable",
+                    default = true,
+                    onValueChanged = function(value)
+                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                    end,
+                    dropdown = {
+                        -- 物品等级锚点
+                        settingType = SETTING_TYPE.ADDON_VARIABLE,
+                        key = "itemInfoOverlay.itemLevel.point",
+                        default = 3,--lnui
+                        options = POINTS,
+                        onValueChanged = function(value)
+                            ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                        end
+                    },
+                    isVisible = function ()
+                        return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                    end,
+                    subSettings = {
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "itemInfoOverlay.itemLevel.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "itemInfoOverlay.itemLevel.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 物品等级字体
+                            controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.itemLevel.font"],
+                            key = "itemInfoOverlay.itemLevel.font",
+                            mediaType = LibSharedMedia.MediaType.FONT,
+                            default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 物品等级文字大小
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.itemLevel.fontSize"],
+                            key = "itemInfoOverlay.itemLevel.fontSize",
+                            minValue = 5,
+                            maxValue = 20,
+                            step = 1,
+                            default = 14,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        }
+                    }
+                },
+                {
+                    -- 物品分类
+                    controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.itemType.title"],
+                    tooltip = L["itemInfoOverlay.itemType.tooltip"],
+                    key = "itemInfoOverlay.itemType.enable",
+                    default = true,
+                    onValueChanged = function(value)
+                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                    end,
+                    dropdown = {
+                        -- 物品分类锚点
+                        settingType = SETTING_TYPE.ADDON_VARIABLE,
+                        key = "itemInfoOverlay.itemType.point",
+                        default = 8,
+                        options = POINTS,
+                        onValueChanged = function(value)
+                            ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                        end
+                    },
+                    isVisible = function ()
+                        return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
+                    end,
+                    subSettings = {
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "itemInfoOverlay.itemType.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "itemInfoOverlay.itemType.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 物品分类字体
+                            controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.itemType.font"],
+                            key = "itemInfoOverlay.itemType.font",
+                            mediaType = LibSharedMedia.MediaType.FONT,
+                            default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 物品分类文字大小
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.itemType.fontSize"],
+                            key = "itemInfoOverlay.itemType.fontSize",
+                            minValue = 5,
+                            maxValue = 20,
+                            step = 1,
+                            default = 12,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        }
+                    }
+                },
+                {
+                    -- 绑定类型
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.extraInfo.title"],
+                    tooltip = L["itemInfoOverlay.extraInfo.tooltip"],
+                    key = "itemInfoOverlay.extraInfo.enable",
+                    default = true,
+                    onValueChanged = function(value)
+                        ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                    end,
+                    isVisible = function ()
+                        return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                    end,
+                    subSettings = {
+                        {
+                            -- 显示绑定类型
+                            controlType = CONTROL_TYPE.CHECKBOX,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.extraInfo.bondingType"],
+                            tooltip = L["itemInfoOverlay.extraInfo.bondingType.tooltip"],
+                            key = "itemInfoOverlay.extraInfo.bondingType",
+                            default = true,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 显示PvP物品等级
+                            controlType = CONTROL_TYPE.CHECKBOX,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.extraInfo.pvpItemLevel"],
+                            key = "itemInfoOverlay.extraInfo.pvpItemLevel",
+                            default = true,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 额外信息独立锚点
+                            controlType = CONTROL_TYPE.CHECKBOX_AND_DROPDOWN,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.customAnchor"],
+                            key = "itemInfoOverlay.extraInfo.customAnchor",
+                            default = true,--lnui
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end,
+                            dropdown = {
+                                -- 绑定类型锚点
+                                settingType = SETTING_TYPE.ADDON_VARIABLE,
+                                key = "itemInfoOverlay.extraInfo.point",
+                                default = 5,--lnui
+                                options = POINTS,
+                                onValueChanged = function(value)
+                                    ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                                end
+                            },
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "itemInfoOverlay.extraInfo.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "itemInfoOverlay.extraInfo.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 额外信息字体
+                            controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.extraInfo.font"],
+                            key = "itemInfoOverlay.extraInfo.font",
+                            mediaType = LibSharedMedia.MediaType.FONT,
+                            default = LibSharedMedia:Fetch(LibSharedMedia.MediaType.FONT, LibSharedMedia:GetDefault(LibSharedMedia.MediaType.FONT)),
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            -- 额外信息字体大小
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["itemInfoOverlay.extraInfo.fontSize"],
+                            key = "itemInfoOverlay.extraInfo.fontSize",
+                            minValue = 5,
+                            maxValue = 20,
+                            step = 1,
+                            default = 12,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        }
+                    }
+                },
+            },
+        },
+        {   -- 角色与观察面板
             name = L["characterFrame.title"],
             settings = {
                 {
@@ -319,12 +503,12 @@ local settings = {
                 {
                     controlType = CONTROL_TYPE.DROPDOWN,
                     settingType = SETTING_TYPE.PROXY,
-                    name = "|cffffffff"..L["characterFrame.selector"].."|r",
+                    name = "|cffffffff"..L["selector.title"].."|r",
                     key = "characterFrame.selector",
                     options = {
-                        { value = "itemLevel", name = L["characterFrame.selector.itemLevel"] },
-                        { value = "enchantAndSockets", name = L["characterFrame.selector.enchantAndSockets"] },
-                        { value = "other", name = L["characterFrame.selector.other"] },
+                        { value = "itemLevel", name = L["selector.itemLevel"] },
+                        { value = "enchantAndSockets", name = L["selector.enchantAndSockets"] },
+                        { value = "other", name = L["selector.other"] },
                     },
                     getValue = function ()
                         return characterFrameSelector or "itemLevel"
@@ -372,6 +556,38 @@ local settings = {
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end,
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "characterFrame.itemLevel.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "characterFrame.itemLevel.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
                         },
                         {
                             -- 物品等级字体
@@ -447,6 +663,38 @@ local settings = {
                             end,
                         },
                         {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "characterFrame.pvpItemLevel.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "characterFrame.pvpItemLevel.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
                             -- PvP物品等级字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -505,6 +753,22 @@ local settings = {
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end,
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "characterFrame.enchant.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
                         },
                         {
                             -- 附魔字体
@@ -567,6 +831,22 @@ local settings = {
                             end,
                         },
                         {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "characterFrame.socket.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
                             -- 插槽图标尺寸
                             controlType = CONTROL_TYPE.SLIDER,
                             settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -610,6 +890,38 @@ local settings = {
                         end
                     },
                     subSettings = {
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetX"],
+                            key = "characterFrame.durability.offsetX",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
+                        {
+                            controlType = CONTROL_TYPE.SLIDER,
+                            settingType = SETTING_TYPE.ADDON_VARIABLE,
+                            name = L["point.offsetY"],
+                            key = "characterFrame.durability.offsetY",
+                            minValue = -20,
+                            maxValue = 20,
+                            step = 1,
+                            default = 0,
+                            onValueChanged = function(value)
+                                ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
+                            end,
+                            isVisible = function ()
+                                return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
+                            end
+                        },
                         {
                             -- 耐久度字体
                             controlType = CONTROL_TYPE.LIB_SHARED_MEDIA_DROPDOWN,
@@ -850,7 +1162,7 @@ local settings = {
                 },
             }
         },
-        {
+        {   -- 颜色
             name = L["color.title"],
             settings = {
                 {
@@ -1011,6 +1323,108 @@ local settings = {
                     },
                 },
             }
+        },
+        {
+            name = L["itemInfoOverlay.frames.title"],
+            settings = {
+                {
+                    controlType = CONTROL_TYPE.SECTION_HEADER,
+                    name = L["itemInfoOverlay.frames.blizzard.title"]
+                },
+                {
+                    -- 背包
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.blizzard.container.title"],
+                    tooltip = L["itemInfoOverlay.frames.blizzard.container.tooltip"],
+                    key = "itemInfoOverlay.frames.blizzard.container",
+                    default = true,
+                    onValueChanged = function(value)
+                        if not value then
+                            ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Container")
+                        end
+                    end,
+                },
+                {
+                    -- 银行
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.blizzard.bank.title"],
+                    tooltip = L["itemInfoOverlay.frames.blizzard.bank.tooltip"],
+                    key = "itemInfoOverlay.frames.blizzard.bank",
+                    default = true,
+                    onValueChanged = function(value)
+                        if not value then
+                            ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Bank")
+                        end
+                    end,
+                },
+                {
+                    -- 装备选择器
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.blizzard.equipmentFlyout.title"],
+                    tooltip = L["itemInfoOverlay.frames.blizzard.equipmentFlyout.tooltip"],
+                    key = "itemInfoOverlay.frames.blizzard.equipmentFlyout",
+                    default = true,
+                    onValueChanged = function(value)
+                        if not value then
+                            ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("EquipmentFlyout")
+                        end
+                    end,
+                },
+                {
+                    -- 商人界面
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.blizzard.merchant.title"],
+                    tooltip = L["itemInfoOverlay.frames.blizzard.merchant.tooltip"],
+                    key = "itemInfoOverlay.frames.blizzard.merchant",
+                    default = true,
+                    onValueChanged = function(value)
+                        if not value then
+                            ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Merchant")
+                        end
+                    end,
+                },
+                {
+                    controlType = CONTROL_TYPE.SECTION_HEADER,
+                    name = ADDONS,
+                    require = function()
+                        return (NDui or NDui_Bags)
+                    end
+                },
+                {
+                    -- NDui
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.addons.ndui.title"],
+                    tooltip = L["itemInfoOverlay.frames.addons.ndui.tooltip"],
+                    key = "itemInfoOverlay.frames.addons.ndui",
+                    default = true,
+                    onValueChanged = function(value)
+                        if not value then
+                            ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("NDui")
+                        end
+                    end,
+                    require = function()
+                        return NDui or NDui_Bags
+                    end
+                },
+                {
+                    controlType = CONTROL_TYPE.SECTION_HEADER,
+                    name = L["itemInfoOverlay.frames.other.title"]
+                },
+                {
+                    -- 其他
+                    controlType = CONTROL_TYPE.CHECKBOX,
+                    settingType = SETTING_TYPE.ADDON_VARIABLE,
+                    name = L["itemInfoOverlay.frames.other.title"],
+                    tooltip = L["itemInfoOverlay.frames.other.tooltip"],
+                    key = "itemInfoOverlay.frames.other",
+                    default = true,
+                },
+            }
         }
     }
 }
@@ -1023,6 +1437,6 @@ local function Register()--lnui设置命令
 	end
 end
 
-function Module:OnLoad()
+function Module:OnLogin()
     Register()
 end

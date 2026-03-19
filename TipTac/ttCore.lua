@@ -290,7 +290,7 @@ local TT_DefaultConfig = {
 	
 	-- icons
 	enableIcons = true,
-	iconUnitIsSecretValue = true,
+	iconUnitIsSecretValue = false,--lnui
 	iconRaid = true,
 	iconFaction = false,
 	iconCombat = false,
@@ -2459,7 +2459,7 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 	isSettingScaleToTip = false;
 	
 	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
 		return;
 	end	
 	

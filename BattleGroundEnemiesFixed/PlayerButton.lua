@@ -646,12 +646,16 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
         self:Debug("something went wrong in ApplyModuleSettings")
       end
     until allModulesSet or i > 10 --maxium of 10 tries
-    self.MyTarget:SetParent(self.healthBar)
+    self.MyTarget:SetParent(self)
+    self.MyTarget:ClearAllPoints()
     self.MyTarget:SetPoint("TOPLEFT", self.healthBar, "TOPLEFT")
     self.MyTarget:SetPoint("BOTTOMRIGHT", self.Power, "BOTTOMRIGHT")
-    self.MyFocus:SetParent(self.healthBar)
+    self.MyTarget:SetFrameLevel(self.Power:GetFrameLevel() + 5)
+    self.MyFocus:SetParent(self)
+    self.MyFocus:ClearAllPoints()
     self.MyFocus:SetPoint("TOPLEFT", self.healthBar, "TOPLEFT")
     self.MyFocus:SetPoint("BOTTOMRIGHT", self.Power, "BOTTOMRIGHT")
+    self.MyFocus:SetFrameLevel(self.Power:GetFrameLevel() + 5)
   end
 
   function playerButton:ApplyModuleSettings()
@@ -858,23 +862,8 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       end
       self:DispatchEvent("UnitDied")
       self.isDead = true
-      self:UpdateRange(nil, true)
-      -- Visual feedback: gray out the frame
-      self:SetAlpha(0.4)
-      -- Set health bar to 0 and update text
-      if self.healthBar then
-        local maxHealth = select(2, self.healthBar:GetMinMaxValues()) or 1
-        self.healthBar:SetMinMaxValues(0, maxHealth)
-        self.healthBar:SetValue(0)
-        -- Hide heal predictions
-        if self.myHealPrediction then
-          self.myHealPrediction:Hide()
-        end
-      end
-      -- Update health text to show 0
-      if self.healthBarText then
-        local maxHealth = self.healthBar and select(2, self.healthBar:GetMinMaxValues()) or 1
-        self.healthBarText:UpdateHealthText(nil, 0, maxHealth, 0, maxHealth) -- health=0, healthMissing=maxHealth, healthPercent=0, maxHealth
+      if self.config and self.config.RangeIndicator_Enabled then
+        self:UpdateRange(nil, true)
       end
     end
   end
@@ -883,7 +872,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if self.isDead then
       self:DispatchEvent("UnitRevived")
       self.isDead = false
-      self:UpdateRange(nil, true)
+      if self.config and self.config.RangeIndicator_Enabled then
+        self:UpdateRange(nil, true)
+      else
+        self:SetAlpha(1)
+      end
     end
   end
 
@@ -1412,12 +1405,12 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
   --MyTarget, indicating the current target of the player
   playerButton.MyTarget =
-    CreateFrame("Frame", nil, playerButton.healthBar, BackdropTemplateMixin and "BackdropTemplate")
+    CreateFrame("Frame", nil, playerButton, BackdropTemplateMixin and "BackdropTemplate")
 
   playerButton.MyTarget:Hide()
 
   --MyFocus, indicating the current focus of the player
-  playerButton.MyFocus = CreateFrame("Frame", nil, playerButton.healthBar, BackdropTemplateMixin and "BackdropTemplate")
+  playerButton.MyFocus = CreateFrame("Frame", nil, playerButton, BackdropTemplateMixin and "BackdropTemplate")
   playerButton.MyFocus:SetBackdrop({
     bgFile = "Interface/Buttons/WHITE8X8", --drawlayer "BACKGROUND"
     edgeFile = "Interface/Buttons/WHITE8X8", --drawlayer "BORDER"

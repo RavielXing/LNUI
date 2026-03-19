@@ -79,6 +79,7 @@ local function CategoryDefaults(enabled, fontSize)
         textColor = { r = 1, g = 0.8, b = 0, a = 1 },
         textAnchor = "CENTER", textOffsetX = 0, textOffsetY = 0,
         hideCountdownNumbers = false,
+        drawSwipe = true,
         edgeEnabled = true, edgeScale = 1.4,
         stackEnabled = true,
         hideStackText = false,
@@ -102,7 +103,7 @@ local function DurationTextColorDefaults()
 end
 
 local actionbarDefaults = CategoryDefaults(true, 18)
-actionbarDefaults.hideChargeTimers = true
+actionbarDefaults.hideChargeTimers = false--lnui
 actionbarDefaults.swipeAlpha = 80
 
 local defaultDurationTextColors = DurationTextColorDefaults()

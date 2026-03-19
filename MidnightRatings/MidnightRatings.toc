@@ -10,7 +10,7 @@
 ## Category-zhTW: 物品
 ## Notes: Converts combat ratings to percentages with full customization.
 ## Author: Meudayr_cr
-## Version: 1.3.3
+## Version: 1.5.2
 ## SavedVariables: MidnightRatingsDB
 
 Core.lua

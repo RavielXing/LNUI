@@ -456,7 +456,7 @@ Data.defaultSettings = {
     ShowTooltips = false,
     EnableMouseWheelPlayerTargeting = false,
     ConvertCyrillic = true,
-    DisableRoleCheckWarning = false,
+    DisableRoleCheckWarning = true,--lnui
 
     PlayerCount = {
       Text = {

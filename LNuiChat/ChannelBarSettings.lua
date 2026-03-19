@@ -55,6 +55,15 @@ function _G.LNuiChatSettings_Update()
         -- 默认为true（图标版）
         panel.iconModeCheck:SetChecked(iconMode ~= false)
     end
+    
+    -- 同步布局方向单选按钮
+    local layout = db.layout or "horizontal"
+    if panel.layoutHorizontal then
+        panel.layoutHorizontal:SetChecked(layout == "horizontal")
+    end
+    if panel.layoutVertical then
+        panel.layoutVertical:SetChecked(layout == "vertical")
+    end
 end
 
 local function CreatePanel()
@@ -64,8 +73,8 @@ local function CreatePanel()
     _G.LNuiChatSettingsPanel = f
     f.boxes = {}
     
-    -- 设置面板大小（调整高度，移除历史消息设置后减小）
-    f:SetSize(600, 400)
+    -- 设置面板大小
+    f:SetSize(600, 460)
     
     local t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     t:SetPoint("TOPLEFT", 16, -16)
@@ -170,14 +179,86 @@ local function CreatePanel()
         -- 分组间距（减小）
         y = y - 15
         
+        -- ==================== 布局方向设置 ====================
+        local layoutTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        layoutTitle:SetPoint("TOPLEFT", 16, y)
+        layoutTitle:SetText("|cffffd700排列方向|r")
+        y = y - 25
+        
+        -- 获取当前布局设置
+        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        local currentLayout = _G.LNuiChatDB.layout or "horizontal"
+        
+        -- 横向排列（默认）
+        local horizontalBtn = CreateFrame("CheckButton", "LNLayoutHorizontal", f, "UIRadioButtonTemplate")
+        horizontalBtn:SetPoint("TOPLEFT", 20, y)
+        horizontalBtn:SetSize(26, 26)
+        f.layoutHorizontal = horizontalBtn
+        
+        local horizontalLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        horizontalLbl:SetPoint("LEFT", horizontalBtn, "RIGHT", 5, 0)
+        horizontalLbl:SetText("横向排列（默认）")
+        
+        -- 竖向排列
+        local verticalBtn = CreateFrame("CheckButton", "LNLayoutVertical", f, "UIRadioButtonTemplate")
+        verticalBtn:SetPoint("TOPLEFT", 220, y)
+        verticalBtn:SetSize(26, 26)
+        f.layoutVertical = verticalBtn
+        
+        local verticalLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        verticalLbl:SetPoint("LEFT", verticalBtn, "RIGHT", 5, 0)
+        verticalLbl:SetText("竖向排列")
+        
+        -- 设置初始状态
+        horizontalBtn:SetChecked(currentLayout == "horizontal")
+        verticalBtn:SetChecked(currentLayout == "vertical")
+        
+        -- 横向按钮点击事件
+        horizontalBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                verticalBtn:SetChecked(false)
+                _G.LNuiChatDB.layout = "horizontal"
+                -- 通知ChannelBar重建
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetLayout then
+                    bar:SetLayout("horizontal")
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 竖向按钮点击事件
+        verticalBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                horizontalBtn:SetChecked(false)
+                _G.LNuiChatDB.layout = "vertical"
+                -- 通知ChannelBar重建
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetLayout then
+                    bar:SetLayout("vertical")
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 提示文字
+        y = y - 25
+        local layoutHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        layoutHint:SetPoint("TOPLEFT", 20, y)
+        layoutHint:SetText("提示：竖向排列时聊天条将垂直显示，适合放在屏幕两侧")
+        
         -- ==================== 配色方案设置 ====================
+        y = y - 30
         local colorTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         colorTitle:SetPoint("TOPLEFT", 16, y)
         colorTitle:SetText("|cffffd700配色方案|r")
         y = y - 25
         
         -- 获取当前配色方案
-        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
         local currentScheme = _G.LNuiChatDB.colorScheme or "DEFAULT"
         
         -- 默认金色方案（默认选中）
@@ -391,6 +472,11 @@ local function Init()
     -- 图标模式默认为true（图标版）
     if _G.LNuiChatDB.iconMode == nil then
         _G.LNuiChatDB.iconMode = true
+    end
+    
+    -- 布局默认为横向
+    if _G.LNuiChatDB.layout == nil then
+        _G.LNuiChatDB.layout = "horizontal"
     end
     
     -- 创建设置面板

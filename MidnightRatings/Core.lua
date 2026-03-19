@@ -6,12 +6,14 @@ local CATEGORY_ID = nil
 
 SLASH_MIDNIGHTRATINGS1 = "/mr"
 SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
+SLASH_MIDNIGHTRATINGS3 = "/pr"
+SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
 
 SlashCmdList["MIDNIGHTRATINGS"] = function()
     if CATEGORY_ID then
         Settings.OpenToCategory(CATEGORY_ID)
     else
-        print("|cffFF0000[Midnight Ratings] Error:|r The Menu failed to register.")
+        print("|cffFF0000[Percentage Ratings] Error:|r The Menu failed to register.")
         print("Try: /console reloadui")
     end
 end
@@ -27,14 +29,15 @@ local STAT_COLORS = {
     TERTIARY= {r=1, g=1, b=1, hex="ffffff"},       -- White
 }
 
+-- Rel = Blizzard's backend mathematical weight relative to Critical Strike
 local STAT_CONFIG = {
-    { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT" },
-    { ID = CR_HASTE_MELEE,             Name = ITEM_MOD_HASTE_RATING_SHORT, Type="HASTE" },
-    { ID = CR_MASTERY,                 Name = ITEM_MOD_MASTERY_RATING_SHORT, Type="MASTERY" },
-    { ID = CR_VERSATILITY_DAMAGE_DONE, Name = ITEM_MOD_VERSATILITY,       Type="VERS" },
-    { ID = CR_LIFESTEAL,               Name = STAT_LIFESTEAL, Type="TERTIARY" },
-    { ID = CR_AVOIDANCE,               Name = STAT_AVOIDANCE, Type="TERTIARY" },
-    { ID = CR_SPEED,                   Name = STAT_SPEED,     Type="TERTIARY" },
+    { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
+    { ID = CR_HASTE_MELEE,             Name = ITEM_MOD_HASTE_RATING_SHORT, Type="HASTE",    Rel = 1.0 },
+    { ID = CR_MASTERY,                 Name = ITEM_MOD_MASTERY_RATING_SHORT, Type="MASTERY",  Rel = 1.0 },
+    { ID = CR_VERSATILITY_DAMAGE_DONE, Name = ITEM_MOD_VERSATILITY,       Type="VERS",     Rel = 1.2058 },
+    { ID = CR_LIFESTEAL,               Name = STAT_LIFESTEAL,             Type="TERTIARY", Rel = 1.5000 }, 
+    { ID = CR_AVOIDANCE,               Name = STAT_AVOIDANCE,             Type="TERTIARY", Rel = 0.8000 }, 
+    { ID = CR_SPEED,                   Name = STAT_SPEED,                 Type="TERTIARY", Rel = 0.2500 }, 
     
     -- Profession Gathering Stats (Static Conversion Rates)
     { ID = "FINESSE",                  Name = ITEM_MOD_FINESSE_SHORT,      Type="TERTIARY", StaticRate = 10 },
@@ -58,6 +61,7 @@ local DEFAULTS = {
     splitVersatility = false,
     enableComparison = true, 
     enableProfessions = true, 
+    enableAuras = false, 
 }
 
 -- HIGH-SPEED SPLIT CACHE (Zero-Allocation)
@@ -74,14 +78,47 @@ local STAT_PATTERNS = {}
 -- =========================================================================
 
 local function UpdateActiveRates()
+    local baseRate = nil
+    
+    local _, masteryCoefficient = GetMasteryEffect()
+    if not masteryCoefficient or masteryCoefficient == 0 then masteryCoefficient = 1 end
+    
     for _, config in ipairs(STAT_CONFIG) do
         if config.StaticRate then
             ACTIVE_RATES[config.ID] = config.StaticRate
         else
             local rating = GetCombatRating(config.ID)
             local bonus = GetCombatRatingBonus(config.ID)
+            
+            if config.ID == CR_MASTERY and bonus then
+                bonus = bonus * masteryCoefficient
+            end
+            
             if rating and bonus and rating > 0 and bonus > 0 then
-                ACTIVE_RATES[config.ID] = rating / bonus
+                local rate = rating / bonus
+                ACTIVE_RATES[config.ID] = rate
+                
+                if not baseRate and config.Rel == 1.0 and config.ID ~= CR_MASTERY then
+                    baseRate = rate
+                end
+            else
+                ACTIVE_RATES[config.ID] = nil 
+            end
+        end
+    end
+    
+    if not baseRate and ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] then
+        baseRate = ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] / 1.2058
+    end
+    
+    if baseRate then
+        for _, config in ipairs(STAT_CONFIG) do
+            if not config.StaticRate and not ACTIVE_RATES[config.ID] and config.Rel then
+                local calcRate = baseRate * config.Rel
+                if config.ID == CR_MASTERY then
+                    calcRate = calcRate / masteryCoefficient
+                end
+                ACTIVE_RATES[config.ID] = calcRate
             end
         end
     end
@@ -138,6 +175,48 @@ local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, pr
     end
 end
 
+local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
+    if afterChar == "%" or afterChar == "(" then
+        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
+    end
+
+    local cleanValue = string.gsub(valStr, "[,%.]", "")
+    local value = tonumber(cleanValue)
+    if not value then 
+        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar 
+    end
+
+    local percent = value / rate
+    local colorHex = GetColorHex(configType, db, inComparison)
+
+    local valueContent = ""
+    if configType == "VERS" and db.splitVersatility then
+        valueContent = string.format("%.2f%%/%.2f%%", percent, percent / 2)
+    else
+        valueContent = string.format("%.2f%%", percent)
+    end
+
+    local replacePercent = ""
+    local appendPercent = ""
+
+    if colorHex then
+        replacePercent = string.format("|cff%s%s%s|r", colorHex, sign or "", valueContent)
+        appendPercent = string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valueContent)
+        cStart = "" 
+        cEnd = ""
+    else
+        replacePercent = (sign or "") .. valueContent
+        appendPercent = (sign == "-" and "-" or "") .. valueContent
+    end
+
+    if db.displayMode == "REPLACE" then
+        local ratingSuffix = db.showRating and string.format(" (%s)", valStr) or ""
+        return string.format("%s%s%s%s%s%s%s%s", statMatched, bySpace, cStart or "", replacePercent, cEnd or "", ratingSuffix, space or "", afterChar or "")
+    else
+        return string.format("%s%s%s%s%s%s (%s)%s%s", statMatched, bySpace, cStart or "", sign or "", valStr, cEnd or "", appendPercent, space or "", afterChar or "")
+    end
+end
+
 local function ProcessText(text, fs, rates, db, tooltip)
     local inComparisonBlock = fs.MR_LineNum and tooltip.MR_CompLine and (fs.MR_LineNum > tooltip.MR_CompLine)
     local cache = inComparisonBlock and MR_CacheComp or MR_CacheMain
@@ -149,11 +228,10 @@ local function ProcessText(text, fs, rates, db, tooltip)
     end
 
     local r, g, b = fs:GetTextColor()
-    local isEnchant = (string.find(text, ENCHANTS) or string.find(text, ENCHANTS))
+    local isEnchant = (string.find(text, ENCHANTS) or string.find(text, ENCHANTS))  --修改
     local isGreen = (g > r + 0.2) and (g > b + 0.2)
     local isDualStat = string.find(text, " 和 ") and string.find(text, "%+")
     local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
-    
     local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
     
     local skipLine = false
@@ -161,6 +239,7 @@ local function ProcessText(text, fs, rates, db, tooltip)
     if isGemLine and not db.enableGems then skipLine = true end
     if inComparisonBlock and not db.enableComparison then skipLine = true end
     if isProfession and not db.enableProfessions then skipLine = true end
+    if tooltip.MR_IsAura and not db.enableAuras then skipLine = true end
 
     if skipLine then 
         cache[text] = false
@@ -175,22 +254,42 @@ local function ProcessText(text, fs, rates, db, tooltip)
         local rate = rates[config.ID]
         local pats = STAT_PATTERNS[config.ID]
 
-        if rate and statName and pats and string.find(newText, statName) then
-            local alreadyDone = string.find(newText, statName .. " %(") or string.find(newText, "%%|r " .. statName) or string.find(newText, "%% " .. statName)
+        if rate and statName and pats and config.LowerName and string.find(string.lower(newText), config.LowerName) then
+            local lText = string.lower(newText)
+            local lStat = config.LowerName
+            
+            local alreadyDone = string.find(lText, lStat .. " %(") or string.find(lText, "%%|r " .. lStat) or string.find(lText, "%% " .. lStat)
+            
             if not alreadyDone then
-                newText = string.gsub(newText, pats.pat1, function(cStart, sign, valStr, cEnd, space)
+                
+                newText = string.gsub(newText, pats.pat1, function(leadSpace, cStart, sign, valStr, cEnd, space)
                     changed = true
-                    return ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
+                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
                 end)
 
-                newText = string.gsub(newText, pats.pat2, function(sign, cStart, valStr, cEnd, space)
+                newText = string.gsub(newText, pats.pat2, function(leadSpace, sign, cStart, valStr, cEnd, space)
                     changed = true
-                    return ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
+                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
                 end)
 
-                newText = string.gsub(newText, pats.pat3, function(sign, valStr, space)
+                newText = string.gsub(newText, pats.pat3, function(leadSpace, sign, valStr, space)
                     changed = true
-                    return ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", space, statName)
+                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", space, statName)
+                end)
+                
+                newText = string.gsub(newText, pats.pat4, function(statMatched, bySpace, sign, valStr, space, afterChar)
+                    changed = true
+                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", statMatched, bySpace, afterChar, space)
+                end)
+                
+                newText = string.gsub(newText, pats.pat5, function(statMatched, bySpace, cStart, sign, valStr, cEnd, space, afterChar)
+                    changed = true
+                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
+                end)
+
+                newText = string.gsub(newText, pats.pat6, function(statMatched, bySpace, sign, cStart, valStr, cEnd, space, afterChar)
+                    changed = true
+                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
                 end)
             end
         end
@@ -214,7 +313,7 @@ local function CheckAndReplace(fs, tooltip)
 
     if not tooltip.MR_CompLine and fs.MR_LineNum then
         local lText = string.lower(text)
-        if string.find(lText, "变化") or string.find(lText, "替换此物品") or string.find(lText, "当前装备") then
+        if string.find(lText, "改变") or string.find(lText, "替换此物品") or string.find(lText, "当前已装备") then
             tooltip.MR_CompLine = fs.MR_LineNum
         end
     end
@@ -252,7 +351,6 @@ local function InitTooltipHook(tooltip)
         if numLines <= tooltip.MR_HookedUpTo then return end 
 
         for i = tooltip.MR_HookedUpTo + 1, numLines do
-            -- Updated to properly fetch FontStrings even in nameless tooltips
             local fsL = tooltipName and _G[tooltipName .. "TextLeft" .. i] or tooltip["TextLeft" .. i]
             if fsL then
                 fsL.MR_LineNum = i
@@ -283,7 +381,7 @@ local function CreateOptionsPanel()
     
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Midnight Ratings 设置")
+    title:SetText("Percentage Ratings 设置")
 
     local function SafeSetText(cb, text)
         if not cb.Text then
@@ -312,11 +410,11 @@ local function CreateOptionsPanel()
 
     local cbAppend = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbAppend:SetPoint("TOPLEFT", lblMode, "BOTTOMLEFT", 10, -10)
-    SafeSetText(cbAppend, "附加：+100急速（3.00%）")
+    SafeSetText(cbAppend, "+100急速（3.00%）")
     
     local cbReplace = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbReplace:SetPoint("TOPLEFT", cbAppend, "BOTTOMLEFT", 0, -10)
-    SafeSetText(cbReplace, "替换：+3.00% 急速")
+    SafeSetText(cbReplace, "+3.00% 急速")
 
     local function RefreshRadios()
         cbAppend:SetChecked(MidnightRatingsDB.displayMode == "APPEND")
@@ -328,30 +426,31 @@ local function CreateOptionsPanel()
     cbReplace:SetScript("OnClick", function() MidnightRatingsDB.displayMode = "REPLACE"; RefreshRadios() end)
     RefreshRadios()
 
-    local cbShowRating = MakeCheckbox("替换模式下附加显示数值", "showRating", panel, cbReplace)
+    local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace)
     local cbEnchants = MakeCheckbox("转换附魔数值", "enableEnchants", panel, cbShowRating)
     local cbGems = MakeCheckbox("转换宝石数值", "enableGems", panel, cbEnchants)
-    local cbVers = MakeCheckbox("将全能显示为（伤害/减伤）", "splitVersatility", panel, cbGems)
-    local cbCompare = MakeCheckbox("转换对比属性（Shift-指向）", "enableComparison", panel, cbVers)
+    local cbVers = MakeCheckbox("全能显示为伤害/减伤", "splitVersatility", panel, cbGems)
+    local cbCompare = MakeCheckbox("转换对比属性（按住Shift悬停查看）", "enableComparison", panel, cbVers)
     local cbProfs = MakeCheckbox("转换专业属性（采集与制造）", "enableProfessions", panel, cbCompare)
+    local cbAuras = MakeCheckbox("转换增益/减益效果和法术属性（仅限在非战斗状态）", "enableAuras", panel, cbProfs)
 
     local lblColor = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    lblColor:SetPoint("TOPLEFT", cbProfs, "BOTTOMLEFT", -10, -20)
+    lblColor:SetPoint("TOPLEFT", cbAuras, "BOTTOMLEFT", -10, -20)
     lblColor:SetText("设置颜色")
 
     local cbColorMaintain = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorMaintain:SetPoint("TOPLEFT", lblColor, "BOTTOMLEFT", 10, -10)
-    SafeSetText(cbColorMaintain, "保持文本颜色（匹配装备/宝石颜色）")
+    SafeSetText(cbColorMaintain, "文字颜色（匹配装备/宝石颜色）")
 
     local cbColorStat = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorStat:SetPoint("TOPLEFT", cbColorMaintain, "BOTTOMLEFT", 0, -10)
-    local statLabel = string.format("属性颜色（|cff%s爆击|r/|cff%s急速|r/|cff%s精通|r/|cff%s全能|r)", 
+    local statLabel = string.format("属性颜色（|cff%s爆击|r/|cff%s急速|r/|cff%s精通|r/|cff%s全能|r）", 
         STAT_COLORS.CRIT.hex, STAT_COLORS.HASTE.hex, STAT_COLORS.MASTERY.hex, STAT_COLORS.VERS.hex)
     SafeSetText(cbColorStat, statLabel)
 
     local cbColorUnified = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorUnified:SetPoint("TOPLEFT", cbColorStat, "BOTTOMLEFT", 0, -10)
-    SafeSetText(cbColorUnified, "|cff" .. STAT_COLORS.CRIT.hex .. "统一黄色|r")
+    SafeSetText(cbColorUnified, "|cff" .. STAT_COLORS.CRIT.hex .. "使用黄色|r")
 
     local cbColorCustom = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorCustom:SetPoint("TOPLEFT", cbColorUnified, "BOTTOMLEFT", 0, -10)
@@ -405,9 +504,6 @@ end
 -- =========================================================================
 -- 7. LOADER & TOOLTIP WHITELIST
 -- =========================================================================
-
--- WHITELIST: Explicitly allows only standard UI tooltips. 
--- Prevents MR from hijacking invisible math tooltips used by addons like Pawn and SimC.
 local ALLOWED_TOOLTIPS = {
     ["GameTooltip"] = true,
     ["ItemRefTooltip"] = true,
@@ -418,6 +514,7 @@ local ALLOWED_TOOLTIPS = {
     ["WorldMapTooltip"] = true,
     ["WorldMapCompareTooltip1"] = true,
     ["WorldMapCompareTooltip2"] = true,
+    ["ItemSocketingDescription"] = true, -- ADDED: Support for Gemming Window
 }
 
 local loader = CreateFrame("Frame")
@@ -436,17 +533,24 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             local statName = config.Name
             if statName then
                 local safe = statName:gsub("-", "%%-")
+                local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+                config.LowerName = string.lower(statName)
+                
                 STAT_PATTERNS[config.ID] = {
-                    pat1 = "(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
-                    pat2 = "([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
-                    pat3 = "([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe,
+                    pat1 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
+                    pat2 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
+                    pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe,
+                    
+                    pat4 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(.?)",
+                    pat5 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
+                    pat6 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
                 }
             end
         end
 
         local status, result = pcall(function()
             local panel = CreateOptionsPanel()
-            local category = Settings.RegisterCanvasLayoutCategory(panel, "Midnight Ratings")
+            local category = Settings.RegisterCanvasLayoutCategory(panel, "Percentage Ratings")
             Settings.RegisterAddOnCategory(category)
             CATEGORY_ID = category.ID
         end)
@@ -458,11 +562,9 @@ loader:SetScript("OnEvent", function(self, event, arg1)
     end
 end)
 
-local function OnTooltipSetItem(tooltip)
+local function ProcessTooltip(tooltip)
     if not tooltip then return end
     
-    -- Smart Tooltip Traversal: Checks if the tooltip or its parent frames are whitelisted.
-    -- Safely allows anonymous tooltips (like embedded World Quest rewards) while blocking scanners.
     local isAllowed = false
     local current = tooltip
     for _ = 1, 4 do
@@ -488,7 +590,33 @@ local function OnTooltipSetItem(tooltip)
 end
 
 if TooltipDataProcessor then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipSetItem)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
+        tooltip.MR_IsAura = false
+        ProcessTooltip(tooltip)
+    end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tooltip)
+        tooltip.MR_IsAura = true
+        ProcessTooltip(tooltip)
+    end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip)
+        tooltip.MR_IsAura = true
+        ProcessTooltip(tooltip)
+    end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tooltip)
+        tooltip.MR_IsAura = true
+        ProcessTooltip(tooltip)
+    end)
 else
-    GameTooltip:HookScript("OnTooltipSetItem", OnTooltipSetItem)
+    GameTooltip:HookScript("OnTooltipSetItem", function(self)
+        self.MR_IsAura = false
+        ProcessTooltip(self)
+    end)
+    GameTooltip:HookScript("OnTooltipSetUnitAura", function(self)
+        self.MR_IsAura = true
+        ProcessTooltip(self)
+    end)
+    GameTooltip:HookScript("OnTooltipSetSpell", function(self)
+        self.MR_IsAura = true
+        ProcessTooltip(self)
+    end)
 end

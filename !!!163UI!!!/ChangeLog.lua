@@ -8,7 +8,29 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年3月17日更新内容][458版]：|r
+|cff19CCF9[2026年3月19日更新内容][460版]：|r
+1.老农聊天条(LNuiChat)修复“专业” 链接自动打开问题，新增竖向排列
+2.属性溢出提示(TrueStatValues)升级到20260317
+3.装备绿字百分比(MidnightRatings)升级到1.5.2
+4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.20
+5.团队警报(DBM)升级到12.0.31
+6.地下城警报(DBM-Dungeons)升级到238
+7.全职业天赋汇总(MurlokExport)升级到20260318.015947
+8.鼠标提示增强(TipTac)升级到26.03.16
+9.老农工具箱(LNui)升级到20260317
+10.自动修理贩卖(MerchantEx)修复自动购买功能
+11.控制技能提示(MiniCC)升级到2.35.0
+12.稀有精英探测(RareScanner)升级到12.0.1.16
+13.装备装等观察(ItemInfoOverlay)升级到2.4.0
+14.大米战利品查询(KeystoneLoot)升级到2.1.3
+15.技能冷却计时(MinimalistCooldownEdge)升级到3.5.1
+16.大米路线规划(MythicDungeonTools)升级到6.0.8
+17.便捷小工具插件(Plumber)升级到1.8.9-e
+18.任务导航线(WaypointUI)升级到1.4.0
+19.夏一可语音包(DBM-VPYike)升级到20260318
+20.CD就緒(CooldownDone)升级到1.6.2
+
+|cff19CCF9[2026年3月17日更新内容][458、9版]：|r
 1.新增：恶龙咆哮采用双重确认机制，减少误报（感谢 男爵凯恩 @ NGA）
 2.新增：拍卖行购物助手（感谢 独处。 @ NGA）
 3.新增：头像和目标血条数值简化“万亿”

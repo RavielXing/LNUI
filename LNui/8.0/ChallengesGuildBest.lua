@@ -251,13 +251,13 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     local SHORT_NAMES = {
 --12.0第一赛季
         [239] = "|CFFFFD100执政|r",
-        [556] = "|CFFFFD100矿坑|r",
-        [161] = "|CFFFFD100通天峰|r",
+        [556] = "|CFFFFD100萨隆|r",
+        [161] = "|CFFFFD100通天|r",
         [402] = "|CFFFFD100学院|r",
-        [557] = "|CFFFFD100风行者|r",
-        [558] = "|CFFFFD100魔导师|r",
-        [560] = "|CFFFFD100迈萨拉|r",
-        [559] = "|CFFFFD100希纳斯|r",
+        [557] = "|CFFFFD100风行|r",
+        [558] = "|CFFFFD100魔导|r",
+        [560] = "|CFFFFD100迈萨|r",
+        [559] = "|CFFFFD100节点|r",
     }
     local PORTAL_SPELLS = {
 --12.0第一赛季

@@ -31,7 +31,7 @@ Options
 ------------------------------------------------------------------------------]]
 local _TEST=nil;
 local options = {
-	name = "TSV数值统计",
+	name = "True Stat Values",
 	handler = tsv,
 	childGroups = "tab",
 	type = "group",
@@ -42,14 +42,14 @@ local options = {
 			order = 1,
 			args = {
 				headerSettings = {
-					name = "TSV设置",
+					name = "True Stat Value 设置",
 					desc = "",
 					type = "header",
 					order = 1
 				},
 				showStatTooltips = {
 					name = "属性提示",
-					desc = "启用后，鼠标提示在角色界面属性上显示详细数值信息。",
+					desc = "启用后，鼠标指向到角色界面属性上后显示详细数值信息。",
 					type = "toggle",
 					order = 3,
 					width = "full",
@@ -57,8 +57,8 @@ local options = {
 					set = function(info,val) tsv.db.global.showStatTooltips = val; end
 				},
 				showItemTooltips = {
-					name = "装备提示",
-					desc = "选中后，鼠标提示在部分装备中显示详细数值信息。[饰品]",
+					name = "物品提示",
+					desc = "选中后，鼠标指向到部分物品上显示详细数值信息。[饰品]",
 					type = "toggle",
 					order = 5,
 					width = "full",

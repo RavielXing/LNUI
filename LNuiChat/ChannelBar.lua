@@ -162,7 +162,7 @@ end
 local function GetDB()
     if not DB then
         if not _G.LNuiChatDB then
-            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false, iconMode = true}
+            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false, iconMode = true, layout = "horizontal"}
         end
         if not _G.LNuiChatDB.visible then
             _G.LNuiChatDB.visible = {}
@@ -176,6 +176,10 @@ local function GetDB()
         -- 图标模式默认为true（图标版）
         if _G.LNuiChatDB.iconMode == nil then
             _G.LNuiChatDB.iconMode = true
+        end
+        -- 布局方向默认为横向
+        if _G.LNuiChatDB.layout == nil then
+            _G.LNuiChatDB.layout = "horizontal"
         end
         DB = _G.LNuiChatDB
     end
@@ -192,6 +196,12 @@ local function IsVisible(key)
         return true
     end
     return db.visible[key]
+end
+
+-- 获取当前布局方向
+local function GetLayout()
+    local db = GetDB()
+    return db.layout or "horizontal"
 end
 
 -- 检查是否在限制环境（副本/大秘境/场景战役）
@@ -268,6 +278,20 @@ function ChannelBar:GetIconMode()
     return db.iconMode ~= false  -- 默认为true
 end
 
+-- 切换布局方向
+function ChannelBar:SetLayout(layout)
+    local db = GetDB()
+    db.layout = layout
+    self:Rebuild()
+    local layoutName = layout == "vertical" and "竖向" or "横向"
+    Print("已切换到" .. layoutName .. "排列！")
+end
+
+-- 获取当前布局
+function ChannelBar:GetLayout()
+    return GetLayout()
+end
+
 -- 倒计时处理（支持取消）
 function HandleCountdown(seconds, trigger)
     if not C_PartyInfo or not C_PartyInfo.DoCountdown then
@@ -342,11 +366,20 @@ local function CreateButton(cfg, prevBtn)
         btn.isIconMode = false
     end
     
-    -- 定位
+    -- 定位（根据布局方向）
+    local layout = GetLayout()
     if prevBtn then
-        btn:SetPoint("LEFT", prevBtn, "RIGHT", BUTTON_GAP, 0)
+        if layout == "vertical" then
+            btn:SetPoint("TOP", prevBtn, "BOTTOM", 0, -BUTTON_GAP)
+        else
+            btn:SetPoint("LEFT", prevBtn, "RIGHT", BUTTON_GAP, 0)
+        end
     else
-        btn:SetPoint("LEFT", ChannelBar, "LEFT", 0, 0)
+        if layout == "vertical" then
+            btn:SetPoint("TOP", ChannelBar, "TOP", 0, 0)
+        else
+            btn:SetPoint("LEFT", ChannelBar, "LEFT", 0, 0)
+        end
     end
     
     -- 提示
@@ -570,6 +603,7 @@ function ChannelBar:Rebuild()
     
     local prev = nil
     local count = 0
+    local layout = GetLayout()
     
     for _, cfg in ipairs(ALL_BUTTONS) do
         if IsVisible(cfg.key) then
@@ -580,8 +614,14 @@ function ChannelBar:Rebuild()
         end
     end
     
-    local w = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
-    self:SetSize(w, BUTTON_SIZE)
+    -- 根据布局设置尺寸
+    if layout == "vertical" then
+        local h = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
+        self:SetSize(BUTTON_SIZE, h)
+    else
+        local w = math.max(10, count * BUTTON_SIZE + (count-1) * BUTTON_GAP)
+        self:SetSize(w, BUTTON_SIZE)
+    end
     
     if count == 0 then
         self:Hide()

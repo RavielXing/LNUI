@@ -22,7 +22,7 @@ local WINDOW_WIDTH = COLUMN_WIDTH + 40          -- 窗口宽度（左右边距�
 local frame = CreateFrame("Frame", "QuickAuctionBuyerFrame", UIParent, "BackdropTemplate")
 frame:SetSize(WINDOW_WIDTH, 580)                -- 初始高度580，后续自适应
 frame:SetPoint("CENTER", 0, 0)
-frame:SetFrameStrata("HIGH")
+frame:SetFrameStrata("LOW")
 frame:SetBackdrop({
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",

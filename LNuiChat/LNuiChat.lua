@@ -702,19 +702,24 @@ local function InitializeTabSwitch()
     end
 end
 
--- ========================================================================================================================
 -- 第四部分：聊天链接鼠标提示功能
 -- ========================================================================================================================
 local chatLinkTooltipHooked = false
 
 local function OnHyperlinkEnter(frame, link, button)
     if not link or type(link) ~= "string" then return end
+
+    -- 专业链接（trade:开头）不显示鼠标提示
+    if link:find("^trade:") then
+        return
+    end
     
     GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
 
     local success = pcall(function()
+        -- 移除了 trade: 的检查，其他链接类型保持不变
         if link:find("^item:") or link:find("^spell:") or link:find("^enchant:") or
-           link:find("^glyph:") or link:find("^instancelock:") or link:find("^trade:") or
+           link:find("^glyph:") or link:find("^instancelock:") or
            link:find("^unit:") or link:find("^achievement:") then
             GameTooltip:SetHyperlink(link)
         end

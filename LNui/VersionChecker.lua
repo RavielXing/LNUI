@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 458
+    local version = 460
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,38 +140,27 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月17日更新内容][458版]：|r
-1.新增：恶龙咆哮采用双重确认机制，减少误报（感谢 男爵凯恩 @ NGA）
-2.新增：拍卖行购物助手（感谢 独处。 @ NGA）
-3.新增：头像和目标血条数值简化“万亿”
-4.大脚工匠(BFCraftsman)升级到21
-5.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.17
-6.大米战利品查询(KeystoneLoot)升级到2.1.2
-7.技能冷却计时(MinimalistCooldownEdge)升级到3.4.6
-8.全职业天赋汇总(MurlokExport)升级到20260315.020730
-9.直观客人订单列表(PatronOffers)各模块升级到8.3.2
-10.便捷小工具插件(Plumber)升级到1.8.9-d
-11.稀有精英探测(RareScanner)升级到12.0.1.15
-12.角色进度查询(SavedInstances)升级到12.0.3
-13.拍卖小助手(Auctionator)升级到319
-14.背包增强插件(Baganator)升级到793
-15.地图标记(HandyNotes)各模块升级到142
-16.装备比较评分(Pawn)升级到2.13.7
-17.姓名板助手(Platynator)升级到347
-18.背包物品同步(Syndicator)升级到264
-19.世界任务增强(WorldQuestTracker)升级到12.0.1.553
-20.CD就緒(CooldownDone)回归（1.6.1）
-21.多米诺动作条(Dominos)升级到11.2.19
-22.家宅装饰清单(HomeBound)升级到1.35_CN
-23.老农聊天条(LNuiChat)升级到20260315
-24.饰品管理(GearBar)新增
-25.坐骑收藏增强(MountJournalEnhanced)升级到2.53.3
-26.大米路线规划(MythicDungeonTools)升级到6.0.7
-27.地图NPC标记(RoyMapGuide)升级到1.3
-28.SUF头像增强(ShadowedUnitFrames)升级到4.4.29
-29.库文件(!!!Libs)升级到20260316
-30.鼠标提示增强(TipTac)升级到26.03.15
-31.控制技能提示(MiniCC)升级到2.34.0
+        content:SetText([[|cff19CCF9[2026年3月19日更新内容][460版]：|r
+1.老农聊天条(LNuiChat)修复“专业” 链接自动打开问题，新增竖向排列
+2.属性溢出提示(TrueStatValues)升级到20260317
+3.装备绿字百分比(MidnightRatings)升级到1.5.2
+4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.20
+5.团队警报(DBM)升级到12.0.31
+6.地下城警报(DBM-Dungeons)升级到238
+7.全职业天赋汇总(MurlokExport)升级到20260318.015947
+8.鼠标提示增强(TipTac)升级到26.03.16
+9.老农工具箱(LNui)升级到20260317
+10.自动修理贩卖(MerchantEx)修复自动购买功能
+11.控制技能提示(MiniCC)升级到2.35.0
+12.稀有精英探测(RareScanner)升级到12.0.1.16
+13.装备装等观察(ItemInfoOverlay)升级到2.4.0
+14.大米战利品查询(KeystoneLoot)升级到2.1.3
+15.技能冷却计时(MinimalistCooldownEdge)升级到3.5.1
+16.大米路线规划(MythicDungeonTools)升级到6.0.8
+17.便捷小工具插件(Plumber)升级到1.8.9-e
+18.任务导航线(WaypointUI)升级到1.4.0
+19.夏一可语音包(DBM-VPYike)升级到20260318
+20.CD就緒(CooldownDone)升级到1.6.2
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

@@ -164,6 +164,10 @@ local bgMaxPlayerCorrections = {
 
 -- Helper function to get corrected max players from GetInstanceInfo()
 local function GetCorrectedMaxPlayers()
+  -- Blitz (Solo RBG) is always 8v8 regardless of map
+  if C_PvP and C_PvP.IsSoloRBG and C_PvP.IsSoloRBG() then
+    return 8
+  end
   local _, _, _, _, maxPlayers, _, _, instanceID = GetInstanceInfo()
   if instanceID and bgMaxPlayerCorrections[instanceID] then
     return bgMaxPlayerCorrections[instanceID]

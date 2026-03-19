@@ -6,21 +6,81 @@ local tostring = tostring
 local GetItemInfo = GetItemInfo
 local floor = floor
 local format = format
-local GetContainerItemLink = GetContainerItemLink
-local GetContainerItemInfo = GetContainerItemInfo
-local UseContainerItem = UseContainerItem
-local GetContainerNumSlots = GetContainerNumSlots
+
+-- ==========================================
+-- 12.0 API 适配（仅 C_Container 命名空间存在）
+-- ==========================================
+local C_Container = C_Container
+
+-- 背包API（10.0+ 在 C_Container 下）
+local GetContainerItemLink = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
+local GetContainerNumSlots = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
+local UseContainerItem = C_Container and C_Container.UseContainerItem or UseContainerItem
+
+-- 获取背包物品ID（C_Container.GetContainerItemID 可能不存在，用 GetContainerItemInfo 替代）
+local GetContainerItemID = function(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        return info and info.itemID
+    end
+    return GetContainerItemID and GetContainerItemID(bag, slot)
+end
+
+-- 获取背包物品信息（结构体转多返回值）
+local GetContainerItemInfo = function(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        if info then
+            return info.iconFileID, info.stackCount, info.isLocked, info.quality, info.isReadable, info.hasLoot, info.hyperlink, info.isFiltered, info.hasNoValue, info.itemID
+        end
+        return nil
+    else
+        return GetContainerItemInfo(bag, slot)
+    end
+end
+
+-- ==========================================
+-- 12.0 商人API适配（关键修复：先缓存全局函数）
+-- ==========================================
+-- 先保存原始全局函数引用（避免被局部变量覆盖）
+local _GetMerchantItemInfo = GetMerchantItemInfo
+local _GetMerchantItemLink = GetMerchantItemLink
+local _GetMerchantNumItems = GetMerchantNumItems
+local _GetMerchantItemMaxStack = GetMerchantItemMaxStack
+local _BuyMerchantItem = BuyMerchantItem
+
+-- 适配函数：处理12.0结构体返回值
+local GetMerchantItemInfo = function(index)
+    if not _GetMerchantItemInfo then return nil end
+    local info = _GetMerchantItemInfo(index)
+    if type(info) == "table" then
+        -- 12.0 返回结构体
+        local stackCount = info.stackCount or info.quantity or 1
+        local numAvailable = info.numAvailable or -1
+        return info.name, info.texture, info.price, stackCount, numAvailable, info.isPurchasable, info.isUsable, info.hasExtendedCost
+    elseif info then
+        -- 旧版多返回值（第一次调用已经返回了第一个值，需要重新获取）
+        local name, texture, price, quantity, numAvailable, isPurchasable, isUsable, hasExtendedCost = _GetMerchantItemInfo(index)
+        return name, texture, price, quantity, numAvailable, isPurchasable, isUsable, hasExtendedCost
+    end
+    return nil
+end
+
+-- 导出适配后的API
+local GetMerchantItemLink = _GetMerchantItemLink
+local GetMerchantNumItems = _GetMerchantNumItems
+local GetMerchantItemMaxStack = _GetMerchantItemMaxStack
+local BuyMerchantItem = _BuyMerchantItem
+-- ==========================================
+
 local CanMerchantRepair = CanMerchantRepair
 local GetRepairAllCost = GetRepairAllCost
 local IsInGuild = IsInGuild
-local GetContainerItemID = GetContainerItemID
 local CanGuildBankRepair = CanGuildBankRepair
 local GetGuildBankWithdrawMoney = GetGuildBankWithdrawMoney
 local GetGuildBankMoney = GetGuildBankMoney
 local RepairAllItems = RepairAllItems
 local GetMoney = GetMoney
-local GetMerchantItemMaxStack = GetMerchantItemMaxStack
-local BuyMerchantItem = BuyMerchantItem
 local pairs = pairs
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local GOLD_AMOUNT_TEXTURE = GOLD_AMOUNT_TEXTURE
@@ -39,16 +99,15 @@ addon.db = { option = {}, exception = {}, myexception = {}, buy = {} }
 local L = MERCHANTEX_LOCALE
 
 function addon:GetItemId(link)
-	if type(link) == "string" then
-		local _, _, id = strfind(link, "Hitem:(%d+)")
-		return id and tonumber(id)
-	end
+	if type(link) ~= "string" then return nil end
+	local _, _, id = strfind(link, "Hitem:(%d+)")
+	return id and tonumber(id)
 end
 
 function addon:Print(msg, ...)
-    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"  -- 老农图标
+    local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"
 	if msg then
-		DEFAULT_CHAT_FRAME:AddMessage(LNicon .. "|cff19CCF9"..L["title"]..":|r "..tostring(msg), ...)--lnui
+		DEFAULT_CHAT_FRAME:AddMessage(LNicon .. "|cff19CCF9"..L["title"]..":|r "..tostring(msg), ...)
 	end
 end
 
@@ -125,9 +184,9 @@ local function CheckAndSellItem(bag, slot)
         isException = isException or keep910ids[id]
     end
 
-	--if (quality == 0 and not isException) or (quality == 1 and isException) then
-	if (quality == 0 and not isException) or (quality == 1 or quality == 3) and isException then
+	if (quality == 0 and not isException) or ((quality == 1 or quality == 3) and isException) then
 		local _, count = GetContainerItemInfo(bag, slot)
+        if not count then count = 1 end
 		vendorPrice = vendorPrice * count
 		UseContainerItem(bag, slot)
 		return vendorPrice, link, count
@@ -200,60 +259,87 @@ function addon:RepairItems(silent)
 	end
 end
 
-local function GetContainerItemCount(id)
+-- 统计背包物品数量（使用新API）
+local function GetContainerItemCount(itemID)
 	local count = 0
-	local bag, slot
 	for bag = 0, 4 do
-    		for slot = 1, GetContainerNumSlots(bag) do
-			if GetContainerItemID(bag, slot) == id then
-				local _, qty, _, _, _, _, link = GetContainerItemInfo(bag, slot)
-				count = count + qty
-			end
-    		end
-  	end
+        local numSlots = GetContainerNumSlots(bag)
+        if numSlots then
+		    for slot = 1, numSlots do
+                local slotItemID, slotCount
+                if C_Container and C_Container.GetContainerItemInfo then
+                    local info = C_Container.GetContainerItemInfo(bag, slot)
+                    if info then
+                        slotItemID = info.itemID
+                        slotCount = info.stackCount or 0
+                    end
+                else
+                    slotItemID = GetContainerItemID(bag, slot)
+                    local _, itemCount = GetContainerItemInfo(bag, slot)
+                    slotCount = itemCount or 0
+                end
+                
+			    if slotItemID and slotItemID == itemID then
+				    count = count + slotCount
+			    end
+		    end
+        end
+	end
 	return count
 end
 
-local function FindMerchatItem(id)
-	local i
+-- 查找商人商品（修复版）
+local function FindMerchatItem(targetID)
+    if not targetID then return nil end
+    
 	for i = 1, GetMerchantNumItems() do
 		local link = GetMerchantItemLink(i)
-		if addon:GetItemId(link) == id then
-			local _, _, price, size, maxNum = GetMerchantItemInfo(i)
-			return i, link, size, price, maxNum
+        local name, texture, price, stackCount, numAvailable = GetMerchantItemInfo(i)
+        
+        local itemID = link and addon:GetItemId(link)
+        
+		if itemID and itemID == targetID then
+            -- 确保stackCount有效（12.0关键修复）
+            if not stackCount or stackCount < 1 then
+                stackCount = 1
+            end
+            if not price then price = 0 end
+			return i, link, stackCount, price, numAvailable
 		end
 	end
+    return nil
 end
 
 local function BuyItem(id, qty)
+    if not id or not qty or qty < 1 then return 0 end
+    
 	local needed = qty - GetContainerItemCount(id)
-	if needed < 1 then
-		return 0
-	end
+	if needed < 1 then return 0 end
 
 	local idx, link, size, price, maxNum = FindMerchatItem(id)
-	if not idx or not size or size < 1 then
-		return 0
-	end
-    if(maxNum == 0) then
-        return 0 -- sold out
-    end
-    if(maxNum ~= -1) then
+	if not idx then return 0 end
+    
+    if not size or size < 1 then size = 1 end
+    if not price then price = 0 end
+    
+    if maxNum == 0 then return 0 end
+    if maxNum and maxNum ~= -1 then
         needed = min(needed, maxNum)
     end
 
-    local stacksize = GetMerchantItemMaxStack(idx)
+    local stacksize = GetMerchantItemMaxStack(idx) or size
+    if stacksize < 1 then stacksize = 1 end
 
     local loops = floor(needed / stacksize)
     local leftovers = needed % stacksize
     local unitprice = price / size
 
-    if(loops > 0) then
+    if loops > 0 then
         for i = 1, loops do
             BuyMerchantItem(idx, stacksize)
         end
     end
-    if(leftovers > 0) then
+    if leftovers > 0 then
         BuyMerchantItem(idx, leftovers)
     end
 
@@ -261,14 +347,15 @@ local function BuyItem(id, qty)
 end
 
 function addon:BuyReagents(silent)
-	if not MerchantFrame:IsVisible() then
-		return 0
-	end
+	if not MerchantFrame:IsVisible() then return 0 end
 
 	local cost = 0
-	local id, qty
 	for id, qty in pairs(self.db.buy) do
-		cost = cost + BuyItem(id, qty)
+        local numId = tonumber(id)
+        local numQty = tonumber(qty)
+        if numId and numQty and numQty > 0 then
+		    cost = cost + BuyItem(numId, numQty)
+        end
 	end
 
 	if not silent and cost > 0 then
@@ -278,28 +365,19 @@ function addon:BuyReagents(silent)
 end
 
 function addon:Interact(silent)
-	if not MerchantFrame:IsVisible() then
-		return
-	end
+	if not MerchantFrame:IsVisible() then return end
 
-	local balance
+	local balance = 0
 	if self.db.option.sell then
-		balance = (balance or 0) + self:SellTrash(silent)
+		balance = balance + self:SellTrash(silent)
 	end
-
 	if self.db.option.repair then
-		balance = (balance or 0) - self:RepairItems(silent)
+		balance = balance - self:RepairItems(silent)
 	end
-
 	if self.db.option.buy then
-		balance = (balance or 0) - self:BuyReagents(silent)
+		balance = balance - self:BuyReagents(silent)
 	end
-
-	if silent or not balance then
-		return balance
-	end
-
-    return balance
+	return balance
 end
 
 function addon:Final(total, balance)

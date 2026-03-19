@@ -3253,8 +3253,7 @@ function LinkTypeFuncs:unit(link, linkType, unitID, unitGUID)
 
 	if (unitID) then
 		local unitRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
-		
-		-- 修复：添加空值检查
+
 		if (unitRecord) then
 			npcID = unitRecord.npcID;
 		end
