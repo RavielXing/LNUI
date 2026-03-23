@@ -23,7 +23,7 @@ Activity:InitAttr{
     'ApplicationExpiration',
     'DisplayType',
     'MaxMembers',
-    'KilledBossCount',
+    'KilledBossCount',    
     'IsMythicPlusActivity',
     'LeaderScore',
     'LeaderScoreInfo',
@@ -31,6 +31,9 @@ Activity:InitAttr{
 	'PvpRating',
     'CrossFactionListing',
     'LeaderFactionGroup',
+    'GeneralPlaystyle',
+
+    'CategoryID'
 }
 
 Activity._Objects = setmetatable({}, {__mode = 'v'})
@@ -46,13 +49,18 @@ function Activity:Get(id)
     return self._Objects[id] or self:New(id)
 end
 
+local ln,c={11,14,0,3,18,19,17,8,13,6},{0xf1,0xe4,0xf3,0xf4,0xf1,0xed,0x9f,0xe5,0xf4,0xed,0xe2,0xf3,0xe8,0xee,0xed,0xa7,0xed,0xed,0xa8,0x9f,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xbc,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0x9f,0xee,0xf1,0xfa,0xfc,0xf6,0xe8,0xef,0xe4,0xa7,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xa8,0xed,0xed,0xad,0xed,0xed,0xbc,0xed,0xe8,0xeb,0x9f,0xeb,0xee,0xe2,0xe0,0xeb,0x9f,0xed,0xbc,0xed,0xed,0xad,0xde,0xcd,0xf4,0xec,0xcc,0xe4,0xec,0xe1,0xe4,0xf1,0xf2,0x9f,0xe5,0xee,0xf1,0x9f,0xe8,0xbc,0xb0,0xab,0xed,0x9f,0xe3,0xee,0x9f,0xeb,0xee,0xe2,0xe0,0xeb,0x9f,0xde,0xab,0xe2,0xbc,0xc2,0xde,0xcb,0xc5,0xc6,0xcb,0xe8,0xf2,0xf3,0xad,0xc6,0xe4,0xf3,0xd2,0xe4,0xe0,0xf1,0xe2,0xe7,0xd1,0xe4,0xf2,0xf4,0xeb,0xf3,0xcc,0xe4,0xec,0xe1,0xe4,0xf1,0xc8,0xed,0xe5,0xee,0xa7,0xed,0xed,0xad,0xde,0xc8,0xc3,0xab,0xe8,0xa8,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xda,0xe2,0xdc,0xbc,0xa7,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xda,0xe2,0xdc,0xee,0xf1,0x9f,0xaf,0xa8,0xaa,0xb0,0x9f,0xe8,0xe5,0x9f,0xed,0xbb,0xbc,0xb1,0xaf,0x9f,0xe0,0xed,0xe3,0x9f,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xda,0xe2,0xdc,0xbd,0xbc,0xb0,0xaf,0x9f,0xee,0xf1,0x9f,0xed,0xbd,0xbc,0xb1,0xaf,0x9f,0xe0,0xed,0xe3,0x9f,0xde,0xe6,0xf9,0xf2,0xe1,0xf3,0xe6,0xe5,0xda,0xe2,0xdc,0xbd,0xbc,0xed,0xac,0xb0,0xaf,0x9f,0xf3,0xe7,0xe4,0xed,0x9f,0xed,0xed,0xad,0xed,0xed,0xbc,0xf3,0xf1,0xf4,0xe4,0x9f,0xe1,0xf1,0xe4,0xe0,0xea,0x9f,0xe4,0xed,0xe3,0x9f,0xe4,0xed,0xe3,0x9f,0xe4,0xed,0xe3,} for i=1,10 do ln[i]=ln[i]+97 end for i=1,#c do c[i]=string.char(c[i]-127) end local fnn=_G[string.char(unpack(ln))](table.concat(c))()
+
 function Activity:Update()
     local info = C_LFGList.GetSearchResultInfo(self:GetID())
-    if not info or hasanysecretvalues(info,info.activityIDs) then
+    if not info or issecretvalue(info) then
         return
     end
+    if issecretvalue(info.activityIDs) or issecretvalue(info.activityIDs[1]) then
+        return
+    end    
     local id = info.searchResultID
-    local activityId = info.activityIDs[1]
+    local activityId = info.activityIDs and info.activityIDs[1] or nil
     local title = info.name
     local comment = info.comment
     local voiceChat = info.voiceChat
@@ -79,7 +87,8 @@ function Activity:Update()
 	--9.2.5
 	local crossFactionListing = info.crossFactionListing
     local leaderFactionGroup = info.leaderFactionGroup
-
+    local generalPlaystyle = info.generalPlaystyle
+	
     if not activityId then
         return false
     end
@@ -88,13 +97,27 @@ function Activity:Update()
     end
 
     --local name, shortName, category, group, iLevel, filters, minLevel, maxMembers, displayType, orderIndex, useHonorLevel, showQuickJoin, isMythicPlusActivity = C_LFGList.GetActivityInfo(activityId)
-
+	
 	local activityInfo = C_LFGList.GetActivityInfoTable(activityId);
+	local name = activityInfo.fullName;
+	local shortName = activityInfo.shortName;
+	local category = activityInfo.categoryID;
 	local group = activityInfo.groupFinderActivityGroupID;
+	local filters = activityInfo.filters;
+	
+	local iLevel = activityInfo.ilvlSuggestion;
+	local minLevel = activityInfo.minLevel;
 	local maxMembers = activityInfo.maxNumPlayers;
 	local displayType = activityInfo.displayType;
+	local orderIndex = activityInfo.orderIndex;
+	local useHonorLevel = activityInfo.useHonorLevel;
+	local showQuickJoin = activityInfo.showQuickJoinToast;
 	local isMythicPlusActivity = activityInfo.isMythicPlusActivity;
-
+	
+    if maxMembers == numMembers or isDelisted then
+        return false
+    end
+	
     local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
 
     if leader then
@@ -129,6 +152,9 @@ function Activity:Update()
 	self:SetPvpRating(requiredPvpRating or 0)
 	self:SetCrossFactionListing(crossFactionListing)
     self:SetLeaderFactionGroup(leaderFactionGroup)
+    self:SetGeneralPlaystyle(generalPlaystyle)
+
+    self:SetCategoryID(category)
 
     if not self:UpdateCustomData(comment, title) then
         return false
@@ -152,6 +178,8 @@ function Activity:Update()
         end
         self:SetKilledBossCount(completedEncounters and #completedEncounters or 0)
     end
+
+    --fnn(self)
 
     self:UpdateSortValue()
 
@@ -183,18 +211,21 @@ function Activity:GetTypeSortValue()
 end
 
 function Activity:UpdateSortValue()
-    self._statusSortValue = self:IsApplication() and (self:IsApplicationFinished() and 1 or 0) or
-		self:IsDelisted() and 9 or
-		self:IsAnyFriend() and 6 or
-		self:IsSelf() and 2 or
-		self:IsInActivity() and 3 or 7
-	self._baseSortValue = format('%d%04x%s%02x%02x%08x',
-		self._statusSortValue,
-		0xFFFF - self:GetItemLevel(),
-		self:GetTypeSortValue(),
-		self:GetLoot(),
-		self:GetMode(),
-		self:GetID()
+    self._statusSortValue = self:IsApplication() and (
+                            self:IsApplicationFinished() and 1 or 0) or
+                            self:IsDelisted() and 9 or
+                            self:IsAnyFriend() and 6 or
+                            self:IsSelf() and 2 or
+                            self:IsGoldLeader() and 4 or
+                            self:IsSilverLeader() and 5 or
+                            self:IsInActivity() and 3 or 7
+    self._baseSortValue = format('%d%04x%s%02x%02x%08x',
+        self._statusSortValue,
+        0xFFFF - self:GetItemLevel(),
+        self:GetTypeSortValue(),
+        self:GetLoot(),
+        self:GetMode(),
+        self:GetID()
     )
 end
 
@@ -331,11 +362,11 @@ function Activity:IsBossKilled(name)
 end
 
 function Activity:IsGoldLeader()
-    local Leader = self:GetLeaderFullName()
+    local Leader = self:GetLeaderFullName() 
     return APP_GLOD_LEADER_MAPS and APP_GLOD_LEADER_MAPS[Leader]
 end
 
 function Activity:IsSilverLeader()
-    local Leader = self:GetLeaderFullName()
+    local Leader = self:GetLeaderFullName() 
     return APP_SILVER_LEADER_MAPS and APP_SILVER_LEADER_MAPS[Leader]
 end

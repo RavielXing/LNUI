@@ -1,10 +1,10 @@
 -- ========================================================================================================================
--- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 聊天链接鼠标提示 4. 聊天内容复制窗口（跨角色历史，战斗中不记录）
+-- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 聊天链接鼠标提示 4. 历史聊天
 -- ========================================================================================================================
 
 -- 局部化常用全局函数/变量
-local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub, time, difftime =
-      string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub, time, difftime
+local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show =
+      string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show
 local GetChannelName = GetChannelName
 local UnitAffectingCombat = UnitAffectingCombat
 local IsInInstance = IsInInstance
@@ -26,507 +26,683 @@ local GetTime = GetTime
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 
 -- ========================================================================================================================
--- 第一部分：聊天复制模块 (ChatCopy) - 支持跨角色历史，带时间戳
--- 12.0 限制：副本/大秘境/场景战役中禁用聊天读取功能
+-- 第一部分：历史聊天模块，来源于：飞飞飞125 @ NGA，https://nga.178.com/read.php?tid=46409072
 -- ========================================================================================================================
 
 local ChatCopy = {}
-
--- 配置常量
-local COPY_FRAME_WIDTH = 760
-local COPY_FRAME_HEIGHT = 460
-local COPY_TEXT_PADDING = 20
-local COPY_TEXT_FONT_SIZE_DELTA = 1
-local COPY_TEXT_LINE_SPACING = 2
-local MAX_COMBAT_LOG_VISIBLE = 200
-local TITLE_BAR_HEIGHT = 24
-local MAX_HISTORY_MESSAGES = 300
-
-local FRAME_BACKDROP = {
-    bgFile = "Interface/Tooltips/UI-Tooltip-Background",
-    edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-    edgeSize = 12,
-    insets = { left = 3, right = 3, top = 3, bottom = 3 },
-}
-
--- 本地化工具函数
-local function L(key, ...)
-    local localeTable = {
-        ["UI_COPY_TITLE"] = "|cff19CCF9聊天复制|r",
-        ["UI_COPY_TITLE_HINT"] = "鼠标选择聊天内容后，按 |cff00ff00Ctrl+C|r 复制",
-        ["UI_COPY_TOOLTIP_TITLE"] = "复制聊天内容",
-        ["MSG_COPY_EMPTY"] = "没有可复制的聊天内容！",
-        ["MSG_COPY_DISABLED"] = "当前无法使用复制功能！",
-        ["MSG_COPY_RESTRICTED"] = "副本/大秘境中无法使用复制功能！",
-        ["MSG_HISTORY_RESTORED"] = "已恢复 %d 条近期聊天记录！",
-    }
-    return string.format(localeTable[key] or key, ...)
-end
-
-local function PrintMessage(key, ...)
-    local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
-    print(LNicon .. "|cff19CCF9[老农聊天条]:|r " .. L(key, ...))
-end
-
--- 清理聊天消息的格式化标记（避免污点索引）
-local function StripChatMarkup(text)
-    if type(text) ~= "string" then
-        return ""
-    end
-
-    local success, output = pcall(function()
-        local result = "" .. text
-        result = string_gsub(result, "||", "\001")
-        result = string_gsub(result, "|[cC]%x%x%x%x%x%x%x%x", "")
-        result = string_gsub(result, "|[rR]", "")
-        result = string_gsub(result, "|[Hh].-|[Hh](.-)|[Hh]", "%1")
-        result = string_gsub(result, "|[Tt].-|[Tt]", "")
-        result = string_gsub(result, "|[Aa].-|[Aa]", "")
-        result = string_gsub(result, "|.", "")
-        result = string_gsub(result, "\001", "|")
-        return result
-    end)
-    
-    if not success then
-        return ""
-    end
-    return output
-end
-
-local function Clamp(value, minValue, maxValue)
-    return math.max(minValue, math.min(value, maxValue))
-end
-
-local function GetSelectedChatFrame()
-    return SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME or _G.ChatFrame1
-end
-
-local function GetEditBoxTargetHeight(editBox, minHeight)
-    local lineCount = editBox:GetNumLines()
-    local _, fontHeight = editBox:GetFont()
-    fontHeight = type(fontHeight) == "number" and fontHeight or 14
-    local lineSpacing = (type(editBox.GetSpacing) == "function" and (editBox:GetSpacing() or 0)) or 0
-    local byLines = lineCount * fontHeight + math.max(0, lineCount - 1) * lineSpacing + COPY_TEXT_PADDING
-    return math.max(minHeight or 1, byLines)
-end
-
--- 12.0 新增：严格的环境限制检查
-function ChatCopy:IsRestricted()
-    -- 基础实例检查
-    if IsInInstance() then
-        return true
-    end
-    
-    -- 大秘境检查（12.0 重点限制区域）
-    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
-        return true
-    end
-    
-    -- 场景战役检查
-    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
-        return true
-    end
-    
-    -- 战场或竞技场检查
-    local inInstance, instanceType = IsInInstance()
-    if inInstance and (instanceType == "pvp" or instanceType == "arena") then
-        return true
-    end
-    
-    return false
-end
-
-function ChatCopy:EnsureCopyFrame()
-    if self.copyFrame then
-        return self.copyFrame
-    end
-
-    local frame = CreateFrame("Frame", "ChatCopyFrame", UIParent, "BackdropTemplate")
-    frame:SetSize(COPY_FRAME_WIDTH, COPY_FRAME_HEIGHT)
-    frame:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
-    frame:SetBackdrop(FRAME_BACKDROP)
-    frame:SetBackdropColor(0, 0, 0, 0.84)
-    frame:SetMovable(true)
-    frame:SetClampedToScreen(true)
-    frame:EnableMouse(true)
-    frame:Hide()
-
-    -- 标题栏
-    local titleBar = CreateFrame("Frame", nil, frame)
-    titleBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 4, -4)
-    titleBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, -4)
-    titleBar:SetHeight(TITLE_BAR_HEIGHT)
-    titleBar.bg = titleBar:CreateTexture(nil, "BACKGROUND")
-    titleBar.bg:SetAllPoints()
-    titleBar.bg:SetColorTexture(1, 1, 1, 0.08)
-    titleBar.divider = titleBar:CreateTexture(nil, "ARTWORK")
-    titleBar.divider:SetPoint("BOTTOMLEFT", titleBar, "BOTTOMLEFT", 0, 0)
-    titleBar.divider:SetPoint("BOTTOMRIGHT", titleBar, "BOTTOMRIGHT", 0, 0)
-    titleBar.divider:SetHeight(1)
-    titleBar.divider:SetColorTexture(1, 1, 1, 0.14)
-    titleBar:EnableMouse(true)
-    titleBar:RegisterForDrag("LeftButton")
-    titleBar:SetScript("OnDragStart", function() frame:StartMoving() end)
-    titleBar:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
-
-    frame.title = titleBar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.title:SetPoint("LEFT", titleBar, "LEFT", 10, 0)
-    frame.title:SetJustifyH("LEFT")
-    frame.title:SetText(string.format("%s - %s", L("UI_COPY_TITLE"), L("UI_COPY_TITLE_HINT")))
-
-    local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-    closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -3, -3)
-    closeButton:SetScript("OnClick", function() frame:Hide() end)
-
-    local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-    scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -(TITLE_BAR_HEIGHT + 16))
-    scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -32, 16)
-    scrollFrame:EnableMouseWheel(true)
-
-    local textWidth = COPY_FRAME_WIDTH - 16 - 32 - COPY_TEXT_PADDING
-    local editBox = CreateFrame("EditBox", nil, scrollFrame)
-    editBox:SetMultiLine(true)
-    editBox:SetAutoFocus(false)
-    editBox:SetFontObject(ChatFontNormal)
-    local fontPath, fontSize, fontFlags = editBox:GetFont()
-    if fontPath and fontSize then
-        editBox:SetFont(fontPath, fontSize + COPY_TEXT_FONT_SIZE_DELTA, fontFlags)
-    end
-    if type(editBox.SetSpacing) == "function" then
-        editBox:SetSpacing(COPY_TEXT_LINE_SPACING)
-    end
-    editBox:SetJustifyH("LEFT")
-    editBox:SetJustifyV("TOP")
-    editBox:SetMaxLetters(0)
-    editBox:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
-    editBox:SetWidth(textWidth)
-    editBox:SetHeight(1)
-    editBox:SetTextInsets(4, 4, 4, 4)
-    editBox:EnableKeyboard(true)
-    editBox:EnableMouse(true)
-    editBox:SetTextColor(1, 1, 1, 1)
-    editBox:SetHighlightColor(1, 0.84, 0.15, 0.45)
-    if type(editBox.SetCursorColor) == "function" then
-        editBox:SetCursorColor(1, 0.84, 0.15, 0.95)
-    end
-
-    editBox:SetScript("OnTextChanged", function(self, userInput)
-        if not userInput or frame.isApplyingReadOnly then return end
-        frame.isApplyingReadOnly = true
-        self:SetText(frame.readOnlyText or "")
-        frame.isApplyingReadOnly = false
-    end)
-    editBox:SetScript("OnEscapePressed", function() frame:Hide() end)
-
-    scrollFrame:SetScript("OnMouseWheel", function(self, delta)
-        local current = self:GetVerticalScroll()
-        local step = 36
-        local maxScroll = math.max(0, editBox:GetHeight() - self:GetHeight())
-        local nextScroll = current - delta * step
-        self:SetVerticalScroll(Clamp(nextScroll, 0, maxScroll))
-    end)
-
-    scrollFrame:SetScript("OnEnter", function()
-        -- 12.0 安全提示：在限制环境中显示警告
-        if ChatCopy:IsRestricted() then
-            GameTooltip:SetOwner(scrollFrame, "ANCHOR_CURSOR")
-            GameTooltip:AddLine(L("MSG_COPY_RESTRICTED"), 1, 0, 0)
-            GameTooltip:Show()
-        end
-    end)
-    
-    scrollFrame:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-
-    scrollFrame:SetScrollChild(editBox)
-
-    frame.titleBar = titleBar
-    frame.scrollFrame = scrollFrame
-    frame.editBox = editBox
-    self.copyFrame = frame
-
-    return frame
-end
-
-function ChatCopy:ShowCopyText(text)
-    local frame = self:EnsureCopyFrame()
-    frame.readOnlyText = text or ""
-    frame.isApplyingReadOnly = true
-    frame.editBox:SetText(frame.readOnlyText)
-    frame.isApplyingReadOnly = false
-
-    local targetHeight = GetEditBoxTargetHeight(frame.editBox, frame.scrollFrame:GetHeight())
-    frame.editBox:SetHeight(targetHeight)
-    frame.editBox:SetCursorPosition(0)
-
-    C_Timer.After(0, function()
-        if not frame:IsShown() then return end
-        if frame.scrollFrame.UpdateScrollChildRect then
-            frame.scrollFrame:UpdateScrollChildRect()
-        end
-        local maxScroll = math.max(0, frame.editBox:GetHeight() - frame.scrollFrame:GetHeight())
-        frame.scrollFrame:SetVerticalScroll(maxScroll)
-    end)
-
-    frame:Show()
-    frame:Raise()
-end
-
--- ==================== 跨角色聊天历史存储（带时间戳） ====================
-local historyMessages = nil
-
--- 检查消息是否在10分钟内
-local function IsMessageRecent(msgData)
-    if not msgData or not msgData.timestamp then return false end
-    local now = time()
-    return difftime(now, msgData.timestamp) <= HISTORY_TIME_LIMIT
-end
-
--- 格式化消息用于显示（增强容错性）
-local function FormatMessageForDisplay(msgData)
-    if not msgData then return nil end
-
-    -- 防御性编程：确保是表且包含必要字段
-    if type(msgData) ~= "table" then
-        return nil
-    end
-    
-    if not msgData.timestamp or not msgData.text then
-        return nil
-    end
-    
-    if type(msgData.timestamp) ~= "number" or type(msgData.text) ~= "string" then
-        return nil
-    end
-
-    local timeStr = date("%H:%M:%S", msgData.timestamp)
-    return string.format("[%s] %s", timeStr, msgData.text)
-end
-
-function ChatCopy:RegisterChatEvents()
-    if self.eventFrame then return end
-
-    local eventFrame = CreateFrame("Frame")
-    local events = {
-        "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
-        "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-        "CHAT_MSG_RAID_WARNING", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER",
-        "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_CHANNEL", "CHAT_MSG_EMOTE",
-        "CHAT_MSG_TEXT_EMOTE",
-    }
-    
-    for _, event in ipairs(events) do
-        eventFrame:RegisterEvent(event)
-    end
-    
-    eventFrame:SetScript("OnEvent", function(self, event, ...)
-        ChatCopy:OnChatEvent(event, ...)
-    end)
-    self.eventFrame = eventFrame
-end
-
--- 事件处理表
-local eventHandlers = {
-    CHAT_MSG_SAY                 = {prefix = "[说]", format = "%s: %s"},
-    CHAT_MSG_YELL                = {prefix = "[喊]", format = "%s: %s"},
-    CHAT_MSG_WHISPER             = {prefix = "[密]", format = "%s: %s"},
-    CHAT_MSG_WHISPER_INFORM      = {prefix = "[密]", format = "-> %s: %s"},
-    CHAT_MSG_PARTY               = {prefix = "[队]", format = "%s: %s"},
-    CHAT_MSG_PARTY_LEADER        = {prefix = "[队]", format = "%s: %s"},
-    CHAT_MSG_RAID                = {prefix = "[团]", format = "%s: %s"},
-    CHAT_MSG_RAID_LEADER         = {prefix = "[团]", format = "%s: %s"},
-    CHAT_MSG_RAID_WARNING        = {prefix = "[团警]", format = "%s"},
-    CHAT_MSG_INSTANCE_CHAT       = {prefix = "[副]", format = "%s: %s"},
-    CHAT_MSG_INSTANCE_CHAT_LEADER= {prefix = "[副]", format = "%s: %s"},
-    CHAT_MSG_GUILD               = {prefix = "[会]", format = "%s: %s"},
-    CHAT_MSG_OFFICER             = {prefix = "[官]", format = "%s: %s"},
-    CHAT_MSG_EMOTE               = {prefix = "[表情]", format = "%s %s"},
-    CHAT_MSG_TEXT_EMOTE          = {prefix = "[文本表情]", format = "%s %s"},
-}
-
--- 使用安全的字符串处理
-function ChatCopy:OnChatEvent(event, text, sender, language, channelName, channelNumber, ...)
-    -- 严格的环境限制检查
-    if self:IsRestricted() then
-        return
-    end
-    
-    -- 战斗状态检查
-    if UnitAffectingCombat("player") then
-        return
-    end
-    
-    if not historyMessages then return end
-
-    local success, result = pcall(function()
-        local timestamp = time()
-        local handler = eventHandlers[event]
-        local prefix, body
-
-        if event == "CHAT_MSG_CHANNEL" then
-            local channelPrefix = channelName or ("频道" .. (channelNumber or "?"))
-            prefix = "[" .. channelPrefix .. "]"
-            body = string.format("%s: %s", tostring(sender or ""), tostring(text or ""))
-        elseif handler then
-            prefix = handler.prefix
-            body = string.format(handler.format, tostring(sender or ""), tostring(text or ""))
-        else
-            return nil
-        end
-
-        local line = string.format("%s %s", prefix, body)
-        line = StripChatMarkup(line)
-        
-        -- 返回带时间戳的数据结构
-        return {
-            timestamp = timestamp,
-            text = line,
-            rawText = text,  -- 保存原始文本用于可能的恢复显示
-        }
-    end)
-    
-    if not success or not result then
-        return
-    end
-    
-    table_insert(historyMessages, result)
-    
-    -- 限制历史大小
-    if #historyMessages > MAX_HISTORY_MESSAGES then
-        table.remove(historyMessages, 1)
-    end
-
-    -- 若窗口已打开，实时更新
-    if self.copyFrame and self.copyFrame:IsShown() then
-        self:UpdateCopyFrameContent()
-    end
-end
-
-function ChatCopy:UpdateCopyFrameContent()
-    local frame = self.copyFrame
-    if not frame then return end
-    
-    C_Timer.After(0, function()
-        if not frame:IsShown() then return end
-
-        if self:IsRestricted() then
-            frame:Hide()
-            PrintMessage("MSG_COPY_RESTRICTED")
-            return
-        end
-        
-        frame.readOnlyText = self:BuildCopyText() or ""
-        frame.isApplyingReadOnly = true
-        frame.editBox:SetText(frame.readOnlyText)
-        frame.isApplyingReadOnly = false
-        
-        local targetHeight = GetEditBoxTargetHeight(frame.editBox, frame.scrollFrame:GetHeight())
-        frame.editBox:SetHeight(targetHeight)
-        
-        if frame.scrollFrame.UpdateScrollChildRect then
-            frame.scrollFrame:UpdateScrollChildRect()
-        end
-        
-        local maxScroll = math.max(0, frame.editBox:GetHeight() - frame.scrollFrame:GetHeight())
-        frame.scrollFrame:SetVerticalScroll(maxScroll)
-    end)
-end
-
-function ChatCopy:BuildCopyText()
-    if not historyMessages or #historyMessages == 0 then
-        return nil
-    end
-    
-    local lines = {}
-    for _, msgData in ipairs(historyMessages) do
-        local formatted = FormatMessageForDisplay(msgData)
-        if formatted then
-            table_insert(lines, formatted)
-        end
-    end
-    
-    return table_concat(lines, "\n")
-end
-
-function ChatCopy:CopyFromFrame(chatFrame, copyAll)
-    if self:IsRestricted() then
-        PrintMessage("MSG_COPY_RESTRICTED")
-        return
-    end
-    
-    local copyText = self:BuildCopyText()
-    if not copyText then
-        PrintMessage("MSG_COPY_EMPTY")
-        return
-    end
-    
-    self:ShowCopyText(copyText)
-end
-
-function ChatCopy:Init()
-    if self.initialized then return end
-
-    if not _G.LNuiChatDB then
-        _G.LNuiChatDB = {}
-    end
-    if not _G.LNuiChatDB.history then
-        _G.LNuiChatDB.history = {}
-    end
-    if _G.LNuiChatDB.hasMoved == nil then
-        _G.LNuiChatDB.hasMoved = false
-    end
-    
-    historyMessages = _G.LNuiChatDB.history
-
-    if historyMessages then
-        for i = #historyMessages, 1, -1 do
-            local msg = historyMessages[i]
-            -- 如果不是表，或者缺少必要字段，或者字段类型不对，则删除
-            if type(msg) ~= "table" 
-               or not msg.timestamp 
-               or not msg.text 
-               or type(msg.timestamp) ~= "number"
-               or type(msg.text) ~= "string" then
-                table.remove(historyMessages, i)
-            end
-        end
-    end
-    -- ===== 清洗结束 =====
-
-    self:RegisterChatEvents()
-    self.initialized = true
-    -- 注意：移除了 RestoreRecentHistory 的调用
-end
 _G.ChatCopy = ChatCopy
 
+-- 配置常量
+local MaxMessages = 1000
+local SCL_Config = {
+    PageSize = 100,						-- 每页显示的最大行数
+    EditBoxMinHeight = 200,
+    EditBoxMaxHeight = 3000,
+    LineHeightMultiplier = 1.2,			-- 行高倍率
+    ScrollLines = 5,					-- 鼠标滚轮每次滚动的行数
+}
+
+-- 初始化与会话分隔线
+local frame = CreateFrame("Frame")
+ChatCopy.eventFrame = frame
+frame.sessionView = frame.sessionView or {}  
+frame:RegisterEvent("PLAYER_LOGIN")
+
+-- 更早加载的插件打印内容移到分隔线之后并加"-"前缀
+local preLoginMessages = {}   
+local sessionStarted = false  
+
+local function AddSessionSeparator()
+    if not frame.charDB then return end
+    local timestamp = date("%Y-%m-%d %H:%M:%S")
+    local sepText = "|cffA0A0A0------------------------ [ 登录会话: " .. timestamp .. " ] ------------------------|r"
+    for i = 1, NUM_CHAT_WINDOWS do
+        local tabName = "ChatFrame" .. i
+        frame.charDB[tabName] = frame.charDB[tabName] or {}
+        local logData = frame.charDB[tabName]
+        if #logData > 0 then
+            local lastMsg = logData[#logData]
+            if lastMsg.isSeparator then
+                lastMsg.t = sepText
+            else
+                table.insert(logData, { t = sepText, r = 1, g = 1, b = 1, isSeparator = true, dateOnly = date("%Y-%m-%d") })
+            end
+        else
+            table.insert(logData, { t = sepText, r = 1, g = 1, b = 1, isSeparator = true, dateOnly = date("%Y-%m-%d") })
+        end
+    end
+
+    for i = 1, NUM_CHAT_WINDOWS do
+        local tabName = "ChatFrame" .. i
+        if preLoginMessages[tabName] and #preLoginMessages[tabName] > 0 then
+            local logData = frame.charDB[tabName]
+            for _, msgData in ipairs(preLoginMessages[tabName]) do
+                msgData.t = "- " .. msgData.t   -- 给加载前的信息加前缀标记
+                table.insert(logData, msgData)
+            end
+            preLoginMessages[tabName] = nil
+        end
+    end
+end
+
+frame:SetScript("OnEvent", function(self, event, ...)
+    if event == "PLAYER_LOGIN" then
+        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        _G.LNuiChatDB.history = _G.LNuiChatDB.history or {}
+        _G.LNuiChatDB.historyPosition = _G.LNuiChatDB.historyPosition or nil
+        
+        local charKey = UnitName("player") .. "-" .. GetRealmName()
+        _G.LNuiChatDB.history[charKey] = _G.LNuiChatDB.history[charKey] or {}
+        self.charDB = _G.LNuiChatDB.history[charKey]
+
+        AddSessionSeparator()
+        sessionStarted = true 
+        self:UnregisterEvent("PLAYER_LOGIN")
+    end
+end)
+
+-- ==========================================
+-- 敏感信息处理、时间戳剥离 - 12.0安全修复版
+-- ==========================================
+local function SanitizeMessage(text)
+    -- 12.0安全修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
+    local isSafe, safeText = pcall(tostring, text)
+    if not isSafe then
+        -- 如果字符串受保护，直接返回原始值不做任何处理
+        return text
+    end
+    
+    text = safeText
+    if not text then return nil end
+
+    -- 所有字符串操作都使用pcall保护，防止taint传播
+    local success, result = pcall(function()
+        local temp = text
+        
+        if temp:find("|K.-|k") then
+            temp = temp:gsub("|K.-|k", "???")
+            temp = temp:gsub("|HBNplayer.-|h(.-)|h", "%1")
+        end
+        if temp:find("censoredmessage:") then
+            temp = temp:gsub("|Hcensoredmessage:.-|h.-|h", "[内容被和谐]")
+        end
+        
+        temp = temp:gsub("|H.-|h(.-)|h", "%1")
+        temp = temp:gsub("|H[^|]+", "")
+        temp = temp:gsub("|T.-|t", "") 
+        temp = temp:gsub("|A.-|a", "") 
+        temp = temp:gsub("%|c%x%x%x%x%x%x%x%x%|r", function(s) return s end)
+        
+        return temp
+    end)
+    
+    if success then
+        return result
+    else
+        -- 如果处理失败，返回原始文本，避免破坏聊天
+        return text
+    end
+end
+
+local function StripTimestamp(text)
+    -- 12.0安全修复：首先检查字符串是否受保护
+    local isSafe, safeText = pcall(tostring, text)
+    if not isSafe then
+        return text
+    end
+    
+    text = safeText
+    if not text then return text end
+
+    local success, result = pcall(function()
+        local temp = text
+        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%[?%d%d?:?%d%d?:?%d*%]?|r%s*", "")
+        temp = temp:gsub("^%[?%d%d?:?%d%d?:?%d*%]%s*", "")
+        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%d%d?:?%d%d?:?%d*|r%s*", "")
+        temp = temp:gsub("^%[?%d%d?:?%d%d?%s*[AP]M%]?%s*", "")
+        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
+        temp = temp:gsub("^%d+:%d+[:%d]*%s*", "")
+        return temp:gsub("^%s+", "")
+    end)
+    
+    if success then
+        return result
+    else
+        return text
+    end
+end
+
+-- ==========================================
+-- 存储钩子 - 12.0安全修复版
+-- ==========================================
+for i = 1, NUM_CHAT_WINDOWS do
+    local chatFrame = _G["ChatFrame" .. i]
+    if chatFrame then
+        hooksecurefunc(chatFrame, "AddMessage", function(self, text, r, g, b, id)
+            -- 12.0安全修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
+            local isSafe = pcall(tostring, text)
+            if not isSafe then
+                -- 如果字符串受保护（secret string），直接返回，不做任何处理
+                return
+            end
+
+            if IsInInstance() or UnitAffectingCombat("player") then
+                return
+            end
+
+            local sanitized = SanitizeMessage(text)   
+            if not sanitized or sanitized == "" then return end
+            
+            local stripped = StripTimestamp(sanitized)
+            if not stripped or stripped == "" then return end
+            
+            local tabName = "ChatFrame" .. i
+            local timestamp = "|cffA0A0A0[" .. date("%H:%M:%S") .. "] |r"
+            local finalText = timestamp .. stripped
+
+            local msgEntry = {
+                t = finalText,
+                r = r or 1, g = g or 1, b = b or 1,
+                isSeparator = false,
+                dateOnly = date("%Y-%m-%d")
+            }
+            if not sessionStarted then
+                preLoginMessages[tabName] = preLoginMessages[tabName] or {}
+                table.insert(preLoginMessages[tabName], msgEntry)
+            else
+                if not frame.charDB then return end
+                frame.charDB[tabName] = frame.charDB[tabName] or {}
+                local logData = frame.charDB[tabName]
+                table.insert(logData, msgEntry)
+                if #logData > MaxMessages then
+                    table.remove(logData, 1)
+                end
+
+                -- 如果窗口已打开且正在查看当前标签，实时更新
+                if SCL_MainFrame and SCL_MainFrame:IsShown() and SCL_MainFrame.currentTab == tabName then
+                    local pageSize = SCL_Config.PageSize or 100
+                    local totalLines = #logData
+                    local totalPages = math.max(1, math.ceil(totalLines / pageSize))
+                    SCL_MainFrame.totalPages = totalPages
+
+                    if SCL_MainFrame.UpdatePageLabel then
+                        SCL_MainFrame.UpdatePageLabel()
+                    end
+
+                    if SCL_MainFrame.currentPage == totalPages then
+                        local sf = SCL_MainFrame.ScrollFrame
+                        local eb = SCL_MainFrame.EditBox
+                        local sb = SCL_MainFrame.ScrollBar
+                        if sf and eb and sb then
+                            local maxOffset = math.max(0, eb:GetHeight() - sf:GetHeight())
+                            local curOffset = sf:GetVerticalScroll()
+                            local nearBottomThreshold = 32
+                            local isNearBottom = (maxOffset - curOffset) <= nearBottomThreshold
+
+                            local prevScroll = curOffset
+                            SCL_MainFrame.RenderLog(tabName)
+
+                            C_Timer.After(0.06, function()
+                                if not (sf and sb and eb) then return end
+                                local newMax = math.max(0, eb:GetHeight() - sf:GetHeight())
+                                sb:SetMinMaxValues(0, newMax)
+                                if isNearBottom then
+                                    sf:SetVerticalScroll(newMax)
+                                    sb:SetValue(newMax)
+                                else
+                                    local restore = math.max(0, math.min(newMax, prevScroll))
+                                    sf:SetVerticalScroll(restore)
+                                    sb:SetValue(restore)
+                                end
+                            end)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end
+
+-- ==========================================
+-- UI界面与分页
+-- ==========================================
+local SCL_MainFrame = nil
+
+local function CreateUI()
+    if SCL_MainFrame then
+        local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
+        SCL_MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
+        SCL_MainFrame.RenderLog(currentActiveTab)
+        SCL_MainFrame:Show()
+        return SCL_MainFrame
+    end
+
+    local MainFrame = CreateFrame("Frame", "SCL_MainFrame", UIParent, "BasicFrameTemplateWithInset")
+    MainFrame:SetSize(850, 730)
+    MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 100)
+    MainFrame:SetMovable(true)
+    MainFrame:EnableMouse(true)
+    MainFrame:RegisterForDrag("LeftButton")
+
+    -- 恢复位置
+    if _G.LNuiChatDB and _G.LNuiChatDB.historyPosition then
+        MainFrame:ClearAllPoints()
+        MainFrame:SetPoint(unpack(_G.LNuiChatDB.historyPosition))
+    end
+
+    -- 可调节参数
+    local alpha_Stand_BG   = 0.55
+    local alpha_Move_BG    = 0.40
+    local alpha_Move_Text  = 0.75
+
+    MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Stand_BG)
+    MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Stand_BG + 0.08)
+    MainFrame.Bg:SetAlpha(1.0)
+    MainFrame.InsetBg:SetAlpha(1.0)
+    MainFrame:SetAlpha(1.0)
+
+    local isMoving = false
+    local isDragging = false
+
+    local function UpdateAlpha()
+        if isDragging or isMoving then
+            MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Move_BG)
+            MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Move_BG + 0.08)
+            MainFrame:SetAlpha(alpha_Move_Text)
+        else
+            MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Stand_BG)
+            MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Stand_BG + 0.08)
+            MainFrame:SetAlpha(1.0)
+        end
+    end
+
+    -- 移动时透明度变化
+    local moveChecker = CreateFrame("Frame")
+    moveChecker:SetScript("OnUpdate", function(self, elapsed)
+        if not MainFrame or not MainFrame:IsShown() then return end
+        local currentlyMoving = (GetUnitSpeed("player") > 0) or IsFalling() or IsFlying() or IsSwimming()
+        if currentlyMoving ~= isMoving then
+            isMoving = currentlyMoving
+            UpdateAlpha()
+        end
+    end)
+
+    MainFrame:SetScript("OnDragStart", function(self)
+        self:StartMoving()
+        isDragging = true
+        UpdateAlpha()
+    end)
+
+    MainFrame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        isDragging = false
+        UpdateAlpha()
+        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
+        _G.LNuiChatDB.historyPosition = {point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint, xOfs, yOfs}
+    end)
+
+    if not tContains(UISpecialFrames, "SCL_MainFrame") then
+        table.insert(UISpecialFrames, "SCL_MainFrame")
+    end
+
+    -- 标题
+    local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    titleText:SetPoint("TOP", MainFrame, "TOP", 0, -3)
+    MainFrame.titleText = titleText
+
+    -- 滚动框架
+    local ScrollFrame = CreateFrame("ScrollFrame", "SCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
+    ScrollFrame:SetPoint("TOPLEFT", MainFrame.InsetBg, "TOPLEFT", 10, -10)
+    ScrollFrame:SetPoint("BOTTOMRIGHT", MainFrame.InsetBg, "BOTTOMRIGHT", -30, 40)
+
+    local EditBox = CreateFrame("EditBox", "SCL_EditBox", ScrollFrame)
+    EditBox:SetMultiLine(true)
+    EditBox:SetMaxLetters(0)
+    EditBox:EnableMouse(true)
+    EditBox:SetAutoFocus(false)
+    EditBox:SetFontObject(ChatFontNormal)
+    EditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    EditBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    ScrollFrame:SetScrollChild(EditBox)
+
+    local scrollBar = _G["SCL_ScrollFrameScrollBar"]
+    ScrollFrame.scrollBar = scrollBar
+
+    ScrollFrame:HookScript("OnVerticalScroll", function(self, offset)
+        if MainFrame and MainFrame.currentTab then
+            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+            frame.sessionView[MainFrame.currentTab].scroll = offset
+        end
+    end)
+
+    -- 鼠标滚轮滚动
+    ScrollFrame:EnableMouseWheel(true)
+    ScrollFrame:SetScript("OnMouseWheel", function(self, delta)
+        local current = self:GetVerticalScroll()
+        local scrollLines = math.max(1, tonumber(SCL_Config.ScrollLines) or 5)
+        local lineHeight = 16
+        local step = delta * (scrollLines * lineHeight)
+        local maxScroll = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
+        local new = math.max(0, math.min(maxScroll, current - step))
+        self:SetVerticalScroll(new)
+    end)
+
+    EditBox:EnableMouseWheel(true)
+    EditBox:SetScript("OnMouseWheel", function(self, delta)
+        ScrollFrame:GetScript("OnMouseWheel")(ScrollFrame, delta)
+    end)
+
+    -- 分页按钮
+    local btnPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnPrev:SetSize(80, 22)
+    btnPrev:SetPoint("BOTTOMLEFT", MainFrame.InsetBg, "BOTTOMLEFT", 12, 8)
+    btnPrev:SetText("上一页")
+
+    local btnNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnNext:SetSize(80, 22)
+    btnNext:SetPoint("BOTTOMLEFT", btnPrev, "BOTTOMRIGHT", 8, 0)
+    btnNext:SetText("下一页")
+
+    local btnNewest = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnNewest:SetSize(100, 22)
+    btnNewest:SetPoint("BOTTOMLEFT", btnNext, "BOTTOMRIGHT", 8, 0)
+    btnNewest:SetText("跳转到最新")
+
+    local pageLabel = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    pageLabel:SetPoint("BOTTOMRIGHT", MainFrame.InsetBg, "BOTTOMRIGHT", -12, 12)
+
+    MainFrame.UpdatePageLabel = function()
+        local cur = MainFrame.currentPage or 1
+        local tot = MainFrame.totalPages or 1
+        local totalLines = MainFrame.totalLines or 0
+        pageLabel:SetText(string.format("第 %d / %d 页 共 %d 条", cur, tot, totalLines))
+    end
+
+    -- 删除当前页按钮
+    local btnDeletePage = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnDeletePage:SetSize(130, 22)
+    btnDeletePage:SetPoint("BOTTOMLEFT", btnNewest, "BOTTOMRIGHT", 250, 0)
+    btnDeletePage:SetText("删除当前页")
+
+    btnDeletePage:SetScript("OnClick", function()
+        if not MainFrame.currentTab or not frame.charDB then return end
+
+        local logs = frame.charDB[MainFrame.currentTab]
+        if not logs or #logs == 0 then 
+            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 当前所选页面没有记录可删除。")
+            return 
+        end
+
+        local pageSize = SCL_Config.PageSize or 100
+        local totalLines = #logs
+        local currentPage = MainFrame.currentPage or math.ceil(totalLines / pageSize)
+        if currentPage < 1 then currentPage = 1 end
+
+        local startIdx = (currentPage - 1) * pageSize + 1
+        local endIdx = math.min(totalLines, currentPage * pageSize)
+
+        if startIdx > endIdx then return end
+
+        local function ExecuteDelete()
+            local tabName = MainFrame.currentTab or "未知标签页"
+            local displayName = _G[tabName] and _G[tabName].name or tabName:gsub("ChatFrame", "聊天窗口")
+
+            local startDateTime = "未知"
+            local endDateTime = "未知"
+
+            if logs[startIdx] and logs[startIdx].t then
+                local dateOnly = logs[startIdx].dateOnly or ""
+                local timeStr = logs[startIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
+                if dateOnly ~= "" and timeStr ~= "" then
+                    startDateTime = dateOnly .. " " .. timeStr
+                else
+                    startDateTime = logs[startIdx].t:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d") or "未知"
+                end
+            end
+
+            if logs[endIdx] and logs[endIdx].t then
+                local dateOnly = logs[endIdx].dateOnly or ""
+                local timeStr = logs[endIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
+                if dateOnly ~= "" and timeStr ~= "" then
+                    endDateTime = dateOnly .. " " .. timeStr
+                else
+                    endDateTime = logs[endIdx].t:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d") or "未知"
+                end
+            end
+
+            for i = endIdx, startIdx, -1 do
+                table.remove(logs, i)
+            end
+
+            local newTotal = #logs
+            local newTotalPages = math.max(1, math.ceil(newTotal / pageSize))
+
+            if currentPage > newTotalPages then
+                currentPage = newTotalPages
+            end
+
+            MainFrame.currentPage = currentPage
+            MainFrame.totalPages = newTotalPages
+            MainFrame.totalLines = newTotal
+
+            MainFrame.RenderLog(MainFrame.currentTab)
+
+            print(string.format("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 已删除 |cff00ff00%s|r 所选页的共 |cffff5555%d|r 条记录（%s ～ %s），剩余 %d 条。",
+                displayName, (endIdx - startIdx + 1), startDateTime, endDateTime, newTotal))
+        end
+		
+        -- 确认对话框
+        StaticPopupDialogs["SCL_DELETE_PAGE"] = {
+            text = "确定要删除当前页的 |cffff5555" .. (endIdx - startIdx + 1) .. "|r 条记录吗？\n此操作不可撤销！",
+            button1 = "是的，删除",
+            button2 = "取消",
+            OnAccept = function()
+                ExecuteDelete()
+            end,
+            timeout = 0,
+            whileDead = true,
+            hideOnEscape = true,
+            preferredIndex = 3,
+        }
+        StaticPopup_Show("SCL_DELETE_PAGE")
+    end)
+
+    btnPrev:SetScript("OnClick", function()
+        if not MainFrame.currentPage then return end
+        if MainFrame.currentPage > 1 then
+            MainFrame.currentPage = MainFrame.currentPage - 1
+            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+            frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+            MainFrame.RenderLog(MainFrame.currentTab)
+        end
+    end)
+
+    btnNext:SetScript("OnClick", function()
+        if not MainFrame.currentPage or not MainFrame.totalPages then return end
+        if MainFrame.currentPage < MainFrame.totalPages then
+            MainFrame.currentPage = MainFrame.currentPage + 1
+            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+            frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+            MainFrame.RenderLog(MainFrame.currentTab)
+        end
+    end)
+
+    btnNewest:SetScript("OnClick", function()
+        if not MainFrame.totalPages then return end
+        MainFrame.currentPage = MainFrame.totalPages
+        frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+        frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+        MainFrame.RenderLog(MainFrame.currentTab)
+    end)
+
+    ScrollFrame:SetScript("OnSizeChanged", function(self, width, height)
+        EditBox:SetWidth(math.max(100, width - 15))
+        if MainFrame.currentTab then MainFrame.RenderLog(MainFrame.currentTab) end
+    end)
+
+    -- 渲染日志
+    MainFrame.RenderLog = function(tabName)
+        MainFrame.currentTab = tabName
+        local tabTitle = _G[tabName] and _G[tabName].name or tabName
+        titleText:SetText("|cff19CCF9历史聊天:|r " .. tabTitle)
+        local logs = frame.charDB and frame.charDB[tabName] or {}
+        local lines = {}
+        for i = 1, #logs do
+            local msgData = logs[i]
+            if msgData.isSeparator then
+                table.insert(lines, msgData.t)
+            else
+                local rr, gg, bb = math.floor((msgData.r or 1) * 255), math.floor((msgData.g or 1) * 255), math.floor((msgData.b or 1) * 255)
+                table.insert(lines, string.format("|cff%02x%02x%02x%s|r", rr, gg, bb, msgData.t))
+            end
+        end
+
+        local pageSize = SCL_Config.PageSize or 100
+        local totalLines = #lines
+        local totalPages = math.max(1, math.ceil(totalLines / pageSize))
+        MainFrame.totalLines, MainFrame.totalPages = totalLines, totalPages
+
+        local session = frame.sessionView[tabName]
+        if session and session.page and session.page >= 1 and session.page <= totalPages then
+            MainFrame.currentPage = session.page
+        else
+            MainFrame.currentPage = totalPages
+        end
+
+        if MainFrame.currentPage < 1 then MainFrame.currentPage = totalPages end
+        if MainFrame.currentPage > totalPages then MainFrame.currentPage = totalPages end
+
+        local startIdx = (MainFrame.currentPage - 1) * pageSize + 1
+        local endIdx = math.min(totalLines, MainFrame.currentPage * pageSize)
+        local pageLines = {}
+        for i = startIdx, endIdx do table.insert(pageLines, lines[i]) end
+
+        local fullText = table.concat(pageLines, "\n")
+        EditBox:SetText(fullText)
+
+        local lineCount = (endIdx >= startIdx) and (endIdx - startIdx + 1) or 0
+        local _, fontSize = ChatFontNormal:GetFont()
+        local lineHeight = (fontSize or 14) * (SCL_Config.LineHeightMultiplier or 1.2)
+        local desiredHeight = math.floor(lineCount * lineHeight + 20)
+        EditBox:SetHeight(1)
+        local actualHeight = EditBox:GetHeight() + 60
+        actualHeight = math.max(SCL_Config.EditBoxMinHeight, actualHeight)
+        EditBox:SetHeight(actualHeight)
+
+        C_Timer.After(0.05, function()
+            if ScrollFrame and scrollBar then
+                local maxOffset = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
+                scrollBar:SetMinMaxValues(0, maxOffset)
+
+                if MainFrame._justOpened then
+                    ScrollFrame:SetVerticalScroll(maxOffset)
+                    scrollBar:SetValue(maxOffset)
+                    frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+                    frame.sessionView[MainFrame.currentTab].scroll = maxOffset
+                    frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+                    MainFrame._justOpened = false
+                else
+                    local session = frame.sessionView[MainFrame.currentTab]
+                    if session and session.scroll and (type(session.scroll) == "number") then
+                        local new = math.max(0, math.min(maxOffset, session.scroll))
+                        ScrollFrame:SetVerticalScroll(new)
+                        scrollBar:SetValue(new)
+                    else
+                        local cur = ScrollFrame:GetVerticalScroll()
+                        local new = math.max(0, math.min(maxOffset, cur))
+                        ScrollFrame:SetVerticalScroll(new)
+                        scrollBar:SetValue(new)
+                        frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
+                        frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+                        frame.sessionView[MainFrame.currentTab].scroll = new
+                    end
+                end
+            end
+        end)
+
+        MainFrame.UpdatePageLabel()
+    end
+
+    MainFrame.ScrollFrame = ScrollFrame
+    MainFrame.EditBox = EditBox
+    MainFrame.ScrollBar = scrollBar
+
+    local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
+    MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
+    MainFrame.RenderLog(currentActiveTab)
+    SCL_MainFrame = MainFrame
+    
+    return MainFrame
+end
+
+-- 对外接口：打开复制窗口（供"复"按钮调用）
+function ChatCopy:CopyFromFrame()
+    -- 副本/战斗中均可使用，不再限制
+    local ui = CreateUI()
+    if ui then
+        ui:Show()
+    end
+end
+
+-- 初始化
+function ChatCopy:Init()
+    -- 已在事件脚本中初始化，此处保留接口
+end
+
 -- ========================================================================================================================
--- 第二部分：聊天输入框位置调整
+-- 第二部分：聊天输入框位置调整（增强版：支持依附于聊天条或聊天框）
 -- ========================================================================================================================
 
 -- 全局函数：更新聊天输入框位置
+-- 支持两种模式：依附于聊天框 或 依附于聊天条
 function _G.LNuiChat_UpdateInputPosition()
     local chatInput = DEFAULT_CHAT_FRAME.editBox
     if not chatInput then return end
     
-    local hasMoved = false
-    if _G.LNuiChatDB and _G.LNuiChatDB.hasMoved then
-        hasMoved = true
-    end
-    
-    -- 获取聊天框的宽度，用于自适应调整
-    local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
+    local db = _G.LNuiChatDB or {}
+    local attachTo = db.inputAttachTo or "chatframe"  -- 默认依附于聊天框
+    local hasMoved = db.hasMoved or false
     
     chatInput:ClearAllPoints()
     
-    local offsetY = hasMoved and -35 or -55
-    chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
-    
-    -- 根据聊天框宽度调整输入框宽度（留一些边距）
-    if chatFrameWidth > 100 then
-        -- 设置宽度为聊天框宽度减去边距，确保美观
-        local targetWidth = chatFrameWidth - 0
-        chatInput:SetWidth(targetWidth)
+    if attachTo == "channelbar" then
+        -- 模式1：依附于聊天条下方
+        local channelBar = _G.LNuiChat or _G.ChannelBar
+        if channelBar and channelBar:IsShown() then
+            -- 获取聊天条的位置和宽度
+            local barWidth = channelBar:GetWidth()
+            
+            -- 设置输入框宽度匹配聊天条（留边距）
+            local targetWidth = math.max(barWidth - 10, 100)
+            chatInput:SetWidth(targetWidth)
+            
+            -- 定位到聊天条下方
+            -- 如果聊天条被移动过，使用紧凑间距，否则使用标准间距
+            local offsetY = hasMoved and -2 or -5
+            chatInput:SetPoint("TOP", channelBar, "BOTTOM", 0, offsetY)
+        else
+            -- 聊天条不存在或隐藏时，回退到聊天框
+            local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
+            local offsetY = hasMoved and -35 or -55
+            
+            chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
+            if chatFrameWidth > 100 then
+                chatInput:SetWidth(chatFrameWidth - 0)
+            end
+        end
+    else
+        -- 模式2：依附于聊天框下方（原有逻辑）
+        local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
+        
+        local offsetY = hasMoved and -35 or -55
+        chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
+        
+        -- 根据聊天框宽度调整输入框宽度（留一些边距）
+        if chatFrameWidth > 100 then
+            local targetWidth = chatFrameWidth - 0
+            chatInput:SetWidth(targetWidth)
+        end
     end
     
     -- 保持原始高度
@@ -752,7 +928,7 @@ local function InitializeChatLinkTooltip()
 end
 
 -- ========================================================================================================================
--- 第五部分：聊天表情模块
+-- 第五部分：聊天表情模块 - 12.0安全修复版
 -- ========================================================================================================================
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
@@ -833,9 +1009,21 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
+-- 12.0安全修复：表情过滤器函数
 local function ChatEmoteFilter(self, event, msg, ...)
+    -- 关键修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
+    local isSafe, safeMsg = pcall(tostring, msg)
+    if not isSafe then
+        -- 字符串受保护（secret string），直接放行不做任何处理
+        return false, msg, ...
+    end
+    
+    -- 如果转换成功，使用转换后的安全字符串
+    msg = safeMsg or msg
+    
     if not fmtstring or not msg then return false, msg, ... end
 
+    -- 使用pcall包装所有字符串操作，防止taint传播
     local success, result = pcall(function()
         return string_gsub(msg, "({[^}]+})", function(match)
             return emotePatterns[match] or match
@@ -845,6 +1033,7 @@ local function ChatEmoteFilter(self, event, msg, ...)
     if success then
         return false, result, ...
     else
+        -- 如果处理失败，返回原始消息，避免破坏聊天
         return false, msg, ...
     end
 end
@@ -998,7 +1187,7 @@ local function InitializeAllFeatures()
     -- 12.0 安全检查：如果在限制环境中，延迟某些功能的初始化
     local inInstance = IsInInstance()
     
-    ChatCopy:Init()
+    -- 聊天复制已在 PLAYER_LOGIN 中自动初始化，此处只需确保其他功能
     AdjustChatInputPosition()
     InitializeTabSwitch()
     InitializeChatLinkTooltip()

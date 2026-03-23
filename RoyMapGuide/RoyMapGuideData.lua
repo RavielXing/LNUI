@@ -1466,8 +1466,6 @@ RoyMapGuide_MAP_DATA = {
     --------------------------------------------------------------------------------
     [2393] = {
         group = "SilvermoonCityMidnight",
-        -- 传送
-
         -- 主要
         { coord = 56467035, template = "inn", text = "旅店/烹饪◆", textA = "LEFT", title = "旅店/烹饪训练师（上层）", info = "约维娅/塞莱恩", tags = {"inn", "profession"} },
         { coord = 66916205, template = "inn", info = "德兰妮尔" },
@@ -1476,7 +1474,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50816522, template = "bank", text = "银行◆", textA = "LEFT" },
         { coord = 72566455, template = "bank" },
         -- 专业
-        
         { coord = 44836038, template = "fishing", info = "德拉森" },
         { coord = 43775129, template = "blacksmithing", info = "波玛尔", isIndividual = true },
         { coord = 47985364, template = "enchanting", text = "附魔◆", textA = "LEFT", info = "多洛索斯", isIndividual = true },
@@ -1507,7 +1504,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48656203, template = "upgrade", info = "库佐尔兹（进门右手边）" },
         { coord = 45665558, template = "order", text = "功能区", title = "订单/工商/兽栏", isAggregate = true },
         { coord = 45025561, template = "order", text = "订单", title = "下达制造订单/工匠商盟军需官", info = "玛尔娜：下达制造业订单\n\n莱伦达尔：出售多款图纸配方（|cFF4499FF匠人之魄|r）", tags = {"service", "quartermaster"}, isIndividual = true },
-        { coord = 52557827, color = "service", icon = 1064187, text = "◆地下堡/考古", textA = "RIGHT", title = "地下堡行者总部/考古学训练师（上层）", info = "娜蕾迪亚·流光（左）：\n\n传送师阿斯特兰迪斯（右）：出售以下商品：\n\n坐骑|cFF00FF00银月城奥术防御者|r\n\n墓碑外观|cFF00FF00辛多雷墓碑|r\n\n玩具|cFF00FF00至暗之夜地下堡行者的信号枪|r和|cFF00FF00核心守卫的炉石|r\n\n多款家宅装饰", tags = {"service", "profession"} },
+        { coord = 52557827, color = "service", icon = 1064187, text = "◆地下堡/考古", textA = "RIGHT", title = "地下堡行者总部/考古学训练师（上层）", info = "娜蕾迪亚·流光（左）：出售地下堡钥匙/坐骑/宠物/玩具/外观/家宅装饰\n\n传送师阿斯特兰迪斯（右）：出售以下商品：\n\n坐骑|cFF00FF00银月城奥术防御者|r\n\n墓碑外观|cFF00FF00辛多雷墓碑|r\n\n玩具|cFF00FF00至暗之夜地下堡行者的信号枪|r和|cFF00FF00核心守卫的炉石|r\n\n多款家宅装饰", tags = {"service", "profession"} },
         { coord = 46355556, template = "stable", info = "塞拉菲娜·血心", isIndividual = true },
         { coord = 27267738, template = "stable", info = "沙尔蕾恩" },
         { coord = 67096610, template = "stable", info = "维奈丝特拉" },
@@ -1525,6 +1522,7 @@ RoyMapGuide_MAP_DATA = {
         -- poi
         poiNames = {
             ["传送大厅"] = { color = "portal", text = "传送" },
+            ["通往时间流的传送门"] = { color = "portal", text = "时间流" },
             ["通往虚影风暴的传送门"] = { color = "portal", text = "虚影" },
             ["通往哈籁恩达尔的林根之路"] = { color = "portal", text = "哈籁恩" },
         },
@@ -1536,6 +1534,20 @@ RoyMapGuide_MAP_DATA = {
         delveNames = {
             ["学府骚动"] = "学府",
         },
+    },
+
+    --------------------------------------------------------------------------------
+    -- 千禧阈限（当前12.0 第1赛季）
+    --------------------------------------------------------------------------------
+    [2266] = {
+        group = "TheTimeways",
+        { coord = 39654857, template = "portal", icon = 135761, text = "银月城", title = "银月城传送门" },
+        { coord = 64524368, template = "portal", icon = 1029581, text = "通天峰", title = "通天峰传送门" },
+        { coord = 74344723, template = "portal", icon = 343641, text = "萨隆矿坑", title = "萨隆矿坑传送门" },
+        { coord = 70447274, template = "portal", icon = 4578414, text = "艾杰斯亚学院", title = "艾杰斯亚学院传送门" },
+        { coord = 60616928, template = "portal", icon = 1711336, text = "执政团之座", title = "执政团之座传送门" },
+        { coord = 50214660, template = "dummy" },
+        { coord = 48215796, template = "dummy" },
     },
 
     -- =============================================================================
@@ -1715,6 +1727,7 @@ RoyMapGuide_MAP_DATA = {
     [2395] = {  -- 永歌森林
         group = "EversongWoods",
         -- 其他
+        { coord = 41907970, color = "special", icon = 4620680, text = "威风", title = "幽灵之爪", info = "掉落|cFF00FF00威风之爪|r和|cFF00FF00威风皮毛|r" },
         { coord = 43474745, color = "quartermaster", icon = 4880695, text = "银月宫廷", title = "银月宫廷军需官", info = "凯瑞斯·善晨：\n出售多款幻化套装/技能配方/坐骑/宠物/玩具/家宅装饰（|cFF4499FF虚光灰岩|r和|cFF4499FF匠人之魄|r）\n\n以下4个子阵营军需官均出售：\n名望战袍/3套幻化套装/武器幻化/家宅装饰/家宅装饰配方（|cFF4499FF虚光灰岩|r和|cFF4499FF匠人之魄|r）\n\n血骑士军需官：铸甲师金冠\n魔导士军需官：学徒戴尔\n远行者军需官：游侠阿洛隆恩\n径巷之影军需官：奈里夫\n\n装饰专家萨斯雷·蓝空：出售多款银月城风格家宅装饰（|cFF4499FF虚光灰岩|r）" },
         -- 副本
         instanceNames = {
@@ -1734,6 +1747,8 @@ RoyMapGuide_MAP_DATA = {
         { coord = 33946060, color = "portal", text = "银月城" },
         { coord = 45436376, color = "portal", text = "奎岛" },
         -- 其他
+        { coord = 43008300, color = "special", icon = 4620680, text = "究极", title = "虚空飞镰", info = "掉落|cFF00FF00威风之爪|r、|cFF00FF00威风皮毛|r和|cFF00FF00威风尾翼|r" },
+        { coord = 54006500, color = "special", icon = 4620680, text = "威风", title = "幽齿", info = "掉落|cFF00FF00威风之爪|r和|cFF00FF00威风皮毛|r" },
         { coord = 52587290, icon = 7141549, text = "奇点特勤◆", title = "奇点特勤军需官", info = "虚空研究者阿诺曼达尔：出售多款幻化套装/技能配方/坐骑/宠物/玩具/家宅装饰（|cFF4499FF虚光灰岩|r和|cFF4499FF匠人之魄|r）", color = "quartermaster", textA = "LEFT" },
         -- poi
         poiNames = {
@@ -1749,6 +1764,7 @@ RoyMapGuide_MAP_DATA = {
         delveNames = {
             ["影卫营"] = "影卫营",
             ["戮日圣殿"] = "戮日圣殿",
+            ["磨难高地"] = "磨难高地",
         },
     },
 
@@ -1778,6 +1794,7 @@ RoyMapGuide_MAP_DATA = {
     [2437] = {  -- 祖阿曼
         group = "ZulAman",
         -- 其他
+        { coord = 47805310, color = "special", icon = 4620680, text = "威风", title = "银鳞", info = "掉落|cFF00FF00威风之爪|r" },
         { coord = 43196925, color = "special", icon = 7491473, text = "祭坛", title = "祝福祭坛", info = "和祝福祭坛交互，可以切换神灵祝福" },
         -- poi
         poiNames = {
@@ -1800,6 +1817,7 @@ RoyMapGuide_MAP_DATA = {
         group = "Harandar",
         -- 其他
         { coord = 49255433, color = "unique", icon = 133852, text = "明光之尘◆", textA = "LEFT", title = "明光之尘商人", info = "养蛾人威塔姆：出售7款武器幻化/2款坐骑/3款家宅装饰（|cFF4499FF明光之尘|r）" },
+        { coord = 66704760, color = "special", icon = 4620680, text = "威风", title = "流明之鳍", info = "掉落|cFF00FF00威风尾翼|r" },
         -- poi
         poiNames = {
             ["大巢穴"] = { color = "quartermaster", text = "哈籁提" },

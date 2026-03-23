@@ -83,7 +83,7 @@ U1RegisterAddon("LNui", {
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
-        tip = LOCALE_zhCN and "说明`原生头像框体生命条按职业颜色作色。" or "說明`原生頭像框體生命條按職業顏色作色。",
+        tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、血量简写、点击交易、精英头像、隐藏元素等。" or "說明`原生頭像職業顏色、材質替換、血量簡寫、點擊交易、精英頭像、隱藏元素等。。",
     },
 
     {

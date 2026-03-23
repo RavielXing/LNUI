@@ -9,11 +9,11 @@ local L = EM.L
 
 local LRI = LibStub("LibRealmInfo")
 
--- 检查是否在副本中（地下城或团队副本）
+-- 检查是否在受限环境中（地下城、团队副本、战场、竞技场、地下堡）
 local function IsInInstanceOrGroup()
-    local inInstance, instanceType = IsInInstance()
-    -- 在地下城(5人本)或团队副本中返回true
-    if inInstance and (instanceType == "party" or instanceType == "raid") then
+    local _, instanceType = GetInstanceInfo()
+    -- 在地下堡、副本、战场、竞技场等所有实例环境中都会完全禁用菜单增强，彻底解决秘密值污染问题。
+    if instanceType and instanceType ~= "none" then
         return true
     end
     return false

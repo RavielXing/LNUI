@@ -1,6 +1,7 @@
 local addonName, addon = ...
-local MCE = LibStub("AceAddon-3.0"):GetAddon("MinimalistCooldownEdge")
-local L = LibStub("AceLocale-3.0"):GetLocale("MinimalistCooldownEdge")
+local C = addon.Constants
+local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
+local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
@@ -10,11 +11,7 @@ local sort = table.sort
 local strtrim = strtrim
 
 -- Retrieve version dynamically from TOC
-local addonVersion = C_AddOns.GetAddOnMetadata(addonName, "Version") or "Dev"
-local CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/minice-cooldown-styler"
-local DEVELOPER_URL = "https://www.curseforge.com/members/anahkas/projects"
-local MINICC_URL = "https://www.curseforge.com/wow/addons/minicc"
-local SMART_PVP_TAB_TARGETING_URL = "https://www.curseforge.com/wow/addons/pvp-tab-targeting"
+local addonVersion = C_AddOns.GetAddOnMetadata(addonName, "Version") or C.Addon.VersionFallback
 
 -- LibSharedMedia integration (optional – silently absent if not installed)
 local LSM = LibStub("LibSharedMedia-3.0", true)
@@ -22,17 +19,7 @@ local LSM = LibStub("LibSharedMedia-3.0", true)
 -- === SHARED LOOKUP TABLES ===
 
 -- Base fonts always available (WoW built-ins + addon-bundled fonts)
-local FONT_OPTIONS_BASE = {
-    ["GAMEDEFAULT"]               = "Game Default",
-    ["Fonts\\FRIZQT__.TTF"]       = "Friz Quadrata",
-    ["Fonts\\FRIZQT___CYR.TTF"]   = "Friz Quadrata (Cyrillic)",
-    ["Fonts\\ARIALN.TTF"]         = "Arial Narrow",
-    ["Fonts\\MORPHEUS.TTF"]       = "Morpheus",
-    ["Fonts\\skurri.ttf"]         = "Skurri",
-    ["Fonts\\2002.TTF"]           = "2002",
-    ["Interface\\AddOns\\MinimalistCooldownEdge\\Fonts\\expressway.ttf"]        = "Expressway",
-    ["Interface\\AddOns\\MinimalistCooldownEdge\\Fonts\\bazooka_regular.ttf"]   = "Bazooka",
-}
+local FONT_OPTIONS_BASE = C.FontOptionsBase
 
 --- Returns a merged font table: base fonts + any fonts registered in LibSharedMedia.
 --- Declared as a function so the values are evaluated lazily each time the options
@@ -63,18 +50,18 @@ local function GetFontOptions()
 end
 
 local OUTLINE_OPTIONS = {
-    ["NONE"]          = L["None"],
-    ["OUTLINE"]       = L["Outline"],
-    ["THICKOUTLINE"]  = L["Thick"],
-    ["MONOCHROME"]    = L["Mono"],
+    [C.Style.FontStyles.None] = L["None"],
+    [C.Style.FontStyles.Outline] = L["Outline"],
+    [C.Style.FontStyles.ThickOutline] = L["Thick"],
+    [C.Style.FontStyles.Monochrome] = L["Mono"],
 }
 
 local ANCHOR_OPTIONS = {
-    ["CENTER"]      = L["Center"],
-    ["TOPLEFT"]     = L["Top Left"],
-    ["TOPRIGHT"]    = L["Top Right"],
-    ["BOTTOMLEFT"]  = L["Bottom Left"],
-    ["BOTTOMRIGHT"] = L["Bottom Right"],
+    [C.Style.Anchors.Center] = L["Center"],
+    [C.Style.Anchors.TopLeft] = L["Top Left"],
+    [C.Style.Anchors.TopRight] = L["Top Right"],
+    [C.Style.Anchors.BottomLeft] = L["Bottom Left"],
+    [C.Style.Anchors.BottomRight] = L["Bottom Right"],
 }
 
 -- =========================================================================
@@ -96,7 +83,7 @@ end
 local function CatSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
-        MCE:ForceUpdateAll(key == "minicc")
+        MCE:ForceUpdateAll(key == C.Categories.MiniCC)
         AceConfigRegistry:NotifyChange(addonName)
     end
 end
@@ -105,7 +92,7 @@ end
 local function CatRangeSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
-        MCE:RequestDebouncedOptionRefresh(key == "minicc")
+        MCE:RequestDebouncedOptionRefresh(key == C.Categories.MiniCC)
     end
 end
 
@@ -154,7 +141,7 @@ local function CatColorSet(key, field)
     return function(_, r, g, b, a)
         local c = MCE.db.profile.categories[key][field]
         c.r, c.g, c.b, c.a = r, g, b, a
-        MCE:ForceUpdateAll(key == "minicc")
+        MCE:ForceUpdateAll(key == C.Categories.MiniCC)
     end
 end
 
@@ -197,6 +184,16 @@ local function ProfileTableColorSet(tableKey, field)
         c.r, c.g, c.b, c.a = r, g, b, a
         MCE:ForceUpdateAll(true)
     end
+end
+
+local function GetCompactPartyAuraOptionsConfig()
+    local profile = MCE.db and MCE.db.profile
+    if not profile then
+        return nil
+    end
+
+    profile.compactPartyAuraText = MCE.EnsureCompactPartyAuraTextConfig(profile.compactPartyAuraText)
+    return profile.compactPartyAuraText
 end
 
 local function GetDurationTextColorsConfig()
@@ -457,9 +454,10 @@ end
 local function CreateCategoryOptions(order, name, key, desc)
     local disabledFn    = function() return IsCatDisabled(key) end
     local stackHiddenFn = function() return IsStackHidden(key) end
-    local isCooldownManager = (key == "cooldownmanager")
-    local isMiniCC = (key == "minicc")
-    local isStackCategory = (key == "actionbar" or key == "cooldownmanager")
+    local isCooldownManager = (key == C.Categories.CooldownManager)
+    local isMiniCC = (key == C.Categories.MiniCC)
+    local isUnitframe = (key == C.Categories.Unitframe)
+    local isStackCategory = (key == C.Categories.Actionbar or key == C.Categories.Nameplate or key == C.Categories.CooldownManager)
 
     return {
         type = "group",
@@ -489,7 +487,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "enabled"),
                         set = function(_, val)
                             MCE.db.profile.categories[key].enabled = val
-                            MCE:ForceUpdateAll(key == "minicc")
+                            MCE:ForceUpdateAll(key == C.Categories.MiniCC)
                             LibStub("AceConfigRegistry-3.0"):NotifyChange(addonName)
                         end,
                     },
@@ -556,7 +554,17 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "hideCountdownNumbers"),
                         set = CatSet(key, "hideCountdownNumbers"),
                         hidden = function() return isMiniCC end,
-                    },                    
+                    },
+                    auraCdTextOnlyMine = isUnitframe and {
+                        type = "toggle", order = 5.005, width = "1",
+                        name = L["Only Mine"],
+                        desc = L["Only show cooldown timer text on your own auras. Uses Blizzard's large-aura heuristic instead of a direct sourceUnit check."],
+                        get = CatGet(key, "auraCdTextOnlyMine", false),
+                        set = CatSet(key, "auraCdTextOnlyMine"),
+                        disabled = function()
+                            return MCE.db.profile.categories[key].hideCountdownNumbers == true
+                        end,
+                    } or nil,
                     hideStackText = isStackCategory and {
                         type = "toggle", order = 5.01, width = "1",
                         name = L["Hide Stack Text"],
@@ -564,15 +572,15 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "hideStackText", false),
                         set = CatSet(key, "hideStackText"),
                     } or nil,
-                    hideChargeTimers = (key == "actionbar") and {
+                    hideChargeTimers = (key == C.Categories.Actionbar) and {
                         type = "toggle", order = 5.02, width = "full",
                         name = L["Hide Charge Timers"],
                         desc = L["Hide timers while charges are restoring (only show timer when all charges are spent)."],
                         get = function()
-                            return MCE.db.profile.categories.actionbar.hideChargeTimers and true or false
+                            return MCE.db.profile.categories[C.Categories.Actionbar].hideChargeTimers and true or false
                         end,
                         set = function(_, val)
-                            MCE.db.profile.categories.actionbar.hideChargeTimers = val and true or false
+                            MCE.db.profile.categories[C.Categories.Actionbar].hideChargeTimers = val and true or false
                             MCE:ForceUpdateAll(false)
                             AceConfigRegistry:NotifyChange(addonName)
                         end,
@@ -667,7 +675,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                     textAnchor = {
                         type = "select", order = 7,
                         name = L["Anchor Point"], values = ANCHOR_OPTIONS,
-                        get = CatGet(key, "textAnchor", "CENTER"),
+                        get = CatGet(key, "textAnchor", C.Style.Anchors.Center),
                         set = CatSet(key, "textAnchor"),
                     },
                     textOffsetX = {
@@ -711,7 +719,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "edgeScale"),
                         set = CatRangeSet(key, "edgeScale"),
                     },
-                    swipeAlpha = (key == "actionbar") and {
+                    swipeAlpha = (key == C.Categories.Actionbar) and {
                         type = "range", order = 3,
                         name = L["Swipe Shade Alpha"],
                         desc = L["0% = transparent, 100% = full dark."],
@@ -818,6 +826,182 @@ local function CreateCategoryOptions(order, name, key, desc)
     }
 end
 
+local function CreateCompactPartyAuraOptions(order, name, desc)
+    local function IsCompactPartyAuraEnabled()
+        local config = GetCompactPartyAuraOptionsConfig()
+        return config and config.enabled or false
+    end
+
+    local function SetCompactPartyAuraToggle(field)
+        return function(_, val)
+            local config = GetCompactPartyAuraOptionsConfig()
+            if not config then return end
+            config[field] = val
+            MCE:ForceUpdateAll(true)
+            AceConfigRegistry:NotifyChange(addonName)
+            RefreshDynamicCategoryLabels()
+        end
+    end
+
+    local compactDisabledFn = function()
+        return not IsCompactPartyAuraEnabled()
+    end
+
+    return {
+        type = "group",
+        name = function()
+            if not MCE.db or not MCE.db.profile then return name end
+            if IsCompactPartyAuraEnabled() then
+                return "|cff33ff99" .. L["ON"] .. "|r  " .. name
+            end
+
+            return "|cff555555" .. L["OFF"] .. "|r  |cff888888" .. name .. "|r"
+        end,
+        order = order,
+        args = {
+            enableGroup = {
+                type = "group", name = "", inline = true, order = 1,
+                args = {
+                    enabled = {
+                        type = "toggle", order = 1, width = "full",
+                        name = "|cff33ff99" .. format(L["Enable %s"], name) .. "|r",
+                        desc = L["Toggle styling for this category."],
+                        get = ProfileTableGet("compactPartyAuraText", "enabled", true),
+                        set = SetCompactPartyAuraToggle("enabled"),
+                    },
+                },
+            },
+            categoryOverview = desc and {
+                type = "group", name = "", inline = true, order = 2,
+                args = {
+                    catDesc = {
+                        type = "description", order = 0.1, fontSize = "medium", width = "full",
+                        name = BuildCategoryDescription(desc),
+                    },
+                    bottomSpacing = SectionSpacer(0.12),
+                },
+            } or nil,
+            typography = {
+                type = "group", name = "|cffffd100" .. L["Typography (Cooldown Numbers)"] .. "|r",
+                inline = true, order = 10,
+                disabled = compactDisabledFn,
+                args = {
+                    compactRaidEnabled = {
+                        type = "toggle", order = 1, width = "full",
+                        name = L["Enable Raid Aura Text"],
+                        desc = L["Also apply styled countdown text to Blizzard CompactRaidFrame buff and debuff icons. Requires Party / Raid Frames to be enabled."],
+                        get = ProfileTableGet("compactPartyAuraText", "raidEnabled", false),
+                        set = SetCompactPartyAuraToggle("raidEnabled"),
+                    },
+                    compactPartyFont = {
+                        type = "select", order = 2, width = 1.5,
+                        name = L["Font Face"], values = GetFontOptions,
+                        get = ProfileTableGet("compactPartyAuraText", "font"),
+                        set = ProfileTableSet("compactPartyAuraText", "font"),
+                    },
+                    compactPartyFontStyle = {
+                        type = "select", order = 3, width = 0.8,
+                        name = L["Outline"], values = OUTLINE_OPTIONS,
+                        get = ProfileTableGet("compactPartyAuraText", "fontStyle"),
+                        set = ProfileTableSet("compactPartyAuraText", "fontStyle"),
+                    },
+                    compactPartyTextColor = {
+                        type = "color", order = 4, width = "half",
+                        name = L["Color"], hasAlpha = true,
+                        get = ProfileTableColorGet("compactPartyAuraText", "textColor"),
+                        set = ProfileTableColorSet("compactPartyAuraText", "textColor"),
+                    },
+                    compactPartyFontSize = {
+                        type = "range", order = 5, width = 1.0,
+                        name = L["Buff / Debuff Size"], min = 8, max = 36, step = 1,
+                        get = ProfileTableGet("compactPartyAuraText", "fontSize", 12),
+                        set = ProfileTableRangeSet("compactPartyAuraText", "fontSize"),
+                    },
+                    compactPartyDefensiveBuffFontSize = {
+                        type = "range", order = 6, width = 1.2,
+                        name = L["Defensive Buff Size"], min = 8, max = 36, step = 1,
+                        get = ProfileTableGet("compactPartyAuraText", "defensiveBuffFontSize", 12),
+                        set = ProfileTableRangeSet("compactPartyAuraText", "defensiveBuffFontSize"),
+                    },
+                    compactPartyPosSpacing = SectionSpacer(6.9),
+                    compactPartyPosHeader = { type = "header", name = L["Positioning"], order = 7 },
+                    compactPartyPosSpacingAfter = SectionSpacer(7.05),
+                    compactPartyTextAnchor = {
+                        type = "select", order = 8,
+                        name = L["Anchor Point"], values = ANCHOR_OPTIONS,
+                        get = ProfileTableGet("compactPartyAuraText", "textAnchor", C.Style.Anchors.Center),
+                        set = ProfileTableSet("compactPartyAuraText", "textAnchor"),
+                    },
+                    compactPartyTextOffsetX = {
+                        type = "range", order = 9, width = "half",
+                        name = L["Offset X"], min = -30, max = 30, step = 1,
+                        get = ProfileTableGet("compactPartyAuraText", "textOffsetX", 0),
+                        set = ProfileTableRangeSet("compactPartyAuraText", "textOffsetX"),
+                    },
+                    compactPartyTextOffsetY = {
+                        type = "range", order = 10, width = "half",
+                        name = L["Offset Y"], min = -30, max = 30, step = 1,
+                        get = ProfileTableGet("compactPartyAuraText", "textOffsetY", 0),
+                        set = ProfileTableRangeSet("compactPartyAuraText", "textOffsetY"),
+                    },
+                },
+            },
+            swipeAnimation = {
+                type = "group", name = "|cffffd100" .. L["Swipe Animation"] .. "|r",
+                inline = true, order = 20,
+                disabled = compactDisabledFn,
+                args = {
+                    drawSwipe = {
+                        type = "toggle", order = 1, width = "normal",
+                        name = L["Show Swipe Animation"],
+                        desc = L["Shows the dark overlay that sweeps during a cooldown."],
+                        get = ProfileTableGet("compactPartyAuraText", "drawSwipe", true),
+                        set = ProfileTableSet("compactPartyAuraText", "drawSwipe"),
+                    },
+                    edgeEnabled = {
+                        type = "toggle", order = 2, width = "normal",
+                        name = L["Show Swipe Edge"],
+                        desc = L["Shows the white line indicating cooldown progress."],
+                        get = ProfileTableGet("compactPartyAuraText", "edgeEnabled", true),
+                        set = ProfileTableSet("compactPartyAuraText", "edgeEnabled"),
+                    },
+                    edgeScale = {
+                        type = "range", order = 3,
+                        name = L["Edge Thickness"],
+                        desc = L["Scale of the swipe line (1.0 = Default)."],
+                        min = 0.5, max = 2.0, step = 0.1,
+                        get = ProfileTableGet("compactPartyAuraText", "edgeScale", 1.4),
+                        set = ProfileTableRangeSet("compactPartyAuraText", "edgeScale"),
+                    },
+                },
+            },
+            maintenance = {
+                type = "group", name = "|cff999999" .. L["Maintenance"] .. "|r",
+                inline = true, order = 100,
+                args = {
+                    maintenanceDesc = {
+                        type = "description", order = 0, fontSize = "small",
+                        name = "|cff666666" .. L["MAINTENANCE_DESC"] .. "|r\n",
+                    },
+                    resetCategory = {
+                        type = "execute", order = 1, width = "full",
+                        name = "|cffff8888" .. format(L["Reset %s"], name) .. "|r",
+                        desc = L["Revert this category to default settings."],
+                        confirm = true,
+                        func = function()
+                            MCE.db.profile.compactPartyAuraText = CopyTable(MCE.defaults.profile.compactPartyAuraText)
+                            MCE:ForceUpdateAll(true)
+                            AceConfigRegistry:NotifyChange(addonName)
+                            RefreshDynamicCategoryLabels()
+                            MCE:Print(format(L["%s settings reset."], name))
+                        end,
+                    },
+                },
+            },
+        },
+    }
+end
+
 -- =========================================================================
 -- ROOT OPTIONS TABLE
 -- =========================================================================
@@ -830,7 +1014,7 @@ function MCE:GetOptions()
 
     return {
         type = "group",
-        name = "|cff00ccffMiniCE|r",
+        name = C.Chat.Prefix,
         args = {
             -- ── General ─────────────────────────────────────────────────
             general = {
@@ -860,44 +1044,60 @@ function MCE:GetOptions()
                             toggleActionbar = {
                                 type = "toggle", order = 1, width = 1.0,
                                 name = "|cffffd100" .. L["Action Bars"] .. "|r",
-                                get = function() return MCE.db.profile.categories.actionbar.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.actionbar.enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                                get = function() return MCE.db.profile.categories[C.Categories.Actionbar].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.Actionbar].enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
                             },
                             toggleNameplate = {
                                 type = "toggle", order = 2, width = 1.0,
                                 name = "|cffffd100" .. L["Nameplates"] .. "|r",
-                                get = function() return MCE.db.profile.categories.nameplate.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.nameplate.enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                                get = function() return MCE.db.profile.categories[C.Categories.Nameplate].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.Nameplate].enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
                             },
                             quickRowBreak1 = RowBreak(2.1),
                             toggleUnitframe = {
                                 type = "toggle", order = 3, width = 1.0,
                                 name = "|cffffd100" .. L["Unit Frames"] .. "|r",
-                                get = function() return MCE.db.profile.categories.unitframe.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.unitframe.enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                                get = function() return MCE.db.profile.categories[C.Categories.Unitframe].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.Unitframe].enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
                             },
-                            toggleCooldownMgr = {
+                            togglePartyRaidFrames = {
                                 type = "toggle", order = 4, width = 1.0,
-                                name = "|cffffd100" .. L["CooldownManager"] .. "|r",
-                                get = function() return MCE.db.profile.categories.cooldownmanager.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.cooldownmanager.enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                                name = "|cffffd100" .. L["Party / Raid Frames"] .. "|r",
+                                get = function()
+                                    local config = GetCompactPartyAuraOptionsConfig()
+                                    return config and config.enabled or false
+                                end,
+                                set = function(_, v)
+                                    local config = GetCompactPartyAuraOptionsConfig()
+                                    if not config then return end
+                                    config.enabled = v
+                                    MCE:ForceUpdateAll(true)
+                                    AceConfigRegistry:NotifyChange(addonName)
+                                    RefreshDynamicCategoryLabels()
+                                end,
                             },
                             quickRowBreak2 = RowBreak(4.1),
-                            toggleMiniCC = {
+                            toggleCooldownMgr = {
                                 type = "toggle", order = 5, width = 1.0,
+                                name = "|cffffd100" .. L["CooldownManager"] .. "|r",
+                                get = function() return MCE.db.profile.categories[C.Categories.CooldownManager].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.CooldownManager].enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                            },
+                            toggleMiniCC = {
+                                type = "toggle", order = 6, width = 1.0,
                                 name = "|cffffd100" .. L["MiniCC"] .. "|r",
                                 hidden = function() return not MCE:IsMiniCCAvailable() end,
-                                get = function() return MCE.db.profile.categories.minicc.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.minicc.enabled = v; MCE:ForceUpdateAll(true); RefreshDynamicCategoryLabels() end,
+                                get = function() return MCE.db.profile.categories[C.Categories.MiniCC].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.MiniCC].enabled = v; MCE:ForceUpdateAll(true); RefreshDynamicCategoryLabels() end,
                             },
                             toggleGlobal = {
-                                type = "toggle", order = 6, width = 1.0,
+                                type = "toggle", order = 7, width = 1.0,
                                 name = "|cffffd100" .. L["Others"] .. "|r",
-                                get = function() return MCE.db.profile.categories.global.enabled end,
-                                set = function(_, v) MCE.db.profile.categories.global.enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
+                                get = function() return MCE.db.profile.categories[C.Categories.Global].enabled end,
+                                set = function(_, v) MCE.db.profile.categories[C.Categories.Global].enabled = v; MCE:ForceUpdateAll(); RefreshDynamicCategoryLabels() end,
                             },
                             quickFooter = {
-                                type = "description", order = 7, fontSize = "small", width = "full",
+                                type = "description", order = 8, fontSize = "small", width = "full",
                                 name = "\n|cff999999" .. L["LIVE_CONTROLS_DESC"] .. "|r",
                             },
                         },
@@ -999,6 +1199,10 @@ function MCE:GetOptions()
                                 get = DurationOffsetGet,
                                 set = DurationOffsetSet,
                             },
+                            perfWarning = {
+                                type = "description", order = 99, fontSize = "small", width = "full",
+                                name = "\n|cffffaa55(!) This feature may impact performance and cause FPS drops. Use only on strong setups. |r",
+                            },
                         },
                     },
                     abbrevThreshold = {
@@ -1015,82 +1219,12 @@ function MCE:GetOptions()
                                 desc = L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."],
                                 min = 0, max = 300, step = 1,
                                 get = function()
-                                    return MCE.db.profile.abbrevThreshold or 59
+                                    return MCE.db.profile.abbrevThreshold or C.Options.DefaultAbbrevThreshold
                                 end,
                                 set = function(_, val)
                                     MCE.db.profile.abbrevThreshold = val
                                     MCE:ForceUpdateAll(true)
                                 end,
-                            },
-                        },
-                    },
-                    compactPartyAuraText = {
-                        type = "group", name = "|cffffd100" .. L["Compact Party / Raid Aura Text"] .. "|r",
-                        inline = true, order = 2.5,
-                        args = {
-                            compactPartyDesc = {
-                                type = "description", order = 0, fontSize = "small", width = "full",
-                                name = "|cff88bbdd" .. L["COMPACT_PARTY_AURA_TEXT_DESC"] .. "|r\n",
-                            },
-                            compactPartyEnabled = {
-                                type = "toggle", order = 1, width = "1",
-                                name = L["Enable Party Aura Text"],
-                                desc = L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."],
-                                get = ProfileTableGet("compactPartyAuraText", "enabled", true),
-                                set = ProfileTableSet("compactPartyAuraText", "enabled"),
-                            },
-                            compactRaidEnabled = {
-                                type = "toggle", order = 1.1, width = "1",
-                                name = L["Enable Raid Aura Text"],
-                                desc = L["Shows styled countdown text on Blizzard CompactRaidFrame buff and debuff icons. Disabling this hides aura countdown text on raid frames."],
-                                get = ProfileTableGet("compactPartyAuraText", "raidEnabled", false),
-                                set = ProfileTableSet("compactPartyAuraText", "raidEnabled"),
-                            },
-                            compactPartyAuraRowBreak = RowBreak(1.2),
-                            compactPartyFont = {
-                                type = "select", order = 2, width = 1.5,
-                                name = L["Font Face"], values = GetFontOptions,
-                                get = ProfileTableGet("compactPartyAuraText", "font"),
-                                set = ProfileTableSet("compactPartyAuraText", "font"),
-                            },
-                            compactPartyFontSize = {
-                                type = "range", order = 3, width = 0.7,
-                                name = L["Size"], min = 8, max = 36, step = 1,
-                                get = ProfileTableGet("compactPartyAuraText", "fontSize", 12),
-                                set = ProfileTableRangeSet("compactPartyAuraText", "fontSize"),
-                            },
-                            compactPartyFontStyle = {
-                                type = "select", order = 4, width = 0.8,
-                                name = L["Outline"], values = OUTLINE_OPTIONS,
-                                get = ProfileTableGet("compactPartyAuraText", "fontStyle"),
-                                set = ProfileTableSet("compactPartyAuraText", "fontStyle"),
-                            },
-                            compactPartyTextColor = {
-                                type = "color", order = 5, width = "half",
-                                name = L["Color"], hasAlpha = true,
-                                get = ProfileTableColorGet("compactPartyAuraText", "textColor"),
-                                set = ProfileTableColorSet("compactPartyAuraText", "textColor"),
-                            },
-                            compactPartyPosSpacing = SectionSpacer(5.9),
-                            compactPartyPosHeader = { type = "header", name = L["Positioning"], order = 6 },
-                            compactPartyPosSpacingAfter = SectionSpacer(6.05),
-                            compactPartyTextAnchor = {
-                                type = "select", order = 7,
-                                name = L["Anchor Point"], values = ANCHOR_OPTIONS,
-                                get = ProfileTableGet("compactPartyAuraText", "textAnchor", "CENTER"),
-                                set = ProfileTableSet("compactPartyAuraText", "textAnchor"),
-                            },
-                            compactPartyTextOffsetX = {
-                                type = "range", order = 8, width = "half",
-                                name = L["Offset X"], min = -30, max = 30, step = 1,
-                                get = ProfileTableGet("compactPartyAuraText", "textOffsetX", 0),
-                                set = ProfileTableRangeSet("compactPartyAuraText", "textOffsetX"),
-                            },
-                            compactPartyTextOffsetY = {
-                                type = "range", order = 9, width = "half",
-                                name = L["Offset Y"], min = -30, max = 30, step = 1,
-                                get = ProfileTableGet("compactPartyAuraText", "textOffsetY", 0),
-                                set = ProfileTableRangeSet("compactPartyAuraText", "textOffsetY"),
                             },
                         },
                     },
@@ -1119,17 +1253,19 @@ function MCE:GetOptions()
             },
 
             -- ── Category tabs (with per-category descriptions) ────────
-            actionbar = CreateCategoryOptions(2, L["Action Bars"],          "actionbar",
+            [C.Categories.Actionbar] = CreateCategoryOptions(2, L["Action Bars"], C.Categories.Actionbar,
                 L["ACTIONBAR_DESC"]),
-            nameplate = CreateCategoryOptions(3, L["Nameplates"],           "nameplate",
+            [C.Categories.Nameplate] = CreateCategoryOptions(3, L["Nameplates"], C.Categories.Nameplate,
                 L["NAMEPLATE_DESC"]),
-            unitframe = CreateCategoryOptions(4, L["Unit Frames"],          "unitframe",
+            [C.Categories.Unitframe] = CreateCategoryOptions(4, L["Unit Frames"], C.Categories.Unitframe,
                 L["UNITFRAME_DESC"]),
-            cooldownmanager = CreateCategoryOptions(5, L["CooldownManager"], "cooldownmanager",
+            [C.Categories.CompactPartyAura] = CreateCompactPartyAuraOptions(5, L["Party / Raid Frames"],
+                L["COMPACT_PARTY_AURA_TEXT_DESC"]),
+            [C.Categories.CooldownManager] = CreateCategoryOptions(6, L["CooldownManager"], C.Categories.CooldownManager,
                 L["COOLDOWNMANAGER_DESC"]),
-            minicc          = CreateCategoryOptions(6, L["MiniCC"],          "minicc",
+            [C.Categories.MiniCC] = CreateCategoryOptions(7, L["MiniCC"], C.Categories.MiniCC,
                 L["MINICC_DESC"]),
-            global          = CreateCategoryOptions(7, L["Others"],          "global",
+            [C.Categories.Global] = CreateCategoryOptions(8, L["Others"], C.Categories.Global,
                 L["OTHERS_DESC"]),
 
             help = {
@@ -1137,7 +1273,7 @@ function MCE:GetOptions()
                 args = {
                     aboutHeader = {
                         type = "description", order = 0.1, fontSize = "large",
-                        name = "|cff00ccffMiniCE|r  |cff888888v" .. addonVersion .. "|r\n",
+                        name = C.Chat.Prefix .. "  |cff888888v" .. addonVersion .. "|r\n",
                     },
                     aboutDesc = {
                         type = "description", order = 0.2, fontSize = "medium",
@@ -1162,14 +1298,14 @@ function MCE:GetOptions()
                                 type = "input", order = 1, width = "full",
                                 name = "",
                                 desc = L["Copy this link to open the CurseForge project page in your browser."],
-                                get = function() return CURSEFORGE_URL end,
+                                get = function() return C.Urls.CurseForge end,
                                 set = function() end,
                             },
                             developerUrl = {
                                 type = "input", order = 2, width = "full",
                                 name = "",
                                 desc = L["Copy this link to view other projects from Anahkas on CurseForge."],
-                                get = function() return DEVELOPER_URL end,
+                                get = function() return C.Urls.Developer end,
                                 set = function() end,
                             },
                         },
@@ -1190,7 +1326,7 @@ function MCE:GetOptions()
                                 type = "input", order = 2, width = "full",
                                 name = "",
                                 desc = L["Copy this link to open the MiniCC CurseForge page in your browser."],
-                                get = function() return MINICC_URL end,
+                                get = function() return C.Urls.MiniCC end,
                                 set = function() end,
                             },
                             miniCCSpacer = SectionSpacer(2.1),
@@ -1202,7 +1338,7 @@ function MCE:GetOptions()
                                 type = "input", order = 4, width = "full",
                                 name = "",
                                 desc = L["Copy this link to open Smart PvP Tab Targeting on CurseForge."],
-                                get = function() return SMART_PVP_TAB_TARGETING_URL end,
+                                get = function() return C.Urls.SmartPvPTabTargeting end,
                                 set = function() end,
                             },
                         },

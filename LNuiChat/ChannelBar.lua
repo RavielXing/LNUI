@@ -48,7 +48,7 @@ local COLORFUL_COLORS = {
 -- 默认金色
 local DEFAULT_COLOR = {1, 0.82, 0}
 
--- 大脚世界频道简化规则
+-- 频道简化规则
 local REPLACE_PATTERNS = {
     {pattern = '|h%[(%d+)%. 新手聊天%]|h', replace = '|h%[新手]|h'},
     {pattern = '|h%[(%d+)%. 大脚世界频道%]|h', replace = '|h%[世界]|h'},
@@ -60,6 +60,20 @@ local REPLACE_PATTERNS = {
     {pattern = '|h%[(%d+)%. 公会招募%]|h', replace = '|h%[招募]|h'},
 }
 
+-- 标志变量：是否已完成聊天消息优化
+local chatMessagesOptimized = false
+
+-- 辅助函数：通过关键词查找频道ID（支持模糊匹配，解决频道号错乱问题）
+local function FindChannelByKeyword(keyword)
+    for i = 1, 20 do
+        local id, name = GetChannelName(i)
+        if id and id > 0 and name and name:find(keyword) then
+            return id, name
+        end
+    end
+    return nil, nil
+end
+
 -- 所有按钮配置
 local ALL_BUTTONS = {
     {key="newbie", text="新", isNewbie=true, tooltip="左键：新手频道发言\n右键：加入/离开新手频道"},
@@ -69,7 +83,7 @@ local ALL_BUTTONS = {
     {key="raid", text="团", cmd="/ra "},
     {key="instance", text="副", cmd="/i "},
     {key="guild", text="会", cmd="/g "},
-    {key="general", text="综", cmd="/1 "},
+    {key="general", text="综", isGeneral=true, tooltip="左键：综合频道发言"},
     {key="lfg", text="寻", isLFG=true, tooltip="左键：寻求组队发言\n右键：加入/离开频道"},
     {key="trade", text="交", isTrade=true, tooltip="左键：交易频道发言\n右键：加入/离开频道"},
     {key="world", text="世", isWorld=true, tooltip="左键：世界频道\n右键：加入/离开大脚世界频道"},
@@ -125,16 +139,8 @@ local ALL_BUTTONS = {
     end, tooltip="左键：5秒倒计时\n右键：10秒倒计时"},
     {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
     {key="copy", text="复", func=function() 
-        if UnitAffectingCombat("player") then
-            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 战斗中无法使用！")
-            return
-        end
-        if IsInInstance() then
-            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法使用复制功能！")
-            return
-        end
         if ChatCopy then ChatCopy:CopyFromFrame() end 
-    end, tooltip="复制聊天内容（副本/战斗中不可用）"},
+    end, tooltip="历史聊天（副本中不记录）"},
     {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, tooltip="表情面板"},
     {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
         if not IsInInstance() then 
@@ -452,10 +458,10 @@ local function CreateButton(cfg, prevBtn)
             end
             
         elseif cfg.isNewbie then
-            -- 新手频道
-            local id, name = GetChannelName("新手聊天")
+            -- 新手频道（使用模糊匹配，避免频道号错乱）
+            local id, name = FindChannelByKeyword("新手聊天")
             if button == "RightButton" then
-                if not name then 
+                if not id then 
                     if JoinPermanentChannel then
                         JoinPermanentChannel("新手聊天", nil, 1, 1)
                     end
@@ -467,7 +473,7 @@ local function CreateButton(cfg, prevBtn)
                     end)
                     Print("已加入新手聊天频道！")
                 else 
-                    LeaveChannelByName("新手聊天") 
+                    LeaveChannelByName(name) 
                     Print("已离开新手聊天频道！")
                 end
             else
@@ -478,22 +484,41 @@ local function CreateButton(cfg, prevBtn)
                 end
             end
             
-        elseif cfg.isTrade then
-            local id, name = GetChannelName("交易")
+        elseif cfg.isGeneral then
+            -- 综合频道（动态查找，解决新手聊天占用频道1的问题）
+            local id, name = FindChannelByKeyword("综合")
             if button == "RightButton" then
-                if not name then 
+                -- 综合频道是本地防务频道，通常自动管理，不需要手动加入/离开
+                Print("综合频道由系统自动管理")
+            else
+                if id and id > 0 then 
+                    ChatFrame_OpenChat("/"..id.." ") 
+                else 
+                    Print("未找到综合频道！请确保已加入该频道。") 
+                end
+            end
+            
+        elseif cfg.isTrade then
+            -- 交易频道（动态查找，避免频道号错乱）
+            local id, name = FindChannelByKeyword("交易")
+            if button == "RightButton" then
+                if not id then 
+                    -- 尝试加入
                     if JoinPermanentChannel then
                         JoinPermanentChannel("交易", nil, 1, 1)
                     end
-                    C_Timer.After(0.1, function()
-                        local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
-                        if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
-                            C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, "交易")
+                    C_Timer.After(0.5, function()
+                        local newId, newName = FindChannelByKeyword("交易")
+                        if newId then
+                            local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+                            if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
+                                C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, newName)
+                            end
+                            Print("已加入交易频道！")
                         end
                     end)
-                    Print("已加入交易频道！")
                 else 
-                    LeaveChannelByName("交易") 
+                    LeaveChannelByName(name) 
                     Print("已离开交易频道！")
                 end
             else
@@ -505,21 +530,26 @@ local function CreateButton(cfg, prevBtn)
             end
             
         elseif cfg.isLFG then
-            local id, name = GetChannelName("寻求组队")
+            -- 寻求组队频道（动态查找，避免频道号错乱）
+            local id, name = FindChannelByKeyword("寻求组队")
             if button == "RightButton" then
-                if not name then 
+                if not id then 
+                    -- 尝试加入
                     if JoinPermanentChannel then
                         JoinPermanentChannel("寻求组队", nil, 1, 1)
                     end
-                    C_Timer.After(0.1, function()
-                        local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
-                        if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
-                            C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, "寻求组队")
+                    C_Timer.After(0.5, function()
+                        local newId, newName = FindChannelByKeyword("寻求组队")
+                        if newId then
+                            local chatFrame = SELECTED_DOCK_FRAME or DEFAULT_CHAT_FRAME
+                            if C_ChatInfo and C_ChatInfo.AddChannelToChatWindow then
+                                C_ChatInfo.AddChannelToChatWindow(chatFrame:GetID() or 1, newName)
+                            end
+                            Print("已加入寻求组队频道！")
                         end
                     end)
-                    Print("已加入寻求组队频道！")
                 else 
-                    LeaveChannelByName("寻求组队") 
+                    LeaveChannelByName(name) 
                     Print("已离开寻求组队频道！")
                 end
             else
@@ -636,11 +666,14 @@ function ChannelBar:Rebuild()
     end
 end
 
--- 大脚世界频道简化功能
+-- 频道简化功能
 local function OptimizeChatMessages()
-    -- 副本中不处理，避免违规
+    -- 如果已经优化过，直接返回成功
+    if chatMessagesOptimized then return true end
+    
+    -- 副本中暂时不设置 hook，但会通过 PLAYER_ENTERING_WORLD 事件重试
     if IsRestrictedEnvironment() then
-        return
+        return false  -- 返回 false 表示需要在离开副本后重试
     end
     
     for i = 1, 10 do
@@ -649,20 +682,27 @@ local function OptimizeChatMessages()
             local orig = chatFrame.AddMessage
             chatFrame.AddMessage_Original = orig
             
+            -- 12.0安全修复：使用闭包保护原始函数，避免taint传播
             chatFrame.AddMessage = function(frame, text, ...)
-                -- 安全检查
-                local ok, isTaint = pcall(function()
-                    local test = text .. ""
-                    return test == ""
-                end)
-                if not ok or isTaint then
+                -- 12.0关键修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
+                local isSafe, safeText = pcall(tostring, text)
+                if not isSafe then
+                    -- 字符串受保护（secret string），直接放行，不做任何处理
                     return orig(frame, text, ...)
                 end
                 
-                -- 处理文本
-                local result = text
+                -- 使用安全的文本副本进行后续处理
+                local processedText = safeText or text
+                
+                -- hook 内部保留环境检查：副本中直接放行，不做处理
+                if IsRestrictedEnvironment() then
+                    return orig(frame, text, ...)
+                end
+                
+                -- 处理文本替换（仅对安全文本进行操作）
+                local result = processedText
                 local success, processed = pcall(function()
-                    local temp = text
+                    local temp = processedText
                     for _, p in ipairs(REPLACE_PATTERNS) do
                         temp = str_gsub(temp, p.pattern, p.replace)
                     end
@@ -671,16 +711,24 @@ local function OptimizeChatMessages()
                 
                 if success then
                     result = processed
+                else
+                    -- 如果处理失败，使用原始文本
+                    result = text
                 end
                 
                 return orig(frame, result, ...)
             end
         end
     end
+    
+    chatMessagesOptimized = true
+    return true
 end
 
 -- 初始化
 ChannelBar:RegisterEvent("ADDON_LOADED")
+ChannelBar:RegisterEvent("PLAYER_ENTERING_WORLD")
+
 ChannelBar:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" and name == addonName then
         self:UnregisterEvent("ADDON_LOADED")
@@ -703,10 +751,21 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         -- 创建按钮
         self:Rebuild()
         
-        -- 延迟优化聊天消息
+        -- 尝试优化聊天消息
         C_Timer.After(3, function()
-            OptimizeChatMessages()
+            local success = OptimizeChatMessages()
+            if not success then
+            end
         end)
+        
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        -- 如果之前因为副本限制没有设置 hook，现在补设
+        if not chatMessagesOptimized then
+            C_Timer.After(2, function()
+                if OptimizeChatMessages() then
+                end
+            end)
+        end
     end
 end)
 

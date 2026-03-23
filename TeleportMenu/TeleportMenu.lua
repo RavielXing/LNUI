@@ -57,7 +57,7 @@ local shortNames = {
 	[159897] = L["Auchindoun"],
 	[159898] = L["Skyreach"],
 	[159902] = L["Upper Blackrock Spire"],
-	[1254557] = L["Skyreach"], -- Midnight S1	
+	[1254557] = L["Skyreach"], -- Midnight S1
 	-- Legion
 	[393764] = L["Halls of Valor"],
 	[410078] = L["Neltharion's Lair"],
@@ -118,12 +118,12 @@ local shortNames = {
 	-- TWW R
 	[1226482] = L["Liberation of Undermine"],
 	[1239155] = L["Manaforge Omega"],
-	-- Midnight	
+	-- Midnight
 	[1254400] = L["Windrunner Spire"], -- Midnight S1
 	[1254559] = L["Maisara Caverns"], -- Midnight S1
 	[1254563] = L["Nexus-Point Xenas"], -- Midnight S1
 	[1254572] = L["Magisters' Terrace"], -- Midnight S1
-	-- Midnight R	
+	-- Midnight R
 	-- Mage teleports
 	[3561] = L["Stormwind"],
 	[3562] = L["Ironforge"],
@@ -179,7 +179,7 @@ local shortNames = {
 	[344597] = L["Oribos"],
 	[395289] = L["Valdrakken"],
 	[446534] = L["Dornogal"],
-	[1259194] = L["Silvermoon City"], -- Midnight	
+	[1259194] = L["Silvermoon City"], -- Midnight
 }
 
 local tpTable = {
@@ -206,6 +206,7 @@ local tpTable = {
 	{ id = 312370, type = "spell" }, -- Make Camp (Vulpera)
 	{ id = 312372, type = "spell" }, -- Return to Camp (Vulpera)
 	{ id = 265225, type = "spell" }, -- Mole Machine (Dark Iron Dwarf)
+	{ id = 1238686, type = "spell" }, -- Rootwalking (Haranir)
 
 	-- Dungeon/Raid Teleports
 	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" }, -- Hero's Path: Cataclysm
@@ -258,7 +259,7 @@ local function setToolTip(self, tpType, id, hs)
 		local bindLocation = GetBindLocation()
 		GameTooltip:SetText(L["Random Hearthstone"], 1, 1, 1)
 		GameTooltip:AddLine(L["Random Hearthstone Tooltip"], 1, 1, 1)
-		GameTooltip:AddLine(L["Random Hearthstone Location"]:format(bindLocation), 1, 1, 1, true)
+		GameTooltip:AddLine(L["Random Hearthstone Location"]:format(bindLocation), 1, 1, 1, true) -- `false` is supposed to disable text wrapping, but somehow `true` works that way in action
 	elseif tpType == "item" then
 		GameTooltip:SetItemByID(id)
 	elseif tpType == "item_teleports" then
@@ -342,8 +343,8 @@ local function createFlyOutButton(flyOutFrame, flyoutData, tooltipData, side) --
 	if next(flyOutButtonsPool) then
 		flyOutButton = table.remove(flyOutButtonsPool)
 	else
-		-- 始终使用右侧框架作为父框架
-		flyOutButton = CreateFrame("Button", nil, TeleportMeButtonsFrameRight, "SecureActionButtonTemplate")
+		flyOutButton = CreateFrame("Button", nil, side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight, "SecureActionButtonTemplate")
+
 
 		function flyOutButton:SetFlyOutFrame(frame)
 			self.flyoutFrame = frame
@@ -447,7 +448,7 @@ local function createFlyOutFrame(side)
 		flyOutFrame:SetPropagateMouseMotion(true)
 		flyOutFrame:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
-			if not InCombatLockdown() then
+			if not InCombatLockdown() then -- XXX Needed?
 				self:Hide()
 			end
 		end)
@@ -455,8 +456,7 @@ local function createFlyOutFrame(side)
 		table.insert(flyOutFrames, flyOutFrame)
 	end
 
-	-- 父框架统一设为右侧框架
-	flyOutFrame:SetParent(TeleportMeButtonsFrameRight)
+	flyOutFrame:SetParent(side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight)
 	flyOutFrame:Hide()
 
 	return flyOutFrame
@@ -546,7 +546,7 @@ local function CreateSecureButton(frame, buttonType, text, id, hearthstone)
 
 		button:SetScript("PostClick", function(self)
 			if self.buttonType == "item" and C_Item.IsEquippableItem(id) then
-				C_Timer.After(0.25, function()
+				C_Timer.After(0.25, function() -- Slight delay due to equipping the item not being instant.
 					if IsItemEquipped(id) then
 						ClearAllInvalidHighlights()
 						self:Highlight()
@@ -614,7 +614,7 @@ local function CreateSecureButton(frame, buttonType, text, id, hearthstone)
 	button:SetParent(frame)
 	button:SetSize(globalWidth, globalHeight)
 	button:SetFrameStrata("HIGH")
-	button:SetFrameLevel(102)
+	button:SetFrameLevel(102) -- This needs to be lower than the flyout frame
 
 	if MasqueGroup then
 		MasqueGroup:AddButton(button, { Icon = button.icon })
@@ -705,8 +705,7 @@ function tpm:checkQuestCompletion(quest)
 end
 
 function tpm:CreateFlyout(flyoutData, side)
-	-- 忽略传入的 side，始终使用右侧框架
-	local ButtonFrame = TeleportMeButtonsFrameRight
+	local ButtonFrame = side == "LEFT" and TeleportMeButtonsFrameLeft or TeleportMeButtonsFrameRight
 	if db["Teleports:Seasonal:Only"] and (flyoutData.subtype == "path" and not flyoutData.currentExpansion) then
 		return
 	end
@@ -716,11 +715,11 @@ function tpm:CreateFlyout(flyoutData, side)
 	end
 
 	local yOffset = -globalHeight * ButtonFrame:GetButtonAmount()
-	local flyOutFrame = createFlyOutFrame("RIGHT")  -- 创建右侧框架的 flyout
-	flyOutFrame:SetPoint("LEFT", ButtonFrame, "TOPRIGHT", 0, yOffset)  -- flyout 在按钮右侧
+	local flyOutFrame = createFlyOutFrame(side)
+	flyOutFrame:SetPoint(side == "LEFT" and "RIGHT" or "LEFT", ButtonFrame, side == "LEFT" and "TOPLEFT" or "TOPRIGHT", side == "LEFT" and globalWidth or 0, yOffset)
 
 	-- Flyout Main Button
-	local button = createFlyOutButton(flyOutFrame, flyoutData, nil, "RIGHT")
+	local button = createFlyOutButton(flyOutFrame, flyoutData, nil, side)
 	button:SetPoint("LEFT", ButtonFrame, "TOPRIGHT", 0, yOffset)
 
 	local childButtons = {}
@@ -728,7 +727,7 @@ function tpm:CreateFlyout(flyoutData, side)
 	local rowNr = 1
 	local inverse = db["Teleports:Mage:Reverse"] and flyoutData.subtype == "mage"
 	local start, endLoop, step = 1, spells, 1
-	if inverse then
+	if inverse then -- Inverse loop params
 		start, endLoop, step = spells, 1, -1
 	end
 	for i = start, endLoop, step do
@@ -742,7 +741,10 @@ function tpm:CreateFlyout(flyoutData, side)
 			local flyOutButton = CreateSecureButton(flyOutFrame, "spell", shortNames[spellId], spellId)
 			local offsetY = (rowNr - 1) * - globalHeight
 			local offsetX = globalWidth * flyoutsCreated
-			flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", offsetX, offsetY)
+			if side == "LEFT" then
+				offsetX = -globalWidth * flyoutsCreated
+			end
+			flyOutButton:SetPoint(side == "LEFT" and "TOPRIGHT" or "TOPLEFT", flyOutFrame, side == "LEFT" and "TOPRIGHT" or "TOPLEFT", offsetX, offsetY)
 			table.insert(childButtons, flyOutButton)
 		end
 	end
@@ -762,7 +764,7 @@ function tpm:CreateSeasonalTeleportFlyout()
 	local seasonalFlyOutData = { id = -1, name = L["Season " .. tpm.settings.current_season], iconId = 5927657 }
 	local yOffset = -globalHeight * TeleportMeButtonsFrameRight:GetButtonAmount()
 
-	local flyOutFrame = createFlyOutFrame("RIGHT")
+	local flyOutFrame = createFlyOutFrame()
 	flyOutFrame:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
 
 	local button = createFlyOutButton(flyOutFrame, seasonalFlyOutData, tooltipData, "RIGHT")
@@ -794,14 +796,13 @@ function tpm:CreateWormholeFlyout(flyoutData)
 		return
 	end
 
-	local yOffset = -globalHeight * TeleportMeButtonsFrameRight:GetButtonAmount()
+	local yOffset = -globalHeight * TeleportMeButtonsFrameLeft:GetButtonAmount()
 
-	local flyOutFrame = createFlyOutFrame("RIGHT")
-	-- 修改为向右展开：flyoutFrame左侧对齐按钮右侧
-	flyOutFrame:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
+	local flyOutFrame = createFlyOutFrame("LEFT")
+	flyOutFrame:SetPoint("RIGHT", TeleportMeButtonsFrameLeft, "TOPLEFT", globalWidth, yOffset)
 
-	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "profession", id = 202 }, "RIGHT")
-	button:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
+	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "profession", id = 202 }, "LEFT")
+	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
 	local flyoutsCreated = 0
 	local rowNr = 1
@@ -812,8 +813,7 @@ function tpm:CreateWormholeFlyout(flyoutData)
 		end
 		flyoutsCreated = flyoutsCreated + 1
 		local flyOutButton = CreateSecureButton(flyOutFrame, "toy", nil, wormholeId)
-		-- 从左上角向右排列
-		flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+		flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
 	end
 	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
 	flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
@@ -826,14 +826,13 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 		return
 	end
 
-	local yOffset = -globalHeight * TeleportMeButtonsFrameRight:GetButtonAmount()
+	local yOffset = -globalHeight * TeleportMeButtonsFrameLeft:GetButtonAmount()
 
-	local flyOutFrame = createFlyOutFrame("RIGHT")
-	-- 修改为向右展开：flyoutFrame左侧对齐按钮右侧
-	flyOutFrame:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
+	local flyOutFrame = createFlyOutFrame("LEFT")
+	flyOutFrame:SetPoint("RIGHT", TeleportMeButtonsFrameLeft, "TOPLEFT", globalWidth, yOffset)
 
-	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "item_teleports" }, "RIGHT")
-	button:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
+	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "item_teleports" }, "LEFT")
+	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
 	local flyoutsCreated = 0
 	local rowNr = 1
@@ -845,8 +844,7 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 		flyoutsCreated = flyoutsCreated + 1
 		local isToy = tpm:IsToyTeleport(itemTeleportId)
 		local flyOutButton = CreateSecureButton(flyOutFrame, isToy and "toy" or "item", nil, itemTeleportId)
-		-- 从左上角向右排列
-		flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+		flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
 	end
 
 	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
@@ -856,7 +854,7 @@ function tpm:CreateItemTeleportsFlyout(flyoutData)
 end
 
 function tpm:updateHearthstone()
-	local hearthstoneButton = TeleportMeButtonsFrameRight.hearthstoneButton
+	local hearthstoneButton = TeleportMeButtonsFrameLeft.hearthstoneButton
 	if MasqueGroup then
 		MasqueGroup:RemoveButton(hearthstoneButton)
 	end
@@ -905,8 +903,7 @@ function tpm:updateHearthstone()
 end
 
 local function anchorInit(side)
-	-- 只创建右侧框架
-	local frameName = "TeleportMeButtonsFrameRight"
+	local frameName = side == "LEFT" and "TeleportMeButtonsFrameLeft" or "TeleportMeButtonsFrameRight"
 	local buttonsFrame = CreateFrame("Frame", frameName, GameMenuFrame)
 	buttonsFrame.reload = nil
 	buttonsFrame:SetSize(1, 1)
@@ -924,19 +921,15 @@ local function anchorInit(side)
 end
 
 local function createAnchors()
-	-- 如果右侧框架已存在且无需重载，则直接更新
 	if TeleportMeButtonsFrameRight and not TeleportMeButtonsFrameRight.reload then
 		if not db["Enabled"] then
 			TeleportMeButtonsFrameRight:Hide()
-			-- 隐藏可能遗留的左侧框架
-			if TeleportMeButtonsFrameLeft then
-				TeleportMeButtonsFrameLeft:Hide()
-			end
+			TeleportMeButtonsFrameLeft:Hide()
 			return
 		end
-		if TeleportMeButtonsFrameRight.hearthstoneButton and TeleportMeButtonsFrameRight.hearthstoneButton:IsVisible() and db["Teleports:Hearthstone"] == "rng" then
+		if TeleportMeButtonsFrameLeft:IsVisible() and db["Teleports:Hearthstone"] and db["Teleports:Hearthstone"] == "rng" then
 			local rng = tpm:GetRandomHearthstone()
-			TeleportMeButtonsFrameRight.hearthstoneButton:SetAttribute("toy", rng)
+			TeleportMeButtonsFrameLeft.hearthstoneButton:SetAttribute("toy", rng)
 		end
 		ClearAllInvalidHighlights()
 		return
@@ -945,27 +938,26 @@ local function createAnchors()
 		return
 	end
 
-	-- 创建右侧框架，并隐藏可能存在的左侧框架
 	local buttonsFrameRight = TeleportMeButtonsFrameRight or anchorInit("RIGHT")
-	if TeleportMeButtonsFrameLeft then
-		TeleportMeButtonsFrameLeft:Hide()
-	end
-
+	local buttonsFrameLeft = TeleportMeButtonsFrameLeft or anchorInit("LEFT")
 	buttonsFrameRight.buttonAmount = 0
+	buttonsFrameLeft.buttonAmount = 0
 	local buttonFrameYOffset = globalHeight / 2
-	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", 0, -buttonFrameYOffset - 35)
+	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight + 1, -buttonFrameYOffset - 35)--lnui
+	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", 0, -buttonFrameYOffset - 35)--lnui
 
 	for _, teleport in ipairs(tpTable) do
 		local showHearthstone = db["Teleports:Hearthstone"] ~= "disabled"
 		local texture
 		local known
 
-		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then
+		-- Checks and overwrites
+		if showHearthstone and teleport.hearthstone and db["Teleports:Hearthstone"] ~= "none" then -- Overwrite main HS with user set HS
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
 			known = true
 			if db["Teleports:Hearthstone"] == "rng" then
-				texture = 1669494
+				texture = 1669494 -- misc_rune_pvp_random
 				teleport.id = tpm:GetRandomHearthstone()
 			else
 				teleport.id = db["Teleports:Hearthstone"]
@@ -987,39 +979,44 @@ local function createAnchors()
 			known = true
 		end
 
+		if showHearthstone and not known and teleport.hearthstone then -- Player has no HS in bags and not set a custom TP.
+			print(APPEND .. L["No Hearthtone In Bags"])
+		end
+
+		-- Create Stuff
 		if known and (teleport.type == "toy" or teleport.type == "item" or teleport.type == "spell" or (showHearthstone and teleport.hearthstone)) then
 			tpm:DebugPrint(teleport.hearthstone)
-			local button = CreateSecureButton(buttonsFrameRight, teleport.type, nil, teleport.id --[[@as integer]], teleport.hearthstone)
-			local yOffset = -globalHeight * buttonsFrameRight:GetButtonAmount()
-			button:SetPoint("LEFT", buttonsFrameRight, "TOPRIGHT", 0, yOffset)
-			if teleport.hearthstone then
-				buttonsFrameRight.hearthstoneButton = button
+			local button = CreateSecureButton(buttonsFrameLeft, teleport.type, nil, teleport.id --[[@as integer]], teleport.hearthstone)
+			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
+			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
+			if teleport.hearthstone then -- store to replace item later
+				buttonsFrameLeft.hearthstoneButton = button
 			end
-			buttonsFrameRight:IncrementButtons()
+			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
 			local playerFaction = UnitFactionGroup("player")
-			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then
+			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then -- only 1 house for now, fix more
 				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
-				button:SetParent(buttonsFrameRight)
-				local yOffset = -globalHeight * buttonsFrameRight:GetButtonAmount()
-				button:SetPoint("LEFT", buttonsFrameRight, "TOPRIGHT", 0, yOffset)
-				buttonsFrameRight:IncrementButtons()
+				button:SetParent(buttonsFrameLeft)
+				local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
+				button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
+				buttonsFrameLeft:IncrementButtons()
 			end
 		elseif teleport.type == "wormholes" then
 			local created = tpm:CreateWormholeFlyout(teleport)
 			if created then
-				buttonsFrameRight:IncrementButtons()
+				buttonsFrameLeft:IncrementButtons()
 			end
 		elseif teleport.type == "item_teleports" then
 			local created = tpm:CreateItemTeleportsFlyout(teleport)
 			if created then
-				buttonsFrameRight:IncrementButtons()
+				buttonsFrameLeft:IncrementButtons()
 			end
 		elseif teleport.type == "flyout" then
-			-- 所有 flyout 统一使用右侧框架，不传入 side 参数
-			local created = tpm:CreateFlyout(teleport)
+			local created = tpm:CreateFlyout(teleport, teleport.subtype == "mage" and "LEFT")
 			if created then
-				buttonsFrameRight:IncrementButtons()
+				local frameAdded = teleport.subtype == "mage" and buttonsFrameLeft or buttonsFrameRight
+				frameAdded:IncrementButtons()
 			end
 		end
 	end
@@ -1032,7 +1029,7 @@ local function createAnchors()
 	end
 
 	CreateCurrentSeasonTeleports()
-	tpm:updateHearthstone()
+	tpm:updateHearthstone() -- XXX Temp as this fixes the rng icon if it's selected
 end
 
 function tpm:ReloadFrames()
@@ -1064,6 +1061,10 @@ function tpm:ReloadFrames()
 		TeleportMeButtonsFrameRight.reload = true
 	end
 
+	-- Why can't we clear these? causes bugs when re-sizing.
+	-- secureButtons = {}
+	-- housingButtons = {}
+
 	createAnchors()
 end
 
@@ -1078,9 +1079,19 @@ end
 SLASH_TPMENU1 = "/tpm"
 SLASH_TPMENU2 = "/tpmenu"
 SlashCmdList["TPMENU"] = function(msg)
-	Settings.OpenToCategory(tpm:GetOptionsCategory())
-end
+	local args = { (" "):split(msg:lower()) }
+	msg = args[1]
 
+	if msg == "" then
+		Settings.OpenToCategory(tpm:GetOptionsCategory())
+	elseif msg == "filters" then
+		Settings.OpenToCategory(tpm:GetOptionsCategory(msg))
+	elseif msg == "housing" then
+		tpm.Housing:DumpHouseData()
+	else
+		print(APPEND .. " unknown command: " .. msg)
+	end
+end
 --------------------------------------
 -- Loading
 --------------------------------------
@@ -1171,15 +1182,20 @@ function events:PLAYER_LOGIN()
 end
 
 function events:BAG_UPDATE_DELAYED()
+	--- @type Item[]
 	local items_in_possession = CopyTable(tpm.player.items_in_possession)
+
+	--- @type Item[]
 	local items_to_be_obtained = CopyTable(tpm.player.items_to_be_obtained)
 
+	-- Scan bags for items supposedly in possession
 	for _, item in pairs(items_in_possession) do
 		if GetItemCount(item.id) == 0 then
 			tpm:RemoveItemFromPossession(item.id)
 		end
 	end
 
+	-- Scan bags for items supposedly NOT in possession
 	for _, item in pairs(items_to_be_obtained) do
 		if GetItemCount(item.id) > 0 then
 			tpm:AddItemToPossession(item.id)
@@ -1187,6 +1203,7 @@ function events:BAG_UPDATE_DELAYED()
 	end
 end
 
+-- Debug Functions
 function tpm:DebugPrint(...)
 	if not db.debug then
 		return

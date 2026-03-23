@@ -96,10 +96,15 @@ local DB = {
             -- 基础功能
             { type = "SectionHeader", label = "基础功能" },
             { type = "Slider", var = "mapScale", label = "世界地图缩放", default = 1.0, tooltip = "调整世界地图框架大小", min = 0.5, max = 2, step = 0.1 },
-            { type = "CheckBoxSlider", CheckBoxvar = "isShowCoords", Slidervar = "coordsAccuracy", CheckBoxLabel = "启用地图ID和坐标", SliderLabel = "坐标精度", CheckBoxDefault = false, SliderDefault = 1, CheckBoxTooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标", SliderTooltip = "坐标显示的小数位数\n0=整数, 1=1位小数, 2=2位小数", min = 0, max = 2, step = 1 },
-            { type = "ColorSwatch", var = "coordsTextColor", label = "文本颜色", default = "FFFFFFFF" },
-            { type = "Slider", var = "coordsFontSize", label = "文本大小", default = 14, min = 10, max = 20, step = 1 },
-            { type = "Slider", var = "coordsVerticalOffset", label = "文本位移丨垂直", default = -220, min = -1000, max = 1000, step = 1 },
+            { type = "CheckBox", var = "isShowCoords", label = "启用地图ID和坐标", default = false, tooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标", --lnui
+                isMasterConfig = true,
+                items = {
+                    { type = "Slider", var = "coordsAccuracy", label = "坐标精度", default = 1, tooltip = "坐标显示的小数位数\n0=整数, 1=1位小数, 2=2位小数", min = 0, max = 2, step = 1 },
+                    { type = "ColorSwatch", var = "coordsTextColor", label = "文本颜色", default = "FFFFFFFF" },
+                    { type = "Slider", var = "coordsFontSize", label = "文本大小", default = 14, min = 10, max = 20, step = 1 },
+                    { type = "Slider", var = "coordsVerticalOffset", label = "文本位移丨垂直", default = -220, min = -1000, max = 1000, step = 1 },
+                }
+            },
             -- 全地图NPC标记
             { type = "SectionHeader", label = "全地图NPC标记" },
             { type = "CheckBox", var = "enableMapMarkers", label = "启用全地图NPC标记", default = true, 
@@ -172,6 +177,7 @@ local DB = {
                     { CheckBoxvar = "showUndermine", Slidervar = "scaleUndermine", CheckBoxLabel = "安德麦" },
                     { CheckBoxvar = "showTazavesh", Slidervar = "scaleTazavesh", CheckBoxLabel = "塔扎维什" },
                     { CheckBoxvar = "showSilvermoonCityMidnight", Slidervar = "scaleSilvermoonCityMidnight", CheckBoxLabel = "银月城（至暗之夜）" },
+                    { CheckBoxvar = "showTheTimeways", Slidervar = "scaleTheTimeways", CheckBoxLabel = "千禧阈限（S1赛季）" },
                     -- 区域
                     { type = "SectionHeader", label = "区域" },
                     { CheckBoxvar = "showDarkmoonfaire", Slidervar = "scaleDarkmoonfaire", CheckBoxLabel = "暗月马戏团" },
@@ -290,6 +296,8 @@ local callbackMap = {
     ["scaleTazavesh"] = function() ns:ToggleMapMarkers() end,
     ["showSilvermoonCityMidnight"] = function() ns:ToggleMapMarkers() end,
     ["scaleSilvermoonCityMidnight"] = function() ns:ToggleMapMarkers() end,
+    ["showTheTimeways"] = function() ns:ToggleMapMarkers() end,
+    ["scaleTheTimeways"] = function() ns:ToggleMapMarkers() end,
     -- 地图区域
     ["showDarkmoonfaire"] = function() ns:ToggleMapMarkers() end,
     ["scaleDarkmoonfaire"] = function() ns:ToggleMapMarkers() end,
@@ -491,6 +499,12 @@ local function initializeSettings()
     changelog:SetJustifyH("LEFT")
     changelog:SetSpacing(10)
     changelog:SetText([[
+【2026.3.20】v1.4
+标记
+・添加时间流、千禧阈限、宿敌地下堡、剥皮稀有标记
+代码
+・调整地图ID和坐标功能的配置结构为父子配置
+
 【2026.3.16】v1.3
 标记
 ・修复启用专业过滤后，部分专业不显示的问题

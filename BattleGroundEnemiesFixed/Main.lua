@@ -103,6 +103,8 @@ LSM:Register("statusbar", "UI-StatusBar", "Interface\\TargetingFrame\\UI-StatusB
 ---@class BattleGroundEnemies: frame
 BattleGroundEnemies = CreateFrame("Frame", "BattleGroundEnemies", UIParent)
 BattleGroundEnemies.Counter = {}
+BattleGroundEnemies.PlayerGUIDs = {}
+BattleGroundEnemies.DuplicateLog = {}
 
 --move unitID update for allies
 
@@ -141,9 +143,7 @@ local bgMaxPlayerCorrections = {
   [2118] = 40, -- Battle for Wintergrasp
   [2197] = 40, -- Korrak's Revenge (Brawl)
   [1280] = 40, -- Tarren Mill vs Southshore (Brawl)
-
-  -- Ashran (35v35 - special case!)
-  [1191] = 35, -- Ashran
+  [1191] = 40, -- Ashran
 
   -- 15v15 Battlegrounds
   [566] = 15, -- Eye of the Storm
@@ -769,16 +769,29 @@ end
 
 function BattleGroundEnemies:GetDebugFrame()
   if not self.DebugFrame then
-    local f = FCF_OpenTemporaryWindow("FILTERED")
+    local f = CreateFrame("ScrollingMessageFrame", "BGE_DebugFrame", UIParent, "BackdropTemplate")
+    f:SetSize(600, 300)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     f:SetMaxLines(2500)
-    FCF_UnDockFrame(f)
-    f:ClearAllPoints()
-    f:SetPoint("CENTER", "UIParent", "CENTER", 0, 0)
-    FCF_SetTabPosition(f, 0)
+    f:SetFontObject(ChatFontNormal)
+    f:SetJustifyH("LEFT")
+    f:SetFading(false)
+    f:EnableMouseWheel(true)
+    f:SetScript("OnMouseWheel", function(self, delta)
+      if delta > 0 then
+        self:ScrollUp()
+      else
+        self:ScrollDown()
+      end
+    end)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background" })
+    f:SetBackdropColor(0, 0, 0, 0.8)
     f:Show()
-    f.Tab = _G[f:GetName() .. "Tab"]
-    f.Tab.conversationIcon:Hide()
-    FCF_SetWindowName(f, "BGE_DebugFrame")
     self.DebugFrame = f
   end
   return self.DebugFrame
@@ -1446,7 +1459,7 @@ end
 -- PID Matching System (hoisted to module scope to avoid per-call allocations)
 do
   -- Class token to numeric ID (matches UnitClass 3rd return)
-  local PID_ClassTokenToID = {
+  local ClassTokenToID = {
     WARRIOR = 1,
     PALADIN = 2,
     HUNTER = 3,
@@ -1462,31 +1475,25 @@ do
     EVOKER = 13,
   }
 
-  -- Race token to numeric ID (built once from C_CreatureInfo)
-  local PID_RaceTokenToID = {}
-  local PID_RaceMapBuilt = false
-
-  local function EnsureRaceMap()
-    if PID_RaceMapBuilt then
-      return
-    end
-    PID_RaceMapBuilt = true
+  -- Race token to numeric ID (built once from C_CreatureInfo at load time)
+  local RaceTokenToID = {}
+  do
     local playableRaces =
       { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 52, 84, 85, 86 }
     for i = 1, #playableRaces do
       local raceInfo = C_CreatureInfo.GetRaceInfo(playableRaces[i])
       if raceInfo and raceInfo.clientFileString then
-        PID_RaceTokenToID[raceInfo.clientFileString] = raceInfo.raceID
+        RaceTokenToID[raceInfo.clientFileString] = raceInfo.raceID
       end
     end
     -- LibRaces:GetRaceToken returns names that may differ from C_CreatureInfo clientFileString.
-    -- Add aliases so PID lookup works with either format.
-    PID_RaceTokenToID["Undead"] = PID_RaceTokenToID["Scourge"] or 5 -- LibRaces says "Undead", client says "Scourge"
-    PID_RaceTokenToID["Earthen"] = PID_RaceTokenToID["EarthenDwarf"] or 85 -- LibRaces says "Earthen", client may say "EarthenDwarf"
+    -- Add aliases so lookup works with either format.
+    RaceTokenToID["Undead"] = RaceTokenToID["Scourge"] or 5 -- LibRaces says "Undead", client says "Scourge"
+    RaceTokenToID["Earthen"] = RaceTokenToID["EarthenDwarf"] or 85 -- LibRaces says "Earthen", client may say "EarthenDwarf"
   end
 
   -- Collapse faction-variant race IDs to a single canonical ID
-  local PID_CollapseMap = {
+  local RaceCollapseMap = {
     [24] = 25, -- Pandaren (Neutral)
     [26] = 25, -- Pandaren (Horde)
     [70] = 52, -- Dracthyr (Horde)
@@ -1533,7 +1540,7 @@ do
       -- Race unavailable (combat secret) -- classGenderPID and classPID are usable
       return 0, 0, 0, classGenderPID, classPID
     end
-    local collapsedRaceID = PID_CollapseMap[raceID] or raceID
+    local collapsedRaceID = RaceCollapseMap[raceID] or raceID
     if not collapsedRaceID then
       return 0, 0, 0, classGenderPID, classPID
     end
@@ -1567,8 +1574,8 @@ do
   local function EN_ScoreboardPID(p)
     -- Race: use PlayerRace from scoreboard (LibRaces token, always available)
     -- This matches C_CreatureInfo.GetRaceInfo().clientFileString format (e.g. "BloodElf")
-    local raceID = PID_RaceTokenToID[p.PlayerRace or ""] or 0
-    local classID = PID_ClassTokenToID[p.PlayerClass or ""] or 0
+    local raceID = RaceTokenToID[p.PlayerRace or ""] or 0
+    local classID = ClassTokenToID[p.PlayerClass or ""] or 0
     if raceID == 0 and p.PlayerRace and p.PlayerRace ~= "Unknown" then
       -- Only warn once per race token to avoid spam
       local warnKey = "race_" .. p.PlayerRace
@@ -1628,11 +1635,10 @@ do
     if playerType == "Enemies" and IsConfirmedFriendlyUnit(unitID) then
       return nil
     end
+
     if playerType == "Allies" and IsEnemyFactionUnit(unitID) then
       return nil
     end
-
-    EnsureRaceMap()
 
     -- Check per-cycle cache (same unitID already resolved this scan tick)
     -- Skip cache when ignoreExistingArena is set (need fresh lookup for orb detection)
@@ -1665,39 +1671,34 @@ do
     -- - arena{N}target
     -- - arenapet{N}target
     -- - {N}target
+
     local okGUID, unitGUID = pcall(UnitGUID, unitID)
     if okGUID and unitGUID then
-      local ok, directButton = pcall(function()
-        return self:GetPlayerbuttonByGUID(unitGUID)
+      local okLookup, _guidData = pcall(function()
+        return self.PlayerGUIDs[unitGUID]
       end)
-      -- Verify the button matches the requested player type
-      if ok and directButton and directButton.PlayerType == playerType then
-        if not ignoreExistingArena then
-          scanCycleCache[unitID] = directButton
+      if okLookup and _guidData then
+        local _name = _guidData.name
+        local guidButton = self[playerType].Players[_name]
+        if guidButton and guidButton.PlayerType == playerType then
+          if not ignoreExistingArena then
+            scanCycleCache[unitID] = guidButton
+          end
+          return guidButton
         end
-        return directButton
       end
     end
 
-    -- Try name-based lookup (fast, reliable, bypasses PID ambiguity).
-    -- UnitName works for most tokens (nameplates, target, focus, arena, party, raid)
-    -- even when UnitGUID fails or the GUID isn't in our cache yet.
-    local playersTable = playerType == "Allies" and self.Allies and self.Allies.Players
-      or playerType == "Enemies" and self.Enemies and self.Enemies.Players
-    if playersTable then
-      local okName, unitName = pcall(GetUnitName, unitID, true)
-      if okName and unitName then
-        -- unitName may be a secret string (type()=="string" but crashes as table key).
-        -- pcall the table lookup itself to handle this safely.
-        local okLookup, nameButton = pcall(function()
-          return playersTable[unitName]
-        end)
-        if okLookup and nameButton then
-          if not ignoreExistingArena then
-            scanCycleCache[unitID] = nameButton
-          end
-          return nameButton
+    local okName, unitName = pcall(GetUnitName, unitID, true)
+    if okName and unitName then
+      local okLookup, nameButton = pcall(function()
+        return self[playerType].Players[unitName]
+      end)
+      if okLookup and nameButton then
+        if not ignoreExistingArena then
+          scanCycleCache[unitID] = nameButton
         end
+        return nameButton
       end
     end
 
@@ -1707,7 +1708,11 @@ do
     local sticky = stickyPIDCache[unitID]
     if sticky then
       local stickyValid = false
-      if sticky.button and playersTable and playersTable[sticky.button.PlayerName] == sticky.button then
+      if
+        sticky.button
+        and self[playerType].Players
+        and self[playerType].Players[sticky.button.PlayerName] == sticky.button
+      then
         -- Button still in roster — verify class still matches the unit
         local okClass, _, classToken = pcall(UnitClass, unitID)
         if okClass and classToken and sticky.classToken == classToken then
@@ -1729,195 +1734,217 @@ do
       end
     end
 
-    -- Calculate Target PID (includes race, class, gender, honor level)
-    -- 5 tiers: fullPID (gender+race+class+honor), basePID (gender+race+class), corePID (race+class), classGenderPID (gender+class), classPID (class only)
-    local targetPID, targetBasePID, targetCorePID, targetClassGenderPID, targetClassPID = EN_UnitPID(unitID)
+    -- Unique-class match: if only one button on this side has the unit's class, it's unambiguous.
+    -- If multiple share the class, narrow by race (class+race unique match).
+    local hasMultipleCandidates = false
+    local okClass, _, unitClassToken = pcall(UnitClass, unitID)
+    if okClass and unitClassToken and self[playerType].Players then
+      local match = nil
+      local count = 0
+      for _, button in pairs(self[playerType].Players) do
+        if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+          -- Already identified via arena token, skip
+        elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+          count = count + 1
+          match = button
+        end
+      end
+      if count == 1 and match then
+        scanCycleCache[unitID] = match
+        stickyPIDCache[unitID] = {
+          button = match,
+          classToken = unitClassToken,
+        }
+        return match
+      end
+      hasMultipleCandidates = count > 1
+    end
 
-    local candidates = {}
-    local baseCandidates = {} -- fallback tier 1: honor mismatch
-    local coreCandidates = {} -- fallback tier 2: gender unknown (GetPlayerInfoByGUID failed)
-    local classGenderCandidates = {} -- fallback tier 3: race nil/mismatched but gender+class match
-    local classCandidates = {} -- fallback tier 4: class only (broadest)
+    -- Class+race unique match: disambiguate same-class candidates by race.
+    local unitRaceID = 0
+    if hasMultipleCandidates then
+      local okRace, _, unitRaceToken = pcall(UnitRace, unitID)
+      if okRace and unitRaceToken then
+        unitRaceID = RaceTokenToID[unitRaceToken] or 0
+        unitRaceID = RaceCollapseMap[unitRaceID] or unitRaceID
+        if unitRaceID > 0 then
+          local match = nil
+          local count = 0
+          for _, button in pairs(self[playerType].Players) do
+            if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+              -- Already identified via arena token, skip
+            elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
+              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
+              if btnRaceID == unitRaceID then
+                count = count + 1
+                match = button
+              end
+            end
+          end
+          if count == 1 and match then
+            scanCycleCache[unitID] = match
+            stickyPIDCache[unitID] = {
+              button = match,
+              classToken = unitClassToken,
+            }
+            return match
+          end
+        end
+      end
+    end
 
-    -- playersTable already resolved above (name-based lookup section)
-
-    if targetClassPID > 0 then
-      if playersTable then
-        for name, button in pairs(playersTable) do
-          -- Skip buttons that already have an Arena token - they have reliable identification
-          -- and shouldn't be considered for PID matching (avoids false positives from PID collisions)
-          -- Unless ignoreExistingArena is set (for Kotmogu orb detection)
+    -- Gender disambiguation: class+race+gender if race available, class+gender otherwise.
+    if hasMultipleCandidates then
+      local okGender, unitGender = pcall(UnitSex, unitID)
+      if okGender and unitGender and unitGender > 0 then
+        local match = nil
+        local count = 0
+        for _, button in pairs(self[playerType].Players) do
           if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-            -- Already identified via arena token, skip PID matching for this button
-          else
-            local p = button.PlayerDetails
-            local candidatePID, candidateBasePID, candidateCorePID, candidateClassGenderPID, candidateClassPID =
-              EN_ScoreboardPID(p)
-
-            if candidatePID > 0 and candidatePID == targetPID then
-              table_insert(candidates, button)
-            elseif candidateBasePID > 0 and candidateBasePID == targetBasePID and targetBasePID > 0 then
-              table_insert(baseCandidates, button)
-            elseif candidateCorePID > 0 and candidateCorePID == targetCorePID and targetCorePID > 0 then
-              table_insert(coreCandidates, button)
-            elseif
-              candidateClassGenderPID > 0
-              and candidateClassGenderPID == targetClassGenderPID
-              and targetClassGenderPID > 0
-            then
-              table_insert(classGenderCandidates, button)
-            elseif candidateClassPID > 0 and candidateClassPID == targetClassPID then
-              table_insert(classCandidates, button)
+            -- Already identified via arena token, skip
+          elseif
+            button.PlayerDetails
+            and button.PlayerDetails.PlayerClass == unitClassToken
+            and button.PlayerDetails.gender == unitGender
+          then
+            local dominated = true
+            if unitRaceID > 0 then
+              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
+              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
+              dominated = (btnRaceID == unitRaceID)
             end
-          end -- close else block for arena token check
-        end
-      end
-    end
-
-    -- Fallback tier 1: honor level mismatch
-    if #candidates == 0 and #baseCandidates > 0 then
-      -- print(
-      --   string.format(
-      --     "[BGE PID] Honor mismatch for %s - falling back to base PID (%d candidates)",
-      --     unitID,
-      --     #baseCandidates
-      --   )
-      -- )
-      candidates = baseCandidates
-    end
-
-    -- Fallback tier 2: gender unknown (GetPlayerInfoByGUID returned nil for this enemy)
-    if #candidates == 0 and #coreCandidates > 0 then
-      -- print(
-      --   string.format(
-      --     "[BGE PID] Gender unknown for %s - falling back to core PID (%d candidates)",
-      --     unitID,
-      --     #coreCandidates
-      --   )
-      -- )
-      candidates = coreCandidates
-    end
-
-    -- Fallback tier 3: race nil/mismatched but gender+class match
-    if #candidates == 0 and #classGenderCandidates > 0 then
-      -- print(
-      --   string.format(
-      --     "[BGE PID] Race unavailable for %s - falling back to class+gender PID (%d candidates)",
-      --     unitID,
-      --     #classGenderCandidates
-      --   )
-      -- )
-      candidates = classGenderCandidates
-    end
-
-    -- Fallback tier 4: class only (broadest match)
-    if #candidates == 0 and #classCandidates > 0 then
-      -- print(
-      --   string.format(
-      --     "[BGE PID] Race+gender unavailable for %s - falling back to class-only PID (%d candidates)",
-      --     unitID,
-      --     #classCandidates
-      --   )
-      -- )
-      candidates = classCandidates
-    end
-
-    local result = nil
-
-    if #candidates == 1 then
-      result = candidates[1]
-    elseif #candidates > 1 then
-      -- Ambiguous: multiple candidates share the same PID.
-      -- Disambiguation priority: realm > guild > role > honor > fallback
-
-      -- Priority 1: Realm Name Match
-      -- UnitName returns a secret server name on enemy units in combat (12.0),
-      -- so guard with issecretvalue before comparing.
-      local okName, targetServer = pcall(function()
-        local _, s = UnitName(unitID)
-        return s
-      end)
-      if okName and targetServer and not (issecretvalue and issecretvalue(targetServer)) and targetServer ~= "" then
-        for i, btn in ipairs(candidates) do
-          local p = btn.PlayerDetails
-          local pRealm = p.realmName or p.GuildRealm
-          if pRealm and pRealm ~= "" and pRealm == targetServer then
-            result = btn
-            break
-          end
-        end
-      end
-
-      -- Priority 2: Guild Matching
-      if not result then
-        local gName = GetGuildInfo(unitID)
-        if gName then
-          for i, btn in ipairs(candidates) do
-            local p = btn.PlayerDetails
-            if p and p.GuildName == gName then
-              result = btn
-              break
+            if dominated then
+              count = count + 1
+              match = button
+              if count > 1 then
+                break
+              end
             end
           end
         end
-      end
-
-      -- Priority 3: Role Matching
-      if not result then
-        local unitRole = UnitGroupRolesAssigned(unitID)
-        if unitRole and unitRole ~= "NONE" then
-          local roleMatches = {}
-          for i, btn in ipairs(candidates) do
-            local p = btn.PlayerDetails
-            if p.PlayerRole and p.PlayerRole == unitRole then
-              table_insert(roleMatches, btn)
-            end
-          end
-          if #roleMatches == 1 then
-            result = roleMatches[1]
-          end
+        if count == 1 and match then
+          scanCycleCache[unitID] = match
+          stickyPIDCache[unitID] = {
+            button = match,
+            classToken = unitClassToken,
+          }
+          return match
         end
-      end
-
-      -- Priority 4: Honor Level Match
-      if not result then
-        local unitHonor = UnitHonorLevel(unitID)
-        if unitHonor and unitHonor > 0 then
-          for i, btn in ipairs(candidates) do
-            local p = btn.PlayerDetails
-            if p.honorLevel and p.honorLevel == unitHonor then
-              result = btn
-              break
-            end
-          end
-        end
-      end
-
-      -- Fallback to first candidate
-      if not result then
-        self.DuplicateLog = self.DuplicateLog or {}
-        if not self.DuplicateLog[unitID] then
-          self.DuplicateLog[unitID] = true
-          -- print(string.format("[BGE PID] Ambiguous: %d candidates for %s, using first", #candidates, unitID))
-        end
-        result = candidates[1]
       end
     end
 
-    scanCycleCache[unitID] = result or false -- cache nil as false
-
-    -- Store in sticky cache for cross-tick stability (prevents PID oscillation).
-    -- We record the class token so we can detect when the unitID starts pointing
-    -- at a genuinely different player (e.g. raid3 retargets to a different class).
-    if result then
-      local okClass, _, classToken = pcall(UnitClass, unitID)
-      stickyPIDCache[unitID] = {
-        button = result,
-        classToken = (okClass and classToken) or (result.PlayerDetails and result.PlayerDetails.PlayerClass),
-      }
+    -- Honor level disambiguation: class + race/gender/honor when available.
+    if hasMultipleCandidates then
+      local okHonor, unitHonor = pcall(UnitHonorLevel, unitID)
+      if okHonor and unitHonor then
+        local okGender, unitGender = pcall(UnitSex, unitID)
+        local firstMatch = nil
+        local count = 0
+        for _, button in pairs(self[playerType].Players) do
+          if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+            -- Already identified via arena token, skip
+          elseif
+            button.PlayerDetails
+            and button.PlayerDetails.PlayerClass == unitClassToken
+            and button.PlayerDetails.honorLevel == unitHonor
+          then
+            local dominated = true
+            if dominated and unitRaceID > 0 then
+              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
+              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
+              dominated = (btnRaceID == unitRaceID)
+            end
+            if dominated and okGender and unitGender and unitGender > 0 then
+              dominated = (button.PlayerDetails.gender == unitGender)
+            end
+            if dominated then
+              count = count + 1
+              if not firstMatch then
+                firstMatch = button
+              end
+              if count > 1 then
+                break
+              end
+            end
+          end
+        end
+        if count == 1 and firstMatch then
+          scanCycleCache[unitID] = firstMatch
+          stickyPIDCache[unitID] = {
+            button = firstMatch,
+            classToken = unitClassToken,
+          }
+          return firstMatch
+        end
+      end
     end
 
-    return result
+    -- Guild disambiguation: class + race/gender/honor/guild when available.
+    if hasMultipleCandidates then
+      local okGuild, unitGuild = pcall(GetGuildInfo, unitID)
+      if okGuild and unitGuild then
+        local okGender, unitGender = pcall(UnitSex, unitID)
+        local okHonor, unitHonor = pcall(UnitHonorLevel, unitID)
+        local match = nil
+        local count = 0
+        for _, button in pairs(self[playerType].Players) do
+          if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+            -- Already identified via arena token, skip
+          elseif
+            button.PlayerDetails
+            and button.PlayerDetails.PlayerClass == unitClassToken
+            and button.PlayerDetails.GuildName == unitGuild
+          then
+            local dominated = true
+            if dominated and unitRaceID > 0 then
+              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
+              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
+              dominated = (btnRaceID == unitRaceID)
+            end
+            if dominated and okGender and unitGender and unitGender > 0 then
+              dominated = (button.PlayerDetails.gender == unitGender)
+            end
+            if dominated and okHonor and unitHonor then
+              dominated = (button.PlayerDetails.honorLevel == unitHonor)
+            end
+            if dominated then
+              count = count + 1
+              match = button
+              if count > 1 then
+                break
+              end
+            end
+          end
+        end
+        if count == 1 and match then
+          scanCycleCache[unitID] = match
+          stickyPIDCache[unitID] = {
+            button = match,
+            classToken = unitClassToken,
+          }
+          return match
+        end
+      end
+    end
+
+    -- Fallback: all disambiguation tiers exhausted, return first class match.
+    if hasMultipleCandidates then
+      for _, button in pairs(self[playerType].Players) do
+        if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+          -- Already identified via arena token, skip
+        elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+          scanCycleCache[unitID] = button
+          stickyPIDCache[unitID] = {
+            button = button,
+            classToken = unitClassToken,
+          }
+          return button
+        end
+      end
+    end
+
+    return nil
   end
 end
 
@@ -1943,7 +1970,7 @@ for i = 1, 40 do
 end
 
 local partyTargetUnits = {}
-for i = 1, 4 do
+for i = 1, 5 do
   partyTargetUnits[i] = "party" .. i .. "target"
 end
 
@@ -1958,7 +1985,7 @@ for i = 1, 40 do
 end
 
 local partyPetTargetUnits = {}
-for i = 1, 4 do
+for i = 1, 5 do
   partyPetTargetUnits[i] = "partypet" .. i .. "target"
 end
 
@@ -2576,9 +2603,9 @@ function BattleGroundEnemies:HandleTargetChanged(newTarget)
     newTarget.MyTarget:Show()
     BattleGroundEnemies.currentTarget = newTarget
 
-    -- if BattleGroundEnemies.states.real.isRatedBG and self.db.profile.RBG.TargetCalling_SetMark and IamTargetcaller() then -- i am the target caller
-    -- 	SetRaidTarget("target", 8)
-    -- end
+  -- if BattleGroundEnemies.states.real.isRatedBG and self.db.profile.RBG.TargetCalling_SetMark and IamTargetcaller() then -- i am the target caller
+  -- 	SetRaidTarget("target", 8)
+  -- end
   else
     BattleGroundEnemies.currentTarget = false
   end
@@ -2797,6 +2824,7 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
   local isObjectiveMap = states and IsObjectiveBG(states.currentMapId)
 
   if unitID then
+    -- Specific unit fired — this unit likely used their trinket
     local playerButton = nil
     local isArenaUnit = unitID and unitID:match("^arena%d")
 
@@ -2815,19 +2843,26 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
     end
 
     if playerButton then
-      playerButton:UpdateCrowdControlCooldown(unitID)
+      local gotRealData = playerButton:UpdateCrowdControlCooldown(unitID)
+      if not gotRealData then
+        -- API returned nothing (taint-restricted, not in arena, etc.)
+        -- Use a fake cooldown since we know THIS specific unit triggered the event.
+        -- StartFakeCooldown() guards against re-triggers internally.
+        playerButton:ApplyFakeTrinketCooldown()
+      end
     end
   else
+    -- No unitID: general refresh. Only apply real API data, never fake.
     for i = 1, 4 do
-      unitID = "arena" .. i
+      local arenaUnit = "arena" .. i
       -- Use ArenaIDToPlayerButton directly for arena units
-      local playerButton = self.ArenaIDToPlayerButton[unitID]
+      local playerButton = self.ArenaIDToPlayerButton[arenaUnit]
       -- Skip PID fallback in objective BGs (no objective = no trinket updates)
-      if not (unitID and isObjectiveMap) then
-        playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
+      if not playerButton and not isObjectiveMap then
+        playerButton = self:GetPlayerbuttonByUnitID(arenaUnit, "Enemies")
       end
       if playerButton then
-        playerButton:UpdateCrowdControlCooldown(unitID)
+        playerButton:UpdateCrowdControlCooldown(arenaUnit)
       end
     end
   end
@@ -3552,6 +3587,7 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   self.scoreboardFrozen = false
 
   self:ClearPIDCaches()
+  wipe(self.ArenaIDToPlayerButton)
   self.Enemies:RemoveAllPlayersFromAllSources()
   self.Allies:RemoveAllPlayersFromSource(self.consts.PlayerSources.Scoreboard)
   local _, zone = IsInInstance()

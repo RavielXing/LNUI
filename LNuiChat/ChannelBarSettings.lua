@@ -64,33 +64,53 @@ function _G.LNuiChatSettings_Update()
     if panel.layoutVertical then
         panel.layoutVertical:SetChecked(layout == "vertical")
     end
+    
+    -- 同步输入框位置设置
+    if panel.inputAttachChatFrame and panel.inputAttachChannelBar then
+        local attachTo = db.inputAttachTo or "chatframe"
+        panel.inputAttachChatFrame:SetChecked(attachTo == "chatframe")
+        panel.inputAttachChannelBar:SetChecked(attachTo == "channelbar")
+    end
 end
 
 local function CreatePanel()
-    -- 创建普通面板框架
+    -- 创建主面板框架（带滚动条）
     local f = CreateFrame("Frame")
     f.name = addonName
     _G.LNuiChatSettingsPanel = f
+    
+    -- 设置可视区域大小
+    f:SetSize(600, 480)
+    
+    -- 创建滚动框架
+    local scrollFrame = CreateFrame("ScrollFrame", "LNuiChatSettingsScrollFrame", f, "UIPanelScrollFrameTemplate")
+    scrollFrame:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -5)
+    scrollFrame:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -25, 5)
+    
+    -- 创建内容容器（实际放置控件的地方）
+    local content = CreateFrame("Frame")
+    content:SetSize(570, 750)  -- 内容高度足够容纳所有选项
+    content:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
+    scrollFrame:SetScrollChild(content)
+    f.content = content
     f.boxes = {}
     
-    -- 设置面板大小
-    f:SetSize(600, 460)
-    
-    local t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    -- 标题
+    local t = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     t:SetPoint("TOPLEFT", 16, -16)
     t:SetText("|cff19CCF9[老农聊天条]:|r 设置")
     
-    local st = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local st = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     st:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
     st:SetText("勾选要显示的按钮（Ctrl+拖动移动聊天条）")
     
     -- 全选/全不选按钮
-    local all = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local all = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     all:SetSize(80, 22)
     all:SetPoint("TOPRIGHT", -20, -20)
     all:SetText("全选")
     
-    local none = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local none = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     none:SetSize(80, 22)
     none:SetPoint("RIGHT", all, "LEFT", -5, 0)
     none:SetText("全不选")
@@ -143,11 +163,11 @@ local function CreatePanel()
         for _, cfg in ipairs(configs) do
             local x = 20 + col * colWidth
             
-            local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, f, "InterfaceOptionsCheckButtonTemplate")
+            local box = CreateFrame("CheckButton", "LNSet_"..cfg.key, content, "InterfaceOptionsCheckButtonTemplate")
             box:SetPoint("TOPLEFT", x, y)
             box:SetSize(22, 22)
             
-            local lbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            local lbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
             lbl:SetPoint("LEFT", box, "RIGHT", 3, 0)
             lbl:SetText((NAMES[cfg.key] or cfg.text) .. " (" .. cfg.key .. ")")
             lbl:SetFontObject("GameFontHighlightSmall")  -- 使用小字体
@@ -165,7 +185,7 @@ local function CreatePanel()
             f.boxes[cfg.key] = box
             
             col = col + 1
-            if col >= 3 then  -- 3列后换行
+            if col >= 4 then  -- 4列后换行
                 col = 0 
                 y = y - rowHeight 
             end
@@ -180,7 +200,7 @@ local function CreatePanel()
         y = y - 15
         
         -- ==================== 布局方向设置 ====================
-        local layoutTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local layoutTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         layoutTitle:SetPoint("TOPLEFT", 16, y)
         layoutTitle:SetText("|cffffd700排列方向|r")
         y = y - 25
@@ -190,22 +210,22 @@ local function CreatePanel()
         local currentLayout = _G.LNuiChatDB.layout or "horizontal"
         
         -- 横向排列（默认）
-        local horizontalBtn = CreateFrame("CheckButton", "LNLayoutHorizontal", f, "UIRadioButtonTemplate")
+        local horizontalBtn = CreateFrame("CheckButton", "LNLayoutHorizontal", content, "UIRadioButtonTemplate")
         horizontalBtn:SetPoint("TOPLEFT", 20, y)
         horizontalBtn:SetSize(26, 26)
         f.layoutHorizontal = horizontalBtn
         
-        local horizontalLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local horizontalLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         horizontalLbl:SetPoint("LEFT", horizontalBtn, "RIGHT", 5, 0)
         horizontalLbl:SetText("横向排列（默认）")
         
         -- 竖向排列
-        local verticalBtn = CreateFrame("CheckButton", "LNLayoutVertical", f, "UIRadioButtonTemplate")
+        local verticalBtn = CreateFrame("CheckButton", "LNLayoutVertical", content, "UIRadioButtonTemplate")
         verticalBtn:SetPoint("TOPLEFT", 220, y)
         verticalBtn:SetSize(26, 26)
         f.layoutVertical = verticalBtn
         
-        local verticalLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local verticalLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         verticalLbl:SetPoint("LEFT", verticalBtn, "RIGHT", 5, 0)
         verticalLbl:SetText("竖向排列")
         
@@ -247,13 +267,89 @@ local function CreatePanel()
         
         -- 提示文字
         y = y - 25
-        local layoutHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        local layoutHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         layoutHint:SetPoint("TOPLEFT", 20, y)
         layoutHint:SetText("提示：竖向排列时聊天条将垂直显示，适合放在屏幕两侧")
         
+        -- ==================== 输入框位置设置 ====================
+        y = y - 30
+        
+        local inputAttachTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        inputAttachTitle:SetPoint("TOPLEFT", 16, y)
+        inputAttachTitle:SetText("|cffffd700输入框位置|r")
+        y = y - 25
+        
+        -- 获取当前设置
+        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        local currentAttach = _G.LNuiChatDB.inputAttachTo or "chatframe"
+        
+        -- 依附于聊天框（默认）
+        local attachChatFrameBtn = CreateFrame("CheckButton", "LNInputAttachChatFrame", content, "UIRadioButtonTemplate")
+        attachChatFrameBtn:SetPoint("TOPLEFT", 20, y)
+        attachChatFrameBtn:SetSize(26, 26)
+        f.inputAttachChatFrame = attachChatFrameBtn
+        
+        local attachChatFrameLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        attachChatFrameLbl:SetPoint("LEFT", attachChatFrameBtn, "RIGHT", 5, 0)
+        attachChatFrameLbl:SetText("依附于聊天框（默认）")
+        
+        -- 依附于聊天条
+        local attachChannelBarBtn = CreateFrame("CheckButton", "LNInputAttachChannelBar", content, "UIRadioButtonTemplate")
+        attachChannelBarBtn:SetPoint("TOPLEFT", 220, y)
+        attachChannelBarBtn:SetSize(26, 26)
+        f.inputAttachChannelBar = attachChannelBarBtn
+        
+        local attachChannelBarLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        attachChannelBarLbl:SetPoint("LEFT", attachChannelBarBtn, "RIGHT", 5, 0)
+        attachChannelBarLbl:SetText("依附于聊天条")
+        
+        -- 设置初始状态
+        attachChatFrameBtn:SetChecked(currentAttach == "chatframe")
+        attachChannelBarBtn:SetChecked(currentAttach == "channelbar")
+        
+        -- 依附聊天框按钮点击事件
+        attachChatFrameBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                attachChannelBarBtn:SetChecked(false)
+                _G.LNuiChatDB.inputAttachTo = "chatframe"
+                -- 立即更新位置
+                if _G.LNuiChat_UpdateInputPosition then
+                    _G.LNuiChat_UpdateInputPosition()
+                end
+                -- 提示
+                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 输入框已设置为依附于聊天框！")
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 依附聊天条按钮点击事件
+        attachChannelBarBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                attachChatFrameBtn:SetChecked(false)
+                _G.LNuiChatDB.inputAttachTo = "channelbar"
+                -- 立即更新位置
+                if _G.LNuiChat_UpdateInputPosition then
+                    _G.LNuiChat_UpdateInputPosition()
+                end
+                -- 提示
+                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 输入框已设置为依附于聊天条！")
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 提示文字
+        y = y - 25
+        local inputAttachHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        inputAttachHint:SetPoint("TOPLEFT", 20, y)
+        inputAttachHint:SetText("提示：选择\"依附于聊天条\"后，输入框将跟随聊天条移动，宽度也会与聊天条保持一致")
+        
         -- ==================== 配色方案设置 ====================
         y = y - 30
-        local colorTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local colorTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         colorTitle:SetPoint("TOPLEFT", 16, y)
         colorTitle:SetText("|cffffd700配色方案|r")
         y = y - 25
@@ -262,22 +358,22 @@ local function CreatePanel()
         local currentScheme = _G.LNuiChatDB.colorScheme or "DEFAULT"
         
         -- 默认金色方案（默认选中）
-        local defaultBtn = CreateFrame("CheckButton", "LNColorDefault", f, "UIRadioButtonTemplate")
+        local defaultBtn = CreateFrame("CheckButton", "LNColorDefault", content, "UIRadioButtonTemplate")
         defaultBtn:SetPoint("TOPLEFT", 20, y)
         defaultBtn:SetSize(26, 26)
         f.colorDefault = defaultBtn
         
-        local defaultLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local defaultLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         defaultLbl:SetPoint("LEFT", defaultBtn, "RIGHT", 5, 0)
         defaultLbl:SetText("默认金色（推荐）")
         
         -- 彩色方案
-        local colorfulBtn = CreateFrame("CheckButton", "LNColorColorful", f, "UIRadioButtonTemplate")
+        local colorfulBtn = CreateFrame("CheckButton", "LNColorColorful", content, "UIRadioButtonTemplate")
         colorfulBtn:SetPoint("TOPLEFT", 220, y)
         colorfulBtn:SetSize(26, 26)
         f.colorColorful = colorfulBtn
         
-        local colorfulLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local colorfulLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         colorfulLbl:SetPoint("LEFT", colorfulBtn, "RIGHT", 5, 0)
         colorfulLbl:SetText("彩色方案（各频道不同色）")
         
@@ -319,14 +415,14 @@ local function CreatePanel()
         
         -- 提示文字
         y = y - 25
-        local hint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        local hint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         hint:SetPoint("TOPLEFT", 20, y)
         hint:SetText("提示：默认金色方案显示效果最佳，彩色方案各频道按钮显示不同颜色")
         
         -- ==================== 密语设置 ====================
         y = y - 30
         
-        local whisperTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local whisperTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         whisperTitle:SetPoint("TOPLEFT", 16, y)
         whisperTitle:SetText("|cffffd700密语设置|r")
         y = y - 25
@@ -338,12 +434,12 @@ local function CreatePanel()
         local stickyEnabled = _G.LNuiChatDB.whisperStickyEnabled
         
         -- 启用粘性复选框
-        local stickyCheck = CreateFrame("CheckButton", "LNWhisperSticky", f, "InterfaceOptionsCheckButtonTemplate")
+        local stickyCheck = CreateFrame("CheckButton", "LNWhisperSticky", content, "InterfaceOptionsCheckButtonTemplate")
         stickyCheck:SetPoint("TOPLEFT", 20, y)
         stickyCheck:SetSize(24, 24)
         f.whisperStickyCheck = stickyCheck
         
-        local stickyLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local stickyLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         stickyLbl:SetPoint("LEFT", stickyCheck, "RIGHT", 5, 0)
         stickyLbl:SetText("启用密语粘性（保持上次密语目标）")
         
@@ -378,14 +474,14 @@ local function CreatePanel()
         
         -- 提示文字
         y = y - 20
-        local whisperHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        local whisperHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         whisperHint:SetPoint("TOPLEFT", 20, y)
         whisperHint:SetText("提示：取消粘性后，每次发送密语后输入框会自动切换回普通频道")
         
         -- ==================== 图标模式设置 ====================
         y = y - 30
         
-        local iconModeTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local iconModeTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         iconModeTitle:SetPoint("TOPLEFT", 16, y)
         iconModeTitle:SetText("|cffffd700显示模式设置|r")
         y = y - 25
@@ -397,12 +493,12 @@ local function CreatePanel()
         end
         
         -- 图标模式复选框
-        local iconModeCheck = CreateFrame("CheckButton", "LNIconMode", f, "InterfaceOptionsCheckButtonTemplate")
+        local iconModeCheck = CreateFrame("CheckButton", "LNIconMode", content, "InterfaceOptionsCheckButtonTemplate")
         iconModeCheck:SetPoint("TOPLEFT", 20, y)
         iconModeCheck:SetSize(24, 24)
         f.iconModeCheck = iconModeCheck
         
-        local iconModeLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local iconModeLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         iconModeLbl:SetPoint("LEFT", iconModeCheck, "RIGHT", 5, 0)
         iconModeLbl:SetText("使用图标模式（推荐）")
         
@@ -426,13 +522,13 @@ local function CreatePanel()
         
         -- 提示文字
         y = y - 20
-        local iconModeHint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        local iconModeHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         iconModeHint:SetPoint("TOPLEFT", 20, y)
         iconModeHint:SetText("提示：关闭后，聊天条将显示纯文字按钮（骰、世、重等将显示为文字）")
         
         -- 重置位置按钮
         y = y - 25
-        local resetBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        local resetBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
         resetBtn:SetSize(120, 22)
         resetBtn:SetPoint("TOPLEFT", 20, y)
         resetBtn:SetText("重置聊天条位置")
@@ -477,6 +573,11 @@ local function Init()
     -- 布局默认为横向
     if _G.LNuiChatDB.layout == nil then
         _G.LNuiChatDB.layout = "horizontal"
+    end
+    
+    -- 输入框位置设置，默认为"chatframe"（依附于聊天框）
+    if _G.LNuiChatDB.inputAttachTo == nil then
+        _G.LNuiChatDB.inputAttachTo = "chatframe"
     end
     
     -- 创建设置面板

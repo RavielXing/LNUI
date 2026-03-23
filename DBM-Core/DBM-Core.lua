@@ -416,7 +416,7 @@ DBM.DefaultOptions = {
 	DisableSWSound = false,
 	--Private Aura Frame Options
 	--Player
-	PrivateAurasPlayerEnabled = true,
+	PrivateAurasPlayerEnabled = false,--lnui
 	PrivateAurasPlayerHideBorder = false,
 	PrivateAurasPlayerHideTooltip = false,
 	PrivateAurasPlayerUpscaleDuration = true,

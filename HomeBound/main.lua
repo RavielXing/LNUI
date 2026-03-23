@@ -1,23 +1,21 @@
 local _, db = ...
+
+-- 由 电视卫士 于 2026/03/19 为 HomeBound 1.36 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
+-- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
+-- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
+
 local STAR_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star"
 local STAR2_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star2"
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
-local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl" --国服限定
+local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"	--国服限定
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
-
--- 由 电视卫士 于 2026/03/16 为 HomeBound 1.35 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
--- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
--- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
--- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
-
---国服限定
-local TWITCH_DROP_ITEM_ID = 253257
-local TWITCH_DROP_DECOR_ID = 9273
-local TWITCH_DROP_END_TIME = 1773417599
-local TWITCH_DROP_URL = "https://mp.weixin.qq.com/s/IJ9Cr6iEEBqAs37BCvQXjQ"
---国服限定
+local TWITCH_DROP_ITEM_ID = 253257												--国服限定
+local TWITCH_DROP_DECOR_ID = 9273												--国服限定
+local TWITCH_DROP_END_TIME = 1773417599											--国服限定
+local TWITCH_DROP_URL = "https://mp.weixin.qq.com/s/IJ9Cr6iEEBqAs37BCvQXjQ" 	--国服限定
 
 local EXPANSION_NAMES = {
 	[1] = "经典旧世", [2] = "燃烧的远征", [3] = "巫妖王之怒",
@@ -30,6 +28,7 @@ hb_settings = hb_settings or {
 	scale = 1.0,
 	hideCompleted = false,
 	hideNonFavorited = false,
+	groupFavorites = false,
 	useTomTom = true,
 	closeOnEsc = true,
 	toggleKeybind = nil,
@@ -70,6 +69,8 @@ local isRebuilding = false
 local MAX_ITEMS_PER_PAGE = 36
 local currentVendorPage = 1
 local vendorFilteredItems = {}
+local vendorPopup
+local UpdateVendorPopup
 
 local QuestEventListener = CreateFrame("Frame")
 QuestEventListener.callbacks = {}
@@ -114,6 +115,9 @@ local function RequestUpdate()
 		refreshTimer = nil
 		if HB_MainFrame and HB_MainFrame:IsShown() then
 			BuildUI()
+		end
+		if vendorPopup and vendorPopup:IsShown() and vendorPopup.mode == "vendor" and UpdateVendorPopup then
+			UpdateVendorPopup()
 		end
 	end)
 end
@@ -164,6 +168,16 @@ local function VendorMatchesQuery(npcID, query)
 		end
 	end
 
+	return false
+end
+
+local function IsItemSearchMatch(itemID)
+	if not itemID then return false end
+	if not currentSearchQuery or currentSearchQuery == "" then return false end
+	local itemName, isLoading = GetCachedItemName(itemID)
+	if not isLoading and itemName and itemName ~= db.L_LOADING_ITEM then
+		if string.find(string.lower(itemName), currentSearchQuery, 1, true) then return true end
+	end
 	return false
 end
 
@@ -301,6 +315,9 @@ local function ToggleFavorite(reward)
 	if not hb_settings.favorites[currentTab] then hb_settings.favorites[currentTab] = {} end
 	local id = GetRewardID(reward)
 	hb_settings.favorites[currentTab][id] = not hb_settings.favorites[currentTab][id]
+	GameTooltip:Hide()
+	if HB_SmallPreviewFrame then HB_SmallPreviewFrame:Hide() end
+	if HB_RewardFrame then HB_RewardFrame:Hide() end
 	BuildUI()
 end
 
@@ -394,7 +411,7 @@ local function ShowWowheadLinkPopup(id, rewardType)
 	wowheadPopupEditBox:HighlightText()
 end
 
-local vendorPopup = CreateFrame("Frame", "HB_VendorPopup", UIParent, "BackdropTemplate")
+vendorPopup = CreateFrame("Frame", "HB_VendorPopup", UIParent, "BackdropTemplate")
 vendorPopup:SetSize(350, 100)
 vendorPopup:SetPoint("CENTER")
 vendorPopup:SetFrameStrata("DIALOG")
@@ -464,8 +481,6 @@ vendorPageText:SetTextColor(0.9, 0.9, 0.9, 1)
 vendorPageText:SetPoint("CENTER", vendorPopup, "BOTTOM", 0, 24)
 vendorPageText:Hide()
 
-local UpdateVendorPopup
-
 vendorPrevBtn:SetScript("OnClick", function()
 	if currentVendorPage > 1 then
 		currentVendorPage = currentVendorPage - 1
@@ -509,10 +524,7 @@ local function GetPopupIconFrame(index)
 		btn:SetAllPoints(borderFrame)
 		btn:RegisterForClicks("AnyUp")
 		container.btn = btn
-		local glow = btn:CreateTexture(nil, "BACKGROUND")
-		glow:SetPoint("TOPLEFT", -2, 2); glow:SetPoint("BOTTOMRIGHT", 2, -2)
-		glow:SetColorTexture(0, 0, 0, 0.5)
-		container.glow = glow
+		
 		local icon = btn:CreateTexture(nil, "ARTWORK")
 		icon:SetPoint("TOPLEFT", 2, -2); icon:SetPoint("BOTTOMRIGHT", -2, 2)
 		icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -563,19 +575,17 @@ end
 local function PopupButton_OnEnter(self)
 	local container = self:GetParent():GetParent()
 	local borderFrame = container.borderFrame
-	local glow = container.glow
 	if self.isReagent or self.isRecipe then
 		SetCursor("CAST_CURSOR")
 		borderFrame:SetBackdropBorderColor(1, 0.82, 0, 1)
-		glow:SetColorTexture(1, 0.82, 0, 0.2)
 	else
 		SetCursor("INSPECT_CURSOR")
-		if self.isCollected then
+		if self.isSearchMatch then
+			borderFrame:SetBackdropBorderColor(0, 1, 1, 1)
+		elseif self.isCollected then
 			borderFrame:SetBackdropBorderColor(1, 1, 1, 1)
-			glow:SetColorTexture(1, 1, 1, 0.1)
 		else
 			borderFrame:SetBackdropBorderColor(1, 0.82, 0, 1)
-			glow:SetColorTexture(1, 0.82, 0, 0.2)
 		end
 	end
 
@@ -605,7 +615,7 @@ local function PopupButton_OnEnter(self)
 		end
 		
 		if #lines > 0 then
-			costTooltip.text:SetText("|cffffd100".. db.COST .. "|r" .. table.concat(lines, "  "))
+			costTooltip.text:SetText("|cffffd100".. db.L_COST .. "|r" .. table.concat(lines, "  "))
 			local textWidth = costTooltip.text:GetStringWidth()
 			local width = textWidth + 20
 			costTooltip:SetSize(width, 30)
@@ -633,14 +643,14 @@ end
 local function PopupButton_OnLeave(self)
 	local container = self:GetParent():GetParent()
 	local borderFrame = container.borderFrame
-	local glow = container.glow
 	ResetCursor()
-	if self.isReagent or self.isRecipe or not self.isCollected then
-		borderFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+	if self.isSearchMatch then
+		borderFrame:SetBackdropBorderColor(0, 1, 1, 1)
+	elseif self.isReagent or self.isRecipe or not self.isCollected then
+		borderFrame:SetBackdropBorderColor(0.2, 0.2, 0.2, 1)
 	else
-		borderFrame:SetBackdropBorderColor(1, 1, 1, 1)
+		borderFrame:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
 	end
-	glow:SetColorTexture(0, 0, 0, 0.5)
 	GameTooltip:Hide(); costTooltip:Hide()
 end
 
@@ -663,9 +673,16 @@ local function SetupPopupButton(container, data, typeStr)
 	btn.isReagent = (typeStr == "reagent")
 	btn.isRecipe = (typeStr == "recipe")
 	btn.isCollected = false
+	btn.isSearchMatch = (typeStr == "vendor" and IsItemSearchMatch(itemID))
+
 	if typeStr == "vendor" then
 		btn.isCollected = IsItemCollected(itemID)
-		borderFrame:SetBackdropBorderColor(btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, btn.isCollected and 1 or 0.4, 1)
+		
+		if btn.isSearchMatch then
+			borderFrame:SetBackdropBorderColor(0, 1, 1, 1)
+		else
+			borderFrame:SetBackdropBorderColor(btn.isCollected and 0.5 or 0.2, btn.isCollected and 0.5 or 0.2, btn.isCollected and 0.5 or 0.2, 1)
+		end
 		
 		if btn.isCollected and hb_settings.showVendorCheckmarks then 
 			container.checkFrame:Show() 
@@ -676,13 +693,13 @@ local function SetupPopupButton(container, data, typeStr)
 		container:SetSize(50, 50)
 		container.countBar:Hide()
 	elseif typeStr == "reagent" then
-		borderFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+		borderFrame:SetBackdropBorderColor(0.2, 0.2, 0.2, 1)
 		container.checkFrame:Hide()
 		container:SetSize(50, 66)
 		container.countText:SetText(data.amount or 1)
 		container.countBar:Show()
 	else
-		borderFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+		borderFrame:SetBackdropBorderColor(0.2, 0.2, 0.2, 1)
 		container.checkFrame:Hide()
 		container:SetSize(50, 50)
 		container.countBar:Hide()
@@ -759,6 +776,7 @@ end
 local function ShowVendorPopup(npcID, vendorName)
 	if not npcID or not db.vendorItems or not db.vendorItems[npcID] then return end
 	
+	vendorPopup.mode = "vendor"
 	currentPopupNpcID = npcID
 	currentPopupNpcName = vendorName or currentPopupNpcName
 
@@ -802,6 +820,8 @@ end
 local function ShowReagentsPopup(itemData)
 	local reagents = itemData.reagents
 	if not reagents then return end
+	
+	vendorPopup.mode = "reagents"
 	vendorPopupTitle:SetText(db.L_REAGENTS_REQ)
 	
 	vendorCheckmarkToggle:Hide()
@@ -910,11 +930,27 @@ local function CreateSupportEditBox(text, url, yOffset)
 	local box = CreateFrame("EditBox", nil, supportFrame, "InputBoxTemplate")
 	box:SetSize(408, 20); box:SetPoint("TOPLEFT", 22, yOffset - 20); box:SetAutoFocus(false); box:SetText(url)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+	return txt
 end
 
 CreateSupportEditBox(db.L_LINK1, "https://dsc.gg/homebound", -54)
 CreateSupportEditBox(db.L_LINK2, "https://www.curseforge.com/wow/addons/home-bound", -110)
-CreateSupportEditBox(db.L_LINK3, "https://buymeacoffee.com/bettiold", -166)
+local link3Txt = CreateSupportEditBox(db.L_LINK3, "https://buymeacoffee.com/bettiold", -166)
+
+local supportersBtn = CreateFrame("Button", nil, supportFrame)
+supportersBtn:SetSize(22, 22)
+supportersBtn:SetClipsChildren(true)
+supportersBtn:SetPoint("TOPRIGHT", -22, -155 - link3Txt:GetHeight() / 2)
+local supportersIcon = supportersBtn:CreateTexture(nil, "ARTWORK")
+supportersIcon:SetTexture("Interface\\AddOns\\HomeBound\\Assets\\heart")
+supportersIcon:SetAllPoints(supportersBtn)
+supportersBtn:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_TOP", 0, 2)
+	GameTooltip:AddLine(db.L_SUPPORTERS, 1, 0.82, 0)
+	GameTooltip:AddLine("Ztormy\nTina Knott\nXina\nTralee\nCory & Jen\nRelmin\nCaptainJoeyNY\nKitty", 1, 1, 1, true)
+	GameTooltip:Show()
+end)
+supportersBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 frame:SetScript("OnHide", function()
 	if wowheadPopup and wowheadPopup:IsShown() then wowheadPopup:Hide() end
@@ -1076,7 +1112,7 @@ local tabProfessions = CreateBottomTab("Professions", db.L_TAB4_PROFESSIONS, "In
 UpdateTabStyles()
 
 local function RefreshVendorPopup()
-	if vendorPopup:IsShown() and currentPopupNpcID then
+	if vendorPopup:IsShown() and vendorPopup.mode == "vendor" and currentPopupNpcID then
 		ShowVendorPopup(currentPopupNpcID, currentPopupNpcName)
 	end
 end
@@ -1140,6 +1176,9 @@ searchBox:SetScript("OnTextChanged", function(self)
 	searchDebounce = C_Timer.NewTimer(0.25, function()
 		currentSearchQuery = string.lower(self:GetText())
 		BuildUI()
+		if vendorPopup and vendorPopup:IsShown() and vendorPopup.mode == "vendor" and UpdateVendorPopup then
+			UpdateVendorPopup()
+		end
 	end)
 end)
 
@@ -1731,15 +1770,22 @@ function BuildUI()
 	local dataSource = (currentTab == "vendors" and db.vendors) or (currentTab == "drops" and db.drops) or (currentTab == "professions" and db.professions) or db.collections
 	if not dataSource then isRebuilding = false; return end
 	local activeFilters = hb_settings.tabFilters[currentTab] or {}
+
+	local favoritesGroup = {name = db.L_FAVORITES, total = 0, completed = 0, favItems = {}, otherItems = {}}
+	local originalRenderGroups = {}
+
 	for _, group in ipairs(dataSource) do
 		local groupTotal = 0
 		local groupCompleted = 0
-		local visibleRewards = {}
+		local activeFavItems = {}
+		local activeOtherItems = {}
 		local items = (currentTab == "vendors" and group.npcs) or (currentTab == "drops" and group.items) or (currentTab == "professions" and group.items) or group.achievements
+		
 		if items then
 			for _, item in ipairs(items) do
 				groupTotal = groupTotal + 1
-				if IsRewardComplete(item) then groupCompleted = groupCompleted + 1 end
+				local isComplete = IsRewardComplete(item)
+				if isComplete then groupCompleted = groupCompleted + 1 end
 
 				local showStructural = true
 				local rewardFaction = GetRewardFaction(item)
@@ -1845,67 +1891,86 @@ function BuildUI()
 						if not hasAnyPass then showReqs = false end
 					end
 
-					if showSearch and showReqs then table.insert(visibleRewards, item) end
+					if showSearch and showReqs then 
+						local isFav = IsFavorited(item)
+						if isFav then
+							if hb_settings.groupFavorites then
+								table.insert(favoritesGroup.favItems, item)
+								favoritesGroup.total = favoritesGroup.total + 1
+								if isComplete then favoritesGroup.completed = favoritesGroup.completed + 1 end
+							else table.insert(activeFavItems, item) end
+						else table.insert(activeOtherItems, item) end
+					end
 				end
 			end
 		end
-		if #visibleRewards > 0 then
-			local favItems = {}
-			local otherItems = {}
-			for _, reward in ipairs(visibleRewards) do
-				if IsFavorited(reward) then
-					table.insert(favItems, reward)
-				else
-					table.insert(otherItems, reward)
-				end
-			end
-			local isFullyComplete = (groupTotal > 0 and groupTotal == groupCompleted)
-			local hasRenderableContent = false
-			if hb_settings.hideNonFavorited then
-				 if #favItems > 0 then hasRenderableContent = true end
-			else
-				 if (#favItems + #otherItems) > 0 then hasRenderableContent = true end
-			end
-			if hb_settings.hideCompleted and isFullyComplete then hasRenderableContent = false end
-			local function HasVisible(list)
-				 for _, it in ipairs(list) do
-						if not (hb_settings.hideCompleted and IsRewardComplete(it)) then return true end
-				 end
-				 return false
-			end
-			if hasRenderableContent then
-					local showFavs = HasVisible(favItems)
-					local showOthers = (not hb_settings.hideNonFavorited) and HasVisible(otherItems)
-					if showFavs or showOthers then
-						hasContent = true
-						local header, collapsed, newY = CreateHeader(scrollChild, group, groupTotal, groupCompleted, y)
-						y = newY
-						if not collapsed then
-							local original_y = y
-							for _, item in ipairs(favItems) do
-								if not (hb_settings.hideCompleted and IsRewardComplete(item)) then
-									 if currentTab == "vendors" then y = CreateVendorLine(scrollChild, item, y)
-									 elseif currentTab == "drops" then y = CreateDropLine(scrollChild, item, y)
-									 elseif currentTab == "professions" then y = CreateProfessionLine(scrollChild, item, y)
-									 else y = CreateRewardLine(scrollChild, item, y) end
-								end
-							end
-							if not hb_settings.hideNonFavorited then
-								for _, item in ipairs(otherItems) do
-									 if not (hb_settings.hideCompleted and IsRewardComplete(item)) then
-											if currentTab == "vendors" then y = CreateVendorLine(scrollChild, item, y)
-											elseif currentTab == "drops" then y = CreateDropLine(scrollChild, item, y)
-											elseif currentTab == "professions" then y = CreateProfessionLine(scrollChild, item, y)
-											else y = CreateRewardLine(scrollChild, item, y) end
-									 end
-								end
-							end
-							if y < original_y then y = y - 10 end
+		
+		table.insert(originalRenderGroups, {originalGroup = group, total = groupTotal, completed = groupCompleted, favItems = activeFavItems, otherItems = activeOtherItems})
+	end
+
+	local function RenderGroup(renderData, isVirtualFavoritedGroup)
+		local gTotal = renderData.total
+		local gCompleted = renderData.completed
+		local favItems = renderData.favItems
+		local otherItems = renderData.otherItems
+		
+		local isFullyComplete = (gTotal > 0 and gTotal == gCompleted)
+		local hasRenderableContent = false
+		
+		if hb_settings.hideNonFavorited and not isVirtualFavoritedGroup then
+			if #favItems > 0 then hasRenderableContent = true end
+		else
+			if (#favItems + #otherItems) > 0 then hasRenderableContent = true end
+		end
+		
+		if hb_settings.hideCompleted and isFullyComplete then hasRenderableContent = false end
+		
+		local function HasActive(list)
+			 for _, it in ipairs(list) do
+				if not (hb_settings.hideCompleted and IsRewardComplete(it)) then return true end
+			 end
+			 return false
+		end
+		
+		if hasRenderableContent then
+			local showFavs = HasActive(favItems)
+			local showOthers = (not hb_settings.hideNonFavorited or isVirtualFavoritedGroup) and HasActive(otherItems)
+			
+			if showFavs or showOthers then
+				hasContent = true
+				local groupObj = isVirtualFavoritedGroup and {name = renderData.name} or renderData.originalGroup
+				local header, collapsed, newY = CreateHeader(scrollChild, groupObj, gTotal, gCompleted, y)
+				y = newY
+				
+				if not collapsed then
+					local original_y = y
+					for _, item in ipairs(favItems) do
+						if not (hb_settings.hideCompleted and IsRewardComplete(item)) then
+							if currentTab == "vendors" then y = CreateVendorLine(scrollChild, item, y)
+							elseif currentTab == "drops" then y = CreateDropLine(scrollChild, item, y)
+							elseif currentTab == "professions" then y = CreateProfessionLine(scrollChild, item, y)
+							else y = CreateRewardLine(scrollChild, item, y) end
 						end
 					end
+					if not hb_settings.hideNonFavorited or isVirtualFavoritedGroup then
+						for _, item in ipairs(otherItems) do
+							if not (hb_settings.hideCompleted and IsRewardComplete(item)) then
+								if currentTab == "vendors" then y = CreateVendorLine(scrollChild, item, y)
+								elseif currentTab == "drops" then y = CreateDropLine(scrollChild, item, y)
+								elseif currentTab == "professions" then y = CreateProfessionLine(scrollChild, item, y)
+								else y = CreateRewardLine(scrollChild, item, y) end
+							end
+						end
+					end
+					if y < original_y then y = y - 10 end
+				end
 			end
 		end
 	end
+
+	if hb_settings.groupFavorites and #favoritesGroup.favItems > 0 then RenderGroup(favoritesGroup, true) end
+	for _, rGroup in ipairs(originalRenderGroups) do RenderGroup(rGroup, false) end
+
 	if not hasContent then
 		local msg = scrollChild:CreateFontString(nil, "OVERLAY")
 		msg:SetFont(STANDARD_TEXT_FONT, 14); msg:SetPoint("TOP", 0, -50)
@@ -1992,14 +2057,22 @@ local function CreateOptionsPanel()
 
 	local hideCostsCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
 	hideCostsCheck:SetPoint("TOPLEFT", twitchCheck, "BOTTOMLEFT", 0, -10)
-	hideCostsCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); hideCostsCheck.Text:SetTextColor(1, 0.82, 0); hideCostsCheck.Text:SetText(db.HIDE_COSTS)
+	hideCostsCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); hideCostsCheck.Text:SetTextColor(1, 0.82, 0); hideCostsCheck.Text:SetText(db.L_HIDE_COSTS)
 	hideCostsCheck:SetChecked(hb_settings.hideVendorCosts)
 	hideCostsCheck:SetScript("OnClick", function(self)
 		hb_settings.hideVendorCosts = self:GetChecked()
 	end)
+	
+	local groupFavCheck = CreateFrame("CheckButton", nil, configFrame, "UICheckButtonTemplate")
+	groupFavCheck:SetPoint("TOPLEFT", hideCostsCheck, "BOTTOMLEFT", 0, -10)
+	groupFavCheck.Text:SetFont(STANDARD_TEXT_FONT, 14); groupFavCheck.Text:SetTextColor(1, 0.82, 0); groupFavCheck.Text:SetText(db.L_GROUP_FAVORITED)
+	groupFavCheck:SetChecked(hb_settings.groupFavorites)
+	groupFavCheck:SetScript("OnClick", function(self)
+		hb_settings.groupFavorites = self:GetChecked(); BuildUI()
+	end)
 
 	local scaleLabel = configFrame:CreateFontString(nil, "ARTWORK")
-	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", hideCostsCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText(db.L_UI_SCALE)
+	scaleLabel:SetFont(STANDARD_TEXT_FONT, 14); scaleLabel:SetTextColor(1, 0.82, 0); scaleLabel:SetPoint("TOPLEFT", groupFavCheck, "BOTTOMLEFT", 0, -20); scaleLabel:SetText(db.L_UI_SCALE)
 	local scaleSlider = CreateFrame("Slider", nil, configFrame, "MinimalSliderWithSteppersTemplate")
 	scaleSlider:SetWidth(200)
 	scaleSlider:SetHeight(20)
@@ -2131,6 +2204,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if hb_settings.showMerchantCheckmarks == nil then hb_settings.showMerchantCheckmarks = false end
 		if hb_settings.hideTwitchDrop == nil then hb_settings.hideTwitchDrop = false end
 		if hb_settings.hideVendorCosts == nil then hb_settings.hideVendorCosts = false end
+		if hb_settings.groupFavorites == nil then hb_settings.groupFavorites = false end
 		
 		db.decorIdToItemId = {}
 		if db.decorItem then

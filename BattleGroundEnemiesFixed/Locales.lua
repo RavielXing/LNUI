@@ -533,6 +533,7 @@ L["Width"] = "Width"
 L = Data.L
 
 if LOCALE_zhCN then
+  L["DisableRoleCheckWarning"] = "禁用角色检查警告窗口"
   L["AddPoint"] = "新增对齐点"
   L["Allies"] = "友方"
   L["allies"] = "友方"
@@ -1000,6 +1001,7 @@ if LOCALE_zhCN then
   L["VerticalSpacing"] = "垂直间距"
   L["Width"] = "宽度"
 elseif LOCALE_zhTW then
+  L["DisableRoleCheckWarning"] = "禁用角色檢查警告窗口"
   L["AddPoint"] = "新增對齊點"
   L["Allies"] = "友方"
   L["allies"] = "友方"

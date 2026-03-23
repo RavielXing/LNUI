@@ -8,7 +8,7 @@
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-			Settings.OpenToCategory(U1GetSettingCategoryIDByName(LOCALE_zhCN and "姓名板助手" or "姓名板助手"))
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName("Platynator"))
         end
     }
 });

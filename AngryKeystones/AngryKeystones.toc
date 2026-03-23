@@ -12,7 +12,7 @@
 ## Author: Ermad
 ## SavedVariables: AngryKeystones_Config, AngryKeystones_Data
 ## SavedVariablesPerCharacter: AngryKeystones_CharacterConfig
-## X-Packaged-Version: v0.32.20
+## X-Packaged-Version: v0.32.22
 
 embeds.xml
 

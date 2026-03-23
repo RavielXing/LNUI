@@ -346,6 +346,8 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     self:DispatchEvent("UpdateRaidTargetIcon", self.RaidTargetIconIndex)
   end
 
+  -- Query the API for real trinket cooldown data and apply it.
+  -- Returns true if the API returned real data, false otherwise.
   function playerButton:UpdateCrowdControlCooldown(unitID)
     local spellId, itemID, startTimeMs, durationMs
     local one, two, three, four = C_PvP.GetArenaCrowdControlInfo(unitID)
@@ -355,21 +357,28 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       spellId, startTimeMs, durationMs = one, two, three
     end
 
-    if self.Trinket then
-      if spellId then
-        self.Trinket:SetTrinketCooldown(startTimeMs / 1000.0, durationMs / 1000.0)
-      elseif FAKE_TRINKET then
-        local duration = FAKE_TRINKET_DURATION
-        local specData = self:GetSpecData()
-        if specData and specData.roleID == "HEALER" then
-          duration = FAKE_TRINKET_HEALER_DURATION
-        end
-        self.Trinket:DisplayTrinket(FAKE_TRINKET_SPELL)
-        self.Trinket:SetTrinketCooldown(GetTime(), duration)
-      else
-        self.Trinket:SetTrinketCooldown(0, 0)
-      end
+    if self.Trinket and spellId then
+      self.Trinket:ResetFakeCooldown() -- real data supersedes fake
+      self.Trinket:SetTrinketCooldown(startTimeMs / 1000.0, durationMs / 1000.0)
+      return true
     end
+    return false
+  end
+
+  -- Called when the API is unavailable but we know a trinket was used
+  -- (e.g. ARENA_CROWD_CONTROL_SPELL_UPDATE fired but GetArenaCrowdControlInfo
+  -- returned no real cooldown data). Uses estimated durations.
+  function playerButton:ApplyFakeTrinketCooldown()
+    if not FAKE_TRINKET or not self.Trinket then
+      return
+    end
+    local duration = FAKE_TRINKET_DURATION
+    local specData = self:GetSpecData()
+    if specData and specData.roleID == "HEALER" then
+      duration = FAKE_TRINKET_HEALER_DURATION
+    end
+    self.Trinket:DisplayTrinket(FAKE_TRINKET_SPELL)
+    self.Trinket:StartFakeCooldown(duration)
   end
 
   function playerButton:UpdateGuild(unitID)

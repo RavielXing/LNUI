@@ -3,14 +3,27 @@
 -- Determines which category (actionbar / nameplate / unitframe / cooldownmanager / global)
 -- a Cooldown frame belongs to, so the Styler can apply the right config.
 
-local MCE = LibStub("AceAddon-3.0"):GetAddon("MinimalistCooldownEdge")
+local _, addon = ...
+local C = addon.Constants
+local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Classifier = MCE:NewModule("Classifier")
 
 local strfind, ipairs, type, pcall = string.find, ipairs, type, pcall
 local setmetatable, wipe = setmetatable, wipe
 local UIParent = UIParent
 
-local SCAN_DEPTH = 10  -- Ancestry levels scanned for frame classification (covers all known addon UIs)
+local CATEGORY = C.Categories
+local VIEWER_TYPE = C.CooldownManagerViewers
+local MINICC_FRAME_TYPE = C.MiniCCFrameTypes
+local CLASSIFIER_CONSTANTS = C.Classifier
+local SCAN_DEPTH = CLASSIFIER_CONSTANTS.ScanDepth  -- Ancestry levels scanned for frame classification (covers all known addon UIs)
+local PRIMARY_UNITFRAME_PATTERNS = {
+    CLASSIFIER_CONSTANTS.UnitFramePatterns[1],
+    CLASSIFIER_CONSTANTS.UnitFramePatterns[2],
+    CLASSIFIER_CONSTANTS.UnitFramePatterns[3],
+    CLASSIFIER_CONSTANTS.UnitFramePatterns[5],
+    CLASSIFIER_CONSTANTS.UnitFramePatterns[6],
+}
 
 -- Weak-keyed cache: auto-collected when frames are garbage-collected
 local categoryCache = setmetatable({}, { __mode = "k" })
@@ -25,42 +38,25 @@ local classifyChain = {}
 -- =========================================================================
 
 -- Add your ignore cases here.
-local BLACKLIST_NAME_CONTAINS = {
-    "Glider", "Party", "Compact",
-    "Raid", "VuhDo", "Grid",
-    "PVEFrame", "PVPQueueFrame",
-    "LossOfControlFrame",
-    "ContainerFrameCombinedBagsCooldown",
-    "HousingDashboardFrame",
-}
+local BLACKLIST_NAME_CONTAINS = CLASSIFIER_CONSTANTS.BlacklistNameContains
 
 -- Nested lookup: BLACKLIST_EXACT_PAIRS[parentName][frameName]
 -- Avoids per-call string concatenation ("ParentName -> FrameName").
-local BLACKLIST_EXACT_PAIRS = {
-    -- Character Slots
-    ["CharacterBackSlot"]           = { ["CharacterBackSlotCooldown"] = true },
-    ["CharacterShirtSlot"]          = { ["CharacterShirtSlotCooldown"] = true },
-    ["CharacterMainHandSlot"]       = { ["CharacterMainHandSlotCooldown"] = true },
-    ["CharacterLegsSlot"]           = { ["CharacterLegsSlotCooldown"] = true },
-    ["CharacterFinger0Slot"]        = { ["CharacterFinger0SlotCooldown"] = true },
-    ["CharacterHeadSlot"]           = { ["CharacterHeadSlotCooldown"] = true },
-    ["CharacterFeetSlot"]           = { ["CharacterFeetSlotCooldown"] = true },
-    ["CharacterShoulderSlot"]       = { ["CharacterShoulderSlotCooldown"] = true },
-    ["CharacterWristSlot"]          = { ["CharacterWristSlotCooldown"] = true },
-    ["CharacterHandsSlot"]          = { ["CharacterHandsSlotCooldown"] = true },
-    ["CharacterTabardSlot"]         = { ["CharacterTabardSlotCooldown"] = true },
-    ["CharacterSecondaryHandSlot"]  = { ["CharacterSecondaryHandSlotCooldown"] = true },
-    ["CharacterFinger1Slot"]        = { ["CharacterFinger1SlotCooldown"] = true },
-    ["CharacterWaistSlot"]          = { ["CharacterWaistSlotCooldown"] = true },
-    ["CharacterChestSlot"]          = { ["CharacterChestSlotCooldown"] = true },
-    ["CharacterNeckSlot"]           = { ["CharacterNeckSlotCooldown"] = true },
-    ["CharacterTrinket1Slot"]       = { ["CharacterTrinket1SlotCooldown"] = true },
-    ["CharacterTrinket0Slot"]       = { ["CharacterTrinket0SlotCooldown"] = true },
-}
+local BLACKLIST_EXACT_PAIRS = CLASSIFIER_CONSTANTS.BlacklistExactPairs
 
 -- =========================================================================
 -- PATTERN HELPERS
 -- =========================================================================
+
+local function ContainsAnyPattern(value, patterns)
+    for i = 1, #patterns do
+        if strfind(value, patterns[i], 1, true) then
+            return true
+        end
+    end
+
+    return false
+end
 
 local function ExtractUnitToken(unit)
     if type(unit) == "string" then
@@ -88,26 +84,23 @@ local function IsNameplateContext(name, objType, unit)
     local unitToken = ExtractUnitToken(unit)
     local lowerName = name and type(name) == "string" and string.lower(name) or ""
 
-    return objType == "NamePlate"
-        or strfind(lowerName, "nameplate", 1, true)
-        or strfind(lowerName, "plater",    1, true)
-        or strfind(lowerName, "kui",       1, true)
-        or strfind(lowerName, "elvnp",     1, true)
-        or strfind(lowerName, "threatplate", 1, true)
-        or (unitToken and type(unitToken) == "string" and strfind(string.lower(unitToken), "nameplate", 1, true))
+    return objType == CLASSIFIER_CONSTANTS.NameplateObjectType
+        or ContainsAnyPattern(lowerName, CLASSIFIER_CONSTANTS.NameplatePatterns)
+        or (unitToken and type(unitToken) == "string"
+            and strfind(string.lower(unitToken), CLASSIFIER_CONSTANTS.NameplatePatterns[1], 1, true))
 end
 
 local function IsMiniCCNamedFrame(frame)
     if not frame or not frame.GetName then return false end
     local name = frame:GetName()
-    return type(name) == "string" and strfind(name, "MiniCC_", 1, true) == 1
+    return type(name) == "string" and strfind(name, CLASSIFIER_CONSTANTS.MiniCCNamePrefix, 1, true) == 1
 end
 
 local function IsMiniCCFrame(frame)
     if not frame then return false end
 
     local current = frame
-    for _ = 1, 6 do
+    for _ = 1, CLASSIFIER_CONSTANTS.MiniCCScanDepth do
         if not current then break end
         if IsMiniCCNamedFrame(current) then
             return true
@@ -149,30 +142,19 @@ local function IsUnitFrameContext(frame)
     if not frame then return false end
 
     local unit = GetFrameUnit(frame)
-    if unit and not strfind(unit, "nameplate", 1, true) then
+    if unit and not strfind(unit, CLASSIFIER_CONSTANTS.NameplatePatterns[1], 1, true) then
         return true
     end
 
     local name = frame.GetName and frame:GetName() or ""
-    return strfind(name, "PlayerFrame", 1, true)
-        or strfind(name, "TargetFrame", 1, true)
-        or strfind(name, "FocusFrame",  1, true)
-        or strfind(name, "PetFrame",    1, true)
-        or strfind(name, "ElvUF",       1, true)
-        or strfind(name, "SUF",         1, true)
-        or strfind(name, "CompactPartyFrame", 1, true)
-        or strfind(name, "CompactRaidFrame", 1, true)
-        or strfind(name, "Grid",        1, true)
-        or strfind(name, "Plexus",      1, true)
-        or strfind(name, "Cell",        1, true)
-        or strfind(name, "TPerl",       1, true)
+    return ContainsAnyPattern(name, CLASSIFIER_CONSTANTS.UnitFramePatterns)
 end
 
 local function FindMiniCCRootFrame(frame)
     local current = frame
     local root = nil
 
-    for _ = 1, SCAN_DEPTH + 10 do
+    for _ = 1, SCAN_DEPTH + CLASSIFIER_CONSTANTS.MiniCCRootExtraDepth do
         if not current or not IsMiniCCFrame(current) then break end
         root = current
         current = current.GetParent and current:GetParent() or nil
@@ -203,10 +185,10 @@ local function GetMiniCCFrameType(frame)
     if parent then
         local parentName = parent.GetName and parent:GetName() or ""
         if IsNameplateContext(parentName, parent:GetObjectType(), GetFrameUnit(parent)) then
-            return "nameplate"
+            return MINICC_FRAME_TYPE.Nameplate
         end
         if IsUnitFrameContext(parent) then
-            return "portrait"
+            return MINICC_FRAME_TYPE.Portrait
         end
     end
 
@@ -214,14 +196,14 @@ local function GetMiniCCFrameType(frame)
     if relativeTo then
         local relativeName = relativeTo.GetName and relativeTo:GetName() or ""
         if IsNameplateContext(relativeName, relativeTo:GetObjectType(), GetFrameUnit(relativeTo)) then
-            return "nameplate"
+            return MINICC_FRAME_TYPE.Nameplate
         end
         if IsUnitFrameContext(relativeTo) then
-            return "cc"
+            return MINICC_FRAME_TYPE.CC
         end
     end
 
-    return "overlay"
+    return MINICC_FRAME_TYPE.Overlay
 end
 
 local function GetCooldownManagerViewerTypeFromChain(chain, chainLen)
@@ -229,14 +211,14 @@ local function GetCooldownManagerViewerTypeFromChain(chain, chainLen)
         local frame = chain[i]
         local name = frame.GetName and frame:GetName() or ""
 
-        if strfind(name, "EssentialCooldownViewer", 1, true) then
-            return "essential"
+        if strfind(name, CLASSIFIER_CONSTANTS.CooldownManagerViewerPatterns.Essential, 1, true) then
+            return VIEWER_TYPE.Essential
         end
-        if strfind(name, "UtilityCooldownViewer", 1, true) then
-            return "utility"
+        if strfind(name, CLASSIFIER_CONSTANTS.CooldownManagerViewerPatterns.Utility, 1, true) then
+            return VIEWER_TYPE.Utility
         end
-        if strfind(name, "BuffIconCooldownViewer", 1, true) then
-            return "bufficon"
+        if strfind(name, CLASSIFIER_CONSTANTS.CooldownManagerViewerPatterns.BuffIcon, 1, true) then
+            return VIEWER_TYPE.BuffIcon
         end
     end
 
@@ -244,12 +226,12 @@ local function GetCooldownManagerViewerTypeFromChain(chain, chainLen)
     if owner then
         local applications = owner.Applications
         if applications and applications.Applications then
-            return "bufficon"
+            return VIEWER_TYPE.BuffIcon
         end
 
         local chargeCount = owner.ChargeCount
         if chargeCount and chargeCount.Current then
-            return "utility_or_essential"
+            return VIEWER_TYPE.UtilityOrEssential
         end
     end
 
@@ -284,11 +266,11 @@ function Classifier:ClassifyFrame(cooldownFrame)
     local miniCCType = GetMiniCCFrameType(cooldownFrame)
     if miniCCType then
         miniCCTypeCache[cooldownFrame] = miniCCType
-        return "minicc"
+        return CATEGORY.MiniCC
     end
 
     local current = cooldownFrame:GetParent()
-    if not current then return "global" end
+    if not current then return CATEGORY.Global end
 
     local maxDepth = SCAN_DEPTH
     
@@ -307,21 +289,19 @@ function Classifier:ClassifyFrame(cooldownFrame)
 
     -- Phase 2: Fast early-out for aura buttons (buff/debuff on player frame vs nameplate)
     local parentName = current:GetName() or ""
-    if strfind(parentName, "BuffButton",  1, true)
-    or strfind(parentName, "DebuffButton", 1, true)
-    or strfind(parentName, "TempEnchant",  1, true) then
+    if ContainsAnyPattern(parentName, CLASSIFIER_CONSTANTS.AuraButtonPatterns) then
         -- Walk the pre-built chain looking for nameplate ancestors
         for i = 1, chainLen do
             local n = chain[i]
             local name = n:GetName() or ""
             if IsNameplateContext(name, n:GetObjectType(), n.unit) then
-                return "nameplate"
+                return CATEGORY.Nameplate
             end
         end
         -- Reached UIParent → definitively a player buff/debuff
-        if reachedUIParent then return "global" end
+        if reachedUIParent then return CATEGORY.Global end
         -- Chain still building (hierarchy incomplete) → defer
-        return "aura_pending"
+        return CATEGORY.AuraPending
     end
 
     local cooldownManagerViewerType = GetCooldownManagerViewerTypeFromChain(chain, chainLen)
@@ -334,36 +314,29 @@ function Classifier:ClassifyFrame(cooldownFrame)
         local objType = frame:GetObjectType()
 
         -- Blacklist check (exact pair + name-contains patterns)
-        if self:IsBlacklisted(frame, name) then return "blacklist" end
+        if self:IsBlacklisted(frame, name) then return CATEGORY.Blacklist end
 
         -- Nameplate detection
-        if IsNameplateContext(name, objType, frame.unit) then return "nameplate" end
+        if IsNameplateContext(name, objType, frame.unit) then return CATEGORY.Nameplate end
 
         -- Unit frame detection
-        if strfind(name, "PlayerFrame", 1, true)
-        or strfind(name, "TargetFrame", 1, true)
-        or strfind(name, "FocusFrame",  1, true)
-        or strfind(name, "ElvUF",       1, true)
-        or strfind(name, "SUF",         1, true) then
-            return "unitframe"
+        if ContainsAnyPattern(name, PRIMARY_UNITFRAME_PATTERNS) then
+            return CATEGORY.Unitframe
         end
 
         -- Action bar detection (skip "Aura" false positives)
         if (frame.action and type(frame.action) == "number")
         or (frame.GetAttribute and frame:GetAttribute("type"))
-        or strfind(name, "Action",   1, true)
-        or strfind(name, "MultiBar", 1, true)
-        or strfind(name, "BT4",      1, true)
-        or strfind(name, "Dominos",  1, true) then
-            if not strfind(name, "Aura", 1, true) then
-                return "actionbar"
+        or ContainsAnyPattern(name, CLASSIFIER_CONSTANTS.ActionbarPatterns) then
+            if not strfind(name, CLASSIFIER_CONSTANTS.IgnoreActionbarPattern, 1, true) then
+                return CATEGORY.Actionbar
             end
         end
     end
 
     if cooldownManagerViewerType then
         viewerTypeCache[cooldownFrame] = cooldownManagerViewerType
-        return "cooldownmanager"
+        return CATEGORY.CooldownManager
     end
 
     -- Phase 4: Extended nameplate check beyond configured depth
@@ -371,16 +344,16 @@ function Classifier:ClassifyFrame(cooldownFrame)
     for i = limit + 1, chainLen do
         local frame = chain[i]
         if IsNameplateContext(frame:GetName() or "", frame:GetObjectType(), frame.unit) then
-            return "nameplate"
+            return CATEGORY.Nameplate
         end
     end
 
     -- Intercept detached aura frames (e.g. freshly created nameplate buffs not parented yet)
     if not reachedUIParent and node == nil and chain[chainLen] ~= WorldFrame then
-        return "aura_pending"
+        return CATEGORY.AuraPending
     end
 
-    return "global"
+    return CATEGORY.Global
 end
 
 function Classifier:GetCategory(cooldownFrame)
@@ -390,7 +363,7 @@ function Classifier:GetCategory(cooldownFrame)
     local category = self:ClassifyFrame(cooldownFrame)
 
     -- Cache definitive results; "aura_pending" is retried in ApplyStyle
-    if category ~= "aura_pending" then
+    if category ~= CATEGORY.AuraPending then
         categoryCache[cooldownFrame] = category
     end
     return category
@@ -438,10 +411,10 @@ end
 
 function Classifier:SetCategory(frame, cat)
     categoryCache[frame] = cat
-    if cat ~= "cooldownmanager" then
+    if cat ~= CATEGORY.CooldownManager then
         viewerTypeCache[frame] = nil
     end
-    if cat ~= "minicc" then
+    if cat ~= CATEGORY.MiniCC then
         miniCCTypeCache[frame] = nil
     end
 end

@@ -21,14 +21,6 @@ end
 -- =========================================================================
 -- 2. CONSTANTS & DEFAULTS
 -- =========================================================================
-local STAT_COLORS = {
-    CRIT    = {r=1, g=0.99, b=0.01, hex="fffc03"}, -- Yellow
-    HASTE   = {r=0.18, g=0.76, b=0.49, hex="2ec27e"}, -- Green
-    MASTERY = {r=0.76, g=0.18, b=0.18, hex="c22e2e"}, -- Red
-    VERS    = {r=0.18, g=0.55, b=0.76, hex="2e8cc2"}, -- Blue
-    TERTIARY= {r=1, g=1, b=1, hex="ffffff"},       -- White
-}
-
 -- Rel = Blizzard's backend mathematical weight relative to Critical Strike
 local STAT_CONFIG = {
     { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
@@ -53,15 +45,22 @@ local STAT_CONFIG = {
 
 local DEFAULTS = {
     displayMode = "APPEND", 
-    showRating  = true,
-    colorMode   = "MAINTAIN", 
-    customColor = {r=1, g=0.99, b=0.01, hex="fffc03"},
+    showRating  = false, 
+    splitVersatility = false,
     enableEnchants = true,
     enableGems = true,
-    splitVersatility = false,
     enableComparison = true, 
     enableProfessions = true, 
     enableAuras = false, 
+    colorMode   = "MAINTAIN",
+    customColor = {r=1, g=0.99, b=0.01, hex="fffc03"},
+    statColors  = {
+        CRIT    = {r=1, g=0.99, b=0.01, hex="fffc03"}, -- Yellow
+        HASTE   = {r=0.18, g=0.76, b=0.49, hex="2ec27e"}, -- Green
+        MASTERY = {r=0.76, g=0.18, b=0.18, hex="c22e2e"}, -- Red
+        VERS    = {r=0.18, g=0.55, b=0.76, hex="2e8cc2"}, -- Blue
+        TERTIARY= {r=1, g=1, b=1, hex="ffffff"},       -- White
+    }
 }
 
 -- HIGH-SPEED SPLIT CACHE (Zero-Allocation)
@@ -76,6 +75,19 @@ local STAT_PATTERNS = {}
 -- =========================================================================
 -- 3. HELPER FUNCTIONS
 -- =========================================================================
+
+local function InitializeDB()
+    if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
+    if not MidnightRatingsDB.statColors then MidnightRatingsDB.statColors = CopyTable(DEFAULTS.statColors) end
+    if not MidnightRatingsDB.customColor then MidnightRatingsDB.customColor = CopyTable(DEFAULTS.customColor) end
+    
+    -- Safe fallback injector for users upgrading
+    for k, v in pairs(DEFAULTS) do
+        if MidnightRatingsDB[k] == nil then
+            MidnightRatingsDB[k] = v
+        end
+    end
+end
 
 local function UpdateActiveRates()
     local baseRate = nil
@@ -127,9 +139,10 @@ end
 local function GetColorHex(statType, db, inComparisonBlock)
     if inComparisonBlock then return nil end 
     if db.colorMode == "MAINTAIN" then return nil
-    elseif db.colorMode == "STAT" and STAT_COLORS[statType] then return STAT_COLORS[statType].hex
+    elseif db.colorMode == "STAT" and db.statColors and db.statColors[statType] then return db.statColors[statType].hex
     elseif db.colorMode == "CUSTOM" and db.customColor then return db.customColor.hex
-    else return STAT_COLORS.CRIT.hex end
+    elseif db.statColors and db.statColors.CRIT then return db.statColors.CRIT.hex
+    else return "fffc03" end
 end
 
 local function RGBToHex(r, g, b)
@@ -391,11 +404,10 @@ local function CreateOptionsPanel()
         cb.Text:SetText(text)
     end
 
-    local function MakeCheckbox(label, key, parent, anchor)
+    local function MakeCheckbox(label, key, parent, anchor, xOffset, yOffset)
         local cb = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -10)
+        cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", xOffset or 0, yOffset or -5)
         SafeSetText(cb, label)
-        if MidnightRatingsDB[key] == nil then MidnightRatingsDB[key] = DEFAULTS[key] end
         cb:SetChecked(MidnightRatingsDB[key])
         cb:SetScript("OnClick", function(self) 
             MidnightRatingsDB[key] = self:GetChecked() 
@@ -404,16 +416,73 @@ local function CreateOptionsPanel()
         return cb
     end
 
-    local lblMode = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    lblMode:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -20)
-    lblMode:SetText("显示方式")
+    -- UPDATED: MakeColorSwatch now supports right-click resetting and dynamic tooltips
+    local function MakeColorSwatch(parent, dbKey, subKey, defR, defG, defB)
+        local frame = CreateFrame("Button", nil, parent)
+        frame:SetSize(20, 20)
+        frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        
+        local tex = frame:CreateTexture(nil, "OVERLAY")
+        tex:SetAllPoints()
+        local cData = subKey and MidnightRatingsDB[dbKey][subKey] or MidnightRatingsDB[dbKey]
+        tex:SetColorTexture(cData.r, cData.g, cData.b)
+        frame:SetNormalTexture(tex)
+
+        local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        text:SetPoint("LEFT", frame, "RIGHT", 5, 0)
+
+        frame:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("颜色设置")
+            GameTooltip:AddLine("左键点击选择新颜色。", 1, 1, 1)
+            GameTooltip:AddLine("右键点击恢复默认设置。", 1, 0.82, 0)
+            GameTooltip:Show()
+        end)
+        
+        frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+        frame:SetScript("OnClick", function(self, button)
+            local targetData = subKey and MidnightRatingsDB[dbKey][subKey] or MidnightRatingsDB[dbKey]
+            
+            if button == "RightButton" then
+                targetData.r, targetData.g, targetData.b = defR, defG, defB
+                targetData.hex = RGBToHex(defR, defG, defB)
+                tex:SetColorTexture(defR, defG, defB)
+                wipe(MR_CacheMain); wipe(MR_CacheComp)
+            else
+                local info = {}
+                info.r, info.g, info.b = targetData.r, targetData.g, targetData.b
+                info.swatchFunc = function()
+                    local r, g, b = ColorPickerFrame:GetColorRGB()
+                    targetData.r, targetData.g, targetData.b = r, g, b
+                    targetData.hex = RGBToHex(r, g, b)
+                    tex:SetColorTexture(r, g, b)
+                    wipe(MR_CacheMain); wipe(MR_CacheComp)
+                end
+                info.cancelFunc = function(prev)
+                    targetData.r, targetData.g, targetData.b = prev.r, prev.g, prev.b
+                    targetData.hex = RGBToHex(prev.r, prev.g, prev.b)
+                    tex:SetColorTexture(prev.r, prev.g, prev.b)
+                    wipe(MR_CacheMain); wipe(MR_CacheComp)
+                end
+                ColorPickerFrame:SetupColorPickerAndShow(info)
+            end
+        end)
+
+        return frame, text
+    end
+
+    -- SECTION 1: DISPLAY
+    local lblDisplay = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    lblDisplay:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -20)
+    lblDisplay:SetText("1. 显示选项")
 
     local cbAppend = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
-    cbAppend:SetPoint("TOPLEFT", lblMode, "BOTTOMLEFT", 10, -10)
+    cbAppend:SetPoint("TOPLEFT", lblDisplay, "BOTTOMLEFT", 10, -10)
     SafeSetText(cbAppend, "+100急速（3.00%）")
     
     local cbReplace = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
-    cbReplace:SetPoint("TOPLEFT", cbAppend, "BOTTOMLEFT", 0, -10)
+    cbReplace:SetPoint("TOPLEFT", cbAppend, "BOTTOMLEFT", 0, -5)
     SafeSetText(cbReplace, "+3.00% 急速")
 
     local function RefreshRadios()
@@ -426,69 +495,81 @@ local function CreateOptionsPanel()
     cbReplace:SetScript("OnClick", function() MidnightRatingsDB.displayMode = "REPLACE"; RefreshRadios() end)
     RefreshRadios()
 
-    local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace)
-    local cbEnchants = MakeCheckbox("转换附魔数值", "enableEnchants", panel, cbShowRating)
-    local cbGems = MakeCheckbox("转换宝石数值", "enableGems", panel, cbEnchants)
-    local cbVers = MakeCheckbox("全能显示为伤害/减伤", "splitVersatility", panel, cbGems)
-    local cbCompare = MakeCheckbox("转换对比属性（按住Shift悬停查看）", "enableComparison", panel, cbVers)
-    local cbProfs = MakeCheckbox("转换专业属性（采集与制造）", "enableProfessions", panel, cbCompare)
-    local cbAuras = MakeCheckbox("转换增益/减益效果和法术属性（仅限在非战斗状态）", "enableAuras", panel, cbProfs)
+    local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace, 0, -5)
+    local cbVers = MakeCheckbox("全能显示为伤害/减伤", "splitVersatility", panel, cbShowRating, 0, -5)
 
-    local lblColor = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    -- SECTION 2: CONVERSIONS
+    local lblConv = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    lblConv:SetPoint("TOPLEFT", cbVers, "BOTTOMLEFT", -10, -20)
+    lblConv:SetText("2. 转换选项")
+
+    local cbEnchants = MakeCheckbox("转换附魔数值", "enableEnchants", panel, lblConv, 10, -10)
+    local cbGems = MakeCheckbox("转换宝石数值", "enableGems", panel, cbEnchants, 0, -5)
+    local cbCompare = MakeCheckbox("转换对比属性（按住Shift悬停查看）", "enableComparison", panel, cbGems, 0, -5)
+    local cbProfs = MakeCheckbox("转换专业属性（采集与制造）", "enableProfessions", panel, cbCompare, 0, -5)
+    local cbAuras = MakeCheckbox("转换增益/减益效果和法术属性（仅限在非战斗状态）", "enableAuras", panel, cbProfs, 0, -5)
+
+    -- SECTION 3: COLORS
+    local lblColor = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblColor:SetPoint("TOPLEFT", cbAuras, "BOTTOMLEFT", -10, -20)
-    lblColor:SetText("设置颜色")
+    lblColor:SetText("3. 颜色设置")
 
     local cbColorMaintain = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorMaintain:SetPoint("TOPLEFT", lblColor, "BOTTOMLEFT", 10, -10)
     SafeSetText(cbColorMaintain, "文字颜色（匹配装备/宝石颜色）")
 
-    local cbColorStat = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
-    cbColorStat:SetPoint("TOPLEFT", cbColorMaintain, "BOTTOMLEFT", 0, -10)
-    local statLabel = string.format("属性颜色（|cff%s爆击|r/|cff%s急速|r/|cff%s精通|r/|cff%s全能|r）", 
-        STAT_COLORS.CRIT.hex, STAT_COLORS.HASTE.hex, STAT_COLORS.MASTERY.hex, STAT_COLORS.VERS.hex)
-    SafeSetText(cbColorStat, statLabel)
-
     local cbColorUnified = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
-    cbColorUnified:SetPoint("TOPLEFT", cbColorStat, "BOTTOMLEFT", 0, -10)
-    SafeSetText(cbColorUnified, "|cff" .. STAT_COLORS.CRIT.hex .. "使用黄色|r")
+    cbColorUnified:SetPoint("TOPLEFT", cbColorMaintain, "BOTTOMLEFT", 0, -5)
+    SafeSetText(cbColorUnified, "|cffFFFC03统一黄色|r")
 
     local cbColorCustom = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
-    cbColorCustom:SetPoint("TOPLEFT", cbColorUnified, "BOTTOMLEFT", 0, -10)
+    cbColorCustom:SetPoint("TOPLEFT", cbColorUnified, "BOTTOMLEFT", 0, -5)
     SafeSetText(cbColorCustom, "自定义颜色")
 
-    local colorSwatch = CreateFrame("Button", nil, panel)
-    colorSwatch:SetSize(20, 20)
-    colorSwatch:SetPoint("LEFT", cbColorCustom, "RIGHT", 100, 0)
-    local colorTexture = colorSwatch:CreateTexture(nil, "OVERLAY")
-    colorTexture:SetAllPoints()
-    colorTexture:SetColorTexture(MidnightRatingsDB.customColor.r, MidnightRatingsDB.customColor.g, MidnightRatingsDB.customColor.b)
-    colorSwatch:SetNormalTexture(colorTexture)
-    
-    colorSwatch:SetScript("OnClick", function()
-        local info = UIDropDownMenu_CreateInfo()
-        info.r, info.g, info.b = MidnightRatingsDB.customColor.r, MidnightRatingsDB.customColor.g, MidnightRatingsDB.customColor.b
-        info.swatchFunc = function()
-            local r, g, b = ColorPickerFrame:GetColorRGB()
-            MidnightRatingsDB.customColor.r, MidnightRatingsDB.customColor.g, MidnightRatingsDB.customColor.b = r, g, b
-            MidnightRatingsDB.customColor.hex = RGBToHex(r, g, b)
-            colorTexture:SetColorTexture(r, g, b)
-            wipe(MR_CacheMain); wipe(MR_CacheComp)
-        end
-        info.cancelFunc = function(prev)
-            MidnightRatingsDB.customColor.r, MidnightRatingsDB.customColor.g, MidnightRatingsDB.customColor.b = prev.r, prev.g, prev.b
-            MidnightRatingsDB.customColor.hex = RGBToHex(prev.r, prev.g, prev.b)
-            colorTexture:SetColorTexture(prev.r, prev.g, prev.b)
-            wipe(MR_CacheMain); wipe(MR_CacheComp)
-        end
-        ColorPickerFrame:SetupColorPickerAndShow(info)
-    end)
+    local sCustom, tCustom = MakeColorSwatch(panel, "customColor", nil, DEFAULTS.customColor.r, DEFAULTS.customColor.g, DEFAULTS.customColor.b)
+    tCustom:SetText("")
+    sCustom:SetPoint("LEFT", cbColorCustom, "RIGHT", 100, 0)
+
+    local cbColorStat = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
+    cbColorStat:SetPoint("TOPLEFT", cbColorCustom, "BOTTOMLEFT", 0, -5)
+    SafeSetText(cbColorStat, "属性颜色（自定义）")
+
+    -- Stat Color Swatches with default values injected
+    local sCrit, tCrit = MakeColorSwatch(panel, "statColors", "CRIT", DEFAULTS.statColors.CRIT.r, DEFAULTS.statColors.CRIT.g, DEFAULTS.statColors.CRIT.b)
+    tCrit:SetText(STAT_CRITICAL_STRIKE)
+    sCrit:SetPoint("TOPLEFT", cbColorStat, "BOTTOMLEFT", 20, -5)
+
+    local sHaste, tHaste = MakeColorSwatch(panel, "statColors", "HASTE", DEFAULTS.statColors.HASTE.r, DEFAULTS.statColors.HASTE.g, DEFAULTS.statColors.HASTE.b)
+    tHaste:SetText(STAT_HASTE)
+    sHaste:SetPoint("LEFT", tCrit, "RIGHT", 15, 0)
+
+    local sMastery, tMastery = MakeColorSwatch(panel, "statColors", "MASTERY", DEFAULTS.statColors.MASTERY.r, DEFAULTS.statColors.MASTERY.g, DEFAULTS.statColors.MASTERY.b)
+    tMastery:SetText(STAT_MASTERY)
+    sMastery:SetPoint("LEFT", tHaste, "RIGHT", 15, 0)
+
+    local sVers, tVers = MakeColorSwatch(panel, "statColors", "VERS", DEFAULTS.statColors.VERS.r, DEFAULTS.statColors.VERS.g, DEFAULTS.statColors.VERS.b)
+    tVers:SetText(STAT_VERSATILITY)
+    sVers:SetPoint("TOPLEFT", sCrit, "BOTTOMLEFT", 0, -10)
+
+    local sTert, tTert = MakeColorSwatch(panel, "statColors", "TERTIARY", DEFAULTS.statColors.TERTIARY.r, DEFAULTS.statColors.TERTIARY.g, DEFAULTS.statColors.TERTIARY.b)
+    tTert:SetText("次属性")
+    sTert:SetPoint("LEFT", tVers, "RIGHT", 15, 0)
 
     local function RefreshColorRadios()
-        cbColorMaintain:SetChecked(MidnightRatingsDB.colorMode == "MAINTAIN")
-        cbColorStat:SetChecked(MidnightRatingsDB.colorMode == "STAT")
-        cbColorUnified:SetChecked(MidnightRatingsDB.colorMode == "UNIFIED")
-        cbColorCustom:SetChecked(MidnightRatingsDB.colorMode == "CUSTOM")
-        if MidnightRatingsDB.colorMode == "CUSTOM" then colorSwatch:Show() else colorSwatch:Hide() end
+        local mode = MidnightRatingsDB.colorMode
+        cbColorMaintain:SetChecked(mode == "MAINTAIN")
+        cbColorStat:SetChecked(mode == "STAT")
+        cbColorUnified:SetChecked(mode == "UNIFIED")
+        cbColorCustom:SetChecked(mode == "CUSTOM")
+        
+        if mode == "STAT" then
+            sCrit:Show(); sHaste:Show(); sMastery:Show(); sVers:Show(); sTert:Show()
+        else
+            sCrit:Hide(); sHaste:Hide(); sMastery:Hide(); sVers:Hide(); sTert:Hide()
+        end
+        
+        if mode == "CUSTOM" then sCustom:Show() else sCustom:Hide() end
+        
         wipe(MR_CacheMain); wipe(MR_CacheComp)
     end
 
@@ -514,7 +595,7 @@ local ALLOWED_TOOLTIPS = {
     ["WorldMapTooltip"] = true,
     ["WorldMapCompareTooltip1"] = true,
     ["WorldMapCompareTooltip2"] = true,
-    ["ItemSocketingDescription"] = true, -- ADDED: Support for Gemming Window
+    ["ItemSocketingDescription"] = true,
 }
 
 local loader = CreateFrame("Frame")
@@ -523,11 +604,11 @@ loader:RegisterEvent("PLAYER_LOGIN")
 
 loader:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
-        if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
+        InitializeDB()
     end
 
     if event == "PLAYER_LOGIN" then
-        if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
+        InitializeDB()
 
         for _, config in ipairs(STAT_CONFIG) do
             local statName = config.Name

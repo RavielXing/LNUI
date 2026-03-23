@@ -1040,7 +1040,7 @@ local function CreateMainFrame(playerType)
       PlayerName = name,
       PlayerClass = string.upper(classToken), --apparently it can happen that we get a lowercase "druid" from GetBattlefieldScore() in TBCC, IsTBCC
       PlayerClassColor = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[classToken],
-      PlayerRace = race and LibRaces:GetRaceToken(race) or "Unknown", --delivers a locale independent token for relentless check
+      PlayerRace = race and Data.RaceNameToToken[race] or "Unknown",
       PlayerSpecName = spec, --set to false since we use Mixin() and Mixin doesnt mixin nil values and therefore we dont overwrite values with nil
       PlayerRole = (specData and specData.roleID) -- 1st priority: spec-based role
         or (additionalData and additionalData.groupRole) -- 2nd priority: group role (allies only)
@@ -1054,6 +1054,24 @@ local function CreateMainFrame(playerType)
     }
     if additionalData then
       Mixin(playerDetails, additionalData)
+    end
+
+    -- Resolve gender from GUID (available in lobby, tainted in combat, lost on reload)
+    if playerDetails.guid then
+      local _, _, _, _, genderID = GetPlayerInfoByGUID(playerDetails.guid)
+      if genderID then
+        playerDetails.gender = genderID
+      end
+    end
+    -- Preserve gender from previous details if we couldn't resolve it this time
+    local existingButton = self.Players[name]
+    if
+      not playerDetails.gender
+      and existingButton
+      and existingButton.PlayerDetails
+      and existingButton.PlayerDetails.gender
+    then
+      playerDetails.gender = existingButton.PlayerDetails.gender
     end
 
     -- Populate PlayerGUIDs for GUID fast-path lookup

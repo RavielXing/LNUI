@@ -10,10 +10,10 @@
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!
-## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, а также ежедневные/еженедельные квесты, валюту и многое другое!
+## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, а также ежедневные/еженедельные задания, валюту и многое другое!
 ## Author: oscarucb and the Saved Instances Community
-## Version: 12.0.3
-## X-ReleaseDate: 2026-03-13T09:18:48Z
+## Version: 12.0.4
+## X-ReleaseDate: 2026-03-19T18:13:36Z
 ## X-License: All Rights Reserved
 ## X-Category: Raid
 ## X-LoadOn-Always: delayed
