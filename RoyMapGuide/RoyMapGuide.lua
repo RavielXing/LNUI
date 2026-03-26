@@ -701,6 +701,46 @@ local MapMarkers = {
 }
 
 --------------------------------------------------------------------------------
+-- 路径点功能
+--------------------------------------------------------------------------------
+-- 创建路径点
+local function CreateWaypoint(uiMapID, x, y)
+    if not C_Map.CanSetUserWaypointOnMap(uiMapID) then
+        return false
+    end
+    
+    C_Map.ClearUserWaypoint()
+    C_Map.SetUserWaypoint({ uiMapID = uiMapID, position = { x = x, y = y } })
+    C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    return true
+end
+
+-- 标记点击处理
+local function OnMarkerClick(frame, button, marker)
+    if not RoyMapGuideDB or not RoyMapGuideDB.enableMarkerWaypoint then
+        return
+    end
+    
+    -- 有icon字段才支持创建路径点
+    if not marker.icon then
+        return
+    end
+    
+    local mapID = WorldMapFrame:GetMapID()
+    if not mapID then
+        return
+    end
+    
+    local x, y = MapMarkers:GetXY(marker.coord)
+    
+    if button == "LeftButton" then
+        CreateWaypoint(mapID, x, y)
+    elseif button == "RightButton" then
+        C_Map.ClearUserWaypoint()
+    end
+end
+
+--------------------------------------------------------------------------------
 -- 工具函数
 --------------------------------------------------------------------------------
 -- 坐标转换
@@ -1250,6 +1290,12 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
     local posY = -y * mapHeight
     local offsetX = (marker.offsetX or 0) * reverseScale
     local offsetY = (marker.offsetY or 0) * reverseScale
+
+    -- 对动态捕获标记应用上下偏移
+    if marker.isDynamic then
+        local dynamicOffset = RoyMapGuideDB and RoyMapGuideDB.dynamicMarkerYOffset or 0
+        offsetY = offsetY + dynamicOffset * reverseScale
+    end
     
     -- 设置锚点和位置
     local textAnchor = marker.textA or "CENTER"
@@ -1276,8 +1322,19 @@ function MapMarkers:CreateTextMarker(parent, marker, mapWidth, mapHeight, citySc
     
     -- 添加鼠标提示
     self:AddMarkerTooltip(textFrame, marker)
-    textFrame:EnableMouse(true)
-    textFrame:SetMouseClickEnabled(false)
+    
+    -- 路径点功能
+    if marker.icon then
+        textFrame:EnableMouse(true)
+        textFrame:SetMouseClickEnabled(true)
+        textFrame:SetScript("OnMouseDown", function(_, button)
+            OnMarkerClick(textFrame, button, marker)
+        end)
+    else
+        textFrame:EnableMouse(false)
+        textFrame:SetMouseClickEnabled(false)
+        textFrame:SetScript("OnMouseDown", nil)
+    end
     
     -- 存储标记数据以便缩放时更新
     if not isReused then
@@ -1363,8 +1420,13 @@ function MapMarkers:CreateIconMarker(parent, marker, mapWidth, mapHeight, citySc
     
     -- 添加鼠标提示
     self:AddMarkerTooltip(iconFrame, marker)
+    
+    -- 路径点功能
     iconFrame:EnableMouse(true)
-    iconFrame:SetMouseClickEnabled(false)
+    iconFrame:SetMouseClickEnabled(true)
+    iconFrame:SetScript("OnMouseDown", function(_, button)
+        OnMarkerClick(iconFrame, button, marker)
+    end)
     
     -- 存储标记数据
     if not isReused then
@@ -1666,6 +1728,12 @@ function ns:ToggleMapMarkers()
         else
             MapMarkers:ClearAllMarkers()
         end
+    end
+end
+
+function ns:ToggleMarkerWaypoint(value)
+    if WorldMapFrame and WorldMapFrame:IsShown() then
+        MapMarkers:UpdateMapMarkers(true)
     end
 end
 

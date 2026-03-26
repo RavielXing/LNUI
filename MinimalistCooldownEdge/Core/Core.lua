@@ -6,6 +6,7 @@ local MCE = LibStub("AceAddon-3.0"):NewAddon(addon, C.Addon.AceName,
     "AceConsole-3.0", "AceEvent-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
+local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
 -- === UPVALUE LOCALS (Performance) ===
 local pcall = pcall
@@ -17,6 +18,12 @@ local CHAT_PREFIX = C.Chat.Prefix
 local OPTION_SLIDER_DEBOUNCE_DELAY = C.Options.SliderDebounceDelay
 
 MCE.Constants = C
+
+-- Shared weak-keyed state tables accessible to all modules
+local weakMeta = { __mode = "k" }
+addon.weakMeta = weakMeta
+addon.frameState = setmetatable({}, weakMeta)
+addon.fontState = setmetatable({}, weakMeta)
 
 -- =========================================================================
 -- SHARED UTILITIES  (used across all modules)
@@ -53,6 +60,14 @@ function MCE:IsMiniCCAvailable()
     return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.MiniCCName) or false
 end
 
+function MCE:IsSArenaAvailable()
+    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.SArenaName) or false
+end
+
+function MCE:IsTellMeWhenAvailable()
+    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.TellMeWhenName) or false
+end
+
 local function BuildChatMessage(...)
     local count = select("#", ...)
     if count == 0 then
@@ -75,8 +90,9 @@ end
 -- DATABASE DEFAULTS
 -- =========================================================================
 
-local function CategoryDefaults(enabled, fontSize)
+local function CategoryDefaults(categoryKey, enabled, fontSize)
     local defaults = C.Defaults.Category
+    local allowThresholdColors = C.Defaults.AllowThresholdColorsByCategory[categoryKey] == true
     return {
         enabled = enabled,
         font = defaults.Font,
@@ -86,6 +102,7 @@ local function CategoryDefaults(enabled, fontSize)
         textAnchor = defaults.TextAnchor,
         textOffsetX = defaults.TextOffsetX,
         textOffsetY = defaults.TextOffsetY,
+        allowThresholdColors = allowThresholdColors,
         hideCountdownNumbers = defaults.HideCountdownNumbers,
         auraCdTextOnlyMine = defaults.AuraCdTextOnlyMine,
         drawSwipe = defaults.DrawSwipe,
@@ -122,15 +139,21 @@ local function DurationTextColorDefaults()
     }
 end
 
-local actionbarDefaults = CategoryDefaults(true, 18)
+local actionbarDefaults = CategoryDefaults(C.Categories.Actionbar, true, 18)
 actionbarDefaults.hideChargeTimers = C.Defaults.Actionbar.HideChargeTimers
 actionbarDefaults.swipeAlpha = C.Defaults.Actionbar.SwipeAlpha
 
-local nameplateDefaults = CategoryDefaults(false, C.Defaults.Nameplate.FontSize)
+local nameplateDefaults = CategoryDefaults(C.Categories.Nameplate, false, C.Defaults.Nameplate.FontSize)
 nameplateDefaults.stackSize = C.Defaults.Nameplate.StackSize
 nameplateDefaults.stackAnchor = C.Defaults.Nameplate.StackAnchor
 nameplateDefaults.stackOffsetX = C.Defaults.Nameplate.StackOffsetX
 nameplateDefaults.stackOffsetY = C.Defaults.Nameplate.StackOffsetY
+
+local unitframeDefaults = CategoryDefaults(C.Categories.Unitframe, false, 12)
+unitframeDefaults.stackSize = C.Defaults.Unitframe.StackSize
+unitframeDefaults.stackAnchor = C.Defaults.Unitframe.StackAnchor
+unitframeDefaults.stackOffsetX = C.Defaults.Unitframe.StackOffsetX
+unitframeDefaults.stackOffsetY = C.Defaults.Unitframe.StackOffsetY
 
 local defaultDurationTextColors = DurationTextColorDefaults()
 local compactPartyAuraTextDefaults
@@ -205,6 +228,9 @@ local function EnsureCompactPartyAuraTextConfig(config)
     if type(config.defensiveBuffFontSize) ~= "number" then
         config.defensiveBuffFontSize = compactPartyAuraTextDefaults.defensiveBuffFontSize
     end
+    if config.allowThresholdColors == nil then
+        config.allowThresholdColors = compactPartyAuraTextDefaults.allowThresholdColors
+    end
     if config.fontStyle == nil then
         config.fontStyle = compactPartyAuraTextDefaults.fontStyle
     end
@@ -225,6 +251,40 @@ local function EnsureCompactPartyAuraTextConfig(config)
     end
     if type(config.textOffsetY) ~= "number" then
         config.textOffsetY = compactPartyAuraTextDefaults.textOffsetY
+    end
+
+    if config.stackEnabled == nil then
+        config.stackEnabled = compactPartyAuraTextDefaults.stackEnabled
+    end
+    if config.hideStackText == nil then
+        config.hideStackText = compactPartyAuraTextDefaults.hideStackText
+    end
+    if config.stackFont == nil then
+        config.stackFont = compactPartyAuraTextDefaults.stackFont
+    end
+    if type(config.stackSize) ~= "number" then
+        config.stackSize = compactPartyAuraTextDefaults.stackSize
+    end
+    if config.stackStyle == nil then
+        config.stackStyle = compactPartyAuraTextDefaults.stackStyle
+    end
+    if config.stackAnchor == nil then
+        config.stackAnchor = compactPartyAuraTextDefaults.stackAnchor
+    end
+    if type(config.stackOffsetX) ~= "number" then
+        config.stackOffsetX = compactPartyAuraTextDefaults.stackOffsetX
+    end
+    if type(config.stackOffsetY) ~= "number" then
+        config.stackOffsetY = compactPartyAuraTextDefaults.stackOffsetY
+    end
+    if type(config.stackColor) ~= "table" then
+        config.stackColor = CopyTable(compactPartyAuraTextDefaults.stackColor)
+    else
+        local defaultStackColor = compactPartyAuraTextDefaults.stackColor
+        if config.stackColor.r == nil then config.stackColor.r = defaultStackColor.r end
+        if config.stackColor.g == nil then config.stackColor.g = defaultStackColor.g end
+        if config.stackColor.b == nil then config.stackColor.b = defaultStackColor.b end
+        if config.stackColor.a == nil then config.stackColor.a = defaultStackColor.a end
     end
 
     if type(config.textColor) ~= "table" then
@@ -249,11 +309,15 @@ local function IsCompactPartyAuraConfigAtDefaults(config)
     local color = config.textColor
     local defaultColor = defaults.textColor
 
+    local stackColor = config.stackColor
+    local defaultStackColor = defaults.stackColor
+
     return config.enabled == defaults.enabled
         and config.raidEnabled == defaults.raidEnabled
         and config.font == defaults.font
         and config.fontSize == defaults.fontSize
         and config.defensiveBuffFontSize == defaults.defensiveBuffFontSize
+        and config.allowThresholdColors == defaults.allowThresholdColors
         and config.fontStyle == defaults.fontStyle
         and config.drawSwipe == defaults.drawSwipe
         and config.edgeEnabled == defaults.edgeEnabled
@@ -261,11 +325,24 @@ local function IsCompactPartyAuraConfigAtDefaults(config)
         and config.textAnchor == defaults.textAnchor
         and config.textOffsetX == defaults.textOffsetX
         and config.textOffsetY == defaults.textOffsetY
+        and config.stackEnabled == defaults.stackEnabled
+        and config.hideStackText == defaults.hideStackText
+        and config.stackFont == defaults.stackFont
+        and config.stackSize == defaults.stackSize
+        and config.stackStyle == defaults.stackStyle
+        and config.stackAnchor == defaults.stackAnchor
+        and config.stackOffsetX == defaults.stackOffsetX
+        and config.stackOffsetY == defaults.stackOffsetY
         and type(color) == "table"
         and color.r == defaultColor.r
         and color.g == defaultColor.g
         and color.b == defaultColor.b
         and color.a == defaultColor.a
+        and type(stackColor) == "table"
+        and stackColor.r == defaultStackColor.r
+        and stackColor.g == defaultStackColor.g
+        and stackColor.b == defaultStackColor.b
+        and stackColor.a == defaultStackColor.a
 end
 
 local function MigrateLegacyPartyRaidFramesConfig(profile)
@@ -314,6 +391,9 @@ local function MigrateLegacyPartyRaidFramesConfig(profile)
         if legacyCategory.defensiveBuffFontSize ~= nil then
             explicitCompactConfig.defensiveBuffFontSize = legacyCategory.defensiveBuffFontSize
         end
+        if legacyCategory.allowThresholdColors ~= nil then
+            explicitCompactConfig.allowThresholdColors = legacyCategory.allowThresholdColors and true or false
+        end
         if legacyCategory.fontStyle ~= nil then
             explicitCompactConfig.fontStyle = legacyCategory.fontStyle
         end
@@ -348,12 +428,12 @@ MCE.DurationTextColorDefaults = DurationTextColorDefaults
 MCE.EnsureDurationTextColorConfig = EnsureDurationTextColorConfig
 MCE.EnsureCompactPartyAuraTextConfig = EnsureCompactPartyAuraTextConfig
 
-local cooldownManagerDefaults = CategoryDefaults(false, 18)
+local cooldownManagerDefaults = CategoryDefaults(C.Categories.CooldownManager, false, 18)
 cooldownManagerDefaults.essentialFontSize = C.Defaults.CooldownManager.EssentialFontSize
 cooldownManagerDefaults.utilityFontSize = C.Defaults.CooldownManager.UtilityFontSize
 cooldownManagerDefaults.buffIconFontSize = C.Defaults.CooldownManager.BuffIconFontSize
 
-local miniCCDefaults = CategoryDefaults(false, 18)
+local miniCCDefaults = CategoryDefaults(C.Categories.MiniCC, false, 18)
 miniCCDefaults.ccFontSize = C.Defaults.MiniCC.CCFontSize
 miniCCDefaults.ccHideCountdownNumbers = C.Defaults.MiniCC.CCHideCountdownNumbers
 miniCCDefaults.nameplateFontSize = C.Defaults.MiniCC.NameplateFontSize
@@ -363,6 +443,13 @@ miniCCDefaults.portraitHideCountdownNumbers = C.Defaults.MiniCC.PortraitHideCoun
 miniCCDefaults.overlayFontSize = C.Defaults.MiniCC.OverlayFontSize
 miniCCDefaults.overlayHideCountdownNumbers = C.Defaults.MiniCC.OverlayHideCountdownNumbers
 
+local sArenaDefaults = CategoryDefaults(C.Categories.SArena, false, 18)
+sArenaDefaults.classIconFontSize = C.Defaults.SArena.ClassIconFontSize
+sArenaDefaults.drFontSize = C.Defaults.SArena.DRFontSize
+sArenaDefaults.trinketRacialFontSize = C.Defaults.SArena.TrinketRacialFontSize
+
+local tellMeWhenDefaults = CategoryDefaults(C.Categories.TellMeWhen, false, C.Defaults.TellMeWhen.FontSize)
+
 local compactPartyAuraDefaults = C.Defaults.CompactPartyAuraText
 compactPartyAuraTextDefaults = {
     enabled = compactPartyAuraDefaults.Enabled,
@@ -370,6 +457,7 @@ compactPartyAuraTextDefaults = {
     font = compactPartyAuraDefaults.Font,
     fontSize = compactPartyAuraDefaults.FontSize,
     defensiveBuffFontSize = compactPartyAuraDefaults.DefensiveBuffFontSize,
+    allowThresholdColors = C.Defaults.AllowThresholdColorsByCategory[C.Categories.CompactPartyAura] == true,
     fontStyle = compactPartyAuraDefaults.FontStyle,
     drawSwipe = compactPartyAuraDefaults.DrawSwipe,
     edgeEnabled = compactPartyAuraDefaults.EdgeEnabled,
@@ -378,6 +466,15 @@ compactPartyAuraTextDefaults = {
     textAnchor = compactPartyAuraDefaults.TextAnchor,
     textOffsetX = compactPartyAuraDefaults.TextOffsetX,
     textOffsetY = compactPartyAuraDefaults.TextOffsetY,
+    stackEnabled = compactPartyAuraDefaults.StackEnabled,
+    hideStackText = compactPartyAuraDefaults.HideStackText,
+    stackFont = compactPartyAuraDefaults.StackFont,
+    stackSize = compactPartyAuraDefaults.StackSize,
+    stackStyle = compactPartyAuraDefaults.StackStyle,
+    stackColor = CopyTable(compactPartyAuraDefaults.StackColor),
+    stackAnchor = compactPartyAuraDefaults.StackAnchor,
+    stackOffsetX = compactPartyAuraDefaults.StackOffsetX,
+    stackOffsetY = compactPartyAuraDefaults.StackOffsetY,
 }
 
 MCE.defaults = {
@@ -391,10 +488,11 @@ MCE.defaults = {
         categories = {
             [C.Categories.Actionbar] = actionbarDefaults,
             [C.Categories.Nameplate] = nameplateDefaults,
-            [C.Categories.Unitframe] = CategoryDefaults(false, 12),
+            [C.Categories.Unitframe] = unitframeDefaults,
             [C.Categories.CooldownManager] = cooldownManagerDefaults,
             [C.Categories.MiniCC] = miniCCDefaults,
-            [C.Categories.Global] = CategoryDefaults(false, 18),
+            [C.Categories.SArena] = sArenaDefaults,
+            [C.Categories.TellMeWhen] = tellMeWhenDefaults,
         },
     },
 }
@@ -421,12 +519,23 @@ function MCE:UpgradeProfile()
     profile.compactPartyAuraText = EnsureCompactPartyAuraTextConfig(profile.compactPartyAuraText)
 end
 
+function MCE:HandleProfileUpdated()
+    if self.suppressProfileCallbacks then return end
+
+    self:UpgradeProfile()
+    self:ForceUpdateAll(true)
+    AceConfigRegistry:NotifyChange(addonName)
+end
+
 -- =========================================================================
 -- ACE LIFECYCLE
 -- =========================================================================
 
 function MCE:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(C.Addon.SavedVariables, self.defaults, true)
+    self.db.RegisterCallback(self, "OnProfileChanged", "HandleProfileUpdated")
+    self.db.RegisterCallback(self, "OnProfileCopied", "HandleProfileUpdated")
+    self.db.RegisterCallback(self, "OnProfileReset", "HandleProfileUpdated")
     self:UpgradeProfile()
     self.pendingOptionRefresh = nil
     self.pendingOptionRefreshFullScan = false
@@ -449,7 +558,8 @@ function MCE:OnInitialize()
     AceConfigDialog:AddToBlizOptions(addonName, L["Party / Raid Frames"], C.Addon.ShortName, C.Categories.CompactPartyAura)
     AceConfigDialog:AddToBlizOptions(addonName, L["CooldownManager"], C.Addon.ShortName, C.Categories.CooldownManager)
     AceConfigDialog:AddToBlizOptions(addonName, L["MiniCC"], C.Addon.ShortName, C.Categories.MiniCC)
-    AceConfigDialog:AddToBlizOptions(addonName, L["Others"], C.Addon.ShortName, C.Categories.Global)
+    AceConfigDialog:AddToBlizOptions(addonName, L["sArena"], C.Addon.ShortName, C.Categories.SArena)
+    AceConfigDialog:AddToBlizOptions(addonName, L["TellMeWhen"], C.Addon.ShortName, C.Categories.TellMeWhen)
     AceConfigDialog:AddToBlizOptions(addonName, L["Help & Support"], C.Addon.ShortName, "help")
     AceConfigDialog:AddToBlizOptions(addonName, L["Profiles"], C.Addon.ShortName, "profiles")
 

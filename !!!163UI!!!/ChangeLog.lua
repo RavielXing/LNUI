@@ -8,6 +8,30 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年3月26日更新内容][463版]：|r
+1.老农聊天条(LNuiChat)：
+I、新增缩放功能
+II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道信息
+Ⅲ、“表”或“笑脸”图标，新增表情动作功能
+2.背包增强插件(Baganator)升级到794
+3.家宅装饰清单(HomeBound)升级到1.37_CN
+4.全职业天赋汇总(MurlokExport)升级到20260325.015929
+5.姓名板助手(Platynator)升级到351
+6.地图NPC标记(RoyMapGuide)升级到1.5
+7.任务导航线(WaypointUI)升级到1.4.1
+8.大米路线规划(MythicDungeonTools)升级到6.0.9
+9.团队报警(DBM)（DBM-Core-12.0.33、DBM-Dungeons-r239）
+10.老农工具箱(LNui)升级到20260324
+11.稀有精英探测(RareScanner)升级到12.0.1.19
+12.大米计时增强(AngryKeystones)升级到0.32.23
+13.技能冷却计时(MinimalistCooldownEdge)升级到3.6.6
+14.SUF头像增强(ShadowedUnitFrames)升级到4.5.0
+15.装备装等观察(ItemInfoOverlay)升级到2.4.1-1
+16.装备绿字百分比(MidnightRatings)升级到1.6.4
+17.大米战利品查询(KeystoneLoot)升级到2.1.6
+18.便捷小工具插件(Plumber)升级到1.9.0
+19.优化和修复
+
 |cff19CCF9[2026年3月22日更新内容][462-1版]：|r
 1.老农聊天条(LNuiChat)：
 I、修复频道错乱问题
@@ -16,7 +40,7 @@ III、新增输入框依附聊天框或聊天条
 2.装备绿字百分比(MidnightRatings)升级到1.6.1
 3.大米计时增强(AngryKeystones)升级到0.32.22
 4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.23
-5大米战利品查询(KeystoneLoot)升级到2.1.4
+5.大米战利品查询(KeystoneLoot)升级到2.1.4
 6.全职业天赋汇总(MurlokExport)升级到20260322.020052
 7.背包物品同步(Syndicator)升级到265
 8.技能冷却计时(MinimalistCooldownEdge)升级到3.5.7

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 462.1
+    local version = 463
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,24 +140,29 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月22日更新内容][462-1版]：|r
+        content:SetText([[|cff19CCF9[2026年3月26日更新内容][463版]：|r
 1.老农聊天条(LNuiChat)：
-I、修复频道错乱问题
-II、优化历史聊天（感谢 飞飞飞125 @ NGA）
-III、新增输入框依附聊天框或聊天条
-2.装备绿字百分比(MidnightRatings)升级到1.6.1
-3.大米计时增强(AngryKeystones)升级到0.32.22
-4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.23
-5大米战利品查询(KeystoneLoot)升级到2.1.4
-6.全职业天赋汇总(MurlokExport)升级到20260322.020052
-7.背包物品同步(Syndicator)升级到265
-8.技能冷却计时(MinimalistCooldownEdge)升级到3.5.7
-9.控制技能提示(MiniCC)升级到2.37.0
-10.地图NPC标记(RoyMapGuide)升级到1.4
-11.角色进度查询(SavedInstances)升级到12.0.4
-12.便捷小工具插件(Plumber)升级到1.8.9-f
-13.老农工具箱(LNui)升级到20260322
-14.修复一些已知的Bug
+I、新增缩放功能
+II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道信息
+Ⅲ、“表”或“笑脸”图标，新增表情动作功能
+2.背包增强插件(Baganator)升级到794
+3.家宅装饰清单(HomeBound)升级到1.37_CN
+4.全职业天赋汇总(MurlokExport)升级到20260325.015929
+5.姓名板助手(Platynator)升级到351
+6.地图NPC标记(RoyMapGuide)升级到1.5
+7.任务导航线(WaypointUI)升级到1.4.1
+8.大米路线规划(MythicDungeonTools)升级到6.0.9
+9.团队报警(DBM)（DBM-Core-12.0.33、DBM-Dungeons-r239）
+10.老农工具箱(LNui)升级到20260324
+11.稀有精英探测(RareScanner)升级到12.0.1.19
+12.大米计时增强(AngryKeystones)升级到0.32.23
+13.技能冷却计时(MinimalistCooldownEdge)升级到3.6.6
+14.SUF头像增强(ShadowedUnitFrames)升级到4.5.0
+15.装备装等观察(ItemInfoOverlay)升级到2.4.1-1
+16.装备绿字百分比(MidnightRatings)升级到1.6.4
+17.大米战利品查询(KeystoneLoot)升级到2.1.6
+18.便捷小工具插件(Plumber)升级到1.9.0
+19.优化和修复
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

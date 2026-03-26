@@ -47,10 +47,6 @@ function RSSearchMixin:OnShow()
 	self.EditBox:ClearFocus();
 end
 
-function RSSearchMixin:RefreshPOIs()
-	RSProvider.RefreshAllDataProviders()
-end
-
 RSSearchBoxMixin = { };
 
 function RSSearchBoxMixin:OnEnterPressed()
@@ -58,14 +54,16 @@ function RSSearchBoxMixin:OnEnterPressed()
 end
 
 function RSSearchBoxMixin:OnMouseEnter()
-	RSTooltip.Tooltip:SetOwner(self, "ANCHOR_RIGHT");
-	GameTooltip_SetTitle(RSTooltip.Tooltip, AL["MAP_SEARCHER_TOOLTIP_TITLE"]);
-	GameTooltip_AddNormalLine(RSTooltip.Tooltip, AL["MAP_SEARCHER_TOOLTIP_DESC"]);
-	RSTooltip.Tooltip:Show();
+	local tooltip = RSTooltip.Tooltip
+	tooltip:SetOwner(self, "ANCHOR_RIGHT");
+	GameTooltip_SetTitle(tooltip, AL["MAP_SEARCHER_TOOLTIP_TITLE"]);
+	GameTooltip_AddNormalLine(tooltip, AL["MAP_SEARCHER_TOOLTIP_DESC"]);
+	tooltip:Show();
 end
 
 function RSSearchBoxMixin:OnMouseLeave()
-	RSTooltip.Tooltip:Hide();
+	local tooltip = RSTooltip.Tooltip
+	tooltip:Hide();
 end
 
 function RSSearchBoxMixin:OnMouseDown()
@@ -81,6 +79,6 @@ end
 function RSSearchBoxMixin:RefreshAll()
 	self:ClearFocus();
 	RSGeneralDB.SetWorldMapTextFilter(self:GetText())
-	self:GetParent():RefreshPOIs()
+	RSProvider.RefreshAllDataProviders()
 	RSMinimap.RefreshAllData(true)
 end

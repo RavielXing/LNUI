@@ -10,7 +10,7 @@
 ## Category-zhTW: 地圖
 ## Notes: 全地图NPC标记
 ## Author: NGA二十发寒冰箭Roy
-## Version: 1.4
+## Version: 1.5
 ## SavedVariables: RoyMapGuideDB
 
 Config.lua

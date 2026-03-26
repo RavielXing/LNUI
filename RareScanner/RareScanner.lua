@@ -31,6 +31,7 @@ local RSQuestTracker = private.ImportLib("RareScannerQuestTracker")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSHyperlinks = private.ImportLib("RareScannerHyperlinks")
+local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 
 -- RareScanner services
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
@@ -618,14 +619,21 @@ function RareScanner:OnInitialize()
 	self:SetupOptions()
 
 	-- Setup our map provider
-	local provider = CreateFromMixins(RareScannerDataProviderMixin)
-	WorldMapFrame:AddDataProvider(provider);
-	RSProvider.AddDataProvider(provider)
+	RSWorldMap:OnLoad()
+	
+	-- Add map dataproviver
+	local function OnMapSetCallback(_, mapID)
+		RSWorldMap:WaitForCanvasReady(function(isReady)
+			RSProvider.AddDataProvider(RareScannerDataProviderMixin)
+		end)
+	    
+	    EventRegistry:UnregisterCallback("MapCanvas.MapSet", OnMapSetCallback)
+	end
+	EventRegistry:RegisterCallback("MapCanvas.MapSet", OnMapSetCallback)
 
 	-- Add search inputbox
 	local searchFrame = CreateFrame("FRAME", nil, WorldMapFrame, "WorldMapRSSearchTemplate");
 	searchFrame:SetPoint("CENTER", WorldMapFrame:GetCanvasContainer(), "TOP", 0, 0);
-	searchFrame.relativeFrame = WorldMapFrame:GetCanvasContainer()
 
 	-- Add options button to the world map
 	RSMap.LoadWorldMapButton()

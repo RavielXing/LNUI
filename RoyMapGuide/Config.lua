@@ -130,10 +130,12 @@ local DB = {
             { type = "Slider", var = "globalMarkerSize", label = "全局标记大小", default = 14, min = 8, max = 20, step = 1 },
             { type = "Slider", var = "markerFrameLevel", label = "标记层级", default = 2200, min = 1, max = 5000, step = 1 },
             { type = "Slider", var = "markerZoomThreshold", label = "聚合标记切换阈值", default = 2, min = 0, max = 8, step = 1, tooltip = "控制地图放大时，从聚合标记切换成独立标记的滚轮次数\n\n原生地图缩放共有8级，对应7次滚轮缩放\n\n值=1-7：放大前聚合标记，放大后独立标记\n值=0：始终使用独立标记\n值=8：始终使用聚合标记" },
+            { type = "Slider", var = "dynamicMarkerYOffset", label = "原生标记偏移", default = 0, min = -30, max = 30, step = 1, tooltip = "调整覆盖在暴雪原生图标（传送门/地下堡/副本等动态捕获类）上的文本标记的Y轴位置" },
             { type = "DropDown", var = "mapMarkerType", label = "标记显示类型", default = "ICON", options = markerTypeOptions },--lnui
             { type = "DropDown", var = "mapMarkerTextOutline", label = "文本标记样式", default = "OUTLINE", options = textOutlineOptions },
             { type = "DropDown", var = "mapMarkerIconGlow", label = "图标标记样式", default = "GLOW", options = iconGlowOptions },--lnui
             { type = "CheckBox", var = "mapMarkerTooltips", label = "鼠标提示", default = true, tooltip = "显示标记的额外提示信息" },--lnui
+            { type = "CheckBox", var = "enableMarkerWaypoint", label = "标记路径", default = false, tooltip = "左键点击创建路径点，右键点击取消路径点" },
             { type = "CheckBox", var = "mapMarkerProfessionFilter", label = "专业过滤", default = true, tooltip = "只显示你学习的专业，钓鱼烹饪考古除外" },--lnui
             -- 城市标记
             {
@@ -232,10 +234,12 @@ local callbackMap = {
     ["globalMarkerSize"] = function() ns:ToggleMapMarkers() end,
     ["markerFrameLevel"] = function() ns:ToggleMapMarkers() end,
     ["markerZoomThreshold"] = function() ns:ToggleMapMarkers() end,
+    ["dynamicMarkerYOffset"] = function() ns:ToggleMapMarkers() end,
     ["mapMarkerType"] = function() ns:ToggleMapMarkers() end,
     ["mapMarkerTextOutline"] = function() ns:ToggleMapMarkers() end,
     ["mapMarkerIconGlow"] = function() ns:ToggleMapMarkers() end,
     ["mapMarkerTooltips"] = function() ns:ToggleMapMarkers() end,
+    ["enableMarkerWaypoint"] = function(value) ns:ToggleMarkerWaypoint(value) end,
     ["mapMarkerProfessionFilter"] = function() ns:ToggleMapMarkers() end,
     -- 联盟
     ["showStormwind"] = function() ns:ToggleMapMarkers() end,
@@ -499,6 +503,11 @@ local function initializeSettings()
     changelog:SetJustifyH("LEFT")
     changelog:SetSpacing(10)
     changelog:SetText([[
+【2026.3.23】v1.5
+・添加标记创建路径点功能，左键创建，右键取消
+・添加原生标记文本偏移功能
+・修复已知标记错误
+
 【2026.3.20】v1.4
 标记
 ・添加时间流、千禧阈限、宿敌地下堡、剥皮稀有标记

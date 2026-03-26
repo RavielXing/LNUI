@@ -174,7 +174,6 @@ private.NPC_INFO = {
 	[252897] = { zoneID = 0, displayID = 127813 }; --Enslaved Voidcaster
 	[253342] = { zoneID = 0, displayID = 137973 }; --Xal'atath <The Harbinger>
 	[254092] = { zoneID = 0, displayID = 106055 }; --Eternus
-	[256569] = { zoneID = 0, displayID = 121772 }; --Abandoned Restoration Stone
 	[256817] = { zoneID = 0, displayID = 138028 }; --Infiltrator Gulkat
 	[213665] = { zoneID = {
 				[1] = { x = 4443, y = 3509, artID = { 2 }, overlay = { "4443-3509" } };
@@ -4053,7 +4052,7 @@ private.NPC_INFO = {
 	[248459] = { zoneID = 2405, artID = { 1936 }, x = 2875, y = 7025, overlay = { "2903-6954" }, displayID = 105960, questReset = true, questID = { 94458 }, warbandQuestID = { 94764 } }; --The Many-Broken
 	[248700] = { zoneID = 2405, artID = { 1936 }, x = 2814, y = 6593, overlay = { "2814-6593" }, displayID = 120063, questReset = true, questID = { 94462 }, warbandQuestID = { 94750 } }; --Abysslick
 	[248791] = { zoneID = 2405, artID = { 1936 }, x = 3010, y = 6931, overlay = { "3011-6650","3027-6963","2940-6840" }, displayID = 139028, questReset = true, questID = { 94459 }, warbandQuestID = { 94765 } }; --Voidseer Orivane <Architect of Nothing>
-	[248823] = { zoneID = 2405, artID = { 1936 }, x = 2444, y = 6793, overlay = { "2460-6780" }, displayID = 75493, questReset = true }; --Blackcore
+	[248823] = { zoneID = 2405, artID = { 1936 }, x = 2444, y = 6793, overlay = { "2460-6780" }, displayID = 75493, questID = { 94463 }, warbandQuestID = { 94753 }, questReset = true }; --Blackcore
 	[256770] = { zoneID = 2405, artID = { 1936 }, x = 3548, y = 5023, overlay = { "3548-5023" }, displayID = 131609, questReset = true, questID = { 93884 }, warbandQuestID = { 94752 }, achievementID = { 62130 } }; --Bilemaw the Gluttonous <Apex Predator>
 	[256808] = { zoneID = 2405, artID = { 1936 }, x = 4880, y = 5317, overlay = { "4880-5317" }, displayID = 142956, questReset = true, questID = { 93895 }, warbandQuestID = { 94763 }, achievementID = { 62130 } }; --Ravengerus
 	[256821] = { zoneID = 2405, artID = { 1936 }, x = 5394, y = 6272, overlay = { "5394-6272" }, displayID = 139841, questReset = true, questID = { 93896 }, warbandQuestID = { 94755 }, achievementID = { 62130 } }; --Far'thana the Mad
@@ -4106,7 +4105,7 @@ private.NPC_INFO = {
 	[245691] = { zoneID = 2437, artID = { 1963 }, x = 4647, y = 4354, overlay = { "4647-4354" }, displayID = 129470, questReset = true, questID = { 91072 }, warbandQuestID = { 94709 }, achievementID = { 62122 } }; --The Decaying Diamondback
 	[245692] = { zoneID = 2437, artID = { 1963 }, x = 4528, y = 4170, overlay = { "4528-4170" }, displayID = 137850, questReset = true, questID = { 91073 }, warbandQuestID = { 94710 }, achievementID = { 62122 } }; --Ash'an the Empowered <Vilebranch Butcher>
 	[245975] = { zoneID = 2437, artID = { 1963 }, x = 5084, y = 6492, overlay = { "5085-6516" }, displayID = 125385, questReset = true, questID = { 91174 }, warbandQuestID = { 94700 }, achievementID = { 62122 } }; --Mrrlokk
-	[247976] = { zoneID = 2437, artID = { 1963 }, x = 3900, y = 5001, overlay = { "8297-2145","3900-5003" }, displayID = 136081, questReset = true, questID = { 91634 }, warbandQuestID = { 94701 }, achievementID = { 62122 } }; --Poacher Rav'ik <Vilebranch Tribe>
+	[247976] = { zoneID = 2437, artID = { 1963 }, x = 3900, y = 5001, overlay = { "3900-5003" }, displayID = 136081, questReset = true, questID = { 91634 }, warbandQuestID = { 94701 }, achievementID = { 62122 } }; --Poacher Rav'ik <Vilebranch Tribe>
 	[257199] = { zoneID = 2444, artID = { 2066 }, x = 2862, y = 5735, overlay = { "2862-5735","2920-5520","2680-5780","2700-5600","2820-5340","2880-5880","2940-6060" }, friendly = { "A" }, displayID = 139973, questReset = true, questID = { 94461 }, warbandQuestID = { 94757 } }; --Hardin Steellock <Vidious' Proxy>
 	[257231] = { zoneID = 2444, artID = { 2066 }, x = 6968, y = 7730, overlay = { "6968-7730","6900-7920","6940-7600","7060-7900","7100-7780" }, friendly = { "H" }, displayID = 88804 }; --Gar'chak Skullcleave <Ziadan's Proxy>
 	[232098] = { zoneID = 2472, artID = { 1987 }, x = 7201, y = 8284, overlay = { "7641-7701","7219-8164","7402-7853","7239-8365","7906-7624","7340-8140","6960-8140","7040-7960","7140-8280","7160-8020","7200-7740","7340-7600","7340-7960","7420-7500","7480-7740","7580-7460","7620-7580","7700-7480","7820-7440","8000-7500","8160-7620","8180-7320","8240-7500","6720-8280","7000-8400","7000-8700","7100-8480","7240-7860","7620-7880","7640-7240","7760-7660","7800-7840","6760-8840","7080-7400","7220-7520","7280-7080","7660-7360","7940-7180","7940-7780","6820-8020","6880-7880","7020-7800","7120-7240","7480-7280","7480-8120","7500-7960","7580-7120","7020-8260","7220-7400","7240-7280","7280-8500","7380-7360","8100-7180","6860-8220","7460-7620","7760-7240","8260-7220","8380-7400","6960-7320" }, displayID = 78853, questReset = true, questID = { 90587 }, warbandQuestID = { 90676 }, achievementID = { 42761 } }; --"Chowdar" <Escaped Auction Parcel #8675308>

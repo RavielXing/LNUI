@@ -11,7 +11,7 @@
 ## Notes: Converts combat ratings to percentages with full customization.
 ## Notes-zhCN: 将属性数值转换成百分比显示，并支持自定义显示和颜色设置。
 ## Author: Meudayr_cr
-## Version: 1.6.1
+## Version: 1.6.4
 ## SavedVariables: MidnightRatingsDB
 
 Core.lua

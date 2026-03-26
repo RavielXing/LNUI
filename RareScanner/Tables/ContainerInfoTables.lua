@@ -1290,7 +1290,7 @@ private.CONTAINER_INFO = {
 	[380592] = { zoneID = 2023, artID = { 1705 }, x = 6157, y = 6780, overlay = { "6140-6760" }, reset = false, questID = { 70291 }, prof = 333 }; --Stormbound Horn
 	[380597] = { zoneID = 2023, artID = { 1705 }, x = 3542, y = 4024, overlay = { "3542-4024" }, reset = false, questID = { 70295 }, prof = 197 }; --Battle Hardened Centaur Carpet
 	[380599] = { zoneID = 2023, artID = { 1705 }, x = 6646, y = 5349, overlay = { "6650-5350","6520-5220" }, reset = false, questID = { 70303 }, prof = 197 }; --Catnip Frond
-	[380602] = { zoneID = 2023, artID = { 1705 }, x = 8640, y = 5370, overlay = { "8640-5370" }, reset = false, prof = 165 }; --Wind-Blessed Hide
+	[380602] = { zoneID = 2023, artID = { 1705 }, x = 8640, y = 5370, overlay = { "8640-5370" }, reset = false, questID = { 70300 }, prof = 165 }; --Wind-Blessed Hide
 	[380611] = { zoneID = 2023, artID = { 1705 }, x = 7923, y = 8369, overlay = { "7920-8380" }, reset = false, questID = { 70305 }, prof = 171 }; --Canteen of Suspicious Water
 	[380612] = { zoneID = 2023, artID = { 1705 }, x = 8573, y = 2519, overlay = { "8570-2520" }, reset = false, questID = { 70307 }, prof = 773 }; --Sign Language Reference Sheet
 	[380620] = { zoneID = 2023, artID = { 1705 }, x = 8111, y = 3785, overlay = { "8111-3787" }, reset = false, questID = { 70313 }, prof = 164 }; --Ancient Spear Shards

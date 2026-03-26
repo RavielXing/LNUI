@@ -8,7 +8,7 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## X-Min-Interface: 120000
-## Version: 12.0.31
+## Version: 12.0.33
 ## Author: MysticalOS
 ## LoadOnDemand: 1
 ## RequiredDeps: DBM-Core
@@ -31,7 +31,7 @@
 ## X-Curse-Project-ID: 3358
 ## X-Wago-ID: qv633o6b
 
-# localization.en.lua
+localization.en.lua
 
 VoidSpire\ImperatorAverzian.lua
 VoidSpire\Vorasius.lua

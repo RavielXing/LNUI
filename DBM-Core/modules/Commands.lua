@@ -47,7 +47,7 @@ do
 					end
 				end
 				if not DBM:MidRestrictionsActive() and notify and v.revision < self.ReleaseRevision then
-					SendChatMessage(private.chatPrefixShort .. L.YOUR_VERSION_OUTDATED, "WHISPER", nil, v.name)
+					-- SendChatMessage(private.chatPrefixShort .. L.YOUR_VERSION_OUTDATED, "WHISPER", nil, v.name)
 				end
 			elseif self.Options.ShowAllVersions and v.displayVersion and v.bwversion then--DBM & BigWigs
 				self:AddMsg(L.VERSIONCHECK_ENTRY_TWO:format(name, L.DBM .. " " .. v.displayVersion, DBM:ShowRealDate(v.revision), L.BIG_WIGS, ("%s - %s"):format(v.bwversion, v.bwhash)), false)

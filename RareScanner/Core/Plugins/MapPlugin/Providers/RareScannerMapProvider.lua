@@ -27,87 +27,64 @@ local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSGuidePOI = private.ImportLib("RareScannerGuidePOI")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 
-RareScannerDataProviderMixin = CreateFromMixins(MapCanvasDataProviderMixin);
+RareScannerDataProviderMixin = CreateFromMixins(RSWorldMapProviderMixin);
 
-function RareScannerDataProviderMixin:OnAdded(mapCanvas)
-	MapCanvasDataProviderMixin.OnAdded(self, mapCanvas);
-	self:GetMap():RegisterCallback("SetBounty", self.SetBounty, self);
+--- --------------------------------------------------------------
+--- Animations
+-- ---------------------------------------------------------------
+
+local function PingAnimation(pin, animation, POI)
+    if not animation or not POI.entityID then return end
+
+    animation:Stop()
+    animation:SetScript("OnLoop", function(self)
+        self.loops = (self.loops or 0) + 1
+        if (self.loops >= 3) then
+            RSRecentlySeenTracker.DeletePendingAnimation(POI.entityID, POI.mapID, POI.x, POI.y)
+            self:Stop()
+            self:SetLooping("NONE")
+        end
+    end)
+
+    if (RSRecentlySeenTracker.ShouldPlayAnimation(POI.entityID, POI.mapID, POI.x, POI.y)) then
+        animation.loops = 0
+        animation:SetLooping("BOUNCE")
+        animation:Play()
+    end
 end
 
-function RareScannerDataProviderMixin:OnRemoved(mapCanvas)
-	self:GetMap():UnregisterCallback("SetBounty", self.SetBounty, self);
-	MapCanvasDataProviderMixin.OnRemoved(self, mapCanvas);
-end
-
-local function pingAnimation(pin, animation, entityID, mapID, x, y)
-	if (not animation or not entityID) then
-		return
-	end
-	
-	animation:Stop()
-	animation:SetScript("OnLoop", function(self, loopState)
-		if (self.loops) then
-			self.loops = self.loops + 1
-			
-			if (self.loops == 3) then
-				RSRecentlySeenTracker.DeletePendingAnimation(entityID, mapID, x, y)
-				self:Stop()
-				self:SetLooping("NONE")
-			end
-		end
-	end)
-		
-	if (RSRecentlySeenTracker.ShouldPlayAnimation(entityID, mapID, x, y)) then
-		animation.loops = 0
-		animation:SetLooping("BOUNCE")
-		animation:Play()
-	end
+local function ShowPingForPOIs(pinIterator, configCheck)
+    for pin in pinIterator do
+        local poiList = pin.POI.POIs or { pin.POI }
+        for _, POI in ipairs(poiList) do
+            if (configCheck(POI)) then
+                PingAnimation(pin, pin.ShowPingAnim, POI)
+            end
+        end
+    end
 end
 
 function RareScannerDataProviderMixin:ShowAnimations()
-	-- Show recently seen animations
-	if (RSConfigDB.IsShowingAnimationForNpcs() or RSConfigDB.IsShowingAnimationForContainers() or RSConfigDB.IsShowingAnimationForEvents()) then
-		for pin in self:GetMap():EnumeratePinsByTemplate("RSEntityPinTemplate") do
-			if ((RSConfigDB.IsShowingAnimationForNpcs() and pin.POI.isNpc) or (RSConfigDB.IsShowingAnimationForContainers() and pin.POI.isContainer) or (RSConfigDB.IsShowingAnimationForEvents() and pin.POI.isEvent)) then
-				pingAnimation(pin, pin.ShowPingAnim, pin.POI.entityID, pin.POI.mapID, pin.POI.x, pin.POI.y)
-			end
-		end
-		for pin in self:GetMap():EnumeratePinsByTemplate("RSGroupPinTemplate") do
-			for _, childPOI in ipairs (pin.POI.POIs) do
-				if ((RSConfigDB.IsShowingAnimationForNpcs() and childPOI.isNpc) or (RSConfigDB.IsShowingAnimationForContainers() and childPOI.isContainer) or (RSConfigDB.IsShowingAnimationForEvents() and childPOI.isEvent)) then
-					pingAnimation(pin, pin.ShowPingAnim, childPOI.entityID, childPOI.mapID, childPOI.x, childPOI.y)
-				end
-			end
-		end
-	end
-end
+	local templates = { "RSEntityPinTemplate", "RSGroupPinTemplate" }
+    local typeChecks = {
+        { check = RSConfigDB.IsShowingAnimationForNpcs, field = "isNpc" },
+        { check = RSConfigDB.IsShowingAnimationForContainers, field = "isContainer" },
+        { check = RSConfigDB.IsShowingAnimationForEvents, field = "isEvent" },
+    }
 
-function RareScannerDataProviderMixin:SetBounty(bountyQuestID, bountyFactionID, bountyFrameType)
-	local changed = self.bountyQuestID ~= bountyQuestID;
-	if (changed) then
-		self.bountyQuestID = bountyQuestID;
-		self.bountyFactionID = bountyFactionID;
-		self.bountyFrameType = bountyFrameType;
-		if (self:GetMap()) then
-			self:RefreshAllData();
-		end
-	end
-end
-
-function RareScannerDataProviderMixin:GetBountyInfo()
-	return self.bountyQuestID, self.bountyFactionID, self.bountyFrameType;
-end
-
-function RareScannerDataProviderMixin:OnMapChanged()
-	self:RefreshAllData();
-end
-
-function RareScannerDataProviderMixin:OnHide()
-	self:RemoveAllData()
-end
-
-function RareScannerDataProviderMixin:OnShow()
-	self:ShowAnimations()
+    for _, template in ipairs(templates) do
+        local pins = self:GetMap():EnumeratePinsByTemplate(template)
+        if (pins) then
+	        ShowPingForPOIs(pins, function(poi)
+	            for _, t in ipairs(typeChecks) do
+	                if (t.check() and poi[t.field]) then
+	                    return true
+	                end
+	            end
+	            return false
+	        end)
+	    end
+    end
 end
 
 function RareScannerDataProviderMixin:RemoveAllData()
@@ -171,7 +148,7 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 		-- If its a group it doesn't matter, because there are several entities inside
 		local filtered = false
 		if (POI.isNpc) then
-			for pin in self:GetMap():EnumeratePinsByTemplate("AreaPOIPinTemplate") do
+			for pin in WorldMapFrame:EnumeratePinsByTemplate("AreaPOIPinTemplate") do
 				if (pin.name == POI.name) then
 					RSLogger:PrintDebugMessageEntityID(POI.entityID, string.format("Saltado NPC [%s]: Hay un vignette del juego mostrándolo (AreaPOI).", POI.entityID))
 					filtered = true
@@ -237,7 +214,7 @@ function RareScannerDataProviderMixin:RefreshAllData(fromOnShow)
 	end
 	
 	-- Show animations
-	if (self:GetMap():IsShown()) then
+	if (self:GetMap():GetMapFrame():IsShown()) then
 		self:ShowAnimations()
 	end
 end

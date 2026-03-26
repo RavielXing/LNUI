@@ -21,7 +21,6 @@ end
 -- =========================================================================
 -- 2. CONSTANTS & DEFAULTS
 -- =========================================================================
--- Rel = Blizzard's backend mathematical weight relative to Critical Strike
 local STAT_CONFIG = {
     { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
     { ID = CR_HASTE_MELEE,             Name = ITEM_MOD_HASTE_RATING_SHORT, Type="HASTE",    Rel = 1.0 },
@@ -31,16 +30,13 @@ local STAT_CONFIG = {
     { ID = CR_AVOIDANCE,               Name = STAT_AVOIDANCE,             Type="TERTIARY", Rel = 0.8000 }, 
     { ID = CR_SPEED,                   Name = STAT_SPEED,                 Type="TERTIARY", Rel = 0.2500 }, 
     
-    -- Profession Gathering Stats (Static Conversion Rates)
-    { ID = "FINESSE",                  Name = ITEM_MOD_FINESSE_SHORT,      Type="TERTIARY", StaticRate = 10 },
-    { ID = "PERCEPTION",               Name = ITEM_MOD_PERCEPTION_SHORT,   Type="TERTIARY", StaticRate = 10 },
-    { ID = "DEFTNESS",                 Name = ITEM_MOD_DEFTNESS_SHORT,     Type="TERTIARY", StaticRate = 3 },
-
-    -- Profession Crafting Stats (Static Conversion Rates)
-    { ID = "RESOURCEFULNESS",          Name = ITEM_MOD_RESOURCEFULNESS_SHORT, Type="TERTIARY", StaticRate = 10 },
-    { ID = "MULTICRAFT",               Name = ITEM_MOD_MULTICRAFT_SHORT,      Type="TERTIARY", StaticRate = 10 },
-    { ID = "INGENUITY",                Name = ITEM_MOD_INGENUITY_SHORT,       Type="TERTIARY", StaticRate = 10 },
-    { ID = "CRAFTING_SPEED",           Name = ITEM_MOD_CRAFTING_SPEED_SHORT,  Type="TERTIARY", StaticRate = 10 },
+    { ID = "FINESSE",                  Name = "Finesse",      Type="TERTIARY", StaticRate = 10 },
+    { ID = "PERCEPTION",               Name = "Perception",   Type="TERTIARY", StaticRate = 10 },
+    { ID = "DEFTNESS",                 Name = "Deftness",     Type="TERTIARY", StaticRate = 3 },
+    { ID = "RESOURCEFULNESS",          Name = "Resourcefulness", Type="TERTIARY", StaticRate = 10 },
+    { ID = "MULTICRAFT",               Name = "Multicraft",      Type="TERTIARY", StaticRate = 10 },
+    { ID = "INGENUITY",                Name = "Ingenuity",       Type="TERTIARY", StaticRate = 10 },
+    { ID = "CRAFTING_SPEED",           Name = "Crafting Speed",  Type="TERTIARY", StaticRate = 10 },
 }
 
 local DEFAULTS = {
@@ -52,36 +48,30 @@ local DEFAULTS = {
     enableComparison = true, 
     enableProfessions = true, 
     enableAuras = false, 
-    colorMode   = "MAINTAIN",
+    colorMode   = "MAINTAIN", 
     customColor = {r=1, g=0.99, b=0.01, hex="fffc03"},
     statColors  = {
-        CRIT    = {r=1, g=0.99, b=0.01, hex="fffc03"}, -- Yellow
-        HASTE   = {r=0.18, g=0.76, b=0.49, hex="2ec27e"}, -- Green
-        MASTERY = {r=0.76, g=0.18, b=0.18, hex="c22e2e"}, -- Red
-        VERS    = {r=0.18, g=0.55, b=0.76, hex="2e8cc2"}, -- Blue
-        TERTIARY= {r=1, g=1, b=1, hex="ffffff"},       -- White
-    }
+        CRIT    = {r=1, g=0.99, b=0.01, hex="fffc03"},
+        HASTE   = {r=0.18, g=0.76, b=0.49, hex="2ec27e"},
+        MASTERY = {r=0.76, g=0.18, b=0.18, hex="c22e2e"},
+        VERS    = {r=0.18, g=0.55, b=0.76, hex="2e8cc2"},
+        TERTIARY= {r=1, g=1, b=1, hex="ffffff"},
+    },
+    savedRates  = {}
 }
 
--- HIGH-SPEED SPLIT CACHE (Zero-Allocation)
-local MR_CacheMain = {}
-local MR_CacheComp = {}
-
 local ACTIVE_RATES = {}
-
--- PRE-BUILT PATTERN CACHE
 local STAT_PATTERNS = {}
 
 -- =========================================================================
 -- 3. HELPER FUNCTIONS
 -- =========================================================================
-
 local function InitializeDB()
     if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
     if not MidnightRatingsDB.statColors then MidnightRatingsDB.statColors = CopyTable(DEFAULTS.statColors) end
     if not MidnightRatingsDB.customColor then MidnightRatingsDB.customColor = CopyTable(DEFAULTS.customColor) end
+    if not MidnightRatingsDB.savedRates then MidnightRatingsDB.savedRates = {} end
     
-    -- Safe fallback injector for users upgrading
     for k, v in pairs(DEFAULTS) do
         if MidnightRatingsDB[k] == nil then
             MidnightRatingsDB[k] = v
@@ -91,47 +81,74 @@ end
 
 local function UpdateActiveRates()
     local baseRate = nil
+    local masteryCoefficient = 1
     
-    local _, masteryCoefficient = GetMasteryEffect()
-    if not masteryCoefficient or masteryCoefficient == 0 then masteryCoefficient = 1 end
+    pcall(function()
+        local _, coef = GetMasteryEffect()
+        if coef and coef > 0 then masteryCoefficient = coef end
+    end)
+    
+    local hasteMultiplier = 1
+    pcall(function()
+        local hasteBonus = GetCombatRatingBonus(CR_HASTE_MELEE)
+        if hasteBonus and hasteBonus > 0 then
+            local sheetHaste = nil
+            if GetHaste then sheetHaste = GetHaste()
+            elseif GetMeleeHaste then sheetHaste = GetMeleeHaste()
+            elseif UnitSpellHaste then sheetHaste = UnitSpellHaste("player") end
+            
+            if sheetHaste then
+                hasteMultiplier = (100 + sheetHaste) / (100 + hasteBonus)
+            end
+        end
+    end)
     
     for _, config in ipairs(STAT_CONFIG) do
         if config.StaticRate then
             ACTIVE_RATES[config.ID] = config.StaticRate
         else
-            local rating = GetCombatRating(config.ID)
-            local bonus = GetCombatRatingBonus(config.ID)
+            local rating, bonus = 0, 0
+            pcall(function()
+                rating = GetCombatRating(config.ID)
+                bonus = GetCombatRatingBonus(config.ID)
+            end)
             
             if config.ID == CR_MASTERY and bonus then
                 bonus = bonus * masteryCoefficient
             end
             
             if rating and bonus and rating > 0 and bonus > 0 then
-                local rate = rating / bonus
-                ACTIVE_RATES[config.ID] = rate
+                local rawRate = rating / bonus
+                local effectiveRate = rawRate
                 
-                if not baseRate and config.Rel == 1.0 and config.ID ~= CR_MASTERY then
-                    baseRate = rate
+                if config.ID == CR_MASTERY then effectiveRate = rawRate / masteryCoefficient
+                elseif config.ID == CR_HASTE_MELEE then effectiveRate = rawRate / hasteMultiplier end
+                
+                ACTIVE_RATES[config.ID] = effectiveRate
+                MidnightRatingsDB.savedRates[config.ID] = effectiveRate 
+                
+                if not baseRate and config.Rel == 1.0 and config.ID == CR_CRIT_MELEE then
+                    baseRate = rawRate
                 end
-            else
-                ACTIVE_RATES[config.ID] = nil 
+            elseif MidnightRatingsDB.savedRates[config.ID] then
+                ACTIVE_RATES[config.ID] = MidnightRatingsDB.savedRates[config.ID]
             end
         end
     end
     
-    if not baseRate and ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] then
-        baseRate = ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] / 1.2058
-    end
+    if not baseRate then 
+        if ACTIVE_RATES[CR_HASTE_MELEE] then baseRate = ACTIVE_RATES[CR_HASTE_MELEE] * hasteMultiplier
+        elseif ACTIVE_RATES[CR_MASTERY] then baseRate = ACTIVE_RATES[CR_MASTERY] * masteryCoefficient
+        elseif ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] then baseRate = ACTIVE_RATES[CR_VERSATILITY_DAMAGE_DONE] / 1.2058
+        else baseRate = 350 end 
+    end 
     
-    if baseRate then
-        for _, config in ipairs(STAT_CONFIG) do
-            if not config.StaticRate and not ACTIVE_RATES[config.ID] and config.Rel then
-                local calcRate = baseRate * config.Rel
-                if config.ID == CR_MASTERY then
-                    calcRate = calcRate / masteryCoefficient
-                end
-                ACTIVE_RATES[config.ID] = calcRate
-            end
+    for _, config in ipairs(STAT_CONFIG) do
+        if not config.StaticRate and not ACTIVE_RATES[config.ID] and config.Rel then
+            local calcRate = baseRate * config.Rel
+            if config.ID == CR_MASTERY then calcRate = calcRate / masteryCoefficient
+            elseif config.ID == CR_HASTE_MELEE then calcRate = calcRate / hasteMultiplier end
+            ACTIVE_RATES[config.ID] = calcRate
         end
     end
 end
@@ -159,22 +176,14 @@ local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, pr
 
     local percent = value / rate
     local colorHex = GetColorHex(configType, db, inComparison)
-
-    local valueContent = ""
-    if configType == "VERS" and db.splitVersatility then
-        valueContent = string.format("%.2f%%/%.2f%%", percent, percent / 2)
-    else
-        valueContent = string.format("%.2f%%", percent)
-    end
-
-    local replacePercent = ""
-    local appendPercent = ""
+    local valueContent = (configType == "VERS" and db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    
+    local replacePercent, appendPercent = "", ""
 
     if colorHex then
         replacePercent = string.format("|cff%s%s%s|r", colorHex, sign or "", valueContent)
         appendPercent = string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valueContent)
-        prefix = "" 
-        suffix = ""
+        prefix, suffix = "", ""
     else
         replacePercent = (sign or "") .. valueContent
         appendPercent = (sign == "-" and "-" or "") .. valueContent
@@ -189,34 +198,21 @@ local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, pr
 end
 
 local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
-    if afterChar == "%" or afterChar == "(" then
-        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
-    end
-
+    if afterChar == "%" or afterChar == "(" then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar end
     local cleanValue = string.gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
-    if not value then 
-        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar 
-    end
+    if not value then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar end
 
     local percent = value / rate
     local colorHex = GetColorHex(configType, db, inComparison)
-
-    local valueContent = ""
-    if configType == "VERS" and db.splitVersatility then
-        valueContent = string.format("%.2f%%/%.2f%%", percent, percent / 2)
-    else
-        valueContent = string.format("%.2f%%", percent)
-    end
-
-    local replacePercent = ""
-    local appendPercent = ""
+    local valueContent = (configType == "VERS" and db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    
+    local replacePercent, appendPercent = "", ""
 
     if colorHex then
         replacePercent = string.format("|cff%s%s%s|r", colorHex, sign or "", valueContent)
         appendPercent = string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valueContent)
-        cStart = "" 
-        cEnd = ""
+        cStart, cEnd = "", ""
     else
         replacePercent = (sign or "") .. valueContent
         appendPercent = (sign == "-" and "-" or "") .. valueContent
@@ -232,32 +228,19 @@ end
 
 local function ProcessText(text, fs, rates, db, tooltip)
     local inComparisonBlock = fs.MR_LineNum and tooltip.MR_CompLine and (fs.MR_LineNum > tooltip.MR_CompLine)
-    local cache = inComparisonBlock and MR_CacheComp or MR_CacheMain
     
-    local cachedResult = cache[text]
-    if cachedResult ~= nil then
-        if cachedResult == false then return text, false end
-        return cachedResult, true
-    end
-
     local r, g, b = fs:GetTextColor()
     local isEnchant = (string.find(text, ENCHANTS) or string.find(text, ENCHANTS))  --修改
-    local isGreen = (g > r + 0.2) and (g > b + 0.2)
-    local isDualStat = string.find(text, " 和 ") and string.find(text, "%+")
+    local isGreen = (r and g and b) and ((g > r + 0.2) and (g > b + 0.2)) or false
+    local isDualStat = string.find(text, " and ") and string.find(text, "%+")
     local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
-    local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
+    local isProfession = string.find(text, "Finesse") or string.find(text, "Perception") or string.find(text, "Deftness") or string.find(text, "Resourcefulness") or string.find(text, "Multicraft") or string.find(text, "Ingenuity") or string.find(text, "Crafting Speed")
     
-    local skipLine = false
-    if isEnchant and not db.enableEnchants then skipLine = true end
-    if isGemLine and not db.enableGems then skipLine = true end
-    if inComparisonBlock and not db.enableComparison then skipLine = true end
-    if isProfession and not db.enableProfessions then skipLine = true end
-    if tooltip.MR_IsAura and not db.enableAuras then skipLine = true end
-
-    if skipLine then 
-        cache[text] = false
-        return text, false 
-    end
+    if isEnchant and not db.enableEnchants then return text, false end
+    if isGemLine and not db.enableGems then return text, false end
+    if inComparisonBlock and not db.enableComparison then return text, false end
+    if isProfession and not db.enableProfessions then return text, false end
+    if tooltip.MR_IsAura and not db.enableAuras then return text, false end
 
     local newText = text
     local changed = false
@@ -274,41 +257,46 @@ local function ProcessText(text, fs, rates, db, tooltip)
             local alreadyDone = string.find(lText, lStat .. " %(") or string.find(lText, "%%|r " .. lStat) or string.find(lText, "%% " .. lStat)
             
             if not alreadyDone then
-                
                 newText = string.gsub(newText, pats.pat1, function(leadSpace, cStart, sign, valStr, cEnd, space)
-                    changed = true
-                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
+                    changed = true; return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
                 end)
-
                 newText = string.gsub(newText, pats.pat2, function(leadSpace, sign, cStart, valStr, cEnd, space)
-                    changed = true
-                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
+                    changed = true; return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, space, statName)
                 end)
-
                 newText = string.gsub(newText, pats.pat3, function(leadSpace, sign, valStr, space)
-                    changed = true
-                    return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", space, statName)
+                    changed = true; return leadSpace .. ProcessMatch(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", space, statName)
                 end)
-                
                 newText = string.gsub(newText, pats.pat4, function(statMatched, bySpace, sign, valStr, space, afterChar)
-                    changed = true
-                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", statMatched, bySpace, afterChar, space)
+                    changed = true; return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, "", "", statMatched, bySpace, afterChar, space)
                 end)
-                
                 newText = string.gsub(newText, pats.pat5, function(statMatched, bySpace, cStart, sign, valStr, cEnd, space, afterChar)
-                    changed = true
-                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
+                    changed = true; return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
                 end)
-
                 newText = string.gsub(newText, pats.pat6, function(statMatched, bySpace, sign, cStart, valStr, cEnd, space, afterChar)
+                    changed = true; return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
+                end)
+                newText = string.gsub(newText, pats.pat7, function(leadSpace, cStart, sign, valStr, space1, space2, cEnd)
                     changed = true
-                    return ProcessMatchReverse(valStr, rate, config.Type, db, inComparisonBlock, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
+                    local cleanValue = string.gsub(valStr, "[,%.]", "")
+                    local value = tonumber(cleanValue)
+                    if not value then return nil end
+                    local percent = value / rate
+                    local colorHex = GetColorHex(config.Type, db, inComparisonBlock)
+                    local valContent = (config.Type == "VERS" and db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+                    
+                    if db.displayMode == "REPLACE" then
+                        local rSuf = db.showRating and string.format(" (%s)", valStr) or ""
+                        if colorHex then return string.format("%s|cff%s%s%s%s%s%s|r%s", leadSpace, colorHex, sign or "", valContent, space1, statName, rSuf, space2)
+                        else return string.format("%s%s%s%s%s%s%s%s%s", leadSpace, cStart, sign or "", valContent, space1, statName, rSuf, space2, cEnd) end
+                    else
+                        local aPer = colorHex and string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent) or ((sign == "-" and "-" or "") .. valContent)
+                        return string.format("%s%s%s%s%s%s%s (%s)%s", leadSpace, cStart, sign or "", valStr, space1, statName, space2, aPer, cEnd)
+                    end
                 end)
             end
         end
     end
     
-    cache[text] = changed and newText or false
     return newText, changed
 end
 
@@ -316,13 +304,13 @@ end
 -- 5. ENGINE HOOKS (ZERO-ALLOCATION INTERCEPTION)
 -- =========================================================================
 local function CheckAndReplace(fs, tooltip)
-    if fs.MR_isUpdating then return end
-    local text = fs:GetText()
-    
-    if type(text) ~= "string" then return end
+    local text
+    local readSuccess, readResult = pcall(function() return fs:GetText() end)
+    if not readSuccess or type(readResult) ~= "string" then return end
+    text = readResult
 
-    local success, isEmpty = pcall(function() return text == "" end)
-    if not success or isEmpty then return end
+    local valid, proceed = pcall(function() return text ~= "" and string.find(text, "%d") ~= nil end)
+    if not valid or not proceed then return end
 
     if not tooltip.MR_CompLine and fs.MR_LineNum then
         local lText = string.lower(text)
@@ -331,59 +319,75 @@ local function CheckAndReplace(fs, tooltip)
         end
     end
 
-    if not string.find(text, "%d") then return end
-
     local db = MidnightRatingsDB or DEFAULTS
     local newText, changed = ProcessText(text, fs, ACTIVE_RATES, db, tooltip)
     
     if changed and text ~= newText then
-        fs.MR_isUpdating = true 
-        fs:SetText(newText)
-        fs.MR_isUpdating = false
+        pcall(function() fs:SetText(newText) end) 
     end
 end
 
-local function HookFontString(fs, tooltip)
-    if not fs or fs.MR_SetTextHooked then return end
-    fs.MR_SetTextHooked = true
+local function HookAllLines(tooltip)
+    if not tooltip then return end
+    local tooltipName = tooltip:GetName() 
 
-    hooksecurefunc(fs, "SetText", function(self) CheckAndReplace(self, tooltip) end)
-    if fs.SetFormattedText then
-        hooksecurefunc(fs, "SetFormattedText", function(self) CheckAndReplace(self, tooltip) end)
+    local numLines = 0
+    pcall(function() numLines = tooltip:NumLines() end)
+    
+    for i = 1, numLines do
+        local fsL = tooltipName and _G[tooltipName .. "TextLeft" .. i] or tooltip["TextLeft" .. i]
+        if fsL then
+            if not fsL.MR_SetTextHooked then
+                fsL.MR_SetTextHooked = true
+                fsL.MR_LineNum = i
+                hooksecurefunc(fsL, "SetText", function(self) CheckAndReplace(self, tooltip) end)
+                if fsL.SetFormattedText then
+                    hooksecurefunc(fsL, "SetFormattedText", function(self) CheckAndReplace(self, tooltip) end)
+                end
+            end
+            -- Force a manual scan so rapid UI injections never get missed
+            CheckAndReplace(fsL, tooltip)
+        end
+        
+        local fsR = tooltipName and _G[tooltipName .. "TextRight" .. i] or tooltip["TextRight" .. i]
+        if fsR then
+            if not fsR.MR_SetTextHooked then
+                fsR.MR_SetTextHooked = true
+                fsR.MR_LineNum = i
+                hooksecurefunc(fsR, "SetText", function(self) CheckAndReplace(self, tooltip) end)
+                if fsR.SetFormattedText then
+                    hooksecurefunc(fsR, "SetFormattedText", function(self) CheckAndReplace(self, tooltip) end)
+                end
+            end
+            CheckAndReplace(fsR, tooltip)
+        end
     end
 end
 
 local function InitTooltipHook(tooltip)
-    if not tooltip or tooltip.MR_Hooked then return end
-    tooltip.MR_Hooked = true
-    tooltip.MR_HookedUpTo = 0        
-    local tooltipName = tooltip:GetName() 
+    if not tooltip then return end
 
-    local function HookNewLines()
-        local numLines = tooltip:NumLines()
-        if numLines <= tooltip.MR_HookedUpTo then return end 
-
-        for i = tooltip.MR_HookedUpTo + 1, numLines do
-            local fsL = tooltipName and _G[tooltipName .. "TextLeft" .. i] or tooltip["TextLeft" .. i]
-            if fsL then
-                fsL.MR_LineNum = i
-                HookFontString(fsL, tooltip)
-                CheckAndReplace(fsL, tooltip)
-            end
-            local fsR = tooltipName and _G[tooltipName .. "TextRight" .. i] or tooltip["TextRight" .. i]
-            if fsR then
-                fsR.MR_LineNum = i
-                HookFontString(fsR, tooltip)
-                CheckAndReplace(fsR, tooltip)
-            end
+    if not tooltip.MR_Hooked then
+        tooltip.MR_Hooked = true       
+        hooksecurefunc(tooltip, "AddLine", function() HookAllLines(tooltip) end)
+        hooksecurefunc(tooltip, "AddDoubleLine", function() HookAllLines(tooltip) end)
+        
+        if tooltip.ClearLines then
+            hooksecurefunc(tooltip, "ClearLines", function(self)
+                self.MR_CompLine = nil
+            end)
         end
-
-        tooltip.MR_HookedUpTo = numLines
+        
+        if tooltip.HookScript then
+            pcall(function()
+                tooltip:HookScript("OnHide", function(self)
+                    self.MR_CompLine = nil
+                end)
+            end)
+        end
     end
 
-    hooksecurefunc(tooltip, "AddLine", HookNewLines)
-    hooksecurefunc(tooltip, "AddDoubleLine", HookNewLines)
-    HookNewLines()
+    HookAllLines(tooltip)
 end
 
 -- =========================================================================
@@ -411,12 +415,10 @@ local function CreateOptionsPanel()
         cb:SetChecked(MidnightRatingsDB[key])
         cb:SetScript("OnClick", function(self) 
             MidnightRatingsDB[key] = self:GetChecked() 
-            wipe(MR_CacheMain); wipe(MR_CacheComp)
         end)
         return cb
     end
 
-    -- UPDATED: MakeColorSwatch now supports right-click resetting and dynamic tooltips
     local function MakeColorSwatch(parent, dbKey, subKey, defR, defG, defB)
         local frame = CreateFrame("Button", nil, parent)
         frame:SetSize(20, 20)
@@ -448,7 +450,6 @@ local function CreateOptionsPanel()
                 targetData.r, targetData.g, targetData.b = defR, defG, defB
                 targetData.hex = RGBToHex(defR, defG, defB)
                 tex:SetColorTexture(defR, defG, defB)
-                wipe(MR_CacheMain); wipe(MR_CacheComp)
             else
                 local info = {}
                 info.r, info.g, info.b = targetData.r, targetData.g, targetData.b
@@ -457,13 +458,11 @@ local function CreateOptionsPanel()
                     targetData.r, targetData.g, targetData.b = r, g, b
                     targetData.hex = RGBToHex(r, g, b)
                     tex:SetColorTexture(r, g, b)
-                    wipe(MR_CacheMain); wipe(MR_CacheComp)
                 end
                 info.cancelFunc = function(prev)
                     targetData.r, targetData.g, targetData.b = prev.r, prev.g, prev.b
                     targetData.hex = RGBToHex(prev.r, prev.g, prev.b)
                     tex:SetColorTexture(prev.r, prev.g, prev.b)
-                    wipe(MR_CacheMain); wipe(MR_CacheComp)
                 end
                 ColorPickerFrame:SetupColorPickerAndShow(info)
             end
@@ -472,7 +471,6 @@ local function CreateOptionsPanel()
         return frame, text
     end
 
-    -- SECTION 1: DISPLAY
     local lblDisplay = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblDisplay:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -20)
     lblDisplay:SetText("1. 显示选项")
@@ -488,7 +486,6 @@ local function CreateOptionsPanel()
     local function RefreshRadios()
         cbAppend:SetChecked(MidnightRatingsDB.displayMode == "APPEND")
         cbReplace:SetChecked(MidnightRatingsDB.displayMode == "REPLACE")
-        wipe(MR_CacheMain); wipe(MR_CacheComp)
     end
 
     cbAppend:SetScript("OnClick", function() MidnightRatingsDB.displayMode = "APPEND"; RefreshRadios() end)
@@ -498,7 +495,6 @@ local function CreateOptionsPanel()
     local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace, 0, -5)
     local cbVers = MakeCheckbox("全能显示为伤害/减伤", "splitVersatility", panel, cbShowRating, 0, -5)
 
-    -- SECTION 2: CONVERSIONS
     local lblConv = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblConv:SetPoint("TOPLEFT", cbVers, "BOTTOMLEFT", -10, -20)
     lblConv:SetText("2. 转换选项")
@@ -509,7 +505,6 @@ local function CreateOptionsPanel()
     local cbProfs = MakeCheckbox("转换专业属性（采集与制造）", "enableProfessions", panel, cbCompare, 0, -5)
     local cbAuras = MakeCheckbox("转换增益/减益效果和法术属性（仅限在非战斗状态）", "enableAuras", panel, cbProfs, 0, -5)
 
-    -- SECTION 3: COLORS
     local lblColor = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblColor:SetPoint("TOPLEFT", cbAuras, "BOTTOMLEFT", -10, -20)
     lblColor:SetText("3. 颜色设置")
@@ -534,7 +529,6 @@ local function CreateOptionsPanel()
     cbColorStat:SetPoint("TOPLEFT", cbColorCustom, "BOTTOMLEFT", 0, -5)
     SafeSetText(cbColorStat, "属性颜色（自定义）")
 
-    -- Stat Color Swatches with default values injected
     local sCrit, tCrit = MakeColorSwatch(panel, "statColors", "CRIT", DEFAULTS.statColors.CRIT.r, DEFAULTS.statColors.CRIT.g, DEFAULTS.statColors.CRIT.b)
     tCrit:SetText(STAT_CRITICAL_STRIKE)
     sCrit:SetPoint("TOPLEFT", cbColorStat, "BOTTOMLEFT", 20, -5)
@@ -567,10 +561,7 @@ local function CreateOptionsPanel()
         else
             sCrit:Hide(); sHaste:Hide(); sMastery:Hide(); sVers:Hide(); sTert:Hide()
         end
-        
         if mode == "CUSTOM" then sCustom:Show() else sCustom:Hide() end
-        
-        wipe(MR_CacheMain); wipe(MR_CacheComp)
     end
 
     cbColorMaintain:SetScript("OnClick", function() MidnightRatingsDB.colorMode = "MAINTAIN"; RefreshColorRadios() end)
@@ -596,6 +587,9 @@ local ALLOWED_TOOLTIPS = {
     ["WorldMapCompareTooltip1"] = true,
     ["WorldMapCompareTooltip2"] = true,
     ["ItemSocketingDescription"] = true,
+    ["ProfessionsRecipeTooltip"] = true, 
+    ["EmbeddedItemTooltip"] = true,       
+    ["RecipeTooltip"] = true,             
 }
 
 local loader = CreateFrame("Frame")
@@ -603,13 +597,9 @@ loader:RegisterEvent("ADDON_LOADED")
 loader:RegisterEvent("PLAYER_LOGIN")
 
 loader:SetScript("OnEvent", function(self, event, arg1)
-    if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
-        InitializeDB()
-    end
-
+    if event == "ADDON_LOADED" and arg1 == ADDON_NAME then InitializeDB() end
     if event == "PLAYER_LOGIN" then
         InitializeDB()
-
         for _, config in ipairs(STAT_CONFIG) do
             local statName = config.Name
             if statName then
@@ -621,15 +611,15 @@ loader:SetScript("OnEvent", function(self, event, arg1)
                     pat1 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
                     pat2 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
                     pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe,
-                    
                     pat4 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(.?)",
                     pat5 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
                     pat6 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
+                    pat7 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe .. "([%s\194\160]*)(|r)",
                 }
             end
         end
 
-        local status, result = pcall(function()
+        pcall(function()
             local panel = CreateOptionsPanel()
             local category = Settings.RegisterCanvasLayoutCategory(panel, "Percentage Ratings")
             Settings.RegisterAddOnCategory(category)
@@ -645,59 +635,28 @@ end)
 
 local function ProcessTooltip(tooltip)
     if not tooltip then return end
-    
     local isAllowed = false
     local current = tooltip
     for _ = 1, 4 do
         if not current then break end
-        local name = current:GetName()
-        if name and ALLOWED_TOOLTIPS[name] then 
-            isAllowed = true
-            break 
-        end
+        if current:GetName() and ALLOWED_TOOLTIPS[current:GetName()] then isAllowed = true; break end
         current = current:GetParent()
     end
-
     if not isAllowed then return end
 
-    UpdateActiveRates()
+    pcall(UpdateActiveRates) 
     tooltip.MR_CompLine = nil
-    wipe(MR_CacheMain)
-    wipe(MR_CacheComp)
-    if tooltip.MR_Hooked then
-        tooltip.MR_HookedUpTo = 0 
-    end
     InitTooltipHook(tooltip)
 end
 
 if TooltipDataProcessor then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
-        tooltip.MR_IsAura = false
-        ProcessTooltip(tooltip)
-    end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tooltip)
-        tooltip.MR_IsAura = true
-        ProcessTooltip(tooltip)
-    end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip)
-        tooltip.MR_IsAura = true
-        ProcessTooltip(tooltip)
-    end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tooltip)
-        tooltip.MR_IsAura = true
-        ProcessTooltip(tooltip)
-    end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip) tooltip.MR_IsAura = false; ProcessTooltip(tooltip) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Recipe, function(tooltip) tooltip.MR_IsAura = false; ProcessTooltip(tooltip) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
 else
-    GameTooltip:HookScript("OnTooltipSetItem", function(self)
-        self.MR_IsAura = false
-        ProcessTooltip(self)
-    end)
-    GameTooltip:HookScript("OnTooltipSetUnitAura", function(self)
-        self.MR_IsAura = true
-        ProcessTooltip(self)
-    end)
-    GameTooltip:HookScript("OnTooltipSetSpell", function(self)
-        self.MR_IsAura = true
-        ProcessTooltip(self)
-    end)
+    GameTooltip:HookScript("OnTooltipSetItem", function(self) self.MR_IsAura = false; ProcessTooltip(self) end)
+    GameTooltip:HookScript("OnTooltipSetUnitAura", function(self) self.MR_IsAura = true; ProcessTooltip(self) end)
+    GameTooltip:HookScript("OnTooltipSetSpell", function(self) self.MR_IsAura = true; ProcessTooltip(self) end)
 end

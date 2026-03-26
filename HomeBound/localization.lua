@@ -81,6 +81,7 @@ db.L_HIDE_COSTS = " Hide Vendor Item Costs"
 db.L_GROUP_FAVORITED = " Group All Favorited Items"
 db.L_FAVORITES = "Favorites"
 db.L_SUPPORTERS = "Awesome supporters:"
+db.L_PINTEREST = "Go to Craftyourworldpromo.com and enter the password '%s' by april 6. You can use a temporary email service."
 
 if GetLocale() == "frFR" then --French
   db.L_LOADING_ITEM = "Chargement..."
@@ -164,6 +165,7 @@ if GetLocale() == "frFR" then --French
   db.L_GROUP_FAVORITED = " Grouper tous les objets favoris"
   db.L_FAVORITES = "Favoris"
   db.L_SUPPORTERS = "Super contributeurs :"
+  db.L_PINTEREST = "Allez sur Craftyourworldpromo.com et entrez le mot de passe '%s' avant le 6 avril. Vous pouvez utiliser un service d'email temporaire."
 elseif GetLocale() == "deDE" then --German
   db.L_LOADING_ITEM = "Lade Gegenstand..."
   db.L_LOADING_VENDOR = "Lade Händler..."
@@ -246,6 +248,7 @@ elseif GetLocale() == "deDE" then --German
   db.L_GROUP_FAVORITED = " Alle favorisierten Gegenstände gruppieren"
   db.L_FAVORITES = "Favoriten"
   db.L_SUPPORTERS = "Großartige Unterstützer:"
+  db.L_PINTEREST = "Gehe auf Craftyourworldpromo.com und gib das Passwort '%s' bis zum 6. April ein. Du kannst einen temporären E-Mail-Dienst verwenden."
 elseif GetLocale() == "itIT" then --Italian
   db.L_LOADING_ITEM = "Caricamento Oggetto..."
   db.L_LOADING_VENDOR = "Caricamento Venditore..."
@@ -328,6 +331,7 @@ elseif GetLocale() == "itIT" then --Italian
   db.L_GROUP_FAVORITED = " Raggruppa tutti gli oggetti preferiti"
   db.L_FAVORITES = "Preferiti"
   db.L_SUPPORTERS = "Fantastici sostenitori:"
+  db.L_PINTEREST = "Vai su Craftyourworldpromo.com e inserisci la password '%s' entro il 6 aprile. Puoi utilizzare un servizio email temporaneo."
 elseif GetLocale() == "koKR" then --Korean
   db.L_LOADING_ITEM = "아이템 로딩 중..."
   db.L_LOADING_VENDOR = "상인 로딩 중..."
@@ -410,6 +414,7 @@ elseif GetLocale() == "koKR" then --Korean
   db.L_GROUP_FAVORITED = " 모든 즐겨찾기 항목 그룹화"
   db.L_FAVORITES = "즐겨찾기"
   db.L_SUPPORTERS = "멋진 후원자들:"
+  db.L_PINTEREST = "4월 6일까지 Craftyourworldpromo.com으로 이동하여 비밀번호 '%s'를 입력하세요. 임시 이메일 서비스를 이용하셔도 됩니다."
 elseif GetLocale() == "zhCN" then --Chinese (simplified)
   db.L_LOADING_ITEM = "正在加载物品..."
   db.L_LOADING_VENDOR = "正在加载商人..."
@@ -492,6 +497,7 @@ elseif GetLocale() == "zhCN" then --Chinese (simplified)
   db.L_GROUP_FAVORITED = " 将所有收藏的物品分组"
   db.L_FAVORITES = "收藏"
   db.L_SUPPORTERS = "超棒的支持者："
+  db.L_PINTEREST = "请于4月6日前前往 Craftyourworldpromo.com 并输入密码 '%s'。您可以使用临时电子邮件服务。"
 elseif GetLocale() == "zhTW" then --Chinese (traditional)
   db.L_LOADING_ITEM = "正在載入物品..."
   db.L_LOADING_VENDOR = "正在載入商人..."
@@ -574,6 +580,7 @@ elseif GetLocale() == "zhTW" then --Chinese (traditional)
   db.L_GROUP_FAVORITED = " 將所有收藏的物品分組"
   db.L_FAVORITES = "收藏"
   db.L_SUPPORTERS = "超棒的支持者："
+  db.L_PINTEREST = "請於4月6日前前往 Craftyourworldpromo.com 並輸入密碼 '%s'。您可以使用臨時電子郵件服務。"
 elseif GetLocale() == "ruRU" then --Russian
   db.L_LOADING_ITEM = "Загрузка предмета..."
   db.L_LOADING_VENDOR = "Загрузка торговца..."
@@ -656,6 +663,7 @@ elseif GetLocale() == "ruRU" then --Russian
   db.L_GROUP_FAVORITED = " Группировать все избранные предметы"
   db.L_FAVORITES = "Избранное"
   db.L_SUPPORTERS = "Потрясающие спонсоры:"
+  db.L_PINTEREST = "Перейдите на Craftyourworldpromo.com и введите пароль '%s' до 6 апреля. Вы можете использовать сервис временной электронной почты."
 elseif GetLocale() == "esES" or GetLocale() == "esMX" then --Spanish
   db.L_LOADING_ITEM = "Cargando objeto..."
   db.L_LOADING_VENDOR = "Cargando vendedor..."
@@ -738,6 +746,7 @@ elseif GetLocale() == "esES" or GetLocale() == "esMX" then --Spanish
   db.L_GROUP_FAVORITED = " Agrupar todos los objetos favoritos"
   db.L_FAVORITES = "Favoritos"
   db.L_SUPPORTERS = "Increíbles patrocinadores:"
+  db.L_PINTEREST = "Ve a Craftyourworldpromo.com e introduce la contraseña '%s' antes del 6 de abril. Puedes usar un servicio de correo electrónico temporal."
 elseif GetLocale() == "ptBR" then --Portuguese
   db.L_LOADING_ITEM = "Carregando Item..."
   db.L_LOADING_VENDOR = "Carregando Vendedor..."
@@ -820,4 +829,5 @@ elseif GetLocale() == "ptBR" then --Portuguese
   db.L_GROUP_FAVORITED = " Agrupar todos os itens favoritos"
   db.L_FAVORITES = "Favoritos"
   db.L_SUPPORTERS = "Apoiadores incríveis:"
+  db.L_PINTEREST = "Acesse Craftyourworldpromo.com e insira a senha '%s' até 6 de abril. Você pode usar um serviço de e-mail temporário."
 end

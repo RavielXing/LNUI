@@ -12,6 +12,7 @@ local FILTER_STRINGS = {
 
 local AURA_TYPES = {"buffs", "debuffs"}
 
+local columnsHaveScale = {}
 local _scanUnit, _scanFilter
 local function _safeGetAuraSlots()
 	return {C_UnitAuras.GetAuraSlots(_scanUnit, _scanFilter)}
@@ -21,6 +22,7 @@ function Auras:OnEnable(frame)
 	frame.auras = frame.auras or {}
 
 	frame:RegisterNormalEvent("PLAYER_ENTERING_WORLD", self, "Update")
+	frame:RegisterNormalEvent("ZONE_CHANGED_NEW_AREA", self, "UpdateFilter")
 	frame:RegisterUnitEvent("UNIT_AURA", self, "Update")
 	frame:RegisterUpdateFunc(self, "Update")
 
@@ -171,9 +173,104 @@ local function positionButton(id,  group, config)
 end
 
 
--- Reposition all buttons using flow layout when enlarged auras are present
--- Overflowing auras wrap to the next row naturally
-local function positionAllButtons(group, config)
+-- Fixed layout: grid-based wrapping (always perRow auras per row) with inter-row offset compensation
+-- Adapted from v4.4.14 original behavior
+local function positionAllButtonsFixed(group, config)
+	local position = positionData[group.forcedAnchorPoint or config.anchorPoint]
+
+	-- Pass 1: figure out which rows have scaled auras
+	local columnID = 0
+	for id = 1, group.totalAuras do
+		local button = group.buttons[id]
+		if( not button or not button:IsShown() ) then break end
+
+		if( id % config.perRow == 1 or config.perRow == 1 ) then
+			columnID = columnID + 1
+			columnsHaveScale[columnID] = nil
+		end
+
+		if( not columnsHaveScale[columnID] and button.isSelfScaled ) then
+			local size = math.ceil(button:GetSize() * button:GetScale())
+			columnsHaveScale[columnID] = columnsHaveScale[columnID] and math.max(size, columnsHaveScale[columnID]) or size
+		end
+	end
+
+	-- Pass 2: position with offset compensation between rows
+	columnID = 1
+	for id = 1, group.totalAuras do
+		local button = group.buttons[id]
+		if( not button or not button:IsShown() ) then break end
+
+		button.isAuraAnchor = nil
+
+		if( id > 1 ) then
+			if( id % config.perRow == 1 or config.perRow == 1 ) then
+				columnID = columnID + 1
+
+				local anchorButton = group.buttons[id - config.perRow]
+				local previousScale, currentScale = columnsHaveScale[columnID - 1], columnsHaveScale[columnID]
+				local offset = 0
+				-- Previous row has a scaled aura, and the button we are anchoring to is not scaled
+				if( previousScale and not anchorButton.isSelfScaled ) then
+					offset = (previousScale / 4)
+				end
+
+				-- Current row has a scaled aura, and the button isn't scaled
+				if( currentScale and not button.isSelfScaled ) then
+					offset = offset + (currentScale / 4)
+				end
+
+				-- Current button is scaled, previous anchor is not
+				if( button.isSelfScaled and not anchorButton.isSelfScaled ) then
+					offset = offset - (currentScale / 6)
+				end
+
+				-- At least one of them is not scaled
+				if( ( not button.isSelfScaled or not anchorButton.isSelfScaled ) and offset > 0 ) then
+					offset = offset + 1
+				end
+
+				position.column(button, anchorButton, math.ceil(offset))
+
+				if( not position.isSideGrowth ) then
+					button.isAuraAnchor = true
+				end
+			else
+				position.aura(button, group.buttons[id - 1])
+
+				if( position.isSideGrowth ) then
+					button.isAuraAnchor = true
+				end
+			end
+		else
+			-- First button: adjust initial anchor if row has scaled auras
+			local offset = 0
+			if( columnsHaveScale[columnID] ) then
+				offset = math.ceil(columnsHaveScale[columnID] / 8)
+				if( button.isSelfScaled ) then
+					offset = -(offset / 2)
+				else
+					offset = offset + 2
+				end
+			end
+
+			button.isAuraAnchor = true
+			button.point = ShadowUF.Layout:GetPoint(config.anchorPoint)
+			button.relativePoint = ShadowUF.Layout:GetRelative(config.anchorPoint)
+			button.xOffset = config.x + (position.xMod * ShadowUF.db.profile.backdrop.inset)
+			button.yOffset = config.y + (position.yMod * ShadowUF.db.profile.backdrop.inset)
+			button.anchorTo = group.anchorTo
+
+			if( offset ~= button.anchorOffset ) then
+				position.initialAnchor(button, offset)
+			end
+		end
+	end
+end
+
+-- Dynamic layout: pixel-based flow wrapping when enlarged auras are present
+-- Rows wrap based on accumulated effective width
+local function positionAllButtonsDynamic(group, config)
 	local position = positionData[group.forcedAnchorPoint or config.anchorPoint]
 	local normalSize = config.size
 	local maxRowWidth = config.perRow * normalSize
@@ -217,6 +314,15 @@ local function positionAllButtons(group, config)
 		end
 
 		prevButton = button
+	end
+end
+
+-- Dispatch to the appropriate layout function based on user setting
+local function positionAllButtons(group, config)
+	if( ShadowUF.db.profile.enlargeLayout ) then
+		positionAllButtonsFixed(group, config)
+	else
+		positionAllButtonsDynamic(group, config)
 	end
 end
 
@@ -910,10 +1016,18 @@ tempEnchantScan = function(self, elapsed)
 	end
 end
 
--- 12.0: Aura filtering now done via API filters (PLAYER, RAID, etc.) instead of addon-side lists
--- This function is kept as a stub for compatibility with existing calls
+-- Zone-based aura filtering (blacklist/whitelist per zone + unit type)
+local filterDefault = {}
 function Auras:UpdateFilter(frame)
-	-- No-op: filtering handled by C_UnitAuras API
+	if not frame.auras then return end
+	local zone = select(2, IsInInstance()) or "none"
+	if( zone == "scenario" ) then zone = "party" end
+	if( zone == "interior" ) then zone = "neighborhood" end
+
+	local white = ShadowUF.db.profile.filters.zonewhite[zone .. frame.unitType]
+	local black = ShadowUF.db.profile.filters.zoneblack[zone .. frame.unitType]
+	frame.auras.whitelist = white and ShadowUF.db.profile.filters.whitelists[white] or filterDefault
+	frame.auras.blacklist = black and ShadowUF.db.profile.filters.blacklists[black] or filterDefault
 end
 
 
@@ -1118,6 +1232,19 @@ local function processAura(parent, frame, type, config, displayConfig, filter, u
 	local caster = isPlayerAura and "player" or nil
 	local spellID = auraData.spellId or 0
 	local auraType = auraData.dispelName
+
+	-- Blacklist/whitelist check (zone-based, non-secret spells only)
+	local whitelist = parent.whitelist
+	local blacklist = parent.blacklist
+	if config.useFilter and (whitelist or blacklist) then
+		local spellStr = tostring(spellID)
+		if whitelist[type] and not whitelist[spellID] and not whitelist[spellStr] then
+			return
+		end
+		if blacklist[type] and (blacklist[spellID] or blacklist[spellStr]) then
+			return
+		end
+	end
 
 	renderAura(parent, frame, type, config, displayConfig, index, filter, isFriendly, curable, name, texture, count, auraType, durationObject, caster, isRemovable, auraData.nameplateShowPersonal, spellID, canApplyAura, isPlayerAura, auraData.auraInstanceID)
 end

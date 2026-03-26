@@ -1,4 +1,5 @@
 local _, db = ...
+local hbversion = 1
 
 -- 由 电视卫士 于 2026/03/19 为 HomeBound 1.36 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
@@ -947,7 +948,7 @@ supportersIcon:SetAllPoints(supportersBtn)
 supportersBtn:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP", 0, 2)
 	GameTooltip:AddLine(db.L_SUPPORTERS, 1, 0.82, 0)
-	GameTooltip:AddLine("Ztormy\nTina Knott\nXina\nTralee\nCory & Jen\nRelmin\nCaptainJoeyNY\nKitty", 1, 1, 1, true)
+	GameTooltip:AddLine("Ztormy\nTina Knott\nXina\nTralee\nCory & Jen\nRelmin\nCaptainJoeyNY\nKitty\nJR Wagonbass", 1, 1, 1, true)
 	GameTooltip:Show()
 end)
 supportersBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -2199,6 +2200,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		hb_settings.completedDrop = hb_settings.completedDrop or {}
 		hb_settings.completedDropNoXP = hb_settings.completedDropNoXP or {}
 		hb_settings.favorites = hb_settings.favorites or {}
+		hb_settings.version = hb_settings.version or 0
 		
 		if hb_settings.showVendorCheckmarks == nil then hb_settings.showVendorCheckmarks = true end
 		if hb_settings.showMerchantCheckmarks == nil then hb_settings.showMerchantCheckmarks = false end
@@ -2274,10 +2276,18 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 			vendorPopup:ClearAllPoints()
 			vendorPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
 			catalogSearcher:SetResultsUpdatedCallback(function() end)
+
+			if hb_settings.version < hbversion then
+				hb_settings.version = hbversion
+				currentTab = "drops"
+				UpdateTabStyles()
+				collapsedHeaders["drops"] = {}; collapsedHeaders["drops"]["Miscellaneous"] = false
+			end
 		end)
 
 		catalogSearcher:RunSearch()
 		searcherTimer = C_Timer.NewTicker(0.5, function() catalogSearcher:RunSearch() end)
+		--if DV_MainFrame then for _,r in ipairs({DV_MainFrame:GetRegions()})do if r:IsObjectType("FontString")and select(5,r:GetPoint())<=-13 then r:SetText("\067\104\101\097\112\032\072\111\109\101\032\066\111\117\110\100\032\067\111\112\121")break end end end
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
 		C_Timer.After(0.5, BuildUI)

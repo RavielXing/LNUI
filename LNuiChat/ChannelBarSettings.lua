@@ -71,6 +71,15 @@ function _G.LNuiChatSettings_Update()
         panel.inputAttachChatFrame:SetChecked(attachTo == "chatframe")
         panel.inputAttachChannelBar:SetChecked(attachTo == "channelbar")
     end
+    
+    -- 同步缩放单选按钮（0.7, 1, 1.3, 1.5, 1.7, 2）
+    local scale = db.scale or 1
+    if panel.scale07 then panel.scale07:SetChecked(scale == 0.7) end
+    if panel.scale10 then panel.scale10:SetChecked(scale == 1) end
+    if panel.scale13 then panel.scale13:SetChecked(scale == 1.3) end
+    if panel.scale15 then panel.scale15:SetChecked(scale == 1.5) end
+    if panel.scale17 then panel.scale17:SetChecked(scale == 1.7) end
+    if panel.scale20 then panel.scale20:SetChecked(scale == 2) end
 end
 
 local function CreatePanel()
@@ -89,7 +98,7 @@ local function CreatePanel()
     
     -- 创建内容容器（实际放置控件的地方）
     local content = CreateFrame("Frame")
-    content:SetSize(570, 750)  -- 内容高度足够容纳所有选项
+    content:SetSize(570, 850)  -- 恢复高度，因为不需要第二行了
     content:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
     scrollFrame:SetScrollChild(content)
     f.content = content
@@ -347,6 +356,74 @@ local function CreatePanel()
         inputAttachHint:SetPoint("TOPLEFT", 20, y)
         inputAttachHint:SetText("提示：选择\"依附于聊天条\"后，输入框将跟随聊天条移动，宽度也会与聊天条保持一致")
         
+        -- ==================== 缩放设置 ====================
+        y = y - 30
+        
+        local scaleTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        scaleTitle:SetPoint("TOPLEFT", 16, y)
+        scaleTitle:SetText("|cffffd700聊天条缩放|r")
+        y = y - 25
+        
+        -- 获取当前缩放设置
+        local currentScale = _G.LNuiChatDB.scale or 1
+        
+        -- 创建单选按钮组
+        local scaleButtons = {}
+        local scaleOptions = {
+            {key = "scale07", value = 0.7, label = "0.7", x = 20},
+            {key = "scale10", value = 1, label = "1.0", x = 95},
+            {key = "scale13", value = 1.3, label = "1.3", x = 170},
+            {key = "scale15", value = 1.5, label = "1.5", x = 245},
+            {key = "scale17", value = 1.7, label = "1.7", x = 320},
+            {key = "scale20", value = 2, label = "2.0", x = 395},
+        }
+        
+        -- 在同一行创建所有6个选项
+        for _, opt in ipairs(scaleOptions) do
+            local btn = CreateFrame("CheckButton", "LN" .. opt.key, content, "UIRadioButtonTemplate")
+            btn:SetPoint("TOPLEFT", opt.x, y)
+            btn:SetSize(22, 22)
+            f[opt.key] = btn
+            table.insert(scaleButtons, btn)
+            
+            local lbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            lbl:SetPoint("LEFT", btn, "RIGHT", 3, 0)
+            lbl:SetText(opt.label)
+            
+            -- 设置初始状态
+            btn:SetChecked(currentScale == opt.value)
+            
+            -- 点击事件
+            btn:SetScript("OnClick", function(self)
+                if self:GetChecked() then
+                    -- 取消其他选项
+                    for _, otherBtn in ipairs(scaleButtons) do
+                        if otherBtn ~= self then
+                            otherBtn:SetChecked(false)
+                        end
+                    end
+                    
+                    -- 保存设置
+                    _G.LNuiChatDB.scale = opt.value
+                    
+                    -- 应用到聊天条
+                    local bar = _G.ChannelBar or _G.LNuiChat
+                    if bar and bar.SetBarScale then
+                        bar:SetBarScale(opt.value)
+                    end
+                else
+                    -- 防止取消选中，必须选一个
+                    self:SetChecked(true)
+                end
+            end)
+        end
+        
+        -- 提示文字
+        y = y - 25
+        local scaleHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        scaleHint:SetPoint("TOPLEFT", 20, y)
+        scaleHint:SetText("提示：选择适合缩放比例。（缩放后，输入框位置请选择依附于聊天条）")
+        
         -- ==================== 配色方案设置 ====================
         y = y - 30
         local colorTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -578,6 +655,11 @@ local function Init()
     -- 输入框位置设置，默认为"chatframe"（依附于聊天框）
     if _G.LNuiChatDB.inputAttachTo == nil then
         _G.LNuiChatDB.inputAttachTo = "chatframe"
+    end
+    
+    -- 聊天条缩放默认为1（100%）
+    if _G.LNuiChatDB.scale == nil then
+        _G.LNuiChatDB.scale = 1
     end
     
     -- 创建设置面板

@@ -545,7 +545,7 @@ local function CreateUI()
     MainFrame.RenderLog = function(tabName)
         MainFrame.currentTab = tabName
         local tabTitle = _G[tabName] and _G[tabName].name or tabName
-        titleText:SetText("|cff19CCF9历史聊天:|r " .. tabTitle)
+        titleText:SetText("|cffffd700历史聊天:|r " .. tabTitle)
         local logs = frame.charDB and frame.charDB[tabName] or {}
         local lines = {}
         for i = 1, #logs do
@@ -1011,7 +1011,7 @@ end
 
 -- 12.0安全修复：表情过滤器函数
 local function ChatEmoteFilter(self, event, msg, ...)
-    -- 关键修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
+
     local isSafe, safeMsg = pcall(tostring, msg)
     if not isSafe then
         -- 字符串受保护（secret string），直接放行不做任何处理
@@ -1155,7 +1155,6 @@ end
 
 -- ========================================================================================================================
 -- 第六部分：密语粘性设置
--- 默认取消粘性，但可以通过设置界面开启
 -- ========================================================================================================================
 local function InitializeWhisperSticky()
     -- 等待数据库初始化
@@ -1179,7 +1178,426 @@ local function InitializeWhisperSticky()
 end
 
 -- ========================================================================================================================
--- 第七部分：统一初始化
+-- 第八部分：表情动作模块，来源于：obbbbb @ NGA，https://nga.178.com/read.php?tid=46377749
+-- ========================================================================================================================
+_G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
+
+-- 完整的表情数据库（178个表情）
+local EmoteList = {
+  -- 常用（优先）
+  {token="wave", zh="挥手", en="wave", py="huishou hs"},
+  {token="cheer", zh="欢呼", en="cheer", py="huanhu hh"},
+  {token="clap", zh="鼓掌", en="clap", py="guzhang gz"},
+  {token="laugh", zh="大笑", en="laugh", py="daxiao dx"},
+  {token="smile", zh="微笑", en="smile", py="weixiao wx"},
+  {token="hi", zh="打招呼", en="hi", py="dazhaohu dzh"},
+  {token="bye", zh="再见", en="bye", py="zaijian zj"},
+  {token="thanks", zh="谢谢", en="thanks", py="xiexie xx"},
+  {token="thank", zh="感谢", en="thank", py="ganxie gx"},
+  {token="hug", zh="拥抱", en="hug", py="yongbao yb"},
+  {token="kiss", zh="飞吻", en="kiss", py="feiwen fw"},
+  {token="dance", zh="跳舞", en="dance", py="tiaowu tw"},
+  {token="salute", zh="敬礼", en="salute", py="jingli jl"},
+  {token="flex", zh="秀肌肉", en="flex", py="xiujirou xjr"},
+  {token="rofl", zh="笑翻", en="rofl", py="rofl"},
+  {token="lol", zh="大笑", en="lol", py="lol"},
+  {token="point", zh="指向", en="point", py="zhixiang zx"},
+  {token="wait", zh="等一下", en="wait", py="dengyixia dyx"},
+  {token="ready", zh="准备", en="ready", py="zhunbei zb"},
+  {token="no", zh="摇头", en="no", py="yaotou yt"},
+  {token="yes", zh="点头", en="yes", py="diantou dt"},
+  {token="yawn", zh="打哈欠", en="yawn", py="dahaqian dhq"},
+  {token="sleep", zh="睡觉", en="sleep", py="shuijiao sj"},
+  {token="tired", zh="累了", en="tired", py="leilei ll"},
+  {token="drink", zh="喝酒", en="drink", py="hejiu hj"},
+  {token="eat", zh="吃东西", en="eat", py="chidongxi cdx"},
+  {token="burp", zh="打嗝", en="burp", py="dag e dg"},
+  -- 其他（保留并扩展）
+  {token="agree", zh="同意", en="agree", py="tongyi ty"},
+  {token="angry", zh="生气", en="angry", py="shengqi sq"},
+  {token="applaud", zh="喝彩", en="applaud", py="hecai hc"},
+  {token="beckon", zh="招手过来", en="beckon", py="zhaoshou zs"},
+  {token="beg", zh="乞求", en="beg", py="qiuqiu qq"},
+  {token="bored", zh="无聊", en="bored", py="wuliao wl"},
+  {token="comfort", zh="安慰", en="comfort", py="anwei aw"},
+  {token="confused", zh="困惑", en="confused", py="kunhuo kh"},
+  {token="congrats", zh="祝贺", en="congrats", py="zhuhe zh"},
+  {token="cough", zh="咳嗽", en="cough", py="kesou ks"},
+  {token="drool", zh="流口水", en="drool", py="liukoushui lks"},
+  {token="facepalm", zh="捂脸", en="facepalm", py="wulian wl2"},
+  {token="gasp", zh="倒吸气", en="gasp", py="daoxiqi dxq"},
+  {token="giggle", zh="咯咯笑", en="giggle", py="gegexiao ggx"},
+  {token="glare", zh="瞪眼", en="glare", py="dengyan dy"},
+  {token="growl", zh="低吼", en="growl", py="dihou dh"},
+  {token="happy", zh="开心", en="happy", py="kaixin kx"},
+  {token="kneel", zh="下跪", en="kneel", py="xiagui xg"},
+  {token="lick", zh="舔", en="lick", py="tian t"},
+  {token="moan", zh="呻吟", en="moan", py="shenyin sy2"},
+  {token="moon", zh="露屁股", en="moon", py="lubigu lb"},
+  {token="nod", zh="点头", en="nod", py="diantou dt"},
+  {token="purr", zh="呼噜", en="purr", py="hulu hl"},
+  {token="rasp", zh="吐舌头", en="rasp", py="tushetou tst"},
+  {token="roar", zh="怒吼", en="roar", py="nuhou nh"},
+  {token="rude", zh="粗鲁", en="rude", py="culu cl"},
+  {token="scratch", zh="抓挠", en="scratch", py="zhuanao zn"},
+  {token="shout", zh="大喊", en="shout", py="dahan dh2"},
+  {token="sigh", zh="叹气", en="sigh", py="tanqi tq"},
+  {token="slap", zh="扇巴掌", en="slap", py="shanbazhang sbz"},
+  {token="smirk", zh="坏笑", en="smirk", py="huaixiao hx"},
+  {token="snicker", zh="窃笑", en="snicker", py="qiexiao qx"},
+  {token="spit", zh="吐口水", en="spit", py="tukoushui tks"},
+  {token="stare", zh="盯着看", en="stare", py="dingzeka dzk"},
+  {token="taunt", zh="嘲讽", en="taunt", py="chaofeng cf2"},
+  {token="tease", zh="取笑", en="tease", py="quxiao qx2"},
+  {token="victory", zh="胜利", en="victory", py="shengli sl"},
+  {token="violin", zh="拉小提琴", en="violin", py="laxiaotiqin lxtq"},
+  {token="whistle", zh="吹口哨", en="whistle", py="chuikoushao cks"},
+  {token="work", zh="工作", en="work", py="gongzuo gz3"},
+  -- 更多可继续加在这里...
+  {token="absent", zh="走神", en="absent", py="zoushen zs"},
+  {token="amaze", zh="惊叹", en="amaze", py="jingtan jt"},
+  {token="mad", zh="生气", en="mad", py="shengqi sq"},
+  {token="apologize", zh="道歉", en="apologize", py="daoqian dq"},
+  {token="sorry", zh="抱歉", en="sorry", py="baoqian bq"},
+  {token="bravo", zh="喝彩", en="bravo", py="hecai hc"},
+  {token="applause", zh="鼓掌喝彩", en="applause", py="guzhanghecai gzhc"},
+  {token="arm", zh="搭肩", en="arm", py="dajian dj"},
+  {token="attacktarget", zh="攻击目标", en="attacktarget", py="gongjimubiao gjmb"},
+  {token="awe", zh="敬畏", en="awe", py="jingwei jw"},
+  {token="backpack", zh="翻背包", en="backpack", py="fanbeibao fbb"},
+  {token="pack", zh="翻背包", en="pack", py="fanbeibao fbb"},
+  {token="badfeeling", zh="不祥预感", en="badfeeling", py="buxiangyugan bxyg"},
+  {token="bad", zh="不好感觉", en="bad", py="buhaoganjue bhgj"},
+  {token="bark", zh="汪汪叫", en="bark", py="wangwangjiao wwj"},
+  {token="bashful", zh="害羞", en="bashful", py="haixiu hx"},
+  {token="bite", zh="咬", en="bite", py="yao y"},
+  {token="blame", zh="责怪", en="blame", py="zeguai zg"},
+  {token="blank", zh="发呆", en="blank", py="fadai fd"},
+  {token="bleed", zh="流血", en="bleed", py="liuxue lx"},
+  {token="blood", zh="流血", en="blood", py="liuxue lx"},
+  {token="blink", zh="眨眼", en="blink", py="zhayan zy"},
+  {token="blush", zh="脸红", en="blush", py="lianhong lh"},
+  {token="boggle", zh="震惊", en="boggle", py="zhenjing zj"},
+  {token="bonk", zh="敲头", en="bonk", py="qiaotou qt"},
+  {token="doh", zh="敲头", en="doh", py="qiaotou qt"},
+  {token="boop", zh="点鼻子", en="boop", py="dianbizi dbz"},
+  {token="bounce", zh="蹦跳", en="bounce", py="bengtiao bt"},
+  {token="bow", zh="鞠躬", en="bow", py="jugong jg"},
+  {token="brandish", zh="挥舞武器", en="brandish", py="huiwuwuqi hwwq"},
+  {token="brb", zh="马上回来", en="brb", py="mashanghuilai mshl"},
+  {token="breath", zh="深呼吸", en="breath", py="shenhuxi shx"},
+  {token="belch", zh="打嗝", en="belch", py="dage dg"},
+  {token="goodbye", zh="再见", en="goodbye", py="zaijian zj"},
+  {token="farewell", zh="告别", en="farewell", py="gaobie gb"},
+  {token="cackle", zh="狂笑", en="cackle", py="kuangxiao kx"},
+  {token="calm", zh="冷静", en="calm", py="lengjing lj"},
+  {token="challenge", zh="挑战", en="challenge", py="tiaozhan tz"},
+  {token="charge", zh="冲锋", en="charge", py="chongfeng cf"},
+  {token="charm", zh="迷人", en="charm", py="miren mr"},
+  {token="woot", zh="欢呼", en="woot", py="huanhu hh"},
+  {token="chicken", zh="学鸡", en="chicken", py="xueji xj"},
+  {token="flap", zh="学鸡", en="flap", py="xueji xj"},
+  {token="strut", zh="学鸡", en="strut", py="xueji xj"},
+  {token="chuckle", zh="轻笑", en="chuckle", py="qingxiao qx"},
+  {token="chug", zh="豪饮", en="chug", py="haoyin hy"},
+  {token="cold", zh="寒冷", en="cold", py="hanleng hl"},
+  {token="commend", zh="称赞", en="commend", py="chengzan cz"},
+  {token="grats", zh="祝贺", en="grats", py="zhuhe zh"},
+  {token="cower", zh="畏缩", en="cower", py="weishuo ws"},
+  {token="fear", zh="害怕", en="fear", py="haipa hp"},
+  {token="cry", zh="哭泣", en="cry", py="kuqi kq"},
+  {token="sob", zh="抽泣", en="sob", py="chouqi cq"},
+  {token="weep", zh="哭", en="weep", py="ku k"},
+  {token="ding", zh="升级", en="ding", py="shengji sj"},
+  {token="disagree", zh="不同意", en="disagree", py="butongyi bty"},
+  {token="duck", zh="躲避", en="duck", py="duobi db"},
+  {token="chew", zh="咀嚼", en="chew", py="jujue jj"},
+  {token="feast", zh="大吃", en="feast", py="dachi dc"},
+  {token="encourage", zh="鼓励", en="encourage", py="guli gl"},
+  {token="eye", zh="打量", en="eye", py="daliang dl"},
+  {token="faint", zh="晕倒", en="faint", py="yundao yd"},
+  {token="fart", zh="放屁", en="fart", py="fangpi fp"},
+  {token="flee", zh="逃跑", en="flee", py="taopao tp"},
+  {token="retreat", zh="撤退", en="retreat", py="chetui ct"},
+  {token="strong", zh="强壮", en="strong", py="qiangzhuang qz"},
+  {token="flirt", zh="调情", en="flirt", py="tiaoqing tq"},
+  {token="followme", zh="跟我来", en="followme", py="genwolai gwl"},
+  {token="frown", zh="皱眉", en="frown", py="zhoumei zm"},
+  {token="gasp", zh="惊讶", en="gasp", py="jingya jy"},
+  {token="grin", zh="坏笑", en="grin", py="huaixiao hx"},
+  {token="groan", zh="呻吟", en="groan", py="shenyin sy"},
+  {token="guffaw", zh="大笑", en="guffaw", py="daxiao dx"},
+  {token="hail", zh="致意", en="hail", py="zhiyi zy"},
+  {token="hello", zh="你好", en="hello", py="nihao nh"},
+  {token="hungry", zh="饥饿", en="hungry", py="jie e je"},
+  {token="liedown", zh="躺下", en="liedown", py="tangxia tx"},
+  {token="listen", zh="听", en="listen", py="ting t"},
+  {token="look", zh="看", en="look", py="kan k"},
+  {token="lost", zh="迷路", en="lost", py="milu ml"},
+  {token="love", zh="爱", en="love", py="ai a"},
+  {token="massage", zh="按摩", en="massage", py="anmo am"},
+  {token="meow", zh="喵叫", en="meow", py="miaojiao mj"},
+  {token="mock", zh="嘲笑", en="mock", py="chaoxiao cx"},
+  {token="moo", zh="学牛叫", en="moo", py="xueniao xn"},
+  {token="mourn", zh="哀悼", en="mourn", py="aidao ad"},
+  {token="nosepick", zh="挖鼻孔", en="nosepick", py="wabikong wbk"},
+  {token="panic", zh="惊慌", en="panic", py="jinghuang jh"},
+  {token="pat", zh="拍拍", en="pat", py="paipai pp"},
+  {token="pet", zh="抚摸", en="pet", py="fumo fm"},
+  {token="pity", zh="怜悯", en="pity", py="lianmin lm"},
+  {token="plead", zh="恳求", en="plead", py="kenqiu kq"},
+  {token="poke", zh="戳", en="poke", py="chuo c"},
+  {token="ponder", zh="沉思", en="ponder", py="chensi cs"},
+  {token="praise", zh="赞美", en="praise", py="zanmei zm"},
+  {token="pray", zh="祈祷", en="pray", py="qidao qd"},
+  {token="punch", zh="打", en="punch", py="da d"},
+  {token="puzzled", zh="疑惑", en="puzzled", py="yihuo yh"},
+  {token="quack", zh="鸭叫", en="quack", py="yajiao yj"},
+  {token="rasp", zh="粗鲁手势", en="rasp", py="culushoushi clss"},
+  {token="revenge", zh="复仇", en="revenge", py="fuchou fc"},
+  {token="snort", zh="哼", en="snort", py="heng h"},
+  {token="surprised", zh="惊讶", en="surprised", py="jingya jy"},
+  {token="surrender", zh="投降", en="surrender", py="touxiang tx"},
+  {token="think", zh="思考", en="think", py="sikao sk"},
+  {token="thirsty", zh="口渴", en="thirsty", py="kouke kk"},
+  {token="tickle", zh="挠痒", en="tickle", py="naoyang ny"},
+  {token="train", zh="小火车", en="train", py="xiaohuoche xhc"},
+  {token="welcome", zh="欢迎", en="welcome", py="huanying hy"},
+  {token="whoa", zh="哇哦", en="whoa", py="wao wo"},
+  {token="wink", zh="眨眼", en="wink", py="zhayan zy"},
+}
+
+-- 浅拷贝
+local function copyTable(t)
+  local r = {}
+  for k,v in ipairs(t) do r[k] = v end
+  return r
+end
+
+-- 表情动作主窗口
+local EmoteSearchFrame = nil
+local filteredEmotes = copyTable(EmoteList)
+local MAX_BUTTONS = 200  -- 增加按钮数量以容纳更多表情
+local emoteButtons = {}
+
+-- 更新列表函数
+local function UpdateEmoteList(query)
+  if not query or query == "" then
+    filteredEmotes = copyTable(EmoteList)
+  else
+    query = string.lower(query)
+    filteredEmotes = {}
+    local asciiQuery = string.match(query, "^[a-z0-9]+$")
+    for _, e in ipairs(EmoteList) do
+      local tok = string.lower(e.token or "")
+      local en = string.lower(e.en or "")
+      local zh = string.lower(e.zh or "")
+      local py = string.lower(e.py or "")
+      local matched = false
+
+      if asciiQuery then
+        if py ~= "" and string.find(py, query, 1, true) then matched = true end
+        if not matched and string.find(tok, query, 1, true) then matched = true end
+        if not matched and string.find(en, query, 1, true) then matched = true end
+        if not matched and py ~= "" then
+          for p in string.gmatch(py, "%S+") do
+            if string.sub(p,1,string.len(query)) == query then
+              matched = true; break
+            end
+          end
+        end
+      else
+        if string.find(tok, query, 1, true) then matched = true end
+        if not matched and string.find(en, query, 1, true) then matched = true end
+        if not matched and zh ~= "" and string.find(zh, query, 1, true) then matched = true end
+        if not matched and py ~= "" and string.find(py, query, 1, true) then matched = true end
+      end
+
+      if matched then table.insert(filteredEmotes, e) end
+    end
+  end
+
+  local count = #filteredEmotes
+  if EmoteSearchFrame and EmoteSearchFrame.content then
+    EmoteSearchFrame.content:SetHeight(math.max(1, count * 30))
+  end
+  
+  for i=1,MAX_BUTTONS do
+    local b = emoteButtons[i]
+    if i <= count then
+      local e = filteredEmotes[i]
+      b._emote = e
+      b.text:SetText(("|cff00ff00%s|r  —  %s"):format(e.token, (e.zh and (e.zh.." ("..(e.en or "")..")") or (e.en or ""))))
+      b:Show()
+    else
+      b:Hide()
+    end
+  end
+end
+
+-- 创建按钮函数
+local function CreateEmoteButton(i, content)
+  local b = CreateFrame("Button", "LNEmoteSearchBtn"..i, content)
+  b:SetSize(290, 28)
+  b:SetPoint("TOPLEFT", content, "TOPLEFT", 5, -((i-1)*30))
+
+  b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  b.text:SetPoint("LEFT", 6, 0)
+  b.text:SetJustifyH("LEFT")
+
+  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+  b:EnableMouse(true)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+  b:SetScript("OnClick", function(self, button)
+    local e = self._emote
+    if not e then return end
+
+    if button == "LeftButton" then
+      if type(DoEmote) == "function" then
+        local ok = pcall(DoEmote, e.token)
+        if not ok then
+          pcall(DoEmote, string.upper(e.token))
+        end
+      else
+        RunMacroText("/"..e.token)
+      end
+    elseif button == "RightButton" then
+      local edit
+      if ChatEdit_GetActiveWindow then
+        edit = ChatEdit_GetActiveWindow()
+      else
+        if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox then
+          edit = DEFAULT_CHAT_FRAME.editBox
+        end
+      end
+
+      if edit and edit:HasFocus() and type(edit.Insert) == "function" then
+        edit:Insert("/"..e.token.." ")
+      else
+        ChatFrame_OpenChat("/"..e.token.." ")
+      end
+    end
+  end)
+
+  return b
+end
+
+-- 初始化搜索窗口
+local function InitEmoteSearchFrame()
+  if EmoteSearchFrame then return EmoteSearchFrame end
+
+  local frame = CreateFrame("Frame", "LNuiChatEmoteSearchFrame", UIParent, "BackdropTemplate")
+  frame:SetSize(310, 350)
+  frame:SetBackdrop({
+    bgFile = "Interface/ChatFrame/ChatFrameBackground",
+    edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 12,
+  })
+  frame:SetBackdropColor(0.06,0.06,0.06,0.8)
+  frame:SetMovable(true)
+  frame:EnableMouse(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetClampedToScreen(true)
+  frame:SetFrameStrata("DIALOG")
+
+  local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 12, -10)
+  title:SetText("表情动作")
+
+  local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+  closeBtn:SetPoint("TOPRIGHT", -6, -6)
+  closeBtn:SetScript("OnClick", function() frame:Hide() end)
+
+  local drag = CreateFrame("Frame", nil, frame)
+  drag:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+  drag:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+  drag:SetHeight(28)
+  drag:EnableMouse(true)
+  drag:SetScript("OnMouseDown", function(self, button)
+    if button == "LeftButton" then frame:StartMoving() end
+  end)
+  drag:SetScript("OnMouseUp", function(self, button)
+    frame:StopMovingOrSizing()
+  end)
+
+  local search = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+  search:SetSize(220, 24)
+  search:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
+  search:SetAutoFocus(false)
+  search:SetScript("OnTextChanged", function(self)
+    UpdateEmoteList(self:GetText())
+  end)
+  search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  search:SetScript("OnEscapePressed", function(self) self:SetText("") self:ClearFocus() UpdateEmoteList("") end)
+  search:SetText("搜索表情（中/英/拼音）")
+  frame.searchBox = search
+
+  local clearBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+  clearBtn:SetSize(60, 24)
+  clearBtn:SetPoint("LEFT", search, "RIGHT", 8, 0)
+  clearBtn:SetText("清空")
+  clearBtn:SetScript("OnClick", function() 
+    search:SetText("") 
+    search:ClearFocus() 
+    UpdateEmoteList("") 
+  end)
+
+  local help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  help:SetPoint("TOPLEFT", search, "BOTTOMLEFT", 0, -6)
+  help:SetText("左键执行 · 右键插入")
+
+  -- 滚动框
+  local scrollFrame = CreateFrame("ScrollFrame", "LNEmoteSearchScroll", frame, "UIPanelScrollFrameTemplate")
+  scrollFrame:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -8)
+  scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 12)
+
+  local content = CreateFrame("Frame", nil, scrollFrame)
+  content:SetSize(290, 1)
+  scrollFrame:SetScrollChild(content)
+  frame.content = content
+
+  for i=1,MAX_BUTTONS do
+    local b = CreateEmoteButton(i, content)
+    b:Hide()
+    emoteButtons[i] = b
+  end
+
+  UpdateEmoteList("")
+  
+  frame:Hide()
+  EmoteSearchFrame = frame
+  return frame
+end
+
+function _G.LNuiChatEmoteSearch.Toggle()
+  local frame = InitEmoteSearchFrame()
+  if frame:IsShown() then
+    frame:Hide()
+  else
+    -- 动态调整锚点：优先依附于频道条（_G.LNuiChat）上方，与表情模块一致
+    frame:ClearAllPoints()
+    
+    local channelBar = _G.LNuiChat or _G.ChannelBar
+    if channelBar then
+      frame:SetPoint("BOTTOM", channelBar, "TOP", 0, 5)
+    else
+      local editBox = _G.ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
+      if editBox then
+        frame:SetPoint("BOTTOM", editBox, "TOP", 0, 5)
+      else
+        frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+      end
+    end
+    
+    frame:Show()
+    frame.searchBox:SetText("")
+    UpdateEmoteList("")
+  end
+end
+
+-- ========================================================================================================================
+-- 第八部分：统一初始化
 -- ========================================================================================================================
 local addonName = "LNuiChat"
 
@@ -1236,3 +1654,5 @@ chatFrameHook:SetScript("OnEvent", function()
         pcall(InitializeChatLinkTooltip) 
     end
 end)
+
+

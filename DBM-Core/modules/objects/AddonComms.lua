@@ -478,8 +478,8 @@ do
 					end
 					--Find min revision.
 					private.updateNotificationDisplayed = 2
-					DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
-					DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, DBM:ShowRealDate(version)))
+					-- DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
+					-- DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, DBM:ShowRealDate(version)))
 					private.showConstantReminder = 1
 				elseif #newerVersionPerson >= 3 and private.updateNotificationDisplayed < 3 then--The following code requires at least THREE people to send that higher revision. That should be more than adequate
 					--Disable if out of date and at least 3 players sent a higher forceDisable revision
@@ -524,7 +524,7 @@ do
 				if #newersubVersionPerson == 2 and updateSubNotificationDisplayed < 2 then--Only requires 2 for update notification.
 					updateSubNotificationDisplayed = 2
 					local checkedSubmodule = isMop and "DBM-Raids-MoP" or isCata and "DBM-Raids-Cata" or isWrath and "DBM-Raids-WoTLK" or isBCC and "DBM-Raids-BC" or "DBM-Raids-Vanilla"
-					DBM:AddMsg(L.UPDATEREMINDER_HEADER_SUBMODULE:match("\n(.*)"):format(checkedSubmodule, classicSubVers))
+					-- DBM:AddMsg(L.UPDATEREMINDER_HEADER_SUBMODULE:match("\n(.*)"):format(checkedSubmodule, classicSubVers))
 					private.showConstantReminder = 1
 				end
 			end

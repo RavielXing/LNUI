@@ -16,6 +16,7 @@ local GetTime, IsInInstance = GetTime, IsInInstance
 local C_ChallengeMode, C_Scenario = C_ChallengeMode, C_Scenario
 local GameTooltip = GameTooltip
 local str_gsub = string.gsub
+local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 
 -- 配置
@@ -24,6 +25,9 @@ local BUTTON_GAP = 1
 
 -- 数据库
 local DB = nil
+
+-- 屏蔽状态标志（默认关闭）
+local worldBlockEnabled = false
 
 -- 图标映射
 local ICONS = {
@@ -63,6 +67,48 @@ local REPLACE_PATTERNS = {
 -- 标志变量：是否已完成聊天消息优化
 local chatMessagesOptimized = false
 
+-- 工具函数（提前定义，供后续使用）
+local function Print(msg, color)
+    color = color or "19CCF9"
+    print(LNicon .. "|cff" .. color .. "[老农聊天条]:|r " .. msg)
+end
+
+-- 数据库操作（提前定义）
+local function GetDB()
+    if not DB then
+        if not _G.LNuiChatDB then
+            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false, iconMode = true, layout = "horizontal"}
+        end
+        if not _G.LNuiChatDB.visible then
+            _G.LNuiChatDB.visible = {}
+        end
+        if not _G.LNuiChatDB.colorScheme then
+            _G.LNuiChatDB.colorScheme = "DEFAULT"
+        end
+        if _G.LNuiChatDB.hasMoved == nil then
+            _G.LNuiChatDB.hasMoved = false
+        end
+        -- 图标模式默认为true（图标版）
+        if _G.LNuiChatDB.iconMode == nil then
+            _G.LNuiChatDB.iconMode = true
+        end
+        -- 布局方向默认为横向
+        if _G.LNuiChatDB.layout == nil then
+            _G.LNuiChatDB.layout = "horizontal"
+        end
+        -- 加载屏蔽状态
+        if _G.LNuiChatDB.worldBlockEnabled ~= nil then
+            worldBlockEnabled = _G.LNuiChatDB.worldBlockEnabled
+        end
+        -- 缩放默认为1（100%）
+        if _G.LNuiChatDB.scale == nil then
+            _G.LNuiChatDB.scale = 1
+        end
+        DB = _G.LNuiChatDB
+    end
+    return DB
+end
+
 -- 辅助函数：通过关键词查找频道ID（支持模糊匹配，解决频道号错乱问题）
 local function FindChannelByKeyword(keyword)
     for i = 1, 20 do
@@ -73,6 +119,154 @@ local function FindChannelByKeyword(keyword)
     end
     return nil, nil
 end
+
+-- 获取当前颜色方案
+local function GetColorForText(text)
+    local db = GetDB()
+    local scheme = db.colorScheme or "DEFAULT"
+    if scheme == "COLORFUL" then
+        return COLORFUL_COLORS[text] or DEFAULT_COLOR
+    else
+        return DEFAULT_COLOR
+    end
+end
+
+-- 获取当前布局方向
+local function GetLayout()
+    local db = GetDB()
+    return db.layout or "horizontal"
+end
+
+-- 检查是否在限制环境（副本/大秘境/场景战役）
+local function IsRestrictedEnvironment()
+    if IsInInstance() then
+        return true
+    end
+    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
+        return true
+    end
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return true
+    end
+    return false
+end
+
+-- 检查按钮可见性
+local function IsVisible(key)
+    local db = GetDB()
+    if db.visible[key] == nil then
+        -- 默认隐藏"新"(新手频道)、"交"(交易)和"寻"(寻求组队)按钮
+        if key == "newbie" or key == "trade" or key == "lfg" then
+            return false
+        end
+        return true
+    end
+    return db.visible[key]
+end
+
+-- ==========================================
+-- 大脚世界频道屏蔽过滤器
+-- ==========================================
+local function WorldChannelBlockFilter(self, event, msg, author, language, channelName, target, flags, zoneChannelID, channelIndex, channelBaseName, ...)
+    if not worldBlockEnabled then
+        return false -- 不过滤
+    end
+    
+    -- 12.0安全修复：检查字符串安全性
+    local isSafe1, safeChannel = pcall(tostring, channelName)
+    local isSafe2, safeBase = pcall(tostring, channelBaseName)
+    
+    if not isSafe1 and not isSafe2 then
+        return false
+    end
+    
+    -- 检查各种可能的名称格式（支持简化前后的各种变体）
+    local checkName = safeChannel or ""
+    local checkBase = safeBase or ""
+    
+    -- 匹配"大脚世界频道"或带序号的"[1. 大脚世界频道]"或"1. 大脚世界频道"
+    -- 同时匹配英文客户端可能的名称
+    if checkName:find("大脚世界频道") or checkBase:find("大脚世界频道") or 
+       checkName:find("BigFootWorldChannel") or checkBase:find("BigFootWorldChannel") or
+       checkName:find("BigFoot") or checkBase:find("BigFoot") then
+        return true -- 返回true表示过滤掉此消息（不显示）
+    end
+    
+    return false
+end
+
+-- 初始化过滤器
+local function InitWorldBlockFilter()
+    -- 注册到频道消息事件
+    pcall(function()
+        ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", WorldChannelBlockFilter)
+    end)
+end
+
+-- 更新世界频道按钮视觉状态
+function ChannelBar:UpdateWorldButtonVisual(btn)
+    if not btn or btn.cfgKey ~= "world" then return end
+    
+    local fs = btn:GetFontString()
+    if fs then
+        if worldBlockEnabled then
+            -- 开启屏蔽时：红色显示
+            fs:SetTextColor(1, 0.2, 0.2)
+        else
+            -- 关闭屏蔽时：正常金色或彩色
+            local color = GetColorForText(btn.cfgText)
+            fs:SetTextColor(unpack(color))
+        end
+    end
+    
+    -- 图标变灰处理
+    if btn.iconTexture then
+        btn.iconTexture:SetDesaturated(worldBlockEnabled)
+    end
+    
+    -- 更新提示文本（始终显示当前状态）
+    btn:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
+        local status = worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
+        GameTooltip:SetText("左键单击：世界频道发言\n左键双击：切换屏蔽/接收\n右键单击：加入/离开频道\n\n当前状态：" .. status .. "\n注意：屏蔽时消息不会保留", 1,1,1,1,true)
+        GameTooltip:Show()
+    end)
+end
+
+-- 切换屏蔽状态
+local function ToggleWorldBlock(btn)
+    worldBlockEnabled = not worldBlockEnabled
+    
+    -- 保存到数据库
+    local db = GetDB()
+    db.worldBlockEnabled = worldBlockEnabled
+    
+    -- 更新按钮外观
+    if btn then
+        ChannelBar:UpdateWorldButtonVisual(btn)
+    else
+        -- 查找并更新所有"世"按钮
+        for _, button in ipairs(activeButtons) do
+            if button and button.cfgKey == "world" then
+                ChannelBar:UpdateWorldButtonVisual(button)
+                break
+            end
+        end
+    end
+    
+    -- 提示用户（增加已屏蔽/未屏蔽标识）
+    local statusText = worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
+    local actionText = worldBlockEnabled and "不再接收大脚世界频道消息！" or "恢复接收大脚世界频道消息！"
+    print(LNicon .. "|cff19CCF9[老农聊天条]:|r 大脚世界频道 " .. statusText .. " - " .. actionText)
+end
+
+-- 当前显示的按钮表
+local activeButtons = {}
+local countdownState = {
+    isCounting = false,
+    timerHandle = nil,
+    trigger = nil,
+}
 
 -- 所有按钮配置
 local ALL_BUTTONS = {
@@ -86,7 +280,7 @@ local ALL_BUTTONS = {
     {key="general", text="综", isGeneral=true, tooltip="左键：综合频道发言"},
     {key="lfg", text="寻", isLFG=true, tooltip="左键：寻求组队发言\n右键：加入/离开频道"},
     {key="trade", text="交", isTrade=true, tooltip="左键：交易频道发言\n右键：加入/离开频道"},
-    {key="world", text="世", isWorld=true, tooltip="左键：世界频道\n右键：加入/离开大脚世界频道"},
+    {key="world", text="世", isWorld=true, tooltip="左键双击：屏蔽/恢复\n左键单击：频道发言\n右键：加入/离开"},
     {key="ready", text="就", func=function()
         local ok, err = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoReadyCheck then
@@ -99,23 +293,7 @@ local ALL_BUTTONS = {
         if not ok then
             print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败, " .. tostring(err))
         end
-    end, rightFunc=function() 
-        local ok, err = pcall(function()
-            if IsInGroup() then 
-                if C_PartyInfo and C_PartyInfo.LeaveParty then
-                    C_PartyInfo.LeaveParty()
-                elseif LeaveParty then
-                    LeaveParty()
-                else
-                end
-            else 
-                print(LNicon .. "|cff19CCF9[老农聊天条]:|r 不在队伍中！") 
-            end 
-        end)
-        if not ok then
-            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 离开队伍失败, " .. tostring(err))
-        end
-    end, tooltip="左键：就位确认\n右键：离开队伍"},
+    end, tooltip="左键：就位确认\n右键双击：离开队伍"},
     {key="countdown", text="倒", func=function() 
         local ok, err = pcall(function()
             if C_PartyInfo and C_PartyInfo.DoCountdown then
@@ -141,7 +319,7 @@ local ALL_BUTTONS = {
     {key="copy", text="复", func=function() 
         if ChatCopy then ChatCopy:CopyFromFrame() end 
     end, tooltip="历史聊天（副本中不记录）"},
-    {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, tooltip="表情面板"},
+    {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, rightFunc=function() if _G.LNuiChatEmoteSearch then _G.LNuiChatEmoteSearch.Toggle() end end, tooltip="左键：表情图标\n右键：表情动作"},
     {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
         if not IsInInstance() then 
             ResetInstances() 
@@ -150,90 +328,6 @@ local ALL_BUTTONS = {
         end
     end, tooltip="左键双击：重载\n右键：重置副本（副本外可用）"},
 }
-
--- 当前显示的按钮表
-local activeButtons = {}
-local countdownState = {
-    isCounting = false,
-    timerHandle = nil,
-    trigger = nil,
-}
-
--- 工具函数
-local function Print(msg, color)
-    color = color or "19CCF9"
-    print(LNicon .. "|cff" .. color .. "[老农聊天条]:|r " .. msg)
-end
-
-local function GetDB()
-    if not DB then
-        if not _G.LNuiChatDB then
-            _G.LNuiChatDB = {visible = {}, pos = nil, colorScheme = "DEFAULT", hasMoved = false, iconMode = true, layout = "horizontal"}
-        end
-        if not _G.LNuiChatDB.visible then
-            _G.LNuiChatDB.visible = {}
-        end
-        if not _G.LNuiChatDB.colorScheme then
-            _G.LNuiChatDB.colorScheme = "DEFAULT"
-        end
-        if _G.LNuiChatDB.hasMoved == nil then
-            _G.LNuiChatDB.hasMoved = false
-        end
-        -- 图标模式默认为true（图标版）
-        if _G.LNuiChatDB.iconMode == nil then
-            _G.LNuiChatDB.iconMode = true
-        end
-        -- 布局方向默认为横向
-        if _G.LNuiChatDB.layout == nil then
-            _G.LNuiChatDB.layout = "horizontal"
-        end
-        DB = _G.LNuiChatDB
-    end
-    return DB
-end
-
-local function IsVisible(key)
-    local db = GetDB()
-    if db.visible[key] == nil then
-        -- 默认隐藏"新"(新手频道)、"交"(交易)和"寻"(寻求组队)按钮
-        if key == "newbie" or key == "trade" or key == "lfg" then
-            return false
-        end
-        return true
-    end
-    return db.visible[key]
-end
-
--- 获取当前布局方向
-local function GetLayout()
-    local db = GetDB()
-    return db.layout or "horizontal"
-end
-
--- 检查是否在限制环境（副本/大秘境/场景战役）
-local function IsRestrictedEnvironment()
-    if IsInInstance() then
-        return true
-    end
-    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
-        return true
-    end
-    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
-        return true
-    end
-    return false
-end
-
--- 获取当前颜色方案
-local function GetColorForText(text)
-    local db = GetDB()
-    local scheme = db.colorScheme or "DEFAULT"
-    if scheme == "COLORFUL" then
-        return COLORFUL_COLORS[text] or DEFAULT_COLOR
-    else
-        return DEFAULT_COLOR
-    end
-end
 
 -- 设置按钮可见性
 function ChannelBar:SetButtonVisible(key, show)
@@ -257,10 +351,15 @@ end
 function ChannelBar:UpdateColors()
     for _, btn in ipairs(activeButtons) do
         if btn and btn.cfgText then
-            local color = GetColorForText(btn.cfgText)
-            local fs = btn:GetFontString()
-            if fs then
-                fs:SetTextColor(unpack(color))
+            if btn.cfgKey == "world" then
+                -- 世界频道按钮单独处理（检查屏蔽状态）
+                self:UpdateWorldButtonVisual(btn)
+            else
+                local color = GetColorForText(btn.cfgText)
+                local fs = btn:GetFontString()
+                if fs then
+                    fs:SetTextColor(unpack(color))
+                end
             end
         end
     end
@@ -296,6 +395,20 @@ end
 -- 获取当前布局
 function ChannelBar:GetLayout()
     return GetLayout()
+end
+
+-- 设置聊天条缩放
+function ChannelBar:SetBarScale(scale)
+    local db = GetDB()
+    db.scale = scale
+    self:SetScale(scale)
+    Print("聊天条缩放已设置为: " .. math.floor(scale * 100) .. "%")
+end
+
+-- 获取当前缩放
+function ChannelBar:GetBarScale()
+    local db = GetDB()
+    return db.scale or 1
 end
 
 -- 倒计时处理（支持取消）
@@ -401,15 +514,22 @@ local function CreateButton(cfg, prevBtn)
     -- 点击处理
     btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     
-    -- 双击检测（仅"重"按钮）
-    if cfg.text == "重" then
+    -- 双击检测（"重"按钮和世界频道按钮）
+    if cfg.text == "重" or cfg.isWorld then
         btn.lastClickTime = 0
+        btn.clickTimer = nil
+    end
+    
+    -- 右键双击检测（"就"按钮离开队伍）
+    if cfg.key == "ready" then
+        btn.lastRightClickTime = 0
+        btn.rightClickTimer = nil
     end
     
     btn:SetScript("OnClick", function(_, button)
         if IsControlKeyDown() then return end
         
-        -- 双击检测
+        -- 双击检测（"重"按钮）
         if cfg.text == "重" and button == "LeftButton" then
             local now = GetTime()
             if now - btn.lastClickTime <= 0.3 then
@@ -422,8 +542,37 @@ local function CreateButton(cfg, prevBtn)
         end
         
         if cfg.isWorld then
-            -- 世界频道
-            if button == "RightButton" then
+            -- 世界频道：支持双击屏蔽/恢复
+            if button == "LeftButton" then
+                local now = GetTime()
+                if now - (btn.lastClickTime or 0) <= 0.3 then
+                    -- 双击：切换屏蔽状态
+                    if btn.clickTimer then
+                        btn.clickTimer:Cancel()
+                        btn.clickTimer = nil
+                    end
+                    ToggleWorldBlock(btn)
+                    btn.lastClickTime = 0
+                else
+                    -- 第一次点击：延迟执行单击操作（打开聊天），如果在0.3秒内再次点击则取消
+                    btn.lastClickTime = now
+                    if btn.clickTimer then
+                        btn.clickTimer:Cancel()
+                    end
+                    btn.clickTimer = C_Timer.NewTimer(0.3, function()
+                        -- 执行单击操作：打开世界频道聊天
+                        local id = GetChannelName("大脚世界频道")
+                        if id and id > 0 then 
+                            ChatFrame_OpenChat("/"..id.." ") 
+                        else 
+                            Print("未加入大脚世界频道，右键点击加入！") 
+                        end
+                        btn.lastClickTime = 0
+                        btn.clickTimer = nil
+                    end)
+                end
+                
+            elseif button == "RightButton" then
                 local id, name = GetChannelName("大脚世界频道")
                 if not name then
                     -- 加入频道
@@ -447,13 +596,6 @@ local function CreateButton(cfg, prevBtn)
                     editBox:SetText("/leave " .. id)
                     ChatEdit_SendText(editBox, 1)
                     Print("已离开大脚世界频道！")
-                end
-            else
-                local id = GetChannelName("大脚世界频道")
-                if id and id > 0 then 
-                    ChatFrame_OpenChat("/"..id.." ") 
-                else 
-                    Print("未加入大脚世界频道，右键点击加入！") 
                 end
             end
             
@@ -584,6 +726,50 @@ local function CreateButton(cfg, prevBtn)
                 end
             end
             
+        elseif cfg.key == "ready" then
+            -- "就"按钮：右键双击离开队伍
+            if button == "RightButton" then
+                local now = GetTime()
+                if now - btn.lastRightClickTime <= 0.3 then
+                    -- 双击检测成功，执行离开队伍
+                    btn.lastRightClickTime = 0
+                    if btn.rightClickTimer then
+                        btn.rightClickTimer:Cancel()
+                        btn.rightClickTimer = nil
+                    end
+                    
+                    local ok, err = pcall(function()
+                        if IsInGroup() then 
+                            if C_PartyInfo and C_PartyInfo.LeaveParty then
+                                C_PartyInfo.LeaveParty()
+                            elseif LeaveParty then
+                                LeaveParty()
+                            else
+                            end
+                        else 
+                            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 不在队伍中！") 
+                        end
+                    end)
+                    if not ok then
+                        print(LNicon .. "|cff19CCF9[老农聊天条]:|r 离开队伍失败, " .. tostring(err))
+                    end
+                else
+                    btn.lastRightClickTime = now
+                    if btn.rightClickTimer then
+                        btn.rightClickTimer:Cancel()
+                    end
+                    btn.rightClickTimer = C_Timer.NewTimer(0.3, function()
+                        btn.lastRightClickTime = 0
+                        btn.rightClickTimer = nil
+                    end)
+                end
+            elseif button == "LeftButton" then
+                -- 左键：就位确认
+                if cfg.func then
+                    cfg.func()
+                end
+            end
+            
         else
             -- 普通按钮
             if button == "RightButton" and cfg.rightFunc then
@@ -664,6 +850,14 @@ function ChannelBar:Rebuild()
     if _G.LNuiChat_UpdateInputPosition then
         _G.LNuiChat_UpdateInputPosition()
     end
+
+    -- 关键修改：无论是否开启屏蔽，都更新按钮状态，使【已屏蔽/未屏蔽】标识始终显示
+    for _, btn in ipairs(activeButtons) do
+        if btn and btn.cfgKey == "world" then
+            self:UpdateWorldButtonVisual(btn)
+            break
+        end
+    end
 end
 
 -- 频道简化功能
@@ -735,6 +929,14 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         
         GetDB()
         
+        -- 加载屏蔽状态
+        if DB.worldBlockEnabled ~= nil then
+            worldBlockEnabled = DB.worldBlockEnabled
+        end
+        
+        -- 初始化过滤器
+        InitWorldBlockFilter()
+        
         -- 定位
         local db = GetDB()
         self:ClearAllPoints()
@@ -751,6 +953,10 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         -- 创建按钮
         self:Rebuild()
         
+        -- 应用缩放设置
+        local scale = db.scale or 1
+        self:SetScale(scale)
+        
         -- 尝试优化聊天消息
         C_Timer.After(3, function()
             local success = OptimizeChatMessages()
@@ -759,7 +965,6 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         end)
         
     elseif event == "PLAYER_ENTERING_WORLD" then
-        -- 如果之前因为副本限制没有设置 hook，现在补设
         if not chatMessagesOptimized then
             C_Timer.After(2, function()
                 if OptimizeChatMessages() then
