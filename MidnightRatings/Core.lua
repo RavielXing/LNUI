@@ -30,13 +30,13 @@ local STAT_CONFIG = {
     { ID = CR_AVOIDANCE,               Name = STAT_AVOIDANCE,             Type="TERTIARY", Rel = 0.8000 }, 
     { ID = CR_SPEED,                   Name = STAT_SPEED,                 Type="TERTIARY", Rel = 0.2500 }, 
     
-    { ID = "FINESSE",                  Name = "Finesse",      Type="TERTIARY", StaticRate = 10 },
-    { ID = "PERCEPTION",               Name = "Perception",   Type="TERTIARY", StaticRate = 10 },
-    { ID = "DEFTNESS",                 Name = "Deftness",     Type="TERTIARY", StaticRate = 3 },
-    { ID = "RESOURCEFULNESS",          Name = "Resourcefulness", Type="TERTIARY", StaticRate = 10 },
-    { ID = "MULTICRAFT",               Name = "Multicraft",      Type="TERTIARY", StaticRate = 10 },
-    { ID = "INGENUITY",                Name = "Ingenuity",       Type="TERTIARY", StaticRate = 10 },
-    { ID = "CRAFTING_SPEED",           Name = "Crafting Speed",  Type="TERTIARY", StaticRate = 10 },
+    { ID = "FINESSE",                  Name = ITEM_MOD_FINESSE_SHORT,      Type="TERTIARY", StaticRate = 10 },
+    { ID = "PERCEPTION",               Name = ITEM_MOD_PERCEPTION_SHORT,   Type="TERTIARY", StaticRate = 10 },
+    { ID = "DEFTNESS",                 Name = ITEM_MOD_DEFTNESS_SHORT,     Type="TERTIARY", StaticRate = 3 },
+    { ID = "RESOURCEFULNESS",          Name = ITEM_MOD_RESOURCEFULNESS_SHORT, Type="TERTIARY", StaticRate = 10 },
+    { ID = "MULTICRAFT",               Name = ITEM_MOD_MULTICRAFT_SHORT,      Type="TERTIARY", StaticRate = 10 },
+    { ID = "INGENUITY",                Name = ITEM_MOD_INGENUITY_SHORT,       Type="TERTIARY", StaticRate = 10 },
+    { ID = "CRAFTING_SPEED",           Name = ITEM_MOD_CRAFTING_SPEED_SHORT,  Type="TERTIARY", StaticRate = 10 },
 }
 
 local DEFAULTS = {
@@ -232,9 +232,9 @@ local function ProcessText(text, fs, rates, db, tooltip)
     local r, g, b = fs:GetTextColor()
     local isEnchant = (string.find(text, ENCHANTS) or string.find(text, ENCHANTS))  --修改
     local isGreen = (r and g and b) and ((g > r + 0.2) and (g > b + 0.2)) or false
-    local isDualStat = string.find(text, " and ") and string.find(text, "%+")
+    local isDualStat = string.find(text, " 和 ") and string.find(text, "%+")
     local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
-    local isProfession = string.find(text, "Finesse") or string.find(text, "Perception") or string.find(text, "Deftness") or string.find(text, "Resourcefulness") or string.find(text, "Multicraft") or string.find(text, "Ingenuity") or string.find(text, "Crafting Speed")
+    local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
     
     if isEnchant and not db.enableEnchants then return text, false end
     if isGemLine and not db.enableGems then return text, false end
@@ -493,7 +493,7 @@ local function CreateOptionsPanel()
     RefreshRadios()
 
     local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace, 0, -5)
-    local cbVers = MakeCheckbox("全能显示为伤害/减伤", "splitVersatility", panel, cbShowRating, 0, -5)
+    local cbVers = MakeCheckbox("全能显示：伤害/减伤", "splitVersatility", panel, cbShowRating, 0, -5)
 
     local lblConv = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblConv:SetPoint("TOPLEFT", cbVers, "BOTTOMLEFT", -10, -20)

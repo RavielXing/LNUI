@@ -637,21 +637,21 @@ function tpm:GetIconText(spellId)
 end
 
 function tpm:UpdateAvailableSeasonalTeleports()
-	availableSeasonalTeleports = {}
+    availableSeasonalTeleports = {}
 
-	local factionTeleports = {
-		Alliance = { siegeOfBoralus = 445418, motherlode = 467553 },
-		Horde = { siegeOfBoralus = 464256, motherlode = 467555 }
-	}
-	local playerFaction = UnitFactionGroup("player")
-	local factionData = factionTeleports[playerFaction] or {}
-	local siegeOfBoralus = factionData.siegeOfBoralus
-	local motherlode = factionData.motherlode
+    local factionTeleports = {
+        Alliance = { siegeOfBoralus = 445418, motherlode = 467553 },
+        Horde = { siegeOfBoralus = 464256, motherlode = 467555 }
+    }
+    local playerFaction = UnitFactionGroup("player")
+    local factionData = factionTeleports[playerFaction] or {}
+    local siegeOfBoralus = factionData.siegeOfBoralus
+    local motherlode = factionData.motherlode
 
 	local seasonalTeleports = {
 		-- Midnight S1
 		[1] = {
-			[161] = 1254557, -- Skyreach
+			[161] = {1254557, 159898}, -- Skyreach：支持 S1 重制版和 WoD 原版
 			[402] = 393273, -- Algeth'ar Academy
 			[556] = 1254555, -- Pit of Saron
 			[557] = 1254400, -- Windrunner Spire
@@ -684,12 +684,27 @@ function tpm:UpdateAvailableSeasonalTeleports()
 		},
 	}
 
-	for _, mapId in ipairs(C_ChallengeMode.GetMapTable()) do
-		local spellID = seasonalTeleports[tpm.settings.current_season][mapId]
-		if spellID and IsSpellKnown(spellID) then
-			table.insert(availableSeasonalTeleports, spellID)
-		end
-	end
+    for _, mapId in ipairs(C_ChallengeMode.GetMapTable()) do
+        local spellEntry = seasonalTeleports[tpm.settings.current_season][mapId]
+        
+        if spellEntry then
+            -- 支持单个 ID 或 ID 列表
+            if type(spellEntry) == "table" then
+                -- 遍历所有可能的 ID，添加第一个已学会的（避免重复显示同一地下城）
+                for _, spellID in ipairs(spellEntry) do
+                    if IsSpellKnown(spellID) then
+                        table.insert(availableSeasonalTeleports, spellID)
+                        break
+                    end
+                end
+            else
+                -- 单个 ID 保持原逻辑
+                if IsSpellKnown(spellEntry) then
+                    table.insert(availableSeasonalTeleports, spellEntry)
+                end
+            end
+        end
+    end
 end
 
 function tpm:checkQuestCompletion(quest)

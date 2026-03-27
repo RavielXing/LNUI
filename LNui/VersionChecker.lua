@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 463
+    local version = 464
     local minVersion = 1.0
     
     -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
@@ -140,20 +140,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年3月26日更新内容][463版]：|r
+        content:SetText([[|cff19CCF9[2026年3月27日更新内容][464版]：|r
 1.老农聊天条(LNuiChat)：
 I、新增缩放功能
 II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道信息
 Ⅲ、“表”或“笑脸”图标，新增表情动作功能
-2.背包增强插件(Baganator)升级到794
+2.背包增强插件(Baganator)升级到795
 3.家宅装饰清单(HomeBound)升级到1.37_CN
-4.全职业天赋汇总(MurlokExport)升级到20260325.015929
+4.全职业天赋汇总(MurlokExport)升级到20260326.020533
 5.姓名板助手(Platynator)升级到351
 6.地图NPC标记(RoyMapGuide)升级到1.5
 7.任务导航线(WaypointUI)升级到1.4.1
 8.大米路线规划(MythicDungeonTools)升级到6.0.9
-9.团队报警(DBM)（DBM-Core-12.0.33、DBM-Dungeons-r239）
-10.老农工具箱(LNui)升级到20260324
+9.团队报警(DBM)（DBM-Core-12.0.34、DBM-Dungeons-r239）
+10.老农工具箱(LNui)升级到20260326
 11.稀有精英探测(RareScanner)升级到12.0.1.19
 12.大米计时增强(AngryKeystones)升级到0.32.23
 13.技能冷却计时(MinimalistCooldownEdge)升级到3.6.6
@@ -162,7 +162,11 @@ II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道
 16.装备绿字百分比(MidnightRatings)升级到1.6.4
 17.大米战利品查询(KeystoneLoot)升级到2.1.6
 18.便捷小工具插件(Plumber)升级到1.9.0
-19.优化和修复
+19.团长工具(MRT)升级到5275
+20.自动交接任务(AutoTurnIn)升级到11.1.6
+21.世界任务增强使用WorldQuestTab，WorldQuestTracker报错太多
+(Interface\AddOns下，请删除WorldQuestTracker文件夹)
+22.优化和修复
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

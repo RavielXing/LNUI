@@ -247,7 +247,7 @@ local TT_DefaultConfig = {
 	hideWorldTips = true,
 	
 	-- bars
-	enableBars = true,
+	enableBars = false,--lnui
 	healthBar = true,
 	healthBarText = "full",
 	healthBarColor = { 0.3, 0.9, 0.3, 1 },

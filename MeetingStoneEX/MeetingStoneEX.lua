@@ -729,7 +729,7 @@ function lfgMSGfunc(data, event, resultid, status, prevstatus, title)
     
     local name = C_LFGList.GetActivityFullName(activityID) or "未知活动"
     local msg =  "队伍详情：" .. name .. " - " .. (title or "")
-    -- print(">>>> " .. msg)--lnui
+    -- print(">>>> " .. msg)
     return true
 end
 local lfgMSG = CreateFrame("Frame", nil, UIParent);

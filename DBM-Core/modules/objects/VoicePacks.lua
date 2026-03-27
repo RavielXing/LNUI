@@ -22,7 +22,7 @@ function DBM:CheckVoicePackVersion(value)
 			private.voiceSessionDisabled = false
 			if self.VoiceVersions[value] < minVoicePackVersion then--Version will be bumped when new voice packs released that contain new voices.
 				if self.Options.ShowReminders then
-					self:AddMsg(L.VOICE_PACK_OUTDATED)
+					-- self:AddMsg(L.VOICE_PACK_OUTDATED)
 				end
 				private.swFilterDisabled = self.VoiceVersions[value]--Set disable to version on current voice pack
 			else

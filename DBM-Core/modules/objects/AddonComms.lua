@@ -313,11 +313,11 @@ do
 						if DBM.HighestRelease >= modHFRevision and DBM.ReleaseRevision < modHFRevision then
 							private.showConstantReminder = 2
 							if DBM:AntiSpam(3, "HOTFIX") then
-								DBM:AddMsg(L.UPDATEREMINDER_HOTFIX)
+								-- DBM:AddMsg(L.UPDATEREMINDER_HOTFIX)
 							end
 						else--This mods fixes are in an alpha version
 							if DBM:AntiSpam(3, "HOTFIX") then
-								DBM:AddMsg(L.UPDATEREMINDER_HOTFIX_ALPHA)
+								-- DBM:AddMsg(L.UPDATEREMINDER_HOTFIX_ALPHA)
 							end
 						end
 					end
@@ -478,8 +478,8 @@ do
 					end
 					--Find min revision.
 					private.updateNotificationDisplayed = 2
-					-- DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
-					-- DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, DBM:ShowRealDate(version)))
+					DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("([^\n]*)"))
+					DBM:AddMsg(L.UPDATEREMINDER_HEADER:match("\n(.*)"):format(displayVersion, DBM:ShowRealDate(version)))
 					private.showConstantReminder = 1
 				elseif #newerVersionPerson >= 3 and private.updateNotificationDisplayed < 3 then--The following code requires at least THREE people to send that higher revision. That should be more than adequate
 					--Disable if out of date and at least 3 players sent a higher forceDisable revision

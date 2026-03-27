@@ -99,10 +99,10 @@ function DBM:ShowUpdateReminder(newVersion, newRevision, text, url, extraWidth, 
 	frame:Show()
 	if newVersion then
 		fontstring:SetText(L.UPDATEREMINDER_HEADER:format(newVersion, newRevision))
-		fontstringFooter:SetText(L.UPDATEREMINDER_FOOTER)
+		-- fontstringFooter:SetText(L.UPDATEREMINDER_FOOTER)
 	elseif text then
 		fontstring:SetText(text)
-		fontstringFooter:SetText(L.UPDATEREMINDER_FOOTER_GENERIC)
+		-- fontstringFooter:SetText(L.UPDATEREMINDER_FOOTER_GENERIC)
 	end
 	if textJustify == "LEFT" then
 		fontstring:SetPoint("TOP", 10, -16)

@@ -84,7 +84,7 @@ do
 		local TotalUsers = #sortMe
 		self:AddMsg("---", false)
 		self:AddMsg(L.VERSIONCHECK_FOOTER:format(TotalUsers - NoDBM, TotalUsers - NoBigwigs), false)
-		self:AddMsg(L.VERSIONCHECK_OUTDATED:format(OldMod, #outdatedUsers > 0 and table.concat(outdatedUsers, ", ") or NONE), false)
+		-- self:AddMsg(L.VERSIONCHECK_OUTDATED:format(OldMod, #outdatedUsers > 0 and table.concat(outdatedUsers, ", ") or NONE), false)
 	end
 end
 
