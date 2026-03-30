@@ -8,7 +8,29 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年3月27日更新内容][464版]：|r
+|cff19CCF9[2026年3月29日更新内容][466版]：|r
+1.老农聊天条(LNuiChat)：
+新增ELVUI风格样式、优化历史聊天（感谢 飞飞飞125 @ NGA）
+2.装备绿字百分比(MidnightRatings)升级到1.6.7
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.25
+4.技能冷却计时(MinimalistCooldownEdge)升级到3.6.9
+5.全职业天赋汇总(MurlokExport)升级到20260329.020858
+6.姓名板助手(Platynator)升级到354
+7.地图NPC标记(RoyMapGuide)升级到1.5.2
+8.SUF头像增强(ShadowedUnitFrames)升级到4.5.0rc1
+9.密语管理(WhisperPop)升级到20260328
+10.便捷小工具插件(Plumber)升级到1.9.0-b
+11.传送菜单(TeleportMenu)升级到12.3
+12.装备装等观察(ItemInfoOverlay)升级到2.4.2
+13.家宅装饰清单(HomeBound)升级到1.38_CN
+14.任务导航线(WaypointUI)升级到1.4.2
+15.老农工具箱(LNui)升级到20260328
+16.大米计时增强(AngryKeystones)升级到0.32.24
+17.直观客人订单列表(PatronOffers)各模块升级到8.3.3
+|cffD56AFF提醒：WorldQuestTracker报错太多，已不再整合
+(Interface\AddOns里，如有WorldQuestTracker文件夹，请手动删除)|r
+
+|cff19CCF9[2026年3月27日更新内容][464、5版]：|r
 1.老农聊天条(LNuiChat)：
 I、新增缩放功能
 II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道信息
@@ -33,7 +55,7 @@ II、“世”或“大脚”图标，新增双击左键屏蔽大脚世界频道
 19.团长工具(MRT)升级到5275
 20.自动交接任务(AutoTurnIn)升级到11.1.6
 21.世界任务增强使用WorldQuestTab，WorldQuestTracker报错太多
-(Interface\AddOns下，请删除WorldQuestTracker文件夹)
+(Interface\AddOns里，请删除WorldQuestTracker文件夹)
 22.优化和修复
 
 |cff19CCF9[2026年3月22日更新内容][462、3版]：|r

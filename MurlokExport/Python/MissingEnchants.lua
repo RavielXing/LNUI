@@ -3,17 +3,20 @@
 	[37] = {
 		237842,"https://us.api.blizzard.com/profile/wow/character/area-52/unlim%C3%ADted/equipment?namespace=profile-us&locale=en_US"
 	},
+	[2841] = {
+		251113,"https://eu.api.blizzard.com/profile/wow/character/argent-dawn/snupy/equipment?namespace=profile-eu&locale=en_US"
+	},
+	[3731] = {
+		259358,"https://us.api.blizzard.com/profile/wow/character/moon-guard/schonkopf/equipment?namespace=profile-us&locale=en_US"
+	},
 	[4217] = {
 		251212,"https://us.api.blizzard.com/profile/wow/character/moon-guard/wersarcht/equipment?namespace=profile-us&locale=en_US"
 	},
-	[7935] = {
-		49817,"https://us.api.blizzard.com/profile/wow/character/deathwing/%C3%A7%C3%B2%C3%B1v%C3%AD%C3%A7t%C3%AD%C3%B2%C3%B1/equipment?namespace=profile-us&locale=en_US"
+	[7934] = {
+		257003,"https://eu.api.blizzard.com/profile/wow/character/stormscale/nokster/equipment?namespace=profile-eu&locale=en_US"
 	},
-	[7936] = {
-		49817,"https://us.api.blizzard.com/profile/wow/character/area-52/ganslanda/equipment?namespace=profile-us&locale=en_US"
-	},
-	[7939] = {
-		259921,"https://us.api.blizzard.com/profile/wow/character/tichondrius/venruki/equipment?namespace=profile-us&locale=en_US"
+	[7938] = {
+		257003,"https://us.api.blizzard.com/profile/wow/character/guldan/tempest/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7956] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7957] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -30,7 +33,7 @@
 	[7968] = "Enchanted: Enchant Ring - Zul'jin's Mastery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7969] = "Enchanted: Enchant Ring - Zul'jin's Mastery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7970] = {
-		251171,"https://us.api.blizzard.com/profile/wow/character/area-52/derpella/equipment?namespace=profile-us&locale=en_US"
+		250022,"https://us.api.blizzard.com/profile/wow/character/moon-guard/pijeon/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7971] = "Enchanted: Enchant Shoulders - Flight of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7972] = "Enchanted: Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
@@ -43,15 +46,11 @@
 	[7983] = "Enchanted: Enchant Weapon - Berserker's Rage |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7984] = "Enchanted: Enchant Chest - Mark of the Rootwarden |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7985] = "Enchanted: Enchant Chest - Mark of the Rootwarden |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[7986] = {
-		249973,"https://us.api.blizzard.com/profile/wow/character/tichondrius/zixxith/equipment?namespace=profile-us&locale=en_US"
-	},
+	[7986] = "Enchanted: Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7987] = "Enchanted: Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7988] = "Enchanted: Enchant Helm - Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7989] = "Enchanted: Enchant Helm - Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[7990] = {
-		251109,"https://eu.api.blizzard.com/profile/wow/character/argent-dawn/snupy/equipment?namespace=profile-eu&locale=en_US"
-	},
+	[7990] = "Enchanted: Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7991] = "Enchanted: Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7992] = "Enchanted: Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7993] = "Enchanted: Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -85,9 +84,7 @@
 	[8025] = "Enchanted: Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8026] = "Enchanted: Enchant Ring - Silvermoon's Tenacity |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8027] = "Enchanted: Enchant Ring - Silvermoon's Tenacity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[8028] = {
-		249642,"https://us.api.blizzard.com/profile/wow/character/thrall/stinkydh/equipment?namespace=profile-us&locale=en_US"
-	},
+	[8028] = "Enchanted: Enchant Shoulders - Thalassian Recovery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8029] = "Enchanted: Enchant Shoulders - Thalassian Recovery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8030] = "Enchanted: Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8031] = "Enchanted: Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -97,18 +94,18 @@
 	[8040] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8041] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8158] = {
-		151314,"https://us.api.blizzard.com/profile/wow/character/illidan/identiphy/equipment?namespace=profile-us&locale=en_US"
+		251208,"https://eu.api.blizzard.com/profile/wow/character/thrall/bodenaggro/equipment?namespace=profile-eu&locale=en_US"
 	},
 	[8159] = {
 		251198,"https://eu.api.blizzard.com/profile/wow/character/argent-dawn/snupy/equipment?namespace=profile-eu&locale=en_US"
 	},
 	[8160] = {
-		193706,"https://us.api.blizzard.com/profile/wow/character/area-52/len%C3%A3o/equipment?namespace=profile-us&locale=en_US"
+		151314,"https://us.api.blizzard.com/profile/wow/character/sargeras/neighbors/equipment?namespace=profile-us&locale=en_US"
 	},
-	[8162] = {
-		249657,"https://us.api.blizzard.com/profile/wow/character/moon-guard/todory/equipment?namespace=profile-us&locale=en_US"
+	[8161] = {
+		193706,"https://eu.api.blizzard.com/profile/wow/character/twisting-nether/shockamok/equipment?namespace=profile-eu&locale=en_US"
 	},
 	[8163] = {
-		249641,"https://us.api.blizzard.com/profile/wow/character/tichondrius/bigeartuutu/equipment?namespace=profile-us&locale=en_US"
+		249641,"https://us.api.blizzard.com/profile/wow/character/illidan/bitebuddy/equipment?namespace=profile-us&locale=en_US"
 	}
 }

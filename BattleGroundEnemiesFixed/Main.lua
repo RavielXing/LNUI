@@ -825,6 +825,7 @@ BattleGroundEnemies.GeneralEvents = {
   "PVP_MATCH_STATE_CHANGED",
   "UNIT_SPELL_DIMINISH_CATEGORY_STATE_UPDATED",
   "RAID_TARGET_UPDATE",
+  "UNIT_AURA", -- real-time CC detection for allies and enemies
 }
 
 BattleGroundEnemies.RetailEvents = {
@@ -1063,7 +1064,6 @@ local function StopButtonUpdateTicker()
 end
 
 function BattleGroundEnemies:Disable()
-  self:Debug("BattleGroundEnemies disabled")
   self.enabled = false
   self:UnregisterEvents()
   RequestFrame:Hide()
@@ -1077,7 +1077,6 @@ function BattleGroundEnemies:Disable()
 end
 
 function BattleGroundEnemies:Enable()
-  self:Debug("BattleGroundEnemies enabled")
   self.enabled = true
 
   self:RegisterEvents()
@@ -1104,7 +1103,6 @@ function BattleGroundEnemies:Enable()
 end
 
 function BattleGroundEnemies:CheckEnableState()
-  self:Debug("CheckEnableState")
   local states = BattleGroundEnemies:GetActiveStates()
   if states.isInArena and BattleGroundEnemies.db.profile.ShowBGEInArena then
     return self:Enable()
@@ -1338,13 +1336,9 @@ end
 --fires when a arena enemy appears and a frame is ready to be shown
 function BattleGroundEnemies:ARENA_OPPONENT_UPDATE(unitID, unitEvent)
   --unitEvent can be: "seen", "unseen", "destroyed", "cleared"
-  self:Debug("ARENA_OPPONENT_UPDATE", unitID, unitEvent, UnitName(unitID))
-
   if unitEvent == "cleared" then --"unseen", "cleared" or "destroyed"
     local playerButton = self.ArenaIDToPlayerButton[unitID]
     if playerButton then
-      self:Debug("ARENA_OPPONENT_UPDATE cleared", playerButton.DisplayedName)
-
       self.ArenaIDToPlayerButton[unitID] = nil
       playerButton:UpdateEnemyUnitID("Arena", false)
       playerButton:DispatchEvent("ArenaOpponentHidden")
@@ -1405,56 +1399,20 @@ end
 
 -- Faction check helper: returns true if the unit belongs to the enemy faction.
 -- Uses UnitFactionGroup (string-based) instead of UnitIsEnemy (can return secret values in 12.0).
--- Handles mercenary mode via UnitIsMercenary if available.
--- Returns false if faction can't be determined (safe default = don't match).
-local factionStringToID = { Horde = 0, Alliance = 1 }
--- Returns the resolved faction ID for a unit (0=Horde, 1=Alliance), or nil on failure/secret.
--- Handles mercenary mode (UnitIsMercenary flips the disguised faction).
-local function GetUnitFactionID(unitID)
-  local ok, faction = pcall(UnitFactionGroup, unitID)
-  if not ok or not faction then
-    return nil
+-- Returns true when the unit is likely an enemy.
+-- In BGs (including cross-faction Blitz): uses UnitIsFriend which correctly
+-- reflects team assignment regardless of actual player faction.
+-- In arena: returns true (don't filter — ArenaIDToPlayerButton and structural
+-- checks handle correctness; faction/reaction APIs are unreliable in solo shuffle).
+local function IsEnemyUnit(unitID)
+  local _, instanceType = IsInInstance()
+  if instanceType == "pvp" then
+    return not UnitIsFriend("player", unitID)
   end
-  if issecretvalue and issecretvalue(faction) then
-    return nil
-  end
-  local factionID = factionStringToID[faction]
-  if factionID == nil then
-    return nil
-  end
-  if UnitIsMercenary and UnitIsMercenary(unitID) then
-    factionID = (factionID == 0) and 1 or 0
-  end
-  return factionID
-end
-
--- Returns true when the unit is CONFIRMED to be on the enemy faction.
--- Returns false on failure/secret (conservative: don't block unknown units).
-local function IsEnemyFactionUnit(unitID)
-  local factionID = GetUnitFactionID(unitID)
-  if factionID == nil then
-    return false
-  end
-  if BattleGroundEnemies.EnemyFaction == nil then
-    return true -- faction unknown yet, allow through
-  end
-  return factionID == BattleGroundEnemies.EnemyFaction
+  return true
 end
 -- Expose for Mainframe.lua
-BattleGroundEnemies.IsEnemyFactionUnit = IsEnemyFactionUnit
-
--- Returns true ONLY when the unit is positively confirmed as friendly (our faction).
--- Returns false on failure/secret — never blocks legitimate enemies on uncertainty.
-local function IsConfirmedFriendlyUnit(unitID)
-  local factionID = GetUnitFactionID(unitID)
-  if factionID == nil then
-    return false -- unknown → don't block
-  end
-  if BattleGroundEnemies.AllyFaction == nil then
-    return false -- ally faction unknown yet → don't block
-  end
-  return factionID == BattleGroundEnemies.AllyFaction
-end
+BattleGroundEnemies.IsEnemyUnit = IsEnemyUnit
 
 -- PID Matching System (hoisted to module scope to avoid per-call allocations)
 do
@@ -1582,7 +1540,6 @@ do
       if not (BattleGroundEnemies.DuplicateLog or {})[warnKey] then
         BattleGroundEnemies.DuplicateLog = BattleGroundEnemies.DuplicateLog or {}
         BattleGroundEnemies.DuplicateLog[warnKey] = true
-        -- print(string.format("[BGE] Warning: Unsupported race '%s' for player %s", p.PlayerRace, p.PlayerName or "?"))
       end
     end
     -- Gender: try GetPlayerInfoByGUID (may return nil for unseen enemies)
@@ -1631,13 +1588,30 @@ do
       return nil
     end
 
-    -- Reject units of the wrong faction to prevent PID match cross-contamination
-    if playerType == "Enemies" and IsConfirmedFriendlyUnit(unitID) then
-      return nil
+    -- Reject units of the wrong side to prevent PID match cross-contamination.
+    -- In BGs (including cross-faction Blitz), use UnitIsFriend/UnitIsEnemy which
+    -- correctly reflect team assignment regardless of actual faction.
+    -- In arena, skip guards entirely — arena tokens use ArenaIDToPlayerButton,
+    -- and target/focus use structural ally checks in the event handlers.
+    local _, instanceType = IsInInstance()
+    if instanceType == "pvp" then
+      if playerType == "Enemies" and UnitIsFriend("player", unitID) then
+        return nil
+      end
+      if playerType == "Allies" and UnitIsEnemy("player", unitID) then
+        return nil
+      end
     end
 
-    if playerType == "Allies" and IsEnemyFactionUnit(unitID) then
-      return nil
+    -- For arena tokens, check the direct ArenaIDToPlayerButton mapping first.
+    -- This is authoritative (set by UpdateArenaPlayers from CreateArenaEnemies data)
+    -- and avoids ambiguity when multiple enemies share the same class.
+    if playerType == "Enemies" and unitID:match("^arena%d+$") and self.ArenaIDToPlayerButton[unitID] then
+      local arenaBtn = self.ArenaIDToPlayerButton[unitID]
+      if not ignoreExistingArena then
+        scanCycleCache[unitID] = arenaBtn
+      end
+      return arenaBtn
     end
 
     -- Check per-cycle cache (same unitID already resolved this scan tick)
@@ -1761,35 +1735,32 @@ do
     end
 
     -- Class+race unique match: disambiguate same-class candidates by race.
-    local unitRaceID = 0
+    -- Uses first return of UnitRace (localized name) which always returns the real race,
+    -- even in mercenary mode (second return / raceID are disguised).
+    local unitRace = nil
     if hasMultipleCandidates then
-      local okRace, _, unitRaceToken = pcall(UnitRace, unitID)
-      if okRace and unitRaceToken then
-        unitRaceID = RaceTokenToID[unitRaceToken] or 0
-        unitRaceID = RaceCollapseMap[unitRaceID] or unitRaceID
-        if unitRaceID > 0 then
-          local match = nil
-          local count = 0
-          for _, button in pairs(self[playerType].Players) do
-            if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-              -- Already identified via arena token, skip
-            elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
-              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
-              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
-              if btnRaceID == unitRaceID then
-                count = count + 1
-                match = button
-              end
+      local okRace, unitRaceLocalized = pcall(UnitRace, unitID)
+      if okRace and unitRaceLocalized then
+        unitRace = unitRaceLocalized
+        local match = nil
+        local count = 0
+        for _, button in pairs(self[playerType].Players) do
+          if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
+            -- Already identified via arena token, skip
+          elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+            if (button.PlayerDetails.PlayerRace or "") == unitRace then
+              count = count + 1
+              match = button
             end
           end
-          if count == 1 and match then
-            scanCycleCache[unitID] = match
-            stickyPIDCache[unitID] = {
-              button = match,
-              classToken = unitClassToken,
-            }
-            return match
-          end
+        end
+        if count == 1 and match then
+          scanCycleCache[unitID] = match
+          stickyPIDCache[unitID] = {
+            button = match,
+            classToken = unitClassToken,
+          }
+          return match
         end
       end
     end
@@ -1809,10 +1780,8 @@ do
             and button.PlayerDetails.gender == unitGender
           then
             local dominated = true
-            if unitRaceID > 0 then
-              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
-              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
-              dominated = (btnRaceID == unitRaceID)
+            if unitRace then
+              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
             end
             if dominated then
               count = count + 1
@@ -1850,10 +1819,8 @@ do
             and button.PlayerDetails.honorLevel == unitHonor
           then
             local dominated = true
-            if dominated and unitRaceID > 0 then
-              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
-              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
-              dominated = (btnRaceID == unitRaceID)
+            if dominated and unitRace then
+              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
             end
             if dominated and okGender and unitGender and unitGender > 0 then
               dominated = (button.PlayerDetails.gender == unitGender)
@@ -1897,10 +1864,8 @@ do
             and button.PlayerDetails.GuildName == unitGuild
           then
             local dominated = true
-            if dominated and unitRaceID > 0 then
-              local btnRaceID = RaceTokenToID[button.PlayerDetails.PlayerRace or ""] or 0
-              btnRaceID = RaceCollapseMap[btnRaceID] or btnRaceID
-              dominated = (btnRaceID == unitRaceID)
+            if dominated and unitRace then
+              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
             end
             if dominated and okGender and unitGender and unitGender > 0 then
               dominated = (button.PlayerDetails.gender == unitGender)
@@ -2012,7 +1977,7 @@ function BattleGroundEnemies:ScanTargets()
     for i = 1, numMembers do
       local targetUnitID = raidTargetUnits[i]
       local sourceUnit = "raid" .. i
-      if targetUnitID and UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+      if targetUnitID and UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
         local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
         local oldButton = self.Enemies.UnitTargets[sourceUnit]
 
@@ -2042,7 +2007,7 @@ function BattleGroundEnemies:ScanTargets()
     for i = 1, numMembers do
       local targetUnitID = partyTargetUnits[i]
       local sourceUnit = "party" .. i
-      if targetUnitID and UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+      if targetUnitID and UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
         local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
         local oldButton = self.Enemies.UnitTargets[sourceUnit]
 
@@ -2085,11 +2050,11 @@ function BattleGroundEnemies:ScanTargets()
     end
   end
 
-  -- Scan nameplates (enemy only — faction check prevents friendly→enemy matching)
+  -- Scan nameplates (enemy only)
   local maxNameplate = self.maxNameplateIndex or 40
   for i = 1, maxNameplate do
     local unitID = nameplateUnits[i]
-    if UnitExists(unitID) and IsEnemyFactionUnit(unitID) then
+    if UnitExists(unitID) and IsEnemyUnit(unitID) then
       local btn = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
       if btn then
         -- Persist the Nameplate token if not already assigned to this button.
@@ -2125,7 +2090,7 @@ function BattleGroundEnemies:ScanTargets()
     local targetUnitID = nameplateTargetUnits[i]
 
     -- Track enemy nameplates targeting other enemies
-    if UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+    if UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
       local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
       local oldButton = self.Enemies.NameplateTargets[sourceUnit]
 
@@ -2251,7 +2216,7 @@ function BattleGroundEnemies:ScanTargets()
 
   -- Scan pettarget (your pet's target — direct reference)
   -- Persist PetTarget token to fill gaps when UNIT_TARGET event missed in combat.
-  if UnitExists("pettarget") and IsEnemyFactionUnit("pettarget") then
+  if UnitExists("pettarget") and IsEnemyUnit("pettarget") then
     local btn = self:GetPlayerbuttonByUnitID("pettarget", "Enemies")
     local oldBtn = self.Enemies.PetTargetButton
     if oldBtn and oldBtn ~= btn then
@@ -2275,7 +2240,7 @@ function BattleGroundEnemies:ScanTargets()
 
   -- Scan focustarget (your focus's target — indirect)
   -- Persist FocusTarget token to fill gaps when UNIT_TARGET event missed in combat.
-  if UnitExists("focustarget") and IsEnemyFactionUnit("focustarget") then
+  if UnitExists("focustarget") and IsEnemyUnit("focustarget") then
     local btn = self:GetPlayerbuttonByUnitID("focustarget", "Enemies")
     local oldBtn = self.Enemies.FocusTargetButton
     if oldBtn and oldBtn ~= btn then
@@ -2306,7 +2271,7 @@ function BattleGroundEnemies:ScanTargets()
     local targetUnitID = arenaTargetUnits[i]
 
     -- Track arena enemies targeting other enemies
-    if UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+    if UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
       local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
       local oldButton = self.Enemies.ArenaTargets[sourceUnit]
 
@@ -2443,7 +2408,7 @@ function BattleGroundEnemies:ScanTargets()
     for i = 1, numMembers do
       local sourceUnit = "raidpet" .. i
       local targetUnitID = raidPetTargetUnits[i]
-      if targetUnitID and UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+      if targetUnitID and UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
         local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
         local oldButton = self.Enemies.GroupPetTargets[sourceUnit]
 
@@ -2473,7 +2438,7 @@ function BattleGroundEnemies:ScanTargets()
     for i = 1, numMembers do
       local sourceUnit = "partypet" .. i
       local targetUnitID = partyPetTargetUnits[i]
-      if targetUnitID and UnitExists(targetUnitID) and IsEnemyFactionUnit(targetUnitID) then
+      if targetUnitID and UnitExists(targetUnitID) and IsEnemyUnit(targetUnitID) then
         local btn = self:GetPlayerbuttonByUnitID(targetUnitID, "Enemies")
         local oldButton = self.Enemies.GroupPetTargets[sourceUnit]
 
@@ -2533,15 +2498,16 @@ function BattleGroundEnemies:GetPlayerbuttonByGUID(GUID)
   if not self.PlayerGUIDs then
     return nil
   end
+
   if not GUID then
     return nil
   end
 
   -- Force taint check on GUID and safely access table
   local ok, guidData = pcall(function()
-    local s = tostring(GUID) -- Safe conversion attempt
     return self.PlayerGUIDs[GUID]
   end)
+
   if not ok or not guidData then
     return nil
   end
@@ -2582,9 +2548,6 @@ end
 function BattleGroundEnemies:HandleTargetChanged(newTarget)
   local targetName = self:SafeGetUnitName("target")
 
-  -- if self.db.profile.Debug then
-  -- print("BGE Dbg: HandleTargetChanged. TargetName: " .. tostring(targetName) .. " ButtonFound: " .. tostring(newTarget and newTarget.PlayerDetails.PlayerName or "nil"))
-  -- end
   if BattleGroundEnemies.currentTarget then
     BattleGroundEnemies.currentTarget:UpdateEnemyUnitID("Target", false)
 
@@ -2619,33 +2582,54 @@ function BattleGroundEnemies:PLAYER_TARGET_CHANGED()
   local btn = nil
   local isAlly = false
 
-  -- Check if target is an arena unit first (e.g., Kotmogu orb carriers)
-  -- This is needed because PID matching skips buttons with arena tokens,
-  -- but if the target IS an arena unit, we should use ArenaIDToPlayerButton directly
-  for i = 1, 5 do
-    local arenaID = "arena" .. i
-    if UnitIsUnit("target", arenaID) then
-      btn = self.ArenaIDToPlayerButton[arenaID]
-      break
+  -- Structural ally check FIRST — in solo shuffle everyone is the same faction,
+  -- so faction-based checks can't distinguish. Unit token identity is reliable:
+  -- party*/player = always allies, arena* = always enemies (Blizzard's own approach).
+  if UnitExists("target") then
+    if UnitIsUnit("target", "player") then
+      isAlly = true
+    else
+      for i = 1, 4 do
+        if UnitIsUnit("target", "party" .. i) then
+          isAlly = true
+          break
+        end
+      end
+    end
+    -- In BGs, allies are on raid tokens (raid1-raid40), not party tokens.
+    -- UnitIsFriend works correctly in BGs (different factions). Only skip it
+    -- in arena where solo shuffle puts everyone on the same faction.
+    if not isAlly then
+      local _, instanceType = IsInInstance()
+      if instanceType == "pvp" and UnitIsFriend("player", "target") then
+        isAlly = true
+      end
     end
   end
 
-  -- Fall back to regular PID matching if not an arena unit
-  if not btn then
-    btn = self:GetPlayerbuttonByUnitID("target", "Enemies")
-  end
-
-  -- If not found and target is a friend, check ally frames
-  if not btn and UnitExists("target") and UnitIsFriend("player", "target") then
-    isAlly = true
-    local targetName = GetUnitName("target", true) -- with realm
-    if targetName and BattleGroundEnemies.Allies and BattleGroundEnemies.Allies.Players then
-      btn = BattleGroundEnemies.Allies.Players[targetName]
+  if isAlly then
+    -- Ally target — look up in Allies.Players by name
+    local targetName = GetUnitName("target", true)
+    if targetName and self.Allies and self.Allies.Players then
+      btn = self.Allies.Players[targetName]
       if not btn then
-        -- Try without realm
         targetName = GetUnitName("target", false)
-        btn = BattleGroundEnemies.Allies.Players[targetName]
+        btn = self.Allies.Players[targetName]
       end
+    end
+  else
+    -- Enemy target — check arena token mapping first, then PID matching
+    local matchedArena = nil
+    for i = 1, 5 do
+      local arenaID = "arena" .. i
+      if UnitIsUnit("target", arenaID) then
+        matchedArena = arenaID
+        btn = self.ArenaIDToPlayerButton[arenaID]
+        break
+      end
+    end
+    if not btn then
+      btn = self:GetPlayerbuttonByUnitID("target", "Enemies")
     end
   end
 
@@ -2684,31 +2668,51 @@ function BattleGroundEnemies:PLAYER_FOCUS_CHANGED()
   local btn = nil
   local isAlly = false
 
-  -- Check if focus is an arena unit first (e.g., Kotmogu orb carriers)
-  for i = 1, 4 do
-    local arenaID = "arena" .. i
-    if UnitIsUnit("focus", arenaID) then
-      btn = self.ArenaIDToPlayerButton[arenaID]
-      break
+  -- Structural ally check FIRST — same approach as PLAYER_TARGET_CHANGED.
+  -- Unit token identity is reliable in solo shuffle where factions are shared.
+  if UnitExists("focus") then
+    if UnitIsUnit("focus", "player") then
+      isAlly = true
+    else
+      for i = 1, 4 do
+        if UnitIsUnit("focus", "party" .. i) then
+          isAlly = true
+          break
+        end
+      end
+    end
+    -- In BGs, allies are on raid tokens (raid1-raid40), not party tokens.
+    -- UnitIsFriend works correctly in BGs (different factions). Only skip it
+    -- in arena where solo shuffle puts everyone on the same faction.
+    if not isAlly then
+      local _, instanceType = IsInInstance()
+      if instanceType == "pvp" and UnitIsFriend("player", "focus") then
+        isAlly = true
+      end
     end
   end
 
-  -- Fall back to regular PID matching if not an arena unit
-  if not btn then
-    btn = self:GetPlayerbuttonByUnitID("focus", "Enemies")
-  end
-
-  -- If not found and focus is a friend, check ally frames
-  if not btn and UnitExists("focus") and UnitIsFriend("player", "focus") then
-    isAlly = true
-    local focusName = GetUnitName("focus", true) -- with realm
-    if focusName and BattleGroundEnemies.Allies and BattleGroundEnemies.Allies.Players then
-      btn = BattleGroundEnemies.Allies.Players[focusName]
+  if isAlly then
+    -- Ally focus — look up in Allies.Players by name
+    local focusName = GetUnitName("focus", true)
+    if focusName and self.Allies and self.Allies.Players then
+      btn = self.Allies.Players[focusName]
       if not btn then
-        -- Try without realm
         focusName = GetUnitName("focus", false)
-        btn = BattleGroundEnemies.Allies.Players[focusName]
+        btn = self.Allies.Players[focusName]
       end
+    end
+  else
+    -- Enemy focus — check arena token mapping first, then PID matching
+    for i = 1, 5 do
+      local arenaID = "arena" .. i
+      if UnitIsUnit("focus", arenaID) then
+        btn = self.ArenaIDToPlayerButton[arenaID]
+        break
+      end
+    end
+    if not btn then
+      btn = self:GetPlayerbuttonByUnitID("focus", "Enemies")
     end
   end
 
@@ -2773,12 +2777,56 @@ function BattleGroundEnemies:LOSS_OF_CONTROL_ADDED(unitID, effectIndex)
     end
   end
 
+  -- Also check Allies (e.g. party1, raid2 getting CC'd)
+  if not playerButton then
+    playerButton = self:GetPlayerbuttonByUnitID(unitID, "Allies")
+  end
+
   if playerButton and playerButton.SpecClassPriority then
     playerButton.SpecClassPriority:UpdateLossOfControl(unitID)
   end
 end
 
 BattleGroundEnemies.LOSS_OF_CONTROL_UPDATE = BattleGroundEnemies.LOSS_OF_CONTROL_ADDED
+
+-- UNIT_AURA: real-time CC trigger for ally and enemy buttons.
+-- C_LossOfControl is unreliable for party/raid members in tainted addon code, so we use
+-- UNIT_AURA as the trigger and let UpdateLossOfControl fall back to C_UnitAuras when needed.
+function BattleGroundEnemies:UNIT_AURA(unitID, updateInfo)
+  if not unitID then
+    return
+  end
+
+  -- Route by unit token pattern, NOT UnitIsFriend — UnitIsFriend can return a
+  -- secret value in arena (Midnight PvP secrecy). Secret values are truthy in
+  -- Lua so "if UnitIsFriend(...)" would match enemy arena units as allies,
+  -- causing enemy CC to appear on ally buttons.
+  -- Since we use RegisterUnitEvent for specific tokens we know exactly what each is.
+  local isAlly = (unitID == "player") or (unitID:match("^party%d") ~= nil) or (unitID:match("^raid%d") ~= nil)
+  local isArenaEnemy = (unitID:match("^arena%d") ~= nil)
+
+  if isAlly then
+    local btn = self:GetPlayerbuttonByUnitID(unitID, "Allies")
+    if btn and btn.SpecClassPriority then
+      btn.SpecClassPriority:UpdateLossOfControl(unitID, updateInfo)
+    end
+    return
+  end
+
+  if isArenaEnemy then
+    local btn = self.ArenaIDToPlayerButton[unitID] or self:GetPlayerbuttonByUnitID(unitID, "Enemies")
+    if btn and btn.SpecClassPriority then
+      btn.SpecClassPriority:UpdateLossOfControl(unitID, updateInfo)
+    end
+    return
+  end
+
+  -- Other units (nameplates, BG enemies, etc.)
+  local btn = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
+  if btn and btn.SpecClassPriority then
+    btn.SpecClassPriority:UpdateLossOfControl(unitID, updateInfo)
+  end
+end
 
 --fires when data requested by C_PvP.RequestCrowdControlSpell(unitID) is available
 function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
@@ -2807,10 +2855,33 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
     end
   end
 
+  local spellId, itemID = ...
+
+  -- Cache the spell data keyed by unitID. This handles the race condition where
+  -- ARENA_CROWD_CONTROL_SPELL_UPDATE fires before the ally button has its unitID assigned
+  -- (common for "player" which Blizzard fires automatically on zone-in). When the button
+  -- registers its unitID later, it checks this cache and applies the icon immediately.
+  self._ccSpellCache = self._ccSpellCache or {}
+  if unitID then
+    self._ccSpellCache[unitID] = { spellId = spellId, itemID = itemID }
+  end
+
+  -- Also check ally buttons — RequestCrowdControlSpell is now called for party members
+  -- and "player" so this event fires for allies too, letting us show their trinket icon
+  -- in the lobby just like enemies.
+  if not playerButton then
+    playerButton = self:GetPlayerbuttonByUnitID(unitID, "Allies")
+  end
+
   if playerButton and playerButton.Trinket then
-    local spellId, itemID = ... --itemID only exists in classic, tbc, wrath isClassic, isTBCC, IsWrath
-    playerButton.Trinket:DisplayTrinket(spellId, itemID)
-    playerButton:UpdateCrowdControlCooldown(unitID)
+    -- For allies: show the trinket icon so we can see what CC-break they have.
+    -- For enemies: do NOT show the icon here. This event only announces which
+    -- trinket the unit HAS, not that they used it. Showing it preemptively is
+    -- misleading (especially in solo shuffle where CDs reset between rounds).
+    -- Enemy trinket icons are set in ARENA_COOLDOWNS_UPDATE when actually used.
+    if not playerButton.PlayerIsEnemy then
+      playerButton.Trinket:DisplayTrinket(spellId, itemID)
+    end
   end
 
   --if spellId ~= 72757 then --cogwheel (30 sec cooldown trigger by racial)
@@ -2851,6 +2922,14 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
         playerButton:ApplyFakeTrinketCooldown()
       end
     end
+
+    -- Also check allies (party/raid members using their trinket)
+    if not playerButton then
+      local allyButton = self:GetPlayerbuttonByUnitID(unitID, "Allies")
+      if allyButton then
+        allyButton:UpdateAllyCrowdControlCooldown(unitID)
+      end
+    end
   else
     -- No unitID: general refresh. Only apply real API data, never fake.
     for i = 1, 4 do
@@ -2863,6 +2942,16 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
       end
       if playerButton then
         playerButton:UpdateCrowdControlCooldown(arenaUnit)
+      end
+    end
+
+    -- Refresh all ally trinkets on general update
+    if self.Allies and self.Allies.Players then
+      for _, allyButton in pairs(self.Allies.Players) do
+        local allyUnitID = allyButton.unitID
+        if allyUnitID and UnitExists(allyUnitID) then
+          allyButton:UpdateAllyCrowdControlCooldown(allyUnitID)
+        end
       end
     end
   end
@@ -2892,7 +2981,7 @@ function BattleGroundEnemies:UNIT_HEALTH(unitID) --gets health of nameplates, pl
   if not playerButton and UnitIsFriend("player", unitID) then
     if self.Allies and self.Allies.Players then
       for _, allyButton in pairs(self.Allies.Players) do
-        if allyButton.PlayerDetails and allyButton.PlayerDetails.unitID == unitID then
+        if allyButton.unitID == unitID then
           playerButton = allyButton
           break
         end
@@ -2918,7 +3007,7 @@ function BattleGroundEnemies:UNIT_POWER_FREQUENT(unitID, powerToken)
   if not playerButton and UnitIsFriend("player", unitID) then
     if self.Allies and self.Allies.Players then
       for _, allyButton in pairs(self.Allies.Players) do
-        if allyButton.PlayerDetails and allyButton.PlayerDetails.unitID == unitID then
+        if allyButton.unitID == unitID then
           playerButton = allyButton
           break
         end
@@ -2998,6 +3087,35 @@ function BattleGroundEnemies:PLAYER_DEAD()
   self:PlayerDead()
 end
 
+-- Reset isDead on all buttons and force a health refresh.
+-- Used between solo shuffle rounds so bars don't stay empty.
+function BattleGroundEnemies:ResetAllDeadStates()
+  local mainframes = { self.Allies, self.Enemies }
+  for _, mf in ipairs(mainframes) do
+    if mf and mf.Players then
+      for _, playerButton in pairs(mf.Players) do
+        if playerButton.isDead then
+          playerButton:PlayerIsAlive()
+        end
+        -- Push synthetic 100% directly via UpdateHealth (bypassing
+        -- UNIT_HEALTH, which is blocked by the betweenRounds guard).
+        -- The 3-second timer will clear betweenRounds and re-query
+        -- real health once units have respawned.
+        playerButton:UpdateHealth(nil, 1, 0, 100, 1)
+        -- Clear stale raid target icons — players swap sides between
+        -- rounds so old markers are no longer valid.
+        playerButton.RaidTargetIconIndex = nil
+        playerButton:DispatchEvent("UpdateRaidTargetIcon", nil)
+        -- Clear trinket icons — players swap sides between rounds
+        -- so an ally's trinket shouldn't carry over to their enemy button.
+        if playerButton.Trinket then
+          playerButton.Trinket:Reset()
+        end
+      end
+    end
+  end
+end
+
 function BattleGroundEnemies:UNIT_TARGET(unitID)
   -- Invalidate sticky PID cache — this unit changed target so the compound
   -- token (unitID.."target") now points to a different player.
@@ -3037,10 +3155,8 @@ function BattleGroundEnemies:UNIT_TARGET(unitID)
       end
 
       if targetName and type(targetName) == "string" then
-        -- print("BGE Dbg: Snapshot check for " .. targetName)
         local enemyButton = self:SafeGetPlayerButton(self.Enemies.Players, targetName)
         if enemyButton then
-          -- print("BGE Dbg: Snapshot UPDATE for " .. targetName)
           -- Force an update since we have a valid unitID pointing to them right now
           enemyButton:UNIT_HEALTH(targetUnitID)
           enemyButton:UNIT_POWER_FREQUENT(targetUnitID)
@@ -3147,20 +3263,23 @@ function BattleGroundEnemies:UpdateArenaPlayers()
     for i = 1, GetNumArenaOpponents() do
       local unitID = "arena" .. i
       self:Debug(unitID, UnitName(unitID))
+      -- Try PID matching first (works when GUID/name aren't secret)
       local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Enemies")
+
+      -- Fallback: find the button directly by its PlayerArenaUnitID.
+      -- In 12.0 combat, GUID and names are secret so PID matching fails.
+      -- CreateArenaEnemies already tagged each button with PlayerArenaUnitID.
+      if not playerButton then
+        for _, btn in pairs(BattleGroundEnemies.Enemies.Players) do
+          if btn.PlayerDetails and btn.PlayerDetails.PlayerArenaUnitID == unitID then
+            playerButton = btn
+            break
+          end
+        end
+      end
+
       if playerButton then
         playerButton:ArenaOpponentShown(unitID)
-      elseif UnitExists(unitID) then
-        -- Match failed but unit exists - retry after short delay (data may not be ready)
-        C_Timer.After(0.15, function()
-          if UnitExists(unitID) then
-            BattleGroundEnemies:ClearScanCycleCache()
-            local btn = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Enemies")
-            if btn then
-              btn:ArenaOpponentShown(unitID)
-            end
-          end
-        end)
       end
     end
   else
@@ -3356,17 +3475,45 @@ function BattleGroundEnemies:PVP_MATCH_STATE_CHANGED()
     end
   end
 
-  if state == Enum.PvPMatchState.Engaged then
+  if state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.Inactive then
+    -- Clear cached trinket spells so stale data doesn't bleed into the next match.
+    self._ccSpellCache = nil
+  end
+
+  if state == Enum.PvPMatchState.Engaged or state == Enum.PvPMatchState.StartUp then
     if self.lobbyRosterCaptured then
       self.scoreboardFrozen = true
     end
+    self.betweenRounds = false
+    -- Refresh raid target icons — updates during the lobby were
+    -- swallowed by the DispatchEvent block, so icons may be stale
+    -- (e.g. a player swapped sides but kept their old marker).
+    self:RAID_TARGET_UPDATE()
   elseif state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.PostRound then
     self.scoreboardFrozen = false
     self.lobbyRosterCaptured = false
     self:UPDATE_BATTLEFIELD_SCORE() -- Full refresh with readable data
+
+    -- Solo shuffle: reset dead states so health bars don't stay empty
+    -- when a previously-dead player respawns for the next round.
+    -- Block health events briefly so stale UNIT_HEALTH (still reporting
+    -- the unit as dead/0-hp) can't immediately undo the reset.
+    -- Use a short timer rather than waiting for Engaged, which may not
+    -- fire again between solo shuffle rounds.
+    if state == Enum.PvPMatchState.PostRound then
+      -- Clear cached trinket spells so stale data from the previous round
+      -- doesn't get applied to buttons that swap sides in solo shuffle.
+      self._ccSpellCache = nil
+
+      -- Push synthetic 100% then freeze all visual updates until
+      -- the next PVP_MATCH_STATE_CHANGED fires (Engaged/Complete).
+      self:ResetAllDeadStates()
+      self.betweenRounds = true
+    end
   elseif state == Enum.PvPMatchState.Inactive then
     self.scoreboardFrozen = false
     self.lobbyRosterCaptured = false
+    self.betweenRounds = false
   end
 end
 
@@ -3465,6 +3612,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
     local classToken = score.classToken
 
     if faction and name and classToken then
+      local side = (faction == self.EnemyFaction) and "ENEMY" or "ALLY"
       if faction == self.EnemyFaction then
         if updateEnemies then
           BattleGroundEnemies.Enemies:AddPlayerToSource(self.consts.PlayerSources.Scoreboard, score)
@@ -3548,11 +3696,24 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
   self.Allies:AfterPlayerSourceUpdate()
   self.Allies:UpdateAllUnitIDs()
 
+  -- unitIDs are now assigned — refresh raid target icons on ally buttons
+  if self.Allies.Players then
+    for _, allyButton in pairs(self.Allies.Players) do
+      allyButton:UpdateRaidTargetIcon()
+    end
+  end
+
+  -- unitIDs are now assigned — refresh trinket icons if we're in an arena.
+  local _, instanceType = IsInInstance()
+  if instanceType == "arena" then
+    self:ARENA_COOLDOWNS_UPDATE()
+  end
+
   -- Retry if some group members had nil data (still loading into the instance).
   -- GetRaidRosterInfo / GetUnitName can return nil for members who haven't loaded yet,
   -- and GROUP_ROSTER_UPDATE does not re-fire when they finish loading.
   local expectedNonSelf = numGroupMembers - 1
-  if addedCount < expectedNonSelf then
+  if addedCount < expectedNonSelf and not self.betweenRounds then
     if not self.allyRosterRetryTimer then
       local retries = 0
       self.allyRosterRetryTimer = C_Timer.NewTicker(1, function()
@@ -3601,6 +3762,9 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
 
     if zone == "arena" then
       BattleGroundEnemies.states.real.isInArena = true
+      -- Refresh trinket icons on zone-in. GROUP_ROSTER_UPDATE also does this but may
+      -- fire before units are fully available; this catches the zone-in case cleanly.
+      self:ARENA_COOLDOWNS_UPDATE()
     else
       BattleGroundEnemies.states.real.isInBattleground = true
 

@@ -6,6 +6,9 @@ V =
     C == "deDE" and { -- 8/8 (100%)
       "Verfügbar", "Keine passenden Aufträge von Auftraggebern verfügbar.", "Auftraggeber / Verbleibende Zeit:", "Mit verfügbaren Reagenzien:", "Mit den besten verfügbaren Materialien:", "Mit den besten Materialien:", "Du stellst her / stellst Materialien bereit:", "Du erhältst:",
     }
+    or C == "esES" and { -- 8/8 (100%)
+      "Disponible:", "No se han encontrado pedidos.", "Cliente/Tiempo restante:", "Con los materiales actuales:", "Con los mejores materiales disponibles:", "Con materiales de máxima calidad:", "Tú creas/aportas:", "Recibes:",
+    }
     or C == "frFR" and { -- 5/8 (62%)
       "Disponible:", "Aucune commande correspondante disponible.", "Commanditaire/Temps restant:", z, z, z, "Vous fabriquez/fournissez:", "Vous recevez:",
     }

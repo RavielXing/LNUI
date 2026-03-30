@@ -11,7 +11,7 @@ local GameTooltip = GameTooltip
 local addon = WhisperPop
 local L = addon.L
 
-local button = addon.templates.CreateIconButton("WhisperPopNotifyButton", UIParent, addon.ICON_FILE, 20, true)
+local button = addon.templates.CreateIconButton("WhisperPopNotifyButton", UIParent, addon.ICON_FILE, 24, true)--lnui
 addon.notifyButton = button
 
 addon.frame:HookScript("OnShow", function()

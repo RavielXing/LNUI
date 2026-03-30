@@ -1,25 +1,9 @@
--- =========================================================================
--- 1. SLASH COMMAND SETUP
--- =========================================================================
 local ADDON_NAME = "MidnightRatings"
-local CATEGORY_ID = nil 
-
-SLASH_MIDNIGHTRATINGS1 = "/mr"
-SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
-SLASH_MIDNIGHTRATINGS3 = "/pr"
-SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
-
-SlashCmdList["MIDNIGHTRATINGS"] = function()
-    if CATEGORY_ID then
-        Settings.OpenToCategory(CATEGORY_ID)
-    else
-        print("|cffFF0000[Percentage Ratings] Error:|r The Menu failed to register.")
-        print("Try: /console reloadui")
-    end
-end
+local CATEGORY_ID = nil
+local L = MidnightRatingsLocale
 
 -- =========================================================================
--- 2. CONSTANTS & DEFAULTS
+-- 1. CONSTANTS & DEFAULTS
 -- =========================================================================
 local STAT_CONFIG = {
     { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
@@ -64,7 +48,7 @@ local ACTIVE_RATES = {}
 local STAT_PATTERNS = {}
 
 -- =========================================================================
--- 3. HELPER FUNCTIONS
+-- 2. HELPER FUNCTIONS
 -- =========================================================================
 local function InitializeDB()
     if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
@@ -113,6 +97,7 @@ local function UpdateActiveRates()
                 bonus = GetCombatRatingBonus(config.ID)
             end)
             
+            -- Apply spec multiplier to the base bonus
             if config.ID == CR_MASTERY and bonus then
                 bonus = bonus * masteryCoefficient
             end
@@ -121,8 +106,8 @@ local function UpdateActiveRates()
                 local rawRate = rating / bonus
                 local effectiveRate = rawRate
                 
-                if config.ID == CR_MASTERY then effectiveRate = rawRate / masteryCoefficient
-                elseif config.ID == CR_HASTE_MELEE then effectiveRate = rawRate / hasteMultiplier end
+                -- ONLY divide Haste here. Mastery is already accounted for above.
+                if config.ID == CR_HASTE_MELEE then effectiveRate = rawRate / hasteMultiplier end
                 
                 ACTIVE_RATES[config.ID] = effectiveRate
                 MidnightRatingsDB.savedRates[config.ID] = effectiveRate 
@@ -162,12 +147,8 @@ local function GetColorHex(statType, db, inComparisonBlock)
     else return "fffc03" end
 end
 
-local function RGBToHex(r, g, b)
-    return string.format("%02x%02x%02x", r*255, g*255, b*255)
-end
-
 -- =========================================================================
--- 4. TEXT INTERCEPTION LOGIC
+-- 3. TEXT INTERCEPTION LOGIC
 -- =========================================================================
 local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, prefix, suffix, space, statName)
     local cleanValue = string.gsub(valStr, "[,%.]", "")
@@ -226,13 +207,9 @@ local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, s
     end
 end
 
-local function ProcessText(text, fs, rates, db, tooltip)
-    local inComparisonBlock = fs.MR_LineNum and tooltip.MR_CompLine and (fs.MR_LineNum > tooltip.MR_CompLine)
-    
-    local r, g, b = fs:GetTextColor()
-    local isEnchant = (string.find(text, ENCHANTS) or string.find(text, ENCHANTS))  --修改
-    local isGreen = (r and g and b) and ((g > r + 0.2) and (g > b + 0.2)) or false
-    local isDualStat = string.find(text, " 和 ") and string.find(text, "%+")
+local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
+    local isEnchant = string.find(string.lower(text), "enchant") or (ENCHANTS and string.find(string.lower(text), string.lower(ENCHANTS)))
+    local isDualStat = string.find(text, L["AND"]) and string.find(text, "%+")
     local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
     local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
     
@@ -240,20 +217,20 @@ local function ProcessText(text, fs, rates, db, tooltip)
     if isGemLine and not db.enableGems then return text, false end
     if inComparisonBlock and not db.enableComparison then return text, false end
     if isProfession and not db.enableProfessions then return text, false end
-    if tooltip.MR_IsAura and not db.enableAuras then return text, false end
 
     local newText = text
     local changed = false
 
     for _, config in ipairs(STAT_CONFIG) do
         local statName = config.Name
-        local rate = rates[config.ID]
+        local rate = ACTIVE_RATES[config.ID]
         local pats = STAT_PATTERNS[config.ID]
 
         if rate and statName and pats and config.LowerName and string.find(string.lower(newText), config.LowerName) then
             local lText = string.lower(newText)
             local lStat = config.LowerName
             
+            -- Built-in protection so we never double-convert a string
             local alreadyDone = string.find(lText, lStat .. " %(") or string.find(lText, "%%|r " .. lStat) or string.find(lText, "%% " .. lStat)
             
             if not alreadyDone then
@@ -301,104 +278,14 @@ local function ProcessText(text, fs, rates, db, tooltip)
 end
 
 -- =========================================================================
--- 5. ENGINE HOOKS (ZERO-ALLOCATION INTERCEPTION)
--- =========================================================================
-local function CheckAndReplace(fs, tooltip)
-    local text
-    local readSuccess, readResult = pcall(function() return fs:GetText() end)
-    if not readSuccess or type(readResult) ~= "string" then return end
-    text = readResult
-
-    local valid, proceed = pcall(function() return text ~= "" and string.find(text, "%d") ~= nil end)
-    if not valid or not proceed then return end
-
-    if not tooltip.MR_CompLine and fs.MR_LineNum then
-        local lText = string.lower(text)
-        if string.find(lText, "改变") or string.find(lText, "替换此物品") or string.find(lText, "当前已装备") then
-            tooltip.MR_CompLine = fs.MR_LineNum
-        end
-    end
-
-    local db = MidnightRatingsDB or DEFAULTS
-    local newText, changed = ProcessText(text, fs, ACTIVE_RATES, db, tooltip)
-    
-    if changed and text ~= newText then
-        pcall(function() fs:SetText(newText) end) 
-    end
-end
-
-local function HookAllLines(tooltip)
-    if not tooltip then return end
-    local tooltipName = tooltip:GetName() 
-
-    local numLines = 0
-    pcall(function() numLines = tooltip:NumLines() end)
-    
-    for i = 1, numLines do
-        local fsL = tooltipName and _G[tooltipName .. "TextLeft" .. i] or tooltip["TextLeft" .. i]
-        if fsL then
-            if not fsL.MR_SetTextHooked then
-                fsL.MR_SetTextHooked = true
-                fsL.MR_LineNum = i
-                hooksecurefunc(fsL, "SetText", function(self) CheckAndReplace(self, tooltip) end)
-                if fsL.SetFormattedText then
-                    hooksecurefunc(fsL, "SetFormattedText", function(self) CheckAndReplace(self, tooltip) end)
-                end
-            end
-            -- Force a manual scan so rapid UI injections never get missed
-            CheckAndReplace(fsL, tooltip)
-        end
-        
-        local fsR = tooltipName and _G[tooltipName .. "TextRight" .. i] or tooltip["TextRight" .. i]
-        if fsR then
-            if not fsR.MR_SetTextHooked then
-                fsR.MR_SetTextHooked = true
-                fsR.MR_LineNum = i
-                hooksecurefunc(fsR, "SetText", function(self) CheckAndReplace(self, tooltip) end)
-                if fsR.SetFormattedText then
-                    hooksecurefunc(fsR, "SetFormattedText", function(self) CheckAndReplace(self, tooltip) end)
-                end
-            end
-            CheckAndReplace(fsR, tooltip)
-        end
-    end
-end
-
-local function InitTooltipHook(tooltip)
-    if not tooltip then return end
-
-    if not tooltip.MR_Hooked then
-        tooltip.MR_Hooked = true       
-        hooksecurefunc(tooltip, "AddLine", function() HookAllLines(tooltip) end)
-        hooksecurefunc(tooltip, "AddDoubleLine", function() HookAllLines(tooltip) end)
-        
-        if tooltip.ClearLines then
-            hooksecurefunc(tooltip, "ClearLines", function(self)
-                self.MR_CompLine = nil
-            end)
-        end
-        
-        if tooltip.HookScript then
-            pcall(function()
-                tooltip:HookScript("OnHide", function(self)
-                    self.MR_CompLine = nil
-                end)
-            end)
-        end
-    end
-
-    HookAllLines(tooltip)
-end
-
--- =========================================================================
--- 6. OPTIONS PANEL
+-- 4. OPTIONS PANEL
 -- =========================================================================
 local function CreateOptionsPanel()
     local panel = CreateFrame("Frame", nil, InterfaceOptionsFramePanelContainer)
     
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Percentage Ratings 设置")
+    title:SetText(L["PANEL_TITLE"])
 
     local function SafeSetText(cb, text)
         if not cb.Text then
@@ -413,9 +300,7 @@ local function CreateOptionsPanel()
         cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", xOffset or 0, yOffset or -5)
         SafeSetText(cb, label)
         cb:SetChecked(MidnightRatingsDB[key])
-        cb:SetScript("OnClick", function(self) 
-            MidnightRatingsDB[key] = self:GetChecked() 
-        end)
+        cb:SetScript("OnClick", function(self) MidnightRatingsDB[key] = self:GetChecked() end)
         return cb
     end
 
@@ -435,9 +320,9 @@ local function CreateOptionsPanel()
 
         frame:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText("颜色设置")
-            GameTooltip:AddLine("左键点击选择新颜色。", 1, 1, 1)
-            GameTooltip:AddLine("右键点击恢复默认设置。", 1, 0.82, 0)
+            GameTooltip:SetText(L["COLOR_TOOLTIP_TITLE"])
+            GameTooltip:AddLine(L["COLOR_TOOLTIP_LEFT"], 1, 1, 1)
+            GameTooltip:AddLine(L["COLOR_TOOLTIP_RIGHT"], 1, 0.82, 0)
             GameTooltip:Show()
         end)
         
@@ -445,7 +330,6 @@ local function CreateOptionsPanel()
 
         frame:SetScript("OnClick", function(self, button)
             local targetData = subKey and MidnightRatingsDB[dbKey][subKey] or MidnightRatingsDB[dbKey]
-            
             if button == "RightButton" then
                 targetData.r, targetData.g, targetData.b = defR, defG, defB
                 targetData.hex = RGBToHex(defR, defG, defB)
@@ -467,21 +351,20 @@ local function CreateOptionsPanel()
                 ColorPickerFrame:SetupColorPickerAndShow(info)
             end
         end)
-
         return frame, text
     end
 
     local lblDisplay = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblDisplay:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -20)
-    lblDisplay:SetText("1. 显示选项")
+    lblDisplay:SetText(L["DISPLAY_OPTIONS"])
 
     local cbAppend = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbAppend:SetPoint("TOPLEFT", lblDisplay, "BOTTOMLEFT", 10, -10)
-    SafeSetText(cbAppend, "+100急速（3.00%）")
+    SafeSetText(cbAppend, L["APPEND_MODE"])
     
     local cbReplace = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbReplace:SetPoint("TOPLEFT", cbAppend, "BOTTOMLEFT", 0, -5)
-    SafeSetText(cbReplace, "+3.00% 急速")
+    SafeSetText(cbReplace, L["REPLACE_MODE"])
 
     local function RefreshRadios()
         cbAppend:SetChecked(MidnightRatingsDB.displayMode == "APPEND")
@@ -492,34 +375,34 @@ local function CreateOptionsPanel()
     cbReplace:SetScript("OnClick", function() MidnightRatingsDB.displayMode = "REPLACE"; RefreshRadios() end)
     RefreshRadios()
 
-    local cbShowRating = MakeCheckbox("替换模式下显示数值", "showRating", panel, cbReplace, 0, -5)
-    local cbVers = MakeCheckbox("全能显示：伤害/减伤", "splitVersatility", panel, cbShowRating, 0, -5)
+    local cbShowRating = MakeCheckbox(L["SHOW_RATING"], "showRating", panel, cbReplace, 0, -5)
+    local cbVers = MakeCheckbox(L["SPLIT_VERS"], "splitVersatility", panel, cbShowRating, 0, -5)
 
     local lblConv = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblConv:SetPoint("TOPLEFT", cbVers, "BOTTOMLEFT", -10, -20)
-    lblConv:SetText("2. 转换选项")
+    lblConv:SetText(L["CONVERSION_FILTERS"])
 
-    local cbEnchants = MakeCheckbox("转换附魔数值", "enableEnchants", panel, lblConv, 10, -10)
-    local cbGems = MakeCheckbox("转换宝石数值", "enableGems", panel, cbEnchants, 0, -5)
-    local cbCompare = MakeCheckbox("转换对比属性（按住Shift悬停查看）", "enableComparison", panel, cbGems, 0, -5)
-    local cbProfs = MakeCheckbox("转换专业属性（采集与制造）", "enableProfessions", panel, cbCompare, 0, -5)
-    local cbAuras = MakeCheckbox("转换增益/减益效果和法术属性（仅限在非战斗状态）", "enableAuras", panel, cbProfs, 0, -5)
+    local cbEnchants = MakeCheckbox(L["ENABLE_ENCHANTS"], "enableEnchants", panel, lblConv, 10, -10)
+    local cbGems = MakeCheckbox(L["ENABLE_GEMS"], "enableGems", panel, cbEnchants, 0, -5)
+    local cbCompare = MakeCheckbox(L["ENABLE_COMPARISON"], "enableComparison", panel, cbGems, 0, -5)
+    local cbProfs = MakeCheckbox(L["ENABLE_PROFESSIONS"], "enableProfessions", panel, cbCompare, 0, -5)
+    local cbAuras = MakeCheckbox(L["ENABLE_AURAS"], "enableAuras", panel, cbProfs, 0, -5)
 
     local lblColor = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     lblColor:SetPoint("TOPLEFT", cbAuras, "BOTTOMLEFT", -10, -20)
-    lblColor:SetText("3. 颜色设置")
+    lblColor:SetText(L["COLOR_SETTINGS"])
 
     local cbColorMaintain = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorMaintain:SetPoint("TOPLEFT", lblColor, "BOTTOMLEFT", 10, -10)
-    SafeSetText(cbColorMaintain, "文字颜色（匹配装备/宝石颜色）")
+    SafeSetText(cbColorMaintain, L["COLOR_MAINTAIN"])
 
     local cbColorUnified = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorUnified:SetPoint("TOPLEFT", cbColorMaintain, "BOTTOMLEFT", 0, -5)
-    SafeSetText(cbColorUnified, "|cffFFFC03统一黄色|r")
+    SafeSetText(cbColorUnified, L["COLOR_UNIFIED"])
 
     local cbColorCustom = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorCustom:SetPoint("TOPLEFT", cbColorUnified, "BOTTOMLEFT", 0, -5)
-    SafeSetText(cbColorCustom, "自定义颜色")
+    SafeSetText(cbColorCustom, L["COLOR_CUSTOM"])
 
     local sCustom, tCustom = MakeColorSwatch(panel, "customColor", nil, DEFAULTS.customColor.r, DEFAULTS.customColor.g, DEFAULTS.customColor.b)
     tCustom:SetText("")
@@ -527,7 +410,7 @@ local function CreateOptionsPanel()
 
     local cbColorStat = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
     cbColorStat:SetPoint("TOPLEFT", cbColorCustom, "BOTTOMLEFT", 0, -5)
-    SafeSetText(cbColorStat, "属性颜色（自定义）")
+    SafeSetText(cbColorStat, L["COLOR_STAT"])
 
     local sCrit, tCrit = MakeColorSwatch(panel, "statColors", "CRIT", DEFAULTS.statColors.CRIT.r, DEFAULTS.statColors.CRIT.g, DEFAULTS.statColors.CRIT.b)
     tCrit:SetText(STAT_CRITICAL_STRIKE)
@@ -546,7 +429,7 @@ local function CreateOptionsPanel()
     sVers:SetPoint("TOPLEFT", sCrit, "BOTTOMLEFT", 0, -10)
 
     local sTert, tTert = MakeColorSwatch(panel, "statColors", "TERTIARY", DEFAULTS.statColors.TERTIARY.r, DEFAULTS.statColors.TERTIARY.g, DEFAULTS.statColors.TERTIARY.b)
-    tTert:SetText("次属性")
+    tTert:SetText(L["STAT_TERTIARY"])
     sTert:SetPoint("LEFT", tVers, "RIGHT", 15, 0)
 
     local function RefreshColorRadios()
@@ -574,7 +457,39 @@ local function CreateOptionsPanel()
 end
 
 -- =========================================================================
--- 7. LOADER & TOOLTIP WHITELIST
+-- 5. SLASH COMMAND SETUP (Moved to fix scoping)
+-- =========================================================================
+SLASH_MIDNIGHTRATINGS1 = "/mr"
+SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
+SLASH_MIDNIGHTRATINGS3 = "/pr"
+SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
+
+SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
+    msg = msg and string.lower(string.trim(msg)) or ""
+    
+    if msg == "debug" then
+        print("|cffFFFC03[Percentage Ratings]|r Active Conversion Rates:")
+        UpdateActiveRates()
+        for _, config in ipairs(STAT_CONFIG) do
+            local rate = ACTIVE_RATES[config.ID]
+            if rate then
+                local statName = config.Name or tostring(config.ID)
+                print(string.format("  - %s: %.2f rating per 1%%", statName, rate))
+            end
+        end
+        return
+    end
+
+    if CATEGORY_ID then
+        Settings.OpenToCategory(CATEGORY_ID)
+    else
+        print(L["ERROR_MENU_FAILED"])
+        print(L["ERROR_RELOAD_SUGGEST"])
+    end
+end
+
+-- =========================================================================
+-- 6. LOADER & NATIVE PROCESSOR
 -- =========================================================================
 local ALLOWED_TOOLTIPS = {
     ["GameTooltip"] = true,
@@ -625,38 +540,135 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             Settings.RegisterAddOnCategory(category)
             CATEGORY_ID = category.ID
         end)
-
-        for name, _ in pairs(ALLOWED_TOOLTIPS) do
-            local tt = _G[name]
-            if tt then InitTooltipHook(tt) end
-        end
     end
 end)
 
-local function ProcessTooltip(tooltip)
-    if not tooltip then return end
-    local isAllowed = false
-    local current = tooltip
-    for _ = 1, 4 do
-        if not current then break end
-        if current:GetName() and ALLOWED_TOOLTIPS[current:GetName()] then isAllowed = true; break end
-        current = current:GetParent()
-    end
-    if not isAllowed then return end
+-- Execute only ONCE per tooltip build. No hooks!
+local function ProcessTooltip(tooltip, tooltipDataType)
+    if not tooltip or type(tooltip) ~= "table" then return end
+    
+    local tooltipName = tooltip:GetName()
+    if not tooltipName or not ALLOWED_TOOLTIPS[tooltipName] then return end
 
-    pcall(UpdateActiveRates) 
-    tooltip.MR_CompLine = nil
-    InitTooltipHook(tooltip)
+    local db = MidnightRatingsDB or DEFAULTS
+    
+    -- Safely abort immediately if it's a secure Aura and the user disabled them
+    local isAura = (tooltipDataType == Enum.TooltipDataType.UnitAura or tooltipDataType == Enum.TooltipDataType.Spell or tooltipDataType == Enum.TooltipDataType.Macro)
+    if isAura and not db.enableAuras then return end
+
+    UpdateActiveRates()
+
+    local numLines = tooltip:NumLines()
+    if not numLines or numLines == 0 then return end
+    
+    -- Safely fetch modern TooltipData if it exists
+    local tooltipData = tooltip.GetTooltipData and tooltip:GetTooltipData() or tooltip.tooltipData
+    
+    -- Helper: Safely extract text prioritizing TooltipData over FontStrings
+    local function SafeGetText(fs, lineIndex, isRight)
+        local text = nil
+        local ok, res = pcall(function()
+            if tooltipData and tooltipData.lines and tooltipData.lines[lineIndex] then
+                local lineData = tooltipData.lines[lineIndex]
+                return isRight and lineData.rightText or lineData.leftText
+            end
+        end)
+        if ok and res then text = res end
+        
+        if not text and fs then
+            local ok2, fsText = pcall(function() return fs:GetText() end)
+            if ok2 then text = fsText end
+        end
+        return text
+    end
+
+    -- Helper: Safe string checks to bypass ALL Secret String crashes
+    local function SafeStringCheck(text, pattern)
+        if not text then return false end
+        local ok, result = pcall(function() 
+            if type(text) ~= "string" then return false end
+            return string.find(string.lower(text), pattern) ~= nil
+        end)
+        return ok and result
+    end
+    
+    -- Helper: Safely evaluate if the variable is a valid string for processing
+    local function IsValidStatText(text)
+        if not text then return false end
+        local ok, result = pcall(function() 
+            return type(text) == "string" and text ~= "" and string.find(text, "%d") ~= nil
+        end)
+        return ok and result
+    end
+
+    -- Helper: Safely evaluate FontString colors without triggering arithmetic taint
+    local function SafeIsGreen(fs)
+        if not fs then return false end
+        local ok, isGreen = pcall(function()
+            local r, g, b = fs:GetTextColor()
+            return (r and g and b) and ((g > r + 0.2) and (g > b + 0.2)) or false
+        end)
+        return ok and isGreen
+    end
+
+    local compLine = nil
+    
+    -- Pass 1: Safely find the comparison line cutoff
+    for i = 1, numLines do
+        local fsL = _G[tooltipName .. "TextLeft" .. i]
+        local text = SafeGetText(fsL, i, false)
+        
+        if SafeStringCheck(text, L["COMPARISON_CHANGES"]) or 
+           SafeStringCheck(text, L["COMPARISON_REPLACE"]) or 
+           SafeStringCheck(text, L["COMPARISON_EQUIPPED"]) then
+            compLine = i
+            break
+        end
+    end
+
+    -- Pass 2: Read strings, process, and inject. One single sweep.
+    for i = 1, numLines do
+        local inComparisonBlock = compLine and (i > compLine)
+        
+        -- Left Text Processing
+        local fsL = _G[tooltipName .. "TextLeft" .. i]
+        if fsL then
+            local text = SafeGetText(fsL, i, false)
+            if IsValidStatText(text) then
+                local isGreen = SafeIsGreen(fsL)
+                
+                -- pcall completely shields the UI from string conversion errors
+                local success, newText, changed = pcall(ProcessText, text, isGreen, db, inComparisonBlock, isAura)
+                if success and changed and newText then
+                    pcall(function() fsL:SetText(newText) end)
+                end
+            end
+        end
+        
+        -- Right Text Processing
+        local fsR = _G[tooltipName .. "TextRight" .. i]
+        if fsR then
+            local text = SafeGetText(fsR, i, true)
+            if IsValidStatText(text) then
+                local isGreen = SafeIsGreen(fsR)
+                
+                local success, newText, changed = pcall(ProcessText, text, isGreen, db, inComparisonBlock, isAura)
+                if success and changed and newText then
+                    pcall(function() fsR:SetText(newText) end)
+                end
+            end
+        end
+    end
 end
 
 if TooltipDataProcessor then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip) tooltip.MR_IsAura = false; ProcessTooltip(tooltip) end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Recipe, function(tooltip) tooltip.MR_IsAura = false; ProcessTooltip(tooltip) end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tooltip) tooltip.MR_IsAura = true; ProcessTooltip(tooltip) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt) ProcessTooltip(tt, Enum.TooltipDataType.Item) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Recipe, function(tt) ProcessTooltip(tt, Enum.TooltipDataType.Recipe) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.UnitAura, function(tt) ProcessTooltip(tt, Enum.TooltipDataType.UnitAura) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tt) ProcessTooltip(tt, Enum.TooltipDataType.Spell) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tt) ProcessTooltip(tt, Enum.TooltipDataType.Macro) end)
 else
-    GameTooltip:HookScript("OnTooltipSetItem", function(self) self.MR_IsAura = false; ProcessTooltip(self) end)
-    GameTooltip:HookScript("OnTooltipSetUnitAura", function(self) self.MR_IsAura = true; ProcessTooltip(self) end)
-    GameTooltip:HookScript("OnTooltipSetSpell", function(self) self.MR_IsAura = true; ProcessTooltip(self) end)
+    GameTooltip:HookScript("OnTooltipSetItem", function(self) ProcessTooltip(self, Enum.TooltipDataType.Item) end)
+    GameTooltip:HookScript("OnTooltipSetUnitAura", function(self) ProcessTooltip(self, Enum.TooltipDataType.UnitAura) end)
+    GameTooltip:HookScript("OnTooltipSetSpell", function(self) ProcessTooltip(self, Enum.TooltipDataType.Spell) end)
 end

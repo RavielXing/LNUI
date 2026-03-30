@@ -20,6 +20,11 @@ local recheck = {}
 local maxIcons, showAllSpells
 local eventFrame = CreateFrame("Frame")
 
+-- Helper function to validate GUID
+local function IsValidGuid(guid)
+    return guid and type(guid) == "string" and guid ~= "" and not (issecretvalue and issecretvalue(guid))
+end
+
 local function Reset()
     wipe(recheck)
     wipe(casts)
@@ -55,6 +60,9 @@ end
 -- update casts for guid
 -------------------------------------------------
 local function GetCastsOnUnit(guid)
+    -- Safety check: secret values cannot be table keys
+    if not IsValidGuid(guid) then return {}, false end
+    
     if castsOnUnit[guid] then
         wipe(castsOnUnit[guid])
         wipe(sortedCastsOnUnit[guid])
@@ -65,26 +73,32 @@ local function GetCastsOnUnit(guid)
 
     local inListFound
     for sourceGUID, castInfo in pairs(casts) do
-        if guid == castInfo["targetGUID"] then
-            if castInfo["endTime"] > GetTime() then -- not expired
-                local spellId = castInfo["spellId"]
-                if not castsOnUnit[guid][spellId] then
-                    castsOnUnit[guid][spellId] = {["count"] = 0}
-                end
-                if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then --! shorter duration
-                    castsOnUnit[guid][spellId]["startTime"] = castInfo["startTime"]
-                    castsOnUnit[guid][spellId]["endTime"] = castInfo["endTime"]
-                    castsOnUnit[guid][spellId]["icon"] = castInfo["icon"]
-                end
-                castsOnUnit[guid][spellId]["count"] = castsOnUnit[guid][spellId]["count"] + 1
+        -- Extra safety: skip if sourceGUID is not valid (might be secret from previous version)
+        if IsValidGuid(sourceGUID) then
+            if guid == castInfo["targetGUID"] then
+                if castInfo["endTime"] > GetTime() then -- not expired
+                    local spellId = castInfo["spellId"]
+                    if not castsOnUnit[guid][spellId] then
+                        castsOnUnit[guid][spellId] = {["count"] = 0}
+                    end
+                    if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then --! shorter duration
+                        castsOnUnit[guid][spellId]["startTime"] = castInfo["startTime"]
+                        castsOnUnit[guid][spellId]["endTime"] = castInfo["endTime"]
+                        castsOnUnit[guid][spellId]["icon"] = castInfo["icon"]
+                    end
+                    castsOnUnit[guid][spellId]["count"] = castsOnUnit[guid][spellId]["count"] + 1
 
-                if Cell.vars.targetedSpellsList[spellId] then
-                    castsOnUnit[guid][spellId]["inList"] = true
-                    inListFound = true
+                    if Cell.vars.targetedSpellsList[spellId] then
+                        castsOnUnit[guid][spellId]["inList"] = true
+                        inListFound = true
+                    end
+                else
+                    casts[sourceGUID] = nil
                 end
-            else
-                casts[sourceGUID] = nil
             end
+        else
+            -- Clean up invalid entry
+            casts[sourceGUID] = nil
         end
     end
 
@@ -99,30 +113,13 @@ local function Comparator(a, b)
 end
 
 local function UpdateCastsOnUnit(guid)
-    if not guid then return end
+    -- Safety check: secret values cannot be table keys
+    if not IsValidGuid(guid) then return end
 
-    -- local startTime, endTime, spellId, icon, isChanneling
     local t, showGlow = GetCastsOnUnit(guid)
 
     for spellId, castInfo in pairs(t) do
         tinsert(sortedCastsOnUnit[guid], castInfo)
-
-        -- if not endTime then --! init
-        --     startTime, endTime, spellId, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["spellId"], castInfo["icon"], castInfo["isChanneling"]
-        -- else
-        --     spellId = castInfo["spellId"]
-        --     if Cell.vars.targetedSpellsList[spellId] then --! [IN LIST]
-        --         if not inListFound or endTime > castInfo["endTime"] then --! NOT FOUND BEFORE or SHORTER DURATION
-        --             startTime, endTime, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["icon"], castInfo["isChanneling"]
-        --         end
-        --     elseif not inListFound and endTime > castInfo["endTime"] then --! [NOT IN LIST] NOT FOUND BEFORE and SHORTER DURATION
-        --         startTime, endTime, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["icon"], castInfo["isChanneling"]
-        --     end
-        -- end
-
-        -- if Cell.vars.targetedSpellsList[spellId] then
-        --     inListFound = true
-        -- end
     end
 
     local n = #sortedCastsOnUnit[guid]
@@ -151,17 +148,22 @@ local function CheckUnitCast(sourceUnit, isRecheck)
     end
 
     local sourceGUID = UnitGUID(sourceUnit)
-    -- Midnight 12.0.0+: UnitGUID for nameplates may return secret strings
-    if Cell.isMidnight and issecretvalue and issecretvalue(sourceGUID) then return end
+    
+    -- Comprehensive check for secret/invalid GUIDs
+    if not IsValidGuid(sourceGUID) then return end
+    
     local targetGUID
     local previousTarget, isChanneling
 
+    -- Safe access to casts table
     if casts[sourceGUID] then
         previousTarget = casts[sourceGUID]["targetGUID"]
         if casts[sourceGUID]["endTime"] <= GetTime() then
             --! expired
             casts[sourceGUID] = nil
-            UpdateCastsOnUnit(previousTarget)
+            if IsValidGuid(previousTarget) then
+                UpdateCastsOnUnit(previousTarget)
+            end
             previousTarget = nil
         end
     end
@@ -174,9 +176,8 @@ local function CheckUnitCast(sourceUnit, isRecheck)
         isChanneling = true
     end
 
-    -- print(sourceUnit, name, spellId)
-
     if spellId and (Cell.vars.targetedSpellsList[spellId] or showAllSpells) then
+        -- Safe write to casts table
         if casts[sourceGUID] then
             casts[sourceGUID]["startTime"] = startTimeMS/1000
             casts[sourceGUID]["endTime"] = endTimeMS/1000
@@ -189,34 +190,42 @@ local function CheckUnitCast(sourceUnit, isRecheck)
                 ["spellId"] = spellId,
                 ["icon"] = texture,
                 ["isChanneling"] = isChanneling,
-                -- ["targetGUID"] = targetGUID,
-                -- ["sourceUnit"] = sourceUnit,
-                -- ["targetUnit"] = targetUnit,
                 ["recheck"] = 0,
             }
         end
 
         local targetUnit = sourceUnit.."target"
         targetUnit = F.GetTargetUnitID(targetUnit) -- units in group (players/pets), no npcs
-        if targetUnit then targetGUID = UnitGUID(targetUnit) end
+        if targetUnit then 
+            targetGUID = UnitGUID(targetUnit)
+            -- Validate targetGUID - if secret, treat as nil
+            if not IsValidGuid(targetGUID) then targetGUID = nil end
+        end
 
         -- update spell target
         casts[sourceGUID]["targetUnit"] = targetUnit
-        casts[sourceGUID]["targetGUID"] = targetGUID
+        casts[sourceGUID]["targetGUID"] = targetGUID  -- Can be nil if secret
         casts[sourceGUID]["nonNameplate"] = not strfind(sourceUnit, "^nameplate")
 
-        UpdateCastsOnUnit(targetGUID)
+        if IsValidGuid(targetGUID) then
+            UpdateCastsOnUnit(targetGUID)
+        end
 
         if not isRecheck then
-            if not recheck[sourceGUID] or not (strfind(sourceUnit, "target$") or strfind(sourceUnit, "^nameplate")) then
-                recheck[sourceGUID] = sourceUnit
+            -- Safe write to recheck table
+            if IsValidGuid(sourceGUID) then
+                if not recheck[sourceGUID] or not (strfind(sourceUnit, "target$") or strfind(sourceUnit, "^nameplate")) then
+                    recheck[sourceGUID] = sourceUnit
+                end
+                eventFrame:Show()
             end
-            eventFrame:Show()
         end
     end
 
     if previousTarget and previousTarget ~= targetGUID then
-        UpdateCastsOnUnit(previousTarget)
+        if IsValidGuid(previousTarget) then
+            UpdateCastsOnUnit(previousTarget)
+        end
     end
 end
 
@@ -232,7 +241,8 @@ eventFrame:SetScript("OnUpdate", function(self, elapsed)
         local empty = true
 
         for guid, unit in pairs(recheck) do
-            if casts[guid] then
+            -- Safety check: skip invalid/secret GUIDs
+            if IsValidGuid(guid) and casts[guid] then
                 casts[guid]["recheck"] = casts[guid]["recheck"] + 1
                 if casts[guid]["recheck"] >= 6 then
                     recheck[guid] = nil
@@ -240,12 +250,14 @@ eventFrame:SetScript("OnUpdate", function(self, elapsed)
                     empty = false
                     local recheckRequired = (not casts[guid]["targetUnit"] and UnitExists(unit.."target")) or (casts[guid]["targetUnit"] and not UnitIsUnit(unit.."target", casts[guid]["targetUnit"]))
                     if recheckRequired then
-                        -- print(unit, casts[guid]["recheck"], recheckRequired)
                         CheckUnitCast(unit, true)
                     end
                 end
             else
-                recheck[guid] = nil
+                -- Clean up invalid entries
+                if not IsValidGuid(guid) then
+                    recheck[guid] = nil
+                end
             end
         end
 
@@ -275,22 +287,26 @@ eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
 
     elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         local sourceGUID = UnitGUID(sourceUnit)
-        -- Midnight 12.0.0+: UnitGUID may return secret strings — can't use as table key
-        if issecretvalue and issecretvalue(sourceGUID) then return end
+        if not IsValidGuid(sourceGUID) then return end
+        
         if casts[sourceGUID] then
-            previousTarget = casts[sourceGUID]["targetGUID"]
+            local previousTarget = casts[sourceGUID]["targetGUID"]
             casts[sourceGUID] = nil
-            UpdateCastsOnUnit(previousTarget)
+            if IsValidGuid(previousTarget) then
+                UpdateCastsOnUnit(previousTarget)
+            end
         end
 
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local sourceGUID = UnitGUID(sourceUnit)
-        -- Midnight 12.0.0+: UnitGUID may return secret strings — can't use as table key
-        if issecretvalue and issecretvalue(sourceGUID) then return end
+        if not IsValidGuid(sourceGUID) then return end
+        
         if casts[sourceGUID] and not casts[sourceGUID]["nonNameplate"] then
-            previousTarget = casts[sourceGUID]["targetGUID"]
+            local previousTarget = casts[sourceGUID]["targetGUID"]
             casts[sourceGUID] = nil
-            UpdateCastsOnUnit(previousTarget)
+            if IsValidGuid(previousTarget) then
+                UpdateCastsOnUnit(previousTarget)
+            end
         end
     end
 end)
@@ -386,8 +402,6 @@ function I.CreateTargetedSpells(parent)
         local frame = I.CreateAura_BorderIcon(parent:GetName().."TargetedSpells"..i, targetedSpells, 2)
         tinsert(targetedSpells, frame)
         frame.SetCooldown = SetCooldown
-        -- frame:SetScript("OnShow", targetedSpells.UpdateSize)
-        -- frame:SetScript("OnHide", targetedSpells.UpdateSize)
         frame.cooldown:SetScript("OnCooldownDone", function()
             frame:Hide()
         end)
@@ -408,10 +422,6 @@ function I.EnableTargetedSpells(enabled)
         F.IterateAllUnitButtons(function(b)
             b.indicators.targetedSpells:Show()
         end, true)
-
-        -- UNIT_SPELLCAST_DELAYED UNIT_SPELLCAST_FAILED UNIT_SPELLCAST_INTERRUPTED UNIT_SPELLCAST_START UNIT_SPELLCAST_STOP
-        -- UNIT_SPELLCAST_CHANNEL_START UNIT_SPELLCAST_CHANNEL_STOP
-        -- PLAYER_TARGET_CHANGED ENCOUNTER_END
 
         eventFrame:RegisterEvent("UNIT_SPELLCAST_START")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_STOP")

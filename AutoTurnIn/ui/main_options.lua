@@ -186,25 +186,11 @@ OptionsPanel.okay = function()
 	AutoTurnInCharacterDB = CopyTable(ptable.TempConfig)
 	AutoTurnIn:SetEnabled(AutoTurnInCharacterDB.enabled)
 
-	--[[ 
-	-- any of the calls below taints the UseQuestLogSpecialItem. Expand-collapse is a workaround
-	securecall(ObjectiveTracker_Update, OBJECTIVE_TRACKER_UPDATE_ALL)
-	QuestMapFrame_UpdateAll()
-	
-	-- this one happens too fast and "onUpdate' event does not occur. The custom frame with delay and 'OnUpdate' event can help.
-	if (ObjectiveTrackerFrame.collapsed == nil) then
-		ObjectiveTracker_Collapse();
-		ObjectiveTracker_Expand();
-	end
-	]]--
-	-- and here goes the dirty hack!!! No direct update calls, hence, no global variable taints!!!
 	if C_QuestLog.GetNumQuestWatches() > 0 then
 		local questId = C_QuestLog.GetQuestIDForQuestWatchIndex(1);
 		C_QuestLog.RemoveQuestWatch(questId);
 		C_QuestLog.AddQuestWatch(questId);
 	end
-	--no need to update watch frame if no quests are being watched
 end
 
---[[ REGISTERING PANEL ]]--
 InterfaceOptions_AddCategory(AutoTurnIn.OptionsPanel, true)

@@ -1395,8 +1395,8 @@ local defaultSettings = {
 			ringType = enumPinColorType.time;
 			scale = 1;
 			
-			label = enumPinLabel.none;
-			labelColorType = enumPinColorType.default;
+			label = enumPinLabel.amount;  -- 原为 enumPinLabel.none，改为显示奖励数值，lnui
+			labelColorType = enumPinColorType.rewardQuality;  -- 原为 enumPinColorType.default，改为按奖励品质染色，lnui
 			labelScale = 1;
 		};
 

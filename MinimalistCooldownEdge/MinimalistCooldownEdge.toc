@@ -11,7 +11,7 @@
 ## AllowLoadGameType: mainline
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 3.6.6
+## Version: 3.6.9
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
 
@@ -48,6 +48,7 @@ Adapters\ActionBarAdapter.lua
 Adapters\MiniCCAdapter.lua
 Adapters\SArenaAdapter.lua
 Adapters\TellMeWhenAdapter.lua
+Adapters\ShinyAurasAdapter.lua
 Adapters\NameplateAdapter.lua
 Adapters\UnitFrameAdapter.lua
 Adapters\GroupFrameAdapter.lua

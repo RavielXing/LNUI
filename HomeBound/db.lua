@@ -2,7 +2,7 @@ local _, db = ...
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 
--- 由 电视卫士 于 2026/03/22 为 HomeBound 1.37 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/03/28 为 HomeBound 1.38 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -2311,7 +2311,7 @@ db.professions = {
   {
     name = "杂项",
     items = {
-      { id = 246596, spell = 1243780, skill = "垃圾场匠技", expansion = 8, skillNeeded = 1, reagents = {{id = 166846, amount = 100}} },
+      { id = 246596, spell = 1243780, skill = "垃圾场匠技", expansion = 14, skillNeeded = 1, reagents = {{id = 166846, amount = 100}} },
       { id = 246595, spell = 1243783, skill = "垃圾场匠技", expansion = 8, skillNeeded = 1, reagents = {{id = 166846, amount = 150}} },
       { id = 246485, spell = 1243803, skill = "垃圾场匠技", expansion = 8, skillNeeded = 1, reagents = {{id = 169610, amount = 3}, {id = 166970, amount = 9}} },
       { id = 246606, spell = 1243801, skill = "垃圾场匠技", expansion = 8, skillNeeded = 1, reagents = {{id = 169610, amount = 2}, {id = 166970, amount = 3}, {id = 168832, amount = 1}} },

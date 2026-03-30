@@ -65,6 +65,15 @@ function _G.LNuiChatSettings_Update()
         panel.layoutVertical:SetChecked(layout == "vertical")
     end
     
+    -- 同步皮肤风格单选按钮
+    local skin = db.skinStyle or "BLIZZARD"
+    if panel.skinBlizzard then
+        panel.skinBlizzard:SetChecked(skin == "BLIZZARD")
+    end
+    if panel.skinElvui then
+        panel.skinElvui:SetChecked(skin == "ELVUI")
+    end
+    
     -- 同步输入框位置设置
     if panel.inputAttachChatFrame and panel.inputAttachChannelBar then
         local attachTo = db.inputAttachTo or "chatframe"
@@ -96,9 +105,9 @@ local function CreatePanel()
     scrollFrame:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -5)
     scrollFrame:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -25, 5)
     
-    -- 创建内容容器（实际放置控件的地方）
+    -- 创建内容容器
     local content = CreateFrame("Frame")
-    content:SetSize(570, 850)  -- 恢复高度，因为不需要第二行了
+    content:SetSize(570, 950)  -- 增加高度以容纳皮肤设置
     content:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
     scrollFrame:SetScrollChild(content)
     f.content = content
@@ -164,8 +173,7 @@ local function CreatePanel()
                 end
             end
         end)
-        
-        -- 创建按钮可见性复选框（3列布局，更紧凑）
+
         local colWidth = 130  -- 每列宽度
         local rowHeight = 26  -- 每行高度
         
@@ -208,7 +216,80 @@ local function CreatePanel()
         -- 分组间距（减小）
         y = y - 15
         
+        -- ==================== 皮肤风格设置 ====================
+        local skinTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        skinTitle:SetPoint("TOPLEFT", 16, y)
+        skinTitle:SetText("|cffffd700皮肤风格|r")
+        y = y - 25
+        
+        -- 获取当前皮肤设置
+        local currentSkin = _G.LNuiChatDB.skinStyle or "BLIZZARD"
+        
+        -- 暴雪默认风格（默认选中）
+        local blizzardBtn = CreateFrame("CheckButton", "LNSkinBlizzard", content, "UIRadioButtonTemplate")
+        blizzardBtn:SetPoint("TOPLEFT", 20, y)
+        blizzardBtn:SetSize(26, 26)
+        f.skinBlizzard = blizzardBtn
+        
+        local blizzardLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        blizzardLbl:SetPoint("LEFT", blizzardBtn, "RIGHT", 5, 0)
+        blizzardLbl:SetText("暴雪默认（推荐）")
+        
+        -- ELVUI扁平风格
+        local elvuiBtn = CreateFrame("CheckButton", "LNSkinElvui", content, "UIRadioButtonTemplate")
+        elvuiBtn:SetPoint("TOPLEFT", 220, y)
+        elvuiBtn:SetSize(26, 26)
+        f.skinElvui = elvuiBtn
+        
+        local elvuiLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        elvuiLbl:SetPoint("LEFT", elvuiBtn, "RIGHT", 5, 0)
+        elvuiLbl:SetText("ELVUI扁平风格")
+        
+        -- 设置初始状态
+        blizzardBtn:SetChecked(currentSkin == "BLIZZARD")
+        elvuiBtn:SetChecked(currentSkin == "ELVUI")
+        
+        -- 暴雪风格点击事件
+        blizzardBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                elvuiBtn:SetChecked(false)
+                _G.LNuiChatDB.skinStyle = "BLIZZARD"
+                -- 通知ChannelBar更新皮肤
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetSkinStyle then
+                    bar:SetSkinStyle("BLIZZARD")
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- ELVUI风格点击事件
+        elvuiBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                blizzardBtn:SetChecked(false)
+                _G.LNuiChatDB.skinStyle = "ELVUI"
+                -- 通知ChannelBar更新皮肤
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetSkinStyle then
+                    bar:SetSkinStyle("ELVUI")
+                end
+            else
+                -- 防止取消选中，必须选一个
+                self:SetChecked(true)
+            end
+        end)
+        
+        -- 提示文字
+        y = y - 25
+        local skinHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        skinHint:SetPoint("TOPLEFT", 20, y)
+        skinHint:SetText("提示：ELVUI风格采用扁平化设计，适合搭配ELVUI等现代UI使用；暴雪风格保持经典游戏外观")
+        
         -- ==================== 布局方向设置 ====================
+        y = y - 30
+        
         local layoutTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         layoutTitle:SetPoint("TOPLEFT", 16, y)
         layoutTitle:SetText("|cffffd700排列方向|r")
@@ -650,6 +731,11 @@ local function Init()
     -- 布局默认为横向
     if _G.LNuiChatDB.layout == nil then
         _G.LNuiChatDB.layout = "horizontal"
+    end
+    
+    -- 皮肤风格默认为暴雪
+    if _G.LNuiChatDB.skinStyle == nil then
+        _G.LNuiChatDB.skinStyle = "BLIZZARD"
     end
     
     -- 输入框位置设置，默认为"chatframe"（依附于聊天框）

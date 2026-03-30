@@ -23,6 +23,38 @@ local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 local BUTTON_SIZE = 24
 local BUTTON_GAP = 1
 
+-- 皮肤方案常量
+local SKIN_STYLES = {
+    BLIZZARD = {
+        template = "UIMenuButtonStretchTemplate",
+        backdrop = nil,
+        borderColor = {0.5, 0.5, 0.5, 1},
+        bgColor = {0, 0, 0, 0.8},
+        hoverColor = {1, 1, 1, 0.3},
+        font = "GameFontNormalSmall",
+        useHighlightTexture = true,
+        flat = false,
+    },
+    ELVUI = {
+        template = nil, -- 不使用模板
+        backdrop = {
+            bgFile = "Interface\\Buttons\\WHITE8x8",
+            edgeFile = "Interface\\Buttons\\WHITE8x8", 
+            tile = false, tileSize = 0, edgeSize = 1,
+            insets = {left = 0, right = 0, top = 0, bottom = 0}
+        },
+        borderColor = {0.2, 0.2, 0.2, 1},
+        bgColor = {0.1, 0.1, 0.1, 0.8},
+        hoverColor = {0.25, 0.25, 0.25, 0.9},
+        font = "GameFontNormalSmall",
+        useHighlightTexture = false,
+        flat = true,
+    }
+}
+
+-- 默认皮肤
+local DEFAULT_SKIN = "BLIZZARD"
+
 -- 数据库
 local DB = nil
 
@@ -104,6 +136,10 @@ local function GetDB()
         if _G.LNuiChatDB.scale == nil then
             _G.LNuiChatDB.scale = 1
         end
+        -- 皮肤风格默认为暴雪
+        if _G.LNuiChatDB.skinStyle == nil then
+            _G.LNuiChatDB.skinStyle = DEFAULT_SKIN
+        end
         DB = _G.LNuiChatDB
     end
     return DB
@@ -135,6 +171,12 @@ end
 local function GetLayout()
     local db = GetDB()
     return db.layout or "horizontal"
+end
+
+-- 获取当前皮肤风格
+local function GetSkinStyle()
+    local db = GetDB()
+    return db.skinStyle or DEFAULT_SKIN
 end
 
 -- 检查是否在限制环境（副本/大秘境/场景战役）
@@ -171,8 +213,7 @@ local function WorldChannelBlockFilter(self, event, msg, author, language, chann
     if not worldBlockEnabled then
         return false -- 不过滤
     end
-    
-    -- 12.0安全修复：检查字符串安全性
+
     local isSafe1, safeChannel = pcall(tostring, channelName)
     local isSafe2, safeBase = pcall(tostring, channelBaseName)
     
@@ -207,6 +248,9 @@ end
 function ChannelBar:UpdateWorldButtonVisual(btn)
     if not btn or btn.cfgKey ~= "world" then return end
     
+    local skinKey = GetSkinStyle()
+    local isElvUI = skinKey == "ELVUI"
+    
     local fs = btn:GetFontString()
     if fs then
         if worldBlockEnabled then
@@ -224,13 +268,44 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
         btn.iconTexture:SetDesaturated(worldBlockEnabled)
     end
     
+    -- ELVUI风格：屏蔽状态下改变背景色作为视觉提示
+    if isElvUI and btn.SetBackdropColor then
+        if worldBlockEnabled then
+            btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9) -- 暗红色背景提示屏蔽状态
+        else
+            local skin = SKIN_STYLES.ELVUI
+            btn:SetBackdropColor(unpack(skin.bgColor))
+        end
+    end
+    
     -- 更新提示文本（始终显示当前状态）
     btn:SetScript("OnEnter", function()
         GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
         local status = worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
         GameTooltip:SetText("左键单击：世界频道发言\n左键双击：切换屏蔽/接收\n右键单击：加入/离开频道\n\n当前状态：" .. status .. "\n注意：屏蔽时消息不会保留", 1,1,1,1,true)
+        if isElvUI then
+            -- ELVUI风格下额外高亮边框
+            if btn.SetBackdropBorderColor then
+                btn:SetBackdropBorderColor(0.8, 0.6, 0.1, 1)
+            end
+        end
         GameTooltip:Show()
     end)
+    
+    -- ELVUI风格需要在OnLeave中恢复边框
+    if isElvUI then
+        btn:SetScript("OnLeave", function()
+            GameTooltip:Hide()
+            if btn.SetBackdropBorderColor then
+                local skin = SKIN_STYLES.ELVUI
+                btn:SetBackdropBorderColor(unpack(skin.borderColor))
+                -- 如果处于屏蔽状态，保持暗红背景
+                if worldBlockEnabled then
+                    btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9)
+                end
+            end
+        end)
+    end
 end
 
 -- 切换屏蔽状态
@@ -411,6 +486,21 @@ function ChannelBar:GetBarScale()
     return db.scale or 1
 end
 
+-- 设置聊天条皮肤风格
+function ChannelBar:SetSkinStyle(style)
+    local db = GetDB()
+    db.skinStyle = style or DEFAULT_SKIN
+    self:Rebuild()  -- 重建按钮以应用新皮肤
+    
+    local styleName = style == "ELVUI" and "ELVUI扁平" or "暴雪默认"
+    Print("已切换到" .. styleName .. "皮肤风格！")
+end
+
+-- 获取当前皮肤风格
+function ChannelBar:GetSkinStyle()
+    return GetSkinStyle()
+end
+
 -- 倒计时处理（支持取消）
 function HandleCountdown(seconds, trigger)
     if not C_PartyInfo or not C_PartyInfo.DoCountdown then
@@ -451,7 +541,23 @@ end
 
 -- 创建单个按钮
 local function CreateButton(cfg, prevBtn)
-    local btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, "UIMenuButtonStretchTemplate")
+    local skinKey = GetSkinStyle()
+    local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
+    
+    local btn
+    if skin.template then
+        -- 暴雪风格：使用模板
+        btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, skin.template)
+    else
+        -- ELVUI风格：手动创建带边框的按钮
+        btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, "BackdropTemplate")
+        if btn.SetBackdrop and skin.backdrop then
+            btn:SetBackdrop(skin.backdrop)
+            btn:SetBackdropColor(unpack(skin.bgColor))
+            btn:SetBackdropBorderColor(unpack(skin.borderColor))
+        end
+    end
+    
     btn:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     btn.cfgKey = cfg.key
     btn.cfgText = cfg.text
@@ -474,8 +580,8 @@ local function CreateButton(cfg, prevBtn)
     else
         -- 文字模式：显示文字（包括没有图标的按钮或关闭图标模式时）
         btn:SetText(cfg.text)
-        btn:SetNormalFontObject("GameFontNormalSmall")
-        btn:SetHighlightFontObject("GameFontNormalSmall")
+        btn:SetNormalFontObject(skin.font)
+        btn:SetHighlightFontObject(skin.font)
         
         local color = GetColorForText(cfg.text)
         local fs = btn:GetFontString()
@@ -501,14 +607,44 @@ local function CreateButton(cfg, prevBtn)
         end
     end
     
-    -- 提示
-    if cfg.tooltip then
-        btn:SetScript("OnEnter", function()
-            GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
-            GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
-            GameTooltip:Show()
-        end)
-        btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- 悬停效果处理（ELVUI风格专用）
+    if skin.flat and not skin.useHighlightTexture then
+        btn:SetHighlightTexture("Interface\\Buttons\\WHITE8x8")
+        local hl = btn:GetHighlightTexture()
+        if hl then
+            hl:SetVertexColor(unpack(skin.hoverColor))
+        end
+        
+        -- ELVUI风格的鼠标事件处理
+        if not cfg.isWorld then -- 世界频道按钮有特殊处理
+            btn:SetScript("OnEnter", function(self)
+                if self.SetBackdropBorderColor then
+                    self:SetBackdropBorderColor(0.8, 0.6, 0.1, 1) -- ELVUI金色边框
+                end
+                if cfg.tooltip then
+                    GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
+                    GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+                    GameTooltip:Show()
+                end
+            end)
+            
+            btn:SetScript("OnLeave", function(self)
+                if self.SetBackdropBorderColor then
+                    self:SetBackdropBorderColor(unpack(skin.borderColor))
+                end
+                GameTooltip:Hide()
+            end)
+        end
+    else
+        -- 暴雪风格原有提示处理
+        if cfg.tooltip then
+            btn:SetScript("OnEnter", function()
+                GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
+                GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+                GameTooltip:Show()
+            end)
+            btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        end
     end
     
     -- 点击处理
@@ -851,7 +987,7 @@ function ChannelBar:Rebuild()
         _G.LNuiChat_UpdateInputPosition()
     end
 
-    -- 关键修改：无论是否开启屏蔽，都更新按钮状态，使【已屏蔽/未屏蔽】标识始终显示
+    -- 无论是否开启屏蔽，都更新按钮状态，使【已屏蔽/未屏蔽】标识始终显示
     for _, btn in ipairs(activeButtons) do
         if btn and btn.cfgKey == "world" then
             self:UpdateWorldButtonVisual(btn)

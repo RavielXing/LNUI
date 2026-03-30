@@ -1,7 +1,7 @@
 local _, db = ...
 local hbversion = 1
 
--- 由 电视卫士 于 2026/03/19 为 HomeBound 1.36 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/03/28 为 HomeBound 1.38 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -13,10 +13,10 @@ local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 local COLLECTED_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\collected2"
 local DROP_REMINDER_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\cn_excl"	--国服限定
 local NOTE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\note"
-local TWITCH_DROP_ITEM_ID = 253257												--国服限定
-local TWITCH_DROP_DECOR_ID = 9273												--国服限定
-local TWITCH_DROP_END_TIME = 1773417599											--国服限定
-local TWITCH_DROP_URL = "https://mp.weixin.qq.com/s/IJ9Cr6iEEBqAs37BCvQXjQ" 	--国服限定
+local TWITCH_DROP_ITEM_ID = 253257
+local TWITCH_DROP_DECOR_ID = 9273
+local TWITCH_DROP_END_TIME = 1773417599
+local TWITCH_DROP_URL = "https://mp.weixin.qq.com/s/IJ9Cr6iEEBqAs37BCvQXjQ"
 
 local EXPANSION_NAMES = {
 	[1] = "经典旧世", [2] = "燃烧的远征", [3] = "巫妖王之怒",
@@ -136,6 +136,40 @@ local function GetCachedItemName(itemID)
 	return db.L_LOADING_ITEM, true
 end
 
+local function PrecacheCostItems()
+	for _, data in pairs(db.decorItem) do
+		if data.cost and data.cost.items then for reqItemID in pairs(data.cost.items) do
+			local item = Item:CreateFromItemID(reqItemID)
+			item:ContinueOnItemLoad(function() itemNameCache[reqItemID] = item:GetItemName() end)
+		end end
+	end
+end
+
+local cachedCosts = nil
+local function GetCachedCosts()
+	if cachedCosts then return cachedCosts end
+	cachedCosts = {currencies = {}, items = {}}
+	for _, data in pairs(db.decorItem) do if data.cost then
+		if data.cost.currencies then
+			for cID in pairs(data.cost.currencies) do cachedCosts.currencies[cID] = true end
+		end
+		if data.cost.items then
+			for iID in pairs(data.cost.items) do cachedCosts.items[iID] = true end
+		end
+	end end
+	return cachedCosts
+end
+
+local function GetCostFilterName(type, id)
+	if type == "gold" then return string.format("|TInterface\\MoneyFrame\\UI-GoldIcon:16:16:0:0|t %s", BONUS_ROLL_REWARD_MONEY)
+	elseif type == "currency" then
+		local info = C_CurrencyInfo.GetCurrencyInfo(id)
+		return string.format("|T%s:20:20:0:0|t %s", info.iconFileID, info.name)
+	elseif type == "item" then
+		return string.format("|T%s:20:20:0:0|t %s", GetItemIcon(id), itemNameCache[id] or id)
+	end
+end
+
 local function GetCachedNpcName(npcID)
 	if npcNameCache[npcID] then return npcNameCache[npcID], false end
 	local link = "unit:Creature-0-0-0-0-" .. npcID
@@ -186,14 +220,26 @@ local function ItemPassesRequirements(itemID)
 	local filters = hb_settings.tabFilters["vendors"]
 	if not filters then return true end
 	
-	if filters.achievement and filters.quest and filters.reputation then return true end
-
 	local data = db.decorItem and db.decorItem[itemID]
 	if not data then return true end
 
 	if data.reqAchiev and not filters.achievement then return false end
 	if data.reqQuest and not filters.quest then return false end
 	if data.reqRep and not filters.reputation then return false end
+
+	if data.cost then
+		if data.cost.gold and filters.cost_gold == false then return false end
+		if data.cost.currencies then
+			for currID in pairs(data.cost.currencies) do
+				if filters["cost_curr_" .. currID] == false then return false end
+			end
+		end
+		if data.cost.items then
+			for reqItemID in pairs(data.cost.items) do
+				if filters["cost_item_" .. reqItemID] == false then return false end
+			end
+		end
+	end
 
 	return true
 end
@@ -1141,6 +1187,25 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 		reqMenu:CreateCheckbox(db.L_ACHIEVEMENT, function() return activeFilters.achievement end, function() activeFilters.achievement = not activeFilters.achievement; BuildUI(); RefreshVendorPopup() end)
 		reqMenu:CreateCheckbox(db.L_QUEST, function() return activeFilters.quest end, function() activeFilters.quest = not activeFilters.quest; BuildUI(); RefreshVendorPopup() end)
 		reqMenu:CreateCheckbox(db.L_REPUTATION, function() return activeFilters.reputation end, function() activeFilters.reputation = not activeFilters.reputation; BuildUI(); RefreshVendorPopup() end)
+		
+		local currMenu = rootDescription:CreateButton(db.L_COST_FILTER)
+		currMenu:SetGridMode(MenuConstants.VerticalGridDirection, 2)
+		currMenu:CreateTitle(db.L_CURRENCIES)
+		currMenu:CreateCheckbox(GetCostFilterName("gold"), function() return activeFilters.cost_gold ~= false end, function() activeFilters.cost_gold = (activeFilters.cost_gold == false); BuildUI(); RefreshVendorPopup() end)
+		local costs = GetCachedCosts()
+		local sortedCurrencies = {}
+		for cID in pairs(costs.currencies) do table.insert(sortedCurrencies, cID) end
+		table.sort(sortedCurrencies)
+		for _, cID in ipairs(sortedCurrencies) do
+			currMenu:CreateCheckbox(GetCostFilterName("currency", cID), function() return activeFilters["cost_curr_" .. cID] ~= false end, function() activeFilters["cost_curr_" .. cID] = (activeFilters["cost_curr_" .. cID] == false); BuildUI(); RefreshVendorPopup() end)
+		end
+		currMenu:CreateTitle(ITEMS)
+		local sortedItems = {}
+		for iID in pairs(costs.items) do table.insert(sortedItems, iID) end
+		table.sort(sortedItems)
+		for _, iID in ipairs(sortedItems) do
+			currMenu:CreateCheckbox(GetCostFilterName("item", iID), function() return activeFilters["cost_item_" .. iID] ~= false end, function() activeFilters["cost_item_" .. iID] = (activeFilters["cost_item_" .. iID] == false); BuildUI(); RefreshVendorPopup() end)
+		end
 	end
 
 	if currentTab == "professions" then
@@ -1154,7 +1219,13 @@ filterButton:SetupMenu(function(dropdown, rootDescription)
 	rootDescription:CreateButton(db.L_RESET_FILTERS, function()
 		activeFilters.neutral = true; activeFilters.alliance = true; activeFilters.horde = true; 
 		if currentTab == "decor" then activeFilters.achievement = true; activeFilters.quest = true; end
-		if currentTab == "vendors" then activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; end
+		if currentTab == "vendors" then 
+			activeFilters.achievement = true; activeFilters.quest = true; activeFilters.reputation = true; 
+			activeFilters.cost_gold = nil
+			local costs = GetCachedCosts()
+			for cID in pairs(costs.currencies) do activeFilters["cost_curr_" .. cID] = nil end
+			for iID in pairs(costs.items) do activeFilters["cost_item_" .. iID] = nil end
+		end
 		if currentTab == "professions" then
 			for i = 1, #EXPANSION_NAMES do activeFilters["expansion"..i] = true end
 		end
@@ -2209,35 +2280,34 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if hb_settings.groupFavorites == nil then hb_settings.groupFavorites = false end
 		
 		db.decorIdToItemId = {}
-		if db.decorItem then
-			for itemID, data in pairs(db.decorItem) do
-				db.decorIdToItemId[data.decorID] = itemID
-			end
+		for itemID, data in pairs(db.decorItem) do
+			db.decorIdToItemId[data.decorID] = itemID
 		end
+		PrecacheCostItems()
 		
 		hb_settings.showMinimapButton = hb_settings.showMinimapButton == nil and true or hb_settings.showMinimapButton
 		if hb_settings.useTomTom == nil then hb_settings.useTomTom = true end
 		if hb_settings.closeOnEsc == nil then hb_settings.closeOnEsc = true end
 		hb_settings.tabFilters = hb_settings.tabFilters or {}
+		
 		local function InitializeTabFilter(tabName, includeType, includeReqs, includeExpansions)
-			 if not hb_settings.tabFilters[tabName] then
-					 hb_settings.tabFilters[tabName] = { neutral = true, alliance = true, horde = true }
-					 if includeType then
-							 hb_settings.tabFilters[tabName].achievement = true
-							 hb_settings.tabFilters[tabName].quest = true
-					 end
-					 if includeReqs then
-						hb_settings.tabFilters[tabName].achievement = true
-						hb_settings.tabFilters[tabName].quest = true
-						hb_settings.tabFilters[tabName].reputation = true
-					 end
-					 if includeExpansions then
-						for i = 1, #EXPANSION_NAMES do
-							hb_settings.tabFilters[tabName]["expansion"..i] = true
-						end
-					 end
-			 end
+			hb_settings.tabFilters[tabName] = hb_settings.tabFilters[tabName] or {}
+			local filters = hb_settings.tabFilters[tabName]
+
+			local function setFilters(t, keys) for _, key in ipairs(keys) do
+				if t[key] == nil then t[key] = true end
+			end end
+
+			setFilters(filters, {"neutral", "alliance", "horde"})
+			if includeType then setFilters(filters, {"achievement", "quest"}) end
+			if includeReqs then setFilters(filters, {"achievement", "quest", "reputation"}) end
+			if includeExpansions then
+				for i = 1, #EXPANSION_NAMES do
+					if filters["expansion"..i] == nil then filters["expansion"..i] = true end
+				end
+			end
 		end
+		
 		InitializeTabFilter("decor", true, false, false)
 		InitializeTabFilter("vendors", false, true, false)
 		InitializeTabFilter("drops", false, false, false)
@@ -2287,7 +2357,6 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 
 		catalogSearcher:RunSearch()
 		searcherTimer = C_Timer.NewTicker(0.5, function() catalogSearcher:RunSearch() end)
-		--if DV_MainFrame then for _,r in ipairs({DV_MainFrame:GetRegions()})do if r:IsObjectType("FontString")and select(5,r:GetPoint())<=-13 then r:SetText("\067\104\101\097\112\032\072\111\109\101\032\066\111\117\110\100\032\067\111\112\121")break end end end
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
 		C_Timer.After(0.5, BuildUI)

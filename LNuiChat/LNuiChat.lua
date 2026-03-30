@@ -1,7 +1,3 @@
--- ========================================================================================================================
--- 功能：1. 调整聊天输入框位置 2. TAB键切换频道 3. 聊天链接鼠标提示 4. 历史聊天
--- ========================================================================================================================
-
 -- 局部化常用全局函数/变量
 local string_gsub, table_insert, table_concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, strsub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show =
       string.gsub, table.insert, table.concat, date, type, tostring, print, pcall, ipairs, pairs, select, math, string.sub, time, difftime, tContains, GetUnitSpeed, IsFalling, IsFlying, IsSwimming, StaticPopupDialogs, StaticPopup_Show
@@ -29,198 +25,276 @@ local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 -- 第一部分：历史聊天模块，来源于：飞飞飞125 @ NGA，https://nga.178.com/read.php?tid=46409072
 -- ========================================================================================================================
 
-local ChatCopy = {}
-_G.ChatCopy = ChatCopy
+local MaxMessages = 2000				-- 每个角色每个标签页保存的消息条数
+local BNNameCache = {}
+local AddonName = ...
 
--- 配置常量
-local MaxMessages = 1000
+-- ==========================================
+-- 【配置表】
+-- ==========================================
 local SCL_Config = {
-    PageSize = 100,						-- 每页显示的最大行数
+
+    PageSize = 100,				    -- 日志面板每页显示的最大行数
+
     EditBoxMinHeight = 200,
     EditBoxMaxHeight = 3000,
-    LineHeightMultiplier = 1.2,			-- 行高倍率
-    ScrollLines = 5,					-- 鼠标滚轮每次滚动的行数
+
+    LineHeightMultiplier = 1.2,				    -- 行高倍率，影响 EditBox 自动高度计算
+    ScrollLines = 5,				    		-- 鼠标滚轮每次滚动的行数
+
+    -- 【黑名单】指定不保存聊天记录的标签页名称
+    IgnoredTabs = {
+        --["大脚交易"] = true,		--名字必须要跟你不想保存的标签页一致
+        --["战斗记录"] = true,		--（前面加“--”是注释，删掉“--”，该行代码才会运行）
+    },
+
+    -- 【角色切换器排序】定义角色顺序,不在列表里的角色会按字节值排（英文名会按字母顺序，汉字会看起来随机）
+    CharOrder = {
+        --"角色A-服务器", "角色B-服务器", "角色C-服务器",
+		--按上面格式随意添加。。。别忘了,逗号
+    },
 }
 
--- 初始化与会话分隔线
+-- ==========================================
+-- 第一部分：初始化 & 会话分隔线
+-- ==========================================
+
+-- 主事件监听框架，用于接收 PLAYER_LOGIN 事件
 local frame = CreateFrame("Frame")
-ChatCopy.eventFrame = frame
-frame.sessionView = frame.sessionView or {}  
 frame:RegisterEvent("PLAYER_LOGIN")
 
--- 更早加载的插件打印内容移到分隔线之后并加"-"前缀
-local preLoginMessages = {}   
-local sessionStarted = false  
+-- 会话内临时记忆：记录每个标签页的当前页码与滚动位置（仅内存，不存档）
+frame.sessionView = frame.sessionView or {}
 
+-- 登录前（DB尚未初始化时）产生的消息，先缓存在这里
+local preLoginMessages = {}
+
+-- 标记会话是否已正式开始（PLAYER_LOGIN 触发后置为 true）
+local sessionStarted = false
+
+-- 当前登录角色的 key（格式："角色名-服务器"）
+local currentCharKey = ""
+
+-- ── 分割线与登陆前消息缓冲 ───────────────────────────────────
 local function AddSessionSeparator()
     if not frame.charDB then return end
+
     local timestamp = date("%Y-%m-%d %H:%M:%S")
     local sepText = "|cffA0A0A0------------------------ [ 登录会话: " .. timestamp .. " ] ------------------------|r"
+
+    -- 向各标签页插入分隔线（黑名单标签页跳过）
     for i = 1, NUM_CHAT_WINDOWS do
         local tabName = "ChatFrame" .. i
-        frame.charDB[tabName] = frame.charDB[tabName] or {}
-        local logData = frame.charDB[tabName]
-        if #logData > 0 then
-            local lastMsg = logData[#logData]
-            if lastMsg.isSeparator then
-                lastMsg.t = sepText
+        local tabDisplayName = _G[tabName] and _G[tabName].name
+
+        if not (tabDisplayName and SCL_Config.IgnoredTabs[tabDisplayName]) then
+            frame.charDB[tabName] = frame.charDB[tabName] or {}
+            local logData = frame.charDB[tabName]
+
+            if #logData > 0 then
+                local lastMsg = logData[#logData]
+                if lastMsg.isSeparator then
+                    lastMsg.t = sepText
+                else
+                    table.insert(logData, { t = sepText, r = 1, g = 1, b = 1, isSeparator = true, dateOnly = date("%Y-%m-%d") })
+                end
             else
                 table.insert(logData, { t = sepText, r = 1, g = 1, b = 1, isSeparator = true, dateOnly = date("%Y-%m-%d") })
             end
-        else
-            table.insert(logData, { t = sepText, r = 1, g = 1, b = 1, isSeparator = true, dateOnly = date("%Y-%m-%d") })
         end
     end
 
+    -- 将登录前缓冲的消息合并进DB（黑名单标签页跳过）
     for i = 1, NUM_CHAT_WINDOWS do
         local tabName = "ChatFrame" .. i
-        if preLoginMessages[tabName] and #preLoginMessages[tabName] > 0 then
-            local logData = frame.charDB[tabName]
-            for _, msgData in ipairs(preLoginMessages[tabName]) do
-                msgData.t = "- " .. msgData.t   -- 给加载前的信息加前缀标记
-                table.insert(logData, msgData)
+        local tabDisplayName = _G[tabName] and _G[tabName].name
+
+        if not (tabDisplayName and SCL_Config.IgnoredTabs[tabDisplayName]) then
+            if preLoginMessages[tabName] and #preLoginMessages[tabName] > 0 then
+                local logData = frame.charDB[tabName]
+                for _, msgData in ipairs(preLoginMessages[tabName]) do
+                    msgData.t = "- " .. msgData.t  -- 加"-"前缀标记为登录前消息
+                    table.insert(logData, msgData)
+                end
             end
-            preLoginMessages[tabName] = nil
         end
+
+        preLoginMessages[tabName] = nil
     end
 end
 
+-- PLAYER_LOGIN 事件处理
 frame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
-        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
-        _G.LNuiChatDB.history = _G.LNuiChatDB.history or {}
-        _G.LNuiChatDB.historyPosition = _G.LNuiChatDB.historyPosition or nil
-        
-        local charKey = UnitName("player") .. "-" .. GetRealmName()
-        _G.LNuiChatDB.history[charKey] = _G.LNuiChatDB.history[charKey] or {}
-        self.charDB = _G.LNuiChatDB.history[charKey]
+
+        -- 初始化全局存档表
+        LNuiChatDB = LNuiChatDB or {}
+        currentCharKey = UnitName("player") .. "-" .. GetRealmName()
+        LNuiChatDB[currentCharKey] = LNuiChatDB[currentCharKey] or {}
+
+        self.charDB = LNuiChatDB[currentCharKey]				--当前查看用的DB（切换角色时会指向其他角色）
+        self.currentCharDB = self.charDB				        --永久指向当前登录角色的DB，用于写入新消息
+
+        -- 记录当前角色的标签页名称与数量
+        self.charDB["_tabs"] = {}
+        for i = 1, NUM_CHAT_WINDOWS do
+            local tabLabel = _G["ChatFrame" .. i .. "Tab"]
+            if tabLabel and tabLabel:IsShown() then
+                self.charDB["_tabs"][i] = _G["ChatFrame" .. i].name or ("频道" .. i)
+            end
+        end
+
+        -- 记录当前角色的职业标识（用于头像切换时显示对应职业图标）
+        local _, classTag = UnitClass("player")
+        self.charDB["_class"] = classTag
 
         AddSessionSeparator()
-        sessionStarted = true 
+
+        -- 标记会话正式开始，后续 AddMessage 走正常存储路径
+        sessionStarted = true
         self:UnregisterEvent("PLAYER_LOGIN")
     end
 end)
 
+-- 战网好友名字缓存,提前监听BN事件
+local bnCacheFrame = CreateFrame("Frame")
+bnCacheFrame:RegisterEvent("CHAT_MSG_BN_WHISPER")
+bnCacheFrame:RegisterEvent("CHAT_MSG_BN_WHISPER_INFORM")
+bnCacheFrame:SetScript("OnEvent", function(self, event, arg1, arg2, _,_,_,_,_,_,_,_,_, arg12, arg13)
+    if not arg13 or arg13 <= 0 then return end
+
+    local bninfo = C_BattleNet.GetAccountInfoByID(arg13)
+    if not bninfo then return end
+
+    -- 优先取 battleTag，去掉#后面的数字部分，只保留昵称
+    --local displayName = bninfo.battleTag or bninfo.accountName or arg2 or "战网好友"
+    local battleTag = bninfo.battleTag or arg2 or "战网好友"
+    local displayName = battleTag:match("^(.-)#") or battleTag
+
+    -- 缓存结果，附带时间戳用于过期判断（5秒内有效）
+    BNNameCache[arg13] = { name = displayName, time = GetTime() }
+end)
+
 -- ==========================================
--- 敏感信息处理、时间戳剥离 - 12.0安全修复版
+-- 第二部分：消息净化 & 时间戳剥离
 -- ==========================================
+
+-- 对消息文本进行净化处理：
 local function SanitizeMessage(text)
-    -- 12.0安全修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
-    local isSafe, safeText = pcall(tostring, text)
-    if not isSafe then
-        -- 如果字符串受保护，直接返回原始值不做任何处理
-        return text
-    end
-    
-    text = safeText
     if not text then return nil end
 
-    -- 所有字符串操作都使用pcall保护，防止taint传播
-    local success, result = pcall(function()
-        local temp = text
-        
-        if temp:find("|K.-|k") then
-            temp = temp:gsub("|K.-|k", "???")
-            temp = temp:gsub("|HBNplayer.-|h(.-)|h", "%1")
-        end
-        if temp:find("censoredmessage:") then
-            temp = temp:gsub("|Hcensoredmessage:.-|h.-|h", "[内容被和谐]")
-        end
-        
-        temp = temp:gsub("|H.-|h(.-)|h", "%1")
-        temp = temp:gsub("|H[^|]+", "")
-        temp = temp:gsub("|T.-|t", "") 
-        temp = temp:gsub("|A.-|a", "") 
-        temp = temp:gsub("%|c%x%x%x%x%x%x%x%x%|r", function(s) return s end)
-        
-        return temp
-    end)
-    
-    if success then
-        return result
-    else
-        -- 如果处理失败，返回原始文本，避免破坏聊天
-        return text
+    -- 检测 secret string，避免后续操作报错
+    local isSafe = pcall(function() return text:find("") end)
+    if not isSafe then
+        return "[???]"
     end
+    if type(issecretvalue) == "function" and issecretvalue(text) then
+        return "[???]"
+    end
+
+    -- 还原战网隐藏名
+    if text:find("|K.-|k") then
+        local resolvedName = nil
+        local now = GetTime()
+        for id, info in pairs(BNNameCache) do
+            if (now - info.time) < 5 then
+                resolvedName = info.name
+                break
+            end
+        end
+        text = text:gsub("|K.-|k", resolvedName or "战网好友")
+        text = text:gsub("|HBNplayer.-|h(.-)|h", "%1")
+    end
+
+    -- 替换被暴雪屏蔽的消息
+    if text:find("censoredmessage:") then
+        text = text:gsub("|Hcensoredmessage:.-|h.-|h", "[内容被和谐]")
+    end
+
+    -- 提取超链接显示文字，清理残留坏链接
+    text = text:gsub("|H.-|h(.-)|h", "%1")
+    text = text:gsub("|H[^|]+", "")
+
+    -- 移除纹理/图标/atlas 标签
+    text = text:gsub("|T.-|t", "")
+    text = text:gsub("|A.-|a", "")
+
+    -- 保留颜色标签本身（此行为原样替换，实际无修改效果，保留备用）
+    text = text:gsub("%|c%x%x%x%x%x%x%x%x%|r", function(s) return s end)
+
+    return text
 end
 
+-- 剥离消息开头的时间戳
 local function StripTimestamp(text)
-    -- 12.0安全修复：首先检查字符串是否受保护
-    local isSafe, safeText = pcall(tostring, text)
-    if not isSafe then
-        return text
-    end
-    
-    text = safeText
     if not text then return text end
 
-    local success, result = pcall(function()
-        local temp = text
-        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%[?%d%d?:?%d%d?:?%d*%]?|r%s*", "")
-        temp = temp:gsub("^%[?%d%d?:?%d%d?:?%d*%]%s*", "")
-        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%d%d?:?%d%d?:?%d*|r%s*", "")
-        temp = temp:gsub("^%[?%d%d?:?%d%d?%s*[AP]M%]?%s*", "")
-        temp = temp:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
-        temp = temp:gsub("^%d+:%d+[:%d]*%s*", "")
-        return temp:gsub("^%s+", "")
-    end)
-    
-    if success then
-        return result
-    else
-        return text
-    end
+    text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d%d?:?%d%d?:?%d*%]?|r%s*", "")
+    text = text:gsub("^%[?%d%d?:?%d%d?:?%d*%]%s*", "")
+    text = text:gsub("^|c%x%x%x%x%x%x%x%x%d%d?:?%d%d?:?%d*|r%s*", "")
+    text = text:gsub("^%[?%d%d?:?%d%d?%s*[AP]M%]?%s*", "")
+    text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
+    text = text:gsub("^%d+:%d+[:%d]*%s*", "")
+
+    return text:gsub("^%s+", "")
 end
 
 -- ==========================================
--- 存储钩子 - 12.0安全修复版
+-- 第三部分：消息拦截与存储
 -- ==========================================
 for i = 1, NUM_CHAT_WINDOWS do
     local chatFrame = _G["ChatFrame" .. i]
     if chatFrame then
         hooksecurefunc(chatFrame, "AddMessage", function(self, text, r, g, b, id)
-            -- 12.0安全修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
-            local isSafe = pcall(tostring, text)
-            if not isSafe then
-                -- 如果字符串受保护（secret string），直接返回，不做任何处理
+
+            -- 黑名单标签页：直接跳过，不存储
+            local tabDisplayName = _G["ChatFrame" .. i].name
+            if tabDisplayName and SCL_Config.IgnoredTabs[tabDisplayName] then
                 return
             end
 
-            if IsInInstance() or UnitAffectingCombat("player") then
-                return
-            end
+            -- 净化消息文本（移除链接标签、还原战网名等）
+            text = SanitizeMessage(text)
+            if not text or text == "" then return end
 
-            local sanitized = SanitizeMessage(text)   
-            if not sanitized or sanitized == "" then return end
-            
-            local stripped = StripTimestamp(sanitized)
-            if not stripped or stripped == "" then return end
-            
+            -- 剥离其他插件（如时间戳插件）添加的时间戳前缀
+            text = StripTimestamp(text)
+
+            -- 拼接本插件自己的时间戳前缀（灰色）
             local tabName = "ChatFrame" .. i
             local timestamp = "|cffA0A0A0[" .. date("%H:%M:%S") .. "] |r"
-            local finalText = timestamp .. stripped
+            local finalText = timestamp .. text
 
+            -- 构建消息条目
             local msgEntry = {
-                t = finalText,
-                r = r or 1, g = g or 1, b = b or 1,
+                t         = finalText,
+                r         = r or 1,
+                g         = g or 1,
+                b         = b or 1,
                 isSeparator = false,
-                dateOnly = date("%Y-%m-%d")
+                dateOnly  = date("%Y-%m-%d"),
             }
+
             if not sessionStarted then
+                -- DB尚未初始化（PLAYER_LOGIN前）：先缓冲到 preLoginMessages
                 preLoginMessages[tabName] = preLoginMessages[tabName] or {}
                 table.insert(preLoginMessages[tabName], msgEntry)
             else
-                if not frame.charDB then return end
-                frame.charDB[tabName] = frame.charDB[tabName] or {}
-                local logData = frame.charDB[tabName]
+                -- 正常登录后：写入当前登录角色的DB（始终写入 currentCharDB，不跟随切换）
+                if not frame.currentCharDB then return end
+                frame.currentCharDB[tabName] = frame.currentCharDB[tabName] or {}
+                local logData = frame.currentCharDB[tabName]
+
                 table.insert(logData, msgEntry)
+
+                -- 超过最大条数时，删除最早的一条
                 if #logData > MaxMessages then
                     table.remove(logData, 1)
                 end
 
-                -- 如果窗口已打开且正在查看当前标签，实时更新
+                -- 若日志面板正在显示且当前标签页与新消息一致，则同步更新面板
                 if SCL_MainFrame and SCL_MainFrame:IsShown() and SCL_MainFrame.currentTab == tabName then
-                    local pageSize = SCL_Config.PageSize or 100
+                    local pageSize   = SCL_Config.PageSize or 30
                     local totalLines = #logData
                     local totalPages = math.max(1, math.ceil(totalLines / pageSize))
                     SCL_MainFrame.totalPages = totalPages
@@ -230,18 +304,21 @@ for i = 1, NUM_CHAT_WINDOWS do
                     end
 
                     if SCL_MainFrame.currentPage == totalPages then
+                        -- 用户正在查看最新页：重新渲染，并尽量保持滚动位置
                         local sf = SCL_MainFrame.ScrollFrame
                         local eb = SCL_MainFrame.EditBox
                         local sb = SCL_MainFrame.ScrollBar
-                        if sf and eb and sb then
-                            local maxOffset = math.max(0, eb:GetHeight() - sf:GetHeight())
-                            local curOffset = sf:GetVerticalScroll()
-                            local nearBottomThreshold = 32
-                            local isNearBottom = (maxOffset - curOffset) <= nearBottomThreshold
 
-                            local prevScroll = curOffset
+                        if sf and eb and sb then
+                            local maxOffset         = math.max(0, eb:GetHeight() - sf:GetHeight())
+                            local curOffset         = sf:GetVerticalScroll()
+                            local nearBottomThreshold = 32
+                            local isNearBottom      = (maxOffset - curOffset) <= nearBottomThreshold
+                            local prevScroll        = curOffset
+
                             SCL_MainFrame.RenderLog(tabName)
 
+                            -- 渲染完成后恢复滚动位置（若原本在底部则自动滚到最新）
                             C_Timer.After(0.06, function()
                                 if not (sf and sb and eb) then return end
                                 local newMax = math.max(0, eb:GetHeight() - sf:GetHeight())
@@ -255,7 +332,12 @@ for i = 1, NUM_CHAT_WINDOWS do
                                     sb:SetValue(restore)
                                 end
                             end)
+                        else
+                            if SCL_MainFrame.UpdatePageLabel then SCL_MainFrame.UpdatePageLabel() end
                         end
+                    else
+                        -- 用户正在查看历史页：只更新页码显示，不重新渲染（避免打断阅读）
+                        if SCL_MainFrame.UpdatePageLabel then SCL_MainFrame.UpdatePageLabel() end
                     end
                 end
             end
@@ -264,61 +346,84 @@ for i = 1, NUM_CHAT_WINDOWS do
 end
 
 -- ==========================================
--- UI界面与分页
+-- 第四部分：UI 面板
 -- ==========================================
-local SCL_MainFrame = nil
-
 local function CreateUI()
+
+    -- 若面板已存在，直接显示并刷新内容
     if SCL_MainFrame then
         local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
         SCL_MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
         SCL_MainFrame.RenderLog(currentActiveTab)
         SCL_MainFrame:Show()
-        return SCL_MainFrame
+        return
     end
 
-    local MainFrame = CreateFrame("Frame", "SCL_MainFrame", UIParent, "BasicFrameTemplateWithInset")
+    -- 主框架
+    local MainFrame = CreateFrame("Frame", "SCL_MainFrame", UIParent, "ButtonFrameTemplate")
     MainFrame:SetSize(850, 730)
-    MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 100)
     MainFrame:SetMovable(true)
     MainFrame:EnableMouse(true)
     MainFrame:RegisterForDrag("LeftButton")
 
-    -- 恢复位置
-    if _G.LNuiChatDB and _G.LNuiChatDB.historyPosition then
-        MainFrame:ClearAllPoints()
-        MainFrame:SetPoint(unpack(_G.LNuiChatDB.historyPosition))
+    -- 设置左上角头像为当前角色的职业图标
+    local _, classTag = UnitClass("player")
+    local classIcon   = "Interface\\TargetingFrame\\UI-Classes-Circles"
+    local classCoords = CLASS_ICON_TCOORDS[classTag]
+    if classCoords then
+        if MainFrame.PortraitContainer and MainFrame.PortraitContainer.portrait then
+            MainFrame.PortraitContainer.portrait:SetTexture(classIcon)
+            MainFrame.PortraitContainer.portrait:SetTexCoord(unpack(classCoords))
+            MainFrame.PortraitContainer.portrait:SetIgnoreParentAlpha(true)
+            MainFrame.PortraitContainer.portrait:SetAlpha(1)
+        end
     end
 
-    -- 可调节参数
-    local alpha_Stand_BG   = 0.55
-    local alpha_Move_BG    = 0.40
-    local alpha_Move_Text  = 0.75
+    -- 恢复上次关闭时保存的窗口位置，否则居中显示（使用 LNuiChatDB）
+    if LNuiChatDB and LNuiChatDB.chatLogPosition then
+        MainFrame:ClearAllPoints()
+        MainFrame:SetPoint(unpack(LNuiChatDB.chatLogPosition))
+    else
+        MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
 
-    MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Stand_BG)
-    MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Stand_BG + 0.08)
-    MainFrame.Bg:SetAlpha(1.0)
-    MainFrame.InsetBg:SetAlpha(1.0)
-    MainFrame:SetAlpha(1.0)
+    -- ── 透明度动态控制 ───────────────────────────────────
+    local alpha_Stand_BG  = 1.0  -- 静止时背景透明度
+    local alpha_Move_Text = 0.7  -- 移动时文字透明度
+    local alpha_Move_BG   = 0.3  -- 移动时背景透明度
 
-    local isMoving = false
+    local isMoving  = false
     local isDragging = false
 
+    -- 收集需要控制透明度的背景纹理
+    local BackgroundTextures = { MainFrame.Bg, MainFrame.Inset.Bg }
+
+    -- 设置背景材质
+    for _, tex in pairs(BackgroundTextures) do
+        if tex then
+            tex:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
+        end
+    end
+
+    -- 根据当前状态（移动/拖动/静止）更新透明度
     local function UpdateAlpha()
         if isDragging or isMoving then
-            MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Move_BG)
-            MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Move_BG + 0.08)
+            for _, tex in pairs(BackgroundTextures) do
+                if tex then tex:SetAlpha(alpha_Move_BG) end
+            end
             MainFrame:SetAlpha(alpha_Move_Text)
         else
-            MainFrame.Bg:SetColorTexture(0, 0, 0, alpha_Stand_BG)
-            MainFrame.InsetBg:SetColorTexture(0, 0, 0, alpha_Stand_BG + 0.08)
+            for _, tex in pairs(BackgroundTextures) do
+                if tex then tex:SetAlpha(alpha_Stand_BG) end
+            end
             MainFrame:SetAlpha(1.0)
         end
     end
 
-    -- 移动时透明度变化
-    local moveChecker = CreateFrame("Frame")
-    moveChecker:SetScript("OnUpdate", function(self, elapsed)
+    UpdateAlpha()
+
+    -- 每帧检测角色是否在移动（奔跑/飞行/游泳/坠落），动态调整透明度
+    frame:SetScript("OnUpdate", function(self, elapsed)
         if not MainFrame or not MainFrame:IsShown() then return end
         local currentlyMoving = (GetUnitSpeed("player") > 0) or IsFalling() or IsFlying() or IsSwimming()
         if currentlyMoving ~= isMoving then
@@ -327,34 +432,224 @@ local function CreateUI()
         end
     end)
 
+    -- 开始拖动：设置拖动标记并更新透明度
     MainFrame:SetScript("OnDragStart", function(self)
         self:StartMoving()
         isDragging = true
         UpdateAlpha()
     end)
 
+    -- 停止拖动：还原透明度并将窗口位置写入存档（使用 LNuiChatDB）
     MainFrame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         isDragging = false
         UpdateAlpha()
-        if not _G.LNuiChatDB then _G.LNuiChatDB = {} end
+        if not LNuiChatDB.chatLogPosition then LNuiChatDB.chatLogPosition = {} end
         local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
-        _G.LNuiChatDB.historyPosition = {point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint, xOfs, yOfs}
+        LNuiChatDB.chatLogPosition = { point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint, xOfs, yOfs }
     end)
 
+    -- 注册到 UISpecialFrames，使 ESC 键可以关闭此面板
     if not tContains(UISpecialFrames, "SCL_MainFrame") then
         table.insert(UISpecialFrames, "SCL_MainFrame")
     end
 
-    -- 标题
+    -- 显示当前查看的标签页名称（由 RenderLog 动态更新）
     local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    titleText:SetPoint("TOP", MainFrame, "TOP", 0, -3)
-    MainFrame.titleText = titleText
+    titleText:SetPoint("TOP", MainFrame, "TOP", 0, -35)
 
-    -- 滚动框架
+
+    -- ── 角色切换器 ───────────────────────────────────────
+    -- 角色切换器按钮（带圆角金边框）
+    local btnSwitchChar = CreateFrame("Button", "SCL_SwitchCharBtn", MainFrame, "BackdropTemplate")
+    btnSwitchChar:SetSize(160, 25)
+    btnSwitchChar:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 60, -30)
+    btnSwitchChar:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
+    btnSwitchChar:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile     = true,
+        tileSize = 8,
+        edgeSize = 10,
+        insets   = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    btnSwitchChar:SetBackdropColor(0, 0, 0, 0)
+    btnSwitchChar:SetBackdropBorderColor(0.8, 0.65, 0.2, 1)
+
+    -- 按钮内的角色名文字
+    local switchLabel = btnSwitchChar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    switchLabel:SetPoint("CENTER", 0, 0)
+
+    -- 更新角色切换按钮的文字与颜色
+    local function UpdateSwitchLabel(charKey)
+        if charKey == currentCharKey then
+            local _, classTag = UnitClass("player")
+            local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classTag]
+            if color then
+                switchLabel:SetTextColor(color.r, color.g, color.b)
+            else
+                switchLabel:SetTextColor(1, 1, 1)
+            end
+        else
+            switchLabel:SetTextColor(0.6, 0.6, 0.6)
+        end
+        switchLabel:SetText(charKey)
+    end
+
+    -- 初始显示当前登录角色
+    UpdateSwitchLabel(currentCharKey)
+
+    -- 角色列表下拉菜单框
+    local charMenu = CreateFrame("Frame", "SCL_CharMenu", MainFrame, "BackdropTemplate")
+    charMenu:SetFrameStrata("DIALOG")
+    charMenu:SetBackdrop({
+        bgFile   = "Interface\\ChatFrame\\ChatFrameBackground",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile     = true,
+        tileSize = 16,
+        edgeSize = 12,
+        insets   = { left = 4, right = 4, top = 4, bottom = 4 },
+    })
+    charMenu:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
+    charMenu:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    charMenu:Hide()
+    charMenu.rows = {}
+
+    -- 点击角色切换器：展开/收起下拉菜单
+    btnSwitchChar:SetScript("OnClick", function()
+        if charMenu:IsShown() then
+            charMenu:Hide()
+            return
+        end
+
+        -- 收集 DB 中所有角色（排除非角色key，如配置项）
+        local chars = {}
+        for k in pairs(LNuiChatDB) do
+            -- 角色键格式为 "名字-服务器"，包含"-"且对应值为table
+            if type(LNuiChatDB[k]) == "table" and k:find("-") then
+                table.insert(chars, k)
+            end
+        end
+
+        -- 按 CharOrder 配置排序，未配置的角色排在末尾按字母顺序
+        table.sort(chars, function(a, b)
+            local order = SCL_Config.CharOrder or {}
+            local ia, ib = 999, 999
+            for i, v in ipairs(order) do
+                if v == a then ia = i end
+                if v == b then ib = i end
+            end
+            if ia ~= ib then return ia < ib end
+            return a < b
+        end)
+
+        -- 清空旧菜单行
+        for _, r in ipairs(charMenu.rows) do r:Hide() end
+        charMenu.rows = {}
+
+        -- 动态生成每个角色对应的菜单行
+        local rowH = 22
+        for idx, charKey in ipairs(chars) do
+            local key = charKey
+            local row = CreateFrame("Button", nil, charMenu, "BackdropTemplate")
+
+            -- 鼠标悬停高亮
+            row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight", "ADD")
+            row:GetHighlightTexture():SetAlpha(0.15)
+
+            row:SetSize(160, rowH)
+            row:SetPoint("TOPLEFT", charMenu, "TOPLEFT", 6, -(6 + (idx - 1) * rowH))
+
+            -- 角色名标签：当前角色职业色，其他灰色
+            local lbl = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            lbl:SetPoint("LEFT", 4, 0)
+            lbl:SetText(charKey)
+            if charKey == currentCharKey then
+                local _, classTag = UnitClass("player")
+                local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classTag]
+                if color then
+                    lbl:SetTextColor(color.r, color.g, color.b)
+                else
+                    lbl:SetTextColor(1, 1, 1)
+                end
+            else
+                lbl:SetTextColor(0.6, 0.6, 0.6)
+            end
+
+            -- 点击菜单行：切换查看角色、刷新面板、更新头像
+            row:SetScript("OnClick", function()
+                frame.charDB = LNuiChatDB[key]
+                MainFrame._justOpened = true
+                MainFrame.RenderLog(MainFrame.currentTab or "ChatFrame1")
+                UpdateSwitchLabel(key)
+                charMenu:Hide()
+
+                -- 更新左上角职业头像：当前角色彩色，其他角色黑白
+                local portrait = MainFrame.PortraitContainer and MainFrame.PortraitContainer.portrait
+                if portrait then
+                    local isCurrentChar = (key == currentCharKey)
+                    local targetClass   = isCurrentChar and (select(2, UnitClass("player"))) or LNuiChatDB[key]["_class"]
+                    local coords        = targetClass and CLASS_ICON_TCOORDS[targetClass]
+                    if coords then
+                        portrait:SetTexture(classIcon)
+                        portrait:SetTexCoord(unpack(coords))
+                        portrait:SetDesaturated(not isCurrentChar)
+                    end
+                end
+            end)
+
+            table.insert(charMenu.rows, row)
+        end
+
+        -- 调整菜单高度并定位到按钮正下方
+        charMenu:SetSize(172, 12 + #chars * rowH)
+        charMenu:SetPoint("TOPLEFT", btnSwitchChar, "BOTTOMLEFT", 0, -2)
+        charMenu:Show()
+    end)
+
+
+    -- ── 标签页切换按钮 ───────────────────────────────────
+    local btnTabPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnTabPrev:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
+    btnTabPrev:SetSize(35, 25)
+    btnTabPrev:SetText("<")
+    btnTabPrev:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 300, -30)
+
+    btnTabPrev:SetScript("OnClick", function()
+        local curNum = tonumber(MainFrame.currentTab:match("%d+")) or 1
+        local nextNum = curNum
+        local tabs = frame.charDB and frame.charDB["_tabs"] or {}
+        for i = 1, NUM_CHAT_WINDOWS do
+            nextNum = nextNum - 1
+            if nextNum < 1 then nextNum = NUM_CHAT_WINDOWS end
+            if tabs[nextNum] then break end
+        end
+        MainFrame.RenderLog("ChatFrame" .. nextNum)
+    end)
+
+    local btnTabNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
+    btnTabNext:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
+    btnTabNext:SetSize(35, 25)
+    btnTabNext:SetText(">")
+    btnTabNext:SetPoint("TOPRIGHT", MainFrame, "TOPRIGHT", -300, -30)
+
+    btnTabNext:SetScript("OnClick", function()
+        local curNum = tonumber(MainFrame.currentTab:match("%d+")) or 1
+        local nextNum = curNum
+        local tabs = frame.charDB and frame.charDB["_tabs"] or {}
+        for i = 1, NUM_CHAT_WINDOWS do
+            nextNum = nextNum + 1
+            if nextNum > NUM_CHAT_WINDOWS then nextNum = 1 end
+            if tabs[nextNum] then break end
+        end
+        MainFrame.RenderLog("ChatFrame" .. nextNum)
+    end)
+
+
+    -- ── 滚动区域 ─────────────────────────────────────────
     local ScrollFrame = CreateFrame("ScrollFrame", "SCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
-    ScrollFrame:SetPoint("TOPLEFT", MainFrame.InsetBg, "TOPLEFT", 10, -10)
-    ScrollFrame:SetPoint("BOTTOMRIGHT", MainFrame.InsetBg, "BOTTOMRIGHT", -30, 40)
+    ScrollFrame:SetPoint("TOPLEFT",     MainFrame, "TOPLEFT",     15,  -70)
+    ScrollFrame:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -35,  35)
 
     local EditBox = CreateFrame("EditBox", "SCL_EditBox", ScrollFrame)
     EditBox:SetMultiLine(true)
@@ -369,22 +664,23 @@ local function CreateUI()
     local scrollBar = _G["SCL_ScrollFrameScrollBar"]
     ScrollFrame.scrollBar = scrollBar
 
+    -- 滚动时记录当前位置到 sessionView，切换标签页后可恢复
     ScrollFrame:HookScript("OnVerticalScroll", function(self, offset)
-        if MainFrame and MainFrame.currentTab then
-            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
-            frame.sessionView[MainFrame.currentTab].scroll = offset
+        if SCL_MainFrame and SCL_MainFrame.currentTab then
+            frame.sessionView[SCL_MainFrame.currentTab] = frame.sessionView[SCL_MainFrame.currentTab] or {}
+            frame.sessionView[SCL_MainFrame.currentTab].scroll = offset
         end
     end)
 
     -- 鼠标滚轮滚动
     ScrollFrame:EnableMouseWheel(true)
     ScrollFrame:SetScript("OnMouseWheel", function(self, delta)
-        local current = self:GetVerticalScroll()
+        local current    = self:GetVerticalScroll()
         local scrollLines = math.max(1, tonumber(SCL_Config.ScrollLines) or 5)
         local lineHeight = 16
-        local step = delta * (scrollLines * lineHeight)
-        local maxScroll = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
-        local new = math.max(0, math.min(maxScroll, current - step))
+        local step       = delta * (scrollLines * lineHeight)
+        local maxScroll  = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
+        local new        = math.max(0, math.min(maxScroll, current - step))
         self:SetVerticalScroll(new)
     end)
 
@@ -393,147 +689,117 @@ local function CreateUI()
         ScrollFrame:GetScript("OnMouseWheel")(ScrollFrame, delta)
     end)
 
-    -- 分页按钮
+
+    -- ── 分页按钮 ─────────────────────────────────────────
     local btnPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnPrev:SetSize(80, 22)
-    btnPrev:SetPoint("BOTTOMLEFT", MainFrame.InsetBg, "BOTTOMLEFT", 12, 8)
+    btnPrev:SetPoint("BOTTOMLEFT", MainFrame, "BOTTOMLEFT", 10, 4)
     btnPrev:SetText("上一页")
 
     local btnNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnNext:SetSize(80, 22)
-    btnNext:SetPoint("BOTTOMLEFT", btnPrev, "BOTTOMRIGHT", 8, 0)
+    btnNext:SetPoint("LEFT", btnPrev, "RIGHT", 6, 0)
     btnNext:SetText("下一页")
 
     local btnNewest = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnNewest:SetSize(100, 22)
-    btnNewest:SetPoint("BOTTOMLEFT", btnNext, "BOTTOMRIGHT", 8, 0)
+    btnNewest:SetPoint("LEFT", btnNext, "RIGHT", 6, 0)
     btnNewest:SetText("跳转到最新")
 
     local pageLabel = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    pageLabel:SetPoint("BOTTOMRIGHT", MainFrame.InsetBg, "BOTTOMRIGHT", -12, 12)
+    pageLabel:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -15, 8)
 
     MainFrame.UpdatePageLabel = function()
-        local cur = MainFrame.currentPage or 1
-        local tot = MainFrame.totalPages or 1
-        local totalLines = MainFrame.totalLines or 0
-        pageLabel:SetText(string.format("第 %d / %d 页 共 %d 条", cur, tot, totalLines))
+        local cur        = MainFrame.currentPage or 1
+        local tot        = MainFrame.totalPages  or 1
+        local totalLines = MainFrame.totalLines  or 0
+        pageLabel:SetText(string.format("%d / %d 页 (共 %d 条)", cur, tot, totalLines))
     end
 
-    -- 删除当前页按钮
+    -- ── 删除当前页按钮 ───────────────────────────────────
     local btnDeletePage = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
-    btnDeletePage:SetSize(130, 22)
-    btnDeletePage:SetPoint("BOTTOMLEFT", btnNewest, "BOTTOMRIGHT", 250, 0)
+    btnDeletePage:SetSize(100, 22)
+    btnDeletePage:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -180, 4)
     btnDeletePage:SetText("删除当前页")
 
     btnDeletePage:SetScript("OnClick", function()
         if not MainFrame.currentTab or not frame.charDB then return end
-
         local logs = frame.charDB[MainFrame.currentTab]
-        if not logs or #logs == 0 then 
-            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 当前所选页面没有记录可删除。")
-            return 
-        end
+        if not logs or #logs == 0 then return end
 
-        local pageSize = SCL_Config.PageSize or 100
-        local totalLines = #logs
+        local pageSize    = SCL_Config.PageSize or 30
+        local totalLines  = #logs
         local currentPage = MainFrame.currentPage or math.ceil(totalLines / pageSize)
-        if currentPage < 1 then currentPage = 1 end
-
-        local startIdx = (currentPage - 1) * pageSize + 1
-        local endIdx = math.min(totalLines, currentPage * pageSize)
+        local startIdx    = (currentPage - 1) * pageSize + 1
+        local endIdx      = math.min(totalLines, currentPage * pageSize)
 
         if startIdx > endIdx then return end
 
         local function ExecuteDelete()
-            local tabName = MainFrame.currentTab or "未知标签页"
+            local tabName    = MainFrame.currentTab or "未知标签页"
             local displayName = _G[tabName] and _G[tabName].name or tabName:gsub("ChatFrame", "聊天窗口")
 
             local startDateTime = "未知"
-            local endDateTime = "未知"
-
+            local endDateTime   = "未知"
             if logs[startIdx] and logs[startIdx].t then
                 local dateOnly = logs[startIdx].dateOnly or ""
-                local timeStr = logs[startIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
-                if dateOnly ~= "" and timeStr ~= "" then
-                    startDateTime = dateOnly .. " " .. timeStr
-                else
-                    startDateTime = logs[startIdx].t:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d") or "未知"
-                end
+                local timeStr  = logs[startIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
+                startDateTime  = (dateOnly ~= "" and timeStr ~= "") and (dateOnly .. " " .. timeStr) or "未知"
             end
-
             if logs[endIdx] and logs[endIdx].t then
                 local dateOnly = logs[endIdx].dateOnly or ""
-                local timeStr = logs[endIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
-                if dateOnly ~= "" and timeStr ~= "" then
-                    endDateTime = dateOnly .. " " .. timeStr
-                else
-                    endDateTime = logs[endIdx].t:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d") or "未知"
-                end
+                local timeStr  = logs[endIdx].t:match("%[(%d%d:%d%d:%d%d)%]") or ""
+                endDateTime    = (dateOnly ~= "" and timeStr ~= "") and (dateOnly .. " " .. timeStr) or "未知"
             end
 
-            for i = endIdx, startIdx, -1 do
-                table.remove(logs, i)
-            end
+            for i = endIdx, startIdx, -1 do table.remove(logs, i) end
 
-            local newTotal = #logs
+            local newTotal     = #logs
             local newTotalPages = math.max(1, math.ceil(newTotal / pageSize))
-
-            if currentPage > newTotalPages then
-                currentPage = newTotalPages
-            end
+            if currentPage > newTotalPages then currentPage = newTotalPages end
 
             MainFrame.currentPage = currentPage
-            MainFrame.totalPages = newTotalPages
-            MainFrame.totalLines = newTotal
-
+            MainFrame.totalPages  = newTotalPages
+            MainFrame.totalLines  = newTotal
             MainFrame.RenderLog(MainFrame.currentTab)
 
-            print(string.format("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 已删除 |cff00ff00%s|r 所选页的共 |cffff5555%d|r 条记录（%s ～ %s），剩余 %d 条。",
-                displayName, (endIdx - startIdx + 1), startDateTime, endDateTime, newTotal))
+			local viewingChar = switchLabel:GetText() or "未知角色"
+            local viewingClass = frame.charDB and frame.charDB["_class"]
+            local classColor = viewingClass and RAID_CLASS_COLORS and RAID_CLASS_COLORS[viewingClass]
+            local charColorHex = classColor and string.format("|cff%02x%02x%02x", classColor.r*255, classColor.g*255, classColor.b*255) or "|cffffff00"
+
+            print(string.format(
+				"%s已删除 %s%s|r 日志中 |cff00ff00%s|r 所选页的共 |cffff5555%d|r 条记录（%s ～ %s），剩余 %d 条。",
+				"|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r ",charColorHex,viewingChar,displayName,(endIdx - startIdx + 1),startDateTime,endDateTime,newTotal
+			))
         end
-		
-        -- 确认对话框
-        StaticPopupDialogs["SCL_DELETE_PAGE"] = {
-            text = "确定要删除当前页的 |cffff5555" .. (endIdx - startIdx + 1) .. "|r 条记录吗？\n此操作不可撤销！",
-            button1 = "是的，删除",
-            button2 = "取消",
-            OnAccept = function()
-                ExecuteDelete()
-            end,
-            timeout = 0,
-            whileDead = true,
-            hideOnEscape = true,
-            preferredIndex = 3,
-        }
-        StaticPopup_Show("SCL_DELETE_PAGE")
+
+        ExecuteDelete()
     end)
 
+    -- 分页按钮点击逻辑
     btnPrev:SetScript("OnClick", function()
-        if not MainFrame.currentPage then return end
-        if MainFrame.currentPage > 1 then
+        if MainFrame.currentPage and MainFrame.currentPage > 1 then
             MainFrame.currentPage = MainFrame.currentPage - 1
-            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
             frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
             MainFrame.RenderLog(MainFrame.currentTab)
         end
     end)
 
     btnNext:SetScript("OnClick", function()
-        if not MainFrame.currentPage or not MainFrame.totalPages then return end
-        if MainFrame.currentPage < MainFrame.totalPages then
+        if MainFrame.currentPage and MainFrame.currentPage < MainFrame.totalPages then
             MainFrame.currentPage = MainFrame.currentPage + 1
-            frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
             frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
             MainFrame.RenderLog(MainFrame.currentTab)
         end
     end)
 
     btnNewest:SetScript("OnClick", function()
-        if not MainFrame.totalPages then return end
-        MainFrame.currentPage = MainFrame.totalPages
-        frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
-        frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
-        MainFrame.RenderLog(MainFrame.currentTab)
+        if MainFrame.totalPages then
+            MainFrame.currentPage = MainFrame.totalPages
+            frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+            MainFrame.RenderLog(MainFrame.currentTab)
+        end
     end)
 
     ScrollFrame:SetScript("OnSizeChanged", function(self, width, height)
@@ -541,24 +807,32 @@ local function CreateUI()
         if MainFrame.currentTab then MainFrame.RenderLog(MainFrame.currentTab) end
     end)
 
-    -- 渲染日志
+
+    -- ── 渲染函数 ─────────────────────────────────────────
     MainFrame.RenderLog = function(tabName)
         MainFrame.currentTab = tabName
-        local tabTitle = _G[tabName] and _G[tabName].name or tabName
-        titleText:SetText("|cffffd700历史聊天:|r " .. tabTitle)
-        local logs = frame.charDB and frame.charDB[tabName] or {}
+
+        local tabNum   = tonumber(tabName:match("%d+"))
+        local tabTitle = (frame.charDB and frame.charDB["_tabs"] and frame.charDB["_tabs"][tabNum])
+            or (_G[tabName] and _G[tabName].name)
+            or tabName
+        titleText:SetText(tabTitle)
+
+        local logs  = frame.charDB and frame.charDB[tabName] or {}
         local lines = {}
         for i = 1, #logs do
             local msgData = logs[i]
             if msgData.isSeparator then
                 table.insert(lines, msgData.t)
             else
-                local rr, gg, bb = math.floor((msgData.r or 1) * 255), math.floor((msgData.g or 1) * 255), math.floor((msgData.b or 1) * 255)
+                local rr = math.floor((msgData.r or 1) * 255)
+                local gg = math.floor((msgData.g or 1) * 255)
+                local bb = math.floor((msgData.b or 1) * 255)
                 table.insert(lines, string.format("|cff%02x%02x%02x%s|r", rr, gg, bb, msgData.t))
             end
         end
 
-        local pageSize = SCL_Config.PageSize or 100
+        local pageSize   = SCL_Config.PageSize or 30
         local totalLines = #lines
         local totalPages = math.max(1, math.ceil(totalLines / pageSize))
         MainFrame.totalLines, MainFrame.totalPages = totalLines, totalPages
@@ -570,24 +844,14 @@ local function CreateUI()
             MainFrame.currentPage = totalPages
         end
 
-        if MainFrame.currentPage < 1 then MainFrame.currentPage = totalPages end
-        if MainFrame.currentPage > totalPages then MainFrame.currentPage = totalPages end
-
         local startIdx = (MainFrame.currentPage - 1) * pageSize + 1
-        local endIdx = math.min(totalLines, MainFrame.currentPage * pageSize)
+        local endIdx   = math.min(totalLines, MainFrame.currentPage * pageSize)
         local pageLines = {}
         for i = startIdx, endIdx do table.insert(pageLines, lines[i]) end
-
-        local fullText = table.concat(pageLines, "\n")
-        EditBox:SetText(fullText)
-
-        local lineCount = (endIdx >= startIdx) and (endIdx - startIdx + 1) or 0
-        local _, fontSize = ChatFontNormal:GetFont()
-        local lineHeight = (fontSize or 14) * (SCL_Config.LineHeightMultiplier or 1.2)
-        local desiredHeight = math.floor(lineCount * lineHeight + 20)
+        EditBox:SetText(table.concat(pageLines, "\n"))
+		
         EditBox:SetHeight(1)
-        local actualHeight = EditBox:GetHeight() + 60
-        actualHeight = math.max(SCL_Config.EditBoxMinHeight, actualHeight)
+        local actualHeight = math.max(SCL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
         EditBox:SetHeight(actualHeight)
 
         C_Timer.After(0.05, function()
@@ -598,25 +862,13 @@ local function CreateUI()
                 if MainFrame._justOpened then
                     ScrollFrame:SetVerticalScroll(maxOffset)
                     scrollBar:SetValue(maxOffset)
-                    frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
-                    frame.sessionView[MainFrame.currentTab].scroll = maxOffset
-                    frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
+                    frame.sessionView[MainFrame.currentTab] = { page = MainFrame.currentPage, scroll = maxOffset }
                     MainFrame._justOpened = false
                 else
-                    local session = frame.sessionView[MainFrame.currentTab]
-                    if session and session.scroll and (type(session.scroll) == "number") then
-                        local new = math.max(0, math.min(maxOffset, session.scroll))
-                        ScrollFrame:SetVerticalScroll(new)
-                        scrollBar:SetValue(new)
-                    else
-                        local cur = ScrollFrame:GetVerticalScroll()
-                        local new = math.max(0, math.min(maxOffset, cur))
-                        ScrollFrame:SetVerticalScroll(new)
-                        scrollBar:SetValue(new)
-                        frame.sessionView[MainFrame.currentTab] = frame.sessionView[MainFrame.currentTab] or {}
-                        frame.sessionView[MainFrame.currentTab].page = MainFrame.currentPage
-                        frame.sessionView[MainFrame.currentTab].scroll = new
-                    end
+                    local sessionScroll = frame.sessionView[MainFrame.currentTab] and frame.sessionView[MainFrame.currentTab].scroll or 0
+                    local new = math.max(0, math.min(maxOffset, sessionScroll))
+                    ScrollFrame:SetVerticalScroll(new)
+                    scrollBar:SetValue(new)
                 end
             end
         end)
@@ -625,36 +877,32 @@ local function CreateUI()
     end
 
     MainFrame.ScrollFrame = ScrollFrame
-    MainFrame.EditBox = EditBox
-    MainFrame.ScrollBar = scrollBar
+    MainFrame.EditBox     = EditBox
+    MainFrame.ScrollBar   = scrollBar
 
     local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
     MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
     MainFrame.RenderLog(currentActiveTab)
+
     SCL_MainFrame = MainFrame
-    
-    return MainFrame
 end
 
--- 对外接口：打开复制窗口（供"复"按钮调用）
-function ChatCopy:CopyFromFrame()
-    -- 副本/战斗中均可使用，不再限制
-    local ui = CreateUI()
-    if ui then
-        ui:Show()
-    end
-end
+-- ==========================================
+-- 第五部分：入口按钮
+-- ==========================================
+_G.LNuiChat_ToggleHistory = CreateUI
 
--- 初始化
-function ChatCopy:Init()
-    -- 已在事件脚本中初始化，此处保留接口
-end
+_G.ChatCopy = { 
+    CopyFromFrame = function() 
+        if _G.LNuiChat_ToggleHistory then 
+            _G.LNuiChat_ToggleHistory() 
+        end 
+    end 
+}
 
 -- ========================================================================================================================
--- 第二部分：聊天输入框位置调整（增强版：支持依附于聊天条或聊天框）
+-- 第二部分：聊天输入框位置调整
 -- ========================================================================================================================
-
--- 全局函数：更新聊天输入框位置
 -- 支持两种模式：依附于聊天框 或 依附于聊天条
 function _G.LNuiChat_UpdateInputPosition()
     local chatInput = DEFAULT_CHAT_FRAME.editBox
@@ -840,8 +1088,7 @@ local function TabSwitchFunction(self)
     if strsub(text, 1, 1) == "/" then return end
 
     local currChatType = self:GetAttribute("chatType")
-    
-    -- 查找当前chatType在cycles中的位置
+
     for i, curr in ipairs(cycles) do
         if curr.chatType == currChatType then
             -- 从下一个位置开始搜索，CHANNEL特殊处理保持索引
@@ -878,6 +1125,7 @@ local function InitializeTabSwitch()
     end
 end
 
+-- ========================================================================================================================
 -- 第四部分：聊天链接鼠标提示功能
 -- ========================================================================================================================
 local chatLinkTooltipHooked = false
@@ -928,7 +1176,7 @@ local function InitializeChatLinkTooltip()
 end
 
 -- ========================================================================================================================
--- 第五部分：聊天表情模块 - 12.0安全修复版
+-- 第五部分：聊天表情
 -- ========================================================================================================================
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
@@ -1009,7 +1257,6 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
--- 12.0安全修复：表情过滤器函数
 local function ChatEmoteFilter(self, event, msg, ...)
 
     local isSafe, safeMsg = pcall(tostring, msg)
@@ -1178,13 +1425,11 @@ local function InitializeWhisperSticky()
 end
 
 -- ========================================================================================================================
--- 第八部分：表情动作模块，来源于：obbbbb @ NGA，https://nga.178.com/read.php?tid=46377749
+-- 第八部分：表情动作，来源于：obbbbb @ NGA，https://nga.178.com/read.php?tid=46377749
 -- ========================================================================================================================
 _G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
 
--- 完整的表情数据库（178个表情）
 local EmoteList = {
-  -- 常用（优先）
   {token="wave", zh="挥手", en="wave", py="huishou hs"},
   {token="cheer", zh="欢呼", en="cheer", py="huanhu hh"},
   {token="clap", zh="鼓掌", en="clap", py="guzhang gz"},
@@ -1212,7 +1457,6 @@ local EmoteList = {
   {token="drink", zh="喝酒", en="drink", py="hejiu hj"},
   {token="eat", zh="吃东西", en="eat", py="chidongxi cdx"},
   {token="burp", zh="打嗝", en="burp", py="dag e dg"},
-  -- 其他（保留并扩展）
   {token="agree", zh="同意", en="agree", py="tongyi ty"},
   {token="angry", zh="生气", en="angry", py="shengqi sq"},
   {token="applaud", zh="喝彩", en="applaud", py="hecai hc"},
@@ -1253,7 +1497,6 @@ local EmoteList = {
   {token="violin", zh="拉小提琴", en="violin", py="laxiaotiqin lxtq"},
   {token="whistle", zh="吹口哨", en="whistle", py="chuikoushao cks"},
   {token="work", zh="工作", en="work", py="gongzuo gz3"},
-  -- 更多可继续加在这里...
   {token="absent", zh="走神", en="absent", py="zoushen zs"},
   {token="amaze", zh="惊叹", en="amaze", py="jingtan jt"},
   {token="mad", zh="生气", en="mad", py="shengqi sq"},

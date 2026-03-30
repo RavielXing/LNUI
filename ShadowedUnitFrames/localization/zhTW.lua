@@ -1,7 +1,5 @@
 if( GetLocale() ~= "zhTW" ) then return end
 local L = {}
-L["Use Boss Mod Cast Name overrides"] = "使用首領模組施法名稱覆蓋"
-L["Fixed enlarged aura layout"] = "修復了放大的光環布局"
 L["%d auras in group"] = "%d 光環組"
 L["%s (%s): %s/%s (%.2f%% done)"] = "%s (%s): %s/%s (%.2f%% 已完成)"
 L["%s aura groups disabled"] = "停用 %s 光環組"

@@ -10,9 +10,10 @@
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
 ## Author: foxlit
-## Version: 8.3.2
+## Version: 8.3.3
 ## Notes: Improved listing of Patron (NPC) crafting orders.
 ## Notes-deDE: Verbesserte Auflistung der Handwerksaufträge von Auftraggebern (NPCs).
+## Notes-esES: Lista mejorada de pedidos de clientes(NPC).
 ## Notes-frFR: Amélioration de l’affichage des commandes d’artisanat (PNJ).
 ## Notes-ruRU: Улучшенный список заказов на создание предметов у NPC.
 ## Notes-zhCN: 直观的客人（NPC）制造订单列表

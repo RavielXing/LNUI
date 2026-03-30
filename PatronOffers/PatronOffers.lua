@@ -20,6 +20,20 @@ local ACUITY_CURRENCY_IDS = {
 	[3256]=1, [3257]=1, [3258]=1, [3259]=1, [3261]=1, [3262]=1, [3263]=1, [3266]=1,
 }
 local EXPIRE_THRESHOLDS = {"|cffa0a0a0", 6*3600, "|cffe8e800", 3600, "|cffd84000", -math.huge}
+local PROF_QUALITY_ATLAS = {
+	"Professions-Icon-Quality-Tier1",
+	"Professions-Icon-Quality-Tier2",
+	"Professions-Icon-Quality-Tier3",
+	"Professions-Icon-Quality-Tier4",
+	"Professions-Icon-Quality-Tier5",
+	"Professions-Icon-Quality-12-Tier1",
+	"Professions-Icon-Quality-12-Tier2"
+}
+local OVERRIDE_QUALITY_ID = {
+	["Professions-ChatIcon-Quality-12-Tier1"]=6,
+	["Professions-ChatIcon-Quality-12-Tier2"]=7,
+}
+local ITEM_PROFQUALITY_CACHE = {}
 
 local L, ui = newproxy(true), {syncID = 0} do
 	local TL = T.L
@@ -31,15 +45,30 @@ end
 local function GetCraftingReagentCount(iid)
 	return C_Item.GetItemCount(iid, true, false, nil, true)
 end
+local function GetProfQualityAtlas(iid)
+	local C_TSUI = C_TradeSkillUI
+	local cq, cqi = C_TSUI.GetItemReagentQualityByItemInfo(iid), "GetItemReagentQualityInfo"
+	if not cq then
+		cq = C_TSUI.GetItemCraftedQualityByItemInfo(iid), "GetItemCraftedQualityInfo"
+	end
+	if cq then
+		local oq = ITEM_PROFQUALITY_CACHE[iid]
+		if oq == nil then
+			cqi = C_TSUI[cqi](iid)
+			oq = OVERRIDE_QUALITY_ID[cqi and cqi.iconChat] or false
+			ITEM_PROFQUALITY_CACHE[iid] = oq
+		end
+		return PROF_QUALITY_ATLAS[oq or cq], cq
+	end
+end
 local function nextReagentOption(a, i)
 	i = (i or 0) + 1
 	local ri = a and a[i]
 	if not ri then return end
-	local iid, cid, cn, cq = ri.itemID, ri.currencyID
+	local iid, cid, cn, cq, qa = ri.itemID, ri.currencyID
 	if iid then
-		cn = GetCraftingReagentCount(iid)
-		cq = C_TradeSkillUI.GetItemReagentQualityByItemInfo(iid) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(iid)
-		cq = cq and "|A:Professions-Icon-Quality-Tier" .. cq .. ":20:20:" .. (cq == 1 and "0" or "2").. ":1:|a" or nil
+		cn, qa, cq = GetCraftingReagentCount(iid), GetProfQualityAtlas(iid)
+		cq = qa and "|A:" .. qa .. ":20:20:" .. (cq == 1 and "0" or "2").. ":1:|a" or nil
 	elseif cid then
 		cn = C_CurrencyInfo.GetCurrencyInfo(cid)
 		cn = cn and cn.quantity or 0

@@ -263,7 +263,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
 --12.0第一赛季
         [239] = 1254551, -- 执政团之座
         [556] = 1254555, -- 萨隆矿坑
-        [161] = {1254557, 159898}, -- 通天峰（支持双法术ID）
+        [161] = 159898, -- 通天峰
         [402] = 393273, -- 艾杰斯亚学院
         [557] = 1254400, -- 风行者之塔
         [558] = 1254572, -- 魔导师平台
@@ -349,26 +349,14 @@ CoreDependCall("Blizzard_ChallengesUI", function()
                     local s = self.hook:GetScript("OnEnter")
                     if s then
                         s(icon)
-                        local spellIds = icon.mapID and PORTAL_SPELLS[icon.mapID]
-                        if spellIds then
+                        local spell = icon.mapID and PORTAL_SPELLS[icon.mapID]
+                        if spell then
                             GameTooltip:AddLine(" ")
                             if ELP_CHALLENGE_MAPID_FILTER_INDEX and ELP_CHALLENGE_MAPID_FILTER_INDEX[icon.mapID] then
                                 GameTooltip:AddLine("右键点击查询掉落")
                                 GameTooltip:Show()
                             end
-                            -- 处理单ID或ID列表，查找玩家已学会的法术
-                            local spell = nil
-                            if type(spellIds) == "table" then
-                                for _, spellId in ipairs(spellIds) do
-                                    if IsSpellKnown(spellId) then
-                                        spell = spellId
-                                        break
-                                    end
-                                end
-                            elseif IsSpellKnown(spellIds) then
-                                spell = spellIds
-                            end
-                            if spell then
+                            if IsSpellKnown(spell) then
                                 local start,duration = GetSpellCooldown(spell)
                                if start and duration and duration > 1.5 then --1.5 is GCD
                                     GameTooltip:AddLine("传送冷却：" .. MinutesToTime((start+duration-GetTime())/60))
@@ -388,21 +376,8 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             :RegisterForClicks("AnyUp", "AnyDown")
             :SetFrameStrata(icon:GetFrameStrata()):AddFrameLevel(1, icon)
             :un()
-            -- 处理单ID或ID列表，设置宏命令
-            local spellIds = PORTAL_SPELLS[icon.mapID]
-            local spellName = nil
-            if type(spellIds) == "table" then
-                for _, spellId in ipairs(spellIds) do
-                    if IsSpellKnown(spellId) then
-                        spellName = GetSpellInfo(spellId)
-                        break
-                    end
-                end
-            elseif spellIds then
-                spellName = GetSpellInfo(spellIds)
-            end
-            if spellName then
-                btn:SetAttribute("macrotext1", format("/stopcasting\n/cast %s", spellName))
+            if icon and icon.mapID and GetSpellInfo(PORTAL_SPELLS[icon.mapID]) then
+                btn:SetAttribute("macrotext1", format("/stopcasting\n/cast %s", (GetSpellInfo(PORTAL_SPELLS[icon.mapID]))))
             else
                 btn:SetAttribute("macrotext1", nil)
             end

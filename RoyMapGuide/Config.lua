@@ -96,7 +96,7 @@ local DB = {
             -- 基础功能
             { type = "SectionHeader", label = "基础功能" },
             { type = "Slider", var = "mapScale", label = "世界地图缩放", default = 1.0, tooltip = "调整世界地图框架大小", min = 0.5, max = 2, step = 0.1 },
-            { type = "CheckBox", var = "isShowCoords", label = "启用地图ID和坐标", default = false, tooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标", --lnui
+            { type = "CheckBox", var = "isShowCoords", label = "启用地图ID和坐标", default = false, tooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标",  --lnui
                 isMasterConfig = true,
                 items = {
                     { type = "Slider", var = "coordsAccuracy", label = "坐标精度", default = 1, tooltip = "坐标显示的小数位数\n0=整数, 1=1位小数, 2=2位小数", min = 0, max = 2, step = 1 },
@@ -131,7 +131,7 @@ local DB = {
             { type = "Slider", var = "markerFrameLevel", label = "标记层级", default = 2200, min = 1, max = 5000, step = 1 },
             { type = "Slider", var = "markerZoomThreshold", label = "聚合标记切换阈值", default = 2, min = 0, max = 8, step = 1, tooltip = "控制地图放大时，从聚合标记切换成独立标记的滚轮次数\n\n原生地图缩放共有8级，对应7次滚轮缩放\n\n值=1-7：放大前聚合标记，放大后独立标记\n值=0：始终使用独立标记\n值=8：始终使用聚合标记" },
             { type = "Slider", var = "dynamicMarkerYOffset", label = "原生标记偏移", default = 0, min = -30, max = 30, step = 1, tooltip = "调整覆盖在暴雪原生图标（传送门/地下堡/副本等动态捕获类）上的文本标记的Y轴位置" },
-            { type = "DropDown", var = "mapMarkerType", label = "标记显示类型", default = "ICON", options = markerTypeOptions },--lnui
+            { type = "DropDown", var = "mapMarkerType", label = "标记显示类型", default = "TEXT", options = markerTypeOptions },--lnui
             { type = "DropDown", var = "mapMarkerTextOutline", label = "文本标记样式", default = "OUTLINE", options = textOutlineOptions },
             { type = "DropDown", var = "mapMarkerIconGlow", label = "图标标记样式", default = "GLOW", options = iconGlowOptions },--lnui
             { type = "CheckBox", var = "mapMarkerTooltips", label = "鼠标提示", default = true, tooltip = "显示标记的额外提示信息" },--lnui
@@ -503,6 +503,12 @@ local function initializeSettings()
     changelog:SetJustifyH("LEFT")
     changelog:SetSpacing(10)
     changelog:SetText([[
+【2026.3.27】v1.5.2
+・补充永歌森林区域地图上的地下堡黑暗回廊
+
+【2026.3.27】v1.5.1
+・添加地下堡黑暗回廊
+
 【2026.3.23】v1.5
 ・添加标记创建路径点功能，左键创建，右键取消
 ・添加原生标记文本偏移功能
