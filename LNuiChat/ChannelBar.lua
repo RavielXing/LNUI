@@ -63,7 +63,7 @@ local worldBlockEnabled = false
 
 -- 图标映射
 local ICONS = {
-    ["骰"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 0},
+    ["骰"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\roll", offset = 8},
     ["世"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\shijie", offset = 8},
     ["重"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\chongzhi", offset = 4},
     ["倒"] = {path = "Interface\\AddOns\\LNuiChat\\Media\\daojishi", offset = 6},
@@ -393,7 +393,7 @@ local ALL_BUTTONS = {
     {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
     {key="copy", text="复", func=function() 
         if ChatCopy then ChatCopy:CopyFromFrame() end 
-    end, tooltip="历史聊天（副本中不记录）"},
+    end, tooltip="历史聊天"},
     {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, rightFunc=function() if _G.LNuiChatEmoteSearch then _G.LNuiChatEmoteSearch.Toggle() end end, tooltip="左键：表情图标\n右键：表情动作"},
     {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
         if not IsInInstance() then 
@@ -401,7 +401,7 @@ local ALL_BUTTONS = {
         else
             print(LNicon .. "|cff19CCF9[老农聊天条]:|r 副本中无法重置副本！")
         end
-    end, tooltip="左键双击：重载\n右键：重置副本（副本外可用）"},
+    end, tooltip="左键双击：重载\n右键：重置副本"},
 }
 
 -- 设置按钮可见性

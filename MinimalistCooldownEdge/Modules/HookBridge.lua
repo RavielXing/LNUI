@@ -11,7 +11,7 @@ local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local HookBridge = MCE:NewModule("HookBridge")
 
-local type, pcall = type, pcall
+local type, pcall, ipairs = type, pcall, ipairs
 local math_abs = math.abs
 local strfind = string.find
 local hooksecurefunc = hooksecurefunc
@@ -21,12 +21,20 @@ local issecretvalue = issecretvalue or function() return false end
 local canaccessallvalues = canaccessallvalues
 
 local CATEGORY = C.Categories
+local CLASSIFIER_CONSTANTS = C.Classifier
 local STYLER_CONSTANTS = C.Styler
 local AURA_RETRY_MIN_INTERVAL = STYLER_CONSTANTS.AuraRetryMinInterval or 0.25
+local BLACKLIST_NAME_CONTAINS = CLASSIFIER_CONSTANTS.BlacklistNameContains
+local BLACKLIST_PARENT_NAMES = CLASSIFIER_CONSTANTS.BlacklistParentNames
 
 local frameState = addon.frameState
 
 local Registry, BatchProcessor, DurationColor
+
+local hookBlacklistParentNameLookup = {}
+for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
+    hookBlacklistParentNameLookup[parentName] = true
+end
 
 -- =========================================================================
 -- SECRET / FORBIDDEN GUARDS
@@ -98,6 +106,44 @@ local function HasAuraLikeAncestor(cooldown)
     return false
 end
 
+local function HasHookBlacklistMatch(cooldown)
+    local current = cooldown
+    for _ = 1, STYLER_CONSTANTS.MaxCooldownOwnerScanDepth + 1 do
+        if not current then break end
+        if IsSecretValue(current) or not CanAccessAllValues(current) or MCE:IsForbidden(current) then
+            return true
+        end
+
+        local name = current.GetName and current:GetName() or ""
+        if name ~= "" then
+            for i = 1, #BLACKLIST_NAME_CONTAINS do
+                if strfind(name, BLACKLIST_NAME_CONTAINS[i], 1, true) then
+                    return true
+                end
+            end
+
+            if hookBlacklistParentNameLookup[name] then
+                return true
+            end
+        end
+
+        current = current.GetParent and current:GetParent() or nil
+    end
+
+    return false
+end
+
+local function ShouldIgnoreCooldown(cooldown)
+    if not cooldown
+       or IsSecretValue(cooldown)
+       or not CanAccessAllValues(cooldown)
+       or MCE:IsForbidden(cooldown) then
+        return true
+    end
+
+    return HasHookBlacklistMatch(cooldown)
+end
+
 local function TryRegisterUnknown(cooldown)
     if Registry:IsRegistered(cooldown) then return end
     -- Only adapters can register cooldowns; unsupported frames are silently ignored
@@ -138,7 +184,7 @@ function HookBridge:SetupHooks()
         fs.nextAuraRefreshAt = now + AURA_RETRY_MIN_INTERVAL
         fs.pendingAuraRefresh = true
         C_Timer_After(0, function()
-            if not cooldown or MCE:IsForbidden(cooldown) then return end
+            if ShouldIgnoreCooldown(cooldown) then return end
             local fs2 = frameState[cooldown]
             local refreshDuration = fs2 and fs2.pendingAuraDurationRefresh == true
             if fs2 then
@@ -164,8 +210,16 @@ function HookBridge:SetupHooks()
     end
 
     local function HandleCooldownUpdate(cooldown, durationObject)
-        if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
-        TryRegisterUnknown(cooldown)
+        if ShouldIgnoreCooldown(cooldown) then return end
+
+        local category = Registry:GetCategory(cooldown)
+        if not category then
+            category = Registry:TryClaim(cooldown)
+            if not category and not HasAuraLikeAncestor(cooldown) then
+                return
+            end
+        end
+
         DurationColor:HandleCooldownDurationUpdate(cooldown, durationObject)
         BatchProcessor:QueueUpdate(cooldown)
         MaybeRetryAuraRefresh(cooldown, durationObject)
@@ -220,7 +274,7 @@ function HookBridge:SetupHooks()
 
     if type(cooldownAPI.Clear) == "function" then
         hooksecurefunc(cooldownAPI, "Clear", function(cooldown)
-            if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
+            if ShouldIgnoreCooldown(cooldown) then return end
             DurationColor:ClearTrackedDurationColor(cooldown)
         end)
     end
@@ -253,6 +307,20 @@ function HookBridge:SetupHooks()
                 fs.suppressEdgeScale = true
                 pcall(cooldown.SetEdgeScale, cooldown, fs.edgeScale)
                 fs.suppressEdgeScale = nil
+            end
+        end)
+    end
+
+    if type(cooldownAPI.SetEdgeColor) == "function" then
+        hooksecurefunc(cooldownAPI, "SetEdgeColor", function(cooldown, r, g, b, a)
+            if not cooldown or IsSecretValue(cooldown) or MCE:IsForbidden(cooldown) then return end
+            if IsSecretValue(r) or IsSecretValue(g) or IsSecretValue(b) or IsSecretValue(a) then return end
+            local fs = frameState[cooldown]
+            if not fs or fs.suppressEdgeColor then return end
+            if fs.edgeColor and not IsSameSwipeColor(fs.edgeColor, r, g, b, a) then
+                fs.suppressEdgeColor = true
+                pcall(cooldown.SetEdgeColor, cooldown, fs.edgeColor.r, fs.edgeColor.g, fs.edgeColor.b, fs.edgeColor.a)
+                fs.suppressEdgeColor = nil
             end
         end)
     end

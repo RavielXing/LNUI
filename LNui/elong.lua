@@ -1,7 +1,8 @@
 U1PLUG["elong"] = function()
 -- ============================================
 -- 自动检测嗜血/英勇效果并播放音乐
--- 采用双重确认机制：急速提升 + 嗜血减益ID（感谢 男爵凯恩 @ NGA）
+-- 采用双重确认机制：急速提升 + 新获得嗜血减益ID（3秒窗口）
+-- 旧有嗜血减益存在时绝对不会触发
 -- ============================================
 
 -- 创建主框架
@@ -54,7 +55,6 @@ local hasteCheckTimer = nil
 local lastHasteValue = 0
 local hasteSpikeDetected = false
 local lastBloodlustTime = 0
--- 修复：冷却期改为与音乐时长相等（42秒），而不是120秒
 local COOLDOWN_PERIOD = config.soundCutDuration or 42
 local isInBloodlust = false
 
@@ -135,22 +135,25 @@ local function ConfirmBloodlust()
     
     -- 再次确认两个条件都满足
     local hasHaste = hasteSpikeDetected
-    local hasSated = playerHasSated()
+    local hasSated = hasSatedDebuff and playerHasSated() -- 确保减益仍然存在
     
     if not hasHaste or not hasSated then
         -- 条件不满足，重置状态
         return
     end
     
-    -- 检查确认窗口期（避免残留减益误触发）
-    if satedAcquireTime then
-        local elapsed = GetTime() - satedAcquireTime
-        if elapsed > config.confirmWindow then
-            -- 减益获取时间太早，可能是残留效果
-            hasSated = false
-            hasSatedDebuff = false
-            return
-        end
+    -- 检查确认窗口期（确保减益是新获得的，不是残留的）
+    if not satedAcquireTime then
+        -- 没有时间戳，说明不是新减益，拒绝触发
+        return
+    end
+    
+    local elapsed = GetTime() - satedAcquireTime
+    if elapsed > config.confirmWindow then
+        -- 减益获取时间太早，可能是残留效果，拒绝触发
+        hasSatedDebuff = false
+        satedAcquireTime = nil
+        return
     end
     
     -- 通过双重确认，触发嗜血
@@ -164,6 +167,73 @@ local function ConfirmBloodlust()
     end
     
     EnhBloodlust:BLOODLUST()
+end
+
+-- ============================================
+-- 确认计时器 - 修复：不再自动设置时间戳，只等待真正的新减益检测
+-- ============================================
+function StartConfirmTimer()
+    if confirmTimer and not confirmTimer:IsCancelled() then return end
+    
+    confirmTimer = C_Timer.NewTicker(0.1, function()
+        -- 如果已经进入嗜血状态，停止计时器
+        if isInBloodlust then
+            if confirmTimer then
+                confirmTimer:Cancel()
+                confirmTimer = nil
+            end
+            return
+        end
+        
+        -- 持续检查急速条件
+        local currentHaste = GetCurrentHaste()
+        local hasteChange = currentHaste - baseHaste
+        
+        if hasteChange >= config.hasteThreshold then
+            hasteSpikeDetected = true
+        end
+        
+        -- 关键修复：检查是否检测到"旧"减益存在（playerHasSated为true但hasSatedDebuff为false）
+        -- 这意味着玩家身上早就挂着嗜血减益（旧减益），应该立即终止检测并重置
+        if not hasSatedDebuff then
+            local hasOldSated = playerHasSated()
+            if hasOldSated then
+                -- 发现旧减益存在，立即终止，防止旧减益+急速提升误触发
+                hasteSpikeDetected = false
+                if confirmTimer then
+                    confirmTimer:Cancel()
+                    confirmTimer = nil
+                end
+                return
+            end
+        end
+        
+        -- 双重确认检查：只有 hasSatedDebuff 为 true（通过 UNIT_AURA 或 debuffGainedIsSated 设置）
+        -- 且 hasteSpikeDetected 为 true 且时间戳有效时才触发
+        if hasteSpikeDetected and hasSatedDebuff and satedAcquireTime then
+            ConfirmBloodlust()
+            if confirmTimer then
+                confirmTimer:Cancel()
+                confirmTimer = nil
+            end
+            return
+        end
+    end, 30) -- 3秒确认期（30 * 0.1秒）
+    
+    -- 3秒后清理
+    C_Timer.After(config.confirmWindow, function()
+        if confirmTimer then
+            confirmTimer:Cancel()
+            confirmTimer = nil
+            
+            -- 确认窗口过期，重置状态（如果还未触发）
+            if not isInBloodlust then
+                hasteSpikeDetected = false
+                -- 保留 hasSatedDebuff 和 satedAcquireTime，如果它们被设置说明是真新减益
+                -- 但下次检测时会因为时间戳过期而被拒绝
+            end
+        end
+    end)
 end
 
 -- ============================================
@@ -191,6 +261,16 @@ local function StartHasteMonitoring()
         
         -- 更新减益快照用于对比
         local currentDebuffs = GetDebuffSnapshot()
+        
+        -- 修复：检测减益是否已消失，如果消失则重置新减益标记
+        if hasSatedDebuff then
+            local stillHasSated = playerHasSated()
+            if not stillHasSated then
+                -- 减益已消失，重置新减益标记，准备下一次检测
+                hasSatedDebuff = false
+                satedAcquireTime = nil
+            end
+        end
         
         -- 检查是否有新获得的嗜血减益（被动检测）
         if not hasSatedDebuff and debuffGainedIsSated(previousDebuffs, currentDebuffs) then
@@ -221,11 +301,11 @@ local function StartHasteMonitoring()
                 if timeSinceLast >= COOLDOWN_PERIOD then
                     hasteSpikeDetected = true
                     
-                    -- 如果此时已经有减益标记，立即确认
-                    if hasSatedDebuff then
+                    -- 如果此时已经有新减益标记，立即确认
+                    if hasSatedDebuff and satedAcquireTime then
                         ConfirmBloodlust()
                     else
-                        -- 启动确认计时器，等待减益检测
+                        -- 启动确认计时器，等待新减益检测
                         StartConfirmTimer()
                     end
                 end
@@ -234,56 +314,6 @@ local function StartHasteMonitoring()
     end)
     
     isMonitoring = true
-end
-
--- 确认计时器
-function StartConfirmTimer()
-    if confirmTimer and not confirmTimer:IsCancelled() then return end
-    
-    confirmTimer = C_Timer.NewTicker(0.1, function()
-        -- 持续检查两个条件
-        local currentHaste = GetCurrentHaste()
-        local hasteChange = currentHaste - baseHaste
-        
-        -- 更新条件状态
-        if hasteChange >= config.hasteThreshold then
-            hasteSpikeDetected = true
-        end
-        
-        if not hasSatedDebuff then
-            if playerHasSated() then
-                hasSatedDebuff = true
-                if not satedAcquireTime then
-                    satedAcquireTime = GetTime()
-                end
-            end
-        end
-        
-        -- 双重确认检查
-        if hasteSpikeDetected and hasSatedDebuff then
-            ConfirmBloodlust()
-            if confirmTimer then
-                confirmTimer:Cancel()
-                confirmTimer = nil
-            end
-            return
-        end
-    end, 30) -- 3秒确认期（30 * 0.1秒）
-    
-    -- 3秒后清理
-    C_Timer.After(config.confirmWindow, function()
-        if confirmTimer then
-            confirmTimer:Cancel()
-            confirmTimer = nil
-            
-            -- 确认窗口过期，重置状态
-            if not isInBloodlust then
-                hasteSpikeDetected = false
-                hasSatedDebuff = false
-                satedAcquireTime = nil
-            end
-        end
-    end)
 end
 
 local function StopHasteMonitoring()
@@ -295,15 +325,24 @@ local function StopHasteMonitoring()
     hasteSpikeDetected = false
 end
 
--- 修复：简化重置逻辑，确保音乐结束后立即重置所有状态，准备下一次检测
+-- 修复：智能重置逻辑，保留旧减益状态直到减益真正消失
 local function ResetHasteDetection()
     -- 立即获取当前状态作为新的基线
     baseHaste = GetCurrentHaste()
     lastHasteValue = baseHaste
     hasteSpikeDetected = false
-    hasSatedDebuff = false
-    satedAcquireTime = nil
     isInBloodlust = false
+    
+    -- 关键修复：检查嗜血减益是否仍然存在
+    local stillHasSated = playerHasSated()
+    if not stillHasSated then
+        -- 只有减益真正消失后才重置新减益标记
+        hasSatedDebuff = false
+        satedAcquireTime = nil
+    end
+    -- 如果减益仍然存在，保留 hasSatedDebuff 和 satedAcquireTime
+    -- 这样 ConfirmBloodlust 中的时间窗口检查（3秒）会拦截这些旧减益
+    
     -- 重要：立即更新减益快照，确保下一次检测是干净的
     previousDebuffs = GetDebuffSnapshot()
 end
@@ -378,24 +417,24 @@ function EnhBloodlust:PLAYER_ENTERING_WORLD()
     end)
 end
 
--- 新增：UNIT_AURA 事件监听（被动检测嗜血减益）
+-- 修复：UNIT_AURA 事件监听（被动检测嗜血减益）- 只接受新增减益
 EnhBloodlust:RegisterEvent("UNIT_AURA")
 function EnhBloodlust:UNIT_AURA(unit, updateInfo)
     if unit ~= "player" then return end
     if isInBloodlust or isPlaying then return end
     
-    -- 检查新增减益
+    -- 只检查新增的减益
     if updateInfo and updateInfo.addedAuras then
         for _, aura in ipairs(updateInfo.addedAuras) do
             local spellId = aura.spellId
             -- 安全检查：确保 spellId 不是 secret
             if spellId and (not issecretvalue or not issecretvalue(spellId)) then
                 if SATED_SPELL_IDS[spellId] then
-                    -- 检测到嗜血减益获取
+                    -- 检测到嗜血减益获取（真正的新减益）
                     hasSatedDebuff = true
                     satedAcquireTime = GetTime()
                     
-                    -- 如果急速尖峰已标记，立即确认
+                    -- 如果此时已经检测到急速提升，立即确认
                     if hasteSpikeDetected then
                         ConfirmBloodlust()
                     else
@@ -477,6 +516,7 @@ function EnhBloodlust:BLOODLUST()
         currentSoundHandle = nil
         isInBloodlust = false
         hasteSpikeDetected = false
+        -- 播放失败也重置新减益标记
         hasSatedDebuff = false
         satedAcquireTime = nil
         

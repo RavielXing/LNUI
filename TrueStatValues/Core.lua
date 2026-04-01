@@ -49,7 +49,7 @@ local options = {
 				},
 				showStatTooltips = {
 					name = "属性提示",
-					desc = "启用后，鼠标指向到角色界面属性上后显示详细数值信息。",
+					desc = "启用后，鼠标悬停到角色界面属性上后显示详细数值信息。",
 					type = "toggle",
 					order = 3,
 					width = "full",
@@ -58,7 +58,7 @@ local options = {
 				},
 				showItemTooltips = {
 					name = "物品提示",
-					desc = "选中后，鼠标指向到部分物品上显示详细数值信息。[饰品]",
+					desc = "选中后，鼠标悬停到部分物品上显示详细数值信息。[饰品]",
 					type = "toggle",
 					order = 5,
 					width = "full",

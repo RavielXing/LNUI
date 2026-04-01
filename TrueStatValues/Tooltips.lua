@@ -78,7 +78,8 @@ local blackList = {
     ["Thief's Versatility"] = true,
     ["Voodoo Mastery"] = true,
     ["Alchemical Mastery"] = true,
-    ["Metamorphic Mastery"] = true,	
+    ["Metamorphic Mastery"] = true,
+	["闪避药剂"] = true, -- Delves
 	["预见精通"] = true,
 	["炼金精通"] = true,
 	["转化精通"] = true
@@ -107,7 +108,7 @@ local function TSV_ShowProgressBar(tooltip, min, max, value, barLabel, r, g, b)
     end
 
     tsvBarFrame:SetParent(tooltip)
-    tsvBarFrame:SetFrameStrata(tooltip:GetFrameStrata())
+    tsvBarFrame:SetFrameStrata("TOOLTIP")
     tsvBarFrame:SetFrameLevel(tooltip:GetFrameLevel() + 1)
     tsvBarFrame.Bar:SetMinMaxValues(min, max)
     tsvBarFrame.Bar:SetValue(value)

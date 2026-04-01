@@ -2,7 +2,7 @@ local _, db = ...
 local HORDE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\horde"
 local ALLIANCE_ICON_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\alliance"
 
--- 由 电视卫士 于 2026/03/28 为 HomeBound 1.38 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/04/01 为 HomeBound 1.39 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -3099,6 +3099,12 @@ db.vendors = {
 }
 
 db.collections = {
+  {
+    name = "秘密",
+    achievements = {
+      { id = 62386, type = "achievement", note = db.L_TODAY, itemID = 1, texture = "7421601", title = "虚空玉足奖杯" },
+    }
+  },
   {
     name = "任务（成就）",
     achievements = {

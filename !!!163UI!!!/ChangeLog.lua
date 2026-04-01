@@ -8,6 +8,21 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年4月1日更新内容][467版]：|r
+1.老农工具箱(LNui)升级到20260330
+2.多米诺动作条(Dominos)升级到11.2.20
+3.技能冷却计时(MinimalistCooldownEdge)升级到3.7.2
+4.全职业天赋汇总(MurlokExport)升级到20260401.022403
+5.姓名板助手(Platynator)升级到358
+6.团队报警(DBM)（DBM-Core-12.0.35、DBM-Dungeons-r241）
+7.属性溢出提示(TrueStatValues)升级到20260331
+8.集合石(MeetingStone)升级到20260331
+9.控制技能提示(MiniCC)升级到3.1.0
+10.地图标记(HandyNotes)各模块升级到143
+11.SUF头像增强(ShadowedUnitFrames)升级到4.5.0-beta
+12.家宅装饰清单(HomeBound)升级到1.39_CN
+13.稀有精英探测(RareScanner)升级到12.0.1.20
+
 |cff19CCF9[2026年3月29日更新内容][466版]：|r
 1.老农聊天条(LNuiChat)：
 新增ELVUI风格样式、优化历史聊天（感谢 飞飞飞125 @ NGA）
@@ -15,12 +30,12 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.25
 4.技能冷却计时(MinimalistCooldownEdge)升级到3.6.9
 5.全职业天赋汇总(MurlokExport)升级到20260329.020858
-6.姓名板助手(Platynator)升级到354
+6.姓名板助手(Platynator)升级到355
 7.地图NPC标记(RoyMapGuide)升级到1.5.2
 8.SUF头像增强(ShadowedUnitFrames)升级到4.5.0rc1
 9.密语管理(WhisperPop)升级到20260328
 10.便捷小工具插件(Plumber)升级到1.9.0-b
-11.传送菜单(TeleportMenu)升级到12.3
+11.传送菜单(TeleportMenu)升级到12.4
 12.装备装等观察(ItemInfoOverlay)升级到2.4.2
 13.家宅装饰清单(HomeBound)升级到1.38_CN
 14.任务导航线(WaypointUI)升级到1.4.2

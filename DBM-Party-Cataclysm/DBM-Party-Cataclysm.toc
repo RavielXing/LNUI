@@ -33,11 +33,12 @@
 ## X-DBM-Mod-MinCoreRevision: 20210721040757
 ## X-DBM-Mod-MinExpansion: 3
 ## X-Curse-Project-ID: 314994
-## Version: r239
+## Version: r241
 
 localization.en.lua
 localization.tw.lua
 localization.cn.lua
+
 BlackrockCaverns\RomoggBonecrusher.lua
 BlackrockCaverns\Corla.lua
 BlackrockCaverns\KarshSteelbender.lua

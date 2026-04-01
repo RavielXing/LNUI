@@ -44,8 +44,7 @@ local SCL_Config = {
 
     -- 【黑名单】指定不保存聊天记录的标签页名称
     IgnoredTabs = {
-        --["大脚交易"] = true,		--名字必须要跟你不想保存的标签页一致
-        --["战斗记录"] = true,		--（前面加“--”是注释，删掉“--”，该行代码才会运行）
+        ["战斗记录"] = true,		--不保存战斗记录聊天内容
     },
 
     -- 【角色切换器排序】定义角色顺序,不在列表里的角色会按字节值排（英文名会按字母顺序，汉字会看起来随机）
@@ -135,12 +134,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
         self.charDB = LNuiChatDB[currentCharKey]				--当前查看用的DB（切换角色时会指向其他角色）
         self.currentCharDB = self.charDB				        --永久指向当前登录角色的DB，用于写入新消息
 
-        -- 记录当前角色的标签页名称与数量
+        -- 记录当前角色的标签页名称与数量（跳过黑名单中的标签页）
         self.charDB["_tabs"] = {}
         for i = 1, NUM_CHAT_WINDOWS do
             local tabLabel = _G["ChatFrame" .. i .. "Tab"]
             if tabLabel and tabLabel:IsShown() then
-                self.charDB["_tabs"][i] = _G["ChatFrame" .. i].name or ("频道" .. i)
+                local tabName = _G["ChatFrame" .. i].name or ("频道" .. i)
+                -- 跳过黑名单中的标签页
+                if not SCL_Config.IgnoredTabs[tabName] then
+                    self.charDB["_tabs"][i] = tabName
+                end
             end
         end
 
@@ -379,7 +382,7 @@ local function CreateUI()
         end
     end
 
-    -- 恢复上次关闭时保存的窗口位置，否则居中显示（使用 LNuiChatDB）
+    -- 恢复上次关闭时保存的窗口位置，否则居中显示
     if LNuiChatDB and LNuiChatDB.chatLogPosition then
         MainFrame:ClearAllPoints()
         MainFrame:SetPoint(unpack(LNuiChatDB.chatLogPosition))
@@ -439,7 +442,7 @@ local function CreateUI()
         UpdateAlpha()
     end)
 
-    -- 停止拖动：还原透明度并将窗口位置写入存档（使用 LNuiChatDB）
+    -- 停止拖动：还原透明度并将窗口位置写入存档
     MainFrame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         isDragging = false
@@ -609,6 +612,22 @@ local function CreateUI()
 
 
     -- ── 标签页切换按钮 ───────────────────────────────────
+    local function GetNextValidTab(startNum, direction)
+        local tabs = frame.charDB and frame.charDB["_tabs"] or {}
+        local nextNum = startNum
+        for i = 1, NUM_CHAT_WINDOWS do
+            nextNum = nextNum + direction
+            if nextNum > NUM_CHAT_WINDOWS then nextNum = 1 end
+            if nextNum < 1 then nextNum = NUM_CHAT_WINDOWS end
+            
+            -- 检查是否是有效标签页（在_tabs中且不是战斗记录）
+            if tabs[nextNum] then
+                return nextNum
+            end
+        end
+        return startNum -- 如果没有找到，返回原值
+    end
+
     local btnTabPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabPrev:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
     btnTabPrev:SetSize(35, 25)
@@ -617,13 +636,7 @@ local function CreateUI()
 
     btnTabPrev:SetScript("OnClick", function()
         local curNum = tonumber(MainFrame.currentTab:match("%d+")) or 1
-        local nextNum = curNum
-        local tabs = frame.charDB and frame.charDB["_tabs"] or {}
-        for i = 1, NUM_CHAT_WINDOWS do
-            nextNum = nextNum - 1
-            if nextNum < 1 then nextNum = NUM_CHAT_WINDOWS end
-            if tabs[nextNum] then break end
-        end
+        local nextNum = GetNextValidTab(curNum, -1)
         MainFrame.RenderLog("ChatFrame" .. nextNum)
     end)
 
@@ -635,13 +648,7 @@ local function CreateUI()
 
     btnTabNext:SetScript("OnClick", function()
         local curNum = tonumber(MainFrame.currentTab:match("%d+")) or 1
-        local nextNum = curNum
-        local tabs = frame.charDB and frame.charDB["_tabs"] or {}
-        for i = 1, NUM_CHAT_WINDOWS do
-            nextNum = nextNum + 1
-            if nextNum > NUM_CHAT_WINDOWS then nextNum = 1 end
-            if tabs[nextNum] then break end
-        end
+        local nextNum = GetNextValidTab(curNum, 1)
         MainFrame.RenderLog("ChatFrame" .. nextNum)
     end)
 

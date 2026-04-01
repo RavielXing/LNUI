@@ -133,10 +133,14 @@ function addonTable.Core.UpgradeDesign(design)
     if aura.kind == "buffs" and aura.filters.defensive == nil then
       aura.filters.defensive = false
     end
-    if aura.kind == "buffs" and aura.showDispel == nil then
-      aura.showDispel = {enrage = true}
-    elseif aura.kind ~= "buffs" then
-      aura.showDispel = {}
+    if aura.showType == nil then
+      aura.showType = aura.kind == "buffs" and (not aura.showDispel or aura.showDispel.enrage)
+    end
+    if aura.showDispel then
+      aura.showDispel = nil
+    end
+    if aura.showSwipe == nil then
+      aura.showSwipe = true
     end
     if aura.kind == "crowdControl" and not aura.filters then
       aura.filters = {
@@ -151,6 +155,23 @@ function addonTable.Core.UpgradeDesign(design)
     end
     if aura.kind == "debuffs" and aura.showPandemic == nil then
       aura.showPandemic = true
+    end
+    if not aura.texts then
+      aura.texts = {
+        countdown = {
+          anchor = {},
+          scale = Round(14/12 * aura.textScale * 100) / 100,
+          color = GetColor("FFFFFF"),
+          visible = aura.showCountdown,
+        },
+        stacks = {
+          anchor = {"TOPRIGHT", 12, -1},
+          scale = Round(11/12 * aura.textScale * 100) / 100,
+          color = GetColor("FFFFFF"),
+          visible = true,
+        }
+      }
+      aura.textScale = nil
     end
   end
 

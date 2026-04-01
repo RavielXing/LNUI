@@ -1,22 +1,22 @@
 
 {
-	[37] = {
-		237842,"https://us.api.blizzard.com/profile/wow/character/area-52/unlim%C3%ADted/equipment?namespace=profile-us&locale=en_US"
-	},
 	[2841] = {
 		251113,"https://eu.api.blizzard.com/profile/wow/character/argent-dawn/snupy/equipment?namespace=profile-eu&locale=en_US"
 	},
-	[3731] = {
-		259358,"https://us.api.blizzard.com/profile/wow/character/moon-guard/schonkopf/equipment?namespace=profile-us&locale=en_US"
+	[4216] = {
+		255632,"https://us.api.blizzard.com/profile/wow/character/shattered-hand/cloudx/equipment?namespace=profile-us&locale=en_US"
 	},
-	[4217] = {
-		251212,"https://us.api.blizzard.com/profile/wow/character/moon-guard/wersarcht/equipment?namespace=profile-us&locale=en_US"
+	[4250] = {
+		251176,"https://us.api.blizzard.com/profile/wow/character/tichondrius/davyc/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7934] = {
-		257003,"https://eu.api.blizzard.com/profile/wow/character/stormscale/nokster/equipment?namespace=profile-eu&locale=en_US"
+		255886,"https://us.api.blizzard.com/profile/wow/character/firetree/hyper/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7938] = {
 		257003,"https://us.api.blizzard.com/profile/wow/character/guldan/tempest/equipment?namespace=profile-us&locale=en_US"
+	},
+	[7939] = {
+		249996,"https://us.api.blizzard.com/profile/wow/character/malganis/ocdgamer/equipment?namespace=profile-us&locale=en_US"
 	},
 	[7956] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7957] = "Enchanted: Enchant Chest - Mark of Nalorakk |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -32,13 +32,10 @@
 	[7967] = "Enchanted: Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7968] = "Enchanted: Enchant Ring - Zul'jin's Mastery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7969] = "Enchanted: Enchant Ring - Zul'jin's Mastery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[7970] = {
-		250022,"https://us.api.blizzard.com/profile/wow/character/moon-guard/pijeon/equipment?namespace=profile-us&locale=en_US"
-	},
+	[7970] = "Enchanted: Enchant Shoulders - Flight of the Eagle |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7971] = "Enchanted: Enchant Shoulders - Flight of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7972] = "Enchanted: Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7973] = "Enchanted: Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[7978] = "Enchanted: Enchant Weapon - Strength of Halazzi |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7979] = "Enchanted: Enchant Weapon - Strength of Halazzi |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[7980] = "Enchanted: Enchant Weapon - Jan'alai's Precision |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[7981] = "Enchanted: Enchant Weapon - Jan'alai's Precision |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -66,7 +63,9 @@
 	[8007] = "Enchanted: Enchant Weapon - Worldsoul Cradle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8008] = "Enchanted: Enchant Weapon - Worldsoul Aegis |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8009] = "Enchanted: Enchant Weapon - Worldsoul Aegis |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[8010] = "Enchanted: Enchant Weapon - Worldsoul Tenacity |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
+	[8010] = {
+		245770,"https://eu.api.blizzard.com/profile/wow/character/silvermoon/jzxc/equipment?namespace=profile-eu&locale=en_US"
+	},
 	[8011] = "Enchanted: Enchant Weapon - Worldsoul Tenacity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8012] = "Enchanted: Enchant Chest - Mark of the Magister |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8013] = "Enchanted: Enchant Chest - Mark of the Magister |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
@@ -88,17 +87,12 @@
 	[8029] = "Enchanted: Enchant Shoulders - Thalassian Recovery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8030] = "Enchanted: Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8031] = "Enchanted: Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
+	[8036] = "Enchanted: Enchant Weapon - Flames of the Sin'dorei |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8037] = "Enchanted: Enchant Weapon - Flames of the Sin'dorei |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8038] = "Enchanted: Enchant Weapon - Acuity of the Ren'dorei |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8039] = "Enchanted: Enchant Weapon - Acuity of the Ren'dorei |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
 	[8040] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier1:20:20|a",
 	[8041] = "Enchanted: Enchant Weapon - Arcane Mastery |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
-	[8158] = {
-		251208,"https://eu.api.blizzard.com/profile/wow/character/thrall/bodenaggro/equipment?namespace=profile-eu&locale=en_US"
-	},
-	[8159] = {
-		251198,"https://eu.api.blizzard.com/profile/wow/character/argent-dawn/snupy/equipment?namespace=profile-eu&locale=en_US"
-	},
 	[8160] = {
 		151314,"https://us.api.blizzard.com/profile/wow/character/sargeras/neighbors/equipment?namespace=profile-us&locale=en_US"
 	},
@@ -106,6 +100,6 @@
 		193706,"https://eu.api.blizzard.com/profile/wow/character/twisting-nether/shockamok/equipment?namespace=profile-eu&locale=en_US"
 	},
 	[8163] = {
-		249641,"https://us.api.blizzard.com/profile/wow/character/illidan/bitebuddy/equipment?namespace=profile-us&locale=en_US"
+		249657,"https://eu.api.blizzard.com/profile/wow/character/ravencrest/n%C3%ADghtf%C3%BAry/equipment?namespace=profile-eu&locale=en_US"
 	}
 }

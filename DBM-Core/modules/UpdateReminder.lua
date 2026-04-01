@@ -98,7 +98,7 @@ function DBM:ShowUpdateReminder(newVersion, newRevision, text, url, extraWidth, 
 	editBox:SetFocus()
 	frame:Show()
 	if newVersion then
-		fontstring:SetText(L.UPDATEREMINDER_HEADER:format(newVersion, newRevision))
+		-- fontstring:SetText(L.UPDATEREMINDER_HEADER:format(newVersion, newRevision))
 		-- fontstringFooter:SetText(L.UPDATEREMINDER_FOOTER)
 	elseif text then
 		fontstring:SetText(text)

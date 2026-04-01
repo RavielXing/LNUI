@@ -8,7 +8,7 @@
 ## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 354
+## Version: 358
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -67,6 +67,7 @@ Display/RareMarker.lua
 Display/RaidMarker.lua
 Display/PvPMarker.lua
 Display/ClassMarker.lua
+Display/FactionMarker.lua
 Display/Widgets.lua
 
 API/Main.lua

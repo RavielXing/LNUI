@@ -180,16 +180,6 @@ U1RegisterAddon("LNui", {
     },
 
     {
-        var = "DejaPRFader",
-        text = LOCALE_zhCN and "隐藏团队管理边框" or "隱藏團隊管理邊框",
-        default = true,
-        callback = function(cfg, v, loading)
-            load(cfg, v, loading, nil, nil, cfg.text)
-        end,
-        tip = LOCALE_zhCN and "说明`隐藏团队管理左侧的边框。" or "説明`隱藏團隊管理左側的邊框。",
-    },
-
-    {
         var = "Focuser",
         text = LOCALE_zhCN and "shift焦点目标" or "shift焦點目標",
         default = true,

@@ -84,7 +84,7 @@ do
 		local TotalUsers = #sortMe
 		self:AddMsg("---", false)
 		self:AddMsg(L.VERSIONCHECK_FOOTER:format(TotalUsers - NoDBM, TotalUsers - NoBigwigs), false)
-		-- self:AddMsg(L.VERSIONCHECK_OUTDATED:format(OldMod, #outdatedUsers > 0 and table.concat(outdatedUsers, ", ") or NONE), false)
+		self:AddMsg(L.VERSIONCHECK_OUTDATED:format(OldMod, #outdatedUsers > 0 and table.concat(outdatedUsers, ", ") or NONE), false)
 	end
 end
 
@@ -212,6 +212,8 @@ SlashCmdList["DEADLYBOSSMODS"] = function(msg)
 		DBM.Durability:Show()
 	elseif DBM.Keystones and (cmd:sub(1, 3) == "key" or cmd:sub(1, 4) == "keys") then
 		DBM.Keystones:Show()
+	elseif DBM.BattleRezTimer and cmd:sub(1, 4) == "brez" then
+		DBM.BattleRezTimer:Show()
 	elseif cmd:sub(1, 3) == "hud" then
 		DBM:UpdateMapRestrictions()
 		if DBM:HasMapRestrictions() then
