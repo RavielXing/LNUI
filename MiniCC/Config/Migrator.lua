@@ -8,7 +8,10 @@ local L = addon.L
 ---@field TalentCache table<string, {SpecId: number, TalentString: string, Time: number}>
 ---@field PvPTalentCache table<string, {Ids: number[], Time: number}>
 local dbDefaults = {
-	Version = 35,
+	Version = 38,
+	Profiles = {},
+	ActiveProfile = "Default",
+	AutoSwitch = {},
 	WhatsNew = {},
 	NotifiedChanges = true,
 	GlowType = "Proc Glow",
@@ -44,6 +47,8 @@ local dbDefaults = {
 					ColorByDispelType = true,
 					Count = 3,
 				},
+
+				ShowTooltips = false,
 			},
 
 			---@type CrowdControlInstanceOptions
@@ -62,6 +67,8 @@ local dbDefaults = {
 					ColorByDispelType = true,
 					Count = 3,
 				},
+
+				ShowTooltips = false,
 			},
 		},
 
@@ -88,6 +95,8 @@ local dbDefaults = {
 				ReverseCooldown = true,
 				ColorByDispelType = true,
 			},
+
+			ShowTooltips = false,
 		},
 
 		---@class HealerCrowdControlModuleOptions
@@ -129,6 +138,7 @@ local dbDefaults = {
 			},
 
 			ShowWarningText = true,
+			ShowTooltips = false,
 		},
 		---@class PortraitModuleOptions
 		PortraitModule = {
@@ -192,6 +202,8 @@ local dbDefaults = {
 				ColorByClass = true,
 				MaxIcons = 8,
 			},
+
+			ShowTooltips = false,
 		},
 		---@class NameplateModuleOptions
 		NameplatesModule = {
@@ -223,6 +235,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 				Important = {
 					Enabled = false,
@@ -239,6 +253,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 				Combined = {
 					Enabled = false,
@@ -255,6 +271,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 			},
 			Enemy = {
@@ -274,6 +292,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 				Important = {
 					Enabled = true,
@@ -290,6 +310,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 				Combined = {
 					Enabled = false,
@@ -306,6 +328,8 @@ local dbDefaults = {
 						ColorByCategory = true,
 						MaxIcons = 5,
 					},
+
+					ShowTooltips = false,
 				},
 			},
 		},
@@ -384,6 +408,7 @@ local dbDefaults = {
 					MaxIcons = 1,
 					ColorByDispelType = true,
 				},
+				ShowTooltips = false,
 			},
 
 			---@type FriendlyIndicatorInstanceOptions
@@ -401,33 +426,37 @@ local dbDefaults = {
 					MaxIcons = 1,
 					ColorByDispelType = true,
 				},
+				ShowTooltips = false,
 			},
 		},
-		---@class FriendlyCooldownTrackerModuleOptions
+		---@class FriendlyCooldownTrackerModuleOptions，lnui
+		---@field DisabledSpells table<number, boolean> SpellIds excluded from the static-ability display; keyed by SpellId, value true. Treated as an opaque user hash — CleanTable must not recurse into it.
 		FriendlyCooldownTrackerModule = {
 			Enabled = {
-				World = true,
-				Arena = true,
+				World = false,
+				Arena = false,
 				BattleGrounds = false,
-				Dungeons = true,
+				Dungeons = false,
 				Raid = false,
 			},
+			DisabledSpells = {},
 
 			---@class FriendlyCooldownTrackerAnchorOptions
-			---@field ShowOffensiveCooldowns boolean?
+			---@field IconSpacing number
 			Default = {
 				Grow = "LEFT",
 				Offset = { X = -2, Y = 0 },
 				ExcludeSelf = false,
 				ShowTooltips = true,
 				ShowTrinket = true,
-				ShowOffensiveCooldowns = true,
-				ShowDefensiveCooldowns = true,
+				IconSpacing = 2,
 				Icons = {
 					Size = 40,
 					ReverseCooldown = true,
+					DesaturateOnCooldown = false,
 					MaxIcons = 10,
 					Rows = 1,
+					Columns = 1,
 				},
 			},
 
@@ -438,13 +467,14 @@ local dbDefaults = {
 				ExcludeSelf = false,
 				ShowTooltips = true,
 				ShowTrinket = true,
-				ShowOffensiveCooldowns = true,
-				ShowDefensiveCooldowns = true,
+				IconSpacing = 2,
 				Icons = {
 					Size = 20,
 					ReverseCooldown = true,
+					DesaturateOnCooldown = false,
 					MaxIcons = 5,
 					Rows = 1,
+					Columns = 1,
 				},
 			},
 		},
@@ -1995,6 +2025,18 @@ function M:UpgradeToVersion33(vars)
 	return true
 end
 
+function M:UpgradeToVersion34(vars)
+	if vars.Version ~= 33 then
+		return false
+	end
+
+	table.insert(vars.WhatsNew, L[" - Added friendly cooldown guessing module. You can now somewhat track your team mates cooldowns!"])
+
+	vars.NotifiedChanges = false
+	vars.Version = 34
+	return true
+end
+
 function M:UpgradeToVersion35(vars)
 	if vars.Version ~= 34 then
 		return false
@@ -2021,15 +2063,68 @@ function M:UpgradeToVersion35(vars)
 	return true
 end
 
-function M:UpgradeToVersion34(vars)
-	if vars.Version ~= 33 then
+function M:UpgradeToVersion36(vars)
+	if vars.Version ~= 35 then
 		return false
 	end
 
-	table.insert(vars.WhatsNew, L[" - Added friendly cooldown guessing module. You can now somewhat track your team mates cooldowns!"])
+	local fcdModule = vars.Modules and vars.Modules.FriendlyCooldownTrackerModule
+	if fcdModule then
+		local spacing = vars.IconSpacing or 2
+		if fcdModule.Default then
+			fcdModule.Default.IconSpacing = spacing
+		end
+		if fcdModule.Raid then
+			fcdModule.Raid.IconSpacing = spacing
+		end
+	end
 
-	vars.NotifiedChanges = false
-	vars.Version = 34
+	vars.Version = 36
+	return true
+end
+
+function M:UpgradeToVersion37(vars)
+	if vars.Version ~= 36 then return false end
+
+	vars.Profiles = vars.Profiles or {}
+	vars.ActiveProfile = vars.ActiveProfile or "Default"
+	vars.AutoSwitch = vars.AutoSwitch or {}
+
+	-- Snapshot the current settings into the "Default" profile slot so existing
+	-- users don't lose their configuration after upgrading.
+	if not vars.Profiles["Default"] then
+		local payloadKeys = addon.Core.ProfileManager.PayloadKeys
+		local snapshot = {}
+		for _, k in ipairs(payloadKeys) do
+			if vars[k] ~= nil then
+				snapshot[k] = mini:CopyValueOrTable(vars[k])
+			end
+		end
+		vars.Profiles["Default"] = snapshot
+	end
+
+	vars.Version = 37
+	return true
+end
+
+function M:UpgradeToVersion38(vars)
+	if vars.Version ~= 37 then return false end
+
+	-- Add ShowTooltips to each NameplateSpellTypeOptions section. Existing installs default to true.
+	if vars.Modules and vars.Modules.NameplatesModule then
+		local nm = vars.Modules.NameplatesModule
+		for _, faction in ipairs({ nm.Friendly, nm.Enemy }) do
+			if faction then
+				for _, section in ipairs({ faction.CC, faction.Important, faction.Combined }) do
+					if section and section.ShowTooltips == nil then
+						section.ShowTooltips = false
+					end
+				end
+			end
+		end
+	end
+
+	vars.Version = 38
 	return true
 end
 
@@ -2062,19 +2157,31 @@ function M:RunDeferredMigrations(vars)
 end
 
 -- Opaque per-player caches that CleanTable must not recurse into.
-local opaqueCacheKeys = { "SpecCache", "TalentCache", "PvPTalentCache", "WhatsNew", "NotifiedChanges" }
+-- "Profiles", "ActiveProfile", and "AutoSwitch" are included here because CleanTable
+-- would otherwise wipe all stored profile snapshots (profile names are unknown keys
+-- relative to the dbDefaults.Profiles = {} template).
+local opaqueCacheKeys = { "SpecCache", "TalentCache", "PvPTalentCache", "WhatsNew", "NotifiedChanges", "Profiles", "ActiveProfile", "AutoSwitch" }
 
 local function SaveOpaqueCaches(vars)
 	local saved = {}
 	for _, key in ipairs(opaqueCacheKeys) do
 		saved[key] = mini:CopyValueOrTable(vars[key])
 	end
+	-- DisabledSpells is a user-edited hash (spellId -> true) nested inside the module options.
+	-- CleanTable would strip all SpellId keys because none are in the empty-table schema, so
+	-- we save and restore it the same way as the top-level opaque caches above.
+	local fcdModule = vars.Modules and vars.Modules.FriendlyCooldownTrackerModule
+	saved._FcdDisabledSpells = fcdModule and mini:CopyValueOrTable(fcdModule.DisabledSpells) or {}
 	return saved
 end
 
 local function RestoreOpaqueCaches(vars, saved)
 	for _, key in ipairs(opaqueCacheKeys) do
 		vars[key] = saved[key]
+	end
+	local fcdModule = vars.Modules and vars.Modules.FriendlyCooldownTrackerModule
+	if fcdModule then
+		fcdModule.DisabledSpells = saved._FcdDisabledSpells or {}
 	end
 end
 
@@ -2129,6 +2236,18 @@ function M:GetAndUpgradeDb()
 	end
 
 	return vars
+end
+
+---Fills any missing keys in the live db from dbDefaults without overwriting existing values.
+---Call this after a profile switch to ensure all settings have a value.
+function M:FillDefaults()
+	mini:GetSavedVars(dbDefaults)
+end
+
+---Returns a deep copy of the Modules portion of dbDefaults.
+---Used by ProfileManager to reset a profile while preserving live table identities.
+function M:GetModuleDefaults()
+	return mini:CopyTable(dbDefaults.Modules, {})
 end
 
 ---@return Db

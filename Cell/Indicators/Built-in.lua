@@ -11,6 +11,9 @@ local P = Cell.pixelPerfectFuncs
 
 local LCG = LibStub("LibCustomGlow-1.0")
 local LibTranslit = LibStub("LibTranslit-1.0")
+local AbbreviateNumbers = AbbreviateNumbers
+local UnitHealthPercent = UnitHealthPercent
+local CurveConstants = CurveConstants
 
 local function noop() end
 
@@ -103,6 +106,14 @@ end
 function I.Cooldowns_ShowAnimation(self, show)
     for i = 1, #self do
         self[i]:ShowAnimation(show)
+    end
+end
+
+function I.Cooldowns_SetCooldownStyle(self, style)
+    for i = 1, #self do
+        if self[i].SetCooldownStyle then
+            self[i]:SetCooldownStyle(style)
+        end
     end
 end
 
@@ -211,12 +222,15 @@ function I.CreateDefensiveCooldowns(parent)
     defensiveCooldowns.SetOrientation = I.Cooldowns_SetOrientation
     defensiveCooldowns.ShowDuration = I.Cooldowns_ShowDuration
     defensiveCooldowns.ShowAnimation = I.Cooldowns_ShowAnimation
+    defensiveCooldowns.SetCooldownStyle = I.Cooldowns_SetCooldownStyle
     defensiveCooldowns.SetupGlow = I.Glow_SetupForChildren
     defensiveCooldowns.UpdatePixelPerfect = I.Cooldowns_UpdatePixelPerfect
 
     for i = 1, 5 do
         local name = parent:GetName().."DefensiveCooldown"..i
-        local frame = I.CreateAura_BarIcon(name, defensiveCooldowns)
+        local frame = Cell.isMidnight
+            and I.CreateAura_BorderIcon(name, defensiveCooldowns, 1.5)
+            or I.CreateAura_BarIcon(name, defensiveCooldowns)
         tinsert(defensiveCooldowns, frame)
     end
 end
@@ -236,12 +250,15 @@ function I.CreateExternalCooldowns(parent)
     externalCooldowns.SetOrientation = I.Cooldowns_SetOrientation
     externalCooldowns.ShowDuration = I.Cooldowns_ShowDuration
     externalCooldowns.ShowAnimation = I.Cooldowns_ShowAnimation
+    externalCooldowns.SetCooldownStyle = I.Cooldowns_SetCooldownStyle
     externalCooldowns.SetupGlow = I.Glow_SetupForChildren
     externalCooldowns.UpdatePixelPerfect = I.Cooldowns_UpdatePixelPerfect
 
     for i = 1, 5 do
         local name = parent:GetName().."ExternalCooldown"..i
-        local frame = I.CreateAura_BarIcon(name, externalCooldowns)
+        local frame = Cell.isMidnight
+            and I.CreateAura_BorderIcon(name, externalCooldowns, 1.5)
+            or I.CreateAura_BarIcon(name, externalCooldowns)
         tinsert(externalCooldowns, frame)
     end
 end
@@ -261,12 +278,15 @@ function I.CreateAllCooldowns(parent)
     allCooldowns.SetOrientation = I.Cooldowns_SetOrientation
     allCooldowns.ShowDuration = I.Cooldowns_ShowDuration
     allCooldowns.ShowAnimation = I.Cooldowns_ShowAnimation
+    allCooldowns.SetCooldownStyle = I.Cooldowns_SetCooldownStyle
     allCooldowns.SetupGlow = I.Glow_SetupForChildren
     allCooldowns.UpdatePixelPerfect = I.Cooldowns_UpdatePixelPerfect
 
     for i = 1, 5 do
-        local name = parent:GetName().."ExternalCooldown"..i
-        local frame = I.CreateAura_BarIcon(name, allCooldowns)
+        local name = parent:GetName().."AllCooldown"..i
+        local frame = Cell.isMidnight
+            and I.CreateAura_BorderIcon(name, allCooldowns, 1.5)
+            or I.CreateAura_BarIcon(name, allCooldowns)
         tinsert(allCooldowns, frame)
     end
 end
@@ -462,7 +482,8 @@ local function Debuffs_EnableBlacklistShortcut(debuffs, enabled)
         if enabled then
             debuffs[i]:SetScript("OnMouseUp", function(self, button, isInside)
                 if button == "RightButton" and isInside and IsLeftAltKeyDown() and IsLeftControlKeyDown()
-                    and self.spellId and not F.TContains(CellDB["debuffBlacklist"], self.spellId) then
+                    and self.spellId and F.IsValueNonSecret(self.spellId)
+                    and not F.TContains(CellDB["debuffBlacklist"], self.spellId) then
                     -- print msg
                     local name, icon = F.GetSpellInfo(self.spellId)
                     if name and icon then
@@ -506,6 +527,7 @@ function I.CreateDebuffs(parent)
 
     debuffs.ShowDuration = I.Cooldowns_ShowDuration
     debuffs.ShowAnimation = I.Cooldowns_ShowAnimation
+    debuffs.SetCooldownStyle = I.Cooldowns_SetCooldownStyle
     debuffs.UpdatePixelPerfect = I.Cooldowns_UpdatePixelPerfect
 
     debuffs.ShowTooltip = Debuffs_ShowTooltip
@@ -513,7 +535,14 @@ function I.CreateDebuffs(parent)
 
     for i = 1, 10 do
         local name = parent:GetName().."Debuff"..i
-        local frame = I.CreateAura_BarIcon(name, debuffs)
+        local frame
+        if Cell.isMidnight then
+            -- Midnight: use BorderIcon for consistent clock-swipe cooldown display
+            -- (DurationObject can't drive StatusBar in tainted combat contexts)
+            frame = I.CreateAura_BorderIcon(name, debuffs, 1.5)
+        else
+            frame = I.CreateAura_BarIcon(name, debuffs)
+        end
         tinsert(debuffs, frame)
 
         frame._SetCooldown = frame.SetCooldown
@@ -779,7 +808,7 @@ end)
 local function CheckCondition(operator, checkedValue, currentValue)
     -- Midnight 12.0.0+: applications (count) may be secret even when spellId is not;
     -- comparisons on secret values throw errors
-    if issecretvalue and (issecretvalue(currentValue) or issecretvalue(checkedValue)) then return end
+    if not F.IsValueNonSecret(currentValue) or not F.IsValueNonSecret(checkedValue) then return end
     if operator == "=" then
         if currentValue == checkedValue then return true end
     elseif operator == ">" then
@@ -797,7 +826,7 @@ end
 
 function I.GetDebuffOrder(spellName, spellId, count)
     -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
-    if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
+    if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(spellName) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
 
@@ -814,7 +843,7 @@ end
 
 function I.GetDebuffGlow(spellName, spellId, count)
     -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
-    if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
+    if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(spellName) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
 
@@ -834,9 +863,14 @@ function I.GetDebuffGlow(spellName, spellId, count)
     end
 end
 
+-- 12.0+: return the currentAreaDebuffs table for pre-scanning secret auras
+function I.GetCurrentAreaDebuffs()
+    return currentAreaDebuffs
+end
+
 function I.IsDebuffUseElapsedTime(spellName, spellId)
     -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
-    if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
+    if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(spellName) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
 
@@ -954,46 +988,106 @@ end
 -------------------------------------------------
 -- private auras
 -------------------------------------------------
-local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
-    -- remove old
-    if self.auraAnchorID then
-        C_UnitAuras.RemovePrivateAuraAnchor(self.auraAnchorID)
-        self.unit = nil
-        self.auraAnchorID = nil
+local PRIVATE_AURAS_MAX = 5
+
+local function PrivateAuras_GetMaxAuras(self, options)
+    local maxAuras = options and options[3] or self.maxAuras or 1
+    maxAuras = tonumber(maxAuras) or 1
+    maxAuras = math.floor(maxAuras + 0.5)
+
+    if maxAuras < 1 then
+        maxAuras = 1
+    elseif maxAuras > PRIVATE_AURAS_MAX then
+        maxAuras = PRIVATE_AURAS_MAX
     end
 
+    return maxAuras
+end
+
+local function PrivateAuras_RemoveAllAnchors(self)
+    if not (C_UnitAuras and C_UnitAuras.RemovePrivateAuraAnchor) then return end
+
+    for i = 1, #self do
+        local holder = self[i]
+        if holder.auraAnchorID then
+            C_UnitAuras.RemovePrivateAuraAnchor(holder.auraAnchorID)
+            holder.auraAnchorID = nil
+        end
+    end
+end
+
+local function PrivateAuras_UpdateHolderVisibility(self, maxAuras)
+    for i = 1, #self do
+        if i <= maxAuras then
+            self[i]:Show()
+        else
+            self[i]:Hide()
+        end
+    end
+
+    self:UpdateSize(maxAuras)
+end
+
+local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
+    -- 12.0.1+: AddPrivateAuraAnchor/RemovePrivateAuraAnchor cannot be called in combat.
+    -- Defer until combat ends if needed.
+    if InCombatLockdown() then
+        self._pendingUnit = unit
+        if not self._combatDeferred then
+            self._combatDeferred = true
+            local f = CreateFrame("Frame")
+            f:RegisterEvent("PLAYER_REGEN_ENABLED")
+            f:SetScript("OnEvent", function()
+                f:UnregisterAllEvents()
+                self._combatDeferred = nil
+                PrivateAuras_UpdatePrivateAuraAnchor(self, self._pendingUnit)
+                self._pendingUnit = nil
+            end)
+        end
+        return
+    end
+
+    local maxAuras = PrivateAuras_GetMaxAuras(self)
+    PrivateAuras_RemoveAllAnchors(self)
+    self.unit = unit
+
+    PrivateAuras_UpdateHolderVisibility(self, maxAuras)
+
     -- add new
-    if unit then
+    if unit and C_UnitAuras and C_UnitAuras.AddPrivateAuraAnchor then
         local _showCountdownFrame, _showCountdownNumbers = true, false
         if type(self.showCountdownFrame) == "boolean" then _showCountdownFrame = self.showCountdownFrame end
         if type(self.showCountdownNumbers) == "boolean" then _showCountdownNumbers = self.showCountdownNumbers end
 
-        self.unit = unit
-        self.auraAnchorID = C_UnitAuras.AddPrivateAuraAnchor({
-            unitToken = unit,
-            auraIndex = 1,
-            parent = self,
-            showCountdownFrame = _showCountdownFrame,
-            showCountdownNumbers = _showCountdownNumbers,
-            iconInfo = {
-                iconWidth = self:GetWidth(),
-                iconHeight = self:GetHeight(),
-                iconAnchor = {
-                    point = "CENTER",
-                    relativeTo = self,
-                    relativePoint = "CENTER",
-                    offsetX = 0,
-                    offsetY = 0,
+        for i = 1, maxAuras do
+            local holder = self[i]
+            holder.auraAnchorID = C_UnitAuras.AddPrivateAuraAnchor({
+                unitToken = unit,
+                auraIndex = i,
+                parent = holder,
+                showCountdownFrame = _showCountdownFrame,
+                showCountdownNumbers = _showCountdownNumbers,
+                iconInfo = {
+                    iconWidth = holder:GetWidth(),
+                    iconHeight = holder:GetHeight(),
+                    borderScale = holder:GetWidth() / 16,
+                    iconAnchor = {
+                        point = "CENTER",
+                        relativeTo = holder,
+                        relativePoint = "CENTER",
+                        offsetX = 0,
+                        offsetY = 0,
+                    },
                 },
-            },
-            -- durationAnchor = {
-            --     point = "BOTTOMRIGHT",
-            --     relativeTo = self,
-            --     relativePoint = "BOTTOMRIGHT",
-            --     offsetX = 0,
-            --     offsetY = 0,
-            -- },
-        })
+                -- durationAnchor = {
+                --     point = "BOTTOMRIGHT",
+                --     relativeTo = holder,
+                --     relativePoint = "BOTTOMRIGHT",
+                --     offsetX = 0,
+                --     offsetY = 0,
+                -- },
+            })
+        end
     end
 end
 
@@ -1004,15 +1098,41 @@ function I.CreatePrivateAuras(parent)
 
     privateAuras.UpdatePrivateAuraAnchor = PrivateAuras_UpdatePrivateAuraAnchor
     privateAuras._SetSize = privateAuras.SetSize
+    privateAuras.UpdateSize = I.Cooldowns_UpdateSize_WithSpacing
+    privateAuras.SetOrientation = I.Cooldowns_SetOrientation_WithSpacing
+    privateAuras.maxAuras = 1
+
+    for i = 1, PRIVATE_AURAS_MAX do
+        local holder = CreateFrame("Frame", nil, privateAuras)
+        tinsert(privateAuras, holder)
+    end
+
+    privateAuras:SetOrientation("left-to-right")
 
     function privateAuras:SetSize(width, height)
-        privateAuras:_SetSize(width, height)
+        privateAuras.width = width
+        privateAuras.height = height
+        for i = 1, #privateAuras do
+            privateAuras[i]:SetSize(width, height)
+        end
+        PrivateAuras_UpdateHolderVisibility(privateAuras, PrivateAuras_GetMaxAuras(privateAuras))
         privateAuras:UpdatePrivateAuraAnchor(privateAuras.unit)
     end
 
     function privateAuras:UpdateOptions(t)
         self.showCountdownFrame = t[1]
         self.showCountdownNumbers = t[2]
+        self.maxAuras = PrivateAuras_GetMaxAuras(self, t)
+
+        for i = 1, #self do
+            local holder = self[i]
+            if holder.cooldown then
+                holder.cooldown:SetDrawSwipe(self.showCountdownFrame)
+                holder.cooldown:SetHideCountdownNumbers(not (self.showCountdownFrame and self.showCountdownNumbers))
+            end
+        end
+
+        PrivateAuras_UpdateHolderVisibility(self, self.maxAuras)
         privateAuras:UpdatePrivateAuraAnchor(privateAuras.unit)
     end
 end
@@ -1378,7 +1498,7 @@ local function StatusText_ShowTimer(self)
 
     -- Midnight 12.0.0+: guid may be secret for NPC/boss units
     local showGuid = self.parent.states.guid
-    if not (issecretvalue and issecretvalue(showGuid)) then
+    if F.IsValueNonSecret(showGuid) then
         if showGuid and not startTimeCache[showGuid] then startTimeCache[showGuid] = GetTime() end
     end
 
@@ -1387,7 +1507,7 @@ local function StatusText_ShowTimer(self)
             self.parent.states.guid = UnitGUID(self.parent.states.unit)
         end
         local tickGuid = self.parent.states.guid
-        if tickGuid and not (issecretvalue and issecretvalue(tickGuid)) and startTimeCache[tickGuid] then
+        if tickGuid and F.IsValueNonSecret(tickGuid) and startTimeCache[tickGuid] then
             self.timer:SetFormattedText(F.FormatTime(GetTime() - startTimeCache[tickGuid]))
         else
             self.timer:SetText("")
@@ -1402,7 +1522,7 @@ local function StatusText_HideTimer(self, reset)
         if self.ticker then self.ticker:Cancel() end
         -- Midnight 12.0.0+: guid may be secret for NPC/boss units
         local guid = self.parent.states.guid
-        if guid and not (issecretvalue and issecretvalue(guid)) then
+        if guid and F.IsValueNonSecret(guid) then
             startTimeCache[guid] = nil
         end
     end
@@ -1453,42 +1573,33 @@ local formatter = {
     end,
 
     -- health
-    ["health"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["health"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(health)
     end,
-    ["health_short"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["health_short"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.FormatNumber(health))
     end,
-    ["health_percent"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["health_percent"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.Round(health / maxHealth * 100))
     end,
-    ["deficit"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["deficit"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(health - maxHealth)
     end,
-    ["deficit_short"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["deficit_short"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.FormatNumber(health - maxHealth))
     end,
-    ["deficit_percent"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
+    ["deficit_percent"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.Round((health - maxHealth) / maxHealth * 100))
     end,
 
     -- effective health
-    ["effective"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) and absorbs == 0 and healAbsorbs == 0 then return "" end
+    ["effective"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(health + absorbs - healAbsorbs)
     end,
-    ["effective_short"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) and absorbs == 0 and healAbsorbs == 0 then return "" end
+    ["effective_short"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.FormatNumber(health + absorbs - healAbsorbs))
     end,
-    ["effective_percent"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
-        if hideIfEmptyOrFull and (health == 0 or health == maxHealth) and absorbs == 0 and healAbsorbs == 0 then return "" end
+    ["effective_percent"] = function(pattern, _, health, maxHealth, absorbs, healAbsorbs)
         return pattern:format(F.Round((health + absorbs - healAbsorbs) / maxHealth * 100))
     end,
 
@@ -1542,6 +1653,67 @@ local function BuildPattern(config)
     end
 end
 
+-- Build a C-level format segment for secret values. Returns the format string
+-- segment (with %d placeholder) and a key identifying which argument to use:
+--   "health" = raw health, "pct" = health percent (0-100), "shields" = absorbs,
+--   "healAbsorbs" = heal absorbs, nil = skip (format is "none")
+local function BuildSecretSegment(config)
+    if config.format == "none" then
+        return nil, nil
+    end
+
+    local prefix
+    if config.delimiter == nil then
+        prefix = ""
+    else
+        prefix = "|cffababab" .. config.delimiter .. "|r"
+    end
+
+    local isPercent = config.format:find("percent$") and true or false
+
+    local colorStart, colorEnd
+    if config.color[1] == "class_color" then
+        colorStart, colorEnd = "", ""
+    else
+        colorStart = "|cff" .. F.ConvertRGBToHEX(F.ConvertRGB_256(unpack(config.color[2])))
+        colorEnd = "|r"
+    end
+
+    -- Determine which argument to pass for this segment
+    local fmt = config.format:gsub("_no_sign$", "")
+    local argKey
+    local isAbsorb = false
+    if fmt == "shields" or fmt == "shields_short" or fmt == "shields_percent" then
+        argKey = "shields"
+        isAbsorb = true
+    elseif fmt == "healabsorbs" or fmt == "healabsorbs_short" or fmt == "healabsorbs_percent" then
+        argKey = "healAbsorbs"
+        isAbsorb = true
+    elseif isPercent then
+        argKey = "pct"
+    else
+        argKey = "health"
+    end
+
+    -- For absorb percentages, we can't compute absorbs/maxHealth on secrets,
+    -- so fall back to abbreviated raw number (no %% suffix).
+    -- Health percent uses UnitHealthPercent (C-level) so it gets a real 0-100 value.
+    local isAbsorbPercent = isAbsorb and isPercent
+    local isNoSign = config.format:find("_no_sign$") and true or false
+    local suffix = (isPercent and not isAbsorbPercent and not isNoSign) and "%%" or ""
+
+    -- Use abbreviated display for _short formats and absorb percent fallback
+    local useAbbrev = (config.format:find("short") or isAbsorbPercent) and not (isPercent and not isAbsorbPercent)
+    local specifier = (useAbbrev and AbbreviateNumbers) and "%s" or "%d"
+    local segment = prefix .. colorStart .. specifier .. suffix .. colorEnd
+
+    if useAbbrev and AbbreviateNumbers then
+        argKey = argKey .. "_abbr"
+    end
+
+    return segment, argKey
+end
+
 local function HealthText_SetFormat(self, format)
     self.GetHealth1 = formatter[format.health1.format:gsub("_no_sign$", "")]
     self.GetHealth2 = formatter[format.health2.format:gsub("_no_sign$", "")]
@@ -1549,30 +1721,106 @@ local function HealthText_SetFormat(self, format)
     self.GetHealAbsorbs = formatter[format.healAbsorbs.format:gsub("_no_sign$", "")]
 
     self.health1 = BuildPattern(format.health1)
-    self.health1_hideIfEmptyOrFull = format.health1.hideIfEmptyOrFull
     self.health2 = BuildPattern(format.health2)
-    self.health2_hideIfEmptyOrFull = format.health2.hideIfEmptyOrFull
     self.shields = BuildPattern(format.shields)
     self.healAbsorbs = BuildPattern(format.healAbsorbs)
-end
 
-local function HealthText_SetValue(self, health, maxHealth, shields, healAbsorbs)
-    -- On Midnight 12.0.0+, health/maxHealth may be secret values in restricted contexts.
-    -- Arithmetic (/, *, -, comparison) on secret values causes errors.
-    -- AbbreviateNumbers() and FontString:SetText() accept secret values safely.
-    -- DO NOT divide, multiply, or compare secret values.
-    if Cell.isMidnight and F.IsAuraRestricted and F.IsAuraRestricted() then
-        local healthStr = AbbreviateNumbers and AbbreviateNumbers(health) or tostring(health)
-        self.text:SetText(healthStr)
-        self:SetWidth(self.text:GetStringWidth())
-        return
+    -- Pre-build C-level format segments for use when values are secret.
+    -- Each active component gets a segment with a %d/%s placeholder.
+    -- Stored individually so the render path can skip zero-value absorb components.
+    local segments = {}
+    local argKeys = {}
+    for _, cfg in ipairs({format.health1, format.health2, format.shields, format.healAbsorbs}) do
+        local seg, key = BuildSecretSegment(cfg)
+        if seg then
+            segments[#segments + 1] = seg
+            argKeys[#argKeys + 1] = key
+        end
+    end
+    if #segments > 0 then
+        self._secretSegments = segments
+        self._secretArgKeys = argKeys
+    else
+        self._secretSegments = nil
+        self._secretArgKeys = nil
     end
 
+end
+
+local function HealthText_SetValue(self, health, maxHealth, shields, healAbsorbs, unit)
+    -- 12.0+: UnitHealth/UnitHealthMax/absorbs may return secret values in combat.
+    -- C-level SetFormattedText/SetText (AllowedWhenTainted) handles secrets for display.
+    -- The caller in UnitButton passes secrets to C-level directly; this guard is a
+    -- safety net for any remaining Lua arithmetic in the formatters below.
+    if not F.IsValueNonSecret(health) or not F.IsValueNonSecret(maxHealth)
+        or not F.IsValueNonSecret(shields) or not F.IsValueNonSecret(healAbsorbs) then
+        -- Use pre-built secret segments (individual per component).
+        -- Absorb components are skipped when their value is known to be 0.
+        local segments = self._secretSegments
+        local argKeys = self._secretArgKeys
+        if segments and argKeys then
+            local fmtParts = {}
+            local argValues = {}
+            -- Get health percent via C-level API for pct segments
+            local healthPct
+            for i, key in ipairs(argKeys) do
+                local raw
+                local isAbsorbKey = (key == "shields" or key == "shields_abbr"
+                    or key == "healAbsorbs" or key == "healAbsorbs_abbr")
+                if key == "pct" then
+                    -- UnitHealthPercent is C-level and accepts secret values
+                    if not healthPct and unit and UnitHealthPercent then
+                        if CurveConstants and CurveConstants.ScaleTo100 then
+                            healthPct = UnitHealthPercent(unit, true, CurveConstants.ScaleTo100)
+                        else
+                            healthPct = UnitHealthPercent(unit)
+                        end
+                    end
+                    raw = healthPct or health
+                elseif key == "health" or key == "health_abbr" then
+                    raw = health
+                elseif key == "shields" or key == "shields_abbr" then
+                    raw = (shields == nil) and 0 or shields
+                elseif key == "healAbsorbs" or key == "healAbsorbs_abbr" then
+                    raw = (healAbsorbs == nil) and 0 or healAbsorbs
+                else
+                    raw = 0
+                end
+                -- Skip absorb components that are known to be 0 (non-secret)
+                if isAbsorbKey and F.IsValueNonSecret(raw) and raw == 0 then
+                    -- skip this component
+                else
+                    fmtParts[#fmtParts + 1] = segments[i]
+                    argValues[#argValues + 1] = key:sub(-5) == "_abbr" and AbbreviateNumbers(raw) or raw
+                end
+            end
+            local fmt = table.concat(fmtParts)
+            local n = #argValues
+            if n == 0 then
+                self.text:SetText("")
+            elseif n == 1 then
+                self.text:SetFormattedText(fmt, argValues[1])
+            elseif n == 2 then
+                self.text:SetFormattedText(fmt, argValues[1], argValues[2])
+            elseif n == 3 then
+                self.text:SetFormattedText(fmt, argValues[1], argValues[2], argValues[3])
+            elseif n == 4 then
+                self.text:SetFormattedText(fmt, argValues[1], argValues[2], argValues[3], argValues[4])
+            end
+        else
+            self.text:SetFormattedText("%d", health)
+        end
+        -- GetStringWidth returns secret when text is tainted; use fallback width
+        -- so the frame isn't zero-width (which would clip the text entirely).
+        local sw = self.text:GetStringWidth()
+        self:SetWidth(F.IsValueNonSecret(sw) and sw or 50)
+        return
+    end
     maxHealth = maxHealth == 0 and 1 or maxHealth
 
     self.text:SetFormattedText("%s%s%s%s",
-        self.GetHealth1(self.health1, self.health1_hideIfEmptyOrFull, health, maxHealth, shields, healAbsorbs),
-        self.GetHealth2(self.health2, self.health2_hideIfEmptyOrFull, health, maxHealth, shields, healAbsorbs),
+        self.GetHealth1(self.health1, false, health, maxHealth, shields, healAbsorbs),
+        self.GetHealth2(self.health2, false, health, maxHealth, shields, healAbsorbs),
         self.GetShields(self.shields, health, maxHealth, shields, healAbsorbs),
         self.GetHealAbsorbs(self.healAbsorbs, health, maxHealth, shields, healAbsorbs))
     self:SetWidth(self.text:GetStringWidth())
@@ -1600,7 +1848,9 @@ local function HealthText_SetFont(self, font, size, outline, shadow)
         self.text:SetShadowColor(0, 0, 0, 0)
     end
 
-    self:SetSize(self.text:GetStringWidth(), size)
+    -- 12.0+: GetStringWidth returns secret when text is tainted; use fallback
+    local w = self.text:GetStringWidth()
+    self:SetSize((F.IsValueNonSecret(w) and w > 0) and w or 50, size)
 end
 
 local function HealthText_SetPoint(self, point, relativeTo, relativePoint, x, y)
@@ -1654,33 +1904,51 @@ end
 -- power text
 -------------------------------------------------
 local function SetPower_Percentage(self, current, max)
-    if self.hideIfEmptyOrFull and (current == 0 or current == max) then
-        self:Hide()
-    else
-        self.text:SetFormattedText("%d%%", current/max*100)
-        self:SetWidth(self.text:GetStringWidth())
+    -- 12.0+: UnitPower() may return secret values in combat.
+    -- SetFormattedText is C-level (AllowedWhenTainted) and handles secrets.
+    if not F.IsValueNonSecret(current) or not F.IsValueNonSecret(max) then
+        self.text:SetFormattedText("%d%%", current)
+        local w = self.text:GetStringWidth()
+        self:SetWidth((F.IsValueNonSecret(w) and w > 0) and w or 50)
         self:Show()
+        return
     end
+    self.text:SetFormattedText("%d%%", current/max*100)
+    local w = self.text:GetStringWidth()
+    self:SetWidth(F.IsValueNonSecret(w) and w or 50)
+    self:Show()
 end
 
 local function SetPower_Number(self, current, max)
-    if self.hideIfEmptyOrFull and (current == 0 or current == max) then
-        self:Hide()
-    else
+    if not F.IsValueNonSecret(current) or not F.IsValueNonSecret(max) then
         self.text:SetText(current)
-        self:SetWidth(self.text:GetStringWidth())
+        local w = self.text:GetStringWidth()
+        self:SetWidth((F.IsValueNonSecret(w) and w > 0) and w or 50)
         self:Show()
+        return
     end
+    self.text:SetText(current)
+    local w = self.text:GetStringWidth()
+    self:SetWidth(F.IsValueNonSecret(w) and w or 50)
+    self:Show()
 end
 
 local function SetPower_Number_Short(self, current, max)
-    if self.hideIfEmptyOrFull and (current == 0 or current == max) then
-        self:Hide()
-    else
-        self.text:SetText(F.FormatNumber(current))
-        self:SetWidth(self.text:GetStringWidth())
+    if not F.IsValueNonSecret(current) or not F.IsValueNonSecret(max) then
+        if AbbreviateNumbers then
+            self.text:SetFormattedText("%s", AbbreviateNumbers(current))
+        else
+            self.text:SetText(current)
+        end
+        local w = self.text:GetStringWidth()
+        self:SetWidth((F.IsValueNonSecret(w) and w > 0) and w or 50)
         self:Show()
+        return
     end
+    self.text:SetText(F.FormatNumber(current))
+    local w = self.text:GetStringWidth()
+    self:SetWidth(F.IsValueNonSecret(w) and w or 50)
+    self:Show()
 end
 
 local function PowerText_SetFont(self, font, size, outline, shadow)
@@ -1705,7 +1973,9 @@ local function PowerText_SetFont(self, font, size, outline, shadow)
         self.text:SetShadowColor(0, 0, 0, 0)
     end
 
-    self:SetSize(self.text:GetStringWidth(), size)
+    -- 12.0+: GetStringWidth returns secret when text is tainted; use fallback
+    local w = self.text:GetStringWidth()
+    self:SetSize((F.IsValueNonSecret(w) and w > 0) and w or 50, size)
 end
 
 local function PowerText_SetPoint(self, point, relativeTo, relativePoint, x, y)
@@ -1721,6 +1991,7 @@ local function PowerText_SetPoint(self, point, relativeTo, relativePoint, x, y)
 end
 
 local function PowerText_SetFormat(self, format)
+    self._format = format -- store for secret value fallback path
     if format == "percentage" then
         self.SetValue = SetPower_Percentage
     elseif format == "number" then
@@ -1734,9 +2005,7 @@ local function PowerText_SetColor(self, r, g, b)
     self.text:SetTextColor(r, g, b)
 end
 
-local function PowerText_SetHideIfEmptyOrFull(self, hideIfEmptyOrFull)
-    self.hideIfEmptyOrFull = hideIfEmptyOrFull
-end
+-- hideIfEmptyOrFull removed: caused regressions with secret values in 12.0
 
 local function PowerText_UpdatePreviewColor(self, color)
     local r, g, b
@@ -1763,7 +2032,7 @@ function I.CreatePowerText(parent)
     powerText.SetPoint = PowerText_SetPoint
     powerText.SetFormat = PowerText_SetFormat
     powerText.SetColor = PowerText_SetColor
-    powerText.SetHideIfEmptyOrFull = PowerText_SetHideIfEmptyOrFull
+    powerText.SetHideIfEmptyOrFull = function() end -- no-op, feature removed
     powerText.UpdatePreviewColor = PowerText_UpdatePreviewColor
     powerText.SetValue = noop
 end
@@ -2075,6 +2344,12 @@ local function ShieldBar_SetHorizontalValue(bar, percent)
         barWidth = maxWidth * percent
     end
     bar:SetWidth(max(barWidth, 3))
+    -- Restore border (may have been hidden by SetAbsorbs secret path)
+    bar:SetBackdropBorderColor(0, 0, 0, 1)
+    -- StatusBar must be "full" so the texture fills the frame;
+    -- the frame width controls the visible portion.
+    bar:SetMinMaxValues(0, 1)
+    bar:SetValue(1)
 end
 
 local function ShieldBar_SetVerticalValue(bar, percent)
@@ -2086,46 +2361,57 @@ local function ShieldBar_SetVerticalValue(bar, percent)
         barHeight = maxHeight * percent
     end
     bar:SetHeight(max(barHeight, 3))
+    -- Restore border (may have been hidden by SetAbsorbs secret path)
+    bar:SetBackdropBorderColor(0, 0, 0, 1)
+    bar:SetMinMaxValues(0, 1)
+    bar:SetValue(1)
+end
+
+-- Secret-safe: set width to full health bar, use StatusBar proportional
+-- fill to show shield amount. Keeps original height/position (thin bar at
+-- bottom like power bar). Border hidden so only the filled portion is visible.
+local function ShieldBar_SetAbsorbs(bar, absorbs, healthMax)
+    bar:SetBackdropBorderColor(0, 0, 0, 0)
+    local parent = bar.parentHealthBar
+    if parent then
+        bar:SetWidth(parent:GetWidth())
+    end
+    bar:SetMinMaxValues(0, healthMax)
+    bar:SetValue(absorbs)
 end
 
 local function ShieldBar_SetPoint(bar, point, anchorTo, anchorPoint, x, y)
-    -- if point == "HEALTH_BAR_HORIZONTAL" then
-    --     bar:_SetPoint("TOPLEFT", b.widgets.healthBar)
-    --     bar:_SetPoint("BOTTOMLEFT", b.widgets.healthBar)
-    --     bar.SetValue = ShieldBar_SetHorizontalValue
-    -- elseif point == "HEALTH_BAR_VERTICAL" then
-    --     bar:_SetPoint("TOPLEFT", b.widgets.healthBar)
-    --     bar:_SetPoint("BOTTOMLEFT", b.widgets.healthBar)
-    --     bar.SetValue = ShieldBar_SetVerticalValue
     if point == "HEALTH_BAR" then
         bar:_SetPoint("TOPLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(1))
         bar:_SetPoint("BOTTOMLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(-1))
-        bar.SetValue = ShieldBar_SetHorizontalValue
+        bar.SetPercent = ShieldBar_SetHorizontalValue
     else
         bar:_SetPoint(point, anchorTo, anchorPoint, x, y)
-        bar.SetValue = ShieldBar_SetHorizontalValue
+        bar.SetPercent = ShieldBar_SetHorizontalValue
     end
 end
 
 function I.CreateShieldBar(parent)
-    local shieldBar = CreateFrame("Frame", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame, "BackdropTemplate")
+    local shieldBar = CreateFrame("StatusBar", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.shieldBar = shieldBar
-    -- shieldBar:SetSize(4, 4)
     shieldBar:Hide()
     shieldBar:SetBackdrop({edgeFile=Cell.vars.whiteTexture, edgeSize=P.Scale(1)})
     shieldBar:SetBackdropBorderColor(0, 0, 0, 1)
-
-    local tex = shieldBar:CreateTexture(nil, "BORDER", nil, -7)
-    tex:SetAllPoints()
+    shieldBar:SetStatusBarTexture(Cell.vars.whiteTexture)
+    shieldBar:SetMinMaxValues(0, 1)
+    shieldBar:SetValue(0)
 
     shieldBar._SetPoint = shieldBar.SetPoint
     shieldBar.SetPoint = ShieldBar_SetPoint
-    shieldBar.SetValue = ShieldBar_SetHorizontalValue
+    -- Percentage-based SetValue for normal (non-secret) path
+    shieldBar.SetPercent = ShieldBar_SetHorizontalValue
+    -- Secret-safe SetAbsorbs for combat path
+    shieldBar.SetAbsorbs = ShieldBar_SetAbsorbs
 
     shieldBar.parentHealthBar = parent.widgets.healthBar
 
     function shieldBar:SetColor(r, g, b, a)
-        tex:SetColorTexture(r, g, b, a)
+        shieldBar:SetStatusBarColor(r, g, b, a)
     end
 
     function shieldBar:UpdatePixelPerfect()
@@ -2434,6 +2720,7 @@ function I.CreateMissingBuffs(parent)
     missingBuffs.SetSize = I.Cooldowns_SetSize
     missingBuffs.UpdateSize = I.Cooldowns_UpdateSize
     missingBuffs.SetOrientation = I.Cooldowns_SetOrientation
+    missingBuffs.SetCooldownStyle = I.Cooldowns_SetCooldownStyle
     missingBuffs.UpdatePixelPerfect = I.Cooldowns_UpdatePixelPerfect
 
     for i = 1, 3 do

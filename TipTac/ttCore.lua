@@ -248,11 +248,11 @@ local TT_DefaultConfig = {
 	
 	-- bars
 	enableBars = true,
-	healthBar = false,--lnui
+	healthBar = true,
 	healthBarText = "full",
 	healthBarColor = { 0.3, 0.9, 0.3, 1 },
 	healthBarClassColor = true,
-	hideDefaultBar = false,--lnui
+	hideDefaultBar = true,
 	manaBar = false,
 	manaBarText = "full",
 	manaBarColor = { 0.3, 0.55, 0.9, 1 },
@@ -270,8 +270,8 @@ local TT_DefaultConfig = {
 	barFontFace = "",          -- set during event ADDON_LOADED
 	barFontFlags = "",         -- set during event ADDON_LOADED
 	barFontSize = 0,           -- set during event ADDON_LOADED
-	barTexture = "Interface\\TargetingFrame\\UI-StatusBar",
-	barHeight = 6,
+	barTexture = "Interface\\Addons\\TipTac\\media\\123",--lnui
+	barHeight = 8,--lnui
 	barEnableTipMinimumWidth = true,
 	barTipMinimumWidth = 170,
 	
@@ -2459,7 +2459,7 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 	isSettingScaleToTip = false;
 	
 	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
+	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
 		return;
 	end	
 	
@@ -2766,7 +2766,7 @@ function tt:SetBackdropToTip(tip)
 	isSettingBackdropToTip = false;
 
 	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
+	if (tip:IsForbidden()) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
 		return;
 	end
 	
@@ -2912,7 +2912,7 @@ function tt:SetPaddingToTip(tip)
 	isSettingPaddingToTip = false;
 
 	-- check if insecure interaction with the tip is currently forbidden
-	if (tip:IsForbidden()) or (LibFroznFunctions:IsSecretValue(tip:GetWidth())) or (LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) then
+	if (tip:IsForbidden()) then
 		return;
 	end
 	
@@ -4158,13 +4158,8 @@ function tt:SetUnitRecordFromTip(tip)
 	-- this also helps fix the problem that "mouseover" units aren't valid for group members out of range, a bug that has been in WoW since about 3.0.2.
 	local mouseOverUnit = UnitIsUnit(unitID, "mouseover");
 
-	if (mouseOverUnit) then
+	if (not LibFroznFunctions:IsSecretValue(mouseOverUnit)) and (mouseOverUnit) then
 		unitID = "mouseover";
-	end
-
-	if (LibFroznFunctions:IsSecretValue(mouseOverUnit)) then
-		currentDisplayParams.unitRecord = LFF_UNIT_RECORD.SecretValue;
-		return;
 	end
 	
 	-- set unit record

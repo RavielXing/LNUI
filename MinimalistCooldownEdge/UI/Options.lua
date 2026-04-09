@@ -238,6 +238,20 @@ local function SetShinyAurasAdapterEnabled(_, value)
     AceConfigRegistry:NotifyChange(addonName)
 end
 
+local function DominosAdapterEnabled()
+    return MCE:IsDominosAdapterEnabled()
+end
+
+local function SetDominosAdapterEnabled(_, value)
+    local profile = MCE.db and MCE.db.profile
+    if not profile then return end
+
+    profile.dominosAdapterEnabled = value
+    MCE:MarkReloadRequired()
+    MCE:ForceUpdateAll(true)
+    AceConfigRegistry:NotifyChange(addonName)
+end
+
 local function ElvUIAdapterEnabled()
     return MCE:IsElvUIAdapterEnabled()
 end
@@ -712,12 +726,18 @@ local function CreateCategoryOptions(order, name, key, desc)
                     } or nil,
                     miniCCHeaderTopSpacing = isMiniCC and SectionSpacer(5.05) or nil,
                     miniCCHeader = isMiniCC and {
-                        type = "header", name = L["MiniCC Frame Types"], order = 5.1,
+                        type = "header", name = L["MiniCC Frame Groups"], order = 5.1,
                     } or nil,
                     miniCCHeaderBottomSpacing = isMiniCC and SectionSpacer(5.15) or nil,
+                    miniCCGroupsDesc = isMiniCC and {
+                        type = "description", order = 5.18, width = "full", fontSize = "small",
+                        name = "|cff88bbdd" .. L["MiniCC text settings are grouped by module family so similar widgets share the same countdown size."] .. "|r",
+                    } or nil,
                     ccFontSize = isMiniCC and {
                         type = "range", order = 5.2, width = 1.2,
-                        name = L["CC Text Size"], min = 8, max = 36, step = 1,
+                        name = L["CC Frames Text Size"],
+                        desc = L["Applies to MiniCC CC module (enemy crowd controls)."],
+                        min = 8, max = 36, step = 1,
                         get = CatGet(key, "ccFontSize", 18),
                         set = CatRangeSet(key, "ccFontSize"),
                     } or nil,
@@ -728,10 +748,42 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "ccHideCountdownNumbers", false),
                         set = CatSet(key, "ccHideCountdownNumbers"),
                     } or nil,
+                    ccHideSwipe = isMiniCC and {
+                        type = "toggle", order = 5.27, width = 0.8,
+                        name = L["Hide Swipe"],
+                        desc = L["Hide the swipe animation for this frame group (countdown text still shows)."],
+                        get = CatGet(key, "ccHideSwipe", false),
+                        set = CatSet(key, "ccHideSwipe"),
+                    } or nil,
                     ccRowBreak = isMiniCC and RowBreak(5.29) or nil,
+                    friendlyCdFontSize = isMiniCC and {
+                        type = "range", order = 5.291, width = 1.2,
+                        name = L["Friendly CDs Text Size"],
+                        desc = L["Applies to MiniCC Friendly CDs and Friendly Indicators modules."],
+                        min = 8, max = 36, step = 1,
+                        get = CatGet(key, "friendlyCdFontSize", 18),
+                        set = CatRangeSet(key, "friendlyCdFontSize"),
+                    } or nil,
+                    friendlyCdHideCountdownNumbers = isMiniCC and {
+                        type = "toggle", order = 5.292, width = 0.8,
+                        name = L["Hide Numbers"],
+                        desc = L["Hide the text entirely (useful if you only want the swipe edge or stacks)."],
+                        get = CatGet(key, "friendlyCdHideCountdownNumbers", false),
+                        set = CatSet(key, "friendlyCdHideCountdownNumbers"),
+                    } or nil,
+                    friendlyCdHideSwipe = isMiniCC and {
+                        type = "toggle", order = 5.2925, width = 0.8,
+                        name = L["Hide Swipe"],
+                        desc = L["Hide the swipe animation for this frame group (countdown text still shows)."],
+                        get = CatGet(key, "friendlyCdHideSwipe", false),
+                        set = CatSet(key, "friendlyCdHideSwipe"),
+                    } or nil,
+                    friendlyCdRowBreak = isMiniCC and RowBreak(5.293) or nil,
                     nameplateFontSize = isMiniCC and {
                         type = "range", order = 5.3, width = 1.2,
-                        name = L["Nameplates Text Size"], min = 8, max = 36, step = 1,
+                        name = L["Nameplates Text Size"],
+                        desc = L["Applies to MiniCC Nameplates modules."],
+                        min = 8, max = 36, step = 1,
                         get = CatGet(key, "nameplateFontSize", 12),
                         set = CatRangeSet(key, "nameplateFontSize"),
                     } or nil,
@@ -742,10 +794,19 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "nameplateHideCountdownNumbers", false),
                         set = CatSet(key, "nameplateHideCountdownNumbers"),
                     } or nil,
+                    nameplateHideSwipe = isMiniCC and {
+                        type = "toggle", order = 5.37, width = 0.8,
+                        name = L["Hide Swipe"],
+                        desc = L["Hide the swipe animation for this frame group (countdown text still shows)."],
+                        get = CatGet(key, "nameplateHideSwipe", false),
+                        set = CatSet(key, "nameplateHideSwipe"),
+                    } or nil,
                     nameplateRowBreak = isMiniCC and RowBreak(5.39) or nil,
                     portraitFontSize = isMiniCC and {
                         type = "range", order = 5.4, width = 1.2,
-                        name = L["Portraits Text Size"], min = 8, max = 36, step = 1,
+                        name = L["Portraits Text Size"],
+                        desc = L["Applies to MiniCC portrait icons."],
+                        min = 8, max = 36, step = 1,
                         get = CatGet(key, "portraitFontSize", 18),
                         set = CatRangeSet(key, "portraitFontSize"),
                     } or nil,
@@ -756,10 +817,19 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "portraitHideCountdownNumbers", false),
                         set = CatSet(key, "portraitHideCountdownNumbers"),
                     } or nil,
+                    portraitHideSwipe = isMiniCC and {
+                        type = "toggle", order = 5.47, width = 0.8,
+                        name = L["Hide Swipe"],
+                        desc = L["Hide the swipe animation for this frame group (countdown text still shows)."],
+                        get = CatGet(key, "portraitHideSwipe", false),
+                        set = CatSet(key, "portraitHideSwipe"),
+                    } or nil,
                     portraitRowBreak = isMiniCC and RowBreak(5.49) or nil,
                     overlayFontSize = isMiniCC and {
                         type = "range", order = 5.5, width = 1.2,
-                        name = L["Alerts / Overlay Text Size"], min = 8, max = 36, step = 1,
+                        name = L["Alerts / Healer / Timers Text Size"],
+                        desc = L["Applies to MiniCC Alerts, Healer CC, Kick Timer, and Precognition modules."],
+                        min = 8, max = 36, step = 1,
                         get = CatGet(key, "overlayFontSize", 18),
                         set = CatRangeSet(key, "overlayFontSize"),
                     } or nil,
@@ -769,6 +839,13 @@ local function CreateCategoryOptions(order, name, key, desc)
                         desc = L["Hide the text entirely (useful if you only want the swipe edge or stacks)."],
                         get = CatGet(key, "overlayHideCountdownNumbers", false),
                         set = CatSet(key, "overlayHideCountdownNumbers"),
+                    } or nil,
+                    overlayHideSwipe = isMiniCC and {
+                        type = "toggle", order = 5.57, width = 0.8,
+                        name = L["Hide Swipe"],
+                        desc = L["Hide the swipe animation for this frame group (countdown text still shows)."],
+                        get = CatGet(key, "overlayHideSwipe", false),
+                        set = CatSet(key, "overlayHideSwipe"),
                     } or nil,
                     sArenaHeaderTopSpacing = isSArena and SectionSpacer(5.05) or nil,
                     sArenaHeader = isSArena and {
@@ -1345,6 +1422,7 @@ function MCE:GetOptions()
                         inline = true, order = 1.5,
                         hidden = function()
                             return not MCE:IsShinyAurasAvailable()
+                                and not MCE:IsDominosAvailable()
                                 and not MCE:IsElvUIAvailable()
                         end,
                         args = {
@@ -1355,12 +1433,21 @@ function MCE:GetOptions()
                             toggleShinyAuras = {
                                 type = "toggle", order = 1, width = "full",
                                 name = "|cffffd100" .. L["ShinyAuras"] .. "|r",
+                                hidden = function() return not MCE:IsShinyAurasAvailable() end,
                                 desc = L["Routes ShinyAuras cooldowns through the Unit Frames category. Disable this if you want ShinyAuras to keep its native countdowns untouched."],
                                 get = ShinyAurasAdapterEnabled,
                                 set = SetShinyAurasAdapterEnabled,
                             },
-                            toggleElvUI = {
+                            toggleDominos = {
                                 type = "toggle", order = 2, width = "full",
+                                name = "|cffffd100" .. L["Dominos"] .. "|r",
+                                hidden = function() return not MCE:IsDominosAvailable() end,
+                                desc = L["Routes supported Dominos action bar cooldowns through the Action Bars category. Disable this if you want Dominos to keep its native cooldown styling untouched."],
+                                get = DominosAdapterEnabled,
+                                set = SetDominosAdapterEnabled,
+                            },
+                            toggleElvUI = {
+                                type = "toggle", order = 3, width = "full",
                                 name = "|cffffd100" .. L["ElvUI"] .. "|r",
                                 hidden = function() return not MCE:IsElvUIAvailable() end,
                                 desc = L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."],

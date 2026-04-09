@@ -96,7 +96,7 @@ local DB = {
             -- 基础功能
             { type = "SectionHeader", label = "基础功能" },
             { type = "Slider", var = "mapScale", label = "世界地图缩放", default = 1.0, tooltip = "调整世界地图框架大小", min = 0.5, max = 2, step = 0.1 },
-            { type = "CheckBox", var = "isShowCoords", label = "启用地图ID和坐标", default = false, tooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标",  --lnui
+            { type = "CheckBox", var = "isShowCoords", label = "启用地图ID和坐标", default = false, tooltip = "在世界地图上显示地图ID以及玩家和鼠标的坐标",  --lnui 
                 isMasterConfig = true,
                 items = {
                     { type = "Slider", var = "coordsAccuracy", label = "坐标精度", default = 1, tooltip = "坐标显示的小数位数\n0=整数, 1=1位小数, 2=2位小数", min = 0, max = 2, step = 1 },
@@ -178,8 +178,8 @@ local DB = {
                     { CheckBoxvar = "showCityofThreads", Slidervar = "scaleCityofThreads", CheckBoxLabel = "千丝之城" },
                     { CheckBoxvar = "showUndermine", Slidervar = "scaleUndermine", CheckBoxLabel = "安德麦" },
                     { CheckBoxvar = "showTazavesh", Slidervar = "scaleTazavesh", CheckBoxLabel = "塔扎维什" },
-                    { CheckBoxvar = "showSilvermoonCityMidnight", Slidervar = "scaleSilvermoonCityMidnight", CheckBoxLabel = "银月城（至暗之夜）" },
-                    { CheckBoxvar = "showTheTimeways", Slidervar = "scaleTheTimeways", CheckBoxLabel = "千禧阈限（S1赛季）" },
+                    { CheckBoxvar = "showSilvermoonCityMidnight", Slidervar = "scaleSilvermoonCityMidnight", CheckBoxLabel = "银月城（至暗之夜）", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showTheTimeways", Slidervar = "scaleTheTimeways", CheckBoxLabel = "千禧阈限（S1赛季）", SliderDefault = 1.2 },--lnui
                     -- 区域
                     { type = "SectionHeader", label = "区域" },
                     { CheckBoxvar = "showDarkmoonfaire", Slidervar = "scaleDarkmoonfaire", CheckBoxLabel = "暗月马戏团" },
@@ -188,12 +188,12 @@ local DB = {
                     { CheckBoxvar = "showHallowfall", Slidervar = "scaleHallowfall", CheckBoxLabel = "陨圣峪" },
                     { CheckBoxvar = "showAzjKahet", Slidervar = "scaleAzjKahet", CheckBoxLabel = "艾基-卡赫特" },
                     { CheckBoxvar = "showKAresh", Slidervar = "scaleKAresh", CheckBoxLabel = "卡雷什" },
-                    { CheckBoxvar = "showEversongWoods", Slidervar = "scaleEversongWoods", CheckBoxLabel = "永歌森林" },
-                    { CheckBoxvar = "showVoidstorm", Slidervar = "scaleVoidstorm", CheckBoxLabel = "虚影风暴" },
-                    { CheckBoxvar = "showIsleofQuelDanas", Slidervar = "scaleIsleofQuelDanas", CheckBoxLabel = "奎尔丹纳斯岛" },
-                    { CheckBoxvar = "showZulAman", Slidervar = "scaleZulAman", CheckBoxLabel = "祖阿曼" },
-                    { CheckBoxvar = "showHarandar", Slidervar = "scaleHarandar", CheckBoxLabel = "哈籁恩达尔" },
-                    { CheckBoxvar = "showTheDen", Slidervar = "scaleTheDen", CheckBoxLabel = "哈籁恩达尔：大巢穴" }
+                    { CheckBoxvar = "showEversongWoods", Slidervar = "scaleEversongWoods", CheckBoxLabel = "永歌森林", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showVoidstorm", Slidervar = "scaleVoidstorm", CheckBoxLabel = "虚影风暴", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showIsleofQuelDanas", Slidervar = "scaleIsleofQuelDanas", CheckBoxLabel = "奎尔丹纳斯岛", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showZulAman", Slidervar = "scaleZulAman", CheckBoxLabel = "祖阿曼", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showHarandar", Slidervar = "scaleHarandar", CheckBoxLabel = "哈籁恩达尔", SliderDefault = 1.2 },--lnui
+                    { CheckBoxvar = "showTheDen", Slidervar = "scaleTheDen", CheckBoxLabel = "哈籁恩达尔：大巢穴" , SliderDefault = 1.2}--lnui
                 }
             },
         }
@@ -503,11 +503,17 @@ local function initializeSettings()
     changelog:SetJustifyH("LEFT")
     changelog:SetSpacing(10)
     changelog:SetText([[
+【2026.4.3】v1.5.4
+・补充银月城（至暗之夜）黑市和家宅标记
+
+【2026.4.2】v1.5.3
+・补充地下堡幻日广场
+
 【2026.3.27】v1.5.2
 ・补充永歌森林区域地图上的地下堡黑暗回廊
 
 【2026.3.27】v1.5.1
-・添加地下堡黑暗回廊
+・补充地下堡黑暗回廊
 
 【2026.3.23】v1.5
 ・添加标记创建路径点功能，左键创建，右键取消
@@ -516,7 +522,7 @@ local function initializeSettings()
 
 【2026.3.20】v1.4
 标记
-・添加时间流、千禧阈限、宿敌地下堡、剥皮稀有标记
+・补充时间流、千禧阈限、宿敌地下堡、剥皮稀有标记
 代码
 ・调整地图ID和坐标功能的配置结构为父子配置
 

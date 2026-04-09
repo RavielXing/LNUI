@@ -179,7 +179,7 @@
             
             <Frame name="$parentTraits" parentKey="traits" inherits="TalentFrameBaseTemplate" mixin="TalentFrameBaseMixin, TraitsFrameMixin">		
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="$parentTraitsInset" x="5" y="-5"/>
+					<Anchor point="TOPLEFT" relativeTo="$parentTraitsInset" x="5" y="15"/>
 					<Anchor point="BOTTOMRIGHT" relativeTo="$parentTraitsInset" x="-5" y="5"/>
 				</Anchors>	
 				<Frames>

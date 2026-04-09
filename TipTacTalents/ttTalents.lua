@@ -60,7 +60,7 @@ local TTT_TEXT = {
 	ailAndGSPrefix = STAT_AVERAGE_ITEM_LEVEL, -- Item Level
 	onlyGSPrefix = "GearScore",
 	loading = SEARCH_LOADING_TEXT, -- Loading...
-	outOfRange = ERR_SPELL_OUT_OF_RANGE:sub(1, -2), -- Out of range.
+	outOfRange = ERR_SPELL_OUT_OF_RANGE:sub(1, -4), -- Out of range.
 	none = NONE_KEY, -- None
 	-- na = NOT_APPLICABLE:lower() -- N/A
 };

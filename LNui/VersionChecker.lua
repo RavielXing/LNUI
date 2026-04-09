@@ -2,11 +2,9 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 467
+    local version = 471
     local minVersion = 1.0
-    
-    -- 12.0优化：使用更规范的SavedVariables命名，避免全局冲突
-    -- 建议在实际使用时在.toc文件中定义：## SavedVariables: LNuiVersionCheckerDB
+
     local function InitDB()
         if not LNuiVersionCheckerDB then
             LNuiVersionCheckerDB = {}
@@ -19,15 +17,13 @@
     end
     
     local VC_DB = InitDB()
-    
-    -- 12.0优化：使用更现代的初始化方式，支持ADDON_LOADED和PLAYER_LOGIN
+
     local isInitialized = false
     
     local function OnEvent(self, event, ...)
         if event == "ADDON_LOADED" then
             local loadedAddon = ...
             if loadedAddon == addonName then
-                -- 插件自身加载完成，此时SavedVariables已可用
                 VC_DB = InitDB()
             end
         elseif event == "PLAYER_LOGIN" then
@@ -43,7 +39,6 @@
     VC:SetScript("OnEvent", OnEvent)
     
     function VC:Initialize()
-        -- 12.0优化：检查API可用性，提供优雅降级
         if not C_ChatInfo then
             print("|cff19CCF9[老农整合包]:|r 版本检测功能需要C_ChatInfo API支持")
             return
@@ -67,14 +62,12 @@
         end
         
         -- 上线后5分钟向公会广播
-        -- 12.0优化：使用更可靠的延迟机制
         local delay = 300 -- 5分钟
         C_Timer.After(delay, function()
             self:BroadcastToGuild()
         end)
         
         -- 注册接收处理和队伍变化事件
-        -- 12.0优化：使用更精确的GROUP_ROSTER_UPDATE处理
         self:RegisterEvent("CHAT_MSG_ADDON")
         self:RegisterEvent("GROUP_ROSTER_UPDATE")
         self:RegisterEvent("PLAYER_ENTERING_WORLD") -- 新增：进入世界时检查队伍状态
@@ -101,8 +94,6 @@
         frame:SetScript("OnDragStart", frame.StartMoving)
         frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
         frame:SetFrameStrata("DIALOG")
-        
-        -- 12.0优化：添加窗口关闭时的清理逻辑
         frame:SetScript("OnHide", function(self)
             if self.timer then
                 self.timer:Cancel()
@@ -140,20 +131,23 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年4月1日更新内容][467版]：|r
-1.老农工具箱(LNui)升级到20260330
-2.多米诺动作条(Dominos)升级到11.2.20
-3.技能冷却计时(MinimalistCooldownEdge)升级到3.7.2
-4.全职业天赋汇总(MurlokExport)升级到20260401.022403
-5.姓名板助手(Platynator)升级到358
-6.团队报警(DBM)（DBM-Core-12.0.35、DBM-Dungeons-r241）
-7.属性溢出提示(TrueStatValues)升级到20260331
-8.集合石(MeetingStone)升级到20260331
-9.控制技能提示(MiniCC)升级到3.1.0
-10.地图标记(HandyNotes)各模块升级到143
-11.SUF头像增强(ShadowedUnitFrames)升级到4.5.0-beta
-12.家宅装饰清单(HomeBound)升级到1.39_CN
-13.稀有精英探测(RareScanner)升级到12.0.1.20
+        content:SetText([[|cff19CCF9[2026年4月9日更新内容][471版]：|r
+1.控制技能提示(MiniCC)升级到3.6.0
+2.任务增强(BtWQuests)升级到2.61.1
+3.全职业天赋汇总(MurlokExport)升级到20260408.020836
+4.SUF头像增强(ShadowedUnitFrames)升级到4.5.1-beta-midnight
+5.客人订单助手(DFCN_PatronOffers)升级到1.44
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.7.9
+7.姓名板助手(Platynator)升级到361
+8.稀有精英探测(RareScanner)升级到12.0.1.21
+9.老农工具箱(LNui)升级到20260407
+10.目标姓名板标记(TargetNameplateIndicator)升级到1.63-1
+11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.26
+12.Cell团队框架(Cell)升级到275.8-skye
+13.装备升級提示(ItemUpgradeTip)升级到4.2.1
+|cff20c00014.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)新增|r
+|cFFFF000015.团队报警（DBM-Core、DBM-Dungeons）下架
+(Interface\AddOns里，请删除DBM相关共22个文件夹)|r
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
@@ -199,12 +193,10 @@
     -- 向公会广播
     function VC:BroadcastToGuild()
         if IsInGuild() then
-            -- 12.0优化：添加错误处理，防止通信失败导致脚本错误
             local success, err = pcall(function()
                 C_ChatInfo.SendAddonMessage(prefix, tostring(version), "GUILD")
             end)
             if not success and VC_DB.firstRun then
-                -- 仅首次运行时输出调试信息，避免刷屏
                 -- print("|cff19CCF9[老农整合包]:|r 公会广播失败: " .. tostring(err))
             end
         end
@@ -217,8 +209,7 @@
 
         local _, instanceType = IsInInstance()
         local channel
-        
-        -- 12.0优化：更精确地判断频道类型
+
         if instanceType == "pvp" or instanceType == "arena" then
             channel = "BATTLEGROUND"       -- 战场/竞技场
         elseif instanceType == "party" or instanceType == "raid" or instanceType == "scenario" then
@@ -227,8 +218,7 @@
             -- 野外队伍，根据是否在团队选择频道
             channel = IsInRaid() and "RAID" or "PARTY"
         end
-        
-        -- 12.0优化：添加错误处理
+
         local success, err = pcall(function()
             C_ChatInfo.SendAddonMessage(prefix, tostring(version), channel)
         end)
@@ -240,7 +230,6 @@
 
     -- 队伍更新处理
     function VC:OnGroupUpdate()
-        -- 12.0优化：更精确地检测队伍状态变化
         local currentlyInGroup = IsInGroup() or IsInRaid()
         
         -- 检查是否新加入队伍（从不在队伍到在队伍）
@@ -258,8 +247,7 @@
     -- 消息接收处理
     function VC:OnChatMessage(addonPrefix, message, channelType, sender)
         if addonPrefix ~= prefix then return end
-        
-        -- 12.0优化：更严格的自身消息过滤
+
         local playerName = UnitName("player")
         local senderName = sender and (sender:match("^([^-]+)") or sender) -- 移除服务器后缀
         if senderName == playerName then return end  -- 忽略自己
@@ -274,7 +262,7 @@
         
         if remoteVersion > version and (currentTime - lastNotify >= 43200) then
             VC_DB.lastNotify = currentTime
-            print("|cff19CCF9[老农整合包]:|r "..format("发现新版本 |cFFFFFF00(%s版)|r 可用！请及时更新。", remoteVersion))
+            print("|TInterface/AddOns/LNui/Media/laonong:20|t|cff19CCF9[老农整合包]:|r "..format("发现新版本 |cFFFFFF00(%s版)|r 可用，请及时更新！", remoteVersion))
             
             -- 12.0优化：可选的音效提醒（需要用户确认）
             -- if VC_DB.enableSound then

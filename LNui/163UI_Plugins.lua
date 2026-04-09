@@ -106,40 +106,42 @@ do
         square = tonumber(msg) or DEFAULT_SQUARE
         if f and f:IsVisible() then
             f:Hide()
+            f = nil
         else
-            if not f then
-              f = CreateFrame('Frame', "ALIGN163FRAME", UIParent)
-              f:SetAllPoints(UIParent)
-              f.verticals = {}
-              f.horizons = {}
-            end
+            f = CreateFrame('Frame', "ALIGN163FRAME", UIParent)
+            f:SetAllPoints(UIParent)
+            f.verticals = {}
+            f.horizons = {}
             f:Show()
 
-            for i=1, GetScreenHeight()/square do
-              local t = f.verticals[i]
-              if not t then
-                t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
-                f.verticals[i] = t
-              end
-              t:Show()
-              t:SetColorTexture(i == 1 and 1 or 0, 0, 0, 0.5)
-              t:SetPoint('TOPLEFT', f, 'LEFT', 0, math.floor(i/2)*(1-i%2*2)*square-1)
-              t:SetPoint('BOTTOMRIGHT', f, 'RIGHT', 0, math.floor(i/2)*(1-i%2*2)*square)
+            local screenW = GetScreenWidth()
+            local screenH = GetScreenHeight()
+            
+            -- 竖线：从左到右排列，覆盖整个屏幕宽度
+            local numVertical = math.floor(screenW / square)
+            for i = 0, numVertical do
+                local t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
+                f.verticals[i+1] = t
+                t:SetColorTexture(i == numVertical/2 and 1 or 0, 0, 0, 0.5)
+                
+                local x = i * square
+                -- 从TOPLEFT到BOTTOMLEFT，x变化形成竖线
+                t:SetPoint('TOPLEFT', f, 'TOPLEFT', x - 1, 0)
+                t:SetPoint('BOTTOMRIGHT', f, 'BOTTOMLEFT', x + 1, 0)
             end
-            for i=math.floor(GetScreenHeight()/square)+1, #f.verticals do f.verticals[i]:Hide() end
 
-            for i=1, GetScreenWidth()/square do
-              local t = f.horizons[i]
-              if not t then
-                t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
-                f.horizons[i] = t
-              end
-              t:Show()
-              t:SetColorTexture(i == 1 and 1 or 0, 0, 0, 0.5)
-              t:SetPoint('TOPLEFT', f, 'TOP', math.floor(i/2)*(1-i%2*2)*square-1, 0)
-              t:SetPoint('BOTTOMRIGHT', f, 'BOTTOM', math.floor(i/2)*(1-i%2*2)*square, 0)
+            -- 横线：从上到下排列，覆盖整个屏幕高度
+            local numHorizontal = math.floor(screenH / square)
+            for i = 0, numHorizontal do
+                local t = f:CreateTexture(nil, 'BACKGROUND', nil, -8)
+                f.horizons[i+1] = t
+                t:SetColorTexture(i == numHorizontal/2 and 1 or 0, 0, 0, 0.5)
+                
+                local y = -i * square  -- 负值表示向下
+                -- 从TOPLEFT到TOPRIGHT，y变化形成横线
+                t:SetPoint('TOPLEFT', f, 'TOPLEFT', 0, y + 1)
+                t:SetPoint('BOTTOMRIGHT', f, 'TOPRIGHT', 0, y - 1)
             end
-            for i=math.floor(GetScreenWidth()/square)+1, #f.horizons do f.horizons[i]:Hide() end
         end
     end
 end

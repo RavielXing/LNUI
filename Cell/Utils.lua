@@ -22,6 +22,14 @@ Cell.isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 Cell.isMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
 Cell.isTWW = LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_WAR_WITHIN
 
+-------------------------------------------------
+-- 12.0+ API compatibility shims
+-------------------------------------------------
+-- IsEncounterInProgress moved to C_InstanceEncounter namespace in 12.0
+if not IsEncounterInProgress and C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress then
+    IsEncounterInProgress = C_InstanceEncounter.IsEncounterInProgress
+end
+
 if Cell.isRetail then
     Cell.flavor = "retail"
 elseif Cell.isMists then
@@ -563,8 +571,13 @@ function F.Copy(t)
 end
 
 function F.TContains(t, v)
+    if not t then return false end
+    if F.IsValueNonSecret and not F.IsValueNonSecret(v) then return false end
+
     for _, value in pairs(t) do
-        if value == v then return true end
+        if (not F.IsValueNonSecret or F.IsValueNonSecret(value)) and value == v then
+            return true
+        end
     end
     return false
 end
@@ -974,6 +987,20 @@ function F.IterateSharedUnitButtons(func)
     end
 end
 
+local function IsTruthyOrSecret(value)
+    if value == nil then
+        return false
+    end
+    if not F.IsValueNonSecret(value) then
+        return true
+    end
+    return value == true or value == 1
+end
+
+local function IsUnitMatchOrSecret(unit1, unit2)
+    return IsTruthyOrSecret(UnitIsUnit(unit1, unit2))
+end
+
 function F.GetUnitButtonByUnit(unit, getSpotlights, getQuickAssist)
     if not unit then return end
 
@@ -994,7 +1021,7 @@ function F.GetUnitButtonByUnit(unit, getSpotlights, getQuickAssist)
     if getSpotlights then
         spotlights = {}
         for _, b in pairs(Cell.unitButtons.spotlight) do
-            if b.unit and UnitIsUnit(b.unit, unit) then
+            if b.unit and IsUnitMatchOrSecret(b.unit, unit) then
                 tinsert(spotlights, b)
             end
         end
@@ -1046,9 +1073,13 @@ function F.HandleUnitButton(type, unit, func, ...)
     end
 
     for _, b in pairs(Cell.unitButtons.spotlight) do
-        if b.states.unit and UnitIsUnit(b.states.unit, unit) then
-            func(b, ...)
-            handled = true
+        if b.states.unit then
+            local isMatch = UnitIsUnit(b.states.unit, unit)
+            -- UnitIsUnit may return a secret boolean on Midnight; treat secret as true
+            if not F.IsValueNonSecret(isMatch) or isMatch then
+                func(b, ...)
+                handled = true
+            end
         end
     end
 
@@ -1057,6 +1088,13 @@ end
 
 function F.UpdateTextWidth(fs, text, width, relativeTo)
     if not text or not width then return end
+
+    -- Midnight: text may be a secret string (e.g. NPC names); cannot do Lua string
+    -- operations on secrets. SetText is C-level and handles secrets directly.
+    if not F.IsValueNonSecret(text) then
+        fs:SetText(text)
+        return
+    end
 
     if width == "unlimited" then
         fs:SetText(text)
@@ -1161,7 +1199,7 @@ function F.GetUnitClassColor(unit, class, guid)
     class = class or select(2, UnitClass(unit))
     guid = guid or UnitGUID(unit)
 
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
+    if UnitIsPlayer(unit) or IsTruthyOrSecret(UnitInPartyIsAI(unit)) then -- player
         return F.GetClassColor(class)
     elseif F.IsPet(guid, unit) then -- pet
         return 0.5, 0.5, 1
@@ -1427,31 +1465,38 @@ end
 
 function F.UnitInGroup(unit, ignorePets)
     if ignorePets then
-        return UnitIsUnit(unit, "player") or UnitInParty(unit) or UnitInRaid(unit) or UnitInPartyIsAI(unit)
+        return IsUnitMatchOrSecret(unit, "player")
+            or IsTruthyOrSecret(UnitInParty(unit))
+            or IsTruthyOrSecret(UnitInRaid(unit))
+            or IsTruthyOrSecret(UnitInPartyIsAI(unit))
     else
-        return UnitIsUnit(unit, "player") or UnitIsUnit(unit, "pet") or UnitPlayerOrPetInParty(unit) or UnitPlayerOrPetInRaid(unit) or UnitInPartyIsAI(unit)
+        return IsUnitMatchOrSecret(unit, "player")
+            or IsUnitMatchOrSecret(unit, "pet")
+            or IsTruthyOrSecret(UnitPlayerOrPetInParty(unit))
+            or IsTruthyOrSecret(UnitPlayerOrPetInRaid(unit))
+            or IsTruthyOrSecret(UnitInPartyIsAI(unit))
     end
 end
 
 -- UnitTokenFromGUID
 function F.GetTargetUnitID(target)
-    if UnitIsUnit(target, "player") then
+    if IsUnitMatchOrSecret(target, "player") then
         return "player"
-    elseif UnitIsUnit(target, "pet") then
+    elseif IsUnitMatchOrSecret(target, "pet") then
         return "pet"
     end
 
     if not F.UnitInGroup(target) then return end
 
-    if UnitIsPlayer(target) or UnitInPartyIsAI(target) then
+    if UnitIsPlayer(target) or IsTruthyOrSecret(UnitInPartyIsAI(target)) then
         for unit in F.IterateGroupMembers() do
-            if UnitIsUnit(target, unit) then
+            if IsUnitMatchOrSecret(target, unit) then
                 return unit
             end
         end
     else
         for unit in F.IterateGroupPets() do
-            if UnitIsUnit(target, unit) then
+            if IsUnitMatchOrSecret(target, unit) then
                 return unit
             end
         end
@@ -1459,15 +1504,15 @@ function F.GetTargetUnitID(target)
 end
 
 function F.GetTargetPetID(target)
-    if UnitIsUnit(target, "player") then
+    if IsUnitMatchOrSecret(target, "player") then
         return "pet"
     end
 
     if not F.UnitInGroup(target) then return end
 
-    if UnitIsPlayer(target) or UnitInPartyIsAI(target) then
+    if UnitIsPlayer(target) or IsTruthyOrSecret(UnitInPartyIsAI(target)) then
         for unit in F.IterateGroupMembers() do
-            if UnitIsUnit(target, unit) then
+            if IsUnitMatchOrSecret(target, unit) then
                 return F.GetPetUnit(unit)
             end
         end
@@ -1485,7 +1530,7 @@ function F.IsFriend(unitFlags)
 end
 
 function F.IsPlayer(guid)
-    if guid then
+    if guid and F.IsValueNonSecret(guid) then
         return string.find(guid, "^Player")
     end
 end
@@ -1494,46 +1539,46 @@ function F.IsPet(guid, unit)
     if unit then
         return strfind(unit, "pet%d*$")
     end
-    if guid then
+    if guid and F.IsValueNonSecret(guid) then
         return string.find(guid, "^Pet")
     end
 end
 
 function F.IsNPC(guid)
-    if guid then
+    if guid and F.IsValueNonSecret(guid) then
         return string.find(guid, "^Creature")
     end
 end
 
 function F.IsVehicle(guid)
-    if guid then
+    if guid and F.IsValueNonSecret(guid) then
         return string.find(guid, "^Vehicle")
     end
 end
 
 function F.GetTargetUnitInfo()
-    if UnitIsUnit("target", "player") then
+    if IsUnitMatchOrSecret("target", "player") then
         return "player", UnitName("player"), UnitClassBase("player")
-    elseif UnitIsUnit("target", "pet") then
+    elseif IsUnitMatchOrSecret("target", "pet") then
         return "pet", UnitName("pet")
     end
     if not F.UnitInGroup("target") then return end
 
     if IsInRaid() then
         for i = 1, GetNumGroupMembers() do
-            if UnitIsUnit("target", "raid"..i) then
+            if IsUnitMatchOrSecret("target", "raid"..i) then
                 return "raid"..i, UnitName("raid"..i), UnitClassBase("raid"..i)
             end
-            if UnitIsUnit("target", "raidpet"..i) then
+            if IsUnitMatchOrSecret("target", "raidpet"..i) then
                 return "raidpet"..i, UnitName("raidpet"..i)
             end
         end
     elseif IsInGroup() then
         for i = 1, GetNumGroupMembers()-1 do
-            if UnitIsUnit("target", "party"..i) then
+            if IsUnitMatchOrSecret("target", "party"..i) then
                 return "party"..i, UnitName("party"..i), UnitClassBase("party"..i)
             end
-            if UnitIsUnit("target", "partypet"..i) then
+            if IsUnitMatchOrSecret("target", "partypet"..i) then
                 return "partypet"..i, UnitName("partypet"..i)
             end
         end
@@ -2004,6 +2049,8 @@ local function predicate(...)
 end
 
 function F.FindAuraById(unit, type, spellId)
+    -- 12.0+: skip when aura data is restricted (secret values)
+    if Cell.isMidnight and F.IsAuraRestricted() then return nil end
     if type == "BUFF" then
         return AuraUtil.FindAura(predicate, unit, "HELPFUL", spellId)
     else
@@ -2017,6 +2064,8 @@ if Cell.isRetail then
         if Cell.isMidnight and F.IsAuraRestricted() then return {} end
         local debuffs = {}
         AuraUtil.ForEachAura(unit, "HARMFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
+            -- Guard: spellId may be secret even when IsAuraRestricted is false
+            if not F.IsValueNonSecret(spellId) then return end
             if spellIds[spellId] then
                 debuffs[spellId] = I.CheckDebuffType(debuffType, spellId)
             end
@@ -2029,6 +2078,8 @@ if Cell.isRetail then
         if Cell.isMidnight and F.IsAuraRestricted() then return {} end
         local debuffs = {}
         AuraUtil.ForEachAura(unit, "HARMFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
+            -- Guard: spellId/debuffType may be secret even when IsAuraRestricted is false
+            if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(debuffType) then return end
             if types == "all" or types[debuffType] then
                 debuffs[spellId] = I.CheckDebuffType(debuffType, spellId)
             end
@@ -2291,11 +2342,15 @@ local harmItems = {
 local UnitInSpellRange
 if C_Spell and C_Spell.IsSpellInRange then
     UnitInSpellRange = function(spellName, unit)
-        return IsSpellInRange(spellName, unit)
+        local r = IsSpellInRange(spellName, unit)
+        if not F.IsValueNonSecret(r) then return nil end
+        return r and true or false
     end
 else
     UnitInSpellRange = function(spellName, unit)
-        return IsSpellInRange(spellName, unit) == 1
+        local result = IsSpellInRange(spellName, unit)
+        if not F.IsValueNonSecret(result) then return nil end
+        return result == 1
     end
 end
 
@@ -2348,65 +2403,119 @@ end
 
 rc:SetScript("OnEvent", DELAYED_SPELLS_CHANGED)
 
+local function GetNonSecretBoolean(value, fallback)
+    if not F.IsValueNonSecret(value) then
+        return fallback
+    end
+    return value and true or false
+end
+
+local function GetNonSecretRangeResult(value, fallback)
+    if value == nil then
+        return fallback
+    end
+    if not F.IsValueNonSecret(value) then
+        return fallback
+    end
+    if value == true or value == 1 then
+        return true
+    end
+    if value == false or value == 0 then
+        return false
+    end
+    return fallback
+end
+
 function F.IsInRange(unit, check)
-    if not UnitIsVisible(unit) then
+    local visible = GetNonSecretBoolean(UnitIsVisible(unit), false)
+    if not visible then
         return false
     end
 
-    if UnitIsUnit("player", unit) then
+    local isPlayerUnit = GetNonSecretBoolean(UnitIsUnit("player", unit), false)
+    if isPlayerUnit then
         return true
 
     elseif not check and F.UnitInGroup(unit) then
         -- NOTE: UnitInRange only works with group players/pets
         --! but not available for PLAYER PET when SOLO
         local inRange, checked = UnitInRange(unit)
-        -- Midnight 12.0.0+: UnitInRange returns secret booleans during restricted contexts
-        if Cell.isMidnight and issecretvalue and issecretvalue(checked) then
+        local checkedBool = GetNonSecretBoolean(checked, nil)
+        if checkedBool ~= true then
             return F.IsInRange(unit, true)
         end
-        if not checked then
-            return F.IsInRange(unit, true)
-        end
-        return inRange
+        return GetNonSecretBoolean(inRange, true)
 
     else
-        if UnitCanAssist("player", unit) then -- or UnitCanCooperate("player", unit)
-            if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
+        local canAssist = GetNonSecretBoolean(UnitCanAssist("player", unit), false)
+        if canAssist then -- or UnitCanCooperate("player", unit)
+            local isConnected = GetNonSecretBoolean(UnitIsConnected(unit), false)
+            local inSamePhase = GetNonSecretBoolean(UnitInSamePhase(unit), false)
+            if not (isConnected and inSamePhase) then
                 return false
             end
 
-            if UnitIsDead(unit) then
+            local isDead = GetNonSecretBoolean(UnitIsDead(unit), false)
+            if isDead then
                 if spell_dead then
-                    return UnitInSpellRange(spell_dead, unit)
+                    local deadInRange = GetNonSecretRangeResult(UnitInSpellRange(spell_dead, unit), nil)
+                    if deadInRange ~= nil then
+                        return deadInRange
+                    end
                 end
             elseif spell_friend then
-                return UnitInSpellRange(spell_friend, unit)
+                local friendInRange = GetNonSecretRangeResult(UnitInSpellRange(spell_friend, unit), nil)
+                if friendInRange ~= nil then
+                    return friendInRange
+                end
             end
 
             local inRange, checked = UnitInRange(unit)
-            -- Midnight 12.0.0+: UnitInRange returns secret booleans during restricted contexts
-            if Cell.isMidnight and issecretvalue and issecretvalue(checked) then
+            local checkedBool = GetNonSecretBoolean(checked, nil)
+            if checkedBool ~= true then
                 -- Skip, fall through to pet/interact checks below
-            elseif checked then
-                return inRange
+            else
+                return GetNonSecretBoolean(inRange, true)
             end
 
-            if UnitIsUnit(unit, "pet") and spell_pet then
+            local isPet = GetNonSecretBoolean(UnitIsUnit(unit, "pet"), false)
+            if isPet and spell_pet then
                 -- no spell_friend, use spell_pet
-                return UnitInSpellRange(spell_pet, unit)
+                local petInRange = GetNonSecretRangeResult(UnitInSpellRange(spell_pet, unit), nil)
+                if petInRange ~= nil then
+                    return petInRange
+                end
             end
 
-        elseif UnitCanAttack("player", unit) then
-            if UnitIsDead(unit) then
-                return CheckInteractDistance(unit, 4) -- 28 yards
-            elseif spell_harm then
-                return UnitInSpellRange(spell_harm, unit)
+        else
+            local canAttack = GetNonSecretBoolean(UnitCanAttack("player", unit), false)
+            if canAttack then
+                local isDead = GetNonSecretBoolean(UnitIsDead(unit), false)
+                if isDead then
+                    local deadInteract = GetNonSecretRangeResult(CheckInteractDistance(unit, 4), nil)
+                    if deadInteract ~= nil then
+                        return deadInteract -- 28 yards
+                    end
+                elseif spell_harm then
+                    local harmInRange = GetNonSecretRangeResult(UnitInSpellRange(spell_harm, unit), nil)
+                    if harmInRange ~= nil then
+                        return harmInRange
+                    end
+                end
+
+                local itemInRange = GetNonSecretRangeResult(IsItemInRange(harmItems[playerClass], unit), nil)
+                if itemInRange ~= nil then
+                    return itemInRange
+                end
             end
-            return IsItemInRange(harmItems[playerClass], unit)
         end
 
         if not InCombatLockdown() then
-            return CheckInteractDistance(unit, 4) -- 28 yards
+            local interactInRange = GetNonSecretRangeResult(CheckInteractDistance(unit, 4), nil)
+            if interactInRange ~= nil then
+                return interactInRange -- 28 yards
+            end
+            return false
         end
 
         return true
@@ -2509,12 +2618,16 @@ end
 -------------------------------------------------
 -- Secret value utilities (Patch 12.0.0+)
 -------------------------------------------------
--- issecretvalue() is a native WoW API available in 12.0.0+
-function F.IsSecretValue(val)
-    if issecretvalue then
-        return issecretvalue(val)
-    end
-    return false
+-- issecretvalue() and hasanysecretvalues() are native WoW APIs available in 12.0.0+.
+-- Convention: these globals are ONLY referenced inside Utils.lua wrapper implementations.
+-- All other files use F.IsValueNonSecret(), F.HasAnySecretValues(), etc.
+
+-- Varargs check: returns true if ANY argument is a secret value.
+-- Wraps the global hasanysecretvalues() with a Cell.isMidnight guard.
+function F.HasAnySecretValues(...)
+    if not Cell.isMidnight then return false end
+    if not hasanysecretvalues then return false end
+    return hasanysecretvalues(...)
 end
 
 -- GetRestrictedActionStatus() returns non-secret boolean
@@ -2563,4 +2676,103 @@ function F.IsValueNonSecret(val)
     if not Cell.isMidnight then return true end
     if not issecretvalue then return true end
     return not issecretvalue(val)
+end
+
+-------------------------------------------------
+-- Midnight communication helpers
+-------------------------------------------------
+local restrictedChatTypes = {
+    PARTY = true,
+    PARTY_LEADER = true,
+    RAID = true,
+    RAID_LEADER = true,
+    RAID_WARNING = true,
+    INSTANCE_CHAT = true,
+    INSTANCE_CHAT_LEADER = true,
+    WHISPER = true,
+    GUILD = true,
+    OFFICER = true,
+    CHANNEL = true,
+}
+
+local restrictedAddonChannels = {
+    PARTY = true,
+    RAID = true,
+    INSTANCE_CHAT = true,
+    WHISPER = true,
+    GUILD = true,
+    OFFICER = true,
+    CHANNEL = true,
+}
+
+function F.IsCommRestricted()
+    if not Cell.isMidnight then return false end
+    if IsEncounterInProgress and IsEncounterInProgress() then return true end
+    if C_MythicPlus and C_MythicPlus.IsRunActive and C_MythicPlus.IsRunActive() then return true end
+    if C_PvP and C_PvP.IsActiveBattlefield and C_PvP.IsActiveBattlefield() then return true end
+    return false
+end
+
+function F.IsSecretContextActive()
+    return F.IsAuraRestricted() or F.IsCooldownRestricted() or F.IsCommRestricted()
+end
+
+function F.GetGroupCommChannel()
+    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
+        return "INSTANCE_CHAT"
+    elseif IsInRaid() then
+        return "RAID"
+    elseif IsInGroup() then
+        return "PARTY"
+    end
+end
+
+function F.CanSendChatMessage(chatType)
+    if not chatType then return false end
+    if not Cell.isMidnight then return true end
+    if restrictedChatTypes[chatType] and F.IsCommRestricted() then
+        return false
+    end
+    return true
+end
+
+function F.TrySendChatMessage(msg, chatType, language, target)
+    if not msg or msg == "" or not chatType then return false end
+    msg = tostring(msg)
+    if not F.CanSendChatMessage(chatType) then
+        F.Debug("Cell: Chat suppressed - restricted context ("..tostring(chatType)..")")
+        return false
+    end
+    SendChatMessage(msg, chatType, language, target)
+    return true
+end
+
+function F.CanSendAddonMessage(channel)
+    if not channel then return false end
+    if not Cell.isMidnight then return true end
+    if restrictedAddonChannels[channel] and F.IsCommRestricted() then
+        return false
+    end
+    return true
+end
+
+function F.TrySendAddonMessage(prefix, message, channel, target)
+    if not prefix or not message or not channel then return false end
+    if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return false end
+    message = tostring(message)
+    if not F.CanSendAddonMessage(channel) then
+        F.Debug("Cell: Addon message suppressed - restricted context ("..tostring(prefix)..")")
+        return false
+    end
+    C_ChatInfo.SendAddonMessage(prefix, message, channel, target)
+    return true
+end
+
+function F.SendRequestAddonMessage(prefix, message, target)
+    local channel = F.GetGroupCommChannel()
+    if not channel then
+        F.Debug("Cell: Addon message suppressed - no group channel ("..tostring(prefix)..")")
+        return false
+    end
+    return F.TrySendAddonMessage(prefix, message, channel, target)
 end

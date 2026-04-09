@@ -11,9 +11,9 @@
 ## Category-zhTW: PVP
 ## Notes: Shows CC and important spells on frames/nameplates/alerts in PvP.
 ## Author: Verz
-## Version: 3.1.0
+## Version: 3.6.0
 ## SavedVariables: MiniCCDB
-## OptionalDeps: ElvUI, Grid2, DandersFrames, FrameSort, Masque, TPerl
+## OptionalDeps: ElvUI, Grid2, DandersFrames, FrameSort, Masque, TPerl, TidyPlates_ThreatPlates, VuhDo, BuzzardFrames, NDui
 ## X-Curse-Project-ID: 1439482
 
 Libs\LibStub\LibStub.lua
@@ -31,12 +31,10 @@ Locales\zhTW.lua
 Utils\Scheduler.lua
 Utils\Units.lua
 Utils\Array.lua
-Utils\SpellCache.lua
 Utils\FontUtil.lua
 Utils\ModuleUtil.lua
 Utils\SlotDistribution.lua
 Utils\WoWEx.lua
-Utils\PvPTalentSync.lua
 
 Core\MiniFramework.lua
 Core\InstanceOptions.lua
@@ -44,8 +42,8 @@ Core\IconSlotContainer.lua
 Core\UnitAuraWatcher.lua
 Core\Inspector.lua
 Core\Frames.lua
-Core\FriendlyCooldownTalents.lua
 Core\TrinketsTracker.lua
+Core\ProfileManager.lua
 
 Modules\CrowdControlModule.lua
 Modules\HealerCrowdControlModule.lua
@@ -55,7 +53,13 @@ Modules\NameplatesModule.lua
 Modules\KickTimerModule.lua
 Modules\FriendlyIndicatorModule.lua
 Modules\PrecogGuesserModule.lua
-Modules\FriendlyCooldownTrackerModule.lua
+Modules\FriendlyCooldowns\PvPTalentSync.lua
+Modules\FriendlyCooldowns\Talents.lua
+Modules\FriendlyCooldowns\Rules.lua
+Modules\FriendlyCooldowns\Observer.lua
+Modules\FriendlyCooldowns\Brain.lua
+Modules\FriendlyCooldowns\Display.lua
+Modules\FriendlyCooldowns\Module.lua
 Modules\TestModeManager.lua
 
 Config\Migrator.lua
@@ -72,5 +76,6 @@ Config\FriendlyIndicator.lua
 Config\FriendlyCooldownTracker.lua
 Config\OtherAddons.lua
 Config\Miscellaneous.lua
+Config\Profiles.lua
 
 MiniCC.lua

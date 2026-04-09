@@ -121,7 +121,7 @@ local ExtraColumnUpdater = function(line, widget, idx, colIdx)
     local tab = TS.TABS[TS.Frame().tabIdx]
     local text, r, g, b = "", 1, 1, 1
     local ids = widget.ids
-if tab.tab == "坚韧钥石（第3赛季）" then
+if tab.tab == "坚韧钥石（第1赛季）" then
     if ids == 0 then
         local player = line.player
         local score = player.mscore or 0  -- 关键修改：没有分数时显示0

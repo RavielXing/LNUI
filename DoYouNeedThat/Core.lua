@@ -66,7 +66,10 @@ end
 
 function AddOn:kirriGetLinkDebug(message)
     local LOOT_ITEM_PATTERN = _G['LOOT_ITEM_SELF']:gsub("%%s", "(.+)")
-    local link = message:match(LOOT_ITEM_PATTERN)
+    
+    -- 同样添加转换
+    message = tostring(message)
+    local link = string.match(message, LOOT_ITEM_PATTERN)
 
     if not link then
         return
@@ -77,21 +80,25 @@ end
 
 function AddOn:getItemLinkFromChat(message)
     self.Debug("getItemLinkFromChat")
+    
+    -- 新增：将受保护的聊天消息转换为普通字符串
+    message = tostring(message)
+    
     local LOOT_ITEM_PATTERN = _G['LOOT_ITEM']:gsub("%%s", "(.+)")
     local LOOT_ITEM_PUSHED_PATTERN = _G['LOOT_ITEM_PUSHED']:gsub("%%s", "(.+)")
     local LOOT_ITEM_MULTIPLE_PATTERN = _G['LOOT_ITEM_MULTIPLE']:gsub("%%s", "(.+)")
     local LOOT_ITEM_PUSHED_MULTIPLE_PATTERN = _G['LOOT_ITEM_PUSHED_MULTIPLE']:gsub("%%s", "(.+)")
 
-    local _, link = message:match(LOOT_ITEM_MULTIPLE_PATTERN)
+    local _, link = string.match(message, LOOT_ITEM_MULTIPLE_PATTERN)
 
     if not link then
-        _, link = message:match(LOOT_ITEM_PUSHED_MULTIPLE_PATTERN)
+        _, link = string.match(message, LOOT_ITEM_PUSHED_MULTIPLE_PATTERN)
 
         if not link then
-            _, link = message:match(LOOT_ITEM_PATTERN)
+            _, link = string.match(message, LOOT_ITEM_PATTERN)
 
             if not link then
-                _, link = message:match(LOOT_ITEM_PUSHED_PATTERN)
+                _, link = string.match(message, LOOT_ITEM_PUSHED_PATTERN)
 
                 if not link then
                     return

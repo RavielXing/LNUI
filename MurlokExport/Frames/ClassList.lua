@@ -116,7 +116,14 @@ end
 
 ClassListFrameMixin = {}
 function ClassListFrameMixin:OnLoad()
-	self:SetTabs(self.ClassInset, 2, MURLOKEXPORT_TAB_MYTHIC_PLUS, MURLOKEXPORT_TAB_SOLO_PVP)
+	local tabConfig = {}
+	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, atlas = "GM-icon-difficulty-mythicSelected"}
+	tabConfig[2] = {title = MURLOKEXPORT_TAB_SOLO_PVP, atlas = "UI-HUD-UnitFrame-Player-PVP-FFAIcon"}
+	tabConfig[3] = {title = MURLOKEXPORT_TAB_2V2_PVP, atlas = "UI-EventPoi-pvp"}
+	tabConfig[4] = {title = MURLOKEXPORT_TAB_3V3_PVP, atlas = "pvptalents-warmode-swords"}
+	tabConfig[5] = {title = MURLOKEXPORT_TAB_BLITZ_PVP, atlas = "icon_trackedbuffs"}
+	tabConfig[6] = {title = MURLOKEXPORT_TAB_RBG_PVP, atlas = "ColumnIcon-FlagCapture2"}
+	self:SetTabs(UIMurlokExport, tabConfig)
 
 	local classView = CreateScrollBoxListLinearView()
 	classView:SetElementInitializer("ClassListButtonTemplate", function(button, elementData) self:InitClassButton(button, elementData) end)
@@ -142,19 +149,21 @@ function ClassListFrameMixin:UpdateClassList(content)
 	local newDataProvider = CreateDataProvider()
 	local index = 0
 	local classId = GetPlayerClassSpec()
-	for class, config in core:Pairs(MurlokExport[content]) do
-		if ClassConfig[class].class.id == classId then
-			index = self:InsertSpec(index, newDataProvider, class, config)
-		end
-	end
-	if not MurlokExportConfig.ShowOnlyCurrentClass then
+	if MurlokExport[content] then
 		for class, config in core:Pairs(MurlokExport[content]) do
-			if ClassConfig[class].class.id ~= classId then
+			if ClassConfig[class].class.id == classId then
 				index = self:InsertSpec(index, newDataProvider, class, config)
 			end
 		end
+		if not MurlokExportConfig.ShowOnlyCurrentClass then
+			for class, config in core:Pairs(MurlokExport[content]) do
+				if ClassConfig[class].class.id ~= classId then
+					index = self:InsertSpec(index, newDataProvider, class, config)
+				end
+			end
+		end
+		self.ClassScrollBox:SetDataProvider(newDataProvider, ScrollBoxConstants.RetainScrollPosition)
 	end
-	self.ClassScrollBox:SetDataProvider(newDataProvider, ScrollBoxConstants.RetainScrollPosition)
 end
 
 function ClassListFrameMixin:InsertSpec(index, newDataProvider, class, config)
@@ -212,16 +221,16 @@ function ClassListFrameMixin:OnSelectionChanged(elementData, selected)
 end
 
 function ClassListFrameMixin:SelectedTabOnClick()
-	local tabId = 1
-	if self.ClassInset.selectedTab and self.ClassInset.selectedTab > 0 then
-		tabId = self.ClassInset.selectedTab
+	if self.TabButtons then
+		if self.selectedTab == nil then
+			self.selectedTab = self.TabButtons[1]
+		end
+		self:TabOnClick(self.selectedTab)
 	end
-	self:TabOnClick(_G[self.ClassInset:GetName() .. "ContentTab" .. tabId])
 end
 
 function ClassListFrameMixin:TabOnClick(tab)
-	PanelTemplates_SetTab(self.ClassInset, tab:GetID())
-	local tabToContent = {'mm+', 'solo'}
+	local tabToContent = {'mm+', 'solo', '2v2', '3v3', 'blitz', 'rbg'}
 	self:UpdateClassList(tabToContent[tab:GetID()])
 	if self.activeClassId and self.activeSpecId and self.activeHero then
 		local function predicate(edata) return edata.classId == self.activeClassId and edata.specId == self.activeSpecId and edata.hero == self.activeHero end
@@ -233,19 +242,49 @@ function ClassListFrameMixin:TabOnClick(tab)
 	end
 end
 
-function ClassListFrameMixin:SetTabs(frame, numTabs, ...)
-	frame.numTabs = numTabs
+
+function ClassListFrameMixin:SetDisplayMode(tab)
+	if tab.displayMode == self.displayMode then
+		return;
+	end
+
+	self.displayMode = tab.displayMode
+	self.selectedTab = tab
+
+	for _, frame in ipairs(self.TabButtons) do
+		local checked = frame.displayMode == tab.displayMode
+		frame:SetChecked(checked)
+	end
+
+	self:TabOnClick(tab)
+end
+
+function ClassListFrameMixin:SetTabs(frame, tabConfig)
+	local function TabHandler(tab, button, upInside)
+		if button == "LeftButton" and upInside then
+			self:SetDisplayMode(tab);
+		end
+	end
 
 	local frameName = frame:GetName()
-	for i = 1, numTabs do
-		local tab = CreateFrame("Button", frameName .. "ContentTab" .. i, frame, "CharacterFrameTabTemplate")
+	self.TabButtons = {}
+	for i = 1, #tabConfig do
+		local tab = CreateFrame("Button", frameName .. "ContentTab" .. i, frame, "LargeSideTabButtonTemplate")
 		tab:SetID(i)
-		tab:SetText(select(i, ...))
-		tab:SetScript("OnClick", function() self:TabOnClick(tab) end)
+		local config = tabConfig[i]
+		tab.displayMode = config.title
+		tab.tooltipText = config.title
+		tab.activeAtlas = config.atlas
+		tab.inactiveAtlas = config.atlas
+		tab:SetCustomOnMouseUpHandler(TabHandler)
+		tab:SetChecked(false)
+		self.TabButtons[i] = tab
 		if (i == 1) then
-			tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 5, -12)
+			tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -60)
+			self.selectedTab = tab
+			tab:SetChecked(true)
 		else
-			tab:SetPoint("TOPLEFT", _G[frameName .. "ContentTab" .. (i - 1)], "TOPRIGHT", 5, 0)
+			tab:SetPoint("TOPLEFT", _G[frameName .. "ContentTab" .. (i - 1)], "BOTTOMLEFT", 0, 0)
 		end
 	end
 end

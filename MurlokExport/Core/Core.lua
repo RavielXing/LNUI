@@ -104,7 +104,9 @@ function UIMurlokExportMixin:SetTabsShown(isShown)
 	local frameName = self:GetName()
 	for i = 1, self.numTabs do
 		local tab = _G[frameName .. "CoreTab" .. i]
-		tab:SetShown(isShown)
+		if tab then
+			tab:SetShown(isShown)
+		end
 	end
 end
 

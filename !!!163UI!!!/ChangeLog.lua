@@ -8,22 +8,72 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年4月1日更新内容][467版]：|r
+|cff19CCF9[2026年4月9日更新内容][471版]：|r
+1.控制技能提示(MiniCC)升级到3.6.0
+2.任务增强(BtWQuests)升级到2.61.1
+3.全职业天赋汇总(MurlokExport)升级到20260408.020836
+4.SUF头像增强(ShadowedUnitFrames)升级到4.5.1-beta-midnight
+5.客人订单助手(DFCN_PatronOffers)升级到1.44
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.7.9
+7.姓名板助手(Platynator)升级到361
+8.稀有精英探测(RareScanner)升级到12.0.1.21
+9.老农工具箱(LNui)升级到20260407
+10.目标姓名板标记(TargetNameplateIndicator)升级到1.63-1
+11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.26
+12.Cell团队框架(Cell)升级到275.8-skye
+13.装备升級提示(ItemUpgradeTip)升级到4.2.1
+|cff20c00014.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)新增|r
+|cFFFF000015.团队报警（DBM-Core、DBM-Dungeons）下架
+(Interface\AddOns里，请删除DBM相关共22个文件夹)|r
+
+|cff19CCF9[2026年4月6日更新内容][470版]：|r
+1.老农聊天条(LNuiChat)：
+  1.1 历史聊天框右上角增加了搜索框，搜索结果会以>>X<<做标记
+        右下角增加了拖动改变面板大小按钮
+        增加了受保护信息的抑制提示信息
+  1.2 ALT+上下键，实现离线登录和跨角色调取聊天内容
+  1.3 点击聊天条频道保留已输入的文字
+  1.4 优化和修复
+2.控制技能提示(MiniCC)升级到3.3.2
+3.游戏界面移动(BlizzMove)升级到3.7.31
+4.技能冷却计时(MinimalistCooldownEdge)升级到3.7.7
+5.全职业天赋汇总(MurlokExport)升级到20260406.021211
+6.姓名板助手(Platynator)升级到360
+7.便捷小工具插件(Plumber)升级到1.9.0-d
+8.鼠标提示增强(TipTac)升级到26.04.04-cn
+9.世界任务增强(WorldQuestTab)升级到12.0.10
+10.老农工具箱(LNui)升级到20260406
+11.团员信息统计(AbyTeamStats)升级到20260405
+12.客人订单助手使用DFCN_PatronOffers
+|cFFFF0000(Interface\AddOns里，请删除PatronOffers文件夹)|r
+13.修复一些已知的Bug
+14.团队报警(DBM)（DBM-Core-12.0.36、DBM-Dungeons-r242）
+15.传送菜单(TeleportMenu)升级到12.4-1
+16.老农插件中心(!!!163UI!!!)升级到20260406
+
+|cff19CCF9[2026年4月3日更新内容][468、9版]：|r
 1.老农工具箱(LNui)升级到20260330
 2.多米诺动作条(Dominos)升级到11.2.20
-3.技能冷却计时(MinimalistCooldownEdge)升级到3.7.2
-4.全职业天赋汇总(MurlokExport)升级到20260401.022403
+3.技能冷却计时(MinimalistCooldownEdge)升级到3.7.4
+4.全职业天赋汇总(MurlokExport)升级到20260403.020518
 5.姓名板助手(Platynator)升级到358
 6.团队报警(DBM)（DBM-Core-12.0.35、DBM-Dungeons-r241）
 7.属性溢出提示(TrueStatValues)升级到20260331
 8.集合石(MeetingStone)升级到20260331
-9.控制技能提示(MiniCC)升级到3.1.0
+9.控制技能提示(MiniCC)升级到3.3.1
 10.地图标记(HandyNotes)各模块升级到143
-11.SUF头像增强(ShadowedUnitFrames)升级到4.5.0-beta
+11.SUF头像增强(ShadowedUnitFrames)升级到4.5.0-beta-midnight
 12.家宅装饰清单(HomeBound)升级到1.39_CN
 13.稀有精英探测(RareScanner)升级到12.0.1.20
+14.Cell团队框架(Cell)升级到275.7-skye
+15.装备比较评分(Pawn)升级到2.13.8
+16.地图NPC标记(RoyMapGuide)升级到1.5.4
+17.鼠标提示增强(TipTac)升级到26.04.02
+（TipTac设置—信息条— 显示生命条 和 隐藏默认生命条 都打勾）
+18.团长工具(MRT)升级到5280
+19.老农聊天条(LNuiChat)：优化历史聊天（感谢 飞飞飞125 @ NGA）
 
-|cff19CCF9[2026年3月29日更新内容][466版]：|r
+|cff19CCF9[2026年3月29日更新内容][466、7版]：|r
 1.老农聊天条(LNuiChat)：
 新增ELVUI风格样式、优化历史聊天（感谢 飞飞飞125 @ NGA）
 2.装备绿字百分比(MidnightRatings)升级到1.6.7

@@ -23,10 +23,6 @@ function TraitsTreeFrameMixin:SelectedTabOnClick()
 end
 
 function TraitsTreeFrameMixin:TabOnClick(tab)
-	-- if self.traits.tabId == tab:GetID() then
-	-- 	return
-	-- end
-
 	self.traits.tabId = tab:GetID()
 	PanelTemplates_SetTab(self.TraitsInset, tab:GetID())
 
@@ -188,7 +184,7 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 	self.requiredNodeIds = requiredNodeIds
 	TalentFrameBaseMixin.LoadTalentTreeInternal(self)
 
-	local zoomFactor = 0.7
+	local zoomFactor = 0.68
 	self:SetZoomLevelInternal(zoomFactor)
 	self:DisableZoomAndPan()
 	self.gatePool:ReleaseAll()
@@ -218,16 +214,22 @@ function TraitsFrameMixin:LoadTalentTreeInternal()
 			local entryInfo = C_Traits.GetEntryInfo(self:GetConfigID(), entryId)
 			local trait = traits[entryInfo.definitionID]
 			if entryInfo and entryInfo.definitionID and trait then
-				if trait.count > 0 or #button.nodeInfo.entryIDs == 2 then
+				if trait.count > 0 or #button.nodeInfo.entryIDs >= 2 then
 					if i == 1 then
 						firstSpendValue = trait.count
 						firstSpendRank = core:getRankColor(trait.rank)
 					end
 					if #button.nodeInfo.entryIDs == 1 and (firstSpendValue or 0) > 0 then
-						TalentButtonUtil.SetSpendText(button, firstSpendRank..firstSpendValue.."|r")
+						TalentButtonUtil.SetSpendText(button, firstSpendRank..firstSpendValue .. "|r")
 						button:SetVisualState(TalentButtonUtil.BaseVisualState.Normal)
 					elseif #button.nodeInfo.entryIDs == 2 and i == 2 and ((firstSpendValue or 0) > 0 or (trait.count or 0) > 0) then
 						TalentButtonUtil.SetSpendText(button, (firstSpendRank or core:getRankColor(-1)) .. (firstSpendValue or "0") .. "|r" .. "||" .. core:getRankColor(trait.rank) .. (trait.count or "0") .. "|r")
+						button:SetVisualState(TalentButtonUtil.BaseVisualState.Normal)
+					elseif #button.nodeInfo.entryIDs == 3 and i == 3 and ((firstSpendValue or 0) > 0) then
+						TalentButtonUtil.SetSpendText(button, (firstSpendRank or core:getRankColor(-1)) .. (firstSpendValue or "0") .. "|r")
+						button.SpendText:ClearAllPoints()
+						button.SpendText:SetPoint("BOTTOM", button, "BOTTOM", 5, 7)
+						button.SpendText:Show()
 						button:SetVisualState(TalentButtonUtil.BaseVisualState.Normal)
 					end
 				end

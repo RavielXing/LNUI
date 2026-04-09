@@ -60,6 +60,12 @@ local function CreateLayer(parentFrame, level, iconSize, noBorder)
 	cd:SetDrawBling(false)
 	cd:SetHideCountdownNumbers(false)
 	cd:SetSwipeColor(0, 0, 0, 0.8)
+	-- When the cooldown expires naturally the frame hides itself via OnCooldownDone without
+	-- any external code calling SetSlot again. Clear desaturation immediately so the icon
+	-- doesn't stay grey until the next UpdateDisplay (e.g. the delayed ARENA_COOLDOWNS_UPDATE).
+	cd:SetScript("OnCooldownDone", function()
+		icon:SetDesaturated(false)
+	end)
 
 	local border
 	if not noBorder then
@@ -392,8 +398,9 @@ end
 ---@param spacing number between slots (default: 2)
 ---@param groupName string? Masque sub-group name (e.g. "CC", "Trinkets"). Omit to skip Masque.
 ---@param noBorder boolean? When true, skips creating the border texture on each layer.
+---@param moduleName string? Overrides the MiniCCModule label set on Frame. Defaults to groupName.
 ---@return IconSlotContainer
-function M:New(parent, count, size, spacing, groupName, noBorder)
+function M:New(parent, count, size, spacing, groupName, noBorder, moduleName)
 	local instance = setmetatable({}, M)
 
 	count = count or 3
@@ -410,7 +417,9 @@ function M:New(parent, count, size, spacing, groupName, noBorder)
 	instance.NumRows = nil
 	instance.RowAlignment = nil
 	instance.InvertLayout = false
+	instance.Columns = nil
 	instance.NoBorder = noBorder or false
+	instance.Frame.MiniCCModule = moduleName or nil
 	instance.MasqueGroup = Masque and groupName and Masque:Group("MiniCC", groupName) or nil
 
 	instance:SetCount(count)
@@ -431,8 +440,9 @@ function M:Layout()
 	-- Build a cheap signature from the current size, row settings, and used slot indices.
 	-- If it matches the last run, the visual result would be identical so we
 	-- can skip all the SetPoint/SetSize/Show/Hide calls.
-	local numRows = (self.NumRows and self.NumRows > 1) and self.NumRows or nil
-	local sig = self.Size .. ":" .. (numRows or 1) .. ":" .. (self.RowAlignment or "C") .. ":" .. (self.OverflowRowAlignment or "C") .. ":" .. (self.InvertLayout and "1" or "0") .. ":" .. table.concat(layoutScratch, ",", 1, n)
+	local numRows = (not self.GrowDown and self.NumRows and self.NumRows > 1) and self.NumRows or nil
+	local columnsPerRow = (self.GrowDown and self.Columns and self.Columns > 1) and self.Columns or nil
+	local sig = self.Size .. ":" .. (numRows or 1) .. ":" .. (self.RowAlignment or "C") .. ":" .. (self.OverflowRowAlignment or "C") .. ":" .. (self.InvertLayout and "1" or "0") .. ":" .. (self.GrowDown and "D" or "H") .. ":" .. (columnsPerRow or 1) .. ":" .. table.concat(layoutScratch, ",", 1, n)
 	if self.LayoutSignature == sig then
 		return
 	end
@@ -489,6 +499,45 @@ function M:Layout()
 
 			slot.Frame:ClearAllPoints()
 			slot.Frame:SetPoint("CENTER", self.Frame, "CENTER", x, y)
+			slot.Frame:SetSize(self.Size, self.Size)
+			slot.Frame:Show()
+		end
+	elseif self.GrowDown and columnsPerRow then
+		-- Grid grow-down: icons fill left-to-right up to columnsPerRow per row, then wrap down
+		local cols = columnsPerRow
+		local actualRows = math.ceil(usedCount / cols)
+		local rowWidth = cols * self.Size + (cols - 1) * self.Spacing
+		local totalHeight = actualRows * self.Size + (actualRows - 1) * self.Spacing
+		self.Frame:SetSize(rowWidth, totalHeight)
+		self.Frame:SetAlpha(1)
+
+		for displayIndex = 1, usedCount do
+			local slot = self.Slots[layoutScratch[displayIndex]]
+			local rowIndex = math.floor((displayIndex - 1) / cols) -- 0-based
+			local colIndex = (displayIndex - 1) % cols             -- 0-based
+			-- Number of icons in this row (may be less than cols on the last row)
+			local rowIcons = math.min(cols, usedCount - rowIndex * cols)
+			-- Center this row within the full grid width
+			local thisRowWidth = rowIcons * self.Size + (rowIcons - 1) * self.Spacing
+			local rowOffsetX = (rowWidth - thisRowWidth) / 2
+			local x = rowOffsetX + colIndex * (self.Size + self.Spacing) - (rowWidth / 2) + (self.Size / 2)
+			local y = (totalHeight / 2) - (self.Size / 2) - rowIndex * (self.Size + self.Spacing)
+			slot.Frame:ClearAllPoints()
+			slot.Frame:SetPoint("CENTER", self.Frame, "CENTER", x, y)
+			slot.Frame:SetSize(self.Size, self.Size)
+			slot.Frame:Show()
+		end
+	elseif self.GrowDown then
+		-- Vertical single column, growing downward
+		local totalHeight = usedCount * self.Size + (usedCount - 1) * self.Spacing
+		self.Frame:SetSize(self.Size, totalHeight)
+		self.Frame:SetAlpha(1)
+
+		for displayIndex = 1, usedCount do
+			local slot = self.Slots[layoutScratch[displayIndex]]
+			local y = (totalHeight / 2) - (self.Size / 2) - (displayIndex - 1) * (self.Size + self.Spacing)
+			slot.Frame:ClearAllPoints()
+			slot.Frame:SetPoint("CENTER", self.Frame, "CENTER", 0, y)
 			slot.Frame:SetSize(self.Size, self.Size)
 			slot.Frame:Show()
 		end
@@ -577,6 +626,32 @@ function M:SetRows(numRows, alignment, invertLayout)
 	self:Layout()
 end
 
+---Switches the container to a vertical single-column layout, growing downward.
+---When enabled, multi-row settings are ignored.
+---@param enabled boolean
+function M:SetGrowDown(enabled)
+	enabled = enabled and true or false
+	if self.GrowDown == enabled then
+		return
+	end
+	self.GrowDown = enabled
+	self.LayoutSignature = nil
+	self:Layout()
+end
+
+---Sets the maximum number of icons per row when growing downward.
+---Only effective when GrowDown is true; a value of 1 or nil reverts to a single column.
+---@param n number? Maximum icons per row; nil or 1 means single column
+function M:SetColumns(n)
+	n = (n and n > 1) and math.floor(n) or nil
+	if self.Columns == n then
+		return
+	end
+	self.Columns = n
+	self.LayoutSignature = nil
+	self:Layout()
+end
+
 ---Sets the icon size for all slots
 ---@param newSize number
 function M:SetIconSize(newSize)
@@ -631,6 +706,9 @@ end
 ---@param newCount number of slots to maintain
 function M:SetCount(newCount)
 	newCount = math.max(0, newCount or 0)
+	if newCount == self.Count then
+		return
+	end
 
 	-- If shrinking, disable anything beyond newCount (pooled slots)
 	if newCount < self.Count then
@@ -697,19 +775,26 @@ function M:SetSlot(slotIndex, options)
 	end
 
 	slot.SpellId = options.SpellId
-	if options.SpellId and not slot.MouseEnabled then
-		slot.MouseEnabled = true
-		slot.Frame:EnableMouse(true)
-		slot.Frame:SetScript("OnEnter", function(self)
-			if slot.SpellId then
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetSpellByID(slot.SpellId)
-				GameTooltip:Show()
-			end
-		end)
-		slot.Frame:SetScript("OnLeave", function()
-			GameTooltip:Hide()
-		end)
+	if options.SpellId then
+		if not slot.MouseEnabled then
+			slot.MouseEnabled = true
+			slot.Frame:EnableMouse(true)
+			slot.Frame:SetScript("OnEnter", function(f)
+				if slot.SpellId then
+					GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
+					GameTooltip:SetSpellByID(slot.SpellId)
+					GameTooltip:Show()
+				end
+			end)
+			slot.Frame:SetScript("OnLeave", function()
+				GameTooltip:Hide()
+			end)
+		end
+	elseif slot.MouseEnabled then
+		slot.MouseEnabled = false
+		slot.Frame:EnableMouse(false)
+		slot.Frame:SetScript("OnEnter", nil)
+		slot.Frame:SetScript("OnLeave", nil)
 	end
 
 	local layerIndex = options.Layer or 1
@@ -731,6 +816,9 @@ function M:SetSlot(slotIndex, options)
 		layer.Cooldown:Clear()
 		layer.Cooldown:SetDrawSwipe(false)
 	end
+	-- Query IsShown() AFTER setting the cooldown — the frame hides itself when the
+	-- duration is zero or expired, so this is the authoritative "on cooldown" check.
+	layer.Icon:SetDesaturated(options.Desaturate and layer.Cooldown:IsShown() or false)
 
 	ApplyAlpha(layer.Frame, options.Alpha)
 
@@ -849,10 +937,13 @@ end
 ---@field RowAlignment string?
 ---@field OverflowRowAlignment string?
 ---@field InvertLayout boolean
+---@field Columns number?
 ---@field NoBorder boolean
 ---@field SetCount fun(self: IconSlotContainer, count: number)
 ---@field SetSpacing fun(self: IconSlotContainer, spacing: number)
 ---@field SetRows fun(self: IconSlotContainer, iconsPerRow: number?, alignment: string?, invertLayout: boolean?)
+---@field SetGrowDown fun(self: IconSlotContainer, enabled: boolean)
+---@field SetColumns fun(self: IconSlotContainer, n: number?)
 ---@field SetIconSize fun(self: IconSlotContainer, size: number)
 ---@field SetSlot fun(self: IconSlotContainer, slotIndex: number, options: IconLayerOptions)
 ---@field ClearSlot fun(self: IconSlotContainer, slotIndex: number)

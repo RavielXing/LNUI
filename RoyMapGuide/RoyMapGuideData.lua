@@ -1473,6 +1473,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67617250, template = "auction" },
         { coord = 50816522, template = "bank", text = "银行◆", textA = "LEFT" },
         { coord = 72566455, template = "bank" },
+        { coord = 51844855, template = "blackmarket" },
         -- 专业
         { coord = 44836038, template = "fishing", info = "德拉森" },
         { coord = 43775129, template = "blacksmithing", info = "波玛尔", isIndividual = true },
@@ -1510,6 +1511,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67096610, template = "stable", info = "维奈丝特拉" },
         { coord = 44106278, template = "housing", title = "绘画大师", info = "科伦·霍德拉林/海丝塔·福尔拉斯：出售多款绘画类家宅装饰" },
         { coord = 51175645, template = "housing", info = "丹妮亚·银舌：出售多款家宅装饰\n\n纳尔·银舌：出售一款家宅装饰（|cFF4499FF虚光灰岩|r）" },
+        { coord = 52504725, template = "housing", info = "德瑟琳：出售3款家宅装饰（|cFF4499FF共鸣水晶|r）" },
         { coord = 41726638, template = "look", title = "萨拉斯华服/传家宝商人", info = "安德拉：出售多款幻化套装（|cFF4499FF华服资金|r）\n\n附魔师埃罗丁（左）：出售多款传家宝" },
         { coord = 34605180, color = "unique", icon = 133739, text = "商人", title = "夺日者古董（上层）", info = "法苏娜·晴日：出售以下商品\n\n法师技能|cFF00FF00神秘宝典：奥术语言|r\n法师技能|cFF00FF00神秘宝典：幻觉|r\n法师玩具|cFF00FF00魔宠石|r" },
         { coord = 64457961, color = "unique", icon = 236439, text = "商人", title = "古董与珍玩", info = "吉娅娜女士：出售多款项链道具\n\n|cFFEE8800作者描述：格里伏塔女血精灵版|r" },
@@ -1790,6 +1792,10 @@ RoyMapGuide_MAP_DATA = {
         instanceNames = {
             ["魔导师平台"] = "魔导师平台",
             ["进军奎尔丹纳斯"] = "进军奎尔丹纳斯",
+        },
+        -- 地下堡
+        delveNames = {
+            ["幻日广场"] = "幻日广场",
         },
     },
 

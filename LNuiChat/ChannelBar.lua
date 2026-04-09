@@ -346,12 +346,12 @@ local countdownState = {
 -- 所有按钮配置
 local ALL_BUTTONS = {
     {key="newbie", text="新", isNewbie=true, tooltip="左键：新手频道发言\n右键：加入/离开新手频道"},
-    {key="say", text="说", cmd="/s "},
-    {key="yell", text="喊", cmd="/y "},
-    {key="party", text="队", cmd="/p "},
-    {key="raid", text="团", cmd="/ra "},
-    {key="instance", text="副", cmd="/i "},
-    {key="guild", text="会", cmd="/g "},
+    {key="say", text="说", cmd="/s ", chatType="SAY"},
+    {key="yell", text="喊", cmd="/y ", chatType="YELL"},
+    {key="party", text="队", cmd="/p ", chatType="PARTY"},
+    {key="raid", text="团", cmd="/ra ", chatType="RAID"},
+    {key="instance", text="副", cmd="/i ", chatType="INSTANCE_CHAT"},
+    {key="guild", text="会", cmd="/g ", chatType="GUILD"},
     {key="general", text="综", isGeneral=true, tooltip="左键：综合频道发言"},
     {key="lfg", text="寻", isLFG=true, tooltip="左键：寻求组队发言\n右键：加入/离开频道"},
     {key="trade", text="交", isTrade=true, tooltip="左键：交易频道发言\n右键：加入/离开频道"},
@@ -367,6 +367,16 @@ local ALL_BUTTONS = {
         end)
         if not ok then
             print(LNicon .. "|cff19CCF9[老农聊天条]:|r 就位确认失败, " .. tostring(err))
+        end
+    end, rightFunc=function() 
+        local ok, err = pcall(function()
+            if C_PartyInfo and C_PartyInfo.DoCountdown then
+                HandleCountdown(10, "Right")
+            else
+            end
+        end)
+        if not ok then
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 倒计时失败, " .. tostring(err))
         end
     end, tooltip="左键：就位确认\n右键双击：离开队伍"},
     {key="countdown", text="倒", func=function() 
@@ -539,6 +549,143 @@ function HandleCountdown(seconds, trigger)
     end
 end
 
+-- ==========================================
+-- 切换频道保留输入文字
+-- ==========================================
+local function SafeSetChatType(editBox, chatType, channelTarget)
+
+    local success = pcall(function()
+        if chatType == "CHANNEL" and channelTarget then
+            editBox:SetAttribute("chatType", "CHANNEL")
+            editBox:SetAttribute("channelTarget", channelTarget)
+        else
+            editBox:SetAttribute("chatType", chatType)
+        end
+
+        if ChatEdit_UpdateHeader then
+            ChatEdit_UpdateHeader(editBox)
+        end
+    end)
+    return success
+end
+
+local function EnsureEditBoxFocus(editBox)
+    if not editBox then return end
+    
+    pcall(function()
+        -- 确保输入框显示
+        if not editBox:IsVisible() then
+            editBox:Show()
+        end
+        
+        -- 关键：设置焦点，使光标出现
+        editBox:SetFocus()
+        
+        -- 如果是安全的，也尝试激活聊天编辑框
+        if ChatEdit_ActivateChat then
+            ChatEdit_ActivateChat(editBox)
+        end
+    end)
+end
+
+local function OpenChatPreserveText(cmd, chatType, channelTarget)
+    -- 检查是否在战斗中
+    local inCombat = UnitAffectingCombat("player")
+    
+    -- 获取当前活动的聊天输入框
+    local editBox = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+    if not editBox and DEFAULT_CHAT_FRAME then
+        editBox = DEFAULT_CHAT_FRAME.editBox
+    end
+    
+    -- 保存当前文本（仅当输入框存在且可见时）
+    local savedText = ""
+    if editBox and editBox:IsVisible() then
+        savedText = editBox:GetText() or ""
+    end
+    
+    -- 如果在战斗中且输入框已经打开，使用安全方式切换频道（避免污染）
+    if inCombat and editBox and editBox:IsVisible() then
+        -- 剥离旧频道前缀
+        local messageBody = savedText
+        if messageBody:sub(1, 1) == "/" then
+            local firstSpace = messageBody:find(" ", 1)
+            if firstSpace then
+                messageBody = messageBody:sub(firstSpace + 1)
+            else
+                messageBody = ""
+            end
+        end
+        
+        -- 安全地切换频道类型
+        local success = SafeSetChatType(editBox, chatType or "SAY", channelTarget)
+        
+        if success then
+            -- 恢复消息内容（如果剥离后还有内容）
+            if messageBody and messageBody ~= "" then
+                pcall(function()
+                    editBox:SetText(messageBody)
+                    editBox:SetCursorPosition(#messageBody)
+                end)
+            else
+                pcall(function()
+                    editBox:SetText("")
+                end)
+            end
+
+            EnsureEditBoxFocus(editBox)
+            
+            return
+        end
+    end
+
+    ChatFrame_OpenChat(cmd)
+    
+    -- 如果有保存的文本，恢复它（排除频道前缀）
+    if savedText and savedText ~= "" then
+        C_Timer.After(0, function()
+            local newEditBox = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+            if not newEditBox and DEFAULT_CHAT_FRAME then
+                newEditBox = DEFAULT_CHAT_FRAME.editBox
+            end
+            
+            if newEditBox then
+                local newPrefix = newEditBox:GetText() or "" -- 例如 "/y "
+                local messageBody = savedText
+                
+                -- 如果保存的文本以 "/" 开头，说明包含旧频道命令，需要剥离
+                if messageBody:sub(1, 1) == "/" then
+                    -- 找到第一个空格，其后的内容才是用户输入的消息
+                    local firstSpace = messageBody:find(" ", 1)
+                    if firstSpace then
+                        messageBody = messageBody:sub(firstSpace + 1)
+                    else
+                        messageBody = "" -- 只有命令，没有消息内容
+                    end
+                end
+                
+                -- 如果剥离后还有内容，追加到新前缀
+                if messageBody and messageBody ~= "" then
+                    newEditBox:SetText(newPrefix .. messageBody)
+                    newEditBox:SetCursorPosition(#(newPrefix .. messageBody))
+                end
+                EnsureEditBoxFocus(newEditBox)
+            end
+        end)
+    else
+
+        C_Timer.After(0, function()
+            local newEditBox = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+            if not newEditBox and DEFAULT_CHAT_FRAME then
+                newEditBox = DEFAULT_CHAT_FRAME.editBox
+            end
+            if newEditBox then
+                EnsureEditBoxFocus(newEditBox)
+            end
+        end)
+    end
+end
+
 -- 创建单个按钮
 local function CreateButton(cfg, prevBtn)
     local skinKey = GetSkinStyle()
@@ -696,10 +843,10 @@ local function CreateButton(cfg, prevBtn)
                         btn.clickTimer:Cancel()
                     end
                     btn.clickTimer = C_Timer.NewTimer(0.3, function()
-                        -- 执行单击操作：打开世界频道聊天
+                        -- 执行单击操作：打开世界频道聊天（保留输入文字，战斗安全）
                         local id = GetChannelName("大脚世界频道")
                         if id and id > 0 then 
-                            ChatFrame_OpenChat("/"..id.." ") 
+                            OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
                         else 
                             Print("未加入大脚世界频道，右键点击加入！") 
                         end
@@ -756,7 +903,7 @@ local function CreateButton(cfg, prevBtn)
                 end
             else
                 if id and id > 0 then 
-                    ChatFrame_OpenChat("/"..id.." ") 
+                    OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
                 else 
                     Print("未加入新手聊天频道，右键点击加入！") 
                 end
@@ -770,7 +917,7 @@ local function CreateButton(cfg, prevBtn)
                 Print("综合频道由系统自动管理")
             else
                 if id and id > 0 then 
-                    ChatFrame_OpenChat("/"..id.." ") 
+                    OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
                 else 
                     Print("未找到综合频道！请确保已加入该频道。") 
                 end
@@ -801,7 +948,7 @@ local function CreateButton(cfg, prevBtn)
                 end
             else
                 if id and id > 0 then 
-                    ChatFrame_OpenChat("/"..id.." ") 
+                    OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
                 else 
                     Print("未加入交易频道，右键点击加入！") 
                 end
@@ -832,7 +979,7 @@ local function CreateButton(cfg, prevBtn)
                 end
             else
                 if id and id > 0 then 
-                    ChatFrame_OpenChat("/"..id.." ") 
+                    OpenChatPreserveText("/"..id.." ", "CHANNEL", id)
                 else 
                     Print("未加入寻求组队频道，右键点击加入！") 
                 end
@@ -907,13 +1054,15 @@ local function CreateButton(cfg, prevBtn)
             end
             
         else
-            -- 普通按钮
+            -- 普通按钮（说、喊、队、团、副、会等，保留输入文字，战斗安全）
             if button == "RightButton" and cfg.rightFunc then
                 cfg.rightFunc()
             elseif cfg.func then
                 cfg.func()
+            elseif cfg.cmd and cfg.chatType then
+                OpenChatPreserveText(cfg.cmd, cfg.chatType)
             elseif cfg.cmd then
-                ChatFrame_OpenChat(cfg.cmd)
+                OpenChatPreserveText(cfg.cmd, "SAY")
             end
         end
     end)

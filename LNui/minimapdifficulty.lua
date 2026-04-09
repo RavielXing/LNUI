@@ -4,7 +4,7 @@
 
 local G = {}
 local _, playerClass = UnitClass("player")
-G.Diff = "Interface\\Addons\\LNui\\difficulty.tga"
+G.Diff = "Interface\\Addons\\LNui\\Media\\difficulty.tga"
 G.font = STANDARD_TEXT_FONT
 G.fontSize = 10  -- 字体大小
 G.fontFlag = "OUTLINE"
@@ -37,7 +37,7 @@ Diff:SetFrameLevel(Minimap:GetFrameLevel() + 2)
 Diff:SetPoint("TOPRIGHT", Minimap, 10, 30)  -- 图标位置
 Diff.Texture = Diff:CreateTexture(nil, "OVERLAY")
 Diff.Texture:SetAllPoints(Diff)
-Diff.Texture:SetTexture("Interface\\Addons\\LNui\\difficulty.tga")
+Diff.Texture:SetTexture("Interface\\Addons\\LNui\\Media\\difficulty.tga")
 Diff.Texture:SetVertexColor(1, 1, 1, 0.6)  -- 图标透明度
 Diff.Text = F.CreateFS(Diff, "", G.fontSize + 4, "CENTER")
 

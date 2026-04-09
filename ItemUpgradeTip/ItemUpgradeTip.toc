@@ -16,7 +16,7 @@
 ## AddonCompartmentFunc: ItemUpgradeTip_OnAddonCompartmentClick
 ## SavedVariables: ItemUpgradeTipDB
 ## Author: Belazor
-## Version: v4.2.0
+## Version: v4.2.1
 ## Group: ItemUpgradeTip
 ## X-Curse-Project-ID: 709548
 ## X-WoWI-ID: 26580

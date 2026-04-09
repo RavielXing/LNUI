@@ -2,12 +2,8 @@ local addonName, privateTable = ...
 -- lua throws except if no locale provided. 
 local replaceTable = {
 		["enUS"]=true,
-		["enGB"]=true,
-		["koKR"]=true,
-		["esES"]=true,
-		["esMX"]=true,
 		["zhTW"]=true,
-		["ptBR"]=true }
+		["zhCN"]=true }
 		
 if (replaceTable[GetLocale()])  then
 privateTable.L = setmetatable({
@@ -31,7 +27,6 @@ privateTable.L = setmetatable({
     ["questTypeExceptDaily"] = "except daily",
     ["TrivialQuests"]="Accept 'grey' quests",
 	["ShareQuestsLabel"] = "Quest auto sharing",
-    ["AcceptSharedQuestsLabel"] = "Auto accept shared quest",
     ["CompleteOnly"] = "Turn in only",
 
 	["lootTypeLabel"]="Quests with rewards",
@@ -45,6 +40,7 @@ privateTable.L = setmetatable({
 	
 	["DarkmoonTeleLabel"]="Darkmoon: teleport to the cannon",
 	["ToDarkmoonLabel"]="Darkmoon: teleport to island",
+	["DarkmoonFaireTeleport"]="Teleportologist Fozlebub",
 	["DarkmoonAutoLabel"]="Darkmoon: start the game!",
 	["Darkmoon Island"]="Darkmoon Island",
 	["Darkmoon Faire Mystic Mage"]="Darkmoon Faire Mystic Mage",

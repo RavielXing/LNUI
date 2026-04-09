@@ -1509,7 +1509,7 @@ do  -- Instance -- Map
 
 
 	function API.IsInPvP()
-		if C_PvP.IsActiveBattlefield() then
+		if C_PvP.IsActiveBattlefield and C_PvP.IsActiveBattlefield() then
 			return true
 		end
 		local _, instanceType = GetInstanceInfo();
@@ -1615,6 +1615,8 @@ do  -- Currency
 	CurrencyDataProvider.icons = {};
 	CurrencyDataProvider.qualities = {};
 	CurrencyDataProvider.shouldDisplayForUI = {};
+	CurrencyDataProvider.PlayerHasMaxWeeklyQuantity = C_CurrencyInfo.PlayerHasMaxWeeklyQuantity;
+	CurrencyDataProvider.PlayerHasMaxQuantity = C_CurrencyInfo.PlayerHasMaxQuantity;
 
 	function CurrencyDataProvider:CacheCurrencyInfo(currencyID, info)
 		self.names[currencyID] = info.name;
@@ -1671,17 +1673,23 @@ do  -- Currency
 		local info = GetCurrencyInfo(currencyID);
 		if info then
 			if info.useTotalEarnedForMaxQty then
-				return info.totalEarned, info.maxQuantity
+				return info.totalEarned, info.maxQuantity;
 			elseif info.maxWeeklyQuantity and info.maxWeeklyQuantity > 0 and info.quantityEarnedThisWeek then
-				return info.quantityEarnedThisWeek, info.maxWeeklyQuantity
+				return info.quantityEarnedThisWeek, info.maxWeeklyQuantity;
 			end
 		end
 	end
 
-	function API.IsCurrencyFullyEarned(currencyID)
-		local earned, max = API.GetCurrencyEarnedAndCap(currencyID);
-		if earned and max then
-			return earned >= max
+	if CurrencyDataProvider.PlayerHasMaxWeeklyQuantity then
+		function API.IsCurrencyFullyEarned(currencyID)
+			return CurrencyDataProvider.PlayerHasMaxWeeklyQuantity(currencyID) or CurrencyDataProvider.PlayerHasMaxQuantity(currencyID);
+		end
+	else
+		function API.IsCurrencyFullyEarned(currencyID)
+			local earned, max = API.GetCurrencyEarnedAndCap(currencyID);
+			if earned and max then
+				return earned >= max;
+			end
 		end
 	end
 
@@ -3844,7 +3852,7 @@ do  -- Chat Message
 		if not msg then
 			msg = "";
 		end
-        print("|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t|cff19CCF9[老农整合包]:|r "..msg);--lnui
+		print(CM.iconMarkup.." |cffb8c8d1Plumber:|r "..msg);
 	end
 	API.PrintMessage = PrintMessage;
 

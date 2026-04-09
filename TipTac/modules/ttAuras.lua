@@ -132,12 +132,12 @@ function ttAuras:SetupUnitTipsAuras(tip)
 		local leftOffset, rightOffset, topOffset, bottomOffset = tip:GetClampRectInsets();
 		
 		if (cfg.aurasAtBottom) then
-			if (bottomOffset > -offsetForClampRectInsets) then
+			if (not LibFroznFunctions:IsSecretValue(bottomOffset)) and (bottomOffset > -offsetForClampRectInsets) then
 				-- set clamp rect insets to tip for preventing additional elements from moving off-screen
 				LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetClampRectInsetsToTip", tip, leftOffset, rightOffset, topOffset, -offsetForClampRectInsets);
 			end
 		else
-			if (topOffset < offsetForClampRectInsets) then
+			if (not LibFroznFunctions:IsSecretValue(topOffset)) and (topOffset < offsetForClampRectInsets) then
 				-- set clamp rect insets to tip for preventing additional elements from moving off-screen
 				LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetClampRectInsetsToTip", tip, leftOffset, rightOffset, offsetForClampRectInsets, bottomOffset);
 			end

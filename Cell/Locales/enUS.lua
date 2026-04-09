@@ -32,6 +32,9 @@ select(2, ...).L = setmetatable({
     ["showAnimation"] = "Show animation",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
+    ["Cooldown Style"] = "Cooldown Style",
+    ["Clock"] = "Clock",
+    ["Vertical"] = "Vertical",
     ["enableHighlight"] = "Highlight unit button",
     ["hideIfEmptyOrFull"] = "Hide if empty/full",
     ["onlyShowTopGlow"] = "Only show glow for the first debuff",
@@ -68,6 +71,7 @@ select(2, ...).L = setmetatable({
     ["Default"] = _G.DEFAULT,
 
     ["ABOUT"] = "Cell is a nice raid frame addon inspired by several great addons, such as CompactRaid, Grid2, Aptechka and VuhDo.\nWith a more human-friendly interface, Cell can provide a better user experience, better than ever.",
+    ["Compatibility"] = "Compatibility",
     ["RESET"] = "Cell requires a full reset after updating from a very old version",
     ["RESET_CHARACTER"] = "Cell requires a character profile reset after updating from a very old version",
     ["RESET_INCLUDES"] = "Only Click-Castings and Layout Auto Switch are included",
@@ -89,6 +93,18 @@ select(2, ...).L = setmetatable({
         <h2>If there are any issues after an update, check through all code snippets first.</h2>
         <br/>
 
+        <h1>r275.8-skyking-dev Compatibility reports, diagnostics, and curation tools</h1>
+        <h2>Compatibility &amp; Stability</h2>
+        <p>+ Added a compatibility report that persists "No" on old-profile reset prompts and points to affected layouts and indicators.</p>
+        <p>+ Indicators now flag compatibility problems directly in the list, with red highlighting and tooltips for invalid spell IDs and built-in mismatches.</p>
+        <p>* Fixed secret boolean crashes in range and group checks by guarding UnitIsUnit, UnitInParty, UnitInRaid, and related target-resolution helpers.</p>
+        <h2>Tools &amp; Backups</h2>
+        <p>+ Added an About notifications center and automatic backups around imports and destructive flows.</p>
+        <p>+ Added Midnight diagnostics tools for comm restrictions, queued sync traffic, and group version visibility.</p>
+        <h2>Raid Debuffs</h2>
+        <p>+ Added raid debuff curation metadata, reporting, and review states for Midnight cleanup.</p>
+        <br/>
+
         <h1>r275.5 Added Midnight Raid Debuffs</h1>
         <h2>Raid Debuffs</h2>
         <p>+ Added initial Midnight expansion raid debuffs for all 12 instances (6 raids, 6 dungeons) and 41 bosses.</p>
@@ -99,7 +115,7 @@ select(2, ...).L = setmetatable({
 
         <h1>r275-release — WoW 12.0.0 (Midnight) Compatibility</h1>
         <h2>Secret Values (12.0.0+)</h2>
-        <p>+ Added Cell.isMidnight detection flag and F.IsSecretValue(), F.IsAuraRestricted(), F.IsCooldownRestricted() utility functions.</p>
+        <p>+ Added Cell.isMidnight detection flag and F.IsValueNonSecret(), F.IsAuraRestricted(), F.IsCooldownRestricted(), F.HasAnySecretValues() utility functions.</p>
         <p>+ Added per-aura F.IsAuraNonSecret(), F.IsSpellAuraNonSecret(), F.IsValueNonSecret() helpers — non-secret (whitelisted) auras now get real countdown timers, source detection, and duration display; secret auras gracefully degrade.</p>
         <p>* UnitButton: major dual-path refactor — Midnight uses UnitHealPredictionCalculator, C_CurveUtil.CreateCurve(), and StatusBar overlays for health/prediction/shields; pre-Midnight retains arithmetic-based paths.</p>
         <p>* Appearance: IncomingHeal widget uses SetStatusBarTexture on Midnight (StatusBar) vs SetTexture pre-Midnight (Texture).</p>
@@ -114,7 +130,7 @@ select(2, ...).L = setmetatable({
         <p>- General: removed useCleuHealthUpdater checkbox (CLEU health updater obsolete).</p>
         <p>* Revise: r275 migration removes useCleuHealthUpdater from saved variables.</p>
         <h2>Comm Restrictions</h2>
-        <p>+ Comm: IsCommRestricted() detects encounters/M+/PvP; all SendCommMessage calls guarded; pending queue with flush on ENCOUNTER_END.</p>
+        <p>+ Comm: IsCommRestricted() detects encounters/M+/PvP; all SendCommMessage calls guarded.</p>
         <p>+ Nicknames: all nickname sync sends guarded with F.IsCommRestricted().</p>
         <h2>Heal Prediction &amp; Health Bar Fixes</h2>
         <p>* Created a dedicated healPredictionCalculator separate from the shared healthCalculator — fixes corrupted health/absorb reads.</p>

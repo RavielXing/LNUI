@@ -128,8 +128,19 @@ end
 
 -- before unit tooltip is being styled
 function ttBars:OnUnitTipPreStyle(TT_CacheForFrames, tip, currentDisplayParams, first)
+	-- get current display parameters
+	local frameParams = TT_CacheForFrames[tip];
+	
+	if (not frameParams) then
+		return;
+	end
+	
+	local currentDisplayParams = frameParams.currentDisplayParams;
+	
 	-- hide GameTooltip's standard status bar if needed
-	if (cfg.hideDefaultBar) and (first) then
+	local unitRecord = currentDisplayParams.unitRecord;
+	
+	if (cfg.hideDefaultBar) and (first) and (not ((unitRecord == LFF_UNIT_RECORD.SecretValue) and (cfg.healthBar))) then
 		GameTooltipStatusBar:Hide();
 	end
 	
@@ -995,11 +1006,13 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 	end
 	
 	-- update value
+	local selfWidth = self:GetWidth();
+	
 	self:SetMinMaxValues(0, maxValue or 1);
 	self:SetValue(value or 1);
 	self.text:SetText(text:Concat());
 	
-	if (value) and (maxValue) then
+	if (not LibFroznFunctions:IsSecretValue(selfWidth)) and (value) and (maxValue) then
 		self.spark:ClearAllPoints();
 		
 		if (unitCastingSpell.spellIDIsSecretValue) then
@@ -1011,14 +1024,14 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 			
 			curveScaleToCastBarWidth:ClearPoints();
 			curveScaleToCastBarWidth:AddPoint(0, 0);
-			curveScaleToCastBarWidth:AddPoint(1, self:GetWidth());
+			curveScaleToCastBarWidth:AddPoint(1, selfWidth);
 			
 			-- #todo: temporarily hiding the spark, even though the correct value is being delivered.
 			-- self.spark:SetPoint("CENTER", self, "LEFT", duration:EvaluateElapsedPercent(curveScaleToCastBarWidth), 0);
 			self.spark:Hide();
 			return;
 		else
-			self.spark:SetPoint("CENTER", self, "LEFT", value / maxValue * self:GetWidth(), 0);
+			self.spark:SetPoint("CENTER", self, "LEFT", value / maxValue * selfWidth, 0);
 		end
 		
 		self.spark:Show();

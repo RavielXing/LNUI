@@ -3,7 +3,6 @@ local addonName, addon = ...
 local dbMigrator = addon.Config.Migrator
 local mini = addon.Core.Framework
 local L = addon.L
-local verticalSpacing = mini.VerticalSpacing
 ---@type Db
 local db
 local M = addon.Config
@@ -66,7 +65,7 @@ function M:Init()
 	-- Standalone config window
 	local version = C_AddOns.GetAddOnMetadata(addonName, "Version")
 	local windowWidth = 1000
-	local windowHeight = 600
+	local windowHeight = 620
 
 	local window = mini:CreateStandaloneWindow({
 		Name = addonName .. "ConfigFrame",
@@ -83,11 +82,11 @@ function M:Init()
 	window:HookScript("OnHide", function()
 		windowPreviouslyHidden = true
 	end)
-	window:HookScript("OnShow", function(self)
+	window:HookScript("OnShow", function(w)
 		if windowPreviouslyHidden then
 			windowPreviouslyHidden = false
-			self:ClearAllPoints()
-			self:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+			w:ClearAllPoints()
+			w:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 		end
 	end)
 
@@ -106,7 +105,7 @@ function M:Init()
 	local tabs = {
 		{
 			Key = "General",
-			Title = L["General"],
+			Title = L["Home"],
 			Build = function(content)
 				M.General:Build(content)
 			end,
@@ -176,23 +175,30 @@ function M:Init()
 			end,
 		},
 		{
-			Key = "OtherAddons",
-			Title = L["Other Mini Addons_Short"] or L["Other Mini Addons"],
-			Build = function(content)
-				M.OtherAddons:Build(content)
-			end,
-		},
-		{
 			Key = "Miscellaneous",
 			Title = L["Miscellaneous_Short"] or L["Miscellaneous"],
 			Build = function(content)
 				M.Miscellaneous:Build(content)
 			end,
 		},
+		{
+			Key = "Profiles",
+			Title = L["Profiles"],
+			Build = function(content)
+				M.Profiles:Build(content)
+			end,
+		},
+		{
+			Key = "OtherAddons",
+			Title = L["Other Mini Addons_Short"] or L["Other Mini Addons"],
+			Build = function(content)
+				M.OtherAddons:Build(content)
+			end,
+		},
 	}
 
 	local contentPadding = 12
-	local windowInset = 2 + contentPadding * 2 + 8 -- border, padding, and small right margin
+	local windowInset = 2 + contentPadding * 2 + 14 -- border (2), padding (24), scrollbar (14)
 	local tabStripWidth = 130
 	local tabHorizontalPadding = 12
 	local contentWidth = windowWidth - windowInset - tabStripWidth - tabHorizontalPadding

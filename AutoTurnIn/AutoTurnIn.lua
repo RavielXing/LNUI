@@ -1,3 +1,8 @@
+--[[
+Feel free to use this source code for any purpose ( except developing nuclear weapon! :)
+Please keep original author statement.
+@author Alex Shubert (alex.shubert@gmail.com)
+]]--
 local addonName, ptable = ...
 local L, C = ptable.L, ptable.CONST
 local Q_DAILY, Q_EXCEPTDAILY = 2, 3
@@ -5,14 +10,29 @@ local questNPCName = nil
 
 AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "AceConsole-3.0")
 
+-- TODO: REFACTOR INTO A SINGLE 'OPTION' OBJECT
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
 AutoTurnIn.autoEquipList={}
-AutoTurnIn.questCache={}
+AutoTurnIn.questCache={}	-- daily quest cache. Initially is built from player's quest log
 AutoTurnIn.knownGossips={}
 AutoTurnIn.ERRORVALUE = nil
 AutoTurnIn.IgnoreButton = {["quest"] = nil, ["gossip"] = nil}
+AutoTurnIn.defer = {
+	questLog = false,
+	watch = false,
+	ignore = {["quest"] = false, ["gossip"] = false},
+	merchant = {sell = false, repair = false},
+	cinematic = false,
+	movieId = nil,
+	acceptQuest = false,
+	completeQuest = false,
+	getQuestRewardIndex = nil,
+}
 
+--[[
+	INIT: INITIALIZE
+--]]
 local db
 local defaults = CopyTable(ptable.defaults)
 local function makeWeaponToggle(index, _order)
@@ -69,7 +89,7 @@ local options = {
 			args = {
 				q_title = {
 					type = "header",
-					name = "常规设置",
+					name = "General Settings",
 					order = 1
 				},
 				QuestDropDown = {
@@ -106,7 +126,7 @@ local options = {
 				},
 				reward_title = {
 					type = "header",
-					name = "反馈",
+					name = "Rewards",
 					order = 45
 				},
 				LootDropDown = {
@@ -208,7 +228,7 @@ local options = {
 				ui_opts = {
 					type = "group",
 					name = "插件界面",
-					desc = "UI tweaks",
+					name = "插件界面设置",
 					order = 120,
 					args = {
 						questlevel = {
@@ -275,6 +295,23 @@ local options = {
 							set = function(info, v) AutoTurnIn:SwitchMapCoords(v); db[info.arg] = v end,
 							order = 70,
 						},
+						minimap_coords = {
+							type = "toggle",
+							name = "在小地图下方显示玩家坐标",
+							arg = "minimap_coords",
+							width  = "full",
+							get = function(info) return db[info.arg] end,
+							set = function(info, v) AutoTurnIn:SwitchMiniMapCoords(v); db[info.arg] = v end,
+							order = 80,
+						},
+						-- unsafe_item_wipe = {
+						-- 	type = "toggle",
+						-- 	name = "Wipe item in the bag by ALT + Click",
+						-- 	arg = "unsafe_item_wipe",
+						-- 	confirm = function() return "Wiping ANY item in your bag if clicked with ALT key pressed" end,
+						-- 	width  = "full",
+						-- 	order = 200,
+						-- },
 					}
 				},
 				relic_opts = {
@@ -331,6 +368,7 @@ local options = {
 						
 						wp10 = makeWeaponToggle(10, 39),
 						wp11 = makeWeaponToggle(15, 40),
+						-- TODO INVTYPE_RANGED
 						wp13 = createToggle(string.format("%s, %s, %s", C.weapon[2], C.weapon[3], C.weapon[18]), "weapon;Ranged", 42),
 						armor_title = {
 							type = "header",
@@ -372,6 +410,7 @@ local options = {
 						secstat5 = createToggle(ITEM_MOD_MASTERY_RATING_SHORT, "secondary;ITEM_MOD_MASTERY_RATING_SHORT", 85),
 						secstat6 = createToggle(ITEM_MOD_VERSATILITY, "secondary;ITEM_MOD_VERSATILITY", 86),
 						secstat7 = createToggle(ITEM_MOD_SPELL_POWER_SHORT, "secondary;ITEM_MOD_SPELL_POWER_SHORT", 85),
+						-- secstat8 = createToggle(ITEM_MOD_SPIRIT_SHORT, "secondary;ITEM_MOD_SPIRIT_SHORT", 86),
 					},
 				},
 			}
@@ -379,7 +418,11 @@ local options = {
 	},
 }
 
+
+-- Option DB https://www.wowace.com/projects/ace3/pages/ace-db-3-0-tutorial
+-- Option GUI https://www.wowace.com/projects/ace3/pages/ace-config-3-0-options-tables
 function AutoTurnIn:OnInitialize()
+	-- set up options db
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
@@ -393,13 +436,17 @@ function AutoTurnIn:OnInitialize()
 	self:LibDataStructure()
 
 	self:CinematickHooks()
-
+	-- See no way tp fix taint issues with quest special items.
+	-- TODO : THE WAR WITHIN HAS BROKEN BOTH THINGS
+	-- hooksecurefunc("ObjectiveTracker_Update", AutoTurnIn.ShowQuestLevelInWatchFrame)
+	-- hooksecurefunc("QuestLogQuests_Update", AutoTurnIn.ShowQuestLevelInLog)
 end
 
 function AutoTurnIn:OnProfileChanged(event, database, newProfileKey)
 	db = database.profile
 end
 
+-- reuse :Enable() / :Disable() ?  https://www.wowace.com/projects/ace3/pages/api/ace-addon-3-0
 function AutoTurnIn:SetEnabled(enabled)
 	db.enabled = not not enabled
 
@@ -409,6 +456,7 @@ function AutoTurnIn:SetEnabled(enabled)
 
 	if (db.enabled) then
 		self:SwitchMapCoords(db.enabled and db.map_coords)
+		self:SwitchMiniMapCoords(db.enabled and db.minimap_coords)
 		self:SwitchSellJunk(db.enabled and db.sell_junk)
 		self:RegisterForEvents()
 	else
@@ -416,15 +464,22 @@ function AutoTurnIn:SetEnabled(enabled)
 	end
 end
 
+--[[
+	INIT: ENABLE quest autocomplete handlers and functions
+--]]
 function AutoTurnIn:OnEnable()
 	self:SetEnabled(db.enabled)
 end
 
+-- actually never called, but still
 function AutoTurnIn:OnDisable()
 	db.enabled = false	
 	self:SetEnabled(db.enabled)
 end
 
+--[[
+	INIT: Register for events
+--]]
 function AutoTurnIn:RegisterForEvents()
 	self:RegisterEvent("QUEST_GREETING")
 	self:RegisterEvent("GOSSIP_SHOW")
@@ -433,7 +488,7 @@ function AutoTurnIn:RegisterForEvents()
 	self:RegisterEvent("QUEST_COMPLETE")
 	self:RegisterEvent("QUEST_LOG_UPDATE")
 	self:RegisterEvent("QUEST_ACCEPTED")
-	if db.reviveBattlePet then
+	if db.reviveBattlePet --[[ and select(2, UnitClass("player")) == "HUNTER" ]] then
 		self:RegisterEvent("GOSSIP_CONFIRM")
 	end
 
@@ -442,6 +497,7 @@ end
 
 function AutoTurnIn:RegisterGossipOptionClicker()
 	local function __getGossipId(index)
+		-- SOmetimes quest comletition removes the options. SelectOption does not throws exception on unavailable index
 		return #C_GossipInfo.GetOptions() > 0 and C_GossipInfo.GetOptions()[index].gossipOptionID or -1
 	end
 	local gossipFunc1 = function()
@@ -452,6 +508,7 @@ function AutoTurnIn:RegisterGossipOptionClicker()
 	end
 	local gossipFunc3 = function()
 		if (db.todarkmoon and GetRealZoneText() ~= L["Darkmoon Island"] and C_GossipInfo.GetNumAvailableQuests() == 0) then
+			--accept available quest first, then teleport
 			AutoTurnIn:Print("传送至 " .. L["Darkmoon Island"])
 			C_GossipInfo.SelectOption(__getGossipId(1))
 			StaticPopup1Button1:Click()
@@ -518,11 +575,14 @@ function AutoTurnIn:_isDaily(questInfo)
 		questInfo.repeatable)
 end
 
+-- Available check requires cache
+-- Active check query API function Returns true if quest matches options
 function AutoTurnIn:isAppropriateQuest(questname, byCache)
     local daily
     if byCache then
         daily = (not not self.questCache[questname])
     else
+    	-- for some reason questInfo in gossip table return data different from one from QuestCache
     	local questID = GetQuestID()
     	local qn = questname or (questID and QuestCache:Get(questID).title or "");
         daily = QuestIsDaily() or QuestIsWeekly() or (not not self.questCache[qn])
@@ -531,6 +591,7 @@ function AutoTurnIn:isAppropriateQuest(questname, byCache)
     return self:_isAppropriate(daily)
 end
 
+-- 'private' function
 function AutoTurnIn:_isAppropriate(daily)
     if daily then
         return (db.all ~= Q_EXCEPTDAILY)
@@ -539,6 +600,7 @@ function AutoTurnIn:_isAppropriate(daily)
     end
 end
 
+-- caches offered by gossip quest as daily
 function AutoTurnIn:CacheAsDaily(questname)
 	self.questCache[questname] = true
 end
@@ -559,23 +621,33 @@ function AutoTurnIn:IsIgnoredQuest(quest, questId)
 	return false
 end
 
+-- returns specified item count on player character. It may be some sort of currency or present in inventory as real items.
 function AutoTurnIn:GetItemAmount(isCurrency, item)
 	local amount = isCurrency and C_CurrencyInfo.GetCurrencyInfo(item).quantity or GetItemCount(item, nil, true)
 	return amount and amount or 0
 end
 
+-- returns set 'self.allowed' to true if addon is allowed to handle current gossip conversation
+-- Cases when it may not : (addon is enabled and toggle key was pressed) or (addon is disabled and toggle key is not pressed)
+-- 'forcecheck' does what it name says: forces check
 function AutoTurnIn:AllowedToHandle(forcecheck)
+	-- workaround for https://zygorguides.com/forum/forum/technical-support/zygor-guide-viewer/190851-new-lua-error-addon_action-blocked
+	-- Currently, blizzard UI fails to properly check in-combat. This is to enforce the checks (hopefully)
+	-- TODO: it is not clear why would I need global "self.allowed"
 	if ( InCombatLockdown() ) then
 		return false
 	end
 
 	if ( self.allowed == nil or forcecheck ) then
+		-- Double 'not' converts possible 'nil' to boolean representation
 		local IsModifiedClick = not not self.funcList[db.togglekey]()
+		-- it's a simple xor implementation (a ~= b)
 		self.allowed = (not not db.enabled) ~= (IsModifiedClick)
 	end
 	return self.allowed and (not AutoTurnIn:IsIgnoredNPC())
 end
 
+-- Old 'Quest NPC' interaction system. See http://wowprogramming.com/docs/events/QUEST_GREETING
 function AutoTurnIn:QUEST_GREETING()
 	if (not self:AllowedToHandle(true)) then
 		return
@@ -598,6 +670,7 @@ function AutoTurnIn:QUEST_GREETING()
             local quest = L.quests[title]
             local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(title, nil)))
 
+			-- isDaily was a boolean, but is a number now. but maybe it's still a boolean somewhere
 			if (type(isDaily) == "number" and isDaily ~= 0) then isDaily = true else isDaily = false end
 			
             if isDaily then
@@ -640,12 +713,14 @@ end
 function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
 	for i,questInfo in ipairs(gossipInfos) do		
 		local triviaAndAllowedOrNotTrivial = (not questInfo.isTrivial) or db.trivial
-		local quest = L.quests[questInfo.title]
+		local quest = L.quests[questInfo.title] -- this quest exists in addons quest DB. There are mostly daily quests
 		local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(questInfo.title, questInfo.questID)))
 		local isDaily = self:_isDaily(questInfo)		
+		-- for unknown reason the questInfo is different from what is seen in QuestCache:Get(questID);
 		if isDaily then
 			self:CacheAsDaily(questInfo.title)
-		end		
+		end
+		-- Quest is appropriate if: (it is trivial and trivial are accepted) and (any quest accepted or (it is daily quest that is not in ignore list))		
 		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then			
 			if quest and quest.amount then
 				if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
@@ -658,11 +733,17 @@ function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
 	end
 end
 
+-- Extracts GUID from the NPC which dialog window is currenty displayed
 function AutoTurnIn:GetNPCGUID()
 	local a = UnitGUID("npc")
 	if not a then return nil end
-	-- 12.0版本中 UnitGUID 返回安全字符串，必须使用 string.find 而不是 :find
-	return select(3, string.find(tostring(a), "Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+
+	-- Use pcall to safely handle tainted/secret strings from protected NPCs
+	local success, _, _, _, _, _, guid = pcall(string.find, a, "Creature%-(%d+)%-(%d+)%-(%d+)%-(%d+)%-(%d+)%-")
+	if success and guid then
+		return guid
+	end
+	return nil
 end
 
 function AutoTurnIn:isDarkmoonAndAllowed(questCount)
@@ -686,6 +767,8 @@ function AutoTurnIn:GOSSIP_SHOW()
 		return
 	end
 
+	-- darkmoon fairy gossip sometime turns in quest too fast so I can't relay only on quest number count. It often lie.
+	-- this flag is set in VarArgForActiveQuests if any quest may be turned in
 	self.DarkmoonAllowToProceed = true	
 	local questCount = C_GossipInfo.GetNumActiveQuests() > 0
 
@@ -715,6 +798,7 @@ function AutoTurnIn:QUEST_DETAIL()
 		CloseQuest()
 	else
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
+			--ignore trivial quests
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
 				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
 				QuestInfoDescriptionText:SetAlpha(1)
@@ -722,14 +806,16 @@ function AutoTurnIn:QUEST_DETAIL()
 				return
 			end
 		end
-
+		--quest level on detail frame
 		if db.questlevel then
 			local qid = GetQuestID()
 			local level = C_QuestLog.GetQuestDifficultyLevel(qid)
+			--sometimes it returns 0, but that's wrong
 			if level and level > 0 then 			
 				local text = QuestInfoTitleHeader:GetText()
-				if text then
+				if text then -- there are reports (unconfirmed) that some trivial quests return nil for text
 					local levelFormat = "[%d] %s"
+					--trivial display
 					if C_QuestLog.IsQuestTrivial(qid) then text = TRIVIAL_QUEST_DISPLAY:format(text) end
 					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
 				else
@@ -743,6 +829,7 @@ function AutoTurnIn:QUEST_DETAIL()
 	end
 end
 
+-- TODO: needs testing with another player
 function AutoTurnIn:QUEST_ACCEPTED(event, index)
 	if db.questshare and C_QuestLog.IsPushableQuest(index) and GetNumGroupMembers() >= 1 then
 		C_QuestLog.SetSelectedQuest(index);
@@ -762,6 +849,7 @@ function AutoTurnIn:HandleGossip()
 	if func then
 		func()
 	else
+		-- https://www.wowinterface.com/forums/showthread.php?t=49210 adaptation
 		if db.reviveBattlePet then
 			local options = C_GossipInfo.GetOptions()
 			for _, gossipInfo in ipairs(options) do
@@ -773,10 +861,12 @@ function AutoTurnIn:HandleGossip()
 	end
 end
 
+-- return true if an item is of `Jewelry` type and is suitable with current options
 function AutoTurnIn:IsJewelryAndRequired(equipSlot)
 	return db.armor['Jewelry'] and (C.JEWELRY[equipSlot])
 end
 
+-- initiated in AutoTurnIn:TurnInQuest PLAYER_LEAVE_COMBAT ? PLAYER_REGEN_ENABLED ?
 AutoTurnIn.delayFrame = CreateFrame('Frame')
 AutoTurnIn.delayFrame:Hide()
 AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
@@ -809,11 +899,12 @@ AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
 	end
 end)
 
+-- return 0 if itemlink is null, item level is math.huge if the item is heirloom
 function AutoTurnIn:ItemLevel(itemLink)
 	if (not itemLink) then
 		return 0
 	end
-
+	-- 7 for heirloom https://wowpedia.fandom.com/wiki/Enum.ItemQuality
 	local invQuality, invLevel = select(3, GetItemInfo(itemLink))
 	return (invQuality == 7) and math.huge or invLevel
 end
@@ -826,7 +917,9 @@ function AutoTurnIn:swapEquip(itemLink)
 	end
 end
 
-
+-- rewardIndex is calculated in AutoTurnIn:QUEST_COMPLETE, ot just '1' if there is just a single reward
+-- turns in the quest and prints reward text if `showrewardtext` option is set.
+-- equips received reward if such option selected
 function AutoTurnIn:TurnInQuest(rewardIndex)
 	if (db.showrewardtext) then
 		self:Print((UnitName("target") and UnitName("target") or '')..'\n', GetRewardText())
@@ -838,11 +931,13 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 		end
 	else
 		if db.autoequip then
-
+			-- this is a 'CHOICE'
 			local itemLink1 = GetQuestItemLink("choice", (GetNumQuestChoices() == 1) and 1 or rewardIndex)
 
+			-- this is 'REWARD' - the unconditional item given for quest completition, it is different from the 'CHOICE'
 			local itemLink2 = GetNumQuestRewards() > 0 and GetQuestItemLink("reward", 1) or nil
 
+			-- if we have 2 items for same slot check which one is better
 			if (not not itemLink1 and (not not itemLink2)) then
 				local lootLevel1, _, _, _, _, equipSlot1 = select(4, GetItemInfo(itemLink1))
 				local lootLevel2, _, _, _, _, equipSlot2 = select(4, GetItemInfo(itemLink2))
@@ -854,11 +949,13 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 					end
 				end
 			end
-
+			-- 'CHOICE' item is preferred
 			if (not not itemLink1) then
+				-- Could be already added to the equip frame by the AutoTurnIn:COMPLETE_QUEST funciton
 				local name = GetItemInfo(itemLink1)
 				if (self.autoEquipList[name] or (not not self:isSuitableItem(itemLink1))) then
 					self:DebugPrint("register item for Auto-Equip", itemLink1)
+					-- side effect, may register the item as non-equipable
 					self:swapEquip(itemLink1)
 				end
 			end
@@ -897,11 +994,18 @@ function AutoTurnIn:LootMostExpensive()
 		end
 	end
 
-	if money > 0 then
+	if money > 0 then  -- some quests, like tournament ones, offer reputation rewards and they have no cost.
 		self.forceGreed = true
 		self:TurnInQuest(index)
 	end
 end
+
+--[[
+iterates all rewards and compares with chosen stats and types. If only one appropriate item found then it accepted and quest is turned in.
+if more than one suitable item found then item list is shown in a chat window and addons return control to player.
+
+@returns 'true' if one or more suitable reward is found, 'false' otherwise ]]--
+-- tables are declared here to optimize memory model. Said that in current implementation it's cheaper to wipe than to create.
 
 AutoTurnIn.found, AutoTurnIn.stattable = {}, {}
 function AutoTurnIn:CompleteQuestLootingNeeded()
@@ -909,21 +1013,25 @@ function AutoTurnIn:CompleteQuestLootingNeeded()
 	for i=1, GetNumQuestChoices() do
 		local checkResult = AutoTurnIn:isSuitableItem(GetQuestItemLink("choice", i))
 		if checkResult == nil then
+			-- not suitable item
 		elseif checkResult == false then
+			-- Error getting item or trinket was found
 			return true
 		else
 			tinsert(self.found, {index=i, points=checkResult})
 		end
 	end
 
+	-- HANDLE RESULT
 	local foundCount = #self.found
 	if foundCount > 1 then
+		-- sorting found items by relevance (count of attributes that concidence)
 		table.sort(self.found, function(a,b) return a.points > b.points end)
 
 		if (self.found[1].points == self.found[2].points) then
 			self:Print(L["multiplefound"])
 			for _, reward in pairs(self.found) do
-
+				-- show only top points items
 				if reward.points ~= self.found[1].points then break end
 				self:Print(GetQuestItemLink("choice", reward.index))
 			end
@@ -946,18 +1054,20 @@ function AutoTurnIn:isSuitableItem(link)
 	end
 
 	local name, _, _, _, _, class, subclass, _, invType = GetItemInfo(link)
-
+	--effective loot level
 	local lootLevel = GetDetailedItemLevelInfo(link)
-
+	-- non equippable items
 	if (invType == "") then
 		return nil
 	end
 
+	--trinkets are out of autoloot--
 	if  ( 'INVTYPE_TRINKET' == invType )then
 		self:Print(L["stopitemfound"]:format(_G[invType]))
 		return false
 	end
 
+	-- User may not choose any options hence any item became 'ok'. That situation is undoubtedly incorrect.
 	local SettingsExists = (class == C.WEAPONLABEL and next(db.weapon) or next(db.armor)) or next(db.stat)
 	if (not SettingsExists) then
 		self:Print(L["norewardsettings"])
@@ -965,13 +1075,17 @@ function AutoTurnIn:isSuitableItem(link)
 	end
 
 	local points, lvl = self:itemPoints(link)
+	-- points > 0 means that particular options section is empty or item meets requirements
 	if (points > 0) then
+		-- comparing with currently equipped item
 		local slot = C.SLOTS[invType]
 		if (slot) then
 			local firstSlot = GetInventorySlotInfo(slot[1])
 			local invLink = GetInventoryItemLink("player", firstSlot)
+			-- nothing equipped
 			if invLink == nil then
 				if slot[1] == "SecondaryHandSlot" then
+					-- will not equip offhand if main hand has 2h-weapon
 					local mainHandLink = GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot"))
 					local mainHandType = select(9, GetItemInfo(mainHandLink))
 					if mainHandType == "INVTYPE_2HWEAPON" then						
@@ -989,6 +1103,7 @@ function AutoTurnIn:isSuitableItem(link)
 			local eqLevel = self:ItemLevel(invLink)
 			local invPoints = self:itemPoints(invLink)
 			local equipInvType = select(9, GetItemInfo(invLink))
+			-- If reward is a ring, trinket or one-handed weapon all slots must be checked in order to swap one with a lesser item-level
 			if (invType == equipInvType and #slot > 1) then
 				local secondSlot = GetInventorySlotInfo(slot[2])
 				invLink = GetInventoryItemLink("player", secondSlot)
@@ -1010,6 +1125,7 @@ function AutoTurnIn:isSuitableItem(link)
 				end
 			end
 
+			-- comparing lowest equipped item level with reward's item level and points
 			self:DebugPrint( link, "level points:", lootLevel, invLink, "level points:", eqLevel)
 			if (points >= invPoints and lootLevel >= eqLevel) then
 				self:DebugPrint("New", link, "is better then ", invLink, ". Equipping!")
@@ -1028,6 +1144,7 @@ function AutoTurnIn:isSuitableItem(link)
 	return nil
 end
 
+-- Item levels are compared in AutoTurnIn:ItemLevel
 function AutoTurnIn:itemPoints(link)
 	local points = 0
 	if (link == nil) then
@@ -1041,6 +1158,7 @@ function AutoTurnIn:itemPoints(link)
 
 	local info = {}
 	tinsert(info, "Item: " .. link)
+	-- TYPE: item is suitable if there are no type specified at all or item type is chosen
 	local OkByType = false
 	if classId == Enum.ItemClass.Weapon then
 		OkByType = (not next(db.weapon)) or (db.weapon[subclass] or (invType == INVTYPE_RANGED or invType == INVTYPE_RANGEDRIGHT))
@@ -1053,6 +1171,8 @@ function AutoTurnIn:itemPoints(link)
 	tinsert(info, "Type: " .. subclass .. ((not not OkByType) and " => YES" or " => NO"))
 	if OkByType then
 		points = 1000
+		--STAT+SECONDARY: Same here: if no stat specified or item stat is chosen then item is wanted
+		-- true if table is empty. Sadlt, it is no longer needed. Loot is lways of appropriate main stat
 		local OkByStat = not next(db.stat)
 		local OkBySecondary = not next(db.secondary) -- true if table is empty
 		if (not (OkByStat and OkBySecondary)) then
@@ -1076,48 +1196,55 @@ function AutoTurnIn:itemPoints(link)
 	return points
 end
 
+-- I was forced to make decision on offhand, cloak and shields separate from armor but I can't pick up my mind about the reason...
 function AutoTurnIn:QUEST_COMPLETE()
-
+	-- blasted Lands citadel wonderful NPCs. They do not trigger any events except quest_complete.
 	if not self:AllowedToHandle() then
 		return
 	end
 
+	--/script faction = (GameTooltip:NumLines() > 2 and not UnitIsPlayer(select(2,GameTooltip:GetUnit()))) and
+    -- getglobal("GameTooltipTextLeft"..GameTooltip:NumLines()):GetText() DEFAULT_CHAT_FRAME:AddMessage(faction or "NIL")
     if self:isAppropriateQuest() then
 		local numOptions = GetNumQuestChoices()
 
 		if numOptions > 1 then
+			--get itemId for the first item. It is enough to detect that we either can not proceeed
+			-- or this is one of known quests that require alternative handling 
 			local function getItemId(typeStr, index)
 				local link = GetQuestItemLink(typeStr, index)
-				return link and string.match(link, "%b::"):gsub(":", "") or self.ERRORVALUE
+				return link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 			end
 
 			local itemID = getItemId("choice", 1)
 			if (not itemID) then
-				-- self:Print("Can't read reward link from server. Close NPC dialogue and open it again.");--lnui
+				self:Print("Can't read reward link from server. Close NPC dialogue and open it again.");
 				return
 			end
+			-- Tournament quest found
 			if (itemID == "46114" or itemID == "45724") then
 				self:TurnInQuest(db.tournament)
 				return
 			end
-			
-			-- 以下代码已禁用：IsArtifactPowerItem 和 IsArtifactRelicItem API 在12.0版本中已被移除
-			-- if (db.relictoggle or db.artifactpowertoggle) then
-				-- for i=1, numOptions do					
-					-- local link = GetQuestItemLink("choice", i)
-					-- local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
-					-- if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
-						-- self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
-						-- return
-					-- end
-					-- if (link and db.relictoggle and IsArtifactRelicItem(itemID)) then
-						-- self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
-						-- return
-					-- end
-				-- end
-			-- end
+			-- Code for ignoring Relics if turned on.
+			if (db.relictoggle or db.artifactpowertoggle) then
+				for i=1, numOptions do					
+					local link = GetQuestItemLink("choice", i)
+					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
+					if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
+						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
+						return
+					end
+					if (link and db.relictoggle and C_ItemSocketInfo.IsArtifactRelicItem(itemID)) then
+						self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
+						return
+					end
+				end
+			end
+
+			-- Decide whther quest is allowed to be completed and what reward should be looted
 			if (db.lootreward > 1) then -- Auto Loot enabled!
 				self.forceGreed = false
 				if (db.lootreward == 3) then -- 3 == Need
@@ -1156,6 +1283,7 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 		return
 	end
 
+	--reusing existing button
 	if (not self.IgnoreButton[frame]) then
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
 												GlobalFrame,
@@ -1184,21 +1312,29 @@ function AutoTurnIn:IsWantedQuest(questId)
        return not not ptable.defaults.profile.WANTED_QUESTS[questId]
 end
 
+-- gossip and quest interaction goes through a sequence of windows: gossip [shows a list of available quests] - quest[describes specified quest]
+-- sometimes some parts of this chain is skipped. For example, priest in Honor Hold show quest window directly. This is a trick to handle 'toggle key'
 hooksecurefunc(QuestFrame, "Hide", function()
 	AutoTurnIn.allowed = nil
 	GameTooltip:Hide()
 end)
-
+--GossipFrame sets allowed to true, after that 'toggle key' doesn't work
 hooksecurefunc(GossipFrame, "Hide", function()
 	AutoTurnIn.allowed = nil
 	GameTooltip:Hide()
 end)
+--GossipFrame should show ignore button too
 hooksecurefunc(QuestFrame, "Show", function() AutoTurnIn:ShowIgnoreButton("quest") end)
 hooksecurefunc(GossipFrame, "Show", function() AutoTurnIn:ShowIgnoreButton("gossip") end)
 
 
+--[[
+----------------------------------------------------------------------------------------------------------------------------
+H E L P E R S 
+--]]
 function AutoTurnIn:dump(o)
 	DevTools_Dump(o, "value");
+	-- self:Print(self:_dump(o))
 end
 
 function AutoTurnIn:_dump(o)
@@ -1225,6 +1361,14 @@ function AutoTurnIn:DebugPrint(...)
 	end
 end
 
+-- /run local a=UnitGUID("npc"); for word in a:gmatch("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") do print(word) end
+-- https://www.townlong-yak.com/
+
+
+--[[
+	DATA BROKER STRUCTURES
+--]]
+-- see https://github.com/tekkub/libdatabroker-1-1/wiki/api
 function AutoTurnIn:LibDataStructure()
 	if not AutoTurnIn.ldb then
 		local LDB = LibStub:GetLibrary("LibDataBroker-1.1", true)
@@ -1252,6 +1396,7 @@ function AutoTurnIn:LibDataStructure()
 end
 
 function AutoTurnIn:ShowOptions(args)
+	-- too much things became tainted if called in combat.
 	if InCombatLockdown() then return end
 
 	local arg1 = AutoTurnIn:GetArgs(args, 1)
@@ -1277,5 +1422,19 @@ function AutoTurnIn:ShowOptions(args)
 		end		
 	end
 
+	-- update from May 2024: now there is sort of Settings.OpenToCategory() and "See Blizzard_ImplementationReadme.lua for recommended setup."
+	-- if (InterfaceOptionsFrame:IsVisible() and InterfaceOptionsFrameAddOns.selection) then
+	-- 	if (InterfaceOptionsFrameAddOns.selection:GetName() == AutoTurnIn.OptionsPanel:GetName()) then --"AutoTurnInOptionsPanel"
+	-- 		InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.RewardPanel)
+	-- 	elseif (InterfaceOptionsFrameAddOns.selection:GetName() == AutoTurnIn.RewardPanel:GetName() ) then --"AutoTurnInRewardPanel"
+	-- 	-- it used to be a cancel. But BlizzardUI contains weird bug which taints all the interface if InterfaceOptionsFrameCancel:Click() called
+	-- 		InterfaceOptionsFrameOkay:Click()
+	-- 	end
+	-- else
+	-- 	-- http://wowpedia.org/Patch_5.3.0/API_changes double call is a workaround
+	-- 	InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.OptionsPanel)
+	-- 	InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.OptionsPanel)
+	-- end
 end
+-- DevTools_DumpCommand("C_GossipInfo.GetAvailableQuests()")
 

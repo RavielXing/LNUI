@@ -543,9 +543,10 @@ loader:SetScript("OnEvent", function(self, event, arg1)
     end
 end)
 
--- Execute only ONCE per tooltip build. No hooks!
+-- Execute only ONCE per tooltip build. No hooks!--lnui
 local function ProcessTooltip(tooltip, tooltipDataType)
-    if not tooltip or type(tooltip) ~= "table" then return end
+    local isInInstance, instType = IsInInstance()--lnui
+    if instType == "pvp" or instType == "arena" or InCombatLockdown() then return end--lnui
     
     local tooltipName = tooltip:GetName()
     if not tooltipName or not ALLOWED_TOOLTIPS[tooltipName] then return end

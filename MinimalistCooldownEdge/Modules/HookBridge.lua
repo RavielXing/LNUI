@@ -52,6 +52,18 @@ local function CanAccessAllValues(...)
     return ok and result or false
 end
 
+local function IsRestrictedCooldown(cooldown)
+    return not cooldown
+       or IsSecretValue(cooldown)
+       or not CanAccessAllValues(cooldown)
+       or MCE:IsForbidden(cooldown)
+end
+
+local function IsBlacklistAllowed(cooldown)
+    local state = frameState[cooldown]
+    return state and state.allowBlacklisted == true or false
+end
+
 -- =========================================================================
 -- NUMERIC COMPARISON
 -- =========================================================================
@@ -107,6 +119,10 @@ local function HasAuraLikeAncestor(cooldown)
 end
 
 local function HasHookBlacklistMatch(cooldown)
+    if IsBlacklistAllowed(cooldown) then
+        return false
+    end
+
     local current = cooldown
     for _ = 1, STYLER_CONSTANTS.MaxCooldownOwnerScanDepth + 1 do
         if not current then break end
@@ -134,10 +150,7 @@ local function HasHookBlacklistMatch(cooldown)
 end
 
 local function ShouldIgnoreCooldown(cooldown)
-    if not cooldown
-       or IsSecretValue(cooldown)
-       or not CanAccessAllValues(cooldown)
-       or MCE:IsForbidden(cooldown) then
+    if IsRestrictedCooldown(cooldown) then
         return true
     end
 
@@ -210,11 +223,17 @@ function HookBridge:SetupHooks()
     end
 
     local function HandleCooldownUpdate(cooldown, durationObject)
-        if ShouldIgnoreCooldown(cooldown) then return end
+        if IsRestrictedCooldown(cooldown) then return end
 
         local category = Registry:GetCategory(cooldown)
         if not category then
+            -- Give adapters one chance to allow known blacklisted hierarchies
+            -- (ElvUI, etc.) before the hook-level blacklist rejects them.
             category = Registry:TryClaim(cooldown)
+            if not category and HasHookBlacklistMatch(cooldown) then
+                return
+            end
+            
             if not category and not HasAuraLikeAncestor(cooldown) then
                 return
             end

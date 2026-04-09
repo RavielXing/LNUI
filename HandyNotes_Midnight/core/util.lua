@@ -61,18 +61,22 @@ local function UpdateActiveCalendarEvents()
     local day = current.monthDay
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
-        activeCalenderEvents[event.eventID] = true
+        -- 修复：将 eventID 转换为字符串，避免 "table index is secret" 错误
+        local eventID = event.eventID
+        if eventID then
+            activeCalenderEvents[tostring(eventID)] = true
+        end
     end
 
     -- hours until midnight + minutes unit midnight + 5 extra seconds
-    local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 +
-                        5
+    local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 + 5
     -- this will call UpdateActiveCalendarEvents after midnight
     C_Timer.After(nextDay, UpdateActiveCalendarEvents)
 end
 
 local function IsCalendarEventActive(eventID)
-    return activeCalenderEvents[eventID] and true or false
+    -- 修复：查询时也转换为字符串，保持与存储时的一致性
+    return activeCalenderEvents[tostring(eventID)] and true or false
 end
 
 -------------------------------------------------------------------------------

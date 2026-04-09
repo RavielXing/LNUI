@@ -66,6 +66,18 @@ function MCE:IsMiniCCAvailable()
     return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.MiniCCName) or false
 end
 
+function MCE:IsDominosAvailable()
+    if _G.DominosFrame1 or _G.DominosActionButton1 then
+        return true
+    end
+
+    return C_AddOns and C_AddOns.IsAddOnLoaded and (
+        C_AddOns.IsAddOnLoaded(C.Addon.DominosName)
+        or C_AddOns.IsAddOnLoaded(C.Addon.DominosCastName)
+        or C_AddOns.IsAddOnLoaded(C.Addon.DominosConfigName)
+    ) or false
+end
+
 function MCE:IsSArenaAvailable()
     return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.SArenaName) or false
 end
@@ -97,6 +109,15 @@ function MCE:IsShinyAurasAdapterEnabled()
     end
 
     return profile.shinyAurasAdapterEnabled ~= false
+end
+
+function MCE:IsDominosAdapterEnabled()
+    local profile = self.db and self.db.profile
+    if not profile then
+        return true
+    end
+
+    return profile.dominosAdapterEnabled ~= false
 end
 
 function MCE:IsElvUIAdapterEnabled()
@@ -599,12 +620,19 @@ cooldownManagerDefaults.buffIconFontSize = C.Defaults.CooldownManager.BuffIconFo
 local miniCCDefaults = CategoryDefaults(C.Categories.MiniCC, false, 18)
 miniCCDefaults.ccFontSize = C.Defaults.MiniCC.CCFontSize
 miniCCDefaults.ccHideCountdownNumbers = C.Defaults.MiniCC.CCHideCountdownNumbers
+miniCCDefaults.ccHideSwipe = C.Defaults.MiniCC.CCHideSwipe
+miniCCDefaults.friendlyCdFontSize = C.Defaults.MiniCC.FriendlyCDFontSize
+miniCCDefaults.friendlyCdHideCountdownNumbers = C.Defaults.MiniCC.FriendlyCDHideCountdownNumbers
+miniCCDefaults.friendlyCdHideSwipe = C.Defaults.MiniCC.FriendlyCDHideSwipe
 miniCCDefaults.nameplateFontSize = C.Defaults.MiniCC.NameplateFontSize
 miniCCDefaults.nameplateHideCountdownNumbers = C.Defaults.MiniCC.NameplateHideCountdownNumbers
+miniCCDefaults.nameplateHideSwipe = C.Defaults.MiniCC.NameplateHideSwipe
 miniCCDefaults.portraitFontSize = C.Defaults.MiniCC.PortraitFontSize
 miniCCDefaults.portraitHideCountdownNumbers = C.Defaults.MiniCC.PortraitHideCountdownNumbers
+miniCCDefaults.portraitHideSwipe = C.Defaults.MiniCC.PortraitHideSwipe
 miniCCDefaults.overlayFontSize = C.Defaults.MiniCC.OverlayFontSize
 miniCCDefaults.overlayHideCountdownNumbers = C.Defaults.MiniCC.OverlayHideCountdownNumbers
+miniCCDefaults.overlayHideSwipe = C.Defaults.MiniCC.OverlayHideSwipe
 
 local sArenaDefaults = CategoryDefaults(C.Categories.SArena, false, 18)
 sArenaDefaults.classIconFontSize = C.Defaults.SArena.ClassIconFontSize
@@ -647,6 +675,7 @@ MCE.defaults = {
     profile = {
         abbrevThreshold = C.Options.DefaultAbbrevThreshold,
         shinyAurasAdapterEnabled = true,
+        dominosAdapterEnabled = true,
         elvuiAdapterEnabled = true,
         compactPartyAuraText = compactPartyAuraTextDefaults,
         durationTextColors = defaultDurationTextColors,
@@ -670,6 +699,10 @@ function MCE:UpgradeProfile()
 
     if profile.shinyAurasAdapterEnabled == nil then
         profile.shinyAurasAdapterEnabled = true
+    end
+
+    if profile.dominosAdapterEnabled == nil then
+        profile.dominosAdapterEnabled = true
     end
 
     if profile.elvuiAdapterEnabled == nil then

@@ -116,7 +116,7 @@ function TNI:RefreshIndicator(unit)
 	local indicator = self.Indicators[unit]
 
 	if not indicator then
-		error("Invalid unit \"" + unit + "\"")
+		error("Invalid unit \"" .. unit .. "\"")  -- 修复：将 + 改为 ..
 	end
 
 	indicator:Refresh()
@@ -303,6 +303,18 @@ function NonTargetIndicator:OnUpdate()
 		return
 	end
 
+	-- ========== 12.0版本修复开始 ==========
+	-- 在12.0版本（Midnight/至暗之夜）中，targettarget单位令牌不再允许用于GetNamePlateForUnit
+	-- 这会抛出错误："Target-of-target unit tokens are not allowed for this call"
+	if self.unit == "targettarget" then
+		-- 清除现有指示器（如果有）并直接返回，不调用API
+		if self.currentNameplate then
+			self:Update(nil)
+		end
+		return
+	end
+	-- ========== 12.0版本修复结束 ==========
+
 	local nameplate = C_NamePlate.GetNamePlateForUnit(self.unit)
 
 	local shouldDisplay = self:CheckAndHideLowerPriorityIndicators()
@@ -415,5 +427,6 @@ local FocusIndicator = CreateNonTargetIndicator("focus", 90)
 -- Target of Target Indicator
 ------
 
+-- 保留此对象以确保设置界面能正常工作，但在OnUpdate中已阻止其调用受限API
 ---@diagnostic disable-next-line: unused-local
 local TargetOfTargetIndicator = CreateNonTargetIndicator("targettarget", 50)

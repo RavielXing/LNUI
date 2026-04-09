@@ -48,6 +48,9 @@ function M:IsModuleEnabled(moduleName)
 	local inInstance, instanceType = IsInInstance()
 
 	if not inInstance then
+		if IsInRaid() then
+			return settings.Raid
+		end
 		return settings.World or false
 	end
 
@@ -61,6 +64,6 @@ function M:IsModuleEnabled(moduleName)
 	if IsInRaid() then
 		return settings.Raid
 	end
-	
+
 	return settings.Dungeons
 end

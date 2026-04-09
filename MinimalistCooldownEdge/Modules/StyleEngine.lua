@@ -693,6 +693,7 @@ function StyleEngine:GetCooldownFontSize(cdFrame, category, config)
     if category == CATEGORY.MiniCC then
         local subtype = Registry and Registry:GetSubtype(cdFrame)
         if subtype == MINICC_FRAME_TYPE.CC then return config.ccFontSize or config.fontSize end
+        if subtype == MINICC_FRAME_TYPE.FriendlyCD then return config.friendlyCdFontSize or config.fontSize end
         if subtype == MINICC_FRAME_TYPE.Nameplate then return config.nameplateFontSize or config.fontSize end
         if subtype == MINICC_FRAME_TYPE.Portrait then return config.portraitFontSize or config.fontSize end
         if subtype == MINICC_FRAME_TYPE.Overlay then return config.overlayFontSize or config.fontSize end
@@ -732,6 +733,9 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
         if subtype == MINICC_FRAME_TYPE.CC then
             return config.ccHideCountdownNumbers ~= nil and config.ccHideCountdownNumbers or hideNums
         end
+        if subtype == MINICC_FRAME_TYPE.FriendlyCD then
+            return config.friendlyCdHideCountdownNumbers ~= nil and config.friendlyCdHideCountdownNumbers or hideNums
+        end
         if subtype == MINICC_FRAME_TYPE.Nameplate then
             return config.nameplateHideCountdownNumbers ~= nil and config.nameplateHideCountdownNumbers or hideNums
         end
@@ -767,6 +771,58 @@ function StyleEngine:GetDesiredHideCountdownNumbers(cdFrame, category, config, i
     end
 
     return hideNums
+end
+
+-- =========================================================================
+-- DRAW SWIPE RESOLUTION
+-- =========================================================================
+
+function StyleEngine:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCooldown, hasActiveCharge)
+    local baseWant = config.drawSwipe ~= false
+
+    if baseWant and category == CATEGORY.MiniCC then
+        local subtype = Registry and Registry:GetSubtype(cdFrame)
+        local groupHideSwipe
+        if subtype == MINICC_FRAME_TYPE.CC then
+            groupHideSwipe = config.ccHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.FriendlyCD then
+            groupHideSwipe = config.friendlyCdHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Nameplate then
+            groupHideSwipe = config.nameplateHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Portrait then
+            groupHideSwipe = config.portraitHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Overlay then
+            groupHideSwipe = config.overlayHideSwipe
+        end
+        if groupHideSwipe then
+            baseWant = false
+        end
+    end
+
+    return baseWant and (not isChargeCooldown or hasActiveCharge)
+end
+
+function StyleEngine:GetDesiredEdgeEnabled(cdFrame, category, config)
+    if not config.edgeEnabled then return false end
+
+    if category == CATEGORY.MiniCC then
+        local subtype = Registry and Registry:GetSubtype(cdFrame)
+        local groupHideSwipe
+        if subtype == MINICC_FRAME_TYPE.CC then
+            groupHideSwipe = config.ccHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.FriendlyCD then
+            groupHideSwipe = config.friendlyCdHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Nameplate then
+            groupHideSwipe = config.nameplateHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Portrait then
+            groupHideSwipe = config.portraitHideSwipe
+        elseif subtype == MINICC_FRAME_TYPE.Overlay then
+            groupHideSwipe = config.overlayHideSwipe
+        end
+        if groupHideSwipe then return false end
+    end
+
+    return true
 end
 
 -- =========================================================================
@@ -838,8 +894,9 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     -- Override: MiniCC takes precedence when detected
     if forcedCategory == CATEGORY.Nameplate and Registry then
         local sub = Registry:GetSubtype(cdFrame)
-        if sub and (sub == MINICC_FRAME_TYPE.CC or sub == MINICC_FRAME_TYPE.Nameplate
-                    or sub == MINICC_FRAME_TYPE.Portrait or sub == MINICC_FRAME_TYPE.Overlay) then
+        if sub and (sub == MINICC_FRAME_TYPE.CC or sub == MINICC_FRAME_TYPE.FriendlyCD
+                    or sub == MINICC_FRAME_TYPE.Nameplate or sub == MINICC_FRAME_TYPE.Portrait
+                    or sub == MINICC_FRAME_TYPE.Overlay) then
             category = CATEGORY.MiniCC
         end
     end
@@ -867,7 +924,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     local hasActiveCharge = isChargeCooldown and self:IsMainCooldownWithActiveChargeCooldown(cdFrame)
 
     -- Draw Swipe
-    local wantSwipe = config.drawSwipe ~= false and (not isChargeCooldown or hasActiveCharge)
+    local wantSwipe = self:GetDesiredDrawSwipe(cdFrame, category, config, isChargeCooldown, hasActiveCharge)
     if cdFrame.SetDrawSwipe then
         if fs.drawSwipe ~= wantSwipe then
             fs.suppressSwipeDraw = true
@@ -878,14 +935,15 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     end
 
     -- Draw Edge
+    local wantEdge = self:GetDesiredEdgeEnabled(cdFrame, category, config)
     if cdFrame.SetDrawEdge then
-        if fs.edge ~= config.edgeEnabled then
+        if fs.edge ~= wantEdge then
             fs.suppressEdge = true
-            pcall(cdFrame.SetDrawEdge, cdFrame, config.edgeEnabled)
+            pcall(cdFrame.SetDrawEdge, cdFrame, wantEdge)
             fs.suppressEdge = nil
-            fs.edge = config.edgeEnabled
+            fs.edge = wantEdge
         end
-        if config.edgeEnabled and cdFrame.SetEdgeScale then
+        if wantEdge and cdFrame.SetEdgeScale then
             if fs.edgeScale ~= config.edgeScale then
                 fs.suppressEdgeScale = true
                 pcall(cdFrame.SetEdgeScale, cdFrame, config.edgeScale)
@@ -897,7 +955,7 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         end
     end
 
-    if config.edgeEnabled and cdFrame.SetEdgeColor then
+    if wantEdge and cdFrame.SetEdgeColor then
         local edgeColor = self:GetDesiredEdgeColor(cdFrame)
         if edgeColor and not IsSameSwipeColor(fs.edgeColor, edgeColor.r, edgeColor.g, edgeColor.b, edgeColor.a) then
             fs.suppressEdgeColor = true
@@ -993,7 +1051,10 @@ function StyleEngine:ApplyStyle(cdFrame, forcedCategory)
         local resolvedFont = MCE.ResolveFontPath(config.font)
         local fontSize = self:GetCooldownFontSize(cdFrame, category, config)
 
-        local enforceFont = (category == CATEGORY.SArena)
+        -- Some third-party addons recalculate cooldown font size after MiniCE
+        -- applies styling. Enforce our chosen font for those integrations so
+        -- the configured text size remains stable.
+        local enforceFont = (category == CATEGORY.SArena or category == CATEGORY.MiniCC)
 
         for i = 1, textRegionCount do
             self:ApplyFontStringStyle(

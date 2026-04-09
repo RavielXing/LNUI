@@ -543,7 +543,6 @@ end
 ----------------------------
 
 local cachedTypeData = {};
-local cachedZoneInfo = {};
 
 local function stringVersionToNumber(s)
 	local a, b, c = strmatch(s, "(%d+)%.(%d+)%.(%d+)");
@@ -586,19 +585,6 @@ function WQT_Utils:GetSetting(...)
 	end;
 	
 	return settings;
-end
-
-function WQT_Utils:GetCachedMapInfo(zoneId)
-	zoneId = zoneId or 0;
-	local zoneInfo = cachedZoneInfo[zoneId];
-	if (not zoneInfo) then
-		zoneInfo = C_Map.GetMapInfo(zoneId);
-		if (zoneInfo and zoneInfo.name) then
-			cachedZoneInfo[zoneId] = zoneInfo;
-		end
-	end
-	
-	return zoneInfo;
 end
 
 function WQT_Utils:GetCachedTypeIconData(questInfo)
@@ -761,10 +747,10 @@ function WQT_Utils:ShowQuestTooltip(button, questInfo, style, xOffset, yOffset)
 	GameTooltip_SetTitle(WQT_ActiveGameTooltip, title, qualityColor.color, true);
 
 	-- fml
-	if (WQT_ActiveGameTooltip == WQT_GameTooltip) then
-		local text = "防错提示|可在设置中关闭";--lnui
-		GameTooltip_AddColoredLine(WQT_ActiveGameTooltip, text, GRAY_FONT_COLOR);
-	end
+	-- if (WQT_ActiveGameTooltip == WQT_GameTooltip) then
+		-- local text = "防错提示|可在设置中关闭";--lnui
+		-- GameTooltip_AddColoredLine(WQT_ActiveGameTooltip, text, GRAY_FONT_COLOR);
+	-- end
 	
 	-- type
 	if (not style.hideType) then
@@ -835,7 +821,7 @@ end
 
 -- Climb map parents until the first continent type map it can find.
 function WQT_Utils:GetContinentForMap(mapId) 
-	local info = WQT_Utils:GetCachedMapInfo(mapId);
+	local info = _V:GetCachedMapInfo(mapId);
 	if not info then return mapId; end
 	local parent = info.parentMapID;
 	if not parent or info.mapType <= Enum.UIMapType.Continent then

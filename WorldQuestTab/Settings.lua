@@ -1131,7 +1131,7 @@ function WQT_SettingsFrameMixin:Init()
 			Intro = "Intro";
 			New = "New";
 			Changes = "Changes";
-			Fixes = "修复";
+			Fixes = "Fixes";
 		}
 		local currentCategory = nil;
 		local currentVersion = ""
@@ -1161,21 +1161,13 @@ function WQT_SettingsFrameMixin:Init()
 			end
 		end
 
-		-- do -- 
-		-- 	StartVersionCategory("");
-		-- 	AddSection(ChangelogSections.Intro, { });
-		-- 	AddSection(ChangelogSections.New, { });
-		-- 	AddSection(ChangelogSections.Changes, { });
-		-- 	AddSection(ChangelogSections.Fixes, { });
-		-- end
-
-		do -- 12.0.09
-			StartVersionCategory("12.0.09");
+		do -- 12.0.10
+			StartVersionCategory("12.0.10");
+			AddSection(ChangelogSections.New, {
+				"Added skinning for ElvUI"
+			});
 			AddSection(ChangelogSections.Fixes, {
-				"修复了暗影界盟约界面中，使命任务的一个提示信息错误及可能出现的报错问题；";
-				"修复了自定义暗影界使命任务板中，提示信息未能始终显示奖励的问题；";
-				"修复了提示信息未能实时更新剩余时间的问题；";
-				"修复了阿塔阿曼任务未被归入祖阿曼的问题。";
+				"Fixed an issue where quests with no faction would incorrectly be filtered out "
 			});
 		end
 	end -- Changelog

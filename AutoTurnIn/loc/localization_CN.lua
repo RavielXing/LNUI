@@ -1,5 +1,5 @@
 local addonName, privateTable = ...
-if (GetLocale() == "zhCN") then --没翻译的是代码里没有的
+if (GetLocale() == "zhCN")  then
 privateTable.L = setmetatable({
 	["Skip everywhere"]="跳过所有地方",
 	["Skip in instances only"]="仅在实例中跳过",

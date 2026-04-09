@@ -18,6 +18,7 @@ L["sArena"] = true
 L["TellMeWhen"] = true
 L["Profiles"] = true
 L["ShinyAuras"] = true
+L["Dominos"] = true
 L["ElvUI"] = true
 
 -- Group Headers
@@ -31,6 +32,7 @@ L["Style"] = true
 L["Positioning"] = true
 L["CooldownManager Viewers"] = true
 L["MiniCC Frame Types"] = true
+L["MiniCC Frame Groups"] = true
 L["sArena Cooldown Types"] = true
 
 -- Toggles & Settings
@@ -42,6 +44,7 @@ L["Size"] = true
 L["Outline"] = true
 L["Color"] = true
 L["Hide Numbers"] = true
+L["Hide Swipe"] = true
 L["Only Mine"] = true
 L["Compact Party / Raid Aura Text"] = true
 L["Enable Party Aura Text"] = true
@@ -49,6 +52,7 @@ L["Enable Raid Aura Text"] = true
 L["Enables styled countdown text on Party / Raid Frames. When disabled, both party and raid aura text styling are turned off."] = true
 L["Also apply styled countdown text to Blizzard CompactRaidFrame buff and debuff icons. Requires Party / Raid Frames to be enabled."] = true
 L["Hide the text entirely (useful if you only want the swipe edge or stacks)."] = true
+L["Hide the swipe animation for this frame group (countdown text still shows)."] = true
 L["Only show cooldown timer text on your own auras. Uses Blizzard's large-aura heuristic instead of a direct sourceUnit check."] = true
 L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."] = true
 L["Shows styled countdown text on Blizzard CompactRaidFrame buff and debuff icons. Disabling this hides aura countdown text on raid frames."] = true
@@ -61,11 +65,15 @@ L["Essential Viewer Size"] = true
 L["Utility Viewer Size"] = true
 L["Buff Icon Viewer Size"] = true
 L["CC Text Size"] = true
+L["CC Frames Text Size"] = true
+L["CC / Friendly Frames Text Size"] = true
+L["Friendly CDs Text Size"] = true
 L["Class Icon Text Size"] = true
 L["DR Cooldown Text Size"] = true
 L["Nameplates Text Size"] = true
 L["Portraits Text Size"] = true
 L["Alerts / Overlay Text Size"] = true
+L["Alerts / Healer / Timers Text Size"] = true
 L["Trinket / Racial Text Size"] = true
 L["Toggle Test Icons"] = true
 L["Show Test Frames"] = true
@@ -87,6 +95,13 @@ L["Hide stacks and charges entirely."] = true
 L["Reset %s"] = true
 L["Revert this category to default settings."] = true
 L["Toggle MiniCC's built-in test icons using /minicc test."] = true
+L["MiniCC text settings are grouped by module family so similar widgets share the same countdown size."] = true
+L["Applies to MiniCC CC module (enemy crowd controls)."] = true
+L["Applies to MiniCC CC, Friendly CDs, and Friendly Indicators modules."] = true
+L["Applies to MiniCC Friendly CDs and Friendly Indicators modules."] = true
+L["Applies to MiniCC Nameplates modules."] = true
+L["Applies to MiniCC portrait icons."] = true
+L["Applies to MiniCC Alerts, Healer CC, Kick Timer, and Precognition modules."] = true
 L["Show sArena test frames using /sarena test."] = true
 L["Hide sArena test frames using /sarena hide."] = true
 
@@ -145,6 +160,7 @@ L["LIVE_CONTROLS_DESC"] = "Changes apply instantly. Keep only the categories you
 L["COMPACT_PARTY_AURA_TEXT_DESC"] = "Enable Party / Raid Frames acts as the master switch for this category. Enable Raid Aura Text extends the same styling to Blizzard raid frames."
 L["ADDON_INTEGRATIONS_DESC"] = "Enable or disable optional addon bridges that route external cooldowns into MiniCE categories."
 L["Routes ShinyAuras cooldowns through the Unit Frames category. Disable this if you want ShinyAuras to keep its native countdowns untouched."] = true
+L["Routes supported Dominos action bar cooldowns through the Action Bars category. Disable this if you want Dominos to keep its native cooldown styling untouched."] = true
 L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = true
 
 -- Links

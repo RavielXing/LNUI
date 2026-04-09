@@ -8,7 +8,7 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 10.0.14
+## Version: 11.1.6
 ## Author: Alex Shubert
 ## Notes: Quest handling automation
 ## Notes-ruRU: Автоматическая обработка заданий
@@ -37,8 +37,8 @@ libs\AceGUI-3.0\AceGUI-3.0.xml
 libs\AceConfig-3.0\AceConfig-3.0.xml
 #@end-no-lib-strip@
 
-loc\localization_CN.lua
 loc\localization_EN.lua
+loc\localization_CN.lua
 loc\localization_TW.lua
 
 RewardsConst.lua

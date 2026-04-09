@@ -7,7 +7,6 @@ local L = addon.L
 local iconSlotContainer = addon.Core.IconSlotContainer
 local unitWatcher = addon.Core.UnitAuraWatcher
 local units = addon.Utils.Units
-local spellCache = addon.Utils.SpellCache
 local moduleUtil = addon.Utils.ModuleUtil
 local ModuleName = addon.Utils.ModuleName
 local rc = LibStub("LibRangeCheck-3.0")
@@ -90,6 +89,7 @@ local function OnAuraStateUpdated()
 	local iconsReverse = options.Icons.ReverseCooldown
 	local iconsGlow = options.Icons.Glow
 	local colorByDispelType = options.Icons.ColorByDispelType
+	local showTooltips = options.ShowTooltips ~= false
 
 	UpdateAnchorSize()
 
@@ -114,6 +114,7 @@ local function OnAuraStateUpdated()
 						Glow = iconsGlow,
 						Color = colorByDispelType and aura.DispelColor,
 						FontScale = db.FontScale,
+						SpellId = showTooltips and aura.SpellId or nil,
 					})
 				end
 			end
@@ -235,7 +236,7 @@ local function RefreshTestFrame()
 		iconsContainer:ResetAllSlots()
 	else
 		for i, spell in ipairs(testSpells) do
-			local texture = spellCache:GetSpellTexture(spell.SpellId)
+			local texture = C_Spell.GetSpellTexture(spell.SpellId)
 
 			if texture then
 				local duration = 15 + (i - 1) * 3
@@ -249,6 +250,7 @@ local function RefreshTestFrame()
 					Glow = options.Icons.Glow,
 					Color = options.Icons.ColorByDispelType and spell.DispelColor,
 					FontScale = db.FontScale,
+					SpellId = options.ShowTooltips ~= false and spell.SpellId or nil,
 				})
 			end
 		end
@@ -424,7 +426,7 @@ function M:Init()
 	UpdateAnchorSize()
 
 	-- Icons sit at the bottom of the anchor, text sits at the top.
-	iconsContainer = iconSlotContainer:New(healerAnchor, 5, tonumber(options.Icons.Size) or 32, db.IconSpacing or 2, "Healer CC")
+	iconsContainer = iconSlotContainer:New(healerAnchor, 5, tonumber(options.Icons.Size) or 32, db.IconSpacing or 2, "Healer CC", nil, "Healer CC")
 	iconsContainer.Frame:SetPoint("BOTTOM", healerAnchor, "BOTTOM", 0, 0)
 	iconsContainer.Frame:Show()
 

@@ -41,7 +41,8 @@ local function CreatePanel(name, text, w, h)
 			return ptable.TempConfig.secondary
 		end
 	end	
-
+	-- _G[panel:GetName().."Title"]:SetText(text)
+	-- panel:SetTitle(text)
 	return panel
 end
 
@@ -152,7 +153,8 @@ RewardPanel.refresh = function()
 	end	
 
 	for k,v in pairs(ptable.TempConfig.armor) do
-
+		-- check is necessary: armor types and concrete subtypes held in one array. while subtypes have it's checkboxes, armor types rendered in a DropBox 
+		-- -> hence, no global control exists and _G[armorType] leads to silent exception
 		local checkbox = _G[ArmorPanel:GetName()..k];
 		if (checkbox) then 
 			_G[ArmorPanel:GetName()..k]:SetChecked(v)
@@ -160,7 +162,7 @@ RewardPanel.refresh = function()
 	end	
 		
 	GreedAfterNeed:SetChecked(ptable.TempConfig.greedifnothingfound )
-
+	-- Armor types dropdown
 	ArmorDropDown.value = nil
 	
 	for index, armorName in ipairs(ARMORCONST) do
@@ -173,5 +175,8 @@ RewardPanel.refresh = function()
 	UIDropDownMenu_SetSelectedID(ArmorDropDown, ArmorDropDown.value)
 	UIDropDownMenu_SetText(ArmorDropDown, ARMORCONST[ArmorDropDown.value])
 end
+--RewardPanel.default = function() end
+--RewardPanel.okay = function()end
 
+--[[ REGISTERING PANEL ]]--
 InterfaceOptions_AddCategory(AutoTurnIn.RewardPanel, true)

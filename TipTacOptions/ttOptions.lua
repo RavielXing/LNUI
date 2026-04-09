@@ -634,11 +634,12 @@ local options = {
 		options = {
 			{ type = "Header", label = "生命值", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
 			
-			{ type = "Check", var = "healthBar", label = "显示生命条", tip = "将会显示目标的生命条.", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
+			{ type = "Check", var = "healthBar", label = "显示生命条", tip = "将会显示目标的生命条." .. (LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue and ".\n注意：若目标单位为秘密值属性，将降级使用原生默认血条。" or ""), enabled = function(factory) return factory:GetConfigValue("enableBars") end },
 			{ type = "DropDown", var = "healthBarText", label = "生命条文本", list = DROPDOWN_BARTEXTFORMAT, enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") end },
 			{ type = "Color", var = "healthBarColor", label = "生命条颜色", tip = "生命条的颜色. 如果启用了右边的选项此颜色将不会用作于鼠标提示信息上", enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") end },
 			{ type = "Check", var = "healthBarClassColor", label = "生命条职业染色", tip = "启用此选项将会使生命条以角色职业色显示", enabled = function(factory) return factory:GetConfigValue("enableBars") and factory:GetConfigValue("healthBar") end, y = 2, x = 130 },
-			{ type = "Check", var = "hideDefaultBar", label = "隐藏默认生命条", tip = "启用此选项以隐藏默认生命条", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
+			--{ type = "Check", var = "hideDefaultBar", label = "隐藏默认生命条", tip = "启用此选项以隐藏默认生命条", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
+			{ type = "Check", var = "hideDefaultBar", label = "隐藏默认生命条", tip = "启用此选项以隐藏默认生命条" .. (LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue and ".\n注意：若该单位为秘密值属性且已启用血条显示，则降级使用原生默认血条。" or ""), enabled = function(factory) return factory:GetConfigValue("enableBars") end },			
 			
 			{ type = "Header", label = "法力值", enabled = function(factory) return factory:GetConfigValue("enableBars") end },
 			

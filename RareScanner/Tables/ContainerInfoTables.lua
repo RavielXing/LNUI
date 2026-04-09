@@ -2016,7 +2016,7 @@ private.CONTAINER_INFO = {
 				[2393] = { x = 2022, y = 7961, artID = { 1932 }, overlay = { "2022-7961" } };
 				[2395] = { x = 4298, y = 2996, artID = { 1933 }, overlay = { "4298-2996" } };
 			  }, reset = false, questID = { 94536 }, achievementID = { 62057 }, minieventID = 53 }; --Vista Point
-	[620688] = { zoneID = 2393, artID = { 1932 }, x = 3780, y = 5237, overlay = { "3780-5237" }, questID = { 94781 } }; --Incomplete Book of Sonnets
+	[620688] = { zoneID = 2393, artID = { 1932 }, x = 3780, y = 5237, overlay = { "3780-5237" }, reset = false, questID = { 94781 } }; --Incomplete Book of Sonnets
 	[507966] = { zoneID = 2395, artID = { 1933 }, x = 3604, y = 7251, overlay = { "3604-7251" }, reset = false, questID = { 93565 }, achievementID = { 62104 }, minieventID = 49, criteria = 4 }; --Profane Research
 	[525890] = { zoneID = 2395, artID = { 1933 }, x = 4841, y = 7628, overlay = { "4839-7625" }, reset = false, questID = { 89173 }, prof = 393 }; --Thalassian Skinning Knife
 	[525903] = { zoneID = 2395, artID = { 1933 }, x = 4632, y = 3485, overlay = { "4635-3486" }, reset = false, questID = { 89080 }, prof = 197 }; --Sin'dorei Outfitter's Ruler
@@ -2162,7 +2162,7 @@ private.CONTAINER_INFO = {
 	[619663] = { zoneID = 2405, artID = { 1936 }, x = 5545, y = 6717, overlay = { "5545-6717" }, reset = false, questID = { 94553 }, achievementID = { 62057 }, minieventID = 59 }; --Vista Point
 	[619664] = { zoneID = 2405, artID = { 1936 }, x = 4175, y = 7022, overlay = { "4175-7022" }, reset = false, questID = { 94554 }, achievementID = { 62057 }, minieventID = 59 }; --Vista Point
 	[619665] = { zoneID = 2405, artID = { 1936 }, x = 3781, y = 5496, overlay = { "3781-5496" }, reset = false, questID = { 94555 }, achievementID = { 62057 }, minieventID = 59 }; --Vista Point
-	[620460] = { zoneID = 2405, artID = { 1936 }, x = 2480, y = 6999, overlay = { "2482-7001" }, questReset = true, questID = { 94742 } }; --Voidhoarder's Corpse
+	[620460] = { zoneID = 2405, artID = { 1936 }, x = 2480, y = 6999, overlay = { "2482-7001" }, reset = false, questID = { 94742 } }; --Voidhoarder's Corpse
 	[525895] = { zoneID = 2413, artID = { 1942 }, x = 6953, y = 4921, overlay = { "6951-4917" }, reset = false, questID = { 89168 }, prof = 393 }; --Primal Hide
 	[525897] = { zoneID = 2413, artID = { 1942 }, x = 7605, y = 5119, overlay = { "7609-5107" }, reset = false, questID = { 89166 }, prof = 393 }; --Lightbloom Afflicted Hide
 	[525902] = { zoneID = 2413, artID = { 1942 }, x = 6977, y = 5097, overlay = { "6976-5104" }, reset = false, questID = { 89081 }, prof = 197 }; --Wooden Weaving Sword

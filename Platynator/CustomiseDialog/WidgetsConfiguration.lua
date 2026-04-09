@@ -931,6 +931,18 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.scale * 100
             end,
           },
+          {
+            label = addonTable.Locales.LAYER,
+            kind = "slider",
+            min = 0, max = 6,
+            valuePattern = "%d",
+            setter = function(details, value)
+              details.layer = value
+            end,
+            getter = function(details)
+              return details.layer
+            end,
+          },
           { kind = "spacer" },
           {
             label = addonTable.Locales.HEIGHT,
@@ -965,7 +977,18 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.direction
             end
           },
-          { kind = "spacer" },
+          {
+            label = addonTable.Locales.LIMIT_TO,
+            kind = "slider",
+            min = 1, max = 30,
+            valuePattern = addonTable.Locales.X_AURAS,
+            setter = function(details, value)
+              details.limit = value
+            end,
+            getter = function(details)
+              return details.limit
+            end,
+          },
           {
             label = addonTable.Locales.SHOW_TYPE_BORDER,
             kind = "checkbox",

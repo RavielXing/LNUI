@@ -106,7 +106,7 @@ local function GetPlayerAnnText(name)
                 tinsert(annLine, "无")
             end
             
-        elseif tab.tab == "坚韧钥石（第3赛季）" then
+        elseif tab.tab == "坚韧钥石（第1赛季）" then
             -- 坚韧钥石标签页保持原有逻辑
             tinsert(annLine, " 坚韧钥石:")
             local first = true
