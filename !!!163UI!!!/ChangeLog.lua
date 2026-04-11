@@ -8,14 +8,14 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年4月9日更新内容][471版]：|r
+|cff19CCF9[2026年4月9日更新内容][471-1版]：|r
 1.控制技能提示(MiniCC)升级到3.6.0
 2.任务增强(BtWQuests)升级到2.61.1
-3.全职业天赋汇总(MurlokExport)升级到20260408.020836
+3.全职业天赋汇总(MurlokExport)升级到20260409.020130
 4.SUF头像增强(ShadowedUnitFrames)升级到4.5.1-beta-midnight
 5.客人订单助手(DFCN_PatronOffers)升级到1.44
-6.技能冷却计时(MinimalistCooldownEdge)升级到3.7.9
-7.姓名板助手(Platynator)升级到361
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.8.1-beta
+7.姓名板助手(Platynator)升级到364
 8.稀有精英探测(RareScanner)升级到12.0.1.21
 9.老农工具箱(LNui)升级到20260407
 10.目标姓名板标记(TargetNameplateIndicator)升级到1.63-1
@@ -24,7 +24,9 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 13.装备升級提示(ItemUpgradeTip)升级到4.2.1
 |cff20c00014.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)新增|r
 |cFFFF000015.团队报警（DBM-Core、DBM-Dungeons）下架
-(Interface\AddOns里，请删除DBM相关共22个文件夹)|r
+(Interface\AddOns里，请删除DBM相关共23个文件夹)|r
+16.大米计时增强(AngryKeystones)升级到0.32.25
+17.拍卖小助手(Auctionator)升级到320
 
 |cff19CCF9[2026年4月6日更新内容][470版]：|r
 1.老农聊天条(LNuiChat)：

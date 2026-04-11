@@ -2,16 +2,16 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "zhTW")
 if not L then return end
 
--- Core
+-- 核心
 L["Cannot open options in combat."] = "戰鬥中無法打開選項。"
 L["MiniCC test command is unavailable."] = "MiniCC 測試命令不可用。"
 L["sArena slash command is unavailable."] = "sArena 斜杠命令不可用。"
 
--- Category Names
+-- 類別名稱
 L["Action Bars"] = "動作條"
 L["Nameplates"] = "姓名板"
 L["Unit Frames"] = "單位框體"
-L["Party / Raid Frames"] = "小隊/團隊框體"
+L["Party / Raid Frames"] = "小隊 / 團隊框體"
 L["CooldownManager"] = "冷卻管理器"
 L["MiniCC"] = "MiniCC"
 L["sArena"] = "sArena"
@@ -21,11 +21,11 @@ L["ShinyAuras"] = "ShinyAuras"
 L["Dominos"] = "Dominos"
 L["ElvUI"] = "ElvUI"
 
--- Group Headers
+-- 分組標題
 L["General"] = "常規"
 L["Typography (Cooldown Numbers)"] = "字體排印（冷卻數字）"
 L["Swipe Animation"] = "掃光動畫"
-L["Stack Counters / Charges"] = "堆疊計數/充能"
+L["Stack Counters / Charges"] = "疊層計數 / 充能"
 L["Maintenance"] = "維護"
 L["Danger Zone"] = "危險區域"
 L["Style"] = "樣式"
@@ -35,31 +35,33 @@ L["MiniCC Frame Types"] = "MiniCC 框體類型"
 L["MiniCC Frame Groups"] = "MiniCC 框體組"
 L["sArena Cooldown Types"] = "sArena 冷卻類型"
 
--- Toggles & Settings
+-- 開關與設置
 L["Enable %s"] = "啟用 %s"
-L["Toggle styling for this category."] = "切換此分類的樣式。"
+L["Toggle styling for this category."] = "切換此類別樣式。"
 L["Font Face"] = "字體"
 L["Font"] = "字體"
 L["Size"] = "大小"
-L["Outline"] = "描邊"
+L["Outline"] = "輪廓"
 L["Color"] = "顏色"
 L["Hide Numbers"] = "隱藏數字"
-L["Only Mine"] = "僅自己的"
+L["Hide Swipe"] = "隱藏掃光"
+L["Only Mine"] = "僅限自己的"
 L["Compact Party / Raid Aura Text"] = "緊湊小隊/團隊光環文本"
 L["Enable Party Aura Text"] = "啟用小隊光環文本"
 L["Enable Raid Aura Text"] = "啟用團隊光環文本"
-L["Enables styled countdown text on Party / Raid Frames. When disabled, both party and raid aura text styling are turned off."] = "在小隊/團隊框體上啟用帶樣式的倒計時文本。禁用後，小隊和團隊光環文本樣式都將關閉。"
-L["Also apply styled countdown text to Blizzard CompactRaidFrame buff and debuff icons. Requires Party / Raid Frames to be enabled."] = "同時將帶樣式的倒計時文本應用於暴雪緊湊團隊框體的增益和減益圖標。需要啟用小隊/團隊框體。"
-L["Hide the text entirely (useful if you only want the swipe edge or stacks)."] = "完全隱藏文本（如果你只需要掃光邊緣或堆疊數時很有用）。"
-L["Only show cooldown timer text on your own auras. Uses Blizzard's large-aura heuristic instead of a direct sourceUnit check."] = "僅在自己的光環上顯示冷卻計時文本。使用暴雪的大光環啟發式判斷，而非直接檢查來源單位。"
-L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."] = "在暴雪緊湊小隊框體的增益和減益圖標上顯示帶樣式的倒計時文本。禁用此項將隱藏小隊框體上的光環倒計時文本。"
-L["Shows styled countdown text on Blizzard CompactRaidFrame buff and debuff icons. Disabling this hides aura countdown text on raid frames."] = "在暴雪緊湊團隊框體的增益和減益圖標上顯示帶樣式的倒計時文本。禁用此項將隱藏團隊框體上的光環倒計時文本。"
+L["Enables styled countdown text on Party / Raid Frames. When disabled, both party and raid aura text styling are turned off."] = "在小隊/團隊框體上啟用樣式化倒計時文本。禁用後，小隊和團隊光環文本樣式都會關閉。"
+L["Also apply styled countdown text to Blizzard CompactRaidFrame buff and debuff icons. Requires Party / Raid Frames to be enabled."] = "同時將樣式化倒計時文本應用到暴雪緊湊團隊框體的增益與減益圖標上。需要啟用小隊/團隊框體。"
+L["Hide the text entirely (useful if you only want the swipe edge or stacks)."] = "完全隱藏文本（如果你只需要掃光邊緣或疊層計數時很有用）。"
+L["Hide the swipe animation for this frame group (countdown text still shows)."] = "隱藏此框體組的掃光動畫（倒計時文本仍會顯示）。"
+L["Only show cooldown timer text on your own auras. Uses Blizzard's large-aura heuristic instead of a direct sourceUnit check."] = "僅在你自己的光環上顯示冷卻計時文本。使用暴雪的大光環啟發式規則而非直接的來源單位檢查。"
+L["Shows styled countdown text on Blizzard CompactPartyFrame buff and debuff icons. Disabling this hides aura countdown text on party frames."] = "在暴雪緊湊小隊框體的增益與減益圖標上顯示樣式化倒計時文本。禁用此項會隱藏小隊框體上的光環倒計時文本。"
+L["Shows styled countdown text on Blizzard CompactRaidFrame buff and debuff icons. Disabling this hides aura countdown text on raid frames."] = "在暴雪緊湊團隊框體的增益與減益圖標上顯示樣式化倒計時文本。禁用此項會隱藏團隊框體上的光環倒計時文本。"
 L["Anchor Point"] = "錨點"
 L["Offset X"] = "X 偏移"
 L["Offset Y"] = "Y 偏移"
 L["Buff / Debuff Size"] = "增益/減益大小"
 L["Defensive Buff Size"] = "防禦增益大小"
-L["Essential Viewer Size"] = "核心查看器大小"
+L["Essential Viewer Size"] = "基礎查看器大小"
 L["Utility Viewer Size"] = "功能查看器大小"
 L["Buff Icon Viewer Size"] = "增益圖標查看器大小"
 L["CC Text Size"] = "控製技能文本大小"
@@ -70,7 +72,7 @@ L["Class Icon Text Size"] = "職業圖標文本大小"
 L["DR Cooldown Text Size"] = "遞減冷卻文本大小"
 L["Nameplates Text Size"] = "姓名板文本大小"
 L["Portraits Text Size"] = "頭像文本大小"
-L["Alerts / Overlay Text Size"] = "警報/覆蓋層文本大小"
+L["Alerts / Overlay Text Size"] = "警報/疊加文本大小"
 L["Alerts / Healer / Timers Text Size"] = "警報/治療者/計時器文本大小"
 L["Trinket / Racial Text Size"] = "飾品/種族技能文本大小"
 L["Toggle Test Icons"] = "切換測試圖標"
@@ -79,21 +81,21 @@ L["Hide Test Frames"] = "隱藏測試框體"
 L["Show Swipe Animation"] = "顯示掃光動畫"
 L["Shows the dark overlay that sweeps during a cooldown."] = "顯示冷卻期間掃過的暗色覆蓋層。"
 L["Show Swipe Edge"] = "顯示掃光邊緣"
-L["Shows the white line indicating cooldown progress."] = "顯示表示冷卻進度的白線。"
+L["Shows the white line indicating cooldown progress."] = "顯示指示冷卻進度的白線。"
 L["Edge Thickness"] = "邊緣厚度"
-L["Scale of the swipe line (1.0 = Default)."] = "掃光線的縮放（1.0 = 默認）。"
+L["Scale of the swipe line (1.0 = Default)."] = "掃光線的縮放比例（1.0 = 默認）。"
 L["Swipe Shade Alpha"] = "掃光陰影透明度"
-L["0% = transparent, 100% = full dark."] = "0% = 透明，100% = 全暗。"
-L["Customize Stack Text"] = "自定義堆疊文本"
-L["Take control over the charge counter (e.g., 2 stacks of Conflagrate)."] = "控製充能計數器（例如：2層獻祭）。"
+L["0% = transparent, 100% = full dark."] = "0% = 全透明，100% = 全黑。"
+L["Customize Stack Text"] = "自定義疊層文本"
+L["Take control over the charge counter (e.g., 2 stacks of Conflagrate)."] = "接管充能計數（例如：2層獻祭）。"
 L["Hide Charge Timers"] = "隱藏充能計時器"
-L["Hide timers while charges are restoring (only show timer when all charges are spent)."] = "充能恢復時隱藏計時器（僅在所有充能都用完時顯示計時器）。"
-L["Hide Stack Text"] = "隱藏堆疊文本"
-L["Hide stacks and charges entirely."] = "完全隱藏堆疊數和充能。"
+L["Hide timers while charges are restoring (only show timer when all charges are spent)."] = "充能恢復期間隱藏計時器（僅當所有充能都用盡時才顯示計時器）。"
+L["Hide Stack Text"] = "隱藏疊層文本"
+L["Hide stacks and charges entirely."] = "完全隱藏疊層和充能。"
 L["Reset %s"] = "重置 %s"
-L["Revert this category to default settings."] = "將此分類恢復為默認設置。"
-L["Toggle MiniCC's built-in test icons using /minicc test."] = "使用 /minicc test 切換 MiniCC 內置的測試圖標。"
-L["MiniCC text settings are grouped by module family so similar widgets share the same countdown size."] = "MiniCC 文本設置按模塊系列分組，以便相似的小組件共享相同的倒計時大小。"
+L["Revert this category to default settings."] = "將此類別恢復為默認設置。"
+L["Toggle MiniCC's built-in test icons using /minicc test."] = "使用 /minicc test 切換 MiniCC 內置測試圖標。"
+L["MiniCC text settings are grouped by module family so similar widgets share the same countdown size."] = "MiniCC 文本設置按模塊系列分組，以便相似的小部件共享相同的倒計時大小。"
 L["Applies to MiniCC CC module (enemy crowd controls)."] = "應用於 MiniCC 控製模塊（敵方群體控製）。"
 L["Applies to MiniCC CC, Friendly CDs, and Friendly Indicators modules."] = "應用於 MiniCC 控製、友方冷卻和友方指示器模塊。"
 L["Applies to MiniCC Friendly CDs and Friendly Indicators modules."] = "應用於 MiniCC 友方冷卻和友方指示器模塊。"
@@ -103,32 +105,32 @@ L["Applies to MiniCC Alerts, Healer CC, Kick Timer, and Precognition modules."] 
 L["Show sArena test frames using /sarena test."] = "使用 /sarena test 顯示 sArena 測試框體。"
 L["Hide sArena test frames using /sarena hide."] = "使用 /sarena hide 隱藏 sArena 測試框體。"
 
--- Outline Values
+-- 輪廓選項
 L["None"] = "無"
 L["Thick"] = "粗"
 L["Mono"] = "等寬"
 
--- Anchor Point Values
+-- 錨點選項
 L["Bottom Right"] = "右下"
 L["Bottom Left"] = "左下"
 L["Top Right"] = "右上"
 L["Top Left"] = "左上"
 L["Center"] = "居中"
 
--- General Tab
+-- 常規標簽頁
 L["Factory Reset (All)"] = "恢復出廠設置（全部）"
 L["Resets the entire profile to default values and reloads the UI."] = "將整個配置文件重置為默認值並重新加載界面。"
-L["Import / Export"] = "導入/導出"
+L["Import / Export"] = "導入 / 導出"
 L["PROFILE_IMPORT_EXPORT_DESC"] = "將當前 AceDB 配置文件導出為可分享的字符串，或導入字符串以替換當前配置文件設置。"
 L["Export current profile"] = "導出當前配置文件"
 L["Generate export"] = "生成導出"
 L["Export code"] = "導出代碼"
-L["Generate an export string, then click inside this box and copy it with Ctrl+C."] = "生成導出字符串，然後點擊此框內並使用 Ctrl+C 復製。"
+L["Generate an export string, then click inside this box and copy it with Ctrl+C."] = "生成導出字符串，然後點擊此框內部並使用 Ctrl+C 復製。"
 L["Import profile"] = "導入配置文件"
 L["Import code"] = "導入代碼"
-L["Paste an exported string here, then click Import."] = "在此處粘貼導出的字符串，然後點擊導入。"
+L["Paste an exported string here, then click Import."] = "在此粘貼導出的字符串，然後點擊導入。"
 L["Import"] = "導入"
-L["Importing will overwrite the current profile settings. Continue?"] = "導入將覆蓋當前配置文件設置。繼續？"
+L["Importing will overwrite the current profile settings. Continue?"] = "導入將覆蓋當前配置文件設置。是否繼續？"
 L["Export string generated. Copy it with Ctrl+C."] = "導出字符串已生成。使用 Ctrl+C 復製。"
 L["Profile import completed."] = "配置文件導入完成。"
 L["No active profile available."] = "沒有可用的活動配置文件。"
@@ -139,78 +141,79 @@ L["Failed to decode import string."] = "解碼導入字符串失敗。"
 L["Failed to decompress import string."] = "解壓導入字符串失敗。"
 L["Failed to deserialize import string."] = "反序列化導入字符串失敗。"
 
--- Banner
-L["BANNER_DESC"] = "極簡的冷卻配置。選擇左側分類開始。"
+-- 橫幅
+L["BANNER_DESC"] = "冷卻計時器的簡約配置。在左側選擇一個類別開始。"
 
--- Chat Messages
+-- 聊天消息
 L["%s settings reset."] = "%s 設置已重置。"
-L["Profile reset. Reloading UI..."] = "配置文件已重置。正在重新加載界面..."
-L["Some changes require a UI reload to be fully applied.\n\nReload the interface now?"] = "某些更改需要重新加載界面才能完全應用。\n\n現在重新加載界面嗎？"
+L["Profile reset. Reloading UI..."] = "配置文件已重置。正在重新加載界面……"
+L["Some changes require a UI reload to be fully applied.\n\nReload the interface now?"] = "部分更改需要重新加載界面才能完全應用。\n\n是否立即重新加載界面？"
 
--- Status Indicators
-L["ON"] = "開啟"
-L["OFF"] = "關閉"
+-- 狀態指示器
+L["ON"] = "開"
+L["OFF"] = "關"
 
--- General Dashboard
-L["Enable categories styling"] = "啟用分類樣式"
+-- 常規儀表板
+L["Enable categories styling"] = "啟用類別樣式"
 L["Addon Integrations"] = "插件集成"
-L["LIVE_CONTROLS_DESC"] = "更改即時生效。只保持您實際使用的分類啟用，以獲得更整潔的設置。"
-L["COMPACT_PARTY_AURA_TEXT_DESC"] = "「啟用小隊/團隊框體」是此分類的總開關。「啟用團隊光環文本」將相同樣式擴展到暴雪團隊框體。"
-L["ADDON_INTEGRATIONS_DESC"] = "啟用或禁用可選插件橋接，將外部冷卻路由到 MiniCE 分類。"
-L["Routes ShinyAuras cooldowns through the Unit Frames category. Disable this if you want ShinyAuras to keep its native countdowns untouched."] = "將 ShinyAuras 冷卻通過單位框體分類路由。如果你希望 ShinyAuras 保持其原生倒計時不變，請禁用此項。"
-L["Routes supported Dominos action bar cooldowns through the Action Bars category. Disable this if you want Dominos to keep its native cooldown styling untouched."] = "將受支持的 Dominos 動作條冷卻通過動作條分類路由。如果你希望 Dominos 保持其原生冷卻樣式不變，請禁用此項。"
-L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = "將受支持的 ElvUI 動作條、單位框體和姓名板冷卻通過 MiniCE 分類路由。如果你希望 ElvUI 保持其原生冷卻樣式不變，請禁用此項。"
+L["LIVE_CONTROLS_DESC"] = "更改即時生效。僅保持啟用你主動使用的類別，以獲得更簡潔的設置。"
+L["COMPACT_PARTY_AURA_TEXT_DESC"] = "啟用小隊/團隊框體作為此類別的總開關。啟用團隊光環文本可將相同樣式擴展到暴雪團隊框體。"
+L["ADDON_INTEGRATIONS_DESC"] = "啟用或禁用可選的插件橋接，將外部冷卻計時路由到 MiniCE 類別中。"
+L["Routes ShinyAuras cooldowns through the Unit Frames category. Disable this if you want ShinyAuras to keep its native countdowns untouched."] = "將 ShinyAuras 冷卻計時通過單位框體類別路由。若希望 ShinyAuras 保持其原生倒計時不受影響，請禁用此項。"
+L["Routes supported Dominos action bar cooldowns through the Action Bars category. Disable this if you want Dominos to keep its native cooldown styling untouched."] = "將受支持的 Dominos 動作條冷卻計時通過動作條類別路由。若希望 Dominos 保持其原生冷卻樣式不受影響，請禁用此項。"
+L["Routes supported Bartender4 action bar cooldowns through the Action Bars category. Disable this if you want Bartender4 to keep its native cooldown styling untouched."] = "將受支持的 Bartender4 動作條冷卻計時通過動作條類別路由。若希望 Bartender4 保持其原生冷卻樣式不受影響，請禁用此項。"
+L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = "將受支持的 ElvUI 動作條、單位框體和姓名板冷卻計時通過 MiniCE 類別路由。若希望 ElvUI 保持其原生冷卻樣式不受影響，請禁用此項。"
 
--- Links
+-- 鏈接
 L["Copy this link to open the CurseForge project page in your browser."] = "復製此鏈接以在瀏覽器中打開 CurseForge 項目頁面。"
-L["Copy this link to view other projects from Anahkas on CurseForge."] = "復製此鏈接以查看 Anahkas 在 CurseForge 上的其他項目。"
+L["Copy this link to view other projects from Anahkas on CurseForge."] = "復製此鏈接以在 CurseForge 上查看 Anahkas 的其他項目。"
 
--- Help
+-- 幫助
 L["Help & Support"] = "幫助與支持"
 L["Project"] = "項目"
 L["Useful Addons"] = "實用插件"
 L["Support & Feedback"] = "支持與反饋"
 L["MCE_HELP_INTRO"] = "快速項目鏈接以及幾個值得嘗試的插件。"
-L["HELP_SUPPORT_DESC"] = "建議和反饋始終受歡迎。\n\n如果你發現錯誤或有功能想法，歡迎在 CurseForge 上留言或發送私信。"
-L["HELP_COMPANION_DESC"] = "與 MiniCE 搭配良好的精選插件。"
-L["HELP_MINICC_DESC"] = "緊湊的控製技能追蹤器。MiniCE 也可以為其文本添加樣式。"
+L["HELP_SUPPORT_DESC"] = "建議和反饋總是受歡迎的。\n\n如果你發現 Bug 或有功能想法，歡迎在 CurseForge 上留言或發送私信。"
+L["HELP_COMPANION_DESC"] = "與 MiniCE 搭配良好的簡潔選擇。"
+L["HELP_MINICC_DESC"] = "緊湊的群體控製追蹤器。MiniCE 也可以為其文本設置樣式。"
 L["Copy this link to open the MiniCC CurseForge page in your browser."] = "復製此鏈接以在瀏覽器中打開 MiniCC CurseForge 頁面。"
-L["HELP_PVPTAB_DESC"] = "使 Tab 鍵在 PvP 中只鎖定玩家。適用於競技場和戰場。"
+L["HELP_PVPTAB_DESC"] = "在 PvP 中讓 Tab 鍵僅鎖定玩家。適用於競技場和戰場。"
 L["Copy this link to open Smart PvP Tab Targeting on CurseForge."] = "復製此鏈接以在 CurseForge 上打開 Smart PvP Tab Targeting。"
 L["HELP_ARENADR_DESC"] = "在競技場中直接在姓名板上追蹤敵人的遞減效果。"
 L["Copy this link to open ArenaDR Nameplates on CurseForge."] = "復製此鏈接以在 CurseForge 上打開 ArenaDR Nameplates。"
 
--- Quick Toggles Dashboard
-L["QUICK_TOGGLES_DESC"] = "從一個地方切換您的主要冷卻分類。"
+-- 快速切換儀表板
+L["QUICK_TOGGLES_DESC"] = "在一個地方切換你的主要冷卻類別。"
 
--- Danger Zone / Maintenance
-L["DANGER_ZONE_DESC"] = "此操作無法撤銷。您的配置文件將被完全重置，界面將重新加載。"
-L["MAINTENANCE_DESC"] = "將此分類恢復為出廠默認設置。其他分類不受影響。"
+-- 危險區域 / 維護
+L["DANGER_ZONE_DESC"] = "此操作無法撤銷。你的配置文件將被完全重置，並且界面將重新加載。"
+L["MAINTENANCE_DESC"] = "將此類別恢復為出廠默認值。其他類別不受影響。"
 
--- Category Descriptions
-L["ACTIONBAR_DESC"] = "自定義主動作條上的冷卻，包括 Bartender4 和 Dominos。"
-L["NAMEPLATE_DESC"] = "為顯示在敵方和友方姓名板上的冷卻設置樣式（Plater、KuiNameplates 等）。"
+-- 類別描述
+L["ACTIONBAR_DESC"] = "自定義主動作條上的冷卻計時，包括 Bartender4 和 Dominos。"
+L["NAMEPLATE_DESC"] = "設置敵方和友方姓名板上顯示的冷卻樣式（Plater、KuiNameplates 等）。"
 L["UNITFRAME_DESC"] = "調整玩家、目標和焦點單位框體上的冷卻樣式。"
-L["COOLDOWNMANAGER_DESC"] = "CooldownManager 查看器的共享圖標樣式。冷卻文本大小可為核心、功能和增益圖標查看器獨立設置。"
-L["MINICC_DESC"] = "MiniCC 冷卻圖標的專用樣式。當 MiniCC 加載時，支持 MiniCC 群體控製圖標、姓名板、頭像和覆蓋層樣式模塊。"
-L["SARENA_DESC"] = "sArena_Reloaded 冷卻計時器的專用樣式。當 sArena_Reloaded 加載時，支持職業圖標、遞減和飾品/種族技能冷卻文本。"
+L["COOLDOWNMANAGER_DESC"] = "CooldownManager 查看器的共享圖標樣式。基礎、功能和增益圖標查看器的倒計時文本大小可獨立設置。"
+L["MINICC_DESC"] = "MiniCC 冷卻圖標的專用樣式。當 MiniCC 加載時，支持 MiniCC 群體控製圖標、姓名板、頭像以及疊加樣式模塊。"
+L["SARENA_DESC"] = "sArena_Reloaded 冷卻計時器的專用樣式。當 sArena_Reloaded 加載時，支持職業圖標、遞減以及飾品/種族技能冷卻文本。"
 L["TELLMEWHEN_DESC"] = "TellMeWhen 冷卻掃光的專用樣式。當 TellMeWhen 加載時，支持 TellMeWhen 圖標冷卻和充能冷卻框體。"
 
--- Dynamic Text Colors
+-- 動態文本顏色
 L["Dynamic Text Colors"] = "動態文本顏色"
-L["Color by Remaining Time"] = "根據剩余時間著色"
-L["Dynamically colors the countdown text based on how much time is left."] = "根據剩余時間動態為倒計時文本著色。"
-L["DYNAMIC_COLORS_DESC"] = "根據剩余冷卻時長改變文本顏色。啟用時覆蓋上面的靜態顏色。"
-L["DYNAMIC_COLORS_GENERAL_DESC"] = "每個 MiniCE 分類（包括緊湊小隊/團隊光環文本）可允許或阻止剩余時間閾值。當暴雪暴露秘密值時使用午夜安全時長處理。"
+L["Color by Remaining Time"] = "按剩余時間著色"
+L["Dynamically colors the countdown text based on how much time is left."] = "根據剩余時間長短動態為倒計時文本著色。"
+L["DYNAMIC_COLORS_DESC"] = "根據剩余冷卻時長改變文本顏色。啟用時會覆蓋上面的靜態顏色。"
+L["DYNAMIC_COLORS_GENERAL_DESC"] = "每個 MiniCE 類別可以允許或阻止剩余時間閾值，包括緊湊小隊/團隊光環文本。當暴雪暴露秘密值時使用午夜安全的時長處理。"
 L["Allow Threshold Colors"] = "允許閾值顏色"
-L["Allows the global \"Color by Remaining Time\" thresholds to override this category's static text color."] = "允許全局「根據剩余時間著色」閾值覆蓋此分類的靜態文本顏色。"
+L["Allows the global \"Color by Remaining Time\" thresholds to override this category's static text color."] = "允許全局的「按剩余時間著色」閾值覆蓋此類別的靜態文本顏色。"
 L["Behavior"] = "行為"
 L["Expiring Soon"] = "即將結束"
 L["Short Duration"] = "短持續時間"
 L["Long Duration"] = "長持續時間"
 L["Advanced Threshold Settings"] = "高級閾值設置"
 L["Threshold Colors"] = "閾值顏色"
-L["THRESHOLD_COLORS_DESC"] = "每個區間定義了該剩余時間範圍的截止值和顏色。"
+L["THRESHOLD_COLORS_DESC"] = "每個區間定義了該剩余時間範圍使用的截止值和顏色。"
 L["Threshold (seconds)"] = "閾值（秒）"
 L["Threshold Transition Offset"] = "閾值過渡偏移"
 L["Moves the start of each next color band. Negative values switch slightly earlier."] = "移動每個下一個顏色區間的起始點。負值會略微提前切換。"
@@ -218,8 +221,8 @@ L["Beyond Thresholds Color"] = "超出閾值顏色"
 L["Default Color"] = "默認顏色"
 L["Color used when the remaining time exceeds all thresholds."] = "當剩余時間超過所有閾值時使用的顏色。"
 
--- Abbreviation
+-- 縮寫
 L["Abbreviate Above"] = "縮寫閾值"
 L["Abbreviate Above (seconds)"] = "縮寫閾值（秒）"
-L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."] = "高於此閾值的冷卻數字將被縮寫（例如 5m 而不是 300）。"
-L["ABBREV_THRESHOLD_DESC"] = "控製冷卻數字何時切換為縮寫格式。高於此閾值的計時器顯示縮短的值，如 5m 或 1h。"
+L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of 300)."] = "高於此閾值的冷卻數字將使用縮寫（例如 5m 而非 300）。"
+L["ABBREV_THRESHOLD_DESC"] = "控製冷卻數字何時切換為縮寫格式。高於此閾值的計時器會顯示縮短後的值，如 5m 或 1h。"

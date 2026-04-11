@@ -179,6 +179,9 @@ function addonTable.Core.UpgradeDesign(design)
     if not aura.layer then
       aura.layer = 1
     end
+    if aura.kind == "buffs" and aura.showStealable == nil then
+      aura.showStealable = false
+    end
   end
 
   local function UpdateAutoColors(autoColors)
@@ -486,6 +489,11 @@ function addonTable.Core.UpgradeDesign(design)
   for _, bar in ipairs(design.specialBars) do
     if bar.layer == nil then
       bar.layer = 3
+    end
+    if bar.kind == "power" and bar.filled then
+      bar.asset = addonTable.Assets.PowerBarsLegacyMap[bar.filled]
+      bar.filled = nil
+      bar.blank = nil
     end
   end
 

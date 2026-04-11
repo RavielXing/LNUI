@@ -11,7 +11,7 @@
 ## AllowLoadGameType: mainline
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 3.7.9
+## Version: 3.8.1-beta
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
 
@@ -46,6 +46,7 @@ Modules\Classifier.lua
 # Adapters
 Adapters\ElvUIAdapter.lua
 Adapters\DominosAdapter.lua
+Adapters\Bartender4Adapter.lua
 Adapters\ActionBarAdapter.lua
 Adapters\MiniCCAdapter.lua
 Adapters\SArenaAdapter.lua
@@ -66,4 +67,3 @@ Modules\HookBridge.lua
 # UI
 UI\ImportExport.lua
 UI\Options.lua
-UI\Alerts.lua
