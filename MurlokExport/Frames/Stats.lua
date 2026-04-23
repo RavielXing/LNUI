@@ -55,5 +55,5 @@ function StatsFrameMixin:OnClick(stats)
         self.stats["minorStatName" .. index]:SetText(_G["MURLOKEXPORT_STATS_" .. string.upper(k)] .. "\n" .. v.value .. " / " .. v.percent .. "%\n" .. "[" .. format("%d%%", playerStats[k] + 0.5) .. "]")
         index = index + 1
     end
-    self.stats.ratingStatName:SetText(core:getRankColor(0) .. stats.rating .. "|r")
+    self.stats.ratingStatName:SetText(core:GetRankColor(0) .. stats.rating .. "|r")
 end

@@ -13,7 +13,7 @@ function TalentsListFrameMixin:InitTalentFrame(frame, elementData)
 	frame.talentBox.CharCount:Hide()
 	frame.talentBox.EditBox:SetText(elementData.talentString)
 
-	frame.talentIndex:SetText(core:getRankColor(elementData.index - 1)..elementData.index..".|r")
+	frame.talentIndex:SetText(core:GetRankColor(elementData.index - 1)..elementData.index..".|r")
 	frame.tryOutTalentButton.tryOutTalentTexture:SetAtlas(elementData.hero_atlas, true)
 	frame.tryOutTalentButton.talentBox = frame.talentBox
 end
@@ -31,22 +31,29 @@ function TalentsListFrameMixin:OnClick(talents, hero_atlas)
 end
 
 TalentsTryOutMixin = {}
+local function GetSpecIndexForSpecId(specId)
+	for specIndex = 1, GetNumSpecializations() do
+		if specId == C_SpecializationInfo.GetSpecializationInfo(specIndex) then
+			return specIndex
+		end
+	end
+end
+
 function TalentsTryOutMixin:OnClick(button)
 	if button == "LeftButton" then
-		PlayerSpellsFrame:Show()
-		PlayerSpellsFrame:SetTab(PlayerSpellsFrame.talentTabID)
-		UIMurlokExport:Hide()
-
-		local mode = ""
-		if UIMurlokExport.ClassListFrame.ClassInset.selectedTab == 1 then
-			mode = "mythic_plus_"
-		elseif UIMurlokExport.ClassListFrame.ClassInset.selectedTab == 2 then
-			mode = "solo_pvp_"
+		local classId, specId = core:GetPlayerClassSpecHero()
+		if UIMurlokExport.ClassListFrame.activeClassId ~= classId then
+			return
+		elseif UIMurlokExport.ClassListFrame.activeSpecId ~= specId then
+			local specIndex = GetSpecIndexForSpecId(UIMurlokExport.ClassListFrame.activeSpecId)
+			C_SpecializationInfo.SetSpecialization(specIndex)
+			return
 		end
-		-- fix Blizzards casting bar bug
-		PlayerSpellsFrame.TalentsFrame.enableCommitEndFlash = false
-		PlayerSpellsFrame.TalentsFrame.enableCommitSpinner = false
-		PlayerSpellsFrame.TalentsFrame.enableCommitCastBar = false
-		PlayerSpellsFrame.TalentsFrame:ImportLoadout(self.talentBox.EditBox:GetText(), "ME_" .. mode .. date("%Y-%m-%dT%H:%M"))
+		UIMurlokExport.TraitsTreeFrame.traits:PreviewTraits(self.talentBox.EditBox:GetText())
+		if MurlokExportConfig.CompactView then
+			UIMurlokExport:TabOnClick(UIMurlokExport:GetTabByText(MURLOKEXPORT_CATEGORY_TRAITS))
+		else
+			UIMurlokExport.TraitsTreeFrame:SelectedTabOnClick()
+		end
 	end
 end

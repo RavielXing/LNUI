@@ -419,6 +419,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			showingWorldMapSearcher = false,--lnui
 			cleanWorldMapSearcherOnChange = true,
 			displayMinimapIcons = true,
+			ignoreWmOnMinimap = false,
 			waypointIngame = true,
 			waypointTomtom = false,
 			waypointWaypointUI = false,

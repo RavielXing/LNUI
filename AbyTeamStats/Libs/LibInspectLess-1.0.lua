@@ -94,38 +94,36 @@ f:SetScript("OnUpdate", function(self,elapsed)
 	end
 end)
 
-function lib:hook(name, func)
-	assert(type(_G[name])=="function", "Bad arg1, string function name expected")
-	assert(type(func)=="function", "Bad arg2, function expected")
+-- 修复：不再直接hook全局NotifyInspect和ClearInspectPlayer
+-- 改为提供SafeNotifyInspect方法供插件调用
+-- 这样可以避免污染全局函数，防止taint传播到ActionButton
 
-	lib.origins = lib.origins or {}
-	lib.hooks = lib.hooks or {}
+lib.origins = lib.origins or {}
+lib.origins["NotifyInspect"] = NotifyInspect
+lib.origins["ClearInspectPlayer"] = ClearInspectPlayer
 
-	if not lib.origins[name] then
-		lib.origins[name] = _G[name]
-		_G[name] = function(...) return lib.hooks[name](...) end
-	end
-	lib.hooks[name] = func
-end
-
-lib:hook("ClearInspectPlayer", function(unit)
-end)
-
-lib:hook("NotifyInspect", function(unit)
+-- 安全的观察函数，供插件调用（替代直接调用NotifyInspect）
+function lib:SafeNotifyInspect(unit, isManual)
 	local pass = false
-	if ManualCalling then
+	isManual = isManual or false
+
+	if isManual then
 		if waiting > 0 then
 			BlockingAllForNextManual = true
 			lib:debug("manual inspecting blocked.");
+			return false
 		else
 			pass = true
 		end
 	else
 		if waiting > 0 then
+			return false
 		else
 			if not BlockingAllForNextManual then
 				InspectLessLastGUID = UnitGUID(unit)
 				pass = true
+			else
+				return false
 			end
 		end
 	end
@@ -138,27 +136,41 @@ lib:hook("NotifyInspect", function(unit)
 		lib.origins["ClearInspectPlayer"]()
 		lib.unit = unit
 		lib.name = UnitName(unit)
-		lib.guid = UnitGUID(unit) --一直不清
-		lib.manual = ManualCalling
+		lib.guid = UnitGUID(unit)
+		lib.manual = isManual
 
-		timeout = LibInspectLessTimeout --超时时间
+		timeout = LibInspectLessTimeout
 		lib.origins["NotifyInspect"](unit)
-		if not after40300 then lib.CheckInspectItems(lib.guid) end --4.2发起请求就可以获取 而4.3会获取到幻化后的
+		if not after40300 then lib.CheckInspectItems(lib.guid) end
 
-		if ManualCalling then BlockingAllForNextManual = false end
+		if isManual then BlockingAllForNextManual = false end
 
 		local unitName = 'not exists'
 		if(UnitExists(unit)) then
 			local name = UnitName(unit)
 			if(name) then unitName = name end
 		end
-		lib:debug( (ManualCalling and "manual" or "addon").." inspecting done.    "..unitName);
+		lib:debug((isManual and "manual" or "addon").." inspecting done. "..unitName);
+		return true
 	end
-end)
+	return false
+end
 
+-- 为了兼容旧代码，仍然提供IsNotBlocking等方法
 function lib:IsNotBlocking()
 	return waiting <=0 and not BlockingAllForNextManual
 end
+
+-- 手动设置ManualCalling标志（供兼容使用）
+function lib:SetManualCalling(manual)
+	ManualCalling = manual
+end
+
+-- 兼容旧API：直接调用NotifyInspect（不推荐，会绕过频率限制）
+function lib:NotifyInspect(unit)
+	return self:SafeNotifyInspect(unit, false)
+end
+
 local r={}
 local CoreScheduleBucket = CoreScheduleBucket or function(t,o,a,i)
 	if not AceTimer then return end
@@ -167,6 +179,7 @@ local CoreScheduleBucket = CoreScheduleBucket or function(t,o,a,i)
 	r[t]=tt
 	return tt
 end
+
 --循环检查玩家的装备是否已经获取到
 function lib.CheckInspectItems(guid)
 	local unit = lib:FindUnit(guid)
@@ -199,14 +212,17 @@ end
 function lib:ADDON_LOADED(addon)
 	if addon=="Blizzard_InspectUI" then
 		f:UnregisterEvent("ADDON_LOADED");
-		lib:hook("InspectPaperDollFrame_SetLevel", function()
-			if InspectFrame.unit then
-				local _, class = UnitClass(InspectFrame.unit);
-				if class and RAID_CLASS_COLORS[class] then
-					lib.origins["InspectPaperDollFrame_SetLevel"]()
+		-- 修复：使用hooksecurefunc安全地hook，避免污染
+		if InspectPaperDollFrame_SetLevel then
+			hooksecurefunc("InspectPaperDollFrame_SetLevel", function()
+				if InspectFrame.unit then
+					local _, class = UnitClass(InspectFrame.unit);
+					if class and RAID_CLASS_COLORS[class] then
+						-- 原始函数已经由hooksecurefunc调用，这里不需要额外操作
+					end
 				end
-			end
-		end)
+			end)
+		end
 	end
 end
 
@@ -214,7 +230,7 @@ function lib:FindUnit(guid)
 	local function safeCompare(unit, guid)
 		return safeCompareGUID(UnitGUID(unit), guid)
 	end
-	
+
 	if lib.unit and safeCompare(lib.unit, guid) then
 		return lib.unit
 	elseif InspectFrame and InspectFrame:IsVisible() and InspectFrame.unit and safeCompare(InspectFrame.unit, guid) then

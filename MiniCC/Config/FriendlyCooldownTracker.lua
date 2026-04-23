@@ -7,7 +7,7 @@ local horizontalSpacing = mini.HorizontalSpacing
 local config = addon.Config
 
 -- Loaded before this file in TOC order (via Config.lua which runs after all Modules).
-local rules = addon.Modules.FriendlyCooldowns.Rules
+local rules = addon.Modules.Cooldowns.Rules
 local fcdDisplay = addon.Modules.FriendlyCooldowns.Display
 local fcdModule = addon.Modules.FriendlyCooldowns.Module
 
@@ -109,6 +109,22 @@ local function BuildInstance(parent, anchorOptions)
 	})
 
 	desaturateChk:SetPoint("TOPLEFT", excludeSelfChk, "BOTTOMLEFT", 0, -verticalSpacing)
+
+	local predictiveChk = mini:Checkbox({
+		Parent = panel,
+		LabelText = L["Predictive"],
+		Tooltip = L["While a cooldown buff is active, glows the icon and shows a countdown before the cooldown timer starts."],
+		GetValue = function()
+			return anchorOptions.Predictive ~= false
+		end,
+		SetValue = function(value)
+			anchorOptions.Predictive = value
+			config:Apply()
+		end,
+	})
+
+	predictiveChk:SetPoint("LEFT", panel, "LEFT", columnWidth, 0)
+	predictiveChk:SetPoint("TOP", desaturateChk, "TOP", 0, 0)
 
 	local iconSizeSlider = mini:Slider({
 		Parent = panel,
@@ -270,7 +286,7 @@ local function BuildInstance(parent, anchorOptions)
 		end,
 	})
 
-	offsetX.Slider:SetPoint("TOPLEFT", growDdl, "BOTTOMLEFT", 0, -verticalSpacing * 3)
+	offsetX.Slider:SetPoint("TOPLEFT", growDdl, "BOTTOMLEFT", 4, -verticalSpacing * 3)
 
 	local offsetY = mini:Slider({
 		Parent = panel,
@@ -523,6 +539,12 @@ local function BuildSpellsList(parent, disabledSpells)
 
 	if firstClass then SelectClass(firstClass) end
 
+	parent.MiniRefresh = function()
+		for _, cp in pairs(classPanels) do
+			if cp.MiniRefresh then cp:MiniRefresh() end
+		end
+	end
+
 	return math.max(sidebarH, maxContentH)
 end
 
@@ -650,5 +672,6 @@ function M:Build(panel, default, raid)
 	panel.OnMiniRefresh = function()
 		defaultPanel:MiniRefresh()
 		raidPanel:MiniRefresh()
+		spellsContent:MiniRefresh()
 	end
 end

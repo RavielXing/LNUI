@@ -237,12 +237,17 @@ L:SetStrings({
 	["Spells"] = "法术",
 	["Shows PvP trinket and friendly defensive cooldowns on party/raid frames after a defensive expires."] = "防御技能到期后，在小队/团队框架上显示PvP饰品和友方防御技能的冷却时间。",
 ["Excludes yourself from being tracked."] = "将自己排除在追踪之外。",
+	["Milliseconds"] = "毫秒",
+	["Milliseconds Threshold"] = "毫秒阈值",
+	["Show decimal milliseconds on the cooldown timer when below the configured threshold."] = "当冷却时间低于配置的阈值时，在计时器上显示小数毫秒。",
 	["Show tooltips"] = "显示提示",
 	["Shows a spell tooltip when hovering over an icon."] = "鼠标悬停在图标上时显示法术提示。",
 	["Trinket"] = "饰品",
 	["Shows the trinket cooldown icon."] = "显示饰品冷却时间图标。",
 	["Desaturate on cooldown"] = "冷却时去饱和",
 	["Desaturates the icon while it is on cooldown."] = "冷却期间将图标显示为灰色。",
+	["Predictive"] = "预测",
+	["While a cooldown buff is active, glows the icon and shows a countdown before the cooldown timer starts."] = "冷却增益效果激活时，在冷却计时器开始前使图标发光并显示倒计时。",
 	["Defensive cooldowns"] = "防御性冷却",
 	["Shows defensive cooldowns such as Blessing of Protection and Ironbark."] = "显示防御性冷却，如保护祝福和铁树皮。",
 	["Offensive cooldowns"] = "显示进攻性冷却",
@@ -250,6 +255,27 @@ L:SetStrings({
 	["Rows"] = "行数",
 	["Columns"] = "列数",
 	["When Grow is Down, sets how many icons appear per row before wrapping. Useful for horizontal party frames."] = "当增长方向为向下时，设置每行显示的图标数量。适用于水平队伍框架。",
+
+	-- Enemy Cooldown Tracker tab
+	["Shows enemy arena opponent defensive and offensive cooldowns after their buffs expire."] = "在敌方竞技场对手的增益效果消失后，显示其防御性和进攻性冷却时间。",
+	["Display"] = "显示",
+	["Layout Mode"] = "布局模式",
+	["Mode"] = "模式",
+	["Arena Frames Anchoring"] = "竞技场框架锚定",
+	["Linear Bar Position"] = "线性条位置",
+	["Entry Spacing"] = "条目间距",
+	["Vertical spacing between each enemy's icon row in Linear mode."] = "线性模式中各敌人图标行之间的垂直间距。",
+	["Enable enemy cooldown tracking in arena."] = "在竞技场中启用敌人冷却追踪。",
+	["Show spell tooltips when hovering over cooldown icons."] = "将鼠标悬停在冷却图标上时显示法术提示。",
+	["Reverse the cooldown swipe animation direction on icons."] = "反转图标上冷却扫描动画的方向。",
+	["The display size of each cooldown icon in pixels."] = "每个冷却图标的显示尺寸（像素）。",
+	["The spacing in pixels between each cooldown icon."] = "每个冷却图标之间的间距（像素）。",
+	["Arena Frames: anchors icons next to each enemy's arena frame. Linear Bar: displays all cooldowns in a single combined bar."] = "竞技场框架：将图标固定在每个敌人的竞技场框架旁边。线性条：在单个组合条中显示所有冷却。",
+	["The direction cooldown icons grow from the arena frame anchor point."] = "冷却图标从竞技场框架锚点增长的方向。",
+	["Horizontal pixel offset from the arena frame anchor point."] = "距竞技场框架锚点的水平像素偏移。",
+	["Vertical pixel offset from the arena frame anchor point."] = "距竞技场框架锚点的垂直像素偏移。",
+	["Vertical spacing in pixels between each enemy's cooldown row."] = "每个敌人冷却行之间的垂直间距（像素）。",
+	["Number of icon rows for the Linear Bar. Icons per row is determined by the Max Icons setting."] = "线性条的图标行数。每行图标数由最大图标设置决定。",
 
 	-- Precognition tab
 	["It works by taking any 4 second 'important' self buff and showing that icon."] = "其工作原理是检测任何4秒的'重要'自身增益效果并显示该图标。",
@@ -267,10 +293,15 @@ L:SetStrings({
 	["Configure Blizzard Nameplates"] = "配置暴雪姓名板",
 	["Disables CC and BigDebuffs on Blizzard nameplates if using MiniCC nameplates."] = "使用MiniCC姓名板时，在暴雪姓名板上禁用CC和BigDebuffs。",
 
+	-- General home screen
+	["Important News"] = "重要消息",
+
 	-- What's New
 	[" - Added CC icons on pet party/raid frames (disabled by default)."] = " - 为队伍/团队的宠物框架新增了CC图标（默认禁用）。",
 	[" - Added precognition guesser module that shows when you get precog."] = " - 新增了预知猜测模块，当你获得预知效果时显示。",
 	[" - Added profile import/export feature."] = " - 新增了配置导入/导出功能。",
 	[" - Added friendly cooldown guessing module. You can now somewhat track your team mates cooldowns!"] = " - 新增了友方冷却时间猜测模块。现在你可以大致追踪队友的冷却时间！",
+	["HEADS UP: Blizzard is making changes in patch 12.0.5 (April 21st) that will severely reduce the accuracy of friendly CD tracking, kill cooldown glow on press, and completely remove PvP enemy kick tracking. So please be aware that tracking will lose accuracy soon."] = "注意：暴雪将在12.0.5版本（4月21日）进行更改，这将严重降低友方CD追踪的准确性、取消按键时的冷却发光效果，并完全移除PvP敌方打断追踪。因此请注意，追踪精度即将下降。",
+	[" - Added enemy cooldown tracking module."] = " - 新增敌人冷却追踪模块。",
 	["MiniCC - What's New?"] = "MiniCC - 新内容？",
 })

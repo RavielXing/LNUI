@@ -647,7 +647,7 @@ end
 function M:Refresh()
 	local options = db.Modules.AlertsModule
 
-	cachedVoiceID = (options.TTS and options.TTS.VoiceID) or C_TTSSettings.GetVoiceOptionID(0)
+	cachedVoiceID = wowEx:ResolveVoiceID(options.TTS and options.TTS.VoiceID)
 	cachedTTSVolume = options.TTS and options.TTS.Volume or 100
 	cachedTTSSpeechRate = options.TTS and options.TTS.SpeechRate or 0
 	cachedTTSImportantEnabled = options.TTS and options.TTS.Important and options.TTS.Important.Enabled or false
@@ -680,7 +680,7 @@ function M:Init()
 	local count = options.Icons.MaxIcons or 8
 	local size = options.Icons.Size
 
-	cachedVoiceID = (options.TTS and options.TTS.VoiceID) or C_TTSSettings.GetVoiceOptionID(0)
+	cachedVoiceID = wowEx:ResolveVoiceID(options.TTS and options.TTS.VoiceID)
 	cachedTTSVolume = options.TTS and options.TTS.Volume or 100
 	cachedTTSSpeechRate = options.TTS and options.TTS.SpeechRate or 0
 	cachedTTSImportantEnabled = options.TTS and options.TTS.Important and options.TTS.Important.Enabled or false

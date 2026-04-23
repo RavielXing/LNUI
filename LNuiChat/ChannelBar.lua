@@ -19,6 +19,26 @@ local str_gsub = string.gsub
 local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 
+-- ==========================================
+-- secret string 安全复制（12.0 兼容性修复）
+-- ==========================================
+local function SafeCopy(str)
+    if type(str) ~= "string" then return str end
+    -- 测试是否为 secret string：非 secret 的 find 不会报错
+    local ok = pcall(function() str:find("") end)
+    if ok then return str end
+    -- 对 secret string 逐字节重建，生成安全副本
+    local success, result = pcall(function()
+        local bytes = {str:byte(1, -1)}
+        local chars = {}
+        for i = 1, #bytes do
+            chars[i] = string.char(bytes[i])
+        end
+        return table.concat(chars)
+    end)
+    return success and result or "[Protected]"
+end
+
 -- 配置
 local BUTTON_SIZE = 24
 local BUTTON_GAP = 1
@@ -49,6 +69,22 @@ local SKIN_STYLES = {
         font = "GameFontNormalSmall",
         useHighlightTexture = false,
         flat = true,
+    },
+    TRANSPARENT = {
+        template = nil, -- 不使用模板
+        backdrop = {
+            bgFile = "Interface\\Buttons\\WHITE8x8",
+            edgeFile = "Interface\\Buttons\\WHITE8x8", 
+            tile = false, tileSize = 0, edgeSize = 1,
+            insets = {left = 0, right = 0, top = 0, bottom = 0}
+        },
+        borderColor = {1, 1, 1, 0}, -- 完全透明边框
+        bgColor = {0, 0, 0, 0}, -- 完全透明背景
+        hoverColor = {1, 1, 1, 0.15}, -- 悬停时轻微白色高亮
+        font = "GameFontNormalSmall",
+        useHighlightTexture = false,
+        flat = true,
+        transparent = true, -- 标记为透明风格
     }
 }
 
@@ -145,7 +181,7 @@ local function GetDB()
     return DB
 end
 
--- 辅助函数：通过关键词查找频道ID（支持模糊匹配，解决频道号错乱问题）
+-- 通过关键词查找频道ID（支持模糊匹配，解决频道号错乱问题）
 local function FindChannelByKeyword(keyword)
     for i = 1, 20 do
         local id, name = GetChannelName(i)
@@ -159,7 +195,7 @@ end
 -- 获取当前颜色方案
 local function GetColorForText(text)
     local db = GetDB()
-    local scheme = db.colorScheme or "DEFAULT"
+    local scheme = db.global and db.global.colorScheme or db.colorScheme or "DEFAULT"
     if scheme == "COLORFUL" then
         return COLORFUL_COLORS[text] or DEFAULT_COLOR
     else
@@ -170,13 +206,13 @@ end
 -- 获取当前布局方向
 local function GetLayout()
     local db = GetDB()
-    return db.layout or "horizontal"
+    return db.global and db.global.layout or db.layout or "horizontal"
 end
 
 -- 获取当前皮肤风格
 local function GetSkinStyle()
     local db = GetDB()
-    return db.skinStyle or DEFAULT_SKIN
+    return db.global and db.global.skinStyle or db.skinStyle or DEFAULT_SKIN
 end
 
 -- 检查是否在限制环境（副本/大秘境/场景战役）
@@ -207,33 +243,33 @@ local function IsVisible(key)
 end
 
 -- ==========================================
--- 大脚世界频道屏蔽过滤器
+-- 大脚世界频道屏蔽过滤器（12.0 修复版）
 -- ==========================================
-local function WorldChannelBlockFilter(self, event, msg, author, language, channelName, target, flags, zoneChannelID, channelIndex, channelBaseName, ...)
+local function WorldChannelBlockFilter(self, event, ...)
     if not worldBlockEnabled then
-        return false -- 不过滤
+        return false, ...
     end
 
-    local isSafe1, safeChannel = pcall(tostring, channelName)
-    local isSafe2, safeBase = pcall(tostring, channelBaseName)
-    
-    if not isSafe1 and not isSafe2 then
-        return false
+    local args = {...}
+    -- 12.0 防护：对所有字符串参数建立安全副本，
+    -- 防止战网好友名等 secret string 在 taint 路径中传播，
+    -- 避免 ChatHistory_GetToken 崩溃。
+    for i = 1, #args do
+        if type(args[i]) == "string" then
+            args[i] = SafeCopy(args[i])
+        end
     end
-    
-    -- 检查各种可能的名称格式（支持简化前后的各种变体）
-    local checkName = safeChannel or ""
-    local checkBase = safeBase or ""
-    
-    -- 匹配"大脚世界频道"或带序号的"[1. 大脚世界频道]"或"1. 大脚世界频道"
-    -- 同时匹配英文客户端可能的名称
-    if checkName:find("大脚世界频道") or checkBase:find("大脚世界频道") or 
-       checkName:find("BigFootWorldChannel") or checkBase:find("BigFootWorldChannel") or
-       checkName:find("BigFoot") or checkBase:find("BigFoot") then
-        return true -- 返回true表示过滤掉此消息（不显示）
+
+    local channelName     = args[4] or ""
+    local channelBaseName = args[9] or ""
+
+    if channelName:find("大脚世界频道")  or channelBaseName:find("大脚世界频道") or
+       channelName:find("BigFootWorldChannel") or channelBaseName:find("BigFootWorldChannel") or
+       channelName:find("BigFoot") or channelBaseName:find("BigFoot") then
+        return true
     end
-    
-    return false
+
+    return false, unpack(args)
 end
 
 -- 初始化过滤器
@@ -249,7 +285,9 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
     if not btn or btn.cfgKey ~= "world" then return end
     
     local skinKey = GetSkinStyle()
+    local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
     local isElvUI = skinKey == "ELVUI"
+    local isTransparent = skinKey == "TRANSPARENT"
     
     local fs = btn:GetFontString()
     if fs then
@@ -268,12 +306,15 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
         btn.iconTexture:SetDesaturated(worldBlockEnabled)
     end
     
-    -- ELVUI风格：屏蔽状态下改变背景色作为视觉提示
-    if isElvUI and btn.SetBackdropColor then
+    -- ELVUI风格或透明风格：屏蔽状态下改变背景色作为视觉提示
+    if (isElvUI or isTransparent) and btn.SetBackdropColor then
         if worldBlockEnabled then
-            btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9) -- 暗红色背景提示屏蔽状态
+            if isTransparent then
+                btn:SetBackdropColor(0.3, 0.05, 0.05, 0.4) -- 透明风格下暗红色背景
+            else
+                btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9) -- ELVUI暗红色背景
+            end
         else
-            local skin = SKIN_STYLES.ELVUI
             btn:SetBackdropColor(unpack(skin.bgColor))
         end
     end
@@ -283,8 +324,8 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
         GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
         local status = worldBlockEnabled and "|cffff0000【已屏蔽】|r" or "|cff00ff00【未屏蔽】|r"
         GameTooltip:SetText("左键单击：世界频道发言\n左键双击：切换屏蔽/接收\n右键单击：加入/离开频道\n\n当前状态：" .. status .. "\n注意：屏蔽时消息不会保留", 1,1,1,1,true)
-        if isElvUI then
-            -- ELVUI风格下额外高亮边框
+        if isElvUI or isTransparent then
+            -- ELVUI或透明风格下额外高亮边框
             if btn.SetBackdropBorderColor then
                 btn:SetBackdropBorderColor(0.8, 0.6, 0.1, 1)
             end
@@ -292,16 +333,19 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
         GameTooltip:Show()
     end)
     
-    -- ELVUI风格需要在OnLeave中恢复边框
-    if isElvUI then
+    -- ELVUI或透明风格需要在OnLeave中恢复边框
+    if isElvUI or isTransparent then
         btn:SetScript("OnLeave", function()
             GameTooltip:Hide()
             if btn.SetBackdropBorderColor then
-                local skin = SKIN_STYLES.ELVUI
                 btn:SetBackdropBorderColor(unpack(skin.borderColor))
                 -- 如果处于屏蔽状态，保持暗红背景
                 if worldBlockEnabled then
-                    btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9)
+                    if isTransparent then
+                        btn:SetBackdropColor(0.3, 0.05, 0.05, 0.4)
+                    else
+                        btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9)
+                    end
                 end
             end
         end)
@@ -487,7 +531,6 @@ function ChannelBar:SetBarScale(scale)
     local db = GetDB()
     db.scale = scale
     self:SetScale(scale)
-    Print("聊天条缩放已设置为: " .. math.floor(scale * 100) .. "%")
 end
 
 -- 获取当前缩放
@@ -502,7 +545,7 @@ function ChannelBar:SetSkinStyle(style)
     db.skinStyle = style or DEFAULT_SKIN
     self:Rebuild()  -- 重建按钮以应用新皮肤
     
-    local styleName = style == "ELVUI" and "ELVUI扁平" or "暴雪默认"
+    local styleName = style == "ELVUI" and "ELVUI扁平" or (style == "TRANSPARENT" and "透明风格" or "暴雪默认")
     Print("已切换到" .. styleName .. "皮肤风格！")
 end
 
@@ -690,13 +733,13 @@ end
 local function CreateButton(cfg, prevBtn)
     local skinKey = GetSkinStyle()
     local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
+    local isTransparent = skin.transparent or false
     
     local btn
     if skin.template then
         -- 暴雪风格：使用模板
         btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, skin.template)
     else
-        -- ELVUI风格：手动创建带边框的按钮
         btn = CreateFrame("Button", "LNBtn_"..cfg.key, ChannelBar, "BackdropTemplate")
         if btn.SetBackdrop and skin.backdrop then
             btn:SetBackdrop(skin.backdrop)
@@ -754,7 +797,7 @@ local function CreateButton(cfg, prevBtn)
         end
     end
     
-    -- 悬停效果处理（ELVUI风格专用）
+    -- 悬停效果处理（ELVUI风格或透明风格专用）
     if skin.flat and not skin.useHighlightTexture then
         btn:SetHighlightTexture("Interface\\Buttons\\WHITE8x8")
         local hl = btn:GetHighlightTexture()
@@ -762,11 +805,15 @@ local function CreateButton(cfg, prevBtn)
             hl:SetVertexColor(unpack(skin.hoverColor))
         end
         
-        -- ELVUI风格的鼠标事件处理
+        -- ELVUI风格或透明风格的鼠标事件处理
         if not cfg.isWorld then -- 世界频道按钮有特殊处理
             btn:SetScript("OnEnter", function(self)
                 if self.SetBackdropBorderColor then
-                    self:SetBackdropBorderColor(0.8, 0.6, 0.1, 1) -- ELVUI金色边框
+                    if isTransparent then
+                        self:SetBackdropBorderColor(1, 1, 1, 0.5) -- 透明风格下白色半透明边框
+                    else
+                        self:SetBackdropBorderColor(0.8, 0.6, 0.1, 1) -- ELVUI金色边框
+                    end
                 end
                 if cfg.tooltip then
                     GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
@@ -1160,10 +1207,8 @@ local function OptimizeChatMessages()
         if chatFrame and chatFrame.AddMessage and not chatFrame.AddMessage_Original then
             local orig = chatFrame.AddMessage
             chatFrame.AddMessage_Original = orig
-            
-            -- 12.0安全修复：使用闭包保护原始函数，避免taint传播
+
             chatFrame.AddMessage = function(frame, text, ...)
-                -- 12.0关键修复：首先检查字符串是否受保护，避免"attempt to perform string conversion on secret string"错误
                 local isSafe, safeText = pcall(tostring, text)
                 if not isSafe then
                     -- 字符串受保护（secret string），直接放行，不做任何处理

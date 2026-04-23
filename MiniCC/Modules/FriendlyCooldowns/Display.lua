@@ -7,8 +7,8 @@ local instanceOptions = addon.Core.InstanceOptions
 local frames = addon.Core.Frames
 
 -- Loaded before this file in TOC order.
-local fcdTalents = addon.Modules.FriendlyCooldowns.Talents
-local rules = addon.Modules.FriendlyCooldowns.Rules
+local fcdTalents = addon.Modules.Cooldowns.Talents
+local rules = addon.Modules.Cooldowns.Rules
 
 addon.Modules.FriendlyCooldowns = addon.Modules.FriendlyCooldowns or {}
 
@@ -19,6 +19,21 @@ addon.Modules.FriendlyCooldowns.Display = D
 ---@type Db
 local db
 local testModeActive = false
+
+-- C_Spell.GetSpellTexture follows spell overrides: if the local player has a
+-- talent that replaces spell X with spell Y, then GetSpellTexture(X) returns Y's
+-- icon even when we are asking on behalf of a party member who does NOT have the
+-- override. This corrupts the displayed icon for abilities whose base spell is
+-- overridden locally (e.g. Holy Paladin Avenging Wrath being replaced by
+-- Avenging Crusader when the *viewing* player is specced into AC).
+--
+-- C_Spell.GetSpellInfo(spellId).originalIconID returns the canonical, non-
+-- overridden icon, so we prefer it and only fall back to GetSpellTexture when
+-- the new API is unavailable or returns nil.
+local function GetSpellIcon(spellId)
+	local info = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellId)
+	return (info and info.originalIconID) or C_Spell.GetSpellTexture(spellId)
+end
 
 local function GetAnchorOptions()
 	local m = db and db.Modules.FriendlyCooldownTrackerModule
@@ -31,8 +46,10 @@ end
 -- Scratch table reused by UpdateDisplay to avoid per-call allocation.
 local slotsScratch = {}
 
--- Cache: unit -> { specId, result } — invalidated by the talent callback.
+-- Cache: unit -> { specId, hideExternalDefensives, result } — invalidated by the talent callback.
 local staticAbilitiesCache = {}
+
+local noCastSucceeded = select(4, GetBuildInfo()) >= 120005
 
 local function IsInArena()
 	local inInstance, instanceType = IsInInstance()
@@ -55,8 +72,12 @@ local function GetStaticAbilities(unit)
 
 	local specId = fcdTalents:GetUnitSpecId(unit)
 
+	local _, instanceType = IsInInstance()
+	local hideExternalDefensives = noCastSucceeded
+		and (instanceType == "raid" or instanceType == "pvp")
+
 	local cached = staticAbilitiesCache[unit]
-	if cached and cached.specId == specId then
+	if cached and cached.specId == specId and cached.hideExternalDefensives == hideExternalDefensives then
 		return cached.result
 	end
 
@@ -70,7 +91,9 @@ local function GetStaticAbilities(unit)
 			return
 		end
 		for _, rule in ipairs(ruleList) do
-			if rule.SpellId and not seen[rule.SpellId] and not disabledSpells[rule.SpellId] then
+			if rule.SpellId and not seen[rule.SpellId] and not disabledSpells[rule.SpellId]
+				and not (hideExternalDefensives and rule.ExternalDefensive)
+			then
 				local excluded = false
 				if rule.ExcludeIfTalent then
 					if type(rule.ExcludeIfTalent) == "table" then
@@ -104,12 +127,14 @@ local function GetStaticAbilities(unit)
 	addRules(specId and rules.BySpec[specId])
 	addRules(rules.ByClass[classToken])
 
-	staticAbilitiesCache[unit] = { specId = specId, result = result }
+	if specId then
+		staticAbilitiesCache[unit] = { specId = specId, hideExternalDefensives = hideExternalDefensives, result = result }
+	end
 	return result
 end
 
 ---Builds the slot list shown in test mode.
-local function BuildTestSlots(showTrinket, showTooltips, iconOptions)
+local function BuildTestSlots(showTrinket, showTooltips, iconOptions, predictiveGlow)
 	local now = GetTime()
 	local slots = {}
 	if showTrinket then
@@ -124,13 +149,12 @@ local function BuildTestSlots(showTrinket, showTooltips, iconOptions)
 		}
 	end
 	local testSpells = {
-		{ SpellId = 642,    StartOffset = 60,  Cooldown = 300 }, -- Divine Shield
-		{ SpellId = 33206,  StartOffset = 30,  Cooldown = 180 }, -- Pain Suppression
-		{ SpellId = 45438,  StartOffset = 120, Cooldown = 240 }, -- Ice Block
-		{ SpellId = 190319, StartOffset = 10,  Cooldown = 120 }, -- Combustion
+		{ SpellId = 642,   StartOffset = 60,  Cooldown = 300 }, -- Divine Shield
+		{ SpellId = 33206, StartOffset = 30,  Cooldown = 180 }, -- Pain Suppression
+		{ SpellId = 45438, StartOffset = 120, Cooldown = 240 }, -- Ice Block
 	}
 	for _, t in ipairs(testSpells) do
-		local texture = C_Spell.GetSpellTexture(t.SpellId)
+		local texture = GetSpellIcon(t.SpellId)
 		if texture then
 			slots[#slots + 1] = {
 				Texture = texture,
@@ -143,19 +167,49 @@ local function BuildTestSlots(showTrinket, showTooltips, iconOptions)
 			}
 		end
 	end
+	-- Predictive test spells: buff is active, cooldown not yet committed.
+	-- Shows the glow + buff countdown behaviour before the CD swipe starts.
+	local testPredictiveSpells = {
+		{ SpellId = 288613, StartOffset = 5, BuffDuration = 17 }, -- Trueshot (MM Hunter)
+		{ SpellId = 190319, StartOffset = 3, BuffDuration = 15 }, -- Combustion (Fire Mage)
+	}
+	for _, t in ipairs(testPredictiveSpells) do
+		local texture = GetSpellIcon(t.SpellId)
+		if texture then
+			slots[#slots + 1] = {
+				Texture = texture,
+				SpellId = showTooltips and t.SpellId or nil,
+				DurationObject = predictiveGlow and wowEx:CreateDuration(now - t.StartOffset, t.BuffDuration) or nil,
+				Alpha = 1,
+				ReverseCooldown = iconOptions.ReverseCooldown,
+				Desaturate = false,
+				Glow = predictiveGlow and true or nil,
+				FontScale = db.FontScale,
+			}
+		end
+	end
 	return slots
 end
 
 ---Appends always-visible static ability slots, with a cooldown swipe when active.
-local function AppendStaticSlots(slots, entry, now, showTooltips, iconOptions)
+local function AppendStaticSlots(slots, entry, now, showTooltips, iconOptions, predictiveGlow)
 	local staticAbilities = GetStaticAbilities(entry.Unit)
 	for _, ability in ipairs(staticAbilities) do
-		local texture = C_Spell.GetSpellTexture(ability.SpellId)
+		local texture = GetSpellIcon(ability.SpellId)
 		local cd = entry.ActiveCooldowns[ability.SpellId]
 		if texture then
 			local durationObject = nil
+			local glow = nil
+			local onCooldown = false
 			if cd and now < cd.StartTime + cd.Cooldown then
+				-- Confirmed cooldown running: show the CD swipe.
 				durationObject = wowEx:CreateDuration(cd.StartTime, cd.Cooldown)
+				onCooldown = true
+			elseif predictiveGlow and entry.PredictedGlows[ability.SpellId] then
+				-- Buff still active (no CD committed yet): count down the aura duration so
+				-- the icon shows how long the buff has left rather than being empty.
+				durationObject = entry.PredictedGlowDurations[ability.SpellId]
+				glow = true
 			end
 			slots[#slots + 1] = {
 				Texture = texture,
@@ -163,7 +217,8 @@ local function AppendStaticSlots(slots, entry, now, showTooltips, iconOptions)
 				DurationObject = durationObject,
 				Alpha = 1,
 				ReverseCooldown = iconOptions.ReverseCooldown,
-				Desaturate = iconOptions.DesaturateOnCooldown,
+				Desaturate = iconOptions.DesaturateOnCooldown and onCooldown,
+				Glow = glow,
 				FontScale = db.FontScale,
 			}
 		end
@@ -177,7 +232,7 @@ local function AppendDynamicSlots(slots, entry, now, showTooltips, iconOptions)
 			if now >= cd.StartTime + cd.Cooldown then
 				entry.ActiveCooldowns[cdKey] = nil
 			else
-				local texture = C_Spell.GetSpellTexture(cd.SpellId)
+				local texture = GetSpellIcon(cd.SpellId)
 				if texture then
 					slots[#slots + 1] = {
 						Texture = texture,
@@ -211,9 +266,10 @@ local function UpdateDisplay(entry)
 	local showTooltips = anchorOptions.ShowTooltips
 	local iconOptions = anchorOptions.Icons
 	local showTrinket = anchorOptions.ShowTrinket ~= false
+	local predictiveGlow = anchorOptions.Predictive ~= false
 
 	if testModeActive then
-		local testSlots = BuildTestSlots(showTrinket, showTooltips, iconOptions)
+		local testSlots = BuildTestSlots(showTrinket, showTooltips, iconOptions, predictiveGlow)
 		local usedCount = math.min(#testSlots, container.Count)
 		for i = 1, usedCount do
 			container:SetSlot(i, testSlots[i])
@@ -246,7 +302,7 @@ local function UpdateDisplay(entry)
 		}
 	end
 
-	AppendStaticSlots(slots, entry, now, showTooltips, iconOptions)
+	AppendStaticSlots(slots, entry, now, showTooltips, iconOptions, predictiveGlow)
 	AppendDynamicSlots(slots, entry, now, showTooltips, iconOptions)
 
 	local usedCount = math.min(#slots, container.Count)

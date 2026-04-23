@@ -9,6 +9,7 @@ C.Addon = {
     AceName = "MinimalistCooldownEdge",
     ShortName = "MiniCE",
     SavedVariables = "MinimalistCooldownEdgeDB_v2",
+    CooldownManagerCenteredName = "CooldownManagerCentered",
     MiniCCName = "MiniCC",
     DominosName = "Dominos",
     DominosCastName = "Dominos_Cast",
@@ -17,6 +18,7 @@ C.Addon = {
     SArenaName = "sArena_Reloaded",
     TellMeWhenName = "TellMeWhen",
     ShinyAurasName = "ShinyAuras",
+    MUIName = "mUI",
     VersionFallback = "Dev",
     SlashCommands = { "mce", "minice", "minimalistcooldownedge" },
 }
@@ -41,7 +43,6 @@ C.CooldownManagerViewers = {
     Essential = "essential",
     Utility = "utility",
     BuffIcon = "bufficon",
-    UtilityOrEssential = "utility_or_essential",
 }
 
 C.MiniCCFrameTypes = {
@@ -181,6 +182,8 @@ C.Defaults = {
         EssentialFontSize = 18,
         UtilityFontSize = 18,
         BuffIconFontSize = 18,
+        AuraColorEnabled = true,
+        AuraColor = C.Colors.Highlight,
     },
     MiniCC = {
         CCFontSize = 18,
@@ -304,6 +307,11 @@ C.Classifier = {
         "Masque", "Masque_Caith",
         "ShadowUF", "ShadowedUF", "SUF",
         "Cell",
+        "AbilityTimeline",
+        "BattleGroundEnemies",
+        "MidnightDR",
+        "NaowhQOL_",
+        "TrGCD", "trgcd",
 
         -- EllesmereUI family
         "Ellesmere",
@@ -369,6 +377,17 @@ C.Classifier = {
         "CellMenuFrame",
         "CellOptionsFrame",
         "CellTooltip",
+        "AbilityTimelineBigIconFrame",
+        "AtSpellIconSettingsFrame",
+        "BattleGroundEnemies",
+        "BGEAllies",
+        "BGEEnemies",
+        "NaowhQOL_Dragonriding",
+        "NaowhQOL_MovementAlert",
+        "TrGCDBLScroll",
+        "TrGCDItemBLScroll",
+        "TrGCDActiveProfileSelect",
+        "TrGCDframeConfirmDelete",
 
         -- EllesmereUI containers / roots
         "EllesmereUIFrame",

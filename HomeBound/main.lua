@@ -1,7 +1,7 @@
 local _, db = ...
-local hbversion = 1
+local hbversion = 2
 
--- 由 电视卫士 于 2026/04/01 为 HomeBound 1.39 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/04/19 为 HomeBound 1.41 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 -- 感谢NGA男爵凯恩、水蓝群群友的信息支持和测试协助
 -- 作者已经应我请求加入了本地化框架，但仍有较多部分未完工。在作者完成全部适配前，汉化版都会保持更新
@@ -74,6 +74,7 @@ local vendorFilteredItems = {}
 local vendorPopup
 local UpdateVendorPopup
 local pinsCheck
+local toggleHB
 
 local QuestEventListener = CreateFrame("Frame")
 QuestEventListener.callbacks = {}
@@ -1823,9 +1824,13 @@ local function CreateRewardLine(parent, reward, y)
 	end, function(self, button)
 		if button == "LeftButton" then
 			if reward.type ~= "quest" then
-				if not AchievementFrame then AchievementFrame_LoadUI() end
-				if not AchievementFrame:IsShown() then AchievementFrame_ToggleAchievementFrame() end
-				AchievementFrame_SelectAchievement(primaryID)
+				if IsModifiedClick("CHATLINK") then
+					ChatEdit_InsertLink(GetAchievementLink(primaryID))
+				else
+					if not AchievementFrame then AchievementFrame_LoadUI() end
+					if not AchievementFrame:IsShown() then AchievementFrame_ToggleAchievementFrame() end
+					AchievementFrame_SelectAchievement(primaryID)
+				end
 			end
 		elseif button == "RightButton" then
 			ShowWowheadLinkPopup(primaryID, reward.type or "achievement") 
@@ -2233,7 +2238,7 @@ local function HookMerchantFrame()
 		if not hb_settings.showMerchantCheckmarks then return end
 
 		local guid = UnitGUID("npc")
-		if not guid then return end
+		if not guid or issecretvalue(guid) then return end
 		local npcID = select(6, strsplit("-", guid))
 		npcID = tonumber(npcID)
 
@@ -2394,9 +2399,7 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 		if ldb then
 			local dataobj = ldb:NewDataObject("HomeBound", { type = "launcher", icon = 7252953, label = "HomeBound", text = "HomeBound", name = "HomeBound",
 				OnClick = function(_, button)
-					if button == "LeftButton" then
-						if not frame:IsShown() then BuildUI() end
-						frame:SetShown(not frame:IsShown())
+					if button == "LeftButton" then toggleHB()
 					elseif button == "RightButton" then Settings.OpenToCategory(hb_options_category:GetID()) end
 				end
 			})
@@ -2424,18 +2427,10 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 			vendorPopup:ClearAllPoints()
 			vendorPopup:SetPoint("CENTER", frame, "CENTER", 0, 0)
 			catalogSearcher:SetResultsUpdatedCallback(function() end)
-
-			if hb_settings.version < hbversion then
-				hb_settings.version = hbversion
-				currentTab = "drops"
-				UpdateTabStyles()
-				collapsedHeaders["drops"] = {}; collapsedHeaders["drops"]["Miscellaneous"] = false
-			end
 		end)
 
 		catalogSearcher:RunSearch()
 		searcherTimer = C_Timer.NewTicker(0.5, function() catalogSearcher:RunSearch() end)
-		local t=date("*t",GetServerTime())if t.month*100+t.day==#"abcd"*100+#""+1 then if DV_MainFrame then for _,r in ipairs({DV_MainFrame:GetRegions()})do if r:IsObjectType("FontString")and select(5,r:GetPoint())<=-13 then r:SetText("\067\104\101\097\112\032\072\111\109\101\032\066\111\117\110\100\032\067\111\112\121")break end end end else table.remove(db.collections,1)end
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	elseif event == "ACHIEVEMENT_EARNED" or event == "QUEST_TURNED_IN" then
 		C_Timer.After(0.5, BuildUI)
@@ -2490,11 +2485,18 @@ init:SetScript("OnEvent", function(self, event, addon, ...)
 	end
 end)
 
-SLASH_HB1 = "/hb"
-SLASH_HB2 = "/homebound"
-SlashCmdList["HB"] = function()
+toggleHB = function()
 	if not frame:IsShown() then BuildUI() end
 	frame:SetShown(not frame:IsShown())
+	if hb_settings.version < hbversion then
+		hb_settings.version = hbversion
+		currentTab = "drops"
+		UpdateTabStyles()
+		collapsedHeaders["drops"] = {}; collapsedHeaders["drops"]["Miscellaneous"] = false
+	end
 end
 
-function HomeBound_OnAddonCompartmentClick() SlashCmdList["HB"]() end
+SLASH_HB1 = "/homebound"
+if not C_AddOns.IsAddOnLoaded("HealBot") then SLASH_HB2 = "/hb" end
+SlashCmdList["HB"] = function() toggleHB() end
+function HomeBound_OnAddonCompartmentClick() toggleHB() end

@@ -50,7 +50,7 @@ function EquipmentsListFrameMixin:InitEquipmentFrame(frame, elementData)
 		end
 		local link = "|Hitem:" .. k .. ":" .. enchant .. "::::::::" .. elementData.specId .. ":::" .. bonus .. "|h"
 		frame["itemButton" .. index]:SetItem(link)
-		frame["itemButton" .. index].Count:SetText(core:getRankColor(v.rank)  ..  v.count  ..  "|r")
+		frame["itemButton" .. index].Count:SetText(core:GetRankColor(v.rank)  ..  v.count  ..  "|r")
 		frame["itemButton" .. index].Count:Show()
 		frame["itemButton" .. index]:Show()
 		index = index + 1
@@ -67,7 +67,7 @@ function EquipmentsListFrameMixin:InitEquipmentFrame(frame, elementData)
 		if v.source and v.source.type == "item" then
 			link = "|Hitem:" .. (v.source.id) .. "::::::::::::|h"
 			frame["enchantButton" .. index]:SetItem(link)
-			frame["enchantButton" .. index].Count:SetText(core:getRankColor(v.rank)  ..  v.count  ..  "|r")
+			frame["enchantButton" .. index].Count:SetText(core:GetRankColor(v.rank)  ..  v.count  ..  "|r")
 			frame["enchantButton" .. index].Count:Show()
 		elseif v.source and v.source.type == "spell" then
 			link = C_Spell.GetSpellLink(v.source.id)
@@ -81,7 +81,7 @@ function EquipmentsListFrameMixin:InitEquipmentFrame(frame, elementData)
 			end
 			frame["enchantButton" .. index]:SetItemButtonQuality(rank, link)
 			frame["enchantButton" .. index]:SetItemButtonTexture(C_Spell.GetSpellTexture(v.source.id))
-			frame["enchantButton" .. index].Count:SetText(core:getRankColor(v.rank)  ..  v.count  ..  "|r")
+			frame["enchantButton" .. index].Count:SetText(core:GetRankColor(v.rank)  ..  v.count  ..  "|r")
 			frame["enchantButton" .. index].Count:Show()
 		else
 			frame["enchantButton" .. index]:SetItem(nil)
@@ -100,7 +100,7 @@ function EquipmentsListFrameMixin:InitEquipmentFrame(frame, elementData)
 	for k, v in core:IPairs(elementData.equipment.gems, function (k1, k2) return k1[2].count > k2[2].count end) do
 		local link = ("|Hitem:" .. k .. "|h")
 		frame["gemButton" .. index]:SetItem(link)
-		frame["gemButton" .. index].Count:SetText(core:getRankColor(v.rank)  ..  v.count  ..  "|r")
+		frame["gemButton" .. index].Count:SetText(core:GetRankColor(v.rank)  ..  v.count  ..  "|r")
 		frame["gemButton" .. index].Count:Show()
 		index = index + 1
 	end

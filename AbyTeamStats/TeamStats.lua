@@ -95,7 +95,10 @@ local function SaveGearScore(name, unit, isPlayer)
                 player.re = pvp
                 player.bad = count~=slotCount --有格子没装备
                 player.gsGot = true
-                TeamStats:UIUpdate(not isPlayer)
+                -- 延迟UI更新到下一帧，避免在观察回调中直接操作UI
+                C_Timer.After(0, function()
+                    TeamStats:UIUpdate(not isPlayer)
+                end)
             end
         end
     end
@@ -116,8 +119,11 @@ local function SaveTalents(name, unit, isPlayer)
         player.talent1 = active
     end
     player.inspected = time()
-    TeamStats:UIUpdate()
-    TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的天赋和GS")
+    -- 延迟UI更新到下一帧，避免在观察回调中直接操作UI
+    C_Timer.After(0, function()
+        TeamStats:UIUpdate()
+        TeamStats:SetStatusText("已获得["..(player.name or name or UNKNOWNOBJECT).."]的天赋和GS")
+    end)
 end
 
 local function SaveAchievements(name, unit, isPlayer)
@@ -232,8 +238,15 @@ function TeamStats:VARIABLES_LOADED()
 end
 
 function TeamStats:PLAYER_REGEN_DISABLED()
-    --不需要，战斗中检查一次则不会继续发起
     TeamStats:SetStatusText(L["StatusPaused"]);
+    -- 取消所有正在进行的观察请求，避免战斗中污染ActionButton
+    if self.comparing then
+        self.comparing = false
+    end
+    -- 清除InspectLess的状态
+    if InspectLess and InspectLess.GetUnit and InspectLess:GetUnit() then
+        InspectLess.origins["ClearInspectPlayer"]()
+    end
 end
 
 function TeamStats:PLAYER_REGEN_ENABLED()
@@ -479,7 +492,7 @@ function TeamStats:OnCheck()
                 if InspectLess:IsNotBlocking() and (InspectLess:IsReady() or not InspectLess:GetGUID()) then
                     if self:CanInspect(unit) then
                         gotOne = true;
-                        NotifyInspect(unit)
+                        InspectLess:SafeNotifyInspect(unit, false)  -- 使用安全观察接口，避免污染ActionButton
                     end
                 end
             end

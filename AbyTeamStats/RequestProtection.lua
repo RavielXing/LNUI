@@ -8,7 +8,6 @@ local enteredWorld = IsLoggedIn()
 
 --要保护的函数和对应的事件
 local PROTECT_LIST = {
-
     SetAchievementComparisonUnit = {
         event = "INSPECT_ACHIEVEMENT_READY",
         pattern = "UIParent%.lua:%d-: in function `InspectAchievements'",
@@ -24,7 +23,7 @@ local function scheduleOrBlock(schedule, name, reqFuncOrArgs, callback)
     local stat = stats[name]
     if stat.timeout or stat.interval then
         --如果已有调用信息，则入根据是否schedule决定入队列还是返回blocked
-        if shedule then
+        if schedule then  -- 修复：原代码有拼写错误shedule
             table.insert(stat.queue, {reqFuncOrArgs, callback})
         else
             RunOnNextFrame(callback, false, "blocked")
@@ -42,49 +41,67 @@ function RP:Call(name, reqFuncOrArgs, callback)
     scheduleOrBlock(false, name, reqFuncOrArgs, callback)
 end
 
+-- 修复：使用hooksecurefunc代替直接替换全局函数
+-- 这样可以避免污染传播到ActionButton等安全系统
+RP.origins = RP.origins or {}
+RP.hooks = RP.hooks or {}
+
+-- 使用hooksecurefunc安全地hook函数
 function RP:hook(name, func)
-	assert(type(_G[name])=="function", "Bad arg1, string function name expected")
-	assert(type(func)=="function", "Bad arg2, function expected")
+    assert(type(_G[name])=="function", "Bad arg1, string function name expected")
+    assert(type(func)=="function", "Bad arg2, function expected")
 
-	self.origins = self.origins or {}
-	self.hooks = self.hooks or {}
+    if not RP.origins[name] then
+        RP.origins[name] = _G[name]
+        RP.hooks[name] = func
 
-	if not self.origins[name] then
-		self.origins[name] = _G[name]
-		_G[name] = function(...) return self.hooks[name](...) end
-	end
-	self.hooks[name] = func
+        -- 使用hooksecurefunc代替直接替换_G[name]
+        hooksecurefunc(name, function(...)
+            return RP.hooks[name](...)
+        end)
+    else
+        RP.hooks[name] = func
+    end
 end
 
-local frame = WW:Frame():RegisterEvent("ADDON_LOADED") --处理InspectFrame报错的问题
+local frame = WW:Frame():RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
+
 for _name, define in pairs(PROTECT_LIST) do
     --注册对应的事件
     frame:RegisterEvent(define.event)
     --初始化队列
     stats[_name] = {
-        callback = nil, --当前请求的回调函数
-        timeout = nil, --距离超时的时间
-        interval = nil, --距离下次调用的时间
+        callback = nil,
+        timeout = nil,
+        interval = nil,
         queue = {},
-        guid, --当前呼叫的名字
+        guid = nil,
     }
     mirror[define.event] = _name
 
-    local o = _G[define.clear]
-    _G[define.clear] = function(...) --[[debug(define.clear.." called", ...)]] o(...) end
-    --空置清理的API, 下次请求时才清除.
+    -- 注意：hooksecurefunc会在原始函数执行后调用hook
+    -- 所以我们需要在hook中处理后续逻辑，而不是阻止原始函数执行
+
+    -- 先保存原始clear函数
+    local originalClear = _G[define.clear]
+    _G[define.clear] = function(...) 
+        originalClear(...) 
+    end
+
+    -- 使用hooksecurefunc hook clear函数
     RP:hook(define.clear, function()
         debug(define.clear, " blocked")
     end)
-    --保护各个函数
+
+    -- hook保护的函数
     RP:hook(_name, function(...)
         debug(_name, "called", ...)
         local stat, define = stats[_name], PROTECT_LIST[_name]
         local manual = debugstack():find(define.pattern)
-        --debug(manual and "manual" or "not manual");
-        if manual or ( stat.timeout==nil and stat.interval==nil and enteredWorld) then
+
+        if manual or (stat.timeout==nil and stat.interval==nil and enteredWorld) then
             local newguid = define.guid_getter(...)
             if stat.guid == newguid then
                 --如果两次guid相同，则共用一个，不再发起请求
@@ -96,26 +113,33 @@ for _name, define in pairs(PROTECT_LIST) do
             end
             stat.timeout = GetTime() + define.timeout
             stat.interval = nil
-            stat.guid = guid
-            pcall(RP.origins[define.clear]) --请求之前才调用清理API
-            return RP.origins[_name](...)
+            stat.guid = newguid
+
+            -- 请求之前调用清理API
+            pcall(originalClear)
+
+            -- 调用原始函数（hooksecurefunc已经调用了，这里不需要再调用）
+            -- 但我们需要在原始函数调用前设置timeout，所以不能依赖hooksecurefunc的时序
+            -- 因此我们需要直接调用原始函数
+            RP.origins[_name](...)
+        else
+            debug(_name, ", but blocked")
         end
-        --else: blocked
-        debug(_name, ", but blocked");
     end)
 end
 
 frame:SetScript("OnEvent", function(self, event, ...)
     if event == "ADDON_LOADED" then
-        if ...=="Blizzard_InspectUI" then
+        local addon = ...
+        if addon=="Blizzard_InspectUI" then
             if InspectGuildFrame_Update then
                 RP:hook("InspectGuildFrame_Update", function()
                     if InspectFrame.unit and GetGuildInfo(InspectFrame.unit) then
                         RP.origins["InspectGuildFrame_Update"]()
                     end
-                end);
+                end)
             end
-        elseif ...=="Blizzard_AchievementUI" then
+        elseif addon=="Blizzard_AchievementUI" then
             if AchievementFrameComparison_UpdateStatusBars then
                 RP:hook("AchievementFrameComparison_UpdateStatusBars", function(id)
                     if id and id~="summary" then
@@ -134,35 +158,33 @@ frame:SetScript("OnEvent", function(self, event, ...)
 end)
 
 --minimum interval of 0.05 second
-local span,next = 0.05, 0
+local span,next_t = 0.05, 0  -- 改名避免与全局next冲突
 frame:SetScript("OnUpdate", function(self, elapsed)
-    if next > span then
-        next = 0
+    if next_t > span then
+        next_t = 0
         local now = GetTime()
         --循环判断所有保护的函数
         for _name, stat in pairs(stats) do
             if stat.timeout and now >= stat.timeout then
                 debug(_name, "timeout")
-                --回调timeout
                 doneRequest(_name, false, "timeout")
             end
-            --可以设置interval为0
             if stat.interval and now >= stat.interval then
                 stat.interval = nil
-                while stat.timeout == nil and #stat.queue  > 0 do
+                while stat.timeout == nil and #stat.queue > 0 do
                     submitRequest(_name, unpack(table.remove(stat.queue, 1)))
                 end
             end
         end
     else
-        next = next + elapsed
+        next_t = next_t + elapsed
     end
 end)
 
 submitRequest = function(name, reqFuncOrArgs, callback, nextFrame)
-    local stat, type = stats[name], type(reqFuncOrArgs)
-    if type ~= "function" then
-        if type == "table" then
+    local stat, reqType = stats[name], type(reqFuncOrArgs)
+    if reqType ~= "function" then
+        if reqType == "table" then
             _G[name](unpack(reqFuncOrArgs))
         else
             _G[name](reqFuncOrArgs)
@@ -170,7 +192,6 @@ submitRequest = function(name, reqFuncOrArgs, callback, nextFrame)
     else
         reqFuncOrArgs(_G[name])
         if not stat.timeout then
-            --表示没有实际调用保护函数, 这时回调, 从而保证所有的调用都有回调
             if nextFrame then
                 RunOnNextFrame(callback, false, "skip")
             else

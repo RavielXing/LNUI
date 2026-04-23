@@ -60,8 +60,26 @@ function core:Artwork(path)
 	return "Interface\\AddOns\\MurlokExport\\Artwork\\" .. path
 end
 
-function core:getRankColor(rank)
-	if rank == 0 then return ITEM_LEGENDARY_COLOR:GenerateHexColorMarkup() elseif rank >= 1 and rank < 5 then return EPIC_PURPLE_COLOR:GenerateHexColorMarkup() else return WHITE_FONT_COLOR:GenerateHexColorMarkup() end
+function core:GetRankColor(rank)
+	if not rank then
+		return
+	end
+	if rank == 0 then
+		return ITEM_LEGENDARY_COLOR:GenerateHexColorMarkup()
+	elseif rank >= 1 and rank < 5 then
+		return EPIC_PURPLE_COLOR:GenerateHexColorMarkup()
+	elseif rank == 6 then
+		return NEUTRAL_STATUS_COLOR:GenerateHexColorMarkup()
+	else
+		return WHITE_FONT_COLOR:GenerateHexColorMarkup()
+	end
+end
+
+function core:GetPlayerClassSpecHero()
+    local specId = GetSpecializationInfo(GetSpecialization())
+	local _, classId = UnitClassBase("player")
+	local heroId = C_ClassTalents.GetActiveHeroTalentSpec()
+    return classId, specId, heroId
 end
 
 UIMurlokExportMixin = CreateFromMixins(PortraitFrameMixin)
@@ -116,6 +134,14 @@ function UIMurlokExportMixin:SelectedTabOnClick()
 		tabId = self.selectedTab
 	end
 	self:TabOnClick(_G[self:GetName() .. "CoreTab" .. tabId])
+end
+
+function UIMurlokExportMixin:GetTabByText(text)
+	for i = 1, self.numTabs do
+		if self.Tabs[i]:GetText() == text then
+			return self.Tabs[i]
+		end
+	end
 end
 
 function UIMurlokExportMixin:TabOnClick(tab)

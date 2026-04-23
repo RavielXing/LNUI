@@ -329,6 +329,8 @@ end
 function addonTable.Display.GetPower(frame, parent)
   frame = frame or CreateFrame("Frame", nil, parent or UIParent)
 
+  frame.powerTextures = {}
+
   function frame:Init(details)
     if frame.Strip then
       frame:Strip()
@@ -340,8 +342,10 @@ function addonTable.Display.GetPower(frame, parent)
 
     frame:SetScript("OnEvent", frame.OnEvent)
 
-    if frame.PostInit then
-      frame:PostInit()
+    self.asset = addonTable.Assets.PowerBars[self.details.asset]
+
+    for _, t in ipairs(self.powerTextures) do
+      t:SetTexture(self.asset.file)
     end
   end
 
@@ -350,8 +354,66 @@ function addonTable.Display.GetPower(frame, parent)
   end
 
   function frame:ApplySize()
-    if frame.PostApplySize then
-      frame:PostApplySize()
+    self.lastMaxPower = nil
+    PixelUtil.SetSize(self, (self.asset.width - self.asset.inset) * (self.points and #self.points or 0), self.asset.height)
+    if self.points then
+      self:SetValue(self.points)
+    end
+  end
+
+  function frame:SetValue(points)
+    local maxPower = #points
+    self.points = points
+    if self.lastMaxPower ~= maxPower then
+      local width = PixelUtil.ConvertPixelsToUIForRegion(self.asset.width * self.details.scale, self)
+      local height = PixelUtil.ConvertPixelsToUIForRegion(self.asset.height * self.details.scale, self)
+      while #self.powerTextures < maxPower do
+        local t = self:CreateTexture(nil, "ARTWORK")
+        t:SetTexture(self.asset.file)
+
+        table.insert(self.powerTextures, t)
+      end
+
+      if #self.powerTextures > maxPower then
+        for i = maxPower + 1, #self.powerTextures do
+          self.powerTextures[i]:Hide()
+        end
+      end
+
+      local offset = PixelUtil.ConvertPixelsToUIForRegion((-(self.asset.width - self.asset.inset) * maxPower/2 - self.asset.inset / 2) * self.details.scale, self)
+      local step = PixelUtil.ConvertPixelsToUIForRegion((self.asset.width - self.asset.inset) * self.details.scale, self)
+      for i = 1, maxPower do
+        local t = self.powerTextures[i]
+        t:ClearAllPoints()
+        t:SetPoint("LEFT", self, "CENTER", offset, 0)
+        t:SetSize(width, height)
+        t:Show()
+        offset = offset + step
+      end
+
+      self.lastMaxPower = maxPower
+
+      PixelUtil.SetSize(self, (self.asset.width - self.asset.inset) * self.details.scale * maxPower, (self.asset.height - self.asset.inset) * self.details.scale)
+    end
+
+    if maxPower > 0 then
+      if self.powerTextures[1].SetSpriteSheetCell then
+        for i, point in ipairs(points) do
+          local t = self.powerTextures[i]
+          t:SetSpriteSheetCell(point.set and 1 or 2, 1, 2)
+          t:SetVertexColor(point.color.r, point.color.g, point.color.b)
+        end
+      else
+        for i, point in ipairs(points) do
+          local t = self.powerTextures[i]
+          if point.set then
+            t:SetTexCoord(0, 0.5, 0, 1)
+          else
+            t:SetTexCoord(0.5, 1, 0, 1)
+          end
+          t:SetVertexColor(point.color.r, point.color.g, point.color.b)
+        end
+      end
     end
   end
 end
@@ -641,6 +703,8 @@ function addonTable.Display.GetText(frame, parent)
       Mixin(frame, addonTable.Display.CastTimeLeftTextMixin)
     elseif details.kind == "quest" then
       Mixin(frame, addonTable.Display.QuestTextMixin)
+    elseif details.kind == "mythicPlusForces" then
+      Mixin(frame, addonTable.Display.MythicPlusForcesTextMixin)
     else
       assert(false)
     end

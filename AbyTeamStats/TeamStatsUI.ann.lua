@@ -132,7 +132,7 @@ local function GetPlayerAnnText(name)
             if player.mscore and tab.tab ~= "史诗钥石评分" then
                 tinsert(annLine, " ")
                 tinsert(annLine, "钥石评分:")
-                tinsert(annLine, player.mscore or 0)  -- 关键修改
+                tinsert(annLine, player.mscore or 0)
             end
             
             if tab.any_done then
@@ -187,11 +187,16 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
     button2 = CANCEL,
     OnAccept = function(self)
        local tab = TS.TABS[TSFrame().tabIdx]
-       SendChatMessage("【团员信息统计】 - "..tab.tab.."：", self.data[1], nil, self.data[2])
-       for i=1,#TS.ui_names do
-           local line = GetPlayerAnnText(TS.ui_names[i])
+       local channel = self.data[1]
+       local target = self.data[2]
+       local selectedNames = self.data[3]  -- 获取选中的玩家列表
+       
+       SendChatMessage("【团员信息统计】 - "..tab.tab.."：", channel, nil, target)
+       -- 修复：只遍历选中的玩家，而不是所有人
+       for i=1, #selectedNames do
+           local line = GetPlayerAnnText(selectedNames[i])
            if line then
-               SendChatMessage(line, self.data[1], nil, self.data[2])
+               SendChatMessage(line, channel, nil, target)
            end
        end
     end,
@@ -203,11 +208,17 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
 
 function TeamStatsUI_BtnAnnOnClick(self)
     local count = 0
+    local selectedNames = {}  -- 存储选中的玩家名字
+    
     for i=1,#TS.ui_names do
         local player = TS.db.players[TS.ui_names[i]]
-        if player and player.selected then count=count+1 end
+        if player and player.selected then 
+            count = count + 1
+            tinsert(selectedNames, TS.ui_names[i])  -- 收集选中的玩家名字
+        end
     end
-    if(count==0) then message(L["BtnAnnNoSelect"]); return; end
+
+    if(count==0) then print(L["BtnAnnNoSelect"]); return; end
     
     local channel, target = 'SAY', nil
     if(IsInGroup()) then
@@ -218,31 +229,32 @@ function TeamStatsUI_BtnAnnOnClick(self)
         end
     end
 
+    -- 单选时直接插入到聊天框
     if count == 1 then
-        for i=1,#TS.ui_names do
-            local line = GetPlayerAnnText(TS.ui_names[i])
-            if line then
-                CoreUIChatEdit_Insert(line)
-                return
-            end
+        local line = GetPlayerAnnText(selectedNames[1])
+        if line then
+            CoreUIChatEdit_Insert(line)
         end
     else
+        -- 多选时检查当前聊天框频道
         local chatFrame = GetCVar("chatStyle")=="im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
         local eb = chatFrame and chatFrame.editBox
-        local chatType = eb:GetAttribute("chatType")
-        if (chatType == "RAID" or chatType == "PARTY" or chatType == "SAY" or chatType == "INSTANCE") then
-            channel = chatType
-        elseif chatType == "WHISPER" then
-            target = eb:GetAttribute("tellTarget")
-            if target and target ~= "" then channel = chatType end
-        elseif chatType == "CHANNEL" then
-            target = eb:GetAttribute("channelTarget")
-            if target and target ~= "" then channel = chatType end
+        if eb then
+            local chatType = eb:GetAttribute("chatType")
+            if (chatType == "RAID" or chatType == "PARTY" or chatType == "SAY" or chatType == "INSTANCE") then
+                channel = chatType
+            elseif chatType == "WHISPER" then
+                target = eb:GetAttribute("tellTarget")
+                if target and target ~= "" then channel = chatType end
+            elseif chatType == "CHANNEL" then
+                target = eb:GetAttribute("channelTarget")
+                if target and target ~= "" then channel = chatType end
+            end
         end
+        
+        local channelName = channel=="RAID" and "团队" or channel=="PARTY" and "小队" or 
+                           channel=="INSTANCE" and "副本" or channel=="WHISPER" and "密语:%s" or 
+                           channel=="CHANNEL" and "频道:%s" or "说"
+        StaticPopup_Show("TEAMSTATS_ANN", count, format(channelName, target), {channel, target, selectedNames})
     end
-    
-    local channelName = channel=="RAID" and "团队" or channel=="PARTY" and "小队" or 
-                       channel=="INSTANCE" and "副本" or channel=="WHISPER" and "密语:%s" or 
-                       channel=="CHANNEL" and "频道:%s" or "说"
-    StaticPopup_Show("TEAMSTATS_ANN", count, format(channelName, target), {channel, target})
 end

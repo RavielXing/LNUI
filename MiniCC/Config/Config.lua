@@ -26,7 +26,7 @@ M.SoundFiles = {
 local locale = GetLocale()
 
 if locale == "zhCN" or locale == "zhTW" then
-	table.insert(M.SoundFiles, "夏一可.ogg")
+	table.insert(M.SoundFiles, "XiaYike.ogg")
 end
 
 function M:Apply()
@@ -130,6 +130,13 @@ function M:Init()
 			Build = function(content)
 				local m = db.Modules.FriendlyCooldownTrackerModule
 			M.FriendlyCooldownTracker:Build(content, m.Default, m.Raid)
+			end,
+		},
+		{
+			Key = "EnemyCooldowns",
+			Title = "Enemy CDs",
+			Build = function(content)
+				M.EnemyCooldownTracker:Build(content, db.Modules.EnemyCooldownTrackerModule)
 			end,
 		},
 		{
@@ -281,4 +288,5 @@ end
 ---@field OtherAddons OtherAddonsConfig
 ---@field FriendlyIndicator FriendlyIndicatorConfig
 ---@field FriendlyCooldownTracker FriendlyCooldownTrackerConfig
+---@field EnemyCooldownTracker EnemyCooldownTrackerConfig
 ---@field Miscellaneous MiscellaneousConfig

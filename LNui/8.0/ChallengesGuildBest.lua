@@ -1,9 +1,5 @@
---[[------------------------------------------------------------
-公会大秘排名
----------------------------------------------------------------]]
 local addonName = ...
 
---[[------------- copied from 7.3.0 --------------]]
 ChallengesGuildBestMixin = {};
 
 function ChallengesGuildBestMixin:SetUp(leaderInfo)
@@ -11,7 +7,6 @@ function ChallengesGuildBestMixin:SetUp(leaderInfo)
 
     local str = CHALLENGE_MODE_GUILD_BEST_LINE;
     if (leaderInfo.isYou) then
-        --too long str = CHALLENGE_MODE_GUILD_BEST_LINE_YOU;
     end
 
     local classColorStr = RAID_CLASS_COLORS[leaderInfo.classFileName].colorStr;
@@ -50,16 +45,135 @@ function ChallengesFrameGuildBestMixin:SetUp(leaders)
         self.GuildBests[i]:Hide();
     end
 end
---[[------------- end copied from 7.3.0 --------------]]
 
 CoreDependCall("Blizzard_ChallengesUI", function()
     if U1DBG.hideAbyGuildBest then return end
 
-    local function update()
+    --======================================================
+    -- 本周大秘境面板显示
+    --======================================================
+    local MPDisplay = _G["MyMythicPlusDisplay"]
+    if not MPDisplay then
+        MPDisplay = CreateFrame("Frame", "MyMythicPlusDisplay", UIParent, "BackdropTemplate")
+        MPDisplay:SetSize(200, 150)
+        MPDisplay:SetBackdrop({
+            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 16, edgeSize = 8,
+            insets = { left = 2, right = 2, top = 2, bottom = 2 }
+        })
+        MPDisplay:SetBackdropColor(0, 0, 0, 0.3)
+        MPDisplay:SetBackdropBorderColor(0.4, 0.4, 0.4, 0.4)
+        MPDisplay:Hide()
+        MPDisplay.text = MPDisplay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        MPDisplay.text:SetPoint("TOPLEFT", MPDisplay, "TOPLEFT", 8, -8)
+        MPDisplay.text:SetJustifyH("LEFT")
+        MPDisplay:SetWidth(184)
+        MPDisplay:SetMovable(true)
+        MPDisplay:EnableMouse(true)
+        MPDisplay:RegisterForDrag("LeftButton")
+        MPDisplay:SetScript("OnDragStart", MPDisplay.StartMoving)
+        MPDisplay:SetScript("OnDragStop", MPDisplay.StopMovingOrSizing)
+    end
+
+    local function GetDungeonName(mapID)
+        local name = C_ChallengeMode.GetMapUIInfo(mapID)
+        return name or ("地图"..mapID)
+    end
+
+    local function GetMythicPlusDataForPanel()
+        local history = C_MythicPlus.GetRunHistory(false, true)
+        
+        if not history or #history == 0 then
+            return "|cffff0000本周暂无记录|r", 0
+        end
+        
+        local total = #history
+        local completed = 0
+        local bestLevel = 0
+        local dungeonData = {}
+        
+        for _, run in ipairs(history) do
+            local id = run.mapChallengeModeID
+            if not dungeonData[id] then
+                dungeonData[id] = {
+                    name = GetDungeonName(id),
+                    runs = {}
+                }
+            end
+            
+            table.insert(dungeonData[id].runs, {
+                level = run.level,
+                completed = run.completed
+            })
+            
+            if run.completed then
+                completed = completed + 1
+                if run.level > bestLevel then
+                    bestLevel = run.level
+                end
+            end
+        end
+
+        local text = string.format("|cffff8f00本周:|r |cffffffff%d|r次 (|cff00ff00%d|r限)\n", total, completed)
+        text = text .. string.format("|cffffaa00最高:|r |cffffffff%d|r\n\n", bestLevel)
+
+        for id, data in pairs(dungeonData) do
+            text = text .. data.name .. "\n"
+            table.sort(data.runs, function(a, b)
+                if a.completed == b.completed then
+                    return a.level > b.level
+                end
+                return a.completed
+            end)
+            
+            local count = 0  -- 计数器：当前行已显示的层数
+            for i, run in ipairs(data.runs) do
+                if count > 0 and count % 7 == 0 then
+                    text = text .. "\n  "  -- 换行并添加缩进
+                elseif count > 0 then
+                    text = text .. ", "  -- 同一行内用空格分隔
+                else
+                    text = text .. "  "  -- 第一个层数的缩进
+                end
+                
+                if run.completed then
+                    -- 限时完成：绿色
+                    text = text .. string.format("|cff00ff00%d|r", run.level)
+                else
+                    -- 超时：红色层数
+                    text = text .. string.format("|cffF00000%d|r", run.level)
+                end
+                
+                count = count + 1
+            end
+            text = text .. "\n"
+        end
+        
+        return text, total
+    end
+
+    local function UpdatePanelDisplay()
+        local displayText = GetMythicPlusDataForPanel()
+        MPDisplay.text:SetText(displayText)
+        
+        local height = MPDisplay.text:GetStringHeight() + 16
+        MPDisplay:SetHeight(math.max(height, 60))
+    end
+
+    --======================================================
+    -- 公会最佳成绩功能
+    --======================================================
+    local function updateGuildBest()
         local best = AbyChallengesFrameGuildBest
-        best:SetParent(ChallengesFrame)
-        --best:SetPoint("TOPRIGHT", ChallengesFrame.WeeklyInfo.Child.WeeklyChest, "TOPLEFT", -15, -15)
-        best:SetPoint("TOPRIGHT", -5, -20)
+        if not best then return end
+        
+        -- 只在父级变化时才设置
+        if best:GetParent() ~= ChallengesFrame then
+            best:SetParent(ChallengesFrame)
+            best:SetPoint("TOPRIGHT", -5, -20)
+        end
+        
         local leaders = C_ChallengeMode.GetGuildLeaders()
         if leaders and #leaders > 0 then
             best:SetUp(leaders)
@@ -67,13 +181,82 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         else
             best:Hide()
         end
-        ChallengesFrame.WeeklyInfo.Child:SetPoint("TOPLEFT", -25, 0)  --lnui，本周整体界面位置
+        
+        -- 这个设置只需要一次
+        if not ChallengesFrame._abyPointSet then
+            ChallengesFrame.WeeklyInfo.Child:SetPoint("TOPLEFT", -25, 0)
+            ChallengesFrame._abyPointSet = true
+        end
     end
 
-    ChallengesFrame:HookScript("OnShow", update)
-    CoreOnEvent("CHALLENGE_MODE_LEADERS_UPDATE", update)
-    -- hooksecurefunc("ChallengesFrame_Update", update)
+    --======================================================
+    -- 面板显示控制
+    --======================================================
+    local updateTimer = nil
 
+    local function ShowAndUpdatePanel()
+        if not MPDisplay:IsShown() then
+            MPDisplay:Show()
+        end
+        MPDisplay:ClearAllPoints()
+        MPDisplay:SetPoint("TOPLEFT", ChallengesFrame, "TOPRIGHT", 3, 0)
+        
+        -- 立即刷新一次
+        UpdatePanelDisplay()
+        
+        -- 取消之前的定时器，避免堆积
+        if updateTimer then
+            updateTimer:Cancel()
+            updateTimer = nil
+        end
+        updateTimer = C_Timer.NewTimer(0.5, function()
+            updateTimer = nil
+            if MPDisplay:IsShown() then
+                UpdatePanelDisplay()
+            end
+        end)
+    end
+
+    -- 确保只 Hook 一次
+    if not ChallengesFrame._abyHooked then
+        ChallengesFrame._abyHooked = true
+        
+        ChallengesFrame:HookScript("OnShow", function()
+            updateGuildBest()
+            ShowAndUpdatePanel()
+        end)
+        
+        ChallengesFrame:HookScript("OnHide", function()
+            local best = AbyChallengesFrameGuildBest
+            if best then best:Hide() end
+            MPDisplay:Hide()
+        end)
+    end
+
+    -- 统一事件监听
+    CoreOnEvent("CHALLENGE_MODE_LEADERS_UPDATE", updateGuildBest)
+    
+    -- 大秘境完成时刷新面板
+    MPDisplay:RegisterEvent("CHALLENGE_MODE_COMPLETED")
+    MPDisplay:SetScript("OnEvent", function(self, event)
+        if event == "CHALLENGE_MODE_COMPLETED" then
+            C_Timer.After(1, function()
+                if MPDisplay:IsShown() then
+                    UpdatePanelDisplay()
+                end
+            end)
+        end
+    end)
+
+    -- 初始检查（如果框架已经显示）
+    if ChallengesFrame:IsVisible() then
+        updateGuildBest()
+        ShowAndUpdatePanel()
+    end
+
+    --======================================================
+    -- 评分信息提示
+    --======================================================
     local scoreInfo = ChallengesFrame.WeeklyInfo.Child.DungeonScoreInfo
     SetOrHookScript(scoreInfo, "OnEnter", function()
         if GameTooltip:IsVisible() then
@@ -90,7 +273,9 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         end
     end)
 
-    --levels          1    2    3    4    5    6    7    8    9   10   11
+    --======================================================
+    -- 低保提示信息
+    --======================================================
     local drops  = { nil,  250, 250, 253, 256, 259, 259, 263, 263, 266, 266,}
     local levels = { nil,  259, 259, 263, 263, 266, 269, 269, 269, 272, 272,}
     local function getline(i, curr)
@@ -102,22 +287,19 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         return format(line, i, drop, level)
     end
     local chest = ChallengesFrame.WeeklyInfo.Child.WeeklyChest
-    --chest:HookScript("OnMouseUp", ShowWeeklyRewards)
     chest:HookScript("OnEnter", function(self)
         if GameTooltip:IsVisible() then
-            --GameTooltip:AddLine(" ") GameTooltip:AddLine("温馨提示：3月3日第3赛季第1周，大秘掉落最高255。3月10日开的低保，是根据该周打的层数按以下表格计算：", nil, nil, nil, 1)
             GameTooltip:AddLine(" ")
             local header = "|CFFFFD100层数     掉落    低保|r"
             GameTooltip:AddDoubleLine(header, header, 1, 1, 1, 1, 1, 1)
             local start = 2
-            for i = start, start + 4 do  --lnui，原来9
+            for i = start, start + 4 do
                 if levels[i] then
-                    GameTooltip:AddDoubleLine(getline(i, self.level), getline(i+5, self.level), 1, 1, 1, 1, 1, 1)  --lnui，原来10
+                    GameTooltip:AddDoubleLine(getline(i, self.level), getline(i+5, self.level), 1, 1, 1, 1, 1, 1)
                 else
                     break
                 end
             end
-
             GameTooltip:Show()
         end
     end)
@@ -154,7 +336,6 @@ end)
 ---------------------------------------------------------------]]
 EventRegistry:RegisterCallback("AreaPOIPin.MouseOver", function(self, obj, tooltipShown, areaPoiID, name)
     if areaPoiID == 6640 then
-        -- https://www.wowhead.com/guides/torghast-updates-patch-9-1-new-scoring-rewards-torments-shadowlands#farmable-soul-ash
         local levels    = {  "08", "09",   10,    11,    12,     13,     14,     15,     16}
         local firstNew  = {   170,  230,  270,   310,   350,    380,    410,    440,    470}
         local firstOld  = {   860,  915,  960,  1000,  1030,   1060,   1090,   1120,   1150}
@@ -187,7 +368,7 @@ local ShowWeeklyRewards = function()
 end
 
 --[[------------------------------------------------------------
-始终显示本周史诗地下城记录
+始终显示本周史诗地下城记录 (宝库提示)
 ---------------------------------------------------------------]]
 CoreDependCall("Blizzard_WeeklyRewards", function()
     local function showAllMythicHistory()
@@ -195,7 +376,6 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
         if #runHistory > 0 then
             local ccount = 0; for _, v in ipairs(runHistory) do ccount = ccount + (v.completed and 1 or 0) end
             GameTooltip_AddHighlightLine(GameTooltip, string.format("本周共完成|CFFFFD100%d|r次, 其中限时|cff00ff00%d|r次", #runHistory, ccount), true);
-            --决定不排序，因为需要凑次数的时候用的是系统自带的排序的
             local half = #runHistory > 16 and math.ceil(#runHistory / 2) or #runHistory
             for i = 1, half do
                 local runInfo = runHistory[i];
@@ -225,7 +405,7 @@ CoreDependCall("Blizzard_WeeklyRewards", function()
         act.OriginHandlePreviewMythicRewardTooltip = act.HandlePreviewMythicRewardTooltip
         act.HandlePreviewMythicRewardTooltip = function(self, itemLevel, upgradeItemLevel, nextLevel)
             self:OriginHandlePreviewMythicRewardTooltip(itemLevel, upgradeItemLevel, nextLevel)
-            if true then --not upgradeItemLevel then
+            if true then
                 showAllMythicHistory()
             end
         end
@@ -249,7 +429,6 @@ end)
 ---------------------------------------------------------------]]
 CoreDependCall("Blizzard_ChallengesUI", function()
     local SHORT_NAMES = {
---12.0第一赛季
         [239] = "|CFFFFD100执政|r",
         [556] = "|CFFFFD100萨隆|r",
         [161] = "|CFFFFD100通天|r",
@@ -260,17 +439,16 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         [559] = "|CFFFFD100节点|r",
     }
     local PORTAL_SPELLS = {
---12.0第一赛季
-        [239] = 1254551, -- 执政团之座
-        [556] = 1254555, -- 萨隆矿坑
-        [161] = 159898, -- 通天峰
-        [402] = 393273, -- 艾杰斯亚学院
-        [557] = 1254400, -- 风行者之塔
-        [558] = 1254572, -- 魔导师平台
-        [560] = 1254559, -- 迈萨拉洞窟
-        [559] = 1254563, -- 节点希纳斯
+        [239] = 1254551,
+        [556] = 1254555,
+        [161] = 159898,
+        [402] = 393273,
+        [557] = 1254400,
+        [558] = 1254572,
+        [560] = 1254559,
+        [559] = 1254563,
     }
-    local LEVEL_COLORS = { --系统 C_ChallengeMode.GetKeystoneLevelRarityColor 15以上就是橙色了
+    local LEVEL_COLORS = {
         [0] = "ffffff",
         [1] = "1eff00",
         [2] = "0070dd",
@@ -318,7 +496,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
                 overTime = inTimeInfo == nil;
 		    end
             if level ~= nil then
-                local color = overTime and "7f7f7f" or LEVEL_COLORS[min(floor(level/1),7)]
+                local color = overTime and "F00000" or LEVEL_COLORS[min(floor(level/1),7)]
                 self._abyAffix:SetText(format("|cff%s%s|r", color, level))
             end
 	    end
@@ -358,7 +536,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
                             end
                             if IsSpellKnown(spell) then
                                 local start,duration = GetSpellCooldown(spell)
-                               if start and duration and duration > 1.5 then --1.5 is GCD
+                               if start and duration and duration > 1.5 then
                                     GameTooltip:AddLine("传送冷却：" .. MinutesToTime((start+duration-GetTime())/60))
                                 else
                                     GameTooltip:AddLine("左键点击施法：" .. (GetSpellInfo(spell) or spell))
@@ -372,10 +550,15 @@ CoreDependCall("Blizzard_ChallengesUI", function()
                 :un()
                 btn.hook = icon
             end
-            WW(btn):SetParent(icon):ClearAllPoints():SetAllPoints(icon):Show()
-            :RegisterForClicks("AnyUp", "AnyDown")
-            :SetFrameStrata(icon:GetFrameStrata()):AddFrameLevel(1, icon)
-            :un()
+            -- 只在父级变化时才重新设置
+            if btn:GetParent() ~= icon then
+                WW(btn):SetParent(icon):ClearAllPoints():SetAllPoints(icon):Show()
+                :RegisterForClicks("AnyUp", "AnyDown")
+                :SetFrameStrata(icon:GetFrameStrata()):AddFrameLevel(1, icon)
+                :un()
+            else
+                btn:Show()
+            end
             if icon and icon.mapID and GetSpellInfo(PORTAL_SPELLS[icon.mapID]) then
                 btn:SetAttribute("macrotext1", format("/stopcasting\n/cast %s", (GetSpellInfo(PORTAL_SPELLS[icon.mapID]))))
             else
@@ -418,8 +601,6 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             end
         end
     end)
-
-    --ChallengesFrame_Update(ChallengesFrame)
 end)
 
 --第一次打开PVE界面跳到大米窗口

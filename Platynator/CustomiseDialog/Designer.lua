@@ -569,6 +569,8 @@ GenerateOptions = function(parent, yOffset, xOffset, entries)
       frame = addonTable.CustomiseDialog.Components.GetCheckbox(parent, e.label, 28 + xOffset, Setter)
     elseif e.kind == "colorPicker" then
       frame = addonTable.CustomiseDialog.Components.GetColorPicker(parent, e.label, 28 + xOffset, Setter)
+    elseif e.kind == "colorPickerWithCheckbox" then
+      frame = addonTable.CustomiseDialog.Components.GetColorPickerWithCheckbox(parent, e.label, 28 + xOffset, Setter)
     elseif e.kind == "autoColors" then
       frame = GetAutomaticColors(parent, e.lockedElements, e.addAlpha)
     elseif e.kind == "auraTextsPositioner" then
@@ -1094,13 +1096,32 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
           display = "60"
         elseif w.details.kind == "quest" then
           display = "3/7"
+        elseif w.details.kind == "mythicPlusForces" then
+          local types = w.details.displayTypes
+          local percentTail = w.details.showPercentSymbol and "%" or ""
+          local values = {
+            absolute = 16,
+            percentage = "2.74" .. percentTail
+          }
+          if #types == 2 then
+            display = string.format(w.details.formatMultiple, values[types[1]], values[types[2]])
+          elseif #types == 1 then
+            display = string.format("%s", values[types[1]])
+          else
+            display = addonTable.Locales.NO_VALUE_UPPER
+          end
         end
         if display then
           w.text:SetText(display)
         end
 
       elseif w.kind == "specialBars" and w.details.kind == "power" then
-        w:SetValue(4, 6, CreateColor(234/255, 61/255, 247/255))
+        local points = {}
+        local color = CreateColor(234/255, 61/255, 247/255)
+        for i = 1, 6 do
+          table.insert(points, {set = i <= 4, color = color})
+        end
+        w:SetValue(points)
       elseif w.kind == "markers" then
         local asset = addonTable.Assets.Markers[w.details.asset]
         if asset.preview then

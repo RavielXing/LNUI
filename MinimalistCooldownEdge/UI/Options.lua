@@ -8,13 +8,16 @@ local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 -- === UPVALUE LOCALS ===
 local format = string.format
 local sort = table.sort
+local tconcat = table.concat
 local strtrim = strtrim
 
 -- Retrieve version dynamically from TOC
-local addonVersion = C_AddOns.GetAddOnMetadata(addonName, "Version") or C.Addon.VersionFallback
+local addonVersion = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version"))
+    or C.Addon.VersionFallback
 
--- LibSharedMedia integration (optional – silently absent if not installed)
-local LSM = LibStub("LibSharedMedia-3.0", true)
+local function GetLibSharedMedia()
+    return LibStub("LibSharedMedia-3.0", true)
+end
 
 -- === SHARED LOOKUP TABLES ===
 
@@ -27,6 +30,7 @@ local FONT_OPTIONS_BASE = C.FontOptionsBase
 local function GetFontOptions()
     local opts = {}
     local usedNames = {}
+    local LSM = GetLibSharedMedia()
 
     if LSM then
         for name, path in pairs(LSM:HashTable("font")) do
@@ -192,6 +196,14 @@ local function ProfileTableColorSet(tableKey, field)
     end
 end
 
+local function GetProfile()
+    return MCE.db and MCE.db.profile or nil
+end
+
+local function NotifyOptionsChanged()
+    AceConfigRegistry:NotifyChange(addonName)
+end
+
 local function GetCompactPartyAuraOptionsConfig()
     local profile = MCE.db and MCE.db.profile
     if not profile then
@@ -228,56 +240,95 @@ local function ShinyAurasAdapterEnabled()
     return MCE:IsShinyAurasAdapterEnabled()
 end
 
-local function SetShinyAurasAdapterEnabled(_, value)
-    local profile = MCE.db and MCE.db.profile
-    if not profile then return end
+local function SetAddonIntegrationEnabled(field)
+    return function(_, value)
+        local profile = GetProfile()
+        if not profile then return end
 
-    profile.shinyAurasAdapterEnabled = value
-    MCE:MarkReloadRequired()
-    MCE:ForceUpdateAll(true)
-    AceConfigRegistry:NotifyChange(addonName)
+        profile[field] = value
+        MCE:MarkReloadRequired()
+        MCE:ForceUpdateAll(true)
+        NotifyOptionsChanged()
+    end
 end
+
+local SetShinyAurasAdapterEnabled = SetAddonIntegrationEnabled("shinyAurasAdapterEnabled")
 
 local function DominosAdapterEnabled()
     return MCE:IsDominosAdapterEnabled()
 end
 
-local function SetDominosAdapterEnabled(_, value)
-    local profile = MCE.db and MCE.db.profile
-    if not profile then return end
-
-    profile.dominosAdapterEnabled = value
-    MCE:MarkReloadRequired()
-    MCE:ForceUpdateAll(true)
-    AceConfigRegistry:NotifyChange(addonName)
-end
+local SetDominosAdapterEnabled = SetAddonIntegrationEnabled("dominosAdapterEnabled")
 
 local function Bartender4AdapterEnabled()
     return MCE:IsBartender4AdapterEnabled()
 end
 
-local function SetBartender4AdapterEnabled(_, value)
-    local profile = MCE.db and MCE.db.profile
-    if not profile then return end
-
-    profile.bartender4AdapterEnabled = value
-    MCE:MarkReloadRequired()
-    MCE:ForceUpdateAll(true)
-    AceConfigRegistry:NotifyChange(addonName)
-end
+local SetBartender4AdapterEnabled = SetAddonIntegrationEnabled("bartender4AdapterEnabled")
 
 local function ElvUIAdapterEnabled()
     return MCE:IsElvUIAdapterEnabled()
 end
 
-local function SetElvUIAdapterEnabled(_, value)
-    local profile = MCE.db and MCE.db.profile
-    if not profile then return end
+local SetElvUIAdapterEnabled = SetAddonIntegrationEnabled("elvuiAdapterEnabled")
 
-    profile.elvuiAdapterEnabled = value
-    MCE:MarkReloadRequired()
-    MCE:ForceUpdateAll(true)
-    AceConfigRegistry:NotifyChange(addonName)
+local function GetCooldownManagerCenteredProfile()
+    local cmc = _G[C.Addon.CooldownManagerCenteredName]
+    local db = type(cmc) == "table" and cmc.db or nil
+    local profile = db and db.profile
+    if type(profile) == "table" then
+        return profile
+    end
+
+    return nil
+end
+
+local function GetCooldownManagerCenteredTimerStyledViewers()
+    local profile = GetCooldownManagerCenteredProfile()
+    if not profile then
+        return nil
+    end
+
+    local viewers = {}
+    if profile.cooldownManager_cooldownFontSizeEssential_enabled then
+        viewers[#viewers + 1] = L["Essential Viewer"]
+    end
+    if profile.cooldownManager_cooldownFontSizeUtility_enabled then
+        viewers[#viewers + 1] = L["Utility Viewer"]
+    end
+    if profile.cooldownManager_cooldownFontSizeBuffIcons_enabled then
+        viewers[#viewers + 1] = L["Buff Icon Viewer"]
+    end
+
+    return viewers
+end
+
+local function GetCooldownManagerCenteredTimerConflictMessage()
+    if not MCE:IsCooldownManagerCenteredAvailable() then
+        return nil
+    end
+
+    local viewers = GetCooldownManagerCenteredTimerStyledViewers()
+    if not viewers or #viewers == 0 then
+        return nil
+    end
+
+    return format(
+        L["CooldownManagerCentered also styles %s. This may add a small performance cost. Disable CMC timer fonts if you want MiniCE to remain the only owner of those viewer timers."],
+        tconcat(viewers, ", ")
+    )
+end
+
+local function HasCooldownManagerCenteredTimerConflict()
+    return GetCooldownManagerCenteredTimerConflictMessage() ~= nil
+end
+
+local function ShouldShowAddonIntegrations()
+    return MCE:IsShinyAurasAvailable()
+        or MCE:IsDominosAvailable()
+        or MCE:IsBartender4Available()
+        or MCE:IsElvUIAvailable()
+        or HasCooldownManagerCenteredTimerConflict()
 end
 
 local function DurationOffsetGet()
@@ -417,21 +468,22 @@ local function RefreshDynamicCategoryLabels()
     end
 end
 
+local function SetCategoryEnabledValue(key, value)
+    MCE.db.profile.categories[key].enabled = value
+    MCE:MarkReloadRequired()
+    MCE:ForceUpdateAll(CategoryNeedsFullScan(key))
+    NotifyOptionsChanged()
+end
+
 local function SetCategoryEnabled(key)
     return function(_, value)
-        MCE.db.profile.categories[key].enabled = value
-        MCE:MarkReloadRequired()
-        MCE:ForceUpdateAll(CategoryNeedsFullScan(key))
-        AceConfigRegistry:NotifyChange(addonName)
+        SetCategoryEnabledValue(key, value)
     end
 end
 
 local function SetDashboardCategoryEnabled(key)
     return function(_, value)
-        MCE.db.profile.categories[key].enabled = value
-        MCE:MarkReloadRequired()
-        MCE:ForceUpdateAll(CategoryNeedsFullScan(key))
-        AceConfigRegistry:NotifyChange(addonName)
+        SetCategoryEnabledValue(key, value)
         RefreshDynamicCategoryLabels()
     end
 end
@@ -548,6 +600,8 @@ local function CreateCategoryOptions(order, name, key, desc)
     local isTellMeWhen = (key == C.Categories.TellMeWhen)
     local isUnitframe = (key == C.Categories.Unitframe)
     local isStackCategory = (key == C.Categories.Actionbar or key == C.Categories.Nameplate or key == C.Categories.CooldownManager or key == C.Categories.Unitframe)
+    local allowThresholdColorsGet = CatGet(key, "allowThresholdColors", GetAllowThresholdDefault(key))
+    local allowThresholdColorsSet = CatSet(key, "allowThresholdColors")
 
     return {
         type = "group",
@@ -673,8 +727,8 @@ local function CreateCategoryOptions(order, name, key, desc)
                         type = "toggle", order = 4.5, width = "full",
                         name = L["Allow Threshold Colors"],
                         desc = L["Allows the global \"Color by Remaining Time\" thresholds to override this category's static text color."],
-                        get = CatGet(key, "allowThresholdColors", GetAllowThresholdDefault(key)),
-                        set = CatSet(key, "allowThresholdColors"),
+                        get = allowThresholdColorsGet,
+                        set = allowThresholdColorsSet,
                         hidden = function() return isSArena end,
                     },
                     hideCountdownNumbers = {
@@ -720,6 +774,15 @@ local function CreateCategoryOptions(order, name, key, desc)
                         type = "header", name = L["CooldownManager Viewers"], order = 5.1,
                     } or nil,
                     cooldownManagerHeaderBottomSpacing = isCooldownManager and SectionSpacer(5.15) or nil,
+                    cooldownManagerCenteredConflictNotice = isCooldownManager and {
+                        type = "description", order = 5.16, width = "full", fontSize = "small",
+                        name = function()
+                            return "|cffff7a1a" .. (GetCooldownManagerCenteredTimerConflictMessage() or "") .. "|r"
+                        end,
+                        hidden = function()
+                            return not HasCooldownManagerCenteredTimerConflict()
+                        end,
+                    } or nil,
                     essentialFontSize = isCooldownManager and {
                         type = "range", order = 5.2, width = "full",
                         name = L["Essential Viewer Size"], min = 8, max = 36, step = 1,
@@ -737,6 +800,23 @@ local function CreateCategoryOptions(order, name, key, desc)
                         name = L["Buff Icon Viewer Size"], min = 8, max = 36, step = 1,
                         get = CatGet(key, "buffIconFontSize", 18),
                         set = CatRangeSet(key, "buffIconFontSize"),
+                    } or nil,
+                    auraColorEnabled = isCooldownManager and {
+                        type = "toggle", order = 5.45, width = 0.8,
+                        name = L["Use Buff Color"],
+                        desc = L["When a CooldownManager slot is temporarily showing aura time, use a dedicated buff color instead of remaining-time threshold colors."],
+                        get = CatGet(key, "auraColorEnabled", true),
+                        set = CatSet(key, "auraColorEnabled"),
+                    } or nil,
+                    auraColor = isCooldownManager and {
+                        type = "color", order = 5.46, width = 1, hasAlpha = true,
+                        name = L["Buff Color"],
+                        desc = L["Applied while the slot is showing aura duration. When the aura ends and the slot switches back to cooldown time, threshold colors resume."],
+                        get = CatColorGet(key, "auraColor"),
+                        set = CatColorSet(key, "auraColor"),
+                        disabled = function()
+                            return MCE.db.profile.categories[key].auraColorEnabled == false
+                        end,
                     } or nil,
                     miniCCHeaderTopSpacing = isMiniCC and SectionSpacer(5.05) or nil,
                     miniCCHeader = isMiniCC and {
@@ -1048,15 +1128,22 @@ local function CreateCompactPartyAuraOptions(order, name, desc)
         return config and config.enabled or false
     end
 
-    local function SetCompactPartyAuraToggle(field)
+    local function SetCompactPartyAuraField(field, markReload, refreshLabels)
         return function(_, val)
             local config = GetCompactPartyAuraOptionsConfig()
             if not config then return end
+
             config[field] = val
-            MCE:MarkReloadRequired()
+            if markReload then
+                MCE:MarkReloadRequired()
+            end
+
             MCE:ForceUpdateAll(true)
-            AceConfigRegistry:NotifyChange(addonName)
-            RefreshDynamicCategoryLabels()
+            NotifyOptionsChanged()
+
+            if refreshLabels then
+                RefreshDynamicCategoryLabels()
+            end
         end
     end
 
@@ -1089,7 +1176,7 @@ local function CreateCompactPartyAuraOptions(order, name, desc)
                         name = "|cff33ff99" .. format(L["Enable %s"], name) .. "|r",
                         desc = L["Toggle styling for this category."],
                         get = ProfileTableGet("compactPartyAuraText", "enabled", true),
-                        set = SetCompactPartyAuraToggle("enabled"),
+                        set = SetCompactPartyAuraField("enabled", true, true),
                     },
                 },
             },
@@ -1113,7 +1200,7 @@ local function CreateCompactPartyAuraOptions(order, name, desc)
                         name = L["Enable Raid Aura Text"],
                         desc = L["Also apply styled countdown text to Blizzard CompactRaidFrame buff and debuff icons. Requires Party / Raid Frames to be enabled."],
                         get = ProfileTableGet("compactPartyAuraText", "raidEnabled", false),
-                        set = SetCompactPartyAuraToggle("raidEnabled"),
+                        set = SetCompactPartyAuraField("raidEnabled", true, true),
                     },
                     compactPartyFont = {
                         type = "select", order = 2, width = 1.5,
@@ -1178,13 +1265,7 @@ local function CreateCompactPartyAuraOptions(order, name, desc)
                         name = L["Hide Stack Text"],
                         desc = L["Hide stacks and charges entirely."],
                         get = ProfileTableGet("compactPartyAuraText", "hideStackText", false),
-                        set = function(_, val)
-                            local config = GetCompactPartyAuraOptionsConfig()
-                            if not config then return end
-                            config.hideStackText = val
-                            MCE:ForceUpdateAll(true)
-                            AceConfigRegistry:NotifyChange(addonName)
-                        end,
+                        set = SetCompactPartyAuraField("hideStackText", false, false),
                     },
                 },
             },
@@ -1230,13 +1311,7 @@ local function CreateCompactPartyAuraOptions(order, name, desc)
                         name = L["Customize Stack Text"],
                         desc = L["Take control over the charge counter (e.g., 2 stacks of Conflagrate)."],
                         get = ProfileTableGet("compactPartyAuraText", "stackEnabled", true),
-                        set = function(_, val)
-                            local config = GetCompactPartyAuraOptionsConfig()
-                            if not config then return end
-                            config.stackEnabled = val
-                            MCE:ForceUpdateAll(true)
-                            AceConfigRegistry:NotifyChange(addonName)
-                        end,
+                        set = SetCompactPartyAuraField("stackEnabled", false, false),
                     },
                     headerStyleTopSpacing = SectionSpacer(9.95, compactStackHiddenFn),
                     headerStyle = { type = "header", name = L["Style"], order = 10, hidden = compactStackHiddenFn },
@@ -1435,10 +1510,7 @@ function MCE:GetOptions()
                         type = "group", name = "|cffffd100" .. L["Addon Integrations"] .. "|r",
                         inline = true, order = 1.5,
                         hidden = function()
-                            return not MCE:IsShinyAurasAvailable()
-                                and not MCE:IsDominosAvailable()
-                                and not MCE:IsBartender4Available()
-                                and not MCE:IsElvUIAvailable()
+                            return not ShouldShowAddonIntegrations()
                         end,
                         args = {
                             integrationsDesc = {
@@ -1476,6 +1548,15 @@ function MCE:GetOptions()
                                 desc = L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."],
                                 get = ElvUIAdapterEnabled,
                                 set = SetElvUIAdapterEnabled,
+                            },
+                            cooldownManagerCenteredConflictNotice = {
+                                type = "description", order = 3.5, fontSize = "small", width = "full",
+                                hidden = function()
+                                    return not HasCooldownManagerCenteredTimerConflict()
+                                end,
+                                name = function()
+                                    return "|cffff7a1a" .. (GetCooldownManagerCenteredTimerConflictMessage() or "") .. "|r"
+                                end,
                             },
                         },
                     },
@@ -1578,7 +1659,7 @@ function MCE:GetOptions()
                             },
                             perfWarning = {
                                 type = "description", order = 99, fontSize = "small", width = "full",
-                                name = "\n|cffffaa55(!) This feature may impact performance and cause FPS drops. Use only on strong setups. |r",
+                                name = "\n|cffffaa55(!) 此功能可能会影响性能并导致帧率下降。仅在配置强大的设备上使用. |r",--lnui
                             },
                         },
                     },

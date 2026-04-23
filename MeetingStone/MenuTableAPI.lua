@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 local makedCategorys = {}
@@ -7,6 +6,20 @@ local currentCodeCache
 
 local historyMenuTables
 local activityCodeCaches
+
+-- ==========================================
+-- 新增：API 结果缓存表，避免在循环中反复调用昂贵 API
+-- ==========================================
+local apiCache = {
+    activityInfo = {},
+    categoryInfo = {},
+    availableActivities = {},
+    availableGroups = {},
+}
+
+-- 新增：菜单表级缓存，避免每次打开面板都重新构建
+local menuCache = {}
+local lastCategoryHash = ""
 
 do
     local function f()
@@ -19,6 +32,56 @@ do
 
     historyMenuTables = f()
     activityCodeCaches = f()
+end
+
+-- ==========================================
+-- 新增：带缓存的安全 API 包装函数
+-- ==========================================
+local function SafeGetActivityInfo(activityId)
+    if apiCache.activityInfo[activityId] == nil then
+        local info = C_LFGList.GetActivityInfoTable(activityId)
+        apiCache.activityInfo[activityId] = info or false
+    end
+    local info = apiCache.activityInfo[activityId]
+    return info ~= false and info or nil
+end
+
+local function SafeGetCategoryInfo(categoryId)
+    if apiCache.categoryInfo[categoryId] == nil then
+        local info = C_LFGList.GetLfgCategoryInfo(categoryId)
+        apiCache.categoryInfo[categoryId] = info or false
+    end
+    local info = apiCache.categoryInfo[categoryId]
+    return info ~= false and info or nil
+end
+
+local function SafeGetAvailableActivities(categoryId, groupId)
+    local key = groupId and (categoryId .. ":" .. groupId) or tostring(categoryId)
+    if apiCache.availableActivities[key] == nil then
+        local list = C_LFGList.GetAvailableActivities(categoryId, groupId)
+        apiCache.availableActivities[key] = list or {}
+    end
+    return apiCache.availableActivities[key]
+end
+
+local function SafeGetAvailableGroups(categoryId)
+    if apiCache.availableGroups[categoryId] == nil then
+        local list = C_LFGList.GetAvailableActivityGroups(categoryId)
+        apiCache.availableGroups[categoryId] = list or {}
+    end
+    return apiCache.availableGroups[categoryId]
+end
+
+-- 新增：检测 LFG 类别是否发生变化，用于自动刷新缓存
+local function GetCategoryHash()
+    local hash = {}
+    for _, v in ipairs(C_LFGList.GetAvailableCategories(Enum.LFGListFilter.PvE)) do
+        tinsert(hash, v)
+    end
+    for _, v in ipairs(C_LFGList.GetAvailableCategories(Enum.LFGListFilter.PvP)) do
+        tinsert(hash, v)
+    end
+    return table.concat(hash, "-")
 end
 
 local function initValidCategorys()
@@ -35,30 +98,28 @@ local function isCategoryValid(categoryId)
 end
 
 local function MakeActivityMenuTable(activityId, baseFilter, customId, menuType)
-	--2022-11-17
-    --local fullName, shortName, categoryId, groupId, _, filters = C_LFGList.GetActivityInfo(activityId)
-	
-	local activityInfo = C_LFGList.GetActivityInfoTable(activityId);
-	local fullName = activityInfo.fullName;
-	local shortName = activityInfo.shortName;
-	local categoryId = activityInfo.categoryID;
-	local groupId = activityInfo.groupFinderActivityGroupID;
-	local filters = activityInfo.filters;
-    --1574这个地下堡的中文翻译错了11层写成了10层
+    local activityInfo = SafeGetActivityInfo(activityId)
+    if not activityInfo then
+        return nil
+    end
+
+    local fullName = activityInfo.fullName
+    local shortName = activityInfo.shortName
+    local categoryId = activityInfo.categoryID
+    local groupId = activityInfo.groupFinderActivityGroupID
+    local filters = activityInfo.filters
+
+    -- 1574这个地下堡的中文翻译错了11层写成了10层
     if activityId == 1574 then
-        fullName = string.gsub(fullName , '10' , '11')
-    end 
-	
+        fullName = string.gsub(fullName, '10', '11')
+    end
+
     if customId then
         fullName = ACTIVITY_CUSTOM_NAMES[customId]
     end
 
     local data = {}
 
-    -- 2 普通, 凋魂之殇（普通）  --print(categoryId, groupId, shortName, "," , fullName)
-    -- 3 英雄,  尼奥罗萨，觉醒之城（英雄）
-    -- 113 难度1, 扭曲回廊
-    -- 4 2v2 竞技场（2v2）
     data.text = fullName
     if categoryId == 113 then
         data.text = fullName .. " " .. shortName
@@ -72,9 +133,10 @@ local function MakeActivityMenuTable(activityId, baseFilter, customId, menuType)
     data.baseFilter = baseFilter
     data.value = GetActivityCode(activityId, customId, categoryId, groupId)
     if menuType == ACTIVITY_FILTER_BROWSE then
-		--2022-11-17
-		local categoryInfo = C_LFGList.GetLfgCategoryInfo(categoryId);
-        data.full = categoryInfo.name
+        local categoryInfo = SafeGetCategoryInfo(categoryId)
+        if categoryInfo then
+            data.full = categoryInfo.name
+        end
     end
 
     currentCodeCache[data.value] = data
@@ -83,6 +145,9 @@ end
 
 local function MakeCustomActivityMenuTable(activityId, baseFilter, customId, menuType)
     local data = MakeActivityMenuTable(activityId, baseFilter, customId, menuType)
+    if not data then
+        return nil
+    end
 
     local customData = ACTIVITY_CUSTOM_DATA.A[activityId]
     if customData and not customId then
@@ -90,7 +155,10 @@ local function MakeCustomActivityMenuTable(activityId, baseFilter, customId, men
         data.hasArrow = true
 
         for _, id in ipairs(customData) do
-            tinsert(data.menuTable, MakeActivityMenuTable(activityId, baseFilter, id, menuType))
+            local item = MakeActivityMenuTable(activityId, baseFilter, id, menuType)
+            if item then
+                tinsert(data.menuTable, item)
+            end
         end
     end
     return data
@@ -111,7 +179,6 @@ local function MakeGroupMenuTable(categoryId, groupId, baseFilter, menuType)
     data.categoryId = categoryId
     data.groupId = groupId
     data.baseFilter = baseFilter
-    -- data.notClickable = categoryId == 1 or not isClickable(menuType)
     data.notClickable = true
     data.value = not data.notClickable and GetActivityCode(nil, nil, categoryId, groupId)
     data.tooltipTitle = L['请选择具体副本难度']
@@ -124,9 +191,12 @@ local function MakeGroupMenuTable(categoryId, groupId, baseFilter, menuType)
     local menuTable = {}
     local shownActivities = {}
 
-    for _, activityId in ipairs(C_LFGList.GetAvailableActivities(categoryId, groupId)) do
-        tinsert(menuTable, MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType))
-        shownActivities[activityId] = true
+    for _, activityId in ipairs(SafeGetAvailableActivities(categoryId, groupId)) do
+        local item = MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType)
+        if item then
+            tinsert(menuTable, item)
+            shownActivities[activityId] = true
+        end
     end
 
     local customData = ACTIVITY_CUSTOM_DATA.G[groupId]
@@ -134,7 +204,10 @@ local function MakeGroupMenuTable(categoryId, groupId, baseFilter, menuType)
         for _, id in ipairs(customData) do
             local activityId = ACTIVITY_CUSTOM_IDS[id]
             if activityId and shownActivities[activityId] then
-                tinsert(menuTable, MakeActivityMenuTable(activityId, baseFilter, id, menuType))
+                local item = MakeActivityMenuTable(activityId, baseFilter, id, menuType)
+                if item then
+                    tinsert(menuTable, item)
+                end
             end
         end
     end
@@ -152,20 +225,29 @@ local function MakeVersionMenuTable(categoryId, versionId, baseFilter, menuType)
     data.notClickable = true
 
     local menuTable = {}
+    local categoryData = CATEGORY[versionId]
 
-    for _, groupId in ipairs(C_LFGList.GetAvailableActivityGroups(categoryId)) do
-        -- print(versionId, groupId)
-        if CATEGORY[versionId].groups[groupId] then
+    -- 安全：如果该版本数据不存在则直接返回
+    if not categoryData then
+        return nil
+    end
+
+    for _, groupId in ipairs(SafeGetAvailableGroups(categoryId)) do
+        if categoryData.groups[groupId] then
             tinsert(menuTable, MakeGroupMenuTable(categoryId, groupId, baseFilter, menuType))
         end
     end
 
-    for _, activityId in ipairs(C_LFGList.GetAvailableActivities(categoryId)) do
-		--2022-11-17
-		local activityInfo = C_LFGList.GetActivityInfoTable(activityId);
-		local groupId = activityInfo.groupFinderActivityGroupID;	
-        if CATEGORY[versionId].activities[activityId] and groupId == 0 then
-            tinsert(menuTable, MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType))
+    for _, activityId in ipairs(SafeGetAvailableActivities(categoryId)) do
+        local activityInfo = SafeGetActivityInfo(activityId)
+        if activityInfo then
+            local groupId = activityInfo.groupFinderActivityGroupID
+            if categoryData.activities[activityId] and groupId == 0 then
+                local item = MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType)
+                if item then
+                    tinsert(menuTable, item)
+                end
+            end
         end
     end
 
@@ -179,10 +261,9 @@ local function MakeVersionMenuTable(categoryId, versionId, baseFilter, menuType)
 end
 
 local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
-	--2022-11-17
-    local categoryInfo = C_LFGList.GetLfgCategoryInfo(categoryId);
-	local name = categoryInfo.name
-	
+    local categoryInfo = SafeGetCategoryInfo(categoryId)
+    local name = categoryInfo and categoryInfo.name or ""
+
     local data = {}
     data.text = name
     data.categoryId = categoryId
@@ -198,7 +279,6 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
     makedCategorys[categoryId] = true
 
     if categoryId == 2 or categoryId == 3 or categoryId == 121 then
-        -- for i = #MAX_PLAYER_LEVEL_TABLE, 0, -1 do
         for i = #CATEGORY, 0, -1 do
             local versionMenu = MakeVersionMenuTable(categoryId, i, baseFilter, menuType)
             if versionMenu then
@@ -206,9 +286,16 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
             end
         end
     elseif autoChoose and categoryId ~= 6 then
-        return MakeCustomActivityMenuTable(C_LFGList.GetAvailableActivities(categoryId)[1], baseFilter, nil, menuType)
+        local activities = SafeGetAvailableActivities(categoryId)
+        if activities[1] then
+            local item = MakeCustomActivityMenuTable(activities[1], baseFilter, nil, menuType)
+            if item then
+                return item
+            end
+        end
+        return nil
     else
-        local list = C_LFGList.GetAvailableActivityGroups(categoryId)
+        local list = SafeGetAvailableGroups(categoryId)
         local count = #list
         if count > 1 then
             local s, e, step = 1, count, 1
@@ -219,12 +306,16 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
                 tinsert(menuTable, MakeGroupMenuTable(categoryId, list[i], baseFilter, menuType))
             end
         end
-        for _, activityId in ipairs(C_LFGList.GetAvailableActivities(categoryId)) do
-			--2022-11-17
-			local activityInfo = C_LFGList.GetActivityInfoTable(activityId);
-			local groupId = activityInfo.groupFinderActivityGroupID;
-            if groupId == 0 or count == 1 then
-                tinsert(menuTable, MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType))
+        for _, activityId in ipairs(SafeGetAvailableActivities(categoryId)) do
+            local activityInfo = SafeGetActivityInfo(activityId)
+            if activityInfo then
+                local groupId = activityInfo.groupFinderActivityGroupID
+                if groupId == 0 or count == 1 then
+                    local item = MakeCustomActivityMenuTable(activityId, baseFilter, nil, menuType)
+                    if item then
+                        tinsert(menuTable, item)
+                    end
+                end
             end
         end
     end
@@ -283,6 +374,24 @@ local function MakeMenuTable(list, baseFilter, menuType)
 end
 
 function GetActivitesMenuTable(menuType)
+    -- ==========================================
+    -- 新增：类别变化检测 + 菜单级缓存
+    -- ==========================================
+    local currentHash = GetCategoryHash()
+    if currentHash ~= lastCategoryHash then
+        -- LFG 可用类别发生变化（如升级、赛季切换），清空所有缓存
+        wipe(menuCache)
+        wipe(apiCache.activityInfo)
+        wipe(apiCache.categoryInfo)
+        wipe(apiCache.availableActivities)
+        wipe(apiCache.availableGroups)
+        lastCategoryHash = currentHash
+    end
+
+    if menuCache[menuType] then
+        return menuCache[menuType]
+    end
+
     currentCodeCache = wipe(activityCodeCaches[menuType])
     wipe(makedCategorys)
     initValidCategorys()
@@ -298,46 +407,15 @@ function GetActivitesMenuTable(menuType)
             hasArrow = true,
             menuTable = RefreshHistoryMenuTable(menuType),
         })
-		 tinsert(list, 2, {
-            text = L['|cff19CCF9至暗之夜-S1|r'],--lnui
+        tinsert(list, 2, {
+            text = L['|cffFF7D00至暗之夜-S1|r'],
             notClickable = true,
             hasArrow = true,
             menuTable = ListOfDungeons(menuType),
         })
     end
 
-    -- if UnitLevel('player') >= 70 then
-    --     if menuType == ACTIVITY_FILTER_CREATE then
-    --         tinsert(list, {
-    --             text         = L['单刷'],
-    --             notClickable = true,
-    --             hasArrow     = true,
-    --             menuTable    = {
-    --                 MakeActivityMenuTable(
-    --                     ACTIVITY_CUSTOM_IDS[SOLO_HIDDEN_CUSTOM_ID],
-    --                     Enum.LFGListFilter.PvP,
-    --                     SOLO_HIDDEN_CUSTOM_ID,
-    --                     ACTIVITY_CUSTOM_NAMES[SOLO_HIDDEN_CUSTOM_ID],
-    --                     L['单刷开团，不会被其他玩家干扰。']
-    --                 ),
-    --                 MakeActivityMenuTable(
-    --                     ACTIVITY_CUSTOM_IDS[SOLO_VISIBLE_CUSTOM_ID],
-    --                     Enum.LFGListFilter.PvE,
-    --                     SOLO_VISIBLE_CUSTOM_ID,
-    --                     ACTIVITY_CUSTOM_NAMES[SOLO_VISIBLE_CUSTOM_ID],
-    --                     L['这个活动可以被玩家搜索到。']
-    --                 )
-    --             }
-    --         })
-    --     elseif menuType == ACTIVITY_FILTER_BROWSE then
-    --         tinsert(list, MakeActivityMenuTable(
-    --             ACTIVITY_CUSTOM_IDS[SOLO_VISIBLE_CUSTOM_ID],
-    --             Enum.LFGListFilter.PvP,
-    --             SOLO_VISIBLE_CUSTOM_ID,
-    --             ACTIVITY_CUSTOM_NAMES[SOLO_VISIBLE_CUSTOM_ID]
-    --         ))
-    --     end
-    -- end
+    menuCache[menuType] = list
     return list
 end
 
@@ -362,9 +440,10 @@ function RefreshHistoryMenuTable(menuType)
             }
 
             if menuType == ACTIVITY_FILTER_BROWSE then
-				--2022-11-17
-				local categoryInfo = C_LFGList.GetLfgCategoryInfo(data.categoryId);
-                item.full = categoryInfo.name
+                local categoryInfo = SafeGetCategoryInfo(data.categoryId)
+                if categoryInfo then
+                    item.full = categoryInfo.name
+                end
             end
 
             tinsert(menuTable, item)
@@ -378,96 +457,54 @@ function RefreshHistoryMenuTable(menuType)
     return menuTable
 end
 
-
 function ListOfDungeons(menuType)
     local DungeonsList = {}
-	do
-		local function f()
-			return {}
-		end
-		DungeonsList = f()
-	end
+    do
+        local function f()
+            return {}
+        end
+        DungeonsList = f()
+    end
 
-    --9.27
-    -- Dungeons = {280,281,256,257,127,128,7,10}
-    -- Activitys = {1016,1017,679,683,471,473,180,183}
+    local Dungeons = {370, 399, 400, 401, 9, 52, 133, 302}
 
-	-- 10.0
-    -- Dungeons = {302,306,307,308,12,120,114,61}
-    -- Activitys = {1160,1176,1180,1184,1193,466,461,1192}
-
-    -- 10.1
-    -- if C_MythicPlus.GetCurrentSeason() == 10 then
-    --     Dungeons = {303,304,305,309,142,138,115,59}
-    --     Activitys = {1164,1168,1172,1188,518,507,462,1195}
-    -- end
-
-	-- 10 S3
-	-- local Dungeons = { 11, 54, 113, 118, 137, 145, 316, 317 }
-    -- local Activitys = { 184, 1274, 460, 463, 502, 530, 1247, 1248 }
-	
-	-- 10 S4
-    --local Dungeons = { 302,303,304,305,306,307,308,309 }
-    --local Activitys = { 1160, 1164, 1168, 1172, 1176, 1180, 1184, 1188 }
-
-    -- 11.0 S1
-    -- local Dungeons = { 329,328 ,326, 323,56,262,265,146 }
-    -- local Activitys = { 1288, 1287, 1285, 1284,1290,703,713,534 }
-
-    -- 11.1 S2
-    --local Dungeons = { 322, 324, 325, 327, 140, 257, 266, 371}
-    --local Activitys = { 1282, 1281, 1283, 1286, 510, 683, 717, 1550}
-
-    -- 11.2 S3
-    --local Dungeons  = { 323, 324, 326, 371, 381, 261,280,281,272}
-    --local Activitys  = {1284,1281,1285,1550,1694,699,1016,1017,746}
-
-    -- 11.2.7 leg
-
-    local Dungeons = {370,399,400,401,9,52,133,302}--{ 396, 370,382,392, 398, 399, 400 ,401}
-    --local Activitys = {1284,1281,1285,1550,1694,699,1016,1017} 
-  
-    -- C_MythicPlus.IsMythicPlusActive()
-    -- C_LFGList.GetActivityInfoTable(i)
-    -- /run for i=750,2000 do local info = C_LFGList.GetActivityInfoTable(i); if info then print(i, info.fullName) end end
-	
     for k, groupId in ipairs(Dungeons) do
         local data = {}
-        local _activities = C_LFGList.GetAvailableActivities(GROUP_FINDER_CATEGORY_ID_DUNGEONS,groupId)
-        --local activityId = tonumber(_activities[#_activities])
-        for i,activityId in ipairs(_activities) do
+        local _activities = SafeGetAvailableActivities(GROUP_FINDER_CATEGORY_ID_DUNGEONS, groupId)
+
+        for i, activityId in ipairs(_activities) do
             if activityId then
-                local actInfo = C_LFGList.GetActivityInfoTable(activityId)
+                local actInfo = SafeGetActivityInfo(activityId)
                 if actInfo and actInfo.isMythicPlusActivity then
-                    data.text = actInfo.fullName -- C_LFGList.GetActivityGroupInfo(groupId)
-                    data.fullName = actInfo.fullName -- data.text
+                    data.text = actInfo.fullName
+                    data.fullName = actInfo.fullName
                     data.categoryId = 2
                     data.groupId = groupId
                     data.activityId = activityId
                     data.baseFilter = 4
                     data.customId = 0
                     data.notClickable = true
-                    data.value =  format('2-%d-%d-0',  groupId , activityId)
-                    if data then
-                        local item = {
-                            categoryId = data.categoryId,
-                            groupId = groupId,
-                            activityId = data.activityId,
-                            customId = data.customId,
-                            baseFilter = data.baseFilter,
-                            value = data.value,
-                            text = data.text, -- ..activitytypeText7,
-                            fullName = data.fullName,
-                        }
-                        
-                        if menuType == ACTIVITY_FILTER_BROWSE then
-                            --2022-11-17
-                            local categoryInfo = C_LFGList.GetLfgCategoryInfo(data.categoryId);
+                    data.value = format('2-%d-%d-0', groupId, activityId)
+
+                    local item = {
+                        categoryId = data.categoryId,
+                        groupId = groupId,
+                        activityId = data.activityId,
+                        customId = data.customId,
+                        baseFilter = data.baseFilter,
+                        value = data.value,
+                        text = data.text,
+                        fullName = data.fullName,
+                    }
+
+                    if menuType == ACTIVITY_FILTER_BROWSE then
+                        local categoryInfo = SafeGetCategoryInfo(data.categoryId)
+                        if categoryInfo then
                             item.full = categoryInfo.name
                         end
-
-                        tinsert(DungeonsList, item)
                     end
+
+                    tinsert(DungeonsList, item)
                 end
             end
         end

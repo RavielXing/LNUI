@@ -9,6 +9,7 @@ function Utils_Formatting.FormatMoney(copperTotal)
     local copper = copperTotal % 100
     return gold, silver, copper
 end
+
 --lnui
 function Utils_Formatting.FormatTime(seconds)
     local hours = math_floor(seconds / 3600)

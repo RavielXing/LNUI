@@ -47,6 +47,17 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "AutoHideLootHistory",
+        text = LOCALE_zhCN and "自动关闭战利品投掷" or "自動關閉戰利品投擲",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`15秒后自动关闭战利品投掷窗口，若鼠标在窗口上暂停计时。" or "說明`15秒後自動關閉戰利品投擲窗口，若鼠標在窗口上暫停計時。",
+    },
+
+
+    {
         var = "na",
         text = LOCALE_zhCN and "Buff栏显示N/A" or "Buff欄顯示N/A",
         default = true,
@@ -57,7 +68,7 @@ U1RegisterAddon("LNui", {
     },
 
     {
-        var = "AuctionBuyer",
+        var = "QuickAuctionBuyer",
         text = LOCALE_zhCN and "拍卖行购物助手" or "拍賣行購物助手",
         default = true,
         callback = function(cfg, v, loading)
@@ -107,6 +118,16 @@ U1RegisterAddon("LNui", {
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
         tip = LOCALE_zhCN and "关闭暴雪插件性能分析功能，恢复11.1消失的帧数。" or "關閉暴雪插件性能分析功能，恢復11.1消失的幀數。",
+    },
+
+    {
+        var = "ItemUpgradeTooltip",
+        text = LOCALE_zhCN and "装备升级装等范围" or "裝備升級裝等範圍",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "在装备界面显示装备升级装等范围。" or "在裝備界面顯示裝備升級裝等範圍。",
     },
 
     {

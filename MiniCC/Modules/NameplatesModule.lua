@@ -363,6 +363,7 @@ local function ApplyCcToNameplate(data, watcher, unitOptions)
 
 	local iconsGlow = options.Icons.Glow
 	local iconsReverse = options.Icons.ReverseCooldown
+	local showMilliseconds = options.Icons.ShowMilliseconds
 	local colorByCategory = options.Icons.ColorByCategory
 	local showTooltips = options.ShowTooltips ~= false
 	local fontScale = db.FontScale
@@ -375,6 +376,7 @@ local function ApplyCcToNameplate(data, watcher, unitOptions)
 		layerScratch.Alpha = entry.IsCC
 		layerScratch.Glow = iconsGlow
 		layerScratch.ReverseCooldown = iconsReverse
+		layerScratch.ShowMilliseconds = showMilliseconds
 		layerScratch.FontScale = fontScale
 		layerScratch.Color = colorByCategory and entry.DispelColor or nil
 		layerScratch.SpellId = showTooltips and entry.SpellId or nil
@@ -479,6 +481,32 @@ local function OnAuraDataChanged(unitToken)
 
 	-- Fetch once and pass down to avoid each Apply function re-traversing the db path
 	local unitOptions = M:GetUnitOptions(unitToken)
+
+	-- BUGFIX (duels): If GetUnitOptions() switches between Friendly and Enemy for the
+	-- same unitToken (e.g. duel starts), the cached container references may be nil
+	-- for the now-active options. Rebuild lazily so aura data isn't silently dropped.
+	local needRebuild = false
+	if unitOptions.Combined and unitOptions.Combined.Enabled then
+		if not data.CombinedContainer then needRebuild = true end
+	else
+		if unitOptions.CC and unitOptions.CC.Enabled and not data.CcContainer then
+			needRebuild = true
+		end
+		if unitOptions.Important and unitOptions.Important.Enabled and not data.ImportantContainer then
+			needRebuild = true
+		end
+	end
+
+	if needRebuild then
+		local nameplate = data.Nameplate or C_NamePlate.GetNamePlateForUnit(unitToken)
+		if nameplate then
+			local ccContainer, importantContainer, combinedContainer =
+				EnsureContainersForNameplate(nameplate, unitToken, unitOptions)
+			data.CcContainer = ccContainer
+			data.ImportantContainer = importantContainer
+			data.CombinedContainer = combinedContainer
+		end
+	end
 
 	if unitOptions.Combined.Enabled then
 		ApplyCombinedToNameplate(data, watcher, unitOptions)
@@ -712,7 +740,7 @@ local function OnNamePlateAdded(unitToken)
 
 	-- Check if we should ignore pets
 	local unitOptions = M:GetUnitOptions(unitToken)
-	if unitOptions.IgnorePets and units:IsPet(unitToken) then
+	if unitOptions.IgnorePets and units:IsPetOrMinion(unitToken) then
 		return
 	end
 
@@ -720,7 +748,23 @@ local function OnNamePlateAdded(unitToken)
 	local ccContainer, importantContainer, combinedContainer =
 		EnsureContainersForNameplate(nameplate, unitToken, unitOptions)
 
-	if not ccContainer and not importantContainer and not combinedContainer then
+	-- BUGFIX (duels): Previously this returned early if no containers were created for
+	-- the current options table (e.g. friendly player with Friendly.* all disabled).
+	-- That meant `nameplateAnchors[unitToken]` and `watchers[unitToken]` were never
+	-- populated, so when the unit later became a duel opponent and GetUnitOptions()
+	-- started returning Enemy options, there was no watcher listening to UNIT_AURA and
+	-- OnAuraDataChanged would never fire to rebuild containers.
+	-- We now also create data+watcher if the *opposite* faction has any mode enabled,
+	-- but only in the open world where duels can occur — inside instances this overhead
+	-- is unnecessary since friendly units can never become duel opponents there.
+	local inInstance = IsInInstance()
+	local oppositeOptions = units:IsEnemy(unitToken) and nmModule.Friendly or nmModule.Enemy
+	local anyEnabledOpposite = not inInstance
+		and ((oppositeOptions.Combined and oppositeOptions.Combined.Enabled)
+			or (oppositeOptions.CC and oppositeOptions.CC.Enabled)
+			or (oppositeOptions.Important and oppositeOptions.Important.Enabled))
+
+	if not ccContainer and not importantContainer and not combinedContainer and not anyEnabledOpposite then
 		return
 	end
 

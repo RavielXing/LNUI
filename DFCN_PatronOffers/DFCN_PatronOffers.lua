@@ -16,6 +16,9 @@ local function EnsureDatabaseDefaults()
 	if db.autoShowSummary == nil then db.autoShowSummary = false end--lnui
 	if db.autoOpenRewardItems == nil then db.autoOpenRewardItems = true end
 	if db.autoSwitchToCustomer == nil then db.autoSwitchToCustomer = true end
+	if db.autoBuyVendorItems == nil then db.autoBuyVendorItems = false end
+	if db.autoEquipProficiencyTool == nil then db.autoEquipProficiencyTool = false end
+	if db.autoCompleteAllOrders == nil then db.autoCompleteAllOrders = false end
 	if db.autoAdjustWithAH == nil then db.autoAdjustWithAH = false end
 	if not db.specFilters then db.specFilters = {} end
 	if not db.specEnabled then db.specEnabled = {} end
@@ -58,6 +61,700 @@ local orderListBackup = nil
 local lastOrderSubmitTime = 0
 local HAS_AUCTIONATOR = Auctionator and Auctionator.API and Auctionator.API.v1
 local checkedOrders = {}
+local ITEM_IDS = {
+	222546, 222547, 222548, 222549, 222550, 222551, 222552, 222553,
+	222554, 222621, 222649, 224023, 224024, 224036, 224038, 224050,
+	224052, 224053, 224054, 224055, 224056, 224264, 224583, 224584,
+	224645, 224647, 224648, 224651, 224652, 224653, 224654, 224655,
+	224656, 224657, 224658, 224780, 224781, 224782, 224807, 224817,
+	224818, 224835, 224838, 225220, 225221, 225222, 225223, 225224,
+	225225, 225226, 225227, 225228, 225229, 225230, 225231, 225232,
+	225233, 225234, 225235, 226265, 226266, 226267, 226268, 226269,
+	226270, 226271, 226272, 226276, 226277, 226278, 226279, 226280,
+	226281, 226282, 226283, 226284, 226285, 226286, 226287, 226288,
+	226289, 226290, 226291, 226292, 226293, 226294, 226295, 226296,
+	226297, 226298, 226299, 226300, 226301, 226302, 226303, 226304,
+	226305, 226306, 226307, 226308, 226309, 226310, 226311, 226312,
+	226313, 226314, 226315, 226316, 226317, 226318, 226319, 226320,
+	226321, 226322, 226323, 226324, 226325, 226326, 226327, 226328,
+	226329, 226330, 226331, 226332, 226333, 226334, 226335, 226336,
+	226337, 226338, 226339, 226340, 226341, 226342, 226343, 226344,
+	226345, 226346, 226347, 226348, 226349, 226350, 226351, 226352,
+	226353, 226354, 226355, 227407, 227408, 227409, 227410, 227411,
+	227412, 227413, 227414, 227415, 227416, 227417, 227418, 227419,
+	227420, 227421, 227422, 227423, 227424, 227425, 227426, 227427,
+	227428, 227429, 227430, 227431, 227432, 227433, 227434, 227435,
+	227436, 227437, 227438, 227439, 227659, 227662, 227667, 228724,
+	228725, 228726, 228727, 228728, 228729, 228730, 228731, 228732,
+	228733, 228734, 228735, 228736, 228737, 228738, 228739, 228773,
+	228774, 228775, 228776, 228777, 228778, 228779, 232499, 232500,
+	232501, 232502, 232503, 232504, 232505, 232506, 232507, 232508,
+	232509, 235855, 235856, 235857, 235858, 235859, 235860, 235861,
+	235862, 235863, 235864, 235865, 237496, 237506, 237507, 238465,
+	238467, 238468, 238469, 238470, 238471, 238472, 238473, 238474,
+	238475, 238532, 238533, 238534, 238535, 238536, 238537, 238538,
+	238539, 238540, 238541, 238542, 238543, 238544, 238545, 238546,
+	238547, 238548, 238549, 238550, 238551, 238552, 238553, 238554,
+	238555, 238556, 238557, 238558, 238559, 238560, 238561, 238562,
+	238563, 238572, 238573, 238574, 238575, 238576, 238577, 238578,
+	238579, 238580, 238581, 238582, 238583, 238584, 238585, 238586,
+	238587, 238588, 238589, 238590, 238591, 238592, 238593, 238594,
+	238595, 238596, 238597, 238598, 238599, 238600, 238601, 238602,
+	238603, 238612, 238613, 238614, 238615, 238616, 238617, 238618,
+	238619, 238625, 238626, 238627, 238628, 238629, 238630, 238631,
+	238632, 238633, 238634, 238635, 245755, 245756, 245757, 245758,
+	245759, 245760, 245761, 245762, 245763, 245809, 245828, 246320,
+	246321, 246322, 246323, 246324, 246325, 246326, 246327, 246328,
+	246329, 246330, 246331, 246332, 246333, 246334, 246335, 250360,
+	250443, 250444, 250445, 250922, 250923, 250924, 257599, 257600,
+	257601, 258410, 258411, 259188, 259189, 259190, 259191, 259192,
+	259193, 259194, 259195, 259196, 259197, 259198, 259199, 259200,
+	259201, 259202, 259203, 262644, 262645, 262646, 263454, 263455,
+	263456, 263458, 263459, 263460, 263461, 263462, 263463, 263464,
+	267653, 267654, 267655, 224007, 227661, 238466, 263457, 224265,
+}
+
+local QUEST_RESTRICTED_ITEMS = {
+	[222546] = 83725, [222547] = 83735, [222548] = 83730, [222549] = 83732,
+	[222550] = 83727, [222551] = 83731,	[222552] = 83729, [222553] = 83733,
+	[222554] = 83726, [222621] = 83728,	[222649] = 83734, [245755] = 95127,
+	[245756] = 95137, [245757] = 95131, [245758] = 95134, [245759] = 95129,
+	[245760] = 95133, [245761] = 95130, [245762] = 95135, [245763] = 95128,
+	[245809] = 95138, [245828] = 95136
+}
+
+local lastFoundId = nil
+local DFPO_AUTO = nil
+local DFPO_AUTO_EventFrame = nil
+local cachedHousingItemId = nil
+
+local function UpdateHousingCache()
+	if InCombatLockdown() then return end
+	cachedHousingItemId = nil
+	for bag = 0, 4 do
+		local numSlots = C_Container.GetContainerNumSlots(bag)
+		if numSlots then
+			for slot = 1, numSlots do
+				local itemID = C_Container.GetContainerItemID(bag, slot)
+				if itemID then
+					local classID, subclassID = select(12, GetItemInfo(itemID))
+					if classID == 20 and subclassID == 0 then
+						if GetItemCount(itemID) > 0 then
+							cachedHousingItemId = itemID
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function UpdateMacroButton()
+	if InCombatLockdown() then return end
+	local foundItemId = nil
+
+	if lastFoundId then
+		local count = GetItemCount(lastFoundId)
+		if count and count > 0 then
+			local questId = QUEST_RESTRICTED_ITEMS[lastFoundId]
+			if not questId or not C_QuestLog.IsQuestFlaggedCompleted(questId) then
+				foundItemId = lastFoundId
+			end
+		end
+	end
+
+	if not foundItemId then
+		for i = 1, #ITEM_IDS do
+			local id = ITEM_IDS[i]
+			if GetItemCount(id) > 0 then
+				local questId = QUEST_RESTRICTED_ITEMS[id]
+				if not questId or not C_QuestLog.IsQuestFlaggedCompleted(questId) then
+					foundItemId = id
+					break
+				end
+			end
+		end
+	end
+
+	if not foundItemId and cachedHousingItemId then
+		if GetItemCount(cachedHousingItemId) > 0 then
+			foundItemId = cachedHousingItemId
+		else
+			UpdateHousingCache()
+			if cachedHousingItemId and GetItemCount(cachedHousingItemId) > 0 then
+				foundItemId = cachedHousingItemId
+			end
+		end
+	end
+
+	lastFoundId = foundItemId
+
+	if not DFPO_AUTO then
+		local btn = CreateFrame("Button", "DFPO_AUTO", UIParent, "SecureActionButtonTemplate")
+		btn:SetSize(1, 1)
+		btn:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -10, -10)
+		btn:RegisterForClicks("AnyDown")
+		btn:SetAttribute("pressAndHoldAction", true)
+		btn:SetAttribute("type", "item")
+		btn:SetAttribute("typerelease", "item")
+		btn:Hide()
+		DFPO_AUTO = btn
+	end
+
+	if foundItemId then
+		DFPO_AUTO:SetAttribute("item", "item:" .. foundItemId)
+	else
+		DFPO_AUTO:SetAttribute("item", nil)
+	end
+end
+
+if not DFPO_AUTO_EventFrame then
+	local f = CreateFrame("Frame")
+	f:RegisterEvent("BAG_UPDATE_DELAYED")
+	local pending = false
+	f:SetScript("OnEvent", function()
+		if pending then return end
+		pending = true
+		C_Timer.After(0.1, function()
+			pending = false
+			UpdateHousingCache()
+			UpdateMacroButton()
+		end)
+	end)
+	DFPO_AUTO_EventFrame = f
+end
+
+UpdateHousingCache()
+UpdateMacroButton()
+
+local PROFESSION_TOOLS_BY_ID = {
+	[2906] = {245777, 245778, 259205},
+	[2907] = {238013, 238018, 246537},
+	[2909] = {244175, 244176, 244177},
+	[2910] = {244717, 244718, 259183},
+	[2913] = {245775, 245776, 259209},
+	[2914] = {244713, 244714, 259181},
+	[2915] = {238012, 238017, 246536},
+	[2918] = {244707, 244708, 259177},
+
+	[2871] = {222575, 222576},
+	[2872] = {222486, 222494},
+	[2874] = {224114, 224115, 224116},
+	[2875] = {221797, 221798},
+	[2878] = {222573, 222574},
+	[2879] = {221792, 221793},
+	[2880] = {222484, 222492},
+	[2883] = {221786, 221787},
+}
+
+local PROFESSION_ACCESSORY1_BY_ID = {
+	[2906] = {239641, 239635, 267052},
+	[2907] = {244627, 244628, 244813},
+	[2909] = {240956, 240960, 246527},
+	[2910] = {244618, 244624, 244810},
+	[2913] = {240953, 240957, 246524},
+	[2914] = {244629, 244630, 244814},
+	[2915] = {244619, 244625, 244811},
+	[2918] = {239646, 239640, 267062},
+
+	[2871] = {222845, 222850},
+	[2872] = {219873, 219874},
+	[2874] = {215121, 215125},
+	[2875] = {219864, 219870},
+	[2878] = {215117, 215122},
+	[2879] = {219875, 219876},
+	[2880] = {219865, 219871},
+	[2883] = {222483, 222491},
+}
+
+local PROFESSION_ACCESSORY2_BY_ID = {
+	[2906] = {244620, 244626, 244812},
+	[2907] = {237948, 237952, 259230},
+	[2909] = {239643, 239637, 267056},
+	[2910] = {244709, 244710, 259171},
+	[2913] = {240954, 240958, 246525},
+	[2914] = {240955, 240959, 246526},
+	[2915] = {237947, 237951, 259232},
+	[2918] = {237946, 237950, 259234},
+
+	[2871] = {219866, 219872},
+	[2872] = {222487, 222495},
+	[2874] = {222843, 222849},
+	[2875] = {221788, 221789},
+	[2878] = {215119, 215123},
+	[2879] = {215120, 215124},
+	[2880] = {222485, 222493},
+	[2883] = {222844, 222852},
+}
+
+local UPGRADE_PROF_MAP = {
+	[2871] = 2906, [2872] = 2907, [2874] = 2909, [2875] = 2910,
+	[2878] = 2913, [2879] = 2914, [2880] = 2915, [2883] = 2918,
+}
+
+local BASE_TO_MIDNIGHT = {
+	[171] = 2906, [164] = 2907, [333] = 2909, [202] = 2910,
+	[773] = 2913, [755] = 2914, [165] = 2915, [197] = 2918,
+}
+
+local ITEM_TO_PROFESSION = {}
+
+local function GetRealItemLevelFromLink(itemLink)
+	if not itemLink or type(itemLink) ~= "string" then return 0 end
+	local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
+	if not tooltipData or not tooltipData.lines then return 0 end
+	for _, line in ipairs(tooltipData.lines) do
+		if line.itemLevel and type(line.itemLevel) == "number" then
+			return line.itemLevel
+		end
+	end
+	return 0
+end
+
+local function GetProficiencyBonusValue(itemLink)
+	if not itemLink then return 0 end
+	local stats = C_Item.GetItemStats(itemLink)
+	if not stats then return 0 end
+	return stats.ITEM_MOD_RESOURCEFULNESS_SHORT or 0
+end
+
+local function GetCurrentEquippedAccessoryID(slotID)
+	local link = GetInventoryItemLink("player", slotID)
+	if not link then return nil end
+	return tonumber(link:match("item:(%d+)"))
+end
+
+local function GetBestAccessoryItemLinkAndLevel(accessoryTable)
+	local acc = accessoryTable or {}
+	if #acc == 0 then return nil, 0 end
+	local bestLink, bestILvl = nil, 0
+	for bag = 0, NUM_BAG_SLOTS do
+		local numSlots = C_Container.GetContainerNumSlots(bag)
+		for slot = 1, numSlots do
+			local itemID = C_Container.GetContainerItemID(bag, slot)
+			if itemID then
+				for _, targetID in ipairs(acc) do
+					if itemID == targetID then
+						local link = C_Container.GetContainerItemLink(bag, slot)
+						if link then
+							local ilvl = GetRealItemLevelFromLink(link)
+							if ilvl > bestILvl then
+								bestILvl = ilvl
+								bestLink = link
+							end
+						end
+						break
+					end
+				end
+			end
+		end
+	end
+	return bestLink, bestILvl
+end
+
+local function GetCurrentProfessionSlot(childSkillLineID)
+	local prof1, prof2 = GetProfessions()
+	prof1 = prof1 or 0
+	prof2 = prof2 or 0
+
+	if prof1 == childSkillLineID then
+		return 1
+	elseif prof2 == childSkillLineID then
+		return 2
+	else
+		return 1
+	end
+end
+
+local function EquipBestAccessory()
+	if not (DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoEquipProficiencyTool) then
+		return
+	end
+	if InCombatLockdown() then return end
+
+	local childSkillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
+	if not childSkillLineID or childSkillLineID == 0 then
+		return
+	end
+
+	local slotIdx = GetCurrentProfessionSlot(childSkillLineID)
+	local accessorySlots = (slotIdx == 1) and {21, 22} or {24, 25}
+	local accessoryTables = {
+		PROFESSION_ACCESSORY1_BY_ID[childSkillLineID] or {},
+		PROFESSION_ACCESSORY2_BY_ID[childSkillLineID] or {}
+	}
+
+	for i, slotID in ipairs(accessorySlots) do
+		local accTable = accessoryTables[i] or {}
+		if accTable and #accTable > 0 then
+			local currentID = GetCurrentEquippedAccessoryID(slotID)
+			local isCurrentMatching = false
+			if currentID then
+				for _, tid in ipairs(accTable) do
+					if tid == currentID then
+						isCurrentMatching = true
+						break
+					end
+				end
+			end
+
+			local bestLink, bestILvl = GetBestAccessoryItemLinkAndLevel(accTable)
+			if bestLink then
+				local currentILvl = 0
+				if currentID then
+					local currentLink = GetInventoryItemLink("player", slotID)
+					if currentLink then
+						currentILvl = GetRealItemLevelFromLink(currentLink)
+					end
+				end
+
+				if not isCurrentMatching or (bestILvl > currentILvl) then
+					C_Item.EquipItemByName(bestLink)
+					local name = select(2, GetItemInfo(bestLink)) or "物品"
+					print("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动装备对应版本配饰：" .. name)
+				end
+			end
+		end
+	end
+end
+
+local function GetBestProficiencyToolItemID(professionID)
+	local toolIDs = PROFESSION_TOOLS_BY_ID[professionID] or {}
+	if #toolIDs == 0 then
+		return nil, 0, 0
+	end
+	local bestLink = nil
+	local bestBonus = 0
+	local bestItemLevel = 0
+	for bag = 0, NUM_BAG_SLOTS do
+		local numSlots = C_Container.GetContainerNumSlots(bag)
+		for slot = 1, numSlots do
+			local itemID = C_Container.GetContainerItemID(bag, slot)
+			if itemID then
+				for _, targetID in ipairs(toolIDs) do
+					if itemID == targetID then
+						local realLink = C_Container.GetContainerItemLink(bag, slot)
+						if realLink then
+							local bonus = GetProficiencyBonusValue(realLink)
+							local itemLevel = GetRealItemLevelFromLink(realLink)
+							if bonus > bestBonus then
+								bestBonus = bonus
+								bestItemLevel = itemLevel
+								bestLink = realLink
+							elseif bonus == bestBonus and itemLevel > bestItemLevel then
+								bestItemLevel = itemLevel
+								bestLink = realLink
+							end
+						end
+						break
+					end
+				end
+			end
+		end
+	end
+	return bestLink, bestBonus, bestItemLevel
+end
+
+local function GetCurrentEquippedToolForProfession(professionChildID)
+	for _, slot in ipairs({20, 23}) do
+		local link = GetInventoryItemLink("player", slot)
+		if link then
+			local id = tonumber(link:match("item:(%d+)"))
+			if id and ITEM_TO_PROFESSION[id] == professionChildID then
+				local bonus = GetProficiencyBonusValue(link)
+				local ilvl = GetRealItemLevelFromLink(link)
+				return id, bonus, ilvl, slot
+			end
+		end
+	end
+	return nil, 0, 0, nil
+end
+
+local function EquipBestProficiencyTool()
+	if not (DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoEquipProficiencyTool) then
+		return
+	end
+	if InCombatLockdown() then return end
+
+	local childSkillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
+	if not childSkillLineID or childSkillLineID == 0 then
+		return
+	end
+
+	local currentID, currentBonus, currentILvl = GetCurrentEquippedToolForProfession(childSkillLineID)
+	local bestLink, bestBonus, bestILvl = GetBestProficiencyToolItemID(childSkillLineID)
+
+	local shouldEquip = false
+	if bestLink then
+		if not currentID then
+			shouldEquip = true
+		elseif bestBonus > currentBonus then
+			shouldEquip = true
+		elseif bestBonus == currentBonus and bestILvl > currentILvl then
+			shouldEquip = true
+		end
+	end
+
+	if shouldEquip then
+		C_Item.EquipItemByName(bestLink)
+		local name = select(2, GetItemInfo(bestLink)) or "物品"
+		print("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动装备对应版本专业工具：" .. name .. " (+" .. bestBonus .. "充裕)")
+	end
+
+	EquipBestAccessory()
+end
+
+do
+	for profID, toolIDs in pairs(PROFESSION_TOOLS_BY_ID) do
+		for _, toolID in ipairs(toolIDs) do ITEM_TO_PROFESSION[toolID] = profID end
+	end
+	for profID, accIDs in pairs(PROFESSION_ACCESSORY1_BY_ID) do
+		for _, accID in ipairs(accIDs) do ITEM_TO_PROFESSION[accID] = profID end
+	end
+	for profID, accIDs in pairs(PROFESSION_ACCESSORY2_BY_ID) do
+		for _, accID in ipairs(accIDs) do ITEM_TO_PROFESSION[accID] = profID end
+	end
+end
+
+local function GetBestToolForProfession(professionID)
+	local toolIDs = PROFESSION_TOOLS_BY_ID[professionID] or {}
+	if #toolIDs == 0 then return nil end
+	local bestLink, bestBonus, bestItemLevel = nil, 0, 0
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) do
+			local itemID = C_Container.GetContainerItemID(bag, slot)
+			if itemID then
+				for _, targetID in ipairs(toolIDs) do
+					if itemID == targetID then
+						local link = C_Container.GetContainerItemLink(bag, slot)
+						if link then
+							local bonus = GetProficiencyBonusValue(link)
+							local itemLevel = GetRealItemLevelFromLink(link)
+							if bonus > bestBonus then
+								bestBonus = bonus
+								bestItemLevel = itemLevel
+								bestLink = link
+							elseif bonus == bestBonus and itemLevel > bestItemLevel then
+								bestItemLevel = itemLevel
+								bestLink = link
+							end
+						end
+						break
+					end
+				end
+			end
+		end
+	end
+	return bestLink
+end
+
+local function GetBestAccessoryForProfession(professionID, accessoryIndex, currentSlotID)
+	local accTable = (accessoryIndex == 1)
+		and PROFESSION_ACCESSORY1_BY_ID[professionID]
+		or PROFESSION_ACCESSORY2_BY_ID[professionID]
+
+	local acc = accTable or {}
+	if #acc == 0 then return nil end
+	local bestLink, bestILvl = nil, 0
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) do
+			local itemID = C_Container.GetContainerItemID(bag, slot)
+			if itemID then
+				for _, targetID in ipairs(acc) do
+					if itemID == targetID then
+						local link = C_Container.GetContainerItemLink(bag, slot)
+						if link then
+							local ilvl = GetRealItemLevelFromLink(link)
+							if ilvl > bestILvl then bestILvl, bestLink = ilvl, link end
+						end
+						break
+					end
+				end
+			end
+		end
+	end
+	if not bestLink then
+		for _, slotID in ipairs({21, 22, 24, 25}) do
+			if slotID ~= currentSlotID then
+				local link = GetInventoryItemLink("player", slotID)
+				if link then
+					local itemID = tonumber(link:match("item:(%d+)"))
+					if itemID then
+						for _, targetID in ipairs(acc) do
+							if itemID == targetID then
+								local ilvl = GetRealItemLevelFromLink(link)
+								if ilvl > bestILvl then bestILvl, bestLink = ilvl, link end
+								break
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return bestLink
+end
+
+local lastRestoreTime = 0
+local function RestoreHighVersionGear()
+	if not (DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoEquipProficiencyTool) then
+		return
+	end
+	local now = GetTime()
+	if now - lastRestoreTime < 1 then return end
+	lastRestoreTime = now
+	if InCombatLockdown() then return end
+
+	local anyChanged = false
+
+	for _, slotID in ipairs({20, 23}) do
+		local link = GetInventoryItemLink("player", slotID)
+		if link then
+			local itemID = tonumber(link:match("item:(%d+)"))
+			if itemID and ITEM_TO_PROFESSION[itemID] then
+				local prof = ITEM_TO_PROFESSION[itemID]
+				if prof and prof <= 2900 and UPGRADE_PROF_MAP[prof] then
+					local highProf = UPGRADE_PROF_MAP[prof]
+					local bestLink = GetBestToolForProfession(highProf)
+					if bestLink and GetInventoryItemLink("player", slotID) ~= bestLink then
+						C_Item.EquipItemByName(bestLink)
+						anyChanged = true
+					end
+				end
+			end
+		end
+	end
+
+	local SLOT_TO_ACC_TYPE = {
+		[21] = 1,
+		[22] = 2,
+		[24] = 1,
+		[25] = 2,
+	}
+	for _, slotID in ipairs({21, 22, 24, 25}) do
+		local link = GetInventoryItemLink("player", slotID)
+		if link then
+			local itemID = tonumber(link:match("item:(%d+)"))
+			if itemID and ITEM_TO_PROFESSION[itemID] then
+				local prof = ITEM_TO_PROFESSION[itemID]
+				if prof and prof <= 2900 and UPGRADE_PROF_MAP[prof] then
+					local highProf = UPGRADE_PROF_MAP[prof]
+					local accType = SLOT_TO_ACC_TYPE[slotID]
+					local bestLink = GetBestAccessoryForProfession(highProf, accType, slotID)
+					if bestLink then
+						local alreadyEquipped = false
+						for _, checkSlot in ipairs({21, 22, 24, 25}) do
+							if checkSlot ~= slotID then
+								local checkLink = GetInventoryItemLink("player", checkSlot)
+								if checkLink then
+									local checkID = tonumber(checkLink:match("item:(%d+)"))
+									if checkID == tonumber(bestLink:match("item:(%d+)")) then
+										alreadyEquipped = true
+										break
+									end
+								end
+							end
+						end
+						if not alreadyEquipped and GetInventoryItemLink("player", slotID) ~= bestLink then
+							C_Item.EquipItemByName(bestLink)
+							anyChanged = true
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if anyChanged then
+		print("|T5747318:14:14|t|cff00ffff [提醒]|r 专业面板已关闭，自动更换至暗之夜专业装备")
+	end
+end
+
+if ProfessionsFrame then
+	hooksecurefunc(ProfessionsFrame, "Hide", RestoreHighVersionGear)
+else
+	C_Timer.After(0.5, function()
+		if ProfessionsFrame then
+			hooksecurefunc(ProfessionsFrame, "Hide", RestoreHighVersionGear)
+		end
+	end)
+end
+
+local CHILD_TO_CURRENCY_ID = {
+	[2906] = 3256,
+	[2907] = 3257,
+	[2909] = 3258,
+	[2910] = 3259,
+	[2913] = 3261,
+	[2914] = 3262,
+	[2915] = 3263,
+	[2918] = 3266,
+}
+
+local function UpdateProfessionCurrencyDisplay()
+	if not ui or not ui.currencyDisplay then return end
+	local childID = C_TradeSkillUI and C_TradeSkillUI.GetProfessionChildSkillLineID()
+	if not childID or childID == 0 then
+		ui.currencyDisplay:Hide()
+		return
+	end
+	local highProf = UPGRADE_PROF_MAP and UPGRADE_PROF_MAP[childID] or childID
+	local currencyID = CHILD_TO_CURRENCY_ID[highProf]
+	if not currencyID then
+		ui.currencyDisplay:Hide()
+		return
+	end
+
+	local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(currencyID)
+	if not info or not info.quantity then
+		ui.currencyDisplay:Hide()
+		return
+	end
+	local quantity = info.quantity
+	local iconFileID = info.iconFileID or 4643975
+
+	if ui.currencyDisplay.currencyIcon then
+		ui.currencyDisplay.currencyIcon:SetTexture(iconFileID)
+	end
+	if ui.currencyDisplay.currencyText then
+		ui.currencyDisplay.currencyText:SetText(quantity)
+		if quantity >= 600 then
+			ui.currencyDisplay.currencyText:SetTextColor(0, 1, 0)
+		else
+			ui.currencyDisplay.currencyText:SetTextColor(1, 1, 1)
+		end
+	end
+	ui.currencyDisplay:Show()
+end
+
+local currencyEventFrame = CreateFrame("Frame")
+currencyEventFrame:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
+currencyEventFrame:SetScript("OnEvent", function()
+	if ui and ui.currencyDisplay and ui.currencyDisplay:IsShown() then
+		UpdateProfessionCurrencyDisplay()
+	end
+end)
+
+local function SafeGetMoneyString(amount, includePlus)
+	if not amount or type(amount) ~= "number" then
+		return "0g"
+	end
+	local ok, result = pcall(GetMoneyString, amount, includePlus)
+	if ok then
+		return result
+	else
+		local copper = amount % 100
+		local silver = math.floor((amount % 10000) / 100)
+		local gold = math.floor(amount / 10000)
+		local parts = {}
+		if gold > 0 then table.insert(parts, gold .. "g") end
+		if silver > 0 then table.insert(parts, silver .. "s") end
+		if copper > 0 then table.insert(parts, copper .. "c") end
+		if #parts == 0 then parts = {"0g"} end
+		return table.concat(parts)
+	end
+end
 
 local function CalculateItemValue(itemID)
 	if HAS_AUCTIONATOR then
@@ -366,7 +1063,7 @@ do
 		s.artText = t
 		local readyCheck = f:CreateTexture(nil, "OVERLAY")
 		readyCheck:SetSize(22, 22)
-		readyCheck:SetTexture("Interface\\Buttons\\ui-checkbox-check")
+		readyCheck:SetAtlas("transmog-icon-tick-small")
 		readyCheck:SetVertexColor(0, 1, 0)
 		readyCheck:Hide()
 		s.materialReady = readyCheck
@@ -505,7 +1202,7 @@ do
 		t:SetAtlas("auctionhouse-background-index", false)
 
 		local btn = CreateFrame("Button", nil, root)
-		btn:SetPoint("TOPRIGHT", root:GetParent(), "TOPRIGHT", -50, -50)
+		btn:SetPoint("TOPRIGHT", root:GetParent(), "TOPRIGHT", -40, -50)
 		btn:SetSize(225, 36)
 		btn:SetHitRectInsets(4, 4, 4, 4)
 
@@ -530,6 +1227,103 @@ do
 
 		btn.fsTitle = fsTitle
 		btn.fsSub = fsSub
+
+		local function UpdateVersionButtonColor(btn)
+			local currentChild = C_TradeSkillUI.GetProfessionChildSkillLineID()
+			local normalTex = btn:GetNormalTexture()
+			if not normalTex then return end
+			if currentChild and currentChild >= 2900 then
+				normalTex:SetVertexColor(0.9, 0.9, 0.1)
+			else
+				normalTex:SetVertexColor(0.9, 0.1, 0.1)
+			end
+		end
+
+		ui.UpdateVersionButtonColor = UpdateVersionButtonColor
+
+		local versionToggleBtn = CreateFrame("Button", nil, root)
+		versionToggleBtn:SetSize(30, 30)
+		versionToggleBtn:SetPoint("RIGHT", btn, "LEFT", -2, 0)
+		versionToggleBtn:SetNormalAtlas("decor-placement-list-active")
+		versionToggleBtn:SetHighlightAtlas("decor-placement-list-active")
+
+		local highlightTex = versionToggleBtn:GetHighlightTexture()
+		if highlightTex then
+			highlightTex:SetVertexColor(0.9, 0.9, 0.1)
+		end
+
+		UpdateVersionButtonColor(versionToggleBtn)
+
+		versionToggleBtn:SetScript("OnClick", function()
+			if InCombatLockdown() then return end
+			local currentChild = C_TradeSkillUI.GetProfessionChildSkillLineID()
+			if not currentChild or currentChild == 0 then return end
+
+			local targetChild = nil
+			if currentChild < 2900 then
+				targetChild = UPGRADE_PROF_MAP[currentChild]
+				if not targetChild then
+					local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(currentChild)
+					local baseID = info and info.parentProfessionID
+					if baseID and BASE_TO_MIDNIGHT[baseID] then
+						targetChild = BASE_TO_MIDNIGHT[baseID]
+					end
+				end
+			else
+				for low, high in pairs(UPGRADE_PROF_MAP) do
+					if high == currentChild and low >= 2871 and low <= 2883 then
+						targetChild = low
+						break
+					end
+				end
+				if not targetChild then
+					for low, high in pairs(UPGRADE_PROF_MAP) do
+						if high == currentChild then
+							targetChild = low
+							break
+						end
+					end
+				end
+			end
+
+			if not targetChild then return end
+			C_TradeSkillUI.SetProfessionChildSkillLineID(targetChild)
+
+			local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
+			if profInfo and ProfessionsFrame and ProfessionsFrame.SetProfessionInfo then
+				ProfessionsFrame:SetProfessionInfo(profInfo, false)
+			end
+
+			if ProfessionsFrame and ProfessionsFrame.OrdersPage then
+				ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
+				if ui.root and ui.root:IsShown() and syncOrderList then
+					syncOrderList("profession-changed")
+				end
+			end
+
+			UpdateVersionButtonColor(versionToggleBtn)
+
+			if GameTooltip:IsOwned(versionToggleBtn) and GameTooltip:IsShown() then
+				versionToggleBtn:GetScript("OnEnter")(versionToggleBtn)
+			end
+		end)
+		versionToggleBtn:SetScript("OnEnter", function(self)
+			UpdateVersionButtonColor(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			local currentChild = C_TradeSkillUI.GetProfessionChildSkillLineID()
+			if currentChild and currentChild < 2900 then
+				GameTooltip:SetText("切换至暗之夜版本")
+			else
+				GameTooltip:SetText("切换地心之战版本")
+			end
+			GameTooltip:Show()
+		end)
+
+		versionToggleBtn:SetScript("OnLeave", function()
+			GameTooltip:Hide()
+		end)
+
+		ui.versionToggleBtn = versionToggleBtn
 
 		local function GetDataFreshness()
 			local cbUnlearned, cbNeedFocus, cbProfitBelow, editBox
@@ -627,16 +1421,52 @@ do
 			end
 		end)
 
+		local currencyDisplay = CreateFrame("Frame", nil, root, "BackdropTemplate")
+		if currencyDisplay then
+			currencyDisplay:SetPoint("LEFT", filterDropdownButton, "RIGHT", 2, 0)
+			currencyDisplay:SetSize(75, 25)
+			currencyDisplay:SetBackdrop({
+				bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+				edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+				tile = true, tileSize = 16, edgeSize = 16,
+				insets = { left = 3, right = 3, top = 3, bottom = 3 }
+			})
+			currencyDisplay:SetBackdropColor(0, 0, 0, 0.7)
+			currencyDisplay:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+
+			local currencyIcon = currencyDisplay:CreateTexture(nil, "OVERLAY")
+			if currencyIcon then
+				currencyIcon:SetSize(20, 20)
+				currencyIcon:SetPoint("LEFT", 3, 0)
+			end
+
+			local currencyText = currencyDisplay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			if currencyText then
+				currencyText:SetPoint("LEFT", currencyIcon, "RIGHT", 3, 0)
+				currencyText:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
+				currencyText:SetTextColor(1, 1, 0.8)
+			end
+
+			currencyDisplay.currencyIcon = currencyIcon
+			currencyDisplay.currencyText = currencyText
+			currencyDisplay:Hide()
+			ui.currencyDisplay = currencyDisplay
+		end
+
 		local filterDropdownPanel = CreateFrame("Frame", nil, ui.version:GetParent(), "BackdropTemplate")
-		filterDropdownPanel:SetSize(240, 235)
+		filterDropdownPanel:SetSize(260, 360)
 		filterDropdownPanel:SetPoint("TOPLEFT", filterDropdownButton, "BOTTOMLEFT", 0, -2)
 		filterDropdownPanel:SetBackdrop({
-			bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+			bgFile = nil,
 			edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
 			tile = true, tileSize = 16, edgeSize = 16,
 			insets = { left = 4, right = 4, top = 4, bottom = 4 }
 		})
-		filterDropdownPanel:SetBackdropColor(0, 0, 0, 0.9)
+		filterDropdownPanel:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+		local bgTex = filterDropdownPanel:CreateTexture(nil, "BACKGROUND")
+		bgTex:SetAllPoints()
+		bgTex:SetColorTexture(0, 0, 0, 0.7)
+		filterDropdownPanel.bgTex = bgTex
 		filterDropdownPanel:EnableMouse(true)
 		filterDropdownPanel:SetFrameStrata("DIALOG")
 		filterDropdownPanel:Hide()
@@ -720,6 +1550,17 @@ do
 				ui.cbAutoAdjustWithAH:SetChecked(DFCN_PatronOffersDB.autoAdjustWithAH)
 			end
 
+			if ui.cbAutoEquipTool then
+				ui.cbAutoEquipTool:SetChecked(DFCN_PatronOffersDB.autoEquipProficiencyTool)
+			end
+
+			if ui.cbAutoBuyVendor then
+				ui.cbAutoBuyVendor:SetChecked(DFCN_PatronOffersDB.autoBuyVendorItems)
+			end
+
+			if ui.cbAutoCompleteAll then
+				ui.cbAutoCompleteAll:SetChecked(DFCN_PatronOffersDB.autoCompleteAllOrders)
+			end
 
 			local function saveFilterValue(checkbox, key)
 			local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
@@ -925,6 +1766,111 @@ do
 		end)
 		ui.cbAutoAdjustWithAH = cbAutoAdjustWithAH
 
+		local cbAutoEquipTool = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbAutoEquipTool:SetPoint("TOPLEFT", cbAutoAdjustWithAH, "BOTTOMLEFT", 0, -4)
+		cbAutoEquipTool:SetSize(22, 22)
+		cbAutoEquipTool.text = cbAutoEquipTool:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbAutoEquipTool.text:SetPoint("LEFT", cbAutoEquipTool, "RIGHT", 0, 0)
+		cbAutoEquipTool.text:SetText("自动装备充裕工具(仅客人订单)")
+		cbAutoEquipTool:SetChecked(DFCN_PatronOffersDB.autoEquipProficiencyTool)
+		cbAutoEquipTool:SetScript("OnClick", function(self)
+			DFCN_PatronOffersDB.autoEquipProficiencyTool = self:GetChecked()
+		end)
+		ui.cbAutoEquipTool = cbAutoEquipTool
+
+		local cbAutoBuyVendor = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbAutoBuyVendor:SetPoint("TOPLEFT", cbAutoEquipTool, "BOTTOMLEFT", 0, -4)
+		cbAutoBuyVendor:SetSize(22, 22)
+		cbAutoBuyVendor.text = cbAutoBuyVendor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbAutoBuyVendor.text:SetPoint("LEFT", cbAutoBuyVendor, "RIGHT", 0, 0)
+		cbAutoBuyVendor.text:SetText("自动购买缺少的NPC售卖材料")
+		cbAutoBuyVendor:SetChecked(DFCN_PatronOffersDB.autoBuyVendorItems)
+		cbAutoBuyVendor:SetScript("OnClick", function(self)
+			DFCN_PatronOffersDB.autoBuyVendorItems = self:GetChecked()
+		end)
+		ui.cbAutoBuyVendor = cbAutoBuyVendor
+
+		local cbAutoCompleteAll = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbAutoCompleteAll:SetPoint("TOPLEFT", cbAutoBuyVendor, "BOTTOMLEFT", 0, -4)
+		cbAutoCompleteAll:SetSize(22, 22)
+		cbAutoCompleteAll.text = cbAutoCompleteAll:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbAutoCompleteAll.text:SetPoint("LEFT", cbAutoCompleteAll, "RIGHT", 0, 0)
+		cbAutoCompleteAll.text:SetText("自动点击完成(个人/公开/公会)")
+		cbAutoCompleteAll:SetChecked(DFCN_PatronOffersDB.autoCompleteAllOrders)
+		cbAutoCompleteAll:SetScript("OnClick", function(self)
+			DFCN_PatronOffersDB.autoCompleteAllOrders = self:GetChecked()
+		end)
+		ui.cbAutoCompleteAll = cbAutoCompleteAll
+
+		local separatorLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
+		separatorLine:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -8)
+		separatorLine:SetPoint("TOPRIGHT", filterDropdownPanel, "TOPRIGHT", -15, -6)
+		separatorLine:SetHeight(1)
+		separatorLine:SetColorTexture(0.3, 0.3, 0.3, 1)
+
+		local highlightLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
+		highlightLine:SetPoint("TOPLEFT", separatorLine, "TOPLEFT", 0, 1)
+		highlightLine:SetPoint("TOPRIGHT", separatorLine, "TOPRIGHT", 0, 1)
+		highlightLine:SetHeight(1)
+		highlightLine:SetColorTexture(0.2, 0.2, 0.2, 1)
+
+		local createMacroButton = CreateFrame("Button", nil, filterDropdownPanel, "GameMenuButtonTemplate")
+		createMacroButton:SetSize(225, 28)
+		createMacroButton:SetPoint("TOPLEFT", separatorLine, "BOTTOMLEFT", 10, -10)
+		createMacroButton:SetText("创建全自动宏 (DFPO)")
+		createMacroButton:SetNormalFontObject(GameFontNormal)
+		createMacroButton:SetHighlightFontObject(GameFontHighlight)
+		local function TrySkin()
+			local E = _G.ElvUI and unpack(_G.ElvUI)
+			if E and E.Skins and E.Skins.HandleButton then
+				E.Skins:HandleButton(createMacroButton)
+				return true
+			end
+		end
+
+		local f = CreateFrame("Frame")
+		f.elapsed = 0
+		f:SetScript("OnUpdate", function(self, e)
+			self.elapsed = self.elapsed + e
+			if self.elapsed > 0.2 then
+				if TrySkin() then
+					self:SetScript("OnUpdate", nil)
+				end
+				self.elapsed = 0
+			end
+		end)
+
+		local function CreateOrUpdateMacro()
+			local macroName = "DFPO"
+			local macroBody ="#一键自动客人订单接单制作宏\n" .. "/dfpo auto\n" .. "#一键自动使用专业提升物品宏\n" .. "/click DFPO_AUTO"
+			local macroIcon = "UI_concentration"
+			local existingIdx = nil
+			for i = 1, 120 do
+				local name = GetMacroInfo(i)
+				if name == macroName then
+					existingIdx = i
+					break
+				end
+			end
+
+			if existingIdx then
+				DeleteMacro(existingIdx)
+			end
+
+			local success = CreateMacro(macroName, macroIcon, macroBody, nil)
+			if success then
+				print("|T5747318:14:14|t|cff00ffff [提醒]|r 已创建全自动通用宏 |T5747318:14:14|tDFPO")
+			else
+				print("|T5747318:14:14|t|cffff0000 [错误]|r 未知错误，请手动新建宏。")
+			end
+		end
+
+		createMacroButton:SetScript("OnClick", function()
+			CreateOrUpdateMacro()
+			ShowMacroFrame()
+			filterDropdownPanel:Hide()
+		end)
+
 		local editBox = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
 		editBox:SetSize(55, 20)
 		editBox:SetPoint("LEFT", cbProfitBelow.text, "RIGHT", 4, 0)
@@ -970,11 +1916,15 @@ do
 		updateFilterAndResync()
 
 		local manualOpenButton = CreateFrame("Button", nil, root)
-		manualOpenButton:SetSize(35, 35)
-		manualOpenButton:SetPoint("LEFT", ui.version, "RIGHT", 4, 0)
-		manualOpenButton:SetPoint("CENTER", ui.version, "CENTER", 0, 0)
-		manualOpenButton:SetNormalTexture("Interface\\MINIMAP\\TRACKING\\Auctioneer")
-		manualOpenButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+		manualOpenButton:SetSize(32, 32)
+		manualOpenButton:SetPoint("LEFT", ui.version, "RIGHT", 2, 0)
+		manualOpenButton:SetNormalAtlas("Perks-ShoppingCart")
+		manualOpenButton:SetHighlightAtlas("Perks-ShoppingCart")
+		local hlTex = manualOpenButton:GetHighlightTexture()
+		local normalTex = manualOpenButton:GetNormalTexture()
+		if hlTex then
+			hlTex:SetVertexColor(1, 0.85, 0)
+		end
 		manualOpenButton:SetFrameLevel(manualOpenButton:GetFrameLevel() + 10)
 
 		manualOpenButton:SetScript("OnClick", function()
@@ -994,7 +1944,7 @@ do
 
 		manualOpenButton:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText("点击手动打开/关闭购物助手")
+			GameTooltip:SetText("手动打开/关闭购物助手")
 			GameTooltip:Show()
 		end)
 
@@ -1607,9 +2557,10 @@ local function confOrderRow(s, oi, i, _cause)
 					GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
 					GameTooltip:AddLine("成本详情")
 					GameTooltip:AddLine(" ")
-					GameTooltip:AddDoubleLine("总收入:", totalRewardStr, 1, 1, 1, 1, 1, 1)
-					GameTooltip:AddDoubleLine("材料成本:", costStr, 1, 1, 1, 1, 1, 1)
+					GameTooltip:AddDoubleLine("总收入:", SafeGetMoneyString(oi.rewardTotalValue), 1,1,1,1,1,1)
+					GameTooltip:AddDoubleLine("材料成本:", SafeGetMoneyString(oi.craftingCost), 1,1,1,1,1,1)
 					GameTooltip:AddLine("——————————————")
+					local profitStr = SafeGetMoneyString(math.abs(profit), true)
 					if profit < 0 then
 						GameTooltip:AddDoubleLine("估算利润:", colorCode .. "-" .. profitStr .. "|r", 1, 1, 1, 1, 1, 1)
 					else
@@ -1912,6 +2863,9 @@ function syncOrderList(cause)
 		if SummaryFrame and SummaryFrame:IsShown() then
 			UpdateSummaryWindow()
 		end
+	end
+	if UpdateProfessionCurrencyDisplay then
+		UpdateProfessionCurrencyDisplay()
 	end
 end
 
@@ -2283,6 +3237,12 @@ do
 		end)
 
 		OrderMultiButton:SetScript("PreClick", function()
+			if DFCN_PatronOffersDB.autoEquipProficiencyTool then
+				local order = ProfessionsFrame.OrdersPage.OrderView.order
+				if order and order.orderType == 3 then
+					EquipBestProficiencyTool()
+				end
+			end
 			if InCombatLockdown() then
 				GameTooltip:SetOwner(OrderMultiButton, "ANCHOR_TOP")
 				GameTooltip:SetText("|cffff2000" .. SPELL_FAILED_AFFECTING_COMBAT)
@@ -2330,69 +3290,86 @@ do
 	OrderMultiButton:SetPoint("BOTTOM", 4, 50)
 	OrderMultiButton:SetText("Magic Button")
 
-	local isElvUI = ElvUI and ElvUI[1]
+	local function ApplyOrderMultiButtonSkin()
+		if not OrderMultiButton then return end
 
-	if isElvUI then
-		OrderMultiButton:SetNormalTexture("")
-		OrderMultiButton:SetPushedTexture("")
-		OrderMultiButton:SetDisabledTexture("")
-		OrderMultiButton:SetHighlightTexture("")
+		local E = _G.ElvUI and unpack(_G.ElvUI)
+		local isElvUI = E and E.Skins
 
-		for i = 1, OrderMultiButton:GetNumRegions() do
-			local region = select(i, OrderMultiButton:GetRegions())
-			if region and region:GetObjectType() == "Texture" then
-				region:SetTexture("")
-				region:Hide()
+		if isElvUI then
+			OrderMultiButton:SetNormalTexture("")
+			OrderMultiButton:SetPushedTexture("")
+			OrderMultiButton:SetDisabledTexture("")
+			OrderMultiButton:SetHighlightTexture("")
+
+			for i = 1, OrderMultiButton:GetNumRegions() do
+				local region = select(i, OrderMultiButton:GetRegions())
+				if region and region:GetObjectType() == "Texture" then
+					region:SetTexture("")
+					region:Hide()
+				end
 			end
+
+			local border = OrderMultiButton:CreateTexture(nil, "BORDER")
+			border:SetAllPoints()
+			border:SetColorTexture(0.085, 0.085, 0.085, 1)
+
+			local highlight = OrderMultiButton:CreateTexture(nil, "HIGHLIGHT")
+			highlight:SetAllPoints()
+			highlight:SetColorTexture(1, 1, 1, 0.3)
+
+			OrderMultiButton:SetNormalFontObject("GameFontNormal")
+			OrderMultiButton:SetHighlightFontObject("GameFontHighlight")
+			OrderMultiButton:SetDisabledFontObject("GameFontDisable")
+
+			local fontString = OrderMultiButton:GetFontString()
+			if fontString then
+				fontString:SetTextColor(1, 0.82, 0, 1)
+				fontString:ClearAllPoints()
+				fontString:SetPoint("CENTER")
+			end
+
+			OrderMultiButton:SetScript("OnEnable", function(self)
+				if self:GetFontString() then
+					self:GetFontString():SetTextColor(1, 0.82, 0, 1)
+				end
+			end)
+
+			OrderMultiButton:SetScript("OnDisable", function(self)
+				if self:GetFontString() then
+					self:GetFontString():SetTextColor(1, 0, 0, 1)
+				end
+			end)
+
+			OrderMultiButton:SetScript("OnEnter", function(self)
+				if self:IsEnabled() and self:GetFontString() then
+					self:GetFontString():SetTextColor(1, 1, 1, 1)
+				end
+			end)
+
+			OrderMultiButton:SetScript("OnLeave", function(self)
+				if self:IsEnabled() and self:GetFontString() then
+					self:GetFontString():SetTextColor(1, 0.82, 0, 1)
+				end
+			end)
+
+		else
+			OrderMultiButton:SetNormalFontObject(GameFontNormalMed3)
+			OrderMultiButton:SetHighlightFontObject(GameFontHighlightMedium)
+			OrderMultiButton:SetDisabledFontObject(GameFontDisableMed3)
 		end
-
-		local border = OrderMultiButton:CreateTexture(nil, "BORDER")
-		border:SetAllPoints()
-		border:SetColorTexture(0.085, 0.085, 0.085, 1)
-
-		local highlight = OrderMultiButton:CreateTexture(nil, "HIGHLIGHT")
-		highlight:SetAllPoints()
-		highlight:SetColorTexture(1, 1, 1, 0.3)
-
-		OrderMultiButton:SetNormalFontObject("GameFontNormal")
-		OrderMultiButton:SetHighlightFontObject("GameFontHighlight")
-		OrderMultiButton:SetDisabledFontObject("GameFontDisable")
-
-		local fontString = OrderMultiButton:GetFontString()
-		if fontString then
-			fontString:SetTextColor(1, 0.82, 0, 1)
-			fontString:ClearAllPoints()
-			fontString:SetPoint("CENTER")
-		end
-
-		OrderMultiButton:SetScript("OnEnable", function(self)
-			if self:GetFontString() then
-				self:GetFontString():SetTextColor(1, 0.82, 0, 1)
-			end
-		end)
-
-		OrderMultiButton:SetScript("OnDisable", function(self)
-			if self:GetFontString() then
-				self:GetFontString():SetTextColor(1, 0, 0, 1)
-			end
-		end)
-
-		OrderMultiButton:SetScript("OnEnter", function(self)
-			if self:IsEnabled() and self:GetFontString() then
-				self:GetFontString():SetTextColor(1, 1, 1, 1)
-			end
-		end)
-
-		OrderMultiButton:SetScript("OnLeave", function(self)
-			if self:IsEnabled() and self:GetFontString() then
-				self:GetFontString():SetTextColor(1, 0.82, 0, 1)
-			end
-		end)
-	else
-		OrderMultiButton:SetNormalFontObject(GameFontNormalMed3)
-		OrderMultiButton:SetHighlightFontObject(GameFontHighlightMedium)
-		OrderMultiButton:SetDisabledFontObject(GameFontDisableMed3)
 	end
+	local f = CreateFrame("Frame")
+	f.elapsed = 0
+	f:SetScript("OnUpdate", function(self, e)
+		self.elapsed = self.elapsed + e
+		if self.elapsed < 0.2 then return end
+		self.elapsed = 0
+		if OrderMultiButton then
+			ApplyOrderMultiButtonSkin()
+			self:SetScript("OnUpdate", nil)
+		end
+	end)
 
 	local conParent = CreateFrame("Frame", nil, OrderInfo.StartOrderButton:GetParent())
 	conParent:SetAllPoints()
@@ -2471,7 +3448,6 @@ do
 	end)
 end
 
----------------------------订单购物助手--------------------------------
 local SUMMARY_ORDER_COLUMN_WIDTH = 300
 local SUMMARY_COST_COLUMN_WIDTH = 90
 local SUMMARY_REWARD_COLUMN_WIDTH = 90
@@ -2544,35 +3520,40 @@ SummaryFrame:RegisterForDrag("LeftButton")
 SummaryFrame:SetScript("OnDragStart", SummaryFrame.StartMoving)
 SummaryFrame:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
+
 	local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
 	local relativeToName = relativeTo and relativeTo:GetName()
 	DFCN_PatronOffersDB.summaryFramePosition = {point, relativeToName, relativePoint, xOfs, yOfs}
 
 	local screenWidth, screenHeight = GetScreenWidth(), GetScreenHeight()
-	local left = self:GetLeft() or 0
-	local right = self:GetRight() or screenWidth
-	local top = self:GetTop() or screenHeight
-	local bottom = self:GetBottom() or 0
+	local left, bottom, width, height = self:GetRect()
+	if not left then return end
+
+	local right = left + width
+	local top = bottom + height
+
+	local deltaX, deltaY = 0, 0
 
 	if left < 0 then
-		self:ClearAllPoints()
-		self:SetPoint(point, relativeTo, relativePoint, 0, yOfs)
+		deltaX = -left
 	elseif right > screenWidth then
-		self:ClearAllPoints()
-		self:SetPoint(point, relativeTo, relativePoint, screenWidth - (right - left), yOfs)
+		deltaX = screenWidth - right
 	end
 
 	if bottom < 0 then
-		self:ClearAllPoints()
-		self:SetPoint(point, relativeTo, relativePoint, xOfs, 0)
+		deltaY = -bottom
 	elseif top > screenHeight then
-		self:ClearAllPoints()
-		self:SetPoint(point, relativeTo, relativePoint, xOfs, screenHeight - (top - bottom))
+		deltaY = screenHeight - top
 	end
 
-	local newPoint, newRelativeTo, newRelativePoint, newXOfs, newYOfs = self:GetPoint()
-	local newRelativeToName = newRelativeTo and newRelativeTo:GetName()
-	DFCN_PatronOffersDB.summaryFramePosition = {newPoint, newRelativeToName, newRelativePoint, newXOfs, newYOfs}
+	if deltaX ~= 0 or deltaY ~= 0 then
+		self:ClearAllPoints()
+		self:SetPoint(point, relativeTo or UIParent, relativePoint, xOfs + deltaX, yOfs + deltaY)
+
+		local newPoint, newRelativeTo, newRelativePoint, newX, newY = self:GetPoint()
+		local newRelativeToName = newRelativeTo and newRelativeTo:GetName()
+		DFCN_PatronOffersDB.summaryFramePosition = {newPoint, newRelativeToName, newRelativePoint, newX, newY}
+	end
 end)
 SummaryFrame:Hide()
 
@@ -2752,7 +3733,7 @@ materialsContainer.contentContainer = contentContainer
 
 local titleText = contentContainer:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 titleText:SetPoint("LEFT", 3, 2)
-titleText:SetText("|Tinterface\\merchantframe\\ui-buyback-icon:20:20|t汇总")
+titleText:SetText("|A:Perks-ShoppingCart:20:20|a汇总")
 titleText:SetTextColor(1, 0.82, 0, 1)
 titleText:SetFont(GameFontNormal:GetFont(), 16, "OUTLINE")
 materialsContainer.titleText = titleText
@@ -2763,9 +3744,10 @@ tooltipButton:SetSize(titleText:GetStringWidth() + 10, 24)
 tooltipButton:EnableMouse(true)
 
 tooltipButton:SetScript("OnEnter", function(self)
+	titleText:SetTextColor(0, 1, 0)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	if HAS_AUCTIONATOR then
-		GameTooltip:SetText("一键购物", nil, nil, nil, nil, true)
+		GameTooltip:SetText("点击一键购物", nil, nil, nil, nil, true)
 	else
 		GameTooltip:SetText("|cffff0000请先安装 Auctionator 以使用一键购物功能|r", nil, nil, nil, nil, true)
 	end
@@ -2773,6 +3755,7 @@ tooltipButton:SetScript("OnEnter", function(self)
 end)
 
 tooltipButton:SetScript("OnLeave", function()
+	titleText:SetTextColor(1, 0.82, 0)
 	GameTooltip:Hide()
 end)
 
@@ -2805,13 +3788,10 @@ tooltipButton:SetScript("OnClick", function(self, button)
 				local allVersions = GetQualityVersionsFromReagents(reagents)
 
 				local isVendorItem = false
-				if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID then
-					for _, version in ipairs(allVersions) do
-						local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", version.itemID)
-						if vp and vp > 0 then
-							isVendorItem = true
-							break
-						end
+				if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID > 0 then
+					local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
+					if vp and vp > 0 then
+						isVendorItem = true
 					end
 				end
 
@@ -2855,6 +3835,113 @@ tooltipButton:SetScript("OnClick", function(self, button)
 
 	Auctionator.API.v1.MultiSearchAdvanced("DFCN_PatronOffers", searchTerms)
 	print(string.format("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动创建临时购物清单，共包含 %d 种材料。", #searchTerms))
+end)
+
+local pendingPurchase = {
+	itemID = nil,
+	quantity = nil,
+}
+
+local originalConfirmCommoditiesPurchase = C_AuctionHouse.ConfirmCommoditiesPurchase
+C_AuctionHouse.ConfirmCommoditiesPurchase = function(itemID, quantity)
+	pendingPurchase.itemID = itemID
+	pendingPurchase.quantity = quantity
+	originalConfirmCommoditiesPurchase(itemID, quantity)
+end
+
+local successFrame = CreateFrame("Frame")
+successFrame:RegisterEvent("COMMODITY_PURCHASE_SUCCEEDED")
+successFrame:SetScript("OnEvent", function(self, event)
+	if event ~= "COMMODITY_PURCHASE_SUCCEEDED" then return end
+
+	local itemID = pendingPurchase.itemID
+	local quantity = pendingPurchase.quantity
+	if not itemID or not quantity then
+		return
+	end
+
+	C_Timer.After(0.2, function()
+		if not HAS_AUCTIONATOR then
+			pendingPurchase.itemID = nil
+			pendingPurchase.quantity = nil
+			return
+		end
+
+		local shoppingListName = "DFCN_PatronOffers (暂时)"
+
+		local ok, items = pcall(Auctionator.API.v1.GetShoppingListItems, "DFCN_PatronOffers", shoppingListName)
+		if not ok or not items or #items == 0 then
+			pendingPurchase.itemID = nil
+			pendingPurchase.quantity = nil
+			return
+		end
+
+		local itemName = C_Item.GetItemInfo(itemID)
+		if not itemName then
+			pendingPurchase.itemID = nil
+			pendingPurchase.quantity = nil
+			return
+		end
+		local plainName = itemName:gsub("|c%x%x%x%x%x%x%x%x", "")
+							  :gsub("|r", "")
+							  :gsub("%[", "")
+							  :gsub("%]", "")
+							  :gsub("|H.-|h", "")
+							  :gsub("|h", "")
+							  :gsub("|T.-|t", "")
+							  :gsub("^%s*(.-)%s*$", "%1")
+
+		local oldSearchString = nil
+		for _, s in ipairs(items) do
+			if s:find(plainName, 1, true) then
+				oldSearchString = s
+				break
+			end
+		end
+
+		if not oldSearchString then
+			pendingPurchase.itemID = nil
+			pendingPurchase.quantity = nil
+			return
+		end
+
+		local oldTerms = Auctionator.API.v1.ConvertFromSearchString("DFCN_PatronOffers", oldSearchString)
+		local newQuantity = (oldTerms.quantity or 0) - quantity
+
+		if newQuantity > 0 then
+			local newTerms = {
+				searchString = plainName,
+				isExact = true,
+				quantity = newQuantity,
+			}
+			if oldTerms.tier then
+				newTerms.tier = oldTerms.tier
+			end
+			local newSearchString = Auctionator.API.v1.ConvertToSearchString("DFCN_PatronOffers", newTerms)
+			Auctionator.API.v1.AlterShoppingListItem("DFCN_PatronOffers", shoppingListName, oldSearchString, newSearchString)
+		else
+			Auctionator.API.v1.DeleteShoppingListItem("DFCN_PatronOffers", shoppingListName, oldSearchString)
+		end
+
+		local updatedItems = Auctionator.API.v1.GetShoppingListItems("DFCN_PatronOffers", shoppingListName)
+		if #updatedItems > 0 then
+			Auctionator.API.v1.CreateShoppingList("DFCN_PatronOffers", shoppingListName, updatedItems)
+		else
+			Auctionator.Shopping.ListManager:Delete(shoppingListName)
+		end
+
+		pendingPurchase.itemID = nil
+		pendingPurchase.quantity = nil
+	end)
+end)
+
+local failFrame = CreateFrame("Frame")
+failFrame:RegisterEvent("COMMODITY_PURCHASE_FAILED")
+failFrame:SetScript("OnEvent", function(self, event)
+	if event == "COMMODITY_PURCHASE_FAILED" then
+		pendingPurchase.itemID = nil
+		pendingPurchase.quantity = nil
+	end
 end)
 
 local materialsLayout = CreateFrame("Frame", nil, contentContainer)
@@ -3077,8 +4164,7 @@ local function UpdateSummaryWindow()
 						local cheapestItemID, _, cheapestQuality = GetLowestCostReagentInfo(slot.reagents)
 						if cheapestItemID then
 							local requiredQuantity = slot.quantityRequired
-							local playerHasQuantity = GetReagentCount(cheapestItemID, cheapestQuality)
-							local need = math.max(0, requiredQuantity - playerHasQuantity)
+							local need = requiredQuantity
 							if need > 0 then
 								if not materialNeeds[cheapestItemID] then
 									materialNeeds[cheapestItemID] = {
@@ -3097,6 +4183,16 @@ local function UpdateSummaryWindow()
 			end
 			if orderInfo.concentrationCost and orderInfo.concentrationCost > 0 then
 				totalConcentration = totalConcentration + orderInfo.concentrationCost
+			end
+		end
+	end
+
+	for itemID, data in pairs(materialNeeds) do
+		if itemID ~= -1 then
+			local playerHas = GetReagentCount(itemID, data.quality)
+			data.count = math.max(0, data.count - playerHas)
+			if data.count == 0 then
+				materialNeeds[itemID] = nil
 			end
 		end
 	end
@@ -3152,8 +4248,8 @@ local function UpdateSummaryWindow()
 
 		if not row.checkMark then
 			local checkMark = row:CreateTexture(nil, "OVERLAY")
-			checkMark:SetSize(18, 18)
-			checkMark:SetTexture("Interface\\Buttons\\ui-checkbox-check")
+			checkMark:SetSize(22, 22)
+			checkMark:SetAtlas("transmog-icon-tick-small")
 			checkMark:SetVertexColor(0, 1, 0)
 			checkMark:Hide()
 			row.checkMark = checkMark
@@ -3288,14 +4384,11 @@ local function UpdateSummaryWindow()
 
 									local hasVendorPrice = false
 									local vendorPrice = 0
-									if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID then
-										for _, version in ipairs(allVersions) do
-											local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", version.itemID)
-											if vp and vp > 0 then
-												hasVendorPrice = true
-												vendorPrice = vp
-												break
-											end
+									if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID and itemID > 0 then
+										local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
+										if vp and vp > 0 then
+											hasVendorPrice = true
+											vendorPrice = vp
 										end
 									end
 
@@ -3305,7 +4398,7 @@ local function UpdateSummaryWindow()
 										GameTooltip:AddLine(string.format("需要购买 %d x %s", needToBuy, plainName), 1, 1, 1)
 										GameTooltip:AddLine(string.format("总共需要 %d 个，你已拥有 %d 个", requiredQuantity, playerHasQuantity), 0.7, 0.7, 0.7)
 										GameTooltip:AddLine(" ")
-										GameTooltip:AddLine(string.format("NPC售价：%s", GetMoneyString(vendorPrice, true)), 1, 1, 1)
+										GameTooltip:AddLine(string.format("NPC售价：%s", SafeGetMoneyString(vendorPrice, true)), 1, 1, 1)
 										GameTooltip:Show()
 										return
 									end
@@ -3330,9 +4423,9 @@ local function UpdateSummaryWindow()
 											if price == 0 and not HAS_AUCTIONATOR then
 												priceDisplay = "|cffff0000请安装Auctionator获取价格数据|r"
 											else
-												priceDisplay = GetMoneyString(price, true)
+												priceDisplay = SafeGetMoneyString(price, true)
 											end
-											GameTooltip:AddDoubleLine(versionPlainName, priceDisplay, 1, 1, 1, 1, 1, 1)
+											GameTooltip:AddDoubleLine(versionPlainName, priceDisplay, 1,1,1,1,1,1)
 										end
 									else
 										GameTooltip:SetText("缺少材料")
@@ -3346,7 +4439,7 @@ local function UpdateSummaryWindow()
 											if cheapestPrice == 0 and not HAS_AUCTIONATOR then
 												GameTooltip:AddLine("当前价格：|cffff0000请安装Auctionator获取价格数据|r", 1, 1, 1)
 											else
-												GameTooltip:AddLine(string.format("当前价格：%s", GetMoneyString(cheapestPrice, true)), 1, 1, 1)
+												GameTooltip:AddLine(string.format("当前价格：%s", SafeGetMoneyString(cheapestPrice, true)), 1,1,1)
 											end
 										end
 									end
@@ -3452,7 +4545,7 @@ local function UpdateSummaryWindow()
 					local profit = orderInfo.rewardTotalValue - orderInfo.craftingCost
 					local colorCode = profit >= 0 and "|cff00ff00" or "|cffff0000"
 					local profitWithoutCopper = math.floor(profit / 10000 + 0.5) * 10000
-					local profitString = GetMoneyString(math.abs(profitWithoutCopper), true)
+					local profitString = SafeGetMoneyString(math.abs(profitWithoutCopper), true)
 					if profit >= 0 then
 						row.costText:SetText(colorCode .. profitString .. "|r")
 					else
@@ -3468,9 +4561,9 @@ local function UpdateSummaryWindow()
 					else
 						local profit = orderInfo.rewardTotalValue - orderInfo.craftingCost
 						local profitColor = profit >= 0 and "|cff00ff00" or "|cffff0000"
-						local totalRewardStr = GetMoneyString(orderInfo.rewardTotalValue, true)
-						local costStr = GetMoneyString(orderInfo.craftingCost, true)
-						local profitStr = GetMoneyString(math.abs(profit), true)
+						local totalRewardStr = SafeGetMoneyString(orderInfo.rewardTotalValue, true)
+						local costStr = SafeGetMoneyString(orderInfo.craftingCost, true)
+						local profitStr = SafeGetMoneyString(math.abs(profit), true)
 						GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
 						GameTooltip:AddLine("估算利润")
 						GameTooltip:AddLine(" ")
@@ -3647,8 +4740,8 @@ local function UpdateSummaryWindow()
 				if atlas then
 					if not icon.qualityTex then
 						icon.qualityTex = icon.root:CreateTexture(nil, "OVERLAY")
-						icon.qualityTex:SetSize(24, 24)
-						icon.qualityTex:SetPoint("TOPLEFT", icon.root, "TOPLEFT", -5, 5)
+						icon.qualityTex:SetSize(20, 20)
+						icon.qualityTex:SetPoint("TOPLEFT", icon.root, "TOPLEFT", -3, 3)
 					end
 					icon.qualityTex:SetAtlas(atlas, false)
 					icon.qualityTex:Show()
@@ -3684,21 +4777,18 @@ local function UpdateSummaryWindow()
 					GameTooltip:AddLine(" ")
 					local hasVendorPrice = false
 					local vendorPrice = 0
-					if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID then
-						for _, version in ipairs(allVersions) do
-							local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", version.itemID)
-							if vp and vp > 0 then
-								hasVendorPrice = true
-								vendorPrice = vp
-								break
-							end
+					if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID and itemID > 0 then
+						local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
+						if vp and vp > 0 then
+							hasVendorPrice = true
+							vendorPrice = vp
 						end
 					end
 					if hasVendorPrice then
 						GameTooltip:AddLine("缺少材料|cffff0000（NPC售卖材料）|r")
 						GameTooltip:AddLine(" ")
 						GameTooltip:AddLine(string.format("需要购买 %d x %s", data.count, itemName), 1, 1, 1)
-						GameTooltip:AddLine(string.format("NPC售价：%s", GetMoneyString(vendorPrice, true)), 1, 1, 1)
+						GameTooltip:AddLine(string.format("NPC售价：%s", SafeGetMoneyString(vendorPrice, true)), 1, 1, 1)
 						GameTooltip:Show()
 						return
 					end
@@ -3709,11 +4799,11 @@ local function UpdateSummaryWindow()
 						GameTooltip:AddLine(string.format("需要购买 %d x %s", data.count, itemName), 1, 1, 1)
 						GameTooltip:AddLine(string.format("当前拥有 %d 个", playerHas), 0.7, 0.7, 0.7)
 						GameTooltip:AddLine(" ")
-						GameTooltip:AddLine("各品质价格：", 0.8, 0.8, 0.8)
+						GameTooltip:AddLine("当前价格：", 0.8, 0.8, 0.8)
 						for _, version in ipairs(allVersions) do
 							local price = CalculateItemValue(version.itemID) or 0
 							local versionName = select(2, GetItemInfo(version.itemID)) or string.format("%d星材料", version.quality)
-							local priceDisplay = (price == 0 and not HAS_AUCTIONATOR) and "|cffff0000请安装Auctionator获取价格数据|r" or GetMoneyString(price, true)
+							local priceDisplay = (price == 0 and not HAS_AUCTIONATOR) and "|cffff0000请安装Auctionator获取价格数据|r" or SafeGetMoneyString(price, true)
 							GameTooltip:AddDoubleLine(versionName, priceDisplay, 1, 1, 1, 1, 1, 1)
 						end
 					else
@@ -3726,7 +4816,7 @@ local function UpdateSummaryWindow()
 							if cheapestPrice == 0 and not HAS_AUCTIONATOR then
 								GameTooltip:AddLine("当前价格：|cffff0000请安装Auctionator获取价格数据|r", 1, 1, 1)
 							else
-								GameTooltip:AddLine(string.format("当前价格：%s", GetMoneyString(cheapestPrice, true)), 1, 1, 1)
+								GameTooltip:AddLine(string.format("当前价格：%s", SafeGetMoneyString(cheapestPrice, true)), 1, 1, 1)
 							end
 						end
 					end
@@ -3774,6 +4864,10 @@ function ShowSummaryWindow()
 				relativeTo = frame
 			end
 		end
+		if point == "LEFT" and relativePoint == "LEFT" and xOfs < 0 then
+			xOfs = 0
+		end
+		SummaryFrame:ClearAllPoints()
 		success = pcall(SummaryFrame.SetPoint, SummaryFrame, point, relativeTo, relativePoint, xOfs, yOfs)
 	end
 
@@ -3840,6 +4934,7 @@ function ui.cycleSortOrder(hid, reverse)
 end
 
 SummaryFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+SummaryFrame:RegisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
 SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 	if event == "BAG_UPDATE_DELAYED" then
 		if self.autoUseTimer then
@@ -3899,6 +4994,21 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 			end
 
 			if self:IsShown() then
+				UpdateSummaryWindow()
+			end
+		end)
+	elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
+		C_Timer.After(0.1, function()
+			if not (SummaryFrame and SummaryFrame:IsShown()) then return end			
+			if ui.orderList then
+				for _, order in ipairs(ui.orderList) do
+					local cost, hasUnknown = CalculateReagentsTotal(order.recipeSchematic)
+					order.craftingCost = cost
+					order.hasUnknownCost = hasUnknown
+					if order.rewardTotalValue then
+						order.profit = order.rewardTotalValue - cost
+					end
+				end
 				UpdateSummaryWindow()
 			end
 		end)
@@ -4077,9 +5187,18 @@ if not ProfessionsAutoCompleteFrame then
 			local completeButton = orderView and orderView.CompleteOrderButton
 
 			if completeButton and completeButton:IsShown() and completeButton:IsEnabled() then
-				completeButton:Click()
-				lastOrderSubmitTime = GetTime()
-				self:StopCheckTimer()
+				local order = orderView.order
+				local shouldComplete = false
+				if DFCN_PatronOffersDB.autoCompleteAllOrders then
+					shouldComplete = true
+				else
+					shouldComplete = (order.orderType == 3)
+				end
+				if shouldComplete then
+					completeButton:Click()
+					lastOrderSubmitTime = GetTime()
+					self:StopCheckTimer()
+				end
 			end
 		end
 	end
@@ -4131,25 +5250,31 @@ end
 
 SLASH_DFPO1 = "/dfpo"
 function SlashCmdList.DFPO(msg)
+	local function DelayedErrorPrint(message)
+		if dfpoErrorTimer then
+			dfpoErrorTimer:Cancel()
+		end
+		dfpoErrorTimer = C_Timer.NewTimer(0.5, function()
+			dfpoErrorTimer = nil
+			local stillCasting = UnitCastingInfo("player") or UnitChannelInfo("player")
+			if not stillCasting then
+				PrintOnce(message)
+			end
+		end)
+	end
 	local cmd = msg and msg:trim():lower() or ""
 	if cmd ~= "auto" then
 		PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 用法：/dfpo auto - 全自动接单/制造订单")
 		return
 	end
-
 	local now = GetTime()
-
 	if now - lastOrderSubmitTime < 1 then
 		return
 	end
-
 	if now - lastDfpoExecuteTime < 0.3 then
 		return
 	end
 	lastDfpoExecuteTime = now
-
-
-
 	local isCasting = UnitCastingInfo("player") or UnitChannelInfo("player")
 	if isCasting then
 		if not castingWarningSent then
@@ -4162,7 +5287,6 @@ function SlashCmdList.DFPO(msg)
 			castingWarningSent = false
 		end
 	end
-
 	local claimedOrder = C_CraftingOrders.GetClaimedOrder()
 	if claimedOrder and claimedOrder.orderType == 3 then
 		local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
@@ -4176,7 +5300,6 @@ function SlashCmdList.DFPO(msg)
 			return
 		end
 	end
-
 	if SummaryFrame and SummaryFrame:IsShown() and SummaryFrame.rows and #SummaryFrame.rows > 0 then
 		local orderToOpen = nil
 		for _, row in ipairs(SummaryFrame.rows) do
@@ -4198,38 +5321,31 @@ function SlashCmdList.DFPO(msg)
 				PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 无法自动打开客人订单（可能距离工作台太远）")
 			end
 		else
-			PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 没有找到材料齐备的客人订单，请确认是否全部为低价材料")
+			DelayedErrorPrint("|T5747318:14:14|t|cffff0000 [错误]|r 没有找到材料齐备的客人订单，请确认是否全部为低价材料")
 		end
 		return
 	end
 
 	local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
 	local orderView = ordersPage and ordersPage.OrderView
-	local inDetail = ProfessionsFrame and ProfessionsFrame:IsShown()
-				  and ordersPage and ordersPage:IsShown()
-				  and orderView and orderView:IsShown()
+	local inDetail = ProfessionsFrame and ProfessionsFrame:IsShown() and ordersPage and ordersPage:IsShown() and orderView and orderView:IsShown()
 	if inDetail then
 		local info = C_TradeSkillUI.GetBaseProfessionInfo()
 		if info and info.profession and not C_TradeSkillUI.IsNearProfessionSpellFocus(info.profession) then
 			PrintOnce("|T5747318:14:14|t|cff00ffff [提醒]|r 当前位置距离制造工作台太远，无法进行客人订单自动化操作。")
 			return
 		end
-
 		local startButton = orderView.OrderInfo.StartOrderButton
 		local createButton = orderView.CreateButton
-
 		local currentOrder = orderView.order
 		if not currentOrder or (not currentOrder.productItem and not currentOrder.requestName) then
 			currentOrder = C_CraftingOrders.GetClaimedOrder()
 		end
-
 		if currentOrder and currentOrder.orderType ~= 3 then
 			PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 当前订单不是客人订单，自动化操作已停止。")
 			return
 		end
-
 		local orderDisplay = currentOrder and (currentOrder.requestName or currentOrder.plainName or "订单") or "订单"
-
 		if createButton and createButton:IsShown() and createButton:IsEnabled() then
 			local nowTime = GetTime()
 			if nowTime - lastCastingEndTime > 1 then
@@ -4237,6 +5353,7 @@ function SlashCmdList.DFPO(msg)
 				PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动开始制造该客人订单")
 			end
 		elseif startButton and startButton:IsShown() and startButton:IsEnabled() then
+			EquipBestProficiencyTool() 
 			startButton:Click()
 			PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动接取客人订单：" .. orderDisplay)
 		else
@@ -4244,7 +5361,6 @@ function SlashCmdList.DFPO(msg)
 		end
 		return
 	end
-
 	local inList = ui.root and ui.root:IsShown()
 	if inList then
 		local orderList = ui.orderList or {}
@@ -4273,12 +5389,11 @@ function SlashCmdList.DFPO(msg)
 				ProfessionsFrame.OrdersPage:ViewOrder(selectedOrder)
 			end
 		else
-			PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 订单列表中没有材料齐备的订单")
+			DelayedErrorPrint("|T5747318:14:14|t|cffff0000 [错误]|r 订单列表中没有材料齐备的订单")
 		end
 		return
 	end
-
-	PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 无法执行自动化操作：当前不在订单列表、购物助手或订单详情页")
+	DelayedErrorPrint("|T5747318:14:14|t|cffff0000 [错误]|r 无法执行自动化操作：当前不在订单列表、购物助手或订单详情页")
 end
 
 local lastAutoSwitchTime = 0
@@ -4288,30 +5403,40 @@ local function SwitchToCustomerOrdersComplete()
 	local frame = ProfessionsFrame
 	if not frame or not frame:IsShown() then return end
 
-	local tabSystem = frame.TabSystem
-	if not tabSystem then return end
+	local tabID = frame.craftingOrdersTabID
+	if not tabID then return end
 
-	if tabSystem.SelectTabByID then
-		tabSystem:SelectTabByID(3)
-	else
-		for i = 1, tabSystem:GetNumChildren() do
-			local child = select(i, tabSystem:GetChildren())
-			if child and child.GetTabID and child:GetTabID() == 3 then
-				child:Click()
-				break
-			end
+	local tabSystem = frame.TabSystem
+	if tabSystem then
+		if tabSystem.IsTabShown and not tabSystem:IsTabShown(tabID) then
+			return
 		end
+		local tabButton = tabSystem.GetTabButton and tabSystem:GetTabButton(tabID)
+		if tabButton and not tabButton:IsEnabled() then
+			return
+		end
+	else
+		return
+	end
+
+	if frame.SetTab then
+		pcall(frame.SetTab, frame, tabID)
 	end
 
 	C_Timer.After(0, function()
 		local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
 		if ordersPage and ordersPage.SetCraftingOrderType then
-			ordersPage:SetCraftingOrderType(3)
+			pcall(ordersPage.SetCraftingOrderType, ordersPage, 3)
 		end
 	end)
 end
 
 hooksecurefunc(ProfessionsFrame, "Show", function()
+	C_Timer.After(0.1, function()
+		if ui.versionToggleBtn and ui.UpdateVersionButtonColor then
+			ui.UpdateVersionButtonColor(ui.versionToggleBtn)
+		end
+	end)
 	local now = GetTime()
 	if now - lastAutoSwitchTime > 1.5 then
 		lastAutoSwitchTime = now
@@ -4449,5 +5574,109 @@ local function Initialize()
 		C_Timer.After(0.5, Initialize)
 	end
 end
-
 Initialize()
+
+local function GetSafeVendorPrice(itemID)
+	if not (Auctionator and Auctionator.API and Auctionator.API.v1 and Auctionator.API.v1.GetVendorPriceByItemID) then
+		return nil
+	end
+	local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
+	if type(vp) == "number" and vp > 0 then
+		return vp
+	end
+	return nil
+end
+
+local function AutoBuyMissingVendorItems()
+	if not (DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoBuyVendorItems) then
+		return
+	end
+	if not SummaryFrame then
+		return
+	end
+	local needs = SummaryFrame.currentMaterialNeeds
+	if not needs then
+		return
+	end
+	local vendorNeeds = {}
+	for itemID, data in pairs(needs) do
+		if itemID ~= -1 then
+			local count = data and data.count
+			if type(count) ~= "number" then
+				count = 0
+			end
+			if count > 0 then
+				local vp = GetSafeVendorPrice(itemID)
+				if vp then
+					vendorNeeds[itemID] = { count = count, price = vp }
+				end
+			end
+		end
+	end
+	if not next(vendorNeeds) then
+		return
+	end
+	local merchantCount = GetMerchantNumItems()
+	if type(merchantCount) ~= "number" or merchantCount <= 0 then
+		return
+	end
+	local purchased = 0
+	for i = 1, merchantCount do
+		local itemID = GetMerchantItemID(i)
+		if itemID and vendorNeeds[itemID] then
+			local need = vendorNeeds[itemID].count
+			local price = vendorNeeds[itemID].price
+			if type(price) == "number" and price > 0 then
+				local playerMoney = GetMoney()
+				local canBuyCount = math.floor(playerMoney / price)
+				local buyCount = math.min(need, canBuyCount)
+				if buyCount > 0 then
+					BuyMerchantItem(i, buyCount)
+					purchased = purchased + buyCount
+					local itemLink = GetMerchantItemLink(i) or ("|Hitem:" .. itemID .. "|h[物品]|h")
+					print("|T5747318:14:14|t|cff00ffff [提醒]|r 自动从NPC处购买缺少的订单材料：" .. itemLink .. " x " .. buyCount)
+					vendorNeeds[itemID].count = need - buyCount
+					if vendorNeeds[itemID].count <= 0 then
+						vendorNeeds[itemID] = nil
+					end
+				end
+			end
+		end
+	end
+	if purchased > 0 then
+		C_Timer.After(0.5, function()
+			if SummaryFrame and SummaryFrame:IsShown() then
+				UpdateSummaryWindow()
+			end
+		end)
+	end
+end
+
+local merchantEventFrame = CreateFrame("Frame")
+merchantEventFrame:RegisterEvent("MERCHANT_SHOW")
+merchantEventFrame:SetScript("OnEvent", function(self, event)
+	if event == "MERCHANT_SHOW" then
+		if not (DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoBuyVendorItems) then
+			return
+		end
+		if not (Auctionator and Auctionator.API and Auctionator.API.v1 and Auctionator.API.v1.GetVendorPriceByItemID) then
+			return
+		end
+		local hasVendorNeed = false
+		if SummaryFrame and SummaryFrame.currentMaterialNeeds then
+			for itemID, data in pairs(SummaryFrame.currentMaterialNeeds) do
+				if itemID ~= -1 then
+					local vp = GetSafeVendorPrice(itemID)
+					if vp then
+						hasVendorNeed = true
+						break
+					end
+				end
+			end
+		end
+		if not hasVendorNeed then
+			return
+		end
+		C_Timer.After(1, AutoBuyMissingVendorItems)
+	end
+end)

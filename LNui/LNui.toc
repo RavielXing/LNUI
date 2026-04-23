@@ -10,7 +10,7 @@
 ## Category-zhTW: 管理
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
 ## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB
-## Version: v20260407
+## Version: v20260420
 
 163UI_Plugins.lua
 BattleField.lua
@@ -57,5 +57,7 @@ elong.lua
 touxiang.lua
 na.lua
 AddonProfilerToggle.lua
-AuctionBuyer.lua
+QuickAuctionBuyer.lua
 DejaPRFader.lua
+AutoHideLootHistory.lua
+ItemUpgradeTooltip.lua

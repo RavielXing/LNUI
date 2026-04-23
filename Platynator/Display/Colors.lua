@@ -96,6 +96,7 @@ local kindToEvent = {
   reaction = {"UNIT_FACTION"},
   tapped = {"UNIT_HEALTH"},
   target = {"PLAYER_TARGET_CHANGED"},
+  notTarget = {"PLAYER_TARGET_CHANGED"},
   softTarget = {"PLAYER_TARGET_CHANGED", "PLAYER_SOFT_ENEMY_CHANGED", "PLAYER_SOFT_FRIEND_CHANGED"},
   focus = {"PLAYER_FOCUS_CHANGED"},
   threat = {"UNIT_THREAT_LIST_UPDATE"},
@@ -277,6 +278,11 @@ function addonTable.Display.GetColor(settings, state, unit)
         table.insert(colorQueue, {color = s.colors.target})
         break
       end
+    elseif s.kind == "notTarget" then
+      if not UnitIsUnit("target", unit) then
+        table.insert(colorQueue, {color = s.colors.notTarget})
+        break
+      end
     elseif s.kind == "softTarget" then
       if not UnitIsUnit("target", unit) and (UnitIsUnit("softenemy", unit) or UnitIsUnit("softfriend", unit)) then
         table.insert(colorQueue, {color = s.colors.softTarget})
@@ -297,7 +303,7 @@ function addonTable.Display.GetColor(settings, state, unit)
       local hostile = state.hostile
       local isTank = IsTankRole()
       if not state.isPlayer and (inRelevantThreatInstance or not s.instancesOnly) and (threat or (hostile and not s.combatOnly) or IsInCombatWith(unit)) and (not s.tanksOnly or isTank) then
-        if (isTank and (threat == 0 or threat == nil) and not DoesOtherTankHaveAggro(unit)) or (not isTank and threat == 3) then
+        if (isTank and (threat == 0 or threat == nil) and (not s.useOffTankColor or not DoesOtherTankHaveAggro(unit))) or (not isTank and threat == 3) then
           table.insert(colorQueue, {color = s.colors.warning})
           break
         elseif threat == 1 or threat == 2 then
@@ -306,7 +312,7 @@ function addonTable.Display.GetColor(settings, state, unit)
         elseif s.useSafeColor and ((isTank and threat == 3) or (not isTank and (threat == 0 or threat == nil))) then
           table.insert(colorQueue, {color = s.colors.safe})
           break
-        elseif s.useSafeColor and isTank and (threat == 0 or threat == nil) and DoesOtherTankHaveAggro(unit) then
+        elseif s.useOffTankColor and isTank and (threat == 0 or threat == nil) and DoesOtherTankHaveAggro(unit) then
           table.insert(colorQueue, {color = s.colors.offtank})
           break
         end
@@ -336,7 +342,7 @@ function addonTable.Display.GetColor(settings, state, unit)
             break
           else
             local class = UnitClassBase(unit)
-            if class == "PALADIN" then
+            if class == "PALADIN" or class == "MAGE" or class == "PRIEST" then
               table.insert(colorQueue, {color = s.colors.caster})
             else
               table.insert(colorQueue, {color = s.colors.melee})
@@ -344,7 +350,16 @@ function addonTable.Display.GetColor(settings, state, unit)
             break
           end
         elseif classification == "normal" or classification == "trivial" or classification == "minus" then
-          table.insert(colorQueue, {color = s.colors.trivial})
+          if s.applyCasterAlways then
+            local class = UnitClassBase(unit)
+            if class == "PALADIN" or class == "MAGE" or class == "PRIEST" then
+              table.insert(colorQueue, {color = s.colors.caster})
+            else
+              table.insert(colorQueue, {color = s.colors.trivial})
+            end
+          else
+            table.insert(colorQueue, {color = s.colors.trivial})
+          end
           break
         end
       end
@@ -371,7 +386,7 @@ function addonTable.Display.GetColor(settings, state, unit)
           break
         elseif classification == "normal" then
           local class = UnitClassBase(unit)
-          if class == "PALADIN" then
+          if class == "PALADIN" or class == "MAGE" or class == "PRIEST" then
             table.insert(colorQueue, {color = s.colors.caster})
           else
             table.insert(colorQueue, {color = s.colors.melee})

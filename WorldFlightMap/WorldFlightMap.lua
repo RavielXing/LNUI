@@ -163,7 +163,7 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 		else
 			local overrideMapID
 			if IsInInstance() then
-				local _, _, _, _, _, _, _, instanceID = GetInstanceInfo()
+				local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
 				if instanceID == 2481 or instanceID == 2657 or instanceID == 2769 then
 					if not C_AddOns.IsAddOnLoaded('Blizzard_FlightMap') then
 						UIParentLoadAddOn('Blizzard_FlightMap')
@@ -177,6 +177,13 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 					return
 				elseif instanceID == 2516 then
 					overrideMapID = 2093
+				else
+					-- 12.0至暗之夜地下堡修复：在未知实例（如地下堡）中，
+					-- 使用当前所在地图ID，避免自动跳转到父地图导致无法显示内部传送网络
+					local currentMapID = C_Map.GetBestMapForUnit('player')
+					if currentMapID then
+						overrideMapID = currentMapID
+					end
 				end
 			end
 
@@ -194,13 +201,16 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 				-- Zoom to parent zone if we're in a lower map
 				-- We used to zoom out until we could fit multiple flight points on the same map, but this is simpler
 				-- if playerMapInfo.mapType > Enum.UIMapType.Zone and playerMapInfo.parentMapID then
-				if playerMapInfo.parentMapID then
-					local parentZone = overrideMapID or GetParentZone(playerMapID)
+				
+				-- 修复：如果已设置 overrideMapID（如地下堡内部），直接使用该地图ID
+				-- 避免跳转到父区域导致显示大地图
+				if overrideMapID then
+					self:GetMap():SetMapID(overrideMapID)
+				elseif playerMapInfo.parentMapID then
+					local parentZone = GetParentZone(playerMapID)
 					if parentZone then
 						self:GetMap():SetMapID(parentZone)
 					end
-				--else
-					--self:GetMap():SetMapID(self.playerContinent)
 				end
 			end
 

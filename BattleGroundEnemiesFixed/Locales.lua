@@ -14,7 +14,7 @@ local errorReported, missingReported = false, false
 Data.L = setmetatable({}, { --key set by all non english clients, Table gets accessed to read translations
   __index = function(t, k) -- t is the normal table (no metatable)
     if defaultLocale[k] then
-      if gameLocale ~= "zhCN" and not missingReported then
+      if gameLocale ~= "enUS" and not missingReported then
         -- C_Timer.After(3, function()
           -- BattleGroundEnemies:OnetimeInformation(
             -- "Missing localizations for your ingame language. You can help translating this addon on https://www.curseforge.com/wow/addons/battlegroundenemies/localization"
@@ -22,7 +22,7 @@ Data.L = setmetatable({}, { --key set by all non english clients, Table gets acc
         -- end)
         -- missingReported = true
       end
-      --t[k] = defaultLocale[k] --add it to the table so we dont have to invoce the metatable in the future
+      --t[k] = defaultLocale[k] --add it to the table so we dont have to invoice the metatable in the future
       return defaultLocale[k]
     else
       -- C_Timer.After(3, function()
@@ -119,7 +119,8 @@ L["ContainerPosition"] = "Container position"
 L["ContainerSettings"] = "Container settings"
 L["ConvertCyrillic"] = "Convert Cyrillic"
 L["DisableRoleCheckWarning"] = "Disable Role Check Warning Window"
-L["DisableRoleCheckWarning_Desc"] = "Hides the roster check warning window that appears when entering a battleground or arena"
+L["DisableRoleCheckWarning_Desc"] =
+  "Hides the roster check warning window that appears when entering a battleground or arena"
 L["ConvertCyrillic_Desc"] =
   "Converts cyrillic characters which makes it easier to read names if you are playing against russians"
 L["Cooldown"] = "Cooldown"
@@ -409,6 +410,7 @@ L["RangeIndicator_Settings_Desc"] = "Here you can configure the range indicator.
 L["RangeOverlapping"] = "range overlapping with: %s"
 L["RBGSpecificSettings"] = "Rated Battleground"
 L["RBGSpecificSettings_Desc"] = "This settings only apply in a RBG (Rated Battleground)"
+L["RelativePoint"] = "Relative Point"
 L["ResetGeneralModule_Desc"] = "click here to reset these general settings for this moule"
 L["ResetModule"] = "Reset Module"
 L["ResetModule_Desc"] = "Click here to reset the settings of this module for %s:%s"
@@ -523,6 +525,7 @@ L["UseBigDebuffsPriority_Desc"] =
   "If you enable this option, the addon will use the priorities from the addon BigDebuffs instead. The priorities are used for the modules %s, %s and %s "
 L["UseButtonHeight"] = "Use button height"
 L["UseButtonHeight_Desc"] = "If you enable this option, the module will use the buttons height. "
+L["UseButtonWidth"] = "Use button width"
 L["UserDefined"] = "User-defined"
 L["VerticalGrowdirection"] = "Vertical grow direction"
 L["VerticalGrowdirection_Desc"] = "Lets you choose if the bars grow upwards or downwards"
@@ -573,7 +576,7 @@ if LOCALE_zhCN then
   L["BarBackground"] = "背景颜色"
   L["BarHeight_Desc"] = "每行的高度。由于暴雪的功能保护，此设置无法在战斗中使用。"
   L["BarSettings"] = "血条设置"
-  L["BarSettings_Desc"] = "这��可以设置横列。"
+  L["BarSettings_Desc"] = "这里可以设置横列。"
   L["BarTexture"] = "血条材质"
   L["BarWidth_Desc"] = "每行的宽度 ，由于暴雪的战斗保护，此设置无法在战斗中使用。"
   L["BattlegroundSize"] = "战场大小"
@@ -868,6 +871,7 @@ if LOCALE_zhCN then
   L["RacialFilteringSettings_Desc"] = "在这里可以选择你想要追踪的种族技能"
   L["RacialSettings"] = "种族技能"
   L["RacialSettings_Desc"] = "种族技能设置。"
+  L["RaidTargetIcon"] = "团队标记"
   L["RangeIndicator_Alpha"] = "透明度"
   L["RangeIndicator_Alpha_Desc"] = "敌人在超出指定范围内，敌方框架的透明度。"
   L["RangeIndicator_Enabled"] = "开启距离提示"
@@ -886,6 +890,7 @@ if LOCALE_zhCN then
   L["RangeOverlapping"] = "范围重合：%s"
   L["RBGSpecificSettings"] = "评级战场"
   L["RBGSpecificSettings_Desc"] = "这些设置只会生效于评级战场。"
+  L["RelativePoint"] = "相对锚点"
   L["ResetGeneralModule_Desc"] = "点击此处重置这个模块的常规设置"
   L["ResetModule"] = "重置模块"
   L["ResetModule_Desc"] = "单击此处为%s重置此模块的设置：%s"
@@ -929,6 +934,7 @@ if LOCALE_zhCN then
   L["Spec_Enabled"] = "开启专精"
   L["Spec_Enabled_Desc"] = "启用时，显示玩家的专精图标"
   L["Spec_Width_Desc"] = "专精图标宽度。"
+  L["SpecClassPriority"] = "职业专精优先级"
   L["SpecClassPriorityOne"] = "职业专精和优先级模块1"
   L["SpecClassPriorityTwo"] = "职业专精和优先级模块2"
   L["SpecSettings"] = "专精"
@@ -994,6 +1000,7 @@ if LOCALE_zhCN then
     "如果启用此选项，插件将使用BigDebuff插件优先级。优先级用于%s、%s和%s模块"
   L["UseButtonHeight"] = "使用按钮高度"
   L["UseButtonHeight_Desc"] = "如果启用此选项，模块将使用按钮高度。"
+  L["UseButtonWidth"] = "使用按钮宽度"
   L["UserDefined"] = "玩家自定义"
   L["VerticalGrowdirection"] = "垂直增长方向"
   L["VerticalGrowdirection_Desc"] = "选择横列向上或者向下增长"
@@ -1308,8 +1315,8 @@ elseif LOCALE_zhTW then
   L["OldVersion"] = "舊版本"
   L["OnlyShowForHealers"] = "只顯示補師"
   L["OutOfCombat"] = "非戰鬥中"
-  L["OverwriteMirroredConfirm"] = "是否確定要覆蓋 %​​s 的設定 (使用 %s 的鏡像設定)？"
-  L["OverwriteNormalConfirm"] = "是否確定要覆蓋 %​​s 的設定 (使用 %s 的設定)？"
+  L["OverwriteMirroredConfirm"] = "是否確定要覆蓋 %s 的設定 (使用 %s 的鏡像設定)？"
+  L["OverwriteNormalConfirm"] = "是否確定要覆蓋 %s 的設定 (使用 %s 的設定)？"
   L["PlayerCount"] = "玩家數量"
   L["PlayerCount_Enabled_Desc"] =
     "是否要顯示目前玩家數量的文字。請注意，這個數量可能會和目前的橫列數量不同，因為插件的戰鬥中保護功能或離開隨機戰場的人數。"

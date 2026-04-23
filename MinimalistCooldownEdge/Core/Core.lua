@@ -34,6 +34,65 @@ addon.weakMeta = weakMeta
 addon.frameState = setmetatable({}, weakMeta)
 addon.fontState = setmetatable({}, weakMeta)
 
+-- Shared safe-value helpers (used by StyleEngine, HookBridge, Classifier, etc.)
+-- Exposed on addon namespace so each module can upvalue them without duplication.
+function addon.IsSecretValue(value)
+    if not issecretvalue then return false end
+    local ok, result = pcall(issecretvalue, value)
+    return ok and result or false
+end
+
+function addon.CanAccessAllValues(...)
+    if not canaccessallvalues then return true end
+    local ok, result = pcall(canaccessallvalues, ...)
+    return ok and result or false
+end
+
+do
+    local math_abs = math.abs
+    local EPSILON = C.Styler.NumericComparisonEpsilon
+
+    function addon.IsNearlyEqual(a, b)
+        if issecretvalue(a) or issecretvalue(b) then return false end
+        if a == b then return true end
+        if type(a) ~= "number" or type(b) ~= "number" then return false end
+        return math_abs(a - b) < EPSILON
+    end
+
+    function addon.IsSameSwipeColor(state, r, g, b, a)
+        return state
+            and addon.IsNearlyEqual(state.r, r)
+            and addon.IsNearlyEqual(state.g, g)
+            and addon.IsNearlyEqual(state.b, b)
+            and addon.IsNearlyEqual(state.a, a)
+    end
+end
+
+function addon.IsMUIStyledCooldown(cooldown)
+    if not MCE:IsMUIAvailable() then return false end
+    local parent = cooldown and cooldown.GetParent and cooldown:GetParent()
+    return parent and parent.mUIBorder ~= nil
+end
+
+local addonLoadState = {}
+
+local function QueryAddonLoaded(addonName)
+    if type(addonName) ~= "string" or addonName == "" then
+        return false
+    end
+
+    if C_AddOns and type(C_AddOns.IsAddOnLoaded) == "function" then
+        return C_AddOns.IsAddOnLoaded(addonName) == true
+    end
+
+    if type(IsAddOnLoaded) == "function" then
+        local loaded = IsAddOnLoaded(addonName)
+        return loaded == true or loaded == 1
+    end
+
+    return false
+end
+
 -- =========================================================================
 -- SHARED UTILITIES  (used across all modules)
 -- =========================================================================
@@ -47,6 +106,14 @@ end
 
 local function checkSecretValue(value)
     return issecretvalue(value)
+end
+
+local function getParentKey(frame)
+    return frame:GetParentKey()
+end
+
+local function getFrameName(frame)
+    return frame:GetName()
 end
 
 local function getTableValue(tbl, key)
@@ -66,6 +133,23 @@ function MCE:SafeTableGet(tbl, key)
 
     local ok, value = pcall(getTableValue, tbl, key)
     if not ok then
+        return nil
+    end
+
+    return value
+end
+
+function MCE:IsSecretValue(value)
+    local ok, result = pcall(checkSecretValue, value)
+    return ok and result or false
+end
+
+function MCE:GetNonSecretString(value)
+    if type(value) ~= "string" then
+        return nil
+    end
+
+    if self:IsSecretValue(value) or value == "" then
         return nil
     end
 
@@ -95,6 +179,94 @@ function MCE:CanUseFrameAsTableKey(frame)
     return not self:IsForbidden(frame)
 end
 
+function MCE:GetNonSecretParentKey(frame)
+    if not frame or not frame.GetParentKey then
+        return nil
+    end
+
+    local ok, parentKey = pcall(getParentKey, frame)
+    if not ok then
+        return nil
+    end
+
+    parentKey = self:GetNonSecretString(parentKey)
+    if not parentKey then
+        return nil
+    end
+
+    return parentKey
+end
+
+function MCE:GetFrameName(frame)
+    if not frame or self:IsForbiddenCached(frame) or not frame.GetName then
+        return nil
+    end
+
+    local ok, name = pcall(getFrameName, frame)
+    if not ok then
+        return nil
+    end
+
+    return self:GetNonSecretString(name)
+end
+
+function MCE:IsLossOfControlCooldown(cooldown)
+    if not self:CanUseFrameAsTableKey(cooldown) then
+        return false
+    end
+
+    if self:GetNonSecretParentKey(cooldown) == "lossOfControlCooldown" then
+        return true
+    end
+
+    local parent = cooldown.GetParent and cooldown:GetParent() or nil
+    if not self:CanUseFrameAsTableKey(parent) then
+        return false
+    end
+
+    local overlay = self:SafeTableGet(parent, "lossOfControlCooldown")
+    if not self:CanUseFrameAsTableKey(overlay) then
+        return false
+    end
+
+    return overlay == cooldown
+end
+
+--- Cached wrappers for hot paths.
+-- Results are stored per-frame in frameState and invalidated by
+-- InvalidateResolvedFrameState in HookBridge on each new hook cycle.
+local frameState = addon.frameState
+
+function MCE:IsForbiddenCached(frame)
+    if not frame then return true end
+    local ok, fs = pcall(getTableValue, frameState, frame)
+    if not ok then fs = nil end
+    if fs then
+        local cached = fs.isForbidden
+        if cached ~= nil then return cached end
+    end
+    local result = self:IsForbidden(frame)
+    if fs then
+        fs.isForbidden = result
+    end
+    return result
+end
+
+function MCE:IsLossOfControlCooldownCached(cooldown)
+    if not cooldown then return false end
+    local ok, fs = pcall(getTableValue, frameState, cooldown)
+    if not ok then fs = nil end
+    if fs then
+        local cached = fs.isLoC
+        if cached ~= nil then return cached end
+    end
+    local result = self:IsLossOfControlCooldown(cooldown)
+    if fs then
+        fs.isLoC = result
+    end
+    return result
+end
+
 --- WoW API expects "" not "NONE" for font outline flags.
 function MCE.NormalizeFontStyle(style)
     if not style or style == C.Style.FontStyles.None then return "" end
@@ -109,52 +281,95 @@ function MCE.ResolveFontPath(fontPath)
     return fontPath
 end
 
+function MCE:SetAddonLoadState(addonName, isLoaded)
+    if type(addonName) ~= "string" or addonName == "" then
+        return false
+    end
+
+    addonLoadState[addonName] = isLoaded == true
+    return addonLoadState[addonName]
+end
+
+function MCE:IsAddonLoadedCached(addonName)
+    if type(addonName) ~= "string" or addonName == "" then
+        return false
+    end
+
+    local cached = addonLoadState[addonName]
+    if cached ~= nil then
+        return cached
+    end
+
+    return self:SetAddonLoadState(addonName, QueryAddonLoaded(addonName))
+end
+
 function MCE:IsMiniCCAvailable()
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.MiniCCName) or false
+    return self:IsAddonLoadedCached(C.Addon.MiniCCName)
 end
 
 function MCE:IsDominosAvailable()
     if _G.DominosFrame1 or _G.DominosActionButton1 then
+        self:SetAddonLoadState(C.Addon.DominosName, true)
         return true
     end
 
-    return C_AddOns and C_AddOns.IsAddOnLoaded and (
-        C_AddOns.IsAddOnLoaded(C.Addon.DominosName)
-        or C_AddOns.IsAddOnLoaded(C.Addon.DominosCastName)
-        or C_AddOns.IsAddOnLoaded(C.Addon.DominosConfigName)
-    ) or false
+    return self:IsAddonLoadedCached(C.Addon.DominosName)
+        or self:IsAddonLoadedCached(C.Addon.DominosCastName)
+        or self:IsAddonLoadedCached(C.Addon.DominosConfigName)
 end
 
 function MCE:IsBartender4Available()
     if _G.BT4Button1 then
+        self:SetAddonLoadState(C.Addon.Bartender4Name, true)
         return true
     end
 
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.Bartender4Name) or false
+    return self:IsAddonLoadedCached(C.Addon.Bartender4Name)
 end
 
 function MCE:IsSArenaAvailable()
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.SArenaName) or false
+    return self:IsAddonLoadedCached(C.Addon.SArenaName)
 end
 
 function MCE:IsTellMeWhenAvailable()
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.TellMeWhenName) or false
+    return self:IsAddonLoadedCached(C.Addon.TellMeWhenName)
 end
 
 function MCE:IsElvUIAvailable()
     if type(_G.ElvUI) == "table" then
+        self:SetAddonLoadState("ElvUI", true)
         return true
     end
 
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ElvUI") or false
+    return self:IsAddonLoadedCached("ElvUI")
+end
+
+function MCE:IsCooldownManagerCenteredAvailable()
+    local addonName = C.Addon.CooldownManagerCenteredName
+    if type(_G[addonName]) == "table" then
+        self:SetAddonLoadState(addonName, true)
+        return true
+    end
+
+    return self:IsAddonLoadedCached(addonName)
+end
+
+function MCE:IsMUIAvailable()
+    if type(_G.mUI) == "table" then
+        self:SetAddonLoadState(C.Addon.MUIName, true)
+        return true
+    end
+
+    return self:IsAddonLoadedCached(C.Addon.MUIName)
 end
 
 function MCE:IsShinyAurasAvailable()
     if _G.ShinyAurasFrame or type(_G.ShinyAurasDB) == "table" then
+        self:SetAddonLoadState(C.Addon.ShinyAurasName, true)
         return true
     end
 
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(C.Addon.ShinyAurasName) or false
+    return self:IsAddonLoadedCached(C.Addon.ShinyAurasName)
 end
 
 function MCE:IsShinyAurasAdapterEnabled()
@@ -554,6 +769,7 @@ local function CleanupObsoleteProfileFields(profile)
         return
     end
 
+    profile.cooldownManagerCenteredOverrideEnabled = nil
     categories.partyraidframes = nil
     categories[C.Categories.CompactPartyAura] = nil
 
@@ -581,6 +797,38 @@ local cooldownManagerDefaults = CategoryDefaults(C.Categories.CooldownManager, f
 cooldownManagerDefaults.essentialFontSize = C.Defaults.CooldownManager.EssentialFontSize
 cooldownManagerDefaults.utilityFontSize = C.Defaults.CooldownManager.UtilityFontSize
 cooldownManagerDefaults.buffIconFontSize = C.Defaults.CooldownManager.BuffIconFontSize
+cooldownManagerDefaults.auraColorEnabled = C.Defaults.CooldownManager.AuraColorEnabled
+cooldownManagerDefaults.auraColor = CopyTable(C.Defaults.CooldownManager.AuraColor)
+
+local function EnsureCooldownManagerConfig(config)
+    if type(config) ~= "table" then
+        return CopyTable(cooldownManagerDefaults)
+    end
+
+    if type(config.essentialFontSize) ~= "number" then
+        config.essentialFontSize = C.Defaults.CooldownManager.EssentialFontSize
+    end
+    if type(config.utilityFontSize) ~= "number" then
+        config.utilityFontSize = C.Defaults.CooldownManager.UtilityFontSize
+    end
+    if type(config.buffIconFontSize) ~= "number" then
+        config.buffIconFontSize = C.Defaults.CooldownManager.BuffIconFontSize
+    end
+    if config.auraColorEnabled == nil then
+        config.auraColorEnabled = C.Defaults.CooldownManager.AuraColorEnabled
+    end
+    if type(config.auraColor) ~= "table" then
+        config.auraColor = CopyTable(C.Defaults.CooldownManager.AuraColor)
+    else
+        local defaultColor = C.Defaults.CooldownManager.AuraColor
+        if config.auraColor.r == nil then config.auraColor.r = defaultColor.r end
+        if config.auraColor.g == nil then config.auraColor.g = defaultColor.g end
+        if config.auraColor.b == nil then config.auraColor.b = defaultColor.b end
+        if config.auraColor.a == nil then config.auraColor.a = defaultColor.a end
+    end
+
+    return config
+end
 
 local miniCCDefaults = CategoryDefaults(C.Categories.MiniCC, false, 18)
 miniCCDefaults.ccFontSize = C.Defaults.MiniCC.CCFontSize
@@ -680,6 +928,13 @@ function MCE:UpgradeProfile()
         profile.durationTextColors = CopyTable(defaultDurationTextColors)
     end
 
+    if type(profile.categories) ~= "table" then
+        profile.categories = CopyTable(self.defaults.profile.categories)
+    end
+
+    profile.categories[C.Categories.CooldownManager] =
+        EnsureCooldownManagerConfig(profile.categories[C.Categories.CooldownManager])
+
     EnsureDurationTextColorConfig(profile.durationTextColors)
     profile.compactPartyAuraText = EnsureCompactPartyAuraTextConfig(profile.compactPartyAuraText)
 end
@@ -692,11 +947,16 @@ function MCE:HandleProfileUpdated()
     AceConfigRegistry:NotifyChange(addonName)
 end
 
+function MCE:ADDON_LOADED(_, loadedAddonName)
+    self:SetAddonLoadState(loadedAddonName, true)
+end
+
 -- =========================================================================
 -- ACE LIFECYCLE
 -- =========================================================================
 
 function MCE:OnInitialize()
+    self:RegisterEvent("ADDON_LOADED")
     self.db = LibStub("AceDB-3.0"):New(C.Addon.SavedVariables, self.defaults, true)
     self.db.RegisterCallback(self, "OnProfileChanged", "HandleProfileUpdated")
     self.db.RegisterCallback(self, "OnProfileCopied", "HandleProfileUpdated")

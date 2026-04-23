@@ -8,7 +8,7 @@ local L = addon.L
 ---@field TalentCache table<string, {SpecId: number, TalentString: string, Time: number}>
 ---@field PvPTalentCache table<string, {Ids: number[], Time: number}>
 local dbDefaults = {
-	Version = 38,
+	Version = 43,
 	Profiles = {},
 	ActiveProfile = "Default",
 	AutoSwitch = {},
@@ -20,6 +20,7 @@ local dbDefaults = {
 	ConfigureBlizzardNameplates = true,
 	CCNativeOrder = false,
 	DisableSwipe = false,
+	MillisecondsThreshold = 5,
 	Modules = {
 		---@class CrowdControlModuleOptions
 		CCModule = {
@@ -46,6 +47,7 @@ local dbDefaults = {
 					ReverseCooldown = true,
 					ColorByDispelType = true,
 					Count = 3,
+					ShowMilliseconds = false,
 				},
 
 				ShowTooltips = false,
@@ -66,6 +68,7 @@ local dbDefaults = {
 					ReverseCooldown = true,
 					ColorByDispelType = true,
 					Count = 3,
+					ShowMilliseconds = false,
 				},
 
 				ShowTooltips = false,
@@ -234,6 +237,7 @@ local dbDefaults = {
 						ReverseCooldown = true,
 						ColorByCategory = true,
 						MaxIcons = 5,
+						ShowMilliseconds = false,
 					},
 
 					ShowTooltips = false,
@@ -291,6 +295,7 @@ local dbDefaults = {
 						ReverseCooldown = true,
 						ColorByCategory = true,
 						MaxIcons = 5,
+						ShowMilliseconds = false,
 					},
 
 					ShowTooltips = false,
@@ -429,29 +434,31 @@ local dbDefaults = {
 				ShowTooltips = false,
 			},
 		},
-		---@class FriendlyCooldownTrackerModuleOptions，lnui
+		---@class FriendlyCooldownTrackerModuleOptions
 		---@field DisabledSpells table<number, boolean> SpellIds excluded from the static-ability display; keyed by SpellId, value true. Treated as an opaque user hash — CleanTable must not recurse into it.
 		FriendlyCooldownTrackerModule = {
 			Enabled = {
-				World = false,
-				Arena = false,
+				World = true,
+				Arena = true,
 				BattleGrounds = false,
-				Dungeons = false,
+				Dungeons = true,
 				Raid = false,
 			},
 			DisabledSpells = {},
 
 			---@class FriendlyCooldownTrackerAnchorOptions
 			---@field IconSpacing number
+			---@field Predictive boolean When true, icons glow and show a countdown while a buff is active before the cooldown timer is committed.
 			Default = {
 				Grow = "LEFT",
 				Offset = { X = -2, Y = 0 },
 				ExcludeSelf = false,
 				ShowTooltips = true,
 				ShowTrinket = true,
+				Predictive = true,
 				IconSpacing = 2,
 				Icons = {
-					Size = 40,
+					Size = 20,--lnui
 					ReverseCooldown = true,
 					DesaturateOnCooldown = false,
 					MaxIcons = 10,
@@ -467,6 +474,7 @@ local dbDefaults = {
 				ExcludeSelf = false,
 				ShowTooltips = true,
 				ShowTrinket = true,
+				Predictive = true,
 				IconSpacing = 2,
 				Icons = {
 					Size = 20,
@@ -476,6 +484,45 @@ local dbDefaults = {
 					Rows = 1,
 					Columns = 1,
 				},
+			},
+		},
+
+		---@class EnemyCooldownTrackerModuleOptions
+		---@field DisabledSpells table<number, boolean> SpellIds excluded from the display; keyed by SpellId, value true. Treated as an opaque user hash — CleanTable must not recurse into it.
+		EnemyCooldownTrackerModule = {
+			Enabled = {
+				World = false,
+				Arena = true,
+				BattleGrounds = false,
+				Dungeons = false,
+				Raid = false,
+			},
+
+			DisabledSpells = {},
+
+			DisplayMode  = "Linear",
+			ShowTooltips = false,
+			IconSpacing  = 2,
+			EntrySpacing = 4,
+
+			Icons = {
+				Size            = 40,
+				ReverseCooldown = true,
+			},
+
+			---@class EcdArenaFramesOptions
+			ArenaFrames = {
+				Grow   = "RIGHT",
+				Offset = { X = 58, Y = 0 },
+			},
+
+			---@class EcdLinearOptions
+			Linear = {
+				Point         = "CENTER",
+				RelativeTo    = "UIParent",
+				RelativePoint = "CENTER",
+				X             = 0,
+				Y             = -100,
 			},
 		},
 
@@ -2128,6 +2175,83 @@ function M:UpgradeToVersion38(vars)
 	return true
 end
 
+function M:UpgradeToVersion39(vars)
+	if vars.Version ~= 38 then return false end
+
+	table.insert(vars.WhatsNew, L["HEADS UP: Blizzard is making changes in patch 12.0.5 (April 21st) that will severely reduce the accuracy of friendly CD tracking, kill cooldown glow on press, and completely remove PvP enemy kick tracking. So please be aware that tracking will lose accuracy soon."])
+
+	vars.NotifiedChanges = false
+	vars.Version = 39
+	return true
+end
+
+function M:UpgradeToVersion40(vars)
+	if vars.Version ~= 39 then return false end
+
+	-- Rename "夏一可.ogg" → "XiaYike.ogg" in the three known Sound.File locations.
+	local function RenameSound(modules)
+		if not modules then return end
+
+		local healer = modules.HealerCCModule
+		if healer and healer.Sound and healer.Sound.File == "夏一可.ogg" then
+			healer.Sound.File = "XiaYike.ogg"
+		end
+
+		local alerts = modules.AlertsModule
+		if alerts and alerts.Sound then
+			if alerts.Sound.Important and alerts.Sound.Important.File == "夏一可.ogg" then
+				alerts.Sound.Important.File = "XiaYike.ogg"
+			end
+			if alerts.Sound.Defensive and alerts.Sound.Defensive.File == "夏一可.ogg" then
+				alerts.Sound.Defensive.File = "XiaYike.ogg"
+			end
+		end
+	end
+
+	RenameSound(vars.Modules)
+
+	if vars.Profiles then
+		for _, profile in pairs(vars.Profiles) do
+			RenameSound(profile.Modules)
+		end
+	end
+
+	vars.Version = 40
+	return true
+end
+
+function M:UpgradeToVersion41(vars)
+	if vars.Version ~= 40 then return false end
+
+	-- Add DisabledSpells to EnemyCooldownTrackerModule (new spell-filter feature).
+	-- DisabledSpells is an opaque user hash; initialise to empty for existing installs.
+	local ecd = vars.Modules and vars.Modules.EnemyCooldownTrackerModule
+	if ecd and ecd.DisabledSpells == nil then
+		ecd.DisabledSpells = {}
+	end
+
+	vars.Version = 41
+	return true
+end
+
+function M:UpgradeToVersion42(vars)
+	if vars.Version ~= 41 then return false end
+
+	vars.Version = 42
+	return true
+end
+
+function M:UpgradeToVersion43(vars)
+	if vars.Version ~= 42 then return false end
+
+	vars.WhatsNew = vars.WhatsNew or {}
+	table.insert(vars.WhatsNew, L[" - Added enemy cooldown tracking module."])
+	vars.NotifiedChanges = false
+
+	vars.Version = 43
+	return true
+end
+
 ---@return boolean true if any deferred migrations were applied
 function M:RunDeferredMigrations(vars)
 	local applied = false
@@ -2169,9 +2293,11 @@ local function SaveOpaqueCaches(vars)
 	end
 	-- DisabledSpells is a user-edited hash (spellId -> true) nested inside the module options.
 	-- CleanTable would strip all SpellId keys because none are in the empty-table schema, so
-	-- we save and restore it the same way as the top-level opaque caches above.
+	-- we save and restore each module's DisabledSpells the same way as top-level opaque caches.
 	local fcdModule = vars.Modules and vars.Modules.FriendlyCooldownTrackerModule
 	saved._FcdDisabledSpells = fcdModule and mini:CopyValueOrTable(fcdModule.DisabledSpells) or {}
+	local ecdModule = vars.Modules and vars.Modules.EnemyCooldownTrackerModule
+	saved._EcdDisabledSpells = ecdModule and mini:CopyValueOrTable(ecdModule.DisabledSpells) or {}
 	return saved
 end
 
@@ -2182,6 +2308,10 @@ local function RestoreOpaqueCaches(vars, saved)
 	local fcdModule = vars.Modules and vars.Modules.FriendlyCooldownTrackerModule
 	if fcdModule then
 		fcdModule.DisabledSpells = saved._FcdDisabledSpells or {}
+	end
+	local ecdModule = vars.Modules and vars.Modules.EnemyCooldownTrackerModule
+	if ecdModule then
+		ecdModule.DisabledSpells = saved._EcdDisabledSpells or {}
 	end
 end
 

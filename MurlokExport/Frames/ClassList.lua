@@ -108,21 +108,15 @@ ClassConfig = {
 	}
 }
 
-local function GetPlayerClassSpec()
-    local specId = GetSpecializationInfo(GetSpecialization())
-	local _, classId = UnitClassBase("player")
-    return classId, specId
-end
-
 ClassListFrameMixin = {}
 function ClassListFrameMixin:OnLoad()
 	local tabConfig = {}
-	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, atlas = "GM-icon-difficulty-mythicSelected"}
-	tabConfig[2] = {title = MURLOKEXPORT_TAB_SOLO_PVP, atlas = "UI-HUD-UnitFrame-Player-PVP-FFAIcon"}
-	tabConfig[3] = {title = MURLOKEXPORT_TAB_2V2_PVP, atlas = "UI-EventPoi-pvp"}
-	tabConfig[4] = {title = MURLOKEXPORT_TAB_3V3_PVP, atlas = "pvptalents-warmode-swords"}
-	tabConfig[5] = {title = MURLOKEXPORT_TAB_BLITZ_PVP, atlas = "icon_trackedbuffs"}
-	tabConfig[6] = {title = MURLOKEXPORT_TAB_RBG_PVP, atlas = "ColumnIcon-FlagCapture2"}
+	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, content = "mm+", atlas = "GM-icon-difficulty-mythicSelected"}
+	tabConfig[2] = {title = MURLOKEXPORT_TAB_SOLO_PVP, content = "solo", atlas = "UI-HUD-UnitFrame-Player-PVP-FFAIcon"}
+	tabConfig[3] = {title = MURLOKEXPORT_TAB_2V2_PVP, content = "2v2", atlas = "UI-EventPoi-pvp"}
+	tabConfig[4] = {title = MURLOKEXPORT_TAB_3V3_PVP, content = "3v3", atlas = "pvptalents-warmode-swords"}
+	tabConfig[5] = {title = MURLOKEXPORT_TAB_BLITZ_PVP, content = "blitz", atlas = "icon_trackedbuffs"}
+	tabConfig[6] = {title = MURLOKEXPORT_TAB_RBG_PVP, content = "rbg", atlas = "ColumnIcon-FlagCapture2"}
 	self:SetTabs(UIMurlokExport, tabConfig)
 
 	local classView = CreateScrollBoxListLinearView()
@@ -136,10 +130,10 @@ end
 function ClassListFrameMixin:OnShow()
 	self:SelectedTabOnClick()
 
-	local classId, specId = GetPlayerClassSpec()
+	local classId, specId, heroId = core:GetPlayerClassSpecHero()
 	if self.activeClassId == nil and self.activeSpecId == nil and self.activeHero == nil then
-		local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return edata.classId == classId and edata.specId == specId end)
-		if button then
+		local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return edata.classId == classId and edata.specId == specId and (heroId == nil or edata.heroId == heroId) end)
+		if button and not UIMurlokExport.TraitsTreeFrame:GetPreviewMode() then
 			button:OnClick("LeftButton")
 		end
 	end
@@ -148,7 +142,7 @@ end
 function ClassListFrameMixin:UpdateClassList(content)
 	local newDataProvider = CreateDataProvider()
 	local index = 0
-	local classId = GetPlayerClassSpec()
+	local classId = core:GetPlayerClassSpecHero()
 	if MurlokExport[content] then
 		for class, config in core:Pairs(MurlokExport[content]) do
 			if ClassConfig[class].class.id == classId then
@@ -230,13 +224,12 @@ function ClassListFrameMixin:SelectedTabOnClick()
 end
 
 function ClassListFrameMixin:TabOnClick(tab)
-	local tabToContent = {'mm+', 'solo', '2v2', '3v3', 'blitz', 'rbg'}
-	self:UpdateClassList(tabToContent[tab:GetID()])
+	self:UpdateClassList(tab.displayMode)
 	if self.activeClassId and self.activeSpecId and self.activeHero then
 		local function predicate(edata) return edata.classId == self.activeClassId and edata.specId == self.activeSpecId and edata.hero == self.activeHero end
     	local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return predicate(edata) end)
-		if button then
-			-- self.ClassScrollBox:ScrollToElementDataByPredicate(function(edata) return predicate(edata) end, button.elementData, ScrollBoxConstants.AlignNearest, true)
+		if button and not UIMurlokExport.TraitsTreeFrame:GetPreviewMode() then
+			-- self.ClassScrollBox:ScrollToElementDataByPredicate(function(edata) return predicate(edata) end, button.elementData, ScrollBoxConstants.AlignNearest, true)			
 			button:OnClick("LeftButton")
 		end
 	end
@@ -245,7 +238,7 @@ end
 
 function ClassListFrameMixin:SetDisplayMode(tab)
 	if tab.displayMode == self.displayMode then
-		return;
+		return
 	end
 
 	self.displayMode = tab.displayMode
@@ -256,13 +249,14 @@ function ClassListFrameMixin:SetDisplayMode(tab)
 		frame:SetChecked(checked)
 	end
 
+	UIMurlokExport.TraitsTreeFrame:SetPreviewMode(false)
 	self:TabOnClick(tab)
 end
 
 function ClassListFrameMixin:SetTabs(frame, tabConfig)
 	local function TabHandler(tab, button, upInside)
 		if button == "LeftButton" and upInside then
-			self:SetDisplayMode(tab);
+			self:SetDisplayMode(tab)
 		end
 	end
 
@@ -272,7 +266,7 @@ function ClassListFrameMixin:SetTabs(frame, tabConfig)
 		local tab = CreateFrame("Button", frameName .. "ContentTab" .. i, frame, "LargeSideTabButtonTemplate")
 		tab:SetID(i)
 		local config = tabConfig[i]
-		tab.displayMode = config.title
+		tab.displayMode = config.content
 		tab.tooltipText = config.title
 		tab.activeAtlas = config.atlas
 		tab.inactiveAtlas = config.atlas

@@ -283,14 +283,18 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
     --this further checks dont seem necessary since they dont seem to rule out any other unitiDs (all unit ids that exist also are a button and are also this frame)
 
-    --[[ BattleGroundEnemies:Debug("UpdateAll", 2)
+    -- BattleGroundEnemies:Debug("UpdateAll", 2)
 
-		local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID)
+    -- local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID)
 
-		if not playerButton then return end
-		BattleGroundEnemies:Debug("UpdateAll", 3)
-		if playerButton ~= self then return	end
-		BattleGroundEnemies:Debug("UpdateAll", 4) ]]
+    -- if not playerButton then
+    --   return
+    -- end
+    -- BattleGroundEnemies:Debug("UpdateAll", 3)
+    -- if playerButton ~= self then
+    --   return
+    -- end
+    -- BattleGroundEnemies:Debug("UpdateAll", 4)
 
     if updateStuffWithEvents then
       self:UNIT_POWER_FREQUENT(unitID)
@@ -703,15 +707,17 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
         self:Debug("something went wrong in ApplyModuleSettings")
       end
     until allModulesSet or i > 10 --maxium of 10 tries
+    -- Disabled Power frame is collapsed/repositioned, so anchor highlight to healthBar instead.
+    local bottomAnchor = self.Power.Enabled and self.Power or self.healthBar
     self.MyTarget:SetParent(self)
     self.MyTarget:ClearAllPoints()
     self.MyTarget:SetPoint("TOPLEFT", self.healthBar, "TOPLEFT")
-    self.MyTarget:SetPoint("BOTTOMRIGHT", self.Power, "BOTTOMRIGHT")
+    self.MyTarget:SetPoint("BOTTOMRIGHT", bottomAnchor, "BOTTOMRIGHT")
     self.MyTarget:SetFrameLevel(self.Power:GetFrameLevel() + 5)
     self.MyFocus:SetParent(self)
     self.MyFocus:ClearAllPoints()
     self.MyFocus:SetPoint("TOPLEFT", self.healthBar, "TOPLEFT")
-    self.MyFocus:SetPoint("BOTTOMRIGHT", self.Power, "BOTTOMRIGHT")
+    self.MyFocus:SetPoint("BOTTOMRIGHT", bottomAnchor, "BOTTOMRIGHT")
     self.MyFocus:SetFrameLevel(self.Power:GetFrameLevel() + 5)
   end
 
@@ -938,26 +944,22 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   end
 
   local maxHealths = {} --key = playerbutton, value = {}
-  local deadPlayers = {}
 
   function playerButton:FakeUnitHealth()
-    local now = GetTime()
-    if deadPlayers[self] then
-      --this player is dead, check if we can revive him
-      if deadPlayers[self] + 26 < now then -- he died more than 26 seconds ago
-        deadPlayers[self] = nil
-      else
-        return 0 -- let the player be dead
-      end
+    -- Dead players stay at 0 until the respawn cooldown on the ObjectiveAndRespawn
+    -- module fires PlayerIsAlive via its OnCooldownDone handler.
+    if self.isDead then
+      return 0
     end
     local maxHealth = self:FakeUnitHealthMax()
 
-    local health = math_random(0, 100)
-    if health == 0 then
-      deadPlayers[self] = now
+    local roll = math_random(0, 100)
+    if roll == 0 then
+      -- Trigger the real dead-state so the graveyard icon and respawn timer show.
+      self:PlayerIsDead()
       return 0
     else
-      return math_floor((health / 100) * maxHealth)
+      return math_floor((roll / 100) * maxHealth)
     end
   end
 
@@ -969,22 +971,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       maxHealths[self] = playerMaxHealth
     end
     return maxHealths[self]
-  end
-
-  function playerButton:FakeUnitHealthMissing()
-    local health = self:FakeUnitHealth()
-    local maxHealth = self:FakeUnitHealthMax()
-    return maxHealth - health
-  end
-
-  function playerButton:FakeUnitHealthPercent()
-    local health = self:FakeUnitHealth()
-    local maxHealth = self:FakeUnitHealthMax()
-    if maxHealth > 0 then
-      return (health / maxHealth) * 100 -- Return 0-100 percentage
-    else
-      return 0
-    end
   end
 
   function playerButton:UpdateHealth(unitID, health, healthMissing, healthPercent, maxHealth)
@@ -1013,47 +999,46 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
 
     local isAlly = not self.PlayerIsEnemy
-
     if not isAlly and not self.isShown then
       return
     end
 
-    -- For enemies: always query health from the button's primary unitID (self.unitID)
-    -- rather than whatever unitID triggered the event. Different tokens ("target",
-    -- "nameplate3", "raid5target") can return different display-health values for the
-    -- same enemy, causing jitter. The event is just a notification; read from one source.
+    -- Always query health from the button's primary unitID (self.unitID) rather
+    -- than whatever unitID triggered the event. Different tokens ("target",
+    -- "nameplate3", "arena2target") can return different display-health values
+    -- for the same player, causing jitter. Compound tokens like "arena2target"
+    -- are also rejected by UnitHealth in 12.0+.
     local queryID = unitID
-    if not isAlly and self.unitID then
+    if self.unitID then
       queryID = self.unitID
     end
 
     local health, healthMissing, healthPercent, maxHealth
     if self.PlayerDetails.isFakePlayer then
-      health = self:FakeUnitHealth()
-      healthMissing = self:FakeUnitHealthMissing()
-      healthPercent = self:FakeUnitHealthPercent()
       maxHealth = self:FakeUnitHealthMax()
+      health = self:FakeUnitHealth()
+      healthMissing = maxHealth - health
+      healthPercent = maxHealth > 0 and (health / maxHealth) * 100 or 0
     elseif isAlly then
-      health = UnitHealth(queryID)
-      healthMissing = UnitHealthMissing(queryID)
-      maxHealth = UnitHealthMax(queryID)
-      healthPercent = UnitHealthPercent(queryID, true, CurveConstants.ScaleTo100)
-    else
-      local ok, h = pcall(UnitHealth, queryID, true)
-      if not ok then
-        return
-      end
-      local ok2, hMissing = pcall(UnitHealthMissing, queryID, true)
+      local ok, h = pcall(UnitHealth, queryID)
+      local ok2, hMissing = pcall(UnitHealthMissing, queryID)
       local ok3, hMax = pcall(UnitHealthMax, queryID)
-      if not ok3 then
-        return
-      end
       local ok4, hPct = pcall(UnitHealthPercent, queryID, true, CurveConstants.ScaleTo100)
 
-      health = h
+      health = (ok and h) or nil
       healthMissing = (ok2 and hMissing) or nil
       healthPercent = (ok4 and hPct) or nil
-      maxHealth = hMax
+      maxHealth = (ok3 and hMax) or nil
+    else
+      local ok, h = pcall(UnitHealth, queryID, true)
+      local ok2, hMissing = pcall(UnitHealthMissing, queryID, true)
+      local ok3, hMax = pcall(UnitHealthMax, queryID)
+      local ok4, hPct = pcall(UnitHealthPercent, queryID, true, CurveConstants.ScaleTo100)
+
+      health = (ok and h) or nil
+      healthMissing = (ok2 and hMissing) or nil
+      healthPercent = (ok4 and hPct) or nil
+      maxHealth = (ok3 and hMax) or nil
     end
 
     self:UpdateHealth(queryID, health, healthMissing, healthPercent, maxHealth)
@@ -1087,6 +1072,7 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   -- Shows/Hides targeting indicators for a button
   function playerButton:UpdateTargetIndicators()
     self:DispatchEvent("UpdateTargetIndicators")
+
     local isAlly = false
     local isPlayer = false
 
@@ -1107,31 +1093,28 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
 
     local enemyTargets = i
 
-    --[[
-		if BattleGroundEnemies:GetActiveStates().isRatedBG then
-			if isAlly then
-				if BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Enabled then
-					if enemyTargets >= (BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Amount or 1) then
-						local path = LSM:Fetch("sound", BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Sound,
-							true)
-						if path then
-							PlaySoundFile(path, "Master")
-						end
-					end
-				end
-			end
-			if isPlayer then
-				if BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Enabled then
-					if enemyTargets >= BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Amount then
-						local path = LSM:Fetch("sound", BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Sound, true)
-						if path then
-							PlaySoundFile(path, "Master")
-						end
-					end
-				end
-			end
-		end
-]]
+    -- if BattleGroundEnemies:GetActiveStates().isRatedBG then
+    --   if isAlly then
+    --     if BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Enabled then
+    --       if enemyTargets >= (BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Amount or 1) then
+    --         local path = LSM:Fetch("sound", BattleGroundEnemies.db.profile.RBG.EnemiesTargetingAllies_Sound, true)
+    --         if path then
+    --           PlaySoundFile(path, "Master")
+    --         end
+    --       end
+    --     end
+    --   end
+    --   if isPlayer then
+    --     if BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Enabled then
+    --       if enemyTargets >= BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Amount then
+    --         local path = LSM:Fetch("sound", BattleGroundEnemies.db.profile.RBG.EnemiesTargetingMe_Sound, true)
+    --         if path then
+    --           PlaySoundFile(path, "Master")
+    --         end
+    --       end
+    --     end
+    --   end
+    -- end
   end
 
   function playerButton:UpdateRange(inRange, forceUpdate)
@@ -1207,7 +1190,6 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
 
     local myInRange = false
-
     -- Range helpers: shortest distance to longest distance.
     -- checkInteractDist (11-28y) -> isItemInRange (38-50y) -> isSpellInRange (15-40y class)
     if UnitExists(unitID) then
@@ -1274,8 +1256,9 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if not self.isShown then
       return
     end
-    -- Use primary unitID for consistency (same reason as UNIT_HEALTH)
-    local queryID = (self.PlayerIsEnemy and self.unitID) or unitID
+    -- Use primary unitID for consistency (same reason as UNIT_HEALTH).
+    -- Avoids compound tokens like "arena2target" which are rejected in 12.0+.
+    local queryID = self.unitID or unitID
     self:DispatchEvent("UpdatePower", queryID, powerToken)
   end
 
@@ -1520,6 +1503,7 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       playerButton[moduleName].moduleName = moduleName
     end
   end
+
   playerButton:SetScript("OnAttributeChanged", function(self, name, value)
     if name == "unit" then
       if value then

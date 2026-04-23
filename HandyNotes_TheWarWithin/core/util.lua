@@ -13,19 +13,13 @@ end
 
 function NameResolver:Prepare(link)
     if self:IsLink(link) and not (self.cache[link] or self.prepared[link]) then
-        -- use a separate tooltip to spam load NPC names, doing this with the
-        -- main tooltip can sometimes cause it to become unresponsive and never
-        -- update its text until a reload
         C_TooltipInfo.GetHyperlink(link)
         self.prepared[link] = true
     end
 end
 
 function NameResolver:Resolve(link)
-    -- may be passed a raw name or a hyperlink to be resolved
     if not self:IsLink(link) then return link or UNKNOWN end
-
-    -- all npcs must be prepared ahead of time to avoid breaking the resolver
     if not self.prepared[link] then
         ns.Debug('ERROR: npc link not prepared:', link)
     end
@@ -51,28 +45,101 @@ end
 ------------------------------- CALENDAR EVENTS -------------------------------
 -------------------------------------------------------------------------------
 
+-- 修复：12.0战斗中日历事件字段可能为secret，不能作为表键
+-- 改用纯本地字符串+索引作为键，所有event字段访问加pcall
 local activeCalenderEvents = {}
-local function UpdateActiveCalendarEvents()
-    -- set Calendar to current month
-    local current = C_DateAndTime.GetCurrentCalendarTime()
-    C_Calendar.SetAbsMonth(current.month, current.year)
+local activeCalenderEventSet = {}
 
-    wipe(activeCalenderEvents)
-    local day = current.monthDay
-    for i = 1, C_Calendar.GetNumDayEvents(0, day) do
-        local event = C_Calendar.GetDayEvent(0, day, i)
-        activeCalenderEvents[event.eventID] = true
+local function UpdateActiveCalendarEvents()
+    -- 关键修复1：如果在战斗中，延迟到脱战后执行，避免API返回secret值
+    if InCombatLockdown() then
+        C_Timer.After(2, UpdateActiveCalendarEvents)
+        return
     end
 
-    -- hours until midnight + minutes unit midnight + 5 extra seconds
-    local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 +
-                        5
-    -- this will call UpdateActiveCalendarEvents after midnight
+    local current = C_DateAndTime.GetCurrentCalendarTime()
+    
+    -- 安全设置月份
+    local ok = pcall(function()
+        C_Calendar.SetAbsMonth(current.month, current.year)
+    end)
+    if not ok then
+        -- API不可用，5分钟后重试
+        C_Timer.After(300, UpdateActiveCalendarEvents)
+        return
+    end
+
+    wipe(activeCalenderEvents)
+    wipe(activeCalenderEventSet)
+
+    local day = current.monthDay
+    local numEvents = C_Calendar.GetNumDayEvents(0, day)
+
+    for i = 1, numEvents do
+        -- 关键修复2：安全获取事件对象
+        local success, event = pcall(C_Calendar.GetDayEvent, 0, day, i)
+        
+        if success and event then
+            -- 关键修复3：表键使用纯字符串+索引，绝不使用event中的任何字段
+            -- 避免 "table index is secret" 错误
+            local safeKey = "cal_evt_" .. day .. "_" .. i
+            
+            -- 尝试获取事件信息用于显示，但失败不影响核心功能
+            local title, calendarType, eventType, hour, minute
+            
+            success, title = pcall(function() return event.title end)
+            if not success then title = nil end
+            
+            success, calendarType = pcall(function() return event.calendarType end)
+            if not success then calendarType = nil end
+            
+            success, eventType = pcall(function() return event.eventType end)
+            if not success then eventType = nil end
+            
+            success, hour = pcall(function() return event.hour end)
+            if not success then hour = nil end
+            
+            success, minute = pcall(function() return event.minute end)
+            if not success then minute = nil end
+            
+            -- 安全地存储数据
+            local entry = {
+                key = safeKey,
+                title = title,
+                calendarType = calendarType,
+                eventType = eventType,
+                hour = hour,
+                minute = minute,
+                index = i
+            }
+            
+            table.insert(activeCalenderEvents, entry)
+            activeCalenderEventSet[safeKey] = true
+        end
+    end
+
+    local nextDay = (((23 - current.hour) * 60) + (60 - current.minute)) * 60 + 5
     C_Timer.After(nextDay, UpdateActiveCalendarEvents)
 end
 
 local function IsCalendarEventActive(eventID)
-    return activeCalenderEvents[eventID] and true or false
+    if not eventID then return false end
+    
+    -- 关键修复4：安全转换eventID，防止传入的ID本身也是secret
+    local success, idString = pcall(tostring, eventID)
+    if success and idString then
+        -- 先尝试直接匹配（兼容旧版传入字符串的情况）
+        if activeCalenderEventSet[idString] then return true end
+        
+        -- 尝试匹配存储的key
+        for _, event in ipairs(activeCalenderEvents) do
+            if event.key == idString then
+                return true
+            end
+        end
+    end
+    
+    return false
 end
 
 -------------------------------------------------------------------------------
@@ -86,17 +153,16 @@ local function PrepareLinks(str)
         if type == 'npc' then
             NameResolver:Prepare(('unit:Creature-0-0-0-0-%d'):format(id))
         elseif type == 'item' then
-            C_Item.RequestLoadItemDataByID(id) -- prime item info
+            C_Item.RequestLoadItemDataByID(id)
         elseif type == 'daily' or type == 'quest' then
-            C_QuestLog.RequestLoadQuestByID(id) -- prime quest title
+            C_QuestLog.RequestLoadQuestByID(id)
         elseif type == 'spell' then
-            C_Spell.RequestLoadSpellData(id) -- prime spell info
+            C_Spell.RequestLoadSpellData(id)
         end
     end
 end
 
 local function RenderLinks(str, nameOnly)
-    -- render numeric ids
     local links, _ = str:gsub('{(%l+):(%d+)(%l*)}', function(type, id, suffix)
         id = tonumber(id)
         if type == 'npc' then
@@ -126,7 +192,7 @@ local function RenderLinks(str, nameOnly)
         elseif type == 'faction' then
             local name = ns.api.GetFactionInfoByID(id)
             if nameOnly then return name end
-            return ns.color.NPC(name) -- TODO: colorize based on standing?
+            return ns.color.NPC(name)
         elseif type == 'item' then
             local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
             if link and icon then
@@ -162,7 +228,7 @@ local function RenderLinks(str, nameOnly)
         end
         return type .. '+' .. id
     end)
-    -- render commonly colored text
+    
     local function renderNonNumeric(str, nameOnly)
         local result = str:gsub('{(%l+):([^{}]+)}', function(type, text)
             if nameOnly then return text end
@@ -236,16 +302,6 @@ end
 ------------------------------ LOCALE FUNCTIONS -------------------------------
 -------------------------------------------------------------------------------
 
---[[
-
-Wrap the AceLocale NewLocale() function to return a slightly modified locale
-table. This table will ignore assignments of `nil`, allowing locales to include
-noop translation lines in their files without overriding the default enUS
-strings. This allows us to keep all the locale files in sync with the exact
-same keys in the exact same order even before actual translations are done.
-
---]]
-
 local AceLocale = LibStub('AceLocale-3.0')
 local LOCALES = {}
 
@@ -269,7 +325,6 @@ end
 -------------------------------------------------------------------------------
 
 local function AsTable(value, class)
-    -- normalize to table of scalars
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {value} end
     if class and ns.IsInstance(value, class) then return {value} end
@@ -277,7 +332,6 @@ local function AsTable(value, class)
 end
 
 local function AsIDTable(value)
-    -- normalize to table of id objects
     if type(value) == 'nil' then return end
     if type(value) ~= 'table' then return {{id = value}} end
     if value.id then return {value} end
@@ -298,7 +352,7 @@ local function FormatReputation(amount)
         if amount < v then return amount .. '/' .. v end
         amount = amount - v
     end
-    return tostring(amount) -- shouldn't get here
+    return tostring(amount)
 end
 
 -------------------------------------------------------------------------------

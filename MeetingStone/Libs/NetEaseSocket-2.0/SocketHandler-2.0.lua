@@ -1,4 +1,3 @@
-
 local CallbackHandler = LibStub('CallbackHandler-1.0')
 local SocketMiddleware = LibStub('NetEaseSocketMiddleware-2.0')
 local BroadMiddleware = LibStub('NetEaseBroadMiddleware-2.0')
@@ -253,6 +252,9 @@ function SocketHandler:GetConnectKey()
 end
 
 function SocketHandler:SetChannel(channelName)
+    -- 修复：将受保护的字符串转换为普通字符串
+    channelName = channelName and tostring(channelName)
+    
     if self.channelName and self.channelName ~= channelName then
         if channels[self.channelName] then
             channels[self.channelName][self] = nil
@@ -312,6 +314,9 @@ AceEvent:Embed(EventHandler)
 AceTimer:Embed(EventHandler)
 
 function EventHandler:CHAT_MSG_CHANNEL_NOTICE(_, event, _, _, _, _, _, _, id, channelName)
+    -- 修复：将受保护的字符串转换为普通字符串
+    channelName = channelName and tostring(channelName)
+    
     local callback = SocketHandler[event]
     if callback and channels[channelName] then
         for handler in pairs(channels[channelName]) do
@@ -415,7 +420,8 @@ if not SocketHandler.hooked then
     local orig_GetChannelDisplayInfo = GetChannelDisplayInfo
     function GetChannelDisplayInfo(id)
         local name, header, collapsed, channelNumber, count, active, category, voiceEnabled, voiceActive = orig_GetChannelDisplayInfo(id)
-        if channels[name] then
+        -- 修复：将受保护的字符串转换为普通字符串进行比较
+        if name and channels[tostring(name)] then
             active = nil
         end
         return name, header, collapsed, channelNumber, count, active, category, voiceEnabled, voiceActive
@@ -424,7 +430,8 @@ if not SocketHandler.hooked then
     hooksecurefunc('CreateChatChannelList', function()
         for i = #CHAT_CONFIG_CHANNEL_LIST, 1, -1 do
             local v = CHAT_CONFIG_CHANNEL_LIST[i]
-            if channels[v.channelName] then
+            -- 修复：将受保护的字符串转换为普通字符串进行比较
+            if v.channelName and channels[tostring(v.channelName)] then
                 tremove(CHAT_CONFIG_CHANNEL_LIST, i)
             end
         end

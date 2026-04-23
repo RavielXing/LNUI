@@ -64,10 +64,32 @@ function AddOn:checkInGroupOrRaid()
     return (IsInGroup() or IsInRaid()) and true or false
 end
 
+-- 辅助函数：检查值是否为 Secret String（魔兽世界12.0+ 的安全机制）
+-- 在副本战斗中，某些系统消息会被标记为 Secret String，无法被插件处理
+local function IsSecretString(value)
+    -- 使用 Blizzard 提供的 SecretUtil API（如果可用）
+    if SecretUtil and SecretUtil.IsSecretValue then
+        return SecretUtil.IsSecretValue(value)
+    end
+    
+    -- 备选方案：尝试进行字符串操作，如果失败则说明是 Secret String
+    -- 但这种方式会触发错误，所以优先使用上面的 API
+    local success = pcall(function()
+        local _ = tostring(value) .. ""
+        local _ = string.match(tostring(value), "test")
+    end)
+    return not success
+end
+
 function AddOn:kirriGetLinkDebug(message)
     local LOOT_ITEM_PATTERN = _G['LOOT_ITEM_SELF']:gsub("%%s", "(.+)")
     
-    -- 同样添加转换
+    -- 防御性检查：如果是 Secret String，直接返回 nil
+    if IsSecretString(message) then
+        return nil
+    end
+    
+    -- 确保转换为普通字符串（非 Secret String 情况下 tostring 是安全的）
     message = tostring(message)
     local link = string.match(message, LOOT_ITEM_PATTERN)
 
@@ -81,7 +103,14 @@ end
 function AddOn:getItemLinkFromChat(message)
     self.Debug("getItemLinkFromChat")
     
-    -- 新增：将受保护的聊天消息转换为普通字符串
+    -- 防御性检查：如果是 Secret String，直接返回 nil
+    -- 在副本战斗中，CHAT_MSG_LOOT 事件有时会携带受保护的字符串
+    if IsSecretString(message) then
+        self.Debug("Secret String detected, skipping")
+        return nil
+    end
+    
+    -- 确保转换为普通字符串
     message = tostring(message)
     
     local LOOT_ITEM_PATTERN = _G['LOOT_ITEM']:gsub("%%s", "(.+)")
@@ -121,6 +150,14 @@ end
 function AddOn:CHAT_MSG_LOOT(...)
     self.Debug("CHAT_MSG_LOOT")
     local message, _, _, _, looter = ...
+    
+    -- 防御性检查：如果 message 是 Secret String，直接返回
+    -- 这是魔兽世界12.0+ 在副本战斗中的安全机制
+    if IsSecretString(message) then
+        self.Debug("CHAT_MSG_LOOT: Secret String detected, skipping")
+        return
+    end
+    
     local messageItemLink = self:getItemLinkFromChat(message)
 
     if not messageItemLink then

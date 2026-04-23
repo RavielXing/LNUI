@@ -18,24 +18,34 @@ local unitFlagsCallbacks = {}
 local debuffEvidenceCallbacks = {}
 -- Scratch table reused by FireAuraChanged to avoid per-event allocation.
 local candidateUnitsScratch = {}
+-- Scratch set reused by FireAuraChanged to deduplicate unit tokens.
+local candidateSeenScratch = {}
 
 local function FireAuraChanged(entry, watcher)
-	-- Build candidateUnits from all currently-watched entries, reusing the scratch table.
+	-- Build a deduplicated candidateUnits list from all currently-watched entries.
+	-- Multiple anchor frames can share the same unit token (e.g. 41 frames all pointing to "player"),
+	-- so deduplication is required to avoid redundant cast-snapshot lookups and flooding debug output.
 	local t = candidateUnitsScratch
+	local seen = candidateSeenScratch
 	local n = 0
 	for e in pairs(watched) do
-		n = n + 1
-		t[n] = e.Unit
+		local u = e.Unit
+		if not seen[u] then
+			seen[u] = true
+			n = n + 1
+			t[n] = u
+		end
 	end
-	for i = n + 1, #t do t[i] = nil end -- trim tail from a prior larger raid group
+	for i = n + 1, #t do t[i] = nil end -- trim tail from a prior larger group
+	for k in pairs(seen) do seen[k] = nil end -- reset seen set for next call
 	for _, fn in ipairs(auraChangedCallbacks) do
 		fn(entry, watcher, t)
 	end
 end
 
-local function FireCast(unit)
+local function FireCast(unit, spellId)
 	for _, fn in ipairs(castCallbacks) do
-		fn(unit)
+		fn(unit, spellId)
 	end
 end
 
@@ -63,11 +73,9 @@ local function CreateCastEventFrame(entry)
 		-- Use entry.Unit rather than a closed-over unit string so that if the anchor
 		-- is reassigned after a unit token change, evidence is keyed to the current unit.
 		local u = entry.Unit
-		if UnitCanAttack("player", u) then
-			return
-		end
 		if event == "UNIT_SPELLCAST_SUCCEEDED" then
-			FireCast(u)
+			local _, _, spellId = ...
+			FireCast(u, spellId)
 		elseif event == "UNIT_FLAGS" then
 			FireUnitFlags(u)
 		elseif event == "UNIT_AURA" then
@@ -91,9 +99,6 @@ local function MakeWatcher(entry)
 	local watcher = unitAuraWatcher:New(entry.Unit, nil, { Defensives = true, Important = true })
 	watcher:RegisterCallback(function(w)
 		if testModeActive then
-			return
-		end
-		if UnitCanAttack("player", entry.Unit) then
 			return
 		end
 		FireAuraChanged(entry, w)
@@ -177,7 +182,7 @@ function O:RegisterAuraChangedCallback(fn)
 end
 
 ---Registers a callback fired when a watched unit successfully casts a spell.
----@param fn fun(unit: string)
+---@param fn fun(unit: string, spellId: number)
 function O:RegisterCastCallback(fn)
 	castCallbacks[#castCallbacks + 1] = fn
 end

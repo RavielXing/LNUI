@@ -76,6 +76,17 @@
                 </Anchors>
             </Frame>
 
+			<Button name="$parentTalentImportButton" inherits="UIPanelButtonTemplate" parentKey="TalentImportButton" mixin="TalentImportButtonMixin">
+				<Size x="28" y="36"/>
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" relativeTo="$parentTraitsInset" relativePoint="BOTTOMRIGHT" x="-5" y="5"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+					<OnClick method="OnClick"/>
+				</Scripts>
+			</Button>
+
 			<Frame name="$parentTraitsBorder" parentKey="traitsBorder" frameStrata="HIGH">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeTo="$parentTraitsInset" relativePoint="TOPLEFT" x="0" y="0"/>

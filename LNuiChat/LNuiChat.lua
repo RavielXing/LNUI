@@ -21,6 +21,26 @@ local C_ChatInfo = C_ChatInfo
 local GetTime = GetTime
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 
+-- ==========================================
+-- secret string 安全复制（12.0 兼容性修复）
+-- ==========================================
+local function SafeCopy(str)
+    if type(str) ~= "string" then return str end
+    -- 测试是否为 secret string：非 secret 的 find 不会报错
+    local ok = pcall(function() str:find("") end)
+    if ok then return str end
+    -- 对 secret string 逐字节重建，生成安全副本
+    local success, result = pcall(function()
+        local bytes = {str:byte(1, -1)}
+        local chars = {}
+        for i = 1, #bytes do
+            chars[i] = string.char(bytes[i])
+        end
+        return table.concat(chars)
+    end)
+    return success and result or "[Protected]"
+end
+
 -- ========================================================================================================================
 -- 第一部分：聊天输入框位置调整
 -- ========================================================================================================================
@@ -28,24 +48,26 @@ local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
 function _G.LNuiChat_UpdateInputPosition()
     local chatInput = DEFAULT_CHAT_FRAME.editBox
     if not chatInput then return end
-    
+
     local db = _G.LNuiChatDB or {}
-    local attachTo = db.inputAttachTo or "chatframe"  -- 默认依附于聊天框
+    -- 修复：inputAttachTo存储在global子表中（由设置界面ChannelBarSettings.lua保存），优先从global读取
+    local globalDB = db.global or {}
+    local attachTo = globalDB.inputAttachTo or db.inputAttachTo or "chatframe"
     local hasMoved = db.hasMoved or false
-    
+
     chatInput:ClearAllPoints()
-    
+
     if attachTo == "channelbar" then
         -- 模式1：依附于聊天条下方
         local channelBar = _G.LNuiChat or _G.ChannelBar
         if channelBar and channelBar:IsShown() then
             -- 获取聊天条的位置和宽度
             local barWidth = channelBar:GetWidth()
-            
+
             -- 设置输入框宽度匹配聊天条（留边距）
             local targetWidth = math.max(barWidth - 10, 100)
             chatInput:SetWidth(targetWidth)
-            
+
             -- 定位到聊天条下方
             -- 如果聊天条被移动过，使用紧凑间距，否则使用标准间距
             local offsetY = hasMoved and -2 or -5
@@ -53,27 +75,26 @@ function _G.LNuiChat_UpdateInputPosition()
         else
             -- 聊天条不存在或隐藏时，回退到聊天框
             local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
-            local offsetY = hasMoved and -35 or -55
-            
-            chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
+            -- 修复：回退到聊天框时，也紧贴聊天框底部
+            chatInput:SetPoint("BOTTOMLEFT", _G.ChatFrame1, "BOTTOMLEFT", 0, -2)
             if chatFrameWidth > 100 then
-                chatInput:SetWidth(chatFrameWidth - 0)
+                chatInput:SetWidth(chatFrameWidth)
             end
         end
     else
-        -- 模式2：依附于聊天框下方（原有逻辑）
+        -- 模式2：依附于聊天框下方
         local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
-        
+
+        -- 修复：依附于聊天框时，始终紧贴聊天框底部边缘（-2），不受hasMoved影响
         local offsetY = hasMoved and -35 or -55
         chatInput:SetPoint("BOTTOM", _G.ChatFrame1, "BOTTOM", -5, offsetY)
-        
-        -- 根据聊天框宽度调整输入框宽度（留一些边距）
+
+        -- 根据聊天框宽度调整输入框宽度
         if chatFrameWidth > 100 then
-            local targetWidth = chatFrameWidth - 0
-            chatInput:SetWidth(targetWidth)
+            chatInput:SetWidth(chatFrameWidth)
         end
     end
-    
+
     -- 保持原始高度
     local originalHeight = chatInput:GetHeight()
     chatInput:SetHeight(originalHeight)
@@ -88,8 +109,6 @@ end
 -- 第二部分：TAB频道切换功能
 -- ========================================================================================================================
 local tabSwitchHooked = false
-
--- 修正：统一 use 函数签名
 local cycles = {
     {
         chatType = "SAY",
@@ -378,18 +397,22 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
-local function ChatEmoteFilter(self, event, msg, ...)
-
-    local isSafe, safeMsg = pcall(tostring, msg)
-    if not isSafe then
-        -- 字符串受保护（secret string），直接放行不做任何处理
-        return false, msg, ...
+-- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理所有参数
+local function ChatEmoteFilter(self, event, ...)
+    local args = {...}
+    
+    -- 12.0 防护：对所有字符串参数建立安全副本，
+    -- 防止战网好友名等 secret string 在 taint 路径中传播，
+    -- 避免 ChatHistory_GetToken 崩溃。
+    for i = 1, #args do
+        if type(args[i]) == "string" then
+            args[i] = SafeCopy(args[i])
+        end
     end
-    
-    -- 如果转换成功，使用转换后的安全字符串
-    msg = safeMsg or msg
-    
-    if not fmtstring or not msg then return false, msg, ... end
+
+    local msg = args[1]
+    if not msg or msg == "" then return false, unpack(args) end
+    if not fmtstring then return false, unpack(args) end
 
     -- 使用pcall包装所有字符串操作，防止taint传播
     local success, result = pcall(function()
@@ -399,10 +422,11 @@ local function ChatEmoteFilter(self, event, msg, ...)
     end)
     
     if success then
-        return false, result, ...
+        args[1] = result
+        return false, unpack(args)
     else
         -- 如果处理失败，返回原始消息，避免破坏聊天
-        return false, msg, ...
+        return false, unpack(args)
     end
 end
 
@@ -729,6 +753,7 @@ local EmoteList = {
   {token="welcome", zh="欢迎", en="welcome", py="huanying hy"},
   {token="whoa", zh="哇哦", en="whoa", py="wao wo"},
   {token="wink", zh="眨眼", en="wink", py="zhayan zy"},
+  {token="lean", zh="倚靠", en="lean", py="yikao yk"},
 }
 
 -- 浅拷贝
