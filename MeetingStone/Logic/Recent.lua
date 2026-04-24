@@ -133,8 +133,17 @@ function Recent:CacheRecent()
     local manager = self:GetRecentManager(activity:GetCode())
 
     for _, unit in IterateGroupUnits() do
-        if UnitExists(unit) and UnitName(unit) ~= UnitName('none') and not UnitIsUnit(unit, 'player') then
-            local name = UnitFullName(unit)
+        -- 修复12.0安全字符串：UnitName可能返回secret string，需tostring转换后才能比较
+        local unitName = UnitName(unit)
+        if unitName then
+            unitName = tostring(unitName)
+        end
+
+        if UnitExists(unit) and unitName and unitName ~= "none" and not UnitIsUnit(unit, 'player') then
+            -- 修复12.0安全字符串：UnitFullName可能返回secret string，需tostring转换后才能作为table索引
+            local rawFullName = UnitFullName(unit)
+            local name = rawFullName and tostring(rawFullName) or unitName
+
             local player = manager:GetUnit(name) or RecentPlayer:New(manager)
 
             player:SetName(name)

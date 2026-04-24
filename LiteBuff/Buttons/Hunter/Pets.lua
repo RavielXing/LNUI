@@ -67,14 +67,17 @@ function button:PET_STABLE_UPDATE()
 	for i = 1, 5 do
 --163uiedit
 		local icon, name --= GetStablePetInfo(i)
-        local spellID, isKnown = GetFlyoutSlotInfo(9, i);
-        if spellID and isKnown then
-            icon = GetSpellTexture(spellID)
-            local petIndex, petName = GetCallPetSpellInfo(spellID);
-            if petIndex and petName and petName~="" then
-                name = petName
-            end
-        end
+		local spellID, isKnown = GetFlyoutSlotInfo(9, i);
+		if spellID and isKnown then
+			icon = GetSpellTexture(spellID)
+			local petIndex, petName = GetCallPetSpellInfo(spellID);
+			if petIndex and petName then
+				petName = tostring(petName)
+				if petName ~= "" then
+					name = petName
+				end
+			end
+		end
 		if icon and name then
 			spellList[i].icon = icon
 			spellList[i].spell = name
@@ -100,13 +103,16 @@ function button:OnUpdateTimer()
 	if petAlive and petName and petIcon then
 		local data = spellList[self.index]
 		return data and petName == data.spell and petIcon == data.icon and "NONE" or "Y"
-    else
-        return not (petAlive and petName) and "R"
-    end
+	else
+		return not (petAlive and petName) and "R"
+	end
 end
 
 function button:OnTick()
 	local name = UnitName("pet")
+	if name then
+		name = tostring(name)
+	end
 	local icon = GetPetIcon()
 	if petName ~= name or petIcon ~= icon then
 		petName, petIcon = name, icon

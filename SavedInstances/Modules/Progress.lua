@@ -198,7 +198,7 @@ local presets = {
     type = "single",
     index = 3,
     name = L["A Call to Delves"],
-    questID = 84776,
+    questID = 93595,
     reset = "weekly",
     persists = false,
     fullObjective = false,
@@ -1742,7 +1742,7 @@ local presets = {
     name = L["Saltheril's Soiree"],
     questID = 91966,
     reset = "daily",
-    persists = false,
+    persists = true,
     fullObjective = false,
   },
   -- Stormarion Assault

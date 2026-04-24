@@ -466,8 +466,7 @@ La["|cffffff00Middle-click|r to show Blizzard's Raid Information"] = "|cffffff00
 La["|cffffff00Right-click|r to configure SavedInstances"] = "|cffffff00右键点击|r 设置SavedInstances"
 La["A Call to Battle"] = "战斗的呼唤"
 La["A Call to Delves"] = "地下堡的召唤"
---[[Translation missing --]]
-La["A Nightmarish Task"] = "A Nightmarish Task"
+La["A Nightmarish Task"] = "梦魇任务"
 La["A Worthy Ally: Dream Wardens"] = "强大的盟友：梦境守望者"
 La["A Worthy Ally: Loamm Niffen"] = "强大的盟友：峈姆鼹鼠人"
 La["AA"] = "学院"

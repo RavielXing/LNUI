@@ -1,5 +1,5 @@
 U1RegisterAddon("Auctionator", {
-    title = LOCALE_zhCN and "拍卖小助手" or "拍賣小助手",
+    title = LOCALE_zhCN and "拍卖助手" or "拍賣助手",
     load = "NORMAL",
     defaultEnable = 0,
 

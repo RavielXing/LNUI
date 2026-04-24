@@ -77,7 +77,7 @@ else
             local guid = UnitGUID(unit)
             if not guid then return end
             -- Midnight 12.0.0+: UnitGUID may return secret strings for non-group units
-            if not F.IsValueNonSecret(guid) then return end
+            if issecretvalue and issecretvalue(guid) then return end
             -- Check if soulstone buff is now absent but was present
             -- (simple: after UNIT_AURA fires, see if unit still has it)
             local hasSoulstone = F.FindAuraByName and F.FindAuraByName(unit, "BUFF", SOULSTONE)
@@ -95,7 +95,7 @@ else
             local guid = UnitGUID(unit)
             if not guid then return end
             -- Midnight 12.0.0+: UnitGUID may return secret strings for non-group units
-            if not F.IsValueNonSecret(guid) then return end
+            if issecretvalue and issecretvalue(guid) then return end
             if UnitIsDeadOrGhost(unit) then
                 if soulstones[guid] then
                     F.HandleUnitButton("unit", unit, DiedWithSoulstone)
@@ -396,9 +396,7 @@ function I.EnableStatusIcon(enabled)
         end
     else
         eventFrame:UnregisterAllEvents()
-        if CombatLogGetCurrentEventInfo then
-            cleuFrame:UnregisterAllEvents()
-        end
+        cleuFrame:UnregisterAllEvents()
         F.IterateAllUnitButtons(function(b)
             b.indicators.statusIcon:Hide()
             b.indicators.resurrectionIcon:Hide()

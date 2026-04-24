@@ -101,50 +101,58 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 		--unknown
 	end
 
+--[=[
+	set and get members using dot.
+	Example:
+		local myDropdown = DF:CreateDropdown(parent, func)
+		myDropdown.shown return true if the dropdown is shown
+		myDropdown.width adjust the width of the dropdown frame
+--]=]
+
 ------------------------------------------------------------------------------------------------------------
 --members
 	--selected value
-	local gmemberValue = function(object)
+	local gmemberValue = function(object) -- dropdown.value
 		return object:GetValue()
 	end
 
 	--tooltip
-	local gmemberTooltip = function(object)
+	local gmemberTooltip = function(object) -- dropdown.tooltip
 		return object:GetTooltip()
 	end
 
 	--shown
-	local gmemberShown = function(object)
+	local gmemberShown = function(object) -- dropdown.shown
 		return object:IsShown()
 	end
 
 	--frame width
-	local gmemberWidth = function(object)
+	local gmemberWidth = function(object) -- dropdown.width
 		return object.button:GetWidth()
 	end
 
 	--frame height
-	local gmemberHeight = function(object)
+	local gmemberHeight = function(object) -- dropdown.height
 		return object.button:GetHeight()
 	end
 
 	--current text
-	local gmemberText = function(object)
+	local gmemberText = function(object) -- dropdown.text
 		return object.label:GetText()
 	end
 
 	--menu creation function
-	local gmemberFunction = function(object)
+	local gmemberFunction = function(object) -- dropdown.func
 		return object:GetFunction()
 	end
 
 	--menu width
-	local gmemberMenuWidth = function(object)
+	local gmemberMenuWidth = function(object) -- dropdown.menuwidth
 		return rawget(object, "realsizeW")
 	end
 
 	--menu height
-	local gmemberMenuHeight = function(object)
+	local gmemberMenuHeight = function(object) -- dropdown.menuheight
 		return rawget(object, "realsizeH")
 	end
 
@@ -176,12 +184,12 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	--tooltip
-	local smemberTooltip = function(object, value)
+	local smemberTooltip = function(object, value) -- dropdown.tooltip
 		return object:SetTooltip(value)
 	end
 
 	--show
-	local smemberShow = function(object, value)
+	local smemberShow = function(object, value) -- dropdown.show
 		if (value) then
 			return object:Show()
 		else
@@ -190,7 +198,7 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 	end
 
 	--hide
-	local smemberHide = function(object, value)
+	local smemberHide = function(object, value) -- dropdown.hide
 		if (not value) then
 			return object:Show()
 		else
@@ -199,27 +207,27 @@ DF:Mixin(DropDownMetaFunctions, DF.Language.LanguageMixin)
 	end
 
 	--frame width
-	local smemberWidth = function(object, value)
+	local smemberWidth = function(object, value) -- dropdown.width
 		return object.dropdown:SetWidth(value)
 	end
 
 	--frame height
-	local smemberHeight = function(object, value)
+	local smemberHeight = function(object, value) -- dropdown.height
 		return object.dropdown:SetHeight(value)
 	end
 
 	--menu creation function
-	local smemberFunction = function(object, value)
+	local smemberFunction = function(object, value) -- dropdown.func
 		return object:SetFunction(value)
 	end
 
 	--menu width
-	local smemberMenuWidth = function(object, value)
+	local smemberMenuWidth = function(object, value) -- dropdown.menuwidth
 		object:SetMenuSize(value, nil)
 	end
 
 	--menu height
-	local smemberMenuHeight = function(object, value)
+	local smemberMenuHeight = function(object, value) -- dropdown.menuheight
 		object:SetMenuSize(nil, value)
 	end
 
@@ -250,6 +258,7 @@ end
 
 
 --menu width and height
+--example: Set the menu size to 451x500: dropdown:SetMenuSize(451, 500)
 	function DropDownMetaFunctions:SetMenuSize(width, height)
 		if (width) then
 			rawset(self, "realsizeW", width)
@@ -259,11 +268,13 @@ end
 		end
 	end
 
+--get menu width and height
 	function DropDownMetaFunctions:GetMenuSize()
 		return rawget(self, "realsizeW"), rawget(self, "realsizeH")
 	end
 
 --function
+--the function that creates the menu options, example: dropdown:SetFunction(function(self) return {} end)
 	function DropDownMetaFunctions:SetFunction(func)
 		return rawset(self, "func", func)
 	end
@@ -272,7 +283,8 @@ end
 		return rawget(self, "func")
 	end
 
---value
+--set the selected value in the dropdown
+--normally the value is set when selecting an option in the dropdown, use: dropdown:SetValue(value) to manually select
 	function DropDownMetaFunctions:GetValue()
 		return rawget(self, "myvalue")
 	end
@@ -282,6 +294,7 @@ end
 	end
 
 --frame levels
+--usage: set the frame level to +3 relative to UIParent: dropdown:SetFrameLevel(3, UIParent)
 	function DropDownMetaFunctions:SetFrameLevel(level, frame)
 		if (not frame) then
 			return self.dropdown:SetFrameLevel(level)
@@ -292,10 +305,12 @@ end
 	end
 
 --enabled
+--is the dropdown enabled?: dropdown:IsEnabled(); use dropdown:Disable() and dropdown:Enable() to change the state
 	function DropDownMetaFunctions:IsEnabled()
 		return self.dropdown:IsEnabled()
 	end
 
+--enabled the dropdown: dropdown:Enable()
 	function DropDownMetaFunctions:Enable()
 		self:SetAlpha(1)
 		rawset(self, "lockdown", false)
@@ -309,6 +324,7 @@ end
 		end
 	end
 
+--disable the dropdown: dropdown:Disable()
 	function DropDownMetaFunctions:Disable()
 		self:SetAlpha(.4)
 		rawset(self, "lockdown", true)
@@ -322,7 +338,7 @@ end
 		end
 	end
 
---fixed value
+--fixed value, is a value that is set by dropdown:SetFixedParameter(any) and is sent as 2nd argument to the callback function of the options, the value is the same no matter which option is selected
 	function DropDownMetaFunctions:SetFixedParameter(value)
 		rawset(self, "FixedValue", value)
 	end
@@ -348,12 +364,14 @@ local isOptionVisible = function(self, thisOption)
 end
 
 --return a table containing all frames of options in the menu
+--get frames used in the menu of the dropdown: dropdown:GetMenuFrames()
 function DropDownMetaFunctions:GetMenuFrames() --not tested
 	if (self.MyObject) then
 		self = self.MyObject
 	end
 	return self.menus
 end
+
 
 function DropDownMetaFunctions:GetFrameForOption(optionsTable, value) --not tested
 	if (self.MyObject) then
@@ -373,6 +391,7 @@ function DropDownMetaFunctions:GetFrameForOption(optionsTable, value) --not test
 	end
 end
 
+--rebuild the options menu, options are dynamic and may change, example: refresh the dropdown: dropdown:Refresh()
 function DropDownMetaFunctions:Refresh()
 	assert(type(self.func) == "function", "Dropdown without options initializator function, check 2nd parameter (function) on CreateDropdown().")
 	local state, optionsTable = xpcall(self.func, geterrorhandler(), self)
@@ -392,6 +411,7 @@ function DropDownMetaFunctions:Refresh()
 	return true
 end
 
+--this is called internally and isn't a user api
 function DropDownMetaFunctions:NoOptionSelected()
 	if (self.no_options) then
 		return
@@ -412,12 +432,13 @@ function DropDownMetaFunctions:NoOptionSelected()
 	self.last_select = nil
 end
 
+--this is called internally and isn't a user api
 function DropDownMetaFunctions:NoOption(state)
 	if (state) then
 		self:Disable()
 		self:SetAlpha(0.5)
 		self.no_options = true
-		self.label:SetText("沒有選項")
+		self.label:SetText("no options")
 		self.label:SetPoint("left", self.icon, "right", 2, 0)
 		self.label:SetTextColor(1, 1, 1, 0.4)
 		self.icon:SetTexture([[Interface\CHARACTERFRAME\UI-Player-PlayTimeUnhealthy]])
@@ -451,12 +472,15 @@ local canRunCallbackFunctionForOption = function(canRunCallback, optionTable, dr
 	end
 end
 
+--set the selected value in the dropdown after a short delay
+--example: select the option "option name" on the dropdown aftert a small delay: dropdown:SelectDelayed("option name", false, false, true)
 function DropDownMetaFunctions:SelectDelayed(optionName, byOptionNumber, bOnlyShown, runCallback)
 	DF.Schedules.After(DF.Math.RandomFraction(0.016, 0.3), function()
 		self:Select(optionName, byOptionNumber, bOnlyShown, runCallback)
 	end)
 end
 
+--set the selected value in the dropdown, example: select the option "option name" on the dropdown: dropdown:Select("option name", false, false, true)
 ---if bOnlyShown is true it'll first create a table with visible options that has .shown and then select in this table the index passed (if byOptionNumber)
 ---@param optionName string value or string shown in the name of the option
 ---@param byOptionNumber number the option name is considered a number and selects the index of the menu
@@ -543,6 +567,9 @@ function DropDownMetaFunctions:Select(optionName, byOptionNumber, bOnlyShown, ru
 	return false
 end
 
+--when there is no option, an icon and text is shown in the dropdown
+--this function set a new text and a new icon
+--example: set the empty text and icon of the dropdown: dropdown:SetEmptyTextAndIcon("no options available", "Interface\\COMMON\\UI-ModelControlPanel")
 function DropDownMetaFunctions:SetEmptyTextAndIcon(text, icon)
 	if (text) then
 		self.empty_text = text
@@ -672,10 +699,14 @@ function DropDownMetaFunctions:Selected(thisOption)
 		self.label:SetFont(overrideFont, 10)
 
 	elseif (thisOption.font and not self.isSimpleHeader) then
-		self.label:SetFont(thisOption.font, 14)
+		self.label:SetFont(thisOption.font, 10)
 
 	else
-		self.label:SetFont("GameFontHighlight", 14)
+		if select(4, GetBuildInfo()) >= 120005 then
+			self.label:SetFont(GameFontHighlightSmall:GetFont(), 10)
+		else
+			self.label:SetFont("GameFontHighlightSmall", 10)
+		end
 	end
 
 	self:SetValue(thisOption.value)
@@ -924,13 +955,13 @@ function DetailsFrameworkDropDownOnMouseDown(button, buttontype)
 					thisOptionFrame.label:SetText(thisOption.label)
 
 					if (overrideFont) then
-						thisOptionFrame.label:SetFont(overrideFont, 14)
+						thisOptionFrame.label:SetFont(overrideFont, 10.5)
 
 					elseif (thisOption.font) then
-						thisOptionFrame.label:SetFont(thisOption.font, 14)
+						thisOptionFrame.label:SetFont(thisOption.font, 10.5)
 
 					else
-						thisOptionFrame.label:SetFont("GameFontHighlight", 14)
+						thisOptionFrame.label:SetFont("GameFontHighlightSmall", 10.5)
 					end
 
 					if (currentText and currentText == thisOption.label) then
@@ -1848,10 +1879,10 @@ function DF:CreateNewDropdownFrame(parent, name)
 	centerTexture:SetSize(20, 20)
 	newDropdownFrame.centerTexture = centerTexture
 
-	local text = newDropdownFrame:CreateFontString("$parent_Text", "ARTWORK", "GameFontHighlight")
+	local text = newDropdownFrame:CreateFontString("$parent_Text", "ARTWORK", "GameFontHighlightSmall")
 	text:SetPoint("left", icon, "right", 5, 0)
 	text:SetJustifyH("left")
-	text:SetText("尚未選擇選項")
+	text:SetText("no option selected")
 	text:SetTextColor(1, 1, 1, 0.4)
 	DF:SetFontSize(text, 10)
 	newDropdownFrame.text = text
@@ -1941,10 +1972,10 @@ function DF:CreateDropdownButton(parent, name)
 	icon:SetTexture([[Interface\ICONS\Spell_ChargePositive]])
 	newButton.icon = icon
 
-	local text = newButton:CreateFontString("$parent_Text", "OVERLAY", "GameFontHighlight")
+	local text = newButton:CreateFontString("$parent_Text", "OVERLAY", "GameFontHighlightSmall")
 	text:SetPoint("left", icon, "right", 5, 0)
 	text:SetJustifyH("left")
-	DF:SetFontSize(text, 14)
+	DF:SetFontSize(text, 10)
 	newButton.label = text
 
 	local rightButton = DF:CreateButton(newButton, function()end, 16, 16, "", 0, 0, "", "rightButton", "$parentRightButton", nil, DF:GetTemplate("dropdown", "OPTIONS_DROPDOWN_TEMPLATE"))

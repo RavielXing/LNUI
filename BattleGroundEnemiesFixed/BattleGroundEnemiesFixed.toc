@@ -1,4 +1,4 @@
-## Interface: 120001,120005
+## Interface: 120005
 ## Title:|cff19CCF9[LNui][PVP]|r BattleGroundEnemiesFixed
 ## Title-zhCN:|cff19CCF9[LNui][PVP]|r PVP战场框体
 ## Title-zhTW:|cff19CCF9[LNui][PVP]|r PVP戰場框體
@@ -9,9 +9,9 @@
 ## Category: PVP
 ## Category-zhCN: PVP
 ## Category-zhTW: PVP
-## Version: 12.0.1.29
+## Version: 12.0.5.2
 ## Author: RBGDEV
-## Notes: Credit to BattleGroundEnemies for the original code. Author: Bullsei
+## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB
 ## OptionalDeps: Ace3, LibStub, LibRaces-1.0, UTF8, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets
 ## X-Curse-Project-ID: 1444858
@@ -33,12 +33,6 @@ Messaging.lua
 ImportExport.lua
 Mainframe.lua
 PlayerButton.lua
-
-Editmode\EditModeMixins.lua
-Editmode\EditModeUtil.lua
-Editmode\EditModeManagerMixin.lua
-Editmode\EditMode.lua
-Editmode\ShrinkUntilTruncateFontStringMixin.lua
 
 Modules\ContainerTemplate.lua
 Modules\HealthBar.lua

@@ -18,13 +18,58 @@ local function _safeGetAuraSlots()
 	return {C_UnitAuras.GetAuraSlots(_scanUnit, _scanFilter)}
 end
 
+-- Hooks that trigger a SUF aura re-scan after Blizzard finishes updating its frames.
+-- Ensures SUF always reads fresh data regardless of event handler ordering.
+local blizHooksInstalled = false
+
+local function onBlizAurasUpdated(blizFrame)
+	local unit = blizFrame.unit
+	if not unit then return end
+	local sufFrame = ShadowUF.Units.unitFrames[unit]
+	if sufFrame and sufFrame:IsVisible() then
+		Auras:Update(sufFrame)
+	end
+end
+
+local function installBlizAuraHooks()
+	if blizHooksInstalled then return end
+	blizHooksInstalled = true
+	if TargetFrame then
+		hooksecurefunc(TargetFrame, "UpdateAuras", onBlizAurasUpdated)
+	end
+	if FocusFrame then
+		hooksecurefunc(FocusFrame, "UpdateAuras", onBlizAurasUpdated)
+	end
+	if CompactUnitFrame_UpdateAuras then
+		hooksecurefunc("CompactUnitFrame_UpdateAuras", onBlizAurasUpdated)
+	end
+end
+
 function Auras:OnEnable(frame)
 	frame.auras = frame.auras or {}
 
 	frame:RegisterNormalEvent("PLAYER_ENTERING_WORLD", self, "Update")
 	frame:RegisterNormalEvent("ZONE_CHANGED_NEW_AREA", self, "UpdateFilter")
+	frame:RegisterNormalEvent("WEAPON_ENCHANT_CHANGED", self, "OnWeaponEnchantChanged")
 	frame:RegisterUnitEvent("UNIT_AURA", self, "Update")
 	frame:RegisterUpdateFunc(self, "Update")
+
+	-- Install Blizzard frame hooks once if any aura frame uses the BLIZZARD filter
+	if not blizHooksInstalled then
+		local auraConfig = ShadowUF.db.profile.units[frame.unitType].auras
+		for _, at in ipairs(AURA_TYPES) do
+			local tc = auraConfig and auraConfig[at]
+			if tc then
+				for i = 1, 6 do
+					if tc[i] and tc[i].filter == "BLIZZARD" then
+						installBlizAuraHooks()
+						break
+					end
+				end
+			end
+			if blizHooksInstalled then break end
+		end
+	end
 
 	self:UpdateFilter(frame)
 end
@@ -635,22 +680,11 @@ local privateAuraUnits = {
 	mainassist = true,
 }
 
--- Defer private aura operations to after combat (APIs blocked in combat since 12.0.1)
-local pendingBossDebuffFrames = {}
-local bossDebuffsDeferFrame = CreateFrame("Frame")
-bossDebuffsDeferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-bossDebuffsDeferFrame:SetScript("OnEvent", function()
-	for frame in pairs(pendingBossDebuffFrames) do
-		Auras:UpdateBossDebuffs(frame)
-	end
-	wipe(pendingBossDebuffFrames)
-end)
-
 function Auras:ClearBossDebuffs(frame)
 	if not frame.bossDebuffs then return end
 
 	local anchors = frame.bossDebuffs.anchorIDs
-	if anchors and RemovePrivateAuraAnchor and not InCombatLockdown() then
+	if anchors and RemovePrivateAuraAnchor then
 		for i = 1, #anchors do
 			if anchors[i] then
 				RemovePrivateAuraAnchor(anchors[i])
@@ -739,11 +773,6 @@ function Auras:UpdateBossDebuffs(frame)
 
 	if not AddPrivateAuraAnchor then return end
 
-	if InCombatLockdown() then
-		pendingBossDebuffFrames[frame] = true
-		return
-	end
-
 	local unit = frame.unit
 	if not unit then
 		self:ClearBossDebuffs(frame)
@@ -783,6 +812,7 @@ function Auras:UpdateBossDebuffs(frame)
 			parent = container,
 			showCountdownFrame = config.showCooldown ~= false,
 			showCountdownNumbers = config.showCooldownNumbers ~= false,
+			isContainer = false,
 			iconInfo = {
 				iconWidth = iconSize,
 				iconHeight = iconSize,
@@ -916,15 +946,16 @@ end
 -- Temporary enchant support
 local timeElapsed = 0
 local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchantId, timeLeft, charges)
-	-- If there's less than a 750 millisecond differences in the times, we don't need to bother updating.
-	-- Any sort of enchant takes more than 0.750 seconds to cast so it's impossible for the user to have two
-	-- temporary enchants with that little difference, as totems don't really give pulsing auras anymore.
 	charges = charges or 0
-	if( tempData.has and tempData.enchantId == enchantId and ( timeLeft < tempData.time and ( tempData.time - timeLeft ) < 750 ) ) then return false end
 
-	-- Some trickys magic, we can't get the start time of temporary enchants easily.
-	-- So will save the first time we find when a new enchant is added
-	if( timeLeft > tempData.time or not tempData.has ) then
+	-- Detect new or changed enchant (different id, reapply with higher time, or first appearance)
+	local isNewEnchant = not tempData.has or tempData.enchantId ~= enchantId or timeLeft > tempData.time
+
+	-- For the same ongoing enchant, skip if less than 750ms elapsed (only charges/icon could differ)
+	if( not isNewEnchant and ( tempData.time - timeLeft ) < 750 ) then return false end
+
+	-- Record start time only on new enchant detection
+	if( isNewEnchant ) then
 		tempData.startTime = GetTime()
 	end
 
@@ -957,12 +988,14 @@ local function updateTemporaryEnchant(frame, slot, tempData, hasEnchant, enchant
 	-- Purple border
 	button.border:SetVertexColor(0.50, 0, 0.50)
 
-	-- Show the cooldown ring
-	if( not ShadowUF.db.profile.auras.disableCooldown ) then
-		button.cooldown:SetCooldown(tempData.startTime, timeLeft / 1000)
-		button.cooldown:Show()
-	else
-		button.cooldown:Hide()
+	-- Set cooldown only once per enchant — the CooldownFrameTemplate handles the countdown natively.
+	if( isNewEnchant ) then
+		if( not ShadowUF.db.profile.auras.disableCooldown ) then
+			button.cooldown:SetCooldown(tempData.startTime, timeLeft / 1000)
+			button.cooldown:Show()
+		else
+			button.cooldown:Hide()
+		end
 	end
 
 	-- Size it
@@ -1005,7 +1038,6 @@ tempEnchantScan = function(self, elapsed)
 	if( hasMain ) then
 		self.temporaryEnchants = self.temporaryEnchants + 1
 		updateTemporaryEnchant(self, 16, mainHand, hasMain, mainEnchantId, mainTimeLeft or 0, mainCharges)
-		mainHand.time = mainTimeLeft or 0
 	end
 
 	mainHand.has = hasMain
@@ -1013,7 +1045,6 @@ tempEnchantScan = function(self, elapsed)
 	if( hasOff and self.temporaryEnchants < self.maxAuras ) then
 		self.temporaryEnchants = self.temporaryEnchants + 1
 		updateTemporaryEnchant(self, 17, offHand, hasOff, offEnchantId, offTimeLeft or 0, offCharges)
-		offHand.time = offTimeLeft or 0
 	end
 
 	offHand.has = hasOff
@@ -1023,6 +1054,18 @@ tempEnchantScan = function(self, elapsed)
 		self.lastTemporary = self.temporaryEnchants
 		Auras:Update(self.parent)
 	end
+end
+
+-- Force a fresh rescan when a weapon enchant changes (applied, removed, or replaced)
+function Auras:OnWeaponEnchantChanged(frame)
+	mainHand.has = false
+	mainHand.time = 0
+	mainHand.enchantId = nil
+	offHand.has = false
+	offHand.time = 0
+	offHand.enchantId = nil
+	timeElapsed = ShadowUF.Performance:GetRate("tempEnchantScan")
+	self:Update(frame)
 end
 
 -- Zone-based aura filtering (blacklist/whitelist per zone + unit type)
@@ -1269,7 +1312,7 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 	local curable = (isFriendly and type == "debuffs")
 
 	-- 12.0: All aura APIs use UnitTokenRestrictedForAddOns which blocks compound unit tokens
-	-- (focustarget, boss1target, etc.) except "targettarget" which is explicitly exempted.
+	-- (boss1target, etc.) except "targettarget" & focustarget which are explicitly exempted.
 	-- pcall to silently skip unsupported units instead of throwing errors.
 	_scanUnit, _scanFilter = unit, filter
 	local ok, slots = pcall(_safeGetAuraSlots)
@@ -1292,6 +1335,92 @@ local function scan(parent, frame, type, config, displayConfig, filter)
 end
 
 Auras.scan = scan
+
+-- Read Blizzard-filtered auraInstanceIDs directly from Blizzard frame objects.
+-- Returns a list of IDs, empty table if Blizzard has data but nothing to show, or nil if unavailable.
+local function getBlizzardAuraIDs(unit, auraType)
+	local ids = {}
+	local typeKey = (auraType == "buffs")
+
+	-- Target and Focus, read from PriorityTable
+	local directFrames = { target = TargetFrame, focus = FocusFrame }
+	local blizFrame = directFrames[unit]
+	if blizFrame then
+		local tbl = typeKey and blizFrame.activeBuffs or blizFrame.activeDebuffs
+		if tbl then
+			tbl:Iterate(function(id)
+				ids[#ids + 1] = id
+				return false
+			end)
+		end
+		return tbl and ids or nil
+	end
+
+	-- Party, Raid, Arena, find matching CompactUnitFrame
+	local compactFrame
+	for i = 1, 40 do
+		local f = _G["CompactRaidFrame" .. i]
+		if f and f.unit == unit then compactFrame = f; break end
+	end
+	if not compactFrame then
+		for i = 1, 4 do
+			local f = _G["CompactPartyFrameMember" .. i]
+			if f and f.unit == unit then compactFrame = f; break end
+		end
+	end
+	if compactFrame then
+		local children = typeKey and compactFrame.buffFrames or compactFrame.debuffFrames
+		if children then
+			for i = 1, #children do
+				local child = children[i]
+				if not child:IsShown() then break end
+				if child.auraInstanceID then
+					ids[#ids + 1] = child.auraInstanceID
+				end
+			end
+		end
+		return children and ids or nil
+	end
+
+	return nil
+end
+
+-- Scan using Blizzard frames' own filtered aura list.
+-- Reads auraInstanceIDs directly from Blizzard frame objects at scan time,
+-- then fetches each aura's data. Falls back to unfiltered scan if unavailable.
+local function scanBlizzard(parent, frame, type, config, displayConfig)
+	if frame.totalAuras >= frame.maxAuras or not config.enabled then return end
+
+	if frame.parent.configMode then
+		local baseFilter = (type == "buffs") and "HELPFUL" or "HARMFUL"
+		return scanConfigMode(parent, frame, type, config, displayConfig, baseFilter)
+	end
+
+	local unit = frame.parent.unit
+	if not unit then return end
+
+	local auraIDs = getBlizzardAuraIDs(unit, type)
+	if not auraIDs then
+		-- No Blizzard frame data, fall back to player auras only
+		local baseFilter = (type == "buffs") and "HELPFUL|PLAYER" or "HARMFUL|PLAYER"
+		return scan(parent, frame, type, config, displayConfig, baseFilter)
+	end
+
+	local isEnemy = UnitIsEnemy(unit, "player")
+	local isFriendly = UnitIsFriend(unit, "player") and not isEnemy
+	local curable = isFriendly and (type == "debuffs")
+	local baseFilter = (type == "buffs") and "HELPFUL" or "HARMFUL"
+
+	for idx = 1, #auraIDs do
+		local ok, auraData = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, unit, auraIDs[idx])
+		if ok and auraData then
+			processAura(parent, frame, type, config, displayConfig, baseFilter, unit, isFriendly, curable, idx, auraData)
+		end
+		if frame.totalAuras >= frame.maxAuras then break end
+	end
+
+	for i = frame.totalAuras + 1, #(frame.buttons) do frame.buttons[i]:Hide() end
+end
 
 local function anchorGroupToGroup(frame, config, group, childConfig, childGroup)
 	-- Child group has nothing in it yet, so don't care
@@ -1341,16 +1470,19 @@ function Auras:Update(frame)
 				if( group and frameConfig and frameConfig.enabled and not group.skipScan ) then
 					group.totalAuras = (frameConfig.temporary and frame.unit == "player") and group.temporaryEnchants or 0
 
-					-- Build the filter string based on configuration
-					local baseFilter = auraType == "buffs" and "HELPFUL" or "HARMFUL"
 					local filterValue = frameConfig.filter or "ALL"
-					local effectiveFilter = baseFilter
+					local ok, err
 
-					if filterValue ~= "ALL" then
-						effectiveFilter = baseFilter .. "|" .. filterValue
+					if filterValue == "BLIZZARD" then
+						ok, err = pcall(scanBlizzard, frame.auras, group, auraType, frameConfig, frameConfig)
+					else
+						local baseFilter = auraType == "buffs" and "HELPFUL" or "HARMFUL"
+						local effectiveFilter = baseFilter
+						if filterValue ~= "ALL" then
+							effectiveFilter = baseFilter .. "|" .. filterValue
+						end
+						ok, err = pcall(scan, frame.auras, group, auraType, frameConfig, frameConfig, effectiveFilter)
 					end
-
-					local ok, err = pcall(scan, frame.auras, group, auraType, frameConfig, frameConfig, effectiveFilter)
 					if not ok and not group.hasErrored then
 						ShadowUF:Print("Error scanning " .. groupKey .. " (logged once): " .. tostring(err))
 						group.hasErrored = true
@@ -1373,12 +1505,16 @@ function Auras:Update(frame)
 				if( pair.sequential ) then
 					-- Sequential mode: scan child auras into parent group (continuing after parent's auras)
 					local childAuraType = pair.child.auraType
-					local baseFilter = childAuraType == "buffs" and "HELPFUL" or "HARMFUL"
 					local filterValue = pair.childConfig.filter or "ALL"
-					local effectiveFilter = filterValue ~= "ALL" and (baseFilter .. "|" .. filterValue) or baseFilter
+					local ok, err
 
-					-- Use parentConfig as displayConfig so buttons share the same size/style
-					local ok, err = pcall(scan, frame.auras, pair.parent, childAuraType, pair.childConfig, pair.parentConfig, effectiveFilter)
+					if filterValue == "BLIZZARD" then
+						ok, err = pcall(scanBlizzard, frame.auras, pair.parent, childAuraType, pair.childConfig, pair.parentConfig)
+					else
+						local baseFilter = childAuraType == "buffs" and "HELPFUL" or "HARMFUL"
+						local effectiveFilter = filterValue ~= "ALL" and (baseFilter .. "|" .. filterValue) or baseFilter
+						ok, err = pcall(scan, frame.auras, pair.parent, childAuraType, pair.childConfig, pair.parentConfig, effectiveFilter)
+					end
 					if not ok and not pair.parent.hasErrored then
 						ShadowUF:Print("Error scanning sequential auras (logged once): " .. tostring(err))
 						pair.parent.hasErrored = true

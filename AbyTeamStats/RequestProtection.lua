@@ -22,8 +22,7 @@ local function scheduleOrBlock(schedule, name, reqFuncOrArgs, callback)
     assert(PROTECT_LIST[name], "This function is not protected.")
     local stat = stats[name]
     if stat.timeout or stat.interval then
-        --如果已有调用信息，则入根据是否schedule决定入队列还是返回blocked
-        if schedule then  -- 修复：原代码有拼写错误shedule
+        if schedule then
             table.insert(stat.queue, {reqFuncOrArgs, callback})
         else
             RunOnNextFrame(callback, false, "blocked")
@@ -41,12 +40,10 @@ function RP:Call(name, reqFuncOrArgs, callback)
     scheduleOrBlock(false, name, reqFuncOrArgs, callback)
 end
 
--- 修复：使用hooksecurefunc代替直接替换全局函数
--- 这样可以避免污染传播到ActionButton等安全系统
+-- 使用hooksecurefunc安全地hook函数，避免污染全局函数
 RP.origins = RP.origins or {}
 RP.hooks = RP.hooks or {}
 
--- 使用hooksecurefunc安全地hook函数
 function RP:hook(name, func)
     assert(type(_G[name])=="function", "Bad arg1, string function name expected")
     assert(type(func)=="function", "Bad arg2, function expected")
@@ -81,21 +78,16 @@ for _name, define in pairs(PROTECT_LIST) do
     }
     mirror[define.event] = _name
 
-    -- 注意：hooksecurefunc会在原始函数执行后调用hook
-    -- 所以我们需要在hook中处理后续逻辑，而不是阻止原始函数执行
+    -- 保存原始clear函数引用，但绝不替换全局函数，避免taint传播
+    RP.origins[define.clear] = _G[define.clear]
 
-    -- 先保存原始clear函数
-    local originalClear = _G[define.clear]
-    _G[define.clear] = function(...) 
-        originalClear(...) 
-    end
-
-    -- 使用hooksecurefunc hook clear函数
+    -- 可选：仅用于调试观察clear调用
     RP:hook(define.clear, function()
         debug(define.clear, " blocked")
     end)
 
-    -- hook保护的函数
+    -- hook保护的函数，使用hooksecurefunc避免污染ActionButton等安全系统
+    -- 注意：hooksecurefunc会在原始函数执行后调用hook，无法阻止原始函数执行
     RP:hook(_name, function(...)
         debug(_name, "called", ...)
         local stat, define = stats[_name], PROTECT_LIST[_name]
@@ -114,14 +106,6 @@ for _name, define in pairs(PROTECT_LIST) do
             stat.timeout = GetTime() + define.timeout
             stat.interval = nil
             stat.guid = newguid
-
-            -- 请求之前调用清理API
-            pcall(originalClear)
-
-            -- 调用原始函数（hooksecurefunc已经调用了，这里不需要再调用）
-            -- 但我们需要在原始函数调用前设置timeout，所以不能依赖hooksecurefunc的时序
-            -- 因此我们需要直接调用原始函数
-            RP.origins[_name](...)
         else
             debug(_name, ", but blocked")
         end
@@ -134,16 +118,18 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if addon=="Blizzard_InspectUI" then
             if InspectGuildFrame_Update then
                 RP:hook("InspectGuildFrame_Update", function()
+                    -- hooksecurefunc已确保原始函数被执行，这里不再手动调用
                     if InspectFrame.unit and GetGuildInfo(InspectFrame.unit) then
-                        RP.origins["InspectGuildFrame_Update"]()
+                        -- 原始函数已由hooksecurefunc执行
                     end
                 end)
             end
         elseif addon=="Blizzard_AchievementUI" then
             if AchievementFrameComparison_UpdateStatusBars then
                 RP:hook("AchievementFrameComparison_UpdateStatusBars", function(id)
+                    -- hooksecurefunc已确保原始函数被执行，这里不再手动调用
                     if id and id~="summary" then
-                        RP.origins["AchievementFrameComparison_UpdateStatusBars"](id)
+                        -- 原始函数已由hooksecurefunc执行
                     end
                 end)
             end
@@ -158,7 +144,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
 end)
 
 --minimum interval of 0.05 second
-local span,next_t = 0.05, 0  -- 改名避免与全局next冲突
+local span,next_t = 0.05, 0
 frame:SetScript("OnUpdate", function(self, elapsed)
     if next_t > span then
         next_t = 0
@@ -183,6 +169,13 @@ end)
 
 submitRequest = function(name, reqFuncOrArgs, callback, nextFrame)
     local stat, reqType = stats[name], type(reqFuncOrArgs)
+    
+    -- 在发起请求前调用清理API，使用保存的原始函数引用，避免经过可能被污染的_G
+    local define = PROTECT_LIST[name]
+    if define and define.clear and RP.origins[define.clear] then
+        pcall(RP.origins[define.clear])
+    end
+    
     if reqType ~= "function" then
         if reqType == "table" then
             _G[name](unpack(reqFuncOrArgs))

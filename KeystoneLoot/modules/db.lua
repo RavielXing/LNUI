@@ -77,7 +77,7 @@ function DB:MigrateGlobalDB(fromVersion)
                 versatility = true,
                 noStats = true
             },
-            keystoneTooltip = true
+            keystoneTooltip = false--lnui
         };
 
         KeystoneLootDB.favorites = {};

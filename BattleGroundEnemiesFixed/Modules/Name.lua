@@ -100,6 +100,16 @@ function name:AttachToPlayerButton(playerButton)
       return
     end
 
+    -- 12.0.5: if PlayerName is secret, pass it directly to SetText (passthrough
+    -- is allowed). No string ops — strsplit/utf8/gsub would taint. Users will
+    -- see the full "Name-Realm" for secret-named (off-realm / merc) players
+    -- regardless of ShowRealmnames, because we can't split safely.
+    if issecretvalue and issecretvalue(playerName) then
+      self.fs:SetText(playerName)
+      self.fs.DisplayedName = nil
+      return
+    end
+
     local name, realm = strsplit("-", playerName, 2)
 
     if BattleGroundEnemies.db.profile.ConvertCyrillic then

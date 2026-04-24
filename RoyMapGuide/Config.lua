@@ -193,7 +193,7 @@ local DB = {
                     { CheckBoxvar = "showIsleofQuelDanas", Slidervar = "scaleIsleofQuelDanas", CheckBoxLabel = "奎尔丹纳斯岛", SliderDefault = 1.2 },--lnui
                     { CheckBoxvar = "showZulAman", Slidervar = "scaleZulAman", CheckBoxLabel = "祖阿曼", SliderDefault = 1.2 },--lnui
                     { CheckBoxvar = "showHarandar", Slidervar = "scaleHarandar", CheckBoxLabel = "哈籁恩达尔", SliderDefault = 1.2 },--lnui
-                    { CheckBoxvar = "showTheDen", Slidervar = "scaleTheDen", CheckBoxLabel = "哈籁恩达尔：大巢穴" , SliderDefault = 1.2}--lnui
+                    { CheckBoxvar = "showTheDen", Slidervar = "scaleTheDen", CheckBoxLabel = "哈籁恩达尔：大巢穴", SliderDefault = 1.2 },--lnui
                 }
             },
         }
@@ -503,6 +503,10 @@ local function initializeSettings()
     changelog:SetJustifyH("LEFT")
     changelog:SetSpacing(10)
     changelog:SetText([[
+【2026.4.22】v1.5.5
+・添加12.0.5支持
+・代码结构重构优化中
+
 【2026.4.3】v1.5.4
 ・补充银月城（至暗之夜）黑市和家宅标记
 

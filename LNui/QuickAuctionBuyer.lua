@@ -160,6 +160,7 @@ AddCategory("enchant", "附魔:腿部", {
     {label = "力敏耐", search = "森林猎手的护甲片", id = {244640, 244641}},
     {label = "力敏甲", search = "血骑士的护甲片",   id = {244642, 244643}},
     {label = "智法",   search = "奥纹魔线",         id = {240154, 240155}},
+    {label = "智耐",   search = "阳炎丝绸魔线",         id = {240094, 240133}},
 })
 
 AddCategory("enchant", "附魔:靴子", {

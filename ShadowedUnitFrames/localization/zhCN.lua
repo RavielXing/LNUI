@@ -1,5 +1,7 @@
 if( GetLocale() ~= "zhCN" ) then return end
 local L = {}
+L["Use Boss Mod Cast Name overrides"] = "使用 首领模组 角色名称覆盖"
+L["Fixed enlarged aura layout"] = "固定放大光环布局"
 L["%d auras in group"] = "%d光环在组里"
 L["%s (%s): %s/%s (%.2f%% done)"] = "%s (%s): %s/%s (%.2f%%已完成)"
 L["%s aura groups disabled"] = "%s光环组已禁用"
@@ -335,6 +337,7 @@ L["Failed to import layout, error:|n|n%s"] = "导入布局失败，错误::|n|n%
 L["Failed to load ShadowedUF_Options, cannot open configuration. Error returned: %s"] = "加载 ShadowedUF_Options 失败，不能打开配置。错误返回：%s"
 L["Failed to save tag, error:|n %s"] = "保存标签失败，错误:|n %s"
 L["Female"] = "女性"
+L["Bar anchor"] = "条锚点"
 L["Filter type"] = "过滤类型"
 L["Filtering both buffs and debuffs"] = "过滤增益效果和负面效果"
 L["Filtering buffs only"] = "仅过滤增益效果"
@@ -1013,7 +1016,7 @@ L["Reset to defaults"] = "恢复默认"
 L["Reset all performance settings to their default values."] = "将所有性能设置恢复为默认值。"
 L["Add spell"] = "添加法术"
 L["Blacklist / Whitelist"] = "黑名单 / 白名单"
-L["Apply the blacklist/whitelist from the Aura Filters tab to this frame. This is separate from the Blizzard API filter above."] = "将光环过滤器选项卡中的黑名单或白名单应用到此框架。此设置与上方的暴雪API过滤器无关。"
+L["Apply the blacklist/whitelist from the Aura Filters tab to this frame. This is separate from the Blizzard API filter below."] = "将光环过滤器选项卡中的黑名单或白名单应用到此框架。此设置与下方的暴雪API过滤器无关。"
 L["Whitelists will hide any aura not in the filter group.|nBlacklists will hide auras that are in the filter group.|nOnly Blizzard whitelisted spells (non-secret in combat) can be added to filters."] = "白名单将隐藏不在过滤器中的所有光环。|n黑名单将隐藏在过滤器中的光环。|n只能添加暴雪许可的法术（战斗中非机密）。"
 
 local ShadowUF = select(2, ...)

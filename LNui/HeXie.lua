@@ -45,18 +45,18 @@ hooksecurefunc('PaperDollFrame_SetItemLevel', function(self, unit)
 end)
 
 --给装备面板增加移动速度http://bbs.ngacn.cc/read.php?&tid=9727518
-table.insert(PAPERDOLL_STATCATEGORIES[1].stats,{ stat = "MOVESPEED" }) 
+-- table.insert(PAPERDOLL_STATCATEGORIES[1].stats,{ stat = "MOVESPEED" }) 
    
 --关于移动速度代码(不然会出现错乱) 
-local tempstatFrame 
-   hooksecurefunc("PaperDollFrame_SetMovementSpeed",function(statFrame, unit) 
-      if(tempstatFrame and tempstatFrame~=statFrame)then 
-        tempstatFrame:SetScript("OnUpdate",nil); 
-      end 
-      statFrame:SetScript("OnUpdate", MovementSpeed_OnUpdate); 
-      tempstatFrame = statFrame; 
-      statFrame:Show(); 
-end) 
+-- local tempstatFrame 
+   -- hooksecurefunc("PaperDollFrame_SetMovementSpeed",function(statFrame, unit) 
+      -- if(tempstatFrame and tempstatFrame~=statFrame)then 
+        -- tempstatFrame:SetScript("OnUpdate",nil); 
+      -- end 
+      -- statFrame:SetScript("OnUpdate", MovementSpeed_OnUpdate); 
+      -- tempstatFrame = statFrame; 
+      -- statFrame:Show(); 
+-- end) 
 
 --始终显示额外能量条的数值，临时去掉
 -- hooksecurefunc("UnitPowerBarAlt_SetUp", function(self)

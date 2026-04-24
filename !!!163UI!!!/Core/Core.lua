@@ -871,10 +871,14 @@ end
 RunOnNextFrame(function()
     CoreRegisterEvent("INIT_COMPLETED", { INIT_COMPLETED = function()
         CoreScheduleTimer(false, 1, function()
+            --【修改1】修复副本中secret value报错：用pcall包裹TooltipUtil.GetDisplayedUnit
             TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tip, tData)
-                local _, unit = TooltipUtil.GetDisplayedUnit(tip)
-				if issecretvalue(unit) then return end
-                if not unit or not UnitIsPlayer(unit) then return end --or not self:IsVisible()
+                -- 12.0副本中unit可能为secret value，TooltipUtil.GetDisplayedUnit内部调用UnitName会报错
+                local ok, _, unit = pcall(TooltipUtil.GetDisplayedUnit, tip)
+                if not ok or not unit then return end
+                if issecretvalue and issecretvalue(unit) then return end
+                local ok2, isPlayer = pcall(UnitIsPlayer, unit)
+                if not ok2 or not isPlayer then return end --or not self:IsVisible()
                 U1AddDonatorTitle(tip, U1UnitFullName(unit))
             end)
             hooksecurefunc(GameTooltip, "Show", function(self)
@@ -993,7 +997,9 @@ function U1SaveVersionedData(data, version)
     data._version = version
 end
 
+--【修改2】修复副本中secret value报错：用pcall包裹UnitName
 function U1UnitFullName(unit)
-    local name, realm = UnitName(unit)
-    return name and name .. "-" .. (realm and realm~="" and realm or GetRealmName())
+    local ok, name, realm = pcall(UnitName, unit)
+    if not ok or not name then return nil end
+    return name .. "-" .. (realm and realm~="" and realm or GetRealmName())
 end

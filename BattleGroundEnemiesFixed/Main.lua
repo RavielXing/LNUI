@@ -105,7 +105,6 @@ if not GetUnitName then
   end
 end
 
-LSM:Register("font", "PT Sans Narrow Bold", [[Interface\AddOns\BattleGroundEnemiesFixed\Fonts\PT Sans Narrow Bold.ttf]])
 LSM:Register("statusbar", "UI-StatusBar", "Interface\\TargetingFrame\\UI-StatusBar")
 
 ---@class BattleGroundEnemies: frame
@@ -113,6 +112,19 @@ BattleGroundEnemies = CreateFrame("Frame", "BattleGroundEnemies", UIParent)
 BattleGroundEnemies.Counter = {}
 BattleGroundEnemies.PlayerGUIDs = {}
 BattleGroundEnemies.DuplicateLog = {}
+
+-- Track scoreboard sort / faction so we can re-assert after the user (or
+-- Blizzard's own PVPMatch UI) changes them. Role sort isn't a thing in
+-- SortBattlefieldScoreData; "class" is the closest stable server-side grouping.
+-- factionEnum -1 = both, 0 = Horde, 1 = Alliance. BGEF needs -1.
+BattleGroundEnemies._scoreboardSort = nil
+BattleGroundEnemies._scoreboardFaction = nil
+hooksecurefunc("SortBattlefieldScoreData", function(sortType)
+  BattleGroundEnemies._scoreboardSort = sortType
+end)
+hooksecurefunc("SetBattlefieldScoreFaction", function(factionEnum)
+  BattleGroundEnemies._scoreboardFaction = factionEnum
+end)
 
 --move unitID update for allies
 
@@ -211,10 +223,7 @@ local playerSpells
 ---@field isRatedBG boolean
 ---@field isSoloRBG boolean
 
-BattleGroundEnemies.scoreboardFrozen = false
-
 BattleGroundEnemies.states = {
-  editmodeActive = false,
   testmodeActive = false,
   userIsAlive = not UnitIsDeadOrGhost("player"),
   ---@type bgeState
@@ -239,7 +248,7 @@ BattleGroundEnemies.states = {
 
 ---@return bgeState
 function BattleGroundEnemies:GetActiveStates()
-  if self:IsTestmodeOrEditmodeActive() then
+  if self:IsTestmodeActive() then
     return self.states.test
   else
     return self.states.real
@@ -254,8 +263,8 @@ function BattleGroundEnemies:GetBattlegroundAuras()
   return Data.BattlegroundspezificBuffs[states.currentMapId], Data.BattlegroundspezificDebuffs[states.currentMapId]
 end
 
-function BattleGroundEnemies:IsTestmodeOrEditmodeActive()
-  return self.states.testmodeActive or self.states.editmodeActive
+function BattleGroundEnemies:IsTestmodeActive()
+  return self.states.testmodeActive
 end
 
 function BattleGroundEnemies:FlipButtonModuleSettingsHorizontally(moduleName, dbLocation)
@@ -646,12 +655,6 @@ local function fakePlayersTestmodeTicker()
   end
 end
 
-local function fakePlayersEditmodeTicker() end
-
-local function setupFakePlayersEditmodeTicker()
-  createFakePlayersTicker(1, fakePlayersEditmodeTicker)
-end
-
 local function setupFakePlayersTestmodeTicker()
   createFakePlayersTicker(1, fakePlayersTestmodeTicker)
 end
@@ -688,74 +691,10 @@ function BattleGroundEnemies:DisableTestMode()
 end
 
 function BattleGroundEnemies.ToggleTestmode()
-  if BattleGroundEnemies.states.editmodeActive then
-    BattleGroundEnemies:DisableEditmode()
-  end
   if BattleGroundEnemies.states.testmodeActive then --disable testmode
     BattleGroundEnemies:DisableTestMode()
   else --enable Testmode
     BattleGroundEnemies:EnableTestMode()
-  end
-end
-
-function BattleGroundEnemies:EnableEditmode()
-  if InCombatLockdown() then
-    return BattleGroundEnemies:Information(L.ErrorTestmodeInCombat)
-  end
-  self.states.editmodeActive = true
-  self:SetupTestmode()
-  self:OnEditmodeEnabled()
-
-  BattleGroundEnemies.EditMode.EditModeManager:OpenEditmode()
-  self:Information(L.EditmodeEnabled)
-  self:Information(L.EditModeIntroduction)
-end
-
-function BattleGroundEnemies:UpdateAllButtonsModuleSettings()
-  for _, mainFrame in pairs({ self.Allies, self.Enemies }) do
-    if mainFrame and mainFrame.Players then
-      for _, playerButton in pairs(mainFrame.Players) do
-        if playerButton.ApplyModuleSettings then
-          playerButton:ApplyModuleSettings()
-        end
-      end
-    end
-  end
-end
-
-function BattleGroundEnemies:OnEditmodeEnabled()
-  self.Allies:OnEditmodeEnabled()
-  self.Enemies:OnEditmodeEnabled()
-  self:UpdateAllButtonsModuleSettings()
-end
-
-function BattleGroundEnemies:DisableEditmode()
-  self.states.editmodeActive = false
-  self:Information(L.EditmodeDisabled)
-  self.Allies:OnEditmodeDisabled()
-  self.Enemies:OnEditmodeDisabled()
-  self:UpdateAllButtonsModuleSettings()
-  BattleGroundEnemies.EditMode.EditModeManager:CloseEditmode()
-  self:CheckEnableState()
-end
-
-function BattleGroundEnemies.ToggleEditmode()
-  if BattleGroundEnemies.states.testmodeActive then
-    BattleGroundEnemies:DisableTestMode()
-  end
-  if BattleGroundEnemies.states.editmodeActive then --disable testmode
-    BattleGroundEnemies:DisableEditmode()
-  else --enable Testmode
-    BattleGroundEnemies:EnableEditmode()
-  end
-end
-
-function BattleGroundEnemies:DisableTestOrEditmode()
-  if self.states.editmodeActive then
-    return self:DisableEditmode()
-  end
-  if self.states.testmodeActive then
-    return self:DisableTestMode()
   end
 end
 
@@ -1074,9 +1013,6 @@ function BattleGroundEnemies:Disable()
   self.enabled = false
   self:UnregisterEvents()
   RequestFrame:Hide()
-  if self.rosterCheckFrame then
-    self.rosterCheckFrame:Hide()
-  end
   stopFakePlayersTicker()
   StopButtonUpdateTicker()
   self.Allies:Disable()
@@ -1088,22 +1024,12 @@ function BattleGroundEnemies:Enable()
 
   self:RegisterEvents()
   StartButtonUpdateTicker()
-  if BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
-    if self.states.editmodeActive then
-      setupFakePlayersEditmodeTicker()
-    else
-      setupFakePlayersTestmodeTicker()
-    end
+  if BattleGroundEnemies:IsTestmodeActive() then
+    setupFakePlayersTestmodeTicker()
     RequestFrame:Hide()
   else
     RequestFrame:Show()
     stopFakePlayersTicker()
-    local matchState = C_PvP.GetActiveMatchState and C_PvP.GetActiveMatchState()
-    if not self.states.real.isInArena and matchState and matchState < Enum.PvPMatchState.Engaged then
-      self:ShowRosterCheck()
-    elseif self.rosterCheckFrame then
-      self.rosterCheckFrame:Hide()
-    end
   end
   self.Allies:CheckEnableState()
   self.Enemies:CheckEnableState()
@@ -1244,12 +1170,8 @@ function BattleGroundEnemies:TestModePlayerCountChanged(value)
   end -- use a timer to apply changes after 0.2 second, this prevents the UI from getting laggy when the user uses a slider option
   self.Testmode.PlayerCountTestmode = value
   playerCountChangedTimer = CTimerNewTicker(0.2, function()
-    if self:IsTestmodeOrEditmodeActive() then
+    if self:IsTestmodeActive() then
       self:CreateFakePlayers()
-    end
-    if self.states.editmodeActive then
-      self:OnEditmodeEnabled()
-      BattleGroundEnemies.EditMode.EditModeManager:OpenEditmode()
     end
     playerCountChangedTimer = nil
   end, 1)
@@ -1466,23 +1388,6 @@ do
     [91] = 86, -- Harronir (Alt ID)
   }
 
-  -- Cache for GetPlayerInfoByGUID results (race/gender never change per GUID)
-  local guidInfoCache = {}
-
-  local function GetCachedPlayerInfo(guid)
-    local cached = guidInfoCache[guid]
-    if cached then
-      return cached[1], cached[2]
-    end
-    local _, _, _, englishRaceName, gender = GetPlayerInfoByGUID(guid)
-    -- Only cache successful results; nil means the client hasn't seen this player yet
-    -- and may return valid data on a future call
-    if gender then
-      guidInfoCache[guid] = { englishRaceName, gender }
-    end
-    return englishRaceName, gender
-  end
-
   -- PID = Player ID (unique identifier using bit-shifting)
   -- Gender:     × 2^32 - positions 33+
   -- Race:       × 2^24 - positions 25-32
@@ -1570,7 +1475,6 @@ do
   local stickyPIDCache = {}
 
   function BattleGroundEnemies:ClearPIDCaches()
-    wipe(guidInfoCache)
     wipe(scanCycleCache)
     wipe(stickyPIDCache)
     self.DuplicateLog = {}
@@ -1595,6 +1499,44 @@ do
       return nil
     end
 
+    -- Capture non-secret identity from the live token and stash on the matched
+    -- button's PlayerDetails. Future matches against the same button get more
+    -- discriminators (gender + honor) than scoreboard alone provides.
+    -- UnitSex and UnitHonorLevel return non-secret numbers for targetable units;
+    -- overwrites nil OR secret-tagged values (scoreboard honorLevel is secret).
+    --
+    -- NOTE: we deliberately do NOT capture a short-name-only (UnitName first
+    -- return) here anymore. Any time a token produced a wrong-button match
+    -- (stale sticky, fingerprint fallback, etc.), the captured short-name
+    -- permanently polluted the wrong frame — e.g. the flag-carrier rogue's
+    -- name "Luxnocis" would stamp onto an unrelated warlock's frame and
+    -- survive scoreboard refreshes. ShowRealmnames=false is now only
+    -- honoured when the scoreboard-supplied PlayerName is non-secret
+    -- (splittable via strsplit); secret names display as-is (Blizzard
+    -- blocks string manipulation of secrets post-12.0.5).
+    local function captureLiveAttrs(btn)
+      if not btn or not btn.PlayerDetails then return end
+      local g = btn.PlayerDetails.gender
+      if g == nil or (issecretvalue and issecretvalue(g)) then
+        local sex = UnitSexBase(unitID)
+        if sex then btn.PlayerDetails.gender = sex end
+      end
+      local h = btn.PlayerDetails.honorLevel
+      if h == nil or (issecretvalue and issecretvalue(h)) then
+        local honor = UnitHonorLevel(unitID)
+        if honor then btn.PlayerDetails.honorLevel = honor end
+      end
+      -- GuildName feeds tier 5 (guild disambiguation). GetGuildInfo on a
+      -- targetable unit is non-secret; without this capture candidates
+      -- always show guild=nil and the tier can't fire even when the unit
+      -- has a distinctive guild.
+      local currentGuild = btn.PlayerDetails.GuildName
+      if currentGuild == nil or (issecretvalue and issecretvalue(currentGuild)) then
+        local gn = GetGuildInfo(unitID)
+        if gn then btn.PlayerDetails.GuildName = gn end
+      end
+    end
+
     -- Reject units of the wrong side to prevent PID match cross-contamination.
     -- In BGs (including cross-faction Blitz), use UnitIsFriend/UnitIsEnemy which
     -- correctly reflect team assignment regardless of actual faction.
@@ -1611,14 +1553,45 @@ do
     end
 
     -- For arena tokens, check the direct ArenaIDToPlayerButton mapping first.
-    -- This is authoritative (set by UpdateArenaPlayers from CreateArenaEnemies data)
-    -- and avoids ambiguity when multiple enemies share the same class.
-    if playerType == "Enemies" and unitID:match("^arena%d+$") and self.ArenaIDToPlayerButton[unitID] then
+    -- This is authoritative for stable assignments. For flag/orb carrier
+    -- lookups (ignoreExistingArena=true) the mapping may point at the
+    -- *previous* carrier — skip this fast-path and resolve fresh.
+    if playerType == "Enemies" and not ignoreExistingArena
+      and unitID:match("^arena%d+$") and self.ArenaIDToPlayerButton[unitID] then
       local arenaBtn = self.ArenaIDToPlayerButton[unitID]
-      if not ignoreExistingArena then
-        scanCycleCache[unitID] = arenaBtn
-      end
+      scanCycleCache[unitID] = arenaBtn
+      captureLiveAttrs(arenaBtn)
       return arenaBtn
+    end
+
+    -- Arena-token cross-identity: if this unit is the same real player as
+    -- a known arena token (flag/orb carrier), return the button mapped to
+    -- that arena token. Strong identity — UnitIsUnit compares underlying
+    -- players across token types. Fixes the "same-class duplicates both
+    -- track the carrier" bug where e.g. nameplate5 for a flag-carrying
+    -- druid fingerprint-matches Curly but arena1 is mapped to Rotagem;
+    -- this resolves nameplate5 to Rotagem too.
+    -- UnitIsUnit is SecretWhenUnitComparisonRestricted — return may be a
+    -- secret bool — so use truthy-check only (no equality compare).
+    if playerType == "Enemies" and self.ArenaIDToPlayerButton then
+      for i = 1, 5 do
+        local arenaID = "arena" .. i
+        local arenaBtn = self.ArenaIDToPlayerButton[arenaID]
+        if arenaBtn and arenaBtn.PlayerType == playerType then
+          -- UnitIsUnit is SecretWhenUnitComparisonRestricted. In 12.0.5 PvP,
+          -- it returns nil for nameplate↔arena and compound tokens (diagnosed
+          -- in-game). It DOES match target/focus↔arena (simple player-picked
+          -- tokens) and arena↔arena self-compare. Worth keeping for those.
+          local ok, same = pcall(UnitIsUnit, unitID, arenaID)
+          if ok and same then
+            if not ignoreExistingArena then
+              scanCycleCache[unitID] = arenaBtn
+            end
+            captureLiveAttrs(arenaBtn)
+            return arenaBtn
+          end
+        end
+      end
     end
 
     -- Check per-cycle cache (same unitID already resolved this scan tick)
@@ -1660,18 +1633,22 @@ do
       end)
       if okLookup and _guidData then
         local _name = _guidData.name
-        local guidButton = self[playerType].Players[_name]
+        local guidButton
+        if _name and not (issecretvalue and issecretvalue(_name)) then
+          guidButton = self[playerType].Players[_name]
+        end
         if guidButton and guidButton.PlayerType == playerType then
           if not ignoreExistingArena then
             scanCycleCache[unitID] = guidButton
           end
+          captureLiveAttrs(guidButton)
           return guidButton
         end
       end
     end
 
     local okName, unitName = pcall(GetUnitName, unitID, true)
-    if okName and unitName then
+    if okName and unitName and not (issecretvalue and issecretvalue(unitName)) then
       local okLookup, nameButton = pcall(function()
         return self[playerType].Players[unitName]
       end)
@@ -1679,6 +1656,7 @@ do
         if not ignoreExistingArena then
           scanCycleCache[unitID] = nameButton
         end
+        captureLiveAttrs(nameButton)
         return nameButton
       end
     end
@@ -1686,28 +1664,45 @@ do
     -- Check cross-tick sticky cache (prevents PID oscillation between scan cycles).
     -- Only used when GUID lookup failed (combat taint, compound tokens, etc.).
     -- Validates that the cached button still exists in the roster and class still matches.
-    local sticky = stickyPIDCache[unitID]
+    -- ignoreExistingArena=true → flag/orb carrier lookup; bypass sticky so the
+    -- carrier resolves fresh (arena token identity can change mid-match).
+    local sticky = (not ignoreExistingArena) and stickyPIDCache[unitID] or nil
     if sticky then
       local stickyValid = false
-      if
-        sticky.button
-        and self[playerType].Players
-        and self[playerType].Players[sticky.button.PlayerName] == sticky.button
-      then
-        -- Button still in roster — verify class still matches the unit
-        local okClass, _, classToken = pcall(UnitClass, unitID)
-        if okClass and classToken and sticky.classToken == classToken then
-          stickyValid = true
-        elseif not okClass or not classToken then
-          -- Can't verify class (combat taint on compound token) — trust the sticky cache
-          -- This is the exact scenario that causes oscillation: PID re-resolves differently
-          -- each tick because UnitClass/UnitGUID fail intermittently in combat.
+      -- Button still in roster check — look at PlayerList (secret-safe) instead of Players dict
+      local buttonInRoster = false
+      if sticky.button and self[playerType].PlayerList then
+        local roster = self[playerType].PlayerList
+        for i = 1, #roster do
+          if roster[i] == sticky.button then
+            buttonInRoster = true
+            break
+          end
+        end
+      end
+      if buttonInRoster then
+        -- Verify class still matches the unit via numeric classID (no string
+        -- compare). UnitClassBase is non-secret post-12.0.5 — if it returns
+        -- nil/fails, the token isn't pointing at a valid unit right now, so
+        -- the sticky is unverifiable. Invalidate rather than blindly trust:
+        -- compound/nameplate tokens can silently switch to a different
+        -- player, and captureLiveAttrs on a wrong-match button writes that
+        -- player's name onto the wrong frame (seen in-game: warlock's
+        -- frame labelled "Luxnocis" because a stale sticky got captured
+        -- against a rogue-occupied token).
+        local okClass, _, classID = pcall(UnitClassBase, unitID)
+        if okClass and classID and sticky.classID == classID then
           stickyValid = true
         end
       end
       if stickyValid then
         if not ignoreExistingArena then
           scanCycleCache[unitID] = sticky.button
+        end
+        if not sticky.fallback then
+          -- Fallback stickies are low-confidence — they can be the wrong
+          -- same-class peer. Don't pollute captured attrs from them.
+          captureLiveAttrs(sticky.button)
         end
         return sticky.button
       else
@@ -1717,15 +1712,19 @@ do
 
     -- Unique-class match: if only one button on this side has the unit's class, it's unambiguous.
     -- If multiple share the class, narrow by race (class+race unique match).
+    -- 12.0.5: compare via numeric classID (third return of UnitClass) instead of
+    -- the classToken string — strings may be secret and comparison would taint.
     local hasMultipleCandidates = false
-    local okClass, _, unitClassToken = pcall(UnitClass, unitID)
-    if okClass and unitClassToken and self[playerType].Players then
+    local okClass, _, unitClassID = pcall(UnitClassBase, unitID)
+    local list = self[playerType].PlayerList
+    if okClass and unitClassID and list then
       local match = nil
       local count = 0
-      for _, button in pairs(self[playerType].Players) do
+      for i = 1, #list do
+        local button = list[i]
         if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
         -- Already identified via arena token, skip
-        elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+        elseif button.PlayerDetails and ClassTokenToID[button.PlayerDetails.PlayerClass or ""] == unitClassID then
           count = count + 1
           match = button
         end
@@ -1734,16 +1733,33 @@ do
         scanCycleCache[unitID] = match
         stickyPIDCache[unitID] = {
           button = match,
-          classToken = unitClassToken,
+          classID = unitClassID,
         }
+        captureLiveAttrs(match)
         return match
       end
       hasMultipleCandidates = count > 1
     end
 
+    -- Helper: numeric classID match without tainting on secret classToken strings
+    local function buttonClassMatches(button)
+      return button.PlayerDetails and ClassTokenToID[button.PlayerDetails.PlayerClass or ""] == unitClassID
+    end
+    -- Generic safe-equality: post-12.0.5 both strings AND numbers can be secret.
+    -- Returns false if either side is secret OR either side is nil.
+    local function safeEq(a, b)
+      if a == nil or b == nil then return false end
+      if issecretvalue and (issecretvalue(a) or issecretvalue(b)) then return false end
+      return a == b
+    end
+    -- Race from scoreboard (raceName, localized) and UnitRace(unit) 1st return
+    -- are both non-secret post-12.0.5 — direct string compare is safe.
+    local function raceComparableAndEqual(button)
+      local pr = button.PlayerDetails and button.PlayerDetails.PlayerRace
+      return pr ~= nil and unitRace ~= nil and pr == unitRace
+    end
+
     -- Class+race unique match: disambiguate same-class candidates by race.
-    -- Uses first return of UnitRace (localized name) which always returns the real race,
-    -- even in mercenary mode (second return / raceID are disguised).
     local unitRace = nil
     if hasMultipleCandidates then
       local okRace, unitRaceLocalized = pcall(UnitRace, unitID)
@@ -1751,22 +1767,19 @@ do
         unitRace = unitRaceLocalized
         local match = nil
         local count = 0
-        for _, button in pairs(self[playerType].Players) do
+        for i = 1, #list do
+          local button = list[i]
           if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
           -- Already identified via arena token, skip
-          elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
-            if (button.PlayerDetails.PlayerRace or "") == unitRace then
-              count = count + 1
-              match = button
-            end
+          elseif buttonClassMatches(button) and raceComparableAndEqual(button) then
+            count = count + 1
+            match = button
           end
         end
         if count == 1 and match then
           scanCycleCache[unitID] = match
-          stickyPIDCache[unitID] = {
-            button = match,
-            classToken = unitClassToken,
-          }
+          stickyPIDCache[unitID] = { button = match, classID = unitClassID }
+          captureLiveAttrs(match)
           return match
         end
       end
@@ -1774,81 +1787,69 @@ do
 
     -- Gender disambiguation: class+race+gender if race available, class+gender otherwise.
     if hasMultipleCandidates then
-      local okGender, unitGender = pcall(UnitSex, unitID)
+      local okGender, unitGender = pcall(UnitSexBase, unitID)
       if okGender and unitGender and unitGender > 0 then
         local match = nil
         local count = 0
-        for _, button in pairs(self[playerType].Players) do
+        for i = 1, #list do
+          local button = list[i]
           if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-          -- Already identified via arena token, skip
-          elseif
-            button.PlayerDetails
-            and button.PlayerDetails.PlayerClass == unitClassToken
-            and button.PlayerDetails.gender == unitGender
-          then
+          -- skip
+          elseif buttonClassMatches(button) and safeEq(button.PlayerDetails.gender, unitGender) then
             local dominated = true
             if unitRace then
-              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
+              dominated = raceComparableAndEqual(button)
             end
             if dominated then
               count = count + 1
               match = button
-              if count > 1 then
-                break
-              end
+              if count > 1 then break end
             end
           end
         end
         if count == 1 and match then
           scanCycleCache[unitID] = match
-          stickyPIDCache[unitID] = {
-            button = match,
-            classToken = unitClassToken,
-          }
+          stickyPIDCache[unitID] = { button = match, classID = unitClassID }
+          captureLiveAttrs(match)
           return match
         end
       end
     end
 
     -- Honor level disambiguation: class + race/gender/honor when available.
+    -- unitHonor > 0 guard: UnitHonorLevel can return 0 transiently when the
+    -- unit's data isn't fully ready. 0 is truthy in Lua so the bare check
+    -- lets the tier run with useless input; filter it out so we fall
+    -- through cleanly to the guild tier instead of silently matching nothing.
     if hasMultipleCandidates then
       local okHonor, unitHonor = pcall(UnitHonorLevel, unitID)
-      if okHonor and unitHonor then
-        local okGender, unitGender = pcall(UnitSex, unitID)
+      if okHonor and unitHonor and unitHonor > 0 then
+        local okGender, unitGender = pcall(UnitSexBase, unitID)
         local firstMatch = nil
         local count = 0
-        for _, button in pairs(self[playerType].Players) do
+        for i = 1, #list do
+          local button = list[i]
           if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-          -- Already identified via arena token, skip
-          elseif
-            button.PlayerDetails
-            and button.PlayerDetails.PlayerClass == unitClassToken
-            and button.PlayerDetails.honorLevel == unitHonor
-          then
+          -- skip
+          elseif buttonClassMatches(button) and safeEq(button.PlayerDetails.honorLevel, unitHonor) then
             local dominated = true
             if dominated and unitRace then
-              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
+              dominated = raceComparableAndEqual(button)
             end
             if dominated and okGender and unitGender and unitGender > 0 then
-              dominated = (button.PlayerDetails.gender == unitGender)
+              dominated = safeEq(button.PlayerDetails.gender, unitGender)
             end
             if dominated then
               count = count + 1
-              if not firstMatch then
-                firstMatch = button
-              end
-              if count > 1 then
-                break
-              end
+              if not firstMatch then firstMatch = button end
+              if count > 1 then break end
             end
           end
         end
         if count == 1 and firstMatch then
           scanCycleCache[unitID] = firstMatch
-          stickyPIDCache[unitID] = {
-            button = firstMatch,
-            classToken = unitClassToken,
-          }
+          stickyPIDCache[unitID] = { button = firstMatch, classID = unitClassID }
+          captureLiveAttrs(firstMatch)
           return firstMatch
         end
       end
@@ -1857,59 +1858,110 @@ do
     -- Guild disambiguation: class + race/gender/honor/guild when available.
     if hasMultipleCandidates then
       local okGuild, unitGuild = pcall(GetGuildInfo, unitID)
-      if okGuild and unitGuild then
-        local okGender, unitGender = pcall(UnitSex, unitID)
+      -- Skip guild tier if guild name is secret — string compare would taint.
+      if okGuild and unitGuild and not (issecretvalue and issecretvalue(unitGuild)) then
+        local okGender, unitGender = pcall(UnitSexBase, unitID)
         local okHonor, unitHonor = pcall(UnitHonorLevel, unitID)
         local match = nil
         local count = 0
-        for _, button in pairs(self[playerType].Players) do
+        for i = 1, #list do
+          local button = list[i]
           if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-          -- Already identified via arena token, skip
-          elseif
-            button.PlayerDetails
-            and button.PlayerDetails.PlayerClass == unitClassToken
-            and button.PlayerDetails.GuildName == unitGuild
-          then
+          -- skip
+          elseif buttonClassMatches(button) and safeEq(button.PlayerDetails.GuildName, unitGuild) then
             local dominated = true
             if dominated and unitRace then
-              dominated = ((button.PlayerDetails.PlayerRace or "") == unitRace)
+              dominated = raceComparableAndEqual(button)
             end
             if dominated and okGender and unitGender and unitGender > 0 then
-              dominated = (button.PlayerDetails.gender == unitGender)
+              dominated = safeEq(button.PlayerDetails.gender, unitGender)
             end
             if dominated and okHonor and unitHonor then
-              dominated = (button.PlayerDetails.honorLevel == unitHonor)
+              dominated = safeEq(button.PlayerDetails.honorLevel, unitHonor)
             end
             if dominated then
               count = count + 1
               match = button
-              if count > 1 then
-                break
-              end
+              if count > 1 then break end
             end
           end
         end
         if count == 1 and match then
           scanCycleCache[unitID] = match
-          stickyPIDCache[unitID] = {
-            button = match,
-            classToken = unitClassToken,
-          }
+          stickyPIDCache[unitID] = { button = match, classID = unitClassID }
+          captureLiveAttrs(match)
           return match
         end
       end
     end
 
     -- Fallback: all disambiguation tiers exhausted, return first class match.
+    -- This may attach to the wrong same-class button, but "sometimes wrong
+    -- button" is better than "nothing gets wired up at all" — without the
+    -- fallback, nameplate/target/etc. linkage fails entirely when no live
+    -- disambiguator (gender/honor/guild) has been captured yet.
+    -- IMPORTANT: do NOT call captureLiveAttrs on a fallback match. Stamping
+    -- gender/honor/unitNameOnly from the live token onto a guessed button
+    -- would permanently pollute that button with another player's data.
+    --
+    -- Arena-peer disambiguation: if a same-class candidate has an arena token,
+    -- try UnitIsUnit(unitID, arenaN) to decide. This works for simple tokens
+    -- (target, focus, mouseover, arena↔arena). For nameplate and compound
+    -- tokens (raidNtarget, etc.) UnitIsUnit returns nil even when equal
+    -- (12.0.5 PvP lockdown, diagnosed in-game) — so we can't prove the unit
+    -- ISN'T the arena peer, and fallback-picking the non-arena peer would
+    -- misroute the carrier's health to the duplicate's frame. In that
+    -- unresolvable case, refuse to match.
     if hasMultipleCandidates then
-      for _, button in pairs(self[playerType].Players) do
+      local arenaPeers
+      for i = 1, #list do
+        local button = list[i]
+        if buttonClassMatches(button) and button.UnitIDs and button.UnitIDs.Arena then
+          arenaPeers = arenaPeers or {}
+          arenaPeers[#arenaPeers + 1] = button
+        end
+      end
+
+      if arenaPeers then
+        local disambiguated = false
+        for _, peer in ipairs(arenaPeers) do
+          local arenaToken = peer.UnitIDs.Arena
+          local ok, same = pcall(UnitIsUnit, unitID, arenaToken)
+          if ok and same then
+            -- Positive match — this unit IS the arena peer.
+            scanCycleCache[unitID] = peer
+            captureLiveAttrs(peer)
+            return peer
+          end
+          if ok and same == false then
+            -- Clean negative: UnitIsUnit fired and returned false. The unit
+            -- is definitively not this arena peer. Safe to eliminate.
+            disambiguated = true
+          end
+          -- ok && same==nil OR !ok → API blocked for this token pair; can't
+          -- eliminate this peer. Leaves `disambiguated` at its current value.
+        end
+
+        if not disambiguated then
+          -- No arena peer could be ruled out via UnitIsUnit, and none matched.
+          -- Can't tell if unit is one of the arena peers or the non-arena peer.
+          -- Refuse rather than misroute.
+          return nil
+        end
+        -- Fall through: all arena peers definitively ruled out, match a
+        -- non-arena same-class candidate.
+      end
+
+      for i = 1, #list do
+        local button = list[i]
         if not ignoreExistingArena and button.UnitIDs and button.UnitIDs.Arena then
-        -- Already identified via arena token, skip
-        elseif button.PlayerDetails and button.PlayerDetails.PlayerClass == unitClassToken then
+        -- skip
+        elseif buttonClassMatches(button) then
           scanCycleCache[unitID] = button
           stickyPIDCache[unitID] = {
             button = button,
-            classToken = unitClassToken,
+            classID = unitClassID,
+            fallback = true, -- low-confidence match flag
           }
           return button
         end
@@ -2498,6 +2550,7 @@ function BattleGroundEnemies:PLAYER_SOFT_ENEMY_CHANGED()
 end
 
 function BattleGroundEnemies:GetPlayerbuttonByName(name)
+  if not name or (issecretvalue and issecretvalue(name)) then return end
   return self.Enemies.Players[name] or self.Allies.Players[name]
 end
 
@@ -2592,6 +2645,10 @@ function BattleGroundEnemies:PLAYER_TARGET_CHANGED_Deferred()
   -- Clear stale scan-cycle cache for "target" so we do a fresh lookup
   -- (the previous ScanTargets tick may have cached a different/nil result)
   self:ClearScanCycleCache()
+  -- Also invalidate sticky cross-tick cache for "target" — without this, an
+  -- earlier (possibly wrong) resolution would be reused and we'd never
+  -- re-run the unique-class matcher.
+  self:InvalidateStickyPID("target")
 
   local btn = nil
   local isAlly = false
@@ -2623,11 +2680,12 @@ function BattleGroundEnemies:PLAYER_TARGET_CHANGED_Deferred()
   if isAlly then
     -- Ally target — look up in Allies.Players by name
     local targetName = GetUnitName("target", true)
-    if type(targetName) == "string" and self.Allies and self.Allies.Players then
+    if type(targetName) == "string" and not (issecretvalue and issecretvalue(targetName))
+      and self.Allies and self.Allies.Players then
       btn = self.Allies.Players[targetName]
       if not btn then
         targetName = GetUnitName("target", false)
-        if type(targetName) == "string" then
+        if type(targetName) == "string" and not (issecretvalue and issecretvalue(targetName)) then
           btn = self.Allies.Players[targetName]
         end
       end
@@ -2709,11 +2767,12 @@ function BattleGroundEnemies:PLAYER_FOCUS_CHANGED()
   if isAlly then
     -- Ally focus — look up in Allies.Players by name
     local focusName = GetUnitName("focus", true)
-    if type(focusName) == "string" and self.Allies and self.Allies.Players then
+    if type(focusName) == "string" and not (issecretvalue and issecretvalue(focusName))
+      and self.Allies and self.Allies.Players then
       btn = self.Allies.Players[focusName]
       if not btn then
         focusName = GetUnitName("focus", false)
-        if type(focusName) == "string" then
+        if type(focusName) == "string" and not (issecretvalue and issecretvalue(focusName)) then
           btn = self.Allies.Players[focusName]
         end
       end
@@ -3078,7 +3137,9 @@ function BattleGroundEnemies:PLAYER_REGEN_ENABLED()
 end
 
 function BattleGroundEnemies:PLAYER_REGEN_DISABLED()
-  self:DisableTestOrEditmode()
+  if self.states.testmodeActive then
+    self:DisableTestMode()
+  end
 end
 
 function BattleGroundEnemies:PlayerDead()
@@ -3415,133 +3476,46 @@ local function parseBattlefieldScore(index)
   return result
 end
 
-function BattleGroundEnemies:ShowRosterCheck()
-  if self.db.profile.DisableRoleCheckWarning then
-    return
-  end
-  if not self.rosterCheckFrame then
-    local f = CreateFrame("Frame", "BGERosterCheckFrame", UIParent, "BasicFrameTemplateWithInset")
-    f:SetSize(350, 155)
-    f:SetPoint("CENTER")
-    f:SetFrameStrata("DIALOG")
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
-
-    f.TitleText:SetText(AddonName)
-    f.TitleText:SetTextColor(1, 1, 1)
-
-    f.heading = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-    f.heading:SetText("Roster Check")
-    f.heading:SetTextColor(1, 1, 1)
-
-    f.message = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    f.message:SetText("All players must be present before gates open\nfor BGE to track enemies (and be clickable).")
-    f.message:SetJustifyH("CENTER")
-
-    f.progress = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-
-    -- Anchor all content relative to the frame itself so it moves when dragged
-    f.message:SetPoint("CENTER", f, "CENTER", 0, -10)
-    f.heading:SetPoint("BOTTOM", f.message, "TOP", 0, 6)
-    f.progress:SetPoint("TOP", f.message, "BOTTOM", -12, -8)
-
-    f.statusIcon = f:CreateTexture(nil, "OVERLAY")
-    f.statusIcon:SetSize(24, 24)
-    f.statusIcon:SetPoint("LEFT", f.progress, "RIGHT", 6, 0)
-    f.statusIcon:SetTexture("Interface\\RaidFrame\\ReadyCheck-NotReady")
-
-    f.ticker = C_Timer.NewTicker(1, function()
-      if f:IsShown() then
-        BattleGroundEnemies:UpdateRosterCheck()
-      end
-    end)
-
-    self.rosterCheckFrame = f
-  else
-    self.rosterCheckFrame:Show()
-  end
-  self:UpdateRosterCheck()
-end
-
-function BattleGroundEnemies:UpdateRosterCheck()
-  local f = self.rosterCheckFrame
-  if not f or not f:IsShown() then
-    return
-  end
-  local matchState = C_PvP.GetActiveMatchState and C_PvP.GetActiveMatchState()
-  if matchState and matchState >= Enum.PvPMatchState.Engaged then
-    f:Hide()
-    return
-  end
-
-  if next(self.Enemies.Players) then
-    f:Hide()
-    return
-  end
-
-  local numGroupMembers = GetNumGroupMembers() or 0
-  local maxPlayers = GetCorrectedMaxPlayers()
-
-  local yellow = "|cFFFFFF00"
-  local white = "|cFFFFFFFF"
-  f.progress:SetText(yellow .. numGroupMembers .. white .. " of " .. yellow .. maxPlayers .. white .. " joined|r")
-
-  if maxPlayers > 0 and numGroupMembers >= maxPlayers then
-    f.statusIcon:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
-  else
-    f.statusIcon:SetTexture("Interface\\RaidFrame\\ReadyCheck-NotReady")
-  end
-end
-
 function BattleGroundEnemies:PVP_MATCH_STATE_CHANGED()
   local state = C_PvP.GetActiveMatchState()
-
-  -- Hide roster check popup once past lobby (state >= Engaged)
-  if state and state >= Enum.PvPMatchState.Engaged then
-    if self.rosterCheckFrame then
-      self.rosterCheckFrame:Hide()
-    end
-  end
 
   if state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.Inactive then
     -- Clear cached trinket spells so stale data doesn't bleed into the next match.
     self._ccSpellCache = nil
   end
 
-  if state == Enum.PvPMatchState.Engaged or state == Enum.PvPMatchState.StartUp then
-    self.scoreboardFrozen = true
+  if state == Enum.PvPMatchState.Engaged then
     self.betweenRounds = false
     -- Refresh raid target icons — updates during the lobby were
     -- swallowed by the DispatchEvent block, so icons may be stale
     -- (e.g. a player swapped sides but kept their old marker).
     self:RAID_TARGET_UPDATE()
   elseif state == Enum.PvPMatchState.Complete or state == Enum.PvPMatchState.PostRound then
-    self.scoreboardFrozen = false
-    self:UPDATE_BATTLEFIELD_SCORE() -- Full refresh with readable data
+    self:UPDATE_BATTLEFIELD_SCORE()
 
-    -- Solo shuffle: reset dead states so health bars don't stay empty
-    -- when a previously-dead player respawns for the next round.
-    -- Block health events briefly so stale UNIT_HEALTH (still reporting
-    -- the unit as dead/0-hp) can't immediately undo the reset.
-    -- Use a short timer rather than waiting for Engaged, which may not
-    -- fire again between solo shuffle rounds.
     if state == Enum.PvPMatchState.PostRound then
       -- Clear cached trinket spells so stale data from the previous round
       -- doesn't get applied to buttons that swap sides in solo shuffle.
       self._ccSpellCache = nil
 
-      -- Push synthetic 100% then freeze all visual updates until
-      -- the next PVP_MATCH_STATE_CHANGED fires (Engaged/Complete).
       self:ResetAllDeadStates()
       self.betweenRounds = true
     end
   elseif state == Enum.PvPMatchState.Inactive then
-    self.scoreboardFrozen = false
     self.betweenRounds = false
   end
+end
+
+-- UnitFactionGroup-based fallback used when GetBattlefieldArenaFaction returns
+-- nil (timing window on zone-in / mid-match reload) and the scoreboard can't
+-- give us the info either (secret name). Without this we'd default to 0
+-- (Horde) regardless of the actual player faction — which silently swaps
+-- ally/enemy buckets for Alliance players until /reload.
+local function playerFactionAsInt()
+  local f = UnitFactionGroup("player")
+  if f == "Alliance" then return 1 end
+  if f == "Horde" then return 0 end
+  return nil
 end
 
 function BattleGroundEnemies:SetAllyFaction(allyFaction)
@@ -3550,48 +3524,66 @@ function BattleGroundEnemies:SetAllyFaction(allyFaction)
 end
 
 function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
-  -- Leaver detection: runs even when scoreboard is frozen, since it only
-  -- removes players and never overwrites the cached enemy list.
-  if self.scoreboardFrozen then
-    local removedAny = false
-    for playerName, playerButton in pairs(self.Enemies.Players) do
-      local guid = playerButton.PlayerDetails and playerButton.PlayerDetails.guid
-      if guid then
-        local info = C_PvP.GetScoreInfoByPlayerGuid(guid)
-        if not info then
-          self.Enemies:RemovePlayer(playerButton)
-          removedAny = true
-        end
-      end
-    end
-    if removedAny then
-      self.Enemies:SortPlayers()
-      -- Update the displayed player count
-      local remainingCount = 0
-      for _ in pairs(self.Enemies.Players) do
-        remainingCount = remainingCount + 1
-      end
-      self.Enemies:SetPlayerCount(remainingCount)
-      self.Enemies:SetRealPlayerCount(remainingCount)
-    end
-  end
-
-  -- Guard 1: If scoreboard is frozen (active match), skip entirely
-  if self.scoreboardFrozen then
+  -- Re-assert our required sort+faction if something (user, Blizzard UI) changed
+  -- them. Server-side "class" sort gives stable class-grouped ordering feed into
+  -- our button creation; factionEnum -1 ensures both teams are returned.
+  -- The resulting calls will fire another UPDATE_BATTLEFIELD_SCORE — bail out
+  -- of this one so we parse with the correct state on the next cycle.
+  -- Skip the re-assert while the user is actively looking at the scoreboard /
+  -- match results; otherwise we'd yank their sort/faction view out from under
+  -- them. When they close it, the next UBS tick re-asserts.
+  local scoreboardShown = (PVPMatchScoreboard and PVPMatchScoreboard:IsShown())
+    or (PVPMatchResults and PVPMatchResults:IsShown())
+  -- Hard re-entry guard: SortBattlefieldScoreData / SetBattlefieldScoreFaction
+  -- fire UPDATE_BATTLEFIELD_SCORE synchronously (plus Blizzard's scoreboard UI
+  -- updates may also fire UBS mid-call). Without this, we recurse infinitely:
+  -- handler → Sort → UBS → handler → Sort → ... stack overflow.
+  if self._reassertingScoreboard then
     return
   end
-
-  -- Guard 2: Fallback secret detection in case PVP_MATCH_STATE_CHANGED didn't fire
-  local numScoresCheck = GetNumBattlefieldScores()
-  if numScoresCheck and numScoresCheck > 0 then
-    local testInfo = C_PvP.GetScoreInfo(1)
-    if testInfo and issecretvalue and testInfo.name ~= nil and issecretvalue(testInfo.name) then
-      self.scoreboardFrozen = true
+  if not scoreboardShown then
+    if self._scoreboardSort ~= "class" then
+      self._reassertingScoreboard = true
+      self._scoreboardSort = "class"
+      SortBattlefieldScoreData("class")
+      self._reassertingScoreboard = false
+      return
+    end
+    if self._scoreboardFaction ~= -1 then
+      self._reassertingScoreboard = true
+      self._scoreboardFaction = -1
+      SetBattlefieldScoreFaction(-1)
+      self._reassertingScoreboard = false
       return
     end
   end
 
-  self:SetAllyFaction(self.AllyFaction or 0) --set fallback value
+  -- Leaver detection: iterate known players, remove any whose GUID
+  -- is no longer present in the scoreboard.
+  local removedAny = false
+  for playerName, playerButton in pairs(self.Enemies.Players) do
+    local guid = playerButton.PlayerDetails and playerButton.PlayerDetails.guid
+    if guid then
+      local info = C_PvP.GetScoreInfoByPlayerGuid(guid)
+      if not info then
+        self.Enemies:RemovePlayer(playerButton)
+        removedAny = true
+      end
+    end
+  end
+  if removedAny then
+    self.Enemies:SortPlayers()
+    local remainingCount = 0
+    for _ in pairs(self.Enemies.Players) do
+      remainingCount = remainingCount + 1
+    end
+    self.Enemies:SetPlayerCount(remainingCount)
+    self.Enemies:SetRealPlayerCount(remainingCount)
+  end
+
+  -- Fallback chain: last-known → UnitFactionGroup(player) → 0. Prevents the
+  -- default-0 trap where Alliance players' own team becomes "enemies".
+  self:SetAllyFaction(self.AllyFaction or playerFactionAsInt() or 0)
 
   local _, _, _, _, numEnemies = GetBattlefieldTeamInfo(self.EnemyFaction)
   local _, _, _, _, numAllies = GetBattlefieldTeamInfo(self.AllyFaction)
@@ -3620,8 +3612,12 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
     local name = score.name
     local faction = score.faction
 
-    if name == self.UserDetails.PlayerName and faction == self.EnemyFaction then
-      self:SetAllyFaction(self.EnemyFaction)
+    -- 12.0.5: name can be a secret string; comparison would taint. Skip merc
+    -- detection when secret. Only runs when name is a real comparable string.
+    if name and not (issecretvalue and issecretvalue(name)) then
+      if name == self.UserDetails.PlayerName and faction == self.EnemyFaction then
+        self:SetAllyFaction(self.EnemyFaction)
+      end
     end
   end
 
@@ -3671,7 +3667,13 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   end
   BattleGroundEnemies.Allies:AfterPlayerSourceUpdate()
 
-  self:UpdateRosterCheck()
+  -- Re-scan orb/flag carriers after buttons are refreshed. Covers mid-match
+  -- joiners (whose per-button PLAYER_ENTERING_WORLD fired before buttons
+  -- existed) and scoreboard shuffles (button identities may have changed).
+  -- Idempotent: updates ArenaIDToPlayerButton via the matcher.
+  if self.RefreshObjectiveCarriers then
+    self:RefreshObjectiveCarriers()
+  end
 end
 
 function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
@@ -3772,10 +3774,9 @@ BattleGroundEnemies.PARTY_LEADER_CHANGED = BattleGroundEnemies.GROUP_ROSTER_UPDA
 --Fires when the player logs in, /reloads the UI or zones between map instances. Basically whenever the loading screen appears.
 function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   self:StartTargetScanTicker()
-  self:DisableTestOrEditmode()
-
-  -- Reset scoreboard freeze flag
-  self.scoreboardFrozen = false
+  if self.states.testmodeActive then
+    self:DisableTestMode()
+  end
 
   self:ClearPIDCaches()
   wipe(self.ArenaIDToPlayerButton)
@@ -3786,9 +3787,12 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
 
   if zone == "pvp" or zone == "arena" then
     if GetBattlefieldArenaFaction then
-      self:SetAllyFaction(GetBattlefieldArenaFaction()) -- returns the playered faction 0 for horde, 1 for alliance, doesnt exist in TBC)
+      -- Can return nil early in a BG (before full initialization) and on
+      -- mid-match reload. Fall through to UnitFactionGroup-based detection
+      -- so we don't default to 0/Horde for Alliance players.
+      self:SetAllyFaction(GetBattlefieldArenaFaction() or playerFactionAsInt() or 1)
     else
-      self:SetAllyFaction(1) -- set a dummy value, we get data later from GetBattlefieldScore()
+      self:SetAllyFaction(playerFactionAsInt() or 1) -- set a real value, we get data later from GetBattlefieldScore()
     end
 
     if zone == "arena" then

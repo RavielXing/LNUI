@@ -336,6 +336,7 @@ L["Failed to import layout, error:|n|n%s"] = "匯入版面編排失敗，錯誤:
 L["Failed to load ShadowedUF_Options, cannot open configuration. Error returned: %s"] = "載入ShadowedUF_Options失敗，無法開啟配置。錯誤返回:%s"
 L["Failed to save tag, error:|n %s"] = "儲存標記失敗，錯誤|n %s"
 L["Female"] = "女性"
+L["Bar anchor"] = "條錨點"
 L["Filter type"] = "篩選類型"
 L["Filtering both buffs and debuffs"] = "篩選增益和減益兩者"
 L["Filtering buffs only"] = "僅篩選增益"
@@ -1016,7 +1017,7 @@ L["Reset to defaults"] = "恢復預設"
 L["Reset all performance settings to their default values."] = "將所有效能設定恢復為預設值。"
 L["Add spell"] = "新增法術"
 L["Blacklist / Whitelist"] = "黑名單 / 白名單"
-L["Apply the blacklist/whitelist from the Aura Filters tab to this frame. This is separate from the Blizzard API filter above."] = "將光環過濾器分頁中的黑名單或白名單套用到此框架。此設定與上方的暴雪API過濾器無關。"
+L["Apply the blacklist/whitelist from the Aura Filters tab to this frame. This is separate from the Blizzard API filter below."] = "將光環過濾器分頁中的黑名單或白名單套用到此框架。此設定與下方的暴雪API過濾器無關。"
 L["Whitelists will hide any aura not in the filter group.|nBlacklists will hide auras that are in the filter group.|nOnly Blizzard whitelisted spells (non-secret in combat) can be added to filters."] = "白名單將隱藏不在過濾器中的所有光環。|n黑名單將隱藏在過濾器中的光環。|n只能新增暴雪許可的法術（戰鬥中非機密）。"
 
 local ShadowUF = select(2, ...)

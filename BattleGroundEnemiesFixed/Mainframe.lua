@@ -203,16 +203,33 @@ local function CreateMainFrame(playerType)
 			end
 		end
 
+		-- 12.0.5: secret-named players have their playerName attribute set to nil,
+		-- so skip any index whose name is nil and walk until we find one or
+		-- loop back to start. If none of the slots have a usable name, bail
+		-- (no-op click) rather than concatenating nil and erroring.
 		local nextTargetName = self:GetAttribute("playerName"..nextPlayerIndex)
+		if not nextTargetName then
+			local scanned = 0
+			while scanned < maxUnits do
+				nextPlayerIndex = nextPlayerIndex + 1
+				if nextPlayerIndex > maxUnits then nextPlayerIndex = 1 end
+				nextTargetName = self:GetAttribute("playerName"..nextPlayerIndex)
+				if nextTargetName then break end
+				scanned = scanned + 1
+			end
+		end
 
-		self:SetAttribute("macrotext",'/cleartarget\n' ..
-				'/targetexact ' ..
-				nextTargetName)
-		self:SetAttribute("playerIndex", nextPlayerIndex)
+		if nextTargetName then
+			self:SetAttribute("macrotext",'/cleartarget\n' ..
+					'/targetexact ' ..
+					nextTargetName)
+			self:SetAttribute("playerIndex", nextPlayerIndex)
+		end
 	]]
   )
 
   mainframe.Players = {} --index = name, value = button(table), contains enemyButtons
+  mainframe.PlayerList = {} --index = number, value = button(table). Parallel to Players, safe under secret names (pairs() on a secret-keyed table can taint).
   mainframe.CurrentPlayerOrder = {} --index = number, value = playerButton(table)
   mainframe.InactivePlayerButtons = {} --index = number, value = button(table)
   mainframe.NewPlayersDetails = {} -- index = numeric, value = playerdetails, used for creation of new buttons, use (temporary) table to not create an unnecessary new button if another player left
@@ -262,7 +279,9 @@ local function CreateMainFrame(playerType)
   function mainframe:AddPlayerToSource(source, playerT)
     self:Debug("AddPlayerToSource", source, playerT)
     if playerT.name then
-      if playerT.name == "" then
+      -- 12.0.5: name may be a secret string; comparing == "" taints.
+      -- Secret values are real names (never empty), so skip the empty check.
+      if not (issecretvalue and issecretvalue(playerT.name)) and playerT.name == "" then
         return
       end
     else
@@ -278,7 +297,7 @@ local function CreateMainFrame(playerType)
     if not playerT.classToken then
       return
     end
-    if playerT.classToken == "" then
+    if not (issecretvalue and issecretvalue(playerT.classToken)) and playerT.classToken == "" then
       return
     end
 
@@ -287,9 +306,15 @@ local function CreateMainFrame(playerType)
 
   function mainframe:FindPlayerInSource(source, playerT)
     local playerSource = self.PlayerSources[source]
+    local targetName = playerT.name
+    local targetIsSecret = targetName and issecretvalue and issecretvalue(targetName)
     for i = 1, #playerSource do
       local playerData = playerSource[i]
-      if playerData.name == playerT.name then
+      local dataName = playerData.name
+      -- 12.0.5: comparing secret strings taints; skip when either side is secret.
+      if dataName and targetName and not targetIsSecret
+        and not (issecretvalue and issecretvalue(dataName))
+        and dataName == targetName then
         return playerData
       end
     end
@@ -331,7 +356,7 @@ local function CreateMainFrame(playerType)
     self:Debug("AfterPlayerSourceUpdate")
     local newPlayers = {} --contains combined data from PlayerSources
     if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
-      if BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
+      if BattleGroundEnemies:IsTestmodeActive() then
         newPlayers = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.FakePlayers]
       else
         local scoreboardEnemies = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.Scoreboard]
@@ -404,7 +429,7 @@ local function CreateMainFrame(playerType)
       local groupMembers = self.PlayerSources[BattleGroundEnemies.consts.PlayerSources.GroupMembers]
       local numGroupMembers = #groupMembers
       local addWholeGroup = false
-      if BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
+      if BattleGroundEnemies:IsTestmodeActive() then
         if BattleGroundEnemies.db.profile.Testmode_UseTeammates then
           addWholeGroup = true
         else
@@ -455,7 +480,7 @@ local function CreateMainFrame(playerType)
     self:CreateOrRemovePlayerButtons()
 
     -- Hide mainframe when no players to show, to prevent empty frame blocking clicks
-    if not BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
+    if not BattleGroundEnemies:IsTestmodeActive() then
       if #newPlayers == 0 then
         if not InCombatLockdown() then
           self:Hide()
@@ -466,15 +491,6 @@ local function CreateMainFrame(playerType)
         end
       end
     end
-  end
-
-  function mainframe:OnTestOrEditmodeEnabled()
-    self.ActiveProfile:Show()
-  end
-
-  function mainframe:OnTestOrEditmodeDisabled()
-    self:RemoveAllPlayersFromSource(BattleGroundEnemies.consts.PlayerSources.FakePlayers)
-    self.ActiveProfile:Hide()
   end
 
   function mainframe:OnTestmodeTick()
@@ -490,24 +506,6 @@ local function CreateMainFrame(playerType)
     end
   end
 
-  function mainframe:OnEditmodeEnabled()
-    for name, playerButton in pairs(self.Players) do
-      if playerButton.PlayerDetails.isFakePlayer then
-        local numEvents = #testEvents
-        for i = 1, numEvents do
-          local event = testEvents[i]
-          event(self, playerButton)
-        end
-        playerButton:UNIT_HEALTH()
-      end
-    end
-    self:OnTestOrEditmodeEnabled()
-  end
-
-  function mainframe:OnEditmodeDisabled()
-    self:OnTestOrEditmodeDisabled()
-  end
-
   function mainframe:OnTestmodeEnabled()
     for playerName, playerButton in pairs(self.Players) do
       playerButton:DispatchEvent("OnTestmodeEnabled")
@@ -520,14 +518,14 @@ local function CreateMainFrame(playerType)
     if self.CurrentPlayerOrder[2] then
       BattleGroundEnemies:HandleFocusChanged(self.CurrentPlayerOrder[2])
     end
-    self:OnTestOrEditmodeEnabled()
   end
 
   function mainframe:OnTestmodeDisabled()
     for playerName, playerButton in pairs(self.Players) do
       playerButton:DispatchEvent("OnTestmodeDisabled")
     end
-    self:OnTestOrEditmodeDisabled()
+    self:RemoveAllPlayersFromSource(BattleGroundEnemies.consts.PlayerSources.FakePlayers)
+    self.ActiveProfile:Hide()
   end
 
   function mainframe:Enable()
@@ -536,7 +534,7 @@ local function CreateMainFrame(playerType)
       return BattleGroundEnemies:QueueForUpdateAfterCombat(mainframe, "CheckEnableState")
     end
 
-    if BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
+    if BattleGroundEnemies:IsTestmodeActive() then
     else
       if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
         self:Debug("Registered enemy events")
@@ -607,8 +605,8 @@ local function CreateMainFrame(playerType)
     self.playerTypeConfig = BattleGroundEnemies.db.profile[self.PlayerType]
     local maxNumPlayers
 
-    -- In test/edit mode, always use NumPlayers, not instance info
-    if BattleGroundEnemies:IsTestmodeOrEditmodeActive() then
+    -- In test mode, always use NumPlayers, not instance info
+    if BattleGroundEnemies:IsTestmodeActive() then
       maxNumPlayers = self.NumPlayers or 10
     elseif BattleGroundEnemies.states.real.isInArena then
       -- Arena: same map can host different brackets (2v2, 3v3), so GetInstanceInfo()
@@ -846,7 +844,12 @@ local function CreateMainFrame(playerType)
 
     playerButton:Show()
 
-    self.Players[playerButton.PlayerDetails.PlayerName] = playerButton
+    local pname = playerButton.PlayerDetails and playerButton.PlayerDetails.PlayerName
+    -- Name dict only holds non-secret names; secret-named buttons live in PlayerList.
+    if pname and not (issecretvalue and issecretvalue(pname)) then
+      self.Players[pname] = playerButton
+    end
+    table_insert(self.PlayerList, playerButton)
 
     return playerButton
   end
@@ -869,7 +872,16 @@ local function CreateMainFrame(playerType)
     end
 
     table_insert(self.InactivePlayerButtons, playerButton)
-    self.Players[playerButton.PlayerDetails.PlayerName] = nil
+    local pname = playerButton.PlayerDetails and playerButton.PlayerDetails.PlayerName
+    if pname and not (issecretvalue and issecretvalue(pname)) then
+      self.Players[pname] = nil
+    end
+    for i = #self.PlayerList, 1, -1 do
+      if self.PlayerList[i] == playerButton then
+        table_remove(self.PlayerList, i)
+        break
+      end
+    end
   end
 
   function mainframe:RemoveAllPlayers()
@@ -920,7 +932,15 @@ local function CreateMainFrame(playerType)
     local maxPlayers = #self.CurrentPlayerOrder
     self:SetAttribute("maxUnits", maxPlayers)
     for j = 1, #self.CurrentPlayerOrder do
-      self:SetAttribute("playerName" .. j, self.CurrentPlayerOrder[j].PlayerDetails.PlayerName)
+      -- 12.0.5: writing a secret value into a secure attribute taints the
+      -- frame. Skip entries with secret names — mouse-wheel targeting of
+      -- that player wouldn't work via macrotext anyway.
+      local pname = self.CurrentPlayerOrder[j].PlayerDetails.PlayerName
+      if pname and not (issecretvalue and issecretvalue(pname)) then
+        self:SetAttribute("playerName" .. j, pname)
+      else
+        self:SetAttribute("playerName" .. j, nil)
+      end
     end
 
     self:SetAttribute("playerIndex", 1)
@@ -1043,11 +1063,15 @@ local function CreateMainFrame(playerType)
 
   function mainframe:CreateOrUpdatePlayerDetails(name, race, classToken, specName, realmName, additionalData)
     local spec = false
-    if specName and specName ~= "" then
-      spec = specName
+    if specName then
+      -- 12.0.5: specName may be a secret string; comparing ~= "" taints.
+      -- Secret values are real strings (never empty), so treat as non-empty.
+      if (issecretvalue and issecretvalue(specName)) or specName ~= "" then
+        spec = specName
+      end
     end
     local specData
-    if classToken and spec then
+    if classToken and spec and not (issecretvalue and issecretvalue(spec)) then
       local t = Data.Classes[classToken]
       if t then
         specData = t[spec]
@@ -1074,39 +1098,123 @@ local function CreateMainFrame(playerType)
       Mixin(playerDetails, additionalData)
     end
 
-    -- Resolve gender from GUID (available in lobby, tainted in combat, lost on reload)
-    if playerDetails.guid then
-      local _, _, _, _, genderID = GetPlayerInfoByGUID(playerDetails.guid)
-      if genderID then
-        playerDetails.gender = genderID
-      end
-    end
-    -- Preserve gender from previous details if we couldn't resolve it this time
-    local existingButton = self.Players[name]
-    if
-      not playerDetails.gender
-      and existingButton
-      and existingButton.PlayerDetails
-      and existingButton.PlayerDetails.gender
-    then
-      playerDetails.gender = existingButton.PlayerDetails.gender
-    end
-
     -- Populate PlayerGUIDs for GUID fast-path lookup
-    if playerDetails.guid then
+    if playerDetails.guid and not (issecretvalue and issecretvalue(playerDetails.guid)) then
       BattleGroundEnemies.PlayerGUIDs = BattleGroundEnemies.PlayerGUIDs or {}
       BattleGroundEnemies.PlayerGUIDs[playerDetails.guid] = { name = name }
     end
 
-    -- self:Debug("CreateOrUpdatePlayerDetails", name, race, classToken, specName, realmName, additionalData)
-    local playerButton = self.Players[name]
+    -- Find existing button for this scoreboard entry.
+    -- Stage 1: non-secret name fast-path (lobby / pre-lockdown).
+    -- Stage 2: GUID match — exact identity when both sides non-secret.
+    -- Stage 3: fingerprint (class + race) match — best-effort when
+    -- neither name nor GUID are usable. Same-class-same-race duplicates
+    -- match arbitrarily but it keeps the button count stable.
+    -- Only stages 1 and 2 (or a *unique* stage-3 match) count as "strong"
+    -- identity — live-captured attrs (unitNameOnly, gender, honorLevel)
+    -- are only preserved across the details swap when the identity is
+    -- strong. For ambiguous stage-3 matches we drop the preserved attrs
+    -- so we don't carry one player's cached short-name onto another.
+    local playerButton
+    local strongMatch = false
+    if name and not (issecretvalue and issecretvalue(name)) then
+      playerButton = self.Players[name]
+      if playerButton then strongMatch = true end
+    end
+    if not playerButton
+      and playerDetails.guid
+      and not (issecretvalue and issecretvalue(playerDetails.guid))
+      and self.PlayerList
+    then
+      for i = 1, #self.PlayerList do
+        local btn = self.PlayerList[i]
+        if btn.status ~= 1 and btn.PlayerDetails then
+          local bg = btn.PlayerDetails.guid
+          if bg and not (issecretvalue and issecretvalue(bg)) and bg == playerDetails.guid then
+            playerButton = btn
+            strongMatch = true
+            break
+          end
+        end
+      end
+    end
+    if not playerButton and classToken and self.PlayerList then
+      local upperClass = string.upper(classToken)
+      local raceKey = race or ""
+      local firstMatch, matchCount = nil, 0
+      for i = 1, #self.PlayerList do
+        local btn = self.PlayerList[i]
+        if btn.status ~= 1
+          and btn.PlayerDetails
+          and btn.PlayerDetails.PlayerClass == upperClass
+          and (btn.PlayerDetails.PlayerRace or "") == raceKey
+        then
+          matchCount = matchCount + 1
+          if not firstMatch then firstMatch = btn end
+          if matchCount > 1 then break end
+        end
+      end
+      playerButton = firstMatch
+      -- Unique fingerprint match is strong identity; ambiguous is not.
+      if matchCount == 1 then strongMatch = true end
+    end
+
+    -- Preserve fields we set on the button after its initial creation —
+    -- these are NOT provided by the scoreboard, so a wholesale PlayerDetails
+    -- swap would wipe them. Specifically this was the "click works once"
+    -- bug: PlayerArenaUnitID gets set by ArenaOpponentShown when the flag
+    -- carrier's arena token arrives, then the next UPDATE_BATTLEFIELD_SCORE
+    -- rebuilds PlayerDetails from scoreboard, nukes PlayerArenaUnitID, and
+    -- SetBindings clears the secure unit/type1/type2 attributes.
+    if playerButton and playerButton.PlayerDetails then
+      local pd = playerButton.PlayerDetails
+      -- Arena-token-mirror / scoreboard-can't-provide fields: preserve
+      -- unconditionally. They were written by us onto this exact button
+      -- (ArenaOpponentShown), not inferred via ambiguous fingerprint.
+      if pd.PlayerArenaUnitID and not playerDetails.PlayerArenaUnitID then
+        playerDetails.PlayerArenaUnitID = pd.PlayerArenaUnitID
+      end
+      if pd.SecretDisplayName ~= nil and playerDetails.SecretDisplayName == nil then
+        playerDetails.SecretDisplayName = pd.SecretDisplayName
+      end
+    end
+
+    -- Preserve live-captured non-secret attrs across the details swap —
+    -- ONLY on strong identity match. Weak (ambiguous fingerprint) matches
+    -- might be carrying another player's data forward.
+    if strongMatch and playerButton and playerButton.PlayerDetails then
+      local pd = playerButton.PlayerDetails
+      if pd.gender
+        and not (issecretvalue and issecretvalue(pd.gender))
+        and not playerDetails.gender
+      then
+        playerDetails.gender = pd.gender
+      end
+      if pd.honorLevel
+        and not (issecretvalue and issecretvalue(pd.honorLevel))
+        and (not playerDetails.honorLevel or (issecretvalue and issecretvalue(playerDetails.honorLevel)))
+      then
+        playerDetails.honorLevel = pd.honorLevel
+      end
+      if pd.GuildName
+        and not (issecretvalue and issecretvalue(pd.GuildName))
+        and not playerDetails.GuildName
+      then
+        playerDetails.GuildName = pd.GuildName
+      end
+    end
     if playerButton then --already existing
       local currentDetails = playerButton.PlayerDetails
       local detailsChanged = false
 
+      -- Both sides of the compare must be non-secret — post-12.0.5 many
+      -- fields (name, guid, talentSpec, honorLevel, roleAssigned) can be
+      -- secret on either side depending on whether we're comparing a
+      -- lobby-parsed PlayerDetails against a mid-match-parsed one.
       for k, v in pairs(playerDetails) do
-        if not (issecretvalue and issecretvalue(v)) then
-          if v ~= currentDetails[k] then
+        local cv = currentDetails[k]
+        if not (issecretvalue and (issecretvalue(v) or issecretvalue(cv))) then
+          if v ~= cv then
             detailsChanged = true
             break
           end
@@ -1115,8 +1223,9 @@ local function CreateMainFrame(playerType)
 
       if not detailsChanged then
         for k, v in pairs(currentDetails) do
-          if not (issecretvalue and issecretvalue(v)) then
-            if v ~= playerDetails[k] then
+          local pv = playerDetails[k]
+          if not (issecretvalue and (issecretvalue(v) or issecretvalue(pv))) then
+            if v ~= pv then
               detailsChanged = true
               break
             end
@@ -1139,7 +1248,13 @@ local function CreateMainFrame(playerType)
   function mainframe:CreateOrRemovePlayerButtons()
     local inCombat = InCombatLockdown()
     local existingPlayersCount = 0
-    for playerName, playerButton in pairs(self.Players) do
+    -- Iterate a snapshot of PlayerList since RemovePlayer mutates it.
+    local snapshot = {}
+    for i = 1, #self.PlayerList do
+      snapshot[i] = self.PlayerList[i]
+    end
+    for i = 1, #snapshot do
+      local playerButton = snapshot[i]
       if playerButton.status == 2 then --no longer existing
         if inCombat then
           return BattleGroundEnemies:QueueForUpdateAfterCombat(self, "AfterPlayerSourceUpdate")
@@ -1183,13 +1298,21 @@ local function CreateMainFrame(playerType)
         reverseRoleT[v] = k
       end
 
-      local roleSortingNumerPlayerA = reverseRoleT[detailsPlayerA.PlayerRole]
-      local roleSortingNumerPlayerB = reverseRoleT[detailsPlayerB.PlayerRole]
+      local roleA = detailsPlayerA.PlayerRole
+      local roleB = detailsPlayerB.PlayerRole
+      local roleSortingNumerPlayerA = (roleA and not (issecretvalue and issecretvalue(roleA))) and reverseRoleT[roleA] or nil
+      local roleSortingNumerPlayerB = (roleB and not (issecretvalue and issecretvalue(roleB))) and reverseRoleT[roleB] or nil
+
+      local function namesComparable(a, b)
+        return a and b
+          and not (issecretvalue and (issecretvalue(a) or issecretvalue(b)))
+      end
 
       if roleSortingNumerPlayerA and roleSortingNumerPlayerB then
         if roleSortingNumerPlayerA == roleSortingNumerPlayerB then
           if BlizzardsSortOrder[detailsPlayerA.PlayerClass] == BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-            if detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
+            if namesComparable(detailsPlayerA.PlayerName, detailsPlayerB.PlayerName)
+              and detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
               return true
             end
           elseif BlizzardsSortOrder[detailsPlayerA.PlayerClass] < BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
@@ -1200,7 +1323,8 @@ local function CreateMainFrame(playerType)
         end
       else
         if BlizzardsSortOrder[detailsPlayerA.PlayerClass] == BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-          if detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
+          if namesComparable(detailsPlayerA.PlayerName, detailsPlayerB.PlayerName)
+            and detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
             return true
           end
         elseif BlizzardsSortOrder[detailsPlayerA.PlayerClass] < BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
@@ -1246,9 +1370,8 @@ local function CreateMainFrame(playerType)
     function mainframe:SortPlayers(forceRepositioning)
       --self:Debug("SortPlayers", self.PlayerType)
       local newPlayerOrder = {}
-      for playerName, playerButton in pairs(self.Players) do
-        -- self:Debug(playerName)
-        table.insert(newPlayerOrder, playerButton)
+      for i = 1, #self.PlayerList do
+        table.insert(newPlayerOrder, self.PlayerList[i])
       end
       --[[
 			self:Debug("before sorting")
@@ -1258,6 +1381,10 @@ local function CreateMainFrame(playerType)
 
  ]]
 
+      -- 12.0.5: sorting disabled. Under secret-value rules the comparators
+      -- can't do reliable Role/Class/Name comparisons (secret strings/numbers
+      -- taint on compare, guarded paths return false→unstable Lua sort).
+      -- Use PlayerList insertion order until we can sort reliably.
       if BattleGroundEnemies.states.real.isInArena then
         if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
           local usePlayerSortingByArenaUnitID = true
@@ -1268,11 +1395,8 @@ local function CreateMainFrame(playerType)
             end
           end
           if usePlayerSortingByArenaUnitID then
-            -- self:Debug("usePlayerSortingByArenaUnitID", self.PlayerType)
+            -- Arena unit IDs are numeric tokens, safe to sort by.
             table.sort(newPlayerOrder, PlayerSortingByArenaUnitID)
-          else
-            -- self:Debug("dont usePlayerSortingByArenaUnitID", self.PlayerType)
-            table.sort(newPlayerOrder, PlayerSortingByRoleClassName)
           end
         else
           local usePlayerSortingByUnitID = true -- fake players don't have unitid
@@ -1284,12 +1408,8 @@ local function CreateMainFrame(playerType)
           end
           if usePlayerSortingByUnitID then
             table.sort(newPlayerOrder, CRFSort_Group_)
-          else
-            table.sort(newPlayerOrder, PlayerSortingByRoleClassName)
           end
         end
-      else
-        table.sort(newPlayerOrder, PlayerSortingByRoleClassName)
       end
 
       local orderChanged = false
@@ -1552,6 +1672,7 @@ function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
 end
 
 function BattleGroundEnemies.Enemies:ChangeName(oldName, newName) --only used in arena when players switch from "arenaX" to a real name
+  if issecretvalue and (issecretvalue(oldName) or issecretvalue(newName)) then return end
   local playerButton = self.Players[oldName]
 
   if playerButton then
@@ -1682,8 +1803,11 @@ function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_REMOVED(unitID)
   -- Can't use GetPlayerbuttonByUnitID here because the unit may already be invalid
   -- (UnitExists returns false after nameplate removal). Instead, scan buttons directly
   -- to find which one has this nameplate stored.
-  if self.Players then
-    for _, btn in pairs(self.Players) do
+  -- 12.0.5: iterate PlayerList (not pairs(self.Players)) so secret-named
+  -- buttons are visible — self.Players only holds non-secret-named entries.
+  if self.PlayerList then
+    for i = 1, #self.PlayerList do
+      local btn = self.PlayerList[i]
       if btn.UnitIDs and btn.UnitIDs.Nameplate == unitID then
         btn:UpdateEnemyUnitID("Nameplate", false)
         return
@@ -1892,3 +2016,21 @@ if BattleGroundEnemies.Enemies.RegisterEvent then
 end
 BattleGroundEnemies.Enemies:RegisterEvent("PLAYER_TARGET_CHANGED")
 BattleGroundEnemies.Enemies:RegisterEvent("UNIT_TARGET")
+
+-- UNIT_DIED: fires for any unit death, payload is unitGUID (secret under
+-- PvP identity restrictions per SecretWhenUnitIdentityRestricted flag in
+-- the Blizzard API docs). We ignore the GUID entirely and instead sweep
+-- every button with a live unit token, calling UnitIsDeadOrGhost on each.
+-- Catches deaths where the nameplate despawned before UNIT_HEALTH fired
+-- with dead status, which was the old reliable detection path.
+function BattleGroundEnemies.Enemies:UNIT_DIED()
+  if not self.PlayerList then return end
+  for i = 1, #self.PlayerList do
+    local btn = self.PlayerList[i]
+    local uid = btn.unitID
+    if uid and UnitExists(uid) and UnitIsDeadOrGhost(uid) then
+      btn:PlayerIsDead()
+    end
+  end
+end
+BattleGroundEnemies.Enemies:RegisterEvent("UNIT_DIED")

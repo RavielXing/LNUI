@@ -123,20 +123,13 @@ local function CheckAllOrbs()
   isCheckingOrbs = true
 
   local ok, err = pcall(function()
-    -- First: clear stale arena tokens for buttons that no longer have orbs
-    for i = 1, 4 do
-      local unitID = "arena" .. i
-      local button = BattleGroundEnemies.ArenaIDToPlayerButton[unitID]
-      if button then
-        if not UnitExists(unitID) then
-          BattleGroundEnemies.ArenaIDToPlayerButton[unitID] = nil
-          button:UpdateEnemyUnitID("Arena", false)
-          button:DispatchEvent("ArenaOpponentHidden")
-        end
-      end
-    end
+    -- No "clear stale" sweep here: ARENA_OPPONENT_UPDATE with
+    -- unitEvent=="cleared" is the authoritative signal for arena-token
+    -- invalidation (see Main.lua:1268). Using UnitExists as our own
+    -- invalidation check produces false positives (e.g., user dies, all
+    -- arena tokens report nonexistent, we wrongly wipe the carrier icon).
 
-    -- Second: show orbs on players who have them
+    -- Show orbs on players who have them
     for i = 1, 4 do
       local unitID = "arena" .. i
       if UnitExists(unitID) then
@@ -206,21 +199,13 @@ local function CheckAllFlags()
   isCheckingFlags = true
 
   local ok, err = pcall(function()
-    -- First: clear stale arena tokens for buttons that no longer have flags
-    for i = 1, 2 do
-      local unitID = "arena" .. i
-      local button = BattleGroundEnemies.ArenaIDToPlayerButton[unitID]
-      if button then
-        if not UnitExists(unitID) then
-          -- This arena unit doesn't exist anymore (flag was dropped/captured)
-          BattleGroundEnemies.ArenaIDToPlayerButton[unitID] = nil
-          button:UpdateEnemyUnitID("Arena", false)
-          button:DispatchEvent("ArenaOpponentHidden")
-        end
-      end
-    end
+    -- No "clear stale" sweep here: ARENA_OPPONENT_UPDATE with
+    -- unitEvent=="cleared" is the authoritative signal for arena-token
+    -- invalidation (see Main.lua:1268). Using UnitExists as our own
+    -- invalidation check produces false positives (e.g., user dies, all
+    -- arena tokens report nonexistent, we wrongly wipe the carrier icon).
 
-    -- Second: show flags on players who have them
+    -- Show flags on players who have them
     for i = 1, 2 do
       local unitID = "arena" .. i
       if UnitExists(unitID) then
@@ -241,6 +226,14 @@ local function CheckAllFlags()
   if not ok then
     error(err)
   end
+end
+
+-- Public refresh: re-scans orb and flag carriers right now.
+-- Called by BGEF's UBS handler so mid-match joiners / reloads pick up state
+-- that was established before their per-button PLAYER_ENTERING_WORLD fired.
+function BattleGroundEnemies:RefreshObjectiveCarriers()
+  CheckAllOrbs()
+  CheckAllFlags()
 end
 
 -- Module-level event frame for objective detection triggers
@@ -336,15 +329,10 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   end)
 
   function frame:Reset()
-    if BattleGroundEnemies.states.editmodeActive and self.Enabled then
-      self:Show()
-      self.Icon:SetTexture(GetSpellTexture(8326))
-    else
-      self:Hide()
-      self.Icon:SetTexture()
-      if self.AuraText:GetFont() then
-        self:HideText()
-      end
+    self:Hide()
+    self.Icon:SetTexture()
+    if self.AuraText:GetFont() then
+      self:HideText()
     end
     self.ActiveRespawnTimer = false
     self.Cooldown:Clear() -- this doesn't seem to trigger OnCooldownDone for some reason, i am sure it used to in the past

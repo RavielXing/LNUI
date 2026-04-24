@@ -471,7 +471,7 @@ Cell.defaults.layout = {
             ["position"] = {"TOP", "button", "TOP", 0, 3},
             ["frameLevel"] = 25,
             ["size"] = {18, 18},
-            ["privateAuraOptions"] = {true, false, 1},
+            ["privateAuraOptions"] = {true, false},
         }, -- 25
         {
             ["name"] = "Targeted Spells",
@@ -479,7 +479,6 @@ Cell.defaults.layout = {
             ["type"] = "built-in",
             ["enabled"] = true,
             ["showAllSpells"] = false,
-            ["displayMode"] = "Both",
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", -4, 4},
             ["frameLevel"] = 50,
             ["size"] = {20, 20},

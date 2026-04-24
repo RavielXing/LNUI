@@ -1,4 +1,4 @@
-## Interface: 120001,120005
+## Interface: 120005
 ## Title:|cff19CCF9[LNui][物品]|r Baganator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 背包增强插件
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包增強插件
@@ -8,7 +8,7 @@
 ## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 796
+## Version: 799
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA

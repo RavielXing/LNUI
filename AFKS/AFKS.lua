@@ -38,7 +38,7 @@ local tonumber, tostring, pcall = tonumber, tostring, pcall
 local pairs = pairs
 local issecretvalue = issecretvalue
 --WoW API / Variables
-local CloseAllWindows = CloseAllWindows
+--local CloseAllWindows = CloseAllWindows
 local CreateFrame = CreateFrame
 local GetBattlefieldStatus = GetBattlefieldStatus
 local GetGuildInfo = GetGuildInfo
@@ -157,6 +157,9 @@ local default_options = {
 
 function AFKS:OnEvent(event, ...)
 	if event == "VARIABLES_LOADED" then
+		if wowVersion ~= "retail" and C_AddOns.IsAddOnLoaded("Necrosis") then
+			return
+		end
 		AFKS_DB = AFKS_DB or CopyTable(default_options)
 		self.options = AFKS_DB
 		if not AFKS_DB.animation then
@@ -225,8 +228,14 @@ function AFKS:OnEvent(event, ...)
 		return
 	end
 
-	if wowVersion == "retail" and (GetGlidingInfo() or IsInInstance()) then
+	if wowVersion == "retail" and GetGlidingInfo() then
 		return
+	end
+	if IsInInstance() then
+		local _, instanceType = IsInInstance()
+		if instanceType ~= "neighborhood" and instanceType ~= "interior" then -- Housing check
+			return
+		end
 	end
 
 	if UnitIsPVP("player") and (GetZonePVPInfo() == "combat" or GetZonePVPInfo() == "contested" or GetZonePVPInfo() == "hostile") then
@@ -1038,6 +1047,7 @@ end
 local function GetCalendarSchedule(day, hour)
 	for i = 1, GetNumDayEvents(0, day) do
 		local event = GetDayEvent(0, day, i)
+		if issecrettable and issecrettable(event) then break end
 		if event and event.calendarType == "PLAYER" and event.startTime.hour > hour then
 			if event.inviteStatus == 2 or event.inviteStatus == 4 then
 				return
@@ -1203,7 +1213,7 @@ function AFKS:RenderOptions()
 	end
 	
 	Settings.RegisterAddOnCategory(category)
-	-- category.ID = panel.name
+	category.ID = panel.name
 end
 
 function AFKS:Init()
@@ -1515,7 +1525,7 @@ function AFKS:SetAFK(status)
 			MoveViewLeftStop()
 		end
 		self.AFKMode:Show()
-		CloseAllWindows()
+		--CloseAllWindows()
 		UIParent:Hide()
 
 		SetDate(date("%a"), tonumber(date("%w")))

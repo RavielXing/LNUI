@@ -8,7 +8,40 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年4月21日更新内容][478版]：|r
+|cff19CCF9[2026年4月24日更新内容][483版]：|r
+1.老农工具箱(LNui)升级到20260423
+2.库文件(!!!Libs)升级到20260423
+3.控制技能提示(MiniCC)升级到3.12.0
+4.拍卖小助手(Auctionator)升级到321
+5.背包增强插件(Baganator)升级到799
+6.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.2
+7.全职业天赋汇总(MurlokExport)升级到20260423.191444
+8.大米路线规划(MythicDungeonTools)升级到6.0.16
+9.装备比较评分(Pawn)升级到2.13.9
+10.便捷小工具插件(Plumber)升级到1.9.1-b
+11.稀有精英探测(RareScanner)升级到12.0.5
+12.地图NPC标记(RoyMapGuide)升级到1.5.5
+13.角色进度查询(SavedInstances)升级到12.0.4-7
+14.背包物品同步(Syndicator)升级到267
+15.姓名板助手(Platynator)升级到372
+16.SUF头像增强(ShadowedUnitFrames)升级到4.5.4
+17.任务增强(BtWQuests)升级到2.62.0
+18.多米诺动作条(Dominos)升级到11.2.21
+19.家宅装饰清单(HomeBound)升级到1.42_CN
+20.大米战利品查询(KeystoneLoot)升级到2.2.2
+21.装备装等观察(ItemInfoOverlay)升级到2.4.5-1
+22.Cell团队框架(Cell)升级到276-beta
+23.AFK屏保(AFKS)升级到1.11.2
+24.游戏界面移动(BlizzMove)升级到3.7.3
+25.鼠标提示增强(TipTac)升级到26.04.22-cn
+26.技能冷却计时(MinimalistCooldownEdge)升级到3.9.6
+27.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.2.8
+28.你要这件装备吗？(DoYouNeedThat)救不活了，下架
+29.又修复了一些秘密值报错，每次游戏更新，都调整API，太累了
+|cffD56AFF（近期插件调整，Interface\AddOns下，
+如有PlateColor、WorldQuestTab、DoYouNeedThat请删除）|r
+
+|cff19CCF9[2026年4月21日更新内容][478-12版]：|r
 1.客人订单助手(DFCN_PatronOffers)升级到1.52
 2.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.2.7
 3.全职业天赋汇总(MurlokExport)升级到20260420.022830
@@ -18,8 +51,8 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 7.老农工具箱(LNui)升级到20260420
 8.坐骑收藏增强(MountJournalEnhanced)升级到2.53.4
 9.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.1.29
-|cffD56AFF10.世界任务(WorldQuestTracker)回归
-(Interface\AddOns里，如有WorldQuestTab文件夹，请手动删除)|r
+10.世界任务(WorldQuestTracker)回归
+(Interface\AddOns里，如有WorldQuestTab文件夹，请手动删除)
 
 |cff19CCF9[2026年4月19日更新内容][477版]：|r
 1.控制技能提示(MiniCC)升级到3.9.0

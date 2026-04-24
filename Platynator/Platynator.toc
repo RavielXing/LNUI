@@ -8,7 +8,7 @@
 ## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 368
+## Version: 372
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
@@ -33,6 +33,7 @@ Display/Templates.xml
 
 Display/Initialize.lua
 Display/Utilities.lua
+Display/Cache.lua
 Display/CVars.lua
 Display/Colors.lua
 Display/Nameplate.lua

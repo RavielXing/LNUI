@@ -18,8 +18,32 @@ local lastInspectTime
 local lastInspectGuid
 local added
 
+local function GetTooltipUnitInfo(self)
+    local info = self:GetPrimaryTooltipInfo()
+    if info and info.tooltipData and info.tooltipData.type then
+        if issecretvalue(info.tooltipData.type) then
+            return
+        end
+
+        if self:IsTooltipType(Enum.TooltipDataType.Unit) then
+            local guid = info.tooltipData.guid
+            if issecretvalue(guid) then
+                return
+            end
+
+            local unit = guid and UnitTokenFromGUID(guid)
+            if issecretvalue(unit) then
+                return
+            end
+
+            return unit, guid
+        end
+    end
+end
+
 local function RefreshItemLevelTooltip()
-    local _, unit, guid = TooltipUtil.GetDisplayedUnit(GameTooltip)
+    local unit, guid = GetTooltipUnitInfo(GameTooltip)
+
     if unit and guid and itemLevelLine then
         if playerItemLevelCache[guid] then
             itemLevelLine:SetText(playerItemLevelCache[guid][2])
@@ -34,6 +58,9 @@ end
 local function TryNotifyInspect(unit)
     if not UnitIsUnit("player", unit) and CanInspect(unit) then
         local guid = UnitGUID(unit)
+        if issecretvalue(guid) then
+            return
+        end
 
         if lastInspectGuid == guid and lastInspectTime + 3 <= GetTime() then
             -- 3秒内已尝试观察的单位不再覆盖
@@ -63,27 +90,16 @@ hooksecurefunc(GameTooltip, "Show", function (self)
         if added then return end
         itemLevelLine = nil
 
-        local info = self:GetPrimaryTooltipInfo()
-        
-        if info and info.tooltipData and info.tooltipData.type then
-            if issecretvalue(info.tooltipData.type) then
-                return
-            end
+        local unit, guid = GetTooltipUnitInfo(self)
 
-            local name, unit, guid = TooltipUtil.GetDisplayedUnit(self)
-            if issecretvalue(unit) then
-                return
-            end
+        if unit and UnitIsPlayer(unit) then
+            if not UnitIsUnit("player", unit) then
+                self:AddDoubleLine(STAT_AVERAGE_ITEM_LEVEL..":", "...", nil, nil, nil, 1, 1, 1)
+                itemLevelLine = _G[self:GetName() .. "TextRight"..self:NumLines()]
+                added = true
 
-            if unit and UnitIsPlayer(unit) then
-                if not UnitIsUnit("player", unit) then
-                    self:AddDoubleLine(STAT_AVERAGE_ITEM_LEVEL..":", "...", nil, nil, nil, 1, 1, 1)
-                    itemLevelLine = _G[self:GetName() .. "TextRight"..self:NumLines()]
-                    added = true
-
-                    RefreshItemLevelTooltip()
-                    self:Show()
-                end
+                RefreshItemLevelTooltip()
+                self:Show()
             end
         end
     end

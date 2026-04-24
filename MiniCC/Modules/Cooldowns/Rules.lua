@@ -1,4 +1,4 @@
----@type string, Addon
+--@type string, Addon
 local _, addon = ...
 
 addon.Modules.Cooldowns = addon.Modules.Cooldowns or {}
@@ -36,7 +36,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 31884,
 				MinDuration = true,
 				ExcludeIfTalent = 216331,
@@ -47,7 +46,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 216331,
 				MinDuration = true,
 				RequiresTalent = 216331,
@@ -58,7 +56,7 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = { "Cast", "UnitFlags" },
+				RequiresEvidence = "UnitFlags",
 				CanCancelEarly = true,
 				SpellId = 642,
 			}, -- Divine Shield
@@ -68,7 +66,6 @@ local rules = {
 				BigDefensive = true,
 				Important = true,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 498,
 			}, -- Divine Protection
 			{
@@ -78,10 +75,10 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 204018,
-				RequiresTalent = 5692,
-			}, -- Blessing of Spellwarding (replaces BoP)
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 1022,
+				ExcludeIfTalent = 5692,
+			}, -- Blessing of Protection (excluded when Spellwarding talented; both share the same 300s CD)
 			{
 				BuffDuration = 10,
 				Cooldown = 300,
@@ -89,17 +86,19 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 1022,
-				ExcludeIfTalent = 5692,
-			}, -- Blessing of Protection
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 204018,
+				CastSpellId = 1022,
+				RequiresTalent = 5692,
+			}, -- Blessing of Spellwarding (matches both BoS and BoP casts when talented; CastSpellId=1022 so local player casting BoP is still attributed to BoS)
 			{
 				BuffDuration = 12,
 				Cooldown = 120,
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
+				RequiresEvidence = "Shield",
+				SelfCastable = false,
 				SpellId = 6940,
 			}, -- Blessing of Sacrifice
 		},
@@ -111,7 +110,6 @@ local rules = {
 				ExternalDefensive = false,
 				BigDefensive = false,
 				MinDuration = true,
-				RequiresEvidence = "Cast",
 				SpellId = 31884,
 				ExcludeIfTalent = 389539,
 			}, -- Avenging Wrath (hidden if Sentinel talented)
@@ -122,7 +120,6 @@ local rules = {
 				ExternalDefensive = false,
 				BigDefensive = false,
 				MinDuration = true,
-				RequiresEvidence = "Cast",
 				SpellId = 389539,
 				RequiresTalent = 389539,
 				ExcludeIfTalent = 31884,
@@ -133,7 +130,7 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = { "Cast", "UnitFlags" },
+				RequiresEvidence = "UnitFlags",
 				CanCancelEarly = true,
 				SpellId = 642,
 			}, -- Divine Shield
@@ -144,7 +141,6 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				SpellId = 31850,
-				RequiresEvidence = "Cast",
 			}, -- Ardent Defender
 			{
 				BuffDuration = 8,
@@ -152,8 +148,8 @@ local rules = {
 				BigDefensive = true,
 				Important = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 86659,
+				MaxCharges = 2,
 			}, -- Guardian of Ancient Kings
 			{
 				BuffDuration = 10,
@@ -162,10 +158,10 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 204018,
-				RequiresTalent = 5692,
-			}, -- Blessing of Spellwarding (replaces BoP)
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 1022,
+				ExcludeIfTalent = 5692,
+			}, -- Blessing of Protection (excluded when Spellwarding talented; both share the same 300s CD)
 			{
 				BuffDuration = 10,
 				Cooldown = 300,
@@ -173,17 +169,19 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 1022,
-				ExcludeIfTalent = 5692,
-			}, -- Blessing of Protection
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 204018,
+				CastSpellId = 1022,
+				RequiresTalent = 5692,
+			}, -- Blessing of Spellwarding (matches both BoS and BoP casts when talented; CastSpellId=1022 so local player casting BoP is still attributed to BoS)
 			{
 				BuffDuration = 12,
 				Cooldown = 120,
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
+				RequiresEvidence = "Shield",
+				SelfCastable = false,
 				SpellId = 6940,
 			}, -- Blessing of Sacrifice
 		},
@@ -194,7 +192,6 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 31884,
 				ExcludeIfTalent = 458359,
 			}, -- Avenging Wrath (hidden if Radiant Glory talented)
@@ -204,7 +201,7 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = { "Cast", "UnitFlags" },
+				RequiresEvidence = "UnitFlags",
 				CanCancelEarly = true,
 				SpellId = 642,
 			}, -- Divine Shield
@@ -214,7 +211,7 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = { "Cast", "Shield" },
+				RequiresEvidence = "Shield",
 				SpellId = 403876,
 			}, -- Divine Protection (90s base for Ret)
 			{
@@ -224,10 +221,10 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 204018,
-				RequiresTalent = 5692,
-			}, -- Blessing of Spellwarding (replaces BoP)
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 1022,
+				ExcludeIfTalent = 5573,
+			}, -- Blessing of Protection (excluded when Spellwarding talented; both share the same 300s CD)
 			{
 				BuffDuration = 10,
 				Cooldown = 300,
@@ -235,44 +232,92 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 1022,
-				ExcludeIfTalent = 5692,
-			}, -- Blessing of Protection
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				SpellId = 204018,
+				CastSpellId = 1022,
+				RequiresTalent = 5573,
+			}, -- Blessing of Spellwarding (matches both BoS and BoP casts when talented; CastSpellId=1022 so local player casting BoP is still attributed to BoS)
 			{
 				BuffDuration = 12,
 				Cooldown = 120,
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
+				RequiresEvidence = "Shield",
+				SelfCastable = false,
 				SpellId = 6940,
 			}, -- Blessing of Sacrifice
 		},
-		[62] = {
+		[62] = { -- Arcane Mage
 			{
 				BuffDuration = 15,
 				Cooldown = 90,
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 365350,
-			},
-		}, -- Arcane Mage: Arcane Surge
-		[63] = {
+			}, -- Arcane Surge
+			{
+				BuffDuration = 10,
+				Cooldown = 240,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 45438,
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				ExcludeIfTalent = 414659,
+			}, -- Ice Block
+		},
+		[63] = { -- Fire Mage
 			{
 				BuffDuration = 10,
 				Cooldown = 120,
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 190319,
 				MinDuration = true,
-			},
-		}, -- Fire Mage: Combustion
+			}, -- Combustion
+			{
+				BuffDuration = 10,
+				Cooldown = 240,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 45438,
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				ExcludeIfTalent = 414659,
+			}, -- Ice Block
+		},
+		[64] = { -- Frost Mage
+			{
+				BuffDuration = 10,
+				Cooldown = 240,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 45438,
+				RequiresEvidence = { "Debuff", "UnitFlags" },
+				ExcludeIfTalent = 414659,
+				MaxCharges = 2,
+			}, -- Ice Block
+			{
+				BuffDuration = 6,
+				Cooldown = 240,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				SpellId = 414659,
+				CastSpellId = 414658,
+				RequiresEvidence = "Debuff",
+				RequiresTalent = 414659,
+				MaxCharges = 2,
+			}, -- Ice Cold (replaces Ice Block)
+		},
 		[71] = { -- Arms Warrior
 			{
 				BuffDuration = 8,
@@ -280,7 +325,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 118038,
 			}, -- Die by the Sword
 			{
@@ -289,7 +333,6 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 107574,
 				MinDuration = true,
 				RequiresTalent = 107574,
@@ -302,7 +345,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 184364,
 				RequiresTalent = 184364,
 			}, -- Enraged Regeneration
@@ -312,7 +354,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 184364,
 				RequiresTalent = 184364,
 			}, -- Enraged Regeneration + duration talent
@@ -322,7 +363,6 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 107574,
 				MinDuration = true,
 				RequiresTalent = 107574,
@@ -335,8 +375,8 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 871,
+				MaxCharges = 2,
 			}, -- Shield Wall
 			{
 				BuffDuration = 20,
@@ -344,7 +384,6 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 107574,
 				MinDuration = true,
 				RequiresTalent = 107574,
@@ -357,7 +396,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 51271,
 			},
@@ -369,7 +407,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 55233,
 			}, -- Vampiric Blood
 			{
@@ -378,7 +415,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 55233,
 			}, -- Vampiric Blood + Goreringers Anguish rank 1 (+2s)
 			{
@@ -387,7 +423,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 55233,
 			}, -- Vampiric Blood + Goreringers Anguish rank 2 (+4s)
 		},
@@ -398,8 +433,8 @@ local rules = {
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 33206,
+				MaxCharges = 2,
 			},
 		}, -- Discipline Priest: Pain Suppression
 		[257] = { -- Holy Priest
@@ -410,7 +445,6 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
 				SpellId = 47788,
 				ExcludeIfTalent = 440738,
 			}, -- Guardian Spirit
@@ -421,7 +455,6 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
 				SpellId = 47788,
 				RequiresTalent = 440738,
 			}, -- Guardian Spirit (Foreseen Circumstances)
@@ -433,7 +466,6 @@ local rules = {
 				ExternalDefensive = false,
 				CanCancelEarly = true,
 				MinCancelDuration = 1.5, -- Phase Shift (PvP talent) applies a 1s IMPORTANT buff on Fade; exclude it
-				RequiresEvidence = "Cast",
 				SpellId = 64843,
 			}, -- Divine Hymn
 		},
@@ -444,17 +476,27 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
+				CrowdControl = true,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
 				SpellId = 47585,
 			}, -- Dispersion
+			{
+				BuffDuration = 8,
+				Cooldown = 120,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				CrowdControl = true,
+				CanCancelEarly = true,
+				SpellId = 47585,
+				RequiresTalent = 453729,
+			}, -- Dispersion + Heightened Alteration (+2s)
 			{
 				BuffDuration = 20,
 				Cooldown = 120,
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				-- Archon Sustainted Potency can increase the duration
 				MinDuration = true,
 				SpellId = 228260,
@@ -467,9 +509,9 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 102560,
+				MaxCharges = 2,
 			},
 		}, -- Balance Druid: Incarnation: Chosen of Elune
 		[103] = {
@@ -479,7 +521,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 106951,
 				RequiresTalent = 106951,
@@ -491,7 +532,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 102543,
 				RequiresTalent = 102543,
 			}, -- Feral Druid: Incarnation: Avatar of Ashamane (shown when 102543 talented; Berserk self-excludes via ExcludeIfTalent=102543)
@@ -503,7 +543,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 102558,
 			},
 		}, -- Guardian Druid: Incarnation: Guardian of Ursoc
@@ -514,7 +553,6 @@ local rules = {
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 102342,
 			},
 		}, -- Restoration Druid: Ironbark
@@ -525,7 +563,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 132578,
 			}, -- Invoke Niuzao, the Black Ox
 			{
@@ -534,7 +571,6 @@ local rules = {
 				BigDefensive = true,
 				Important = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 115203,
 			}, -- Fortifying Brew
 		},
@@ -546,10 +582,21 @@ local rules = {
 				BigDefensive = false,
 				Important = false,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
+				RequiresEvidence = "Shield",
 				SpellId = 116849,
 			},
 		}, -- Mistweaver Monk: Life Cocoon
+		[269] = { -- Windwalker Monk
+			{
+				BuffDuration = 15,
+				Cooldown = 90,
+				Important = true,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				BaseCharges = 2,
+				SpellId = 1249625,
+			}, -- Zenith
+		},
 		[577] = { -- Havoc Demon Hunter
 			{
 				BuffDuration = 10,
@@ -557,8 +604,8 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 198589,
+				MaxCharges = 2,
 			}, -- Blur
 		},
 		[1480] = { -- Devourer Demon Hunter
@@ -568,8 +615,8 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 198589,
+				MaxCharges = 2,
 			}, -- Blur
 		},
 		[581] = { -- Vengeance Demon Hunter
@@ -580,7 +627,6 @@ local rules = {
 				ExternalDefensive = false,
 				Important = false,
 				MinDuration = true,
-				RequiresEvidence = "Cast",
 				SpellId = 204021,
 			}, -- Fiery Brand
 			{
@@ -589,7 +635,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 187827,
 			}, -- Metamorphosis
 			{
@@ -598,7 +643,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 187827,
 			}, -- Metamorphosis +5s (Vengeful Beast)
 		},
@@ -609,7 +653,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 288613,
 			}, -- Marksmanship Hunter: Trueshot
 			{
@@ -618,7 +661,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 288613,
 			}, -- Marksmanship Hunter: Trueshot +2s
 		},
@@ -629,7 +671,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 1250646,
 			}, -- Takedown
 			{
@@ -638,7 +679,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 1250646,
 			}, -- Takedown +2s
 		},
@@ -649,8 +689,8 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 121471,
+				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
 			}, -- Subtlety Rogue: Shadow Blades
 			{
 				BuffDuration = 18,
@@ -658,8 +698,8 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 121471,
+				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
 			}, -- Shadow Blades +2s (set bonus)
 			{
 				BuffDuration = 20,
@@ -667,8 +707,8 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 121471,
+				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
 			}, -- Shadow Blades +4s (set bonus)
 		},
 		[1467] = {
@@ -678,7 +718,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 375087,
 			},
@@ -690,8 +729,8 @@ local rules = {
 				ExternalDefensive = true,
 				BigDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 357170,
+				MaxCharges = 2,
 			},
 		}, -- Preservation Evoker: Time Dilation
 		[1473] = {
@@ -701,9 +740,9 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 363916,
+				MaxCharges = 2,
 			},
 			{
 				BuffDuration = 5,
@@ -711,11 +750,12 @@ local rules = {
 				BigDefensive = false,
 				Important = true,
 				ExternalDefensive = false,
+				CrowdControl = true,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
+				CastableOnOthers = true,
+				RequiresEvidence = "UnitFlags",
 				SpellId = 378441,
 				RequiresTalent = { 5463, 5464, 5619 },
-				ExcludeFromEnemyTracking = true,
 			}, -- Time Stop (PvP talent)
 		}, -- Augmentation Evoker: Obsidian Scales
 		[264] = { -- Restoration Shaman
@@ -725,7 +765,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 114052,
 				RequiresTalent = 114052,
 			}, -- Ascendance
@@ -737,7 +776,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 114050,
 				RequiresTalent = 114050,
 			}, -- Ascendance
@@ -747,7 +785,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 114050,
 				RequiresTalent = 114050,
 			}, -- Ascendance +3s (Preeminence)
@@ -759,7 +796,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 384352,
 				RequiresTalent = 384352,
 				ExcludeIfTalent = { 114051, 378270 },
@@ -770,7 +806,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 384352,
 				RequiresTalent = 384352,
 				ExcludeIfTalent = { 114051, 378270 },
@@ -781,7 +816,6 @@ local rules = {
 				Important = true,
 				BigDefensive = false,
 				ExternalDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 114051,
 				RequiresTalent = 114051,
 			}, -- Ascendance
@@ -795,7 +829,7 @@ local rules = {
 				BigDefensive = true,
 				Important = true,
 				ExternalDefensive = false,
-				RequiresEvidence = { "Cast", "UnitFlags" },
+				RequiresEvidence = "UnitFlags",
 				CanCancelEarly = true,
 				SpellId = 642,
 			}, -- Divine Shield
@@ -805,57 +839,15 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
+				CrowdControl = false, -- BoF is not a CC; rejects Time Stop (CrowdControl=true) false matches
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
+				MinCancelDuration = 1.5, -- Phase Shift (PvP talent) applies a 1s IMPORTANT buff on Fade; exclude it
 				CastableOnOthers = true,
 				SpellId = 1044,
 			}, -- Blessing of Freedom
-			{
-				BuffDuration = 10,
-				Cooldown = 45,
-				ExternalDefensive = true,
-				Important = false,
-				BigDefensive = false,
-				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 204018,
-				RequiresTalent = 5692,
-			}, -- Blessing of Spellwarding (replaces BoP)
-			{
-				BuffDuration = 10,
-				Cooldown = 300,
-				ExternalDefensive = true,
-				Important = false,
-				BigDefensive = false,
-				CanCancelEarly = true,
-				RequiresEvidence = { "Cast", "Debuff" },
-				SpellId = 1022,
-				ExcludeIfTalent = 5692,
-			}, -- Blessing of Protection
 		},
 		WARRIOR = {},
 		MAGE = {
-			{
-				BuffDuration = 10,
-				Cooldown = 240,
-				BigDefensive = true,
-				ExternalDefensive = false,
-				Important = true,
-				CanCancelEarly = true,
-				SpellId = 45438,
-				RequiresEvidence = { "Cast", "Debuff", "UnitFlags" },
-				ExcludeIfTalent = 414659,
-			}, -- Ice Block
-			{
-				BuffDuration = 6,
-				Cooldown = 240,
-				BigDefensive = true,
-				ExternalDefensive = false,
-				Important = true,
-				SpellId = 414659,
-				RequiresEvidence = "Cast",
-				RequiresTalent = 414659,
-			}, -- Ice Cold (replaces Ice Block)
 			{
 				BuffDuration = 10,
 				Cooldown = 50,
@@ -864,7 +856,7 @@ local rules = {
 				Important = true,
 				CanCancelEarly = true,
 				SpellId = 342246,
-				RequiresEvidence = "Cast",
+				CastSpellId = { 342245, 342247 },
 			}, -- Alter Time
 		},
 		HUNTER = {
@@ -876,7 +868,7 @@ local rules = {
 				Important = true,
 				CanCancelEarly = true,
 				SpellId = 186265,
-				RequiresEvidence = { "Cast", "UnitFlags" },
+				RequiresEvidence = "UnitFlags",
 			}, -- Aspect of the Turtle
 			{
 				BuffDuration = 6,
@@ -886,7 +878,7 @@ local rules = {
 				Important = true,
 				MinDuration = true,
 				SpellId = 264735,
-				RequiresEvidence = "Cast",
+				MaxCharges = 2,
 			}, -- Survival of the Fittest
 			{
 				BuffDuration = 8,
@@ -896,7 +888,7 @@ local rules = {
 				Important = true,
 				MinDuration = true,
 				SpellId = 264735,
-				RequiresEvidence = "Cast",
+				MaxCharges = 2,
 			}, -- Survival of the Fittest + Survival of the Fittest talent (+2s)
 		},
 		DRUID = {
@@ -906,7 +898,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 22812,
 			}, -- Barkskin
 			{
@@ -915,7 +906,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 22812,
 			}, -- Barkskin + Improved Barkskin (+4s)
 		},
@@ -926,8 +916,8 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				BigDefensive = false,
-				RequiresEvidence = "Cast",
 				SpellId = 5277,
+				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
 			}, -- Evasion
 			{
 				BuffDuration = 5,
@@ -935,7 +925,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 31224,
 			}, -- Cloak of Shadows
 		},
@@ -948,7 +937,7 @@ local rules = {
 				ExternalDefensive = false,
 				CanCancelEarly = true,
 				SpellId = 48707,
-				RequiresEvidence = { "Cast", "Shield" },
+				RequiresEvidence = "Shield",
 			}, -- Anti-Magic Shell (BigDefensive, without Spellwarding)
 			{
 				BuffDuration = 7,
@@ -958,7 +947,7 @@ local rules = {
 				ExternalDefensive = false,
 				CanCancelEarly = true,
 				SpellId = 48707,
-				RequiresEvidence = { "Cast", "Shield" },
+				RequiresEvidence = "Shield",
 			}, -- Anti-Magic Shell + Anti-Magic Barrier (+40%) (BigDefensive, without Spellwarding)
 			{
 				BuffDuration = 8,
@@ -966,7 +955,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 48792,
 			}, -- Icebound Fortitude
 			{
@@ -977,8 +965,10 @@ local rules = {
 				ExternalDefensive = false,
 				CanCancelEarly = true,
 				SpellId = 48707,
-				RequiresEvidence = { "Cast", "Shield" },
-			}, -- Anti-Magic Shell (with Spellwarding)
+				CastSpellId = 410358,
+				CastableOnOthers = true,
+				RequiresEvidence = "Shield",
+			}, -- Anti-Magic Shell (Spellwarding self-cast, or cast on ally)
 			{
 				BuffDuration = 7,
 				Cooldown = 60,
@@ -986,9 +976,11 @@ local rules = {
 				Important = true,
 				ExternalDefensive = false,
 				CanCancelEarly = true,
+				CastableOnOthers = true,
 				SpellId = 48707,
-				RequiresEvidence = { "Cast", "Shield" },
-			}, -- Anti-Magic Shell + Anti-Magic Barrier (+40%) (with Spellwarding)
+				CastSpellId = 410358,
+				RequiresEvidence = "Shield",
+			}, -- Anti-Magic Shell + AMB +40% (Spellwarding self-cast, or cast on ally)
 		},
 		DEMONHUNTER = {},
 		MONK = {
@@ -998,7 +990,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = false,
-				RequiresEvidence = "Cast",
 				SpellId = 115203,
 			},
 		}, -- Fortifying Brew
@@ -1009,10 +1000,20 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 108271,
-			},
-		}, -- Astral Shift
+			}, -- Astral Shift
+			{
+				BuffDuration = 3.5,
+				Cooldown = 30,
+				Important = true,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				CanCancelEarly = true,
+				MinCancelDuration = 0.5,
+				SpellId = 204336,
+				RequiresTalent = { 3620, 3622, 715 },
+			}, -- Grounding Totem (PvP talent, consumed in 0.5-3s)
+		},
 		WARLOCK = {
 			{
 				BuffDuration = 8,
@@ -1020,7 +1021,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 104773,
 			}, -- Unending Resolve
 			{
@@ -1030,7 +1030,6 @@ local rules = {
 				BigDefensive = false,
 				ExternalDefensive = false,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
 				SpellId = 212295,
 				RequiresTalent = { 18, 3508, 3624 },
 			}, -- Nether Ward (PvP talent)
@@ -1042,7 +1041,6 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				SpellId = 19236,
 			}, -- Desperate Prayer
 		},
@@ -1053,9 +1051,9 @@ local rules = {
 				BigDefensive = true,
 				ExternalDefensive = false,
 				Important = true,
-				RequiresEvidence = "Cast",
 				MinDuration = true,
 				SpellId = 363916,
+				MaxCharges = 2,
 			}, -- Obsidian Scales
 			{
 				BuffDuration = 5,
@@ -1063,11 +1061,12 @@ local rules = {
 				BigDefensive = false,
 				Important = true,
 				ExternalDefensive = false,
+				CrowdControl = true,
 				CanCancelEarly = true,
-				RequiresEvidence = "Cast",
+				CastableOnOthers = true,
+				RequiresEvidence = "UnitFlags",
 				SpellId = 378441,
 				RequiresTalent = { 5463, 5464, 5619 },
-				ExcludeFromEnemyTracking = true,
 			}, -- Time Stop (PvP talent)
 		},
 	},
@@ -1095,7 +1094,7 @@ local offensiveSpellIds = {
 
 rules.OffensiveSpellIds = offensiveSpellIds
 
--- Lazily built spellId → rule lookup for GetSpellType.
+-- Lazily built spellId -> rule lookup for GetSpellType.
 local spellTypeCache = nil
 
 local function BuildSpellTypeCache()
