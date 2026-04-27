@@ -6,12 +6,30 @@ local NAMES = {
     roll="骰", copy="复", emote="表", reload="重"
 }
 
+-- 局部化常用函数
+local print = print
+local string_format = string.format
+local C_Timer = C_Timer
+local UnitName = UnitName
+local GetRealmName = GetRealmName
+local GetCVar = GetCVar
+local SetCVar = SetCVar
+local InterfaceOptions_AddCategory = InterfaceOptions_AddCategory
+local ChatTypeInfo = ChatTypeInfo
+
+-- 图标路径常量
+local LN_ICON = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r "
+
+-- 打印带前缀的消息（减少重复字符串拼接）
+local function Print(msg)
+    print(LN_ICON .. msg)
+end
+
 -- 获取全局设置（跨角色）
 local function GetGlobalDB()
     if not _G.LNuiChatDB then
         _G.LNuiChatDB = {}
     end
-    -- global 表用于存储跨角色的全局设置
     if not _G.LNuiChatDB.global then
         _G.LNuiChatDB.global = {}
     end
@@ -110,7 +128,7 @@ function _G.LNuiChatSettings_Update()
     if panel.scaleSlider then
         panel.scaleSlider:SetValue(scale)
         if panel.scaleValueLabel then
-            panel.scaleValueLabel:SetText(string.format("%.0f", scale * 100) .. "%")
+            panel.scaleValueLabel:SetText(string_format("%.0f", scale * 100) .. "%")
         end
     end
     
@@ -136,7 +154,7 @@ local function CreatePanel()
     scrollFrame:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -25, 5)
     
     local content = CreateFrame("Frame")
-    content:SetSize(570, 1100)  -- 增加高度以容纳新选项
+    content:SetSize(570, 1100)
     content:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
     scrollFrame:SetScrollChild(content)
     f.content = content
@@ -277,15 +295,14 @@ local function CreatePanel()
             
             -- 控制游戏内时间戳显示
             if enabled then
-                -- 开启时，如果当前没有设置时间戳，则设置为默认格式
                 local cvalue = GetCVar("showTimestamps")
                 if cvalue == "none" then
                     local defaultFormat = TIMESTAMP_FORMAT_HHMM_24HR or "%H:%M"
                     SetCVar("showTimestamps", defaultFormat)
                 end
-                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 时间戳点击复制功能已|cff00ff00启用|r！")
+                Print("时间戳点击复制功能已|cff00ff00启用|r！")
             else
-                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 时间戳点击复制功能已|cffff0000关闭|r！")
+                Print("时间戳点击复制功能已|cffff0000关闭|r！")
             end
         end)
         
@@ -482,7 +499,7 @@ local function CreatePanel()
                 if _G.LNuiChat_UpdateInputPosition then
                     _G.LNuiChat_UpdateInputPosition()
                 end
-                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 输入框已设置为依附于聊天框！")
+                Print("输入框已设置为依附于聊天框！")
             else
                 self:SetChecked(true)
             end
@@ -495,7 +512,7 @@ local function CreatePanel()
                 if _G.LNuiChat_UpdateInputPosition then
                     _G.LNuiChat_UpdateInputPosition()
                 end
-                print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 输入框已设置为依附于聊天条！")
+                Print("输入框已设置为依附于聊天条！")
             else
                 self:SetChecked(true)
             end
@@ -539,7 +556,7 @@ local function CreatePanel()
         
         local scaleValueLabel = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         scaleValueLabel:SetPoint("LEFT", scaleSlider, "RIGHT", 10, 0)
-        scaleValueLabel:SetText(string.format("%.0f", currentScale * 100) .. "%")
+        scaleValueLabel:SetText(string_format("%.0f", currentScale * 100) .. "%")
         f.scaleValueLabel = scaleValueLabel
         
         scaleSlider:SetScript("OnValueChanged", function(self, value)
@@ -547,7 +564,7 @@ local function CreatePanel()
             self:SetValue(value)
             
             if f.scaleValueLabel then
-                f.scaleValueLabel:SetText(string.format("%.0f", value * 100) .. "%")
+                f.scaleValueLabel:SetText(string_format("%.0f", value * 100) .. "%")
             end
             
             GetGlobalDB().scale = value
@@ -668,7 +685,7 @@ local function CreatePanel()
             ApplyWhisperSticky(enabled)
             
             local status = enabled and "已启用!" or "已取消!"
-            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 密语粘性" .. status .. "")
+            Print("密语粘性" .. status .. "")
         end)
         
         y = y - 20
@@ -710,7 +727,7 @@ local function CreatePanel()
             end
             
             local status = enabled and "图标版!" or "纯文字版!"
-            print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 已切换为" .. status .. "")
+            Print("已切换为" .. status .. "")
         end)
         
         y = y - 20
@@ -725,20 +742,16 @@ local function CreatePanel()
         resetBtn:SetPoint("TOPLEFT", 20, y)
         resetBtn:SetText("重置聊天条位置")
         resetBtn:SetScript("OnClick", function()
-            -- 修复：pos和hasMoved存储在全局LNuiChatDB中（由ChannelBar.lua的GetDB()管理），不在角色特定DB中
             if _G.LNuiChatDB then
                 _G.LNuiChatDB.pos = nil
                 _G.LNuiChatDB.hasMoved = false
             end
 
-            -- 重新应用默认位置
             local bar = _G.ChannelBar or _G.LNuiChat
             if bar then
                 bar:ClearAllPoints()
-                -- 重新设置到聊天框下方（默认位置）
                 bar:SetPoint("TOPLEFT", _G.ChatFrame1, "BOTTOMLEFT", 0, -5)
 
-                -- 同步更新输入框位置
                 if _G.LNuiChat_UpdateInputPosition then
                     _G.LNuiChat_UpdateInputPosition()
                 end
@@ -758,14 +771,12 @@ local function Init()
         _G.LNuiChatDB = {}
     end
     
-    -- 初始化全局设置表（跨角色）
     if not _G.LNuiChatDB.global then
         _G.LNuiChatDB.global = {}
     end
     
     local globalDB = _G.LNuiChatDB.global
     
-    -- 初始化所有全局设置的默认值
     if globalDB.colorScheme == nil then
         globalDB.colorScheme = "DEFAULT"
     end
@@ -788,7 +799,7 @@ local function Init()
         globalDB.scale = 1
     end
     if globalDB.timestampCopyEnabled == nil then
-        globalDB.timestampCopyEnabled = true  -- 默认为开启
+        globalDB.timestampCopyEnabled = true
     end
     
     local panel = CreatePanel()

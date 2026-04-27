@@ -1043,14 +1043,12 @@ local function CreateSetting_HealthFormat(parent)
 
         local function UpdateWidgets()
             local health1Enabled = widget.format.health1.format ~= "none"
-            widget.health1HideIfEmptyOrFullCB:SetEnabled(health1Enabled)
             widget.health1ColorDropdown:SetEnabled(health1Enabled)
             widget.health1ColorPicker:SetEnabled(health1Enabled)
 
             local health2Enabled = widget.format.health2.format ~= "none"
             widget.health2DelimiterEB:SetEnabled(health2Enabled)
             widget.health2DelimiterEB.confirmBtn:Hide()
-            widget.health2HideIfEmptyOrFullCB:SetEnabled(health2Enabled)
             widget.health2ColorDropdown:SetEnabled(health2Enabled)
             widget.health2ColorPicker:SetEnabled(health2Enabled)
             if health2Enabled then
@@ -1124,14 +1122,8 @@ local function CreateSetting_HealthFormat(parent)
         health1Text:SetPoint("BOTTOMLEFT", widget.health1FormatDropdown, "TOPLEFT", 0, 1)
         health1Text:SetText(L["Health"] .. " 1")
 
-        widget.health1HideIfEmptyOrFullCB = Cell.CreateCheckButton(widget, L["hideIfEmptyOrFull"], function(checked)
-            widget.format.health1.hideIfEmptyOrFull = checked
-            widget.func()
-        end)
-        widget.health1HideIfEmptyOrFullCB:SetPoint("TOPLEFT", widget.health1FormatDropdown, "BOTTOMLEFT", 0, -10)
-
         widget.health1ColorDropdown = Cell.CreateDropdown(widget, 127)
-        widget.health1ColorDropdown:SetPoint("TOPLEFT", widget.health1HideIfEmptyOrFullCB, "BOTTOMLEFT", 0, -10)
+        widget.health1ColorDropdown:SetPoint("TOPLEFT", widget.health1FormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.health1ColorDropdown:SetItems({
             {
                 ["text"] = L["Class Color"],
@@ -1182,14 +1174,8 @@ local function CreateSetting_HealthFormat(parent)
         widget.health2DelimiterText:SetPoint("BOTTOMLEFT", widget.health2DelimiterEB, "TOPLEFT", 0, 1)
         widget.health2DelimiterText:SetText(L["Delimiter"])
 
-        widget.health2HideIfEmptyOrFullCB = Cell.CreateCheckButton(widget, L["hideIfEmptyOrFull"], function(checked)
-            widget.format.health2.hideIfEmptyOrFull = checked
-            widget.func()
-        end)
-        widget.health2HideIfEmptyOrFullCB:SetPoint("TOPLEFT", widget.health2FormatDropdown, "BOTTOMLEFT", 0, -10)
-
         widget.health2ColorDropdown = Cell.CreateDropdown(widget, 127)
-        widget.health2ColorDropdown:SetPoint("TOPLEFT", widget.health2HideIfEmptyOrFullCB, "BOTTOMLEFT", 0, -10)
+        widget.health2ColorDropdown:SetPoint("TOPLEFT", widget.health2FormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.health2ColorDropdown:SetItems({
             {
             ["text"] = L["Class Color"],
@@ -1355,14 +1341,12 @@ local function CreateSetting_HealthFormat(parent)
 
             -- health1
             widget.health1FormatDropdown:SetSelectedValue(format.health1.format)
-            widget.health1HideIfEmptyOrFullCB:SetChecked(format.health1.hideIfEmptyOrFull)
             widget.health1ColorDropdown:SetSelectedValue(format.health1.color[1])
             widget.health1ColorPicker:SetColor(unpack(format.health1.color[2]))
 
             -- health2
             widget.health2FormatDropdown:SetSelectedValue(format.health2.format)
             widget.health2DelimiterEB:SetText(format.health2.delimiter)
-            widget.health2HideIfEmptyOrFullCB:SetChecked(format.health2.hideIfEmptyOrFull)
             widget.health2ColorDropdown:SetSelectedValue(format.health2.color[1])
             widget.health2ColorPicker:SetColor(unpack(format.health2.color[2]))
 
@@ -1530,6 +1514,59 @@ local function CreateSetting_DurationVisibility(parent)
         end
     else
         widget = settingWidgets["durationVisibility"]
+    end
+
+    widget:Show()
+    return widget
+end
+
+-- Midnight: simplified duration visibility with only Always/Never options
+-- (Blizzard's countdown text doesn't support percentage/time thresholds)
+local function CreateSetting_DurationVisibilitySimple(parent)
+    local widget
+
+    if not settingWidgets["durationVisibilitySimple"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_DurationVisibilitySimple", parent, 240, 50)
+        settingWidgets["durationVisibilitySimple"] = widget
+
+        widget.durationVisibility = Cell.CreateDropdown(widget, 245)
+        widget.durationVisibility:SetPoint("TOPLEFT", 5, -20)
+        widget.durationVisibility:SetItems({
+            {
+                ["text"] = L["Never"],
+                ["value"] = false,
+                ["onClick"] = function()
+                    widget.func(false)
+                end,
+            },
+            {
+                ["text"] = L["Always"],
+                ["value"] = true,
+                ["onClick"] = function()
+                    widget.func(true)
+                end,
+            },
+        })
+
+        widget.durationVisibilityText = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.durationVisibilityText:SetText(L["showDuration"])
+        widget.durationVisibilityText:SetPoint("BOTTOMLEFT", widget.durationVisibility, "TOPLEFT", 0, 1)
+
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        function widget:SetDBValue(durationVisibility)
+            -- Coerce pre-Midnight threshold values (0.75, 10, etc.) to "Always"
+            -- since Blizzard's countdown text only supports on/off, not thresholds.
+            -- The saved value isn't modified — only the dropdown display is coerced.
+            if durationVisibility and durationVisibility ~= false then
+                durationVisibility = true
+            end
+            widget.durationVisibility:SetSelectedValue(durationVisibility)
+        end
+    else
+        widget = settingWidgets["durationVisibilitySimple"]
     end
 
     widget:Show()
@@ -3498,6 +3535,41 @@ local function CreateSetting_CheckButton4(parent)
         end
     else
         widget = settingWidgets["checkbutton4"]
+    end
+
+    widget:Show()
+    return widget
+end
+
+local function CreateSetting_CheckButton5(parent)
+    local widget
+
+    if not settingWidgets["checkbutton5"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton5", parent, 240, 30)
+        settingWidgets["checkbutton5"] = widget
+
+        widget.cb = Cell.CreateCheckButton(widget, "checkbutton5")
+        widget.cb:SetPoint("TOPLEFT", 5, -8)
+
+        -- callback
+        function widget:SetFunc(func)
+            widget.cb.onClick = function(checked)
+                func(checked)
+            end
+        end
+
+        -- show db value
+        function widget:SetDBValue(settingName, checked, tooltip)
+            widget.cb:SetChecked(checked)
+            widget.cb:SetText(L[settingName])
+            if tooltip then
+                Cell.SetTooltips(widget.cb, "ANCHOR_TOPLEFT", 0, 2, L[settingName], string.split("|", tooltip))
+            else
+                Cell.ClearTooltips(widget.cb)
+            end
+        end
+    else
+        widget = settingWidgets["checkbutton5"]
     end
 
     widget:Show()
@@ -5957,33 +6029,100 @@ local function CreateSetting_PrivateAuraOptions(parent)
     local widget
 
     if not settingWidgets["privateAuraOptions"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PrivateAuraOptions", parent, 240, 55)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PrivateAuraOptions", parent, 240, 145)
         settingWidgets["privateAuraOptions"] = widget
+        widget.options = {true, false, 1, false, 1}
 
         widget.cb1 = Cell.CreateCheckButton(widget, L["Show countdown swipe"])
         widget.cb1:SetPoint("TOPLEFT", 5, -8)
         widget.cb2 = Cell.CreateCheckButton(widget, L["Show countdown number"])
         widget.cb2:SetPoint("TOPLEFT", widget.cb1, "BOTTOMLEFT", 0, -7)
+        widget.cb3 = Cell.CreateCheckButton(widget, L["Hide aura tooltip"])
+        widget.cb3:SetPoint("TOPLEFT", widget.cb2, "BOTTOMLEFT", 0, -7)
+        widget.maxAuras = Cell.CreateSlider(L["Max Displayed"], widget, 1, 5, 110, 1)
+        widget.maxAuras:SetPoint("TOPLEFT", widget.cb3, "BOTTOMLEFT", 0, -18)
+        widget.borderScale = Cell.CreateSlider(L["Border Scale"], widget, 0.5, 2, 110, 0.05)
+        widget.borderScale:SetPoint("LEFT", widget.maxAuras, "RIGHT", 25, 0)
 
         -- callback
         function widget:SetFunc(func)
             widget.cb1.onClick = function(checked)
                 widget.cb2:SetEnabled(checked)
-                func({checked, widget.cb2:GetChecked()})
+                widget.options[1] = checked
+                widget.options[2] = widget.cb2:GetChecked()
+                widget.options[4] = widget.cb3:GetChecked()
+                func(widget.options)
             end
             widget.cb2.onClick = function(checked)
-                func({widget.cb1:GetChecked(), checked})
+                widget.options[1] = widget.cb1:GetChecked()
+                widget.options[2] = checked
+                widget.options[4] = widget.cb3:GetChecked()
+                func(widget.options)
+            end
+            widget.cb3.onClick = function(checked)
+                widget.options[1] = widget.cb1:GetChecked()
+                widget.options[2] = widget.cb2:GetChecked()
+                widget.options[4] = checked
+                func(widget.options)
+            end
+            widget.maxAuras.afterValueChangedFn = function(value)
+                widget.options[3] = value
+                func(widget.options)
+            end
+            widget.borderScale.afterValueChangedFn = function(value)
+                widget.options[5] = value
+                func(widget.options)
             end
         end
 
         -- show db value
         function widget:SetDBValue(t)
+            widget.options = {t[1], t[2], t[3] or 1, t[4] or false, t[5] or 1}
             widget.cb1:SetChecked(t[1])
             widget.cb2:SetChecked(t[2])
             widget.cb2:SetEnabled(t[1])
+            widget.cb3:SetChecked(t[4] or false)
+            widget.maxAuras:SetValue(t[3] or 1)
+            widget.borderScale:SetValue(t[5] or 1)
         end
     else
         widget = settingWidgets["privateAuraOptions"]
+    end
+
+    widget:Show()
+    return widget
+end
+
+local function CreateSetting_Warning(parent)
+    local widget
+
+    if not settingWidgets["warning"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_Warning", parent, 240, 64)
+        settingWidgets["warning"] = widget
+
+        widget.bg = widget:CreateTexture(nil, "BACKGROUND")
+        widget.bg:SetAllPoints()
+        widget.bg:SetColorTexture(0.28, 0.18, 0.04, 0.35)
+
+        widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.text:SetPoint("TOPLEFT", 8, -6)
+        widget.text:SetPoint("BOTTOMRIGHT", -8, 6)
+        widget.text:SetJustifyH("LEFT")
+        widget.text:SetJustifyV("MIDDLE")
+        widget.text:SetWordWrap(true)
+        widget.text:SetTextColor(1, 0.78, 0.35)
+
+        function widget:SetDBValue(text)
+            widget.text:SetText(text)
+            C_Timer.After(0, function()
+                if not widget:IsShown() then return end
+                widget:SetHeight(math.max(64, math.ceil(widget.text:GetStringHeight()) + 16))
+            end)
+        end
+        function widget:SetFunc()
+        end
+    else
+        widget = settingWidgets["warning"]
     end
 
     widget:Show()
@@ -6487,6 +6626,58 @@ local function CreateSetting_IconStyle(parent)
     return widget
 end
 
+local function CreateSetting_TargetedSpellsDisplayMode(parent)
+    local widget
+
+    if not settingWidgets["targetedSpellsDisplayMode"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_TargetedSpellsDisplayMode", parent, 240, 50)
+        settingWidgets["targetedSpellsDisplayMode"] = widget
+
+        widget.dropdown = Cell.CreateDropdown(widget, 245)
+        widget.dropdown:SetPoint("TOPLEFT", 5, -20)
+        widget.dropdown:SetItems({
+            {
+                ["text"] = L["Icons"],
+                ["value"] = "Icons",
+                ["onClick"] = function()
+                    widget.func("Icons")
+                end,
+            },
+            {
+                ["text"] = L["Border"],
+                ["value"] = "Border",
+                ["onClick"] = function()
+                    widget.func("Border")
+                end,
+            },
+            {
+                ["text"] = L["Both"],
+                ["value"] = "Both",
+                ["onClick"] = function()
+                    widget.func("Both")
+                end,
+            },
+        })
+
+        widget.label = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.label:SetText(L["Display Mode"])
+        widget.label:SetPoint("BOTTOMLEFT", widget.dropdown, "TOPLEFT", 0, 1)
+
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        function widget:SetDBValue(value)
+            widget.dropdown:SetSelectedValue(value or "Both")
+        end
+    else
+        widget = settingWidgets["targetedSpellsDisplayMode"]
+    end
+
+    widget:Show()
+    return widget
+end
+
 local CLASS_ROLES = {
     ["DEATHKNIGHT"] = {"TANK", "DAMAGER"},
     ["DEMONHUNTER"] = {"TANK", "DAMAGER"},
@@ -6761,6 +6952,7 @@ local builders = {
     ["healthFormat"] = CreateSetting_HealthFormat,
     ["powerFormat"] = CreateSetting_PowerFormat,
     ["durationVisibility"] = CreateSetting_DurationVisibility,
+    ["durationVisibilitySimple"] = CreateSetting_DurationVisibilitySimple,
     ["orientation"] = CreateSetting_Orientation,
     ["barOrientation"] = CreateSetting_BarOrientation,
     ["font-noOffset"] = CreateSetting_FontNoOffset,
@@ -6789,6 +6981,7 @@ local builders = {
     ["highlightType"] = CreateSetting_HighlightType,
     ["thresholds"] = CreateSetting_Thresholds,
     ["privateAuraOptions"] = CreateSetting_PrivateAuraOptions,
+    ["warning"] = CreateSetting_Warning,
     ["shape"] = CreateSetting_Shape,
     ["targetCounterFilters"] = CreateSetting_TargetCounterFilters,
     ["dispelFilters"] = CreateSetting_DispelFilters,
@@ -6796,6 +6989,7 @@ local builders = {
     -- ["showOn"] = CreateSetting_ShowOn,
     ["maxValue"] = CreateSetting_MaxValue,
     ["iconStyle"] = CreateSetting_IconStyle,
+    ["targetedSpellsDisplayMode"] = CreateSetting_TargetedSpellsDisplayMode,
     ["powerTextFilters"] = CreateSetting_RoleFilters,
 }
 
@@ -6824,8 +7018,13 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
             tinsert(widgetsTable, CreateSetting_Num(parent))
         elseif string.find(setting, "^numPerLine:") then
             tinsert(widgetsTable, CreateSetting_NumPerLine(parent))
+        elseif string.find(setting, "^font%-noOffset:") then
+            -- Midnight: simplified font widget for paired font configs (no anchor/offset)
+            tinsert(widgetsTable, CreateSetting_FontNoOffset(parent))
         elseif string.find(setting, "^font") then
             tinsert(widgetsTable, CreateSetting_Font(parent, string.match(setting, "^(font%d?):?.*$")))
+        elseif string.find(setting, "^checkbutton5") then
+            tinsert(widgetsTable, CreateSetting_CheckButton5(parent))
         elseif string.find(setting, "^checkbutton4") then
             tinsert(widgetsTable, CreateSetting_CheckButton4(parent))
         elseif string.find(setting, "^checkbutton3") then
@@ -6841,6 +7040,8 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
             tinsert(widgetsTable, CreateSetting_Auras(parent, 2))
         -- elseif setting == "cleuAuras" then
         --     tinsert(widgetsTable, CreateSetting_CleuAuras(parent))
+        elseif string.find(setting, "^warning:") then
+            tinsert(widgetsTable, CreateSetting_Warning(parent))
         else -- tips
             tinsert(widgetsTable, CreateSetting_Tips(parent, setting))
         end

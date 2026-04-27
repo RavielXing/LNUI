@@ -118,6 +118,8 @@ local RMTMessageKeywords = {
 	["berlutee"] = true,
 	["0封"] = true,
 	["GOLD ONLY"] = true,
+	["ONLY GOLD"] = true,
+	["RAID VIP"] = true,
 	["%-70%-80"] = true,
 	["免費咨詢"] = true,
 	["免费咨询"] = true,
@@ -127,6 +129,7 @@ local RMTMessageKeywords = {
 	["2500分"] = true,
 	["賣M"] = true,
 	["收.+坐骑"] = true,
+	["卖.+虎"] = true,
 }
 
 P.rules.blackList["__rmt_padaren_dk"] = {
@@ -395,6 +398,7 @@ P.rules.blackList["__rmt_cn_1"] = {
 			["静思"] = true,
 			["优惠"] = true,
 			["雪商"] = true,
+			["商行"] = true,
 		},
 		realm = {},
 	},
@@ -906,6 +910,9 @@ P.rules.blackList["__netease"] = {
 			["^重返艾泽拉斯（第"] = true,
 			["^即刻登录魔兽世界"] = true,
 			["^快号召你的朋友"] = true,
+			["至暗之夜已经到来"] = true,
+			["“菜单”（ESC）-“活动”"] = true,
+			["^请谨记行事负责"] = true,
 		},
 	},
 }
@@ -1237,6 +1244,9 @@ P.rules.blackList["__craft"] = {
 			["公函"] = true,
 			["论述"] = true,
 			["%d星"] = true,
+			["两件"] = true,
+			["带卖"] = true,
+			["打包任"] = true,
 		},
 	},
 }

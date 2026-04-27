@@ -59,6 +59,8 @@ local function DeepCopy(orig)
 end
 local orderListBackup = nil
 local lastOrderSubmitTime = 0
+local lastCompletedOrderID = nil
+local lastCompletedTime = 0
 local HAS_AUCTIONATOR = Auctionator and Auctionator.API and Auctionator.API.v1
 local checkedOrders = {}
 local ITEM_IDS = {
@@ -112,6 +114,8 @@ local ITEM_IDS = {
 	259201, 259202, 259203, 262644, 262645, 262646, 263454, 263455,
 	263456, 263458, 263459, 263460, 263461, 263462, 263463, 263464,
 	267653, 267654, 267655, 224007, 227661, 238466, 263457, 224265,
+	264314, 264315, 264316, 264317, 264318, 264319, 264320, 264321,
+	264322, 264323,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
@@ -127,6 +131,9 @@ local lastFoundId = nil
 local DFPO_AUTO = nil
 local DFPO_AUTO_EventFrame = nil
 local cachedHousingItemId = nil
+local cachedTransmogItemId = nil
+local foundItemIsCosmetic = false
+local tooltipCache = {}
 
 local function UpdateHousingCache()
 	if InCombatLockdown() then return end
@@ -143,6 +150,45 @@ local function UpdateHousingCache()
 							cachedHousingItemId = itemID
 							return
 						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function UpdateTransmogCache()
+	if InCombatLockdown() then return end
+	cachedTransmogItemId = nil
+	for bag = 0, 4 do
+		local numSlots = C_Container.GetContainerNumSlots(bag)
+		if numSlots then
+			for slot = 1, numSlots do
+				local itemID = C_Container.GetContainerItemID(bag, slot)
+				if itemID then
+					local cache = tooltipCache[itemID]
+					if cache == nil then
+						local itemLink = C_Container.GetContainerItemLink(bag, slot)
+						if itemLink then
+							local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
+							local isCosmetic = tooltipData and tooltipData.lines and tooltipData.lines[2] and tooltipData.lines[2].leftText == "装饰品"
+							if isCosmetic then
+								local _, sourceID = C_TransmogCollection.GetItemInfo(itemLink)
+								tooltipCache[itemID] = { isCosmetic = true, sourceID = sourceID }
+							else
+								tooltipCache[itemID] = { isCosmetic = false }
+							end
+						else
+							tooltipCache[itemID] = { isCosmetic = false }
+						end
+						cache = tooltipCache[itemID]
+					end
+
+					if cache and cache.isCosmetic and cache.sourceID
+						and not C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(cache.sourceID)
+						and GetItemCount(itemID) > 0 then
+						cachedTransmogItemId = itemID
+						return
 					end
 				end
 			end
@@ -188,7 +234,38 @@ local function UpdateMacroButton()
 		end
 	end
 
+	if not foundItemId and cachedTransmogItemId then
+		local cache = tooltipCache[cachedTransmogItemId]
+		if cache and cache.isCosmetic and cache.sourceID
+			and not C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(cache.sourceID)
+			and GetItemCount(cachedTransmogItemId) > 0 then
+			foundItemId = cachedTransmogItemId
+		else
+			tooltipCache[cachedTransmogItemId] = nil
+			cachedTransmogItemId = nil
+		end
+	end
+
 	lastFoundId = foundItemId
+
+	if foundItemId then
+		local cache = tooltipCache[foundItemId]
+		if cache == nil then
+			local itemLink = "item:" .. foundItemId
+			local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
+			local isCosmetic = tooltipData and tooltipData.lines and tooltipData.lines[2] and tooltipData.lines[2].leftText == "装饰品"
+			if isCosmetic then
+				local _, sourceID = C_TransmogCollection.GetItemInfo(itemLink)
+				tooltipCache[foundItemId] = { isCosmetic = true, sourceID = sourceID }
+			else
+				tooltipCache[foundItemId] = { isCosmetic = false }
+			end
+			cache = tooltipCache[foundItemId]
+		end
+		foundItemIsCosmetic = cache.isCosmetic or false
+	else
+		foundItemIsCosmetic = false
+	end
 
 	if not DFPO_AUTO then
 		local btn = CreateFrame("Button", "DFPO_AUTO", UIParent, "SecureActionButtonTemplate")
@@ -202,11 +279,19 @@ local function UpdateMacroButton()
 		DFPO_AUTO = btn
 	end
 
-	if foundItemId then
+	if foundItemId and not foundItemIsCosmetic then
 		DFPO_AUTO:SetAttribute("item", "item:" .. foundItemId)
 	else
 		DFPO_AUTO:SetAttribute("item", nil)
 	end
+end
+
+function DFPO_UseTransmog()
+	if InCombatLockdown() then return end
+	if not foundItemIsCosmetic then return end
+	local id = lastFoundId
+	if not id then return end
+	C_Item.UseItemByName(id)
 end
 
 if not DFPO_AUTO_EventFrame then
@@ -219,6 +304,7 @@ if not DFPO_AUTO_EventFrame then
 		C_Timer.After(0.1, function()
 			pending = false
 			UpdateHousingCache()
+			UpdateTransmogCache()
 			UpdateMacroButton()
 		end)
 	end)
@@ -226,6 +312,7 @@ if not DFPO_AUTO_EventFrame then
 end
 
 UpdateHousingCache()
+UpdateTransmogCache()
 UpdateMacroButton()
 
 local PROFESSION_TOOLS_BY_ID = {
@@ -1842,7 +1929,7 @@ do
 
 		local function CreateOrUpdateMacro()
 			local macroName = "DFPO"
-			local macroBody ="#一键自动客人订单接单制作宏\n" .. "/dfpo auto\n" .. "#一键自动使用专业提升物品宏\n" .. "/click DFPO_AUTO"
+			local macroBody ="#一键客人订单宏\n" .. "/dfpo auto\n" .. "#一键使用物品宏\n" .. "/click DFPO_AUTO\n" .. "#一键使用幻化宏\n" .. "/run DFPO_UseTransmog()"
 			local macroIcon = "UI_concentration"
 			local existingIdx = nil
 			for i = 1, 120 do
@@ -5197,6 +5284,10 @@ if not ProfessionsAutoCompleteFrame then
 				if shouldComplete then
 					completeButton:Click()
 					lastOrderSubmitTime = GetTime()
+					if orderView and orderView.order then
+						lastCompletedOrderID = orderView.order.orderID
+						lastCompletedTime = GetTime()
+					end
 					self:StopCheckTimer()
 				end
 			end
@@ -5289,15 +5380,19 @@ function SlashCmdList.DFPO(msg)
 	end
 	local claimedOrder = C_CraftingOrders.GetClaimedOrder()
 	if claimedOrder and claimedOrder.orderType == 3 then
-		local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
-		local orderView = ordersPage and ordersPage.OrderView
-		local inDetail = orderView and orderView:IsShown()
-		local currentOrder = inDetail and (orderView.order or claimedOrder)
+		local now = GetTime()
+		if claimedOrder.orderID == lastCompletedOrderID and now - lastCompletedTime < 2 then
+		else
+			local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
+			local orderView = ordersPage and ordersPage.OrderView
+			local inDetail = orderView and orderView:IsShown()
+			local currentOrder = inDetail and (orderView.order or claimedOrder)
 
-		if not inDetail or (currentOrder and currentOrder.orderID ~= claimedOrder.orderID) then
-			SafeViewOrder(claimedOrder)
-			PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 检测到已接客人订单，正在打开...")
-			return
+			if not inDetail or (currentOrder and currentOrder.orderID ~= claimedOrder.orderID) then
+				SafeViewOrder(claimedOrder)
+				PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 检测到已接客人订单，正在打开...")
+				return
+			end
 		end
 	end
 	if SummaryFrame and SummaryFrame:IsShown() and SummaryFrame.rows and #SummaryFrame.rows > 0 then

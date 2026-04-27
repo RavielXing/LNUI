@@ -24,6 +24,7 @@ local UnitRace = UnitRace
 
 --lua
 local math_floor = math.floor
+local math_huge = math.huge
 local math_max = math.max
 local math_min = math.min
 local math_random = math.random
@@ -243,6 +244,11 @@ local function CreateMainFrame(playerType)
   }
 
   mainframe:SetScript("OnEvent", function(self, event, ...)
+    -- PvE hard gate: Enemies/Allies frames register UNIT_DIED, UNIT_TARGET, etc.
+    -- at file load and keep firing in raids. Drop every event outside PvP.
+    if not BattleGroundEnemies:IsInPvPInstance() then
+      return
+    end
     if self.db and self.db.profile and self.db.profile.DebugBlizzEvents then
       self:Debug("OnEvent", event, ...)
     end
@@ -312,9 +318,13 @@ local function CreateMainFrame(playerType)
       local playerData = playerSource[i]
       local dataName = playerData.name
       -- 12.0.5: comparing secret strings taints; skip when either side is secret.
-      if dataName and targetName and not targetIsSecret
+      if
+        dataName
+        and targetName
+        and not targetIsSecret
         and not (issecretvalue and issecretvalue(dataName))
-        and dataName == targetName then
+        and dataName == targetName
+      then
         return playerData
       end
     end
@@ -720,8 +730,12 @@ local function CreateMainFrame(playerType)
     local isEnemy = self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies
     self:Debug("UpdatePlayerCountText", maxNumPlayers, isEnemy)
 
+    -- Fallback mapping must match playerFactionAsInt (Main.lua:3550):
+    -- Horde → 0, Alliance → 1. Previously inverted, which inverted labels
+    -- on Horde users until UPDATE_BATTLEFIELD_SCORE's merc-detection loop
+    -- flipped AllyFaction to the correct value.
     BattleGroundEnemies:SetAllyFaction(
-      BattleGroundEnemies.AllyFaction or (BattleGroundEnemies.UserFaction == "Horde" and 1 or 0)
+      BattleGroundEnemies.AllyFaction or (BattleGroundEnemies.UserFaction == "Horde" and 0 or 1)
     )
 
     if self.playerCountConfig and self.playerCountConfig.PlayerCount.Enabled then
@@ -1098,65 +1112,58 @@ local function CreateMainFrame(playerType)
       Mixin(playerDetails, additionalData)
     end
 
-    -- Populate PlayerGUIDs for GUID fast-path lookup
-    if playerDetails.guid and not (issecretvalue and issecretvalue(playerDetails.guid)) then
-      BattleGroundEnemies.PlayerGUIDs = BattleGroundEnemies.PlayerGUIDs or {}
-      BattleGroundEnemies.PlayerGUIDs[playerDetails.guid] = { name = name }
-    end
+    -- GUIDs are effectively always secret in 12.0.5 PvP now, so the old
+    -- PlayerGUIDs fast-path can never be populated with a usable key —
+    -- removed. Ditto for the GUID-match stage in identity lookup below.
 
-    -- Find existing button for this scoreboard entry.
-    -- Stage 1: non-secret name fast-path (lobby / pre-lockdown).
-    -- Stage 2: GUID match — exact identity when both sides non-secret.
-    -- Stage 3: fingerprint (class + race) match — best-effort when
-    -- neither name nor GUID are usable. Same-class-same-race duplicates
-    -- match arbitrarily but it keeps the button count stable.
-    -- Only stages 1 and 2 (or a *unique* stage-3 match) count as "strong"
-    -- identity — live-captured attrs (unitNameOnly, gender, honorLevel)
-    -- are only preserved across the details swap when the identity is
-    -- strong. For ambiguous stage-3 matches we drop the preserved attrs
-    -- so we don't carry one player's cached short-name onto another.
+    -- Find existing button for this scoreboard entry. Each button can be
+    -- claimed (status=1) at most once per tick — all matching paths honor
+    -- the status check so name-lookup and fingerprint-fallback can't both
+    -- collide on the same button and cause data swaps / duplicates.
+    --
+    -- Stage 1: non-secret name lookup. Stable identity for non-secret names.
+    -- Stage 2: consume-first-unclaimed by class (fallback for secret names).
+    --
+    -- GUIDs are effectively always secret in 12.0.5 PvP now, so the GUID
+    -- stage that used to sit between these two has been removed — it was
+    -- silently dead code.
     local playerButton
     local strongMatch = false
     if name and not (issecretvalue and issecretvalue(name)) then
-      playerButton = self.Players[name]
-      if playerButton then strongMatch = true end
-    end
-    if not playerButton
-      and playerDetails.guid
-      and not (issecretvalue and issecretvalue(playerDetails.guid))
-      and self.PlayerList
-    then
-      for i = 1, #self.PlayerList do
-        local btn = self.PlayerList[i]
-        if btn.status ~= 1 and btn.PlayerDetails then
-          local bg = btn.PlayerDetails.guid
-          if bg and not (issecretvalue and issecretvalue(bg)) and bg == playerDetails.guid then
-            playerButton = btn
-            strongMatch = true
-            break
-          end
-        end
+      local btn = self.Players[name]
+      -- Must check status so the SAME button doesn't get claimed twice in
+      -- one tick (once via name, once via class fallback). Without this,
+      -- two rows that resolve to the same button mutate each other's data
+      -- and the "loser" row's player never materializes anywhere.
+      if btn and btn.status ~= 1 then
+        playerButton = btn
+        strongMatch = true
       end
     end
     if not playerButton and classToken and self.PlayerList then
       local upperClass = string.upper(classToken)
       local raceKey = race or ""
-      local firstMatch, matchCount = nil, 0
+      -- Consume-first-unclaimed. Same-class-same-race rows are processed
+      -- in order; each row claims the first unclaimed button that matches
+      -- (greedy). Identity of individual buttons among same-class peers
+      -- can drift across ticks if row order shifts, but the total count
+      -- stays correct — no duplicates, no hijacking, no ghost buttons.
       for i = 1, #self.PlayerList do
         local btn = self.PlayerList[i]
-        if btn.status ~= 1
+        if
+          btn.status ~= 1
           and btn.PlayerDetails
           and btn.PlayerDetails.PlayerClass == upperClass
           and (btn.PlayerDetails.PlayerRace or "") == raceKey
         then
-          matchCount = matchCount + 1
-          if not firstMatch then firstMatch = btn end
-          if matchCount > 1 then break end
+          playerButton = btn
+          -- Not a strong match — live-captured attrs (gender, honor,
+          -- guild) should not be preserved across this swap since we're
+          -- attaching a potentially different player's scoreboard row
+          -- onto this button.
+          break
         end
       end
-      playerButton = firstMatch
-      -- Unique fingerprint match is strong identity; ambiguous is not.
-      if matchCount == 1 then strongMatch = true end
     end
 
     -- Preserve fields we set on the button after its initial creation —
@@ -1184,22 +1191,17 @@ local function CreateMainFrame(playerType)
     -- might be carrying another player's data forward.
     if strongMatch and playerButton and playerButton.PlayerDetails then
       local pd = playerButton.PlayerDetails
-      if pd.gender
-        and not (issecretvalue and issecretvalue(pd.gender))
-        and not playerDetails.gender
-      then
+      if pd.gender and not (issecretvalue and issecretvalue(pd.gender)) and not playerDetails.gender then
         playerDetails.gender = pd.gender
       end
-      if pd.honorLevel
+      if
+        pd.honorLevel
         and not (issecretvalue and issecretvalue(pd.honorLevel))
         and (not playerDetails.honorLevel or (issecretvalue and issecretvalue(playerDetails.honorLevel)))
       then
         playerDetails.honorLevel = pd.honorLevel
       end
-      if pd.GuildName
-        and not (issecretvalue and issecretvalue(pd.GuildName))
-        and not playerDetails.GuildName
-      then
+      if pd.GuildName and not (issecretvalue and issecretvalue(pd.GuildName)) and not playerDetails.GuildName then
         playerDetails.GuildName = pd.GuildName
       end
     end
@@ -1232,6 +1234,29 @@ local function CreateMainFrame(playerType)
           end
         end
       end
+      -- Re-key self.Players when this button's name changes. Without this,
+      -- the dict accumulates stale keys (pointing to buttons that no longer
+      -- have that name) and fresh rows for other players can't find their
+      -- real button via Stage 1 name lookup. Only non-secret names live in
+      -- this dict by design (see SetupButtonForNewPlayer).
+      -- Pre-12.0.5 this was a simple `oldName ~= newName` compare, but
+      -- either side may be a secret string now — direct compare taints.
+      -- Short-circuit: only touch the dict when AT LEAST one side is a
+      -- safe-to-compare non-secret. If both are secret, neither is a
+      -- valid dict key anyway, so nothing to do.
+      local oldName = currentDetails and currentDetails.PlayerName
+      local newName = playerDetails.PlayerName
+      local oldSafe = oldName and not (issecretvalue and issecretvalue(oldName))
+      local newSafe = newName and not (issecretvalue and issecretvalue(newName))
+      if oldSafe or newSafe then
+        if oldSafe and self.Players[oldName] == playerButton and (not newSafe or oldName ~= newName) then
+          self.Players[oldName] = nil
+        end
+        if newSafe then
+          self.Players[newName] = playerButton
+        end
+      end
+
       playerButton.PlayerDetails = playerDetails
 
       if detailsChanged then
@@ -1285,52 +1310,94 @@ local function CreateMainFrame(playerType)
       BlizzardsSortOrder[CLASS_SORT_ORDER[i]] = i --key = ENGLISH CLASS NAME, value = number
     end
 
+    -- Build the 6-tier role ordering from the user's 3-role setting.
+    -- The UI dropdown only exposes TANK / HEALER / DAMAGER. Internally
+    -- we expand the "TANK" slot into three sub-tiers in Blizzard's order
+    -- (MAINTANK → MAINASSIST → TANK) and always append NONE as the last
+    -- tier (not user-exposed). This matches Blizzard's CRFSort_Role priority.
+    --
+    -- Example: RoleSortingOrder = "HEALER_TANK_DAMAGER" →
+    --   HEALER=1, MAINTANK=2, MAINASSIST=3, TANK=4, DAMAGER=5, NONE=6
+    -- Example: "TANK_HEALER_DAMAGER" →
+    --   MAINTANK=1, MAINASSIST=2, TANK=3, HEALER=4, DAMAGER=5, NONE=6
+    local function buildRoleTiers()
+      local parts = { strsplit("_", BattleGroundEnemies.db.profile.RoleSortingOrder or "HEALER_TANK_DAMAGER") }
+      local tiers = {}
+      local t = 0
+      for i = 1, #parts do
+        local role = parts[i]
+        if role == "TANK" then
+          t = t + 1
+          tiers.MAINTANK = t
+          t = t + 1
+          tiers.MAINASSIST = t
+          t = t + 1
+          tiers.TANK = t
+        elseif role == "HEALER" then
+          t = t + 1
+          tiers.HEALER = t
+        elseif role == "DAMAGER" then
+          t = t + 1
+          tiers.DAMAGER = t
+        end
+      end
+      -- NONE always last, whether or not it appeared in the user setting.
+      t = t + 1
+      tiers.NONE = t
+      return tiers
+    end
+
+    -- Blizzard's chain for picking a player's effective role (CRFSort_Role):
+    --   1) Raid-assigned role (GetRaidRosterInfo 10th return: "MAINTANK" or
+    --      "MAINASSIST") — wins if present.
+    --   2) UnitGroupRolesAssigned result stored in PlayerRole (TANK / HEALER /
+    --      DAMAGER / NONE), derived upstream from specData or groupRole.
+    --   3) Otherwise NONE.
+    -- Secret values at any stage are treated as "not present" and skipped.
+    local function effectiveRole(details)
+      local raid = details.raidRole
+      if raid and raid ~= "" and not (issecretvalue and issecretvalue(raid)) then
+        if raid == "MAINTANK" or raid == "MAINASSIST" then
+          return raid
+        end
+      end
+      local role = details.PlayerRole
+      if role and not (issecretvalue and issecretvalue(role)) then
+        return role
+      end
+      return "NONE"
+    end
+
     local function PlayerSortingByRoleClassName(playerA, playerB) -- a and b are playerButtons
-      local detailsPlayerA = playerA.PlayerDetails
-      local detailsPlayerB = playerB.PlayerDetails
+      local tiers = buildRoleTiers()
+      local detailsA = playerA.PlayerDetails
+      local detailsB = playerB.PlayerDetails
 
-      --BattleGroundEnemies.db.profile.RoleSortingOrder is somethng like "HEALER_TANK_DAMAGER"
-
-      local roleT = { strsplit("_", BattleGroundEnemies.db.profile.RoleSortingOrder) }
-      local reverseRoleT = {}
-
-      for k, v in pairs(roleT) do
-        reverseRoleT[v] = k
+      local roleA = effectiveRole(detailsA)
+      local roleB = effectiveRole(detailsB)
+      local tierA = tiers[roleA] or tiers.NONE
+      local tierB = tiers[roleB] or tiers.NONE
+      if tierA ~= tierB then
+        return tierA < tierB
       end
 
-      local roleA = detailsPlayerA.PlayerRole
-      local roleB = detailsPlayerB.PlayerRole
-      local roleSortingNumerPlayerA = (roleA and not (issecretvalue and issecretvalue(roleA))) and reverseRoleT[roleA] or nil
-      local roleSortingNumerPlayerB = (roleB and not (issecretvalue and issecretvalue(roleB))) and reverseRoleT[roleB] or nil
-
-      local function namesComparable(a, b)
-        return a and b
-          and not (issecretvalue and (issecretvalue(a) or issecretvalue(b)))
-      end
-
-      if roleSortingNumerPlayerA and roleSortingNumerPlayerB then
-        if roleSortingNumerPlayerA == roleSortingNumerPlayerB then
-          if BlizzardsSortOrder[detailsPlayerA.PlayerClass] == BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-            if namesComparable(detailsPlayerA.PlayerName, detailsPlayerB.PlayerName)
-              and detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
-              return true
-            end
-          elseif BlizzardsSortOrder[detailsPlayerA.PlayerClass] < BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-            return true
-          end
-        elseif roleSortingNumerPlayerA < roleSortingNumerPlayerB then
-          return true
+      -- Alphabetical tiebreak (matches Blizzard's CRFSort_Alphabetical).
+      -- Ally names are non-secret in practice, but guard anyway to avoid
+      -- tainting if a row ever comes through with a secret name.
+      local nameA = detailsA.PlayerName
+      local nameB = detailsB.PlayerName
+      local nameAOk = nameA and not (issecretvalue and issecretvalue(nameA))
+      local nameBOk = nameB and not (issecretvalue and issecretvalue(nameB))
+      if nameAOk and nameBOk then
+        if nameA ~= nameB then
+          return nameA < nameB
         end
-      else
-        if BlizzardsSortOrder[detailsPlayerA.PlayerClass] == BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-          if namesComparable(detailsPlayerA.PlayerName, detailsPlayerB.PlayerName)
-            and detailsPlayerA.PlayerName < detailsPlayerB.PlayerName then
-            return true
-          end
-        elseif BlizzardsSortOrder[detailsPlayerA.PlayerClass] < BlizzardsSortOrder[detailsPlayerB.PlayerClass] then
-          return true
-        end
+      elseif nameAOk ~= nameBOk then
+        return nameAOk and true or false -- non-secret names before secret ones
       end
+
+      -- Full tie. Stable fallback by button identity keeps strict weak ordering.
+      return tostring(playerA) < tostring(playerB)
     end
 
     local function PlayerSortingByArenaUnitID(playerA, playerB) -- a and b are playerButtons
@@ -1381,10 +1448,14 @@ local function CreateMainFrame(playerType)
 
  ]]
 
-      -- 12.0.5: sorting disabled. Under secret-value rules the comparators
-      -- can't do reliable Role/Class/Name comparisons (secret strings/numbers
-      -- taint on compare, guarded paths return false→unstable Lua sort).
-      -- Use PlayerList insertion order until we can sort reliably.
+      -- 12.0.5: enemy sorting in BGs is still disabled because scoreboard-
+      -- sourced role/class/name are often secret — comparators can't do
+      -- reliable compares, resulting in unstable Lua sort.
+      -- ALLY sorting IS safe though: ally role comes from
+      -- UnitGroupRolesAssigned (non-secret), class from GetRaidRosterInfo /
+      -- UnitClass on a raid/party token (non-secret), and ally names are
+      -- never secret. So PlayerSortingByRoleClassName works cleanly for
+      -- allies in both arena and BG.
       if BattleGroundEnemies.states.real.isInArena then
         if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
           local usePlayerSortingByArenaUnitID = true
@@ -1399,16 +1470,37 @@ local function CreateMainFrame(playerType)
             table.sort(newPlayerOrder, PlayerSortingByArenaUnitID)
           end
         else
-          local usePlayerSortingByUnitID = true -- fake players don't have unitid
+          -- Arena allies: prefer role-based sort (user-configured priority
+          -- via RoleSortingOrder). Fall back to CRFSort_Group_ (unitID order)
+          -- when role data isn't yet populated for everyone.
+          local allHaveRoles = true
           for i = 1, #newPlayerOrder do
-            if not newPlayerOrder[i].PlayerDetails.unitID then
-              usePlayerSortingByUnitID = false
+            if not newPlayerOrder[i].PlayerDetails.PlayerRole then
+              allHaveRoles = false
               break
             end
           end
-          if usePlayerSortingByUnitID then
-            table.sort(newPlayerOrder, CRFSort_Group_)
+          if allHaveRoles then
+            table.sort(newPlayerOrder, PlayerSortingByRoleClassName)
+          else
+            local usePlayerSortingByUnitID = true -- fake players don't have unitid
+            for i = 1, #newPlayerOrder do
+              if not newPlayerOrder[i].PlayerDetails.unitID then
+                usePlayerSortingByUnitID = false
+                break
+              end
+            end
+            if usePlayerSortingByUnitID then
+              table.sort(newPlayerOrder, CRFSort_Group_)
+            end
           end
+        end
+      else
+        -- BG. Sort allies by role (using RoleSortingOrder setting from the
+        -- options panel). Enemies stay in insertion order until scoreboard
+        -- secrecy is resolved.
+        if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Allies then
+          table.sort(newPlayerOrder, PlayerSortingByRoleClassName)
         end
       end
 
@@ -1463,7 +1555,61 @@ end
 
 ---@class BattleGroundEnemies.Allies: MainFrame
 BattleGroundEnemies.Allies = CreateMainFrame(BattleGroundEnemies.consts.PlayerTypes.Allies)
-BattleGroundEnemies.Allies.GUIDToAllyname = {}
+
+-- Direct unit-token → ally button map. Rebuilt by UpdateAllUnitIDs after
+-- GROUP_ROSTER_UPDATE. Allies are driven exclusively by stable raidN/partyN/
+-- player tokens — no PID matching, no scoreboard, no cross-side contamination.
+BattleGroundEnemies.Allies.tokenToButton = {}
+
+-- Resolve any incoming unitID to an ally button, or nil if not one of ours.
+-- Fast path: direct token lookup (covers party/raid/player event tokens).
+-- Fallback A: UnitIsUnit iteration for arbitrary tokens (target, focus,
+-- nameplateN, mouseover, etc). Bounded at ≤40 iterations in a BG, ≤5 in
+-- arena. UnitIsUnit is SecretWhenUnitComparisonRestricted — in 12.0.5 PvP
+-- it returns a SECRET BOOLEAN for compound tokens like raid1target (testing
+-- it in a boolean context would taint, crashing the addon). We pre-filter
+-- via issecretvalue and silently skip such pairs.
+-- Fallback B: name match via GetUnitName (also pcall + secret-guarded).
+-- No PID, no fingerprinting. Never touches the enemy matcher.
+function BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitID)
+  if not unitID then
+    return nil
+  end
+  -- Same non-player rejection as the enemy matcher: pets / NPCs / totems
+  -- must never resolve to a player button. Without this, a pet whose name
+  -- collides with an ally would false-match via the name fallback below.
+  -- UnitIsPlayer isn't in the SecretWhenUnitComparisonRestricted family,
+  -- but pcall anyway for compound-token safety. Only reject on EXPLICIT
+  -- false; nil/secret falls through so we don't accidentally drop a
+  -- confirmed ally.
+  local okPlayer, isPlayer = pcall(UnitIsPlayer, unitID)
+  if okPlayer and not (issecretvalue and issecretvalue(isPlayer)) and isPlayer == false then
+    return nil
+  end
+  local direct = self.tokenToButton[unitID]
+  if direct then
+    return direct
+  end
+  for token, btn in pairs(self.tokenToButton) do
+    local ok, same = pcall(UnitIsUnit, unitID, token)
+    -- MUST check issecretvalue(same) BEFORE any boolean test on `same`.
+    -- Touching a secret boolean in a truthy check taints the entire call
+    -- stack. issecretvalue is designed to accept secret values without
+    -- tainting — it's the only safe probe we have.
+    if ok and not (issecretvalue and issecretvalue(same)) and same then
+      return btn
+    end
+  end
+  -- Name fallback — ally names may be non-secret (GetUnitName guarded).
+  local ok, name = pcall(GetUnitName, unitID, true)
+  if ok and type(name) == "string" and not (issecretvalue and issecretvalue(name)) then
+    local btn = self.Players[name]
+    if btn then
+      return btn
+    end
+  end
+  return nil
+end
 
 -- Track when enemies (nameplates/arena) target allies for ally target indicators
 function BattleGroundEnemies.Allies:AddNameplateTarget(allyButton, enemyButton)
@@ -1533,7 +1679,7 @@ function BattleGroundEnemies.Allies:GroupInSpecT_Update(event, GUID, unitID, inf
   BattleGroundEnemies:GROUP_ROSTER_UPDATE()
 end
 
-function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, classToken, unitID)
+function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, classToken, unitID, raidRole)
   local raceName, raceFile, raceID = UnitRace(unitID)
   local GUID = UnitGUID(unitID)
 
@@ -1561,11 +1707,14 @@ function BattleGroundEnemies.Allies:AddGroupMember(name, isLeader, isAssistant, 
         GUID = GUID,
         unitID = unitID,
         groupRole = groupRole, -- Store group role for fallback
+        -- Raid-assigned role ("MAINTANK" / "MAINASSIST"); empty string / nil
+        -- for regular members and for non-raid groups (parties). Used as a
+        -- higher-priority signal than UnitGroupRolesAssigned in the sort
+        -- comparator so MT/MA tiers can come before plain TANK.
+        raidRole = raidRole,
       },
     })
   end
-
-  self.GUIDToAllyname[GUID] = name
 
   if isLeader then
     self.groupLeader = name
@@ -1577,6 +1726,7 @@ end
 
 function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
   --it happens that numGroupMembers is higher than the value of the maximal players for that battleground, for example 15 in a 10 man bg, thats why we wipe AllyUnitIDToAllyDetails
+  wipe(self.tokenToButton)
   for allyName, allyButton in pairs(self.Players) do
     if allyButton then
       local unitID
@@ -1668,11 +1818,20 @@ function BattleGroundEnemies.Allies:UpdateAllUnitIDs()
         end
       end
     end
+
+    -- Rebuild the token → ally button map so GetAllyButtonByUnitID and
+    -- all ally-side event handlers see current assignments. Must run
+    -- every pass since raid indices shift when members leave mid-match.
+    if allyButton and allyButton.unit then
+      self.tokenToButton[allyButton.unit] = allyButton
+    end
   end
 end
 
 function BattleGroundEnemies.Enemies:ChangeName(oldName, newName) --only used in arena when players switch from "arenaX" to a real name
-  if issecretvalue and (issecretvalue(oldName) or issecretvalue(newName)) then return end
+  if issecretvalue and (issecretvalue(oldName) or issecretvalue(newName)) then
+    return
+  end
   local playerButton = self.Players[oldName]
 
   if playerButton then
@@ -2024,7 +2183,9 @@ BattleGroundEnemies.Enemies:RegisterEvent("UNIT_TARGET")
 -- Catches deaths where the nameplate despawned before UNIT_HEALTH fired
 -- with dead status, which was the old reliable detection path.
 function BattleGroundEnemies.Enemies:UNIT_DIED()
-  if not self.PlayerList then return end
+  if not self.PlayerList then
+    return
+  end
   for i = 1, #self.PlayerList do
     local btn = self.PlayerList[i]
     local uid = btn.unitID

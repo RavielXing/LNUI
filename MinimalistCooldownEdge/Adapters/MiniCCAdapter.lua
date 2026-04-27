@@ -25,6 +25,7 @@ local UF_PATTERNS = CLASSIFIER_CONSTANTS.UnitFramePatterns
 local MINICC_MODULE_TO_FRAME_TYPE = {
     Alerts = MINICC_FRAME_TYPE.Overlay,
     CC = MINICC_FRAME_TYPE.CC,
+    ["Enemy CDs"] = MINICC_FRAME_TYPE.EnemyCD,
     ["Friendly CDs"] = MINICC_FRAME_TYPE.FriendlyCD,
     ["Friendly Indicators"] = MINICC_FRAME_TYPE.FriendlyCD,
     Nameplates = MINICC_FRAME_TYPE.Nameplate,

@@ -13,15 +13,13 @@ local P = Cell.pixelPerfectFuncs
 
 local LCG = LibStub("LibCustomGlow-1.0")
 
--- Midnight 12.0.0+: aura count (applications) may be secret; sanitize for safe comparisons/table-key use
-local function _SanitizeCount(count)
-    if issecretvalue and issecretvalue(count) then return 0 end
-    return count or 0
-end
-
 -- Midnight 12.0.0+: helper for stack text display (most common pattern)
+-- Secret stack counts are passed through directly; SetText is C-level and
+-- renders secret values safely. We cannot test == 0/1, so secret stacks
+-- always display (may show "1" for single-stack auras, which is acceptable).
 local function _StackText(count)
-    count = _SanitizeCount(count)
+    if not F.IsValueNonSecret(count) then return count end
+    count = count or 0
     return (count == 0 or count == 1) and "" or count
 end
 
@@ -89,9 +87,53 @@ end
 -------------------------------------------------
 -- Shared
 -------------------------------------------------
+-- Apply font settings to Blizzard's CooldownFrame countdown text (Midnight)
+-- Only applies to CooldownFrame cooldowns (BorderIcon), not StatusBar (BarIcon)
+local function GetCountdownFrame(frame)
+    return frame._countdownCooldown or frame.cooldown
+end
+
+local function ApplyCountdownFont(frame, font2)
+    local countdown = GetCountdownFrame(frame)
+    if not countdown then return end
+    if not countdown.GetCountdownFontString then return end
+    local cdText = countdown:GetCountdownFontString()
+    if not cdText then return end
+
+    local textParent = frame._countdownTextParent or frame.iconFrame
+    if textParent then
+        if cdText:GetParent() ~= textParent then
+            cdText:SetParent(textParent)
+        end
+        cdText:ClearAllPoints()
+        cdText:SetPoint("CENTER", textParent, "CENTER", 0, 0)
+    end
+
+    if font2 then
+        local fontFace = F.GetFont(font2[1]) or cdText:GetFont()
+        local fontSize = font2[2] or 11
+        local outline = font2[3]
+        local flags = outline == "Outline" and "OUTLINE"
+            or outline == "Monochrome" and "OUTLINE,MONOCHROME"
+            or ""
+        cdText:SetFont(fontFace, fontSize, flags)
+    else
+        local fontFace = cdText:GetFont()
+        cdText:SetFont(fontFace, 11, "OUTLINE")
+    end
+end
+
 local function Shared_SetFont(frame, font1, font2)
     I.SetFont(frame.stack, frame, unpack(font1))
     I.SetFont(frame.duration, frame, unpack(font2))
+    -- Store duration font config for Midnight countdown text on CooldownFrame
+    frame._durationFont = font2
+    -- Live-update countdown FontString if it exists; reset cache flag
+    if Cell.isMidnight then
+        frame._countdownFontApplied = false
+        ApplyCountdownFont(frame, font2)
+        frame._countdownFontApplied = true
+    end
 end
 
 local function Shared_ShowStack(frame, show)
@@ -102,6 +144,9 @@ local function Shared_ShowDuration(frame, show)
     frame.showDuration = show
     frame.duration:SetShown(show)
 end
+
+local STATUSBAR_INTERPOLATION_NONE = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.None
+local STATUSBAR_TIMER_DIRECTION_ELAPSED = Enum and Enum.StatusBarTimerDirection and Enum.StatusBarTimerDirection.ElapsedTime
 
 -------------------------------------------------
 -- VerticalCooldown
@@ -117,7 +162,11 @@ end
 local function VerticalCooldown_OnUpdate(self, elapsed)
     self.elapsed = (self.elapsed or 0) + elapsed
     if self.elapsed >= 0.1 then
-        self:SetValue(self:GetValue() + self.elapsed)
+        -- Track value in Lua variable instead of GetValue() — avoids permanent
+        -- taint from secret SetValue() calls (12.0+). GetValue() returns tainted
+        -- forever once any secret value is passed to SetValue/SetMinMaxValues.
+        self._currentValue = (self._currentValue or 0) + self.elapsed
+        self:SetValue(self._currentValue)
         self.elapsed = 0
     end
 end
@@ -140,7 +189,8 @@ local function VerticalCooldown_ShowCooldown(self, start, duration, _, icon, deb
 
     self.elapsed = 0.1 -- update immediately
     self:SetMinMaxValues(0, duration)
-    self:SetValue(GetTime() - start)
+    self._currentValue = GetTime() - start
+    self:SetValue(self._currentValue)
     self:Show()
 end
 
@@ -238,8 +288,10 @@ end
 -- SetCooldownStyle
 -------------------------------------------------
 local function Shared_SetCooldownStyle(frame, style, noIcon)
+    style = style == "CLOCK" and "CLOCK" or "VERTICAL"
     if frame.style == style then return end
 
+    local oldCooldown = frame.cooldown
     if frame.cooldown then
         frame.cooldown:SetParent(nil)
         frame.cooldown:Hide()
@@ -255,6 +307,13 @@ local function Shared_SetCooldownStyle(frame, style, noIcon)
         else
             Shared_CreateCooldown_Vertical(frame)
         end
+    end
+
+    if oldCooldown and frame.stack and frame.stack:GetParent() == oldCooldown then
+        frame.stack:SetParent(frame.cooldown)
+    end
+    if oldCooldown and frame.duration and frame.duration:GetParent() == oldCooldown then
+        frame.duration:SetParent(frame.cooldown)
     end
 end
 
@@ -433,6 +492,309 @@ local function Icon_OnUpdate_ElapsedTime(frame, elapsed)
 end
 
 -------------------------------------------------
+-- Midnight 12.0.0+: C-level cooldown display via DurationObject
+-- These methods use GetAuraDuration → DurationObject → SetCooldownFromDurationObject
+-- (BorderIcon) or EvaluateElapsedPercent (BarIcon). No Lua arithmetic on secret values.
+-- APIs return nil for expired/invalid auras (no pcall needed).
+-------------------------------------------------
+local _GetAuraDuration = C_UnitAuras and C_UnitAuras.GetAuraDuration
+local _GetAuraAppDisplayCount = C_UnitAuras and C_UnitAuras.GetAuraApplicationDisplayCount
+
+local function BorderIcon_GetCountdownCooldown(frame)
+    return frame._countdownCooldown or frame.cooldown
+end
+
+local function BorderIcon_SetCountdownVisibility(frame, show)
+    local countdown = BorderIcon_GetCountdownCooldown(frame)
+    if countdown and countdown.SetHideCountdownNumbers then
+        countdown:SetHideCountdownNumbers(not show)
+    end
+end
+
+local function BorderIcon_CreateClockCooldown(frame)
+    local cooldown = CreateFrame("Cooldown", nil, frame)
+    frame.cooldown = cooldown
+    cooldown:SetAllPoints(frame)
+    cooldown:SetSwipeTexture(Cell.vars.whiteTexture)
+    cooldown:SetSwipeColor(1, 1, 1)
+    cooldown:SetHideCountdownNumbers(true)
+    if Cell.isMidnight and cooldown.SetCountdownAbbrevThreshold then
+        cooldown:SetCountdownAbbrevThreshold(60)
+    end
+    cooldown.noCooldownCount = true
+    cooldown._SetCooldown = cooldown.SetCooldown
+    cooldown.SetCooldown = nil
+
+    frame._countdownTextParent = frame.iconFrame
+end
+
+local function BorderIcon_CreateVerticalCountdown(frame)
+    local countdown = CreateFrame("Cooldown", nil, frame.cooldown)
+    frame._countdownCooldown = countdown
+    countdown:SetFrameLevel(frame.cooldown:GetFrameLevel() + 1)
+    P.Point(countdown, "TOPLEFT")
+    P.Point(countdown, "BOTTOMRIGHT")
+    countdown:SetDrawSwipe(false)
+    countdown:SetDrawEdge(false)
+    countdown:SetDrawBling(false)
+    countdown:SetHideCountdownNumbers(true)
+    if Cell.isMidnight and countdown.SetCountdownAbbrevThreshold then
+        countdown:SetCountdownAbbrevThreshold(60)
+    end
+    countdown.noCooldownCount = true
+    countdown._SetCooldown = countdown.SetCooldown
+    countdown.SetCooldown = nil
+
+    frame._countdownTextParent = countdown
+end
+
+local function BorderIcon_Vertical_OnUpdate(self, elapsed)
+    self.elapsed = (self.elapsed or 0) + elapsed
+    if self.elapsed >= 0.1 then
+        self._currentValue = (self._currentValue or 0) + self.elapsed
+        if self._duration and self._currentValue > self._duration then
+            self._currentValue = self._duration
+        end
+        self:SetValue(self._currentValue)
+        self.elapsed = 0
+
+        if self._duration and self._currentValue >= self._duration then
+            self:SetScript("OnUpdate", nil)
+            if not self._cooldownDoneFired then
+                self._cooldownDoneFired = true
+                local onCooldownDone = self:GetScript("OnCooldownDone")
+                if onCooldownDone then
+                    onCooldownDone(self)
+                end
+            end
+        end
+    end
+end
+
+local function BorderIcon_Vertical_ShowCooldown(self, start, duration)
+    self._cooldownDoneFired = false
+    self:SetScript("OnUpdate", BorderIcon_Vertical_OnUpdate)
+    self.elapsed = 0.1
+    self._duration = duration
+    self:SetMinMaxValues(0, duration)
+    self._currentValue = GetTime() - start
+    if self._currentValue < 0 then self._currentValue = 0 end
+    if self._currentValue > duration then self._currentValue = duration end
+    self:SetValue(self._currentValue)
+    self:Show()
+end
+
+local function BorderIcon_Vertical_SetDurationObject(self, durObj)
+    self:SetScript("OnUpdate", nil)
+    self.elapsed = nil
+    self._duration = nil
+    self._currentValue = nil
+    self:SetMinMaxValues(0, 1)
+    self:SetTimerDuration(durObj, STATUSBAR_INTERPOLATION_NONE, STATUSBAR_TIMER_DIRECTION_ELAPSED)
+    if self.SetToTargetValue then
+        self:SetToTargetValue()
+    end
+    self:Show()
+end
+
+local function BorderIcon_CreateVerticalCooldown(frame)
+    local cooldown = CreateFrame("StatusBar", nil, frame.iconFrame)
+    frame.cooldown = cooldown
+    cooldown:Hide()
+    cooldown:SetFrameLevel(frame.iconFrame:GetFrameLevel() + 1)
+    P.Point(cooldown, "TOPLEFT")
+    P.Point(cooldown, "BOTTOMRIGHT")
+    cooldown:SetOrientation("VERTICAL")
+    cooldown:SetReverseFill(true)
+    cooldown:SetStatusBarTexture(Cell.vars.whiteTexture)
+    cooldown._SetScript = cooldown.SetScript
+    cooldown._GetScript = cooldown.GetScript
+    cooldown.ShowCooldown = BorderIcon_Vertical_ShowCooldown
+    cooldown.SetDurationObject = BorderIcon_Vertical_SetDurationObject
+    cooldown.SetCooldown = BorderIcon_Vertical_ShowCooldown
+    cooldown.SetReverse = function(self, reverse)
+        self:SetReverseFill(reverse)
+    end
+    cooldown.SetSwipeColor = function(self, r, g, b, a)
+        self:GetStatusBarTexture():SetVertexColor(r, g, b, a or 0.77)
+    end
+    cooldown.SetScript = function(self, scriptType, handler)
+        if scriptType == "OnCooldownDone" then
+            self._onCooldownDone = handler
+            return
+        end
+        return self:_SetScript(scriptType, handler)
+    end
+    cooldown.GetScript = function(self, scriptType)
+        if scriptType == "OnCooldownDone" then
+            return self._onCooldownDone
+        end
+        return self:_GetScript(scriptType)
+    end
+    cooldown:GetStatusBarTexture():SetVertexColor(0, 0, 0, 0.77)
+
+    local spark = cooldown:CreateTexture(nil, "OVERLAY")
+    cooldown.spark = spark
+    P.Height(spark, 1)
+    spark:SetColorTexture(0.7, 0.7, 0.7, 0.9)
+    spark:SetPoint("TOPLEFT", cooldown:GetStatusBarTexture(), "BOTTOMLEFT")
+    spark:SetPoint("TOPRIGHT", cooldown:GetStatusBarTexture(), "BOTTOMRIGHT")
+
+    if Cell.isMidnight then
+        BorderIcon_CreateVerticalCountdown(frame)
+    else
+        frame._countdownTextParent = cooldown
+    end
+end
+
+local function BorderIcon_SetCooldownStyle(frame, style)
+    style = style == "CLOCK" and "CLOCK" or "VERTICAL"
+    if frame.style == style then return end
+
+    if frame.cooldown then
+        frame.cooldown:SetParent(nil)
+        frame.cooldown:Hide()
+        frame.cooldown = nil
+    end
+    if frame._countdownCooldown then
+        frame._countdownCooldown:SetParent(nil)
+        frame._countdownCooldown:Hide()
+        frame._countdownCooldown = nil
+    end
+
+    frame.style = style
+    frame._countdownTextParent = nil
+    frame._countdownFontApplied = false
+
+    if style == "CLOCK" then
+        BorderIcon_CreateClockCooldown(frame)
+        frame.stack:SetParent(frame.iconFrame)
+        frame.duration:SetParent(frame.iconFrame)
+    else
+        BorderIcon_CreateVerticalCooldown(frame)
+        frame.stack:SetParent(frame.cooldown)
+        frame.duration:SetParent(frame.cooldown)
+    end
+
+    if Cell.isMidnight then
+        frame.duration:Hide()
+        BorderIcon_SetCountdownVisibility(frame, frame.showDuration)
+        if frame.showDuration then
+            ApplyCountdownFont(frame, frame._durationFont)
+            frame._countdownFontApplied = true
+        end
+    end
+end
+
+-- BorderIcon: SetCooldownFromAura — drives CooldownFrame with DurationObject
+local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture, refreshing)
+    if texture == nil then
+        frame:Hide()
+        return
+    end
+
+    -- Icon and stack
+    frame.icon:SetTexture(texture)
+    if _GetAuraAppDisplayCount then
+        local displayCount = _GetAuraAppDisplayCount(unit, auraInstanceID)
+        frame.stack:SetText(displayCount and _StackText(displayCount) or "")
+    else
+        frame.stack:SetText("")
+    end
+
+    -- Cooldown swipe via DurationObject
+    -- Swipe color defaults to black; UnitButton.lua overrides border/swipe color
+    -- for dispel types via bracket curves after this call.
+    local durObj = _GetAuraDuration and _GetAuraDuration(unit, auraInstanceID)
+    if durObj and frame.style == "VERTICAL" and frame.cooldown and frame.cooldown.SetDurationObject then
+        frame.cooldown:SetDurationObject(durObj)
+        if frame._countdownCooldown and frame._countdownCooldown.SetCooldownFromDurationObject then
+            frame._countdownCooldown:SetReverse(true)
+            frame._countdownCooldown:SetCooldownFromDurationObject(durObj, true)
+            BorderIcon_SetCountdownVisibility(frame, frame.showDuration)
+            if frame.showDuration and not frame._countdownFontApplied then
+                ApplyCountdownFont(frame, frame._durationFont)
+                frame._countdownFontApplied = true
+            end
+            frame._countdownCooldown:Show()
+        end
+    elseif durObj and frame.cooldown and frame.cooldown._SetCooldown
+        and frame.cooldown.SetCooldownFromDurationObject then
+        frame.cooldown:SetReverse(true)
+        frame.cooldown:SetCooldownFromDurationObject(durObj, true)
+        BorderIcon_SetCountdownVisibility(frame, frame.showDuration)
+        if frame.showDuration and not frame._countdownFontApplied then
+            ApplyCountdownFont(frame, frame._durationFont)
+            frame._countdownFontApplied = true
+        end
+        frame.cooldown:Show()
+    else
+        if frame._countdownCooldown then
+            frame._countdownCooldown:Hide()
+        end
+        frame.border:Show()
+        frame.border:SetColorTexture(0, 0, 0)
+        frame.cooldown:Hide()
+    end
+
+    if Cell.isMidnight then
+        frame.duration:Hide()
+    end
+    frame:SetScript("OnUpdate", nil)
+    frame:Show()
+
+    if refreshing then
+        frame.ag:Play()
+    end
+end
+
+-- BarIcon: SetCooldownFromAura — CooldownFrame overlay for clock-swipe animation.
+-- DurationObject:EvaluateElapsedPercent/EvaluateRemainingPercent both error in tainted
+-- combat contexts, so StatusBar can't be driven by DurationObject directly.
+-- NOTE: Built-in indicators (debuffs, defensives, externals) use BorderIcon on Midnight.
+-- This BarIcon path remains for user-created custom indicators that use BarIcon.
+local function BarIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture, refreshing)
+    frame.icon:SetTexture(texture)
+    if _GetAuraAppDisplayCount then
+        local displayCount = _GetAuraAppDisplayCount(unit, auraInstanceID)
+        frame.stack:SetText(displayCount and _StackText(displayCount) or "")
+    else
+        frame.stack:SetText("")
+    end
+
+    local durObj = _GetAuraDuration and _GetAuraDuration(unit, auraInstanceID)
+    if durObj then
+        if not frame._midnightCooldown then
+            local cd = CreateFrame("Cooldown", nil, frame)
+            cd:SetAllPoints(frame.icon)
+            cd:SetFrameLevel(frame:GetFrameLevel() + 5)
+            cd:SetSwipeTexture(Cell.vars.whiteTexture)
+            cd:SetSwipeColor(0, 0, 0)
+            cd:SetDrawEdge(false)
+            cd:SetReverse(true)
+            cd:SetHideCountdownNumbers(true)
+            cd.noCooldownCount = true
+            frame._midnightCooldown = cd
+        end
+        if frame._midnightCooldown.SetCooldownFromDurationObject then
+            frame._midnightCooldown:SetCooldownFromDurationObject(durObj, false)
+            frame._midnightCooldown:Show()
+        end
+    else
+        if frame._midnightCooldown then frame._midnightCooldown:Hide() end
+    end
+
+    frame.cooldown:Hide()
+    frame.duration:Hide()
+    frame:SetBackdropColor(0, 0, 0)
+    frame:Show()
+
+    if refreshing then
+        frame.ag:Play()
+    end
+end
+
+-------------------------------------------------
 -- CreateAura_BorderIcon
 -------------------------------------------------
 local function BorderIcon_SetCooldown(frame, start, duration, debuffType, texture, count, refreshing, useElapsedTime)
@@ -447,6 +809,9 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         frame.border:Show()
         frame.border:SetColorTexture(r, g, b)
         frame.cooldown:Hide()
+        if frame._countdownCooldown then
+            frame._countdownCooldown:Hide()
+        end
         frame.duration:Hide()
         frame:SetScript("OnUpdate", nil)
         frame._start = nil
@@ -456,29 +821,84 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         frame._threshold = nil
         frame._elapsedTime = nil
     else
-        frame.border:Hide()
-        frame.cooldown:Show()
-        frame.cooldown:SetSwipeColor(r, g, b)
-        frame.cooldown:_SetCooldown(start, duration)
+        frame:SetScript("OnUpdate", nil)
+        frame._start = nil
+        frame._duration = nil
+        frame._remain = nil
+        frame._elapsed = nil
+        frame._threshold = nil
+        frame._elapsedTime = nil
 
-        if not frame.showDuration then
-            frame.duration:Hide()
-        else
-            if frame.showDuration == true then
-                frame._threshold = duration
-            elseif frame.showDuration >= 1 then
-                frame._threshold = frame.showDuration
-            else -- < 1
-                frame._threshold = frame.showDuration * duration
+        if frame.style == "VERTICAL" then
+            frame.border:Show()
+            frame.border:SetColorTexture(r, g, b)
+            frame.cooldown:ShowCooldown(start, duration)
+            if Cell.isMidnight and frame._countdownCooldown and frame._countdownCooldown._SetCooldown then
+                frame.duration:Hide()
+                frame._countdownCooldown:_SetCooldown(start, duration)
+                BorderIcon_SetCountdownVisibility(frame, frame.showDuration)
+                if frame.showDuration then
+                    ApplyCountdownFont(frame, frame._durationFont)
+                    frame._countdownFontApplied = true
+                end
+                frame._countdownCooldown:Show()
+            else
+                if not frame.showDuration then
+                    frame.duration:Hide()
+                else
+                    if frame.showDuration == true then
+                        frame._threshold = duration
+                    elseif frame.showDuration >= 1 then
+                        frame._threshold = frame.showDuration
+                    else -- < 1
+                        frame._threshold = frame.showDuration * duration
+                    end
+                    frame.duration:Show()
+                    frame._start = start
+                    frame._duration = duration
+                    frame._elapsed = 0.1 -- update immediately
+                    frame:SetScript("OnUpdate", useElapsedTime and Icon_OnUpdate_ElapsedTime or Icon_OnUpdate)
+                end
             end
-            frame.duration:Show()
-        end
+        else
+            frame.border:Hide()
+            frame.cooldown:Show()
+            frame.cooldown:SetSwipeColor(r, g, b)
+            frame.cooldown:_SetCooldown(start, duration)
 
-        if frame.showDuration then
-            frame._start = start
-            frame._duration = duration
-            frame._elapsed = 0.1 -- update immediately
-            frame:SetScript("OnUpdate", useElapsedTime and Icon_OnUpdate_ElapsedTime or Icon_OnUpdate)
+            frame:SetScript("OnUpdate", nil)
+            frame._start = nil
+            frame._duration = nil
+            frame._remain = nil
+            frame._elapsed = nil
+            frame._threshold = nil
+            frame._elapsedTime = nil
+
+            if Cell.isMidnight and frame.cooldown.SetHideCountdownNumbers then
+                frame.duration:Hide()
+                BorderIcon_SetCountdownVisibility(frame, frame.showDuration)
+                if frame.showDuration then
+                    ApplyCountdownFont(frame, frame._durationFont)
+                    frame._countdownFontApplied = true
+                end
+            else
+                if not frame.showDuration then
+                    frame.duration:Hide()
+                else
+                    if frame.showDuration == true then
+                        frame._threshold = duration
+                    elseif frame.showDuration >= 1 then
+                        frame._threshold = frame.showDuration
+                    else -- < 1
+                        frame._threshold = frame.showDuration * duration
+                    end
+                    frame.duration:Show()
+                    frame._start = start
+                    frame._duration = duration
+                    frame._elapsed = 0.1 -- update immediately
+                    frame:SetScript("OnUpdate", useElapsedTime and Icon_OnUpdate_ElapsedTime or Icon_OnUpdate)
+                end
+            end
         end
     end
 
@@ -499,11 +919,28 @@ end
 
 local function BorderIcon_ShowDuration(frame, show)
     frame.showDuration = show
-    if show then
-        frame.duration:Show()
-    else
+    if Cell.isMidnight then
+        -- Midnight: Cell's duration text is always hidden (produces invisible output
+        -- with secrets). Only toggle Blizzard's built-in countdown.
         frame.duration:Hide()
+        BorderIcon_SetCountdownVisibility(frame, show)
+        if show then
+            ApplyCountdownFont(frame, frame._durationFont)
+            frame._countdownFontApplied = true
+        end
+    else
+        -- Pre-Midnight: use Cell's own duration text
+        if show then
+            frame.duration:Show()
+        else
+            frame.duration:Hide()
+        end
     end
+end
+
+local function BorderIcon_ShowStack(frame, show)
+    frame.showStack = show
+    frame.stack:SetShown(show)
 end
 
 local function BorderIcon_UpdatePixelPerfect(frame)
@@ -512,6 +949,15 @@ local function BorderIcon_UpdatePixelPerfect(frame)
     P.Repoint(frame.iconFrame)
     P.Repoint(frame.stack)
     P.Repoint(frame.duration)
+    if frame.cooldown then
+        P.Repoint(frame.cooldown)
+        if frame.cooldown.spark then
+            P.Resize(frame.cooldown.spark)
+        end
+    end
+    if frame._countdownCooldown then
+        P.Repoint(frame._countdownCooldown)
+    end
 end
 
 function I.CreateAura_BorderIcon(name, parent, borderSize)
@@ -526,23 +972,11 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     border:SetAllPoints(frame)
     border:Hide()
 
-    local cooldown = CreateFrame("Cooldown", name.."Cooldown", frame)
-    frame.cooldown = cooldown
-    cooldown:SetAllPoints(frame)
-    cooldown:SetSwipeTexture(Cell.vars.whiteTexture)
-    cooldown:SetSwipeColor(1, 1, 1)
-    cooldown:SetHideCountdownNumbers(true)
-    -- disable omnicc
-    cooldown.noCooldownCount = true
-    -- prevent some addons from adding cooldown text
-    cooldown._SetCooldown = cooldown.SetCooldown
-    cooldown.SetCooldown = nil
-
     local iconFrame = CreateFrame("Frame", name.."IconFrame", frame)
     frame.iconFrame = iconFrame
     P.Point(iconFrame, "TOPLEFT", frame, "TOPLEFT", borderSize, -borderSize)
     P.Point(iconFrame, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -borderSize, borderSize)
-    iconFrame:SetFrameLevel(cooldown:GetFrameLevel()+1)
+    iconFrame:SetFrameLevel(frame:GetFrameLevel() + 1)
 
     local icon = iconFrame:CreateTexture(name.."Icon", "ARTWORK")
     frame.icon = icon
@@ -568,8 +1002,17 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     frame.SetFont = Shared_SetFont
     frame.SetBorder = BorderIcon_SetBorder
     frame.SetCooldown = BorderIcon_SetCooldown
+    frame.SetCooldownFromAura = BorderIcon_SetCooldownFromAura
     frame.ShowDuration = BorderIcon_ShowDuration
+    frame.SetCooldownStyle = BorderIcon_SetCooldownStyle
+    -- BarIcon-compatible methods (no-ops for BorderIcon, needed when used as
+    -- cooldown indicator child frames which call these on all children)
+    frame.ShowAnimation = function() end
+    frame.ShowStack = BorderIcon_ShowStack
+    frame.SetupGlow = function() end
     frame.UpdatePixelPerfect = BorderIcon_UpdatePixelPerfect
+
+    BorderIcon_SetCooldownStyle(frame, Cell.isMidnight and CELL_COOLDOWN_STYLE or "CLOCK")
 
     return frame
 end
@@ -644,6 +1087,12 @@ local function BarIcon_ShowAnimation(frame, show)
     end
 end
 
+local function BarIcon_SetCooldownStyle(frame, style)
+    Shared_SetCooldownStyle(frame, style)
+    ReCalcTexCoord(frame, frame:GetSize())
+    frame:UpdatePixelPerfect()
+end
+
 local function BarIcon_UpdatePixelPerfect(frame)
     P.Resize(frame)
     P.Repoint(frame)
@@ -688,9 +1137,11 @@ function I.CreateAura_BarIcon(name, parent)
 
     frame.SetFont = Shared_SetFont
     frame.SetCooldown = BarIcon_SetCooldown
+    frame.SetCooldownFromAura = BarIcon_SetCooldownFromAura
     frame.ShowDuration = Shared_ShowDuration
     frame.ShowStack = Shared_ShowStack
     frame.ShowAnimation = BarIcon_ShowAnimation
+    frame.SetCooldownStyle = BarIcon_SetCooldownStyle
     frame.SetupGlow = Shared_SetupGlow
     frame.UpdatePixelPerfect = BarIcon_UpdatePixelPerfect
 
@@ -902,6 +1353,14 @@ local function Icons_ShowAnimation(icons, show)
     end
 end
 
+local function Icons_SetCooldownStyle(icons, style)
+    for i = 1, icons.maxNum do
+        if icons[i].SetCooldownStyle then
+            icons[i]:SetCooldownStyle(style)
+        end
+    end
+end
+
 local function Icons_UpdatePixelPerfect(icons)
     P.Repoint(icons)
     P.Resize(icons)
@@ -932,6 +1391,7 @@ function I.CreateAura_Icons(name, parent, num)
     icons.ShowDuration = Icons_ShowDuration
     icons.ShowStack = Icons_ShowStack
     icons.ShowAnimation = Icons_ShowAnimation
+    icons.SetCooldownStyle = Icons_SetCooldownStyle
     icons.SetupGlow = I.Glow_SetupForChildren
     icons.UpdatePixelPerfect = Icons_UpdatePixelPerfect
 
@@ -1050,12 +1510,20 @@ end
 
 local circled = {"①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳","㉑","㉒","㉓","㉔","㉕","㉖","㉗","㉘","㉙","㉚","㉛","㉜","㉝","㉞","㉟","㊱","㊲","㊳","㊴","㊵","㊶","㊷","㊸","㊹","㊺","㊻","㊼","㊽","㊾","㊿"}
 local function Text_SetCooldown(frame, start, duration, debuffType, texture, count)
+    -- Secret stack count: can't compare or index circled[], pass directly to
+    -- SetText (C-level, renders secret values safely)
+    local isSecretCount = not F.IsValueNonSecret(count)
+
     if duration == 0 then
         -- always show stack
-        count = _SanitizeCount(count)
-        count = count == 0 and 1 or count
-        count = frame.circledStackNums and circled[count] or count
-        frame.text:SetText(count)
+        if isSecretCount then
+            frame.text:SetText(count)
+        else
+            count = count or 0
+            count = count == 0 and 1 or count
+            count = frame.circledStackNums and circled[count] or count
+            frame.text:SetText(count)
+        end
         frame.text:SetTextColor(frame.colors[1][1], frame.colors[1][2], frame.colors[1][3], frame.colors[1][4])
         frame:SetScript("OnUpdate", nil)
         frame._count = nil
@@ -1068,27 +1536,36 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
         frame._duration = duration
 
         if frame.durationTbl[1] then
-            count = _SanitizeCount(count)
-            if frame.showStack and count ~= 0 then
-                if frame.circledStackNums then
-                    frame._count = circled[count].." "
-                else
-                    frame._count = count.." "
-                end
-            else
+            if isSecretCount then
+                -- Can't concatenate secret with " "; skip stack prefix for duration text
                 frame._count = ""
+            else
+                count = count or 0
+                if frame.showStack and count ~= 0 then
+                    if frame.circledStackNums then
+                        frame._count = circled[count].." "
+                    else
+                        frame._count = count.." "
+                    end
+                else
+                    frame._count = ""
+                end
             end
 
             frame._elapsed = 0.1 -- update immediately
             frame:SetScript("OnUpdate", Text_OnUpdateDuration)
         else
             -- always show stack
-            count = _SanitizeCount(count)
-            count = count == 0 and 1 or count
-            if frame.circledStackNums then
-                frame.text:SetText(circled[count])
-            else
+            if isSecretCount then
                 frame.text:SetText(count)
+            else
+                count = count or 0
+                count = count == 0 and 1 or count
+                if frame.circledStackNums then
+                    frame.text:SetText(circled[count])
+                else
+                    frame.text:SetText(count)
+                end
             end
 
             frame._elapsed = 0.1 -- update immediately
@@ -2162,6 +2639,11 @@ local function Block_UpdatePixelPerfect(frame)
     end
 end
 
+local function Block_SetCooldownStyle(frame, style)
+    Shared_SetCooldownStyle(frame, style, true)
+    frame:UpdatePixelPerfect()
+end
+
 function I.CreateAura_Block(name, parent)
     local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
     frame:Hide()
@@ -2179,6 +2661,7 @@ function I.CreateAura_Block(name, parent)
     frame.ShowStack = Shared_ShowStack
     frame.ShowDuration = Shared_ShowDuration
     frame.SetCooldown = Block_SetCooldown_Duration
+    frame.SetCooldownStyle = Block_SetCooldownStyle
     frame.SetupGlow = Shared_SetupGlow
     frame.UpdatePixelPerfect = Block_UpdatePixelPerfect
 
@@ -2266,6 +2749,14 @@ local function Blocks_SetCooldown(frame, start, duration, debuffType, texture, c
     end
 end
 
+local function Blocks_SetCooldownStyle(blocks, style)
+    for i = 1, blocks.maxNum do
+        if blocks[i].SetCooldownStyle then
+            blocks[i]:SetCooldownStyle(style)
+        end
+    end
+end
+
 function I.CreateAura_Blocks(name, parent, num)
     local blocks = CreateFrame("Frame", name, parent)
     blocks:Hide()
@@ -2285,6 +2776,7 @@ function I.CreateAura_Blocks(name, parent, num)
     blocks.SetNumPerLine = Icons_SetNumPerLine
     blocks.ShowDuration = Icons_ShowDuration
     blocks.ShowStack = Icons_ShowStack
+    blocks.SetCooldownStyle = Blocks_SetCooldownStyle
     blocks.SetupGlow = I.Glow_SetupForChildren
     blocks.UpdatePixelPerfect = Icons_UpdatePixelPerfect
 

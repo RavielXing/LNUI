@@ -313,8 +313,7 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     end
     local class = self.PlayerDetails.PlayerClass
     local spec = self.PlayerDetails.PlayerSpecName
-    if class and spec
-      and not (issecretvalue and (issecretvalue(class) or issecretvalue(spec))) then
+    if class and spec and not (issecretvalue and (issecretvalue(class) or issecretvalue(spec))) then
       local t = Data.Classes[class]
       if t then
         t = t[spec]
@@ -585,7 +584,9 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     -- SetBindings itself handles combat-lockdown deferral via QueueForUpdateAfterCombat.
     if key == "Arena" and self.PlayerDetails then
       self.PlayerDetails.PlayerArenaUnitID = value or nil
-      if self.SetBindings then self:SetBindings() end
+      if self.SetBindings then
+        self:SetBindings()
+      end
     end
 
     -- Priority order: direct references first, then indirect
@@ -609,7 +610,8 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       self:UpdateUnitID(unitID, unitID .. "target")
     elseif unitIDs.Ally then
       unitIDs.HasAllyUnitID = true
-      local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitIDs.Ally, "Allies")
+      -- Direct token map — no PID matching.
+      local playerButton = BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitIDs.Ally)
       if playerButton and playerButton == self then
         self:UpdateUnitID(unitIDs.Ally, unitIDs.Ally .. "target")
         unitIDs.HasAllyUnitID = true
@@ -1154,6 +1156,15 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
       return
     end
 
+    -- When the user is dead, nothing can actually be in-range of them
+    -- (they can't cast or attack). Force everyone to the "out of range"
+    -- dimmed alpha so the panel doesn't mislead the user mid-corpse-run.
+    -- forceUpdate so this applies even if wasInRange was true at death.
+    if not BattleGroundEnemies.states.userIsAlive then
+      inRange = false
+      forceUpdate = true
+    end
+
     -- Default to FALSE (Faded) if inRange is nil (unknown state/stealth/vanished)
     -- Previously true, but that caused vanished Rogues to appear fully visible.
     if inRange == nil then
@@ -1202,13 +1213,18 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     if not unitID then
       return
     end
-    if not BattleGroundEnemies.states.userIsAlive then
-      return
-    end
     if not self.config then
       return
     end
     if not self.config.RangeIndicator_Enabled then
+      return
+    end
+    -- Dead-user guard: don't try to compute real range (can't cast from
+    -- a corpse anyway), but DO still push a "false" through UpdateRange
+    -- so this button gets dimmed. Previously we early-returned here,
+    -- which left any button created post-death at default full alpha.
+    if not BattleGroundEnemies.states.userIsAlive then
+      self:UpdateRange(false, true)
       return
     end
 
@@ -1341,10 +1357,11 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
     local newTargetPlayerButton
 
     if self.TargetUnitID then
-      -- Try enemies first, then allies (target could be on either team)
+      -- Try enemies first (PID matcher), then allies (direct token/UnitIsUnit
+      -- resolution — no PID). Target can be on either team.
       newTargetPlayerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(self.TargetUnitID, "Enemies")
       if not newTargetPlayerButton then
-        newTargetPlayerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(self.TargetUnitID, "Allies")
+        newTargetPlayerButton = BattleGroundEnemies.Allies:GetAllyButtonByUnitID(self.TargetUnitID)
       end
     end
 
@@ -1404,6 +1421,9 @@ function BattleGroundEnemies:CreatePlayerButton(mainframe, num)
   playerButton.Counter = {}
   playerButton:SetScript("OnEvent", function(self, event, ...)
     --self.Counter[event] = (self.Counter[event] or 0) + 1
+    if not BattleGroundEnemies:IsInPvPInstance() then
+      return
+    end
     if self.db and self.db.profile and self.db.profile.DebugBlizzEvents then
       self:Debug("OnEvent", event, ...)
     end

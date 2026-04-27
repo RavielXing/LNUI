@@ -20,6 +20,7 @@ local selected, currentLayout, currentLayoutTable
 local LoadIndicatorList
 local listButtons = {}
 local ListHighlightFn
+local currentLayoutIssueReport
 
 -------------------------------------------------
 -- preview
@@ -126,18 +127,69 @@ local function UpdatePreviewButton()
 end
 
 -- indicator preview onupdate
+local function ApplyMidnightBorderIconPreview(indicator, debuffType)
+    if indicator.duration then
+        indicator.duration:Hide()
+    end
+
+    local countdown = indicator._countdownCooldown or indicator.cooldown
+    if countdown and countdown.SetHideCountdownNumbers and indicator.showDuration then
+        countdown:SetHideCountdownNumbers(false)
+    end
+
+    if indicator.cooldown and indicator.cooldown.SetSwipeColor then
+        indicator.cooldown:SetSwipeColor(0, 0, 0)
+    end
+
+    if indicator.border then
+        local r, g, b
+        if debuffType ~= nil then
+            r, g, b = I.GetDebuffTypeColor(debuffType)
+        elseif indicator._isPreviewPlayerCast then
+            r, g, b = 0, 0.8, 0
+        else
+            r, g, b = 1, 0.85, 0
+        end
+        indicator.border:SetColorTexture(r, g, b)
+        indicator.border:Show()
+    end
+end
+
 local function SetOnUpdate(indicator, type, icon, stack, extra)
     indicator.preview = indicator.preview or CreateFrame("Frame", nil, indicator)
+    -- Midnight BorderIcon preview: use reversed swipe so the colored border
+    -- is visible as base and black fills in (matches in-game SetCooldownFromAura).
+    local isMidnightBorderIcon = Cell.isMidnight and indicator.cooldown
+        and indicator.cooldown._SetCooldown and not indicator.cooldown.SetMinMaxValues
+    local function doPreview()
+        if isMidnightBorderIcon and not type then
+            -- Buff cooldowns (no debuff type): green = player cast, yellow = others
+            indicator.icon:SetTexture(icon)
+            indicator.stack:SetText(stack and stack > 1 and stack or "")
+            if indicator.cooldown then
+                indicator.cooldown:SetReverse(true)
+                indicator.cooldown:_SetCooldown(GetTime(), 13)
+                indicator.cooldown:Show()
+            end
+            ApplyMidnightBorderIconPreview(indicator)
+            indicator:Show()
+        else
+            indicator:SetCooldown(GetTime(), 13, type, icon, stack or 0, false, extra)
+            if isMidnightBorderIcon then
+                ApplyMidnightBorderIconPreview(indicator, type)
+            end
+        end
+    end
     indicator.preview:SetScript("OnUpdate", function(self, elapsed)
         self.elapsedTime = (self.elapsedTime or 0) + elapsed
         if self.elapsedTime >= 13 then
             self.elapsedTime = 0
-            indicator:SetCooldown(GetTime(), 13, type, icon, stack, false, extra)
+            doPreview()
         end
     end)
     indicator:SetScript("OnShow", function()
         indicator.preview.elapsedTime = 0
-        indicator:SetCooldown(GetTime(), 13, type, icon, stack, false, extra)
+        doPreview()
     end)
 end
 
@@ -302,7 +354,7 @@ local function InitIndicator(indicatorName)
         end)
 
     elseif indicatorName == "shieldBar" then
-        indicator:SetValue(0.5)
+        indicator:SetPercent(0.5)
 
     elseif indicatorName == "powerWordShield" then
         indicator:SetScript("OnShow", function()
@@ -422,11 +474,19 @@ local function InitIndicator(indicatorName)
     elseif indicatorName == "raidDebuffs" then
         indicator.isRaidDebuffs = true
         local types = {"", "Curse", "Magic"}
+        local isMidnightBorderIcon = Cell.isMidnight and indicator[1] and indicator[1].cooldown
+            and indicator[1].cooldown._SetCooldown and not indicator[1].cooldown.SetMinMaxValues
         for i = 1, 3 do
             indicator[i]:HookScript("OnShow", function()
                 indicator[i]:SetCooldown(GetTime(), 13, types[i], "Interface\\Icons\\INV_Misc_QuestionMark", 7)
+                if isMidnightBorderIcon then
+                    ApplyMidnightBorderIconPreview(indicator[i], types[i])
+                end
                 indicator[i].cooldown:SetScript("OnCooldownDone", function()
                     indicator[i]:SetCooldown(GetTime(), 13, types[i], "Interface\\Icons\\INV_Misc_QuestionMark", 7)
+                    if isMidnightBorderIcon then
+                        ApplyMidnightBorderIconPreview(indicator[i], types[i])
+                    end
                 end)
             end)
             indicator[i]:HookScript("OnHide", function()
@@ -438,39 +498,43 @@ local function InitIndicator(indicatorName)
     elseif indicatorName == "privateAuras" then
         indicator.isPrivateAuras = true
 
-        indicator.mask = indicator:CreateMaskTexture()
-        indicator.mask:SetTexture("interface/framegeneral/uiframeiconmask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        indicator.mask:SetAllPoints(indicator)
+        for i = 1, #indicator do
+            local holder = indicator[i]
 
-        indicator.icon = indicator:CreateTexture(nil, "ARTWORK")
-        indicator.icon:SetAllPoints(indicator)
-        indicator.icon:SetTexture(237555)
-        indicator.icon:AddMaskTexture(indicator.mask)
+            holder.mask = holder:CreateMaskTexture()
+            holder.mask:SetTexture("interface/framegeneral/uiframeiconmask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            holder.mask:SetAllPoints(holder)
 
-        indicator.border = indicator:CreateTexture(nil, "BORDER")
-        indicator.border:SetPoint("TOPLEFT", indicator.icon, -1, 0)
-        indicator.border:SetPoint("BOTTOMRIGHT", indicator.icon, 1, 0)
-        indicator.border:SetTexture([[Interface\Buttons\UI-Debuff-Overlays]])
-        indicator.border:SetTexCoord(0.296875, 0.5703125, 0, 0.515625)
-        indicator.border:SetVertexColor(0.8, 0, 0)
+            holder.icon = holder:CreateTexture(nil, "ARTWORK")
+            holder.icon:SetAllPoints(holder)
+            holder.icon:SetTexture(237555)
+            holder.icon:AddMaskTexture(holder.mask)
 
-        indicator.cooldown = CreateFrame("Cooldown", nil, indicator, "CooldownFrameTemplate")
-        indicator.cooldown:SetAllPoints(indicator)
-        indicator.cooldown:SetReverse(true)
-        indicator.cooldown:SetDrawEdge(false)
-        indicator.cooldown:SetDrawBling(false)
+            holder.border = holder:CreateTexture(nil, "BORDER")
+            holder.border:SetPoint("TOPLEFT", holder.icon, -1, 0)
+            holder.border:SetPoint("BOTTOMRIGHT", holder.icon, 1, 0)
+            holder.border:SetTexture([[Interface\Buttons\UI-Debuff-Overlays]])
+            holder.border:SetTexCoord(0.296875, 0.5703125, 0, 0.515625)
+            holder.border:SetVertexColor(0.8, 0, 0)
 
-        local timer
-        indicator:HookScript("OnShow", function()
-            if timer then timer:Cancel() end
-            indicator.cooldown:SetCooldown(GetTime(), 15)
-            timer = C_Timer.NewTicker(15, function()
-                indicator.cooldown:SetCooldown(GetTime(), 15)
+            holder.cooldown = CreateFrame("Cooldown", nil, holder, "CooldownFrameTemplate")
+            holder.cooldown:SetAllPoints(holder)
+            holder.cooldown:SetReverse(true)
+            holder.cooldown:SetDrawEdge(false)
+            holder.cooldown:SetDrawBling(false)
+
+            local timer
+            holder:HookScript("OnShow", function()
+                if timer then timer:Cancel() end
+                holder.cooldown:SetCooldown(GetTime(), 15)
+                timer = C_Timer.NewTicker(15, function()
+                    holder.cooldown:SetCooldown(GetTime(), 15)
+                end)
             end)
-        end)
-        indicator:HookScript("OnHide", function()
-            if timer then timer:Cancel() end
-        end)
+            holder:HookScript("OnHide", function()
+                if timer then timer:Cancel() end
+            end)
+        end
 
     elseif indicatorName == "targetedSpells" then
         indicator.isTargetedSpells = true
@@ -497,11 +561,19 @@ local function InitIndicator(indicatorName)
             {"Magic", "Interface\\Icons\\spell_shadow_psychicscream"},
             {"", "Interface\\Icons\\spell_nature_earthbind"},
         }
+        local isMidnightBorderIcon = Cell.isMidnight and indicator[1] and indicator[1].cooldown
+            and indicator[1].cooldown._SetCooldown and not indicator[1].cooldown.SetMinMaxValues
         for i = 1, 3 do
             indicator[i]:HookScript("OnShow", function()
                 indicator[i]:SetCooldown(GetTime(), 13, spells[i][1], spells[i][2], 7)
+                if isMidnightBorderIcon then
+                    ApplyMidnightBorderIconPreview(indicator[i], spells[i][1])
+                end
                 indicator[i].cooldown:SetScript("OnCooldownDone", function()
                     indicator[i]:SetCooldown(GetTime(), 13, spells[i][1], spells[i][2], 7)
+                    if isMidnightBorderIcon then
+                        ApplyMidnightBorderIconPreview(indicator[i], spells[i][1])
+                    end
                 end)
             end)
             indicator[i]:HookScript("OnHide", function()
@@ -513,16 +585,19 @@ local function InitIndicator(indicatorName)
     elseif indicatorName == "externalCooldowns" then
         local icons = {135936, 135964, 135966, 237510, 237542}
         for i = 1, 5 do
+            indicator[i]._isPreviewPlayerCast = (i == 1) -- first icon = "your cast" (green)
             SetOnUpdate(indicator[i], nil, icons[i], 0)
         end
     elseif indicatorName == "defensiveCooldowns" then
         local icons = {135919, 136120, 135841, 132362, 132199}
         for i = 1, 5 do
+            indicator[i]._isPreviewPlayerCast = (i == 1)
             SetOnUpdate(indicator[i], nil, icons[i], 0)
         end
     elseif indicatorName == "allCooldowns" then
         local icons = {135936, 136120, 135966, 132362, 237542}
         for i = 1, 5 do
+            indicator[i]._isPreviewPlayerCast = (i == 1)
             SetOnUpdate(indicator[i], nil, icons[i], 0)
         end
     elseif indicatorName == "missingBuffs" then
@@ -765,8 +840,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 end
                 -- privateAuraOptions
                 if t["privateAuraOptions"] then
-                    indicator.cooldown:SetDrawSwipe(t["privateAuraOptions"][1])
-                    indicator.cooldown:SetHideCountdownNumbers(not (t["privateAuraOptions"][1] and t["privateAuraOptions"][2]))
+                    indicator:UpdateOptions(t["privateAuraOptions"])
                 end
                 -- update glow
                 if t["glowOptions"] then
@@ -932,8 +1006,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 indicator:Show()
             end
         elseif setting == "privateAuraOptions" then
-            indicator.cooldown:SetDrawSwipe(value[1])
-            indicator.cooldown:SetHideCountdownNumbers(not (value[1] and value[2]))
+            indicator:UpdateOptions(value)
         elseif setting == "speed" then
             indicator:SetSpeed(value)
         elseif setting == "shape" then
@@ -1409,6 +1482,45 @@ local auraTypeItems = {
     },
 }
 
+local listCompatibilityText
+
+local function UpdateIndicatorButtonVisual(id)
+    local button = listButtons[id]
+    local indicator = currentLayoutTable and currentLayoutTable["indicators"] and currentLayoutTable["indicators"][id]
+    if not button or not indicator then return end
+
+    local issue = currentLayoutIssueReport and currentLayoutIssueReport.indicatorIssuesByIndex and currentLayoutIssueReport.indicatorIssuesByIndex[id]
+    button.compatibilityIssue = issue
+
+    if issue then
+        if indicator["enabled"] then
+            button:SetTextColor(1, 0.45, 0.45, 1)
+            button.typeIcon:SetAlpha(0.85)
+        else
+            button:SetTextColor(0.65, 0.3, 0.3, 1)
+            button.typeIcon:SetAlpha(0.3)
+        end
+    else
+        if indicator["enabled"] then
+            button:SetTextColor(1, 1, 1, 1)
+            button.typeIcon:SetAlpha(0.55)
+        else
+            button:SetTextColor(0.466, 0.466, 0.466, 1)
+            button.typeIcon:SetAlpha(0.15)
+        end
+    end
+end
+
+local function UpdateListCompatibilityText()
+    if not listCompatibilityText then return end
+
+    if currentLayoutIssueReport and currentLayoutIssueReport.issueCount > 0 then
+        listCompatibilityText:SetText("|cffff6b6bCompatibility issues detected in this layout.|r\n|cffb7b7b7Hover red entries or open About > Compatibility.|r")
+    else
+        listCompatibilityText:SetText("")
+    end
+end
+
 local function CreateListPane()
     local listPane = Cell.CreateTitledPane(indicatorsTab, L["Indicators"], 136, 487)
     listPane:SetPoint("TOPLEFT", 5, -115)
@@ -1516,6 +1628,12 @@ local function CreateListPane()
         F.ShowIndicatorsCopyFrame()
     end)
     Cell.RegisterForCloseDropdown(copyBtn)
+
+    listCompatibilityText = listPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_SMALL")
+    listCompatibilityText:SetPoint("BOTTOMLEFT", 2, 1)
+    listCompatibilityText:SetPoint("BOTTOMRIGHT", -2, 1)
+    listCompatibilityText:SetJustifyH("LEFT")
+    listCompatibilityText:SetSpacing(2)
 end
 
 -------------------------------------------------
@@ -1540,12 +1658,18 @@ end
 local indicatorSettings
 local DEBUFFS_TOOLTIP1 = L["This will make these icons not click-through-able"].."|"..L["Tooltips need to be enabled in General tab"]
 local DEBUFFS_TOOLTIP2 = L["This will make these icons not click-through-able"]
+-- Midnight: Blizzard's countdown text doesn't support anchor/offset, use simplified font widget.
+-- Pre-Midnight: Cell's own duration text supports full positioning.
+local midnightDurationFont = Cell.isMidnight and "font-noOffset:durationFont" or "font2:durationFont"
+-- Midnight: Blizzard's countdown only supports Always/Never, no thresholds.
+-- Pre-Midnight: Cell's duration text supports percentage/time thresholds.
+local midnightDurationVisibility = Cell.isMidnight and "durationVisibilitySimple" or "durationVisibility"
 if Cell.isRetail or Cell.isMists then
     indicatorSettings = {
         ["nameText"] = {"enabled", "color-class", "textWidth", "checkbutton:showGroupNumber", "vehicleNamePosition", "position", "frameLevel", "font-noOffset"},
         ["statusText"] = {"enabled", "checkbutton:showTimer", "checkbutton2:showBackground", "statusColors", "statusPosition", "frameLevel", "font-noOffset"},
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
-        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "checkbutton:hideIfEmptyOrFull", "position", "frameLevel", "font-noOffset"},
+        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
             -- "|A:dungeonskull:18:18|a "..
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
@@ -1568,17 +1692,23 @@ if Cell.isRetail or Cell.isMists then
         ["aggroBar"] = {"enabled", "size", "position", "frameLevel"},
         ["shieldBar"] = {"enabled", "checkbutton:onlyShowOvershields", "color-alpha", "height", "shieldBarPosition", "frameLevel"},
         ["aoeHealing"] = {"|cffb7b7b7"..L["Display a gradient texture when the unit receives a heal from your certain healing spells."], "enabled", "builtInAoEHealings", "customAoEHealings", "color", "height"},
-        ["externalCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["defensiveCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["allCooldowns"] = {"enabled", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
+        ["externalCooldowns"] = Cell.isMidnight
+            and {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", midnightDurationVisibility, "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont}
+            or {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["defensiveCooldowns"] = Cell.isMidnight
+            and {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", midnightDurationVisibility, "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont}
+            or {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["allCooldowns"] = {"enabled", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
         ["tankActiveMitigation"] = {"|cffb7b7b7"..I.GetTankActiveMitigationString(), "enabled", "color-class", "size", "position", "frameLevel"},
         ["dispels"] = {"enabled", "dispelFilters", "highlightType", "dispelBlacklist", "iconStyle", "orientation", "size-square", "position", "frameLevel"},
-        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", "durationVisibility", "checkbutton2:showAnimation", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "durationVisibility", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["privateAuras"] = {"|cffb7b7b7"..L["Due to restrictions of the private aura system, this indicator can only use Blizzard style."], "enabled", "privateAuraOptions", "size-square", "position", "frameLevel"},
-        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
-        ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
-        ["crowdControls"] = {"enabled", "builtInCrowdControls", "customCrowdControls", "durationVisibility", "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
+        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", midnightDurationVisibility, "checkbutton2:showAnimation", "checkbutton5:showStack", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, midnightDurationVisibility, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["privateAuras"] = {"|cffb7b7b7"..L["Due to restrictions of the private aura system, this indicator can only use Blizzard style."], "warning:"..L["Private auras are controlled by Blizzard. Positioning and style are limited, and changes may be delayed until combat ends."], "enabled", "privateAuraOptions", "size-square", "numPerLine:5", "spacing", "orientation", "position", "frameLevel"},
+        ["targetedSpells"] = Cell.isMidnight
+            and {"warning:"..L["Targeted spells may use restricted data in Midnight. Some updates can fall back to safer delayed paths."], "enabled", "targetedSpellsDisplayMode", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"}
+            or {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsDisplayMode", "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
+        ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "warning:"..L["Target Counter depends on visible enemy nameplates and can be inaccurate when nameplates are hidden or restricted."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
+        ["crowdControls"] = {"enabled", "builtInCrowdControls", "customCrowdControls", midnightDurationVisibility, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
@@ -1593,7 +1723,7 @@ elseif Cell.isCata or Cell.isWrath then
         ["nameText"] = {"enabled", "color-class", "textWidth", "checkbutton:showGroupNumber", "vehicleNamePosition", "position", "frameLevel", "font-noOffset"},
         ["statusText"] = {"enabled", "checkbutton:showTimer", "checkbutton2:showBackground", "statusColors", "statusPosition", "frameLevel", "font-noOffset"},
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
-        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "checkbutton:hideIfEmptyOrFull", "position", "frameLevel", "font-noOffset"},
+        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
             -- "|A:dungeonskull:18:18|a "..
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
@@ -1613,13 +1743,13 @@ elseif Cell.isCata or Cell.isWrath then
         ["shieldBar"] = {"enabled", "checkbutton:onlyShowOvershields", "color-alpha", "height", "shieldBarPosition", "frameLevel"},
         ["powerWordShield"] = {L["To show shield value, |cffff2727Glyph of Power Word: Shield|r is required"], "enabled", "checkbutton:shieldByMe", "shape", "size-square", "position", "frameLevel"},
         ["aoeHealing"] = {"|cffb7b7b7"..L["Display a gradient texture when the unit receives a heal from your certain healing spells."], "enabled", "builtInAoEHealings", "customAoEHealings", "color", "height"},
-        ["externalCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["defensiveCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["allCooldowns"] = {"enabled", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
+        ["externalCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["defensiveCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["allCooldowns"] = {"enabled", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
         ["dispels"] = {"enabled", "dispelFilters", "highlightType", "dispelBlacklist", "iconStyle", "orientation", "size-square", "position", "frameLevel"},
-        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", "durationVisibility", "checkbutton2:showAnimation", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "durationVisibility", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
+        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", midnightDurationVisibility, "checkbutton2:showAnimation", "checkbutton5:showStack", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, midnightDurationVisibility, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsDisplayMode", "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
         ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
@@ -1630,7 +1760,7 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["nameText"] = {"enabled", "color-class", "textWidth", "checkbutton:showGroupNumber", "vehicleNamePosition", "position", "frameLevel", "font-noOffset"},
         ["statusText"] = {"enabled", "checkbutton:showTimer", "checkbutton2:showBackground", "statusColors", "statusPosition", "frameLevel", "font-noOffset"},
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
-        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "checkbutton:hideIfEmptyOrFull", "position", "frameLevel", "font-noOffset"},
+        ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
             -- "|A:dungeonskull:18:18|a "..
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
@@ -1649,13 +1779,13 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["aggroBorder"] = {"enabled", "thickness", "frameLevel"},
         ["aggroBar"] = {"enabled", "size", "position", "frameLevel"},
         ["aoeHealing"] = {"|cffb7b7b7"..L["Display a gradient texture when the unit receives a heal from your certain healing spells."], "enabled", "builtInAoEHealings", "customAoEHealings", "color", "height"},
-        ["externalCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["defensiveCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["allCooldowns"] = {"enabled", "durationVisibility", "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
+        ["externalCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInExternals", "customExternals", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["defensiveCooldowns"] = {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["allCooldowns"] = {"enabled", midnightDurationVisibility, "checkbutton:showAnimation", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
         ["dispels"] = {"enabled", "dispelFilters", "highlightType", "dispelBlacklist", "iconStyle", "orientation", "size-square", "position", "frameLevel"},
-        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", "durationVisibility", "checkbutton2:showAnimation", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "durationVisibility", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
-        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
+        ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "debuffBlacklist", "bigDebuffs", midnightDurationVisibility, "checkbutton2:showAnimation", "checkbutton5:showStack", "checkbutton3:showTooltip:"..DEBUFFS_TOOLTIP1, "checkbutton4:enableBlacklistShortcut:"..DEBUFFS_TOOLTIP2, "size-normal-big", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "checkbutton:onlyShowTopGlow", "checkbutton2:showTooltip:"..DEBUFFS_TOOLTIP1, midnightDurationVisibility, "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", midnightDurationFont},
+        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsDisplayMode", "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
         ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
@@ -1751,29 +1881,30 @@ local function ShowIndicatorSettings(id)
         if currentSetting == "size-square" or currentSetting == "size-normal-big" then currentSetting = "size" end
         if currentSetting == "statusPosition" or currentSetting == "position-noHCenter" or currentSetting == "shieldBarPosition" then currentSetting = "position" end
         if currentSetting == "barOrientation" then currentSetting = "orientation" end
-        if currentSetting == "durationVisibility" then currentSetting = "showDuration" end
+        if currentSetting == "durationVisibility" or currentSetting == "durationVisibilitySimple" then currentSetting = "showDuration" end
         if currentSetting == "powerFormat" then currentSetting = "format" end
 
+        -- warning
+        if string.find(currentSetting, "^warning:") then
+            w:SetDBValue(string.match(currentSetting, "^warning:(.+)") or "")
+            w:SetFunc(function()
+            end)
+
         -- enabled
-        if currentSetting == "enabled" then
+        elseif currentSetting == "enabled" then
             w:SetDBValue(indicatorTable[currentSetting])
             w:SetFunc(function(value)
                 indicatorTable[currentSetting] = value
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
-                -- show enabled/disabled status
-                if value then
-                    listButtons[id]:SetTextColor(1, 1, 1, 1)
-                else
-                    listButtons[id]:SetTextColor(0.466, 0.466, 0.466, 1)
-                end
-                if listButtons[id].typeIcon then
-                    listButtons[id].typeIcon:SetAlpha(value and 0.55 or 0.15)
-                end
+                UpdateIndicatorButtonVisual(id)
             end)
 
         -- checkbutton
         elseif string.find(currentSetting, "^checkbutton") then
             local _, setting, tooltip = string.split(":", currentSetting)
+            if indicatorName == "debuffs" and setting == "showStack" and indicatorTable[setting] == nil then
+                indicatorTable[setting] = true
+            end
             w:SetDBValue(setting, indicatorTable[setting], tooltip)
             w:SetFunc(function(value)
                 indicatorTable[setting] = value
@@ -1785,6 +1916,16 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["font"])
             w:SetFunc(function()
                 -- NOTE: values already changed in widget
+                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
+            end)
+
+        -- font-noOffset:durationFont (Midnight: simplified font widget for paired font config)
+        elseif string.find(currentSetting, "^font%-noOffset:") then
+            local _, setting = string.split(":", currentSetting)
+            -- Map setting name to font index (durationFont = index 2)
+            local index = setting == "durationFont" and 2 or 1
+            w:SetDBValue(indicatorTable["font"][index], setting)
+            w:SetFunc(function()
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
             end)
 
@@ -1936,6 +2077,15 @@ local function ShowIndicatorSettings(id)
                 Cell.vars.targetedSpellsList = F.ConvertTable(CellDB["targetedSpellsList"])
             end)
 
+        -- targetedSpellsDisplayMode
+        elseif currentSetting == "targetedSpellsDisplayMode" then
+            w:SetDBValue(indicatorTable["displayMode"] or "Both")
+            w:SetFunc(function(value)
+                indicatorTable["displayMode"] = value
+                I.UpdateTargetedSpellsDisplayMode(value)
+                CellIndicatorsPreviewButton.indicators.targetedSpells:ShowGlowPreview()
+            end)
+
         -- targetedSpellsGlow
         elseif currentSetting == "targetedSpellsGlow" then
             w:SetDBValue(CellDB["targetedSpellsGlow"])
@@ -1987,6 +2137,7 @@ local function ShowIndicatorSettings(id)
 
         -- numPerLine:X
         elseif string.find(currentSetting, "^numPerLine:") then
+            indicatorTable["numPerLine"] = indicatorTable["numPerLine"] or indicatorTable["num"] or 1
             w:SetDBValue(indicatorTable["numPerLine"], tonumber(select(2,string.split(":", currentSetting))))
             w:SetFunc(function(value)
                 indicatorTable["numPerLine"] = value
@@ -2024,6 +2175,22 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 -- NOTE: already changed in widget
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "format", indicatorTable["format"])
+            end)
+
+        elseif currentSetting == "spacing" then
+            indicatorTable["spacing"] = indicatorTable["spacing"] or {1, 1}
+            w:SetDBValue(indicatorTable["spacing"])
+            w:SetFunc(function(value)
+                indicatorTable["spacing"] = value
+                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "spacing", value)
+            end)
+
+        elseif currentSetting == "orientation" then
+            indicatorTable["orientation"] = indicatorTable["orientation"] or "left-to-right"
+            w:SetDBValue(indicatorTable["orientation"])
+            w:SetFunc(function(value)
+                indicatorTable["orientation"] = value
+                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "orientation", value)
             end)
 
         -- common
@@ -2083,6 +2250,7 @@ end
 LoadIndicatorList = function()
     F.Debug("|cffff7777LoadIndicatorList:|r", currentLayout)
     listFrame.scrollFrame:Reset()
+    currentLayoutIssueReport = F.GetCompatibilityLayoutIssues and F.GetCompatibilityLayoutIssues(currentLayout)
 
     local n = 0
     for i, t in pairs(currentLayoutTable["indicators"]) do
@@ -2093,7 +2261,15 @@ LoadIndicatorList = function()
             P.Size(listButtons[i].typeIcon, 16, 16)
 
             listButtons[i].ShowTooltip = function()
-                if listButtons[i]:GetFontString():IsTruncated() then
+                if listButtons[i].compatibilityIssue then
+                    CellTooltip:SetOwner(listButtons[i], "ANCHOR_NONE")
+                    CellTooltip:SetPoint("RIGHT", listButtons[i], "LEFT")
+                    CellTooltip:AddLine(listButtons[i]:GetText())
+                    for _, line in ipairs(listButtons[i].compatibilityIssue.lines) do
+                        CellTooltip:AddLine(line, 1, 0.45, 0.45, true)
+                    end
+                    CellTooltip:Show()
+                elseif listButtons[i]:GetFontString():IsTruncated() then
                     CellTooltip:SetOwner(listButtons[i], "ANCHOR_NONE")
                     CellTooltip:SetPoint("RIGHT", listButtons[i], "LEFT")
                     CellTooltip:AddLine(listButtons[i]:GetText())
@@ -2160,14 +2336,7 @@ LoadIndicatorList = function()
         b.id = i
         n = i
 
-        -- show enabled/disabled status
-        if t["enabled"] then
-            b:SetTextColor(1, 1, 1, 1)
-            b.typeIcon:SetAlpha(0.55)
-        else
-            b:SetTextColor(0.466, 0.466, 0.466, 1)
-            b.typeIcon:SetAlpha(0.15)
-        end
+        UpdateIndicatorButtonVisual(i)
 
         b:SetParent(listFrame.scrollFrame.content)
         b:SetPoint("RIGHT")
@@ -2178,6 +2347,8 @@ LoadIndicatorList = function()
         end
         b:Show()
     end
+    UpdateListCompatibilityText()
+    Cell.Fire("UpdateCompatibilityReport")
     listFrame.scrollFrame:SetContentHeight(P.Scale(20), n, -P.Scale(1))
 
     ListHighlightFn = Cell.CreateButtonGroup(listButtons, ShowIndicatorSettings, function(id)
@@ -2331,7 +2502,23 @@ local function UpdateLayout()
 end
 Cell.RegisterCallback("UpdateLayout", "IndicatorsTab_UpdateLayout", UpdateLayout)
 
-local function UpdateAppearance()
+local function UpdatePreviewCooldownStyle(style)
+    if not previewButton or not previewButton.indicators then return end
+
+    for _, indicator in pairs(previewButton.indicators) do
+        if indicator and indicator.SetCooldownStyle then
+            indicator:SetCooldownStyle(style)
+        end
+    end
+end
+
+local function UpdateAppearance(which)
+    if which == "cooldownStyle" or which == "reset" then
+        local style = CellDB["appearance"] and CellDB["appearance"]["cooldownStyle"]
+        style = style == "CLOCK" and "CLOCK" or "VERTICAL"
+        UpdatePreviewCooldownStyle(style)
+    end
+
     if previewButton and currentLayout == Cell.vars.currentLayout then
         UpdatePreviewButton()
     end

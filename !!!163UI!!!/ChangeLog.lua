@@ -8,7 +8,27 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年4月24日更新内容][483版]：|r
+|cff19CCF9[2026年4月26日更新内容][486版]：|r
+1.老农工具箱(LNui)升级到20260425
+2.控制技能提示(MiniCC)升级到3.14.0
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.5
+4..全职业天赋汇总(MurlokExport)升级到20260425.020833
+5.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.2
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.9.7
+7.姓名板助手(Platynator)升级到373
+8.聊天过滤器(WindChatFilter)升级到1.7.14
+9.客人订单助手(DFCN_PatronOffers)升级到1.53
+10.装备绿字百分比(MidnightRatings)升级到1.7.1
+11.库文件(!!!Libs)升级到20260425
+12.Cell团队框架(Cell)升级到275.9-skye
+13.老农聊天条(LNuiChat)升级到20260426
+14.大米战利品查询(KeystoneLoot)升级到2.2.3
+15.背包增强插件(Baganator)升级到800
+16.集合石(MeetingStone)升级到20260426
+17.个人拾取助手(PersonalLootHelper)新增
+18.修复和优化
+
+|cff19CCF9[2026年4月24日更新内容][483-5版]：|r
 1.老农工具箱(LNui)升级到20260423
 2.库文件(!!!Libs)升级到20260423
 3.控制技能提示(MiniCC)升级到3.12.0

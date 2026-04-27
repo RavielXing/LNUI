@@ -1,9 +1,41 @@
+-- =========================================================================
+-- 1. SLASH COMMAND SETUP
+-- =========================================================================
 local ADDON_NAME = "MidnightRatings"
 local CATEGORY_ID = nil
 local L = MidnightRatingsLocale
 
+SLASH_MIDNIGHTRATINGS1 = "/mr"
+SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
+SLASH_MIDNIGHTRATINGS3 = "/pr"
+SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
+
+SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
+    msg = msg and string.lower(string.trim(msg)) or ""
+    
+    if msg == "debug" then
+        print("|cffFFFC03[Percentage Ratings]|r Active Conversion Rates:")
+        UpdateActiveRates()
+        for _, config in ipairs(STAT_CONFIG) do
+            local rate = ACTIVE_RATES[config.ID]
+            if rate then
+                local statName = config.Name or tostring(config.ID)
+                print(string.format("  - %s: %.2f rating per 1%%", statName, rate))
+            end
+        end
+        return
+    end
+
+    if CATEGORY_ID then
+        Settings.OpenToCategory(CATEGORY_ID)
+    else
+        print(L["ERROR_MENU_FAILED"])
+        print(L["ERROR_RELOAD_SUGGEST"])
+    end
+end
+
 -- =========================================================================
--- 1. CONSTANTS & DEFAULTS
+-- 2. CONSTANTS & DEFAULTS
 -- =========================================================================
 local STAT_CONFIG = {
     { ID = CR_CRIT_MELEE,              Name = ITEM_MOD_CRIT_RATING_SHORT, Type="CRIT",     Rel = 1.0 },
@@ -46,10 +78,15 @@ local DEFAULTS = {
 
 local ACTIVE_RATES = {}
 local STAT_PATTERNS = {}
+local ENCHANT_TERMS = { "enchant", "verzaubert", "enchanté", "encantamiento", "incantamento", "чары", "마법부여", "附魔" }
 
 -- =========================================================================
--- 2. HELPER FUNCTIONS
+-- 3. HELPER FUNCTIONS
 -- =========================================================================
+local function RGBToHex(r, g, b)
+    return string.format("%02x%02x%02x", math.floor(r*255+0.5), math.floor(g*255+0.5), math.floor(b*255+0.5))
+end
+
 local function InitializeDB()
     if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
     if not MidnightRatingsDB.statColors then MidnightRatingsDB.statColors = CopyTable(DEFAULTS.statColors) end
@@ -63,7 +100,7 @@ local function InitializeDB()
     end
 end
 
-local function UpdateActiveRates()
+function UpdateActiveRates()
     local baseRate = nil
     local masteryCoefficient = 1
     
@@ -91,29 +128,32 @@ local function UpdateActiveRates()
         if config.StaticRate then
             ACTIVE_RATES[config.ID] = config.StaticRate
         else
-            local rating, bonus = 0, 0
-            pcall(function()
-                rating = GetCombatRating(config.ID)
-                bonus = GetCombatRatingBonus(config.ID)
+            local ok, effRate, rRate = pcall(function()
+                local r = GetCombatRating(config.ID)
+                local b = GetCombatRatingBonus(config.ID)
+                
+                if config.ID == CR_MASTERY and b then
+                    b = b * masteryCoefficient
+                end
+                
+                if r and b and r > 0 and b > 0 then
+                    local rawRate = r / b
+                    local effectiveRate = rawRate
+                    
+                    if config.ID == CR_HASTE_MELEE then 
+                        effectiveRate = rawRate / hasteMultiplier 
+                    end
+                    
+                    return effectiveRate, rawRate
+                end
             end)
             
-            -- Apply spec multiplier to the base bonus
-            if config.ID == CR_MASTERY and bonus then
-                bonus = bonus * masteryCoefficient
-            end
-            
-            if rating and bonus and rating > 0 and bonus > 0 then
-                local rawRate = rating / bonus
-                local effectiveRate = rawRate
-                
-                -- ONLY divide Haste here. Mastery is already accounted for above.
-                if config.ID == CR_HASTE_MELEE then effectiveRate = rawRate / hasteMultiplier end
-                
-                ACTIVE_RATES[config.ID] = effectiveRate
-                MidnightRatingsDB.savedRates[config.ID] = effectiveRate 
+            if ok and effRate then
+                ACTIVE_RATES[config.ID] = effRate
+                MidnightRatingsDB.savedRates[config.ID] = effRate 
                 
                 if not baseRate and config.Rel == 1.0 and config.ID == CR_CRIT_MELEE then
-                    baseRate = rawRate
+                    baseRate = rRate
                 end
             elseif MidnightRatingsDB.savedRates[config.ID] then
                 ACTIVE_RATES[config.ID] = MidnightRatingsDB.savedRates[config.ID]
@@ -143,12 +183,13 @@ local function GetColorHex(statType, db, inComparisonBlock)
     if db.colorMode == "MAINTAIN" then return nil
     elseif db.colorMode == "STAT" and db.statColors and db.statColors[statType] then return db.statColors[statType].hex
     elseif db.colorMode == "CUSTOM" and db.customColor then return db.customColor.hex
+    elseif db.colorMode == "UNIFIED" then return "fffc03"
     elseif db.statColors and db.statColors.CRIT then return db.statColors.CRIT.hex
     else return "fffc03" end
 end
 
 -- =========================================================================
--- 3. TEXT INTERCEPTION LOGIC
+-- 4. TEXT INTERCEPTION LOGIC
 -- =========================================================================
 local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, prefix, suffix, space, statName)
     local cleanValue = string.gsub(valStr, "[,%.]", "")
@@ -180,6 +221,35 @@ end
 
 local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
     if afterChar == "%" or afterChar == "(" then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar end
+    
+    -- HARD ABORT: Prevent 100s, 100sec, etc. from converting if there is no space before the letter
+    if space == "" and type(afterChar) == "string" and string.match(string.lower(afterChar), "[a-z]") then
+        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
+    end
+
+    -- ANTI-JUMPING LOGIC: If the gap between the stat and the number has a list separator or a time word, do not process
+    local lSpace = string.lower(bySpace)
+    if string.len(lSpace) > 30 or 
+       string.find(lSpace, ",") or 
+       string.find(lSpace, "/") or 
+       string.find(lSpace, " or ") or 
+       string.find(lSpace, " and ") or 
+       string.find(lSpace, " oder ") or 
+       string.find(lSpace, " und ") or 
+       string.find(lSpace, " ou ") or 
+       string.find(lSpace, " o ") or 
+       string.find(lSpace, " for ") or 
+       string.find(lSpace, " over ") or 
+       string.find(lSpace, " für ") or 
+       string.find(lSpace, " über ") or 
+       string.find(lSpace, " durante ") or 
+       string.find(lSpace, " pendant ") or 
+       string.find(lSpace, " sur ") or 
+       string.find(lSpace, " por ") or 
+       string.find(lSpace, " per ") then
+        return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
+    end
+
     local cleanValue = string.gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
     if not value then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar end
@@ -208,8 +278,21 @@ local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, s
 end
 
 local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
-    local isEnchant = string.find(string.lower(text), "enchant") or (ENCHANTS and string.find(string.lower(text), string.lower(ENCHANTS)))
-    local isDualStat = string.find(text, L["AND"]) and string.find(text, "%+")
+    local lowerText = text:lower()
+    local isEnchant = false
+    
+    if L["ENCHANT_MATCH"] and string.find(lowerText, string.lower(L["ENCHANT_MATCH"])) then
+        isEnchant = true
+    else
+        for _, term in ipairs(ENCHANT_TERMS) do
+            if string.find(lowerText, term) then
+                isEnchant = true
+                break
+            end
+        end
+    end
+
+    local isDualStat = string.find(text, L["AND"] or " and ") and string.find(text, "%+")
     local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
     local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
     
@@ -226,12 +309,9 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
         local rate = ACTIVE_RATES[config.ID]
         local pats = STAT_PATTERNS[config.ID]
 
-        if rate and statName and pats and config.LowerName and string.find(string.lower(newText), config.LowerName) then
-            local lText = string.lower(newText)
-            local lStat = config.LowerName
+        if rate and statName and pats and config.ciSafe and string.find(newText, config.ciSafe) then
             
-            -- Built-in protection so we never double-convert a string
-            local alreadyDone = string.find(lText, lStat .. " %(") or string.find(lText, "%%|r " .. lStat) or string.find(lText, "%% " .. lStat)
+            local alreadyDone = string.find(newText, config.ciSafe .. " %(") or string.find(newText, "%%|r " .. config.ciSafe) or string.find(newText, "%% " .. config.ciSafe)
             
             if not alreadyDone then
                 newText = string.gsub(newText, pats.pat1, function(leadSpace, cStart, sign, valStr, cEnd, space)
@@ -278,10 +358,10 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
 end
 
 -- =========================================================================
--- 4. OPTIONS PANEL
+-- 5. OPTIONS PANEL
 -- =========================================================================
 local function CreateOptionsPanel()
-    local panel = CreateFrame("Frame", nil, InterfaceOptionsFramePanelContainer)
+    local panel = CreateFrame("Frame", nil, nil)
     
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -296,7 +376,7 @@ local function CreateOptionsPanel()
     end
 
     local function MakeCheckbox(label, key, parent, anchor, xOffset, yOffset)
-        local cb = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate")
+        local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
         cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", xOffset or 0, yOffset or -5)
         SafeSetText(cb, label)
         cb:SetChecked(MidnightRatingsDB[key])
@@ -457,38 +537,6 @@ local function CreateOptionsPanel()
 end
 
 -- =========================================================================
--- 5. SLASH COMMAND SETUP (Moved to fix scoping)
--- =========================================================================
-SLASH_MIDNIGHTRATINGS1 = "/mr"
-SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
-SLASH_MIDNIGHTRATINGS3 = "/pr"
-SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
-
-SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
-    msg = msg and string.lower(string.trim(msg)) or ""
-    
-    if msg == "debug" then
-        print("|cffFFFC03[Percentage Ratings]|r Active Conversion Rates:")
-        UpdateActiveRates()
-        for _, config in ipairs(STAT_CONFIG) do
-            local rate = ACTIVE_RATES[config.ID]
-            if rate then
-                local statName = config.Name or tostring(config.ID)
-                print(string.format("  - %s: %.2f rating per 1%%", statName, rate))
-            end
-        end
-        return
-    end
-
-    if CATEGORY_ID then
-        Settings.OpenToCategory(CATEGORY_ID)
-    else
-        print(L["ERROR_MENU_FAILED"])
-        print(L["ERROR_RELOAD_SUGGEST"])
-    end
-end
-
--- =========================================================================
 -- 6. LOADER & NATIVE PROCESSOR
 -- =========================================================================
 local ALLOWED_TOOLTIPS = {
@@ -520,16 +568,22 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             if statName then
                 local safe = statName:gsub("-", "%%-")
                 local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
-                config.LowerName = string.lower(statName)
+                
+                ciSafe = ciSafe:gsub("%[Ee%]%[Rr%]([%s\194\160]+)", "[Ee][NnRrSsMm]*%1")
+                ciSafe = ciSafe:gsub("%[Ee%]%[Rr%]$", "[Ee][NnRrSsMm]*")
+                ciSafe = ciSafe:gsub("%[Ee%]%[Ss%]([%s\194\160]+)", "[Ee][NnRrSsMm]*%1")
+                ciSafe = ciSafe:gsub("%[Ee%]%[Ss%]$", "[Ee][NnRrSsMm]*")
+
+                config.ciSafe = ciSafe
                 
                 STAT_PATTERNS[config.ID] = {
-                    pat1 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
-                    pat2 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. safe,
-                    pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe,
-                    pat4 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(.?)",
-                    pat5 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
-                    pat6 = "(" .. ciSafe .. ")([^%d%.%,]*by[%s\194\160]+[^%d|%+%-]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
-                    pat7 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. safe .. "([%s\194\160]*)(|r)",
+                    pat1 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. ciSafe,
+                    pat2 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. ciSafe,
+                    pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe,
+                    pat4 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(.?)",
+                    pat5 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
+                    pat6 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
+                    pat7 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe .. "([%s\194\160]*)(|r)",
                 }
             end
         end
@@ -553,7 +607,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     local db = MidnightRatingsDB or DEFAULTS
     
-    -- Safely abort immediately if it's a secure Aura and the user disabled them
     local isAura = (tooltipDataType == Enum.TooltipDataType.UnitAura or tooltipDataType == Enum.TooltipDataType.Spell or tooltipDataType == Enum.TooltipDataType.Macro)
     if isAura and not db.enableAuras then return end
 
@@ -562,10 +615,8 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     local numLines = tooltip:NumLines()
     if not numLines or numLines == 0 then return end
     
-    -- Safely fetch modern TooltipData if it exists
     local tooltipData = tooltip.GetTooltipData and tooltip:GetTooltipData() or tooltip.tooltipData
     
-    -- Helper: Safely extract text prioritizing TooltipData over FontStrings
     local function SafeGetText(fs, lineIndex, isRight)
         local text = nil
         local ok, res = pcall(function()
@@ -583,7 +634,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
         return text
     end
 
-    -- Helper: Safe string checks to bypass ALL Secret String crashes
     local function SafeStringCheck(text, pattern)
         if not text then return false end
         local ok, result = pcall(function() 
@@ -593,7 +643,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
         return ok and result
     end
     
-    -- Helper: Safely evaluate if the variable is a valid string for processing
     local function IsValidStatText(text)
         if not text then return false end
         local ok, result = pcall(function() 
@@ -602,7 +651,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
         return ok and result
     end
 
-    -- Helper: Safely evaluate FontString colors without triggering arithmetic taint
     local function SafeIsGreen(fs)
         if not fs then return false end
         local ok, isGreen = pcall(function()
@@ -614,7 +662,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     local compLine = nil
     
-    -- Pass 1: Safely find the comparison line cutoff
     for i = 1, numLines do
         local fsL = _G[tooltipName .. "TextLeft" .. i]
         local text = SafeGetText(fsL, i, false)
@@ -627,18 +674,15 @@ local function ProcessTooltip(tooltip, tooltipDataType)
         end
     end
 
-    -- Pass 2: Read strings, process, and inject. One single sweep.
     for i = 1, numLines do
         local inComparisonBlock = compLine and (i > compLine)
         
-        -- Left Text Processing
         local fsL = _G[tooltipName .. "TextLeft" .. i]
         if fsL then
             local text = SafeGetText(fsL, i, false)
             if IsValidStatText(text) then
                 local isGreen = SafeIsGreen(fsL)
                 
-                -- pcall completely shields the UI from string conversion errors
                 local success, newText, changed = pcall(ProcessText, text, isGreen, db, inComparisonBlock, isAura)
                 if success and changed and newText then
                     pcall(function() fsL:SetText(newText) end)
@@ -646,7 +690,6 @@ local function ProcessTooltip(tooltip, tooltipDataType)
             end
         end
         
-        -- Right Text Processing
         local fsR = _G[tooltipName .. "TextRight" .. i]
         if fsR then
             local text = SafeGetText(fsR, i, true)

@@ -20,6 +20,11 @@ local C_PartyInfo = C_PartyInfo
 local C_ChatInfo = C_ChatInfo
 local GetTime = GetTime
 local NUM_CHAT_WINDOWS = NUM_CHAT_WINDOWS or 10
+local string_lower = string.lower
+local string_find = string.find
+local string_len = string.len
+local string_gmatch = string.gmatch
+local wipe = table.wipe
 
 -- ==========================================
 -- secret string 安全复制（12.0 兼容性修复）
@@ -112,35 +117,35 @@ local tabSwitchHooked = false
 local cycles = {
     {
         chatType = "SAY",
-        use = function(cycleEntry, editbox) 
+        use = function() 
             return true 
         end
     },
     --大喊
     {
         chatType = "YELL",
-        use = function(cycleEntry, editbox)
+        use = function()
             return true
         end
     },
     --小队
     {
         chatType = "PARTY",
-        use = function(cycleEntry, editbox)
+        use = function()
             return IsInGroup()
         end
     },
     --团队
     {
         chatType = "RAID",
-        use = function(cycleEntry, editbox)
+        use = function()
             return IsInRaid()
         end
     },
     --战场/竞技场
     {
         chatType = "INSTANCE_CHAT",
-        use = function(cycleEntry, editbox)
+        use = function()
             local inInstance, instanceType = IsInInstance()
             return inInstance and instanceType == "pvp"
         end
@@ -148,14 +153,14 @@ local cycles = {
     --公会
     {
         chatType = "GUILD",
-        use = function(cycleEntry, editbox)
+        use = function()
             return IsInGuild()
         end
     },
     --密语（悄悄话）
     {
         chatType = "WHISPER",
-        use = function(cycleEntry, editbox)
+        use = function(_, editbox)
             -- 检查是否已有密语目标
             local tellTarget = editbox:GetAttribute("tellTarget")
             if tellTarget and tellTarget ~= "" then
@@ -175,7 +180,7 @@ local cycles = {
     --战网密语（BN）
     {
         chatType = "BN_WHISPER",
-        use = function(cycleEntry, editbox)
+        use = function(_, editbox)
             local tellTarget = editbox:GetAttribute("tellTarget")
             if tellTarget and tellTarget ~= "" then
                 return true
@@ -193,7 +198,7 @@ local cycles = {
     --频道（大脚世界频道）
     {
         chatType = "CHANNEL",
-        use = function(cycleEntry, editbox)
+        use = function(_, editbox)
             local currChatType = editbox:GetAttribute("chatType")
             local currNum
             if currChatType ~= "CHANNEL" then
@@ -217,7 +222,7 @@ local cycles = {
     },
     { 
         chatType = "SAY",            
-        use = function(cycleEntry, editbox) 
+        use = function() 
             return true 
         end 
     },  -- 循环回起始
@@ -397,22 +402,16 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
--- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理所有参数
-local function ChatEmoteFilter(self, event, ...)
-    local args = {...}
-    
-    -- 12.0 防护：对所有字符串参数建立安全副本，
+-- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理 msg 参数
+-- 优化：不使用 {...} 分配 args 表，直接处理首个参数并透传其余参数
+local function ChatEmoteFilter(_, _, msg, ...)
+    if not msg or msg == "" then return false, msg, ... end
+    if not fmtstring then return false, msg, ... end
+
+    -- 12.0 防护：对消息文本建立安全副本，
     -- 防止战网好友名等 secret string 在 taint 路径中传播，
     -- 避免 ChatHistory_GetToken 崩溃。
-    for i = 1, #args do
-        if type(args[i]) == "string" then
-            args[i] = SafeCopy(args[i])
-        end
-    end
-
-    local msg = args[1]
-    if not msg or msg == "" then return false, unpack(args) end
-    if not fmtstring then return false, unpack(args) end
+    msg = SafeCopy(msg)
 
     -- 使用pcall包装所有字符串操作，防止taint传播
     local success, result = pcall(function()
@@ -422,11 +421,10 @@ local function ChatEmoteFilter(self, event, ...)
     end)
     
     if success then
-        args[1] = result
-        return false, unpack(args)
+        return false, result, ...
     else
         -- 如果处理失败，返回原始消息，避免破坏聊天
-        return false, unpack(args)
+        return false, msg, ...
     end
 end
 
@@ -756,65 +754,59 @@ local EmoteList = {
   {token="lean", zh="倚靠", en="lean", py="yikao yk"},
 }
 
--- 浅拷贝
-local function copyTable(t)
-  local r = {}
-  for k,v in ipairs(t) do r[k] = v end
-  return r
-end
-
--- 表情动作主窗口
-local EmoteSearchFrame = nil
-local filteredEmotes = copyTable(EmoteList)
+-- 优化：用索引数组代替浅拷贝，避免每次搜索都复制大表
+local filteredIndices = {}
 local MAX_BUTTONS = 200  -- 增加按钮数量以容纳更多表情
 local emoteButtons = {}
 
--- 更新列表函数
+-- 更新列表函数（使用索引数组避免 EmoteList 浅拷贝）
 local function UpdateEmoteList(query)
+  wipe(filteredIndices)
   if not query or query == "" then
-    filteredEmotes = copyTable(EmoteList)
+    for i = 1, #EmoteList do
+      filteredIndices[i] = i
+    end
   else
-    query = string.lower(query)
-    filteredEmotes = {}
+    query = string_lower(query)
     local asciiQuery = string.match(query, "^[a-z0-9]+$")
-    for _, e in ipairs(EmoteList) do
-      local tok = string.lower(e.token or "")
-      local en = string.lower(e.en or "")
-      local zh = string.lower(e.zh or "")
-      local py = string.lower(e.py or "")
+    for idx, e in ipairs(EmoteList) do
+      local tok = string_lower(e.token or "")
+      local en = string_lower(e.en or "")
+      local zh = string_lower(e.zh or "")
+      local py = string_lower(e.py or "")
       local matched = false
 
       if asciiQuery then
-        if py ~= "" and string.find(py, query, 1, true) then matched = true end
-        if not matched and string.find(tok, query, 1, true) then matched = true end
-        if not matched and string.find(en, query, 1, true) then matched = true end
+        if py ~= "" and string_find(py, query, 1, true) then matched = true end
+        if not matched and string_find(tok, query, 1, true) then matched = true end
+        if not matched and string_find(en, query, 1, true) then matched = true end
         if not matched and py ~= "" then
-          for p in string.gmatch(py, "%S+") do
-            if string.sub(p,1,string.len(query)) == query then
+          for p in string_gmatch(py, "%S+") do
+            if strsub(p, 1, string_len(query)) == query then
               matched = true; break
             end
           end
         end
       else
-        if string.find(tok, query, 1, true) then matched = true end
-        if not matched and string.find(en, query, 1, true) then matched = true end
-        if not matched and zh ~= "" and string.find(zh, query, 1, true) then matched = true end
-        if not matched and py ~= "" and string.find(py, query, 1, true) then matched = true end
+        if string_find(tok, query, 1, true) then matched = true end
+        if not matched and string_find(en, query, 1, true) then matched = true end
+        if not matched and zh ~= "" and string_find(zh, query, 1, true) then matched = true end
+        if not matched and py ~= "" and string_find(py, query, 1, true) then matched = true end
       end
 
-      if matched then table.insert(filteredEmotes, e) end
+      if matched then table_insert(filteredIndices, idx) end
     end
   end
 
-  local count = #filteredEmotes
+  local count = #filteredIndices
   if EmoteSearchFrame and EmoteSearchFrame.content then
     EmoteSearchFrame.content:SetHeight(math.max(1, count * 30))
   end
   
-  for i=1,MAX_BUTTONS do
+  for i = 1, MAX_BUTTONS do
     local b = emoteButtons[i]
     if i <= count then
-      local e = filteredEmotes[i]
+      local e = EmoteList[filteredIndices[i]]
       b._emote = e
       b.text:SetText(("|cff00ff00%s|r  —  %s"):format(e.token, (e.zh and (e.zh.." ("..(e.en or "")..")") or (e.en or ""))))
       b:Show()
@@ -946,7 +938,7 @@ local function InitEmoteSearchFrame()
   scrollFrame:SetScrollChild(content)
   frame.content = content
 
-  for i=1,MAX_BUTTONS do
+  for i = 1, MAX_BUTTONS do
     local b = CreateEmoteButton(i, content)
     b:Hide()
     emoteButtons[i] = b

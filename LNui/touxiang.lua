@@ -5,19 +5,17 @@ local CUSTOM_STATUS_BAR_TEXTURE = "Interface\\AddOns\\LNui\\Media\\123.tga"
 
 -- 字体设置配置
 local FONT_CONFIG = {
-    font = STANDARD_TEXT_FONT,  -- 使用标准字体
-    size = 13,                  -- 字号10
-    shadow = "OUTLINE"          -- 阴影描边效果
+    font = STANDARD_TEXT_FONT,
+    size = 13,
+    shadow = "OUTLINE"
 }
 
 -- ==========================================
--- 辅助函数：获取各种框架引用（必须放在前面）
+-- 辅助函数：获取各种框架引用
 -- ==========================================
 
--- 获取目标血条
 local function GetTargetHealthBar()
     if TargetFrameHealthBar then return TargetFrameHealthBar end
-    
     if TargetFrame and TargetFrame.TargetFrameContent then
         local main = TargetFrame.TargetFrameContent.TargetFrameContentMain
         if main and main.HealthBarsContainer then
@@ -27,10 +25,8 @@ local function GetTargetHealthBar()
     return nil
 end
 
--- 获取目标法力条
 local function GetTargetManaBar()
     if TargetFrameManaBar then return TargetFrameManaBar end
-    
     if TargetFrame and TargetFrame.TargetFrameContent then
         local main = TargetFrame.TargetFrameContent.TargetFrameContentMain
         if main and main.HealthBarsContainer then
@@ -40,10 +36,8 @@ local function GetTargetManaBar()
     return nil
 end
 
--- 获取焦点血条
 local function GetFocusHealthBar()
     if FocusFrameHealthBar then return FocusFrameHealthBar end
-    
     if FocusFrame and FocusFrame.TargetFrameContent then
         local main = FocusFrame.TargetFrameContent.TargetFrameContentMain
         if main and main.HealthBarsContainer then
@@ -53,10 +47,8 @@ local function GetFocusHealthBar()
     return nil
 end
 
--- 获取焦点法力条
 local function GetFocusManaBar()
     if FocusFrameManaBar then return FocusFrameManaBar end
-    
     if FocusFrame and FocusFrame.TargetFrameContent then
         local main = FocusFrame.TargetFrameContent.TargetFrameContentMain
         if main and main.HealthBarsContainer then
@@ -66,10 +58,8 @@ local function GetFocusManaBar()
     return nil
 end
 
--- 获取玩家法力条
 local function GetPlayerManaBar()
     if PlayerFrameManaBar then return PlayerFrameManaBar end
-    
     if PlayerFrame and PlayerFrame.PlayerFrameContent then
         local main = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
         if main then
@@ -87,10 +77,8 @@ local function GetPlayerManaBar()
     return nil
 end
 
--- 获取目标的目标血条
 local function GetTargetTargetHealthBar()
     if TargetFrameToTHealthBar then return TargetFrameToTHealthBar end
-    
     if TargetFrame then
         local contextual = TargetFrame.TargetFrameContent and 
                           TargetFrame.TargetFrameContent.TargetFrameContentContextual
@@ -98,9 +86,28 @@ local function GetTargetTargetHealthBar()
             return contextual.TargetTargetFrame.HealthBar or 
                    contextual.TargetTargetFrame.healthbar
         end
-
         if TargetFrameToT then
             return TargetFrameToT.HealthBar or TargetFrameToT.healthbar
+        end
+    end
+    return nil
+end
+
+-- 获取小队成员血条（新增）
+local function GetPartyHealthBar(unit)
+    if not unit then return nil end
+    if PartyFrame and PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            if frame.unit == unit then
+                return frame.HealthBar or frame.healthbar
+            end
+        end
+    end
+    local index = unit:match("party(%d)")
+    if index then
+        local partyFrame = _G["PartyMemberFrame"..index]
+        if partyFrame then
+            return partyFrame.HealthBar or partyFrame.healthbar
         end
     end
     return nil
@@ -110,21 +117,14 @@ end
 -- 字体设置函数
 -- ==========================================
 
--- 设置状态条文字样式的函数
 local function SetStatusBarTextFont(statusBar)
     if not statusBar then return end
-    
-    -- 设置 TextString（主要数值文字）
     if statusBar.TextString and statusBar.TextString:IsObjectType("FontString") then
         statusBar.TextString:SetFont(FONT_CONFIG.font, FONT_CONFIG.size, FONT_CONFIG.shadow)
     end
-    
-    -- 设置 RightText（右侧数值文字，通常用于 BOTH 模式）
     if statusBar.RightText and statusBar.RightText:IsObjectType("FontString") then
         statusBar.RightText:SetFont(FONT_CONFIG.font, FONT_CONFIG.size, FONT_CONFIG.shadow)
     end
-    
-    -- 设置 LeftText（左侧百分比文字，通常用于 BOTH 模式）
     if statusBar.LeftText and statusBar.LeftText:IsObjectType("FontString") then
         statusBar.LeftText:SetFont(FONT_CONFIG.font, FONT_CONFIG.size, FONT_CONFIG.shadow)
     end
@@ -132,29 +132,40 @@ end
 
 -- 应用字体到所有相关框架
 local function ApplyFontToAllFrames()
-    -- 玩家框架
-    if PlayerFrameHealthBar then
-        SetStatusBarTextFont(PlayerFrameHealthBar)
-    end
-    
+    if PlayerFrameHealthBar then SetStatusBarTextFont(PlayerFrameHealthBar) end
     local playerMana = GetPlayerManaBar()
     if playerMana then SetStatusBarTextFont(playerMana) end
     
-    -- 目标框架
     local targetHealth = GetTargetHealthBar()
     local targetMana = GetTargetManaBar()
     if targetHealth then SetStatusBarTextFont(targetHealth) end
     if targetMana then SetStatusBarTextFont(targetMana) end
     
-    -- 焦点框架
     local focusHealth = GetFocusHealthBar()
     local focusMana = GetFocusManaBar()
     if focusHealth then SetStatusBarTextFont(focusHealth) end
     if focusMana then SetStatusBarTextFont(focusMana) end
     
-    -- 目标的目标框架
     local totBar = GetTargetTargetHealthBar()
     if totBar then SetStatusBarTextFont(totBar) end
+    
+    -- 小队框架
+    if PartyFrame and PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            if frame then
+                if frame.HealthBar then SetStatusBarTextFont(frame.HealthBar) end
+                if frame.ManaBar then SetStatusBarTextFont(frame.ManaBar) end
+            end
+        end
+    else
+        for i = 1, 4 do
+            local partyFrame = _G["PartyMemberFrame"..i]
+            if partyFrame then
+                if partyFrame.HealthBar then SetStatusBarTextFont(partyFrame.HealthBar) end
+                if partyFrame.ManaBar then SetStatusBarTextFont(partyFrame.ManaBar) end
+            end
+        end
+    end
 end
 
 if not AbbreviateNumbers then
@@ -176,7 +187,6 @@ if not CreateAbbreviateConfig then
     end
 end
 
--- 检查是否为秘密值的函数
 local function IsSecretValue(text)
     if issecretvalue then
         return issecretvalue(text)
@@ -184,52 +194,34 @@ local function IsSecretValue(text)
     return text == "" or text == nil
 end
 
--- 安全地获取文本
 local function GetSafeText(textObject)
     if not textObject then return nil end
-
     if not textObject.GetText then return nil end
-
     local success, text = pcall(textObject.GetText, textObject)
-    if not success then
-        return nil
-    end
-
-    if IsSecretValue(text) then
-        return nil
-    end
-    
+    if not success then return nil end
+    if IsSecretValue(text) then return nil end
     return text
 end
 
 local function HandleBlizzardHealthText()
     if not TextStatusBar_Update then return end
-    
     local origUpdate = TextStatusBar_Update
     TextStatusBar_Update = function(statusFrame, ...)
         local unit = statusFrame.unit or statusFrame:GetParent().unit
-
         if statusFrame == PlayerFrame.healthbar or 
            statusFrame == TargetFrame.healthbar or 
            statusFrame == FocusFrame.healthbar or
            statusFrame == TargetFrameToTHealthBar then
-            
             local text = statusFrame.TextString
             if text then
                 local currentText = GetSafeText(text)
-
-                if currentText == nil then
-                    return
-                end
-
+                if currentText == nil then return end
                 return origUpdate(statusFrame, ...)
             end
         end
-
         return origUpdate(statusFrame, ...)
     end
     
-    -- 初始化时处理现有文字
     C_Timer.After(0.5, function()
         local frames = {
             {frame = PlayerFrame.healthbar, unit = "player"},
@@ -237,12 +229,9 @@ local function HandleBlizzardHealthText()
             {frame = FocusFrame.healthbar, unit = "focus"},
             {frame = TargetFrameToTHealthBar, unit = "targettarget"}
         }
-        
         for _, data in ipairs(frames) do
             if data.frame and data.frame.TextString then
-                -- 应用字体设置
                 SetStatusBarTextFont(data.frame)
-                
                 local currentText = GetSafeText(data.frame.TextString)
                 if currentText == nil then
                     data.frame.TextString:SetText("")
@@ -252,10 +241,9 @@ local function HandleBlizzardHealthText()
     end)
 end
 
--- === 2. 获取职业颜色 ===
+-- === 获取职业颜色 ===
 local function GetClassColor(unit)
     if not UnitExists(unit) then return nil end
-    
     if UnitIsPlayer(unit) then
         local _, class = UnitClass(unit)
         if class and RAID_CLASS_COLORS[class] then
@@ -265,21 +253,17 @@ local function GetClassColor(unit)
     return nil
 end
 
--- === 3. 着色血条（并应用自定义材质） ===
+-- === 着色血条（并应用自定义材质） ===
 local targetBackgroundTexture = nil
 
--- 更新目标框体特殊效果（纹理脱色、混合模式、背景、Boss头像）
 local function UpdateTargetFrameSpecialEffects()
     local unit = "target"
     if not TargetFrame then return end
-
-    -- 安全获取目标血条及纹理
     local healthBar = TargetFrame.TargetFrameContent and 
                       TargetFrame.TargetFrameContent.TargetFrameContentMain and 
                       TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and 
                       TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
     if not healthBar then return end
-    local healthBarTexture = healthBar.HealthBarTexture
     local bossPortrait = TargetFrame.TargetFrameContainer and 
                          TargetFrame.TargetFrameContainer.BossPortraitFrameTexture
 
@@ -287,13 +271,9 @@ local function UpdateTargetFrameSpecialEffects()
         local classColor = GetClassColor(unit)
         if classColor then
             local r, g, b = classColor.r, classColor.g, classColor.b
-
-            -- 背景框颜色
             if targetBackgroundTexture then
                 targetBackgroundTexture:SetColorTexture(r, g, b, 1)
             end
-
-            -- Boss头像效果
             if bossPortrait then
                 bossPortrait:SetAtlas("UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold", 
                                        TextureKitConstants and TextureKitConstants.UseAtlasSize)
@@ -304,7 +284,6 @@ local function UpdateTargetFrameSpecialEffects()
             end
         end
     else
-        -- Boss头像仅重置颜色和脱色，不还原图集和位置
         if bossPortrait then
             bossPortrait:SetDesaturated(false)
             bossPortrait:SetVertexColor(1, 1, 1, 1)
@@ -367,7 +346,6 @@ local function ColorUnitHealthBar(unit)
     elseif unit == "targettarget" then
         local bar = GetTargetTargetHealthBar()
         if not bar then return end
-        
         local color = GetClassColor("targettarget")
         if color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
@@ -385,6 +363,17 @@ local function ColorUnitHealthBar(unit)
                 SetStatusBarTextFont(bar)
             end
         end
+        
+    elseif unit and unit:match("^party%d$") then
+        local bar = GetPartyHealthBar(unit)
+        if not bar then return end
+        local color = GetClassColor(unit)
+        if color then
+            bar:SetStatusBarColor(color.r, color.g, color.b)
+            bar:SetStatusBarDesaturated(true)
+            bar:SetStatusBarTexture(CUSTOM_STATUS_BAR_TEXTURE)
+            SetStatusBarTextFont(bar)
+        end
     end
     
     local bar
@@ -396,20 +385,20 @@ local function ColorUnitHealthBar(unit)
         bar = FocusFrame.healthbar
     elseif unit == "targettarget" then
         bar = GetTargetTargetHealthBar()
+    elseif unit and unit:match("^party%d$") then
+        bar = GetPartyHealthBar(unit)
     end
     
     if bar and bar.TextString then
         local currentText = GetSafeText(bar.TextString)
-        if currentText == nil then
-            return
-        end
+        if currentText == nil then return end
         if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
             pcall(TextStatusBar_UpdateTextString, bar)
         end
     end
 end
 
--- === 4. 添加职业图标及点击交易功能 ===
+-- === 添加职业图标及点击交易功能 ===
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
     
@@ -460,7 +449,6 @@ local function AddTradeIconToTargetFrame()
 
     hooksecurefunc(TargetFrame, "Update", function(self)
         if not self.icon then return end
-        
         if UnitExists(self.unit) and UnitIsPlayer(self.unit) then
             local coord = CLASS_ICON_TCOORDS[select(2, UnitClass(self.unit))]
             if coord then
@@ -475,7 +463,68 @@ local function AddTradeIconToTargetFrame()
     end)
 end
 
--- === 5. 主事件处理 ===
+-- ==========================================
+-- Hook 函数（必须放在 mainFrame 之前定义）
+-- ==========================================
+
+local function HookPartyFrames()
+    if PartyFrame and PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            if frame and not frame._touxiangPartyHooked then
+                frame._touxiangPartyHooked = true
+                frame:HookScript("OnShow", function(self)
+                    if self.unit then
+                        ColorUnitHealthBar(self.unit)
+                    end
+                end)
+            end
+        end
+    else
+        for i = 1, 4 do
+            local partyFrame = _G["PartyMemberFrame"..i]
+            if partyFrame and not partyFrame._touxiangPartyHooked then
+                partyFrame._touxiangPartyHooked = true
+                partyFrame:HookScript("OnShow", function()
+                    ColorUnitHealthBar("party"..i)
+                end)
+            end
+        end
+    end
+end
+
+local function HookToTFrame()
+    local totBar = GetTargetTargetHealthBar()
+    if totBar and totBar:GetParent() then
+        local totFrame = totBar:GetParent()
+        totFrame:HookScript("OnShow", function()
+            ColorUnitHealthBar("targettarget")
+        end)
+    end
+    if TargetFrameToT then
+        TargetFrameToT:HookScript("OnShow", function()
+            ColorUnitHealthBar("targettarget")
+        end)
+    end
+end
+
+local function HookMouseEvents(frame)
+    if not frame then return end
+    frame:HookScript("OnEnter", function()
+        local bar = frame.healthbar or frame.HealthBar
+        if bar and bar.TextString then
+            local currentText = GetSafeText(bar.TextString)
+            if currentText == nil then return end
+            if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
+                pcall(TextStatusBar_UpdateTextString, bar)
+            end
+        end
+    end)
+end
+
+-- ==========================================
+-- 主事件处理框架
+-- ==========================================
+
 local mainFrame = CreateFrame("Frame")
 mainFrame:RegisterEvent("PLAYER_LOGIN")
 mainFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -483,6 +532,8 @@ mainFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
 mainFrame:RegisterEvent("UNIT_HEALTH")
 mainFrame:RegisterEvent("UNIT_MAXHEALTH")
 mainFrame:RegisterEvent("UNIT_FACTION")
+mainFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
+mainFrame:RegisterEvent("PARTY_MEMBER_ENABLE")
 
 mainFrame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
@@ -502,18 +553,17 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         
         C_Timer.After(1, function()
             ColorUnitHealthBar("player")
+            if UnitExists("target") then ColorUnitHealthBar("target") end
+            if UnitExists("focus") then ColorUnitHealthBar("focus") end
+            if UnitExists("targettarget") then ColorUnitHealthBar("targettarget") end
             
-            if UnitExists("target") then
-                ColorUnitHealthBar("target")
+            -- 小队血条职业染色
+            for i = 1, 4 do
+                if UnitExists("party"..i) then
+                    ColorUnitHealthBar("party"..i)
+                end
             end
-            
-            if UnitExists("focus") then
-                ColorUnitHealthBar("focus")
-            end
-            
-            if UnitExists("targettarget") then
-                ColorUnitHealthBar("targettarget")
-            end
+            HookPartyFrames()
             
             ApplyFontToAllFrames()
         end)
@@ -521,7 +571,6 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "PLAYER_TARGET_CHANGED" then
         ColorUnitHealthBar("target")
         ColorUnitHealthBar("targettarget")
-        
         local targetHealth = GetTargetHealthBar()
         local targetMana = GetTargetManaBar()
         if targetHealth then SetStatusBarTextFont(targetHealth) end
@@ -536,9 +585,17 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
         if focusHealth then SetStatusBarTextFont(focusHealth) end
         if focusMana then SetStatusBarTextFont(focusMana) end
         
+    elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
+        for i = 1, 4 do
+            local pUnit = "party"..i
+            if UnitExists(pUnit) then
+                ColorUnitHealthBar(pUnit)
+            end
+        end
+        HookPartyFrames()
+        
     elseif event == "UNIT_FACTION" then
-        unit = ...
-        if unit == "target" or unit == "focus" or unit == "targettarget" then
+        if unit == "target" or unit == "focus" or unit == "targettarget" or (unit and unit:match("^party%d$")) then
             ColorUnitHealthBar(unit)
         end
         
@@ -557,9 +614,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             
             if bar and bar.TextString then
                 local currentText = GetSafeText(bar.TextString)
-                if currentText == nil then
-                    return
-                end
+                if currentText == nil then return end
                 if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
                     pcall(TextStatusBar_UpdateTextString, bar)
                 end
@@ -567,10 +622,14 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             
             ColorUnitHealthBar(unit)
         end
+        
+        if unit and unit:match("^party%d$") then
+            ColorUnitHealthBar(unit)
+        end
     end
 end)
 
--- === 6. Hook框架显示事件 ===
+-- === 框架显示事件 Hook ===
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
         ColorUnitHealthBar("target")
@@ -583,46 +642,16 @@ if FocusFrame then
     end)
 end
 
-local function HookToTFrame()
-    local totBar = GetTargetTargetHealthBar()
-    if totBar and totBar:GetParent() then
-        local totFrame = totBar:GetParent()
-        totFrame:HookScript("OnShow", function()
-            ColorUnitHealthBar("targettarget")
-        end)
-    end
-    
-    if TargetFrameToT then
-        TargetFrameToT:HookScript("OnShow", function()
-            ColorUnitHealthBar("targettarget")
-        end)
-    end
-end
-
 C_Timer.After(1.5, HookToTFrame)
-
-local function HookMouseEvents(frame)
-    if not frame then return end
-    
-    frame:HookScript("OnEnter", function()
-        local bar = frame.healthbar or frame.HealthBar
-        if bar and bar.TextString then
-            local currentText = GetSafeText(bar.TextString)
-            if currentText == nil then
-                return
-            end
-            if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
-                pcall(TextStatusBar_UpdateTextString, bar)
-            end
-        end
-    end)
-end
 
 HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
 
--- ========== 血量简写以万为单位 ==========
+-- ==========================================
+-- 血量/能量文字格式化（万/亿简写）
+-- ==========================================
+
 local numberFormatConfig = CreateAbbreviateConfig({
     {
         breakpoint = 1e10,
@@ -670,32 +699,26 @@ local numberFormatConfig = CreateAbbreviateConfig({
 
 local numberAbbrevOptions = {config = numberFormatConfig}
 
--- === 核心函数：格式化"当前值/最大值" ===
 local function FormatHealthValue(current, max)
     if not current or not max then return nil end
-    
     local success1, currentStr = pcall(AbbreviateNumbers, current, numberAbbrevOptions)
     local success2, maxStr = pcall(AbbreviateNumbers, max, numberAbbrevOptions)
-    
     if success1 and success2 then
         return currentStr .. "/" .. maxStr
     end
     return nil
 end
 
--- === 核心函数：只格式化当前值 ===
 local function FormatCurrentValue(current)
     if not current then return nil end
     local success, currentStr = pcall(AbbreviateNumbers, current, numberAbbrevOptions)
     return success and currentStr or tostring(current)
 end
 
--- === 获取显示模式 ===
 local function GetDisplayMode()
     return GetCVar("statusTextDisplay") or "NUMERIC"
 end
 
--- === 安全获取血量值 ===
 local function GetHealthValues(unit)
     if not unit then return nil, nil end
     local current = UnitHealth(unit)
@@ -706,7 +729,6 @@ local function GetHealthValues(unit)
     return nil, nil
 end
 
--- === 安全获取能量值 ===
 local function GetPowerValues(unit)
     if not unit then return nil, nil, nil end
     local powerType = UnitPowerType(unit)
@@ -718,24 +740,18 @@ local function GetPowerValues(unit)
     return nil, nil, powerType
 end
 
--- === 更新血量文字 ===
 local function UpdateHealthText(statusBar)
     if not statusBar or not statusBar.unit then return end
-    
     local unit = statusBar.unit
-    
     if UnitIsDead(unit) or UnitIsGhost(unit) then
         if statusBar.TextString then statusBar.TextString:SetText("") end
         if statusBar.RightText then statusBar.RightText:SetText("") end
         return
     end
-    
     local mode = GetDisplayMode()
     if mode == "PERCENT" then return end
-    
     local current, max = GetHealthValues(unit)
     if not current or not max then return end
-    
     if mode == "BOTH" then
         local formattedCurrent = FormatCurrentValue(current)
         if statusBar.RightText then
@@ -754,19 +770,14 @@ local function UpdateHealthText(statusBar)
     end
 end
 
--- === 更新能量文字 ===
 local function UpdatePowerText(statusBar)
     if not statusBar or not statusBar.unit then return end
-    
     local unit = statusBar.unit
     local mode = GetDisplayMode()
     if mode == "PERCENT" then return end
-    
     local current, max, powerType = GetPowerValues(unit)
     if not current then return end
-    
     local isMana = (powerType == 0)
-    
     if mode == "BOTH" then
         if statusBar.RightText then
             local formattedCurrent = FormatCurrentValue(current)
@@ -783,7 +794,6 @@ local function UpdatePowerText(statusBar)
         if isMana then
             local formattedValue = FormatHealthValue(current, max)
             local displayText = formattedValue or tostring(current)
-            
             if statusBar.TextString then
                 statusBar.TextString:SetText(displayText)
             end
@@ -802,39 +812,30 @@ local function UpdatePowerText(statusBar)
     end
 end
 
--- === 血条 Hook 函数 ===
 local function HookHealthBar(statusBar, unit)
     if not statusBar or statusBar._touxiangshuzhi_hooked then return end
     statusBar._touxiangshuzhi_hooked = true
-
     if not statusBar.unit and unit then
         statusBar.unit = unit
     end
-    
     SetStatusBarTextFont(statusBar)
-    
     statusBar:HookScript("OnUpdate", function(self)
         UpdateHealthText(self)
     end)
 end
 
--- === 能量条 Hook 函数 ===
 local function HookPowerBar(statusBar, unit)
     if not statusBar or statusBar._touxiangpower_hooked then return end
     statusBar._touxiangpower_hooked = true
-
     if not statusBar.unit and unit then
         statusBar.unit = unit
     end
-    
     SetStatusBarTextFont(statusBar)
-    
     statusBar:HookScript("OnUpdate", function(self)
         UpdatePowerText(self)
     end)
 end
 
--- === 兼容旧调用：Hook状态条（自动识别类型）===
 local function HookStatusBar(statusBar, unit)
     local name = statusBar:GetName() or ""
     if name:find("Mana") or name:find("Power") or statusBar.powerType then
@@ -844,40 +845,21 @@ local function HookStatusBar(statusBar, unit)
     end
 end
 
--- === 手动更新目标框架（使用动态查找）===
 local function UpdateTargetFrame()
     local healthBar = GetTargetHealthBar()
     local manaBar = GetTargetManaBar()
-    
-    if healthBar then 
-        UpdateHealthText(healthBar) 
-        SetStatusBarTextFont(healthBar)
-    end
-    if manaBar then 
-        UpdatePowerText(manaBar) 
-        SetStatusBarTextFont(manaBar)
-    end
+    if healthBar then UpdateHealthText(healthBar); SetStatusBarTextFont(healthBar) end
+    if manaBar then UpdatePowerText(manaBar); SetStatusBarTextFont(manaBar) end
     
     local focusHealth = GetFocusHealthBar()
     local focusMana = GetFocusManaBar()
-    
-    if focusHealth then 
-        UpdateHealthText(focusHealth) 
-        SetStatusBarTextFont(focusHealth)
-    end
-    if focusMana then 
-        UpdatePowerText(focusMana) 
-        SetStatusBarTextFont(focusMana)
-    end
+    if focusHealth then UpdateHealthText(focusHealth); SetStatusBarTextFont(focusHealth) end
+    if focusMana then UpdatePowerText(focusMana); SetStatusBarTextFont(focusMana) end
     
     local totBar = GetTargetTargetHealthBar()
-    if totBar then 
-        UpdateHealthText(totBar) 
-        SetStatusBarTextFont(totBar)
-    end
+    if totBar then UpdateHealthText(totBar); SetStatusBarTextFont(totBar) end
 end
 
--- === 注册Hook（保留原有全局Hook作为后备）===
 if UnitFrameHealthBar_OnUpdate then
     hooksecurefunc("UnitFrameHealthBar_OnUpdate", UpdateHealthText)
 end
@@ -885,7 +867,7 @@ if UnitFrameManaBar_OnUpdate then
     hooksecurefunc("UnitFrameManaBar_OnUpdate", UpdatePowerText)
 end
 
--- === 事件处理框架 ===
+-- === 血量/能量文字事件处理 ===
 local healthTextFrame = CreateFrame("Frame")
 healthTextFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 healthTextFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
@@ -897,20 +879,16 @@ healthTextFrame:RegisterEvent("UNIT_POWER_UPDATE")
 healthTextFrame:SetScript("OnEvent", function(self, event, unit)
     if event == "PLAYER_TARGET_CHANGED" then
         UpdateTargetFrame()
-        
         local healthBar = GetTargetHealthBar()
         local manaBar = GetTargetManaBar()
-        
         if healthBar then HookHealthBar(healthBar, "target") end
         if manaBar then HookPowerBar(manaBar, "target") end
-        
         local totBar = GetTargetTargetHealthBar()
         if totBar then HookHealthBar(totBar, "targettarget") end
         
     elseif event == "PLAYER_FOCUS_CHANGED" then
         local healthBar = GetFocusHealthBar()
         local manaBar = GetFocusManaBar()
-        
         if healthBar then HookHealthBar(healthBar, "focus") end
         if manaBar then HookPowerBar(manaBar, "focus") end
         
@@ -972,7 +950,6 @@ initFrame:SetScript("OnEvent", function(self, event)
             local manaBar = GetTargetManaBar()
             if healthBar then HookHealthBar(healthBar, "target") end
             if manaBar then HookPowerBar(manaBar, "target") end
-            
             local totBar = GetTargetTargetHealthBar()
             if totBar then HookHealthBar(totBar, "targettarget") end
         end
@@ -993,6 +970,7 @@ end)
 ----------------------
 ------ 一些小修改 -------
 ----------------------
+
 -- 隐藏玩家头像伤害治疗数字
 if PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain then
     local hitIndicator = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator
@@ -1007,7 +985,7 @@ if PetHitIndicator then
     PetHitIndicator.Show = function() end
 end
 
--- 隐藏休息区动画（框体边缘闪光和Z字形动画效果）
+-- 隐藏休息区动画
 if PlayerFrame_UpdateStatus then
     hooksecurefunc("PlayerFrame_UpdateStatus", function()
         if PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain then
@@ -1034,7 +1012,6 @@ petFrame:RegisterEvent("CVAR_UPDATE")
 petFrame:SetScript("OnEvent", function()
     C_Timer.After(0.1, function()
         local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
-        
         for _, text in ipairs(texts) do
             if text and text:IsObjectType("FontString") then
                 text:Hide()

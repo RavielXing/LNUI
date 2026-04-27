@@ -434,6 +434,7 @@ Cell.defaults.layout = {
             ["size"] = {{13, 13}, {17, 17}},
             ["showDuration"] = false,
             ["showAnimation"] = true,
+            ["showStack"] = true,
             ["showTooltip"] = false,
             ["enableBlacklistShortcut"] = false,
             ["num"] = 3,
@@ -471,7 +472,10 @@ Cell.defaults.layout = {
             ["position"] = {"TOP", "button", "TOP", 0, 3},
             ["frameLevel"] = 25,
             ["size"] = {18, 18},
-            ["privateAuraOptions"] = {true, false},
+            ["privateAuraOptions"] = {true, false, 1, false, 1},
+            ["numPerLine"] = 1,
+            ["spacing"] = {1, 1},
+            ["orientation"] = "left-to-right",
         }, -- 25
         {
             ["name"] = "Targeted Spells",
@@ -479,6 +483,7 @@ Cell.defaults.layout = {
             ["type"] = "built-in",
             ["enabled"] = true,
             ["showAllSpells"] = false,
+            ["displayMode"] = "Both",
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", -4, 4},
             ["frameLevel"] = 50,
             ["size"] = {20, 20},

@@ -21,6 +21,7 @@ local RING_COLOR_NORMAL = {0.4, 1, 0.8, 0.85}
 local RING_COLOR_ALARM = {1, 0.2, 0.2, 0.9} -- 红色警示
 local TargetEndTime = 0 -- 记录当前圆环预计结束的时间点
 local CurrentRingIsCastSensitive = false -- 新增：记录当前圆环是否受施法控制
+local Lindormi = false
 -- local modelFrame = CreateFrame("PlayerModel")
 local AudioTimeline = {
     [1698] = {
@@ -600,8 +601,8 @@ local AudioTimeline = {
 }
 
 local PrivateAuraList = {
-    [1252733] = "XiaoXinJiTui", -- 涌煞奔虚风狂疾幻
-    [154132]  = "NiBeiYiShang", -- 击魂重魄热焚灼命
+    [1252733] = "XiaoXinJiTui", -- 疾风奔涌
+    [154132]  = "NiBeiYiShang", -- 灼热重击
     [1279002] = "TanKeGuoYuan", -- 小的波是击怒冲虚
     [1253511] = "XiaoGuaiDingNi", -- 击邪追煞燃魔爆鬼
     [154150]  = "ZhuYiJianShang", -- 线炽光耀脉芒炽耀
@@ -803,7 +804,8 @@ local PrivateAuraList = {
     -- [1282470] = ".ogg", -- 黑暗类星体
     -- [1284984] = ".ogg", -- 黯灭协奏
     -- [1253031] = ".ogg", -- 闪烁
-    [1279512] = "ZhuYiZhanWei.ogg", -- 星辰裂片
+    [1279512] = "SheXianDianNi.ogg", -- 星辰裂片
+    [1285510] = "SheXianDianNi.ogg", -- 星辰裂片
     -- [1282016] = ".ogg", -- 湮灭之虹
     [1284527] = "MiaoZhunHeiQiu.ogg", -- 充电
     -- [1284531] = ".ogg", -- 凋零
@@ -1217,8 +1219,8 @@ local EventSoundData = {
     [385] = {"MuBiaoShiNi.ogg", 0}, -- 虚空飞羽 (1242091)
     [128] = {"FenTanShangHai.ogg", 1}, -- 贝洛朗的燃烬 (1241282)
 
-    -- 至暗之夜降临
-    [632] = {"ZhunBeiSheQiu.ogg", 2}, -- 充电 (1284525)
+    -- 至暗之夜降临    
+    [632] = {"MiaoZhunHeiQiu.ogg", 0}, -- 充电 (1284525)
     [259] = {"JieDuanZhuanHuan.ogg", 1}, -- 全蚀 (1261871)
     [261] = {"XiHeiQiu.ogg", 1}, -- 圣光虹吸 (1266897)
     [364] = {"TanKeChengShang.ogg", 1, {TANK = true}}, -- 天穹之枪 (1267049)
@@ -1226,10 +1228,10 @@ local EventSoundData = {
     [257] = {"ZhunBeiHuWeiDaDuanHuWeiZhuanHuoShuiJing.ogg", 1}, -- 护卫棱镜 (1251386)
     -- [434] = {".ogg", 1}, -- 宇宙裂变 (1282249)
     -- [363] = {".ogg", 1}, -- 断离 (1276202)
-    -- [437] = {".ogg", 1}, -- 星辰裂片 (1282441)
+    [437] = {"SheXianDianNi.ogg", 0}, -- 星辰裂片 (1282441)
     [435] = {"DuoKaiLianXian.ogg", 1}, -- 核心收割 (1282412)
-    -- [362] = {".ogg", 1}, -- 死亡安魂曲 (1273158)
-    [255] = {"ZhunBeiFuWenLiangMiaoSanErYi.ogg", 2}, -- 死亡挽歌 (1244412)
+    -- [362] = {".ogg", 1}, -- 死亡安魂曲 (1273158)    
+    [255] = {"FuWenDianNi.ogg", 0}, -- 死亡挽歌 (1244412)
     [433] = {"JieDuanZhuanHuan.ogg", 1}, -- 深入黑暗之井 (1282047)
     -- [258] = {".ogg", 1}, -- 破碎天空 (1249796)
     -- [636] = {".ogg", 1}, -- 终结棱柱 (1284931)
@@ -1238,7 +1240,7 @@ local EventSoundData = {
     [263] = {"KuaiJinZhaoZiQiMiaoKuaiPao.ogg", 1}, -- 黑暗天使长 (1250898)
     [262] = {"DuoKaiXingZuo.ogg", 1}, -- 黑暗星座 (1266388)
     [436] = {"JieDuanZhuanHuan.ogg", 1}, -- 黑暗熔毁 (1281194)
-    -- [650] = {".ogg", 1}, -- 黑暗符文 (1249609)
+    -- [650] = {"FuWenDianNi.ogg", 0}, -- 黑暗符文 (1249609)
     [649] = {"ZhuYiSheXian.ogg", 1}, -- 黑暗类星体 (1279420)
     -- [644] = {".ogg", 1}, -- 黯灭协奏 (1284980)
 }
@@ -1271,6 +1273,8 @@ local EventSoundData2 = {
     [49]  = {"ZhiLiaoYuPu.ogg", 2, {HEALER = true}}, -- 裂隙涌现 (1251021)
     [119] = {"ZhunBeiDianMing.ogg", 2}, -- 吞噬瘴气 (1257085)
     -- 至暗之夜降临
+    [255] = {"ZhunBeiFuWenLiangMiaoSanErYi.ogg", 2}, -- 死亡挽歌 (1244412)
+    [632] = {"ZhunBeiSheQiu.ogg", 2}, -- 充电 (1284525)
     [435] = {"ZhiLiaoYuPu.ogg", 2, {HEALER = true}}, -- 核心收割 (1282412)
     -- [632] = {"ZhiLiaoYuPu.ogg", 2, {HEALER = true}}, -- 充电 (1284525)
     -- 贝洛朗，奥的子嗣
@@ -1493,6 +1497,7 @@ frame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
+frame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 frame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 frame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
@@ -1581,6 +1586,25 @@ frame:SetScript("OnEvent", function(self, event, ...)
             hasPlayedSiJiaoTingYuan = true
         end
         return
+
+    elseif event == "NAME_PLATE_UNIT_ADDED" then
+        local unit = ...  
+        if unit and unit:find("nameplate") and UnitCanAttack("player", unit) then
+            local currentMapID = C_Map.GetBestMapForUnit("player") or 0
+            local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
+            if currentMapID == 184 and keyLevel >= 12 then                   
+                local actualLevel = UnitLevel(unit)
+                local classification = UnitClassification(unit)
+                local unitPowerType = UnitPowerType(unit)   
+                local sex = UnitSex(unit)
+                local auraData = C_UnitAuras.GetAuraDataByIndex(unit, 3, "HELPFUL")                 
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 2 and auraData then     
+                    Lindormi = true
+                    return
+                end
+            end         
+        end
+
     elseif event == "UNIT_SPELLCAST_START" then
         -- print("当前机制文字: " .. (GetTopWidgetText() or "没找到"))
         -- UnitAffectingCombat(unit)
@@ -1680,6 +1704,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
         -- local creatureFamily, familyID = UnitCreatureFamily(unitTarget)
         -- local maxhealthMod = GetUnitMaxHealthModifier(unitTarget)
+        -- local raceID = UnitRace(unitTarget)
         -- print(maxhealthMod)
         -- C_Timer.After(0.1, function()
         --     modelFrame:SetUnit(unitTarget) 
@@ -1801,7 +1826,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)   
-                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 2, "HELPFUL") 
+                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 3, "HELPFUL") 
                 local sex = UnitSex(unitTarget)
                 if actualLevel == PLAYER_LEVEL and unitPowerType == 0 and classification == "elite" and auraData and sex == 2 then                    
                     PlaySoundFile(MEDIA_PATH .. "XuKongBaoFa.ogg", "Master")
@@ -1812,7 +1837,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0
             local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
-            if currentMapID == 184 and keyLevel >= 12 then                   
+            if currentMapID == 184 and keyLevel >= 12 and Lindormi == false then                   
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)   
@@ -1833,14 +1858,30 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0
             local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
-            if currentMapID == 184 and keyLevel >= 12 then                   
+            
+            -- 移除外层的 Lindormi == false 限制，允许进入判断
+            if currentMapID == 184 and keyLevel >= 12 then 
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)   
                 local sex = UnitSex(unitTarget)
-                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 2, "HELPFUL") 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 2 and not auraData then                    
+                
+                -- 获取 Aura 数据
+                local auraData2 = C_UnitAuras.GetAuraDataByIndex(unitTarget, 2, "HELPFUL") 
+                local auraData3 = C_UnitAuras.GetAuraDataByIndex(unitTarget, 3, "HELPFUL") 
+                
+                -- 核心逻辑修改：
+                local auraCheck = false
+                if Lindormi == false then
+                    auraCheck = not auraData2
+                else
+                    auraCheck = not auraData3
+                end
+
+                -- 在最终条件判断中使用 auraCheck
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 2 and auraCheck then 
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
+                    
                     if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
                         PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")
                     else
@@ -1853,7 +1894,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     
                     -- local castInfo = { UnitCastingInfo(unitTarget) }
                     -- local spellName = castInfo[1]
-                 
                     -- if not C_CombatAudioAlert.IsEnabled() then C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), spellName, 1, C_TTSSettings.GetSpeechVolume()) end
                 end
             end         
@@ -2355,7 +2395,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)   
-                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 2, "HELPFUL") 
+                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 3, "HELPFUL") 
                 local sex = UnitSex(unitTarget)
                 if interruptedBy and actualLevel == PLAYER_LEVEL and unitPowerType == 0 and classification == "elite" and sex == 2 and auraData then
                     local testEventInfo = {
@@ -2458,6 +2498,23 @@ frame:SetScript("OnEvent", function(self, event, ...)
             StartCircleTimerBySeconds(4.5)
             return
         end
+        if currentEncounterID == 3183 and encounterWarningInfo.severity == 1 then
+            local _, _, difficultyID = GetInstanceInfo()
+            
+            -- 定义默认时间为 3.9 秒（普通/英雄）
+            local timerDuration = 3.9
+            
+            -- 如果是史诗难度（ID 16），则改为 2.9 秒
+            if difficultyID == 16 then
+                timerDuration = 2.9
+            end
+
+            -- 执行计时器
+            StartCircleTimerBySeconds(timerDuration)
+            
+            -- 如果你的逻辑要求匹配成功后不再执行后续代码，可以在这里 return
+            return 
+        end
         if startTime ~= 0 or currentEncounterID ~= 0 then 
             return 
         end
@@ -2512,6 +2569,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         return
     elseif event == "PLAYER_ENTERING_WORLD" then
         hasPlayedSiJiaoTingYuan = false
+        Lindormi = false
         return
     elseif event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
         local subZone = GetSubZoneText()

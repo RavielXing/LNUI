@@ -47,7 +47,7 @@
     <Include file="..\..\WorldFlightMap\CfgWorldFlightMap.lua"/>	
     <Include file="..\..\MidnightRatings\CfgMidnightRatings.lua"/>
     <Include file="..\..\EnhancedMenu\CfgEnhancedMenu.lua"/>
-    <Include file="..\..\DoYouNeedThat\CfgDoYouNeedThat.lua"/>
+    <Include file="..\..\PersonalLootHelper\CfgPersonalLootHelper.lua"/>
     <Include file="..\..\Krowi_ExtendedVendorUI\CfgKrowi_ExtendedVendorUI.lua"/>
     <Include file="..\..\TeleportMenu\CfgTeleportMenu.lua"/>
     <Include file="..\..\CanIMogIt\CfgCanIMogIt.lua"/>

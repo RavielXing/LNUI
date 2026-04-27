@@ -18,6 +18,7 @@ local GameTooltip = GameTooltip
 local str_gsub = string.gsub
 local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
+local string_find = string.find
 
 -- ==========================================
 -- secret string 安全复制（12.0 兼容性修复）
@@ -1193,6 +1194,7 @@ function ChannelBar:Rebuild()
 end
 
 -- 频道简化功能
+-- 优化：添加快速路径检测，避免无匹配文本时的全模式遍历
 local function OptimizeChatMessages()
     -- 如果已经优化过，直接返回成功
     if chatMessagesOptimized then return true end
@@ -1223,21 +1225,24 @@ local function OptimizeChatMessages()
                     return orig(frame, text, ...)
                 end
                 
-                -- 处理文本替换（仅对安全文本进行操作）
+                -- 快速路径：如果文本中不存在频道链接特征，跳过所有模式匹配
                 local result = processedText
-                local success, processed = pcall(function()
-                    local temp = processedText
-                    for _, p in ipairs(REPLACE_PATTERNS) do
-                        temp = str_gsub(temp, p.pattern, p.replace)
+                if string_find(processedText, "|h%[") then
+                    -- 处理文本替换（仅对安全文本进行操作）
+                    local success, processed = pcall(function()
+                        local temp = processedText
+                        for _, p in ipairs(REPLACE_PATTERNS) do
+                            temp = str_gsub(temp, p.pattern, p.replace)
+                        end
+                        return temp
+                    end)
+                    
+                    if success then
+                        result = processed
+                    else
+                        -- 如果处理失败，使用原始文本
+                        result = text
                     end
-                    return temp
-                end)
-                
-                if success then
-                    result = processed
-                else
-                    -- 如果处理失败，使用原始文本
-                    result = text
                 end
                 
                 return orig(frame, result, ...)

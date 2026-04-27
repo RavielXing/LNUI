@@ -691,6 +691,8 @@ local rules = {
 				ExternalDefensive = false,
 				SpellId = 121471,
 				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
+				CanCancelEarly = true,
+				MinCancelDuration = 11,
 			}, -- Subtlety Rogue: Shadow Blades
 			{
 				BuffDuration = 18,
@@ -700,6 +702,8 @@ local rules = {
 				ExternalDefensive = false,
 				SpellId = 121471,
 				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
+				CanCancelEarly = true,
+				MinCancelDuration = 11,
 			}, -- Shadow Blades +2s (set bonus)
 			{
 				BuffDuration = 20,
@@ -709,6 +713,8 @@ local rules = {
 				ExternalDefensive = false,
 				SpellId = 121471,
 				ExcludeFromPrediction = true, -- Shadow Dance (also IMPORTANT) cannot be distinguished without duration
+				CanCancelEarly = true,
+				MinCancelDuration = 11,
 			}, -- Shadow Blades +4s (set bonus)
 		},
 		[1467] = {
@@ -756,6 +762,7 @@ local rules = {
 				RequiresEvidence = "UnitFlags",
 				SpellId = 378441,
 				RequiresTalent = { 5463, 5464, 5619 },
+				PvPOnly = true,
 			}, -- Time Stop (PvP talent)
 		}, -- Augmentation Evoker: Obsidian Scales
 		[264] = { -- Restoration Shaman
@@ -869,6 +876,7 @@ local rules = {
 				CanCancelEarly = true,
 				SpellId = 186265,
 				RequiresEvidence = "UnitFlags",
+				ExcludeFromPrediction = true,
 			}, -- Aspect of the Turtle
 			{
 				BuffDuration = 6,
@@ -879,6 +887,7 @@ local rules = {
 				MinDuration = true,
 				SpellId = 264735,
 				MaxCharges = 2,
+				RequiresEvidence = false,
 			}, -- Survival of the Fittest
 			{
 				BuffDuration = 8,
@@ -889,7 +898,27 @@ local rules = {
 				MinDuration = true,
 				SpellId = 264735,
 				MaxCharges = 2,
+				RequiresEvidence = false,
 			}, -- Survival of the Fittest + Survival of the Fittest talent (+2s)
+			{
+				BuffDuration = 3,
+				Cooldown = 60,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				SpellId = 109304,
+				RequiresTalent = 430709,
+			}, -- Exhilaration (Dark Ranger: applies 3s SotF)
+			{
+				BuffDuration = 10,
+				Cooldown = 120,
+				BigDefensive = false,
+				ExternalDefensive = true,
+				Important = false,
+				CastableOnOthers = true,
+				SpellId = 53480,
+				RequiresTalent = 53480,
+			}, -- Roar of Sacrifice
 		},
 		DRUID = {
 			{
@@ -1012,6 +1041,7 @@ local rules = {
 				MinCancelDuration = 0.5,
 				SpellId = 204336,
 				RequiresTalent = { 3620, 3622, 715 },
+				PvPOnly = true,
 			}, -- Grounding Totem (PvP talent, consumed in 0.5-3s)
 		},
 		WARLOCK = {
@@ -1067,6 +1097,7 @@ local rules = {
 				RequiresEvidence = "UnitFlags",
 				SpellId = 378441,
 				RequiresTalent = { 5463, 5464, 5619 },
+				PvPOnly = true,
 			}, -- Time Stop (PvP talent)
 		},
 	},

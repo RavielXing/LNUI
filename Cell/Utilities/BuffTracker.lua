@@ -349,7 +349,7 @@ local enabled
 local myUnit = ""
 local hasBuffProvider
 
-local fl function Reset(which)
+local function Reset(which)
     if not which or which == "available" then
         for k, v in pairs(available) do
             available[k] = false
@@ -463,20 +463,8 @@ local function ShowMover(show)
 end
 Cell.RegisterCallback("ShowMover", "BuffTracker_ShowMover", ShowMover)
 
--------------------------------------------------
 -- buttons
 -------------------------------------------------
-local sendChannel
-local function UpdateSendChannel()
-    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
-        sendChannel = "INSTANCE_CHAT"
-    elseif IsInRaid() then
-        sendChannel = "RAID"
-    else
-        sendChannel = "PARTY"
-    end
-end
-
 local function CreateBuffButton(parent, buff)
     local b = CreateFrame("Button", nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
     if parent then b:SetFrameLevel(parent:GetFrameLevel() + 1) end
@@ -498,8 +486,10 @@ local function CreateBuffButton(parent, buff)
         if button == "RightButton" and (down == GetCVarBool("ActionButtonUseKeyDown")) then
             local msg = GetUnaffectedString(buff)
             if msg then
-                UpdateSendChannel()
-                SendChatMessage(msg, sendChannel)
+                local sendChannel = F.GetGroupCommChannel()
+                if sendChannel then
+                    F.TrySendChatMessage(msg, sendChannel)
+                end
             end
         end
     end)
@@ -753,10 +743,7 @@ local function CheckUnit(unit, updateBtn)
     hasBuffFromMe[unit] = nil
 
     if UnitIsConnected(unit) and UnitIsVisible(unit) and not UnitIsDeadOrGhost(unit) then
-        local guid = UnitGUID(unit)
-        -- LGI indexes its cache by GUID; a secret GUID would throw on the table lookup.
-        if Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(guid) then return end
-        local info = LGI:GetCachedInfo(guid)
+        local info = LGI:GetCachedInfo(UnitGUID(unit))
         local spec = info and info.specId
         local required = spec and requiredBuffs[spec]
 

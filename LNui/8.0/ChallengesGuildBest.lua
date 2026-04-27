@@ -68,7 +68,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.text = MPDisplay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         MPDisplay.text:SetPoint("TOPLEFT", MPDisplay, "TOPLEFT", 8, -8)
         MPDisplay.text:SetJustifyH("LEFT")
-        MPDisplay:SetWidth(184)
+        -- 宽度改为动态计算，不再固定
         MPDisplay:SetMovable(true)
         MPDisplay:EnableMouse(true)
         MPDisplay:RegisterForDrag("LeftButton")
@@ -154,8 +154,20 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end
 
     local function UpdatePanelDisplay()
+        -- 先放开宽度限制，测量文本自然宽度
+        MPDisplay.text:SetWidth(0)
+        
         local displayText = GetMythicPlusDataForPanel()
         MPDisplay.text:SetText(displayText)
+        
+        local textWidth = MPDisplay.text:GetStringWidth()
+        -- 目标宽度 = 文本宽度 + 左右边距(8+8=16)
+        -- 最小150防止太窄，最大450防止超长（可按喜好改）
+        local targetWidth = math.min(math.max(textWidth + 16, 150), 450)
+        
+        MPDisplay:SetWidth(targetWidth)
+        -- 再把文本宽度设回面板可用宽度，保证后续换行正确
+        MPDisplay.text:SetWidth(targetWidth - 16)
         
         local height = MPDisplay.text:GetStringHeight() + 16
         MPDisplay:SetHeight(math.max(height, 60))

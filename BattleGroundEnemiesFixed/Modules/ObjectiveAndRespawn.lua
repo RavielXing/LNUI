@@ -75,12 +75,12 @@ local orbSpells = {
 }
 
 -- Helper: Find the correct button for an arena orb carrier
--- Uses full PID matching and handles bidirectional cleanup when orbs change hands
--- Searches both Enemies and Allies since arena tokens cover both factions
+-- Enemy side uses PID matching (needed — arena tokens to unknown-identity
+-- enemies). Ally side uses the direct token map — no PID for allies, ever.
 local function GetOrbCarrierButton(unitID)
   BattleGroundEnemies:ClearScanCycleCache()
   local matchedButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Enemies", true)
-    or BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Allies", true)
+    or BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitID)
 
   if not matchedButton then
     return nil
@@ -153,12 +153,11 @@ local function CheckAllOrbs()
 end
 
 -- Helper: Find the correct button for a flag carrier
--- Uses full PID matching and handles bidirectional cleanup when flags change hands
--- Searches both Enemies and Allies since arena tokens cover both factions
+-- Enemy side uses PID matching. Ally side uses the direct token map — no PID.
 local function GetFlagCarrierButton(unitID)
   BattleGroundEnemies:ClearScanCycleCache()
   local matchedButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Enemies", true)
-    or BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Allies", true)
+    or BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitID)
 
   if not matchedButton then
     return nil
@@ -243,6 +242,11 @@ objectiveEventFrame:RegisterEvent("UPDATE_UI_WIDGET")
 objectiveEventFrame:RegisterEvent("UNIT_CLASSIFICATION_CHANGED")
 objectiveEventFrame:RegisterEvent("ARENA_OPPONENT_UPDATE")
 objectiveEventFrame:SetScript("OnEvent", function(self, event, ...)
+  -- PvE hard gate: UPDATE_UI_WIDGET fires constantly for raid boss widgets.
+  -- Stop all objective processing outside PvP instances.
+  if not BattleGroundEnemies:IsInPvPInstance() then
+    return
+  end
   if event == "UPDATE_UI_WIDGET" then
     local widgetInfo = ...
     if not widgetInfo or not widgetInfo.widgetID then
@@ -306,6 +310,9 @@ function objectiveAndRespawn:AttachToPlayerButton(playerButton)
   frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
   frame:SetScript("OnEvent", function(self, event, ...)
+    if not BattleGroundEnemies:IsInPvPInstance() then
+      return
+    end
     if self[event] then
       self[event](self, ...)
     end

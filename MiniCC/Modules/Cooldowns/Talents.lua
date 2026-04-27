@@ -295,6 +295,8 @@ local SpecDurationModifiers = {
 			{ { SpellId = 357170, Amount = 30, Mult = true } }, -- rank 2
 		},
 	},
+	-- Restoration Druid: Regenerative Heartwood: Ironbark +4s
+	[105] = { [392116] = { { { SpellId = 102342, Amount = 4 } } } },
 }
 
 -- Assumed talent ranks used when no real talent data is available for a unit.
@@ -307,6 +309,7 @@ local ClassDefaultTalentRanks = {
 	HUNTER = {
 		[1258485] = 1, -- Improved Aspect of the Turtle: Turtle -30s (nearly universal)
 		[459450] = 1,  -- Survival of the Fittest: +1 charge (nearly universal)
+		[53480] = 1,   -- Roar of Sacrifice (universal)
 	},
 	MAGE = {
 		[382424] = 2, -- Winter's Protection: Ice Block/Ice Cold -60s at rank 2 (nearly universal)

@@ -36,35 +36,41 @@ end
 
 local origs = {}
 
--- 消息缓存
-local messageCache = {}
-local cacheOrder = {}
+-- 消息缓存（环形缓冲区设计，减少 table 移动开销）
 local MAX_CACHE = 200
+local messageCache = {}
+local cacheIds = {}      -- 环形数组，存储 id
+local cacheWriteIdx = 0  -- 写入位置指针
 
 local function StoreMessage(cleanText)
-    local id = tostring(time()) .. "_" .. tostring(math.random(100000, 999999))
-    messageCache[id] = cleanText
-    table.insert(cacheOrder, id)
-    
-    if #cacheOrder > MAX_CACHE then
-        local oldId = table.remove(cacheOrder, 1)
+    cacheWriteIdx = cacheWriteIdx + 1
+    local slot = (cacheWriteIdx - 1) % MAX_CACHE + 1
+    local oldId = cacheIds[slot]
+    if oldId then
         messageCache[oldId] = nil
     end
+    local id = tostring(time()) .. "_" .. cacheWriteIdx
+    cacheIds[slot] = id
+    messageCache[id] = cleanText
     return id
 end
 
 -- 核心：通过字节重建彻底切断字符串污染（工业级清洗）
+-- 优化：复用单个 table，避免 bytes + chars 双表分配
+local reusableByteTable = {}
 local function DetaintString(str)
     if not str or type(str) ~= "string" then return "" end
     local success, result = pcall(function()
         -- 转为字节数组（读取操作，对secret安全）
+        -- 复用 table 减少分配，但 pcall 内每次仍需清理
+        local t = reusableByteTable
+        wipe(t)
         local bytes = {str:byte(1, -1)}
-        local chars = {}
         for i = 1, #bytes do
-            chars[i] = string.char(bytes[i])
+            t[i] = string.char(bytes[i])
         end
         -- 重建为全新字符串，与原始tainted字符串无引用关系
-        return table.concat(chars)
+        return table.concat(t)
     end)
     return success and result or ""
 end
@@ -118,16 +124,16 @@ local function AddMessage(self, text, ...)
         local cvalue = GetCVar("showTimestamps")
         if cvalue == "none" then return text end
         
-        local date = BetterDate(cvalue, time())
+        local dateStr = BetterDate(cvalue, time())
         
         -- 步骤1：彻底清洗输入文本（切断污染）
         local safeText = DetaintString(text)
         if safeText == "" then return text end
         
         -- 步骤2：处理时间戳前缀
-        if safeText:sub(1, #date) == date then
-            local messageContent = safeText:sub(#date + 1)
-            local fullText = date .. " " .. messageContent
+        if safeText:sub(1, #dateStr) == dateStr then
+            local messageContent = safeText:sub(#dateStr + 1)
+            local fullText = dateStr .. " " .. messageContent
             
             -- 步骤3：准备复制文本（从已清洗的字符串操作）
             local cleanText = CleanTextForCopy(fullText)
@@ -135,15 +141,15 @@ local function AddMessage(self, text, ...)
             
             -- 步骤4：构造带链接的时间戳（使用format创建新字符串）
             local linkedTimestamp = format("|cFFFFFF00|H%s:%s|h%s|h|r", 
-                LINK_NAME, messageId, date)
+                LINK_NAME, messageId, dateStr)
             
             return linkedTimestamp .. " " .. messageContent
         else
             -- 没有时间戳前缀的情况
-            local cleanText = CleanTextForCopy(date .. " " .. safeText)
+            local cleanText = CleanTextForCopy(dateStr .. " " .. safeText)
             local messageId = StoreMessage(cleanText)
             local linkedTimestamp = format("|cFFFFFF00|H%s:%s|h%s|h|r", 
-                LINK_NAME, messageId, date)
+                LINK_NAME, messageId, dateStr)
             return linkedTimestamp .. " " .. safeText
         end
     end)
@@ -261,10 +267,15 @@ _G.ChatTimestampCopy = {
         db.autoEnableTimestamp = value
     end,
     GetCacheSize = function()
-        return #cacheOrder
+        local count = 0
+        for _ in pairs(messageCache) do
+            count = count + 1
+        end
+        return count
     end,
     ClearCache = function()
         wipe(messageCache)
-        wipe(cacheOrder)
+        wipe(cacheIds)
+        cacheWriteIdx = 0
     end
 }

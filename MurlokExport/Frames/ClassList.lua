@@ -111,7 +111,7 @@ ClassConfig = {
 ClassListFrameMixin = {}
 function ClassListFrameMixin:OnLoad()
 	local tabConfig = {}
-	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, content = "mm+", atlas = "GM-icon-difficulty-mythicSelected"}
+	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, content = "m+", atlas = "GM-icon-difficulty-mythicSelected"}
 	tabConfig[2] = {title = MURLOKEXPORT_TAB_SOLO_PVP, content = "solo", atlas = "UI-HUD-UnitFrame-Player-PVP-FFAIcon"}
 	tabConfig[3] = {title = MURLOKEXPORT_TAB_2V2_PVP, content = "2v2", atlas = "UI-EventPoi-pvp"}
 	tabConfig[4] = {title = MURLOKEXPORT_TAB_3V3_PVP, content = "3v3", atlas = "pvptalents-warmode-swords"}

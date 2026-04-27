@@ -107,8 +107,8 @@ local TTIF_DefaultConfig = {
 	if_showInstanceLockDifficulty = true,
 	
 	if_showIcon = true,
-	if_smartIcons = false, --LNui
-	if_smartIconsShowStackCount = true,
+	if_smartIcons = true,
+	if_smartIconsShowStackCount = false, --LNui
 	if_stackCountToTooltip = "none",
 	if_showIconId = false,
 	if_borderlessIcons = false,
@@ -2867,8 +2867,8 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 	end
 	if (showExpansionIcon) or (showExpansionName) then
 		local expansionIconTextureMarkup = (showExpansionIcon and LibFroznFunctions:CreateTextureMarkupWithAspectRatio(expansionIcon.textureFile, expansionIcon.textureWidth, expansionIcon.textureHeight, expansionIcon.aspectRatio, expansionIcon.leftTexel, expansionIcon.rightTexel, expansionIcon.topTexel, expansionIcon.bottomTexel));
-		self:AddLine(format("Expansion: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
-	end
+		self:AddLine(format("资料片: %s", (expansionIconTextureMarkup and expansionIconTextureMarkup or "") .. (showExpansionIcon and showExpansionName and " " or "") .. (showExpansionName and expansionName or "")), unpack(cfg.if_infoColor));
+	end--lnui
 
 	self:Show();	-- call Show() to resize tip after adding lines
 end

@@ -32,6 +32,9 @@ select(2, ...).L = setmetatable({
     ["showAnimation"] = "Show animation",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
+    ["Cooldown Style"] = "Cooldown Style",
+    ["Clock"] = "Clock",
+    ["Vertical"] = "Vertical",
     ["enableHighlight"] = "Highlight unit button",
     ["hideIfEmptyOrFull"] = "Hide if empty/full",
     ["onlyShowTopGlow"] = "Only show glow for the first debuff",
@@ -68,6 +71,7 @@ select(2, ...).L = setmetatable({
     ["Default"] = _G.DEFAULT,
 
     ["ABOUT"] = "Cell is a nice raid frame addon inspired by several great addons, such as CompactRaid, Grid2, Aptechka and VuhDo.\nWith a more human-friendly interface, Cell can provide a better user experience, better than ever.",
+    ["Compatibility"] = "Compatibility",
     ["RESET"] = "Cell requires a full reset after updating from a very old version",
     ["RESET_CHARACTER"] = "Cell requires a character profile reset after updating from a very old version",
     ["RESET_INCLUDES"] = "Only Click-Castings and Layout Auto Switch are included",
@@ -89,21 +93,69 @@ select(2, ...).L = setmetatable({
         <h2>If there are any issues after an update, check through all code snippets first.</h2>
         <br/>
 
-        <h1>Hello to all Cell users, and thank you for your continued support!</h1>
-        <p>Although it's already far too late to say this, I still want to offer my apologies. I wasn't able to deliver the new version of Cell for the retail servers as promised last month.</p>
-        <p>Since the end of February, work has kept me completely occupied, leaving me with no time or energy to continue the project's refactor.</p>
-        <p>Fortunately, our amazing contributors stepped in and fixed Cell, giving the project a bit more life. I'm truly grateful for their help.</p>
-        <p>I hope to return as soon as possible and bring you even better work.</p>
-        <p>Thank you all for your support and encouragement.</p>
-        <p>For Azeroth!</p>
-        <p>— enderneko</p>
+        <h1>r275.8-skyking-dev Compatibility reports, diagnostics, and curation tools</h1>
+        <h2>Compatibility &amp; Stability</h2>
+        <p>+ Added a compatibility report that persists "No" on old-profile reset prompts and points to affected layouts and indicators.</p>
+        <p>+ Indicators now flag compatibility problems directly in the list, with red highlighting and tooltips for invalid spell IDs and built-in mismatches.</p>
+        <p>* Fixed secret boolean crashes in range and group checks by guarding UnitIsUnit, UnitInParty, UnitInRaid, and related target-resolution helpers.</p>
+        <h2>Tools &amp; Backups</h2>
+        <p>+ Added an About notifications center and automatic backups around imports and destructive flows.</p>
+        <p>+ Added Midnight diagnostics tools for comm restrictions, queued sync traffic, and group version visibility.</p>
+        <h2>Raid Debuffs</h2>
+        <p>+ Added raid debuff curation metadata, reporting, and review states for Midnight cleanup.</p>
         <br/>
 
-        <p><a href="older">Click to view older changelogs</a></p>
+        <h1>r275.5 Added Midnight Raid Debuffs</h1>
+        <h2>Raid Debuffs</h2>
+        <p>+ Added initial Midnight expansion raid debuffs for all 12 instances (6 raids, 6 dungeons) and 41 bosses.</p>
+        <p>* Boss ability spell IDs sourced from the Encounter Journal via wago.tools DB2 tables.</p>
+        <p>! General (trash mob) debuffs still need to be collected in-game and added in a future update.</p>
+        <p>! Spells may need further in-game curation to filter out non-debuff abilities.</p>
         <br/>
-    ]],
 
-    ["OLDER_CHANGELOGS"] = [[
+        <h1>r275-release — WoW 12.0.0 (Midnight) Compatibility</h1>
+        <h2>Secret Values (12.0.0+)</h2>
+        <p>+ Added Cell.isMidnight detection flag and F.IsValueNonSecret(), F.IsAuraRestricted(), F.IsCooldownRestricted(), F.HasAnySecretValues() utility functions.</p>
+        <p>+ Added per-aura F.IsAuraNonSecret(), F.IsSpellAuraNonSecret(), F.IsValueNonSecret() helpers — non-secret (whitelisted) auras now get real countdown timers, source detection, and duration display; secret auras gracefully degrade.</p>
+        <p>* UnitButton: major dual-path refactor — Midnight uses UnitHealPredictionCalculator, C_CurveUtil.CreateCurve(), and StatusBar overlays for health/prediction/shields; pre-Midnight retains arithmetic-based paths.</p>
+        <p>* Appearance: IncomingHeal widget uses SetStatusBarTexture on Midnight (StatusBar) vs SetTexture pre-Midnight (Texture).</p>
+        <p>* Indicator_Defaults: local DebuffTypeColor fallback for when the WoW global is removed.</p>
+        <p>* Per-field F.IsValueNonSecret() guards before every arithmetic operation on temporal aura fields (expirationTime, duration, applications).</p>
+        <h2>CLEU Removal</h2>
+        <p>- AoEHealing: disabled on Midnight (CLEU unavailable).</p>
+        <p>* StatusIcon: soulstone/resurrection tracking switches to UNIT_AURA + UNIT_HEALTH on Midnight.</p>
+        <p>* NPCFrame: boss6-8 health/aura tracking switches to unit events on Midnight.</p>
+        <p>* DeathReport: full refactor — Midnight uses UNIT_HEALTH + UnitIsDeadOrGhost() for death detection.</p>
+        <p>* UnitButton: removed CombatLogGetCurrentEventInfo dependency and CheckCLEURequired.</p>
+        <p>- General: removed useCleuHealthUpdater checkbox (CLEU health updater obsolete).</p>
+        <p>* Revise: r275 migration removes useCleuHealthUpdater from saved variables.</p>
+        <h2>Comm Restrictions</h2>
+        <p>+ Comm: IsCommRestricted() detects encounters/M+/PvP; all SendCommMessage calls guarded.</p>
+        <p>+ Nicknames: all nickname sync sends guarded with F.IsCommRestricted().</p>
+        <h2>Heal Prediction &amp; Health Bar Fixes</h2>
+        <p>* Created a dedicated healPredictionCalculator separate from the shared healthCalculator — fixes corrupted health/absorb reads.</p>
+        <p>* Incoming heal bar is now a StatusBar (instead of Texture) anchored to the health fill texture edge.</p>
+        <p>* Fixed health bar loss color stuck on white/full-health — healthPercent now populated from calculator:GetCurrentHealthPercent().</p>
+        <p>* Dispels now show correctly in combat.</p>
+        <h2>Spell &amp; Default Updates</h2>
+        <p>- Removed: Engulf, Renew, Power Word: Life, Void Shift, Shadow Covenant, Divine Star, Cloudburst Totem, Minor Cenarion Ward, Premonition of Solace.</p>
+        <p>+ Added: Plea (200829, Disc Priest).</p>
+        <p>+ Added missing healing spells to default indicator list (Evoker, Monk, Paladin, Priest).</p>
+        <p>* Moved: Prayer of Mending from class-wide to Holy spec only.</p>
+        <p>* Fixed: Shaman Poison dispel node IDs (103609 → 103599).</p>
+        <h2>Defensive Nil Guards &amp; Fixes</h2>
+        <p>* MainFrame: nil guards for currentLayoutTable and tooltipPoint.</p>
+        <p>* HideBlizzard: guards for PartyMemberFramePool, CompactPartyFrame, PartyMemberBackground.</p>
+        <p>* RaidDebuffs: nil guard for encounter journal expansion data.</p>
+        <p>* TargetedSpells: skip enemy spell tracking during restricted periods.</p>
+        <p>* BuffTracker: guard GetAuraDataBySpellName when auras are restricted; per-aura sourceUnit check.</p>
+        <p>* QuickCast: skip only secret auras in ForEachAura.</p>
+        <p>* Appearance: ticker nil guard in preview OnHide.</p>
+        <h2>Infrastructure</h2>
+        <p>* All 22 XML files updated from FrameXML/UI_shared.xsd → Blizzard_SharedXML/UI.xsd.</p>
+        <p>* Core: version constants bumped to 275, GetBattlegroundInfo guard added.</p>
+        <br/>
+
         <h1>r274-release (2026-01-22 19:07 GMT+8)</h1>
         <p>* Update Molten Core debuffs (thanks Rurutia).</p>
         <p>* Fixed an issue with getting hostile boss frames via LibGetFrame.</p>
@@ -382,6 +434,11 @@ select(2, ...).L = setmetatable({
         <p>+ Updated locales: deDE, frFR, ptBR, ruRU, zhTW.</p>
         <br/>
 
+        <p><a href="older">Click to view older changelogs</a></p>
+        <br/>
+    ]],
+
+    ["OLDER_CHANGELOGS"] = [[
         <h1>r238-release (Aug 7, 2024, 15:25 GMT+8)</h1>
         <p>* Fixed missing indicators.</p>
         <p>* Updated deDE and zhTW.</p>
