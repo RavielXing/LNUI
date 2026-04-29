@@ -220,16 +220,12 @@ local function ProcessMatch(valStr, rate, configType, db, inComparison, sign, pr
 end
 
 local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
-    if afterChar == "%" or afterChar == "(" then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar end
-    
-    -- HARD ABORT: Prevent 100s, 100sec, etc. from converting if there is no space before the letter
-    if space == "" and type(afterChar) == "string" and string.match(string.lower(afterChar), "[a-z]") then
+    if type(afterChar) == "string" and (string.sub(afterChar, 1, 1) == "%" or string.sub(afterChar, 1, 1) == "(") then
         return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
     end
 
-    -- ANTI-JUMPING LOGIC: If the gap between the stat and the number has a list separator or a time word, do not process
     local lSpace = string.lower(bySpace)
-    if string.len(lSpace) > 30 or 
+    if string.len(lSpace) > 40 or 
        string.find(lSpace, ",") or 
        string.find(lSpace, "/") or 
        string.find(lSpace, " or ") or 
@@ -237,16 +233,7 @@ local function ProcessMatchReverse(valStr, rate, configType, db, inComparison, s
        string.find(lSpace, " oder ") or 
        string.find(lSpace, " und ") or 
        string.find(lSpace, " ou ") or 
-       string.find(lSpace, " o ") or 
-       string.find(lSpace, " for ") or 
-       string.find(lSpace, " over ") or 
-       string.find(lSpace, " für ") or 
-       string.find(lSpace, " über ") or 
-       string.find(lSpace, " durante ") or 
-       string.find(lSpace, " pendant ") or 
-       string.find(lSpace, " sur ") or 
-       string.find(lSpace, " por ") or 
-       string.find(lSpace, " per ") then
+       string.find(lSpace, " o ") then
         return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
     end
 
@@ -304,6 +291,44 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
     local newText = text
     local changed = false
 
+    -- 3-TIER COLOR-AWARE MASKING: Prevent UI colors from hiding time values
+    local masks = {}
+    local maskIdx = 0
+    
+    local timePatterns = {
+        "[Ss][Ee][KkCcGg][A-Za-z]*%.?",
+        "[Mm][Ii][Nn][A-Za-z]*%.?",
+        "[Hh][Rr][Ss]?[A-Za-z]*%.?",
+        "[Hh][Oo][A-Za-z]*%.?",
+        "[Ss][Tt][Uu][Nn][A-Za-z]*%.?"
+    }
+
+    for _, tWord in ipairs(timePatterns) do
+        -- 1. Number is wrapped in color codes (e.g., |cFFFFFFFF10|r sec)
+        newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)(|r)([%s\194\160]*)(" .. tWord .. ")", function(c1, num, c2, space, word)
+            maskIdx = maskIdx + 1
+            local token = "{T" .. string.char(64 + maskIdx) .. "}"
+            masks[token] = c1 .. num .. c2 .. space .. word
+            return token
+        end)
+        
+        -- 2. Whole string is wrapped in color codes (e.g., |cFFFFFFFF10 sec|r)
+        newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)([%s\194\160]*)(" .. tWord .. ")(|r)", function(c1, num, space, word, c2)
+            maskIdx = maskIdx + 1
+            local token = "{T" .. string.char(64 + maskIdx) .. "}"
+            masks[token] = c1 .. num .. space .. word .. c2
+            return token
+        end)
+        
+        -- 3. Standard plain text (e.g., 10 sec)
+        newText = string.gsub(newText, "(%d+)([%s\194\160]*)(" .. tWord .. ")", function(num, space, word)
+            maskIdx = maskIdx + 1
+            local token = "{T" .. string.char(64 + maskIdx) .. "}"
+            masks[token] = num .. space .. word
+            return token
+        end)
+    end
+
     for _, config in ipairs(STAT_CONFIG) do
         local statName = config.Name
         local rate = ACTIVE_RATES[config.ID]
@@ -352,6 +377,10 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
                 end)
             end
         end
+    end
+    
+    if maskIdx > 0 then
+        newText = string.gsub(newText, "%{T[A-Z]%}", masks)
     end
     
     return newText, changed
@@ -580,9 +609,9 @@ loader:SetScript("OnEvent", function(self, event, arg1)
                     pat1 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. ciSafe,
                     pat2 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)" .. ciSafe,
                     pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe,
-                    pat4 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(.?)",
-                    pat5 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
-                    pat6 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(.?)",
+                    pat4 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(%S*)",
+                    pat5 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(%S*)",
+                    pat6 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(%S*)",
                     pat7 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe .. "([%s\194\160]*)(|r)",
                 }
             end
@@ -597,10 +626,9 @@ loader:SetScript("OnEvent", function(self, event, arg1)
     end
 end)
 
--- Execute only ONCE per tooltip build. No hooks!--lnui
+-- Execute only ONCE per tooltip build. No hooks!
 local function ProcessTooltip(tooltip, tooltipDataType)
-    local isInInstance, instType = IsInInstance()--lnui
-    if instType == "pvp" or instType == "arena" or InCombatLockdown() then return end--lnui
+    if not tooltip or type(tooltip) ~= "table" then return end
     
     local tooltipName = tooltip:GetName()
     if not tooltipName or not ALLOWED_TOOLTIPS[tooltipName] then return end

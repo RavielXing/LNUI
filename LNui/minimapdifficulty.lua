@@ -56,7 +56,7 @@ local function styleDifficulty(self)
         [5] = "10人英雄",
         [6] = "25人英雄",
         [7] = "随机",
-        [8] = "大米" .. mplus,
+        [8] = "|cffFF7D00大米|r" .. mplus,
         [9] = "40人团",
         [11] = "英雄场景",
         [12] = "普通场景",

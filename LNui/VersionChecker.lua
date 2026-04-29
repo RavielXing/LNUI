@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 486
+    local version = 487
     local minVersion = 1.0
 
     local function InitDB()
@@ -131,25 +131,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年4月26日更新内容][486版]：|r
-1.老农工具箱(LNui)升级到20260425
-2.控制技能提示(MiniCC)升级到3.14.0
-3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.5
-4..全职业天赋汇总(MurlokExport)升级到20260425.020833
-5.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.2
-6.技能冷却计时(MinimalistCooldownEdge)升级到3.9.7
-7.姓名板助手(Platynator)升级到373
-8.聊天过滤器(WindChatFilter)升级到1.7.14
-9.客人订单助手(DFCN_PatronOffers)升级到1.53
-10.装备绿字百分比(MidnightRatings)升级到1.7.1
-11.库文件(!!!Libs)升级到20260425
-12.Cell团队框架(Cell)升级到275.9-skye
-13.老农聊天条(LNuiChat)升级到20260426
-14.大米战利品查询(KeystoneLoot)升级到2.2.3
-15.背包增强插件(Baganator)升级到800
-16.集合石(MeetingStone)升级到20260426
-17.个人拾取助手(PersonalLootHelper)新增
-18.修复和优化
+        content:SetText([[|cff19CCF9[2026年4月29日更新内容][487版]：|r
+1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题
+(诚挚感谢 KeiraMetz @ NGA)
+2.客人订单助手(DFCN_PatronOffers)升级到1.56
+3.稀有精英探测(RareScanner)升级到12.0.5.1
+4.任务导航线(WaypointUI)升级到1.4.4
+5.老农插件中心(!!!163UI!!!)升级到20260428
+6.大米战利品查询(KeystoneLoot)升级到2.2.5
+7.装备绿字百分比(MidnightRatings)升级到1.7.4
+8.全职业天赋汇总(MurlokExport)升级到20260429.024044
+9.便捷小工具插件(Plumber)升级到1.9.1-c
+10.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.3
+11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.6
+12.集合石(MeetingStone)升级到20260429
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

@@ -1,4 +1,3 @@
-
 local CallbackHandler = LibStub('CallbackHandler-1.0')
 local SocketMiddleware = LibStub('NetEaseSocketMiddleware-2.0')
 local BroadMiddleware = LibStub('NetEaseBroadMiddleware-2.0')
@@ -311,7 +310,11 @@ SocketHandler.BANNED = SocketHandler.WRONG_PASSWORD
 AceEvent:Embed(EventHandler)
 AceTimer:Embed(EventHandler)
 
+-- 修复1：添加 issecretvalue 检查，防止 channelName 为 secret 时索引 channels 表报错
 function EventHandler:CHAT_MSG_CHANNEL_NOTICE(_, event, _, _, _, _, _, _, id, channelName)
+    if issecretvalue(channelName) then
+        return
+    end
     local callback = SocketHandler[event]
     if callback and channels[channelName] then
         for handler in pairs(channels[channelName]) do
@@ -355,6 +358,10 @@ function EventHandler:CHAT_MSG_SYSTEM(_, msg)
         if not name then
             return
         end
+        -- 修复2：添加 issecretvalue 检查，防止 name 为 secret 时传入 Ambiguate 报错
+        if issecretvalue(name) then
+            return
+        end
 
         name = Ambiguate(name, 'none')
 
@@ -383,14 +390,19 @@ end
 ---- ChatFilter
 
 if not SocketHandler.chatFilter then
+    -- 修复3：添加 issecretvalue 检查，防止 msg 为 secret 时进入 string.match / Ambiguate 流程
     ChatFrame_AddMessageEventFilter('CHAT_MSG_SYSTEM', function(_, _, msg)
-        if type(msg) ~= 'string' then
+        if issecretvalue(msg) or type(msg) ~= 'string' then
             return
         end
         local found = false
         pcall(function(msg)
             local name = string.match(msg, NOT_FOUND_MATCH)
             if not name then
+                return
+            end
+            -- 修复4：添加 issecretvalue 检查，防止 name 为 secret 时传入 Ambiguate 报错
+            if issecretvalue(name) then
                 return
             end
 

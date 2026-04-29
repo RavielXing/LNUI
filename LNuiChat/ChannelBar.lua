@@ -133,9 +133,6 @@ local REPLACE_PATTERNS = {
     {pattern = '|h%[(%d+)%. 公会招募%]|h', replace = '|h%[招募]|h'},
 }
 
--- 标志变量：是否已完成聊天消息优化
-local chatMessagesOptimized = false
-
 -- 工具函数（提前定义，供后续使用）
 local function Print(msg, color)
     color = color or "19CCF9"
@@ -241,44 +238,6 @@ local function IsVisible(key)
         return true
     end
     return db.visible[key]
-end
-
--- ==========================================
--- 大脚世界频道屏蔽过滤器（12.0 修复版）
--- ==========================================
-local function WorldChannelBlockFilter(self, event, ...)
-    if not worldBlockEnabled then
-        return false, ...
-    end
-
-    local args = {...}
-    -- 12.0 防护：对所有字符串参数建立安全副本，
-    -- 防止战网好友名等 secret string 在 taint 路径中传播，
-    -- 避免 ChatHistory_GetToken 崩溃。
-    for i = 1, #args do
-        if type(args[i]) == "string" then
-            args[i] = SafeCopy(args[i])
-        end
-    end
-
-    local channelName     = args[4] or ""
-    local channelBaseName = args[9] or ""
-
-    if channelName:find("大脚世界频道")  or channelBaseName:find("大脚世界频道") or
-       channelName:find("BigFootWorldChannel") or channelBaseName:find("BigFootWorldChannel") or
-       channelName:find("BigFoot") or channelBaseName:find("BigFoot") then
-        return true
-    end
-
-    return false, unpack(args)
-end
-
--- 初始化过滤器
-local function InitWorldBlockFilter()
-    -- 注册到频道消息事件
-    pcall(function()
-        ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", WorldChannelBlockFilter)
-    end)
 end
 
 -- 更新世界频道按钮视觉状态
@@ -1193,70 +1152,60 @@ function ChannelBar:Rebuild()
     end
 end
 
--- 频道简化功能
--- 优化：添加快速路径检测，避免无匹配文本时的全模式遍历
-local function OptimizeChatMessages()
-    -- 如果已经优化过，直接返回成功
-    if chatMessagesOptimized then return true end
-    
-    -- 副本中暂时不设置 hook，但会通过 PLAYER_ENTERING_WORLD 事件重试
-    if IsRestrictedEnvironment() then
-        return false  -- 返回 false 表示需要在离开副本后重试
-    end
-    
-    for i = 1, 10 do
-        local chatFrame = _G["ChatFrame"..i]
-        if chatFrame and chatFrame.AddMessage and not chatFrame.AddMessage_Original then
-            local orig = chatFrame.AddMessage
-            chatFrame.AddMessage_Original = orig
-
-            chatFrame.AddMessage = function(frame, text, ...)
-                local isSafe, safeText = pcall(tostring, text)
-                if not isSafe then
-                    -- 字符串受保护（secret string），直接放行，不做任何处理
-                    return orig(frame, text, ...)
-                end
-                
-                -- 使用安全的文本副本进行后续处理
-                local processedText = safeText or text
-                
-                -- hook 内部保留环境检查：副本中直接放行，不做处理
-                if IsRestrictedEnvironment() then
-                    return orig(frame, text, ...)
-                end
-                
-                -- 快速路径：如果文本中不存在频道链接特征，跳过所有模式匹配
-                local result = processedText
-                if string_find(processedText, "|h%[") then
-                    -- 处理文本替换（仅对安全文本进行操作）
-                    local success, processed = pcall(function()
-                        local temp = processedText
-                        for _, p in ipairs(REPLACE_PATTERNS) do
-                            temp = str_gsub(temp, p.pattern, p.replace)
-                        end
-                        return temp
-                    end)
-                    
-                    if success then
-                        result = processed
-                    else
-                        -- 如果处理失败，使用原始文本
-                        result = text
-                    end
-                end
-                
-                return orig(frame, result, ...)
-            end
+local channelAbbreviations = {
+    ["大脚世界频道"] = "世界",
+    ["综合"] = "综合",
+    ["交易"] = "交易",
+    ["本地防务"] = "防务",
+    ["寻求组队"] = "组队",
+    ["新手聊天"] = "新手",
+    ["预创建队伍"] = "预建",
+}
+local function shortenChannelName(chatFrame, event, ...)
+    local args = {...}
+    for i = 1, #args do
+        if type(args[i]) == "string" then
+            args[i] = SafeCopy(args[i])
         end
     end
-    
-    chatMessagesOptimized = true
-    return true
+	
+	local channelName = args[4] or ""
+    local zoneChannelID = args[7] or 0
+    local channelIndex = args[8] or 0
+    local channelBaseName = args[9] or ""
+	
+	if worldBlockEnabled then
+        if channelName:find("大脚世界频道") or channelBaseName:find("大脚世界频道") or
+			channelName:find("BigFootWorldChannel") or channelBaseName:find("BigFootWorldChannel") or
+			channelName:find("BigFoot") or channelBaseName:find("BigFoot") then
+			return true
+		end
+    end
+	
+    for full, short in pairs(channelAbbreviations) do
+        if channelName:find(full) then
+            local channelLength = strlen(channelName)
+			local prefix, communityChannel = channelName:match("(%d+. )(.*)");
+            for index, value in pairs(chatFrame.channelList) do
+				if channelLength > strlen(value) then
+					if ( ((zoneChannelID > 0) and (chatFrame.zoneChannelList[index] == zoneChannelID)) or (strupper(value) == strupper(channelBaseName)) ) then
+						local infoType = "CHANNEL"..channelIndex
+						local info = ChatTypeInfo[infoType]
+                        local color = CreateColor(info.r, info.g, info.b)
+                        args[4] = prefix..C_ColorUtil.WrapTextInColor(short, color)
+						break
+					end
+				end
+			end
+            break
+        end
+    end
+	return false, unpack(args)
 end
 
 -- 初始化
 ChannelBar:RegisterEvent("ADDON_LOADED")
-ChannelBar:RegisterEvent("PLAYER_ENTERING_WORLD")
+ChannelBar:RegisterEvent("PLAYER_LOGIN")
 
 ChannelBar:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" and name == addonName then
@@ -1268,10 +1217,7 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         if DB.worldBlockEnabled ~= nil then
             worldBlockEnabled = DB.worldBlockEnabled
         end
-        
-        -- 初始化过滤器
-        InitWorldBlockFilter()
-        
+
         -- 定位
         local db = GetDB()
         self:ClearAllPoints()
@@ -1291,20 +1237,13 @@ ChannelBar:SetScript("OnEvent", function(self, event, name)
         -- 应用缩放设置
         local scale = db.scale or 1
         self:SetScale(scale)
-        
-        -- 尝试优化聊天消息
-        C_Timer.After(3, function()
-            local success = OptimizeChatMessages()
-            if not success then
-            end
-        end)
-        
-    elseif event == "PLAYER_ENTERING_WORLD" then
-        if not chatMessagesOptimized then
-            C_Timer.After(2, function()
-                if OptimizeChatMessages() then
-                end
-            end)
+    elseif event == "PLAYER_LOGIN" then
+        -- 注册需要过滤的聊天事件
+        local events = {
+            "CHAT_MSG_CHANNEL",      -- 公共频道 (1.综合, 2.交易等)
+        }
+        for _, e in ipairs(events) do
+            ChatFrameUtil.AddMessageEventFilter(e, shortenChannelName)
         end
     end
 end)

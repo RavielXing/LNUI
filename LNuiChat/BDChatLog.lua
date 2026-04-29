@@ -4,20 +4,22 @@
 -- https://nga.178.com/read.php?tid=46478931
 -- 内存优化版：紧凑数组存储、复用临时表、缓存清理
 -- ==========================================
+
 local addonName = ...
 local BNNameCache = {}
 local protectedMsgCount = {}
+
 -- ==========================================
 -- 【配置表】
 -- ==========================================
-local SCL_Config = {
+local BDCL_Config = {
     MaxMessages         = 1200,   -- 每个标签保存的消息条数
-    PageSize            = 100,    -- 日志面板每页显示的最大行数
+    PageSize            = 100,    -- 日志面板每页显示的行数
 
     EditBoxMinHeight    = 200,
     EditBoxMaxHeight    = 4000,   
 
-    LineHeightMultiplier = 1.2,
+    LineSpacing         = 0,      -- 额外行间距，默认0。单位：像素
     ScrollLines         = 5,      -- 鼠标滚轮每次滚动的行数
 
     -- 【黑名单】指定不保存聊天记录的标签页名称
@@ -39,13 +41,9 @@ local SCL_Config = {
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
-
 frame.sessionView = frame.sessionView or {}
-
 local preLoginMessages = {}
-
 local sessionStarted = false
-
 
 -- ── 分割线与登陆前消息缓冲 ───────────────────────────────────────────────
 local function AddSessionSeparator()
@@ -59,7 +57,7 @@ local function AddSessionSeparator()
         local tabName        = "ChatFrame" .. i
         local tabDisplayName = _G[tabName] and _G[tabName].name
 
-        if not (tabDisplayName and SCL_Config.IgnoredTabs[tabDisplayName]) then
+        if not (tabDisplayName and BDCL_Config.IgnoredTabs[tabDisplayName]) then
             frame.charDB[tabName] = frame.charDB[tabName] or {}
             local logData = frame.charDB[tabName]
 
@@ -95,11 +93,11 @@ frame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
 
         -- 初始化全局存档表
-        BDChatLogDB = BDChatLogDB or {}
+        LNuiChatDB = LNuiChatDB or {}
         local charKey = UnitName("player") .. "-" .. GetRealmName()
-        BDChatLogDB[charKey] = BDChatLogDB[charKey] or {}
+        LNuiChatDB[charKey] = LNuiChatDB[charKey] or {}
 
-        self.charDB      = BDChatLogDB[charKey]   -- 当前查看用的 DB
+        self.charDB      = LNuiChatDB[charKey]   -- 当前查看用的 DB
         self.currentCharDB = self.charDB          -- 永久指向当前登录角色的 DB
 
         -- 记录当前角色的标签页名称与数量
@@ -129,19 +127,88 @@ local function IsCombatLogFrame(frame)
 end
 
 
--- ── 战网好友名字解析──────────────
+-- ── 战网好友名字解析 / 缓存 ──────────────
+local function IsSecretValue(v)
+    if type(issecretvalue) == "function" then
+        local ok, isSecret = pcall(issecretvalue, v)
+        if ok and isSecret then
+            return true
+        end
+    end
+    return false
+end
+
 local function ResolveBNDisplayName(bnID)
     if not bnID then return nil end
 
-    -- 直接 ID 查询（全程 pcall，防止受限环境抛错）
-    local ok1, bninfo = pcall(C_BattleNet.GetAccountInfoByID, bnID)
-    if ok1 and bninfo and bninfo.battleTag then
-        -- battleTag 格式为 "昵称#数字"，只保留 # 前面的昵称部分
-        return bninfo.battleTag:match("^(.-)#") or bninfo.battleTag
+    -- 先防 C_BattleNet 或函数本身不存在；否则 pcall 前就可能报错
+    if not (C_BattleNet and C_BattleNet.GetAccountInfoByID) then
+        return nil
     end
 
-    return nil  
+    local ok, bninfo = pcall(C_BattleNet.GetAccountInfoByID, bnID)
+    if not ok or type(bninfo) ~= "table" then
+        return nil
+    end
+
+    local displayName
+
+    -- 优先用 BattleTag；日志里一般只保存 # 前昵称，避免太长
+    if type(bninfo.battleTag) == "string" and bninfo.battleTag ~= "" then
+        displayName = bninfo.battleTag:match("^(.-)#") or bninfo.battleTag
+    end
+    -- 兜底：accountName 有时是 |K...|k 保护串，不能直接保存
+    if not displayName
+        and type(bninfo.accountName) == "string"
+        and bninfo.accountName ~= ""
+        and not IsSecretValue(bninfo.accountName)
+        and not bninfo.accountName:find("|K.-|k")
+    then
+        displayName = bninfo.accountName
+    end
+
+    local gameInfo = bninfo.gameAccountInfo
+    local toonName = gameInfo and gameInfo.characterName
+    local realmName = gameInfo and (gameInfo.realmDisplayName or gameInfo.realmName)
+
+    return displayName, bninfo.battleTag, toonName, realmName
 end
+
+local function CacheBNDisplayName(bnID)
+    if not bnID then return nil end
+
+    local cached = BNNameCache[bnID]
+    if cached and cached.name then
+        cached.time = GetTime()
+        return cached.name
+    end
+
+    local name, battleTag, toonName, realmName = ResolveBNDisplayName(bnID)
+    if name then
+        BNNameCache[bnID] = {
+            name      = name,
+            battleTag = battleTag,
+            toonName  = toonName,
+            realmName = realmName,
+            time      = GetTime(),
+        }
+    end
+
+    return name
+end
+
+-- 通过原生 BN 私聊事件提前缓存名字。AddMessage，优先读缓存
+local BNEventFrame = CreateFrame("Frame")
+BNEventFrame:RegisterEvent("CHAT_MSG_BN_WHISPER")
+BNEventFrame:RegisterEvent("CHAT_MSG_BN_WHISPER_INFORM")
+BNEventFrame:SetScript("OnEvent", function(_, event, ...)
+    local lineID     = select(11, ...)
+    local bnSenderID = select(13, ...)
+
+    if bnSenderID then
+        CacheBNDisplayName(bnSenderID)
+    end
+end)
 
 
 -- ==========================================
@@ -159,27 +226,19 @@ local function SanitizeMessage(text)
     -- 还原战网隐藏名
     if text:find("|K.-|k") then
         local isBNMessage = text:find("|HBNplayer") ~= nil
-
         if isBNMessage then
             local resolvedName = nil
-
-            -- 从原生战网链接中提取真正的 bnetAccountID
-            local realBnIDStr = text:match("|HBNplayer:[^:]+:(%d+)")
+            -- 兜底从原生战网链接中提取 bnetAccountID。
+            local realBnIDStr = text:match("|HBNplayer:[^:]*:(%d+)")
             local realBnID = tonumber(realBnIDStr)
-
-            if realBnID and BNNameCache[realBnID] then
-                resolvedName = BNNameCache[realBnID].name
-            elseif realBnID then
-                resolvedName = ResolveBNDisplayName(realBnID)
-                if resolvedName then
-                    BNNameCache[realBnID] = { name = resolvedName, time = GetTime() }
-                end
+            if realBnID then
+                resolvedName = CacheBNDisplayName(realBnID)
             end
-
+            -- 只替换 |K...|k 这个隐藏名本体。
             text = text:gsub("|K.-|k", resolvedName or "战网好友")
             text = text:gsub("|HBNplayer.-|h(.-)|h", "%1")
         else
-            -- 非 BN 私聊消息（战斗记录等）中的 |K...|k 是其他受保护内容，统一替换为 [?]
+            -- 非 BN 私聊消息中的 |K...|k 可能是其他受保护内容，不强行解析
             text = text:gsub("|K.-|k", "[?]")
         end
     end
@@ -192,13 +251,9 @@ local function SanitizeMessage(text)
     -- 提取超链接显示文字，清理残留坏链接
     text = text:gsub("|H.-|h(.-)|h", "%1")
     text = text:gsub("|H[^|]+", "")
-
     -- 移除纹理 / 图标 / atlas 标签
     text = text:gsub("|T.-|t", "")
     text = text:gsub("|A.-|a", "")
-
-    -- 保留颜色标签本身（此行为原样替换，实际无修改效果，保留备用）
-    text = text:gsub("%|c%x%x%x%x%x%x%x%x%|r", function(s) return s end)
 
     return text
 end
@@ -229,7 +284,7 @@ for i = 1, NUM_CHAT_WINDOWS do
 
             -- 黑名单 + 战斗记录过滤
             local tabDisplayName = self.name or GetChatWindowInfo(self:GetID())
-            if (tabDisplayName and SCL_Config.IgnoredTabs[tabDisplayName]) or IsCombatLogFrame(self) then
+            if (tabDisplayName and BDCL_Config.IgnoredTabs[tabDisplayName]) or IsCombatLogFrame(self) then
                 return
             end
 			
@@ -237,10 +292,8 @@ for i = 1, NUM_CHAT_WINDOWS do
             text = SanitizeMessage(text)
             if not text or text == "" then return end
 
-            -- 剥离其他插件的时间戳前缀
+            -- 重建时间戳前缀
             text = StripTimestamp(text)
-
-            -- 拼接本插件自己的时间戳前缀（灰色）
             local tabName  = "ChatFrame" .. i
             local timestamp = "|cffA0A0A0[" .. date("%H:%M:%S") .. "] |r"
 
@@ -281,8 +334,8 @@ for i = 1, NUM_CHAT_WINDOWS do
                 table.insert(logData, msgEntry)
 
                 -- 超过上限时，批量裁剪：一次删掉 50 条
-                if #logData > SCL_Config.MaxMessages + 50 then
-                    local excess = #logData - SCL_Config.MaxMessages 
+                if #logData > BDCL_Config.MaxMessages + 50 then
+                    local excess = #logData - BDCL_Config.MaxMessages 
                     for i = 1, #logData - excess do
                         logData[i] = logData[i + excess]
                     end
@@ -291,24 +344,24 @@ for i = 1, NUM_CHAT_WINDOWS do
                     end
                 end
 
-                -- 新消息时，若面板处于最新页则刷新并保持滚动位置，否则仅更新页码
-                if SCL_MainFrame and SCL_MainFrame:IsShown() and SCL_MainFrame.currentTab == tabName then
+                -- 新消息时，若面板处于最新页则刷新并保持滚动位置，否则仅更新页码（浏览时最新页时，若新信息又开出新一页，不跳页）
+                if BDCL_MainFrame and BDCL_MainFrame:IsShown() and BDCL_MainFrame.currentTab == tabName then
 
                     if frame.charDB ~= frame.currentCharDB then return end
 
-                    local pageSize   = SCL_Config.PageSize or 30
+                    local pageSize   = BDCL_Config.PageSize or 30
                     local totalLines = #logData
                     local totalPages = math.max(1, math.ceil(totalLines / pageSize))
-                    SCL_MainFrame.totalPages = totalPages
+                    BDCL_MainFrame.totalPages = totalPages
 
-                    if SCL_MainFrame.UpdatePageLabel then
-                        SCL_MainFrame.UpdatePageLabel()
+                    if BDCL_MainFrame.UpdatePageLabel then
+                        BDCL_MainFrame.UpdatePageLabel()
                     end
 
-                    if SCL_MainFrame.currentPage == totalPages then
-                        local sf = SCL_MainFrame.ScrollFrame
-                        local eb = SCL_MainFrame.EditBox
-                        local sb = SCL_MainFrame.ScrollBar
+                    if BDCL_MainFrame.currentPage == totalPages then
+                        local sf = BDCL_MainFrame.ScrollFrame
+                        local eb = BDCL_MainFrame.EditBox
+                        local sb = BDCL_MainFrame.ScrollBar
 
                         if sf and eb and sb then
                             local maxOffset          = math.max(0, eb:GetHeight() - sf:GetHeight())
@@ -317,7 +370,7 @@ for i = 1, NUM_CHAT_WINDOWS do
                             local isNearBottom       = (maxOffset - curOffset) <= nearBottomThreshold
                             local prevScroll         = curOffset
 
-                            SCL_MainFrame.RenderLog(tabName)
+                            BDCL_MainFrame.RenderLog(tabName)
 
                             C_Timer.After(0.06, function()
                                 if not (sf and sb and eb) then return end
@@ -333,10 +386,10 @@ for i = 1, NUM_CHAT_WINDOWS do
                                 end
                             end)
                         else
-                            if SCL_MainFrame.UpdatePageLabel then SCL_MainFrame.UpdatePageLabel() end
+                            if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
                         end
                     else
-                        if SCL_MainFrame.UpdatePageLabel then SCL_MainFrame.UpdatePageLabel() end
+                        if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
                     end
                 end
             end
@@ -351,37 +404,37 @@ end
 local function CreateUI()
 
     -- 若面板已存在，直接显示并刷新内容
-    if SCL_MainFrame then
+    if BDCL_MainFrame then
         local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
-        SCL_MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
-        SCL_MainFrame.RenderLog(currentActiveTab)
-        SCL_MainFrame:Show()
+        BDCL_MainFrame._justOpened = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
+        BDCL_MainFrame.RenderLog(currentActiveTab)
+        BDCL_MainFrame:Show()
         return
     end
 
 
     -- ── 主框架 ───────────────────────────────────────────────────────────────
-    local MainFrame = CreateFrame("Frame", "SCL_MainFrame", UIParent, "ButtonFrameTemplate")
+    local MainFrame = CreateFrame("Frame", "BDCL_MainFrame", UIParent, "ButtonFrameTemplate")
     MainFrame:SetSize(850, 730)
     MainFrame:SetMovable(true)
     MainFrame:EnableMouse(true)
     MainFrame:RegisterForDrag("LeftButton")
 
     -- 恢复上次关闭时保存的窗口位置，否则居中显示
-    if BDChatLogDB and BDChatLogDB.position then
+    if LNuiChatDB and LNuiChatDB.position then
         MainFrame:ClearAllPoints()
-        MainFrame:SetPoint(unpack(BDChatLogDB.position))
+        MainFrame:SetPoint(unpack(LNuiChatDB.position))
     else
         MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
 
     -- 恢复上次保存的窗口尺寸
-    if BDChatLogDB.size then
-        MainFrame:SetSize(BDChatLogDB.size[1], BDChatLogDB.size[2])
+    if LNuiChatDB.size then
+        MainFrame:SetSize(LNuiChatDB.size[1], LNuiChatDB.size[2])
     end
 
-    if not tContains(UISpecialFrames, "SCL_MainFrame") then
-        table.insert(UISpecialFrames, "SCL_MainFrame")
+    if not tContains(UISpecialFrames, "BDCL_MainFrame") then
+        table.insert(UISpecialFrames, "BDCL_MainFrame")
     end
 
 
@@ -472,9 +525,9 @@ local function CreateUI()
         self:StopMovingOrSizing()
         isDragging = false
         UpdateAlpha()
-        if not BDChatLogDB.position then BDChatLogDB.position = {} end
+        if not LNuiChatDB.position then LNuiChatDB.position = {} end
         local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
-        BDChatLogDB.position = {
+        LNuiChatDB.position = {
             point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint,
             math.floor(xOfs * 1000 + 0.5) / 1000,
             math.floor(yOfs * 1000 + 0.5) / 1000,
@@ -534,6 +587,7 @@ local function CreateUI()
             if MainFrame.EditBox and MainFrame.ScrollFrame then
                 MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
             end
+            if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
         end)
     end)
 
@@ -547,13 +601,13 @@ local function CreateUI()
 
         local w = MainFrame:GetWidth()
         local h = MainFrame:GetHeight()
-        BDChatLogDB.size = {
+        LNuiChatDB.size = {
             math.floor(w * 1000 + 0.5) / 1000,
             math.floor(h * 1000 + 0.5) / 1000,
         }
 
         local point, relativeTo, relativePoint, xOfs, yOfs = MainFrame:GetPoint()
-        BDChatLogDB.position = {
+        LNuiChatDB.position = {
             point,
             relativeTo and relativeTo:GetName() or "UIParent",
             relativePoint,
@@ -567,22 +621,23 @@ local function CreateUI()
             if MainFrame.currentTab then
                 MainFrame.RenderLog(MainFrame.currentTab)
             end
+            if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
         end
     end)
 
 
     -- ── 标题：当前标签页名称（由 RenderLog 动态更新）─────────────────────────
     local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    titleText:SetPoint("TOP", MainFrame, "TOP", 7, -33)
+    titleText:SetPoint("TOP", MainFrame, "TOP", 17, -33)
 
 
     -- ── 角色切换器 ───────────────────────────────────────────────────────────
     local currentCharKey = UnitName("player") .. "-" .. GetRealmName()
 
     -- 角色切换器按钮（带圆角金边框）
-    local btnSwitchChar = CreateFrame("Button", "SCL_SwitchCharBtn", MainFrame, "BackdropTemplate")
-    btnSwitchChar:SetSize(180, 25)
-    btnSwitchChar:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 60, -30)
+    local btnSwitchChar = CreateFrame("Button", "BDCL_SwitchCharBtn", MainFrame, "BackdropTemplate")
+    btnSwitchChar:SetSize(200, 25)
+    btnSwitchChar:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 58, -30)
     btnSwitchChar:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
     btnSwitchChar:SetBackdrop({
         bgFile   = "Interface\\Buttons\\WHITE8X8",
@@ -619,7 +674,7 @@ local function CreateUI()
     UpdateSwitchLabel(currentCharKey)
 
     -- 角色列表下拉菜单框
-    local charMenu = CreateFrame("Frame", "SCL_CharMenu", MainFrame, "BackdropTemplate")
+    local charMenu = CreateFrame("Frame", "BDCL_CharMenu", MainFrame, "BackdropTemplate")
     charMenu:SetFrameStrata("DIALOG")
     charMenu:SetBackdrop({
         bgFile   = "Interface\\ChatFrame\\ChatFrameBackground",
@@ -641,14 +696,14 @@ local function CreateUI()
         end
 
         local chars = {}
-        for k in pairs(BDChatLogDB) do
-            if type(BDChatLogDB[k]) == "table" and k:find("-") then
+        for k in pairs(LNuiChatDB) do
+            if type(LNuiChatDB[k]) == "table" and k:find("-") then
                 table.insert(chars, k)
             end
         end
 
         table.sort(chars, function(a, b)
-            local order = SCL_Config.CharOrder or {}
+            local order = BDCL_Config.CharOrder or {}
             local ia, ib = 999, 999
             for i, v in ipairs(order) do
                 if v == a then ia = i end
@@ -689,7 +744,7 @@ local function CreateUI()
             end
 
             row:SetScript("OnClick", function()
-                frame.charDB = BDChatLogDB[key]
+                frame.charDB = LNuiChatDB[key]
                 MainFrame._justOpened = true
                 MainFrame.RenderLog(MainFrame.currentTab or "ChatFrame1")
                 UpdateSwitchLabel(key)
@@ -701,7 +756,7 @@ local function CreateUI()
                     local isCurrentChar = (key == currentCharKey)
                     local targetClass   = isCurrentChar
                         and (select(2, UnitClass("player")))
-                        or  BDChatLogDB[key]["_class"]
+                        or  LNuiChatDB[key]["_class"]
                     local coords = targetClass and CLASS_ICON_TCOORDS[targetClass]
                     if coords then
                         portrait:SetTexture(classIcon)
@@ -724,9 +779,9 @@ local function CreateUI()
     -- ── 标签页切换按钮（< / >）──────────────────────────────────────────────
     local btnTabPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabPrev:SetFrameLevel(MainFrame:GetFrameLevel() + 10)  -- 强行提到顶层，防止被遮挡
-    btnTabPrev:SetSize(35, 25)
+    btnTabPrev:SetSize(40, 25)
     btnTabPrev:SetText("<")
-    btnTabPrev:SetPoint("RIGHT", titleText, "CENTER", -60, 0)
+    btnTabPrev:SetPoint("RIGHT", titleText, "CENTER", -120, 0)
 
     btnTabPrev:SetScript("OnClick", function()
         local curNum  = tonumber(MainFrame.currentTab:match("%d+")) or 1
@@ -742,9 +797,9 @@ local function CreateUI()
 
     local btnTabNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabNext:SetFrameLevel(MainFrame:GetFrameLevel() + 10)  -- 强行提到顶层，防止被遮挡
-    btnTabNext:SetSize(35, 25)
+    btnTabNext:SetSize(40, 25)
     btnTabNext:SetText(">")
-    btnTabNext:SetPoint("LEFT", titleText, "CENTER", 60, 0)
+    btnTabNext:SetPoint("LEFT", titleText, "CENTER", 120, 0)
 
     btnTabNext:SetScript("OnClick", function()
         local curNum  = tonumber(MainFrame.currentTab:match("%d+")) or 1
@@ -758,11 +813,10 @@ local function CreateUI()
         MainFrame.RenderLog("ChatFrame" .. nextNum)
     end)
 
-
     -- ── 搜索框 ───────────────────────────────────────────────────────────────
     MainFrame.searchResults = nil
 
-    local searchBox = CreateFrame("EditBox", "SCL_SearchBox", MainFrame, "SearchBoxTemplate")
+    local searchBox = CreateFrame("EditBox", "BDCL_SearchBox", MainFrame, "SearchBoxTemplate")
     searchBox:SetSize(190, 23)
     searchBox:SetPoint("RIGHT", MainFrame, "TOPRIGHT", -30, -42)
     searchBox:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
@@ -813,9 +867,7 @@ local function CreateUI()
 
         local entries = sr.entries or {}
         local keyword = sr.keyword or ""
-
         local pageLines = {}
-
         local resultHeader = string.format(
             "|cff00CCFF── 搜索 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r" ..
             "|cff00CCFF 共找到 |cffFF8C00%d|r|cff00CCFF 条结果 ──|r",
@@ -838,9 +890,9 @@ local function CreateUI()
             eb:SetText(table.concat(pageLines, "\n"))
             eb:SetHeight(1)
 
-            local actualHeight = math.max(SCL_Config.EditBoxMinHeight, eb:GetHeight() + 60)
-            if SCL_Config.EditBoxMaxHeight then
-                actualHeight = math.min(SCL_Config.EditBoxMaxHeight, actualHeight)
+            local actualHeight = math.max(BDCL_Config.EditBoxMinHeight, eb:GetHeight() + 60)
+            if BDCL_Config.EditBoxMaxHeight then
+                actualHeight = math.min(BDCL_Config.EditBoxMaxHeight, actualHeight)
             end
             eb:SetHeight(actualHeight)
         end
@@ -888,11 +940,11 @@ local function CreateUI()
 
             if plain:lower():find(lowerKw, 1, true) then
 
-                -- 保护转义码 → 高亮 → 还原
+                -- 转义码
                 local parts = {}
                 local function protect(s)
                     parts[#parts + 1] = s
-                    return "\1" .. #parts .. "\2"
+                    return "\1" .. string.char(#parts) .. "\2"
                 end
 
                 local safe = raw
@@ -901,8 +953,8 @@ local function CreateUI()
                     :gsub("|[rRhHkK]", protect)
 
                 local highlighted = safe:gsub("(" .. casePattern .. ")", "|cffFF6600>>|r%1|cffFF6600<<|r")
-                highlighted = highlighted:gsub("\1(%d+)\2", function(n)
-                    return parts[tonumber(n)]
+                highlighted = highlighted:gsub("\1(.)\2", function(ch)
+                    return parts[string.byte(ch)]
                 end)
 
                 -- 时间戳加盖完整日期
@@ -923,7 +975,7 @@ local function CreateUI()
                     line = string.format("|cff%02x%02x%02x%s|r", rr, gg, bb, highlighted)
                 end
 
-                -- 这里不能只存 line，必须记住它对应原始日志的索引，方便删除
+                -- 记住原始日志的索引，方便删除
                 table.insert(matched, {
                     line     = line,
                     logIndex = logIndex,
@@ -942,7 +994,7 @@ local function CreateUI()
         RenderSearchResults()
     end
 
-    -- 删除当前搜索页：因为搜索模式只有 1 页，所以等于删除所有搜索结果
+    -- 删除当前搜索页
     local function DeleteSearchResults()
         local sr = MainFrame.searchResults
         if not sr or not sr.entries then return end
@@ -955,7 +1007,6 @@ local function CreateUI()
 
         for _, entry in ipairs(sr.entries) do
             local idx = entry.logIndex
-
             -- 如果搜索之后日志发生过变化，用 ref 重新定位
             if not idx or logs[idx] ~= entry.ref then
                 idx = nil
@@ -966,7 +1017,6 @@ local function CreateUI()
                     end
                 end
             end
-
             if idx then
                 indexMap[idx] = true
             end
@@ -987,7 +1037,8 @@ local function CreateUI()
         local keyword = sr.keyword or ""
 
         print(string.format(
-            "|cffff9900[BDChatLog]|r 已删除搜索命中的 |cffff5555%d|r 条日志。",
+            "|cffff9900[BDChatLog]|r 已删除搜索命中 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r 的共 |cffff5555%d|r 条日志。",
+            keyword,
             deleted
         ))
 
@@ -999,7 +1050,6 @@ local function CreateUI()
     local searchDebounce = nil
     searchBox:HookScript("OnTextChanged", function(self)
         local text = self:GetText()
-
         if searchDebounce then
             searchDebounce:Cancel()
             searchDebounce = nil
@@ -1031,38 +1081,80 @@ local function CreateUI()
     end)
 
 
+    -- ── 简单暴力：面板宽度过小时截断标签页名 ─────────────────────────────
+    local TAB_COMPACT_WIDTH  = 820
+    local TAB_NORMAL_OFFSET  = 120
+    local TAB_COMPACT_OFFSET = 52
+    local TAB_COMPACT_CHARS  = 5
+
+    local function TruncateTabName(name, maxChars)
+        name = name or ""
+        local byteIdx, charCount = 1, 0
+        while byteIdx <= #name do
+            local b = name:byte(byteIdx)
+            local step = (b >= 0xF0) and 4 or (b >= 0xE0) and 3 or (b >= 0xC0) and 2 or 1
+            charCount = charCount + 1
+            if charCount > maxChars then
+                return name:sub(1, byteIdx - 1) .. ".."
+            end
+            byteIdx = byteIdx + step
+        end
+        return name
+    end
+
+    local function UpdateTabBtnLayout()
+        local compact = MainFrame:GetWidth() <= TAB_COMPACT_WIDTH
+        local offset  = compact and TAB_COMPACT_OFFSET or TAB_NORMAL_OFFSET
+        local title   = MainFrame._currentTabTitle or ""
+        btnTabPrev:ClearAllPoints()
+        btnTabPrev:SetPoint("RIGHT", titleText, "CENTER", -offset, 0)
+        btnTabNext:ClearAllPoints()
+        btnTabNext:SetPoint("LEFT", titleText, "CENTER", offset, 0)
+        titleText:SetText(compact and TruncateTabName(title, TAB_COMPACT_CHARS) or title)
+    end
+
+    MainFrame.UpdateTabBtnLayout = UpdateTabBtnLayout
+
+
     -- ── 滚动区域 ─────────────────────────────────────────────────────────────
-    local ScrollFrame = CreateFrame("ScrollFrame", "SCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
+    local ScrollFrame = CreateFrame("ScrollFrame", "BDCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
     ScrollFrame:SetPoint("TOPLEFT",     MainFrame, "TOPLEFT",     15,  -70)
     ScrollFrame:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -35,  35)
 
-    local EditBox = CreateFrame("EditBox", "SCL_EditBox", ScrollFrame)
+    local EditBox = CreateFrame("EditBox", "BDCL_EditBox", ScrollFrame)
     EditBox:SetMultiLine(true)
     EditBox:SetMaxLetters(0)
     EditBox:EnableMouse(true)
     EditBox:SetAutoFocus(false)
     EditBox:SetFontObject(ChatFontNormal)
+    -- 设置真正显示出来的行间距
+    if EditBox.SetSpacing then
+        EditBox:SetSpacing(tonumber(BDCL_Config.LineSpacing) or 0)
+    end
     EditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     EditBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     ScrollFrame:SetScrollChild(EditBox)
 
-    local scrollBar = _G["SCL_ScrollFrameScrollBar"]
+    local scrollBar = _G["BDCL_ScrollFrameScrollBar"]
     ScrollFrame.scrollBar = scrollBar
 
     -- 滚动时记录当前位置到 sessionView，切换标签页后可恢复
     ScrollFrame:HookScript("OnVerticalScroll", function(self, offset)
-        if SCL_MainFrame and SCL_MainFrame.currentTab then
-            frame.sessionView[SCL_MainFrame.currentTab] = frame.sessionView[SCL_MainFrame.currentTab] or {}
-            frame.sessionView[SCL_MainFrame.currentTab].scroll = offset
+        if BDCL_MainFrame and BDCL_MainFrame.currentTab then
+            frame.sessionView[BDCL_MainFrame.currentTab] = frame.sessionView[BDCL_MainFrame.currentTab] or {}
+            frame.sessionView[BDCL_MainFrame.currentTab].scroll = offset
         end
     end)
 
-    -- 鼠标滚轮滚动（ScrollFrame 和 EditBox 绑定同一逻辑）
-    ScrollFrame:EnableMouseWheel(true)
+    -- 鼠标滚轮滚动（自动读取字体大小和行间距）
     ScrollFrame:SetScript("OnMouseWheel", function(self, delta)
         local current     = self:GetVerticalScroll()
-        local scrollLines = math.max(1, tonumber(SCL_Config.ScrollLines) or 5)
-        local lineHeight  = 16
+        local scrollLines = math.max(1, tonumber(BDCL_Config.ScrollLines) or 5)
+
+        local _, fontSize = EditBox:GetFont()
+        local lineSpacing = tonumber(BDCL_Config.LineSpacing) or 0
+        local lineHeight  = (tonumber(fontSize) or 16) + lineSpacing
+
         local step        = delta * (scrollLines * lineHeight)
         local maxScroll   = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
         local new         = math.max(0, math.min(maxScroll, current - step))
@@ -1101,7 +1193,7 @@ local function CreateUI()
     btnNext:SetText("下一页")
 
     local btnNewest = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
-    btnNewest:SetSize(100, 22)
+    btnNewest:SetSize(110, 22)
     btnNewest:SetPoint("LEFT", btnNext, "RIGHT", 6, 0)
     btnNewest:SetText("跳转到最新")
     
@@ -1132,9 +1224,29 @@ local function CreateUI()
     MainFrame.DeletePageButton = btnDeletePage
     UpdateDeleteButtonText()
 
+    -- 通用删除确认弹窗
+    local function BDCL_ConfirmDelete(text, func)
+        if type(func) ~= "function" then return end
+
+        StaticPopupDialogs["BDCL_DELETE_CONFIRM"] = {
+            text         = text or "确定要删除吗？",
+            button1      = "删除",
+            button2      = "取消",
+            OnAccept     = function()
+                func()
+            end,
+            timeout      = 0,
+            whileDead    = true,
+            hideOnEscape = true,
+        }
+
+        StaticPopup_Show("BDCL_DELETE_CONFIRM")
+    end
+
     btnDeletePage:SetScript("OnClick", function()
         if MainFrame.searchResults then
-            DeleteSearchResults()
+            BDCL_ConfirmDelete("确定要删除所有搜索结果吗？", DeleteSearchResults)        --弹确认窗
+            --DeleteSearchResults()     --不弹确认窗
             return
         end
 
@@ -1142,7 +1254,7 @@ local function CreateUI()
         local logs = frame.charDB[MainFrame.currentTab]
         if not logs or #logs == 0 then return end
 
-        local pageSize    = SCL_Config.PageSize or 30
+        local pageSize    = BDCL_Config.PageSize or 30
         local totalLines  = #logs
         local currentPage = MainFrame.currentPage or math.ceil(totalLines / pageSize)
         local startIdx    = (currentPage - 1) * pageSize + 1
@@ -1193,24 +1305,8 @@ local function CreateUI()
                 displayName, (endIdx - startIdx + 1), startDateTime, endDateTime, newTotal
             ))
         end
-
-        --[[==可选：删除确认弹窗（取消注释即可启用）
-        if true then
-            StaticPopupDialogs["SCL_DELETE_PAGE"] = {
-                text         = "确定要删除当前页吗？",
-                button1      = "是的",
-                button2      = "取消",
-                OnAccept     = function() ExecuteDelete() end,
-                timeout      = 0,
-                whileDead    = true,
-                hideOnEscape = true,
-            }
-            StaticPopup_Show("SCL_DELETE_PAGE")
-            return
-        end
-        --]]
-
-        ExecuteDelete()
+        ExecuteDelete()     --不弹确认窗
+        --BDCL_ConfirmDelete("确定要删除当前页吗？", ExecuteDelete)     --弹确认窗
     end)
 
 
@@ -1252,26 +1348,15 @@ local function CreateUI()
         local tabTitle = (frame.charDB and frame.charDB["_tabs"] and frame.charDB["_tabs"][tabNum])
             or (_G[tabName] and _G[tabName].name)
             or tabName
-        titleText:SetText(tabTitle)
+        MainFrame._currentTabTitle = tabTitle
+        UpdateTabBtnLayout()
 
-        -- 将存档中的消息条目转换为带颜色标签的字符串
-        local logs  = frame.charDB and frame.charDB[tabName] or {}
-        local lines = {}
-        for i = 1, #logs do
-            local msgData = logs[i]
-            if msgData.isSeparator then
-                table.insert(lines, msgData.t)
-            else
-                local rr = math.floor((msgData.r or 1) * 255)
-                local gg = math.floor((msgData.g or 1) * 255)
-                local bb = math.floor((msgData.b or 1) * 255)
-                table.insert(lines, string.format("|cff%02x%02x%02x%s|r", rr, gg, bb, msgData.t))
-            end
-        end
+        -- 读取当前标签页日志
+        local logs = frame.charDB and frame.charDB[tabName] or {}
 
         -- 计算总页数，恢复上次记录的页码（默认显示最新页）
-        local pageSize   = SCL_Config.PageSize or 30
-        local totalLines = #lines
+        local pageSize   = BDCL_Config.PageSize or 30
+        local totalLines = #logs
         local totalPages = math.max(1, math.ceil(totalLines / pageSize))
         MainFrame.totalLines, MainFrame.totalPages = totalLines, totalPages
 
@@ -1282,19 +1367,33 @@ local function CreateUI()
             MainFrame.currentPage = totalPages
         end
 
-        -- 截取当前页的内容并填入 EditBox
+        -- 只构造当前页内容，不再全量转换所有日志
         local startIdx  = (MainFrame.currentPage - 1) * pageSize + 1
         local endIdx    = math.min(totalLines, MainFrame.currentPage * pageSize)
         local pageLines = {}
-        for i = startIdx, endIdx do table.insert(pageLines, lines[i]) end
+
+        for i = startIdx, endIdx do
+            local msgData = logs[i]
+            if msgData then
+                if msgData.isSeparator then
+                    table.insert(pageLines, msgData.t)
+                else
+                    local rr = math.floor((msgData.r or 1) * 255)
+                    local gg = math.floor((msgData.g or 1) * 255)
+                    local bb = math.floor((msgData.b or 1) * 255)
+                    table.insert(pageLines, string.format("|cff%02x%02x%02x%s|r", rr, gg, bb, msgData.t))
+                end
+            end
+        end
+
         EditBox:SetText(table.concat(pageLines, "\n"))
 
-        -- 自动高度：先压缩到 1 让引擎重算，再读取实际高度加 padding
+        -- 自动高度
         EditBox:SetHeight(1)
-        local actualHeight = math.max(SCL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
+        local actualHeight = math.max(BDCL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
         EditBox:SetHeight(actualHeight)
 
-        -- 延迟一帧更新滚动条（等 EditBox 高度生效后再计算）
+        -- 延迟更新滚动条（等 EditBox 高度生效后再计算）
         C_Timer.After(0.05, function()
             if ScrollFrame and scrollBar then
                 local maxOffset = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
@@ -1337,7 +1436,7 @@ local function CreateUI()
     MainFrame._justOpened  = not (frame.sessionView[currentActiveTab] and frame.sessionView[currentActiveTab].page)
     MainFrame.RenderLog(currentActiveTab)
 
-    SCL_MainFrame = MainFrame
+    BDCL_MainFrame = MainFrame
 end
 
 -- ==========================================

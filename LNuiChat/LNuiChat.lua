@@ -402,16 +402,27 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
--- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理 msg 参数
--- 优化：不使用 {...} 分配 args 表，直接处理首个参数并透传其余参数
+-- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理 msg 及所有额外参数
 local function ChatEmoteFilter(_, _, msg, ...)
     if not msg or msg == "" then return false, msg, ... end
     if not fmtstring then return false, msg, ... end
 
-    -- 12.0 防护：对消息文本建立安全副本，
-    -- 防止战网好友名等 secret string 在 taint 路径中传播，
-    -- 避免 ChatHistory_GetToken 崩溃。
+    -- 12.0 防护：对消息文本建立安全副本
     msg = SafeCopy(msg)
+    
+    -- 【关键修复】对所有额外参数也进行 SafeCopy，防止战网好友名等 
+    -- secret string 通过变长参数传播到暴雪的 MessageEventHandler，
+    -- 导致 SetLastTellTarget -> strupper 崩溃。
+    local n = select("#", ...)
+    local args = {}
+    for i = 1, n do
+        local arg = select(i, ...)
+        if type(arg) == "string" then
+            args[i] = SafeCopy(arg)
+        else
+            args[i] = arg
+        end
+    end
 
     -- 使用pcall包装所有字符串操作，防止taint传播
     local success, result = pcall(function()
@@ -421,10 +432,10 @@ local function ChatEmoteFilter(_, _, msg, ...)
     end)
     
     if success then
-        return false, result, ...
+        return false, result, unpack(args, 1, n)
     else
-        -- 如果处理失败，返回原始消息，避免破坏聊天
-        return false, msg, ...
+        -- 如果处理失败，返回清洗后的原始消息，避免破坏聊天
+        return false, msg, unpack(args, 1, n)
     end
 end
 

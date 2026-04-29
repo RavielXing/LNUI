@@ -8,6 +8,21 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年4月29日更新内容][487版]：|r
+1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题
+(诚挚感谢 KeiraMetz @ NGA)
+2.客人订单助手(DFCN_PatronOffers)升级到1.56
+3.稀有精英探测(RareScanner)升级到12.0.5.1
+4.任务导航线(WaypointUI)升级到1.4.4
+5.老农插件中心(!!!163UI!!!)升级到20260428
+6.大米战利品查询(KeystoneLoot)升级到2.2.5
+7.装备绿字百分比(MidnightRatings)升级到1.7.4
+8.全职业天赋汇总(MurlokExport)升级到20260429.024044
+9.便捷小工具插件(Plumber)升级到1.9.1-c
+10.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.3
+11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.6
+12.集合石(MeetingStone)升级到20260429
+
 |cff19CCF9[2026年4月26日更新内容][486版]：|r
 1.老农工具箱(LNui)升级到20260425
 2.控制技能提示(MiniCC)升级到3.14.0

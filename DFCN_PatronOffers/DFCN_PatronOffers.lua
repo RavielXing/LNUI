@@ -59,8 +59,6 @@ local function DeepCopy(orig)
 end
 local orderListBackup = nil
 local lastOrderSubmitTime = 0
-local lastCompletedOrderID = nil
-local lastCompletedTime = 0
 local HAS_AUCTIONATOR = Auctionator and Auctionator.API and Auctionator.API.v1
 local checkedOrders = {}
 local ITEM_IDS = {
@@ -115,16 +113,21 @@ local ITEM_IDS = {
 	263456, 263458, 263459, 263460, 263461, 263462, 263463, 263464,
 	267653, 267654, 267655, 224007, 227661, 238466, 263457, 224265,
 	264314, 264315, 264316, 264317, 264318, 264319, 264320, 264321,
-	264322, 264323,
+	264322, 264323, 247725, 247719, 260630, 245650, 245651, 245647,
+	245648, 242650, 245644,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
 	[222546] = 83725, [222547] = 83735, [222548] = 83730, [222549] = 83732,
 	[222550] = 83727, [222551] = 83731,	[222552] = 83729, [222553] = 83733,
-	[222554] = 83726, [222621] = 83728,	[222649] = 83734, [245755] = 95127,
+	[222554] = 83726, [222621] = 83728, [222649] = 83734, [245755] = 95127,
 	[245756] = 95137, [245757] = 95131, [245758] = 95134, [245759] = 95129,
 	[245760] = 95133, [245761] = 95130, [245762] = 95135, [245763] = 95128,
 	[245809] = 95138, [245828] = 95136
+}
+
+local STACK_RESTRICTED_ITEMS = {
+	[247725] = 5, [247719] = 5, [260630] = 5,
 }
 
 local lastFoundId = nil
@@ -205,7 +208,11 @@ local function UpdateMacroButton()
 		if count and count > 0 then
 			local questId = QUEST_RESTRICTED_ITEMS[lastFoundId]
 			if not questId or not C_QuestLog.IsQuestFlaggedCompleted(questId) then
-				foundItemId = lastFoundId
+				local minStack = STACK_RESTRICTED_ITEMS[lastFoundId]
+				if minStack and count < minStack then
+				else
+					foundItemId = lastFoundId
+				end
 			end
 		end
 	end
@@ -216,8 +223,12 @@ local function UpdateMacroButton()
 			if GetItemCount(id) > 0 then
 				local questId = QUEST_RESTRICTED_ITEMS[id]
 				if not questId or not C_QuestLog.IsQuestFlaggedCompleted(questId) then
-					foundItemId = id
-					break
+					local minStack = STACK_RESTRICTED_ITEMS[id]
+					if minStack and GetItemCount(id) < minStack then
+					else
+						foundItemId = id
+						break
+					end
 				end
 			end
 		end
@@ -2168,6 +2179,16 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local recipeID, minQuality = recipeInfo.recipeID, oi.minQuality or 0
 	local schematicReagentSlots = oi.recipeSchematic.reagentSlotSchematics
 	local coveredReagentSlots = {}
+
+	local function P(itemID)
+		if not itemID then return nil end
+		if HAS_AUCTIONATOR and Auctionator and Auctionator.API and Auctionator.API.v1 then
+			local price = Auctionator.API.v1.GetAuctionPriceByItemID("DFCN_PatronOffers", itemID)
+			if price then return price end
+		end
+		return nil
+	end
+
 	for i = 1, #orderReagents do
 		local r = orderReagents[i]
 		r.reagent = r.reagentInfo
@@ -2180,7 +2201,6 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	end
 
 	local coverMap = {}
-
 	for i = 1, #schematicReagentSlots do
 		local rs = schematicReagentSlots[i]
 		local cover = coveredReagentSlots[rs.slotIndex]
@@ -2188,15 +2208,15 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 			coverMap[rs] = cover
 		end
 		if rs.slotInfo then
-			rs.locked, rs.lockedReason = C_TradeSkillUI.GetReagentSlotStatus(rs.slotInfo.mcrSlotID, recipeInfo.recipeID, recipeInfo.skillLineAbilityID)
+			rs.locked, rs.lockedReason = C_TradeSkillUI.GetReagentSlotStatus(
+				rs.slotInfo.mcrSlotID, recipeInfo.recipeID, recipeInfo.skillLineAbilityID
+			)
 		else
 			rs.locked, rs.lockedReason = nil, nil
 		end
 	end
 
-	if minQuality == 0 then
-		return
-	end
+	if minQuality == 0 then return end
 
 	table.wipe(mutReagents)
 	for i = 1, #orderReagents do
@@ -2210,45 +2230,68 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local GetCraftingOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo
 	local baseCraft = minQuality > 0 and securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
 	oi.concentrationCurrencyID = baseCraft and baseCraft.concentrationCurrencyID or oi.concentrationCurrencyID or nil
-	if not (baseCraft and (baseCraft.craftingQuality or 0) < minQuality) then
-		return
-	end
+	if not (baseCraft and (baseCraft.craftingQuality or 0) < minQuality) then return end
 	mutReagents[#mutReagents + 1] = tempReagent
+
 	local bcQuality, bcConc = baseCraft.craftingQuality or 0, baseCraft.concentrationCost
 	local bcSkill, bcDifficulty = baseCraft.bonusSkill, baseCraft.bonusDifficulty
 
-	local function checkConcentrationCost(onlyAvailableReagents, useBestReagents, minQuality, recipeID, schematicReagentSlots, mutReagents, lowerCost)
-		if lowerCost == 0 then
-			return 0
-		end
+	local function checkConcentrationCost(onlyAvailableReagents, useBestReagents, minQuality, recipeID, schematicReagentSlots, mutReagents, lowerCost, useCheapest)
+		if lowerCost == 0 then return 0 end
 		local oldMutReagentCount = #mutReagents
 		local nextMutReagent = oldMutReagentCount + 1
+
 		for i = 1, #schematicReagentSlots do
 			local rs = schematicReagentSlots[i]
 			local ra, isReq = rs.reagents, rs.required
 			local rn1, reqQuant = #ra + 1, rs.quantityRequired
 			local fillSlot = (not coverMap[rs] and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE and (isReq or useBestReagents))
-			for j = 1, fillSlot and rn1 - 1 or 0 do
-				local rj = ra[useBestReagents and j or (rn1 - j)]
-				local aq = (isReq or rj.concPref > 0) and (onlyAvailableReagents and GetCraftingReagentCount(rj.itemID) or reqQuant) or 0
-				if aq > 0 then
-					local uq = aq > reqQuant and reqQuant or aq
-					local mr = {itemID = rj.itemID, dataSlotIndex = rs.dataSlotIndex, quantity = uq}
-					mutReagents[nextMutReagent], mr.reagent = mr, mr
-					nextMutReagent = nextMutReagent + 1
-					reqQuant = reqQuant - uq
-					if reqQuant == 0 then
-						break
+
+			if fillSlot then
+				local reagentsToUse = {}
+				for j = 1, rn1 - 1 do
+					table.insert(reagentsToUse, ra[j])
+				end
+
+				if useCheapest then
+					table.sort(reagentsToUse, function(a, b)
+						if not a.itemID then return false end
+						if not b.itemID then return true end
+						local pa, pb = P(a.itemID), P(b.itemID)
+						if pa and pb then return pa < pb end
+						local qa = C_TradeSkillUI.GetItemReagentQualityByItemInfo(a.itemID) or 1
+						local qb = C_TradeSkillUI.GetItemReagentQualityByItemInfo(b.itemID) or 1
+						return qa < qb
+					end)
+				elseif useBestReagents then
+					table.sort(reagentsToUse, function(a, b)
+						return (a.concPref or 0) > (b.concPref or 0)
+					end)
+				end
+
+				for j = 1, #reagentsToUse do
+					local rj = reagentsToUse[j]
+					local aq = (isReq or rj.concPref > 0) and reqQuant or 0
+					if aq > 0 then
+						local uq = aq > reqQuant and reqQuant or aq
+						local mr = {itemID = rj.itemID, dataSlotIndex = rs.dataSlotIndex, quantity = uq}
+						mr.reagent = mr
+						mutReagents[nextMutReagent] = mr
+						nextMutReagent = nextMutReagent + 1
+						reqQuant = reqQuant - uq
+						if reqQuant == 0 then break end
 					end
 				end
 			end
 		end
+
 		local ci = securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
 		for i = #mutReagents, oldMutReagentCount + 1, -1 do
 			mutReagents[i] = nil
 		end
+
 		if not ci or (ci.craftingQuality + 1) < minQuality then
-			return math.huge
+			return nil
 		elseif ci.craftingQuality >= minQuality then
 			return 0
 		end
@@ -2260,10 +2303,12 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 		if not coverMap[rs] and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE then
 			tempReagent.dataSlotIndex = rs.dataSlotIndex
 			tempReagent.quantity = rs.quantityRequired
+
 			for j = 1, #rs.reagents do
 				local rj = rs.reagents[j]
 				local itemID = rj.itemID
 				local cachedConcPref = tempPrefCache[itemID]
+
 				if itemID and not cachedConcPref then
 					tempReagent.itemID = itemID
 					local pref, ci = 0, securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
@@ -2277,13 +2322,25 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 				end
 				rj.concPref = cachedConcPref or 0
 			end
-			table.sort(rs.reagents, cmpReagentPref)
+
+			table.sort(rs.reagents, function(a, b)
+				if (a.concPref or 0) ~= (b.concPref or 0) then
+					return (a.concPref or 0) > (b.concPref or 0)
+				end
+				if not a.itemID then return false end
+				if not b.itemID then return true end
+				local pa, pb = P(a.itemID), P(b.itemID)
+				if pa and pb then return pa < pb end
+				return (a.itemLevel or 0) < (b.itemLevel or 0)
+			end)
 		end
 	end
+
 	mutReagents[#mutReagents] = nil
-	oi.lameConcentrationCost = checkConcentrationCost(true, false, minQuality, recipeID, schematicReagentSlots, mutReagents)
-	oi.goodConcentrationCost = checkConcentrationCost(true, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.lameConcentrationCost)
-	oi.bestConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.goodConcentrationCost)
+
+	oi.lameConcentrationCost = checkConcentrationCost(false, false, minQuality, recipeID, schematicReagentSlots, mutReagents, nil, true)
+	oi.goodConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.lameConcentrationCost, true)
+	oi.bestConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.goodConcentrationCost, true)
 end
 
 local function releaseIconButtons(a, a2, ni)
@@ -5284,10 +5341,6 @@ if not ProfessionsAutoCompleteFrame then
 				if shouldComplete then
 					completeButton:Click()
 					lastOrderSubmitTime = GetTime()
-					if orderView and orderView.order then
-						lastCompletedOrderID = orderView.order.orderID
-						lastCompletedTime = GetTime()
-					end
 					self:StopCheckTimer()
 				end
 			end
@@ -5359,7 +5412,7 @@ function SlashCmdList.DFPO(msg)
 		return
 	end
 	local now = GetTime()
-	if now - lastOrderSubmitTime < 1 then
+	if now - lastOrderSubmitTime < 1.5 then
 		return
 	end
 	if now - lastDfpoExecuteTime < 0.3 then
