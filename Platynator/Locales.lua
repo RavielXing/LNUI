@@ -60,6 +60,7 @@ L["FRIENDLY"] = "Friendly"
 L["NEUTRAL"] = "Neutral"
 L["HOSTILE"] = "Hostile"
 L["UNFRIENDLY"] = "Unfriendly"
+L["IN_COMBAT_WITH"] = "In Combat With"
 L["ONLY_APPLY_IN_COMBAT"] = "Only apply in combat"
 L["ONLY_APPLY_IN_INSTANCES"] = "Only apply in instances"
 L["USE_CASTER_COLOR_ON_NON_ELITES"] = "Use caster color on non-elites"
@@ -309,7 +310,6 @@ L["SLASH_HELP"] = "Open the Platynator settings."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 
 local L = Locales.zhTW
-L["MYTHIC_PLUS_FORCES_VALUE"] = "史詩小怪的進度值"
 L["ABSOLUTE"] = "吸收"
 L["ABSORB"] = "吸收"
 L["ABSORB_COLOR"] = "吸收顏色"
@@ -595,7 +595,6 @@ L["X_AURAS"] = "%d 光環"
 
 
 local L = Locales.zhCN
-L["MYTHIC_PLUS_FORCES_VALUE"] = "史诗小怪的进度值"
 L["ABSOLUTE"] = "绝对值"
 L["ABSORB"] = "吸收"
 L["ABSORB_COLOR"] = "吸收颜色"

@@ -105,6 +105,7 @@ AddCategory("consumable", "食物/符文", {
 })
 
 AddCategory("consumable", "其他", {
+    {label = "战鼓",   search = "虚触战鼓",             id = 244639},
     {label = "战复",   search = "应急灵魂链接",         id = {248486, 269586}},
     {label = "修理",   search = "自动铁锤",             id = 132514},
     {label = "开锁",   search = "萨拉斯万能钥匙",       id = 260232},

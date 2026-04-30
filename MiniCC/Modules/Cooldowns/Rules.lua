@@ -596,6 +596,16 @@ local rules = {
 				BaseCharges = 2,
 				SpellId = 1249625,
 			}, -- Zenith
+			{
+				BuffDuration = 10,
+				Cooldown = 90,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = false,
+				CanCancelEarly = true,
+				RequiresEvidence = "Shield",
+				SpellId = 125174,
+			}, -- Touch of Karma
 		},
 		[577] = { -- Havoc Demon Hunter
 			{
@@ -908,6 +918,7 @@ local rules = {
 				Important = true,
 				SpellId = 109304,
 				RequiresTalent = 430709,
+				ExcludeFromPrediction = true,
 			}, -- Exhilaration (Dark Ranger: applies 3s SotF)
 			{
 				BuffDuration = 10,
@@ -1062,6 +1073,7 @@ local rules = {
 				CanCancelEarly = true,
 				SpellId = 212295,
 				RequiresTalent = { 18, 3508, 3624 },
+				PvPOnly = true,
 			}, -- Nether Ward (PvP talent)
 		},
 		PRIEST = {

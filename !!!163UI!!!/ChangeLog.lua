@@ -8,7 +8,7 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
-|cff19CCF9[2026年4月29日更新内容][487版]：|r
+|cff19CCF9[2026年4月30日更新内容][489版]：|r
 1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题
 (诚挚感谢 KeiraMetz @ NGA)
 2.客人订单助手(DFCN_PatronOffers)升级到1.56
@@ -19,11 +19,15 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 7.装备绿字百分比(MidnightRatings)升级到1.7.4
 8.全职业天赋汇总(MurlokExport)升级到20260429.024044
 9.便捷小工具插件(Plumber)升级到1.9.1-c
-10.[神秘地瓜] 副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.3
+10.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.3
 11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.6
 12.集合石(MeetingStone)升级到20260429
+13.控制技能提示(MiniCC)升级到3.15.0
+14.大米路线规划(MythicDungeonTools)升级到6.1.0
+15.姓名板助手(Platynator)升级到374
+16.老农工具箱(LNui)升级到20260430
 
-|cff19CCF9[2026年4月26日更新内容][486版]：|r
+|cff19CCF9[2026年4月26日更新内容][486-8版]：|r
 1.老农工具箱(LNui)升级到20260425
 2.控制技能提示(MiniCC)升级到3.14.0
 3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.5
