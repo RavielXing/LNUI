@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 489
+    local version = 490
     local minVersion = 1.0
 
     local function InitDB()
@@ -131,24 +131,17 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
         
-        content:SetText([[|cff19CCF9[2026年4月30日更新内容][489版]：|r
-1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题
-(诚挚感谢 KeiraMetz @ NGA)
-2.客人订单助手(DFCN_PatronOffers)升级到1.56
-3.稀有精英探测(RareScanner)升级到12.0.5.1
-4.任务导航线(WaypointUI)升级到1.4.4
-5.老农插件中心(!!!163UI!!!)升级到20260428
-6.大米战利品查询(KeystoneLoot)升级到2.2.5
-7.装备绿字百分比(MidnightRatings)升级到1.7.4
-8.全职业天赋汇总(MurlokExport)升级到20260429.024044
-9.便捷小工具插件(Plumber)升级到1.9.1-c
-10.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.3
-11.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.6
-12.集合石(MeetingStone)升级到20260429
-13.控制技能提示(MiniCC)升级到3.15.0
-14.大米路线规划(MythicDungeonTools)升级到6.1.0
-15.姓名板助手(Platynator)升级到374
-16.老农工具箱(LNui)升级到20260430
+        content:SetText([[|cff19CCF9[2026年5月1日更新内容][490版]：|r
+1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.4
+2.大米战利品查询(KeystoneLoot)升级到2.4.0
+3.全职业天赋汇总(MurlokExport)升级到20260501.024843
+4.老农工具箱(LNui)升级到20260501
+5.客人订单助手(DFCN_PatronOffers)升级到1.57
+6.游戏界面移动(BlizzMove)升级到3.7.33
+7.大米路线规划(MythicDungeonTools)升级到6.1.1
+8.便捷小工具插件(Plumber)升级到1.9.1-d
+9.角色进度查询(SavedInstances)升级到12.0.5
+10.老农聊天条(LNuiChat)20260501
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])

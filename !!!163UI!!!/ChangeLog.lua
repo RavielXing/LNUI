@@ -8,6 +8,18 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年5月1日更新内容][490版]：|r
+1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.4
+2.大米战利品查询(KeystoneLoot)升级到2.4.0
+3.全职业天赋汇总(MurlokExport)升级到20260501.024843
+4.老农工具箱(LNui)升级到20260501
+5.客人订单助手(DFCN_PatronOffers)升级到1.57
+6.游戏界面移动(BlizzMove)升级到3.7.33
+7.大米路线规划(MythicDungeonTools)升级到6.1.1
+8.便捷小工具插件(Plumber)升级到1.9.1-d
+9.角色进度查询(SavedInstances)升级到12.0.5
+10.老农聊天条(LNuiChat)20260501
+
 |cff19CCF9[2026年4月30日更新内容][489版]：|r
 1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题
 (诚挚感谢 KeiraMetz @ NGA)

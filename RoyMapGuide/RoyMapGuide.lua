@@ -89,8 +89,7 @@ local CoordsDisplay = {
 -- 工具函数
 --------------------------------------------------------------------------------
 function CoordsDisplay:IsPlayerMoving()
-    local speed = GetUnitSpeed("player")
-    return speed and speed > 0
+    return IsPlayerMoving()
 end
 
 function CoordsDisplay:IsPlayerInTravelState()

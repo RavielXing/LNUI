@@ -20,6 +20,7 @@ local function EnsureDatabaseDefaults()
 	if db.autoEquipProficiencyTool == nil then db.autoEquipProficiencyTool = false end
 	if db.autoCompleteAllOrders == nil then db.autoCompleteAllOrders = false end
 	if db.autoAdjustWithAH == nil then db.autoAdjustWithAH = false end
+	if f.showFilteredOrders == nil then f.showFilteredOrders = false end
 	if not db.specFilters then db.specFilters = {} end
 	if not db.specEnabled then db.specEnabled = {} end
 end
@@ -174,7 +175,7 @@ local function UpdateTransmogCache()
 						local itemLink = C_Container.GetContainerItemLink(bag, slot)
 						if itemLink then
 							local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
-							local isCosmetic = tooltipData and tooltipData.lines and tooltipData.lines[2] and tooltipData.lines[2].leftText == "装饰品"
+							local isCosmetic = tooltipData and tooltipData.lines and tooltipData.lines[2] and tooltipData.lines[2].leftText == ITEM_COSMETIC
 							if isCosmetic then
 								local _, sourceID = C_TransmogCollection.GetItemInfo(itemLink)
 								tooltipCache[itemID] = { isCosmetic = true, sourceID = sourceID }
@@ -857,11 +858,15 @@ end
 local function CalculateItemValue(itemID)
 	if HAS_AUCTIONATOR then
 		local vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID and Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
-		if vendorPrice and vendorPrice > 0 then
+		local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
+
+		if vendorPrice and vendorPrice > 0 and ahPrice then
+			return math.min(vendorPrice, ahPrice)
+		elseif vendorPrice and vendorPrice > 0 then
 			return vendorPrice
+		elseif ahPrice then
+			return ahPrice
 		end
-		local price = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
-		return price or 0
 	end
 	return 0
 end
@@ -1187,7 +1192,7 @@ do
 		SetShadow(f, s)
 		local redOverlay = f:CreateTexture(nil, "OVERLAY")
 		redOverlay:SetAllPoints()
-		redOverlay:SetColorTexture(1, 0, 0, 0.25)
+		redOverlay:SetColorTexture(0.85, 0.15, 0.15, 0.22)
 		redOverlay:Hide()
 		s.redOverlay = redOverlay
 		f.redOverlay = redOverlay
@@ -1552,7 +1557,7 @@ do
 		end
 
 		local filterDropdownPanel = CreateFrame("Frame", nil, ui.version:GetParent(), "BackdropTemplate")
-		filterDropdownPanel:SetSize(260, 360)
+		filterDropdownPanel:SetSize(260, 390)
 		filterDropdownPanel:SetPoint("TOPLEFT", filterDropdownButton, "BOTTOMLEFT", 0, -2)
 		filterDropdownPanel:SetBackdrop({
 			bgFile = nil,
@@ -1614,6 +1619,7 @@ do
 				if activeFilters.needFocus == nil then activeFilters.needFocus = false end
 				if activeFilters.profitBelow == nil then activeFilters.profitBelow = false end
 				if activeFilters.profitThreshold == nil then activeFilters.profitThreshold = 0 end
+				if activeFilters.showFilteredOrders == nil then activeFilters.showFilteredOrders = false end
 			else
 				activeFilters = DFCN_PatronOffersDB.filters
 			end
@@ -1660,16 +1666,17 @@ do
 				ui.cbAutoCompleteAll:SetChecked(DFCN_PatronOffersDB.autoCompleteAllOrders)
 			end
 
+			if ui.cbShowFilteredOrders then
+				ui.cbShowFilteredOrders:SetChecked(activeFilters.showFilteredOrders)
+			end
+
 			local function saveFilterValue(checkbox, key)
-			local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
-			local pid = profInfo and profInfo.professionID or 0
-			local perSpec = DFCN_PatronOffersDB.specEnabled and DFCN_PatronOffersDB.specEnabled[pid] or false
-			local target
-				if perSpec then
-					if not DFCN_PatronOffersDB.specFilters[pid] then DFCN_PatronOffersDB.specFilters[pid] = {} end
-					target = DFCN_PatronOffersDB.specFilters[pid]
-				else
-					target = DFCN_PatronOffersDB.filters
+				local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
+				local pid = profInfo and profInfo.professionID or 0
+				local perSpec = DFCN_PatronOffersDB.specEnabled and DFCN_PatronOffersDB.specEnabled[pid] or false
+				local target = perSpec and (DFCN_PatronOffersDB.specFilters[pid] or {}) or DFCN_PatronOffersDB.filters
+				if target.showFilteredOrders then
+					wipe(checkedOrders)
 				end
 				target[key] = checkbox:GetChecked()
 				updateFilterAndResync()
@@ -1677,6 +1684,19 @@ do
 
 			if cbUnlearned then
 				cbUnlearned:SetScript("OnClick", function(self) saveFilterValue(self, "unlearned") end)
+			end
+			if ui.cbShowFilteredOrders then
+				ui.cbShowFilteredOrders:SetScript("OnClick", function(self)
+					local newValue = self:GetChecked()
+					local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
+					local pid = profInfo and profInfo.professionID or 0
+					local perSpec = DFCN_PatronOffersDB.specEnabled and DFCN_PatronOffersDB.specEnabled[pid] or false
+					local target = perSpec and (DFCN_PatronOffersDB.specFilters[pid] or {}) or DFCN_PatronOffersDB.filters
+					if newValue ~= target.showFilteredOrders then
+						wipe(checkedOrders)
+					end
+					saveFilterValue(self, "showFilteredOrders")
+				end)
 			end
 			if cbNeedFocus then
 				cbNeedFocus:SetScript("OnClick", function(self) saveFilterValue(self, "needFocus") end)
@@ -1730,6 +1750,10 @@ do
 					target.profitThreshold = val * 10000
 					updateFilterAndResync()
 				end)
+			end
+
+			if cbShowFilteredOrders then
+				cbShowFilteredOrders:SetChecked(activeFilters.showFilteredOrders)
 			end
 
 			RefreshHeaderFilterTexts(activeFilters)
@@ -1791,6 +1815,12 @@ do
 				DFCN_PatronOffersDB.specEnabled = {}
 			end
 			DFCN_PatronOffersDB.specEnabled[professionID] = self:GetChecked()
+			local activeTarget = (DFCN_PatronOffersDB.specEnabled[professionID])
+				and (DFCN_PatronOffersDB.specFilters[professionID] or {})
+				or DFCN_PatronOffersDB.filters
+			if activeTarget.showFilteredOrders then
+				wipe(checkedOrders)
+			end
 			updateFilterAndResync()
 		end)
 		ui.cbPerSpec = cbPerSpec
@@ -1900,8 +1930,16 @@ do
 		end)
 		ui.cbAutoCompleteAll = cbAutoCompleteAll
 
+		local cbShowFilteredOrders = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbShowFilteredOrders:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -4)
+		cbShowFilteredOrders:SetSize(22, 22)
+		cbShowFilteredOrders.text = cbShowFilteredOrders:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbShowFilteredOrders.text:SetPoint("LEFT", cbShowFilteredOrders, "RIGHT", 0, 0)
+		cbShowFilteredOrders.text:SetText("显示已被过滤的客人订单")
+		ui.cbShowFilteredOrders = cbShowFilteredOrders
+
 		local separatorLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
-		separatorLine:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -8)
+		separatorLine:SetPoint("TOPLEFT", cbShowFilteredOrders, "BOTTOMLEFT", 0, -8)
 		separatorLine:SetPoint("TOPRIGHT", filterDropdownPanel, "TOPRIGHT", -15, -6)
 		separatorLine:SetHeight(1)
 		separatorLine:SetColorTexture(0.3, 0.3, 0.3, 1)
@@ -2737,11 +2775,14 @@ local function confOrderRow(s, oi, i, _cause)
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
 		if rss.required and not rss.cover then
-			local rs = rr[ni] or Acquire("IconButton", wr)
-			if rs and rs.root then
-				rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
-				rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
-				confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents)
+			local firstReagent = rss.reagents and rss.reagents[1]
+			if firstReagent then
+				local rs = rr[ni] or Acquire("IconButton", wr)
+				if rs and rs.root then
+					rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
+					rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+					confIconButton(rs, firstReagent, rss.quantityRequired, rss.reagents)
+				end
 			end
 		end
 	end
@@ -2771,12 +2812,15 @@ local function confOrderRow(s, oi, i, _cause)
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
 		if rss.required and not rss.cover then
-			local rs = rr[ni] or Acquire("IconButton", wr)
-			if rs and rs.root then
-				rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
-				rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
-				confIconButton(rs, rss.reagents[1], rss.quantityRequired, rss.reagents)
-				lastIcon = rs.root
+			local firstReagent = rss.reagents and rss.reagents[1]
+			if firstReagent then
+				local rs = rr[ni] or Acquire("IconButton", wr)
+				if rs and rs.root then
+					rs.root:SetPoint("TOPLEFT", s.mainIcon.root, "TOPRIGHT", 4 + 36 * (ni - 1), -18)
+					rr[ni], rrw[ni], ni = rs, rs.root, ni + 1
+					confIconButton(rs, firstReagent, rss.quantityRequired, rss.reagents)
+					lastIcon = rs.root
+				end
 			end
 		end
 	end
@@ -2986,15 +3030,23 @@ function syncOrderList(cause)
 
 	local filteredOA = {}
 	for _, order in ipairs(oa) do
-		local hide = false
+		local shouldDisable = false
 		if activeFilters.unlearned and not order.recipeInfo.learned then
-			hide = true
+			shouldDisable = true
 		elseif activeFilters.needFocus and order.concentrationCost and order.concentrationCost > 0 then
-			hide = true
+			shouldDisable = true
 		elseif activeFilters.profitBelow and order.profit and order.profit < (activeFilters.profitThreshold or 0) then
-			hide = true
+			shouldDisable = true
 		end
-		if not hide then
+
+		if not activeFilters.showFilteredOrders then
+			if not shouldDisable then
+				table.insert(filteredOA, order)
+			end
+		else
+			if checkedOrders[order.orderID] == nil then
+				checkedOrders[order.orderID] = not shouldDisable
+			end
 			table.insert(filteredOA, order)
 		end
 	end
@@ -3931,15 +3983,21 @@ tooltipButton:SetScript("OnClick", function(self, button)
 			if reagents then
 				local allVersions = GetQualityVersionsFromReagents(reagents)
 
-				local isVendorItem = false
+				local vendorPrice = nil
 				if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID > 0 then
-					local vp = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
-					if vp and vp > 0 then
-						isVendorItem = true
-					end
+					vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
 				end
 
-				if not isVendorItem then
+				local ahPrice = nil
+				if HAS_AUCTIONATOR then
+					ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
+				end
+
+				local buyFromVendor = vendorPrice and vendorPrice > 0 and (not ahPrice or vendorPrice <= ahPrice)
+
+				if buyFromVendor then
+					excludedCount = excludedCount + 1
+				else
 					local name = C_Item.GetItemInfo(itemID)
 					if name then
 						name = name:gsub("|c%x%x%x%x%x%x%x%x", "")
@@ -3962,8 +4020,6 @@ tooltipButton:SetScript("OnClick", function(self, button)
 							table.insert(searchTerms, term)
 						end
 					end
-				else
-					excludedCount = excludedCount + 1
 				end
 			end
 		end
@@ -5756,7 +5812,13 @@ local function AutoBuyMissingVendorItems()
 			if count > 0 then
 				local vp = GetSafeVendorPrice(itemID)
 				if vp then
-					vendorNeeds[itemID] = { count = count, price = vp }
+					local ahPrice = nil
+					if HAS_AUCTIONATOR then
+						ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
+					end
+					if not ahPrice or vp <= ahPrice then
+						vendorNeeds[itemID] = { count = count, price = vp }
+					end
 				end
 			end
 		end
