@@ -964,6 +964,14 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "overlayHideSwipe", false),
                         set = CatSet(key, "overlayHideSwipe"),
                     } or nil,
+                    healerWarningTextColor = isMiniCC and {
+                        type = "color", order = 5.58, width = 1,
+                        hasAlpha = true,
+                        name = L["Healer Warning Color"],
+                        desc = L["Changes the MiniCC 'Healer in CC!' warning text color."],
+                        get = CatColorGet(key, "healerWarningTextColor"),
+                        set = CatColorSet(key, "healerWarningTextColor"),
+                    } or nil,
                     sArenaHeaderTopSpacing = isSArena and SectionSpacer(5.05) or nil,
                     sArenaHeader = isSArena and {
                         type = "header", name = L["sArena Cooldown Types"], order = 5.1,

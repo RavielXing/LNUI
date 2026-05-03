@@ -849,6 +849,7 @@ miniCCDefaults.portraitHideSwipe = C.Defaults.MiniCC.PortraitHideSwipe
 miniCCDefaults.overlayFontSize = C.Defaults.MiniCC.OverlayFontSize
 miniCCDefaults.overlayHideCountdownNumbers = C.Defaults.MiniCC.OverlayHideCountdownNumbers
 miniCCDefaults.overlayHideSwipe = C.Defaults.MiniCC.OverlayHideSwipe
+miniCCDefaults.healerWarningTextColor = CopyTable(C.Defaults.MiniCC.HealerWarningTextColor)
 
 local function EnsureMiniCCConfig(config)
     if type(config) ~= "table" then
@@ -863,6 +864,15 @@ local function EnsureMiniCCConfig(config)
     end
     if config.enemyCdHideSwipe == nil then
         config.enemyCdHideSwipe = C.Defaults.MiniCC.EnemyCDHideSwipe
+    end
+    if type(config.healerWarningTextColor) ~= "table" then
+        config.healerWarningTextColor = CopyTable(C.Defaults.MiniCC.HealerWarningTextColor)
+    else
+        local defaultColor = C.Defaults.MiniCC.HealerWarningTextColor
+        if config.healerWarningTextColor.r == nil then config.healerWarningTextColor.r = defaultColor.r end
+        if config.healerWarningTextColor.g == nil then config.healerWarningTextColor.g = defaultColor.g end
+        if config.healerWarningTextColor.b == nil then config.healerWarningTextColor.b = defaultColor.b end
+        if config.healerWarningTextColor.a == nil then config.healerWarningTextColor.a = defaultColor.a end
     end
 
     return config

@@ -126,12 +126,13 @@ local function GetAllActiveCasts()
     return allActiveCasts
 end
 
--- 修复后的 ShowCastsSecret 函数片段
 local function ShowCastsSecret(b, activeCasts, numCasts)
     local ts = b.indicators.targetedSpells
     local unit = b.states.displayedUnit or b.states.unit
     if not unit then return end
 
+    -- Icons: set up each icon slot, use SetAlphaFromBoolean for secret-safe visibility
+    -- SetAlphaFromBoolean is AllowedWhenTainted (works from addon code)
     if displayMode ~= "Border" then
         local num = min(maxIcons, numCasts)
         for i = 1, num do
@@ -150,29 +151,26 @@ local function ShowCastsSecret(b, activeCasts, numCasts)
             ts[i].cooldown:SetCooldown(cast.startTime, cast.endTime - cast.startTime)
             ts[i].icon:SetTexture(cast.icon)
             ts[i]:Show()
-            -- 修复：UnitIsUnit 可能返回 nil，SetAlphaFromBoolean 不接受 nil
-            local isTarget = UnitIsUnit(cast.sourceUnit .. "target", unit)
-            if isTarget ~= nil then
-                ts[i]:SetAlphaFromBoolean(isTarget)
-            else
-                ts[i]:SetAlpha(1)
-            end
+            -- SetAlphaFromBoolean: alpha 1 if targeted, alpha 0 if not (C-level, accepts secrets)
+            -- FIX: UnitIsUnit may return nil if the target unit no longer exists; convert nil to false
+            local isTargeted = UnitIsUnit(cast.sourceUnit .. "target", unit)
+            if isTargeted == nil then isTargeted = false end
+            ts[i]:SetAlphaFromBoolean(isTargeted)
         end
+        -- Hide unused slots
         for i = numCasts + 1, #ts do
             ts[i]:Hide()
         end
         ts:UpdateSize(num)
     end
 
+    -- Glow: start the glow effect, use SetAlphaFromBoolean on tsGlowFrame
     if displayMode ~= "Icons" and numCasts > 0 then
         ts:ShowGlow(unpack(Cell.vars.targetedSpellsGlow))
-        -- 修复：UnitIsUnit 可能返回 nil，SetAlphaFromBoolean 不接受 nil
-        local isTarget = UnitIsUnit(activeCasts[1].sourceUnit .. "target", unit)
-        if isTarget ~= nil then
-            ts.tsGlowFrame:SetAlphaFromBoolean(isTarget)
-        else
-            ts.tsGlowFrame:SetAlpha(1)
-        end
+        -- FIX: same nil protection for glow frame
+        local isTargeted = UnitIsUnit(activeCasts[1].sourceUnit .. "target", unit)
+        if isTargeted == nil then isTargeted = false end
+        ts.tsGlowFrame:SetAlphaFromBoolean(isTargeted)
     else
         ts:HideGlow()
     end

@@ -4242,11 +4242,21 @@ local function UnitButton_OnAttributeChanged(self, name, value)
             -- NOTE: when unitId for this button changes
             if self.__unitGuid then -- self.__unitGuid is deleted when hide
                 -- print("deleteUnitGuid:", self:GetName(), self.states.unit, self.__unitGuid)
-                if not self.isSpotlight and F.IsValueNonSecret(self.__unitGuid) then Cell.vars.guids[self.__unitGuid] = nil end
+                if not self.isSpotlight then
+                    -- 12.0+: GUID may be secret in restricted contexts; can't use as table key
+                    if F.IsValueNonSecret(self.__unitGuid) then
+                        Cell.vars.guids[self.__unitGuid] = nil
+                    end
+                end
                 self.__unitGuid = nil
             end
             if self.__unitName then
-                if not self.isSpotlight and F.IsValueNonSecret(self.__unitName) then Cell.vars.names[self.__unitName] = nil end
+                if not self.isSpotlight then
+                    -- 12.0+: name may be secret in restricted contexts; guard for safety
+                    if F.IsValueNonSecret(self.__unitName) then
+                        Cell.vars.names[self.__unitName] = nil
+                    end
+                end
                 self.__unitName = nil
             end
             self._recentSecretHelpfulCastKind = nil
@@ -4331,11 +4341,21 @@ local function UnitButton_OnHide(self)
     -- NOTE: update Cell.vars.guids
     -- print("hide", self.states.unit, self.__unitGuid, self.__unitName)
     if self.__unitGuid then
-        if not self.isSpotlight and F.IsValueNonSecret(self.__unitGuid) then Cell.vars.guids[self.__unitGuid] = nil end
+        if not self.isSpotlight then
+            -- 12.0+: GUID may be secret in restricted contexts; can't use as table key
+            if F.IsValueNonSecret(self.__unitGuid) then
+                Cell.vars.guids[self.__unitGuid] = nil
+            end
+        end
         self.__unitGuid = nil
     end
     if self.__unitName then
-        if not self.isSpotlight and F.IsValueNonSecret(self.__unitName) then Cell.vars.names[self.__unitName] = nil end
+        if not self.isSpotlight then
+            -- 12.0+: name may be secret in restricted contexts; guard for safety
+            if F.IsValueNonSecret(self.__unitName) then
+                Cell.vars.names[self.__unitName] = nil
+            end
+        end
         self.__unitName = nil
     end
     self.__displayedGuid = nil
@@ -4419,7 +4439,7 @@ local function UnitButton_OnTick(self)
                     local name = GetUnitName(self.states.unit, true)
                     if (name and self.__nameRetries and self.__nameRetries >= 4) or (name and name ~= UNKNOWN and name ~= UNKNOWNOBJECT) then
                         self.__unitName = name
-                        if not self.isSpotlight and F.IsValueNonSecret(name) then Cell.vars.names[name] = self.states.unit end
+                        if not self.isSpotlight then Cell.vars.names[name] = self.states.unit end
                         self.__nameRetries = nil
                     else
                         -- NOTE: update on next tick

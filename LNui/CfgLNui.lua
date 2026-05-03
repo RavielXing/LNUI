@@ -89,12 +89,12 @@ U1RegisterAddon("LNui", {
 
     {
         var = "touxiang",
-        text = LOCALE_zhCN and "原生头像美化" or "原生頭像美化",
+        text = LOCALE_zhCN and "游戏原生头像美化" or "游戲原生頭像美化",
         default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
-        tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、万亿简写、点击交易、精英头像、隐藏元素等。" or "說明`原生頭像職業顏色、材質替換、萬億簡寫、點擊交易、精英頭像、隱藏元素等。。",
+        tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、万亿简写、点击交易、精英头像、隐藏元素等。" or "說明`原生頭像職業顏色、材質替換、萬億簡寫、點擊交易、精英頭像、隱藏元素等。",
     },
 
     {
@@ -158,6 +158,17 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。建议不要启用，提供了双击空格直接关闭当前台词的功能。",
         callback = function(cfg, v, loading) U1Toggle_SkipTalkingHead(v) end,
     },
+
+    {
+        var = "88Movie",
+        text = LOCALE_zhCN and "跳过所有过场动画" or "跳過所有過場動畫",
+        default = false,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`跳过所有过场动画。" or "說明`跳過所有過場動畫。",
+    },
+
 
     {
         var = "shuangjikongge",

@@ -8,6 +8,20 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年5月3日更新内容][491版]：|r
+1.控制技能提示(MiniCC)升级到3.15.2
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.8
+3.Cell团队框架(Cell)升级到275.10-skye
+4.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.5
+5.大米战利品查询(KeystoneLoot)升级到2.4.1
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.9.8
+7.全职业天赋汇总(MurlokExport)升级到20260503.024011
+8.老农工具箱(LNui)升级到20260502
+9.背包增强插件(Baganator)升级到802
+10.姓名板助手(Platynator)升级到375
+11.老农插件中心(!!!163UI!!!)升级到20260503
+12.集合石(MeetingStone)升级到20260503
+
 |cff19CCF9[2026年5月1日更新内容][490版]：|r
 1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.4
 2.大米战利品查询(KeystoneLoot)升级到2.4.0

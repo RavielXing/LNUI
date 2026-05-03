@@ -767,7 +767,7 @@ local function PositionByAuctionHouse()
     local ah = AuctionHouseFrame or AuctionFrame
     if not ah then return end
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", ah, "TOPRIGHT", 5, 0)
+    frame:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)--lnui，主界面位置
     minimizeIcon:ClearAllPoints()
     minimizeIcon:SetPoint("TOPLEFT", ah, "TOPRIGHT", 5, -2)
 end

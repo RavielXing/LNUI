@@ -5,7 +5,7 @@ function PLH_CreateOptionsPanel()
 	configFrame:Hide()
 	configFrame.name = 'Personal Loot Helper'
 	local category, layout = Settings.RegisterCanvasLayoutCategory(configFrame, configFrame.name, configFrame.name);
-	-- category.ID = configFrame.name;lnui
+	category.ID = configFrame.name;
 	Settings.RegisterAddOnCategory(category);
 
 	--[[ Title ]]--

@@ -47,6 +47,7 @@ local originalSoundChannel = 0
 local hasSated = false           -- 当前是否有嗜血减益
 local lastTriggerTime = 0        -- 上次触发时间（冷却控制）
 local playOrder = {}
+local isLoginSyncDone = false    -- 登录/重载同步是否完成
 
 -- ============================================
 -- 音效通道管理
@@ -185,6 +186,7 @@ end)
 -- 初始化：延迟同步状态，防止重载界面后立即触发
 EnhBloodlust:RegisterEvent("PLAYER_ENTERING_WORLD")
 function EnhBloodlust:PLAYER_ENTERING_WORLD()
+    isLoginSyncDone = false
     C_Timer.After(2, function()
         -- 同步当前状态
         hasSated = CheckHasSatedDebuff()
@@ -193,6 +195,8 @@ function EnhBloodlust:PLAYER_ENTERING_WORLD()
         if hasSated then
             lastTriggerTime = GetTime()
         end
+        
+        isLoginSyncDone = true
     end)
 end
 
@@ -203,6 +207,12 @@ function EnhBloodlust:UNIT_AURA(event, unit)
     
     local currentHasSated = CheckHasSatedDebuff()
     
+    -- 登录/重载同步完成前，只更新状态，不触发播放
+    if not isLoginSyncDone then
+        hasSated = currentHasSated
+        return
+    end
+    
     -- 状态从"无"变"有"：获得嗜血减益，触发音乐
     if currentHasSated and not hasSated then
         hasSated = true
@@ -212,7 +222,7 @@ function EnhBloodlust:UNIT_AURA(event, unit)
     elseif not currentHasSated and hasSated then
         hasSated = false
         -- 如果需要减益消失时立即停止音乐，取消下面这行的注释：
-        -- StopCurrentSound()
+        StopCurrentSound()
     end
 end
 

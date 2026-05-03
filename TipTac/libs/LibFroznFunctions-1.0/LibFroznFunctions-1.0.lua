@@ -1840,7 +1840,7 @@ function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCate
 			subcategory.ID = categoryName;
 		else
 			local category, layout = Settings.RegisterCanvasLayoutCategory(frame, categoryName, categoryName);
-			-- category.ID = categoryName;
+			category.ID = categoryName;
 			
 			Settings.RegisterAddOnCategory(category);
 		end

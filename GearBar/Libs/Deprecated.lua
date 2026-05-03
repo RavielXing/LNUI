@@ -100,7 +100,7 @@ do
 				return subcategory, category;
 			else
 				local category, layout = Settings.RegisterCanvasLayoutCategory(frame, frame.name, frame.name);
-				-- category.ID = frame.name;
+				category.ID = frame.name;
 				Settings.RegisterAddOnCategory(category);
 				return category;
 			end

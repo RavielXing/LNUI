@@ -2193,10 +2193,29 @@ function U1GetSettingCategoryByName(categoryName)
 	end
 	return nil
 end
+
 function U1GetSettingCategoryIDByName(categoryName)
 	local category = U1GetSettingCategoryByName(categoryName)
 	if category then
-		return category:GetID()
+		local id = category:GetID()
+		-- 11.0+ 兼容：某些插件把 category.ID 设为字符串（如 Platynator）
+		-- 返回 category 对象本身，配合下方 Hook 绕过 C API 数字限制
+		if type(id) == "string" then
+			return category
+		end
+		return id
 	end
 	return nil
+end
+
+-- 修复：当 Settings.OpenToCategory 传入的是 category 对象时（字符串 ID 的情况），
+-- 直接通过 SettingsPanel 打开，避免 C_SettingsUtil.OpenSettingsPanel 因收到字符串而报错
+local origSettingsOpenToCategory = Settings.OpenToCategory
+Settings.OpenToCategory = function(categoryID)
+	if type(categoryID) == "table" and categoryID.GetID then
+		SettingsPanel:Open()
+		SettingsPanel:SelectCategory(categoryID)
+		return
+	end
+	origSettingsOpenToCategory(categoryID)
 end

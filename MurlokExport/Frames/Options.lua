@@ -7,7 +7,7 @@ end
 
 function OptionsPanelTemplateMixin:Register()
     local category = Settings.RegisterCanvasLayoutCategory(self, MURLOKEXPORT_TITLE);
-    -- category.ID = MURLOKEXPORT_TITLE
+    category.ID = MURLOKEXPORT_TITLE
     Settings.RegisterAddOnCategory(category)
 end
 

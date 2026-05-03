@@ -206,6 +206,7 @@ C.Defaults = {
         OverlayFontSize = 18,
         OverlayHideCountdownNumbers = false,
         OverlayHideSwipe = false,
+        HealerWarningTextColor = { r = 1, g = 0.1, b = 0.1, a = 1 },
     },
     SArena = {
         ClassIconFontSize = 18,

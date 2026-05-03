@@ -1,5 +1,3 @@
----@type string
-local AddonName = ...
 ---@class Data
 local Data = select(2, ...)
 if not Data.L then
@@ -23,8 +21,6 @@ local math_random = math.random
 local math_min = math.min
 local pairs = pairs
 local print = print
-local table_insert = table.insert
-local table_remove = table.remove
 local time = time
 local type = type
 local unpack = unpack
@@ -33,29 +29,18 @@ local C_PvP = C_PvP
 local C_Spell = C_Spell
 local CreateFrame = CreateFrame
 local CTimerNewTicker = C_Timer.NewTicker
-local GetArenaOpponentSpec = GetArenaOpponentSpec
-local GetBattlefieldArenaFaction = GetBattlefieldArenaFaction
-local GetBattlefieldScore = GetBattlefieldScore
 local GetBattlefieldTeamInfo = GetBattlefieldTeamInfo
 local GetBestMapForUnit = C_Map.GetBestMapForUnit
 local GetNumBattlefieldScores = GetNumBattlefieldScores
 local GetNumGroupMembers = GetNumGroupMembers
-local GetNumSpellTabs = C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines or GetNumSpellTabs
 local GetRaidRosterInfo = GetRaidRosterInfo
-local GetSpecializationInfoByID = GetSpecializationInfoByID
-local GetSpellBookItemName = C_SpellBook and C_SpellBook.GetSpellBookItemName or GetSpellBookItemName
 local GetSpellName = C_Spell and C_Spell.GetSpellName or GetSpellName
-local GetSpellTabInfo = GetSpellTabInfo
-local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
-local C_SpellBook = C_SpellBook
 local GetTime = GetTime
 local GetUnitName = GetUnitName
 local InCombatLockdown = InCombatLockdown
-local IsInBrawl = C_PvP.IsInBrawl
 local IsInInstance = IsInInstance
 local IsInRaid = IsInRaid
 local RequestBattlefieldScoreData = RequestBattlefieldScoreData
-local RequestCrowdControlSpell = C_PvP.RequestCrowdControlSpell
 local SetBattlefieldScoreFaction = SetBattlefieldScoreFaction
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
@@ -68,7 +53,6 @@ local UnitRealmRelationship = UnitRealmRelationship
 
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IsClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-local IsTBCC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 local IsWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 
 local HasSpeccs = not not GetSpecialization -- Mists of Pandaria
@@ -113,15 +97,13 @@ BattleGroundEnemies.Counter = {}
 BattleGroundEnemies.PlayerGUIDs = {}
 BattleGroundEnemies.DuplicateLog = {}
 
--- Track scoreboard sort / faction so we can re-assert after the user (or
--- Blizzard's own PVPMatch UI) changes them. Role sort isn't a thing in
--- SortBattlefieldScoreData; "class" is the closest stable server-side grouping.
--- factionEnum -1 = both, 0 = Horde, 1 = Alliance. BGEF needs -1.
-BattleGroundEnemies._scoreboardSort = nil
+-- Track scoreboard faction filter so we can re-assert after the user (or
+-- Blizzard's own PVPMatch UI) clicks a faction tab. factionEnum -1 = both
+-- teams, 0 = Horde, 1 = Alliance. BGEF needs -1 to see both teams' rows.
+-- Server-side sort is no longer tracked: enemies are sorted by class+name
+-- on our end via PlayerSortingByClassName, so the row order from
+-- SortBattlefieldScoreData is irrelevant to the addon.
 BattleGroundEnemies._scoreboardFaction = nil
-hooksecurefunc("SortBattlefieldScoreData", function(sortType)
-  BattleGroundEnemies._scoreboardSort = sortType
-end)
 hooksecurefunc("SetBattlefieldScoreFaction", function(factionEnum)
   BattleGroundEnemies._scoreboardFaction = factionEnum
 end)
@@ -1030,7 +1012,7 @@ end
 -- Shared button update ticker: single timer updates all active buttons
 -- instead of each button having its own OnUpdate handler.
 local buttonUpdateTicker = nil
-local BUTTON_UPDATE_PERIOD = 0.1
+local BUTTON_UPDATE_PERIOD = 0.2
 
 local function UpdateAllPlayerButtons()
   if not BattleGroundEnemies.enabled or not BattleGroundEnemies.states.userIsAlive then
@@ -1077,6 +1059,11 @@ function BattleGroundEnemies:Disable()
   RequestFrame:Hide()
   stopFakePlayersTicker()
   StopButtonUpdateTicker()
+  -- Cancel persistent tickers explicitly so they don't keep firing no-op
+  -- wakeups while the user is outside PvP. Re-armed by the corresponding
+  -- Start* calls in Enable() below.
+  self:StopTargetScanTicker()
+  self:StopCombatIndicatorTicker()
   self.Allies:Disable()
   self.Enemies:Disable()
 end
@@ -1086,6 +1073,11 @@ function BattleGroundEnemies:Enable()
 
   self:RegisterEvents()
   StartButtonUpdateTicker()
+  -- Re-arm persistent tickers cancelled by Disable(). Explicit start here
+  -- guarantees they resume without depending on PEW (TargetScanTicker) or
+  -- the ApplyButtonSettings chain (CombatIndicator) firing first.
+  self:StartTargetScanTicker()
+  self:StartCombatIndicatorTicker()
   if BattleGroundEnemies:IsTestmodeActive() then
     setupFakePlayersTestmodeTicker()
     RequestFrame:Hide()
@@ -1265,7 +1257,6 @@ function BattleGroundEnemies:OnetimeDebug(...)
     return
   end
   sentDebugMessages[message] = true
-  self:Debug(...)
 end
 
 function BattleGroundEnemies:Debug(...)
@@ -1436,10 +1427,11 @@ do
         RaceTokenToID[raceInfo.clientFileString] = raceInfo.raceID
       end
     end
-    -- LibRaces:GetRaceToken returns names that may differ from C_CreatureInfo clientFileString.
-    -- Add aliases so lookup works with either format.
-    RaceTokenToID["Undead"] = RaceTokenToID["Scourge"] or 5 -- LibRaces says "Undead", client says "Scourge"
-    RaceTokenToID["Earthen"] = RaceTokenToID["EarthenDwarf"] or 85 -- LibRaces says "Earthen", client may say "EarthenDwarf"
+    -- Some code paths feed in localized race names (e.g. "Undead", "Earthen")
+    -- rather than the C_CreatureInfo clientFileString ("Scourge", "EarthenDwarf").
+    -- Add aliases so the lookup succeeds for both formats.
+    RaceTokenToID["Undead"] = RaceTokenToID["Scourge"] or 5
+    RaceTokenToID["Earthen"] = RaceTokenToID["EarthenDwarf"] or 85
   end
 
   -- Collapse faction-variant race IDs to a single canonical ID
@@ -1505,8 +1497,8 @@ do
   end
 
   local function EN_ScoreboardPID(p)
-    -- Race: use PlayerRace from scoreboard (LibRaces token, always available)
-    -- This matches C_CreatureInfo.GetRaceInfo().clientFileString format (e.g. "BloodElf")
+    -- Race: use PlayerRace from scoreboard. Format matches
+    -- C_CreatureInfo.GetRaceInfo().clientFileString (e.g. "BloodElf").
     local raceID = RaceTokenToID[p.PlayerRace or ""] or 0
     local classID = ClassTokenToID[p.PlayerClass or ""] or 0
     if raceID == 0 and p.PlayerRace and p.PlayerRace ~= "Unknown" then
@@ -1584,7 +1576,7 @@ do
     -- (GUID/name lookups, class checks) still refuse to match when identity
     -- data is unknown.
     local okPlayer, isPlayer = pcall(UnitIsPlayer, unitID)
-    if okPlayer and not (issecretvalue and issecretvalue(isPlayer)) and isPlayer == false then
+    if okPlayer and isPlayer == false then
       return nil
     end
 
@@ -1599,10 +1591,8 @@ do
     -- (stale sticky, fingerprint fallback, etc.), the captured short-name
     -- permanently polluted the wrong frame — e.g. the flag-carrier rogue's
     -- name "Luxnocis" would stamp onto an unrelated warlock's frame and
-    -- survive scoreboard refreshes. ShowRealmnames=false is now only
-    -- honoured when the scoreboard-supplied PlayerName is non-secret
-    -- (splittable via strsplit); secret names display as-is (Blizzard
-    -- blocks string manipulation of secrets post-12.0.5).
+    -- survive scoreboard refreshes. ShowRealmnames=false is honoured by
+    -- splitting the scoreboard-supplied PlayerName via strsplit.
     local function captureLiveAttrs(btn)
       if not btn or not btn.PlayerDetails then
         return
@@ -1706,10 +1696,8 @@ do
 
     local okName, unitName = pcall(GetUnitName, unitID, true)
     if okName and unitName and not (issecretvalue and issecretvalue(unitName)) then
-      local okLookup, nameButton = pcall(function()
-        return self[playerType].Players[unitName]
-      end)
-      if okLookup and nameButton then
+      local nameButton = self[playerType].Players[unitName]
+      if nameButton then
         if not ignoreExistingArena then
           scanCycleCache[unitID] = nameButton
         end
@@ -2252,10 +2240,6 @@ function BattleGroundEnemies:ScanTargets()
       local targetName = nil
       if ok and name then
         local ok2 = pcall(function()
-          name = tostring(name)
-          if server then
-            server = tostring(server)
-          end
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end
@@ -2277,7 +2261,6 @@ function BattleGroundEnemies:ScanTargets()
         ok, name, server = pcall(GetUnitName, targetUnitID, false)
         if ok and name then
           local ok2 = pcall(function()
-            name = tostring(name)
             -- Check if value is still secret after tostring
             if issecretvalue and issecretvalue(name) then
               return
@@ -2436,10 +2419,6 @@ function BattleGroundEnemies:ScanTargets()
       local targetName = nil
       if ok and name then
         local ok2 = pcall(function()
-          name = tostring(name)
-          if server then
-            server = tostring(server)
-          end
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end
@@ -2461,7 +2440,6 @@ function BattleGroundEnemies:ScanTargets()
         ok, name, server = pcall(GetUnitName, targetUnitID, false)
         if ok and name then
           local ok2 = pcall(function()
-            name = tostring(name)
             -- Check if value is still secret after tostring
             if issecretvalue and issecretvalue(name) then
               return
@@ -2602,12 +2580,19 @@ function BattleGroundEnemies:StartTargetScanTicker()
   if self.TargetScanTicker then
     self.TargetScanTicker:Cancel()
   end
-  self.TargetScanTicker = C_Timer.NewTicker(0.25, function()
+  self.TargetScanTicker = C_Timer.NewTicker(0.3, function()
     if not self.enabled then
       return
     end
     self:ScanTargets()
   end)
+end
+
+function BattleGroundEnemies:StopTargetScanTicker()
+  if self.TargetScanTicker then
+    self.TargetScanTicker:Cancel()
+    self.TargetScanTicker = nil
+  end
 end
 
 function BattleGroundEnemies:PLAYER_SOFT_ENEMY_CHANGED()
@@ -2623,7 +2608,7 @@ function BattleGroundEnemies:PLAYER_SOFT_ENEMY_CHANGED()
 end
 
 function BattleGroundEnemies:GetPlayerbuttonByName(name)
-  if not name or (issecretvalue and issecretvalue(name)) then
+  if not name then
     return
   end
   return self.Enemies.Players[name] or self.Allies.Players[name]
@@ -2710,8 +2695,22 @@ function BattleGroundEnemies:HandleTargetChanged(newTarget)
 end
 
 function BattleGroundEnemies:PLAYER_TARGET_CHANGED()
-  -- Defer off the secure execution path to avoid tainting Blizzard UnitFrame
-  C_Timer.After(0, function()
+  -- Defer off the secure execution path to avoid tainting Blizzard UnitFrame.
+  --
+  -- Debounce: a single click on a player button runs "/cleartarget\n
+  -- /targetexact NAME", which fires PLAYER_TARGET_CHANGED TWICE in the
+  -- same frame (once for cleartarget, once for targetexact). Without
+  -- debouncing, two deferred resolutions run back-to-back: the first
+  -- correctly consumes the PostClick stash, but the second sees an
+  -- empty stash and falls through to the PID fingerprint resolver,
+  -- which can overwrite the highlight with the wrong same-class
+  -- button. Cancel any pending resolution so only the LAST event in
+  -- the burst lands.
+  if self._targetChangeTimer then
+    self._targetChangeTimer:Cancel()
+  end
+  self._targetChangeTimer = C_Timer.NewTimer(0, function()
+    self._targetChangeTimer = nil
     self:PLAYER_TARGET_CHANGED_Deferred()
   end)
 end
@@ -2770,18 +2769,35 @@ function BattleGroundEnemies:PLAYER_TARGET_CHANGED_Deferred()
       end
     end
   else
-    -- Enemy target — check arena token mapping first, then PID matching
-    local matchedArena = nil
-    for i = 1, 5 do
-      local arenaID = "arena" .. i
-      if UnitIsUnit("target", arenaID) then
-        matchedArena = arenaID
-        btn = self.ArenaIDToPlayerButton[arenaID]
-        break
+    -- Enemy target. The macrotext for Target bindings is
+    -- "/cleartarget\n/targetexact NAME", which fires PLAYER_TARGET_CHANGED
+    -- TWICE — first with no target (from /cleartarget), then with the
+    -- real target (from /targetexact). Only consume the click stash on
+    -- the second event (UnitExists("target")). If we consumed on the
+    -- first, the second would lose the stash and fall through to PID
+    -- fingerprinting — exactly the bug we're trying to avoid.
+    if UnitExists("target") then
+      local lastClicked = self._lastClickedEnemyTarget
+      local lastClickedTime = self._lastClickedEnemyTargetTime or 0
+      if lastClicked and lastClicked.PlayerDetails and (GetTime() - lastClickedTime) < 0.5 then
+        btn = lastClicked
       end
-    end
-    if not btn then
-      btn = self:GetPlayerbuttonByUnitID("target", "Enemies")
+      self._lastClickedEnemyTarget = nil
+      self._lastClickedEnemyTargetTime = nil
+
+      -- Arena token mapping next, then PID matching as the last resort.
+      if not btn then
+        for i = 1, 5 do
+          local arenaID = "arena" .. i
+          if UnitIsUnit("target", arenaID) then
+            btn = self.ArenaIDToPlayerButton[arenaID]
+            break
+          end
+        end
+      end
+      if not btn then
+        btn = self:GetPlayerbuttonByUnitID("target", "Enemies")
+      end
     end
   end
 
@@ -2800,7 +2816,6 @@ function BattleGroundEnemies:PLAYER_TARGET_CHANGED_Deferred()
 end
 
 function BattleGroundEnemies:HandleFocusChanged(newFocus)
-  --self:Debug("playerButton focus", playerButton, GetUnitName("focus", true))
   if BattleGroundEnemies.currentFocus then
     BattleGroundEnemies.currentFocus:UpdateEnemyUnitID("Focus", false)
 
@@ -2861,16 +2876,31 @@ function BattleGroundEnemies:PLAYER_FOCUS_CHANGED()
       end
     end
   else
-    -- Enemy focus — check arena token mapping first, then PID matching
-    for i = 1, 5 do
-      local arenaID = "arena" .. i
-      if UnitIsUnit("focus", arenaID) then
-        btn = self.ArenaIDToPlayerButton[arenaID]
-        break
+    -- Enemy focus — same logic as the target-change handler. Only consume
+    -- the click stash when there's an actual focus to map (a /clearfocus
+    -- variant would otherwise burn the stash on the no-focus event).
+    if UnitExists("focus") then
+      local lastClicked = self._lastClickedEnemyFocus
+      local lastClickedTime = self._lastClickedEnemyFocusTime or 0
+      if lastClicked and lastClicked.PlayerDetails and (GetTime() - lastClickedTime) < 0.5 then
+        btn = lastClicked
       end
-    end
-    if not btn then
-      btn = self:GetPlayerbuttonByUnitID("focus", "Enemies")
+      self._lastClickedEnemyFocus = nil
+      self._lastClickedEnemyFocusTime = nil
+
+      -- Arena token mapping next, then PID matching as the last resort.
+      if not btn then
+        for i = 1, 5 do
+          local arenaID = "arena" .. i
+          if UnitIsUnit("focus", arenaID) then
+            btn = self.ArenaIDToPlayerButton[arenaID]
+            break
+          end
+        end
+      end
+      if not btn then
+        btn = self:GetPlayerbuttonByUnitID("focus", "Enemies")
+      end
     end
   end
 
@@ -3383,10 +3413,6 @@ function BattleGroundEnemies:UNIT_TARGET(unitID)
       local targetName = nil
       if ok and name then
         local ok2 = pcall(function()
-          name = tostring(name)
-          if server then
-            server = tostring(server)
-          end
           if issecretvalue and (issecretvalue(name) or (server and issecretvalue(server))) then
             return
           end
@@ -3509,7 +3535,6 @@ function BattleGroundEnemies:UpdateArenaPlayers()
   if #BattleGroundEnemies.Enemies.CurrentPlayerOrder > 0 or #BattleGroundEnemies.Allies.CurrentPlayerOrder > 0 then --this ensures that we checked for enemies and the flag carrier will be shown (if its an enemy)
     for i = 1, GetNumArenaOpponents() do
       local unitID = "arena" .. i
-      self:Debug(unitID, UnitName(unitID))
       -- Try PID matching first (works when GUID/name aren't secret)
       local playerButton = BattleGroundEnemies:GetPlayerbuttonByUnitID(unitID, "Enemies")
 
@@ -3540,7 +3565,6 @@ local UpdateArenaPlayersTicker
 
 --too avoid calling UpdateArenaPlayers too many times within a second
 function BattleGroundEnemies:DebounceUpdateArenaPlayers()
-  self:Debug("DebounceUpdateArenaPlayers")
   if UpdateArenaPlayersTicker then
     UpdateArenaPlayersTicker:Cancel()
   end -- use a timer to apply changes after half second, this prevents from too many updates after each player is found
@@ -3555,10 +3579,7 @@ function BattleGroundEnemies:DebounceUpdateArenaPlayers()
 end
 
 function BattleGroundEnemies:CheckForArenaEnemies()
-  self:Debug("CheckForArenaEnemies")
-
   -- returns valid data on PLAYER_ENTERING_WORLD
-  self:Debug(GetNumArenaOpponents())
   if GetNumArenaOpponents() == 0 then
     C_Timer.After(2, function()
       self:DebounceUpdateArenaPlayers()
@@ -3748,31 +3769,22 @@ function BattleGroundEnemies:SetAllyFaction(allyFaction)
 end
 
 function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
-  -- Re-assert our required sort+faction if something (user, Blizzard UI) changed
-  -- them. Server-side "class" sort gives stable class-grouped ordering feed into
-  -- our button creation; factionEnum -1 ensures both teams are returned.
-  -- The resulting calls will fire another UPDATE_BATTLEFIELD_SCORE — bail out
-  -- of this one so we parse with the correct state on the next cycle.
-  -- Skip the re-assert while the user is actively looking at the scoreboard /
-  -- match results; otherwise we'd yank their sort/faction view out from under
-  -- them. When they close it, the next UBS tick re-asserts.
+  -- Re-assert factionEnum -1 if the user (or Blizzard's PVPMatch UI) clicked
+  -- a faction tab and filtered the scoreboard to one team — without -1 our
+  -- GetNumBattlefieldScores / GetScoreInfo iteration would only see that
+  -- team's rows. Skip while the user is actively looking at the scoreboard
+  -- so we don't yank their tab view out from under them; the next UBS tick
+  -- after they close it will re-assert.
   local scoreboardShown = (PVPMatchScoreboard and PVPMatchScoreboard:IsShown())
     or (PVPMatchResults and PVPMatchResults:IsShown())
-  -- Hard re-entry guard: SortBattlefieldScoreData / SetBattlefieldScoreFaction
-  -- fire UPDATE_BATTLEFIELD_SCORE synchronously (plus Blizzard's scoreboard UI
-  -- updates may also fire UBS mid-call). Without this, we recurse infinitely:
-  -- handler → Sort → UBS → handler → Sort → ... stack overflow.
+  -- Hard re-entry guard: SetBattlefieldScoreFaction fires UPDATE_BATTLEFIELD_SCORE
+  -- synchronously (plus Blizzard's scoreboard UI updates may also fire UBS
+  -- mid-call). Without this, we recurse infinitely:
+  -- handler → SetFaction → UBS → handler → SetFaction → ... stack overflow.
   if self._reassertingScoreboard then
     return
   end
   if not scoreboardShown then
-    if self._scoreboardSort ~= "class" then
-      self._reassertingScoreboard = true
-      self._scoreboardSort = "class"
-      SortBattlefieldScoreData("class")
-      self._reassertingScoreboard = false
-      return
-    end
     if self._scoreboardFaction ~= -1 then
       self._reassertingScoreboard = true
       self._scoreboardFaction = -1
@@ -3797,26 +3809,100 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   -- read for allies.
   --
   -- AUTHORITATIVE source: the user's own scoreboard row via
-  -- C_PvP.GetScoreInfoByPlayerGuid(UnitGUID("player")). UnitGUID("player")
-  -- is non-secret (own character) and the API accepts it even when other
-  -- GUIDs / names are secret-locked. info.faction = team number for THIS
-  -- match (correct for mercenary mode and cross-faction Blitz where the
-  -- character's home faction differs from the assigned team).
-  -- SetAllyFaction(N) atomically sets BOTH AllyFaction=N and
-  -- EnemyFaction=(opposite of N), so one call configures both buckets.
+  -- C_PvP.GetScoreInfoByPlayerGuid(UnitGUID("player")). info.faction =
+  -- team number for THIS match (correct for mercenary mode and
+  -- cross-faction Blitz where the character's home faction differs
+  -- from the assigned team).
   --
-  -- PEW does the same lookup at zone-in. UBS only retries on cache-miss,
-  -- so we don't spam the API every tick — once AllyFaction is set, we
-  -- trust it for the rest of the match (cleared again on zone exit).
+  -- Cross-validation. A single C_PvP.GetScoreInfoByPlayerGuid call can
+  -- return a wrong team number while the scoreboard is still populating
+  -- (observed in the wild: every real teammate ended up bucketed as
+  -- enemy because the early lookup said the player was on the opposite
+  -- team). To prevent that, we only commit AllyFaction once a known
+  -- raid peer's scoreboard row reports the same team.
+  --
+  -- Validation is name-based, NOT GUID-based. UnitGUID("raidN") is
+  -- documented as SecretWhenUnitIdentityRestricted, which by spec
+  -- shouldn't fire for party/raid members — but the addon's own
+  -- AddGroupMember already has an issecretvalue(GUID) guard for raid
+  -- units, suggesting it has been observed empirically. PVPScoreInfo.name
+  -- is NeverSecret per Blizzard's API docs, and GetRaidRosterInfo names
+  -- are what the addon already trusts as the ally roster source — both
+  -- are reliable here.
+  --
+  -- If we can't confirm yet (own row not populated, no raid peer found
+  -- in the scoreboard yet, or the player is somehow not in a group),
+  -- AllyFaction stays nil — every consumer is gated on AllyFaction being
+  -- set, so an empty enemy panel for a tick or two is the explicit
+  -- trade-off against ever showing real teammates as enemies.
   if self.AllyFaction == nil then
-    local ok, info = pcall(C_PvP.GetScoreInfoByPlayerGuid, UnitGUID("player"))
-    if ok and info and info.faction ~= nil then
-      self:SetAllyFaction(info.faction)
+    -- Grace period: skip validation entirely until the 3s post-zone-in
+    -- timer has fired. The scoreboard takes time to populate and
+    -- querying it sooner is wasted work. While we're in this window we
+    -- bail out of UBS entirely (consumers below all gate on AllyFaction
+    -- != nil anyway, and an empty enemy panel is correct behavior
+    -- during the grace period). The flag is set true by the C_Timer
+    -- scheduled in PLAYER_ENTERING_WORLD when entering PvP.
+    if not self._pvpGracePeriodElapsed then
+      return
+    end
+
+    local ok, myInfo = pcall(C_PvP.GetScoreInfoByPlayerGuid, UnitGUID("player"))
+    -- myInfo.name is documented as NeverSecret but in practice has been
+    -- observed flagged as secret while the addon's execution is tainted.
+    -- Comparing a secret string to anything taints the entire call stack —
+    -- pre-check and bail out of validation entirely if our own name reads
+    -- back as secret. AllyFaction stays nil, enemy panel stays empty, the
+    -- "never wrong" trade-off holds.
+    if ok and myInfo and myInfo.faction ~= nil and type(myInfo.name) == "string"
+        and not (issecretvalue and issecretvalue(myInfo.name)) then
+      local raidNames = nil
+      if IsInRaid() then
+        raidNames = {}
+        for i = 1, GetNumGroupMembers() or 0 do
+          local memberName = GetRaidRosterInfo(i)
+          if type(memberName) == "string"
+              and not (issecretvalue and issecretvalue(memberName))
+              and memberName ~= myInfo.name then
+            raidNames[memberName] = true
+          end
+        end
+      end
+
+      if raidNames and next(raidNames) then
+        -- Require >= 2 raid peers' scoreboard rows to agree with our team
+        -- number before committing. With one peer it's still possible for
+        -- both rows to be transiently wrong with the same default value;
+        -- requiring two distinct peers makes that essentially impossible.
+        -- ANY disagreement (even one peer reporting a different team)
+        -- means the scoreboard is mid-populate and inconsistent — bail
+        -- and retry on the next UBS tick.
+        local REQUIRED_PEERS = 2
+        local agreed = 0
+        for i = 1, GetNumBattlefieldScores() do
+          local row = C_PvP.GetScoreInfo(i)
+          if row and type(row.name) == "string" and row.faction ~= nil and raidNames[row.name] then
+            if row.faction == myInfo.faction then
+              agreed = agreed + 1
+              if agreed >= REQUIRED_PEERS then
+                self:SetAllyFaction(myInfo.faction)
+                break
+              end
+            else
+              -- Disagreement: at least one peer says different team.
+              -- Don't commit; retry next tick.
+              agreed = 0
+              break
+            end
+          end
+        end
+      end
     end
   end
 
-  -- If still unknown (scoreboard hasn't populated our row yet), bail.
-  -- Better an empty enemy panel for one tick than mis-bucketed teammates.
+  -- If still unknown (scoreboard not populated, or no peer to validate
+  -- against yet), bail. Empty enemy panel for one or more ticks is the
+  -- explicit, deliberate behavior — never show real teammates as enemies.
   if self.AllyFaction == nil then
     return
   end
@@ -3842,7 +3928,6 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
 
   local battlefieldScores = {}
   local numScores = GetNumBattlefieldScores()
-  self:Debug("numScores", numScores)
   for i = 1, numScores do
     local score = parseBattlefieldScore(i)
     if score then
@@ -3866,14 +3951,11 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   end
 
   -- Count ACTUAL buttons via PlayerList, not the Players name-keyed dict.
-  -- The dict only holds non-secret-named buttons; in 12.0.5 PvP all enemy
-  -- names are secret mid-match, so the dict is always empty and the old
-  -- guard was effectively `newEnemyCount >= 0` (always true). That meant
-  -- a transient scoreboard blip (e.g., gate-open returns 0 valid rows
-  -- briefly) would call BeforePlayerSourceUpdate, wipe the source list,
-  -- and the empty AfterPlayerSourceUpdate would tear down every button —
-  -- exactly the "enemies disappear when battle begins" symptom.
-  -- Counting PlayerList preserves the original "never shrink" intent.
+  -- A transient scoreboard blip (e.g., gate-open returns 0 valid rows
+  -- briefly) must NOT cause us to wipe the source list and tear down
+  -- every button — that was the "enemies disappear when battle begins"
+  -- symptom. PlayerList counts buttons unconditionally, so the
+  -- never-shrink guard holds even if the dict is mid-rebuild.
   local currentEnemyButtons = #self.Enemies.PlayerList
 
   -- Only update enemies if we gained or maintained count (never lose enemies)
@@ -3951,8 +4033,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
   self.Allies.assistants = {}
 
   --IsInGroup returns true when user is in a Raid and In a 5 man group
-
-  self:RequestEverythingFromGroupmembers()
 
   -- GetRaidRosterInfo also works when in a party (not raid) but i am not 100% sure how the party unitID maps to the index in GetRaidRosterInfo()
 
@@ -4074,7 +4154,10 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   -- print("[BGEF debug] PLAYER_ENTERING_WORLD GetBattlefieldArenaFaction()=",
   --   GetBattlefieldArenaFaction and GetBattlefieldArenaFaction())
 
-  self:StartTargetScanTicker()
+  -- TargetScanTicker is now started/stopped by Enable()/Disable(), invoked
+  -- via CheckEnableState below. Don't start it here unconditionally —
+  -- otherwise it would be created on every world load (including non-PvP
+  -- zones) and stay alive until the next BG.
 
   if self.states.testmodeActive then
     self:DisableTestMode()
@@ -4098,12 +4181,27 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   local enteringPvP = (zone == "pvp" or zone == "arena") and prevInstanceType ~= zone
   local leavingPvP = (prevInstanceType == "pvp" or prevInstanceType == "arena") and zone ~= prevInstanceType
   if enteringPvP or leavingPvP then
-    -- Clear stale faction cache from the previous match. PEW (just below)
-    -- will try the GUID lookup; if scoreboard isn't populated yet, UBS's
-    -- first tick retries. Without this, a wrong/stale value from a prior
-    -- zone-in would persist into the new match.
+    -- Clear stale faction cache from the previous match. UBS handles
+    -- faction derivation now; AllyFaction stays nil until peer-validated.
     self.AllyFaction = nil
     self.EnemyFaction = nil
+    -- Grace period before UBS attempts validation. The scoreboard isn't
+    -- usually populated enough in the first ~3 seconds for the
+    -- peer-cross-check to succeed, so polling earlier is just wasted
+    -- work. A C_Timer.After sets the "elapsed" flag once; UBS gates its
+    -- validation block on that flag. On leave-PvP we cancel any pending
+    -- timer and clear the flag so a subsequent re-entry starts fresh.
+    if self._pvpGraceTimer then
+      self._pvpGraceTimer:Cancel()
+      self._pvpGraceTimer = nil
+    end
+    self._pvpGracePeriodElapsed = false
+    if enteringPvP then
+      self._pvpGraceTimer = C_Timer.NewTimer(3, function()
+        self._pvpGracePeriodElapsed = true
+        self._pvpGraceTimer = nil
+      end)
+    end
 
     -- Stop the lobby diagnostic watchdog if it was running. It will get
     -- restarted by PVP_MATCH_STATE_CHANGED if we enter a new BG/arena lobby.
@@ -4113,16 +4211,13 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
   end
 
   if zone == "pvp" or zone == "arena" then
-    -- Try to set faction authoritatively right now via the user's own
-    -- scoreboard row. UnitGUID("player") is non-secret and the API
-    -- accepts it; info.faction = the user's TEAM number for THIS match
-    -- (correct for mercs and cross-faction Blitz). If the scoreboard
-    -- isn't populated yet, leave AllyFaction nil — UBS's first tick
-    -- will retry the same lookup.
-    local ok, info = pcall(C_PvP.GetScoreInfoByPlayerGuid, UnitGUID("player"))
-    if ok and info and info.faction ~= nil then
-      self:SetAllyFaction(info.faction)
-    end
+    -- AllyFaction is derived (and cross-validated) in UPDATE_BATTLEFIELD_SCORE.
+    -- Don't pre-set it here — a single C_PvP.GetScoreInfoByPlayerGuid call
+    -- this early in zone-in can return the wrong team number when the
+    -- scoreboard isn't fully populated yet, and a wrong cached value would
+    -- mis-bucket every teammate as an enemy until match end. UBS waits for
+    -- a peer's scoreboard row to confirm; AllyFaction stays nil and the
+    -- enemy panel stays empty until validation succeeds.
 
     if zone == "arena" then
       BattleGroundEnemies.states.real.isInArena = true

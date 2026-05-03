@@ -2,24 +2,24 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 490
+    local version = 491
     local minVersion = 1.0
 
     local function InitDB()
         if not LNuiVersionCheckerDB then
             LNuiVersionCheckerDB = {}
         end
-        -- 设置默认值
+
         LNuiVersionCheckerDB.lastNotify = LNuiVersionCheckerDB.lastNotify or 0
         LNuiVersionCheckerDB.lastShownVersion = LNuiVersionCheckerDB.lastShownVersion or 0
         LNuiVersionCheckerDB.firstRun = LNuiVersionCheckerDB.firstRun or true
         return LNuiVersionCheckerDB
     end
-    
+
     local VC_DB = InitDB()
 
     local isInitialized = false
-    
+
     local function OnEvent(self, event, ...)
         if event == "ADDON_LOADED" then
             local loadedAddon = ...
@@ -33,45 +33,41 @@
             end
         end
     end
-    
+
     VC:RegisterEvent("ADDON_LOADED")
     VC:RegisterEvent("PLAYER_LOGIN")
     VC:SetScript("OnEvent", OnEvent)
-    
+
     function VC:Initialize()
         if not C_ChatInfo then
             print("|cff19CCF9[老农整合包]:|r 版本检测功能需要C_ChatInfo API支持")
             return
         end
-        
-        -- 注册版本检测通信前缀
+
         local success, err = pcall(function()
             C_ChatInfo.RegisterAddonMessagePrefix(prefix)
         end)
-        
+
         if not success then
             print("|cff19CCF9[老农整合包]:|r 版本检测前缀注册失败: " .. tostring(err))
             return
         end
-        
-        -- 安全比较版本号，显示更新说明
+
         if version > (VC_DB.lastShownVersion or 0) then
             self:ShowUpdateNotes()
             VC_DB.lastShownVersion = version
             VC_DB.firstRun = false
         end
-        
-        -- 上线后5分钟向公会广播
-        local delay = 300 -- 5分钟
+
+        local delay = 300
         C_Timer.After(delay, function()
             self:BroadcastToGuild()
         end)
-        
-        -- 注册接收处理和队伍变化事件
+
         self:RegisterEvent("CHAT_MSG_ADDON")
         self:RegisterEvent("GROUP_ROSTER_UPDATE")
-        self:RegisterEvent("PLAYER_ENTERING_WORLD") -- 新增：进入世界时检查队伍状态
-        
+        self:RegisterEvent("PLAYER_ENTERING_WORLD")
+
         self:SetScript("OnEvent", function(_, event, ...)
             if event == "CHAT_MSG_ADDON" then
                 self:OnChatMessage(...)
@@ -81,11 +77,10 @@
         end)
     end
 
-    -- 显示更新说明
     function VC:ShowUpdateNotes()
-        -- 创建主窗口
-        local frame = CreateFrame("Frame", "VersionCheckerUpdateFrame", UIParent, "BasicFrameTemplateWithInset")
-        frame:SetSize(500, 400)
+
+        local frame = CreateFrame("Frame", "VersionCheckerUpdateFrame", UIParent, "ButtonFrameTemplate")
+        frame:SetSize(520, 420)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:SetClampedToScreen(true)
@@ -99,104 +94,193 @@
                 self.timer:Cancel()
                 self.timer = nil
             end
+
+            if self.logoFrame then
+                self.logoFrame:Hide()
+            end
         end)
-        
-        -- 添加LOGO
-        local logo = frame:CreateTexture(nil, "OVERLAY")
+
+        if frame.SetTitle then
+            frame:SetTitle("老农整合包 - 更新说明")
+        elseif frame.TitleText then
+            frame.TitleText:SetText("老农整合包 - 更新说明")
+        elseif _G[frame:GetName() .. "TitleText"] then
+            _G[frame:GetName() .. "TitleText"]:SetText("老农整合包 - 更新说明")
+        end
+
+        local function ScrubElement(r)
+            if not r then return end
+            if r.SetAlpha then r:SetAlpha(0) end
+            if r.SetTexture then pcall(r.SetTexture, r, nil) end
+            if r.Hide then r:Hide() end
+        end
+
+        if ButtonFrameTemplate_HidePortrait then
+            ButtonFrameTemplate_HidePortrait(frame)
+        end
+        if frame.PortraitContainer then
+            frame.PortraitContainer:Hide()
+            local function ScrubPortraitSubtree(f)
+                if not f then return end
+                for i = 1, f:GetNumRegions() do
+                    ScrubElement(select(i, f:GetRegions()))
+                end
+                for i = 1, f:GetNumChildren() do
+                    ScrubPortraitSubtree(select(i, f:GetChildren()))
+                end
+            end
+            ScrubPortraitSubtree(frame.PortraitContainer)
+        end
+
+        for _, name in ipairs({
+            "PortraitFrame", "portraitFrame", "PortraitFrameBg", "Portrait", "portrait",
+        }) do
+            ScrubElement(frame[name])
+        end
+        for i = 1, frame:GetNumRegions() do
+            local region = select(i, frame:GetRegions())
+            local rname = region.GetName and region:GetName()
+            if rname and rname:lower():find("portrait") then
+                ScrubElement(region)
+            end
+        end
+
+        local titleText = frame.TitleText
+            or (frame.TitleContainer and frame.TitleContainer.TitleText)
+            or _G[(frame:GetName() or "") .. "TitleText"]
+        if titleText then
+            titleText:ClearAllPoints()
+            titleText:SetPoint("TOP", frame, "TOP", 0, -6)
+            local fontFile, size, flags = titleText:GetFont()
+            if fontFile and size then
+                titleText:SetFont(fontFile, math.max(8, math.floor(size + 0.5) - 1), flags or "")
+            end
+        end
+
+        local FRAME_INSET_MARGIN = 12
+        local CONTENT_MARGIN = 18
+        local SCROLLBAR_WIDTH = 28
+
+        if frame.Inset then
+            frame.Inset:ClearAllPoints()
+            frame.Inset:SetPoint("TOPLEFT", frame, "TOPLEFT", FRAME_INSET_MARGIN, -18)
+            frame.Inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FRAME_INSET_MARGIN, FRAME_INSET_MARGIN)
+
+            if not frame.Inset.Bg then
+                frame.Inset.Bg = frame.Inset:CreateTexture(nil, "BACKGROUND")
+                frame.Inset.Bg:SetAllPoints(frame.Inset)
+            end
+            frame.Inset.Bg:SetTexture("Interface\\AuctionFrame\\AuctionHouseFrameBg")
+            frame.Inset.Bg:SetTexCoord(0, 1, 0, 1)
+        end
+
+        local insetParent = frame.Inset or frame
+
+        local logoFrame = CreateFrame("Frame", nil, UIParent)
+        logoFrame:SetFrameStrata("TOOLTIP")
+        logoFrame:SetFrameLevel(999)
+        logoFrame:SetSize(110, 110)
+        logoFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", -50, 65)
+        logoFrame:EnableMouse(false)
+
+        local logo = logoFrame:CreateTexture(nil, "OVERLAY")
         logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo.blp")
-        logo:SetSize(110, 110)
-        logo:SetPoint("TOPLEFT", -50, 65)
+        logo:SetAllPoints(logoFrame)
         logo:SetDrawLayer("OVERLAY", 7)
-        
-        -- 设置标题
-        local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        title:SetPoint("TOP", 0, -5)
-        title:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r |CFFFFFFFF-|r |cffFFD100更新说明|r")
-        
-        -- 创建滚动框
-        local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-        scrollFrame:SetPoint("TOPLEFT", 10, -40)
-        scrollFrame:SetPoint("BOTTOMRIGHT", -30, 50)
-        
-        -- 创建内容区域
+
+        frame:HookScript("OnShow", function() logoFrame:Show() end)
+        frame:HookScript("OnHide", function() logoFrame:Hide() end)
+        logoFrame:Show()
+        frame.logoFrame = logoFrame
+
+        local confirmBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+        confirmBtn:SetSize(120, 25)
+        confirmBtn:SetPoint("BOTTOM", frame, "BOTTOM", 0, 18)
+        confirmBtn:SetText("知道了")
+        confirmBtn:SetScript("OnClick", function() frame:Hide() end)
+
+        local scrollFrame = CreateFrame("ScrollFrame", nil, insetParent, "UIPanelScrollFrameTemplate")
+        scrollFrame:SetPoint("TOPLEFT", insetParent, "TOPLEFT", CONTENT_MARGIN, -22)
+        scrollFrame:SetPoint("BOTTOM", confirmBtn, "TOP", 0, 4)
+        scrollFrame:SetPoint("LEFT", insetParent, "LEFT", CONTENT_MARGIN, 0)
+        scrollFrame:SetPoint("RIGHT", insetParent, "RIGHT", -SCROLLBAR_WIDTH, 0)
+
+        if scrollFrame.ScrollBar then
+            scrollFrame.ScrollBar:ClearAllPoints()
+            scrollFrame.ScrollBar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 0, 0)
+            scrollFrame.ScrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 0, 0)
+        end
+
         local content = CreateFrame("EditBox", nil, scrollFrame)
         content:SetSize(scrollFrame:GetWidth(), scrollFrame:GetHeight())
         content:SetMultiLine(true)
         content:SetAutoFocus(false)
         content:SetFontObject("GameFontHighlight")
         content:SetTextInsets(10, 10, 10, 10)
-        
-        -- 设置为只读，无法编辑
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-        
-        content:SetText([[|cff19CCF9[2026年5月1日更新内容][490版]：|r
-1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.4
-2.大米战利品查询(KeystoneLoot)升级到2.4.0
-3.全职业天赋汇总(MurlokExport)升级到20260501.024843
-4.老农工具箱(LNui)升级到20260501
-5.客人订单助手(DFCN_PatronOffers)升级到1.57
-6.游戏界面移动(BlizzMove)升级到3.7.33
-7.大米路线规划(MythicDungeonTools)升级到6.1.1
-8.便捷小工具插件(Plumber)升级到1.9.1-d
-9.角色进度查询(SavedInstances)升级到12.0.5
-10.老农聊天条(LNuiChat)20260501
+
+        content:SetText([[|cff19CCF9[2026年5月3日更新内容][491版]：|r
+1.控制技能提示(MiniCC)升级到3.15.2
+2.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.8
+3.Cell团队框架(Cell)升级到275.10-skye
+4.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.5
+5.大米战利品查询(KeystoneLoot)升级到2.4.1
+6.技能冷却计时(MinimalistCooldownEdge)升级到3.9.8
+7.全职业天赋汇总(MurlokExport)升级到20260503.024011
+8.老农工具箱(LNui)升级到20260502
+9.背包增强插件(Baganator)升级到802
+10.姓名板助手(Platynator)升级到375
+11.老农插件中心(!!!163UI!!!)升级到20260503
+12.集合石(MeetingStone)升级到20260503
 
 |cffFF7D00温馨提示：
 更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
+
         scrollFrame:SetScrollChild(content)
-        
-        -- 创建确认按钮
-        local confirmBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-        confirmBtn:SetSize(120, 25)
-        confirmBtn:SetPoint("BOTTOM", 0, 15)
-        confirmBtn:SetText("知道了")
-        confirmBtn:SetScript("OnClick", function() frame:Hide() end)
-        
-        -- 禁用右上角的关闭按钮
-        frame.CloseButton:Disable()
-        frame.CloseButton:SetAlpha(0.5) -- 半透明显示禁用状态
-        
-        -- 添加6秒倒计时功能
+
+        if frame.CloseButton then
+            frame.CloseButton:Disable()
+            frame.CloseButton:SetAlpha(0.5)
+        end
+
         local countdown = 6
         confirmBtn:SetEnabled(false)
-        confirmBtn:SetText("知道了 ("..countdown.."秒)")
-        
-        -- 创建倒计时定时器
+        confirmBtn:SetText("知道了 (" .. countdown .. "秒)")
+
         frame.timer = C_Timer.NewTicker(1, function()
             countdown = countdown - 1
             if countdown > 0 then
-                confirmBtn:SetText("知道了 ("..countdown.."秒)")
+                confirmBtn:SetText("知道了 (" .. countdown .. "秒)")
             else
                 confirmBtn:SetText("知道了")
                 confirmBtn:SetEnabled(true)
-                frame.CloseButton:Enable() -- 启用关闭按钮
-                frame.CloseButton:SetAlpha(1) -- 恢复不透明度
+                if frame.CloseButton then
+                    frame.CloseButton:Enable()
+                    frame.CloseButton:SetAlpha(1)
+                end
                 if frame.timer then
                     frame.timer:Cancel()
                     frame.timer = nil
                 end
             end
         end)
-        
-        -- 显示窗口
+
         frame:Show()
     end
 
-    -- 向公会广播
     function VC:BroadcastToGuild()
         if IsInGuild() then
             local success, err = pcall(function()
                 C_ChatInfo.SendAddonMessage(prefix, tostring(version), "GUILD")
             end)
             if not success and VC_DB.firstRun then
-                -- print("|cff19CCF9[老农整合包]:|r 公会广播失败: " .. tostring(err))
+
             end
         end
     end
 
-    -- 向队伍广播（支持副本频道）
     function VC:BroadcastToGroup()
         local inGroup = IsInGroup() or IsInRaid()
         if not inGroup then return end
@@ -205,79 +289,55 @@
         local channel
 
         if instanceType == "pvp" or instanceType == "arena" then
-            channel = "BATTLEGROUND"       -- 战场/竞技场
+            channel = "BATTLEGROUND"
         elseif instanceType == "party" or instanceType == "raid" or instanceType == "scenario" then
-            channel = "INSTANCE_CHAT"       -- 5人本/团队本/场景战役
+            channel = "INSTANCE_CHAT"
         else
-            -- 野外队伍，根据是否在团队选择频道
+
             channel = IsInRaid() and "RAID" or "PARTY"
         end
 
         local success, err = pcall(function()
             C_ChatInfo.SendAddonMessage(prefix, tostring(version), channel)
         end)
-        
+
         if not success and VC_DB.firstRun then
-            -- print("|cff19CCF9[老农整合包]:|r 队伍广播失败: " .. tostring(err))
+
         end
     end
 
-    -- 队伍更新处理
     function VC:OnGroupUpdate()
         local currentlyInGroup = IsInGroup() or IsInRaid()
-        
-        -- 检查是否新加入队伍（从不在队伍到在队伍）
+
         if not self.wasInGroup and currentlyInGroup then
-            -- 延迟一点发送，确保频道已完全建立
+
             C_Timer.After(1, function()
                 self:BroadcastToGroup()
             end)
         end
-        
-        -- 更新队伍状态
+
         self.wasInGroup = currentlyInGroup
     end
 
-    -- 消息接收处理
     function VC:OnChatMessage(addonPrefix, message, channelType, sender)
         if addonPrefix ~= prefix then return end
 
         local playerName = UnitName("player")
-        local senderName = sender and (sender:match("^([^-]+)") or sender) -- 移除服务器后缀
-        if senderName == playerName then return end  -- 忽略自己
-        
+        local senderName = sender and (sender:match("^([^-]+)") or sender)
+        if senderName == playerName then return end
+
         local remoteVersion = tonumber(message)
         if not remoteVersion then return end
-        if remoteVersion < minVersion then return end    -- 版本兼容性检查
-        
-        -- 新版本检测（12小时内只提醒一次）
+        if remoteVersion < minVersion then return end
+
         local currentTime = time()
         local lastNotify = VC_DB.lastNotify or 0
-        
+
         if remoteVersion > version and (currentTime - lastNotify >= 43200) then
             VC_DB.lastNotify = currentTime
             print("|TInterface/AddOns/LNui/Media/laonong:20|t|cff19CCF9[老农整合包]:|r "..format("|cffff0000检测到您使用的老农整合包已过期，请及时更新！|r", remoteVersion))
-            
-            -- 12.0优化：可选的音效提醒（需要用户确认）
-            -- if VC_DB.enableSound then
-            --     PlaySound(962, "Master")
-            -- end
+
         end
     end
 
-    -- 12.0新增：手动触发版本检查（可选功能）
-    --[[
-    function VC:ManualCheck()
-        self:BroadcastToGuild()
-        self:BroadcastToGroup()
-        print("|cff19CCF9老农整合包:|r 已广播版本信息。")
-    end
-    
-    -- 注册斜杠命令
-    SLASH_VERSIONCHECK1 = "/vc"
-    SLASH_VERSIONCHECK2 = "/versioncheck"
-    SlashCmdList["VERSIONCHECK"] = function()
-        VC:ManualCheck()
-    end
-    --]]
 end

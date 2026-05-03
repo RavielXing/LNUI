@@ -112,6 +112,8 @@ L["Applies to MiniCC Friendly CDs and Friendly Indicators modules."] = true
 L["Applies to MiniCC Nameplates modules."] = true
 L["Applies to MiniCC portrait icons."] = true
 L["Applies to MiniCC Alerts, Healer CC, Kick Timer, and Precognition modules."] = true
+L["Healer Warning Color"] = true
+L["Changes the MiniCC 'Healer in CC!' warning text color."] = true
 L["Show sArena test frames using /sarena test."] = true
 L["Hide sArena test frames using /sarena hide."] = true
 
