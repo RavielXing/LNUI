@@ -1,4 +1,4 @@
-## Interface: 120005
+## Interface: 120005,120007
 ## Title: LuaServerDefinitions
 ## Notes: Development Tools
 ## Version: #v12.0.1.555

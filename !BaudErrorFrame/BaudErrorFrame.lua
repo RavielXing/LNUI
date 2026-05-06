@@ -140,7 +140,7 @@ local function BaudErrorFrameShowError(Error)
         DEFAULT_CHAT_FRAME:AddMessage(Error,0.8,0.1,0.1);
     end
     if(GetTime() > SoundTime)and Config.PlaySound then
-        PlaySoundFile(Config.Sound);
+        PlaySoundFile(Config.Sound, "SFX");
         SoundTime = GetTime() + 1;
     end
 end
@@ -163,14 +163,28 @@ local function BaudErrorFrameAdd(Error, Retrace)
     else
         tinsert(QueueError, Error);
     end
-    local error = {Error=Error,Count=1,Stack="\n"..debugstack(Retrace), locals={} }
-    tinsert(ErrorList,error);
-        for i=Retrace, 100 do local info = debuglocals(i) if info and #info>0 then error.locals[i-Retrace+1] = info end end
-        local line = 0
+    
+    -- 12.0适配：debugstack/debuglocals在受限环境中可能被限制，使用pcall保护
+    local error = {Error=Error, Count=1, Stack="", locals={} }
+    tinsert(ErrorList, error);
+    
+    local ok, stack = pcall(debugstack, Retrace);
+    if ok then
+        error.Stack = "\n"..stack;
+        for i=Retrace, 100 do 
+            local ok2, info = pcall(debuglocals, i);
+            if ok2 and info and #info>0 then 
+                error.locals[i-Retrace+1] = info;
+            end 
+        end
+        local line = 0;
         error.Stack = error.Stack:gsub("\n", function()
             line = line + 1;
-            return error.locals[line] and "\n["..line.."] " or "\n"
-        end)
+            return error.locals[line] and "\n["..line.."] " or "\n";
+        end);
+    else
+        error.Stack = "\n[调用堆栈获取受限]";
+    end
 
     BaudErrorFrameMinimapCount:SetText(#ErrorList - (BaudErrorFrame.lastCount or 0));
 --去掉触发报错，小地图图标闪烁
@@ -372,15 +386,15 @@ function BaudErrorFrameScrollBar_Update()
 
     local Frame = BaudErrorFrameListScrollBox;
     local FrameName = Frame:GetName();
-    local ScrollBar = getglobal(FrameName.."ScrollBar");
-    local Highlight = getglobal(FrameName.."Highlight");
+    local ScrollBar = _G[FrameName.."ScrollBar"];
+    local Highlight = _G[FrameName.."Highlight"];
     local Total = #ErrorList;
     FauxScrollFrame_Update(ScrollBar,Total,Frame.Entries,16);
     Highlight:Hide();
     for Line = 1, Frame.Entries do
         Index = Line + FauxScrollFrame_GetOffset(ScrollBar);
-        Button = getglobal(FrameName.."Entry"..Line);
-        ButtonText = getglobal(FrameName.."Entry"..Line.."Text");
+        Button = _G[FrameName.."Entry"..Line];
+        ButtonText = _G[FrameName.."Entry"..Line.."Text"];
         if(Index <= Total)then
             Button:SetID(Index);
             ButtonText:SetText(ErrorList[Index].Error);
@@ -441,12 +455,12 @@ function BaudErrorFrameOptions_OnLoad(self)
         Button = CreateFrame("CheckButton", "BaudErrorFrameCheck"..Key, self, "OptionsCheckButtonTemplateBaud");
         Value.Button = Button;
         Button.SavedVar = Value.SavedVar;
-        getglobal(Button:GetName().."Text"):SetText(Value.Text);
+        _G[Button:GetName().."Text"]:SetText(Value.Text);
         Button:SetPoint("TOPLEFT", 25, -25 * Key);
         Button:SetScript("OnClick", Func);
     end
 end
 function BaudErrorFrameTestSound()
-    PlaySoundFile(Config.Sound);
+    PlaySoundFile(Config.Sound, "SFX");
     ClearFocus:SetFocus();
 end

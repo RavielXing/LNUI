@@ -1,4 +1,4 @@
-## Interface: 120005
+## Interface: 120005,120007
 ## Title:|cff19CCF9[LNui][PVP]|r MiniCC
 ## Title-zhCN:|cff19CCF9[LNui][PVP]|r 控制技能提示
 ## Title-zhTW:|cff19CCF9[LNui][PVP]|r 控製技能提示
@@ -11,7 +11,7 @@
 ## Category-zhTW: PVP
 ## Notes: Shows CC and important spells on frames/nameplates/alerts in PvP.
 ## Author: Verz
-## Version: 3.15.2
+## Version: 3.16.0
 ## SavedVariables: MiniCCDB
 ## X-Curse-Project-ID: 1439482
 
@@ -39,7 +39,10 @@ Core\MiniFramework.lua
 Core\InstanceOptions.lua
 Core\IconSlotContainer.lua
 Core\UnitAuraWatcher.lua
+Core\KickData.lua
+Core\KickTracker.lua
 Core\Inspector.lua
+Core\InspectorFacade.lua
 Core\Frames.lua
 Core\TrinketsTracker.lua
 Core\ProfileManager.lua
@@ -55,6 +58,7 @@ Modules\PrecogGuesserModule.lua
 Modules\Cooldowns\PvPTalentSync.lua
 Modules\Cooldowns\Talents.lua
 Modules\Cooldowns\Rules.lua
+Modules\Cooldowns\SignatureDetector.lua
 Modules\FriendlyCooldowns\Observer.lua
 Modules\Cooldowns\Brain.lua
 Modules\FriendlyCooldowns\Display.lua

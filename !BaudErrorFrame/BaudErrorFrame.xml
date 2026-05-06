@@ -34,9 +34,20 @@
 		<FontString inherits="ChatFontNormal"/>
 	</EditBox>
 
-	<EditBox name="BaudErr_InputBoxTemplate" inherits="InputBoxScriptTemplate, BaudErr_InputBoxVisualTemplate" virtual="true"/>
+	<!-- 12.0适配：移除已失效的 InputBoxScriptTemplate 继承，内置默认脚本 -->
+	<EditBox name="BaudErr_InputBoxTemplate" inherits="BaudErr_InputBoxVisualTemplate" virtual="true">
+		<Scripts>
+			<OnEscapePressed>
+				self:ClearFocus();
+			</OnEscapePressed>
+			<OnEnterPressed>
+				self:ClearFocus();
+			</OnEnterPressed>
+		</Scripts>
+	</EditBox>
 
-	<CheckButton name="OptionsCheckButtonTemplateBaud" virtual="true" inherits="InterfaceOptionsCheckButtonTemplate">
+	<!-- 12.0适配：InterfaceOptionsCheckButtonTemplate → UICheckButtonTemplate -->
+	<CheckButton name="OptionsCheckButtonTemplateBaud" virtual="true" inherits="UICheckButtonTemplate">
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString name="$parentText" inherits="GameFontNormal">
@@ -106,7 +117,8 @@
                     </Layer>
                 </Layers>
                 <Frames>
-                    <Button name ="$parentPlay" inherits="GameMenuButtonTemplate" text="播放">
+                    <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
+                    <Button name ="$parentPlay" inherits="UIPanelButtonTemplate" text="播放">
                         <Size><AbsDimension x="50" y="24"/></Size>
                         <Anchors>
                             <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT">
@@ -212,7 +224,8 @@
                         </Layers>
                         <Scripts>
                             <OnLoad>
-                                getglobal(self:GetName().."Texture"):SetVertexColor(0.5,0.5,0);
+                                -- 12.0适配：getglobal → _G
+                                _G[self:GetName().."Texture"]:SetVertexColor(0.5,0.5,0);
                             </OnLoad>
                         </Scripts>
                     </Frame>
@@ -300,7 +313,7 @@
                             <OnLoad>
                                 ScrollFrame_OnLoad(self);
                                 self.scrollBarHideable = 1;
-                                getglobal(self:GetName().."ScrollBar"):Hide();
+                                _G[self:GetName().."ScrollBar"]:Hide();
                             </OnLoad>
                         </Scripts>
                     </ScrollFrame>
@@ -322,7 +335,8 @@
                     </OnLoad>
                 </Scripts>
             </Frame>
-            <Button name="$parentCloseButton" inherits="GameMenuButtonTemplate" text="CLOSE">
+            <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
+            <Button name="$parentCloseButton" inherits="UIPanelButtonTemplate" text="CLOSE">
                 <Size><AbsDimension x="100" y="21"/></Size>
                 <Anchors>
                     <Anchor point="BOTTOMRIGHT">
@@ -335,7 +349,8 @@
                     </OnClick>
                 </Scripts>
             </Button>
-            <Button name="$parentClearButton" inherits="GameMenuButtonTemplate" text="清除全部">
+            <!-- 12.0适配：GameMenuButtonTemplate → UIPanelButtonTemplate -->
+            <Button name="$parentClearButton" inherits="UIPanelButtonTemplate" text="清除全部">
                 <Size><AbsDimension x="100" y="21"/></Size>
                 <Anchors>
                     <Anchor point="RIGHT" relativeTo="$parentCloseButton" relativePoint="LEFT">

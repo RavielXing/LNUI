@@ -1,4 +1,4 @@
-## Interface: 120005
+## Interface: 120005,120007
 ## Title:|cff19CCF9[LNui][管理]|r !BaudErrorFrame
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 错误信息收集
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 錯誤信息收集
@@ -10,7 +10,7 @@
 ## Category-zhTW: 管理
 ## Notes: 收集和汇总错误信息
 ## Author: Baudzilla
-## Version: 1.3
+## Version: v20260505
 ## SavedVariables: BaudErrorFrameConfig
 
 #..\!!!163UI!!!\Deprecated\Deprecated_10_0.xml

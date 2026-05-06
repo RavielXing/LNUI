@@ -4,6 +4,7 @@ local _, addon = ...
 -- Loaded before this file in TOC order.
 local rules = addon.Modules.Cooldowns.Rules
 local fcdTalents = addon.Modules.Cooldowns.Talents
+local SignatureDetector = addon.Modules.Cooldowns.SignatureDetector
 local units = addon.Utils.Units
 
 addon.Modules.Cooldowns = addon.Modules.Cooldowns or {}
@@ -59,6 +60,8 @@ local candidateEvidenceScratch = {}
 -- Populated lazily in RecordUnitFlagsChange so UnitIsFeignDeath is never called for units
 -- that cannot feign, avoiding a pointless API call on every UNIT_FLAGS event in a raid.
 local unitCanFeign = {}
+-- Burrow and Emerald Communion event-signature detection (Shaman/Evoker PvP talents).
+local sd = SignatureDetector:New({ checkTalent = true, talents = fcdTalents })
 -- Callback fired when a buff ends and a matching rule is found.
 -- Signature: fn(ruleUnit, cdKey, cdData, detectedFromEntry)
 -- cdData fields: StartTime, Cooldown, Remaining, SpellId, IsOffensive
@@ -274,7 +277,7 @@ local function FindRuleBySpellId(unit, specId, auraTypes, spellId)
 		if not ruleList then return nil end
 		for _, rule in ipairs(ruleList) do
 			if rule.SpellId == spellId or CastSpellIdMatches(rule.CastSpellId, spellId) then
-				if RulePassesTalentGates(rule, unit, specId, nil) and AuraTypeMatchesRule(auraTypes, rule) then
+				if not rule.NoAura and RulePassesTalentGates(rule, unit, specId, nil) and AuraTypeMatchesRule(auraTypes, rule) then
 					return rule
 				end
 			end
@@ -352,17 +355,17 @@ local function MatchRule(unit, auraTypes, measuredDuration, context)
 	if knownSpellIds then
 		for _, sid in ipairs(knownSpellIds) do
 			local fastRule = FindRuleBySpellId(unit, specId, auraTypes, sid)
-			if fastRule then return fastRule end
+			if fastRule then
+				return fastRule
+			end
 		end
 	end
 
 	local function tryRuleList(ruleList)
-		if not ruleList then
-			return nil
-		end
+		if not ruleList or #ruleList == 0 then return nil end
 		local fallback = nil
 		for _, rule in ipairs(ruleList) do
-			if RulePassesTalentGates(rule, unit, specId, ignoreTalentReqs) then
+			if not rule.NoAura and RulePassesTalentGates(rule, unit, specId, ignoreTalentReqs) then
 				local expectedDuration = rule.SpellId
 						and fcdTalents:GetUnitBuffDuration(unit, specId, classToken, rule.SpellId, rule.BuffDuration)
 					or rule.BuffDuration
@@ -383,8 +386,8 @@ local function MatchRule(unit, auraTypes, measuredDuration, context)
 						if durationOk then
 							if not IsSpellOnCooldown(activeCooldowns, rule.SpellId) then
 								return rule
-							elseif not fallback then
-								fallback = rule
+							else
+								if not fallback then fallback = rule end
 							end
 						end
 					end
@@ -489,6 +492,37 @@ local function PredictSpellIdForUnit(unit, auraTypes, evidence, castableFilter)
 		-- (e.g. Ice Block requiring Debuff+UnitFlags), so a more permissive class rule matching
 		-- the same aura is not a genuine alternative candidate.
 		if specRule.RequiresEvidence == nil then
+			-- Intra-spec ambiguity: if another rule in the same spec list also matches the same
+			-- aura type (e.g. Avatar and Spell Reflect both IMPORTANT on Warrior), the two spells
+			-- are indistinguishable at prediction time without a cast-ID snapshot.  Suppress rather
+			-- than confidently predicting the wrong one.
+			-- Genuine alternative: different spell, not excluded, passes castable/CD/talent/aura/evidence
+			-- gates identical to tryRuleList, plus symmetric aura-type check (AuraTypeMatchesRule is
+			-- one-directional, so GoAK with Important=false would otherwise match an IMPORTANT aura).
+			local function isAmbiguousAlternative(other)
+				return other.SpellId ~= nil
+					and other.SpellId ~= spellId
+					and not other.ExcludeFromPrediction
+					and not ((castableFilter == "only" or castableFilter == "only_evidence") and not other.CastableOnOthers)
+					and not (castableFilter == "exclude" and other.CastableOnOthers)
+					and not (castableFilter == "only_evidence" and other.RequiresEvidence == nil)
+					and not IsSpellOnCooldown(activeCooldowns, other.SpellId)
+					and RulePassesTalentGates(other, unit, specId, nil)
+					and AuraTypeMatchesRule(auraTypes, other)
+					and (not auraTypes["IMPORTANT"]          or other.Important          == true)
+					and (not auraTypes["BIG_DEFENSIVE"]      or other.BigDefensive       == true)
+					and (not auraTypes["EXTERNAL_DEFENSIVE"] or other.ExternalDefensive  == true)
+					and (not auraTypes["CROWD_CONTROL"]      or other.CrowdControl       == true)
+					and EvidenceMatchesReq(other.RequiresEvidence, evidence)
+			end
+			local specList = specId and rules.BySpec[specId]
+			if specList then
+				for _, other in ipairs(specList) do
+					if isAmbiguousAlternative(other) then
+						return nil, false
+					end
+				end
+			end
 			local classSpellId, classOnCd, classRule = tryRuleList(rules.ByClass[classToken])
 			if classSpellId ~= nil and not classOnCd and classSpellId ~= spellId then
 				-- Genuine ambiguity only when the class rule explicitly covers every aura-type
@@ -602,13 +636,85 @@ local function IsProbablyPrecognition(auraTypes, targetUnit, measuredDuration, e
 	return classToken == nil or precogIgnoreClasses[classToken] ~= true
 end
 
+-- Maximum duration (seconds) that Phase Shift can last.
+local phaseShiftMaxDuration = 1.0
+
+---Returns true when a Priest's IMPORTANT-only aura is probably Phase Shift (PvP talent)
+---rather than Grounding Totem spillover.  Phase Shift applies a ~1-second IMPORTANT buff
+---via Fade; the combination of class (PRIEST) and short duration distinguishes it from the
+---~3-second GT spillover aura.
+---For the local player, cast evidence is used instead of the heuristic: Fade (586) must appear
+---in the snapshot within the cast window.  An absent snapshot proves they did not cast Fade.
+---measuredDuration: when provided, auras longer than 1s + tolerance are excluded.
+---castSpellIdSnapshot/startTime: when provided and target is the local player, used to confirm
+---  the Fade cast rather than relying on class+duration alone.
+---@param auraTypes table<string,boolean>
+---@param targetUnit string
+---@param measuredDuration number?
+---@param castSpellIdSnapshot table<string,{SpellId:number,Time:number}[]>?
+---@param startTime number?
+---@return boolean
+local function IsProbablyPhaseShift(auraTypes, targetUnit, measuredDuration, castSpellIdSnapshot, startTime)
+	if not auraTypes["IMPORTANT"] then return false end
+	if auraTypes["BIG_DEFENSIVE"] or auraTypes["EXTERNAL_DEFENSIVE"] then return false end
+	if measuredDuration and measuredDuration > phaseShiftMaxDuration + tolerance then return false end
+	local _, classToken = UnitClass(targetUnit)
+	if classToken ~= "PRIEST" then return false end
+	local _, instanceType = IsInInstance()
+	local inPvpContext = instanceType == "arena" or instanceType == "pvp" or UnitIsPVP(targetUnit)
+	if not inPvpContext then return false end
+	-- For the local player, confirm with cast evidence: Fade (586) must appear in the snapshot
+	-- within the cast window.  An absent or empty snapshot means they provably did not cast Fade.
+	if ResolveSnapshotUnit(targetUnit) == "player" then
+		if not castSpellIdSnapshot or not startTime then return false end
+		local playerCasts = castSpellIdSnapshot["player"]
+		if not playerCasts then return false end
+		for _, cast in ipairs(playerCasts) do
+			if cast.SpellId == 586 and math.abs(cast.Time - startTime) <= castWindow then
+				return true
+			end
+		end
+		return false
+	end
+	return true
+end
+
 -- PvP talent spell IDs that grant Grounding Totem (one per shaman spec).
 local groundingTotemPvPTalentIds = { 3620, 3622, 715 }
+
+-- Spell IDs produced by the Peaceweaver PvP talent (Revival / Restoral).
+local peaceweaverSpellIds = { [115310] = true, [388615] = true }
 
 -- Maximum duration (seconds) that Grounding Totem can last, used to rule it out
 -- when the measured aura duration is clearly longer than GT could ever be.
 -- Set slightly above the stated 3s cap to absorb server/client timing jitter.
 local groundingTotemMaxDuration = 3.5
+
+---Returns true when an IMPORTANT-only aura is probably from a Peaceweaver Monk's Revival or Restoral.
+---Handles two cases:
+---  * targetUnit IS the local Monk (self-cast): local player has Peaceweaver and cast Revival/Restoral.
+---  * targetUnit is NOT a Monk (spillover): local player (a Monk) cast Revival/Restoral and the
+---    AoE buff landed on this non-Monk party member.
+---Remote Monks always return false (their casts are not observable via UNIT_SPELLCAST_SUCCEEDED).
+local function IsProbablyRevival(auraTypes, targetUnit, castSpellIdSnapshot, startTime)
+	if not auraTypes["IMPORTANT"] then return false end
+	if auraTypes["BIG_DEFENSIVE"] or auraTypes["EXTERNAL_DEFENSIVE"] then return false end
+	if not castSpellIdSnapshot or not startTime then return false end
+	local _, targetClass = UnitClass(targetUnit)
+	if targetClass == "MONK" then
+		-- Only the local Monk's cast is observable.
+		if ResolveSnapshotUnit(targetUnit) ~= "player" then return false end
+		if not fcdTalents:UnitHasTalent(targetUnit, 5395) then return false end
+	end
+	local playerCasts = castSpellIdSnapshot["player"]
+	if not playerCasts then return false end
+	for _, cast in ipairs(playerCasts) do
+		if peaceweaverSpellIds[cast.SpellId] and math.abs(cast.Time - startTime) <= castWindow then
+			return true
+		end
+	end
+	return false
+end
 
 ---Returns true when a non-shaman unit's IMPORTANT aura is probably Grounding Totem spillover.
 ---Grounding Totem (spell 204336) always affects the shaman and passively affects nearby allies.
@@ -626,7 +732,7 @@ local groundingTotemMaxDuration = 3.5
 ---@param castSpellIdSnapshot table<string,{SpellId:number,Time:number}[]>?
 ---@param startTime number?
 ---@return boolean
-local function IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, measuredDuration, evidence, castSpellIdSnapshot, startTime)
+local function IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, measuredDuration, evidence, castSpellIdSnapshot, startTime, ignoreTalentReqs)
 	if not auraTypes["IMPORTANT"] then return false end
 	if auraTypes["BIG_DEFENSIVE"] or auraTypes["EXTERNAL_DEFENSIVE"] then return false end
 	-- If the aura lasted longer than GT's maximum possible duration it can't be GT.
@@ -637,9 +743,33 @@ local function IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, m
 	local inPvpContext = instanceType == "arena" or instanceType == "pvp" or UnitIsPVP(targetUnit)
 	if not inPvpContext then return false end
 
+	-- Mistweaver Monks with Peaceweaver (PvP talent 5395) produce a 2s IMPORTANT aura
+	-- (Revival/Restoral) that is indistinguishable from GT spillover by duration alone.
+	-- Peaceweaver talent is only verifiable for friendly units; on the enemy path (ignoreTalentReqs)
+	-- we skip this branch since we can't confirm the talent and proceed to shaman candidate detection.
+	-- IsProbablyRevival disambiguates for the local Monk via cast snapshot:
+	--   • Monk pressed Revival -> IsProbablyRevival=true -> skip GT suppression so MatchRule attributes it.
+	--   • Monk did not press Revival -> fall through to GT detection (Shaman probably pressed GT).
+	-- Remote Monks always return false from IsProbablyRevival; the second guard also returns false
+	-- for them (unobservable cast), so we exit early and let MatchRule handle the ambiguity.
+	if not ignoreTalentReqs then
+		local _, targetClass = UnitClass(targetUnit)
+		if targetClass == "MONK" and fcdTalents:UnitHasTalent(targetUnit, 5395) then
+			if IsProbablyRevival(auraTypes, targetUnit, castSpellIdSnapshot, startTime) then
+				return false
+			end
+			if ResolveSnapshotUnit(targetUnit) ~= "player" then
+				return false
+			end
+			-- Local Monk did not cast Revival/Restoral; fall through so a GT Shaman suppresses this.
+		end
+	end
+
 	local function shamanHasGroundingTotem(unit)
 		local _, cls = UnitClass(unit)
 		if cls ~= "SHAMAN" then return false end
+		-- On the enemy path talent data is unavailable, so treat any Shaman as potentially having GT.
+		if ignoreTalentReqs then return true end
 		for _, talentId in ipairs(groundingTotemPvPTalentIds) do
 			if fcdTalents:UnitHasTalent(unit, talentId) then return true end
 		end
@@ -714,10 +844,49 @@ local function IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, m
 						end
 					end
 				end
-				if eligible then return true end
+				if eligible then
+					return true
+				end
 			end
 		end
 		return false
+	end
+
+	-- Before concluding GT spillover on a non-Shaman target, check whether the target has a
+	-- CanCancelEarly rule (e.g. Spell Reflect on a Warrior) that can legitimately explain this
+	-- IMPORTANT aura.  If the talent gate passes, the aura is more likely the target's own spell
+	-- than GT spillover, so don't suppress.
+	-- On the predict path (measuredDuration=nil) rule existence alone is sufficient.
+	-- Skipped on the enemy path (ignoreTalentReqs) since talent data is unavailable.
+	if not ignoreTalentReqs then
+		local _, targetClass = UnitClass(targetUnit)
+		if targetClass then
+			local specId = fcdTalents:GetUnitSpecId(targetUnit)
+			local function hasMatchingEarlyCancelRule(ruleList)
+				if not ruleList then return false end
+				for _, rule in ipairs(ruleList) do
+					if rule.CanCancelEarly and not rule.NoAura
+					   and AuraTypeMatchesRule(auraTypes, rule)
+					   and RulePassesTalentGates(rule, targetUnit, specId, false) then
+						if not measuredDuration then
+							return true
+						end
+						local expectedDuration = rule.SpellId
+							and fcdTalents:GetUnitBuffDuration(targetUnit, specId, targetClass, rule.SpellId, rule.BuffDuration)
+							or rule.BuffDuration
+						if measuredDuration <= expectedDuration + tolerance
+						   and (not rule.MinCancelDuration or measuredDuration >= rule.MinCancelDuration) then
+							return true
+						end
+					end
+				end
+				return false
+			end
+			if hasMatchingEarlyCancelRule(specId and rules.BySpec[specId])
+			   or hasMatchingEarlyCancelRule(rules.ByClass[targetClass]) then
+				return false
+			end
+		end
 	end
 
 	for _, candidate in ipairs(candidateUnits) do
@@ -943,8 +1112,14 @@ local function PredictRule(targetUnit, auraTypes, evidence, castSnapshot, castSp
 		-- Aura has the IMPORTANT+UnitFlags+pvp signature of Precognition.  Suppress the
 		-- entire non-external search so no spell is falsely predicted.
 		return nil, nil
+	elseif IsProbablyPhaseShift(auraTypes, targetUnit, nil, castSpellIdSnapshot, detectionTime) then
+		-- Priest's ~1s IMPORTANT aura is Phase Shift, not GT spillover; proceed to search.
+		searchNonExternal()
 	elseif IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, nil, evidence, castSpellIdSnapshot, detectionTime) then
 		-- Non-shaman ally received Grounding Totem's AoE buff; suppress to avoid false predictions.
+		return nil, nil
+	elseif IsProbablyRevival(auraTypes, targetUnit, castSpellIdSnapshot, detectionTime) then
+		-- Revival/Restoral spillover on a non-Monk ally; suppress to avoid false predictions.
 		return nil, nil
 	else
 		searchNonExternal()
@@ -1145,8 +1320,20 @@ local function FindBestCandidate(entry, tracked, measuredDuration, candidateUnit
 		-- Aura has the IMPORTANT+UnitFlags+pvp signature of Precognition.  Suppress the
 		-- entire commit so no cooldown is falsely recorded.  Real BoF does not produce
 		-- UnitFlags evidence (tested), so this only fires for Precognition.
-		if IsProbablyPrecognition(tracked.AuraTypes, entry.Unit, measuredDuration, tracked.Evidence or {}) then return end
-		if IsProbablyGroundingTotem(tracked.AuraTypes, entry.Unit, candidateUnits, measuredDuration, tracked.Evidence, tracked.CastSpellIdSnapshot, tracked.StartTime) then return end
+		if IsProbablyPrecognition(tracked.AuraTypes, entry.Unit, measuredDuration, tracked.Evidence or {}) then
+			return
+		end
+		if IsProbablyPhaseShift(tracked.AuraTypes, entry.Unit, measuredDuration, tracked.CastSpellIdSnapshot, tracked.StartTime) then
+			-- Priest's ~1s IMPORTANT aura is Phase Shift, not GT spillover; bypass suppression.
+		elseif IsProbablyGroundingTotem(tracked.AuraTypes, entry.Unit, candidateUnits, measuredDuration, tracked.Evidence, tracked.CastSpellIdSnapshot, tracked.StartTime, ignoreTalentReqs) then
+			return
+		end
+		-- Revival spillover suppression: only applies to non-Monk units. For the Monk
+		-- themselves, their Revival/Restoral is attributed via the fast-path cast-ID match below.
+		local _, entryClass = UnitClass(entry.Unit)
+		if entryClass ~= "MONK" and IsProbablyRevival(tracked.AuraTypes, entry.Unit, tracked.CastSpellIdSnapshot, tracked.StartTime) then
+			return
+		end
 		consider(entry.Unit, true)
 		-- Skip the cross-unit loop when the target already matched a non-CastableOnOthers rule:
 		-- self-only rules (e.g. Barkskin, Ice Block) on non-target candidates cannot be the source.
@@ -1519,7 +1706,24 @@ local function RecordUnitFlagsChange(unit)
 	lastFeignDeathState[unit] = isFeign
 	if not isFeign then
 		lastUnitFlagsTime[unit] = now
+		sd:OnUnitFlags(unit, now)
 	end
+end
+
+local function RecordModelChanged(unit)
+	sd:OnModelChanged(unit, GetTime())
+end
+
+local function RecordPortraitUpdate(unit)
+	sd:OnPortraitUpdate(unit, GetTime())
+end
+
+local function RecordChannelStart(unit)
+	sd:OnChannelStart(unit, GetTime())
+end
+
+local function RecordChannelStop(unit)
+	sd:OnChannelStop(unit, GetTime())
 end
 
 local function TryRecordDebuffEvidence(unit, updateInfo)
@@ -1591,10 +1795,11 @@ function B._TestReset()
 	for k in pairs(lastShieldTime)      do lastShieldTime[k]      = nil end
 	for k in pairs(lastCastTime)        do lastCastTime[k]        = nil end
 	for k in pairs(lastCastSpellIds)    do lastCastSpellIds[k]    = nil end
-	for k in pairs(lastUnitFlagsTime)   do lastUnitFlagsTime[k]   = nil end
-	for k in pairs(lastFeignDeathTime)  do lastFeignDeathTime[k]  = nil end
-	for k in pairs(lastFeignDeathState) do lastFeignDeathState[k] = nil end
-	for k in pairs(unitCanFeign)        do unitCanFeign[k]        = nil end
+	for k in pairs(lastUnitFlagsTime)    do lastUnitFlagsTime[k]    = nil end
+	sd:ResetAll()
+	for k in pairs(lastFeignDeathTime)   do lastFeignDeathTime[k]    = nil end
+	for k in pairs(lastFeignDeathState)  do lastFeignDeathState[k]  = nil end
+	for k in pairs(unitCanFeign)         do unitCanFeign[k]         = nil end
 end
 
 ---Wires Brain into an observer. Called by FriendlyCooldowns Module during Init.
@@ -1608,6 +1813,31 @@ function B:RegisterWithObserver(obs)
 	obs:RegisterShieldCallback(RecordShield)
 	obs:RegisterUnitFlagsCallback(RecordUnitFlagsChange)
 	obs:RegisterDebuffEvidenceCallback(TryRecordDebuffEvidence)
+	obs:RegisterModelChangedCallback(RecordModelChanged)
+	obs:RegisterPortraitUpdateCallback(RecordPortraitUpdate)
+	obs:RegisterChannelStartCallback(RecordChannelStart)
+	obs:RegisterChannelStopCallback(RecordChannelStop)
+end
+
+---Registers the callback fired when the first Burrow event batch fires (Burrow started).
+---fn(unit, now) where now is the predict timestamp.
+---@param fn fun(unit: string, now: number)
+function B:RegisterBurrowPredictCallback(fn)
+	sd.burrowPredict = fn
+end
+
+---Registers the callback fired when the second Burrow event batch fires (Burrow ended).
+---fn(unit, now, castTime) where castTime is the predict timestamp (first batch).
+---@param fn fun(unit: string, now: number, castTime: number)
+function B:RegisterBurrowCallback(fn)
+	sd.burrowCommit = fn
+end
+
+---Registers the callback fired when the second EC event batch fires (channel ended).
+---fn(unit, now, castTime) where castTime is the predict timestamp (channel started).
+---@param fn fun(unit: string, now: number, castTime: number)
+function B:RegisterEmeraldCommunionCallback(fn)
+	sd.ecCommit = fn
 end
 
 -- Public API used by EnemyCooldowns module to share rule-matching logic.
@@ -1655,7 +1885,7 @@ function B:PredictSpellId(unit, auraTypes, evidence, activeCooldowns)
 	local function tryRuleList(ruleList)
 		if not ruleList then return nil, false end
 		for _, rule in ipairs(ruleList) do
-			if rule.SpellId and RulePassesTalentGates(rule, unit, specId, nil) then
+			if rule.SpellId and not rule.ExcludeFromPrediction and not rule.NoAura and RulePassesTalentGates(rule, unit, specId, nil) then
 				if AuraTypeMatchesRule(auraTypes, rule) and EvidenceMatchesReq(rule.RequiresEvidence, evidence) then
 					return rule.SpellId, IsSpellOnCooldown(activeCooldowns, rule.SpellId)
 				end
@@ -1667,4 +1897,45 @@ function B:PredictSpellId(unit, auraTypes, evidence, activeCooldowns)
 	local spellId, onCd = tryRuleList(specId and rules.BySpec[specId])
 	if spellId ~= nil then return spellId, onCd end
 	return tryRuleList(rules.ByClass[classToken])
+end
+
+---Returns true when an IMPORTANT-only aura is probably Precognition rather than a real cooldown.
+---In PvP, caster-class units can receive Precognition (a short IMPORTANT buff) when interrupted.
+---This is identical in aura type to many IMPORTANT offensive/defensive cooldowns, so it must be
+---suppressed on the prediction path to avoid false early commits.
+---Melee classes (WARRIOR, DEATHKNIGHT, ROGUE, HUNTER, DEMONHUNTER) cannot receive Precognition
+---and are exempt.  Pass measuredDuration and evidence only on the commit path.
+---@param auraTypes table<string,boolean>
+---@param targetUnit string
+---@param measuredDuration number?
+---@param evidence EvidenceSet?
+---@return boolean
+function B:IsProbablyPrecognition(auraTypes, targetUnit, measuredDuration, evidence)
+	return IsProbablyPrecognition(auraTypes, targetUnit, measuredDuration, evidence)
+end
+
+---Returns true when an IMPORTANT-only aura on targetUnit is probably Grounding Totem spillover.
+---candidateUnits: units to check for a GT Shaman (all enemy units on the ECD path).
+---ignoreTalentReqs: pass true on the enemy path where talent data is unavailable (any Shaman
+---  is treated as potentially having GT).
+---@param auraTypes table<string,boolean>
+---@param targetUnit string
+---@param candidateUnits string[]
+---@param measuredDuration number?
+---@param evidence EvidenceSet?
+---@param castSpellIdSnapshot table?
+---@param startTime number?
+---@param ignoreTalentReqs boolean?
+---@return boolean
+function B:IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, measuredDuration, evidence, castSpellIdSnapshot, startTime, ignoreTalentReqs)
+	return IsProbablyGroundingTotem(auraTypes, targetUnit, candidateUnits, measuredDuration, evidence, castSpellIdSnapshot, startTime, ignoreTalentReqs)
+end
+
+---Returns true when a Priest's IMPORTANT-only aura is probably Phase Shift rather than GT spillover.
+---@param auraTypes table<string,boolean>
+---@param targetUnit string
+---@param measuredDuration number?
+---@return boolean
+function B:IsProbablyPhaseShift(auraTypes, targetUnit, measuredDuration, castSpellIdSnapshot, startTime)
+	return IsProbablyPhaseShift(auraTypes, targetUnit, measuredDuration, castSpellIdSnapshot, startTime)
 end

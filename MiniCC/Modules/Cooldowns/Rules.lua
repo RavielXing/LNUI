@@ -337,6 +337,16 @@ local rules = {
 				MinDuration = true,
 				RequiresTalent = 107574,
 			}, -- Avatar
+			{
+				BuffDuration = 5,
+				Cooldown = 25,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 23920,
+				RequiresTalent = 23920,
+			}, -- Spell Reflect
 		},
 		[72] = { -- Fury Warrior
 			{
@@ -367,6 +377,16 @@ local rules = {
 				MinDuration = true,
 				RequiresTalent = 107574,
 			}, -- Avatar
+			{
+				BuffDuration = 5,
+				Cooldown = 25,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 23920,
+				RequiresTalent = 23920,
+			}, -- Spell Reflect
 		},
 		[73] = { -- Protection Warrior
 			{
@@ -388,6 +408,16 @@ local rules = {
 				MinDuration = true,
 				RequiresTalent = 107574,
 			}, -- Avatar
+			{
+				BuffDuration = 5,
+				Cooldown = 20,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				CanCancelEarly = true,
+				SpellId = 23920,
+				RequiresTalent = 23920,
+			}, -- Spell Reflect
 		},
 		[251] = {
 			{
@@ -436,6 +466,18 @@ local rules = {
 				SpellId = 33206,
 				MaxCharges = 2,
 			},
+			{
+				BuffDuration = 1,
+				Cooldown = 30,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				ExcludeFromPrediction = true,
+				SpellId = 408557,
+				CastSpellId = 586,
+				RequiresTalent = 5570,
+				PvPOnly = true,
+			}, -- Phase Shift (PvP talent)
 		}, -- Discipline Priest: Pain Suppression
 		[257] = { -- Holy Priest
 			{
@@ -468,6 +510,18 @@ local rules = {
 				MinCancelDuration = 1.5, -- Phase Shift (PvP talent) applies a 1s IMPORTANT buff on Fade; exclude it
 				SpellId = 64843,
 			}, -- Divine Hymn
+			{
+				BuffDuration = 1,
+				Cooldown = 30,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				ExcludeFromPrediction = true,
+				SpellId = 408557,
+				CastSpellId = 586,
+				RequiresTalent = 5569,
+				PvPOnly = true,
+			}, -- Phase Shift (PvP talent)
 		},
 		[258] = { -- Shadow Priest
 			{
@@ -501,6 +555,18 @@ local rules = {
 				MinDuration = true,
 				SpellId = 228260,
 			}, -- Voidform
+			{
+				BuffDuration = 1,
+				Cooldown = 30,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				ExcludeFromPrediction = true,
+				SpellId = 408557,
+				CastSpellId = 586,
+				RequiresTalent = 5568,
+				PvPOnly = true,
+			}, -- Phase Shift (PvP talent)
 		},
 		[102] = {
 			{
@@ -584,8 +650,30 @@ local rules = {
 				CanCancelEarly = true,
 				RequiresEvidence = "Shield",
 				SpellId = 116849,
-			},
-		}, -- Mistweaver Monk: Life Cocoon
+			}, -- Life Cocoon
+			{
+				BuffDuration = 2,
+				Cooldown = 180,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				PvPOnly = true,
+				SpellId = 115310,
+				RequiresTalent = 5395,
+				ExcludeIfTalent = 388615,
+			}, -- Revival (requires Peaceweaver PvP talent)
+			{
+				BuffDuration = 2,
+				Cooldown = 180,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				Important = true,
+				PvPOnly = true,
+				SpellId = 388615,
+				RequiresTalent = 5395,
+				ExcludeIfTalent = 115310,
+			}, -- Restoral (requires Peaceweaver PvP talent)
+		}, -- Mistweaver Monk
 		[269] = { -- Windwalker Monk
 			{
 				BuffDuration = 15,
@@ -786,6 +874,13 @@ local rules = {
 				SpellId = 114052,
 				RequiresTalent = 114052,
 			}, -- Ascendance
+			{
+				Cooldown = 120,
+				SpellId  = 409293,
+				RequiresTalent = 5576,
+				PvPOnly = true,
+				NoAura  = true,
+			}, -- Burrow
 		},
 		[262] = { -- Elemental Shaman
 			{
@@ -806,6 +901,13 @@ local rules = {
 				SpellId = 114050,
 				RequiresTalent = 114050,
 			}, -- Ascendance +3s (Preeminence)
+			{
+				Cooldown = 120,
+				SpellId  = 409293,
+				RequiresTalent = 5574,
+				PvPOnly = true,
+				NoAura  = true,
+			}, -- Burrow
 		},
 		[263] = { -- Enhancement Shaman
 			{
@@ -837,6 +939,13 @@ local rules = {
 				SpellId = 114051,
 				RequiresTalent = 114051,
 			}, -- Ascendance
+			{
+				Cooldown = 120,
+				SpellId  = 409293,
+				RequiresTalent = 5575,
+				PvPOnly = true,
+				NoAura  = true,
+			}, -- Burrow
 		},
 	},
 	ByClass = {
@@ -864,7 +973,6 @@ local rules = {
 				SpellId = 1044,
 			}, -- Blessing of Freedom
 		},
-		WARRIOR = {},
 		MAGE = {
 			{
 				BuffDuration = 10,
@@ -1112,6 +1220,13 @@ local rules = {
 				RequiresTalent = { 5463, 5464, 5619 },
 				PvPOnly = true,
 			}, -- Time Stop (PvP talent)
+			{
+				Cooldown = 180,
+				SpellId  = 370960,
+				RequiresTalent = 5718,
+				PvPOnly = true,
+				NoAura  = true,
+			}, -- Emerald Communion (PvP talent, detected via UNIT_SPELLCAST_CHANNEL_START+UNIT_FLAGS)
 		},
 	},
 }

@@ -190,8 +190,9 @@ L["ENEMY"] = "Enemy"
 L["SIMPLIFIED"] = "Simplified"
 L["DEFAULT_BRACKETS"] = "(Default)"
 
-L["ADD_WIDGET"] = "Add Widget"
-L["DELETE_WIDGET"] = "Delete Widget"
+L["ADD"] = "Add"
+L["DELETE"] = "Delete"
+L["SHOW_ALL"] = "Show All"
 L["CLICK_ON_A_WIDGET"] = "Click on a widget for settings"
 L["BARS"] = "Bars"
 L["HEALTH"] = "Health"
@@ -314,6 +315,8 @@ L["SLASH_HELP"] = "Open the Platynator settings."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 
 local L = Locales.zhTW
+L["ADD"] = "添加"
+L["DELETE"] = "刪除"
 L["ABSOLUTE"] = "吸收"
 L["ABSORB"] = "吸收"
 L["ABSORB_COLOR"] = "吸收顏色"
@@ -610,6 +613,8 @@ L["X_AURAS"] = "%d 光環"
 
 
 local L = Locales.zhCN
+L["ADD"] = "添加"
+L["DELETE"] = "删除"
 L["ABSOLUTE"] = "绝对值"
 L["ABSORB"] = "吸收"
 L["ABSORB_COLOR"] = "吸收颜色"

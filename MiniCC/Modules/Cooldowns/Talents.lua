@@ -2,6 +2,7 @@
 local _, addon = ...
 local mini = addon.Core.Framework
 local inspector = addon.Core.Inspector
+local inspectorFacade = addon.Core.InspectorFacade
 
 addon.Modules.Cooldowns = addon.Modules.Cooldowns or {}
 
@@ -68,17 +69,28 @@ local ClassCooldownModifiers = {
 			},
 		},
 	},
-	MONK = {},
+	MONK = {
+		-- Uplifted Spirits: Revival/Restoral -30s
+		[388551] = { { { SpellId = 115310, Amount = -30 }, { SpellId = 388615, Amount = -30 } } },
+	},
+	PRIEST = {
+		-- Improved Fade: Phase Shift -5s / -10s
+		[390670] = {
+			{ { SpellId = 408557, Amount = -5 } },
+			{ { SpellId = 408557, Amount = -10 } },
+		},
+	},
 	SHAMAN = {
 		[381647] = { { { SpellId = 108271, Amount = -30 } } }, -- Planes Traveler: Astral Shift -30s
 		[381867] = { { { SpellId = 204336, Amount = -5 } } },  -- Totemic Surge: Grounding Totem -5s
 	},
 	WARLOCK = { [386659] = { { { SpellId = 104773, Amount = -45 } } } },
 	WARRIOR = {
-		-- Honed Reflexes: Die by the Sword -10% (mult)
+		-- Honed Reflexes: Die by the Sword -10% (mult), Spell Reflect -10% (mult)
 		[391271] = {
 			{
 				{ SpellId = 118038, Amount = -10, Mult = true },
+				{ SpellId = 23920,  Amount = -10, Mult = true },
 			},
 		},
 	},
@@ -226,6 +238,8 @@ local ClassPvPCooldownModifiers = {}
 local SpecPvPCooldownModifiers = {
 	-- Brewmaster Monk: Microbrew (Fortifying Brew -50%)
 	[268] = { [666] = { { SpellId = 115203, Amount = -50, Mult = true } } },
+	-- Mistweaver Monk: Peaceweaver (Revival/Restoral -16%, applied to base before flat mods)
+	[270] = { [5395] = { { SpellId = 115310, Amount = -16, Mult = true, ApplyToBase = true }, { SpellId = 388615, Amount = -16, Mult = true, ApplyToBase = true } } },
 	-- Blood Death Knight: Spellwarden (Anti-Magic Shell -10s)
 	[250] = { [5592] = { { SpellId = 48707, Amount = -10 } } },
 	-- Frost Death Knight: Spellwarden (Anti-Magic Shell -10s)
@@ -236,6 +250,10 @@ local SpecPvPCooldownModifiers = {
 	[261] = { [354825] = { { SpellId = 121471, Amount = -20, Mult = true } } },
 	-- Protection Paladin: Sacred Duty (Blessing of Protection & Blessing of Sacrifice -33%)
 	[66] = { [92] = { { SpellId = 1022, Amount = -33, Mult = true }, { SpellId = 6940, Amount = -33, Mult = true } } },
+	-- Warrior: Rebound (Spell Reflect +10s); talent ID differs per spec
+	[71] = { [5547] = { { SpellId = 23920, Amount = 10 } } },  -- Arms
+	[72] = { [5548] = { { SpellId = 23920, Amount = 10 } } },  -- Fury
+	[73] = { [833]  = { { SpellId = 23920, Amount = 10 } } },  -- Protection
 }
 
 -- Duration-affecting talent modifiers. Supports additive (seconds) and Mult (% of base).
@@ -317,10 +335,14 @@ local ClassDefaultTalentRanks = {
 	},
 	MONK = {
 		[388813] = 1, -- Expeditious Fortification: Fortifying Brew CDR (nearly universal)
+		[388551] = 1, -- Uplifted Spirits: Revival/Restoral -30s, nearly universal
 	},
 	PALADIN = {
 		[114154] = 1, -- Unbreakable Spirit: Bubble/DP/Ardent Defender -30% (nearly universal)
 		[384909] = 1, -- Blessed Protector: BoP/Spellwarding -60s (nearly universal)
+	},
+	PRIEST = {
+		[390670] = 2, -- Improved Fade: assume 2/2 (universal)
 	},
 	SHAMAN = {
 		[381647] = 1, -- Planes Traveler: Astral Shift -30s (nearly universal)
@@ -329,6 +351,8 @@ local ClassDefaultTalentRanks = {
 	WARRIOR = {
 		[107574] = 1, -- Avatar: nearly universal across all specs
 		[184364] = 1, -- Enraged Regeneration: nearly universal for Fury
+		[23920]  = 1, -- Spell Reflect: universal talent
+		[391271] = 1, -- Honed Reflexes: Die by the Sword/Spell Reflect -10%, nearly universal
 	},
 }
 
@@ -353,16 +377,19 @@ local SpecDefaultTalentRanks = {
 	},
 	[256] = {
 		[373035] = 1, -- Twins of the Sun Priestess (Disc Priest): Pain Suppression +1 charge, nearly universal
+		[5570]   = 1, -- Phase Shift (PvP, Discipline): universal
 	},
 	[257] = {
 		[419110] = 1, -- Seraphic Crescendo (Holy Priest): nearly universal
 		[440738] = 1, -- Foreseen Circumstances (Holy Priest): Guardian Spirit +2s, nearly universal
+		[5569]   = 1, -- Phase Shift (PvP, Holy): universal
 	},
 	[105] = {
 		[382552] = 1, -- Improved Ironbark (Restoration Druid): Ironbark -20s (nearly universal)
 	},
 	[258] = {
 		[288733] = 1, -- Intangibility (Shadow Priest): Dispersion -30s (nearly universal)
+		[5568]   = 1, -- Phase Shift (PvP, Shadow): universal
 	},
 	[73] = {
 		[397103] = 1, -- Defender's Aegis (Protection Warrior): Shield Wall +1 charge (nearly universal)
@@ -697,11 +724,13 @@ function M:GetUnitCooldown(unit, specId, classToken, abilityId, baseCooldown, me
 		return math.max((measuredDuration or 0) + postBuffRemaining, 0)
 	end
 
-	-- Apply regular mods first, then PvP mods on top of that result.
-	local cd = baseCooldown + addAmount + (baseCooldown * multAmount / 100)
-
+	-- PvP mults with ApplyToBase=true are folded into the base calculation alongside
+	-- regular mults so they apply before any flat deductions (e.g. Peaceweaver -16%
+	-- must reduce the base cooldown before Uplifted Spirits -30s is subtracted).
+	-- Other PvP mults (ApplyToBase=false/nil) apply after flat mods, as before.
 	local pvpAddAmount = 0
 	local pvpMultAmount = 0
+	local pvpBaseMultAmount = 0
 	local function applyPvPModTable(modTable)
 		if not modTable or not pvpIds or not UnitIsPVP(unit) then
 			return
@@ -710,7 +739,9 @@ function M:GetUnitCooldown(unit, specId, classToken, abilityId, baseCooldown, me
 			if pvpIds[pvpTalentId] then
 				for _, mod in ipairs(mods) do
 					if mod.SpellId == abilityId then
-						if mod.Mult then
+						if mod.Mult and mod.ApplyToBase then
+							pvpBaseMultAmount = pvpBaseMultAmount + mod.Amount
+						elseif mod.Mult then
 							pvpMultAmount = pvpMultAmount + mod.Amount
 						else
 							pvpAddAmount = pvpAddAmount + mod.Amount
@@ -723,6 +754,7 @@ function M:GetUnitCooldown(unit, specId, classToken, abilityId, baseCooldown, me
 	applyPvPModTable(ClassPvPCooldownModifiers[classToken])
 	applyPvPModTable(resolvedSpec and SpecPvPCooldownModifiers[resolvedSpec])
 
+	local cd = baseCooldown + addAmount + (baseCooldown * (multAmount + pvpBaseMultAmount) / 100)
 	cd = cd + pvpAddAmount + (cd * pvpMultAmount / 100)
 	return math.max(cd, 0)
 end
@@ -866,28 +898,11 @@ end
 ---@param unit string
 ---@return number|nil
 function M:GetUnitSpecId(unit)
-	-- FrameSort is most authoritative (real-time); inspector is the fallback real-time source;
+	-- InspectorFacade covers FrameSort → Inspector → Arena API.
 	-- unitTalentSpecId covers cross-realm players and situations where the above return nil.
-	local fs = FrameSortApi and FrameSortApi.v3
-	if fs and fs.Inspector then
-		local id = fs.Inspector:GetUnitSpecId(unit)
-		if id then
-			return id
-		end
-		-- FrameSort returned nil; fall through to tooltip check and talent cache.
-	end
-	local specId = inspector:GetUnitSpecId(unit)
+	local specId = inspectorFacade:GetUnitSpecId(unit)
 	if specId then
 		return specId
-	end
-	-- For enemy arena units use GetArenaOpponentSpec, which is authoritative and available
-	-- as soon as ARENA_PREP_OPPONENT_SPECIALIZATIONS fires.
-	local arenaIndex = unit:match("^arena(%d)$")
-	if arenaIndex then
-		local id = GetArenaOpponentSpec and GetArenaOpponentSpec(tonumber(arenaIndex))
-		if id and id > 0 then
-			return id
-		end
 	end
 	local playerName = UnitNameUnmodified(unit)
 	if not playerName or issecretvalue(playerName) then

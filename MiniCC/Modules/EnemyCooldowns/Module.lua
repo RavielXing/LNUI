@@ -8,6 +8,7 @@ local moduleName = addon.Utils.ModuleName
 -- Loaded before this file in TOC order.
 local fcdTalents = addon.Modules.Cooldowns.Talents
 local fcdBrain   = addon.Modules.Cooldowns.Brain
+local SignatureDetector = addon.Modules.Cooldowns.SignatureDetector
 local observer   = addon.Modules.EnemyCooldowns.Observer
 local display    = addon.Modules.EnemyCooldowns.Display
 
@@ -32,10 +33,10 @@ local castWindow = 0.15
 
 -- Per-unit evidence timestamps (separate from FriendlyCooldowns Brain's state so
 -- enemy and friendly evidence don't cross-contaminate).
-local lastUnitFlagsTime = {}  ---@type table<string, number>
-local lastDebuffTime    = {}  ---@type table<string, number>
-local lastCastTime      = {}  ---@type table<string, number>
-local lastShieldTime    = {}  ---@type table<string, number>
+local lastUnitFlagsTime      = {}  ---@type table<string, number>
+local lastDebuffTime         = {}  ---@type table<string, number>
+local lastCastTime           = {}  ---@type table<string, number>
+local lastShieldTime         = {}  ---@type table<string, number>
 
 local function GetOptions()
 	return db and db.Modules.EnemyCooldownTrackerModule
@@ -272,6 +273,33 @@ local function CommitCooldown(entry, tracked, rule, measuredDuration)
 	entry.ActiveCooldowns[cdKey] = cdData
 end
 
+-- Event-signature detection (Burrow + Emerald Communion).
+-- No talent checks on the enemy path: talent data is unavailable for arena opponents.
+local sd = SignatureDetector:New({
+	checkTalent  = false,
+	burrowPredict = function(unit, now)
+		local entry = watchEntries[unit]
+		if not entry then return end
+		local syntheticTracked = { StartTime = now, AuraTypes = {} }
+		CommitCooldown(entry, syntheticTracked, { SpellId = 409293, Cooldown = 120 }, 0)
+		TriggerDisplayUpdate(entry)
+	end,
+	burrowCommit = function(unit, now, castTime)
+		local entry = watchEntries[unit]
+		if not entry then return end
+		local syntheticTracked = { StartTime = castTime, AuraTypes = {} }
+		CommitCooldown(entry, syntheticTracked, { SpellId = 409293, Cooldown = 120 }, now - castTime)
+		TriggerDisplayUpdate(entry)
+	end,
+	ecCommit = function(unit, now, castTime)
+		local entry = watchEntries[unit]
+		if not entry then return end
+		local syntheticTracked = { StartTime = castTime, AuraTypes = {} }
+		CommitCooldown(entry, syntheticTracked, { SpellId = 370960, Cooldown = 180 }, now - castTime)
+		TriggerDisplayUpdate(entry)
+	end,
+})
+
 -- Aura lifecycle
 
 ---Called when a tracked aura disappears. Tries to match a rule; returns true if a cooldown was committed.
@@ -361,6 +389,24 @@ local function TrackNewAura(entry, trackedAuras, id, info, now)
 		-- so the icon appears immediately when the enemy uses the ability rather than after
 		-- the buff drops. OnAuraRemoved will recommit when the buff ends with accurate
 		-- measured duration; CommitCooldown's CleanupTimer:Cancel() handles deduplication.
+		-- Mirror the suppression gates that FriendlyCooldowns Brain's PredictRule applies so
+		-- the same IMPORTANT auras that are filtered there are also filtered here.
+		--
+		-- IsProbablyPrecognition: in PvP, IMPORTANT-only auras on caster-class enemies with no
+		-- cast evidence are indistinguishable from Precognition.  This is what suppresses false
+		-- predictions for Voidform (Priest), Astral Shift (Shaman), Doomwinds (Enh Shaman), etc.
+		-- when Grounding Totem fires and its aura lands on them.
+		--
+		-- IsProbablyGroundingTotem: suppresses IMPORTANT-only spillover on melee-class enemies
+		-- (WARRIOR, ROGUE, etc.) that are exempt from the Precognition check.
+		if fcdBrain:IsProbablyPrecognition(tracked.AuraTypes, unit) then
+			return
+		end
+		local candidateUnits = {}
+		for u in pairs(watchEntries) do candidateUnits[#candidateUnits + 1] = u end
+		if fcdBrain:IsProbablyGroundingTotem(tracked.AuraTypes, unit, candidateUnits, nil, tracked.Evidence, nil, now, true) then
+			return
+		end
 		if not tracked.PredictedSpellId then
 			local predEntry, predRule
 			if tracked.AuraTypes["EXTERNAL_DEFENSIVE"] then
@@ -594,10 +640,11 @@ end
 ---Cancels all active cooldown timers and wipes per-entry and per-unit evidence state.
 ---Called on PLAYER_ENTERING_WORLD (arena exit) and PVP_MATCH_STATE_CHANGED/StartUp (new match).
 local function ClearAllCooldownState()
-	for k in pairs(lastCastTime)      do lastCastTime[k]      = nil end
-	for k in pairs(lastShieldTime)    do lastShieldTime[k]    = nil end
-	for k in pairs(lastDebuffTime)    do lastDebuffTime[k]    = nil end
-	for k in pairs(lastUnitFlagsTime) do lastUnitFlagsTime[k] = nil end
+	for k in pairs(lastCastTime)           do lastCastTime[k]           = nil end
+	for k in pairs(lastShieldTime)         do lastShieldTime[k]         = nil end
+	for k in pairs(lastDebuffTime)         do lastDebuffTime[k]         = nil end
+	for k in pairs(lastUnitFlagsTime)      do lastUnitFlagsTime[k]      = nil end
+	sd:ResetAll()
 	for _, entry in pairs(watchEntries) do
 		for _, cd in pairs(entry.ActiveCooldowns) do
 			if cd.CleanupTimer then cd.CleanupTimer:Cancel() end
@@ -702,7 +749,21 @@ function M:Init()
 		lastCastTime[unit] = GetTime()
 	end)
 	observer:RegisterUnitFlagsCallback(function(unit)
-		lastUnitFlagsTime[unit] = GetTime()
+		local now = GetTime()
+		lastUnitFlagsTime[unit] = now
+		sd:OnUnitFlags(unit, now)
+	end)
+	observer:RegisterModelChangedCallback(function(unit)
+		sd:OnModelChanged(unit, GetTime())
+	end)
+	observer:RegisterPortraitUpdateCallback(function(unit)
+		sd:OnPortraitUpdate(unit, GetTime())
+	end)
+	observer:RegisterChannelStartCallback(function(unit)
+		sd:OnChannelStart(unit, GetTime())
+	end)
+	observer:RegisterChannelStopCallback(function(unit)
+		sd:OnChannelStop(unit, GetTime())
 	end)
 	observer:RegisterDebuffEvidenceCallback(function(unit, updateInfo)
 		if updateInfo and not updateInfo.isFullUpdate and updateInfo.addedAuras then

@@ -3,7 +3,7 @@
 U1PLUG["AutoHideLootHistory"] = function()
 
 local frame = CreateFrame("Frame")
-local delay = 15      -- 默认时间（秒）
+local delay = 20      -- 默认时间（秒）
 local timer = 0
 local running = false
 local paused = false
