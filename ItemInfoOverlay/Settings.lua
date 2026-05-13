@@ -144,6 +144,15 @@ local settings = {
                 },
             }
         },
+        {
+            -- 低保栏位遮挡
+            controlType = CONTROL_TYPE.CHECKBOX,
+            settingType = SETTING_TYPE.ADDON_VARIABLE,
+            name = L["weeklyRewards.obstruction.title"],
+            tooltip = L["weeklyRewards.obstruction.tooltip"],
+            key = "weeklyRewards.obstruction.enable",
+            default = false,
+        },
     },
     subCategorys = {
         {
@@ -1436,7 +1445,6 @@ local function Register()--lnui设置命令
 		Settings.OpenToCategory(category.ID)
 	end
 end
-
 
 function Module:OnLogin()
     Register()

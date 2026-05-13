@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 493
+    local version = 494
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,17 +226,21 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年5月6日更新内容][493版]：|r
-1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.6
-2.全职业天赋汇总(MurlokExport)升级到20260505.023148
-3.姓名板助手(Platynator)升级到376
-4.鼠标提示增强(TipTac)升级到26.5.3-cn
-5.控制技能提示(MiniCC)升级到3.16.0
-6.便捷小工具插件(Plumber)升级到1.9.1-e
-7.PVP战场框体(BattleGroundEnemiesFixed)升级到12.0.5.9
-8.大米战利品查询(KeystoneLoot)升级到2.4.2
-9.大米路线规划(MythicDungeonTools)升级到6.1.2
-10.错误信息收集(!BaudErrorFrame)升级到20260505
+        content:SetText([[|cff19CCF9[2026年5月9日更新内容][494版]：|r
+1.控制技能提示(MiniCC)升级到3.17.1
+2.大米计时增强(AngryKeystones)升级到0.32.27
+3.地图标记(HandyNotes)各模块升级到144
+4.装备装等观察(ItemInfoOverlay)升级到2.4.6
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.0.1
+6.全职业天赋汇总(MurlokExport)升级到20260508.024319
+7.姓名板助手(Platynator)升级到377
+8.便捷小工具插件(Plumber)升级到1.9.1-f
+9.稀有精英探测(RareScanner)升级到12.0.5.2
+10.智能快捷按钮(LiteBuff)升级到20260506
+11.老农聊天条(LNuiChat)20260508
+12.大米战利品查询(KeystoneLoot)升级到2.4.3
+13.老农工具箱(LNui)升级到20260508
+14.老农插件中心(!!!163UI!!!)升级到20260508
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

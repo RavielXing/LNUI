@@ -11,7 +11,7 @@
 ## AllowLoadGameType: mainline
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 3.9.8
+## Version: 4.0.1
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
 
@@ -54,13 +54,11 @@ Adapters\TellMeWhenAdapter.lua
 Adapters\ShinyAurasAdapter.lua
 Adapters\NameplateAdapter.lua
 Adapters\UnitFrameAdapter.lua
-Adapters\GroupFrameAdapter.lua
 Adapters\CooldownManagerAdapter.lua
 
 # Styling Pipeline
 Modules\StyleEngine.lua
 Modules\DurationColorController.lua
-Modules\CompactGroupAuraController.lua
 Modules\Styler.lua
 Modules\HookBridge.lua
 

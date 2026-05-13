@@ -56,18 +56,18 @@ local function styleDifficulty(self)
         [5] = "10人英雄",
         [6] = "25人英雄",
         [7] = "随机",
-        [8] = "|cffFF7D00大米|r" .. mplus,
+        [8] = "大米" .. mplus,
         [9] = "40人团",
         [11] = "英雄场景",
         [12] = "普通场景",
         [14] = num .. "普通",
         [15] = num .. "英雄",
-        [16] = "|cffFF7D00史诗团|r",
+        [16] = "史诗团",
         [17] = num .. "随机",
         [18] = "团队事件",
         [19] = "地城事件",
         [20] = "场景事件",
-        [23] = "|cffFF7D005人史诗|r",
+        [23] = "5人史诗",
         [24] = "漫游地城",
         [25] = "PVP",
         [29] = "PEP",
@@ -77,7 +77,7 @@ local function styleDifficulty(self)
         [34] = "PVP",
         [38] = "普通海岛",
         [39] = "英雄海岛",
-        [40] = "|cffFF7D00史诗海岛|r",
+        [40] = "史诗海岛",
         [45] = "PVP",
         [147] = "普通前线",
         [149] = "英雄前线",
@@ -94,7 +94,7 @@ local function styleDifficulty(self)
     elseif instanceType == "pvp" or instanceType == "arena" then
         DiffText:SetText("PVP")
     else
-        DiffText:SetText("D")
+        DiffText:SetText("场景")
     end
 
     Diff:SetAlpha(inInstance and 1 or 0)  -- 仅在副本内显示

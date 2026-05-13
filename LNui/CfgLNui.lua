@@ -151,6 +151,16 @@ U1RegisterAddon("LNui", {
     },
 
     {
+        var = "DamageValue",
+        text = LOCALE_zhCN and "伤害统计显示万亿" or "傷害統計顯示萬億",
+        default = true,
+        callback = function(cfg, v, loading)
+            load(cfg, v, loading, nil, nil, cfg.text)
+        end,
+        tip = LOCALE_zhCN and "说明`伤害统计显示万亿。" or "说明`傷害統計顯示萬億。",
+    },
+
+    {
         var = "skipTalkingHead",
         default = false,
         text = LOCALE_zhCN and "完全屏蔽剧情台词窗口" or "完全屏蔽剧情台词窗口",

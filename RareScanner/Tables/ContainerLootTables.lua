@@ -1959,6 +1959,7 @@ private.CONTAINER_LOOT = {
 	[620321] = {}; --Tablet of Halazzi
 	[620323] = {}; --Tablet of Jan'alai
 	[620324] = {}; --Tablet of Nalorakk
+	[620325] = {}; --The Rulers of Zul'Aman
 	[620326] = {}; --Tablet of Kulzi
 	[620327] = {}; --Tablet of Filo
 	[525900] = {238617}; --Satin Throw Pillow

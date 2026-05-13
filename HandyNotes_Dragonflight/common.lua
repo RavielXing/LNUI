@@ -9,7 +9,6 @@ local Group = ns.Group
 
 local Collectible = ns.node.Collectible
 local Node = ns.node.Node
-local Rare = ns.node.Rare
 local Vendor = ns.node.Vendor
 
 local Achievement = ns.reward.Achievement
@@ -458,17 +457,6 @@ ns.groups.JUST_ONE_MORE_THING = Group('just_one_more_thing', 1411833, {
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19792
 })
-
--------------------------------------------------------------------------------
---------------------------------- ELITE RARES ---------------------------------
--------------------------------------------------------------------------------
-
-local RareElite = Class('RareElite', Rare, {
-    rlabel = '(' .. ns.color.Gray(L['elite']) .. ')',
-    sublabel = L['elite_loot_higher_ilvl']
-})
-
-ns.node.RareElite = RareElite
 
 -------------------------------------------------------------------------------
 -------------------------------- DRAGON GLYPHS --------------------------------

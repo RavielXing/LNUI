@@ -16,6 +16,31 @@ local GetPetIcon = GetPetIcon
 local _, addon = ...
 local L = addon.L
 
+-- WoW 12.0+ 安全值比较
+-- 在 taint 环境下，API 返回的 secret string/number 无法通过 tostring/..""/format 清洗
+-- 所有操作结果都会继承 secret 状态。只能使用 issecretvalue 检测或 pcall 保护比较。
+local function SafeEqual(a, b)
+	-- 优先使用 WoW 12.0 原生 API issecretvalue
+	if issecretvalue then
+		if issecretvalue(a) or issecretvalue(b) then
+			return false  -- secret 值视为不相等，触发更新
+		end
+		return a == b
+	end
+	-- 旧版本兜底：pcall 保护
+	local ok, result = pcall(function() return a == b end)
+	return ok and result or false
+end
+
+-- 安全判断非空字符串（避免 secret string 与 "" 直接比较报错）
+local function SafeNotEmpty(s)
+	if not s then return false end
+	if issecretvalue and issecretvalue(s) then
+		return true  -- secret string 视为非空
+	end
+	return type(s) == "string" and s ~= ""
+end
+
 local spellList = {}
 addon:BuildSpellList(spellList, 883)
 addon:BuildSpellList(spellList, 83242)
@@ -72,8 +97,8 @@ function button:PET_STABLE_UPDATE()
 			icon = GetSpellTexture(spellID)
 			local petIndex, petName = GetCallPetSpellInfo(spellID);
 			if petIndex and petName then
-				petName = tostring(petName)
-				if petName ~= "" then
+				-- 修复：避免 secret string 与 "" 比较崩溃
+				if SafeNotEmpty(petName) then
 					name = petName
 				end
 			end
@@ -102,7 +127,13 @@ local petName, petIcon
 function button:OnUpdateTimer()
 	if petAlive and petName and petIcon then
 		local data = spellList[self.index]
-		return data and petName == data.spell and petIcon == data.icon and "NONE" or "Y"
+		if not data then
+			return "Y"
+		end
+		-- 修复：secret string 不能直接比较，使用 SafeEqual
+		local nameMatch = SafeEqual(petName, data.spell)
+		local iconMatch = SafeEqual(petIcon, data.icon)
+		return nameMatch and iconMatch and "NONE" or "Y"
 	else
 		return not (petAlive and petName) and "R"
 	end
@@ -110,11 +141,9 @@ end
 
 function button:OnTick()
 	local name = UnitName("pet")
-	if name then
-		name = tostring(name)
-	end
 	local icon = GetPetIcon()
-	if petName ~= name or petIcon ~= icon then
+	-- 修复：所有来自 API 的返回值都可能是 secret，使用 SafeEqual 比较
+	if not SafeEqual(petName, name) or not SafeEqual(petIcon, icon) then
 		petName, petIcon = name, icon
 		self:UpdateTimer()
 	end

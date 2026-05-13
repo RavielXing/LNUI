@@ -140,6 +140,13 @@ function _G.LNuiChatSettings_Update()
         end
         panel.timestampCopyCheck:SetChecked(timestampCopyEnabled)
     end
+
+    -- 小地图按钮显示（全局）
+    if panel.minimapCheck then
+        local showMinimap = globalDB.showMinimapButton
+        if showMinimap == nil then showMinimap = true end
+        panel.minimapCheck:SetChecked(showMinimap)
+    end
 end
 
 local function CreatePanel()
@@ -735,6 +742,42 @@ local function CreatePanel()
         iconModeHint:SetPoint("TOPLEFT", 20, y)
         iconModeHint:SetText("提示：关闭后，聊天条将显示纯文字按钮（骰、世、重等将显示为文字）")
         
+        -- ==================== 小地图按钮设置（跨角色） ====================
+        y = y - 30
+        
+        local minimapTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        minimapTitle:SetPoint("TOPLEFT", 16, y)
+        minimapTitle:SetText("|cffffd70010、小地图按钮|r")
+        y = y - 25
+        
+        local minimapCheck = CreateFrame("CheckButton", "LNMinimapBtn", content, "InterfaceOptionsCheckButtonTemplate")
+        minimapCheck:SetPoint("TOPLEFT", 20, y)
+        minimapCheck:SetSize(24, 24)
+        f.minimapCheck = minimapCheck
+        
+        local minimapLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        minimapLbl:SetPoint("LEFT", minimapCheck, "RIGHT", 5, 0)
+        minimapLbl:SetText("显示小地图设置按钮")
+        
+        minimapCheck:SetScript("OnClick", function(self)
+            local enabled = self:GetChecked()
+            GetGlobalDB().showMinimapButton = enabled
+            if _G.LNuiChatMinimapBtn then
+                if enabled then
+                    _G.LNuiChatMinimapBtn:Show()
+                else
+                    _G.LNuiChatMinimapBtn:Hide()
+                end
+            end
+            local status = enabled and "|cff00ff00显示|r" or "|cffff0000隐藏|r"
+            Print("小地图按钮已" .. status)
+        end)
+        
+        y = y - 20
+        local minimapHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        minimapHint:SetPoint("TOPLEFT", 20, y)
+        minimapHint:SetText("提示：隐藏后可通过命令 /lnset 或 /lnsettings 打开设置")
+        
         -- 重置位置按钮（仅重置当前角色）
         y = y - 25
         local resetBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
@@ -764,6 +807,95 @@ local function CreatePanel()
     end)
     
     return f
+end
+
+-- ==========================================
+-- 小地图设置按钮
+-- ==========================================
+local function CreateMinimapButton()
+    -- 避免重复创建
+    if _G.LNuiChatMinimapBtn then return end
+
+    local btn = CreateFrame("Button", "LNuiChatMinimapBtn", Minimap)
+    btn:SetSize(32, 32)
+    btn:SetFrameStrata("MEDIUM")
+    btn:SetFrameLevel(Minimap:GetFrameLevel() + 2)
+    btn:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+
+    -- 背景
+    local bg = btn:CreateTexture(nil, "BACKGROUND")
+    bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    bg:SetSize(25, 25)
+    bg:SetPoint("CENTER", 0, 0)
+    bg:SetVertexColor(0, 0, 0, 0.6)
+
+    -- 边框（暴雪风格）
+    local border = btn:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetSize(54, 54)
+    border:SetPoint("CENTER", 11, -12)
+
+    -- 图标
+    local icon = btn:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture("Interface/AddOns/LNuiChat/Media/LNuiChat")
+    icon:SetSize(22, 22)
+    icon:SetPoint("CENTER", 0, -2)
+    btn.icon = icon
+
+    -- 根据保存的角度更新位置
+    local function UpdatePosition()
+        local db = GetGlobalDB()
+        local angle = db.minimapAngle or 0.5
+        -- 【关键修改】动态计算半径，使按钮中心正好位于小地图圆形边框线上
+        local radius = Minimap:GetWidth() / 2
+        local x = math.cos(angle) * radius
+        local y = math.sin(angle) * radius
+        btn:ClearAllPoints()
+        btn:SetPoint("CENTER", Minimap, "CENTER", x, y)
+    end
+
+    -- 拖拽移动
+    btn:RegisterForDrag("LeftButton")
+    btn:SetScript("OnDragStart", function(self)
+        self:SetScript("OnUpdate", function()
+            local mx, my = Minimap:GetCenter()
+            local cx, cy = GetCursorPosition()
+            local scale = UIParent:GetEffectiveScale()
+            local dx = (cx / scale) - mx
+            local dy = (cy / scale) - my
+            local angle = math.atan2(dy, dx)
+            GetGlobalDB().minimapAngle = angle
+            UpdatePosition()
+        end)
+    end)
+    btn:SetScript("OnDragStop", function(self)
+        self:SetScript("OnUpdate", nil)
+    end)
+
+    -- 左键打开设置
+    btn:SetScript("OnClick", function(self, button)
+        if button == "LeftButton" then
+            if _G.LNuiChatSettingsCategory and Settings and Settings.OpenToCategory then
+                Settings.OpenToCategory(_G.LNuiChatSettingsCategory)
+            elseif _G.LNuiChatSettingsPanel and InterfaceOptionsFrame_OpenToCategory then
+                InterfaceOptionsFrame_OpenToCategory(_G.LNuiChatSettingsPanel)
+            end
+        end
+    end)
+
+    -- 鼠标提示
+    btn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText("|TInterface/AddOns/LNuiChat/Media/LNuiChat:16|t |cff19CCF9老农聊天条|r")
+        GameTooltip:AddLine("左键：打开设置界面", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine("拖拽：移动按钮位置", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+
+    UpdatePosition()
 end
 
 local function Init()
@@ -801,6 +933,12 @@ local function Init()
     if globalDB.timestampCopyEnabled == nil then
         globalDB.timestampCopyEnabled = true
     end
+    if globalDB.showMinimapButton == nil then
+        globalDB.showMinimapButton = true
+    end
+    if globalDB.minimapAngle == nil then
+        globalDB.minimapAngle = 0.5
+    end
     
     local panel = CreatePanel()
     local categoryID = addonName
@@ -824,6 +962,23 @@ local function Init()
             return _G.LNuiChatSettingsCategory or categoryID
         end
         return nil
+    end
+
+    -- 创建小地图按钮
+    CreateMinimapButton()
+    if globalDB.showMinimapButton == false and _G.LNuiChatMinimapBtn then
+        _G.LNuiChatMinimapBtn:Hide()
+    end
+
+    -- 注册快捷命令
+    SLASH_LNUISET1 = "/lnset"
+    SLASH_LNUISET2 = "/lnsettings"
+    SlashCmdList["LNUISET"] = function()
+        if _G.LNuiChatSettingsCategory and Settings and Settings.OpenToCategory then
+            Settings.OpenToCategory(_G.LNuiChatSettingsCategory)
+        elseif _G.LNuiChatSettingsPanel and InterfaceOptionsFrame_OpenToCategory then
+            InterfaceOptionsFrame_OpenToCategory(_G.LNuiChatSettingsPanel)
+        end
     end
 end
 

@@ -2421,6 +2421,7 @@ private.CONTAINER_INFO = {
 	[620321] = { zoneID = 2437, artID = { 1963 }, x = 3207, y = 3164, overlay = { "3207-3164" }, reset = false, questID = { 94628 }, achievementID = { 62104 }, minieventID = 49, criteria = 8 }; --Tablet of Halazzi
 	[620323] = { zoneID = 2437, artID = { 1963 }, x = 5511, y = 1761, overlay = { "5511-1761" }, reset = false, questID = { 94631 }, achievementID = { 62104 }, minieventID = 49, criteria = 9 }; --Tablet of Jan'alai
 	[620324] = { zoneID = 2437, artID = { 1963 }, x = 3016, y = 8466, overlay = { "3016-8466" }, reset = false, questID = { 94632 }, achievementID = { 62104 }, minieventID = 49, criteria = 10 }; --Tablet of Nalorakk
+	[620325] = { zoneID = 2437, artID = { 1963 }, x = 3749, y = 2669, overlay = { "3749-2669" }, reset = false, questID = { 94633 } }; --The Rulers of Zul'Aman
 	[620326] = { zoneID = 2437, artID = { 1963 }, x = 3926, y = 4472, overlay = { "3926-4472" }, reset = false, questID = { 94673 }, achievementID = { 62104 }, minieventID = 49, criteria = 11 }; --Tablet of Kulzi
 	[620327] = { zoneID = 2437, artID = { 1963 }, x = 5292, y = 3212, overlay = { "5292-3212" }, reset = false, questID = { 94674 }, achievementID = { 62104 }, minieventID = 49, criteria = 12 }; --Tablet of Filo
 	[525900] = { zoneID = 2444, artID = { 2066 }, x = 6139, y = 8512, overlay = { "6139-8512" }, reset = false, questID = { 89083 }, prof = 197 }; --Satin Throw Pillow
@@ -2465,5 +2466,8 @@ private.CONTAINER_INFO = {
 	[618286] = { zoneID = 2547, artID = { 2052 }, x = 2958, y = 5392, overlay = { "2958-5392" }, reset = false, questID = { 94030 }, achievementID = { 61894 } }; --Sturdy Chest
 	[618280] = { zoneID = 2571, artID = { 2079 }, x = 6012, y = 4073, overlay = { "6012-4073" }, reset = false, questID = { 94024 }, achievementID = { 61899 } }; --Sturdy Chest
 	[618294] = { zoneID = 2571, artID = { 2079 }, x = 4975, y = 5051, overlay = { "4975-5051" }, reset = false, questID = { 94043 }, achievementID = { 61899 } }; --Sturdy Chest
-	[639065] = { zoneID = 2594, artID = { 2089 }, x = 4653, y = 4938, overlay = { "4653-4938","5641-4137","4943-7750","6239-5859" }, reset = true, renown = 7 }; --null
+	[639065] = { zoneID = {
+				[2585] = { x = 4835, y = 5724, artID = { 2090 }, overlay = { "6296-2972","4835-5724","3715-5739" } };
+				[2594] = { x = 4653, y = 4938, artID = { 2089 }, overlay = { "4653-4938","5641-4137","4943-7750","6239-5859" } };
+			  }, reset = true, renown = 7 }; --null
 }
