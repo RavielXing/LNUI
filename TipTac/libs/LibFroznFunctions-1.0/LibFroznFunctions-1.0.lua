@@ -2706,6 +2706,10 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	end
 	
 	-- recalculate size of tip, side anchor frame and shopping tips to ensure that they have the correct dimensions -- added start
+	-- REMOVED for WoW 12.0: These forced SetPadding() calls trigger expensive layout
+	-- recalculations every frame when comparison tooltips are shown, causing severe FPS drops.
+	-- Blizzard's tooltip system in 12.0 handles sizing correctly without this workaround.
+	--[[
 	LibFroznFunctions:RecalculateSizeOfGameTooltip(tooltip);
 	LibFroznFunctions:RecalculateSizeOfGameTooltip(sideAnchorFrame);
 	
@@ -2716,6 +2720,7 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	if (secondaryShown) then
 		LibFroznFunctions:RecalculateSizeOfGameTooltip(secondaryTooltip);
 	end -- added end
+	--]]
 	
 	-- sometimes the sideAnchorFrame is an actual tooltip, and sometimes it's a script region, so make sure we're getting the actual anchor type
 	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType(); -- moved here

@@ -26,24 +26,11 @@ local string_len = string.len
 local string_gmatch = string.gmatch
 local wipe = table.wipe
 
--- ==========================================
--- secret string 安全复制（12.0 兼容性修复）
--- ==========================================
 local function SafeCopy(str)
     if type(str) ~= "string" then return str end
-    -- 测试是否为 secret string：非 secret 的 find 不会报错
     local ok = pcall(function() str:find("") end)
     if ok then return str end
-    -- 对 secret string 逐字节重建，生成安全副本
-    local success, result = pcall(function()
-        local bytes = {str:byte(1, -1)}
-        local chars = {}
-        for i = 1, #bytes do
-            chars[i] = string.char(bytes[i])
-        end
-        return table.concat(chars)
-    end)
-    return success and result or "[Protected]"
+    return "[Protected]"
 end
 
 -- ========================================================================================================================
@@ -55,7 +42,6 @@ function _G.LNuiChat_UpdateInputPosition()
     if not chatInput then return end
 
     local db = _G.LNuiChatDB or {}
-    -- 修复：inputAttachTo存储在global子表中（由设置界面ChannelBarSettings.lua保存），优先从global读取
     local globalDB = db.global or {}
     local attachTo = globalDB.inputAttachTo or db.inputAttachTo or "chatframe"
     local hasMoved = db.hasMoved or false
@@ -80,7 +66,6 @@ function _G.LNuiChat_UpdateInputPosition()
         else
             -- 聊天条不存在或隐藏时，回退到聊天框
             local chatFrameWidth = _G.ChatFrame1 and _G.ChatFrame1:GetWidth() or 0
-            -- 修复：回退到聊天框时，也紧贴聊天框底部
             chatInput:SetPoint("BOTTOMLEFT", _G.ChatFrame1, "BOTTOMLEFT", 0, -2)
             if chatFrameWidth > 100 then
                 chatInput:SetWidth(chatFrameWidth)
@@ -111,7 +96,95 @@ local function AdjustChatInputPosition()
 end
 
 -- ========================================================================================================================
--- 第二部分：TAB频道切换功能
+-- 第二部分：免ALT键查看输入记录
+-- ========================================================================================================================
+local chatHistory = {}
+local chatHistoryIndex = 0
+
+local function EnableChatHistory()
+    for i = 1, NUM_CHAT_WINDOWS do
+        local editBox = _G["ChatFrame"..i.."EditBox"]
+        if editBox then
+            -- 拦截历史记录，实现独立的历史栈
+            hooksecurefunc(editBox, "AddHistoryLine", function(self, msg)
+                if editBox:GetAltArrowKeyMode() then return end
+                if #chatHistory > 19 then
+                    for ix = #chatHistory, 20, -1 do
+                        table.remove(chatHistory, ix)
+                    end
+                end
+                table_insert(chatHistory, 1, msg)
+            end)
+
+            -- 显示输入框时重置浏览位置
+            editBox:HookScript("OnShow", function()
+                if editBox:GetAltArrowKeyMode() then return end
+                chatHistoryIndex = 0
+            end)
+
+            -- 方向键浏览历史（仅在免ALT模式下生效）
+            editBox:HookScript("OnKeyDown", function(self, key)
+                if key ~= "UP" and key ~= "DOWN" then return end
+                if #chatHistory == 0 then return end
+
+                if key == "UP" then
+                    if chatHistoryIndex < #chatHistory then
+                        chatHistoryIndex = chatHistoryIndex + 1
+                    else
+                        chatHistoryIndex = 1
+                    end
+                elseif key == "DOWN" then
+                    if chatHistoryIndex > 1 then
+                        chatHistoryIndex = chatHistoryIndex - 1
+                    else
+                        chatHistoryIndex = #chatHistory
+                    end
+                end
+                self:SetText(chatHistory[chatHistoryIndex])
+            end)
+        end
+    end
+end
+
+-- 设置免ALT模式：enabled=true 表示不需要按Alt即可用方向键浏览历史
+local function SetAltArrowKeyMode(enabled)
+    local mode = not enabled
+    for i = 1, NUM_CHAT_WINDOWS do
+        local editBox = _G["ChatFrame"..i.."EditBox"]
+        if editBox and editBox.SetAltArrowKeyMode then
+            editBox:SetAltArrowKeyMode(mode)
+        end
+    end
+end
+
+-- 初始化免ALT键查看输入记录
+local function InitializeAltArrowMode()
+    local db = _G.LNuiChatDB or {}
+    if db.altArrowMode == nil then
+        db.altArrowMode = true  -- 默认开启免ALT
+    end
+
+    -- 历史记录功能始终启用（内部依赖AltArrowKeyMode判断是否生效）
+    EnableChatHistory()
+
+    -- 应用数据库设置
+    SetAltArrowKeyMode(db.altArrowMode)
+end
+
+-- 外部接口：供设置界面调用
+function _G.LNuiChat_SetAltArrowMode(enabled)
+    local db = _G.LNuiChatDB or {}
+    db.altArrowMode = enabled
+    SetAltArrowKeyMode(enabled)
+end
+
+function _G.LNuiChat_GetAltArrowMode()
+    local db = _G.LNuiChatDB or {}
+    return db.altArrowMode
+end
+
+-- ========================================================================================================================
+-- 第三部分：TAB频道切换功能
 -- ========================================================================================================================
 local tabSwitchHooked = false
 local cycles = {
@@ -271,7 +344,7 @@ local function InitializeTabSwitch()
 end
 
 -- ========================================================================================================================
--- 第三部分：聊天链接鼠标提示功能
+-- 第四部分：聊天链接鼠标提示功能
 -- ========================================================================================================================
 local chatLinkTooltipHooked = false
 
@@ -321,7 +394,7 @@ local function InitializeChatLinkTooltip()
 end
 
 -- ========================================================================================================================
--- 第四部分：聊天表情
+-- 第五部分：聊天表情
 -- ========================================================================================================================
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
 
@@ -402,25 +475,27 @@ local function BuildEmotePatterns(iconSize)
     return patterns
 end
 
--- 修复后的 ChatEmoteFilter - 使用 SafeCopy 处理 msg 及所有额外参数
 local function ChatEmoteFilter(_, _, msg, ...)
     if not msg or msg == "" then return false, msg, ... end
     if not fmtstring then return false, msg, ... end
-
+    -- 快速路径：如果不包含表情标记，不做任何处理（避免不必要的SafeCopy和args table创建）
+    if not string_find(msg, "{") then return false, msg, ... end
+    
     -- 12.0 防护：对消息文本建立安全副本
     msg = SafeCopy(msg)
     
-    -- 【关键修复】对所有额外参数也进行 SafeCopy，防止战网好友名等 
-    -- secret string 通过变长参数传播到暴雪的 MessageEventHandler，
-    -- 导致 SetLastTellTarget -> strupper 崩溃。
+    -- 只有包含表情时才需要处理args（防止战网好友名等secret string传播）
     local n = select("#", ...)
-    local args = {}
-    for i = 1, n do
-        local arg = select(i, ...)
-        if type(arg) == "string" then
-            args[i] = SafeCopy(arg)
-        else
-            args[i] = arg
+    local args
+    if n > 0 then
+        args = {}
+        for i = 1, n do
+            local arg = select(i, ...)
+            if type(arg) == "string" then
+                args[i] = SafeCopy(arg)
+            else
+                args[i] = arg
+            end
         end
     end
 
@@ -432,10 +507,17 @@ local function ChatEmoteFilter(_, _, msg, ...)
     end)
     
     if success then
-        return false, result, unpack(args, 1, n)
+        if args then
+            return false, result, unpack(args, 1, n)
+        else
+            return false, result
+        end
     else
-        -- 如果处理失败，返回清洗后的原始消息，避免破坏聊天
-        return false, msg, unpack(args, 1, n)
+        if args then
+            return false, msg, unpack(args, 1, n)
+        else
+            return false, msg
+        end
     end
 end
 
@@ -452,6 +534,8 @@ local function EmoteIconMouseUp(frame, button)
     end
     _G.LNuiChatEmote.Toggle()
 end
+
+local emoteFilterRegistered = false
 
 function _G.LNuiChatEmote.Init()
     if EmoteTableFrame then return end
@@ -513,17 +597,20 @@ function _G.LNuiChatEmote.Init()
         end
     end
 
-    local filterEvents = {
-        "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-        "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_GUILD", "CHAT_MSG_AFK", "CHAT_MSG_DND",
-        "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
-        "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_COMMUNITIES_CHANNEL",
-    }
-    
-    for _, event in ipairs(filterEvents) do
-        pcall(function()
-            ChatFrame_AddMessageEventFilter(event, ChatEmoteFilter)
-        end)
+    if not emoteFilterRegistered then
+        emoteFilterRegistered = true
+        local filterEvents = {
+            "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
+            "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_GUILD", "CHAT_MSG_AFK", "CHAT_MSG_DND",
+            "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
+            "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_COMMUNITIES_CHANNEL",
+        }
+        
+        for _, event in ipairs(filterEvents) do
+            pcall(function()
+                ChatFrame_AddMessageEventFilter(event, ChatEmoteFilter)
+            end)
+        end
     end
 end
 
@@ -555,7 +642,7 @@ function _G.LNuiChatEmote.Toggle()
 end
 
 -- ========================================================================================================================
--- 第五部分：密语粘性设置
+-- 第六部分：密语粘性设置
 -- ========================================================================================================================
 local function InitializeWhisperSticky()
     -- 等待数据库初始化
@@ -579,7 +666,7 @@ local function InitializeWhisperSticky()
 end
 
 -- ========================================================================================================================
--- 第六部分：表情动作，来源于：obbbbb @ NGA，https://nga.178.com/read.php?tid=46377749
+-- 第七部分：表情动作，来源于：obbbbb @ NGA，https://nga.178.com/read.php?tid=46377749
 -- ========================================================================================================================
 _G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
 
@@ -765,7 +852,6 @@ local EmoteList = {
   {token="lean", zh="倚靠", en="lean", py="yikao yk"},
 }
 
--- 优化：用索引数组代替浅拷贝，避免每次搜索都复制大表
 local filteredIndices = {}
 local MAX_BUTTONS = 200  -- 增加按钮数量以容纳更多表情
 local emoteButtons = {}
@@ -989,22 +1075,23 @@ function _G.LNuiChatEmoteSearch.Toggle()
 end
 
 -- ========================================================================================================================
--- 第七部分：统一初始化
+-- 第八部分：统一初始化
 -- ========================================================================================================================
 local addonName = "LNuiChat"
+local featuresInitialized = false
 
 local function InitializeAllFeatures()
-    -- 12.0 安全检查：如果在限制环境中，延迟某些功能的初始化
+    if featuresInitialized then return end
+    featuresInitialized = true
+
     local inInstance = IsInInstance()
 
     AdjustChatInputPosition()
     InitializeTabSwitch()
     InitializeChatLinkTooltip()
 
-    -- 安全地设置 Alt 箭头键模式
-    if _G.ChatFrame1EditBox then
-        _G.ChatFrame1EditBox:SetAltArrowKeyMode(false)
-    end
+    -- 初始化免ALT键查看输入记录
+    InitializeAltArrowMode()
 
     _G.LNuiChatEmote.Init()
     

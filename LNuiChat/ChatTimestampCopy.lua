@@ -2,20 +2,17 @@ local ADDON_NAME = "ChatTimestampCopy"
 local LINK_NAME = 'chattscopy'
 local LINK_LEN = #LINK_NAME
 
--- 从 LNuiChatDB.global 读取全局设置（跨角色）
 local function GetDB()
-    -- 确保 LNuiChatDB 存在
     if not _G.LNuiChatDB then
         _G.LNuiChatDB = {}
     end
-    -- 确保 global 表存在
+
     if not _G.LNuiChatDB.global then
         _G.LNuiChatDB.global = {}
     end
     
     local globalDB = _G.LNuiChatDB.global
-    
-    -- 初始化默认值
+	
     if globalDB.timestampCopyEnabled == nil then
         globalDB.timestampCopyEnabled = true  -- 默认为开启
     end
@@ -23,11 +20,10 @@ local function GetDB()
     return globalDB
 end
 
--- 兼容旧版独立数据库（迁移用）
 local function MigrateOldSettings()
     if _G.ChatTimestampCopyDB and _G.ChatTimestampCopyDB.enabled ~= nil then
         local globalDB = GetDB()
-        -- 如果全局设置未明确设置，则使用旧版设置
+
         if globalDB.timestampCopyEnabled == nil then
             globalDB.timestampCopyEnabled = _G.ChatTimestampCopyDB.enabled
         end
@@ -38,12 +34,15 @@ end
 local function CleanTextForCopy(text)
     local clean = text
 	
+    -- 先清理格式代码（合并处理，减少多次遍历）
     clean = gsub(clean, "|H.-|h", "")
-	clean = gsub(clean, "|c%x%x%x%x%x%x%x%x", "");
-	clean = gsub(clean, "|[Hhr]", "");
+	clean = gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
+	clean = gsub(clean, "|[Hhr]", "")
     clean = clean:gsub('||', '\124')
     clean = clean:gsub('|T.-|t', '')
     clean = clean:gsub('|K.-|k', '*')
+    
+    -- 清理特定链接类型
     clean = clean:gsub('|c%x%x%x%x%x%x%x%x|H(item:.-)|h.-|h%s-|r', function(link)
         local name = GetItemInfo(link)
         return name or "[物品]"
@@ -57,6 +56,8 @@ local function CleanTextForCopy(text)
     clean = clean:gsub('|c(%x%x%x%x%x%x%x%x)|H(pvptal:.-)|h(.-)|h%s-|r', "%3")
     clean = clean:gsub('|c(%x%x%x%x%x%x%x%x)|H(talent:.-)|h(.-)|h%s-|r', "%3")
     clean = clean:gsub('|c(%x%x%x%x%x%x%x%x)|H(clubTicket:.-)|h(.-)|h%s-|r', "%3")
+    
+    -- 最后清理残留颜色代码和超链接
     clean = clean:gsub('|c%x%x%x%x%x%x%x%x(.-)|r', '%1')
     clean = clean:gsub('|H.-|h(.-)|h', '%1')
     clean = clean:gsub('|U.-|u', '')
@@ -138,7 +139,7 @@ local function showTimestampsCvar()
     end
     showTimestampsOld = cvalue
     
-    -- 关键修复：当玩家选择不显示时间戳时，直接恢复为 "none"，不包装成链接
+    -- 当玩家选择不显示时间戳时，直接恢复为 "none"，不包装成链接
     if cvalue == "none" then
         SetCVar("showTimestamps", "none")
         return
@@ -173,6 +174,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
         Initialize()
     end
 end)
+
+local messageCache = {}
+local cacheIds = {}
+local cacheWriteIdx = 0
 
 _G.ChatTimestampCopy = {
     Enable = function()

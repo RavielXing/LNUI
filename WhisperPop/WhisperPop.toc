@@ -8,8 +8,8 @@
 ## Category: 聊天
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
-## Version: 4.72
 ## Author: Abin
+## Version: 5.23
 ## X-Category: Chat/Communication
 ## SavedVariables: WhisperPopDB
 
@@ -25,7 +25,8 @@ Core.lua
 Frames\Templates.lua
 Frames\MainFrame.lua
 Frames\MessageFrame.lua
-Frames\NotifyButton.lua
 Frames\OptionFrame.lua
+Frames\WhisperPopAppearance.lua
+Frames\NotifyButton.lua
 
 Broker\Embeds.xml

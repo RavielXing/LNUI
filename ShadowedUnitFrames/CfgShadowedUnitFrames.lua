@@ -800,7 +800,7 @@ preset_datas = {
             { anchorPoint = "C", size = 1, text = "[( )curhp] | [( )perhp]", width = 10, x = 0, y = -3, },--LNui：纯文字头像目标框架
             -- { anchorPoint = "LC", size = -2, text = "[( )level]", width = 10, x = 30, },--LNui：纯文字头像目标框架
             { anchorPoint = "RC", size = -2, text = "[perpp]", width = 10, x = -35, },--LNui：纯文字头像目标框架
-            { size = -2, text = "[classification][( )incabsorb]", width = 10, x = 0, y = 35, },--LNui：纯文字头像目标框架
+            { size = -2, text = "[classification]", width = 10, x = 0, y = 35, },--LNui：纯文字头像目标框架
           },
           width = 200,
         },
@@ -1468,7 +1468,7 @@ preset_datas = {
             { anchorPoint = "C", size = -1, text = "[( )curhp] | [( )perhp]", width = 10, x = 50, y = 11, },--LNui：贯穿头像目标框架
             -- { anchorPoint = "LC", size = -2, text = "[( )level]", width = 10, x = 25, },--LNui：贯穿头像目标框架
             { anchorPoint = "RC", size = -2, text = "[perpp]", width = 10, x = -35, },--LNui：贯穿头像目标框架
-            { size = -2, text = "[classification][( )incabsorb]", width = 10, x = 0, y = 55, },--LNui：贯穿头像目标框架
+            { size = -2, text = "[classification]", width = 10, x = 0, y = 55, },--LNui：贯穿头像目标框架
           },
           width = 200,
         },

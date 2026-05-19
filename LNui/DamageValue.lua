@@ -103,7 +103,7 @@ hooksecurefunc(DamageMeterEntryMixin, "Init", function(self)
 		end
 		local text = GetValueText(bar)
 		local valueText = bar:GetValue()
-		valueText:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
+		valueText:SetFont(STANDARD_TEXT_FONT, 13, "OUTLINE")
 		valueText:SetText(text);
 	end)
 end)

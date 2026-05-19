@@ -4066,9 +4066,9 @@ private.NPC_INFO = {
 	[250826] = { zoneID = 2395, artID = { 1933 }, x = 5648, y = 7753, overlay = { "5642-7759" }, displayID = 136563, questReset = true, questID = { 92403 }, warbandQuestID = { 94692 }, achievementID = { 61507 } }; --Banuran
 	[250841] = { zoneID = 2395, artID = { 1933 }, x = 4903, y = 8776, overlay = { "4903-8776" }, displayID = 130603, questReset = true, questID = { 92404 }, warbandQuestID = { 94690 }, achievementID = { 61507 } }; --Bad Zed
 	[250876] = { zoneID = 2395, artID = { 1933 }, x = 4025, y = 8535, overlay = { "4025-8535" }, displayID = 136539, questReset = true, questID = { 92409 }, warbandQuestID = { 94689 }, achievementID = { 61507 } }; --Terrinor
-	[255302] = { zoneID = 2395, artID = { 1933 }, x = 4239, y = 6866, overlay = { "4242-6906" }, displayID = 136093, questReset = true, questID = { 93550 }, warbandQuestID = { 94694 }, achievementID = { 61507 } }; --Duskburn <The Void-Gorged>
+	[255302] = { zoneID = 2395, artID = { 1933 }, x = 4242, y = 6906, overlay = { "4242-6906" }, displayID = 136093, questReset = true, questID = { 93550 }, warbandQuestID = { 94694 }, achievementID = { 61507 } }; --Duskburn <The Void-Gorged>
 	[255329] = { zoneID = 2395, artID = { 1933 }, x = 5168, y = 4600, overlay = { "5168-4600" }, displayID = 137564, questReset = true, questID = { 93555 }, warbandQuestID = { 94695 }, achievementID = { 61507 } }; --Malfunctioning Construct
-	[255348] = { zoneID = 2395, artID = { 1933 }, x = 4485, y = 3841, overlay = { "4565-3883","4452-3814" }, displayID = 138806, questReset = true, questID = { 93561 }, achievementID = { 61507 } }; --Dame Bloodshed <Lynx Matriarch>
+	[255348] = { zoneID = 2395, artID = { 1933 }, x = 4554, y = 3871, overlay = { "4565-3883","4452-3814" }, displayID = 138806, questReset = true, questID = { 93561 }, achievementID = { 61507 } }; --Dame Bloodshed <Lynx Matriarch>
 	[238836] = { zoneID = 2403, artID = { 1319 }, x = 6080, y = 5480, overlay = { "6080-5480" }, displayID = 126214, reset = true }; --Void-Scarred Wolf
 	[239581] = { zoneID = {
 				[2403] = { x = 4740, y = 7560, artID = { 1319 }, overlay = { "4000-7840","4720-7660","4740-7520","4960-4760","5040-4540","5080-4660","5720-6040","5780-6200","5860-6020","6680-4840","6840-4880","6900-4740" } };
@@ -4098,7 +4098,7 @@ private.NPC_INFO = {
 	[256926] = { zoneID = 2405, artID = { 1936 }, x = 5575, y = 7958, overlay = { "5571-7945" }, displayID = 139867, questReset = true, questID = { 93934 }, warbandQuestID = { 94761 }, achievementID = { 62130 } }; --Queen o' War
 	[257027] = { zoneID = {
 				[2405] = { x = 4849, y = 2201, artID = { 1936 }, overlay = { "4849-2201" } };
-				[2444] = { x = 4661, y = 4100, artID = { 2066 }, overlay = { "4638-4093","4760-4100" } };
+				[2444] = { x = 4634, y = 4035, artID = { 2066 }, overlay = { "4638-4093","4760-4100" } };
 			  }, displayID = 136199, questReset = true, questID = { 93953 }, warbandQuestID = { 94762 }, achievementID = { 62130 } }; --Rakshur the Bonegrinder
 	[242086] = { zoneID = 2413, artID = { 1942 }, x = 7501, y = 2985, overlay = { "7501-2985" }, displayID = 128173, reset = false, achievementID = { 61706 } }; --Aln'sharan <Herald of the Goddess>
 	[248741] = { zoneID = 2413, artID = { 1942 }, x = 5116, y = 4532, overlay = { "5117-4530" }, displayID = 128670, questReset = true, questID = { 91832 }, warbandQuestID = { 94712 }, achievementID = { 61264 } }; --Rhazul
@@ -4133,15 +4133,15 @@ private.NPC_INFO = {
 	[242027] = { zoneID = 2437, artID = { 1963 }, x = 4775, y = 2048, overlay = { "4769-2045" }, displayID = 102546, questReset = true, questID = { 89573 }, warbandQuestID = { 94708 }, achievementID = { 62122 } }; --Depthborn Eelamental
 	[242028] = { zoneID = 2437, artID = { 1963 }, x = 2889, y = 2434, overlay = { "2890-2446" }, displayID = 129847, questReset = true, questID = { 89575 }, warbandQuestID = { 94699 }, achievementID = { 62122 } }; --Lightwood Borer
 	[242031] = { zoneID = 2437, artID = { 1963 }, x = 3049, y = 4451, overlay = { "3058-4548" }, displayID = 140797, questReset = true, questID = { 89578 }, warbandQuestID = { 94702 }, achievementID = { 62122 } }; --Spinefrill <The Deadliest Catch>
-	[242032] = { zoneID = 2437, artID = { 1963 }, x = 4654, y = 5126, overlay = { "4628-5111" }, displayID = 131356, questReset = true, questID = { 89579 }, warbandQuestID = { 94703 }, achievementID = { 62122 } }; --Oophaga <The Egg Eater>
-	[242033] = { zoneID = 2437, artID = { 1963 }, x = 4775, y = 3436, overlay = { "4771-3451" }, displayID = 128119, questReset = true, questID = { 89580 }, warbandQuestID = { 94704 }, achievementID = { 62122 } }; --Tiny Vermin
+	[242032] = { zoneID = 2437, artID = { 1963 }, x = 4630, y = 5112, overlay = { "4628-5111" }, displayID = 131356, questReset = true, questID = { 89579 }, warbandQuestID = { 94703 }, achievementID = { 62122 } }; --Oophaga <The Egg Eater>
+	[242033] = { zoneID = 2437, artID = { 1963 }, x = 4782, y = 3441, overlay = { "4771-3451" }, displayID = 128119, questReset = true, questID = { 89580 }, warbandQuestID = { 94704 }, achievementID = { 62122 } }; --Tiny Vermin
 	[242034] = { zoneID = 2437, artID = { 1963 }, x = 2152, y = 7050, overlay = { "2109-7067" }, displayID = 129849, questReset = true, questID = { 89581 }, warbandQuestID = { 94705 }, achievementID = { 62122 } }; --Voidtouched Crustacean
 	[242035] = { zoneID = 2437, artID = { 1963 }, x = 3963, y = 2096, overlay = { "3958-2096" }, displayID = 124479, questReset = true, questID = { 89583 }, warbandQuestID = { 94706 }, achievementID = { 62122 } }; --The Devouring Invader
 	[245691] = { zoneID = 2437, artID = { 1963 }, x = 4647, y = 4354, overlay = { "4647-4354" }, displayID = 129470, questReset = true, questID = { 91072 }, warbandQuestID = { 94709 }, achievementID = { 62122 } }; --The Decaying Diamondback
 	[245692] = { zoneID = 2437, artID = { 1963 }, x = 4528, y = 4170, overlay = { "4528-4170" }, displayID = 137850, questReset = true, questID = { 91073 }, warbandQuestID = { 94710 }, achievementID = { 62122 } }; --Ash'an the Empowered <Vilebranch Butcher>
 	[245975] = { zoneID = 2437, artID = { 1963 }, x = 5084, y = 6492, overlay = { "5085-6516" }, displayID = 125385, questReset = true, questID = { 91174 }, warbandQuestID = { 94700 }, achievementID = { 62122 } }; --Mrrlokk
 	[247976] = { zoneID = 2437, artID = { 1963 }, x = 3900, y = 5001, overlay = { "3900-5003" }, displayID = 136081, questReset = true, questID = { 91634 }, warbandQuestID = { 94701 }, achievementID = { 62122 } }; --Poacher Rav'ik <Vilebranch Tribe>
-	[262103] = { zoneID = 2437, artID = { 1963 }, x = 6572, y = 2617, overlay = { "6541-2590","6420-2400","6440-2720","6540-2440","6620-2800","6660-2420","6660-2680" }, displayID = 137531, reset = true }; --Champion of Pahk
+	[262103] = { zoneID = 2437, artID = { 1963 }, x = 6572, y = 2617, overlay = { "6541-2590","6420-2400","6440-2720","6540-2440","6620-2800","6660-2420","6660-2680","6780-2380" }, displayID = 137531, reset = true }; --Champion of Pahk
 	[257199] = { zoneID = 2444, artID = { 2066 }, x = 2862, y = 5735, overlay = { "2862-5735","2920-5520","2680-5780","2700-5600","2820-5340","2880-5880","2940-6060" }, friendly = { "A" }, displayID = 139973, questReset = true, questID = { 94461 }, warbandQuestID = { 94757 } }; --Hardin Steellock <Vidious' Proxy>
 	[257231] = { zoneID = 2444, artID = { 2066 }, x = 6968, y = 7730, overlay = { "6968-7730","6900-7920","6940-7600","7060-7900","7100-7780" }, friendly = { "H" }, displayID = 88804 }; --Gar'chak Skullcleave <Ziadan's Proxy>
 	[232098] = { zoneID = 2472, artID = { 1987 }, x = 7235, y = 8267, overlay = { "7641-7701","7219-8164","7402-7853","7239-8365","7906-7624","7340-8140","6960-8140","7040-7960","7140-8280","7160-8020","7200-7740","7340-7600","7340-7960","7420-7500","7480-7740","7580-7460","7620-7580","7700-7480","7820-7440","8000-7500","8160-7620","8180-7320","8240-7500","6720-8280","7000-8400","7000-8700","7100-8480","7240-7860","7620-7880","7640-7240","7760-7660","7800-7840","6760-8840","7080-7400","7220-7520","7280-7080","7660-7360","7940-7180","7940-7780","6820-8020","6880-7880","7020-7800","7120-7240","7480-7280","7480-8120","7500-7960","7580-7120","7020-8260","7220-7400","7240-7280","7280-8500","7380-7360","8100-7180","6860-8220","7460-7620","7760-7240","8260-7220","8380-7400","6960-7320" }, displayID = 78853, questReset = true, questID = { 90587 }, warbandQuestID = { 90676 }, achievementID = { 42761 } }; --"Chowdar" <Escaped Auction Parcel #8675308>
@@ -4151,7 +4151,7 @@ private.NPC_INFO = {
 	[253257] = { zoneID = {
 				[2502] = { x = 6231, y = 6310, artID = { 2012 }, overlay = { "5541-7085","3934-1764","3207-4726","6231-6310" } };
 				[2504] = { x = 5050, y = 5406, artID = { 2014 }, overlay = { "7906-4410","5050-5406" } };
-				[2505] = { x = 7364, y = 5798, artID = { 2015 }, overlay = { "7364-5798" } };
+				[2505] = { x = 5433, y = 4727, artID = { 2015 }, overlay = { "7364-5798","5433-4727" } };
 				[2506] = { x = 5824, y = 4977, artID = { 2016 }, overlay = { "5844-5956","5824-4977" } };
 				[2510] = { x = 4965, y = 7175, artID = { 2020 }, overlay = { "3922-1696","4965-7175" } };
 				[2525] = { x = 5708, y = 4764, artID = { 2035 }, overlay = { "5708-4764" } };
@@ -4173,7 +4173,7 @@ private.NPC_INFO = {
 	[253304] = { zoneID = {
 				[2504] = { x = 8253, y = 4435, artID = { 2014 }, overlay = { "8253-4435" } };
 				[2505] = { x = 5545, y = 4659, artID = { 2015 }, overlay = { "5545-4659" } };
-				[2506] = { x = 4461, y = 5842, artID = { 2016 }, overlay = { "4044-5125","4461-5842" } };
+				[2506] = { x = 5824, y = 4977, artID = { 2016 }, overlay = { "4044-5125","4461-5842","5824-4977" } };
 				[2525] = { x = 4242, y = 5030, artID = { 2035 }, overlay = { "4242-5030" } };
 			  }, displayID = 125031, reset = true }; --Paingolin
 	[250534] = { zoneID = {

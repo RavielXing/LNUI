@@ -1114,7 +1114,7 @@ local settings = {
                     dropdown = {
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "equipmentSummary.itemUpgradeTrack.style",
-                        default = 1,
+                        default = 3,--lnui
                         options = {
                             { L["color.itemLevel.itemUpgrade.myth"].." 1/6" },
                             { L["color.itemLevel.itemUpgrade.myth"] },

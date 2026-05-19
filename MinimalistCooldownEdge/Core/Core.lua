@@ -583,6 +583,62 @@ local function CategoryDefaults(categoryKey, enabled, fontSize)
     }
 end
 
+local PLAYER_AURA_STYLE_FIELDS = {
+    "font",
+    "fontSize",
+    "fontStyle",
+    "textColor",
+    "timerInsideIcon",
+    "textOffsetX",
+    "textOffsetY",
+    "hideCountdownNumbers",
+    "drawSwipe",
+    "edgeEnabled",
+    "edgeScale",
+    "reverseSwipe",
+    "swipeAlpha",
+    "stackEnabled",
+    "hideStackText",
+    "stackFont",
+    "stackSize",
+    "stackStyle",
+    "stackColor",
+    "stackAnchor",
+    "stackOffsetX",
+    "stackOffsetY",
+}
+
+local PLAYER_AURA_TYPE_KEYS = {
+    C.PlayerAuraTypes.Buff,
+    C.PlayerAuraTypes.Debuff,
+    C.PlayerAuraTypes.ExternalDefensiveBuffs,
+}
+
+local LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY = "defensiveBuff"
+local LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY = "externalDefensiveBuff"
+
+local PLAYER_AURA_TYPE_KEY_LOOKUP = {}
+for i = 1, #PLAYER_AURA_TYPE_KEYS do
+    PLAYER_AURA_TYPE_KEY_LOOKUP[PLAYER_AURA_TYPE_KEYS[i]] = true
+end
+
+local function CopyConfigValue(value)
+    return type(value) == "table" and CopyTable(value) or value
+end
+
+local function PlayerAuraTypeDefaults(sourceConfig)
+    local defaults = {
+        enabled = true,
+    }
+
+    for i = 1, #PLAYER_AURA_STYLE_FIELDS do
+        local field = PLAYER_AURA_STYLE_FIELDS[i]
+        defaults[field] = CopyConfigValue(sourceConfig[field])
+    end
+
+    return defaults
+end
+
 local function DurationTextColorDefaults()
     local defaults = C.Defaults.DurationTextColors
     local thresholds = {}
@@ -617,6 +673,22 @@ unitframeDefaults.stackSize = C.Defaults.Unitframe.StackSize
 unitframeDefaults.stackAnchor = C.Defaults.Unitframe.StackAnchor
 unitframeDefaults.stackOffsetX = C.Defaults.Unitframe.StackOffsetX
 unitframeDefaults.stackOffsetY = C.Defaults.Unitframe.StackOffsetY
+
+local playerAuraStyleDefaults = CategoryDefaults(C.Categories.PlayerAura, true, 12)
+playerAuraStyleDefaults.reverseSwipe = C.Defaults.PlayerAura.ReverseSwipe
+playerAuraStyleDefaults.swipeAlpha = C.Defaults.PlayerAura.SwipeAlpha
+playerAuraStyleDefaults.timerInsideIcon = C.Defaults.PlayerAura.TimerInsideIcon
+
+local playerAuraExternalDefensiveBuffsDefaults = PlayerAuraTypeDefaults(playerAuraStyleDefaults)
+playerAuraExternalDefensiveBuffsDefaults.enabled = false
+
+local playerAuraDefaults = {
+    enabled = false,
+    disableFading = C.Defaults.PlayerAura.DisableFading,
+    [C.PlayerAuraTypes.Buff] = PlayerAuraTypeDefaults(playerAuraStyleDefaults),
+    [C.PlayerAuraTypes.Debuff] = PlayerAuraTypeDefaults(playerAuraStyleDefaults),
+    [C.PlayerAuraTypes.ExternalDefensiveBuffs] = playerAuraExternalDefensiveBuffsDefaults,
+}
 
 local defaultDurationTextColors = DurationTextColorDefaults()
 
@@ -670,6 +742,47 @@ local function EnsureDurationTextColorConfig(config)
     return config
 end
 
+local function EnsurePlayerAuraConfig(config)
+    if type(config) ~= "table" then
+        return CopyTable(playerAuraDefaults)
+    end
+
+    for field, defaultValue in pairs(playerAuraDefaults) do
+        if not PLAYER_AURA_TYPE_KEY_LOOKUP[field] and config[field] == nil then
+            config[field] = type(defaultValue) == "table" and CopyTable(defaultValue) or defaultValue
+        end
+    end
+
+    local externalDefensiveBuffsKey = C.PlayerAuraTypes.ExternalDefensiveBuffs
+    if type(config[externalDefensiveBuffsKey]) ~= "table" then
+        if type(config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY]) == "table" then
+            config[externalDefensiveBuffsKey] = config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY]
+        elseif type(config[LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY]) == "table" then
+            config[externalDefensiveBuffsKey] = config[LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY]
+        end
+    end
+    config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY] = nil
+    config[LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY] = nil
+
+    for i = 1, #PLAYER_AURA_TYPE_KEYS do
+        local typeKey = PLAYER_AURA_TYPE_KEYS[i]
+        local defaultTypeConfig = playerAuraDefaults[typeKey]
+        local typeConfig = config[typeKey]
+        if type(typeConfig) ~= "table" then
+            typeConfig = CopyTable(defaultTypeConfig)
+            config[typeKey] = typeConfig
+        else
+            for field, defaultValue in pairs(defaultTypeConfig) do
+                if typeConfig[field] == nil then
+                    typeConfig[field] = CopyConfigValue(defaultValue)
+                end
+            end
+        end
+    end
+
+    return config
+end
+
 local function CleanupObsoleteProfileFields(profile)
     profile.cooldownManagerCenteredOverrideEnabled = nil
     profile.compactPartyAuraText = nil
@@ -686,6 +799,17 @@ local function CleanupObsoleteProfileFields(profile)
     local actionbarCategory = categories[C.Categories.Actionbar]
     if type(actionbarCategory) == "table" then
         actionbarCategory.textColorByDuration = nil
+    end
+
+    local playerAuraCategory = categories[C.Categories.PlayerAura]
+    if type(playerAuraCategory) == "table" then
+        playerAuraCategory.compactDurationText = nil
+        for i = 1, #PLAYER_AURA_STYLE_FIELDS do
+            playerAuraCategory[PLAYER_AURA_STYLE_FIELDS[i]] = nil
+        end
+        playerAuraCategory.textAnchor = nil
+        playerAuraCategory.allowThresholdColors = nil
+        playerAuraCategory.auraCdTextOnlyMine = nil
     end
 end
 
@@ -807,6 +931,7 @@ MCE.defaults = {
             [C.Categories.Actionbar] = actionbarDefaults,
             [C.Categories.Nameplate] = nameplateDefaults,
             [C.Categories.Unitframe] = unitframeDefaults,
+            [C.Categories.PlayerAura] = playerAuraDefaults,
             [C.Categories.CooldownManager] = cooldownManagerDefaults,
             [C.Categories.MiniCC] = miniCCDefaults,
             [C.Categories.SArena] = sArenaDefaults,
@@ -853,6 +978,8 @@ function MCE:UpgradeProfile()
         EnsureCooldownManagerConfig(profile.categories[C.Categories.CooldownManager])
     profile.categories[C.Categories.MiniCC] =
         EnsureMiniCCConfig(profile.categories[C.Categories.MiniCC])
+    profile.categories[C.Categories.PlayerAura] =
+        EnsurePlayerAuraConfig(profile.categories[C.Categories.PlayerAura])
 
     EnsureDurationTextColorConfig(profile.durationTextColors)
 end
@@ -907,6 +1034,7 @@ function MCE:OnInitialize()
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Action Bars"], C.Addon.ShortName, C.Categories.Actionbar))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Nameplates"], C.Addon.ShortName, C.Categories.Nameplate))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Unit Frames"], C.Addon.ShortName, C.Categories.Unitframe))
+    self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Player Auras"], C.Addon.ShortName, C.Categories.PlayerAura))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Party / Raid Frames"], C.Addon.ShortName, C.Categories.PartyRaidRetired))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["CooldownManager"], C.Addon.ShortName, C.Categories.CooldownManager))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["MiniCC"], C.Addon.ShortName, C.Categories.MiniCC))
@@ -963,4 +1091,9 @@ end
 function MCE:ForceUpdateAll(fullScan)
     self:CancelDebouncedOptionRefresh()
     self:GetModule("Styler"):ForceUpdateAll(fullScan)
+
+    local playerAuraStyler = self:GetModule("PlayerAuraStyler", true)
+    if playerAuraStyler and playerAuraStyler.ForceUpdateAll then
+        playerAuraStyler:ForceUpdateAll()
+    end
 end

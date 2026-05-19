@@ -74,7 +74,7 @@ function RSContainerDB.GetAllInternalContainerInfo()
 end
 
 function RSContainerDB.GetContainerIDsByMapID(mapID)
-	return RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_CONTAINER, true)
+	return RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_CONTAINER)
 end
 
 function RSContainerDB.GetInternalContainerInfo(containerID)

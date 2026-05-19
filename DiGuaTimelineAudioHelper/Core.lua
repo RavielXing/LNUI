@@ -34,7 +34,10 @@ local MyTTSDict = {
     sampleIndex = 0,     -- 追踪当前执行到第几个技能
     -- isListening = false, -- 公共布尔变量
 }
-local BOSS_KILL_3072 = false
+local BOSS_KILL_3071 = false -- 奥能金刚库斯托斯
+local BOSS_KILL_3072 = false -- 瑟拉奈尔·日鞭
+local BOSS_KILL_2065 = false -- 晋升者祖拉尔
+local BOSS_KILL_2066 = false -- 萨普瑞什
 
 local CastMonitor = {
     startTime = 0,
@@ -108,7 +111,7 @@ local AudioTimeline = {
         }
     },
     [1999] = { -- 熔炉之主加弗斯特
-        interval = 41, 
+        interval = 42, 
         startOffset = 4, 
         alerts = {
             [0] =  "ZhunBeiDianMing.ogg",
@@ -116,7 +119,7 @@ local AudioTimeline = {
             -- [29] = "KuaiZhaoYanTi.ogg",
             [36] = "KuaiKaiJianShang.ogg",
             [39] = "ZhuYiDuoQuan.ogg",
-            [40] = { file = "QuSanDuiYou.ogg", role = "HEALER" }, 
+            [41] = { file = "QuSanDuiYou.ogg", role = "HEALER" }, 
         }
     },
     [2001] = { -- 伊克和科瑞克
@@ -283,6 +286,7 @@ local AudioTimeline = {
         alerts = {
             [0]  = { file = "ZhuYiJianShang.ogg", role = "TANK" },
             [1]  = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
+            [4]  = { file = "WuMiaoHouAOE.ogg", role = "HEALER" },
             [9]  = { file = "TingZhiShiFa.ogg" },
             -- [10] = { file = "Er.ogg" },
             -- [11] = { file = "Yi.ogg" },
@@ -415,9 +419,11 @@ local AudioTimeline = {
             -- [39] = { file = "XiaoXinJiTui.ogg", duration = 2.9 },
             [46] = "ZhunBeiChiQiu.ogg",
             [49] = "YiShangJieDuan.ogg",
-            [64] = "San.ogg",
-            [65] = "Er.ogg",
-            [66] = "Yi.ogg",
+            [62] = "DaoShu5.ogg",
+            [63] = "DaoShu4.ogg",
+            [64] = "DaoShu3.ogg",
+            [65] = "DaoShu2.ogg",
+            [66] = "DaoShu1.ogg",
             [67] = "YiShangJieShu.ogg",
         }
     },
@@ -486,12 +492,12 @@ local AudioTimeline = {
         interval = 999, 
         startOffset = 0, 
         alerts = {
-            [36]  = "ZhuanHuoErQiu.ogg",
-            [82]  = "ZhuanHuoErQiu.ogg",
-            [155] = "ZhuanHuoErQiu.ogg",
-            [208] = "ZhuanHuoErQiu.ogg",
-            [278] = "ZhuanHuoErQiu.ogg",
-            [329] = "ZhuanHuoErQiu.ogg",
+            [36]  = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
+            [82]  = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
+            [155] = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
+            [208] = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
+            [278] = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
+            [329] = { file = "ZhuanHuoErQiu.ogg", role = "DAMAGER" },
         }
     },
     [3306] = { -- 奇美鲁斯
@@ -504,23 +510,48 @@ local AudioTimeline = {
             [391] = { file = "ZhuanHuoDaGuai.ogg", role = "DAMAGER" },
         }
     },
-    [3181] = { -- CrownOfTheCosmos
+
+    [3178] = { -- 威厄高尔和艾佐拉克
         interval = 999, 
         startOffset = 0, 
         alerts = {
-            -- 修改后的配置示例
-            [5] = { 
-                file = "MeiYouYinPin.ogg", 
-                duration = 5, 
-                checkCast = true  -- 新增参数，标记此警报需要检查施法
-            },
-            [25] = { 
-                file = "MeiYouYinPin.ogg", 
-                duration = 5, 
-                checkCast = true  -- 新增参数，标记此警报需要检查施法
-            },
+            [300] = "FangQiuZhanWei.ogg",
+            [302] = "GeRenJianShang.ogg",
+            [303] = "San.ogg",
+            [304] = "Er.ogg",
+            [305] = "Yi.ogg",
         }
     },
+    [3180] = { -- 光盲先锋军
+        interval = 999, 
+        startOffset = 0, 
+        alerts = {
+            [17] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [19] = { file = "LaZouFangQi.ogg", role = "TANK" },
+            [57] = { file = "ZhuanHuoFangQi.ogg", role = "DAMAGER" },
+            [63] = "QunTiFeiDunZhunBei.ogg",
+            [71] = { file = "LaZouChengJie.ogg", role = "TANK" },
+            [127] = { file = "LaZouNaiQi.ogg", role = "TANK" },
+            [142] = "GeRenJianShang.ogg",
+        }
+    },
+    -- [3181] = { -- CrownOfTheCosmos
+    --     interval = 999, 
+    --     startOffset = 0, 
+    --     alerts = {
+    --         -- 修改后的配置示例
+    --         [5] = { 
+    --             file = "MeiYouYinPin.ogg", 
+    --             duration = 5, 
+    --             checkCast = true  -- 新增参数，标记此警报需要检查施法
+    --         },
+    --         [25] = { 
+    --             file = "MeiYouYinPin.ogg", 
+    --             duration = 5, 
+    --             checkCast = true  -- 新增参数，标记此警报需要检查施法
+    --         },
+    --     }
+    -- },
     [3212] = { -- 姆罗金和内克拉克斯
         interval = 45, 
         startOffset = 0, 
@@ -734,11 +765,11 @@ local PrivateAuraList = {
     -- 陨落之王萨哈达尔
     [1250828] = "JingBao", -- 虚空暴露
     [1245960] = "ShouLingQiangHua", -- 虚空灌输
-    [1250991] = "ZhuYiZiBao", -- 晦暗侵蚀
+    -- [1250991] = "ZhuYiZiBao", -- 晦暗侵蚀
     [1245592] = "JingBao", -- 痛苦精粹
     [1251213] = "JingBao", -- 暮光尖峰
     [1248697] = "TieBianFangShui", -- 专制命令
-    [1248709] = "ZhuYiZiBao", -- 压抑黑暗
+    -- [1248709] = "ZhuYiZiBao", -- 压抑黑暗
     -- [1250686] = "", -- 扭曲遮蔽
     [1260030] = "JingBao", -- 本影迸流
     [1253024] = "YuanLiRenQun", -- 粉碎暮光
@@ -748,9 +779,9 @@ local PrivateAuraList = {
     -- [1252157] = "ZhuYiZiBao", -- 虚界 
     [1264467] = "ZhuYiZiBao", -- 龙尾扫击
     -- [1245554] = "ZhuYiZiBao", -- 阴霾触摸
-    [1270852] = "NiBeiYiShang", -- 削弱
+    -- [1270852] = "NiBeiYiShang", -- 削弱
     -- [1245175] = "ZhuYiZiBao", -- 虚空箭
-    [1265152] = "ZhuYiZiBao", -- 穿刺
+    -- [1265152] = "ZhuYiZiBao", -- 穿刺
     -- [1255763] = "", -- 午夜化身
     -- [1262656] = "ZhuYiZiBao", -- 虚无光束
     [1255612] = "MuBiaoShiNi", -- 亡者吐息
@@ -777,7 +808,7 @@ local PrivateAuraList = {
     -- [1245698] = "XiaoGuaiKuaiDa", -- 艾林洞察
     [1262020] = "ZhuYiZiBao", -- 巨像打击
     -- [1250953] = "ZhuYiZiBao", -- 裂隙疲弊
-    [1253744] = "XiaoGuaiKuaiDa", -- 裂隙易伤
+    -- [1253744] = "XiaoGuaiKuaiDa", -- 裂隙易伤
     [1264756] = "MuBiaoShiNi", -- 裂隙疯狂
     [1272726] = "ZhuYiZiBao", -- 猛撕开裂
     -- [1246653] = "ZhuYiZiBao", -- 腐蚀黏痰
@@ -848,13 +879,6 @@ local LocationCastData = {
     ["眺望台"] = {
         { file = "KongDuanDaGuai.ogg" }
     },
-    -- ["主峰"] = {
-    --     { 
-    --         file = { "ZhuYiDianMing.ogg", "JinZhanDaQuan.ogg", "ZhuYiDianMing.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 601
-    --     },
-    -- },
     ["艾杰斯亚学院"] = {
         { 
             file = { "MeiYouYinPin.ogg", "MeiYouYinPin.ogg", "DuoKaiDaQuan.ogg", "MeiYouYinPin.ogg", "MeiYouYinPin.ogg" }, 
@@ -862,63 +886,13 @@ local LocationCastData = {
             mapID = 2098
         },
     },
-    -- [""] = {
-    --     { 
-    --         file = { "DuoKaiDaQuan.ogg", "ZhuYiTouQian.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2097
-    --     },
-    -- },
-    -- ["体育场"] = {
-    --     { 
-    --         file = { "DuoKaiTouQian.ogg", "ZhunBeiJiNuSanMiaoJiNu.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2098
-    --     },
-    -- },
-    -- ["绿植场圃"] = {
-    --     { 
-    --         file = "TanKeJianShang.ogg", 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2097, 
-    --         role = "TANK"
-    --     },
-    -- },
-    -- ["三人议政厅"] = {
-    --     { 
-    --         file = { "ZhunBeiYouBuYouBu.ogg", "MeiYouYinPin.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 903
-    --     },
-    -- },
-    -- ["魔导师平台"] = {
-    --     { 
-    --         file = { "TanKeDingShen.ogg", "ZhuYiDianMing.ogg", "XiaoXinJiTui.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2515 
-    --     },
-    -- },
     ["奥术图书馆"] = {
         { 
-            file = { "ZhunBeiAOE.ogg", "JinZhanDaQuan.ogg", "DaDuanDuTiao.ogg" }, 
+            file = { "ZhunBeiAOE.ogg", "JinZhanDaQuan.ogg", "DaDuanDaGuai.ogg" }, 
             unitLevel = NEXT_PLAYER_LEVEL, 
             mapID = 2515 
         },
     },
-    ["大法师庇护所"] = {
-        { 
-            file = { "MeiYouYinPin.ogg", "ZhuYiDuoQuan.ogg" }, 
-            unitLevel = NEXT_PLAYER_LEVEL, 
-            mapID = 2516 
-        },
-    },
-    -- ["节点核心"] = {
-    --     { 
-    --         file = { "MeiYouYinPin.ogg", "MeiYouYinPin.ogg", "ZhuYiTouQian.ogg" }, 
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2556
-    --     },
-    -- },
     ["回响大桥"] = {
         { 
             file = "JinZhanXuanFeng.ogg", 
@@ -984,27 +958,6 @@ local LocationChannelData = {
             mapID = 2501
         },
     },
-    -- ["观测台"] = {
-    --     {
-    --         file = { "ZhaoHuanXiaoGuai.ogg", "KuaiKaiJianShang.ogg", "ZhaoHuanXiaoGuai.ogg" },
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2511
-    --     },
-    -- },
-    -- ["星象庭"] = {
-    --     {
-    --         file = { "ZhaoHuanXiaoGuai.ogg", "KuaiKaiJianShang.ogg", "ZhaoHuanXiaoGuai.ogg" },
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2511
-    --     },
-    -- },
-    -- ["论学高塔"] = {
-    --     {
-    --         file = { "ZhaoHuanXiaoGuai.ogg", "KuaiKaiJianShang.ogg", "ZhaoHuanXiaoGuai.ogg" },
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = { 2517, 2518, 2519 }
-    --     },
-    -- },
     [""] = {
         { 
             file = "LiangMiaoZhuYiDuoQuan.ogg", 
@@ -1086,7 +1039,7 @@ local EventSoundData = {
     -- 核技工程长卡斯雷瑟   
     [108] = {"ZhuYiSheXian.ogg", 1}, -- 魔网阵列 (1251183)
     -- [106] = {".ogg", 1}, -- 核闪引爆 (1257512)
-    [107] = {"JiaoChaDianXiaoLianXian.ogg", 0}, -- 回流充能 (1251767)
+    -- [107] = {"JiaoChaDianXiaoLianXian.ogg", 0}, -- 回流充能 (1251767)
     [172] = {"ZhuYiJiaoXia.ogg", 1}, -- 能量坍缩 (1264048)
     -- 核心守卫奈萨拉 
     [36]  = {"ZhunBeiXiaoGuaiLiuMiaoXiaoGuaiJiHuo.ogg", 1}, -- 空无先锋
@@ -1157,11 +1110,11 @@ local EventSoundData = {
     -- 威厄高尔和艾佐拉克
     [103] = {"CengQiu.ogg", 1}, -- 阴霾 (1245391)
     [104] = {"KongJuTuXi.ogg", 1}, -- 亡者吐息 (1244221)
-    [105] = {"ZhunBeiAOE.ogg", 1}, -- 午夜烈焰 (1249748)
+    [105] = {"ZhuanHuoDaGuai.ogg", 1}, -- 午夜烈焰 (1249748)
     -- [221] = {"TanKeChengShang.ogg", 1, TANK = true}, -- 威厄之翼 (1265131)
     -- [220] = {"TanKeChengShang.ogg", 1, TANK = true}, -- 拉克獠牙 (1245645)
     -- [551] = {".ogg", 1}, -- 穿刺 (435193)
-    [101] = {"TanKeTuXi.ogg", 1}, -- 虚无光束 (1262623)
+    -- [101] = {"TanKeTuXi.ogg", 1}, -- 虚无光束 (1262623)
     [102] = {"WuMaFenSan.ogg", 1}, -- 虚空嚎叫 (1244917)
     [381] = {"KaoJinZhongChang.ogg", 1}, -- 辐光屏障 (1248847)
 
@@ -1193,7 +1146,7 @@ local EventSoundData = {
     [118] = {"ZhunBeiAOE.ogg", 1, {HEALER = true}}, -- 不谐咆哮 (1249207)
     [117] = {"DaDuanDuTiao.ogg", 1, {DAMAGER = true, TANK = true}}, -- 可怖战吼 (1249017)
     [307] = {"ZhunBeiAOE.ogg", 1}, -- 吞噬 (1245396)
-    [119] = {"QuSanMoFa.ogg", 1, {HEALER = true}}, -- 吞噬瘴气 (1257085)
+    [119] = {"ZhunBeiQuSan.ogg", 1, {HEALER = true}}, -- 吞噬瘴气 (1257085)
     [51]  = {"DuoKaiTouQian.ogg", 1}, -- 猛撕开裂 (1272726)
     [53]  = {"ZhunBeiTuXi.ogg", 1}, -- 腐化毁灭 (1245452)
     [458] = {"ZhunBeiTuXi.ogg", 1}, -- 腐化毁灭 (1282856)
@@ -1209,7 +1162,7 @@ local EventSoundData = {
     [15]  = {"ChangDiQieHuan.ogg", 1}, -- 噬灭宇宙 (1238843)
     [8]   = {"ZhuYiDuoQuan.ogg", 1}, -- 奇点喷发 (1235622)
     [12]  = {"ZhunBeiDaDun.ogg", 0, {DAMAGER = true, HEALER = true}}, -- 宇宙屏障 (1246918)
-    [66]  = {"ZhunBeiDuanFaLiangMiaoSanErYiAnQuan.ogg", 1, {DAMAGER = true, HEALER = true}}, -- 干扰震荡 (1243743)
+    [66]  = {"ZhunBeiChenMo.ogg", 1, {DAMAGER = true, HEALER = true}}, -- 干扰震荡 (1243743)
     [65]  = {"JinZhanDaQuan.ogg", 1, {DAMAGER = true}}, -- 暴食深渊 (1243753)
     [11]  = {"ZhunBeiYinFengJian.ogg", 1}, -- 游侠队长印记 (1237614)
     [131] = {"ZhunBeiYinFengJian.ogg", 1}, -- 游侠队长印记 (1260010)
@@ -1267,6 +1220,9 @@ local EventSoundData = {
     -- [644] = {".ogg", 1}, -- 黯灭协奏 (1284980)
 }
 local EventSoundData2 = {  
+    -- 被遗弃的二人组
+    [26]  = {"ZhunBeiZuZhou.ogg", 2}, -- 黑暗诅咒    
+    -- 烬晓
     [241] = {"TieBianFangShuiSanMiaoSanErYi.ogg", 0}, -- 炽焰腾流    
     -- 元首阿福扎恩 
     [199] = {"ZhunBeiJiTuiShiYiMiaoZhuYiDuoQuan.ogg", 2}, -- [虚空坠落] (1258880)
@@ -1499,6 +1455,23 @@ local function GetTopWidgetText()
     return nil
 end
 
+local function GetWidgetLabelText()
+    local container = UIWidgetTopCenterContainerFrame
+    if not container or not container.widgetFrames then return nil end
+    -- 遍历所有挂载在该容器下的 Widget
+    for _, widget in pairs(container.widgetFrames) do
+        -- 针对截图中的特殊层级：widget -> Label
+        if widget.Bar.Label and widget.Bar.Label.GetText then
+            local text = widget.Bar.Label:GetText()
+            -- 排除空字符串，确保拿到有效文字
+            if text and text:trim() ~= "" then
+                return text
+            end
+        end
+    end    
+    return nil
+end
+
 -- local function FindBestVoice()
 --     local ttsVoices = C_VoiceChat.GetTtsVoices()
     
@@ -1587,6 +1560,7 @@ frame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 frame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 frame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
+frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
 frame:RegisterEvent("UNIT_AURA")
 frame:RegisterEvent("UNIT_THREAT_LIST_UPDATE")
 frame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTIBLE")
@@ -1620,10 +1594,22 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
     elseif event == "BOSS_KILL" then
         local encounterID = ...
+        if encounterID == 3071 then
+            BOSS_KILL_3071 = true
+            return
+        end
         if encounterID == 3072 then
             BOSS_KILL_3072 = true
             return
-        end        
+        end
+        if encounterID == 2065 then
+            BOSS_KILL_2065 = true
+            return
+        end
+        if encounterID == 2066 then
+            BOSS_KILL_2066 = true
+            return
+        end
     elseif event == "VOICE_CHAT_TTS_PLAYBACK_STARTED" then
         ttsStartTime = GetTime() -- 记录当前精确时间
         return
@@ -1656,7 +1642,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 ExecuteClosestLogic(ttsDuration, "DuoKaiChongFeng.ogg", "ZhunBeiChenMo.ogg")
             end
             if instanceID == 2526 and currentMapID == 2098 and subZone == "体育场" then 
-                ExecuteClosestLogic(ttsDuration, "DuoKaiTouQian.ogg", "ZhunBeiJiNuSanMiaoJiNu.ogg")
+                ExecuteClosestLogic(ttsDuration, "DuoKaiTouQian.ogg", "ZhunBeiAOE.ogg")
             end
         end
         return
@@ -1768,11 +1754,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
         local alerts = LocationCastData[subZone]
         local name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unitTarget)
         -- local spellInfo = C_Spell.GetSpellInfo(spellID)
-
         -- -- 获取事件信息
         -- local eventID = 66
         -- local info = C_EncounterEvents.GetEventInfo(eventID)
-
+        
         -- if info then
         --     print("|cffffd100[Debug] 事件 " .. eventID .. " 数据详情:|r")
             
@@ -1853,7 +1838,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- local creatureFamily, familyID = UnitCreatureFamily(unitTarget)
         -- local maxhealthMod = GetUnitMaxHealthModifier(unitTarget)
         -- local raceID = UnitRace(unitTarget)
-        -- print(maxhealthMod)
+        -- local stepInfo = C_ScenarioInfo.GetScenarioStepInfo()
+        -- local cur, per, str = C_ScenarioInfo.GetUnitCriteriaProgressValues("target")
+        -- local getWidgetLabelText = GetWidgetLabelText()
+        -- print(getWidgetLabelText)
         -- C_Timer.After(0.1, function()
         --     modelFrame:SetUnit(unitTarget) 
         --     local modelFileID = modelFrame:GetModelFileID()
@@ -2069,6 +2057,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2097 and unitPowerType == 1 and sex == 3 then
                     PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")
+                    C_EncounterTimeline.AddScriptEvent({
+                        spellID = 1270356,
+                        iconFileID = 1391782,
+                        duration = 26,
+                        overrideName = "准备AOE",
+                        icons = 0x1,
+                        severity = 2,
+                        maxQueueDuration = 0,
+                        paused = false,
+                    })
                     return
                 end
             end                
@@ -2089,6 +2087,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     else
                         PlaySoundFile(MEDIA_PATH .. "ZhunBeiChenMoSanDianWuMiaoAnQuan.ogg", "Master")
                         StartCircleTimerBySeconds(3.5, true)
+                        C_EncounterTimeline.AddScriptEvent({
+                            spellID = 1256047,
+                            iconFileID = 132117,
+                            duration = 24,
+                            overrideName = "准备沉默",
+                            icons = 0x1,
+                            severity = 2,
+                            maxQueueDuration = 0,
+                            paused = false,
+                        })
                     end
                     return
                 end
@@ -2125,6 +2133,34 @@ frame:SetScript("OnEvent", function(self, event, ...)
                         else
                             PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")                     
                         end
+                        return
+                    end
+                end
+            end                
+        end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "影卫入侵营地" then    
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget)    
+                local sex = UnitSex(unitTarget)
+                local currentText = GetTopWidgetText() or ""
+                if currentText:find("关闭虚空裂隙") then    
+                    if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 2 then
+                        local PlayerRole = GetPlayerRole()
+                        if PlayerRole == "TANK" then
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJiTui.ogg", "Master")
+                            -- 直接在调用时构造 Table
+                            C_EncounterTimeline.AddScriptEvent({
+                                spellID = 1280326,
+                                iconFileID = 6718454,
+                                duration = 22,
+                                overrideName = "坦克击退",
+                                icons = 0x1,
+                                severity = 1,
+                                maxQueueDuration = 0,
+                                paused = false,
+                            })
+                        end                        
                         return
                     end
                 end
@@ -2325,6 +2361,43 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end                
         end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
+            if instanceID == 2811 then -- 魔导师平台
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget)    
+                local sex = UnitSex(unitTarget)
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 3 and BOSS_KILL_3071 == true then
+                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1   
+                    if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiDianMing.ogg", "Master")
+                        C_EncounterTimeline.AddScriptEvent({
+                            spellID = 1244907,
+                            iconFileID = 5927616,
+                            duration = 19,
+                            overrideName = "准备点名",
+                            icons = 0x1,
+                            severity = 2,
+                            maxQueueDuration = 0,
+                            paused = false,
+                        })
+                    else
+                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")   
+                        -- C_EncounterTimeline.AddScriptEvent({
+                        --     spellID = 1283901,
+                        --     iconFileID = 4667417,
+                        --     duration = 23,
+                        --     overrideName = "注意躲圈",
+                        --     icons = 0x1,
+                        --     severity = 1,
+                        --     maxQueueDuration = 0,
+                        --     paused = false,
+                        -- })
+                    end                    
+                    return
+                end
+            end                
+        end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) and UnitAffectingCombat(unitTarget) then
             local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
             if instanceID == 2915 then -- 节点希纳斯
@@ -2361,7 +2434,17 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == true then
-                    PlaySoundFile(MEDIA_PATH .. "KuaiKaiJianShang.ogg", "Master")                    
+                    PlaySoundFile(MEDIA_PATH .. "KuaiKaiJianShang.ogg", "Master")
+                    C_EncounterTimeline.AddScriptEvent({
+                        spellID = 1265977,
+                        iconFileID = 136160,
+                        duration = 33,
+                        overrideName = "吞噬暗影",
+                        icons = 0x1,
+                        severity = 2,
+                        maxQueueDuration = 0,
+                        paused = false,
+                    })
                     return
                 end
             end                
@@ -2472,6 +2555,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     if not UNIT_CHANNEL_TRACKER[unitTarget] then
                         PlaySoundFile(MEDIA_PATH .. "ZhuYiJiuRen.ogg", "Master")
                         UNIT_CHANNEL_TRACKER[unitTarget] = true
+                        C_EncounterTimeline.AddScriptEvent({
+                            spellID = 1258997,
+                            iconFileID = 4632787,
+                            duration = 30,
+                            overrideName = "注意救人",
+                            icons = 0x1,
+                            severity = 1,
+                            maxQueueDuration = 0,
+                            paused = false,
+                        })
                         return
                     end                    
                     return
@@ -2601,6 +2694,30 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end                
         end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "护核虚无结界" then      
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget) 
+                local sex = UnitSex(unitTarget)   
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 and currentEncounterID == 0 then
+                    local PlayerRole = GetPlayerRole()
+                    if PlayerRole == "TANK" or PlayerRole == "HEALER" then
+                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", "Master")
+                        C_EncounterTimeline.AddScriptEvent({
+                            spellID = 1252417,
+                            iconFileID = 4914668,
+                            duration = 24,
+                            overrideName = "坦克承伤",
+                            icons = 0x1,
+                            severity = 2,
+                            maxQueueDuration = 0,
+                            paused = false,
+                        })
+                    end
+                    return
+                end
+            end               
+        end
         -- if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
         --     if subZone == "下层平台" then
         --         local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
@@ -2632,6 +2749,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end
         end
     elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
+        -- print("测试")
         local unitTarget = ...
         local interruptedBy = (event == "UNIT_SPELLCAST_INTERRUPTED") and select(4, ...) or nil
         local subZone = GetSubZoneText()   
@@ -2691,13 +2809,52 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end          
         end
+        if unitTarget and unitTarget:find("boss") and UnitCanAttack("player", unitTarget) then
+            if subZone == "体育场" then
+                local LabelText = GetWidgetLabelText()
+                if LabelText == nil then
+                    -- print("火焰")
+                    PlaySoundFile(MEDIA_PATH .. "YiShangJieDuan.ogg", "Master")
+                    C_Timer.After(7, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu5.ogg", "Master")
+                        end                            
+                    end)
+                    C_Timer.After(8, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu4.ogg", "Master")
+                        end                            
+                    end)
+                    C_Timer.After(9, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", "Master")
+                        end                            
+                    end)
+                    C_Timer.After(10, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", "Master")
+                        end                            
+                    end)
+                    C_Timer.After(11, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", "Master")
+                        end                            
+                    end)
+                    C_Timer.After(12, function()
+                        if currentEncounterID ~= 0 then
+                            PlaySoundFile(MEDIA_PATH .. "YiShangJieShu.ogg", "Master")
+                        end                            
+                    end)
+                else
+                    -- print("狂风")
+                    PlaySoundFile(MEDIA_PATH .. "JieDuanZhuanHuan.ogg", "Master")     
+                end           
+            end          
+        end
         return
-
     -- elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
     --     local unitTarget = ...
-    --     local subZone = GetSubZoneText()   
-        
-
+    --     local subZone = GetSubZoneText()
     elseif event == "RAID_BOSS_EMOTE" or event == "ENCOUNTER_WARNING" then
 
         local encounterWarningInfo = ...
@@ -2787,6 +2944,50 @@ frame:SetScript("OnEvent", function(self, event, ...)
             StartCircleTimerBySeconds(4.5)
             return
         end
+        if currentEncounterID == 3181 and encounterWarningInfo.severity and encounterWarningInfo.severity == 1 then
+            local _, _, difficultyID = GetInstanceInfo()            
+            -- 如果是史诗难度（ID 16）
+            if difficultyID == 16 then
+                local preciseTime = GetTime() - startTime
+                local PlayerRole = GetPlayerRole()
+                if PlayerRole == "DAMAGER" or PlayerRole == "HEALER" then
+                    if preciseTime >= 4 and preciseTime <= 6 then
+                        StartCircleTimerBySeconds(5, true)
+                    end
+                    if preciseTime >= 24 and preciseTime <= 27 then
+                        StartCircleTimerBySeconds(5, true)
+                    end
+                    if preciseTime >= 47 and preciseTime <= 49 then
+                        StartCircleTimerBySeconds(5, true)
+                    end
+                    if preciseTime >= 427 and preciseTime <= 429 then
+                        StartCircleTimerBySeconds(5, true)
+                    end
+                    if preciseTime >= 444 and preciseTime <= 446 then
+                        StartCircleTimerBySeconds(5, true)
+                    end
+                end
+                if preciseTime >= 19 and preciseTime <= 21 then
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 36 and preciseTime <= 38 then
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 55 and preciseTime <= 58 then
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 74 and preciseTime <= 77 then
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 92 and preciseTime <= 95 then
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 118 and preciseTime <= 121 then
+                    StartCircleTimerBySeconds(6)
+                end
+            end
+            return
+        end
         if currentEncounterID == 3178 and encounterWarningInfo.severity and encounterWarningInfo.severity == 1 and encounterWarningInfo.shouldPlaySound == true then
             -- print("成功：检测到亡者吐息")
             local _, _, difficultyID = GetInstanceInfo()            
@@ -2799,7 +3000,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 if preciseTime >= 69 and preciseTime <= 71 then
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 132 and preciseTime <= 134 then
+                if preciseTime >= 131 and preciseTime <= 134 then
                     StartCircleTimerBySeconds(6)
                 end
                 if preciseTime >= 190 and preciseTime <= 193 then
@@ -2882,6 +3083,20 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end                
         end
+        -- if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+        --     local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
+        --     if instanceID == 2805 then -- 风行者之塔
+        --         local actualLevel = UnitLevel(unitTarget)
+        --         local unitPowerType = UnitPowerType(unitTarget)    
+        --         local sex = UnitSex(unitTarget)
+        --         local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
+        --         if actualLevel == PLAYER_LEVEL and unitPowerType == 1 and sex == 3 then
+        --             print("测试")
+        --             PlaySoundFile(MEDIA_PATH .. "TanKeDingShen.ogg", "Master")
+        --             return
+        --         end
+        --     end                
+        -- end
 
     elseif event == "PLAYER_LOGIN" then
         -- 2. 根据检测结果动态赋值
@@ -3055,8 +3270,13 @@ function StartMyCircleTimer(alert)
     UpdateRingColor(false)                           -- 恢复默认颜色
     -- ---------------------------
 
-    cd:SetCooldown(startTime, duration)
-    RingFrame:Show()
+-- --- 核心修改：只有在勾选时才显示 ---
+    if DiGuaTimelineAudioHelper.ringEnabled then
+        cd:SetCooldown(startTime, duration)
+        RingFrame:Show()
+    else
+        RingFrame:Hide() -- 确保它是关闭的
+    end
     
     -- 3. 动态延时隐藏
     C_Timer.After(duration, function()
@@ -3081,8 +3301,13 @@ function StartCircleTimerBySeconds(seconds, checkCast)
     CurrentRingIsCastSensitive = checkCast -- 记录本次是否需要检查施法
 
     UpdateRingColor(false) -- 先恢复默认颜色
-    cd:SetCooldown(startTime, duration)
-    RingFrame:Show()
+-- --- 核心修改：只有在勾选时才显示 ---
+    if DiGuaTimelineAudioHelper.ringEnabled then
+        cd:SetCooldown(startTime, duration)
+        RingFrame:Show()
+    else
+        RingFrame:Hide()
+    end
     
     -- 3. 动态延迟隐藏
     C_Timer.After(duration, function()
@@ -3106,13 +3331,38 @@ end
 -- ==========================================
 -- 1. 数据库初始化与路径判定逻辑
 -- ==========================================
--- 确保在 PLAYER_LOGIN 之前就有基础数据
-if DiGuaTimelineAudioHelper == nil then
-    DiGuaTimelineAudioHelper = {
-        enabled = true,
-        path = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Media\\"
-    }
-end
+-- 创建一个临时的初始化框架
+local initLoader = CreateFrame("Frame")
+initLoader:RegisterEvent("ADDON_LOADED")
+
+initLoader:SetScript("OnEvent", function(self, event, addonName)
+    -- 只有当加载的插件是【你自己这个插件】时才执行
+    if addonName == "DiGuaTimelineAudioHelper" then
+        
+        -- 1. 确保大表存在
+        if DiGuaTimelineAudioHelper == nil then
+            DiGuaTimelineAudioHelper = {
+                enabled = true,
+                ringEnabled = true,
+                path = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Media\\"
+            }
+        else
+            -- 2. 老用户补全逻辑
+            if DiGuaTimelineAudioHelper.ringEnabled == nil then
+                -- print("|cffffd100[DiGua]|r 检测到新功能，已为你默认开启倒计时光圈。")
+                DiGuaTimelineAudioHelper.ringEnabled = true
+            end
+        end
+
+        -- 3. 这里执行 UI 状态同步（如果你已经创建了按钮）
+        if cbRing then
+            cbRing:SetChecked(DiGuaTimelineAudioHelper.ringEnabled)
+        end
+        
+        -- 4. 执行完成后取消注册，节省资源
+        self:UnregisterEvent("ADDON_LOADED")
+    end
+end)
 
 -- 定义全局变量 MEDIA_PATH
 -- MEDIA_PATH = ""
@@ -3158,7 +3408,12 @@ cb:SetPoint("CENTER", -45, -5)
 local cbText = _G[cb:GetName() .. "Text"]
 cbText:SetText("启用语音")
 cbText:SetTextColor(1, 0.82, 0)
-
+-- [新增] 复选框 2：启用倒计时光圈
+local cbRing = CreateFrame("CheckButton", "DiGuaTimelineRingCheck", f, "ChatConfigCheckButtonTemplate")
+cbRing:SetPoint("TOPLEFT", 20, -65) -- 放在第一个按钮下方
+local cbRingText = _G[cbRing:GetName() .. "Text"]
+cbRingText:SetText("显示倒计时光圈")
+cbRingText:SetTextColor(1, 0.82, 0)
 -- ==========================================
 -- 3. 事件与点击逻辑
 -- ==========================================
@@ -3181,7 +3436,12 @@ cb:SetScript("OnClick", function(self)
     local status = DiGuaTimelineAudioHelper.enabled and "|cff00ff00已开启|r" or "|cffff0000已禁用|r"
     print("|cffffd100[DiGua]|r 整体音效状态: " .. status)
 end)
-
+-- [新增] 点击复选框 2 (倒计时光圈)
+cbRing:SetScript("OnClick", function(self)
+    DiGuaTimelineAudioHelper.ringEnabled = self:GetChecked()
+    local status = DiGuaTimelineAudioHelper.ringEnabled and "|cff00ff00已显示|r" or "|cffff0000已隐藏|r"
+    print("|cffffd100[DiGua]|r 倒计时光圈图标状态: " .. status)
+end)
 -- 监听登录事件进行初始化
 local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_LOGIN")
@@ -3189,7 +3449,7 @@ initFrame:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_LOGIN" then
         -- 1. 同步 UI 状态
         cb:SetChecked(DiGuaTimelineAudioHelper.enabled)
-        
+        cbRing:SetChecked(DiGuaTimelineAudioHelper.ringEnabled)
         -- 2. 初始计算路径
         RefreshMediaPath()
         

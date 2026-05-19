@@ -382,7 +382,7 @@ function RSNpcDB.GetNpcIDsByMapID(mapID, onlyCustom, onlyWithoutVignette)
 	end
 	
 	-- Internal NPCs
-	local internalNpcIDs = RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_NPC, true) or {}
+	local internalNpcIDs = RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_NPC) or {}
 	if (not onlyWithoutVignette) then
 		return RSUtils.JoinTables(customNpcIDs, internalNpcIDs)
 	end

@@ -11,7 +11,7 @@
 ## AllowLoadGameType: mainline
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 4.0.1
+## Version: 4.0.6
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
 
@@ -61,6 +61,7 @@ Modules\StyleEngine.lua
 Modules\DurationColorController.lua
 Modules\Styler.lua
 Modules\HookBridge.lua
+Modules\PlayerAuraStyler.lua
 
 # UI
 UI\ImportExport.lua

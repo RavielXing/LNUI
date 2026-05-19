@@ -2223,11 +2223,19 @@ local function loadUnitOptions()
 		return buffs.anchorPoint == debuffs.anchorPoint
 	end
 
-	local defaultAuraList = {["BL"] = L["Bottom"], ["TL"] = L["Top"], ["LT"] = L["Left"], ["RT"] = L["Right"], ["C"] = L["Center"], ["CLI"] = L["Center Left"], ["CRI"] = L["Center Right"]}
-	local advancedAuraList = {["BL"] = L["Bottom Left"], ["BR"] = L["Bottom Right"], ["TL"] = L["Top Left"], ["TR"] = L["Top Right"], ["RT"] = L["Right Top"], ["RB"] = L["Right Bottom"], ["LT"] = L["Left Top"], ["LB"] = L["Left Bottom"], ["C"] = L["Center"], ["CLI"] = L["Center Left"], ["CRI"] = L["Center Right"]}
-	local function getAuraAnchors()
-		return ShadowUF.db.profile.advanced and advancedAuraList or defaultAuraList
-	end
+	local auraAnchorList = {
+		TOPLEFT = L["Top Left"], TOP = L["Top"], TOPRIGHT = L["Top Right"],
+		LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"],
+		BOTTOMLEFT = L["Bottom Left"], BOTTOM = L["Bottom"], BOTTOMRIGHT = L["Bottom Right"],
+	}
+	local playerAuraAnchorList = {
+		TOPLEFT = L["Top Left"], TOP = L["Top"], TOPRIGHT = L["Top Right"],
+		LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"],
+		BOTTOMLEFT = L["Bottom Left"], BOTTOM = L["Bottom"], BOTTOMRIGHT = L["Bottom Right"],
+		FREE = L["Free (screen)"],
+	}
+	local growHValues = {RIGHT = L["Right"], LEFT = L["Left"], CENTER = L["Center"]}
+	local growVValues = {TOP = L["Up"], BOTTOM = L["Down"]}
 
 	local function hideStealable(info)
 		if( not ShadowUF.db.profile.advanced ) then return true end
@@ -2311,7 +2319,7 @@ local function loadUnitOptions()
 	}
 
 	-- Unit types that have a Blizzard frame source for the Blizzard filter
-	local blizzardFilterUnits = {target = true, focus = true, party = true, raid = true, arena = true, maintank = true, mainassist = true}
+	local blizzardFilterUnits = {target = true, focus = true}
 
 	-- Helper to get frame config (auras.buffs[1], auras.debuffs[2], etc.)
 	local function getAuraFrameConfig(unit, auraType, frameIndex)
@@ -2333,12 +2341,8 @@ local function loadUnitOptions()
 	-- Create options for a single aura frame slot
 	local function createAuraFrameOptions(frameIndex)
 		local frameName = L["Frame"] .. " " .. frameIndex
-		return {
-			type = "group",
-			inline = true,
-			name = frameName,
-			order = frameIndex,
-			args = {
+		local frameArgs
+		frameArgs = {
 				enabled = {
 					order = 1,
 					type = "toggle",
@@ -2559,20 +2563,77 @@ local function loadUnitOptions()
 					order = 3,
 					type = "select",
 					name = L["Position"],
-					values = getAuraAnchors,
+					values = function(info) return (info[2] == "player") and playerAuraAnchorList or auraAnchorList end,
 					get = function(info)
 						local auraType = info[#(info) - 2]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
-						return cfg and cfg.anchorPoint or "TL"
+						local anchor = cfg and cfg.anchorPoint or "TOPLEFT"
+						-- Update x/y slider ranges based on anchor type
+						local isFree = (anchor == "FREE")
+						local halfW = isFree and math.floor(GetScreenWidth() / 2) or 100
+						local halfH = isFree and math.floor(GetScreenHeight() / 2) or 100
+						frameArgs.x.softMin = -halfW
+						frameArgs.x.softMax = halfW
+						frameArgs.y.softMin = -halfH
+						frameArgs.y.softMax = halfH
+						return anchor
 					end,
 					set = function(info, value)
 						local auraType = info[#(info) - 2]
+						local isFree = (value == "FREE")
+						local halfW = isFree and math.floor(GetScreenWidth() / 2) or 100
+						local halfH = isFree and math.floor(GetScreenHeight() / 2) or 100
+						frameArgs.x.softMin = -halfW
+						frameArgs.x.softMax = halfW
+						frameArgs.y.softMin = -halfH
+						frameArgs.y.softMax = halfH
 						setAuraFrameValue(info[2], auraType, frameIndex, "anchorPoint", value)
 					end,
 					disabled = function(info)
 						local auraType = info[#(info) - 2]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
-						-- Disabled if frame not enabled OR if anchorOn is enabled (position is inherited)
+						return not (cfg and cfg.enabled) or (cfg and cfg.anchorOn)
+					end,
+				},
+				growH = {
+					order = 3.1,
+					type = "select",
+					name = L["Row growth"],
+					desc = L["Direction aura icons fill within a row."],
+					values = growHValues,
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.growH or "RIGHT"
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						setAuraFrameValue(info[2], auraType, frameIndex, "growH", value)
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return not (cfg and cfg.enabled) or (cfg and cfg.anchorOn)
+					end,
+				},
+				growV = {
+					order = 3.2,
+					type = "select",
+					name = L["Column growth"],
+					desc = L["Direction new rows of auras stack."],
+					values = growVValues,
+					get = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
+						return cfg and cfg.growV or "BOTTOM"
+					end,
+					set = function(info, value)
+						local auraType = info[#(info) - 2]
+						setAuraFrameValue(info[2], auraType, frameIndex, "growV", value)
+					end,
+					disabled = function(info)
+						local auraType = info[#(info) - 2]
+						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
 						return not (cfg and cfg.enabled) or (cfg and cfg.anchorOn)
 					end,
 				},
@@ -2640,7 +2701,7 @@ local function loadUnitOptions()
 					order = 7,
 					type = "range",
 					name = L["X Offset"],
-					min = -100, max = 100, step = 1, softMin = -50, softMax = 50,
+					min = -1000, max = 1000, step = 1, softMin = -100, softMax = 100,
 					get = function(info)
 						local auraType = info[#(info) - 2]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
@@ -2660,7 +2721,7 @@ local function loadUnitOptions()
 					order = 8,
 					type = "range",
 					name = L["Y Offset"],
-					min = -100, max = 100, step = 1, softMin = -50, softMax = 50,
+					min = -1000, max = 1000, step = 1, softMin = -100, softMax = 100,
 					get = function(info)
 						local auraType = info[#(info) - 2]
 						local cfg = getAuraFrameConfig(info[2], auraType, frameIndex)
@@ -2852,7 +2913,7 @@ local function loadUnitOptions()
 					end,
 				},
 			}
-		}
+		return {type = "group", inline = true, name = frameName, order = frameIndex, args = frameArgs}
 	end
 
 	Config.auraTable = {
@@ -2911,12 +2972,10 @@ local function loadUnitOptions()
 				order = 2,
 				type = "select",
 				name = L["Position"],
-				values = function()
-					return ShadowUF.db.profile.advanced and advancedAuraList or defaultAuraList
-				end,
+				values = function(info) return (info[2] == "player") and playerAuraAnchorList or auraAnchorList end,
 				get = function(info)
 					local cfg = getBossDebuffsCfg(info)
-					return cfg and cfg.anchorPoint or "C"
+					return cfg and cfg.anchorPoint or "CENTER"
 				end,
 				set = function(info, value)
 					local cfg = getBossDebuffsCfg(info)
@@ -3251,6 +3310,30 @@ local function loadUnitOptions()
 		name = getName,
 		hidden = isUnitDisabled,
 		args = {
+			testMode = {
+				order = 0,
+				type = "toggle",
+				name = L["Test mode"],
+				desc = L["Shows placeholder auras on this unit's frames to preview positioning."],
+				width = "half",
+				hidden = isModifiersSet,
+				get = function(info)
+					local cfg = ShadowUF.db.profile.units[info[2]]
+					return cfg and cfg.auras and cfg.auras.testMode
+				end,
+				set = function(info, value)
+					local unitType = info[2]
+					local cfg = ShadowUF.db.profile.units[unitType]
+					if cfg and cfg.auras then
+						cfg.auras.testMode = value
+					end
+					if value then
+						ShadowUF.modules.movers:EnableTestMode(unitType)
+					else
+						ShadowUF.modules.movers:DisableTestMode(unitType)
+					end
+				end,
+			},
 			general = {
 				order = 1,
 				name = L["General"],
@@ -4981,7 +5064,7 @@ local function loadUnitOptions()
 								frameEdge = {
 									order = 2.5,
 									type = "select",
-									name = L["Fill direction"],
+									name = L["Bar anchor"],
 									values = function(info)
 										if( getVariable(info[2], "healthBar", nil, "vertical") ) then
 											return {["END"] = L["Top"], ["START"] = L["Bottom"]}
@@ -5069,7 +5152,7 @@ local function loadUnitOptions()
 							frameEdge = {
 								order = 2.5,
 								type = "select",
-								name = L["Fill direction"],
+								name = L["Bar anchor"],
 								values = function(info)
 									if( getVariable(info[2], "healthBar", nil, "vertical") ) then
 										return {["END"] = L["Top"], ["START"] = L["Bottom"]}
@@ -5157,7 +5240,7 @@ local function loadUnitOptions()
 							frameEdge = {
 								order = 2.5,
 								type = "select",
-								name = L["Fill direction"],
+								name = L["Bar anchor"],
 								values = function(info)
 									if( getVariable(info[2], "healthBar", nil, "vertical") ) then
 										return {["END"] = L["Top"], ["START"] = L["Bottom"]}
@@ -5925,7 +6008,7 @@ local function loadFilterOptions()
 		local whitelistedSpells = ShadowUF.modules.auraIndicators and ShadowUF.modules.auraIndicators.whitelistedSpells or {}
 		local sorted = {}
 		for id, data in pairs(whitelistedSpells) do
-			sorted[#sorted + 1] = {id = id, name = data.name, group = data.group}
+			sorted[#sorted + 1] = {id = id, name = GetSpellName(id) or data.name, group = data.group}
 		end
 		table.sort(sorted, function(a, b)
 			if a.group == b.group then return a.name < b.name end
@@ -5934,7 +6017,7 @@ local function loadFilterOptions()
 		for i, entry in ipairs(sorted) do
 			local icon = GetSpellTexture(entry.id)
 			local iconStr = icon and string.format("|T%s:14:14:0:0|t ", icon) or ""
-			whitelistedSpellValues[entry.id] = string.format("%s%s (#%d) [%s]", iconStr, entry.name, entry.id, entry.group)
+			whitelistedSpellValues[entry.id] = string.format("%s%s (#%d) [%s]", iconStr, GetSpellName(entry.id) or entry.name, entry.id, entry.group)
 			whitelistedSpellOrder[#whitelistedSpellOrder + 1] = entry.id
 		end
 	end
@@ -5985,8 +6068,31 @@ local function loadFilterOptions()
 						type = "select",
 						name = L["Add spell"],
 						width = "double",
-						values = function() return whitelistedSpellValues end,
-						sorting = function() return whitelistedSpellOrder end,
+						values = function(info)
+							local filter = filterMap[info[#(info) - 2]]
+							local filterType = info[#(info) - 3]
+							local existing = ShadowUF.db.profile.filters[filterType] and ShadowUF.db.profile.filters[filterType][filter]
+							local filtered = {}
+							for id, label in pairs(whitelistedSpellValues) do
+								if not existing or not existing[id] then
+									filtered[id] = label
+								end
+							end
+							return filtered
+						end,
+						sorting = function(info)
+							local filter = filterMap[info[#(info) - 2]]
+							local filterType = info[#(info) - 3]
+							local existing = ShadowUF.db.profile.filters[filterType] and ShadowUF.db.profile.filters[filterType][filter]
+							if not existing then return whitelistedSpellOrder end
+							local filtered = {}
+							for _, id in ipairs(whitelistedSpellOrder) do
+								if not existing[id] then
+									filtered[#filtered + 1] = id
+								end
+							end
+							return filtered
+						end,
 						hidden = false,
 						get = function(info)
 							local filter = filterMap[info[#(info) - 2]]
@@ -7337,6 +7443,7 @@ local function loadAuraIndicatorsOptions()
 	end
 
 	local function groupName(name)
+		if not name then return "" end
 		local converted = string.lower(string.gsub(name, " ", ""))
 		return groupAliases[converted] or name
 	end
@@ -7533,7 +7640,7 @@ local function loadAuraIndicatorsOptions()
 					local groupList = getAuraGroup(info)
 					for groupID, name in pairs(groupMap) do
 						if( not groupList[name] ) then
-							unitTable.args[tostring(groupID)] = nil
+							unitTable.args.groups.args[tostring(groupID)] = nil
 							options.args.auraIndicators.args.units.args.global.args.groups.args[tostring(groupID)] = nil
 							options.args.auraIndicators.args.auras.args.groups.args[tostring(groupID)] = nil
 							groupMap[groupID] = nil
@@ -8045,7 +8152,9 @@ local function loadAuraIndicatorsOptions()
 									local vals = {}
 									for spellID, info in pairs(Indicators.whitelistedSpells) do
 										if( not ShadowUF.db.profile.auraIndicators.auras[tostring(spellID)] ) then
-											vals[tostring(spellID)] = string.format("[%s] %s (%d)", info.group, info.name, spellID)
+											local icon = GetSpellTexture(spellID)
+												local iconStr = icon and string.format("|T%s:14:14:0:0|t ", icon) or ""
+												vals[tostring(spellID)] = string.format("%s[%s] %s (%d)", iconStr, info.group, GetSpellName(spellID) or info.name, spellID)
 										end
 									end
 									return vals
@@ -8521,6 +8630,24 @@ function Config:Open()
 	end
 
 	AceDialog:Open("ShadowedUF")
+
+	-- Clear aura test mode on all units when config window is closed
+	local aceFrame = AceDialog.OpenFrames["ShadowedUF"]
+	if( aceFrame and aceFrame.frame and not aceFrame.frame.suf_hooked ) then
+		aceFrame.frame.suf_hooked = true
+		aceFrame.frame:HookScript("OnHide", function()
+			-- Copy keys first since DisableTestMode modifies the table
+			local units = {}
+			for unitType in pairs(ShadowUF.modules.movers.testModeUnits) do
+				units[unitType] = true
+			end
+			for unitType in pairs(units) do
+				local cfg = ShadowUF.db.profile.units[unitType]
+				if( cfg and cfg.auras ) then cfg.auras.testMode = nil end
+				ShadowUF.modules.movers:DisableTestMode(unitType)
+			end
+		end)
+	end
 
 	if( not defaultToggles ) then
 		defaultToggles = true

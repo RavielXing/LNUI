@@ -1,5 +1,5 @@
-local VERSION_TEXT = "1.9.1 e";
-local VERSION_DATE = 1777900000;
+local VERSION_TEXT = "1.9.2 b";
+local VERSION_DATE = 1778800000;
 
 
 local addonName, addon = ...
@@ -259,6 +259,7 @@ local DefaultValues = {
 	TooltipItemQuest = true,            --Show the quest of quest starting items in bags
 	TooltipTransmogEnsemble = true,     --A Raid Ensemble now unlocks outfits (tints) from 4 difficulties, but the default UI only gives one
 	TooltipRichSoil = true,             --Show QuickSlot for seeds when double click on Rich Soil (Midnight Herbalism)
+	TooltipVendorLocation = false,		--Show where you can turn in the tokens in exchange for other rewards
 
 
 	--Reduction
@@ -388,8 +389,8 @@ local DefaultValues = {
 		NameplateQuest_ShowProgressOnHover = false,
 		NameplateQuest_ShowProgressOnKeyPress = false,
 			NameplateQuest_ShowProgressModifierKey = "ALT",
-        NameplateQuest_WidgetOffsetX = 69,--lnui
-        NameplateQuest_WidgetOffsetY = 33,--lnui
+        NameplateQuest_WidgetOffsetX = 80,--lnui
+        NameplateQuest_WidgetOffsetY = 15,--lnui
 		NameplateQuest_ProgressFormat = 1,
 		NameplateQuest_ProgressShowIcon = false,
 		NameplateQuest_TextOutline = true,

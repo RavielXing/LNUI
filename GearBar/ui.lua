@@ -1,4 +1,3 @@
-
 local _, SELFAQ = ...
 
 local debug = SELFAQ.debug
@@ -8,37 +7,6 @@ local L = SELFAQ.L
 local player = SELFAQ.player
 local GetItemTexture = SELFAQ.GetItemTexture
 local otherSlot = SELFAQ.otherSlot
-
--- NDui风格：贴图路径
-local bdTex = "Interface\\ChatFrame\\ChatFrameBackground"
-local glowTex = "Interface\\AddOns\\GearBar-ElvUI\\Media\\glowTex"
-
--- NDui风格：为frame创建1px像素边框 + 半透明黑色背景
-local function CreateBD(frame, alpha)
-	alpha = alpha or 0.5
-	frame:SetBackdrop({
-		bgFile = bdTex,
-		edgeFile = bdTex,
-		edgeSize = 1,
-	})
-	frame:SetBackdropColor(0, 0, 0, alpha)
-	frame:SetBackdropBorderColor(0, 0, 0, 1)
-end
-
--- NDui风格：为frame创建外阴影（黑色外发光）
-local function CreateSD(frame)
-	if frame.shadow then return end
-	local sd = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-	sd:SetPoint("TOPLEFT", -4, 4)
-	sd:SetPoint("BOTTOMRIGHT", 4, -4)
-	sd:SetFrameLevel(frame:GetFrameLevel() == 0 and 0 or frame:GetFrameLevel() - 1)
-	sd:SetBackdrop({
-		edgeFile = glowTex,
-		edgeSize = 4,
-	})
-	sd:SetBackdropBorderColor(0, 0, 0, 0.4)
-	frame.shadow = sd
-end
 
 function SELFAQ.customSlots()
 	local new = {}
@@ -99,16 +67,14 @@ function SELFAQ.createItemBar()
 
     local t = f:CreateTexture(nil, "BACKGROUND")
     f.texture = t
-    -- NDui风格背景
-	t:SetTexture(bdTex)
-
-	-- 尺寸和位置覆盖
+    -- 暴雪风格：标准UI背景
+	t:SetTexture("Interface\\Tooltips\\UI-Tooltip-Background")
 	t:SetAllPoints(f)
+	t:SetVertexColor(0, 0, 0, 0.6)
 
 	-- 右上角标题背景
-	local titleBg = CreateFrame("Frame", nil, f, "BackdropTemplate")
+	local titleBg = CreateFrame("Frame", nil, f)
 	titleBg:SetFrameLevel(1)
-	CreateBD(titleBg, 0.3)
 	titleBg:EnableMouse(true)
 	f.titleBg = titleBg
 
@@ -259,7 +225,7 @@ function SELFAQ.createItemButton( slot_id, position )
 		_, itemTexture = GetInventorySlotInfo(SELFAQ.slotName[slot_id])
 	end
 
-	local button = CreateFrame("Button", "AQButton"..slot_id, SELFAQ.bar, "SecureActionButtonTemplate,BackdropTemplate")
+	local button = CreateFrame("Button", "AQButton"..slot_id, SELFAQ.bar, "SecureActionButtonTemplate")
 
 	button:SetSize(40, 40)
 	button.itemId = itemId
@@ -272,25 +238,29 @@ function SELFAQ.createItemButton( slot_id, position )
 	button:SetAttribute("macrotext", "/use "..slot_id)
 
   	button:SetFrameLevel(2)
-  	-- NDui风格：高亮材质（白色半透明覆盖）
+  	
+  	-- 暴雪风格：空槽背景
+  	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+  	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
+  	bg:SetPoint("TOPLEFT", -5, 5)
+  	bg:SetPoint("BOTTOMRIGHT", 5, -5)
+  	button.bg = bg
+
+  	-- 暴雪风格：高亮
   	local hl = button:CreateTexture(nil, "HIGHLIGHT")
-  	hl:SetTexture(bdTex)
-  	hl:SetVertexColor(1, 1, 1, 0.25)
-  	hl:SetPoint("TOPLEFT", 1, -1)
-  	hl:SetPoint("BOTTOMRIGHT", -1, 1)
+  	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+  	hl:SetBlendMode("ADD")
+  	hl:SetAllPoints(button)
 
-  	-- NDui风格：1px黑色边框 + 半透明黑色背景
-  	CreateBD(button, 0.25)
-
-  	-- NDui风格：外阴影
-  	CreateSD(button)
+  	-- 暴雪风格：按下效果
+  	local push = button:CreateTexture(nil, "ARTWORK")
+  	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+  	push:SetAllPoints(button)
+  	button:SetPushedTexture(push)
 
     local t = button:CreateTexture(nil, "ARTWORK")
-    -- NDui风格：图标裁切（去除圆角边缘）
 	t:SetTexture(itemTexture)
-	t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	t:SetPoint("TOPLEFT", 1, -1)
-	t:SetPoint("BOTTOMRIGHT", -1, 1)
+	t:SetAllPoints(button)
 	button.texture = t
 
 	-- 文字单独一个frame，因为要盖住冷却动画
@@ -298,7 +268,7 @@ function SELFAQ.createItemButton( slot_id, position )
 	tf:SetAllPoints(button)
 	tf:SetFrameLevel(4)
 
-	-- NDui风格：计时文字 - 居中
+	-- 暴雪风格：计时文字 - 居中
 	local text = tf:CreateFontString(nil, "OVERLAY")
 	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
     text:SetPoint("CENTER", button, 0, 0)
@@ -347,12 +317,10 @@ end
 
 function SELFAQ.hideBackdrop()
 	if AQSV.hideBackdrop then
-		-- NDui风格：透明背景
-		SELFAQ.bar.texture:SetVertexColor(0, 0, 0, 0)
+		if SELFAQ.bar.texture then SELFAQ.bar.texture:Hide() end
 		if SELFAQ.bar.titleBg then SELFAQ.bar.titleBg:Hide() end
 	else
-		-- NDui风格：半透明黑色背景
-		SELFAQ.bar.texture:SetVertexColor(0, 0, 0, 0.5)
+		if SELFAQ.bar.texture then SELFAQ.bar.texture:Show() end
 		if SELFAQ.bar.titleBg then SELFAQ.bar.titleBg:Show() end
 	end
 end
@@ -442,7 +410,7 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
    	if SELFAQ.itemButtons[item_id] then
    		button = SELFAQ.itemButtons[item_id]
    	else
-   		button = CreateFrame("Button", nil, UIParent, "BackdropTemplate")
+   		button = CreateFrame("Button", nil, UIParent)
    	end
 
    	button.pass_id = pass_id
@@ -464,32 +432,34 @@ function SELFAQ.createItemDropdown(item_id, x, position, slot_id)
 
 	local itemTexture = GetItemTexture(rid)
 
-  	-- NDui风格：高亮材质（白色半透明覆盖）
+  	-- 暴雪风格：空槽背景
+  	local bg = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+  	bg:SetTexture("Interface\\Buttons\\UI-Quickslot")
+  	bg:SetPoint("TOPLEFT", -5, 5)
+  	bg:SetPoint("BOTTOMRIGHT", 5, -5)
+
+  	-- 暴雪风格：高亮
   	local hl = button:CreateTexture(nil, "HIGHLIGHT")
-  	hl:SetTexture(bdTex)
-  	hl:SetVertexColor(1, 1, 1, 0.25)
-  	hl:SetPoint("TOPLEFT", 1, -1)
-  	hl:SetPoint("BOTTOMRIGHT", -1, 1)
+  	hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+  	hl:SetBlendMode("ADD")
+  	hl:SetAllPoints(button)
 
-  	-- NDui风格：1px黑色边框 + 半透明黑色背景
-  	CreateBD(button, 0.25)
-
-  	-- NDui风格：外阴影
-  	CreateSD(button)
+  	-- 暴雪风格：按下效果
+  	local push = button:CreateTexture(nil, "ARTWORK")
+  	push:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+  	push:SetAllPoints(button)
+  	button:SetPushedTexture(push)
 
     local t = button:CreateTexture(nil, "ARTWORK")
 	t:SetTexture(itemTexture)
-	-- NDui风格：图标裁切
-	t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	t:SetPoint("TOPLEFT", 1, -1)
-	t:SetPoint("BOTTOMRIGHT", -1, 1)
+	t:SetAllPoints(button)
 
 	-- 文字单独一个frame
 	local tf = CreateFrame("Frame", nil, button)
 	tf:SetAllPoints(button)
 	tf:SetFrameLevel(101)
 
-	-- NDui风格：计时文字
+	-- 暴雪风格：计时文字
 	local text = tf:CreateFontString(nil, "OVERLAY")
 	text:SetFont(AQSV.fontPath or [[Fonts\FRIZQT__.TTF]], 16, "OUTLINE")
     text:SetPoint("CENTER", button, 0, 0)

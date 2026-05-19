@@ -8,6 +8,55 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年5月18日更新内容][497版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20260518
+2.大米战利品查询(KeystoneLoot)升级到2.5.1
+3.便捷小工具插件(Plumber)升级到1.9.2-b
+4.姓名板助手(Platynator)升级到390
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.0.6
+6.装备绿字百分比(MidnightRatings)升级到1.7.11
+7.装备装等观察(ItemInfoOverlay)升级到2.4.7
+8.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.1
+9.全职业天赋汇总(MurlokExport)升级到20260517.024949
+10.鼠标提示增强(TipTac)自行尝试改善装备对比时卡顿问题
+11.老农聊天条(LNuiChat)升级到20260518
+|cff7F7F7F11-1.新增聊天日志受限场景消息延迟恢复功能
+11-2.新增免ALT键查看输入记录功能
+11-3.优化暴雪默认风格鼠标悬停高亮显示效果
+11-4.新增现代亮黑风格(推荐）|r
+
+|cff19CCF9[2026年5月15日更新内容][496版]：|r
+1.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.0
+2.装备绿字百分比(MidnightRatings)升级到1.7.10
+3.技能冷却计时(MinimalistCooldownEdge)升级到4.0.5
+4.全职业天赋汇总(MurlokExport)升级到20260514.025150
+（内存占用非常高，不用时候建议关闭）
+5.密语管理(WhisperPop)升级到5.23
+6.老农聊天条(LNuiChat)升级到20260515
+7.团长工具(MRT)升级到5295
+8.拍卖小助手(Auctionator)升级到322
+9.装备比较评分(Pawn)升级到2.13.10
+10.姓名板助手(Platynator)升级到388
+
+|cff19CCF9[2026年5月14日更新内容][495版]：|r
+1.密语管理(WhisperPop)升级到5.22
+2.装备绿字百分比(MidnightRatings)升级到1.7.9
+3.全职业天赋汇总(MurlokExport)升级到20260513.024952
+4.便捷小工具插件(Plumber)升级到1.9.2
+5.姓名板助手(Platynator)升级到387
+6.传送菜单(TeleportMenu)升级到12.4-2
+7.客人订单助手(DFCN_PatronOffers)升级到1.59
+8.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.3.7
+9.大米战利品查询(KeystoneLoot)升级到2.5.0
+10.SUF头像增强(ShadowedUnitFrames)升级到4.5.6
+11.老农工具箱(LNui)升级到20260511
+12.稀有精英探测(RareScanner)升级到12.0.5.3
+13.控制技能提示(MiniCC)升级到3.18.0
+14.老农聊天条(LNuiChat)升级到20260513
+15.老农插件中心(!!!163UI!!!)升级到20260513
+16.家宅装饰清单(HomeBound)升级到1.43_CN
+17.饰品管理(GearBar)改为暴雪风格，中间空挡处左键按住移动
+
 |cff19CCF9[2026年5月9日更新内容][494版]：|r
 1.控制技能提示(MiniCC)升级到3.17.1
 2.大米计时增强(AngryKeystones)升级到0.32.27
@@ -19,7 +68,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 8.便捷小工具插件(Plumber)升级到1.9.1-f
 9.稀有精英探测(RareScanner)升级到12.0.5.2
 10.智能快捷按钮(LiteBuff)升级到20260506
-11.老农聊天条(LNuiChat)20260508
+11.老农聊天条(LNuiChat)升级到20260508
 12.大米战利品查询(KeystoneLoot)升级到2.4.3
 13.老农工具箱(LNui)升级到20260508
 14.老农插件中心(!!!163UI!!!)升级到20260508
@@ -60,7 +109,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA
 7.大米路线规划(MythicDungeonTools)升级到6.1.1
 8.便捷小工具插件(Plumber)升级到1.9.1-d
 9.角色进度查询(SavedInstances)升级到12.0.5
-10.老农聊天条(LNuiChat)20260501
+10.老农聊天条(LNuiChat)升级到20260501
 
 |cff19CCF9[2026年4月30日更新内容][489版]：|r
 1.老农聊天条(LNuiChat)：适配12.05，并解决战场信息刷屏问题

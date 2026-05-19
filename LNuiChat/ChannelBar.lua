@@ -20,24 +20,11 @@ local ChatFrame_AddMessageEventFilter = ChatFrame_AddMessageEventFilter
 local LNicon = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t"
 local string_find = string.find
 
--- ==========================================
--- secret string 安全复制（12.0 兼容性修复）
--- ==========================================
 local function SafeCopy(str)
     if type(str) ~= "string" then return str end
-    -- 测试是否为 secret string：非 secret 的 find 不会报错
     local ok = pcall(function() str:find("") end)
     if ok then return str end
-    -- 对 secret string 逐字节重建，生成安全副本
-    local success, result = pcall(function()
-        local bytes = {str:byte(1, -1)}
-        local chars = {}
-        for i = 1, #bytes do
-            chars[i] = string.char(bytes[i])
-        end
-        return table.concat(chars)
-    end)
-    return success and result or "[Protected]"
+    return "[Protected]"
 end
 
 -- 配置
@@ -86,6 +73,17 @@ local SKIN_STYLES = {
         useHighlightTexture = false,
         flat = true,
         transparent = true, -- 标记为透明风格
+    },
+    DROPDOWN = {
+        template = nil, -- 不使用模板
+        backdrop = nil,
+        borderColor = {0.5, 0.5, 0.5, 1},
+        bgColor = {0, 0, 0, 0},
+        hoverColor = {1, 1, 1, 0.3},
+        font = "GameFontNormalSmall",
+        useHighlightTexture = false,
+        flat = false,
+        dropdown = true, -- 标记为现代亮黑风格
     }
 }
 
@@ -123,8 +121,8 @@ local DEFAULT_COLOR = {1, 0.82, 0}
 
 -- 频道简化规则
 local REPLACE_PATTERNS = {
-    {pattern = '|h%[(%d+)%. 新手聊天%]|h', replace = '|h%[新手]|h'},
     {pattern = '|h%[(%d+)%. 大脚世界频道%]|h', replace = '|h%[世界]|h'},
+    {pattern = '|h%[(%d+)%. 新手聊天%]|h', replace = '|h%[新手]|h'},
     {pattern = '|h%[(%d+)%. 综合.-%]|h', replace = '|h%[综合]|h'},
     {pattern = '|h%[(%d+)%. 交易.-%]|h', replace = '|h%[交易]|h'},
     {pattern = '|h%[(%d+)%. 寻求组队.-%]|h', replace = '|h%[组队]|h'},
@@ -240,15 +238,47 @@ local function IsVisible(key)
     return db.visible[key]
 end
 
+-- ==========================================
+-- 现代亮黑风格
+-- ==========================================
+local function wowStyle2PickAtlas(btn)
+    if btn._wow2Muted then
+        return "common-dropdown-c-button-disabled"
+    end
+    local over = btn:IsMouseOver()
+    local down = btn._wow2Down
+    if down and over then
+        return "common-dropdown-c-button-pressedhover-1"
+    elseif over then
+        return "common-dropdown-c-button-hover-1"
+    elseif down then
+        return "common-dropdown-c-button-pressed-1"
+    end
+    return "common-dropdown-c-button"
+end
+
+local function wowStyle2Refresh(btn)
+    if not btn.wow2bg then
+        return
+    end
+    btn.wow2bg:SetAtlas(wowStyle2PickAtlas(btn), false)
+    if btn.wow2arrow then
+        local show = not btn._wow2Muted and btn:IsMouseOver()
+        btn.wow2arrow:SetShown(show)
+        btn.wow2arrow:SetDesaturated(btn._wow2Muted)
+    end
+end
+
 -- 更新世界频道按钮视觉状态
 function ChannelBar:UpdateWorldButtonVisual(btn)
     if not btn or btn.cfgKey ~= "world" then return end
-    
+
     local skinKey = GetSkinStyle()
     local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
     local isElvUI = skinKey == "ELVUI"
     local isTransparent = skinKey == "TRANSPARENT"
-    
+    local isDropdown = skinKey == "DROPDOWN"
+
     local fs = btn:GetFontString()
     if fs then
         if worldBlockEnabled then
@@ -260,12 +290,12 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
             fs:SetTextColor(unpack(color))
         end
     end
-    
+
     -- 图标变灰处理
     if btn.iconTexture then
         btn.iconTexture:SetDesaturated(worldBlockEnabled)
     end
-    
+
     -- ELVUI风格或透明风格：屏蔽状态下改变背景色作为视觉提示
     if (isElvUI or isTransparent) and btn.SetBackdropColor then
         if worldBlockEnabled then
@@ -278,7 +308,16 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
             btn:SetBackdropColor(unpack(skin.bgColor))
         end
     end
-    
+
+    -- 现代亮黑风格：屏蔽状态下使用禁用纹理和降低透明度
+    if isDropdown then
+        btn._wow2Muted = worldBlockEnabled
+        wowStyle2Refresh(btn)
+        if btn.fs then
+            btn.fs:SetAlpha(worldBlockEnabled and 0.45 or 1)
+        end
+    end
+
     -- 更新提示文本（始终显示当前状态）
     btn:SetScript("OnEnter", function()
         GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
@@ -290,11 +329,14 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
                 btn:SetBackdropBorderColor(0.8, 0.6, 0.1, 1)
             end
         end
+        if isDropdown then
+            wowStyle2Refresh(btn)
+        end
         GameTooltip:Show()
     end)
-    
-    -- ELVUI或透明风格需要在OnLeave中恢复边框
-    if isElvUI or isTransparent then
+
+    -- ELVUI、透明或现代亮黑风格需要在OnLeave中恢复视觉
+    if isElvUI or isTransparent or isDropdown then
         btn:SetScript("OnLeave", function()
             GameTooltip:Hide()
             if btn.SetBackdropBorderColor then
@@ -303,10 +345,14 @@ function ChannelBar:UpdateWorldButtonVisual(btn)
                 if worldBlockEnabled then
                     if isTransparent then
                         btn:SetBackdropColor(0.3, 0.05, 0.05, 0.4)
-                    else
+                    elseif isElvUI then
                         btn:SetBackdropColor(0.2, 0.05, 0.05, 0.9)
                     end
                 end
+            end
+            if isDropdown then
+                btn._wow2Down = false
+                wowStyle2Refresh(btn)
             end
         end)
     end
@@ -505,7 +551,7 @@ function ChannelBar:SetSkinStyle(style)
     db.skinStyle = style or DEFAULT_SKIN
     self:Rebuild()  -- 重建按钮以应用新皮肤
     
-    local styleName = style == "ELVUI" and "ELVUI扁平" or (style == "TRANSPARENT" and "透明风格" or "暴雪默认")
+    local styleName = style == "ELVUI" and "ELVUI扁平" or (style == "TRANSPARENT" and "透明风格" or (style == "DROPDOWN" and "现代亮黑" or "暴雪默认"))
     Print("已切换到" .. styleName .. "皮肤风格！")
 end
 
@@ -694,6 +740,7 @@ local function CreateButton(cfg, prevBtn)
     local skinKey = GetSkinStyle()
     local skin = SKIN_STYLES[skinKey] or SKIN_STYLES[DEFAULT_SKIN]
     local isTransparent = skin.transparent or false
+    local isDropdown = skin.dropdown or false
     
     local btn
     if skin.template then
@@ -756,9 +803,63 @@ local function CreateButton(cfg, prevBtn)
             btn:SetPoint("LEFT", ChannelBar, "LEFT", 0, 0)
         end
     end
-    
-    -- 悬停效果处理（ELVUI风格或透明风格专用）
-    if skin.flat and not skin.useHighlightTexture then
+
+    -- 现代亮黑风格初始化
+    if skin.dropdown then
+        if not btn.wow2bg then
+            btn.wow2bg = btn:CreateTexture(nil, "BACKGROUND")
+            btn.wow2bg:SetPoint("TOPLEFT", btn, "TOPLEFT", -6, 6)
+            btn.wow2bg:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 6, -6)
+            btn.wow2arrow = btn:CreateTexture(nil, "OVERLAY")
+            btn.wow2arrow:SetAtlas("common-dropdown-c-button-hover-arrow", true)
+            btn.wow2arrow:SetPoint("BOTTOM", btn, "BOTTOM", 0, -8)
+            btn.wow2arrow:SetSize(12, 8)
+            btn.wow2arrow:SetTexCoord(1, 0, 1, 0)  -- 180度翻转
+            btn.wow2arrow:Hide()
+        end
+        btn._wow2Muted = false
+        btn._wow2Down = false
+        -- 字体居中
+        local fs2 = btn:GetFontString()
+        if fs2 then
+            fs2:ClearAllPoints()
+            fs2:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        end
+        wowStyle2Refresh(btn)
+    end
+
+    -- 悬停效果处理
+    if skin.dropdown then
+        -- 现代亮黑：使用Atlas纹理和箭头，世界频道按钮在UpdateWorldButtonVisual中单独处理
+        if not cfg.isWorld then
+            btn:SetScript("OnEnter", function(self)
+                if cfg.tooltip then
+                    GameTooltip:SetOwner(btn, "ANCHOR_TOPRIGHT", 0, 5)
+                    GameTooltip:SetText(cfg.tooltip, 1,1,1,1,true)
+                    GameTooltip:Show()
+                end
+                wowStyle2Refresh(self)
+            end)
+            btn:SetScript("OnLeave", function(self)
+                GameTooltip:Hide()
+                self._wow2Down = false
+                wowStyle2Refresh(self)
+            end)
+            -- 鼠标按下/释放刷新视觉（与拖动共存）
+            btn:HookScript("OnMouseDown", function(self, button)
+                if button == "LeftButton" then
+                    self._wow2Down = true
+                    wowStyle2Refresh(self)
+                end
+            end)
+            btn:HookScript("OnMouseUp", function(self, button)
+                if button == "LeftButton" then
+                    self._wow2Down = false
+                    wowStyle2Refresh(self)
+                end
+            end)
+        end
+    elseif skin.flat and not skin.useHighlightTexture then
         btn:SetHighlightTexture("Interface\\Buttons\\WHITE8x8")
         local hl = btn:GetHighlightTexture()
         if hl then
@@ -790,6 +891,19 @@ local function CreateButton(cfg, prevBtn)
             end)
         end
     else
+        -- 暴雪风格：全按钮蓝色高亮
+        if skin.useHighlightTexture then
+            btn:SetHighlightTexture("Interface\\Buttons\\WHITE8x8", "ADD")
+            local hl = btn:GetHighlightTexture()
+            if hl then
+                hl:ClearAllPoints()
+                hl:SetSize(BUTTON_SIZE - 6, BUTTON_SIZE - 6)
+                hl:SetPoint("CENTER", btn, "CENTER", 0, 0)
+                hl:SetBlendMode("ADD")
+                hl:SetVertexColor(0.2, 0.5, 1, 0.7)  -- 蓝色半透明，覆盖整个按钮
+            end
+        end
+
         -- 暴雪风格原有提示处理
         if cfg.tooltip then
             btn:SetScript("OnEnter", function()

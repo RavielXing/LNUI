@@ -37,5 +37,4 @@
             button:SetPoint('BOTTOM', QuickJoinToastButton, 'TOP', 0, 2)
         end
     }
-
 });

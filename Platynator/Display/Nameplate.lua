@@ -370,9 +370,9 @@ function addonTable.Display.NameplateMixin:ApplyPixelPerfectSizing()
   self.lastScale = self:GetEffectiveScale()
 end
 
-function addonTable.Display.NameplateMixin:InitializeWidgets(design, scale)
-  self.offsetScale = (scale or 1) * UIParent:GetEffectiveScale() * addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE)
-  self.scale = design.scale
+function addonTable.Display.NameplateMixin:InitializeWidgets(design, scaleOffset, scaleMod)
+  self.offsetScale = (scaleOffset or 1) * UIParent:GetEffectiveScale() * addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE)
+  self.scale = design.scale * scaleMod
 
   self.lastScale = self:GetEffectiveScale()
 
@@ -445,10 +445,10 @@ function addonTable.Display.NameplateMixin:InitializeWidgets(design, scale)
   self:SetScript("OnUpdate", nil)
 end
 
-function addonTable.Display.NameplateMixin:Install(nameplate)
+function addonTable.Display.NameplateMixin:Install(nameplate, offsetY)
   self:Show()
   self:SetFrameStrata("BACKGROUND")
-  self:SetPoint("CENTER", nameplate)
+  self:SetPoint("CENTER", nameplate, "CENTER", 0, offsetY)
   self:SetSize(10, 10)
 
   -- We force a sizing immediately to avoid 0 size widgets breaking the textures from the Blizz animations
@@ -467,6 +467,19 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
   if unit and (not UnitNameplateShowsWidgetsOnly or not UnitNameplateShowsWidgetsOnly(unit)) and not UnitIsGameObject(unit) then
     self.unit = unit
     addonTable.Display.Cache:AddUnit(unit)
+
+    if UnitCanAttack("player", self.unit) and addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA) ~= 1 then
+      addonTable.Display.Cache:RegisterCallback(self.unit, "range", function(state)
+        local old = self.inRange
+        self.inRange = state
+        if old ~= self.inRange then
+          self:UpdateVisual()
+        end
+      end)
+      self.inRange = addonTable.Display.Cache:Get(self.unit, "range")
+    else
+      self.inRange = true
+    end
 
     for _, w in ipairs(self.widgets) do
       w:Show()
@@ -597,6 +610,9 @@ function addonTable.Display.NameplateMixin:UpdateVisual()
     if not isMouseover and not self.casting then
       alpha = addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA)
     end
+  end
+  if not self.inRange then
+    alpha = alpha * addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA)
   end
   self:SetScale(self.scale * scale * addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE) * scaleMod)
   self:SetAlpha(alpha)

@@ -4,7 +4,6 @@ local EV, GameTooltip = T.Evie, T.NotGameTooltip
 local function EnsureDatabaseDefaults()
 	if not DFCN_PatronOffersDB then DFCN_PatronOffersDB = {} end
 	local db = DFCN_PatronOffersDB
-
 	if type(db.filters) ~= "table" then
 		db.filters = {}
 	end
@@ -2268,7 +2267,7 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local GetCraftingOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo
 	local baseCraft = minQuality > 0 and securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
 	oi.concentrationCurrencyID = baseCraft and baseCraft.concentrationCurrencyID or oi.concentrationCurrencyID or nil
-	if not (baseCraft and (baseCraft.craftingQuality or 0) < minQuality) then return end
+	if not baseCraft then return end
 	mutReagents[#mutReagents + 1] = tempReagent
 
 	local bcQuality, bcConc = baseCraft.craftingQuality or 0, baseCraft.concentrationCost
@@ -2680,8 +2679,23 @@ local function confOrderRow(s, oi, i, _cause)
 	end
 	if DIFFICULTY_ATLAS[rei.relativeDifficulty] then
 		local d, sk = rei.relativeDifficulty, rei.numSkillUps
-		rs = (rs ~= "" and rs or " ") .. " |A:" .. DIFFICULTY_ATLAS[d] .. ":13:14:|a"
-		rs = (sk and sk > 1 and rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r" or rs)
+		local showAll = true
+		if rei.recipeID then
+			local tradeSkillID = C_TradeSkillUI.GetTradeSkillLineForRecipe(rei.recipeID)
+			if tradeSkillID then
+				local skillInfo = C_TradeSkillUI.GetProfessionInfoBySkillLineID(tradeSkillID)
+				if skillInfo and skillInfo.skillLevel and skillInfo.maxSkillLevel
+				   and skillInfo.skillLevel >= skillInfo.maxSkillLevel then
+					showAll = false
+				end
+			end
+		end
+		if showAll then
+			rs = (rs ~= "" and rs or " ") .. " |A:" .. DIFFICULTY_ATLAS[d] .. ":13:14:|a"
+			if (sk and sk > 1) then
+				rs = rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r"
+			end
+		end
 	end
 	s.orderInfo, wr.orderID, wr.skillLineAbilityID = oi, oi.orderID, oi.skillLineAbilityID
 	if s.request then
@@ -3016,6 +3030,7 @@ function syncOrderList(cause)
 	local allOrders = C_CraftingOrders.GetCrafterOrders()
 	lastRawOrderCount = #allOrders
 	local oa, badData = prepareOrders(allOrders)
+	ui.fullOrderBackup = DeepCopy(oa)
 	ui.partialData = badData
 
 	local professionInfo = C_TradeSkillUI.GetBaseProfessionInfo()
@@ -3027,7 +3042,7 @@ function syncOrderList(cause)
 	else
 		activeFilters = DFCN_PatronOffersDB.filters
 	end
-
+	ui.lastActiveFilters = activeFilters
 	local filteredOA = {}
 	for _, order in ipairs(oa) do
 		local shouldDisable = false
@@ -4497,9 +4512,22 @@ local function UpdateSummaryWindow()
 
 		if DIFFICULTY_ATLAS[rei.relativeDifficulty] then
 			local d, sk = rei.relativeDifficulty, rei.numSkillUps
-			rs = rs .. "|A:" .. DIFFICULTY_ATLAS[d] .. ":13:13:|a"
-			if sk and sk > 1 then
-				rs = rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r"
+			local showAll = true
+			if rei.recipeID then
+				local tradeSkillID = C_TradeSkillUI.GetTradeSkillLineForRecipe(rei.recipeID)
+				if tradeSkillID then
+					local skillInfo = C_TradeSkillUI.GetProfessionInfoBySkillLineID(tradeSkillID)
+					if skillInfo and skillInfo.skillLevel and skillInfo.maxSkillLevel
+					   and skillInfo.skillLevel >= skillInfo.maxSkillLevel then
+						showAll = false
+					end
+				end
+			end
+			if showAll then
+				rs = rs .. "|A:" .. DIFFICULTY_ATLAS[d] .. ":13:13:|a"
+				if (sk and sk > 1) then
+					rs = rs .. DIFFICULTY_COLOR_CODE[d] .. sk .. "|r"
+				end
 			end
 		end
 
@@ -5094,7 +5122,6 @@ function ui.cycleSortOrder(hid, reverse)
 	else
 		ui.sortBy = nil
 	end
-
 	if ui.sortBy and ui.sortArrow then
 		ui.sortArrow:SetParent(ui.headers[ui.sortBy])
 		ui.sortArrow:ClearAllPoints()
@@ -5104,7 +5131,6 @@ function ui.cycleSortOrder(hid, reverse)
 	if ui.sortArrow then
 		ui.sortArrow:SetShown(not not ui.sortBy)
 	end
-
 	if craftHeader.arrow then
 		craftHeader.arrow:SetShown(ui.sortBy == 1)
 	end
@@ -5114,7 +5140,6 @@ function ui.cycleSortOrder(hid, reverse)
 	if rewardHeader.arrow then
 		rewardHeader.arrow:SetShown(ui.sortBy == 3)
 	end
-
 	if ui.sortBy then
 		if craftHeader.arrow then
 			craftHeader.arrow:SetTexCoord(0, 1, ui.sortAsc and 1 or 0, ui.sortAsc and 0 or 1)
@@ -5126,7 +5151,6 @@ function ui.cycleSortOrder(hid, reverse)
 			rewardHeader.arrow:SetTexCoord(0, 1, ui.sortAsc and 0 or 1, ui.sortAsc and 1 or 0)
 		end
 	end
-
 	confOrderList(ui.orderList, "sort")
 	if SummaryFrame and SummaryFrame:IsShown() then
 		UpdateSummaryWindow()
@@ -5164,21 +5188,18 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 													break
 												end
 											end
-
 											local itemLink = select(2, C_Item.GetItemInfo(targetID))
 											if not itemLink then
 												itemLink = "|Hitem:" .. targetID .. "|h[物品" .. targetID .. "]|h"
 											end
 											local iconPath = select(10, C_Item.GetItemInfo(targetID))
 											local itemIconTag = iconPath and ("|T" .. iconPath .. ":14:14|t") or ""
-
 											if hasFreeSlot then
 												C_Container.UseContainerItem(bag, slot)
 												print("|T5747318:14:14|t|cff00ffff [提醒]|r 已为你自动打开客人订单奖励物品 " .. itemIconTag .. itemLink)
 											else
 												print("|T5747318:14:14|t[信息] 背包已满，无法自动打开" .. itemIconTag .. itemLink)
 											end
-
 											self.lastAutoUseTime = now
 											used = true
 											break
@@ -5192,25 +5213,81 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 					end
 				end
 			end
-
 			if self:IsShown() then
 				UpdateSummaryWindow()
 			end
 		end)
 	elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
 		C_Timer.After(0.1, function()
-			if not (SummaryFrame and SummaryFrame:IsShown()) then return end			
-			if ui.orderList then
-				for _, order in ipairs(ui.orderList) do
+			if not (SummaryFrame and SummaryFrame:IsShown()) then return end
+			local backup = ui.fullOrderBackup
+			if not backup or #backup == 0 then
+				if ui.orderList then
+					for _, order in ipairs(ui.orderList) do
+						if order.recipeSchematic then
+							local cost, hasUnknown = CalculateReagentsTotal(order.recipeSchematic)
+							order.craftingCost = cost
+							order.hasUnknownCost = hasUnknown
+							if order.rewardTotalValue then
+								order.profit = order.rewardTotalValue - cost
+							end
+						end
+					end
+					UpdateSummaryWindow()
+				end
+				return
+			end
+			for _, order in ipairs(backup) do
+				local gold = (order.tipAmount or 0) - (order.consortiumCut or 0)
+				local itemRewardValue = 0
+				if order.npcOrderRewards then
+					for _, reward in ipairs(order.npcOrderRewards) do
+						if reward and reward.itemLink then
+							local itemID = tonumber(reward.itemLink:match("item:(%d+)"))
+							if itemID then
+								itemRewardValue = itemRewardValue + CalculateItemValue(itemID) * (reward.count or 1)
+							end
+						end
+					end
+				end
+				order.rewardTotalValue = gold + itemRewardValue
+				if order.recipeSchematic then
 					local cost, hasUnknown = CalculateReagentsTotal(order.recipeSchematic)
 					order.craftingCost = cost
 					order.hasUnknownCost = hasUnknown
 					if order.rewardTotalValue then
 						order.profit = order.rewardTotalValue - cost
 					end
+				else
+					order.craftingCost, order.hasUnknownCost = 0, true
+					order.profit = order.rewardTotalValue
 				end
-				UpdateSummaryWindow()
 			end
+			local activeFilters = ui.lastActiveFilters or DFCN_PatronOffersDB.filters
+			local filteredOA = {}
+			for _, order in ipairs(backup) do
+				local learned = order.recipeInfo and order.recipeInfo.learned
+				local shouldDisable = false
+				if activeFilters.unlearned and not learned then
+					shouldDisable = true
+				elseif activeFilters.needFocus and order.concentrationCost and order.concentrationCost > 0 then
+					shouldDisable = true
+				elseif activeFilters.profitBelow and order.profit and order.profit < (activeFilters.profitThreshold or 0) then
+					shouldDisable = true
+				end
+				if not activeFilters.showFilteredOrders then
+					if not shouldDisable then
+						table.insert(filteredOA, order)
+					end
+				else
+					if order.orderID and checkedOrders[order.orderID] == nil then
+						checkedOrders[order.orderID] = not shouldDisable
+					end
+					table.insert(filteredOA, order)
+				end
+			end
+			ui.orderList = sortOrders(filteredOA)
+			UpdateSummaryWindow()
 		end)
 	end
 end)

@@ -158,6 +158,11 @@ function KeystoneLootSettingsDropdownMixin:Init()
             function() DB:Set("settings.favoriteTooltip", not DB:Get("settings.favoriteTooltip")); end
         );
         rootDescription:CreateCheckbox(
+            L['Hide "Other" in All Slots'],
+            function() return DB:Get("settings.hideOtherItems"); end,
+            function() DB:Set("settings.hideOtherItems", not DB:Get("settings.hideOtherItems")); end
+        );
+        rootDescription:CreateCheckbox(
             L["Wide mode"],
             function() return DB:Get("settings.wideMode"); end,
             function() DB:Set("settings.wideMode", not DB:Get("settings.wideMode")); end
@@ -212,12 +217,23 @@ function KeystoneLootSettingsDropdownMixin:Init()
         rootDescription:CreateTitle(L["Highlighting"]);
         for _, entry in ipairs(HIGHLIGHTS) do
             local key = entry.key;
-            rootDescription:CreateCheckbox(
+            local checkbox = rootDescription:CreateCheckbox(
                 entry.label,
                 function() return DB:Get(key); end,
                 function() DB:Set(key, not DB:Get(key)); end
             );
+
+            if (key == "settings.highlighting.noStats") then
+                checkbox:SetEnabled(not DB:Get("settings.highlighting.comboMode"));
+            end
         end
+        rootDescription:CreateCheckbox(
+            L["Combination mode"],
+            function() return DB:Get("settings.highlighting.comboMode"); end,
+            function()
+                DB:Set("settings.highlighting.comboMode", not DB:Get("settings.highlighting.comboMode")); self:GenerateMenu();
+            end
+        );
 
         -- Favorites
         rootDescription:CreateTitle(FAVORITES);

@@ -95,8 +95,19 @@ U1RegisterAddon("!!!163UI!!!", {
                 looping[SOUNDKIT.IG_CREATURE_NEUTRAL_SELECT or 0] = true --TargetFrame_OnEvent
                 looping[SOUNDKIT.INTERFACE_SOUND_LOST_TARGET_UNIT or 0] = true --TargetFrame_OnHide
                 updater:SetScript("OnUpdate", function(self) wipe(playing) end)
-                if CreateLoopingSoundEffectEmitter then hooksecurefunc("CreateLoopingSoundEffectEmitter", function(startingSound, loopingSound) looping[loopingSound] = true end) end
+                if CreateLoopingSoundEffectEmitter then
+                    hooksecurefunc("CreateLoopingSoundEffectEmitter", function(startingSound, loopingSound)
+                        -- 12.0: 过滤掉不能作为表键的对象
+                        if type(loopingSound) == "number" or type(loopingSound) == "string" then
+                            looping[loopingSound] = true
+                        end
+                    end)
+                end
                 local function shouldRedirect(channel, sound)
+                    -- 12.0: sound 可能是受保护的 table/userdata，不能直接索引表
+                    if type(sound) ~= "number" and type(sound) ~= "string" then
+                        return false
+                    end
                     if looping[sound] then return end
                     if(not U1GetCfgValue(config)) then return end
                     channel = channel and type(channel) == "string" and channel:upper() or "SFX"
@@ -107,7 +118,10 @@ U1RegisterAddon("!!!163UI!!!", {
                     return true
                 end
                 hooksecurefunc("PlaySound", function(sound, channel) if shouldRedirect(channel, sound) then playS(sound, "Master") end end)
-                hooksecurefunc("PlaySoundFile", function(sound, channel) if shouldRedirect(channel, sound) then playSF(sound, "Master") end end)
+                -- 12.0: PlaySoundFile 可能已不存在，加判断避免报错
+                if playSF then
+                    hooksecurefunc("PlaySoundFile", function(sound, channel) if shouldRedirect(channel, sound) then playSF(sound, "Master") end end)
+                end
             else
                 if v then
                     if GetCVarBool("Sound_EnableSFX") then

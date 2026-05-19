@@ -233,11 +233,8 @@ function U1_MMBCollect(btn, manually)
     U1MMB_SpecialCall(btn._base, "Hide") --隐藏即可, 在控制台显示的时候会显示出来, 这里不直接放到控制台中, 是为了防止之后又修改位置.
 
     if initReallyComplete then --因为是下一帧才调用的，所以不能用U1IsInitComplete
-        local name = btn:GetName();
-        if name ~= "LNuiChatMinimapBtn" then
-            newlyCollected[name] = true;
-            if not container:GetParent():IsVisible() then U1_MMBStartFlash(); end
-        end
+        newlyCollected[btn:GetName()] = true;
+        if not container:GetParent():IsVisible() then U1_MMBStartFlash(); end
     end
 end
 

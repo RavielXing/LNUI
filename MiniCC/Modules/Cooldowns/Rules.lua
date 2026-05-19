@@ -501,7 +501,7 @@ local rules = {
 				RequiresTalent = 440738,
 			}, -- Guardian Spirit (Foreseen Circumstances)
 			{
-				BuffDuration = 5,
+				BuffDuration = 4.5,
 				Cooldown = 180,
 				Important = true,
 				BigDefensive = false,
@@ -1006,8 +1006,30 @@ local rules = {
 				MinDuration = true,
 				SpellId = 264735,
 				MaxCharges = 2,
+				RequiresEvidence = "PetAura",
+			}, -- Survival of the Fittest (pet aura confirms over Aspect of the Turtle)
+			{
+				BuffDuration = 8,
+				Cooldown = 90,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				MinDuration = true,
+				SpellId = 264735,
+				MaxCharges = 2,
+				RequiresEvidence = "PetAura",
+			}, -- Survival of the Fittest + talent (+2s) (pet aura confirms over Aspect of the Turtle)
+			{
+				BuffDuration = 6,
+				Cooldown = 90,
+				BigDefensive = true,
+				ExternalDefensive = false,
+				Important = true,
+				MinDuration = true,
+				SpellId = 264735,
+				MaxCharges = 2,
 				RequiresEvidence = { Exclude = "UnitFlags" },
-			}, -- Survival of the Fittest
+			}, -- Survival of the Fittest (no UnitFlags = not Aspect of the Turtle)
 			{
 				BuffDuration = 8,
 				Cooldown = 90,
@@ -1018,7 +1040,7 @@ local rules = {
 				SpellId = 264735,
 				MaxCharges = 2,
 				RequiresEvidence = { Exclude = "UnitFlags" },
-			}, -- Survival of the Fittest + Survival of the Fittest talent (+2s)
+			}, -- Survival of the Fittest + talent (+2s) (no UnitFlags = not Aspect of the Turtle)
 			{
 				BuffDuration = 3,
 				Cooldown = 60,
@@ -1132,6 +1154,20 @@ local rules = {
 			}, -- Anti-Magic Shell + AMB +40% (Spellwarding self-cast, or cast on ally)
 		},
 		DEMONHUNTER = {},
+		WARRIOR = {
+			{
+				BuffDuration = 10,
+				Cooldown = 60,
+				Important = true,
+				BigDefensive = false,
+				ExternalDefensive = false,
+				CanCancelEarly = true,
+				SpellId = 1227751,
+				CastSpellId = 384100,
+				RequiresTalent = 5702,
+				PvPOnly = true,
+			}, -- Beserker Roar (PvP talent; AoE IMPORTANT buff for nearby party members)
+		},
 		MONK = {
 			{
 				BuffDuration = 15,

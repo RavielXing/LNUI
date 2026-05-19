@@ -115,6 +115,9 @@ function _G.LNuiChatSettings_Update()
     if panel.skinTransparent then
         panel.skinTransparent:SetChecked(skin == "TRANSPARENT")
     end
+    if panel.skinDropdown then
+        panel.skinDropdown:SetChecked(skin == "DROPDOWN")
+    end
     
     -- 输入框位置（全局）
     if panel.inputAttachChatFrame and panel.inputAttachChannelBar then
@@ -146,6 +149,15 @@ function _G.LNuiChatSettings_Update()
         local showMinimap = globalDB.showMinimapButton
         if showMinimap == nil then showMinimap = true end
         panel.minimapCheck:SetChecked(showMinimap)
+    end
+
+    -- 免ALT键查看输入记录
+    if panel.altArrowCheck then
+        local altArrowEnabled = true
+        if _G.LNuiChat_GetAltArrowMode then
+            altArrowEnabled = _G.LNuiChat_GetAltArrowMode()
+        end
+        panel.altArrowCheck:SetChecked(altArrowEnabled)
     end
 end
 
@@ -320,49 +332,60 @@ local function CreatePanel()
         
         -- ==================== 皮肤风格设置（跨角色） ====================
         y = y - 30
-        
+
         local skinTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         skinTitle:SetPoint("TOPLEFT", 16, y)
         skinTitle:SetText("|cffffd7003、皮肤风格|r")
         y = y - 25
-        
+
         local currentSkin = GetGlobalDB().skinStyle or "BLIZZARD"
-        
+
         local blizzardBtn = CreateFrame("CheckButton", "LNSkinBlizzard", content, "InterfaceOptionsCheckButtonTemplate")
         blizzardBtn:SetPoint("TOPLEFT", 20, y)
         blizzardBtn:SetSize(24, 24)
         f.skinBlizzard = blizzardBtn
-        
+
         local blizzardLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         blizzardLbl:SetPoint("LEFT", blizzardBtn, "RIGHT", 5, 0)
-        blizzardLbl:SetText("暴雪默认（推荐）")
-        
+        blizzardLbl:SetText("暴雪默认")
+
         local elvuiBtn = CreateFrame("CheckButton", "LNSkinElvui", content, "InterfaceOptionsCheckButtonTemplate")
         elvuiBtn:SetPoint("TOPLEFT", 220, y)
         elvuiBtn:SetSize(24, 24)
         f.skinElvui = elvuiBtn
-        
+
         local elvuiLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         elvuiLbl:SetPoint("LEFT", elvuiBtn, "RIGHT", 5, 0)
         elvuiLbl:SetText("ELVUI扁平风格")
-        
+
         local transparentBtn = CreateFrame("CheckButton", "LNSkinTransparent", content, "InterfaceOptionsCheckButtonTemplate")
-        transparentBtn:SetPoint("TOPLEFT", 420, y)
+        transparentBtn:SetPoint("TOPLEFT", 20, y - 25)
         transparentBtn:SetSize(24, 24)
         f.skinTransparent = transparentBtn
-        
+
         local transparentLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         transparentLbl:SetPoint("LEFT", transparentBtn, "RIGHT", 5, 0)
         transparentLbl:SetText("透明风格")
-        
+
+        local dropdownBtn = CreateFrame("CheckButton", "LNSkinDropdown", content, "InterfaceOptionsCheckButtonTemplate")
+        dropdownBtn:SetPoint("TOPLEFT", 220, y - 25)
+        dropdownBtn:SetSize(24, 24)
+        f.skinDropdown = dropdownBtn
+
+        local dropdownLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        dropdownLbl:SetPoint("LEFT", dropdownBtn, "RIGHT", 5, 0)
+        dropdownLbl:SetText("现代亮黑风格（推荐）")
+
         blizzardBtn:SetChecked(currentSkin == "BLIZZARD")
         elvuiBtn:SetChecked(currentSkin == "ELVUI")
         transparentBtn:SetChecked(currentSkin == "TRANSPARENT")
-        
+        dropdownBtn:SetChecked(currentSkin == "DROPDOWN")
+
         blizzardBtn:SetScript("OnClick", function(self)
             if self:GetChecked() then
                 elvuiBtn:SetChecked(false)
                 transparentBtn:SetChecked(false)
+                dropdownBtn:SetChecked(false)
                 GetGlobalDB().skinStyle = "BLIZZARD"
                 local bar = _G.ChannelBar or _G.LNuiChat
                 if bar and bar.SetSkinStyle then
@@ -372,11 +395,12 @@ local function CreatePanel()
                 self:SetChecked(true)
             end
         end)
-        
+
         elvuiBtn:SetScript("OnClick", function(self)
             if self:GetChecked() then
                 blizzardBtn:SetChecked(false)
                 transparentBtn:SetChecked(false)
+                dropdownBtn:SetChecked(false)
                 GetGlobalDB().skinStyle = "ELVUI"
                 local bar = _G.ChannelBar or _G.LNuiChat
                 if bar and bar.SetSkinStyle then
@@ -386,11 +410,12 @@ local function CreatePanel()
                 self:SetChecked(true)
             end
         end)
-        
+
         transparentBtn:SetScript("OnClick", function(self)
             if self:GetChecked() then
                 blizzardBtn:SetChecked(false)
                 elvuiBtn:SetChecked(false)
+                dropdownBtn:SetChecked(false)
                 GetGlobalDB().skinStyle = "TRANSPARENT"
                 local bar = _G.ChannelBar or _G.LNuiChat
                 if bar and bar.SetSkinStyle then
@@ -400,12 +425,27 @@ local function CreatePanel()
                 self:SetChecked(true)
             end
         end)
-        
-        y = y - 25
+
+        dropdownBtn:SetScript("OnClick", function(self)
+            if self:GetChecked() then
+                blizzardBtn:SetChecked(false)
+                elvuiBtn:SetChecked(false)
+                transparentBtn:SetChecked(false)
+                GetGlobalDB().skinStyle = "DROPDOWN"
+                local bar = _G.ChannelBar or _G.LNuiChat
+                if bar and bar.SetSkinStyle then
+                    bar:SetSkinStyle("DROPDOWN")
+                end
+            else
+                self:SetChecked(true)
+            end
+        end)
+
+        y = y - 25 - 25
         local skinHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
         skinHint:SetPoint("TOPLEFT", 20, y)
-        skinHint:SetText("提示：透明风格完全隐藏背景和边框，仅显示图标/文字，悬停时有轻微高亮效果")
-        
+        skinHint:SetText("提示：透明风格完全隐藏背景和边框，仅显示图标/文字，悬停时有轻微高亮效果。现代亮黑风格使用现代UI纹理，悬停显示箭头指示。")
+
         -- ==================== 布局方向设置（跨角色） ====================
         y = y - 30
         
@@ -778,8 +818,46 @@ local function CreatePanel()
         minimapHint:SetPoint("TOPLEFT", 20, y)
         minimapHint:SetText("提示：隐藏后可通过命令 /lnset 或 /lnsettings 打开设置")
         
-        -- 重置位置按钮（仅重置当前角色）
+        -- ==================== 免ALT键查看输入记录 ====================
+        y = y - 30
+
+        local altArrowTitle = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        altArrowTitle:SetPoint("TOPLEFT", 16, y)
+        altArrowTitle:SetText("|cffffd70011、免ALT键查看输入记录|r")
         y = y - 25
+
+        local altArrowCheck = CreateFrame("CheckButton", "LNAltArrow", content, "InterfaceOptionsCheckButtonTemplate")
+        altArrowCheck:SetPoint("TOPLEFT", 20, y)
+        altArrowCheck:SetSize(24, 24)
+        f.altArrowCheck = altArrowCheck
+
+        local altArrowLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        altArrowLbl:SetPoint("LEFT", altArrowCheck, "RIGHT", 5, 0)
+        altArrowLbl:SetText("免ALT键查看输入记录")
+
+        -- 读取当前状态
+        local altArrowEnabled = true
+        if _G.LNuiChat_GetAltArrowMode then
+            altArrowEnabled = _G.LNuiChat_GetAltArrowMode()
+        end
+        altArrowCheck:SetChecked(altArrowEnabled)
+
+        altArrowCheck:SetScript("OnClick", function(self)
+            local enabled = self:GetChecked()
+            if _G.LNuiChat_SetAltArrowMode then
+                _G.LNuiChat_SetAltArrowMode(enabled)
+            end
+            local status = enabled and "已启用!" or "已关闭!"
+            Print("免ALT键查看输入记录" .. status)
+        end)
+
+        y = y - 20
+        local altArrowHint = content:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
+        altArrowHint:SetPoint("TOPLEFT", 20, y)
+        altArrowHint:SetText("提示：开启后，聊天输入框无需按住Alt键即可用方向键移动光标和浏览历史记录")
+
+        -- 重置位置按钮（仅重置当前角色）
+        y = y - 50
         local resetBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
         resetBtn:SetSize(120, 22)
         resetBtn:SetPoint("TOPLEFT", 20, y)
@@ -846,7 +924,7 @@ local function CreateMinimapButton()
     local function UpdatePosition()
         local db = GetGlobalDB()
         local angle = db.minimapAngle or 0.5
-        -- 【关键修改】动态计算半径，使按钮中心正好位于小地图圆形边框线上
+        -- 动态计算半径，使按钮中心正好位于小地图圆形边框线上
         local radius = Minimap:GetWidth() / 2
         local x = math.cos(angle) * radius
         local y = math.sin(angle) * radius
@@ -939,6 +1017,11 @@ local function Init()
     if globalDB.minimapAngle == nil then
         globalDB.minimapAngle = 0.5
     end
+
+    -- 免ALT键查看输入记录（存储在根级别，与 LNuiChat.lua 保持一致）
+    if _G.LNuiChatDB.altArrowMode == nil then
+        _G.LNuiChatDB.altArrowMode = true
+    end
     
     local panel = CreatePanel()
     local categoryID = addonName
@@ -947,7 +1030,7 @@ local function Init()
         local cat = Settings.RegisterCanvasLayoutCategory(panel, addonName)
         Settings.RegisterAddOnCategory(cat)
         
-        _G.LNuiChatSettingsCategory = cat
+        _G.LNuiChatSettingsCategory = cat.ID
         
         if _G.U1CfgFrames then
             _G.U1CfgFrames[addonName] = cat
@@ -982,4 +1065,12 @@ local function Init()
     end
 end
 
-C_Timer.After(2, Init)
+local initFrame = CreateFrame("Frame")
+initFrame:RegisterEvent("PLAYER_LOGIN")
+initFrame:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_LOGIN" then
+        Init()
+        self:UnregisterEvent("PLAYER_LOGIN")
+        self:SetScript("OnEvent", nil)
+    end
+end)
