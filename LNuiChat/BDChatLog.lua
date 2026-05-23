@@ -5,20 +5,18 @@
 -- ==========================================
 
 local addonName = ...
-local BNNameCache = {}
-local suppressMsgState = {}
 
 -- ==========================================
--- 【配置表】
+-- 配置
 -- ==========================================
-local BDCL_Config = {
-    MaxMessages         = 1000,   -- 每个标签保存的消息条数
+local CL_Config = {
+    MaxMessages         = 1200,   -- 每个标签保存的消息条数
     PageSize            = 100,    -- 日志面板每页显示的行数
 
     EditBoxMinHeight    = 100, 
 
     LineSpacing         = 0,      -- 额外行间距，默认0。单位：像素
-    ScrollLines         = 5,      -- 鼠标滚轮每次滚动的行数
+    ScrollLines         = 8,      -- 鼠标滚轮每次滚动的行数
 
     -- 【高优先级黑名单】指定不保存聊天记录的标签页名称
     IgnoredTabs = {
@@ -28,39 +26,37 @@ local BDCL_Config = {
 
     -- 【角色切换器排序】定义角色顺序，不在列表里的角色按字节值排在末尾
     CharOrder = {
-        --角色名A-服务器, 角色名B-服务器,
+        --"角色A-服务器", "角色B-服务器", 
     },
 }
+local CL_PAGE_SIZE = CL_Config.PageSize or 100
 
 
 -- ==========================================
--- 第一部分：初始化 & 会话分隔线 
+-- 第一部分：登陆初始化与会话分割
 -- ==========================================
 
 local frame = CreateFrame("Frame")
-frame:RegisterEvent("PLAYER_LOGIN")
-frame:RegisterEvent("PLAYER_LOGOUT") 
-frame.sessionView = frame.sessionView or {}
 local preLoginMessages = {}
 local sessionStarted = false
-local BDCL_SaveDeferredQueue
-local BDCL_RestoreDeferredQueue
 
--- ── 分割线与登陆前消息缓冲 ───────────────────────────────────────────────
-local function AddSessionSeparator()
-    if not frame.charDB then return end
+-- ── 分割线与登陆前消息缓冲 ──────────────────────────────
+local function CL_AddSessionSeparator()
+    if not frame.ownCharDB then return end
 
     local timestamp = date("%Y-%m-%d %H:%M:%S")
     local sepText   = "|cffA0A0A0------------------------ [ 登录会话: " .. timestamp .. " ] ------------------------|r"
 
-    -- 先插分隔线，再追加登录前消息，最后清空缓冲
     for i = 1, NUM_CHAT_WINDOWS do
         local tabName        = "ChatFrame" .. i
-        local tabDisplayName = _G[tabName] and _G[tabName].name
+        local chatFrame      = _G[tabName]
+        local tabLabel       = _G[tabName .. "Tab"]
+        local tabDisplayName = chatFrame and chatFrame.name
+        local isVisibleTab   = chatFrame and tabLabel and tabLabel:IsShown()
 
-        if not (tabDisplayName and BDCL_Config.IgnoredTabs[tabDisplayName]) then
-            frame.charDB[tabName] = frame.charDB[tabName] or {}
-            local logData = frame.charDB[tabName]
+        if isVisibleTab and not (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName]) then
+            frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
+            local logData = frame.ownCharDB[tabName]
 
             -- 插入分隔线
             local lastMsg = logData[#logData]
@@ -77,16 +73,23 @@ local function AddSessionSeparator()
                     table.insert(logData, msgData)
                 end
             end
+        else
+            local logData = frame.ownCharDB[tabName]
+            if type(logData) == "table" and next(logData) == nil then
+                frame.ownCharDB[tabName] = nil
+            end
         end
-
-        -- 无论是否黑名单，都清空缓冲
         preLoginMessages[tabName] = nil
     end
-    preLoginMessages = nil
+    preLoginMessages = {}
 end
 
+-- ── PLAYER_LOGIN 事件处理 ──────────────────────────────
+local CL_SaveDeferredQueue
+local CL_RestoreDeferredQueue
+frame:RegisterEvent("PLAYER_LOGIN")
+frame:RegisterEvent("PLAYER_LOGOUT")
 
--- ── PLAYER_LOGIN 事件处理 ─────────────────────────────────────────────────
 frame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
 
@@ -95,57 +98,57 @@ frame:SetScript("OnEvent", function(self, event, ...)
         local charKey = UnitName("player") .. "-" .. GetRealmName()
         LNuiChatDB[charKey] = LNuiChatDB[charKey] or {}
 
-        self.charDB      = LNuiChatDB[charKey]   -- 当前查看用的 DB
-        self.currentCharDB = self.charDB          -- 永久指向当前登录角色的 DB
+        self.ownCharDB    = LNuiChatDB[charKey]
+        self.viewedCharDB = self.ownCharDB 
 
         -- 记录当前角色的标签页名称与数量
-        self.charDB["_tabs"] = {}
+        self.ownCharDB["_tabs"] = {}
         for i = 1, NUM_CHAT_WINDOWS do
             local tabLabel = _G["ChatFrame" .. i .. "Tab"]
             if tabLabel and tabLabel:IsShown() then
-                self.charDB["_tabs"][i] = _G["ChatFrame" .. i].name or ("频道" .. i)
+                self.ownCharDB["_tabs"][i] = _G["ChatFrame" .. i].name or ("频道" .. i)
             end
         end
 
         -- 记录当前角色的职业标识
         local _, classTag = UnitClass("player")
-        self.charDB["_class"] = classTag
+        self.ownCharDB["_class"] = classTag
 
-        AddSessionSeparator()
+        CL_AddSessionSeparator()
 
         sessionStarted = true
         self:UnregisterEvent("PLAYER_LOGIN")
         
-        BDCL_RestoreDeferredQueue()  
+        CL_RestoreDeferredQueue()  
 
     elseif event == "PLAYER_LOGOUT" then   
-        BDCL_SaveDeferredQueue()
+        CL_SaveDeferredQueue()
     end
 end)
 
 
--- ── 检测标签页是否为战斗记录 ──────────
-local function IsCombatLogFrame(frame)
-    return frame == ChatFrame2
+-- ==========================================
+-- 第二部分：信息工具函数
+-- ==========================================
+
+-- ── 检测默认战斗记录标签页 ──────────────────────
+local function CL_IsCombatLogFrame(chatWindow)
+    return chatWindow == ChatFrame2
 end
 
-
--- ── 战网好友名字解析 ──────────────
-local function ResolveBNDisplayName(bnID)
+-- ── 战网好友名解析 ─────────────────────────────
+local function CL_ResolveBNDisplayName(bnID)
     if not bnID then return nil end
-
-    -- 直接 ID 查询
     local ok1, bninfo = pcall(C_BattleNet.GetAccountInfoByID, bnID)
     if ok1 and bninfo and bninfo.battleTag then
-        -- battleTag 格式为 "昵称#数字"，只保留 # 前面的昵称部分
         return bninfo.battleTag:match("^(.-)#") or bninfo.battleTag
     end
-
     return nil  
 end
 
--- BNNameCache 写入 ──────────────
-local function BDCL_SetBNNameCache(bnID, name)
+-- ── 写入战网昵称缓存 ─────────────────────────────
+local BNNameCache = {}
+local function CL_SetBNNameCache(bnID, name)
     local count = 0
     local oldestKey, oldestTime = nil, math.huge
     for k, v in pairs(BNNameCache) do
@@ -156,19 +159,90 @@ local function BDCL_SetBNNameCache(bnID, name)
     BNNameCache[bnID] = { name = name, time = GetTime() }
 end
 
+-- ── 超链接处理 ───────────────────────────────────
+local function CL_GetHLinkType(link)
+    if type(link) ~= "string" then return nil end
+    local linkType = link:match("^([^:]+):")
+    return linkType and linkType:lower() or nil
+end
 
+-- 安全普通游戏链接白名单
+local CL_AllowedLogLinkTypes = {
+    item = true, spell = true, quest = true, achievement = true, currency = true, 
+    enchant = true, 
+    unit = true, journal = true, 
+    transmogappearance = true, transmogillusion = true, 
+    talent = true, pvptal = true, talentbuild = true, 
+    mount = true, mountequipment = true, battlepet = true, 
+    keystone = true, instancelock = true, dungeonscore = true, pvprating = true, 
+    garrmission = true, garrfollower = true, garrfollowerability = true,
+    worldmap = true, 
+    perksactivity = true, initiativetask = true,
+    housingdecor = true, warbandscene = true,
+}
+-- 系统可安全悬停名单
+local CL_SystemTooltipLinkTypes = {
+    item = true, spell = true, quest = true, achievement = true, currency = true, 
+    talent = true, unit = true, 
+    keystone = true, instancelock = true, 
+    
+    mount = true, enchant = true, pvptal = true, 
+}
+-- 自制悬停提示：不冒险交给系统tooltip
+local CL_SimpleHoverHints = {
+    journal = "点击查看冒险指南条目",
+    transmogappearance = "点击查看外观",
+    transmogillusion = "点击查看幻象",
+    battlepet = "点击查看宠物信息",
+    mountequipment = "点击查看坐骑装备",
+    talentbuild = "点击查看天赋配置",
+    dungeonscore = "点击查看史诗钥石评分",
+    pvprating = "点击查看PvP评分",
+    garrmission = "点击打开要塞任务",
+    garrfollower = "点击查看追随者",
+    garrfollowerability = "点击查看追随者技能",
+    worldmap = "点击定位到地图位置",
+    perksactivity = "点击查看旅行者日志活动",
+    initiativetask = "点击查看住宅任务",
+    housingdecor = "点击查看住宅装饰",
+    warbandscene = "点击查看战团场景",
+}
+-- 拒绝受保护的 |K 内容
+local function CL_IsAllowedLogHLinkType(link)
+    if type(link) ~= "string" or link:find("|K", 1, true) then return false end
+    local linkType = CL_GetHLinkType(link)
+    return linkType and CL_AllowedLogLinkTypes[linkType] or false
+end
+-- 清洗链接：白名单保留完整原始链接，其余链接只留下显示文字
+local function CL_StripUnsafeHLinks(text)
+    text = text:gsub("(|H([^|]-)|h(.-)|h)", function(full, link, label)
+        if CL_IsAllowedLogHLinkType(link) and not tostring(full):find("|K", 1, true) then
+            return full
+        end
+        return label
+    end)
+    -- 清理截断或残留的坏 |H 片段，避免 EditBox 解析异常
+    return text:gsub("|H[^|]*$", "")
+end
 
--- ==========================================
--- 第二部分：消息文本处理 & 过滤辅助
--- ==========================================
+local function CL_InlineIconToText(tag)
+    local key = tostring(tag or ""):lower()
+    if key:find("ui%-goldicon") or key:find("gold") then return "|cffffd700金|r" end
+    if key:find("ui%-silvericon") or key:find("silver") then return "|cffcccccc银|r" end
+    if key:find("ui%-coppericon") or key:find("copper") then return "|cffd98a50铜|r" end
+    return ""
+end
 
--- ── 对消息文本进行净化处理 ──────────────────────
-local function SanitizeMessage(text)
+-- ── 净化消息文本 ─────────────────────────────
+local function CL_SanitizeMessage(text)
     if not text then return nil end
 
-    local isSafe = pcall(function() return text:find("") end)
-    if not isSafe then return "[???]" end
-    if type(issecretvalue) == "function" and issecretvalue(text) then return "[???]" end
+    if type(issecretvalue) == "function" then
+        local ok, sec = pcall(issecretvalue, text)
+        if not ok then return nil end
+        if sec then return "[??]" end
+    end
+    if type(text) ~= "string" then return nil end
 
     -- 还原战网隐藏名
     if text:find("|K.-|k") then
@@ -176,24 +250,28 @@ local function SanitizeMessage(text)
 
         if isBNMessage then
             local resolvedName = nil
-
             -- 从原生战网链接中提取真正的 bnetAccountID
             local realBnIDStr = text:match("|HBNplayer:[^:]+:(%d+)")
             local realBnID = tonumber(realBnIDStr)
-
             if realBnID and BNNameCache[realBnID] then
                 resolvedName = BNNameCache[realBnID].name
             elseif realBnID then
-                resolvedName = ResolveBNDisplayName(realBnID)
+                resolvedName = CL_ResolveBNDisplayName(realBnID)
                 if resolvedName then
-                    BDCL_SetBNNameCache(realBnID, resolvedName)
+                    CL_SetBNNameCache(realBnID, resolvedName)
                 end
             end
-
             text = text:gsub("|K.-|k", resolvedName or "战网好友")
             text = text:gsub("|HBNplayer.-|h(.-)|h", "%1")
         else
             -- 非 BN 私聊消息（战斗记录等）中的 |K...|k 是其他受保护内容，统一替换为 [?]
+            -- （超链接）若受保护标记混在链接里，只剥该链接为显示文字，避免保留隐藏/保护链接
+            text = text:gsub("|H([^|]-)|h(.-)|h", function(link, label)
+                if link:find("|K", 1, true) or label:find("|K", 1, true) then
+                    return label
+                end
+                return "|H" .. link .. "|h" .. label .. "|h"
+            end)
             text = text:gsub("|K.-|k", "[?]")
         end
     end
@@ -203,50 +281,68 @@ local function SanitizeMessage(text)
         text = text:gsub("|Hcensoredmessage:.-|h.-|h", "[内容被和谐]")
     end
 
-    -- 提取超链接显示文字，清理残留坏链接
-    text = text:gsub("|H.-|h(.-)|h", "%1")
-    text = text:gsub("|H[^|]+", "")
-
-    -- 移除纹理 / 图标 / atlas 标签
-    text = text:gsub("|T.-|t", "")
-    text = text:gsub("|A.-|a", "")
+    if text:find("|", 1, true) then
+        -- （超链接）只保留安全游戏链接，其余链接退回显示文字
+        text = CL_StripUnsafeHLinks(text)
+        -- 移除纹理 / 图标 / atlas 标签；（特定图标转文字）
+        text = text:gsub("|T(.-)|t", CL_InlineIconToText)
+        text = text:gsub("|A(.-)|a", CL_InlineIconToText)
+    end
 
     return text
 end
 
--- 剥离消息开头的时间戳
-local function StripTimestamp(text)
+-- ── 裁剪日志数量 ─────────────────────────────
+local function CL_TrimLogData(logData)
+    if #logData > CL_Config.MaxMessages + 80 then
+        local excess = #logData - CL_Config.MaxMessages
+        for i = 1, #logData - excess do
+            logData[i] = logData[i + excess]
+        end
+        for i = #logData - excess + 1, #logData do
+            logData[i] = nil
+        end
+    end
+end
+
+
+
+-- ==========================================
+-- 第三部分：正常消息处理
+-- ==========================================
+
+-- ── 剥离消息开头的时间戳 ─────────────────────
+local function CL_StripTimestamp(text)
     if not text then return text end
-
-    text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d%d?:?%d%d?:?%d*%]?|r%s*", "")
-    text = text:gsub("^%[?%d%d?:?%d%d?:?%d*%]%s*", "")
-    text = text:gsub("^|c%x%x%x%x%x%x%x%x%d%d?:?%d%d?:?%d*|r%s*", "")
-    text = text:gsub("^%[?%d%d?:?%d%d?%s*[AP]M%]?%s*", "")
     text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
-    text = text:gsub("^%d+:%d+[:%d]*%s*", "")
-
+    text = text:gsub("^%[?%d+:%d+[:%d]*%s*[AP]?M?%]?%s*", "")
     return text:gsub("^%s+", "")
 end
 
--- 缩短颜色小数位
-local function BDCL_RoundColor(v)
-    v = tonumber(v) or 1
-    if v < 0 then v = 0 end
-    if v > 1 then v = 1 end
-    return math.floor(v * 10000 + 0.5) / 10000
-end
-
--- ── 关键词过滤：存档过滤 ─────────────
-local function BDCL_ColorlessText(text)
+-- ── 移除文本颜色码 ──────────────────────────
+local function CL_ColorlessText(text)
     text = tostring(text or "")
+    if not text:find("|", 1, true) then return text end
+    -- （超链接）关键词过滤/搜索只按链接显示文字匹配，不按 |H 控制结构匹配
+    text = text:gsub("|H.-|h(.-)|h", "%1")
+    text = text:gsub("|H[^|]+", "")
+    text = text:gsub("|K.-|k", "")
+    
     text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
     text = text:gsub("|cn[%w_]+:", "")
     text = text:gsub("|r", "")
     return text
 end
 
--- 把输入框里的关键词拆成列表；支持中文分号；自动去掉首尾空格和重复项
-local function BDCL_CollectFilterKeywords(raw)
+-- ── 重复消息抑制使用显示文本做 key，避免 player: 链接内 lineID 变化导致失效 ─────────────
+local function CL_GetSuppressKey(text)
+    local key = CL_ColorlessText(text):gsub("%s+", " ")
+    key = key:gsub("^%s+", ""):gsub("%s+$", "")
+    return key ~= "" and key or tostring(text or "")
+end
+
+-- ── 解析关键词过滤列表 ───────────────────────
+local function CL_CollectFilterKeywords(raw)
     raw = tostring(raw or ""):gsub("；", ";")
     local list = {}
     local seen = {}
@@ -265,100 +361,114 @@ local function BDCL_CollectFilterKeywords(raw)
     return list
 end
 
-local function BDCL_NormalizeKeywordFilterText(raw)
-    local list = BDCL_CollectFilterKeywords(raw)
+-- ── 规范化关键词过滤文本 ─────────────────────
+local function CL_NormalizeKeywordFilterText(raw)
+    local list = CL_CollectFilterKeywords(raw)
     if #list == 0 then return "" end
     return table.concat(list, ";") .. ";"
 end
 
--- 存档过滤
-local function BDCL_GetKeywordFilterSaveText()
+-- ── 读取存档关键词过滤文本 ───────────────────
+local function CL_GetKeywordFilterSaveText()
     return (LNuiChatDB and LNuiChatDB.KeywordFilterSaveText) or ""
 end
 
--- 关键词缓存
-local BDCL_filterCache = { save = { raw = nil, list = {} } }
-local function BDCL_GetFilterListCached(slot, rawText)
-    local c = BDCL_filterCache[slot]
+-- ── 关键词缓存 ─────────────────────────────
+local CL_filterCache = { save = { raw = nil, list = {} } }
+local function CL_GetFilterListCached(slot, rawText)
+    local c = CL_filterCache[slot]
     if c.raw ~= rawText then
         c.raw  = rawText
-        c.list = BDCL_CollectFilterKeywords(rawText)
+        c.list = CL_CollectFilterKeywords(rawText)
     end
     return c.list
 end
 
--- 判断一条消息是否命中指定关键词组
-local function BDCL_MessageMatchesKeywords(text, list)
+-- ── 判断消息是否命中关键词组 ───────────────────
+local function CL_MessageMatchesKeywords(text, list)
     if #list == 0 then return false end
-    local plain = BDCL_ColorlessText(text):lower()
+    local plain = CL_ColorlessText(text):lower()
     for _, word in ipairs(list) do
         if plain:find(word:lower(), 1, true) then return true end
     end
     return false
 end
 
-local function BDCL_SaveKeywordFilterText(key, raw)
+-- ── 保存关键词过滤文本 ─────────────────────────
+local function CL_SaveKeywordFilterText(key, raw)
     LNuiChatDB = LNuiChatDB or {}
-
-    local normalized = BDCL_NormalizeKeywordFilterText(raw)
+    local normalized = CL_NormalizeKeywordFilterText(raw)
     LNuiChatDB[key] = normalized
-
     return normalized
 end
 
--- ── 日志数量裁剪：所有写入 logData 的入口共用 ─────────────
-local function BDCL_TrimLogData(logData)
-    if #logData > BDCL_Config.MaxMessages + 50 then
-        local excess = #logData - BDCL_Config.MaxMessages
-        for i = 1, #logData - excess do
-            logData[i] = logData[i + excess]
-        end
-        for i = #logData - excess + 1, #logData do
-            logData[i] = nil
-        end
-    end
+local suppressMsgState = {}
+local suppressStatePool = {}
+local CL_lockdownLastSeenAt
+local CL_lockdownNoticeNeedsNormal
+local CL_LOCKDOWN_NOTICE = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r |cffffff00当前环境暂时限制了信息获取，受限解除后将尝试恢复 密语/队团/公会 等聊天内容。|r"
+local CL_RecordLockdownNotice
+local CL_ResetLockdownNoticeIfReady
+
+-- ── 聊天发送锁定检测：锁定期间不要触碰原生超链接文本，避免污染 SendChatMessage ─────────────
+local function CL_IsChatMessagingLocked()
+    return C_ChatInfo
+        and C_ChatInfo.InChatMessagingLockdown
+        and C_ChatInfo.InChatMessagingLockdown()
+        or false
 end
 
+local function CL_IsHLinkClickRestricted()
+    if CL_IsChatMessagingLocked() then return true end
+    return IsEncounterInProgress and IsEncounterInProgress() or false
+end
 
--- ==========================================
--- 第三部分：消息拦截与存储
--- ==========================================
-local BDCL_skipDeferredCount  = 0          -- 通知 AddMessage hook 跳过 [???] 的计数器
-local suppressStatePool = {}         --复用刷屏抑制 state 小表
-
+-- ── 正常聊天消息捕获与写入 ──────────────────────
 for i = 1, NUM_CHAT_WINDOWS do
     local chatFrame = _G["ChatFrame" .. i]
     if chatFrame then
         hooksecurefunc(chatFrame, "AddMessage", function(self, text, r, g, b)
+            local tabDisplayName = self.name or GetChatWindowInfo(self:GetID())
+            local inLockdown = CL_IsChatMessagingLocked()
+            local isIgnored = (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName]) or CL_IsCombatLogFrame(self)
+            
+            if inLockdown and not isIgnored then
+                if CL_RecordLockdownNotice then
+                    CL_RecordLockdownNotice()
+                end
+            end
 
             -- 黑名单 + 战斗记录过滤
-            local tabDisplayName = self.name or GetChatWindowInfo(self:GetID())
-            if (tabDisplayName and BDCL_Config.IgnoredTabs[tabDisplayName]) or IsCombatLogFrame(self) then
+            if isIgnored then
                 return
+            end
+
+            if inLockdown and type(issecretvalue) == "function" then
+                local ok, secret = pcall(issecretvalue, text)
+                if not ok or secret then return end
+            end
+
+            if not inLockdown and CL_ResetLockdownNoticeIfReady then
+                CL_ResetLockdownNoticeIfReady()
             end
 
             -- 净化消息文本
-            text = SanitizeMessage(text)
+            text = CL_SanitizeMessage(text)
             if not text or text == "" then return end
             
-            -- 若此条是已入延迟队列的受保护密语，跳过 [???] 存档
-            if text == "[???]" and BDCL_skipDeferredCount > 0 then
-                BDCL_skipDeferredCount = BDCL_skipDeferredCount - 1
-                return
-            end
-
             -- 重建时间戳前缀 (仅用于剔除原生前缀，不再拼接死在正文里)
-            text = StripTimestamp(text)
+            text = CL_StripTimestamp(text)
             local tabName  = "ChatFrame" .. i
 
             -- 短时间相同消息存档刷屏抑制
             local now = GetTime()
+            local suppressWindow = 10
             suppressMsgState[tabName] = suppressMsgState[tabName] or {}
             local tabState = suppressMsgState[tabName]
+            local suppressKey = CL_GetSuppressKey(text)
 
             for msg, st in pairs(tabState) do
-                local window = (msg == "[???]") and 300 or 5        --刷屏抑制时限窗口
-                if now - (st.lastTime or 0) > window then
+                if now - (st.lastTime or 0) > suppressWindow then
                     tabState[msg] = nil
 
                     st.count = nil
@@ -369,10 +479,9 @@ for i = 1, NUM_CHAT_WINDOWS do
                 end
             end
 
-            local state = tabState[text]
-            local window = (text == "[???]") and 300 or 5
+            local state = tabState[suppressKey]
 
-            if state and now - (state.lastTime or 0) <= window then
+            if state and now - (state.lastTime or 0) <= suppressWindow then
                 state.count = state.count + 1
                 state.lastTime = now
             else
@@ -385,23 +494,18 @@ for i = 1, NUM_CHAT_WINDOWS do
 
                 state.count = 1
                 state.lastTime = now
-                tabState[text] = state
+                tabState[suppressKey] = state
             end
 
             if state.count > 4 then
                 return
             elseif state.count == 4 then
-                if text == "[???]" then
-                    text = "|cffff9900[BDChatLog]|r：|cffffff00疑似当前环境暂时限制了信息获取，已自动抑制 [???] 防存档刷屏。受限解除后将尝试恢复密语/队团等聊天内容。|r"
-                else
-                    text = "|cffff9900[BDChatLog]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复“|r".. text ..
-                    "|cffffff00”，防存档刷屏。|r"
-                end
+                text = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r |cffffff00检测到短时间内多条相同信息，已自动抑制后续重复“|r".. text ..
+                "|cffffff00”，防止存档刷屏。|r"
             end
 
             -- 关键词过滤
-            local saveList = BDCL_GetFilterListCached("save", BDCL_GetKeywordFilterSaveText())
-            local blockSaveByKeyword = BDCL_MessageMatchesKeywords(text, saveList)
+            if CL_MessageMatchesKeywords(text, CL_GetFilterListCached("save", CL_GetKeywordFilterSaveText())) then return end
 
             -- 构建消息条目 (仅存纯文本，时间戳用 ts 分离存储)
             local msgEntry = {
@@ -410,65 +514,55 @@ for i = 1, NUM_CHAT_WINDOWS do
                 ts = time(),
             }
 
-            -- 关键词过滤命中：不写入存档
-            if blockSaveByKeyword then
-                return
-            end
-
             if not sessionStarted then
                 preLoginMessages[tabName] = preLoginMessages[tabName] or {}
                 table.insert(preLoginMessages[tabName], msgEntry)
             else
-                if not frame.currentCharDB then return end
-                frame.currentCharDB[tabName] = frame.currentCharDB[tabName] or {}
-                local logData = frame.currentCharDB[tabName]
+                if not frame.ownCharDB then return end
+                frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
+                local logData = frame.ownCharDB[tabName]
 
-                local pageSizeForRefresh = BDCL_Config.PageSize or 100
-                local oldTotalPagesForRefresh = math.max(1, math.ceil(#logData / pageSizeForRefresh))
+                local pageSize = CL_PAGE_SIZE
+                local oldTotalPages = math.max(1, math.ceil(#logData / pageSize))
 
                 table.insert(logData, msgEntry)
-                BDCL_TrimLogData(logData)
+                CL_TrimLogData(logData)
 
                 -- 新消息刷新策略
-                if BDCL_MainFrame and BDCL_MainFrame:IsShown() and BDCL_MainFrame.currentTab == tabName then
-                    if frame.charDB ~= frame.currentCharDB then return end
+                if not (BDCL_MainFrame and BDCL_MainFrame:IsShown() and BDCL_MainFrame.currentTab == tabName) then return end
+                if frame.viewedCharDB ~= frame.ownCharDB then return end
 
-                    local pageSize   = BDCL_Config.PageSize or 100
-                    local totalLines = #logData
-                    local totalPages = math.max(1, math.ceil(totalLines / pageSize))
-                    local oldTotalPages = oldTotalPagesForRefresh or totalPages
+                local totalLines = #logData
+                local totalPages = math.max(1, math.ceil(totalLines / pageSize))
 
-                    BDCL_MainFrame.totalLines = totalLines
-                    BDCL_MainFrame.totalPages = totalPages
+                BDCL_MainFrame.totalLines = totalLines
+                BDCL_MainFrame.totalPages = totalPages
 
-                    local curPage = BDCL_MainFrame.currentPage or totalPages
-                    local wasOnLatestPage = (curPage >= oldTotalPages)
+                local curPage = BDCL_MainFrame.currentPage or totalPages
+                local wasOnLatestPage = (curPage >= oldTotalPages)
+                if not wasOnLatestPage then
+                    if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
+                    return
+                end
 
-                    if wasOnLatestPage then
-                        local sf = BDCL_MainFrame.ScrollFrame
-                        local eb = BDCL_MainFrame.EditBox
-                        local sb = BDCL_MainFrame.ScrollBar
+                local sf = BDCL_MainFrame.ScrollFrame
+                local eb = BDCL_MainFrame.EditBox
+                local sb = BDCL_MainFrame.ScrollBar
+                if not (sf and eb and sb) then
+                    if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
+                    return
+                end
 
-                        if sf and eb and sb then
-                            local maxOffset = math.max(0, eb:GetHeight() - sf:GetHeight())
-                            local curOffset = sf:GetVerticalScroll()
-                            local nearBottomThreshold = 32
-                            local isNearBottom = (maxOffset - curOffset) <= nearBottomThreshold
+                local maxOffset = math.max(0, eb:GetHeight() - sf:GetHeight())
+                local isNearBottom = (maxOffset - sf:GetVerticalScroll()) <= 32
 
-                            if isNearBottom then
-                                BDCL_MainFrame.currentPage = totalPages
-                                BDCL_MainFrame.RenderLog(tabName, "bottom")
-                            elseif totalPages == oldTotalPages then
-                                BDCL_MainFrame.RenderLog(tabName, "preserve")
-                            else
-                                if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
-                            end
-                        else
-                            if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
-                        end
-                    else
-                        if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
-                    end
+                if isNearBottom then
+                    BDCL_MainFrame.currentPage = totalPages
+                    BDCL_MainFrame.RenderLog(tabName, "bottom")
+                elseif totalPages == oldTotalPages then
+                    BDCL_MainFrame.RenderLog(tabName, "preserve")
+                else
+                    if BDCL_MainFrame.UpdatePageLabel then BDCL_MainFrame.UpdatePageLabel() end
                 end
             end
         end)
@@ -477,64 +571,44 @@ end
 
 
 -- ==========================================
--- 第四部分：受限场景的密语/队伍聊天延迟记录
+-- 第四部分：延迟消息获取
 -- ==========================================
 
-local BDCL_deferQueue      = {}   -- 待处理的延迟消息队列
-local BDCL_deferPollActive = false
+local CL_deferQueue      = {}   -- 待处理的延迟消息队列
+local CL_deferPollActive = false
 
--- ── 是否处于聊天锁定状态（BOSS战等受限场景）──────────────────
-local function BDCL_InLockdown()
-    return C_ChatInfo
-        and C_ChatInfo.InChatMessagingLockdown
-        and C_ChatInfo.InChatMessagingLockdown()
-        or false
+-- ── 简化玩家名字 ────────────────────────────
+local function CL_SafeAmbiguate(name)
+    if not Ambiguate then return name end
+    local ok, result = pcall(Ambiguate, name, "none")
+    return (ok and type(result) == "string" and result ~= "") and result or name
 end
 
-
--- ── 从事件参数中捕获 lineID（固定在第 11 位）────────────────
-local function BDCL_CaptureLineID(...)
+-- ── 捕获聊天行 lineID ────────────────────────────
+local function CL_CaptureLineID(...)
     local lineID = select(11, ...)
     if type(lineID) == "number" and lineID > 0 then
         return lineID
     end
 end
 
--- ── 检测事件全部参数是否含受保护值（secret value）─────────
-local function BDCL_HasSecretArgs(...)
-    if type(issecretvalue) ~= "function" then
-        return false
-    end
-    local argc = select("#", ...)
-    for i = 1, argc do
-        local ok, v = pcall(select, i, ...)
-        if ok and v ~= nil then
-            local sok, sec = pcall(issecretvalue, v)
-            if sok and sec then
-                return true
-            end
-        end
-    end
-    return false
-end
-
--- ── 安全判断单个值是否为受保护值 ────────────────────────────
-local function BDCL_IsSecretValue(v)
+-- ── 判断单个值是否受保护 ───────────────────────────
+local function CL_IsSecretValue(v)
     if type(issecretvalue) ~= "function" then return false end
     local ok, secret = pcall(issecretvalue, v)
     return ok and secret or false
 end
 
--- ── 找出该事件会显示在哪些标签页 ─────────────────
-local function BDCL_TabNamesForEvent(event)
+-- ── 获取事件对应的聊天标签页 ────────────────────────
+local function CL_TabNamesForEvent(event)
     local tabs = {}
     for i = 1, NUM_CHAT_WINDOWS do
         local chatFrame = _G["ChatFrame" .. i]
         if chatFrame and chatFrame:IsEventRegistered(event) then
             local tabName        = "ChatFrame" .. i
             local tabDisplayName = chatFrame.name or GetChatWindowInfo(chatFrame:GetID())
-            if not (tabDisplayName and BDCL_Config.IgnoredTabs[tabDisplayName])
-                and not IsCombatLogFrame(chatFrame)
+            if not (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName])
+                and not CL_IsCombatLogFrame(chatFrame)
             then
                 table.insert(tabs, tabName)
             end
@@ -546,32 +620,66 @@ local function BDCL_TabNamesForEvent(event)
     return tabs
 end
 
--- ── 安全取聊天行正文 ───────────────
-local function BDCL_GetChatLineText(lineID)
+-- ── 锁定期间只写固定提示，不触碰原始聊天超链接文本 ───────────────────────
+CL_RecordLockdownNotice = function()
+    if not frame.ownCharDB then return end
+    local now = time()
+    local tabName = "ChatFrame1"
+
+    CL_lockdownLastSeenAt = now
+    if CL_lockdownNoticeNeedsNormal then return end
+
+    CL_lockdownNoticeNeedsNormal = true
+    frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
+    local logData = frame.ownCharDB[tabName]
+    table.insert(logData, {
+        t          = CL_LOCKDOWN_NOTICE,
+        ts         = now,
+        preColored = true,
+    })
+    CL_TrimLogData(logData)
+
+    if BDCL_MainFrame
+        and BDCL_MainFrame:IsShown()
+        and BDCL_MainFrame.currentTab == tabName
+        and frame.viewedCharDB == frame.ownCharDB
+    then
+        BDCL_MainFrame.totalLines = #logData
+        BDCL_MainFrame.totalPages = math.max(1, math.ceil(#logData / CL_PAGE_SIZE))
+        BDCL_MainFrame.currentPage = BDCL_MainFrame.totalPages
+        BDCL_MainFrame.RenderLog(tabName, "bottom")
+    end
+end
+
+CL_ResetLockdownNoticeIfReady = function()
+    if CL_lockdownNoticeNeedsNormal
+        and CL_lockdownLastSeenAt
+        and time() - CL_lockdownLastSeenAt >= 300
+    then
+        CL_lockdownNoticeNeedsNormal = nil
+    end
+end
+
+-- ── 安全读取聊天行正文 ─────────────────────────────
+local function CL_GetChatLineText(lineID)
     if not (C_ChatInfo and C_ChatInfo.GetChatLineText) then return nil end
     local ok, text = pcall(C_ChatInfo.GetChatLineText, lineID)
     if not ok or type(text) ~= "string" or text == "" then return nil end
-    if BDCL_IsSecretValue(text) then return nil end
+    if CL_IsSecretValue(text) then return nil end
     return text
 end
 
--- ── 安全取聊天行发送者名称 ──────────────────────────────────
-local function BDCL_GetChatLineSenderName(lineID)
+-- ── 安全读取聊天行发送者名称 ────────────────────────
+local function CL_GetChatLineSenderName(lineID)
     if not (C_ChatInfo and C_ChatInfo.GetChatLineSenderName) then return nil end
     local ok, sender = pcall(C_ChatInfo.GetChatLineSenderName, lineID)
     if not ok or type(sender) ~= "string" or sender == "" then return nil end
-    if BDCL_IsSecretValue(sender) then return nil end
-    if Ambiguate then
-        local okAmb, amb = pcall(Ambiguate, sender, "none")
-        if okAmb and type(amb) == "string" and amb ~= "" then
-            sender = amb
-        end
-    end
-    return sender
+    if CL_IsSecretValue(sender) then return nil end
+    return CL_SafeAmbiguate(sender)
 end
 
--- ── 安全取聊天行发送者 GUID ──────────────────────────────────
-local function BDCL_GetChatLineSenderGUID(lineID)
+-- ── 安全读取聊天行发送者 GUID ───────────────────────
+local function CL_GetChatLineSenderGUID(lineID)
     if not (C_ChatInfo and C_ChatInfo.GetChatLineSenderGUID) then return nil end
     local ok, guid = pcall(C_ChatInfo.GetChatLineSenderGUID, lineID)
     if ok and type(guid) == "string" and guid ~= "" then
@@ -579,147 +687,449 @@ local function BDCL_GetChatLineSenderGUID(lineID)
     end
 end
 
--- ── 通过当前队伍 unit 按名字反查职业标识 ────────────────────
-local function BDCL_GetClassFileByName(name)
+-- ── 按名字反查队伍成员职业 ───────────────────────────
+local function CL_GetClassFileByName(name)
     if not name or name == "" then return nil end
-
-    local shortName = Ambiguate(name, "none")   -- ← 剥掉 -服务器名
-
+    local shortName = CL_SafeAmbiguate(name)   
     if UnitName("player") == shortName then
         local _, classFile = UnitClass("player")
         return classFile
     end
-
     local count  = GetNumGroupMembers()
     local prefix = IsInRaid() and "raid" or "party"
     for i = 1, count do
         local unit = prefix .. i
-        if UnitName(unit) == shortName then     -- ← 用 shortName 比
+        if UnitName(unit) == shortName then     -- 用 shortName 比
             local _, classFile = UnitClass(unit)
             return classFile
         end
     end
 end
 
--- ── 为发送者名称附加职业颜色 ────────────────────────────────
--- 优先lineID → GUID → GetPlayerInfoByGUID 路径；缓存缺失时降级到队伍 unit 列表按名字匹配
-local function BDCL_ClassColorNameByLineID(name, lineID)
+-- ── 为发送者名称附加职业颜色 ─────────────────────────────
+local function CL_ClassColorNameByLineID(name, lineID)
     if type(name) ~= "string" or name == "" then return name end
-
+    -- 优先 lineID → GUID → GetPlayerInfoByGUID，失败时按队伍 unit 名字匹配
     local classFile
-    local guid = BDCL_GetChatLineSenderGUID(lineID)
+    local guid = CL_GetChatLineSenderGUID(lineID)
     if guid then
         local dummy, cf = GetPlayerInfoByGUID(guid)
         classFile = cf
     end
     if not classFile then
-        classFile = BDCL_GetClassFileByName(name)
+        classFile = CL_GetClassFileByName(name)
     end
-
     local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
     if not c then return name end
-
     return string.format("|cff%02x%02x%02x%s|r", c.r * 255, c.g * 255, c.b * 255, name)
 end
 
-
--- ── 从聊天行文本中尝试提取 BNplayer 链接的 战网ID ────
-local function BDCL_ExtractBNIDFromText(text)
+-- ── 提取 BNplayer 链接中的战网 ID ────────────────────────
+local function CL_ExtractBNIDFromText(text)
     if type(text) ~= "string" then return nil end
     local id = tonumber(text:match("|HBNplayer:[^:]+:(%d+)"))
     if id and id > 0 then return id end
 end
 
--- ── 通过 sender 名字反查战网账号 ID ─────────────────────────
-local function BDCL_ResolveBnetAccountIdFromSender(sender)
+-- ── 通过发送者名称反查战网账号 ID ──────────────────────────
+local function CL_ResolveBnetAccountIdFromSender(sender)
     if type(sender) ~= "string" or sender == "" then return nil end
     if not (C_BattleNet and C_BattleNet.GetFriendAccountInfo and BNGetNumFriends) then return nil end
-
-    local target = sender
-    if Ambiguate then
-        local ok, amb = pcall(Ambiguate, sender, "none")
-        if ok and type(amb) == "string" and amb ~= "" then target = amb end
-    end
-
+    local target = CL_SafeAmbiguate(sender)
     for i = 1, BNGetNumFriends() do
         local ok, info = pcall(C_BattleNet.GetFriendAccountInfo, i)
         if ok and info and info.bnetAccountID then
             local id = info.bnetAccountID
-
             if info.accountName == target then return id end
             if info.battleTag   == target then return id end
-
             local charName = info.gameAccountInfo and info.gameAccountInfo.characterName
             if charName then
-                local resolvedChar = charName
-                if Ambiguate then
-                    local okAmb, amb = pcall(Ambiguate, charName, "none")
-                    if okAmb and type(amb) == "string" and amb ~= "" then
-                        resolvedChar = amb
-                    end
-                end
+                local resolvedChar = CL_SafeAmbiguate(charName)
                 if resolvedChar == target then return id end
             end
         end
     end
 end
 
--- ── 恢复 BN 密语的真实发送者昵称 ────────────────────────────
--- 依次尝试：文本内 BNplayer 链接 → sender 名反查 → 缓存 → 实时查询。
-local function BDCL_ResolveDeferredBNName(lineID, text)
-    local sender = BDCL_GetChatLineSenderName(lineID)
-
-    local bnID = BDCL_ExtractBNIDFromText(text)
+-- ── 恢复 BN 密语真实发送者昵称 ─────────────────────────────
+local function CL_ResolveDeferredBNName(lineID, text)
+    local sender = CL_GetChatLineSenderName(lineID)
+    -- 依次尝试：文本内 BNplayer 链接 → sender 名反查 → 缓存 → 实时查询
+    local bnID = CL_ExtractBNIDFromText(text)
     if not bnID and sender then
-        bnID = BDCL_ResolveBnetAccountIdFromSender(sender)
+        bnID = CL_ResolveBnetAccountIdFromSender(sender)
     end
-
     if bnID then
         if BNNameCache[bnID] and BNNameCache[bnID].name then
             return BNNameCache[bnID].name
         end
-        local name = ResolveBNDisplayName(bnID)
+        local name = CL_ResolveBNDisplayName(bnID)
         if name then
-            BDCL_SetBNNameCache(bnID, name)
+            CL_SetBNNameCache(bnID, name)
             return name
         end
     end
-
     return (sender and sender ~= "") and sender or "战网好友"
 end
 
-
--- ── 将 RGB 浮点颜色转为 WoW 颜色转义字符串 ──────────────────
-local function BDCL_RGBToHex(r, g, b)
+-- ── 转换 RGB 为 WoW 颜色码 ──────────────────────
+local function CL_RGBToHex(r, g, b)
     r = math.floor((tonumber(r) or 1) * 255 + 0.5)
     g = math.floor((tonumber(g) or 1) * 255 + 0.5)
     b = math.floor((tonumber(b) or 1) * 255 + 0.5)
     return string.format("|cff%02x%02x%02x", r, g, b)
 end
 
--- ── 日志显示层统一格式化：动态拼接时间戳并兼容旧存档 ───────────────
-local function BDCL_FormatLogLineForDisplay(msgData, overrideText, isSearch)
+-- ── 事件频道颜色映射 ─────────────────────────────
+local CL_EventColorKey = {
+    CHAT_MSG_BN_WHISPER           = "BN_WHISPER",
+    CHAT_MSG_BN_WHISPER_INFORM    = "BN_WHISPER_INFORM",
+    CHAT_MSG_WHISPER              = "WHISPER",
+    CHAT_MSG_WHISPER_INFORM       = "WHISPER_INFORM",
+    CHAT_MSG_PARTY                = "PARTY",
+    CHAT_MSG_PARTY_LEADER         = "PARTY_LEADER",
+    CHAT_MSG_RAID                 = "RAID",
+    CHAT_MSG_RAID_LEADER          = "RAID_LEADER",
+    CHAT_MSG_INSTANCE_CHAT        = "INSTANCE_CHAT",
+    CHAT_MSG_INSTANCE_CHAT_LEADER = "INSTANCE_CHAT_LEADER",
+    CHAT_MSG_GUILD                = "GUILD",
+}
+
+-- ── 获取事件频道颜色 ─────────────────────────────
+local function CL_GetColorForEvent(event)
+    local key = CL_EventColorKey[event]
+    local c   = key and ChatTypeInfo and ChatTypeInfo[key]
+    if c then return c.r or 1, c.g or 1, c.b or 1 end
+    return 1, 1, 1
+end
+
+-- ── 延迟消息前缀模板 ─────────────────────────────
+local CL_EventPrefixTemplate = {
+    CHAT_MSG_WHISPER_INFORM       = "**发送给[%s]：|r",
+    CHAT_MSG_BN_WHISPER_INFORM    = "**发送给[%s]：|r",
+    CHAT_MSG_WHISPER              = "**[%s]悄悄地说：|r",
+    CHAT_MSG_BN_WHISPER           = "**[%s]悄悄地说：|r",
+    CHAT_MSG_PARTY                = "**[小队] [%s]：|r",
+    CHAT_MSG_PARTY_LEADER         = "**[队长] [%s]：|r",
+    CHAT_MSG_RAID                 = "**[团队] [%s]：|r",
+    CHAT_MSG_RAID_LEADER          = "**[团队领袖] [%s]：|r",
+    CHAT_MSG_INSTANCE_CHAT        = "**[副本] [%s]：|r",
+    CHAT_MSG_INSTANCE_CHAT_LEADER = "**[副本向导] [%s]：|r",
+    CHAT_MSG_GUILD                = "**[公会] [%s]：|r",
+}
+
+-- ── 拼装延迟消息前缀 ─────────────────────────────
+local function CL_GetPrefixForDeferredEvent(event, sender, prefixColor)
+    local tpl = CL_EventPrefixTemplate[event]
+    if tpl then
+        return prefixColor .. string.format(tpl, sender .. prefixColor)
+    end
+    return prefixColor .. "[" .. sender .. prefixColor .. "]：|r"
+end
+
+-- ── 回查并写入单条延迟消息 ─────────────────────────────
+local function CL_FlushDeferredItem(item)
+    if not item then return end
+
+    local event   = item.event
+    local rawText = CL_GetChatLineText(item.lineID)
+    if not rawText or rawText == "" then return end
+
+    local text = CL_SanitizeMessage(rawText)
+    if not text or text == "" then return end
+
+    -- 解析发送者：BN 密语走昵称恢复，其余走 lineID 反查并染职业色
+    local sender
+    if event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
+        sender = CL_ResolveDeferredBNName(item.lineID, rawText)
+    else
+        local senderName = CL_GetChatLineSenderName(item.lineID) or "?"
+        sender = CL_ClassColorNameByLineID(senderName, item.lineID)
+    end
+
+    local r, g, b = CL_GetColorForEvent(event)
+    local prefixColor = CL_RGBToHex(r, g, b)
+    local prefix = CL_GetPrefixForDeferredEvent(event, sender, prefixColor)
+    local msgTime = tonumber(item.time) or time()
+
+    local finalText = prefix .. prefixColor .. text .. "|r"
+
+    -- tabNames 由入队时已确定；兜底取 item.tabName 或默认帧
+    local tabNames = item.tabNames
+    if type(tabNames) ~= "table" or #tabNames == 0 then
+        tabNames = { item.tabName or "ChatFrame1" }
+    end
+
+    if not frame.ownCharDB then return end
+
+    for _, tabName in ipairs(tabNames) do
+        frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
+        local logData = frame.ownCharDB[tabName]
+
+        local msgEntry = {
+            t          = finalText,
+            --c          = math.floor((r or 1)*255+0.5)*65536 + math.floor((g or 1)*255+0.5)*256 + math.floor((b or 1)*255+0.5),
+            ts         = msgTime,
+            preColored = true,
+        }
+
+        table.insert(logData, msgEntry)
+        CL_TrimLogData(logData)
+
+        -- 主面板：始终拉到最新页底部
+        if BDCL_MainFrame
+            and BDCL_MainFrame:IsShown()
+            and BDCL_MainFrame.currentTab == tabName
+        then
+            local pageSize = CL_PAGE_SIZE
+            BDCL_MainFrame.totalLines = #logData
+            BDCL_MainFrame.totalPages = math.max(1, math.ceil(#logData / pageSize))
+            BDCL_MainFrame.currentPage = BDCL_MainFrame.totalPages
+            BDCL_MainFrame.RenderLog(tabName, "bottom")
+        end
+
+    end
+end
+
+-- ── 轮询延迟消息队列 ─────────────────────────────
+local function CL_DeferPump()
+    if #CL_deferQueue == 0 then
+        CL_deferPollActive = false
+        return
+    end
+    if CL_IsChatMessagingLocked() then
+        if not CL_deferPollActive then
+            CL_deferPollActive = true
+            C_Timer.After(0.3, function()
+                CL_deferPollActive = false
+                CL_DeferPump()
+            end)
+        end
+        return
+    end
+    -- lockdown 已解除：处理队首一条，剩余在下一帧继续
+    CL_deferPollActive = false
+    local item = table.remove(CL_deferQueue, 1)
+    if item then CL_FlushDeferredItem(item) end
+    if #CL_deferQueue > 0 then C_Timer.After(0, CL_DeferPump) end
+end
+
+-- ── 保存延迟消息队列 ─────────────────────────────
+CL_SaveDeferredQueue = function()
+    LNuiChatDB = LNuiChatDB or {}
+    if #CL_deferQueue == 0 then
+        LNuiChatDB.pendingDeferred = nil
+        return
+    end
+    local pending = {}
+    for _, item in ipairs(CL_deferQueue) do
+        if type(item.lineID) == "number" and item.lineID > 0 then
+            table.insert(pending, {
+                event    = item.event,
+                lineID   = item.lineID,
+                tabNames = item.tabNames,
+                t        = item.time,
+            })
+        end
+    end
+    LNuiChatDB.pendingDeferred = #pending > 0 and pending or nil
+end
+
+-- ── 恢复延迟消息队列 ─────────────────────────────
+CL_RestoreDeferredQueue = function()
+    if not LNuiChatDB or type(LNuiChatDB.pendingDeferred) ~= "table" then return end
+    local pending = LNuiChatDB.pendingDeferred
+    LNuiChatDB.pendingDeferred = nil
+    for _, item in ipairs(pending) do
+        if type(item.event) == "string"
+            and type(item.lineID) == "number"
+            and item.lineID > 0
+        then
+            table.insert(CL_deferQueue, {
+                event    = item.event,
+                lineID   = item.lineID,
+                tabNames = item.tabNames or { "ChatFrame1" },
+                time     = item.t or time(),
+            })
+        end
+    end
+    if #CL_deferQueue > 0 then
+        CL_DeferPump()
+    end
+end
+
+-- ── 受限聊天事件入口 ─────────────────────────────
+local CL_deferFrame = CreateFrame("Frame")
+local CL_DeferredEvents = {
+    "CHAT_MSG_WHISPER",           "CHAT_MSG_WHISPER_INFORM",
+    "CHAT_MSG_BN_WHISPER",        "CHAT_MSG_BN_WHISPER_INFORM",
+    "CHAT_MSG_PARTY",             "CHAT_MSG_PARTY_LEADER",
+    "CHAT_MSG_RAID",              "CHAT_MSG_RAID_LEADER",
+    "CHAT_MSG_INSTANCE_CHAT",     "CHAT_MSG_INSTANCE_CHAT_LEADER",
+    "CHAT_MSG_GUILD",
+}
+
+for _, event in ipairs(CL_DeferredEvents) do
+    CL_deferFrame:RegisterEvent(event)
+end
+
+CL_deferFrame:SetScript("OnEvent", function(self, event, ...)
+    if not sessionStarted then return end
+    -- 只在聊天锁定期间接管；不扫描事件参数，避免污染系统发送链路
+    if not CL_IsChatMessagingLocked() then return end
+    local tabNames = CL_TabNamesForEvent(event)
+    CL_RecordLockdownNotice()
+
+    local lineID = CL_CaptureLineID(...)
+    if not lineID then return end
+    table.insert(CL_deferQueue, {
+        event    = event,
+        lineID   = lineID,
+        tabNames = tabNames,
+        time     = time(),
+    })
+    CL_DeferPump()
+end)
+
+
+
+-- ==========================================
+-- 第五部分：面板通用函数
+-- ==========================================
+local CL_InsertIntoMemo
+
+-- ── 保存数值四舍五入 ─────────────────────────────
+local function CL_RoundSavedValue(v)
+    return math.floor((tonumber(v) or 0) * 1000 + 0.5) / 1000
+end
+
+-- ── 判断玩家移动状态 ─────────────────────────────
+local function CL_CheckMoving()
+    if IsPlayerMoving() then return true end
+    --if IsFalling() then return true end       --原地跳跃？
+    if IsFlying() or IsSwimming() then
+        local keys = { GetBindingKey("JUMP") }
+        for _, k in ipairs(keys) do
+            if k and IsKeyDown(k) then return true end
+        end
+    end
+    return false
+end
+
+-- ── 启动移动状态轮询 ─────────────────────────────
+local function CL_StartMoveTicker(owner, onChanged)
+    if owner.CL_MoveTicker then return end
+    owner.CL_IsMoving = CL_CheckMoving()
+    onChanged(owner.CL_IsMoving)
+    owner.CL_MoveTicker = C_Timer.NewTicker(0.1, function()
+        local moving = CL_CheckMoving()
+        if moving ~= owner.CL_IsMoving then
+            owner.CL_IsMoving = moving
+            onChanged(moving)
+        end
+    end)
+end
+
+-- ── 停止移动状态轮询 ─────────────────────────────
+local function CL_StopMoveTicker(owner)
+    if owner.CL_MoveTicker then
+        owner.CL_MoveTicker:Cancel()
+        owner.CL_MoveTicker = nil
+    end
+end
+
+-- ── 启用编辑框滚轮滚动 ─────────────────────────────
+local function CL_EnableEditBoxWheelScroll(scrollFrame, editBox)
+    if not scrollFrame or not editBox then return end
+    local function OnWheel(_, delta)
+        local _, fontSize = editBox:GetFont()
+        local lineHeight  = (tonumber(fontSize) or 16) + (tonumber(CL_Config.LineSpacing) or 0)
+        local scrollLines = math.max(1, tonumber(CL_Config.ScrollLines) or 5)
+        local maxScroll   = math.max(0, editBox:GetHeight() - scrollFrame:GetHeight())
+        local new         = math.max(0, math.min(maxScroll, scrollFrame:GetVerticalScroll() - delta * scrollLines * lineHeight))
+        scrollFrame:SetVerticalScroll(new)
+        if scrollFrame.scrollBar then
+            scrollFrame.scrollBar:SetValue(new)
+        end
+    end
+    scrollFrame:EnableMouseWheel(true)
+    scrollFrame:SetScript("OnMouseWheel", OnWheel)
+    editBox:EnableMouseWheel(true)
+    editBox:SetScript("OnMouseWheel", OnWheel)
+end
+
+-- ── 创建右下角缩放按钮 ─────────────────────────────
+local function CL_CreateResizeButton(parentFrame, size, xOfs, yOfs)
+    local resizeBtn = CreateFrame("Button", nil, parentFrame)
+    resizeBtn:SetSize(size, size)
+    resizeBtn:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", xOfs, yOfs)
+    resizeBtn:SetFrameLevel(parentFrame:GetFrameLevel() + 20)
+    local resizeTex = resizeBtn:CreateTexture(nil, "OVERLAY")
+    resizeTex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    resizeTex:SetAllPoints(resizeBtn)
+    resizeBtn:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    resizeBtn:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    return resizeBtn
+end
+
+-- ── 绑定通用缩放拖拽逻辑 ─────────────────────────────
+local function CL_AttachResizeBehavior(btn, targetFrame, minW, minH, callbacks)
+    callbacks = callbacks or {}
+    btn:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        local startMouseX, startMouseY = GetCursorPosition()
+        local startW, startH = targetFrame:GetWidth(), targetFrame:GetHeight()
+        local maxW = math.floor(UIParent:GetWidth() * 0.9)
+        local maxH = math.floor(UIParent:GetHeight() * 0.9)
+        local scale = targetFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        local left = targetFrame:GetLeft() * scale
+        local top = targetFrame:GetTop() * scale
+        targetFrame:ClearAllPoints()
+        targetFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        if callbacks.onStart then callbacks.onStart(targetFrame, self) end
+        self:SetScript("OnUpdate", function()
+            local curX, curY = GetCursorPosition()
+            local frameScale = targetFrame:GetEffectiveScale()
+            local dx = (curX - startMouseX) / frameScale
+            local dy = (startMouseY - curY) / frameScale
+            targetFrame:SetSize(
+                math.max(minW, math.min(maxW, startW + dx)),
+                math.max(minH, math.min(maxH, startH + dy))
+            )
+            if callbacks.onResize then callbacks.onResize(targetFrame, self) end
+        end)
+    end)
+    btn:SetScript("OnMouseUp", function(self, button)
+        if button ~= "LeftButton" then return end
+        self:SetScript("OnUpdate", nil)
+        if callbacks.onFinish then callbacks.onFinish(targetFrame, self) end
+    end)
+end
+
+-- ── 格式化日志显示行 ─────────────────────────────
+local function CL_FormatLogLineForDisplay(msgData, overrideText, isSearch, logIdx)
     if not msgData then return "" end
-
     local text = overrideText or msgData.t or ""
-
     if msgData.isSeparator then
         return text
     end
-
-    -- 动态生成时间戳前缀 (兼容旧存档：旧存档没有 ts，时间已固化在正文里)
+    
     local timePrefix = ""
     if msgData.ts then
+        local timeStr
         if isSearch then
-            timePrefix = date("|cffA0A0A0[%m-%d %H:%M:%S] |r", msgData.ts)
+            timeStr = date("[%m-%d %H:%M:%S]", msgData.ts)
         else
-            timePrefix = date("|cffA0A0A0[%H:%M:%S] |r", msgData.ts)
+            timeStr = date("[%H:%M:%S]", msgData.ts)
+        end
+        if logIdx then
+            timePrefix = "|cffA0A0A0|Hbdcl:" .. logIdx .. "|h" .. timeStr .. "|h|r "
+        else
+            timePrefix = "|cffA0A0A0" .. timeStr .. " |r"
         end
     end
 
-    if msgData.preColored then
-        return timePrefix .. text .. "|r"
-    end
+    if msgData.preColored then return timePrefix .. text .. "|r" end
 
     local rr, gg, bb
     if msgData.c then
@@ -735,233 +1145,118 @@ local function BDCL_FormatLogLineForDisplay(msgData, overrideText, isSearch)
     return string.format("%s|cff%02x%02x%02x%s|r", timePrefix, rr, gg, bb, text)
 end
 
--- 事件名到 ChatTypeInfo 键名的映射，用于取频道原生颜色
-local BDCL_EventColorKey = {
-    CHAT_MSG_BN_WHISPER           = "BN_WHISPER",
-    CHAT_MSG_BN_WHISPER_INFORM    = "BN_WHISPER_INFORM",
-    CHAT_MSG_WHISPER              = "WHISPER",
-    CHAT_MSG_WHISPER_INFORM       = "WHISPER_INFORM",
-    CHAT_MSG_PARTY                = "PARTY",
-    CHAT_MSG_PARTY_LEADER         = "PARTY_LEADER",
-    CHAT_MSG_RAID                 = "RAID",
-    CHAT_MSG_RAID_LEADER          = "RAID_LEADER",
-    CHAT_MSG_INSTANCE_CHAT        = "INSTANCE_CHAT",
-    CHAT_MSG_INSTANCE_CHAT_LEADER = "INSTANCE_CHAT_LEADER",
-    CHAT_MSG_GUILD                = "GUILD",
-}
 
--- ── 取事件对应的频道颜色（RGB 三值）────────────────────────
-local function BDCL_GetColorForEvent(event)
-    local key = BDCL_EventColorKey[event]
-    local c   = key and ChatTypeInfo and ChatTypeInfo[key]
-    if c then return c.r or 1, c.g or 1, c.b or 1 end
-    return 1, 1, 1
+-- ── 超链接互动 ───────────────────────────────
+-- 记录鼠标按下位置，用于区分点击链接和拖拽选中文本
+local function CL_RecordHLinkMouseDown(self)
+    self.CL_LinkMouseX, self.CL_LinkMouseY = GetCursorPosition()
+    self.CL_LinkMouseDownTime = GetTime()
 end
 
--- 各事件类型的前缀模板，%s 占位发送者名称（含颜色重置后缀）
-local BDCL_EventPrefixTemplate = {
-    CHAT_MSG_WHISPER_INFORM       = "**发送给[%s]：|r",
-    CHAT_MSG_BN_WHISPER_INFORM    = "**发送给[%s]：|r",
-    CHAT_MSG_WHISPER              = "**[%s]悄悄地说：|r",
-    CHAT_MSG_BN_WHISPER           = "**[%s]悄悄地说：|r",
-    CHAT_MSG_PARTY                = "**[小队] [%s]：|r",
-    CHAT_MSG_PARTY_LEADER         = "**[队长] [%s]：|r",
-    CHAT_MSG_RAID                 = "**[团队] [%s]：|r",
-    CHAT_MSG_RAID_LEADER          = "**[团队领袖] [%s]：|r",
-    CHAT_MSG_INSTANCE_CHAT        = "**[副本] [%s]：|r",
-    CHAT_MSG_INSTANCE_CHAT_LEADER = "**[副本向导] [%s]：|r",
-    CHAT_MSG_GUILD                = "**[公会] [%s]：|r",
-}
+-- 鼠标移动超过 12 像素视为拖拽，不触发普通链接打开
+local function CL_WasHLinkDragged(self)
+    local sx, sy = self.CL_LinkMouseX, self.CL_LinkMouseY
+    if not sx or not sy then return false end
+    -- 旧鼠标坐标超过 1 秒后失效，避免误挡下一次左键点击
+    if self.CL_LinkMouseDownTime and GetTime() - self.CL_LinkMouseDownTime > 1 then return false end
+    local x, y = GetCursorPosition()
+    local dx, dy = x - sx, y - sy
+    return (dx * dx + dy * dy) > 144
+end
 
--- ── 根据事件类型拼装消息前缀 ────────────────────────────────
-local function BDCL_GetPrefixForDeferredEvent(event, sender, prefixColor)
-    local tpl = BDCL_EventPrefixTemplate[event]
-    if tpl then
-        return prefixColor .. string.format(tpl, sender .. prefixColor)
+-- 把 tooltip 放到鼠标右下，并在悬停期间持续跟随鼠标
+local function CL_PositionHLinkTooltip(owner)
+    local tooltip = owner and owner.CL_HLinkTooltip or GameTooltip
+    if not tooltip or not tooltip:IsShown() then return end
+    local scale = UIParent:GetEffectiveScale()
+    local x, y = GetCursorPosition()
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale + 18, y / scale - 18)
+end
+
+local function CL_ShowHLinkHint(self, hintText)
+    if not self or not GameTooltip or not hintText then return false end
+    if BattlePetTooltip then BattlePetTooltip:Hide() end
+    self.CL_HLinkTooltip = GameTooltip
+    GameTooltip:SetOwner(self, "ANCHOR_NONE")
+    GameTooltip:ClearLines()
+    GameTooltip:AddLine(hintText, 0.50, 0.80, 1.00, true)
+    GameTooltip:Show()
+    CL_PositionHLinkTooltip(self)
+    self:SetScript("OnUpdate", CL_PositionHLinkTooltip)
+    return true
+end
+
+-- 普通游戏链接悬停时显示 GameTooltip，失败时静默隐藏
+local function CL_ShowHLinkTooltip(self, link, text)
+    local linkType = CL_GetHLinkType(link)
+    if not CL_IsAllowedLogHLinkType(link) then return end
+    local hintText = linkType and CL_SimpleHoverHints[linkType]
+    -- 测试超链接实际类型
+    -- print("BDCL hover linkType =", tostring(linkType), "text =", tostring(text), "link =", tostring(link))
+    if hintText then
+        CL_ShowHLinkHint(self, hintText)
+        return
     end
-    return prefixColor .. "[" .. sender .. prefixColor .. "]：|r"
+
+    if not linkType or not CL_SystemTooltipLinkTypes[linkType] then return end
+    if not GameTooltip then return end
+    if BattlePetTooltip then BattlePetTooltip:Hide() end
+    self.CL_HLinkTooltip = GameTooltip
+    GameTooltip:SetOwner(self, "ANCHOR_NONE")
+    local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, link)
+    if not ok then
+        GameTooltip:Hide()
+        self.CL_HLinkTooltip = nil
+        return
+    end
+    GameTooltip:Show()
+    CL_PositionHLinkTooltip(self)
+    self:SetScript("OnUpdate", CL_PositionHLinkTooltip)
 end
 
--- ── lockdown 解除后，回查单条延迟消息并写入日志 ──────────────
-local function BDCL_FlushDeferredItem(item)
-    if not item then return end
+-- 鼠标离开链接时隐藏 tooltip
+local function CL_HideHLinkTooltip(self)
+    self:SetScript("OnUpdate", nil)
+    self.CL_HLinkTooltip = nil
+    if GameTooltip then GameTooltip:Hide() end
+    if BattlePetTooltip then BattlePetTooltip:Hide() end
+end
 
-    local event   = item.event
-    local rawText = BDCL_GetChatLineText(item.lineID)
-    if not rawText or rawText == "" then return end
+-- 左键打开白名单游戏链接
+local function CL_OpenAllowedHLink(link, text, button)
+    if CL_IsHLinkClickRestricted() then
+        return
+    end
 
-    local text = SanitizeMessage(rawText)
-    if not text or text == "" or text == "[???]" then return end
-
-    -- 解析发送者：BN 密语走昵称恢复，其余走 lineID 反查并染职业色
-    local sender
-    if event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
-        sender = BDCL_ResolveDeferredBNName(item.lineID, rawText)
+    if CL_IsAllowedLogHLinkType(link) then
+        if button ~= "LeftButton" or not SetItemRef then return end
+        -- 锁定期间禁止从 BDChatLog 的链接插入聊天输入框，避免 taint 后阻塞 SendChatMessage
+        if CL_IsChatMessagingLocked() and IsModifiedClick and IsModifiedClick("CHATLINK") then return end
     else
-        sender = BDCL_GetChatLineSenderName(item.lineID) or "?"
-        sender = BDCL_ClassColorNameByLineID(sender, item.lineID)
-    end
-
-    local r, g, b = BDCL_GetColorForEvent(event)
-    local prefixColor = BDCL_RGBToHex(r, g, b)
-    local prefix = BDCL_GetPrefixForDeferredEvent(event, sender, prefixColor)
-    local msgTime = tonumber(item.time) or time()
-
-    local finalText = prefix .. prefixColor .. text .. "|r"
-
-    -- tabNames 由入队时已确定；兜底取 item.tabName 或默认帧
-    local tabNames = item.tabNames
-    if type(tabNames) ~= "table" or #tabNames == 0 then
-        tabNames = { item.tabName or "ChatFrame1" }
-    end
-
-    if not frame.currentCharDB then return end
-
-    for _, tabName in ipairs(tabNames) do
-        frame.currentCharDB[tabName] = frame.currentCharDB[tabName] or {}
-        local logData = frame.currentCharDB[tabName]
-
-        local msgEntry = {
-            t          = finalText,
-            ts         = msgTime,
-            preColored = true,
-        }
-
-        table.insert(logData, msgEntry)
-        BDCL_TrimLogData(logData)
-
-        -- 主面板：始终拉到最新页底部
-        if BDCL_MainFrame
-            and BDCL_MainFrame:IsShown()
-            and BDCL_MainFrame.currentTab == tabName
-        then
-            local pageSize = BDCL_Config.PageSize or 100
-            BDCL_MainFrame.totalLines = #logData
-            BDCL_MainFrame.totalPages = math.max(1, math.ceil(#logData / pageSize))
-            BDCL_MainFrame.currentPage = BDCL_MainFrame.totalPages
-            BDCL_MainFrame.RenderLog(tabName, "bottom")
-        end
-    end
-end
-
--- ── 定时泵  ─────────
-local function BDCL_DeferPump()
-    if #BDCL_deferQueue == 0 then
-        BDCL_deferPollActive = false
         return
     end
-
-    if BDCL_InLockdown() then
-        if not BDCL_deferPollActive then
-            BDCL_deferPollActive = true
-            C_Timer.After(0.3, function()
-                BDCL_deferPollActive = false
-                BDCL_DeferPump()
-            end)
-        end
-        return
-    end
-
-    -- lockdown 已解除：处理队首一条，剩余在下一帧继续
-    BDCL_deferPollActive = false
-    local item = table.remove(BDCL_deferQueue, 1)
-    if item then BDCL_FlushDeferredItem(item) end
-    if #BDCL_deferQueue > 0 then C_Timer.After(0, BDCL_DeferPump) end
-end
-
--- ── Reload 前将延迟队列中的 lineID 持久化到存档 ───────────────
-BDCL_SaveDeferredQueue = function()
-    LNuiChatDB = LNuiChatDB or {}
-    if #BDCL_deferQueue == 0 then
-        LNuiChatDB.pendingDeferred = nil
-        return
-    end
-    local pending = {}
-    for _, item in ipairs(BDCL_deferQueue) do
-        if type(item.lineID) == "number" and item.lineID > 0 then
-            table.insert(pending, {
-                event    = item.event,
-                lineID   = item.lineID,
-                tabNames = item.tabNames,
-                t        = item.time,
-            })
-        end
-    end
-    LNuiChatDB.pendingDeferred = #pending > 0 and pending or nil
-end
-
--- ── Reload 后从存档还原延迟队列，重新触发补查 ─────────────────
-BDCL_RestoreDeferredQueue = function()
-    if not LNuiChatDB or type(LNuiChatDB.pendingDeferred) ~= "table" then return end
-    local pending = LNuiChatDB.pendingDeferred
-    LNuiChatDB.pendingDeferred = nil
-    for _, item in ipairs(pending) do
-        if type(item.event) == "string"
-            and type(item.lineID) == "number"
-            and item.lineID > 0
-        then
-            table.insert(BDCL_deferQueue, {
-                event    = item.event,
-                lineID   = item.lineID,
-                tabNames = item.tabNames or { "ChatFrame1" },
-                time     = item.t or time(),
-            })
-        end
-    end
-    if #BDCL_deferQueue > 0 then
-        BDCL_DeferPump()
+    local chatFrame = SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME or ChatFrame1
+    if chatFrame then
+        pcall(SetItemRef, link, text, button, nil)
     end
 end
 
-
--- ── 事件监听：捕获受限消息并入队 ────────────────────────────
-local BDCL_deferFrame = CreateFrame("Frame")
-
-local BDCL_DeferredEvents = {
-    "CHAT_MSG_WHISPER",           "CHAT_MSG_WHISPER_INFORM",
-    "CHAT_MSG_BN_WHISPER",        "CHAT_MSG_BN_WHISPER_INFORM",
-    "CHAT_MSG_PARTY",             "CHAT_MSG_PARTY_LEADER",
-    "CHAT_MSG_RAID",              "CHAT_MSG_RAID_LEADER",
-    "CHAT_MSG_INSTANCE_CHAT",     "CHAT_MSG_INSTANCE_CHAT_LEADER",
-    "CHAT_MSG_GUILD",
-}
-
-for _, event in ipairs(BDCL_DeferredEvents) do
-    BDCL_deferFrame:RegisterEvent(event)
+-- 给日志和备忘录 EditBox 统一启用链接、tooltip、拖拽坐标记录
+local function CL_EnableSafeHLinks(editBox)
+    editBox:SetHyperlinksEnabled(true)
+    editBox:HookScript("OnMouseDown", CL_RecordHLinkMouseDown)
+    editBox:SetScript("OnHyperlinkEnter", CL_ShowHLinkTooltip)
+    editBox:SetScript("OnHyperlinkLeave", CL_HideHLinkTooltip)
 end
-
-BDCL_deferFrame:SetScript("OnEvent", function(self, event, ...)
-    if not sessionStarted then return end
-
-    -- 仅在 lockdown 中或参数含受保护值时才接管，平时放行给正常 hook
-    local inLockdown = BDCL_InLockdown()
-    local hasSecret  = BDCL_HasSecretArgs(...)
-    if not inLockdown and not hasSecret then return end
-
-    local lineID = BDCL_CaptureLineID(...)
-    if not lineID then return end
-
-    local tabNames = BDCL_TabNamesForEvent(event)
-
-    -- 每个目标标签页各占一次计数，告知 AddMessage hook 跳过对应的 [???]
-    BDCL_skipDeferredCount = BDCL_skipDeferredCount + #tabNames
-
-    table.insert(BDCL_deferQueue, {
-        event    = event,
-        lineID   = lineID,
-        tabNames = tabNames,
-        time     = time(),
-    })
-
-    BDCL_DeferPump()
-end)
 
 
 
 -- ==========================================
--- 第五部分：UI 面板
+-- 第六部分：聊天日志面板
 -- ==========================================
-local function EnsureUI()
+
+local function CL_EnsureMainFrame()
 
     if BDCL_MainFrame then
         local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
@@ -970,11 +1265,10 @@ local function EnsureUI()
         return
     end
 
-    -- ── 主框架 ───────────────────────────────────────────────────────────────
+    -- ── 主框架 ─────────────────────────────────────────
     local MainFrame = CreateFrame("Frame", "BDCL_MainFrame", UIParent, "ButtonFrameTemplate")
-    MainFrame:SetSize(850, 730)
-    MainFrame:SetFrameStrata("TOOLTIP")--层次
-    MainFrame:SetFrameLevel(100)--层次
+    MainFrame:SetFrameStrata("HIGH")
+    MainFrame:SetSize(850, 700)
     MainFrame.CloseButton:SetScript("OnClick", function()
         MainFrame:Hide()
     end)
@@ -990,7 +1284,7 @@ local function EnsureUI()
         MainFrame:ClearAllPoints()
         MainFrame:SetPoint(unpack(LNuiChatDB.position))
     else
-        MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 100)
     end
 
     -- 恢复上次保存的窗口尺寸
@@ -1002,8 +1296,7 @@ local function EnsureUI()
         table.insert(UISpecialFrames, "BDCL_MainFrame")
     end
 
-
-    -- ── 左上角职业头像 ───────────────────────────────────────────────────────
+    -- ── 左上角职业头像 ────────────────────────────────────
     local _, classTag = UnitClass("player")
     local classIcon   = "Interface\\TargetingFrame\\UI-Classes-Circles"
     local classCoords = CLASS_ICON_TCOORDS[classTag]
@@ -1016,8 +1309,7 @@ local function EnsureUI()
         end
     end
 
-
-    -- ── 透明度动态控制 ──────────────────────────────────────────────────────
+    -- ── 透明度动态控制 ───────────────────────────────────
     local alpha_Stand_BG  = 1.0     --静止时背景透明度
     local alpha_Move_Text = 0.7     --移动时文字透明度
     local alpha_Move_BG   = 0.3     --移动时背景透明度
@@ -1031,7 +1323,6 @@ local function EnsureUI()
             tex:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
         end
     end
-
     local function UpdateAlpha()
         if isDragging or isMoving then
             for _, tex in pairs(BackgroundTextures) do
@@ -1045,42 +1336,26 @@ local function EnsureUI()
             MainFrame:SetAlpha(1.0)
         end
     end
-
-    local function CheckMoving()
-        if IsPlayerMoving() then return true end
-        --if IsFalling() then return true end       --地面跳跃是否透明再说吧。。
-        if IsFlying() or IsSwimming() then
-            local keys = { GetBindingKey("JUMP") }
-            for _, k in ipairs(keys) do
-                if k and IsKeyDown(k) then return true end
-            end
-        end
-        return false
+    local function OnMoveChanged(moving)
+        isMoving = moving
+        UpdateAlpha()
     end
-
-    local moveTicker = nil
-    local function StartMoveTicker()
-        if not moveTicker then
-            moveTicker = C_Timer.NewTicker(0.1, function()
-                local moving = CheckMoving()
-                if moving ~= isMoving then
-                    isMoving = moving
-                    UpdateAlpha()
-                end
-            end)
-        end
+    
+    -- ── 保存主面板位置尺寸 ──────────────────────────────────
+    local function SaveMainFrameLayout()
+        local point, relativeTo, relativePoint, xOfs, yOfs = MainFrame:GetPoint()
+        LNuiChatDB.position = {
+            point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint,
+            CL_RoundSavedValue(xOfs), CL_RoundSavedValue(yOfs),
+        }
+        LNuiChatDB.size = {
+            CL_RoundSavedValue(MainFrame:GetWidth()),
+            CL_RoundSavedValue(MainFrame:GetHeight()),
+        }
     end
-    local function StopMoveTicker()
-        if moveTicker then
-            moveTicker:Cancel()
-            moveTicker = nil
-        end
-    end
-
-    UpdateAlpha()
-    MainFrame:HookScript("OnShow", StartMoveTicker)
-    MainFrame:HookScript("OnHide", StopMoveTicker)
-    StartMoveTicker()
+    MainFrame:HookScript("OnShow", function() CL_StartMoveTicker(MainFrame, OnMoveChanged) end)
+    MainFrame:HookScript("OnHide", function() CL_StopMoveTicker(MainFrame) end)
+    CL_StartMoveTicker(MainFrame, OnMoveChanged)
     MainFrame:SetScript("OnDragStart", function(self)
         self:StartMoving()
         isDragging = true
@@ -1090,116 +1365,46 @@ local function EnsureUI()
         self:StopMovingOrSizing()
         isDragging = false
         UpdateAlpha()
-        if not LNuiChatDB.position then LNuiChatDB.position = {} end
-        local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
-        LNuiChatDB.position = {
-            point, relativeTo and relativeTo:GetName() or "UIParent", relativePoint,
-            math.floor(xOfs * 1000 + 0.5) / 1000,
-            math.floor(yOfs * 1000 + 0.5) / 1000,
-        }
+        SaveMainFrameLayout()
     end)
 
 
-    -- ── 右下角拖拽缩放按钮 ───────────────────────────────────────────────────
-    local resizeBtn = CreateFrame("Button", nil, MainFrame)
-    resizeBtn:SetSize(16, 16)
-    resizeBtn:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -4, 4)
-    resizeBtn:SetFrameLevel(MainFrame:GetFrameLevel() + 20)
-
-    -- 绘制右下角三角形缩放图标
-    local resizeTex = resizeBtn:CreateTexture(nil, "OVERLAY")
-    resizeTex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-    resizeTex:SetAllPoints(resizeBtn)
-    resizeBtn:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-    resizeBtn:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-
-    -- 缩放尺寸
-    local minW, minH = 670, 120
-    local maxW, maxH
-    local startMouseX, startMouseY, startW, startH
-
-    resizeBtn:SetScript("OnMouseDown", function(self, button)
-        if button ~= "LeftButton" then return end
-
-        -- 每次拖拽前动态获取屏幕上限（兼容中途改 UI 缩放）
-        maxW = math.floor(UIParent:GetWidth()  * 0.9)
-        maxH = math.floor(UIParent:GetHeight() * 0.9)
-
-        startMouseX, startMouseY = GetCursorPosition()
-        startW = MainFrame:GetWidth()
-        startH = MainFrame:GetHeight()
-
-        -- 固定左上角锚点，防止窗口乱，乘以相对缩放比
-        local scale = MainFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        local left  = MainFrame:GetLeft() * scale
-        local top   = MainFrame:GetTop()  * scale
-        MainFrame:ClearAllPoints()
-        MainFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-
-        isDragging = true
-        UpdateAlpha()
-
-        -- 按下时动态开启 OnUpdate 监听
-        self:SetScript("OnUpdate", function()
-            local curX, curY = GetCursorPosition()
-            local frameScale = MainFrame:GetEffectiveScale()
-            local dx = (curX - startMouseX) / frameScale
-            local dy = (startMouseY - curY) / frameScale  -- Y 轴方向相反（向下拖是变大）
-            local newW = math.max(minW, math.min(maxW, startW + dx))
-            local newH = math.max(minH, math.min(maxH, startH + dy))
-            MainFrame:SetSize(newW, newH)
-
+    -- ── 右下角拖拽缩放按钮 ──────────────────────────────────
+    local resizeBtn = CL_CreateResizeButton(MainFrame, 16, -4, 4)
+    CL_AttachResizeBehavior(resizeBtn, MainFrame, 670, 240, {       --主面板最小尺寸
+        onStart = function()
+            isDragging = true
+            UpdateAlpha()
+        end,
+        onResize = function()
             if MainFrame.EditBox and MainFrame.ScrollFrame then
                 MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
             end
             if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
-        end)
-    end)
+        end,
+        onFinish = function()
+            isDragging = false
+            UpdateAlpha()
+            SaveMainFrameLayout()
 
-    resizeBtn:SetScript("OnMouseUp", function(self, button)
-        if button ~= "LeftButton" then return end
-
-        -- 松开鼠标，立刻停掉 OnUpdate
-        self:SetScript("OnUpdate", nil)
-        isDragging = false
-        UpdateAlpha()
-
-        local w = MainFrame:GetWidth()
-        local h = MainFrame:GetHeight()
-        LNuiChatDB.size = {
-            math.floor(w * 1000 + 0.5) / 1000,
-            math.floor(h * 1000 + 0.5) / 1000,
-        }
-
-        local point, relativeTo, relativePoint, xOfs, yOfs = MainFrame:GetPoint()
-        LNuiChatDB.position = {
-            point,
-            relativeTo and relativeTo:GetName() or "UIParent",
-            relativePoint,
-            math.floor(xOfs * 1000 + 0.5) / 1000,
-            math.floor(yOfs * 1000 + 0.5) / 1000,
-        }
-
-        -- 刷新内部布局
-        if MainFrame.EditBox and MainFrame.ScrollFrame then
-            MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
-            if MainFrame.currentTab then
-                MainFrame.RenderLog(MainFrame.currentTab, "preserve")
+            -- 刷新内部布局
+            if MainFrame.EditBox and MainFrame.ScrollFrame then
+                MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
+                if MainFrame.currentTab then
+                    MainFrame.RenderLog(MainFrame.currentTab, "preserve")
+                end
+                if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
             end
-            if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
-        end
-    end)
+        end,
+    })
 
 
     -- ── 标题：当前标签页名称（由 RenderLog 动态更新）─────────────────────────
     local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     titleText:SetPoint("TOP", MainFrame, "TOP", 17, -33)
 
-
     -- ── 角色切换器 ───────────────────────────────────────────────────────────
     local currentCharKey = UnitName("player") .. "-" .. GetRealmName()
-
-    -- 角色切换器按钮（带圆角金边框）
     local btnSwitchChar = CreateFrame("Button", "BDCL_SwitchCharBtn", MainFrame, "BackdropTemplate")
     btnSwitchChar:SetSize(200, 25)
     btnSwitchChar:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 58, -30)
@@ -1214,23 +1419,29 @@ local function EnsureUI()
     })
     btnSwitchChar:SetBackdropColor(0, 0, 0, 0)
     btnSwitchChar:SetBackdropBorderColor(0.8, 0.65, 0.2, 1)
-
+    
     -- 按钮内的角色名
     local switchLabel = btnSwitchChar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     switchLabel:SetPoint("CENTER", 0, 0)
 
-    local function UpdateSwitchLabel(charKey)
-        if charKey == currentCharKey then
+    -- 应用角色标签颜色
+    local function ApplyCharLabelColor(fontStr, isCurrentChar)
+        if isCurrentChar then
             local _, classTag = UnitClass("player")
             local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classTag]
             if color then
-                switchLabel:SetTextColor(color.r, color.g, color.b)
+                fontStr:SetTextColor(color.r, color.g, color.b)
             else
-                switchLabel:SetTextColor(1, 1, 1)
+                fontStr:SetTextColor(1, 1, 1)
             end
         else
-            switchLabel:SetTextColor(0.6, 0.6, 0.6)
+            fontStr:SetTextColor(0.6, 0.6, 0.6)
         end
+    end
+
+    -- 更新角色切换按钮文本
+    local function UpdateSwitchLabel(charKey)
+        ApplyCharLabelColor(switchLabel, charKey == currentCharKey)
         switchLabel:SetText(charKey)
     end
 
@@ -1238,8 +1449,7 @@ local function EnsureUI()
 
     -- 角色列表下拉菜单框
     local charMenu = CreateFrame("Frame", "BDCL_CharMenu", MainFrame, "BackdropTemplate")
-    charMenu:SetFrameStrata("TOOLTIP")--层次
-    charMenu:SetFrameLevel(MainFrame:GetFrameLevel() + 10)--层次
+    charMenu:SetFrameStrata("DIALOG")
     charMenu:SetBackdrop({
         bgFile   = "Interface\\ChatFrame\\ChatFrameBackground",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -1263,7 +1473,7 @@ local function EnsureUI()
             end
         end
         table.sort(chars, function(a, b)
-            local order = BDCL_Config.CharOrder or {}
+            local order = CL_Config.CharOrder or {}
             local ia, ib = 999, 999
             for i, v in ipairs(order) do
                 if v == a then ia = i end
@@ -1290,16 +1500,9 @@ local function EnsureUI()
             local row = charMenu.rows[idx]
             row:SetPoint("TOPLEFT", charMenu, "TOPLEFT", 6, -(6 + (idx - 1) * rowH))
             row.lbl:SetText(charKey)
-            if charKey == currentCharKey then
-                local _, classTag = UnitClass("player")
-                local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classTag]
-                if color then row.lbl:SetTextColor(color.r, color.g, color.b)
-                else row.lbl:SetTextColor(1, 1, 1) end
-            else
-                row.lbl:SetTextColor(0.6, 0.6, 0.6)
-            end
+            ApplyCharLabelColor(row.lbl, charKey == currentCharKey)
             row:SetScript("OnClick", function()
-                frame.charDB = LNuiChatDB[key]
+                frame.viewedCharDB = LNuiChatDB[key]
                 MainFrame.RenderLog(MainFrame.currentTab or "ChatFrame1", "bottom")
                 UpdateSwitchLabel(key)
                 charMenu:Hide()
@@ -1328,46 +1531,38 @@ local function EnsureUI()
     end)
 
 
-    -- ── 标签页切换按钮（<< / >）──────────────────────────────────────────────
+    -- ── 标签页切换按钮（< / >）──────────────────────────────────────────────
+    local function SwitchTab(dir)
+        local curTab  = MainFrame.currentTab or "ChatFrame1"
+        local curNum  = tonumber(curTab:match("%d+")) or 1
+        local nextNum = curNum
+        local tabs    = frame.viewedCharDB and frame.viewedCharDB["_tabs"] or {}
+        for _ = 1, NUM_CHAT_WINDOWS do
+            nextNum = (nextNum - 1 + dir + NUM_CHAT_WINDOWS) % NUM_CHAT_WINDOWS + 1
+            if tabs[nextNum] then break end
+        end
+        MainFrame.RenderLog("ChatFrame" .. nextNum)
+    end
+    
     local btnTabPrev = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabPrev:SetFrameLevel(MainFrame:GetFrameLevel() + 10)  -- 强行提到顶层，防止被遮挡
     btnTabPrev:SetSize(40, 25)
     btnTabPrev:SetText("<")
     btnTabPrev:SetPoint("RIGHT", titleText, "CENTER", -120, 0)
-
     btnTabPrev:SetScript("OnClick", function()
-        local curNum  = tonumber(MainFrame.currentTab:match("%d+")) or 1
-        local nextNum = curNum
-        local tabs    = frame.charDB and frame.charDB["_tabs"] or {}
-        for i = 1, NUM_CHAT_WINDOWS do
-            nextNum = nextNum - 1
-            if nextNum < 1 then nextNum = NUM_CHAT_WINDOWS end
-            if tabs[nextNum] then break end
-        end
-        MainFrame.RenderLog("ChatFrame" .. nextNum)
+        SwitchTab(-1)
     end)
-
     local btnTabNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabNext:SetFrameLevel(MainFrame:GetFrameLevel() + 10)  -- 强行提到顶层，防止被遮挡
     btnTabNext:SetSize(40, 25)
     btnTabNext:SetText(">")
     btnTabNext:SetPoint("LEFT", titleText, "CENTER", 120, 0)
-
     btnTabNext:SetScript("OnClick", function()
-        local curNum  = tonumber(MainFrame.currentTab:match("%d+")) or 1
-        local nextNum = curNum
-        local tabs    = frame.charDB and frame.charDB["_tabs"] or {}
-        for i = 1, NUM_CHAT_WINDOWS do
-            nextNum = nextNum + 1
-            if nextNum > NUM_CHAT_WINDOWS then nextNum = 1 end
-            if tabs[nextNum] then break end
-        end
-        MainFrame.RenderLog("ChatFrame" .. nextNum)
+        SwitchTab(1)
     end)
 
     -- ── 搜索框 ───────────────────────────────────────────────────────────────
     MainFrame.searchResults = nil
-
     local searchBox = CreateFrame("EditBox", "BDCL_SearchBox", MainFrame, "SearchBoxTemplate")
     searchBox:SetSize(190, 23)
     searchBox:SetPoint("RIGHT", MainFrame, "TOPRIGHT", -30, -42)
@@ -1376,10 +1571,9 @@ local function EnsureUI()
     searchBox:SetFontObject(ChatFontNormal)
     searchBox:SetMaxLetters(100)
     searchBox.Instructions:SetText("搜索当前标签")
-
-    -- 搜索按钮文字刷新
     local UpdatePagingButtonsState
 
+    -- ── 搜索模式下的视觉状态 ─────────────────────────────
     local function SetButtonEnabledVisual(btn, enabled)
         if not btn then return end
         btn:SetEnabled(enabled)
@@ -1408,7 +1602,7 @@ local function EnsureUI()
         UpdatePagingButtonsState()
     end
 
-    -- 渲染搜索结果：搜索模式下不分页，所有结果放在一页
+    -- ── 渲染搜索结果 ─────────────────────────────
     local function RenderSearchResults()
         local sr = MainFrame.searchResults
         if not sr then return end
@@ -1416,7 +1610,7 @@ local function EnsureUI()
         local keyword = sr.keyword or ""
         local pageLines = {}
         local resultHeader = string.format(
-            "|cff00CCFF── 搜索 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<|<|r" ..
+            "|cff00CCFF── 搜索 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r" ..
             "|cff00CCFF 共找到 |cffFF8C00%d|r|cff00CCFF 条结果 ──|r",
             keyword, #entries
         )
@@ -1432,10 +1626,10 @@ local function EnsureUI()
         if eb then
             eb:SetText(table.concat(pageLines, "\n"))
             eb:SetHeight(1)
-            local actualHeight = math.max(BDCL_Config.EditBoxMinHeight, eb:GetHeight() + 60)
+            local actualHeight = math.max(CL_Config.EditBoxMinHeight, eb:GetHeight() + 60)
             eb:SetHeight(actualHeight)
         end
-        -- 搜索结果固定从顶部开始显示；这里不延迟，避免二次跳动。
+
         local sf  = MainFrame.ScrollFrame
         local sb  = MainFrame.ScrollBar
         local ebr = MainFrame.EditBox
@@ -1450,7 +1644,7 @@ local function EnsureUI()
         end
     end
 
-    -- 搜索核心：遍历当前角色 + 当前标签页的全量日志
+    -- ── 执行日志搜索 ─────────────────────────────
     local function DoSearch(keyword)
         if not keyword or keyword == "" then
             MainFrame.searchResults = nil
@@ -1459,7 +1653,7 @@ local function EnsureUI()
             return
         end
         local tabName = MainFrame.currentTab or "ChatFrame1"
-        local logs    = frame.charDB and frame.charDB[tabName] or {}
+        local logs    = frame.viewedCharDB and frame.viewedCharDB[tabName] or {}
         local lowerKw = keyword:lower()
         local matched = {}
 
@@ -1467,27 +1661,40 @@ local function EnsureUI()
         local casePattern = escapedKw:gsub("([%a])", function(c)
             return "[" .. c:upper() .. c:lower() .. "]"
         end)
+        local parts = {}
+        -- 保护超链接、颜色码与链接控制符
+        local function protect(s)
+            if #parts >= 255 then return s end
+            local id = #parts + 1
+            parts[id] = s
+            local a = math.floor((id - 1) / 16)
+            local b = (id - 1) % 16
+            return "\1" .. string.char(3 + a) .. string.char(3 + b) .. "\2"
+        end
+
         for logIndex, msgData in ipairs(logs) do
             local raw = msgData.t or ""
-            local plain = raw:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            -- （超链接）搜索匹配使用纯文本，避免把 |H 链接结构当成关键词内容
+            local plain = CL_ColorlessText(raw)
             if plain:lower():find(lowerKw, 1, true) then
-                -- 转义码
-                local parts = {}
-                local function protect(s)
-                    parts[#parts + 1] = s
-                    return "\1" .. string.char(#parts) .. "\2"
-                end
-                local safe = raw
-                    :gsub("|c%x%x%x%x%x%x%x%x", protect)
-                    :gsub("|cn[%w_]+:", protect)
-                    :gsub("|[rRhHkK]", protect)
-                local highlighted = safe:gsub("(" .. casePattern .. ")", "|cffFF6600>>|r%1|cffFF6600<|<|r")
-                highlighted = highlighted:gsub("\1(.)\2", function(ch)
-                    return parts[string.byte(ch)]
+                for k = #parts, 1, -1 do parts[k] = nil end
+                -- 先处理超链接：如果搜索词命中链接显示文字，就高亮整个链接
+                local safe = raw:gsub("(|H.-|h(.-)|h)", function(linkBlock, linkText)
+                    if linkText:find(casePattern) then
+                        linkBlock = "|cffFF6600>>|r" .. linkBlock .. "|cffFF6600<<|r"
+                    end
+                    return protect(linkBlock)
                 end)
-                -- 时间戳加盖完整日期
-
-                local line = BDCL_FormatLogLineForDisplay(msgData, highlighted, true)
+                -- 剩下的颜色码和控制符继续保护，避免普通高亮破坏控制结构
+                safe = safe:gsub("|c%x%x%x%x%x%x%x%x", protect)
+                           :gsub("|cn[%w_]+:", protect)
+                           :gsub("|[rRhHkK]", protect)
+                local highlighted = safe:gsub("(" .. casePattern .. ")", "|cffFF6600>>|r%1|cffFF6600<<|r")
+                highlighted = highlighted:gsub("\1(.)(.)\2", function(a, b)
+                    local id = (string.byte(a) - 3) * 16 + (string.byte(b) - 3) + 1
+                    return parts[id]
+                end)
+                local line = CL_FormatLogLineForDisplay(msgData, highlighted, true)
                 -- 记住原始日志的索引，方便删除
                 table.insert(matched, {
                     line     = line,
@@ -1505,17 +1712,16 @@ local function EnsureUI()
         RenderSearchResults()
     end
 
-    -- 删除当前搜索页
+    -- ── 删除搜索结果 ─────────────────────────────
     local function DeleteSearchResults()
         local sr = MainFrame.searchResults
         if not sr or not sr.entries then return end
         local tabName = sr.tabName or MainFrame.currentTab
-        local logs = frame.charDB and frame.charDB[tabName]
+        local logs = frame.viewedCharDB and frame.viewedCharDB[tabName]
         if not logs then return end
         local indexMap = {}
         for _, entry in ipairs(sr.entries) do
             local idx = entry.logIndex
-            -- 如果搜索之后日志发生过变化，用 ref 重新定位
             if not idx or logs[idx] ~= entry.ref then
                 idx = nil
                 for j = #logs, 1, -1 do
@@ -1540,7 +1746,7 @@ local function EnsureUI()
         local deleted = #toDelete
         local keyword = sr.keyword or ""
         print(string.format(
-            "|cffff9900[BDChatLog]|r：已删除搜索命中 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<|<|r 的共 |cffFF8C8C%d|r 条日志。",
+            "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r 已删除搜索命中 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r 的共 |cffFF8C8C%d|r 条日志。",
             keyword,
             deleted
         ))
@@ -1582,13 +1788,13 @@ local function EnsureUI()
         DoSearch(self:GetText())
     end)
 
-
-    -- ── 简单暴力：面板宽度过小时截断标签页名 ─────────────────────────────
+    -- ── 面板宽度过小时截断标签页名 ─────────────────────
     local TAB_COMPACT_WIDTH  = 820
     local TAB_NORMAL_OFFSET  = 120
     local TAB_COMPACT_OFFSET = 52
     local TAB_COMPACT_CHARS  = 5
 
+    -- 截断 UTF-8 标签名
     local function TruncateTabName(name, maxChars)
         name = name or ""
         local byteIdx, charCount = 1, 0
@@ -1604,6 +1810,7 @@ local function EnsureUI()
         return name
     end
 
+    -- 更新标签切换布局
     local function UpdateTabBtnLayout()
         local compact = MainFrame:GetWidth() <= TAB_COMPACT_WIDTH
         local offset  = compact and TAB_COMPACT_OFFSET or TAB_NORMAL_OFFSET
@@ -1617,7 +1824,6 @@ local function EnsureUI()
 
     MainFrame.UpdateTabBtnLayout = UpdateTabBtnLayout
 
-
     -- ── 滚动区域 ─────────────────────────────────────────────────────────────
     local ScrollFrame = CreateFrame("ScrollFrame", "BDCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
     ScrollFrame:SetPoint("TOPLEFT",     MainFrame, "TOPLEFT",     15,  -70)
@@ -1629,46 +1835,50 @@ local function EnsureUI()
     EditBox:EnableMouse(true)
     EditBox:SetAutoFocus(false)
     EditBox:SetFontObject(ChatFontNormal)
-    -- 设置真正显示出来的行间距
+
     if EditBox.SetSpacing then
-        EditBox:SetSpacing(tonumber(BDCL_Config.LineSpacing) or 0)
+        EditBox:SetSpacing(tonumber(CL_Config.LineSpacing) or 0)
     end
+    -- （超链接）主日志 EditBox 开启安全链接悬停/点击支持
+    CL_EnableSafeHLinks(EditBox)
+    EditBox:SetScript("OnHyperlinkClick", function(self, link, text, button)
+        -- （超链接）bdcl: 时间戳链接优先处理，右键保存整条日志到备忘录
+        local logIdx = type(link) == "string" and tonumber(link:match("^bdcl:(%d+)$"))
+        if logIdx then
+            if button ~= "RightButton" then return end
+
+            local logs = frame.viewedCharDB and frame.viewedCharDB[BDCL_MainFrame and BDCL_MainFrame.currentTab or "ChatFrame1"] or {}
+            local msgData = logs[logIdx]
+            if not msgData then return end
+
+            if CL_InsertIntoMemo then
+                CL_InsertIntoMemo(CL_FormatLogLineForDisplay(msgData, nil, true))
+                local s, cx, cy = UIParent:GetEffectiveScale(), GetCursorPosition()
+                local fx = CreateFrame("Frame", nil, UIParent)
+                fx:SetFrameStrata("TOOLTIP") fx:SetSize(20, 20) fx:SetPoint("CENTER", nil, "BOTTOMLEFT", cx/s, cy/s)
+                local t, ag = fx:CreateTexture(nil, "OVERLAY"), fx:CreateAnimationGroup()
+                t:SetAllPoints() t:SetTexture("Interface\\Cooldown\\star4") t:SetBlendMode("ADD")
+                t:SetVertexColor(0.55, 1, 0.65)
+                local sc, al = ag:CreateAnimation("Scale"), ag:CreateAnimation("Alpha")
+                sc:SetScale(2, 2) sc:SetDuration(0.2) sc:SetSmoothing("OUT")
+                al:SetFromAlpha(1) al:SetToAlpha(0) al:SetDuration(0.17) al:SetSmoothing("IN")
+                ag:SetScript("OnFinished", function() fx:Hide() end) 
+                ag:Play()
+            end
+            return
+        end
+        -- （超链接）普通链接若来自拖拽选中文本，则不打开
+        if CL_WasHLinkDragged(self) then return end
+        -- （超链接）打开白名单游戏链接
+        CL_OpenAllowedHLink(link, text, button)
+    end)
     EditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    EditBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     ScrollFrame:SetScrollChild(EditBox)
 
     local scrollBar = _G["BDCL_ScrollFrameScrollBar"]
     ScrollFrame.scrollBar = scrollBar
 
-    -- 只记住“同一标签页、同一页”的滚动位置。同一标签页内翻页再翻回来，滚动位置仍可恢复。
-    ScrollFrame:HookScript("OnVerticalScroll", function(self, offset)
-        if BDCL_MainFrame and BDCL_MainFrame.currentTab and BDCL_MainFrame.currentPage then
-            local tabName = BDCL_MainFrame.currentTab
-            local page    = BDCL_MainFrame.currentPage
-
-            frame.sessionView[tabName] = frame.sessionView[tabName] or {}
-            frame.sessionView[tabName].pageScroll = frame.sessionView[tabName].pageScroll or {}
-            frame.sessionView[tabName].pageScroll[page] = offset
-        end
-    end)
-
-    -- 鼠标滚轮滚动（自动读取字体大小和行间距）
-    ScrollFrame:SetScript("OnMouseWheel", function(self, delta)
-        local current     = self:GetVerticalScroll()
-        local scrollLines = math.max(1, tonumber(BDCL_Config.ScrollLines) or 5)
-        local _, fontSize = EditBox:GetFont()
-        local lineSpacing = tonumber(BDCL_Config.LineSpacing) or 0
-        local lineHeight  = (tonumber(fontSize) or 16) + lineSpacing
-        local step        = delta * (scrollLines * lineHeight)
-        local maxScroll   = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
-        local new         = math.max(0, math.min(maxScroll, current - step))
-        self:SetVerticalScroll(new)
-    end)
-
-    EditBox:EnableMouseWheel(true)
-    EditBox:SetScript("OnMouseWheel", function(self, delta)
-        ScrollFrame:GetScript("OnMouseWheel")(ScrollFrame, delta)
-    end)
+    CL_EnableEditBoxWheelScroll(ScrollFrame, EditBox)
 
     -- ScrollFrame 尺寸变化时，同步调整 EditBox 宽度并重新渲染
     ScrollFrame:SetScript("OnSizeChanged", function(self, width, height)
@@ -1710,14 +1920,14 @@ local function EnsureUI()
     btnPrev:SetScript("OnClick", function()
         if MainFrame.currentPage and MainFrame.currentPage > 1 then
             MainFrame.currentPage = MainFrame.currentPage - 1
-            MainFrame.RenderLog(MainFrame.currentTab, "restore")
+            MainFrame.RenderLog(MainFrame.currentTab)
         end
     end)
 
     btnNext:SetScript("OnClick", function()
         if MainFrame.currentPage and MainFrame.currentPage < MainFrame.totalPages then
             MainFrame.currentPage = MainFrame.currentPage + 1
-            MainFrame.RenderLog(MainFrame.currentTab, "restore")
+            MainFrame.RenderLog(MainFrame.currentTab)
         end
     end)
 
@@ -1728,7 +1938,6 @@ local function EnsureUI()
         end
     end)
     
-
     -- ── 底部控制区：页码状态 ───────────────────────────────────────────────
     local pageLabel = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     pageLabel:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -30, 8)
@@ -1740,7 +1949,6 @@ local function EnsureUI()
         pageLabel:SetText(string.format("%d / %d 页 (共 %d 条)", cur, tot, totalLines))
     end
 
-
     -- ── 底部控制区：删除当前 ─────────────────────────────────
     local btnDeletePage = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnDeletePage:SetSize(150, 22)
@@ -1750,8 +1958,8 @@ local function EnsureUI()
     MainFrame.DeletePageButton = btnDeletePage
     UpdateDeleteButtonText()
 
-    -- 通用删除确认弹窗
-    local function BDCL_ConfirmDelete(text, func)
+    -- ── 弹出删除确认框 ─────────────────────────────
+    local function ConfirmDelete(text, func)
         if type(func) ~= "function" then return end
 
         StaticPopupDialogs["BDCL_DELETE_CONFIRM"] = {
@@ -1771,16 +1979,16 @@ local function EnsureUI()
 
     btnDeletePage:SetScript("OnClick", function()
         if MainFrame.searchResults then
-            BDCL_ConfirmDelete("确定要删除所有搜索结果吗？", DeleteSearchResults)        --弹确认窗
+            ConfirmDelete("确定要删除所有搜索结果吗？", DeleteSearchResults)        --弹确认窗
             --DeleteSearchResults()     --不弹确认窗
             return
         end
 
-        if not MainFrame.currentTab or not frame.charDB then return end
-        local logs = frame.charDB[MainFrame.currentTab]
+        if not MainFrame.currentTab or not frame.viewedCharDB then return end
+        local logs = frame.viewedCharDB[MainFrame.currentTab]
         if not logs or #logs == 0 then return end
 
-        local pageSize    = BDCL_Config.PageSize or 100
+        local pageSize    = CL_PAGE_SIZE
         local totalLines  = #logs
         local currentPage = MainFrame.currentPage or math.ceil(totalLines / pageSize)
         local startIdx    = (currentPage - 1) * pageSize + 1
@@ -1788,7 +1996,7 @@ local function EnsureUI()
 
         if startIdx > endIdx then return end
 
-        -- 执行删除操作
+        -- 删除当前日志页
         local function ExecuteDelete()
             for i = endIdx, startIdx, -1 do table.remove(logs, i) end
             local newTotal      = #logs
@@ -1800,57 +2008,50 @@ local function EnsureUI()
             MainFrame.RenderLog(MainFrame.currentTab)
         end
         ExecuteDelete()     --不弹确认窗
-        --BDCL_ConfirmDelete("确定要删除当前页吗？", ExecuteDelete)     --弹确认窗
+        --ConfirmDelete("确定要删除当前页吗？", ExecuteDelete)     --弹确认窗
     end)
 
-
-    -- ── 底部控制区：关键词过滤 ─────────────────────────────────────────────
-    -- 左框：只影响新消息是否写入存档
+    -- ── 底部控制区：关键词过滤（阻止命中消息写入存档）────────────────────────
+    local keywordHintIcon = CreateFrame("Button", nil, MainFrame)
+    keywordHintIcon:SetSize(20, 20)
+    keywordHintIcon:SetPoint("CENTER", MainFrame, "BOTTOMLEFT", 19, -11)
+    keywordHintIcon:SetFrameLevel(MainFrame:GetFrameLevel() + 20)
+    keywordHintIcon:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+    keywordHintIcon:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("|cffff9900关键词过滤|r")
+        GameTooltip:AddLine("只阻止命中的新消息写入存档", 1, 1, 1, true)
+        GameTooltip:AddLine("|cffF76666回车确认|r   多个关键词用分号隔开", 1, 1, 1, true)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("可用如 [5. 大脚] 的方式过滤频道", 0.55, 0.55, 0.55, true)
+        GameTooltip:Show()
+    end)
+    keywordHintIcon:SetScript("OnLeave", GameTooltip_Hide)
+    
     local saveKeywordBox = CreateFrame("EditBox", "BDCL_KeywordFilterSaveBox", MainFrame, "InputBoxTemplate")
     saveKeywordBox:SetHeight(23)
-    saveKeywordBox:SetPoint("TOPLEFT", MainFrame, "BOTTOMLEFT", 10, 0)
+    saveKeywordBox:SetPoint("TOPLEFT", MainFrame, "BOTTOMLEFT", 40, 0)
     saveKeywordBox:SetPoint("TOPRIGHT", MainFrame, "BOTTOMRIGHT", -20, 0)
     saveKeywordBox:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
     saveKeywordBox:SetAutoFocus(false)
     saveKeywordBox:SetFontObject(ChatFontNormal)
     saveKeywordBox:SetTextColor(0.70, 0.70, 0.70, 0.8)
     saveKeywordBox:SetMaxLetters(500)
-    local saveText = BDCL_GetKeywordFilterSaveText()
+    local saveText = CL_GetKeywordFilterSaveText()
     saveKeywordBox:SetText(saveText)
     saveKeywordBox:SetCursorPosition(#saveText)
-
-    local keywordHintIcon = CreateFrame("Frame", nil, MainFrame)
-    keywordHintIcon:SetSize(20, 20)
-    keywordHintIcon:SetPoint("RIGHT", saveKeywordBox, "RIGHT", -5, 0)
-    keywordHintIcon:EnableMouse(true)
-    keywordHintIcon:SetFrameLevel(MainFrame:GetFrameLevel() + 20)
-    local tex = keywordHintIcon:CreateTexture(nil, "ARTWORK")
-    tex:SetAllPoints()
-    tex:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
-    keywordHintIcon:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("|cffff9900关键词过滤|r")
-        GameTooltip:AddLine("多个关键词用分号隔开", 1, 1, 1, true)
-        GameTooltip:AddLine("|cffF76666回车确认|r   确认后会自动补分号", 1, 1, 1, true)
-        GameTooltip:AddLine("可用如 [5. 大脚] 的方式屏蔽频道", 0.55, 0.55, 0.55, true)
-        GameTooltip:AddLine("\n", 1, 1, 1, true)
-        GameTooltip:AddLine("只阻止命中的新消息写入存档", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    keywordHintIcon:SetScript("OnLeave", GameTooltip_Hide)
-
+    -- 应用关键词过滤配置
     local function ApplyKeywordFilters()
-        local normalizedSave = BDCL_SaveKeywordFilterText("KeywordFilterSaveText", saveKeywordBox:GetText())
+        local normalizedSave = CL_SaveKeywordFilterText("KeywordFilterSaveText", saveKeywordBox:GetText())
         saveKeywordBox:SetText(normalizedSave)
         saveKeywordBox:SetCursorPosition(#normalizedSave)
         saveKeywordBox:ClearFocus()
     end
-
     saveKeywordBox:SetScript("OnEnterPressed", ApplyKeywordFilters)
     saveKeywordBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     MainFrame.KeywordFilterSaveBox = saveKeywordBox
 
-    -- ── 核心渲染：日志分页 / 滚动 / 页码刷新 ──────────────────────────────
+    -- ── 渲染聊天日志分页 ─────────────────────────────
     MainFrame.RenderLog = function(tabName, scrollMode)
         local oldTab = MainFrame.currentTab
         local isTabSwitch = oldTab and oldTab ~= tabName
@@ -1861,19 +2062,17 @@ local function EnsureUI()
         end
 
         MainFrame.currentTab = tabName
-        -- 标题：优先用被查看角色自己存的标签页名
         local tabNum   = tonumber(tabName:match("%d+"))
-        local tabTitle = (frame.charDB and frame.charDB["_tabs"] and frame.charDB["_tabs"][tabNum])
+        local tabTitle = (frame.viewedCharDB and frame.viewedCharDB["_tabs"] and frame.viewedCharDB["_tabs"][tabNum])
             or (_G[tabName] and _G[tabName].name)
             or tabName
         MainFrame._currentTabTitle = tabTitle
         UpdateTabBtnLayout()
 
-        -- 读取当前标签页日志
-        local logs = frame.charDB and frame.charDB[tabName] or {}
+        local logs = frame.viewedCharDB and frame.viewedCharDB[tabName] or {}
 
-        -- 切换标签页时永远跳到最新页；同一标签内翻页时保留按钮刚设置的 currentPage。
-        local pageSize   = BDCL_Config.PageSize or 100
+        -- 切换标签页时永远跳到最新页；同一标签内翻页时保留按钮刚设置的
+        local pageSize   = CL_PAGE_SIZE
         local totalLines = #logs
         local totalPages = math.max(1, math.ceil(totalLines / pageSize))
         MainFrame.totalLines, MainFrame.totalPages = totalLines, totalPages
@@ -1889,22 +2088,16 @@ local function EnsureUI()
         local startIdx  = (MainFrame.currentPage - 1) * pageSize + 1
         local endIdx    = math.min(totalLines, MainFrame.currentPage * pageSize)
         local pageLines = {}
-
         for i = startIdx, endIdx do
             local msgData = logs[i]
             if msgData then
-                table.insert(pageLines, BDCL_FormatLogLineForDisplay(msgData))
+                table.insert(pageLines, CL_FormatLogLineForDisplay(msgData, nil, nil, i))
             end
         end
-
-        -- preserve 模式要在 SetText 前先记录当前滚动偏移
         local preserveScroll = ScrollFrame and ScrollFrame:GetVerticalScroll() or 0
-
         EditBox:SetText(table.concat(pageLines, "\n"))
-
-        -- 自动高度。直接同步更新滚动条，不再 C_Timer.After，减少跳跃感。
         EditBox:SetHeight(1)
-        local actualHeight = math.max(BDCL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
+        local actualHeight = math.max(CL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
         EditBox:SetHeight(actualHeight)
 
         -- 防止快速切标签/翻页时，旧的下一帧滚动覆盖新的渲染结果
@@ -1926,16 +2119,11 @@ local function EnsureUI()
             if renderMode == "preserve" then
                 -- 新消息来了但玩家不在底部：保留当前阅读位置
                 targetOffset = preserveScroll
-            elseif renderMode == "restore" then
-                -- 同一标签内翻页：恢复这一页上次滚动位置；没有记录则默认底部
-                local view = frame.sessionView[renderTab]
-                targetOffset = view and view.pageScroll and view.pageScroll[renderPage]
-                if targetOffset == nil then
-                    targetOffset = maxOffset
-                end
-            else
-                -- 切换标签页 / 跳转最新 / 原本就在底部：显示当前页底部
+            elseif renderPage == MainFrame.totalPages then
+                -- 最新页显示底部，其它历史页显示顶部
                 targetOffset = maxOffset
+            else
+                targetOffset = 0
             end
 
             targetOffset = math.max(0, math.min(maxOffset, targetOffset))
@@ -1958,10 +2146,368 @@ local function EnsureUI()
 end
 
 
+
 -- ==========================================
--- 第六部分：入口按钮
+-- 第七部分：备忘笔记面板
 -- ==========================================
-_G.LNuiChat_ToggleHistory = EnsureUI
+local BDCL_MemoPopup
+local CL_MEMO_MAX_LETTERS = 36000
+local CL_MEMO_WARN_LETTERS = 32000
+local CL_MemoTabs = {
+    { key = "logArch", label = "迁" },
+    { key = "one",     label = "一" },
+    { key = "two",     label = "二" },
+    { key = "three",   label = "三" },
+    { key = "four",    label = "四" },
+    { key = "five",    label = "五" },
+    { key = "six",     label = "六" },
+    { key = "seven",   label = "七" },
+}
+
+local function CL_InsertMemoFocusedLink(link)
+    local editBox = BDCL_MemoPopup and BDCL_MemoPopup.EditBox
+    if type(link) == "string" and editBox and editBox:HasFocus() then
+        editBox:Insert(link)
+    end
+end
+
+if hooksecurefunc and ChatFrameUtil and ChatFrameUtil.InsertLink then
+    hooksecurefunc(ChatFrameUtil, "InsertLink", CL_InsertMemoFocusedLink)
+end
+
+-- ── 获取备忘笔记存档表 ─────────────────────────────
+local function CL_GetMemoDB()
+    LNuiChatDB = LNuiChatDB or {}
+    LNuiChatDB.Memo = LNuiChatDB.Memo or {}
+    LNuiChatDB.Memo.tabTexts = LNuiChatDB.Memo.tabTexts or {}
+    LNuiChatDB.Memo.activeTab = LNuiChatDB.Memo.activeTab or "logArch"
+    return LNuiChatDB.Memo
+end
+
+-- ── 保存备忘笔记窗口位置尺寸 ─────────────────────────
+local function CL_SaveMemoLayout()
+    if not BDCL_MemoPopup then return end
+    local memo = CL_GetMemoDB()
+    local point, relativeTo, relativePoint, x, y = BDCL_MemoPopup:GetPoint()
+    memo.position = {
+        point,
+        relativeTo and relativeTo:GetName() or "UIParent",
+        relativePoint,
+        CL_RoundSavedValue(x),
+        CL_RoundSavedValue(y),
+    }
+    memo.size = {
+        CL_RoundSavedValue(BDCL_MemoPopup:GetWidth()),
+        CL_RoundSavedValue(BDCL_MemoPopup:GetHeight()),
+    }
+end
+
+-- ── 刷新备忘笔记滚动区域 ────────────────────────────
+local function CL_UpdateMemoScroll()
+    if not BDCL_MemoPopup then return end
+    local popup = BDCL_MemoPopup
+    if not popup.EditBox or not popup.ScrollFrame then return end
+
+    local eb = popup.EditBox
+    local sf = popup.ScrollFrame
+    eb:SetWidth(math.max(100, sf:GetWidth() - 8))
+    if sf.UpdateScrollChildRect then
+        sf:UpdateScrollChildRect()
+    end
+end
+
+-- ── 修正备忘笔记颜色码 ─────────────────────────────
+local function CL_FixMemoColorCodes(text)
+    text = tostring(text or "")
+    text = text:gsub("||c", "|c")
+    text = text:gsub("||C", "|C")
+    text = text:gsub("||r", "|r")
+    text = text:gsub("||R", "|R")
+    return text
+end
+
+-- ── 刷新迁页底部提示 ─────────────────────────────
+local function CL_UpdateMemoHintText(popup, text)
+    if not popup or not popup.MemoHintText then return end
+    text = tostring(text or "")
+    local len = strlenutf8 and strlenutf8(text) or #text
+    popup.MemoHintText:SetShown(popup.currentMemoTab == "logArch" and len < 200)
+end
+
+-- ── 刷新备忘笔记页签按钮样式 ───────────────────────────
+local function CL_UpdateMemoTabButtons(popup)
+    if not popup or not popup.TabButtons then return end
+    for _, info in ipairs(CL_MemoTabs) do
+        local btn = popup.TabButtons[info.key]
+        if btn then
+            if popup.currentMemoTab == info.key then
+                btn:SetBackdropColor(0.04, 0.13, 0.08, 0.80)
+                btn:SetBackdropBorderColor(0.55, 1.00, 0.65, 1)
+                btn:GetFontString():SetTextColor(0.55, 1.00, 0.65, 1)
+            else
+                btn:SetBackdropColor(0, 0, 0, 0.20)
+                btn:SetBackdropBorderColor(0.50, 0.50, 0.50, 0.85)
+                btn:GetFontString():SetTextColor(0.78, 0.78, 0.78, 1)
+            end
+        end
+    end
+end
+
+-- ── 切换备忘笔记页签 ─────────────────────────────
+local function CL_SetMemoTab(popup, tabKey)
+    if not popup or not popup.EditBox then return end
+    local memo = CL_GetMemoDB()
+    if popup.currentMemoTab then
+        memo.tabTexts[popup.currentMemoTab] = CL_FixMemoColorCodes(popup.EditBox:GetText())
+    end
+    popup.currentMemoTab = tabKey or "logArch"
+    memo.activeTab = popup.currentMemoTab
+    local text = memo.tabTexts[popup.currentMemoTab] or ""
+    popup.EditBox:SetText(text)
+    popup.EditBox:SetCursorPosition(#text)
+    CL_UpdateMemoHintText(popup, text)
+    popup.EditBox:ClearFocus()
+    CL_UpdateMemoTabButtons(popup)
+    CL_UpdateMemoScroll()
+    if popup.ScrollFrame then popup.ScrollFrame:SetVerticalScroll(0) end
+end
+
+-- ── 创建或复用备忘笔记窗口 ─────────────────────────────
+local function CL_EnsureMemoPopup()
+    if BDCL_MemoPopup then return BDCL_MemoPopup end
+
+    local popup = CreateFrame("Frame", "BDCL_MemoPopup", UIParent, "BackdropTemplate")
+    BDCL_MemoPopup = popup
+
+    local memo = CL_GetMemoDB()
+    local savedW = memo.size and tonumber(memo.size[1])
+    local savedH = memo.size and tonumber(memo.size[2])
+    popup:SetSize(savedW or 740, savedH or 520)
+    if memo.position then
+        local pos = memo.position
+        popup:SetPoint(pos[1] or "CENTER", _G[pos[2]] or UIParent, pos[3] or pos[1] or "CENTER", tonumber(pos[4]) or 0, tonumber(pos[5]) or 0)
+    else
+        popup:SetPoint("CENTER", UIParent, "CENTER", 150, 50)
+    end
+    popup:SetFrameStrata("DIALOG")
+    popup:SetMovable(true)
+    popup:EnableMouse(true)
+    popup:RegisterForDrag("LeftButton")
+
+    if not tContains(UISpecialFrames, "BDCL_MemoPopup") then
+        table.insert(UISpecialFrames, "BDCL_MemoPopup")
+    end
+
+    local closeBtn = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
+    closeBtn:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -5, -5)
+    closeBtn:SetScript("OnClick", function()
+        popup:Hide()
+    end)
+
+    local titleText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    titleText:SetPoint("TOP", popup, "TOP", 0, -15)
+    titleText:SetText("备忘笔记")
+    titleText:SetTextColor(1, 1, 1)
+
+    popup.TabButtons = {}
+    for i, info in ipairs(CL_MemoTabs) do
+        local tabKey = info.key
+        local tabBtn = CreateFrame("Button", nil, popup, "BackdropTemplate")
+        tabBtn:SetSize(22, 20)
+        tabBtn:SetPoint("TOPLEFT", popup, "TOPLEFT", 24 + (i - 1) * 26, -13)
+        tabBtn:SetFrameLevel(popup:GetFrameLevel() + 20)
+        tabBtn:SetBackdrop({
+            bgFile   = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 8, edgeSize = 8,
+            insets = { left = 2, right = 2, top = 2, bottom = 2 },
+        })
+        local tabText = tabBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        tabText:SetPoint("CENTER", 0, 1)
+        tabBtn:SetFontString(tabText)
+        tabBtn:SetText(info.label)
+        tabBtn:SetScript("OnClick", function()
+            CL_SetMemoTab(popup, tabKey)
+        end)
+        popup.TabButtons[tabKey] = tabBtn
+    end
+    popup.bg = popup:CreateTexture(nil, "BACKGROUND")
+    popup.bg:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -4)
+    popup.bg:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT", -4, 4)
+    popup.bg:SetColorTexture(0.035, 0.035, 0.035, 0.8)
+    popup.Border = CreateFrame("Frame", nil, popup, "QuestLogBorderFrameTemplate")
+    popup.Border:SetAllPoints(popup)
+    local editorBg = CreateFrame("Frame", nil, popup, "BackdropTemplate")
+    editorBg:SetPoint("TOPLEFT", popup, "TOPLEFT", 20, -34)
+    editorBg:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT", -24, 24)
+    editorBg:SetBackdrop({
+        bgFile   = "Interface\\ChatFrame\\ChatFrameBackground",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true, tileSize = 16, edgeSize = 16,
+        insets = { left = 4, right = 4, top = 4, bottom = 4 },
+    })
+    editorBg:SetBackdropColor(0, 0, 0, 0.1)
+    editorBg:SetBackdropBorderColor(0.5, 0.5, 0.5, 0.8)
+    popup.MemoLimitText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    popup.MemoLimitText:SetPoint("BOTTOMLEFT", popup, "BOTTOMLEFT", 24, 8)
+    popup.MemoLimitText:SetText("本页即将达到单页最大存储限制，请及时清理。")
+    popup.MemoLimitText:SetTextColor(1.0, 0.82, 0.0, 1)
+    popup.MemoLimitText:Hide()
+    
+    popup.MemoHintText = popup:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    popup.MemoHintText:SetPoint("BOTTOMLEFT", popup, "BOTTOMLEFT", 35, 40)
+    popup.MemoHintText:SetText("右键 历史聊天 面板内时间戳，可将对应信息保存至“迁”页\n其余“一”/“二”/“三”等页请自由使用")
+    popup.MemoHintText:SetTextColor(0.62, 0.62, 0.62, 1)
+    popup.MemoHintText:SetJustifyH("LEFT")
+    popup.MemoHintText:SetJustifyV("BOTTOM")
+    popup.MemoHintText:Hide()
+    
+    local scrollFrame = CreateFrame("ScrollFrame", "BDCL_MemoScrollFrame", popup, "UIPanelScrollFrameTemplate")
+    scrollFrame:SetPoint("TOPLEFT", editorBg, "TOPLEFT", 6, -6)
+    scrollFrame:SetPoint("BOTTOMRIGHT", editorBg, "BOTTOMRIGHT", -26, 6)
+    popup.ScrollFrame = scrollFrame
+    local resizeBtn = CL_CreateResizeButton(popup, 18, -5, 5)
+    local editBox = CreateFrame("EditBox", "BDCL_MemoEditBox", scrollFrame)
+    editBox:SetMultiLine(true)
+    editBox:SetMaxLetters(CL_MEMO_MAX_LETTERS)
+    
+    -- ──（超链接）备忘录接收鼠标事件 ──────────────────────────
+    editBox:EnableMouse(true)
+    editBox:SetFontObject(ChatFontNormal)
+    editBox:SetWidth(math.max(100, scrollFrame:GetWidth() - 8))
+    editBox:SetAutoFocus(false)
+    editBox:SetJustifyH("LEFT")
+    CL_EnableSafeHLinks(editBox)
+    editBox:SetScript("OnHyperlinkClick", function(self, link, text, button)
+        if CL_WasHLinkDragged(self) then return end
+        CL_OpenAllowedHLink(link, text, button)
+    end)
+    
+    
+    editBox:SetScript("OnEnterPressed", function(self) self:Insert("\n") end)
+    editBox:SetScript("OnEscapePressed", function(self)
+        if self:HasFocus() then self:ClearFocus() end
+    end)
+    editBox:SetScript("OnTextChanged", function(self)
+        local memo = CL_GetMemoDB()
+        local text = self:GetText()
+        memo.tabTexts[popup.currentMemoTab or memo.activeTab or "logArch"] = CL_FixMemoColorCodes(text)
+        if popup.MemoLimitText then
+            popup.MemoLimitText:SetShown(#text >= CL_MEMO_WARN_LETTERS)
+        end
+        CL_UpdateMemoHintText(popup, text)
+        CL_UpdateMemoScroll()
+    end)
+    editBox:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    scrollFrame:SetScrollChild(editBox)
+    popup.EditBox = editBox
+    CL_EnableEditBoxWheelScroll(scrollFrame, editBox)
+    CL_SetMemoTab(popup, memo.activeTab or "logArch")
+
+    editorBg:SetScript("OnMouseDown", function() editBox:SetFocus() end)
+    scrollFrame:SetScript("OnMouseDown", function() editBox:SetFocus() end)
+    scrollFrame:SetScript("OnSizeChanged", CL_UpdateMemoScroll)
+
+    local function UpdateMemoAlpha(moving)
+        local bgAlpha = (popup.isDragging or moving) and 0.3 or 1.0
+        local textAlpha = (popup.isDragging or moving) and 0.7 or 1.0
+        if popup.memoBgAlpha ~= bgAlpha then
+            popup.memoBgAlpha = bgAlpha
+            popup.bg:SetVertexColor(1, 1, 1, bgAlpha)
+        end
+        if popup.memoTextAlpha ~= textAlpha then
+            popup.memoTextAlpha = textAlpha
+            popup:SetAlpha(textAlpha)
+        end
+    end
+
+    popup:SetScript("OnDragStart", function(self)
+        self:StartMoving()
+        self.isDragging = true
+        UpdateMemoAlpha(self.CL_IsMoving)
+    end)
+    popup:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self.isDragging = false
+        CL_SaveMemoLayout()
+        UpdateMemoAlpha(self.CL_IsMoving)
+    end)
+    popup:HookScript("OnShow", function(self)
+        CL_StartMoveTicker(self, UpdateMemoAlpha)
+        if BDCL_UpdateOpenButtonStyle then BDCL_UpdateOpenButtonStyle() end
+    end)
+
+    popup:HookScript("OnHide", function(self)
+        CL_StopMoveTicker(self)
+        if BDCL_UpdateOpenButtonStyle then BDCL_UpdateOpenButtonStyle() end
+    end)
+    UpdateMemoAlpha(CL_CheckMoving())
+
+    CL_AttachResizeBehavior(resizeBtn, popup, 490, 200, {       -- 备忘笔记最小尺寸
+        onStart = function()
+            popup.isDragging = true
+        end,
+        onResize = function()
+            CL_UpdateMemoScroll()
+        end,
+        onFinish = function()
+            popup.isDragging = false
+            CL_SaveMemoLayout()
+            CL_UpdateMemoScroll()
+        end,
+    })
+
+    popup:Hide()
+
+    C_Timer.After(0, CL_UpdateMemoScroll)
+    return popup
+end
+
+-- ── 切换备忘笔记窗口显示状态 ─────────────────────────────
+local function CL_ToggleMemo()
+    local popup = CL_EnsureMemoPopup()
+    if popup:IsShown() then
+        popup:Hide()
+    else
+        popup:Show()
+        if popup.EditBox then popup.EditBox:ClearFocus() end
+        C_Timer.After(0, CL_UpdateMemoScroll)
+    end
+end
+
+-- ── 插入日志行到备忘笔记 ─────────────────────────────
+CL_InsertIntoMemo = function(line)
+    if not line or line == "" then return end
+
+    local popup = CL_EnsureMemoPopup()
+    CL_SetMemoTab(popup, "logArch")
+
+    local editBox = popup.EditBox
+    local oldText = editBox:GetText() or ""
+    local sep = (oldText ~= "" and oldText:sub(-1) ~= "\n") and "\n" or ""
+    local newText = oldText .. sep .. line
+    while #newText > CL_MEMO_MAX_LETTERS and newText:find("\n", 1, true) do
+        newText = newText:gsub("^[^\n]*\n", "", 1)
+    end
+
+    editBox:SetText(newText)
+    popup:Show()
+    C_Timer.After(0, function()
+        if not popup:IsShown() then return end
+        --editBox:SetFocus()
+        --editBox:SetCursorPosition(#newText)
+        CL_UpdateMemoScroll()
+        local maxOffset = math.max(0, editBox:GetHeight() - popup.ScrollFrame:GetHeight())
+        popup.ScrollFrame:SetVerticalScroll(maxOffset)
+    end)
+end
+
+
+-- ==========================================
+-- 第八部分：入口按钮
+-- ==========================================
+
+_G.LNuiChat_ToggleHistory = CL_EnsureMainFrame
 
 _G.ChatCopy = { 
     CopyFromFrame = function() 
@@ -1970,3 +2516,6 @@ _G.ChatCopy = {
         end 
     end 
 }
+
+-- 备忘录切换接口，供 ChannelBar 右键调用
+_G.LNuiChat_ToggleMemo = CL_ToggleMemo

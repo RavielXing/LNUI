@@ -22,7 +22,7 @@ local string_find = string.find
 
 local function SafeCopy(str)
     if type(str) ~= "string" then return str end
-    local ok = pcall(function() str:find("") end)
+    local ok = pcall(function() str:gsub("", "") end)
     if ok then return str end
     return "[Protected]"
 end
@@ -452,8 +452,18 @@ local ALL_BUTTONS = {
     end, tooltip="左键：5秒倒计时\n右键：10秒倒计时"},
     {key="roll", text="骰", func=function() RandomRoll(1,100) end, rightFunc=function() if GroupLootHistoryFrame then GroupLootHistoryFrame:Show() end end, tooltip="左键：Roll点\n右键：掷骰记录"},
     {key="copy", text="复", func=function() 
-        if ChatCopy then ChatCopy:CopyFromFrame() end 
-    end, tooltip="历史聊天"},
+        if BDCL_MainFrame and BDCL_MainFrame:IsShown() then
+            BDCL_MainFrame:Hide()
+        else
+            if ChatCopy then ChatCopy:CopyFromFrame() end 
+        end
+    end, rightFunc=function()
+        if _G.LNuiChat_ToggleMemo then
+            _G.LNuiChat_ToggleMemo()
+        else
+            print(LNicon .. "|cff19CCF9[老农聊天条]:|r 备忘笔记模块未加载！")
+        end
+    end, tooltip="左键：历史聊天\n右键：备忘笔记"},
     {key="emote", text="表", func=function() if LNuiChatEmote then LNuiChatEmote.Toggle() end end, rightFunc=function() if _G.LNuiChatEmoteSearch then _G.LNuiChatEmoteSearch.Toggle() end end, tooltip="左键：表情图标\n右键：表情动作"},
     {key="reload", text="重", func=function() ReloadUI() end, rightFunc=function() 
         if not IsInInstance() then 
@@ -826,6 +836,27 @@ local function CreateButton(cfg, prevBtn)
             fs2:SetPoint("CENTER", btn, "CENTER", 0, 0)
         end
         wowStyle2Refresh(btn)
+        
+        -- ===== 修复箭头卡住：OnUpdate 后备同步 =====
+        btn:SetScript("OnUpdate", function(self)
+            if self.wow2arrow then
+                local shouldShow = not self._wow2Muted and self:IsMouseOver()
+                -- 只有状态不一致时才刷新，避免无意义调用
+                if self.wow2arrow:IsShown() ~= shouldShow then
+                    wowStyle2Refresh(self)
+                end
+            end
+        end)
+        
+        -- 修复箭头卡住：按钮隐藏时强制清理
+        btn:SetScript("OnHide", function(self)
+            self._wow2Down = false
+            if self.wow2arrow then
+                self.wow2arrow:Hide()
+            end
+            wowStyle2Refresh(self)
+        end)
+        -- ==============================================
     end
 
     -- 悬停效果处理

@@ -101,6 +101,7 @@ ACTIVE_RATES_LAST_UPDATE = 0
 local CI_COMP_CHANGES, CI_COMP_REPLACE, CI_COMP_EQUIPPED
 local CI_ENCHANT_MATCH, CI_AND
 local CI_ENCHANT_TERMS = {}
+local CI_PRIMARY_STATS = {}
 
 local function MakeCIPattern(str)
     if not str then return "" end
@@ -387,10 +388,10 @@ local function speedRep(l, w, s, n, r) return applyTimeMask(l .. w .. s .. n .. 
 local function tRep1(c1, num, c2, space, word) return applyTimeMask(c1 .. num .. c2 .. space .. word) end
 local function tRep2(c1, num, space, word, c2) return applyTimeMask(c1 .. num .. space .. word .. c2) end
 local function tRep3(num, space, word) return applyTimeMask(num .. space .. word) end
+local function tRepSingle(num, space, word, trail) return applyTimeMask(num .. space .. word) .. trail end
 
-local function tRepSingle(num, space, word, trail) 
-    return applyTimeMask(num .. space .. word) .. trail 
-end
+local function pStatRep1(s, space, num) return applyTimeMask(s .. space .. num) end
+local function pStatRep2(num, space, s) return applyTimeMask(num .. space .. s) end
 
 local maskPatterns = {
     "[Ss][Ee][KkCcGg][A-Za-z]*%.?", 
@@ -453,6 +454,12 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
         newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)(|r)([%s\194\160]*)(" .. tWord .. ")", tRep1)
         newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)([%s\194\160]*)(" .. tWord .. ")(|r)", tRep2)
         newText = string.gsub(newText, "(%d+)([%s\194\160]*)(" .. tWord .. ")", tRep3)
+    end
+
+    -- PRIMARY STAT MASKS (Protects base stats from promiscuous secondary term regexes)
+    for _, pStat in ipairs(CI_PRIMARY_STATS) do
+        newText = string.gsub(newText, "(" .. pStat .. ")([^%d%.%,|%+%-%%]-)(%d[%d,%.]*)", pStatRep1)
+        newText = string.gsub(newText, "(%d[%d,%.]*)([^%d%.%,|%+%-%%]-)(" .. pStat .. ")", pStatRep2)
     end
 
     for _, config in ipairs(STAT_CONFIG) do
@@ -725,6 +732,20 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             table.insert(CI_ENCHANT_TERMS, MakeCIPattern(term))
         end
 
+        local pStats = {
+            STAT_STAMINA, STAT_STRENGTH, STAT_AGILITY, STAT_INTELLECT, STAT_ARMOR, ARMOR, HEALTH, MANA,
+            ITEM_MOD_STAMINA_SHORT, ITEM_MOD_STRENGTH_SHORT, ITEM_MOD_AGILITY_SHORT, ITEM_MOD_INTELLECT_SHORT
+        }
+        local seenStats = {}
+        for _, p in ipairs(pStats) do
+            if p and not seenStats[p] then
+                seenStats[p] = true
+                local safe = p:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+                local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+                table.insert(CI_PRIMARY_STATS, ciSafe)
+            end
+        end
+
         for _, config in ipairs(STAT_CONFIG) do
             local statName = config.Name
             if statName then
@@ -928,8 +949,9 @@ local function ProcessTooltip(tooltip, tooltipDataType)
 
     UpdateActiveRates()
 
-    local numLines = tooltip:NumLines()
-    if not numLines or numLines == 0 then return end
+    -- SAFE NUMBER OF LINES CHECK
+    local ok, numLines = pcall(tooltip.NumLines, tooltip)
+    if not ok or type(numLines) ~= "number" or numLines == 0 then return end
 
     -- STATIC CACHE: Build the permanent cache architecture for this specific tooltip frame
     if not tooltip.MR_Cache then

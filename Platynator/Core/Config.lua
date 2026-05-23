@@ -34,6 +34,7 @@ local settings = {
   OBSCURED_ALPHA = {key = "obscured_alpha", default = 0.4},
   OBSCURED_COMBAT_ALPHA = {key = "obscured_combat_alpha", default = 0.4},
   OUT_OF_RANGE_ALPHA = {key = "out_of_range_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.Design}},
+  NOT_IN_PULL_ALPHA = {key = "not_in_combat_alpha", default = 1, refresh = {addonTable.Constants.RefreshReason.Design}},
 
   STACKING_NAMEPLATES = {key = "stacking_nameplates", default = {friend = false, enemy = true}, refresh = {addonTable.Constants.RefreshReason.StackingBehaviour}},
   CLOSER_TO_SCREEN_EDGES = {key = "closer_to_screen_edges", default = true, refresh = {addonTable.Constants.RefreshReason.StackingBehaviour}},
@@ -43,13 +44,17 @@ local settings = {
 
   STACK_REGION_SCALE_X = {key = "stack_region_scale_x", default = 1.2, refresh = {addonTable.Constants.RefreshReason.StackingBehaviour}},
   STACK_REGION_SCALE_Y = {key = "stack_region_scale_y", default = 1.4, refresh = {addonTable.Constants.RefreshReason.StackingBehaviour}},
+
   VERTICAL_OFFSET = {key = "vertical_offset", default = 0},
+
+  CAST_INTERRUPTED_TIMEOUT = {key = "cast_interrupted_timeout", default = 0.3},
 
   SHOW_NAMEPLATES_ONLY_NEEDED = {key = "show_nameplates_only_needed", default = false, refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},
   SHOW_NAMEPLATES = {key = "show_nameplates", default = {
     friendlyNPC = false, friendlyPlayer = false, friendlyMinion = false, enemy = true, enemyMinion = true, enemyMinor = true
   }, refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},--lnui
   SHOW_FRIENDLY_IN_INSTANCES = {key = "show_friendly_in_instances_1", default = "never", refresh = {addonTable.Constants.RefreshReason.ShowBehaviour}},--lnui
+  NAMEPLATE_POSITION = {key = "nameplate_position", default = "top"},
 
   SIMPLIFIED_SCALE = {key = "simplified_scale", default = 0.6, refresh = {addonTable.Constants.RefreshReason.SimplifiedScale}},
   BLIZZARD_WIDGET_SCALE = {key = "blizzard_widget_scale", default = 1.2},

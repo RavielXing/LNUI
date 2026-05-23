@@ -19,6 +19,10 @@ local function EnsureDatabaseDefaults()
 	if db.autoEquipProficiencyTool == nil then db.autoEquipProficiencyTool = false end
 	if db.autoCompleteAllOrders == nil then db.autoCompleteAllOrders = false end
 	if db.autoAdjustWithAH == nil then db.autoAdjustWithAH = false end
+	if db.ignorePriceDiff == nil then db.ignorePriceDiff = false end
+	if db.priceDiffThreshold == nil then db.priceDiffThreshold = 10000 end
+	if db.autoSwitchActionBar == nil then db.autoSwitchActionBar = false end
+	if db.switchActionBarPage == nil then db.switchActionBarPage = 2 end
 	if f.showFilteredOrders == nil then f.showFilteredOrders = false end
 	if not db.specFilters then db.specFilters = {} end
 	if not db.specEnabled then db.specEnabled = {} end
@@ -114,7 +118,12 @@ local ITEM_IDS = {
 	267653, 267654, 267655, 224007, 227661, 238466, 263457, 224265,
 	264314, 264315, 264316, 264317, 264318, 264319, 264320, 264321,
 	264322, 264323, 247725, 247719, 260630, 245650, 245651, 245647,
-	245648, 242650, 245644,
+	245648, 242650, 245644, 268297, 260534, 260536, 260537, 260538,
+	260539, 260540, 260541, 260542, 260543, 260544, 260545, 264914,
+	272125, 269702, 268490, 254677, 269701, 268545, 263465, 263466,
+	269703, 262346, 257023, 257026, 262928, 268487, 263467, 268489,
+	268488,	262938, 269234, 263433, 259334, 251970, 256055, 267299,
+	260940, 260979, 260193, 250116, 250117, 263928, 263929,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
@@ -971,16 +980,57 @@ end
 
 local function IsOrderMissingReagents(orderInfo)
 	if not orderInfo.recipeSchematic then return true end
-
 	if HAS_AUCTIONATOR then
+		local ignorePriceDiff = DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff or false
+		local threshold = (DFCN_PatronOffersDB and DFCN_PatronOffersDB.priceDiffThreshold) or 10000
 		for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 			if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
-				local cheapestItemID, _, cheapestQuality = GetLowestCostReagentInfo(slot.reagents)
-				if cheapestItemID then
-					local requiredQuantity = slot.quantityRequired
-					local playerHasQuantity = GetReagentCount(cheapestItemID, cheapestQuality)
-					if playerHasQuantity < requiredQuantity then
+				local requiredQuantity = slot.quantityRequired
+				local reagents = slot.reagents
+				if not ignorePriceDiff then
+					local cheapestItemID, _, cheapestQuality = GetLowestCostReagentInfo(reagents)
+					if cheapestItemID then
+						local playerHasQuantity = GetReagentCount(cheapestItemID, cheapestQuality)
+						if playerHasQuantity < requiredQuantity then
+							return true
+						end
+					else
 						return true
+					end
+				else
+					local priceList = {}
+					for _, reagent in ipairs(reagents) do
+						local itemID = reagent.itemID
+						if itemID then
+							local price = CalculateItemValue(itemID) or 0
+							local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemID) or 1
+							table.insert(priceList, { itemID = itemID, price = price, quality = quality })
+						end
+					end
+					table.sort(priceList, function(a, b) return a.price < b.price end)
+					local cheapest = priceList[1]
+					if not cheapest then
+						return true
+					end
+					local playerHasCheapest = GetReagentCount(cheapest.itemID, cheapest.quality)
+					if playerHasCheapest >= requiredQuantity then
+					else
+						local foundAlternative = false
+						for _, candidate in ipairs(priceList) do
+							if candidate.itemID ~= cheapest.itemID then
+								local priceDiff = candidate.price - cheapest.price
+								if priceDiff <= threshold then
+									local playerHas = GetReagentCount(candidate.itemID, candidate.quality)
+									if playerHas >= requiredQuantity then
+										foundAlternative = true
+										break
+									end
+								end
+							end
+						end
+						if not foundAlternative then
+							return true
+						end
 					end
 				end
 			end
@@ -1296,7 +1346,7 @@ do
 
 	function C.RootUI()
 		local root, h, t = CreateFrame("Frame", "PatronOffersRoot", ProfessionsFrame.OrdersPage.BrowseFrame), {}
-		root:SetSize(800, 542.5)
+		root:SetSize(800, 543)
 		root:Hide()
 		t = root:CreateTexture(nil, "BACKGROUND")
 		t:SetPoint("TOPLEFT", 3, -0.5)
@@ -1556,7 +1606,7 @@ do
 		end
 
 		local filterDropdownPanel = CreateFrame("Frame", nil, ui.version:GetParent(), "BackdropTemplate")
-		filterDropdownPanel:SetSize(260, 390)
+		filterDropdownPanel:SetSize(260, 440)
 		filterDropdownPanel:SetPoint("TOPLEFT", filterDropdownButton, "BOTTOMLEFT", 0, -2)
 		filterDropdownPanel:SetBackdrop({
 			bgFile = nil,
@@ -1667,6 +1717,61 @@ do
 
 			if ui.cbShowFilteredOrders then
 				ui.cbShowFilteredOrders:SetChecked(activeFilters.showFilteredOrders)
+			end
+
+			if ui.cbIgnorePriceDiff then
+				ui.cbIgnorePriceDiff:SetChecked(DFCN_PatronOffersDB.ignorePriceDiff)
+			end
+			if ui.thresholdEditBox then
+				ui.thresholdEditBox:SetText(tostring(DFCN_PatronOffersDB.priceDiffThreshold / 10000))
+			end
+
+			if ui.cbAutoSwitchActionBar then
+				ui.cbAutoSwitchActionBar:SetChecked(DFCN_PatronOffersDB.autoSwitchActionBar)
+				ui.actionBarPageEdit:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
+
+				ui.cbAutoSwitchActionBar:SetScript("OnClick", function(self)
+					local checked = self:GetChecked()
+					DFCN_PatronOffersDB.autoSwitchActionBar = checked
+					if InCombatLockdown() then return end
+
+					if checked then
+						if ui and ui.root and ui.root:IsShown() then
+							local page = DFCN_PatronOffersDB.switchActionBarPage
+							if page and page >= 2 and page <= 6 then
+								ChangeActionBarPage(page)
+							end
+						end
+					else
+						ChangeActionBarPage(1)
+					end
+				end)
+
+				ui.actionBarPageEdit:SetScript("OnEnterPressed", function(self)
+					local val = tonumber(self:GetText()) or 2
+					if val < 2 then val = 2 elseif val > 6 then val = 6 end
+					DFCN_PatronOffersDB.switchActionBarPage = val
+					self:SetText(tostring(val))
+					self:ClearFocus()
+					if DFCN_PatronOffersDB.autoSwitchActionBar and ui and ui.root and ui.root:IsShown() then
+						local page = DFCN_PatronOffersDB.switchActionBarPage
+						if page >= 2 and page <= 6 and not InCombatLockdown() then
+							ChangeActionBarPage(page)
+						end
+					end
+				end)
+
+				ui.actionBarPageEdit:SetScript("OnEscapePressed", function(self)
+					self:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
+					self:ClearFocus()
+				end)
+
+				ui.actionBarPageEdit:SetScript("OnEditFocusLost", function(self)
+					local val = tonumber(self:GetText()) or 2
+					if val < 2 then val = 2 elseif val > 6 then val = 6 end
+					DFCN_PatronOffersDB.switchActionBarPage = val
+					self:SetText(tostring(val))
+				end)
 			end
 
 			local function saveFilterValue(checkbox, key)
@@ -1929,16 +2034,109 @@ do
 		end)
 		ui.cbAutoCompleteAll = cbAutoCompleteAll
 
+		local cbAutoSwitchActionBar = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbAutoSwitchActionBar:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -4)
+		cbAutoSwitchActionBar:SetSize(22, 22)
+		cbAutoSwitchActionBar.text = cbAutoSwitchActionBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbAutoSwitchActionBar.text:SetPoint("LEFT", cbAutoSwitchActionBar, "RIGHT", 0, 0)
+		cbAutoSwitchActionBar.text:SetText("自动切换动作条")
+		cbAutoSwitchActionBar:SetChecked(DFCN_PatronOffersDB.autoSwitchActionBar)
+
+		local function ShowActionBarTooltip(self)
+			local pageNum = DFCN_PatronOffersDB.switchActionBarPage or 2
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(string.format("|cff88ff88打开本开关后：\n\n打开客人订单页面，自动切换到动作条%d\n关闭客人订单页面，自动切换回动作条1|r", pageNum), nil, nil, nil, nil, true)
+			GameTooltip:Show()
+		end
+
+		cbAutoSwitchActionBar:SetScript("OnEnter", ShowActionBarTooltip)
+		cbAutoSwitchActionBar:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+		local actionBarPageEdit = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
+		actionBarPageEdit:SetSize(20, 20)
+		actionBarPageEdit:SetPoint("LEFT", cbAutoSwitchActionBar.text, "RIGHT", 4, 0)
+		actionBarPageEdit:SetAutoFocus(false)
+		actionBarPageEdit:SetNumeric(true)
+		actionBarPageEdit:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
+
+		local pageLabel = actionBarPageEdit:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		pageLabel:SetPoint("LEFT", actionBarPageEdit, "RIGHT", 2, 0)
+		pageLabel:SetText(" (2-6)")
+		local function SaveActionBarPage(val)
+			local num = tonumber(val) or 2
+			if num < 2 then num = 2 elseif num > 6 then num = 6 end
+			DFCN_PatronOffersDB.switchActionBarPage = num
+			actionBarPageEdit:SetText(tostring(num))
+		end
+
+		ui.cbAutoSwitchActionBar = cbAutoSwitchActionBar
+		ui.actionBarPageEdit = actionBarPageEdit
+
 		local cbShowFilteredOrders = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
-		cbShowFilteredOrders:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -4)
+		cbShowFilteredOrders:SetPoint("TOPLEFT", cbAutoSwitchActionBar, "BOTTOMLEFT", 0, -4)
 		cbShowFilteredOrders:SetSize(22, 22)
 		cbShowFilteredOrders.text = cbShowFilteredOrders:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		cbShowFilteredOrders.text:SetPoint("LEFT", cbShowFilteredOrders, "RIGHT", 0, 0)
 		cbShowFilteredOrders.text:SetText("显示已被过滤的客人订单")
 		ui.cbShowFilteredOrders = cbShowFilteredOrders
 
+		local cbIgnorePriceDiff = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbIgnorePriceDiff:SetPoint("TOPLEFT", cbShowFilteredOrders, "BOTTOMLEFT", 0, -4)
+		cbIgnorePriceDiff:SetSize(22, 22)
+		cbIgnorePriceDiff.text = cbIgnorePriceDiff:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbIgnorePriceDiff.text:SetPoint("LEFT", cbIgnorePriceDiff, "RIGHT", 0, 0)
+		cbIgnorePriceDiff.text:SetText("自动宏忽略星级价差≤")
+		cbIgnorePriceDiff:SetChecked(DFCN_PatronOffersDB.ignorePriceDiff)
+		cbIgnorePriceDiff:SetScript("OnClick", function(self)
+			DFCN_PatronOffersDB.ignorePriceDiff = self:GetChecked()
+			updateFilterAndResync()
+		end)
+		cbIgnorePriceDiff:SetScript("OnEnter", function(self)
+			local thresholdGold = (DFCN_PatronOffersDB.priceDiffThreshold or 10000) / 10000
+			local tipText = string.format(
+				"启用本功能后：\n\n当玩家拥有不同星级材料且价差≤ %.1fG 时\n即使缺少最低价星级材料\n自动宏也会使用价差内的其他星级材料完成订单制造",
+				thresholdGold
+			)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText("|cff88ff88" .. tipText .. "|r", nil, nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+		cbIgnorePriceDiff:SetScript("OnLeave", function()
+			GameTooltip:Hide()
+		end)
+		ui.cbIgnorePriceDiff = cbIgnorePriceDiff
+
+		local thresholdEditBox = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
+		thresholdEditBox:SetSize(30, 20)
+		thresholdEditBox:SetPoint("LEFT", cbIgnorePriceDiff.text, "RIGHT", 4, 0)
+		thresholdEditBox:SetAutoFocus(false)
+		thresholdEditBox:SetNumeric(false)
+		thresholdEditBox:SetText(tostring(DFCN_PatronOffersDB.priceDiffThreshold / 10000))
+		thresholdEditBox:SetScript("OnEnterPressed", function(self)
+			local val = tonumber(self:GetText()) or 0
+			if val < 0 then val = 0 end
+			DFCN_PatronOffersDB.priceDiffThreshold = math.floor(val * 10000)
+			self:ClearFocus()
+			updateFilterAndResync()
+		end)
+		thresholdEditBox:SetScript("OnEscapePressed", function(self)
+			self:SetText(tostring(DFCN_PatronOffersDB.priceDiffThreshold / 10000))
+			self:ClearFocus()
+		end)
+		thresholdEditBox:SetScript("OnEditFocusLost", function(self)
+			local val = tonumber(self:GetText()) or 0
+			if val < 0 then val = 0 end
+			DFCN_PatronOffersDB.priceDiffThreshold = math.floor(val * 10000)
+			updateFilterAndResync()
+		end)
+		ui.thresholdEditBox = thresholdEditBox
+
+		local goldLabel = thresholdEditBox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		goldLabel:SetPoint("LEFT", thresholdEditBox, "RIGHT", 2, 0)
+		goldLabel:SetText("G")
+
 		local separatorLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
-		separatorLine:SetPoint("TOPLEFT", cbShowFilteredOrders, "BOTTOMLEFT", 0, -8)
+		separatorLine:SetPoint("TOPLEFT", cbIgnorePriceDiff, "BOTTOMLEFT", 0, -8)
 		separatorLine:SetPoint("TOPRIGHT", filterDropdownPanel, "TOPRIGHT", -15, -6)
 		separatorLine:SetHeight(1)
 		separatorLine:SetColorTexture(0.3, 0.3, 0.3, 1)
@@ -2198,6 +2396,9 @@ do
 		w:Hide()
 		w:ClearAllPoints()
 		w:SetParent(nil)
+		if kind == "IconButton" then
+			w:SetSize(32, 32)
+		end
 	end
 end
 
@@ -2205,6 +2406,17 @@ local MUTABLE_DATASLOT_TYPE = Enum.TradeskillSlotDataType.ModifiedReagent
 
 local function GetCraftingReagentCount(iid)
 	return C_Item.GetItemCount(iid, true, false, true, true)
+end
+
+local function GetItemQualityAtlas(itemID)
+	local link = select(2, C_Item.GetItemInfo(itemID))
+	if link then
+		local fullAtlas = link:match("|A:([^|]+)|a")
+		if fullAtlas then
+			return fullAtlas:match("^[^:]+")
+		end
+	end
+	return nil
 end
 
 local function cmpReagentPref(a, b)
@@ -2592,14 +2804,31 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 	ws.item, ws.currency, ws.altReagents, ws.extraText = item, cid, altReagents, extraText
 	w.item, w.currency = item, cid
 
-	local n = altReagents and 0 or (count or 0)
-	if altReagents then
-		for _, cn in nextReagentOption, altReagents do
-			n = n + cn
+	local n
+	local isMultiQuality = altReagents and #altReagents > 1
+
+	if isMultiQuality then
+		local iid = nil
+		if type(item) == "number" then
+			iid = item
+		elseif type(item) == "string" then
+			iid = tonumber(item:match("item:(%d+)"))
+		end
+		if iid then
+			n = C_Item.GetItemCount(iid, true, false, true, true)
+		else
+			n = 0
+		end
+	else
+		n = altReagents and 0 or (count or 0)
+		if altReagents then
+			for _, cn in nextReagentOption, altReagents do
+				n = n + cn
+			end
 		end
 	end
 
-	local showCount = (count or 0) > 1 or (count and n < count)
+	local showCount = (count or 0) > 1 or (count and n < (count or 0))
 
 	if ws.icon then
 		ws.icon:SetTexture(icon or "Interface/Icons/Temp")
@@ -2621,6 +2850,30 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 		else
 			ws.count:SetTextColor(1, 1, 1)
 		end
+	end
+
+	local itemID = nil
+	if type(data) == "table" then
+		itemID = data.itemID or data.productItem
+	elseif type(data) == "number" then
+		itemID = data
+	end
+
+	if altReagents and #altReagents > 1 and itemID and type(itemID) == "number" then
+		local atlas = GetItemQualityAtlas(itemID)
+		if atlas then
+			if not ws.qualityTex then
+				ws.qualityTex = w:CreateTexture(nil, "OVERLAY")
+				ws.qualityTex:SetSize(20, 20)
+				ws.qualityTex:SetPoint("TOPLEFT", w, "TOPLEFT", -3, 3)
+			end
+			ws.qualityTex:SetAtlas(atlas, false)
+			ws.qualityTex:Show()
+		else
+			if ws.qualityTex then ws.qualityTex:Hide() end
+		end
+	else
+		if ws.qualityTex then ws.qualityTex:Hide() end
 	end
 
 	w:SetScript("OnMouseDown", function(self, button)
@@ -2826,7 +3079,19 @@ local function confOrderRow(s, oi, i, _cause)
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
 		if rss.required and not rss.cover then
-			local firstReagent = rss.reagents and rss.reagents[1]
+			local cheapestItemID, cheapestPrice, cheapestQuality = GetLowestCostReagentInfo(rss.reagents)
+			local firstReagent = nil
+			if cheapestItemID then
+				for _, reagent in ipairs(rss.reagents) do
+					if reagent.itemID == cheapestItemID then
+						firstReagent = reagent
+						break
+					end
+				end
+			end
+			if not firstReagent and rss.reagents[1] then
+				firstReagent = rss.reagents[1]
+			end
 			if firstReagent then
 				local rs = rr[ni] or Acquire("IconButton", wr)
 				if rs and rs.root then
@@ -3563,7 +3828,6 @@ do
 					self:GetFontString():SetTextColor(1, 0.82, 0, 1)
 				end
 			end)
-
 		else
 			OrderMultiButton:SetNormalFontObject(GameFontNormalMed3)
 			OrderMultiButton:SetHighlightFontObject(GameFontHighlightMedium)
@@ -3699,17 +3963,6 @@ local function OpenOrderFromSummaryRow(orderInfo)
 		end
 	end
 	return false
-end
-
-local function GetItemQualityAtlas(itemID)
-	local link = select(2, C_Item.GetItemInfo(itemID))
-	if link then
-		local fullAtlas = link:match("|A:([^|]+)|a")
-		if fullAtlas then
-			return fullAtlas:match("^[^:]+")
-		end
-	end
-	return nil
 end
 
 local SummaryFrame = CreateFrame("Frame", "PatronOffersSummary", UIParent)
@@ -5344,6 +5597,38 @@ local function setupHooks()
 
 	ProfessionsFrame:HookScript("OnHide", updateSummaryVisibility)
 
+	local function SwitchActionBarIfNeeded()
+		if not DFCN_PatronOffersDB.autoSwitchActionBar then return end
+		if InCombatLockdown() then return end
+		local page = DFCN_PatronOffersDB.switchActionBarPage
+		if page and page >= 2 and page <= 6 then
+			ChangeActionBarPage(page)
+		end
+	end
+
+	hooksecurefunc(ProfessionsFrame.OrdersPage, "SetCraftingOrderType", function(_, ot)
+		if ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM") then
+			SwitchActionBarIfNeeded()
+		end
+	end)
+
+	hooksecurefunc(ProfessionsFrame, "Show", function()
+		C_Timer.After(0, function()
+			if ui and ui.root and ui.root:IsShown() then
+				SwitchActionBarIfNeeded()
+			end
+		end)
+	end)
+
+	hooksecurefunc(ProfessionsFrame, "Hide", function()
+		if not DFCN_PatronOffersDB.autoSwitchActionBar then return end
+		if InCombatLockdown() then return end
+		local tabSystem = ProfessionsFrame.TabSystem
+		local tabID = ProfessionsFrame.craftingOrdersTabID
+		if not tabSystem or not tabID then return end
+		if tabSystem.selectedTabID == tabID then ChangeActionBarPage(1) end
+	end)
+
 	hooksecurefunc(ProfessionsFrame.OrdersPage, "SetCraftingOrderType", function(_, ot)
 		local show = ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM")
 		ui.root:SetShown(show)
@@ -5551,6 +5836,9 @@ function SlashCmdList.DFPO(msg)
 	if now - lastDfpoExecuteTime < 0.3 then
 		return
 	end
+	if now - lastCastingEndTime < 1.5 then
+		return
+	end
 	lastDfpoExecuteTime = now
 	local isCasting = UnitCastingInfo("player") or UnitChannelInfo("player")
 	if isCasting then
@@ -5560,7 +5848,9 @@ function SlashCmdList.DFPO(msg)
 		return
 	else
 		if castingWarningSent then
-			lastCastingEndTime = now
+			if lastCastingEndTime <= now then
+				lastCastingEndTime = now
+			end
 			castingWarningSent = false
 		end
 	end
@@ -5626,17 +5916,162 @@ function SlashCmdList.DFPO(msg)
 			PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 当前订单不是客人订单，自动化操作已停止。")
 			return
 		end
-		local orderDisplay = currentOrder and (currentOrder.requestName or currentOrder.plainName or "订单") or "订单"
-		if createButton and createButton:IsShown() and createButton:IsEnabled() then
-			local nowTime = GetTime()
-			if nowTime - lastCastingEndTime > 1 then
-				createButton:Click()
-				PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动开始制造该客人订单")
+		if currentOrder and currentOrder.orderType == 3 then
+			if not currentOrder.recipeSchematic and currentOrder.spellID then
+				local schematic = C_TradeSkillUI.GetRecipeSchematic(currentOrder.spellID, false)
+				if schematic and currentOrder.reagents then
+					for _, reagentInfo in ipairs(currentOrder.reagents) do
+						local slotIndex = reagentInfo.slotIndex
+						for _, slot in ipairs(schematic.reagentSlotSchematics) do
+							if slot.slotIndex == slotIndex then
+								slot.cover = true
+								break
+							end
+						end
+					end
+				end
+				currentOrder.recipeSchematic = schematic
 			end
-		elseif startButton and startButton:IsShown() and startButton:IsEnabled() then
-			EquipBestProficiencyTool() 
+			if IsOrderMissingReagents(currentOrder) then
+				PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 没有找到材料齐备的客人订单，请确认是否全部为低价材料")
+				return
+			end
+		end
+		local orderDisplay = currentOrder and (currentOrder.requestName or currentOrder.plainName or "订单") or "订单"
+		if startButton and startButton:IsShown() and startButton:IsEnabled() then
+			EquipBestProficiencyTool()
 			startButton:Click()
 			PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动接取客人订单：" .. orderDisplay)
+			return
+		end
+		local schematicForm = orderView.OrderDetails and orderView.OrderDetails.SchematicForm
+		if schematicForm and schematicForm.transaction and currentOrder and currentOrder.spellID then
+			local transaction = schematicForm.transaction
+			local schematic = C_TradeSkillUI.GetRecipeSchematic(currentOrder.spellID, false)
+			if schematic then
+				if currentOrder.reagents then
+					for _, reagentInfo in ipairs(currentOrder.reagents) do
+						local slotIndex = reagentInfo.slotIndex
+						for _, slot in ipairs(schematic.reagentSlotSchematics) do
+							if slot.slotIndex == slotIndex then
+								slot.cover = true
+								break
+							end
+						end
+					end
+				end
+				local anySwitched = false
+				local ignorePriceDiff = DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff or false
+				local threshold = (DFCN_PatronOffersDB and DFCN_PatronOffersDB.priceDiffThreshold) or 10000
+				for _, slot in ipairs(schematic.reagentSlotSchematics) do
+					if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover and #slot.reagents > 1 then
+						local reagents = slot.reagents						
+						if not ignorePriceDiff then
+							local cheapestItemID, _, _ = GetLowestCostReagentInfo(reagents)
+							if cheapestItemID then
+								local targetReagent = nil
+								for idx, reagent in ipairs(reagents) do
+									if reagent.itemID == cheapestItemID then
+										targetReagent = reagent
+										break
+									end
+								end
+								if targetReagent then
+									local allocations = transaction:GetAllocations(slot.slotIndex)
+									if allocations then
+										allocations:Clear()
+										allocations:Allocate(targetReagent, slot.quantityRequired)
+										anySwitched = true
+										local slotFrame = nil
+										local basicSlots = schematicForm:GetSlotsByReagentType(Enum.CraftingReagentType.Basic)
+										if basicSlots then
+											for _, s in ipairs(basicSlots) do
+												if s:GetSlotIndex() == slot.slotIndex then
+													slotFrame = s
+													break
+												end
+											end
+										end
+										if slotFrame then slotFrame:Update() end
+									end
+								end
+							end
+						else
+							local candidates = {}
+							for idx, reagent in ipairs(reagents) do
+								local itemID = reagent.itemID
+								if itemID then
+									local price = CalculateItemValue(itemID) or 0
+									local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemID) or 1
+									local playerHas = GetReagentCount(itemID, quality)
+									table.insert(candidates, {
+										idx = idx,
+										itemID = itemID,
+										price = price,
+										quality = quality,
+										has = playerHas,
+									})
+								end
+							end
+							table.sort(candidates, function(a, b) return a.price < b.price end)
+							local cheapest = candidates[1]
+							local targetReagent = nil							
+							if cheapest and cheapest.has >= slot.quantityRequired then
+								targetReagent = reagents[cheapest.idx]
+							else
+								for _, cand in ipairs(candidates) do
+									if cand.idx ~= cheapest.idx then
+										local priceDiff = cand.price - cheapest.price
+										if priceDiff <= threshold then
+											if cand.has >= slot.quantityRequired then
+												targetReagent = reagents[cand.idx]
+												break
+											end
+										end
+									end
+								end
+							end							
+							if targetReagent then
+								local allocations = transaction:GetAllocations(slot.slotIndex)
+								if allocations then
+									allocations:Clear()
+									allocations:Allocate(targetReagent, slot.quantityRequired)
+									anySwitched = true
+									local slotFrame = nil
+									local basicSlots = schematicForm:GetSlotsByReagentType(Enum.CraftingReagentType.Basic)
+									if basicSlots then
+										for _, s in ipairs(basicSlots) do
+											if s:GetSlotIndex() == slot.slotIndex then
+												slotFrame = s
+												break
+											end
+										end
+									end
+									if slotFrame then slotFrame:Update() end
+								end
+							end
+						end
+					end
+				end
+				if anySwitched then
+					if schematicForm.TriggerEvent then
+						schematicForm:TriggerEvent(ProfessionsRecipeSchematicFormMixin.Event.AllocationsModified)
+					end
+					if createButton and createButton:IsShown() and createButton:IsEnabled() then
+						lastCastingEndTime = GetTime() + 1.5
+						createButton:Click()
+						PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动开始制造该客人订单")
+					else
+						PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 当前订单不满足品质要求，请手动确认使用专注")
+					end
+					return
+				end
+			end
+		end
+		if createButton and createButton:IsShown() and createButton:IsEnabled() then
+			lastCastingEndTime = GetTime() + 1.5
+			createButton:Click()
+			PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 自动开始制造该客人订单")
 		else
 			PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 没有找到可制造的客人订单，请检查是否低价材料不足、配方未学习或需消耗专注")
 		end
@@ -5646,16 +6081,16 @@ function SlashCmdList.DFPO(msg)
 	if inList then
 		local orderList = ui.orderList or {}
 		local selectedOrder = nil
-	for _, orderInfo in ipairs(orderList) do
-		if orderInfo.orderType == 3 then
-			local orderID = orderInfo.orderID
-			local isSelected = checkedOrders[orderID] == nil or checkedOrders[orderID]
-			if isSelected and not IsOrderMissingReagents(orderInfo) then
-				selectedOrder = orderInfo
-				break
+		for _, orderInfo in ipairs(orderList) do
+			if orderInfo.orderType == 3 then
+				local orderID = orderInfo.orderID
+				local isSelected = checkedOrders[orderID] == nil or checkedOrders[orderID]
+				if isSelected and not IsOrderMissingReagents(orderInfo) then
+					selectedOrder = orderInfo
+					break
+				end
 			end
 		end
-	end
 		if selectedOrder then
 			local name = selectedOrder.requestName or selectedOrder.plainName or "订单"
 			local found = false
@@ -5680,13 +6115,10 @@ end
 local lastAutoSwitchTime = 0
 local function SwitchToCustomerOrdersComplete()
 	if not DFCN_PatronOffersDB.autoSwitchToCustomer then return end
-
 	local frame = ProfessionsFrame
 	if not frame or not frame:IsShown() then return end
-
 	local tabID = frame.craftingOrdersTabID
 	if not tabID then return end
-
 	local tabSystem = frame.TabSystem
 	if tabSystem then
 		if tabSystem.IsTabShown and not tabSystem:IsTabShown(tabID) then

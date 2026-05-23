@@ -34,16 +34,16 @@ local MyTTSDict = {
     sampleIndex = 0,     -- 追踪当前执行到第几个技能
     -- isListening = false, -- 公共布尔变量
 }
-local BOSS_KILL_3071 = false -- 奥能金刚库斯托斯
-local BOSS_KILL_3072 = false -- 瑟拉奈尔·日鞭
-local BOSS_KILL_2065 = false -- 晋升者祖拉尔
-local BOSS_KILL_2066 = false -- 萨普瑞什
+
+local BossKills = {}
 
 local CastMonitor = {
     startTime = 0,
     unit = "player" -- 监控目标
 }
--- local modelFrame = CreateFrame("PlayerModel")
+
+local castStarted = false
+
 local AudioTimeline = {
     [1698] = {
         interval = 40, 
@@ -117,7 +117,7 @@ local AudioTimeline = {
             [0] =  "ZhunBeiDianMing.ogg",
             [20] = "ZhuYiDuoQuan.ogg",
             -- [29] = "KuaiZhaoYanTi.ogg",
-            [36] = "KuaiKaiJianShang.ogg",
+            [37] = { file = "KuaiKaiJianShang.ogg", role = {"HEALER", "DAMAGER"} },
             [39] = "ZhuYiDuoQuan.ogg",
             [41] = { file = "QuSanDuiYou.ogg", role = "HEALER" }, 
         }
@@ -145,11 +145,11 @@ local AudioTimeline = {
         startOffset = 0, 
         alerts = {
             [0] =  "ZhunBeiAOE.ogg",
-            [4] =  "ZhunBeiDianMing.ogg",
+            [4] =  { file = "ZhunBeiDianMing.ogg", role = {"HEALER", "DAMAGER"} },
             [14] = { file = "XiaoXinJiTui.ogg", role = "TANK" }, 
             [17] = "DuoKaiDaQuan.ogg",
             [24] = "ZhuYiDuoQuan.ogg",
-            [33] = "ZhunBeiDianMing.ogg",
+            [33] = { file = "ZhunBeiDianMing.ogg", role = {"HEALER", "DAMAGER"} },
             [41] = { file = "XiaoXinJiTui.ogg", role = "TANK" }, 
             [44] = "DuoKaiDaQuan.ogg",
             [52] = "ZhunBeiXiaoGuai.ogg",
@@ -157,9 +157,9 @@ local AudioTimeline = {
             [55] = "Er.ogg",
             [56] = "Yi.ogg",
             [57] = { file = "JiHuoDaGuai.ogg", role = {"TANK", "DAMAGER"} },
-            [58] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
+            [58] = { file = "DaDuanDaGuai.ogg", role = {"TANK", "DAMAGER"} },
             [60] = { file = "KuaiKaiJianShang.ogg", role = {"HEALER", "DAMAGER"} },
-            [67] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
+            [67] = { file = "DaDuanDaGuai.ogg", role = {"TANK", "DAMAGER"} },
             [69] = "ZhuYiDuoQuan.ogg",
         }
     },
@@ -172,7 +172,7 @@ local AudioTimeline = {
             -- [7] =  "TieBianFangShui.ogg",
             -- [16] = "DuoKaiZhengMian.ogg",
             -- [22] = { file = "MeiYouYinPin.ogg", duration = 3 },
-            [27] = { file = "ZhuanHuoXiaoGuai.ogg", role = {"TANK", "DAMAGER"} },
+            [29] = { file = "ZhuanHuoXiaoGuai.ogg", role = {"TANK", "DAMAGER"} },
             -- [33] = "TieBianFangShui.ogg",
             -- [35] = { file = "ZhuYiJianShang.ogg", role = "TANK" }, 
             -- [36] = { file = "ZhuYiShuaTan.ogg", role = "HEALER" }, 
@@ -198,19 +198,6 @@ local AudioTimeline = {
         interval = 65, 
         startOffset = 0, 
         alerts = {
-            -- [4]  = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [6]  = "ZhunBeiDuoQiu.ogg",
-            -- [8]  = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [10] = "ZhuYiDuoQiu.ogg",
-            -- [12] = { file = "ZhunBeiAOE.ogg", role = "HEALER" }, 
-            -- [20] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [22] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [24] = "ZhunBeiDuoQiu.ogg",
-            -- [26] = { file = "ZhunBeiAOE.ogg", role = "HEALER" },
-            -- [28] = "ZhuYiDuoQiu.ogg",
-            -- [30] = { file = "KongShaXiaoGuai.ogg", role = {"TANK", "DAMAGER"} },
-            -- [36] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [42] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
             [45] = "XiaoXinJiFei.ogg",
             [48] = "KaoJinZhongChang.ogg",
             [52] = { file = "ZhiLiaoYuPu.ogg", role = "HEALER" }, 
@@ -256,11 +243,11 @@ local AudioTimeline = {
         alerts = {
             -- [0]  = "ZhunBeiChiQiu.ogg",
             [0]  = "ZhunBeiChiQiu.ogg",
-            [3]  = "TanKeTouQian.ogg",
-            [13] = "ZhunBeiFangShui.ogg",
+            [3]  = { file = "TanKeTouQian.ogg", role = "TANK" },
+            [13] = { file = "ZhunBeiFangShui.ogg", role = {"DAMAGER", "HEALER"} },
             [18] = "ZhunBeiChiQiu.ogg",
-            [21] = "TanKeTouQian.ogg",
-            [31] = "ZhunBeiFangShui.ogg",
+            [21] = { file = "TanKeTouQian.ogg", role = "TANK" },
+            [31] = { file = "ZhunBeiFangShui.ogg", role = {"DAMAGER", "HEALER"} },
             [38] = { file = "ZhunBeiJiTui.ogg", duration = 3 },
             [41] = "ZhuYiJiaoXia.ogg",
         }
@@ -307,7 +294,7 @@ local AudioTimeline = {
             [9]  = { file = "TanKeJianShang.ogg", role = "TANK" },
             [14] = { file = "ZhunBeiDianMing.ogg", role = {"DAMAGER", "HEALER"} },
             [17] = { file = "ZhuYiQuSan.ogg", role = "HEALER" }, 
-            [21] = { file = "TanKeJianShang.ogg", role = "TANK" },
+            [21] = { file = "TanKeJianCi.ogg", role = {"TANK", "HEALER"} },
             [24] = "ZhunBeiLaRen.ogg",
             [25] = "San.ogg",
             [26] = "Er.ogg",
@@ -339,14 +326,6 @@ local AudioTimeline = {
         startOffset = 0, 
         alerts = {
             [2]  = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
-            -- [8]  = { file = "MeiYouYinPin.ogg", duration = 4.3 },
-            -- [16] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
-            -- [17] = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-            [20] = { file = "ZhunBeiZuZhou.ogg", role = {"HEALER", "DAMAGER"} },
-            -- [35] = { file = "MeiYouYinPin.ogg", duration = 4.2 },
-            -- [37] = { file = "KuaiKaiJianShang.ogg", role = "DAMAGER"},           
-            -- [46] = "ZhunBeiDianMing.ogg",
-            -- [48] = { file = "ZhiLiaoYuPu.ogg", role = "HEALER" },
         }
     },
     [3058] = {
@@ -355,20 +334,7 @@ local AudioTimeline = {
         alerts = {
             -- [3]  = { file = "ZhuYiJianShang.ogg", role = "TANK" },
             [5]  = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-            -- [14] = "ZhuYiDuoQuan.ogg",
-            -- [18] = "KaoJinDuiYou.ogg",
-            -- [30] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
-            -- [31] = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-            -- [45] = "KaoJinDuiYou.ogg",
-            -- [54] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
-            -- [55] = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-            -- [69] = "KaoJinDuiYou.ogg",
-            -- [75] = "ZhunBeiAOE.ogg",
-            -- [83] = { file = "DaDuanDuTiao.ogg", role = {"TANK", "DAMAGER"} },
         },
-        -- eventAlerts = {
-        --     ["ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED"] = { file = "XiaoGuaiKuaiDa.ogg", action = "STOP" },       
-        -- }
     },
     [3059] = {
         interval = 9999, 
@@ -436,7 +402,7 @@ local AudioTimeline = {
             [20] = { file = "ZhiLiaoYuPu.ogg", role = "HEALER" },
             [22] = "ZhuYiDuoQuan.ogg",
             [26] = "ZhuYiDuoQuan.ogg",
-            [27] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
+            -- [27] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
             -- [30] = "JinGongQuSanMoFa.ogg",            
             [36] = "ZhunBeiDianMing.ogg",
             [38] = { file = "ZhiLiaoYuPu.ogg", role = "HEALER" },
@@ -455,10 +421,6 @@ local AudioTimeline = {
     --     startOffset = 0, 
     --     alerts = {
     --         [5]  = "ShouLingFuZhi.ogg",
-    --         [14] = "ZhunBeiDianMing.ogg",
-    --         [25] = "ZhunBeiDianMing.ogg",
-    --         [38] = "ZhunBeiLaRen.ogg",
-    --         [50] = "AnQuanAnQuan.ogg",
     --     }
     -- },
     -- [3074] = { -- 迪詹崔乌斯
@@ -528,11 +490,45 @@ local AudioTimeline = {
         alerts = {
             [17] = { file = "QuSanMoFa.ogg", role = "HEALER" },
             [19] = { file = "LaZouFangQi.ogg", role = "TANK" },
+            [32] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [34] = "DuoBiFeiDun.ogg",
             [57] = { file = "ZhuanHuoFangQi.ogg", role = "DAMAGER" },
             [63] = "QunTiFeiDunZhunBei.ogg",
             [71] = { file = "LaZouChengJie.ogg", role = "TANK" },
+            [79] = "TianChuiZhanWei.ogg",
+            [87] = "DuoBiFeiDun.ogg",
+            [92] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [95] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [107] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [125] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [126] = { file = "ZhuYiDuoFeng.ogg", role = {"HEALER", "DAMAGER"} },
             [127] = { file = "LaZouNaiQi.ogg", role = "TANK" },
+            [134] = "TianChuiZhanWei.ogg",            
+            [139] = { file = "QuSanMoFa.ogg", role = "HEALER" },            
             [142] = "GeRenJianShang.ogg",
+            [145] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [161] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [164] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [179] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [193] = "DuoBiFeiDun.ogg",
+            [209] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [225] = "QunTiFeiDunZhunBei.ogg",
+            [238] = "TianChuiZhanWei.ogg",
+            [246] = "DuoBiFeiDun.ogg",
+            [254] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [261] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [269] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [287] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [294] = "TianChuiZhanWei.ogg",
+            [298] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [302] = "ZuiQiangYiBo.ogg",
+            [304] = "GeRenJianShang.ogg",
+            [305] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [324] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
+            [325] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [341] = { file = "QuSanMoFa.ogg", role = "HEALER" },
+            [352] = "DuoBiFeiDun.ogg",
+            [368] = { file = "ZhuanHuoNaiQi.ogg", role = "DAMAGER" },
         }
     },
     -- [3181] = { -- CrownOfTheCosmos
@@ -569,16 +565,6 @@ local AudioTimeline = {
     --     interval = 9999, 
     --     startOffset = 0, 
     --     alerts = {
-    --         [2]  = { file = "ZhuYiJianShang.ogg", role = "TANK" },
-    --         [3]  = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-    --         [14] = "ZhunBeiDianMing.ogg",
-    --         [25] = "DuoKaiTouQian.ogg",
-    --         [35] = { file = "ZhuYiJianShang.ogg", role = "TANK" },
-    --         [36] = { file = "ZhuYiShuaTan.ogg", role = "HEALER" },
-    --         [48] = "ZhunBeiDianMing.ogg",
-    --         [59] = "DuoKaiTouQian.ogg",
-    --         [68] = "ZhunBeiPoDun.ogg",
-    --         [71] = "KuaiKaiJianShang.ogg",
     --         [80] = "ZhuYiDuoQiu.ogg",
     --     }
     -- },
@@ -615,15 +601,6 @@ local AudioTimeline = {
         interval = 50, 
         startOffset = 0, 
         alerts = {
-            -- [2]  = "ZhuYiSheXian.ogg",
-            -- [6]  = "ZhunBeiDianMing.ogg",
-            -- [12] = "ZhuYiDuoQuan.ogg",
-            -- [14] = "ZhuYiSheXian.ogg",
-            -- [18] = "ZhunBeiDianMing.ogg",
-            -- [24] = "ZhuYiDuoQuan.ogg",
-            -- [26] = "ZhuYiSheXian.ogg",
-            -- [30] = "ZhunBeiDianMing.ogg",
-            -- [36] = "ZhuYiSheXian.ogg",
             [38] = "JiHeYinQiu.ogg",
             [43] = { file = "ZhiLiaoYuPu.ogg", role = "HEALER" },
             [46] = { file = "XiaoXinJiTui.ogg" },
@@ -657,8 +634,8 @@ local PrivateAuraList = {
     [1252733] = "XiaoXinJiTui", -- 疾风奔涌
     [154132]  = "NiBeiYiShang", -- 灼热重击
     [1279002] = "TanKeGuoYuan", -- 小的波是击怒冲虚
-    [1253511] = "XiaoGuaiDingNi", -- 击邪追煞燃魔爆鬼
-    [154150]  = "ZhuYiJianShang", -- 线炽光耀脉芒炽耀
+    [1253511] = "XiaoGuaiDingNi", -- 爆燃追击
+    -- [154150]  = "ZhuYiJianShang", -- 线炽光耀脉芒炽耀
     [1253541] = "ZhuYiJianShang", -- 线炽射耀烧脉灼芒
     [153954]  = "XiaoGuaiZhuaNi", -- 下坠扔崩碎震裂坠
     [1253531] = "JiGuangDianNiSanErYiAnQuanAnQuan", -- 光耀眩芒炽脉闪耀
@@ -681,7 +658,7 @@ local PrivateAuraList = {
     [1265426] = "SheYinFuKaiJianShang", -- 不谐射线   
     [386201]  = "JingBao", -- 腐化法力
     [391977]  = "NiBeiYiShang", -- 载震超爆动猛涌烈
-    [388544]  = "NiBeiYiShang", -- 腐哀击摧树撼裂震
+    -- [388544]  = "NiBeiYiShang", -- 腐哀击摧树撼裂震
     [376760]  = "NiBeiQiangHua", -- 力怒之撕风疾狂破
     [389007]  = "JingBao", -- 量掠能蚀蛮碎野裂
     [1260643] = "KuaiKaiJianShang", -- 击瞬射闪幕影弹掠
@@ -796,12 +773,12 @@ local PrivateAuraList = {
     [1272324] = "ZhuYiZiBao", -- 神恩风暴
     -- [1246736] = "NiBeiYiShang", -- 审判
     -- [1251857] = "NiBeiYiShang", -- 审判
-    [1249130] = "ZhuYiZiBao", -- 雷象冲锋
+    -- [1249130] = "ZhuYiZiBao", -- 雷象冲锋
     [1258514] = "ZhuYiZiBao", -- 盲目之光
-    -- [1248985] = "", -- 处决宣判
+    [1248985] = "MuBiaoShiNi", -- 处决宣判
     [1248652] = "ZhuYiZiBao", -- 圣洁鸣钟
     -- [1246487] = "WuMaFenSan", -- 复仇者之盾
-    [1246502] = "ZhuYiZiBao", -- 复仇者之盾
+    -- [1246502] = "ZhuYiZiBao", -- 复仇者之盾
     [1248721] = "ZhuYiZiBao", -- 提尔之怒
 
     -- 奇美鲁斯，未梦之神
@@ -906,37 +883,10 @@ local LocationCastData = {
             unitLevel = NEXT_PLAYER_LEVEL, 
             mapID = 2492 
         },
-        -- { 
-        --     file = { "ZhuYiSheXian.ogg", "ZhunBeiDuanFaLiangMiaoSanErYi.ogg", "ZhuYiSheXian.ogg" }, 
-        --     unitLevel = NEXT_PLAYER_LEVEL, 
-        --     mapID = 2498 
-        -- },
     },
-    -- ["风行者宝库"] = {
-    --     { 
-    --         file = "DaGuaiShiFa.ogg",
-    --         unitLevel = NEXT_PLAYER_LEVEL, 
-    --         mapID = 2498
-    --     },
-    -- },
-    -- ["神秘地瓜的要塞"] = {
-    --     { file = "TanKeDaiWei.ogg", unitLevel = 42, mapID = 581 },
-    --     { 
-    --         file = { "ZhuYiSheXian.ogg", "TingZhiShiFa.ogg" }, 
-    --         unitLevel = 42, 
-    --         mapID = 582 
-    --     },
-    -- },
 }
 
 local LocationChannelData = {
-    -- ["温蕾萨之憩"] = {
-    --     { 
-    --         file = "KongDuanLongYing.ogg",
-    --         unitLevel = PLAYER_LEVEL, 
-    --         mapID = { 2493, 2494 }
-    --     },
-    -- },
     ["希尔瓦娜斯的营房"] = {
         { 
             file = { "HuDunKuaiDa.ogg", "DaDuanNvYao.ogg" }, 
@@ -978,12 +928,12 @@ local EventSoundData = {
     [603] = {"XiaoGuaiFuHuo.ogg", 0}, -- 荣耀烈焰 (1283787)
     -- 高阶贤者维里克斯
     -- [309] = {".ogg", 1}, -- 灼烧射线 (1253538)
-    -- [310] = {"ZhuanHuoXiaoGuai.ogg", 1, {DAMAGER = true, TANK = true}}, -- 扔下 (1253998)
+    [310] = {"ZhunBeiJiuRen.ogg", 1}, -- 扔下 (1253998)
     -- [311] = {".ogg", 1}, -- 日光冲击 (154396)
     -- [312] = {".ogg", 1}, -- 眩光 (1253840)
     -- 学院
     -- 茂林古树
-    [282] = {"TanKeJianShang.ogg", 1, {TANK = true, HEALER = true}}, -- 裂树击 (388544)
+    [282] = {"TanKeJianCi.ogg", 1, {TANK = true, HEALER = true}}, -- 裂树击 (388544)
     [283] = {"ZhunBeiDaGuaiErDianWuMiaoZhuanHuoDaGuai.ogg", 1, {TANK = true, DAMAGER = true}}, -- 分枝 (388567)
     [284] = {"ZhuYiJiaoXia.ogg", 1}, -- 发芽 (388796)
     [285] = {"ZhunBeiAOE.ogg", 1}, -- 爆发苏醒 (388923)
@@ -1127,7 +1077,7 @@ local EventSoundData = {
     [365] = {"BaMaFenSan.ogg", 1, {DAMAGER = true, HEALER = true}}, -- 复仇者之盾 (1276635)
     [78]  = {"ZhuYiHuanTan.ogg", 1, {TANK = true}}, -- 审判 (1251857)
     [82]  = {"ZhuYiHuanTan.ogg", 1, {TANK = true}}, -- 审判 (1246736)
-    [75]  = {"ZhunBeiShuaDun.ogg", 1, {HEALER = true}}, -- 提尔之怒 (1276831)
+    -- [75]  = {"ZhunBeiShuaDun.ogg", 1, {HEALER = true}}, -- 提尔之怒 (1276831)
     [77]  = {"ZhunBeiAOE.ogg", 1, {HEALER = true}}, -- 灼热光辉 (1255738)
     [373] = {"ZhunBeiAOE.ogg", 1, {HEALER = true}}, -- 灼热光辉 (1276639)
     -- [358] = {".ogg", 1}, -- 狂热之魂 (1272380)
@@ -1221,7 +1171,7 @@ local EventSoundData = {
 }
 local EventSoundData2 = {  
     -- 被遗弃的二人组
-    [26]  = {"ZhunBeiZuZhou.ogg", 2}, -- 黑暗诅咒    
+    [26]  = {"ZhunBeiZuZhouLiangMiao.ogg", 2}, -- 黑暗诅咒    
     -- 烬晓
     [241] = {"TieBianFangShuiSanMiaoSanErYi.ogg", 0}, -- 炽焰腾流    
     -- 元首阿福扎恩 
@@ -1272,7 +1222,7 @@ local function RegisterPrivateAuras()
             unitToken = "player",
             spellID = spellID,
             soundFileName = MEDIA_PATH .. soundFile .. ".ogg", 
-            outputChannel = "Master",
+            outputChannel = DiGuaTimelineAudioHelper.audioChannel,
         })
     end
     isAuraRegistered = true    
@@ -1351,7 +1301,7 @@ local function ProcessAlert(alert, debugSource, actualLevel, currentMapID, unitT
         end
 
         if fileName and CanPlayerHear(alert.role) then
-            PlaySoundFile(MEDIA_PATH .. fileName, "Master")
+            PlaySoundFile(MEDIA_PATH .. fileName, DiGuaTimelineAudioHelper.audioChannel)
         end
     else
         -- 调试 3：匹配失败的原因
@@ -1426,7 +1376,7 @@ local function ApplyTimelineSounds()
             if isMatch then
                 C_EncounterEvents.SetEventSound(eventID, triggerType, {
                     file = MEDIA_PATH .. fileName, 
-                    channel = "Master", 
+                    channel = DiGuaTimelineAudioHelper.audioChannel, 
                     volume = 1
                 })
                 count = count + 1
@@ -1486,31 +1436,7 @@ end
 --     return ttsVoices[1] and ttsVoices[1].voiceID
 -- end
 
--- 假设在插件加载或某个触发点执行
--- local function StartTTSInitialization()
---     MyTTSDict.isSampling = true
---     MyTTSDict.sampleIndex = 0
-    
---     -- 1秒后读第一个
---     C_Timer.After(10, function()
---         MyTTSDict.sampleIndex = 1        
---         C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), "冰霜猛袭", 10, C_TTSSettings.GetSpeechVolume(), true)
---         -- C_VoiceChat.SpeakText(FindBestVoice(), "852826", 10, C_TTSSettings.GetSpeechVolume(), true)
---     end)
-    
---     -- 2秒后读第二个
---     C_Timer.After(12, function()
---         MyTTSDict.sampleIndex = 2
---         C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), "黑暗裂口", 10, C_TTSSettings.GetSpeechVolume(), true)
---         -- C_VoiceChat.SpeakText(FindBestVoice(), "4667427", 10, C_TTSSettings.GetSpeechVolume(), true)
---     end)
-    
---     -- 3秒后关闭采样模式（防止后续正常使用TTS时误触发赋值）
---     C_Timer.After(14, function()
---         MyTTSDict.isSampling = false
---         print("TTS 技能指纹预存完成")
---     end)
--- end
+
 
 -- 核心比对逻辑函数
 local function ExecuteClosestLogic(measuredTime, sound1, sound2)
@@ -1520,8 +1446,11 @@ local function ExecuteClosestLogic(measuredTime, sound1, sound2)
     if diff1 < diff2 and diff1 < MyTTSDict.tolerance and MyTTSDict.isSampled == true then
         -- print(string.format("技能 1 实际耗时: %.3f 秒", measuredTime))
         -- print("识别为：技能1 逻辑执行")
-        PlaySoundFile(MEDIA_PATH .. sound1, "Master")
+        PlaySoundFile(MEDIA_PATH .. sound1, DiGuaTimelineAudioHelper.audioChannel)
         -- 执行技能1逻辑
+        if sound1 == "DuoKaiChongFeng.ogg" then
+            CustomEncounterBar(4667427, 19, "躲开冲锋")
+        end
     elseif diff2 < diff1 and diff2 < MyTTSDict.tolerance and MyTTSDict.isSampled == true then
         -- print(string.format("技能 2 实际耗时: %.3f 秒", measuredTime))
         -- print("识别为：技能2 逻辑执行")
@@ -1531,10 +1460,56 @@ local function ExecuteClosestLogic(measuredTime, sound1, sound2)
                 return -- 关键点：非坦奶直接闭嘴，不再往下走
             end
         end
-        PlaySoundFile(MEDIA_PATH .. sound2, "Master")
+        PlaySoundFile(MEDIA_PATH .. sound2, DiGuaTimelineAudioHelper.audioChannel)
         -- 执行技能2逻辑
     else
         -- print("无法识别，误差过大")
+    end
+end
+
+-- 定义全局函数
+function CustomEncounterBar(iconID, duration, name)
+    -- 兜底处理：防止未传参数导致报错
+    iconID = iconID or 132117
+    duration = duration or 10
+    name = name or "未命名提示"
+
+    -- 调用底层 API
+    C_EncounterTimeline.AddScriptEvent({
+        spellID = 0,                    -- 锁死为 0，防止底层代码报错
+        iconFileID = iconID,
+        duration = duration,
+        overrideName = name,
+        icons = 0x1,
+        severity = 2,
+        maxQueueDuration = 0,
+        paused = false,
+    })
+end
+--- 连续顺序播放音频函数
+--- 支持传入任意数量的【延迟时间】和【音频文件名】组合
+function PlayAudioSequence(...)
+    local args = {...}
+    local totalDelay = 0 -- 累计延迟时间
+
+    -- 步长为 2 循环遍历参数（奇数项是延迟，偶数项是音频）
+    for i = 1, #args, 2 do
+        local delay = tonumber(args[i])
+        local fileName = args[i+1]
+
+        -- 安全检查：确保延迟是数字，且后面确实跟着一个音频文件名
+        if delay and fileName then
+            -- 累加前面的延迟，确保它们排队执行，而不是同时触发
+            totalDelay = totalDelay + delay 
+            
+            -- 拼接完整路径
+            local fullPath = MEDIA_PATH .. fileName
+
+            -- 开启定时器排队播放
+            C_Timer.After(totalDelay, function()
+                PlaySoundFile(fullPath, DiGuaTimelineAudioHelper.audioChannel)
+            end)
+        end
     end
 end
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1594,22 +1569,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
     elseif event == "BOSS_KILL" then
         local encounterID = ...
-        if encounterID == 3071 then
-            BOSS_KILL_3071 = true
-            return
+        -- 【核心通用逻辑】
+        -- 如果这个 Boss 被击杀了，直接在表里以 encounterID 为钥匙，记录为 true
+        if encounterID then
+            BossKills[encounterID] = true
         end
-        if encounterID == 3072 then
-            BOSS_KILL_3072 = true
-            return
-        end
-        if encounterID == 2065 then
-            BOSS_KILL_2065 = true
-            return
-        end
-        if encounterID == 2066 then
-            BOSS_KILL_2066 = true
-            return
-        end
+
     elseif event == "VOICE_CHAT_TTS_PLAYBACK_STARTED" then
         ttsStartTime = GetTime() -- 记录当前精确时间
         return
@@ -1635,13 +1600,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
             local subZone = GetSubZoneText()
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0
-            if instanceID == 658 and not C_CombatAudioAlert.IsEnabled() then 
-                ExecuteClosestLogic(ttsDuration, "ZhuYiDuoQuan.ogg", "TanKeJianCi.ogg")
-            end
-            if instanceID == 2805 and currentMapID == 2498 and subZone == "幽灵悲歌" then 
+            -- if instanceID == 658 and not C_CombatAudioAlert.IsEnabled() then 
+            --     ExecuteClosestLogic(ttsDuration, "ZhuYiDuoQuan.ogg", "TanKeJianCi.ogg")
+            -- end
+            if instanceID == 2805 and currentMapID == 2498 and (subZone == "幽灵悲歌" or subZone == "亡靈悲悼") then 
                 ExecuteClosestLogic(ttsDuration, "DuoKaiChongFeng.ogg", "ZhunBeiChenMo.ogg")
             end
-            if instanceID == 2526 and currentMapID == 2098 and subZone == "体育场" then 
+            if instanceID == 2526 and currentMapID == 2098 and (subZone == "体育场" or subZone == "運動場") then 
                 ExecuteClosestLogic(ttsDuration, "DuoKaiTouQian.ogg", "ZhunBeiAOE.ogg")
             end
         end
@@ -1678,11 +1643,47 @@ frame:SetScript("OnEvent", function(self, event, ...)
     --     end
     --     return
     elseif event == "UNIT_AURA" then
-        local unitTarget = ...
+        -- 1. 获取事件自带的参数
+        local unitTarget, updateInfo = ...
         local subZone = GetSubZoneText()
         local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
+
+        -- -- 2. 基础条件过滤：必须有数据、目标是玩家、处于特定 Boss 战
+        -- if unitTarget and unitTarget:find("player") and currentEncounterID == 2562 then
+            
+        --     -- 计算从战斗开始到现在过去了多少秒
+        --     -- 假设你的 startTime 是在 ENCOUNTER_START 中用 GetTime() 记录的
+        --     local elapsed = GetTime() - startTime
+            
+        --     -- 3. 判断时间是否在大于 5 秒且小于 10 秒之间
+        --     if elapsed > 5 and elapsed < 125 then
+                
+        --         -- 4. 确保 updateInfo 存在，且不是全量刷新（isFullUpdate 时不会有 addedAuras）
+        --         if updateInfo and not updateInfo.isFullUpdate and updateInfo.addedAuras then
+                    
+        --             -- 5. 遍历本次事件中所有【新添加】的 Aura
+        --             for _, auraData in ipairs(updateInfo.addedAuras) do
+                        
+        --                 -- 6. 判断是否是 debuff 
+        --                 -- 依据你提供的文档：isHarmful 表示是否为 debuff
+        --                 if auraData.isHarmful then
+                            
+        --                     -- 执行你的打印逻辑
+        --                     print(elapsed)
+                            
+        --                     -- 如果检测到一个就足够了，可以 break 退出循环
+        --                     break 
+        --                 end
+        --             end
+        --         end
+        --     end
+        -- end
+
+
+
+
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "风行者宝库" and keyLevel >= 12 then
+            if (subZone == "风行者宝库" or subZone == "風行者寶庫") and keyLevel >= 12 then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)
@@ -1696,7 +1697,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
                 if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2498 and unitPowerType == 0 and auraCheck then
                     if not auraTriggeredCache[unitTarget] then
-                        PlaySoundFile(MEDIA_PATH .. "JiNu.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "JiNu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         auraTriggeredCache[unitTarget] = true
                     end
                     return
@@ -1706,8 +1707,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
         return
     elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS" or event == "ZONE_CHANGED_NEW_AREA" then
         local subZone = GetSubZoneText()
-        if subZone == "四角庭院" and not hasPlayedSiJiaoTingYuan then
-            PlaySoundFile(MEDIA_PATH .. "XuanZeZengYi.ogg", "Master")
+        if (subZone == "四角庭院" or subZone == "學院中庭") and not hasPlayedSiJiaoTingYuan then
+            PlaySoundFile(MEDIA_PATH .. "XuanZeZengYi.ogg", DiGuaTimelineAudioHelper.audioChannel)
             hasPlayedSiJiaoTingYuan = true
         end
         return
@@ -1733,7 +1734,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0
             local subZone = GetSubZoneText()
             local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
-            if currentMapID == 2492 and subZone == "幽灵悲歌" and keyLevel >= 12 then                   
+            if currentMapID == 2492 and (subZone == "幽灵悲歌" or subZone == "亡靈悲悼") and keyLevel >= 12 then                   
                 local actualLevel = UnitLevel(unit)
                 local classification = UnitClassification(unit)
                 local unitPowerType = UnitPowerType(unit)   
@@ -1752,7 +1753,9 @@ frame:SetScript("OnEvent", function(self, event, ...)
         local unitTarget = ...
         local subZone = GetSubZoneText()   
         local alerts = LocationCastData[subZone]
-        local name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unitTarget)
+        local name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unitTarget)       
+        
+
         -- local spellInfo = C_Spell.GetSpellInfo(spellID)
         -- -- 获取事件信息
         -- local eventID = 66
@@ -1810,18 +1813,21 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- end
 
         if unitTarget == "player" and endTimeMS and CurrentRingIsCastSensitive then
-            local castEndTime = endTimeMS / 1000
-            -- 如果玩家读条结束时间 晚于 圆环结束时间
-            if castEndTime > TargetEndTime then
-                UpdateRingColor(true)
+            -- 【双重保险】只有当前时间还处于圆环倒计时内，才处理颜色和声音
+            if GetTime() < TargetEndTime then
+                local castEndTime = endTimeMS / 1000
+                -- 如果玩家读条结束时间 晚于 圆环结束时间
+                if not notInterruptible and castEndTime > TargetEndTime then
+                    UpdateRingColor(true)
+                else
+                    UpdateRingColor(false)
+                end
             else
-                UpdateRingColor(false)
+                -- 如果时间已经过了，说明圆环该结束了，直接重置标记
+                CurrentRingIsCastSensitive = false
             end
         end
         -- if not C_CombatAudioAlert.IsEnabled() then C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), spellName, 1, C_TTSSettings.GetSpeechVolume()) end
-
-        -- local modelFrame = CreateFrame("PlayerModel")
-
         -- local currentMapID = C_Map.GetBestMapForUnit("player") or 0  
         -- local name = UnitName(unitTarget) or "未知"
         -- local actualLevel = UnitLevel(unitTarget)
@@ -1841,61 +1847,56 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- local stepInfo = C_ScenarioInfo.GetScenarioStepInfo()
         -- local cur, per, str = C_ScenarioInfo.GetUnitCriteriaProgressValues("target")
         -- local getWidgetLabelText = GetWidgetLabelText()
+        -- local hasTarget = UnitExists(unitTarget .. "target")
+        -- local targetName = UnitSpellTargetName(unitTarget)
+        -- local targetsPlayer = PlayerIsSpellTarget(unitTarget, "player")
+        -- print(targetsPlayer)
         -- print(getWidgetLabelText)
-        -- C_Timer.After(0.1, function()
-        --     modelFrame:SetUnit(unitTarget) 
-        --     local modelFileID = modelFrame:GetModelFileID()
-        --     print("当前目标的模型 ID 为: " .. (modelFileID or "未知"))
-        -- end)        
-        
-
         -- print(name .. " | 等级: " .. actualLevel .. " | 区域: " .. subZone .. " | 地图ID: ".. currentMapID .. " | 分类: " .. classification .. " | 能量类型: " .. unitPowerType .. " | 性别: " .. sex .. " | 室内: " .. tostring(isInside) .. " | 职业: " .. className .. " | 存在两个增益: " .. (auraData and "是" or "否") .. " | 法术加速: " .. spellHastePercent .. " | 生物家族: " .. tostring(creatureFamily))
         
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "下层平台" or subZone == "主峰" then
+            if subZone == "下层平台" or subZone == "主峰" or subZone == "山崁" or subZone == "巍峨峰" then
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)   
                 local creatureFamily, familyID = UnitCreatureFamily(unitTarget)
                 if not creatureFamily and actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1
-                    local currentCount = UNIT_CAST_TRACKER[unitTarget]
-                    if currentCount % 2 == 1 then
-                        local PlayerRole = GetPlayerRole()
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    local PlayerRole = GetPlayerRole()
+                    if targetName then
                         if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKePoJia.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "TanKePoJia.ogg", DiGuaTimelineAudioHelper.audioChannel)
                             if PlayerRole == "TANK" then
                                 StartCircleTimerBySeconds(3)
                             end                                
                         end
                     else
-                        PlaySoundFile(MEDIA_PATH .. "MeiYouYinPin.ogg", "Master")
+                        if PlayerRole == "HEALER" then
+                            PlaySoundFile(MEDIA_PATH .. "DanShuaLiuXue.ogg", DiGuaTimelineAudioHelper.audioChannel)                               
+                        end
                     end
-                else
-                    -- print("|cffffa500[DEBUG]|r 条件未达成，不执行声音切换。")
                 end            
             end
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "下层平台" or subZone == "主峰" then 
+            if subZone == "下层平台" or subZone == "主峰" or subZone == "山崁" or subZone == "巍峨峰" then 
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget) 
                 local creatureFamily, familyID = UnitCreatureFamily(unitTarget)                
                 if creatureFamily and actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
-                    if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        PlaySoundFile(MEDIA_PATH .. "MeiYouYinPin.ogg", "Master")
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if targetName then
+                        -- print("")
                     else
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
                     return
                 end            
             end
-        end
-        
+        end        
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "主峰" then
+            if subZone == "主峰" or subZone == "巍峨峰" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local isInside = IsIndoors()
@@ -1903,45 +1904,35 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)
                 if isInside == false and actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 601 and unitPowerType == 0 and sex == 1 then
                     C_Timer.After(1.9, function()
-                        PlaySoundFile(MEDIA_PATH .. "ZhuanHuoBaoZhu.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhuanHuoBaoZhu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end)
                     return
                 end
             end               
         end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "主峰" then
+            if subZone == "主峰" or subZone == "巍峨峰" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local isInside = IsIndoors()
-
-                if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 601 and unitPowerType == 0 and sex == 1 and isInside == true then
-                    -- 计数器递增
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
-                    local step = UNIT_CAST_TRACKER[unitTarget] % 3
+                if actualLevel == 41 and currentMapID == 601 and unitPowerType == 0 and sex == 1 and isInside == true then
+                    local targetName = UnitSpellTargetName(unitTarget)
                     local PlayerRole = GetPlayerRole()
-                    if step == 1 then                        
+                    if targetName then
                         if PlayerRole == "DAMAGER" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", "Master")
-                        end                        
-                    elseif step == 2 then
-                        -- 技能 2
-                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        end
                     else
-                        if PlayerRole == "DAMAGER" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", "Master")
-                        end      
-                    end
-                    
+                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    end                    
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "主峰" then
+            if subZone == "主峰" or subZone == "巍峨峰" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local isInside = IsIndoors()
@@ -1949,7 +1940,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)
                 if isInside == true and actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 602 and unitPowerType == 0 and sex == 1 then
                     C_Timer.After(1.9, function()
-                        PlaySoundFile(MEDIA_PATH .. "ZhuanHuoBaoZhu.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhuanHuoBaoZhu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end)
                     return
                 end
@@ -1957,15 +1948,18 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0
-            local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()
-            if currentMapID == 184 and keyLevel >= 12 then                   
+            if currentMapID == 184 then                   
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)   
-                local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 3, "HELPFUL") 
                 local sex = UnitSex(unitTarget)
-                if actualLevel == PLAYER_LEVEL and unitPowerType == 0 and classification == "elite" and auraData and sex == 2 then                    
-                    PlaySoundFile(MEDIA_PATH .. "XuKongBaoFa.ogg", "Master")
+                if actualLevel == PLAYER_LEVEL and unitPowerType == 0 and classification == "elite" and sex == 2 then           
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if targetName then
+                        -- print("暗影箭")
+                    else
+                        PlaySoundFile(MEDIA_PATH .. "XuKongBaoFa.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    end   
                     return
                 end
             end         
@@ -1984,9 +1978,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     -- local spellName = castInfo[1]
                     local PlayerRole = GetPlayerRole()
                     if PlayerRole == "TANK" or PlayerRole == "DAMAGER" then
-                        PlaySoundFile(MEDIA_PATH .. "HanBingChongJi.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "HanBingChongJi.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end                    
-                    -- if not C_CombatAudioAlert.IsEnabled() then C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), spellName, 1, C_TTSSettings.GetSpeechVolume()) end
                     return
                 end
             end         
@@ -2008,39 +2001,54 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     auraCheck = not auraData3
                 end
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 2 and auraCheck then 
-                    -- UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1    
-                    -- print(maxRange)
-                    if spellID then
-                        local maxRange = C_Spell.GetSpellInfo(spellID).maxRange
-                        C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), maxRange, 10, 0, true)   
-                    end                    
-                    -- local castInfo = { UnitCastingInfo(unitTarget) }
-                    -- local spellName = castInfo[1]
-                    -- if not C_CombatAudioAlert.IsEnabled() then C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), spellName, 1, C_TTSSettings.GetSpeechVolume()) end
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if targetName then
+                        local PlayerRole = GetPlayerRole()
+                        if PlayerRole == "TANK" or PlayerRole == "HEALER" then
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            CustomEncounterBar(1476273, 19, "坦克尖刺")
+                        end
+                    else
+                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    end     
                 end
             end         
         end
 
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "" then
+            if subZone == "" or subZone == "艾杰斯亚学院" or subZone == "阿爾蓋薩學院" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local isInside = IsIndoors()
-                if actualLevel == NEXT_PLAYER_LEVEL and (currentMapID == 2097 or currentMapID == 2098) and unitPowerType == 1 and sex == 1 and isInside == false then
+                if actualLevel == NEXT_PLAYER_LEVEL and (currentMapID == 2097 or currentMapID == 2098) and unitPowerType == 1 and sex == 1 and isInside == false and BossKills[2564] == true then -- 克罗兹
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
                     if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        PlaySoundFile(MEDIA_PATH .. "DuoKaiDaQuan.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiTiaoRen.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(132089, 18, "准备跳人")
                     else
-                        PlaySoundFile(MEDIA_PATH .. "ZhuYiTouQian.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "体育场" then
+            if currentEncounterID == 2563 then   
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget)  
+                if actualLevel == PLAYER_LEVEL and unitPowerType == 0 then
+                        local PlayerRole = GetPlayerRole()
+                        if PlayerRole == "TANK" or PlayerRole == "DAMAGER" then
+                            PlaySoundFile(MEDIA_PATH .. "DaDuanDaGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        end
+                    return
+                end
+            end                
+        end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "体育场" or subZone == "運動場" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2098 then
@@ -2050,23 +2058,14 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "" or subZone == "首席教师之地" then
+            if subZone == "" or subZone == "首席教师之地" or subZone == "院長區" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2097 and unitPowerType == 1 and sex == 3 then
-                    PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")
-                    C_EncounterTimeline.AddScriptEvent({
-                        spellID = 1270356,
-                        iconFileID = 1391782,
-                        duration = 26,
-                        overrideName = "准备AOE",
-                        icons = 0x1,
-                        severity = 2,
-                        maxQueueDuration = 0,
-                        paused = false,
-                    })
+                    PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    CustomEncounterBar(1391782, 26, "准备AOE")
                     return
                 end
             end                
@@ -2078,25 +2077,45 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2501 and unitPowerType == 1 and sex == 1 then
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
-                    if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if targetName then
                         local PlayerRole = GetPlayerRole()
                         if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeLiuXue.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "TanKeLiuXue.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end
                     else
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiChenMoSanDianWuMiaoAnQuan.ogg", "Master")
+                        PlayAudioSequence(0, "ZhunBeiChenMo.ogg", 3.5, "AnQuan.ogg")
                         StartCircleTimerBySeconds(3.5, true)
-                        C_EncounterTimeline.AddScriptEvent({
-                            spellID = 1256047,
-                            iconFileID = 132117,
-                            duration = 24,
-                            overrideName = "准备沉默",
-                            icons = 0x1,
-                            severity = 2,
-                            maxQueueDuration = 0,
-                            paused = false,
-                        })
+                        CustomEncounterBar(132117, 25, "准备沉默")
+                    end
+                    return
+                end
+            end                
+        end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "" then
+                local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget)    
+                local sex = UnitSex(unitTarget)
+                if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2501 and unitPowerType == 0 and sex == 1 then
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    local targetsPlayer = PlayerIsSpellTarget(unitTarget, "player")
+                    if targetName then                        
+                        PlaySoundFile(MEDIA_PATH .. "MianJuDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        StartCircleTimerBySeconds(3.5, false, targetsPlayer)
+                        CustomEncounterBar(451169, 20.5, "面具点名")
+                    else
+                        C_Timer.After(2.5, function()
+                            local PlayerRole = GetPlayerRole()
+                            if PlayerRole == "HEALER" then
+                                PlaySoundFile(MEDIA_PATH .. "QuSanMoFa.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                                CustomEncounterBar(2175503, 19.5, "驱散魔法")
+                            else
+                                PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                                CustomEncounterBar(2175503, 19.5, "注意躲圈")
+                            end                            
+                        end)                        
                     end
                     return
                 end
@@ -2111,27 +2130,27 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local sex = UnitSex(unitTarget)
                 local isInside = IsIndoors()
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 1 and isInside == false then
-                    PlaySoundFile(MEDIA_PATH .. "LingDianWuMiaoDuoKaiTouQian.ogg", "Master")
+                    PlayAudioSequence(0.5, "DuoKaiTouQian.ogg")
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "影卫入侵营地" then    
+            if subZone == "影卫入侵营地" or subZone == "影衛哨站" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentText = GetTopWidgetText() or ""
-                if currentText:find("关闭虚空裂隙") then    
+                if currentText:find("关闭虚空裂隙") or currentText:find("關閉的虛無裂隙") then     
                     if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
                         UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
                         if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
                             local PlayerRole = GetPlayerRole()
                             if PlayerRole == "HEALER" then
-                                PlaySoundFile(MEDIA_PATH .. "SanMiaoQuSanMoFa.ogg", "Master")
+                                PlayAudioSequence(3, "QuSanMoFa.ogg")
                             end
                         else
-                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")                     
+                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)                     
                         end
                         return
                     end
@@ -2139,27 +2158,17 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "影卫入侵营地" then    
+            if subZone == "影卫入侵营地" or subZone == "影衛哨站" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentText = GetTopWidgetText() or ""
-                if currentText:find("关闭虚空裂隙") then    
+                if currentText:find("关闭虚空裂隙") or currentText:find("關閉的虛無裂隙") then    
                     if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 2 then
                         local PlayerRole = GetPlayerRole()
                         if PlayerRole == "TANK" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeJiTui.ogg", "Master")
-                            -- 直接在调用时构造 Table
-                            C_EncounterTimeline.AddScriptEvent({
-                                spellID = 1280326,
-                                iconFileID = 6718454,
-                                duration = 22,
-                                overrideName = "坦克击退",
-                                icons = 0x1,
-                                severity = 1,
-                                maxQueueDuration = 0,
-                                paused = false,
-                            })
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            CustomEncounterBar(6718454, 22, "坦克击退")
                         end                        
                         return
                     end
@@ -2167,18 +2176,18 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "执政团之座" or subZone == "影卫入侵营地" then    
+            if subZone == "执政团之座" or subZone == "影卫入侵营地" or subZone == "三傑議會之座" or subZone == "影衛哨站" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentText = GetTopWidgetText() or ""
-                if not currentText:find("关闭虚空裂隙") then    
+                if not currentText:find("关闭虚空裂隙") and not currentText:find("關閉的虛無裂隙") then  
                     if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
                         UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
                         if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                            PlaySoundFile(MEDIA_PATH .. "WuMaFenSan.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "WuMaFenSan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         else
-                            PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end
                         return
                     end
@@ -2186,18 +2195,18 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "执政团之座" then    
+            if subZone == "执政团之座" or subZone == "三傑議會之座" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 3 then
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
                     if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        -- PlaySoundFile(MEDIA_PATH .. "QiMiaoZhuYiDuoQiu.ogg", "Master")
+                        -- PlaySoundFile(MEDIA_PATH .. "QiMiaoZhuYiDuoQiu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     else
                         local PlayerRole = GetPlayerRole()
                         if PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "YiMiaoZhuYiDanShua.ogg", "Master")
+                            PlayAudioSequence(1, "ZhuYiDanShua.ogg")
                         end                        
                     end
                     return
@@ -2205,107 +2214,94 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "三人议政厅" or subZone == "影卫入侵营地" then    
+            if subZone == "三人议政厅" or subZone == "影卫入侵营地" or subZone == "三傑講修院" or subZone == "影衛哨站" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 3 then
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
                     if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiYouBuYouBu.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiYouBuYouBu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     else
-                        PlaySoundFile(MEDIA_PATH .. "MeiYouYinPin.ogg", "Master")                     
+                        PlaySoundFile(MEDIA_PATH .. "MeiYouYinPin.ogg", DiGuaTimelineAudioHelper.audioChannel)                     
                     end
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "温蕾萨之憩" then    
+            if subZone == "温蕾萨之憩" or subZone == "凡蕾莎之憩" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1        
-                    if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        -- PlaySoundFile(MEDIA_PATH .. "MeiYouYinPin.ogg", "Master")
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    local PlayerRole = GetPlayerRole()
+                    if targetName then
+                        if PlayerRole == "TANK" or PlayerRole == "HEALER" then
+                            PlaySoundFile(MEDIA_PATH .. "TanKeLiuXue.ogg", DiGuaTimelineAudioHelper.audioChannel) 
+                            CustomEncounterBar(132127, 24, "坦克流血")
+                        end
                     else
-                        PlaySoundFile(MEDIA_PATH .. "WuMaFenSan.ogg", "Master")                     
+                        PlaySoundFile(MEDIA_PATH .. "WuMaFenSan.ogg", DiGuaTimelineAudioHelper.audioChannel)  
                     end
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "温蕾萨之憩" then
+            if subZone == "温蕾萨之憩" or subZone == "凡蕾莎之憩" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
-                if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2494 and unitPowerType == 3 then
-                    if not UNIT_START_TIMES[unitTarget] then
-                        UNIT_START_TIMES[unitTarget] = GetTime()
-                        UNIT_CAST_TRACKER[unitTarget] = 0 -- 确保初始状态为0
-                    end
-
-                    -- 2. 计算经过的时间
-                    local elapsed = GetTime() - UNIT_START_TIMES[unitTarget]
-                    local currentStep = UNIT_CAST_TRACKER[unitTarget] or 0
-                    -- print(elapsed)
-                    -- 3. 第一阶段：超过 7 秒且未播报过
-                    if elapsed >= 6 and currentStep == 0 then
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")
-                        UNIT_CAST_TRACKER[unitTarget] = 1 -- 标记已完成第一阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 6秒 播报完成")
-                        return 
-                    end
-
-                    -- 4. 第二阶段：超过 32 秒且只进行过第一阶段播报
-                    if elapsed >= 32 and currentStep == 1 then
-                        -- 这里可以播放同一个文件，或者换一个不同的提示音
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master") 
-                        UNIT_CAST_TRACKER[unitTarget] = 2 -- 标记已完成第二阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 32.5秒 再次播报")
-                        return
-                    end
-
-                    -- 4. 第三阶段：超过 57 秒且只进行过第二阶段播报
-                    if elapsed >= 59 and currentStep == 2 then
-                        -- 这里可以播放同一个文件，或者换一个不同的提示音
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master") 
-                        UNIT_CAST_TRACKER[unitTarget] = 3 -- 标记已完成第二阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 58秒 再次播报")
-                        return
-                    end
-                    return
-                end
-            end                
-        end
-        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "希尔瓦娜斯的营房" then    
-                local actualLevel = UnitLevel(unitTarget)
-                local unitPowerType = UnitPowerType(unitTarget)    
-                local sex = UnitSex(unitTarget)
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1   
-                    local PlayerRole = GetPlayerRole()     
-                    if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", "Master")
-                        end                        
+                if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2494 and unitPowerType == 3 then                 
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if targetName then
+                        -- print("真菌之箭")
                     else
-                        if PlayerRole == "TANK" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeDaiWei.ogg", "Master")
-                        else
-                            PlaySoundFile(MEDIA_PATH .. "WuMaFenSan.ogg", "Master")
+                        UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1
+                        local remainder = UNIT_CAST_TRACKER[unitTarget] % 3
+                        if remainder == 1 then                        
+                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            CustomEncounterBar(5789328, 27.5, "准备AOE")
+                        elseif remainder == 2 then
+                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            CustomEncounterBar(5789328, 30, "准备AOE")
+                        elseif remainder == 0 then
+                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            CustomEncounterBar(5789328, 30, "准备AOE")
                         end
                     end
                     return
                 end
             end                
         end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "幽灵悲歌" then    
+            if subZone == "希尔瓦娜斯的营房" or subZone == "希瓦娜斯閨房" then    
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget)    
+                local sex = UnitSex(unitTarget)
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    local PlayerRole = GetPlayerRole()
+                    if targetName then
+                        if PlayerRole == "TANK" or PlayerRole == "HEALER" then
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        end   
+                    else
+                        if PlayerRole == "TANK" then
+                            PlaySoundFile(MEDIA_PATH .. "TanKeDaiWei.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        else
+                            PlayAudioSequence(1, "WuMaFenSan.ogg")
+                            CustomEncounterBar(132099, 23, "五码分散")
+                        end
+                    end
+                    return
+                end
+            end                
+        end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "幽灵悲歌" or subZone == "亡靈悲悼" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
@@ -2320,27 +2316,48 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+                if subZone == "风行者宝库" or subZone == "風行者寶庫" then
+                    local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
+                    local actualLevel = UnitLevel(unitTarget)
+                    local unitPowerType = UnitPowerType(unitTarget)  
+                    if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2498 and unitPowerType == 0 and currentEncounterID == 0 then
+                        local targetName = UnitSpellTargetName(unitTarget)
+                        if targetName then
+                            -- print("闪电链")
+                        else
+                            UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1   
+                            if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
+                                PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            else
+                                -- PlaySoundFile(MEDIA_PATH .. "ZhuBeiJiNu.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                            end                            
+                        end  
+                    end
+                    if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2498 and unitPowerType == 0 and currentEncounterID == 3058 then
+                        local targetName = UnitSpellTargetName(unitTarget)
+                        if targetName then
+                            -- print("闪电链")
+                        else
+                            PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)                          
+                        end  
+                    end
+                end                
+            end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
             if instanceID == 2811 then -- 魔导师平台
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == false then
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BossKills[3072] == nil then -- 瑟拉奈尔·日鞭
                     CastMonitor.startTime = GetTime()
-                    UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1
-                    local remainder = UNIT_CAST_TRACKER[unitTarget] % 3
-                    if remainder == 1 then
-                        -- local PlayerRole = GetPlayerRole()
-                        -- if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                        --     PlaySoundFile(MEDIA_PATH .. "TanKeDingShen.ogg", "Master")
-                        -- end
-                    elseif remainder == 2 then
-                        -- PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", "Master")
-                    elseif remainder == 0 then
-                        StartCircleTimerBySeconds(3)
-                        PlaySoundFile(MEDIA_PATH .. "XiaoXinJiTui.ogg", "Master") 
-                    end               
+                    local targetName = UnitSpellTargetName(unitTarget)
+                    if not targetName then
+                        StartCircleTimerBySeconds(3, true)
+                        PlaySoundFile(MEDIA_PATH .. "XiaoXinJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(1041234, 27.4, "小心击退")
+                    end             
                     return
                 end
             end                
@@ -2352,10 +2369,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 and BOSS_KILL_3072 == true then
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 and BossKills[3072] == true then -- 瑟拉奈尔·日鞭
                     local PlayerRole = GetPlayerRole()
                     if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
                     return
                 end
@@ -2367,32 +2384,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 3 and BOSS_KILL_3071 == true then
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 3 and BossKills[3071] == true then -- 奥能金刚库斯托斯
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1   
                     if UNIT_CAST_TRACKER[unitTarget] % 2 == 1 then
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiDianMing.ogg", "Master")
-                        C_EncounterTimeline.AddScriptEvent({
-                            spellID = 1244907,
-                            iconFileID = 5927616,
-                            duration = 19,
-                            overrideName = "准备点名",
-                            icons = 0x1,
-                            severity = 2,
-                            maxQueueDuration = 0,
-                            paused = false,
-                        })
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(5927616, 19, "准备点名")
                     else
-                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")   
-                        -- C_EncounterTimeline.AddScriptEvent({
-                        --     spellID = 1283901,
-                        --     iconFileID = 4667417,
-                        --     duration = 23,
-                        --     overrideName = "注意躲圈",
-                        --     icons = 0x1,
-                        --     severity = 1,
-                        --     maxQueueDuration = 0,
-                        --     paused = false,
-                        -- })
+                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end                    
                     return
                 end
@@ -2411,16 +2409,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     local PlayerRole = GetPlayerRole()
                     if remainder == 1 then                        
                         if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end
                     elseif remainder == 2 then
                         if PlayerRole == "HEALER" then
                             C_Timer.After(3, function()
-                                PlaySoundFile(MEDIA_PATH .. "DanShuaDianMing.ogg", "Master")
+                                PlaySoundFile(MEDIA_PATH .. "DanShuaDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
                             end)                            
                         end                        
                     elseif remainder == 0 then
-                        PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", "Master") 
+                        PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel) 
                     end               
                     return
                 end
@@ -2433,70 +2431,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == true then
-                    PlaySoundFile(MEDIA_PATH .. "KuaiKaiJianShang.ogg", "Master")
-                    C_EncounterTimeline.AddScriptEvent({
-                        spellID = 1265977,
-                        iconFileID = 136160,
-                        duration = 33,
-                        overrideName = "吞噬暗影",
-                        icons = 0x1,
-                        severity = 2,
-                        maxQueueDuration = 0,
-                        paused = false,
-                    })
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BossKills[3072] == true and currentMapID ~= 2515 then -- 瑟拉奈尔·日鞭
+                    PlaySoundFile(MEDIA_PATH .. "KuaiKaiJianShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    CustomEncounterBar(136160, 33, "吞噬暗影")
                     return
                 end
-            end                
+            end
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "风行者宝库" then
-                local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
-                local actualLevel = UnitLevel(unitTarget)
-                local unitPowerType = UnitPowerType(unitTarget)    
-
-                if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 2498 and unitPowerType == 0 and currentEncounterID == 0 then
-                    -- 1. 初始化开始时间
-                    if not UNIT_START_TIMES[unitTarget] then
-                        UNIT_START_TIMES[unitTarget] = GetTime()
-                        UNIT_CAST_TRACKER[unitTarget] = 0 -- 确保初始状态为0
-                    end
-
-                    -- 2. 计算经过的时间
-                    local elapsed = GetTime() - UNIT_START_TIMES[unitTarget]
-                    local currentStep = UNIT_CAST_TRACKER[unitTarget] or 0
-                    -- print(elapsed)
-                    -- 3. 第一阶段：超过 7 秒且未播报过
-                    if elapsed >= 6.3 and currentStep == 0 then
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master")
-                        UNIT_CAST_TRACKER[unitTarget] = 1 -- 标记已完成第一阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 8秒 播报完成")
-                        return 
-                    end
-
-                    -- 4. 第二阶段：超过 32 秒且只进行过第一阶段播报
-                    if elapsed >= 31.2 and currentStep == 1 then
-                        -- 这里可以播放同一个文件，或者换一个不同的提示音
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master") 
-                        UNIT_CAST_TRACKER[unitTarget] = 2 -- 标记已完成第二阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 32秒 再次播报")
-                        return
-                    end
-
-                    -- 4. 第三阶段：超过 56 秒且只进行过第二阶段播报
-                    if elapsed >= 55.5 and currentStep == 2 then
-                        -- 这里可以播放同一个文件，或者换一个不同的提示音
-                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", "Master") 
-                        UNIT_CAST_TRACKER[unitTarget] = 3 -- 标记已完成第二阶段
-                        -- print("|cff00ff00[地瓜提示]|r 时间轴 56秒 再次播报")
-                        return
-                    end
-                end
-            end                
-        end
-
-        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "恸哭深渊" or subZone == "蒙难之台" then    
+            if subZone == "恸哭深渊" or subZone == "蒙难之台" or subZone == "哀嚎深淵" or subZone == "苦難平臺" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
@@ -2506,16 +2449,16 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     if castCount == 1 then
                         local PlayerRole = GetPlayerRole()
                         if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                        
                     elseif castCount == 2 then
-                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     elseif castCount == 3 then
-                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     elseif castCount == 4 then
                         local PlayerRole = GetPlayerRole()
                         if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end      
                     else
                         -- print("超过4次，停止播报") 
@@ -2524,8 +2467,21 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end                
         end
-
-
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "核闪引擎道" or subZone == "核火引擎通路" then      
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget) 
+                local sex = UnitSex(unitTarget)   
+                local unitAffectingCombat = UnitAffectingCombat(unitTarget)                
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 1 and unitAffectingCombat == true then
+                    castStarted = true
+                    C_Timer.After(2, function()
+                        castStarted = false
+                    end)
+                    return
+                end
+            end               
+        end
         if not alerts then return end
 
         if startTime ~= 0 or currentEncounterID ~= 0 then return end
@@ -2553,91 +2509,71 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local sex = UnitSex(unitTarget)
                 if actualLevel == PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 3 then                    
                     if not UNIT_CHANNEL_TRACKER[unitTarget] then
-                        PlaySoundFile(MEDIA_PATH .. "ZhuYiJiuRen.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhuYiJiuRen.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         UNIT_CHANNEL_TRACKER[unitTarget] = true
-                        C_EncounterTimeline.AddScriptEvent({
-                            spellID = 1258997,
-                            iconFileID = 4632787,
-                            duration = 30,
-                            overrideName = "注意救人",
-                            icons = 0x1,
-                            severity = 1,
-                            maxQueueDuration = 0,
-                            paused = false,
-                        })
+                        CustomEncounterBar(4632787, 30, "注意救人")
                         return
                     end                    
                     return
                 end
             end         
         end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "主峰" then
+            if subZone == "主峰" or subZone == "巍峨峰" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local isInside = IsIndoors() and true or false
                 if isInside == false and actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 601 then
-                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")
+                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     return
                 end
             end               
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "主峰" then
+            if subZone == "主峰" or subZone == "巍峨峰" then
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
                 local actualLevel = UnitLevel(unitTarget)
                 local isInside = IsIndoors() and true or false          
                 if isInside == true and actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 602 then
-                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")
+                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     return
                 end
             end               
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "幽灵悲歌" then    
+            if subZone == "幽灵悲歌" or subZone == "亡靈悲悼" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
                 if actualLevel == PLAYER_LEVEL and unitPowerType == 1 and sex == 3 and currentMapID == 2498 then
-                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", "Master")
+                    PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0      
-            if subZone == "温蕾萨之憩" then                   
+            if subZone == "温蕾萨之憩" or subZone == "" or subZone == "凡蕾莎之憩" then
                 local actualLevel = UnitLevel(unitTarget)
                 local classification = UnitClassification(unitTarget)
                 local sex = UnitSex(unitTarget)
-                if (currentMapID == 2493 or currentMapID == 2494) and actualLevel == PLAYER_LEVEL and classification == "elite" and sex == 1 then
-                    PlaySoundFile(MEDIA_PATH .. "KongDuanLongYing.ogg", "Master")
-                    local testEventInfo = {
-                        spellID = 1216848,              -- 示例：幻影打击 (随便找个法术ID)
-                        iconFileID = 135812,           -- 示例：一个图标的 FileID
-                        duration = 17.6,                 -- 持续 10 秒
-                        maxQueueDuration = 0,
-                        overrideName = "控断龙鹰", -- 显示的名称
-                        icons = 0x1,                  -- 对应 TankRole (坦克图标)
-                        severity = 2,                  -- High (高伤害/重要等级)
-                        paused = false,
-                    }
-                    local eventID = C_EncounterTimeline.AddScriptEvent(testEventInfo)
+                if (currentMapID == 2493 or currentMapID == 2494 or currentMapID == 2492) and actualLevel == PLAYER_LEVEL and classification == "elite" and sex == 1 then
+                    PlaySoundFile(MEDIA_PATH .. "KongDuanLongYing.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    CustomEncounterBar(135812, 17.6, "控断龙鹰")
                     return
                 end
             end          
         end
 
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "恸哭深渊" or subZone == "蒙难之台" then    
+            if subZone == "恸哭深渊" or subZone == "蒙难之台" or subZone == "哀嚎深淵" or subZone == "苦難平臺" then    
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 if actualLevel == PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
                     if not UNIT_CHANNEL_TRACKER[unitTarget] then
-                        PlaySoundFile(MEDIA_PATH .. "DaDuanFuHuo.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "DaDuanFuHuo.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         UNIT_CHANNEL_TRACKER[unitTarget] = true
                         return
                     end
@@ -2651,15 +2587,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == true then -- 影卫虚空召唤师
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BossKills[3072] == true then -- 影卫虚空召唤师 -- 瑟拉奈尔·日鞭
                     UNIT_CAST_TRACKER[unitTarget] = (UNIT_CAST_TRACKER[unitTarget] or 0) + 1
                     local remainder = UNIT_CAST_TRACKER[unitTarget] % 3
                     if remainder == 1 then                        
-                        PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     elseif remainder == 2 then
-                        -- PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", "Master")
+                        -- PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     elseif remainder == 0 then
-                        PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end                    
                     return
                 end
@@ -2675,7 +2611,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and classification == "elite" and sex == 2 and currentEncounterID == 0 then
                     local PlayerRole = GetPlayerRole()
                     if PlayerRole == "HEALER" then
-                        PlaySoundFile(MEDIA_PATH .. "DanShuaDianMing.ogg", "Master")
+                        PlaySoundFile(MEDIA_PATH .. "DanShuaDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(3528298, 26, "单刷点名")
                     end                    
                     return
                 end
@@ -2688,52 +2625,58 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == false then
-                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", "Master")       
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BossKills[3072] == nil then -- 瑟拉奈尔·日鞭
+                        PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)       
                     return
                 end
             end                
         end
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-            if subZone == "护核虚无结界" then      
+            if subZone == "护核虚无结界" or subZone == "核心防禦空無結界" then      
                 local actualLevel = UnitLevel(unitTarget)
                 local unitPowerType = UnitPowerType(unitTarget) 
                 local sex = UnitSex(unitTarget)   
                 if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 and currentEncounterID == 0 then
                     local PlayerRole = GetPlayerRole()
                     if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", "Master")
-                        C_EncounterTimeline.AddScriptEvent({
-                            spellID = 1252417,
-                            iconFileID = 4914668,
-                            duration = 24,
-                            overrideName = "坦克承伤",
-                            icons = 0x1,
-                            severity = 2,
-                            maxQueueDuration = 0,
-                            paused = false,
-                        })
+                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(4914668, 24, "坦克承伤")
                     end
                     return
                 end
             end               
         end
-        -- if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-        --     if subZone == "下层平台" then
-        --         local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
-        --         local actualLevel = UnitLevel(unitTarget)   
-        --         if actualLevel == NEXT_PLAYER_LEVEL and currentMapID == 601 then
-        --             local PlayerRole = GetPlayerRole()     
-        --             if PlayerRole == "HEALER" then
-        --                 PlaySoundFile(MEDIA_PATH .. "AOE.ogg", "Master")
-        --             end
-        --         end
-        --     end               
-        -- end
-        -- local currentMapID = C_Map.GetBestMapForUnit("player") or 0  
-        -- local name = UnitName(unitTarget) or "未知"
-        -- local actualLevel = UnitLevel(unitTarget)
-        -- print(name .. " | dengji: " .. actualLevel .. " | quyu: " .. subZone .. " | dituID: ".. currentMapID)  
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "护核虚无结界" or subZone == "核心防禦空無結界" then      
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget) 
+                local sex = UnitSex(unitTarget)   
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 and currentEncounterID == 0 then
+                    local PlayerRole = GetPlayerRole()
+                    if PlayerRole == "TANK" or PlayerRole == "HEALER" then
+                        PlaySoundFile(MEDIA_PATH .. "TanKeChengShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                        CustomEncounterBar(4914668, 24, "坦克承伤")
+                    end
+                    return
+                end
+            end               
+        end
+        if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
+            if subZone == "核闪引擎道" or subZone == "核火引擎通路" then      
+                local actualLevel = UnitLevel(unitTarget)
+                local unitPowerType = UnitPowerType(unitTarget) 
+                local sex = UnitSex(unitTarget)   
+                local unitAffectingCombat = UnitAffectingCombat(unitTarget)                
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 0 and sex == 1 and unitAffectingCombat == true then
+                    if castStarted == false then
+                        PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                    else
+                        PlayAudioSequence(2.5, "ZhuYiDuoQuan.ogg")
+                    end
+                    return
+                end
+            end               
+        end
         if not alerts then return end
 
         if startTime ~= 0 or currentEncounterID ~= 0 then return end
@@ -2742,8 +2685,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
             local actualLevel = UnitLevel(unitTarget)
             local name = UnitName(unitTarget) or "未知"
-            -- print(name .. " | dengji: " .. actualLevel .. " | quyu: " .. subZone .. " | dituID: ".. currentMapID)  
-
             for _, alertConfig in ipairs(alerts) do
                 ProcessAlert(alertConfig, "Location:"..subZone, actualLevel, currentMapID, unitTarget)
             end
@@ -2752,38 +2693,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- print("测试")
         local unitTarget = ...
         local interruptedBy = (event == "UNIT_SPELLCAST_INTERRUPTED") and select(4, ...) or nil
-        local subZone = GetSubZoneText()   
-    --     if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-    --         if subZone == "下层平台" or subZone == "主峰" then
-    --             -- local currentMapID = C_Map.GetBestMapForUnit("player") or 0        
-    --             local actualLevel = UnitLevel(unitTarget)
-    --             local unitPowerType = UnitPowerType(unitTarget)    
-    --             local sex = UnitSex(unitTarget)
-    --             C_Timer.After(0.1, function()
-    --                 modelFrame:SetUnit(unitTarget) 
-    --                 local modelFileID = modelFrame:GetModelFileID()      
-    --                 if modelFileID == 986699 and actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 1 and sex == 1 then
-    --                     UNIT_SUCCEEDED_AND_INTERRUPTED_TRACKER[unitTarget] = (UNIT_SUCCEEDED_AND_INTERRUPTED_TRACKER[unitTarget] or 0) + 1        
-    --                     if UNIT_SUCCEEDED_AND_INTERRUPTED_TRACKER[unitTarget] % 2 == 1 then
-    --                         local testEventInfo = {
-    --                             spellID = 1254380,              -- 示例：幻影打击 (随便找个法术ID)
-    --                             iconFileID = 4635276,           -- 示例：一个图标的 FileID
-    --                             duration = 22,                 -- 持续 10 秒
-    --                             maxQueueDuration = 0,
-    --                             overrideName = "坦克破甲", -- 显示的名称
-    --                             icons = 0x80,                  -- 对应 TankRole (坦克图标)
-    --                             severity = 2,                  -- High (高伤害/重要等级)
-    --                             paused = false,
-    --                         }
-    --                         local eventID = C_EncounterTimeline.AddScriptEvent(testEventInfo)
-    --                     else
-    --                         -- print("成功4")
-    --                     end
-    --                     return
-    --                 end
-    --             end)                
-    --         end
-    --     end
+        local subZone = GetSubZoneText()
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
             local currentMapID = C_Map.GetBestMapForUnit("player") or 0   
             local keyLevel = C_ChallengeMode.GetActiveKeystoneInfo()         
@@ -2794,60 +2704,50 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local auraData = C_UnitAuras.GetAuraDataByIndex(unitTarget, 3, "HELPFUL") 
                 local sex = UnitSex(unitTarget)
                 if interruptedBy and actualLevel == PLAYER_LEVEL and unitPowerType == 0 and classification == "elite" and sex == 2 and auraData then
-                    local testEventInfo = {
-                        spellID = 1271479,              -- 示例：幻影打击 (随便找个法术ID)
-                        iconFileID = 1041233,           -- 示例：一个图标的 FileID
-                        duration = 20,                 -- 持续 10 秒
-                        maxQueueDuration = 0,
-                        overrideName = "虚空爆发", -- 显示的名称
-                        icons = 0x1,                  -- 对应 TankRole (坦克图标)
-                        severity = 2,                  -- High (高伤害/重要等级)
-                        paused = false,
-                    }
-                    local eventID = C_EncounterTimeline.AddScriptEvent(testEventInfo)
+                    CustomEncounterBar(1041233, 20, "虚空爆发")
                     return
                 end
             end          
         end
         if unitTarget and unitTarget:find("boss") and UnitCanAttack("player", unitTarget) then
-            if subZone == "体育场" then
+            if subZone == "体育场" or subZone == "運動場" then
                 local LabelText = GetWidgetLabelText()
                 if LabelText == nil then
                     -- print("火焰")
-                    PlaySoundFile(MEDIA_PATH .. "YiShangJieDuan.ogg", "Master")
+                    PlaySoundFile(MEDIA_PATH .. "YiShangJieDuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     C_Timer.After(7, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "DaoShu5.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu5.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                     C_Timer.After(8, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "DaoShu4.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu4.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                     C_Timer.After(9, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                     C_Timer.After(10, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                     C_Timer.After(11, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                     C_Timer.After(12, function()
                         if currentEncounterID ~= 0 then
-                            PlaySoundFile(MEDIA_PATH .. "YiShangJieShu.ogg", "Master")
+                            PlaySoundFile(MEDIA_PATH .. "YiShangJieShu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end                            
                     end)
                 else
                     -- print("狂风")
-                    PlaySoundFile(MEDIA_PATH .. "JieDuanZhuanHuan.ogg", "Master")     
+                    PlaySoundFile(MEDIA_PATH .. "JieDuanZhuanHuan.ogg", DiGuaTimelineAudioHelper.audioChannel)     
                 end           
             end          
         end
@@ -2899,17 +2799,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- end
 
 
-
-
         if currentEncounterID == 3056 and encounterWarningInfo.severity and encounterWarningInfo.severity == 1 then
             -- print("成功：检测到炽焰腾流")
-            PlaySoundFile(MEDIA_PATH .. "TieBianFangShuiSanMiaoSanErYi.ogg", "Master")
+            PlaySoundFile(MEDIA_PATH .. "TieBianFangShuiSanMiaoSanErYi.ogg", DiGuaTimelineAudioHelper.audioChannel)
             StartCircleTimerBySeconds(6)
             return
         end
         if currentEncounterID == 3179 and encounterWarningInfo.severity and encounterWarningInfo.severity == 0 then
             -- print("成功：检测到专制命令")
-            -- PlaySoundFile(MEDIA_PATH .. "TieBianFangShui.ogg", "Master")
+            -- PlaySoundFile(MEDIA_PATH .. "TieBianFangShui.ogg", DiGuaTimelineAudioHelper.audioChannel)
             StartCircleTimerBySeconds(12)
             return
         end
@@ -2920,12 +2818,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
         if currentEncounterID == 2564 and encounterWarningInfo.severity and encounterWarningInfo.severity == 1 then
             -- print("成功：检测到震耳尖啸")
-            -- local PlayerRole = GetPlayerRole()
-            -- if PlayerRole == "HEALER" then
-            --     C_Timer.After(1.3, function()
-            --         PlaySoundFile(MEDIA_PATH .. "Yi.ogg", "Master")
-            --     end)   
-            -- end
             StartCircleTimerBySeconds(2.3, true)
             return
         end        
@@ -2950,39 +2842,51 @@ frame:SetScript("OnEvent", function(self, event, ...)
             if difficultyID == 16 then
                 local preciseTime = GetTime() - startTime
                 local PlayerRole = GetPlayerRole()
-                if PlayerRole == "DAMAGER" or PlayerRole == "HEALER" then
-                    if preciseTime >= 4 and preciseTime <= 6 then
+                if PlayerRole == "DAMAGER" or PlayerRole == "HEALER" then 
+                    if preciseTime >= 3 and preciseTime <= 6 then -- 干扰震荡
                         StartCircleTimerBySeconds(5, true)
                     end
-                    if preciseTime >= 24 and preciseTime <= 27 then
+                    if preciseTime >= 24 and preciseTime <= 27 then -- 干扰震荡
                         StartCircleTimerBySeconds(5, true)
                     end
-                    if preciseTime >= 47 and preciseTime <= 49 then
+                    if preciseTime >= 47 and preciseTime <= 49 then -- 干扰震荡
                         StartCircleTimerBySeconds(5, true)
                     end
-                    if preciseTime >= 427 and preciseTime <= 429 then
-                        StartCircleTimerBySeconds(5, true)
-                    end
-                    if preciseTime >= 444 and preciseTime <= 446 then
-                        StartCircleTimerBySeconds(5, true)
-                    end
+                    -- if preciseTime >= 427 and preciseTime <= 429 then
+                    --     StartCircleTimerBySeconds(5, true)
+                    -- end
+                    -- if preciseTime >= 444 and preciseTime <= 446 then
+                    --     StartCircleTimerBySeconds(5, true)
+                    -- end
                 end
-                if preciseTime >= 19 and preciseTime <= 21 then
+                if preciseTime >= 12 and preciseTime <= 14 then -- 虚空斥力
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 36 and preciseTime <= 38 then
+                if preciseTime >= 19 and preciseTime <= 21 then -- 银峰箭
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 55 and preciseTime <= 58 then
+                if preciseTime >= 36 and preciseTime <= 38 then -- 银峰箭
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 74 and preciseTime <= 77 then
+                if preciseTime >= 52 and preciseTime <= 54 then -- 虚空斥力
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 92 and preciseTime <= 95 then
+                if preciseTime >= 55 and preciseTime <= 58 then -- 银峰箭
                     StartCircleTimerBySeconds(6)
                 end
-                if preciseTime >= 118 and preciseTime <= 121 then
+                if preciseTime >= 74 and preciseTime <= 77 then -- 银峰箭
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 84 and preciseTime <= 87 then -- 虚空斥力
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 92 and preciseTime <= 95 then -- 银峰箭
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 111 and preciseTime <= 114 then -- 虚空斥力
+                    StartCircleTimerBySeconds(6)
+                end
+                if preciseTime >= 118 and preciseTime <= 121 then -- 银峰箭
                     StartCircleTimerBySeconds(6)
                 end
             end
@@ -3045,8 +2949,11 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- print("['" .. encounterWarningInfo.duration .. "']")
         if encounterWarningInfo.duration == 3.5 and mapID == 184 then
             -- print("成功")
-            PlaySoundFile(MEDIA_PATH .. "WuMaFenSanSanErYiZhuYiJiaoXia.ogg", "Master")
-            StartCircleTimerBySeconds(5.1)
+            local isInside = IsIndoors()
+            if isInside == true then
+                PlaySoundFile(MEDIA_PATH .. "WuMaFenSanSanErYiZhuYiJiaoXia.ogg", DiGuaTimelineAudioHelper.audioChannel)
+                StartCircleTimerBySeconds(5.1)
+            end
             return
         end
 
@@ -3059,7 +2966,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
         return
 
-
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         local unitTarget = ...
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
@@ -3069,13 +2975,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 local unitPowerType = UnitPowerType(unitTarget)    
                 local sex = UnitSex(unitTarget)
                 local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BOSS_KILL_3072 == false then
+                if actualLevel == NEXT_PLAYER_LEVEL and unitPowerType == 3 and sex == 1 and BossKills[3072] == nil then -- 瑟拉奈尔·日鞭
                     if CastMonitor.startTime > 0 then
                         local duration = GetTime() - CastMonitor.startTime
                         if duration <= 2.5 then
                             local PlayerRole = GetPlayerRole()
                             if PlayerRole == "TANK" or PlayerRole == "HEALER" then
-                                PlaySoundFile(MEDIA_PATH .. "TanKeDingShen.ogg", "Master")
+                                PlaySoundFile(MEDIA_PATH .. "TanKeDingShen.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                 return
                             end
                         end  
@@ -3083,21 +2989,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end                
         end
-        -- if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget) then
-        --     local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
-        --     if instanceID == 2805 then -- 风行者之塔
-        --         local actualLevel = UnitLevel(unitTarget)
-        --         local unitPowerType = UnitPowerType(unitTarget)    
-        --         local sex = UnitSex(unitTarget)
-        --         local currentMapID = C_Map.GetBestMapForUnit("player") or 0 
-        --         if actualLevel == PLAYER_LEVEL and unitPowerType == 1 and sex == 3 then
-        --             print("测试")
-        --             PlaySoundFile(MEDIA_PATH .. "TanKeDingShen.ogg", "Master")
-        --             return
-        --         end
-        --     end                
-        -- end
-
     elseif event == "PLAYER_LOGIN" then
         -- 2. 根据检测结果动态赋值
         if C_AddOns.IsAddOnLoaded("DiGua-WYJJ") then
@@ -3118,17 +3009,20 @@ frame:SetScript("OnEvent", function(self, event, ...)
             end)
         end       
         SetCVar("Sound_NumChannels", 128)
-        RegisterPrivateAuras()
+        -- 【修改这里】如果“不是”大秘境进行中，才执行该函数
+        -- 建议加一个极其微小的延时（如 0.1 秒）确保 API 数据已准备好
+        C_Timer.After(0.5, function()
+            if not C_ChallengeMode.IsChallengeModeActive() then
+                RegisterPrivateAuras()
+            end
+        end)
         C_Timer.After(2, function()
             -- print("感谢使用|cFF00FF00[神秘地瓜副本语音插件]|r如果觉得好用，请在|cFFFFA6D5“爱发电”|r平台搜索|cFFFFFF00“神秘地瓜”|r支持我的插件，您的支持就是我最大的动力。")
         end)        
-        -- ApplyTimelineSounds()
-
-        
-
-
+        -- ApplyTimelineSounds()       
         return
     elseif event == "PLAYER_ENTERING_WORLD" then
+        BossKills = {}
         hasPlayedSiJiaoTingYuan = false
         Lindormi = false
         MyTTSDict.isSampled = false
@@ -3136,17 +3030,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID = GetInstanceInfo()
         -- print("当前副本 ID: " .. (instanceID or "nil"))
         C_Timer.After(2, function()
-            if instanceID == 658 then 
-                C_Timer.After(2, function()
-                    MyTTSDict.sampleIndex = 1        
-                    C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), "0", 10, 0, true)
-                end)
-                -- 2秒后读第二个
-                C_Timer.After(4, function()
-                    MyTTSDict.sampleIndex = 2
-                    C_VoiceChat.SpeakText(C_TTSSettings.GetVoiceOptionID(0), "50000", 10, 0, true)                
-                end)
-            end
             if instanceID == 2805 then 
                 C_Timer.After(2, function()
                     MyTTSDict.sampleIndex = 1        
@@ -3177,11 +3060,11 @@ frame:SetScript("OnEvent", function(self, event, ...)
     --     return
     elseif event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
         local subZone = GetSubZoneText()
-        if subZone == "绿植场圃" then
+        if subZone == "绿植场圃" or subZone == "藥草園" then
             encounterUnitTriggerCount = (encounterUnitTriggerCount or 0) + 1
             if encounterUnitTriggerCount >= 3 and encounterUnitTriggerCount % 2 ~= 0 then
                 if UnitExists("boss1") and not UnitIsDead("boss1") then
-                    PlaySoundFile(MEDIA_PATH .. "KuaiJinLvQuan.ogg", "Master")
+                    PlaySoundFile(MEDIA_PATH .. "KuaiJinLvQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     -- print("|cffff0000[警报]|r 第 " .. encounterUnitTriggerCount .. " 次触发：满足奇数序列，播放语音")
                 end
             end
@@ -3228,7 +3111,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
     end
 end)
-
 
 
 -- 1. 创建主框架
@@ -3283,17 +3165,22 @@ function StartMyCircleTimer(alert)
         -- 减去 0.1 秒作为容错缓冲
         if GetTime() >= (startTime + duration - 0.1) then
             RingFrame:Hide()
+            -- 【核心修复】圆环彻底结束后，关闭读条敏感标记，防止后续施法误触发
+            CurrentRingIsCastSensitive = false
         end
     end)
 end
 
-function StartCircleTimerBySeconds(seconds, checkCast)
+function StartCircleTimerBySeconds(seconds, checkCast, PlayerIsSpellTarget)
     -- 1. 安全检查：确保传入的是数字且大于 0
     local duration = tonumber(seconds)
     if not duration or duration <= 0 then 
         return 
     end
-
+-- --- 核心修改：如果没传第三个参数，默认赋值为 true ---
+    if PlayerIsSpellTarget == nil then
+        PlayerIsSpellTarget = true
+    end
     -- 2. 执行倒计时逻辑
     local startTime = GetTime()
     TargetEndTime = startTime + duration -- 记录全局结束时间
@@ -3308,7 +3195,8 @@ function StartCircleTimerBySeconds(seconds, checkCast)
     else
         RingFrame:Hide()
     end
-    
+    -- 现在如果没传参，PlayerIsSpellTarget 是 true，透明度就会正常变成 0.85
+    RingFrame:SetAlphaFromBoolean(PlayerIsSpellTarget, 0.85, 0)
     -- 3. 动态延迟隐藏
     C_Timer.After(duration, function()
         -- 容错缓冲：如果当前时间已经达到或超过预计结束时间，隐藏框架
@@ -3317,10 +3205,10 @@ function StartCircleTimerBySeconds(seconds, checkCast)
         end
     end)
 end
-
 -- 4. 颜色切换函数
 function UpdateRingColor(isAlarm)
     if isAlarm then
+        PlaySoundFile(MEDIA_PATH .. "BuBu.ogg", DiGuaTimelineAudioHelper.audioChannel)
         cd:SetSwipeColor(unpack(RING_COLOR_ALARM))
     else
         cd:SetSwipeColor(unpack(RING_COLOR_NORMAL))
@@ -3344,6 +3232,7 @@ initLoader:SetScript("OnEvent", function(self, event, addonName)
             DiGuaTimelineAudioHelper = {
                 enabled = true,
                 ringEnabled = true,
+                audioChannel = "Master", -- 【新用户直接给 Master】
                 path = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Media\\"
             }
         else
@@ -3352,13 +3241,22 @@ initLoader:SetScript("OnEvent", function(self, event, addonName)
                 -- print("|cffffd100[DiGua]|r 检测到新功能，已为你默认开启倒计时光圈。")
                 DiGuaTimelineAudioHelper.ringEnabled = true
             end
-        end
 
+            -- [新增] 老用户声道补全逻辑
+            if DiGuaTimelineAudioHelper.audioChannel == nil then
+                DiGuaTimelineAudioHelper.audioChannel = "Master"
+            end
+        end
+        
         -- 3. 这里执行 UI 状态同步（如果你已经创建了按钮）
         if cbRing then
             cbRing:SetChecked(DiGuaTimelineAudioHelper.ringEnabled)
         end
-        
+        -- [新增] 声道复选框 UI 状态同步
+        if cbChannel then
+            -- 如果保存的是 "Ambience" 就勾选，否则（"Master"）就不勾选
+            cbChannel:SetChecked(DiGuaTimelineAudioHelper.audioChannel == "Ambience")
+        end
         -- 4. 执行完成后取消注册，节省资源
         self:UnregisterEvent("ADDON_LOADED")
     end
@@ -3386,7 +3284,8 @@ end
 -- 2. UI 界面创建 (长名风格)
 -- ==========================================
 local f = CreateFrame("Frame", "DiGuaTimelineMainFrame", UIParent, "BasicFrameTemplateWithInset")
-f:SetSize(170, 90)
+-- [修改] 高度从 90 增加到 120，为第三个按钮留出垂直空间
+f:SetSize(170, 120)
 f:SetPoint("CENTER")
 f:SetMovable(true)
 f:EnableMouse(true)
@@ -3400,20 +3299,28 @@ f.title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 f.title:SetPoint("TOP", f.TitleBg, "TOP", 0, -3)
 f.title:SetText("DiGua 控制台")
 
--- 复选框
+-- 复选框 1：启用语音
 local cb = CreateFrame("CheckButton", "DiGuaTimelineEnableCheck", f, "ChatConfigCheckButtonTemplate")
-cb:SetPoint("CENTER", -45, -5)
+cb:SetPoint("TOPLEFT", 20, -35) -- [修改] 统一样式，改为 TOPLEFT 相对定位
 
--- 复选框文字
+-- 复选框文字 1
 local cbText = _G[cb:GetName() .. "Text"]
 cbText:SetText("启用语音")
 cbText:SetTextColor(1, 0.82, 0)
--- [新增] 复选框 2：启用倒计时光圈
+
+-- 复选框 2：启用倒计时光圈
 local cbRing = CreateFrame("CheckButton", "DiGuaTimelineRingCheck", f, "ChatConfigCheckButtonTemplate")
-cbRing:SetPoint("TOPLEFT", 20, -65) -- 放在第一个按钮下方
+cbRing:SetPoint("TOPLEFT", 20, -60) -- [修改] 微调 Y 轴，让排版更紧凑美观
 local cbRingText = _G[cbRing:GetName() .. "Text"]
 cbRingText:SetText("显示倒计时光圈")
 cbRingText:SetTextColor(1, 0.82, 0)
+
+-- [新增] 复选框 3：修改声音频道为环境音
+local cbChannel = CreateFrame("CheckButton", "DiGuaTimelineChannelCheck", f, "ChatConfigCheckButtonTemplate")
+cbChannel:SetPoint("TOPLEFT", 20, -85) -- 放在第二个按钮下方 25 像素处
+local cbChannelText = _G[cbChannel:GetName() .. "Text"]
+cbChannelText:SetText("声音使用环境音频道")
+cbChannelText:SetTextColor(1, 0.82, 0)
 -- ==========================================
 -- 3. 事件与点击逻辑
 -- ==========================================
@@ -3424,7 +3331,7 @@ SlashCmdList["DIGUA"] = function()
     if f:IsShown() then f:Hide() else f:Show() end
 end
 
--- 点击复选框时的逻辑
+-- 点击复选框 1
 cb:SetScript("OnClick", function(self)
     -- 更新长名数据库
     DiGuaTimelineAudioHelper.enabled = self:GetChecked()
@@ -3436,12 +3343,25 @@ cb:SetScript("OnClick", function(self)
     local status = DiGuaTimelineAudioHelper.enabled and "|cff00ff00已开启|r" or "|cffff0000已禁用|r"
     print("|cffffd100[DiGua]|r 整体音效状态: " .. status)
 end)
--- [新增] 点击复选框 2 (倒计时光圈)
+
+-- 点击复选框 2 (倒计时光圈)
 cbRing:SetScript("OnClick", function(self)
     DiGuaTimelineAudioHelper.ringEnabled = self:GetChecked()
     local status = DiGuaTimelineAudioHelper.ringEnabled and "|cff00ff00已显示|r" or "|cffff0000已隐藏|r"
     print("|cffffd100[DiGua]|r 倒计时光圈图标状态: " .. status)
 end)
+
+-- [新增] 点击复选框 3 (环境音频道切换)
+cbChannel:SetScript("OnClick", function(self)
+    if self:GetChecked() then
+        DiGuaTimelineAudioHelper.audioChannel = "Ambience"
+        print("|cffffd100[DiGua]|r 播放声道已切换至: |cff00ff00环境音 (Ambience)|r")
+    else
+        DiGuaTimelineAudioHelper.audioChannel = "Master"
+        print("|cffffd100[DiGua]|r 播放声道已切换至: |cffffd100主音量 (Master)|r")
+    end
+end)
+
 -- 监听登录事件进行初始化
 local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("PLAYER_LOGIN")
@@ -3450,8 +3370,10 @@ initFrame:SetScript("OnEvent", function(self, event)
         -- 1. 同步 UI 状态
         cb:SetChecked(DiGuaTimelineAudioHelper.enabled)
         cbRing:SetChecked(DiGuaTimelineAudioHelper.ringEnabled)
+        -- [新增] 登录时同步声道勾选状态
+        cbChannel:SetChecked(DiGuaTimelineAudioHelper.audioChannel == "Ambience")
+
         -- 2. 初始计算路径
         RefreshMediaPath()
-        
     end
 end)

@@ -21,6 +21,7 @@ local select = select
 local PlaySoundFile = PlaySoundFile
 local wipe = wipe
 local tremove = tremove
+local tconcat = table.concat
 local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local BNGetNumFriends = BNGetNumFriends
 local GMChatFrame_IsGM = GMChatFrame_IsGM
@@ -88,21 +89,171 @@ local function WhisperPopHasAnySecretValues(...)
 	return fn and fn(...) or false
 end
 
+local WhisperPopCapturePlainFromVarargs
+
 local function WhisperPopShouldDeferChatEvent(...)
 	if WhisperPopHasAnySecretValues(...) then
 		return true
 	end
-	local ok11, lineID = pcall(select, 11, ...)
-	if not ok11 then
-		lineID = nil
-	end
-	if type(lineID) ~= "number" then
-		lineID = tonumber(lineID)
-	end
-	if WhisperPopInChatMessagingLockdown() and lineID and lineID ~= 0 then
+	-- M+: lock may last the whole run; defer all whispers and drain via tail-requeue pump (no head block).
+	if WhisperPopInChatMessagingLockdown() then
 		return true
 	end
 	return false
+end
+
+local function WhisperPopStringIsEmptySafe(s)
+	if s == nil or type(s) ~= "string" then
+		return true
+	end
+	local ok, empty = pcall(function()
+		return s == "" or #s == 0
+	end)
+	return ok and empty or false
+end
+
+local function WhisperPopStringComparable(s)
+	if type(s) ~= "string" then
+		return false
+	end
+	return pcall(function()
+		local _ = s == ""
+		local __ = #s
+		return true
+	end)
+end
+
+local function WhisperPopIsSecretValue(v)
+	if v == nil then
+		return false
+	end
+	local fn = issecretvalue
+	if not fn then
+		return false
+	end
+	local ok, sec = pcall(fn, v)
+	return ok and sec
+end
+
+local function WhisperPopCaptureScratchFontPlain(raw)
+	if WhisperPopIsSecretValue(raw) then
+		-- Secret strings: only FontString path; no # / == / trim on raw.
+	elseif raw == nil then
+		return nil
+	else
+		local okStr, isStr = pcall(function()
+			return type(raw) == "string"
+		end)
+		if not okStr or not isStr then
+			return nil
+		end
+		if WhisperPopStringComparable(raw) and WhisperPopStringIsEmptySafe(raw) then
+			return nil
+		end
+	end
+	local fs = deferredWhisperFrame._wpCaptureFS
+	if not fs then
+		fs = deferredWhisperFrame:CreateFontString(nil, "BACKGROUND", "ChatFontNormal")
+		fs:Hide()
+		deferredWhisperFrame._wpCaptureFS = fs
+	end
+	local t
+	local ok = pcall(function()
+		fs:SetText(raw)
+		t = fs:GetText()
+	end)
+	fs:SetText("")
+	if not ok or type(t) ~= "string" then
+		ok = pcall(function()
+			fs:SetFormattedText("%s", raw)
+			t = fs:GetText()
+		end)
+		fs:SetText("")
+	end
+	if ok and type(t) == "string" and WhisperPopStringComparable(t) and not WhisperPopStringIsEmptySafe(t) then
+		return t
+	end
+	return nil
+end
+
+--- Retail 12.x: arg1/arg2 may be secret; multi-path plain capture (aligned with MtjChatDB LogCapture).
+local function WhisperPopTryCapturePlainText(orig)
+	if WhisperPopIsSecretValue(orig) then
+		return WhisperPopCaptureScratchFontPlain(orig)
+	end
+	local okNil, isNil = pcall(function()
+		return orig == nil
+	end)
+	if okNil and isNil then
+		return nil
+	end
+
+	local okFmt, s = pcall(format, "%s", orig)
+	if okFmt and type(s) == "string" and not WhisperPopIsSecretValue(s) then
+		if WhisperPopStringIsEmptySafe(s) then
+			return nil
+		end
+		if pcall(function()
+			tconcat({ s })
+		end) and WhisperPopStringComparable(s) then
+			return s
+		end
+		local okAll, out = pcall(function()
+			local n = #s
+			if n == 0 then
+				return ""
+			end
+			local parts = {}
+			for i = 1, n do
+				local b = s:byte(i)
+				parts[i] = b and string.char(b) or "?"
+			end
+			return tconcat(parts)
+		end)
+		if okAll and type(out) == "string" and WhisperPopStringComparable(out) and not WhisperPopStringIsEmptySafe(out) then
+			return out
+		end
+		local ft = WhisperPopCaptureScratchFontPlain(s)
+		if ft then
+			return ft
+		end
+	end
+	return WhisperPopCaptureScratchFontPlain(orig)
+end
+
+function WhisperPopCapturePlainFromVarargs(...)
+	local plainText, plainName
+	local ok1, a1 = pcall(select, 1, ...)
+	if ok1 then
+		plainText = WhisperPopTryCapturePlainText(a1)
+	end
+	local ok2, a2 = pcall(select, 2, ...)
+	if ok2 then
+		plainName = WhisperPopTryCapturePlainText(a2)
+	end
+	return plainText, plainName
+end
+
+local function WhisperPopArgStringEmpty(v)
+	if v == nil then
+		return true
+	end
+	local ok, empty = pcall(function()
+		return type(v) ~= "string" or strtrim(v) == ""
+	end)
+	return ok and empty
+end
+
+local function WhisperPopMergeCapturedPlainIntoArgs(args, plainText, plainName)
+	if type(args) ~= "table" then
+		return
+	end
+	if plainText and plainText ~= "" and WhisperPopArgStringEmpty(args[1]) then
+		args[1] = plainText
+	end
+	if plainName and plainName ~= "" and WhisperPopArgStringEmpty(args[2]) then
+		args[2] = plainName
+	end
 end
 
 local function WhisperPopSanitizeChatArgs(...)
@@ -376,9 +527,8 @@ local function WhisperPopRefreshDeferredChatArgs(event, args, n, ctx)
 	end
 end
 
-local function WhisperPopRefreshChatArgsTwice(event, args, n)
+local function WhisperPopRefreshChatArgsOnce(event, args, n)
 	n = math.max(tonumber(n) or 18, 18)
-	WhisperPopRefreshDeferredChatArgs(event, args, n)
 	WhisperPopRefreshDeferredChatArgs(event, args, n)
 end
 
@@ -413,7 +563,8 @@ WhisperPopNameNeedsRetry = function(name)
 end
 
 --- Must exist before WhisperPopScheduleWhisperNameRetries (uses MAX / DELAY).
-local WHISPER_NAME_RETRY_DELAY_SEC = 0.7
+-- 名称补全（已进列表后的定时重试，非延迟队列）：间隔 0.7→1.0s（2026-05-20 轻量化）；MAX/EXTRA_* 次数未改。
+local WHISPER_NAME_RETRY_DELAY_SEC = 1.0
 local WHISPER_NAME_RETRY_MAX = 3
 local WHISPER_NAME_RETRY_EXTRA_LINE = 5
 local WHISPER_NAME_RETRY_EXTRA_LINE_OPEN = 2
@@ -465,7 +616,7 @@ local function WhisperPopMergeLineApiSnapshot(eventName, lineID, text, name, gui
 	if gg ~= "" then
 		args[12] = gg
 	end
-	WhisperPopRefreshChatArgsTwice(eventName, args, 18)
+	WhisperPopRefreshChatArgsOnce(eventName, args, 18)
 
 	local tNew = text
 	local okR, v1 = pcall(function()
@@ -561,6 +712,9 @@ function addon:WhisperPopFinishWhisperWithFallbacks(text, name, flag, guid, info
 		return
 	end
 	if nameBad and body == "" then
+		if WhisperPopInChatMessagingLockdown() then
+			return
+		end
 		if (not lineID or lineID <= 0) and WhisperPopGuidForApi(guid) == "" then
 			return
 		end
@@ -669,24 +823,48 @@ function addon:WhisperPopScheduleWhisperNameRetries(direction, text, name, flag,
 	end)
 end
 
--- Deferred queue: lock poll + line-fetch retries use C_Timer only (no idle OnUpdate).
--- InChatMessagingLockdown (M+ / boss) must NOT block dequeuing: GetChatLine* can populate args
--- while still locked; we only defer the final handler until SerializedArgsUseful or unlock.
--- After death/rez, GetChatLine* may stay empty longer — two-phase line retries + no empty replay.
-local DEFERRED_LOCK_POLL_SEC = 0.65
-local DEFERRED_LINE_FETCH_MAX = 10
-local DEFERRED_LINE_FETCH_DELAY_SEC = 0.35
-local DEFERRED_LINE_FETCH_SLOW_EXTRA = 36
-local DEFERRED_LINE_FETCH_SLOW_DELAY_SEC = 1.0
---- Extra line-fetch attempts for rows reloaded from SavedVariables (chat line buffer often late).
-local DEFERRED_RESTORE_LINE_EXTRA = 48
---- Lock + no line id + no plaintext: cannot use GetChatLine; drop after this many lock polls (~15s).
-local DEFERRED_OPAQUE_LOCK_POLL_MAX = 36
---- Entering instance / brief unlock: line id & plaintext may arrive a few frames late; do not drop immediately.
-local DEFERRED_UNLOCK_NO_LINE_RETRIES = 50
-local DEFERRED_UNLOCK_NO_LINE_DELAY_SEC = 0.14
---- CHAT_MSG_WHISPER may borrow line id from the last CHAT_MSG_WHISPER_INFORM processed in this pump session.
+--[[--------------------------------------------------------------------
+  WhisperPop 延迟队列（deferredWhisperEvents）— 调度与漏记排查（2026-05-20）
+
+  设计：尾插轮转 + C_Timer 泵；无队列空闲 OnUpdate。入队/回放逻辑未删，只调「多久再试」与「少打重复 API」。
+
+  【重试「次数」— 与改 CPU 前一致，勿随意改小，否则可能漏记】
+  - LINE_FETCH：快 8 + 慢 12；/reload 恢复行 +24 → 单条最多约 44 次 deferredLineFetchAttempts
+  - OPAQUE_LOCK_POLL_MAX = 48：锁聊无 line/无快照时 opaque 轮询次数上限
+  - UNLOCK_NO_LINE_RETRIES = 40：已解锁仍无 lineID 时的轮询次数上限
+  - PUMP_BURST = 20：单轮最多处理条数（只影响排水速度，不丢队里消息；改小不会漏，只会更慢进列表）
+
+  【重试「间隔」— 有意从亚秒改为 1s（轻量化；解锁后 3～10s 进列表可接受）】
+  - 原：锁聊轮询 0.65s；stall 曾误用 After(0) 每帧；无 line 0.12s
+  - 现：DEFERRED_RETRY_INTERVAL_SEC = 1.0 → 锁聊 / stall / 无 line / 本轮有进展但队列未空，均约 1s 后再泵
+  - 禁止：stall 或「零进展」路径使用 After(0, WhisperPop_DeferredPump)（曾导致 <10 条队列 ~50% CPU）
+
+  【/reload 额外泵时刻 — 有意修改，非次数】
+  - 原：0.25, 0.6, 1.15, 3, 6, 10 秒
+  - 现：DEFERRED_RESTORE_PUMP_AFTER_SEC = { 1, 2, 3, 8, 10, 15 }
+
+  【只省 CPU、不改变是否入队/是否最终回放 — 漏记排查时优先怀疑「次数」与暴雪 line/secret】
+  - WhisperPopDeferredItemHasSnapshot → Prepare 跳过 GetChatLine*（已有 capturedPlain 或可用 args）
+  - 无快照且有 lineID：仍尾插 + 定时再试；Refresh 由最多 3 次改为 1 次（同 line 少打重复 API）
+  - WhisperPopRefreshChatArgsOnce：入队路径由 Twice 改为 Once
+  - RequestDeferredPump 的 After(0)：仅同帧合并多次请求，不是 stall 重试间隔
+
+  【续 7 曾临时改小次数，续 8 已回退】勿再将 OPAQUE / UNLOCK_NO_LINE / LINE_FETCH / PUMP_BURST 改小除非接受漏记风险。
+
+  相关汇总：D:\插件备份\WhisperPop_修改汇总.md（2026-05-20 续 4～8）
+----------------------------------------------------------------------]]
+local DEFERRED_RETRY_INTERVAL_SEC = 1.0
+local DEFERRED_LOCK_POLL_SEC = DEFERRED_RETRY_INTERVAL_SEC
+local DEFERRED_LINE_FETCH_MAX = 8
+local DEFERRED_LINE_FETCH_SLOW_EXTRA = 12
+local DEFERRED_RESTORE_LINE_EXTRA = 24
+local DEFERRED_OPAQUE_LOCK_POLL_MAX = 48
+local DEFERRED_UNLOCK_NO_LINE_RETRIES = 40
+local DEFERRED_UNLOCK_NO_LINE_DELAY_SEC = DEFERRED_RETRY_INTERVAL_SEC
+local DEFERRED_STALL_RETRY_SEC = DEFERRED_RETRY_INTERVAL_SEC
 local DEFERRED_PROCESSED_INFORM_LINE_SEC = 4
+local DEFERRED_PUMP_BURST = 20
+local DEFERRED_RESTORE_PUMP_AFTER_SEC = { 1, 2, 3, 8, 10, 15 }
 local deferredPumpCoalesce = false
 local deferredLockPollPending = false
 
@@ -726,10 +904,157 @@ local function WhisperPopSerializedArgsUseful(t)
 	return false
 end
 
+local function WhisperPopApplyCapturedPlainToItem(item)
+	if type(item) ~= "table" or type(item.args) ~= "table" then
+		return
+	end
+	if item.capturedPlainText and WhisperPopMsgBodyTrimmed(item.args[1]) == "" then
+		item.args[1] = item.capturedPlainText
+	end
+	if item.capturedPlainName and WhisperPopNameNeedsRetry(item.args[2]) then
+		item.args[2] = item.capturedPlainName
+	end
+end
+
+local function WhisperPopDeferredItemHasSnapshot(item)
+	if type(item) ~= "table" then
+		return false
+	end
+	if WhisperPopSerializedArgsUseful(item.args) then
+		return true
+	end
+	if item.capturedPlainText and strtrim(item.capturedPlainText) ~= "" then
+		return true
+	end
+	if item.capturedPlainName and not WhisperPopNameNeedsRetry(item.capturedPlainName) then
+		return true
+	end
+	return false
+end
+
+local function WhisperPopBorrowInformLineIdForWhisperItem(item)
+	if type(item) ~= "table" or item.event ~= "CHAT_MSG_WHISPER" then
+		return nil
+	end
+	local bor
+	local nxt = deferredWhisperEvents[1]
+	if type(nxt) == "table" and nxt.event == "CHAT_MSG_WHISPER_INFORM" then
+		local b2 = nxt.args and nxt.args[11]
+		if type(b2) ~= "number" or b2 <= 0 then
+			b2 = nxt.captureLineID
+		end
+		if type(b2) ~= "number" then
+			b2 = tonumber(b2)
+		end
+		if type(b2) == "number" and b2 > 0 then
+			bor = b2
+		end
+	end
+	if not bor then
+		local li = addon._wpLastDeferredProcessedInformLineId
+		local lt = addon._wpLastDeferredProcessedInformLineTime
+		if type(li) == "number" and li > 0 and type(lt) == "number" and (time() - lt) <= DEFERRED_PROCESSED_INFORM_LINE_SEC then
+			bor = li
+		end
+	end
+	return bor
+end
+
+local function WhisperPopPrepareDeferredItem(item)
+	if type(item) ~= "table" or type(item.args) ~= "table" then
+		return
+	end
+	local nArg = math.max(tonumber(item.n) or 18, 18)
+	-- 有快照：不调用 GetChatLine*（不漏记；正文/名已在入队捕获或 args 中）
+	if WhisperPopDeferredItemHasSnapshot(item) then
+		WhisperPopApplyCapturedPlainToItem(item)
+		local lidPeek = item.args[11]
+		if type(lidPeek) ~= "number" or lidPeek <= 0 then
+			lidPeek = item.captureLineID
+			if type(lidPeek) ~= "number" then
+				lidPeek = tonumber(lidPeek)
+			end
+		end
+		return lidPeek
+	end
+	local lidPeek = item.args[11]
+	if type(lidPeek) ~= "number" or lidPeek <= 0 then
+		lidPeek = item.captureLineID
+		if type(lidPeek) ~= "number" then
+			lidPeek = tonumber(lidPeek)
+		end
+		if lidPeek and lidPeek > 0 then
+			item.args[11] = lidPeek
+		end
+	end
+	if item.event == "CHAT_MSG_WHISPER" and not (type(lidPeek) == "number" and lidPeek > 0) and not WhisperPopSerializedArgsUseful(item.args) then
+		local bor = WhisperPopBorrowInformLineIdForWhisperItem(item)
+		if type(bor) == "number" and bor > 0 then
+			item.args[11] = bor
+			item.captureLineID = bor
+			lidPeek = bor
+		end
+	end
+	-- 无快照：仅有 lineID 时 Refresh 一次，再尾插重试（次数见文件头 LINE_FETCH / OPAQUE / UNLOCK_NO_LINE）
+	if type(lidPeek) == "number" and lidPeek > 0 then
+		WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
+	end
+	WhisperPopApplyCapturedPlainToItem(item)
+	return lidPeek
+end
+
+local function WhisperPopPlayDeferredBatchSoundIfNeeded()
+	if #deferredWhisperEvents == 0 then
+		if addon._deferredBatchPlaySound and addon.db and addon.db.sound then
+			addon:PlaySound()
+			addon._deferredBatchPlaySound = nil
+		end
+		addon:BroadcastEvent("OnListUpdate")
+	end
+end
+
+local function WhisperPopInvokeDeferredItemHandler(item)
+	local handler = addon[item.event]
+	if type(handler) ~= "function" then
+		return
+	end
+	addon._whisperDeferredPlayback = true
+	handler(addon, unpack(item.args, 1, item.n))
+	addon._whisperDeferredPlayback = nil
+	if item.event == "CHAT_MSG_WHISPER_INFORM" then
+		local lp = item.args and item.args[11]
+		if type(lp) ~= "number" or lp <= 0 then
+			lp = item.captureLineID
+		end
+		if type(lp) ~= "number" then
+			lp = tonumber(lp)
+		end
+		if type(lp) == "number" and lp > 0 then
+			addon._wpLastDeferredProcessedInformLineId = lp
+			addon._wpLastDeferredProcessedInformLineTime = time()
+		end
+	end
+	deferredLockPollPending = false
+end
+
+local function WhisperPopRequeueDeferredItemTail(item)
+	tinsert(deferredWhisperEvents, item)
+end
+
 --- RequestDeferredPump must be declared before WhisperPop_DeferredPump (forward local).
 local WhisperPop_DeferredPump
+local WhisperPop_RequestDeferredPump
 
-local function WhisperPop_RequestDeferredPump()
+local function WhisperPop_ResetDeferredLineFetchAttempts()
+	for i = 1, #deferredWhisperEvents do
+		local it = deferredWhisperEvents[i]
+		if type(it) == "table" then
+			it.deferredLineFetchAttempts = nil
+		end
+	end
+end
+
+WhisperPop_RequestDeferredPump = function()
 	if #deferredWhisperEvents == 0 then
 		return
 	end
@@ -761,230 +1086,174 @@ WhisperPop_DeferredPump = function()
 	deferredWhisperFrame:SetScript("OnUpdate", nil)
 	deferredWhisperFrame.wpLockPollAcc = nil
 
-	local item = tremove(deferredWhisperEvents, 1)
-	if not item then
-		deferredWhisperFrame:Hide()
-		return
-	end
+	local locked = WhisperPopInChatMessagingLockdown()
+	local qStart = #deferredWhisperEvents
+	local stalled = 0
+	local processed = 0
+	local needLockPoll = false
+	local needUnlockDelay = false
 
-	local nArg = math.max(tonumber(item.n) or 18, 18)
-	WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
-	local lidPeek = item.args and item.args[11]
-	if type(lidPeek) ~= "number" or lidPeek <= 0 then
-		lidPeek = item.captureLineID
-		if type(lidPeek) ~= "number" then
-			lidPeek = tonumber(lidPeek)
+	while processed < DEFERRED_PUMP_BURST and #deferredWhisperEvents > 0 do
+		local item = tremove(deferredWhisperEvents, 1)
+		if not item then
+			break
 		end
-		if lidPeek and lidPeek > 0 then
-			item.args[11] = lidPeek
-		end
-	end
-	if type(lidPeek) == "number" and lidPeek > 0 then
-		WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
-	end
 
-	-- Self-whisper: WHISPER may lack line id — borrow from next queued INFORM, or last INFORM line id we already processed (preserves event order).
-	if item.event == "CHAT_MSG_WHISPER" and (not (type(lidPeek) == "number" and lidPeek > 0)) and not WhisperPopSerializedArgsUseful(item.args) then
-		local bor
-		local nxt = deferredWhisperEvents[1]
-		if type(nxt) == "table" and nxt.event == "CHAT_MSG_WHISPER_INFORM" then
-			local b2 = nxt.args and nxt.args[11]
-			if type(b2) ~= "number" or b2 <= 0 then
-				b2 = nxt.captureLineID
-			end
-			if type(b2) ~= "number" then
-				b2 = tonumber(b2)
-			end
-			if type(b2) == "number" and b2 > 0 then
-				bor = b2
-			end
-		end
-		if not bor then
-			local li = addon._wpLastDeferredProcessedInformLineId
-			local lt = addon._wpLastDeferredProcessedInformLineTime
-			if type(li) == "number" and li > 0 and type(lt) == "number" and (time() - lt) <= DEFERRED_PROCESSED_INFORM_LINE_SEC then
-				bor = li
-			end
-		end
-		if type(bor) == "number" and bor > 0 then
-			item.args[11] = bor
-			item.captureLineID = bor
-			lidPeek = bor
-			WhisperPopRefreshDeferredChatArgs(item.event, item.args, nArg, item)
-		end
-	end
+		local lidPeek = WhisperPopPrepareDeferredItem(item)
+		local hasSnap = WhisperPopDeferredItemHasSnapshot(item)
+		local hasLine = type(lidPeek) == "number" and lidPeek > 0
+		local forcePlay = false
 
-	if type(lidPeek) == "number" and lidPeek > 0 and not WhisperPopSerializedArgsUseful(item.args) then
-		item.deferredLineFetchAttempts = (item.deferredLineFetchAttempts or 0) + 1
-		local att = item.deferredLineFetchAttempts
-		local maxTotal = DEFERRED_LINE_FETCH_MAX + DEFERRED_LINE_FETCH_SLOW_EXTRA
-		if item.restoredFromSV then
-			maxTotal = maxTotal + DEFERRED_RESTORE_LINE_EXTRA
-		end
-		if att <= maxTotal then
-			tinsert(deferredWhisperEvents, 1, item)
-			local delay = (att <= DEFERRED_LINE_FETCH_MAX) and DEFERRED_LINE_FETCH_DELAY_SEC or DEFERRED_LINE_FETCH_SLOW_DELAY_SEC
-			if C_Timer and C_Timer.After then
-				C_Timer.After(delay, WhisperPop_RequestDeferredPump)
-			else
-				WhisperPop_RequestDeferredPump()
-			end
-			return
-		end
-		-- Line id present but chat APIs never returned plain text/name: do not replay with empty args.
-		if #deferredWhisperEvents == 0 then
-			if addon._deferredBatchPlaySound and addon.db and addon.db.sound then
-				addon:PlaySound()
-				addon._deferredBatchPlaySound = nil
-			end
-			addon:BroadcastEvent("OnListUpdate")
-			deferredWhisperFrame:Hide()
-			return
-		end
-		if C_Timer and C_Timer.After then
-			C_Timer.After(0, WhisperPop_DeferredPump)
-		else
-			WhisperPop_RequestDeferredPump()
-		end
-		deferredLockPollPending = false
-		return
-	end
-
-	-- Unlocked and still no plaintext / no line id: wait briefly (instance transitions); then drop.
-	if not WhisperPopInChatMessagingLockdown() and not WhisperPopSerializedArgsUseful(item.args) and not (type(lidPeek) == "number" and lidPeek > 0) then
-		item.deferredUnlockNoLinePolls = (item.deferredUnlockNoLinePolls or 0) + 1
-		if item.deferredUnlockNoLinePolls <= DEFERRED_UNLOCK_NO_LINE_RETRIES then
-			tinsert(deferredWhisperEvents, 1, item)
-			if C_Timer and C_Timer.After then
-				C_Timer.After(DEFERRED_UNLOCK_NO_LINE_DELAY_SEC, WhisperPop_RequestDeferredPump)
-			else
-				WhisperPop_RequestDeferredPump()
-			end
-			deferredLockPollPending = false
-			return
-		end
-		if #deferredWhisperEvents == 0 then
-			if addon._deferredBatchPlaySound and addon.db and addon.db.sound then
-				addon:PlaySound()
-				addon._deferredBatchPlaySound = nil
-			end
-			addon:BroadcastEvent("OnListUpdate")
-			deferredWhisperFrame:Hide()
-			return
-		end
-		if C_Timer and C_Timer.After then
-			C_Timer.After(0, WhisperPop_DeferredPump)
-		else
-			WhisperPop_RequestDeferredPump()
-		end
-		deferredLockPollPending = false
-		return
-	end
-
-	-- While locked: only skip the handler if we still have no plaintext in args (secrets/sanitize).
-	-- If GetChatLine* already filled args, record even during lock (same as post-unlock replay intent).
-	if WhisperPopInChatMessagingLockdown() and not WhisperPopSerializedArgsUseful(item.args) then
-		if not (type(lidPeek) == "number" and lidPeek > 0) then
-			item.deferredLockOpaquePolls = (item.deferredLockOpaquePolls or 0) + 1
-			if item.deferredLockOpaquePolls > DEFERRED_OPAQUE_LOCK_POLL_MAX then
-				if #deferredWhisperEvents == 0 then
-					if addon._deferredBatchPlaySound and addon.db and addon.db.sound then
-						addon:PlaySound()
-						addon._deferredBatchPlaySound = nil
-					end
-					addon:BroadcastEvent("OnListUpdate")
-					deferredWhisperFrame:Hide()
-					return
+		if not hasSnap then
+			if hasLine then
+				item.deferredLineFetchAttempts = (item.deferredLineFetchAttempts or 0) + 1
+				local maxTotal = DEFERRED_LINE_FETCH_MAX + DEFERRED_LINE_FETCH_SLOW_EXTRA
+				if item.restoredFromSV then
+					maxTotal = maxTotal + DEFERRED_RESTORE_LINE_EXTRA
 				end
-				if C_Timer and C_Timer.After then
-					C_Timer.After(0, WhisperPop_DeferredPump)
+				if item.deferredLineFetchAttempts <= maxTotal or (locked and not hasSnap) then
+					WhisperPopRequeueDeferredItemTail(item)
+					if locked and not hasSnap then
+						needLockPoll = true
+					end
+					stalled = stalled + 1
+					if stalled >= qStart then
+						break
+					end
 				else
-					WhisperPop_RequestDeferredPump()
+					if hasSnap or (type(item.capturedPlainText) == "string" and item.capturedPlainText ~= "")
+						or (type(item.capturedPlainName) == "string" and not WhisperPopNameNeedsRetry(item.capturedPlainName)) then
+						forcePlay = true
+					else
+						item.deferredLineFetchAttempts = nil
+						WhisperPopRequeueDeferredItemTail(item)
+						needUnlockDelay = true
+						stalled = stalled + 1
+						if stalled >= qStart then
+							break
+						end
+					end
 				end
-				deferredLockPollPending = false
-				return
-			end
-		end
-		tinsert(deferredWhisperEvents, 1, item)
-		if not deferredLockPollPending then
-			deferredLockPollPending = true
-			if C_Timer and C_Timer.After then
-				C_Timer.After(DEFERRED_LOCK_POLL_SEC, function()
-					deferredLockPollPending = false
-					WhisperPop_DeferredPump()
-				end)
+			elseif locked then
+				if not hasLine then
+					item.deferredLockOpaquePolls = (item.deferredLockOpaquePolls or 0) + 1
+				end
+				local opaqueExhausted = item.deferredLockOpaquePolls and item.deferredLockOpaquePolls > DEFERRED_OPAQUE_LOCK_POLL_MAX
+				if opaqueExhausted then
+					forcePlay = hasSnap
+						or (type(item.capturedPlainText) == "string" and item.capturedPlainText ~= "")
+						or (type(item.capturedPlainName) == "string" and not WhisperPopNameNeedsRetry(item.capturedPlainName))
+					if not forcePlay then
+						stalled = stalled + 1
+						if stalled >= qStart then
+							break
+						end
+					end
+				else
+					WhisperPopRequeueDeferredItemTail(item)
+					needLockPoll = true
+					stalled = stalled + 1
+					if stalled >= qStart then
+						break
+					end
+				end
 			else
-				deferredLockPollPending = false
-				deferredWhisperFrame.wpLockPollAcc = 0
-				deferredWhisperFrame:SetScript("OnUpdate", function(self, elapsed)
-					if #deferredWhisperEvents == 0 then
-						self:SetScript("OnUpdate", nil)
-						self.wpLockPollAcc = nil
-						self:Hide()
-						return
+				item.deferredUnlockNoLinePolls = (item.deferredUnlockNoLinePolls or 0) + 1
+				if item.deferredUnlockNoLinePolls <= DEFERRED_UNLOCK_NO_LINE_RETRIES then
+					WhisperPopRequeueDeferredItemTail(item)
+					needUnlockDelay = true
+					stalled = stalled + 1
+					if stalled >= qStart then
+						break
 					end
-					self.wpLockPollAcc = (self.wpLockPollAcc or 0) + (elapsed or 0)
-					if self.wpLockPollAcc < DEFERRED_LOCK_POLL_SEC then
-						return
+				else
+					if item.capturedPlainText ~= nil or item.capturedPlainName ~= nil then
+						forcePlay = true
+					else
+						stalled = stalled + 1
+						if stalled >= qStart then
+							break
+						end
 					end
-					self.wpLockPollAcc = 0
-					WhisperPop_DeferredPump()
-				end)
+				end
 			end
 		end
-		return
-	end
 
-	local handler = addon[item.event]
-	if type(handler) == "function" then
-		addon._whisperDeferredPlayback = true
-		handler(addon, unpack(item.args, 1, item.n))
-		addon._whisperDeferredPlayback = nil
-		if item.event == "CHAT_MSG_WHISPER_INFORM" then
-			local lp = item.args and item.args[11]
-			if type(lp) ~= "number" or lp <= 0 then
-				lp = item.captureLineID
-			end
-			if type(lp) ~= "number" then
-				lp = tonumber(lp)
-			end
-			if type(lp) == "number" and lp > 0 then
-				addon._wpLastDeferredProcessedInformLineId = lp
-				addon._wpLastDeferredProcessedInformLineTime = time()
-			end
+		if hasSnap or forcePlay then
+			WhisperPopApplyCapturedPlainToItem(item)
+			WhisperPopInvokeDeferredItemHandler(item)
+			processed = processed + 1
+			stalled = 0
 		end
 	end
-	deferredLockPollPending = false
 
 	if #deferredWhisperEvents == 0 then
-		if addon._deferredBatchPlaySound and addon.db.sound then
-			addon:PlaySound()
-			addon._deferredBatchPlaySound = nil
-		end
-		addon:BroadcastEvent("OnListUpdate")
+		deferredLockPollPending = false
+		WhisperPopPlayDeferredBatchSoundIfNeeded()
 		deferredWhisperFrame:Hide()
 		return
 	end
 
-	if C_Timer and C_Timer.After then
-		C_Timer.After(0, WhisperPop_DeferredPump)
-	else
-		deferredWhisperFrame:SetScript("OnUpdate", function(self)
-			self:SetScript("OnUpdate", nil)
-			WhisperPop_DeferredPump()
-		end)
+	-- 泵尾调度（间隔见文件头 DEFERRED_*；勿对 stall 用 After(0)）：
+	-- processed>0 且队列未空 → 1s 续泵（非漏记；原 needSoonPump+After(0) 未真正调度已废除）
+	-- needLockPoll → 1s；needUnlockDelay / stalled → 1s（DEFERRED_UNLOCK / STALL）
+	if processed > 0 and #deferredWhisperEvents > 0 then
+		if C_Timer and C_Timer.After then
+			C_Timer.After(DEFERRED_RETRY_INTERVAL_SEC, WhisperPop_RequestDeferredPump)
+		else
+			WhisperPop_RequestDeferredPump()
+		end
+	elseif needLockPoll and not deferredLockPollPending then
+		deferredLockPollPending = true
+		if C_Timer and C_Timer.After then
+			C_Timer.After(DEFERRED_LOCK_POLL_SEC, function()
+				deferredLockPollPending = false
+				WhisperPop_DeferredPump()
+			end)
+		else
+			deferredLockPollPending = false
+			deferredWhisperFrame.wpLockPollAcc = 0
+			deferredWhisperFrame:SetScript("OnUpdate", function(self, elapsed)
+				if #deferredWhisperEvents == 0 then
+					self:SetScript("OnUpdate", nil)
+					self.wpLockPollAcc = nil
+					self:Hide()
+					return
+				end
+				self.wpLockPollAcc = (self.wpLockPollAcc or 0) + (elapsed or 0)
+				if self.wpLockPollAcc < DEFERRED_LOCK_POLL_SEC then
+					return
+				end
+				self.wpLockPollAcc = 0
+				WhisperPop_DeferredPump()
+			end)
+		end
+	elseif needUnlockDelay then
+		if C_Timer and C_Timer.After then
+			C_Timer.After(DEFERRED_UNLOCK_NO_LINE_DELAY_SEC, WhisperPop_RequestDeferredPump)
+		else
+			WhisperPop_RequestDeferredPump()
+		end
+	elseif stalled > 0 and not (needLockPoll and deferredLockPollPending) then
+		if C_Timer and C_Timer.After then
+			C_Timer.After(DEFERRED_STALL_RETRY_SEC, WhisperPop_RequestDeferredPump)
+		else
+			WhisperPop_RequestDeferredPump()
+		end
 	end
 end
 
 function addon:EnqueueDeferredWhisperEvent(event, ...)
 	local hadLockAtEntry = WhisperPopInChatMessagingLockdown()
 	local hadSecret = WhisperPopHasAnySecretValues(...)
+	local capturedPlainText, capturedPlainName = WhisperPopCapturePlainFromVarargs(...)
 	local captureLineID = WhisperPopCaptureChatLineIdFromVarargs(...)
 	local args, n = WhisperPopSanitizeChatArgs(...)
+	WhisperPopMergeCapturedPlainIntoArgs(args, capturedPlainText, capturedPlainName)
 	if captureLineID then
 		args[11] = captureLineID
 		local nUse = math.max(tonumber(n) or 18, 18)
-		WhisperPopRefreshChatArgsTwice(event, args, nUse)
+		WhisperPopRefreshChatArgsOnce(event, args, nUse)
 	end
 	if event == "CHAT_MSG_WHISPER_INFORM" then
 		local lidI = captureLineID
@@ -1028,7 +1297,7 @@ function addon:EnqueueDeferredWhisperEvent(event, ...)
 				captureLineID = bor
 				args[11] = bor
 				local nUse = math.max(tonumber(n) or 18, 18)
-				WhisperPopRefreshChatArgsTwice(event, args, nUse)
+				WhisperPopRefreshChatArgsOnce(event, args, nUse)
 				if usedGlobal then
 					addon._wpLastDeferredInformLineId = nil
 					addon._wpLastDeferredInformLineTime = nil
@@ -1046,6 +1315,8 @@ function addon:EnqueueDeferredWhisperEvent(event, ...)
 		args = args,
 		n = n,
 		captureLineID = captureLineID,
+		capturedPlainText = capturedPlainText,
+		capturedPlainName = capturedPlainName,
 	})
 	WhisperPop_RequestDeferredPump()
 end
@@ -1070,10 +1341,17 @@ function addon:SaveDeferredWhisperQueueToDB()
 			-- skip
 		else
 			local n = math.max(tonumber(item.n) or 18, 18)
-			WhisperPopRefreshDeferredChatArgs(item.event, item.args, n, item)
-			local lidPeek = item.args and item.args[11]
-			if type(lidPeek) == "number" and lidPeek > 0 then
-				WhisperPopRefreshDeferredChatArgs(item.event, item.args, n, item)
+			if not WhisperPopDeferredItemHasSnapshot(item) then
+				local lidPeek = item.args and item.args[11]
+				if type(lidPeek) ~= "number" or lidPeek <= 0 then
+					lidPeek = item.captureLineID
+					if type(lidPeek) == "number" and lidPeek > 0 then
+						item.args[11] = lidPeek
+					end
+				end
+				if type(lidPeek) == "number" and lidPeek > 0 then
+					WhisperPopRefreshDeferredChatArgs(item.event, item.args, n, item)
+				end
 			end
 			local lid = item.captureLineID
 			if type(lid) ~= "number" or lid <= 0 then
@@ -1082,15 +1360,23 @@ function addon:SaveDeferredWhisperQueueToDB()
 			if type(lid) ~= "number" then
 				lid = tonumber(lid)
 			end
+			WhisperPopApplyCapturedPlainToItem(item)
 			local savedArgs = WhisperPopCopyArgsForSave(item.args, n) or {}
 			-- Persist every queued row across /reload. In M+ many rows have no serializable text yet but
 			-- still carry lineID after refresh; rows with neither cannot be recovered after reload anyway.
-			pending[#pending + 1] = {
+			local row = {
 				event = item.event,
 				lineID = (lid and lid > 0) and lid or nil,
 				n = n,
 				args = savedArgs,
 			}
+			if type(item.capturedPlainText) == "string" and item.capturedPlainText ~= "" then
+				row.capturedPlainText = item.capturedPlainText
+			end
+			if type(item.capturedPlainName) == "string" and item.capturedPlainName ~= "" then
+				row.capturedPlainName = item.capturedPlainName
+			end
+			pending[#pending + 1] = row
 		end
 	end
 	db.pendingDeferredWhispers = #pending > 0 and pending or nil
@@ -1126,19 +1412,27 @@ function addon:RestoreDeferredWhisperQueueFromDB()
 			if lid and lid > 0 then
 				args[11] = lid
 			end
-			tinsert(deferredWhisperEvents, 1, {
+			local restored = {
 				event = s.event,
 				args = args,
 				n = n,
 				captureLineID = (lid and lid > 0) and lid or nil,
 				restoredFromSV = true,
-			})
+			}
+			if type(s.capturedPlainText) == "string" and s.capturedPlainText ~= "" then
+				restored.capturedPlainText = s.capturedPlainText
+			end
+			if type(s.capturedPlainName) == "string" and s.capturedPlainName ~= "" then
+				restored.capturedPlainName = s.capturedPlainName
+			end
+			WhisperPopMergeCapturedPlainIntoArgs(restored.args, restored.capturedPlainText, restored.capturedPlainName)
+			tinsert(deferredWhisperEvents, 1, restored)
 		end
 	end
 	if #deferredWhisperEvents > 0 then
 		WhisperPop_RequestDeferredPump()
 		if C_Timer and C_Timer.After then
-			for _, sec in ipairs({ 0.25, 0.6, 1.15, 3.0, 6.0, 10.0 }) do
+			for _, sec in ipairs(DEFERRED_RESTORE_PUMP_AFTER_SEC) do
 				C_Timer.After(sec, function()
 					if addon.db and #deferredWhisperEvents > 0 then
 						WhisperPop_RequestDeferredPump()
@@ -1939,16 +2233,8 @@ end
 
 function addon:WhisperPopDeferredPumpIfNeeded()
 	if #deferredWhisperEvents > 0 then
+		WhisperPop_ResetDeferredLineFetchAttempts()
 		WhisperPop_RequestDeferredPump()
-	end
-end
-
-local function WhisperPop_ResetDeferredLineFetchAttempts()
-	for i = 1, #deferredWhisperEvents do
-		local it = deferredWhisperEvents[i]
-		if type(it) == "table" then
-			it.deferredLineFetchAttempts = nil
-		end
 	end
 end
 
@@ -2143,6 +2429,21 @@ function addon:CHAT_MSG_WHISPER(...)
 		return
 	end
 
+	if WhisperPopMsgBodyTrimmed(text) == "" then
+		local okR, raw = pcall(select, 1, ...)
+		local cap = okR and WhisperPopTryCapturePlainText(raw) or nil
+		if cap and WhisperPopMsgBodyTrimmed(cap) ~= "" then
+			text = cap
+		end
+	end
+	if WhisperPopNameNeedsRetry(name) then
+		local okN, rawN = pcall(select, 2, ...)
+		local capN = okN and WhisperPopTryCapturePlainText(rawN) or nil
+		if capN and not WhisperPopNameNeedsRetry(capN) then
+			name = capN
+		end
+	end
+
 	if flag ~= "GM" and flag ~= "DEV" and self.db.applyFilters then
 		if ChatFrame_GetMessageEventFilters then
 			local filtersList = ChatFrame_GetMessageEventFilters("CHAT_MSG_WHISPER")
@@ -2213,6 +2514,20 @@ function addon:CHAT_MSG_WHISPER_INFORM(...)
 	end
 
 	local text, name, _, _, _, flag, _, _, _, _, _, guid = ...
+	if WhisperPopMsgBodyTrimmed(text) == "" then
+		local okR, raw = pcall(select, 1, ...)
+		local cap = okR and WhisperPopTryCapturePlainText(raw) or nil
+		if cap and WhisperPopMsgBodyTrimmed(cap) ~= "" then
+			text = cap
+		end
+	end
+	if WhisperPopNameNeedsRetry(name) then
+		local okN, rawN = pcall(select, 2, ...)
+		local capN = okN and WhisperPopTryCapturePlainText(rawN) or nil
+		if capN and not WhisperPopNameNeedsRetry(capN) then
+			name = capN
+		end
+	end
 	local lineID = WhisperPopCaptureChatLineIdFromVarargs(...)
 	name = WhisperPopResolveSelfWhisperSessionName(name, guid)
 	local fixedNow = WhisperPopTryResolveNameRealmFromGuid(guid)

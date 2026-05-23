@@ -121,8 +121,8 @@ local function SetupGeneral(parent)
               end)
             end)
             MenuUtil.HookTooltipScripts(delete, function(tooltip)
-              GameTooltip_SetTitle(tooltip, DELETE);
-            end);
+              GameTooltip_SetTitle(tooltip, DELETE)
+            end)
           end)
         end
       end
@@ -170,7 +170,7 @@ local function SetupGeneral(parent)
     importButton:SetScript("OnClick", function()
       addonTable.CustomiseDialog.ShowImportDialog(function(text)
         local status, import = pcall(C_EncodingUtil.DeserializeJSON, text)
-        if not status or import.addon ~= "Platynator" then
+        if not status or type(import) ~= "table" or import.addon ~= "Platynator" then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
           return
         end
@@ -289,7 +289,7 @@ local function SetupBehaviour(parent)
       --[addonTable.Constants.RefreshReason.Design] = true,
     })
   end)
-  friendlyInInstancesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
+  friendlyInInstancesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
   do
     local values = {
       "never",
@@ -306,17 +306,6 @@ local function SetupBehaviour(parent)
     friendlyInInstancesDropdown:Init(labels, values)
   end
   table.insert(allFrames, friendlyInInstancesDropdown)
-
-  local simplifiedScaleSlider
-  if addonTable.Constants.IsRetail then
-    if C_CVar.GetCVarInfo("nameplateSimplifiedScale") then
-      simplifiedScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.SIMPLIFIED_SCALE, 1, 100, function(value) return ("%d%%"):format(value) end, function(value)
-        addonTable.Config.Set(addonTable.Config.Options.SIMPLIFIED_SCALE, value / 100)
-      end)
-      simplifiedScaleSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
-      table.insert(allFrames, simplifiedScaleSlider)
-    end
-  end
 
   local clickableNameplatesDropdown = addonTable.CustomiseDialog.Components.GetBasicDropdown(container, addonTable.Locales.CLICKABLE_NAMEPLATES)
   clickableNameplatesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
@@ -342,99 +331,8 @@ local function SetupBehaviour(parent)
   end)
   table.insert(allFrames, clickableNameplatesDropdown)
 
-  local targetScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_TARGET_SCALE, 1, 500, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.TARGET_SCALE, value / 100)
-  end)
-  targetScaleSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
-  table.insert(allFrames, targetScaleSlider)
-
-  local castScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_CAST_SCALE, 1, 500, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.CAST_SCALE, value / 100)
-  end)
-  castScaleSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
-  table.insert(allFrames, castScaleSlider)
-
-  local mouseoverTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_MOUSEOVER_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.MOUSEOVER_ALPHA, 1 - value / 100)
-  end)
-  mouseoverTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
-  table.insert(allFrames, mouseoverTransparencySlider)
-
-  local castTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_CAST_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.CAST_ALPHA,  1 - value / 100)
-  end)
-  castTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
-  table.insert(allFrames, castTransparencySlider)
-
-  local notTargetTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_NOT_TARGET_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.NOT_TARGET_ALPHA, 1 - value / 100)
-  end)
-  notTargetTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
-  table.insert(allFrames, notTargetTransparencySlider)
-
-  local obscuredTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.OBSCURED_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.OBSCURED_ALPHA, 1 - value / 100)
-  end)
-  obscuredTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
-  table.insert(allFrames, obscuredTransparencySlider)
-
-  local obscuredCombatTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.COMBAT_OBSCURED_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.OBSCURED_COMBAT_ALPHA, 1 - value / 100)
-  end)
-  obscuredCombatTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
-  table.insert(allFrames, obscuredCombatTransparencySlider)
-
-  local outOfRangeTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.OUT_OF_RANGE_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
-    addonTable.Config.Set(addonTable.Config.Options.OUT_OF_RANGE_ALPHA, 1 - value / 100)
-  end)
-  outOfRangeTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
-  table.insert(allFrames, outOfRangeTransparencySlider)
-
-  local applyCvarsCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.APPLY_OTHER_CVARS, 28, function(value)
-    if InCombatLockdown() then
-      return
-    end
-    addonTable.Config.Set(addonTable.Config.Options.APPLY_CVARS, value)
-  end)
-  applyCvarsCheckbox.option = addonTable.Config.Options.APPLY_CVARS
-  applyCvarsCheckbox:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
-  table.insert(allFrames, applyCvarsCheckbox)
-
-  container:SetScript("OnShow", function()
-    targetScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.TARGET_SCALE) * 100)
-    castScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.CAST_SCALE) * 100)
-    castTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.CAST_ALPHA) * 100)
-    notTargetTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA) * 100)
-    mouseoverTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.MOUSEOVER_ALPHA) * 100)
-    obscuredTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OBSCURED_ALPHA) * 100)
-    obscuredCombatTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OBSCURED_COMBAT_ALPHA) * 100)
-    outOfRangeTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA) * 100)
-
-    if simplifiedScaleSlider then
-      simplifiedScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.SIMPLIFIED_SCALE) * 100)
-    end
-
-    for _, f in ipairs(allFrames) do
-      if f.SetValue then
-        if f.option then
-          f:SetValue(addonTable.Config.Get(f.option))
-        elseif f.DropDown then
-          f:SetValue()
-        end
-      end
-    end
-  end)
-
-  return container
-end
-
-local function SetupPositioning(parent)
-  local container = CreateFrame("Frame", nil, parent)
-
-  local allFrames = {}
-
   local stackingNameplatesDropdown = addonTable.CustomiseDialog.Components.GetBasicDropdown(container, addonTable.Locales.STACKING_NAMEPLATES)
-  stackingNameplatesDropdown:SetPoint("TOP")
+  stackingNameplatesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
   local values = {
     "friend",
     "enemy",
@@ -456,6 +354,92 @@ local function SetupPositioning(parent)
     end
   end)
   table.insert(allFrames, stackingNameplatesDropdown)
+
+  local placeNameplatesAtDropdown = addonTable.CustomiseDialog.Components.GetBasicDropdown(
+    container,
+    addonTable.Locales.PLACE_ENEMY_NAMEPLATES_AT,
+    function(value)
+      return addonTable.Config.Get(addonTable.Config.Options.NAMEPLATE_POSITION) == value
+    end,
+    function (value)
+      addonTable.Config.Set(addonTable.Config.Options.NAMEPLATE_POSITION, value)
+    end
+  )
+  placeNameplatesAtDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  placeNameplatesAtDropdown:Init({
+    addonTable.Locales.TOP,
+    addonTable.Locales.BOTTOM,
+  }, {
+    "top",
+    "bottom",
+  })
+  table.insert(allFrames, placeNameplatesAtDropdown)
+
+
+  local castInterruptedTimeoutSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.CAST_INTERRUPTED_TIMEOUT, 0, 50, function(value) return ("%.1fs"):format(value/10) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT, value / 10)
+  end)
+  castInterruptedTimeoutSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  table.insert(allFrames, castInterruptedTimeoutSlider)
+
+  local applyCvarsCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.APPLY_OTHER_CVARS, 28, function(value)
+    if InCombatLockdown() then
+      return
+    end
+    addonTable.Config.Set(addonTable.Config.Options.APPLY_CVARS, value)
+  end)
+  applyCvarsCheckbox.option = addonTable.Config.Options.APPLY_CVARS
+  applyCvarsCheckbox:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  table.insert(allFrames, applyCvarsCheckbox)
+
+  container:SetScript("OnShow", function()
+    castInterruptedTimeoutSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 10)
+
+    for _, f in ipairs(allFrames) do
+      if f.SetValue then
+        if f.option then
+          f:SetValue(addonTable.Config.Get(f.option))
+        elseif f.DropDown then
+          f:SetValue()
+        end
+      end
+    end
+  end)
+
+  return container
+end
+
+local function SetupSizing(parent)
+  local container = CreateFrame("Frame", nil, parent)
+
+  local allFrames = {}
+
+  local simplifiedScaleSlider
+  if addonTable.Constants.IsRetail then
+    if C_CVar.GetCVarInfo("nameplateSimplifiedScale") then
+      simplifiedScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.SIMPLIFIED_SCALE, 1, 100, function(value) return ("%d%%"):format(value) end, function(value)
+        addonTable.Config.Set(addonTable.Config.Options.SIMPLIFIED_SCALE, value / 100)
+      end)
+      simplifiedScaleSlider:SetPoint("TOP")
+      table.insert(allFrames, simplifiedScaleSlider)
+    end
+  end
+
+  local targetScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_TARGET_SCALE, 1, 500, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.TARGET_SCALE, value / 100)
+  end)
+  if #allFrames > 0 then
+    targetScaleSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  else
+    targetScaleSlider:SetPoint("TOP")
+  end
+  table.insert(allFrames, targetScaleSlider)
+
+  local castScaleSlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_CAST_SCALE, 1, 500, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.CAST_SCALE, value / 100)
+  end)
+  castScaleSlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
+  table.insert(allFrames, castScaleSlider)
 
   if C_CVar.GetCVarInfo("nameplateOtherTopInset") then
     local closerToScreenEdgesCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.CLOSER_TO_SCREEN_EDGES, 28, function(value)
@@ -503,6 +487,12 @@ local function SetupPositioning(parent)
   end
 
   container:SetScript("OnShow", function()
+    targetScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.TARGET_SCALE) * 100)
+    if simplifiedScaleSlider then
+      simplifiedScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.SIMPLIFIED_SCALE) * 100)
+    end
+
+    castScaleSlider:SetValue(addonTable.Config.Get(addonTable.Config.Options.CAST_SCALE) * 100)
     clickRegionSliderX:SetValue(addonTable.Config.Get(addonTable.Config.Options.CLICK_REGION_SCALE_X) * 100)
     clickRegionSliderY:SetValue(addonTable.Config.Get(addonTable.Config.Options.CLICK_REGION_SCALE_Y) * 100)
     stackRegionSliderX:SetValue(addonTable.Config.Get(addonTable.Config.Options.STACK_REGION_SCALE_X) * 100)
@@ -516,6 +506,66 @@ local function SetupPositioning(parent)
         f:SetValue(addonTable.Config.Get(f.option))
       end
     end
+  end)
+
+  return container
+end
+
+local function SetupFading(parent)
+  local container = CreateFrame("Frame", nil, parent)
+
+  local allFrames = {}
+
+  local mouseoverTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_MOUSEOVER_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.MOUSEOVER_ALPHA, 1 - value / 100)
+  end)
+  mouseoverTransparencySlider:SetPoint("TOP")
+  table.insert(allFrames, mouseoverTransparencySlider)
+
+  local castTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_CAST_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.CAST_ALPHA,  1 - value / 100)
+  end)
+  castTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
+  table.insert(allFrames, castTransparencySlider)
+
+  local notTargetTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.ON_NOT_TARGET_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.NOT_TARGET_ALPHA, 1 - value / 100)
+  end)
+  notTargetTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
+  table.insert(allFrames, notTargetTransparencySlider)
+
+  local obscuredTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.OBSCURED_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.OBSCURED_ALPHA, 1 - value / 100)
+  end)
+  obscuredTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  table.insert(allFrames, obscuredTransparencySlider)
+
+  local obscuredCombatTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.COMBAT_OBSCURED_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.OBSCURED_COMBAT_ALPHA, 1 - value / 100)
+  end)
+  obscuredCombatTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
+  table.insert(allFrames, obscuredCombatTransparencySlider)
+
+  local outOfRangeTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.OUT_OF_RANGE_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.OUT_OF_RANGE_ALPHA, 1 - value / 100)
+  end)
+  outOfRangeTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
+  table.insert(allFrames, outOfRangeTransparencySlider)
+
+  local notInPullTransparencySlider = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.NOT_IN_PULL_TRANSPARENCY, 0, 100, function(value) return ("%d%%"):format(value) end, function(value)
+    addonTable.Config.Set(addonTable.Config.Options.NOT_IN_PULL_ALPHA, 1 - value / 100)
+  end)
+  notInPullTransparencySlider:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
+  table.insert(allFrames, notInPullTransparencySlider)
+
+  container:SetScript("OnShow", function()
+    castTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.CAST_ALPHA) * 100)
+    notTargetTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA) * 100)
+    mouseoverTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.MOUSEOVER_ALPHA) * 100)
+    obscuredTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OBSCURED_ALPHA) * 100)
+    obscuredCombatTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OBSCURED_COMBAT_ALPHA) * 100)
+    outOfRangeTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA) * 100)
+    notInPullTransparencySlider:SetValue(100 - addonTable.Config.Get(addonTable.Config.Options.NOT_IN_PULL_ALPHA) * 100)
   end)
 
   return container
@@ -677,8 +727,8 @@ function addonTable.CustomiseDialog.GetStyleDropdown(parent)
           end)
         end)
         MenuUtil.HookTooltipScripts(delete, function(tooltip)
-          GameTooltip_SetTitle(tooltip, DELETE);
-        end);
+          GameTooltip_SetTitle(tooltip, DELETE)
+        end)
       end)
     end
 
@@ -762,7 +812,8 @@ local TabSetups = {
   {callback = addonTable.CustomiseDialog.GetMainDesigner, name = addonTable.Locales.DESIGNER},
   {callback = addonTable.CustomiseDialog.GetStyleSelection, name = addonTable.Locales.STYLE_SELECT},
   {callback = SetupBehaviour, name = addonTable.Locales.BEHAVIOUR},
-  {callback = SetupPositioning, name = addonTable.Locales.POSITIONING},
+  {callback = SetupFading, name = addonTable.Locales.FADING},
+  {callback = SetupSizing, name = addonTable.Locales.SIZING},
   {callback = SetupFont, name = addonTable.Locales.FONT},
 }
 

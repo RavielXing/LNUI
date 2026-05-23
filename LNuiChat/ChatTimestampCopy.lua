@@ -2,28 +2,32 @@ local ADDON_NAME = "ChatTimestampCopy"
 local LINK_NAME = 'chattscopy'
 local LINK_LEN = #LINK_NAME
 
+-- ==========================================
+-- 新增：严格的 secret string 检测函数
+-- ==========================================
+local function IsSecretString(str)
+    if type(str) ~= "string" then return false end
+    -- 战网隐藏名等 secret string 通常能过 find，但 gsub 会报错
+    return not pcall(function() str:gsub("", "") end)
+end
+
 local function GetDB()
     if not _G.LNuiChatDB then
         _G.LNuiChatDB = {}
     end
-
     if not _G.LNuiChatDB.global then
         _G.LNuiChatDB.global = {}
     end
-    
     local globalDB = _G.LNuiChatDB.global
-	
     if globalDB.timestampCopyEnabled == nil then
-        globalDB.timestampCopyEnabled = true  -- 默认为开启
+        globalDB.timestampCopyEnabled = true
     end
-    
     return globalDB
 end
 
 local function MigrateOldSettings()
     if _G.ChatTimestampCopyDB and _G.ChatTimestampCopyDB.enabled ~= nil then
         local globalDB = GetDB()
-
         if globalDB.timestampCopyEnabled == nil then
             globalDB.timestampCopyEnabled = _G.ChatTimestampCopyDB.enabled
         end
@@ -32,12 +36,14 @@ end
 
 -- 清理文本用于复制（操作已清洗的字符串）
 local function CleanTextForCopy(text)
+    if not text or text == "" then return text end
+    -- 新增：如果是 secret string，直接返回占位符，避免后续 gsub 报错
+    if IsSecretString(text) then return "[Protected]" end
+
     local clean = text
-	
-    -- 先清理格式代码（合并处理，减少多次遍历）
     clean = gsub(clean, "|H.-|h", "")
-	clean = gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
-	clean = gsub(clean, "|[Hhr]", "")
+    clean = gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
+    clean = gsub(clean, "|[Hhr]", "")
     clean = clean:gsub('||', '\124')
     clean = clean:gsub('|T.-|t', '')
     clean = clean:gsub('|K.-|k', '*')
@@ -70,7 +76,6 @@ local function IsAllowedEnvironment()
     return not IsInInstance()
 end
 
--- 检查功能是否启用（读取全局设置）
 local function IsEnabled()
     local db = GetDB()
     return db.timestampCopyEnabled ~= false
@@ -78,7 +83,6 @@ end
 
 local function ChatEdit_Insert(text)
     if not text or text == "" then return end
-    
     local editBox = ChatEdit_GetActiveWindow()
     if not editBox then
         ChatFrame_OpenChat(text)
@@ -91,11 +95,9 @@ local function newSetItemRef(link, text, button, ...)
     if not link or link:sub(1, LINK_LEN) ~= LINK_NAME then
         return
     end
-    
     if not IsAllowedEnvironment() then
         return
     end
-    
 	local focus = GetMouseFoci()[1];
 	if not focus:IsObjectType("FontString") then
 		focus = focus:GetParent();
@@ -111,54 +113,62 @@ local function newSetItemRef(link, text, button, ...)
     return true
 end
 
-local NChat_SetHyperlink_Origin = ItemRefTooltip.SetHyperlink
-ItemRefTooltip.SetHyperlink = function(self, link)
-    if link and strsub(link, 1, LINK_LEN) == LINK_NAME then
-        self:Hide()
-        return
-    end
-    return NChat_SetHyperlink_Origin(self, link)
-end
-
 hooksecurefunc("SetItemRef", newSetItemRef)
 
+-- ==========================================
+-- 关键修复：用 hooksecurefunc 替代直接赋值，避免全局 taint
+-- ==========================================
+hooksecurefunc(ItemRefTooltip, "SetHyperlink", function(self, link)
+    if link and strsub(link, 1, LINK_LEN) == LINK_NAME then
+        self:Hide()
+    end
+end)
+
+-- ==========================================
+-- 新增：防止 showTimestampsCvar 递归调用
+-- ==========================================
+local isUpdatingTimestamp = false
 local showTimestampsOld
+
 local function showTimestampsCvar()
+    if isUpdatingTimestamp then return end
+    
     local db = GetDB()
     if not db.timestampCopyEnabled then
         if showTimestampsOld ~= nil then
+            isUpdatingTimestamp = true
             SetCVar("showTimestamps", showTimestampsOld)
             showTimestampsOld = nil
+            isUpdatingTimestamp = false
         end
         return
     end
+    
     local cvalue = GetCVar("showTimestamps")
+    -- 如果当前值已经是我们的链接格式，先清理避免嵌套
     cvalue = CleanTextForCopy(cvalue)
+    
     if cvalue == showTimestampsOld then
         return
     end
     showTimestampsOld = cvalue
     
-    -- 当玩家选择不显示时间戳时，直接恢复为 "none"，不包装成链接
     if cvalue == "none" then
+        isUpdatingTimestamp = true
         SetCVar("showTimestamps", "none")
+        isUpdatingTimestamp = false
         return
     end
     
+    isUpdatingTimestamp = true
     SetCVar("showTimestamps", format("|cff959697|H%s:-1|h%s|h|r", LINK_NAME, cvalue))
+    isUpdatingTimestamp = false
 end
 
 local function Initialize()
-    -- 迁移旧版设置
     MigrateOldSettings()
-    
-    if not IsEnabled() then
-        return
-    end
-    
+    if not IsEnabled() then return end
     local db = GetDB()
-    
-    -- 自动启用时间戳（仅在功能启用时）
     if db.timestampCopyEnabled then
 		showTimestampsCvar()
 		CVarCallbackRegistry:RegisterCallback("showTimestamps", function(...)

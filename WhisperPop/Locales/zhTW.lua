@@ -12,9 +12,15 @@ if GetLocale() ~= "zhTW" then return end
 local _, addon = ...
 
 addon.L = {
-	["title"] = "密語管理",
+	["title"] = "WhisperPop",
 	["no new messages"] = "沒有未閱讀消息",
 	["desc"] = "顯示角色發送與接收到的密語聊天消息，並且將聊天記錄跨角色保存。",
+	["desc nga feedback"] = "插件需要你們的反饋來修復各種報錯，我自己測試場景有限。有其他功能需求的，也可留言。\n可在 NGA 反饋：點擊下面的按鈕彈出網址，複製後，在瀏覽器打開，進入帖子，最好詳細一點的報錯經歷。",
+	["nga copy btn"] = "複製反饋連結",
+	["nga copy tip"] = "彈出對話框顯示連結，選中後 Ctrl+C 複製，點「關閉」退出。",
+	["nga url popup text"] = "請選中下方連結並按 Ctrl+C 複製：",
+	["nga url popup close"] = "關閉",
+	["nga url chat hint"] = "|cffffcc00WhisperPop:|r 請在彈出對話框中選中連結並按 Ctrl+C 複製。",
 	["new messages from"] = "未閱讀消息來自: ",
 	["receive only"] = "僅顯示接收到的消息",
 	["clear unread on outgoing whisper"] = "發出密語後清除該則會話的未讀",

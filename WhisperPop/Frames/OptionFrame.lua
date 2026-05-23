@@ -22,11 +22,23 @@ local SETTINGS = SETTINGS
 local addon = WhisperPop
 local L = addon.L
 
+local NGA_FEEDBACK_URL = "https://nga.178.com/read.php?tid=46740208"
+
+--- 中繁 NGA 文案仅写在 zhCN/zhTW 语言包；有键即显示，不区分正式服/怀旧/其它 Interface。
+local function WhisperPop_ShowNgaFeedback()
+	local nga = L["desc nga feedback"]
+	return nga ~= nil and nga ~= ""
+end
+
+local ngaFeedbackLabel
+local ngaCopyBtn
+
 local Y_GAP = -23
 -- Sliders add low/high labels under the track; need more vertical room than checkbox rows.
 local SLIDER_Y_GAP = -42
 -- Dropdown bottom to next main-line checkbox.
 local COMBO_Y_TIGHT = -12
+local NGA_BLOCK_Y_GAP = Y_GAP
 -- Same horizontal indent as "锁定按钮位置" (InterfaceOptionsCheckButtonTemplate width).
 local function CheckIndentOffset(check)
 	return check and check.GetWidth and check:GetWidth() or 26
@@ -443,12 +455,9 @@ local frameLabel = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 frameLabel:SetText(L["frame settings"])
 frameLabel:SetPoint("TOPLEFT", fontStyleCombo, "BOTTOMLEFT", -CheckIndentOffset(timeCheck), Y_GAP)
 
-local frameStrataLabel = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-frameStrataLabel:SetText(L["frame strata label"])
-frameStrataLabel:SetPoint("TOPLEFT", frameLabel, "BOTTOMLEFT", 0, COMBO_Y_TIGHT)
-
-local frameStrataCombo = frame:CreateComboBox()
-frameStrataCombo:SetPoint("TOPLEFT", frameStrataLabel, "BOTTOMLEFT", CheckIndentOffset(timeCheck), -4)
+-- 分组标题下直接接带标签的下拉（同「声音通知」子项），避免再叠一行 GameFontNormalSmall 像第二个标题。
+local frameStrataCombo = frame:CreateComboBox(L["frame strata label"])
+frameStrataCombo:SetPoint("TOPLEFT", frameLabel, "BOTTOMLEFT", CheckIndentOffset(timeCheck), Y_GAP)
 frameStrataCombo:SetWidth(200)
 for _, st in ipairs(addon.FRAME_STRATA_CHOICES) do
 	frameStrataCombo:AddLine(L["framestrata_" .. st] or st, st)
@@ -464,9 +473,9 @@ function frameStrataCombo:OnComboChanged(value)
 end
 
 local notifySlider = CreateSlider(L["button scale"], "buttonScale", "%d%%")
-do
+	do
 	local ind = CheckIndentOffset(timeCheck)
-	notifySlider:SetPoint("TOPLEFT", frameStrataCombo, "BOTTOMLEFT", 8 - ind, Y_GAP)
+	notifySlider:SetPoint("TOPLEFT", frameStrataCombo, "BOTTOMLEFT", max(0, 8 - ind), Y_GAP)
 end
 
 local mainSlider = CreateSlider(L["list scale"], "listScale", "%d%%")
@@ -633,6 +642,83 @@ local scrollFrame = CreateFrame("ScrollFrame", frame:GetName().."ScrollBody", fr
 local scrollChild = CreateFrame("Frame", frame:GetName().."ScrollBodyChild", scrollFrame)
 scrollFrame:SetScrollChild(scrollChild)
 
+if WhisperPop_ShowNgaFeedback() and L["nga copy btn"] and L["nga copy btn"] ~= "" then
+	local function chatNgaUrlHint()
+		local msg = L["nga url chat hint"]
+		if DEFAULT_CHAT_FRAME and msg and msg ~= "" then
+			DEFAULT_CHAT_FRAME:AddMessage(msg)
+		end
+	end
+
+	local function ensureNgaUrlPopupDialog()
+		if StaticPopupDialogs and StaticPopupDialogs["WHISPERPOP_NGA_URL"] then
+			return
+		end
+		local closeLabel = L["nga url popup close"]
+		if not closeLabel or closeLabel == "" then
+			closeLabel = (type(CLOSE) == "string" and CLOSE ~= "") and CLOSE or "OK"
+		end
+		StaticPopupDialogs["WHISPERPOP_NGA_URL"] = {
+			text = L["nga url popup text"] or "",
+			button1 = closeLabel,
+			hasEditBox = 1,
+			editBoxWidth = 380,
+			maxLetters = 512,
+			OnShow = function(self, data)
+				local u = (type(data) == "string" and data ~= "") and data or NGA_FEEDBACK_URL
+				local eb = self.EditBox
+				if eb and eb.SetText then
+					eb:SetText(u)
+					if eb.HighlightText then
+						pcall(eb.HighlightText, eb)
+					end
+					if eb.SetFocus then
+						pcall(eb.SetFocus, eb)
+					end
+				end
+			end,
+			OnAccept = function(self)
+				if self and self.Hide then
+					self:Hide()
+				end
+			end,
+			EditBoxOnEnterPressed = function(self)
+				self:GetParent():Hide()
+			end,
+			EditBoxOnEscapePressed = function(self)
+				self:GetParent():Hide()
+			end,
+			timeout = 0,
+			whileDead = 1,
+			hideOnEscape = 1,
+			preferredIndex = 3,
+		}
+	end
+
+	ngaFeedbackLabel = scrollChild:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	ngaFeedbackLabel:SetJustifyH("LEFT")
+	ngaFeedbackLabel:SetJustifyV("TOP")
+	ngaFeedbackLabel:SetWordWrap(true)
+	if ngaFeedbackLabel.SetSpacing then
+		ngaFeedbackLabel:SetSpacing(2)
+	end
+	ngaFeedbackLabel:SetText(L["desc nga feedback"] or "")
+
+	ngaCopyBtn = frame:CreatePressButton(L["nga copy btn"])
+	ngaCopyBtn:SetParent(scrollChild)
+	ngaCopyBtn:SetWidth(140)
+	if L["nga copy tip"] and L["nga copy tip"] ~= "" then
+		ngaCopyBtn.tooltipText = L["nga copy tip"]
+	end
+	function ngaCopyBtn:OnClick()
+		if StaticPopup_Show then
+			ensureNgaUrlPopupDialog()
+			StaticPopup_Show("WHISPERPOP_NGA_URL", nil, nil, NGA_FEEDBACK_URL)
+		end
+		chatNgaUrlHint()
+	end
+end
+
 local function WhisperPopOption_ViewportHeight()
 	local uh = UIParent and UIParent.GetHeight and UIParent:GetHeight() or 800
 	return max(260, min(520, floor(uh * 0.52)))
@@ -659,7 +745,6 @@ local function WhisperPopOption_ReparentIntoScroll()
 	fontStyleSectionLabel:SetParent(child)
 	fontStyleCombo:SetParent(child)
 	frameLabel:SetParent(child)
-	frameStrataLabel:SetParent(child)
 	frameStrataCombo:SetParent(child)
 	notifySlider:SetParent(child)
 	mainSlider:SetParent(child)
@@ -682,12 +767,19 @@ local function WhisperPopOption_ReparentIntoScroll()
 	appearanceBorderSwatch:SetParent(child)
 	appearanceBorderPick:SetParent(child)
 	resetAppearanceButton:SetParent(child)
+	if ngaFeedbackLabel then
+		ngaFeedbackLabel:SetParent(child)
+	end
+	if ngaCopyBtn then
+		ngaCopyBtn:SetParent(child)
+	end
 	WhisperPopOption_ReanchorGeneralGroup()
 end
 
 local function WhisperPopOption_UpdateScrollMetrics()
 	scrollFrame:ClearAllPoints()
-	scrollFrame:SetPoint("TOPLEFT", frame.subTitle, "BOTTOMLEFT", -12, -8)
+	-- 左缘与页头说明同列（InterfaceOptionPage 默认 x=16），避免滚动视口偏右裁切控件左缘。
+	scrollFrame:SetPoint("TOPLEFT", frame.subTitle, "BOTTOMLEFT", 0, -8)
 	scrollFrame:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -32, -8)
 	scrollFrame:SetHeight(WhisperPopOption_ViewportHeight())
 
@@ -698,7 +790,7 @@ local function WhisperPopOption_UpdateScrollMetrics()
 	scrollChild:SetWidth(max(200, sw - 24))
 
 	resetButton:ClearAllPoints()
-	resetButton:SetPoint("TOPLEFT", listWheelSlider, "BOTTOMLEFT", -8, Y_GAP)
+	resetButton:SetPoint("TOPLEFT", listWheelSlider, "BOTTOMLEFT", 0, Y_GAP)
 	clearButton:ClearAllPoints()
 	clearButton:SetPoint("LEFT", resetButton, "RIGHT", 8, 0)
 	resetAllSettingsButton:ClearAllPoints()
@@ -732,12 +824,32 @@ local function WhisperPopOption_UpdateScrollMetrics()
 	appearanceBorderPick:SetPoint("LEFT", appearanceBorderSwatch, "RIGHT", 8, 0)
 
 	resetAppearanceButton:ClearAllPoints()
-	resetAppearanceButton:SetPoint("TOPLEFT", appearanceBorderSwatch, "BOTTOMLEFT", -8, Y_GAP)
+	resetAppearanceButton:SetPoint("TOPLEFT", appearanceBorderSwatch, "BOTTOMLEFT", 0, Y_GAP)
+
+	local scrollBottom = resetAppearanceButton
+	if ngaFeedbackLabel and ngaCopyBtn and WhisperPop_ShowNgaFeedback() then
+		local wrapW = max(200, (scrollChild:GetWidth() or 400) - 32)
+		ngaFeedbackLabel:SetWidth(wrapW)
+		ngaFeedbackLabel:ClearAllPoints()
+		ngaFeedbackLabel:SetPoint("TOPLEFT", resetAppearanceButton, "BOTTOMLEFT", 0, NGA_BLOCK_Y_GAP)
+		ngaFeedbackLabel:Show()
+		ngaCopyBtn:ClearAllPoints()
+		ngaCopyBtn:SetPoint("TOPLEFT", ngaFeedbackLabel, "BOTTOMLEFT", 0, -14)
+		ngaCopyBtn:Show()
+		scrollBottom = ngaCopyBtn
+	else
+		if ngaFeedbackLabel then
+			ngaFeedbackLabel:Hide()
+		end
+		if ngaCopyBtn then
+			ngaCopyBtn:Hide()
+		end
+	end
 
 	WhisperPop_UpdateAppearanceBorderControls()
 
 	local pad = 28
-	local span = (generalGroup:GetTop() or 0) - (resetAppearanceButton:GetBottom() or resetAllSettingsButton:GetBottom() or clearButton:GetBottom() or 0) + pad
+	local span = (generalGroup:GetTop() or 0) - (scrollBottom:GetBottom() or resetAppearanceButton:GetBottom() or resetAllSettingsButton:GetBottom() or clearButton:GetBottom() or 0) + pad
 	if span ~= span or span < 1 then
 		span = scrollFrame:GetHeight()
 	end

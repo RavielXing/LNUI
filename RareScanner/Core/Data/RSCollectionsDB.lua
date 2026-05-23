@@ -305,8 +305,8 @@ local function UpdateNotCollectedPetIDs(routines, routineTextOutput)
 	C_PetJournal.ClearSearchFilter()
 	
 	for i=1,C_PetJournal.GetNumPetSources() do
-		if (i == 1) then
-			C_PetJournal.SetPetSourceChecked(i, true) -- Drop source
+		if (i == 1 or i == 4) then
+			C_PetJournal.SetPetSourceChecked(i, true) -- Drop/Profession source
 		else
 			C_PetJournal.SetPetSourceChecked(i, false) -- Other source
 		end

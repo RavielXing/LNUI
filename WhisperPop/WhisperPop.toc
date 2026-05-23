@@ -9,7 +9,7 @@
 ## Category-zhCN: 聊天
 ## Category-zhTW: 聊天
 ## Author: Abin
-## Version: 5.23
+## Version: 5.26
 ## X-Category: Chat/Communication
 ## SavedVariables: WhisperPopDB
 

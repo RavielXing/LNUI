@@ -688,6 +688,59 @@ local function OnPlayerEnteringWorld(rareScannerButton)
 end
 
 ---============================================================================
+-- Event: UNIT_AURA
+-- Fired when an aura is executed
+---============================================================================
+
+local function OnUnitAura(rareScannerButton, updateInfo)
+	if (not updateInfo or InCombatLockdown()) then
+		return
+	end
+	
+	local mapID = C_Map.GetBestMapForUnit("player")
+	if (not mapID) then
+		return
+	end
+	
+	local mapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
+	local x, y
+	if (mapPosition) then
+		x, y = mapPosition:GetXY()
+	end
+	
+	if (not x or not y) then
+		return
+	end
+	
+	local added = updateInfo.addedAuras
+	if (added) then
+        for _, info in pairs(added) do
+            local spellID = select(1, scrubsecretvalues(info.spellId))
+            if (spellID) then
+            	RSLogger:PrintDebugMessage(string.format("Aura[%s].", spellID))
+
+			    local entityInfo = private.SPELL_IDS_ENTITY[spellID]
+			    if (not entityInfo) then 
+			    	return 
+			    end
+			
+			    if (entityInfo.isNpc) then
+			        local finalNpcID = RSNpcDB.GetFinalNpcID(entityInfo.id)
+			        if (finalNpcID) then
+			            rareScannerButton:SimulateRareFound(finalNpcID, nil, RSNpcDB.GetNpcName(finalNpcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+			        end
+			    elseif (entityInfo.isContainer) then
+			        local finalContainerID = RSContainerDB.GetFinalContainerID(entityInfo.id)
+			        if (finalContainerID) then
+			            rareScannerButton:SimulateRareFound(finalContainerID, nil, RSContainerDB.GetContainerName(finalContainerID), x, y, RSConstants.CONTAINER_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+			        end
+			    end
+            end
+        end
+    end
+end
+
+---============================================================================
 -- Event handler
 ---============================================================================
 
@@ -748,6 +801,12 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnHouseDecorAddedToChest(...)
 	elseif (event == "PLAYER_ENTERING_WORLD") then
 		OnPlayerEnteringWorld(rareScannerButton)
+	elseif (event == "UNIT_AURA") then
+		local unitTarget, updateInfo = ...
+		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
+		if (unitTarget == "player" and cleanUpdateInfo) then
+			OnUnitAura(rareScannerButton, cleanUpdateInfo)
+		end
 	end
 end
 
@@ -778,6 +837,7 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("ITEM_TEXT_CLOSED")
 	rareScannerButton:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
 	rareScannerButton:RegisterEvent("PLAYER_ENTERING_WORLD")
+	rareScannerButton:RegisterEvent("UNIT_AURA")
 
 	-- Captures all events
 	rareScannerButton:SetScript("OnEvent", function(self, event, ...)

@@ -8,6 +8,35 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年5月22日更新内容][499版]：|r
+1.老农聊天条(LNuiChat)升级到20260522
+|cff7F7F7F1.1-历史聊天模块新增 备忘录 功能|r
+2.背包增强插件(Baganator)升级到804
+3.客人订单助手(DFCN_PatronOffers)升级到1.62
+4.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.5
+5.按钮美化(Masque)升级到12.0.5
+6.全职业天赋汇总(MurlokExport)升级到20260521.032532
+7.大米路线规划(MythicDungeonTools)升级到6.1.4
+8.姓名板助手(Platynator)升级到396
+9.稀有精英探测(RareScanner)升级到12.0.5.5
+10.背包物品同步(Syndicator)升级到268
+11.密语管理(WhisperPop)升级到5.26
+12.装备装等观察(ItemInfoOverlay)自行新增 晋升虚空铸造 图标
+13.装备绿字百分比(MidnightRatings)升级到1.7.12
+14.库文件(!!!Libs)升级到20260522
+
+|cff19CCF9[2026年5月19日更新内容][498版]：|r
+1.老农聊天条(LNuiChat)升级到20260519
+|cff7F7F7F1.1-修复现代亮黑风格指示标偶尔不消失问题
+1.2-修复大米中被私密触发的秘密值问题|r
+2.姓名板助手(Platynator)升级到393
+3.大米路线规划(MythicDungeonTools)升级到6.1.3
+4.全职业天赋汇总(MurlokExport)升级到20260518.032643
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.0.7
+5.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.2
+7.一键驱散(Decursive)升级到2.8.0-RC6
+8.客人订单助手(DFCN_PatronOffers)升级到1.60
+
 |cff19CCF9[2026年5月18日更新内容][497版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20260518
 2.大米战利品查询(KeystoneLoot)升级到2.5.1

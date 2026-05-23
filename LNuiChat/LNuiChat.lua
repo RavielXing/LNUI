@@ -28,7 +28,7 @@ local wipe = table.wipe
 
 local function SafeCopy(str)
     if type(str) ~= "string" then return str end
-    local ok = pcall(function() str:find("") end)
+    local ok = pcall(function() str:gsub("", "") end)
     if ok then return str end
     return "[Protected]"
 end
@@ -478,10 +478,12 @@ end
 local function ChatEmoteFilter(_, _, msg, ...)
     if not msg or msg == "" then return false, msg, ... end
     if not fmtstring then return false, msg, ... end
-    -- 快速路径：如果不包含表情标记，不做任何处理（避免不必要的SafeCopy和args table创建）
     if not string_find(msg, "{") then return false, msg, ... end
+
+    if not pcall(function() msg:gsub("", "") end) then
+        return false, msg, ...
+    end
     
-    -- 12.0 防护：对消息文本建立安全副本
     msg = SafeCopy(msg)
     
     -- 只有包含表情时才需要处理args（防止战网好友名等secret string传播）

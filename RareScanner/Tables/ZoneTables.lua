@@ -336,3 +336,10 @@ private.MAP_RENOWN_IDS = {
 	[2576] = { factionID = 2704, containers = true, npcs = false }; --Hara'ti
 	[2594] = { factionID = 2792, containers = true, npcs = true }; --Ritual places
 }
+
+-- SpellIDs associated to entities
+private.SPELL_IDS_ENTITY = {
+	-- Patient Treasure
+	[1269521] = { id = 540505, isContainer = true, isNpc = false };
+	[1235378] = { id = 540505, isContainer = true, isNpc = false };
+}

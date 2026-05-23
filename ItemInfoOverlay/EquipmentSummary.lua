@@ -177,6 +177,31 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
 
         if Module:GetConfig("itemUpgradeTrack.enable") then
             local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
+            
+            -- 检测晋升虚空铸造装备
+            local itemLinkData = Utils.GetItemLinkDataTable(itemLink)
+            local voidAscendedTier = nil
+            if itemLinkData and itemLinkData.bonusIDs then
+                for _, bonusID in pairs(itemLinkData.bonusIDs) do
+                    if bonusID == 13654 then
+                        voidAscendedTier = "myth"   -- 史诗
+                        break
+                    elseif bonusID == 13653 then
+                        voidAscendedTier = "hero"   -- 英雄
+                        break
+                    end
+                end
+            end
+            
+            -- 获取晋升虚空核心图标文本
+            local voidCoreIconText = ""
+            if voidAscendedTier then
+                local voidCoreIcon = C_Item.GetItemIconByID(268552)
+                if voidCoreIcon then
+                    voidCoreIconText = "|T"..voidCoreIcon..":14:14:0:0|t "
+                end
+            end
+
             if itemUpgradeInfo and itemUpgradeInfo.trackString then
                 local level = itemUpgradeInfo.currentLevel.."/"..itemUpgradeInfo.maxLevel
 
@@ -185,18 +210,26 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
                     level = "-/-"
                 end
 
+                local upgradeText
                 if Module:GetConfig("itemUpgradeTrack.style") == 1 then
-                    self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(" ["..itemUpgradeInfo.trackString.." "..level.."]", itemLink))
+                    upgradeText = " ["..itemUpgradeInfo.trackString.." "..level.."]"
                 elseif Module:GetConfig("itemUpgradeTrack.style") == 2 then
-                    self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(" ["..itemUpgradeInfo.trackString.."]", itemLink))
+                    upgradeText = " ["..itemUpgradeInfo.trackString.."]"
                 elseif Module:GetConfig("itemUpgradeTrack.style") == 3 then
-                    self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(" ["..level.."]", itemLink))
+                    upgradeText = " ["..level.."]"
                 end
+                
+                -- 普通升级路线：图标 + 文字（如果是晋升虚空铸造，追加图标）
+                self.ItemUpgrade:SetText(voidCoreIconText..Utils.GetColoredItemLevelText(upgradeText, itemLink))
             elseif string.find(itemLink, "|A:") then
                 -- 分离制造物品的品质图标
                 local level = string.match(itemLink, "|A:.+|a")
                 itemLink = itemLink:gsub("|A:.+|a", "")
                 self.ItemUpgrade:SetText(level)
+            elseif voidAscendedTier then
+                -- 晋升虚空铸造装备：手动构建 [史诗]/[英雄] 文本并着色
+                local voidText = voidAscendedTier == "myth" and " [史诗]" or " [英雄]"
+                self.ItemUpgrade:SetText(voidCoreIconText..Utils.GetColoredItemLevelText(voidText, itemLink))
             else
                 self.ItemUpgrade:SetText()
             end

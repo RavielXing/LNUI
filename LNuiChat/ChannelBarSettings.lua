@@ -833,7 +833,7 @@ local function CreatePanel()
 
         local altArrowLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         altArrowLbl:SetPoint("LEFT", altArrowCheck, "RIGHT", 5, 0)
-        altArrowLbl:SetText("免ALT键查看输入记录")
+        altArrowLbl:SetText("开启免ALT键查看输入记录")
 
         -- 读取当前状态
         local altArrowEnabled = true
