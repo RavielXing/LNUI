@@ -2731,6 +2731,13 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		-- reapply gradient to tip
 		tt:SetGradientToTip(tip);
+		
+		-- 装备对比节流修复：避免频繁刷新导致卡顿
+		local now = GetTime()
+		if now - (tip._ttLastShoppingRefresh or 0) > 0.05 then
+			tip._ttLastShoppingRefresh = now
+			LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+		end
 	end,
 	OnPlayerRegenEnabled = function(self, TT_CacheForFrames)
 		-- hide tips if need to be hidden
@@ -4068,14 +4075,24 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		-- refreshing anchoring of shopping tooltips after re-anchoring of tip to prevent overlapping tooltips,
 		-- because after GameTooltip_ShowCompareItem() (see hook for TooltipComparisonManager:AnchorShoppingTooltips() or GameTooltip_AnchorComparisonTooltips() below) has been called within TooltipDataRules.FinalizeItemTooltip(), the tooltip isn't finished yet, e.g. if hovering over monthly activities reward button.
 		-- so the tooltip may change in size after finishing the remaining TooltipDataHandler calls/callbacks and TipTac's own OnTipSetStyling to finalize the tooltip.
-		LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+		-- 装备对比节流修复：避免频繁刷新导致卡顿
+		local now = GetTime()
+		if now - (tip._ttLastShoppingRefresh or 0) > 0.05 then
+			tip._ttLastShoppingRefresh = now
+			LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+		end
 	end,
 	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		-- reapply anchor tip to mouse position
 		tt:AnchorTipToMouse(tip);
 
 		-- refresh anchoring of shopping tooltips after re-anchoring of tip to prevent overlapping tooltips
-		LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+		-- 装备对比节流修复：避免频繁刷新导致卡顿
+		local now = GetTime()
+		if now - (tip._ttLastShoppingRefresh or 0) > 0.05 then
+			tip._ttLastShoppingRefresh = now
+			LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+		end
 	end,
 	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		-- HOOK: GameTooltip_SetDefaultAnchor() for re-anchoring
@@ -4096,8 +4113,12 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			hooksecurefunc(TooltipComparisonManager, "AnchorShoppingTooltips", function(self, primaryShown, secondaryShown)
 				-- refresh anchoring of shopping tooltips after re-anchoring of tip to prevent overlapping tooltips
 				local tip = self.tooltip;
-
-				LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+				-- 装备对比节流修复：避免频繁刷新导致卡顿
+				local now = GetTime()
+				if now - (tip._ttLastShoppingRefresh or 0) > 0.05 then
+					tip._ttLastShoppingRefresh = now
+					LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
+				end
 			end);
 		end
 	end,

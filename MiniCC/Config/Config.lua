@@ -65,7 +65,7 @@ function M:Init()
 	-- Standalone config window
 	local version = C_AddOns.GetAddOnMetadata(addonName, "Version")
 	local windowWidth = 1000
-	local windowHeight = 620
+	local windowHeight = 650
 
 	local window = mini:CreateStandaloneWindow({
 		Name = addonName .. "ConfigFrame",
@@ -267,6 +267,12 @@ function M:Init()
 
 		if msg == "test" then
 			addon:ToggleTest(nil)
+			return
+		end
+
+		if msg == "debug" then
+			local on = addon.Modules.Cooldowns.Brain:ToggleDebug()
+			mini:Notify(on and "Cooldown debug logging ON" or "Cooldown debug logging OFF")
 			return
 		end
 

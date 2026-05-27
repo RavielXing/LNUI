@@ -4,6 +4,30 @@
 local ADDON_NAME = "MidnightRatings"
 local CATEGORY_ID = nil
 local L = MidnightRatingsLocale
+local InitializeDB
+
+-- Cached standard Lua libraries and WoW APIs for performance
+local type = type
+local pcall = pcall
+local tonumber = tonumber
+local tostring = tostring
+local ipairs = ipairs
+local pairs = pairs
+local wipe = wipe
+local string_find = string.find
+local string_gsub = string.gsub
+local string_format = string.format
+local string_sub = string.sub
+local string_match = string.match
+local string_lower = string.lower
+local string_len = string.len
+local string_rep = string.rep
+local string_trim = string.trim or function(s) return (s:gsub("^%s*(.-)%s*$", "%1")) end
+local math_floor = math.floor
+local math_min = math.min
+local GetTime = GetTime
+local InCombatLockdown = InCombatLockdown
+local CreateFrame = CreateFrame
 
 SLASH_MIDNIGHTRATINGS1 = "/mr"
 SLASH_MIDNIGHTRATINGS2 = "/midnightratings"
@@ -11,7 +35,7 @@ SLASH_MIDNIGHTRATINGS3 = "/pr"
 SLASH_MIDNIGHTRATINGS4 = "/percentageratings"
 
 SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
-    msg = msg and string.lower(string.trim(msg)) or ""
+    msg = msg and string_lower(string_trim(msg)) or ""
     
     if msg == "debug" then
         print("|cffFFFC03[Percentage Ratings]|r Active Conversion Rates:")
@@ -22,9 +46,18 @@ SlashCmdList["MIDNIGHTRATINGS"] = function(msg)
             local rate = ACTIVE_RATES[config.ID]
             if rate then
                 local statName = config.Name or tostring(config.ID)
-                print(string.format("  - %s: %.2f rating per 1%%", statName, rate))
+                print(string_format("  - %s: %.2f rating per 1%%", statName, rate))
             end
         end
+        return
+    end
+
+    if msg == "reset" then
+        MidnightRatingsDB = nil
+        InitializeDB()
+        ACTIVE_RATES_LAST_UPDATE = 0
+        UpdateActiveRates()
+        print("|cffFFFC03[Percentage Ratings]|r " .. L["RESET_SUCCESS"])
         return
     end
 
@@ -89,7 +122,7 @@ local SECONDARY_TERMS = {
 local SECONDARY_PATTERNS = {}
 
 local ENCHANT_TERMS = { "enchant", "verzaubert", "enchanté", "encantamiento", "incantamento", "чары", "마법부여", "附魔" }
-local CI_SPEED = (STAT_SPEED or "Speed"):gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+local CI_SPEED = (STAT_SPEED or "Speed"):gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end)
 
 local TIME_MASKS = {}
 local MASK_IDX = 0
@@ -105,17 +138,17 @@ local CI_PRIMARY_STATS = {}
 
 local function MakeCIPattern(str)
     if not str then return "" end
-    return (str:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end))
+    return (str:gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end))
 end
 
 -- =========================================================================
 -- 3. HELPER FUNCTIONS
 -- =========================================================================
 local function RGBToHex(r, g, b)
-    return string.format("%02x%02x%02x", math.floor(r*255+0.5), math.floor(g*255+0.5), math.floor(b*255+0.5))
+    return string_format("%02x%02x%02x", math_floor(r*255+0.5), math_floor(g*255+0.5), math_floor(b*255+0.5))
 end
 
-local function InitializeDB()
+function InitializeDB()
     if not MidnightRatingsDB then MidnightRatingsDB = CopyTable(DEFAULTS) end
     if not MidnightRatingsDB.statColors then MidnightRatingsDB.statColors = CopyTable(DEFAULTS.statColors) end
     if not MidnightRatingsDB.customColor then MidnightRatingsDB.customColor = CopyTable(DEFAULTS.customColor) end
@@ -228,25 +261,25 @@ end
 -- =========================================================================
 local function ProcessMatch(valStr, sign, prefix, suffix, space)
     local extraPunc = ""
-    local lastChar = string.sub(valStr, -1)
+    local lastChar = string_sub(valStr, -1)
     if lastChar == "." or lastChar == "," then
-        valStr = string.sub(valStr, 1, -2)
+        valStr = string_sub(valStr, 1, -2)
         extraPunc = lastChar
     end
 
-    local cleanValue = string.gsub(valStr, "[,%.]", "")
+    local cleanValue = string_gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
     if not value then return nil end
 
     local percent = value / STATE.rate
     local colorHex = GetColorHex(STATE.type, STATE.db, STATE.inComp)
-    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string_format("%.2f%%/%.2f%%", percent, percent / 2) or string_format("%.2f%%", percent)
     
     local rPer, aPer = "", ""
 
     if colorHex then
-        rPer = string.format("|cff%s%s%s|r", colorHex, sign or "", valContent)
-        aPer = string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent)
+        rPer = string_format("|cff%s%s%s|r", colorHex, sign or "", valContent)
+        aPer = string_format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent)
         prefix, suffix = "", ""
     else
         rPer = (sign or "") .. valContent
@@ -254,43 +287,43 @@ local function ProcessMatch(valStr, sign, prefix, suffix, space)
     end
 
     if STATE.db.displayMode == "REPLACE" then
-        local rSuf = STATE.db.showRating and string.format(" (%s)", valStr) or ""
-        return string.format("%s%s%s%s%s%s%s", prefix or "", rPer, suffix or "", space or " ", STATE.name, rSuf, extraPunc)
+        local rSuf = STATE.db.showRating and string_format(" (%s)", valStr) or ""
+        return string_format("%s%s%s%s%s%s%s", prefix or "", rPer, suffix or "", space or " ", STATE.name, rSuf, extraPunc)
     else
-        return string.format("%s%s%s%s%s%s (%s)%s", prefix or "", sign or "", valStr, suffix or "", space or " ", STATE.name, aPer, extraPunc)
+        return string_format("%s%s%s%s%s%s (%s)%s", prefix or "", sign or "", valStr, suffix or "", space or " ", STATE.name, aPer, extraPunc)
     end
 end
 
 local function ProcessMatchReverse(valStr, sign, cStart, cEnd, statMatched, bySpace, afterChar, space)
-    if type(afterChar) == "string" and (string.sub(afterChar, 1, 1) == "%" or string.sub(afterChar, 1, 1) == "(") then
+    if type(afterChar) == "string" and (string_sub(afterChar, 1, 1) == "%" or string_sub(afterChar, 1, 1) == "(") then
         return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
     end
 
-    local lSpace = string.lower(bySpace)
-    if string.len(lSpace) > 40 or string.find(lSpace, ",") or string.find(lSpace, "/") or string.find(lSpace, " or ") or string.find(lSpace, " and ") or string.find(lSpace, " oder ") or string.find(lSpace, " und ") or string.find(lSpace, " ou ") or string.find(lSpace, " o ") then
+    local lSpace = string_lower(bySpace)
+    if string_len(lSpace) > 40 or string_find(lSpace, ",") or string_find(lSpace, "/") or string_find(lSpace, " or ") or string_find(lSpace, " and ") or string_find(lSpace, " oder ") or string_find(lSpace, " und ") or string_find(lSpace, " ou ") or string_find(lSpace, " o ") then
         return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. (cEnd or "") .. (space or "") .. afterChar
     end
 
     local extraPunc = ""
-    local lastChar = string.sub(valStr, -1)
+    local lastChar = string_sub(valStr, -1)
     if lastChar == "." or lastChar == "," then
-        valStr = string.sub(valStr, 1, -2)
+        valStr = string_sub(valStr, 1, -2)
         extraPunc = lastChar
     end
 
-    local cleanValue = string.gsub(valStr, "[,%.]", "")
+    local cleanValue = string_gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
     if not value then return statMatched .. bySpace .. (cStart or "") .. (sign or "") .. valStr .. extraPunc .. (cEnd or "") .. (space or "") .. afterChar end
 
     local percent = value / STATE.rate
     local colorHex = GetColorHex(STATE.type, STATE.db, STATE.inComp)
-    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string_format("%.2f%%/%.2f%%", percent, percent / 2) or string_format("%.2f%%", percent)
     
     local rPer, aPer = "", ""
 
     if colorHex then
-        rPer = string.format("|cff%s%s%s|r", colorHex, sign or "", valContent)
-        aPer = string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent)
+        rPer = string_format("|cff%s%s%s|r", colorHex, sign or "", valContent)
+        aPer = string_format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent)
         cStart, cEnd = "", ""
     else
         rPer = (sign or "") .. valContent
@@ -298,10 +331,10 @@ local function ProcessMatchReverse(valStr, sign, cStart, cEnd, statMatched, bySp
     end
 
     if STATE.db.displayMode == "REPLACE" then
-        local rSuf = STATE.db.showRating and string.format(" (%s)", valStr) or ""
-        return string.format("%s%s%s%s%s%s%s%s%s", statMatched, bySpace, cStart or "", rPer, cEnd or "", rSuf, extraPunc, space or "", afterChar or "")
+        local rSuf = STATE.db.showRating and string_format(" (%s)", valStr) or ""
+        return string_format("%s%s%s%s%s%s%s%s%s", statMatched, bySpace, cStart or "", rPer, cEnd or "", rSuf, extraPunc, space or "", afterChar or "")
     else
-        return string.format("%s%s%s%s%s%s (%s)%s%s%s", statMatched, bySpace, cStart or "", sign or "", valStr, cEnd or "", aPer, extraPunc, space or "", afterChar or "")
+        return string_format("%s%s%s%s%s%s (%s)%s%s%s", statMatched, bySpace, cStart or "", sign or "", valStr, cEnd or "", aPer, extraPunc, space or "", afterChar or "")
     end
 end
 
@@ -316,26 +349,26 @@ local function repPat7(leadSpace, cStart, sign, valStr, space1, space2, cEnd)
     STATE.changed = true
     
     local extraPunc = ""
-    local lastChar = string.sub(valStr, -1)
+    local lastChar = string_sub(valStr, -1)
     if lastChar == "." or lastChar == "," then
-        valStr = string.sub(valStr, 1, -2)
+        valStr = string_sub(valStr, 1, -2)
         extraPunc = lastChar
     end
     
-    local cleanValue = string.gsub(valStr, "[,%.]", "")
+    local cleanValue = string_gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
     if not value then return nil end
     local percent = value / STATE.rate
     local colorHex = GetColorHex(STATE.type, STATE.db, STATE.inComp)
-    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string_format("%.2f%%/%.2f%%", percent, percent / 2) or string_format("%.2f%%", percent)
     
     if STATE.db.displayMode == "REPLACE" then
-        local rSuf = STATE.db.showRating and string.format(" (%s)", valStr) or ""
-        if colorHex then return string.format("%s|cff%s%s%s%s%s%s|r%s%s", leadSpace, colorHex, sign or "", valContent, space1, STATE.name, rSuf, extraPunc, space2)
-        else return string.format("%s%s%s%s%s%s%s%s%s%s", leadSpace, cStart, sign or "", valContent, space1, STATE.name, rSuf, extraPunc, space2, cEnd) end
+        local rSuf = STATE.db.showRating and string_format(" (%s)", valStr) or ""
+        if colorHex then return string_format("%s|cff%s%s%s%s%s%s|r%s%s", leadSpace, colorHex, sign or "", valContent, space1, STATE.name, rSuf, extraPunc, space2)
+        else return string_format("%s%s%s%s%s%s%s%s%s%s", leadSpace, cStart, sign or "", valContent, space1, STATE.name, rSuf, extraPunc, space2, cEnd) end
     else
-        local aPer = colorHex and string.format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent) or ((sign == "-" and "-" or "") .. valContent)
-        return string.format("%s%s%s%s%s%s%s (%s)%s%s", leadSpace, cStart, sign or "", valStr, space1, STATE.name, space2, aPer, extraPunc, cEnd)
+        local aPer = colorHex and string_format("|cff%s%s%s|r", colorHex, sign == "-" and "-" or "", valContent) or ((sign == "-" and "-" or "") .. valContent)
+        return string_format("%s%s%s%s%s%s%s (%s)%s%s", leadSpace, cStart, sign or "", valStr, space1, STATE.name, space2, aPer, extraPunc, cEnd)
     end
 end
 
@@ -346,40 +379,40 @@ local function repSecondaryPat(term, space1, valStr, space2, trailingChar)
     end
     
     local extraPunc = ""
-    local lastChar = string.sub(valStr, -1)
+    local lastChar = string_sub(valStr, -1)
     if lastChar == "." or lastChar == "," then
-        valStr = string.sub(valStr, 1, -2)
+        valStr = string_sub(valStr, 1, -2)
         extraPunc = lastChar
     end
     
-    local cleanValue = string.gsub(valStr, "[,%.]", "")
+    local cleanValue = string_gsub(valStr, "[,%.]", "")
     local value = tonumber(cleanValue)
     if not value then return term .. space1 .. valStr .. extraPunc .. space2 .. trailingChar end
     
     STATE.changed = true
     local percent = value / STATE.rate
     local colorHex = GetColorHex(STATE.type, STATE.db, STATE.inComp)
-    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string.format("%.2f%%/%.2f%%", percent, percent / 2) or string.format("%.2f%%", percent)
+    local valContent = (STATE.type == "VERS" and STATE.db.splitVersatility) and string_format("%.2f%%/%.2f%%", percent, percent / 2) or string_format("%.2f%%", percent)
     
     local aPer
     if colorHex then
-        aPer = string.format("|cff%s%s|r", colorHex, valContent)
+        aPer = string_format("|cff%s%s|r", colorHex, valContent)
     else
         aPer = valContent
     end
 
     if STATE.db.displayMode == "REPLACE" then
-        local rSuf = STATE.db.showRating and string.format(" (%s)", valStr) or ""
+        local rSuf = STATE.db.showRating and string_format(" (%s)", valStr) or ""
         return term .. space1 .. aPer .. rSuf .. extraPunc .. space2 .. trailingChar
     else
-        return string.format("%s%s%s (%s)%s%s%s", term, space1, valStr, aPer, extraPunc, space2, trailingChar)
+        return string_format("%s%s%s (%s)%s%s%s", term, space1, valStr, aPer, extraPunc, space2, trailingChar)
     end
 end
 
 -- Static Masks: Non-Numeric Infinite Placeholder Logic
 local function applyTimeMask(res)
     MASK_IDX = MASK_IDX + 1
-    local t = "{M" .. string.rep("X", MASK_IDX) .. "}"
+    local t = "{M" .. string_rep("X", MASK_IDX) .. "}"
     TIME_MASKS[t] = res
     return t
 end
@@ -412,20 +445,20 @@ local maskPatterns = {
 local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
     local isEnchant = false
     
-    if CI_ENCHANT_MATCH and string.find(text, CI_ENCHANT_MATCH) then
+    if CI_ENCHANT_MATCH and string_find(text, CI_ENCHANT_MATCH) then
         isEnchant = true
     else
         for _, term in ipairs(CI_ENCHANT_TERMS) do
-            if string.find(text, term) then
+            if string_find(text, term) then
                 isEnchant = true
                 break
             end
         end
     end
 
-    local isDualStat = string.find(text, CI_AND) and string.find(text, "%+")
-    local isGemLine = ((not isGreen and string.find(text, "%+")) or isDualStat) and (not isEnchant)
-    local isProfession = string.find(text, ITEM_MOD_FINESSE_SHORT) or string.find(text, ITEM_MOD_PERCEPTION_SHORT) or string.find(text, ITEM_MOD_DEFTNESS_SHORT) or string.find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string.find(text, ITEM_MOD_MULTICRAFT_SHORT) or string.find(text, ITEM_MOD_INGENUITY_SHORT) or string.find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
+    local isDualStat = string_find(text, CI_AND) and string_find(text, "%+")
+    local isGemLine = ((not isGreen and string_find(text, "%+")) or isDualStat) and (not isEnchant)
+    local isProfession = string_find(text, ITEM_MOD_FINESSE_SHORT) or string_find(text, ITEM_MOD_PERCEPTION_SHORT) or string_find(text, ITEM_MOD_DEFTNESS_SHORT) or string_find(text, ITEM_MOD_RESOURCEFULNESS_SHORT) or string_find(text, ITEM_MOD_MULTICRAFT_SHORT) or string_find(text, ITEM_MOD_INGENUITY_SHORT) or string_find(text, ITEM_MOD_CRAFTING_SPEED_SHORT)
     
     if isEnchant and not db.enableEnchants then return text, false end
     if isGemLine and not db.enableGems then return text, false end
@@ -441,33 +474,33 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
     wipe(TIME_MASKS)
 
     -- WEAPON SPEED MASK
-    newText = string.gsub(newText, "^([%s\194\160]*)(" .. CI_SPEED .. ")([:%s\194\160]+)(%d+[%.,]%d+)([%s\194\160]*)$", speedRep)
+    newText = string_gsub(newText, "^([%s\194\160]*)(" .. CI_SPEED .. ")([:%s\194\160]+)(%d+[%.,]%d+)([%s\194\160]*)$", speedRep)
 
     -- SINGLE LETTER TIME MASK
-    newText = string.gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])([%s%p])", tRepSingle)
-    newText = string.gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])$", function(n, s, w) 
+    newText = string_gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])([%s%p])", tRepSingle)
+    newText = string_gsub(newText, "(%d+)([%s\194\160]*)([sSmMhHdD])$", function(n, s, w) 
         return applyTimeMask(n .. s .. w) 
     end)
 
     -- STANDARD TIME & STACK MASKS
     for _, tWord in ipairs(maskPatterns) do
-        newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)(|r)([%s\194\160]*)(" .. tWord .. ")", tRep1)
-        newText = string.gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)([%s\194\160]*)(" .. tWord .. ")(|r)", tRep2)
-        newText = string.gsub(newText, "(%d+)([%s\194\160]*)(" .. tWord .. ")", tRep3)
+        newText = string_gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)(|r)([%s\194\160]*)(" .. tWord .. ")", tRep1)
+        newText = string_gsub(newText, "(|c%x%x%x%x%x%x%x%x)(%d+)([%s\194\160]*)(" .. tWord .. ")(|r)", tRep2)
+        newText = string_gsub(newText, "(%d+)([%s\194\160]*)(" .. tWord .. ")", tRep3)
     end
 
     -- PRIMARY STAT MASKS (Protects base stats from promiscuous secondary term regexes)
     for _, pStat in ipairs(CI_PRIMARY_STATS) do
-        newText = string.gsub(newText, "(" .. pStat .. ")([^%d%.%,|%+%-%%]-)(%d[%d,%.]*)", pStatRep1)
-        newText = string.gsub(newText, "(%d[%d,%.]*)([^%d%.%,|%+%-%%]-)(" .. pStat .. ")", pStatRep2)
+        newText = string_gsub(newText, "(" .. pStat .. ")([^%d%.%,|%+%-%%]-)(%d[%d,%.]*)", pStatRep1)
+        newText = string_gsub(newText, "(%d[%d,%.]*)([^%d%.%,|%+%-%%]-)(" .. pStat .. ")", pStatRep2)
     end
 
     for _, config in ipairs(STAT_CONFIG) do
         local rate = ACTIVE_RATES[config.ID]
         local pats = STAT_PATTERNS[config.ID]
 
-        if rate and pats and config.ciSafe and string.find(newText, config.ciSafe) then
-            local alreadyDone = string.find(newText, config.ciSafe .. " %(") or string.find(newText, "%%|r " .. config.ciSafe) or string.find(newText, "%% " .. config.ciSafe)
+        if rate and pats and config.ciSafe and string_find(newText, config.ciSafe) then
+            local alreadyDone = string_find(newText, config.ciSafe .. " %(") or string_find(newText, "%%|r " .. config.ciSafe) or string_find(newText, "%% " .. config.ciSafe)
             
             STATE.rate = rate
             STATE.type = config.Type
@@ -475,23 +508,23 @@ local function ProcessText(text, isGreen, db, inComparisonBlock, isAura)
             
             if not alreadyDone then
                 local preText = newText
-                newText = string.gsub(newText, pats.pat1, repPat1)
-                if newText == preText then newText = string.gsub(newText, pats.pat2, repPat2) end
-                if newText == preText then newText = string.gsub(newText, pats.pat3, repPat3) end
-                if newText == preText then newText = string.gsub(newText, pats.pat4, repPat4) end
-                if newText == preText then newText = string.gsub(newText, pats.pat5, repPat5) end
-                if newText == preText then newText = string.gsub(newText, pats.pat6, repPat6) end
-                if newText == preText then newText = string.gsub(newText, pats.pat7, repPat7) end
+                newText = string_gsub(newText, pats.pat1, repPat1)
+                if newText == preText then newText = string_gsub(newText, pats.pat2, repPat2) end
+                if newText == preText then newText = string_gsub(newText, pats.pat3, repPat3) end
+                if newText == preText then newText = string_gsub(newText, pats.pat4, repPat4) end
+                if newText == preText then newText = string_gsub(newText, pats.pat5, repPat5) end
+                if newText == preText then newText = string_gsub(newText, pats.pat6, repPat6) end
+                if newText == preText then newText = string_gsub(newText, pats.pat7, repPat7) end
             end
             
             for _, secPat in ipairs(SECONDARY_PATTERNS) do
-                newText = string.gsub(newText, secPat, repSecondaryPat)
+                newText = string_gsub(newText, secPat, repSecondaryPat)
             end
         end
     end
     
     if MASK_IDX > 0 then
-        newText = string.gsub(newText, "%{MX+%}", TIME_MASKS)
+        newText = string_gsub(newText, "%{MX+%}", TIME_MASKS)
     end
     
     return newText, STATE.changed
@@ -741,7 +774,7 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             if p and not seenStats[p] then
                 seenStats[p] = true
                 local safe = p:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
-                local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+                local ciSafe = safe:gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end)
                 table.insert(CI_PRIMARY_STATS, ciSafe)
             end
         end
@@ -750,7 +783,7 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             local statName = config.Name
             if statName then
                 local safe = statName:gsub("-", "%%-")
-                local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+                local ciSafe = safe:gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end)
                 
                 ciSafe = ciSafe:gsub("%[Ee%]%[Rr%]([%s\194\160]+)", "[Ee][NnRrSsMm]*%1")
                 ciSafe = ciSafe:gsub("%[Ee%]%[Rr%]$", "[Ee][NnRrSsMm]*")
@@ -765,7 +798,7 @@ loader:SetScript("OnEvent", function(self, event, arg1)
                     pat3 = "([%s\194\160]*)([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe,
                     pat4 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)(%d[%d,%.]*)([%s\194\160]*)(%S*)",
                     pat5 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(%S*)",
-                    pat6 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)[%s\194\160]*(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(%S*)",
+                    pat6 = "(" .. ciSafe .. ")([^%d%.%,|%+%-]+)([%+%-]?)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*(%d[%d,%.]*)[%s\194\160]*(|r)([%s\194\160]*)(%S*)",
                     pat7 = "([%s\194\160]*)(|c%x%x%x%x%x%x%x%x)[%s\194\160]*([%+%-]?)[%s\194\160]*(%d[%d,%.]*)([%s\194\160]*)" .. ciSafe .. "([%s\194\160]*)(|r)",
                 }
             end
@@ -773,7 +806,7 @@ loader:SetScript("OnEvent", function(self, event, arg1)
 
         for _, term in ipairs(SECONDARY_TERMS) do
             local safe = term:gsub("%-", "%%-")
-            local ciSafe = safe:gsub("%a", function(c) return string.format("[%s%s]", string.upper(c), string.lower(c)) end)
+            local ciSafe = safe:gsub("%a", function(c) return string_format("[%s%s]", string.upper(c), string.lower(c)) end)
             table.insert(SECONDARY_PATTERNS, "(" .. ciSafe .. ")([^%d%.%,|%+%-%%]-)(%d[%d,%.]*)([%s\194\160]*)(.?)")
         end
 
@@ -782,8 +815,8 @@ loader:SetScript("OnEvent", function(self, event, arg1)
             panel.isLoaded = false
             panel:SetScript("OnShow", function(self)
                 if not self.isLoaded then
-                    BuildOptionsUI(self)
-                    self.isLoaded = true
+                     BuildOptionsUI(self)
+                     self.isLoaded = true
                 end
             end)
             
@@ -794,25 +827,13 @@ loader:SetScript("OnEvent", function(self, event, arg1)
     end
 end)
 
-local function _doStringCheck(text, pattern)
-    if not pattern or pattern == "" then return false end
-    return string.find(text, pattern) ~= nil
-end
-
 local function SafeStringCheck(text, pattern)
-    if type(text) ~= "string" then return false end
-    local ok, result = pcall(_doStringCheck, text, pattern)
-    return ok and result
-end
-
-local function _doValidStatText(text)
-    return string.find(text, "%d") ~= nil
+    if type(text) ~= "string" or not pattern or pattern == "" or not pcall(string_len, text) then return false end
+    return string_find(text, pattern) ~= nil
 end
 
 local function IsValidStatText(text)
-    if type(text) ~= "string" then return false end
-    local ok, result = pcall(_doValidStatText, text)
-    return ok and result
+    return type(text) == "string" and pcall(string_len, text) and string_find(text, "%d") ~= nil
 end
 
 local function _doIsGreen(fs)
@@ -826,34 +847,26 @@ local function SafeIsGreen(fs)
     return ok and result
 end
 
--- FAST PATH: Natively ignores secret string userdata via lightweight short-circuit evaluation
-local function SafeGetText(fs, lineIndex, isRight, tooltipData)
-    local text = nil
+local function SafeGetText(fs, lineIndex, isRight, tooltipData, cachedText)
+    if not fs or not fs.GetText then return nil end
+    local text = fs:GetText()
     
-    if fs and fs.GetText then
-        text = fs:GetText()
-    end
-
     -- Verify it is a valid, manipulatable string BEFORE any comparisons to avoid taint
     local isRealString = false
     if type(text) == "string" then
-        isRealString = pcall(string.len, text)
+        isRealString = pcall(string_len, text)
     end
 
     -- The 'not isRealString' causes Lua to short-circuit, safely skipping the 'text == ""' comparison if it's a secret string
     if not isRealString or text == "" then
         if tooltipData and tooltipData.lines and tooltipData.lines[lineIndex] then
             local lineData = tooltipData.lines[lineIndex]
-            if isRight then
-                text = lineData.rightText
-            else
-                text = lineData.leftText
-            end
+            text = isRight and lineData.rightText or lineData.leftText
             
             -- Re-evaluate the new string retrieved from tooltipData
             isRealString = false
             if type(text) == "string" then
-                isRealString = pcall(string.len, text)
+                isRealString = pcall(string_len, text)
             end
         end
     end
@@ -863,23 +876,20 @@ local function SafeGetText(fs, lineIndex, isRight, tooltipData)
         return nil
     end
     
+    -- If the text is identical to the cached string, return immediately to bypass validation
+    if cachedText and text == cachedText then
+        return text
+    end
+    
     return text
 end
 
 -- =========================================================================
 -- FIREWALL: TALENT UI STRUCTURAL SCANNER
 -- =========================================================================
-local function _doCheckTalentRank(text)
-    return string.match(text, "^Rank %d+/%d+") or 
-           string.match(text, "^Rang %d+/%d+") or 
-           string.match(text, "^Rango %d+/%d+") or
-           string.match(text, "^Grado %d+/%d+")
-end
-
 local function SafeCheckTalentRank(text)
-    if type(text) ~= "string" then return false end
-    local ok, result = pcall(_doCheckTalentRank, text)
-    return ok and result
+    if type(text) ~= "string" or not pcall(string_len, text) then return false end
+    return string_find(text, "^Ran[gk]o? %d+/%d+") ~= nil or string_find(text, "^Grado %d+/%d+") ~= nil
 end
 
 local function IsTalentTooltip(tooltip, tooltipData)
@@ -899,12 +909,12 @@ local function IsTalentTooltip(tooltip, tooltipData)
                 if not current then break end
                 local okName, name = pcall(current.GetName, current)
                 if okName and type(name) == "string" then
-                    local okLower, lowerName = pcall(string.lower, name)
+                    local okLower, lowerName = pcall(string_lower, name)
                     if okLower and type(lowerName) == "string" then
-                        if string.find(lowerName, "talent") or 
-                           string.find(lowerName, "trait") or 
-                           string.find(lowerName, "herospec") or 
-                           string.find(lowerName, "playerspell") then
+                        if string_find(lowerName, "talent") or 
+                           string_find(lowerName, "trait") or 
+                           string_find(lowerName, "herospec") or 
+                           string_find(lowerName, "playerspell") then
                             return true
                         end
                     end
@@ -916,7 +926,7 @@ local function IsTalentTooltip(tooltip, tooltipData)
     end
 
     if tooltipData and tooltipData.lines then
-        for i = 1, math.min(3, #tooltipData.lines) do
+        for i = 1, math_min(3, #tooltipData.lines) do
             local lineData = tooltipData.lines[i]
             if lineData and SafeCheckTalentRank(lineData.leftText) then
                 return true
@@ -962,9 +972,13 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     local cache = tooltip.MR_Cache
 
     -- PRE-POPULATE FONTSTRINGS: Completely eliminates string concatenation garbage
-    for i = 1, numLines do
-        if not cache.fsL[i] then cache.fsL[i] = _G[tooltipName .. "TextLeft" .. i] end
-        if not cache.fsR[i] then cache.fsR[i] = _G[tooltipName .. "TextRight" .. i] end
+    -- LAZY POPULATION: Only loop when numLines has grown beyond what was already cached.
+    local cachedCount = #cache.fsL
+    if numLines > cachedCount then
+        for i = cachedCount + 1, numLines do
+            cache.fsL[i] = _G[tooltipName .. "TextLeft" .. i]
+            cache.fsR[i] = _G[tooltipName .. "TextRight" .. i]
+        end
     end
 
     local requiresUpdate = false
@@ -972,11 +986,11 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     -- ZERO-GARBAGE FAST ABORT: If absolutely no text has mutated on the entire tooltip, 
     -- instantly abort the execution before doing any heavy processing or compLine checks.
     for i = 1, numLines do
-        local tL = SafeGetText(cache.fsL[i], i, false, tooltipData)
-        if tL and tL ~= cache.textL[i] then requiresUpdate = true; break end
+        local tL = SafeGetText(cache.fsL[i], i, false, tooltipData, cache.textL[i])
+        if (tL or "") ~= (cache.textL[i] or "") then requiresUpdate = true; break end
         
-        local tR = SafeGetText(cache.fsR[i], i, true, tooltipData)
-        if tR and tR ~= cache.textR[i] then requiresUpdate = true; break end
+        local tR = SafeGetText(cache.fsR[i], i, true, tooltipData, cache.textR[i])
+        if (tR or "") ~= (cache.textR[i] or "") then requiresUpdate = true; break end
     end
 
     if not requiresUpdate then return end
@@ -984,7 +998,7 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     -- Only calculate the comparison block line if text has actively mutated
     local compLine = nil
     for i = 1, numLines do
-        local text = SafeGetText(cache.fsL[i], i, false, tooltipData)
+        local text = SafeGetText(cache.fsL[i], i, false, tooltipData, cache.textL[i])
         if text then
             if SafeStringCheck(text, CI_COMP_CHANGES) or 
                SafeStringCheck(text, CI_COMP_REPLACE) or 
@@ -998,7 +1012,7 @@ local function ProcessTooltip(tooltip, tooltipDataType)
     for i = 1, numLines do
         local inComparisonBlock = compLine and (i > compLine)
         
-        local textL = SafeGetText(cache.fsL[i], i, false, tooltipData)
+        local textL = SafeGetText(cache.fsL[i], i, false, tooltipData, cache.textL[i])
         if textL and textL ~= cache.textL[i] then
             if IsValidStatText(textL) then
                 local isGreen = SafeIsGreen(cache.fsL[i])
@@ -1014,7 +1028,7 @@ local function ProcessTooltip(tooltip, tooltipDataType)
             end
         end
         
-        local textR = SafeGetText(cache.fsR[i], i, true, tooltipData)
+        local textR = SafeGetText(cache.fsR[i], i, true, tooltipData, cache.textR[i])
         if textR and textR ~= cache.textR[i] then
             if IsValidStatText(textR) then
                 local isGreen = SafeIsGreen(cache.fsR[i])

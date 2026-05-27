@@ -198,7 +198,7 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
             if voidAscendedTier then
                 local voidCoreIcon = C_Item.GetItemIconByID(268552)
                 if voidCoreIcon then
-                    voidCoreIconText = "|T"..voidCoreIcon..":14:14:0:0|t "
+                    voidCoreIconText = "|T"..voidCoreIcon..":16:16:0:0|t "
                 end
             end
 
@@ -228,8 +228,8 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
                 self.ItemUpgrade:SetText(level)
             elseif voidAscendedTier then
                 -- 晋升虚空铸造装备：手动构建 [史诗]/[英雄] 文本并着色
-                local voidText = voidAscendedTier == "myth" and " [史诗]" or " [英雄]"
-                self.ItemUpgrade:SetText(voidCoreIconText..Utils.GetColoredItemLevelText(voidText, itemLink))
+                local voidText = voidAscendedTier == "myth" and " [史诗] " or " [英雄] "
+                self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(voidText, itemLink)..voidCoreIconText)
             else
                 self.ItemUpgrade:SetText()
             end

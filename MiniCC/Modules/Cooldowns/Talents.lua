@@ -323,6 +323,8 @@ local SpecDurationModifiers = {
 	},
 	-- Restoration Druid: Regenerative Heartwood: Ironbark +4s
 	[105] = { [392116] = { { { SpellId = 102342, Amount = 4 } } } },
+	-- Guardian Druid: Ursoc's Endurance: Barkskin +2s
+	[104] = { [393611] = { { { SpellId = 22812, Amount = 2 } } } },
 }
 
 -- Assumed talent ranks used when no real talent data is available for a unit.
@@ -916,6 +918,18 @@ function M:UnitHasTalent(unit, talentSpellId, callerSpecId)
 	local _, classToken = UnitClass(unit)
 	local effectiveRanks = GetEffectiveTalentRanks(nil, classToken, callerSpecId)
 	return effectiveRanks ~= nil and (effectiveRanks[talentSpellId] or 0) > 0
+end
+
+---Returns true if a talent is a near-universal default for the given class/spec, per the
+---assumed-talent tables.  Unit-less (unlike UnitHasTalent), so callers without a unit - e.g. the
+---enemy always-show static list, which renders from spec/class alone - can assume the default build.
+---@param classToken string?
+---@param specId number?
+---@param talentId number
+---@return boolean
+function M:IsDefaultTalent(classToken, specId, talentId)
+	local ranks = GetEffectiveTalentRanks(nil, classToken, specId)
+	return ranks ~= nil and (ranks[talentId] or 0) > 0
 end
 
 ---Returns the spec ID stored for a unit from talent decode (LibSpec or local player).

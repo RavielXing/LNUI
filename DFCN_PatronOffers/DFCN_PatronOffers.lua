@@ -23,13 +23,12 @@ local function EnsureDatabaseDefaults()
 	if db.priceDiffThreshold == nil then db.priceDiffThreshold = 10000 end
 	if db.autoSwitchActionBar == nil then db.autoSwitchActionBar = false end
 	if db.switchActionBarPage == nil then db.switchActionBarPage = 2 end
+	if db.autoShoppingSearch == nil then db.autoShoppingSearch = false end
 	if f.showFilteredOrders == nil then f.showFilteredOrders = false end
 	if not db.specFilters then db.specFilters = {} end
 	if not db.specEnabled then db.specEnabled = {} end
 end
-
 EnsureDatabaseDefaults()
-
 local L = newproxy(true)
 local ui = {syncID = 0, manualSummaryOpen = false, autoShowSummary = DFCN_PatronOffersDB.autoShowSummary, lastShownProfId = nil}
 local ORDER_COLUMN_WIDTH, COST_COLUMN_WIDTH, REWARD_COLUMN_WIDTH, PATRON_COLUMN_WIDTH = 350, 110, 130, 130
@@ -123,7 +122,8 @@ local ITEM_IDS = {
 	272125, 269702, 268490, 254677, 269701, 268545, 263465, 263466,
 	269703, 262346, 257023, 257026, 262928, 268487, 263467, 268489,
 	268488,	262938, 269234, 263433, 259334, 251970, 256055, 267299,
-	260940, 260979, 260193, 250116, 250117, 263928, 263929,
+	260940, 260979, 260193, 250116, 250117, 263928, 263929, 263977,
+	246751, 246752, 246753, 274069, 274070, 274071,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
@@ -146,7 +146,8 @@ local cachedHousingItemId = nil
 local cachedTransmogItemId = nil
 local foundItemIsCosmetic = false
 local tooltipCache = {}
-
+local pendingPurchases = {}
+local lastBagCount = {}
 local function UpdateHousingCache()
 	if InCombatLockdown() then return end
 	cachedHousingItemId = nil
@@ -195,7 +196,6 @@ local function UpdateTransmogCache()
 						end
 						cache = tooltipCache[itemID]
 					end
-
 					if cache and cache.isCosmetic and cache.sourceID
 						and not C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(cache.sourceID)
 						and GetItemCount(itemID) > 0 then
@@ -211,7 +211,6 @@ end
 local function UpdateMacroButton()
 	if InCombatLockdown() then return end
 	local foundItemId = nil
-
 	if lastFoundId then
 		local count = GetItemCount(lastFoundId)
 		if count and count > 0 then
@@ -225,7 +224,6 @@ local function UpdateMacroButton()
 			end
 		end
 	end
-
 	if not foundItemId then
 		for i = 1, #ITEM_IDS do
 			local id = ITEM_IDS[i]
@@ -242,7 +240,6 @@ local function UpdateMacroButton()
 			end
 		end
 	end
-
 	if not foundItemId and cachedHousingItemId then
 		if GetItemCount(cachedHousingItemId) > 0 then
 			foundItemId = cachedHousingItemId
@@ -253,7 +250,6 @@ local function UpdateMacroButton()
 			end
 		end
 	end
-
 	if not foundItemId and cachedTransmogItemId then
 		local cache = tooltipCache[cachedTransmogItemId]
 		if cache and cache.isCosmetic and cache.sourceID
@@ -265,9 +261,7 @@ local function UpdateMacroButton()
 			cachedTransmogItemId = nil
 		end
 	end
-
 	lastFoundId = foundItemId
-
 	if foundItemId then
 		local cache = tooltipCache[foundItemId]
 		if cache == nil then
@@ -286,7 +280,6 @@ local function UpdateMacroButton()
 	else
 		foundItemIsCosmetic = false
 	end
-
 	if not DFPO_AUTO then
 		local btn = CreateFrame("Button", "DFPO_AUTO", UIParent, "SecureActionButtonTemplate")
 		btn:SetSize(1, 1)
@@ -298,7 +291,6 @@ local function UpdateMacroButton()
 		btn:Hide()
 		DFPO_AUTO = btn
 	end
-
 	if foundItemId and not foundItemIsCosmetic then
 		DFPO_AUTO:SetAttribute("item", "item:" .. foundItemId)
 	else
@@ -464,7 +456,6 @@ local function GetCurrentProfessionSlot(childSkillLineID)
 	local prof1, prof2 = GetProfessions()
 	prof1 = prof1 or 0
 	prof2 = prof2 or 0
-
 	if prof1 == childSkillLineID then
 		return 1
 	elseif prof2 == childSkillLineID then
@@ -479,19 +470,16 @@ local function EquipBestAccessory()
 		return
 	end
 	if InCombatLockdown() then return end
-
 	local childSkillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
 	if not childSkillLineID or childSkillLineID == 0 then
 		return
 	end
-
 	local slotIdx = GetCurrentProfessionSlot(childSkillLineID)
 	local accessorySlots = (slotIdx == 1) and {21, 22} or {24, 25}
 	local accessoryTables = {
 		PROFESSION_ACCESSORY1_BY_ID[childSkillLineID] or {},
 		PROFESSION_ACCESSORY2_BY_ID[childSkillLineID] or {}
 	}
-
 	for i, slotID in ipairs(accessorySlots) do
 		local accTable = accessoryTables[i] or {}
 		if accTable and #accTable > 0 then
@@ -505,7 +493,6 @@ local function EquipBestAccessory()
 					end
 				end
 			end
-
 			local bestLink, bestILvl = GetBestAccessoryItemLinkAndLevel(accTable)
 			if bestLink then
 				local currentILvl = 0
@@ -515,7 +502,6 @@ local function EquipBestAccessory()
 						currentILvl = GetRealItemLevelFromLink(currentLink)
 					end
 				end
-
 				if not isCurrentMatching or (bestILvl > currentILvl) then
 					C_Item.EquipItemByName(bestLink)
 					local name = select(2, GetItemInfo(bestLink)) or "物品"
@@ -583,15 +569,12 @@ local function EquipBestProficiencyTool()
 		return
 	end
 	if InCombatLockdown() then return end
-
 	local childSkillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
 	if not childSkillLineID or childSkillLineID == 0 then
 		return
 	end
-
 	local currentID, currentBonus, currentILvl = GetCurrentEquippedToolForProfession(childSkillLineID)
 	local bestLink, bestBonus, bestILvl = GetBestProficiencyToolItemID(childSkillLineID)
-
 	local shouldEquip = false
 	if bestLink then
 		if not currentID then
@@ -602,13 +585,11 @@ local function EquipBestProficiencyTool()
 			shouldEquip = true
 		end
 	end
-
 	if shouldEquip then
 		C_Item.EquipItemByName(bestLink)
 		local name = select(2, GetItemInfo(bestLink)) or "物品"
 		print("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动装备对应版本专业工具：" .. name .. " (+" .. bestBonus .. "充裕)")
 	end
-
 	EquipBestAccessory()
 end
 
@@ -660,7 +641,6 @@ local function GetBestAccessoryForProfession(professionID, accessoryIndex, curre
 	local accTable = (accessoryIndex == 1)
 		and PROFESSION_ACCESSORY1_BY_ID[professionID]
 		or PROFESSION_ACCESSORY2_BY_ID[professionID]
-
 	local acc = accTable or {}
 	if #acc == 0 then return nil end
 	local bestLink, bestILvl = nil, 0
@@ -712,9 +692,7 @@ local function RestoreHighVersionGear()
 	if now - lastRestoreTime < 1 then return end
 	lastRestoreTime = now
 	if InCombatLockdown() then return end
-
 	local anyChanged = false
-
 	for _, slotID in ipairs({20, 23}) do
 		local link = GetInventoryItemLink("player", slotID)
 		if link then
@@ -732,7 +710,6 @@ local function RestoreHighVersionGear()
 			end
 		end
 	end
-
 	local SLOT_TO_ACC_TYPE = {
 		[21] = 1,
 		[22] = 2,
@@ -772,7 +749,6 @@ local function RestoreHighVersionGear()
 			end
 		end
 	end
-
 	if anyChanged then
 		print("|T5747318:14:14|t|cff00ffff [提醒]|r 专业面板已关闭，自动更换至暗之夜专业装备")
 	end
@@ -812,7 +788,6 @@ local function UpdateProfessionCurrencyDisplay()
 		ui.currencyDisplay:Hide()
 		return
 	end
-
 	local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(currencyID)
 	if not info or not info.quantity then
 		ui.currencyDisplay:Hide()
@@ -820,7 +795,6 @@ local function UpdateProfessionCurrencyDisplay()
 	end
 	local quantity = info.quantity
 	local iconFileID = info.iconFileID or 4643975
-
 	if ui.currencyDisplay.currencyIcon then
 		ui.currencyDisplay.currencyIcon:SetTexture(iconFileID)
 	end
@@ -867,7 +841,6 @@ local function CalculateItemValue(itemID)
 	if HAS_AUCTIONATOR then
 		local vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID and Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
 		local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
-
 		if vendorPrice and vendorPrice > 0 and ahPrice then
 			return math.min(vendorPrice, ahPrice)
 		elseif vendorPrice and vendorPrice > 0 then
@@ -881,7 +854,6 @@ end
 
 local function GetLowestCostReagentInfo(reagents)
 	local cheapestItemID, cheapestPrice, cheapestQuality = nil, math.huge, 1
-
 	for _, reagent in ipairs(reagents) do
 		local itemID = reagent.itemID
 		if itemID then
@@ -901,7 +873,6 @@ local function GetLowestCostReagentInfo(reagents)
 			end
 		end
 	end
-
 	if cheapestPrice == math.huge then
 		local first = reagents[1]
 		if first and first.itemID then
@@ -910,7 +881,6 @@ local function GetLowestCostReagentInfo(reagents)
 			cheapestPrice = 0
 		end
 	end
-
 	return cheapestItemID, cheapestPrice, cheapestQuality
 end
 
@@ -934,13 +904,11 @@ end
 
 local function GetReagentCount(itemID, specificQuality)
 	local baseQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemID)
-
 	if specificQuality and baseQuality and baseQuality >= 1 and baseQuality <= 3 then
 		local baseID = itemID - (baseQuality - 1)
 		local targetID = baseID + (specificQuality - 1)
 		return C_Item.GetItemCount(targetID, true, false, true, true)
 	end
-
 	if baseQuality and baseQuality >= 1 and baseQuality <= 3 then
 		local baseID = itemID - (baseQuality - 1)
 		local total = 0
@@ -955,7 +923,6 @@ end
 
 local function CheckMaterialsWithoutAuctionator(orderInfo)
 	if not orderInfo.recipeSchematic then return true end
-
 	for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 		if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
 			local required = slot.quantityRequired
@@ -1053,7 +1020,6 @@ local function RefreshHeaderFilterTexts(activeFilters)
 			activeFilters = DFCN_PatronOffersDB.filters
 		end
 	end
-
 	local professionInfo = C_TradeSkillUI.GetBaseProfessionInfo()
 	local professionID = professionInfo and professionInfo.professionID or 0
 	local enablePerSpec = (DFCN_PatronOffersDB.specEnabled or {})[professionID] or false
@@ -1061,7 +1027,6 @@ local function RefreshHeaderFilterTexts(activeFilters)
 	if enablePerSpec and professionInfo.professionName and professionInfo.professionName ~= "" then
 		baseText = baseText .. "|cff00ff00" .. professionInfo.professionName .. "|r"
 	end
-
 	local parts = {}
 	if activeFilters.unlearned then
 		table.insert(parts, "未学")
@@ -1073,16 +1038,13 @@ local function RefreshHeaderFilterTexts(activeFilters)
 		local thresholdGold = math.floor((activeFilters.profitThreshold or 0) / 10000)
 		table.insert(parts, "<" .. thresholdGold .. "G")
 	end
-
 	local suffix = ""
 	if #parts > 0 then
 		suffix = " |Tinterface\\common\\voicechat-muted:12:12:|t|cffff0000" .. table.concat(parts, "/") .. "|r"
 	end
-
 	if ui.headers and ui.headers[1] then
 		ui.headers[1]:SetText(baseText .. suffix)
 	end
-
 	if ui.summaryCraftHeader and ui.summaryCraftHeader.textLabel then
 		ui.summaryCraftHeader.textLabel:SetText(baseText .. suffix)
 		ui.summaryCraftHeader.baseText = baseText
@@ -1090,15 +1052,12 @@ local function RefreshHeaderFilterTexts(activeFilters)
 end
 
 local lastRawOrderCount = 0
-
 local function CalculateReagentsTotal(recipeSchematic)
 	local totalCost = 0
 	local hasUnknownPrice = false
-
 	for _, slot in ipairs(recipeSchematic.reagentSlotSchematics) do
 		if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
 			local cheapestPrice = math.huge
-
 			for _, reagent in ipairs(slot.reagents) do
 				local itemID = reagent.itemID
 				if itemID then
@@ -1110,7 +1069,6 @@ local function CalculateReagentsTotal(recipeSchematic)
 					end
 				end
 			end
-
 			if cheapestPrice == math.huge then
 				hasUnknownPrice = true
 			else
@@ -1118,7 +1076,6 @@ local function CalculateReagentsTotal(recipeSchematic)
 			end
 		end
 	end
-
 	return totalCost, hasUnknownPrice
 end
 
@@ -1128,7 +1085,6 @@ local function nextReagentOption(a, i)
 	if not ri then return end
 	local iid, cid = ri.itemID, ri.currencyID
 	local cn, cq = 0, nil
-
 	if iid then
 		local baseQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(iid)
 		local itemID = iid
@@ -1140,37 +1096,30 @@ local function nextReagentOption(a, i)
 		cn = C_CurrencyInfo.GetCurrencyInfo(cid)
 		cn = cn and cn.quantity or 0
 	end
-
 	return i, cn, cq, iid, cid
 end
 
 local Acquire, Release
 do
 	local P, C, S, umeta = {}, {}, {}, {__metatable = false}
-
 	local function newArray()
 		local r = setmetatable({}, umeta)
 		return r, r
 	end
-
 	local function GetShadow(o)
 		return S[o]
 	end
-
 	local function SetShadow(o, s)
 		S[o], S[s] = s, o
 	end
-
 	local function ReleaseOwnedTooltip(self)
 		if GameTooltip:IsOwned(self) then
 			GameTooltip:Hide()
 		end
 	end
-
 	local function Order_OnClick(self)
 		ProfessionsFrame.OrdersPage:ViewOrder(GetShadow(self).orderInfo)
 	end
-
 	function C.OrderRow()
 		local f, s, t = CreateFrame("Button"), {}
 		f:Hide()
@@ -1312,25 +1261,21 @@ do
 		t:SetTexture("Interface/Icons/Temp")
 		s.icon = t
 		f.icon = t
-
 		t = f:CreateFontString(nil, "ARTWORK", "NumberFontNormal")
 		t:SetJustifyH("RIGHT")
 		t:SetPoint("BOTTOMRIGHT", -2, 2)
 		s.count = t
 		f.count = t
-
 		t = f:CreateTexture(nil, "ARTWORK", nil, 2)
 		t:SetAllPoints()
 		t:SetAtlas("Professions-Slot-Frame")
 		s.border = t
 		f.border = t
-
 		t = f:CreateMaskTexture()
 		t:SetTexture("Interface/FrameGeneral/UIFrameIconMask")
 		t:SetAllPoints(s.icon)
 		s.icon:AddMaskTexture(t)
 		f.mask = t
-
 		s.root = f
 		f:SetPropagateMouseMotion(true)
 		f:SetPropagateMouseClicks(true)
@@ -1352,34 +1297,26 @@ do
 		t:SetPoint("TOPLEFT", 3, -0.5)
 		t:SetPoint("BOTTOMRIGHT", -4, 0)
 		t:SetAtlas("auctionhouse-background-index", false)
-
 		local btn = CreateFrame("Button", nil, root)
 		btn:SetPoint("TOPRIGHT", root:GetParent(), "TOPRIGHT", -40, -50)
 		btn:SetSize(225, 36)
 		btn:SetHitRectInsets(4, 4, 4, 4)
-
 		local bgTex = btn:CreateTexture(nil, "BACKGROUND")
 		bgTex:SetAtlas("CraftingOrder-RemainingOrders-Frame", true)
 		bgTex:SetTextureSliceMargins(8, 8, 8, 8)
 		bgTex:SetAllPoints()
-
 		ui.version = btn
-
 		local fontPath, _, fontFlags = GameFontNormal:GetFont()
-
 		local fsTitle = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		fsTitle:SetFont(fontPath, 14, fontFlags)
 		fsTitle:SetPoint("TOP", btn, "TOP", 0, -5)
 		fsTitle:SetTextColor(0.6, 0.6, 0.6)
-
 		local fsSub = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		fsSub:SetFont(fontPath, 12, fontFlags)
 		fsSub:SetPoint("TOP", fsTitle, "BOTTOM", 0, -2)
 		fsSub:SetTextColor(1, 1, 1)
-
 		btn.fsTitle = fsTitle
 		btn.fsSub = fsSub
-
 		local function UpdateVersionButtonColor(btn)
 			local currentChild = C_TradeSkillUI.GetProfessionChildSkillLineID()
 			local normalTex = btn:GetNormalTexture()
@@ -1390,22 +1327,17 @@ do
 				normalTex:SetVertexColor(0.9, 0.1, 0.1)
 			end
 		end
-
 		ui.UpdateVersionButtonColor = UpdateVersionButtonColor
-
 		local versionToggleBtn = CreateFrame("Button", nil, root)
 		versionToggleBtn:SetSize(30, 30)
 		versionToggleBtn:SetPoint("RIGHT", btn, "LEFT", -2, 0)
 		versionToggleBtn:SetNormalAtlas("decor-placement-list-active")
 		versionToggleBtn:SetHighlightAtlas("decor-placement-list-active")
-
 		local highlightTex = versionToggleBtn:GetHighlightTexture()
 		if highlightTex then
 			highlightTex:SetVertexColor(0.9, 0.9, 0.1)
 		end
-
 		UpdateVersionButtonColor(versionToggleBtn)
-
 		versionToggleBtn:SetScript("OnClick", function()
 			if InCombatLockdown() then return end
 			local currentChild = C_TradeSkillUI.GetProfessionChildSkillLineID()
@@ -1437,24 +1369,19 @@ do
 					end
 				end
 			end
-
 			if not targetChild then return end
 			C_TradeSkillUI.SetProfessionChildSkillLineID(targetChild)
-
 			local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
 			if profInfo and ProfessionsFrame and ProfessionsFrame.SetProfessionInfo then
 				ProfessionsFrame:SetProfessionInfo(profInfo, false)
 			end
-
 			if ProfessionsFrame and ProfessionsFrame.OrdersPage then
 				ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
 				if ui.root and ui.root:IsShown() and syncOrderList then
 					syncOrderList("profession-changed")
 				end
 			end
-
 			UpdateVersionButtonColor(versionToggleBtn)
-
 			if GameTooltip:IsOwned(versionToggleBtn) and GameTooltip:IsShown() then
 				versionToggleBtn:GetScript("OnEnter")(versionToggleBtn)
 			end
@@ -1470,13 +1397,10 @@ do
 			end
 			GameTooltip:Show()
 		end)
-
 		versionToggleBtn:SetScript("OnLeave", function()
 			GameTooltip:Hide()
 		end)
-
 		ui.versionToggleBtn = versionToggleBtn
-
 		local function GetDataFreshness()
 			local cbUnlearned, cbNeedFocus, cbProfitBelow, editBox
 			if not HAS_AUCTIONATOR then return nil end
@@ -1491,7 +1415,6 @@ do
 				return "无数据，请先扫描"
 			end
 		end
-
 		local function GetColoredFreshness(freshness)
 			if freshness == "今天" then
 				return "|cFF00FF00" .. freshness .. "|r"
@@ -1509,7 +1432,6 @@ do
 			end
 			return freshness
 		end
-
 		if HAS_AUCTIONATOR then
 			fsTitle:SetText("|cffa0a0a0价格数据来源: |cFF00BFFFAuctionator|r")
 			local freshness = GetDataFreshness()
@@ -1521,7 +1443,6 @@ do
 			fsTitle:SetPoint("CENTER", btn, "CENTER", 0, 0)
 			fsTitle:SetText("|cffa0a0a0价格数据来源:|cFFFF0000未安装Auctionator|r")
 		end
-
 		if HAS_AUCTIONATOR then
 			root:SetScript("OnShow", function()
 				local freshness = GetDataFreshness()
@@ -1529,11 +1450,9 @@ do
 				btn.fsSub:SetText("|cffa0a0a0拍卖行扫描时间: |r" .. coloredFreshness)
 			end)
 		end
-
 		local filterDropdownButton = CreateFrame("Button", nil, ui.version:GetParent(), "BackdropTemplate")
 		filterDropdownButton:SetSize(180, 25)
 		filterDropdownButton:SetPoint("TOPLEFT", ui.version, "TOPLEFT", 0, 25)
-
 		filterDropdownButton:SetBackdrop({
 			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
 			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -1542,19 +1461,16 @@ do
 		})
 		filterDropdownButton:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
 		filterDropdownButton:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-
 		local buttonText = filterDropdownButton:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		buttonText:SetFont(GameFontNormal:GetFont(), 12)
 		buttonText:SetPoint("LEFT", 8, 0)
 		buttonText:SetText("客人订单过滤 | 插件设置")
 		filterDropdownButton.text = buttonText
-
 		local arrow = filterDropdownButton:CreateTexture(nil, "OVERLAY")
 		arrow:SetPoint("RIGHT", -8, 0)
 		arrow:SetSize(12, 12)
 		arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
 		arrow:SetTexCoord(0, 1, 0, 1)
-
 		filterDropdownButton:SetScript("OnEnter", function()
 			filterDropdownButton:SetBackdropColor(0.2, 0.2, 0.2, 0.9)
 			filterDropdownButton:SetBackdropBorderColor(1, 1, 1, 1)
@@ -1563,7 +1479,6 @@ do
 			filterDropdownButton:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
 			filterDropdownButton:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 		end)
-
 		filterDropdownButton:SetScript("OnClick", function()
 			updateFilterAndResync()
 			if filterDropdownPanel:IsShown() then
@@ -1572,7 +1487,6 @@ do
 				filterDropdownPanel:Show()
 			end
 		end)
-
 		local currencyDisplay = CreateFrame("Frame", nil, root, "BackdropTemplate")
 		if currencyDisplay then
 			currencyDisplay:SetPoint("LEFT", filterDropdownButton, "RIGHT", 2, 0)
@@ -1585,28 +1499,24 @@ do
 			})
 			currencyDisplay:SetBackdropColor(0, 0, 0, 0.7)
 			currencyDisplay:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-
 			local currencyIcon = currencyDisplay:CreateTexture(nil, "OVERLAY")
 			if currencyIcon then
 				currencyIcon:SetSize(20, 20)
 				currencyIcon:SetPoint("LEFT", 3, 0)
 			end
-
 			local currencyText = currencyDisplay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 			if currencyText then
 				currencyText:SetPoint("LEFT", currencyIcon, "RIGHT", 3, 0)
 				currencyText:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
 				currencyText:SetTextColor(1, 1, 0.8)
 			end
-
 			currencyDisplay.currencyIcon = currencyIcon
 			currencyDisplay.currencyText = currencyText
 			currencyDisplay:Hide()
 			ui.currencyDisplay = currencyDisplay
 		end
-
 		local filterDropdownPanel = CreateFrame("Frame", nil, ui.version:GetParent(), "BackdropTemplate")
-		filterDropdownPanel:SetSize(260, 440)
+		filterDropdownPanel:SetSize(260, 470)
 		filterDropdownPanel:SetPoint("TOPLEFT", filterDropdownButton, "BOTTOMLEFT", 0, -2)
 		filterDropdownPanel:SetBackdrop({
 			bgFile = nil,
@@ -1622,7 +1532,6 @@ do
 		filterDropdownPanel:EnableMouse(true)
 		filterDropdownPanel:SetFrameStrata("DIALOG")
 		filterDropdownPanel:Hide()
-
 		filterDropdownPanel:RegisterEvent("GLOBAL_MOUSE_DOWN")
 		filterDropdownPanel:SetScript("OnEvent", function(self, event, button)
 			if event == "GLOBAL_MOUSE_DOWN" and self:IsShown() then
@@ -1631,11 +1540,9 @@ do
 				end
 			end
 		end)
-
 		local function updateFilterAndResync()
 			if not DFCN_PatronOffersDB.filters then DFCN_PatronOffersDB.filters = {} end
 			if DFCN_PatronOffersDB.filters.profitThreshold == nil then DFCN_PatronOffersDB.filters.profitThreshold = 0 end
-
 			local professionInfo = C_TradeSkillUI.GetBaseProfessionInfo()
 			local professionID = professionInfo and professionInfo.professionID or 0 
 			local enablePerSpec = (DFCN_PatronOffersDB.specEnabled or {})[professionID] or false
@@ -1654,7 +1561,6 @@ do
 					ui.cbPerSpec:SetChecked(enablePerSpec)
 				end
 			end
-
 			local activeFilters
 			if enablePerSpec then
 				if not DFCN_PatronOffersDB.specFilters then
@@ -1672,69 +1578,58 @@ do
 			else
 				activeFilters = DFCN_PatronOffersDB.filters
 			end
-
 			if cbUnlearned then cbUnlearned:SetChecked(activeFilters.unlearned) end
 			if cbNeedFocus then cbNeedFocus:SetChecked(activeFilters.needFocus) end
 			if cbProfitBelow then cbProfitBelow:SetChecked(activeFilters.profitBelow) end
 			if ui.editBox then ui.editBox:SetText(tostring((activeFilters.profitThreshold or 0) / 10000)) end
-
 			if ui.cbAutoOpenReward then
 				ui.cbAutoOpenReward:SetChecked(DFCN_PatronOffersDB.autoOpenRewardItems)
 				ui.cbAutoOpenReward:SetScript("OnClick", function(self)
 					DFCN_PatronOffersDB.autoOpenRewardItems = self:GetChecked()
 				end)
 			end
-
 			if ui.cbAutoSwitchToCustomer then
 				ui.cbAutoSwitchToCustomer:SetChecked(DFCN_PatronOffersDB.autoSwitchToCustomer)
 			end
-
 			if ui.autoShowCheckbox then
 				ui.autoShowCheckbox:SetChecked(DFCN_PatronOffersDB.autoShowSummary)
 				ui.autoShowSummary = DFCN_PatronOffersDB.autoShowSummary
 			end
-
 			if filterDropdownButton and filterDropdownButton.text then
 				local hasFilter = activeFilters.unlearned or activeFilters.needFocus or activeFilters.profitBelow
 				filterDropdownButton.text:SetTextColor(hasFilter and 1 or 1, hasFilter and 0 or 1, hasFilter and 0 or 1)
 			end
-
 			if ui.cbAutoAdjustWithAH then
 				ui.cbAutoAdjustWithAH:SetChecked(DFCN_PatronOffersDB.autoAdjustWithAH)
 			end
-
 			if ui.cbAutoEquipTool then
 				ui.cbAutoEquipTool:SetChecked(DFCN_PatronOffersDB.autoEquipProficiencyTool)
 			end
-
 			if ui.cbAutoBuyVendor then
 				ui.cbAutoBuyVendor:SetChecked(DFCN_PatronOffersDB.autoBuyVendorItems)
 			end
-
 			if ui.cbAutoCompleteAll then
 				ui.cbAutoCompleteAll:SetChecked(DFCN_PatronOffersDB.autoCompleteAllOrders)
 			end
-
 			if ui.cbShowFilteredOrders then
 				ui.cbShowFilteredOrders:SetChecked(activeFilters.showFilteredOrders)
 			end
-
 			if ui.cbIgnorePriceDiff then
 				ui.cbIgnorePriceDiff:SetChecked(DFCN_PatronOffersDB.ignorePriceDiff)
 			end
 			if ui.thresholdEditBox then
 				ui.thresholdEditBox:SetText(tostring(DFCN_PatronOffersDB.priceDiffThreshold / 10000))
 			end
-
+			if ui.cbAutoShoppingSearch then
+				ui.cbAutoShoppingSearch:SetChecked(DFCN_PatronOffersDB.autoShoppingSearch)
+			end
 			if ui.cbAutoSwitchActionBar then
 				ui.cbAutoSwitchActionBar:SetChecked(DFCN_PatronOffersDB.autoSwitchActionBar)
 				ui.actionBarPageEdit:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
-
 				ui.cbAutoSwitchActionBar:SetScript("OnClick", function(self)
 					local checked = self:GetChecked()
 					DFCN_PatronOffersDB.autoSwitchActionBar = checked
 					if InCombatLockdown() then return end
-
 					if checked then
 						if ui and ui.root and ui.root:IsShown() then
 							local page = DFCN_PatronOffersDB.switchActionBarPage
@@ -1746,7 +1641,6 @@ do
 						ChangeActionBarPage(1)
 					end
 				end)
-
 				ui.actionBarPageEdit:SetScript("OnEnterPressed", function(self)
 					local val = tonumber(self:GetText()) or 2
 					if val < 2 then val = 2 elseif val > 6 then val = 6 end
@@ -1760,12 +1654,10 @@ do
 						end
 					end
 				end)
-
 				ui.actionBarPageEdit:SetScript("OnEscapePressed", function(self)
 					self:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
 					self:ClearFocus()
 				end)
-
 				ui.actionBarPageEdit:SetScript("OnEditFocusLost", function(self)
 					local val = tonumber(self:GetText()) or 2
 					if val < 2 then val = 2 elseif val > 6 then val = 6 end
@@ -1773,7 +1665,6 @@ do
 					self:SetText(tostring(val))
 				end)
 			end
-
 			local function saveFilterValue(checkbox, key)
 				local profInfo = C_TradeSkillUI.GetBaseProfessionInfo()
 				local pid = profInfo and profInfo.professionID or 0
@@ -1785,7 +1676,6 @@ do
 				target[key] = checkbox:GetChecked()
 				updateFilterAndResync()
 			end
-
 			if cbUnlearned then
 				cbUnlearned:SetScript("OnClick", function(self) saveFilterValue(self, "unlearned") end)
 			end
@@ -1808,7 +1698,6 @@ do
 			if cbProfitBelow then
 				cbProfitBelow:SetScript("OnClick", function(self) saveFilterValue(self, "profitBelow") end)
 			end
-
 			if ui.editBox then
 				ui.editBox:SetScript("OnEnterPressed", function(self)
 					local val = tonumber(self:GetText()) or 0
@@ -1855,20 +1744,16 @@ do
 					updateFilterAndResync()
 				end)
 			end
-
 			if cbShowFilteredOrders then
 				cbShowFilteredOrders:SetChecked(activeFilters.showFilteredOrders)
 			end
-
 			RefreshHeaderFilterTexts(activeFilters)
-
 			if ui.root and ui.root:IsVisible() then
 				ui.forceResync = "filter-changed"
 			else
 				syncOrderList("filter-changed")
 			end
 		end
-
 		cbUnlearned = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbUnlearned:SetPoint("TOPLEFT", 8, -8)
 		cbUnlearned:SetSize(22, 22)
@@ -1881,7 +1766,6 @@ do
 			DFCN_PatronOffersDB.filters.unlearned = self:GetChecked()
 			updateFilterAndResync()
 		end)
-
 		cbNeedFocus = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbNeedFocus:SetPoint("TOPLEFT", cbUnlearned, "BOTTOMLEFT", 0, -4)
 		cbNeedFocus:SetSize(22, 22)
@@ -1893,7 +1777,6 @@ do
 			DFCN_PatronOffersDB.filters.needFocus = self:GetChecked()
 			updateFilterAndResync()
 		end)
-
 		cbProfitBelow = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbProfitBelow:SetPoint("TOPLEFT", cbNeedFocus, "BOTTOMLEFT", 0, -4)
 		cbProfitBelow:SetSize(22, 22)
@@ -1905,7 +1788,6 @@ do
 			DFCN_PatronOffersDB.filters.profitBelow = self:GetChecked()
 			updateFilterAndResync()
 		end)
-
 		local cbPerSpec = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbPerSpec:SetPoint("TOPLEFT", cbProfitBelow, "BOTTOMLEFT", 0, -4)
 		cbPerSpec:SetSize(22, 22)
@@ -1928,19 +1810,16 @@ do
 			updateFilterAndResync()
 		end)
 		ui.cbPerSpec = cbPerSpec
-
 		local dividerLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
 		dividerLine:SetPoint("TOPLEFT", cbPerSpec, "BOTTOMLEFT", 15, -6)
 		dividerLine:SetPoint("TOPRIGHT", filterDropdownPanel, "TOPRIGHT", -15, -6)
 		dividerLine:SetHeight(1)
 		dividerLine:SetColorTexture(0.2, 0.2, 0.2, 1)
-
 		local highlight = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
 		highlight:SetPoint("TOPLEFT", dividerLine, "TOPLEFT", 0, 1)
 		highlight:SetPoint("TOPRIGHT", dividerLine, "TOPRIGHT", 0, 1)
 		highlight:SetHeight(1)
 		highlight:SetColorTexture(1, 1, 1, 0.3)
-
 		local autoShowCheckbox = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		autoShowCheckbox:SetPoint("TOPLEFT", cbPerSpec, "BOTTOMLEFT", 0, -14)
 		autoShowCheckbox:SetSize(22, 22)
@@ -1961,7 +1840,6 @@ do
 			SummaryFrame:Hide()
 		end
 		ui.autoShowCheckbox = autoShowCheckbox
-
 		local cbAutoSwitchToCustomer = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoSwitchToCustomer:SetPoint("TOPLEFT", autoShowCheckbox, "BOTTOMLEFT", 0, -4)
 		cbAutoSwitchToCustomer:SetSize(22, 22)
@@ -1973,7 +1851,6 @@ do
 			DFCN_PatronOffersDB.autoSwitchToCustomer = self:GetChecked()
 		end)
 		ui.cbAutoSwitchToCustomer = cbAutoSwitchToCustomer
-
 		local cbAutoOpenReward = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoOpenReward:SetPoint("TOPLEFT", cbAutoSwitchToCustomer, "BOTTOMLEFT", 0, -4)
 		cbAutoOpenReward:SetSize(22, 22)
@@ -1985,7 +1862,6 @@ do
 			DFCN_PatronOffersDB.autoOpenRewardItems = self:GetChecked()
 		end)
 		ui.cbAutoOpenReward = cbAutoOpenReward
-
 		local cbAutoAdjustWithAH = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoAdjustWithAH:SetPoint("TOPLEFT", cbAutoOpenReward, "BOTTOMLEFT", 0, -4)
 		cbAutoAdjustWithAH:SetSize(22, 22)
@@ -1997,7 +1873,6 @@ do
 			DFCN_PatronOffersDB.autoAdjustWithAH = self:GetChecked()
 		end)
 		ui.cbAutoAdjustWithAH = cbAutoAdjustWithAH
-
 		local cbAutoEquipTool = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoEquipTool:SetPoint("TOPLEFT", cbAutoAdjustWithAH, "BOTTOMLEFT", 0, -4)
 		cbAutoEquipTool:SetSize(22, 22)
@@ -2009,7 +1884,6 @@ do
 			DFCN_PatronOffersDB.autoEquipProficiencyTool = self:GetChecked()
 		end)
 		ui.cbAutoEquipTool = cbAutoEquipTool
-
 		local cbAutoBuyVendor = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoBuyVendor:SetPoint("TOPLEFT", cbAutoEquipTool, "BOTTOMLEFT", 0, -4)
 		cbAutoBuyVendor:SetSize(22, 22)
@@ -2021,7 +1895,6 @@ do
 			DFCN_PatronOffersDB.autoBuyVendorItems = self:GetChecked()
 		end)
 		ui.cbAutoBuyVendor = cbAutoBuyVendor
-
 		local cbAutoCompleteAll = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoCompleteAll:SetPoint("TOPLEFT", cbAutoBuyVendor, "BOTTOMLEFT", 0, -4)
 		cbAutoCompleteAll:SetSize(22, 22)
@@ -2033,7 +1906,6 @@ do
 			DFCN_PatronOffersDB.autoCompleteAllOrders = self:GetChecked()
 		end)
 		ui.cbAutoCompleteAll = cbAutoCompleteAll
-
 		local cbAutoSwitchActionBar = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbAutoSwitchActionBar:SetPoint("TOPLEFT", cbAutoCompleteAll, "BOTTOMLEFT", 0, -4)
 		cbAutoSwitchActionBar:SetSize(22, 22)
@@ -2041,24 +1913,20 @@ do
 		cbAutoSwitchActionBar.text:SetPoint("LEFT", cbAutoSwitchActionBar, "RIGHT", 0, 0)
 		cbAutoSwitchActionBar.text:SetText("自动切换动作条")
 		cbAutoSwitchActionBar:SetChecked(DFCN_PatronOffersDB.autoSwitchActionBar)
-
 		local function ShowActionBarTooltip(self)
 			local pageNum = DFCN_PatronOffersDB.switchActionBarPage or 2
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText(string.format("|cff88ff88打开本开关后：\n\n打开客人订单页面，自动切换到动作条%d\n关闭客人订单页面，自动切换回动作条1|r", pageNum), nil, nil, nil, nil, true)
+			GameTooltip:SetText(string.format("|cff88ff88启用本功能后：\n\n打开客人订单页面，自动切换到动作条%d\n关闭客人订单页面，自动切换回动作条1|r", pageNum), nil, nil, nil, nil, true)
 			GameTooltip:Show()
 		end
-
 		cbAutoSwitchActionBar:SetScript("OnEnter", ShowActionBarTooltip)
 		cbAutoSwitchActionBar:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
 		local actionBarPageEdit = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
 		actionBarPageEdit:SetSize(20, 20)
 		actionBarPageEdit:SetPoint("LEFT", cbAutoSwitchActionBar.text, "RIGHT", 4, 0)
 		actionBarPageEdit:SetAutoFocus(false)
 		actionBarPageEdit:SetNumeric(true)
 		actionBarPageEdit:SetText(tostring(DFCN_PatronOffersDB.switchActionBarPage))
-
 		local pageLabel = actionBarPageEdit:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		pageLabel:SetPoint("LEFT", actionBarPageEdit, "RIGHT", 2, 0)
 		pageLabel:SetText(" (2-6)")
@@ -2068,10 +1936,8 @@ do
 			DFCN_PatronOffersDB.switchActionBarPage = num
 			actionBarPageEdit:SetText(tostring(num))
 		end
-
 		ui.cbAutoSwitchActionBar = cbAutoSwitchActionBar
 		ui.actionBarPageEdit = actionBarPageEdit
-
 		local cbShowFilteredOrders = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbShowFilteredOrders:SetPoint("TOPLEFT", cbAutoSwitchActionBar, "BOTTOMLEFT", 0, -4)
 		cbShowFilteredOrders:SetSize(22, 22)
@@ -2079,7 +1945,6 @@ do
 		cbShowFilteredOrders.text:SetPoint("LEFT", cbShowFilteredOrders, "RIGHT", 0, 0)
 		cbShowFilteredOrders.text:SetText("显示已被过滤的客人订单")
 		ui.cbShowFilteredOrders = cbShowFilteredOrders
-
 		local cbIgnorePriceDiff = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
 		cbIgnorePriceDiff:SetPoint("TOPLEFT", cbShowFilteredOrders, "BOTTOMLEFT", 0, -4)
 		cbIgnorePriceDiff:SetSize(22, 22)
@@ -2105,7 +1970,6 @@ do
 			GameTooltip:Hide()
 		end)
 		ui.cbIgnorePriceDiff = cbIgnorePriceDiff
-
 		local thresholdEditBox = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
 		thresholdEditBox:SetSize(30, 20)
 		thresholdEditBox:SetPoint("LEFT", cbIgnorePriceDiff.text, "RIGHT", 4, 0)
@@ -2130,13 +1994,30 @@ do
 			updateFilterAndResync()
 		end)
 		ui.thresholdEditBox = thresholdEditBox
-
 		local goldLabel = thresholdEditBox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		goldLabel:SetPoint("LEFT", thresholdEditBox, "RIGHT", 2, 0)
 		goldLabel:SetText("G")
-
+		local cbAutoShoppingSearch = CreateFrame("CheckButton", nil, filterDropdownPanel, "UICheckButtonTemplate")
+		cbAutoShoppingSearch:SetPoint("TOPLEFT", cbIgnorePriceDiff, "BOTTOMLEFT", 0, -4)
+		cbAutoShoppingSearch:SetSize(22, 22)
+		cbAutoShoppingSearch.text = cbAutoShoppingSearch:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		cbAutoShoppingSearch.text:SetPoint("LEFT", cbAutoShoppingSearch, "RIGHT", 0, 0)
+		cbAutoShoppingSearch.text:SetText("打开拍卖行时自动搜索购物")
+		cbAutoShoppingSearch:SetChecked(DFCN_PatronOffersDB.autoShoppingSearch)
+		cbAutoShoppingSearch:SetScript("OnClick", function(self)
+			DFCN_PatronOffersDB.autoShoppingSearch = self:GetChecked()
+		end)
+		cbAutoShoppingSearch:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText("|cff88ff88启用本功能后：\n\n如果购物助手内有待购物材料，打开拍卖行后会自动开始搜索购物清单\n\n|cffa0a0a0*本功能依赖Auctionator\n*关闭购物助手自动搜索停止|r", nil, nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+		cbAutoShoppingSearch:SetScript("OnLeave", function()
+			GameTooltip:Hide()
+		end)
+		ui.cbAutoShoppingSearch = cbAutoShoppingSearch
 		local separatorLine = filterDropdownPanel:CreateTexture(nil, "OVERLAY")
-		separatorLine:SetPoint("TOPLEFT", cbIgnorePriceDiff, "BOTTOMLEFT", 0, -8)
+		separatorLine:SetPoint("TOPLEFT", cbAutoShoppingSearch, "BOTTOMLEFT", 0, -8)
 		separatorLine:SetPoint("TOPRIGHT", filterDropdownPanel, "TOPRIGHT", -15, -6)
 		separatorLine:SetHeight(1)
 		separatorLine:SetColorTexture(0.3, 0.3, 0.3, 1)
@@ -2160,7 +2041,6 @@ do
 				return true
 			end
 		end
-
 		local f = CreateFrame("Frame")
 		f.elapsed = 0
 		f:SetScript("OnUpdate", function(self, e)
@@ -2172,7 +2052,6 @@ do
 				self.elapsed = 0
 			end
 		end)
-
 		local function CreateOrUpdateMacro()
 			local macroName = "DFPO"
 			local macroBody ="#一键客人订单宏\n" .. "/dfpo auto\n" .. "#一键使用物品宏\n" .. "/click DFPO_AUTO\n" .. "#一键使用幻化宏\n" .. "/run DFPO_UseTransmog()"
@@ -2185,11 +2064,9 @@ do
 					break
 				end
 			end
-
 			if existingIdx then
 				DeleteMacro(existingIdx)
 			end
-
 			local success = CreateMacro(macroName, macroIcon, macroBody, nil)
 			if success then
 				print("|T5747318:14:14|t|cff00ffff [提醒]|r 已创建全自动通用宏 |T5747318:14:14|tDFPO")
@@ -2197,13 +2074,11 @@ do
 				print("|T5747318:14:14|t|cffff0000 [错误]|r 未知错误，请手动新建宏。")
 			end
 		end
-
 		createMacroButton:SetScript("OnClick", function()
 			CreateOrUpdateMacro()
 			ShowMacroFrame()
 			filterDropdownPanel:Hide()
 		end)
-
 		local editBox = CreateFrame("EditBox", nil, filterDropdownPanel, "InputBoxTemplate")
 		editBox:SetSize(55, 20)
 		editBox:SetPoint("LEFT", cbProfitBelow.text, "RIGHT", 4, 0)
@@ -2229,14 +2104,11 @@ do
 			DFCN_PatronOffersDB.filters.profitThreshold = val * 10000
 			updateFilterAndResync()
 		end)
-
 		local goldLabel = editBox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		goldLabel:SetPoint("LEFT", editBox, "RIGHT", 2, 0)
 		goldLabel:SetText("G")
-
 		ui.filterDropdownPanel = filterDropdownPanel
 		ui.filterDropdownButton = filterDropdownButton
-
 		filterDropdownButton:SetScript("OnClick", function()
 			updateFilterAndResync()
 			if filterDropdownPanel:IsShown() then
@@ -2245,9 +2117,7 @@ do
 				filterDropdownPanel:Show()
 			end
 		end)
-
 		updateFilterAndResync()
-
 		local manualOpenButton = CreateFrame("Button", nil, root)
 		manualOpenButton:SetSize(32, 32)
 		manualOpenButton:SetPoint("LEFT", ui.version, "RIGHT", 2, 0)
@@ -2259,7 +2129,6 @@ do
 			hlTex:SetVertexColor(1, 0.85, 0)
 		end
 		manualOpenButton:SetFrameLevel(manualOpenButton:GetFrameLevel() + 10)
-
 		manualOpenButton:SetScript("OnClick", function()
 			local sf = _G.PatronOffersSummary
 			if sf and sf:IsShown() then
@@ -2274,17 +2143,14 @@ do
 				end
 			end
 		end)
-
 		manualOpenButton:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText("手动打开/关闭购物助手")
 			GameTooltip:Show()
 		end)
-
 		manualOpenButton:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
 		end)
-
 		t = CreateFrame("Button", nil, root, "ColumnDisplayButtonShortTemplate", 1)
 		t:GetHighlightTexture():SetTextureSliceMargins(15, 0, 15, 0)
 		t:SetPoint("TOPLEFT", 2, 19)
@@ -2353,7 +2219,6 @@ do
 		ui.root, ui.bar, ui.headers, ui.rows, C.RootUI = root, t, h, {}, nil
 		ui.rowsW, root.Orders = newArray()
 		SetShadow(root, ui)
-
 		local headerTooltips = {
 			[1] = "|cFF00FF00订单名称|r\n显示你要制作的物品\n点击按物品ID排序",
 			[2] = "|cFF00FF00估算利润|r\n总收入减去材料成本\n|cFF00FF00绿赚|r|cFFFF0000红亏|r 点击可排序",
@@ -2370,13 +2235,11 @@ do
 				GameTooltip:Hide()
 			end)
 		end
-
 		ui.updateFilterAndResync = updateFilterAndResync
 		updateFilterAndResync()
 		ui.ready = true
 		return root
 	end
-
 	function Acquire(kind, parent)
 		local pl = P[kind]
 		local w = pl and next(pl) or C[kind]()
@@ -2389,7 +2252,6 @@ do
 		end
 		return GetShadow(w)
 	end
-
 	function Release(kind, w)
 		local pl = P[kind] or {}
 		P[kind], pl[w] = pl, 1
@@ -2403,7 +2265,6 @@ do
 end
 
 local MUTABLE_DATASLOT_TYPE = Enum.TradeskillSlotDataType.ModifiedReagent
-
 local function GetCraftingReagentCount(iid)
 	return C_Item.GetItemCount(iid, true, false, true, true)
 end
@@ -2428,7 +2289,6 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local recipeID, minQuality = recipeInfo.recipeID, oi.minQuality or 0
 	local schematicReagentSlots = oi.recipeSchematic.reagentSlotSchematics
 	local coveredReagentSlots = {}
-
 	local function P(itemID)
 		if not itemID then return nil end
 		if HAS_AUCTIONATOR and Auctionator and Auctionator.API and Auctionator.API.v1 then
@@ -2437,18 +2297,15 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 		end
 		return nil
 	end
-
 	for i = 1, #orderReagents do
 		local r = orderReagents[i]
 		r.reagent = r.reagentInfo
 		coveredReagentSlots[r.slotIndex] = r.reagent
 	end
-
 	local slotSchematicByIndex = {}
 	for _, rs in ipairs(schematicReagentSlots) do
 		slotSchematicByIndex[rs.slotIndex] = rs
 	end
-
 	local coverMap = {}
 	for i = 1, #schematicReagentSlots do
 		local rs = schematicReagentSlots[i]
@@ -2464,9 +2321,7 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 			rs.locked, rs.lockedReason = nil, nil
 		end
 	end
-
 	if minQuality == 0 then return end
-
 	table.wipe(mutReagents)
 	for i = 1, #orderReagents do
 		local r = orderReagents[i]
@@ -2475,33 +2330,27 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 			mutReagents[#mutReagents + 1] = r.reagent
 		end
 	end
-
 	local GetCraftingOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo
 	local baseCraft = minQuality > 0 and securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
 	oi.concentrationCurrencyID = baseCraft and baseCraft.concentrationCurrencyID or oi.concentrationCurrencyID or nil
 	if not baseCraft then return end
 	mutReagents[#mutReagents + 1] = tempReagent
-
 	local bcQuality, bcConc = baseCraft.craftingQuality or 0, baseCraft.concentrationCost
 	local bcSkill, bcDifficulty = baseCraft.bonusSkill, baseCraft.bonusDifficulty
-
 	local function checkConcentrationCost(onlyAvailableReagents, useBestReagents, minQuality, recipeID, schematicReagentSlots, mutReagents, lowerCost, useCheapest)
 		if lowerCost == 0 then return 0 end
 		local oldMutReagentCount = #mutReagents
 		local nextMutReagent = oldMutReagentCount + 1
-
 		for i = 1, #schematicReagentSlots do
 			local rs = schematicReagentSlots[i]
 			local ra, isReq = rs.reagents, rs.required
 			local rn1, reqQuant = #ra + 1, rs.quantityRequired
 			local fillSlot = (not coverMap[rs] and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE and (isReq or useBestReagents))
-
 			if fillSlot then
 				local reagentsToUse = {}
 				for j = 1, rn1 - 1 do
 					table.insert(reagentsToUse, ra[j])
 				end
-
 				if useCheapest then
 					table.sort(reagentsToUse, function(a, b)
 						if not a.itemID then return false end
@@ -2517,7 +2366,6 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 						return (a.concPref or 0) > (b.concPref or 0)
 					end)
 				end
-
 				for j = 1, #reagentsToUse do
 					local rj = reagentsToUse[j]
 					local aq = (isReq or rj.concPref > 0) and reqQuant or 0
@@ -2533,12 +2381,10 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 				end
 			end
 		end
-
 		local ci = securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
 		for i = #mutReagents, oldMutReagentCount + 1, -1 do
 			mutReagents[i] = nil
 		end
-
 		if not ci or (ci.craftingQuality + 1) < minQuality then
 			return nil
 		elseif ci.craftingQuality >= minQuality then
@@ -2546,18 +2392,15 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 		end
 		return ci.concentrationCost
 	end
-
 	for i = 1, #schematicReagentSlots do
 		local rs = schematicReagentSlots[i]
 		if not coverMap[rs] and not rs.locked and rs.dataSlotType == MUTABLE_DATASLOT_TYPE then
 			tempReagent.dataSlotIndex = rs.dataSlotIndex
 			tempReagent.quantity = rs.quantityRequired
-
 			for j = 1, #rs.reagents do
 				local rj = rs.reagents[j]
 				local itemID = rj.itemID
 				local cachedConcPref = tempPrefCache[itemID]
-
 				if itemID and not cachedConcPref then
 					tempReagent.itemID = itemID
 					local pref, ci = 0, securecall(GetCraftingOperationInfo, recipeID, mutReagents, nil, false)
@@ -2571,7 +2414,6 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 				end
 				rj.concPref = cachedConcPref or 0
 			end
-
 			table.sort(rs.reagents, function(a, b)
 				if (a.concPref or 0) ~= (b.concPref or 0) then
 					return (a.concPref or 0) > (b.concPref or 0)
@@ -2584,9 +2426,7 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 			end)
 		end
 	end
-
 	mutReagents[#mutReagents] = nil
-
 	oi.lameConcentrationCost = checkConcentrationCost(false, false, minQuality, recipeID, schematicReagentSlots, mutReagents, nil, true)
 	oi.goodConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.lameConcentrationCost, true)
 	oi.bestConcentrationCost = checkConcentrationCost(false, true, minQuality, recipeID, schematicReagentSlots, mutReagents, oi.goodConcentrationCost, true)
@@ -2606,7 +2446,6 @@ do
 			return link
 		end
 	end
-
 	local function nameOrder(o)
 		local iid, sid = o.itemID, o.spellID
 		local si, qmin = o.recipeInfo, o.minQuality or 0
@@ -2628,7 +2467,6 @@ do
 			return itemLink(qiid)
 		end
 	end
-
 	function mangleOrderName(o)
 		local bad, nn = false, nameOrder(o)
 		if ((nn or "") == "" or nn:match("|h%[ |A")) and o.spellID then
@@ -2638,9 +2476,7 @@ do
 		o.requestName = ((nn or "???"):gsub("|h%[(.*)%]|h", "|h%1|h"):gsub("(|A:[^:]+:[^:|]*:[^:|]*:[^:|]*):[^:|]*", "%1:4"))
 		o.badName, o.plainName = bad, C_StringUtil.StripHyperlinks(o.requestName)
 	end
-
 	local sortByFields, sortOrderData, sortBy = {"plainName", "profit", "rewardScore", "expirationTime"}
-
 	local function cmpOrder(a, b)
 		local oa, ob = sortOrderData[a], sortOrderData[b]
 		local ac, bc = oa[sortBy], ob[sortBy]
@@ -2671,60 +2507,47 @@ do
 		end
 		return a < b
 	end
-
 	function prepareOrders(oa)
 		if oa and oa[1] and oa[1].orderType ~= 3 then
 			return {}, true
 		end
-
 		local processedOrders = {}
 		local badData = false
-
 		for i = 1, oa and #oa or 0 do
 			local orig_o = oa[i]
 			local o = DeepCopy(orig_o)
-
 			local coveredReagentSlots = {}
 			local kp, ac = 0, 0
-
 			local si = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(o.skillLineAbilityID, 2)
 			if si then
 				si = DeepCopy(si)
 			end
-
 			local sm = si and C_TradeSkillUI.GetRecipeSchematic(si.recipeID, false)
 			if sm then
 				sm = DeepCopy(sm)
 			end
-
 			o.recipeInfo = si
 			o.recipeSchematic = sm
-
 			mangleOrderName(o)
-
 			for _, r in ipairs(o.reagents) do
 				coveredReagentSlots[r.slotIndex] = r
 			end
-
 			if sm then
 				for _, rs in ipairs(sm.reagentSlotSchematics) do
 					rs.cover = coveredReagentSlots[rs.slotIndex]
 				end
 			end
-
 			for _, reward in ipairs(o.npcOrderRewards or {}) do
 				local iid = tonumber((reward.itemLink or ""):match("|Hitem:(%d+)"))
 				local c = reward.count or 0
 				kp = kp + (KNOWLEDGE_ITEMS[iid] or 0) * c
 				ac = ac + (iid == ACUITY_ITEM_ID and c or 0)
 			end
-
 			local gold = (o.tipAmount or 0) - (o.consortiumCut or 0)
 			o.rewardKnowledge = kp
 			o.rewardAcuity = ac
 			o.rewardScore = (kp * 1e3 + (kp == 0 and ac or 0)) * 1e9 + (kp == 0 and ac == 0 and gold or 0)
 			o.goldRewardString = gold > 0 and GetMoneyString(gold, true) or ""
-
 			local rewardTotal = gold
 			for _, reward in ipairs(o.npcOrderRewards or {}) do
 				local itemID = tonumber((reward.itemLink or ""):match("item:(%d+)"))
@@ -2734,26 +2557,19 @@ do
 				end
 			end
 			o.rewardTotalValue = rewardTotal
-
 			o.craftingCost, o.hasUnknownCost = CalculateReagentsTotal(o.recipeSchematic)
 			o.profit = o.rewardTotalValue - o.craftingCost
-
 			local mutReagents = {}
 			local tempReagent = {reagent = {}}
 			local tempPrefCache = {}
 			augSchematicInfo(o, mutReagents, tempReagent, tempPrefCache)
-
 			o.concentrationCost = o.lameConcentrationCost or 0
 			o.concentrationCurrencyID = o.concentrationCurrencyID
-
 			badData = badData or #(o.npcOrderRewards or {}) == 0
-
 			table.insert(processedOrders, o)
 		end
-
 		return processedOrders, badData
 	end
-
 	function sortOrders(oa)
 		if oa and #oa > 1 then
 			local ia = {}
@@ -2771,10 +2587,8 @@ end
 
 local function confIconButton(ws, data, count, altReagents, extraText)
 	if not ws then return end
-
 	local w, icon, qa, _ = ws.root
 	local item, cid
-
 	if data then
 		if data.currencyType then
 			cid = data.currencyType
@@ -2791,7 +2605,6 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 		elseif data.itemID then
 			item = data.itemID
 		end
-
 		if item then
 			_, _, _, _, icon = C_Item.GetItemInfoInstant(item)
 			qa = QUALITY_SLOT_ATLAS[C_Item.GetItemQualityByID(item)]
@@ -2800,13 +2613,10 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 		local ci = C_CurrencyInfo.GetBasicCurrencyInfo(cid, count)
 		icon, qa = ci and ci.icon, QUALITY_SLOT_ATLAS[ci and ci.quality]
 	end
-
 	ws.item, ws.currency, ws.altReagents, ws.extraText = item, cid, altReagents, extraText
 	w.item, w.currency = item, cid
-
 	local n
 	local isMultiQuality = altReagents and #altReagents > 1
-
 	if isMultiQuality then
 		local iid = nil
 		if type(item) == "number" then
@@ -2827,9 +2637,7 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 			end
 		end
 	end
-
-	local showCount = (count or 0) > 1 or (count and n < (count or 0))
-
+	local showCount = (count or 0) >= 1
 	if ws.icon then
 		ws.icon:SetTexture(icon or "Interface/Icons/Temp")
 		if count and n < count then
@@ -2838,11 +2646,9 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 			ws.icon:SetVertexColor(1, 1, 1)
 		end
 	end
-
 	if ws.border then
 		ws.border:SetAtlas(qa or QUALITY_SLOT_ATLAS[1])
 	end
-
 	if ws.count then
 		ws.count:SetText(showCount and count or "")
 		if count and n < count then
@@ -2851,14 +2657,12 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 			ws.count:SetTextColor(1, 1, 1)
 		end
 	end
-
 	local itemID = nil
 	if type(data) == "table" then
 		itemID = data.itemID or data.productItem
 	elseif type(data) == "number" then
 		itemID = data
 	end
-
 	if altReagents and #altReagents > 1 and itemID and type(itemID) == "number" then
 		local atlas = GetItemQualityAtlas(itemID)
 		if atlas then
@@ -2875,7 +2679,6 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 	else
 		if ws.qualityTex then ws.qualityTex:Hide() end
 	end
-
 	w:SetScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" and IsShiftKeyDown() then
 			if ws.item then
@@ -2969,11 +2772,9 @@ local function confOrderRow(s, oi, i, _cause)
 			s.totalReward:SetText("")
 		end
 	end
-
 	if s.mainIcon then
 		confIconButton(s.mainIcon, oi, nil, nil, et)
 	end
-
 	if s.craftingCost then
 		if oi.craftingCost and oi.rewardTotalValue then
 			local profit = oi.rewardTotalValue - oi.craftingCost
@@ -2991,7 +2792,6 @@ local function confOrderRow(s, oi, i, _cause)
 					s.craftingCost:SetText(colorCode .. "-" .. GetMoneyString(math.abs(profitWithoutCopper), true) .. "|r")
 				end
 			end
-
 			s.craftingCost:SetScript("OnEnter", function(self)
 				if oi.hasUnknownCost then
 					GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
@@ -3002,7 +2802,6 @@ local function confOrderRow(s, oi, i, _cause)
 					local totalRewardStr = GetMoneyString(oi.rewardTotalValue, true)
 					local costStr = GetMoneyString(oi.craftingCost, true)
 					local profitStr = GetMoneyString(math.abs(profit), true)
-
 					GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
 					GameTooltip:AddLine("成本详情")
 					GameTooltip:AddLine(" ")
@@ -3018,7 +2817,6 @@ local function confOrderRow(s, oi, i, _cause)
 					GameTooltip:Show()
 				end
 			end)
-
 			s.craftingCost:SetScript("OnLeave", function()
 				GameTooltip:Hide()
 			end)
@@ -3026,7 +2824,6 @@ local function confOrderRow(s, oi, i, _cause)
 			s.craftingCost:SetText("")
 		end
 	end
-
 	local rr, rrw = s.rewards, s.rewardsW
 	for i = 1, #oi.npcOrderRewards do
 		local ri, rs = oi.npcOrderRewards[i], rr[i] or Acquire("IconButton", wr)
@@ -3037,7 +2834,6 @@ local function confOrderRow(s, oi, i, _cause)
 		end
 	end
 	releaseIconButtons(rr, rrw, #oi.npcOrderRewards + 1)
-
 	local rr, rrw, sm, ni = s.reagents, s.reagentsW, oi.recipeSchematic, 1
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
@@ -3075,7 +2871,6 @@ local function confOrderRow(s, oi, i, _cause)
 		end
 	end
 	local missing = IsOrderMissingReagents(oi)
-
 	for i = 1, #sm.reagentSlotSchematics do
 		local rss = sm.reagentSlotSchematics[i]
 		if rss.required and not rss.cover then
@@ -3103,7 +2898,6 @@ local function confOrderRow(s, oi, i, _cause)
 			end
 		end
 	end
-
 	if oi.concentrationCost and oi.concentrationCost > 0 and oi.concentrationCurrencyID then
 		local concData = {currencyType = oi.concentrationCurrencyID, count = oi.concentrationCost}
 		local rs = rr[ni] or Acquire("IconButton", wr)
@@ -3114,9 +2908,7 @@ local function confOrderRow(s, oi, i, _cause)
 			lastIcon = rs.root
 		end
 	end
-
 	releaseIconButtons(rr, rrw, ni)
-
 	local hasPlayerMaterials = false
 	for _, rss in ipairs(sm.reagentSlotSchematics) do
 		if rss.required and not rss.cover then
@@ -3124,7 +2916,6 @@ local function confOrderRow(s, oi, i, _cause)
 			break
 		end
 	end
-
 	if hasPlayerMaterials and not missing then
 		s.materialReady:Show()
 		s.materialReadyText:Show()
@@ -3180,14 +2971,12 @@ local function confOrderList(oa, cause, rawCount)
 	ui.nextUpdateTick, ui.forceResync = GetTime() + 60, nil
 	ui.syncCount, ui.syncID, ui.orderList = oa and #oa or 0, ui.syncID + 1, oa
 	local rows, rowsW, clip, origin = ui.rows, ui.rowsW, ui.clip, ui.origin
-
 	if not ui.noOrdersText then
 		local text = ui.clip:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		text:SetPoint("CENTER", ui.clip, "CENTER", 0, 0)
 		text:SetTextColor(0.6, 0.6, 0.6)
 		ui.noOrdersText = text
 	end
-
 	local shouldUpdateHint = (cause == "rco-callback" or cause == "filter-changed" or cause == "sort")
 	if shouldUpdateHint then
 		if #oa == 0 then
@@ -3205,7 +2994,6 @@ local function confOrderList(oa, cause, rawCount)
 			ui.noOrdersText:Hide()
 		end
 	end
-
 	for i = 1, #oa do
 		local oi, s = oa[i], rows[i] or Acquire("OrderRow", clip)
 		if s and s.root then
@@ -3246,17 +3034,14 @@ function syncOrderList(cause)
 			end
 		end
 	}
-
 	if cause == "initial" or cause == "cuoc-resync" or cause == "profession-changed" then
 		orderListBackup = nil
 	end
-
 	local info = C_TradeSkillUI.GetBaseProfessionInfo()
 	if not info or not info.profession then
 		C_Timer.After(1, function() syncOrderList(cause) end)
 		return
 	end
-
 	local syncID = ui.syncID
 	if cause ~= "rco-callback" then
 		if cause == "profession-changed" then
@@ -3291,7 +3076,6 @@ function syncOrderList(cause)
 			end
 		end
 	end
-
 	local allOrders = C_CraftingOrders.GetCrafterOrders()
 	lastRawOrderCount = #allOrders
 	local oa, badData = prepareOrders(allOrders)
@@ -3318,7 +3102,6 @@ function syncOrderList(cause)
 		elseif activeFilters.profitBelow and order.profit and order.profit < (activeFilters.profitThreshold or 0) then
 			shouldDisable = true
 		end
-
 		if not activeFilters.showFilteredOrders then
 			if not shouldDisable then
 				table.insert(filteredOA, order)
@@ -3330,14 +3113,13 @@ function syncOrderList(cause)
 			table.insert(filteredOA, order)
 		end
 	end
-
 	ui.forceResync = nil
 	if ui.root and ui.root:IsShown() then
 		confOrderList(filteredOA, cause, #oa)
 	else
 		ui.orderList = filteredOA
 		if SummaryFrame and SummaryFrame:IsShown() then
-			UpdateSummaryWindow()
+			T.UpdateSummaryWindow()
 		end
 	end
 	if UpdateProfessionCurrencyDisplay then
@@ -3390,7 +3172,6 @@ do
 		bf.FavoritesSearchButton:SetShown(bshow)
 		ui.root:SetShown(show)
 	end)
-
 	function ui.cycleSortOrder(hid, reverse)
 		if ui.sortBy ~= hid then
 			ui.sortBy, ui.sortAsc = hid, not reverse
@@ -3408,7 +3189,6 @@ do
 		ui.sortArrow:SetShown(not not ui.sortBy)
 		confOrderList(ui.orderList, "sort")
 	end
-
 	function root:RegisterOrderCallback(fun, includeTicks)
 		assert(type(fun) == "function", 'Syntax: :RegisterOrderCallback(func[, includeTicks])')
 		EV.POFF_ORDER_INIT = fun
@@ -3509,14 +3289,12 @@ do
 			return b3, 3
 		end
 	end
-
 	local function DoesCurrentOrderNeedConcentration()
 		local oi = OrderView.order
 		local reqQuality = oi and oi.minQuality or 0
 		local curQualityBase = math.floor(ConcToggleButton.quality or 0) - (ConcToggleButton:GetChecked() and 1 or 0)
 		return reqQuality > 1 and not ConcToggleButton:AtMaxQuality() and curQualityBase < reqQuality
 	end
-
 	local ConcMirrorButton = CreateFrame("CheckButton", nil, OrderMultiButton, "InsecureActionButtonTemplate")
 	do
 		ConcMirrorButton:SetSize(28, 28)
@@ -3528,40 +3306,33 @@ do
 		ConcMirrorButton:GetCheckedTexture():SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
 		ConcMirrorButton:SetDisabledTexture("Interface/ICONS/UI_Concentration")
 		ConcMirrorButton:GetDisabledTexture():SetDesaturated(true)
-
 		local ico = ConcMirrorButton:CreateTexture(nil, "BACKGROUND")
 		ico:SetPoint("TOPLEFT")
 		ico:SetPoint("BOTTOMRIGHT", -2, 0)
 		ico:SetTexture("Interface/ICONS/UI_Concentration")
-
 		ConcMirrorButton:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
 		ConcMirrorButton:SetMotionScriptsWhileDisabled(true)
 		ConcMirrorButton:SetAttribute("useOnKeyDown", false)
 		ConcMirrorButton:SetAttribute("type", "click")
 		ConcMirrorButton:SetAttribute("clickbutton", ConcToggleButton)
-
 		ConcMirrorButton:SetScript("OnEnter", function(_, ...)
 			ConcToggleButton:GetScript("OnEnter")(ConcMirrorButton, ...)
 		end)
 		ConcMirrorButton:SetScript("OnLeave", function(_, ...)
 			ConcToggleButton:GetScript("OnLeave")(ConcMirrorButton, ...)
 		end)
-
 		for k in pairs(ProfessionsConcentrateToggleButtonMixin) do
 			ConcMirrorButton[k] = function(_, ...) return ConcToggleButton[k](ConcToggleButton, ...) end
 		end
 	end
-
 	local function ValidateMultiButton()
 		local mbtn, idx = GetCurrentOrderMirrorButton()
 		local isEnabled = mbtn and mbtn:IsEnabled() or false
 		OrderMultiButton:SetEnabled(isEnabled)
-
 		if mbtn and mbtn.LockHighlight and mbtn.UnlockHighlight then
 			mbtn:LockHighlight()
 			mbtn:UnlockHighlight()
 		end
-
 		if not isEnabled and idx == 2 then
 			if DoesCurrentOrderNeedConcentration() then
 				OrderMultiButton:SetText("不满足品质要求")
@@ -3577,7 +3348,6 @@ do
 					or idx == 3 and PROFESSIONS_COMPLETE_ORDER or "???")
 			end
 		end
-
 		if idx == 2 then
 			ConcMirrorButton:SetChecked(ConcToggleButton:GetChecked())
 			ConcMirrorButton:SetEnabled(ConcToggleButton:IsEnabled())
@@ -3589,25 +3359,21 @@ do
 			end
 		end
 	end
-
 	local CastBar, ClearCastBarHold = CreateFrame("Frame", nil, OrderMultiButton)
 	do
 		CastBar:SetPoint("BOTTOMLEFT", 4, 3)
 		CastBar:SetPoint("BOTTOMRIGHT", -4, 3)
 		CastBar:SetHeight(2)
 		CastBar:Hide()
-
 		local bg = CastBar:CreateTexture(nil, "BACKGROUND")
 		bg:SetColorTexture(0.2, 0.2, 0.2)
 		bg:SetHeight(2)
 		bg:SetPoint("LEFT")
 		bg:SetPoint("RIGHT")
-
 		local tex = CastBar:CreateTexture(nil, "ARTWORK")
 		tex:SetPoint("LEFT")
 		tex:SetHeight(2)
 		tex:SetColorTexture(1, 1, 1)
-
 		local trackGUID, hold
 		local function CastOnUpdate()
 			local _, _, _, st, et, isTrade, guid = UnitCastingInfo("player")
@@ -3621,7 +3387,6 @@ do
 				CastBar:Hide()
 			end
 		end
-
 		local function WatchCast(_, e, _, guid)
 			if e == "UNIT_SPELLCAST_START" and select(6, UnitCastingInfo("player")) and OrderMultiButton:IsVisible() then
 				tex:SetVertexColor(1, 0.75, 0)
@@ -3638,18 +3403,15 @@ do
 				ValidateMultiButton()
 			end
 		end
-
 		function ClearCastBarHold()
 			hold = nil
 		end
-
 		CastBar:SetScript("OnEvent", WatchCast)
 		CastBar:SetScript("OnUpdate", CastOnUpdate)
 		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
 		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
 		CastBar:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 	end
-
 	local abName, abInner = "DFCN_POFF_MagicButton"
 	do
 		local pfx, i = abName, 1
@@ -3657,47 +3419,37 @@ do
 			abName = pfx .. i
 			i = i + 1
 		end
-
 		abInner = CreateFrame("Button", abName, nil, "InsecureActionButtonTemplate")
 		abInner:SetAttribute("useOnKeyDown", false)
-
 		local pendingClickA, pendingClickB, pendingClickC = nil
 		local pendingSoundA = nil
-
 		local function setPendingClickHandlers(a, b, c)
 			pendingClickA, pendingClickB, pendingClickC = a, b, c
 		end
-
 		local function startOrder()
 			return "click", OrderView.OrderInfo.StartOrderButton
 		end
-
 		local function craftOrderA()
 			if ConcToggleButton:IsShown() and ConcToggleButton:GetChecked() and not DoesCurrentOrderNeedConcentration() then
 				return "click", ConcToggleButton
 			end
 		end
-
 		local function craftOrderB()
 			return "click", OrderView.CreateButton
 		end
-
 		local function craftOrderC()
 			local _, csp = StaticPopup_Visible("GENERIC_CONFIRMATION")
 			if csp and csp.data.text == CRAFTING_ORDERS_OWN_REAGENTS_CONFIRMATION then
 				return "click", csp:GetButton(1)
 			end
 		end
-
 		local function completeOrder()
 			return "click", OrderView.CompleteOrderButton
 		end
-
 		local function stopCasting()
 			PlaySound(12334)
 			return "macro", "/stopcasting"
 		end
-
 		abInner:SetScript("PreClick", function()
 			local at, aa
 			if pendingClickA then
@@ -3711,7 +3463,6 @@ do
 				abInner:SetAttribute("type", nil)
 			end
 		end)
-
 		OrderMultiButton:SetScript("PreClick", function()
 			if DFCN_PatronOffersDB.autoEquipProficiencyTool then
 				local order = ProfessionsFrame.OrdersPage.OrderView.order
@@ -3724,7 +3475,6 @@ do
 				GameTooltip:SetText("|cffff2000" .. SPELL_FAILED_AFFECTING_COMBAT)
 				return
 			end
-
 			local _mbtn, idx = GetCurrentOrderMirrorButton()
 			if idx == 1 then
 				setPendingClickHandlers(startOrder)
@@ -3737,7 +3487,6 @@ do
 			elseif idx == 3 then
 				setPendingClickHandlers(completeOrder)
 			end
-
 			ValidateMultiButton()
 
 			OrderMultiButton:SetAttribute("type", pendingClickA and "macro" or nil)
@@ -3745,7 +3494,6 @@ do
 				PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 			end
 		end)
-
 		OrderMultiButton:SetScript("PostClick", function()
 			local sid, ok, esh
 			sid, pendingSoundA = pendingSoundA
@@ -3758,26 +3506,21 @@ do
 			end
 		end)
 	end
-
 	OrderMultiButton:SetAttribute("useOnKeyDown", false)
 	OrderMultiButton:SetAttribute("type", "macro")
 	OrderMultiButton:SetAttribute("macrotext", SLASH_STOPCASTING1 .. "\n" .. (SLASH_CLICK1 .. " " .. abName .. "\n"):rep(3))
 	OrderMultiButton:SetHeight(32)
 	OrderMultiButton:SetPoint("BOTTOM", 4, 50)
 	OrderMultiButton:SetText("Magic Button")
-
 	local function ApplyOrderMultiButtonSkin()
 		if not OrderMultiButton then return end
-
 		local E = _G.ElvUI and unpack(_G.ElvUI)
 		local isElvUI = E and E.Skins
-
 		if isElvUI then
 			OrderMultiButton:SetNormalTexture("")
 			OrderMultiButton:SetPushedTexture("")
 			OrderMultiButton:SetDisabledTexture("")
 			OrderMultiButton:SetHighlightTexture("")
-
 			for i = 1, OrderMultiButton:GetNumRegions() do
 				local region = select(i, OrderMultiButton:GetRegions())
 				if region and region:GetObjectType() == "Texture" then
@@ -3785,44 +3528,36 @@ do
 					region:Hide()
 				end
 			end
-
 			local border = OrderMultiButton:CreateTexture(nil, "BORDER")
 			border:SetAllPoints()
 			border:SetColorTexture(0.085, 0.085, 0.085, 1)
-
 			local highlight = OrderMultiButton:CreateTexture(nil, "HIGHLIGHT")
 			highlight:SetAllPoints()
 			highlight:SetColorTexture(1, 1, 1, 0.3)
-
 			OrderMultiButton:SetNormalFontObject("GameFontNormal")
 			OrderMultiButton:SetHighlightFontObject("GameFontHighlight")
 			OrderMultiButton:SetDisabledFontObject("GameFontDisable")
-
 			local fontString = OrderMultiButton:GetFontString()
 			if fontString then
 				fontString:SetTextColor(1, 0.82, 0, 1)
 				fontString:ClearAllPoints()
 				fontString:SetPoint("CENTER")
 			end
-
 			OrderMultiButton:SetScript("OnEnable", function(self)
 				if self:GetFontString() then
 					self:GetFontString():SetTextColor(1, 0.82, 0, 1)
 				end
 			end)
-
 			OrderMultiButton:SetScript("OnDisable", function(self)
 				if self:GetFontString() then
 					self:GetFontString():SetTextColor(1, 0, 0, 1)
 				end
 			end)
-
 			OrderMultiButton:SetScript("OnEnter", function(self)
 				if self:IsEnabled() and self:GetFontString() then
 					self:GetFontString():SetTextColor(1, 1, 1, 1)
 				end
 			end)
-
 			OrderMultiButton:SetScript("OnLeave", function(self)
 				if self:IsEnabled() and self:GetFontString() then
 					self:GetFontString():SetTextColor(1, 0.82, 0, 1)
@@ -3845,23 +3580,19 @@ do
 			self:SetScript("OnUpdate", nil)
 		end
 	end)
-
 	local conParent = CreateFrame("Frame", nil, OrderInfo.StartOrderButton:GetParent())
 	conParent:SetAllPoints()
 	OrderInfo.StartOrderButton:SetParent(conParent)
-
 	local function FixHighlightFont(b)
 		if b and b.LockHighlight and b.UnlockHighlight then
 			b:LockHighlight()
 			b:UnlockHighlight()
 		end
 	end
-
 	OrderMultiButton:HookScript("OnShow", function()
 		conParent:Hide()
 		ValidateMultiButton()
 	end)
-
 	OrderMultiButton:HookScript("OnHide", function()
 		conParent:Show()
 		OrderMultiButton:Hide()
@@ -3870,11 +3601,9 @@ do
 			GameTooltip:Hide()
 		end
 	end)
-
 	local MirrorOnEnter
 	do
 		local mirroredOnEnterFor
-
 		local function MirrorOnLeave(self)
 			local onLeave = mirroredOnEnterFor and mirroredOnEnterFor:GetScript("OnLeave")
 			if onLeave then
@@ -3885,12 +3614,10 @@ do
 				GameTooltip:Hide()
 			end
 		end
-
 		function MirrorOnEnter(self, ...)
 			if OrderMultiButton:GetText() == "你的材料不足" or OrderMultiButton:GetText() == "不满足品质要求" then
 				return
 			end
-
 			local m = GetCurrentOrderMirrorButton()
 			local mOnEnter = m and m:GetScript("OnEnter")
 			if mirroredOnEnterFor and mirroredOnEnterFor ~= m then
@@ -3901,11 +3628,9 @@ do
 				mOnEnter(m, ...)
 			end
 		end
-
 		OrderMultiButton:SetScript("OnEnter", MirrorOnEnter)
 		OrderMultiButton:SetScript("OnLeave", MirrorOnLeave)
 	end
-
 	hooksecurefunc(OrderView, "SetOrderState", function(self)
 		if self ~= OrderView then return end
 		ValidateMultiButton()
@@ -3913,10 +3638,8 @@ do
 			MirrorOnEnter(OrderMultiButton)
 		end
 	end)
-
 	hooksecurefunc(OrderView, "UpdateCreateButton", ValidateMultiButton)
 	hooksecurefunc(OrderView, "UpdateStartOrderButton", ValidateMultiButton)
-
 	hooksecurefunc(OrderView, "SetOrder", function(_, order)
 		local orderType = order and order.orderType
 		OrderMultiButton:SetShown(orderType and orderType >= 0 and orderType <= 3)
@@ -3927,7 +3650,6 @@ local SUMMARY_ORDER_COLUMN_WIDTH = 300
 local SUMMARY_COST_COLUMN_WIDTH = 90
 local SUMMARY_REWARD_COLUMN_WIDTH = 90
 local SUMMARY_TOTAL_WIDTH = SUMMARY_ORDER_COLUMN_WIDTH + SUMMARY_COST_COLUMN_WIDTH + SUMMARY_REWARD_COLUMN_WIDTH + 20
-
 if not DFCN_PatronOffersDB.summaryFramePosition then
 	DFCN_PatronOffersDB.summaryFramePosition = {"RIGHT", "UIParent", "RIGHT", -20, 0}
 end
@@ -3943,33 +3665,66 @@ local function SafeViewOrder(orderInfo)
 	return true
 end
 
-local function OpenOrderFromSummaryRow(orderInfo)
-	if not orderInfo then return false end
+local function OpenOrderWithValidation(orderInfo)
+	if not orderInfo then return end
+	local targetOrderID = orderInfo.orderID
 	local recipeID = orderInfo.recipeInfo.recipeID
-	if recipeID then
-		local professionInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
-		if professionInfo and professionInfo.parentProfessionID then
-			local tradeSkillID = professionInfo.parentProfessionID
-			C_TradeSkillUI.OpenTradeSkill(tradeSkillID)
-			C_Timer.After(0.2, function()
-				ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
-				local claimed = C_CraftingOrders.GetClaimedOrder()
-				if claimed and claimed.orderID == orderInfo.orderID then
-					orderInfo = claimed
-				end
-				SafeViewOrder(orderInfo)
-			end)
-			return true
+	if not recipeID then return end
+	local professionInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
+	if not (professionInfo and professionInfo.parentProfessionID) then return end
+	local tradeSkillID = professionInfo.parentProfessionID
+	C_TradeSkillUI.OpenTradeSkill(tradeSkillID)
+	C_Timer.After(0.2, function()
+		if ProfessionsFrame.OrdersPage then
+			ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
 		end
-	end
-	return false
+		local checkCount = 0
+		local maxChecks = 30
+		local function check()
+			checkCount = checkCount + 1
+			if not ProfessionsFrame or not ProfessionsFrame:IsShown() then return end
+			local claimed = C_CraftingOrders.GetClaimedOrder()
+			if claimed then
+				if claimed.orderID == targetOrderID then
+					SafeViewOrder(claimed)
+					return
+				else
+					local itemLink = "[未知物品]"
+					if claimed.itemID then
+						local displayItemID = claimed.itemID
+						if claimed.minQuality and claimed.minQuality > 0 then
+							local recipeInfo = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(claimed.skillLineAbilityID, 2)
+							if recipeInfo and recipeInfo.qualityItemIDs and recipeInfo.qualityItemIDs[claimed.minQuality] then
+								displayItemID = recipeInfo.qualityItemIDs[claimed.minQuality]
+							end
+						end
+						local _, link = GetItemInfo(displayItemID)
+						itemLink = link or ("|Hitem:" .. displayItemID .. "|h[物品]|h")
+					end
+					print("|T5747318:14:14|t|cff00ffff [提醒]|r 已接订单|A:CampCollection-icon-star:14:14|a" .. itemLink .. " 未完成，请先完成或取消该订单。")
+					SafeViewOrder(claimed)
+					return
+				end
+			end
+			local allOrders = C_CraftingOrders.GetCrafterOrders()
+			for _, o in ipairs(allOrders) do
+				if o.orderID == targetOrderID then
+					SafeViewOrder(o)
+					return
+				end
+			end
+			if checkCount < maxChecks then
+				C_Timer.NewTimer(0.1, check)
+			end
+		end
+		check()
+	end)
 end
 
 local SummaryFrame = CreateFrame("Frame", "PatronOffersSummary", UIParent)
 SummaryFrame:SetSize(SUMMARY_TOTAL_WIDTH, 300)
 SummaryFrame:EnableKeyboard(true)
 SummaryFrame:SetPropagateKeyboardInput(true)
-
 if DFCN_PatronOffersDB.summaryFramePosition then
 	SummaryFrame:SetPoint(unpack(DFCN_PatronOffersDB.summaryFramePosition))
 else
@@ -3984,36 +3739,28 @@ SummaryFrame:RegisterForDrag("LeftButton")
 SummaryFrame:SetScript("OnDragStart", SummaryFrame.StartMoving)
 SummaryFrame:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
-
 	local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
 	local relativeToName = relativeTo and relativeTo:GetName()
 	DFCN_PatronOffersDB.summaryFramePosition = {point, relativeToName, relativePoint, xOfs, yOfs}
-
 	local screenWidth, screenHeight = GetScreenWidth(), GetScreenHeight()
 	local left, bottom, width, height = self:GetRect()
 	if not left then return end
-
 	local right = left + width
 	local top = bottom + height
-
 	local deltaX, deltaY = 0, 0
-
 	if left < 0 then
 		deltaX = -left
 	elseif right > screenWidth then
 		deltaX = screenWidth - right
 	end
-
 	if bottom < 0 then
 		deltaY = -bottom
 	elseif top > screenHeight then
 		deltaY = screenHeight - top
 	end
-
 	if deltaX ~= 0 or deltaY ~= 0 then
 		self:ClearAllPoints()
 		self:SetPoint(point, relativeTo or UIParent, relativePoint, xOfs + deltaX, yOfs + deltaY)
-
 		local newPoint, newRelativeTo, newRelativePoint, newX, newY = self:GetPoint()
 		local newRelativeToName = newRelativeTo and newRelativeTo:GetName()
 		DFCN_PatronOffersDB.summaryFramePosition = {newPoint, newRelativeToName, newRelativePoint, newX, newY}
@@ -4024,7 +3771,6 @@ SummaryFrame:Hide()
 local bg = SummaryFrame:CreateTexture(nil, "BACKGROUND")
 bg:SetAllPoints()
 bg:SetColorTexture(0.0, 0.0, 0.0, 0.8)
-
 local titleBar = CreateFrame("Frame", nil, SummaryFrame)
 titleBar:SetHeight(26)
 titleBar:SetPoint("TOPLEFT", 5, -5)
@@ -4032,27 +3778,23 @@ titleBar:SetPoint("TOPRIGHT", -5, -5)
 local titleBarBg = titleBar:CreateTexture(nil, "BACKGROUND")
 titleBarBg:SetAllPoints()
 titleBarBg:SetColorTexture(0, 0, 0, 0.0)
-
 local leftIcon = titleBar:CreateTexture(nil, "OVERLAY")
 leftIcon:SetSize(18, 18)
 leftIcon:SetPoint("LEFT", titleBar, "LEFT", 5, 0)
 leftIcon:SetTexture("Interface\\MINIMAP\\TRACKING\\Auctioneer")
 SummaryFrame.leftIcon = leftIcon
-
 local leftDataText = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 leftDataText:SetPoint("LEFT", leftIcon, "RIGHT", 1, 0)
 leftDataText:SetText("拍卖数据: ")
 leftDataText:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
 leftDataText:SetTextColor(1, 1, 1)
 SummaryFrame.leftDataText = leftDataText
-
 local centerTitleText = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 centerTitleText:SetPoint("CENTER")
 centerTitleText:SetText("客人订单购物助手")
 centerTitleText:SetFont(GameFontNormal:GetFont(), 16, "OUTLINE")
 centerTitleText:SetTextColor(1, 1, 0.8)
 SummaryFrame.centerTitleText = centerTitleText
-
 local closeBtn = CreateFrame("Button", nil, titleBar)
 closeBtn:SetPoint("RIGHT", -2, 0)
 closeBtn:SetSize(24, 24)
@@ -4086,35 +3828,29 @@ local headerFrame = CreateFrame("Frame", nil, SummaryFrame)
 headerFrame:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, -5)
 headerFrame:SetPoint("TOPRIGHT", titleBar, "BOTTOMRIGHT", 0, -5)
 headerFrame:SetHeight(20)
-
 local function CreateSortableHeader(parent, text, columnId, width)
 	local btn = CreateFrame("Button", nil, parent)
 	btn:SetSize(width, 20)
 	btn.columnId = columnId
-
 	local textLabel = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	textLabel:SetText(text)
 	textLabel:SetTextColor(1, 1, 0.8)
 	textLabel:SetJustifyH("LEFT")
 	textLabel:SetPoint("LEFT", 5, 0)
 	btn.textLabel = textLabel
-
 	btn.arrow = btn:CreateTexture(nil, "ARTWORK")
 	btn.arrow:SetAtlas("auctionhouse-ui-sortarrow", true)
 	btn.arrow:SetSize(10, 10)
 	btn.arrow:SetPoint("LEFT", textLabel, "RIGHT", 2, 0)
 	btn.arrow:Hide()
-
 	btn:SetScript("OnClick", function(_, button)
 		ui.cycleSortOrder(btn.columnId, button == "RightButton")
 	end)
-
 	local tooltips = {
 		[1] = "|cFF00FF00订单名称|r\n显示你要制作的物品\n点击按物品ID排序",
 		[2] = "|cFF00FF00估算利润|r\n总收入减去材料成本\n|cFF00FF00绿赚|r|cFFFF0000红亏|r 点击可排序",
 		[3] = "|cFF00FF00订单奖励|r\n从订单可获得的金币及物品\n点击按金币排序"
 	}
-
 	btn:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		GameTooltip:SetText(tooltips[columnId], nil, nil, nil, nil, true)
@@ -4123,7 +3859,6 @@ local function CreateSortableHeader(parent, text, columnId, width)
 	btn:SetScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
-
 	return btn
 end
 
@@ -4131,17 +3866,13 @@ local craftHeader = CreateSortableHeader(headerFrame, L"You craft/provide:", 1, 
 craftHeader:SetPoint("LEFT", 0, 0)
 ui.summaryCraftHeader = craftHeader
 craftHeader.baseText = L"You craft/provide:"
-
 local costHeader = CreateSortableHeader(headerFrame, L"Profit:", 2, SUMMARY_COST_COLUMN_WIDTH)
 costHeader:SetPoint("LEFT", craftHeader, "RIGHT", 0, 0)
-
 local rewardHeader = CreateSortableHeader(headerFrame, L"You receive:", 3, SUMMARY_REWARD_COLUMN_WIDTH)
 rewardHeader:SetPoint("LEFT", costHeader, "RIGHT", 0, 0)
-
 local scrollFrame = CreateFrame("ScrollFrame", "POFFSummaryScroll", SummaryFrame)
 scrollFrame:SetPoint("TOPLEFT", headerFrame, "BOTTOMLEFT", 5, -5)
 scrollFrame:SetPoint("BOTTOMRIGHT", -5, 5)
-
 local scrollBar = CreateFrame("Slider", "POFFSummaryScrollBar", scrollFrame, "UIPanelScrollBarTemplate")
 scrollBar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", -15, -12)
 scrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", -15, 12)
@@ -4150,11 +3881,9 @@ scrollBar:SetMinMaxValues(0, 100)
 scrollBar:SetValueStep(1)
 scrollBar:SetValue(0)
 scrollBar:Hide()
-
 local scrollBg = scrollBar:CreateTexture(nil, "BACKGROUND")
 scrollBg:SetAllPoints(scrollBar)
 scrollBg:SetColorTexture(0.1, 0.1, 0.1, 0.7)
-
 scrollFrame:EnableMouseWheel(true)
 scrollFrame:SetScript("OnMouseWheel", function(self, delta)
 	local currentValue = scrollBar:GetValue()
@@ -4167,7 +3896,6 @@ scrollFrame:SetScript("OnMouseWheel", function(self, delta)
 	end
 	scrollBar:SetValue(newValue)
 end)
-
 local materialsContainer = CreateFrame("Frame", nil, SummaryFrame)
 materialsContainer:SetPoint("TOP", scrollFrame, "BOTTOM", 0, -5)
 materialsContainer:SetPoint("LEFT", SummaryFrame, "LEFT", 0, 0)
@@ -4176,37 +3904,31 @@ materialsContainer:SetHeight(55)
 materialsContainer:Hide()
 SummaryFrame.materialsContainer = materialsContainer
 materialsContainer:EnableMouse(true)
-
 local bgTex = materialsContainer:CreateTexture(nil, "BACKGROUND")
 bgTex:SetAllPoints()
 bgTex:SetColorTexture(0.0, 0.0, 0.0, 0.8)
 materialsContainer.bgTex = bgTex
-
 local divider = materialsContainer:CreateTexture(nil, "OVERLAY")
 divider:SetPoint("TOPLEFT", materialsContainer, "TOPLEFT", 0, 0)
 divider:SetPoint("TOPRIGHT", materialsContainer, "TOPRIGHT", 0, 0)
 divider:SetHeight(1)
 divider:SetColorTexture(0.6, 0.6, 0.6, 0.8)
 materialsContainer.divider = divider
-
 local contentContainer = CreateFrame("Frame", nil, materialsContainer)
 contentContainer:SetPoint("TOPLEFT", materialsContainer, "TOPLEFT", 5, -5)
 contentContainer:SetPoint("TOPRIGHT", materialsContainer, "TOPRIGHT", -5, -5)
 contentContainer:SetHeight(45)
 materialsContainer.contentContainer = contentContainer
-
 local titleText = contentContainer:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 titleText:SetPoint("LEFT", 3, 2)
 titleText:SetText("|A:Perks-ShoppingCart:20:20|a汇总")
 titleText:SetTextColor(1, 0.82, 0, 1)
 titleText:SetFont(GameFontNormal:GetFont(), 16, "OUTLINE")
 materialsContainer.titleText = titleText
-
 local tooltipButton = CreateFrame("Button", nil, contentContainer)
 tooltipButton:SetPoint("LEFT", titleText, "LEFT", 0, 0)
 tooltipButton:SetSize(titleText:GetStringWidth() + 10, 24)
 tooltipButton:EnableMouse(true)
-
 tooltipButton:SetScript("OnEnter", function(self)
 	titleText:SetTextColor(0, 1, 0)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -4217,52 +3939,41 @@ tooltipButton:SetScript("OnEnter", function(self)
 	end
 	GameTooltip:Show()
 end)
-
 tooltipButton:SetScript("OnLeave", function()
 	titleText:SetTextColor(1, 0.82, 0)
 	GameTooltip:Hide()
 end)
 
-tooltipButton:SetScript("OnClick", function(self, button)
-	if button ~= "LeftButton" then return end
-
+local function PerformOneClickShopping()
 	if not HAS_AUCTIONATOR then
 		print("|T5747318:14:14|t|cff00ffff [提醒]|r 请先安装 Auctionator 插件以使用一键购物功能。")
 		return
 	end
-
 	if not AuctionHouseFrame or not AuctionHouseFrame:IsShown() then
-		print("|T5747318:14:14|t|cff00ffff [提醒]|r 请先打开拍卖行，然后再点击此按钮。")
+		print("|T5747318:14:14|t|cff00ffff [提醒]|r 请先打开拍卖行，然后再执行此操作。")
 		return
 	end
-
-	local needs = SummaryFrame.currentMaterialNeeds
+	local needs = SummaryFrame and SummaryFrame.currentMaterialNeeds
 	if not needs or next(needs) == nil then
 		print("|T5747318:14:14|t|cff00ffff [提醒]|r 当前没有需要购买的材料。")
 		return
 	end
-
 	local searchTerms = {}
 	local excludedCount = 0
-
 	for itemID, data in pairs(needs) do
 		if itemID ~= -1 then
 			local reagents = data.reagents
 			if reagents then
 				local allVersions = GetQualityVersionsFromReagents(reagents)
-
 				local vendorPrice = nil
 				if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID > 0 then
 					vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
 				end
-
 				local ahPrice = nil
 				if HAS_AUCTIONATOR then
 					ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
 				end
-
 				local buyFromVendor = vendorPrice and vendorPrice > 0 and (not ahPrice or vendorPrice <= ahPrice)
-
 				if buyFromVendor then
 					excludedCount = excludedCount + 1
 				else
@@ -4292,17 +4003,23 @@ tooltipButton:SetScript("OnClick", function(self, button)
 			end
 		end
 	end
-
 	if excludedCount > 0 then
 		print(string.format("|T5747318:14:14|t|cff00ffff [提醒]|r 已将 %d 种NPC售卖材料从购物清单内移除，请从对应专业供应商处购买。", excludedCount))
 	end
-
 	if #searchTerms == 0 then
 		return
 	end
+	local success, err = pcall(Auctionator.API.v1.MultiSearchAdvanced, "DFCN_PatronOffers", searchTerms)
+	if not success then
+		print("|T5747318:14:14|t|cffff0000 [错误]|r 自动购物失败，请稍后再试或手动点击汇总按钮。")
+	else
+		print(string.format("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动创建临时购物清单，共包含 %d 种材料。", #searchTerms))
+	end
+end
 
-	Auctionator.API.v1.MultiSearchAdvanced("DFCN_PatronOffers", searchTerms)
-	print(string.format("|T5747318:14:14|t|cff00ffff [提醒]|r 已自动创建临时购物清单，共包含 %d 种材料。", #searchTerms))
+tooltipButton:SetScript("OnClick", function(self, button)
+	if button ~= "LeftButton" then return end
+	PerformOneClickShopping()
 end)
 
 local pendingPurchase = {
@@ -4321,29 +4038,28 @@ local successFrame = CreateFrame("Frame")
 successFrame:RegisterEvent("COMMODITY_PURCHASE_SUCCEEDED")
 successFrame:SetScript("OnEvent", function(self, event)
 	if event ~= "COMMODITY_PURCHASE_SUCCEEDED" then return end
-
 	local itemID = pendingPurchase.itemID
 	local quantity = pendingPurchase.quantity
 	if not itemID or not quantity then
 		return
 	end
-
+	pendingPurchases[itemID] = (pendingPurchases[itemID] or 0) + quantity
+	if SummaryFrame and SummaryFrame:IsShown() then
+		T.UpdateSummaryWindow()
+	end
 	C_Timer.After(0.2, function()
 		if not HAS_AUCTIONATOR then
 			pendingPurchase.itemID = nil
 			pendingPurchase.quantity = nil
 			return
 		end
-
 		local shoppingListName = "DFCN_PatronOffers (暂时)"
-
 		local ok, items = pcall(Auctionator.API.v1.GetShoppingListItems, "DFCN_PatronOffers", shoppingListName)
 		if not ok or not items or #items == 0 then
 			pendingPurchase.itemID = nil
 			pendingPurchase.quantity = nil
 			return
 		end
-
 		local itemName = C_Item.GetItemInfo(itemID)
 		if not itemName then
 			pendingPurchase.itemID = nil
@@ -4366,16 +4082,13 @@ successFrame:SetScript("OnEvent", function(self, event)
 				break
 			end
 		end
-
 		if not oldSearchString then
 			pendingPurchase.itemID = nil
 			pendingPurchase.quantity = nil
 			return
 		end
-
 		local oldTerms = Auctionator.API.v1.ConvertFromSearchString("DFCN_PatronOffers", oldSearchString)
 		local newQuantity = (oldTerms.quantity or 0) - quantity
-
 		if newQuantity > 0 then
 			local newTerms = {
 				searchString = plainName,
@@ -4390,14 +4103,12 @@ successFrame:SetScript("OnEvent", function(self, event)
 		else
 			Auctionator.API.v1.DeleteShoppingListItem("DFCN_PatronOffers", shoppingListName, oldSearchString)
 		end
-
 		local updatedItems = Auctionator.API.v1.GetShoppingListItems("DFCN_PatronOffers", shoppingListName)
 		if #updatedItems > 0 then
 			Auctionator.API.v1.CreateShoppingList("DFCN_PatronOffers", shoppingListName, updatedItems)
 		else
 			Auctionator.Shopping.ListManager:Delete(shoppingListName)
 		end
-
 		pendingPurchase.itemID = nil
 		pendingPurchase.quantity = nil
 	end)
@@ -4418,122 +4129,63 @@ materialsLayout:SetPoint("RIGHT", -3, 0)
 materialsLayout:SetHeight(30)
 SummaryFrame.materialsLayout = materialsLayout
 materialsLayout:EnableMouse(true)
-
 SummaryFrame.summaryMaterialsIcons = {}
-
 local content = CreateFrame("Frame", nil, scrollFrame)
 content:SetSize(SUMMARY_ORDER_COLUMN_WIDTH + SUMMARY_COST_COLUMN_WIDTH + SUMMARY_REWARD_COLUMN_WIDTH, 100)
 scrollFrame:SetScrollChild(content)
-
 if not SummaryFrame.rows then
 	SummaryFrame.rows = {}
 end
 local rows = SummaryFrame.rows
-
 local function CreateSummaryOrderRow(parent)
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetSize(SUMMARY_ORDER_COLUMN_WIDTH + SUMMARY_COST_COLUMN_WIDTH + SUMMARY_REWARD_COLUMN_WIDTH, 54)
-
 	local ib = Acquire("IconButton", row)
 	ib.root:SetSize(40, 40)
 	ib.root:SetPoint("TOPLEFT", 2, -7)
 	row.mainIcon = ib
-
 	local statusText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	statusText:SetPoint("TOPLEFT", ib.root, "TOPRIGHT", 4, 0)
 	statusText:SetHeight(14)
 	statusText:SetJustifyH("LEFT")
 	row.statusText = statusText
-
 	local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	nameText:SetPoint("TOPLEFT", ib.root, "TOPRIGHT", 4, 0)
 	nameText:SetJustifyH("LEFT")
 	nameText:SetWidth(SUMMARY_ORDER_COLUMN_WIDTH - 45)
 	nameText:SetHeight(16)
 	row.nameText = nameText
-
 	row.reagents = {}
 	row.rewards = {}
-
 	local allReagentsText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	allReagentsText:SetPoint("TOPLEFT", nameText, "BOTTOMLEFT", 0, -2)
 	allReagentsText:SetText("|A:Professions-Icon-Customer:19:21:|a |cffc8c8c8" .. PROFESSIONS_CUSTOMER_ORDER_REAGENTS_ALL)
 	allReagentsText:SetJustifyH("LEFT")
 	allReagentsText:Hide()
 	row.allReagentsText = allReagentsText
-
 	local reagentsContainer = CreateFrame("Frame", nil, row)
 	reagentsContainer:SetPoint("TOPLEFT", nameText, "BOTTOMLEFT", 0, -4)
 	reagentsContainer:SetHeight(28)
 	row.reagentsContainer = reagentsContainer
-
 	local costText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	costText:SetPoint("TOPLEFT", SUMMARY_ORDER_COLUMN_WIDTH + 5, -18)
 	costText:SetWidth(SUMMARY_COST_COLUMN_WIDTH - 10)
 	costText:SetJustifyH("LEFT")
 	row.costText = costText
-
 	local rewardText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	rewardText:SetPoint("TOPLEFT", SUMMARY_ORDER_COLUMN_WIDTH + SUMMARY_COST_COLUMN_WIDTH + 5, -3)
 	rewardText:SetWidth(SUMMARY_REWARD_COLUMN_WIDTH - 10)
 	rewardText:SetJustifyH("LEFT")
 	row.rewardText = rewardText
-
 	local bg = row:CreateTexture(nil, "BACKGROUND")
 	bg:SetAllPoints()
 	bg:SetColorTexture(1, 1, 1, 0.05)
 	row.bg = bg
-
 	row:SetScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" and not IsShiftKeyDown() then
-			local orderInfo = self.orderInfo
-			if orderInfo then
-				local recipeID = orderInfo.recipeInfo.recipeID
-				if recipeID then
-					local professionInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
-					if professionInfo and professionInfo.parentProfessionID then
-						local tradeSkillID = professionInfo.parentProfessionID
-						C_TradeSkillUI.OpenTradeSkill(tradeSkillID)
-						C_Timer.After(0.2, function()
-							ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
-							local claimed = C_CraftingOrders.GetClaimedOrder()
-							if claimed and claimed.orderID == orderInfo.orderID then
-								orderInfo = claimed
-							end
-
-							local claimed = C_CraftingOrders.GetClaimedOrder()
-
-							if claimed and claimed.orderID ~= orderInfo.orderID then
-								local itemLink = "[未知物品]"
-
-								if claimed.itemID then
-									local displayItemID = claimed.itemID
-									if claimed.minQuality and claimed.minQuality > 0 then
-										local recipeInfo = C_TradeSkillUI.GetRecipeInfoForSkillLineAbility(claimed.skillLineAbilityID, 2)
-										if recipeInfo and recipeInfo.qualityItemIDs and recipeInfo.qualityItemIDs[claimed.minQuality] then
-											displayItemID = recipeInfo.qualityItemIDs[claimed.minQuality]
-										end
-									end
-									local _, link = GetItemInfo(displayItemID)
-									itemLink = link or ("|Hitem:" .. displayItemID .. "|h[物品]|h")
-								end
-
-								print("|T5747318:14:14|t|cff00ffff [提醒]|r 已接订单|A:CampCollection-icon-star:14:14|a" .. itemLink .. " 未完成，请先完成或取消该订单。")
-								SafeViewOrder(claimed)
-							else
-								SafeViewOrder(orderInfo)
-							end
-						end)
-					else
-						print("无法获取 parentProfessionID，recipeID:", recipeID)
-					end
-				else
-					print("订单缺少 recipeID")
-				end
-			end
+			OpenOrderWithValidation(self.orderInfo)
 		end
 	end)
-
 	return row
 end
 
@@ -4542,7 +4194,7 @@ local function FormatGoldString(gold)
 	return GetMoneyString(gold, true)
 end
 
-local function UpdateSummaryWindow()
+function T.UpdateSummaryWindow()
 	if not SummaryFrame.rows then
 		SummaryFrame.rows = {}
 	end
@@ -4565,7 +4217,6 @@ local function UpdateSummaryWindow()
 			return "请先扫描"
 		end
 	end
-
 	local function GetColoredFreshness(freshness)
 		if freshness == "今天" then
 			return "|cFF00FF00" .. freshness .. "|r"
@@ -4583,7 +4234,6 @@ local function UpdateSummaryWindow()
 		end
 		return freshness
 	end
-
 	local dataText = ""
 	if HAS_AUCTIONATOR then
 		local freshness = GetDataFreshness()
@@ -4592,15 +4242,12 @@ local function UpdateSummaryWindow()
 	else
 		dataText = "拍卖数据: |cFFFF0000无|r"
 	end
-
 	if SummaryFrame.leftDataText then
 		SummaryFrame.leftDataText:SetText(dataText)
 	end
-
 	if SummaryFrame.centerTitleText then
 		SummaryFrame.centerTitleText:SetText("客人订单购物助手")
 	end
-
 	for _, orderInfo in ipairs(ui.orderList) do
 		local hasPlayerReagents = false
 		if orderInfo.recipeSchematic then
@@ -4615,13 +4262,11 @@ local function UpdateSummaryWindow()
 			table.insert(filteredOrders, orderInfo)
 		end
 	end
-
 	for _, orderInfo in ipairs(filteredOrders) do
 		if checkedOrders[orderInfo.orderID] == nil then
 			checkedOrders[orderInfo.orderID] = true
 		end
 	end
-
 	local materialNeeds = {}
 	local totalConcentration = 0
 	for _, orderInfo in ipairs(filteredOrders) do
@@ -4654,17 +4299,36 @@ local function UpdateSummaryWindow()
 			end
 		end
 	end
-
+	for itemID, _ in pairs(materialNeeds) do
+		if lastBagCount[itemID] == nil then
+			lastBagCount[itemID] = GetItemCount(itemID, true)
+		end
+	end
+	for itemID, pendingCount in pairs(pendingPurchases) do
+		local currentCount = GetItemCount(itemID, true)
+		local lastCount = lastBagCount[itemID] or 0
+		local delta = currentCount - lastCount
+		if delta > 0 then
+			local newPending = pendingCount - delta
+			if newPending <= 0 then
+				pendingPurchases[itemID] = nil
+			else
+				pendingPurchases[itemID] = newPending
+			end
+		end
+		lastBagCount[itemID] = currentCount
+	end
 	for itemID, data in pairs(materialNeeds) do
 		if itemID ~= -1 then
 			local playerHas = GetReagentCount(itemID, data.quality)
+			local pending = pendingPurchases[itemID] or 0
+			playerHas = playerHas + pending
 			data.count = math.max(0, data.count - playerHas)
 			if data.count == 0 then
 				materialNeeds[itemID] = nil
 			end
 		end
 	end
-
 	if totalConcentration > 0 then
 		materialNeeds[-1] = {
 			count = totalConcentration,
@@ -4672,9 +4336,45 @@ local function UpdateSummaryWindow()
 			isConcentration = true,
 		}
 	end
-
 	SummaryFrame.currentMaterialNeeds = materialNeeds
-
+	if HAS_AUCTIONATOR and not InCombatLockdown() then
+		if not filteredOrders then return end
+		local tier2Items = {}
+		for _, orderInfo in ipairs(filteredOrders) do
+			if checkedOrders[orderInfo.orderID] then
+				local schematic = orderInfo.recipeSchematic
+				if schematic then
+					for _, slot in ipairs(schematic.reagentSlotSchematics) do
+						if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
+							for _, reagent in ipairs(slot.reagents) do
+								local itemID = reagent.itemID
+								if itemID then
+									local _, link = GetItemInfo(itemID)
+									if link and link:find("Quality%-12%-Tier2") then
+										tier2Items[itemID] = true
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		local allHaveVendor = true
+		for itemID, _ in pairs(tier2Items) do
+			local vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID("DFCN_PatronOffers", itemID)
+			if not vendorPrice then
+				allHaveVendor = false
+				break
+			end
+		end
+		if allHaveVendor and next(tier2Items) then
+			if AUCTIONATOR_VENDOR_PRICE_CACHE then
+				wipe(AUCTIONATOR_VENDOR_PRICE_CACHE)
+			end
+			print("|T5747318:14:14|t|cffff0000 [错误]|r 当前Auctionator数据库因进入过MDI比赛服导致价格被污染，已自动清除Auctionator的NPC售卖数据库，|cff00ff00请手动/reload后生效|r")
+		end
+	end
 	for i = #filteredOrders + 1, #rows do
 		local row = rows[i]
 		if row then
@@ -4682,16 +4382,13 @@ local function UpdateSummaryWindow()
 			row:ClearAllPoints()
 		end
 	end
-
 	if not ui or not ui.orderList then
 		return false
 	end
-
 	local orderCount = #filteredOrders
 	if orderCount == 0 then
 		return false
 	end
-
 	craftHeader.arrow:SetShown(ui.sortBy == 1)
 	costHeader.arrow:SetShown(ui.sortBy == 2)
 	rewardHeader.arrow:SetShown(ui.sortBy == 3)
@@ -4700,20 +4397,16 @@ local function UpdateSummaryWindow()
 		costHeader.arrow:SetTexCoord(0, 1, ui.sortAsc and 1 or 0, ui.sortAsc and 0 or 1)
 		rewardHeader.arrow:SetTexCoord(0, 1, ui.sortAsc and 1 or 0, ui.sortAsc and 0 or 1)
 	end
-
 	local rowHeight = 54
 	local currentY = 0
-
 	local claimedOrder = C_CraftingOrders.GetClaimedOrder()
 	local claimedOrderID = claimedOrder and claimedOrder.orderID
-
 	for i, orderInfo in ipairs(filteredOrders) do
 		local row = rows[i]
 		if not row then
 			row = CreateSummaryOrderRow(content)
 			rows[i] = row
 		end
-
 		if not row.checkMark then
 			local checkMark = row:CreateTexture(nil, "OVERLAY")
 			checkMark:SetSize(22, 22)
@@ -4721,7 +4414,6 @@ local function UpdateSummaryWindow()
 			checkMark:SetVertexColor(0, 1, 0)
 			checkMark:Hide()
 			row.checkMark = checkMark
-
 			local checkText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 			checkText:SetText("材料已齐备")
 			checkText:SetFont(GameFontNormal:GetFont(), 14)
@@ -4729,13 +4421,10 @@ local function UpdateSummaryWindow()
 			checkText:Hide()
 			row.checkMarkText = checkText
 		end
-
 		row.orderInfo = orderInfo
 		row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -currentY)
 		row:Show()
-
 		local missing = IsOrderMissingReagents(orderInfo)
-
 		local hasPlayerReagents = false
 		if orderInfo.recipeSchematic then
 			for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
@@ -4748,12 +4437,10 @@ local function UpdateSummaryWindow()
 		if row.allReagentsText then
 			row.allReagentsText:SetShown(not hasPlayerReagents)
 		end
-
 		local orderName = orderInfo.requestName
 		local rei = orderInfo.recipeInfo
 		local rs = ""
 		local et = ""
-
 		if not rei.learned then
 			orderName = "|cffa0a0a0" .. orderName:gsub("|c%x%x%x%x%x%x%x%x", "") .. "|r"
 			rs = "|A:transmog-icon-remove:12:12:|a"
@@ -4762,7 +4449,6 @@ local function UpdateSummaryWindow()
 			rs = "|A:Professions_Icon_FirstTimeCraft:14:12:0:1|a"
 			et = "|A:Professions_Icon_FirstTimeCraft:14:10:0:1|a " .. PROFESSIONS_FIRST_CRAFT
 		end
-
 		if DIFFICULTY_ATLAS[rei.relativeDifficulty] then
 			local d, sk = rei.relativeDifficulty, rei.numSkillUps
 			local showAll = true
@@ -4783,7 +4469,6 @@ local function UpdateSummaryWindow()
 				end
 			end
 		end
-
 		row.statusText:SetText(rs)
 		if rs and rs ~= "" then
 			local statusWidth = row.statusText:GetStringWidth() or 0
@@ -4795,11 +4480,8 @@ local function UpdateSummaryWindow()
 			orderName = "|A:CampCollection-icon-star:14:14|a" .. orderName
 		end
 		row.nameText:SetText(orderName)
-
 		confIconButton(row.mainIcon, orderInfo, nil, nil, et)
-
 		local lastIcon = nil
-
 		local slotIndex = 1
 		if orderInfo.recipeSchematic then
 			for j = 1, #row.reagents do
@@ -4807,7 +4489,6 @@ local function UpdateSummaryWindow()
 					row.reagents[j].root:Hide()
 				end
 			end
-
 			local maxSlots = 8
 			for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 				if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover and slotIndex <= maxSlots then
@@ -4815,7 +4496,6 @@ local function UpdateSummaryWindow()
 					if cheapestItemID then
 						local requiredQuantity = slot.quantityRequired
 						local playerHasQuantity = GetReagentCount(cheapestItemID, cheapestQuality)
-
 						if playerHasQuantity < requiredQuantity then
 							local reagentFrame = row.reagents[slotIndex]
 							if not reagentFrame then
@@ -4826,10 +4506,8 @@ local function UpdateSummaryWindow()
 							else
 								reagentFrame.root:Show()
 							end
-
 							local reagentInfo = {itemID = cheapestItemID}
 							confIconButton(reagentFrame, reagentInfo, slot.quantityRequired)
-
 							local atlas = GetItemQualityAtlas(cheapestItemID)
 							if atlas then
 								if not reagentFrame.qualityTex then
@@ -4842,18 +4520,15 @@ local function UpdateSummaryWindow()
 							elseif reagentFrame.qualityTex then
 								reagentFrame.qualityTex:Hide()
 							end
-
 							if reagentFrame.count then
 								reagentFrame.count:SetFont(reagentFrame.count:GetFont(), 14, "OUTLINE")
 								reagentFrame.count:SetPoint("BOTTOMRIGHT", -2, 1)
 								reagentFrame.count:SetText(requiredQuantity - playerHasQuantity)
 								reagentFrame.count:SetTextColor(1, 0.15, 0)
 							end
-
 							if reagentFrame.icon then
 								reagentFrame.icon:SetVertexColor(0.7, 0.7, 0.7)
 							end
-
 							reagentFrame.root:SetScript("OnEnter", function(self)
 								GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 								if not slot.reagents or #slot.reagents == 0 then return end
@@ -4862,7 +4537,6 @@ local function UpdateSummaryWindow()
 								if firstReagent then
 									local needToBuy = math.max(0, requiredQuantity - playerHasQuantity)
 									local plainName = (select(2, GetItemInfo(cheapestItemID)) or "未知物品"):gsub("%[", ""):gsub("%]", "")
-
 									local hasVendorPrice = false
 									local vendorPrice = 0
 									if HAS_AUCTIONATOR and Auctionator.API.v1.GetVendorPriceByItemID and itemID and itemID > 0 then
@@ -4872,7 +4546,6 @@ local function UpdateSummaryWindow()
 											vendorPrice = vp
 										end
 									end
-
 									if hasVendorPrice then
 										GameTooltip:SetText("缺少材料|cffff0000（NPC售卖材料）|r")
 										GameTooltip:AddLine(" ")
@@ -4883,7 +4556,6 @@ local function UpdateSummaryWindow()
 										GameTooltip:Show()
 										return
 									end
-
 									if #allVersions > 1 then
 										GameTooltip:SetText("缺少低价材料")
 										GameTooltip:AddLine(" ")
@@ -4927,11 +4599,9 @@ local function UpdateSummaryWindow()
 									GameTooltip:Show()
 								end
 							end)
-
 							reagentFrame.root:SetScript("OnLeave", function()
 								GameTooltip:Hide()
 							end)
-
 							lastIcon = reagentFrame.root
 							slotIndex = slotIndex + 1
 						end
@@ -4939,7 +4609,6 @@ local function UpdateSummaryWindow()
 				end
 			end
 		end
-
 		local concIcon = row.concentrationIcon
 		if orderInfo.concentrationCost and orderInfo.concentrationCost > 0 then
 			if not concIcon then
@@ -4958,7 +4627,6 @@ local function UpdateSummaryWindow()
 				concIcon.count:SetFont(GameFontNormal:GetFont(), 12, "OUTLINE")
 				concIcon.count:SetTextColor(1, 1, 1)
 			end
-
 			concIcon.root:SetScript("OnEnter", function(self)
 				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 				GameTooltip:SetText("需要专注")
@@ -4969,7 +4637,6 @@ local function UpdateSummaryWindow()
 			concIcon.root:SetScript("OnLeave", function()
 				GameTooltip:Hide()
 			end)
-
 			lastIcon = concIcon.root
 			slotIndex = slotIndex + 1
 		else
@@ -4977,7 +4644,6 @@ local function UpdateSummaryWindow()
 				concIcon.root:Hide()
 			end
 		end
-
 		if not missing then
 			row.checkMark:Show()
 			row.checkMarkText:Show()
@@ -4994,7 +4660,6 @@ local function UpdateSummaryWindow()
 			row.checkMark:Hide()
 			row.checkMarkText:Hide()
 		end
-
 		for j = 1, #row.rewards do
 			if row.rewards[j] and row.rewards[j].root then
 				row.rewards[j].root:Hide()
@@ -5017,7 +4682,6 @@ local function UpdateSummaryWindow()
 				rewardIndex = rewardIndex + 1
 			end
 		end
-
 		if row.costText then
 			if orderInfo.craftingCost and orderInfo.rewardTotalValue then
 				if orderInfo.hasUnknownCost then
@@ -5033,7 +4697,6 @@ local function UpdateSummaryWindow()
 						row.costText:SetText(colorCode .. "-" .. profitString .. "|r")
 					end
 				end
-
 				row.costText:SetScript("OnEnter", function(self)
 					if orderInfo.hasUnknownCost then
 						GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
@@ -5066,7 +4729,6 @@ local function UpdateSummaryWindow()
 				row.costText:SetText("")
 			end
 		end
-
 		if row.rewardText then
 			local goldReward = orderInfo.tipAmount - (orderInfo.consortiumCut or 0)
 			if goldReward > 0 then
@@ -5075,16 +4737,12 @@ local function UpdateSummaryWindow()
 				row.rewardText:SetText("")
 			end
 		end
-
 		if row.bg then
 			row.bg:SetShown(i % 2 == 0)
 		end
-
 		currentY = currentY + rowHeight
 	end
-
 	content:SetHeight(currentY)
-
 	if currentY > scrollFrame:GetHeight() then
 		local maxValue = currentY - scrollFrame:GetHeight()
 		scrollBar:SetMinMaxValues(0, maxValue)
@@ -5100,7 +4758,6 @@ local function UpdateSummaryWindow()
 	else
 		scrollBar:Hide()
 	end
-
 	local container = SummaryFrame.materialsContainer
 	local contentContainer = SummaryFrame.materialsContainer.contentContainer
 	local layout = SummaryFrame.materialsLayout
@@ -5111,7 +4768,6 @@ local function UpdateSummaryWindow()
 			end
 		end
 		table.wipe(SummaryFrame.summaryMaterialsIcons)
-
 		local container = SummaryFrame.materialsContainer
 		local layout = SummaryFrame.materialsLayout
 		if not layout then
@@ -5125,26 +4781,22 @@ local function UpdateSummaryWindow()
 			layout:SetPoint("TOPLEFT", container.titleText, "TOPLEFT", 0, 0)
 			layout:SetPoint("RIGHT", -3, 0)
 		end
-
 		local iconSize = 36
 		local spacing = 2
 		local leftMargin = 8
 		local rightMargin = 5
 		local containerWidth = container:GetWidth()
 		local titleWidth = container.titleText:GetStringWidth() or 50
-
 		local firstRowAvailable = containerWidth - titleWidth - leftMargin - rightMargin - spacing
 		local secondRowAvailable = containerWidth - leftMargin - rightMargin
 		if firstRowAvailable < 50 then firstRowAvailable = 300 end
 		if secondRowAvailable < 50 then secondRowAvailable = 300 end
-
 		local maxIconsRow1 = math.floor(firstRowAvailable / (iconSize + spacing))
 		local maxIconsRow2 = math.floor(secondRowAvailable / (iconSize + spacing))
 		if maxIconsRow1 < 1 then maxIconsRow1 = 1 end
 		if maxIconsRow2 < 1 then maxIconsRow2 = 1 end
 		local maxRows = 2
 		local maxIconsToShow = maxIconsRow1 + maxIconsRow2
-
 		local sortedEntries = {}
 		for itemID, data in pairs(materialNeeds) do
 			table.insert(sortedEntries, {itemID = itemID, data = data})
@@ -5154,21 +4806,17 @@ local function UpdateSummaryWindow()
 			if b.itemID == -1 then return false end
 			return a.itemID < b.itemID
 		end)
-
 		local totalCount = #sortedEntries
 		local extraCount = totalCount - maxIconsToShow
 		if extraCount < 0 then extraCount = 0 end
-
 		local visibleEntries = {}
 		for i = 1, math.min(totalCount, maxIconsToShow) do
 			table.insert(visibleEntries, sortedEntries[i])
 		end
-
 		local xOffset, yOffset = 0, 5
 		local rowIndex = 1
 		local colIndex = 0
 		local currentRowMaxIcons = maxIconsRow1
-
 		for idx, entry in ipairs(visibleEntries) do
 			if colIndex >= currentRowMaxIcons then
 				rowIndex = rowIndex + 1
@@ -5181,19 +4829,15 @@ local function UpdateSummaryWindow()
 				end
 				yOffset = yOffset - (iconSize + spacing)
 			end
-
 			if rowIndex == 1 and colIndex == 0 then
 				xOffset = titleWidth + leftMargin + spacing
 			end
-
 			local itemID = entry.itemID
 			local data = entry.data
-
 			local icon = Acquire("IconButton", layout)
 			icon.root:SetSize(iconSize, iconSize)
 			icon.root:ClearAllPoints()
 			icon.root:SetPoint("TOPLEFT", layout, "TOPLEFT", xOffset, yOffset)
-
 			if data.isConcentration then
 				icon.icon:SetTexture("Interface/ICONS/UI_Concentration")
 				icon.icon:SetVertexColor(1, 1, 1)
@@ -5252,7 +4896,6 @@ local function UpdateSummaryWindow()
 						cheapestQuality = allVersions[1].quality
 						cheapestPrice = 0
 					end
-
 					GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 					GameTooltip:SetText(itemName)
 					GameTooltip:AddLine(" ")
@@ -5304,17 +4947,13 @@ local function UpdateSummaryWindow()
 					GameTooltip:Show()
 				end)
 			end
-
 			icon.root:SetScript("OnLeave", function()
 				GameTooltip:Hide()
 			end)
-
 			table.insert(SummaryFrame.summaryMaterialsIcons, icon)
-
 			colIndex = colIndex + 1
 			xOffset = xOffset + iconSize + spacing
 		end
-
 		local actualRows = rowIndex
 		local contentHeight = actualRows * (iconSize + spacing)
 		layout:SetHeight(contentHeight)
@@ -5326,16 +4965,13 @@ local function UpdateSummaryWindow()
 			SummaryFrame.materialsContainer.moreText:Hide()
 		end
 	end
-
 	return true
 end
 
 function ShowSummaryWindow()
 	if not SummaryFrame then return false end
-
 	local pos = DFCN_PatronOffersDB and DFCN_PatronOffersDB.summaryFramePosition
 	local success = false
-
 	if pos and type(pos) == "table" then
 		local point, relativeToName, relativePoint, xOfs, yOfs = unpack(pos)
 		local relativeTo = UIParent
@@ -5351,13 +4987,11 @@ function ShowSummaryWindow()
 		SummaryFrame:ClearAllPoints()
 		success = pcall(SummaryFrame.SetPoint, SummaryFrame, point, relativeTo, relativePoint, xOfs, yOfs)
 	end
-
 	if not success then
 		SummaryFrame:ClearAllPoints()
 		SummaryFrame:SetPoint("RIGHT", UIParent, "RIGHT", -20, 0)
 	end
-
-	if UpdateSummaryWindow() then
+	if T.UpdateSummaryWindow() then
 		if scrollBar then scrollBar:SetValue(0) end
 		SummaryFrame:Show()
 		return true
@@ -5406,7 +5040,7 @@ function ui.cycleSortOrder(hid, reverse)
 	end
 	confOrderList(ui.orderList, "sort")
 	if SummaryFrame and SummaryFrame:IsShown() then
-		UpdateSummaryWindow()
+		T.UpdateSummaryWindow()
 	end
 end
 
@@ -5433,6 +5067,10 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 								for _, targetID in ipairs(autoUseItems) do
 									if itemID == targetID then
 										if not InCombatLockdown() then
+											local itemInfo = C_Container.GetContainerItemInfo(bag, slot)
+											if itemInfo and itemInfo.isLocked then
+												break
+											end
 											local hasFreeSlot = false
 											for checkBag = 0, NUM_BAG_SLOTS do
 												local freeSlots = C_Container.GetContainerNumFreeSlots(checkBag)
@@ -5467,7 +5105,7 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 				end
 			end
 			if self:IsShown() then
-				UpdateSummaryWindow()
+				T.UpdateSummaryWindow()
 			end
 		end)
 	elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
@@ -5486,7 +5124,7 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 							end
 						end
 					end
-					UpdateSummaryWindow()
+					T.UpdateSummaryWindow()
 				end
 				return
 			end
@@ -5540,7 +5178,7 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 				end
 			end
 			ui.orderList = sortOrders(filteredOA)
-			UpdateSummaryWindow()
+			T.UpdateSummaryWindow()
 		end)
 	end
 end)
@@ -5557,7 +5195,6 @@ local function updateSummaryVisibility()
 		end
 		return
 	end
-
 	if not ui or not ui.autoShowSummary then
 		if SummaryFrame then SummaryFrame:Hide() end
 		return
@@ -5567,19 +5204,16 @@ local function updateSummaryVisibility()
 		if SummaryFrame then SummaryFrame:Hide() end
 		return
 	end
-
 	if (not ui or not ui.orderList or #ui.orderList == 0) and orderListBackup then
 		ui.orderList = CopyTable(orderListBackup)
 		if SummaryFrame and SummaryFrame:IsShown() then
-			UpdateSummaryWindow()
+			T.UpdateSummaryWindow()
 		end
 	end
-
 	if not ui or not ui.orderList or #ui.orderList == 0 then
 		if SummaryFrame then SummaryFrame:Hide() end
 		return
 	end
-
 	ShowSummaryWindow()
 end
 
@@ -5594,9 +5228,7 @@ local function setupHooks()
 			end
 		end
 	end)
-
 	ProfessionsFrame:HookScript("OnHide", updateSummaryVisibility)
-
 	local function SwitchActionBarIfNeeded()
 		if not DFCN_PatronOffersDB.autoSwitchActionBar then return end
 		if InCombatLockdown() then return end
@@ -5605,13 +5237,6 @@ local function setupHooks()
 			ChangeActionBarPage(page)
 		end
 	end
-
-	hooksecurefunc(ProfessionsFrame.OrdersPage, "SetCraftingOrderType", function(_, ot)
-		if ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM") then
-			SwitchActionBarIfNeeded()
-		end
-	end)
-
 	hooksecurefunc(ProfessionsFrame, "Show", function()
 		C_Timer.After(0, function()
 			if ui and ui.root and ui.root:IsShown() then
@@ -5619,7 +5244,6 @@ local function setupHooks()
 			end
 		end)
 	end)
-
 	hooksecurefunc(ProfessionsFrame, "Hide", function()
 		if not DFCN_PatronOffersDB.autoSwitchActionBar then return end
 		if InCombatLockdown() then return end
@@ -5628,11 +5252,17 @@ local function setupHooks()
 		if not tabSystem or not tabID then return end
 		if tabSystem.selectedTabID == tabID then ChangeActionBarPage(1) end
 	end)
-
 	hooksecurefunc(ProfessionsFrame.OrdersPage, "SetCraftingOrderType", function(_, ot)
-		local show = ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM")
-		ui.root:SetShown(show)
-		if not show then
+		local isCustomer = (ot == 3 and not IsModifiedClick("ALT-SHIFT-BOOM"))
+		local bshow, bf = not isCustomer, ProfessionsFrame.OrdersPage.BrowseFrame
+		bf.OrderList:SetShown(bshow)
+		bf.SearchButton:SetShown(bshow)
+		bf.FavoritesSearchButton:SetShown(bshow)
+		if isCustomer then
+			SwitchActionBarIfNeeded()
+		end
+		ui.root:SetShown(isCustomer)
+		if not isCustomer then
 			updateSummaryVisibility()
 		else
 			if SummaryFrame and not ui.manualSummaryOpen then
@@ -5640,45 +5270,10 @@ local function setupHooks()
 			end
 		end
 	end)
-
-	for _, row in ipairs(SummaryFrame.rows or {}) do
-		if row then
-			row:SetScript("OnMouseDown", function(self, button)
-				if button == "LeftButton" then
-					local orderInfo = self.orderInfo
-					if orderInfo then
-						if ui and ui.orderList and #ui.orderList > 0 then
-							orderListBackup = CopyTable(ui.orderList)
-						end
-
-						if SummaryFrame and not ui.manualSummaryOpen then
-							SummaryFrame:Hide()
-						end
-
-						local recipeID = orderInfo.recipeInfo.recipeID
-						if recipeID then
-							local professionInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
-							if professionInfo and professionInfo.parentProfessionID then
-								local tradeSkillID = professionInfo.parentProfessionID
-								C_TradeSkillUI.OpenTradeSkill(tradeSkillID)
-								C_Timer.After(0.5, function()
-									if ProfessionsFrame:IsShown() then
-										ProfessionsFrame.OrdersPage:SetCraftingOrderType(3)
-										SafeViewOrder(orderInfo)
-									end
-								end)
-							end
-						end
-					end
-				end
-			end)
-		end
-	end
 end
 
 C_Timer.After(1, function()
 	setupHooks()
-
 	C_Timer.After(3, function()
 		updateSummaryVisibility()
 	end)
@@ -5706,7 +5301,6 @@ local function SkipWorkOrderConfirmation(customData, insertedFrame)
 end
 
 hooksecurefunc("StaticPopup_ShowCustomGenericConfirmation", SkipWorkOrderConfirmation)
-
 if not ProfessionsAutoCompleteFrame then
 	ProfessionsAutoCompleteFrame = CreateFrame("Frame")
 	ProfessionsAutoCompleteFrame.checkTimer = nil
@@ -5719,7 +5313,6 @@ if not ProfessionsAutoCompleteFrame then
 			self:StopCheckTimer()
 		end
 	end)
-
 	function ProfessionsAutoCompleteFrame:StartOrderCompletionCheck()
 		self:StopCheckTimer()
 		self.checkPhase = 1
@@ -5727,13 +5320,11 @@ if not ProfessionsAutoCompleteFrame then
 			self:CheckOrderState()
 		end)
 	end
-
 	function ProfessionsAutoCompleteFrame:CheckOrderState()
 		if not ProfessionsFrame or not ProfessionsFrame:IsShown() then
 			self:StopCheckTimer()
 			return
 		end
-
 		if self.checkPhase == 1 then
 			local inOrderView = ProfessionsFrame.OrdersPage and
 				ProfessionsFrame.OrdersPage:IsShown() and
@@ -5743,11 +5334,9 @@ if not ProfessionsAutoCompleteFrame then
 				self.checkPhase = 2
 			end
 		end
-
 		if self.checkPhase == 2 then
 			local orderView = ProfessionsFrame.OrdersPage.OrderView
 			local completeButton = orderView and orderView.CompleteOrderButton
-
 			if completeButton and completeButton:IsShown() and completeButton:IsEnabled() then
 				local order = orderView.order
 				local shouldComplete = false
@@ -5764,7 +5353,6 @@ if not ProfessionsAutoCompleteFrame then
 			end
 		end
 	end
-
 	function ProfessionsAutoCompleteFrame:StopCheckTimer()
 		if self.checkTimer then
 			self.checkTimer:Cancel()
@@ -5799,6 +5387,7 @@ local castingWarningSent = false
 local lastPrintMsg = ""
 local lastPrintTime = 0
 local lastCastingEndTime = 0
+local lastCastFinishTime = 0
 
 local function PrintOnce(msg)
 	local now = GetTime()
@@ -5809,6 +5398,17 @@ local function PrintOnce(msg)
 	lastPrintTime = now
 	print(msg)
 end
+
+local spellCastFrame = CreateFrame("Frame")
+spellCastFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+spellCastFrame:SetScript("OnEvent", function(self, event, unit)
+	if unit ~= "player" then return end
+	if ProfessionsFrame and ProfessionsFrame:IsShown() and
+	   ProfessionsFrame.OrdersPage and ProfessionsFrame.OrdersPage:IsShown() and
+	   ProfessionsFrame.OrdersPage.OrderView and ProfessionsFrame.OrdersPage.OrderView:IsShown() then
+		lastCastFinishTime = GetTime()
+	end
+end)
 
 SLASH_DFPO1 = "/dfpo"
 function SlashCmdList.DFPO(msg)
@@ -5839,6 +5439,9 @@ function SlashCmdList.DFPO(msg)
 	if now - lastCastingEndTime < 1.5 then
 		return
 	end
+	if now - lastCastFinishTime < 1.5 then
+		return
+	end
 	lastDfpoExecuteTime = now
 	local isCasting = UnitCastingInfo("player") or UnitChannelInfo("player")
 	if isCasting then
@@ -5863,7 +5466,6 @@ function SlashCmdList.DFPO(msg)
 			local orderView = ordersPage and ordersPage.OrderView
 			local inDetail = orderView and orderView:IsShown()
 			local currentOrder = inDetail and (orderView.order or claimedOrder)
-
 			if not inDetail or (currentOrder and currentOrder.orderID ~= claimedOrder.orderID) then
 				SafeViewOrder(claimedOrder)
 				PrintOnce("|T5747318:14:14|t|cff00ffff [信息]|r 检测到已接客人订单，正在打开...")
@@ -5885,18 +5487,12 @@ function SlashCmdList.DFPO(msg)
 		end
 		if orderToOpen then
 			SummaryFrame:Hide()
-			local success = OpenOrderFromSummaryRow(orderToOpen)
-			if success then
-				local name = orderToOpen.requestName or orderToOpen.plainName or "订单"
-			else
-				PrintOnce("|T5747318:14:14|t|cffff0000 [错误]|r 无法自动打开客人订单（可能距离工作台太远）")
-			end
+			OpenOrderWithValidation(orderToOpen)
 		else
 			DelayedErrorPrint("|T5747318:14:14|t|cffff0000 [错误]|r 没有找到材料齐备的客人订单，请确认是否全部为低价材料")
 		end
 		return
 	end
-
 	local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
 	local orderView = ordersPage and ordersPage.OrderView
 	local inDetail = ProfessionsFrame and ProfessionsFrame:IsShown() and ordersPage and ordersPage:IsShown() and orderView and orderView:IsShown()
@@ -6131,11 +5727,9 @@ local function SwitchToCustomerOrdersComplete()
 	else
 		return
 	end
-
 	if frame.SetTab then
 		pcall(frame.SetTab, frame, tabID)
 	end
-
 	C_Timer.After(0, function()
 		local ordersPage = ProfessionsFrame and ProfessionsFrame.OrdersPage
 		if ordersPage and ordersPage.SetCraftingOrderType then
@@ -6273,6 +5867,11 @@ eventFrame:RegisterEvent("AUCTION_HOUSE_CLOSED")
 eventFrame:SetScript("OnEvent", function(self, event)
 	if event == "AUCTION_HOUSE_SHOW" then
 		OnAuctionHouseShow()
+		if DFCN_PatronOffersDB and DFCN_PatronOffersDB.autoShoppingSearch then
+			if SummaryFrame and SummaryFrame:IsShown() and SummaryFrame.currentMaterialNeeds and next(SummaryFrame.currentMaterialNeeds) then
+				C_Timer.After(1, PerformOneClickShopping)
+			end
+		end
 	elseif event == "AUCTION_HOUSE_CLOSED" then
 		OnAuctionHouseClosed()
 	end
@@ -6365,7 +5964,7 @@ local function AutoBuyMissingVendorItems()
 	if purchased > 0 then
 		C_Timer.After(0.5, function()
 			if SummaryFrame and SummaryFrame:IsShown() then
-				UpdateSummaryWindow()
+				T.UpdateSummaryWindow()
 			end
 		end)
 	end

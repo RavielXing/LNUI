@@ -38,6 +38,7 @@ L["ERROR_RELOAD_SUGGEST"] = "Try: /console reloadui"
 L["COMPARISON_CHANGES"] = "changes will occur"
 L["COMPARISON_REPLACE"] = "replace this item"
 L["COMPARISON_EQUIPPED"] = "currently equipped"
+L["RESET_SUCCESS"] = "Database has been reset to defaults."
 
 -- =========================================================================
 -- Simplified Chinese (zhCN)
@@ -71,6 +72,7 @@ if locale == "zhCN" then
     L["COMPARISON_CHANGES"] = "改变"
     L["COMPARISON_REPLACE"] = "替换"
     L["COMPARISON_EQUIPPED"] = "已装备"
+    L["RESET_SUCCESS"] = "数据库已重置为默认值。"
 end
 
 -- =========================================================================
@@ -105,6 +107,7 @@ if locale == "zhTW" then
     L["COMPARISON_CHANGES"] = "改變"
     L["COMPARISON_REPLACE"] = "替換"
     L["COMPARISON_EQUIPPED"] = "已裝備"
+    L["RESET_SUCCESS"] = "資料庫已重設為預設值。"
 end
 
 MidnightRatingsLocale = L

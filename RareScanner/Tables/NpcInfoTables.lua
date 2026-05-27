@@ -4062,13 +4062,13 @@ private.NPC_INFO = {
 	[250719] = { zoneID = 2395, artID = { 1933 }, x = 6257, y = 4960, overlay = { "6320-4993","6320-4840" }, displayID = 131678, questReset = true, questID = { 92391 }, warbandQuestID = { 94686 }, achievementID = { 61507 } }; --Cre'van <Cruel Taskmaster>
 	[250754] = { zoneID = 2395, artID = { 1933 }, x = 3664, y = 7718, overlay = { "3667-7720" }, displayID = 70515, questReset = true, questID = { 92393 }, warbandQuestID = { 94688 }, achievementID = { 61507 } }; --Lady Liminus
 	[250780] = { zoneID = 2395, artID = { 1933 }, x = 3485, y = 2090, overlay = { "3457-2078" }, displayID = 115149, questReset = true, questID = { 92395 }, warbandQuestID = { 94691 }, achievementID = { 61507 } }; --Waverly
-	[250806] = { zoneID = 2395, artID = { 1933 }, x = 5908, y = 7923, overlay = { "5920-7930" }, questReset = true, questID = { 92399 }, warbandQuestID = { 94693 }, achievementID = { 61507 } }; --Lost Guardian
+	[250806] = { zoneID = 2395, artID = { 1933 }, x = 5909, y = 7923, overlay = { "5920-7930" }, questReset = true, questID = { 92399 }, warbandQuestID = { 94693 }, achievementID = { 61507 } }; --Lost Guardian
 	[250826] = { zoneID = 2395, artID = { 1933 }, x = 5644, y = 7752, overlay = { "5642-7759" }, displayID = 136563, questReset = true, questID = { 92403 }, warbandQuestID = { 94692 }, achievementID = { 61507 } }; --Banuran
 	[250841] = { zoneID = 2395, artID = { 1933 }, x = 4903, y = 8776, overlay = { "4903-8776" }, displayID = 130603, questReset = true, questID = { 92404 }, warbandQuestID = { 94690 }, achievementID = { 61507 } }; --Bad Zed
 	[250876] = { zoneID = 2395, artID = { 1933 }, x = 4025, y = 8535, overlay = { "4025-8535" }, displayID = 136539, questReset = true, questID = { 92409 }, warbandQuestID = { 94689 }, achievementID = { 61507 } }; --Terrinor
 	[255302] = { zoneID = 2395, artID = { 1933 }, x = 4242, y = 6906, overlay = { "4242-6906" }, displayID = 136093, questReset = true, questID = { 93550 }, warbandQuestID = { 94694 }, achievementID = { 61507 } }; --Duskburn <The Void-Gorged>
 	[255329] = { zoneID = 2395, artID = { 1933 }, x = 5168, y = 4600, overlay = { "5168-4600" }, displayID = 137564, questReset = true, questID = { 93555 }, warbandQuestID = { 94695 }, achievementID = { 61507 } }; --Malfunctioning Construct
-	[255348] = { zoneID = 2395, artID = { 1933 }, x = 4546, y = 3871, overlay = { "4565-3883","4452-3814" }, displayID = 138806, questReset = true, questID = { 93561 }, achievementID = { 61507 } }; --Dame Bloodshed <Lynx Matriarch>
+	[255348] = { zoneID = 2395, artID = { 1933 }, x = 4541, y = 3869, overlay = { "4565-3883","4452-3814" }, displayID = 138806, questReset = true, questID = { 93561 }, achievementID = { 61507 } }; --Dame Bloodshed <Lynx Matriarch>
 	[238836] = { zoneID = 2403, artID = { 1319 }, x = 6080, y = 5480, overlay = { "6080-5480" }, displayID = 126214, reset = true }; --Void-Scarred Wolf
 	[239581] = { zoneID = {
 				[2403] = { x = 4740, y = 7560, artID = { 1319 }, overlay = { "4000-7840","4720-7660","4740-7520","4960-4760","5040-4540","5080-4660","5720-6040","5780-6200","5860-6020","6680-4840","6840-4880","6900-4740" } };
@@ -4103,7 +4103,7 @@ private.NPC_INFO = {
 	[242086] = { zoneID = 2413, artID = { 1942 }, x = 7501, y = 2985, overlay = { "7501-2985" }, displayID = 128173, reset = false, achievementID = { 61706 } }; --Aln'sharan <Herald of the Goddess>
 	[248741] = { zoneID = 2413, artID = { 1942 }, x = 5116, y = 4532, overlay = { "5117-4530" }, displayID = 128670, questReset = true, questID = { 91832 }, warbandQuestID = { 94712 }, achievementID = { 61264 } }; --Rhazul
 	[249844] = { zoneID = 2413, artID = { 1942 }, x = 6894, y = 3883, overlay = { "6801-4039","6959-4039","6859-3865" }, displayID = 136899, questReset = true, questID = { 92137 }, warbandQuestID = { 94713 }, achievementID = { 61264 } }; --Chironex <The Floating Death>
-	[249849] = { zoneID = 2413, artID = { 1942 }, x = 6763, y = 6071, overlay = { "6815-6065","6766-6269","7015-6150","6996-6275","6980-6020","6880-5940" }, displayID = 125988, questReset = true, questID = { 92142 }, warbandQuestID = { 94714 }, achievementID = { 61264 } }; --Ha'kalawe
+	[249849] = { zoneID = 2413, artID = { 1942 }, x = 6999, y = 6262, overlay = { "6815-6065","6766-6269","7015-6150","6996-6275","6980-6020","6880-5940" }, displayID = 125988, questReset = true, questID = { 92142 }, warbandQuestID = { 94714 }, achievementID = { 61264 } }; --Ha'kalawe
 	[249902] = { zoneID = 2413, artID = { 1942 }, x = 7262, y = 6925, overlay = { "7262-6925" }, displayID = 136113, questReset = true, questID = { 92148 }, warbandQuestID = { 94715 }, achievementID = { 61264 } }; --Tallcap the Truthspreader
 	[249962] = { zoneID = 2413, artID = { 1942 }, x = 5992, y = 4684, overlay = { "5961-4760","5980-4640" }, displayID = 128035, questReset = true, questID = { 92154 }, warbandQuestID = { 94716 }, achievementID = { 61264 } }; --Queen Lashtongue
 	[249997] = { zoneID = 2413, artID = { 1942 }, x = 6447, y = 4761, overlay = { "6442-4745" }, displayID = 116611, questReset = true, questID = { 92161 }, warbandQuestID = { 94717 }, achievementID = { 61264 } }; --Chlorokyll
@@ -4135,7 +4135,7 @@ private.NPC_INFO = {
 	[242031] = { zoneID = 2437, artID = { 1963 }, x = 3049, y = 4451, overlay = { "3058-4548" }, displayID = 140797, questReset = true, questID = { 89578 }, warbandQuestID = { 94702 }, achievementID = { 62122 } }; --Spinefrill <The Deadliest Catch>
 	[242032] = { zoneID = 2437, artID = { 1963 }, x = 4630, y = 5112, overlay = { "4628-5111" }, displayID = 131356, questReset = true, questID = { 89579 }, warbandQuestID = { 94703 }, achievementID = { 62122 } }; --Oophaga <The Egg Eater>
 	[242033] = { zoneID = 2437, artID = { 1963 }, x = 4782, y = 3441, overlay = { "4771-3451" }, displayID = 128119, questReset = true, questID = { 89580 }, warbandQuestID = { 94704 }, achievementID = { 62122 } }; --Tiny Vermin
-	[242034] = { zoneID = 2437, artID = { 1963 }, x = 2152, y = 7050, overlay = { "2109-7067" }, displayID = 129849, questReset = true, questID = { 89581 }, warbandQuestID = { 94705 }, achievementID = { 62122 } }; --Voidtouched Crustacean
+	[242034] = { zoneID = 2437, artID = { 1963 }, x = 2159, y = 7026, overlay = { "2109-7067" }, displayID = 129849, questReset = true, questID = { 89581 }, warbandQuestID = { 94705 }, achievementID = { 62122 } }; --Voidtouched Crustacean
 	[242035] = { zoneID = 2437, artID = { 1963 }, x = 3963, y = 2096, overlay = { "3958-2096" }, displayID = 124479, questReset = true, questID = { 89583 }, warbandQuestID = { 94706 }, achievementID = { 62122 } }; --The Devouring Invader
 	[245691] = { zoneID = 2437, artID = { 1963 }, x = 4647, y = 4354, overlay = { "4647-4354" }, displayID = 129470, questReset = true, questID = { 91072 }, warbandQuestID = { 94709 }, achievementID = { 62122 } }; --The Decaying Diamondback
 	[245692] = { zoneID = 2437, artID = { 1963 }, x = 4528, y = 4170, overlay = { "4528-4170" }, displayID = 137850, questReset = true, questID = { 91073 }, warbandQuestID = { 94710 }, achievementID = { 62122 } }; --Ash'an the Empowered <Vilebranch Butcher>
@@ -4152,20 +4152,20 @@ private.NPC_INFO = {
 				[2502] = { x = 6231, y = 6310, artID = { 2012 }, overlay = { "5541-7085","3934-1764","3207-4726","6231-6310" } };
 				[2504] = { x = 5050, y = 5406, artID = { 2014 }, overlay = { "7906-4410","5050-5406" } };
 				[2505] = { x = 5433, y = 4727, artID = { 2015 }, overlay = { "7364-5798","5433-4727" } };
-				[2506] = { x = 5824, y = 4977, artID = { 2016 }, overlay = { "5844-5956","5824-4977" } };
+				[2506] = { x = 4461, y = 5842, artID = { 2016 }, overlay = { "5844-5956","5824-4977","4461-5842" } };
 				[2510] = { x = 4965, y = 7175, artID = { 2020 }, overlay = { "3922-1696","4965-7175" } };
 				[2525] = { x = 5708, y = 4764, artID = { 2035 }, overlay = { "5708-4764" } };
 				[2575] = { x = 3390, y = 5318, artID = { 2082 }, overlay = { "3390-5318" } };
 			  }, displayID = 142620, reset = true }; --Abandoned Sentinel
 	[253267] = { zoneID = {
-				[2502] = { x = 4932, y = 6037, artID = { 2012 }, overlay = { "5541-7085","4932-6037" } };
+				[2502] = { x = 3538, y = 4594, artID = { 2012 }, overlay = { "5541-7085","4932-6037","3538-4594" } };
 				[2504] = { x = 5806, y = 8135, artID = { 2014 }, overlay = { "3348-3468","8260-4380","5806-8135" } };
 				[2505] = { x = 5485, y = 2482, artID = { 2015 }, overlay = { "5485-2482" } };
 				[2525] = { x = 6010, y = 7089, artID = { 2035 }, overlay = { "4233-5221","6010-7089" } };
 			  }, displayID = 142690, reset = true }; --Wailing Spirit
 	[253249] = { zoneID = {
 				[2504] = { x = 3837, y = 8400, artID = { 2014 }, overlay = { "3837-8400" } };
-				[2505] = { x = 4090, y = 2328, artID = { 2015 }, overlay = { "4090-2328" } };
+				[2505] = { x = 5490, y = 2651, artID = { 2015 }, overlay = { "4090-2328","5490-2651" } };
 				[2506] = { x = 4530, y = 5821, artID = { 2016 }, overlay = { "4530-5821" } };
 				[2510] = { x = 6352, y = 3510, artID = { 2020 }, overlay = { "3934-1764","4180-6200","6352-3510" } };
 				[2525] = { x = 4951, y = 5640, artID = { 2035 }, overlay = { "4951-5640" } };

@@ -8,6 +8,35 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 U1ChangeLogFrame.ContentText:SetFont(STANDARD_TEXT_FONT, 15, "OUTLINE");
 U1ChangeLogFrame.ContentText:SetText([[|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r
 
+|cff19CCF9[2026年5月27日更新内容][501版]：|r
+1.客人订单助手(DFCN_PatronOffers)升级到1.65
+2.大米战利品查询(KeystoneLoot)升级到2.6.0
+3.全职业天赋汇总(MurlokExport)升级到20260526.025301
+4.姓名板助手(Platynator)升级到399
+5.鼠标提示增强(TipTac)继续尝试改善装备对比时卡顿问题
+6.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.6
+7.大米路线规划(MythicDungeonTools)升级到6.1.9
+8.控制技能提示(MiniCC)升级到3.21.0
+9.稀有精英探测(RareScanner)升级到12.0.5.6
+
+|cff19CCF9[2026年5月24日更新内容][500版]：|r
+1.老农聊天条(LNuiChat)升级到20260524
+|cff7F7F7F1.1-新增 属性通报 功能
+1.2-内存优化
+1.3-屏蔽/恢复大脚世界频道：左键双击 改为 Shift+左键|r
+2.客人订单助手(DFCN_PatronOffers)升级到1.63
+3.一键驱散(Decursive)升级到2.8.0-RC7
+4.集合石(MeetingStone)升级到20260522
+5.全职业天赋汇总(MurlokExport)升级到20260524.025726
+6.装备绿字百分比(MidnightRatings)升级到1.7.13
+7.装备装等观察(ItemInfoOverlay)晋升虚空铸造图标显示优化
+8.控制技能提示(MiniCC)升级到3.19.0
+9.背包增强插件(Baganator)升级到805
+10.幻化装备提示(CanIMogIt)升级到12.0.1v2.8.6
+11.大米路线规划(MythicDungeonTools)升级到6.1.5
+12.姓名板助手(Platynator)升级到397
+13.便捷小工具插件(Plumber)升级到1.9.2-c
+
 |cff19CCF9[2026年5月22日更新内容][499版]：|r
 1.老农聊天条(LNuiChat)升级到20260522
 |cff7F7F7F1.1-历史聊天模块新增 备忘录 功能|r

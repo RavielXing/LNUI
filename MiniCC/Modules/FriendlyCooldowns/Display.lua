@@ -5,6 +5,7 @@ local wowEx = addon.Utils.WoWEx
 local trinketsTracker = addon.Core.TrinketsTracker
 local instanceOptions = addon.Core.InstanceOptions
 local frames = addon.Core.Frames
+local units = addon.Utils.Units
 
 -- Loaded before this file in TOC order.
 local fcdTalents = addon.Modules.Cooldowns.Talents
@@ -304,6 +305,14 @@ local function UpdateDisplay(entry)
 		return
 	end
 
+	-- Freeze the display while the tracked unit isn't a friend: mind control flips allied unit
+	-- tokens to the enemy team, and repainting now would replace the ally's cooldowns with the
+	-- enemy's. Leave the last friendly slots in place until the unit is an ally again. Test mode
+	-- uses fake frames that may not be friends, so skip the guard there.
+	if not testModeActive and not units:IsFriend(entry.Unit) then
+		return
+	end
+
 	local container = entry.Container
 	local showTooltips = anchorOptions.ShowTooltips
 	local iconOptions = anchorOptions.Icons
@@ -379,7 +388,6 @@ local function AnchorContainer(entry)
 	local rowsEnabled = options.Icons.Rows and options.Icons.Rows > 1
 
 	local grow = options.Grow
-	local isGrowDown = grow == "DOWN"
 
 	if rowsEnabled then
 		local size = tonumber(options.Icons.Size) or 32
@@ -391,6 +399,8 @@ local function AnchorContainer(entry)
 			frame:SetPoint("TOPLEFT", anchor, "RIGHT", options.Offset.X, yOffset)
 		elseif grow == "DOWN" then
 			frame:SetPoint("TOP", anchor, "BOTTOM", options.Offset.X, options.Offset.Y)
+		elseif grow == "UP" then
+			frame:SetPoint("BOTTOM", anchor, "TOP", options.Offset.X, options.Offset.Y)
 		else
 			frame:SetPoint("TOP", anchor, "CENTER", options.Offset.X, yOffset)
 		end
@@ -401,12 +411,15 @@ local function AnchorContainer(entry)
 			frame:SetPoint("LEFT", anchor, "RIGHT", options.Offset.X, options.Offset.Y)
 		elseif grow == "DOWN" then
 			frame:SetPoint("TOP", anchor, "BOTTOM", options.Offset.X, options.Offset.Y)
+		elseif grow == "UP" then
+			frame:SetPoint("BOTTOM", anchor, "TOP", options.Offset.X, options.Offset.Y)
 		else
 			frame:SetPoint("CENTER", anchor, "CENTER", options.Offset.X, options.Offset.Y)
 		end
 	end
 
-	entry.Container:SetGrowDown(isGrowDown)
+	entry.Container:SetGrowDown(grow == "DOWN")
+	entry.Container:SetGrowUp(grow == "UP")
 	entry.Container:SetColumns(options.Icons.Columns)
 end
 

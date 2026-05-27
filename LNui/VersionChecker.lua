@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 499
+    local version = 501
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,22 +226,16 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年5月22日更新内容][499版]：|r
-1.老农聊天条(LNuiChat)升级到20260522
-|cff7F7F7F1.1-历史聊天模块新增 备忘录 功能|r
-2.背包增强插件(Baganator)升级到804
-3.客人订单助手(DFCN_PatronOffers)升级到1.62
-4.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.5
-5.按钮美化(Masque)升级到12.0.5
-6.全职业天赋汇总(MurlokExport)升级到20260521.032532
-7.大米路线规划(MythicDungeonTools)升级到6.1.4
-8.姓名板助手(Platynator)升级到396
-9.稀有精英探测(RareScanner)升级到12.0.5.5
-10.背包物品同步(Syndicator)升级到268
-11.密语管理(WhisperPop)升级到5.26
-12.装备装等观察(ItemInfoOverlay)自行新增 晋升虚空铸造 图标
-13.装备绿字百分比(MidnightRatings)升级到1.7.12
-14.库文件(!!!Libs)升级到20260522
+        content:SetText([[|cff19CCF9[2026年5月27日更新内容][501版]：|r
+1.客人订单助手(DFCN_PatronOffers)升级到1.65
+2.大米战利品查询(KeystoneLoot)升级到2.6.0
+3.全职业天赋汇总(MurlokExport)升级到20260526.025301
+4.姓名板助手(Platynator)升级到399
+5.鼠标提示增强(TipTac)继续尝试改善装备对比时卡顿问题
+6.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.4.6
+7.大米路线规划(MythicDungeonTools)升级到6.1.9
+8.控制技能提示(MiniCC)升级到3.21.0
+9.稀有精英探测(RareScanner)升级到12.0.5.6
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

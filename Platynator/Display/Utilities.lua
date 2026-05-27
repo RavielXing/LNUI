@@ -479,11 +479,17 @@ do
 
   local function AssignRange()
     if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
-      rangeLimit = addonTable.Constants.DefaultRange[playerClass] - 3
+      rangeLimit = addonTable.Constants.DefaultRange[playerClass] - 1
     else
       local specIndex = C_SpecializationInfo.GetSpecialization()
       local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex)
-      rangeLimit = addonTable.Constants.DefaultRange[specID] - 3
+      rangeLimit = addonTable.Constants.DefaultRange[specID] - 1
+      for spellID, range in pairs(addonTable.Constants.RangeModifier) do
+        if C_SpellBook.IsSpellKnown(spellID) then
+          rangeLimit = range - 1
+          break
+        end
+      end
     end
   end
 
@@ -500,15 +506,18 @@ do
       specializationMonitor:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     end
     specializationMonitor:RegisterEvent("PLAYER_ENTERING_WORLD")
+    specializationMonitor:RegisterEvent("SPELLS_CHANGED")
 
-    specializationMonitor:SetScript("OnEvent", function()
-      local newRole = GetPlayerRole()
-      if newRole ~= role then
-        role = newRole
-        isTank = role == roleType.Tank
-        addonTable.CallbackRegistry:TriggerEvent("RoleChange")
-      end
+    specializationMonitor:SetScript("OnEvent", function(_, e)
       AssignRange()
+      if e ~= "SPELLS_CHANGED" then
+        local newRole = GetPlayerRole()
+        if newRole ~= role then
+          role = newRole
+          isTank = role == roleType.Tank
+          addonTable.CallbackRegistry:TriggerEvent("RoleChange")
+        end
+      end
     end)
   end
 

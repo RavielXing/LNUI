@@ -8,7 +8,7 @@ local L = addon.L
 ---@field TalentCache table<string, {SpecId: number, TalentString: string, Time: number}>
 ---@field PvPTalentCache table<string, {Ids: number[], Time: number}>
 local dbDefaults = {
-	Version = 44,
+	Version = 46,
 	Profiles = {},
 	ActiveProfile = "Default",
 	AutoSwitch = {},
@@ -164,6 +164,7 @@ local dbDefaults = {
 
 			IncludeDefensives = true,
 			TargetFocusOnly = false,
+			SplitBars = false,
 			Point = "CENTER",
 			RelativePoint = "TOP",
 			RelativeTo = "UIParent",
@@ -171,6 +172,16 @@ local dbDefaults = {
 			Offset = {
 				X = 0,
 				Y = -100,
+			},
+
+			Defensives = {
+				Point = "CENTER",
+				RelativePoint = "TOP",
+				RelativeTo = "UIParent",
+				Offset = {
+					X = 0,
+					Y = -160,
+				},
 			},
 
 			Sound = {
@@ -507,10 +518,12 @@ local dbDefaults = {
 			ShowTooltips = false,
 			IconSpacing  = 2,
 			EntrySpacing = 4,
+			AlwaysShow   = false,
 
 			Icons = {
-				Size            = 40,
-				ReverseCooldown = true,
+				Size                 = 40,
+				ReverseCooldown      = true,
+				DesaturateOnCooldown = false,
 			},
 
 			---@class EcdArenaFramesOptions
@@ -2263,6 +2276,27 @@ function M:UpgradeToVersion44(vars)
 	vars.NotifiedChanges = false
 
 	vars.Version = 44
+	return true
+end
+
+function M:UpgradeToVersion45(vars)
+	if vars.Version ~= 44 then return false end
+
+	-- The new AlwaysShow key is filled from dbDefaults by GetAndUpgradeDb; this step exists to
+	-- bump the version and surface the feature in What's New.
+	vars.WhatsNew = vars.WhatsNew or {}
+	table.insert(vars.WhatsNew, L[" - Enemy cooldowns can now always be shown (faded when off cooldown) via the 'Always show cooldowns' option, plus a new Split layout mode (offensive cooldowns on the linear bar, defensive cooldowns on the arena frames)."])
+	vars.NotifiedChanges = false
+
+	vars.Version = 45
+	return true
+end
+
+function M:UpgradeToVersion46(vars)
+	if vars.Version ~= 45 then return false end
+
+	-- New SplitBars + Defensives anchor block is filled from dbDefaults by GetAndUpgradeDb.
+	vars.Version = 46
 	return true
 end
 
