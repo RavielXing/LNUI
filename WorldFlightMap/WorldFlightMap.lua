@@ -45,24 +45,24 @@ end
 local function GetMapSize(uiMapID, noLoop)
 	local uiMapID = uiMapID or WorldMapFrame:GetMapID()
 	if not uiMapID then return end
-	
+
 	-- Return cached information if we've looked it up before
 	if MapSizeCache[uiMapID] then
 		return MapSizeCache[uiMapID]
 	end
-	
+
 	local instanceID, topleft = C_Map.GetWorldPosFromMapPos(uiMapID, {x = 0, y = 0})
 	local instanceID, bottomright = C_Map.GetWorldPosFromMapPos(uiMapID, {x = 1, y = 1})
 	if not instanceID then return end
-	
+
 	local left, top = topleft.y, topleft.x
 	local right, bottom = bottomright.y, bottomright.x
 	local width, height = left - right, top - bottom
-	
+
 	local continentMapID = GetCurrentMapContinent(uiMapID)
-	
+
 	local mapInfo = C_Map.GetMapInfo(uiMapID)
-	
+
 	-- Transform coordinates for areas that draw on a different continent than the instance they belong to
 	if continentMapID and not noLoop then
 		local continentSize = GetMapSize(continentMapID, true)
@@ -74,12 +74,12 @@ local function GetMapSize(uiMapID, noLoop)
 			bottom = continentSize.top - continentSize.height * relBottom
 		end
 	end
-	
+
 	local mapSize = {left = left, top = top, right = right, bottom = bottom, width = width, height = height, mapID = uiMapID, continent = continentMapID, mapInfo = mapInfo}
-	
+
 	-- Cache result so we don't have to do this again
 	MapSizeCache[uiMapID] = mapSize
-	
+
 	return mapSize
 end
 
@@ -87,7 +87,7 @@ end
 WorldFlightMapProvider = CreateFromMixins(FlightMap_FlightPathDataProviderMixin)
 function WorldFlightMapProvider:OnAdded(...)
 	FlightMap_FlightPathDataProviderMixin.OnAdded(self, ...)
-	
+
 	UIParent:UnregisterEvent('TAXIMAP_OPENED')
 	TaxiFrame:UnregisterAllEvents() -- todo: does this even have any events registered any more?
 
@@ -124,32 +124,32 @@ local function GetArrow(pin)
 	if PinArrows[pin] then return PinArrows[pin] end
 	local f = CreateFrame('frame', nil, pin)
 	f:SetAllPoints(pin)
-	
+
 	local tx = f:CreateTexture(nil, 'OVERLAY')
 	tx:SetPoint('BOTTOM', f, 'TOP')
 	tx:SetSize(32, 32)
 	tx:SetTexture('interface/minimap/minimap-deadarrow')
 	tx:SetTexCoord(0, 1, 1, 0)
-	
+
 	local duration = 0.75
 	local group = tx:CreateAnimationGroup()
 	group.tx = tx
-	
+
 	local bounce = group:CreateAnimation('Translation')
 	bounce:SetOffset(0, 10)
 	bounce:SetDuration(0.5)
 	bounce:SetSmoothing('IN')
 	group.bounce = bounce
-	
+
 	group.up = true
-	
+
 	group:SetScript('OnFinished', BounceAnimation)
 	group.parent = f
 	f.arrow = tx
 	f.pin = pin
 	group:Play()
 	f.group = group
-	
+
 	PinArrows[pin] = f
 	return f
 end
@@ -188,14 +188,14 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 			end
 
 			self:SetTaxiState(true)
-			
+
 			-- 12.0.7 v2 fix: Determine correct map for Naigtal/Val and similar zones
 			-- Core issue: GetParentZone always jumps to parent (2405 Voidstorm), losing the correct map.
 			-- Fix: Use player map directly when it is Zone-level or smaller.
 			local rawTaxiMapID = GetTaxiMapID()
 			local playerMapID = C_Map.GetBestMapForUnit('player')
 			local playerMapInfo = C_Map.GetMapInfo(playerMapID)
-			
+
 			-- Determine the best map ID for display and flight data
 			local bestMapID = overrideMapID
 			if not bestMapID then
@@ -212,13 +212,13 @@ function WorldFlightMapProvider:OnEvent(event, ...)
 					bestMapID = playerMapID
 				end
 			end
-			
+
 			self.taxiMap = GetMapSize(bestMapID)
 			self.playerContinent = GetCurrentMapContinent(bestMapID or playerMapID)
-			
+
 			if not self:GetMap():IsShown() and not InCombatLockdown() then
 				if not WorldMapFrame:IsShown() then ShowUIPanel(WorldMapFrame) else HideUIPanel(WorldMapFrame) end
-				
+
 				if bestMapID then
 					self:GetMap():SetMapID(bestMapID)
 				elseif playerMapInfo and playerMapInfo.parentMapID then
@@ -260,49 +260,61 @@ local e = math.exp(1)
 
 function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 	if self.taxiMap and self.worldMap and self.worldMap.left then
-		-- 12.0.7 v2 fix: relax continent filter for special zones
+		-- 12.1 fix: relax continent filter for special zones
 		-- When taxiMap and worldMap are the same, or for known special maps, skip continent check
 		local skipContinentCheck = false
 		if self.taxiMap and self.worldMap and self.taxiMap.mapID == self.worldMap.mapID then
 			skipContinentCheck = true
 		end
-		if self.worldMap and self.worldMap.mapID and (self.worldMap.mapID == 2600 or self.worldMap.mapID == 2601) then
+		-- 12.1 fix: 阿塔乌特克地窟(16365)加入continent跳过白名单
+		if self.worldMap and self.worldMap.mapID and (self.worldMap.mapID == 2600 or self.worldMap.mapID == 2601 or self.worldMap.mapID == 16365) then
 			skipContinentCheck = true
 		end
 		if skipContinentCheck or (self.worldMap.continent == self.playerContinent) then
 			local taxiX, taxiY = taxiNodeData.position:GetXY()
 			local worldTaxiX, worldTaxiY = self.taxiMap.left - taxiX * self.taxiMap.width, self.taxiMap.top - taxiY * self.taxiMap.height
-			
+
 			local mapTaxiX = (self.worldMap.left - worldTaxiX) / self.worldMap.width
 			local mapTaxiY = (self.worldMap.top - worldTaxiY) / self.worldMap.height
-			
+
 			local drawPin = false
 			--if self.playerContinent == 905 then -- match against node names for argus because coordinates are useless here (plus the vindicaar moves)
 				local taxiNodes = C_TaxiMap.GetTaxiNodesForMap(self.worldMap.mapID)
 				for _, landmark in pairs(taxiNodes) do
-					if landmark.nodeID == taxiNodeData.nodeID then
-						taxiNodeData.position.x = landmark.position.x
-						taxiNodeData.position.y = landmark.position.y
+					-- 12.1 fix: tonumber确保nodeID类型匹配
+					if tonumber(landmark.nodeID) == tonumber(taxiNodeData.nodeID) then
+						-- 12.1 fix: 使用SetXY安全赋值
+						if taxiNodeData.position.SetXY then
+							taxiNodeData.position:SetXY(landmark.position.x, landmark.position.y)
+						else
+							taxiNodeData.position.x = landmark.position.x
+							taxiNodeData.position.y = landmark.position.y
+						end
 						drawPin = true
 						break
 					end
 				end
 			--else
+			-- 12.1 fix: 恢复坐标转换回退逻辑，防止飞行点坐标错误导致无法点击
 			if not drawPin then
-				-- taxiNodeData.position.x = mapTaxiX
-				-- taxiNodeData.position.y = mapTaxiY
+				if taxiNodeData.position.SetXY then
+					taxiNodeData.position:SetXY(mapTaxiX, mapTaxiY)
+				else
+					taxiNodeData.position.x = mapTaxiX
+					taxiNodeData.position.y = mapTaxiY
+				end
 				drawPin = true
 			end
-			
+
 			if drawPin then
 				-- Duplicating all of this from frameXML because we need to raise the frame level of the pins
 				local playAnim = taxiNodeData.state ~= Enum.FlightPathState.Unreachable;
 				local pin = self:GetMap():AcquirePin("WorldFlightPinTemplate", playAnim);
-				
+
 				-- For the sake of having other addons treat our buttons like normal taxi map buttons
 				_G['TaxiButton' .. taxiNodeData.slotIndex] = pin
 				pin:SetID(taxiNodeData.slotIndex)
-				
+
 				-- Only show arrows on zone maps
 				local arrow = GetArrow(pin)
 				if taxiNodeData.textureKit == 'FlightMaster_ProgenitorObelisk' then
@@ -314,7 +326,7 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 				else
 					arrow:Hide()
 				end
-				
+
 				self.slotIndexToPin[taxiNodeData.slotIndex] = pin;
 
 				pin:SetPosition(taxiNodeData.position:GetXY());
@@ -324,17 +336,17 @@ function WorldFlightMapProvider:AddFlightNode(taxiNodeData)
 				pin.owner = self;
 				pin.linkedPins = {};
 				pin:SetFlightPathStyle(taxiNodeData.state);
-				
+
 				pin:UpdatePinSize(taxiNodeData.state);
-				
+
 				pin:UseFrameLevelType("PIN_FRAME_LEVEL_TOPMOST")
-				
+
 				--pin:SetScalingLimits(1.25, 0.9625, 1.275)
-				
+
 				local initialScaleFactor = IconScale * (e ^ -(0.00000619843198095 * self.worldMap.width))
 				pin:SetScalingLimits(1.25, initialScaleFactor, initialScaleFactor * 1.25)
 				--pin:SetIgnoreGlobalPinScale(true)
-				
+
 				pin:SetShown(taxiNodeData.state ~= Enum.FlightPathState.Unreachable or taxiNodeData.isMapLayerTransition); -- Only show if part of a route, handled in the route building functions
 
 				for poiPin in self:GetMap():EnumeratePinsByTemplate("WorldFlightPinTemplate") do
@@ -364,7 +376,7 @@ end
 
 function WorldFlightMapProvider:HighlightRouteToPin(pin)
 	if self.playerContinent == 905 then return end -- don't draw lines on argus maps (we could if they're on the same zone map)
-	
+
 	if not self.linePool then
 		self.linePool = CreateLinePool(pin, 'BACKGROUND', -2)
 	end
