@@ -972,7 +972,8 @@ local function addRosterBestRunsFallback(
 		local timeText = formatRosterRunTime(run and run.durationMS)
 		local runScore = tonumber(run and run.score) or 0
 		if run and (level > 0 or runScore > 0 or timeText ~= "") then
-			local timedColor = run.timed == true and "ff1eff00" or "ffff4040"
+			local timedColor = run.timed == true and "ff1eff00"
+				or run.timed == false and "ffff4040" or "ffffffff"
 			local levelText = level > 0
 				and UI.ColorText(
 					tostring(math.floor(level + 0.5)), timedColor)
@@ -1211,6 +1212,22 @@ function UI.BindRosterKeystoneAnnouncement(button, data, keyState)
 	local tint = enabled and 1 or 0.52
 	button.Icon:SetVertexColor(tint, tint, tint, 1)
 	button:ApplyPressed(false)
+end
+
+local function refreshRosterRowTooltip(row, previousData)
+	local tooltip = GameTooltip
+	local anchor = row and row.Widgets and row.Widgets.nameHoverFrame
+	if not (tooltip and anchor and tooltip:IsShown() and tooltip:GetOwner() == anchor) then
+		return
+	end
+	local data = row._gfData
+	if row._gfRosterRetiring or not (data and previousData)
+		or data.key ~= previousData.key or data.fullName ~= previousData.fullName
+	then
+		GameTooltip_Hide()
+		return
+	end
+	showRosterRowTooltip(row, anchor)
 end
 
 local layoutRosterRow
@@ -1577,6 +1594,7 @@ end
 local function bindRosterRow(page, row, data)
 	createRosterRow(page, row)
 	layoutRosterRow(page, row)
+	local previousData = row._gfData
 	row._gfData = data
 	row._gfRosterRetiring = data._gfRosterRetiring == true
 	local widgets = row.Widgets
@@ -1741,6 +1759,7 @@ local function bindRosterRow(page, row, data)
 	end
 	if page.rowTransitions then page.rowTransitions:BindRow(row, data) end
 	refreshRosterRowHover(row)
+	refreshRosterRowTooltip(row, previousData)
 end
 
 function UI.CreateRosterPage(parent, options)

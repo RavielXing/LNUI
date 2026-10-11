@@ -33,17 +33,21 @@ end
 local MAP_PANEL_W = 760          -- 两侧要放宝石/附魔名字（用户 2026-09-05）
 local LIST_PANEL_W = 520
 local GRID_W = MAP_PANEL_W - 50          -- 滚动区可用宽（面板 - 左右边距 - 滚动条）
-local ICON   = 40          -- 装备格
-local MINI   = 16          -- 宝石/附魔小格
-local ROW_H  = 72          -- 图标 40 + 装等 + 单个操作入口；避免下一行压住当前行
-local ARROW  = 16
-local CELL_W = ICON + 6 + ARROW + 6 + ICON + 4 + MINI + 3 + MINI      -- 147
+-- 2026-10-08 用户截图「改造成无限服的这个版式，信息不变，文字像英雄榜以及小程序」：
+--   照无限服纸娃娃（addon-forever PagePlan.lua refreshGear）——图标贴两边、字朝中间写、模型夹在中间。
+--   每格：[身上] ▸ [推荐] 两个图标贴外侧，旁边三行字：装备名（品质色）/ 装等 身上 → 推荐 / 宝石 附魔 小格 + 前5 · 套装坯子。
+local ICON   = 34          -- 装备格
+local MINI   = 14          -- 宝石/附魔小格
+local ROW_H  = 50          -- 三行字的高度
+local ARROW  = 12
+local ICONS_W = ICON + 2 + ARROW + 2 + ICON          -- 两个图标 + 箭头 = 84
+local TXT_GAP = 6
 local PAD    = 8
--- 2026-09-05 用户：「要靠中间一点」→ 两列不再贴面板两边，改成以中间区域为锚、各留 GAP，
--- 整块居中，外侧自然留白。中间区域收到 220（标签 40 + 属性条 150 刚好）。
-local CENTER_W = 170             -- 中间只留白，不放东西
-local GAP = 14
-local NAME_W = 118       -- 两侧名字列宽（7 个汉字左右）
+local CENTER_W = 170             -- 中间：角色模型
+local GAP = 6
+local CELL_W = math.floor((GRID_W - CENTER_W) / 2) - GAP   -- 264
+local TXT_W = CELL_W - ICONS_W - TXT_GAP                   -- 字区宽（约 10 个汉字，超出悬停看全文）
+local SUB_FONT = STANDARD_TEXT_FONT or "Fonts\\ARKai_T.ttf"
 
 -- 暴雪角色面板的两列顺序（去掉衬衣/战袍）
 -- false = 衬衣/战袍的位置，留空不画，让护腕落在第 8 行与右列对齐（暴雪面板同款）
@@ -220,33 +224,76 @@ local function smallText(parent, template)
     return fs
 end
 
--- 动作链接（前5 / 套装坯子 / 来源）固定放在外侧名字列的第三行：
---   左列  [动作][附魔名][宝石名] 靠右对齐到小格；右列/武器 反之。
--- ⛔ 别锚到 BiS 图标下面：那里是装等数字，且会压到下一行（2026-09-05 截图实证）。
-local function placeActions(c)
-    c.actTop5:ClearAllPoints(); c.actSrc:ClearAllPoints()
-    -- 名称已收进 tooltip；每格只保留一个短入口，并限制在 BiS 图标正下方。
-    -- 旧版把名字和入口向格子外侧展开，长中文会穿过中线、压住相邻装备。
-    c.actTop5:SetPoint("TOP", c.bis, "BOTTOM", 0, -14)
-    c.actSrc:SetPoint("TOP", c.bis, "BOTTOM", 0, -14)
+-- 物品名 + 品质色（客户端没缓存就用计划里的名字，品质未知按紫色）
+local function qHex(q)
+    local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+    if c and c.hex then return c.hex end
+    return "|cFFA335EE"
+end
+-- 物品还没缓存时名字会是空 / 链接里的占位「item」（10-08 截图一列「item」）：发起加载，到了再整面板重刷一次
+local _nameRetry
+local function retryLater()
+    if _nameRetry or not (C_Timer and C_Timer.After) then return end
+    _nameRetry = true
+    C_Timer.After(0.6, function() _nameRetry = nil; if GearInsight.RefreshPanel then GearInsight:RefreshPanel() end end)
+end
+local function goodName(n) return n and n ~= "" and n ~= "item" and n ~= "Item" and not n:find("^Item#") end
+local function itemNameQ(id, link, fallback)
+    local nm, q
+    if id and C_Item and C_Item.GetItemQualityByID then q = C_Item.GetItemQualityByID(id) end
+    if id and GearInsight.ItemName then nm = GearInsight.ItemName(id, retryLater) end
+    if not goodName(nm) and link then nm = link:match("%[(.-)%]") end
+    if not goodName(nm) then nm = goodName(fallback) and fallback or nil end
+    if not nm then retryLater(); nm = "…" end
+    return qHex(q) .. nm .. "|r"
 end
 
--- 已毕业时 BiS 图标隐藏，但小格/名字/前5 全锚在它身上 → 装备与小格之间空一段（2026-09-05 圣骑截图）。
--- 只需要挪 gem 这一个锚点：ench → gem，名字 → gem/ench，动作 → gem，都会跟着走。
-local function anchorMini(c, done)
-    local target = done and c.eq or c.bis
-    c.gem:ClearAllPoints()
-    if c.side == "L" then
-        c.gem:SetPoint("TOPRIGHT", target, "TOPLEFT", -3, 0)
-    elseif c.side == "V" then
-        c.gem:SetPoint("TOPLEFT", target, "TOPRIGHT", 6, 0)
-        -- 竖排武器格：装等原本写在装备右侧，已毕业时那个位置被小格占了 → 挪到下面
-        c.eqIlvl:ClearAllPoints()
-        if done then c.eqIlvl:SetPoint("TOP", c.eq, "BOTTOM", 0, -1)
-        else c.eqIlvl:SetPoint("LEFT", c.eq, "RIGHT", 6, 0) end
+-- 一格的排布：side = "L" 图标在左、字在右（左列 / 副手）；"R" 图标在右、字在左（右列 / 主手）。
+-- done = 已毕业（推荐图标和箭头藏起来，字贴到身上那件旁边）。
+-- 第三行：[宝石][附魔] 小格 + 前5 / 套装坯子（左列从左往右排，右列从右往左排）。
+local function layoutCell(c, done)
+    -- 10-08 二版（用户截图「优化UI」）：字列固定在两个图标外侧（已毕业也不往外挪，整列对齐）；
+    --   第三行 [宝石][附魔][前5 / 套装坯子] 从行首依次排，⛔ 别再锚到第二行的同一高度（上一版叠在装等字上）
+    local s = c.side
+    local L = (s == "L")
+    for _, o in ipairs({ c.eq, c.arrow, c.bis, c.name, c.sub, c.gem, c.ench, c.actTop5, c.actSrc, c.txtHit }) do o:ClearAllPoints() end
+    local X = ICONS_W + TXT_GAP
+    if L then
+        c.eq:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -2)
+        c.arrow:SetPoint("LEFT", c.eq, "RIGHT", 2, 0)
+        c.bis:SetPoint("LEFT", c.arrow, "RIGHT", 2, 0)
+        c.name:SetPoint("TOPLEFT", c, "TOPLEFT", X, 0)
+        c.sub:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -2)
     else
-        c.gem:SetPoint("TOPLEFT", target, "TOPRIGHT", 3, 0)
+        c.eq:SetPoint("TOPRIGHT", c, "TOPRIGHT", 0, -2)
+        c.arrow:SetPoint("RIGHT", c.eq, "LEFT", -2, 0)
+        c.bis:SetPoint("RIGHT", c.arrow, "LEFT", -2, 0)
+        c.name:SetPoint("TOPRIGHT", c, "TOPRIGHT", -X, 0)
+        c.sub:SetPoint("TOPRIGHT", c.name, "BOTTOMRIGHT", 0, -2)
     end
+    -- 第三行：按显示顺序串起来；第一个锚在第二行正下方
+    local chain = {}
+    for _, o in ipairs({ c.gem, c.ench, c.actTop5, c.actSrc }) do if o:IsShown() then chain[#chain + 1] = o end end
+    local prev
+    for _, o in ipairs(chain) do
+        if not prev then
+            if L then o:SetPoint("TOPLEFT", c.sub, "BOTTOMLEFT", 0, -3) else o:SetPoint("TOPRIGHT", c.sub, "BOTTOMRIGHT", 0, -3) end
+        else
+            if L then o:SetPoint("LEFT", prev, "RIGHT", 4, 0) else o:SetPoint("RIGHT", prev, "LEFT", -4, 0) end
+        end
+        prev = o
+    end
+    for _, o in ipairs({ c.gem, c.ench, c.actTop5, c.actSrc }) do      -- 没显示的也给个锚，免得别处 SetShown 后跑到 (0,0)
+        if not o:IsShown() then o:SetPoint(L and "TOPLEFT" or "TOPRIGHT", c.sub, L and "BOTTOMLEFT" or "BOTTOMRIGHT", 0, -3) end
+    end
+    c.name:SetJustifyH(L and "LEFT" or "RIGHT"); c.sub:SetJustifyH(L and "LEFT" or "RIGHT")
+    if L then
+        c.txtHit:SetPoint("TOPLEFT", c.name, "TOPLEFT", 0, 0); c.txtHit:SetPoint("BOTTOMLEFT", c.sub, "BOTTOMLEFT", 0, 0)
+    else
+        c.txtHit:SetPoint("TOPRIGHT", c.name, "TOPRIGHT", 0, 0); c.txtHit:SetPoint("BOTTOMRIGHT", c.sub, "BOTTOMRIGHT", 0, 0)
+    end
+    c.name:SetWidth(TXT_W); c.sub:SetWidth(TXT_W); c.txtHit:SetWidth(TXT_W)
+    c.arrow:SetTexture(L and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up" or "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up")
 end
 
 -- ── 一个槽的单元格 ─────────────────────────────────────────────────────
@@ -270,11 +317,24 @@ local function ensureCell(self, slotId, side)
     c.arrow = c:CreateTexture(nil, "OVERLAY")
     c.arrow:SetSize(ARROW, ARROW)
     c.eqIlvl = smallText(c); c.bisIlvl = smallText(c)
+    c.eqIlvl:Hide(); c.bisIlvl:Hide()          -- 10-08 装等写进第二行字里，图标下不再挂数字
+    -- 10-08 纸娃娃版式：格子旁两行字（照英雄榜 / 小程序：名字品质色 + 一行小字）
+    c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    c.sub = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    for _, fs in ipairs({ c.name, c.sub }) do
+        fs:SetWordWrap(false); fs:SetMaxLines(1)
+        if fs.SetShadowOffset then fs:SetShadowOffset(1, -1); fs:SetShadowColor(0, 0, 0, 1) end
+    end
+    if c.sub.SetFont then pcall(c.sub.SetFont, c.sub, SUB_FONT, 11, "") end
+    -- 字可能被截断 → 字区也能悬停看全文 / 点击（同推荐图标；已毕业时同身上那件）
+    c.txtHit = CreateFrame("Button", nil, c)
+    c.txtHit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    c.txtHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
     -- 小格外侧的名字（用户 2026-09-05：「宝石的名字和附魔的名字放在两边」）
     c.gemName = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     c.enchName = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     for _, fs in ipairs({ c.gemName, c.enchName }) do
-        fs:SetWidth(NAME_W); fs:SetWordWrap(false); fs:SetMaxLines(1)
+        fs:SetWidth(118); fs:SetWordWrap(false); fs:SetMaxLines(1)
     end
     -- 第三行：动作链接（用户 2026-09-05「套装坯子和 TOP5 怎么点？得设计下」）
     local function linkBtn(text)
@@ -309,53 +369,11 @@ local function ensureCell(self, slotId, side)
     c.check:SetSize(14, 14)
     c.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
 
-    -- 排布（用户 2026-09-05 拍板）：**装备靠内、BiS 靠外**，箭头从装备指向外侧的 BiS，
-    -- 小格再贴在 BiS 的外侧。左列：[小格][BiS] ← [装备] │中│ [装备] → [BiS][小格] ：右列
-    -- 武器（side="V"）：放中间、推荐往正下方延展：[装备] ↓ [BiS][小格][名字]
-    local mirror = (side == "R")
-    if side == "V" then
-        c:SetSize(ICON + 6 + MINI + 4 + NAME_W, ICON + 14 + ARROW + 4 + ICON + 14 + 16)
-        c.eq:SetPoint("TOP", c, "TOP", 0, 0)
-        c.arrow:SetPoint("TOP", c.eq, "BOTTOM", 0, -14)
-        c.arrow:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
-        c.arrow:SetRotation(-math.pi / 2)
-        c.bis:SetPoint("TOP", c.arrow, "BOTTOM", 0, -4)
-        c.gem:SetPoint("TOPLEFT", c.bis, "TOPRIGHT", 6, 0)
-        c.ench:SetPoint("TOPLEFT", c.gem, "BOTTOMLEFT", 0, -2)
-        c.gemName:SetPoint("LEFT", c.gem, "RIGHT", 4, 0); c.gemName:SetJustifyH("LEFT")
-        c.enchName:SetPoint("LEFT", c.ench, "RIGHT", 4, 0); c.enchName:SetJustifyH("LEFT")
-        c.eqIlvl:SetPoint("LEFT", c.eq, "RIGHT", 6, 0)
-        c.bisIlvl:SetPoint("TOP", c.bis, "BOTTOM", 0, -1)
-        c.check:SetPoint("TOPRIGHT", c.eq, "TOPRIGHT", 3, 3)
-        -- ⛔ 这里不能 return：下面还要挂悬停/点击脚本，武器格一样需要
-    elseif not mirror then
-        -- 左列：从右往左排，装备贴单元格右缘（靠中间）
-        c.eq:SetPoint("TOPRIGHT", 0, 0)
-        c.arrow:SetPoint("RIGHT", c.eq, "LEFT", -4, 0)
-        c.arrow:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up")
-        c.bis:SetPoint("RIGHT", c.arrow, "LEFT", -4, 0)
-        c.gem:SetPoint("TOPRIGHT", c.bis, "TOPLEFT", -3, 0)
-        c.ench:SetPoint("TOPRIGHT", c.gem, "BOTTOMRIGHT", 0, -2)
-        c.gemName:SetPoint("RIGHT", c.gem, "LEFT", -4, 0); c.gemName:SetJustifyH("RIGHT")
-        c.enchName:SetPoint("RIGHT", c.ench, "LEFT", -4, 0); c.enchName:SetJustifyH("RIGHT")
-    else
-        -- 右列：从左往右排，装备贴单元格左缘（靠中间）
-        c.eq:SetPoint("TOPLEFT", 0, 0)
-        c.arrow:SetPoint("LEFT", c.eq, "RIGHT", 4, 0)
-        c.arrow:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
-        c.bis:SetPoint("LEFT", c.arrow, "RIGHT", 4, 0)
-        c.gem:SetPoint("TOPLEFT", c.bis, "TOPRIGHT", 3, 0)
-        c.ench:SetPoint("TOPLEFT", c.gem, "BOTTOMLEFT", 0, -2)
-        c.gemName:SetPoint("LEFT", c.gem, "RIGHT", 4, 0); c.gemName:SetJustifyH("LEFT")
-        c.enchName:SetPoint("LEFT", c.ench, "RIGHT", 4, 0); c.enchName:SetJustifyH("LEFT")
-    end
-    if side ~= "V" then          -- 竖排武器格上面已经各自锚好
-        c.eqIlvl:SetPoint("TOP", c.eq, "BOTTOM", 0, -1)
-        c.bisIlvl:SetPoint("TOP", c.bis, "BOTTOM", 0, -1)
-        c.check:SetPoint("TOPRIGHT", c.eq, "TOPRIGHT", 3, 3)
-    end
-
-    placeActions(c)
+    -- 排布（10-08 纸娃娃版式）：左列 [身上] ▸ [推荐] 字… │模型│ …字 [推荐] ◂ [身上] 右列；
+    -- 武器在模型下方：主手按右列排（字朝左），副手按左列排（字朝右）。宝石 / 附魔名字只进悬停提示。
+    c.gemName:Hide(); c.enchName:Hide()
+    c.check:SetPoint("TOPRIGHT", c.eq, "TOPRIGHT", 3, 3)
+    layoutCell(c, false)
 
     -- 悬停 / 点击
     c.eq:SetScript("OnEnter", function(s)
@@ -457,6 +475,14 @@ local function ensureCell(self, slotId, side)
         fs._btn = nb
     end
 
+    c.txtHit:SetScript("OnEnter", function()
+        local b = (c.bis:IsShown() and c.bis.itemID) and c.bis or c.eq
+        local f = b:GetScript("OnEnter"); if f then f(b) end
+    end)
+    c.txtHit:SetScript("OnClick", function(_, btn)
+        local f = c.bis:GetScript("OnClick"); if f and c.bis._plan then f(c.bis, btn) end
+    end)
+
     self._gmCells[slotId] = c
     return c
 end
@@ -495,10 +521,14 @@ local function fillCell(self, c, p, data)
         -- 别让它长得像"坏了"：灰边 + 悬停说清楚原因。
         c.arrow:Hide(); c.bis:Hide(); c.bisIlvl:SetText(""); c.gem:Hide(); c.ench:Hide(); c.check:Hide()
         c.gemName:Hide(); c.enchName:Hide(); c.actTop5:Hide(); c.actSrc:Hide()
+        c.bis._plan = nil
         setEdge(c.eq, C_NONE, 0.6)
         c.eq._status = (c.slotId == 17)
             and ("|cFFAAAAAA" .. T("GM_OH_NO_PLAN", "顶尖玩家主流形态不用副手（双手武器），这一格没有推荐") .. "|r")
             or ("|cFFAAAAAA" .. T("GM_NO_FILTER_PLAN", "当前装备保留；这一格暂无符合筛选条件的推荐") .. "|r")
+        c.name:SetText(eqId and itemNameQ(eqId, eqLink, "") or ("|cFF777777" .. (c.eq._label or "") .. "|r"))
+        c.sub:SetText((eqIlvl and ("|cFFD8C79A" .. T("RV_ILVL", "装等") .. " " .. eqIlvl .. "|r  ") or "") .. c.eq._status)
+        layoutCell(c, true)
         return
     end
 
@@ -526,11 +556,9 @@ local function fillCell(self, c, p, data)
     if p.isComplete then
         -- 已毕业：不画箭头与目标，描绿边 + 对勾；前5 仍可点（看该部位参照）
         c.arrow:Hide(); c.bis:Hide(); c.bisIlvl:SetText(""); c.check:Show()
-        anchorMini(c, true)
         c.bis._plan = p
         local tierAction = TIER_SLOT[c.slotId] and p.isTierFiller and p.onRightClick
         c.actTop5:SetShown(p.cand and #p.cand > 0 and not tierAction)   -- 套装部位只留「套装坯子」，不放前5
-        placeActions(c)
         -- 毕业的套装部位也要能点「套装坯子」（09-20 用户「毕业也要能看套装坯子表」）：坯子表是「再刷一件 / 换轨道」的参照，不因为毕业就藏
         if tierAction then c.actSrc.fs:SetText("|cFFB060FF" .. T("GM_ACT_FILLER", "套装坯子") .. "|r"); c.actSrc:Show() else c.actSrc:Hide() end
         setEdge(c.eq, C_OK, 1)
@@ -539,7 +567,6 @@ local function fillCell(self, c, p, data)
             .. (p.upgradeTo and ("  |cFF66CCFF" .. T("GRAD_UPGRADABLE", "可升级") .. " " .. (p.eqIlvl or 0) .. " → " .. p.upgradeTo .. "|r") or "") .. fitLine
     else
         c.check:Hide(); c.arrow:Show(); c.bis:Show()
-        anchorMini(c, false)
         setEdge(c.eq, p.eqId and C_OTHER or C_BAD, 0.9)
         c.eq._status = (p.eqId and (T("GM_UPGRADE", "待提升 → ") .. (p.topName or "")) or ("|cFFFF0000" .. T("SLOT_EMPTY", "(空槽)") .. "|r")) .. fitLine
         if p.trackMaxed then
@@ -560,7 +587,6 @@ local function fillCell(self, c, p, data)
         setEdge(c.bis, C_OK, 0.7)
         local tierAction = TIER_SLOT[c.slotId] and p.isTierFiller and p.onRightClick
         c.actTop5:SetShown(p.cand and #p.cand > 0 and not tierAction)   -- 套装部位只留「套装坯子」，不放前5
-        placeActions(c)
         if tierAction then
             c.actSrc.fs:SetText("|cFFB060FF" .. T("GM_ACT_FILLER", "套装坯子") .. "|r"); c.actSrc:Show()
         -- 「来源」链接已撤（用户 2026-09-17「这个面板的来源都给删了吧，点了前五或者点装备都能看到」）；
@@ -680,6 +706,22 @@ local function fillCell(self, c, p, data)
             elseif e and e.spell and C_Spell and C_Spell.GetSpellLink then c.ench._link = C_Spell.GetSpellLink(e.spell) end
         end
     end
+
+    -- 两行字（10-08 纸娃娃版式）：信息和原来图标下 / 悬停里的一样，只是写出来
+    local ILV = T("RV_ILVL", "装等")
+    if p.isComplete then
+        c.name:SetText(itemNameQ(eqId, eqLink, p.topName))
+        local sub = "|cFF55E055" .. T("GM_DONE", "已毕业") .. "|r"
+            .. (p.rank and ("  |cFFFFFF00#" .. p.rank .. "|r") or "")
+            .. "  |cFFD8C79A" .. ILV .. " " .. tostring(eqIlvl or p.eqIlvl or "?") .. "|r"
+        if p.upgradeTo then sub = sub .. "  |cFF66CCFF" .. T("GRAD_UPGRADABLE", "可升级") .. " → " .. p.upgradeTo .. "|r" end
+        c.sub:SetText(sub)
+    else
+        c.name:SetText(itemNameQ(p.previewId or p.topId, p.topLink, p.topName))
+        local from = eqId and ("|cFFD8C79A" .. ILV .. " " .. tostring(eqIlvl or "?") .. "|r") or ("|cFFFF5555" .. T("SLOT_EMPTY", "(空槽)") .. "|r")
+        c.sub:SetText(from .. " |cFF999999→|r |cFF55E055" .. tostring(p.topIlvl or "?") .. "|r")
+    end
+    layoutCell(c, p.isComplete)
 end
 
 -- 条宽可变：目标刻度线是按 sbW*(1/1.25) 的绝对偏移锚的，改宽度必须一起挪它
@@ -823,7 +865,18 @@ function GearInsight:_renderGearMap(yOff, data)
         if self._upHdr then self._upHdr:ClearAllPoints(); self._upHdr:SetPoint("TOPLEFT", 20, -286) end
         tg:ClearAllPoints(); tg:SetPoint("TOPRIGHT", self._panelFrame, "TOPRIGHT", -30, -284)
         self._scroll:SetPoint("TOPLEFT", 16, -308)
-        self._scroll:SetPoint("BOTTOMRIGHT", -28, 70)
+        -- 10-08 用户「跟下面的信息栏区隔一下」：滚动区底边上提，和底部信息栏（QQ群 / 版本 / 作者）之间画一条分隔线
+        self._scroll:SetPoint("BOTTOMRIGHT", -28, 78)
+        if not self._gmFootSep then
+            local t = self._panelFrame:CreateTexture(nil, "ARTWORK")
+            t:SetHeight(1)
+            t:SetColorTexture(1, 0.82, 0, 0.35)
+            self._gmFootSep = t
+        end
+        self._gmFootSep:ClearAllPoints()
+        self._gmFootSep:SetPoint("BOTTOMLEFT", self._panelFrame, "BOTTOMLEFT", 16, 72)
+        self._gmFootSep:SetPoint("BOTTOMRIGHT", self._panelFrame, "BOTTOMRIGHT", -16, 72)
+        self._gmFootSep:Show()
     end
 
     if not active then
@@ -856,8 +909,25 @@ function GearInsight:_renderGearMap(yOff, data)
         center.legend = center:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         center.legend:SetPoint("TOPLEFT", center, "TOPLEFT", 0, -196)
         center.legend:SetWidth(CENTER_W); center.legend:SetJustifyH("LEFT"); center.legend:SetWordWrap(true)
+        -- 10-08 纸娃娃版式：中间放自己的角色模型（照无限服装备页）；按住拖动转身。建不出来就留空
+        local ok, m = pcall(CreateFrame, "PlayerModel", nil, center)
+        if ok and m then
+            m:SetAllPoints(center)
+            m.facing = 0
+            m:EnableMouse(true)
+            m:SetScript("OnMouseDown", function(s2) s2.dragX = GetCursorPosition() end)
+            m:SetScript("OnMouseUp", function(s2) s2.dragX = nil end)
+            m:SetScript("OnUpdate", function(s2)
+                if not s2.dragX then return end
+                local x = GetCursorPosition()
+                s2.facing = s2.facing + (x - s2.dragX) * 0.02; s2.dragX = x
+                pcall(s2.SetFacing, s2, s2.facing)
+            end)
+            center.model = m
+        end
     end
     local f, center = self._gmFrame, self._gmCenter
+    if center.model then pcall(center.model.SetUnit, center.model, "player") end
     f:Show()
     moveStatsIntoCenter(self, center, false)     -- 中间留空，属性条待在顶部
 
@@ -871,32 +941,32 @@ function GearInsight:_renderGearMap(yOff, data)
     for i, slotId in ipairs(LEFT_SLOTS) do
         if slotId then
             local c = ensureCell(self, slotId, "L")
-            c:ClearAllPoints(); c:SetPoint("TOPRIGHT", center, "TOPLEFT", -GAP, -(i - 1) * ROW_H)
+            c:ClearAllPoints(); c:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(i - 1) * ROW_H)
             fillCell(self, c, plan[slotId], data)
         end
     end
     -- 右列（镜像）
     for i, slotId in ipairs(RIGHT_SLOTS) do
         local c = ensureCell(self, slotId, "R")
-        c:ClearAllPoints(); c:SetPoint("TOPLEFT", center, "TOPRIGHT", GAP, -(i - 1) * ROW_H)
+        c:ClearAllPoints(); c:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -(i - 1) * ROW_H)
         fillCell(self, c, plan[slotId], data)
     end
     -- 底部武器行
     local wy = -(rows * ROW_H) - 6
     do
-        -- 武器放中间、竖排（用户 2026-09-05）：双手 = 一个竖块居中；双持 = 两个竖块围着中线
-        local mh = ensureCell(self, 16, "V")
-        local oh = ensureCell(self, 17, "V")
+        -- 武器在模型下方（10-08 纸娃娃版式）：主手图标贴中线左边、字朝左；副手图标贴中线右边、字朝右
+        local mh = ensureCell(self, 16, "R")
+        local oh = ensureCell(self, 17, "L")
         local ohEq = GetInventoryItemID and GetInventoryItemID("player", 17)
         local showOH = plan[17] or ohEq
         mh:ClearAllPoints(); oh:ClearAllPoints()
         if showOH then
-            mh:SetPoint("TOPRIGHT", f, "TOP", -8, wy)
-            oh:SetPoint("TOPLEFT", f, "TOP", 8, wy)
+            mh:SetPoint("TOPRIGHT", f, "TOP", -4, wy)
+            oh:SetPoint("TOPLEFT", f, "TOP", 4, wy)
             fillCell(self, mh, plan[16], data)
             fillCell(self, oh, plan[17], data)
         else
-            mh:SetPoint("TOP", f, "TOP", -NAME_W / 2, wy)     -- 图标居中（名字在右侧，整体略左偏）
+            mh:SetPoint("TOPRIGHT", f, "TOP", ICON / 2, wy)     -- 只有主手：身上那件图标居中，字朝左
             fillCell(self, mh, plan[16], data)
             oh:Hide()
         end
@@ -921,11 +991,11 @@ function GearInsight:_renderGearMap(yOff, data)
         self._upHdr:SetText(hdr)
     end
     center.legend:ClearAllPoints()
-    center.legend:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + 8, wy - (ICON + 14 + ARROW + 4 + ICON + 14 + 16) - 6)
+    center.legend:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + 8, wy - ROW_H - 4)
     center.legend:SetWidth(GRID_W - PAD * 2 - 16)
     center.legend:SetText(T("GM_LEGEND", "小格 = 宝石 / 附魔：绿 已到位 · 黄 非推荐 · 红 缺 · 灰 无\n点 BiS 件看前5，右键看来源/坯子"))
 
-    local WEAPON_H = ICON + 14 + ARROW + 4 + ICON + 14 + 16
+    local WEAPON_H = ROW_H
     local h = rows * ROW_H + 6 + WEAPON_H + 6 + 30 + 8
     f:SetHeight(h)
     return -h

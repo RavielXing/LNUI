@@ -4,7 +4,7 @@ U1RegisterAddon("AutoTurnIn", {
     tags = { TAG_MAPQUEST, },
 	icon = [[Interface\AddOns\AutoTurnIn\icon]],
 	desc = "说明``自动交接任务，并在任务奖励处直接显示物品售价(此功能来自Abin的QuestPrice)",
-	nopic = 1,
+	pics = 1,
 
 	runBeforeLoad = function(info, name)
 		local AutoTurnIn = AutoTurnIn;

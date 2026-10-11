@@ -721,6 +721,12 @@ local FIELD_SPECS = {
 			write = rootBoolean("menuEnhancementEnabled").write,
 		}
 	),
+	autoInviteDefaultEnabled = rootField(
+		"autoInviteDefaultEnabled", "find_group", {
+			read = rootBoolean("autoInviteDefaultEnabled").read,
+			write = rootBoolean("autoInviteDefaultEnabled").write,
+		}
+	),
 	autoInviteMemberLimitEnabled = rootField(
 		"autoInviteMemberLimitEnabled", "find_group", {
 			read = rootBoolean("autoInviteMemberLimitEnabled").read,

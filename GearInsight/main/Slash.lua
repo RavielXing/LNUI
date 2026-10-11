@@ -320,6 +320,20 @@ function GearInsight:SlashCommand(input)
                 self:Print("    基准装等只是掉落起点，升级轨道走到哪看提示里的「升级：X N/M」。")
             end
         end
+    elseif cmd == "cards" or cmd:match("^cards%s") then
+        -- 职业应对卡（2026-10-08）：默认关；/gi cards 开关，/gi cards test [首领战ID] 预览
+        local arg = cmd:match("^cards%s+(%S+)") or ""
+        GearInsightDB = GearInsightDB or {}
+        if arg == "test" or arg == "预览" then
+            if not self:LoadDungeonModule(false) then return end
+            if self.CounterCardTest then self:CounterCardTest(cmd:match("^cards%s+%S+%s+(%d+)")) end
+        else
+            GearInsightDB.counterCardsOn = not (GearInsightDB.counterCardsOn == true)
+            self:Print(GearInsightDB.counterCardsOn
+                and T("CC_ON", "职业应对卡已开启：大秘境开首领时弹出一次（/gi cards test 预览）")
+                or T("CC_OFF", "职业应对卡已关闭"))
+            if not GearInsightDB.counterCardsOn and self.CounterCardHide then self:CounterCardHide() end
+        end
     elseif cmd == "dmtest" then
         -- 副本助手提示条自测：练级号/追随者本进不了 M0，靠这个验 UI 与按钮行为
         if self.DungeonPromptTest then self:DungeonPromptTest() end

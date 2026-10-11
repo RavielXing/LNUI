@@ -234,6 +234,8 @@ function Scheduler:RestoreSession()
 	local hasActive = session ~= nil
 		and type(session.HasActive) == "function"
 		and session:HasActive() == true
+	-- A cold restore uses the saved session switch, even when the default is on.
+	self._lastHasActiveEntry = hasActive
 	if not hasActive then
 		-- No active entry is an authoritative generation boundary, not an
 		-- unreadable owner.  Discard an ordinary listing's stale signature, but
@@ -716,6 +718,7 @@ function Scheduler:HandleActiveEntryChanged(hasActive, createdNew)
 	-- fields so ordinary delists clear their persisted signature, while a task
 	-- session still restores the ordinary preference preserved underneath it.
 	if hasActive ~= true then
+		self._lastHasActiveEntry = false
 		local preserveUnknownPreference =
 			self._unknownOwnerSessionActive == true
 		self:ClearSession({
@@ -725,9 +728,18 @@ function Scheduler:HandleActiveEntryChanged(hasActive, createdNew)
 		self._awaitingTaskPluginTakeover = nil
 		return true
 	end
+	-- The native created payload can be nil. An observed inactive -> active
+	-- transition is also a new listing; repeated active updates are not.
+	createdNew = createdNew == true or self._lastHasActiveEntry == false
 	if canPluginOwnActiveEntry() ~= true then
 		local taskEntry = isActiveQuestEntry()
 		local nativeEntry = usesNativeQuestAutoAccept()
+		if nativeEntry then
+			self._lastHasActiveEntry = true
+		elseif createdNew then
+			-- Defer initialization until ownership becomes readable.
+			self._lastHasActiveEntry = false
+		end
 		-- Native and unreadable ownership both stop the plugin runtime, but an
 		-- unreadable questID must not erase the ordinary listing preference that
 		-- was preserved before quest creation.  Fail closed on actions, not on the
@@ -738,6 +750,7 @@ function Scheduler:HandleActiveEntryChanged(hasActive, createdNew)
 		self._awaitingTaskPluginTakeover = true
 		return true
 	end
+	self._lastHasActiveEntry = true
 	local recoveredUnreadableIdentity =
 		self._unknownOwnerSessionActive == true
 	self._unknownOwnerSessionActive = nil
@@ -757,8 +770,11 @@ function Scheduler:HandleActiveEntryChanged(hasActive, createdNew)
 	end
 	self._awaitingTaskPluginTakeover = nil
 	if createdNew == true then
+		local database = GF.GetDB and GF.GetDB()
 		local shouldEnable = activeEntryMatchesCreatedEntryArm(
 			self._createdEntryArm)
+			or (type(database) == "table"
+				and database.autoInviteDefaultEnabled == true)
 		self:ClearSession()
 		if shouldEnable then
 			self:SetEnabled(true)

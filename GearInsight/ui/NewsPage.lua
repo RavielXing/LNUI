@@ -308,7 +308,7 @@ function GearInsight:_renderNews(page)
             hdr(T("NW_SEC_GUILD", "公会招募"), DIM .. string.format(T("NW_GUILD_UPD", "%s 更新"), (GR.updatedAt or ""):sub(6, 10)) .. "|r")
             row(14, DIM .. T("NW_GUILD_LEDE", "在 GearInsight 招人的公会 · 点一行复制详情页网址，到网站 / 小程序查看并申请") .. "|r")
             local FAC = { ["部落"] = "|cFFE0484A", ["联盟"] = "|cFF4A9EFF" }
-            local MAXN = 8
+            local MAXN = 30   -- 10-09 用户「已招募都加进来」：在招的全部列出（数据端 build_guilds_lua MAX_ITEMS 也是 30）
             for i, g in ipairs(list) do
                 if i > MAXN then break end
                 local gid, name, fac, server, goal, need, size, loot, prog, rkS, raiders, note, full, upd =

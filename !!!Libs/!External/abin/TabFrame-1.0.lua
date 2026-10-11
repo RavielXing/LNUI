@@ -3,7 +3,6 @@ local type = type
 local tinsert = tinsert
 local CreateFrame = CreateFrame
 local pcall = pcall
--- 12.0 起部分 FrameXML 模板辅助函数可能被移除，提供等价回退
 local PanelTemplates_TabResize = PanelTemplates_TabResize or function(tab)
 	local width = tab.text and tab.text:GetStringWidth() or 32
 	tab:SetWidth(width + 32)
@@ -311,7 +310,7 @@ function UICreateTabFrame_IsNewerVersion(major, minor)
 		return true
 	elseif major < MAJOR_VERSION then
 		return false
-	else -- major equal, check minor
+	else
 		return minor > MINOR_VERSION
 	end
 end

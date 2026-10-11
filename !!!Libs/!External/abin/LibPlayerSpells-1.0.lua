@@ -259,10 +259,10 @@ end
 
 function lib:PlayerHasTalent(talent)
 	if type(talent) == "number" then
-		return talentMap[talent] -- tie selection, return nil or 1-3
+		return talentMap[talent]
 	end
 
-	return talentList[talent] -- name
+	return talentList[talent]
 end
 
 local spellSentList = {}
@@ -391,8 +391,8 @@ if not frame then
 end
 
 frame:RegisterEvent("PLAYER_LOGIN")
-frame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED") --frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-frame:RegisterEvent("TRAIT_CONFIG_UPDATED") --frame:RegisterEvent("PLAYER_TALENT_UPDATE")
+frame:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+frame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 
 frame:RegisterEvent("UNIT_SPELLCAST_SENT")
 frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")

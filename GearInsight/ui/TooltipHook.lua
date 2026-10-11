@@ -51,29 +51,42 @@ local GROUP_SLOTS = {
 -- Merge two slot candidate arrays into one usage-ranked pool, deduped by itemId
 -- (keep the higher usagePct copy). Mirrors GearInsight._mergePairPool /
 -- generate_bisdata_lua.py mergePool so ranking is consistent across the addon.
+-- ⛔ 2026-10-07 起两格使用率**相加**（装备唯一，两格互斥），打平按装等 → itemId 固定顺序。
+--   与 main/PanelRefresh.lua _mergePairPool、services/wow-agent/pair_pool.py 同一口径；改一处三处一起改。
 local function mergePool(a, b)
-    local byId, order = {}, {}
+    local byId, best, order = {}, {}, {}
     local function add(list)
         if type(list) ~= "table" then return end
         for _, e in ipairs(list) do
-            local prev = byId[e.itemId]
-            if not prev then
-                byId[e.itemId] = e
-                order[#order + 1] = e
-            elseif (e.planRank and not prev.planRank) or (not prev.planRank and (e.usagePct or 0) > (prev.usagePct or 0)) then
-                byId[e.itemId] = e
-                for i, o in ipairs(order) do
-                    if o.itemId == e.itemId then order[i] = e break end
+            local id = e.itemId
+            local u = e.usagePct or 0
+            local cur = byId[id]
+            if not cur then
+                cur = {}
+                for k, v in pairs(e) do cur[k] = v end
+                byId[id] = cur; best[id] = u
+                order[#order + 1] = cur
+            else
+                local sum = math.min(100, (cur.usagePct or 0) + u)
+                local cnt = (cur.usageCount or e.usageCount) and ((cur.usageCount or 0) + (e.usageCount or 0)) or nil
+                if (e.planRank and not cur.planRank) or (not cur.planRank and u > best[id]) then
+                    for k, v in pairs(e) do cur[k] = v end
+                    best[id] = u
                 end
+                cur.usagePct = sum
+                cur.usageCount = cnt
             end
         end
     end
     add(a); add(b)
-    -- 方案件（planRank）排最前 —— 与 main/PanelRefresh.lua _mergePairPool 同一口径
     table.sort(order, function(x, y)
         local px, py = x.planRank or 99, y.planRank or 99
         if px ~= py then return px < py end
-        return (x.usagePct or 0) > (y.usagePct or 0)
+        local ux, uy = x.usagePct or 0, y.usagePct or 0
+        if ux ~= uy then return ux > uy end
+        local ix, iy = x.ilvl or 0, y.ilvl or 0
+        if ix ~= iy then return ix > iy end
+        return (x.itemId or 0) < (y.itemId or 0)
     end)
     return order
 end
@@ -227,15 +240,15 @@ local function cfg()
     GearInsightDB = GearInsightDB or {}
     local c = GearInsightDB.tooltipBis
     if not c then c = {}; GearInsightDB.tooltipBis = c end
-    if c.enabled == nil then c.enabled = false end  -- 默认关（玩家定制：悬浮提示 BiS 行）
+    if c.enabled == nil then c.enabled = true end
     if c.mode == nil then c.mode = "all" end          -- "current" | "all" | "off"
     if c.maxOtherSpecs == nil then c.maxOtherSpecs = 3 end
     if c.showUsage == nil then c.showUsage = true end
     -- 显示范围（2026-06-06 用户需求）：默认只显示本职业（当前专精+其它专精），
     -- 其它职业行默认隐藏；本职业各专精可逐个勾掉（面板「悬浮提示」菜单）。
     if c.showOthers == nil then c.showOthers = false end
-    -- 来源行默认关（玩家定制：悬浮提示显示来源行）
-    if c.showSource == nil then c.showSource = false end
+    -- 来源行对所有装备都成立，默认开
+    if c.showSource == nil then c.showSource = true end
     c.hiddenSpecs = c.hiddenSpecs or {}   -- "CLASS/SPEC" -> true = 该专精不显示
     -- minRank stays nil unless set
     return c
@@ -492,7 +505,18 @@ function TooltipHook:Inject(tooltip, itemId)
                 compact[#compact + 1] = tipColor(TIP_COLOR.muted, T("TTBIS_TOP_PICK", "首选："))
                     .. tex .. tipColor(TIP_COLOR.rank, entryName(topForMode) or T("TTBIS_UNKNOWN", "未知"))
             end
-            if where then
+            -- ⛔ 2026-10-08 玩家（群截图：乌拉特克贪婪之心 #2 的悬浮写「首选来源：团本·烈毒之渊·M7」）：
+            --   「直接显示推荐的饰品出处就行了吧？这现在都是 bis1 的出处」。
+            --   0.95.14 只把标签改成「首选来源」，还是给的首选那件的出处。改为：当前物品不是首选时，
+            --   来源一行写**这件自己**的出处（cur.entry 就是本件在池里的条目）；查不到就不写，⛔别拿首选的出处顶。
+            if topForMode.itemId ~= itemId then
+                local ownWhere = cur.entry and select(2, self:TopFillerParts({ top = cur.entry })) or nil
+                tooltip._giHasBisSource = ownWhere ~= nil
+                if ownWhere then
+                    compact[#compact + 1] = tipColor(TIP_COLOR.muted, T("TTBIS_SOURCE_LABEL", "来源："))
+                        .. tipColor(TIP_COLOR.action, ownWhere)
+                end
+            elseif where then
                 compact[#compact + 1] = tipColor(TIP_COLOR.muted, T("TTBIS_SOURCE_LABEL", "来源："))
                     .. tipColor(TIP_COLOR.action, where)
             end

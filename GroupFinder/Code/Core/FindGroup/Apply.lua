@@ -753,22 +753,12 @@ function AP:Init()
 	end)
 end
 
-function AP:ReleaseSlotForTarget(index, resultID, mode)
+function AP:ReleaseSlotForTarget(index, resultID)
 	local _, targetID = self:ResolveApplyTarget(index, resultID)
 	local handled, reason = ApplicationService:StartReplacement(targetID,
-		self:CaptureRowInteraction(nil, targetID), mode)
+		self:CaptureRowInteraction(nil, targetID))
 	if reason and ApplicationService:GetReplacementState(targetID) ~= "cancel_failed" then self:ReportError(reason) end
 	return handled
-end
-
-function AP:RetryApplication(resultID, expected)
-	local intent = ApplicationService:ConsumeReplacement(resultID, expected)
-	if not intent then
-		self:ReportError((GF.L or {}).APPLY_TARGET_UNAVAILABLE)
-		return false
-	end
-	if intent.mode == "auto" then return self:TryAutoApply(nil, resultID, intent.context) end
-	return self:ShowDialogForIndex(nil, resultID, intent.context)
 end
 
 local function currentBrowseInteractionContext()
@@ -844,7 +834,7 @@ function AP:ShowDialogForIndex(index, resultID, expected)
 	if resolvedID == nil then
 		return false
 	end
-	if self:ReleaseSlotForTarget(resolvedIndex, resolvedID, "dialog") then
+	if self:ReleaseSlotForTarget(resolvedIndex, resolvedID) then
 		return false
 	end
 	local blockReason = self:GetBlizzardApplyBlockReason()
@@ -879,7 +869,7 @@ function AP:TryAutoApply(index, resultID, expected)
 	if resolvedID == nil then
 		return false
 	end
-	if self:ReleaseSlotForTarget(resolvedIndex, resolvedID, "auto") then
+	if self:ReleaseSlotForTarget(resolvedIndex, resolvedID) then
 		return false
 	end
 	local blockReason = self:GetBlizzardApplyBlockReason()

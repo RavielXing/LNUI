@@ -7,10 +7,6 @@ if not HBDMigrate then return end
 local SetupMigrationData
 local MapMigrationData, mapFileToIdMap, uiMapIdToIdMap
 
---- Return the uiMapId from the specified mapAreaId/floor combination
--- @param mapId mapAreaId to lookup
--- @param floor floor to lookup (if nil, the first floor will be used)
--- @return The uiMapId corresponding to this map, if any
 function HBDMigrate:GetUIMapIDFromMapAreaId(mapId, floor)
     if not mapId then return nil end
     local data = MapMigrationData[mapId]
@@ -34,19 +30,12 @@ function HBDMigrate:GetUIMapIDFromMapAreaId(mapId, floor)
     return data[floor]
 end
 
---- Return the uiMapId from the specified mapFile/floor combination
--- @param mapFile mapFile to lookup
--- @param floor floor to lookup (if nil, the first floor will be used)
--- @return The uiMapId corresponding to this map, if any
 function HBDMigrate:GetUIMapIDFromMapFile(mapFile, floor)
     if not mapFile then return nil end
     if not mapFileToIdMap then SetupMigrationData() end
     return self:GetUIMapIDFromMapAreaId(mapFileToIdMap[mapFile], floor)
 end
 
---- Return the legacy map information for the specified uiMapId
--- @param uiMapId uiMapId to lookup
--- @return mapAreaId, floor, mapFile
 function HBDMigrate:GetLegacyMapInfo(uiMapId)
     if not uiMapId then return nil end
     if not uiMapIdToIdMap then SetupMigrationData() end

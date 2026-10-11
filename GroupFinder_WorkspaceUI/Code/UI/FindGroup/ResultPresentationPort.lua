@@ -823,8 +823,8 @@ function Port:GetApplicationPresentation(resultID)
 		return nil
 	end
 	local state = applications:GetApplicationState(resultID)
-	local replacement, intent
-	if applications.GetReplacementState then replacement, intent = applications:GetReplacementState(resultID) end
+	local replacement
+	if applications.GetReplacementState then replacement = applications:GetReplacementState(resultID) end
 	local displayState = replacement or self:ResolveApplicationDisplayState(state)
 	local feedbackAt
 	if displayState == "cancelling" and state and state.cancelRequestedAt then
@@ -855,7 +855,6 @@ function Port:GetApplicationPresentation(resultID)
 		feedbackAt = feedbackAt,
 		feedbackRequest = feedbackAt and state.cancelRequest or nil,
 		visualState = visualState,
-		retryIntent = intent,
 		showCancel = state and state.known ~= false and state.appStatus == "applied" and not state.pendingStatus
 			and (displayState == "pending" or displayState == "waiting_update"
 				or displayState == "waiting_confirm" or displayState == "cancel_failed"),
@@ -870,10 +869,6 @@ function Port:CancelApplication(resultID)
 		return false, "application_service_unavailable"
 	end
 	return applications:CancelApplication(resultID)
-end
-
-function Port:RetryApplication(resultID, intent)
-	return GF.Apply and GF.Apply:RetryApplication(resultID, intent)
 end
 
 function Port:CaptureApplicationInteraction(row, resultID)

@@ -356,7 +356,7 @@ local function makeAccountDefaults()
 		"rangeIlvlEn", "rangeHonorEn", "hideVoice", "hideCrossRealm",
 		"sameFactionOnly", "filterRoleMatchAll", "rangeMplusScoreEn",
 		"groupMinimumItemLevelAdmission",
-		"autoInviteMemberLimitEnabled", "autoInviteEnabled",
+		"autoInviteDefaultEnabled", "autoInviteMemberLimitEnabled", "autoInviteEnabled",
 		"neteaseIdentityEnabled",
 	}, false)
 	assignSameValue(defaults, {
@@ -430,6 +430,7 @@ local SAVED_SHAPE = {
 	},
 	findGroup = {
 		"autoExpandFilter", "menuEnhancementEnabled",
+		"autoInviteDefaultEnabled",
 		"autoInviteMemberLimitEnabled", "autoInviteMemberLimit", "applyMode",
 		"autoAcceptInvite", "rememberApplicationNote", "replaceOldestApplication",
 		"autoInviteEnabled", "autoInviteEntrySig", "blacklistEnabled",
@@ -1034,6 +1035,7 @@ local SETTINGS_CATEGORY_DEFAULT_KEYS = {
 	},
 	notifications = { "applicantAlertSoundFile", "joinAnnounceEnabled" },
 	find_group = {
+		"autoInviteDefaultEnabled",
 		"autoInviteMemberLimitEnabled", "autoInviteMemberLimit", "applyMode",
 		"autoAcceptInvite", "rememberApplicationNote", "replaceOldestApplication",
 		"autoExpandFilter", "blacklistEnabled", "showBlacklistChatNotice", "menuEnhancementEnabled",
@@ -1099,7 +1101,7 @@ local BOOLEAN_KEYS = {
 	"rememberApplicationNote", "replaceOldestApplication", "showLeaderRealm", "showGameType",
 	"sameClass", "zeroScore", "rangeAgeEn", "rangeIlvlEn", "rangeHonorEn",
 	"hideVoice", "hideCrossRealm", "sameFactionOnly", "filterRoleMatchAll",
-	"rangeMplusScoreEn", "autoInviteMemberLimitEnabled", "autoInviteEnabled",
+	"rangeMplusScoreEn", "autoInviteDefaultEnabled", "autoInviteMemberLimitEnabled", "autoInviteEnabled",
 	"groupMinimumItemLevelAdmission",
 	"preferOpen", "showFloatButton", "showMinimap", "autoAcceptInvite",
 	"joinAnnounceEnabled", "menuEnhancementEnabled", "blacklistEnabled",

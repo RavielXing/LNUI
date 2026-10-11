@@ -4,6 +4,7 @@
     tags = { TAG_COMBATINFO },
     icon = [[Interface\Icons\Spell_Misc_HellifrePVPCombatMorale]],
     desc = LOCALE_zhCN and "给法术警报添加倒数文字。" or "給法術警報添加倒數文字。",
+    pics = 1,
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",

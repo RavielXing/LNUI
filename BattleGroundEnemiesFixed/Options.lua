@@ -107,8 +107,6 @@ local function isValidPlayerCountRange(playerCountConfigs, isCustom, inputs, pro
   return true
 end
 
----comment
----@return table
 local function GetAllModuleFrames()
   local t = {}
   for moduleNamee, moduleFrame in pairs(BattleGroundEnemies.ButtonModules) do
@@ -116,11 +114,6 @@ local function GetAllModuleFrames()
   end
   return t
 end
-
--- Points
--- TOPLEFT 		TOP 		TOPRIGHT
--- LEFT 		CENTER 		RIGHT
--- BOTTOMLEFT 	BOTTOM 		BOTTOMRIGHT
 
 local function isInSameHorizontal(Point1, Point2)
   local p1 = (Point1.Point:match("(TOP)")) or (Point1.Point:match("(BOTTOM)")) or false
@@ -134,10 +127,6 @@ local function isInSameHorizontal(Point1, Point2)
   end
 end
 
----comment
----@param Point1 any
----@param Point2 any
----@return boolean
 local function isInSameVertical(Point1, Point2)
   local p1 = (Point1.Point:match("(LEFT)")) or (Point1.Point:match("(RIGHT)")) or false
   local p2 = (Point2.Point:match("(LEFT)")) or (Point2.Point:match("(RIGHT)")) or false
@@ -243,24 +232,14 @@ local function validateAnchor(playerType, moduleName, relativeFrame)
       else
         return true
       end
-      --we basically end the loop after just one player since all player frames are using same options
     end
   end
-  -- players is nil OR an empty table: nothing to validate against, so refuse to
-  -- save (avoids frame-looping issues). The loop above always returns on its
-  -- first iteration, so reaching here means there were no players to inspect.
   BattleGroundEnemies:Information(
     "There are currently no players for the selected option available. You can start the testmode to add some players. Otherwise your selected frame can't be validated and there might be frame looping issues, therefore your selected frame is not saved to avoid this issue."
   )
   return false
 end
 
----comment
----@param location any
----@param moduleName any
----@param moduleFrame any
----@param playerType any
----@return table
 function Data.AddPositionSetting(location, moduleName, moduleFrame, playerType)
   moduleFrame = moduleFrame
     or BattleGroundEnemies.ButtonModules[moduleName]
@@ -456,12 +435,9 @@ function Data.SetOption(location, option, ...)
   else
     value = ...
   end
-  --DevTool:AddData(CopyTable(location) , "location")
-  --DevTool:AddData(CopyTable(option) , "option")
   location[option[#option]] = value
   BattleGroundEnemies:ApplyAllSettingsDebounce()
 
-  --BattleGroundEnemies.db.profile[key] = value
 end
 
 function Data.AddVerticalSpacing(order)
@@ -561,8 +537,6 @@ local FontOutlines = {
   [""] = L.None,
   ["OUTLINE"] = L.Normal,
   ["THICKOUTLINE"] = L.Thick,
-  -- WoW's SetFont "flags" string accepts MONOCHROME on its own or combined with
-  -- an outline. Comma-separated, matching Blizzard's own "OUTLINE, THICK" style.
   ["MONOCHROME"] = L.Monochrome,
   ["OUTLINE, MONOCHROME"] = L.MonochromeOutline,
   ["THICKOUTLINE, MONOCHROME"] = L.MonochromeThickOutline,
@@ -724,7 +698,6 @@ function BattleGroundEnemies:AddModulesSettings(location, playerCountConfigDefau
     local moduleOptions = BattleGroundEnemies:GetModuleOptions(locationn, moduleFrame.options)
 
     if condidtionFunc(moduleFrame) and not moduleFrame.flags.HiddenFromPerPlayerCountUI then
-      -- DR Tracking and Trinket are only useful in arena (1-5 players)
       local disabledInBracket = (moduleName == "DRTracking" or moduleName == "Trinket")
         and location.minPlayerCount
         and location.minPlayerCount > 5
@@ -887,10 +860,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
         type = "toggle",
         name = ENABLE,
         order = 1,
-        -- Toggling Enable on a live panel can leave state-drift artifacts
-        -- (ghost buttons, dup rows) due to WoW's secure frame lockdown
-        -- rules interacting with mid-combat re-init. A UI reload gives a
-        -- clean cold start every time.
         confirm = function()
           return L.ReloadRequired
         end,
@@ -1007,12 +976,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
             disabled = function()
               return not location.RangeIndicator_Enabled
             end,
-            -- get = function() return Data[playerType.."ItemIDToRange"][location.RangeIndicator_Range] end,
-            -- set = function(option, value)
-            -- 	value = Data[playerType.."RangeToItemID"][value]
-            -- 	return Data.SetOption(location, option, value)
-            -- end,
-            -- values =   Data[playerType.."RangeToRange"],
             values = function()
               local checkers
               if playerType == "Enemies" then
@@ -1323,11 +1286,6 @@ local function addEnemyAndAllySettings(self, mainFrame)
           get = function()
             return ""
           end,
-          -- set = function(option, value)
-          -- 	value = Data[playerType.."RangeToItemID"][value]
-          -- 	return Data.SetOption(playerCountLocation, option, value)
-          -- end,
-          -- values =   Data[playerType.."RangeToRange"],
           set = function(option, value)
             overWriteSettigsKeepPlayerCount(
               thisPlayerCountConfigs,
@@ -1705,13 +1663,9 @@ function BattleGroundEnemies:SetupOptions()
             max = 40,
             step = 1,
             get = function()
-              --print("get", self.Testmode.PlayerCountTestmode)
-              --return 6
               return self.Testmode.PlayerCountTestmode
             end,
             set = function(option, value)
-              --print("set value", value)
-              --print("set", self.Testmode.PlayerCountTestmode)
               self:TestModePlayerCountChanged(value)
             end,
             order = 1,
@@ -1755,9 +1709,6 @@ function BattleGroundEnemies:SetupOptions()
             type = "toggle",
             name = L.EnableInArenas,
             order = 2,
-            -- Toggling the per-instance-type enable on a live panel hits
-            -- the same state-drift issues as the per-panel Enable toggle.
-            -- Force a reload for a clean cold start.
             confirm = function()
               return L.ReloadRequired
             end,

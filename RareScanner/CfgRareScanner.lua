@@ -3,7 +3,7 @@ U1RegisterAddon("RareScanner", {
     defaultEnable = 0,
     load = 'NORMAL',
     secure = 1,
-
+    pics = 1,
     tags = { TAG_MAPQUEST },
     icon = [[Interface\AddOns\RareScanner\Media\Icons\OriginalSkull]],
     desc = LOCALE_zhCN and "搜寻小地图标识，当发现稀有精英或宝箱的时候给出提示。" or "搜尋小地圖標識，當發現稀有精英或寶箱的時候給出提示。",

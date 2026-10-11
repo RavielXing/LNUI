@@ -1,65 +1,8 @@
---[[
-* Adds a button "sell junk" to every merchant window.
-* Pressing tat button playr are able to sell all grey-quality items from his backpacks
+--[[ 
+	Merchant frame handling: automatic equipment repair.
+	The "sell junk" feature has been removed.
 ]]--
-local _, ptable = ...
-AutoTurnIn.SellJunk = {
-	vendorAvailable		= false,
-	amount 				= 0,
-	count				= 0,
-	total_template      = "Sold %s junk item(s) for %s"
-}
-local selljunk = AutoTurnIn.SellJunk
-local _ = nil
 
-local GetContainerNumSlots = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
-local GetContainerItemLink = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
-local GetContainerItemInfo = C_Container and C_Container.GetContainerItemInfo or GetContainerItemInfo
-local UseContainerItem = C_Container and C_Container.UseContainerItem or UseContainerItem
-
-local SellButton = CreateFrame("Button", "MerchantFrameSellJunkButton", MerchantFrame, ptable.interface10 and "UIPanelButtonTemplate" or "OptionsButtonTemplate")
-SellButton:SetPoint("TOPRIGHT",  -200, -32)
-SellButton:SetText("Sell junk")
-SellButton:SetWidth(75)
-SellButton:SetScript("OnClick", function()
-	selljunk.count = 0
-	selljunk.amount= 0
-
-	for container = 0, NUM_BAG_SLOTS do
-		numSlots = GetContainerNumSlots(container)
-		for slot = 1, numSlots do
-
-			if (not selljunk.vendorAvailable and selljunk.amount > 0) then
-				AutoTurnIn:Print(selljunk.total_template:format(selljunk.count, GetCoinTextureString(selljunk.amount)))
-				return
-			end
-
-			local link = GetContainerItemLink(container, slot)
-
-			if (link) then
-				_, _, quality, _, _, _, _, _, _, _, vendorPrice = GetItemInfo(link)
-			end
-
-			if (link and quality == Enum.ItemQuality.Poor) then
-				local itemInfo, count = GetContainerItemInfo(container, slot)
-
-				if (type(itemInfo) == 'table') then
-					count = itemInfo.stackCount
-				end
-
-				selljunk.amount = selljunk.amount + (vendorPrice * count)
-				selljunk.count = selljunk.count + 1
-				UseContainerItem(container, slot)
-			end
-		end
-	end
-
-	if (selljunk.amount > 0) then
-		AutoTurnIn:Print(selljunk.total_template:format(selljunk.count, GetCoinTextureString(selljunk.amount)))
-	end
-end)
-
--- [[ hooking Merchant Frame ]]--
 local function IsSecretValue(value)
 	return issecretvalue and issecretvalue(value)
 end
@@ -75,14 +18,6 @@ end
 hooksecurefunc(MerchantFrame, "Show", DeferMerchantFrameRefresh)
 hooksecurefunc(MerchantFrame, "Hide", DeferMerchantFrameRefresh)
 
-function AutoTurnIn:SwitchSellJunk(flag)
-	if flag == 3 then
-		SellButton:Show()
-	elseif flag == 1 then
-		SellButton:Hide()
-	end
-end
-
 function AutoTurnIn:HandleMerchantDeferred()
 	if not MerchantFrame then
 		return
@@ -93,9 +28,7 @@ function AutoTurnIn:HandleMerchantDeferred()
 		return
 	end
 
-	selljunk.vendorAvailable = shown
 	if not shown then
-		self.defer.merchant.sell = false
 		self.defer.merchant.repair = false
 		return
 	end
@@ -104,9 +37,6 @@ function AutoTurnIn:HandleMerchantDeferred()
 		return
 	end
 
-	if self.db.profile.sell_junk == 2 then
-		SellButton:Click()
-	end
 	if self.db.profile.auto_repair and CanMerchantRepair() then
 		self:RepairEquipment()
 	end

@@ -4,7 +4,7 @@ U1RegisterAddon("MRT", {
     desc = LOCALE_zhCN and "强大的团队副本工具" or "強大的團隊副本工具",
     load = "NORMAL",
     defaultEnable = 0,
-    nopic = 1,
+    pics = 1,
     icon = [[Interface\AddOns\MRT\media\MiniMap]],
     minimap = "LibDBIcon10_MethodRaidTools",
     toggle = function(name, info, enable, justload)

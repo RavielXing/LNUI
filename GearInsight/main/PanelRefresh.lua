@@ -151,31 +151,75 @@ local function _filterByHand(cand, wantHand, altHand)
     end
     return (#out > 0) and out or cand
 end
+-- 本次按哪种武器形态推荐：优先玩家实戴形态，回退本专精当前场景 meta 主流形态。
+-- ⛔ 10-09 玩家（神牧 · 身上双手法杖）：「既然推荐的是尾王匕首，为啥副手没有推荐？」
+--   按实戴判成「双手」→ 副手整格隐藏；但本专精推荐池里根本没有双手武器，主手过滤落空又退回原表推了单手匕首
+--   → 推单手主手却不给副手。实戴形态在推荐池里没有对应主手时，改用 meta 主流形态（神牧 = 单手+副手）。
+--   ⚠ meta 主流也可能对不上推荐池：神牧 meta 双手 66%，但服务端按「最好的法杖 vs 匕首+灯笼」使用率比出单手方案，
+--   推荐池只有单手 → 只在「推荐池能凑出主手」的形态里取 meta 使用率最高的（神牧 → 单手+副手 30%）。
+function GearInsight.ResolveWeaponConfig(playerConf, mainCands, wMeta)
+    local pool = mainCands and #mainCands > 0 and mainCands or nil
+    local function fits(conf)
+        if not pool then return true end
+        local want = WCONF_MAINHAND[conf]
+        if not want then return true end
+        for _, e in ipairs(pool) do
+            local h = _handOf(e)
+            if not h or h == want then return true end
+        end
+        return false
+    end
+    if playerConf and fits(playerConf) then return playerConf end
+    if wMeta then
+        local best, bestP = nil, -1
+        for cfg, p in pairs(wMeta) do
+            if p > bestP and fits(cfg) then best, bestP = cfg, p end
+        end
+        if best then return best end
+    end
+    return (not pool) and playerConf or nil
+end
 
+-- ⛔⛔ 2026-10-07 用户截图（神圣骑士 · 大秘境参照 · 排除团本）：饰品 2 推荐了 321 封顶的「焕新羁绊之鼓」。
+--   旧写法同一件两格只留使用率高的那份 —— 但装备唯一，一个人同一件只戴一格，两格使用率是互斥的两部分，
+--   **相加才是真实使用率**（货运者水壶 2.6+1.3=3.9 被压成 2.6，和鼓打平），而使用率弹窗(Sources.lua)一直是相加的，
+--   于是面板 / 悬浮 / 弹窗三处排名对不上；打平后 table.sort 不稳定，推荐忽而水壶忽而鼓。
+--   口径与服务端 services/wow-agent/pair_pool.py 同一套：相加(上限 100) → 排序 planRank → 使用率 → 装等 → itemId。
+--   ⛔ 合出来的是**拷贝**：原条目还要按单格展示，别改它。ui/TooltipHook.lua mergePool 是同一份逻辑。
 local function _mergePairPool(a, b)
-    local byId, order = {}, {}
+    local byId, best, order = {}, {}, {}
     local function add(list)
         if type(list) ~= "table" then return end
         for _, e in ipairs(list) do
             local id = e.itemId
-            local prev = byId[id]
-            if not prev then
-                byId[id] = e
-                order[#order + 1] = e
-            elseif (e.planRank and not prev.planRank) or (not prev.planRank and (e.usagePct or 0) > (prev.usagePct or 0)) then
-                byId[id] = e
-                for i, o in ipairs(order) do
-                    if o.itemId == id then order[i] = e break end
+            local u = e.usagePct or 0
+            local cur = byId[id]
+            if not cur then
+                cur = {}
+                for k, v in pairs(e) do cur[k] = v end
+                byId[id] = cur; best[id] = u
+                order[#order + 1] = cur
+            else
+                local sum = math.min(100, (cur.usagePct or 0) + u)
+                local cnt = (cur.usageCount or e.usageCount) and ((cur.usageCount or 0) + (e.usageCount or 0)) or nil
+                if (e.planRank and not cur.planRank) or (not cur.planRank and u > best[id]) then
+                    for k, v in pairs(e) do cur[k] = v end
+                    best[id] = u
                 end
+                cur.usagePct = sum
+                cur.usageCount = cnt
             end
         end
     end
     add(a); add(b)
-    -- 方案件（planRank）排最前，其余按使用率 —— 与 ui/TooltipHook.lua mergePool 同一口径
     table.sort(order, function(x, y)
         local px, py = x.planRank or 99, y.planRank or 99
         if px ~= py then return px < py end
-        return (x.usagePct or 0) > (y.usagePct or 0)
+        local ux, uy = x.usagePct or 0, y.usagePct or 0
+        if ux ~= uy then return ux > uy end
+        local ix, iy = x.ilvl or 0, y.ilvl or 0
+        if ix ~= iy then return ix > iy end
+        return (x.itemId or 0) < (y.itemId or 0)
     end)
     return order
 end
@@ -193,7 +237,8 @@ end
 --    因为喂进去的集合不同）。⛔ 以后要改成对槽位的挑件规则，只准改这里。
 --
 -- 入参全部显式传，不碰任何外部状态；返回 top(推荐哪件) 与 skipAsComplete(算不算已毕业)。
-function GearInsight.PickPairedSlot(slotId, cand, cId, cIlvl, slotGrad, eqO, recO)
+-- ownRaw（可选，10-08）：身上这件在未过滤池（不排除团本）里的条目，两格合池口径；没有就传 nil。
+function GearInsight.PickPairedSlot(slotId, cand, cId, cIlvl, slotGrad, eqO, recO, ownRaw)
     if type(cand) ~= "table" or #cand == 0 then return nil, false end
     cIlvl = cIlvl or 0
     slotGrad = slotGrad or 0
@@ -233,6 +278,16 @@ function GearInsight.PickPairedSlot(slotId, cand, cId, cIlvl, slotGrad, eqO, rec
             if ringGuard and cIlvl > 0 and (e.ilvl or 0) < cIlvl then return false end
             return true
         end
+        -- ⛔⛔ 2026-10-07 / 10-08（神圣骑士 · 焕新羁绊之鼓，团本参照 + 大秘境参照各报一次）：
+        --   选件**全程**先找装等够得着门槛的（good），找不到才放宽到 usable。0.95.14 只在「顺延」那步看装等，
+        --   而「#2 本身就是鼓」或「凑主动/被动互补件挑中鼓」两条路都绕过了它。
+        --   门槛 = 池子 #1 的装等与本格毕业线取小（只拿 344 当门槛会把唯一一件 344 的冷门件顶上来）。
+        local need = slotGrad
+        if p1 and (p1.ilvl or 0) > 0 and (need <= 0 or p1.ilvl < need) then need = p1.ilvl end
+        local function good(e)
+            return usable(e) and (need <= 0 or (e.ilvl or 0) >= need)
+        end
+
         -- primary slot prefers #1, secondary prefers #2
         local a, b = p1, p2
         if slotId == 12 or slotId == 14 then a, b = p2, p1 end
@@ -241,6 +296,11 @@ function GearInsight.PickPairedSlot(slotId, cand, cId, cIlvl, slotGrad, eqO, rec
         -- 了两个主动饰品）。两个主动会抢同一个爆发窗口，收益重叠；
         -- 数据里 onUse=true 表示「使用：」类。只在**池子里真的有**
         -- 互补件时才换，换不到就维持原来的使用率顺序，不硬凑。
+        -- ⛔ 互补件装等最多只能比门槛低「不到一个轨道档」（<10）：同轨道差几级（295 vs 300）照样凑主动/被动（08-27 规矩），
+        --   但为了凑互补去换一件低一整档的（321 封顶的鼓 vs 334）不值（10-08）。
+        local function okComplement(e)
+            return usable(e) and (need <= 0 or (e.ilvl or 0) > need - 10)
+        end
         if slotId == 13 or slotId == 14 then
             local otherUse
             for _, e in ipairs(cand) do
@@ -248,26 +308,59 @@ function GearInsight.PickPairedSlot(slotId, cand, cId, cIlvl, slotGrad, eqO, rec
             end
             if otherUse ~= nil and a and a.onUse == otherUse then
                 for _, e in ipairs(cand) do
-                    if e.onUse ~= nil and e.onUse ~= otherUse and usable(e) then
+                    if e.onUse ~= nil and e.onUse ~= otherUse and okComplement(e) then
                         a = e
                         break
                     end
                 end
             end
         end
-        if usable(a) then top = a
-        elseif usable(b) then top = b
+        if good(a) or (a ~= p1 and a ~= p2 and okComplement(a)) then top = a   -- 换上来的互补件按互补口径认
+        elseif good(b) then top = b
         else
-            -- 严判：前2不可用不再直接算毕业，顺延池子里下一个可用候选；
-            -- 整个池子都不可用才视为无目标（真·毕业）。
+            -- 严判：前2不可用不再直接算毕业，顺延池子里下一个可用候选；整个池子都不可用才视为无目标（真·毕业）。
             top = nil
-            for ci = 3, #cand do
-                if usable(cand[ci]) then top = cand[ci]; break end
+            for ci = 1, #cand do
+                if good(cand[ci]) then top = cand[ci]; break end
+            end
+            if not top then
+                if usable(a) then top = a
+                elseif usable(b) then top = b
+                else
+                    for ci = 1, #cand do
+                        if usable(cand[ci]) then top = cand[ci]; break end
+                    end
+                end
             end
             if not top then top = p1 or p2; skipAsComplete = true end
         end
+        -- ⛔ 2026-10-08（神圣骑士 饰品 2 戴盘魂者仪式容器 318，团本参照 + 排除团本）：身上这件只是被「排除团本」
+        --   滤出了池子（它是团本使用率 #1，53.6%），却被推荐换成使用率不到 2% 的件。与非成对部位（腰带）同一规矩：
+        --   ownRaw = 身上这件在**未过滤**池里的条目（两格合池口径，调用方传）。它使用率不低于推荐件 →
+        --   装等没满就推荐升级它本身，满了就算已毕业，不推平替。
+        if ownRaw and top and not skipAsComplete and (ownRaw.usagePct or 0) >= (top.usagePct or 0) then
+            if (ownRaw.ilvl or 0) > 0 and cIlvl < (ownRaw.ilvl or 0) then
+                top = ownRaw
+            else
+                top = ownRaw; skipAsComplete = true
+            end
+        end
     end
     return top, skipAsComplete
+end
+
+-- 身上这件被「排除团本」滤出池子时，去未过滤池（两格合池口径）里找它的条目 —— PickPairedSlot 的 ownRaw 参数。
+-- 主面板和角色属性页（ui/PaperDollBis.lua）共用，⛔别各抄一份（两处打架的老坑）。
+function GearInsight.PairedOwnRaw(cand, cId, class, spec, htal, slotId, pairOther)
+    local bd = GearInsight.BisData
+    if not (cId and bd and bd.GetSlotUsagePool and type(cand) == "table") then return nil end
+    for _, e in ipairs(cand) do if e.itemId == cId then return nil end end
+    local ok1, r1 = pcall(bd.GetSlotUsagePool, bd, class, spec, htal, slotId)
+    local ok2, r2 = pcall(bd.GetSlotUsagePool, bd, class, spec, htal, pairOther)
+    for _, e in ipairs(_mergePairPool(ok1 and r1 or nil, ok2 and r2 or nil)) do
+        if e.itemId == cId then return e end
+    end
+    return nil
 end
 
 -- ui/PaperDollBis.lua 要用同一个合池器，⛔别再抄第二份。
@@ -484,10 +577,18 @@ function GearInsight:_RefreshPanelImpl()
 
     -- 「我的方案」启用时，属性目标跟方案走（用户 09-23「包括属性都要跟随设定」）：
     --   目标 = 方案各件副属性的占比（评级占比口径），不用 WCL 绝对评级。
+    -- ⛔ 10-09 玩家反馈「团本 / 高层 / 割草我不管切到哪个都一样」：原来只要启用了方案就整个覆盖，连自动方案（只是选了装备、
+    --   没设属性）也覆盖 → 三档一样，且方案 = 身上装备时目标直接等于自己的评级。改成只有玩家在方案里**手动设了属性**
+    --   （权重 w / 优先级 p / 阈值 t）才按方案走；自动方案照常按团本 / 高层 / 割草切换。
     self._statFromPlan = nil
     if self.BisPlan and sdata then
-        local okP, pp = pcall(self.BisPlan.StatPercents, sdata)
-        if okP and pp then statPct, statRat = pp, nil; self._statFromPlan = true end
+        local key2 = self.BisPlan.KeyOfSpecData and self.BisPlan.KeyOfSpecData(sdata)
+        local plan = key2 and self.BisPlan.ActivePlan and select(1, self.BisPlan.ActivePlan(key2))
+        local smode = plan and plan.stats and plan.stats.mode or "auto"
+        if plan and smode ~= "auto" then
+            local okP, pp = pcall(self.BisPlan.StatPercents, sdata)
+            if okP and pp then statPct, statRat = pp, nil; self._statFromPlan = true end
+        end
     end
 
     -- Stat priority + most-needed stat summary — 以"WCL 顶尖玩家属性占比 × 你的副属性总量"为目标
@@ -537,7 +638,7 @@ function GearInsight:_RefreshPanelImpl()
         self._worstStatKey = worstKey
         local chain = GearInsight.StatPriorityChain(sorted, sNames)
         local summary = T("STAT_PRIORITY", "属性优先级: ") .. chain
-        if self._statFromPlan then summary = "|cffe6c56b" .. T("BP_STAT_TAG", "[我的方案]") .. "|r " .. summary end
+        if self._statFromPlan then summary = "|cffe6c56b" .. T("BP_STAT_TAG2", "[按我的方案属性设定 · 不分团本 / 高层 / 割草]") .. "|r " .. summary end
         if sdata ~= data then summary = "|cFF55BBFF[" .. GearInsight.SpecKeyLabel(self._statSpecKey) .. "]|r " .. summary end
         if worstName then
             summary = summary .. string.format(T("STAT_WORST_R", "  |  最缺: %s(%.0f%%达标)"), worstName, worstRatio * 100)
@@ -681,12 +782,7 @@ function GearInsight:_RefreshPanelImpl()
         local wTbl = self.BisData and self.BisData.weaponConfig
         local wKey = data and data.className and data.specName and (data.className .. "/" .. data.specName)
         local wMeta = wTbl and wKey and wTbl[wKey] and wTbl[wKey][wScen]
-        effWConf = _playerWeaponConfig(snapshot, wKey)
-        if not effWConf and wMeta then
-            local best, bestP = nil, -1
-            for cfg, p in pairs(wMeta) do if p > bestP then best, bestP = cfg, p end end
-            effWConf = best
-        end
+        effWConf = GearInsight.ResolveWeaponConfig(_playerWeaponConfig(snapshot, wKey), activeBisBySlot and activeBisBySlot[16], wMeta)
     end
 
     -- 武器形态对比（同一个 QQ 反馈：「有没有副手加武器和双手武器的数据对比或排名推荐？」）：
@@ -804,8 +900,10 @@ function GearInsight:_RefreshPanelImpl()
                         local otherEq = snapshot.equipped[pairOther]
                         local eqO = (otherEq and not otherEq.empty) and otherEq.itemId or nil
                         local recO = recommendedBySlot[pairOther]
+                        -- 身上这件被「排除团本」滤出池子时，去未过滤池里找它，交给 PickPairedSlot 判要不要留着
+                        local ownRaw = GearInsight.PairedOwnRaw(cand, cId, class, spec, htal, slotId, pairOther)
                         top, skipAsComplete = GearInsight.PickPairedSlot(
-                            slotId, cand, cId, cIlvl, slotGrad, eqO, recO)
+                            slotId, cand, cId, cIlvl, slotGrad, eqO, recO, ownRaw)
                     end
 
                     -- 非配对槽(护甲/武器=属性载体)的目标选择：
@@ -837,6 +935,20 @@ function GearInsight:_RefreshPanelImpl()
                             for _, e in ipairs(cand) do
                                 if e.itemId ~= otherWeapEq and (cIlvl == 0 or (e.ilvl or 0) >= cIlvl) then
                                     pick = e; break
+                                end
+                            end
+                            -- ⛔ 2026-10-07（神圣骑士腰带）：排除团本时身上的团本件不在过滤后的池里（own=nil），
+                            --   于是推了一件 334 换 334、使用率 13.1% 换 44.4% 的「提升」。身上这件只是被过滤掉时，
+                            --   去未过滤的池里查它：装等不低于候选且使用率不低 → 已毕业，不推同级平替。
+                            if pick and not own and cId and self.BisData and self.BisData.GetSlotUsagePool then
+                                local okRaw, raw = pcall(self.BisData.GetSlotUsagePool, self.BisData, class, spec, htal, slotId)
+                                for _, e in ipairs((okRaw and raw) or {}) do
+                                    if e.itemId == cId then
+                                        if cIlvl >= (pick.ilvl or 0) and (e.usagePct or 0) >= (pick.usagePct or 0) then
+                                            pick = nil; own = nil; skipAsComplete = true
+                                        end
+                                        break
+                                    end
                                 end
                             end
                             if pick then top = pick
@@ -1276,7 +1388,8 @@ function GearInsight:_RefreshPanelImpl()
                         row._drop:Show()
                     end
                     -- 兑换套装也是统一排名的候选：保留坯子入口，只清除额外的坯子物品提示。
-                    local directTierWin = (top.isTier or top.sourceCategory == "tier" or top.source == "套装转换")
+                    -- ⛔ 只有 5 个套装部位才有坯子（2026-10-07 腰带被数据端误标成套装件，挂上了「套装坯子」）
+                    local directTierWin = TIER_SLOT[slotId] and (top.isTier or top.sourceCategory == "tier" or top.source == "套装转换")
                         and topPreview and topPreview.itemId == top.itemId and not topPreview.isFillerPreview
                     if directTierWin then
                         row._drop._text:SetText(plan.fillerText or ("|cFFB060FF" .. T("TIER_FILLER", "套装坯子") .. "|r"))

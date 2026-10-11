@@ -35,7 +35,6 @@ local CARD_BOTTOM_GAP = 20
 CharacterPage.DRAG = {
 	groupGap = 16,
 	emptyHeight = 48,
-	carpoolEmptyHeight = CARD_HEIGHT,
 	carpool = "carpool",
 	other = "other",
 	edgeScrollSpeed = 360,
@@ -229,6 +228,7 @@ local BEST_RUNS_FX_SCALE = BEST_RUNS_CARD_WIDTH / 240
 local BEST_RUNS_STYLE = {
 	-- Circular geometry is independent of rectangular dungeon cards.
 	portalPresentation = {
+		backdropBaseAlpha = 0.50,
 		width = 215,
 		height = 173,
 		fallbackWidth = 86,
@@ -260,9 +260,9 @@ local BEST_RUNS_STYLE = {
 	summaryWidth = 224,
 	summaryHeight = 26,
 	summaryGap = 12,
-	summaryTitleFontSize = 12,
+	summaryTitleFontSize = 13,
 	summaryScoreFontSize = 24,
-	ratingLabelColor = { 0.78, 0.73, 0.60, 1 },
+	ratingLabelColor = GF.NAV_NORMAL_TEXT_COLOR,
 	closeAtlas = "UI-Frame-CypherChoice-HideButton",
 	closeHighlightAtlas = "UI-Frame-cypherchoice-HideButtonHighlight",
 	closeWidth = 168,
@@ -281,19 +281,18 @@ local BEST_RUNS_STYLE = {
 	lineGlowAtlas = "UI-Frame-CypherChoice-FX-LineGlow",
 	lineMaskTexture = "Interface\\PlayerChoice\\CypherTalentPlayerChoiceFXLineMask",
 	bottomMaskTexture = "Interface\\PlayerChoice\\CypherTalentPlayerChoiceFXGlowMask",
-	scoreTitleFontSize = 9,
-	scoreTitleTop = 164,
-	scoreTitleHeight = 12,
 	scoreFontSize = 18,
-	scoreTop = 178,
+	scoreTop = 166,
 	scoreHeight = 20,
-	noRecordFontSize = 11,
-	nameFontSize = 12,
+	noRecordFontSize = 13,
+	noRecordCenterY = -190,
+	nameFontSize = 14,
+	nameColor = { 1, 245 / 255, 224 / 255, 1 },
 	nameTop = 36,
 	nameWidth = 96,
 	nameLineWidth = 68,
 	nameHeight = 34,
-	nameLineSpacing = 1,
+	nameLineSpacing = 2,
 	nameSuffixes = { "新生法池", "生命之池", "竞技场", "競技場", "的洞穴", "神庙", "神廟" },
 	-- Name, map and lower statistics follow the user-approved design.
 	dungeonIconCenterY = -120,
@@ -306,10 +305,11 @@ local BEST_RUNS_STYLE = {
 	cardRevealSeconds = 0.20,
 	cardRevealStagger = 0.035,
 	cardRevealTravel = 10,
-	-- Label, score and time centers follow one 18px baseline rhythm.
-	timeCenterY = -206,
+	-- Keep the score separate from the footer, near the native choice button.
+	timeCenterY = -216,
 	timeHeight = 16,
-	timeFontSize = 11,
+	timeFontSize = 13,
+	timeFontFlags = "OUTLINE",
 	timeTextPadding = 2,
 	timeIconSize = 14,
 	timeIconGap = 0,
@@ -319,6 +319,7 @@ local BEST_RUNS_STYLE = {
 		time = { atlas = "unitframeicon-chromietime" },
 	},
 }
+BEST_RUNS_STYLE.timeColor = BEST_RUNS_STYLE.nameColor
 local BEST_RUNS_PANEL_HEADER_HEIGHT = BEST_RUNS_STYLE.titleHeight + BEST_RUNS_STYLE.sectionGap
 local BEST_RUNS_PANEL_FOOTER_HEIGHT = BEST_RUNS_STYLE.sectionGap
 	+ BEST_RUNS_STYLE.closeHeight + BEST_RUNS_STYLE.closeBottomInset
@@ -689,6 +690,7 @@ local function createRaisedHover(card, raised)
 	hoverFrame:Hide()
 	local targetAlpha, fromAlpha, elapsed, duration = 0, 0, 0, 0
 	local function setHovered(hovered)
+		hovered = hovered and not card._gfDeleteMode
 		local target = hovered and 1 or 0
 		if targetAlpha == target then
 			return
@@ -1017,6 +1019,522 @@ function CharacterPage:PlayCharacterCardFade(
 	group._gfCallback = callback
 	group:Play()
 	return true
+end
+
+CharacterPage.MANAGEMENT = {
+	buttonSize = 22,
+	deleteSize = 20,
+	deleteHitSize = 24,
+	deleteCornerInsetX = 7,
+	deleteCornerInsetY = 9,
+	deleteHiddenScale = 0.72,
+	deleteEnterDuration = 0.18,
+	deleteExitDuration = 0.14,
+	cardAlpha = 0.35,
+	cardDuration = 0.18,
+	ringThickness = 1,
+	fillGap = 1,
+	maskTexture = "Interface\\CharacterFrame\\TempPortraitAlphaMask",
+	sectionDuration = 0.22,
+	sectionSlide = 12,
+}
+
+function CharacterPage:SetManagementVisual(page, owner, target, paint, duration, immediate, easing)
+	page._managementVisuals = page._managementVisuals or {}
+	local state = page._managementVisuals[owner]
+	if not state then
+		state = { owner = owner, value = 1, target = 1, paint = paint }
+		page._managementVisuals[owner] = state
+	end
+	if state.target ~= target then
+		state.from, state.target, state.elapsed = state.value, target, 0
+		state.duration = duration
+		state.easing = easing
+	end
+	if immediate then state.value = target end
+	if not owner._gfManagementDeleting then paint(owner, state.value) end
+	if state.value ~= target then
+		page.managementVisualDriver:SetScript("OnUpdate", function(_, elapsed)
+			local running = false
+			for _, visual in pairs(page._managementVisuals) do
+				if not visual.owner._gfManagementDeleting and visual.value ~= visual.target then
+					visual.elapsed = visual.elapsed + elapsed
+					local progress = math.min(1, visual.elapsed / math.max(visual.duration, 0.001))
+					local eased = progress * progress * (3 - 2 * progress)
+					if visual.easing == "OUT" then
+						eased = 1 - (1 - progress) ^ 3
+					elseif visual.easing == "IN" then
+						eased = progress ^ 3
+					end
+					visual.value = visual.from + (visual.target - visual.from) * eased
+					if progress == 1 then visual.value = visual.target end
+					visual.paint(visual.owner, visual.value)
+					running = running or progress < 1
+				end
+			end
+			if page._sectionLayoutDirty then self:LayoutCharacterSections(page) end
+			if not running then page.managementVisualDriver:SetScript("OnUpdate", nil) end
+		end)
+	end
+end
+
+function CharacterPage.PaintManagementCard(card, value)
+	card:SetAlpha(value)
+end
+
+function CharacterPage.PaintCharacterDeleteVisibility(visual, value)
+	visual._gfDeleteVisibility = value
+	visual:SetScale(CharacterPage.MANAGEMENT.deleteHiddenScale
+		+ (1 - CharacterPage.MANAGEMENT.deleteHiddenScale) * value)
+	local button = visual:GetParent()
+	button:SetAlpha(value * (visual._gfSectionAlpha or 1))
+	button:SetShown(visual._gfDeleteVisible or value > 0)
+end
+
+function CharacterPage:SetCharacterDeleteButtonShown(page, button, shown, immediate)
+	local visual = button.Visual
+	visual._gfDeleteVisible = shown
+	-- The hit area stays fixed while only the artwork scales about its center.
+	-- Retiring controls stop receiving input before their exit animation finishes.
+	button:EnableMouse(shown and page._deleteTransition == nil)
+	if not shown then
+		button._gfManagementHovered, button._gfManagementPressed = nil, nil
+		self:RefreshManagementButtonFeedback(page, button, immediate)
+	end
+	local target = shown and 1 or 0
+	local duration = shown and self.MANAGEMENT.deleteEnterDuration or self.MANAGEMENT.deleteExitDuration
+	duration = duration * math.abs(target - (visual._gfDeleteVisibility or 0))
+	self:SetManagementVisual(page, visual, target, self.PaintCharacterDeleteVisibility,
+		duration, immediate, shown and "OUT" or "IN")
+end
+
+function CharacterPage.PaintManagementButton(button, value)
+	if button.Fill then
+		button.Fill:SetVertexColor(value, value, value, 1)
+		local color = GF.TALENT_SPECIALIZATION_RING_STYLE.color
+		button.Ring:SetVertexColor(color[1] * value, color[2] * value, color[3] * value, color[4])
+		button.Icon:SetVertexColor(value, value, value, 1)
+	else
+		button.Icon:SetVertexColor(value, value * 0.82, 0, 1)
+	end
+end
+
+function CharacterPage:RefreshManagementButtonFeedback(page, button, immediate)
+	if button.Fill then
+		local pressed = button:IsEnabled() and button._gfManagementPressed
+		button.Icon:ClearAllPoints()
+		button.Icon:SetPoint("CENTER", button.Visual, "CENTER",
+			pressed and GF.COMMON_TITLE_BUTTON_PRESSED_OFFSET_X or 0,
+			pressed and GF.COMMON_TITLE_BUTTON_PRESSED_OFFSET_Y or 0)
+	end
+	local value = not button:IsEnabled() and 0.35
+		or button._gfManagementPressed and 0.65
+		or (button._gfManagementHovered or (button == page.manageCharactersButton and page._deleteMode)) and 1
+		or (button.Fill and 0.92 or 0.8)
+	self:SetManagementVisual(page, button, value, self.PaintManagementButton,
+		GF.COMMON_SMALL_BUTTON_FADE_DURATION or 0.16, immediate)
+end
+
+function CharacterPage:InstallManagementButtonFeedback(page, button)
+	button:HookScript("OnEnter", function()
+		button._gfManagementHovered = true
+		self:RefreshManagementButtonFeedback(page, button)
+	end)
+	button:HookScript("OnLeave", function()
+		button._gfManagementHovered = nil
+		button._gfManagementPressed = nil
+		self:RefreshManagementButtonFeedback(page, button)
+	end)
+	button:HookScript("OnMouseDown", function(_, mouseButton)
+		if mouseButton == "LeftButton" and button:IsEnabled() and not button._gfManagementPressed then
+			button._gfManagementPressed = true
+			GF.UI.PlayUISound("check")
+		end
+		self:RefreshManagementButtonFeedback(page, button)
+	end)
+	button:HookScript("OnMouseUp", function(_, mouseButton)
+		if mouseButton ~= "LeftButton" then return end
+		button._gfManagementPressed = nil
+		self:RefreshManagementButtonFeedback(page, button)
+	end)
+	button:HookScript("OnEnable", function() self:RefreshManagementButtonFeedback(page, button) end)
+	button:HookScript("OnDisable", function()
+		button._gfManagementHovered, button._gfManagementPressed = nil, nil
+		self:RefreshManagementButtonFeedback(page, button)
+	end)
+	button:HookScript("OnHide", function()
+		button._gfManagementHovered, button._gfManagementPressed = nil, nil
+		self:RefreshManagementButtonFeedback(page, button, true)
+	end)
+	self:RefreshManagementButtonFeedback(page, button, true)
+end
+
+function CharacterPage:SetManagementCardState(page, card, immediate, canDelete)
+	if not card then return end
+	local active = page._deleteMode == true and card:IsShown()
+	card._gfDeleteMode = active
+	if card.DeleteButton then
+		self:SetCharacterDeleteButtonShown(page, card.DeleteButton, active and canDelete and true or false,
+			immediate or not card:IsShown() or not canDelete)
+	end
+	if active and not card.ManagementBlocker then
+		local blocker = CreateFrame("Frame", nil, card)
+		blocker:SetAllPoints(card)
+		blocker:EnableMouse(true)
+		blocker:EnableMouseWheel(true)
+		blocker:SetScript("OnMouseWheel", function(_, delta)
+			local handler = page.scroll and page.scroll:GetScript("OnMouseWheel")
+			if handler then handler(page.scroll, delta) end
+		end)
+		card.ManagementBlocker = blocker
+	end
+	if card.ManagementBlocker then
+		card.ManagementBlocker:SetFrameLevel(card:GetFrameLevel() + 100)
+		card.ManagementBlocker:SetShown(active)
+	end
+	if active and card._gfMythicCharacterHover then card._gfMythicCharacterHover.frame:Hide() end
+	self:SetManagementVisual(page, card, active and canDelete and self.MANAGEMENT.cardAlpha or 1,
+		self.PaintManagementCard, self.MANAGEMENT.cardDuration, immediate or not card:IsShown())
+end
+
+function CharacterPage:RefreshCharacterManagement(page)
+	if page._deleteMode and GameTooltip then GameTooltip:Hide() end
+	local title = page.groupCounts and (page.groupCounts[self.DRAG.other] or 0) > 0
+		and page.otherTitle or page.carpoolTitle
+	if page.managementTitle ~= title then
+		page.managementTitle = title
+		page.manageCharactersButton:SetParent(title)
+		page.manageCharactersButton:ClearAllPoints()
+		page.manageCharactersButton:SetPoint("RIGHT", title, "RIGHT", -TITLE_TEXT_INSET_X, 0)
+		page.dragHint:SetParent(title)
+	end
+	local immediate = not page.frame:IsVisible()
+	local canDelete = false
+	for _, card in ipairs(page.cards or {}) do
+		local data = card._gfData
+		local identity = card:IsShown() and data and not (data.isDebugTest or data.isTest)
+			and GF.MythicPlusCharacterStore:GetDeletionIdentity(data.key)
+		if identity then canDelete = true end
+		if card.DeleteButton then
+			card.DeleteButton:SetFrameLevel(card:GetFrameLevel() + 101)
+			card.DeleteButton:SetEnabled(page._deleteTransition == nil)
+			self:RefreshManagementButtonFeedback(page, card.DeleteButton, immediate)
+		end
+		self:SetManagementCardState(page, card, immediate, identity)
+	end
+	self:SetManagementCardState(page, page.currentCard, immediate)
+	self:SetManagementCardState(page, page.weeklyCard, immediate)
+	if page.SetCharacterCardInputMouseEnabled then page:SetCharacterCardInputMouseEnabled(not page._deleteMode) end
+	page.manageCharactersButton:SetEnabled(canDelete and page._deleteTransition == nil)
+	self:RefreshManagementButtonFeedback(page, page.manageCharactersButton, immediate)
+	page.dragHint:SetText((GF.L or {})[page._deleteMode
+		and "MPLUS_CHARACTER_DELETE_HINT" or "MPLUS_CHARACTER_DRAG_HINT"]
+		or (page._deleteMode and "点击卡片右上角移除角色记录" or "拖动角色卡片可排序"))
+	local titleWidth = title.Label:GetUnboundedStringWidth() or 140
+	page.dragHint:SetPoint("LEFT", title, "LEFT",
+		TITLE_BACKGROUND_BLEED_LEFT + TITLE_TEXT_INSET_X + titleWidth + 12, 0)
+	if not canDelete and page._deleteMode and not page._deleteTransition then
+		self:SetCharacterDeleteMode(page, false)
+	end
+end
+
+function CharacterPage:RefreshCharacterDeleteKeyboard(page)
+	local enabled = page._deleteMode == true and page.frame:IsVisible()
+		and not page._deleteDialogRequest and not (InCombatLockdown and InCombatLockdown())
+	page.deleteKeyboardDriver:EnableKeyboard(enabled)
+	if enabled then page.deleteKeyboardDriver:SetPropagateKeyboardInput(true) end
+end
+
+function CharacterPage:CancelCharacterDeletionConfirmation(page)
+	local request = page._deleteDialogRequest
+	page._deleteDialogRequest, page._deleteDialogIdentity = nil, nil
+	if request and GF.BlacklistConfirmDialog then GF.BlacklistConfirmDialog:Hide(request) end
+	self:RefreshCharacterDeleteKeyboard(page)
+end
+
+function CharacterPage:CancelCharacterDeletion(page)
+	page._deleteTransition = nil
+	self:CancelCharacterDeletionConfirmation(page)
+	for _, card in ipairs(page.cards or {}) do self:StopCharacterCardFades(card) end
+	for _, card in ipairs(page.cards or {}) do card._gfManagementDeleting = nil end
+end
+
+function CharacterPage:SetCharacterDeleteMode(page, enabled)
+	if GameTooltip and GameTooltip:GetOwner() == page.manageCharactersButton then GameTooltip:Hide() end
+	self:CancelCharacterDeletion(page)
+	page:CancelCharacterDrag()
+	page:CancelCarpoolTransition()
+	page._deleteMode = enabled == true
+	if page._deleteMode then
+		if GameTooltip then GameTooltip:Hide() end
+		if Menu and Menu.GetManager then Menu.GetManager():CloseMenus() end
+		if page.bestRunsPanel then page.bestRunsPanel:Hide() end
+	end
+	self:RefreshCharacterDeleteKeyboard(page)
+	self:RefreshCharacterManagement(page)
+	if not page.frame:IsVisible() then page.managementVisualDriver:SetScript("OnUpdate", nil) end
+end
+
+function CharacterPage:CommitCharacterDeletion(page, identity)
+	if not page._deleteMode or not page.frame:IsVisible()
+		or page._deleteTransition or page._deleteDialogIdentity ~= identity then return false end
+	local card
+	for _, candidate in ipairs(page.cards) do
+		if candidate:IsShown() and candidate._gfData.key == identity.key then card = candidate; break end
+	end
+	if not card then return false end
+	local transition = { key = identity.key }
+	local fromAlpha = card:GetAlpha()
+	card._gfManagementDeleting = true
+	page._deleteTransition = transition
+	-- Install the UI guard before notification; the store removes the record
+	-- immediately, while the existing card finishes its brief exit animation.
+	if not GF.MythicPlusCharacterStore:DeleteCharacter(identity) then
+		page._deleteTransition = nil
+		card._gfManagementDeleting = nil
+		page:RefreshView()
+		return false
+	end
+	self:RefreshCharacterManagement(page)
+	local function finish()
+		if page._deleteTransition ~= transition then return end
+		page._deleteTransition = nil
+		card._gfManagementDeleting = nil
+		page:RefreshView()
+	end
+	if not self:PlayCharacterCardFade(card, "out", fromAlpha, 0, self.DRAG.fadeOutDuration, finish) then finish() end
+	return true
+end
+
+function CharacterPage:RequestCharacterDeletion(page, card)
+	local data = card and card._gfData
+	local confirmation = GF.BlacklistConfirmDialog
+	if not page._deleteMode or page._deleteTransition or not page.frame:IsVisible()
+		or not data or data.isDebugTest or data.isTest
+		or not confirmation or not confirmation.Show then return false end
+	local identity = GF.MythicPlusCharacterStore:GetDeletionIdentity(data.key)
+	if not identity or identity.guid ~= data.guid
+		or identity.updatedAt ~= data.updatedAt then return false end
+	self:CancelCharacterDeletionConfirmation(page)
+	local request = {
+		messageKey = "MPLUS_CHARACTER_DELETE_CONFIRM",
+		messageFallback = "是否将该角色移出战团角色？再次登录该角色会重新同步。",
+		hideIcon = true,
+	}
+	request.onAccept = function()
+		if page._deleteDialogRequest ~= request or not self:CommitCharacterDeletion(page, identity) then
+			return false
+		end
+		page._deleteDialogRequest, page._deleteDialogIdentity = nil, nil
+		self:RefreshCharacterDeleteKeyboard(page)
+		return true
+	end
+	request.onCancel = function()
+		if page._deleteDialogRequest == request then
+			page._deleteDialogRequest, page._deleteDialogIdentity = nil, nil
+			self:RefreshCharacterDeleteKeyboard(page)
+		end
+	end
+	page._deleteDialogRequest = request
+	page._deleteDialogIdentity = identity
+	-- The shared confirmation owns Escape, animation, sound and main-window alpha.
+	self:RefreshCharacterDeleteKeyboard(page)
+	if confirmation:Show(request) ~= true then
+		self:CancelCharacterDeletionConfirmation(page)
+		return false
+	end
+	return true
+end
+
+function CharacterPage:CreateCharacterDeleteButton(page, card)
+	local button = CreateFrame("Button", nil, card)
+	button:SetSize(self.MANAGEMENT.deleteHitSize, self.MANAGEMENT.deleteHitSize)
+	button:SetPoint("CENTER", card, "TOPRIGHT",
+		-self.MANAGEMENT.deleteCornerInsetX, -self.MANAGEMENT.deleteCornerInsetY)
+	button:SetFrameLevel(card:GetFrameLevel() + 101)
+	button:SetIgnoreParentAlpha(true)
+	button:RegisterForClicks("LeftButtonUp")
+	local visual = CreateFrame("Frame", nil, button)
+	visual:SetSize(self.MANAGEMENT.deleteSize, self.MANAGEMENT.deleteSize)
+	visual:SetPoint("CENTER", button, "CENTER")
+	visual:EnableMouse(false)
+	button.Visual = visual
+	button.Fill = visual:CreateTexture(nil, "BACKGROUND")
+	local fillSize = self.MANAGEMENT.deleteSize - 2 * (self.MANAGEMENT.ringThickness + self.MANAGEMENT.fillGap)
+	button.Fill:SetSize(fillSize, fillSize)
+	button.Fill:SetPoint("CENTER", visual, "CENTER")
+	-- Sample the shared confirmation button's red body, excluding its gold rim.
+	local red = GF.COMMON_BUTTON_REGIONS.normal
+	GF.UI.SetPixelTextureRegion(button.Fill, GF.COMMON_BUTTON_TEXTURE,
+		{ red[1] + math.floor(red[3] / 2), red[2] + 8, 1, red[4] - 16 },
+		GF.COMMON_ATLAS_WIDTH, GF.COMMON_ATLAS_HEIGHT)
+	local mask = visual:CreateMaskTexture()
+	mask:SetTexture(self.MANAGEMENT.maskTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	mask:SetAllPoints(button.Fill)
+	button.Fill:AddMaskTexture(mask)
+	button.Mask = mask
+	local ringStyle = GF.TALENT_SPECIALIZATION_RING_STYLE
+	button.Ring = visual:CreateTexture(nil, "ARTWORK")
+	button.Ring:SetBlendMode("BLEND")
+	local function applyRingAtlas(atlas)
+		return GF.UI.GetNativeAtlasInfo(atlas) ~= nil
+			and GF.UI.TrySetAtlas(button.Ring, atlas, false, nil, true)
+	end
+	button.Ring:SetShown(applyRingAtlas(ringStyle.atlas)
+		or (ringStyle.fallbackAtlas and applyRingAtlas(ringStyle.fallbackAtlas)) or false)
+	-- Match the specialization ring's visible diameter and compensate its padding.
+	local ringOffset = self.MANAGEMENT.deleteSize * ringStyle.offsetRatio
+	button.Ring:SetSize(self.MANAGEMENT.deleteSize * ringStyle.scale, self.MANAGEMENT.deleteSize * ringStyle.scale)
+	button.Ring:SetPoint("CENTER", visual, "CENTER", ringOffset, -ringOffset)
+	button.Icon = visual:CreateTexture(nil, "OVERLAY")
+	button.Icon:SetSize(10, 10)
+	button.Icon:SetPoint("CENTER", visual, "CENTER")
+	GF.UI.SetPixelTextureRegion(button.Icon, GF.COMMON_TITLE_BUTTON_TEXTURE,
+		GF.COMMON_TITLE_BUTTON_CLOSE_GLYPH_REGION, GF.COMMON_ATLAS_WIDTH, GF.COMMON_ATLAS_HEIGHT)
+	self:InstallManagementButtonFeedback(page, button)
+	button:SetScript("OnClick", function() self:RequestCharacterDeletion(page, card) end)
+	self:SetCharacterDeleteButtonShown(page, button, false, true)
+	card.DeleteButton = button
+end
+
+function CharacterPage:InitializeCharacterManagement(page)
+	page.managementVisualDriver = CreateFrame("Frame", nil, page.frame)
+	local button = CreateFrame("Button", nil, page.otherTitle)
+	button:SetSize(self.MANAGEMENT.buttonSize, self.MANAGEMENT.buttonSize)
+	button:SetPoint("RIGHT", page.otherTitle, "RIGHT", -TITLE_TEXT_INSET_X, 0)
+	button:RegisterForClicks("LeftButtonUp")
+	local atlas = GF.NAV_QUICK_SEARCH_CLEAR_ATLAS or "common-icon-delete"
+	button.Icon = button:CreateTexture(nil, "ARTWORK")
+	button.Icon:SetAllPoints(button)
+	GF.UI.TrySetAtlas(button.Icon, atlas, false)
+	button.Icon:SetDesaturated(true)
+	button:SetScript("OnClick", function()
+		self:SetCharacterDeleteMode(page, not page._deleteMode)
+		page:RefreshView()
+	end)
+	button:SetScript("OnEnter", function(owner)
+		if page._deleteMode then return end
+		GF.UI.BeginGameTooltipAbove(owner)
+		GameTooltip:SetText((GF.L or {})[page._deleteMode
+			and "MPLUS_CHARACTER_DELETE_DONE" or "MPLUS_CHARACTER_MANAGE"]
+			or (page._deleteMode and "退出删除模式" or "管理战团角色"), 1, 0.82, 0)
+		GameTooltip:Show()
+	end)
+	local function hideTooltip(owner)
+		if GameTooltip:GetOwner() == owner then GameTooltip:Hide() end
+	end
+	button:SetScript("OnLeave", hideTooltip)
+	button:SetScript("OnHide", hideTooltip)
+	page.manageCharactersButton = button
+	page.managementTitle = page.otherTitle
+	self:InstallManagementButtonFeedback(page, button)
+	page.dragHint:ClearAllPoints()
+	page.dragHint:SetPoint("RIGHT", button, "LEFT", -8, 0)
+	local driver = CreateFrame("Frame", nil, page.frame)
+	driver:EnableKeyboard(false)
+	driver:SetScript("OnKeyDown", function(owner, key)
+		-- Propagation is restricted in combat; release this local interceptor
+		-- and keep the native Escape/OnHide path instead of writing it then.
+		if InCombatLockdown and InCombatLockdown() then owner:EnableKeyboard(false); return end
+		owner:SetPropagateKeyboardInput(key ~= "ESCAPE")
+		if key == "ESCAPE" then
+			if page._deleteDialogRequest then
+				self:CancelCharacterDeletionConfirmation(page)
+			else self:SetCharacterDeleteMode(page, false); page:RefreshView() end
+		end
+	end)
+	page.deleteKeyboardDriver = driver
+end
+
+function CharacterPage:InitializeCharacterSections(page)
+	page.groupSections = {}
+	for _, key in ipairs({ self.DRAG.carpool, self.DRAG.other }) do
+		local clip = CreateFrame("Frame", nil, page.content)
+		clip:SetClipsChildren(true)
+		local content = CreateFrame("Frame", nil, clip)
+		local title = key == self.DRAG.carpool and page.carpoolTitle or page.otherTitle
+		title:SetParent(content)
+		page.groupZones[key]:SetParent(content)
+		page.groupSections[key] = { page = page, frame = clip, content = content,
+			title = title, zone = page.groupZones[key], value = 0, cardHeight = 0, fullHeight = 0 }
+	end
+end
+
+function CharacterPage.PaintCharacterSection(section, value)
+	section.value = value
+	section.page._sectionLayoutDirty = true
+end
+
+function CharacterPage:RefreshCharacterSectionTargets(page, opening)
+	if not page.groupSections then return end
+	for _, key in ipairs({ self.DRAG.carpool, self.DRAG.other }) do
+		local section = page.groupSections[key]
+		local count = page.groupCounts[key] or 0
+		local target = count > 0 and 1 or 0
+		section.zone._gfSectionAvailable = target == 1
+		if count > 0 then
+			local rows = math.ceil(count / 2)
+			section.cardHeight = rows * CARD_HEIGHT + math.max(0, rows - 1) * CARD_GAP_Y
+			section.fullHeight = TITLE_HEIGHT + TITLE_TO_CARD_GAP + section.cardHeight
+		end
+		if opening then
+			self:SetManagementVisual(page, section, 0, self.PaintCharacterSection,
+				self.MANAGEMENT.sectionDuration, true)
+		end
+		self:SetManagementVisual(page, section, target, self.PaintCharacterSection,
+			self.MANAGEMENT.sectionDuration, not page.frame:IsVisible())
+	end
+end
+
+function CharacterPage:LayoutCharacterSections(page)
+	if not page.groupSections then return end
+	page._sectionLayoutDirty = nil
+	local offset = 0
+	for _, key in ipairs({ self.DRAG.carpool, self.DRAG.other }) do
+		local section = page.groupSections[key]
+		local value = section.value
+		local slide = self.MANAGEMENT.sectionSlide * (1 - value)
+		section.frame:ClearAllPoints()
+		section.frame:SetPoint("TOPLEFT", page.currentArea, "BOTTOMLEFT",
+			-TITLE_BACKGROUND_BLEED_LEFT, -CURRENT_AREA_TO_WARBAND_TITLE_GAP - offset)
+		section.frame:SetPoint("TOPRIGHT", page.currentArea, "BOTTOMRIGHT", 0,
+			-CURRENT_AREA_TO_WARBAND_TITLE_GAP - offset)
+		section.frame:SetHeight(math.max(0.001, section.fullHeight * value))
+		section.content:ClearAllPoints()
+		-- Follow the vertical stack: enter downward from the preceding section,
+		-- retract upward as the following section moves into the released space.
+		section.content:SetPoint("TOPLEFT", section.frame, "TOPLEFT", 0, slide)
+		section.content:SetPoint("TOPRIGHT", section.frame, "TOPRIGHT", 0, slide)
+		section.content:SetHeight(section.fullHeight)
+		section.content:SetAlpha(value)
+		section.title:ClearAllPoints()
+		section.title:SetPoint("TOPLEFT", section.content, "TOPLEFT")
+		section.title:SetPoint("TOPRIGHT", section.content, "TOPRIGHT")
+		alignTitleBackgroundPixelPhase(section.title,
+			-CURRENT_TO_WARBAND_TITLE_DISTANCE - offset + slide)
+		section.zone:ClearAllPoints()
+		section.zone:SetPoint("TOPLEFT", section.title, "BOTTOMLEFT",
+			TITLE_BACKGROUND_BLEED_LEFT, -TITLE_TO_CARD_GAP)
+		section.zone:SetPoint("TOPRIGHT", section.title, "BOTTOMRIGHT", 0, -TITLE_TO_CARD_GAP)
+		section.zone:SetHeight(section.cardHeight)
+		section.zone.EmptyLabel:Hide()
+		section.frame:SetShown(value > 0)
+		section.title:SetShown(value > 0)
+		section.zone:SetShown(value > 0)
+		offset = offset + (section.fullHeight + self.DRAG.groupGap) * value
+	end
+	-- Delete buttons ignore card alpha, but still follow their section's visibility.
+	for _, card in ipairs(page.cards or {}) do
+		local section = page.groupSections[card._gfManagedGroup]
+		if card.DeleteButton then
+			local visual = card.DeleteButton.Visual
+			visual._gfSectionAlpha = section and section.value or 1
+			self.PaintCharacterDeleteVisibility(visual, visual._gfDeleteVisibility or 0)
+		end
+	end
+	local fixedTop = 20 + TITLE_HEIGHT + TITLE_TO_CARD_GAP + CARD_HEIGHT
+	page.content:SetHeight(math.max(page.scroll:GetHeight() or 1, fixedTop + offset + CARD_BOTTOM_GAP))
+	if page.scroll._gfUpdateRange then page.scroll:_gfUpdateRange() end
 end
 
 local function createScrollContainer(parent, onSizeChanged)
@@ -3717,7 +4235,7 @@ local function installBestRunsCardStyle(row)
 		row[field].BestRunsMapColor = true
 	end
 	row.DungeonIconHost.PortalEffectFallback.BestRunsMapColor = true
-	row.ColorText = { row.ScoreTitle, row.Score, row.NoRecord, row.DungeonName, row.Level, row.Time.Text }
+	row.ColorText = { row.Score, row.NoRecord, row.DungeonName, row.Level, row.Time.Text }
 	local group = row:CreateAnimationGroup()
 	local progress = group:CreateAnimation("Animation")
 	progress:SetOrder(1)
@@ -3928,15 +4446,6 @@ local function createBestRunRow(parent, panel)
 	cardArt:SetPoint("CENTER", row, "CENTER", 0, 0)
 	row.CardArt = cardArt
 
-	local scoreTitle = createCardText(row, "GameFontHighlight", BEST_RUNS_STYLE.scoreTitleFontSize)
-	scoreTitle:SetPoint("TOP", row, "TOP", 0, -BEST_RUNS_STYLE.scoreTitleTop)
-	scoreTitle:SetSize(BEST_RUNS_METRIC_WIDTH, BEST_RUNS_STYLE.scoreTitleHeight)
-	scoreTitle:SetJustifyH("CENTER")
-	scoreTitle:SetJustifyV("MIDDLE")
-	scoreTitle:SetShadowColor(0, 0, 0, 0.9)
-	scoreTitle:SetShadowOffset(0, -1)
-	row.ScoreTitle = scoreTitle
-
 	local scoreLabel = createCardText(row, "NumberFontNormal", BEST_RUNS_STYLE.scoreFontSize, "OUTLINE", true)
 	scoreLabel:SetPoint("TOP", row, "TOP", 0, -BEST_RUNS_STYLE.scoreTop)
 	scoreLabel:SetSize(BEST_RUNS_METRIC_WIDTH, BEST_RUNS_STYLE.scoreHeight)
@@ -3946,7 +4455,8 @@ local function createBestRunRow(parent, panel)
 	scoreLabel:SetShadowOffset(0, -1)
 	row.Score = scoreLabel
 	local noRecord = createCardText(row, "GameFontHighlight", BEST_RUNS_STYLE.noRecordFontSize)
-	noRecord:SetAllPoints(scoreLabel)
+	noRecord:SetPoint("CENTER", row, "TOP", 0, BEST_RUNS_STYLE.noRecordCenterY)
+	noRecord:SetSize(BEST_RUNS_METRIC_WIDTH, BEST_RUNS_STYLE.scoreHeight)
 	noRecord:SetJustifyH("CENTER")
 	noRecord:SetJustifyV("MIDDLE")
 	noRecord:SetShadowColor(0, 0, 0, 0.9)
@@ -3962,7 +4472,7 @@ local function createBestRunRow(parent, panel)
 	dungeonName:SetWordWrap(true)
 	dungeonName:SetMaxLines(2)
 	dungeonName:SetSpacing(BEST_RUNS_STYLE.nameLineSpacing)
-	dungeonName:SetTextColor(1, 0.96, 0.88, 0.98)
+	dungeonName:SetTextColor(unpack(BEST_RUNS_STYLE.nameColor))
 	dungeonName:SetShadowColor(0, 0, 0, 0.9)
 	dungeonName:SetShadowOffset(0, -1)
 	row.DungeonName = dungeonName
@@ -4081,12 +4591,14 @@ local function createBestRunRow(parent, panel)
 	local time = CreateFrame("Frame", nil, row)
 	time:SetPoint("CENTER", row, "TOP", 0, BEST_RUNS_STYLE.timeCenterY)
 	time:EnableMouse(false)
-	local timeText = createCardText(time, "NumberFontNormal", BEST_RUNS_STYLE.timeFontSize, "OUTLINE", true)
+	local timeText = createCardText(time, "NumberFontNormal", BEST_RUNS_STYLE.timeFontSize, BEST_RUNS_STYLE.timeFontFlags, true)
 	timeText:SetPoint("LEFT", time, "LEFT", BEST_RUNS_STYLE.timeIconSize + BEST_RUNS_STYLE.timeIconGap, 0)
 	timeText:SetHeight(BEST_RUNS_STYLE.timeHeight)
 	timeText:SetJustifyH("CENTER")
 	timeText:SetJustifyV("MIDDLE")
 	timeText:SetWordWrap(false)
+	timeText:SetShadowColor(0, 0, 0, 1)
+	timeText:SetShadowOffset(1, -1)
 	time.Text = timeText
 	time:SetSize(BEST_RUNS_STYLE.timeIconSize, BEST_RUNS_STYLE.timeHeight)
 	function time:SetDuration(milliseconds)
@@ -4098,9 +4610,10 @@ local function createBestRunRow(parent, panel)
 		local textWidth = hasDuration and math.ceil(self.Text:GetUnboundedStringWidth())
 			+ BEST_RUNS_STYLE.timeTextPadding or 0
 		self.Text:SetWidth(math.max(1, textWidth))
-		self.Text:SetTextColor(1, 1, 1, 0.96)
+		self.Text:SetTextColor(unpack(BEST_RUNS_STYLE.timeColor))
 		self.Text:SetShown(hasDuration)
 		self:SetShown(hasDuration)
+		-- Center the icon and complete duration together on the card axis.
 		self:SetWidth(BEST_RUNS_STYLE.timeIconSize
 			+ (hasDuration and BEST_RUNS_STYLE.timeIconGap + textWidth or 0))
 	end
@@ -4108,7 +4621,7 @@ local function createBestRunRow(parent, panel)
 	local timeIcon = time:CreateTexture(nil, "ARTWORK")
 	setBestRunsAtlas(timeIcon, BEST_RUNS_STYLE.metricIcons.time.atlas,
 		BEST_RUNS_STYLE.timeIconSize, BEST_RUNS_STYLE.timeIconSize)
-	timeIcon:SetPoint("CENTER", time, "LEFT", BEST_RUNS_STYLE.timeIconSize / 2, 0)
+	timeIcon:SetPoint("RIGHT", timeText, "LEFT", -BEST_RUNS_STYLE.timeIconGap, 0)
 	row.TimeIcon = timeIcon
 
 	-- Full passive CypherChoice effects, from the native XML and mixin.
@@ -4660,7 +5173,7 @@ local function createBestRunsPanel(ownerCard)
 					or "Interface\\Icons\\INV_Misc_QuestionMark")
 				row.DungeonIcon:SetTexCoord(0, 1, 0, 1)
 				row.DungeonIcon:SetVertexColor(1, 1, 1, 1)
-				row.DungeonName:SetTextColor(1, 0.96, 0.88, 0.98)
+				row.DungeonName:SetTextColor(unpack(BEST_RUNS_STYLE.nameColor))
 				setBestRunsDungeonName(row.DungeonName, dungeon.name
 					or ((GF.L and GF.L.MPLUS_UNKNOWN_DUNGEON)
 						or "未知地下城"))
@@ -4672,11 +5185,8 @@ local function createBestRunsPanel(ownerCard)
 				local runScore = tonumber(run and run.score) or 0
 				row.Time:SetDuration(row.HasRecord and run.durationMS or nil)
 				row.Score:SetShown(row.HasRecord)
-				row.ScoreTitle:SetShown(row.HasRecord)
-				row.ScoreTitle:SetText((GF.L and GF.L.MPLUS_BEST_RUN_SCORE_LABEL) or "最佳评分")
-				row.ScoreTitle:SetTextColor(unpack(BEST_RUNS_STYLE.ratingLabelColor))
 				row.NoRecord:SetShown(not row.HasRecord)
-				row.NoRecord:SetText((GF.L and GF.L.MPLUS_TOOLTIP_NO_RECORD) or "无记录")
+				row.NoRecord:SetText((GF.L and GF.L.MPLUS_BEST_RUNS_NO_RECORD) or "暂无成绩")
 				row.NoRecord:SetTextColor(0.95, 0.95, 0.95, 1)
 				if level > 0 then
 					local rules = GF.MYTHIC_PLUS_SCORE_COLOR_RULE or {}
@@ -4912,11 +5422,12 @@ function CharacterPage:Create(parent)
 	page.warbandTitle:SetPoint("TOPRIGHT", page.currentArea, "BOTTOMRIGHT", 0, -CURRENT_AREA_TO_WARBAND_TITLE_GAP)
 	page.carpoolTitle = page.warbandTitle
 	page.otherTitle = createSectionTitle(page.content, "")
-	page.dragHint = createText(page.carpoolTitle, "GameFontDisable", 11, "")
-	page.dragHint:SetPoint("RIGHT", page.carpoolTitle, "RIGHT", -TITLE_TEXT_INSET_X, 0)
+	page.dragHint = createText(page.otherTitle, "GameFontDisable", 11, "")
+	page.dragHint:SetPoint("RIGHT", page.otherTitle, "RIGHT", -TITLE_TEXT_INSET_X, 0)
 	page.dragHint:SetWidth(360)
 	page.dragHint:SetJustifyH("RIGHT")
 	page.dragHint:SetTextColor(0.62, 0.59, 0.52, 1)
+	self:InitializeCharacterManagement(page)
 
 	page.groupZones = {
 		[CharacterPage.DRAG.carpool] = self:CreateCharacterGroupDropZone(page.content),
@@ -4925,6 +5436,7 @@ function CharacterPage:Create(parent)
 	for _, zone in pairs(page.groupZones) do
 		zone:SetFrameLevel((page.content:GetFrameLevel() or 0) + 1)
 	end
+	self:InitializeCharacterSections(page)
 	page.dragCursorAnchor = CreateFrame("Frame", nil, UIParent)
 	page.dragCursorAnchor:SetSize(1, 1)
 	page.dragCursorAnchor:EnableMouse(false)
@@ -5117,9 +5629,6 @@ function CharacterPage:Create(parent)
 		-- first and third titles are already aligned; offset only each atlas
 		-- texture, never its frame or label.
 		alignTitleBackgroundPixelPhase(page.currentTitle, 0)
-		alignTitleBackgroundPixelPhase(
-			page.warbandTitle,
-			-CURRENT_TO_WARBAND_TITLE_DISTANCE)
 		local topCardWidth = math.max(1, math.floor((width - CARD_GAP_X) / 2))
 		page.currentCard:SetSize(topCardWidth, CARD_HEIGHT)
 		page.weeklyCard:SetSize(topCardWidth, CARD_HEIGHT)
@@ -5140,113 +5649,16 @@ function CharacterPage:Create(parent)
 				-row * (CARD_HEIGHT + CARD_GAP_Y))
 		end
 
-		local function getGroupHeight(groupKey)
-			local rows = math.ceil((page.groupCounts[groupKey] or 0) / 2)
-			if rows <= 0 then
-				if groupKey == CharacterPage.DRAG.carpool
-					and page.totalWarbandCount > 0
-				then
-					return CharacterPage.DRAG.carpoolEmptyHeight
-				end
-				return CharacterPage.DRAG.emptyHeight
-			end
-			return rows * CARD_HEIGHT + math.max(0, rows - 1) * CARD_GAP_Y
-		end
-		local fixedTop = 20 + TITLE_HEIGHT + TITLE_TO_CARD_GAP + CARD_HEIGHT
-			+ CURRENT_AREA_TO_WARBAND_TITLE_GAP + TITLE_HEIGHT
-		local viewHeight = page.scroll:GetHeight() or 1
-		if page.totalWarbandCount > 0 then
-			local carpoolZone = page.groupZones[CharacterPage.DRAG.carpool]
-			local otherZone = page.groupZones[CharacterPage.DRAG.other]
-			local showOtherGroup =
-				(page.groupCounts[CharacterPage.DRAG.other] or 0) > 0
-			local carpoolHeight = getGroupHeight(CharacterPage.DRAG.carpool)
-			carpoolZone:ClearAllPoints()
-			carpoolZone:SetPoint(
-				"TOPLEFT", page.carpoolTitle, "BOTTOMLEFT",
-				TITLE_BACKGROUND_BLEED_LEFT, -TITLE_TO_CARD_GAP)
-			carpoolZone:SetPoint(
-				"TOPRIGHT", page.carpoolTitle, "BOTTOMRIGHT", 0, -TITLE_TO_CARD_GAP)
-			carpoolZone:SetHeight(carpoolHeight)
-			carpoolZone.EmptyLabel:ClearAllPoints()
-			carpoolZone.EmptyLabel:SetPoint(
-				"CENTER",
-				page.carpoolTitle,
-				"BOTTOM",
-				TITLE_BACKGROUND_BLEED_LEFT / 2,
-				-(TITLE_TO_CARD_GAP + carpoolHeight
-					+ CharacterPage.DRAG.groupGap + TITLE_HEIGHT) * 0.5)
-
-			carpoolZone:Show()
-			page.dragHint:Show()
-			carpoolZone.EmptyLabel:SetShown(
-				(page.groupCounts[CharacterPage.DRAG.carpool] or 0) == 0)
-			local managedHeight = TITLE_TO_CARD_GAP + carpoolHeight
-				+ CARD_BOTTOM_GAP
-			if showOtherGroup then
-				local otherHeight = getGroupHeight(CharacterPage.DRAG.other)
-				local otherTitleDistance = CURRENT_TO_WARBAND_TITLE_DISTANCE
-					+ TITLE_HEIGHT + TITLE_TO_CARD_GAP + carpoolHeight
-					+ CharacterPage.DRAG.groupGap
-				alignTitleBackgroundPixelPhase(
-					page.otherTitle,
-					-otherTitleDistance)
-				page.otherTitle:ClearAllPoints()
-				page.otherTitle:SetPoint(
-					"TOPLEFT",
-					carpoolZone,
-					"BOTTOMLEFT",
-					-TITLE_BACKGROUND_BLEED_LEFT,
-					-CharacterPage.DRAG.groupGap)
-				page.otherTitle:SetPoint(
-					"TOPRIGHT",
-					carpoolZone,
-					"BOTTOMRIGHT",
-					0,
-					-CharacterPage.DRAG.groupGap)
-				otherZone:ClearAllPoints()
-				otherZone:SetPoint(
-					"TOPLEFT",
-					page.otherTitle,
-					"BOTTOMLEFT",
-					TITLE_BACKGROUND_BLEED_LEFT,
-					-TITLE_TO_CARD_GAP)
-				otherZone:SetPoint(
-					"TOPRIGHT",
-					page.otherTitle,
-					"BOTTOMRIGHT",
-					0,
-					-TITLE_TO_CARD_GAP)
-				otherZone:SetHeight(otherHeight)
-				otherZone.EmptyLabel:Hide()
-				page.otherTitle:Show()
-				otherZone:Show()
-				managedHeight = managedHeight
-					+ CharacterPage.DRAG.groupGap + TITLE_HEIGHT
-					+ TITLE_TO_CARD_GAP + otherHeight
-			else
-				page.otherTitle:Hide()
-				otherZone.EmptyLabel:Hide()
-				otherZone:Hide()
-			end
-			page.content:SetHeight(math.max(viewHeight, fixedTop + managedHeight))
-		else
-			page.otherTitle:Hide()
-			page.groupZones[CharacterPage.DRAG.carpool]:Hide()
-			page.groupZones[CharacterPage.DRAG.other]:Hide()
-			page.dragHint:Hide()
-			page.content:SetHeight(math.max(
-				viewHeight,
-				fixedTop + TITLE_TO_CARD_GAP + CARD_BOTTOM_GAP))
-		end
+		CharacterPage:LayoutCharacterSections(page)
+		page.dragHint:SetShown(page.totalWarbandCount > 0)
 
 		page.emptyContainer:ClearAllPoints()
 		page.emptyContainer:SetPoint(
 			"TOPLEFT",
-			page.warbandTitle,
+			page.currentArea,
 			"BOTTOMLEFT",
-			TITLE_BACKGROUND_BLEED_LEFT,
-			0
+			0,
+			-CURRENT_AREA_TO_WARBAND_TITLE_GAP
 		)
 		page.emptyContainer:SetPoint(
 			"BOTTOMRIGHT",
@@ -5282,7 +5694,8 @@ function CharacterPage:Create(parent)
 	end
 
 	local function pointInsideFrame(frame, cursorX, cursorY)
-		if not frame or (frame.IsShown and not frame:IsShown()) then
+		if not frame or frame._gfSectionAvailable == false
+			or (frame.IsShown and not frame:IsShown()) then
 			return false
 		end
 		local left, bottom, width, height = getScaledFrameRect(frame)
@@ -5663,6 +6076,7 @@ function CharacterPage:Create(parent)
 	end
 
 	function page:BeginCharacterDrag(card, inputSource)
+		if self._deleteMode then return end
 		local data = card and card._gfData
 		local pending = self.characterDragPending
 		self.characterDragPending = nil
@@ -5747,6 +6161,7 @@ function CharacterPage:Create(parent)
 	end
 
 	function page:ArmCharacterDrag(card, inputSource, mouseButton)
+		if self._deleteMode then return end
 		local data = card and card._gfData
 		if mouseButton ~= "LeftButton"
 			or self.characterDrag
@@ -6136,6 +6551,7 @@ function CharacterPage:Create(parent)
 	end
 
 	function page:RefreshView()
+		if self._deleteTransition then return end
 		local transition = self.carpoolTransition
 		if transition and transition.phase == "fadeOut" then
 			-- The store/debug notification is queued in the same click. The
@@ -6177,6 +6593,7 @@ function CharacterPage:Create(parent)
 		self.visibleCardCount = #characters
 		while #self.cards < #characters do
 			local card = createCharacterCard(self.content, false)
+			CharacterPage:CreateCharacterDeleteButton(self, card)
 			card.VaultGrid.viewport = self.scroll
 			card._gfOnCarpoolChanged = function(changedCard, data, enabled)
 				self:BeginCarpoolTransition(changedCard, data, enabled)
@@ -6225,6 +6642,7 @@ function CharacterPage:Create(parent)
 			if entry then
 				card._gfManagedGroup = entry.groupKey
 				card._gfGroupIndex = entry.groupIndex
+				card:SetParent(self.groupSections[entry.groupKey].content)
 				bindCharacterCard(card, entry.data)
 				card:Show()
 			else
@@ -6235,7 +6653,9 @@ function CharacterPage:Create(parent)
 		end
 		self.emptyContainer:SetShown(#characters == 0)
 		self:RefreshCharacterGroupLocale()
+		CharacterPage:RefreshCharacterSectionTargets(self)
 		layout()
+		CharacterPage:RefreshCharacterManagement(self)
 		transition = self.carpoolTransition
 		if transition and transition.phase == "refresh" then
 			local destinationCard
@@ -6261,11 +6681,19 @@ function CharacterPage:Create(parent)
 	end
 
 	function page:Hide()
+		CharacterPage:SetCharacterDeleteMode(self, false)
 		self:CancelCharacterDrag(true)
 		self:CancelCarpoolTransition()
 		self.frame:Hide()
 	end
+	page.frame:HookScript("OnShow", function()
+		CharacterPage:RefreshCharacterSectionTargets(page, true)
+		CharacterPage:LayoutCharacterSections(page)
+	end)
 	page.frame:HookScript("OnHide", function()
+		CharacterPage:RefreshCharacterSectionTargets(page)
+		CharacterPage:LayoutCharacterSections(page)
+		CharacterPage:SetCharacterDeleteMode(page, false)
 		page:CancelCharacterDrag(true)
 		page:CancelCarpoolTransition()
 	end)

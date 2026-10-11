@@ -771,7 +771,7 @@ function Service:GetReplacementState(resultID)
 		local count = self:GetNativeActiveApplicationCount()
 		if count and MAX_LFG_LIST_APPLICATIONS and count < MAX_LFG_LIST_APPLICATIONS
 			and self:GetBlizzardApplyBlockReason() == nil
-			and self:CanSelectRow(nil, resultID) then return "retry", intent end
+			and self:CanSelectRow(nil, resultID) then return nil end
 		return "waiting_update", intent
 	end
 	if request.phase == "finished" then return nil end
@@ -854,7 +854,14 @@ function Service:ReconcileApplications(force)
 			elseif now < deadline then needsRead = true end
 		end
 	end
-	if intent and not self:IsReplacementCurrent(intent) then self._replacementIntent = nil end
+	-- A released slot restores normal row actions. Reconciliation only ends
+	-- the feedback intent; the next explicit click performs the application.
+	if intent and self._replacementIntent == intent
+		and (not self:IsReplacementCurrent(intent)
+			or self:GetReplacementState(intent.resultID) == nil) then
+		self._replacementIntent = nil
+		actionChanged = true
+	end
 	local newSignature = table.concat(signature, "|")
 	local changed = newSignature ~= self._applicationReconcileSignature
 	if force or changed or not self._applicationReconcileStarted then
@@ -887,11 +894,11 @@ function Service:MarkApplicationCancelled()
 	return false
 end
 
-function Service:StartReplacement(resultID, context, mode)
+function Service:StartReplacement(resultID, context)
 	if not self:ShouldReleaseSlotFor(resultID) then return false end
 	if self._replacementIntent then
 		local phase = self:GetReplacementState(self._replacementIntent.resultID)
-		if phase and phase ~= "cancel_failed" and phase ~= "retry" then
+		if phase and phase ~= "cancel_failed" then
 			return true, (GF.L or {}).APP_STATE_WAITING_CONFIRM or "等待确认"
 		end
 	end
@@ -899,22 +906,13 @@ function Service:StartReplacement(resultID, context, mode)
 	if reason then return true, reason end
 	local id = self:FindExpiryCandidate()
 	if not id then return true, (GF.L or {}).APP_STATE_WAITING_UPDATE or "等待更新" end
-	local intent = { resultID = resultID, context = context, mode = mode,
+	local intent = { resultID = resultID, context = context,
 		partyGUID = resultPartyGUID(self:GetNativeResultInfo(resultID)) }
 	self._replacementIntent = intent
 	local ok, errorText = self:CancelApplication(id, intent)
 	if not ok and not intent.request then self._replacementIntent = nil end
 	return true, errorText
 end
-
-function Service:ConsumeReplacement(resultID, expected)
-	local phase, intent = self:GetReplacementState(resultID)
-	if phase ~= "retry" or intent ~= expected then return nil end
-	self._replacementIntent = nil
-	self:NotifyApplicationChanged()
-	return intent
-end
-
 
 local function appendUniqueResultIDs(target, seen, source)
 	if type(source) ~= "table" then

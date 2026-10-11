@@ -3,6 +3,7 @@ U1RegisterAddon("RangeDisplay", {
     defaultEnable = 0,
     optionsAfterVar = 1,
     tags = { TAG_COMBATINFO, },
+    pics = 1,
     icon = [[Interface\Icons\INV_Misc_Spyglass_02]],
     desc = "提示目标、焦点目标，以及鼠标指向单位和玩家的距离，距离用两个数字表示其估计范围。在控制台中可以解锁文字调整位置。",
 

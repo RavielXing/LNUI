@@ -15,7 +15,6 @@ local strtrim = strtrim
 local strupper = strupper
 local MenuUtil = MenuUtil
 local hooksecurefunc = hooksecurefunc
--- 12.0: UIDropDownMenu 系列已移除，下拉改用 MenuUtil
 
 local GetCurrentKeyBoardFocus = GetCurrentKeyBoardFocus
 local strmatch = strmatch
@@ -52,7 +51,6 @@ end
 local MAJOR_VERSION = 1
 local MINOR_VERSION = 86
 
--- To prevent older libraries from over-riding newer ones...
 if type(UICreateInterfaceOptionPage_IsNewerVersion) == "function" and not UICreateInterfaceOptionPage_IsNewerVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
 local function NOOP() end
@@ -195,7 +193,7 @@ end
 
 local function CheckButton_GetChecked(self)
 	if self:GetChecked() then
-		return 1 -- Just make sure it's 1/nil, not true/false, I hate the chaos
+		return 1
 	end
 end
 
@@ -535,7 +533,7 @@ end
 local function ComboBox_AddLine(self, text, value, icon, flags, r, g, b, position)
 	local line
 	if type(text) == "table" then
-		line = text -- Add data directly in format of { text = "text", value = something, isTitle = 1, ... }
+		line = text
 	else
 		line = { text = text, value = value, icon = icon }
 		if type(flags) == "string" then
@@ -666,7 +664,6 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	dropdown:SetFrameLevel(frame:GetFrameLevel() + 1)
 	local name = dropdown:GetName()
 
-	-- 12.0: UIDropDownMenuTemplate 已移除，箭头按钮自建
 	local button = CreateFrame("Button", name.."Button", frame, "BackdropTemplate")
 	frame.toggleButton = button
 	button:SetPoint("RIGHT")
@@ -948,14 +945,12 @@ local DIALOG_STYLES = {
 		self:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 32, edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", edgeSize = 32, insets = {left = 11, right = 12, top = 12, bottom = 11 }, })
 		self.title:SetPoint("TOP", 0, 1)
 
-		-- this style needs a dialog header
 		if not self.headerTexture then
 			self.headerTexture = self:CreateTexture(nil, "ARTWORK")
 			self.headerTexture:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header")
 			self.headerTexture:SetHeight(62)
 			self.headerTexture:SetPoint("TOP", 1, 13)
 
-			-- Set text will also need to resize header texture
 			self.title.parent = self
 			hooksecurefunc(self.title, "SetText", function(self)
 				self.parent.headerTexture:SetWidth(self:GetWidth() + 200)
@@ -1102,7 +1097,6 @@ function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, pare
 		page.Open = page.Show
 		page.Toggle = Toggle
 	else
-		-- Inject to Blizzard UI option
 		page.name = title
 		page.parent = categoryParent
 		InterfaceOptions_AddCategory(page)
@@ -1139,7 +1133,7 @@ function UICreateInterfaceOptionPage_IsNewerVersion(major, minor)
 		return true
 	elseif major < MAJOR_VERSION then
 		return false
-	else -- major equal, check minor
+	else
 		return minor > MINOR_VERSION
 	end
 end

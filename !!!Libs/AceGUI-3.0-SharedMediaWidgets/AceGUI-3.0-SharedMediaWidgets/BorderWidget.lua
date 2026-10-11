@@ -1,6 +1,3 @@
--- Widget is based on the AceGUIWidget-DropDown.lua supplied with AceGUI-3.0
--- Widget created by Yssaril
-
 local AceGUI = LibStub("AceGUI-3.0")
 local Media = LibStub("LibSharedMedia-3.0")
 
@@ -42,7 +39,6 @@ do
 			frame = table.remove(contentFrameCache)
 		else
 			frame = CreateFrame("Button", nil, UIParent)
-				--frame:SetWidth(200)
 				frame:SetHeight(18)
 				frame:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], "ADD")
 				frame:SetScript("OnClick", ContentOnClick)
@@ -85,7 +81,7 @@ do
 		self.frame:Hide()
 	end
 
-	local function SetValue(self, value) -- Set the value to an item in the List.
+	local function SetValue(self, value)
 		if self.list then
 			self:SetText(value or "")
 		end
@@ -96,12 +92,12 @@ do
 		return self.value
 	end
 
-	local function SetList(self, list) -- Set the list of values for the dropdown (key => value pairs)
+	local function SetList(self, list)
 		self.list = list or Media:HashTable("border")
 	end
 
 
-	local function SetText(self, text) -- Set the text displayed in the box.
+	local function SetText(self, text)
 		self.frame.text:SetText(text or "")
 		local border = self.list[text] ~= text and self.list[text] or Media:Fetch('border',text)
 
@@ -111,21 +107,21 @@ do
 			insets = { left = 4, right = 4, top = 4, bottom = 4 }})
 	end
 
-	local function SetLabel(self, text) -- Set the text for the label.
+	local function SetLabel(self, text)
 		self.frame.label:SetText(text or "")
 	end
 
-	local function AddItem(self, key, value) -- Add an item to the list.
+	local function AddItem(self, key, value)
 		self.list = self.list or {}
 		self.list[key] = value
 	end
-	local SetItemValue = AddItem -- Set the value of a item in the list. <<same as adding a new item>>
+	local SetItemValue = AddItem
 
-	local function SetMultiselect(self, flag) end -- Toggle multi-selecting. <<Dummy function to stay inline with the dropdown API>>
-	local function GetMultiselect() return false end-- Query the multi-select flag. <<Dummy function to stay inline with the dropdown API>>
-	local function SetItemDisabled(self, key) end-- Disable one item in the list. <<Dummy function to stay inline with the dropdown API>>
+	local function SetMultiselect(self, flag) end
+	local function GetMultiselect() return false end
+	local function SetItemDisabled(self, key) end
 
-	local function SetDisabled(self, disabled) -- Disable the widget.
+	local function SetDisabled(self, disabled)
 		self.disabled = disabled
 		if disabled then
 			self.frame:Disable()

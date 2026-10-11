@@ -13,13 +13,18 @@
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
 ## Notes-ruRU: Добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
 ## Author: Justwait
-## Version: v12.8
+## Version: v13.1-2-gb59efcf
 ## SavedVariables: TeleportMenuDB
+## SavedVariablesPerCharacter: TeleportMenuCharDB
+## OptionalDeps: Masque
 ## X-Curse-Project-ID: 1087836
 
 embeds.xml
 Locales\Locales.xml
 Data\Data.xml
 Options.lua
+Buttons\Tooltip.lua
+Buttons\SecureButton.lua
+Buttons\Flyout.lua
 Buttons\Housing.lua
 TeleportMenu.lua

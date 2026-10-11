@@ -295,6 +295,7 @@ GF.TITLE_ACTION_BUTTON_GAP = 2
 -- Release dates are shared by all locales; keep in sync with Docs/CHANGELOG.md.
 -- 1.0.0/1.0.1 predate its release headings; see release commits below.
 GF.CHANGELOG_RELEASE_DATES = {
+	["3.0.9"] = "2026-10-09",
 	["3.0.8"] = "2026-10-07",
 	["3.0.7"] = "2026-10-06",
 	["3.0.6"] = "2026-10-05",

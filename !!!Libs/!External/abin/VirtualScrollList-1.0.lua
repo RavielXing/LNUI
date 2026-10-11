@@ -27,11 +27,10 @@ local NIL = "!2BFF-1B787839!"
 local MAJOR_VERSION = 1
 local MINOR_VERSION = 48
 
--- To prevent older libraries from over-riding newer ones...
 if type(UICreateVirtualScrollList_IsNewerVersion) == "function" and not UICreateVirtualScrollList_IsNewerVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
 local function EncodeData(data)
-	return (data == nil) and NIL or data -- Must be nil, not false
+	return (data == nil) and NIL or data
 end
 
 local function DecodeData(data)
@@ -44,7 +43,6 @@ local function SafeCall(func, ...)
 	end
 end
 
--- Apply or remove a texture(highlight/checked) to/from a particular list button
 local function Frame_TextureButton(self, textureName, button)
 	local texture = self[textureName]
 	if texture then
@@ -134,7 +132,6 @@ local function Frame_OnButtonTooltip(self, button, data)
 	GameTooltip:Show()
 end
 
--- Schedule a frame refresh
 local function Frame_ScheduleRefresh(self)
 	self._updateElapsed = 0
 	self.needRefresh = 1
@@ -316,7 +313,6 @@ local function ListButton_OnReceiveDrag(self)
 	Frame_ProcessOnReceiveDrag(self:GetParent())
 end
 
--- Get the list button which is currently displaying the given data
 local function Frame_PositionToButton(self, position)
 	return self.listButtons[position - Frame_GetScrollOffset(self)]
 end
@@ -335,7 +331,6 @@ local function CheckBox_OnClick(self)
 	SafeCall(parent.OnButtonCheckBox, parent, button, button.data, self, self:GetChecked() and 1 or nil)
 end
 
--- Create a list button
 local function Frame_CreateListButton(self, id)
 	local button = CreateFrame("Button", self:GetName().."Button"..id, self, self.buttonTemplate)
 	button:SetID(id)
@@ -423,7 +418,6 @@ local function Frame_EnsureVisible(self, position)
 	end
 end
 
--- Update list buttons' contents, gives the user a chance to re-paint buttons
 local function Frame_UpdateList(self)
 	local offset = self.scrollBar:GetValue()
 	local pageSize = self.maxButtons
@@ -462,7 +456,6 @@ local function Frame_UpdateList(self)
 	Frame_TextureButton(self, "checkedTexture", checkedButton)
 end
 
--- Refresh list contents including scroll bar stats after the list frame is resized or data are inserted/removed
 local function Frame_RefreshContents(self)
 	self.needRefresh = nil
 	local scrollBar = self.scrollBar
@@ -830,7 +823,6 @@ local function Frame_GetPageSize(self)
 	return self.maxButtons
 end
 
--- Create the scroll list frame
 function UICreateVirtualScrollList(name, parent, pageSize, selectable, checkbox, listType, buttonTemplate)
 	if type(name) ~= "string" then
 		error(format("bad argument #1 to 'UICreateVirtualScrollList' (string expected, got %s)", type(name)))
@@ -915,7 +907,6 @@ function UICreateVirtualScrollList(name, parent, pageSize, selectable, checkbox,
 	frame:SetScript("OnReceiveDrag", Frame_OnReceiveDrag)
 	frame.needRefresh = 1
 
-	-- Public API
 	frame.CreateBorder = Frame_CreateBorder
 	frame.GetSelection = Frame_GetSelection
 	frame.SetSelection = Frame_SetSelection
@@ -950,7 +941,6 @@ function UICreateVirtualScrollList(name, parent, pageSize, selectable, checkbox,
 	return frame
 end
 
--- Provides version check
 function UICreateVirtualScrollList_IsNewerVersion(major, minor)
 	if type(major) ~= "number" or type(minor) ~= "number" then
 		return false
@@ -960,7 +950,7 @@ function UICreateVirtualScrollList_IsNewerVersion(major, minor)
 		return true
 	elseif major < MAJOR_VERSION then
 		return false
-	else -- major equal, check minor
+	else
 		return minor > MINOR_VERSION
 	end
 end

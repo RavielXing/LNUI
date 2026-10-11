@@ -59,7 +59,21 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月7日更新内容][588版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月11日更新内容][589版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261011
+|cff959697  -- 新增插件说明图片展示功能|r
+2.背包增强插件(Baganator)升级到836
+3.毕业装备查询(GearInsight)升级到0.96.4
+4.大米路线规划(MythicDungeonTools)升级到6.3.5
+5.姓名板助手(Platynator)升级到500
+6.背包物品同步(Syndicator)升级到286
+7.传送菜单(TeleportMenu)升级到13.1-2
+8.魔兽集合石(GroupFinder)升级到3.0.9
+9.老农工具箱(LNui)升级到20261011
+10.库文件(!!!Libs)升级到20261011
+11.自动交接任务(AutoTurnIn)升级到12.0.2-1
+
+|cff19CCF9[2026年10月7日更新内容][588版]：|r
 1.SUF头像增强(ShadowedUnitFrames)升级到4.6.13
 2.技能超距提示(tullaRange)升级到12.2.1
 3.邮件增强(Postal)升级到4.3.5

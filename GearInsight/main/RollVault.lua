@@ -111,6 +111,11 @@ local INV2SLOT = {
 }
 -- Intrinsic item type is distinct from the inventory slot chosen for comparison.
 -- Unknown class/subclass uses -1: zero is a valid item class/subclass.
+-- C_Item.GetItemInventoryTypeByID 读不到时，用 GetItemInfoInstant 的装备位置推 InventoryType（与 INV2SLOT 同一套编号）
+local EQUIPLOC2INV = { INVTYPE_HEAD = 1, INVTYPE_NECK = 2, INVTYPE_SHOULDER = 3, INVTYPE_CHEST = 5, INVTYPE_ROBE = 20, INVTYPE_WAIST = 6,
+    INVTYPE_LEGS = 7, INVTYPE_FEET = 8, INVTYPE_WRIST = 9, INVTYPE_HAND = 10, INVTYPE_FINGER = 11, INVTYPE_TRINKET = 12,
+    INVTYPE_WEAPON = 13, INVTYPE_SHIELD = 14, INVTYPE_RANGED = 15, INVTYPE_CLOAK = 16, INVTYPE_2HWEAPON = 17,
+    INVTYPE_WEAPONMAINHAND = 21, INVTYPE_WEAPONOFFHAND = 22, INVTYPE_HOLDABLE = 23, INVTYPE_RANGEDRIGHT = 26 }
 local function itemMetadata(link, id)
     local key = link or id
     if not key then return 0, "", -1, -1 end
@@ -546,9 +551,14 @@ function RV.ScoreItem(it, ctx)
             return 0, "pass", { T("RV_R_ARMS_ONEHAND", "武器战使用双手武器，这把单手武器不适合当前专精") }
         end
     end
+    -- ⛔ 10-07 玩家截图（尾王 334 神话 6/6 匕首在手，宝库却说 318 单手剑「轨道 英雄→神话 +15」）：
+    --   单手武器的槽位是 主手 / 副手 两个，下面取较差那只比 —— 施法者不能双持，副手放的是副手物品 / 盾牌，
+    --   单手武器根本进不了副手，拿副手（英雄轨）比就算出了假提升。不能双持时单手武器只和主手比。
+    local slots = it.slots
+    if slots[1] == 16 and slots[2] == 17 and CanDualWield and not CanDualWield() then slots = { 16 } end
     -- 成对槽：比当前较差的那只
-    local slot, cur = it.slots[1], nil
-    for _, s in ipairs(it.slots) do
+    local slot, cur = slots[1], nil
+    for _, s in ipairs(slots) do
         local e = ctx.eq[s]
         local eb = e and ctx.bis[e.id]
         local cb = cur and ctx.bis[cur.id]
@@ -728,6 +738,8 @@ end
 --   Roll 币 = 货币「星云虚空之核」Nebulous Voidcore（currencyID 3418，Wowhead 核过）。
 --   身上有 N 枚 → 标题 / 「至少中一件」按 N 枚算（砸 N 个不同的 boss）；0 枚 → 按「假设拿一枚」算。
 RV.COIN_CURRENCY = 3418
+-- wago CurrencyTypes 里同名两条（3418/3513），宝库底部给的是哪条以运行时为准，两条都认
+RV.COIN_IDS = { [3418] = true, [3513] = true }
 function RV.CoinCount()
     local ok, info = pcall(function() return C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(RV.COIN_CURRENCY) end)
     if ok and type(info) == "table" and info.quantity then return info.quantity end
@@ -765,6 +777,26 @@ local function currentRaidInstance()
     if pick then return pick[1], pick[2], pick[3] end
 end
 
+-- 本赛季的其它团本（和主团本同一个 tier、在本赛季集合里，不限 boss 数）：10-09 单首领团本「潮缚石窟」漏扫
+local function seasonExtraRaids(mainId)
+    local out = {}
+    if not (mainId and EJ_GetInstanceByIndex and EJ_SelectTier and EJ_GetNumTiers) then return out end
+    local season = GearInsight.CurrentSeasonInstances and GearInsight.CurrentSeasonInstances()
+    if not season then return out end
+    for tier = EJ_GetNumTiers() or 1, 1, -1 do
+        pcall(EJ_SelectTier, tier)
+        local list, hasMain, idx = {}, false, 1
+        while true do
+            local id, name = EJ_GetInstanceByIndex(idx, true)
+            if not id then break end
+            if id == mainId then hasMain = true elseif season[id] then list[#list + 1] = { id, name } end
+            idx = idx + 1
+        end
+        if hasMain then return list end
+    end
+    return out
+end
+
 -- /gi roll debug：选本选错时把手册看到的东西全打出来（用户报「boss 数量不对」用）
 function RV.DebugInstances()
     local season = GearInsight.CurrentSeasonInstances and GearInsight.CurrentSeasonInstances()
@@ -788,6 +820,34 @@ function RV.DebugInstances()
     end
     local id, name, n = currentRaidInstance()
     GearInsight:Print(string.format("|cFFFFD100[roll debug]|r 选中：%s (id=%s, boss=%s)", name or "nil", tostring(id), tostring(n)))
+    -- 10-07：只打选中哪个本看不出「手册 74 件、能用 0 件」卡在哪 → 现扫一次，打出原因计数和前 5 件原始字段
+    local okS, res, why = pcall(RV.ScanRaid, 16, true)
+    local d = RV._scanDiag or {}
+    GearInsight:Print(string.format("|cFFFFD100[roll debug]|r 扫描：%s · 手册 %d 件 · 用上 %d · 没读到 %d · 对不上首领 %d · 没部位 %d%s",
+        okS and (res and "ok" or tostring(why)) or ("报错 " .. tostring(res)), d.total or 0, d.got or 0, d.noinfo or 0, d.noboss or 0, d.noslot or 0,
+        d.perBoss and " · 逐个首领读" or ""))
+    local getLoot = C_EncounterJournal and C_EncounterJournal.GetLootInfoByIndex
+    if getLoot and id then
+        pcall(EJ_SelectInstance, id)
+        local bossIds = {}
+        for i = 1, 20 do
+            local bn, _, encId, _, _, _, dEncId = EJ_GetEncounterInfoByIndex(i, id)
+            if not bn then break end
+            bossIds[#bossIds + 1] = tostring(encId) .. "/" .. tostring(dEncId)
+        end
+        GearInsight:Print("  首领 journalID/dungeonID：" .. table.concat(bossIds, " "))
+        for k = 1, math.min(5, EJ_GetNumLoot() or 0) do
+            local ok, info = pcall(getLoot, k)
+            if ok and info then
+                local inv = info.itemID and C_Item.GetItemInventoryTypeByID and C_Item.GetItemInventoryTypeByID(info.itemID)
+                local loc = info.itemID and select(4, C_Item.GetItemInfoInstant(info.itemID))
+                GearInsight:Print(string.format("  #%d item=%s enc=%s inv=%s loc=%s %s", k, tostring(info.itemID), tostring(info.encounterID),
+                    tostring(inv), tostring(loc), tostring(info.name)))
+            else
+                GearInsight:Print(string.format("  #%d 读不到（%s）", k, tostring(info)))
+            end
+        end
+    end
 end
 
 function RV.ScanRaid(diff, force)
@@ -807,58 +867,120 @@ function RV.ScanRaid(diff, force)
     local classID = select(3, UnitClass("player"))
     local specIdx = GetSpecialization and GetSpecialization()
     local specID = specIdx and GetSpecializationInfo(specIdx) or 0
-    pcall(EJ_SelectInstance, instId)
-    if EJ_SetDifficulty then pcall(EJ_SetDifficulty, diff) end
-    pcall(EJ_SetLootFilter, classID or 0, specID or 0)   -- 暴雪自己判「本专精能用」
-    if C_EncounterJournal.SetSlotFilter and Enum.ItemSlotFilterType then pcall(C_EncounterJournal.SetSlotFilter, Enum.ItemSlotFilterType.NoFilter) end
-    local bosses, byId, order = {}, {}, {}
-    local i = 1
-    while true do
-        local name, _, encId, _, _, _, dEncId = EJ_GetEncounterInfoByIndex(i, instId)   -- encId = 手册 ID（掉落表用）；dEncId = ENCOUNTER_START 给的那个
-        if not name then break end
-        bosses[#bosses + 1] = { id = encId, dId = dEncId, name = name, items = {} }; byId[encId] = bosses[#bosses]; order[encId] = i
-        i = i + 1
-    end
+    -- ⛔ 10-09 玩家火狐_萧萧「roll币规划中没有记录关于9号boss的记录」（史诗 / 英雄都没有）：
+    --   9 号 = 尼姆瑞莎·唤波者，单独一个首领的团本「潮缚石窟」。原来只扫 boss 最多的那一个团本（且要求 ≥5 个 boss），
+    --   这个单首领团本被整本丢掉。现在：主团本 + 同一 tier 里本赛季的其它团本（不限 boss 数）一起扫，首领接在后面。
+    local insts = { { instId, instName } }
+    for _, x in ipairs(seasonExtraRaids(instId)) do insts[#insts + 1] = x end
+    local bosses = {}
     local _, cls = UnitClass("player")
     local tierIds = {}
     for _, v in pairs((GearInsight.TierSets and GearInsight.TierSets[cls]) or {}) do tierIds[v[1]] = true end
-    local n = EJ_GetNumLoot() or 0
+    -- ⛔ 10-07 玩家截图（烈毒之渊 · 史诗 · 手册共 74 件 · 你这个专精能用 0 件，/gi roll debug 也看不出原因）：
+    --   74 件全在下面这步被丢了，只可能是 ①对不上首领（info.encounterID 不在 byId 里）②读不到部位（invType 为空）。
+    --   两条都加兜底：①按「dungeonEncounterID」再对一次，还对不上就逐个首领 EJ_SelectEncounter 读；
+    --   ②invType 读不到改用 GetItemInfoInstant 的装备位置推。每条丢掉的原因都计数，卡住时显示出来。
+    local why = { noinfo = 0, noboss = 0, noslot = 0 }
     local got, pending = 0, false
-    for k = 1, n do
-        local ok, info = pcall(getLoot, k)
-        if ok and info and info.itemID and byId[info.encounterID] then
-            local invType = C_Item.GetItemInventoryTypeByID and C_Item.GetItemInventoryTypeByID(info.itemID)
-            if not invType then pending = true end
-            local slots = (not isCosmetic(info.itemID)) and invType and INV2SLOT[invType] or nil
-            -- ⛔ 手册物品数据异步载入：link 没到位时装等是 0，算出来就是「装等 -317」这种鬼数
-            --    （用户 2026-09-22 截图：妖术领主的凝视/面容）。先按 itemID 补读，仍失败就标记为未知。
-            local ilvl = info.link and C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(info.link) or 0
-            -- ⛔ 别按 itemID 补读：那是不带 bonusID 的**基础装等**，比真实值低一截
-            --    （用户截图：行里 321 / tooltip 328）。读不到就标未知，等数据到了自动重扫。
-            if (ilvl or 0) <= 0 and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, info.itemID) end
-            local pieceId, pieceSlot, pieceName = RV.TokenPiece(info.itemID, cls)
-            if pieceId then
-                -- 兑换物 → 本职业该部位的套装件（id 用套装件，BiS / 已拥有 / 已 roll 到都按它算）
-                byId[info.encounterID].items[#byId[info.encounterID].items + 1] = { id = pieceId, token = info.itemID,
-                    name = (info.name or "?") .. " → " .. (pieceName or "?"), icon = info.icon, link = info.link, ilvl = ilvl,
-                    slots = { pieceSlot }, isSet = true, diff = diff, noIlvl = ((ilvl or 0) <= 0),
-                    displayAsVeryRare = info.displayAsVeryRare, displayAsExtremelyRare = info.displayAsExtremelyRare }
-                got = got + 1
-                if (ilvl or 0) <= 0 then pending = true end
-            elseif slots then
-                byId[info.encounterID].items[#byId[info.encounterID].items + 1] = { id = info.itemID, name = info.name, icon = info.icon, link = info.link, ilvl = ilvl, slots = slots, isSet = tierIds[info.itemID] or false, diff = diff, noIlvl = ((ilvl or 0) <= 0),
-                    displayAsVeryRare = info.displayAsVeryRare, displayAsExtremelyRare = info.displayAsExtremelyRare }
-                got = got + 1
-                if (ilvl or 0) <= 0 then pending = true end
-            end
-        elseif not ok or not info or not info.itemID then
-            pending = true
+    local function addItem(boss, info)
+        local invType = C_Item.GetItemInventoryTypeByID and C_Item.GetItemInventoryTypeByID(info.itemID)
+        if not invType and C_Item.GetItemInfoInstant then
+            local _, _, _, equipLoc = C_Item.GetItemInfoInstant(info.itemID)
+            invType = equipLoc and EQUIPLOC2INV[equipLoc]
+        end
+        if not invType then pending = true end
+        local slots = (not isCosmetic(info.itemID)) and invType and INV2SLOT[invType] or nil
+        -- ⛔ 手册物品数据异步载入：link 没到位时装等是 0，算出来就是「装等 -317」这种鬼数
+        --    （用户 2026-09-22 截图：妖术领主的凝视/面容）。先按 itemID 补读，仍失败就标记为未知。
+        local ilvl = info.link and C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(info.link) or 0
+        -- ⛔ 别按 itemID 补读：那是不带 bonusID 的**基础装等**，比真实值低一截
+        --    （用户截图：行里 321 / tooltip 328）。读不到就标未知，等数据到了自动重扫。
+        if (ilvl or 0) <= 0 and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, info.itemID) end
+        local pieceId, pieceSlot, pieceName = RV.TokenPiece(info.itemID, cls)
+        if pieceId then
+            -- 兑换物 → 本职业该部位的套装件（id 用套装件，BiS / 已拥有 / 已 roll 到都按它算）
+            boss.items[#boss.items + 1] = { id = pieceId, token = info.itemID,
+                name = (info.name or "?") .. " → " .. (pieceName or "?"), icon = info.icon, link = info.link, ilvl = ilvl,
+                slots = { pieceSlot }, isSet = true, diff = diff, noIlvl = ((ilvl or 0) <= 0),
+                displayAsVeryRare = info.displayAsVeryRare, displayAsExtremelyRare = info.displayAsExtremelyRare }
+            got = got + 1
+            if (ilvl or 0) <= 0 then pending = true end
+        elseif slots then
+            boss.items[#boss.items + 1] = { id = info.itemID, name = info.name, icon = info.icon, link = info.link, ilvl = ilvl, slots = slots, isSet = tierIds[info.itemID] or false, diff = diff, noIlvl = ((ilvl or 0) <= 0),
+                displayAsVeryRare = info.displayAsVeryRare, displayAsExtremelyRare = info.displayAsExtremelyRare }
+            got = got + 1
+            if (ilvl or 0) <= 0 then pending = true end
+        else
+            why.noslot = why.noslot + 1
         end
     end
+    local n, perBoss = 0, false
+    for _, ins in ipairs(insts) do
+        local iid, iname = ins[1], ins[2]
+        pcall(EJ_SelectInstance, iid)
+        if EJ_SetDifficulty then pcall(EJ_SetDifficulty, diff) end
+        pcall(EJ_SetLootFilter, classID or 0, specID or 0)   -- 暴雪自己判「本专精能用」
+        if C_EncounterJournal.SetSlotFilter and Enum.ItemSlotFilterType then pcall(C_EncounterJournal.SetSlotFilter, Enum.ItemSlotFilterType.NoFilter) end
+        local mine, byId, byDung = {}, {}, {}
+        local i = 1
+        while true do
+            local name, _, encId, _, _, _, dEncId = EJ_GetEncounterInfoByIndex(i, iid)   -- encId = 手册 ID（掉落表用）；dEncId = ENCOUNTER_START 给的那个
+            if not name then break end
+            -- inst / ord / cnt：本周锁定按副本名判；币档装等「最后两个 boss」按它自己那本算
+            local bo = { id = encId, dId = dEncId, name = name, items = {}, inst = iname, ord = i }
+            bosses[#bosses + 1] = bo; mine[#mine + 1] = bo; byId[encId] = bo
+            if dEncId then byDung[dEncId] = bo end
+            i = i + 1
+        end
+        for _, bo in ipairs(mine) do bo.cnt = #mine end
+        -- ⛔ 10-10 玩家「用一颗红豆换整个宇宙」：「roll币推荐为什么没有8号」「点了冒险指南后选哪个boss，这只能扫到哪一个boss」。
+        --   玩家在手册里点过某个首领后，EJ_SelectInstance 选回同一个团本不会清掉首领选择 → EJ_GetNumLoot 只剩那一个首领的掉落，
+        --   其它首领全空，而且件数 ≥3 照样进缓存。现在一律逐个首领 EJ_SelectEncounter 读（不依赖手册当前停在哪、也不依赖 info.encounterID）。
+        if EJ_SelectEncounter then
+            perBoss = true
+            local seen = {}   -- 选中没生效时每轮都读到整本 → 同一首领同一件只收一次
+            for _, bo in ipairs(mine) do
+                if pcall(EJ_SelectEncounter, bo.id) then
+                    local nn = EJ_GetNumLoot() or 0
+                    n = n + nn
+                    for k = 1, nn do
+                        local ok, info = pcall(getLoot, k)
+                        if ok and info and info.itemID then
+                            -- 兜底：首领选中没生效（读到别的首领的件）就按 encounterID 归位，对不上才计数丢掉
+                            local boss = bo
+                            if info.encounterID and info.encounterID ~= bo.id and info.encounterID ~= bo.dId then boss = byId[info.encounterID] or byDung[info.encounterID] end
+                            local sk = boss and (tostring(boss.id) .. ":" .. tostring(info.itemID))
+                            if not boss then why.noboss = why.noboss + 1
+                            elseif not seen[sk] then seen[sk] = true; addItem(boss, info) end
+                        else why.noinfo = why.noinfo + 1; pending = true end
+                    end
+                end
+            end
+        else
+            local nn = EJ_GetNumLoot() or 0
+            n = n + nn
+            for k = 1, nn do
+                local ok, info = pcall(getLoot, k)
+                if ok and info and info.itemID then
+                    local boss = byId[info.encounterID] or byDung[info.encounterID]
+                    if boss then addItem(boss, info) else why.noboss = why.noboss + 1 end
+                else
+                    why.noinfo = why.noinfo + 1
+                    pending = true
+                end
+            end
+        end
+    end
+    if #insts > 1 then
+        local names = {}
+        for _, ins in ipairs(insts) do names[#names + 1] = ins[2] or "?" end
+        instName = table.concat(names, " + ")
+    end
     pcall(EJ_SetLootFilter, prevClass or 0, prevSpec or 0)
-    RV._scanDiag = { inst = instName, instId = instId, diff = diff, total = n, got = got, bosses = #bosses, class = classID, spec = specID }
+    RV._scanDiag = { inst = instName, instId = instId, diff = diff, total = n, got = got, bosses = #bosses, class = classID, spec = specID,
+        noinfo = why.noinfo, noboss = why.noboss, noslot = why.noslot, perBoss = perBoss }
     if got < 3 then return nil, "loading" end   -- 手册掉落异步载入，冷启动第一次可能是空的
-    local res = { inst = { id = instId, name = instName }, bosses = bosses, diff = diff, pending = pending }
+    local res = { inst = { id = instId, name = instName }, insts = insts, bosses = bosses, diff = diff, pending = pending }
     local sk = "r" .. tostring(specID) .. ":" .. tostring(diff)
     if _scannedSpec[sk] then
         _lootCache[lootKey(diff)] = res
@@ -896,7 +1018,10 @@ function RV.Evaluate(diff, opts)
     -- 宝库同一把尺子（RV.VaultCtx）；币出神话轨 → 下面打分前把 trackName 设成神话
     local ctx = RV.VaultCtx(eq, setCount)
     local MYTH = T("RV_TRACK_MYTH", "神话")
-    local killed = killedThisWeek(raid.inst.name, diff)
+    local killed = {}
+    for _, ins in ipairs(raid.insts or { { raid.inst.id, raid.inst.name } }) do
+        for k in pairs(killedThisWeek(ins[2], diff)) do killed[k] = true end
+    end
     local coined = coinedSet()
     local owned = equippedIds()
     local MIN = minScore()
@@ -929,7 +1054,7 @@ function RV.Evaluate(diff, opts)
         -- ⛔ 「已拥有」要拿**币档装等**比，不是手册那一档：身上 H 318 的件，史诗 344 那份仍是提升，
         --    不能算重复件（用户 2026-09-22 截图：祖尔金的处斩技法被判「已拥有 0%」）。
         local function coinLvl(it)
-            local fixed = raidCoinIlvl(diff, bi, it, #raid.bosses)
+            local fixed = raidCoinIlvl(diff, b.ord or bi, it, b.cnt or #raid.bosses)
             if fixed then return fixed end
             local level, link = it.ilvl or 0, it.link
             if coinDiff ~= diff and not it.noIlvl then
@@ -967,7 +1092,7 @@ function RV.Evaluate(diff, opts)
                 it.diff = coinDiff
             end
             -- Roll 币实际装等由难度和 boss 档位决定；显示实际值，评分另用升满值。
-            local fixed = raidCoinIlvl(diff, bi, it, #raid.bosses)
+            local fixed = raidCoinIlvl(diff, b.ord or bi, it, b.cnt or #raid.bosses)
             if fixed then
                 it.ilvl, it.coinGuess = fixed, false
                 it.diff = 16
@@ -1143,10 +1268,28 @@ function RV.ScanDungeons(force)
                     byId[encId] = bosses[#bosses]
                     i = i + 1
                 end
-                local lootCount = EJ_GetNumLoot() or 0
+                -- ⛔ 10-10 同团本那条：玩家在手册里点过某个首领，选回同一个副本不会清掉首领选择 → 只读到一个首领。
+                --   逐个首领 EJ_SelectEncounter 读，按「首领:物品」去重；读到的件 encounterID 对不上本首领时按它自己的归位
+                local loot, seen = {}, {}
+                local function grab(bo)
+                    for k = 1, (EJ_GetNumLoot() or 0) do
+                        local ok, info = pcall(getLoot, k)
+                        if ok and info and info.itemID then
+                            local enc = info.encounterID
+                            if bo and not byId[enc] then enc = bo.id end
+                            local sk = tostring(enc) .. ":" .. tostring(info.itemID)
+                            if not seen[sk] then seen[sk] = true; loot[#loot + 1] = { true, info, enc } end
+                        else loot[#loot + 1] = { ok, info } end
+                    end
+                end
+                if EJ_SelectEncounter then
+                    for _, bo in ipairs(bosses) do if pcall(EJ_SelectEncounter, bo.id) then grab(bo) end end
+                else grab(nil) end
+                local lootCount = #loot
                 if lootCount == 0 or #bosses == 0 then pending = true end
                 for k = 1, lootCount do
-                    local ok, info = pcall(getLoot, k)
+                    local ok, info = loot[k][1], loot[k][2]
+                    if ok and info and info.encounterID ~= loot[k][3] and loot[k][3] then info = setmetatable({ encounterID = loot[k][3] }, { __index = info }) end
                     if ok and info and info.itemID and byId[info.encounterID] then
                         local invType = C_Item.GetItemInventoryTypeByID and C_Item.GetItemInventoryTypeByID(info.itemID)
                         if not invType then pending = true end
@@ -1574,7 +1717,9 @@ local function loadingRetry(f, page)
     if f._loadTries >= 10 then
         local d = RV._scanDiag or {}
         f.note:SetText(string.format(T("RV_LOAD_STUCK", "读不到地下城手册的掉落（%s · 难度 %s · 手册共 %d 件 · 你这个专精能用 %d 件）。\n点右上「重扫」再试；还不行请打 /gi roll debug，把聊天框里的结果截图发给我们。"),
-            tostring(d.inst or "?"), tostring(d.diff or "?"), d.total or 0, d.got or 0))
+            tostring(d.inst or "?"), tostring(d.diff or "?"), d.total or 0, d.got or 0)
+            .. string.format(T("RV_LOAD_WHY", "\n（没读到物品 %d · 对不上首领 %d · 读不到部位 %d%s）"), d.noinfo or 0, d.noboss or 0, d.noslot or 0,
+                d.perBoss and T("RV_LOAD_PERBOSS", " · 已改逐个首领读") or ""))
         return
     end
     C_Timer.After(1, function() if f:IsShown() then RV.Refresh() end end)
@@ -1735,7 +1880,12 @@ function RV.Refresh()
     f.content:SetHeight(y + 10)
     f:SetHeight(math.min(640, math.max(250, 118 + y + 18)))
     -- 还有件没读出装等 → 数据是异步到的，2 秒后自己重扫一次，别让玩家看见「装等未知」不动
-    local pending = res.specWarmup or false
+    -- ⛔⛔ 2026-10-07 用户截图（血DK，H8 乌拉特克整行不展开）：原来只扫「已经进了 b.items 的物品」有没有
+    --    noIlvl——但 ScanRaid 里 invType 没解析出来时，那件东西**根本没被塞进 b.items**（slots=nil 直接丢），
+    --    这个 boss 的 items 表就是空的，没有任何一条 noIlvl 的记录能被扫到，定时重扫永远不会触发。
+    --    res.pending 在 ScanRaid/Evaluate 里早就正确算出来了（同一处 invType 为 nil 就标 pending=true），
+    --    这里却没读它，自己另起一套更窄的判断——补上就对了。
+    local pending = res.specWarmup or res.pending or false
     for _, b in ipairs(res.bosses) do for _, it in ipairs(b.items) do if it.noIlvl then pending = true break end end end
     if pending and not f._retried then
         f._retried = true
@@ -2148,7 +2298,7 @@ function RV.VaultCtx(eq, setCount)
     end
     return ctx, data, st
 end
-function RV.EvaluateVault(cands, eq, setCount)
+function RV.EvaluateVault(cands, eq, setCount, coinOffered)
     if not eq then eq, setCount = equipped() end
     local ctx, data = RV.VaultCtx(eq, setCount)
     local order = {}
@@ -2162,6 +2312,10 @@ function RV.EvaluateVault(cands, eq, setCount)
         return order[a] < order[b]
     end)
     -- hero = 打分用的那份 BiS 的英雄天赋（英文 key，与网站 item_index 的 heroTalent 同一套），网站按它取排名
+    -- coinOffered == false：这周宝库底部没有 Roll 币（格子不够 3 格等），只能在装备里挑，不算币值、不推荐币
+    if coinOffered == false then
+        return { rows = cands, mode = cands[1] and "item" or "coin", hero = data and data.heroTalent or nil, coinValue = nil, noCoin = true }
+    end
     local mode = cands[1] and cands[1].score >= 15 and "item" or "coin"
     local okC, coinV = pcall(RV.CoinValue)
     coinV = okC and coinV or nil
@@ -2250,6 +2404,9 @@ local function vaultEvaluationJSON(evaluation, coin)
             jsonQuote(evaluation.coinValue.kind or "raid"), evaluation.coinValue.bossOrd or 0, jsonQuote(evaluation.coinValue.bestName or ""),
             evaluation.coinValue.bestScore or 0, evaluation.coinValue.p or 0, evaluation.coinValue.good and "true" or "false",
             evaluation.coinValue.nMust or 0, evaluation.coinValue.n or 0) or '')
+        -- 10-09 网站巡检 input:snapshot×3：宝库不满 3 格（本周没有币可选）时 mode=item 且没有 coinValue，
+        --   网站按「最好装备 <15 分就该拿币」判成篡改把整串拒了 → 显式带上 noCoin，三端不用靠推断
+        .. (evaluation.noCoin and ',"noCoin":true' or '')
         .. ',"rows":[' .. table.concat(rows, ',') .. '],"coin":' .. rollSnapshotJSON(coin) .. '}'
 end
 -- ⛔ 字符类写死 ASCII，别用 %w：%w 走 C 库 isalnum，随系统区域设置变，
@@ -2261,7 +2418,11 @@ function RV.BuildVaultExport(cands)
     local snap = GearInsight.SavedVars and GearInsight.SavedVars:Save()
     if not snap then return nil end
     local eq, setCount = equipped()
-    local evaluation = RV.EvaluateVault(cands, eq, setCount)
+    local okA, acts = pcall(function() return C_WeeklyRewards and C_WeeklyRewards.GetActivities() end)
+    -- 读不到宝库活动（接口缺失/报错）= 不知道有没有币，按旧口径算；读到了才套「满 3 格才有币」
+    local coinOffered = nil
+    if okA and type(acts) == "table" and #acts > 0 then coinOffered = RV.VaultCoinReward(acts) ~= nil end
+    local evaluation = RV.EvaluateVault(cands, eq, setCount, coinOffered)
     -- 候选：多带一个「轨道升满装等」——服务端读不到物品轨道，只能靠我们送（2026-09-22 口径）
     local parts = {}
     for _, c in ipairs(cands) do
@@ -2350,10 +2511,39 @@ local function vaultSource(c, typeNames)
 end
 -- The thresholded concession is the Voidcore option; the zero-threshold
 -- concession is the separate Tokens of Merit bundle. Read its real texture.
+-- ⛔ 用户 2026-10-07 截图（地下城只开 1 格，底部「或 收集 x2」）「这里都没有出ROLL币，就不要推荐ROLL币了吧」：
+--   Roll 币（晦暗虚空核心）要宏伟宝库**解锁满 3 格**才会出现在底部（Wowhead / Icy Veins 12.0.5 说明）；
+--   格子不够时底部那个「或 收集」是别的安慰奖励。以前见到底部有奖励就当 Roll 币 → 照样推荐「选择 Roll 币」。
+--   现在：不满 3 格 → 一律没有 Roll 币；满 3 格 → 奖励里优先认虚空核心货币（3418/3513），否则沿用底部第一项。
+RV.COIN_MIN_SLOTS = 3
+function RV.VaultUnlockedSlots(activities)
+    local n = 0
+    for _, a in ipairs(activities or {}) do
+        if V_WIRE[a.type] and (hasVaultReward(a) or ((a.threshold or 0) > 0 and (a.progress or 0) >= a.threshold)) then n = n + 1 end
+    end
+    return n
+end
+local function coinRewardOf(reward, rewardTypes)
+    local icon
+    if reward.type == (rewardTypes.Item or 1) and not (C_Item.IsItemKeystoneByID and C_Item.IsItemKeystoneByID(reward.id)) then
+        icon = select(5, C_Item.GetItemInfoInstant(reward.id))
+    elseif reward.type == (rewardTypes.Currency or 2) and C_CurrencyInfo then
+        local currency = C_CurrencyInfo.GetCurrencyInfo(reward.id)
+        icon = currency and currency.iconFileID
+    end
+    if icon then return {id = reward.id, type = reward.type, itemDBID = reward.itemDBID, icon = icon, quantity = reward.quantity} end
+end
 function RV.VaultCoinReward(activities)
+    if RV.VaultUnlockedSlots(activities) < RV.COIN_MIN_SLOTS then return nil end
     local rewardTypes = Enum and Enum.CachedRewardType or {}
     for _, activity in ipairs(activities or {}) do
         if activity.type == (VT.Concession or 5) and (activity.threshold or 0) > 0 then
+            for _, reward in ipairs(activity.rewards or {}) do
+                if reward.type == (rewardTypes.Currency or 2) and RV.COIN_IDS[reward.id] then
+                    local hit = coinRewardOf(reward, rewardTypes)
+                    if hit then return hit end
+                end
+            end
             local rewards = {}
             for _, reward in ipairs(activity.rewards or {}) do rewards[#rewards + 1] = reward end
             table.sort(rewards, function(a, b)
@@ -2361,14 +2551,8 @@ function RV.VaultCoinReward(activities)
                 return (a.quantity or 0) > (b.quantity or 0)
             end)
             for _, reward in ipairs(rewards) do
-                local icon
-                if reward.type == (rewardTypes.Item or 1) and not (C_Item.IsItemKeystoneByID and C_Item.IsItemKeystoneByID(reward.id)) then
-                    icon = select(5, C_Item.GetItemInfoInstant(reward.id))
-                elseif reward.type == (rewardTypes.Currency or 2) and C_CurrencyInfo then
-                    local currency = C_CurrencyInfo.GetCurrencyInfo(reward.id)
-                    icon = currency and currency.iconFileID
-                end
-                if icon then return {id = reward.id, type = reward.type, itemDBID = reward.itemDBID, icon = icon} end
+                local hit = coinRewardOf(reward, rewardTypes)
+                if hit then return hit end
             end
         end
     end
@@ -2583,7 +2767,7 @@ function RV.RefreshVault()
                 or T("RV_VAULT_NO_REWARDS", "当前没有可领取奖励；上方是本周累计进度，预览装备不参与推荐。")
         else
             if GearInsight.WarmCatalystCache then pcall(GearInsight.WarmCatalystCache) end
-            local evaluation = RV.EvaluateVault(cands)
+            local evaluation = RV.EvaluateVault(cands, nil, nil, coinReward ~= nil)
             local best = cands[1]
             local coinV = evaluation.coinValue
             listCoin = coinV
@@ -2591,6 +2775,10 @@ function RV.RefreshVault()
                 recMode = "item"; recItem = best
                 recTitle = string.format(T("RV_VAULT_PICK_ITEM2", "推荐装备：%s"), best.name)
                 recBody = string.format(T("RV_VAULT_PICK_REASON2", "%s · 物品等级 %d · 评分 %+d"), vaultSource(best, typeNames), best.ilvl or 0, best.score)
+                if evaluation.noCoin then
+                    recBody = recBody .. "\n" .. (best.score >= 15 and T("RV_VAULT_NO_COIN", "这周宝库没给 Roll 币（要解锁满 3 格才有），只在装备里挑。")
+                        or T("RV_VAULT_NO_COIN_LOW", "提升不大，但这周宝库没给 Roll 币（要解锁满 3 格才有），装备里就它最好。"))
+                end
             else
                 recMode = "coin"
                 recTitle = T("RV_VAULT_PICK_COIN", "推荐：选择 Roll 币")
@@ -2644,7 +2832,7 @@ function RV.RefreshVault()
     --   Roll 币作为一行和装备一起按分数排，每行带名次 #N。Roll 币行悬浮 = 最值得砸那处的最好装备 + 算法。
     local shown = {}
     for _, c in ipairs(cands) do shown[#shown + 1] = c end
-    if not listCoin and #cands > 0 then
+    if not listCoin and #cands > 0 and coinReward ~= nil then
         -- 用户 2026-09-24「ROLL币呢」「ROLL币评分」：算不出币值（能砸的 boss / 大秘境里没有必 roll 件、或数据还在载入）也要列出这一行
         shown[#shown + 1] = { isCoin = true, name = T("RV_VAULT_COIN_ROW", "Roll 币"), score = 0, quality = 5,
             icon = type(coinReward) == "table" and coinReward.icon or 133784, coinNone = true,

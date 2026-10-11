@@ -11,7 +11,7 @@
 ## Category-zhTW: 團隊
 # WOW_INTERFACE_TARGETS: standard
 ## Author: Nnoggie
-## Version: 6.2.21
+## Version: 6.3.5
 ## Notes: Load-on-demand interface for Mythic Dungeon Tools
 ## LoadOnDemand: 1
 

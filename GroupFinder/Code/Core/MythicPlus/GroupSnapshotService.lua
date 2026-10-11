@@ -209,6 +209,8 @@ local function cancelPeerResponse(service)
 	end
 	service.peerResponseTimer = nil
 	service.peerResponseGeneration = nil
+	service.peerResponseTargets = nil
+	service.peerResponseBroadcast = nil
 end
 
 local function roleTable(character)
@@ -1153,22 +1155,74 @@ function Service:ApplyGroupContext(
 	channel, signature, generation, reason)
 	local changed = not self.groupContextInitialized
 		or generation ~= self.groupGeneration
+	local previousGeneration = self.groupGeneration
+	local previousSignature = self.groupSignature
+	local removalOnly = changed and self.groupContextInitialized
+		and channel == self.groupChannel and Transport and Transport.IsRosterRemoval
+		and Transport:IsRosterRemoval(previousSignature, signature)
+	local added = changed and self.groupContextInitialized and channel == self.groupChannel
+		and Transport and Transport.GetRosterAddition
+		and Transport:GetRosterAddition(previousSignature, signature) or nil
+	local incremental = removalOnly or added ~= nil
 	self.groupContextInitialized = true
 	local snapshotsChanged = false
 	if changed then
+		local requestNeeded = self.peerRequestNeededGeneration == previousGeneration
+		local requested = self.lastPeerRequestGeneration == previousGeneration
 		self.groupGeneration = tonumber(generation) or 0
 		self.groupChannel = channel
 		self.groupSignature = signature
-		self.pending = {}
-		self.extensionPending = {}
-		self.lastPayloadFingerprint = nil
-		-- A transport generation is a new delivery context. Acquire peer
-		-- snapshots once even when an older owner snapshot was preserved.
-		self.peerRequestNeededGeneration =
-			channel and self.groupGeneration or nil
-		self.lastPeerRequestGeneration = nil
-		self.lastPeerRequestAt = nil
-		cancelPeerResponse(self)
+		self.rosterRemovalGeneration = removalOnly and self.groupGeneration or nil
+		self.rosterIncrementalGeneration = incremental and self.groupGeneration or nil
+		if incremental then
+			-- Group broadcasts still retire. Retained peers keep
+			-- their acquisition budget and exact incoming batches across a shrink.
+			self.peerRequestNeededGeneration = requestNeeded and self.groupGeneration or nil
+			self.lastPeerRequestGeneration = requested and self.groupGeneration or nil
+			for _, pendingTable in ipairs({ self.pending or {}, self.extensionPending or {} }) do
+				for key, pending in pairs(pendingTable) do
+					if pending.groupGeneration == previousGeneration
+						and pending.groupChannel == channel
+						and pending.groupSignature == previousSignature
+						and isCurrentGroupSender(pending.ownerFullName or pending.ownerKey)
+					then
+						pending.groupGeneration = self.groupGeneration
+						pending.groupSignature = signature
+					else
+						pendingTable[key] = nil
+					end
+				end
+			end
+			if self.peerResponseGeneration == previousGeneration then
+				self.peerResponseGeneration = self.groupGeneration
+			end
+			self.joinedPeers = self.joinedPeers or {}
+			for key, peer in pairs(self.joinedPeers) do
+				if not isCurrentGroupSender(peer.fullName) then self.joinedPeers[key] = nil end
+			end
+			if added then
+				for _, unit in ipairs(collectUnits()) do
+					local fullName = Util.GetUnitFullName(unit)
+					if fullName and not isSelfSender(fullName)
+						and added[Transport:GetUnitIdentity(unit)] then
+						self.joinedPeers[canonical(fullName)] = {
+							fullName = fullName, createdAt = Util.Now(),
+						}
+					end
+				end
+			end
+		else
+			self.joinedPeers = {}
+			self.pending = {}
+			self.extensionPending = {}
+			self.lastPayloadFingerprint = nil
+			-- Channel changes, mixed rosters and unreadable identities acquire a fresh
+			-- delivery context even when a complete owner snapshot was preserved.
+			self.peerRequestNeededGeneration = channel and self.groupGeneration or nil
+			self.lastPeerRequestGeneration = nil
+			self.lastPeerRequestAt = nil
+			cancelPeerResponse(self)
+		end
 		if self.pendingExpiryTimer and self.pendingExpiryTimer.Cancel then
 			self.pendingExpiryTimer:Cancel()
 		end
@@ -1177,8 +1231,21 @@ function Service:ApplyGroupContext(
 			if not isCurrentGroupSender(ownerKey) then
 				self.snapshots[ownerKey] = nil
 				snapshotsChanged = true
+			elseif incremental then
+				local snapshot = self.snapshots[ownerKey]
+				if snapshot._gfmpGroupGeneration == previousGeneration
+					and snapshot._gfmpGroupChannel == channel
+					and snapshot._gfmpGroupSignature == previousSignature then
+					snapshot._gfmpGroupGeneration = self.groupGeneration
+					snapshot._gfmpGroupSignature = signature
+				end
 			end
 		end
+		if incremental then
+			prunePending(self)
+			self:SchedulePendingExpiry()
+		end
+		self:ScheduleJoinedPeers()
 	else
 		self.groupChannel = channel
 		self.groupSignature = signature
@@ -1191,6 +1258,54 @@ function Service:ApplyGroupContext(
 		self:ScheduleSnapshotExpiry()
 	end
 	return channel, signature, self.groupGeneration, changed
+end
+
+function Service:ScheduleJoinedPeers()
+	if self.joinRequestTimer and self.joinRequestTimer.Cancel then self.joinRequestTimer:Cancel() end
+	self.joinRequestTimer = nil
+	local nextDelay
+	for key, peer in pairs(self.joinedPeers or {}) do
+		if not isCurrentGroupSender(peer.fullName) or hasFreshOwnerSnapshot(self, peer.fullName) then
+			self.joinedPeers[key] = nil
+		elseif not peer.requested then
+			local deadline = peer.createdAt + 2
+			for _, pending in pairs(self.pending or {}) do
+				if identifiersMatch(pending.ownerFullName or pending.ownerKey, peer.fullName) then
+					deadline = math.max(deadline, pending.createdAt + MAX_PENDING_AGE + 0.1)
+				end
+			end
+			local delay = math.max(0.1, deadline - Util.Now())
+			if not nextDelay or delay < nextDelay then nextDelay = delay end
+		end
+	end
+	if nextDelay and C_Timer and C_Timer.NewTimer then
+		local timer
+		timer = C_Timer.NewTimer(nextDelay, function()
+			if Service.joinRequestTimer ~= timer then return end
+			Service.joinRequestTimer = nil
+			for key, peer in pairs(Service.joinedPeers or {}) do
+				local pendingOwner = false
+				for _, pending in pairs(Service.pending or {}) do
+					if identifiersMatch(pending.ownerFullName or pending.ownerKey, peer.fullName)
+						and Util.Now() - pending.createdAt <= MAX_PENDING_AGE then pendingOwner = true end
+				end
+				if not peer.requested and not pendingOwner and Util.Now() >= peer.createdAt + 2
+					and isCurrentGroupSender(peer.fullName) and not hasFreshOwnerSnapshot(Service, peer.fullName) then
+					peer.requested = true
+					-- New clients answer only when they own the named character.
+					-- Legacy v2 clients can still supply their usual group response.
+					Service:QueueMessages({ "Q|" .. VERSION .. "|J|" .. encode(peer.fullName) },
+						"join-request:" .. key, nil, function(status, reason)
+							if status == "discarded" and reason ~= "replaced" and reason ~= "expired" then
+								peer.requested = nil
+							end
+						end)
+				end
+			end
+			Service:ScheduleJoinedPeers()
+		end)
+		self.joinRequestTimer = timer
+	end
 end
 
 function Service:RefreshGroupContext()
@@ -1364,18 +1479,37 @@ function Service:ScheduleRenewal()
 	self.renewTimer = timer
 end
 
-function Service:QueueMessages(messages, kind)
+function Service:QueueMessages(messages, kind, target, onFinish)
 	local channel, signature = self:RefreshGroupContext()
 	if not (channel and signature and self.prefixRegistered
 		and self.transport and self.transport.QueueMessages)
 	then
 		return false
 	end
+	local fallbackQueued = false
+	local replaceKey = target and (kind .. ":" .. canonical(target)) or kind
 	return self.transport:QueueMessages(messages, {
 		maxBytes = MAX_MESSAGE_BYTES,
-		replaceKey = kind,
+		replaceKey = replaceKey,
+		target = target,
 		priority = kind == "request" and "normal" or "bulk",
 		onFinish = function(status, reason)
+			if onFinish then onFinish(status, reason) end
+			if target then
+				if (status == "failed" or status == "discarded" and reason == "expired")
+					and not fallbackQueued and isCurrentGroupSender(target) then
+					fallbackQueued = true
+					Service.transport:ClearQueue(replaceKey, "whisper-fallback")
+					Service:QueuePeerResponse()
+				end
+				return
+			end
+			if kind == "request" and (status == "failed"
+				or status == "discarded" and reason ~= "replaced") then
+				-- An accepted queue item is not a delivered Q. Keep the original
+				-- acquisition alive if a departure retires an unsent request.
+				Service.peerRequestNeededGeneration = Service.groupGeneration
+			end
 			if kind == "snapshot"
 				and (status == "failed"
 					or status == "discarded" and reason ~= "replaced")
@@ -1386,7 +1520,7 @@ function Service:QueueMessages(messages, kind)
 	})
 end
 
-function Service:Broadcast(reason, force)
+function Service:Broadcast(reason, force, target)
 	if not self.prefixRegistered then
 		return false
 	end
@@ -1437,8 +1571,8 @@ function Service:Broadcast(reason, force)
 	for _, message in ipairs(extensionMessages) do
 		messages[#messages + 1] = message
 	end
-	local sent = self:QueueMessages(messages, "snapshot")
-	if sent then
+	local sent = self:QueueMessages(messages, "snapshot", target)
+	if sent and not target then
 		self.lastPayloadFingerprint = fingerprint
 		self.lastBroadcastAt = Util.Now()
 		self.lastBroadcastReason = reason
@@ -1467,7 +1601,7 @@ function Service:QueuePeerRequest(reason)
 		return false
 	end
 	local sent = self:QueueMessages(
-		{ table.concat({ "Q", VERSION }, "|") },
+		{ table.concat({ "Q", VERSION, "D" }, "|") },
 		"request")
 	if sent then
 		self.lastPeerRequestGeneration =
@@ -1524,27 +1658,41 @@ function Service:QueueSync(reason)
 	end
 end
 
-function Service:QueuePeerResponse()
+function Service:QueuePeerResponse(target)
 	local channel, _, generation = self:RefreshGroupContext()
 	if not channel then
 		cancelPeerResponse(self)
 		return false
 	end
-	if self.peerResponseTimer
-		and self.peerResponseGeneration == generation
-	then
-		return true
-	end
-	cancelPeerResponse(self)
+	if self.peerResponseGeneration ~= generation then cancelPeerResponse(self) end
 	self.peerResponseGeneration = generation
-	-- One delayed channel response satisfies every Q received in this window.
+	if target then
+		local fullName = Transport and Transport.ResolveGroupTarget
+			and Transport:ResolveGroupTarget(target)
+		if not fullName then return false end
+		self.peerResponseTargets = self.peerResponseTargets or {}
+		self.peerResponseTargets[canonical(fullName)] = fullName
+	else
+		self.peerResponseBroadcast = true
+	end
+	if self.peerResponseTimer then return true end
+	-- Duplicate requests share a recipient response; legacy requests share
+	-- one channel response in this window.
 	local function run()
 		Service.peerResponseTimer = nil
 		if Service.peerResponseGeneration ~= Service.groupGeneration then
 			Service.peerResponseGeneration = nil
 			return
 		end
-		Service:Broadcast("peer-request", true)
+		local broadcast, targets = Service.peerResponseBroadcast, Service.peerResponseTargets
+		Service.peerResponseBroadcast, Service.peerResponseTargets = nil, nil
+		if broadcast then
+			Service:Broadcast("peer-request", true)
+		else
+			for _, fullName in pairs(targets or {}) do
+				if isCurrentGroupSender(fullName) then Service:Broadcast("peer-request", true, fullName) end
+			end
+		end
 		Service.peerResponseGeneration = nil
 	end
 	if C_Timer and C_Timer.NewTimer then
@@ -1589,13 +1737,13 @@ function Service:Receive(text, sender, distribution)
 		if parts[1] == "S" and parts[16] ~= "1" then return end
 	end
 	local channel = self:RefreshGroupContext()
-	if distribution ~= "PARTY"
+	if distribution ~= "WHISPER" and distribution ~= "PARTY"
 		and distribution ~= "RAID"
 		and distribution ~= "INSTANCE_CHAT"
 	then
 		return
 	end
-	if not channel or distribution ~= channel then
+	if not channel or distribution ~= "WHISPER" and distribution ~= channel then
 		return
 	end
 	prunePending(self)
@@ -1611,7 +1759,11 @@ function Service:Receive(text, sender, distribution)
 		return
 	end
 	if parts[1] == "Q" then
-		self:QueuePeerResponse()
+		if parts[3] == "J" then
+			local target = cleanString(parts[4], 150)
+			if not target or not isSelfSender(target) then return end
+		end
+		self:QueuePeerResponse(parts[3] == "D" and sender or nil)
 		return
 	end
 	if parts[1] == "R" or parts[1] == "K" then
@@ -1835,6 +1987,12 @@ function Service:OnRosterChanged(reason, _, isConnected)
 	then
 		self.peerRequestNeededGeneration = self.groupGeneration
 	end
+	if reason == "GROUP_ROSTER_UPDATE"
+		and self.rosterIncrementalGeneration == self.groupGeneration then
+		self:ScheduleRenewal()
+		if self.peerRequestNeededGeneration ~= self.groupGeneration
+			and self.lastPayloadFingerprint then return end
+	end
 	self:QueueSync(reason or "roster")
 end
 
@@ -1856,6 +2014,7 @@ function Service:Init()
 		end, {
 			channelPolicy = Transport.CHANNEL_POLICY
 				and Transport.CHANNEL_POLICY.INSTANCE_FIRST,
+			allowWhisper = true,
 			onContextChanged = function(
 				channel, signature, generation, reason)
 				Service:ApplyGroupContext(

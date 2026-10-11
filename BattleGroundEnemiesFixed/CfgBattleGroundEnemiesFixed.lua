@@ -2,11 +2,10 @@
     title = LOCALE_zhCN and "PVP战场框体" or "PVP戰場框體",
     defaultEnable = 0,
     load = "LOGIN",
-
     tags = { TAG_PVP },
     icon = [[Interface\Icons\INV_Gizmo_Poltryiser_01]],
     desc = LOCALE_zhCN and "显示全部战场敌人。战场简洁敌对单位框体。" or "顯示全部戰場敵人。戰場簡潔敵對單位框體。",
-    nopic = 1,
+    pics = 1,
 
     {
         text = LOCALE_zhCN and "显示设置界面" or "顯示設置界面",

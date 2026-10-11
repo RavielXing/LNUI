@@ -21,6 +21,7 @@ U1RegisterAddon("Coolinator", {
     tags = { TAG_COMBATINFO },
     icon = [[Interface\AddOns\Coolinator\Assets\logo.tga]],
     desc = LOCALE_zhCN and "多功能源生血条增强插件。" or "多功能源生血條增強插件。",
+    pics = 1,
 
 -- 手动勾选启用插件，重载插件按钮闪烁
     runAfterLoad = function(info, name)

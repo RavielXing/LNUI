@@ -531,6 +531,7 @@ function AP:Init(parent)
 	if GF.UI and GF.UI.InstallBrowseControlBarChrome then
 		GF.UI.InstallBrowseControlBarChrome(self.footer, {
 			frameLevelOwner = self.footer, frameLevelOffset = 0,
+			clipWithOwner = true,
 			leftInset = GF.LFG_LIST_CHROME_LEFT_INSET,
 		})
 	end
@@ -1102,6 +1103,7 @@ function AP:ShowAutoAcceptTooltip()
 	local nativeMode = state.mode == (listing
 		and listing.AUTO_ACCEPT_CONTROL_MODE_NATIVE_QUEST)
 	local tooltipText
+	local tooltipTitle, tooltipHint
 	if nativeMode and state.checked == true then
 		tooltipText = locale.AUTO_ACCEPT_NATIVE_TIP_ON
 	elseif nativeMode then
@@ -1112,16 +1114,30 @@ function AP:ShowAutoAcceptTooltip()
 		local messageGetter = listing and listing.GetLeaderOnlyMessage
 		tooltipText = messageGetter and messageGetter(listing)
 			or locale.AUTO_ACCEPT_TIP_DISABLED
-	elseif state.checked == true then
-		tooltipText = locale.AUTO_ACCEPT_TIP_ON
 	else
+		local database = GF.GetDB and GF.GetDB()
+		local defaultEnabled = database
+			and database.autoInviteDefaultEnabled == true
+		tooltipTitle = defaultEnabled
+			and (locale.SET_AUTO_INVITE_DEFAULT or "Auto-invite by default")
+			or (locale.AUTO_ACCEPT or "Auto Invite")
 		tooltipText = locale.AUTO_ACCEPT_TIP
+		tooltipHint = defaultEnabled and locale.AUTO_ACCEPT_TIP_DEFAULT
+			or locale.AUTO_ACCEPT_TIP_RECHECK
 	end
 	if not tooltipText or tooltipText == "" then
 		return
 	end
 	GF.UI.BeginGameTooltipAbove(owner, "LEFT")
-	GF.UI.SetTooltipText(tooltipText)
+	if tooltipTitle then
+		GF.UI.SetTooltipText(tooltipTitle)
+		GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
+		if tooltipHint and tooltipHint ~= "" then
+			GameTooltip:AddLine(tooltipHint, 0, 1, 0, true)
+		end
+	else
+		GF.UI.SetTooltipText(tooltipText)
+	end
 	GF.UI.ShowGameTooltip()
 end
 

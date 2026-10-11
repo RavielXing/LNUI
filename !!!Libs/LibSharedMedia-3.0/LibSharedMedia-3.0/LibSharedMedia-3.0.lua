@@ -1,16 +1,4 @@
---@curseforge-project-slug: libsharedmedia-3-0@
---[[
-Name: LibSharedMedia-3.0
-Revision: $Revision: 176 $
-Author: Elkano (elkano@gmx.de)
-Inspired By: SurfaceLib by Haste/Otravi (troeks@gmail.com)
-Website: https://www.curseforge.com/wow/addons/libsharedmedia-3-0
-Description: Shared handling of media data (fonts, sounds, textures, ...) between addons.
-Dependencies: LibStub, CallbackHandler-1.0
-License: LGPL v2.1
-]]
-
-local MAJOR, MINOR = "LibSharedMedia-3.0", 12000002 -- 12.0.0 v2 / increase manually on changes
+local MAJOR, MINOR = "LibSharedMedia-3.0", 12000004 -- 12.0.0 v4 / increase manually on changes
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not lib then return end
@@ -50,15 +38,12 @@ local mediaTable = lib.MediaTable
 local overrideMedia = lib.OverrideMedia
 
 
--- create mediatype constants
 lib.MediaType.BACKGROUND    = "background"  -- background textures
 lib.MediaType.BORDER        = "border"      -- border textures
 lib.MediaType.FONT          = "font"        -- fonts
 lib.MediaType.STATUSBAR     = "statusbar"   -- statusbar textures
 lib.MediaType.SOUND         = "sound"       -- sound files
 
--- populate lib with default Blizzard data
--- BACKGROUND
 if not lib.MediaTable.background then lib.MediaTable.background = {} end
 lib.MediaTable.background["None"]                               = [[]]
 lib.MediaTable.background["Blizzard Collections Background"]    = [[Interface\Collections\CollectionsBackgroundTile]]
@@ -93,47 +78,8 @@ lib.DefaultMedia.border = "None"
 -- FONT
 if not lib.MediaTable.font then lib.MediaTable.font = {} end
 local SML_MT_font = lib.MediaTable.font
---[[
-All font files are currently in all clients, the following table depicts which font supports which charset as of 5.0.4
-Fonts were checked using langcover.pl from DejaVu fonts (http://sourceforge.net/projects/dejavu/) and FontForge (http://fontforge.org/)
-latin means check for: de, en, es, fr, it, pt
 
-file                name                            latin   koKR    ruRU    zhCN    zhTW
-2002.ttf            2002                            X       X       X       -       -
-2002B.ttf           2002 Bold                       X       X       X       -       -
-ARHei.ttf           AR CrystalzcuheiGBK Demibold    X       -       X       X       X
-ARIALN.TTF          Arial Narrow                    X       -       X       -       -
-ARKai_C.ttf         AR ZhongkaiGBK Medium (Combat)  X       -       X       X       X
-ARKai_T.ttf         AR ZhongkaiGBK Medium           X       -       X       X       X
-bHEI00M.ttf         AR Heiti2 Medium B5             -       -       -       -       X
-bHEI01B.ttf         AR Heiti2 Bold B5               -       -       -       -       X
-bKAI00M.ttf         AR Kaiti Medium B5              -       -       -       -       X
-bLEI00D.ttf         AR Leisu Demi B5                -       -       -       -       X
-FRIZQT__.TTF        Friz Quadrata TT                X       -       -       -       -
-FRIZQT___CYR.TTF    FrizQuadrataCTT                 x       -       X       -       -
-K_Damage.TTF        YDIWingsM                       -       X       X       -       -
-K_Pagetext.TTF      MoK                             X       X       X       -       -
-MORPHEUS.TTF        Morpheus                        X       -       -       -       -
-MORPHEUS_CYR.TTF    Morpheus                        X       -       X       -       -
-NIM_____.ttf        Nimrod MT                       X       -       X       -       -
-SKURRI.TTF          Skurri                          X       -       -       -       -
-SKURRI_CYR.TTF      Skurri                          X       -       X       -       -
-
-WARNING: Although FRIZQT___CYR is available on western clients, it doesn't support special European characters e.g. é, ï, ö
-Due to this, we cannot use it as a replacement for FRIZQT__.TTF
-]]
-
-if locale == "koKR" then
-    LOCALE_MASK = lib.LOCALE_BIT_koKR
---
-    SML_MT_font["굵은 글꼴"]    = [[Fonts\2002B.TTF]]
-    SML_MT_font["기본 글꼴"]    = [[Fonts\2002.TTF]]
-    SML_MT_font["데미지 글꼴"]  = [[Fonts\K_Damage.TTF]]
-    SML_MT_font["퀘스트 글꼴"]  = [[Fonts\K_Pagetext.TTF]]
---
-    lib.DefaultMedia["font"] = "기본 글꼴" -- someone from koKR please adjust if needed
---
-elseif locale == "zhCN" then
+if locale == "zhCN" then
     LOCALE_MASK = lib.LOCALE_BIT_zhCN
 --
     SML_MT_font["伤害数字"] = [[Fonts\ARKai_C.ttf]]
@@ -151,24 +97,6 @@ elseif locale == "zhTW" then
     SML_MT_font["預設"]     = [[Fonts\bLEI00D.ttf]]
 --
     lib.DefaultMedia["font"] = "預設" -- someone from zhTW please adjust if needed
-
-elseif locale == "ruRU" then
-    LOCALE_MASK = lib.LOCALE_BIT_ruRU
---
-    SML_MT_font["2002"]                             = [[Fonts\2002.TTF]]
-    SML_MT_font["2002 Bold"]                        = [[Fonts\2002B.TTF]]
-    SML_MT_font["AR CrystalzcuheiGBK Demibold"]     = [[Fonts\ARHei.TTF]]
-    SML_MT_font["AR ZhongkaiGBK Medium (Combat)"]   = [[Fonts\ARKai_C.TTF]]
-    SML_MT_font["AR ZhongkaiGBK Medium"]            = [[Fonts\ARKai_T.TTF]]
-    SML_MT_font["Arial Narrow"]                     = [[Fonts\ARIALN.TTF]]
-    SML_MT_font["Friz Quadrata TT"]                 = [[Fonts\FRIZQT___CYR.TTF]]
-    SML_MT_font["MoK"]                              = [[Fonts\K_Pagetext.TTF]]
-    SML_MT_font["Morpheus"]                         = [[Fonts\MORPHEUS_CYR.TTF]]
-    SML_MT_font["Nimrod MT"]                        = [[Fonts\NIM_____.ttf]]
-    SML_MT_font["Skurri"]                           = [[Fonts\SKURRI_CYR.TTF]]
---
-    lib.DefaultMedia.font = "Friz Quadrata TT"
---
 else
     LOCALE_MASK = lib.LOCALE_BIT_western
     locale_is_western = true
@@ -238,6 +166,7 @@ end
 
 do
     local IsKnownFile = C_UIFileAsset.IsKnownFile
+    local error = error
     function lib:Register(mediatype, key, data, langmask)
         if type(mediatype) ~= "string" then
             error(MAJOR..":Register(mediatype, key, data, langmask) - mediatype must be string, got "..type(mediatype))
@@ -246,13 +175,21 @@ do
             error(MAJOR..":Register(mediatype, key, data, langmask) - key must be string, got "..type(key))
         end
         mediatype = mediatype:lower()
-        if mediatype == lib.MediaType.FONT and (not IsKnownFile(data) or (langmask and band(langmask, LOCALE_MASK) == 0) or not (langmask or locale_is_western)) then
+        if mediatype == lib.MediaType.FONT then
+            if not IsKnownFile(data) then -- Reject fonts that don't exist
+                --error(("%s: Attempt to register a font that doesn't exist ('%s')"):format(MAJOR, data))
+                geterrorhandler()(("%s: Attempt to register a font that doesn't exist ('%s')"):format(MAJOR, data))
+                return false
+            end
+            if (langmask and band(langmask, LOCALE_MASK) == 0) or not (langmask or locale_is_western) then
             -- ignore fonts that don't exist, or aren't flagged as supporting local glyphs on non-western clients
-            return false
+                return false
+            end
         end
         if type(data) == "string" and (mediatype == lib.MediaType.BACKGROUND or mediatype == lib.MediaType.BORDER or mediatype == lib.MediaType.STATUSBAR or mediatype == lib.MediaType.SOUND) then
-            if not IsKnownFile(data) then
-                -- ignore files that don't exist
+            if not IsKnownFile(data) then -- Reject files that don't exist
+                --error(("%s: Attempt to register a file that doesn't exist ('%s')"):format(MAJOR, data))
+                geterrorhandler()(("%s: Attempt to register a file that doesn't exist ('%s')"):format(MAJOR, data))
                 return false
             end
             local path = data:lower()

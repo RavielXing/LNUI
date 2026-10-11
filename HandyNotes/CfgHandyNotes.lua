@@ -8,7 +8,7 @@
     modifier = "Vincero@NGA汉化",
     icon = [[Interface\WorldMap\gravepicker-selected]],
     desc = LOCALE_zhCN and "一个小巧且全能的地图标记注释功能类插件。" or "一個小巧且全能的地圖標記註釋功能類插件。",
-    nopic = 1,
+    pics = 1,
 
     toggle = function(name, info, enable, justload)
         if justload then

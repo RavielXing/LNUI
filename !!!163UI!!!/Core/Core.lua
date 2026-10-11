@@ -752,7 +752,14 @@ end
 
 core.frame.tex = core.frame:CreateTexture()
 function CoreIsTextureExists(picAddOn, name)
-    return false --select(5, GetAddOnInfo(picAddOn))~="MISSING" and U1IsAddonRegistered(name) and not U1GetAddonInfo(name).nopic;
+    -- 图片已内置在本插件自己的 Images 目录（不再依赖独立的 !!!163UI.pics!!! 图片包），
+    -- 因此不再用 GetAddOnInfo(picAddOn) 判断目录是否存在，
+    -- 改为按注册信息显式控制：
+    --   pics = 1（或 >0）才展示图片；nopic = 1 或未写任何标记则不展示
+    local info = U1GetAddonInfo(name)
+    if not (info and info.registered) then return false end
+    if info.nopic then return false end
+    return not not (info.pics and info.pics > 0)
 end
 
 function CoreEncodeHTML(s, keepColor)

@@ -18,7 +18,7 @@ UUI.DropDownItems = U1_QuickMenus or {}
 ---------------------------------------------------------------]]
 UUI.URL = "https://github.com/aby-ui/repo-base";
 UUI.DEFAULT_ICON = "Interface\\HelpFrame\\HelpIcon-CharacterStuck" --"Interface\\HelpFrame\\HelpIcon-KnowledgeBase"  --"Interface\\Icons\\INV_Misc_QuestionMark" --[[Interface\ICONS\INV_Egg_07]]
-UUI.PICS_ADDON = "!!!163UI.pics!!!"
+UUI.PICS_ADDON = "!!!163UI!!!\\Images" -- 插件图片放在本插件自己的 Images 目录
 
 UUI.MAX_COL = 5
 UUI.BUTTON_W = 192
@@ -1499,7 +1499,12 @@ function UUI.Right.CreatePageDesc(right)
             local path, num, width = strsplit(",", pic) num = tonumber(num) width = tonumber(width)
             if selected <= num then
                 pics.tex:SetTexture("Interface\\AddOns\\"..UUI.PICS_ADDON.."\\"..path)
-                pics.tex:SetTexCoord(200*(selected-1)/width,200*(selected)/width,0,1)
+                -- 单张图片直接显示整图；多张横条图仍按 200 宽逐帧裁切
+                if num and num > 1 then
+                    pics.tex:SetTexCoord(200*(selected-1)/width,200*(selected)/width,0,1)
+                else
+                    pics.tex:SetTexCoord(0,1,0,1)
+                end
                 pics.caption:SetText(showCaption and U1GetAddonTitle(path) or "")
                 break
             end

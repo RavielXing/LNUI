@@ -621,12 +621,152 @@ function Store:SetStoredRole(key, roleKey, enabled)
 	return self:SetStoredRoles(key, roles, "roles")
 end
 
+local function publicGUID(value)
+	if GF.Compat and GF.Compat.IsAccessibleValue then
+		if not GF.Compat.IsAccessibleValue(value) then return nil end
+	elseif type(issecretvalue) == "function" then
+		local ok, secret = pcall(issecretvalue, value)
+		if not ok or secret then return nil end
+	end
+	return type(value) == "string" and value ~= "" and value or nil
+end
+
+local function copyStoredValue(value)
+	if type(value) ~= "table" then return value end
+	local copy = {}
+	for key, child in pairs(value) do copy[key] = copyStoredValue(child) end
+	return copy
+end
+
+function Store:GetDeletionIdentity(key)
+	local character = key and getDB().characters[key]
+	if type(character) ~= "table" or key == currentCharacterKey()
+		or not isWarbandCharacterVisible(character) then return nil end
+	return { key = key, guid = publicGUID(character.guid), updatedAt = character.updatedAt }
+end
+
+function Store:DeleteCharacter(identity)
+	if type(identity) ~= "table" then return false end
+	local current = self:GetDeletionIdentity(identity.key)
+	if not current or current.guid ~= identity.guid
+		or current.updatedAt ~= identity.updatedAt then return false end
+	getDB().characters[identity.key] = nil
+	for _, order in pairs(getCharacterOrder()) do
+		if type(order) == "table" then
+			for index = #order, 1, -1 do
+				if order[index] == identity.key then table.remove(order, index) end
+			end
+		end
+	end
+	Util.Notify(self, "character_deleted")
+	return true
+end
+
+-- Identity reconciliation runs once per logged-in identity/database, rather
+-- than scanning the account on every rating, weekly, or currency refresh.
+function Store:MigrateCurrentIdentity(key, guid)
+	guid = publicGUID(guid)
+	if not guid then return false end
+	local characters = getDB().characters
+	if self._identityCharacters == characters and self._identityKey == key
+		and self._identityGUID == guid then return false end
+	self._identityCharacters, self._identityKey, self._identityGUID = characters, key, guid
+	local records, aliases = {}, {}
+	for storedKey, character in pairs(characters) do
+		if type(storedKey) == "string" and type(character) == "table"
+			and publicGUID(character.guid) == guid then
+			records[#records + 1] = { key = storedKey, data = character }
+			if storedKey ~= key then aliases[storedKey] = true end
+		end
+	end
+	if not next(aliases) then return false end
+	local target = characters[key]
+	if type(target) == "table" and publicGUID(target.guid) == nil then
+		records[#records + 1] = { key = key, data = target }
+	end
+	table.sort(records, function(a, b)
+		local left, right = tonumber(a.data.updatedAt) or 0, tonumber(b.data.updatedAt) or 0
+		if left ~= right then return left > right end
+		if (a.key == key) ~= (b.key == key) then return a.key == key end
+		return a.key < b.key
+	end)
+	local merged = {}
+	for _, record in ipairs(records) do
+		for field, value in pairs(record.data) do
+			if merged[field] == nil then merged[field] = copyStoredValue(value) end
+		end
+	end
+	-- Related fields travel as whole observations: an explicit empty keystone
+	-- or a new season must never inherit part of an older snapshot.
+	for _, fields in ipairs({
+		{ "keyState", "keystoneKnown", "hasKeystone", "challengeModeID", "keyLevel",
+			"dungeonName", "keystoneLink", "keyUpgradeTrack", "activityID", "groupID",
+			"lastKeyCheckedAt", "lastKeySeenAt" },
+		{ "ratingSeasonID", "rating", "ratingColor", "bestRuns" },
+	}) do
+		for _, record in ipairs(records) do
+			local hasObservation = false
+			for _, field in ipairs(fields) do
+				if record.data[field] ~= nil then hasObservation = true; break end
+			end
+			if hasObservation then
+				for _, field in ipairs(fields) do merged[field] = copyStoredValue(record.data[field]) end
+				break
+			end
+		end
+	end
+	merged.carpoolEnabled = false
+	for _, record in ipairs(records) do
+		merged.carpoolEnabled = merged.carpoolEnabled or record.data.carpoolEnabled == true
+	end
+	for _, record in ipairs(records) do
+		if record.data.rolesManuallyConfigured == true then
+			merged.roles = copyStoredValue(record.data.roles)
+			merged.role = record.data.role
+			merged.rolesManuallyConfigured = true
+			break
+		end
+	end
+	-- Each vault row has its own observation time. Preserve fresh rows from
+	-- either name without combining progress from different reset/season rows.
+	local rows = {}
+	for _, record in ipairs(records) do
+		local vault = record.data.greatVault
+		for rowKey, row in pairs(type(vault) == "table" and type(vault.rows) == "table" and vault.rows or {}) do
+			if type(row) == "table" and (not rows[rowKey]
+				or (tonumber(row.updatedAt) or 0) > (tonumber(rows[rowKey].updatedAt) or 0)) then
+				rows[rowKey] = copyStoredValue(row)
+			end
+		end
+	end
+	if next(rows) then merged.greatVault = { rows = rows } end
+	merged.key, merged.fullName, merged.guid = key, key, guid
+	characters[key] = merged
+	for oldKey in pairs(aliases) do characters[oldKey] = nil end
+	local targetGroup = getManagedGroup(merged)
+	local placed = false
+	for groupKey, order in pairs(getCharacterOrder()) do
+		local nextOrder = {}
+		for _, orderedKey in ipairs(order) do
+			if aliases[orderedKey] or orderedKey == key then
+				if groupKey == targetGroup and not placed then
+					nextOrder[#nextOrder + 1], placed = key, true
+				end
+			else nextOrder[#nextOrder + 1] = orderedKey end
+		end
+		getCharacterOrder()[groupKey] = nextOrder
+	end
+	if not placed then table.insert(getCharacterOrder()[targetGroup], key) end
+	return true
+end
+
 function Store:RefreshCurrent(reason)
 	local key, current = getCurrentPlayerData()
 	if not key then
 		return false
 	end
 	local characters = getDB().characters
+	local migrated = self:MigrateCurrentIdentity(key, current.guid)
 	local previous = type(characters[key]) == "table" and characters[key] or nil
 	local character = {}
 	for field, value in pairs(previous or {}) do
@@ -697,7 +837,7 @@ function Store:RefreshCurrent(reason)
 	character.updatedAt = Util.Now()
 	character.reason = reason
 	characters[key] = character
-	local changed = not previous
+	local changed = migrated or not previous
 		or not semanticValuesEqual(previous, character)
 		or (GF.MythicPlusCharacterCrests and GF.MythicPlusCharacterCrests.accountChanged == true or false)
 		or (GF.MythicPlusCharacterCrests and GF.MythicPlusCharacterCrests.capChanged == true or false)

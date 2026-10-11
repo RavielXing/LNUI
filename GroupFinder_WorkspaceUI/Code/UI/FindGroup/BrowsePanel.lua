@@ -2357,6 +2357,14 @@ function Panel:Init(parent)
 	scrollBox:HookScript("OnSizeChanged", function(box, width, height)
 		local dynamic = Panel.scrollList and Panel.scrollList.dynamicScrollBar
 		if dynamic and dynamic.applying then return end
+		-- Native ScrollBox still updates its range while the fixed reservation
+		-- moves. Height-only animation frames must not schedule a full relayout.
+		if box._gfFixedApplicationLayoutApplying
+			or (box._gfFixedApplicationInsetMotion and width == Panel._scrollLastW)
+		then
+			Panel._scrollLastH = height or box:GetHeight()
+			return
+		end
 		local nextWidth = width or box:GetWidth() or 0
 		local nextHeight = height or box:GetHeight() or 0
 		if nextWidth <= 0 or nextHeight <= 0 then

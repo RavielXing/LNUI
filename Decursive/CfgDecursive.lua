@@ -2,7 +2,7 @@ U1RegisterAddon("Decursive", {
     title = LOCALE_zhCN and "一键驱散" or "一鍵驅散",
     defaultEnable = 0,
     load = "LOGIN",
-
+    pics = 1,
     tags = { TAG_RAID },
     icon = [[Interface/AddOns/Decursive/iconOFF]],
     desc = LOCALE_zhCN and "方便驱散自身和队友负面状态的插件。" or "方便驅散自身和隊友負面狀態的插件。",

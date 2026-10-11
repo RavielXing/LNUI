@@ -112,6 +112,19 @@ function S.WriteMacro(index,name,icon,body,perChar)
             end
         end
         if hit then return hit end
+        -- 10-08 用户截图「GI爆发鲜血（预期 89 字节，读回 131 字节；同名宏 1 个；写入位置 48 → 48）」+「同名宏直接顶替」：
+        --   EditMacro 改不动那个同名宏（读回还是旧正文）→ 删掉所有同名宏，原栏位（通用 / 角色）重建一个。
+        --   动作条上的旧宏格会空掉，排布接着按名字把新宏放回去。⛔ 只删名字完全相同的，别的宏不碰。
+        if #same>0 and not (InCombatLockdown and InCombatLockdown()) then
+            local wasChar=((index and index>0) and index or same[1])>aMax   -- 要改的那一个在哪栏就在哪栏重建
+            for j=#same,1,-1 do pcall(DeleteMacro,same[j]) end   -- 从后往前删，前面的下标不变
+            local ok2,r2=pcall(CreateMacro,name,icon,body,wasChar)
+            local idx2=(ok2 and type(r2)=='number') and r2 or GetMacroIndexByName(name)
+            if idx2 and idx2>0 then
+                local n3,_,b3=GetMacroInfo(idx2)
+                if n3==name and S.MacroBodyEqual(b3,body) then return idx2 end
+            end
+        end
         GearInsightDB.layoutMacroWriteFailure={name=name,index=index,returned=returned,
             resolved=resolved,expected=body,actual=actual,same=same,combat=InCombatLockdown and InCombatLockdown() or nil}
         return S.Fail('宏写入校验失败：'..name..'（预期 '..#(body or '')..' 字节，读回 '..#(actual or '')..' 字节；'

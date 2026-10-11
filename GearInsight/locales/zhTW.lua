@@ -1487,6 +1487,14 @@ do
     t["CH_WP_FAIL"] = "這個客戶端不支援打點"
     t["CH_NO_MAP"] = "認不出這張地圖（版本變了？）"
     t["CH_SRC"] = "來源：%s @%s · %s"
+    t["CH_SRC_ITEM"] = "來源：%s · %s"
+    t["CH_SRC_OPEN"] = "影片連結"
+    t["CH_SRC_TIP"] = "複製原影片網址，到瀏覽器打開"
+    t["CH_Q_DONE"] = "你已完成"
+    t["CH_Q_TODO"] = "你還沒完成"
+    t["CH_CMD_COPY"] = "複製指令"
+    t["CH_CMD_HINT"] = "Ctrl+C 複製 → 聊天框貼上按 Enter"
+    t["CH_CMD_TIP_Q"] = "插件已經幫你查過（左邊的勾 / 叉）；想自己確認就複製這條指令，聊天框貼上按 Enter，顯示 true = 已完成"
 end
 
 -- 0.90.6 資訊頁：翹課置頂 + 更新日誌彈窗
@@ -1664,6 +1672,9 @@ t["LY_SEQ_CELL_TIP"] = "右鍵：刪掉這一步（釘板上就不再等它）"
 t["LY_SEQ_OFF"] = "已刪"
 t["LY_TB_SCALE"] = "大小"
 t["LY_TB_SCALE_TIP"] = "Ctrl + 滾輪也能調"
+t["LY_TB_BG"] = "背景不透明度"
+t["LY_TB_BG_TIP"] = "Alt + 滾輪也能調"
+t["LY_TB_BG_BTN"] = "透"
 t["LY_KEYS_MISS_FMT"] = "格%d 應 %s 實 %s%s"
 t["LY_KEYS_MISS_HOLDER"] = "（%s 現在綁在「%s」）"
 t["LY_KEYS_MISS"] = "這些格的鍵沒對上："
@@ -1761,6 +1772,8 @@ t["MR_FOOT_MID"] = "Warcraft Logs +12 限時對局抽樣（%s）· 地圖 / 怪�
 t["RB_MID_TITLE"] = "+12 常規路線 %d"
 t["RB_NO_MID"] = "這個副本暫時沒有 +12 常規路線"
 t["RV_LOAD_STUCK"] = "讀不到冒險指南的掉落（%s · 難度 %s · 指南共 %d 件 · 你這個專精能用 %d 件）。\n點右上「重掃」再試；還不行請打 /gi roll debug，把聊天框裡的結果截圖發給我們。"
+    t["RV_LOAD_WHY"] = "\n（沒讀到物品 %d · 對不上首領 %d · 讀不到部位 %d%s）"
+    t["RV_LOAD_PERBOSS"] = " · 已改逐個首領讀"
 t["MR_TITLE_S12"] = "+12 · %s 前 2 名 + 常規路線"
 t["MR_TIP_RANK12"] = "天賦庫 +12 第 %d 名（Warcraft Logs）"
 t["MR_MID_TIP4"] = "統計路線沒有個人技能；要看每一波按什麼，點左邊的 +12 玩家"
@@ -2471,6 +2484,8 @@ do
     t["RV_VAULT_PENDING_TITLE"] = "獎勵載入中"
     t["RV_VAULT_PICK_COIN"] = "推薦：選擇 Roll 幣"
     t["RV_VAULT_PICK_COIN_REASON"] = "%d 件裝備評分都低於 15，沒有明顯提升；直接拿寶庫底部的 Roll 幣。"
+    t["RV_VAULT_NO_COIN"] = "這週寶庫沒給 Roll 幣（要解鎖滿 3 格才有），只在裝備裡挑。"
+    t["RV_VAULT_NO_COIN_LOW"] = "提升不大，但這週寶庫沒給 Roll 幣（要解鎖滿 3 格才有），裝備裡就它最好。"
     t["RV_VAULT_PICK_COIN_VALUE"] = "Roll 幣值 %d 分（你打到%s%d，砸 %s 期望 %+.1f ×%.2f）高於最佳裝備 %d 分。"
     t["RV_VAULT_COIN_ABOVE"] = "，高於最佳裝備 %d 分。"
     t["RV_VAULT_COIN_MP"] = "大秘境·"
@@ -2595,6 +2610,7 @@ do
     t["BP_ON_MSG"] = "已啟用「%s」方案：裝備總覽、角色面板、滑鼠提示、刷本規劃、低保、屬性目標都按它走。"
     t["BP_STAT_SUB"] = "身上 → 方案"
     t["BP_STAT_TAG"] = "[我的方案]"
+    t["BP_STAT_TAG2"] = "[按我的方案屬性設定 · 不分團本 / 高層 / 割草]"
     t["BP_STAT_TITLE"] = "屬性配比"
     t["BP_TAG_DATA"] = "資料推薦"
     t["BP_TAG_MINE"] = "自選"
@@ -2695,6 +2711,7 @@ do
     t["TTBIS_TOP_PICK"] = "首選："
     t["TTBIS_UNKNOWN"] = "未知"
     t["TTBIS_SOURCE_LABEL"] = "來源："
+    t["TTBIS_TOP_SOURCE_LABEL"] = "首選來源："
     t["TTBIS_COLON"] = "："
     t["TTBIS_USAGE_LABEL"] = "使用率："
     t["TTBIS_ALSO_LABEL"] = "兼顧："
@@ -2791,6 +2808,8 @@ do
     t["RB_MAP_HD2"] = "第 %d 波 · 本波的怪"
     t["RB_SUB_MARK"] = "點頭像 = 選中 + 標記"
     t["RB_SUB_TARGET"] = "點頭像 = 選中"
+    t["RB_SUB_MARK_NOPERM"] = "（你不是隊長/助理，團隊編組裡標記可能打不上）"
+    t["RB_MARK_NOPERM"] = "你在「團隊」編組裡且不是隊長 / 助理：選中會成功，但標記大概率打不上（暴雪規則，不是插件的問題）"
     t["RB_TARGET_MARK_TT"] = "點擊 = 選中附近的這種怪並打上頭像左上角的標記（連點在同名幾隻之間切換）"
     t["RB_MAP_TT"] = "點擊切換：本波附近 / 整本路線"
     t["RB_MAP_TT2"] = "這張圖和大地圖（M 鍵）是同一套地圖，北在上；右上角小地圖跟著人物轉向、只畫腳下一小塊，所以看起來不一樣"
@@ -2816,4 +2835,88 @@ do
     t["RB_OPT_AUTOSTEP"] = "打完一波脫戰自動翻下一波（傳奇+按進度翻）"
     t["RB_TARGET_TT"] = "點擊 = 選中附近的這種怪（連點在同名幾隻之間切換）"
     t["RB_MAP_HD"] = "第 %d 波 · 本波長這樣（點頭像選中）"
+end
+
+-- 0.96 職業應對卡（GearInsight_Dungeon/ui/CounterCard.lua）
+do
+    local t = GearInsight.LOC.zhTW
+    t["CC_YOURS"] = "你的應對"
+    t["CC_EMPTY"] = "這個首領沒有需要你這個專精額外準備的技能，專心躲機制。"
+    t["CC_FOOT"] = "* = 基礎技能，本版本還沒進遊戲複核 · /gi cards 關閉"
+    t["CC_NODATA"] = "缺少資料檔 core/CounterCards.lua"
+    t["CC_NOSPEC"] = "讀不到你的專精，選好專精再試"
+    t["CC_ON"] = "職業應對卡已開啟：傳奇鑰石開首領時彈出一次（/gi cards test 預覽）"
+    t["CC_OFF"] = "職業應對卡已關閉"
+    t["RESIZE_TIP"] = "拖動調整大小 · 右鍵恢復預設"
+end
+do  -- 10-10 0.95.23：鍵位手法頁「循環來源」單選 + 血 DK 引擎相關詞條
+    local t = GearInsight.LOC.zhTW
+    t["LY_SRC_HD"] = "循環來源 · 選一個（記住你的選擇，按專精分開記）"
+    t["LY_SRC_NONE"] = "本專精暫無 GI 頂尖手法，先用暴雪助手"
+    t["LY_SRC_BLZ"] = "暴雪官方循環助手（傳統）"
+    t["LY_SRC_BLZ_DESC"] = "遊戲內建，按你目前天賦給下一個技能；只看下一個，不學頂尖玩家習慣"
+    t["LY_SRC_SOON"] = "製作中"
+    t["LY_SRC_USING"] = "正在用"
+    t["LY_ROT_NOW"] = "現在該按"
+    t["LY_ROT_USE_BLZ"] = "改用暴雪助手"
+    t["LY_ROT_USE_GI"] = "改用 GI 頂尖手法"
+    t["LY_ROT_ENG_TIP"] = "GI 頂尖手法：從 WCL 頂尖玩家的真實操作學出的優先級；釘板「現在該按」和這裡一起切。暴雪助手：遊戲內建的循環建議。"
+    t["LY_ROT_LIST_HD_GI"] = "GI 頂尖手法用到的技能 · %d 個 · 格子下面是你的鍵"
+    t["LY_TB_ALT_TIP_HD2"] = "備選：頂尖玩家在這個局面也常這麼按（%d%%）"
+    t["LY_TB_DEF"] = "減傷"
+    t["LY_TB_Q_ALT"] = "或"
+end
+do  -- 10-10 手法頁「現在該按」依據 + 釘板樣式 / HUD 外觀（血 DK GI 頂尖手法）
+    local t = GearInsight.LOC.zhTW
+    t["LY_ROT_BASIS"] = "依據："
+    t["LY_HUD_LOOK"] = "HUD 外觀"
+    t["LY_HUD_LOOK_TIP"] = "背景不透明度、整體透明度。釘板上按住 Ctrl 滾輪也能調。"
+    t["LY_HUD_STYLE_LIVE"] = "釘板樣式：實戰"
+    t["LY_HUD_STYLE_TRAIN"] = "釘板樣式：訓練"
+    t["LY_HUD_STYLE_HD"] = "釘板樣式（血 DK GI 頂尖手法）"
+    t["LY_HUD_STYLE_TIP"] = "訓練：分軌面板，依據 / 資源 / 觸發 / 冷卻 / 生存 / 每按一下的對錯都擺出來，適合木樁和低層。實戰：時間軸，冷卻和 buff 往金線（現在）滑，適合高層。"
+end
+do  -- 10-10 决策 HUD 各专精开发进度（ui/HudGoalsPanel.lua）
+    local t = GearInsight.LOC.zhTW
+    t["HG_ST_OPEN"] = "共建中"
+    t["HG_ST_SCHEDULED"] = "目標已達成"
+    t["HG_ST_LIVE"] = "已開放"
+    t["HG_ST_TESTING"] = "測試中"
+    t["HG_MPLUS"] = "傳奇+"
+    t["HG_RAID"] = "團隊副本"
+    t["HG_CD"] = "預計開放還有"
+    t["HG_PEOPLE"] = "{n} 位玩家參與"
+    t["HG_PEOPLE0"] = "還沒有人參與，來當第一個"
+    t["HG_LIVE_NOTE"] = "已開放，更新插件即可使用。"
+    t["HG_FINE"] = "支持款用於 WarcraftLogs 資料介面、伺服器和開發時間。目標達成後，這個專精的決策 HUD 對所有玩家免費開放；支持不是購買，不附帶專屬權益。只統計支付平台確認到帳的支持。"
+    t["HG_TITLE_PRE"] = "決策 HUD ·"
+    t["HG_DAY"] = "天"
+    t["HG_TITLE_POST"] = "開發進度"
+    t["HG_UPDATED"] = "資料更新於"
+    t["HG_BTN"] = "查看進度 / 支持"
+    t["HG_BTN_TIP"] = "打開網站上這個專精的頁面：進度、開放時間和支持方式。"
+    t["HG_URL_TITLE"] = "在瀏覽器打開這個網址，查看進度和支持方式"
+    t["HG_URL_HINT"] = "已全選：按 Ctrl+C 複製，貼到瀏覽器打開。網址裡帶了你的角色名和伺服器，用於網站預填支持名字。"
+    t["HG_SOON"] = "即將開放"
+    t["HG_TESTING_NOTE"] = "測試中，很快開放。"
+end
+do  -- 10-10 开发进度卡：写清支持原因
+    local t = GearInsight.LOC.zhTW
+    t["HG_WHY"] = "每個專精的決策 HUD 都要單獨做：從 WarcraftLogs 拉幾十場頂尖玩家日誌、學出這個專精的規則、做成 HUD 再實測；WarcraftLogs 資料介面需要付費訂閱，伺服器和開發也要時間。大家一起支持到目標，這個專精就對所有玩家免費開放。"
+    t["HG_BTN2"] = "支持這個專精 / 看進度"
+    t["HG_BTN_TIP2"] = "打開網站上這個專精的頁面：進度、開放時間和支持方式。網址裡帶了你的角色名，支持榜上會寫你的名字。"
+end
+do  -- 10-10 手法页：钉板改回决策 HUD
+    local t = GearInsight.LOC.zhTW
+    t["LY_ROT_PIN_GI"] = "釘板改回決策 HUD"
+    t["LY_ROT_PIN_GI_TIP"] = "釘板現在顯示的是起手序列；點一下改回決策 HUD（GI 頂尖手法）。"
+end
+do  -- 10-10 开发进度卡小字：不说「款」
+    local t = GearInsight.LOC.zhTW
+    t["HG_FINE2"] = "你的支持用於 WarcraftLogs 資料介面、伺服器和開發時間。目標達成後，這個專精的決策 HUD 對所有玩家免費開放；支持不是購買，不附帶專屬權益。只統計已確認的支持。"
+end
+do  -- 10-10 开发进度卡：支持 = AI 和计算成本
+    local t = GearInsight.LOC.zhTW
+    t["HG_WHY2"] = "每個專精的決策 HUD 都要單獨做：用 AI 分析幾十場 WarcraftLogs 頂尖玩家日誌、學出這個專精的規則，再做成 HUD 實測。你的支持用來負擔 AI 和計算成本，支持到目標，這個專精就對所有玩家免費開放。"
+    t["HG_FINE3"] = "你的支持用於 AI 和計算成本（含 WarcraftLogs 資料介面、伺服器）。目標達成後，這個專精的決策 HUD 對所有玩家免費開放；支持不是購買，不附帶專屬權益。只統計已確認的支持。"
 end

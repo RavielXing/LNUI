@@ -116,6 +116,28 @@ local function dungeonName(key)
     return "?"
 end
 
+-- 10-08 B站玩家陈强龙「打断只有技能，没有显示施放这个技能的怪物名字，新手可能对不上号」：
+--   路线里的打断 / 驱散 = 被打断 / 被驱散的怪技能 ID → 查 GearInsightMdtSpellMob 是哪只怪放的。
+--   这一波里有的那只优先（多只都会放 → 取这一波只数最多的）；这一波里没有、全副本也只有 ≤2 种怪会放 → 取第一种；
+--   好多种怪都会的通用技能又不在这一波 → 不写名字（宁缺勿错）。返回本地化怪名或 nil。
+function GearInsight.MdtCasterName(key, sid, p)
+    local cand = GearInsightMdtSpellMob and GearInsightMdtSpellMob[key] and GearInsightMdtSpellMob[key][sid]
+    if not cand then return nil end
+    local tbl = GearInsightMdtMobs and GearInsightMdtMobs[key] or {}
+    local best, bestN
+    local m = p and p.m or {}
+    for _, idx in ipairs(cand) do
+        for i = 1, #m, 2 do
+            if m[i] == idx and (m[i + 1] or 1) > (bestN or 0) then best, bestN = idx, m[i + 1] or 1 end
+        end
+    end
+    if not best and #cand <= 2 then best = cand[1] end
+    local rec = best and tbl[best]
+    if not rec then return nil end
+    local nm = (_LOCALE == "zhCN" and rec[2]) or (_LOCALE == "zhTW" and rec[4]) or rec[3]
+    return (nm and nm ~= "") and nm or nil
+end
+
 -- 这一波的怪：「名字×只数」串、总只数、NPC 编号集合
 local function mobsOf(p)
     local tbl = GearInsightMdtMobs and GearInsightMdtMobs[S.key] or {}
@@ -281,7 +303,7 @@ local function getRowBg()
     return t
 end
 -- 一串技能在右栏从 (x0, y) 开始排，整块换行；返回最后一行的 y
-local function flow(ids, x0, y)
+local function flow(ids, x0, y, p)       -- p = 这一波（给了就在打断 / 驱散前写是哪只怪放的）
     local n, order = {}, {}
     for _, id in ipairs(ids or {}) do
         if not n[id] then n[id] = 0; order[#order + 1] = id end
@@ -293,7 +315,8 @@ local function flow(ids, x0, y)
         c._id = id
         local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or ("#" .. id)
         c.ic:SetTexture((C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id)) or 134400)
-        c.tx:SetText(name .. (n[id] > 1 and (" ×" .. n[id]) or ""))
+        local who = p and GearInsight.MdtCasterName and GearInsight.MdtCasterName(S.key, id, p)
+        c.tx:SetText((who and ("|cFFFFB070" .. who .. "|r·") or "") .. name .. (n[id] > 1 and (" ×" .. n[id]) or ""))
         local w = 19 + ((c.tx.GetStringWidth and c.tx:GetStringWidth()) or 0) + 10
         if x + w > BAR_W - 10 and x > x0 then x = x0; y = y - 20 end
         c:SetWidth(w); c:ClearAllPoints(); c:SetPoint("TOPLEFT", bar, "TOPLEFT", x, y); c:Show()
@@ -371,7 +394,7 @@ local function drawRow(e, i, y, isCur)
             local l = getLabel()
             l:SetPoint("TOPLEFT", bar, "TOPLEFT", RIGHT_X, ry - 3)
             l:SetText("|cFF9FD0FF" .. T(row[2], row[3]) .. "|r"); l:Show()
-            ry = flow(row[1], RIGHT_X + 34, ry) - 20
+            ry = flow(row[1], RIGHT_X + 34, ry, row[2] ~= "MR_EV_CD" and p or nil) - 20
         end
     end
     -- 社区路线：右栏本来空着（作者路线没有个人技能）→ 放作者在这一段写的提醒
@@ -488,6 +511,18 @@ end
 local VIEW_W, VIEW_H, SLOT_W, MODEL_S = 360, 220, 72, 46
 local MARKS = { 8, 7, 6, 5, 4 }          -- 第 1~5 种怪：骷髅 / 叉 / 方块 / 月亮 / 三角
 local function markTex(i) return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. i end
+-- 10-07 用户反馈「点了头像血条会变大（选中成功）但是不给上标记」：/targetexact 没权限限制，
+-- /tm（SetRaidTarget）在**团队(raid)**编组里只有队长 / 助理能打，普通 5 人小队谁都能打——
+-- 这正是「选中成功、标记却默默失败」这个症状的经典特征（公会团本/大秘境活动常把几组人
+-- 一起编进一个大团队方便语音协调，这时候即便在打 5 人本也会撞上这条限制）。
+-- /targetexact 照样执行（没坏处），只是在权限不够时把话挑明，别让用户以为插件本身坏了。
+local function canMark()
+    if not IsInGroup or not IsInGroup() then return true end
+    if IsInRaid and IsInRaid() then
+        return (UnitIsGroupLeader and UnitIsGroupLeader("player")) or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))
+    end
+    return true   -- 普通 5 人小队：暴雪规则是任何人都能标记
+end
 local mapFrame
 local function buildMap()
     if mapFrame then return mapFrame end
@@ -611,6 +646,9 @@ local function applyTargets(list)
                     GameTooltip:AddLine(string.format(T("RB_MOB_TT", "本波 %d 只 · 对照模型找眼前的怪"), s._n or 1), 1, 1, 1, true)
                     GameTooltip:AddLine(s._mark and T("RB_TARGET_MARK_TT", "点击 = 选中附近的这种怪并打上左上角的标记（连点在同名几只之间切换）")
                         or T("RB_TARGET_TT", "点击 = 选中附近的这种怪（连点在同名几只之间切换）"), 0.5, 1, 0.5, true)
+                    if s._mark and not canMark() then
+                        GameTooltip:AddLine(T("RB_MARK_NOPERM", "你在「团队」编组里且不是队长 / 助理：选中会成功，但标记大概率打不上（暴雪规则，不是插件的问题）"), 1, 0.4, 0.4, true)
+                    end
                     GameTooltip:Show()
                 end)
                 b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -664,7 +702,9 @@ local function updateMap(e)
     for i = 1, shown do tl[i] = { name = kinds[i].nm, n = kinds[i].n, anchor = m.models[i] } end
     applyTargets(tl)
     m.hd:SetText(string.format(T("RB_MAP_HD2", "第 %d 波 · 本波的怪"), S.cur) .. (shown == 0 and ("  |cFF888888" .. T("RB_NO_MOBS", "（首领 / 无计数怪）") .. "|r") or ""))
-    m.sub:SetText(shown > 0 and (mark and T("RB_SUB_MARK", "点头像 = 选中 + 标记") or T("RB_SUB_TARGET", "点头像 = 选中")) or "")
+    local markWarn = mark and not canMark()
+    m.sub:SetText(shown > 0 and ((mark and T("RB_SUB_MARK", "点头像 = 选中 + 标记") or T("RB_SUB_TARGET", "点头像 = 选中"))
+        .. (markWarn and ("  |cFFFF6060" .. T("RB_SUB_MARK_NOPERM", "（你不是队长/助理，团队编组里标记可能打不上）") .. "|r") or "")) or "")
     -- 地图
     local hasTex = md and md.tex and mdtTextures()
     m.noMdt:SetShown(not hasTex)
@@ -924,7 +964,11 @@ local function refresh()
     for i = lblN + 1, #bar.lbls do bar.lbls[i]:Hide() end
     for i = rowN + 1, #bar.rowbg do bar.rowbg[i]:Hide() end
     bar.listBtn:SetText(db().open and T("RB_LIST_CLOSE", "收起") or T("RB_LIST_OPEN", "清单"))
-    bar:SetHeight(math.max(84, -y + 30))      -- 高度跟内容走，底边留给按钮
+    -- ⛔ BugSack 10-10「ADDON_ACTION_BLOCKED GearInsightRouteBar:SetHeight()」：选怪安全按钮 SetAllPoints 贴在条里的怪物格上，
+    --   战斗中整条跟着变成受保护 → 改高度被拦。战斗中且受保护时先记下，脱战（PLAYER_REGEN_ENABLED）再补
+    local h = math.max(84, -y + 30)           -- 高度跟内容走，底边留给按钮
+    if InCombatLockdown and InCombatLockdown() and bar.IsProtected and bar:IsProtected() then bar._pendH = h
+    else bar._pendH = nil; bar:SetHeight(h) end
     updateMap(e)                               -- ① + ③ 小地图 / 头像
     recolorPlates()
 end
@@ -1050,6 +1094,7 @@ local function applyLock()
     for _, c in ipairs(bar.chips or {}) do c:EnableMouse(not locked) end
     bar.lockBtn:SetText(locked and T("RB_UNLOCK", "解锁") or T("RB_LOCK", "锁定"))
     if bar.setBtn then bar.setBtn:SetShown(not locked) end            -- 锁定后「设置」隐藏
+    if bar._giResizeGrip then bar._giResizeGrip:SetShown(not locked) end
     if locked and setPanel then setPanel:Hide() end
 end
 
@@ -1077,6 +1122,9 @@ local function build()
     end)
     local pos = db().pos
     if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -180) end
+    -- 右下角三条纹：整条等比缩放（10-08 用户「进副本的所有卡片，右下角加三个条纹，可以调整窗口大小」）；
+    -- ⛔ 锁定时随 applyLock 隐藏（锁定 = 鼠标穿透，把手不能挡视角）
+    if GearInsight.AddResizeGrip then GearInsight:AddResizeGrip(f, { mode = "scale", key = "routeBar", minS = 0.6, maxS = 1.8 }) end
     f.chips, f.lbls, f.rowbg = {}, {}, {}
     f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     f.title:SetPoint("TOPLEFT", 10, -9); f.title:SetPoint("RIGHT", f, "RIGHT", -340, 0); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
@@ -1247,7 +1295,18 @@ ev:SetScript("OnEvent", function(_, event, ...)
         if v and v ~= S.progress then
             S.progress = v
             local e = entry()
-            if e then S.cur = pullForProgress(e, v); S.manual = false; S.off = 0 end
+            if e then
+                local newCur = pullForProgress(e, v)
+                -- ⛔⛔ 10-07 用户反馈「怪都没打完就自动换下一波」：路线每一波的兵力权重（p.f）是估的，
+                -- 和实际掉的兵力百分比对不整齐时，拉怪拉到一半、一次 CRITERIA_UPDATE 的小幅进度就可能
+                -- 把累计 % 顶过下一波的门槛——这发生在「人还在打」的时候才真的违和（人明明还在砍这波怪，
+                -- 条却显示下一波了）。只在**战斗中**限一次最多往前挪一波，差距留给脱战后或后续 tick 追上；
+                -- 脱战之后（比如一整波怪瞬间团灭、或者补上一直积攒的进度）照样允许一次到位，不耽误正常同步
+                if S.cur and newCur > S.cur + 1 and InCombatLockdown and InCombatLockdown() then
+                    newCur = S.cur + 1
+                end
+                S.cur = newCur; S.manual = false; S.off = 0
+            end
             refresh()
         end
     elseif event == "ENCOUNTER_END" then
@@ -1270,6 +1329,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
         encInCombat = true
     elseif event == "PLAYER_REGEN_ENABLED" then
         autoStepOnCombatEnd(); combatAt = nil
+        if bar and bar._pendH then local h = bar._pendH; bar._pendH = nil; bar:SetHeight(h) end
         if pendingTargets ~= nil or (bar and not bar:IsShown()) then applyTargets(bar and bar:IsShown() and pendingTargets or nil) end
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local unit = ...

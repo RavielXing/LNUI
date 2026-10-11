@@ -42,8 +42,10 @@ local ADDON = "GearInsight_Dungeon"
 GearInsight._dgBootHooks = GearInsight._dgBootHooks or {}
 
 -- ── 开关（GearInsightDB.dungeonModule: nil=未表态 / "on" / "off"）────────
+-- 用户定制：未表态时默认按 "off" 处理 —— 进本既不自动加载副本助手，
+-- 也不弹「是否开启副本助手」提示条。玩家在设置页手动打开后会写 "on"。
 local function state()
-    return GearInsightDB and GearInsightDB.dungeonModule or nil
+    return (GearInsightDB and GearInsightDB.dungeonModule) or "off"
 end
 local function setState(v)
     if GearInsightDB then GearInsightDB.dungeonModule = v end
@@ -170,6 +172,8 @@ local function ensurePrompt()
     f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    -- 右下角三条纹：整条等比缩放（10-08 用户「进副本的所有卡片，右下角加三个条纹，可以调整窗口大小」）
+    if GearInsight.AddResizeGrip then GearInsight:AddResizeGrip(f, { mode = "scale", key = "dungeonPrompt", minS = 0.7, maxS = 2.0 }) end
     if f.SetBackdrop then
         f:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",

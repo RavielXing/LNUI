@@ -143,14 +143,10 @@ function GearInsight:BuildMainTabs(f)
     if R.talent then R.talent:Hide() end   -- 天赋独立成页（2026-08-31），入口钮不再露出
     if R.farm then R.farm:Hide() end       -- 刷本优先级并入「刷本助手」页签（2026-09-11），老按钮删掉
     if R.ms then R.ms:Hide() end           -- 多专精拾取并入「刷本助手」专精行（2026-09-12），老按钮删掉
-    -- 键位手法不再占左侧页签（用户 2026-10-01「键位手法做到进阶&攻略里」）：这里放一个入口按钮，点了进原来那页
-    local layoutBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    layoutBtn:SetText(T("MT_TAB_LAYOUT", "键位手法"))
-    layoutBtn:SetScript("OnClick", function() if GearInsight._selectMainTab then GearInsight._selectMainTab("layout") end end)
+    -- 键位手法 10-09 起回到左侧一级页签（用户「键位手法页拉到最外面一级页签」），这里不再放入口按钮
     local toolRows = {
         { R.rot,    T("MT_CAP_ROT",    "顶尖玩家起手序列 / 技能频率 / BUFF 盯防") },
         { R.dg,     T("MT_CAP_DG",     "大米攻略：打断优先级 / 致死技能 / 承伤构成") },
-        { layoutBtn, T("MT_CAP_LAYOUT", "键位手法：按顶尖玩家按键频率一键铺动作条 / 宏库 / 自动分键 / 循环助手") },
     }
     local y = -48
     for _, row in ipairs(toolRows) do
@@ -279,6 +275,9 @@ function GearInsight:BuildMainTabs(f)
           icon = "Interface\\ICONS\\Ability_Marksmanship",  page = pgTalent },
         { key = "routes",   label = T("MT_TAB_ROUTES", "高手路线"),
           icon = "Interface\\ICONS\\INV_Misc_Map_01",       page = pgRoutes },
+        -- 10-09 用户「键位手法页拉到最外面一级页签」：血 DK 手法引擎接进钉板后常用，恢复左侧页签（10-01 曾收进进阶&攻略）
+        { key = "layout",   label = T("MT_TAB_LAYOUT", "键位手法"),
+          icon = "Interface\\ICONS\\INV_Misc_Gear_01",       page = pgLayout },
         { key = "tools",    label = T("MT_TAB_TOOLS", "进阶&攻略"),
           icon = "Interface\\ICONS\\INV_Misc_Wrench_01",    page = pgTools },
         { key = "settings", label = T("MT_TAB_SET", "设置"),
@@ -289,8 +288,6 @@ function GearInsight:BuildMainTabs(f)
         --    parent = 进入这页时左侧高亮哪个页签
         { key = "pvp",      label = T("MT_TAB_PVP", "PvP 装备"),
           icon = "Interface\\ICONS\\Achievement_BG_winWSG",  page = pgPvp, hidden = true, parent = "overview" },
-        { key = "layout",   label = T("MT_TAB_LAYOUT", "键位手法"),
-          icon = "Interface\\ICONS\\INV_Misc_Gear_01",       page = pgLayout, hidden = true, parent = "tools" },
     }
     if pgPlan then
         -- 放在「刷本规划」后面：总览看差距 → 刷本规划看去哪刷 → 我的 BiS 自己定目标

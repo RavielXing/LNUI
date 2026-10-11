@@ -55,18 +55,20 @@ end
 local function layoutDialog(dialog)
 	local message, icon = dialog.Message, dialog.Icon
 	local yes, no = dialog.YesButton, dialog.NoButton
+	local showIcon = not (dialog.request and dialog.request.hideIcon == true)
+	local iconWidth = showIcon and (STYLE.iconSize + STYLE.iconGap) or 0
 	message._gfFontSizeOverride = STYLE.messageFontSize
 	setFontSize(message, STYLE.messageFontSize)
 	local color = STYLE.messageColor
 	message:SetTextColor(color[1], color[2], color[3], color[4])
 	-- Center the icon and the actual text as one row, including short prompts.
-	local maxTextWidth = math.max(1, STYLE.width - STYLE.padding * 2 - STYLE.iconSize - STYLE.iconGap)
+	local maxTextWidth = math.max(1, STYLE.width - STYLE.padding * 2 - iconWidth)
 	local textWidth = math.min(maxTextWidth, math.max(1, math.ceil(message:GetUnboundedStringWidth())))
 	message:SetSize(textWidth, 0)
 	local textHeight = math.max(STYLE.messageMinHeight,
 		math.ceil(message:GetStringHeight()) + STYLE.messageHeightPadding)
-	local bodyWidth = STYLE.iconSize + STYLE.iconGap + textWidth
-	local bodyHeight = math.max(STYLE.iconSize, textHeight)
+	local bodyWidth = iconWidth + textWidth
+	local bodyHeight = math.max(showIcon and STYLE.iconSize or 0, textHeight)
 	local contentHeight = bodyHeight + STYLE.messageButtonGap + STYLE.buttonHeight
 	local height = math.max(STYLE.minHeight, STYLE.padding * 2 + contentHeight)
 	local bodyLeft = (STYLE.width - bodyWidth) / 2
@@ -74,11 +76,13 @@ local function layoutDialog(dialog)
 	local bodyCenterY = -(bodyTop + bodyHeight / 2)
 	dialog:SetSize(STYLE.width, height)
 	message:ClearAllPoints()
-	message:SetPoint("LEFT", dialog, "TOPLEFT", bodyLeft + STYLE.iconSize + STYLE.iconGap, bodyCenterY)
+	message:SetPoint("LEFT", dialog, "TOPLEFT", bodyLeft + iconWidth, bodyCenterY)
+	message:SetJustifyH(showIcon and "LEFT" or "CENTER")
 	message:SetSize(textWidth, textHeight)
 	icon:SetSize(STYLE.iconSize, STYLE.iconSize)
 	icon:ClearAllPoints()
 	icon:SetPoint("LEFT", dialog, "TOPLEFT", bodyLeft, bodyCenterY)
+	if showIcon then icon:Show() else icon:Hide() end
 	for _, button in ipairs({ yes, no }) do
 		button:SetSize(STYLE.buttonWidth, STYLE.buttonHeight)
 		applyButtonFontSize(button, STYLE.buttonFontSize)

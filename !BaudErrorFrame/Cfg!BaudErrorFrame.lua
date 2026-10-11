@@ -6,8 +6,8 @@ U1RegisterAddon("!BaudErrorFrame", {
     load = "NORMAL",
     defaultEnable = 1,
     icon = [[Interface\Icons\INV_Inscription_Pigment_Bug04]],
-
     minimap = "LibDBIcon10_BaudErrorFrame",
+    pics = 1,
 
     {
         var = "chatmessage",

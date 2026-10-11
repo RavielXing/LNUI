@@ -3,6 +3,7 @@
     optdeps = {"Masque"},
     defaultEnable = 0,
     load = "NORMAL",
+    pics = 1,
     minimap = "LibDBIcon10_Dominos",
     tags = { TAG_INTERFACE },
     icon = 'Interface/AddOns/Dominos/Dominos',

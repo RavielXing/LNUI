@@ -774,6 +774,8 @@ function Service:GetForMember(fullName)
 end
 
 function Service:Clear(reason)
+	self.pendingLibKeystoneRequest = nil
+	self:CancelJoinRequest()
 	local changed = self.records and next(self.records) ~= nil
 		or self.chatLinkClaims and next(self.chatLinkClaims) ~= nil
 	self.records = {}
@@ -1203,6 +1205,67 @@ function Service:OnCarpoolPolicyChanged(reason, active)
 	end
 end
 
+function Service:QueueLibKeystoneRequest()
+	if not self.libKeystoneTransport or getHomeGroupKind() ~= "party" then
+		self.pendingLibKeystoneRequest = nil
+		return false
+	end
+	self.pendingLibKeystoneRequest = nil
+	return self.libKeystoneTransport:QueueMessages("R", {
+		replaceKey = "libkeystone-request",
+		priority = "normal",
+		maxAge = 10,
+		onFinish = function(status, reason)
+			if status == "failed" or status == "discarded" and reason ~= "replaced" then
+				Service.pendingLibKeystoneRequest = true
+			end
+		end,
+	})
+end
+
+function Service:CancelJoinRequest()
+	if self.joinRequestTimer and self.joinRequestTimer.Cancel then self.joinRequestTimer:Cancel() end
+	self.joinRequestTimer = nil
+	self.pendingJoinMembers = nil
+	self.joinRequestDueAt = nil
+	if self.pendingRequest == "keystone-interop-join" then self.pendingRequest = nil end
+end
+
+function Service:HasPendingJoinMembers()
+	for key, fullName in pairs(self.pendingJoinMembers or {}) do
+		local member = resolveCurrentGroupMember(fullName)
+		local current = GF.MythicPlusGroupSnapshotService
+			and GF.MythicPlusGroupSnapshotService.GetCurrentCharacterForMember
+			and GF.MythicPlusGroupSnapshotService:GetCurrentCharacterForMember(fullName)
+		if not member or self:GetForMember(fullName)
+			or current and (current.keyState == "ready" or current.keyState == "empty") then
+			self.pendingJoinMembers[key] = nil
+		end
+	end
+	return self.pendingJoinMembers and next(self.pendingJoinMembers) ~= nil
+end
+
+function Service:ScheduleJoinRequest()
+	if self.joinRequestTimer and self.joinRequestTimer.Cancel then self.joinRequestTimer:Cancel() end
+	self.joinRequestTimer = nil
+	if not self:HasPendingJoinMembers() then self:CancelJoinRequest(); return end
+	if self.pendingRequest == "keystone-interop-join" and isUnsafeToRequest() then return end
+	if not (C_Timer and C_Timer.NewTimer) then return end
+	local currentTime = GetTime and GetTime() or 0
+	self.joinRequestDueAt = self.joinRequestDueAt or currentTime + 2
+	local dueAt = math.max(self.joinRequestDueAt,
+		(tonumber(self.lastRequestAt) or -REQUEST_COOLDOWN) + REQUEST_COOLDOWN)
+	local timer
+	timer = C_Timer.NewTimer(math.max(0.1, dueAt - currentTime), function()
+		if Service.joinRequestTimer ~= timer then return end
+		Service.joinRequestTimer = nil
+		if not Service:HasPendingJoinMembers() then Service:CancelJoinRequest(); return end
+		Service:RequestSync("keystone-interop-join")
+		if not isUnsafeToRequest() then Service:CancelJoinRequest() end
+	end)
+	self.joinRequestTimer = timer
+end
+
 function Service:RequestSync(reason)
 	if GF.MythicPlusCarpoolPolicy and GF.MythicPlusCarpoolPolicy:IsRaidSilent() then
 		self.pendingRequest = nil
@@ -1235,11 +1298,7 @@ function Service:RequestSync(reason)
 	if self.libKeystoneTransport
 		and homeGroupKind == "party"
 	then
-		requested = self.libKeystoneTransport:QueueMessages("R", {
-			replaceKey = "libkeystone-request",
-			priority = "normal",
-			maxAge = 10,
-		}) or requested
+		requested = self:QueueLibKeystoneRequest() or requested
 	end
 	local openRaid = self.openRaidLibrary
 	if openRaid then
@@ -1266,9 +1325,15 @@ function Service:RequestSync(reason)
 end
 
 function Service:OnSafeToRequest(reason)
-	if self.pendingRequest and not isUnsafeToRequest() then
+	if self.pendingRequest == "keystone-interop-join" and not isUnsafeToRequest() then
+		self.pendingRequest = nil
+		self:ScheduleJoinRequest()
+		return false
+	elseif self.pendingRequest and not isUnsafeToRequest() then
 		self.lastRequestAt = nil
 		return self:RequestSync(reason or "keystone-interop-resume")
+	elseif self.pendingLibKeystoneRequest and not isUnsafeToRequest() then
+		return self:QueueLibKeystoneRequest()
 	end
 	return false
 end
@@ -1282,8 +1347,31 @@ function Service:OnRosterChanged(reason, _, isConnected)
 		local signature = getHomeGroupSignature()
 		local changed = not self.homeGroupContextInitialized
 			or signature ~= self.homeGroupSignature
+		local removalOnly = changed and Transport and Transport.IsRosterRemoval
+			and Transport:IsRosterRemoval(self.homeGroupSignature, signature)
+		local added = changed and Transport and Transport.GetRosterAddition
+			and Transport:GetRosterAddition(self.homeGroupSignature, signature) or nil
 		self.homeGroupContextInitialized = true
 		self.homeGroupSignature = signature
+		if removalOnly or added or not changed then
+			self:Prune(reason)
+			if added then
+				self.pendingJoinMembers = self.pendingJoinMembers or {}
+				for _, member in ipairs(collectGroupMembers()) do
+					local identity = member.guidKey and "guid:" .. member.guidKey or "name:" .. member.fullKey
+					if not member.isCurrent and added[identity] then
+						self.pendingJoinMembers[member.fullKey] = member.fullName
+					end
+				end
+			end
+			self:ScheduleJoinRequest()
+			-- Resume only an undelivered LibKS request retired by the transport;
+			-- already submitted library requests do not need to run again.
+			if self.pendingLibKeystoneRequest and not isUnsafeToRequest() then
+				return self:QueueLibKeystoneRequest()
+			end
+			return false
+		end
 		if changed then
 			self:Clear(reason)
 			self.lastRequestAt = nil

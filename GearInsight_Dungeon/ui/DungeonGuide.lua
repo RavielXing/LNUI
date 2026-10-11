@@ -236,7 +236,14 @@ function GearInsight:ShowDungeonGuideImpl(selectIdx, fromZone)
         sc:SetWidth(470)
         scroll:SetScrollChild(sc)
         self._dgScrollChild = sc
+        self._dgScroll = scroll
         self._dgFrame = f
+        -- 右下角三条纹：真改宽高（10-08 用户「进副本的所有卡片，右下角加三个条纹，可以调整窗口大小」）。
+        -- 拉宽 = 每行更长少截断，拉高 = 一屏看更多；松手后按新宽度重排（行宽跟 scroll 走，见下面 nextRow 的 RW）。
+        if GearInsight.AddResizeGrip then
+            GearInsight:AddResizeGrip(f, { mode = "size", key = "dungeonGuide", minW = 520, minH = 420, maxW = 1200, maxH = 1200,
+                onResize = function() if f:IsShown() then GearInsight:ShowDungeonGuide(GearInsight._dgSelected, true) end end })
+        end
     end
 
     -- highlight selected dungeon button
@@ -250,6 +257,9 @@ function GearInsight:ShowDungeonGuideImpl(selectIdx, fromZone)
 
     -- ── render detail (pooled row buttons: icon-markup text + spell tooltip) ──
     local sc = self._dgScrollChild
+    -- 行宽跟随窗口（可拖大）：scroll 宽度 - 滚动条留白；拿不到宽度（首帧）退回老的 460
+    local RW = math.max(460, math.floor((self._dgScroll and self._dgScroll:GetWidth() or 470) - 10))
+    sc:SetWidth(RW + 10)
     sc.rowPool = sc.rowPool or {}
     for _, w in ipairs(sc.rowPool) do w:Hide() end
     local rowIdx, y = 0, 0
@@ -258,11 +268,10 @@ function GearInsight:ShowDungeonGuideImpl(selectIdx, fromZone)
         local r = sc.rowPool[rowIdx]
         if not r then
             r = CreateFrame("Button", nil, sc)
-            r:SetSize(460, 18)
+            r:SetSize(RW, 18)
             r.fs = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             r.fs:SetPoint("LEFT", 0, 0)
             r.fs:SetJustifyH("LEFT")
-            r.fs:SetWidth(460)
             r:SetScript("OnEnter", function(s)
                 if s.itemLink or s.itemID then
                     GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
@@ -278,7 +287,8 @@ function GearInsight:ShowDungeonGuideImpl(selectIdx, fromZone)
             r:SetScript("OnLeave", function() GameTooltip:Hide() end)
             sc.rowPool[rowIdx] = r
         end
-        r:SetHeight(h or 18)
+        r:SetSize(RW, h or 18)
+        r.fs:SetWidth(RW)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
         y = y + (h or 18)

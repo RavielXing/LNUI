@@ -6,6 +6,7 @@ U1RegisterAddon("GearManagerEx", {
     tags = {TAG_MANAGEMENT},
     icon = [[Interface\Icons\INV_Gizmo_03]],
     desc = LOCALE_zhCN and "增强系统默认的换装系统，在人物头像上方显示一键换装工具条，支持图标和数字显示模式。" or "增強系統默認的換裝系統，在人物頭像上方顯示一鍵換裝工具條，支持圖標和數字顯示模式。",
+    nopic = 1,
 
     toggle = function(name, info, enable, justload)
         if justload then

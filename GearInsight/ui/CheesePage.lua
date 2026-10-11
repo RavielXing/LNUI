@@ -290,10 +290,28 @@ function GearInsight:_renderCheese(page)
         end
         for i, st in ipairs(it.steps or {}) do
             local has = st.x and st.y and st.mapIds and #st.mapIds > 0
-            local txt = "|cFFFFD100" .. i .. ".|r " .. CL(st, "text")
+            -- 10-09 用户「插件内复制」：步骤里的 /run 命令游戏里没法从说明文字复制 → 给「复制命令」按钮；
+            --   查任务完成的命令（IsQuestFlaggedCompleted(任务ID)）插件直接替你查，显示 已完成 / 未完成（图标，不用会变方框的字符）
+            local cmd = (st.text or ""):match("(/run%s+[^，。；%s]+)")
+            local qid = cmd and tonumber(cmd:match("IsQuestFlaggedCompleted%((%d+)%)"))
+            local qtxt = ""
+            if qid and C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+                local okq, done = pcall(C_QuestLog.IsQuestFlaggedCompleted, qid)
+                if okq then
+                    qtxt = done and ("  |TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t |cFF55E055" .. T("CH_Q_DONE", "你已完成") .. "|r")
+                        or ("  |TInterface\\RaidFrame\\ReadyCheck-NotReady:14:14|t |cFFFF6060" .. T("CH_Q_TODO", "你还没完成") .. "|r")
+                end
+            end
+            local txt = "|cFFFFD100" .. i .. ".|r " .. CL(st, "text") .. qtxt
                 .. (has and ("  |cFF7FB0FF" .. CL(st, "mapName") .. " " .. string.format("%.1f / %.1f", st.x, st.y) .. "|r") or "")
-            local fw = W - 36 - (has and 150 or 0)
+            local fw = W - 36 - ((has and 150) or (cmd and 86) or 0)
             local s3 = label(18, y, fw, txt); local h = s3:GetStringHeight() or 14
+            if cmd and not has then
+                button(W - 82, y - 2, 72, T("CH_CMD_COPY", "复制命令"), function()
+                    GearInsight:ShowCopyText(cmd, T("CH_CMD_HINT", "Ctrl+C 复制 → 聊天框粘贴回车"), ttl)
+                end, qid and T("CH_CMD_TIP_Q", "插件已经替你查过（左边的勾 / 叉）；想自己确认就复制这条命令，聊天框粘贴回车，显示 true = 已完成") or nil)
+                h = math.max(h, 20)
+            end
             if has then
                 button(W - 146, y - 2, 60, T("CH_MARK", "标记"), function()
                     local ok, msg = GearInsight:CheeseWaypoint(st, ttl)
@@ -305,6 +323,17 @@ function GearInsight:_renderCheese(page)
                 h = math.max(h, 20)
             end
             y = y - h - 6
+        end
+        -- 单条来源（用户 2026-10-07「指南，标记来源，可以点击去到抖音这个视频的地址」）
+        -- 插件开不了网页 → 点按钮弹复制框（同公会招募行的 ShowCopyText）
+        local src = it.source
+        if src and src.url and src.url ~= "" then
+            local plat = CL(src, "platform")
+            local s4 = label(18, y, W - 36 - 96, "|cFF8A93A6" .. string.format(T("CH_SRC_ITEM", "来源：%s · %s"), src.author or "", plat) .. "|r")
+            button(W - 106, y - 2, 96, T("CH_SRC_OPEN", "视频链接"), function()
+                GearInsight:ShowCopyText(src.url, T("MT_MORE_COPY", "Ctrl+C 复制，到浏览器打开"), ttl)
+            end, T("CH_SRC_TIP", "复制原视频地址，到浏览器打开"))
+            y = y - math.max(s4:GetStringHeight() or 14, 20) - 6
         end
         y = y - 4
         if isDay then tex(6, top, W - 12, top - y, 1, 0.62, 0.25, 0.07) else tex(6, top, W - 12, top - y, 0.4, 0.8, 1, 0.05) end

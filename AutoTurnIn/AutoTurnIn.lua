@@ -22,7 +22,7 @@ AutoTurnIn.defer = {
 	questLog = false,
 	watch = false,
 	ignore = {["quest"] = false, ["gossip"] = false},
-	merchant = {sell = false, repair = false},
+	merchant = {repair = false},
 	cinematic = false,
 	movieId = nil,
 	acceptQuest = false,
@@ -304,16 +304,6 @@ local options = {
 							width  = "full",
 							order = 30,
 						},
-						sell_junk = {
-							type = "select",
-							name = "出售垃圾功能",
-							values = {[1]=L["Don't do anything"], [2]=L["Autosell junk"], [3]=L["Add sell button"]},
-							width  = "full",
-							get = function(info) return db[info.arg] end,
-							set = function(info, v) AutoTurnIn:SwitchSellJunk(v); db[info.arg] = v end,
-							arg = "sell_junk",
-							order = 40,
-						},
 						auto_repair = {
 							type = "toggle",
 							name = "自动修理",
@@ -505,7 +495,6 @@ function AutoTurnIn:SetEnabled(enabled)
 	if (db.enabled) then
 		self:SwitchMapCoords(db.enabled and db.map_coords)
 		self:SwitchMiniMapCoords(db.enabled and db.minimap_coords)
-		self:SwitchSellJunk(db.enabled and db.sell_junk)
 		self:RegisterForEvents()
 	else
 		self:UnregisterAllEvents()

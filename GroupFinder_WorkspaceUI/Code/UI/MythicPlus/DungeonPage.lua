@@ -367,7 +367,7 @@ local function updateKeySummary(tile)
 end
 
 -- Preserve the displayed alpha when a hover reverses before its fade finishes.
-local function transitionAlpha(region, fadeIn, fadeOut, visible, maximum, immediate)
+local function transitionAlpha(region, fadeIn, fadeOut, visible, maximum, immediate, minimum)
 	local current = region:GetAlpha()
 	for _, group in ipairs({ fadeIn, fadeOut }) do
 		if group:IsPlaying() then
@@ -376,7 +376,7 @@ local function transitionAlpha(region, fadeIn, fadeOut, visible, maximum, immedi
 		end
 		stopAnimationGroup(group)
 	end
-	local target = visible and maximum or 0
+	local target = visible and maximum or (minimum or 0)
 	if immediate or math.abs(current - target) < 0.001 then
 		region:SetAlpha(target)
 		return
@@ -408,7 +408,8 @@ end
 local function setPortalBackdropAlpha(tile, visible, immediate)
 	if tile and tile.PortalEffectBackdrop then
 		transitionAlpha(tile.PortalEffectBackdrop, tile.PortalBackdropFadeIn,
-			tile.PortalBackdropFadeOut, visible, TILE_UI.portalBackdropAlpha, immediate)
+			tile.PortalBackdropFadeOut, visible, TILE_UI.portalBackdropAlpha, immediate,
+			tile.PortalPresentationStyle.backdropBaseAlpha)
 	end
 end
 
@@ -841,13 +842,14 @@ function DungeonPage.AttachPortalPresentation(tile, image, bestLevelFrame, scale
 	scale = scale or 1
 	style = style or DUNGEON_PORTAL_STYLE
 	tile.PortalPresentationStyle = style
+	local backdropBaseAlpha = style.backdropBaseAlpha or 0
 	local portalBackdrop = tile:CreateTexture(nil, "ARTWORK", nil, 0)
 	portalBackdrop:SetPoint("TOPLEFT", image, "TOPLEFT")
 	portalBackdrop:SetPoint("BOTTOMRIGHT", image, "BOTTOMRIGHT")
 	portalBackdrop:SetColorTexture(0, 0, 0, 1)
-	portalBackdrop:SetAlpha(0)
+	portalBackdrop:SetAlpha(backdropBaseAlpha)
 
-	local portalBackdropFadeIn = createAlphaAnimationGroup(portalBackdrop, 0,
+	local portalBackdropFadeIn = createAlphaAnimationGroup(portalBackdrop, backdropBaseAlpha,
 		TILE_UI.portalBackdropAlpha, TILE_UI.portalBackdropFadeInSeconds, "OUT")
 	if portalBackdropFadeIn then
 		portalBackdropFadeIn:SetScript("OnFinished", function()
@@ -855,10 +857,10 @@ function DungeonPage.AttachPortalPresentation(tile, image, bestLevelFrame, scale
 		end)
 	end
 	local portalBackdropFadeOut = createAlphaAnimationGroup(portalBackdrop,
-		TILE_UI.portalBackdropAlpha, 0, TILE_UI.portalBackdropFadeOutSeconds, "IN")
+		TILE_UI.portalBackdropAlpha, backdropBaseAlpha, TILE_UI.portalBackdropFadeOutSeconds, "IN")
 	if portalBackdropFadeOut then
 		portalBackdropFadeOut:SetScript("OnFinished", function()
-			portalBackdrop:SetAlpha(0)
+			portalBackdrop:SetAlpha(backdropBaseAlpha)
 		end)
 	end
 

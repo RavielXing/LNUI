@@ -620,85 +620,178 @@ local function installRowBinding(scrollList, panel)
 end
 
 local function createFixedApplicationList(panel, parent, scrollingList)
-	local list = { fixedRows = {}, freeFixedRows = {}, fixedElements = {}, scrollingElements = {} }
+	local list = { fixedRows = {}, freeFixedRows = {}, fixedElements = {}, scrollingElements = {}, exitingRows = {} }
 	local box, bar = scrollingList:GetScrollBox(), scrollingList:GetScrollBar()
-	local barMotion = { inset = 0 }
-	local function applyBarInset(inset)
-		barMotion.inset = inset
-		bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -GF.PLAYER_MANAGEMENT_STYLE.scrollBarRightInset, -inset)
-	end
-	local function finishBarMotion()
-		barMotion.transition = nil
-		if barMotion.driver then barMotion.driver:SetScript("OnUpdate", nil) end
-		if scrollingList.contentScrollParent then
-			applyBarInset(barMotion.target or barMotion.inset)
-		end
-	end
-	local function updateBarInset(height)
-		if not bar or not scrollingList.contentScrollParent or barMotion.target == height then return end
-		local firstLayout = barMotion.target == nil
-		barMotion.target = height
-		local duration = tonumber(GF.PLAYER_MANAGEMENT_STYLE.scrollBarDuration) or 0.2
-		if firstLayout or duration <= 0 or barMotion.inset == height
-			or not (box.IsVisible and box:IsVisible() and bar.IsVisible and bar:IsVisible())
-		then
-			finishBarMotion()
-			return
-		end
-		-- Only the bar's geometry changes per frame. The lower viewport and its
-		-- identity anchor are committed once when applications are repartitioned.
-		barMotion.transition = { from = barMotion.inset, target = height, elapsed = 0, duration = duration }
-		if not barMotion.driver then barMotion.driver = CreateFrame("Frame", nil, box) end
-		barMotion.driver:SetScript("OnUpdate", function(_, elapsed)
-			local motion = barMotion.transition
-			if not motion then return end
-			motion.elapsed = motion.elapsed + math.max(0, elapsed)
-			local progress = math.min(1, motion.elapsed / motion.duration)
-			if progress == 1 then
-				finishBarMotion()
+	local style = GF.PLAYER_MANAGEMENT_STYLE or {}
+	local motion = { inset = 0, allocatedRows = 0, capacity = 0 }
+
+	local function restoreRowInput(row)
+		for _, state in ipairs(row._gfFixedExitMouseStates or {}) do
+			if state.click ~= nil then
+				state.frame:SetMouseClickEnabled(state.click)
+				state.frame:SetMouseMotionEnabled(state.motion)
 			else
-				local eased = progress * progress * (3 - 2 * progress)
-				applyBarInset(motion.from + (motion.target - motion.from) * eased)
+				state.frame:EnableMouse(state.enabled)
 			end
-		end)
+		end
+		row._gfFixedExitMouseStates = nil
+	end
+	local function disableRowInput(row)
+		local states = {}
+		local function visit(frame)
+			if frame.SetMouseClickEnabled and frame.SetMouseMotionEnabled
+				and frame.IsMouseClickEnabled and frame.IsMouseMotionEnabled
+			then
+				states[#states + 1] = { frame = frame, click = frame:IsMouseClickEnabled(), motion = frame:IsMouseMotionEnabled() }
+				frame:SetMouseClickEnabled(false)
+				frame:SetMouseMotionEnabled(false)
+			elseif frame.EnableMouse and frame.IsMouseEnabled then
+				states[#states + 1] = { frame = frame, enabled = frame:IsMouseEnabled() }
+				frame:EnableMouse(false)
+			end
+			if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(frame) then GameTooltip:Hide() end
+			if frame.GetChildren then
+				for _, child in ipairs({ frame:GetChildren() }) do visit(child) end
+			end
+		end
+		visit(row)
+		row._gfFixedExitMouseStates = states
+	end
+	local function recycleRow(row)
+		restoreRowInput(row)
+		if GF.ListRow and GF.ListRow.DetachRow then GF.ListRow:DetachRow(row) end
+		row:Hide()
+		row:SetAlpha(1)
+		row._gfFixedTop, row._gfFixedTargetTop = nil, nil
+		list.freeFixedRows[#list.freeFixedRows + 1] = row
+	end
+	local function releaseExit(key)
+		local exit = list.exitingRows[key]
+		if not exit then return end
+		list.exitingRows[key] = nil
+		recycleRow(exit.row)
+	end
+	local function placeRow(row, top)
+		row._gfFixedTop = top
+		row:SetPoint("TOPLEFT", list.fixedHost, "TOPLEFT", 0, -top)
+		row:SetPoint("TOPRIGHT", list.fixedHost, "TOPRIGHT", 0, -top)
+	end
+	local function applyInset(inset)
+		-- Native ScrollBox stores a percentage: keep the actual offset when its
+		-- range changes, while still accepting intervening wheel/drag input.
+		local offset = motion.inset ~= inset and box.GetDerivedScrollOffset
+			and box.ScrollToOffset and box:GetDerivedScrollOffset() or nil
+		motion.inset = inset
+		box._gfFixedApplicationLayoutApplying = true
+		box:SetPoint("TOPLEFT", parent, "TOPLEFT", GF.CONTENT_SCROLL_INSET_L or 0, -inset)
+		if offset ~= nil then
+			box:ScrollToOffset(offset, ScrollBoxConstants and ScrollBoxConstants.NoScrollInterpolation or true)
+		end
+		box._gfFixedApplicationLayoutApplying = nil
+		if bar and scrollingList.contentScrollParent then
+			bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(style.scrollBarRightInset or 2), -inset)
+		end
+		if list.fixedHost then
+			list.fixedHost:SetHeight(math.max(1, inset))
+			list.fixedHost:SetShown(#list.fixedElements > 0 or next(list.exitingRows) ~= nil)
+		end
+	end
+	local function finishMotion()
+		motion.transition = nil
+		box._gfFixedApplicationInsetMotion = nil
+		if motion.driver then motion.driver:SetScript("OnUpdate", nil) end
+		for key in pairs(list.exitingRows) do releaseExit(key) end
+		for _, element in ipairs(list.fixedElements) do
+			local row = list.fixedRows[element.projectionKey]
+			placeRow(row, row._gfFixedTargetTop)
+			row:SetAlpha(1)
+		end
+		applyInset(motion.target or motion.inset)
+	end
+	local function updateMotion(_, elapsed)
+		local delta = math.max(0, elapsed)
+		local transition = motion.transition
+		if transition then
+			transition.elapsed = transition.elapsed + delta
+			local progress = math.min(1, transition.elapsed / transition.duration)
+			local eased = progress * progress * (3 - 2 * progress)
+			applyInset(transition.from + (motion.target - transition.from) * eased)
+			for _, element in ipairs(list.fixedElements) do
+				local row = list.fixedRows[element.projectionKey]
+				placeRow(row, row._gfFixedFromTop + (row._gfFixedTargetTop - row._gfFixedFromTop) * eased)
+				row:SetAlpha(row._gfFixedFromAlpha + (1 - row._gfFixedFromAlpha) * eased)
+			end
+			if progress == 1 then motion.transition = nil end
+		end
+		for key, exit in pairs(list.exitingRows) do
+			exit.elapsed = exit.elapsed + delta
+			local progress = math.min(1, exit.elapsed / exit.duration)
+			exit.row:SetAlpha(exit.fromAlpha * (1 - progress))
+			if progress == 1 then releaseExit(key) end
+		end
+		if not motion.transition and not next(list.exitingRows) then finishMotion() end
+	end
+	local function canAnimate()
+		return not motion.snap and motion.target ~= nil
+			and (tonumber(style.scrollBarDuration) or 0.2) > 0
+			and box.IsVisible and box:IsVisible()
 	end
 	if box.HookScript then
-		box:HookScript("OnHide", finishBarMotion)
-		box:HookScript("OnShow", finishBarMotion)
+		box:HookScript("OnHide", finishMotion)
+		box:HookScript("OnShow", finishMotion)
 	end
-	if bar and bar.HookScript then bar:HookScript("OnHide", finishBarMotion) end
-	-- All provider, viewport, wheel and identity-anchor operations still belong
-	-- to the shared VirtualList. Fixed rows are a small, reusable UI projection.
+
+	-- Exit frames have no business identity and never participate in row visits.
 	function list:HasFixedApplication(resultID)
 		return self.fixedRows[resultProjectionKey(resultID)] ~= nil
+	end
+	function list:GetTargetVisibleExtent()
+		local extent = box.GetVisibleExtent and box:GetVisibleExtent() or 0
+		return math.max(0, extent + motion.inset - (motion.target or motion.inset))
 	end
 
 	function list:LayoutFixedApplications()
 		local count = #self.fixedElements
 		local padding = GF.LFG_LIST_EDGE_PADDING or 2
 		local height = count > 0 and count * browseRowHeight() + padding or 0
-		if self.fixedTopInset ~= height then
-			self.fixedTopInset = height
-			box:SetPoint("TOPLEFT", parent, "TOPLEFT", GF.CONTENT_SCROLL_INSET_L or 0, -height)
-		end
-		updateBarInset(height)
-		local host = self.fixedHost
-		if not host then return end
-		host:SetWidth(scrollingList:GetLayoutWidth())
-		host:SetHeight(math.max(1, height))
-		host:SetShown(count > 0)
+		local changed = motion.target ~= height
+		local animate = canAnimate()
+		motion.target = height
+		self.fixedTopInset = height
+		if self.fixedHost then self.fixedHost:SetWidth(scrollingList:GetLayoutWidth()) end
 		for index, element in ipairs(self.fixedElements) do
 			local row = self.fixedRows[element.projectionKey]
-			row:ClearAllPoints()
-			row:SetPoint("TOPLEFT", host, "TOPLEFT", 0, -padding - (index - 1) * browseRowHeight())
-			row:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, -padding - (index - 1) * browseRowHeight())
+			local top = padding + (index - 1) * browseRowHeight()
+			if row._gfFixedTargetTop ~= top then changed = true end
+			row._gfFixedTargetTop = top
 			row:SetHeight(browseRowHeight())
+		end
+		if not animate then finishMotion(); return end
+		if changed then
+			motion.transition = { from = motion.inset, elapsed = 0,
+				duration = tonumber(style.scrollBarDuration) or 0.2 }
+			for _, element in ipairs(self.fixedElements) do
+				local row = self.fixedRows[element.projectionKey]
+				row._gfFixedFromTop = row._gfFixedTop or row._gfFixedTargetTop
+				row._gfFixedFromAlpha = row:GetAlpha()
+				placeRow(row, row._gfFixedFromTop)
+			end
+		end
+		applyInset(motion.inset)
+		if motion.transition or next(self.exitingRows) then
+			box._gfFixedApplicationInsetMotion = true
+			if not motion.driver then motion.driver = CreateFrame("Frame", nil, box) end
+			motion.driver:SetScript("OnUpdate", updateMotion)
 		end
 	end
 
 	function list:SetElements(elements, options)
 		local valid, reason, index = GF.BrowseVirtualListAdapter.ValidateElements(elements)
 		if not valid then return nil, reason, index end
+		local context = resultRowIntroContext(panel)
+		motion.snap = #elements == 0 or (motion.context ~= nil and motion.context ~= context)
+		if motion.snap then finishMotion() end
+		motion.context = context
 		local anchor = options and options.retainIdentity == true
 			and scrollingList:CaptureIdentityAnchor() or nil
 		clearReusableTable(self.fixedElements)
@@ -714,14 +807,22 @@ local function createFixedApplicationList(panel, parent, scrollingList)
 				if not isActionElement(element) then scrollingCount = scrollingCount + 1 end
 			end
 		end
+		motion.capacity = math.max(motion.capacity, #self.fixedElements)
 		for key, row in pairs(self.fixedRows) do
 			if not retained[key] then
 				self.fixedRows[key] = nil
 				row._gfFixedApplicationElement = nil
+				local paintedAlpha = row:GetAlpha()
 				BrowseScrollList.ResetResultRowIntro(row)
-				if GF.ListRow and GF.ListRow.DetachRow then GF.ListRow:DetachRow(row) end
-				row:Hide()
-				self.freeFixedRows[#self.freeFixedRows + 1] = row
+				row:SetAlpha(paintedAlpha)
+				if canAnimate() and row:IsShown() then
+					disableRowInput(row)
+					if GF.ListRow and GF.ListRow.DetachRow then GF.ListRow:DetachRow(row, { retainVisuals = true }) end
+					self.exitingRows[key] = { row = row, fromAlpha = row:GetAlpha(), elapsed = 0,
+						duration = tonumber(style.scrollBarDuration) or 0.2 }
+				else
+					recycleRow(row)
+				end
 			end
 		end
 		if #self.fixedElements > 0 and not self.fixedHost then
@@ -730,7 +831,6 @@ local function createFixedApplicationList(panel, parent, scrollingList)
 			host:SetClipsChildren(true)
 			host:EnableMouseWheel(true)
 			host:SetScript("OnMouseWheel", function(_, delta)
-				local box = scrollingList:GetScrollBox()
 				local wheel = box:GetScript("OnMouseWheel")
 				if wheel then wheel(box, delta) end
 			end)
@@ -739,19 +839,39 @@ local function createFixedApplicationList(panel, parent, scrollingList)
 		for _, element in ipairs(self.fixedElements) do
 			local row = self.fixedRows[element.projectionKey]
 			if not row then
-				row = table.remove(self.freeFixedRows)
-				if not row then
-					row = CreateFrame("Button", nil, self.fixedHost)
-					ensureBrowseRow(row)
-					row:Hide()
-					row.GetElementData = function(frame) return frame._gfFixedApplicationElement end
+				local exit = self.exitingRows[element.projectionKey]
+				if exit then
+					row = exit.row
+					self.exitingRows[element.projectionKey] = nil
+					restoreRowInput(row)
+					row._gfFixedTargetTop = nil
+				else
+					-- Bound simultaneous exits during bursts of different IDs.
+					if #self.freeFixedRows == 0 and motion.allocatedRows >= 2 * motion.capacity then
+						local oldestKey, oldestElapsed
+						for key, pending in pairs(self.exitingRows) do
+							if not oldestElapsed or pending.elapsed > oldestElapsed then
+								oldestKey, oldestElapsed = key, pending.elapsed
+							end
+						end
+						if oldestKey then releaseExit(oldestKey) end
+					end
+					row = table.remove(self.freeFixedRows)
+					if not row then
+						row = CreateFrame("Button", nil, self.fixedHost)
+						motion.allocatedRows = motion.allocatedRows + 1
+						ensureBrowseRow(row)
+						row:Hide()
+						row.GetElementData = function(frame) return frame._gfFixedApplicationElement end
+					end
+					row:SetAlpha(canAnimate() and 0 or 1)
 				end
 				self.fixedRows[element.projectionKey] = row
 			end
 			row._gfFixedApplicationElement = element
 		end
-		-- Size the lower viewport before measuring its trailing quick-create row.
-		-- Capture its anchor before the resize, which can clamp the old offset.
+		-- Publish once. The action extent uses the final viewport while native
+		-- geometry interpolates; animation frames never rebuild this provider.
 		self:LayoutFixedApplications()
 		for _, element in ipairs(self.scrollingElements) do
 			if isActionElement(element) then element.resultCount = scrollingCount end
@@ -761,6 +881,7 @@ local function createFixedApplicationList(panel, parent, scrollingList)
 		for _, element in ipairs(self.fixedElements) do
 			BrowseScrollList.BindResultRow(self.fixedRows[element.projectionKey], element, panel)
 		end
+		motion.snap = nil
 		return provider
 	end
 
@@ -820,6 +941,9 @@ function BrowseScrollList.Create(panel, parent, opts)
 				local scrollBox = scrollList and scrollList:GetScrollBox()
 				local visibleExtent = scrollBox and scrollBox.GetVisibleExtent
 					and scrollBox:GetVisibleExtent() or 0
+				if scrollList and scrollList.GetTargetVisibleExtent then
+					visibleExtent = scrollList:GetTargetVisibleExtent()
+				end
 				local extent, isExpanded =
 					BrowseScrollList.CalculateResultActionExtent(
 					visibleExtent,

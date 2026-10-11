@@ -4,7 +4,7 @@ U1RegisterAddon("Cell", {
     tags = { TAG_RAID },
     icon = [[Interface\AddOns\Cell\Media\icon]],
     desc = LOCALE_zhCN and "目前最强大团队框架插件。" or "目前最強大團隊框架插件。",
-    nopic = 1,
+    pics = 1,
     defaultEnable = 0,
 
     {

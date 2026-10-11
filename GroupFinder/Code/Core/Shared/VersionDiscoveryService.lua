@@ -9,7 +9,7 @@ local RELEASE_CHANNEL = "S"
 local REQUIRED_CONFIRMATIONS = 2
 local STATUS_TTL_SECONDS = 30 * 24 * 60 * 60
 local RESPONSE_COOLDOWN_SECONDS = 10
-local FALLBACK_ADDON_VERSION = "3.0.8"
+local FALLBACK_ADDON_VERSION = "3.0.9"
 
 local ALLOWED_DISTRIBUTIONS = {
 	PARTY = true,
@@ -375,20 +375,10 @@ local function statusIdentity(status)
 end
 
 function Service:ShowVersionNotification(version)
-	local currentVersion = getAddonVersion()
-	local L = GF.L or {}
-	local formatText = L.VERSION_DISCOVERY_CHAT_FMT
-		or "New version %s found. Current version %s. Please update to the latest version!"
-	local ok, message = pcall(
-		string.format,
-		formatText,
-		version,
-		currentVersion)
-	if ok and type(GF.ShowStatusMessage) == "function" then
-		GF.ShowStatusMessage(message)
-		return true
-	end
-	return false
+	-- lnui
+	-- 不再在聊天框输出“发现新版，请更新”提示。
+	-- 版本发现与状态记录逻辑保持不变，仅禁用提示输出。
+	return true
 end
 
 function Service:NotifyConfirmedVersion(version, store)

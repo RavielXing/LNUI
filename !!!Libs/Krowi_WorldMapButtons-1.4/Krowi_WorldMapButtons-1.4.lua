@@ -1,10 +1,3 @@
---[[
-    Copyright (c) 2020 Krowi
-    Licensed under the terms of the LICENSE file in this repository.
-]]
-
----@diagnostic disable: undefined-global
-
 local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 11);
 
 if not lib then
@@ -14,12 +7,11 @@ end
 local version = (GetBuildInfo());
 local major = string.match(version, "(%d+)%.(%d+)%.(%d+)(%w?)");
 major = tonumber(major);
--- WoW Forever reports a 1.x build but ships the retail world map
+
 lib.IsForever = major <= 3 and WorldMapTrackingPinButtonMixin ~= nil;
 lib.HasNoOverlay = major <= 3 and not lib.IsForever;
 lib.IsMainline = major >= 11 or lib.IsForever;
 
--- Forever moves the map pin button to the top-left corner, so the buttons stack from there
 if lib.IsForever then
 	lib.AnchorPoint, lib.XOffset, lib.YOffset = "TOPLEFT", 3, 0;
 else
@@ -61,7 +53,6 @@ local function HookDefaultButtons()
 	end
 
 	for _, f in next, WorldMapFrame.overlayFrames do
-		-- Forever keeps the tracking options button next to the nav bar
 		if not lib.IsForever and IsTrackingOptionsButton(f) then
 			tinsert(lib.Buttons, f);
 		end
@@ -110,8 +101,6 @@ function lib:Add(templateName, templateType)
 	return AddButton(button);
 end
 
--- handle upgrades
-
 if oldminor and oldminor == 1 then
 	lib.Buttons = lib.buttons;
 end
@@ -125,7 +114,6 @@ if oldminor and oldminor == 3 then
 	end
 end
 
--- Older minors treated Forever as Classic Era: they adopted the tracking options button and parented buttons to the ScrollContainer
 if oldminor and oldminor < 11 and lib.IsForever and lib.Buttons then
 	for i = #lib.Buttons, 1, -1 do
 		local button = lib.Buttons[i];
@@ -133,7 +121,7 @@ if oldminor and oldminor < 11 and lib.IsForever and lib.Buttons then
 			tremove(lib.Buttons, i);
 		elseif button:GetParent() == WorldMapFrame.ScrollContainer then
 			button:SetParent(WorldMapFrame);
-			button:SetFrameStrata("HIGH"); -- same strata as Blizzard's map buttons
+			button:SetFrameStrata("HIGH");
 		end
 	end
 end

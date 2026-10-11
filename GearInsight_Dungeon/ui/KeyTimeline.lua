@@ -238,6 +238,12 @@ local function ensureHud()
         GearInsightDB = GearInsightDB or {}
         GearInsightDB.keyTimelinePos = { point = point, x = x, y = y }
     end)
+    -- 右下角三条纹：等比缩放，和设置页「时间轴大小」滑条同一个存档键 keyTimelineScale（10-08 用户）。
+    -- ⛔ 只在解锁时显示（applyLock 里切）：锁定时整条不接鼠标，把手也不能挡姓名板。
+    if GearInsight.AddResizeGrip then
+        GearInsight:AddResizeGrip(f, { mode = "scale", key = "keyTimeline", dbKey = "keyTimelineScale", minS = 0.8, maxS = 2.0 })
+        f._giResizeGrip:Hide()
+    end
 
     f.line1 = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     f.line1:SetPoint("TOPLEFT", 10, -6)
@@ -308,6 +314,7 @@ end
 -- ── 位置锁定 / 解锁 / 复位（bug #108）──────────────────────────────────
 local function applyLock(f)
     f:EnableMouse(unlocked)
+    if f._giResizeGrip then f._giResizeGrip:SetShown(unlocked) end
     if unlocked then
         f:SetBackdropColor(0.10, 0.35, 0.16, 0.85)      -- 绿：解锁中，可拖
     else

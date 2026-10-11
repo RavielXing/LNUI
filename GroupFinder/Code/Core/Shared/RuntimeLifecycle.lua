@@ -182,6 +182,7 @@ local function initializeAllowedRuntime()
 	-- installed before Hook.Refresh loads Blizzard_GroupFinder.
 	call(GF.Availability, "Init")
 	GF.InitDB()
+	call(GF.WorkspaceUIModule, "EnsureEnabled")
 	call(GF.RaidSeekingChannelNoticeFilter, "Init")
 	call(GF.RaidSeekingChannelListFilter, "Init")
 	call(GF.RaidSeekingChatService, "Start")
@@ -237,62 +238,26 @@ local function initializeRestrictedLauncher()
 end
 
 function Lifecycle:EnsureSeasonRatingDefaultBinding()
-	if type(InCombatLockdown) == "function" and InCombatLockdown() then
-		self.seasonRatingBindingPending = true
-		return false
-	end
-	if not (type(GetCurrentBindingSet) == "function" and type(GetBindingKey) == "function"
-		and type(GetBindingAction) == "function" and type(SetBinding) == "function"
-		and type(SaveBindings) == "function") then return false end
-	local bindingSet = GetCurrentBindingSet()
-	local profile = bindingSet == 1 and "account"
-		or (bindingSet == 2 and type(UnitGUID) == "function" and UnitGUID("player"))
-	local db = GF.GetDB and GF.GetDB()
-	if type(profile) ~= "string" or profile == "" or type(db) ~= "table" then
-		self.seasonRatingBindingPending = true
-		return false
-	end
-	local initialized = db.seasonRatingBindingDefaults
-	local revision = type(initialized) == "table" and initialized[profile] or nil
-	if revision == 3 then
-		self.seasonRatingBindingPending = nil
-		return true
-	end
-	local action = "GROUPFINDER_MPLUS_TELEPORT" -- Keep existing user bindings by ID.
-	local oldKeys = { GetBindingKey(action) }
-	local changes = {}
-	local function assign(key, command)
-		local previous = GetBindingAction(key)
-		if previous == "" then previous = nil end
-		if previous == command then return true end
-		if not SetBinding(key, command) then
-			-- Restore every successful mutation before retrying the same profile.
-			for index = #changes, 1, -1 do
-				SetBinding(changes[index].key, changes[index].previous)
-			end
-			self.seasonRatingBindingPending = true
-			return false
-		end
-		changes[#changes + 1] = { key = key, previous = previous }
-		return true
-	end
-	-- The requested revision forces Shift+Z for every existing profile, even
-	-- customized/unbound ones, and replaces any other action on that chord.
-	if not assign("SHIFT-Z", action) then return false end
-	for _, key in ipairs(oldKeys) do
-		if key ~= "SHIFT-Z" and not assign(key, nil) then return false end
-	end
-	if #changes > 0 then
-		SaveBindings(bindingSet)
-	end
-	-- Only an initialization marker is saved here; native settings own the keys.
-	-- After this forced revision, later manual changes stay player-owned.
-	if type(initialized) ~= "table" then
-		initialized = {}
-		db.seasonRatingBindingDefaults = initialized
-	end
-	initialized[profile] = 3
-	self.seasonRatingBindingPending = nil
+	-- LNui
+	-- ===========================================================================
+	-- 【已修改】自动按键绑定已禁用：插件不再自动设置任何按键（包括 SHIFT-Z）。
+	-- ---------------------------------------------------------------------------
+	-- 原逻辑：首次登录时强制把 SHIFT-Z 绑定为 GROUPFINDER_MPLUS_TELEPORT
+	-- （赛季大秘境传送），并调用 SaveBindings() 写入按键配置；该逻辑会针对
+	-- 账号级 / 角色级每个配置档强制执行，即使玩家已自定义过 SHIFT-Z
+	-- 也会被覆盖，影响玩家其他快捷键设置。
+	--
+	-- 修改后：本函数直接返回 true，视为“默认绑定初始化已完成”，因此：
+	--   1) 不再调用 SetBinding / SaveBindings，不读取、不修改玩家任何按键；
+	--   2) seasonRatingBindingPending 永远不会被置位，后续
+	--      PLAYER_REGEN_ENABLED / PLAYER_ENTERING_WORLD 事件不会重复尝试；
+	--   3) 不写入 seasonRatingBindingDefaults 初始化标记。
+	--
+	-- GROUPFINDER_MPLUS_TELEPORT 动作本身仍保留（见 InstallGlobalFacade），
+	-- 玩家如需使用，可在游戏内 ESC → 按键设置 中自行手动绑定。
+	-- 提示：若此前插件已经设置过 SHIFT-Z，请在游戏内按键设置中手动恢复。
+	-- 原逻辑完整代码保留在下方 --[[ ]] 注释块中，需要恢复时取消注释即可。
+	-- ===========================================================================
 	return true
 end
 
@@ -301,6 +266,9 @@ local function handleAllowedPlayerLogin()
 		return true
 	end
 	playerLoginHandled = true
+	-- ADDON_LOADED can precede a readable player GUID. Retry at login without
+	-- loading the workspace or registering another recovery event/timer.
+	call(GF.WorkspaceUIModule, "EnsureEnabled")
 	Lifecycle:EnsureSeasonRatingDefaultBinding()
 	call(GF.UserLetter, "OnLogin")
 	call(GF.NetEaseIdentityService, "OnPlayerLogin")

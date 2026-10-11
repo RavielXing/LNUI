@@ -6,7 +6,7 @@ U1RegisterAddon("TipTac", {
     tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\TipTac\media\tiptac_logo]],
     desc = LOCALE_zhCN and "高度可定制的提示信息增强插件。" or "高度可定製的提示信息增強插件。",
-    nopic = 1,
+    pics = 1,
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",

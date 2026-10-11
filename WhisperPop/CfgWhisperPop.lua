@@ -7,6 +7,7 @@
     tags = { TAG_CHAT,},
     icon = "Interface\\Icons\\INV_Letter_04",
     desc = LOCALE_zhCN and "可以记录玩家收到和发送的所有密语信息。" or "可以記錄玩家收到和發送的所有密語信息。",
+    pics = 1,
 
     toggle = function(name, info, enable, justload)
         if justload and WhisperPopNotifyButton then

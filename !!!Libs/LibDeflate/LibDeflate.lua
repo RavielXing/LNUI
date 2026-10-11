@@ -1,79 +1,6 @@
---[[--
-LibDeflate 1.0.0-release <br>
-Pure Lua compressor and decompressor with high compression ratio using
-DEFLATE/zlib format.
-
-@file LibDeflate.lua
-@author Haoqian He (Github: SafeteeWoW; World of Warcraft: Safetyy-Illidan(US))
-@copyright LibDeflate <2018> Haoqian He
-@license GNU General Public License Version 3 or later
-
-This library is implemented according to the following specifications. <br>
-Report a bug if LibDeflate is not fully compliant with those specs. <br>
-Both compressors and decompressors have been implemented in the library.<br>
-1. RFC1950: DEFLATE Compressed Data Format Specification version 1.3 <br>
-https://tools.ietf.org/html/rfc1951 <br>
-2. RFC1951: ZLIB Compressed Data Format Specification version 3.3 <br>
-https://tools.ietf.org/html/rfc1950 <br>
-
-This library requires Lua 5.1/5.2/5.3 interpreter or LuaJIT v2.0+. <br>
-This library does not have any dependencies. <br>
-<br>
-This file "LibDeflate.lua" is the only source file of
-the library. <br>
-Submit suggestions or report bugs to
-https://github.com/safeteeWow/LibDeflate/issues
-]]
-
---[[
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see https://www.gnu.org/licenses/.
-
-Credits:
-1. zlib, by Jean-loup Gailly (compression) and Mark Adler (decompression).
-	http://www.zlib.net/
-	Licensed under zlib License. http://www.zlib.net/zlib_license.html
-	For the compression algorithm.
-2. puff, by Mark Adler. https://github.com/madler/zlib/tree/master/contrib/puff
-	Licensed under zlib License. http://www.zlib.net/zlib_license.html
-	For the decompression algorithm.
-3. LibCompress, by jjsheets and Galmok of European Stormrage (Horde)
-	https://www.wowace.com/projects/libcompress
-	Licensed under GPLv2.
-	https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-	For the code to create customized codec.
-4. WeakAuras2,
-	https://github.com/WeakAuras/WeakAuras2
-	Licensed under GPLv2.
-	For the 6bit encoding and decoding.
-]]
-
---[[
-	Curseforge auto-packaging replacements:
-
-	Project Date: 2018-07-29T18:58:38Z
-	Project Hash: 420f583c8c1ad0d4fc12398c86e99a65cf37a79a
-	Project Version: 1.0.0-release
---]]
-
 local LibDeflate
 
 do
-	-- Semantic version. all lowercase.
-	-- Suffix can be alpha1, alpha2, beta1, beta2, rc1, rc2, etc.
-	-- NOTE: Two version numbers needs to modify.
-	-- 1. On the top of LibDeflate.lua
-	-- 2. HERE
 	local _VERSION = "1.0.0-release"
 
 	local _COPYRIGHT =
@@ -81,21 +8,15 @@ do
 	.." Copyright (C) 2018 Haoqian He."
 	.." License GPLv3+: GNU GPL version 3 or later"
 
-	-- Register in the World of Warcraft library "LibStub" if detected.
 	if LibStub then
 		local MAJOR, MINOR = "LibDeflate", -1
-		-- When MAJOR is changed, I should name it as LibDeflate2
 		local lib, minor = LibStub:GetLibrary(MAJOR, true)
-		if lib and minor and minor >= MINOR then -- No need to update.
+		if lib and minor and minor >= MINOR then
 			return lib
-		else -- Update or first time register
+		else
 			LibDeflate = LibStub:NewLibrary(MAJOR, _VERSION)
-			-- NOTE: It is important that new version has implemented
-			-- all exported APIs and tables in the old version,
-			-- so the old library is fully garbage collected,
-			-- and we 100% ensure the backward compatibility.
 		end
-	else -- "LibStub" is not detected.
+	else
 		LibDeflate = {}
 	end
 
@@ -103,7 +24,6 @@ do
 	LibDeflate._COPYRIGHT = _COPYRIGHT
 end
 
--- localize Lua api for faster access.
 local assert = assert
 local error = error
 local pairs = pairs
@@ -116,116 +36,54 @@ local table_concat = table.concat
 local table_sort = table.sort
 local tostring = tostring
 local type = type
-
--- Converts i to 2^i, (0<=i<=32)
--- This is used to implement bit left shift and bit right shift.
--- "x >> y" in C:   "(x-x%_pow2[y])/_pow2[y]" in Lua
--- "x << y" in C:   "x*_pow2[y]" in Lua
 local _pow2 = {}
-
--- Converts any byte to a character, (0<=byte<=255)
 local _byte_to_char = {}
-
--- _reverseBitsTbl[len][val] stores the bit reverse of
--- the number with bit length "len" and value "val"
--- For example, decimal number 6 with bits length 5 is binary 00110
--- It's reverse is binary 01100,
--- which is decimal 12 and 12 == _reverseBitsTbl[5][6]
--- 1<=len<=9, 0<=val<=2^len-1
--- The reason for 1<=len<=9 is that the max of min bitlen of huffman code
--- of a huffman alphabet is 9?
 local _reverse_bits_tbl = {}
-
--- Convert a LZ77 length (3<=len<=258) to
--- a deflate literal/LZ77_length code (257<=code<=285)
 local _length_to_deflate_code = {}
-
--- convert a LZ77 length (3<=len<=258) to
--- a deflate literal/LZ77_length code extra bits.
 local _length_to_deflate_extra_bits = {}
-
--- Convert a LZ77 length (3<=len<=258) to
--- a deflate literal/LZ77_length code extra bit length.
 local _length_to_deflate_extra_bitlen = {}
-
--- Convert a small LZ77 distance (1<=dist<=256) to a deflate code.
 local _dist256_to_deflate_code = {}
-
--- Convert a small LZ77 distance (1<=dist<=256) to
--- a deflate distance code extra bits.
 local _dist256_to_deflate_extra_bits = {}
-
--- Convert a small LZ77 distance (1<=dist<=256) to
--- a deflate distance code extra bit length.
 local _dist256_to_deflate_extra_bitlen = {}
-
--- Convert a literal/LZ77_length deflate code to LZ77 base length
--- The key of the table is (code - 256), 257<=code<=285
 local _literal_deflate_code_to_base_len = {
 	3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31,
 	35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258,
 }
 
--- Convert a literal/LZ77_length deflate code to base LZ77 length extra bits
--- The key of the table is (code - 256), 257<=code<=285
 local _literal_deflate_code_to_extra_bitlen = {
 	0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2,
 	3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
 }
 
--- Convert a distance deflate code to base LZ77 distance. (0<=code<=29)
 local _dist_deflate_code_to_base_dist = {
 	[0] = 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193,
 	257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145,
 	8193, 12289, 16385, 24577,
 }
 
--- Convert a distance deflate code to LZ77 bits length. (0<=code<=29)
 local _dist_deflate_code_to_extra_bitlen = {
 	[0] = 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6,
 	7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
 }
 
--- The code order of the first huffman header in the dynamic deflate block.
--- See the page 12 of RFC1951
 local _rle_codes_huffman_bitlen_order = {16, 17, 18,
 	0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
 }
 
--- The following tables are used by fixed deflate block.
--- The value of these tables are assigned at the bottom of the source.
-
--- The huffman code of the literal/LZ77_length deflate codes,
--- in fixed deflate block.
 local _fix_block_literal_huffman_code
 
--- Convert huffman code of the literal/LZ77_length to deflate codes,
--- in fixed deflate block.
 local _fix_block_literal_huffman_to_deflate_code
 
--- The bit length of the huffman code of literal/LZ77_length deflate codes,
--- in fixed deflate block.
 local _fix_block_literal_huffman_bitlen
 
--- The count of each bit length of the literal/LZ77_length deflate codes,
--- in fixed deflate block.
 local _fix_block_literal_huffman_bitlen_count
 
--- The huffman code of the distance deflate codes,
--- in fixed deflate block.
 local _fix_block_dist_huffman_code
 
--- Convert huffman code of the distance to deflate codes,
--- in fixed deflate block.
 local _fix_block_dist_huffman_to_deflate_code
 
--- The bit length of the huffman code of the distance deflate codes,
--- in fixed deflate block.
 local _fix_block_dist_huffman_bitlen
 
--- The count of each bit length of the huffman code of
--- the distance deflate codes,
--- in fixed deflate block.
 local _fix_block_dist_huffman_bitlen_count
 
 for i = 0, 255 do
@@ -246,7 +104,6 @@ for i = 1, 9 do
 		local reverse = 0
 		local value = j
 		for _ = 1, i do
-			-- The following line is equivalent to "res | (code %2)" in C.
 			reverse = reverse - reverse%2
 				+ (((reverse%2==1) or (value % 2) == 1) and 1 or 0)
 			value = (value-value%2)/2
@@ -256,8 +113,6 @@ for i = 1, 9 do
 	end
 end
 
--- The source code is written according to the pattern in the numbers
--- in RFC1951 Page10.
 do
 	local a = 18
 	local b = 16
@@ -285,8 +140,6 @@ do
 	end
 end
 
--- The source code is written according to the pattern in the numbers
--- in RFC1951 Page11.
 do
 	_dist256_to_deflate_code[1] = 0
 	_dist256_to_deflate_code[2] = 1
@@ -312,25 +165,7 @@ do
 	end
 end
 
---- Calculate the Adler-32 checksum of the string. <br>
--- See RFC1950 Page 9 https://tools.ietf.org/html/rfc1950 for the
--- definition of Adler-32 checksum.
--- @param str [string] the input string to calcuate its Adler-32 checksum.
--- @return [integer] The Adler-32 checksum, which is greater or equal to 0,
--- and less than 2^32 (4294967296).
 function LibDeflate:Adler32(str)
-	-- This function is loop unrolled by better performance.
-	--
-	-- Here is the minimum code:
-	--
-	-- local a = 1
-	-- local b = 0
-	-- for i=1, #str do
-	-- 		local s = string.byte(str, i, i)
-	-- 		a = (a+s)%65521
-	-- 		b = (b+a)%65521
-	-- 		end
-	-- return b*65536+a
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:Adler32(str):"
 			.." 'str' - string expected got '%s'."):format(type(str)), 2)
@@ -357,55 +192,10 @@ function LibDeflate:Adler32(str)
 	return (b*65536+a) % 4294967296
 end
 
--- Compare adler32 checksum.
--- adler32 should be compared with a mod to avoid sign problem
--- 4072834167 (unsigned) is the same adler32 as -222133129
 local function IsEqualAdler32(actual, expected)
 	return (actual % 4294967296) == (expected % 4294967296)
 end
 
---- Create a preset dictionary.
---
--- This function is not fast, and the memory consumption of the produced
--- dictionary is about 50 times of the input string. Therefore, it is suggestted
--- to run this function only once in your program.
---
--- It is very important to know that if you do use a preset dictionary,
--- compressors and decompressors MUST USE THE SAME dictionary. That is,
--- dictionary must be created using the same string. If you update your program
--- with a new dictionary, people with the old version won't be able to transmit
--- data with people with the new version. Therefore, changing the dictionary
--- must be very careful.
---
--- The parameters "strlen" and "adler32" add a layer of verification to ensure
--- the parameter "str" is not modified unintentionally during the program
--- development.
---
--- @usage local dict_str = "1234567890"
---
--- -- print(dict_str:len(), LibDeflate:Adler32(dict_str))
--- -- Hardcode the print result below to verify it to avoid acciently
--- -- modification of 'str' during the program development.
--- -- string length: 10, Adler-32: 187433486,
--- -- Don't calculate string length and its Adler-32 at run-time.
---
--- local dict = LibDeflate:CreateDictionary(dict_str, 10, 187433486)
---
--- @param str [string] The string used as the preset dictionary. <br>
--- You should put stuffs that frequently appears in the dictionary
--- string and preferablely put more frequently appeared stuffs toward the end
--- of the string. <br>
--- Empty string and string longer than 32768 bytes are not allowed.
--- @param strlen [integer] The length of 'str'. Please pass in this parameter
--- as a hardcoded constant, in order to verify the content of 'str'. The value
--- of this parameter should be known before your program runs.
--- @param adler32 [integer] The Adler-32 checksum of 'str'. Please pass in this
--- parameter as a hardcoded constant, in order to verify the content of 'str'.
--- The value of this parameter should be known before your program runs.
--- @return  [table] The dictionary used for preset dictionary compression and
--- decompression.
--- @raise error if 'strlen' does not match the length of 'str',
--- or if 'adler32' does not match the Adler-32 checksum of 'str'.
 function LibDeflate:CreateDictionary(str, strlen, adler32)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:CreateDictionary(str, strlen, adler32):"
@@ -498,10 +288,6 @@ function LibDeflate:CreateDictionary(str, strlen, adler32)
 	return dictionary
 end
 
--- Check if the dictionary is valid.
--- @param dictionary The preset dictionary for compression and decompression.
--- @return true if valid, false if not valid.
--- @return if not valid, the error message.
 local function IsValidDictionary(dictionary)
 	if type(dictionary) ~= "table" then
 		return false, ("'dictionary' - table expected got '%s'.")
@@ -521,46 +307,6 @@ local function IsValidDictionary(dictionary)
 	return true, ""
 end
 
---[[
-	key of the configuration table is the compression level,
-	and its value stores the compression setting.
-	These numbers come from zlib source code.
-
-	Higher compression level usually means better compression.
-	(Because LibDeflate uses a simplified version of zlib algorithm,
-	there is no guarantee that higher compression level does not create
-	bigger file than lower level, but I can say it's 99% likely)
-
-	Be careful with the high compression level. This is a pure lua
-	implementation compressor/decompressor, which is significant slower than
-	a C/C++ equivalant compressor/decompressor. Very high compression level
-	costs significant more CPU time, and usually compression size won't be
-	significant smaller when you increase compression level by 1, when the
-	level is already very high. Benchmark yourself if you can afford it.
-
-	See also https://github.com/madler/zlib/blob/master/doc/algorithm.txt,
-	https://github.com/madler/zlib/blob/master/deflate.c for more information.
-
-	The meaning of each field:
-	@field 1 use_lazy_evaluation:
-		true/false. Whether the program uses lazy evaluation.
-		See what is "lazy evaluation" in the link above.
-		lazy_evaluation improves ratio, but relatively slow.
-	@field 2 good_prev_length:
-		Only effective if lazy is set, Only use 1/4 of max_chain,
-		if prev length of lazy match is above this.
-	@field 3 max_insert_length/max_lazy_match:
-		If not using lazy evaluation,
-		insert new strings in the hash table only if the match length is not
-		greater than this length.
-		If using lazy evaluation, only continue lazy evaluation,
-		if previous match length is strictly smaller than this value.
-	@field 4 nice_length:
-		Number. Don't continue to go down the hash chain,
-		if match length is above this.
-	@field 5 max_chain:
-		Number. The maximum number of hash chains we look.
---]]
 local _compression_level_configs = {
 	[0] = {false, nil, 0, 0, 0}, -- level 0, no compression
 	[1] = {false, nil, 4, 8, 4}, -- level 1, similar to zlib level 1
@@ -572,17 +318,8 @@ local _compression_level_configs = {
 	[7] = {true, 8,	32,	128, 256}, -- (SLOW) level 7, similar to zlib level 7
 	[8] = {true, 32, 128, 258, 1024} , --(SLOW) level 8,similar to zlib level 8
 	[9] = {true, 32, 258, 258, 4096},
-		-- (VERY SLOW) level 9, similar to zlib level 9
 }
 
--- Check if the compression/decompression arguments is valid
--- @param str The input string.
--- @param check_dictionary if true, check if dictionary is valid.
--- @param dictionary The preset dictionary for compression and decompression.
--- @param check_configs if true, check if config is valid.
--- @param configs The compression configuration table
--- @return true if valid, false if not valid.
--- @return if not valid, the error message.
 local function IsValidArguments(str,
 	check_dictionary, dictionary,
 	check_configs, configs)
@@ -625,46 +362,22 @@ local function IsValidArguments(str,
 	return true, ""
 end
 
-
-
---[[ --------------------------------------------------------------------------
-	Compress code
---]] --------------------------------------------------------------------------
-
--- partial flush to save memory
 local _FLUSH_MODE_MEMORY_CLEANUP = 0
--- full flush with partial bytes
 local _FLUSH_MODE_OUTPUT = 1
--- write bytes to get to byte boundary
 local _FLUSH_MODE_BYTE_BOUNDARY = 2
--- no flush, just get num of bits written so far
 local _FLUSH_MODE_NO_FLUSH = 3
 
---[[
-	Create an empty writer to easily write stuffs as the unit of bits.
-	Return values:
-	1. WriteBits(code, bitlen):
-	2. WriteString(str):
-	3. Flush(mode):
---]]
 local function CreateWriter()
 	local buffer_size = 0
 	local cache = 0
 	local cache_bitlen = 0
 	local total_bitlen = 0
 	local buffer = {}
-	-- When buffer is big enough, flush into result_buffer to save memory.
 	local result_buffer = {}
-
-	-- Write bits with value "value" and bit length of "bitlen" into writer.
-	-- @param value: The value being written
-	-- @param bitlen: The bit length of "value"
-	-- @return nil
 	local function WriteBits(value, bitlen)
 		cache = cache + value * _pow2[cache_bitlen]
 		cache_bitlen = cache_bitlen + bitlen
 		total_bitlen = total_bitlen + bitlen
-		-- Only bulk to buffer every 4 bytes. This is quicker.
 		if cache_bitlen >= 32 then
 			buffer_size = buffer_size + 1
 			buffer[buffer_size] =
@@ -678,9 +391,6 @@ local function CreateWriter()
 		end
 	end
 
-	-- Write the entire string into the writer.
-	-- @param str The string being written
-	-- @return nil
 	local function WriteString(str)
 		for _ = 1, cache_bitlen, 8 do
 			buffer_size = buffer_size + 1
@@ -693,13 +403,6 @@ local function CreateWriter()
 		total_bitlen = total_bitlen + #str*8
 	end
 
-	-- Flush current stuffs in the writer and return it.
-	-- This operation will free most of the memory.
-	-- @param mode See the descrtion of the constant and the source code.
-	-- @return The total number of bits stored in the writer right now.
-	-- for byte boundary mode, it includes the padding bits.
-	-- for output mode, it does not include padding bits.
-	-- @return Return the outputs if mode is output.
 	local function FlushWriter(mode)
 		if mode == _FLUSH_MODE_NO_FLUSH then
 			return total_bitlen
@@ -707,14 +410,9 @@ local function CreateWriter()
 
 		if mode == _FLUSH_MODE_OUTPUT
 			or mode == _FLUSH_MODE_BYTE_BOUNDARY then
-			-- Full flush, also output cache.
-			-- Need to pad some bits if cache_bitlen is not multiple of 8.
 			local padding_bitlen = (8 - cache_bitlen % 8) % 8
 
 			if cache_bitlen > 0 then
-				-- padding with all 1 bits, mainly because "\000" is not
-				-- good to be tranmitted. I do this so "\000" is a little bit
-				-- less frequent.
 				cache = cache - _pow2[cache_bitlen]
 					+ _pow2[cache_bitlen+padding_bitlen]
 				for _ = 1, cache_bitlen, 8 do
@@ -747,14 +445,6 @@ local function CreateWriter()
 	return WriteBits, WriteString, FlushWriter
 end
 
--- Push an element into a max heap
--- @param heap A max heap whose max element is at index 1.
--- @param e The element to be pushed. Assume element "e" is a table
---  and comparison is done via its first entry e[1]
--- @param heap_size current number of elements in the heap.
---  NOTE: There may be some garbage stored in
---  heap[heap_size+1], heap[heap_size+2], etc..
--- @return nil
 local function MinHeapPush(heap, e, heap_size)
 	heap_size = heap_size + 1
 	heap[heap_size] = e
@@ -771,11 +461,6 @@ local function MinHeapPush(heap, e, heap_size)
 	end
 end
 
--- Pop an element from a max heap
--- @param heap A max heap whose max element is at index 1.
--- @param heap_size current number of elements in the heap.
--- @return the poped element
--- Note: This function does not change table size of "heap" to save CPU time.
 local function MinHeapPop(heap, heap_size)
 	local top = heap[1]
 	local e = heap[heap_size]
@@ -818,14 +503,6 @@ local function MinHeapPop(heap, heap_size)
 	return top
 end
 
--- Deflate defines a special huffman tree, which is unique once the bit length
--- of huffman code of all symbols are known.
--- @param bitlen_count Number of symbols with a specific bitlen
--- @param symbol_bitlen The bit length of a symbol
--- @param max_symbol The max symbol among all symbols,
---		which is (number of symbols - 1)
--- @param max_bitlen The max huffman bit length among all symbols.
--- @return The huffman code of all symbols.
 local function GetHuffmanCodeFromBitlen(bitlen_counts, symbol_bitlens
 		, max_symbol, max_bitlen)
 	local huffman_code = 0
@@ -840,12 +517,7 @@ local function GetHuffmanCodeFromBitlen(bitlen_counts, symbol_bitlens
 		if bitlen then
 			huffman_code = next_codes[bitlen]
 			next_codes[bitlen] = huffman_code + 1
-
-			-- Reverse the bits of huffman code,
-			-- because most signifant bits of huffman code
-			-- is stored first into the compressed data.
-			-- @see RFC1951 Page5 Section 3.1.1
-			if bitlen <= 9 then -- Have cached reverse for small bitlen.
+			if bitlen <= 9 then
 				symbol_huffman_codes[symbol] =
 					_reverse_bits_tbl[bitlen][huffman_code]
 			else
@@ -864,25 +536,11 @@ local function GetHuffmanCodeFromBitlen(bitlen_counts, symbol_bitlens
 	return symbol_huffman_codes
 end
 
--- A helper function to sort heap elements
--- a[1], b[1] is the huffman frequency
--- a[2], b[2] is the symbol value.
 local function SortByFirstThenSecond(a, b)
 	return a[1] < b[1] or
 		(a[1] == b[1] and a[2] < b[2])
 end
 
--- Calculate the huffman bit length and huffman code.
--- @param symbol_count: A table whose table key is the symbol, and table value
---		is the symbol frenquency (nil means 0 frequency).
--- @param max_bitlen: See description of return value.
--- @param max_symbol: The maximum symbol
--- @return a table whose key is the symbol, and the value is the huffman bit
---		bit length. We guarantee that all bit length <= max_bitlen.
---		For 0<=symbol<=max_symbol, table value could be nil if the frequency
---		of the symbol is 0 or nil.
--- @return a table whose key is the symbol, and the value is the huffman code.
--- @return a number indicating the maximum symbol whose bitlen is not 0.
 local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 	local heap_size
 	local max_non_zero_bitlen_symbol = -1
@@ -891,13 +549,6 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 	local symbol_bitlens = {}
 	local symbol_codes = {}
 	local bitlen_counts = {}
-
-	--[[
-		tree[1]: weight, temporarily used as parent and bitLengths
-		tree[2]: symbol
-		tree[3]: left child
-		tree[4]: right child
-	--]]
 	local number_unique_symbols = 0
 	for symbol, count in pairs(symbol_counts) do
 		number_unique_symbols = number_unique_symbols + 1
@@ -905,13 +556,8 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 	end
 
 	if (number_unique_symbols == 0) then
-		-- no code.
 		return {}, {}, -1
 	elseif (number_unique_symbols == 1) then
-		-- Only one code. In this case, its huffman code
-		-- needs to be assigned as 0, and bit length is 1.
-		-- This is the only case that the return result
-		-- represents an imcomplete huffman tree.
 		local symbol = leafs[1][2]
 		symbol_bitlens[symbol] = 1
 		symbol_codes[symbol] = 0
@@ -924,7 +570,6 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 		end
 
 		while (heap_size > 1) do
-			-- Note: pop does not change table size of heap
 			local leftChild = MinHeapPop(heap, heap_size)
 			heap_size = heap_size - 1
 			local rightChild = MinHeapPop(heap, heap_size)
@@ -935,15 +580,13 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 			heap_size = heap_size + 1
 		end
 
-		-- Number of leafs whose bit length is greater than max_len.
 		local number_bitlen_overflow = 0
 
-		-- Calculate bit length of all nodes
-		local fifo = {heap[1], 0, 0, 0} -- preallocate some spaces.
+		local fifo = {heap[1], 0, 0, 0}
 		local fifo_size = 1
 		local index = 1
 		heap[1][1] = 0
-		while (index <= fifo_size) do -- Breath first search
+		while (index <= fifo_size) do
 			local e = fifo[index]
 			local bitlen = e[1]
 			local symbol = e[2]
@@ -974,17 +617,13 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 			end
 		end
 
-		-- Resolve bit length overflow
-		-- @see ZLib/trees.c:gen_bitlen(s, desc), for reference
 		if (number_bitlen_overflow > 0) then
 			repeat
 				local bitlen = max_bitlen - 1
 				while ((bitlen_counts[bitlen] or 0) == 0) do
 					bitlen = bitlen - 1
 				end
-				-- move one leaf down the tree
 				bitlen_counts[bitlen] = bitlen_counts[bitlen] - 1
-				-- move one overflow item as its brother
 				bitlen_counts[bitlen+1] = (bitlen_counts[bitlen+1] or 0) + 2
 				bitlen_counts[max_bitlen] = bitlen_counts[max_bitlen] - 1
 				number_bitlen_overflow = number_bitlen_overflow - 2
@@ -1008,18 +647,6 @@ local function GetHuffmanBitlenAndCode(symbol_counts, max_bitlen, max_symbol)
 	end
 end
 
--- Calculate the first huffman header in the dynamic huffman block
--- @see RFC1951 Page 12
--- @param lcode_bitlen: The huffman bit length of literal/LZ77_length.
--- @param max_non_zero_bitlen_lcode: The maximum literal/LZ77_length symbol
---		whose huffman bit length is not zero.
--- @param dcode_bitlen: The huffman bit length of LZ77 distance.
--- @param max_non_zero_bitlen_dcode: The maximum LZ77 distance symbol
---		whose huffman bit length is not zero.
--- @return The run length encoded codes.
--- @return The extra bits. One entry for each rle code that needs extra bits.
---		(code == 16 or 17 or 18).
--- @return The count of appearance of each rle codes.
 local function RunLengthEncodeHuffmanBitlen(
 		lcode_bitlens,
 		max_non_zero_bitlen_lcode,
@@ -1033,9 +660,6 @@ local function RunLengthEncodeHuffmanBitlen(
 	local prev = nil
 	local count = 0
 
-	-- If there is no distance code, assume one distance code of bit length 0.
-	-- RFC1951: One distance code of zero bits means that
-	-- there are no distance codes used at all (the data is all literals).
 	max_non_zero_bitlen_dcode = (max_non_zero_bitlen_dcode < 0)
 			and 0 or max_non_zero_bitlen_dcode
 	local max_code = max_non_zero_bitlen_lcode+max_non_zero_bitlen_dcode+1
@@ -1098,14 +722,6 @@ local function RunLengthEncodeHuffmanBitlen(
 	return rle_codes, rle_extra_bits, rle_code_counts
 end
 
--- Load the string into a table, in order to speed up LZ77.
--- Loop unrolled 16 times to speed this function up.
--- @param str The string to be loaded.
--- @param t The load destination
--- @param start str[index] will be the first character to be loaded.
--- @param end str[index] will be the last character to be loaded
--- @param offset str[index] will be loaded into t[index-offset]
--- @return t
 local function LoadStringToTable(str, t, start, stop, offset)
 	local i = start - offset
 	while i <= stop - 15 - offset do
@@ -1121,48 +737,6 @@ local function LoadStringToTable(str, t, start, stop, offset)
 	return t
 end
 
--- Do LZ77 process. This function uses the majority of the CPU time.
--- @see zlib/deflate.c:deflate_fast(), zlib/deflate.c:deflate_slow()
--- @see https://github.com/madler/zlib/blob/master/doc/algorithm.txt
--- This function uses the algorithms used above. You should read the
--- algorithm.txt above to understand what is the hash function and the
--- lazy evaluation.
---
--- The special optimization used here is hash functions used here.
--- The hash function is just the multiplication of the three consective
--- characters. So if the hash matches, it guarantees 3 characters are matched.
--- This optimization can be implemented because Lua table is a hash table.
---
--- @param level integer that describes compression level.
--- @param string_table table that stores the value of string to be compressed.
---			The index of this table starts from 1.
---			The caller needs to make sure all values needed by this function
---			are loaded.
---			Assume "str" is the origin input string into the compressor
---			str[block_start]..str[block_end+3] needs to be loaded into
---			string_table[block_start-offset]..string_table[block_end-offset]
---			If dictionary is presented, the last 258 bytes of the dictionary
---			needs to be loaded into sing_table[-257..0]
---			(See more in the description of offset.)
--- @param hash_tables. The table key is the hash value (0<=hash<=16777216=256^3)
---			The table value is an array0 that stores the indexes of the
---			input data string to be compressed, such that
---			hash == str[index]*str[index+1]*str[index+2]
---			Indexes are ordered in this array.
--- @param block_start The indexes of the input data string to be compressed.
---				that starts the LZ77 block.
--- @param block_end The indexes of the input data string to be compressed.
---				that stores the LZ77 block.
--- @param offset str[index] is stored in string_table[index-offset],
---			This offset is mainly an optimization to limit the index
---			of string_table, so lua can access this table quicker.
--- @param dictionary See LibDeflate:CreateDictionary
--- @return literal/LZ77_length deflate codes.
--- @return the extra bits of literal/LZ77_length deflate codes.
--- @return the count of each literal/LZ77 deflate code.
--- @return LZ77 distance deflate codes.
--- @return the extra bits of LZ77 distance deflate codes.
--- @return the count of each LZ77 distance deflate code.
 local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 		block_end, offset, dictionary)
 	local config = _compression_level_configs[level]
@@ -1229,10 +803,6 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 	local index = block_start
 	local index_end = block_end + (config_use_lazy and 1 or 0)
 
-	-- the zlib source code writes separate code for lazy evaluation and
-	-- not lazy evaluation, which is easier to understand.
-	-- I put them together, so it is a bit harder to understand.
-	-- because I think this is easier for me to maintain it.
 	while (index <= index_end) do
 		local string_table_index = index - offset
 		prev_len = cur_len
@@ -1283,9 +853,6 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 
 					if prev >= -257 then
 						local prev_table_index = prev-offset
-						-- NOTE for author:
-						-- j < 258 and index + j <= block_end
-						-- This is the right condition
 						while (j < 258 and index + j <= block_end) do
 							if (string_table[prev_table_index+j]
 								== string_table[string_table_index+j]) then
@@ -1296,9 +863,6 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 						end
 					else
 						local prev_table_index = dict_string_len+prev
-						-- NOTE for author:
-						-- j < 258 and index + j <= block_end
-						-- This is the right condition
 						while (j < 258 and index + j <= block_end) do
 							if (dict_string_table[prev_table_index+j]
 								== string_table[string_table_index+j]) then
@@ -1336,7 +900,7 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 			local length_extra_bits_bitlen =
 				_length_to_deflate_extra_bitlen[prev_len]
 			local dist_code, dist_extra_bits_bitlen, dist_extra_bits
-			if prev_dist <= 256 then -- have cached code for small distance.
+			if prev_dist <= 256 then
 				dist_code = _dist256_to_deflate_code[prev_dist]
 				dist_extra_bits = _dist256_to_deflate_extra_bits[prev_dist]
 				dist_extra_bits_bitlen =
@@ -1407,7 +971,6 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 		end
 	end
 
-	-- Write "end of block" symbol
 	lcode_tblsize = lcode_tblsize + 1
 	lcodes[lcode_tblsize] = 256
 	lcodes_counts[256] = (lcodes_counts[256] or 0) + 1
@@ -1416,11 +979,6 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
 		, dcodes_counts
 end
 
--- Get the header data of dynamic block.
--- @param lcodes_count The count of each literal/LZ77_length codes.
--- @param dcodes_count The count of each Lz77 distance codes.
--- @return a lots of stuffs.
--- @see RFC1951 Page 12
 local function GetBlockDynamicHuffmanHeader(lcodes_counts, dcodes_counts)
 	local lcodes_huffman_bitlens, lcodes_huffman_codes
 		, max_non_zero_bitlen_lcode =
@@ -1457,9 +1015,6 @@ local function GetBlockDynamicHuffmanHeader(lcodes_counts, dcodes_counts)
 		, dcodes_huffman_bitlens, dcodes_huffman_codes
 end
 
--- Get the size of dynamic block without writing any bits into the writer.
--- @param ... Read the source code of GetBlockDynamicHuffmanHeader()
--- @return the bit length of the dynamic block
 local function GetDynamicHuffmanBlockSize(lcodes, dcodes, HCLEN
 	, rle_codes_huffman_bitlens, rle_deflate_codes
 	, lcodes_huffman_bitlens, dcodes_huffman_bitlens)
@@ -1481,9 +1036,9 @@ local function GetDynamicHuffmanBlockSize(lcodes, dcodes, HCLEN
 		local code = lcodes[i]
 		local huffman_bitlen = lcodes_huffman_bitlens[code]
 		block_bitlen = block_bitlen + huffman_bitlen
-		if code > 256 then -- Length code
+		if code > 256 then
 			length_code_count = length_code_count + 1
-			if code > 264 and code < 285 then -- Length code with extra bits
+			if code > 264 and code < 285 then
 				local extra_bits_bitlen =
 					_literal_deflate_code_to_extra_bitlen[code-256]
 				block_bitlen = block_bitlen + extra_bits_bitlen
@@ -1492,7 +1047,7 @@ local function GetDynamicHuffmanBlockSize(lcodes, dcodes, HCLEN
 			local dist_huffman_bitlen = dcodes_huffman_bitlens[dist_code]
 			block_bitlen = block_bitlen + dist_huffman_bitlen
 
-			if dist_code > 3 then -- dist code with extra bits
+			if dist_code > 3 then
 				local dist_extra_bits_bitlen = (dist_code-dist_code%2)/2 - 1
 				block_bitlen = block_bitlen + dist_extra_bits_bitlen
 			end
@@ -1501,8 +1056,6 @@ local function GetDynamicHuffmanBlockSize(lcodes, dcodes, HCLEN
 	return block_bitlen
 end
 
--- Write dynamic block.
--- @param ... Read the source code of GetBlockDynamicHuffmanHeader()
 local function CompressDynamicHuffmanBlock(WriteBits, is_last_block
 		, lcodes, lextra_bits, dcodes, dextra_bits, HLIT, HDIST, HCLEN
 		, rle_codes_huffman_bitlens, rle_codes_huffman_codes
@@ -1510,8 +1063,8 @@ local function CompressDynamicHuffmanBlock(WriteBits, is_last_block
 		, lcodes_huffman_bitlens, lcodes_huffman_codes
 		, dcodes_huffman_bitlens, dcodes_huffman_codes)
 
-	WriteBits(is_last_block and 1 or 0, 1) -- Last block identifier
-	WriteBits(2, 2) -- Dynamic Huffman block identifier
+	WriteBits(is_last_block and 1 or 0, 1)
+	WriteBits(2, 2)
 
 	WriteBits(HLIT, 5)
 	WriteBits(HDIST, 5)
@@ -1544,24 +1097,22 @@ local function CompressDynamicHuffmanBlock(WriteBits, is_last_block
 		local huffman_code = lcodes_huffman_codes[deflate_codee]
 		local huffman_bitlen = lcodes_huffman_bitlens[deflate_codee]
 		WriteBits(huffman_code, huffman_bitlen)
-		if deflate_codee > 256 then -- Length code
+		if deflate_codee > 256 then
 			length_code_count = length_code_count + 1
 			if deflate_codee > 264 and deflate_codee < 285 then
-				-- Length code with extra bits
 				length_code_with_extra_count = length_code_with_extra_count + 1
 				local extra_bits = lextra_bits[length_code_with_extra_count]
 				local extra_bits_bitlen =
 					_literal_deflate_code_to_extra_bitlen[deflate_codee-256]
 				WriteBits(extra_bits, extra_bits_bitlen)
 			end
-			-- Write distance code
 			local dist_deflate_code = dcodes[length_code_count]
 			local dist_huffman_code = dcodes_huffman_codes[dist_deflate_code]
 			local dist_huffman_bitlen =
 				dcodes_huffman_bitlens[dist_deflate_code]
 			WriteBits(dist_huffman_code, dist_huffman_bitlen)
 
-			if dist_deflate_code > 3 then -- dist code with extra bits
+			if dist_deflate_code > 3 then
 				dist_code_with_extra_count = dist_code_with_extra_count + 1
 				local dist_extra_bits = dextra_bits[dist_code_with_extra_count]
 				local dist_extra_bits_bitlen =
@@ -1572,10 +1123,6 @@ local function CompressDynamicHuffmanBlock(WriteBits, is_last_block
 	end
 end
 
--- Get the size of fixed block without writing any bits into the writer.
--- @param lcodes literal/LZ77_length deflate codes
--- @param decodes LZ77 distance deflate codes
--- @return the bit length of the fixed block
 local function GetFixedHuffmanBlockSize(lcodes, dcodes)
 	local block_bitlen = 3
 	local length_code_count = 0
@@ -1603,9 +1150,6 @@ local function GetFixedHuffmanBlockSize(lcodes, dcodes)
 	return block_bitlen
 end
 
--- Write fixed block.
--- @param lcodes literal/LZ77_length deflate codes
--- @param decodes LZ77 distance deflate codes
 local function CompressFixedHuffmanBlock(WriteBits, is_last_block,
 		lcodes, lextra_bits, dcodes, dextra_bits)
 	WriteBits(is_last_block and 1 or 0, 1) -- Last block identifier
@@ -1643,12 +1187,6 @@ local function CompressFixedHuffmanBlock(WriteBits, is_last_block,
 	end
 end
 
--- Get the size of store block without writing any bits into the writer.
--- @param block_start The start index of the origin input string
--- @param block_end The end index of the origin input string
--- @param Total bit lens had been written into the compressed result before,
--- because store block needs to shift to byte boundary.
--- @return the bit length of the fixed block
 local function GetStoreBlockSize(block_start, block_end, total_bitlen)
 	assert(block_end-block_start+1 <= 65535)
 	local block_bitlen = 3
@@ -1660,9 +1198,6 @@ local function GetStoreBlockSize(block_start, block_end, total_bitlen)
 	return block_bitlen
 end
 
--- Write the store block.
--- @param ... lots of stuffs
--- @return nil
 local function CompressStoreBlock(WriteBits, WriteString, is_last_block, str
 	, block_start, block_end, total_bitlen)
 	assert(block_end-block_start+1 <= 65535)
@@ -1683,17 +1218,6 @@ local function CompressStoreBlock(WriteBits, WriteString, is_last_block, str
 	WriteString(str:sub(block_start, block_end))
 end
 
--- Do the deflate
--- Currently using a simple way to determine the block size
--- (This is why the compression ratio is little bit worse than zlib when
--- the input size is very large
--- The first block is 64KB, the following block is 32KB.
--- After each block, there is a memory cleanup operation.
--- This is not a fast operation, but it is needed to save memory usage, so
--- the memory usage does not grow unboundly. If the data size is less than
--- 64KB, then memory cleanup won't happen.
--- This function determines whether to use store/fixed/dynamic blocks by
--- calculating the block size of each block type and chooses the smallest one.
 local function Deflate(configs, WriteBits, WriteString, FlushWriter, str
 	, dictionary)
 	local string_table = {}
@@ -1759,7 +1283,6 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str
 
 		if level ~= 0 then
 
-			-- GetBlockLZ77 needs block_start to block_end+3 to be loaded.
 			LoadStringToTable(str, string_table, block_start, block_end + 3
 				, offset)
 			if block_start == 1 and dictionary then
@@ -1842,10 +1365,6 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str
 
 		assert(bitlen_written == total_bitlen)
 
-		-- Memory clean up, so memory consumption does not always grow linearly
-		-- , even if input string is > 64K.
-		-- Not a very efficient operation, but this operation won't happen
-		-- when the input data size is less than 64K.
 		if not is_last_block then
 			local j
 			if dictionary and block_start == 1 then
@@ -1885,20 +1404,6 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str
 	end
 end
 
---- The description to compression configuration table. <br>
--- Any field can be nil to use its default. <br>
--- Table with keys other than those below is an invalid table.
--- @class table
--- @name compression_configs
--- @field level The compression level ranged from 0 to 9. 0 is no compression.
--- 9 is the slowest but best compression. Use nil for default level.
--- @field strategy The compression strategy. "fixed" to only use fixed deflate
--- compression block. "dynamic" to only use dynamic block. "huffman_only" to
--- do no LZ77 compression. Only do huffman compression.
-
-
--- @see LibDeflate:CompressDeflate(str, configs)
--- @see LibDeflate:CompressDeflateWithDict(str, dictionary, configs)
 local function CompressDeflateInternal(str, dictionary, configs)
 	local WriteBits, WriteString, FlushWriter = CreateWriter()
 	Deflate(configs, WriteBits, WriteString, FlushWriter, str, dictionary)
@@ -1907,8 +1412,6 @@ local function CompressDeflateInternal(str, dictionary, configs)
 	return result, padding_bitlen
 end
 
--- @see LibDeflate:CompressZlib
--- @see LibDeflate:CompressZlibWithDict
 local function CompressZlibInternal(str, dictionary, configs)
 	local WriteBits, WriteString, FlushWriter = CreateWriter()
 
@@ -1921,9 +1424,6 @@ local function CompressZlibInternal(str, dictionary, configs)
 	local FLEVEL = 2 -- Default compression
 	local FLG = FLEVEL*64+FDIST*32
 	local FCHECK = (31-(CMF*256+FLG)%31)
-	-- The FCHECK value must be such that CMF and FLG,
-	-- when viewed as a 16-bit unsigned integer stored
-	-- in MSB order (CMF*256 + FLG), is a multiple of 31.
 	FLG = FLG + FCHECK
 	WriteBits(FLG, 8)
 
@@ -1965,19 +1465,6 @@ local function CompressZlibInternal(str, dictionary, configs)
 	return result, padding_bitlen
 end
 
---- Compress using the raw deflate format.
--- @param str [string] The data to be compressed.
--- @param configs [table/nil] The configuration table to control the compression
--- . If nil, use the default configuration.
--- @return [string] The compressed data.
--- @return [integer] The number of bits padded at the end of output.
--- 0 <= bits < 8  <br>
--- This means the most significant "bits" of the last byte of the returned
--- compressed data are padding bits and they don't affect decompression.
--- You don't need to use this value unless you want to do some postprocessing
--- to the compressed data.
--- @see compression_configs
--- @see LibDeflate:DecompressDeflate
 function LibDeflate:CompressDeflate(str, configs)
 	local arg_valid, arg_err = IsValidArguments(str, false, nil, true, configs)
 	if not arg_valid then
@@ -1987,22 +1474,6 @@ function LibDeflate:CompressDeflate(str, configs)
 	return CompressDeflateInternal(str, nil, configs)
 end
 
---- Compress using the raw deflate format with a preset dictionary.
--- @param str [string] The data to be compressed.
--- @param dictionary [table] The preset dictionary produced by
--- LibDeflate:CreateDictionary
--- @param configs [table/nil] The configuration table to control the compression
--- . If nil, use the default configuration.
--- @return [string] The compressed data.
--- @return [integer] The number of bits padded at the end of output.
--- 0 <= bits < 8  <br>
--- This means the most significant "bits" of the last byte of the returned
--- compressed data are padding bits and they don't affect decompression.
--- You don't need to use this value unless you want to do some postprocessing
--- to the compressed data.
--- @see compression_configs
--- @see LibDeflate:CreateDictionary
--- @see LibDeflate:DecompressDeflateWithDict
 function LibDeflate:CompressDeflateWithDict(str, dictionary, configs)
 	local arg_valid, arg_err = IsValidArguments(str, true, dictionary
 		, true, configs)
@@ -2014,16 +1485,6 @@ function LibDeflate:CompressDeflateWithDict(str, dictionary, configs)
 	return CompressDeflateInternal(str, dictionary, configs)
 end
 
---- Compress using the zlib format.
--- @param str [string] the data to be compressed.
--- @param configs [table/nil] The configuration table to control the compression
--- . If nil, use the default configuration.
--- @return [string] The compressed data.
--- @return [integer] The number of bits padded at the end of output.
--- Should always be 0.
--- Zlib formatted compressed data never has padding bits at the end.
--- @see compression_configs
--- @see LibDeflate:DecompressZlib
 function LibDeflate:CompressZlib(str, configs)
 	local arg_valid, arg_err = IsValidArguments(str, false, nil, true, configs)
 	if not arg_valid then
@@ -2033,19 +1494,6 @@ function LibDeflate:CompressZlib(str, configs)
 	return CompressZlibInternal(str, nil, configs)
 end
 
---- Compress using the zlib format with a preset dictionary.
--- @param str [string] the data to be compressed.
--- @param dictionary [table] A preset dictionary produced
--- by LibDeflate:CreateDictionary()
--- @param configs [table/nil] The configuration table to control the compression
--- . If nil, use the default configuration.
--- @return [string] The compressed data.
--- @return [integer] The number of bits padded at the end of output.
--- Should always be 0.
--- Zlib formatted compressed data never has padding bits at the end.
--- @see compression_configs
--- @see LibDeflate:CreateDictionary
--- @see LibDeflate:DecompressZlibWithDict
 function LibDeflate:CompressZlibWithDict(str, dictionary, configs)
 	local arg_valid, arg_err = IsValidArguments(str, true, dictionary
 		, true, configs)
@@ -2057,19 +1505,6 @@ function LibDeflate:CompressZlibWithDict(str, dictionary, configs)
 	return CompressZlibInternal(str, dictionary, configs)
 end
 
---[[ --------------------------------------------------------------------------
-	Decompress code
---]] --------------------------------------------------------------------------
-
---[[
-	Create a reader to easily reader stuffs as the unit of bits.
-	Return values:
-	1. ReadBits(bitlen)
-	2. ReadBytes(bytelen, buffer, buffer_size)
-	3. Decode(huffman_bitlen_count, huffman_symbol, min_bitlen)
-	4. ReaderBitlenLeft()
-	5. SkipToByteBoundary()
---]]
 local function CreateReader(input_string)
 	local input = input_string
 	local input_strlen = #input_string
@@ -2077,12 +1512,6 @@ local function CreateReader(input_string)
 	local cache_bitlen = 0
 	local cache = 0
 
-	-- Read some bits.
-	-- To improve speed, this function does not
-	-- check if the input has been exhausted.
-	-- Use ReaderBitlenLeft() < 0 to check it.
-	-- @param bitlen the number of bits to read
-	-- @return the data is read.
 	local function ReadBits(bitlen)
 		local rshift_mask = _pow2[bitlen]
 		local code
@@ -2105,13 +1534,6 @@ local function CreateReader(input_string)
 		return code
 	end
 
-	-- Read some bytes from the reader.
-	-- Assume reader is on the byte boundary.
-	-- @param bytelen The number of bytes to be read.
-	-- @param buffer The byte read will be stored into this buffer.
-	-- @param buffer_size The buffer will be modified starting from
-	--	buffer[buffer_size+1], ending at buffer[buffer_size+bytelen-1]
-	-- @return the new buffer_size
 	local function ReadBytes(bytelen, buffer, buffer_size)
 		assert(cache_bitlen % 8 == 0)
 
@@ -2138,17 +1560,6 @@ local function CreateReader(input_string)
 		return buffer_size
 	end
 
-	-- Decode huffman code
-	-- To improve speed, this function does not check
-	-- if the input has been exhausted.
-	-- Use ReaderBitlenLeft() < 0 to check it.
-	-- Credits for Mark Adler. This code is from puff:Decode()
-	-- @see puff:Decode(...)
-	-- @param huffman_bitlen_count
-	-- @param huffman_symbol
-	-- @param min_bitlen The minimum huffman bit length of all symbols
-	-- @return The decoded deflate code.
-	--	Negative value is returned if decoding fails.
 	local function Decode(huffman_bitlen_counts, huffman_symbols, min_bitlen)
 		local code = 0
 		local first = 0
@@ -2200,8 +1611,6 @@ local function CreateReader(input_string)
 			first = first * 2
 			code = code * 2
 		end
-		-- invalid literal/length or distance code
-		-- in fixed or dynamic block (run out of code)
 		return -10
 	end
 
@@ -2219,11 +1628,6 @@ local function CreateReader(input_string)
 	return ReadBits, ReadBytes, Decode, ReaderBitlenLeft, SkipToByteBoundary
 end
 
--- Create a deflate state, so I can pass in less arguments to functions.
--- @param str the whole string to be decompressed.
--- @param dictionary The preset dictionary. nil if not provided.
---		This dictionary should be produced by LibDeflate:CreateDictionary(str)
--- @return The decomrpess state.
 local function CreateDecompressState(str, dictionary)
 	local ReadBits, ReadBytes, Decode, ReaderBitlenLeft
 		, SkipToByteBoundary = CreateReader(str)
@@ -2242,15 +1646,6 @@ local function CreateDecompressState(str, dictionary)
 	return state
 end
 
--- Get the stuffs needed to decode huffman codes
--- @see puff.c:construct(...)
--- @param huffman_bitlen The huffman bit length of the huffman codes.
--- @param max_symbol The maximum symbol
--- @param max_bitlen The min huffman bit length of all codes
--- @return zero or positive for success, negative for failure.
--- @return The count of each huffman bit length.
--- @return A table to convert huffman codes to deflate codes.
--- @return The minimum huffman bit length.
 local function GetHuffmanForDecode(huffman_bitlens, max_symbol, max_bitlen)
 	local huffman_bitlen_counts = {}
 	local min_bitlen = max_bitlen
@@ -2274,7 +1669,6 @@ local function GetHuffmanForDecode(huffman_bitlens, max_symbol, max_bitlen)
 		end
 	end
 
-	-- Generate offsets info symbol table for each length for sorting
 	local offsets = {}
 	offsets[1] = 0
 	for len = 1, max_bitlen-1 do
@@ -2291,17 +1685,9 @@ local function GetHuffmanForDecode(huffman_bitlens, max_symbol, max_bitlen)
 		end
 	end
 
-	-- Return zero for complete set, positive for incomplete set.
 	return left, huffman_bitlen_counts, huffman_symbols, min_bitlen
 end
 
--- Decode a fixed or dynamic huffman blocks, excluding last block identifier
--- and block type identifer.
--- @see puff.c:codes()
--- @param state decompression state that will be modified by this function.
---	@see CreateDecompressState
--- @param ... Read the source code
--- @return 0 on success, other value on failure.
 local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 	, lcodes_huffman_symbols, lcodes_huffman_min_bitlen
 	, dcodes_huffman_bitlens, dcodes_huffman_symbols
@@ -2316,9 +1702,6 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 
 	local buffer_end = 1
 	if dictionary and not buffer[0] then
-		-- If there is a dictionary, copy the last 258 bytes into
-		-- the string_table to make the copy in the main loop quicker.
-		-- This is done only once per decompression.
 		dict_string_table = dictionary.string_table
 		dict_strlen = dictionary.strlen
 		buffer_end = -dict_strlen + 1
@@ -2387,8 +1770,6 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 			end
 			buffer_size = buffer_size - 32768
 			buffer[buffer_size+1] = nil
-			-- NOTE: buffer[32769..end] and buffer[-257..0] are not cleared.
-			-- This is why "buffer_size" variable is needed.
 		end
 	until symbol == 256
 
@@ -2397,9 +1778,6 @@ local function DecodeUntilEndOfBlock(state, lcodes_huffman_bitlens
 	return 0
 end
 
--- Decompress a store block
--- @param state decompression state that will be modified by this function.
--- @return 0 if succeeds, other value if fails.
 local function DecompressStoreBlock(state)
 	local buffer, buffer_size, ReadBits, ReadBytes, ReaderBitlenLeft
 		, SkipToByteBoundary, result_buffer =
@@ -2443,9 +1821,6 @@ local function DecompressStoreBlock(state)
 	return 0
 end
 
--- Decompress a fixed block
--- @param state decompression state that will be modified by this function.
--- @return 0 if succeeds other value if fails.
 local function DecompressFixBlock(state)
 	return DecodeUntilEndOfBlock(state
 		, _fix_block_literal_huffman_bitlen_count
@@ -2454,16 +1829,12 @@ local function DecompressFixBlock(state)
 		, _fix_block_dist_huffman_to_deflate_code, 5)
 end
 
--- Decompress a dynamic block
--- @param state decompression state that will be modified by this function.
--- @return 0 if success, other value if fails.
 local function DecompressDynamicBlock(state)
 	local ReadBits, Decode = state.ReadBits, state.Decode
 	local nlen = ReadBits(5) + 257
 	local ndist = ReadBits(5) + 1
 	local ncode = ReadBits(4) + 4
 	if nlen > 286 or ndist > 30 then
-		-- dynamic block code description: too many length or distance codes
 		return -3
 	end
 
@@ -2546,8 +1917,6 @@ local function DecompressDynamicBlock(state)
 	local lcodes_err, lcodes_huffman_bitlen_counts
 		, lcodes_huffman_symbols, lcodes_huffman_min_bitlen =
 		GetHuffmanForDecode(lcodes_huffman_bitlens, nlen-1, 15)
-	--dynamic block code description: invalid literal/length code lengths,
-	-- Incomplete code ok only for single length 1 code
 	if (lcodes_err ~=0 and (lcodes_err < 0
 		or nlen ~= (lcodes_huffman_bitlen_counts[0] or 0)
 			+(lcodes_huffman_bitlen_counts[1] or 0))) then
@@ -2557,8 +1926,6 @@ local function DecompressDynamicBlock(state)
 	local dcodes_err, dcodes_huffman_bitlen_counts
 		, dcodes_huffman_symbols, dcodes_huffman_min_bitlen =
 		GetHuffmanForDecode(dcodes_huffman_bitlens, ndist-1, 15)
-	-- dynamic block code description: invalid distance code lengths,
-	-- Incomplete code ok only for single length 1 code
 	if (dcodes_err ~=0 and (dcodes_err < 0
 		or ndist ~= (dcodes_huffman_bitlen_counts[0] or 0)
 			+ (dcodes_huffman_bitlen_counts[1] or 0))) then
@@ -2572,9 +1939,6 @@ local function DecompressDynamicBlock(state)
 		, dcodes_huffman_min_bitlen)
 end
 
--- Decompress a deflate stream
--- @param state: a decompression state
--- @return the decompressed string if succeeds. nil if fails.
 local function Inflate(state)
 	local ReadBits = state.ReadBits
 
@@ -2603,8 +1967,6 @@ local function Inflate(state)
 	return result
 end
 
--- @see LibDeflate:DecompressDeflate(str)
--- @see LibDeflate:DecompressDeflateWithDict(str, dictionary)
 local function DecompressDeflateInternal(str, dictionary)
 	local state = CreateDecompressState(str, dictionary)
 	local result, status = Inflate(state)
@@ -2617,8 +1979,6 @@ local function DecompressDeflateInternal(str, dictionary)
 	return result, bytelen_left
 end
 
--- @see LibDeflate:DecompressZlib(str)
--- @see LibDeflate:DecompressZlibWithDict(str)
 local function DecompressZlibInternal(str, dictionary)
 	local state = CreateDecompressState(str, dictionary)
 	local ReadBits = state.ReadBits
@@ -2689,19 +2049,6 @@ local function DecompressZlibInternal(str, dictionary)
 	return result, bytelen_left
 end
 
---- Decompress a raw deflate compressed data.
--- @param str [string] The data to be decompressed.
--- @return [string/nil] If the decompression succeeds, return the decompressed
--- data. If the decompression fails, return nil. You should check if this return
--- value is non-nil to know if the decompression succeeds.
--- @return [integer] If the decompression succeeds, return the number of
--- unprocessed bytes in the input compressed data. This return value is a
--- positive integer if the input data is a valid compressed data appended by an
--- arbitary non-empty string. This return value is 0 if the input data does not
--- contain any extra bytes.<br>
--- If the decompression fails (The first return value of this function is nil),
--- this return value is undefined.
--- @see LibDeflate:CompressDeflate
 function LibDeflate:DecompressDeflate(str)
 	local arg_valid, arg_err = IsValidArguments(str)
 	if not arg_valid then
@@ -2711,24 +2058,6 @@ function LibDeflate:DecompressDeflate(str)
 	return DecompressDeflateInternal(str)
 end
 
---- Decompress a raw deflate compressed data with a preset dictionary.
--- @param str [string] The data to be decompressed.
--- @param dictionary [table] The preset dictionary used by
--- LibDeflate:CompressDeflateWithDict when the compressed data is produced.
--- Decompression and compression must use the same dictionary.
--- Otherwise wrong decompressed data could be produced without generating any
--- error.
--- @return [string/nil] If the decompression succeeds, return the decompressed
--- data. If the decompression fails, return nil. You should check if this return
--- value is non-nil to know if the decompression succeeds.
--- @return [integer] If the decompression succeeds, return the number of
--- unprocessed bytes in the input compressed data. This return value is a
--- positive integer if the input data is a valid compressed data appended by an
--- arbitary non-empty string. This return value is 0 if the input data does not
--- contain any extra bytes.<br>
--- If the decompression fails (The first return value of this function is nil),
--- this return value is undefined.
--- @see LibDeflate:CompressDeflateWithDict
 function LibDeflate:DecompressDeflateWithDict(str, dictionary)
 	local arg_valid, arg_err = IsValidArguments(str, true, dictionary)
 	if not arg_valid then
@@ -2738,19 +2067,6 @@ function LibDeflate:DecompressDeflateWithDict(str, dictionary)
 	return DecompressDeflateInternal(str, dictionary)
 end
 
---- Decompress a zlib compressed data.
--- @param str [string] The data to be decompressed
--- @return [string/nil] If the decompression succeeds, return the decompressed
--- data. If the decompression fails, return nil. You should check if this return
--- value is non-nil to know if the decompression succeeds.
--- @return [integer] If the decompression succeeds, return the number of
--- unprocessed bytes in the input compressed data. This return value is a
--- positive integer if the input data is a valid compressed data appended by an
--- arbitary non-empty string. This return value is 0 if the input data does not
--- contain any extra bytes.<br>
--- If the decompression fails (The first return value of this function is nil),
--- this return value is undefined.
--- @see LibDeflate:CompressZlib
 function LibDeflate:DecompressZlib(str)
 	local arg_valid, arg_err = IsValidArguments(str)
 	if not arg_valid then
@@ -2760,24 +2076,6 @@ function LibDeflate:DecompressZlib(str)
 	return DecompressZlibInternal(str)
 end
 
---- Decompress a zlib compressed data with a preset dictionary.
--- @param str [string] The data to be decompressed
--- @param dictionary [table] The preset dictionary used by
--- LibDeflate:CompressDeflateWithDict when the compressed data is produced.
--- Decompression and compression must use the same dictionary.
--- Otherwise wrong decompressed data could be produced without generating any
--- error.
--- @return [string/nil] If the decompression succeeds, return the decompressed
--- data. If the decompression fails, return nil. You should check if this return
--- value is non-nil to know if the decompression succeeds.
--- @return [integer] If the decompression succeeds, return the number of
--- unprocessed bytes in the input compressed data. This return value is a
--- positive integer if the input data is a valid compressed data appended by an
--- arbitary non-empty string. This return value is 0 if the input data does not
--- contain any extra bytes.<br>
--- If the decompression fails (The first return value of this function is nil),
--- this return value is undefined.
--- @see LibDeflate:CompressZlibWithDict
 function LibDeflate:DecompressZlibWithDict(str, dictionary)
 	local arg_valid, arg_err = IsValidArguments(str, true, dictionary)
 	if not arg_valid then
@@ -2825,19 +2123,6 @@ do
 		, _fix_block_dist_huffman_bitlen, 31, 5)
 end
 
--- Encoding algorithms
--- Prefix encoding algorithm
--- implemented by Galmok of European Stormrage (Horde), galmok@gmail.com
--- From LibCompress <https://www.wowace.com/projects/libcompress>,
--- which is licensed under GPLv2
--- The code has been modified by the author of LibDeflate.
-------------------------------------------------------------------------------
-
--- to be able to match any requested byte value, the search
--- string must be preprocessed characters to escape with %:
--- ( ) . % + - * ? [ ] ^ $
--- "illegal" byte values:
--- 0 is replaces %z
 local _gsub_escape_table = {
 	["\000"] = "%z", ["("] = "%(", [")"] = "%)", ["."] = "%.",
 	["%"] = "%%", ["+"] = "%+", ["-"] = "%-", ["*"] = "%*",
@@ -2849,45 +2134,6 @@ local function escape_for_gsub(str)
 	return str:gsub("([%z%(%)%.%%%+%-%*%?%[%]%^%$])", _gsub_escape_table)
 end
 
---- Create a custom codec with encoder and decoder. <br>
--- This codec is used to convert an input string to make it not contain
--- some specific bytes.
--- This created codec and the parameters of this function do NOT take
--- localization into account. One byte (0-255) in the string is exactly one
--- character (0-255).
--- Credits to LibCompress.
--- @param reserved_chars [string] The created encoder will ensure encoded
--- data does not contain any single character in reserved_chars. This parameter
--- should be non-empty.
--- @param escape_chars [string] The escape character(s) used in the created
--- codec. The codec converts any character included in reserved\_chars /
--- escape\_chars / map\_chars to (one escape char + one character not in
--- reserved\_chars / escape\_chars / map\_chars).
--- You usually only need to provide a length-1 string for this parameter.
--- Length-2 string is only needed when
--- reserved\_chars + escape\_chars + map\_chars is longer than 127.
--- This parameter should be non-empty.
--- @param map_chars [string] The created encoder will map every
--- reserved\_chars:sub(i, i) (1 <= i <= #map\_chars) to map\_chars:sub(i, i).
--- This parameter CAN be empty string.
--- @return [table/nil] If the codec cannot be created, return nil.<br>
--- If the codec can be created according to the given
--- parameters, return the codec, which is a encode/decode table.
--- The table contains two functions: <br>
--- t:Encode(str) returns the encoded string. <br>
--- t:Decode(str) returns the decoded string if succeeds. nil if fails.
--- @return [nil/string] If the codec is successfully created, return nil.
--- If not, return a string that describes the reason why the codec cannot be
--- created.
--- @usage
--- -- Create an encoder/decoder that maps all "\000" to "\003",
--- -- and escape "\001" (and "\002" and "\003") properly
--- local codec = LibDeflate:CreateCodec("\000\001", "\002", "\003")
---
--- local encoded = codec:Encode(SOME_STRING)
--- -- "encoded" does not contain "\000" or "\001"
--- local decoded = codec:Decode(encoded)
--- -- assert(decoded == SOME_STRING)
 function LibDeflate:CreateCodec(reserved_chars, escape_chars
 	, map_chars)
 	-- select a default escape character
@@ -2924,9 +2170,6 @@ function LibDeflate:CreateCodec(reserved_chars, escape_chars
 		taken[byte] = true
 	end
 
-	-- Modified by LibDeflate:
-	-- Store the patterns and replacement in tables for later use.
-	-- This function is modified that loadstring() lua api is no longer used.
 	local decode_patterns = {}
 	local decode_repls = {}
 
@@ -2982,15 +2225,7 @@ function LibDeflate:CreateCodec(reserved_chars, escape_chars
 					decode_search = {}
 					decode_translate = {}
 
-					-- Fixes Another bug in LibCompress r82.
-					-- LibCompress checks this error condition
-					-- right after "if r > 255 then"
-					-- This is why error case should also be tested.
 					if not escape_char or escape_char == "" then
-						-- actually I don't need to check
-						-- "not ecape_char", but what if Lua changes
-						-- the behavior of string.sub() in the future?
-						-- we are out of escape chars and we need more!
 						return nil, "Out of escape characters."
 					end
 				end
@@ -3052,12 +2287,6 @@ local function GenerateWoWAddonChannelCodec()
 	return LibDeflate:CreateCodec("\000", "\001", "")
 end
 
---- Encode the string to make it ready to be transmitted in World of
--- Warcraft addon channel. <br>
--- The encoded string is guaranteed to contain no NULL ("\000") character.
--- @param str [string] The string to be encoded.
--- @return The encoded string.
--- @see LibDeflate:DecodeForWoWAddonChannel
 function LibDeflate:EncodeForWoWAddonChannel(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:EncodeForWoWAddonChannel(str):"
@@ -3069,10 +2298,6 @@ function LibDeflate:EncodeForWoWAddonChannel(str)
 	return _addon_channel_codec:Encode(str)
 end
 
---- Decode the string produced by LibDeflate:EncodeForWoWAddonChannel
--- @param str [string] The string to be decoded.
--- @return [string/nil] The decoded string if succeeds. nil if fails.
--- @see LibDeflate:EncodeForWoWAddonChannel
 function LibDeflate:DecodeForWoWAddonChannel(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:DecodeForWoWAddonChannel(str):"
@@ -3084,30 +2309,6 @@ function LibDeflate:DecodeForWoWAddonChannel(str)
 	return _addon_channel_codec:Decode(str)
 end
 
--- For World of Warcraft Chat Channel Encoding
--- implemented by Galmok of European Stormrage (Horde), galmok@gmail.com
--- From LibCompress <https://www.wowace.com/projects/libcompress>,
--- which is licensed under GPLv2
--- The code has been modified by the author of LibDeflate.
--- Following byte values are not allowed:
--- \000, s, S, \010, \013, \124, %
--- Because SendChatMessage will error
--- if an UTF8 multibyte character is incomplete,
--- all character values above 127 have to be encoded to avoid this.
--- This costs quite a bit of bandwidth (about 13-14%)
--- Also, because drunken status is unknown for the received
--- , strings used with SendChatMessage should be terminated with
--- an identifying byte value, after which the server MAY add "...hic!"
--- or as much as it can fit(!).
--- Pass the identifying byte as a reserved character to this function
--- to ensure the encoding doesn't contain that value.
--- or use this: local message, match = arg1:gsub("^(.*)\029.-$", "%1")
--- arg1 is message from channel, \029 is the string terminator
--- , but may be used in the encoded datastream as well. :-)
--- This encoding will expand data anywhere from:
--- 0% (average with pure ascii text)
--- 53.5% (average with random data valued zero to 255)
--- 100% (only encoding data that encodes to two bytes)
 local function GenerateWoWChatChannelCodec()
 	local r = {}
 	for i = 128, 255 do
@@ -3121,12 +2322,6 @@ end
 
 local _chat_channel_codec
 
---- Encode the string to make it ready to be transmitted in World of
--- Warcraft chat channel. <br>
--- See also https://wow.gamepedia.com/ValidChatMessageCharacters
--- @param str [string] The string to be encoded.
--- @return [string] The encoded string.
--- @see LibDeflate:DecodeForWoWChatChannel
 function LibDeflate:EncodeForWoWChatChannel(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:EncodeForWoWChatChannel(str):"
@@ -3138,10 +2333,6 @@ function LibDeflate:EncodeForWoWChatChannel(str)
 	return _chat_channel_codec:Encode(str)
 end
 
---- Decode the string produced by LibDeflate:EncodeForWoWChatChannel.
--- @param str [string] The string to be decoded.
--- @return [string/nil] The decoded string if succeeds. nil if fails.
--- @see LibDeflate:EncodeForWoWChatChannel
 function LibDeflate:DecodeForWoWChatChannel(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:DecodeForWoWChatChannel(str):"
@@ -3153,11 +2344,6 @@ function LibDeflate:DecodeForWoWChatChannel(str)
 	return _chat_channel_codec:Decode(str)
 end
 
--- Credits to WeakAuras <https://github.com/WeakAuras/WeakAuras2>,
--- and Galmok (galmok@gmail.com) for the 6 bit encoding algorithm.
--- The result of encoding will be 25% larger than the
--- origin string, but every single byte of the encoding result will be
--- printable characters as the following.
 local _byte_to_6bit_char = {
 	[0]="a", "b", "c", "d", "e", "f", "g", "h",
 	"i", "j", "k", "l", "m", "n", "o", "p",
@@ -3180,17 +2366,6 @@ local _6bit_to_byte = {
 	[52]=56,[53]=57,[54]=58,[55]=59,[56]=60,[57]=61,[40]=62,[41]=63,
 }
 
---- Encode the string to make it printable. <br>
---
--- Credis to WeakAuras2, this function is equivalant to the implementation
--- it is using right now. <br>
--- The encoded string will be 25% larger than the origin string. However, every
--- single byte of the encoded string will be one of 64 printable ASCII
--- characters, which are can be easier copied, pasted and displayed.
--- (26 lowercase letters, 26 uppercase letters, 10 numbers digits,
--- left parenthese, or right parenthese)
--- @param str [string] The string to be encoded.
--- @return [string] The encoded string.
 function LibDeflate:EncodeForPrint(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:EncodeForPrint(str):"
@@ -3236,16 +2411,6 @@ function LibDeflate:EncodeForPrint(str)
 	return table_concat(buffer)
 end
 
---- Decode the printable string produced by LibDeflate:EncodeForPrint.
--- "str" will have its prefixed and trailing control characters or space
--- removed before it is decoded, so it is easier to use if "str" comes form
--- user copy and paste with some prefixed or trailing spaces.
--- Then decode fails if the string contains any characters cant be produced by
--- LibDeflate:EncodeForPrint. That means, decode fails if the string contains a
--- characters NOT one of 26 lowercase letters, 26 uppercase letters,
--- 10 numbers digits, left parenthese, or right parenthese.
--- @param str [string] The string to be decoded
--- @return [string/nil] The decoded string if succeeds. nil if fails.
 function LibDeflate:DecodeForPrint(str)
 	if type(str) ~= "string" then
 		error(("Usage: LibDeflate:DecodeForPrint(str):"
@@ -3311,8 +2476,6 @@ local function InternalClearCache()
 	_addon_channel_codec = nil
 end
 
--- For test. Don't use the functions in this table for real application.
--- Stuffs in this table is subject to change.
 LibDeflate.internals = {
 	LoadStringToTable = LoadStringToTable,
 	IsValidDictionary = IsValidDictionary,
@@ -3322,24 +2485,6 @@ LibDeflate.internals = {
 	InternalClearCache = InternalClearCache,
 }
 
---[[-- Commandline options
-@class table
-@name CommandlineOptions
-@usage lua LibDeflate.lua [OPTION] [INPUT] [OUTPUT]
-\-0    store only. no compression.
-\-1    fastest compression.
-\-9    slowest and best compression.
-\-d    do decompression instead of compression.
-\--dict <filename> specify the file that contains
-the entire preset dictionary.
-\-h    give this help.
-\--strategy <fixed/huffman_only/dynamic> specify a special compression strategy.
-\-v    print the version and copyright info.
-\--zlib  use zlib format instead of raw deflate.
-]]
-
--- currently no plan to support stdin and stdout.
--- Because Lua in Windows does not set stdout with binary mode.
 if io and os and debug and _G.arg then
 	local io = io
 	local os = os
@@ -3398,15 +2543,9 @@ if io and os and debug and _G.arg then
 				end
 				local dict_str = dict_file:read("*all")
 				dict_file:close()
-				-- In your lua program, you should pass in adler32 as a CONSTANT
-				-- , so it actually prevent you from modifying dictionary
-				-- unintentionally during the program development. I do this
-				-- here just because no convenient way to verify in commandline.
 				dictionary = LibDeflate:CreateDictionary(dict_str,
 					#dict_str, LibDeflate:Adler32(dict_str))
 			elseif a == "--strategy" then
-				-- Not sure if I should check error here
-				-- If I do, redudant code.
 				i = i + 1
 				strategy = arg[i]
 			elseif a == "--zlib" then

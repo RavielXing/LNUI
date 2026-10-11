@@ -159,7 +159,7 @@ local function renderPulls(P, e, emptyText)
         l:ClearAllPoints(); l:SetWidth(0); l:SetPoint("TOPLEFT", child, "TOPLEFT", x, y); l:SetText(text); l:Show()
         return l
     end
-    local function chips(ids, x0, y)
+    local function chips(ids, x0, y, pl)   -- pl = 这一波（打断 / 驱散前写是哪只怪放的，同领航条）
         local n, order = {}, {}
         for _, id in ipairs(ids or {}) do
             if not n[id] then n[id] = 0; order[#order + 1] = id end
@@ -183,7 +183,8 @@ local function renderPulls(P, e, emptyText)
             local name, icon = spell(id)
             c._id = id
             c.ic:SetTexture(icon or 134400)
-            c.tx:SetText(name .. (n[id] > 1 and (" ×" .. n[id]) or ""))
+            local who = pl and GearInsight.MdtCasterName and GearInsight.MdtCasterName(P.key, id, pl)
+            c.tx:SetText((who and ("|cFFFFB070" .. who .. "|r·") or "") .. name .. (n[id] > 1 and (" ×" .. n[id]) or ""))
             local w = 19 + ((c.tx.GetStringWidth and c.tx:GetStringWidth()) or 0) + 10
             if x + w > W and x > x0 then x = x0; y = y - 20 end
             c:SetWidth(w); c:ClearAllPoints(); c:SetPoint("TOPLEFT", child, "TOPLEFT", x, y); c:Show()
@@ -233,7 +234,7 @@ local function renderPulls(P, e, emptyText)
             for _, row in ipairs({ { p.cd, "MR_EV_CD", "大招" }, { p.i, "MR_EV_INT", "打断" }, { p.d, "MR_EV_DISP", "驱散" } }) do
                 if row[1] then
                     label("|cFF9FD0FF" .. T(row[2], row[3]) .. "|r", 18, y - 3)
-                    y = chips(row[1], 54, y) - 21
+                    y = chips(row[1], 54, y, row[2] ~= "MR_EV_CD" and p or nil) - 21
                 end
             end
             y = y - 4

@@ -3,7 +3,7 @@ U1RegisterAddon("163UI_CombatTimer", {
     tags = { TAG_COMBATINFO },
     atlas = "Mobile-CombatIcon",
     desc = LOCALE_zhCN and "显示进入战斗和战斗结束的提示，同时显示当前战斗持续时间，更多功能还会逐渐完善。" or "顯示進入戰鬥和戰鬥結束的提示，同時顯示當前戰鬥持續時間，更多功能還會逐漸完善。",
-    nopic = 1,
+    pics = 1,
     author = "warbaby(爱不易)",
     defaultEnable = 1,
 

@@ -1,5 +1,5 @@
 --@curseforge-project-slug: libchatanims@
-local MAJOR, MINOR = "LibChatAnims", 6 -- Bump minor on changes
+local MAJOR, MINOR = "LibChatAnims", 7 -- Bump minor on changes
 local LCA = LibStub:NewLibrary(MAJOR, MINOR)
 if not LCA then return end -- No upgrade needed
 
@@ -12,6 +12,10 @@ function LCA:IsAlerting(tab)
 	if alerting[tab] then
 		return true
 	end
+end
+
+if WOW_PROJECT_ID == 1 or WOW_PROJECT_ID == 18 then
+	return
 end
 
 local issecretvalue = issecretvalue or function() return false end
@@ -83,9 +87,6 @@ FCF_StartAlertFlash = function(chatFrame)
 	else
 		chatTab:SetAlpha(noMouseAlpha)
 	end
-	--END function FCFTab_UpdateAlpha(chatFrame)
-
-	--FCFDockOverflowButton_UpdatePulseState(GENERAL_CHAT_DOCK.overflowButton)
 end
 
 FCF_StopAlertFlash = function(chatFrame)
@@ -125,9 +126,6 @@ FCF_StopAlertFlash = function(chatFrame)
 	else
 		chatTab:SetAlpha(noMouseAlpha)
 	end
-	--END function FCFTab_UpdateAlpha(chatFrame)
-
-	--FCFDockOverflowButton_UpdatePulseState(GENERAL_CHAT_DOCK.overflowButton)
 end
 
 if WOW_PROJECT_ID == 1 then -- Retail only, dealing with a "secret" bug

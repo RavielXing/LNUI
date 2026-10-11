@@ -1409,7 +1409,7 @@ local function shouldShowRowSelected(row)
 			or (row._isSelected == true and row._hasApplication ~= true))
 end
 
-function LR:DetachRow(row)
+function LR:DetachRow(row, options)
 	if not row then
 		return
 	end
@@ -1424,6 +1424,25 @@ function LR:DetachRow(row)
 		"_gfVoiceShown", "_gfVoiceShownProvided",
 	}) do
 		row[field] = nil
+	end
+	-- A fixed application's exit keeps only its last painted appearance.
+	-- Invalidate held actions and stop live presentation before the short fade;
+	-- the list owner disables mouse input and releases the visuals at its end.
+	if options and options.retainVisuals == true then
+		StopApplicationFeedbackTimer(row)
+		StopApplicationPendingSpinner(row.appSpinner)
+		stopBrowseRowTextTransitions(row)
+		if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
+			GF.UI.StopPendingSpinner(row.typeSpinner)
+		end
+		if row.appCancel then
+			row.appCancel._gfCancelInteraction = nil
+			row.appCancel.resultID = nil
+		end
+		if row.appRetry then
+			row.appRetry._intent, row.appRetry._pressedIntent = nil, nil
+		end
+		return
 	end
 	if row.voiceIcon then
 		if type(row.voiceIcon.SetAlpha) == "function" then
@@ -2350,7 +2369,6 @@ local function getApplicationText(displayState, remainingSeconds)
 		waiting_update = L.APP_STATE_WAITING_UPDATE or "等待更新",
 		auto_cancelling = L.APP_STATE_AUTO_CANCELLING or "自动取消",
 		cancel_failed = L.APPLY_CANCEL_FAILED or "取消失败",
-		retry = L.APPLY_RETRY or "重新申请",
 	}
 	if actionText[displayState] then return actionText[displayState] end
 	if displayState == "pending" then
@@ -2681,43 +2699,6 @@ local function clearApplicationPresentation(row, delistedColor, restoreComment)
 	return false
 end
 
-function LR:ShowApplicationRetry(row, resultID, intent, col)
-	if not row.appRetry then
-		local button = GF.UI.CreatePanelButton(row, "", GF.PANEL_BUTTON_STANDARD_W)
-		button:SetFrameLevel(row:GetFrameLevel() + 5)
-		button:SetScript("OnMouseDown", function(self)
-			self._pressedIntent = self._intent
-			self._pressedGeneration = row._gfBindingGeneration
-		end)
-		button:SetScript("OnClick", function(self)
-			if self._pressedIntent ~= self._intent or self._pressedGeneration ~= row._gfBindingGeneration then return end
-			local expected = self._intent
-			self._pressedIntent = nil
-			self:SetEnabled(false)
-			local port = presentationPort()
-			if port then port:RetryApplication(row.resultID, expected) end
-			LR:ApplyApplicationState(row, row.resultID)
-		end)
-		button:HookScript("OnHide", function(self) self._pressedIntent = nil end)
-		row.appRetry = button
-	end
-	row.appRetry._intent = intent
-	row.appRetry:SetText((GF.L or {}).APPLY_RETRY or "重新申请")
-	local width = math.min(GF.PANEL_BUTTON_STANDARD_W or 100, math.max(1, col.width - 4))
-	local x, y = col.x + col.width / 2, getAppLineY(row)
-	if row.appRetry._gfLayoutWidth ~= width then
-		row.appRetry:SetWidth(width)
-		row.appRetry._gfLayoutWidth = width
-	end
-	if row.appRetry._gfLayoutX ~= x or row.appRetry._gfLayoutY ~= y then
-		row.appRetry:ClearAllPoints()
-		row.appRetry:SetPoint("CENTER", row, "LEFT", x, y)
-		row.appRetry._gfLayoutX, row.appRetry._gfLayoutY = x, y
-	end
-	row.appRetry:SetEnabled(true)
-	row.appRetry:Show()
-end
-
 local function ScheduleApplicationFeedback(row, projection)
 	if row._appFeedbackRequest == projection.feedbackRequest and row._appFeedbackTimer then return end
 	StopApplicationFeedbackTimer(row)
@@ -2761,19 +2742,13 @@ function LR:ApplyApplicationState(
 	if not col then
 		return clearApplicationPresentation(row, delistedColor, false)
 	end
-	if row.appRetry and displayState ~= "retry" then row.appRetry:Hide() end
+	if row.appRetry then row.appRetry:Hide(); row.appRetry._intent = nil end
 	ScheduleApplicationFeedback(row, projection)
 	row._appShowCancel = projection.showCancel
 	row.appPending:SetText(text)
 	row.appPending:SetTextColor(color.r, color.g, color.b, color.a or 1)
 	row.appPending:Show()
 	LayoutApplicationComment(row, displayState, remainingSeconds)
-	if displayState == "retry" then
-		row.appPending:Hide()
-		if row.appStatusIcon then row.appStatusIcon:Hide() end
-		StopApplicationPendingSpinner(row.appSpinner)
-		self:ShowApplicationRetry(row, resultID, projection.retryIntent, col)
-	end
 	row._appReservedW = col.width
 	row._appExpiryShown = displayState == "pending" or nil
 	row._appExpiration = row._appExpiryShown and (projection.appExpiration or (GetTime() + (remainingSeconds or 0))) or nil

@@ -49,6 +49,92 @@ function GearInsight:RegisterEscClose(frame, name)
     end
 end
 
+-- ── 右下角三条纹拖动把手（用户 2026-10-08「/gi cards 这个卡片，还有之前进副本的所有卡片，
+--    右下角加三个条纹的、可以调整窗口大小的组件」）。样式同 Roll 币窗口（RollVault.lua 那个 SizeGrabber）。
+--    两种模式：
+--      size  —— 真改宽高（大米攻略这种大窗口：拉宽行变长、拉高看得多）；opts.onResize(w, h) 松手后重排
+--      scale —— 整张卡等比缩放（应对卡 / 关注点卡片 / 钥匙时间轴 / 领航条：内容是紧凑排好的，放大 = 字一起变大）
+--    opts: key（存档键，GearInsightDB.frameSize[key] / frameScale[key]）、dbKey（scale 模式沿用已有存档键，如 keyTimelineScale）、
+--          minW,minH,maxW,maxH（size）、minS,maxS（scale，默认 0.6～2.0）、onResize
+--    ⛔ 锁定后不接鼠标的框（钥匙时间轴 / 领航条）由调用方在解锁时 grip:Show()、锁定时 Hide()，否则把手那 16 像素会吃掉姓名板点击。
+function GearInsight:AddResizeGrip(f, opts)
+    opts = opts or {}
+    GearInsightDB = GearInsightDB or {}
+    local key = opts.key or (f:GetName() or "frame")
+    local grip = CreateFrame("Button", nil, f)
+    grip:SetSize(16, 16)
+    grip:SetPoint("BOTTOMRIGHT", -3, 3)
+    grip:SetFrameLevel((f:GetFrameLevel() or 1) + 20)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:SetScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+        GameTooltip:SetText(T("RESIZE_TIP", "拖动调整大小 · 右键恢复默认"), 1, 0.82, 0, 1, true)
+        GameTooltip:Show()
+    end)
+    grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    grip:RegisterForClicks("RightButtonUp")
+
+    if (opts.mode or "size") == "size" then
+        local minW, minH = opts.minW or 200, opts.minH or 80
+        f:SetResizable(true)
+        if f.SetResizeBounds then f:SetResizeBounds(minW, minH, opts.maxW or 1600, opts.maxH or 1200)
+        elseif f.SetMinResize then f:SetMinResize(minW, minH) end
+        GearInsightDB.frameSize = GearInsightDB.frameSize or {}
+        local defW, defH = f:GetWidth(), f:GetHeight()
+        local saved = GearInsightDB.frameSize[key]
+        if saved and saved[1] and saved[2] then f:SetSize(math.max(minW, saved[1]), math.max(minH, saved[2])) end
+        grip:SetScript("OnMouseDown", function(_, btn) if btn == "LeftButton" then f:StartSizing("BOTTOMRIGHT") end end)
+        grip:SetScript("OnMouseUp", function(_, btn)
+            if btn ~= "LeftButton" then return end
+            f:StopMovingOrSizing()
+            GearInsightDB.frameSize[key] = { math.floor(f:GetWidth() + 0.5), math.floor(f:GetHeight() + 0.5) }
+            if opts.onResize then opts.onResize(f:GetWidth(), f:GetHeight()) end
+        end)
+        grip:SetScript("OnClick", function()   -- 右键：恢复默认大小
+            GearInsightDB.frameSize[key] = nil
+            f:SetSize(defW, defH)
+            if opts.onResize then opts.onResize(defW, defH) end
+        end)
+    else
+        local minS, maxS = opts.minS or 0.6, opts.maxS or 2.0
+        local function getS()
+            local v = opts.dbKey and GearInsightDB[opts.dbKey] or (GearInsightDB.frameScale and GearInsightDB.frameScale[key])
+            return tonumber(v) or 1
+        end
+        local function setS(s)
+            if opts.dbKey then GearInsightDB[opts.dbKey] = s
+            else GearInsightDB.frameScale = GearInsightDB.frameScale or {}; GearInsightDB.frameScale[key] = s end
+        end
+        f:SetScale(math.max(minS, math.min(maxS, getS())))
+        local drag
+        grip:SetScript("OnMouseDown", function(_, btn)
+            if btn ~= "LeftButton" then return end
+            local x = GetCursorPosition()
+            drag = { x = x, s = f:GetScale(), w = math.max(40, f:GetWidth() * f:GetEffectiveScale()) }   -- 屏幕像素宽，与 GetCursorPosition 同单位
+            grip:SetScript("OnUpdate", function()
+                local cx = GetCursorPosition()
+                local ns = drag.s * (drag.w + (cx - drag.x)) / drag.w
+                f:SetScale(math.max(minS, math.min(maxS, ns)))
+            end)
+        end)
+        grip:SetScript("OnMouseUp", function(_, btn)
+            if btn ~= "LeftButton" then return end
+            grip:SetScript("OnUpdate", nil)
+            local s = math.floor(f:GetScale() * 100 + 0.5) / 100
+            setS(s)
+            if opts.onResize then opts.onResize(f:GetWidth(), f:GetHeight()) end
+        end)
+        grip:SetScript("OnClick", function()   -- 右键：恢复 100%
+            setS(1); f:SetScale(1)
+            if opts.onResize then opts.onResize(f:GetWidth(), f:GetHeight()) end
+        end)
+    end
+    f._giResizeGrip = grip
+    return grip
+end
+
 -- ── Copy popup (consumable name → paste into Auction House search) ───
 -- WoW addons can't write the OS clipboard directly; the standard pattern is a
 -- highlighted EditBox the player copies with Ctrl+C, then pastes into the AH.

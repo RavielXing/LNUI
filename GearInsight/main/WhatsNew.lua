@@ -105,10 +105,14 @@ function GearInsight:ShowWhatsNew(preview)
 end
 
 -- 登录 / 重载：这个版本没看过就弹（战斗中等脱战）
--- ⛔ 按玩家要求关闭「更新说明」自动弹窗：登录 / 重载后不再自动弹出本窗口。
---    仍可随时手动输入 /gi whatsnew 查看；ShowWhatsNew 本身保留未动。
+-- 用户定制：关闭登录后自动弹出更新说明窗口。/gi whatsnew 仍可手动查看。
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function(self, event, isLogin, isReload)
-    -- 自动弹窗已关闭：这里什么都不做。
+    if event == "PLAYER_REGEN_ENABLED" then
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    elseif not (isLogin or isReload) then
+        return
+    end
+    -- 自动弹窗已按用户要求关闭：登录/重载后不再弹出更新说明。
 end)

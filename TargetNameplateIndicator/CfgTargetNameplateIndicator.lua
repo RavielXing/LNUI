@@ -108,7 +108,7 @@ U1RegisterAddon("TargetNameplateIndicator", {
 
     tags = { TAG_COMBATINFO },
     icon = [[Interface\Icons\Ability_Hunter_MarkedForDeath]],
-	nopic = 1,
+    pics = 1,
 
     desc = LOCALE_zhCN and "说明`在当前目标头顶显示一个选择的图标, 注意必须开启姓名版才能生效，因为这个图标是依附在姓名版上的，姓名版不显示的时候自然也没有标记。" or "說明`在當前目標頭頂顯示一個選擇的圖標, 註意必須開啟姓名版才能生效，因為這個圖標是依附在姓名版上的，姓名版不顯示的時候自然也沒有標記。",
 

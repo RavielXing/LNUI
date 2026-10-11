@@ -6,43 +6,54 @@ local T, _LOCALE = H.T, H.LOCALE
 -- ── Init ─────────────────────────────────────────────────────────────
 if not GearInsightDB then GearInsightDB = {} end
 
--- ════════════════════════════════════════════════════════════════════════
--- 默认开关策略（按玩家要求一次性初始化）：下列功能默认改为关闭。
--- 用 __offDefaultsV1 标记只跑这一次：跑完之后，玩家在 /gi config 里的任何
--- 手动勾选都会被保留，不再被这里覆盖。想恢复某项，去设置页打勾即可。
--- ════════════════════════════════════════════════════════════════════════
-do
-    local db = GearInsightDB
-    if not db.__offDefaultsV1 then
-        db.__offDefaultsV1 = true
-        -- 1) 角色面板(C键) BiS 图标：默认关
-        db.paperDollBis = db.paperDollBis or {}
-        db.paperDollBis.enabled = false
-        -- 2) 物品悬浮提示里的 BiS 行：默认关
-        db.tooltipBis = db.tooltipBis or {}
-        db.tooltipBis.enabled = false
-        -- 3) 悬浮提示也显示其它职业：默认关
-        db.tooltipBis.showOthers = false
-        -- 4) 悬浮提示显示来源行：默认关
-        db.tooltipBis.showSource = false
-        -- 5) 检视队友时显示对方 BiS 差距：原本就是 opt-in（nil=关），保持关
-        -- 6) 进大秘境自动加载副本助手：默认关。
-        --    写成 "off" 而不是留 nil —— nil 在原逻辑里会在进本时弹一次
-        --    「是否开启副本助手」的提示条；写成 "off" 后进本直接静默，不再弹窗。
-        db.dungeonModule = "off"
-        -- 7) 进本自动弹出大米攻略：默认关（dungeonAutoPopupOff=true = 不自动弹）
-        db.dungeonAutoPopupOff = true
-        -- 8) 临场提示（必断/致死技能高亮）：默认关
-        db.liveGuideOff = true
-        -- 9) 钥匙时间轴：默认关
-        db.keyTimelineOff = true
-        -- 10) Roll 币提醒：默认关
-        db.rollAdvice = false
-        -- 11) 打开宏伟宝库时显示「低保怎么选」：默认关
-        db.vaultPanelOff = true
-        -- 12) 心愿单掉落提醒：默认关
-        db.wishAlertOff = true
-    end
+-- ═══════════════════════════════════════════════════════════════════════
+-- 用户定制：以下 12 项功能默认初始化为「关闭」。
+-- 只在字段为 nil（即玩家从未手动改过）时写默认值，不覆盖已有存档。
+-- 玩家在 ESC → 插件 → GearInsight 设置页里仍可随时单独打开。
+-- ═══════════════════════════════════════════════════════════════════════
+-- 1) 角色面板(C键) BiS 图标
+GearInsightDB.paperDollBis = GearInsightDB.paperDollBis or {}
+if GearInsightDB.paperDollBis.enabled == nil then
+    GearInsightDB.paperDollBis.enabled = false
+end
+-- 2) 物品悬浮提示里的 BiS 行（整段关闭；开着时 3/4 项默认也是关）
+GearInsightDB.tooltipBis = GearInsightDB.tooltipBis or {}
+if GearInsightDB.tooltipBis.enabled == nil then
+    GearInsightDB.tooltipBis.enabled = false
+end
+-- 3) 悬浮提示也显示其它职业（源码默认即 false，这里显式再写一遍防止回归）
+if GearInsightDB.tooltipBis.showOthers == nil then
+    GearInsightDB.tooltipBis.showOthers = false
+end
+-- 4) 悬浮提示显示来源行
+if GearInsightDB.tooltipBis.showSource == nil then
+    GearInsightDB.tooltipBis.showSource = false
+end
+-- 5) 检视队友时显示对方的 BiS 差距（源码用 == true 判定，nil 即关，无需改）
+-- 6) 进大秘境自动加载副本助手 → 见 DungeonModule.lua state() 默认改 "off"
+-- 7) 进副本自动弹出大米攻略
+if GearInsightDB.dungeonAutoPopupOff == nil then
+    GearInsightDB.dungeonAutoPopupOff = true
+end
+-- 8) 临场提示（必断 / 致死技能高亮）
+if GearInsightDB.liveGuideOff == nil then
+    GearInsightDB.liveGuideOff = true
+end
+-- 9) 钥匙时间轴
+if GearInsightDB.keyTimelineOff == nil then
+    GearInsightDB.keyTimelineOff = true
+end
+-- 10) Roll 币提醒
+if GearInsightDB.rollAdvice == nil then
+    GearInsightDB.rollAdvice = false
+end
+-- 11) 打开宏伟宝库时显示「低保怎么选」
+if GearInsightDB.vaultPanelOff == nil then
+    GearInsightDB.vaultPanelOff = true
+end
+-- 12) 心愿单掉落提醒
+if GearInsightDB.wishAlertOff == nil then
+    GearInsightDB.wishAlertOff = true
 end
 
 GearInsight.GearReader  = GearInsight.GearReader

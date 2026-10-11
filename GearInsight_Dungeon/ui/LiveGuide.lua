@@ -197,6 +197,8 @@ local function ensureCard()
         r:SetWordWrap(false)
         card.rows[i] = r
     end
+    -- 右下角三条纹：整张卡等比缩放（10-08 用户「进副本的所有卡片，右下角加三个条纹，可以调整窗口大小」）
+    if GearInsight.AddResizeGrip then GearInsight:AddResizeGrip(card, { mode = "scale", key = "liveGuideCard", minS = 0.7, maxS = 2.0 }) end
     card:Hide()
     return card
 end

@@ -20,11 +20,6 @@ _G["Pre80API"] = lib
 
 lib.version = VERSION
 
--- 12.0 起 UnitAura/UnitBuff/UnitDebuff 全局函数已被移除，统一改用 C_UnitAuras。
--- 返回序列与旧 UnitAura 保持一致：
--- name, rank(nil), icon, count, dispelType, duration, expirationTime, source,
--- isStealable, nameplateShowPersonal, spellId, canApplyAura, isBossAura,
--- castByPlayer, nameplateShowAll, timeMod, isFromPlayerOrPlayerPet, isFromAreaEffect
 local function AuraDataToReturns(data)
 	if not data then
 		return
@@ -37,8 +32,6 @@ local function AuraDataToReturns(data)
 		data.isFromPlayerOrPlayerPet, data.isFromAreaEffect
 end
 
--- 补全隐含的类型过滤：UnitBuff 隐含 HELPFUL，UnitDebuff 隐含 HARMFUL，
--- 与旧版 UnitBuff/UnitDebuff 的 filter 语义一致（filter 可以是 "PLAYER" 等附加条件）。
 local function NormalizeFilter(filter, impliedType)
 	if impliedType then
 		if type(filter) ~= "string" or not strfind(filter, impliedType) then
@@ -96,7 +89,6 @@ function lib.GetCurrentMapContinent()
 		return 0
 	end
 
-	-- 沿父地图链向上查找，直到大陆层级（替代已废弃的 MapUtil.GetMapParentInfo）
 	for _ = 1, 32 do
 		local info = C_Map.GetMapInfo(mapID)
 		if not info then

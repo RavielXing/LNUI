@@ -849,7 +849,7 @@ local function addSettingsRow(section, labelText, tooltip, opts)
 	row.label = label
 	row.control = control
 	control._gfSettingsTooltipLabel = label
-	installSettingsNewFeatureBadge(row, opts.newFeature)
+	installSettingsNewFeatureBadge(row, opts.newFeature, label)
 	section._gfRowOffset = offset + rowH
 	updateSettingsSectionHeights(section)
 	return row, control, label
@@ -4513,6 +4513,20 @@ function SP:Init(parent)
 		tooltip = L.SET_DEFAULT_REQUIRED_ITEM_LEVEL_HINT or "",
 		maxLetters = 4,
 	})
+	addCheckRow(
+		sectionGroup,
+		L.SET_AUTO_INVITE_DEFAULT or "Auto-invite by default",
+		L.SET_AUTO_INVITE_DEFAULT_HINT or "",
+		"autoInviteDefaultEnabled",
+		{
+			newFeature = {
+				featureID = "autoInviteDefaultEnabled",
+				anchorToLabel = true,
+				revision = 1,
+				introducedInVersion = "3.0.9",
+				hideAtVersion = "3.0.10",
+			},
+		})
 	addAutoInviteLimitRow(sectionGroup)
 	findY = finishSingleCardSettingsSection(section, sectionGroup, findY)
 

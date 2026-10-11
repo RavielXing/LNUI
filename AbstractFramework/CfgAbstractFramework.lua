@@ -4,6 +4,7 @@ U1RegisterAddon("AbstractFramework", {
     tags = { TAG_ITEM },
     icon = [[Interface\AddOns\AbstractFramework\Media\Icons\AF]],
     desc = LOCALE_zhCN and "大脚工匠/黑市插件。" or "大脚工匠/黑市插件。",
+    pics = 1,
 
 -- 手动勾选启用插件，重载插件按钮闪烁
     runAfterLoad = function(info, name)

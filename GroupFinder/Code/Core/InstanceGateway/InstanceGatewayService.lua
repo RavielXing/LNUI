@@ -745,13 +745,37 @@ local function collectProgress(encounters, difficultyID, lockoutsReady)
 	return complete, #encounters, true, bosses
 end
 
+local function isPrimaryRaidMythicSelected()
+	local ids = DifficultyUtil and DifficultyUtil.ID or {}
+	return safeCall(GetRaidDifficultyID) == (ids.PrimaryRaidMythic or 16)
+end
+
+local function getPrimaryRaidDifficultyForLegacy(difficultyID)
+	local ids = DifficultyUtil and DifficultyUtil.ID or {}
+	if difficultyID == (ids.Raid10Heroic or 5)
+		or difficultyID == (ids.Raid25Heroic or 6)
+	then
+		return ids.PrimaryRaidHeroic or 15
+	end
+	if difficultyID == (ids.Raid10Normal or 3)
+		or difficultyID == (ids.Raid25Normal or 4)
+		or difficultyID == (ids.Raid40 or 9)
+	then
+		return ids.PrimaryRaidNormal or 14
+	end
+	return nil
+end
+
 local function getRaidSelection(difficultyID)
 	-- Legacy raids have their own saved difficulty track.  The primary raid
 	-- matcher intentionally consults GetRaidDifficultyID for normal non-dynamic
 	-- contexts, so asking it first would leave a valid 10/25-player entry with
 	-- no selected frame.
 	if safeCall(IsLegacyDifficulty, difficultyID) == true then
-		return safeCall(GetLegacyRaidDifficultyID) == difficultyID
+		-- The remembered legacy track is inactive during primary Mythic. Do
+		-- not mark it selected: the UI skips clicks on a current selection.
+		return not isPrimaryRaidMythicSelected()
+			and safeCall(GetLegacyRaidDifficultyID) == difficultyID
 	end
 	if DifficultyUtil and type(DifficultyUtil.DoesCurrentRaidDifficultyMatch)
 		== "function"
@@ -783,14 +807,17 @@ local function isLegacyRaidDifficulty(difficultyID)
 	return safeCall(IsLegacyDifficulty, difficultyID) == true
 end
 
-local function isLegacyRaidDifficultyEnabled()
+local function isLegacyRaidDifficultyEnabled(difficultyID)
 	-- DifficultyUtil.IsRaidDifficultyEnabled owns the shared in-instance,
-	-- leader and LFG gates.  Legacy radio entries have two additional native
-	-- UnitPopup restrictions: primary Mythic cannot coexist with a legacy
-	-- choice, and a dynamic instance with its own toggle route owns the choice.
-	local ids = DifficultyUtil and DifficultyUtil.ID or {}
-	if safeCall(GetRaidDifficultyID) == (ids.PrimaryRaidMythic or 16) then
-		return false
+	-- leader and LFG gates. Unlike UnitPopup's size-only radios, our rows also
+	-- choose normal/heroic, so a physical click can leave primary Mythic first.
+	if isPrimaryRaidMythicSelected() then
+		local primaryDifficultyID = getPrimaryRaidDifficultyForLegacy(difficultyID)
+		if not primaryDifficultyID
+			or safeCall(DifficultyUtil.IsRaidDifficultyEnabled, primaryDifficultyID) ~= true
+		then
+			return false
+		end
 	end
 	local _, _, currentDifficultyID, _, _, _, isDynamicInstance = safeCall(
 		GetInstanceInfo)
@@ -838,6 +865,18 @@ local function setRaidDifficultyFromPhysicalClick(isLegacy, difficultyID)
 		return false
 	end
 	if isLegacy then
+		if type(SetLegacyRaidDifficultyID) ~= "function" then
+			return false
+		end
+		if isPrimaryRaidMythicSelected() then
+			local primaryDifficultyID = getPrimaryRaidDifficultyForLegacy(difficultyID)
+			if not primaryDifficultyID
+				or not tryCall(SetRaidDifficultyID, primaryDifficultyID,
+					getPrimaryRaidDifficultyForce())
+			then
+				return false
+			end
+		end
 		return tryCall(SetLegacyRaidDifficultyID, difficultyID)
 	end
 	return tryCall(SetRaidDifficultyID, difficultyID,
@@ -864,7 +903,7 @@ local function canChangeDifficulty(isRaid, difficultyID)
 		local allowed = safeCall(DifficultyUtil.IsRaidDifficultyEnabled,
 			difficultyID) == true
 		if allowed and isLegacyRaidDifficulty(difficultyID) then
-			allowed = isLegacyRaidDifficultyEnabled()
+			allowed = isLegacyRaidDifficultyEnabled(difficultyID)
 		end
 		return allowed == true, "native-raid-gate"
 	end

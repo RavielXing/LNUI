@@ -30,7 +30,6 @@ privateTable.defaults = {
 		reviveBattlePet = false,
 		covenantswapgossipcompletion = false,
 		unsafe_item_wipe = false,
-		sell_junk = 1,--LNUI
 		auto_repair = false,--LNUI
 		skip_cinematics = 1,
 		skip_movies = 1,

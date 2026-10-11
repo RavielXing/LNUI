@@ -156,6 +156,93 @@ local function getGroupSignature(channel)
 	}, "\031")
 end
 
+local function parseRosterSignature(signature)
+	if type(signature) ~= "string" then return end
+	local scope, count, roster = signature:match("^([^\031]+)\031(%d+)\031(.*)$")
+	count = tonumber(count)
+	if not count or count < 1 or count > 40 then return end
+	local members, found = {}, 0
+	for identity in roster:gmatch("([^\030]+)") do
+		-- A reusable unit token is not evidence that the same player stayed.
+		if identity:sub(1, 5) == "unit:" or members[identity] then return end
+		members[identity] = true
+		found = found + 1
+	end
+	if found ~= count then return end
+	return scope, members, count
+end
+
+function Transport:IsRosterRemoval(previousSignature, nextSignature)
+	local previousScope, previousMembers, previousCount =
+		parseRosterSignature(previousSignature)
+	local nextScope, nextMembers, nextCount = parseRosterSignature(nextSignature)
+	if not previousMembers or not nextMembers or previousScope ~= nextScope
+		or nextCount >= previousCount then return false end
+	for identity in pairs(nextMembers) do
+		if not previousMembers[identity] then return false end
+	end
+	return true
+end
+
+function Transport:GetRosterAddition(previousSignature, nextSignature)
+	local previousScope, previousMembers, previousCount = parseRosterSignature(previousSignature)
+	local nextScope, nextMembers, nextCount = parseRosterSignature(nextSignature)
+	if not previousMembers or not nextMembers or previousScope ~= nextScope
+		or nextCount <= previousCount then return nil end
+	for identity in pairs(previousMembers) do
+		if not nextMembers[identity] then return nil end
+	end
+	local added = {}
+	for identity in pairs(nextMembers) do
+		if not previousMembers[identity] then added[identity] = true end
+	end
+	return added
+end
+
+function Transport:GetUnitIdentity(unit)
+	return getUnitIdentity(unit)
+end
+
+local function accessibleString(value)
+	if type(value) ~= "string" then return false end
+	if type(issecretvalue) == "function" then
+		local ok, secret = pcall(issecretvalue, value)
+		if not ok or secret then return false end
+	end
+	if type(canaccessvalue) == "function" then
+		local ok, accessible = pcall(canaccessvalue, value)
+		if not ok or accessible ~= true then return false end
+	end
+	return true
+end
+
+function Transport:ResolveGroupTarget(target)
+	if not accessibleString(target) then return end
+	local key = canonical(target)
+	if not key or not UnitFullName then return end
+	local foundName, foundIdentity
+	for _, unit in ipairs(collectGroupUnits()) do
+		local ok, name, realm = pcall(UnitFullName, unit)
+		if ok and accessibleString(name) and name ~= "" then
+			if realm == nil or accessibleString(realm) and realm == "" then
+				local realmOK, localRealm = pcall(GetRealmName or function() end)
+				realm = realmOK and localRealm or nil
+			end
+			if accessibleString(realm) and realm ~= "" then
+				local fullName = name .. "-" .. realm
+				if key == canonical(fullName) or not key:find("-", 1, true)
+					and key == canonical(name) then
+					local identityOK, identity = pcall(getUnitIdentity, unit)
+					if not identityOK or not accessibleString(identity)
+						or identity:sub(1, 5) == "unit:" or foundName then return end
+					foundName, foundIdentity = fullName, identity
+				end
+			end
+		end
+	end
+	return foundName, foundIdentity
+end
+
 local function registrationSucceeded(ok, result)
 	if not ok then
 		return false
@@ -233,12 +320,27 @@ function Transport:RefreshProtocolContext(protocol, reason)
 		or signature ~= protocol.groupSignature
 	protocol.groupContextInitialized = true
 	if changed then
+		local previousChannel, previousSignature = protocol.groupChannel, protocol.groupSignature
+		local incremental = previousChannel == channel
+			and (self:GetRosterAddition(previousSignature, signature)
+				or self:IsRosterRemoval(previousSignature, signature))
 		protocol.groupGeneration =
 			(tonumber(protocol.groupGeneration) or 0) + 1
 		protocol.groupChannel = channel
 		protocol.groupSignature = signature
 		self:DiscardQueued(function(record)
-			return record.protocol == protocol
+			if record.protocol ~= protocol then return false end
+			if incremental and protocol.allowWhisper and record.target then
+				local _, identity = self:ResolveGroupTarget(record.target)
+				if identity == record.targetIdentity then
+					-- Exact recipients can retain an in-flight batch across a roster
+					-- shrink/growth. Its original age and send pacing still apply.
+					record.groupGeneration = protocol.groupGeneration
+					record.groupSignature = signature
+					return false
+				end
+			end
+			return true
 		end, reason or "group-context-changed")
 		notifyContextChanged(
 			protocol,
@@ -286,6 +388,15 @@ function Transport:Pump()
 		return
 	end
 	local protocol = record.protocol
+	if record.target then
+		local _, identity = self:ResolveGroupTarget(record.target)
+		if identity ~= record.targetIdentity then
+			table.remove(queue, 1)
+			finishRecord(record, "discarded", "target-left")
+			self:SchedulePump(0)
+			return
+		end
+	end
 	local channel = protocol and protocol.groupChannel
 	local signature = protocol and protocol.groupSignature
 	local generation = protocol and protocol.groupGeneration
@@ -319,7 +430,8 @@ function Transport:Pump()
 		C_ChatInfo.SendAddonMessage,
 		record.protocol.prefix,
 		record.message,
-		record.groupChannel)
+		record.target and "WHISPER" or record.groupChannel,
+		record.target)
 	local status = ok and classifySendResult(result) or "failed"
 	if status == "retry" then
 		self:SchedulePump(record.retryDelay)
@@ -376,6 +488,7 @@ function Transport:RegisterProtocol(prefix, handler, options)
 	if type(options.onContextChanged) == "function" then
 		protocol.onContextChanged = options.onContextChanged
 	end
+	if options.allowWhisper ~= nil then protocol.allowWhisper = options.allowWhisper == true end
 	if options.channelPolicy == CHANNEL_POLICY.INSTANCE_FIRST
 		or options.channelPolicy == CHANNEL_POLICY.RAID_FIRST
 		or options.channelPolicy == CHANNEL_POLICY.PARTY_ONLY
@@ -444,6 +557,12 @@ function Handle:QueueMessages(messages, options)
 	if not (channel and signature) then
 		return false
 	end
+	local target, targetIdentity
+	if options.target ~= nil then
+		if not self.protocol.allowWhisper then return false end
+		target, targetIdentity = self.transport:ResolveGroupTarget(options.target)
+		if not target then return false end
+	end
 	local replaceKey = options.replaceKey
 	if replaceKey ~= nil then
 		replaceKey = tostring(replaceKey)
@@ -465,6 +584,8 @@ function Handle:QueueMessages(messages, options)
 			groupGeneration = generation,
 			groupChannel = channel,
 			groupSignature = signature,
+			target = target,
+			targetIdentity = targetIdentity,
 			replaceKey = replaceKey,
 			sendInterval = math.max(0,
 				tonumber(options.sendInterval)

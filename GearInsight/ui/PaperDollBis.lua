@@ -49,7 +49,7 @@ local function cfg()
     GearInsightDB = GearInsightDB or {}
     local c = GearInsightDB.paperDollBis
     if not c then c = {}; GearInsightDB.paperDollBis = c end
-    if c.enabled == nil then c.enabled = false end  -- 默认关（玩家定制：角色面板 BiS 图标）
+    if c.enabled == nil then c.enabled = true end
     -- 大小/位置可配置(玩家反馈：右上角会挡住其它插件的装等数字)
     if not c.iconSize or c.iconSize < 10 or c.iconSize > 30 then c.iconSize = 16 end
     if not ICON_POINTS[c.iconPos or ""] then c.iconPos = "TOPRIGHT" end
@@ -264,8 +264,11 @@ local function pickForSlot(slotId, bySlot, wConf, recBySlot, data, snapshot)
         for _, e in ipairs(pool) do
             if (e.ilvl or 0) > slotGrad then slotGrad = e.ilvl end
         end
+        -- 10-08：身上这件被「排除团本」滤掉时的未过滤条目（与主面板同一个函数取）
+        local ownRaw = GearInsight.PairedOwnRaw and GearInsight.PairedOwnRaw(pool, eqId,
+            snapshot and snapshot.class, snapshot and snapshot.spec, snapshot and snapshot.heroTalent, slotId, pairOther)
         local top, done = GearInsight.PickPairedSlot(
-            slotId, pool, eqId, eqIlvl, slotGrad, eqOther, recOther)
+            slotId, pool, eqId, eqIlvl, slotGrad, eqOther, recOther, ownRaw)
         if not top then return nil end
         return top, pool, done and true or false
     end

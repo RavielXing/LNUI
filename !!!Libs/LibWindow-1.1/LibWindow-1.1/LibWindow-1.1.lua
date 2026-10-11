@@ -1,15 +1,3 @@
---[[
-Name: LibWindow-1.1
-Revision: $Rev: 8 $
-Author(s): Mikk (dpsgnome@mail.com)
-Website: http://old.wowace.com/wiki/LibWindow-1.1
-Documentation: http://old.wowace.com/wiki/LibWindow-1.1
-SVN: http://svn.wowace.com/root/trunk/WindowLib/Window-1.0
-Description: A library that handles the basics of "window" style frames: scaling, smart position saving, dragging..
-Dependencies: none
-License: Public Domain
-]]
-
 local MAJOR = "LibWindow-1.1"
 local MINOR = tonumber(("$Revision: 8 $"):match("(%d+)"))
 
@@ -20,30 +8,16 @@ local min,max,abs = min,max,abs
 local pairs = pairs
 local tostring = tostring
 local UIParent,GetScreenWidth,GetScreenHeight,IsAltKeyDown = UIParent,GetScreenWidth,GetScreenHeight,IsAltKeyDown
--- GLOBALS: error, ChatFrame1, assert
 
 local function print(msg) ChatFrame1:AddMessage(MAJOR..": "..tostring(msg)) end
 
 lib.utilFrame = lib.utilFrame or CreateFrame("Frame")
 lib.delayedSavePosition = lib.delayedSavePosition or {}
 lib.windowData = lib.windowData or {} 
-  --[frameref]={ 
-  --  names={optional names data from .RegisterConfig()}
-  --  storage= -- tableref where config data is read/written
-  --  altEnable=true/false
-  --}
-
 
 lib.embeds = lib.embeds or {}
 
-local mixins = {} -- "FuncName"=true
-
-
-
----------------------------------------------------------
--- UTILITIES
----------------------------------------------------------
-
+local mixins = {}
 
 local function getStorageName(frame, name)
   local names = lib.windowData[frame].names
@@ -80,11 +54,6 @@ local function queueSavePosition(frame)
 	lib.utilFrame:Show()
 end
 
-
----------------------------------------------------------
--- IMPORTANT APIS
----------------------------------------------------------
-
 mixins["RegisterConfig"]=true
 function lib.RegisterConfig(frame, storage, names)
 	if not lib.windowData[frame] then
@@ -92,21 +61,7 @@ function lib.RegisterConfig(frame, storage, names)
 	end
 	lib.windowData[frame].names = names
 	lib.windowData[frame].storage = storage
-	
-	--[[ debug
-	frame.tx = frame:CreateTexture()
-	frame.tx:SetTexture(0,0,0, 0.4)
-	frame.tx:SetAllPoints(frame)
-	frame.tx:Show()
-	]]
 end
-
-
-
-
----------------------------------------------------------
--- POSITIONING AND SCALING
----------------------------------------------------------
 
 local nilParent = {
 	GetWidth = function()
@@ -179,7 +134,7 @@ function lib.RestorePosition(frame)
 		s = frame:GetScale()
 	end
 	
-	if not x or not y then		-- nothing stored in config yet, smack it in the center
+	if not x or not y then
 		x=0; y=0; point="CENTER"
 	end
 
@@ -187,13 +142,12 @@ function lib.RestorePosition(frame)
 	y = y/s
 	
 	frame:ClearAllPoints()
-	if not point and y==0 then	-- errr why did i do this check again? must have been a reason, but i can't remember it =/
+	if not point and y==0 then
 		point="CENTER"
 	end
 		
-	if not point then	-- we have position, but no point, which probably means we're going from data stored by the addon itself before LibWindow was added to it. It was PROBABLY topleft->bottomleft anchored. Most do it that way.
+	if not point then
 		frame:SetPoint("TOPLEFT", frame:GetParent(), "BOTTOMLEFT", x, y)
-		-- make it compute a better attachpoint (on next update)
 		queueSavePosition(frame)
 		return
 	end
@@ -208,13 +162,6 @@ function lib.SetScale(frame, scale)
 	(frame.lw11origSetScale or frame.SetScale)(frame,scale)
 	lib.RestorePosition(frame)
 end
-
-
-
----------------------------------------------------------
--- DRAG SUPPORT
----------------------------------------------------------
-
 
 function lib.OnDragStart(frame)
 	lib.windowData[frame].isDragging = true
@@ -231,8 +178,8 @@ function lib.OnDragStop(frame)
 	end
 end
 
-local function onDragStart(...) return lib.OnDragStart(...) end  -- upgradable
-local function onDragStop(...) return lib.OnDragStop(...) end  -- upgradable
+local function onDragStart(...) return lib.OnDragStart(...) end
+local function onDragStop(...) return lib.OnDragStop(...) end
 
 mixins["MakeDraggable"]=true
 function lib.MakeDraggable(frame)
@@ -242,11 +189,6 @@ function lib.MakeDraggable(frame)
 	frame:SetScript("OnDragStop", onDragStop)
 	frame:RegisterForDrag("LeftButton")
 end
-
-
----------------------------------------------------------
--- MOUSEWHEEL
----------------------------------------------------------
 
 function lib.OnMouseWheel(frame, dir)
 	local scale = getStorage(frame, "scale")
@@ -258,23 +200,18 @@ function lib.OnMouseWheel(frame, dir)
 	lib.SetScale(frame, scale)
 end
 
-local function onMouseWheel(...) return lib.OnMouseWheel(...) end  -- upgradable
+local function onMouseWheel(...) return lib.OnMouseWheel(...) end
 
 mixins["EnableMouseWheelScaling"]=true
 function lib.EnableMouseWheelScaling(frame)
 	frame:SetScript("OnMouseWheel", onMouseWheel)
 end
 
-
----------------------------------------------------------
--- ENABLEMOUSE-ON-ALT
----------------------------------------------------------
-
 lib.utilFrame:SetScript("OnEvent", function(this, event, key, state)
 	if event=="MODIFIER_STATE_CHANGED" then
 		if key == "LALT" or key == "RALT" then
 			for frame,_ in pairs(lib.altEnabledFrames) do
-				if not lib.windowData[frame].isDragging then		-- if it's already dragging, it'll disable mouse on DragStop instead
+				if not lib.windowData[frame].isDragging then
 					frame:EnableMouse(state == 1)
 				end
 			end
@@ -293,12 +230,6 @@ function lib.EnableMouseOnAlt(frame)
 	end
 	lib.altEnabledFrames[frame] = true
 end
-
-
-
----------------------------------------------------------
--- Embed support (into FRAMES, not addons!)
----------------------------------------------------------
 
 function lib:Embed(target)
 	if not target or not target[0] or not target.GetObjectType then

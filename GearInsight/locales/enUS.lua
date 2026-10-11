@@ -1492,6 +1492,14 @@ do
     t["CH_WP_FAIL"] = "This client cannot set waypoints"
     t["CH_NO_MAP"] = "Cannot resolve this map (patch changed?)"
     t["CH_SRC"] = "Source: %s @%s - %s"
+    t["CH_SRC_ITEM"] = "Source: %s - %s"
+    t["CH_SRC_OPEN"] = "Video link"
+    t["CH_SRC_TIP"] = "Copy the original video URL and open it in a browser"
+    t["CH_Q_DONE"] = "you've done it"
+    t["CH_Q_TODO"] = "not done yet"
+    t["CH_CMD_COPY"] = "Copy cmd"
+    t["CH_CMD_HINT"] = "Ctrl+C to copy → paste in chat and press Enter"
+    t["CH_CMD_TIP_Q"] = "The addon already checked this for you (tick / cross on the left); to confirm yourself, copy the command and paste it in chat — true = done"
 end
 
 -- 0.90.6 资讯页：逃课置顶（弹窗）+ 更新日志弹窗
@@ -1665,6 +1673,9 @@ t["LY_SEQ_CELL_TIP"] = "Right-click: remove this step (the pinned board stops wa
 t["LY_SEQ_OFF"] = "off"
 t["LY_TB_SCALE"] = "Size"
 t["LY_TB_SCALE_TIP"] = "Ctrl + mouse wheel works too"
+t["LY_TB_BG"] = "Background opacity"
+t["LY_TB_BG_TIP"] = "Alt + mouse wheel also works"
+t["LY_TB_BG_BTN"] = "BG"
 t["LY_KEYS_MISS_FMT"] = "slot %d wants %s, has %s%s"
 t["LY_KEYS_MISS_HOLDER"] = " (%s is now bound to '%s')"
 t["LY_KEYS_MISS"] = "Keys that did not stick: "
@@ -1761,6 +1772,8 @@ t["MR_FOOT_MID"] = "Sampled timed +12 runs from Warcraft Logs (%s) · map / mobs
 t["RB_MID_TITLE"] = "+12 common route %d"
 t["RB_NO_MID"] = "No +12 common route for this dungeon yet"
 t["RV_LOAD_STUCK"] = "Can't read Adventure Guide loot (%s · difficulty %s · %d items in the guide · %d usable by your spec).\nClick Rescan to try again; if it still fails, type /gi roll debug and send us a screenshot of the chat output."
+    t["RV_LOAD_WHY"] = "\n(no item data %d · boss mismatch %d · no slot %d%s)"
+    t["RV_LOAD_PERBOSS"] = " · retried boss by boss"
 t["MR_TITLE_S12"] = "+12 · %s top 2 + common routes"
 t["MR_TIP_RANK12"] = "Talent library +12 rank %d (Warcraft Logs)"
 t["MR_MID_TIP4"] = "Common routes have no personal cooldowns; click a +12 player on the left to see what they pressed each pull"
@@ -2488,6 +2501,8 @@ do
     t["RV_VAULT_PENDING_TITLE"] = "Loading rewards"
     t["RV_VAULT_PICK_COIN"] = "Recommended: take the bonus-roll currency"
     t["RV_VAULT_PICK_COIN_REASON"] = "All %d items score below 15 with no clear upgrade. Take the bonus-roll currency at the bottom of the Vault."
+    t["RV_VAULT_NO_COIN"] = "No bonus-roll currency in the Vault this week (it needs 3 slots unlocked), so pick from the gear."
+    t["RV_VAULT_NO_COIN_LOW"] = "Small upgrade, but the Vault offers no bonus-roll currency this week (it needs 3 slots unlocked); this is the best of the gear."
     t["RV_VAULT_PICK_COIN_VALUE"] = "Roll coin worth %d (you reach %s boss %d; best roll %s expected %+.1f x%.2f), above the best item at %d."
     t["RV_VAULT_COIN_ABOVE"] = ", above the best item at %d."
     t["RV_VAULT_COIN_MP"] = "M+ · "
@@ -2612,6 +2627,7 @@ do
     t["BP_ON_MSG"] = "\"%s\" plan enabled: overview, character panel, tooltips, farming plan, Vault and stat targets all follow it."
     t["BP_STAT_SUB"] = "Equipped → Plan"
     t["BP_STAT_TAG"] = "[My plan]"
+    t["BP_STAT_TAG2"] = "[Following my plan's stat settings · same for Raid / High / Farm]"
     t["BP_STAT_TITLE"] = "Stat balance"
     t["BP_TAG_DATA"] = "Data BiS"
     t["BP_TAG_MINE"] = "Custom"
@@ -2712,6 +2728,7 @@ do
     t["TTBIS_TOP_PICK"] = "Top pick: "
     t["TTBIS_UNKNOWN"] = "Unknown"
     t["TTBIS_SOURCE_LABEL"] = "Source: "
+    t["TTBIS_TOP_SOURCE_LABEL"] = "Top pick source: "
     t["TTBIS_COLON"] = ": "
     t["TTBIS_USAGE_LABEL"] = "Usage: "
     t["TTBIS_ALSO_LABEL"] = "Also for: "
@@ -2808,6 +2825,8 @@ do
     t["RB_MAP_HD2"] = "Pull %d - mobs"
     t["RB_SUB_MARK"] = "Click portrait = target + mark"
     t["RB_SUB_TARGET"] = "Click portrait = target"
+    t["RB_SUB_MARK_NOPERM"] = "(you're not leader/assist, marking may fail inside a raid group)"
+    t["RB_MARK_NOPERM"] = "You're in a raid group and not leader/assist: targeting will work, but marking will likely fail (Blizzard's rule, not an addon bug)."
     t["RB_TARGET_MARK_TT"] = "Click = target a nearby mob of this kind and put the marker shown on the portrait on it (click again to cycle)"
     t["RB_MAP_TT"] = "Click: this pull <-> whole route"
     t["RB_MAP_TT2"] = "Same map as the world map (M), north up. The minimap in the corner rotates with you and only shows the ground around you, so it looks different."
@@ -2833,4 +2852,88 @@ do
     t["RB_OPT_AUTOSTEP"] = "Next pull when you leave combat (M+ follows progress)"
     t["RB_TARGET_TT"] = "Click = target a nearby mob of this kind (click again to cycle)"
     t["RB_MAP_HD"] = "Pull %d - what it looks like (click a portrait to target)"
+end
+
+-- 0.96 职业应对卡（GearInsight_Dungeon/ui/CounterCard.lua）
+do
+    local t = GearInsight.LOC.enUS
+    t["CC_YOURS"] = "your counters"
+    t["CC_EMPTY"] = "Nothing spec-specific to prepare for this boss - focus on the mechanics."
+    t["CC_FOOT"] = "* = baseline ability not yet re-checked in game this patch - /gi cards to turn off"
+    t["CC_NODATA"] = "Missing data file core/CounterCards.lua"
+    t["CC_NOSPEC"] = "Can't read your specialization - pick a spec and try again"
+    t["CC_ON"] = "Class counter cards ON: a card pops up once when a Mythic+ boss is pulled (/gi cards test to preview)"
+    t["CC_OFF"] = "Class counter cards OFF"
+    t["RESIZE_TIP"] = "Drag to resize - right-click to reset"
+end
+do  -- 10-10 0.95.23：键位手法页「循环来源」单选 + 血 DK 引擎相关词条（引擎文件仍在 HOLD，来源列表对所有人可见）
+    local t = GearInsight.LOC.enUS
+    t["LY_SRC_HD"] = "Rotation source · pick one (remembered per spec)"
+    t["LY_SRC_NONE"] = "No GI top-player rotation for this spec yet — using Blizzard's assistant"
+    t["LY_SRC_BLZ"] = "Blizzard Assisted Combat (classic)"
+    t["LY_SRC_BLZ_DESC"] = "Built into the game: suggests your next spell from your current talents; only looks one step ahead and doesn't learn from top players"
+    t["LY_SRC_SOON"] = "In progress"
+    t["LY_SRC_USING"] = "In use"
+    t["LY_ROT_NOW"] = "Press next"
+    t["LY_ROT_USE_BLZ"] = "Use Blizzard's assistant"
+    t["LY_ROT_USE_GI"] = "Use GI top-player rotation"
+    t["LY_ROT_ENG_TIP"] = "GI top-player rotation: priorities learned from real top players on WarcraftLogs; the pinned board's \"Press next\" switches together with this. Blizzard's assistant: the game's built-in suggestion."
+    t["LY_ROT_LIST_HD_GI"] = "Spells used by the GI top-player rotation · %d · your key under each slot"
+    t["LY_TB_ALT_TIP_HD2"] = "Alternative: top players also often press this here (%d%%)"
+    t["LY_TB_DEF"] = "Defensive"
+    t["LY_TB_Q_ALT"] = "or"
+end
+do  -- 10-10 手法页「现在该按」依据 + 钉板样式 / HUD 外观（血 DK GI 顶尖手法）
+    local t = GearInsight.LOC.enUS
+    t["LY_ROT_BASIS"] = "Why: "
+    t["LY_HUD_LOOK"] = "HUD look"
+    t["LY_HUD_LOOK_TIP"] = "Background opacity and overall transparency. Ctrl + mouse wheel on the pinned board also works."
+    t["LY_HUD_STYLE_LIVE"] = "Board style: Live"
+    t["LY_HUD_STYLE_TRAIN"] = "Board style: Training"
+    t["LY_HUD_STYLE_HD"] = "Board style (Blood DK, GI top-player rotation)"
+    t["LY_HUD_STYLE_TIP"] = "Training: track panel with reasons, resources, procs, cooldowns, survival and right/wrong feedback for every press. Good for dummies and low keys. Live: timeline where cooldowns and buffs slide toward the gold 'now' line. Good for high keys."
+end
+do  -- 10-10 决策 HUD 各专精开发进度（ui/HudGoalsPanel.lua）
+    local t = GearInsight.LOC.enUS
+    t["HG_ST_OPEN"] = "In progress"
+    t["HG_ST_SCHEDULED"] = "Goal reached"
+    t["HG_ST_LIVE"] = "Open"
+    t["HG_ST_TESTING"] = "In testing"
+    t["HG_MPLUS"] = "Mythic+"
+    t["HG_RAID"] = "Raid"
+    t["HG_CD"] = "Opens in"
+    t["HG_PEOPLE"] = "{n} players have joined"
+    t["HG_PEOPLE0"] = "Be the first to support"
+    t["HG_LIVE_NOTE"] = "Open now — update the addon to use it."
+    t["HG_FINE"] = "Support pays for the WarcraftLogs data API, servers and development time. When the goal is reached, this spec's Decision HUD opens to every player for free. Support is not a purchase and comes with no exclusive perks. Only payments confirmed by the payment provider are counted."
+    t["HG_TITLE_PRE"] = "Decision HUD ·"
+    t["HG_DAY"] = "d"
+    t["HG_TITLE_POST"] = "— progress"
+    t["HG_UPDATED"] = "Data from"
+    t["HG_BTN"] = "Progress / support"
+    t["HG_BTN_TIP"] = "Opens this spec's page on the website: progress, opening date and how to support."
+    t["HG_URL_TITLE"] = "Open this link in your browser to see progress and how to support"
+    t["HG_URL_HINT"] = "Selected — press Ctrl+C to copy and paste it into your browser. The link includes your character and realm so the site can prefill your name."
+    t["HG_SOON"] = "Opening soon"
+    t["HG_TESTING_NOTE"] = "In testing, opening soon."
+end
+do  -- 10-10 开发进度卡：写清支持原因
+    local t = GearInsight.LOC.enUS
+    t["HG_WHY"] = "Each spec's Decision HUD is built separately: we pull dozens of top-player logs from WarcraftLogs, learn that spec's rules, build the HUD and test it in game. The WarcraftLogs data API needs a paid subscription, and servers and development take time. When support reaches the goal, this spec opens to every player for free."
+    t["HG_BTN2"] = "Support this spec / progress"
+    t["HG_BTN_TIP2"] = "Opens this spec's page on the website: progress, opening date and how to support. The link includes your character name for the supporters list."
+end
+do  -- 10-10 手法页：钉板改回决策 HUD
+    local t = GearInsight.LOC.enUS
+    t["LY_ROT_PIN_GI"] = "Board back to Decision HUD"
+    t["LY_ROT_PIN_GI_TIP"] = "The pinned board is showing an opener sequence; click to switch it back to the Decision HUD (GI top-player rotation)."
+end
+do  -- 10-10 开发进度卡小字：不说「款」
+    local t = GearInsight.LOC.enUS
+    t["HG_FINE2"] = "Your support pays for the WarcraftLogs data API, servers and development time. When the goal is reached, this spec's Decision HUD opens to every player for free. Support is not a purchase and comes with no exclusive perks. Only confirmed support is counted."
+end
+do  -- 10-10 开发进度卡：支持 = AI 和计算成本
+    local t = GearInsight.LOC.enUS
+    t["HG_WHY2"] = "Each spec's Decision HUD is built separately: AI analyses dozens of top-player logs from WarcraftLogs to learn that spec's rules, then we build the HUD and test it in game. Your support covers the AI and compute costs; when it reaches the goal, this spec opens to every player for free."
+    t["HG_FINE3"] = "Your support covers AI and compute costs (including the WarcraftLogs data API and servers). When the goal is reached, this spec's Decision HUD opens to every player for free. Support is not a purchase and comes with no exclusive perks. Only confirmed support is counted."
 end

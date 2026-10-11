@@ -19,28 +19,80 @@ local function readable(value)
 		and compat.IsAccessibleValue(value) == true
 end
 
+local function readEnableState()
+	local addons = C_AddOns
+	if not (addons and type(addons.GetAddOnEnableState) == "function"
+		and type(addons.DoesAddOnExist) == "function"
+		and type(addons.IsAddOnLoadOnDemand) == "function"
+		and type(UnitGUID) == "function") then
+		return nil, nil, "component-unavailable"
+	end
+	local ok, exists = pcall(addons.DoesAddOnExist, Module.addonName)
+	if not ok or not readable(exists) or type(exists) ~= "boolean" then
+		return nil, nil, "component-unavailable"
+	end
+	if not exists then return nil, nil, "component-missing" end
+	local demand
+	ok, demand = pcall(addons.IsAddOnLoadOnDemand, Module.addonName)
+	if not ok or not readable(demand) or demand ~= true then
+		return nil, nil, "incompatible-component"
+	end
+	local character
+	ok, character = pcall(UnitGUID, "player")
+	if not ok or not readable(character) or type(character) ~= "string"
+		or character == "" then return nil, nil, "component-unavailable" end
+	local enabled
+	ok, enabled = pcall(addons.GetAddOnEnableState, Module.addonName, character)
+	if not ok or not readable(enabled) or type(enabled) ~= "number"
+		or (enabled ~= 0 and enabled ~= 1 and enabled ~= 2) then
+		return nil, nil, "component-unavailable"
+	end
+	return enabled, character
+end
+
+function Module:EnsureEnabled()
+	if self.state == "ready" or self.state == "loading" then return true end
+	if self.state == "failed" then return false, self.failureReason end
+	local enabled, character, reason = readEnableState()
+	if enabled == nil then return false, reason end
+	if enabled > 0 then return true end
+	local enable = C_AddOns and C_AddOns.EnableAddOn
+	if type(enable) ~= "function" then return false, "component-disabled" end
+	-- This is a required component, but only the current character's saved
+	-- enable state is repaired. Enabling does not load definitions or a window.
+	local ok = pcall(enable, self.addonName, character)
+	if not ok then return false, "component-enable-failed" end
+	local confirmed
+	ok, confirmed = pcall(C_AddOns.GetAddOnEnableState, self.addonName, character)
+	if not ok or not readable(confirmed) or type(confirmed) ~= "number"
+		or (confirmed ~= 1 and confirmed ~= 2) then
+		return false, "component-enable-failed"
+	end
+	self.failureNoticeShown = nil
+	return true
+end
+
 function Module:IsAvailable()
 	if self.state == "ready" then return true end
 	if self.state == "loading" then return self.definitionsReady == true end
-	if self.state == "failed" then return false end
-	local addons = C_AddOns
-	if not (addons and type(addons.GetAddOnEnableState) == "function"
-		and type(addons.IsAddOnLoadable) == "function"
-		and type(addons.IsAddOnLoadOnDemand) == "function"
-		and type(UnitGUID) == "function") then return false end
-	local ok, character = pcall(UnitGUID, "player")
-	if not ok or not readable(character) or type(character) ~= "string"
-		or character == "" then return false end
-	local enabled
-	ok, enabled = pcall(addons.GetAddOnEnableState, self.addonName, character)
-	if not ok or not readable(enabled) or type(enabled) ~= "number"
-		or enabled <= 0 then return false end
-	local demand
-	ok, demand = pcall(addons.IsAddOnLoadOnDemand, self.addonName)
-	if not ok or not readable(demand) or demand ~= true then return false end
-	local loadable
-	ok, loadable = pcall(addons.IsAddOnLoadable, self.addonName, character, true)
-	return ok and readable(loadable) and loadable == true
+	if self.state == "failed" then return false, self.failureReason end
+	-- Native entry eligibility is read-only. Repair belongs to allowed startup
+	-- and explicit window actions, never to a passive eligibility query.
+	local enabled, character, reason = readEnableState()
+	if enabled == nil then return false, reason end
+	if enabled <= 0 then return false, "component-disabled" end
+	local loadable = C_AddOns and C_AddOns.IsAddOnLoadable
+	if type(loadable) ~= "function" then return false, "component-unavailable" end
+	local ok, available, loadReason = pcall(loadable, self.addonName, character, true)
+	if not ok or not readable(available) or type(available) ~= "boolean" then
+		return false, "component-unavailable"
+	end
+	if available then return true end
+	if readable(loadReason) and (loadReason == "DISABLED" or loadReason == "DEP_DISABLED") then
+		return false, "component-reload-required"
+	end
+	return false, readable(loadReason) and type(loadReason) == "string"
+		and loadReason or "component-unavailable"
 end
 
 local function verifyDefinitions()
@@ -89,6 +141,15 @@ end
 local function noticeFailure(reason)
 	if Module.failureNoticeShown then return end
 	local message = GF.L and GF.L.WORKSPACE_UI_LOAD_FAILED
+	if GF.L then
+		if reason == "component-missing" then
+			message = GF.L.WORKSPACE_UI_MISSING or message
+		elseif reason == "component-disabled" or reason == "component-enable-failed" then
+			message = GF.L.WORKSPACE_UI_ENABLE_FAILED or message
+		elseif reason == "component-reload-required" or reason == "DISABLED" then
+			message = GF.L.WORKSPACE_UI_RELOAD_REQUIRED or message
+		end
+	end
 	if type(message) == "string" and type(GF.ShowWarningMessage) == "function" then
 		Module.failureNoticeShown = true
 		pcall(GF.ShowWarningMessage, message:format(tostring(reason)))
@@ -119,9 +180,16 @@ function Module:EnsureLoaded()
 	end
 	if self.state == "loading" then return false, "loading" end
 	if self.state == "failed" then return false, self.failureReason end
-	if self:IsAvailable() ~= true then
-		noticeFailure("component-unavailable")
-		return false, "component-unavailable"
+	local enabled, reason = self:EnsureEnabled()
+	if enabled ~= true then
+		noticeFailure(reason)
+		return false, reason
+	end
+	local available
+	available, reason = self:IsAvailable()
+	if available ~= true then
+		noticeFailure(reason)
+		return false, reason
 	end
 	local loader = GF.Compat and GF.Compat.LoadAddOn
 	if type(loader) ~= "function" then return fail("loader-unavailable") end

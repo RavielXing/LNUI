@@ -4,6 +4,7 @@
     tags = { TAG_MAPQUEST },
     icon = [[Interface\AddOns\RoyMapGuide\Media\Icon.tga]],
     desc = LOCALE_zhCN and "全地图NPC标记。" or "全地圖NPC標記。",
+    pics = 1,
 
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",

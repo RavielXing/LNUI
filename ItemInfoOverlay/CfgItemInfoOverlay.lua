@@ -5,6 +5,7 @@ U1RegisterAddon("ItemInfoOverlay", {
     tags = { TAG_ITEM },
     icon = 625999,
     desc = LOCALE_zhCN and "老李三鹿李 @ nga 制作的物品信息显示、角色装备界面增强。" or "老李三鹿李 @ nga 製作的物品信息顯示、角色裝備界面增強。",
+    pics = 1,
 
 	{
 		text = "配置插件",

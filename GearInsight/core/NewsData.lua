@@ -1,24 +1,19 @@
 -- 自动生成(generate_news_lua.py)，勿手改。插件「资讯」页数据：更新日志(最新3版)/游戏版本/强度榜/关注/频道。
 GearInsightNews = {
-  builtAt="2026-10-06",
+  builtAt="2026-10-10",
   releases={
-    { version="0.95.11", date="2026-10-06", items={
-      { zh="PvP 天赋推荐数据更新（顶尖竞技场玩家新样本）。", en="PvP talent recommendations refreshed from newer top arena samples.", tw="PvP 天賦推薦資料更新（頂尖競技場玩家新樣本）。", kind="changed" },
-      { zh="进大秘境时的「拾取专精提示」：专精名按游戏语言显示（不再是 FROST 这类英文代号），并用职业色高亮。", en="Loot spec hint on entering a keystone: the spec name now shows in your game language (not codes like FROST) and is highlighted in class color.", tw="進傳奇地城時的「拾取專精提示」：專精名依遊戲語言顯示（不再是 FROST 這類英文代號），並以職業色標示。", kind="fixed" },
-      { zh="暴雪冷却管理器图标上的键帽：登录后直接显示，不用再先打开一次「键位手法」页。", en="Keybind labels on Blizzard's Cooldown Manager icons now appear right after login, without opening the Keybinds tab first.", tw="暴雪冷卻管理器圖示上的鍵帽：登入後直接顯示，不用再先打開一次「鍵位手法」頁。", kind="fixed" },
-      { zh="心愿单「私聊」：大秘境结束后要装备不再报 Lua 错误；聊天框打不开时会把话术打印到聊天窗口方便复制。", en="Wishlist Whisper: no more Lua error when asking for loot after a keystone; if the chat box cannot open, the message is printed in chat for you to copy.", tw="願望清單「私聊」：傳奇地城結束後要裝備不再報 Lua 錯誤；聊天框打不開時會把話術印在聊天視窗方便複製。", kind="fixed" },
+    { version="0.96.4", date="2026-10-10", items={
+      { zh="血 DK 决策 HUD 顶栏整条都能按住拖动（包括「单体」和「跟高手一致」那两处），拖完松手不会误切单体 / 群体。", en="The Blood DK Decision HUD can now be dragged from anywhere on its top bar, including the mode label and accuracy text; releasing after a drag no longer toggles single-target / AoE.", tw="血 DK 決策 HUD 頂欄整條都能按住拖動（包括「單體」和「跟高手一致」那兩處），拖完放開不會誤切單體 / 群體。", kind="changed" },
+      { zh="键位手法：动作条 6–8 / 德鲁伊形态页的格子会报「Usage: GetBindingKey」Lua 错误。", en="Keybinds & Rotation: fixed a \"Usage: GetBindingKey\" Lua error for action bars 6–8 and druid form pages.", tw="鍵位手法：快捷列 6–8 / 德魯伊形態頁的格子會報「Usage: GetBindingKey」Lua 錯誤。", kind="fixed" },
+      { zh="大秘境路线条：战斗中换波时调整高度会被暴雪拦下（「尝试调用保护功能」）；现在战斗中先不改高度，脱战后补上。", en="M+ route bar: resizing in combat triggered an \"action blocked\" error; the height change now waits until combat ends.", tw="傳奇鑰石路線條：戰鬥中換波時調整高度會被暴雪攔下（「嘗試呼叫保護功能」）；現在戰鬥中先不改高度，脫戰後補上。", kind="fixed" },
     } },
-    { version="0.95.10", date="2026-10-05", items={
-      { zh="高手路线新增「导入路线串」：在网站路线详情点「复制到插件」，到路线页粘贴，就能看第 2 名起的路线（显示在第 1 名旁边，可钉到屏幕；每本最多存 5 条）。", en="Routes: new Import route — on the website click Copy to addon on any route, paste it on the route page to see ranks 2 and up (shown next to rank 1, can be pinned; up to 5 per dungeon).", tw="高手路線新增「匯入路線串」：在網站路線詳情點「複製到插件」，到路線頁貼上，就能看第 2 名起的路線（顯示在第 1 名旁邊，可釘到螢幕；每本最多存 5 條）。", kind="added" },
-      { zh="「读取游戏当前键位」读完会在聊天框对账：哪些一致、哪些不一致（写明在游戏里哪一页第几格）、哪些游戏里没有键。", en="Read current keybinds now prints a check in chat: which match, which differ (with the in-game bar page and slot), and which have no key in game.", tw="「讀取遊戲目前鍵位」讀完會在聊天框對帳：哪些一致、哪些不一致（寫明在遊戲裡哪一頁第幾格）、哪些遊戲裡沒有鍵。", kind="added" },
-      { zh="高手路线：每本副本显示本专精第 1 名（高手榜和 +12 档），每一波带这位玩家开的大招 / 打断 / 驱散 / 嗜血。", en="Routes: each dungeon shows your spec's #1 (top players and +12), with the cooldowns / interrupts / dispels / Bloodlust they used on every pull.", tw="高手路線：每本副本顯示本專精第 1 名（高手榜和 +12 檔），每一波附上這位玩家開的大招 / 打斷 / 驅散 / 嗜血。", kind="changed" },
-      { zh="插件内存大幅下降：只加载本职业的路线数据。", en="Much lower memory use: only your class's route data is loaded.", tw="插件記憶體大幅下降：只載入本職業的路線資料。", kind="changed" },
+    { version="0.96.3", date="2026-10-10", items={
+      { zh="钉板（GI 循环助手）可以调背景不透明度：悬停点「透」选档位，或按住 Alt 滚轮细调；右键菜单里也有。0% = 背景全透明，只留图标和文字。", en="The GI rotation board's background opacity is now adjustable: hover and click \"BG\" to pick a level, or hold Alt and scroll; also in the right-click menu. 0% = fully transparent background, only icons and text remain.", tw="釘板（GI 循環助手）可以調背景不透明度：懸停點「透」選檔位，或按住 Alt 滾輪細調；右鍵選單裡也有。0% = 背景全透明，只留圖示和文字。", kind="added" },
+      { zh="Roll 币推荐：在冒险指南里点开过某个首领后，扫描只读到那一个首领的掉落，其它首领（如 8 号）全空。现在逐个首领读取，不受手册当前选中的首领影响；大秘境同样修复。", en="Roll coin advisor: after opening a boss in the Adventure Guide, the scan only read that one boss's loot and every other boss came up empty. Loot is now read boss by boss, regardless of what the journal has selected; Mythic+ fixed too.", tw="Roll 幣推薦：在冒險指南裡點開過某個首領後，掃描只讀到那一個首領的掉落，其他首領（如 8 號）全空。現在逐個首領讀取，不受手冊當前選中的首領影響；傳奇鑰石同樣修復。", kind="fixed" },
     } },
-    { version="0.95.9", date="2026-10-05", items={
-      { zh="社区经典路线支持中文：中文客户端里社区路线的标题、导入 MDT 后地图上作者写的笔记都是中文（嗜血 / 打断 / 驱散 / 连拉等国服说法，怪名和技能名用游戏里的中文名）。", en="Community classic routes in Chinese: on Chinese clients the route titles and the author's notes on the MDT map after import are translated, with in-game Chinese mob and spell names.", tw="社群經典路線支援中文：中文客戶端裡社群路線的標題、匯入 MDT 後地圖上作者寫的筆記都是中文（嗜血 / 打斷 / 驅散 / 連拉等說法，怪名和技能名用遊戲裡的中文名）。", kind="added" },
-      { zh="领航条：社区路线的右栏改成「作者在这一段的提醒」，打到哪一波就显示作者对这一段的提醒；小地图上本波解说的位置有便签图标，鼠标指上去看全文。", en="Route bar: for community routes the right column shows the author's notes for the current section; the mini map marks this pull's notes with a note icon — hover to read them.", tw="領航條：社群路線的右欄改成「作者在這一段的提醒」，打到哪一波就顯示作者對這一段的提醒；小地圖上本波解說的位置有便籤圖示，滑鼠指上去看全文。", kind="added" },
-      { zh="路线页「每一波」列表：作者解说挂在对应那一波下面。", en="Route page pull list: each author note sits under the pull it belongs to.", tw="路線頁「每一波」列表：作者解說掛在對應那一波下面。", kind="added" },
-      { zh="修复键位页「读取游戏当前键位」在「换智能推荐键位」模式下点了没反应：现在会自动切回「保留现有键位」，面板显示你现在真实绑着的键。", en="Fixed Keybinds \"Read current keybinds\" doing nothing in recommended-keys mode: it now switches back to keep-current mode and shows the keys you actually have bound.", tw="修復鍵位頁「讀取遊戲目前鍵位」在「換智慧推薦鍵位」模式下點了沒反應：現在會自動切回「保留現有鍵位」，面板顯示你現在真實綁著的鍵。", kind="fixed" },
+    { version="0.96.2", date="2026-10-10", items={
+      { zh="手法页新增「决策 HUD 开发进度」卡：每个专精的大米 / 团本决策 HUD 做到哪了、为什么需要支持，点按钮打开网站上这个专精的进度页；目标达成后这个专精对所有玩家免费开放。", en="New \"Decision HUD progress\" card on the rotation page: shows how far each spec's M+ / raid Decision HUD has come and why support is needed, with a button to that spec's progress page on the website. Once the goal is reached, the spec opens to every player for free.", tw="手法頁新增「決策 HUD 開發進度」卡：每個專精的大米 / 團本決策 HUD 做到哪了、為什麼需要支持，點按鈕打開網站上這個專精的進度頁；目標達成後這個專精對所有玩家免費開放。", kind="added" },
+      { zh="选了 GI 顶尖手法时，已经是决策 HUD 就不再显示「选择常规序列」按钮；钉了起手序列时改成「钉板改回决策 HUD」。", en="With GI top-player rotation selected, the redundant \"Pick standard sequence\" button is hidden; when an opener is pinned it becomes \"Board back to Decision HUD\".", tw="選了 GI 頂尖手法時，已經是決策 HUD 就不再顯示「選擇常規序列」按鈕；釘了起手序列時改成「釘板改回決策 HUD」。", kind="changed" },
     } },
   },
   patch={ title="12.1 至暗之夜 · 赛季 2 · 热修记录", titleEn="Patch 12.1 Midnight · Season 2 · Hotfixes", source="", hotfixes={

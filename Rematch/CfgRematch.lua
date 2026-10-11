@@ -5,7 +5,7 @@ U1RegisterAddon("Rematch", {
     tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\Rematch\textures\icon]],
     desc = "可以记录跟每个宠物对战NPC对打所用的宠物组合并一键切换，规划宠物的升级顺序等",
-
+    pics = 1,
 -- 手动勾选启用插件，重载插件按钮闪烁
     runAfterLoad = function(info, name)
         if U1IsAddonEnabled(name) then

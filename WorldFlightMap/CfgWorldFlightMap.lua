@@ -4,7 +4,7 @@ U1RegisterAddon("WorldFlightMap", {
     desc = LOCALE_zhCN and "替换暴雪默认的飞行地图界面，使用带任务标记的普通世界地图。" or "替換暴雪默認的飛行地圖界面，使用帶任務標記的普通世界地圖。",
     load = "NORMAL",
     defaultEnable = 1,
-    nopic = 1,
+    pics = 1,
     icon = [[Interface\Icons\Icon_PetFamily_Flying]],
 
     toggle = function(name, info, enable, justload)

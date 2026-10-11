@@ -54,6 +54,11 @@ local COMPLETION_EVENTS = {
 
 local COMPLETION_RATING_REFRESH_DELAY = 0.75
 
+local PLAYER_RECORD_EVENTS = {
+	CHALLENGE_MODE_NEW_RECORD = true,
+	MYTHIC_PLUS_NEW_WEEKLY_RECORD = true,
+}
+
 local ROSTER_EVENTS = {
 	GROUP_ROSTER_UPDATE = true,
 	PARTY_LEADER_CHANGED = true,
@@ -93,7 +98,7 @@ function Hub:QueueCompletionRatingRefresh(reason)
 	self.completionRatingCycleConsumed = true
 	local function run()
 		self.completionRatingTimer = nil
-		ratingCache:RefreshRoster(reason or "challenge-completed")
+		ratingCache:RefreshRoster(reason or "challenge-completed", true)
 	end
 	if C_Timer and C_Timer.NewTimer then
 		self.completionRatingTimer =
@@ -312,6 +317,10 @@ function Hub:Init()
 		self.eventFrame:RegisterEvent(event)
 	end
 	self.eventFrame:RegisterEvent("CHALLENGE_MODE_MAPS_UPDATE")
+	self.eventFrame:RegisterEvent("CHALLENGE_MODE_MEMBER_INFO_UPDATED")
+	for event in pairs(PLAYER_RECORD_EVENTS) do
+		self.eventFrame:RegisterEvent(event)
+	end
 	self.eventFrame:RegisterEvent("WEEKLY_REWARDS_ITEM_CHANGED")
 	self.eventFrame:RegisterEvent("ADDON_LOADED")
 	self.eventFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
@@ -418,6 +427,19 @@ function Hub:Init()
 				and GF.MythicPlusKeystoneInteropService.OnSafeToRequest
 			then
 				GF.MythicPlusKeystoneInteropService:OnSafeToRequest(event)
+			end
+		elseif event == "CHALLENGE_MODE_MEMBER_INFO_UPDATED" then
+			-- Member data can arrive after the completion observation window.
+			-- This response updates the roster without requesting maps again.
+			if GF.MythicPlusRatingCache then
+				GF.MythicPlusRatingCache:RefreshRoster(event)
+			end
+		elseif PLAYER_RECORD_EVENTS[event] then
+			if GF.MythicPlusRatingCache then
+				GF.MythicPlusRatingCache:RefreshUnit("player", event)
+			end
+			if GF.MythicPlusWeeklyCache then
+				GF.MythicPlusWeeklyCache:RequestRefresh(event)
 			end
 		elseif event == "CHALLENGE_MODE_MAPS_UPDATE" then
 			local needsRetry = GF.MythicPlusSeason:Refresh(event)

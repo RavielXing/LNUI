@@ -1,10 +1,6 @@
--- LibUIDropDownMenu.lua
-
 local MAJOR_VERSION = "LibUIDropDownMenu-4.0"
-local MINOR_VERSION = 90146 -- change this whenever the library is updated
--- ----------------------------------------------------------------------------
--- Localized Lua globals.
--- ----------------------------------------------------------------------------
+local MINOR_VERSION = 90146
+
 local envTable = GetCurrentEnvironment();
 
 local tonumber, type, table, string = _G.tonumber, _G.type, _G.table, _G.string
@@ -12,7 +8,6 @@ local strsub, strlen, strmatch, gsub = string.sub, string.len, string.match, str
 local math = _G.math
 local max = math.max
 local securecall = _G.securecall
--- WoW
 local CreateFrame, GetCursorPosition, GetCVar, GetScreenHeight, GetScreenWidth, PlaySound = _G.CreateFrame, _G.GetCursorPosition, _G.GetCVar, _G.GetScreenHeight, _G.GetScreenWidth, _G.PlaySound
 local GameTooltip, GetAppropriateTooltip = _G.GameTooltip, _G.GetAppropriateTooltip
 local tooltip = GetAppropriateTooltip()
@@ -20,7 +15,6 @@ local CloseMenus, ShowUIPanel = _G.CloseMenus, _G.ShowUIPanel
 local GameTooltip_SetTitle, GameTooltip_AddInstructionLine, GameTooltip_AddNormalLine, GameTooltip_AddColoredLine = _G.GameTooltip_SetTitle, _G.GameTooltip_AddInstructionLine, _G.GameTooltip_AddNormalLine, _G.GameTooltip_AddColoredLine
 local securecallfunction = securecallfunction
 local GetValueOrCallFunction = _G.GetValueOrCallFunction
--- ----------------------------------------------------------------------------
 
 local LibStub = _G.LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
@@ -47,29 +41,19 @@ local isAnyClassic = isClassicEra or isAnniversaryTBC or isProgressionClassic
 
 local L_USE_MAINLINE_API = isRetail or isClassicForever
 
--- //////////////////////////////////////////////////////////////
-L_UIDROPDOWNMENU_MINBUTTONS = 8; -- classic only
+L_UIDROPDOWNMENU_MINBUTTONS = 8;
 L_UIDROPDOWNMENU_MAXBUTTONS = isAnyClassic and 8 or 1;
 L_UIDROPDOWNMENU_MAXLEVELS = isAnyClassic and 2 or 3;
 L_UIDROPDOWNMENU_BUTTON_HEIGHT = 16;
 L_UIDROPDOWNMENU_BORDER_HEIGHT = 15;
--- The current open menu
 L_UIDROPDOWNMENU_OPEN_MENU = nil;
--- The current menu being initialized
 L_UIDROPDOWNMENU_INIT_MENU = nil;
--- Current level shown of the open menu
 L_UIDROPDOWNMENU_MENU_LEVEL = 1;
--- Current value of the open menu
 L_UIDROPDOWNMENU_MENU_VALUE = nil;
--- Time to wait to hide the menu
 L_UIDROPDOWNMENU_SHOW_TIME = 2;
--- Default dropdown text height
 L_UIDROPDOWNMENU_DEFAULT_TEXT_HEIGHT = nil;
--- For Classic checkmarks, this is the additional padding that we give to the button text.
 L_UIDROPDOWNMENU_CLASSIC_CHECK_PADDING = 4;
--- Default dropdown width padding
 L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING = 25;
--- List of open menus
 L_OPEN_DROPDOWNMENUS = {};
 
 local L_DropDownList1, L_DropDownList2, L_DropDownList3
@@ -86,15 +70,12 @@ delegateFrame:SetScript("OnAttributeChanged", function(self, attribute, value)
 end);
 
 function lib:UIDropDownMenu_InitializeHelper(frame)
-	-- This deals with the potentially tainted stuff!
 	if ( frame ~= L_UIDROPDOWNMENU_OPEN_MENU ) then
 		L_UIDROPDOWNMENU_MENU_LEVEL = 1;
 	end
 
-	-- Set the frame that's being intialized
 	delegateFrame:SetAttribute("initmenu", frame);
 
-	-- Hide all the buttons
 	local button, dropDownList;
 	for i = 1, L_UIDROPDOWNMENU_MAXLEVELS, 1 do
 		dropDownList = envTable["L_DropDownList"..i];
@@ -118,11 +99,7 @@ function lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)
 	return false;
 end
 
-
--- //////////////////////////////////////////////////////////////
--- L_UIDropDownMenuButtonTemplate
 local function create_MenuButton(name, parent)
-	-- UIDropDownMenuButton Scripts BEGIN
 	local function button_OnEnter(self)
 		if ( self.hasArrow ) then
 			local level =  self:GetParent():GetID() + 1;
@@ -137,8 +114,6 @@ local function create_MenuButton(name, parent)
 		if (isAnyClassic) then
 	    		lib:UIDropDownMenu_StopCounting(self:GetParent());
 		end
-		-- To check: do we need special handle for classic since there is no UIDropDownMenuButton_ShouldShowIconTooltip()?
-		-- if ( self.tooltipTitle and not self.noTooltipWhileEnabled ) then
 		if ( self.tooltipTitle and not self.noTooltipWhileEnabled and not lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)) then
 			if ( self.tooltipOnButton ) then
 				tooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT");
@@ -218,7 +193,6 @@ local function create_MenuButton(name, parent)
 			self.checked = checked;
 		end
 
-		-- saving this here because func might use a dropdown, changing this self's attributes
 		local playSound = true;
 		if ( self.noClickSound ) then
 			playSound = false;
@@ -235,9 +209,7 @@ local function create_MenuButton(name, parent)
 			PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON);
 		end
 	end
-	-- UIDropDownMenuButton Scripts END
-	
-	-- UIDropDownMenuButtonIcon Script BEGIN
+
 	local function icon_OnClick(self, button)
 		local buttonParent = self:GetParent()
 		if not buttonParent then
@@ -284,9 +256,7 @@ local function create_MenuButton(name, parent)
 			icon_OnClick(self, button)
 		end
 	end
-	-- UIDropDownMenuButtonIcon Script END
-	
-	-- Button Frame
+
 	local f = CreateFrame("Button", name, parent or nil)
     f:SetWidth(100)
     f:SetHeight(16)
@@ -309,8 +279,7 @@ local function create_MenuButton(name, parent)
 	f.UnCheck:SetSize(16, 16)
 	f.UnCheck:SetPoint("LEFT", f, 0, 0)
 	f.UnCheck:SetTexCoord(0.5, 1, 0.5, 1)
-	
-	-- Icon Texture
+
 	local fIcon
 	fIcon = f:CreateTexture( name and (name.."Icon") or nil, "ARTWORK")
 	fIcon:SetSize(16, 16)
@@ -328,8 +297,7 @@ local function create_MenuButton(name, parent)
 		end)
 	end
 	f.Icon = fIcon
-	
-	-- ColorSwatch
+
 	local fcw
 	fcw = CreateFrame("Button", name and (name.."ColorSwatch") or nil, f, BackdropTemplateMixin and DropDownMenuButtonMixin and "BackdropTemplate,ColorSwatchTemplate" or BackdropTemplateMixin and "BackdropTemplate" or nil)
 	fcw:SetPoint("RIGHT", f, -6, 0)
@@ -360,8 +328,7 @@ local function create_MenuButton(name, parent)
 		lib:UIDropDownMenu_StartCounting(self:GetParent():GetParent())
 	end)
 	f.ColorSwatch = fcw
-	
-	-- ExpandArrow
+
 	local fea = CreateFrame("Button", name and (name.."ExpandArrow") or nil, f)
 	fea:SetSize(16, 16)
 	fea:SetPoint("RIGHT", f, 0, 0)
@@ -392,7 +359,6 @@ local function create_MenuButton(name, parent)
 	end)
 	f.ExpandArrow = fea
 
-	-- InvisibleButton
 	local fib = CreateFrame("Button", name and (name.."InvisibleButton") or nil, f)
 	fib:Hide()
 	fib:SetPoint("TOPLEFT", f, 0, 0)
@@ -431,8 +397,7 @@ local function create_MenuButton(name, parent)
 		tooltip:Hide();
 	end)
 	f.invisibleButton = fib
-	
-	-- NewFeature
+
 	if (L_USE_MAINLINE_API) then
 		local fnf = CreateFrame("Frame", name and (name.."NewFeature") or nil, f, "NewFeatureLabelTemplate");
 		fnf:SetFrameStrata("HIGH");
@@ -444,7 +409,6 @@ local function create_MenuButton(name, parent)
 		f.NewFeature = fnf;
 	end
 
-	-- MenuButton scripts
 	f:SetScript("OnClick", function(self, button)
 		button_OnClick(self, button)
 	end)
@@ -471,10 +435,7 @@ local function create_MenuButton(name, parent)
 	return f
 end
 
--- //////////////////////////////////////////////////////////////
--- L_UIDropDownListTemplate
 local function creatre_DropDownList(name, parent)
-	-- This has been removed from Backdrop.lua, so we added the definition here.
 	local BACKDROP_DIALOG_DARK = {
 		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
 		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -519,7 +480,6 @@ local function creatre_DropDownList(name, parent)
 		button:SetID(index)
 	end
 
-	-- Checking if NewFeature exists or not
 	if (L_USE_MAINLINE_API) then
 		if not f.Button1.NewFeature then
 			local fnf = CreateFrame("Frame", name and (name.."NewFeature") or nil, f, "NewFeatureLabelTemplate");
@@ -547,7 +507,7 @@ local function creatre_DropDownList(name, parent)
 			lib:UIDropDownMenu_StartCounting(self)
 		end
 	end)
-	-- If dropdown is visible then see if its timer has expired, if so hide the frame
+
 	f:SetScript("OnUpdate", function(self, elapsed)
 		if ( self.shouldRefresh ) then
 			lib:UIDropDownMenu_RefreshDropDownSize(self);
@@ -611,8 +571,6 @@ local function creatre_DropDownList(name, parent)
 	return f
 end
 
--- //////////////////////////////////////////////////////////////
--- L_UIDropDownMenuTemplate
 local function create_DropDownMenu(name, parent)
 	local f
 	if type(name) == "table" then
@@ -621,8 +579,6 @@ local function create_DropDownMenu(name, parent)
 	else
 		f = CreateFrame("Frame", name, parent or nil)
 	end
-	
-	--if not name then name = "" end
 	
 	f:SetSize(40, 32)
 	
@@ -654,8 +610,7 @@ local function create_DropDownMenu(name, parent)
 	f.Icon:Hide()
 	f.Icon:SetSize(16, 16)
 	f.Icon:SetPoint("LEFT", 30, 2)
-	
-	-- // UIDropDownMenuButtonScriptTemplate
+
 	f.Button = CreateFrame("Button", name and (name.."Button") or nil, f)
 	f.Button:SetMotionScriptsWhileDisabled(true)
 	f.Button:SetSize(24, 24)
@@ -685,8 +640,7 @@ local function create_DropDownMenu(name, parent)
 	f.Button.HighlightTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button.HighlightTexture:SetBlendMode("ADD")
 	f.Button:SetHighlightTexture(f.Button.HighlightTexture)
-	
-	-- Button Script
+
 	f.Button:SetScript("OnEnter", function(self, motion)
 		local parent = self:GetParent()
 		local myscript = parent:GetScript("OnEnter")
@@ -716,11 +670,7 @@ local function create_DropDownMenu(name, parent)
 	
 	return f
 end
--- End of frame templates
--- //////////////////////////////////////////////////////////////
 
--- //////////////////////////////////////////////////////////////
--- Handling two frames from LibUIDropDownMenu.xml
 local function create_DropDownButtons()
 	L_DropDownList1 = creatre_DropDownList("L_DropDownList1")
 	L_DropDownList1:SetToplevel(true)
@@ -745,12 +695,6 @@ local function create_DropDownButtons()
 	L_DropDownList3:SetID(3)
 	L_DropDownList3:SetSize(180, 10)
 
-	-- UIParent integration; since we customize the name of DropDownList, we need to add it to golbal UIMenus table.
-	--tinsert(UIMenus, "L_DropDownList1");
-	--tinsert(UIMenus, "L_DropDownList2");
-	--tinsert(UIMenus, "L_DropDownList3");
-	
-	-- Alternative by Dahk Celes (DDC) that avoids tainting UIMenus and CloseMenus()
 	hooksecurefunc("CloseMenus", function()
 		L_DropDownList1:Hide()
 		L_DropDownList2:Hide()
@@ -764,8 +708,6 @@ do
 	end
 end
 
--- //////////////////////////////////////////////////////////////
--- Global function to replace L_UIDropDownMenuTemplate
 function lib:Create_UIDropDownMenu(name, parent)
     return create_DropDownMenu(name, parent)
 end
@@ -783,16 +725,13 @@ end
 function lib:UIDropDownMenu_Initialize(frame, initFunction, displayMode, level, menuList)
 	frame.menuList = menuList;
 
-	--securecall("initializeHelper", frame);
 	lib:UIDropDownMenu_InitializeHelper(frame)
 
-	-- Set the initialize function and call it.  The initFunction populates the dropdown list.
 	if ( initFunction ) then
 		lib:UIDropDownMenu_SetInitializeFunction(frame, initFunction);
 		initFunction(frame, level, frame.menuList);
 	end
 
-	--master frame
 	if(level == nil) then
 		level = 1;
 	end
@@ -812,8 +751,6 @@ function lib:UIDropDownMenu_SetInitializeFunction(frame, initFunction)
 end
 
 function lib:UIDropDownMenu_SetDisplayMode(frame, displayMode)
-	-- Change appearance based on the displayMode
-	-- Note: this is a one time change based on previous behavior.
 	if ( displayMode == "MENU" ) then
 		local name = frame:GetName();
 		GetChild(frame, name, "Left"):Hide();
@@ -851,7 +788,6 @@ function lib:UIDropDownMenu_RefreshDropDownSize(self)
 	end
 end
 
--- Start the countdown on a frame
 function lib:UIDropDownMenu_StartCounting(frame)
 	if ( frame.parent ) then
 		lib:UIDropDownMenu_StartCounting(frame.parent);
@@ -861,7 +797,6 @@ function lib:UIDropDownMenu_StartCounting(frame)
 	end
 end
 
--- Stop the countdown on a frame
 function lib:UIDropDownMenu_StopCounting(frame)
 	if ( frame.parent ) then
 		lib:UIDropDownMenu_StopCounting(frame.parent);
@@ -877,7 +812,6 @@ end
 function lib:UIDropDownMenu_CreateFrames(level, index)
 	while ( level > L_UIDROPDOWNMENU_MAXLEVELS ) do
 		L_UIDROPDOWNMENU_MAXLEVELS = L_UIDROPDOWNMENU_MAXLEVELS + 1;
-		--local newList = CreateFrame("Button", "L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS, nil, "L_UIDropDownListTemplate");
 		local newList = creatre_DropDownList("L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS)
 		newList:SetFrameStrata("FULLSCREEN_DIALOG");
 		newList:SetToplevel(true);
@@ -885,9 +819,7 @@ function lib:UIDropDownMenu_CreateFrames(level, index)
 		newList:SetID(L_UIDROPDOWNMENU_MAXLEVELS);
 		newList:SetWidth(180)
 		newList:SetHeight(10)
---		for i = WoWRetail and 1 or (L_UIDROPDOWNMENU_MINBUTTONS+1), L_UIDROPDOWNMENU_MAXBUTTONS do
 		for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
-			--local newButton = CreateFrame("Button", "L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS.."Button"..i, newList, "L_UIDropDownMenuButtonTemplate");
 			local newButton = create_MenuButton("L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS.."Button"..i, newList)
 			newButton:SetID(i);
 		end
@@ -896,7 +828,6 @@ function lib:UIDropDownMenu_CreateFrames(level, index)
 	while ( index > L_UIDROPDOWNMENU_MAXBUTTONS ) do
 		L_UIDROPDOWNMENU_MAXBUTTONS = L_UIDROPDOWNMENU_MAXBUTTONS + 1;
 		for i=1, L_UIDROPDOWNMENU_MAXLEVELS do
-			--local newButton = CreateFrame("Button", "L_DropDownList"..i.."Button"..L_UIDROPDOWNMENU_MAXBUTTONS, envTable["L_DropDownList"..i], "L_UIDropDownMenuButtonTemplate");
 			local newButton = create_MenuButton("L_DropDownList"..i.."Button"..L_UIDROPDOWNMENU_MAXBUTTONS, envTable["L_DropDownList"..i])
 			newButton:SetID(L_UIDROPDOWNMENU_MAXBUTTONS);
 		end
@@ -950,12 +881,6 @@ local function L_UIDropDownMenu_IsDisplayModeMenu()
 	return frame and frame.displayMode == "MENU";
 end
 function lib:UIDropDownMenu_AddButton(info, level)
-	--[[
-	Might to uncomment this if there are performance issues
-	if ( not L_UIDROPDOWNMENU_OPEN_MENU ) then
-		return;
-	end
-	]]
 	if ( not level ) then
 		level = 1;
 	end
@@ -967,7 +892,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	else
 		index = 0
 	end
-	--local index = listFrame and (listFrame.numButtons + 1) or 1;
 	local width;
 
 	delegateFrame:SetAttribute("createframes-level", level);
@@ -977,17 +901,13 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	listFrame = listFrame or envTable["L_DropDownList"..level];
 	local listFrameName = listFrame:GetName();
 
-	-- Set the number of buttons in the listframe
 	listFrame.numButtons = index;
 
 	local button = envTable[listFrameName.."Button"..index];
 	local normalText = envTable[button:GetName().."NormalText"];
 	local icon = envTable[button:GetName().."Icon"];
-	-- This button is used to capture the mouse OnEnter/OnLeave events if the dropdown button is disabled, since a disabled button doesn't receive any events
-	-- This is used specifically for drop down menu time outs
 	local invisibleButton = envTable[button:GetName().."InvisibleButton"];
 
-	-- Default settings
 	button:SetDisabledFontObject(GameFontDisableSmallLeft);
 	invisibleButton:Hide();
 	button:Enable();
@@ -1000,40 +920,33 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		button:RegisterForClicks("LeftButtonUp");
 	end
 
-	-- If not clickable then disable the button and set it white
 	if ( info.notClickable ) then
 		info.disabled = true;
 		button:SetDisabledFontObject(GameFontHighlightSmallLeft);
 	end
 
-	-- Set the text color and disable it if its a title
 	if ( info.isTitle ) then
 		info.disabled = true;
 		button:SetDisabledFontObject(GameFontNormalSmallLeft);
 	end
 
-	-- Disable the button if disabled and turn off the color code
 	if ( info.disabled ) then
 		button:Disable();
 		invisibleButton:Show();
 		info.colorCode = nil;
 	end
 
-	-- If there is a color for a disabled line, set it
 	if( info.disablecolor ) then
 		info.colorCode = info.disablecolor;
 	end
 
-	-- Configure button
 	if ( info.text ) then
-		-- look for inline color code this is only if the button is enabled
 		if ( info.colorCode ) then
 			button:SetText(info.colorCode..info.text.."|r");
 		else
 			button:SetText(info.text);
 		end
 
-		-- Set icon
 		if ( info.icon or info.mouseOverIcon ) then
 			icon:SetSize(16,16);
 			if (L_USE_MAINLINE_API) then
@@ -1060,7 +973,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			icon:Hide();
 		end
 
-		-- Check to see if there is a replacement font
 		if ( info.fontObject ) then
 			button:SetNormalFontObject(info.fontObject);
 			button:SetHighlightFontObject(info.fontObject);
@@ -1092,7 +1004,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		icon:SetPoint("LEFT");
 	end
 
-	-- Pass through attributes
 	button.func = info.func;
 	button.funcOnEnter = info.funcOnEnter;
 	button.funcOnLeave = info.funcOnLeave;
@@ -1114,7 +1025,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	button.tooltipText = info.tooltipText;
 	button.tooltipInstruction = info.tooltipInstruction;
 	button.tooltipWarning = info.tooltipWarning;
-	-- button.tooltipBackdropStyle = info.tooltipBackdropStyle;
 	button.tooltipAnchor = info.tooltipAnchor;
 	button.arg1 = info.arg1;
 	button.arg2 = info.arg2;
@@ -1155,7 +1065,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	expandArrow:SetShown(info.hasArrow);
 	expandArrow:SetEnabled(not info.disabled);
 
-	-- If not checkable move everything over to the left to fill in the gap where the check would be
 	local xPos = 5;
 	local buttonHeight = (info.topPadding or 0) + L_UIDROPDOWNMENU_BUTTON_HEIGHT;
 	local yPos = -((button:GetID() - 1) * buttonHeight) - L_UIDROPDOWNMENU_BORDER_HEIGHT;
@@ -1178,12 +1087,10 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		displayInfo:SetPoint("LEFT", button, "LEFT", 20, 0);
 	end
 
-	-- Adjust offset if displayMode is menu
 	if ( not info.notCheckable and securecallfunction(L_UIDropDownMenu_IsDisplayModeMenu) )then
 		xPos = xPos - 6;
 	end
 
-	-- If no open frame then set the frame to the currently initialized frame
 	local frame = frame or L_UIDROPDOWNMENU_INIT_MENU;
 
 	if ( info.leftPadding ) then
@@ -1191,7 +1098,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	end
 	button:SetPoint("TOPLEFT", button:GetParent(), "TOPLEFT", xPos, yPos);
 
-	-- See if button is selected by id or name
 	if ( frame ) then
 		if ( lib:UIDropDownMenu_GetSelectedName(frame) ) then
 			if ( button:GetText() == lib:UIDropDownMenu_GetSelectedName(frame) ) then
@@ -1262,13 +1168,11 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			uncheck:SetTexture("Interface\\Common\\UI-DropDownRadioChecks");
 		end
 
-		-- Checked can be a function now
 		local checked = info.checked;
 		if ( type(checked) == "function" ) then
 			checked = checked(button);
 		end
 
-		-- Show the check if checked
 		if ( checked ) then
 			button:LockHighlight();
 			check:Show();
@@ -1287,7 +1191,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		button.NewFeature:SetShown(button.showNewLabel);
 	end
 	
-	-- If has a colorswatch, show it and vertex color it
 	local colorSwatch = envTable[listFrameName.."Button"..index.."ColorSwatch"];
 	if ( info.hasColorSwatch ) then
 		if (isAnyClassic) then
@@ -1310,7 +1213,6 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	button.minWidth = info.minWidth;
 
 	width = max(lib:UIDropDownMenu_GetButtonWidth(button), info.minWidth or 0);
-	--Set maximum button width
 	if ( width > (listFrame and listFrame.maxWidth or 0) ) then
 		listFrame.maxWidth = width;
 	end
@@ -1322,11 +1224,8 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			frame = listFrame.customFrames[frameIndex];
 			height = height + frame:GetPreferredEntryHeight();
 		end
-		
-		-- Set the height of the listframe
 		listFrame:SetHeight(height);
 	else
-		-- Set the height of the listframe
 		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));	
 	end
 
@@ -1384,7 +1283,6 @@ function lib:UIDropDownMenu_GetButtonWidth(button)
 		width = normalText:GetWidth() + 40;
 
 		if ( button.icon ) then
-			-- Add padding for the icon
 			width = width + 10;
 		end
 		if ( button.classicChecks ) then
@@ -1394,7 +1292,6 @@ function lib:UIDropDownMenu_GetButtonWidth(button)
 		return minWidth;
 	end
 
-	-- Add padding if has and expand arrow or color swatch
 	if ( button.hasArrow or button.hasColorSwatch ) then
 		width = width + 10;
 	end
@@ -1420,13 +1317,11 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 
 	local listFrame = envTable["L_DropDownList"..dropdownLevel];
 	listFrame.numButtons = listFrame.numButtons or 0;
-	-- Just redraws the existing menu
 	for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
 		local button = envTable["L_DropDownList"..dropdownLevel.."Button"..i];
 		local checked = nil;
 
 		if(i <= listFrame.numButtons) then
-			-- See if checked or not
 			if ( lib:UIDropDownMenu_GetSelectedName(frame) ) then
 				if ( button:GetText() == lib:UIDropDownMenu_GetSelectedName(frame) ) then
 					checked = 1;
@@ -1446,7 +1341,6 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 		end
 
 		if not button.notCheckable and button:IsShown() then
-			-- If checked show check image
 			local checkImage = envTable["L_DropDownList"..dropdownLevel.."Button"..i.."Check"];
 			local uncheckImage = envTable["L_DropDownList"..dropdownLevel.."Button"..i.."UnCheck"];
 			if ( checked ) then
@@ -1507,7 +1401,6 @@ function lib:UIDropDownMenu_RefreshAll(frame, useValue)
 			lib:UIDropDownMenu_Refresh(frame, nil, dropdownLevel);
 		end
 	end
-	-- useValue is the text on the dropdown, only needs to be set once
 	lib:UIDropDownMenu_Refresh(frame, useValue, 1);
 end
 
@@ -1539,7 +1432,6 @@ function lib:UIDropDownMenu_SetSelectedName(frame, name, useValue)
 end
 
 function lib:UIDropDownMenu_SetSelectedValue(frame, value, useValue)
-	-- useValue will set the value as the text, not the name
 	frame.selectedName = nil;
 	frame.selectedID = nil;
 	frame.selectedValue = value;
@@ -1570,7 +1462,6 @@ function lib:UIDropDownMenu_GetSelectedID(frame)
 		local listFrame = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL];
 		for i=1, listFrame.numButtons do
 			local button = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i];
-			-- See if checked or not
 			if ( selectedName ) then
 				if ( button:GetText() == selectedName ) then
 					return i;
@@ -1619,7 +1510,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 		listFrame:Hide();
 		return false;
 	else
-		-- Set the dropdownframe scale
 		local uiScale;
 		local uiParentScale = UIParent:GetScale();
 		if ( GetCVar("useUIScale") == "1" ) then
@@ -1632,20 +1522,14 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 		end
 		listFrame:SetScale(uiScale);
 
-		-- Hide the listframe anyways since it is redrawn OnShow()
 		listFrame:Hide();
 
-		-- Frame to anchor the dropdown menu to
 		local anchorFrame;
 
-		-- Display stuff
-		-- Level specific stuff
 		if ( level == 1 ) then
 			delegateFrame:SetAttribute("openmenu", dropDownFrame);
 			listFrame:ClearAllPoints();
-			-- If there's no specified anchorName then use left side of the dropdown menu
 			if ( not anchorName ) then
-				-- See if the anchor was set manually using setanchor
 				if ( dropDownFrame.xOffset ) then
 					xOffset = dropDownFrame.xOffset;
 				end
@@ -1678,7 +1562,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				xOffset = cursorX + xOffset;
 				yOffset = cursorY + yOffset;
 			else
-				-- See if the anchor was set manually using setanchor
 				if ( dropDownFrame.xOffset ) then
 					xOffset = dropDownFrame.xOffset;
 				end
@@ -1713,7 +1596,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				dropDownFrame = L_UIDROPDOWNMENU_OPEN_MENU;
 			end
 			listFrame:ClearAllPoints();
-			-- If this is a dropdown button, not the arrow anchor it to itself
 			if ( strsub(button:GetParent():GetName(), 0,14) == "L_DropDownList" and strlen(button:GetParent():GetName()) == 15 ) then
 				anchorFrame = button;
 			else
@@ -1728,7 +1610,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			envTable[listFrameName.."Backdrop"]:Hide();
 			envTable[listFrameName.."MenuBackdrop"]:Hide();
 		else
-			-- Change list box appearance depending on display mode
 			local displayMode = overrideDisplayMode or (dropDownFrame and dropDownFrame.displayMode) or nil;
 			if ( displayMode == "MENU" ) then
 				envTable[listFrameName.."Backdrop"]:Hide();
@@ -1743,7 +1624,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 		end
 
 		lib:UIDropDownMenu_Initialize(dropDownFrame, dropDownFrame.initialize, nil, level, menuList);
-		-- If no items in the drop down don't show it
 		if ( listFrame.numButtons == 0 ) then
 			return false;
 		end
@@ -1752,11 +1632,8 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			listFrame.onShow = dropDownFrame.listFrameOnShow;
 		end
 
-		-- Check to see if the dropdownlist is off the screen, if it is anchor it to the top of the dropdown button
 		listFrame:Show();
-		-- Hack since GetCenter() is returning coords relative to 1024x768
 		local x, y = listFrame:GetCenter();
-		-- Hack will fix this in next revision of dropdowns
 		if ( not x or not y ) then
 			listFrame:Hide();
 			return false;
@@ -1764,13 +1641,11 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 
 		listFrame.onHide = dropDownFrame.onHide;
 
-		-- Set the listframe frameStrata
 		if dropDownFrame.listFrameStrata then
 			listFrame.baseFrameStrata = listFrame:GetFrameStrata();
 			listFrame:SetFrameStrata(dropDownFrame.listFrameStrata);
 		end
 
-		--  We just move level 1 enough to keep it on the screen. We don't necessarily change the anchors.
 		if ( level == 1 ) then
 			local offLeft = listFrame:GetLeft()/uiScale;
 			local offRight = (GetScreenWidth() - listFrame:GetRight())/uiScale;
@@ -1797,7 +1672,6 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				listFrame:SetPoint(point, relativeTo, relativePoint, xOffset + xAddOffset, yOffset + yAddOffset);
 			end
 		else
-			-- Determine whether the menu is off the screen or not
 			local offscreenY, offscreenX;
 			if ( (y - listFrame:GetHeight()/2) < 0 ) then
 				offscreenY = 1;
@@ -1850,7 +1724,6 @@ function lib:CloseDropDownMenus(level)
 	for i=level, L_UIDROPDOWNMENU_MAXLEVELS do
 		envTable["L_DropDownList"..i]:Hide();
 	end
-	-- yes, we also want to close the menus which created by built-in UIDropDownMenus
 	for i=level, UIDROPDOWNMENU_MAXLEVELS do
 		envTable["DropDownList"..i]:Hide();
 	end
@@ -1871,10 +1744,6 @@ local function containsMouse()
 			result = true;
 		end
 	end
-	-- TeeloJubeithos: 
-	--   If the menu is open, and you click the button to close it, 
-	--   the Global Mouse Down triggers to close it, but then the MouseDown for the button triggers to open it back up again.
-	--   I fixed this by adding a filter to the global mouse down check, don't count it if the mouse is still over the DropDownMenu's Button
 	if L_UIDROPDOWNMENU_OPEN_MENU and L_UIDROPDOWNMENU_OPEN_MENU.Button:IsMouseOver() then
 		result = true;
 	end
@@ -1886,7 +1755,6 @@ function lib:containsMouse()
 	containsMouse()
 end
 
--- GLOBAL_MOUSE_DOWN event is only available in retail, not classic
 function lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 	if event == "GLOBAL_MOUSE_DOWN" and (button == "LeftButton" or button == "RightButton") then
 		if not containsMouse() then
@@ -1895,7 +1763,6 @@ function lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 	end
 end
 
--- hooking UIDropDownMenu_HandleGlobalMouseEvent
 do
 	if lib and (L_USE_MAINLINE_API) then
 		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event) 
@@ -1963,7 +1830,6 @@ function lib:UIDropDownMenu_GetText(frame)
 end
 
 function lib:UIDropDownMenu_ClearAll(frame)
-	-- Previous code refreshed the menu quite often and was a performance bottleneck
 	frame.selectedID = nil;
 	frame.selectedName = nil;
 	frame.selectedValue = nil;
@@ -2097,7 +1963,6 @@ function lib:UIDropDownMenu_SetDropDownEnabled(dropDown, enabled, disabledtoolti
 	if button then
 		button:SetEnabled(enabled);
 
-		-- Clear any previously set disabledTooltip (it will be reset below if needed).
 		if button:GetMotionScriptsWhileDisabled() then
 			button:SetMotionScriptsWhileDisabled(false);
 			button:SetScript("OnEnter", nil);
@@ -2130,7 +1995,6 @@ function lib:UIDropDownMenu_IsEnabled(dropDown)
 end
 
 function lib:UIDropDownMenu_GetValue(id)
-	--Only works if the dropdown has just been initialized, lame, I know =(
 	local button = envTable["L_DropDownList1Button"..id];
 	if ( button ) then
 		return envTable["L_DropDownList1Button"..id].value;
@@ -2150,7 +2014,6 @@ function lib:OpenColorPicker(info)
 		ColorPickerFrame.previousValues = {r = info.r, g = info.g, b = info.b, opacity = info.opacity};
 		ColorPickerFrame.cancelFunc = info.cancelFunc;
 		ColorPickerFrame.extraInfo = info.extraInfo;
-		-- This must come last, since it triggers a call to ColorPickerFrame.func()
 		ColorPickerFrame:SetColorRGB(info.r, info.g, info.b);
 		ShowUIPanel(ColorPickerFrame);
 	end
@@ -2225,7 +2088,6 @@ function lib.UIDropDownCustomMenuEntryMixin:GetPreferredEntryHeight()
 end
 
 function lib.UIDropDownCustomMenuEntryMixin:OnSetOwningButton()
-	-- for derived objects to implement
 end
 
 function lib.UIDropDownCustomMenuEntryMixin:SetOwningButton(button)
@@ -2253,14 +2115,11 @@ function lib.ColorSwatchMixin:SetColor(color)
 	self.Color:SetVertexColor(color:GetRGB());
 end
 
--- //////////////////////////////////////////////////////////////
--- L_UIDropDownCustomMenuEntryTemplate
 function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 	local f = envTable[name] or CreateFrame("Frame", name, parent or nil)
 	f:EnableMouse(true)
 	f:Hide()
-	
-	-- I am not 100% sure if below works for replacing the mixins
+
 	f:SetScript("GetPreferredEntryWidth", function(self)
 		return self:GetWidth()
 	end)

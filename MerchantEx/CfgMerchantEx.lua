@@ -5,6 +5,7 @@ U1RegisterAddon("MerchantEx", {
     tags = {TAG_ITEM },
     icon = [[Interface\Icons\INV_GIZMO_MANAPOTIONPACK]],
     desc = LOCALE_zhCN and "商人助手插件，在商人面板右上有设置按钮，提供自动出售灰色物品、自动修理、自动购入施法材料等功能。" or "商人助手插件，在商人面板右上有設置按鈕，提供自動出售灰色物品、自動修理、自動購入施法材料等功能。",
+    pics = 1,
 
     {
         var = "repair",

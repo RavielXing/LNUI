@@ -18,6 +18,8 @@ local function T(key, zh)
     return zh
 end
 local Safety = GearInsight.LayoutSafety
+-- 血 DK 引擎 / 决策 HUD 的文字在显示时翻译（core/BloodLocale.lua；简中原样）
+local function BTr(s) return (GearInsight_BloodL and GearInsight_BloodL.Tr and GearInsight_BloodL.Tr(s)) or s end
 -- 同名宏个数（通用 + 角色）：按名字写宏之前必须是 1，否则会写到同名的另一个（09-30 真机 7 个 Decursive）
 function GearInsight.MacroNameCount(name)
     local aMax, cMax = 120, 30
@@ -27,6 +29,13 @@ function GearInsight.MacroNameCount(name)
     return n
 end
 local SetBinding = Safety and Safety.Bind or SetBinding
+-- ⛔ BugSack 09-27「LayoutPage.lua:421: Usage: GetBindingKey("COMMAND")」：条 6~8 / 形态页的格 SlotCommand 返回 nil，
+--   直接传给 GetBindingKey 就是用法错误。全文件 30 多处调用，统一在这里挡：命令名不是非空字符串 → 当没绑键
+local _GetBindingKey = GetBindingKey
+local function GetBindingKey(cmd, ...)
+    if type(cmd) ~= "string" or cmd == "" then return nil end
+    return _GetBindingKey(cmd, ...)
+end
 local SaveBindings = Safety and Safety.Save or SaveBindings
 local function copyLayout(v, seen)
     if type(v) ~= "table" then return v end
@@ -42,6 +51,102 @@ local function macroBodyEqual(a,b)
     return normalized(a)==normalized(b)
 end
 local GOLD = { 1, 0.82, 0 }
+
+-- ── 血 DK 钉板教学条（10-10 用户截图「非常粗糙，没有起到很好的教学提示效果」）──
+--   ① 符能条：45 线（灵打够了）/ 95 线（快溢出）两根刻度，理由说的是哪根就点亮哪根 → 「符能快满，防溢出」看得见
+--   ② 状态行：符文 6 格（直接读）· 脚下凋零 · 骨盾（推算）；理由指向的那一块变金色
+--   ③ 反馈行：每按一下 2.5 秒 ✓ / ✗（✗ 写「你按了 X，该按 Y：理由」）+ 连对；脱战后 8 秒挂「上一波」复盘
+--   ⛔ 游戏字体没有 ● ✓ → 等符号（会变方框）：格子用贴图、对错用 ReadyCheck 图标，文字里只用「·」
+local BR_TEACH_H = 56
+local function drawBloodTeach(f, br)
+    local BR = GearInsight_BloodRot
+    local st = br.st
+    if not (BR and st) then if f.brT then f.brT:Hide() end; return end
+    local W = 214
+    local t = f.brT
+    if not t then
+        t = CreateFrame("Frame", nil, f); t:SetSize(W, BR_TEACH_H - 2); f.brT = t
+        local function fs(tmpl) local s = t:CreateFontString(nil, "OVERLAY", tmpl or "GameFontHighlightSmall"); s:SetJustifyH("LEFT"); return s end
+        local function tex(layer) local x = t:CreateTexture(nil, layer or "ARTWORK"); x:SetTexture("Interface\\Buttons\\WHITE8x8"); return x end
+        -- 第 1 行：符能条
+        t.rpLbl = fs(); t.rpLbl:SetPoint("TOPLEFT", 0, 0); t.rpLbl:SetText("符能")
+        t.rpBg = tex("BACKGROUND"); t.rpBg:SetPoint("TOPLEFT", 28, -2); t.rpBg:SetSize(W - 28 - 30, 9); t.rpBg:SetVertexColor(0.12, 0.12, 0.16, 0.95)
+        t.rpFill = tex(); t.rpFill:SetPoint("TOPLEFT", t.rpBg, "TOPLEFT", 0, 0); t.rpFill:SetHeight(9)
+        t.rpVal = fs(); t.rpVal:SetPoint("TOPRIGHT", 0, 0); t.rpVal:SetJustifyH("RIGHT")
+        t.tick = {}
+        for i, v in ipairs({ 45, 95 }) do
+            local k = tex("OVERLAY"); k:SetSize(2, 13)
+            k:SetPoint("TOPLEFT", t.rpBg, "TOPLEFT", math.floor((W - 58) * v / 125) - 1, 2)
+            t.tick[i] = k
+        end
+        -- 第 2 行：符文 6 格 · 凋零 · 骨盾
+        t.runeLbl = fs(); t.runeLbl:SetPoint("TOPLEFT", 0, -15); t.runeLbl:SetText("符文")
+        t.pip = {}
+        for i = 1, 6 do local p = tex(); p:SetSize(8, 8); p:SetPoint("TOPLEFT", 28 + (i - 1) * 11, -17); t.pip[i] = p end
+        t.dndLbl = fs(); t.dndLbl:SetPoint("TOPLEFT", 98, -15); t.dndLbl:SetText("凋零")
+        t.dndIco = t:CreateTexture(nil, "ARTWORK"); t.dndIco:SetSize(12, 12); t.dndIco:SetPoint("LEFT", t.dndLbl, "RIGHT", 2, 0)
+        t.boneLbl = fs(); t.boneLbl:SetPoint("TOPLEFT", 148, -15)
+        -- 第 3 行：反馈（最多两行）
+        t.fb = fs(); t.fb:SetPoint("TOPLEFT", 0, -30); t.fb:SetWidth(W); t.fb:SetJustifyH("CENTER"); t.fb:SetWordWrap(true); t.fb:SetMaxLines(2)
+        -- 悬停整条：讲清楚每一块是什么、哪些是推算的
+        t:EnableMouse(true)
+        t:SetScript("OnEnter", function(x)
+            GameTooltip:SetOwner(x, "ANCHOR_BOTTOM")
+            GameTooltip:SetText("为什么推这个", 1, 0.82, 0)
+            GameTooltip:AddLine("金色的那一块就是这次推荐的依据。", 1, 1, 1, true)
+            GameTooltip:AddLine("符能条：左刻度 45 = 够放一次灵打；右刻度 95 = 再攒就溢出浪费，该灵打了。", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("符文：亮的格子 = 现在能用的符文（心打 1 个、骨髓 2 个）。", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("凋零：脚下有没有凋零。大米两只以上怪就该常驻。", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("骨盾：白骨之盾大约还剩几层，快没了用骨髓分裂补。", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("战斗中游戏不给读符能和 buff，符能、骨盾是插件按你的施法推算的（符能误差一般 2 点以内）。", 0.6, 0.6, 0.6, true)
+            GameTooltip:Show()
+        end)
+        t:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    t:ClearAllPoints(); t:SetPoint("TOP", f.brMode, "BOTTOM", 0, -4)
+    local key = br.keyA
+    local HL, DIM = "|cffffd100", "|cff8c8c8c"
+    -- 符能
+    local rp, mx = math.max(0, math.min(st.rpMax or 125, st.rp or 0)), st.rpMax or 125
+    local bw = W - 58
+    t.rpFill:SetWidth(math.max(1, bw * rp / mx))
+    if rp >= 95 then t.rpFill:SetVertexColor(1, 0.32, 0.25) elseif rp >= 45 then t.rpFill:SetVertexColor(0.95, 0.75, 0.2) else t.rpFill:SetVertexColor(0.35, 0.55, 0.95) end
+    local rpKey = (key == "rp_hi" or key == "rp" or key == "rhythm")
+    t.rpLbl:SetText((rpKey and HL or DIM) .. "符能|r")
+    t.rpVal:SetText((rpKey and HL or "|cffcccccc") .. "~" .. math.floor(rp + 0.5) .. "|r")
+    t.tick[1]:SetVertexColor(1, 1, 1, (key == "rp") and 1 or 0.35); t.tick[1]:SetWidth(key == "rp" and 3 or 2)
+    t.tick[2]:SetVertexColor(1, 0.35, 0.3, (key == "rp_hi") and 1 or 0.5); t.tick[2]:SetWidth(key == "rp_hi" and 3 or 2)
+    -- 符文
+    local n = st.runes or 0
+    for i = 1, 6 do
+        if i <= n then t.pip[i]:SetVertexColor(0.85, 0.15, 0.2, 1) else t.pip[i]:SetVertexColor(0.25, 0.25, 0.28, 0.9) end
+    end
+    t.runeLbl:SetText(DIM .. "符文|r")
+    -- 凋零
+    t.dndLbl:SetText(((key == "dnd") and HL or DIM) .. "凋零|r")
+    t.dndIco:SetTexture(st.dnd == 1 and "Interface\\RaidFrame\\ReadyCheck-Ready" or "Interface\\RaidFrame\\ReadyCheck-NotReady")
+    t.dndIco:SetAlpha((st.dnd == 1 or key == "dnd") and 1 or 0.45)
+    -- 骨盾（推算：30 秒没刷新当没了）
+    local bone = st.bone or 0
+    t.boneLbl:SetText(((key == "bone") and HL or DIM) .. "骨盾|r " .. ((bone <= 0) and "|cffff6040没了|r" or ((bone <= 5 and "|cffff9040" or "|cffcccccc") .. "~" .. bone .. " 层|r")))
+    -- 反馈
+    local fb, streak, rc = BR.Feedback()
+    local OK, NO = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t ", "|TInterface\\RaidFrame\\ReadyCheck-NotReady:12|t "
+    if fb and fb.ok then
+        t.fb:SetText(OK .. "|cff40e060对了|r" .. (fb.alt and DIM .. "（备选也算）|r" or "") .. (streak >= 3 and ("  |cffffd100连对 " .. streak .. "|r") or ""))
+    elseif fb then
+        t.fb:SetText(NO .. "|cffff9040你按了" .. (fb.got or "?") .. "|r，高手这里按 " .. HL .. (fb.want or "?") .. "|r" .. (fb.why and ("|cffcccccc：" .. fb.why .. "|r") or ""))
+    elseif rc then
+        local pct = math.floor(100 * rc.hits / rc.casts + 0.5)
+        t.fb:SetText("|cffaaaaaa上一波 跟高手一致|r " .. HL .. pct .. "%|r"
+            .. ((rc.want and rc.n >= 2) and ("|cffaaaaaa · 最常差：该" .. rc.want .. "时按了" .. rc.got .. " ×" .. rc.n .. "|r") or ""))
+    elseif InCombatLockdown() then
+        t.fb:SetText(DIM .. "按下技能后，这里告诉你和高手一不一样|r")
+    else
+        t.fb:SetText(DIM .. "进战斗后，每按一下这里都会给反馈|r")
+    end
+    t:Show()
+end
 -- Shared display rule: macro-backed keys always carry a textual label, for
 -- every class/spec and every addon key display. Never change the binding itself.
 function GearInsight.MacroKeyLabel(text, macro)
@@ -757,16 +862,10 @@ end
 function GearInsight.AssignSlotKey(slot, key)
     local holder
     if key then
-        local bound = GetBindingAction and GetBindingAction(key)
-        if bound and bound ~= "" and isOurCmd(bound) then
-            for _, bar in ipairs(BARS) do
-                for sl = bar.from, bar.to do
-                    if sl ~= slot and GearInsight.SlotCommand(sl) == bound then holder = sl; break end
-                end
-                if holder then break end
-            end
-        end
-        if not holder then
+        -- ⛔ 10-08 用户「我设置 T，为啥重置掉 V」：旧版先看游戏里 T 现在绑在哪一格（实况格号），把面板上那一格清成「不绑」。
+        --   但面板是**计划**：计划重排过后，同一格号上放的已经是另一个技能（实况格 63 = 死亡之握 / T，计划格 63 = 致盲冰雨 / V）
+        --   → 清掉的是致盲冰雨的 V。只按计划键找占用格；实况绑定等「设键位」时整体重绑，不需要在这里动。
+        do
             for _, bar in ipairs(BARS) do
                 for sl = bar.from, bar.to do
                     if sl ~= slot and GearInsight.SlotKey(sl) == key then holder = sl; break end
@@ -4925,21 +5024,52 @@ function GearInsight:BuildLayoutPage(pg)
         local f = CreateFrame("Frame", "GearInsightTacticBoard", UIParent, "BackdropTemplate")
         f:SetSize(560, 136)   -- 22 标题 + 44 格 + 22 键帽(大) + 标注行 + 底边留白（09-19「间歇拉开点」）
         f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-        f:SetBackdropColor(0.04, 0.05, 0.08, 0.85); f:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0.5)
+        -- 背景不透明度（10-10 用户「加一个可以调整后面框体背景透明度的选项」）：只动底板和金边，图标 / 文字不变；存 GearInsightDB.tacticBgAlpha，0 = 全透明
+        local function bgAlpha() local a = GearInsightDB and tonumber(GearInsightDB.tacticBgAlpha); return a and math.max(0, math.min(1, a)) or 0.85 end
+        f.ApplyBgAlpha = function()
+            if f._bhOn then return end   -- 血 DK 决策 HUD 接管时底板由它自己画（它有自己的「HUD 外观」）
+            local a = bgAlpha()
+            f:SetBackdropColor(0.04, 0.05, 0.08, a); f:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], math.min(0.5, a * 0.6))
+        end
+        f.SetBgAlpha = function(v)
+            GearInsightDB = GearInsightDB or {}; GearInsightDB.tacticBgAlpha = math.max(0, math.min(1, math.floor(v * 20 + 0.5) / 20))
+            f.ApplyBgAlpha()
+        end
+        f.ApplyBgAlpha()
         f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton"); f:SetClampedToScreen(true); f:SetFrameStrata("MEDIUM")
-        f:SetScript("OnDragStart", f.StartMoving)
-        f:SetScript("OnDragStop", function(x) x:StopMovingOrSizing(); local pt, _, rp, px, py = x:GetPoint(); GearInsightDB = GearInsightDB or {}; GearInsightDB.tacticPos = { pt, rp, px, py } end)
+        -- 10-09 用户录像：拖动时每 0.2 秒的「宽度变了重新居中」去改位置，和游戏拖动打架 → 松手后钉板一直跟着鼠标跑；拖动期间不碰位置
+        f:SetScript("OnDragStart", function(x) x._moving = true; x:StartMoving() end)
+        f:SetScript("OnDragStop", function(x) x._moving = false; x:StopMovingOrSizing(); local pt, _, rp, px, py = x:GetPoint(); GearInsightDB = GearInsightDB or {}; GearInsightDB.tacticPos = { pt, rp, px, py } end)
         local pos = GearInsightDB and GearInsightDB.tacticPos
         if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("CENTER", UIParent, "CENTER", 0, -260) end
         -- 缩放（09-20 群友「这玩意能不能缩小点」）：Ctrl+滚轮 ±5%，右键标题栏出档位菜单；存 GearInsightDB.tacticScale
         local function setScale(v)
-            v = math.max(0.5, math.min(1.5, math.floor(v * 20 + 0.5) / 20))
+            v = math.max(0.5, math.min(2, math.floor(v * 20 + 0.5) / 20))   -- 10-10 上限 1.5 → 2（和右下角拖动一致）
             GearInsightDB = GearInsightDB or {}; GearInsightDB.tacticScale = v
             f:SetScale(v)
         end
         f:SetScale((GearInsightDB and GearInsightDB.tacticScale) or 1)
+        f.SetBoardScale = setScale   -- 10-10 血 DK 决策 HUD 的 Ctrl+滚轮也走这里（同一个 tacticScale）
+        -- 右下角拖动缩放用（10-10 用户「右下角增加三横线可以调整窗口 UI 缩放」）：不按 5% 取整，拖起来连续
+        f.SetBoardScaleRaw = function(v)
+            v = math.max(0.5, math.min(2, v))
+            GearInsightDB = GearInsightDB or {}; GearInsightDB.tacticScale = v
+            f:SetScale(v)
+        end
         f:EnableMouseWheel(true)
-        f:SetScript("OnMouseWheel", function(_, d) if IsControlKeyDown() then setScale(f:GetScale() + d * 0.05) end end)
+        f:SetScript("OnMouseWheel", function(_, d)
+            if IsControlKeyDown() then setScale(f:GetScale() + d * 0.05)
+            elseif IsAltKeyDown() and not f._bhOn then f.SetBgAlpha(bgAlpha() + d * 0.05) end
+        end)
+        -- 背景不透明度档位（右键菜单 / 「透」钮共用）
+        local function bgMenu(root)
+            root:CreateTitle(T("LY_TB_BG", "背景不透明度"))
+            for _, v in ipairs({ 0, 0.2, 0.4, 0.6, 0.85, 1 }) do
+                root:CreateRadio(string.format("%d%%", v * 100 + 0.5), function() return math.abs(bgAlpha() - v) < 0.01 end, function() f.SetBgAlpha(v) end)
+            end
+            root:CreateButton(T("LY_TB_BG_TIP", "Alt + 滚轮也能调"), function() end)
+        end
+        f._bgMenu = bgMenu
         f:SetScript("OnMouseUp", function(_, btn)
             if btn ~= "RightButton" or not (MenuUtil and MenuUtil.CreateContextMenu) then return end
             MenuUtil.CreateContextMenu(f, function(_, root)
@@ -4949,9 +5079,10 @@ function GearInsight:BuildLayoutPage(pg)
                 end
                 root:CreateDivider()
                 root:CreateButton(T("LY_TB_SCALE_TIP", "Ctrl + 滚轮也能调"), function() end)
+                if not f._bhOn then root:CreateDivider(); bgMenu(root) end
             end)
         end)
-        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); f.title:SetPoint("TOPLEFT", 8, -5); f.title:SetPoint("RIGHT", -104, 0); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); f.title:SetPoint("TOPLEFT", 8, -5); f.title:SetPoint("RIGHT", -128, 0); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
         f.chrome = { f.title }   -- 收起态（只看助手）这些只在鼠标悬停时出现，平时是一块无标题的 HUD（09-21 用户「这个展示还是不太好」）
         -- 「−」「+」两个小钮（09-20 用户「调整窗口大小的提示没有，还是弄两个按钮吧」）：每次 ±10%，悬浮提示写着还能 Ctrl+滚轮 / 右键档位
         for i, d in ipairs({ { "-", -0.1, -84 }, { "+", 0.1, -64 } }) do
@@ -4960,6 +5091,14 @@ function GearInsight:BuildLayoutPage(pg)
             b:SetScript("OnEnter", function(x) GameTooltip:SetOwner(x, "ANCHOR_TOP"); GameTooltip:SetText(string.format("%s %d%%", T("LY_TB_SCALE", "大小"), f:GetScale() * 100 + 0.5) .. "\n|cff888888" .. T("LY_TB_SCALE_TIP", "Ctrl + 滚轮也能调") .. "|r", 1, 0.82, 0, 1, true); GameTooltip:Show() end)
             b:SetScript("OnLeave", function() GameTooltip:Hide() end)
             f.chrome[#f.chrome + 1] = b; if i == 1 then f.btnMinus = b else f.btnPlus = b end
+        end
+        -- 「透」钮：点开背景不透明度档位（10-10 用户）；血 DK 决策 HUD 接管时它和旧钉板其它零件一起藏掉，那边走「HUD 外观」
+        do
+            local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); b:SetSize(20, 16); b:SetPoint("TOPRIGHT", -104, -3); b:SetText(T("LY_TB_BG_BTN", "透"))
+            b:SetScript("OnClick", function(x) if MenuUtil and MenuUtil.CreateContextMenu then MenuUtil.CreateContextMenu(x, function(_, root) bgMenu(root) end) end end)
+            b:SetScript("OnEnter", function(x) GameTooltip:SetOwner(x, "ANCHOR_TOP"); GameTooltip:SetText(string.format("%s %d%%", T("LY_TB_BG", "背景不透明度"), bgAlpha() * 100 + 0.5) .. "\n|cff888888" .. T("LY_TB_BG_TIP", "Alt + 滚轮也能调") .. "|r", 1, 0.82, 0, 1, true); GameTooltip:Show() end)
+            b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            f.chrome[#f.chrome + 1] = b; f.btnBg = b
         end
         local x = CreateFrame("Button", nil, f, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", 2, 2); x:SetScale(0.7); f.chrome[#f.chrome + 1] = x; f.btnX = x
         -- X = 关掉并记住（GearInsightDB.tacticBoardOn=false），登录 / 换装 / 删步都不再自动读出来；序列本身留着，手法页勾回来就原样回来（09-20 用户「要能手动关闭，并且不会自动读取出来」）
@@ -5113,6 +5252,8 @@ function GearInsight:BuildLayoutPage(pg)
             return key, macro, extra ~= key and extra or nil
         end
         function f:Redraw()
+            -- 血 DK 决策 HUD 接管时：只保持尺寸 / 悬停按钮位置，别把旧钉板的图标文字画回来（tickBody 每 0.2 秒渲染 HUD）
+            if self._bhOn and GearInsight_BloodHud and not ((#(self._seq or {}) > 0) and not self._done) then GearInsight_BloodHud.Fit(self); return end
             local seq = self._seq or {}
             local km = self._km or {}
             local size, gap, x0 = 34, 4, 78
@@ -5153,10 +5294,10 @@ function GearInsight:BuildLayoutPage(pg)
                 -- 只看助手：一条横排 [图标][名字 / 状态][键帽]，高 78，宽按内容（09-20 用户「有点丑」；动感超人「下面留白」）
                 -- 09-21 重做：无标题 HUD（标题 / 按钮悬停才出现），高 62；[大图标+冷却扇形+键帽][名字 / 状态][接下来 3 个小灰格]
                 -- 09-21 二改：文字放图标下面，3 个小格紧挨着大图标（用户「这个文字放下面」「待释放技能紧挨着主技能」）
-                self:SetHeight(92); self:SetWidth(self._compactW or 200)   -- 先按上次算的宽度画，别先 560 再缩（09-20 用户「刚切入会很大，然后缩小」）
+                self:SetHeight(92 + (GearInsight._bloodRec and (16 + BR_TEACH_H) or 0)); self._brTall = GearInsight._bloodRec and true or false; self:SetWidth(self._compactW or 200)   -- 先按上次算的宽度画，别先 560 再缩（09-20 用户「刚切入会很大，然后缩小」）
                 -- 全部居中（09-21 用户「居中一下，文字扩展也从中间展开」）：图标居中，名字 / 状态居中排在下面；有序列小格时图标组整体居中
                 local nq = 0; for _, q in ipairs(self.q) do if q:IsShown() then nq = nq + 1 end end
-                local groupW = 44 + (nq > 0 and (6 + nq * 30 - 4) or 0)
+                local groupW = 44 + (nq > 0 and (6 + nq * 30 - 4) or 0) + ((GearInsight._bloodRec and nq > 0) and 22 or 0)   -- 血 DK 备选右让 22 像素放「或」
                 self.next:ClearAllPoints(); self.next:SetPoint("TOP", self, "TOP", -(groupW - 44) / 2, -9)
                 self.hint:SetPoint("TOP", self.next, "BOTTOM", (groupW - 44) / 2, -4); self.hint:SetWidth(0); self.hint:SetJustifyH("CENTER")
                 self.cd:SetPoint("TOP", self.hint, "BOTTOM", 0, -2); self.cd:SetJustifyH("CENTER")   -- 「就绪 / 冷却」放技能名正下方（09-21 用户）
@@ -5166,7 +5307,8 @@ function GearInsight:BuildLayoutPage(pg)
                 self.btnX:ClearAllPoints(); self.btnX:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", 4, -2)
                 self.btnPlus:ClearAllPoints(); self.btnPlus:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -20, 0)
                 self.btnMinus:ClearAllPoints(); self.btnMinus:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -40, 0)
-                if self.resetBtn then self.resetBtn:ClearAllPoints(); self.resetBtn:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -62, 0) end
+                if self.btnBg then self.btnBg:ClearAllPoints(); self.btnBg:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -60, 0) end
+                if self.resetBtn then self.resetBtn:ClearAllPoints(); self.resetBtn:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -84, 0) end
                 self.title:SetAlpha(0)
                 self._compact = true; self._done = done
                 self.hint:Show(); self.cd:Show()
@@ -5178,6 +5320,7 @@ function GearInsight:BuildLayoutPage(pg)
                 self.btnX:ClearAllPoints(); self.btnX:SetPoint("TOPRIGHT", 2, 2)
                 self.btnPlus:ClearAllPoints(); self.btnPlus:SetPoint("TOPRIGHT", -64, -3)
                 self.btnMinus:ClearAllPoints(); self.btnMinus:SetPoint("TOPRIGHT", -84, -3)
+                if self.btnBg then self.btnBg:ClearAllPoints(); self.btnBg:SetPoint("TOPRIGHT", -104, -3) end
                 if self.resetBtn then self.resetBtn:ClearAllPoints(); self.resetBtn:SetPoint("TOPRIGHT", -22, -3) end
                 self.next:ClearAllPoints(); self.next:SetPoint("TOPLEFT", 8, -22)
                 self.hint:Hide(); self.cd:Hide()
@@ -5244,6 +5387,14 @@ function GearInsight:BuildLayoutPage(pg)
         end)
         -- 助手在没进战斗时常给 nil：有可攻击目标就退回「循环表里第一个现在能放的」（JustAC 同款做法）
         local function nextSpell()
+            -- 10-09 用户「要能替换或者整合进键位手法功能里面的框」：鲜血 DK 用 GI 自己的手法引擎（WCL 顶尖血 DK 学出的规则表，
+            --   core/BloodRot.lua），备选进「接下来」那排，档位写进标题；其它专精仍用暴雪循环助手
+            GearInsight._bloodRec = nil
+            local BR = GearInsight_BloodRot
+            if BR and BR.Recommend then   -- Recommend 内部已判「玩家选了暴雪助手」（GearInsightDB.rotEngine）
+                local ok, r = pcall(BR.Recommend)
+                if ok and r and r.a then GearInsight._bloodRec = r; return r.a end
+            end
             if not (C_AssistedCombat and C_AssistedCombat.GetNextCastSpell) then return nil end
             local ok, id = pcall(C_AssistedCombat.GetNextCastSpell, false)
             if ok and id and not (issecretvalue and issecretvalue(id)) then return id end
@@ -5297,6 +5448,78 @@ function GearInsight:BuildLayoutPage(pg)
                 end
             end
             local id = nextSpell()
+            -- 10-10 血 DK 决策 HUD（core/BloodHud.lua，训练 = 分轨面板 / 实战 = 时间轴）：鲜血专精、没有固定起手序列时整块交给它；
+            --   出错就退回下面的旧钉板（只报一次）
+            local BH = GearInsight_BloodHud
+            local seqBusy = #(f._seq or {}) > 0 and not f._done
+            if BH and GearInsight._bloodRec and not seqBusy and not f._bhBroken then
+                local okH, errH = pcall(BH.Render, f, GearInsight._bloodRec)
+                if okH then
+                    f._bhOn = true
+                    local over = f:IsMouseOver(30, -6, -6, 14)
+                    if not over then for _, o in ipairs(f.chrome) do if o ~= f.title and o:IsMouseOver() then over = true; break end end end
+                    for _, o in ipairs(f.chrome) do
+                        local show = over and o ~= f.title and o ~= f.resetBtn
+                        o:SetAlpha(show and 1 or 0); if o.EnableMouse then o:EnableMouse(show and true or false) end
+                    end
+                    return
+                end
+                f._bhBroken = true
+                GearInsight:Print("|cffff4040血 DK 决策 HUD 出错，先用旧钉板（只报一次）：|r" .. tostring(errH))
+                -- ⛔ 10-10 截图：第一次渲染就出错时 _bhOn 还没置上，下面不会 Detach → 画了一半的 HUD 和旧钉板叠在一起。出错一律收起 HUD 再交回旧钉板
+                pcall(BH.Detach, f); f._bhOn = false; f:Redraw()
+            end
+            if f._bhOn then f._bhOn = false; if BH then BH.Detach(f) end; f:Redraw() end
+            -- 血 DK 引擎：图标正上方写档位（单体 / 顺劈 · N 只 / 群体 · N 只 / 首领）和按对率
+            -- 10-09 截图 43：原来放在图标上方，紧凑态图标离上沿只有 9 像素 → 文字伸出框外压到血条；改放「就绪」那行下面，钉板加高 14
+            local br = GearInsight._bloodRec
+            if br then
+                if not f.brMode then
+                    f.brMode = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); f.brMode:SetTextColor(0.5, 0.78, 1)
+                end
+                if f.buffLine then f.buffLine:Hide() end
+                f.brMode:ClearAllPoints()
+                if f._compact and f.cd then f.brMode:SetPoint("TOP", f.cd, "BOTTOM", 0, -3)
+                else f.brMode:SetPoint("TOPLEFT", f.next, "BOTTOMLEFT", 0, -4) end
+                -- 高度一次给够（名字 / 理由或 buff / 档位），不随内容加减（10-09「框体会闪动」）
+                if f._compact and not f._moving then
+                    local want = 92 + 16 + BR_TEACH_H
+                    if math.abs((f:GetHeight() or 0) - want) > 0.5 then f:SetHeight(want) end
+                    f._brTall = true
+                end
+                local hits, casts = GearInsight_BloodRot.Accuracy()
+                local lock = GearInsight_BloodRot.ModeLock and GearInsight_BloodRot.ModeLock()
+                -- 「按对 37%」玩家看着像不及格 → 改「跟高手一致」，按顶尖玩家互相之间的一致度（主推 64% / 加备选 83%）分色
+                local acc = (casts or 0) > 0 and math.floor(100 * hits / casts + 0.5) or nil
+                local accC = acc and (acc >= 70 and "40e060" or (acc >= 50 and "ffd100" or "cccccc")) or nil
+                f.brMode:SetText(((lock and br.mode) or (br.tg >= 2 and (br.mode .. " · " .. br.tg .. " 只") or br.mode))
+                    .. (lock and " |cffff9040（锁）|r" or "")
+                    .. (acc and string.format("  |cff999999跟高手一致|r |cff%s%d%%|r", accC, acc) or ""))
+                f.brMode:Show()
+                if f._compact then drawBloodTeach(f, br) elseif f.brT then f.brT:Hide() end
+                -- 点档位这行：自动 → 锁单体 → 锁群体（10-09 用户「前面四五个木桩为啥还是单体」，自动数怪查清前的兜底）
+                if not f.brModeBtn then
+                    local b = CreateFrame("Button", nil, f); b:SetHeight(16)
+                    b:SetScript("OnClick", function()
+                        local v = GearInsight_BloodRot.CycleModeLock()
+                        GearInsight:Print(v == "st" and "血 DK 手法：锁定「单体」" or (v == "aoe" and "血 DK 手法：锁定「群体」" or "血 DK 手法：单体 / 群体改回自动判断"))
+                    end)
+                    b:SetScript("OnEnter", function(x) GameTooltip:SetOwner(x, "ANCHOR_BOTTOM")
+                        GameTooltip:SetText("点一下切换：自动 → 锁定单体 → 锁定群体", 1, 1, 1); GameTooltip:AddLine("自动判断数不准时用（比如一排木桩还显示单体）", 0.7, 0.7, 0.7, true)
+                        GameTooltip:AddLine(" ")
+                        GameTooltip:AddLine("跟高手一致：这场你按的技能，和钉板主推或「或」后面的备选一样的比例。", 1, 0.82, 0, true)
+                        GameTooltip:AddLine("顶尖玩家之间互相对照，主推一致约 64%、算上备选约 83%——高手之间本来就不完全一样，70% 以上已经很接近高手习惯。", 0.8, 0.8, 0.8, true)
+                        GameTooltip:Show() end)
+                    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                    f.brModeBtn = b
+                end
+                f.brModeBtn:ClearAllPoints(); f.brModeBtn:SetPoint("CENTER", f.brMode, "CENTER", 0, 0)
+                f.brModeBtn:SetWidth(math.max(60, (f.brMode:GetStringWidth() or 60) + 10)); f.brModeBtn:Show()
+            elseif f.brMode then
+                f.brMode:Hide(); if f.buffLine then f.buffLine:Hide() end; if f.brModeBtn then f.brModeBtn:Hide() end
+                if f.brT then f.brT:Hide() end
+                if f._brTall and f._compact then f._brTall = false; f:SetHeight(92) end
+            end
             if id then
                 f.next._id = id; f.next.icon:SetTexture(C_Spell.GetSpellTexture(id)); f.next:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 1)
                 local key, macro, extra = monitorKey(f._km or {}, id)
@@ -5329,9 +5552,15 @@ function GearInsight:BuildLayoutPage(pg)
                 -- 「接下来」：序列没打完 → 序列后 3 步；否则 → 暴雪循环表里除当前外能放的前 3 个（候选）
                 local qlist, qFromSeq = f._qlist or {}, f._qFromSeq
                 local seq2 = f._seq or {}
+                local br = GearInsight._bloodRec
+                f._qBlood = false
                 if #seq2 > 0 and not f._done then
                     qlist, qFromSeq = {}, true
                     for i = (f._cur or 1) + 1, #seq2 do if #qlist >= 3 then break end; qlist[#qlist + 1] = seq2[i] end
+                elseif br then
+                    -- 血 DK 引擎的备选：顶尖玩家在这个局面也常按的那个（概率 ≥ 主推一半才给）；没有备选时位子留着（下面设透明），不重画不晃
+                    qlist, qFromSeq = br.b and { br.b } or {}, false
+                    f._qPct = { (br.pb or 0) * 100 }; f._qFollow = false; f._qBlood = true
                 elseif false and id and C_AssistedCombat and C_AssistedCombat.GetRotationSpells then   -- ⛔ 统计预测已停用：暴雪只算下一个，再往后只能猜，猜错比不显示更糟（09-21 用户）
                     -- 候选 1 秒才重算一次，且只按真冷却筛（资源够不够每帧都在变，跟着变就闪；09-21 用户「有闪烁」）
                     if not f._qAt or GetTime() - f._qAt > 1 or f._qId ~= id then
@@ -5420,8 +5649,20 @@ function GearInsight:BuildLayoutPage(pg)
                         else q._sid = nil; q:Hide() end
                     end
                     if conveyor and f.next.pop then f.next.pop:Stop(); f.next.pop:Play() end
-                    f.qLbl:SetText(qFromSeq and T("LY_TB_Q_SEQ", "接下来") or (f._qFollow and T("LY_TB_Q_FOLLOW", "常见接续") or T("LY_TB_Q_CAND", "候选"))); f.qLbl:SetShown(#qlist > 0)
+                    f.qLbl:SetText(qFromSeq and T("LY_TB_Q_SEQ", "接下来") or (f._qBlood and T("LY_TB_Q_ALT", "或") or (f._qFollow and T("LY_TB_Q_FOLLOW", "常见接续") or T("LY_TB_Q_CAND", "候选")))); f.qLbl:SetShown(#qlist > 0)
                 end
+                -- 血 DK 备选只有 1 格：「或」放这格正上方（原来锚在第 2 格上方，只有 1 格时悬在右上角）；百分比不显示，免得和键帽叠在一起（10-09 截图 43）
+                if f._qBlood and f.q[1] then
+                    -- 10-09 录像：「或 34%」挂在备选格上方会伸出钉板上沿压到血条 → 放在主推和备选之间、上下居中；备选往右让 22 像素
+                    f.q[1]:ClearAllPoints(); f.q[1]:SetPoint("BOTTOMLEFT", f.next, "BOTTOMRIGHT", 28, 0)
+                    f.qLbl:ClearAllPoints(); f.qLbl:SetPoint("RIGHT", f.q[1], "LEFT", -3, 0)
+                    f.q[1].pct:SetText("")
+                    -- 10-09「框体会闪动」：备选位常驻，没备选时透明占位（不 Hide → 小格数不变 → 不重画、宽度和居中不跳）
+                    if not (br and br.b) then f.q[1]:Show(); f.q[1]:SetAlpha(0); f.qLbl:Hide() else f.q[1]:SetAlpha(1) end
+                elseif f.q and f.q[1] then f.q[1]:SetAlpha(1) end
+                -- 备选格出现 / 消失时重画一次：宽度和居中是 Redraw 按当时显示的小格数算的，不重画备选会伸出右边框（10-09 截图 45）
+                local nShown = 0; for _, q in ipairs(f.q) do if q:IsShown() then nShown = nShown + 1 end end
+                if nShown ~= (f._qShownN or 0) and not f._moving then f._qShownN = nShown; f:Redraw() end
                 local capsWidth = 0
                 if f.next.caps then
                     -- 键帽叠在图标右下角（09-20 用户「数字放到技能方块右下角」）；
@@ -5436,12 +5677,14 @@ function GearInsight:BuildLayoutPage(pg)
                         end
                     end
                 end
-                local textW = math.max(f.hint:GetStringWidth() or 0, f.cd:GetStringWidth() or 0)
-                local iconsW = 44 + (#qlist > 0 and (6 + 3 * 30 - 4) or 0)
+                local textW = math.max(f.hint:GetStringWidth() or 0, f.cd:GetStringWidth() or 0,
+                    (f.brMode and f.brMode:IsShown() and f.brMode:GetStringWidth()) or 0)   -- 血 DK 档位行（「群体 · 5 只  按对 82%」）也算进宽度
+                local iconsW = 44 + ((#qlist > 0 or f._qBlood) and (6 + 3 * 30 - 4) or 0)   -- 血 DK 始终按有备选留宽，备选来去不改宽度
                 -- Caps are right-aligned on a centered 44px icon, so reserve
                 -- symmetric space for their leftward extension as well.
                 local w = 9 + math.max(iconsW, 2 * math.max(0, capsWidth) - 44, math.min(240, textW)) + 10
-                if w ~= f._compactW then
+                if f._qBlood or GearInsight._bloodRec then w = math.max(w, 230) end   -- 血 DK：理由 / buff 行最长约 210 像素，宽度固定不随内容跳
+                if w ~= f._compactW and not f._moving then
                     -- 宽度从中间向两边长：先记住中心点，改完宽度再按中心点锚回去
                     local cx, cy = f:GetCenter()
                     f._compactW = w; f:SetWidth(w)
@@ -5473,6 +5716,55 @@ function GearInsight:BuildLayoutPage(pg)
                 end
                 f.cd:SetText(txt)
             end
+            -- ── 血 DK：让玩家看得懂「为什么」（10-09 用户「这些规则如何能够给用户可视化感知到选择？而不是就或」）──
+            local brx = GearInsight._bloodRec
+            if brx then
+                -- ① 主推下面那行：「就绪」换成理由（如「符能快满 → 灵打防溢出」「沸点触发（高亮）→ 血沸」）
+                -- 10-09 截图 52「先优化UI」：名字 / 理由 / buff 三行重复说同一件事、buff 行伸出框外 → 有触发时理由行直接换成 buff（触发就是理由）
+                if f.cd then
+                    local bf = brx.buff
+                    if bf then
+                        f.cd:SetText(string.format("|T%s:14:14:0:0:64:64:5:59:5:59|t |cffffd100%s|r |cffeeeeee%s|r", tostring(C_Spell.GetSpellTexture(bf.id) or 134400), bf.name, bf.text))
+                    elseif brx.whyA then f.cd:SetText("|cffffd100" .. brx.whyA .. "|r") end
+                end
+                -- ② 备选：「或 34%」+ 悬停看它的理由
+                local q1 = f.q and f.q[1]
+                if f._qBlood and q1 and q1:IsShown() then
+                    f.qLbl:SetText(T("LY_TB_Q_ALT", "或"))   -- 百分比挪进悬停（夹在两个图标之间放不下「或 34%」）
+                    q1._brWhy = brx.whyB; q1._brPct = math.floor((brx.pb or 0) * 100 + 0.5)
+                    if not q1._brHooked then
+                        q1._brHooked = true
+                        q1:HookScript("OnEnter", function(c)
+                            if not c._brWhy then return end
+                            GameTooltip:SetOwner(c, "ANCHOR_TOP")
+                            GameTooltip:SetText(string.format(T("LY_TB_ALT_TIP_HD2", "备选：顶尖玩家在这个局面也常这么按（%d%%）"), c._brPct or 0), 1, 0.82, 0)
+                            GameTooltip:AddLine(c._brWhy, 1, 1, 1, true)
+                            GameTooltip:Show()
+                        end)
+                        q1:HookScript("OnLeave", function() GameTooltip:Hide() end)
+                    end
+                end
+                -- ③ 减伤：主推左边一个红框小图标（吸血鬼之血好了就亮），带键帽，悬停看理由
+                if not f.def then
+                    local d = CreateFrame("Frame", nil, f, "BackdropTemplate"); d:SetSize(30, 30)
+                    d:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 }); d:SetBackdropBorderColor(0.95, 0.25, 0.25, 1)
+                    d.icon = d:CreateTexture(nil, "ARTWORK"); d.icon:SetPoint("TOPLEFT", 2, -2); d.icon:SetPoint("BOTTOMRIGHT", -2, 2); d.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                    d.key = d:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); d.key:SetPoint("BOTTOMRIGHT", -1, 1); d.key:SetTextColor(1, 0.85, 0.3)
+                    d.lbl = d:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); d.lbl:SetPoint("BOTTOM", d, "TOP", 0, 1); d.lbl:SetTextColor(1, 0.45, 0.45)
+                    d.lbl:SetText(T("LY_TB_DEF", "减伤"))
+                    d:EnableMouse(true)
+                    d:SetScript("OnEnter", function(c) if c._why then GameTooltip:SetOwner(c, "ANCHOR_TOP"); GameTooltip:SetText(c._why, 1, 1, 1, 1, true); GameTooltip:Show() end end)
+                    d:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                    f.def = d
+                end
+                if brx.def then
+                    f.def:ClearAllPoints(); f.def:SetPoint("RIGHT", f.next, "LEFT", -6, 0)
+                    f.def.icon:SetTexture(C_Spell.GetSpellTexture(brx.def.id))
+                    local bound = rawKey(f._km or {}, brx.def.id)
+                    f.def.key:SetText(capParts(bound)[1] or ""); f.def._why = brx.def.why
+                    f.def:Show(); glowOn(f.def)
+                else glowOff(f.def); f.def:Hide() end
+            elseif f.def then glowOff(f.def); f.def:Hide() end
         end
         f._tick = C_Timer.NewTicker(0.2, function()
             local ok, err = pcall(tickBody)
@@ -5663,15 +5955,30 @@ function GearInsight:BuildLayoutPage(pg)
     -- ── 页面元素 ──
     rt = {}
     -- 顶部「控制台」卡（09-20 用户「这个页面也好好美化一下」）：左边现在该按（大图标 + 键 + 名），右边两个开关一列；下面各段标题带金线
-    rt.card = CreateFrame("Frame", nil, vt, "BackdropTemplate"); rt.card:SetPoint("TOPLEFT", 10, -2); rt.card:SetPoint("RIGHT", vt, "RIGHT", -12, 0); rt.card:SetHeight(108)
+    rt.card = CreateFrame("Frame", nil, vt, "BackdropTemplate"); rt.card:SetPoint("TOPLEFT", 10, -2); rt.card:SetPoint("RIGHT", vt, "RIGHT", -12, 0); rt.card:SetHeight(132)
     rt.card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
     rt.card:SetBackdropColor(0.05, 0.05, 0.08, 0.7); rt.card:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0.35)
     rt.nextHd = lbl(rt.card, T("LY_ROT_NOW_HD", "现在该按 · 暴雪官方循环助手（按你当前天赋）"), 10, -7, 400, "GameFontNormal")
+    -- 来源切换：GI 顶尖手法 ↔ 暴雪官方助手（只在有 GI 规则的专精显示；选择记在 GearInsightDB.rotEngine）
+    rt.engBtn = CreateFrame("Button", nil, rt.card, "UIPanelButtonTemplate"); rt.engBtn:SetSize(120, 18)
+    rt.engBtn:SetPoint("LEFT", rt.nextHd, "LEFT", 300, 0)   -- 真实位置在 tickNext 里按标题文字宽度摆
+    rt.engBtn:SetScript("OnClick", function()
+        GearInsightDB = GearInsightDB or {}
+        GearInsightDB.rotEngine = (GearInsightDB.rotEngine == "blizzard") and "gi" or "blizzard"
+    end)
+    rt.engBtn:SetScript("OnEnter", function(b) GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        GameTooltip:SetText(T("LY_ROT_ENG_TIP", "GI 顶尖手法：从 WCL 顶尖玩家的真实操作学出的优先级（鲜血目前用大米 +22/+23 第一梯队 40 场）；钉板「现在该按」和这里一起切。暴雪助手：游戏自带的循环建议。"), 1, 1, 1, 1, true); GameTooltip:Show() end)
+    rt.engBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    rt.engBtn:Hide()
     rt.nextIcon = rt.card:CreateTexture(nil, "ARTWORK"); rt.nextIcon:SetSize(50, 50); rt.nextIcon:SetPoint("TOPLEFT", 12, -28); rt.nextIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     rt.nextFrame = CreateFrame("Frame", nil, rt.card, "BackdropTemplate"); rt.nextFrame:SetPoint("TOPLEFT", rt.nextIcon, -1, 1); rt.nextFrame:SetPoint("BOTTOMRIGHT", rt.nextIcon, 1, -1)
     rt.nextFrame:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 }); rt.nextFrame:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0.8)
     rt.nextKey = rt.card:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge"); rt.nextKey:SetPoint("TOPLEFT", rt.nextIcon, "TOPRIGHT", 12, 0)
     rt.nextName = rt.card:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); rt.nextName:SetPoint("TOPLEFT", rt.nextIcon, "TOPRIGHT", 12, -30); rt.nextName:SetWidth(240); rt.nextName:SetJustifyH("LEFT"); rt.nextName:SetWordWrap(false)
+    -- 10-10 用户「这里优化下」「当前不明确」：GI 顶尖手法时，大字 = 技能名、下一行 = 为什么（金色）、再下一行 = 依据（规则树走过的 3 条），
+    --   键只留在图标角标上（原来大字写「2」、下面写技能名，看不出为什么）
+    rt.nextWhy = rt.card:CreateFontString(nil, "OVERLAY", "GameFontNormal"); rt.nextWhy:SetPoint("TOPLEFT", rt.nextIcon, "TOPRIGHT", 12, -26); rt.nextWhy:SetWidth(300); rt.nextWhy:SetJustifyH("LEFT"); rt.nextWhy:SetWordWrap(false); rt.nextWhy:Hide()
+    rt.nextBasis = rt.card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); rt.nextBasis:SetPoint("TOPLEFT", rt.nextIcon, "TOPRIGHT", 12, -46); rt.nextBasis:SetWidth(300); rt.nextBasis:SetJustifyH("LEFT"); rt.nextBasis:SetJustifyV("TOP"); rt.nextBasis:SetWordWrap(true); rt.nextBasis:SetMaxLines(2); rt.nextBasis:Hide()
     -- 说明行改短句 + 详情进悬浮（09-21 用户截图：右边被开关列挤得只剩半句「黄字…」）
     rt.nextNote = lbl(rt.card, T("LY_ROT_NOW_NOTE2", "随目标 / 战斗实时变 · 黄字键 = 未绑，显示推荐  |cff888888[?]|r"), 10, -84, 380, "GameFontDisableSmall")
     rt.nextNote:ClearAllPoints(); rt.nextNote:SetPoint("BOTTOMLEFT", rt.card, "BOTTOMLEFT", 10, 8); rt.nextNote:SetPoint("RIGHT", rt.card, "RIGHT", -330, 0); rt.nextNote:SetWordWrap(false)   -- 一行到底，不折行压到下一段
@@ -5721,6 +6028,27 @@ function GearInsight:BuildLayoutPage(pg)
             end
         end)
     end)
+    -- 10-10：钉板样式（训练 = 分轨面板 / 实战 = 时间轴）和 HUD 外观（透明度）也放在这里，不用去 HUD 上找
+    rt.styleBtn = CreateFrame("Button", nil, rt.card, "UIPanelButtonTemplate"); rt.styleBtn:SetSize(150, 20); rt.styleBtn:SetPoint("TOPLEFT", rt.posBtn, "BOTTOMLEFT", 0, -4)
+    rt.lookBtn = CreateFrame("Button", nil, rt.card, "UIPanelButtonTemplate"); rt.lookBtn:SetSize(100, 20); rt.lookBtn:SetPoint("LEFT", rt.styleBtn, "RIGHT", 8, 0)
+    rt.lookBtn:SetText(T("LY_HUD_LOOK", "HUD 外观"))
+    local function styleText()
+        local live = GearInsightDB and GearInsightDB.bloodHudMode == "live"
+        rt.styleBtn:SetText(live and T("LY_HUD_STYLE_LIVE", "钉板样式：实战") or T("LY_HUD_STYLE_TRAIN", "钉板样式：训练"))
+    end
+    styleText()
+    rt.styleBtn:SetScript("OnClick", function()
+        GearInsightDB = GearInsightDB or {}
+        GearInsightDB.bloodHudMode = (GearInsightDB.bloodHudMode == "live") and "train" or "live"
+        styleText()
+    end)
+    rt.styleBtn:SetScript("OnEnter", function(b) GameTooltip:SetOwner(b, "ANCHOR_TOP"); GameTooltip:SetText(T("LY_HUD_STYLE_HD", "钉板样式（血 DK GI 顶尖手法）"), 1, 0.82, 0)
+        GameTooltip:AddLine(T("LY_HUD_STYLE_TIP", "训练：分轨面板，依据 / 资源 / 触发 / 冷却 / 生存 / 每按一下的对错都摆出来，适合木桩和低层。实战：时间轴，冷却和 buff 往金线（现在）滑，适合高层。"), 1, 1, 1, true); GameTooltip:Show() end)
+    rt.styleBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    rt.lookBtn:SetScript("OnClick", function(b) if GearInsight_BloodHud and GearInsight_BloodHud.OpenSettings then GearInsight_BloodHud.OpenSettings(b) end end)
+    rt.lookBtn:SetScript("OnEnter", function(b) GameTooltip:SetOwner(b, "ANCHOR_TOP"); GameTooltip:SetText(T("LY_HUD_LOOK", "HUD 外观"), 1, 0.82, 0)
+        GameTooltip:AddLine(T("LY_HUD_LOOK_TIP", "背景不透明度、整体透明度。钉板上按住 Ctrl 滚轮也能调。"), 1, 1, 1, true); GameTooltip:Show() end)
+    rt.lookBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
     rt.pinNext = rt.boardCb   -- 旧引用：refreshRot 里按 hasApi 显隐
     do local hf = ensureHud(); if not (GearInsightDB and GearInsightDB.tacticPinned and GearInsightDB.tacticBoardOn ~= false) then hf:Hide() end end   -- 登录时建出来给冷却管理器角标用；钉板要不要显示由上面的开关说了算
     -- 段标题下的金线
@@ -5730,7 +6058,15 @@ function GearInsight:BuildLayoutPage(pg)
     -- 「选择常规序列」= 钉板只看暴雪循环助手、不带任何起手（09-20 用户「需要一个选择常规序列的按键」；原「钉到屏幕·只看助手」钮改到这行）
     rt.pinRot = CreateFrame("Button", nil, vt, "UIPanelButtonTemplate"); rt.pinRot:SetSize(120, 18); rt.pinRot:SetPoint("TOPRIGHT", vt, "TOPRIGHT", -20, -122)
     rt.pinRot:SetScript("OnClick", function() GearInsight:PinTacticBoard(nil, {}, nil, true); if GearInsight._rotRefresh then GearInsight._rotRefresh() end end)
-    rt.pinRot:SetScript("OnEnter", function(b) GameTooltip:SetOwner(b, "ANCHOR_TOP"); GameTooltip:SetText(T("LY_ROT_PIN_ROT_TIP", "钉板只显示「现在该按」这一格（暴雪循环助手，含单体 / AOE 判断），不带起手序列。"), 1, 0.82, 0, 1, true); GameTooltip:Show() end)
+    rt.pinRot:SetScript("OnEnter", function(b) GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        -- 10-10 用户截图「这个按钮是不是没意义了」：选了 GI 顶尖手法时，「常规」就是决策 HUD，提示按当前来源写
+        local BRp = GearInsight_BloodRot
+        if BRp and BRp.Enabled and BRp.Enabled() then
+            GameTooltip:SetText(T("LY_ROT_PIN_GI_TIP", "钉板现在显示的是起手序列；点一下改回决策 HUD（GI 顶尖手法）。"), 1, 0.82, 0, 1, true)
+        else
+            GameTooltip:SetText(T("LY_ROT_PIN_ROT_TIP", "钉板只显示「现在该按」这一格（暴雪循环助手，含单体 / AOE 判断），不带起手序列。"), 1, 0.82, 0, 1, true)
+        end
+        GameTooltip:Show() end)
     rt.pinRot:SetScript("OnLeave", function() GameTooltip:Hide() end)
     -- 「官方循环技能」行选中时也要高亮（09-21 用户「这里选中要高亮」）：和玩家序列行同款金底金边罩子
     rt.rotSel = CreateFrame("Frame", nil, vt, "BackdropTemplate"); rt.rotSel:SetFrameLevel(vt:GetFrameLevel())
@@ -5836,6 +6172,64 @@ function GearInsight:BuildLayoutPage(pg)
         return y
     end
 
+    -- ── 循环来源（10-09 用户「下面列出来相关的算法和信息，然后可以选择，选择自动 deselect 暴雪传统」「并且可以记忆」）──
+    --   单选：每行 = 来源名 + 依据 + 准确度；点一行就选它、其它取消；按专精记（GearInsightDB.rotEngineBySpec，见 core/BloodRot.lua）。
+    --   钉板「现在该按」和上面这张卡跟着同一个选择走。
+    rt.srcRows = {}
+    rt.srcHd = ruled(lbl(vt, "", 14, -124, 700, "GameFontNormal"))
+    local function drawSources(y)
+        local BR = GearInsight_BloodRot
+        local specID = (GetSpecialization and GetSpecialization()) and GetSpecializationInfo(GetSpecialization()) or nil
+        local list = {}
+        if BR and BR.Available and BR.Available() then for _, x in ipairs(BR.SOURCES or {}) do list[#list + 1] = x end end
+        list[#list + 1] = { key = "blizzard", title = T("LY_SRC_BLZ", "暴雪官方循环助手（传统）"),
+            desc = T("LY_SRC_BLZ_DESC", "游戏自带，按你当前天赋给下一个技能；只看下一个，不学顶尖玩家习惯") }
+        local cur = (BR and BR.Choice and BR.Available and BR.Available()) and BR.Choice(specID) or "blizzard"
+        rt.srcHd:ClearAllPoints(); rt.srcHd:SetPoint("TOPLEFT", 14, y)
+        rt.srcHd:SetText(T("LY_SRC_HD", "循环来源 · 选一个（记住你的选择，按专精分开记）")
+            .. ((#list == 1) and ("  |cff888888" .. T("LY_SRC_NONE", "本专精暂无 GI 顶尖手法，先用暴雪助手") .. "|r") or ""))
+        y = y - 22
+        for i, src in ipairs(list) do
+            local row = rt.srcRows[i]
+            if not row then
+                row = CreateFrame("Button", nil, vt, "BackdropTemplate"); rt.srcRows[i] = row
+                row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+                -- 10-09 用户截图 49「选择质感不好，看不太清楚」：小绿点换成游戏自带单选圆钮；选中行深金底 + 亮金边 + 右侧「正在用」；
+                --   没选中的行悬停边框变亮（看得出能点）
+                row.radio = CreateFrame("CheckButton", nil, row, "UIRadioButtonTemplate"); row.radio:SetSize(20, 20); row.radio:SetPoint("LEFT", 8, 0)
+                row.radio:SetScript("OnClick", function(rb) local p = rb:GetParent(); rb:SetChecked(p._on); if p:GetScript("OnClick") then p:GetScript("OnClick")(p) end end)
+                row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal"); row.title:SetPoint("TOPLEFT", 36, -6); row.title:SetJustifyH("LEFT")
+                row.desc = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); row.desc:SetPoint("TOPLEFT", 36, -24); row.desc:SetPoint("RIGHT", -96, 0)
+                row.desc:SetJustifyH("LEFT"); row.desc:SetWordWrap(true); row.desc:SetSpacing(2)
+                row.tag = row:CreateFontString(nil, "OVERLAY", "GameFontNormal"); row.tag:SetPoint("TOPRIGHT", -12, -6)
+                row:SetScript("OnEnter", function(r) if not r._on and not r._soon then r:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0.75) end end)
+                row:SetScript("OnLeave", function(r) if not r._on then r:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], r._soon and 0.12 or 0.3) end end)
+            end
+            row:ClearAllPoints(); row:SetPoint("TOPLEFT", vt, "TOPLEFT", 10, y); row:SetPoint("RIGHT", vt, "RIGHT", -12, 0)
+            local on, soon = (src.key == cur), src.soon
+            row._on, row._soon = on, soon
+            row.radio:SetChecked(on); row.radio:SetEnabled(not soon)
+            row.title:SetText((soon and "|cff777777" or (on and "|cffffd100" or "|cffeeeeee")) .. BTr(src.title) .. "|r"
+                .. (soon and ("  |cff777777" .. T("LY_SRC_SOON", "制作中") .. "|r") or ""))
+            row.tag:SetText(on and ("|TInterface\\RaidFrame\\ReadyCheck-Ready:16|t |cff40e060" .. T("LY_SRC_USING", "正在用") .. "|r") or "")
+            row.desc:SetText((soon and "|cff666666" or (on and "|cffdddddd" or "|cffaaaaaa")) .. BTr(src.desc or "") .. "|r"
+                .. (src.stat and ("\n" .. (on and "|cffffe9a0" or "|cff999999") .. BTr(src.stat) .. "|r") or ""))
+            local h = 32 + math.max(14, row.desc:GetStringHeight() or 14)
+            row:SetHeight(h)
+            if on then row:SetBackdropColor(0.42, 0.31, 0.04, 0.55); row:SetBackdropBorderColor(1, 0.82, 0.1, 1)
+            else row:SetBackdropColor(0.06, 0.06, 0.09, soon and 0.4 or 0.75); row:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], soon and 0.12 or 0.3) end
+            row:SetScript("OnClick", (not soon and not on) and function()
+                if BR and BR.SetChoice then BR.SetChoice(specID, src.key) end
+                -- ⛔ refreshRot 是后面才声明的局部函数，这里直接调会落到不存在的全局；走 self._rotRefresh（= refreshRot）
+                if GearInsight._rotRefresh then GearInsight._rotRefresh() end
+            end or nil)
+            row:Show()
+            y = y - h - 4
+        end
+        for i = #list + 1, #rt.srcRows do rt.srcRows[i]:Hide() end
+        return y - 10
+    end
+
     local function refreshRot()
         if not vt:IsShown() then return end
         local km = keyMap(); rt._km = km
@@ -5845,26 +6239,56 @@ function GearInsight:BuildLayoutPage(pg)
         local tp = GearInsightDB and GearInsightDB.tacticPinned
         local rotSel = tp and GearInsightDB.tacticBoardOn ~= false and not (tp.seq and #tp.seq > 0)
         rt.pinRot:SetText(rotSel and ("|cffe2b85c" .. T("LY_ROT_PIN_ON", "已选择") .. "|r") or T("LY_ROT_PIN_ROT", "选择常规序列"))
+        -- GI 顶尖手法（决策 HUD）时：已经是决策 HUD 就不显示这个按钮；钉了起手序列时才出现「钉板改回决策 HUD」
+        do
+            local BRp = GearInsight_BloodRot
+            if hasApi and BRp and BRp.Enabled and BRp.Enabled() then
+                rt.pinRot:SetShown(not rotSel)
+                if not rotSel then rt.pinRot:SetText(T("LY_ROT_PIN_GI", "钉板改回决策 HUD")) end
+            end
+        end
         rt.boardCb:SetChecked(GearInsightDB and GearInsightDB.tacticBoardOn ~= false and GearInsightDB.tacticPinned ~= nil)
-        local y = -124
+        local y = -148   -- 10-10「现在该按」卡片加高 24（钉板样式 / HUD 外观一行）
+        -- 10-10 决策 HUD 各专精开发进度（ui/HudGoalsPanel.lua，HOLD）：当前专精还没有决策 HUD 时画在循环来源上面
+        if GearInsight_HudGoalsPanel then local okG, ny = pcall(GearInsight_HudGoalsPanel.Draw, vt, y); if okG and ny then y = ny end end
+        y = drawSources(y)
+        rt.rotHd:ClearAllPoints(); rt.rotHd:SetPoint("TOPLEFT", 14, y)
+        -- 「选择常规序列 / 已选择」属于这一排；原来写死在 -122，插了循环来源后跑到来源标题旁边（10-09 截图 49）
+        rt.pinRot:ClearAllPoints(); rt.pinRot:SetPoint("TOPRIGHT", vt, "TOPRIGHT", -20, y + 2)
+        local BRx = GearInsight_BloodRot
+        local giList = BRx and BRx.Enabled and BRx.Enabled() and BRx.SpellList and BRx.SpellList() or nil
         if hasApi then
             local ok, list = pcall(C_AssistedCombat.GetRotationSpells)
             list = ok and list or {}
+            if giList then list = giList end
             wipe(rotSet); for _, id in ipairs(list) do rotSet[id] = true; local b = FindBaseSpellByID and FindBaseSpellByID(id); if b then rotSet[b] = true end end
             rebuildKnownNames(km)
-            rt.rotHd:SetText(string.format(T("LY_ROT_LIST_HD", "官方循环技能 · %d 个 · 格子下面是你的键"), #list))
-            local size, gap, perRow = 40, 6, 14
+            rt.rotHd:SetText(giList and string.format(T("LY_ROT_LIST_HD_GI", "GI 顶尖手法用到的技能 · %d 个 · 格子下面是你的键"), #list)
+                or string.format(T("LY_ROT_LIST_HD", "官方循环技能 · %d 个 · 格子下面是你的键"), #list))
+            -- 10-09 用户「下面的技能格子也不清晰」：1 像素灰边 + 挂在下面的小白字 → 亮边框 + 按键样式的键帽（深底金字、大一号）
+            local size, gap, perRow, rowH = 40, 10, 13, 40 + 30
             for i, id in ipairs(list) do
                 local c = rt.rotCells[i] or cell(vt, size); rt.rotCells[i] = c
                 c._id = id
-                c:ClearAllPoints(); c:SetPoint("TOPLEFT", 16 + ((i - 1) % perRow) * (size + gap), y - 20 - math.floor((i - 1) / perRow) * (size + 20))
-                c.icon:SetTexture(C_Spell.GetSpellTexture(id)); c.icon:SetDesaturated(false); c.key:SetText(keyText(km, id)); c.num:SetText(""); c:Show()
+                if not c._capStyled then
+                    c._capStyled = true
+                    c:SetBackdropBorderColor(0.75, 0.68, 0.45, 1)
+                    c.cap = CreateFrame("Frame", nil, c, "BackdropTemplate")
+                    c.cap:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+                    c.cap:SetBackdropColor(0.08, 0.07, 0.08, 0.95); c.cap:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
+                    c.cap:SetPoint("TOP", c, "BOTTOM", 0, -3)
+                    c.key:SetParent(c.cap); c.key:ClearAllPoints(); c.key:SetPoint("CENTER", c.cap, "CENTER", 0, 0); c.key:SetFontObject("GameFontNormal")
+                end
+                c:ClearAllPoints(); c:SetPoint("TOPLEFT", 16 + ((i - 1) % perRow) * (size + gap), y - 22 - math.floor((i - 1) / perRow) * rowH)
+                c.icon:SetTexture(C_Spell.GetSpellTexture(id)); c.icon:SetDesaturated(false); c.key:SetText(keyText(km, id)); c.num:SetText("")
+                c.cap:SetSize(math.max(size - 4, (c.key:GetStringWidth() or 10) + 10), 18)
+                c:Show()
             end
             for i = #list + 1, #rt.rotCells do rt.rotCells[i]:Hide() end
             local rowsN = math.max(1, math.ceil(#list / perRow))
-            rt.rotSel:ClearAllPoints(); rt.rotSel:SetPoint("TOPLEFT", 8, y + 4); rt.rotSel:SetPoint("RIGHT", vt, "RIGHT", -12, 0); rt.rotSel:SetHeight(24 + rowsN * (size + 20) + 6)
+            rt.rotSel:ClearAllPoints(); rt.rotSel:SetPoint("TOPLEFT", 8, y + 4); rt.rotSel:SetPoint("RIGHT", vt, "RIGHT", -12, 0); rt.rotSel:SetHeight(26 + rowsN * rowH + 4)
             rt.rotSel:SetShown(rotSel and true or false)
-            y = y - 24 - rowsN * (size + 20) - 10
+            y = y - 26 - rowsN * rowH - 10
         else
             for _, c in ipairs(rt.rotCells) do c:Hide() end
             rt.rotSel:Hide()
@@ -5894,19 +6318,70 @@ function GearInsight:BuildLayoutPage(pg)
         for fs, r in pairs(rt.rules) do r:SetShown(fs:IsShown()) end
         local coach = (R and R.raid and R.raid.coach) or (R and R.mplus and R.mplus.coach)
         rt.coach:SetText(coach and ((_LOCALE == "zhCN" or _LOCALE == "zhTW") and coach.cn or coach.en) or T("LY_ROT_NO_COACH", "本专精暂无教练解读。"))
+        rt.coachHd:SetText(T("LY_ROT_COACH_HD", "教练解读 · 本专精"))
+        -- 输出理念（10-09 用户「把输出的理念教学给用户」）：选了 GI 顶尖手法时换成 8 条原则 + 数据依据
+        local BRt = GearInsight_BloodRot
+        if BRt and BRt.Enabled and BRt.Enabled() and BRt.TEACH then
+            rt.coachHd:SetText(BTr(BRt.TEACH_TITLE))
+            local parts = {}
+            for i, x in ipairs(BRt.TEACH) do
+                parts[#parts + 1] = string.format("|cffffd100%d. %s|r  |cffdddddd%s|r", i, BTr(x[1]), BTr(x[2]))
+            end
+            parts[#parts + 1] = "|cff888888" .. BTr(BRt.TEACH_SRC or "") .. "|r"
+            rt.coach:SetText(table.concat(parts, "\n"))
+        end
         vt:SetHeight(math.max(400, -y + 30 + (rt.coach:GetStringHeight() or 0) + 24))   -- 滚动内容高度 = 实际排到哪
     end
     local function tickNext()
         if not (vt:IsShown() and pg:IsShown() and C_AssistedCombat and C_AssistedCombat.GetNextCastSpell) then return end
-        local ok, id = pcall(C_AssistedCombat.GetNextCastSpell, false)
+        -- 10-09 用户「这次这个是不是得有个专门的选项名字」：有 GI 规则的专精（鲜血）标题写「GI 顶尖手法」+ 出处，旁边能切回暴雪助手；
+        --   「现在该按」和钉板同一个来源
+        local BR = GearInsight_BloodRot
+        local giAvail = BR and BR.Available and BR.Available()
+        local giOn = giAvail and BR.Enabled()
+        if rt.styleBtn then
+            local showStyle = giOn and GearInsight_BloodHud ~= nil
+            rt.styleBtn:SetShown(showStyle); rt.lookBtn:SetShown(showStyle)
+            if showStyle then
+                local live = GearInsightDB and GearInsightDB.bloodHudMode == "live"
+                rt.styleBtn:SetText(live and T("LY_HUD_STYLE_LIVE", "钉板样式：实战") or T("LY_HUD_STYLE_TRAIN", "钉板样式：训练"))   -- 钉板上切了这里跟着变
+            end
+        end
+        rt.nextHd:SetText(giOn and string.format("%s · |cff40c060%s|r  |cff888888%s|r", T("LY_ROT_NOW", "现在该按"), BTr(BR.TITLE), BTr(BR.SOURCE))
+            or T("LY_ROT_NOW_HD", "现在该按 · 暴雪官方循环助手（按你当前天赋）"))
+        if rt.engBtn then
+            rt.engBtn:SetShown(false)   -- 10-09 改成下面的「循环来源」单选列表
+            rt.engBtn:SetText(giOn and T("LY_ROT_USE_BLZ", "改用暴雪助手") or T("LY_ROT_USE_GI", "改用 GI 顶尖手法"))
+            rt.engBtn:ClearAllPoints(); rt.engBtn:SetPoint("LEFT", rt.nextHd, "LEFT", math.ceil((rt.nextHd:GetStringWidth() or 280) + 10), 0)
+        end
+        local ok, id
+        if giOn then
+            local okR, r = pcall(BR.Recommend)
+            ok, id = okR and r ~= nil, r and r.a
+            GearInsight._bloodRecPage = okR and r or nil
+        else
+            ok, id = pcall(C_AssistedCombat.GetNextCastSpell, false)
+        end
+        local brR = giOn and GearInsight._bloodRecPage
         if ok and id and not (issecretvalue and issecretvalue(id)) then
             rt.nextIcon:SetTexture(C_Spell.GetSpellTexture(id))
-            rt.nextName:SetText(C_Spell.GetSpellName(id) or "")
-            rt.nextKey:SetText(keyText(rt._km or {}, id))
+            if brR then
+                -- GI 顶尖手法：技能名大字 + 理由 + 依据；键只在图标角标
+                rt.nextKey:SetText(C_Spell.GetSpellName(id) or ""); rt.nextName:Hide()
+                rt.nextWhy:SetText(BTr(brR.whyA or "")); rt.nextWhy:Show()
+                local parts = {}
+                for _, b in ipairs(brR.basis or {}) do parts[#parts + 1] = (b.on and "|cffffd100" or "|cffaaaaaa") .. BTr(b.text) .. "|r" end
+                rt.nextBasis:SetText(#parts > 0 and ("|cff888888" .. T("LY_ROT_BASIS", "依据：") .. "|r" .. table.concat(parts, "|cff666666 · |r")) or ""); rt.nextBasis:Show()
+            else
+                rt.nextName:Show(); rt.nextWhy:Hide(); rt.nextBasis:Hide()
+                rt.nextName:SetText(C_Spell.GetSpellName(id) or "")
+                rt.nextKey:SetText(keyText(rt._km or {}, id))
+            end
             local k = rt._km and GearInsight.KmLookup(rt._km, id); rt._nextKeyRaw = k and k.key or nil
             if GearInsight.CdvBadge and rt.nextFrame then GearInsight.CdvBadge(rt.nextFrame, rt._nextKeyRaw or "SHIFT-4", true) end
         else
             rt.nextIcon:SetTexture("Interface\\ICONS\\INV_Misc_QuestionMark"); rt.nextName:SetText(T("LY_ROT_NEXT_IDLE", "（无目标 / 未进战斗）")); rt.nextKey:SetText("")
+            rt.nextName:Show(); if rt.nextWhy then rt.nextWhy:Hide(); rt.nextBasis:Hide() end
             rt._nextKeyRaw = nil
             if GearInsight.CdvBadge and rt.nextFrame then GearInsight.CdvBadge(rt.nextFrame, "SHIFT-4", true) end   -- 没目标时用样例键做位置预览
         end

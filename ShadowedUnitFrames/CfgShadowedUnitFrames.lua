@@ -9,7 +9,7 @@ U1RegisterAddon("ShadowedUnitFrames", {
     tags = { TAG_INTERFACE, TAG_GOOD },
     icon = [[Interface\AddOns\ShadowedUnitFrames\media\textures\suf]],
     desc = LOCALE_zhCN and "定制型很强的著名头像插件`配置命令 /suf`解锁命令 /suf lock" or "定製型很強的著名頭像插件`配置命令 /suf`解鎖命令 /suf lock",
-
+    pics = 1,
     runBeforeLoad = function(info, name)
         info.neverUsedSUF = ShadowedUFDB == nil
     end,

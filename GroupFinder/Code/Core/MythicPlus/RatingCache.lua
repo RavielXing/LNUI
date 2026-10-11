@@ -215,6 +215,35 @@ local function findBestRunTimedState(summaryRun, history)
 	return nil
 end
 
+local function findSeasonBestTimedState(unit, summaryRun)
+	-- Season bests belong to the active player, never to an inspected peer.
+	if unit ~= "player" or not (C_MythicPlus and C_MythicPlus.GetSeasonBestForMap) then
+		return nil
+	end
+	local mapID = validPositiveNumber(summaryRun.challengeModeID)
+	local level = validPositiveNumber(summaryRun.bestRunLevel)
+	local durationMS = validPositiveNumber(summaryRun.bestRunDurationMS)
+	if not (mapID and mapID % 1 == 0 and level and level % 1 == 0 and durationMS) then
+		return nil
+	end
+	local ok, inTimeInfo, overtimeInfo = pcall(C_MythicPlus.GetSeasonBestForMap, mapID)
+	if not ok then return nil end
+	local function matches(info)
+		if (issecretvalue and issecretvalue(info)) or type(info) ~= "table"
+			or (issecrettable and issecrettable(info)) then return false end
+		local bestLevel = validPositiveNumber(info.level)
+		local durationSec = validPositiveNumber(info.durationSec)
+		local bestDurationMS = durationSec and validPositiveNumber(durationSec * 1000)
+		return bestLevel == level and bestDurationMS ~= nil
+			and math.abs(bestDurationMS - durationMS) <= BEST_RUN_DURATION_TOLERANCE_MS
+	end
+	local inTimeMatch, overtimeMatch = matches(inTimeInfo), matches(overtimeInfo)
+	-- Both native slots must not identify this same summary record. Preserve
+	-- unknown timing when the source is absent, stale or ambiguous.
+	if inTimeMatch ~= overtimeMatch then return inTimeMatch end
+	return nil
+end
+
 local function colorsEqual(left, right)
 	if left == right then
 		return true
@@ -354,6 +383,7 @@ local function buildEntry(unit, key, reason)
 	for _, run in ipairs(summary and summary.runs or {}) do
 		if type(run) == "table" and tonumber(run.challengeModeID) then
 			local timed = findBestRunTimedState(run, runHistory)
+			if timed == nil then timed = findSeasonBestTimedState(unit, run) end
 			if unit == "player" and timed == nil then
 				timingPending = true
 			end
@@ -748,13 +778,17 @@ function Cache:_PerformRead(record, deferNotify)
 	if observed.state == "ready" then
 		observed.source = "native"
 		observed.refreshing = nil
-		if observed.timingPending
+		-- Later missing reads must retain the newest successful phase, including
+		-- its resolved timing, rather than reverting to the pre-completion data.
+		record.baseReady = observed
+		if (observed.timingPending or record.recheckReady)
 			and record.attempt <= #RETRY_DELAYS
 			and self:_ScheduleRecord(record)
 		then
-			-- Score/runs are already usable. Publish them immediately while the
-			-- finite retry sequence waits only for authoritative timing history.
-			observed.timingRefreshing = true
+			-- A valid completion read can still be the old score and best runs.
+			-- Publish each usable phase, but keep the original finite budget even
+			-- when the old record already has a confirmed timer result.
+			observed.timingRefreshing = observed.timingPending and true or nil
 			return self:_SetEntry(
 				record.key,
 				observed,
@@ -808,7 +842,7 @@ function Cache:_PerformRead(record, deferNotify)
 		deferNotify)
 end
 
-function Cache:_StartUnitRequest(unit, reason, deferNotify, force)
+function Cache:_StartUnitRequest(unit, reason, deferNotify, force, recheckReady)
 	if isPeerSuppressed(unit) then return false end
 	if not (unit and UnitExists and UnitExists(unit)) or isDisconnected(unit) then
 		return false
@@ -825,6 +859,7 @@ function Cache:_StartUnitRequest(unit, reason, deferNotify, force)
 	if active then
 		-- Explicit events coalesce into the in-flight finite sequence instead of
 		-- resetting its attempt counter.
+		if recheckReady then active.recheckReady = true end
 		return seasonReset
 	end
 	if not force and previous
@@ -852,6 +887,7 @@ function Cache:_StartUnitRequest(unit, reason, deferNotify, force)
 		startedAt = Util.Now(),
 		seasonID = self.seasonID or getCurrentSeasonID(),
 		baseReady = previous and previous.state == "ready" and previous or nil,
+		recheckReady = recheckReady == true,
 	}
 	self.retryTimers[key] = record
 	if not (C_Timer and C_Timer.NewTimer) then
@@ -880,8 +916,8 @@ end
 
 -- Explicit refresh entry point for completion/reconnection flows. A failed
 -- refresh of an existing ready entry keeps the last valid value.
-function Cache:RefreshUnit(unit, reason, deferNotify)
-	return self:_StartUnitRequest(unit, reason, deferNotify, true)
+function Cache:RefreshUnit(unit, reason, deferNotify, recheckReady)
+	return self:_StartUnitRequest(unit, reason, deferNotify, true, recheckReady)
 end
 
 function Cache:_FindIdentity(identifier, fullNameHint)
@@ -1002,7 +1038,7 @@ function Cache:RemoveByKey(key, reason, deferNotify)
 	return self:_SetEntry(key, nil, reason or "rating-removed", deferNotify)
 end
 
-function Cache:_RequestRoster(reason, force)
+function Cache:_RequestRoster(reason, force, recheckReady)
 	local seasonReset = self:_EnsureSeason(reason)
 	self.entries = self.entries or {}
 	self.retryTimers = self.retryTimers or {}
@@ -1045,7 +1081,7 @@ function Cache:_RequestRoster(reason, force)
 				entry.unit = unit
 			end
 			if force then
-				changed = self:RefreshUnit(unit, reason, true) or changed
+				changed = self:RefreshUnit(unit, reason, true, recheckReady) or changed
 			else
 				changed = self:RequestUnit(unit, reason, true) or changed
 			end
@@ -1068,8 +1104,8 @@ function Cache:OnRosterChanged(reason)
 	return self:RequestRoster(reason or "GROUP_ROSTER_UPDATE")
 end
 
-function Cache:RefreshRoster(reason)
-	return self:_RequestRoster(reason, true)
+function Cache:RefreshRoster(reason, recheckReady)
+	return self:_RequestRoster(reason, true, recheckReady)
 end
 
 function Cache:OnUnitConnection(unit, isConnected, reason)

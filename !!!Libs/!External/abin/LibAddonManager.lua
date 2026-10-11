@@ -48,10 +48,6 @@ local PRIVATE = "{62B10A9A-6AF5-40EF-93F6-D7271489AA66}"
 local PLAYER_INFO = {}
 local PROFILE_NAME
 
--------------------------------------------------------
--- Library utility function
--------------------------------------------------------
-
 function lib.tcopy(src, dest)
 	if type(dest) == "table" then
 		wipe(dest)
@@ -113,7 +109,6 @@ local function Addon_GetProfileNameList(self)
 	return list
 end
 
--- Depreciated
 local function Addon_CopyTable(self, ...)
 	return lib.tcopy(...)
 end
@@ -166,9 +161,9 @@ local function Addon_RegisterSlashCmd(self, ...)
 
 	SlashCmdList[UPPER_NAME] = function(text)
 		if type(self.OnSlashCmd) == "function" then
-			self:OnSlashCmd(strtrim(text)) -- The addon wants to process the slash command itself
+			self:OnSlashCmd(strtrim(text))
 		elseif type(self.OnClashCmd) == "function" then
-			self:OnClashCmd(strtrim(text)) -- The addon wants to process the slash command itself
+			self:OnClashCmd(strtrim(text))
 		else
 			local frame = self.optionFrame or self.optionPage or self.frame
 			if type(frame) ~= "table" then
@@ -283,7 +278,7 @@ local function EEOFrame_OnEvent(self, event, ...)
 		local func = self.events[event]
 		if not func then
 			func = object[event]
-		elseif type(func) ~= "function" then -- string, number, etc
+		elseif type(func) ~= "function" then
 			func = object[func]
 		end
 
@@ -371,7 +366,7 @@ local function BCO_RegisterEventCallback(self, event, func, arg1)
 	tinsert(callbacks, { func = func, arg1 = arg1 })
 end
 
-local OPTION_EVENT_PREFX = "OnOptionChanged_" -- Option event name prefix
+local OPTION_EVENT_PREFX = "OnOptionChanged_"
 
 local function BCO_BroadcastOptionEvent(self, option, ...)
 	if type(option) == "string" then
@@ -402,7 +397,7 @@ local function Lib_EmbedBroadcastObject(object)
 end
 
 local function Module_IsEnabled(self)
-	return self[PRIVATE].enabled -- This usually should be over-ridden by addons
+	return self[PRIVATE].enabled
 end
 
 local function Module_Enable(self)
@@ -639,7 +634,7 @@ local function ParsePopupButtons(buttons)
 		return ACCEPT, DECLINE
 	end
 
-	return OKAY, CANCEL -- "MB_OKCANCEL" or others
+	return OKAY, CANCEL
 end
 
 local function Addon_PopupShowConfirm(self, text, func, arg1, buttons)
@@ -704,7 +699,7 @@ function lib:CreateAddon(name, addon)
 	addon.version = GetAddOnMetadata(name, "Version") or "1.0"
 	addon.numericVersion = tonumber(addon.version) or 1.0
 	addon.name = name
-	addon.title = name -- This may be changed by developers into other locales, but just use name for now
+	addon.title = name
 	lib.CopyPlayerInfo(addon)
 	addon.members = 0
 	addon.spec = 1
@@ -759,16 +754,11 @@ function lib:CreateAddon(name, addon)
 	addon.CallAllModules = Addon_CallAllModules
 	addon.CallAllEnabledModules = Addon_CallAllEnabledModules
 
-	-- Depreciated functions but stay for downward compatibility
 	addon.CopyTable = Addon_CopyTable
 
 	tinsert(lib._addonList, addon)
 	return addon
 end
-
--------------------------------------------------------
--- The library background event frame works
--------------------------------------------------------
 
 function lib.CopyPlayerInfo(addon)
 	for key, val in pairs(PLAYER_INFO) do
@@ -884,7 +874,7 @@ end
 
 local function EventFrame_TryUpdateBindings(self)
 	if InCombatLockdown() then
-		self.hasPending = 1 -- Delay call
+		self.hasPending = 1
 	else
 		Lib_ApplyAllBindings()
 	end
@@ -899,20 +889,20 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 		Lib_UpdatePlayerInfo()
 
 		for _, addon in ipairs(lib._addonList) do
-			if not addon:Initialized() then --abyui
+			if not addon:Initialized() then
 				lib.CopyPlayerInfo(addon)
 				Lib_CheckInitDB(addon)
 			end
 		end
 
 		for _, addon in ipairs(lib._addonList) do
-			if not addon:Initialized() then --abyui
+			if not addon:Initialized() then
 				Addon_EnumModules(addon, Module_InitializeDB, addon.db, addon.chardb)
 			end
 		end
 
 		for _, addon in ipairs(lib._addonList) do
-			if not addon:Initialized() then --abyui
+			if not addon:Initialized() then
 				addon[PRIVATE].initDone = 1
 
 				if type(addon.OnModulesInitDone) == "function" then
