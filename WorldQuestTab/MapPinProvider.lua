@@ -722,14 +722,14 @@ function _M.WQT_PinButtonMixin:PlaceMiniIcons()
 	local icons = self:GetMiniPins();
 	local numIcons = #icons;
 	if (numIcons > 0) then
-		local angle = ICON_ANGLE_START - (ICON_ANGLE_DISTANCE*(numIcons-1))/2
-		local numIcons = min(#icons, ICON_MAX_AMOUNT);
+		local angle = ICON_ANGLE_START - (ICON_ANGLE_DISTANCE * (numIcons - 1)) / 2;
+		numIcons = min(numIcons, ICON_MAX_AMOUNT);
 		for i = 1, numIcons do
 			local iconFrame = icons[i];
 
 			local posX = ICON_CENTER_DISTANCE * cos(angle);
 			local posY = ICON_CENTER_DISTANCE * sin(angle);
-			PixelUtil.SetPoint(iconFrame, "CENTER", self, "CENTER", posX, posY);
+			iconFrame:SetPoint("CENTER", self, "CENTER", posX, posY);
 			iconFrame:Show();
 			angle = angle + ICON_ANGLE_DISTANCE;
 		end
@@ -762,6 +762,7 @@ function _M.WQT_PinButtonMixin:GetIconBottomDifference()
 	return maxBottomDiff;
 end
 
+local TWO_PI = math.pi * 2.0;
 function _M.WQT_PinButtonMixin:UpdateTime(start, timeLeft, total, color, timeCategory)
 	local enumPinColorType = _V:GetPinColorType();
 	if (WQT_Utils:GetSetting("pin", "ringType") ~= enumPinColorType.time) then
@@ -776,7 +777,7 @@ function _M.WQT_PinButtonMixin:UpdateTime(start, timeLeft, total, color, timeCat
 
 	pointerTexture:SetShown(total > 0);
 	if (total > 0) then
-		pointerTexture:SetRotation((timeLeft) / (total) * 6.2831);
+		pointerTexture:SetRotation((timeLeft) / (total) * TWO_PI);
 		pointerTexture:SetVertexColor(r * 1.1, g * 1.1, b * 1.1);
 		ringCooldown:SetCooldownUNIX(now - start, start + timeLeft);
 	else
@@ -1161,7 +1162,7 @@ function _M.WQT_PinMixin:UpdateVisuals()
 	if (labelFrame:IsShown()) then
 		local bottomOffset = buttonFrame:GetIconBottomDifference()
 		bottomOffset = bottomOffset - LABEL_OFFSET;
-		PixelUtil.SetPoint(labelFrame, "TOP", self.Button, "BOTTOM", 0, -bottomOffset);
+		labelFrame:SetPoint("TOP", buttonFrame, "BOTTOM", 0, -bottomOffset);
 	end
 end
 
@@ -1224,7 +1225,7 @@ function _M.WQT_PinMixin:ApplyScaledPosition(manualScale)
 	posX = (canvas:GetWidth() * posX)/scale;
 	posY = -(canvas:GetHeight() * posY)/scale;
 	self:ClearAllPoints();
-	PixelUtil.SetPoint(self, "CENTER", canvas, "TOPLEFT", posX, posY);
+	self:SetPoint("CENTER", canvas, "TOPLEFT", posX, posY);
 end
 
 function _M.WQT_PinMixin:Focus(playPing)

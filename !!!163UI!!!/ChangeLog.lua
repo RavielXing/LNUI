@@ -59,7 +59,40 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月11日更新内容][589版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月15日更新内容][590版]：|r
+1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
+|cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
+2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6
+3.交易记录助手(MailLogger)升级到2.1.5
+4.大米路线规划(MythicDungeonTools)升级到6.3.6
+5.姓名板助手(Platynator)升级到507
+6.便捷小工具插件(Plumber)升级到1.9.6-c
+7.法术警报上计时(SpellAlertTimer)升级到20261015
+8.老农工具箱(LNui)升级到20261015
+9.客人订单助手(DFCN_PatronOffers)升级到1.92
+10.拍卖小助手(Auctionator)升级到341
+11.背包增强插件(Baganator)升级到837
+12.游戏界面移动(BlizzMove)升级到3.8.5
+13.任务指南(BtWQuests)升级到2.65.0
+14.冷却管理器(Coolinator)升级到157
+15.魔兽集合石(GroupFinder)升级到3.0.10
+16.大米战利品查询(KeystoneLoot)升级到2.18.4
+17.坐骑收集日志(MCL)升级到3.13.8
+18.团长工具(MRT)升级到5335
+19.技能栏保存(Myslot)升级到6.2.1
+20.装备比较评分(Pawn)升级到2.13.17
+21.求装备助手(PersonalLootHelper)升级到2.48
+22.稀有精英探测(RareScanner)升级到12.1.5
+23.背包物品同步(Syndicator)升级到287
+24.全地图NPC标记(RoyMapGuide)升级到1.7.2
+25.装备绿字百分比(MidnightRatings)升级到1.7.17
+26.世界任务增强(WorldQuestTab)升级到12.1.05
+27.Cell团队框架(Cell)升级到308_MiliUI
+28.地图标记(HandyNotes)各模块升级到157
+29.装备装等观察(ItemInfoOverlay)升级到2.4.23
+30.老农聊天条(LNuiChat)升级到20261015
+
+|cff19CCF9[2026年10月11日更新内容][589版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261011
 |cff959697  -- 新增插件说明图片展示功能|r
 2.背包增强插件(Baganator)升级到836

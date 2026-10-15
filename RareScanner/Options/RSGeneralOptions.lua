@@ -15,6 +15,7 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
 -- RareScanner services
 local RSMacro = private.ImportLib("RareScannerMacro")
+local RSEventHandler = private.ImportLib("RareScannerEventHandler")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -207,43 +208,8 @@ function RSGeneralOptions.GetGeneralOptions()
 					end,
 					width = "full",
 				},
-				scanWorldMapVignettes = {
-					order = 10,
-					name = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES"],
-					desc = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES_DESC"],
-					type = "toggle",
-					get = function() return RSConfigDB.IsScanningWorldMapVignettes() end,
-					set = function(_, value)
-						RSConfigDB.SetScanningWorldMapVignettes(value)
-					end,
-					width = "full",
-				},
-				scanWithMacro = {
-					order = 11,
-					name = AL["ENABLE_SCAN_MACRO"],
-					desc = AL["ENABLE_SCAN_MACRO_DESC"],
-					type = "toggle",
-					get = function() return RSConfigDB.IsScanningWithMacro() end,
-					set = function(_, value)
-						RSConfigDB.SetScanningWithMacro(value)
-						if (value) then
-							RSMacro.CreateMacro()
-						else
-							RSMacro.DeleteMacro()
-						end
-					end,
-					validate = function(_, value)
-						-- Check numer of macros
-						if (not RSMacro.IsAvailableMacroSlot()) then
-							return AL["ENABLE_SCAN_MACRO_ERROR"]
-						end
-						
-						return true
-					end,
-					width = "full",
-				},
 				ignoreCompletedEntities = {
-					order = 12,
+					order = 10,
 					name = AL["IGNORE_SCAN_COMPLETED_ENTITIES"],
 					desc = AL["IGNORE_SCAN_COMPLETED_ENTITIES_DESC"],
 					type = "toggle",
@@ -254,7 +220,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				autoHideButtonInstances = {
-					order = 13,
+					order = 11,
 					name = AL["AUTOHIDE_BUTTON_INSTANCES"],
 					desc = AL["AUTOHIDE_BUTTON_INSTANCES_DESC"],
 					type = "toggle",
@@ -265,7 +231,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				showMaker = {
-					order = 14,
+					order = 12,
 					name = AL["ENABLE_MARKER"],
 					desc = AL["ENABLE_MARKER_DESC"],
 					type = "toggle",
@@ -276,7 +242,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				marker = {
-					order = 15,
+					order = 13,
 					type = "select",
 					dialogControl = 'RS_Markers',
 					name = AL["MARKER"],
@@ -289,13 +255,108 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "normal",
 					disabled = function() return not RSConfigDB.IsDisplayingMarkerOnTarget() end,
 				},
-				separatorWaypoints = {
+				pingTarget = {
+					order = 14,
+					name = AL["ENABLE_PING"],
+					desc = AL["ENABLE_PING_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsPingingTarget() end,
+					set = function(_, value)
+						RSConfigDB.SetPingingTarget(value)
+					end,
+					width = "full",
+				},
+				separatorTrackingSystems = {
+					order = 15,
+					type = "header",
+					name = AL["TRACKING_SYSTEMS"],
+				},
+				scanWorldMapVignettes = {
 					order = 16,
+					name = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES"],
+					desc = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsScanningWorldMapVignettes() end,
+					set = function(_, value)
+						RSConfigDB.SetScanningWorldMapVignettes(value)
+					end,
+					width = "full",
+				},
+				scanSoftInteract = {
+					order = 17,
+					name = AL["ENABLE_SCAN_SOFT_INTERACT"],
+					desc = AL["ENABLE_SCAN_SOFT_INTERACT_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsScanningSoftInteract() end,
+					set = function(_, value)
+						RSConfigDB.SetScanningSoftInteract(value)
+						RSEventHandler.UpdateSoftInteractCVars(value)
+					end,
+					width = "full",
+				},
+				scanWithMacro = {
+					order = 18,
+					name = AL["ENABLE_SCAN_MACRO"],
+					desc = AL["ENABLE_SCAN_MACRO_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsScanningWithMacro() end,
+					set = function(_, value)
+						RSConfigDB.SetScanningWithMacro(value)
+						if (value) then
+							RSMacro.CreateMacro()
+						else
+							RSConfigDB.SetScanningWithMacroPerChar(false)
+							RSMacro.DeleteMacro()
+						end
+					end,
+					validate = function(_, value)
+						-- Check numer of macros
+						if (value and not RSMacro.IsAvailableMacroSlot()) then
+							return AL["ENABLE_SCAN_MACRO_ERROR"]
+						end
+						
+						return true
+					end,
+					width = "full",
+				},
+				scanWithMacroPerChar = {
+					order = 19,
+					name = AL["ENABLE_SCAN_MACRO_PER_CHAR"],
+					desc = AL["ENABLE_SCAN_MACRO_PER_CHAR_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsScanningWithMacroPerChar() end,
+					set = function(_, value)
+						RSConfigDB.SetScanningWithMacroPerChar(value)
+						if (RSConfigDB.IsScanningWithMacro()) then
+							RSMacro.DeleteMacro()
+							RSMacro.CreateMacro()
+							RSMacro.UpdateMacro(true)
+						end
+					end,
+					validate = function(_, value)
+						if (value and RSConfigDB.IsScanningWithMacro()) then
+							local _, numPerChar = GetNumMacros()
+							if (numPerChar >= (_G.MAX_CHARACTER_MACROS or 30)) then
+								return AL["ENABLE_SCAN_MACRO_ERROR"]
+							end
+						elseif (not value and RSConfigDB.IsScanningWithMacro()) then
+							local numAccount = GetNumMacros()
+							if (numAccount >= (_G.MAX_ACCOUNT_MACROS or 120)) then
+								return AL["ENABLE_SCAN_MACRO_ERROR"]
+							end
+						end
+						return true
+					end,
+					width = "full",
+					disabled = function() return not RSConfigDB.IsScanningWithMacro() end,
+				},
+				separatorWaypoints = {
+					order = 20,
 					type = "header",
 					name = AL["INGAME_WAYPOINTS"],
 				},
 				enableWaypointsSupport = {
-					order = 17,
+					order = 21,
 					name = AL["ENABLE_WAYPOINTS_SUPPORT"],
 					desc = AL["ENABLE_WAYPOINTS_SUPPORT_DESC"],
 					type = "toggle",
@@ -309,7 +370,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				autoWaypoints = {
-					order = 18,
+					order = 22,
 					name = AL["ENABLE_AUTO_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_WAYPOINTS_DESC"],
 					type = "toggle",
@@ -321,12 +382,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsWaypointsSupportEnabled() end,
 				},
 				separatorTomtomWaypoints = {
-					order = 19,
+					order = 23,
 					type = "header",
 					name = AL["TOMTOM_WAYPOINTS"],
 				},
 				enableTomtomSupport = {
-					order = 20,
+					order = 24,
 					name = AL["ENABLE_TOMTOM_SUPPORT"],
 					desc = AL["ENABLE_TOMTOM_SUPPORT_DESC"],
 					type = "toggle",
@@ -341,7 +402,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				autoTomtomWaypoints = {
-					order = 21,
+					order = 25,
 					name = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS_DESC"],
 					type = "toggle",
@@ -353,7 +414,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsTomtomSupportEnabled() end,
 				},
 				showTomtomMinimapIcon = {
-					order = 22,
+					order = 26,
 					name = AL["SHOW_TOMTOM_MINIMAP_ICON"],
 					desc = AL["SHOW_TOMTOM_MINIMAP_ICON_DESC"],
 					type = "toggle",
@@ -365,7 +426,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				showTomtomWorldmapIcon = {
-					order = 23,
+					order = 27,
 					name = AL["SHOW_TOMTOM_WORLDMAP_ICON"],
 					desc = AL["SHOW_TOMTOM_WORLDMAP_ICON_DESC"],
 					type = "toggle",
@@ -377,12 +438,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				separatorWaypointUIWaypoints = {
-					order = 24,
+					order = 28,
 					type = "header",
 					name = AL["WAYPOINTUI_WAYPOINTS"],
 				},
 				enableWaypointUISupport = {
-					order = 25,
+					order = 29,
 					name = AL["ENABLE_WAYPOINTUI_SUPPORT"],
 					desc = AL["ENABLE_WAYPOINTUI_SUPPORT_DESC"],
 					type = "toggle",
@@ -397,7 +458,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not WaypointUIAPI end,
 				},
 				autoWaypointUIWaypoints = {
-					order = 26,
+					order = 30,
 					name = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS_DESC"],
 					type = "toggle",

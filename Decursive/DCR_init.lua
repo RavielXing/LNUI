@@ -1,32 +1,3 @@
---[[
-    This file is part of Decursive.
-
-    Decursive (v 2.9.0-RC3) add-on for World of Warcraft UI
-    Copyright (C) 2006-2026 John Wellesz (Decursive AT 2072productions.com) ( http://www.2072productions.com/to/decursive.php )
-
-    Decursive is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Decursive.  If not, see <https://www.gnu.org/licenses/>.
-
-
-    Decursive is inspired from the original "Decursive v1.9.4" by Patrick Bohnet (Quu).
-    The original "Decursive 1.9.4" is in public domain ( www.quutar.com )
-
-    Decursive is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY.
-
-    This file was last updated on 2026-09-25T15:08:00Z
---]]
--------------------------------------------------------------------------------
 
 local addonName, T = ...;
 -- big ugly scary fatal error message display function {{{
@@ -72,10 +43,6 @@ local function RegisterDecursive_Once() -- {{{
 
     T.Dcr = LibStub("AceAddon-3.0"):NewAddon("Decursive", "AceConsole-3.0", "AceEvent-3.0", "AceTimer-3.0", "AceHook-3.0"); -- XXX test this when a library is missing
     D     = T.Dcr;
-
-    --[==[@debug@
-    --Dcr = T.Dcr;
-    --@end-debug@]==]
 
     D.name = LOCALE_zhCN and "一键驱散" or "一鍵驅散";  --LNui
     D.version = "2.9.0-RC3";
@@ -1039,29 +1006,6 @@ function D:VersionWarnings(forceDisplay) -- {{{
         end
     end
 
-    --[==[@debug@
-    fromCheckOut = true;
-    if time() - self.db.global.LastUnpackagedAlert > 24 * 3600  then
-        T._ShowNotice ("|cff00ff00Decursive version: 2.9.0-RC3|r\n\n" .. "|cFFFFAA66" ..
-        [[
-        |cFFFF0000You're using an unpackaged version of Decursive.|r
-        Decursive is not meant to be used this way.
-        Annoying and invasive debugging messages will be displayed.
-        More resources (memory and CPU) will be used due to debug routines and sanity test code being executed.
-        Localisation is not working and English text may be wrong.
-
-        Using Decursive in this state will bring you nothing but troubles.
-
-        |cFF00FF00Alpha versions of Decursive are automatically packaged. You should use those instead.|r
-
-        ]]
-        .. "|r");
-
-        self.db.global.LastUnpackagedAlert = time();
-    end
-    --@end-debug@]==]
-
-    -- re-enable new version pop-up alerts when a newer version is installed
     if D.db.global.NewVersionsBugMeNot and D.db.global.NewVersionsBugMeNot < D.VersionTimeStamp then
         D.db.global.NewVersionsBugMeNot = false;
     end
@@ -1144,11 +1088,6 @@ function D:OnInitialize() -- Called on ADDON_LOADED by AceAddon -- {{{
 
     LibStub("AceComm-3.0"):RegisterComm("DecursiveVersion", D.OnCommReceived);
 
-    -- Handle events directly without relying on AceEvent to prevent undue
-    -- "script ran too long" errors caused by the queuing of event handler
-    -- calls into a per-event dispatcher for ALL add-ons registering an event...
-    -- (The more add-ons registering an event the more chances to get a random
-    -- "script ran too long" error)
     D.eventFrame = CreateFrame("Frame");
     D.eventFrame:Hide();
 
@@ -1164,10 +1103,6 @@ function D:OnInitialize() -- Called on ADDON_LOADED by AceAddon -- {{{
 end -- // }}}
 
 local FirstEnable = true;
-
---[==[@debug@
-D.debug = true
---@end-debug@]==]
 
 function D:OnEnable() -- called after PLAYER_LOGIN -- {{{
 
@@ -1397,9 +1332,6 @@ function D:SetConfiguration() -- {{{
 
     -- Remove invalid spell ids from D.classprofile.UserSpells
     for spellOrItemID, spellData in pairs(D.classprofile.UserSpells) do
-        -- IsSpellKnown and isItemUsable crash on > 32 bit signed integers
-        -- It seems that the maximum value of a spell id is 24 bits
-        -- Try the id on the functions directly and remove them if they crash (they can return nothing at an early game loading stage)
         if not (pcall(
             function ()
                 return spellData.IsItem and (GetItemInfo(spellOrItemID * -1)) or (GetSpellName(spellOrItemID))

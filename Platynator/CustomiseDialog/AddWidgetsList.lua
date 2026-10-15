@@ -6,6 +6,10 @@ local function GetColor(rgb, a)
   return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
+local threatForDifferential = CopyTable(addonTable.CustomiseDialog.ColorsConfig["threat"].default)
+threatForDifferential.enabled.safe = true
+threatForDifferential.colors.safe = GetColor("00FF00")
+
 addonTable.CustomiseDialog.DesignWidgets = {
   {
     name = addonTable.Locales.BARS,
@@ -282,6 +286,21 @@ addonTable.CustomiseDialog.DesignWidgets = {
       sliced = true,
       scale = 1,
       layer = 0,
+    },
+  },
+  {
+    name = addonTable.Locales.AURAS,
+    kind = "highlights",
+    default = {
+      anchor = {"TOPLEFT", -140, 50},
+      kind = "auras",
+      asset = "Platy: Soft Glow",
+      sliced = true,
+      width = 1.07,
+      height = 1.54,
+      color = GetColor("FFFFFF", 1),
+      scale = 1,
+      layer = 3,
     },
   },
   {
@@ -563,6 +582,24 @@ addonTable.CustomiseDialog.DesignWidgets = {
       value = "raw",
       autoColors = {
         CopyTable(addonTable.CustomiseDialog.ColorsConfig["threat"].default),
+      },
+      showWhenGrouped = true,
+    },
+  },
+  {
+    name = addonTable.Locales.THREAT_DIFFERENTIAL,
+    kind = "texts",
+    default = {
+      kind = "threatDifferential",
+      scale = 1,
+      layer = 2,
+      anchor = {"TOPLEFT", -140, 50},
+      color = GetColor("FFFFFF"),
+      maxWidth = 0,
+      align = "CENTER",
+      shorten = "NONE",
+      autoColors = {
+        threatForDifferential,
       },
       showWhenGrouped = true,
     },

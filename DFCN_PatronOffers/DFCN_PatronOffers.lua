@@ -243,9 +243,9 @@ local function UpdateHousingCache()
 			for slot = 1, numSlots do
 				local itemID = C_Container.GetContainerItemID(bag, slot)
 				if itemID then
-					local classID, subclassID = select(12, GetItemInfo(itemID))
+					local classID, subclassID = select(12, C_Item.GetItemInfo(itemID))
 					if classID == 20 and subclassID == 0 then
-						if GetItemCount(itemID) > 0 then
+						if C_Item.GetItemCount(itemID) > 0 then
 							cachedHousingItemId = itemID
 							return
 						end
@@ -292,7 +292,7 @@ local function UpdateTransmogCache()
 					end
 					if cache and cache.isCosmetic and cache.sourceID
 						and not C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(cache.sourceID)
-						and GetItemCount(itemID) > 0 then
+						and C_Item.GetItemCount(itemID) > 0 then
 						cachedTransmogItemId = itemID
 						return
 					end
@@ -324,7 +324,7 @@ local function UpdateMacroButton()
 		return level and level >= 25
 	end
 	if lastFoundId then
-		local count = GetItemCount(lastFoundId)
+		local count = C_Item.GetItemCount(lastFoundId)
 		if count and count > 0 then
 			if IsItemUsableForProfession(lastFoundId) then
 				local questId = QUEST_RESTRICTED_ITEMS[lastFoundId]
@@ -340,12 +340,12 @@ local function UpdateMacroButton()
 	if not foundItemId then
 		for i = 1, #ITEM_IDS do
 			local id = ITEM_IDS[i]
-			if GetItemCount(id) > 0 then
+			if C_Item.GetItemCount(id) > 0 then
 				if IsItemUsableForProfession(id) then
 					local questId = QUEST_RESTRICTED_ITEMS[id]
 					if not questId or not C_QuestLog.IsQuestFlaggedCompleted(questId) then
 						local minStack = STACK_RESTRICTED_ITEMS[id]
-						if not (minStack and GetItemCount(id) < minStack) then
+						if not (minStack and C_Item.GetItemCount(id) < minStack) then
 							foundItemId = id
 							break
 						end
@@ -355,11 +355,11 @@ local function UpdateMacroButton()
 		end
 	end
 	if not foundItemId and cachedHousingItemId then
-		if GetItemCount(cachedHousingItemId) > 0 then
+		if C_Item.GetItemCount(cachedHousingItemId) > 0 then
 			foundItemId = cachedHousingItemId
 		else
 			UpdateHousingCache()
-			if cachedHousingItemId and GetItemCount(cachedHousingItemId) > 0 then
+			if cachedHousingItemId and C_Item.GetItemCount(cachedHousingItemId) > 0 then
 				foundItemId = cachedHousingItemId
 			end
 		end
@@ -368,7 +368,7 @@ local function UpdateMacroButton()
 		local cache = tooltipCache[cachedTransmogItemId]
 		if cache and cache.isCosmetic and cache.sourceID
 			and not C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(cache.sourceID)
-			and GetItemCount(cachedTransmogItemId) > 0 then
+			and C_Item.GetItemCount(cachedTransmogItemId) > 0 then
 			foundItemId = cachedTransmogItemId
 		else
 			tooltipCache[cachedTransmogItemId] = nil
@@ -640,7 +640,7 @@ local function EquipBestAccessory(force, overrideChildID)
 				end
 				if not alreadyEquipped or bestILvl > currentILvl then
 					C_Item.EquipItemByName(bestLink)
-					local name = select(2, GetItemInfo(bestLink)) or L"Item"
+					local name = select(2, C_Item.GetItemInfo(bestLink)) or L"Item"
 					SilentPrint(L"Msg_EquippedTrinket" .. name)
 				end
 			end
@@ -769,7 +769,7 @@ local function EquipBestProficiencyTool(statType, force, recipeID)
 	end
 	if shouldEquip then
 		C_Item.EquipItemByName(bestLink)
-		local name = select(2, GetItemInfo(bestLink)) or L"Item"
+		local name = select(2, C_Item.GetItemInfo(bestLink)) or L"Item"
 		SilentPrint(L"Msg_EquippedTool" .. name .. " (+" .. bestBonus .. (statType == "P" and ITEM_MOD_MULTICRAFT_SHORT or statType == "I" and ITEM_MOD_INGENUITY_SHORT or ITEM_MOD_RESOURCEFULNESS_SHORT) .. ")")
 	end
 	EquipBestAccessory(force, childSkillLineID)
@@ -1402,7 +1402,7 @@ local function ApplyFinishingItemToCurrentOrder()
 	if schematicForm.TriggerEvent then
 		schematicForm:TriggerEvent(ProfessionsRecipeSchematicFormMixin.Event.AllocationsModified)
 	end
-	local finishingItemLink = select(2, GetItemInfo(FINISHING_ITEM_ID)) or ("|T133004:14:14|t" .. FINISHING_ITEM_ID)
+	local finishingItemLink = select(2, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or ("|T133004:14:14|t" .. FINISHING_ITEM_ID)
 	local guestValueStr = SafeGetMoneyString(guestValue, true)
 	local thresholdStr = SafeGetMoneyString(threshold, true)
 	SilentPrint(string.format(L"Msg_AutoFinishing", guestValueStr, thresholdStr, finishingItemLink))
@@ -2603,8 +2603,8 @@ do
 		cbAutoUseFinishing:SetScript("OnEnter", function(self)
 			local thresholdGold = (DFCN_PatronOffersDB.finishingItemThreshold or 20000000) / 10000
 			local thresholdText = string.format("%dG", thresholdGold)
-			local itemName = select(2, GetItemInfo(FINISHING_ITEM_ID)) or L"Finishing Reagent"
-			local itemIcon = select(10, GetItemInfo(FINISHING_ITEM_ID)) or 133004
+			local itemName = select(2, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or L"Finishing Reagent"
+			local itemIcon = select(10, C_Item.GetItemInfo(FINISHING_ITEM_ID)) or 133004
 			local itemIconTag = string.format("|T%d:14:14|t", itemIcon)			
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(string.format(L"Tip_AutoUseFinishing", thresholdText, itemIconTag, itemName), nil, nil, nil, nil, true)
@@ -3706,7 +3706,7 @@ local function confIconButton(ws, data, count, altReagents, extraText)
 			if ws.item then
 				local link
 				if type(ws.item) == "number" then
-					link = select(2, GetItemInfo(ws.item))
+					link = select(2, C_Item.GetItemInfo(ws.item))
 				else
 					link = ws.item
 				end
@@ -4827,7 +4827,7 @@ local function OpenOrderWithValidation(orderInfo)
 								displayItemID = recipeInfo.qualityItemIDs[claimed.minQuality]
 							end
 						end
-						local _, link = GetItemInfo(displayItemID)
+						local _, link = C_Item.GetItemInfo(displayItemID)
 						itemLink = link or ('|Hitem:' .. displayItemID .. '|h' .. L'[Item]' .. '|h')
 					end
 					SilentPrint(string.format(L"Msg_ExistingOrder", itemLink))
@@ -5516,11 +5516,11 @@ function T.UpdateSummaryWindow()
 	end
 	for itemID, _ in pairs(materialNeeds) do
 		if lastBagCount[itemID] == nil then
-			lastBagCount[itemID] = GetItemCount(itemID, true)
+			lastBagCount[itemID] = C_Item.GetItemCount(itemID, true)
 		end
 	end
 	for itemID, pendingCount in pairs(pendingPurchases) do
-		local currentCount = GetItemCount(itemID, true)
+		local currentCount = C_Item.GetItemCount(itemID, true)
 		local lastCount = lastBagCount[itemID] or 0
 		local delta = currentCount - lastCount
 		if delta > 0 then
@@ -5564,7 +5564,7 @@ function T.UpdateSummaryWindow()
 							for _, reagent in ipairs(slot.reagents) do
 								local itemID = reagent.itemID
 								if itemID then
-									local _, link = GetItemInfo(itemID)
+									local _, link = C_Item.GetItemInfo(itemID)
 									if link and link:find("Quality%-12%-Tier2") then
 										tier2Items[itemID] = true
 									end
@@ -5760,7 +5760,7 @@ function T.UpdateSummaryWindow()
 								local firstReagent = slot.reagents[1]
 								if firstReagent then
 									local needToBuy = math.max(0, requiredQuantity - playerHasQuantity)
-									local plainName = (select(2, GetItemInfo(cheapestItemID)) or L"Unknown Item"):gsub("%[", ""):gsub("%]", "")
+									local plainName = (select(2, C_Item.GetItemInfo(cheapestItemID)) or L"Unknown Item"):gsub("%[", ""):gsub("%]", "")
 									local hasVendorPrice = false
 									local vendorPrice = 0
 									if HasAuctionator() and Auctionator.API.v1.GetVendorPriceByItemID and itemID and itemID > 0 then
@@ -5785,7 +5785,7 @@ function T.UpdateSummaryWindow()
 										GameTooltip:AddLine(" ")
 										GameTooltip:AddLine(string.format(L"Current Rank %d is cheapest", cheapestQuality), 1, 1, 1)
 										GameTooltip:AddLine(" ")
-										local itemLink = select(2, GetItemInfo(cheapestItemID)) or L"Unknown Item"
+										local itemLink = select(2, C_Item.GetItemInfo(cheapestItemID)) or L"Unknown Item"
 										local plainName2 = itemLink:gsub("%[", ""):gsub("%]", "")
 										GameTooltip:AddLine(string.format(L"Need to buy %d x %s", needToBuy, plainName2), 1, 1, 1)
 										GameTooltip:AddLine(string.format(L"Need %d total, you have %d", requiredQuantity, playerHasQuantity), 0.7, 0.7, 0.7)
@@ -5794,7 +5794,7 @@ function T.UpdateSummaryWindow()
 										for _, version in ipairs(allVersions) do
 											local price = CalculateItemValue(version.itemID) or 0
 											local color = version.quality == cheapestQuality and "|cff00ff00" or "|cffffffff"
-											local versionItemLink = select(2, GetItemInfo(version.itemID)) or string.format(L"Star Material", version.quality)
+											local versionItemLink = select(2, C_Item.GetItemInfo(version.itemID)) or string.format(L"Star Material", version.quality)
 											local versionPlainName = versionItemLink:gsub("%[", ""):gsub("%]", "")
 											local priceDisplay
 											if price == 0 and not HasAuctionator() then
@@ -5807,7 +5807,7 @@ function T.UpdateSummaryWindow()
 									else
 										GameTooltip:SetText(L"Missing Materials")
 										GameTooltip:AddLine(" ")
-										local itemLink = select(2, GetItemInfo(cheapestItemID)) or L"Unknown Item"
+										local itemLink = select(2, C_Item.GetItemInfo(cheapestItemID)) or L"Unknown Item"
 										local plainName2 = itemLink:gsub("%[", ""):gsub("%]", "")
 										GameTooltip:AddLine(string.format(L"Need to buy %d x %s", needToBuy, plainName2), 1, 1, 1)
 										GameTooltip:AddLine(string.format(L"Need %d total, you have %d", requiredQuantity, playerHasQuantity), 0.7, 0.7, 0.7)
@@ -6150,7 +6150,7 @@ function T.UpdateSummaryWindow()
 						GameTooltip:AddLine(L"Current Price: ", 0.8, 0.8, 0.8)
 						for _, version in ipairs(allVersions) do
 							local price = CalculateItemValue(version.itemID) or 0
-							local versionName = select(2, GetItemInfo(version.itemID)) or string.format(L"Star Material", version.quality)
+							local versionName = select(2, C_Item.GetItemInfo(version.itemID)) or string.format(L"Star Material", version.quality)
 							local priceDisplay = (price == 0 and not HasAuctionator()) and L"Install Auctionator for prices" or SafeGetMoneyString(price, true)
 							GameTooltip:AddDoubleLine(versionName, priceDisplay, 1, 1, 1, 1, 1, 1)
 						end

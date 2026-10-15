@@ -11,15 +11,11 @@ local L = setmetatable({}, {
 
 Addon.L = L
 
-L["Feedback & Update Link"] = "https://bbs.nga.cn/read.php?tid=45963648"
+L["Feedback & Update Link"] = "https://www.curseforge.com/wow/addons/maillogger"
 
 local locale = GetLocale()
 
 if locale == "enUS" then
-	--Button text
-	L["Trade Log"] = "Trade Log"
-	L["Click to view trade logs"] = "Click to view trade logs"
-	
 	--Tips
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r Tips:Use |cFF00BFFF/maillogger|r |cFFFF4500gui|r or |cFF00BFFF/ml|r |cFFFF4500gui|r open Option Interface, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000all|r open All Logs, |cFF00BFFF/maillogger|r |cFFFF9000tl|r or |cFF00BFFF/ml|r |cFFFF9000tl|r open Trade Logs, |cFF00BFFF/maillogger|r |cFFFF9000ml|r or |cFF00BFFF/ml|r |cFFFF9000ml|r open Mail Logs, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000sm|r open Sent Mail Logs, Use |cFF00BFFF/maillogger|r |cFFFF9000all|r or |cFF00BFFF/ml|r |cFFFF9000rm|r open Received Mail Logs."
 	--Trades
@@ -32,12 +28,12 @@ if locale == "enUS" then
 	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = " Item %s got Enchantment %s."
 	--补全
 	L["MAILLOGGER_TEXT_UNKNOWN"] = "Unknown"
+	-- Gold, Silver, Copper
+	L["g"] = "g"
+	L["s"] = "s"
+	L["c"] = "c"
 
 elseif locale == "zhCN" then
-	--Button text
-	L["Trade Log"] = "交易记录"
-	L["Click to view trade logs"] = "点击查看交易记录"
-	
 	--Tips
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r命令行提示：使用|cFF00BFFF/maillogger|r |cFFFF4500gui|r或者|cFF00BFFF/ml|r |cFFFF4500gui|r显示设置窗口，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000all|r显示全部记录，|cFF00BFFF/maillogger|r |cFFFF9000tl|r或者|cFF00BFFF/ml|r |cFFFF9000tl|r显示交易记录，|cFF00BFFF/maillogger|r |cFFFF9000ml|r或者|cFF00BFFF/ml|r |cFFFF9000ml|r显示邮件记录，|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000sm|r显示发件记录，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000rm|r显示收件记录。"
 	--交易
@@ -50,8 +46,12 @@ elseif locale == "zhCN" then
 	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "物品%s获得了附魔<%s>。"
 	--补全
 	L["MAILLOGGER_TEXT_UNKNOWN"] = "未知目标"
+	-- 金、银、铜
+	L["g"] = "金"
+	L["s"] = "银"
+	L["c"] = "铜"
 	--载入提示文字
-	L["|cFFBA55D3MailLogger - 快跑兄弟修复版|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger - 快跑兄弟修复版|r v%s已|cFFB0C4DE成功|r加载！"
+	L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s已|cFFB0C4DE成功|r加载！"
 	--Config界面文字
 	L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FF零界|r-|cFFDE2910CN|r"
 	L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CC反馈与更新：|r"
@@ -92,8 +92,8 @@ elseif locale == "zhCN" then
 	L["Mails"] = "邮件"
 	L["Sent"] = "发件"
 	L["Received"] = "收件"
-	L["|cFF00FF00Left Click|r to Open Log Frame"] = "|cFF00FF00左键|r打开全部记录"
-	L["|cFF00FF00Right Click|r to Open Config Frame"] = "|cFF00FF00右键|r打开设置界面"
+	L["|cFF00FF00Left Click|r to Open Log Frame"] = "|cFF00FF00左键|r打开记录窗口"
+	L["|cFF00FF00Right Click|r to Open Config Frame"] = "|cFF00FF00右键|r打开设置窗口"
 	L["|cFF00FF00Shift+Left|r to Restore Log Frame Position"] = "|cFF00FF00Shift+左键|r重置记录窗口位置"
 	L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"] = "|cFF00FF00Shift+右键|r重置小地图按钮位置"
 	L["Add/Remove Item"] = "添加/删除物品"
@@ -119,10 +119,6 @@ elseif locale == "zhCN" then
 	L["Conjured Cinnamon Roll"] = "魔法肉桂面包"
 	L["Major Healthstone"] = "特效治疗石"
 elseif locale == "zhTW" then --Taiwan is a part of China forever
-	--Button text
-	L["Trade Log"] = "交易記錄"
-	L["Click to view trade logs"] = "點擊查看交易記錄"
-	
     --Tips
 	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r命令列提示：使用|cFF00BFFF/maillogger|r |cFFFF4500gui|r或者|cFF00BFFF/ml|r |cFFFF4500gui|r顯示設定視窗，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000all|r顯示全部記錄，|cFF00BFFF/maillogger|r |cFFFF9000tl|r或者|cFF00BFFF/ml|r |cFFFF9000tl|r顯示交易記錄，|cFF00BFFF/maillogger|r |cFFFF9000ml|r或者|cFF00BFFF/ml|r |cFFFF9000ml|r顯示郵件記錄，|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000sm|r顯示發件記錄，使用|cFF00BFFF/maillogger|r |cFFFF9000all|r或者|cFF00BFFF/ml|r |cFFFF9000rm|r顯示收件記錄。"
 	--交易
@@ -135,8 +131,12 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
     L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "物品%s獲得了附魔<%s>。"
     --補全
     L["MAILLOGGER_TEXT_UNKNOWN"] = "未知目標"
+	-- 金、銀、銅
+	L["g"] = "金"
+	L["s"] = "銀"
+	L["c"] = "銅"
     --載入提示文字
-    L["|cFFBA55D3MailLogger - 快跑兄弟修复版|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger - 快跑兄弟修复版|r v%s已|cFFB0C4DE成功|r載入！"
+    L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s已|cFFB0C4DE成功|r載入！"
     --Config介面文字
     L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FF零界|r-|cFFDE2910CN|r"
     L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CC回饋與更新：|r"
@@ -202,4 +202,85 @@ elseif locale == "zhTW" then --Taiwan is a part of China forever
 	L["Conjured Crystal Water"] = "魔法晶水"
 	L["Conjured Cinnamon Roll"] = "魔法肉桂麵包"
 	L["Major Healthstone"] = "極效治療石"
+	elseif locale == "ruRU" then --Translation into Russian ZamestoTV
+	--Tips
+	L["MAILLOGGER TIPS"] = "|cFFBA55D3MailLogger|r Подсказки: Используйте |cFF00BFFF/maillogger|r |cFFFF4500gui|r или |cFF00BFFF/ml|r |cFFFF4500gui|r для открытия окна настроек, |cFF00BFFF/maillogger|r |cFFFF9000all|r или |cFF00BFFF/ml|r |cFFFF9000all|r для просмотра всех записей, |cFF00BFFF/maillogger|r |cFFFF9000tl|r или |cFF00BFFF/ml|r |cFFFF9000tl|r для просмотра записей о торговле, |cFF00BFFF/maillogger|r |cFFFF9000ml|r или |cFF00BFFF/ml|r |cFFFF9000ml|r для просмотра записей о почте, |cFF00BFFF/maillogger|r |cFFFF9000sm|r или |cFF00BFFF/ml|r |cFFFF9000sm|r для просмотра записей об отправленных письмах, |cFF00BFFF/maillogger|r |cFFFF9000rm|r или |cFF00BFFF/ml|r |cFFFF9000rm|r для просмотра записей о полученных письмах."
+	--Trades
+	L["MAILLOGGER_TEXT_TRADE_ERROR"] = "Торговля с <%s> не удалась из-за <%s>."
+	L["MAILLOGGER_TEXT_TRADE_SUCCEED"] = "Торговля с <%s> успешно завершена."
+	L["MAILLOGGER_TEXT_TRADE_MONEY_RECEIVE"] = "Получено %s."
+	L["MAILLOGGER_TEXT_TRADE_MONEY_GIVE"] = "Отдано %s."
+	L["MAILLOGGER_TEXT_TRADE_ITEMS_RECEIVE"] = "Получено #num# предмет(ов), включая #item# (#quantity#)."
+	L["MAILLOGGER_TEXT_TRADE_ITEMS_GIVE"] = "Отдано #num# предмет(ов), включая #item# (#quantity#)."
+	L["MAILLOGGER_TEXT_TRADE_ENCHANTMENT"] = "Предмет %s получил зачарование <%s>."
+	--Completion
+	L["MAILLOGGER_TEXT_UNKNOWN"] = "Неизвестная цель"
+	--Load Prompt Text
+	L["|cFFBA55D3MailLogger|r v%s|cFFB0C4DE has been loaded.|r"] = "|cFFBA55D3MailLogger|r v%s|cFFB0C4DE успешно загружен!|r"
+	--Config Interface Text
+	L["|cFFFFC040By:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"] = "|cFFFFC040Автор:|r |cFF9382C9Aoikaze|r-|cFFFF66FFZeroZone|r-|cFFDE2910CN|r"
+	L["|cFFFF33CCFeedback & Update: |r"] = "|cFFFF33CCОбратная связь и обновления:|r"
+	L["Enable |cFFBA55D3MailLogger|r"] = "Включить |cFFBA55D3MailLogger|r"
+	L["Trade Function"] = "Управление торговлей"
+	L["Enable |cFF00CD00Whisper|r"] = "Включить |cFF00CD00шепот о торговле|r"
+	L["Send to |cFFF0F000Public|r"] = "Включить |cFFF0F000публичную отправку|r"
+	L["Show |cFF4169E1Minimap Button|r"] = "Показать |cFF4169E1кнопку на миникарте|r"
+	L["Log |cFFFF7F50Every Day|r"] = "Записывать |cFFFF7F50каждый день|r"
+	L["Enable |cFF00FFFFCalendar|r"] = "Включить |cFF00FFFFфильтр по календарю|r"
+	L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r trades with |cFF00FF00%s|r at |cFF00FF00%s|r"] = "[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r торгует с |cFF00FF00%s|r в |cFF00FF00%s|r"
+	L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r sent a mail to |cFF00FF00%s|r"] = "[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r отправил письмо |cFF00FF00%s|r"
+	L["[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r received item(s) from |cFF00FF00%s|r"] = "[|cFFFFFF00%s %s|r]\n    |cFF00FF00%s|r получил предмет(ы) от |cFF00FF00%s|r"
+	L["|cFFDAA520Receive|r "] = "|cFFDAA520Получено|r "
+	L["|cFFFF4500Give|r "] = "|cFFFF4500Отдано|r "
+	L["|cFFDAA520Receive Item(s)|r: "] = "|cFFDAA520Полученные предметы|r: "
+	L["|cFFFF4500Give Item(s)|r: "] = "|cFFFF4500Отданные предметы|r: "
+	L["|cFFFF4500Provide Enchantment|r: "] = "|cFFFF4500Предоставленное зачарование|r: "
+	L["|cFFDAA520Receive Enchantment|r: "] = "|cFFDAA520Полученное зачарование|r: "
+	L["Trade Log Days"] = "Срок хранения логов"
+	L["365 Days"] = "365 дней"
+	L[" Day(s)"] = "дней"
+	L["Print Logs"] = "Показать записи"
+	L["Delete All"] = "Очистить все"
+	L["Prevent Robot Trades Me"] = "Блокировать торговлю с ботами"
+	L["Enable |cFFFF0000Preventer|r"] = "Включить |cFFFF0000блокировку торговли|r"
+	L["<|cFFBA55D3MailLogger|r>There are no logs available."] = "<|cFFBA55D3MailLogger|r> Записи отсутствуют!"
+	L["<|cFFBA55D3MailLogger|r>All Logs was deleted!"] = "<|cFFBA55D3MailLogger|r> Все записи очищены!"
+	L["<|cFFBA55D3MailLogger|r>[%s]'s Logs was deleted!"] = "<|cFFBA55D3MailLogger|r> Записи персонажа [%s] очищены!"
+	L["All Logs"] = "Все записи"
+	L["Trade Logs"] = "Записи торговли"
+	L["Mail Logs"] = "Записи почты"
+	L["Sent Mail"] = "Отправленные письма"
+	L["Received Mail"] = "Полученные письма"
+	L["off"] = "отключено"
+	L["All"] = "Все"
+	L["Trades"] = "Торговля"
+	L["Mails"] = "Почта"
+	L["Sent"] = "Отправленные"
+	L["Received"] = "Полученные"
+	L["|cFF00FF00Left Click|r to Open Log Frame"] = "|cFF00FF00ЛКМ|r для открытия окна записей"
+	L["|cFF00FF00Right Click|r to Open Config Frame"] = "|cFF00FF00ПКМ|r для открытия окна настроек"
+	L["|cFF00FF00Shift+Left|r to Restore Log Frame Position"] = "|cFF00FF00Shift+ЛКМ|r для сброса позиции окна записей"
+	L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"] = "|cFF00FF00Shift+ПКМ|r для сброса позиции кнопки на миникарте"
+	L["Add/Remove Item"] = "Добавить/удалить предмет"
+	L["Ignore Items List"] = "Список игнорируемых предметов"
+	L["No Ignore Item"] = "Нет игнорируемых предметов"
+	L["Display"] = "Отображение"
+	L["Restore"] = "Восстановить по умолчанию"
+	L["Add"] = "Добавить"
+	L["Remove"] = "Удалить"
+	L["Alt Name"] = "Имя персонажа"
+	L["Sift"] = "Фильтр"
+	L["Cancel Sift"] = "Отменить фильтр"
+	L["Maintance"] = "Обслуживание"
+	L["Delete All Alts"] = "Очистить базу данных персонажей"
+	L["Calendar"] = "Календарь"
+	L["Year"] = "Год"
+	L["Month"] = "Месяц"
+	L["All Dates"] = "Все даты"
+	L["Only This"] = "Только этот персонаж"
+	L["All Chars"] = "Все персонажи"
+	-- Default Item Localization
+	L["Conjured Crystal Water"] = "Сотворённая кристальная вода"
+	L["Conjured Cinnamon Roll"] = "Сотворённая булочка с корицей"
+	L["Major Healthstone"] = "Большой камень здоровья"
 end

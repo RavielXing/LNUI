@@ -5,10 +5,6 @@
 
 <Ui>
 	<Script file='enUS.lua'/>
-	<Script file='deDE.lua'/>
-	<Script file='frFR.lua'/>
-	<Script file='itIT.lua'/>
-	<Script file='ruRU.lua'/>
 	<Script file='zhCN.lua'/>
     <Script file='Shared.lua' />
 </Ui>

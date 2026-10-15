@@ -844,25 +844,6 @@ local function GetStaticOptions ()
                                 f:SetFrameStrata("TOOLTIP");
                                 f:EnableKeyboard(true);
                                 f:SetScript("OnKeyUp", function (frame, event, arg1, arg2) D.MemoriumFrame:Hide(); end);
-                                --[[
-                                f:SetScript("OnShow",
-                                function ()
-                                -- I wanted to make the shadow to move over the marble very slowly as clouds
-                                -- I tried to make it rotate but the way I found would only make it rotate around its origin (which is rarely useful)
-                                -- so leaving it staedy for now... if someone got an idea, let me know.
-                                D:ScheduleRepeatingEvent("Dcr_GlorMoveShadow",
-                                function (f)
-                                local cos, sin = math.cos, math.sin;
-                                f.Shadow.Angle = f.Shadow.Angle + 1;
-                                if f.Shadow.Angle == 360 then f.Shadow.Angle = 0; end
-                                local angle = math.rad(f.Shadow.Angle);
-                                D:SetCoords(f.Shadow, cos(angle), sin(angle), 0, -sin(angle), cos(angle), 0);
-
-                                end
-                                , 1/50, f);
-                                end);
-                                f:SetScript("OnHide", function() D:CancelDelayedCall("Dcr_GlorMoveShadow"); end)
-                                --]]
 
                                 f:SetWidth(w);
                                 f:SetHeight(h);
@@ -947,45 +928,6 @@ local function GetStaticOptions ()
                             end
                             D.MemoriumFrame:Show();
 
-                            --[[
-
-                            In remembrance of Bertrand Sense
-                            1969 - 2007
-
-
-                            Friendship and affection can take their roots anywhere, those
-                            who met Glorfindal in World of Warcraft knew a man of great
-                            commitment and a charismatic leader.
-
-                            He was in life as he was in game, selfless, generous, dedicated
-                            to his friends and most of all, a passionate man.
-
-                            He left us at the age of 38 leaving behind him not just
-                            anonymous players in a virtual world, but a group of true
-                            friends who will miss him forever.
-
-                            He will always be remembered...
-
-                            --
-
-                            En souvenir de Bertrand Sense
-                            1969 - 2007
-
-                            L'amitié et l'affection peuvent prendre naissance n'importe où,
-                            ceux qui ont rencontré Glorfindal dans World Of Warcraft on
-                            connu un homme engagé et un leader charismatique.
-
-                            Il était dans la vie comme dans le jeux, désintéressé,
-                            généreux, dévoué envers les siens et surtout un homme passionné.
-
-                            Il nous a quitté à l'âge de 38 ans laissant derrière lui pas
-                            seulement des joueurs anonymes dans un monde virtuel, mais un
-                            groupe de véritables amis à qui il manquera eternellement.
-
-                            On ne l'oubliera jamais...
-
-                            --]]
-                            -- }}}
                         end,
                         order = 100,
                     },
@@ -1674,8 +1616,6 @@ local function GetStaticOptions ()
                                     if newValueOrDefault:trim() ~= "" then
                                         if oldValue ~= newValueOrDefault then
                                             D.Status.P_BleedEffectsKeywords_noCase = D:makeNoCasePattern(newValueOrDefault);
-                                            -- if the identifier changes we need to reset the active table
-                                            -- so that new stuff can be found if previously ignored
                                             D:reset_t_CheckBleedDebuffsActiveIDs();
                                         end
                                     else
@@ -1683,10 +1623,6 @@ local function GetStaticOptions ()
                                     end
                                 end,
                                 validate = function(info, v)
-                                    -- test for pattern match exceptions
-                                    -- Note that Lua does not validate patterns before using them so they may crash depending
-                                    -- on the string being search so we search the provided input text to increase our changes
-                                    -- of getting a match but there is no guarantee, there are protections embeded in hasDescBleedEffectkeyword
                                     local _, errorMessage = D:hasDescBleedEffectkeyword(v, D:makeNoCasePattern(v), true);
                                     if not errorMessage then
                                         return true;
@@ -2041,26 +1977,6 @@ function D:ExportOptions ()
     LibStub("AceConfig-3.0"):RegisterOptionsTable(D.name,  GetOptions, 'dcr');
     T._CatchAllErrors = prev_CatchAllErrors;
 
-
-    -- Don't feed the interface option panel until Blizz fixes the taint issue...
-    --[=[
-    LibStub("AceConfigDialog-3.0"):AddToBlizOptions(D.name, D.name, nil, "general");
-
-    local SubGroups_ToBlizzOptions = {
-        { D:ColorText(L["OPT_LIVELIST"], "FF22EE33"), "livelistoptions"},
-        { D:ColorText(L["OPT_MESSAGES"], "FF229966"), "MessageOptions"},
-        { D:ColorText(L["OPT_MFSETTINGS"], "FFBBCC33"), "MicroFrameOpt"},
-        { D:ColorText(L["OPT_CURINGOPTIONS"], "FFFF5533"), "CureOptions"},
-        { D:ColorText(L["OPT_CUSTOMSPELLS"], "FF00DDDD"), "CustomSpells"},
-        { D:ColorText(L["OPT_DEBUFFFILTER"], "FF99CCAA"), "DebuffSkip"},
-        { D:ColorText(L["OPT_MACROOPTIONS"], "FFCC99BB"), "Macro"},
-        { D:ColorText(L["OPT_ABOUT"], "FFFFFFFF"), "About"},
-    };
-
-    for key,values in ipairs(SubGroups_ToBlizzOptions) do
-        LibStub("AceConfigDialog-3.0"):AddToBlizOptions(D.name, values[1], D.name, values[2]);
-    end
-    --]=]
 end
 
 
@@ -2097,9 +2013,6 @@ function D:GetCureOrderTable ()
     local generalCureOrder = D.classprofile.CureOrder;
 
     if not activeSpec or activeSpec == 5 then
-        --[==[@debug@
-        --D:Debug("No active spec, returning general cure order table:", D:tAsString(generalCureOrder));
-        --@end-debug@]==]
         return generalCureOrder;
     else
         local specCureOrder = "CureOrder-"..activeSpec;
@@ -2110,9 +2023,6 @@ function D:GetCureOrderTable ()
             self:tcopy(D.classprofile[specCureOrder], generalCureOrder);
         end
 
-        --[==[@debug@
-        --D:Debug("returning specific cure order table ", specCureOrder, " for spec:", activeSpec, "table:", D:tAsString(D.classprofile[specCureOrder]));
-        --@end-debug@]==]
         return D.classprofile[specCureOrder];
     end
 end
@@ -2203,12 +2113,6 @@ function D:resetExcludedSpellIDsCache(class)
     end
 end
 
--- mostly useless as it only works for NeverSecret spellIds... I discovered it
--- after finishing the implementation. I want to thank Blizzard for wasting 6
--- hours of my life due to poor documentation and badly named variable. Wasting
--- another human's time should be a crime punishable by law... How difficult
--- would it have been to name this stupid filter neverSecretExcludeSpellIDs
--- instead of excludeSpellIDs?
 function D:getClassExcludedSpellIDs(class)
 
     if not class then
@@ -2284,17 +2188,10 @@ function D:SetColorCurve()
             dispelTypesByPrio[prio] = {}
         end
 
-        -- ReversedCureOrder contains only enabled types that the player can
-        -- currently cure. Build an explicit set because CuringSpells still
-        -- contains spells for types disabled by the user.
         for _, afflictionType in ipairs(D.Status.ReversedCureOrder) do
             enabledTypes[afflictionType] = true
         end
 
-        -- In 12.1 aura data cannot be inspected by addon Lua. Give Blizzard a
-        -- separate candidate set for every Decursive click priority instead.
-        -- This preserves the configured spell/button mapping without reading
-        -- or branching on secret aura values.
         for _, afflictionType in ipairs(AURA_DISPEL_TYPES) do
             local spell = curingSpells[afflictionType]
             local prio = enabledTypes[afflictionType] and spell and curingSpellsPrio[spell]
@@ -2312,12 +2209,6 @@ function D:SetColorCurve()
         D.Status.auraCandidateFiltersByPrio = candidateFiltersByPrio
         D.Status.auraDispelTypesByPrio = dispelTypesByPrio
 
-        --[==[@debug@
-        --D:Debug("SetCureOrder(): typeToColor table:", D:tAsString(typeToColor));
-        --@end-debug@]==]
-
-
-        -- update our curve
         dsc:ClearPoints()
         dsc:AddPoint(0, D:NumToColorMixin(mfc[DC.NORMAL]))
         for affType, cm in pairs(typeToColor) do
@@ -2327,11 +2218,6 @@ function D:SetColorCurve()
             dsc:AddPoint(dtToBT[affType], cm)
         end
 
-        --[==[@debug@
-        --D:Debug("SetCureOrder(): dsCurve points:", dsc:GetPoints());
-        --@end-debug@]==]
-
-        -- update the static stealth color curve
         local sdsc = D.Status.stealthCurve
         local adjustedStealthColor = {}
         D:tcopy(adjustedStealthColor, mfc[DC.STEALTHED])
@@ -2380,18 +2266,10 @@ function D:SetCureOrder (ToChange)
         end
     end
 
-   -- take care of the lost spells here
-   -- Sort the lost spells so that they can be read in the correct order
    LostSpells = D:tSortUsingKeys(LostSpells);
 
-   -- Place the lost spells after the found ones but with <0 values so they
-   -- can be readded later using their former priorities
    local AvailableSpot = (FoundSpell + 10 + 1) * -1; -- we add 10 so that they'll be re-added after any not-lost spell...
 
-
-   -- if the user requested this change, then we update the saved data else we
-   -- leave it as it is so that it can go back to the previous state if the old
-   -- conditions are met again
    local newCureOrder = {}
    if (ToChange) then
        newCureOrder = CureOrder
@@ -2417,20 +2295,8 @@ function D:SetCureOrder (ToChange)
         newCureOrder[Type] = Num;
     end
 
-    --[==[@debug@
-    D:Debug("SetCureOrder(): updated cure order table:", D:tAsString(newCureOrder), ToChange and "(saved)" or "(unsaved)" );
-    --@end-debug@]==]
-
-
-    -- create / update the ReversedCureOrder table (prio => type, ..., )
     D.Status.ReversedCureOrder = D:tReverse(newCureOrder);
 
-    --[==[@debug@
-    D:Debug("SetCureOrder(): ReversedCureOrder table:", D:tAsString(D.Status.ReversedCureOrder));
-    --@end-debug@]==]
-
-
-    -- Create spell priority table
     D.Status.CuringSpellsPrio = {};
 
     -- some shortcuts
@@ -2448,11 +2314,6 @@ function D:SetCureOrder (ToChange)
             affected = affected + 1;
         end
     end
-
-    --[==[@debug@
-    D:Debug("SetCureOrder(): updated CuringSpells table:", D:tAsString(CuringSpells));
-    --@end-debug@]==]
-
 
     D:SetColorCurve()
 
@@ -3334,10 +3195,6 @@ do
                 return D.classprofile.UserSpells[TN(info[#info-2])].EnhancedByCheck();
             end
 
-            --if DC.SpellsToUse[TN(info[#info-2])] and D:tcheckforval(DC.SpellsToUse[TN(info[#info-2])].Types, DC.LocalizableTypeNamesToTypes[info[#info]]) then
-            --    return true;
-            --end
-
             return false;
         end,
         order = function() return order; end,
@@ -3750,8 +3607,6 @@ do
     function D:GetDefaultBleedEffectsKeywords()
         local keywords;
 
-        -- ENCOUNTER_JOURNAL_SECTION_FLAG13 is equal to Bleed but it appears that
-        -- many "bleeding" effect do not contain this term but rather 'Physical' so we use both.
         if _G.STRING_SCHOOL_PHYSICAL then
             local cleanedSchoolPhysical = (_G.STRING_SCHOOL_PHYSICAL:gsub("%A", ""))
 
@@ -3797,8 +3652,6 @@ do
     end
 end
 
--- to test on 2.3 : /script D:PrintLiteral(GetBindingAction(D.db.global.MacroBind));
--- to test on 2.3 : /script D:PrintLiteral(GetBindingKey(D.CONF.MACROCOMMAND));
 local SaveBindings = _G.SaveBindings or _G.AttemptToSaveBindings; -- was renamed for WOW Classic, it might happen too on retail...
 
 function D:SetMacroKey ( key )

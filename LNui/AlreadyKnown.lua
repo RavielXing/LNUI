@@ -1,6 +1,13 @@
+--[[----------------------------------------------------------------------------
+	AlreadyKnown
+----------------------------------------------------------------------------]]--
 local ADDON_NAME = ...
 local _G = _G
 
+
+--[[----------------------------------------------------------------------------
+	Init and Helper functions
+----------------------------------------------------------------------------]]--
 	local function initDB(db, defaults) -- This function copies values from one table into another:
 		if type(db) ~= "table" then db = {} end
 		if type(defaults) ~= "table" then return db end
@@ -48,24 +55,24 @@ local _G = _G
 		end
 	end
 
+
+	--[[
+	local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+	local isClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
+	local isBCClassic = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
+	local isWrathClassic = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
+	local isCataClassic = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
+	local isMoPClassic = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
+	]]
 	local isPTR = IsPublicTestClient and IsPublicTestClient() or false
 
+
+--[[----------------------------------------------------------------------------
+	ItemData
+----------------------------------------------------------------------------]]--
 	local knownTable = { -- Use itemtest to get the itemLinks
 		--["|cffa335ee|Hitem:22450::::::::53:::::::::|h[Void Crystal]|h|r"] = true -- Debug (Void Crystal)
 	} -- Save known items for later use
-
-	-- 防止 knownTable 无限增长：超过上限后整体清空（仅缓存，丢失后重新扫描即可）
-	local MAX_KNOWN_CACHE = 2000
-	local knownCacheCount = 0
-	local function MarkKnown(itemLink)
-		if knownTable[itemLink] then return end
-		knownTable[itemLink] = true
-		knownCacheCount = knownCacheCount + 1
-		if knownCacheCount > MAX_KNOWN_CACHE then
-			wipe(knownTable)
-			knownCacheCount = 0
-		end
-	end
 
 
 	local questItems = { -- Quest [itemIds] and their matching [questsIds]
@@ -139,6 +146,12 @@ local _G = _G
 			}
 	}
 
+
+--[[----------------------------------------------------------------------------
+	Scanning
+----------------------------------------------------------------------------]]--
+	-- Tooltip and scanning by Phanx @ http://www.wowinterface.com/forums/showthread.php?p=271406
+	-- Search string by Phanx @ https://github.com/Phanx/BetterBattlePetTooltip/blob/master/Addon.lua
 	local S_PET_KNOWN = strmatch(ITEM_PET_KNOWN, "[^%(]+")
 
 	-- Construct your search patterns based on the existing global strings:
@@ -208,7 +221,7 @@ local _G = _G
 			if questItems[itemId] then -- Check if item is a quest item.
 				if C_QuestLog.IsQuestFlaggedCompleted(questItems[itemId]) then -- Check if the quest for item is already done.
 					Debug("%d - QuestItem", itemId)
-					MarkKnown(itemLink)
+					knownTable[itemLink] = true -- Mark as known for later use
 					return true -- This quest item is already known
 				end
 				return false -- Quest item is uncollected... or something went wrong
@@ -221,7 +234,7 @@ local _G = _G
 					local specialInfo = tonumber(specialTbl[specialData[2]])
 					if specialInfo == specialData[3] then
 						Debug("%d, %d - SpecialItem", itemId, specialInfo)
-						MarkKnown(itemLink)
+						knownTable[itemLink] = true -- Mark as known for later use
 						return true -- This specialItem is already known
 					end
 				end
@@ -238,7 +251,7 @@ local _G = _G
 				end
 				Debug("%d (%d/%d) - ContainerItem", itemId, knownItemCount, totalItemCount)
 				if knownItemCount == totalItemCount then
-					MarkKnown(itemLink)
+					knownTable[itemLink] = true -- Mark as known for later use
 					return true -- This container item is already known
 				end
 			end
@@ -249,7 +262,7 @@ local _G = _G
 			battlepetId = tonumber(battlepetId)
 			if battlepetId and C_PetJournal.GetNumCollectedInfo(battlepetId) > 0 then
 				Debug("%d - BattlePet: %s %d", itemId, battlepetId, C_PetJournal.GetNumCollectedInfo(battlepetId))
-				MarkKnown(itemLink)
+				knownTable[itemLink] = true -- Mark as known for later use
 				return true -- Battlepet is collected
 			end
 			return false -- Battlepet is uncollected... or something went wrong
@@ -273,11 +286,11 @@ local _G = _G
 							if owned then
 								if itemIcon == icon and strmatch(itemName, speciesName) then
 									Debug("%d - CompanionPet: (%d/%d) %s - CId: %d TId: %d", itemId, i, numOwned, speciesName, companionID, icon)
-									MarkKnown(itemLink)
+									knownTable[itemLink] = true -- Mark as known for later use
 									return true -- CompanionPet is collected
 								elseif itemNameBrackets and strmatch(itemNameBrackets, speciesName) then -- Close enough match
 									Debug("%d - CompanionPet (Brackets): (%d/%d) %s (%s) - CId: %d TId: %d", itemId, i, numOwned, speciesName, itemNameBrackets, companionID, icon)
-									MarkKnown(itemLink)
+									knownTable[itemLink] = true -- Mark as known for later use
 									return true -- CompanionPet is collected
 								end
 							end
@@ -290,7 +303,7 @@ local _G = _G
 						local creatureName, _, icon, _, _, _, _, _, _, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(i)
 						if isCollected and (itemIcon == icon and strmatch(itemName, creatureName)) then
 							Debug("%d Mount: (%d/%d) %s - MId: %d TId: %d", itemId, i, numMounts, creatureName, mountID, icon)
-							MarkKnown(itemLink)
+							knownTable[itemLink] = true -- Mark as known for later use
 							return true -- Mount is collected
 						end
 					end
@@ -305,11 +318,30 @@ local _G = _G
 				local entrySubtype = info.entryID.entrySubtype
 				if entrySubtype == Enum.HousingCatalogEntrySubtype.OwnedUnmodifiedStack or entrySubtype == Enum.HousingCatalogEntrySubtype.OwnedModifiedStack then -- 3 or 2
 					Debug("%d - Housing/Decor: %d (%d)", itemId, entrySubtype, info.entryID.recordID)
-					MarkKnown(itemLink)
+					knownTable[itemLink] = true -- Mark as known for later use
 					return true
 				end
 			end
 			return false -- Decor is uncollected... or something went wrong
+
+			--[[
+			UPDATE 20260130
+			CF user Daeveren had posted comment with this as a suggestion:
+
+			if C_HousingCatalog and C_HousingCatalog.GetCatalogEntryInfoByItem then
+				local decorInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemLink, true)
+				if decorInfo then
+					-- firstAcquisitionBonus == 0 means the XP bonus was claimed (item was collected at least once)
+					if decorInfo.firstAcquisitionBonus == 0 then
+						Debug("%d - HousingDecor: Collected (bonus claimed)", itemId)
+						knownTable[itemLink] = true
+						return true
+					end
+					knownTable[itemLink] = false
+					return false
+				end
+			end
+			]]--
 		end
 
 		local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
@@ -318,7 +350,7 @@ local _G = _G
 			if line.leftText then
 				local lineResult = _checkTooltipLine(line.leftText, i, tooltipData.lines, itemId, itemLink)
 				if lineResult == true then
-					MarkKnown(itemLink)
+					knownTable[itemLink] = true -- Mark as known for later use
 					return true
 				end
 			end
@@ -327,7 +359,15 @@ local _G = _G
 		return false -- Item is not known, uncollected... or something went wrong
 	end
 
+
+--[[----------------------------------------------------------------------------
+	AuctionHouse
+----------------------------------------------------------------------------]]--
 	local function _hookAH(self) -- Most of this found from FrameXML/Blizzard_AuctionHouseUI/Blizzard_AuctionHouseItemList.lua
+		-- self = AuctionHouseFrame.BrowseResultsFrame.ItemList.ScrollBox
+
+		-- Derived from https://www.townlong-yak.com/framexml/10.0.0/Blizzard_AuctionHouseUI/Blizzard_AuctionHouseItemList.lua#322
+		--self.ScrollBox:ForEachFrame(function(button)
 		local children = { self.ScrollTarget:GetChildren() }
 		for i = 1, #children do
 			local button = children[i]
@@ -369,6 +409,8 @@ local _G = _G
 	local AK_SLOTS_PER_TAB = MAX_GUILDBANK_SLOTS_PER_TAB or 98 -- These ain't Globals anymore in the new Mixin version so fallback for hardcoded version
 	local AK_SLOTS_PER_GROUP = NUM_SLOTS_PER_GUILDBANK_GROUP or 14
 	local function _hookGBank() -- FrameXML/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua
+		-- https://www.townlong-yak.com/framexml/9.0.2/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua#203 -- Old version (Classic and pre-9.1.5)
+		-- https://www.townlong-yak.com/framexml/9.1.5/Blizzard_GuildBankUI/Blizzard_GuildBankUI.lua#135 -- New Mixin-version (BCClassic and 9.1.5 ->)
 		local tab = GetCurrentGuildBankTab()
 		for i = 1, AK_SLOTS_PER_TAB do
 			local index = mod(i, AK_SLOTS_PER_GROUP)
@@ -731,7 +773,7 @@ local _G = _G
 		end,
 		["debug"] = function()
 			db.debug = not db.debug
-			if db.debug then wipe(knownTable) knownCacheCount = 0 end
+			if db.debug then wipe(knownTable) end
 			return 2
 		end,
 		["exclude"] = function()
@@ -770,3 +812,6 @@ local _G = _G
 			Print("/alreadyknown ( green | blue | yellow | cyan | purple | gray | custom | monochrome )")
 		end
 	end
+
+
+------------------------------------------------------------------------- EOF --

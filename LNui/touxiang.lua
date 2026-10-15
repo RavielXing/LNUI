@@ -132,6 +132,9 @@ local function GetPartyHealthBar(unit)
     return nil
 end
 
+-- 前置声明：小队框架文字显示设置（定义见下方，供事件回调引用）
+local SetupPartyFrameText
+
 -- ==========================================
 -- 字体设置函数
 -- ==========================================
@@ -402,7 +405,8 @@ local function ColorUnitHealthBar(unit)
         bar = GetPartyHealthBar(unit)
     end
     
-    if bar and bar.TextString then
+    -- 小队血条由 SetupPartyFrameText 统一接管文字（只显示百分比），这里跳过默认刷新
+    if bar and bar.TextString and not (unit and unit:match("^party%d$")) then
         local currentText = GetSafeText(bar.TextString)
         if currentText == nil then return end
         if (currentText == "" or currentText == nil) and TextStatusBar_UpdateTextString then
@@ -600,6 +604,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
                 end
             end
             HookPartyFrames()
+            SetupPartyFrameText()
             
             ApplyFontToAllFrames()
         end)
@@ -631,6 +636,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
                 end
             end
             HookPartyFrames()
+            SetupPartyFrameText()
         end)
         
     elseif event == "UNIT_NAME_UPDATE" then
@@ -808,12 +814,49 @@ local function GetPowerValues(unit)
     return nil, nil, powerType
 end
 
+-- 获取小队成员血条百分比
+-- 12.x 中 UnitHealth/UnitHealthMax 可能返回 secret value（尤其PVP环境），
+-- 比较与运算必须包在 pcall 内，失败时退回从血条自身取值计算
+local function GetPartyHealthPercent(statusBar, unit)
+    local current, max = GetHealthValues(unit)
+    local ok, percent = pcall(function()
+        if not current or not max then return nil end
+        if max <= 0 then return nil end
+        return math.floor(current / max * 100 + 0.5)
+    end)
+    if ok and percent then return percent end
+    if statusBar then
+        ok, percent = pcall(function()
+            local minV, maxV = statusBar:GetMinMaxValues()
+            local value = statusBar:GetValue()
+            if not minV or not maxV or not value then return nil end
+            if maxV <= minV then return nil end
+            return math.floor((value - minV) / (maxV - minV) * 100 + 0.5)
+        end)
+        if ok and percent then return percent end
+    end
+    return nil
+end
+
 local function UpdateHealthText(statusBar)
     if not statusBar or not statusBar.unit then return end
     local unit = statusBar.unit
     if UnitIsDead(unit) or UnitIsGhost(unit) then
         if statusBar.TextString then statusBar.TextString:SetText("") end
         if statusBar.RightText then statusBar.RightText:SetText("") end
+        return
+    end
+    -- 小队血条：只显示百分比，数值不显示
+    if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
+        local percent = GetPartyHealthPercent(statusBar, unit)
+        if percent then
+            if statusBar.TextString then statusBar.TextString:SetText(percent .. "%") end
+            if statusBar.RightText then statusBar.RightText:SetText("") end
+        else
+            -- 数值受保护无法读取时保持空白，避免显示默认数值
+            if statusBar.TextString then statusBar.TextString:SetText("") end
+            if statusBar.RightText then statusBar.RightText:SetText("") end
+        end
         return
     end
     local mode = GetDisplayMode()
@@ -841,6 +884,13 @@ end
 local function UpdatePowerText(statusBar)
     if not statusBar or not statusBar.unit then return end
     local unit = statusBar.unit
+    -- 小队蓝条：数值和百分比都不显示
+    if statusBar._touxiangIsParty or (unit and unit:match("^party%d$")) then
+        if statusBar.TextString then statusBar.TextString:SetText("") end
+        if statusBar.RightText then statusBar.RightText:SetText("") end
+        if statusBar.LeftText then statusBar.LeftText:SetText("") end
+        return
+    end
     local mode = GetDisplayMode()
     if mode == "PERCENT" then return end
     local current, max, powerType = GetPowerValues(unit)
@@ -902,6 +952,38 @@ local function HookPowerBar(statusBar, unit)
     statusBar:HookScript("OnUpdate", function(self)
         UpdatePowerText(self)
     end)
+end
+
+-- === 小队框架文字显示设置 ===
+-- 血条：只显示百分比（数值隐藏）
+-- 蓝条：数值与百分比全部隐藏
+SetupPartyFrameText = function()
+    local frames = {}
+    if PartyFrame and PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            frames[#frames + 1] = frame
+        end
+    else
+        for i = 1, 5 do
+            local frame = _G["PartyMemberFrame"..i]
+            if frame then frames[#frames + 1] = frame end
+        end
+    end
+    for _, frame in ipairs(frames) do
+        local unit = frame.unit
+        if unit and unit:match("^party%d$") then
+            local healthBar = frame.HealthBar or frame.healthbar
+            local manaBar = frame.ManaBar or frame.manabar
+            if healthBar then
+                healthBar._touxiangIsParty = true
+                HookHealthBar(healthBar, unit)
+            end
+            if manaBar then
+                manaBar._touxiangIsParty = true
+                HookPowerBar(manaBar, unit)
+            end
+        end
+    end
 end
 
 local function HookStatusBar(statusBar, unit)
@@ -1030,6 +1112,7 @@ initFrame:SetScript("OnEvent", function(self, event)
         end
         
         ApplyFontToAllFrames()
+        SetupPartyFrameText()
     end)
     
     initFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")

@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][管理]|r MailLogger
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 交易记录助手
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 交易記錄助手
@@ -8,11 +8,12 @@
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
 ## DefaultState: Disabled
-## Version: 2.1.4
-## Author: Aoikaze, 快跑兄弟
+## Version: 2.1.5
+## Author: Aoikaze
 ## SavedVariables: MailLoggerDB
 ## Notes-zhCN: 邮件、交易自动记录
-## Notes: Automatic Log Mails & Trades.邮件、交易自动记录.
+## Notes: Automatic Log Mails & Trades.
+## OptionalDeps: TitanClassic
 
 Locale.lua
 Core.lua

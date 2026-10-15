@@ -417,6 +417,19 @@ do  --Display
 		self.SubtextContainer:SetScript("OnUpdate", SharedFadeIn_OnUpdate);
 	end
 
+	function Display:UpdateTextAnchor(unitFrame)
+		self.Title:ClearAllPoints();
+		self.Subtext:ClearAllPoints();
+		local healthBar = unitFrame.HealthBarsContainer and unitFrame.HealthBarsContainer.healthBar;
+		if healthBar and healthBar:IsShown() then
+			self.Title:SetPoint("BOTTOM", healthBar, "TOP", 0, 3);
+			self.Subtext:SetPoint("TOP", healthBar, "BOTTOM", 0, -3);
+		else
+			self.Title:SetPoint("TOP", self, "TOP", 0, 0);
+			self.Subtext:SetPoint("TOP", self.Title, "BOTTOM", 0, -2);
+		end
+	end
+
 	function Display:Remove()
 		self:SetScript("OnUpdate", nil);
 		self:SetParent(nil);
@@ -541,9 +554,10 @@ do  --EL
 			if f:IsShown() then
 				local unitID = GetUnitIDGeneral(unit);
 				--print("GameObject:", unitID);
+
 				if unitID and IgnoredGameObjects[unitID] then
 					Display:Hide();
-					return
+					return;
 				end
 
 				local objectName = UnitName(unit);
@@ -586,6 +600,8 @@ do  --EL
 				else
 					Display.Background:Show();
 				end
+
+				Display:UpdateTextAnchor(nameplate.UnitFrame);
 
 				local subtextFontHeight = Round(Settings.subtextHeight*uiScale);
 				Display.subtextFontHeight = subtextFontHeight;
@@ -884,6 +900,7 @@ do  --SpecialGameObjects
 	local function SubtextFunc_MisplacedTome()
 		return SubtextFunc_Item(242241)
 	end
+	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; --Coalesced Light
 	SpecialGameObjects[531478] = SubtextFunc_MisplacedTome;
 	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	--Ranger's Cache
 end

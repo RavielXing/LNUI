@@ -27,7 +27,7 @@ private.CONTINENT_ZONE_IDS = {
 	[9996] = { zonefilter = true, npcfilter = true, zones = {366,508,764,850,909,2047,2166,2406} }; --Raids
 	[9995] = { zonefilter = false, npcfilter = true, zones = {0} }; --Unknown
 	[9994] = { zonefilter = true, npcfilter = true, zones = {981,1022,1032,1033,1034,1035,1036,1037,1336,1337,1501,1502} }; --Expedition islands
-	[9993] = { zonefilter = true, npcfilter = true, zones = {2302,2310,2312,2347,2249,2250,2251,2259,2269,2277,2301,2302,2310,2347,2348,2396,2420,2453,2502,2505,2506,2510,2504,2525,2528,2522,2535,2545,2547,2585,2594,2633,2635} }; --Delves
+	[9993] = { zonefilter = true, npcfilter = true, zones = {2302,2310,2312,2347,2249,2250,2251,2259,2269,2277,2301,2302,2310,2347,2348,2396,2420,2453,2502,2505,2506,2510,2504,2525,2528,2522,2535,2545,2547,2585,2594,2633,2635,2647} }; --Delves
 }
 
 private.SUBZONES_IDS = {
@@ -107,13 +107,14 @@ private.SUBZONES_IDS = {
 	[2371] = { 2477 }; --K'aresh
 	[2453] = { 2476, 2454, 2455, 2476 }; --Archival Assault
 	[2405] = { 2526, 2444, 2526, 2527,  }; --Archival Assault
-	[2413] = { 2576 }; --Harandar
-	[2528] = { 2571 }; --Sunkiller Sanctum
-	[2599] = { 2618, 2620, 2621 }; --Val
-	[2600] = { 2646 }; -- Naigtal
-	[2504] = { 2503 }; -- Twilight Crypts
-	[2512] = { 2613, 2639, 2642, 2644, 2645 }; --The Coiled Isle
-	[2509] = { 2636, 2638 }; --Vaults of Atal'Utek
+	[2413] = { 2576 }; --Harandar (Midnight)
+	[2528] = { 2571 }; --Sunkiller Sanctum (Midnight)
+	[2599] = { 2618, 2620, 2621 }; --Val (Midnight)
+	[2600] = { 2646 }; -- Naigtal (Midnight)
+	[2504] = { 2503 }; -- Twilight Crypts (Midnight)
+	[2512] = { 2613, 2639, 2642, 2644, 2645 }; --The Coiled Isle (Midnight)
+	[2509] = { 2636, 2638 }; --Vaults of Atal'Utek (Midnight)
+	[2647] = { 2648 }; --The labyrinth of Kindo'jan (Midnight)
 }
 
 private.ZONES_WITHOUT_VIGNETTE = {

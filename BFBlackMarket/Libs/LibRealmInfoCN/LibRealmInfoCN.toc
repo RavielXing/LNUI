@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Version: 2025/05/12
 ## Title: Lib: RealmInfo(CN)
 ## Author: enderneko

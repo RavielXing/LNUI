@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][战斗]|r Coolinator
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 冷却管理器
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 冷卻管理器
@@ -8,7 +8,7 @@
 ## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## Version: 156
+## Version: 157
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## SavedVariables: COOLINATOR_CONFIG
@@ -24,8 +24,6 @@ Locales.lua
 
 Core/Objects.lua
 Core/Locales.lua
-Core/Constants.lua
-Core/Config.lua
 
 Data/Forever/Druid.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
 Data/Forever/Hunter.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
@@ -36,6 +34,9 @@ Data/Forever/Rogue.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
 Data/Forever/Shaman.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
 Data/Forever/Warlock.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
 Data/Forever/Warrior.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard]
+
+Core/Constants.lua
+Core/Config.lua
 
 Core/Utilities.lua
 Core/Dialogs.lua

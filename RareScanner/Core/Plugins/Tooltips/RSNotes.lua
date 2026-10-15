@@ -12,12 +12,13 @@ local RSNotes = private.NewLib("RareScannerNotes")
 -- RareScanner general libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSTextTags = private.ImportLib("RareScannerTextTags")
 
 ---============================================================================
 -- NPCs notes
 ---============================================================================
 
-function RSNotes.GetNote(entityID, mapID, minieventID)
+local function GetRawNote(entityID, mapID, minieventID)
 	-- Crafting rare NPCs event
 	if (RSUtils.Contains(RSConstants.CRAFTING_NPCS, entityID)) then
 		return string.format(AL["NOTE_CRAFTING_NPCS"], AL[string.format("NOTE_%s", entityID)])
@@ -268,4 +269,13 @@ function RSNotes.GetNote(entityID, mapID, minieventID)
 	elseif (RSUtils.Contains(RSConstants.RARES_TEMPLE_INCURSION, entityID))	then
 		return AL["NOTE_TEMPLE_INCURSION"]
 	end
+end
+
+function RSNotes.GetNote(entityID, mapID, minieventID, callback)
+	local note = GetRawNote(entityID, mapID, minieventID)
+	if (note) then
+		return RSTextTags.ParseText(note, callback)
+	end
+
+	return nil
 end

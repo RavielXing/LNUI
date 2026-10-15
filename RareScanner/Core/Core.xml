@@ -4,11 +4,12 @@
 	<Include file="RSAddon.lua"/>
 	
 	<!-- Internal libraries -->
+	<Include file="Libs\RSUtils.lua"/>
+	<Include file="Libs\RSTooltipScanners.lua"/>
+	<Include file="Libs\RSTextTags.lua"/>
 	<Include file="Libs\RSConstants.lua"/>
 	<Include file="Libs\RSTimeUtils.lua"/>
-	<Include file="Libs\RSUtils.lua"/>
 	<Include file="Libs\RSLogger.lua"/>
-	<Include file="Libs\RSTooltipScanners.lua"/>
 	<Include file="Libs\RSRoutines.lua"/>
 	
 	<!-- Data access libraries -->

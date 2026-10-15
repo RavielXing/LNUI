@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][团队]|r MRT
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 团长工具
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 團長工具
@@ -11,7 +11,7 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5330
+## Version: 5335
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 ## X-Wago-ID: 5bGoJnK0
 core.lua
@@ -44,6 +44,7 @@ Timers.lua
 RaidAttendance.lua
 Encounter.lua
 LootHistory.lua
+Coins.lua [AllowLoadGameType classic]
 WhoPulled.lua [AllowLoadGameType classic]
 Pets.lua
 AutoLogging.lua

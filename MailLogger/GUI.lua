@@ -55,95 +55,101 @@ function Output:Initialize()
     do -- 创建框体标题
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         t:SetText("")
-        t:SetPoint("TOP", f.texture, 0, -12) -- 向上移动10像素
+        t:SetPoint("TOP", f.texture, 0, -14)
         self.title = t
     end
     do -- 下部按钮群
-        local buttonWidth = 70 -- 缩小按钮宽度
-        local buttonHeight = 36
-        local spacing = 10 -- 按钮间距
-        local totalWidth = f:GetWidth() - 40 -- 总宽度减去边距
-        local startX = (totalWidth - (buttonWidth * 4 + spacing * 3)) / 2 + 20 -- 计算起始位置，使按钮居中并向右移动20像素
-        
-        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示交易
-        tl:SetWidth(buttonWidth)
-        tl:SetHeight(buttonHeight)
-        tl:SetPoint("BOTTOMLEFT", startX, 10)
-        tl:SetText(L["Trades"])
-        tl:SetScript("OnClick", function(self) Addon.Config.Mode = "TRADE" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        
-        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示邮件
-        ml:SetWidth(buttonWidth)
-        ml:SetHeight(buttonHeight)
-        ml:SetPoint("LEFT", tl, "RIGHT", spacing, 0)
-        ml:SetText(L["Mails"])
-        ml:SetScript("OnClick", function(self) Addon.Config.Mode = "MAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        
-        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示全部
-        all:SetWidth(buttonWidth)
-        all:SetHeight(buttonHeight)
-        all:SetPoint("LEFT", ml, "RIGHT", spacing, 0)
-        all:SetText(L["All"])
-        all:SetScript("OnClick", function(self) Addon.Config.Mode = "ALL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
-        Addon.Config.OnlyThisCharacter = false
-        
         local cls = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 关闭按钮
-        cls:SetWidth(buttonWidth)
-        cls:SetHeight(buttonHeight)
-        cls:SetPoint("LEFT", all, "RIGHT", spacing, 0)
+        cls:SetWidth(50)
+        cls:SetHeight(23)
+        cls:SetPoint("BOTTOMLEFT", 290, 10)
         cls:SetText(CLOSE)
         cls:SetScript("OnClick", function()
             f:Hide()
             Addon.Calendar.background:Hide()
         end)
-    end
+        local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示全部
+        all:SetWidth(70)
+        all:SetHeight(23)
+        all:SetPoint("BOTTOMLEFT", 220, 10)
+        all:SetText(L["All"])
+        all:SetScript("OnClick", function(self) Addon.Config.Mode = "ALL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
+        Addon.Config.OnlyThisCharacter = false
+        local tl = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示交易
+        tl:SetWidth(50)
+        tl:SetHeight(23)
+        tl:SetPoint("BOTTOMLEFT", 20, 10)
+        tl:SetText(L["Trades"])
+        tl:SetScript("OnClick", function(self) Addon.Config.Mode = "TRADE" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
+        local ml = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示邮件
+        ml:SetWidth(50)
+        ml:SetHeight(23)
+        ml:SetPoint("BOTTOMLEFT", 70, 10)
+        ml:SetText(L["Mails"])
+        ml:SetScript("OnClick", function(self) Addon.Config.Mode = "MAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
+        local sm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示收件
+        sm:SetWidth(50)
+        sm:SetHeight(23)
+        sm:SetPoint("BOTTOMLEFT", 120, 10)
+        sm:SetText(L["Sent"])
+        sm:SetScript("OnClick", function(self) Addon.Config.Mode = "SMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
+        local rm = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示发件
+        rm:SetWidth(50)
+        rm:SetHeight(23)
+        rm:SetPoint("BOTTOMLEFT", 170, 10)
+        rm:SetText(L["Received"])
+        rm:SetScript("OnClick", function(self) Addon.Config.Mode = "RMAIL" Addon:PrintTradeLog(Config.Mode, (Config.OnlyThisCharacter and Config.SelectName or nil)) end)
+	end
     do -- 角色筛选下拉菜单
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Alt Name"])
-        t:SetPoint("LEFT", d, "LEFT", -60, 2) -- 向左移动标签，使其更靠左
+        t:SetPoint("LEFT", d, "LEFT", -60, 2)
 
-        d:SetScript("OnShow", function(self)
-            local value = {}
-            local text = {}
-            local index = 1
+        local value = {}
+        local text = {}
+        local index = 1
 
-            for k in pairs(Addon.Config.AltList) do
-                table.insert(value, index)
-                table.insert(text, k)
-                index = index + 1
-            end
+        for k in pairs(Addon.Config.AltList) do
+            table.insert(value, index)
+            table.insert(text, k)
+            index = index + 1
+        end
 
-            UIDropDownMenu_Initialize(d, function(self, level, menuList)
-                d.text = text
-                for i = 1, #text do
-                    local info = UIDropDownMenu_CreateInfo()
-                    info.text = text[i]
-                    info.value = value[i]
-                    info.isNotRadio = false
-                    info.checked = (Addon.Config.SelectName == text[i])
-                    info.func = function(self)
-                        Addon.Config.SelectName = text[self.value]
-                        UIDropDownMenu_SetText(d, text[self.value])
-                        CloseDropDownMenus()
+        UIDropDownMenu_Initialize(d, function(self)
+            local info = UIDropDownMenu_CreateInfo()
+            d.text = text
+            for i = 1, #text do
+                info.text = text[i]
+                info.value = value[i]
+                info.func = function(v)
+                    Addon.Config.SelectName = text[v.value]
+                    UIDropDownMenu_SetText(d, text[v.value])
+                    CloseDropDownMenus()
+                    -- 切換角色後，若正處於過濾狀態，則刷新日曆
+                    if Addon.Config.OnlyThisCharacter then
+                        Addon:GetAvailableDate(false)
+                        Addon:RefreshCalendar()
+                        Addon:PrintTradeLog(Addon.Config.Mode, Addon.Config.SelectName)
                     end
-                    info.arg1 = d
-                    info.arg2 = value[i]
-                    UIDropDownMenu_AddButton(info, level or 1)
                 end
-            end)
-            d.SetValue = function(v) Addon.Config.SelectName = text[v] end
+                info.arg1, info.arg2 = d, value[i]
+                UIDropDownMenu_AddButton(info)
+            end
+        end)
+        d.SetValue = function(v) Addon.Config.SelectName = text[v] end
+        d:SetScript("OnShow", function(self)
             UIDropDownMenu_SetText(self, Config.SelectName)
         end)
         UIDropDownMenu_JustifyText(d, "CENTER")
-        UIDropDownMenu_SetWidth(d, 80) -- 缩小下拉菜单宽度一半
-        UIDropDownMenu_SetButtonWidth(d, 80) -- 缩小下拉按钮宽度一半
-        d:SetPoint("TOPLEFT", 100, -60)
+        UIDropDownMenu_SetWidth(d, 120)
+        UIDropDownMenu_SetButtonWidth(d, 120)
+        d:SetPoint("TOPLEFT", 80, -35)
 
         local sift = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        sift:SetWidth(60) -- 缩小按钮宽度一半
-        sift:SetHeight(36)
-        sift:SetPoint("LEFT", d, "RIGHT", 10, 3) -- 调整按钮位置，与下拉列表保持间距
+        sift:SetWidth(100)
+        sift:SetHeight(23)
+        sift:SetPoint("LEFT", d, "LEFT", 160, 3)
         if not Config.OnlyThisCharacter then
             sift:SetText(L["Sift"])
         else
@@ -159,6 +165,9 @@ function Output:Initialize()
                 sift:SetText(L["Sift"])
                 Addon:PrintTradeLog(Config.Mode, nil)
             end
+            -- 點擊篩選/取消篩選時，更新日曆可用日期並刷新顯示
+            Addon:GetAvailableDate(false)
+            Addon:RefreshCalendar()
         end)
 
         self.dropdowntitle = t
@@ -167,20 +176,20 @@ function Output:Initialize()
     end
     do -- 带Scroll的可编辑输出窗口
         local t = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
-        t:SetPoint("TOPLEFT", f, 30, -120)
-        t:SetWidth(280)
-        t:SetHeight(320)
+        t:SetPoint("TOPLEFT", f, 25, -70)
+        t:SetWidth(290)
+        t:SetHeight(390)
 
         local edit = CreateFrame("EditBox", nil, t)
         edit.cursorOffset = 0
-        edit:SetWidth(280)
-        edit:SetHeight(350)
-        edit:SetPoint("TOPLEFT", t, 20, 0)
+        edit:SetWidth(290)
+        edit:SetHeight(420)
+        edit:SetPoint("TOPLEFT", t, 15, 0)
         edit:SetAutoFocus(false)
         edit:EnableMouse(true)
         edit:SetMaxLetters(99999999)
         edit:SetMultiLine(true)
-        edit:SetFontObject(GameFontNormal)
+        edit:SetFontObject(GameTooltipText)
         edit:SetScript("OnTextChanged", function(self)
             ScrollingEdit_OnTextChanged(self, t)
         end)

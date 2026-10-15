@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][团队]|r GroupFinder
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 魔兽集合石
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 魔獸集合石
@@ -12,7 +12,7 @@
 ## Notes-zhTW: |cff00ff00GroupFinder|r|n穩定、高效、功能全面的集合石工具。
 ## Notes-ruRU: |cff00ff00GroupFinder|r|nНадежный и удобный инструмент поиска заранее созданных групп.
 ## Author: gaicas
-## Version: 3.0.9
+## Version: 3.0.10
 ## OptionalDeps: LibSharedMedia-3.0, Titan, KeystoneLoot
 ## SavedVariables: GroupFinderDB, GroupFinderArchiveCache, GroupFinderNetEaseIdentityDB
 

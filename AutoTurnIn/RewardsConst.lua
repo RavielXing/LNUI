@@ -5,15 +5,17 @@ local C = ptable.CONST
 -- Updated for 7.0.3
 -- Enum.ItemClass / Enum.ItemWeaponSubclass / Enum.ItemArmorSubclass / Enum.ItemGemSubclass
 C.armor, C.weapon = {}, {}
+-- 12.1.5 removed the global GetItemSubClassInfo / GetItemClassInfo fallbacks;
+-- use the C_Item namespace versions instead.
 for k = 0, 20 do
-	C.weapon[k] = GetItemSubClassInfo(Enum.ItemClass.Weapon,k)
+	C.weapon[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon,k)
 end
 for k = 1, 6 do
-	C.armor[k] = GetItemSubClassInfo(Enum.ItemClass.Armor,k)
+	C.armor[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Armor,k)
 end
 
-C.WEAPONLABEL = GetItemClassInfo(Enum.ItemClass.Weapon)
-C.ARMORLABEL = GetItemClassInfo(Enum.ItemClass.Armor)
+C.WEAPONLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Weapon)
+C.ARMORLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Armor)
 C.JEWELRY = {['INVTYPE_FINGER']='', ['INVTYPE_NECK']=''}
 
 -- Most of the constants are never used but it's convinient to have them here as a reminder and shortcut

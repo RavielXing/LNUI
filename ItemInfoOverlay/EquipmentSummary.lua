@@ -130,41 +130,6 @@ local EQUIPMENT_SLOTS = {
 local preview = false
 
 --------------------
--- 悬停提示 (防抖)
---------------------
--- 快速在装备总览各行间滑动鼠标时, 若每跨过一行都同步重建一次鼠标提示,
--- 会频繁触发完整的物品提示数据生成(物品信息/属性/附魔/宝石/套装等), 造成画面卡顿。
--- 这里将提示生成合并为"单一待显示条目 + 短延迟": 连续滑动期间只对最后停留的行生成一次提示。
-local TOOLTIP_UPDATE_DELAY = 0.06   -- 悬停后延迟生成提示的时间(秒)
-local hoverTimer                    -- 共享的防抖定时器
-local pendingEntry                  -- 当前待显示提示的行
-local tooltipShownFor               -- 当前鼠标提示正在显示的行 (仅限本面板生成)
-
-local function ShowEntryTooltip(entry)
-    if not entry.unit or not entry.slot then
-        return
-    end
-    -- 同一行已显示, 不重复生成
-    if tooltipShownFor == entry then
-        return
-    end
-
-    GameTooltip:SetOwner(entry, "ANCHOR_RIGHT")
-    GameTooltip:SetInventoryItem(entry.unit, entry.slot)
-    GameTooltip:Show()
-
-    tooltipShownFor = entry
-end
-
-local function CancelPendingTooltip()
-    pendingEntry = nil
-    if hoverTimer then
-        hoverTimer:Cancel()
-        hoverTimer = nil
-    end
-end
-
---------------------
 -- Mixin
 --------------------
 IIOEquipmentSummaryEntryMixin = {}
@@ -454,55 +419,22 @@ function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versati
 end
 
 function IIOEquipmentSummaryEntryMixin:OnEnter()
-    if not self.unit or not self.slot then
-        return
-    end
+    if self.unit and self.slot then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetInventoryItem(self.unit, self.slot)
 
-    -- 同一行已经显示着提示, 无需重建
-    if tooltipShownFor == self then
-        return
-    end
-
-    pendingEntry = self
-
-    -- 防抖: 连续滑动期间只保留一个定时器, 到期后对最后停留的行生成提示
-    if not hoverTimer then
-        hoverTimer = C_Timer.NewTimer(TOOLTIP_UPDATE_DELAY, function()
-            hoverTimer = nil
-            local entry = pendingEntry
-            pendingEntry = nil
-            if entry and entry:IsShown() and entry:IsMouseOver() then
-                ShowEntryTooltip(entry)
-            end
-        end)
+        GameTooltip:Show()
     end
 end
 
 function IIOEquipmentSummaryEntryMixin:OnLeave()
-    -- 只隐藏本面板生成的提示, 避免误伤其他插件/暴雪界面的提示
-    if tooltipShownFor == self and GameTooltip:GetOwner() == self then
-        GameTooltip:Hide()
-    end
-    tooltipShownFor = nil
-
-    if pendingEntry == self then
-        pendingEntry = nil
-    end
+    GameTooltip:Hide()
 end
 
 IIOEquipmentSummaryFrameMixin = {}
 
 function IIOEquipmentSummaryFrameMixin:OnLoad()
     BackdropTemplateMixin.OnBackdropLoaded(self)
-
-    -- 面板隐藏时清理悬停状态, 防止残留的防抖定时器与提示
-    self:HookScript("OnHide", function()
-        CancelPendingTooltip()
-        if tooltipShownFor and GameTooltip:GetOwner() == tooltipShownFor then
-            GameTooltip:Hide()
-        end
-        tooltipShownFor = nil
-    end)
 
     self.slots = {}
     self.slotNum = 0
@@ -786,9 +718,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         local text = ""
 
         if Module:GetConfig(CONFIG_ENCHANT_AND_SOCKETS) then
-            text = text..format("|cffffd200%s: |r|c%s%d|r / %d    |cffffd200%s: |r|c%s%d|r / %d\n",
-            GetItemClassInfo(8), hasEnchantNum == maxEnchantNum and "ff00ff00" or "ffff0000", hasEnchantNum, maxEnchantNum,
-            GetItemClassInfo(3), gemNum == socketNum and "ff00ff00" or "ffff0000", gemNum, socketNum)
+            text = text..string.format("|cffffd200%s: |r|c%s%d|r / %d    |cffffd200%s: |r|c%s%d|r / %d\n",
+            C_Item.GetItemClassInfo(8), hasEnchantNum == maxEnchantNum and "ff00ff00" or "ffff0000", hasEnchantNum, maxEnchantNum,
+            C_Item.GetItemClassInfo(3), gemNum == socketNum and "ff00ff00" or "ffff0000", gemNum, socketNum)
             text = text.."\n"
         end
 

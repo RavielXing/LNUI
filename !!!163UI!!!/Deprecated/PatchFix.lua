@@ -6,6 +6,8 @@ end;
 
 --10.1.0
 GetAddOnMetadata = C_AddOns.GetAddOnMetadata
+--12.1.5
+GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 
 --10.1.5
 GetClassIDFromSpecID = C_SpecializationInfo.GetClassIDFromSpecID

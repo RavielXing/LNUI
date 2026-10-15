@@ -1199,7 +1199,38 @@ addonTable.CustomiseDialog.WidgetsConfig = {
           {
             label = "",
             kind = "autoColors",
-            lockedElements = {reaction = true},
+            lockedElements = {},
+            setter = function() end,
+            getter = function(details)
+              return details.autoColors
+            end,
+          },
+        },
+      },
+    },
+    ["threatDifferential"] = {
+      {
+        label = addonTable.Locales.GENERAL,
+        entries = {
+          {
+            label = addonTable.Locales.ONLY_SHOW_WHEN_IN_GROUP,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showWhenGrouped = value
+            end,
+            getter = function(details)
+              return details.showWhenGrouped
+            end,
+          },
+        },
+      },
+      {
+        label = addonTable.Locales.COLORS,
+        entries = {
+          {
+            label = "",
+            kind = "autoColors",
+            lockedElements = {},
             setter = function() end,
             getter = function(details)
               return details.autoColors
@@ -1519,6 +1550,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.filters.fromYou
             end,
           },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.EXTRAS,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.includeExtras = value
+            end,
+            getter = function(details)
+              return details.filters.includeExtras
+            end,
+          },
         }
       },
       {
@@ -1676,6 +1718,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.filters.fromYou
             end,
           },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.EXTRAS,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.includeExtras = value
+            end,
+            getter = function(details)
+              return details.filters.includeExtras
+            end,
+          },
         }
       }
     },
@@ -1743,6 +1796,9 @@ addonTable.CustomiseDialog.WidgetsConfig = {
       mouseoverHighlight
     },
     ["fixed"] = {
+      defaultHighlight,
+    },
+    ["auras"] = {
       defaultHighlight,
     },
     ["fixedBordered"] = {

@@ -179,13 +179,19 @@ local function GetAuraOptions(parent, kind)
     addonTable.Skins.AddFrame("EditBox", editBox)
     local addForColor = CreateFrame("Button", nil, container, "UIPanelDynamicResizeButtonTemplate")
     addForColor:SetText(addonTable.Locales.COLOR)
+    addForColor:Disable()
     DynamicResizeButton_Resize(addForColor)
     addForColor:SetPoint("LEFT", editBox, "RIGHT", 10, 0)
     addonTable.Skins.AddFrame("Button", addForColor)
 
     editBox:SetScript("OnTextChanged", function()
       local spellID = tonumber(editBox:GetText()) or 0
-      addForColor:SetEnabled(C_Spell.DoesSpellExist(spellID))
+      addForColor:SetEnabled(C_Spell.DoesSpellExist(spellID) and #GetSettings(kind).auras < 5)
+    end)
+    editBox:SetScript("OnEnterPressed", function()
+      if addForColor:IsEnabled() then
+        addForColor:Click()
+      end
     end)
 
     addForColor:SetScript("OnClick", function()
@@ -194,6 +200,7 @@ local function GetAuraOptions(parent, kind)
         addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.THAT_SPELL_DOESNT_EXIST)
         return
       end
+      editBox:SetText("")
       table.insert(GetSettings(kind).auras, {spellID = spellID, color = GetColor("ffffff"), enabled = true})
       Announce()
       Refresh()
@@ -208,6 +215,32 @@ local function GetAuraOptions(parent, kind)
       tooltipsCheckbox:SetValue(C_CVar.GetCVarBool("tooltipShowAuraSpellIDs"))
     end)
   end
+
+  local individualColors = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.SHOW_INDIVIDUAL_COLORS, 28, function(newValue)
+    local settings = GetSettings(kind)
+    if settings.showIndividualColors ~= newValue then
+      settings.showIndividualColors = newValue
+      Announce()
+    end
+  end)
+  individualColors:SetPoint("BOTTOM", 0, 60)
+  local modeDropdown = addonTable.CustomiseDialog.Components.GetBasicDropdown(container, addonTable.Locales.DISPLAY_MODE, function(value)
+    return value == GetSettings(kind).mode
+  end, function(value)
+    local settings = GetSettings(kind)
+    if settings.mode ~= value then
+      GetSettings(kind).mode = value
+      Announce()
+    end
+  end)
+  modeDropdown:Init({
+    addonTable.Locales.HEALTH_BAR,
+    addonTable.Locales.AURA_HIGHLIGHT,
+  }, {
+      "health",
+      "highlight"
+  })
+  modeDropdown:SetPoint("BOTTOM", 0, 20)
 
   Refresh = function()
     staticRows[1]:SetPoint("TOP", container)
@@ -236,6 +269,8 @@ local function GetAuraOptions(parent, kind)
       row:SetPoint("LEFT")
       row:SetPoint("RIGHT")
     end
+    individualColors:SetValue(settings.showIndividualColors)
+    modeDropdown:SetValue(settings.mode)
   end
 
   container:SetScript("OnShow", Refresh)

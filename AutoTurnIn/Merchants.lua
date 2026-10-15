@@ -66,7 +66,7 @@ function AutoTurnIn:RepairEquipment()
 	end
 
 	RepairAllItems(useGuildMoney)
-	self:Print("Repaired for:", GetCoinTextureString(repairCost))
+	self:Print("Repaired for:", C_CurrencyInfo.GetCoinTextureString(repairCost))
 	if self.db.profile.debug then
 		self:DebugPrint(useGuildMoney and "Repair used guild funds" or "Repair used personal funds")
 	end

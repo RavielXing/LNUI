@@ -1597,7 +1597,7 @@ local function groupMinimumItemLevelText()
 	if type(minimum) == "number" then
 		return tostring(minimum)
 	end
-	return (GF.L or {}).FILTER_GROUP_MIN_ITEM_LEVEL_UNAVAILABLE or "N/A"
+	return (GF.L or {}).FILTER_GROUP_MIN_ITEM_LEVEL_UNAVAILABLE or "Unknown"
 end
 
 local function addGroupMinimumItemLevelAdmission(parent, y, target, key, save)

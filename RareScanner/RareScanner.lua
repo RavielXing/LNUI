@@ -587,10 +587,9 @@ function scanner_button:ShowButton()
 	-- Config the macro
 	local macrotext = "/cleartarget\n/targetexact "..self.name
 	if (RSConfigDB.IsDisplayingMarkerOnTarget()) then
-		macrotext = string.format("%s\n/tm %s", macrotext, RSConfigDB.GetMarkerOnTarget())
+		macrotext = string.format("%s\n/tm 0\n/tm %s", macrotext, RSConfigDB.GetMarkerOnTarget())
 	end
-	local isInInstance, _ = IsInInstance()
-	if (isInInstance) then
+	if (self.entityID == RSConstants.DUNDUN_DELVES or (RSConstants.IsNpcAtlas(self.atlasName) and RSConfigDB.IsPingingTarget())) then
 		local pingCmd = SLASH_PING1 or "/ping"
 		macrotext = string.format("%s\n%s [@target]", macrotext, pingCmd)
 	end

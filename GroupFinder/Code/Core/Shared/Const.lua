@@ -295,6 +295,7 @@ GF.TITLE_ACTION_BUTTON_GAP = 2
 -- Release dates are shared by all locales; keep in sync with Docs/CHANGELOG.md.
 -- 1.0.0/1.0.1 predate its release headings; see release commits below.
 GF.CHANGELOG_RELEASE_DATES = {
+	["3.0.10"] = "2026-10-14",
 	["3.0.9"] = "2026-10-09",
 	["3.0.8"] = "2026-10-07",
 	["3.0.7"] = "2026-10-06",
@@ -1158,6 +1159,7 @@ GF.MAIN_WINDOW_LOGO_SIZE = 54
 GF.MINIMAP_ICON_TEXTURE = GF.ADDON_LOGO_TEXTURE
 GF.MINIMAP_BUTTON_STYLE = {
 	buttonSize = 31,
+	hoverDuration = 0.14,
 	iconSize = 23,
 	pressedIconSize = 22,
 	pressedTint = 0.86,

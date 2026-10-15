@@ -45,6 +45,7 @@ local kindToEvent = {
 local kindToCallback = {
   quest = {"QuestInfoUpdate"},
   threat = {"RoleChange"},
+  eliteType = {"DungeonLevelUpdate"},
 }
 local kindToCache = {
   threat = {"combat", "threat"},
@@ -59,7 +60,9 @@ local kindToCache = {
   notCast = {"cast"},
   isCast = {"cast"},
   inRange = {"range"},
+  inRangeMelee = {"rangeMelee"},
   outOfRange = {"range"},
+  outOfRangeMelee = {"rangeMelee"},
   target = {"target"},
   notTarget = {"target"},
   softTarget = {"softTarget"},
@@ -477,8 +480,20 @@ function addonTable.Display.GetColor(settings, state, unit)
         table.insert(colorQueue, {color = s.colors.inRange})
         break
       end
+    elseif s.kind == "inRangeMelee" then
+      local range = addonTable.Cache:Get(unit, "rangeMelee")
+      if range then
+        table.insert(colorQueue, {color = s.colors.inRange})
+        break
+      end
     elseif s.kind == "outOfRange" then
       local range = addonTable.Cache:Get(unit, "range")
+      if not range then
+        table.insert(colorQueue, {color = s.colors.outOfRange})
+        break
+      end
+    elseif s.kind == "outOfRangeMelee" then
+      local range = addonTable.Cache:Get(unit, "rangeMelee")
       if not range then
         table.insert(colorQueue, {color = s.colors.outOfRange})
         break

@@ -106,7 +106,13 @@ protectCheck:SetScript("OnClick", function(self)
 end)
 
 -- The ScrollingMessageFrame that displays message text lines
-local list = CreateFrame("ScrollingMessageFrame", "WhisperPopScrollingMessageFrame", frame, "ChatFrameTemplate")
+-- NOTE: Do NOT inherit "ChatFrameTemplate" here. In patch 12.1.5 Blizzard moved
+-- ScrollToBottomButton out of ChatFrameTemplate (into FloatingChatFrameTemplate),
+-- yet ChatFrameOverrides.lua still indexes self.ScrollToBottomButton on load,
+-- which raises "attempt to index field 'ScrollToBottomButton' (a nil value)".
+-- WhisperPop manages its own scroll buttons, font, fading, hyperlinks and event
+-- scripts anyway, so a plain ScrollingMessageFrame is all we need.
+local list = CreateFrame("ScrollingMessageFrame", "WhisperPopScrollingMessageFrame", frame)
 list:SetPoint("TOPLEFT", frame.icon, "BOTTOMLEFT", 0, -6)
 list:SetWidth(LIST_WIDTH)
 list:SetFading(false)
@@ -116,7 +122,7 @@ list:SetJustifyH("LEFT")
 list:SetIndentedWordWrap(false)
 list:SetHyperlinksEnabled(true)
 
--- Get rid of junks from "ChatFrameTemplate"
+-- Defensive: clear any default scripts/events the ScrollingMessageFrame may carry.
 list:SetScript("OnUpdate", nil)
 list:SetScript("OnEvent", nil)
 list:UnregisterAllEvents()

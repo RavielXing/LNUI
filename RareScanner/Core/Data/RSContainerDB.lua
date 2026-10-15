@@ -188,6 +188,59 @@ function RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
 	return nil
 end
 
+function RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
+	-- Locates players coordinates based in the mapID where it was found
+	local playerMapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
+	local playerx, playery
+	if (playerMapPosition) then
+		playerx, playery = playerMapPosition:GetXY()
+		
+		-- Locates players coordinates based in the best map
+		if (not playerx or not playery) then
+			local playerMapID = C_Map.GetBestMapForUnit("player")
+			playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
+			if (playerMapPosition) then
+				playerx, playery = playerMapPosition:GetXY()
+				mapID = playerMapID
+			end
+		end
+	end
+	
+	-- Locates closest container coordinates to the players
+	if (playerx and playery) then
+		local overlay = RSContainerDB.GetInternalContainerOverlay(containerID, mapID)
+		if (overlay) then
+			local distances = {}
+			local coords = {}
+			for _, coordinates in ipairs (overlay) do
+				local xo, yo = strsplit("-", coordinates)
+				local distance = RSUtils.DistanceBetweenCoords(playerx, RSUtils.FixCoord(xo), playery, RSUtils.FixCoord(yo));
+				if (distance >= 0 and distance <= 0.02) then
+					tinsert(distances, distance)
+					coords[distance] = {}
+					coords[distance].x = xo
+					coords[distance].y = yo
+				end
+			end
+			
+			-- Get the smallest
+			if (RSUtils.GetTableLength(distances) > 0) then
+				local minDistance = min(unpack(distances))
+				return coords[minDistance].x, coords[minDistance].y
+			end
+		end
+	end
+	
+	-- Locates internal coordinates
+	local x, y = RSContainerDB.GetInternalContainerCoordinates(containerID, mapID)
+	if (x and y) then
+		return x, y
+	-- Otherwise returns players coordinates
+	else
+		return playerx, playery
+	end
+end
+
 function RSContainerDB.GetInternalContainerOverlay(containerID, mapID)
 	if (containerID and mapID) then
 		local containerInfo = RSContainerDB.GetInternalContainerInfoByMapID(containerID, mapID)

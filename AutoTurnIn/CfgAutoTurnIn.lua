@@ -30,7 +30,12 @@ U1RegisterAddon("AutoTurnIn", {
 
 	toggle = function(name, info, enable, justload)
 		if ( justload ) then
-			AutoTurnInTrackerQuickSwitch:SetChecked(LibStub("AceAddon-3.0"):GetAddon("AutoTurnIn").db.profile.enabled)
+			local addon = LibStub("AceAddon-3.0"):GetAddon("AutoTurnIn")
+			-- OnInitialize may not have run yet at load time (ADDON_LOADED is
+			-- dispatched after this callback), so guard against a nil db.
+			if addon and addon.db and addon.db.profile then
+				AutoTurnInTrackerQuickSwitch:SetChecked(addon.db.profile.enabled)
+			end
 			hooksecurefunc(AutoTurnIn, "SetEnabled", function(self, enabled)
 				AutoTurnInTrackerQuickSwitch:SetChecked(enabled);
 			end)

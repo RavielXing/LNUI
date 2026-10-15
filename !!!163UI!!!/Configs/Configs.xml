@@ -72,7 +72,7 @@
     <Include file="..\..\MountJournalEnhanced\CfgMountJournalEnhanced.lua"/>
     <Include file="..\..\StatDiminishing\CfgStatDiminishing.lua"/>
     <Include file="..\..\Decursive\CfgDecursive.lua"/>
-	<Include file="..\..\GearInsight\CfgGearInsight.lua"/>
+	<Include file="..\..\MurlokExport\CfgMurlokExport.lua"/>
 
     <Include file="Custom.xml"/>
 </Ui>

@@ -164,7 +164,9 @@ local function getActiveRoleDisplayMode(activityInfo)
 	return "count"
 end
 
-local function buildActiveRoleSummarySnapshot()
+-- Shared read-only projection for the footer and the always-available launcher.
+-- Reading this snapshot does not create the applicant UI or load WorkspaceUI.
+function AP:GetActiveRoleSummarySnapshot()
 	if not (GF.RecruitmentSession and GF.RecruitmentSession.HasActive and GF.RecruitmentSession:HasActive()) then
 		return nil
 	end
@@ -624,7 +626,7 @@ function AP:Init(parent)
 		0)
 	self.roleSummaryHost:EnableMouse(false)
 	if GF.RoleDisplay and GF.RoleDisplay.Create then
-		self.activeRoleDisplay = GF.RoleDisplay:Create(self.roleSummaryHost)
+		self.activeRoleDisplay = GF.RoleDisplay:Create(self.roleSummaryHost, { animateCounts = true })
 		self.activeRoleDisplay:ClearAllPoints()
 		self.activeRoleDisplay:SetPoint("CENTER", self.roleSummaryHost, "CENTER", 0, 0)
 		self.activeRoleDisplay:Hide()
@@ -885,7 +887,7 @@ function AP:UpdateFromActiveRoleSummary()
 		end
 		return
 	end
-	local snapshot, categoryID = buildActiveRoleSummarySnapshot()
+	local snapshot, categoryID = self:GetActiveRoleSummarySnapshot()
 	if not (snapshot and self.activeRoleDisplay and GF.RoleDisplay and GF.RoleDisplay.Update) then
 		self.roleSummaryHost:Hide()
 		if self.activeRoleDisplay then

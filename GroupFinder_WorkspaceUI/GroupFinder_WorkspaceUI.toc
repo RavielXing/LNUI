@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][团队]|r Dungeons & Raids
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 地下城和团队副本
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 地城與團隊
@@ -8,7 +8,7 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Author: gaicas
-## Version: 3.0.9
+## Version: 3.0.10
 ## IconAtlas: shop-icon-housing-all-up
 ## Notes: Required workspace views for GroupFinder. Automatically enabled by the main addon; loaded on the first window action.
 ## Notes-zhCN: 魔兽集合石主界面的必需模块，包含寻找团队、创建招募、团本求组和大秘境等页面。主插件自动启用，首次打开主界面时加载。

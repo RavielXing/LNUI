@@ -46,6 +46,23 @@ local function GetUIPanelWindowInfo(frame, name)
     return frame:GetAttribute('UIPanelLayout-' .. name)
 end
 
+local function ShowPanel(frame, force)
+    if not frame or frame:IsShown() then
+        return
+    end
+
+    if not Delegate or not GetUIPanelWindowInfo(frame, 'area') then
+        if force then
+            frame:Show()
+        end
+        return
+    end
+
+    Delegate:SetAttribute('panel-frame', frame)
+    Delegate:SetAttribute('panel-force', force)
+    Delegate:SetAttribute('panel-show', true)
+end
+
 -- 12.1 清理：原文件此处 HidePanel 重复定义了两次，仅保留带 Delegate nil 检查的安全版本
 local function HidePanel(frame, skipSetPoint)
     if not frame or not frame:IsShown() then

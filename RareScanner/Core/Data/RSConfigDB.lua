@@ -335,6 +335,38 @@ function RSConfigDB.SetScanningWithMacro(value)
 	private.db.general.scanWithMacro = value
 end
 
+function RSConfigDB.IsScanningWithMacroPerChar()
+	return private.db.general.scanWithMacroPerChar
+end
+
+function RSConfigDB.SetScanningWithMacroPerChar(value)
+	private.db.general.scanWithMacroPerChar = value
+end
+
+function RSConfigDB.IsScanningSoftInteract()
+	return private.db.general.scanSoftInteract
+end
+
+function RSConfigDB.SetScanningSoftInteract(value)
+	private.db.general.scanSoftInteract = value
+end
+
+function RSConfigDB.IsPingingTarget()
+	return private.db.general.pingTarget
+end
+
+function RSConfigDB.SetPingingTarget(value)
+	private.db.general.pingTarget = value
+end
+
+function RSConfigDB.GetOriginalSoftInteractCVars()
+	return private.db.general.originalSoftInteractCVars
+end
+
+function RSConfigDB.SetOriginalSoftInteractCVars(value)
+	private.db.general.originalSoftInteractCVars = value
+end
+
 function RSConfigDB.IsIgnoringCompletedEntities()
 	return private.db.general.ignoreCompletedEntities
 end

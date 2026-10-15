@@ -54,9 +54,10 @@ local function countMetrics()
 		or GF.ROLE_ICON_SIZE
 		or 18
 	local groupWidth = COUNT_NUMBER_WIDTH + COUNT_ICON_GAP + iconSize
+	local groupGap = COUNT_GROUP_GAP
 	local totalWidth = groupWidth * #ROLE_ORDER
-		+ COUNT_GROUP_GAP * (#ROLE_ORDER - 1)
-	return iconSize, COUNT_NUMBER_WIDTH, COUNT_ICON_GAP, groupWidth, totalWidth
+		+ groupGap * (#ROLE_ORDER - 1)
+	return iconSize, COUNT_NUMBER_WIDTH, COUNT_ICON_GAP, groupWidth, totalWidth, groupGap
 end
 
 local function normalizeRole(role)
@@ -364,11 +365,11 @@ local function layoutCountFrame(frame)
 	if not frame then
 		return
 	end
-	local iconSize, numberWidth, iconGap, groupWidth = countMetrics()
+	local iconSize, numberWidth, iconGap, groupWidth, _, groupGap = countMetrics()
 	local slots = roleCountSlots(frame)
 	for index, role in ipairs(ROLE_ORDER) do
 		local slot = slots[role]
-		local left = (index - 1) * (groupWidth + COUNT_GROUP_GAP)
+		local left = (index - 1) * (groupWidth + groupGap)
 		if slot and slot.num then
 			slot.num:ClearAllPoints()
 			formatCountFont(slot.num)
@@ -450,7 +451,7 @@ local function layoutDisplay(display)
 		return
 	end
 	-- Row binding and role painting share this fixed geometry. Keep data updates
-	-- immediate without reanchoring every icon and retracking every count font.
+	-- independent of reanchoring every icon and retracking every count font.
 	display:SetSize(math.max(countWidth, memberWidth),
 		math.max(countHeight, iconSize, 18))
 
@@ -516,13 +517,17 @@ local function layoutDisplay(display)
 	display._gfRoleLayout = layout
 end
 
-function RD:Create(parent)
+function RD:Create(parent, options)
 	local display = CreateFrame("Frame", nil, parent)
 	local parentLevel = parent and parent.GetFrameLevel and parent:GetFrameLevel() or 0
 	display:SetFrameLevel((parentLevel or 0) + 4)
 
 	display.roleCount = createCountFrame(display)
 	display.roleCount:Hide()
+	-- Only the recruitment footer opts in; pooled browse rows stay immediate.
+	if options and options.animateCounts and GF.UI and GF.UI.CreateCountTransition then
+		display.countTransition = GF.UI.CreateCountTransition(display.roleCount)
+	end
 
 	display.meetingStoneRoles = CreateFrame("Frame", nil, display)
 	display.meetingStoneRoles.icons = {}
@@ -616,7 +621,12 @@ local function showCounts(display, projection)
 	for _, role in ipairs(ROLE_ORDER) do
 		local slot = roleCountSlots(display.roleCount)[role]
 		if slot and slot.num then
-			slot.num:SetText(tostring(projection.counts[role]))
+			local value = tostring(projection.counts[role])
+			if display.countTransition then
+				display.countTransition:SetCountText(slot.num, value, projection.disabled)
+			else
+				slot.num:SetText(value)
+			end
 			slot.num:SetTextColor(
 				countColor.r or countColor[1] or 1,
 				countColor.g or countColor[2] or 1,

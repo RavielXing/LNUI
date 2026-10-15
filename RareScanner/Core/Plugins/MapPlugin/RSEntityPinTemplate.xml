@@ -3,7 +3,7 @@
 
   <Script file="RSEntityPinMixin.lua"/>
   
-  <Frame name="RSEntityPinTemplate" mixin="RSEntityPinMixin" virtual="true">
+  <Button name="RSEntityPinTemplate" mixin="RSEntityPinMixin" virtual="true">
 		<Size>
 			<AbsDimension x="18" y="18"/>
 		</Size>
@@ -26,8 +26,21 @@
 					</Anchors>
 		        </Texture>
 			</Layer>
+			<Layer level="OVERLAY" textureSubLevel="7">
+				<Texture parentKey="HighlightRing" file="Interface\Minimap\UI-Minimap-Ping-Expand" alphaMode="ADD" alpha="0" hidden="true">
+					<Size x="28" y="28"/>
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Texture" relativePoint="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
 		</Layers>
 		<Animations>
+			<AnimationGroup parentKey="HighlightRingAnim" setToFinalAlpha="false" looping="REPEAT">
+				<Scale childKey="HighlightRing" duration="1.0" order="1" fromScaleX="0.8" fromScaleY="0.8" toScaleX="1.8" toScaleY="1.8"/>
+				<Alpha childKey="HighlightRing" duration="0.3" order="1" fromAlpha="0" toAlpha="0.8"/>
+				<Alpha childKey="HighlightRing" startDelay="0.3" duration="0.7" order="1" fromAlpha="0.8" toAlpha="0"/>
+			</AnimationGroup>
 	        <AnimationGroup parentKey="ShowPingAnim" setToFinalAlpha="false" looping="BOUNCE">
 	          <Alpha duration="0.1" order="1" fromAlpha="0" toAlpha="1"/>
 	          <Alpha startDelay="0.1" duration="0.5" order="1" fromAlpha="1" toAlpha="0"/>
@@ -50,6 +63,6 @@
 		    <OnEnter method="OnMouseEnter"/>
 		    <OnLeave method="OnMouseLeave"/>
 		</Scripts>
-	</Frame>
+	</Button>
   
 </Ui>

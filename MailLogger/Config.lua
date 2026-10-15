@@ -1,3 +1,4 @@
+
 local AddonName, Addon = ...
 
 local Config = Addon.Config
@@ -16,7 +17,7 @@ function SetWindow:Initialize()
     -- 创建SetWindow框体
     local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate")
     f:SetWidth(380)
-    f:SetHeight(450)
+    f:SetHeight(510)
     f:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
         edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -57,14 +58,14 @@ function SetWindow:Initialize()
     do -- 创建框体标题栏纹理
         local t = f:CreateTexture(nil, "ARTWORK")
         t:SetTexture("Interface/DialogFrame/UI-DialogBox-Header")
-        t:SetWidth(600)
+        t:SetWidth(360)
         t:SetHeight(64)
         t:SetPoint("TOP", f, 0, 12)
         f.texture = t
     end
     do -- 创建框体标题
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-        t:SetText(string.format("|cFFFF6633" .. AddonName .. "|r" .. " v" .. Addon.Version .. " 快跑兄弟修复版"))
+        t:SetText(string.format("|cFFFF6633" .. AddonName .. "|r" .. " v" .. Addon.Version))
         t:SetPoint("TOP", f.texture, 0, -14)
     end
 --[[do -- 創建作者信息及下載鏈接
@@ -563,4 +564,32 @@ function SetWindow:Initialize()
         l:Disable()
 		l:SetPoint("TOPLEFT", 40, -392)
 	end
+    do  -- 更新鏈接
+        local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft") -- 提示
+        t:SetText(L["|cFFFF33CCFeedback & Update: |r"])
+        t:SetWidth(300)
+        t:SetPoint("TOPLEFT", 40, -405)
+        local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate") -- 鏈接
+        e:SetWidth(295)
+        e:SetHeight(25)
+        e:SetAutoFocus(false)
+        e:SetMaxLetters(500)
+        e:SetScript("OnEnterPressed", function(self)
+            self:ClearFocus()
+        end)
+        e:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+        e:SetScript("OnEscapePressed", function(self)
+            self:SetText(L["Feedback & Update Link"])
+            self:SetCursorPosition(0)
+            self:ClearFocus()
+        end)
+        e:SetScript("OnShow", function(self)
+            self:SetText(L["Feedback & Update Link"])
+            self:SetCursorPosition(0)
+            self:ClearFocus()
+        end)
+        e:SetPoint("TOPLEFT", 45, -425)
 end
+end
+
+--  

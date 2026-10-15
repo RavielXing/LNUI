@@ -445,7 +445,7 @@ if C_Engraving and C_Engraving.IsEngravingEnabled() then
   end)
 end
 
-if addonTable.Constants.IsRetail then--lnui
+if addonTable.Constants.IsRetail then
   -- Baganator.API.RegisterCornerWidget(addonTable.Locales.KEYSTONE_LEVEL, "keystone_level", function(KeystoneText, details)
     -- local level = details.itemLink:match("keystone:[^:]*:[^:]*:(%d+)")
     -- if not level then

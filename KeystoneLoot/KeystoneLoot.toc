@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][物品]|r KeystoneLoot
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 大米战利品查询
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 大米戰利品查詢
@@ -12,7 +12,7 @@
 ## Notes-ruRU: Отображает уровни предметов из подземелий М+
 ## Author: Selina Ruesch
 ## X-Email: selina.ruesch@gmail.com
-## Version: 2.18.2
+## Version: 2.18.4
 ## OptionalDeps: LibStub, EllesmereUI
 ## SavedVariables: KeystoneLootDB
 ## SavedVariablesPerCharacter: KeystoneLootCharDB

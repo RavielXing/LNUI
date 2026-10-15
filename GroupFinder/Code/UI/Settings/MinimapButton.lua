@@ -9,6 +9,8 @@ local initCustomButton
 local configureLibDBIconButton
 local scheduleLibDBIconRefresh
 local watchOptionalLibraries
+local syncEllesmereVisuals
+local watchButtonParent
 local ICON_TEX = GF.MINIMAP_ICON_TEXTURE or GF.ADDON_LOGO_TEXTURE
 local STYLE = GF.MINIMAP_BUTTON_STYLE
 local EDGE_PAD = 5
@@ -16,6 +18,29 @@ local STANDALONE_LEVEL_GAP = 2
 
 local queuedLoginTasks = {}
 local loginTaskFrame
+
+local function isEllesmereManaged(button)
+	local core = _G.EllesmereUI
+	local modules = type(core) == "table" and core._ModuleNS
+	local db = _G._EMM_DB
+	local profile = type(db) == "table" and db.profile
+	local minimap = type(profile) == "table" and profile.minimap
+	local buttons = _G._EBS_CachedAddonButtons
+	if type(modules) ~= "table" or not modules.EllesmereUIMinimap
+		or type(minimap) ~= "table" or not minimap.enabled
+		or type(buttons) ~= "table"
+	then
+		return false
+	end
+	-- Membership, not installation, is the ownership signal. The EUI row
+	-- keeps buttons parented to Minimap, so the parent alone is insufficient.
+	for _, managed in ipairs(buttons) do
+		if managed == button then
+			return true
+		end
+	end
+	return false
+end
 
 local function getLauncherState()
 	return GF.LauncherStateService
@@ -48,7 +73,9 @@ local function runWhenPlayerIsReady(task)
 end
 
 local function applyIconVisual(button, pressed)
-	if not (button and button.icon) or button:GetParent() ~= Minimap then return end
+	if not (button and button.icon) then return end
+	if syncEllesmereVisuals and syncEllesmereVisuals(button) then return end
+	if button:GetParent() ~= Minimap then return end
 	local size = pressed and STYLE.pressedIconSize or STYLE.iconSize
 	local tint = pressed and STYLE.pressedTint or 1
 	button.icon:SetSize(size, size)
@@ -66,8 +93,92 @@ local function pressIcon()
 	applyIconVisual(btn, true)
 end
 
+local function installRingHover(button, highlight)
+	local motion = { value = 0, target = 0 }
+	local driver = CreateFrame("Frame", nil, button)
+	motion.driver = driver
+	driver:Hide()
+	button._gfMinimapHover = motion
+	function motion:Set(value, immediate)
+		if button:GetParent() ~= Minimap or isEllesmereManaged(button)
+			or button._gfMinimapDragging or not button:IsShown()
+			or (button.IsEnabled and not button:IsEnabled())
+		then value, immediate = 0, true end
+		if immediate then
+			self.value, self.target = value, value
+			driver:SetScript("OnUpdate", nil)
+			driver:Hide()
+		elseif value ~= self.target then
+			self.from, self.target, self.elapsed = self.value, value, 0
+			self.duration = STYLE.hoverDuration * math.abs(value - self.value)
+			if self.duration > 0 then
+				driver:SetScript("OnUpdate", function(_, elapsed)
+					self.elapsed = self.elapsed + math.max(0, elapsed)
+					local p = math.min(1, self.elapsed / self.duration)
+					self.value = self.from + (self.target - self.from) * p * p * (3 - 2 * p)
+					highlight:SetAlpha(self.value)
+					if p == 1 then driver:SetScript("OnUpdate", nil); driver:Hide() end
+				end)
+				driver:Show()
+			else
+				driver:SetScript("OnUpdate", nil)
+				driver:Hide()
+			end
+		end
+		highlight:SetAlpha(self.value)
+	end
+	motion:Set(0, true)
+	button:HookScript("OnEnter", function() motion:Set(1) end)
+	button:HookScript("OnLeave", function() motion:Set(0) end)
+	for _, event in ipairs({ "OnHide", "OnDisable" }) do
+		button:HookScript(event, function()
+			button._gfMinimapDragging = nil
+			motion:Set(0, true)
+		end)
+	end
+	button:HookScript("OnDragStart", function()
+		button._gfMinimapDragging = true
+		motion:Set(0, true)
+	end)
+	button:HookScript("OnDragStop", function() button._gfMinimapDragging = nil end)
+end
+
 local function styleButton(button)
 	if not (button and button.icon) then return end
+	if isEllesmereManaged(button) then
+		syncEllesmereVisuals(button)
+		return
+	end
+	if not button._gfNativeMinimapVisual then
+		local icon = button.icon
+		local points = {}
+		for index = 1, icon:GetNumPoints() do
+			points[index] = { icon:GetPoint(index) }
+		end
+		local native = {
+			width = button:GetWidth(), height = button:GetHeight(),
+			iconWidth = icon:GetWidth(), iconHeight = icon:GetHeight(),
+			iconPoints = points, iconCoords = { icon:GetTexCoord() },
+			iconColor = { icon:GetVertexColor() }, decorations = {},
+			highlight = button:GetHighlightTexture(),
+		}
+		if native.highlight then
+			native.highlightShown = native.highlight:IsShown()
+			native.highlightAlpha = native.highlight:GetAlpha()
+		end
+		for _, region in ipairs({ button:GetRegions() }) do
+			local texture = region.GetTexture and region:GetTexture()
+			if texture == 136430 or texture == 136467
+				or texture == "Interface\\Minimap\\MiniMap-TrackingBorder"
+				or texture == "Interface\\Minimap\\UI-Minimap-Background"
+			then
+				native.decorations[#native.decorations + 1] = {
+					region = region, shown = region:IsShown(), alpha = region:GetAlpha(),
+				}
+			end
+		end
+		button._gfNativeMinimapVisual = native
+	end
 	-- Only remove the two known LibDBIcon decorations, never collector artwork.
 	for _, region in ipairs({ button:GetRegions() }) do
 		local texture = region.GetTexture and region:GetTexture()
@@ -84,19 +195,88 @@ local function styleButton(button)
 		ring:SetSize(STYLE.ringWidth, STYLE.ringHeight)
 		ring:SetPoint("CENTER", button, "CENTER", 0, 0)
 		button._gfMinimapRing = ring
-		local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+		local highlight = button:CreateTexture(nil, "OVERLAY", nil, 1)
 		highlight:SetTexture(STYLE.ringTexture)
 		highlight:SetAllPoints(ring)
 		highlight:SetVertexColor(unpack(STYLE.highlightColor))
-		button:SetHighlightTexture(highlight, "ADD")
+		highlight:SetBlendMode("ADD")
+		button._gfMinimapHighlight = highlight
+		installRingHover(button, highlight)
 	end
+	local nativeHighlight = button._gfNativeMinimapVisual.highlight
+	if nativeHighlight then nativeHighlight:Hide(); nativeHighlight:SetAlpha(0) end
+	button._gfMinimapRing:Show()
+	button._gfMinimapHighlight:Show()
 	applyIconVisual(button, false)
+end
+
+syncEllesmereVisuals = function(button)
+	local managed = isEllesmereManaged(button)
+	if managed and not button._gfEllesmereVisuals then
+		button._gfEllesmereVisuals = true
+		if button._gfMinimapHover then button._gfMinimapHover:Set(0, true) end
+		if button._gfMinimapRing then button._gfMinimapRing:Hide() end
+		if button._gfMinimapHighlight then button._gfMinimapHighlight:Hide() end
+		local native = button._gfNativeMinimapVisual
+		if native then
+			-- Restore once, BEFORE EUI's SetParent caller snapshots/skins the
+			-- button. Later calls leave EUI's live geometry and artwork alone.
+			button:SetSize(native.width, native.height)
+			local icon = button.icon
+			icon:SetSize(native.iconWidth, native.iconHeight)
+			icon:ClearAllPoints()
+			for _, point in ipairs(native.iconPoints) do icon:SetPoint(unpack(point)) end
+			icon:SetTexCoord(unpack(native.iconCoords))
+			icon:SetVertexColor(unpack(native.iconColor))
+			for _, decoration in ipairs(native.decorations) do
+				decoration.region:SetAlpha(decoration.alpha)
+				if decoration.shown then decoration.region:Show() else decoration.region:Hide() end
+			end
+			if native.highlight then
+				native.highlight:SetAlpha(native.highlightAlpha)
+				if native.highlightShown then native.highlight:Show() else native.highlight:Hide() end
+				button:SetHighlightTexture(native.highlight, "ADD")
+			end
+		end
+	elseif not managed and button._gfEllesmereVisuals
+		and button:GetParent() == Minimap
+	then
+		button._gfEllesmereVisuals = nil
+		button:SetSize(STYLE.buttonSize, STYLE.buttonSize)
+		styleButton(button)
+	end
+	return managed
+end
+
+watchButtonParent = function(button)
+	if button._gfMinimapParentHook then return end
+	button._gfMinimapParentHook = true
+	local previousParent = button:GetParent()
+	-- Only our button is observed. EUI lays out both its row and flyout with
+	-- SetParent, including row refreshes that keep the same parent.
+	hooksecurefunc(button, "SetParent", function(owner)
+		local parent = owner:GetParent()
+		local returned = previousParent ~= Minimap and parent == Minimap
+		previousParent = parent
+		syncEllesmereVisuals(owner)
+		if owner:GetParent() ~= Minimap and owner._gfMinimapHover then
+			owner._gfMinimapHover:Set(0, true)
+		end
+		if owner == btn and (owner:GetParent() ~= Minimap or isEllesmereManaged(owner)) then
+			owner:SetScript("OnUpdate", nil)
+			owner._angle, owner._gfMinimapDragging = nil, nil
+		end
+		if returned and not isEllesmereManaged(owner) then
+			owner:SetSize(STYLE.buttonSize, STYLE.buttonSize)
+			styleButton(owner)
+		end
+	end)
 end
 
 local function formatTooltipAction(label, action)
 	local L = GF.L or {}
 	local fmt = L.MINIMAP_ACTION_FMT or "%s: %s"
-	return string.format(fmt, label or "", action or "")
+	return string.format(fmt, label or "", "|cffffffff" .. (action or "") .. "|r")
 end
 
 local function isMainFrameShown()
@@ -144,15 +324,25 @@ local function syncIconDBHide()
 	return iconDB
 end
 
-local function fillLauncherTooltip(tooltip)
+local function showLauncherTooltip(owner)
+	local tooltip = GameTooltip
 	local L = GF.L or {}
-	tooltip:AddLine(L.ADDON_NAME or "GroupFinder", 1, 1, 1)
+	local color = GF.NAV_NORMAL_TEXT_COLOR
+	-- Keep the shared tooltip's existing skin and font parameters in control.
+	tooltip:SetOwner(owner, "ANCHOR_LEFT")
+	tooltip:ClearLines()
+	tooltip:SetText(L.ADDON_NAME or "GroupFinder", color[1], color[2], color[3], 1, false)
 	tooltip:AddLine(formatTooltipAction(
 		L.MINIMAP_LEFT_CLICK or "Left-click", L.MINIMAP_TIP or ""),
-		1, 0.82, 0)
+		color[1], color[2], color[3], false)
 	tooltip:AddLine(formatTooltipAction(
 		L.MINIMAP_RIGHT_CLICK or "Right-click",
-		L.MINIMAP_CREATE or "Open Create Listing"), 1, 0.82, 0)
+		L.MINIMAP_CREATE or "Open Create Listing"), color[1], color[2], color[3], false)
+	tooltip:Show()
+end
+
+local function hideLauncherTooltip(owner)
+	if GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
 end
 
 local function createLauncherBroker(dataBroker)
@@ -170,7 +360,9 @@ local function createLauncherBroker(dataBroker)
 		OnClick = function(_, mouseButton)
 			GF.HandleMinimapClick(mouseButton)
 		end,
-		OnTooltipShow = fillLauncherTooltip,
+		-- LibDBIcon prioritizes OnTooltipShow and supplies its private tooltip.
+		OnEnter = showLauncherTooltip,
+		OnLeave = hideLauncherTooltip,
 	})
 	return ok and launcher or nil
 end
@@ -239,6 +431,7 @@ local function isStandaloneMinimapButton(button)
 		and Minimap
 		and type(button.GetParent) == "function"
 		and button:GetParent() == Minimap
+		and not isEllesmereManaged(button)
 end
 
 local function applyStandaloneFrameLayer(button)
@@ -273,7 +466,12 @@ local function applyLibDBIcon()
 	syncIconDBHide()
 	local methodName = isMinimapButtonEnabled() and "Show" or "Hide"
 	local setShown = ldbIcon[methodName]
-	if setShown then
+	local button = ldbIcon.GetMinimapButton and ldbIcon:GetMinimapButton(BROKER_NAME)
+	if button and syncEllesmereVisuals(button) then
+		-- LibDBIcon:Show also repositions; EUI owns positioning and the
+		-- grouped button's visibility. Its Show/Hide hooks track our intent.
+		if isMinimapButtonEnabled() then button:Show() else button:Hide() end
+	elseif setShown then
 		setShown(ldbIcon, BROKER_NAME)
 	end
 	if btn then
@@ -358,6 +556,15 @@ configureLibDBIconButton = function()
 		return
 	end
 	local button = ldbIcon:GetMinimapButton(BROKER_NAME)
+	if not button then return end
+	if not button._gfMinimapTooltipHooks then
+		button._gfMinimapTooltipHooks = true
+		for _, event in ipairs({ "OnHide", "OnDragStart" }) do
+			button:HookScript(event, hideLauncherTooltip)
+		end
+	end
+	watchButtonParent(button)
+	syncEllesmereVisuals(button)
 	if not isStandaloneMinimapButton(button) then
 		return
 	end
@@ -455,9 +662,14 @@ function MM:Apply()
 end
 
 local function updateDragAngle(button)
+	if not isStandaloneMinimapButton(button) then
+		button:SetScript("OnUpdate", nil)
+		return
+	end
 	local minimapX, minimapY = Minimap:GetCenter()
 	local cursorX, cursorY = GetCursorPosition()
 	local scale = Minimap:GetEffectiveScale()
+	if not minimapX or not minimapY or not cursorX or not cursorY or not scale or scale <= 0 then return end
 	cursorX, cursorY = cursorX / scale, cursorY / scale
 	button._angle = math.deg(math.atan2(
 		cursorY - minimapY, cursorX - minimapX))
@@ -465,7 +677,9 @@ local function updateDragAngle(button)
 end
 
 local function beginCustomButtonDrag(button)
+	if not isStandaloneMinimapButton(button) then return end
 	restoreIcon()
+	hideLauncherTooltip(button)
 	button:SetScript("OnUpdate", updateDragAngle)
 end
 
@@ -482,23 +696,9 @@ local function finishCustomButtonDrag(button)
 	end
 end
 
-local function showCustomButtonTooltip(owner)
-	local L = GF.L or {}
-	GF.UI.BeginGameTooltip(owner, "ANCHOR_LEFT")
-	GameTooltip:ClearLines()
-	GameTooltip:SetText(L.ADDON_NAME or "GroupFinder", 1, 1, 1)
-	GameTooltip:AddLine(formatTooltipAction(
-		L.MINIMAP_LEFT_CLICK or "Left-click", L.MINIMAP_TIP or ""),
-		1, 0.82, 0, false)
-	GameTooltip:AddLine(formatTooltipAction(
-		L.MINIMAP_RIGHT_CLICK or "Right-click",
-		L.MINIMAP_CREATE or "Open Create Listing"), 1, 0.82, 0, false)
-	GF.UI.ShowGameTooltip()
-end
-
-local function hideCustomButtonTooltip()
+local function hideCustomButtonTooltip(owner)
 	restoreIcon()
-	GameTooltip_Hide()
+	hideLauncherTooltip(owner)
 end
 
 local function placeAfterLogin()
@@ -522,7 +722,25 @@ local function createCustomMinimapButton()
 	local icon = button:CreateTexture(nil, "ARTWORK")
 	icon:SetTexture(ICON_TEX)
 	button.icon = icon
+	-- Standard decorations give EUI the same skin input as a LibDBIcon
+	-- button. They remain hidden under GroupFinder's standalone artwork.
+	icon:SetSize(18, 18)
+	icon:SetPoint("CENTER", button, "CENTER", 0, 0)
+	icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+	local border = button:CreateTexture(nil, "OVERLAY")
+	border:SetTexture(136430)
+	border:SetSize(50, 50)
+	border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+	local background = button:CreateTexture(nil, "BACKGROUND")
+	background:SetTexture(136467)
+	background:SetSize(24, 24)
+	background:SetPoint("CENTER", button, "CENTER", 0, 0)
+	local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetTexture(136477)
+	highlight:SetAllPoints(button)
+	button:SetHighlightTexture(highlight, "ADD")
 	styleButton(button)
+	watchButtonParent(button)
 	return button
 end
 
@@ -538,13 +756,16 @@ initCustomButton = function()
 
 	btn:SetScript("OnMouseDown", pressIcon)
 	btn:SetScript("OnMouseUp", restoreIcon)
-	btn:SetScript("OnHide", restoreIcon)
+	btn:SetScript("OnHide", function(owner)
+		finishCustomButtonDrag(owner)
+		hideCustomButtonTooltip(owner)
+	end)
 	btn:SetScript("OnDragStart", beginCustomButtonDrag)
 	btn:SetScript("OnDragStop", finishCustomButtonDrag)
 	btn:SetScript("OnClick", function(_, button)
 		GF.HandleMinimapClick(button)
 	end)
-	btn:SetScript("OnEnter", showCustomButtonTooltip)
+	btn:SetScript("OnEnter", showLauncherTooltip)
 	btn:SetScript("OnLeave", hideCustomButtonTooltip)
 
 	if GF.ApplyFrameStrata then

@@ -8,6 +8,9 @@ local RSConstants = private.NewLib("RareScannerConstants")
 -- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner general libraries
+local RSTextTags = private.ImportLib("RareScannerTextTags")
+
 ---============================================================================
 -- DEBUG MODE
 ---============================================================================
@@ -218,6 +221,14 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = AL["MAP_MENU_SHOW_HONORED_DEAD_CONTAINERS"] };
 }
 
+if (RSTextTags) then
+	for _, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
+		if (minieventData.text) then
+			minieventData.text = RSTextTags.ParseText(minieventData.text)
+		end
+	end
+end
+
 ---============================================================================
 -- World events
 ---============================================================================
@@ -296,7 +307,8 @@ RSConstants.TRACKING_SYSTEM = {
 	UNIT_TARGET = 3,
 	CHAT_EMOTE = 4,
 	AURA = 5,
-	TOAST_EVENT = 6
+	TOAST_EVENT = 6,
+	SOFT_INTERACT = 7
 }
 
 ---============================================================================
@@ -318,6 +330,10 @@ RSConstants.PROFILE_DEFAULTS = {
 			scanOnRacingQuest = true,
 			scanWorldmapVignette = true,
 			scanWithMacro = false,
+			scanWithMacroPerChar = false,
+			scanSoftInteract = false,
+			pingTarget = false,
+			originalSoftInteractCVars = false,
 			autoHideButtonInstances = false,
 			ignoreCompletedEntities = true,
 			showMaker = true,
@@ -805,6 +821,7 @@ RSConstants.RARES_RITUAL_SITES_4 = {260203,260204,263897,263490}
 RSConstants.RARES_RITUAL_SITES_8 = {259971,260209,263463,263361}
 RSConstants.CONTAINERS_COILED_ISLE_CHAPTER2 = {644791,642021,642322,644681}
 RSConstants.RARES_TEMPLE_INCURSION = {260898,260900,260897,260903}
+RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639}
 
 -- NPCs that spawn after completing an event
 RSConstants.NPCS_WITH_PRE_EVENT = {
@@ -1122,7 +1139,7 @@ RSConstants.NPCS_WITH_PRE_NPCS = {
 
 -- 156480 Next door entity inside Torghast
 -- 155660 Summons from the Depths
-RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064 }
+RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064, 261514, 261586, 263576 }
 RSConstants.IGNORED_VIGNETTES_CONTAINERS = { 370467, 370466, 376210, 250642, 239887, 253216, 253224, 253228, 267925, 267927, 500687 }
 RSConstants.IGNORED_FRIENDLY_NPCS = { 227984 }
 RSConstants.NPCS_WITH_EVENT_VIGNETTE = { 72156, 154154, 154330, 164547, 164477, 160629, 175012, 157833, 166398, 164064, 162829, 157964, 162844, 171317, 170774, 162849, 170301, 170302, 170711, 170634, 170731, 172862, 172577, 158025, 158278, 170303, 179684, 179791, 179805, 177444, 180246, 179108, 179853, 179755, 179768, 179779, 179460, 179851, 179735, 169827, 203280, 213665, 129904, 90217, 91579, 91892, 96072, 97653, 95872, 98299, 150191, 153898, 149653, 150468, 154148, 153928, 90244  }

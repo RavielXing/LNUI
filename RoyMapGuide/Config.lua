@@ -240,6 +240,9 @@ local function CreateMainFrame()
 
     if not rawget(ns.L, "changelog") then
         ns.L["changelog"] = [[
+【2026.10.14】v1.7.2
+・添加12.1.5支持
+
 【2026.8.17】v1.7.1
 ・补充地下堡毒瀑深渊
 ・补充诅咒狂潮活动刷新位置

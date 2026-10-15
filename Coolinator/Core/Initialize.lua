@@ -1,29 +1,19 @@
 ---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
-if CallbackRegistryMixin then
-  addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
-  if addonTable.CallbackRegistry then
-    if addonTable.CallbackRegistry.OnLoad then
-      addonTable.CallbackRegistry:OnLoad()
-    end
-    if addonTable.CallbackRegistry.GenerateCallbackEvents and addonTable.Constants and addonTable.Constants.Events then
-      addonTable.CallbackRegistry:GenerateCallbackEvents(addonTable.Constants.Events)
-    end
-  end
-else
-  addonTable.CallbackRegistry = {}
-end
+addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
+addonTable.CallbackRegistry:OnLoad()
+addonTable.CallbackRegistry:GenerateCallbackEvents(addonTable.Constants.Events)
 
 local hidden = CreateFrame("Frame")
 hidden:Hide()
 addonTable.hiddenFrame = hidden
 
 local function ImportExisting()
-  if not addonTable.Utilities.GetSpecID or not addonTable.Core.GetExistingLayoutName
-     or not addonTable.Config.Get or not addonTable.Core.GenerateCoolinatorLayoutFromExisting then
-    return false
+  if not C_CooldownViewer then
+    return
   end
+
   local spec = addonTable.Utilities.GetSpecID()
   local existing = addonTable.Core.GetExistingLayoutName()
   local assignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
@@ -44,7 +34,6 @@ local function ImportExisting()
 end
 
 function addonTable.Core.AutoGenerateLayout(name)
-  if not addonTable.Core.GenerateDefaultCDMLayout then return end
   local spec = addonTable.Utilities.GetSpecID()
   local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)
   if not designs[spec] then
@@ -71,31 +60,15 @@ function addonTable.Core.Initialize()
   CreateFrame("Frame", "CoolinatorPrimaryGroupAnchor")
 
   addonTable.State.UsingMasque = C_AddOns.IsAddOnLoaded("Masque") and addonTable.Config.Get(addonTable.Config.Options.USE_MASQUE)
-end
 
-local function GetCDMActiveLayout()
-  local id = CooldownViewerSettings.layoutManager.activeLayoutID
-  local layout = CooldownViewerSettings.layoutManager.layouts[id]
-  return layout and layout.layoutName
-end
-
-local function ValidateCDM()
-  if GetCDMActiveLayout() ~= "Coolinator (" .. CooldownViewerUtil.GetCurrentClassAndSpecTag() .. ")" then
-    addonTable.State.CDM = nil
-    addonTable.Dialogs.ShowConfirm(addonTable.Locales.SPEC_MISMATCH_IN_BLIZZARD_CDM, RELOADUI, CANCEL, ReloadUI)
-    return false
-  end
-  return true
+  addonTable.Skins.Initialize()
 end
 
 local function TriggerUpdate()
-  if not addonTable.Core.GetFont or not addonTable.Core.AutoGenerateLayout
-     or not addonTable.Core.GenerateSpellOverrides or not addonTable.Core.GetCurrentDesign
-     or not addonTable.Core.ApplyPresets or not addonTable.Core.GetCDMMappingAuras
-     or not addonTable.Core.StoreKeyBindings then
+  if not addonTable.Core.GetCurrentDesign or not addonTable.Core.GetCDMOrderAurasOnly then
+    -- 文件尚未加载完毕（例如登录后被插件管理器动态加载），跳过本次更新
     return
   end
-  addonTable.CallbackRegistry:TriggerEvent("CDMUpdating", true)
   addonTable.CurrentNumberFont = addonTable.Core.GetFont()
 
   addonTable.Core.AutoGenerateLayout()
@@ -106,7 +79,6 @@ local function TriggerUpdate()
     addonTable.Core.ApplyPresets(layout)
     addonTable.State.CDM = {auraMap = addonTable.Core.GetCDMMappingAuras()}
     addonTable.State.Bindings = addonTable.Core.StoreKeyBindings()
-    addonTable.CallbackRegistry:TriggerEvent("CDMUpdating", false)
     addonTable.CallbackRegistry:TriggerEvent("Layout")
     addonTable.CallbackRegistry:TriggerEvent("Designer.Layout")
   end
@@ -133,10 +105,13 @@ frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
 frame:RegisterEvent("LOADING_SCREEN_ENABLED")
 frame:RegisterEvent("PVP_MATCH_STATE_CHANGED") -- Cooldowns sometimes reset on this event (PvP Shuffle rounds)
 frame:RegisterUnitEvent("UNIT_PET", "player")
+if C_EventUtils.IsEventValid("ACTIVE_TALENT_GROUP_CHANGED") then
+  frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+end
 frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   if eventName == "ADDON_LOADED" and data1 == "Coolinator" then
     addonTable.Core.Initialize()
-  elseif eventName == "TRAIT_CONFIG_UPDATED" or eventName == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or eventName == "GROUP_FORMED" then
+  elseif eventName == "TRAIT_CONFIG_UPDATED" or eventName == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or eventName == "GROUP_FORMED" or eventName == "ACTIVE_TALENT_GROUP_CHANGED" then
     TriggerUpdate()
   elseif eventName == "SPELL_UPDATE_ICON" then
     addonTable.CallbackRegistry:TriggerEvent("Update.SpellIcons", data1)
@@ -154,12 +129,13 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
     addonTable.State.Bindings = addonTable.Core.StoreKeyBindings()
     addonTable.CallbackRegistry:TriggerEvent("Update.KeyBindings")
   elseif eventName == "SPELLS_CHANGED" then
-    if addonTable.Core.GetCurrentDesign and addonTable.Core.GetCDMOrderAurasOnly then
-      local layout = addonTable.Core.GetCurrentDesign()
-      addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
-      if layout then
-        addonTable.CallbackRegistry:TriggerEvent("Update.SpellsDisplay")
-      end
+    if not addonTable.Core.GetCurrentDesign then
+      return
+    end
+    local layout = addonTable.Core.GetCurrentDesign()
+    addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
+    if layout then
+      addonTable.CallbackRegistry:TriggerEvent("Update.SpellsDisplay")
     end
   elseif eventName == "UNIT_PET" then
     addonTable.CallbackRegistry:TriggerEvent("Layout")
@@ -174,33 +150,36 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   end
 end)
 
-EventUtil.ContinueOnPlayerLogin(function()
-  if not addonTable.Core.GetFont then return end
+-- 登录初始化。注意：如果插件是在玩家登录之后才被插件管理器动态加载
+-- （例如老农插件中心里中途勾选启用），ContinueOnPlayerLogin 会在
+-- Initialize.lua 的主chunk尚未执行完时就立即回调，此时 TOC 中排在本文件
+-- 之后的文件（定义了 GetCDMOrderAurasOnly 等函数）还没有加载，直接调用
+-- 会报 "attempt to call a nil value" 并中断主chunk，导致排在本文件末尾的
+-- GetCurrentDesign 等函数永远定义不了。因此这里在函数缺失时推迟一帧重试。
+local loginRetryCount = 0
+local function PlayerLoginInit()
+  if not addonTable.Core.GetCDMOrderAurasOnly then
+    loginRetryCount = loginRetryCount + 1
+    if loginRetryCount < 100 then
+      C_Timer.After(0, PlayerLoginInit)
+    end
+    return
+  end
+
   addonTable.CurrentNumberFont = addonTable.Core.GetFont()
-  if addonTable.Core.GetCDMOrderAurasOnly then
-    addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
+  addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
+  addonTable.SpellEquivalence = addonTable.Core.GenerateSpellOverrides()
+
+  addonTable.Core.AutoGenerateLayout()
+  local layout = addonTable.Core.GetCurrentDesign()
+  if layout then
+    addonTable.Core.ApplyPresets(layout)
   end
-  if addonTable.Core.GenerateSpellOverrides then
-    addonTable.SpellEquivalence = addonTable.Core.GenerateSpellOverrides()
-  end
-  if addonTable.Core.AutoGenerateLayout then
-    addonTable.Core.AutoGenerateLayout()
-  end
-  if addonTable.Core.GetCurrentDesign then
-    local layout = addonTable.Core.GetCurrentDesign()
-    if layout and addonTable.Core.ApplyPresets then
-      addonTable.Core.ApplyPresets(layout)
-    end
-  end
-  if addonTable.Utilities.InitFrameWithMixin then
-    if addonTable.Display and addonTable.Display.LayoutManagerNextMixin then
-      addonTable.Display.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.LayoutManagerNextMixin)
-    end
-    if addonTable.Designer and addonTable.Designer.LayoutManagerMixin then
-      addonTable.Designer.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.LayoutManagerMixin)
-    end
-  end
-end)
+
+  addonTable.Display.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.LayoutManagerNextMixin)
+  addonTable.Designer.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.LayoutManagerMixin)
+end
+EventUtil.ContinueOnPlayerLogin(PlayerLoginInit)
 
 local startupFrame = CreateFrame("Frame")
 startupFrame:RegisterEvent("VARIABLES_LOADED")
@@ -212,11 +191,9 @@ startupFrame:SetScript("OnEvent", function(_, eventName)
   startupFrame:UnregisterEvent(eventName)
   seen = seen - 1
   if seen == 0 then
-    if ImportExisting and ImportExisting() then
-      if addonTable.Core.GetCurrentDesign and addonTable.Core.ApplyPresets then
-        local layout = addonTable.Core.GetCurrentDesign()
-        addonTable.Core.ApplyPresets(layout)
-      end
+    if ImportExisting() then
+      local layout = addonTable.Core.GetCurrentDesign()
+      addonTable.Core.ApplyPresets(layout)
     end
 
     C_CVar.SetCVar("cooldownViewerEnabled", "0")
@@ -226,7 +203,6 @@ startupFrame:SetScript("OnEvent", function(_, eventName)
 end)
 
 function addonTable.Core.GetCurrentDesign()
-  if not addonTable.Utilities.GetSpecID or not addonTable.Config.Get then return end
   local spec = addonTable.Utilities.GetSpecID()
   local assignment = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)[spec]
   local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)

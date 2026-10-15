@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes: Legion
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 地图标记-军团再临
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 地圖標記-軍團再臨
@@ -8,8 +8,9 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 156
+## Version: 157
 ## Notes: Legion Notes
+## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
 ## X-Embeds: Ace3
 ## SavedVariables: HandyNotes_LegionDB

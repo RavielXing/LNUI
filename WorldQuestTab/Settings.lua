@@ -385,6 +385,7 @@ end
 
 _M.WQT_SettingsColorMixin = CreateFromMixins(_M.WQT_SettingsBaseMixin);
 
+local TWO_PI = math.pi * 2.0;
 function _M.WQT_SettingsColorMixin:OnLoad()
 	_M.WQT_SettingsBaseMixin.OnLoad(self);
 
@@ -395,7 +396,7 @@ function _M.WQT_SettingsColorMixin:OnLoad()
 	end);
 
 	CooldownFrame_SetDisplayAsPercentage(self.ExampleRing.Ring, 0.35);
-	self.ExampleRing.Pointer:SetRotation(0.65*6.2831);
+	self.ExampleRing.Pointer:SetRotation(0.65 * TWO_PI);
 	self.ExampleRing.Ring:Show();
 end
 
@@ -1177,14 +1178,147 @@ function _M.WQT_SettingsFrameMixin:Init()
 			end
 		end
 
-		do -- 12.1.04
-			StartVersionCategory("12.1.04");
-			AddSection(ChangelogSections.Fixes, {
-				"1.修复了按住 Alt 右键点击“不喜欢任务”时出现的一个错误";
-				"2.修复了在战斗中点击自定义赏金板时可能出现的一个错误";
-				"3.可能修复了 WQTab 中名为 ShouldShowMawBuffs 的错误。但愿如此";
-				"4.对任务列表更新做了一些性能改进";
+		-- do -- 
+		-- 	StartVersionCategory("");
+		-- 	AddSection(ChangelogSections.Intro, { });
+		-- 	AddSection(ChangelogSections.New, { });
+		-- 	AddSection(ChangelogSections.Changes, { });
+		-- 	AddSection(ChangelogSections.Fixes, { });
+		-- end
+
+		do -- 12.1.05
+			StartVersionCategory("12.1.05");
+			AddSection(ChangelogSections.Intro, {
+				"12.1.5版本补丁更新";
 			});
+		end
+	end -- Changelog
+
+	do -- Profiles
+		local category = self.dataContainer:AddCategory("PROFILES", _L:Get("PROFILES"), not CATEGORY_DEFAULT_EXPANDED);
+
+		do -- Active Profile
+			local data = category:AddDropdown("CURRENT_PROFILE", _L:Get("CURRENT_PROFILE"), _L:Get("CURRENT_PROFILE_TT"), function() return WQT_Profiles:GetProfiles() end);
+			data:SetGetValueFunction(function() return WQT.db.char.activeProfile; end);
+			data:SetValueChangedFunction(function(value)
+				if (value == WQT_Profiles:GetActiveProfileId()) then return; end
+				WQT_Profiles:Load(value);
+			end);
+		end
+
+		do -- Profile Name
+			local data = category:AddTextInput("PROFILE_NAME", _L:Get("PROFILE_NAME"), _L:Get("PROFILE_NAME_TT"));
+			data:SetGetValueFunction(function() return WQT_Profiles:GetActiveProfileName(); end);
+			data:SetValueChangedFunction(function(value) return WQT_Profiles:ChangeActiveProfileName(value); end);
+			data:SetIsVisibleFunction(function() return not WQT_Profiles:DefaultIsActive() end);
+		end
+
+		do -- Create Profile
+			local data = category:AddButton("CREATE_PROFILE", _L:Get("NEW_PROFILE"), _L:Get("NEW_PROFILE_TT"));
+			data:SetValueChangedFunction(function() return WQT_Profiles:CreateNew(); end);
+		end
+
+		do -- Reset Profile
+			local data = category:AddConfirmButton("RESET_PROFILE", _L:Get("RESET_PROFILE"), _L:Get("RESET_PROFILE_TT"));
+			data:SetValueChangedFunction(function() return WQT_Profiles:ResetActive(); end);
+		end
+
+		do -- Remove Profile
+			local data = category:AddConfirmButton("REMOVE_PROFILE", _L:Get("REMOVE_PROFILE"), _L:Get("REMOVE_PROFILE_TT"));
+			data:SetValueChangedFunction(function() return WQT_Profiles:Delete(WQT_Profiles:GetActiveProfileId()); end);
+			data:SetIsVisibleFunction(function() return not WQT_Profiles:DefaultIsActive() end);
+		end
+	end -- Profiles
+
+	do -- General
+		local category = self.dataContainer:AddCategory("GENERAL", GENERAL, CATEGORY_DEFAULT_EXPANDED);
+
+		do -- Default Tab
+			local data = category:AddCheckbox("DEFAULT_TAB", _L:Get("DEFAULT_TAB"), _L:Get("DEFAULT_TAB_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.general.defaultTab; end);
+			data:SetValueChangedFunction(function(value) WQT.settings.general.defaultTab = value; end);
+		end
+
+		do -- Save Filters
+			local data = category:AddCheckbox("SAVE_FILTERS", _L:Get("SAVE_SETTINGS"), _L:Get("SAVE_SETTINGS_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.general.saveFilters; end);
+			data:SetValueChangedFunction(function(value) WQT.settings.general.saveFilters = value; end);
+		end
+
+		do -- Precise Filters
+			local data = category:AddCheckbox("PRECISE_FILTERS", _L:Get("PRECISE_FILTER"), _L:Get("PRECISE_FILTER_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.general.preciseFilters; end);
+			data:SetValueChangedFunction(function(value)
+				for i=1, 3 do
+					if (not WQT:IsUsingFilterNr(i)) then
+						WQT:SetAllFilterTo(i, not value);
+					end
+				end
+				WQT.settings.general.preciseFilters = value;
+			end);
+		end
+
+		do -- Auto Emissary
+			local data = category:AddCheckbox("AUTO_EMISARRY", _L:Get("AUTO_EMISARRY"), _L:Get("AUTO_EMISARRY_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.general.autoEmisarry; end);
+			data:SetValueChangedFunction(function(value) WQT.settings.general.autoEmisarry = value; end);
+		end
+
+		do -- Custom Tooltip
+			local data = category:AddCheckbox("CUSTOM_TOOLTIP", _L:Get("CUSTOM_TOOLIP"), _L:Get("CUSTOM_TOOLIP_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.general.useCustomTooltip; end);
+			data:SetValueChangedFunction(function(value)
+				WQT.settings.general.useCustomTooltip = value;
+				WQT:UpdateActiveGameTooltip();
+			end);
+			data:MarkAsSuggestReload();
+		end
+
+		do -- Zone Quests
+			local enumZoneQuests = addon.variables:GetZoneQuestsEnum();
+			local options = {
+				CreateDropdownOption(enumZoneQuests.zone, _L:Get("ZONE_QUESTS_ZONE"), _L:Get("ZONE_QUESTS_ZONE_TT"));
+				CreateDropdownOption(enumZoneQuests.neighbor, _L:Get("ZONE_QUESTS_VISIBLE"), _L:Get("ZONE_QUESTS_VISIBLE_TT"));
+				CreateDropdownOption(enumZoneQuests.expansion, _L:Get("ZONE_QUESTS_EXPANSION"), _L:Get("ZONE_QUESTS_EXPANSION_TT"));
+			};
+		
+			local data = category:AddDropdown("ZONE_QUESTS", _L:Get("ZONE_QUESTS"), _L:Get("ZONE_QUESTS_TT"), options);
+			data:SetGetValueFunction(function() return WQT.settings.general.zoneQuests; end);
+			data:SetValueChangedFunction(function(value) WQT.settings.general.zoneQuests = value; end);
+		end
+
+		do -- Old Expanpansions
+			local subCategory = category:AddSubCategory("GENERAL_OLDCONTENT", _L:Get("PREVIOUS_EXPANSIONS"), not CATEGORY_DEFAULT_EXPANDED);
+
+			do -- SL Calling Board
+				local data = subCategory:AddCheckbox("CALLINGS_BOARD", _L:Get("CALLINGS_BOARD"), _L:Get("CALLINGS_BOARD_TT"));
+				data:SetGetValueFunction(function() return WQT.settings.general.sl_callingsBoard; end);
+				data:SetValueChangedFunction(function(value) WQT.settings.general.sl_callingsBoard = value; end);
+			end
+
+			do -- Generic Anima
+				local data = subCategory:AddCheckbox("GENERIC_ANIMA", _L:Get("GENERIC_ANIMA"), _L:Get("GENERIC_ANIMA_TT"));
+				data:SetGetValueFunction(function() return WQT.settings.general.sl_genericAnimaIcons; end);
+				data:SetValueChangedFunction(function(value) WQT.settings.general.sl_genericAnimaIcons = value; end);
+			end
+			
+			do -- Bounty Counter
+				local data = subCategory:AddCheckbox("BOUNTY_COUNTER", _L:Get("EMISSARY_COUNTER"), _L:Get("EMISSARY_COUNTER_TT"));
+				data:SetGetValueFunction(function() return WQT.settings.general.bountyCounter; end);
+				data:SetValueChangedFunction(function(value) WQT.settings.general.bountyCounter = value; end);
+			end
+			
+			do -- Bounty Reward
+				local data = subCategory:AddCheckbox("BOUNTY_REWARD", _L:Get("EMISSARY_REWARD"), _L:Get("EMISSARY_REWARD_TT"));
+				data:SetGetValueFunction(function() return WQT.settings.general.bountyReward; end);
+				data:SetValueChangedFunction(function(value) WQT.settings.general.bountyReward = value; end);
+			end
+			
+			do -- Bounty Only
+				local data = subCategory:AddCheckbox("BOUNTY_SELECTED_ONLY", _L:Get("EMISSARY_SELECTED_ONLY"), _L:Get("EMISSARY_SELECTED_ONLY_TT"));
+				data:SetGetValueFunction(function() return WQT.settings.general.bountySelectedOnly; end);
+				data:SetValueChangedFunction(function(value) WQT.settings.general.bountySelectedOnly = value; end);
+			end
 		end
 	end -- General
 

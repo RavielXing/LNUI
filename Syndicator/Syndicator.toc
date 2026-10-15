@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][物品]|r Syndicator
 ## Title-zhCN:|cff19CCF9[LNui][物品]|r 背包物品同步
 ## Title-zhTW:|cff19CCF9[LNui][物品]|r 背包物品同步
@@ -8,7 +8,7 @@
 ## Category: 物品
 ## Category-zhCN: 物品
 ## Category-zhTW: 物品
-## Version: 286
+## Version: 287
 ## Author: plusmouse
 ## SavedVariables: SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
 
@@ -26,6 +26,8 @@ Core\SlashCmd.lua
 Core\Initialize.lua
 
 Options\Initialize.lua
+
+API\Main.lua
 
 Tracking\BagCache.lua
 Tracking\MailCache.lua
@@ -50,5 +52,3 @@ Search\OfflineList.xml
 Search\SearchEverywhere.lua
 Search\UI\Builder.lua
 Search\Utilities.lua
-
-API\Main.lua

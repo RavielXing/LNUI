@@ -1,4 +1,4 @@
-## Interface: 120105,120100
+## Interface: 120105
 ## Title:|cff19CCF9[LNui][地图]|r HandyNotes_WorldMapButton
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 标记一键开关
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 標記一鍵開關
@@ -7,15 +7,18 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 20260914.01-Release
+## Version: 20261014.01-Release
 ## Notes: Adds a Button to the Worldmap that can toggle HandyNotes Icons
 ## Notes-deDE: Fügt der Weltkarte einen Button hinzu, mit dem HandyNotes Icons umgeschaltet werden können
 ## Notes-ruRU: Добавляет кнопку на карту мира, которая может переключать значки HandyNotes
 ## Author: fuba
+## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
 ## X-Curse-Project-ID: 298530
 ## X-Wago-ID: q96dVqGO
 ## X-Category: |cffff8000fuba
+## Category-enUS: |cffff8000fuba
+## Category-deDE: |cffff8000fuba
 
 #@no-lib-strip@
 # Library files

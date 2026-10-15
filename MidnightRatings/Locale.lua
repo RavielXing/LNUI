@@ -7,9 +7,6 @@ local L = setmetatable({}, {
     end
 })
 
--- =========================================================================
--- English (Default)
--- =========================================================================
 L["PANEL_TITLE"] = "Percentage Ratings Settings"
 L["DISPLAY_OPTIONS"] = "1. Display Options"
 L["APPEND_MODE"] = "Append: +100 Haste (3.00%)"
@@ -39,7 +36,6 @@ L["COMPARISON_CHANGES"] = "changes will occur"
 L["COMPARISON_REPLACE"] = "replace this item"
 L["COMPARISON_EQUIPPED"] = "currently equipped"
 L["RESET_SUCCESS"] = "Database has been reset to defaults."
-
 
 if locale == "zhCN" then
     L["PANEL_TITLE"] = "Percentage Ratings设置"
@@ -73,9 +69,6 @@ if locale == "zhCN" then
     L["RESET_SUCCESS"] = "数据库已重置为默认值。"
 end
 
--- =========================================================================
--- Traditional Chinese (zhTW)
--- =========================================================================
 if locale == "zhTW" then
     L["PANEL_TITLE"] = "Percentage Ratings設定"
     L["DISPLAY_OPTIONS"] = "1. 顯示選項"

@@ -92,37 +92,15 @@ local EQUIP_LOC_MAX_SOCKETS = {
 --- 计算结果缓存
 --------------------
 -- 装等染色文本缓存 (键为物品链接+装等; 升级/附魔/宝石都会改变链接, 天然不存在脏数据)
--- 为控制内存占用, 各缓存按插入顺序设置条目上限, 超限时淘汰最旧条目
--- (键多为长物品链接字符串, 长时间游戏会积累大量唯一链接, 必须限制)
 local coloredItemLevelCache = {}
-local coloredItemLevelOrder = {}
 local itemUpgradeInfoCache = {}
-local itemUpgradeInfoOrder = {}
 local averageItemLevelCache = nil
 local toyInfoCache = {}
-local toyInfoOrder = {}
 local playerToyCache = {}
-local playerToyOrder = {}
-
-local COLOR_CACHE_MAX_SIZE = 400     -- 装等染色文本缓存上限
-local UPGRADE_CACHE_MAX_SIZE = 200   -- 升级信息缓存上限 (该API开销大, 保留稍多条目)
-local TOY_CACHE_MAX_SIZE = 256       -- 玩具缓存上限
-
-local function CacheSet(cache, order, key, value, maxSize)
-    if cache[key] == nil then
-        order[#order + 1] = key
-        if #order > maxSize then
-            cache[table.remove(order, 1)] = nil
-        end
-    end
-    cache[key] = value
-end
 
 function Utils.InvalidateItemCaches()
     wipe(coloredItemLevelCache)
-    wipe(coloredItemLevelOrder)
     wipe(itemUpgradeInfoCache)
-    wipe(itemUpgradeInfoOrder)
     averageItemLevelCache = nil
 end
 
@@ -140,7 +118,7 @@ function Utils.GetToyInfoCached(itemID)
         return cached or nil
     end
     local info = C_ToyBox.GetToyInfo(itemID)
-    CacheSet(toyInfoCache, toyInfoOrder, itemID, info or false, TOY_CACHE_MAX_SIZE)
+    toyInfoCache[itemID] = info or false
     return info
 end
 
@@ -150,7 +128,7 @@ function Utils.PlayerHasToyCached(itemID)
         return cached
     end
     local has = PlayerHasToy(itemID)
-    CacheSet(playerToyCache, playerToyOrder, itemID, has, TOY_CACHE_MAX_SIZE)
+    playerToyCache[itemID] = has
     return has
 end
 
@@ -303,10 +281,9 @@ function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
         for _, line in ipairs(tooltipInfo.lines) do
             local lineText = line.leftText:gsub("[, ]", "")
-            -- 行颜色只取一次, 原代码在每条属性内循环中重复生成 (每行11次), 开销无谓
-            local color = line.leftColor:GenerateHexColorNoAlpha()
             for i, stat in ipairs(ITEM_STATS) do
                 local value = tonumber(lineText:match("%+([0-9]+)".._G[stat]:gsub(" ", "")))
+                local color = line.leftColor:GenerateHexColorNoAlpha()
 
                 if value and color ~= "808080" then
                     if not primaryStat and line.type == Enum.TooltipDataLineType.None and (stat == "ITEM_MOD_STRENGTH_SHORT" or stat == "ITEM_MOD_AGILITY_SHORT" or stat == "ITEM_MOD_INTELLECT_SHORT") then
@@ -385,7 +362,7 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
             local itemUpgradeInfo = itemUpgradeInfoCache[itemLink]
             if itemUpgradeInfo == nil then
                 itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
-                CacheSet(itemUpgradeInfoCache, itemUpgradeInfoOrder, itemLink, itemUpgradeInfo or false, UPGRADE_CACHE_MAX_SIZE)
+                itemUpgradeInfoCache[itemLink] = itemUpgradeInfo or false
             end
             if itemUpgradeInfo and itemUpgradeInfo.trackStringID then
                 if not (ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.ignoreLegacy") and itemUpgradeInfo.maxLevel == 0) then
@@ -461,7 +438,7 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     end
 
     local result = format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, itemLevel)
-    CacheSet(coloredItemLevelCache, coloredItemLevelOrder, cacheKey, result, COLOR_CACHE_MAX_SIZE)
+    coloredItemLevelCache[cacheKey] = result
     return result
 end
 
@@ -689,9 +666,7 @@ end
 
 function Utils:NEW_TOY_ADDED()
     wipe(toyInfoCache)
-    wipe(toyInfoOrder)
     wipe(playerToyCache)
-    wipe(playerToyOrder)
 end
 
 function Utils:PLAYER_LEVEL_CHANGED()

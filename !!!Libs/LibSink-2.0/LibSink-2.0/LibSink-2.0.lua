@@ -1,5 +1,5 @@
 local SINK20 = "LibSink-2.0"
-local SINK20_MINOR = 120000
+local SINK20_MINOR = 120001
 
 local sink = LibStub:NewLibrary(SINK20, SINK20_MINOR)
 if not sink then return end
@@ -68,7 +68,7 @@ L.NOTINCHANNEL = "LibSink: %s (Sending to channel '%s' failed, you're not in it)
 
 do
 	local l = GetLocale()
-if l == "zhCN" then
+	if l == "zhCN" then
 		L.DEFAULT = "默认"
 		L.CHAT = "聊天"
 		L.NONE = "无"
@@ -210,6 +210,7 @@ local function color_strip(a, b, c)
 end
 
 local function channel(addon, text)
+	-- Sanitize the text, remove all color codes & icons
 	text = gsub(text, "(|c%x%x%x%x%x%x%x%x)(.-)(|r)", color_strip)
 	text = gsub(text, "|T.-|t", "")
 	local loc = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea
@@ -247,7 +248,11 @@ do
 			text = format("\124cff%02x%02x%02x%s\124r", (r or 0) * 255, (g or 0) * 255, (b or 0) * 255, text)
 		end
 		if icon then text = "\124T"..icon..":15:15:0:0:64:64:4:60:4:60\124t "..text end
-		RaidNotice_AddMessage(RaidWarningFrame, text, white)
+		if RaidWarningUtil and RaidWarningUtil.AddMessage then
+			RaidWarningUtil.AddMessage(text, white)
+		else
+			RaidNotice_AddMessage(RaidWarningFrame, text, white)
+		end
 	end
 end
 
@@ -287,6 +292,7 @@ local function pour(addon, text, r, g, b, ...)
 	if not func and sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20OutputSink then
 		local h = sink.storageForAddon[addon].sink20OutputSink
 		func = sink.handlers[h]
+		-- If this sink is not available now, find one manually.
 		if customHandlersEnabled[h] and not customHandlersEnabled[h]() then
 			func = nil
 		end
@@ -383,6 +389,8 @@ do
 						return "Default"
 					end
 					if tostring(key) == "nil" then
+						-- Means AceConsole wants to list the output option,
+						-- so we should show which sink is currently used.
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
 					if key == "ScrollArea" then
@@ -422,6 +430,7 @@ do
 		return options["Ace2"][addon]
 	end
 
+	-- Ace3 options data table format
 	local function getAce3SinkOptions(key, opts)
 		local name, desc, hidden = unpack(opts)
 		args["Ace3"][key] = {
@@ -445,6 +454,8 @@ do
 						return "Default"
 					end
 					if tostring(key) == "nil" then
+						-- Means AceConsole wants to list the output option,
+						-- so we should show which sink is currently used.
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
 					if key == "ScrollArea" then
@@ -561,7 +572,7 @@ do
 			error(format("There's already a sink by the short name %q.", shortName))
 		end
 		sinks[shortName] = {name, desc}
-
+		-- Save it for library upgrades.
 		if not sink.registeredSinks then sink.registeredSinks = {} end
 		sink.registeredSinks[shortName] = sinks[shortName]
 
@@ -593,6 +604,7 @@ function sink.SetSinkStorage(addon, storage)
 	sink.storageForAddon[addon] = storage
 end
 
+-- Sets a sink override for -all- addons, librarywide.
 function sink:SetSinkOverride(override)
 	assert(type(override) == "string" or override == nil)
 	if override and not sink.handlers[override] then
@@ -601,6 +613,7 @@ function sink:SetSinkOverride(override)
 	sink.override = override
 end
 
+-- Put this at the bottom, because we need the local functions to exist first.
 local handlers = {
 	SCT = sct,
 	MikSBT = msbt,
@@ -611,10 +624,13 @@ local handlers = {
 	RaidWarning = rw,
 	None = noop,
 }
-
+-- Overwrite any handler functions from the old library
 for k, v in next, handlers do
 	sink.handlers[k] = v
 end
+
+-----------------------------------------------------------------------
+-- Embed handling
 
 sink.embeds = sink.embeds or {}
 

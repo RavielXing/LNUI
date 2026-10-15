@@ -138,7 +138,7 @@ function IIOItemInfoOverlayMixin:SetItemData(itemLink, tooltipInfo, itemLevel, p
         expacID, setID, isCraftingReagent = C_Item.GetItemInfo(itemLink)
 
         dataReady = itemName ~= nil
-        isCosmetic = IsCosmeticItem(itemLink)
+        isCosmetic = C_Item.IsCosmeticItem(itemLink)
 
         local bonding, spellKnown
         if tooltipInfo and tooltipInfo.type == Enum.TooltipDataType.Item and tooltipInfo.lines then
@@ -530,8 +530,7 @@ end
 local BaganatorButtons
 
 do
-    -- 弱键: 按钮被销毁后自动移除记录, 防止钩子表长期持有已销毁按钮的强引用造成内存泄漏
-    local hooked = setmetatable({}, { __mode = "k" })
+    local hooked = {}
 
     -- Baganator 按钮特征: 同时拥有 SetItemDetails 和 SetItemFiltered
     local function IsBaganatorItemButton(button)

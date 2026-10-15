@@ -195,6 +195,7 @@ local function initializeAllowedRuntime()
 	call(GF.LaonongModule, "Init")
 	call(GF.NavCatalogOverlay, "Initialize")
 	call(GF.VersionDiscoveryService, "Init")
+	call(GF.GroupItemLevelAdmission, "Init")
 	call(GF.MythicPlusServices, "Init")
 	call(GF.MythicPlusAnnouncementChatFilter, "Init")
 	call(GF.InstanceGatewayService, "Init")
@@ -681,11 +682,7 @@ function handlers.LFG_LIST_APPLICANT_UPDATED(applicantID)
 end
 
 local function refreshGroupMinimumItemLevelAdmission()
-	local changed = call(
-		GF.GroupItemLevelAdmission, "OnSourceChanged") == true
-	if changed then
-		call(GF.FilterPanel, "OnGroupMinimumItemLevelChanged")
-	end
+	call(GF.GroupItemLevelAdmission, "OnSourceChanged")
 end
 
 local function refreshRosterSurfaces(_, event)
@@ -693,6 +690,7 @@ local function refreshRosterSurfaces(_, event)
 	call(GF.Apply, "OnGroupRosterChanged")
 	call(GF.MainFrame, "OnGroupRosterChanged", event)
 	call(GF.JoinAnnounce, "OnGroupRosterChanged")
+	call(GF.FloatButton, "RefreshRosterTooltip")
 end
 
 local function handleRosterChange(event)
@@ -746,6 +744,7 @@ local function refreshRequestedRoleSurfaces()
 	if lfgDispatchIsSuspended() then
 		return
 	end
+	call(GF.FloatButton, "RefreshRosterTooltip")
 	local currentGroupChanged = call(
 		GF.CurrentGroupProjection, "OnRolesChanged") == true
 	if currentGroupChanged then

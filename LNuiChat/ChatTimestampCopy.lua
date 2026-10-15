@@ -41,7 +41,7 @@ local cleanPatterns = {
     {pattern = "|T.-|t", replace = ""},
     {pattern = "|K.-|k", replace = "*"},
     {pattern = "|c%x%x%x%x%x%x%x%x|H(item:.-)|h.-|h%s-|r", func = function(link)
-        local name = GetItemInfo(link)
+        local name = C_Item.GetItemInfo(link)
         return name or "[物品]"
     end},
     {pattern = "|c(%x%x%x%x%x%x%x%x)|H(spell:.-)|h(.-)|h%s-|r", replace = "%3"},

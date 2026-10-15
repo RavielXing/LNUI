@@ -144,6 +144,19 @@ local function formatDuration(milliseconds)
 	return string.format("%d:%02d", math.floor(totalSeconds / 60), totalSeconds % 60)
 end
 
+local function formatRemainingTime(data, run)
+	local timeLimit = tonumber(data.timeLimit or (data.dungeon and data.dungeon.timeLimit))
+	local durationMS = tonumber(run and run.durationMS)
+	if not timeLimit or timeLimit <= 0 or not durationMS or durationMS <= 0 then
+		return "--"
+	end
+	-- Use the same whole-second completion time shown in the preceding row.
+	local remainingSeconds = math.floor(timeLimit) - math.floor(durationMS / 1000)
+	local absoluteSeconds = math.abs(remainingSeconds)
+	return string.format("%s%02d:%02d", remainingSeconds < 0 and "-" or "",
+		math.floor(absoluteSeconds / 60), absoluteSeconds % 60)
+end
+
 local function getSingleDungeonScoreColor(score, fallback)
 	local cache = GF.MythicPlusRatingCache
 	local rules = GF.MYTHIC_PLUS_SCORE_COLOR_RULE or {}
@@ -983,10 +996,12 @@ local function addDungeonTooltipLines(tooltip, data, secureReady)
 	end
 	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_BEST_RUN_SCORE_LABEL) or "最佳评分",
 		scoreText, 1, 0.82, 0, 1, 0.82, 0)
-	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_TOOLTIP_BEST_COMPLETION) or "最佳通关",
-		run and formatDuration(run.durationMS) or "--", 1, 0.82, 0, 1, 1, 1)
-	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_TOOLTIP_BEST_LEVEL) or "最佳层数",
+	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_TOOLTIP_BEST_LEVEL) or "通关层数",
 		highestLevel and tostring(highestLevel) or "--", 1, 0.82, 0, 1, 1, 1)
+	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_TOOLTIP_BEST_COMPLETION) or "通关时间",
+		run and formatDuration(run.durationMS) or "--", 1, 0.82, 0, 1, 1, 1)
+	tooltip:AddDoubleLine((GF.L and GF.L.MPLUS_TOOLTIP_REMAINING_TIME) or "剩余时间",
+		formatRemainingTime(data, run), 1, 0.82, 0, 1, 1, 1)
 	tooltip:AddLine(" ")
 	if GF.MythicPlusTeleportService then
 		GF.MythicPlusTeleportService:AddTooltipLines(tooltip, data, {

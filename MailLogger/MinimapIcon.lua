@@ -1,11 +1,10 @@
 local _, Addon = ...
+
 local L = Addon.L
 local MinimapIcon = Addon.MinimapIcon
 local Output = Addon.Output
-local IsButtonDown = false
 
--- 初始化标志，防止动态加载时重复创建
-MinimapIcon.initialized = false
+local IsButtonDown = false
 
 if LibStub and LibStub:GetLibrary("LibDataBroker-1.1", true) and LibStub:GetLibrary("LibDBIcon-1.0", true) then
 	Addon.LDB = LibStub("LibDataBroker-1.1")
@@ -14,13 +13,13 @@ else
 	Addon.LDB = nil
 	Addon.LDBIcon = nil
 end
+
 local LDB = Addon.LDB
 local LDBIcon = Addon.LDBIcon
 
 if LDB and LDBIcon then
-	-- LDB 小地图图标
+	-- LDB Minimap button 
 	function MinimapIcon:InitBroker()
-        if MinimapIcon.initialized then return end
 		local texture = "Interface\\MINIMAP\\TRACKING\\Mailbox"
 		MinimapIcon.Broker = LDB:NewDataObject("MailLogger", {
 			type = "launcher",
@@ -33,7 +32,6 @@ if LDB and LDBIcon then
 		MinimapIcon.minimap.minimapPos = Addon.Config.MinimapIconAngle or 345
 		LDBIcon:Register("MailLogger", MinimapIcon.Broker, MinimapIcon.minimap)
 		MinimapIcon:ShowMinimap()
-        MinimapIcon.initialized = true
 	end
 
 	function MinimapIcon:ShowMinimap()
@@ -45,12 +43,6 @@ if LDB and LDBIcon then
 	end
 
 	function MinimapIcon:MinimapOnClick(button)
-		if not Output.background then
-			Addon.SetWindow:Initialize()
-			Addon.Output:Initialize()
-			Addon.Calendar:Initialize()
-		end
-		
 		if IsShiftKeyDown() then
 			if button == "LeftButton" then
 				Output.background:ClearAllPoints()
@@ -60,10 +52,10 @@ if LDB and LDBIcon then
 				Addon.SetWindow.background:ClearAllPoints()
 				Addon.SetWindow.background:SetPoint("CENTER", -210, 0)
 			elseif button == "RightButton" then
-				LDBIcon:Hide("MailLogger")
+				LDB:Hide("MailLogger")
 				MinimapIcon.minimap.minimapPos = 345
 				Addon.Config.MinimapIconAngle = 345
-				LDBIcon:Show("MailLogger")
+				LDB:Show("MailLogger")
 			end
 		else
 			if button == "LeftButton" then
@@ -91,24 +83,17 @@ if LDB and LDBIcon then
 			end
 		end
 	end
-
-	-- ========== LDB 提示框：紧贴按钮右侧 ==========
-	function MinimapIcon:MinimapOnEnter(tooltip)
-		local tip = tooltip or GameTooltip
-		tip:ClearLines()
-		-- 固定锚点：图标右侧，紧贴显示
-		tip:SetOwner(self, "ANCHOR_RIGHT", 2, 0)
-		tip:AddLine("MailLogger", 1, 1, 1)
-		tip:AddLine("邮件、交易自动记录", 0.8, 0.8, 0.8)
-		tip:AddLine(" ")
-		tip:AddLine("|cFF00FF00左键点击|r 进入交易历史记录")
-		tip:AddLine("|cFF00FF00右键点击|r 进入设置界面")
-		tip:AddLine("|cFF00FF00Shift+左键|r 恢复日志窗口位置")
-		tip:AddLine("|cFF00FF00Shift+右键|r 恢复小地图图标位置")
-		tip:Show()
+	function MinimapIcon:MinimapOnEnter()
+		GameTooltip:AddLine("MailLogger:")
+		GameTooltip:AddLine(L["|cFF00FF00Left Click|r to Open Log Frame"])
+		GameTooltip:AddLine(L["|cFF00FF00Right Click|r to Open Config Frame"])
+		GameTooltip:AddLine(L["|cFF00FF00Shift+Left|r to Restore Log Frame Position"])
+		GameTooltip:AddLine(L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"])
+		GameTooltip:Show()
 	end	
+	-- LDB END ]]--
 else
-	-- 原生可拖动小地图按钮
+	-- 環形移動小地圖按鈕
 	function Addon:UpdatePosition(pos)
 		local angle = math.rad(pos or 345)
 		local x, y = math.cos(angle), math.sin(angle)
@@ -137,43 +122,44 @@ else
 		Addon:UpdatePosition(pos)
 	end
 
+	-- 小地圖按鈕初始化
 	function MinimapIcon:Initialize()
-        if MinimapIcon.initialized then return end
-		local b = CreateFrame("Button", "MailLoggerMinimapIcon", Minimap, "SecureActionButtonTemplate")
+		local b = CreateFrame("Button", "MailLoggerMinimapIcon", Minimap)
+
 		b:SetFrameStrata("HIGH")
 		b:SetToplevel(true)
-		if b.SetFixedFrameStrata then
+		if b.SetFixedFrameStrata then -- Classic support
 			b:SetFixedFrameStrata(true)
 		end
 		b:SetFrameLevel(8)
-		if b.SetFixedFrameLevel then
+		if b.SetFixedFrameLevel then -- Classic support
 			b:SetFixedFrameLevel(true)
 		end
 		b:SetSize(31, 31)
-		b:SetHighlightTexture(136477)
+		b:SetHighlightTexture(136477) --"Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
 		b.overlay = b:CreateTexture(nil, "OVERLAY")
 		b.overlay:SetSize(53, 53)
-		b.overlay:SetTexture(136430)
+		b.overlay:SetTexture(136430) --"Interface\\Minimap\\MiniMap-TrackingBorder"
 		b.overlay:SetPoint("TOPLEFT")
 		b.background = b:CreateTexture(nil, "BACKGROUND")
 		b.background:SetSize(20, 20)
-		b.background:SetTexture(136467)
+		b.background:SetTexture(136467) --"Interface\\Minimap\\UI-Minimap-Background"
 		b.background:SetPoint("TOPLEFT", 7, -5)
 		b.icon = b:CreateTexture(nil, "ARTWORK")
 		b.icon:SetSize(17, 17)
 		b.icon:SetTexture("Interface\\MINIMAP\\TRACKING\\Mailbox")
 		b.icon:SetPoint("TOPLEFT", 7, -6)
 
+
 		b:EnableMouse(true)
 		b:SetMovable(true)
+
 		b:RegisterForDrag("LeftButton")
 		b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-
 		b:SetScript("OnDragStart", function()
 			b:StartMoving()
 			IsButtonDown = true
 			b:SetScript("OnUpdate", UpdateMapBtn)
-			GameTooltip:Hide()
 		end)
 		b:SetScript("OnDragStop", function()
 			b:StopMovingOrSizing()
@@ -187,40 +173,27 @@ else
 		end)
 		b:SetScript("OnMouseUp", function(self)
 			b.background:SetTexCoord(0, 1, 0, 1)
-			IsButtonDown = false
 		end)
-
-		-- ========== 原生按钮提示框：紧贴按钮右侧 ==========
 		b:SetScript("OnEnter", function(self)
-			if not self:IsMouseOver() then return end
-			GameTooltip:ClearLines()
-			-- 固定在按钮右侧，偏移极小，紧贴显示
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 2, 0)
-			GameTooltip:AddLine("MailLogger", 1, 1, 1)
-			GameTooltip:AddLine("邮件、交易自动记录", 0.8, 0.8, 0.8)
-			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine("|cFF00FF00左键点击|r 进入交易历史记录")
-			GameTooltip:AddLine("|cFF00FF00右键点击|r 进入设置界面")
-			GameTooltip:AddLine("|cFF00FF00Shift+左键|r 恢复日志窗口位置")
-			GameTooltip:AddLine("|cFF00FF00Shift+右键|r 恢复小地图图标位置")
-			GameTooltip:Show()
-		end)
-
-		b:SetScript("OnLeave", function(self)
-			C_Timer.After(0.1, function()
-				if not self:IsMouseOver() then
-					GameTooltip:Hide()
+			if not IsButtonDown then
+				if b:GetLeft() and b:GetLeft()<400 then
+					GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
+				else
+					GameTooltip:SetOwner(b,"ANCHOR_LEFT")
 				end
-			end)
-		end)
-
-		b:SetScript("OnClick", function(self, button)
-			if not Output.background then
-				Addon.SetWindow:Initialize()
-				Addon.Output:Initialize()
-				Addon.Calendar:Initialize()
+				GameTooltip:AddLine("MailLogger:")
+				GameTooltip:AddLine(L["|cFF00FF00Left Click|r to Open Log Frame"])
+				GameTooltip:AddLine(L["|cFF00FF00Right Click|r to Open Config Frame"])
+				GameTooltip:AddLine(L["|cFF00FF00Shift+Left|r to Restore Log Frame Position"])
+				GameTooltip:AddLine(L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"])
+				GameTooltip:Show()
 			end
-			
+		end)
+		b:SetScript("OnLeave", function(self)
+			IsButtonDown = false
+			GameTooltip:Hide()
+		end)
+		b:SetScript("OnClick", function(self, button)
 			if IsShiftKeyDown() then
 				if button == "LeftButton" then
 					Output.background:ClearAllPoints()
@@ -260,6 +233,5 @@ else
 			end
 		end)
 		self.Minimap = b
-        MinimapIcon.initialized = true
 	end
 end

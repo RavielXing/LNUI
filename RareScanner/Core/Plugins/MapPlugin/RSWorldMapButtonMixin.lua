@@ -9,6 +9,7 @@ local ADDON_NAME, private = ...
 -- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSTextTags = private.ImportLib("RareScannerTextTags")
 
 -- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
@@ -198,11 +199,12 @@ function RSWorldMapButtonMixin:SetupMenu()
 		
 		for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
 			if (minieventData.npcs and RSUtils.Contains(minieventData.mapIDs, mapID)) then
+				local eventText = RSTextTags.ParseText(minieventData.text)
 				local text
 				if (minieventData.atlas) then
-					text = "|A:"..minieventData.atlas..":18:18::::|a "..minieventData.text
+					text = "|A:"..minieventData.atlas..":18:18::::|a "..eventText
 				else
-					text = "|T"..minieventData.texture..":18:18::::|a "..minieventData.text
+					text = "|T"..minieventData.texture..":18:18::::|a "..eventText
 				end
 				
 				local npcsMinievents = npcsSubmenu:CreateCheckbox(text, 
@@ -247,27 +249,31 @@ function RSWorldMapButtonMixin:SetupMenu()
 		local numNpcs = RSUtils.GetTableLength(npcIDsWithNames)
 		local inInstance = IsInInstance()
 		local playerMapID = C_Map.GetBestMapForUnit("player")
+		local hasActiveRouteInMap = RSRoute.HasActiveRoute() and not RSRoute.IsCompleted() and RSRoute.GetActiveRouteMapID() == mapID
+		local canStartRoute = not inInstance and numNpcs > 1 and playerMapID and playerMapID == mapID
 
-		if (not inInstance and numNpcs > 1 and playerMapID and playerMapID == mapID) then
+		if (canStartRoute or hasActiveRouteInMap) then
 			npcsSubmenu:CreateDivider()
-			npcsSubmenu:CreateTitle(AL["MAP_MENU_ROUTES_TITLE"] or "Rutas:")
+			npcsSubmenu:CreateTitle(AL["MAP_MENU_ROUTES_TITLE"])
 
-			local routeText = (RSRoute.HasActiveRoute() and not RSRoute.IsCompleted()) and AL["MAP_MENU_REFRESH_ROUTE"] or AL["MAP_MENU_START_ROUTE"]
-			local startRouteBtn = npcsSubmenu:CreateButton("|TInterface\\Minimap\\Tracking\\FlightMaster:16:16|t "..routeText, function()
-				RSRoute.ToggleOrRestartRoute()
-			end)
-			startRouteBtn:SetEnabled(function() 
-				if (not RSConfigDB.IsShowingNpcs()) then
-					return false
-				end
-				
-				if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then
-					local targets = RSRoute.GetRoutableTargets(mapID)
-					return targets and #targets > 1
-				end
-				
-				return true
-			end)
+			if (canStartRoute) then
+				local routeText = hasActiveRouteInMap and AL["MAP_MENU_REFRESH_ROUTE"] or AL["MAP_MENU_START_ROUTE"]
+				local startRouteBtn = npcsSubmenu:CreateButton("|TInterface\\Minimap\\Tracking\\FlightMaster:16:16|t "..routeText, function()
+					RSRoute.ToggleOrRestartRoute()
+				end)
+				startRouteBtn:SetEnabled(function() 
+					if (not RSConfigDB.IsShowingNpcs()) then
+						return false
+					end
+					
+					if (not RSRoute.HasActiveRoute() or RSRoute.IsCompleted()) then
+						local targets = RSRoute.GetRoutableTargets(mapID)
+						return targets and #targets > 1
+					end
+					
+					return true
+				end)
+			end
 
 			local cancelRouteBtn = npcsSubmenu:CreateButton("|TInterface\\RAIDFRAME\\ReadyCheck-NotReady:16:16|t "..AL["MAP_MENU_CANCEL_ROUTE"], function()
 				RSRoute.CancelRoute()
@@ -484,11 +490,12 @@ function RSWorldMapButtonMixin:SetupMenu()
 	
 		for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
 			if (minieventData.containers and RSUtils.Contains(minieventData.mapIDs, mapID)) then
+				local eventText = RSTextTags.ParseText(minieventData.text)
 				local text
 				if (minieventData.atlas) then
-					text = "|A:"..minieventData.atlas..":18:18::::|a "..minieventData.text
+					text = "|A:"..minieventData.atlas..":18:18::::|a "..eventText
 				else
-					text = "|T"..minieventData.texture..":18:18::::|a "..minieventData.text
+					text = "|T"..minieventData.texture..":18:18::::|a "..eventText
 				end
 				
 				local containerMinievent = containersSubmenu:CreateCheckbox(text, 

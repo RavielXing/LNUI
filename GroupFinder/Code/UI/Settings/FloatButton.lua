@@ -26,6 +26,7 @@ local icon
 local floatingEye
 local statusHost
 local statusFadeElapsed
+local countTransition
 local applicantText
 local groupText
 local restrictedFadeTicker
@@ -54,6 +55,8 @@ local GROUP_COUNT_OFFSET_X = STYLE.groupOffset
 local TOOLTIP_ICON_SIZE = 16
 local TOOLTIP_MIN_WIDTH = 160
 local TOOLTIP_LINE_SPACING = 6
+local TOOLTIP_ROLE_SIZE = GF.TOOLTIP_ROLE_ICON_SIZE or 18
+local TOOLTIP_ROLE_ORDER = { "TANK", "HEALER", "DAMAGER" }
 local FLOAT_TOOLTIP_OFFSET_Y = -(GF.TOOLTIP_BUTTON_TOP_GAP or 4)
 local TEAMUP_ATLASES = GF.TEAMUP_INLINE_ATLASES or {}
 local FLOAT_RESTRICTED_ALPHA = 0.15
@@ -74,6 +77,8 @@ local function syncFloatingLayerLevels()
 	if not btn then
 		return
 	end
+	-- Keep the launcher above ordinary windows after every satellite refresh.
+	btn:SetFrameStrata("TOOLTIP")
 	local baseLevel = btn:GetFrameLevel() or 0
 	if visualHost then
 		visualHost:SetFrameLevel(baseLevel + 1)
@@ -221,6 +226,24 @@ local function getActiveListingTitle()
 	return title
 end
 
+local function getTooltipActivityTitle(fallback)
+	local session, snapshot = GF.RecruitmentSession, GF.SearchResultSnapshot
+	if not (session and session.GetActive and snapshot and snapshot.GetPrimaryActivityID
+		and snapshot.GetActivityInfo and snapshot.ReadField) then
+		return fallback
+	end
+	-- Read the active activity, independent of the current navigation selection
+	-- and the user-written listing title; hovering must not build navigation UI.
+	local entry = session:GetActive()
+	local activityID = snapshot.GetPrimaryActivityID(entry)
+	local activity = activityID and snapshot.GetActivityInfo(entry, activityID)
+	for _, field in ipairs({ "fullName", "shortName" }) do
+		local name = snapshot.ReadField(activity, field)
+		if type(name) == "string" and name ~= "" then return name end
+	end
+	return fallback
+end
+
 local function canManageActiveListing()
 	if GF.RecruitmentSession and GF.RecruitmentSession.IsBusy and GF.RecruitmentSession:IsBusy() then
 		return false
@@ -316,6 +339,7 @@ local function updateRestrictedVisualState(snapshot, immediate)
 		restricted and FLOAT_RESTRICTED_ALPHA or 1,
 		immediate)
 	if restricted then
+		if countTransition then countTransition:Reset() end
 		if type(GameTooltip_Hide) == "function" then
 			GameTooltip_Hide()
 		end
@@ -373,6 +397,33 @@ end
 
 local function formatTooltipRight(count, unit)
 	return string.format("%s |cff9d9d9d%s|r", formatCount(count), unit or "")
+end
+
+local function formatRecruitmentRoster()
+	local panel = GF.ApplicantsPanel
+	local snapshot = panel and panel.GetActiveRoleSummarySnapshot
+		and panel:GetActiveRoleSummarySnapshot()
+	if not snapshot then return "--" end
+	local atlases = GF.SEASON_DUNGEON_ROLE_ATLAS or {}
+	local parts = {}
+	local function roleIcon(atlas)
+		return atlas and CreateAtlasMarkup(atlas, TOOLTIP_ROLE_SIZE, TOOLTIP_ROLE_SIZE) or ""
+	end
+	if snapshot.mode == "enumerate_roles" then
+		local slots = GF.BROWSE_ROW_MEMBER_MAX_ICONS or 5
+		for _, role in ipairs(TOOLTIP_ROLE_ORDER) do
+			for _ = 1, math.min(snapshot.counts[role] or 0, slots - #parts) do
+				parts[#parts + 1] = roleIcon(atlases[role])
+			end
+		end
+		local empty = roleIcon(GF.BROWSE_ROW_MEMBER_EMPTY_SLOT_ATLAS or atlases.DEFAULT)
+		while #parts < slots do parts[#parts + 1] = empty end
+		return table.concat(parts, " ")
+	end
+	for _, role in ipairs(TOOLTIP_ROLE_ORDER) do
+		parts[#parts + 1] = string.format("%s %s", formatCount(snapshot.counts[role]), roleIcon(atlases[role]))
+	end
+	return table.concat(parts, "   ")
 end
 
 local function resetFloatingTooltipLayout(tooltip)
@@ -522,6 +573,7 @@ end
 
 local function resetStatusFade()
 	statusFadeElapsed = nil
+	if countTransition then countTransition:Reset() end
 	if statusHost then
 		statusHost:SetScript("OnUpdate", nil)
 		statusHost:SetAlpha(0)
@@ -842,7 +894,16 @@ local function setStatusTextShown(text, shown, count)
 	if text then
 		text:SetShown(shown)
 		if shown then
-			text:SetText(formatCount(count))
+			local value = formatCount(count)
+			if countTransition then
+				-- Entry/restriction fades own the whole surface. Animate individual
+				-- counts only after that surface is fully visible and expanded.
+				local immediate = motion.progress < 1 or statusHost:GetAlpha() < 1
+					or (visualHost and visualHost:GetAlpha() < 1)
+				countTransition:SetCountText(text, value, immediate)
+			else
+				text:SetText(value)
+			end
 		end
 	end
 end
@@ -907,9 +968,21 @@ local function showTooltip(owner)
 	local applicantCount, activeListing = getApplicantStatusCount()
 	local applicantUnit = activeListing and (L.FLOAT_APPLICANTS_UNIT or "人") or (L.FLOAT_APPLICATION_GROUPS_UNIT or "队")
 	local groupCount = getGroupCount()
+	local title = L.ADDON_NAME or "魔兽集合石"
+	local status = L.FLOAT_STATUS_IDLE or "空闲"
+	local r, g, b = 0.78, 0.78, 0.78
+	if activeListing then
+		title = getTooltipActivityTitle(title)
+		status = L.FLOAT_STATUS_RECRUITING or "招募中"
+		r, g, b = 1, 0.82, 0
+	elseif applicantCount > 0 then
+		status = L.FLOAT_STATUS_APPLYING or "申请中"
+		r, g, b = 1, 0.82, 0
+	end
 	GameTooltip:ClearLines()
 	applyFloatingTooltipLayout(GameTooltip)
-	GameTooltip:AddLine(L.ADDON_NAME or "魔兽集合石", 1, 0.82, 0, true)
+	-- TextRight1 uses the same native body font as the application/group labels.
+	GameTooltip:AddDoubleLine(title, status, 1, 0.82, 0, r, g, b)
 	GameTooltip:AddDoubleLine(
 		formatTooltipLeft("applicant", L.FLOAT_APPLICATIONS_LABEL or "申请"),
 		formatTooltipRight(applicantCount, applicantUnit),
@@ -918,7 +991,8 @@ local function showTooltip(owner)
 	)
 	GameTooltip:AddDoubleLine(
 		formatTooltipLeft("group", L.FLOAT_GROUPS_LABEL or "队伍"),
-		formatTooltipRight(groupCount, L.FLOAT_GROUPS_UNIT or "组"),
+		activeListing and formatRecruitmentRoster()
+			or formatTooltipRight(groupCount, L.FLOAT_GROUPS_UNIT or "组"),
 		0.78, 0.78, 0.78,
 		1, 1, 1
 	)
@@ -926,6 +1000,14 @@ local function showTooltip(owner)
 		GF.UI.ShowGameTooltip()
 	else
 		GameTooltip:Show()
+	end
+end
+
+function FB:RefreshRosterTooltip()
+	-- Roster events must not open a tooltip or load the workspace in the background.
+	if btn and btn:IsShown() and GameTooltip and GameTooltip:IsShown()
+		and GameTooltip:IsOwned(btn) then
+		showTooltip(btn)
 	end
 end
 
@@ -1337,6 +1419,12 @@ function FB:Init()
 		groupText:SetTextColor(1, 1, 1)
 		groupText:SetJustifyH("CENTER")
 		groupText:SetJustifyV("MIDDLE")
+	end
+	if GF.UI.CreateCountTransition then
+		countTransition = GF.UI.CreateCountTransition(statusHost, function(text)
+			-- Keep the centered anchor, including when the new value gains digits.
+			text:SetWidth(math.max(18, getTextWidth(text, 8)))
+		end)
 	end
 
 	btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")

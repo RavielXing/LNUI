@@ -44,7 +44,7 @@ RSTooltip.Tooltip = RSGameTooltip
 
 local provider, cellPrototype = RareScannerMapTooltip:CreateCellProvider()
 
-local pinFramePool = CreateFramePool("FRAME", UIParent, "RSEntityPinTemplate");
+local pinFramePool = CreateFramePool("BUTTON", UIParent, "RSEntityPinTemplate");
 
 local function GetTipAnchor(frame)
 	local x, y = frame:GetCenter()
@@ -300,10 +300,15 @@ local function AddNotesTooltip(tooltip, pin)
 		return
 	end
 	
-	local note = RSNotes.GetNote(pin.POI.entityID, pin.POI.mapID, pin.POI.minieventID)
+	local note = RSNotes.GetNote(pin.POI.entityID, pin.POI.mapID, pin.POI.minieventID, function()
+		if (tooltip and tooltip:IsShown() and pin and pin.OnEnter) then
+			pin:OnEnter()
+		end
+	end)
 	if (note) then
 		local line = tooltip:AddLine()
 		tooltip:SetCell(line, 1, RSUtils.TextColor(note, "FFFFCC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+		tooltip:SetCellTextColor(line, 1, 1, 1, 0.8, 1)
 	end
 end
 

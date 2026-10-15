@@ -54,7 +54,7 @@
 			<Frame parentKey="ControlFrame" inherits="RSExplorerLootControlTemplate" >
 				<Anchors>
 					<Anchor point="TOPLEFT" x="5" y="-25" />
-					<Anchor point="TOPRIGHT" x="-5" y="25" />
+					<Anchor point="TOPRIGHT" x="-5" y="-25" />
 				</Anchors>
 			</Frame>
 			<Frame parentKey="GroupList" inherits="RSExplorerLootGroupListTemplate">

@@ -6,6 +6,79 @@ GF.UI.TOOLTIP_GOLD_R = 1
 GF.UI.TOOLTIP_GOLD_G = 0.82
 GF.UI.TOOLTIP_GOLD_B = 0
 
+-- Opt-in motion for addon-owned count strings only, never shared tooltip text.
+-- The latest integer replaces the old one at zero alpha; no invented counts.
+function GF.UI.CreateCountTransition(parent, onTextChanged)
+	local driver = CreateFrame("Frame", nil, parent)
+	driver:SetAllPoints(parent)
+	local states = {}
+	local fadeOut, fadeIn = 0.07, 0.13
+	local function paint(text, state)
+		text:SetText(state.target)
+		state.value = state.target
+		if onTextChanged then onTextChanged(text) end
+	end
+	local function refreshDriver()
+		for _, state in pairs(states) do
+			if state.phase then return end
+		end
+		driver:SetScript("OnUpdate", nil)
+	end
+	local function update(_, elapsed)
+		for text, state in pairs(states) do
+			if state.phase then
+				state.elapsed = state.elapsed + math.max(0, elapsed)
+				if state.phase == "out" and state.elapsed >= state.duration then
+					state.elapsed = state.elapsed - state.duration
+					paint(text, state)
+					state.phase, state.from, state.duration = "in", 0, fadeIn
+				end
+				local progress = math.min(1, state.elapsed / state.duration)
+				local eased = progress * progress * (3 - 2 * progress)
+				local target = state.phase == "out" and 0 or 1
+				text:SetAlpha(state.from + (target - state.from) * eased)
+				if state.phase == "in" and progress >= 1 then state.phase = nil end
+			end
+		end
+		refreshDriver()
+	end
+	function driver:SetCountText(text, value, immediate)
+		local state = states[text]
+		local visible = parent:IsVisible()
+		if not state or immediate or not visible then
+			state = state or {}
+			state.target, state.phase = value, nil
+			paint(text, state)
+			text:SetAlpha(1)
+			states[text] = visible and state or nil
+			refreshDriver()
+			return
+		end
+		if state.target == value then return end
+		state.target = value
+		if state.value == value then
+			-- A quick reversal can keep the current glyph and recover its alpha.
+			state.phase, state.from, state.elapsed = "in", text:GetAlpha(), 0
+			state.duration = math.max(0.001, fadeIn * (1 - state.from))
+		elseif state.phase ~= "out" then
+			state.phase, state.from, state.elapsed = "out", text:GetAlpha(), 0
+			state.duration = math.max(0.001, fadeOut * state.from)
+		end
+		driver:SetScript("OnUpdate", update)
+	end
+	function driver:Reset()
+		self:SetScript("OnUpdate", nil)
+		for text, state in pairs(states) do
+			paint(text, state)
+			text:SetAlpha(1)
+		end
+		states = {}
+	end
+	-- Hiding any ancestor settles pending text and prevents stale re-entry motion.
+	driver:SetScript("OnHide", function(self) self:Reset() end)
+	return driver
+end
+
 -- Available before either floating view initializes. This is only the shared
 -- default anchor; each view remains the owner of its own saved position.
 function GF.UI.GetDefaultFloatingButtonPosition()
