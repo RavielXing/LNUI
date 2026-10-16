@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 590
+    local version = 591
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,7 +226,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月15日更新内容][590版]：|r
+        content:SetText([[|cff19CCF9[2026年10月16日更新内容][591版]：|r
 1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
 |cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
 2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6
@@ -255,9 +255,11 @@
 25.装备绿字百分比(MidnightRatings)升级到1.7.17
 26.世界任务增强(WorldQuestTab)升级到12.1.05
 27.Cell团队框架(Cell)升级到308_MiliUI
-28.地图标记(HandyNotes)各模块升级到157
-29.装备装等观察(ItemInfoOverlay)升级到2.4.23
-30.老农聊天条(LNuiChat)升级到20261015
+28.地图标记(HandyNotes)各模块升级到158
+29.装备装等观察(ItemInfoOverlay)升级到2.4.23-1
+30.老农聊天条(LNuiChat)升级到20261016
+31.装备升級提示(ItemUpgradeTip)升级到4.3.2
+32.进一步优化和修复一些已知的Bug
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

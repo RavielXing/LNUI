@@ -1,3 +1,5 @@
+-- BuyEmAll.L is set by the client's locale file, if there is one; missing keys fall back to English (enUS.lua).
+BuyEmAll.L = setmetatable(BuyEmAll.L or {}, { __index = BuyEmAll.DefaultL });
 local L = BuyEmAll.L;
 
 -- These are used for the text on the Max and Stack buttons. See BuyEmAll.xml.
@@ -82,19 +84,23 @@ end
 local BEAframe = CreateFrame("FRAME", "BEAFrame");
 BEAframe:Hide();
 BEAframe:RegisterEvent("ADDON_LOADED");
+BEAframe:RegisterEvent("MERCHANT_CLOSED");
 local function eventHandler(self, event, ...)
     local arg1, arg2, arg3, arg4, arg5 = ...;
     if (event == "ADDON_LOADED") and (arg1 == "BuyEmAll") then
 		BEAConfirmToggle = (BEAConfirmToggle == 0 and false or true);
+    elseif (event == "MERCHANT_CLOSED") then
+        BuyEmAll:StopPurchaseLoop();
     end
 end
 
 BEAframe:SetScript("OnEvent", eventHandler);
 
--- Makes sure the BuyEmAll frame goes away when you leave a vendor.
+-- Makes sure the BuyEmAll frame goes away, and any purchase in progress stops, when you leave a vendor.
 
 function BuyEmAll:MerchantFrame_OnHide(...)
     BuyEmAllFrame:Hide();
+    self:StopPurchaseLoop();
     return self.OrigMerchantFrame_OnHide(...);
 end
 
@@ -105,8 +111,12 @@ end
 
 function BuyEmAll:GetFreeBagSpace(itemID)
     local canFit = 0;
-    local itemType = GetItemFamily(itemID);
-    local stackSize = select(8, GetItemInfo(itemID));
+    -- Global item functions were removed in 12.1.5; use the C_Item namespace.
+    local itemType = C_Item.GetItemFamily(itemID) or 0;
+    local stackSize = C_Item.GetItemMaxStackSizeByID(itemID);
+    if (stackSize == nil) then
+        return 0, 1; -- Item data not cached yet.
+    end
 
     for currentBag = 0, 4 do
         local freeSpace, bagType = C_Container.GetContainerNumFreeSlots(currentBag);
@@ -264,7 +274,7 @@ function BuyEmAll:AltCurrencyHandling(itemIndex, frame)
             if (strmatch(altCurrLink, "currency")) then -- Item/Currency link check
                 self.AltCurrAfford[i] = floor(C_CurrencyInfo.GetCurrencyInfoFromLink(altCurrLink).quantity / self.AltCurrPrice[i]) * self.preset; -- Calculate how many can be purchased.
             else
-                self.AltCurrAfford[i] = floor((GetItemCount(tonumber(strmatch(altCurrLink, "item:(%d+):")), true)) / self.AltCurrPrice[i]) * self.preset; -- Calculate how many can be purchased.
+                self.AltCurrAfford[i] = floor((C_Item.GetItemCount(tonumber(strmatch(altCurrLink, "item:(%d+):")), true)) / self.AltCurrPrice[i]) * self.preset; -- Calculate how many can be purchased.
             end
         end
     self.afford = self.AltCurrAfford[1];
@@ -353,13 +363,36 @@ end
 
 local framePurchAmount, frameNumLoops, frameLeftover = 0, 0, 0; -- Have to use locals because the whole self bit doesn't work in this function. Fun fact, that still goes over my head. ;.;
 local frameItemIndex;
+local frameItemLinkID; -- "item:12345" part of the link being bought, to detect the vendor list changing mid-run.
+local frameTotal = 0;  -- Amount the current run was started with, for the stopped-early message.
 
 local PurchaseLoopFrame = CreateFrame("Frame");
+
+-- Returns the "item:12345" / "currency:123" part of a link, or nil.
+local function LinkID(link)
+    return link and strmatch(link, "|H(%a+:%d+)") or nil;
+end
+
+-- Stops a purchase run in progress, saying how much was left unbought if it was cut short.
+function BuyEmAll:StopPurchaseLoop()
+    PurchaseLoopFrame:SetScript("OnUpdate", nil);
+    local remaining = frameNumLoops * framePurchAmount + frameLeftover;
+    frameNumLoops, frameLeftover = 0, 0;
+    if (remaining > 0) then
+        print(format(L.PURCHASE_STOPPED, remaining, frameTotal));
+    end
+end
+
 function BuyEmAll:onUpdate(sinceLastUpdate)
     self.sinceLastUpdate = (self.sinceLastUpdate or 0) + sinceLastUpdate;
     if (self.sinceLastUpdate >= 0.5) then -- In seconds, this being half a second.
         if (frameNumLoops == 0) and (frameLeftover == 0) then
             PurchaseLoopFrame:SetScript("OnUpdate", nil); -- When purchasing is done, clear the script so it's not running constantly.
+            return
+        end
+        -- The vendor closed, or its list changed so this index is now a different item: stop rather than buy the wrong thing.
+        if (LinkID(GetMerchantItemLink(frameItemIndex)) ~= frameItemLinkID) then
+            BuyEmAll:StopPurchaseLoop();
             return
         end
         if (frameNumLoops == 0) and (frameLeftover ~= 0) then
@@ -407,26 +440,28 @@ function BuyEmAll:DoPurchase(amount)
         frameLeftover = leftover;
     end
     frameItemIndex = self.itemIndex;
+    frameItemLinkID = LinkID(self.itemLink);
+    frameTotal = amount;
 
     PurchaseLoopFrame:SetScript("OnUpdate", BuyEmAll.onUpdate);
 end
 
--- Rounds the alternate currency purchase amount, if needed, to the next multiple of the preset stack.
+-- Items bought with alternate currencies come in bundles of self.preset (the vendor's stack count), and,
+-- like Blizzard's own stack split frame, only whole bundles are bought. Rounds up to a whole bundle,
+-- or down instead if rounding up would go past the maximum (which bag space need not make a whole bundle).
 
 function BuyEmAll:AltCurrRounding(purchase)
-    local singleCost = 0;
-    local amount = purchase;
-    for i = 1, self.NumAltCurrency do   -- Checks the alternate currencies used if any is used once.
-        if (self.AltCurrPrice[i] == 1) then
-            singleCost = 1;
-        end
+    local preset = self.preset or 1;
+    if (preset <= 1) or (purchase % preset == 0) then
+        return purchase;
     end
-    
-	if (singleCost and purchase % self.preset ~= 0) then    -- Checks if the previous result is true, if so, the purchase can't be less than the preset amount.
-		amount = purchase + (self.preset - (purchase % self.preset)); --round amount up to the next multiple of the preset stack.
+
+    local amount = purchase + (preset - (purchase % preset));
+    if (self.max ~= nil) and (amount > self.max) then
+        amount = max(purchase - (purchase % preset), preset);
     end
-    
-	return amount;
+
+    return amount;
 end
 
 -- Changes the money display to however much amount of the item will cost. If amount is not specified, it uses the current split value.
@@ -475,7 +510,7 @@ function BuyEmAll:UpdateDisplay()
         if (self.AltCurrPrice[2] == nil) then BuyEmAllCurrencyAmt2:SetText() end
         BuyEmAllCurrencyAmt3:SetText(self.AltNumPurchases * (self.AltCurrPrice[3] or 0));
         BuyEmAllCurrency3:SetTexture(self.AltCurrTex[3]);
-        if (self.AltCurrPrice[2] == nil) then BuyEmAllCurrencyAmt3:SetText() end
+        if (self.AltCurrPrice[3] == nil) then BuyEmAllCurrencyAmt3:SetText() end
     end
 
     BuyEmAllText:SetText(self.split);

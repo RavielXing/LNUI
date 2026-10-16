@@ -55,15 +55,6 @@ local _G = _G
 		end
 	end
 
-
-	--[[
-	local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-	local isClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-	local isBCClassic = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
-	local isWrathClassic = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
-	local isCataClassic = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
-	local isMoPClassic = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-	]]
 	local isPTR = IsPublicTestClient and IsPublicTestClient() or false
 
 
@@ -146,12 +137,6 @@ local _G = _G
 			}
 	}
 
-
---[[----------------------------------------------------------------------------
-	Scanning
-----------------------------------------------------------------------------]]--
-	-- Tooltip and scanning by Phanx @ http://www.wowinterface.com/forums/showthread.php?p=271406
-	-- Search string by Phanx @ https://github.com/Phanx/BetterBattlePetTooltip/blob/master/Addon.lua
 	local S_PET_KNOWN = strmatch(ITEM_PET_KNOWN, "[^%(]+")
 
 	-- Construct your search patterns based on the existing global strings:
@@ -324,24 +309,6 @@ local _G = _G
 			end
 			return false -- Decor is uncollected... or something went wrong
 
-			--[[
-			UPDATE 20260130
-			CF user Daeveren had posted comment with this as a suggestion:
-
-			if C_HousingCatalog and C_HousingCatalog.GetCatalogEntryInfoByItem then
-				local decorInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemLink, true)
-				if decorInfo then
-					-- firstAcquisitionBonus == 0 means the XP bonus was claimed (item was collected at least once)
-					if decorInfo.firstAcquisitionBonus == 0 then
-						Debug("%d - HousingDecor: Collected (bonus claimed)", itemId)
-						knownTable[itemLink] = true
-						return true
-					end
-					knownTable[itemLink] = false
-					return false
-				end
-			end
-			]]--
 		end
 
 		local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)

@@ -21,16 +21,22 @@ local function IsSecret(value)
 	return issecretvalue and issecretvalue(value)
 end
 
--- 12.x: C_QuestLog 返回的表字段可能是 secret 值。
--- 任何对 secret 值的比较、字段访问或字符串操作都会污染当前执行链。
--- 这段逻辑通过 hooksecurefunc 挂在 ObjectiveTracker 的 HeaderText:SetText 上，
--- 污染会顺着布局代码一路传到 ScenarioObjectiveTracker:LayoutContents，
--- 最终令 GetAuraDataByIndex 抛出 "Auras cannot be accessed when secret"。
+-- 12.x: ObjectiveTracker 在特定场景(如 M+ 副本/隐藏阶段)会把任务、光环数据
+-- 标记为 "secret"。两类行为都会污染 ObjectiveTracker 更新链，最终令
+-- Blizzard_MawBuffs:ShouldShowMawBuffs 的 GetAuraDataByIndex 抛出
+-- "Auras cannot be accessed when secret while tainted by ...":
+--   a) 在更新链内读取/比较/拼接 secret 值；
+--   b) 从插件(非安全)上下文直接调用 ObjectiveTracker 内部函数
+--      (EnumerateActiveBlocks / GetExistingBlock / GetBlock / pool:EnumerateActive 等)，
+--      这些函数一旦被污染，下次被安全链调用时整条链继承污染。
 --
 -- 修复策略：
---   1) SetText 钩子内只捕获参数，不做任何读取/比较，立即返回；
---   2) 真正的格式化工作用 C_Timer.After(0, ...) 完全移出 ObjectiveTracker 的同步更新链；
---   3) 定时器回调中再做 secret 检查 + pcall 保护，任何失败都退回原文本。
+--   1) 绝不从插件(非安全)上下文调用任何 ObjectiveTracker 内部函数；
+--   2) 所有枚举只在 hooksecurefunc 的安全钩子(安全执行环境)内进行；
+--   3) 钩子内只捕获参数，不做任何读取/比较，立即返回；格式化工作全部移到
+--      C_Timer.After(0, ...) 的延迟回调，彻底离开同步更新链；
+--   4) 延迟回调中做 secret 检查 + pcall 保护，任何失败都退回原文本；
+--      写回文本用 securecall 走安全执行环境，避免修改追踪器字体串时污染安全帧。
 local function FormatQuestTitle(questID, text, watched)
 	local profile = AutoTurnIn.db and AutoTurnIn.db.profile
 	local option = watched and "watchlevel" or "questlevel"
@@ -137,7 +143,9 @@ local function HookTitleText(fontString, getQuestID, watched)
 			previousQuestID, previousText, previousResult = questID, originalText, result
 
 			updating = true
-			pcall(fontString.SetText, fontString, result)
+			-- securecall 把写回放进安全执行环境：从插件上下文直接修改
+			-- ObjectiveTracker 的字体串有可能污染安全帧，走 securecall 后无此风险。
+			pcall(securecall, fontString.SetText, fontString, result)
 			updating = false
 		end)
 	end)
@@ -162,8 +170,15 @@ function AutoTurnIn:ShowQuestLevelInLog()
 end
 
 local function HookTrackerBlock(module, id, template)
-	-- 直接调用 Blizzard 的 GetExistingBlock 会继承当前 taint 状态，
-	-- 用 pcall 隔离，避免加载阶段的异常污染 tracker 内部状态。
+	-- 12.x 在部分场景(如 M+ 副本)会把传入 GetBlock 的参数标记为 secret。
+	-- 链内直接使用 secret 参数调用 Blizzard 函数，会把污染传给后续整条更新链。
+	if IsSecret(id) or IsSecret(template) then
+		return
+	end
+
+	-- 在安全钩子(安全执行环境)内调用 GetExistingBlock 是安全的：
+	-- 前提是它没有被任何插件在非安全上下文污染过——本插件已不再从
+	-- 非安全上下文调用任何 ObjectiveTracker 内部函数。
 	local ok, block = pcall(module.GetExistingBlock, module, id, template)
 	if ok and block and block.HeaderText then
 		HookTitleText(block.HeaderText, function()
@@ -179,16 +194,10 @@ function AutoTurnIn:ShowQuestLevelInWatchFrame()
 		local module = _G[name]
 		if module and module.GetBlock and module.GetExistingBlock and not hookedModules[module] then
 			hookedModules[module] = true
-			-- GetBlock 运行在 ObjectiveTracker 更新链中，回调内部只登记按钮，
-			-- 具体的 SetText 处理在 HookTitleText 里已经异步化了。
+			-- GetBlock 运行在 ObjectiveTracker 更新链中。此钩子运行在安全执行
+			-- 环境，且绝不从插件(非安全)上下文调用任何 Blizzard 内部函数——
+			-- 之前这里的 EnumerateActiveBlocks 循环是污染源，已移除。
 			hooksecurefunc(module, "GetBlock", HookTrackerBlock)
-			if module.EnumerateActiveBlocks then
-				pcall(function()
-					module:EnumerateActiveBlocks(function(block)
-						HookTrackerBlock(module, block.id, block.template)
-					end)
-				end)
-			end
 		end
 	end
 end
@@ -201,7 +210,8 @@ function AutoTurnIn:QuestLevelHooks()
 		hooksecurefunc(pool, "Acquire", function()
 			AutoTurnIn:ShowQuestLevelInLog()
 		end)
-		self:ShowQuestLevelInLog()
+		-- 注意：不能在非安全上下文直接调用 pool:EnumerateActive()（那是污染源），
+		-- 行按钮只通过上面的 Acquire 安全钩子登记。
 	end
 	self:ShowQuestLevelInWatchFrame()
 

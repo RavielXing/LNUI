@@ -7,17 +7,16 @@
 ## Category: 商业
 ## Category-zhCN: 商业
 ## Category-zhTW: 商業
-## Author: Jordy141
+## Author: Jordy141, Tharavol, Claude
 ## Notes: Replaces shift-click interface at vendors, making it easier to buy large amounts of items at once.
-## Version: 4.1.4
+## Version: @project-version@
+## X-License: MIT
+## X-Website: https://github.com/Tharavol/BuyEmAllContinued
 ## SavedVariablesPerCharacter: BEAConfirmToggle
 ## LoadManagers: AddonLoader
 ## X-LoadOn-Merchant: true
 ## X-LoadOn-Slash: /buyemall
 ## X-Build-Type: Release
-## X-Curse-Project-ID: 2590
-## X-WoWI-ID: 5217
-## X-Wago-ID: kRNLnQKo
 
 init.lua
 

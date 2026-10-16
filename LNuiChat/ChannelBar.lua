@@ -1523,6 +1523,17 @@ local channelAbbreviations = {
 local channelColorCache = {}
 
 local function shortenChannelName(chatFrame, event, msg, playerName, languageName, channelName, playerName2, specialFlags, zoneChannelID, channelIndex, channelBaseName, unused1, unused2, lineID, senderGUID, ...)
+    -- 【12.1.5修复】secret string 内容不可读，跳过过滤避免索引报错
+    if type(issecretvalue) == "function" then
+        if type(channelName) == "string" then
+            local ok, secret = pcall(issecretvalue, channelName)
+            if not ok or secret then return false end
+        end
+        if type(channelBaseName) == "string" then
+            local ok, secret = pcall(issecretvalue, channelBaseName)
+            if not ok or secret then return false end
+        end
+    end
     if ChannelBar.worldBlockEnabled then
         -- 【修复】分开检查 channelName 和 channelBaseName，避免 nil 导致报错
         -- 同时支持 CHAT_MSG_CHANNEL 和 CHAT_MSG_COMMUNITIES_CHANNEL 两种事件

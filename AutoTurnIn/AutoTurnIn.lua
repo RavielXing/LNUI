@@ -842,8 +842,9 @@ function AutoTurnIn:QUEST_DETAIL()
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
 			--ignore trivial quests
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
-				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
-				QuestInfoDescriptionText:SetAlpha(1)
+				-- QuestInfo* 属于任务框体(安全帧)的子元素，直接操作会污染任务框体，走 securecall。
+				securecall(QuestInfoDescriptionText.SetAlphaGradient, QuestInfoDescriptionText, 0, 5000)
+				securecall(QuestInfoDescriptionText.SetAlpha, QuestInfoDescriptionText, 1)
 				AcceptQuest()
 				return
 			end
@@ -859,7 +860,7 @@ function AutoTurnIn:QUEST_DETAIL()
 					local levelFormat = "[%d] %s"
 					--trivial display
 					if C_QuestLog.IsQuestTrivial(qid) then text = TRIVIAL_QUEST_DISPLAY:format(text) end
-					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
+					securecall(QuestInfoTitleHeader.SetText, QuestInfoTitleHeader, levelFormat:format(level, text))
 				else
 					if (not not trivialNoText[qid]) then
 						trivialNoText[qid] = true
@@ -1325,26 +1326,30 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 		return
 	end
 
-	--reusing existing button
+	-- 按钮不能创建在 QuestFrame / GossipFrame(安全帧)下，否则会污染任务框体。
+	-- 改为挂到 UIParent，用 SetPoint 锚定到目标框体以跟随其位置；
+	-- 显隐由 Show/Hide 刷新钩子(RefreshQuestFrameState/RefreshGossipFrameState)控制。
 	if (not self.IgnoreButton[frame]) then
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												GlobalFrame,
+												UIParent,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])
-		self.IgnoreButton[frame]:SetPoint("TOPLEFT", 55, -20)
+		self.IgnoreButton[frame]:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -20)
 	end
 
 	local IgnoreButton = self.IgnoreButton[frame]
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
+	IgnoreButton:SetShown(true)
 	IgnoreButton:SetScript("OnClick", function(self)
 		local guid = AutoTurnIn:GetNPCGUID()
 		db.IGNORED_NPC[guid] = self:GetChecked() and questNPCName or nil
 	end)
 	if (AutoTurnIn:IsDefaultIgnoredNPC()) then
 		IgnoreButton:Disable()
-		GameTooltip:SetOwner(IgnoreButton, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["cantstopignore"]);
-		GameTooltip:Show()
+		-- GameTooltip 是保护框体，从插件上下文直接操作会污染它，全部走 securecall。
+		securecall(GameTooltip.SetOwner, GameTooltip, IgnoreButton, "ANCHOR_RIGHT");
+		securecall(GameTooltip.SetText, GameTooltip, L["cantstopignore"]);
+		securecall(GameTooltip.Show, GameTooltip);
 	else
 		IgnoreButton:Enable()
 	end
@@ -1370,7 +1375,11 @@ local function RefreshQuestFrameState()
 		AutoTurnIn:ShowIgnoreButton("quest")
 	else
 		AutoTurnIn.allowed = nil
-		GameTooltip:Hide()
+		local btn = AutoTurnIn.IgnoreButton and AutoTurnIn.IgnoreButton["quest"]
+		if btn then
+			btn:SetShown(false)
+		end
+		securecall(GameTooltip.Hide, GameTooltip)
 	end
 end
 
@@ -1384,7 +1393,11 @@ local function RefreshGossipFrameState()
 		AutoTurnIn:ShowIgnoreButton("gossip")
 	else
 		AutoTurnIn.allowed = nil
-		GameTooltip:Hide()
+		local btn = AutoTurnIn.IgnoreButton and AutoTurnIn.IgnoreButton["gossip"]
+		if btn then
+			btn:SetShown(false)
+		end
+		securecall(GameTooltip.Hide, GameTooltip)
 	end
 end
 

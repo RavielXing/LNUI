@@ -249,6 +249,11 @@ local function CL_InlineIconToText(tag)
     return ""
 end
 
+-- 【12.1.5】受保护消息占位符：secret string 无法读取内容，存档时以该文本占位
+local CL_SECRET_PLACEHOLDER = "[受保护消息]"
+-- 占位符显示颜色（灰色醒目，与时间戳/分割线同款灰色，便于一眼识别）
+local CL_PLACEHOLDER_COLOR = 0xA0A0A0
+
 -- ── 净化消息文本 ─────────────────────────────
 -- 【内存优化】合并处理步骤，减少中间字符串副本
 local function CL_SanitizeMessage(text)
@@ -257,7 +262,7 @@ local function CL_SanitizeMessage(text)
     if type(issecretvalue) == "function" then
         local ok, sec = pcall(issecretvalue, text)
         if not ok then return nil end
-        if sec then return "[??]" end
+        if sec then return CL_SECRET_PLACEHOLDER end
     end
     if type(text) ~= "string" then return nil end
 
@@ -415,6 +420,11 @@ end
 -- ── 剥离消息开头的时间戳 ─────────────────────
 local function CL_StripTimestamp(text)
     if not text then return text end
+    -- 【12.1.5修复】secret string 内容不可读，返回空串避免索引报错
+    if type(issecretvalue) == "function" then
+        local ok, secret = pcall(issecretvalue, text)
+        if not ok or secret then return "" end
+    end
     text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
     text = text:gsub("^%[?%d+:%d+[:%d]*%s*[AP]?M?%]?%s*", "")
     return text:gsub("^%s+", "")
@@ -423,6 +433,11 @@ end
 -- ── 移除文本颜色码 ──────────────────────────
 local function CL_ColorlessText(text)
     text = tostring(text or "")
+    -- 【12.1.5修复】secret string 内容不可读，返回空串避免索引报错
+    if type(issecretvalue) == "function" then
+        local ok, secret = pcall(issecretvalue, text)
+        if not ok or secret then return "" end
+    end
     if not text:find("|", 1, true) then return text end
     -- （超链接）关键词过滤/搜索只按链接显示文字匹配，不按 |H 控制结构匹配
     text = text:gsub("|H.-|h(.-)|h", "%1")
@@ -433,13 +448,6 @@ local function CL_ColorlessText(text)
     text = text:gsub("|cn[%w_]+:", "")
     text = text:gsub("|r", "")
     return text
-end
-
--- ── 重复消息抑制使用显示文本做 key，避免 player: 链接内 lineID 变化导致失效 ─────────────
-local function CL_GetSuppressKey(text)
-    local key = CL_ColorlessText(text):gsub("%s+", " ")
-    key = key:gsub("^%s+", ""):gsub("%s+$", "")
-    return key ~= "" and key or tostring(text or "")
 end
 
 -- ── 解析关键词过滤列表 ───────────────────────
@@ -496,17 +504,6 @@ local function CL_GetFilterListCached(slot, rawText)
     return (CL_GetFilterListsCached(slot, rawText))
 end
 
--- ── 判断消息是否命中关键词组 ───────────────────
-local function CL_MessageMatchesKeywords(text, list, lower)
-    if #list == 0 then return false end
-    local plain = CL_ColorlessText(text):lower()
-    for i, _ in ipairs(list) do
-        local w = (lower and lower[i]) or list[i]:lower()
-        if plain:find(w, 1, true) then return true end
-    end
-    return false
-end
-
 -- ── 保存关键词过滤文本 ─────────────────────────
 local function CL_SaveKeywordFilterText(key, raw)
     LNuiChatDB = LNuiChatDB or {}
@@ -551,6 +548,11 @@ for i = 1, NUM_CHAT_WINDOWS do
             local inLockdown = CL_IsChatMessagingLocked()
             local isIgnored = (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName]) or CL_IsCombatLogFrame(self)
 
+            -- 【12.1.5修复】secret string 内容不可读，不在此处丢弃，交由下游流程处理：
+            -- CL_StripTimestamp 对 secret 返回空串、CL_SanitizeMessage 将其替换为
+            -- CL_SECRET_PLACEHOLDER 占位写入日志，并复用现有抑制机制防刷屏。
+            -- （DBM 等战斗/受保护消息不在 InChatMessagingLockdown 时也会以 secret
+            --   string 传入；原实现只在锁定期检查且检测到 secret 后直接 return，导致崩溃）
             if inLockdown and not isIgnored then
                 if CL_RecordLockdownNotice then
                     CL_RecordLockdownNotice()
@@ -560,11 +562,6 @@ for i = 1, NUM_CHAT_WINDOWS do
             -- 黑名单 + 战斗记录过滤
             if isIgnored then
                 return
-            end
-
-            if inLockdown and type(issecretvalue) == "function" then
-                local ok, secret = pcall(issecretvalue, text)
-                if not ok or secret then return end
             end
 
             if not inLockdown and CL_ResetLockdownNoticeIfReady then
@@ -642,6 +639,8 @@ for i = 1, NUM_CHAT_WINDOWS do
             text = CL_SanitizeMessage(text)
             if not text or text == "" then return end
             text = CL_StripTimestamp(text)
+            -- 【12.1.5】受保护消息占位符：标记后用灰色醒目显示，便于与普通消息区分
+            local isProtectedPlaceholder = (text == CL_SECRET_PLACEHOLDER)
             if state.count == 4 then
                 text = "|cffff9900[BDChatLog]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复|r" .. text ..
                 "|cffffff00，防止存档刷屏。|r"
@@ -657,9 +656,13 @@ for i = 1, NUM_CHAT_WINDOWS do
             end
 
             -- 构建消息条目 (仅存纯文本，时间戳用 ts 分离存储)
+            local msgColor = math.floor((r or 1)*255+0.5)*65536 + math.floor((g or 1)*255+0.5)*256 + math.floor((b or 1)*255+0.5)
+            if isProtectedPlaceholder then
+                msgColor = CL_PLACEHOLDER_COLOR
+            end
             local msgEntry = {
                 t  = text,
-                c  = math.floor((r or 1)*255+0.5)*65536 + math.floor((g or 1)*255+0.5)*256 + math.floor((b or 1)*255+0.5),
+                c  = msgColor,
                 ts = time(),
             }
 

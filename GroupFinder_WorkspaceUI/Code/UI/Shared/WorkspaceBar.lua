@@ -177,25 +177,6 @@ local function createWorkspaceButton(parent, index, workspaceID)
 	button.Text = text
 	button.tooltipText = getWorkspaceLabel(workspaceID)
 
-	if workspaceID == GF.WORKSPACE_RAID then
-		-- A persistent beta marker, independent of the historical New windows.
-		local badge = CreateFrame("Frame", nil, button, "NewFeatureLabelTemplate")
-		badge:SetSize(1, 1)
-		badge:SetScale(GF.WORKSPACE_TAB_BETA_BADGE_SCALE or 0.8)
-		badge:SetFrameLevel(button:GetFrameLevel() + 8)
-		badge:EnableMouse(false)
-		-- Anchor by the label's center, with a small inset from the corner;
-		-- ResizeLayout's Glow padding must not determine the text position.
-		badge:SetPoint("CENTER", button, "TOPRIGHT",
-			GF.WORKSPACE_TAB_BETA_BADGE_OFFSET_X or -6,
-			GF.WORKSPACE_TAB_BETA_BADGE_OFFSET_Y or -4)
-		badge.label = "BETA"
-		badge.Label:SetTextToFit(badge.label)
-		badge.BGLabel:SetTextToFit(badge.label)
-		badge:Show()
-		button.BetaBadge = badge
-	end
-
 	button:SetScript("OnMouseDown", function(tab, mouseButton)
 		if mouseButton == "LeftButton" then
 			setIconPoint(tab, true)

@@ -65,7 +65,8 @@ local utilityMounts = {
     { id =  30174, underwater = 1 }, --乌龟
     { id =  60424, passenger = 1 }, --机械师的摩托车，联盟的
     { id =  55531, passenger = 1 }, --机械路霸，部落的
-    { id =  61447, passenger = 1, vendor = 1 }, --旅行者猛犸
+    { id =  61447, passenger = 1, vendor = 1 }, --部落旅行者猛犸
+    { id =  61425, passenger = 1, vendor = 1 }, --联盟旅行者猛犸
     { id =  64731, underwater = 1 }, --海龟
     { id =  75973, passenger = 1 }, --火箭
     { id =  93326, passenger = 1 },  --砂石幼龙
@@ -93,6 +94,7 @@ local utilityMounts = {
     { id = 264058, auction = 1, vendor = 1, passenger = 1, }, --雷龙
     { id = 465235, auction = 1, mail = 1, passenger = 1, }, --鎏金雷龙
     { id = 142515, mail = 1, vendor = 1, }, --营炉者的流浪大篷车
+    { id = 1313788, auction = 1, mail = 1, passenger = 1, }, --孢囊真菌行者
 }
 
 -- 静态表按法术ID写, 召唤要用的却是坐骑ID, 建个反查

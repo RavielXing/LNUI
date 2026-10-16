@@ -59,7 +59,7 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月15日更新内容][590版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月16日更新内容][591版]：|r
 1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
 |cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
 2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6
@@ -88,11 +88,13 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月15日更新内容]
 25.装备绿字百分比(MidnightRatings)升级到1.7.17
 26.世界任务增强(WorldQuestTab)升级到12.1.05
 27.Cell团队框架(Cell)升级到308_MiliUI
-28.地图标记(HandyNotes)各模块升级到157
-29.装备装等观察(ItemInfoOverlay)升级到2.4.23
-30.老农聊天条(LNuiChat)升级到20261015
+28.地图标记(HandyNotes)各模块升级到158
+29.装备装等观察(ItemInfoOverlay)升级到2.4.23-1
+30.老农聊天条(LNuiChat)升级到20261016
+31.装备升級提示(ItemUpgradeTip)升级到4.3.2
+32.进一步优化和修复一些已知的Bug
 
-|cff19CCF9[2026年10月11日更新内容][589版]：|r
+|cff19CCF9[2026年10月11日更新内容][589、590版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261011
 |cff959697  -- 新增插件说明图片展示功能|r
 2.背包增强插件(Baganator)升级到836

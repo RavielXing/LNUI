@@ -336,7 +336,7 @@ local function makeAccountDefaults()
 		workspaceTabPosition = GF.WORKSPACE_TAB_POSITION_DEFAULT or "right",
 		panelScalePct = GF.PANEL_SCALE_DEFAULT_PCT or 100,
 		floatScalePct = GF.FLOAT_SCALE_DEFAULT_PCT or 100,
-		fontScalePct = 120 or GF.FONT_SCALE_DEFAULT_PCT,--lnui
+		fontScalePct = 110 or GF.FONT_SCALE_DEFAULT_PCT,--lnui
 		listBackgroundAlphaPct =
 			GF.LIST_BACKGROUND_NORMAL_ALPHA_DEFAULT_PCT or 30,
 		listBackgroundStyles = copyTable(GF.LIST_BACKGROUND_STYLE_DEFAULTS),

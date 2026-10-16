@@ -1,9 +1,43 @@
-- library already in the wild (90083 and lower) are superseded
+----------------------------------------------------------------------------------
+--
+-- LibCompress.lua
+--
+-- Authors: Galmok of European Stormrage (Horde); JJSheets (former author)
+-- Email : galmok@gmail.com and sheets.jeff@gmail.com
+-- Licence: GPL version 2 (General Public License)
+-- Revision: r87
+-- Date: 2026-10-03
+----------------------------------------------------------------------------------
+
+
+-- 90000 keeps the numbering of the old 90000 + $Revision$ scheme, so copies of this
+-- library already in the wild (90083 and lower) are superseded
 local MAJOR, MINOR = "LibCompress", 90087
 local LibCompress = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not LibCompress then return end
 
+-- list of codecs in this file:
+-- \000 - Never used
+-- \001 - Uncompressed
+-- \002 - LZW
+-- \003 - Huffman
+-- \004 - Deflate (raw, RFC 1951)    - requires C_EncodingUtil
+-- \005 - Zlib   (RFC 1950)          - requires C_EncodingUtil
+-- \006 - Gzip   (RFC 1952)          - requires C_EncodingUtil
+--
+-- The low 6 bits of the header byte hold the codec id above. The top two bits record which
+-- prefilter was applied (see the "Prefilters" section below):
+--   bit 7 (128) clear                            - no prefilter
+--   bit 7 set, bit 6 (64) clear                  - sub (byte delta)
+--   bit 7 set, bit 6 set                         - rle
+-- Every codec above takes an optional prefilter, and every decoder reverses the one
+-- recorded in the header it was handed.
+-- Streams produced by older revisions of this library never have the top two bits set, so
+-- they keep decompressing exactly as before.
+
+
+-- local is faster than global
 local CreateFrame = CreateFrame
 local type = type
 local tostring = tostring
@@ -31,9 +65,13 @@ local bit_bnot = bit.bnot
 local bit_lshift = bit.lshift
 local bit_rshift = bit.rshift
 
-local tables = {}
-local tables_to_clean = {}
+--------------------------------------------------------------------------------
+-- Cleanup
 
+local tables = {} -- tables that may be cleaned have to be kept here
+local tables_to_clean = {} -- list of tables by name (string) that may be reset to {} after a timeout
+
+-- tables that may be erased
 local function cleanup()
 	for k,v in pairs(tables_to_clean) do
 		tables[k] = {}
@@ -50,12 +88,12 @@ local function onUpdate(frame, elapsed)
 	end
 end
 
-LibCompress.frame = LibCompress.frame or CreateFrame("frame", nil, UIParent)
+LibCompress.frame = LibCompress.frame or CreateFrame("frame", nil, UIParent) -- reuse the old frame
 LibCompress.frame:SetScript("OnUpdate", onUpdate)
 LibCompress.frame:Hide()
 
 local function setCleanupTables(...)
-	timeout = 15
+	timeout = 15 -- empty tables after 15 seconds
 	if not LibCompress.frame:IsShown() then
 		LibCompress.frame:Show()
 	end
@@ -63,6 +101,28 @@ local function setCleanupTables(...)
 		tables_to_clean[(select(i, ...))] = true
 	end
 end
+
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+--
+-- compression algorithms
+
+
+--------------------------------------------------------------------------------
+-- Prefilters
+-- lossless byte oriented prefilters, applied to the uncompressed data before the entropy
+-- coder runs and reverted right after decompression. They do not compress anything by
+-- themselves; they remove the redundancy that the pure Lua Huffman coder is too simple to
+-- pick up on image like or numeric data.
+--
+--   sub - each byte is replaced by its difference to the previous byte
+--   rle - PackBits style byte run encoding
+--
+-- Which prefilter was used is recorded in the top two bits of the header byte:
+--   bit 7 set    - a prefilter was applied
+--   bit 6 clear  - sub     bit 6 set - rle
+--
+-- The prefilters are pure Lua and therefore available on every client.
 
 local FILTER_NONE	= 0
 local FILTER_SUB	= 1
@@ -88,6 +148,8 @@ local function filterToBits(filter)
 	return 0
 end
 
+-- the codec id lives in the low six bits, so \192 is codec 0 plus rle and is rejected by
+-- the codec lookup rather than here
 local function bitsToFilter(header)
 	if header < FILTER_BIT then
 		return FILTER_NONE
@@ -118,6 +180,7 @@ local function resolveFilter(filter)
 	return nil, "Prefilter must be \"none\", \"sub\", \"rle\", \"auto\" or nil"
 end
 
+-- byte delta
 function LibCompress:FilterSub(data)
 	if type(data) ~= "string" then
 		return nil, "Can only filter strings"
@@ -155,6 +218,9 @@ function LibCompress:UnfilterSub(data)
 	return table_concat(result, "", 1, size)
 end
 
+-- PackBits run encoding: a run of 3 to 128 identical bytes becomes a two byte token,
+-- everything else is copied in literal runs of up to 128 bytes behind a length byte.
+-- Worst case overhead is one byte per 128 bytes of input.
 local RLE_MINRUN, RLE_MAXRUN = 3, 128
 
 function LibCompress:FilterRLE(data)
@@ -214,6 +280,9 @@ function LibCompress:FilterRLE(data)
 	return table_concat(result, "", 1, resultSize)
 end
 
+-- reverses FilterRLE. Truncated input stops at the end of the data instead of erroring.
+-- Note that a repeat token expands up to 128 times, so a caller that receives untrusted
+-- data should check the decompressed size against whatever it expected.
 function LibCompress:UnfilterRLE(data)
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
@@ -230,9 +299,10 @@ function LibCompress:UnfilterRLE(data)
 		local control = string_byte(data, i)
 		i = i + 1
 		if control < 128 then
+			-- literal run: the next control + 1 bytes are copied verbatim
 			local count = control + 1
 			if i + count - 1 > size then
-				count = size - i + 1
+				count = size - i + 1	-- truncated input, copy what is left
 			end
 			if count > 0 then
 				resultSize = resultSize + 1
@@ -240,8 +310,9 @@ function LibCompress:UnfilterRLE(data)
 				i = i + count
 			end
 		elseif control > 128 then
+			-- repeat the next byte 257 - control times
 			if i > size then
-				break
+				break				-- truncated input
 			end
 			local repeated = string_sub(data, i, i)
 			i = i + 1
@@ -250,6 +321,7 @@ function LibCompress:UnfilterRLE(data)
 				result[resultSize] = repeated
 			end
 		end
+		-- \128 is never produced, it is a no operation for compatibility
 	end
 
 	return table_concat(result, "", 1, resultSize)
@@ -273,6 +345,11 @@ local function applyUnfilter(filter, data)
 	return data
 end
 
+-- runs coderFn(payload, filterUsed) for the requested filter(s) and returns the shortest
+-- result. coderFn is responsible for writing the header byte, including filterToBits().
+-- patches the prefilter bits onto a header byte that a coder wrote for itself; the pure
+-- Lua coders may have fallen back to storing the payload, so their header byte is not
+-- necessarily the codec id they were called with
 local function applyFilterBits(result, filter)
 	if filter == FILTER_NONE then
 		return result
@@ -303,7 +380,12 @@ local function compressWithFilter(data, filter, coderFn)
 	end
 	return coderFn(payload, filter)
 end
+--------------------------------------------------------------------------------
+-- LZW codec
+-- implemented by sheets.jeff@gmail.com
 
+-- encode is used to uniquely encode a number into a sequence of bytes that can be decoded using decode()
+-- the bytes returned by this do not contain "\000"
 local bytes = {}
 local function encode(x)
 	for k = 1, #bytes do
@@ -327,6 +409,8 @@ local function encode(x)
 	end
 end
 
+--decode converts a unique character sequence into its equivalent number, from ss, beginning at the ith char.
+-- returns the decoded number and the count of characters used in the decode process.
 local function decode(ss, i)
 	i = i or 1
 	local a = string_byte(ss, i, i)
@@ -342,6 +426,11 @@ local function decode(ss, i)
 	end
 end
 
+-- Compresses the given uncompressed string.
+-- Unless the uncompressed string starts with "\002", this is guaranteed to return a string equal to or smaller than
+-- the passed string.
+-- the returned string will only contain "\000" characters in rare circumstances, and will contain none if the
+-- source string has none.
 local dict = {}
 local function compressLZWData(self, uncompressed)
 	if type(uncompressed) == "string" then
@@ -373,6 +462,8 @@ local function compressLZWData(self, uncompressed)
 			end
 		end
 
+		-- w is an empty string until the first character is consumed, and stays empty when
+		-- there is nothing to compress at all; dict[""] does not exist in that case
 		if w ~= "" then
 			local r = encode(dict[w])
 			ressize = ressize + #r
@@ -389,6 +480,11 @@ local function compressLZWData(self, uncompressed)
 	end
 end
 
+-- uncompressed[, filter]
+-- filter: nil or "none" (default), "sub", "rle", "auto" - see the Prefilters section.
+-- A filter that does not pay off is still used when asked for explicitly, the stream
+-- records which prefilter was applied so it always decompresses; use "auto" to have the
+-- library try all three and keep the smallest.
 function LibCompress:CompressLZW(uncompressed, filter)
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
@@ -407,6 +503,9 @@ function LibCompress:CompressLZW(uncompressed, filter)
 	end)
 end
 
+-- if the passed string is a compressed string, this will decompress it and return the decompressed string.
+-- Otherwise it return an error message
+-- compressed strings are marked by beginning with "\002"
 local function decompressLZWData(self, compressed)
 	if type(compressed) == "string" then
 		if compressed:sub(1, 1) ~= "\002" then
@@ -448,6 +547,9 @@ local function decompressLZWData(self, compressed)
 	end
 end
 
+-- reverses CompressLZW, including a stream that had a prefilter applied. Like the Huffman
+-- decoder it also accepts a stored payload, which is what the coder falls back to when
+-- compressing does not pay off.
 function LibCompress:DecompressLZW(compressed)
 	local header = type(compressed) == "string" and string_byte(compressed)
 	local codec = header and bit_band(header, 63)
@@ -460,6 +562,7 @@ function LibCompress:DecompressLZW(compressed)
 
 	local filter = bitsToFilter(header)
 	if filter ~= FILTER_NONE then
+		-- the decoder itself only knows its own header byte
 		compressed = string_char(2)..string_sub(compressed, 2)
 	end
 
@@ -469,6 +572,11 @@ function LibCompress:DecompressLZW(compressed)
 	end
 	return applyUnfilter(filter, result)
 end
+
+
+--------------------------------------------------------------------------------
+-- Huffman codec
+-- implemented by Galmok of European Stormrage (Horde), galmok@gmail.com
 
 local function addCode(tree, bcode, length)
 	if tree then
@@ -506,7 +614,9 @@ local remainder
 local remainder_length
 local function addBits(tbl, code, length)
 	if remainder_length+length >= 32 then
-		remainder = remainder + bit_lshift(code, remainder_length)
+		-- we have at least 4 bytes to store; bulk it
+		remainder = remainder + bit_lshift(code, remainder_length) -- this overflows! Top part of code is lost (but we handle it below)
+		-- remainder now holds 4 full bytes to store. So lets do it.
 		compressed_size = compressed_size + 1
 		tbl[compressed_size] = string_char(bit_band(remainder, 255)) ..
 			string_char(bit_band(bit_rshift(remainder, 8), 255)) ..
@@ -518,8 +628,10 @@ local function addBits(tbl, code, length)
 		remainder_length = 0
 	end
 	if remainder_length+length >= 16 then
+		-- we have at least 2 bytes to store; bulk it
 		remainder = remainder + bit_lshift(code, remainder_length)
 		remainder_length = length + remainder_length
+		-- remainder now holds at least 2 full bytes to store. So lets do it.
 		compressed_size = compressed_size + 1
 		tbl[compressed_size] = string_char(bit_band(remainder, 255)) .. string_char(bit_band(bit_rshift(remainder, 8), 255))
 		remainder = bit_rshift(remainder, 16)
@@ -538,6 +650,8 @@ local function addBits(tbl, code, length)
 	end
 end
 
+-- word size for this huffman algorithm is 8 bits (1 byte).
+-- this means the best compression is representing 1 byte with 1 bit, i.e. compress to 0.125 of original size.
 local function compressHuffmanData(self, uncompressed)
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
@@ -546,7 +660,9 @@ local function compressHuffmanData(self, uncompressed)
 		return "\001"
 	end
 
+	-- make histogram
 	local hist = {}
+	-- don't have to use all data to make the histogram
 	local uncompressed_size = string_len(uncompressed)
 	local c
 	for i = 1, uncompressed_size do
@@ -554,6 +670,7 @@ local function compressHuffmanData(self, uncompressed)
 		hist[c] = (hist[c] or 0) + 1
 	end
 
+	--Start with as many leaves as there are symbols.
 	local leafs = {}
 	local leaf
 	local symbols = {}
@@ -563,6 +680,8 @@ local function compressHuffmanData(self, uncompressed)
 		table_insert(leafs, leaf)
 	end
 
+	-- Enqueue all leaf nodes into the first queue (by probability in increasing order,
+	-- so that the least likely item is in the head of the queue).
 	sort(leafs, function(a, b)
 		if a.weight < b.weight then
 			return true
@@ -575,10 +694,14 @@ local function compressHuffmanData(self, uncompressed)
 
 	local nLeafs = #leafs
 
+	-- create tree
 	local huff = {}
+	--While there is more than one node in the queues:
 	local length, height, li, hi, leaf1, leaf2
 	local newNode
 	while (#leafs + #huff > 1) do
+		-- Dequeue the two nodes with the lowest weight.
+		-- Dequeue first
 		if not next(huff) then
 			li, leaf1 = next(leafs)
 			table_remove(leafs, li)
@@ -597,6 +720,7 @@ local function compressHuffmanData(self, uncompressed)
 			end
 		end
 
+		-- Dequeue second
 		if not next(huff) then
 			li, leaf2 = next(leafs)
 			table_remove(leafs, li)
@@ -615,6 +739,7 @@ local function compressHuffmanData(self, uncompressed)
 			end
 		end
 
+		--Create a new internal node, with the two just-removed nodes as children (either node can be either child) and the sum of their weights as the new weight.
 		newNode = {
 			c1 = leaf1,
 			c2 = leaf2,
@@ -630,17 +755,46 @@ local function compressHuffmanData(self, uncompressed)
 	end
 	huff = huff[1]
 
+	-- assign codes to each symbol
+	-- c1 = "0", c2 = "1"
+	-- As a common convention, bit '0' represents following the left child and bit '1' represents following the right child.
+	-- c1 = left, c2 = right
+
 	addCode(huff, 0, 0)
 	if huff then
 		huff.bcode = 0
 		huff.blength = 1
 	end
 
+	-- READING
+	-- bitfield = 0
+	-- bitfield_len = 0
+	-- read byte1
+	-- bitfield = bitfield + bit_lshift(byte1, bitfield_len)
+	-- bitfield_len = bitfield_len + 8
+	-- read byte2
+	-- bitfield = bitfield + bit_lshift(byte2, bitfield_len)
+	-- bitfield_len = bitfield_len + 8
+	-- (use 5 bits)
+	--	word = bit_band( bitfield, bit_lshift(1,5)-1)
+	--	bitfield = bit_rshift( bitfield, 5)
+	--	bitfield_len = bitfield_len - 5
+	-- read byte3
+	-- bitfield = bitfield + bit_lshift(byte3, bitfield_len)
+	-- bitfield_len = bitfield_len + 8
+
+	-- WRITING
 	remainder = 0
 	remainder_length = 0
 
 	local compressed = tables.Huffman_compressed
+	--compressed_size = 0
+
+	-- first byte is version info. 0 = uncompressed, 1 = 8 - bit word huffman compressed
 	compressed[1] = "\003"
+
+	-- Header: byte 0 = #leafs, bytes 1-3 = size of uncompressed data
+	-- max 2^24 bytes
 	length = string_len(uncompressed)
 	compressed[2] = string_char(bit_band(nLeafs -1, 255))	-- number of leafs
 	compressed[3] = string_char(bit_band(length, 255))			-- bit 0-7
@@ -648,6 +802,7 @@ local function compressHuffmanData(self, uncompressed)
 	compressed[5] = string_char(bit_band(bit_rshift(length, 16), 255))	-- bit 16-23
 	compressed_size = 5
 
+	-- create symbol/code map
 	local escaped_code, escaped_code_len
 	for symbol, leaf in pairs(symbols) do
 		addBits(compressed, symbol, 8)
@@ -659,6 +814,7 @@ local function compressHuffmanData(self, uncompressed)
 		addBits(compressed, 3, 2)
 	end
 
+	-- create huffman code
 	local large_compressed = tables.Huffman_large_compressed
 	local large_compressed_size = 0
 	local ulimit
@@ -675,12 +831,14 @@ local function compressHuffmanData(self, uncompressed)
 		compressed_size = 0
 	end
 
+	-- add remaining bits (if any)
 	if remainder_length > 0 then
 		large_compressed_size = large_compressed_size + 1
 		large_compressed[large_compressed_size] = string_char(remainder)
 	end
 	local compressed_string = table_concat(large_compressed, "", 1, large_compressed_size)
 
+	-- is compression worth it? If not, return uncompressed data.
 	if (#uncompressed + 1) <= #compressed_string then
 		return "\001"..uncompressed
 	end
@@ -689,6 +847,11 @@ local function compressHuffmanData(self, uncompressed)
 	return compressed_string
 end
 
+-- uncompressed[, filter]
+-- filter: nil or "none" (default), "sub", "rle", "auto" - see the Prefilters section.
+-- Same contract as CompressLZW: an explicitly requested filter is applied even when it
+-- does not pay off, and "auto" tries all three and keeps the smallest. Note that Huffman
+-- is the slowest codec in this library, so "auto" costs three times a plain call.
 function LibCompress:CompressHuffman(uncompressed, filter)
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
@@ -707,6 +870,7 @@ function LibCompress:CompressHuffman(uncompressed, filter)
 	end)
 end
 
+-- lookuptable (cached between calls)
 local lshiftMask = {}
 setmetatable(lshiftMask, {
 	__index = function (t, k)
@@ -716,6 +880,7 @@ setmetatable(lshiftMask, {
 	end
 })
 
+-- lookuptable (cached between calls)
 local lshiftMinusOneMask = {}
 setmetatable(lshiftMinusOneMask, {
 	__index = function (t, k)
@@ -741,7 +906,8 @@ local function lshift64(value_high, value, lshift_amount)
 		return bit_bor(bit_lshift(value_high, lshift_amount), bit_rshift(value, 32-lshift_amount)),
 			bit_lshift(value, lshift_amount)
 	end
-	return bit_lshift(value, lshift_amount),
+	-- 32-63 bit shift
+	return bit_lshift(value, lshift_amount), -- builtin modulus 32 on shift amount
 		0
 end
 
@@ -756,18 +922,24 @@ local function rshift64(value_high, value, rshift_amount)
 		return bit_rshift(value_high, rshift_amount),
 			bit_bor(bit_lshift(value_high, 32-rshift_amount), bit_rshift(value, rshift_amount))
 	end
+	-- 32-63 bit shift
 	return 0,
 		bit_rshift(value_high, rshift_amount)
 end
 
 local function getCode2(bitfield_high, bitfield, field_len)
 	if field_len >= 2 then
+		-- [bitfield_high..bitfield]: bit 0 is right most in bitfield. bit <field_len-1> is left most in bitfield_high
 		local b1, b2, remainder_high, remainder
 		for i = 0, field_len - 2 do
-			b1 = i <= 31 and bit_band(bitfield, bit_lshift(1, i)) or bit_band(bitfield_high, bit_lshift(1, i))
+			b1 = i <= 31 and bit_band(bitfield, bit_lshift(1, i)) or bit_band(bitfield_high, bit_lshift(1, i)) -- for shifts, 32 = 0 (5 bit used)
 			b2 = (i+1) <= 31 and bit_band(bitfield, bit_lshift(1, i+1)) or bit_band(bitfield_high, bit_lshift(1, i+1))
 			if b1 ~= 0 and b2 ~= 0 then
+				-- found 2 bits set right after each other (stop bits) with i pointing at the first stop bit
+				-- return the two bitfields separated by the two stopbits (3 values for each: bitfield_high, bitfield, field_len)
+				-- bits left: field_len - (i+2)
 				remainder_high, remainder = rshift64(bitfield_high, bitfield, i+2)
+				-- first bitfield is the lower part
 				return (i-1) >= 32 and bit_band(bitfield_high, bit_lshift(1, i) - 1) or 0,
 					i >= 32 and bitfield or bit_band(bitfield, bit_lshift(1, i) - 1),
 					i,
@@ -798,7 +970,7 @@ local function unescape_code(code, code_len)
 end
 
 tables.Huffman_uncompressed = {}
-tables.Huffman_large_uncompressed = {}
+tables.Huffman_large_uncompressed = {} -- will always be as big as the largest string ever decompressed. Bad, but clearing it every time takes precious time.
 
 local function decompressHuffmanData(self, compressed)
 	if type(compressed) ~= "string" then
@@ -806,9 +978,11 @@ local function decompressHuffmanData(self, compressed)
 	end
 
 	local compressed_size = #compressed
+	--decode header
 	local info_byte = string_byte(compressed)
+	-- is data compressed
 	if info_byte == 1 then
-		return compressed:sub(2)
+		return compressed:sub(2) --return uncompressed data
 	end
 	if info_byte ~= 3 then
 		return nil, "Can only decompress Huffman compressed data ("..tostring(info_byte)..")"
@@ -823,10 +997,11 @@ local function decompressHuffmanData(self, compressed)
 		return ""
 	end
 
+	-- decode code -> symbol map
 	local bitfield = 0
 	local bitfield_high = 0
 	local bitfield_len = 0
-	local map = {}
+	local map = {} -- only table not reused in Huffman decode.
 	setmetatable(map, {
 		__index = function (t, k)
 			local v = {}
@@ -835,13 +1010,13 @@ local function decompressHuffmanData(self, compressed)
 		end
 	})
 
-	local i = 6
+	local i = 6 -- byte 1-5 are header bytes
 	local c, cl
 	local minCodeLen = 1000
 	local maxCodeLen = 0
 	local symbol, code_high, code, code_len, temp_high, temp, _bitfield_high, _bitfield, _bitfield_len
 	local n = 0
-	local state = 0
+	local state = 0 -- 0 = get symbol (8 bits),  1 = get code (varying bits, ends with 2 bits set)
 	while n < num_symbols do
 		if i > compressed_size then
 			return nil, "Cannot decode map"
@@ -856,7 +1031,7 @@ local function decompressHuffmanData(self, compressed)
 			symbol = bit_band(bitfield, 255)
 			bitfield_high, bitfield = rshift64(bitfield_high, bitfield, 8)
 			bitfield_len = bitfield_len - 8
-			state = 1
+			state = 1 -- search for code now
 		else
 			code_high, code, code_len, _bitfield_high, _bitfield, _bitfield_len = getCode2(bitfield_high, bitfield, bitfield_len)
 			if code_high then
@@ -868,13 +1043,16 @@ local function decompressHuffmanData(self, compressed)
 				map[cl][c] = string_char(symbol)
 				minCodeLen = cl < minCodeLen and cl or minCodeLen
 				maxCodeLen = cl > maxCodeLen and cl or maxCodeLen
+				--print("symbol: "..string_char(symbol).."  code: "..tobinary(c, cl))
 				n = n + 1
-				state = 0
+				state = 0 -- search for next symbol (if any)
 			end
 		end
 		i = i + 1
 	end
 
+	-- don't create new subtables for entries not in the map. Waste of space.
+	-- But do return an empty table to prevent runtime errors. (instead of returning nil)
 	local mt = {}
 	setmetatable(map, {
 		__index = function (t, k)
@@ -890,7 +1068,7 @@ local function decompressHuffmanData(self, compressed)
 	local test_code_len = minCodeLen
 	local dec_size = 0
 	compressed_size = compressed_size + 1
-	local temp_limit = 200
+	local temp_limit = 200 -- first limit of uncompressed data. large_uncompressed will hold strings of length 200
 	temp_limit = temp_limit > orig_size and orig_size or temp_limit
 
 	while true do
@@ -903,13 +1081,14 @@ local function decompressHuffmanData(self, compressed)
 				uncompressed[uncompressed_size] = symbol
 				dec_size = dec_size + 1
 				if dec_size >= temp_limit then
-					if dec_size >= orig_size then
+					if dec_size >= orig_size then -- checked here for speed reasons
 						break
 					end
+					-- process compressed bytes in smaller chunks
 					large_uncompressed_size = large_uncompressed_size + 1
 					large_uncompressed[large_uncompressed_size] = table_concat(uncompressed, "", 1, uncompressed_size)
 					uncompressed_size = 0
-					temp_limit = temp_limit + 200
+					temp_limit = temp_limit + 200 -- repeated chunk size is 200 uncompressed bytes
 					temp_limit = temp_limit > orig_size and orig_size or temp_limit
 				end
 
@@ -937,6 +1116,9 @@ local function decompressHuffmanData(self, compressed)
 	return table_concat(large_uncompressed, "", 1, large_uncompressed_size)..table_concat(uncompressed, "", 1, uncompressed_size)
 end
 
+-- reverses CompressHuffman, including a stream that had a prefilter applied. Like the
+-- original it also accepts a stored (uncompressed) payload, which is what the coder falls
+-- back to when compressing does not pay off.
 function LibCompress:DecompressHuffman(compressed)
 	local header = type(compressed) == "string" and string_byte(compressed)
 	local codec = header and bit_band(header, 63)
@@ -946,6 +1128,7 @@ function LibCompress:DecompressHuffman(compressed)
 
 	local filter = bitsToFilter(header)
 	if filter ~= FILTER_NONE then
+		-- the decoder itself only knows its own header byte
 		compressed = string_char(codec)..string_sub(compressed, 2)
 	end
 
@@ -955,6 +1138,18 @@ function LibCompress:DecompressHuffman(compressed)
 	end
 	return applyUnfilter(filter, result)
 end
+
+
+--------------------------------------------------------------------------------
+-- Deflate, Zlib and Gzip codecs
+-- thin wrappers around the zlib bindings Blizzard exposes as C_EncodingUtil. The three
+-- containers hold the same compressed stream, they only differ in their framing, so all
+-- of them are offered and :Compress() picks whichever ends up smallest.
+--
+-- These codecs need C_EncodingUtil, which is available on Dragonflight and later clients
+-- only. Nothing in this library requires them: the standalone calls report the missing
+-- dependency, and :Compress() simply leaves them out on older clients. Streams using them
+-- are not decodable by a Classic era peer, pass portable to :Compress() when that matters.
 
 local COMPCODEC_DEFLATE	= 4
 local COMPCODEC_ZLIB	= 5
@@ -972,10 +1167,12 @@ local hasEncodingUtil = (type(C_EncodingUtil) == "table"
 
 LibCompress.HAS_ZLIB_CODECS = hasEncodingUtil or nil
 
+-- consumers that need to know up front, e.g. to tell a user a payload can not be decoded
 function LibCompress:HasZlibCodecs()
 	return hasEncodingUtil
 end
 
+-- Enum values are stable, but read them when available instead of trusting the literals
 local COMPMETHOD_DEFLATE, COMPMETHOD_ZLIB, COMPMETHOD_GZIP = 0, 1, 2
 if type(Enum) == "table" and type(Enum.CompressionMethod) == "table" then
 	COMPMETHOD_DEFLATE	= Enum.CompressionMethod.Deflate	or COMPMETHOD_DEFLATE
@@ -1018,11 +1215,15 @@ local function resolveLevel(level)
 	return nil, "Compression level must be a name or an Enum.CompressionLevel value"
 end
 
+-- returns a coderFn(payload, filterUsed) for compressWithFilter(); the coder writes the
+-- complete header byte itself, including the prefilter bits
 local function makeZlibCoder(blizzardMethod, codec, compressionLevel)
 	local name = codecNames[codec]
 	return function(payload, filterUsed)
 		local header = string_char(codec + filterToBits(filterUsed))
 		if #payload == 0 then
+			-- an empty container is not something the API is expected to handle
+			-- consistently, so an empty payload is simply a bare header byte
 			return header
 		end
 		local ok, compressed = pcall(C_EncodingUtil.CompressString, payload, blizzardMethod, compressionLevel)
@@ -1071,6 +1272,8 @@ local function decompressWithZlib(data, blizzardMethod, codec)
 		return applyUnfilter(filter, "")
 	end
 
+	-- Blizzard's binding raises an error on corrupt or truncated input rather than
+	-- returning nil, which would turn a malformed chat message into a script error
 	local ok, decompressed = pcall(C_EncodingUtil.DecompressString, string_sub(data, 2), blizzardMethod)
 	if not ok or not decompressed then
 		return nil, codecNames[codec].." decompression failed"
@@ -1078,6 +1281,9 @@ local function decompressWithZlib(data, blizzardMethod, codec)
 	return applyUnfilter(filter, decompressed)
 end
 
+-- data[, level[, filter]]
+-- level: nil (default), "speed"/"size" or an Enum.CompressionLevel value
+-- filter: nil ("none"), "sub", "rle" or "auto"
 function LibCompress:CompressDeflate(data, level, filter)
 	return compressWithZlib(data, COMPMETHOD_DEFLATE, COMPCODEC_DEFLATE, level, filter)
 end
@@ -1102,6 +1308,9 @@ function LibCompress:DecompressGzip(data)
 	return decompressWithZlib(data, COMPMETHOD_GZIP, COMPCODEC_GZIP)
 end
 
+--------------------------------------------------------------------------------
+-- Generic codec interface
+
 function LibCompress:Store(uncompressed)
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
@@ -1118,6 +1327,8 @@ function LibCompress:DecompressUncompressed(data)
 		return nil, "Can only handle uncompressed data"
 	end
 
+	-- a prefiltered payload lands here when one of the pure Lua coders gave up on it and
+	-- stored it instead, so the prefilter still has to be reversed
 	local filter = bitsToFilter(header)
 	if filter == FILTER_NONE then
 		return data:sub(2)
@@ -1125,6 +1336,12 @@ function LibCompress:DecompressUncompressed(data)
 	return applyUnfilter(filter, string_sub(data, 2))
 end
 
+-- the pure Lua coders know only their own header byte, so the prefilter bits are patched on
+-- afterwards. They also fall back to storing the payload when compressing does not pay, so
+-- the header byte actually returned is the one that gets the prefilter bits - not the codec
+-- that was asked for.
+-- :Compress() applies the prefilters itself, so these wrap the data functions and not the
+-- public methods - the public methods would resolve a filter that was never passed to them
 local function legacyCoder(dataFn)
 	return function(payload, filterUsed)
 		local result = dataFn(LibCompress, payload)
@@ -1135,10 +1352,21 @@ local function legacyCoder(dataFn)
 	end
 end
 
+-- A capability level describes what the *receiving* side has to understand. Levels are
+-- frozen: a level never changes meaning, and a new codec or prefilter gets a new level
+-- rather than quietly joining an old one. That is what keeps a sender from producing
+-- something an older peer can not decode.
+--	1 - store, LZW and Huffman, no prefilter. Every release of this library that has
+--	  ever been made can decode these, so this is what :Compress() produces unless it
+--	  is told otherwise.
+--	2 - adds the deflate family and the sub/rle prefilters (r87 and newer).
+-- This library decodes anything up to COMPRESS_CAPABILITY; producing the higher levels
+-- additionally needs the client to provide the codecs, see HasZlibCodecs.
 local CAPABILITY_SAFE = 1
 local CAPABILITY_CURRENT = 2
 LibCompress.COMPRESS_CAPABILITY = CAPABILITY_CURRENT
 
+-- order is fixed so the result does not depend on hash traversal
 local capabilityOneCodecs = {
 	legacyCoder(compressLZWData),
 	legacyCoder(compressHuffmanData),
@@ -1188,6 +1416,17 @@ local function resolveCapability(capability)
 	return nil, "Unknown capability ("..tostring(capability)..'), this library knows 1, 2 and "max"'
 end
 
+-- try all compression codecs and return the best result
+-- data[, capability[, filter[, level]]]
+--	capability	the highest level the receiving side can decode, which only your own
+--				protocol can know - ask the peer and pass the answer along. Defaults to
+--				1, which every release of this library has ever been able to decode.
+--				"max" means everything this library can do, the right choice when there
+--				is no peer at all, e.g. writing to SavedVariables.
+--	filter		"none" (default), "sub", "rle" or "auto". Needs capability 2. "auto"
+--				tries all prefilters and costs about three times as much as the default.
+--	level		compression level for the zlib family, see CompressZlib. Needs capability
+--				2 and a client that provides C_EncodingUtil.
 function LibCompress:Compress(data, capability, filter, level)
 	if type(data) ~= "string" then
 		return nil, "Can only compress strings"
@@ -1236,6 +1475,8 @@ function LibCompress:Compress(data, capability, filter, level)
 	return result
 end
 
+-- dispatches on the codec id in the low six bits of the header byte. Every decoder reverses
+-- the prefilter recorded in its own header, so there is nothing else to do here.
 function LibCompress:Decompress(data)
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
@@ -1255,6 +1496,44 @@ function LibCompress:Decompress(data)
 	return decoder(self, data)
 end
 
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+--
+-- Encoding algorithms
+
+--------------------------------------------------------------------------------
+-- Prefix encoding algorithm
+-- implemented by Galmok of European Stormrage (Horde), galmok@gmail.com
+
+--[[
+	Howto: Encode and Decode:
+
+	3 functions are supplied, 2 of them are variants of the first.  They return a table with functions to encode and decode text.
+
+	table, msg = LibCompress:GetEncodeTable(reservedChars, escapeChars,  mapChars)
+
+		reservedChars: The characters in this string will not appear in the encoded data.
+		escapeChars: A string of characters used as escape-characters (don't supply more than needed). #escapeChars >= 1
+		mapChars: First characters in reservedChars maps to first characters in mapChars.  (#mapChars <= #reservedChars)
+
+	return value:
+		table
+			if nil then msg holds an error message, otherwise use like this:
+
+			encoded_message = table:Encode(message)
+			message = table:Decode(encoded_message)
+
+	GetAddonEncodeTable: Sets up encoding for the addon channel (\000 is encoded)
+	GetChatEncodeTable: Sets up encoding for the chat channel (many bytes encoded, see the function for details)
+	GetLoggedEncodeTable: Sets up encoding for the logged addon channel, printable ASCII only
+
+	Except for the mapped characters, all encoding will be with 1 escape character followed by 1 suffix, i.e. 2 bytes.
+]]
+-- to be able to match any requested byte value, the search string must be preprocessed
+-- characters to escape with %:
+-- ( ) . % + - * ? [ ] ^ $
+-- "illegal" byte values:
+-- 0 is replaces %z
 local gsub_escape_table = {
 	['\000'] = "%z",
 	[('(')] = "%(",
@@ -1280,6 +1559,7 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	escapeChars = escapeChars or ""
 	mapChars = mapChars or ""
 
+	-- select a default escape character
 	if escapeChars == "" then
 		return nil, "No escape characters supplied"
 	end
@@ -1292,15 +1572,19 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 		return nil, "No characters to encode"
 	end
 
+	-- list of characters that must be encoded
 	local encodeBytes = reservedChars..escapeChars..mapChars
 
+	-- build list of bytes not available as a suffix to a prefix byte
 	local taken = {}
 	for i = 1, string_len(encodeBytes) do
 		taken[string_sub(encodeBytes, i, i)] = true
 	end
 
+	-- allocate a table to hold encode/decode strings/functions
 	local codecTable = {}
 
+	-- the encoding can be a single gsub, but the decoding can require multiple gsubs
 	local decode_func_string = {}
 
 	local encode_search = {}
@@ -1312,6 +1596,7 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	local c, r, to, from
 	local escapeCharIndex, escapeChar = 0
 
+	-- map single byte to single byte
 	if #mapChars > 0 then
 		for i = 1, #mapChars do
 			from = string_sub(reservedChars, i, i)
@@ -1327,17 +1612,19 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 
 	end
 
+	-- map single byte to double-byte
 	escapeCharIndex = escapeCharIndex + 1
 	escapeChar = string_sub(escapeChars, escapeCharIndex, escapeCharIndex)
-	r = 0
+	r = 0 -- suffix char value to the escapeChar
 	decode_search = {}
 	decode_translate = {}
 	for i = 1, string_len(encodeBytes) do
 		c = string_sub(encodeBytes, i, i)
 		if not encode_translate[c] then
+			-- this loop will update escapeChar and r
 			while r >= 256 or taken[string_char(r)] do
 				r = r + 1
-				if r > 255 then
+				if r > 255 then -- switch to next escapeChar
 					codecTable["decode_search"..tostring(escapeCharIndex)] = escape_for_gsub(escapeChar).."([".. escape_for_gsub(table_concat(decode_search)).."])"
 					codecTable["decode_translate"..tostring(escapeCharIndex)] = decode_translate
 					table_insert(decode_func_string, "str = str:gsub(self.decode_search"..tostring(escapeCharIndex)..", self.decode_translate"..tostring(escapeCharIndex)..");")
@@ -1345,7 +1632,7 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 					escapeCharIndex  = escapeCharIndex + 1
 					escapeChar = string_sub(escapeChars, escapeCharIndex, escapeCharIndex)
 
-					if escapeChar == "" then
+					if escapeChar == "" then -- we are out of escape chars and we need more!
 						return nil, "Out of escape characters"
 					end
 
@@ -1368,6 +1655,7 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 		table_insert(decode_func_string, "str = str:gsub(self.decode_search"..tostring(escapeCharIndex)..", self.decode_translate"..tostring(escapeCharIndex)..");")
 	end
 
+	-- change last line from "str = ...;" to "return ...;";
 	decode_func_string[#decode_func_string] = decode_func_string[#decode_func_string]:gsub("str = (.*);", "return %1;")
 	decode_func_string = "return function(self, str) "..table_concat(decode_func_string).." end"
 
@@ -1383,24 +1671,41 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	codecTable.decode_translate = decode_translate
 	codecTable.Decode = decode_func
 
-	codecTable.decode_func_string = decode_func_string
+	codecTable.decode_func_string = decode_func_string -- to be deleted
 	return codecTable
 end
 
+-- Addons: Call this only once and reuse the returned table for all encodings/decodings.
 function LibCompress:GetAddonEncodeTable(reservedChars, escapeChars, mapChars )
 	reservedChars = reservedChars or ""
 	escapeChars = escapeChars or ""
 	mapChars = mapChars or ""
+	-- Following byte values are not allowed:
+	-- \000
 	if escapeChars == "" then
 		escapeChars = "\001"
 	end
 	return self:GetEncodeTable( (reservedChars or "").."\000", escapeChars, mapChars)
 end
 
+-- Addons: Call this only once and reuse the returned table for all encodings/decodings.
 function LibCompress:GetChatEncodeTable(reservedChars, escapeChars, mapChars)
 	reservedChars = reservedChars or ""
 	escapeChars = escapeChars or ""
 	mapChars = mapChars or ""
+	-- Following byte values are not allowed:
+	-- \000, s, S, \010, \013, \124, %
+	-- Because SendChatMessage will error if an UTF8 multibyte character is incomplete,
+	-- all character values above 127 have to be encoded to avoid this. This costs quite a bit of bandwidth (about 13-14%)
+	-- Also, because drunken status is unknown for the received, strings used with SendChatMessage should be terminated with
+	-- an identifying byte value, after which the server MAY add "...hic!" or as much as it can fit(!).
+	-- Pass the identifying byte as a reserved character to this function to ensure the encoding doesn't contain that value.
+	--  or use this: local message, match = arg1:gsub("^(.*)\029.-$", "%1")
+	--  arg1 is message from channel, \029 is the string terminator, but may be used in the encoded datastream as well. :-)
+	-- This encoding will expand data anywhere from:
+	-- 0% (average with pure ascii text)
+	-- 53.5% (average with random data valued zero to 255)
+	-- 100% (only encoding data that encodes to two bytes)
 	local r = {}
 
 	for i = 128, 255 do
@@ -1418,6 +1723,20 @@ function LibCompress:GetChatEncodeTable(reservedChars, escapeChars, mapChars)
 	return self:GetEncodeTable(reservedChars, escapeChars, mapChars)
 end
 
+-- Addons: Call this only once and reuse the returned table for all encodings/decodings.
+--
+-- Encoding for C_ChatInfo.SendAddonMessageLogged. Logged messages are meant to be readable
+-- by a game master, and messages holding characters the chat system does not accept are
+-- silently dropped, so everything outside printable ASCII is escaped. The escape leads are
+-- printable themselves and are escaped when they appear in the payload, which keeps the
+-- encoding unambiguous.
+--
+-- Because the reserved set contains every non printable byte, the escape suffixes chosen by
+-- GetEncodeTable are printable ASCII too - that is the whole trick behind this table.
+--
+-- Costs about 0% on plain ASCII text, up to 100% on binary payloads; compress first if the
+-- difference matters. mapChars indexes the reserved characters passed by the caller, not
+-- the ones added here.
 local loggedReservedChars
 do
 	local r = {}
@@ -1427,7 +1746,7 @@ do
 	for i = 127, 255 do
 		r[#r + 1] = string_char(i)
 	end
-	r[#r + 1] = "|"
+	r[#r + 1] = "|"		-- chat escape sequence, has no business in a logged message
 	loggedReservedChars = table_concat(r)
 end
 
@@ -1436,12 +1755,21 @@ function LibCompress:GetLoggedEncodeTable(reservedChars, escapeChars, mapChars)
 	escapeChars = escapeChars or ""
 	mapChars = mapChars or ""
 
+	-- printable ASCII is 0x20 - 0x7E, everything else is reserved; escape leads are picked
+	-- from characters a logged message can still be read with
 	if escapeChars == "" then
 		escapeChars = "~^`"
 	end
 
 	return self:GetEncodeTable(reservedChars..loggedReservedChars, escapeChars, mapChars)
 end
+
+--------------------------------------------------------------------------------
+-- 7 bit encoding algorithm
+-- implemented by Galmok of European Stormrage (Horde), galmok@gmail.com
+
+-- The encoded data holds values from 0 to 127 inclusive. Additional encoding may be necessary.
+-- This algorithm isn't exactly fast and be used with care and consideration
 
 tables.encode7bit = {}
 
@@ -1500,7 +1828,40 @@ function LibCompress:Decode7bit(str)
 	return table_concat(bit8, "", 1, decoded_size)
 end
 
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+--
+-- Checksum/hash algorithms
+
+--------------------------------------------------------------------------------
+-- FCS16/32 checksum algorithms
+-- converted from C by Galmok of European Stormrage (Horde), galmok@gmail.com
+-- usage:
+-- 	code = LibCompress:fcs16init()
+--	code = LibCompress:fcs16update(code, data1)
+--	code = LibCompress:fcs16update(code, data2)
+--	code = LibCompress:fcs16update(code, data...)
+--	code = LibCompress:fcs16final(code)
+--
+--	data = string
+--	fcs16 provides a 16 bit checksum, fcs32 provides a 32 bit checksum.
+
+
+--[[/* The following copyright notice concerns only the FCS hash algorithm
+---------------------------------------------------------------------------
+Copyright (c) 2003, Dominik Reichl <dominik.reichl@t-online.de>, Germany.
+All rights reserved.
+
+Distributed under the terms of the GNU General Public License v2.
+
+This software is provided 'as is' with no explicit or implied warranties
+in respect of its properties, including, but not limited to, correctness
+and/or fitness for purpose.
+---------------------------------------------------------------------------
+*/]]
+--// FCS-16 algorithm implemented as described in RFC 1331
 local FCSINIT16 = 65535
+--// Fast 16 bit FCS lookup table
 local fcs16tab = { [0]=0, 4489, 8978, 12955, 17956, 22445, 25910, 29887,
 	35912, 40385, 44890, 48851, 51820, 56293, 59774, 63735,
 	4225, 264, 13203, 8730, 22181, 18220, 30135, 25662,
@@ -1549,9 +1910,26 @@ end
 function LibCompress:fcs16final(uFcs16)
 	return bit_bxor(uFcs16,65535)
 end
+-- END OF FCS16
+
+--[[/*
+---------------------------------------------------------------------------
+Copyright (c) 2003, Dominik Reichl <dominik.reichl@t-online.de>, Germany.
+All rights reserved.
+
+Distributed under the terms of the GNU General Public License v2.
+
+This software is provided 'as is' with no explicit or implied warranties
+in respect of its properties, including, but not limited to, correctness
+and/or fitness for purpose.
+---------------------------------------------------------------------------
+*/]]
+
+--// FCS-32 algorithm implemented as described in RFC 1331
 
 local FCSINIT32 = -1
 
+--// Fast 32 bit FCS lookup table
 local fcs32tab = { [0] = 0, 1996959894, -301047508, -1727442502, 124634137, 1886057615, -379345611, -1637575261,
 	249268274, 2044508324, -522852066, -1747789432, 162941995, 2125561021, -407360249, -1866523247,
 	498536548, 1789927666, -205950648, -2067906082, 450548861, 1843258603, -187386543, -2083289657,
@@ -1601,8 +1979,15 @@ function LibCompress:fcs32final(uFcs32)
 	return bit_bnot(uFcs32)
 end
 
+--------------------------------------------------------------------------------
+-- Checksum helpers
+-- one call wrappers around the init/update/final sequences above, plus a fixed width hex
+-- representation which is handy for comparing payloads or keying a cache.
+
 local THIRTYTWO_BIT = 4294967296
 
+-- fcs32final hands back a signed value on the 32 bit implementation, checksums are easier
+-- to compare and to format when they are not
 local function unsigned32(value)
 	if value < 0 then
 		return value + THIRTYTWO_BIT
@@ -1617,6 +2002,7 @@ function LibCompress:fcs16String(data)
 	return self:fcs16final(self:fcs16update(self:fcs16init(), data))
 end
 
+-- returns the checksum as a number between 0 and 4294967295
 function LibCompress:fcs32String(data)
 	if type(data) ~= "string" then
 		return nil, "Can only checksum strings"
@@ -1632,6 +2018,7 @@ function LibCompress:fcs16Hex(data)
 	return string_format("%04x", checksum)
 end
 
+-- e.g. "5f4e3d2b", suitable for a cache key or a wire protocol header
 function LibCompress:fcs32Hex(data)
 	local checksum, err = self:fcs32String(data)
 	if not checksum then
