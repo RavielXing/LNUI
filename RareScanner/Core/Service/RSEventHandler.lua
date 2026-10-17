@@ -22,6 +22,8 @@ local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RareScannerBlizzardMapProvider
 local RSMacro = private.ImportLib("RareScannerMacro")
+local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -46,6 +48,7 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 	
 	local unitType, _, _, _, _, entityID = strsplit("-", unitGuid)
 	if (unitType == "Creature" or unitType == "Vehicle") then
+		RSTelemetry.OnCreatureSeen(unitGuid)
 		local npcID = entityID and tonumber(entityID) or nil
 		
 		-- Ignore if friendly
@@ -197,6 +200,23 @@ local function OnPartyKill(attackerUnitguid, targetGUID)
 		end
 	end
 end
+
+---============================================================================
+-- Event: UNIT_DIED
+-- Fired in Retail when any unit dies
+---============================================================================
+
+local function OnUnitDied(unitGUID)
+	if (issecretvalue(unitGUID) or not unitGUID) then
+		return
+	end
+
+	local npcID = C_CreatureInfo.GetCreatureID(unitGUID)
+	if (npcID) then
+		RSTelemetry.OnEntityDied(npcID, unitGUID)
+	end
+end
+
 
 ---============================================================================
 -- Event: PLAYER_TARGET_CHANGED
@@ -767,6 +787,13 @@ local function OnPlayerEnteringWorld(rareScannerButton)
 		RSEventHandler.UpdateSoftInteractCVars(true)
 	end
 
+	-- Start or stop class skills minimap tracking depending on user option
+	if (RSConfigDB.IsScanningClassSkills()) then
+		RSMinimapTracking.Start()
+	else
+		RSMinimapTracking.Stop()
+	end
+
 	if (not RSConfigDB.IsAutohidingInIntances()) then
 		return
 	end
@@ -990,6 +1017,11 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnDisplayEventToasts(rareScannerButton)
 	elseif (event == "PARTY_KILL") then
 		OnPartyKill(...)
+	elseif (event == "UNIT_DIED") then
+		local unitGUID = ...
+		OnUnitDied(unitGUID)
+	elseif (event == "GROUP_ROSTER_UPDATE") then
+		RSTelemetry.OnGroupRosterUpdate()
 	elseif (event == "UNIT_AURA") then
 		local unitTarget, updateInfo = ...
 		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
@@ -999,8 +1031,24 @@ local function HandleEvent(rareScannerButton, event, ...)
 	end
 end
 
+local scannerButton
+
+--- Registers or unregisters what the telemetry needs, depending on the option of the player
+function RSEventHandler.RefreshTelemetry()
+	if (RSConfigDB.IsTelemetryEnabled()) then
+		scannerButton:RegisterEvent("UNIT_DIED")
+		scannerButton:RegisterEvent("GROUP_ROSTER_UPDATE")
+		RSTelemetry.InitializeComm()
+	else
+		scannerButton:UnregisterEvent("UNIT_DIED")
+		scannerButton:UnregisterEvent("GROUP_ROSTER_UPDATE")
+		RSTelemetry.DisableComm()
+	end
+end
+
 function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	RareScanner = addon
+	scannerButton = rareScannerButton
 	rareScannerButton:RegisterEvent("PLAYER_LOGIN")
 	rareScannerButton:RegisterEvent("VIGNETTE_MINIMAP_UPDATED")
 	rareScannerButton:RegisterEvent("VIGNETTES_UPDATED")

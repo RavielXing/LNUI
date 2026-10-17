@@ -1151,6 +1151,10 @@ function _M.WQT_ListButtonMixin:OnLoad()
 	self.TrackedBorder:SetFrameLevel(self:GetFrameLevel() + 2);
 	self.Highlight:SetFrameLevel(self:GetFrameLevel() + 2);
 	self:EnableKeyboard(false);
+	-- Quest list index number
+	local indexFS = self.Type.Index;
+	indexFS:SetShadowColor(0, 0, 0, 1);
+	indexFS:SetShadowOffset(1, -1);
 end
 
 function _M.WQT_ListButtonMixin:OnClick(button)
@@ -1242,10 +1246,11 @@ function _M.WQT_ListButtonMixin:ShowTooltip()
 	WQT_Utils:ShowQuestTooltip(self, questInfo, style, 4, -self:GetHeight());
 end
 
-function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo)
+function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo, index)
 	local typeFrame = self.Type;
 	local wasShown = typeFrame:IsShown();
-	local shouldShow = WQT.settings.list.typeIcon;
+	local showIndex = WQT.settings.list.index and index ~= nil;
+	local shouldShow = WQT.settings.list.typeIcon or showIndex;
 	local needsLayout = wasShown ~= shouldShow;
 
 	typeFrame:SetShown(shouldShow);
@@ -1255,26 +1260,37 @@ function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo)
 		typeFrame.Texture:SetDesaturated(isDisliked);
 		typeFrame.Elite:SetDesaturated(isDisliked);
 
-		local isCriteria = questInfo:IsCriteria(WQT.settings.general.bountySelectedOnly);
-		local tagInfo = questInfo:GetTagInfo();
-		local isElite = tagInfo and tagInfo.isElite;
-		
-		typeFrame.Texture:Show();
-		typeFrame.Elite:SetShown(isElite);
-		
-		-- Update Icon
-		local atlasTexture, sizeX, sizeY = WQT_Utils:GetCachedTypeIconData(questInfo);
-		typeFrame.Texture:SetAtlas(atlasTexture);
-		typeFrame.Texture:SetSize(sizeX, sizeY);
-		typeFrame.CriteriaGlow:SetShown(isCriteria);
+		if (showIndex) then
+			-- Enumeration mode: replace the type icon with the quest list index number
+			typeFrame.Texture:SetShown(false);
+			typeFrame.Elite:SetShown(false);
+			typeFrame.CriteriaGlow:SetShown(false);
+			typeFrame.Index:SetText(index);
+			typeFrame.Index:SetShown(true);
+		else
+			typeFrame.Index:SetShown(false);
 
-		if (isCriteria) then
-			if (isElite) then
-				typeFrame.CriteriaGlow:SetAtlas("worldquest-questmarker-dragon-glow", false);
-				typeFrame.CriteriaGlow:SetPoint("CENTER", 0, -1);
-			else
-				typeFrame.CriteriaGlow:SetAtlas("worldquest-questmarker-glow", false);
-				typeFrame.CriteriaGlow:SetPoint("CENTER", 0, 0);
+			local isCriteria = questInfo:IsCriteria(WQT.settings.general.bountySelectedOnly);
+			local tagInfo = questInfo:GetTagInfo();
+			local isElite = tagInfo and tagInfo.isElite;
+			
+			typeFrame.Texture:Show();
+			typeFrame.Elite:SetShown(isElite);
+			
+			-- Update Icon
+			local atlasTexture, sizeX, sizeY = WQT_Utils:GetCachedTypeIconData(questInfo);
+			typeFrame.Texture:SetAtlas(atlasTexture);
+			typeFrame.Texture:SetSize(sizeX, sizeY);
+			typeFrame.CriteriaGlow:SetShown(isCriteria);
+
+			if (isCriteria) then
+				if (isElite) then
+					typeFrame.CriteriaGlow:SetAtlas("worldquest-questmarker-dragon-glow", false);
+					typeFrame.CriteriaGlow:SetPoint("CENTER", 0, -1);
+				else
+					typeFrame.CriteriaGlow:SetAtlas("worldquest-questmarker-glow", false);
+					typeFrame.CriteriaGlow:SetPoint("CENTER", 0, 0);
+				end
 			end
 		end
 	end
@@ -1282,7 +1298,7 @@ function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo)
 	return needsLayout;
 end
 
-function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
+function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone, index)
 	if (self.questInfo ~= questInfo) then
 		self.TrackedBorder:Hide();
 		self.Highlight:Hide();
@@ -1369,7 +1385,7 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	end
 	
 	-- Type icon
-	if (self:UpdateQuestType(questInfo)) then
+	if (self:UpdateQuestType(questInfo, index)) then
 		needsLayoutUpdate = true;
 	end
 
@@ -1474,7 +1490,7 @@ function _M.WQT_ScrollListMixin:OnLoad()
 	local paddingRight = paddingLeft;
 	local view = CreateScrollBoxListLinearView(paddingTop, paddingBottom, paddingLeft, paddingRight);
 	view:SetElementInitializer("WQT_QuestTemplate", function(button, elementData)
-		button:Update(elementData.questInfo, elementData.showZone);
+		button:Update(elementData.questInfo, elementData.showZone, elementData.index);
 	end);
 	view:SetElementResetter(function(button) button:ClearTimer(); end);
 	local questScrollBox = self:GetQuestScrollBox();
@@ -1607,9 +1623,11 @@ function _M.WQT_ScrollListMixin:DisplayQuestList()
 	-- New scroll frame
 	local newDataProvider = CreateDataProvider();
 
+	local displayIndex = 0;
 	for index, questInfo in WQT_WorldQuestFrame.dataProvider:EnumerateProcessedQuestList() do
 		if (questInfo.passedFilter or addon.debug) then
-			newDataProvider:Insert({index = index, questInfo = questInfo, showZone = shouldShowZone});
+			displayIndex = displayIndex + 1;
+			newDataProvider:Insert({index = displayIndex, questInfo = questInfo, showZone = shouldShowZone});
 		end
 	end
 

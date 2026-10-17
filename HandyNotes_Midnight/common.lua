@@ -651,3 +651,8 @@ local RitualCollectible = Class('RitualCollectible', Collectible, {
 })
 
 ns.node.RitualCollectible = RitualCollectible
+
+-- The two Ritual Sites alternate weekly, and Blizzard only draws its own map
+-- pin while the site is open. This entry marks the closed one instead, so the
+-- location is always visible and the tooltip can say when it opens again.
+-- While the site is open the pin takes over and this node hides itself.

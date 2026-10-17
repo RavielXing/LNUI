@@ -65,10 +65,6 @@ function addonTable.Core.Initialize()
 end
 
 local function TriggerUpdate()
-  if not addonTable.Core.GetCurrentDesign or not addonTable.Core.GetCDMOrderAurasOnly then
-    -- 文件尚未加载完毕（例如登录后被插件管理器动态加载），跳过本次更新
-    return
-  end
   addonTable.CurrentNumberFont = addonTable.Core.GetFont()
 
   addonTable.Core.AutoGenerateLayout()
@@ -129,9 +125,6 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
     addonTable.State.Bindings = addonTable.Core.StoreKeyBindings()
     addonTable.CallbackRegistry:TriggerEvent("Update.KeyBindings")
   elseif eventName == "SPELLS_CHANGED" then
-    if not addonTable.Core.GetCurrentDesign then
-      return
-    end
     local layout = addonTable.Core.GetCurrentDesign()
     addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
     if layout then
@@ -150,19 +143,14 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   end
 end)
 
--- 登录初始化。注意：如果插件是在玩家登录之后才被插件管理器动态加载
--- （例如老农插件中心里中途勾选启用），ContinueOnPlayerLogin 会在
--- Initialize.lua 的主chunk尚未执行完时就立即回调，此时 TOC 中排在本文件
--- 之后的文件（定义了 GetCDMOrderAurasOnly 等函数）还没有加载，直接调用
--- 会报 "attempt to call a nil value" 并中断主chunk，导致排在本文件末尾的
--- GetCurrentDesign 等函数永远定义不了。因此这里在函数缺失时推迟一帧重试。
-local loginRetryCount = 0
-local function PlayerLoginInit()
-  if not addonTable.Core.GetCDMOrderAurasOnly then
-    loginRetryCount = loginRetryCount + 1
-    if loginRetryCount < 100 then
-      C_Timer.After(0, PlayerLoginInit)
-    end
+local function PlayerLoginInitialization()
+  -- When loaded mid-session (e.g. toggled on from an addon manager while already
+  -- logged in), ContinueOnPlayerLogin runs this callback synchronously during
+  -- this file's load, before later TOC files (ApplyLayout.lua etc.) have defined
+  -- their functions. If any dependency is still missing, retry next frame so the
+  -- whole addon is loaded first.
+  if not addonTable.Core.GetCDMOrderAurasOnly or not addonTable.Core.GetCurrentDesign then
+    C_Timer.After(0, PlayerLoginInitialization)
     return
   end
 
@@ -176,10 +164,12 @@ local function PlayerLoginInit()
     addonTable.Core.ApplyPresets(layout)
   end
 
+  addonTable.Display.AbilityTracking = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.AbilityTrackingMixin)
   addonTable.Display.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.LayoutManagerNextMixin)
   addonTable.Designer.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.LayoutManagerMixin)
 end
-EventUtil.ContinueOnPlayerLogin(PlayerLoginInit)
+
+EventUtil.ContinueOnPlayerLogin(PlayerLoginInitialization)
 
 local startupFrame = CreateFrame("Frame")
 startupFrame:RegisterEvent("VARIABLES_LOADED")

@@ -114,6 +114,9 @@ if not addon.Util.IsMainline then
 end
 
 function filters:RefreshFilters()
+    -- for t, _ in next, addon.Tabs do
+    --     addon.Tabs[t].Filters = self.db.profile.Tabs[t]
+    -- end
 end
 
 function filters:Load()

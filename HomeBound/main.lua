@@ -1,7 +1,7 @@
 local _, db = ...
 local hbversion = 2
 
--- 由 电视卫士 于 2026/10/05 为 HomeBound 1.58 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
+-- 由 电视卫士 于 2026/10/16 为 HomeBound 1.60 版本汉化，免费且随意分享，所有权利属于原作者，请勿用于任何盈利用途
 -- 汉化版发布：NGA插件区（https://bbs.nga.cn/read.php?tid=45680796）、新手盒子、网易DD、黑盒工坊
 
 local STAR_TEXTURE = "Interface\\AddOns\\HomeBound\\Assets\\star"
@@ -171,7 +171,7 @@ local function GetCostFilterName(type, id)
 		local info = C_CurrencyInfo.GetCurrencyInfo(id)
 		return string.format("|T%s:20:20:0:0|t %s", info.iconFileID, info.name)
 	elseif type == "item" then
-		return string.format("|T%s:20:20:0:0|t %s", GetItemIcon(id), itemNameCache[id] or id)
+		return string.format("|T%s:20:20:0:0|t %s", C_Item.GetItemIconByID(id), itemNameCache[id] or id)
 	end
 end
 
@@ -654,7 +654,7 @@ local function UpdateCostTooltip(self)
 		end
 		if cost.items then
 			for reqItemID, iAmount in pairs(cost.items) do
-				local icon = GetItemIcon(reqItemID) or "Interface\\Icons\\INV_Misc_QuestionMark"
+				local icon = C_Item.GetItemIconByID(reqItemID) or "Interface\\Icons\\INV_Misc_QuestionMark"
 				table.insert(lines, string.format("%s |T%s:20:20:0:0|t", addCommasToNum(iAmount * amount), icon))
 			end
 		end
@@ -738,7 +738,7 @@ end
 
 local function PopupButton_OnClick(self, button)
 	if IsModifiedClick("CHATLINK") then
-		local _, link = GetItemInfo(self.itemID)
+		local _, link = C_Item.GetItemInfo(self.itemID)
 		if link then ChatEdit_InsertLink(link) end
 	elseif (self.isReagent or self.isRecipe) and (button == "LeftButton" or button == "RightButton") then
 		ShowWowheadLinkPopup(self.itemID, "item")
@@ -792,7 +792,7 @@ local function SetupPopupButton(container, data, typeStr)
 		container:SetSize(50, 50)
 		container.countBar:Hide()
 	end
-	local texture = GetItemIcon(itemID)
+	local texture = C_Item.GetItemIconByID(itemID)
 	container.icon:SetTexture(texture or (typeStr == "recipe" and "Interface\\Icons\\INV_Scroll_03" or "Interface\\Icons\\INV_Misc_QuestionMark"))
 	btn:SetScript("OnEnter", PopupButton_OnEnter)
 	btn:SetScript("OnLeave", PopupButton_OnLeave)
@@ -1899,7 +1899,7 @@ local function CreateDropLine(parent, dropItem, y)
 		end)
 	end, function(self, button)
 		if IsModifiedClick("CHATLINK") then
-			local _, link = GetItemInfo(dropItem.id)
+			local _, link = C_Item.GetItemInfo(dropItem.id)
 			if link then ChatEdit_InsertLink(link) end
 		elseif button == "LeftButton" then DressUpItemLink("item:" .. dropItem.id)
 		elseif button == "RightButton" then
@@ -1965,7 +1965,7 @@ local function CreateProfessionLine(parent, profItem, y)
 		end)
 	end, function(self, button)
 		if IsModifiedClick("CHATLINK") then
-			local _, link = GetItemInfo(profItem.id)
+			local _, link = C_Item.GetItemInfo(profItem.id)
 			if link then ChatEdit_InsertLink(link) end
 		elseif button == "LeftButton" then DressUpItemLink("item:" .. profItem.id)
 		elseif button == "RightButton" then ShowReagentsPopup(profItem) end
@@ -2538,7 +2538,7 @@ local function HookMerchantFrame()
 				if index <= numMerchantItems then
 					local itemLink = GetMerchantItemLink(index)
 					if itemLink then
-						local itemID = GetItemInfoInstant(itemLink)
+						local itemID = C_Item.GetItemInfoInstant(itemLink)
 						if itemID and IsItemCollected(itemID) then
 							checked = true
 						end

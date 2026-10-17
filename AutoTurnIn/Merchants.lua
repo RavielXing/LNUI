@@ -1,8 +1,11 @@
---[[ 
-	Merchant frame handling: automatic equipment repair.
-	The "sell junk" feature has been removed.
+--[[
+	AUTO REPAIR FUNCTIONALITY
+	Automatically repairs equipment when visiting merchants.
 ]]--
+local _, ptable = ...
+local _ = nil
 
+-- [[ hooking Merchant Frame ]]--
 local function IsSecretValue(value)
 	return issecretvalue and issecretvalue(value)
 end
@@ -42,9 +45,6 @@ function AutoTurnIn:HandleMerchantDeferred()
 	end
 end
 
---[[ 
-		AUTO REPAIR FUNCTIONALITY
-]]--
 function AutoTurnIn:RepairEquipment()
 	local repairCost, canRepair = GetRepairAllCost()
 	if not canRepair or not repairCost or repairCost <= 0 then

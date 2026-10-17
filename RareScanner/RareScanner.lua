@@ -30,6 +30,7 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSQuestTracker = private.ImportLib("RareScannerQuestTracker")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSHyperlinks = private.ImportLib("RareScannerHyperlinks")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
@@ -927,6 +928,11 @@ local function RefreshDatabaseData(previousDbVersion)
 		RSGeneralDB.SetLastCleanDb()
 	end
 	
+	-- Clean the telemetry data and prepare the proposals for the spawn info database
+	if (RSConfigDB.IsTelemetryEnabled()) then
+		table.insert(routines, RSTelemetry.CreateMaintenanceRoutine())
+	end
+
 	-- Update dragon glyph names database
 	local dragonGlyphsNamesRoutine = RSRoutines.LoopRoutineNew()
 	dragonGlyphsNamesRoutine:Init(
@@ -1163,6 +1169,9 @@ function RareScanner:InitializeDataBase()
 	private.db = self.db.profile
 	private.dbchar = self.db.char
 	private.dbglobal = self.db.global
+
+	-- The option of the telemetry is already available, so it can be enabled or disabled
+	RSEventHandler.RefreshTelemetry()
 
 	-- Initialize char database
 	RSGeneralDB.InitCompletedQuestDB()

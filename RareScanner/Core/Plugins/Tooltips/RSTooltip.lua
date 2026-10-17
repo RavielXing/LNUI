@@ -31,6 +31,7 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
 local RSNotes = private.ImportLib("RareScannerNotes")
 local RSLoot = private.ImportLib("RareScannerLoot")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 --=====================================================
 -- Shared tooltip
@@ -243,6 +244,72 @@ local function AddLastTimeSeenTooltip(tooltip, pin, isLink)
 	end
 end
 
+local function GetRespawnWindowText(est)
+	if (est.secondsUntilWindowEnd <= 0) then
+		return RSUtils.TextColor(AL["MAP_TOOLTIP_RESPAWN_OVERDUE"], "00FF00")
+	end
+
+	if (est.secondsUntilWindowStart <= 0) then
+		local maxStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowEnd), "00FFCC")
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_POSSIBLE"], maxStr)
+	end
+
+	local startStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowStart), "00FFCC")
+	if (est.isExactRespawn) then
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_IN"], startStr)
+	elseif (est.minRespawn == est.maxRespawn) then
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_IN_APPROX"], startStr)
+	end
+
+	local endStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowEnd), "00FFCC")
+	return string.format(AL["MAP_TOOLTIP_RESPAWN_IN_RANGE"], startStr, endStr)
+end
+
+local function AddTelemetryTooltip(tooltip, pin)
+	if (not RSConfigDB.IsTelemetryEnabled() or not RSConfigDB.IsShowingTooltipsRespawn()) then
+		return
+	end
+	if (not pin or not pin.POI or not pin.POI.isNpc or not pin.POI.entityID) then
+		return
+	end
+
+	local est = RSTelemetry.GetEstimatedRespawn(pin.POI.entityID)
+	if (not est) then
+		return
+	end
+
+	local text = nil
+	if (est.isTriggered) then
+		text = RSUtils.TextColor(AL["MAP_TOOLTIP_RESPAWN_MANUAL"], "FFCC00")
+	elseif (est.secondsUntilNext and est.nextClock) then
+		local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilNext), "00FFCC")
+		text = string.format(AL["MAP_TOOLTIP_NEXT_SPAWN"], timeStr, RSUtils.TextColor(est.nextClock, "FFFFCC"))
+	elseif (est.hasRecentDeath) then
+		text = GetRespawnWindowText(est)
+	elseif (est.minRespawn and est.maxRespawn) then
+		if (est.isExactRespawn) then
+			local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			text = string.format(AL["MAP_TOOLTIP_RESPAWN_EXACT"], timeStr)
+		elseif (est.minRespawn == est.maxRespawn) then
+			local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			text = string.format(AL["MAP_TOOLTIP_RESPAWN_APPROX"], timeStr)
+		else
+			local minStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			local maxStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.maxRespawn), "00FFCC")
+			if (est.hasStaticConfig) then
+				text = string.format(AL["MAP_TOOLTIP_RESPAWN_RANGE"], minStr, maxStr)
+			elseif (est.respawnSamples > 0) then
+				text = string.format(AL["MAP_TOOLTIP_RESPAWN_ESTIMATE"], minStr, maxStr)
+			end
+		end
+	end
+
+	if (text) then
+		local line = tooltip:AddLine()
+		tooltip:SetCell(line, 1, text, nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+	end
+end
+
 local function AddAchievementTooltip(tooltip, pin, addSeparator, isLink)
 	local achievementAdded = false
 	
@@ -443,7 +510,7 @@ local function AddStateTooltip(tooltip, pin)
 		
 		if (respawnTimer) then
 			local line = tooltip:AddLine()	
-			tooltip:SetCell(line, 1, RSUtils.TextColor(string.format(AL["MAP_TOOLTIP_RESPAWN"], respawnTimer), "FF0000"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+			tooltip:SetCell(line, 1, RSUtils.TextColor(string.format(AL["MAP_TOOLTIP_RESET"], respawnTimer), "FF0000"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
 		end
 	end
 end
@@ -760,6 +827,9 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin)
 
+	-- Telemetry Respawn Info (DEBUG mode only)
+	AddTelemetryTooltip(tooltip, pin)
+
 	-- State
 	AddStateTooltip(tooltip, pin)
 
@@ -842,6 +912,9 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	
 	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin, true)
+
+	-- Telemetry Respawn Info (DEBUG mode only)
+	AddTelemetryTooltip(tooltip, pin)
 
 	-- Times completed
 	AddCounterTooltip(tooltip, pin, true)

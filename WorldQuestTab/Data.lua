@@ -1198,6 +1198,7 @@ local defaultSettings = {
 		
 		["list"] = {
 			typeIcon = true;
+			index = true;
 			factionIcon = true;
 			showZone = true;
 			warbandIcon = false;

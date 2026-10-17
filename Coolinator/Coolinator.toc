@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][战斗]|r Coolinator
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 冷却管理器
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 冷卻管理器
@@ -8,7 +8,7 @@
 ## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## Version: 157
+## Version: 160
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## SavedVariables: COOLINATOR_CONFIG
@@ -74,6 +74,7 @@ Display/Stack.lua
 Display/AbilityChargesStatusBar.lua
 Display/SwingBar.lua
 Display/Spacer.lua
+Display/AbilityTracking.lua
 Display/BaseLayout.lua
 Display/LayoutShared.lua
 Display/LayoutNext.lua

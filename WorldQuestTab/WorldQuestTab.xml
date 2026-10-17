@@ -15,6 +15,7 @@
 	<Include file="Templates.xml"/>
 	<Script file="Dataprovider.lua"/>
 	<Script file="WorldQuestTab.lua"/>
+	<Script file="WorldQuestTab_ObjectiveTracker.lua"/>
 	<Include file="MapPinProvider.xml"/>
 	
 	<include file="Callings\CallingsBoard.xml"/>
@@ -211,6 +212,14 @@
 								<Anchor point="CENTER"/>
 							</Anchors>
 						</Texture>
+					</Layer>
+					<Layer level="OVERLAY">
+						<FontString parentKey="Index" inherits="GameFontNormalSmall" maxLines="1" justifyH="CENTER" justifyV="CENTER" hidden="true">
+							<Size x="26" y="26"/>
+							<Anchors>
+								<Anchor point="CENTER"/>
+							</Anchors>
+						</FontString>
 					</Layer>
 				</Layers>
 			</Frame>

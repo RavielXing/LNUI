@@ -1,6 +1,12 @@
 local MAJOR, MINOR = "LibItemUpgradeInfo-1.0", 31
 local type,tonumber,select,strsplit,GetItemInfoFromHyperlink=type,tonumber,select,strsplit,GetItemInfoFromHyperlink
-local unpack,GetDetailedItemLevelInfo=unpack,GetDetailedItemLevelInfo
+local unpack=unpack
+-- Patch 12.1.5 removed the deprecated item API fallbacks (Blizzard_DeprecatedItemScript);
+-- prefer any surviving global, otherwise use the C_Item equivalents (identical signatures).
+local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
+local GetDetailedItemLevelInfo = GetDetailedItemLevelInfo or C_Item.GetDetailedItemLevelInfo
+local GetItemClassInfo = GetItemClassInfo or C_Item.GetItemClassInfo
+local GetItemSubClassInfo = GetItemSubClassInfo or C_Item.GetItemSubClassInfo
 local library,previous = _G.LibStub:NewLibrary(MAJOR, MINOR)
 local lib=library
 if not lib then return end
@@ -502,7 +508,7 @@ do
 		end
 		newTable = {}
 		local itemLink = itemLink or "|cff0070dd|Hitem:89551:0:0:0:0:0:0:0:100:253:4:0:0:0|h[Aspirant's Staff of Harmony]|h|r"
-		local itemLevel = select(4, _G.GetItemInfo(itemLink))
+		local itemLevel = select(4, GetItemInfo(itemLink))
 		assert(itemLevel, "Can't find item level for itemLink")
 		local count, max, batchsize = 0, 10000, 200
 		worker = function()

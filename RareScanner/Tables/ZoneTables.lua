@@ -340,6 +340,7 @@ private.MAP_RENOWN_IDS = {
 	[2413] = { factionID = 2704, containers = true, npcs = false }; --Hara'ti
 	[2576] = { factionID = 2704, containers = true, npcs = false }; --Hara'ti
 	[2594] = { factionID = 2792, containers = true, npcs = true }; --Ritual places
+	[2647] = { factionID = 2836, containers = true, npcs = false }; --The Labyrinth of Kindo'jan
 }
 
 -- SpellIDs associated to entities

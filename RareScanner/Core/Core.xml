@@ -48,11 +48,18 @@
 	<Include file="Service\Addons\RSTomtom.lua"/>
 	<Include file="Service\Addons\RSWaypointUI.lua"/>
 	
+	<!-- Telemetry -->
+	<Include file="Plugins\TelemetryPlugin\RSTelemetryDB.lua"/>
+	<Include file="Plugins\TelemetryPlugin\RSTelemetryComm.lua"/>
+	<Include file="Plugins\TelemetryPlugin\RSTelemetryEngine.lua"/>
+	<Include file="Plugins\TelemetryPlugin\RSTelemetry.lua"/>
+	
 	<!-- Services -->
 	<Include file="Service\RSMap.lua"/>
 	<Include file="Service\RSQuestTracker.lua"/>
 	<Include file="Service\RSNotificationTracker.lua"/>
 	<Include file="Service\RSMinimap.lua"/>
+	<Include file="Service\RSMinimapTracking.lua"/>
 	<Include file="Service\RSEntityStateHandler.lua"/>
 	<Include file="Service\RSRespawnTracker.lua"/>
 	<Include file="Service\RSLoot.lua"/>

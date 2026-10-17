@@ -16,6 +16,7 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 -- RareScanner services
 local RSMacro = private.ImportLib("RareScannerMacro")
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
+local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -94,8 +95,20 @@ function RSGeneralOptions.GetGeneralOptions()
 			handler = RareScanner,
 			desc = AL["options"],
 			args = {
-				rescanTimer = {
+				telemetry = {
 					order = 0,
+					name = AL["ENABLE_TELEMETRY"],
+					desc = AL["ENABLE_TELEMETRY_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsTelemetryEnabled() end,
+					set = function(_, value)
+						RSConfigDB.SetTelemetryEnabled(value)
+						RSEventHandler.RefreshTelemetry()
+					end,
+					width = "full",
+				},
+				rescanTimer = {
+					order = 1,
 					type = "range",
 					name = AL["RESCAN_TIMER"],
 					desc = AL["RESCAN_TIMER_DESC"],
@@ -110,7 +123,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanRares = {
-					order = 1,
+					order = 2,
 					name = AL["ENABLE_SCAN_RARES"],
 					desc = AL["ENABLE_SCAN_RARES_DESC"],
 					type = "toggle",
@@ -121,7 +134,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanContainers = {
-					order = 2,
+					order = 3,
 					name = AL["ENABLE_SCAN_CONTAINERS"],
 					desc = AL["ENABLE_SCAN_CONTAINERS_DESC"],
 					type = "toggle",
@@ -132,7 +145,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanEvents = {
-					order = 3,
+					order = 4,
 					name = AL["ENABLE_SCAN_EVENTS"],
 					desc = AL["ENABLE_SCAN_EVENTS_DESC"],
 					type = "toggle",
@@ -143,7 +156,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanChatAlerts = {
-					order = 4,
+					order = 5,
 					name = AL["ENABLE_SCAN_CHAT"],
 					desc = AL["ENABLE_SCAN_CHAT_DESC"],
 					type = "toggle",
@@ -154,7 +167,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanGarrison = {
-					order = 5,
+					order = 6,
 					name = AL["ENABLE_SCAN_GARRISON_CHEST"],
 					desc = AL["ENABLE_SCAN_GARRISON_CHEST_DESC"],
 					type = "toggle",
@@ -165,7 +178,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanInstances = {
-					order = 6,
+					order = 7,
 					name = AL["ENABLE_SCAN_IN_INSTANCE"],
 					desc = AL["ENABLE_SCAN_IN_INSTANCE_DESC"],
 					type = "toggle",
@@ -176,7 +189,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanOnTaxi = {
-					order = 7,
+					order = 8,
 					name = AL["ENABLE_SCAN_ON_TAXI"],
 					desc = AL["ENABLE_SCAN_ON_TAXI_DESC"],
 					type = "toggle",
@@ -187,7 +200,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanOnRacingQuest = {
-					order = 8,
+					order = 9,
 					name = AL["ENABLE_SCAN_ON_RACING_QUEST"],
 					desc = AL["ENABLE_SCAN_ON_RACING_QUEST_DESC"],
 					type = "toggle",
@@ -198,7 +211,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanOnPetBattle = {
-					order = 9,
+					order = 10,
 					name = AL["ENABLE_SCAN_ON_PET_BATTLE"],
 					desc = AL["ENABLE_SCAN_ON_PET_BATTLE_DESC"],
 					type = "toggle",
@@ -209,7 +222,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				ignoreCompletedEntities = {
-					order = 10,
+					order = 11,
 					name = AL["IGNORE_SCAN_COMPLETED_ENTITIES"],
 					desc = AL["IGNORE_SCAN_COMPLETED_ENTITIES_DESC"],
 					type = "toggle",
@@ -220,7 +233,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				autoHideButtonInstances = {
-					order = 11,
+					order = 12,
 					name = AL["AUTOHIDE_BUTTON_INSTANCES"],
 					desc = AL["AUTOHIDE_BUTTON_INSTANCES_DESC"],
 					type = "toggle",
@@ -231,7 +244,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				showMaker = {
-					order = 12,
+					order = 13,
 					name = AL["ENABLE_MARKER"],
 					desc = AL["ENABLE_MARKER_DESC"],
 					type = "toggle",
@@ -242,7 +255,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				marker = {
-					order = 13,
+					order = 14,
 					type = "select",
 					dialogControl = 'RS_Markers',
 					name = AL["MARKER"],
@@ -256,7 +269,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsDisplayingMarkerOnTarget() end,
 				},
 				pingTarget = {
-					order = 14,
+					order = 15,
 					name = AL["ENABLE_PING"],
 					desc = AL["ENABLE_PING_DESC"],
 					type = "toggle",
@@ -267,12 +280,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				separatorTrackingSystems = {
-					order = 15,
+					order = 16,
 					type = "header",
 					name = AL["TRACKING_SYSTEMS"],
 				},
 				scanWorldMapVignettes = {
-					order = 16,
+					order = 17,
 					name = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES"],
 					desc = AL["ENABLE_SCAN_WORLDMAP_VIGNETTES_DESC"],
 					type = "toggle",
@@ -283,7 +296,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanSoftInteract = {
-					order = 17,
+					order = 18,
 					name = AL["ENABLE_SCAN_SOFT_INTERACT"],
 					desc = AL["ENABLE_SCAN_SOFT_INTERACT_DESC"],
 					type = "toggle",
@@ -294,8 +307,26 @@ function RSGeneralOptions.GetGeneralOptions()
 					end,
 					width = "full",
 				},
+				scanClassSkills = {
+					order = 19,
+					name = AL["ENABLE_SCAN_CLASS_SKILLS"],
+					desc = AL["ENABLE_SCAN_CLASS_SKILLS_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsScanningClassSkills() end,
+					set = function(_, value)
+						RSConfigDB.SetScanningClassSkills(value)
+						if (value) then
+							RSMinimapTracking.Start()
+						else
+							RSMinimapTracking.Stop()
+						end
+					end,
+					width = "full",
+					-- Not compatible with retail (yet/hopefully)
+					disabled = function() return WOW_PROJECT_ID == WOW_PROJECT_MAINLINE end,
+				},
 				scanWithMacro = {
-					order = 18,
+					order = 20,
 					name = AL["ENABLE_SCAN_MACRO"],
 					desc = AL["ENABLE_SCAN_MACRO_DESC"],
 					type = "toggle",
@@ -320,7 +351,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				scanWithMacroPerChar = {
-					order = 19,
+					order = 21,
 					name = AL["ENABLE_SCAN_MACRO_PER_CHAR"],
 					desc = AL["ENABLE_SCAN_MACRO_PER_CHAR_DESC"],
 					type = "toggle",
@@ -351,12 +382,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsScanningWithMacro() end,
 				},
 				separatorWaypoints = {
-					order = 20,
+					order = 22,
 					type = "header",
 					name = AL["INGAME_WAYPOINTS"],
 				},
 				enableWaypointsSupport = {
-					order = 21,
+					order = 23,
 					name = AL["ENABLE_WAYPOINTS_SUPPORT"],
 					desc = AL["ENABLE_WAYPOINTS_SUPPORT_DESC"],
 					type = "toggle",
@@ -370,7 +401,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					width = "full",
 				},
 				autoWaypoints = {
-					order = 22,
+					order = 24,
 					name = AL["ENABLE_AUTO_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_WAYPOINTS_DESC"],
 					type = "toggle",
@@ -382,12 +413,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsWaypointsSupportEnabled() end,
 				},
 				separatorTomtomWaypoints = {
-					order = 23,
+					order = 25,
 					type = "header",
 					name = AL["TOMTOM_WAYPOINTS"],
 				},
 				enableTomtomSupport = {
-					order = 24,
+					order = 26,
 					name = AL["ENABLE_TOMTOM_SUPPORT"],
 					desc = AL["ENABLE_TOMTOM_SUPPORT_DESC"],
 					type = "toggle",
@@ -402,7 +433,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				autoTomtomWaypoints = {
-					order = 25,
+					order = 27,
 					name = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS_DESC"],
 					type = "toggle",
@@ -414,7 +445,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not RSConfigDB.IsTomtomSupportEnabled() end,
 				},
 				showTomtomMinimapIcon = {
-					order = 26,
+					order = 28,
 					name = AL["SHOW_TOMTOM_MINIMAP_ICON"],
 					desc = AL["SHOW_TOMTOM_MINIMAP_ICON_DESC"],
 					type = "toggle",
@@ -426,7 +457,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				showTomtomWorldmapIcon = {
-					order = 27,
+					order = 29,
 					name = AL["SHOW_TOMTOM_WORLDMAP_ICON"],
 					desc = AL["SHOW_TOMTOM_WORLDMAP_ICON_DESC"],
 					type = "toggle",
@@ -438,12 +469,12 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not TomTom end,
 				},
 				separatorWaypointUIWaypoints = {
-					order = 28,
+					order = 30,
 					type = "header",
 					name = AL["WAYPOINTUI_WAYPOINTS"],
 				},
 				enableWaypointUISupport = {
-					order = 29,
+					order = 31,
 					name = AL["ENABLE_WAYPOINTUI_SUPPORT"],
 					desc = AL["ENABLE_WAYPOINTUI_SUPPORT_DESC"],
 					type = "toggle",
@@ -458,7 +489,7 @@ function RSGeneralOptions.GetGeneralOptions()
 					disabled = function() return not WaypointUIAPI end,
 				},
 				autoWaypointUIWaypoints = {
-					order = 30,
+					order = 32,
 					name = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS"],
 					desc = AL["ENABLE_AUTO_TOMTOM_WAYPOINTS_DESC"],
 					type = "toggle",

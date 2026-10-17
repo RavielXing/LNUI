@@ -9,6 +9,7 @@ local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 -- RareScanner options
+local RSEventHandler = private.ImportLib("RareScannerEventHandler")
 local RSGeneralOptions = private.ImportLib("RareScannerGeneralOptions")
 local RSSoundOptions = private.ImportLib("RareScannerSoundOptions")
 local RSDisplayOptions = private.ImportLib("RareScannerDisplayOptions")
@@ -39,6 +40,9 @@ private.TOOLTIP_POSITIONS = {
 
 function RareScanner:RefreshOptions(event, database, newProfileKey)
 	private.db = database.profile
+
+	-- Each profile has its own option of the telemetry
+	RSEventHandler.RefreshTelemetry()
 end
 
 function RareScanner:SetupOptions()

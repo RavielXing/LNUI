@@ -5,8 +5,6 @@ local C = ptable.CONST
 -- Updated for 7.0.3
 -- Enum.ItemClass / Enum.ItemWeaponSubclass / Enum.ItemArmorSubclass / Enum.ItemGemSubclass
 C.armor, C.weapon = {}, {}
--- 12.1.5 removed the global GetItemSubClassInfo / GetItemClassInfo fallbacks;
--- use the C_Item namespace versions instead.
 for k = 0, 20 do
 	C.weapon[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon,k)
 end

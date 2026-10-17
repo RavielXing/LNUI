@@ -99,3 +99,28 @@ function RSLogger:PrintDebugMessageItemID(receivedItemID, message)
 		end
 	end
 end
+
+function RSLogger:PrintTelemetryMessage(message)
+	-- Prints telemetry messages to custom chat frame or default
+	local printMessage = string.format("|cFFFFFF00%s", tostring(message))
+
+	-- Prints to custom chat frame or default
+	if (self.RARESCANNER_CHAT_FRAME) then
+		self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
+	else
+		print(printMessage)
+	end
+end
+
+function RSLogger:PrintTelemetryDebugMessage(message)
+	if (RSConstants.DEBUG_MODE) then
+		local printMessage = string.format("|cFFDC143C[RareScanner]: |cFFFFFFFF%s", tostring(message))
+
+		-- Prints to custom chat frame or default
+		if (self.RARESCANNER_CHAT_FRAME) then
+			self.RARESCANNER_CHAT_FRAME:AddMessage(printMessage)
+		else
+			print(printMessage)
+		end
+	end
+end

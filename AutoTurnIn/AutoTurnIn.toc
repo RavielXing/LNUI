@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][地图]|r AutoTurnIn
 ## Title-zhCN:|cff19CCF9[LNui][地图]|r 自动交接任务
 ## Title-zhTW:|cff19CCF9[LNui][地圖]|r 自動交接任務
@@ -7,7 +7,7 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version: 12.0.2-1
+## Version: 12.0.5
 ## Author: Alex Shubert
 ## Notes: Quest handling automation
 ## Notes-ruRU: Автоматическая обработка заданий
@@ -15,6 +15,7 @@
 ## Notes-frFR: Accepte et rend automatiquement les quêtes
 ## Notes-deDE: Auto akzeptieren und komplett täglich oder alle Quests
 ## Notes-itIT: Italian translators wanted!!!
+## OptionalDeps: Ace3
 ## SavedVariables: AutoTurnInDB
 ## X-Date: 2016-07-21
 ## X-Category: Quest

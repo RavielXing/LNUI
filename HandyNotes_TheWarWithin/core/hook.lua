@@ -46,8 +46,19 @@ end -- just for now to prevent lua error on Vignettes
 for type, hookTable in pairs(ns.hooks) do
     hookTable.Add = function(group, pois, options)
         for id, poi in pairs(pois) do
+            -- an entry is either a plain list of rewards or a table holding
+            -- `rewards` and/or `interval` (show the time remaining for this
+            -- scheduled area POI). `interval` is either true (server scheduled
+            -- event) or a table with its own GetText(), e.g. for events whose
+            -- cycle is not part of the event scheduler.
+            local interval = poi.interval
+            if interval == true then
+                interval = ns.Intervals.LiveEvent({areaPoiID = id})
+            end
+
             ns.hooks[type][id] = Hook({
-                rewards = poi.rewards or poi,
+                rewards = poi.rewards or (poi[1] and poi),
+                interval = interval,
                 label = poi.label or nil,
                 sublabel = poi.sublabel or nil,
                 note = poi.note or nil,
@@ -126,6 +137,29 @@ local function renderTooltip(self, POI)
         if POI.rewardsSpaceAfter then GameTooltip:AddLine(' ') end
     end
 
+    -- Time remaining for scheduled events (see ns.Intervals), hidden when
+    -- there is no event data for this POI
+    if POI.interval then
+        local intervalText = POI.interval:GetText()
+        if intervalText then
+            GameTooltip_AddBlankLineToTooltip(GameTooltip)
+            local lines = {}
+            for line in (intervalText .. '\n'):gmatch('(.-)\n') do
+                lines[#lines + 1] = line
+            end
+            if #lines > 0 and lines[#lines] == '' then
+                lines[#lines] = nil -- trailing break added by the .. '\n'
+            end
+            for i, line in ipairs(lines) do
+                if line == '' then
+                    GameTooltip_AddBlankLineToTooltip(GameTooltip)
+                else
+                    GameTooltip:AddLine(ns.RenderLinks(line), 1, 1, 1, true)
+                end
+            end
+        end
+    end
+
     GameTooltip:Show()
 end
 
@@ -141,7 +175,8 @@ local function HookAllPOIS()
             rewardsSpaceBefore = true,
             rewardsSpaceAfter = false,
             rewards = poi.rewards,
-            group = poi.group
+            group = poi.group,
+            interval = poi.interval
         })
 
         renderTooltip(self, hookInfo)
@@ -157,7 +192,8 @@ local function HookAllPOIS()
             rewardsSpaceBefore = true,
             rewardsSpaceAfter = true,
             rewards = poi.rewards,
-            group = poi.group
+            group = poi.group,
+            interval = poi.interval
         })
 
         renderTooltip(self, hookInfo)
@@ -176,14 +212,16 @@ local function HookAllPOIS()
                 rewardsSpaceBefore = true,
                 rewardsSpaceAfter = false,
                 rewards = poi.rewards,
-                group = poi.group
+                group = poi.group,
+                interval = poi.interval
             })
         else
             hookInfo = Hook({
                 rewardsSpaceBefore = false,
                 rewardsSpaceAfter = true,
                 rewards = poi.rewards,
-                group = poi.group
+                group = poi.group,
+                interval = poi.interval
             })
         end
 

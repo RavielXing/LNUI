@@ -644,7 +644,7 @@ function RSContainerDB.GetContainerName(containerID)
 		elseif (RSUtils.Contains(private.ACHIEVEMENT_TARGET_IDS[61052], containerID)) then
 			private.dbglobal.object_names[GetLocale()][containerID] = AL["NOTE_CONTAINERS_GLOWING_MOTH"]
 			return AL["NOTE_CONTAINERS_GLOWING_MOTH"]
-		elseif (RSUtils.Contains(RSConstants.CONTAINERS_STURDY_CHEST, containerID)) then
+		elseif (RSUtils.Contains(RSConstants.CONTAINERS_STURDY_CHEST, containerID) or RSUtils.Contains(RSConstants.ANCIENT_TREASURES, containerID)) then
 			private.dbglobal.object_names[GetLocale()][containerID] = AL["CONTAINERS_STURDY_CHEST"]
 			return AL["CONTAINERS_STURDY_CHEST"]
 		elseif (RSUtils.Contains(private.ACHIEVEMENT_TARGET_IDS[62057], containerID)) then

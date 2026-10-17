@@ -550,7 +550,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 					end
 				end)
 				
-			local containersRepeatableFilter = containersSubmenu:CreateCheckbox(AL["MAP_MENU_FILTER_CONTAINERS_REPEATABLE"], function() return RSConfigDB.IsRepeatableContainerFilterEnabled() end, 
+			local containersRepeatableFilter = containersSubmenu:CreateCheckbox("|T"..RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "..AL["MAP_MENU_FILTER_CONTAINERS_REPEATABLE"], function() return RSConfigDB.IsRepeatableContainerFilterEnabled() end, 
 				function()
 					if (RSConfigDB.IsRepeatableContainerFilterEnabled()) then
 						RSConfigDB.SetRepeatableContainerFilterEnabled(false)
@@ -588,16 +588,19 @@ function RSWorldMapButtonMixin:SetupMenu()
 	
 			for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containerIDsWithNames, function(a, b) return a < b end)) do
 				local containerName = containerIDsWithNames[containerID]
+				local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 				local text
 				if (RSContainerDB.IsContainerOpened(containerID)) then
 					text = "|T"..RSConstants.BLUE_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "
 				elseif (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)) then
-					text = "|T"..RSConstants.NORMAL_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "
+					if (containerInfo and containerInfo.repeatable and not containerInfo.prof) then
+						text = "|T"..RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "
+					else
+						text = "|T"..RSConstants.NORMAL_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "
+					end
 				else
 					text = "|T"..RSConstants.RED_CONTAINER_TEXTURE..":18:18:::::0:32:0:32|t "
 				end
-				
-				local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 				if (containerInfo) then
 					if (containerInfo and containerInfo.prof) then
 						text = text.."|A:"..RSConstants.PROFFESION_ICON_ATLAS..":18:18::::|a "..containerName

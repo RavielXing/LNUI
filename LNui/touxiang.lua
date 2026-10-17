@@ -246,6 +246,34 @@ local function GetClassColor(unit)
     return nil
 end
 
+-- === 获取职业颜色（支持 NPC 队员按职业染色） ===
+-- 普通 GetClassColor 只对玩家返回职业色；小队框架中的 NPC 队员
+-- （如任务助战 NPC、追随者等）同样有职业定义，这里额外尝试读取职业。
+-- 无职业或职业被 secret value 保护时返回 nil，由调用方决定回退颜色。
+local function GetPartyClassColor(unit)
+    if not UnitExists(unit) then return nil end
+    -- 玩家直接走标准职业色逻辑
+    if UnitIsPlayer(unit) then
+        return GetClassColor(unit)
+    end
+    -- NPC：尝试读取职业（部分 NPC 有职业定义，如战士/法师等）
+    local _, class = UnitClass(unit)
+    if class and class ~= "" then
+        -- 12.1 新 API
+        if C_ClassColor and C_ClassColor.GetClassColor then
+            local color = C_ClassColor.GetClassColor(class)
+            if color then
+                return color
+            end
+        end
+        -- 旧版本兼容（需防 secret value）
+        if RAID_CLASS_COLORS and class and not (issecretvalue and issecretvalue(class)) and RAID_CLASS_COLORS[class] then
+            return RAID_CLASS_COLORS[class]
+        end
+    end
+    return nil
+end
+
 -- 职业图标坐标缓存（classID -> texcoord，避免 secret classFile 当 key）
 local classIconCoordsByID = nil
 local function GetClassIconCoordsByID()
@@ -376,7 +404,8 @@ local function ColorUnitHealthBar(unit)
     elseif unit and unit:match("^party%d$") then
         local bar = GetPartyHealthBar(unit)
         if not bar then return end
-        local color = GetClassColor(unit)
+        -- 玩家与 NPC 队员均按职业染色（NPC 无职业时保持中性灰色）
+        local color = GetPartyClassColor(unit)
         if color then
             bar:SetStatusBarColor(color.r, color.g, color.b)
             bar:SetStatusBarDesaturated(true)
@@ -518,7 +547,7 @@ local function HookPartyFrames()
             end
         end
     else
-        for i = 1, 4 do
+        for i = 1, 5 do
             local partyFrame = _G["PartyMemberFrame"..i]
             if partyFrame and not partyFrame._touxiangPartyHooked then
                 partyFrame._touxiangPartyHooked = true
@@ -598,7 +627,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             if UnitExists("targettarget") then ColorUnitHealthBar("targettarget") end
             
             -- 小队血条职业染色
-            for i = 1, 4 do
+            for i = 1, 5 do
                 if UnitExists("party"..i) then
                     ColorUnitHealthBar("party"..i)
                 end
@@ -629,7 +658,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
         -- 延迟执行，等待 PartyFrame 完成框架重建
         C_Timer.After(0.3, function()
-            for i = 1, 4 do
+            for i = 1, 5 do
                 local pUnit = "party"..i
                 if UnitExists(pUnit) then
                     ColorUnitHealthBar(pUnit)

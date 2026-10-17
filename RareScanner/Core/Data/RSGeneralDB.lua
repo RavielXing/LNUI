@@ -239,7 +239,7 @@ function RSGeneralDB.UpdateAlreadyFoundEntity(entityID, mapID, x, y, artID, atla
 			foundDB[entityID].atlasName = atlasName;
 		end
 
-		RSLogger:PrintDebugMessage(string.format("UpdateAlreadyFoundEntity[%s]: %s", entityID, PrintAlreadyFoundTable(RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName))))
+		--RSLogger:PrintDebugMessage(string.format("UpdateAlreadyFoundEntity[%s]: %s", entityID, PrintAlreadyFoundTable(RSGeneralDB.GetAlreadyFoundEntity(entityID, atlasName))))
 		
 		-- If not in the database add to a temp table
 		AddAlreadyFoundEntityNoDB(mapID, artID, entityID)

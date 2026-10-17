@@ -1189,6 +1189,28 @@ end
 
 local function IsOrderMissingReagents(orderInfo)
 	if not orderInfo.recipeSchematic then return true end
+	local optimalMix = orderInfo.optimalMix
+	if not optimalMix and orderInfo.orderID and ui and ui.orderList then
+		for _, po in ipairs(ui.orderList) do
+			if po.orderID == orderInfo.orderID then
+				optimalMix = po.optimalMix
+				break
+			end
+		end
+	end
+	if optimalMix and optimalMix.slots then
+		local mixReady = true
+		for _, entries in pairs(optimalMix.slots) do
+			for _, entry in ipairs(entries) do
+				if GetReagentCount(entry.itemID, entry.quality) < entry.quantity then
+					mixReady = false
+					break
+				end
+			end
+			if not mixReady then break end
+		end
+		if mixReady then return false end
+	end
 	if HasAuctionator() then
 		local ignorePriceDiff = DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff or false
 		local threshold = (DFCN_PatronOffersDB and DFCN_PatronOffersDB.priceDiffThreshold) or 10000
@@ -3215,6 +3237,157 @@ local function cmpReagentPref(a, b)
 	return (a.concPref or 0) > (b.concPref or 0)
 end
 
+local function ComputeOptimalMix(baseReagents, schematicReagentSlots, coverMap, recipeID, minQuality, priceThreshold)
+	local GetCraftingOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo
+	local qualitySlots, fixedEntries = {}, {}
+	local fixedCost = 0
+	for i = 1, #schematicReagentSlots do
+		local rs = schematicReagentSlots[i]
+		if rs.reagentType == Enum.CraftingReagentType.Basic and rs.required and not coverMap[rs] then
+			local priced = {}
+			for j = 1, #rs.reagents do
+				local r = rs.reagents[j]
+				if r.itemID then
+					local price = CalculateItemValue(r.itemID)
+					if price and price > 0 then
+						priced[#priced + 1] = {
+							itemID = r.itemID,
+							quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(r.itemID) or 1,
+							price = price,
+						}
+					end
+				end
+			end
+			table.sort(priced, function(a, b)
+				if a.price == b.price then
+					return a.quality > b.quality
+				end
+				return a.price < b.price
+			end)
+			local baseVersion = priced[1]
+			if not baseVersion and rs.reagents[1] and rs.reagents[1].itemID then
+				baseVersion = {
+					itemID = rs.reagents[1].itemID,
+					quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(rs.reagents[1].itemID) or 1,
+					price = 0,
+				}
+			end
+			if not baseVersion then return nil end
+			local candidates = { baseVersion }
+			for j = 2, #priced do
+				if priced[j].price - baseVersion.price <= priceThreshold then
+					candidates[#candidates + 1] = priced[j]
+				end
+			end
+			if rs.dataSlotType == MUTABLE_DATASLOT_TYPE and not rs.locked and #candidates > 1 then
+				qualitySlots[#qualitySlots + 1] = {
+					slotIndex = rs.slotIndex,
+					dataSlotIndex = rs.dataSlotIndex,
+					quantityRequired = rs.quantityRequired,
+					candidates = candidates,
+				}
+			else
+				fixedCost = fixedCost + baseVersion.price * rs.quantityRequired
+				if rs.dataSlotType == MUTABLE_DATASLOT_TYPE and not rs.locked then
+					fixedEntries[#fixedEntries + 1] = {
+						itemID = baseVersion.itemID,
+						dataSlotIndex = rs.dataSlotIndex,
+						quantity = rs.quantityRequired,
+					}
+				end
+			end
+		end
+	end
+	if #qualitySlots == 0 then return nil end
+	local comboCount = 1
+	for i = 1, #qualitySlots do
+		local n, q = #qualitySlots[i].candidates, qualitySlots[i].quantityRequired
+		local c = 1
+		for k = 1, q do
+			c = c * (n + k - 1) / k
+		end
+		comboCount = comboCount * math.floor(c + 0.5)
+		if comboCount > 300 then return nil end
+	end
+	local distributions = {}
+	for i = 1, #qualitySlots do
+		local qs = qualitySlots[i]
+		local list, counts = {}, {}
+		local function Rec(pos, remain)
+			if pos == #qs.candidates then
+				counts[pos] = remain
+				local snapshot = {}
+				for j = 1, pos do snapshot[j] = counts[j] end
+				list[#list + 1] = snapshot
+				return
+			end
+			for k = 0, remain do
+				counts[pos] = k
+				Rec(pos + 1, remain - k)
+			end
+		end
+		Rec(1, qs.quantityRequired)
+		distributions[i] = list
+	end
+	local bestCost, bestSlots
+	local function EvalCombo(index, chosen)
+		if index <= #qualitySlots then
+			local list = distributions[index]
+			for i = 1, #list do
+				chosen[index] = list[i]
+				EvalCombo(index + 1, chosen)
+			end
+			return
+		end
+		local testReagents, count = {}, 0
+		for i = 1, #baseReagents do
+			count = count + 1
+			testReagents[count] = baseReagents[i]
+		end
+		for i = 1, #fixedEntries do
+			local f = fixedEntries[i]
+			count = count + 1
+			local entry = {itemID = f.itemID, dataSlotIndex = f.dataSlotIndex, quantity = f.quantity}
+			entry.reagent = entry
+			testReagents[count] = entry
+		end
+		local cost, slots = fixedCost, {}
+		for i = 1, #qualitySlots do
+			local qs = qualitySlots[i]
+			local dist = chosen[i]
+			local entries = {}
+			for j = 1, #qs.candidates do
+				local qty = dist[j]
+				if qty > 0 then
+					local candidate = qs.candidates[j]
+					count = count + 1
+					local entry = {itemID = candidate.itemID, dataSlotIndex = qs.dataSlotIndex, quantity = qty}
+					entry.reagent = entry
+					testReagents[count] = entry
+					cost = cost + candidate.price * qty
+					entries[#entries + 1] = {
+						itemID = candidate.itemID,
+						quality = candidate.quality,
+						quantity = qty,
+					}
+				end
+			end
+			slots[qs.slotIndex] = entries
+		end
+		local ci = securecall(GetCraftingOperationInfo, recipeID, testReagents, nil, false)
+		if ci and ci.craftingQuality and ci.craftingQuality >= minQuality then
+			if not bestCost or cost < bestCost then
+				bestCost, bestSlots = cost, slots
+			end
+		end
+	end
+	EvalCombo(1, {})
+	if bestSlots then
+		return {slots = bestSlots, cost = bestCost}
+	end
+	return nil
+end
+
 local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local recipeInfo, orderReagents = oi.recipeInfo, oi.reagents
 	local recipeID, minQuality = recipeInfo.recipeID, oi.minQuality or 0
@@ -3423,6 +3596,14 @@ local function augSchematicInfo(oi, mutReagents, tempReagent, tempPrefCache)
 	local priceDiffThreshold = DFCN_PatronOffersDB.priceDiffThreshold or 10000
 	oi.ignorePriceDiffConcentrationCost = checkConcentrationCost(false, false, minQuality, recipeID, schematicReagentSlots, mutReagents, nil, false, priceDiffThreshold)
 	oi._needsBetterMats = oi.ignorePriceDiffConcentrationCost ~= nil and (oi.lameConcentrationCost == nil or oi.lameConcentrationCost > 0)
+	oi.optimalMix = nil
+	if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and oi._needsBetterMats then
+		local mix = ComputeOptimalMix(mutReagents, schematicReagentSlots, coverMap, recipeID, minQuality, priceDiffThreshold)
+		if mix then
+			oi.optimalMix = mix
+			oi.concentrationCost = 0
+		end
+	end
 end
 
 local function releaseIconButtons(a, a2, ni)
@@ -3560,14 +3741,22 @@ do
 			else
 				o.concentrationCost = o.lameConcentrationCost or 0
 			end
+			if o.optimalMix then
+				o.concentrationCost = 0
+			end
 			if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and o._needsBetterMats then
-				local newCost = 0
-				for _, slot in ipairs(o.recipeSchematic.reagentSlotSchematics) do
-					if slot.required and not slot.cover and slot.reagents then
-						local best = DFPO_GetBestDisplayReagent(slot.reagents, o)
-						if best and best.itemID then
-							local p = CalculateItemValue(best.itemID) or 0
-							newCost = newCost + p * slot.quantityRequired
+				local newCost
+				if o.optimalMix then
+					newCost = o.optimalMix.cost
+				else
+					newCost = 0
+					for _, slot in ipairs(o.recipeSchematic.reagentSlotSchematics) do
+						if slot.required and not slot.cover and slot.reagents then
+							local best = DFPO_GetBestDisplayReagent(slot.reagents, o)
+							if best and best.itemID then
+								local p = CalculateItemValue(best.itemID) or 0
+								newCost = newCost + p * slot.quantityRequired
+							end
 						end
 					end
 				end
@@ -5283,12 +5472,24 @@ successFrame:SetScript("OnEvent", function(self, event)
 							  :gsub("|h", "")
 							  :gsub("|T.-|t", "")
 							  :gsub("^%s*(.-)%s*$", "%1")
-		local oldSearchString = nil
+		local itemQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemID)
+		local oldSearchString, fallbackSearchString = nil, nil
 		for _, s in ipairs(items) do
 			if s:find(plainName, 1, true) then
-				oldSearchString = s
-				break
+				if not fallbackSearchString then
+					fallbackSearchString = s
+				end
+				if itemQuality then
+					local terms = Auctionator.API.v1.ConvertFromSearchString("DFCN_PatronOffers", s)
+					if terms and terms.tier == itemQuality then
+						oldSearchString = s
+						break
+					end
+				end
 			end
+		end
+		if not oldSearchString then
+			oldSearchString = fallbackSearchString
 		end
 		if not oldSearchString then
 			pendingPurchase.itemID = nil
@@ -5482,27 +5683,46 @@ function T.UpdateSummaryWindow()
 			if orderInfo.recipeSchematic then
 				for _, slot in ipairs(orderInfo.recipeSchematic.reagentSlotSchematics) do
 					if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover then
-						local cheapestItemID, _, cheapestQuality = GetLowestCostReagentInfo(slot.reagents)
-						if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and orderInfo and orderInfo._needsBetterMats then
-							local best = DFPO_GetBestDisplayReagent(slot.reagents, orderInfo)
-							if best and best.itemID then
-								cheapestItemID = best.itemID
-								cheapestQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(best.itemID) or 1
+						local mixEntries = orderInfo.optimalMix and orderInfo.optimalMix.slots and orderInfo.optimalMix.slots[slot.slotIndex]
+						if mixEntries then
+							for _, entry in ipairs(mixEntries) do
+								local need = entry.quantity
+								if need > 0 then
+									if not materialNeeds[entry.itemID] then
+										materialNeeds[entry.itemID] = {
+											count = need,
+											itemID = entry.itemID,
+											quality = entry.quality,
+											reagents = slot.reagents
+										}
+									else
+										materialNeeds[entry.itemID].count = materialNeeds[entry.itemID].count + need
+									end
+								end
 							end
-						end
-						if cheapestItemID then
-							local requiredQuantity = slot.quantityRequired
-							local need = requiredQuantity
-							if need > 0 then
-								if not materialNeeds[cheapestItemID] then
-									materialNeeds[cheapestItemID] = {
-										count = need,
-										itemID = cheapestItemID,
-										quality = cheapestQuality,
-										reagents = slot.reagents
-									}
-								else
-									materialNeeds[cheapestItemID].count = materialNeeds[cheapestItemID].count + need
+						else
+							local cheapestItemID, _, cheapestQuality = GetLowestCostReagentInfo(slot.reagents)
+							if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and orderInfo and orderInfo._needsBetterMats then
+								local best = DFPO_GetBestDisplayReagent(slot.reagents, orderInfo)
+								if best and best.itemID then
+									cheapestItemID = best.itemID
+									cheapestQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(best.itemID) or 1
+								end
+							end
+							if cheapestItemID then
+								local requiredQuantity = slot.quantityRequired
+								local need = requiredQuantity
+								if need > 0 then
+									if not materialNeeds[cheapestItemID] then
+										materialNeeds[cheapestItemID] = {
+											count = need,
+											itemID = cheapestItemID,
+											quality = cheapestQuality,
+											reagents = slot.reagents
+										}
+									else
+										materialNeeds[cheapestItemID].count = materialNeeds[cheapestItemID].count + need
+									end
 								end
 							end
 						end
@@ -6396,13 +6616,18 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 							end
 							if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and order.ignorePriceDiffConcentrationCost ~= nil
 								and (order.lameConcentrationCost == nil or order.lameConcentrationCost > 0) then
-								local newCost = 0
-								for _, slot in ipairs(order.recipeSchematic.reagentSlotSchematics) do
-									if slot.required and not slot.cover and slot.reagents then
-										local best = DFPO_GetBestDisplayReagent(slot.reagents, order)
-										if best and best.itemID then
-											local p = CalculateItemValue(best.itemID) or 0
-											newCost = newCost + p * slot.quantityRequired
+								local newCost
+								if order.optimalMix then
+									newCost = order.optimalMix.cost
+								else
+									newCost = 0
+									for _, slot in ipairs(order.recipeSchematic.reagentSlotSchematics) do
+										if slot.required and not slot.cover and slot.reagents then
+											local best = DFPO_GetBestDisplayReagent(slot.reagents, order)
+											if best and best.itemID then
+												local p = CalculateItemValue(best.itemID) or 0
+												newCost = newCost + p * slot.quantityRequired
+											end
 										end
 									end
 								end
@@ -6429,13 +6654,18 @@ SummaryFrame:SetScript("OnEvent", function(self, event, ...)
 						end
 						if DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff and order.ignorePriceDiffConcentrationCost ~= nil
 							and (order.lameConcentrationCost == nil or order.lameConcentrationCost > 0) then
-							local newCost = 0
-							for _, slot in ipairs(order.recipeSchematic.reagentSlotSchematics) do
-								if slot.required and not slot.cover and slot.reagents then
-									local best = DFPO_GetBestDisplayReagent(slot.reagents, order)
-									if best and best.itemID then
-										local p = CalculateItemValue(best.itemID) or 0
-										newCost = newCost + p * slot.quantityRequired
+							local newCost
+							if order.optimalMix then
+								newCost = order.optimalMix.cost
+							else
+								newCost = 0
+								for _, slot in ipairs(order.recipeSchematic.reagentSlotSchematics) do
+									if slot.required and not slot.cover and slot.reagents then
+										local best = DFPO_GetBestDisplayReagent(slot.reagents, order)
+										if best and best.itemID then
+											local p = CalculateItemValue(best.itemID) or 0
+											newCost = newCost + p * slot.quantityRequired
+										end
 									end
 								end
 							end
@@ -7552,9 +7782,78 @@ function SlashCmdList.DFPO(msg)
 				local ignorePriceDiff = DFCN_PatronOffersDB and DFCN_PatronOffersDB.ignorePriceDiff or false
 				local threshold = (DFCN_PatronOffersDB and DFCN_PatronOffersDB.priceDiffThreshold) or 10000
 				local _ctb = orderView.OrderDetails.SchematicForm.Details.CraftingChoicesContainer.ConcentrateContainer.ConcentrateToggleButton; local _sc = _ctb and _ctb:GetChecked()
+				local mixHandled = {}
+				if currentOrder and currentOrder.orderID and ui and ui.orderList then
+					local optimalMix = nil
+					for _, po in ipairs(ui.orderList) do
+						if po.orderID == currentOrder.orderID then
+							optimalMix = po.optimalMix
+							break
+						end
+					end
+					if optimalMix and optimalMix.slots then
+						for slotIndex, mixEntries in pairs(optimalMix.slots) do
+							local mixSlot = nil
+							for _, s in ipairs(schematic.reagentSlotSchematics) do
+								if s.slotIndex == slotIndex then
+									mixSlot = s
+									break
+								end
+							end
+							if mixSlot and mixSlot.reagentType == Enum.CraftingReagentType.Basic and mixSlot.required and not mixSlot.cover then
+								local hasAll = true
+								for _, entry in ipairs(mixEntries) do
+									if GetReagentCount(entry.itemID, entry.quality) < entry.quantity then
+										hasAll = false
+										break
+									end
+								end
+								if hasAll then
+									local allocations = transaction:GetAllocations(slotIndex)
+									if allocations then
+										allocations:Clear()
+										local allocOK = true
+										for _, entry in ipairs(mixEntries) do
+											local targetReagent = nil
+											for _, reagent in ipairs(mixSlot.reagents) do
+												if reagent.itemID == entry.itemID then
+													targetReagent = reagent
+													break
+												end
+											end
+											if targetReagent then
+												allocations:Allocate(targetReagent, entry.quantity)
+											else
+												allocOK = false
+												break
+											end
+										end
+										if allocOK then
+											mixHandled[slotIndex] = true
+											anySwitched = true
+											local slotFrame = nil
+											local basicSlots = schematicForm:GetSlotsByReagentType(Enum.CraftingReagentType.Basic)
+											if basicSlots then
+												for _, s in ipairs(basicSlots) do
+													if s:GetSlotIndex() == slotIndex then
+														slotFrame = s
+														break
+													end
+												end
+											end
+											if slotFrame then slotFrame:Update() end
+										else
+											allocations:Clear()
+										end
+									end
+								end
+							end
+						end
+					end
+				end
 				for _, slot in ipairs(schematic.reagentSlotSchematics) do
-					if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover and #slot.reagents > 1 then
-						local reagents = slot.reagents						
+					if slot.reagentType == Enum.CraftingReagentType.Basic and slot.required and not slot.cover and #slot.reagents > 1 and not mixHandled[slot.slotIndex] then
+						local reagents = slot.reagents
 						if not ignorePriceDiff then
 							local cheapestItemID, _, _ = GetLowestCostReagentInfo(reagents)
 							if cheapestItemID then

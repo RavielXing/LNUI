@@ -1,8 +1,3 @@
---[[
-Feel free to use this source code for any purpose ( except developing nuclear weapon! :)
-Please keep original author statement.
-@author Alex Shubert (alex.shubert@gmail.com)
-]]--
 local addonName, ptable = ...
 local L, C = ptable.L, ptable.CONST
 local Q_DAILY, Q_EXCEPTDAILY = 2, 3
@@ -10,7 +5,6 @@ local questNPCName = nil
 
 AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "AceConsole-3.0")
 
--- TODO: REFACTOR INTO A SINGLE 'OPTION' OBJECT
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
 AutoTurnIn.autoEquipList={}
@@ -30,10 +24,6 @@ AutoTurnIn.defer = {
 	getQuestRewardIndex = nil,
 }
 
--- Frame Show/Hide hooks execute inside Blizzard's panel dispatch. Keep the
--- hook itself small and run our UI work on the next tick, after that dispatch
--- has completed. Actions are keyed so rapid Show/Hide transitions collapse to
--- a single refresh of the frame's current state.
 AutoTurnIn.deferredHookActions = {}
 AutoTurnIn.deferredHookTimerPending = false
 AutoTurnIn.deferredHookFrame = CreateFrame("Frame")
@@ -52,7 +42,6 @@ function AutoTurnIn:FlushDeferredHookActions()
 		xpcall(action, geterrorhandler())
 	end
 
-	-- An action may have scheduled another refresh while this batch ran.
 	if next(self.deferredHookActions) then
 		self:ScheduleDeferredHookFlush()
 	end
@@ -81,9 +70,6 @@ AutoTurnIn.deferredHookFrame:SetScript("OnEvent", function(_, event)
 	end
 end)
 
---[[
-	INIT: INITIALIZE
---]]
 local db
 local defaults = CopyTable(ptable.defaults)
 local function makeWeaponToggle(index, _order)
@@ -345,14 +331,6 @@ local options = {
 							set = function(info, v) AutoTurnIn:SwitchMiniMapCoords(v); db[info.arg] = v end,
 							order = 80,
 						},
-						-- unsafe_item_wipe = {
-						-- 	type = "toggle",
-						-- 	name = "Wipe item in the bag by ALT + Click",
-						-- 	arg = "unsafe_item_wipe",
-						-- 	confirm = function() return "Wiping ANY item in your bag if clicked with ALT key pressed" end,
-						-- 	width  = "full",
-						-- 	order = 200,
-						-- },
 					}
 				},
 				relic_opts = {
@@ -459,9 +437,6 @@ local options = {
 	},
 }
 
-
--- Option DB https://www.wowace.com/projects/ace3/pages/ace-db-3-0-tutorial
--- Option GUI https://www.wowace.com/projects/ace3/pages/ace-config-3-0-options-tables
 function AutoTurnIn:OnInitialize()
 	-- set up options db
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
@@ -662,17 +637,11 @@ end
 
 -- returns specified item count on player character. It may be some sort of currency or present in inventory as real items.
 function AutoTurnIn:GetItemAmount(isCurrency, item)
-	local amount = isCurrency and C_CurrencyInfo.GetCurrencyInfo(item).quantity or C_Item.GetItemCount(item, nil, true)
+	local amount = isCurrency and C_CurrencyInfo.GetCurrencyInfo(item).quantity or GetItemCount(item, nil, true)
 	return amount and amount or 0
 end
 
--- returns set 'self.allowed' to true if addon is allowed to handle current gossip conversation
--- Cases when it may not : (addon is enabled and toggle key was pressed) or (addon is disabled and toggle key is not pressed)
--- 'forcecheck' does what it name says: forces check
 function AutoTurnIn:AllowedToHandle(forcecheck)
-	-- workaround for https://zygorguides.com/forum/forum/technical-support/zygor-guide-viewer/190851-new-lua-error-addon_action-blocked
-	-- Currently, blizzard UI fails to properly check in-combat. This is to enforce the checks (hopefully)
-	-- TODO: it is not clear why would I need global "self.allowed"
 	if ( InCombatLockdown() ) then
 		return false
 	end
@@ -807,8 +776,6 @@ function AutoTurnIn:GOSSIP_SHOW()
 		return
 	end
 
-	-- darkmoon fairy gossip sometime turns in quest too fast so I can't relay only on quest number count. It often lie.
-	-- this flag is set in VarArgForActiveQuests if any quest may be turned in
 	self.DarkmoonAllowToProceed = true	
 	local questCount = C_GossipInfo.GetNumActiveQuests() > 0
 
@@ -820,8 +787,6 @@ function AutoTurnIn:GOSSIP_SHOW()
 	if self:isDarkmoonAndAllowed(questCount) then
 		local options = C_GossipInfo.GetOptions()
 		for _, gossipInfo in ipairs(options) do
-			-- Retail options no longer have a type field. Keep the token-cost
-			-- marker that distinguishes playing a game from its other options.
 			if gossipInfo.gossipOptionID and gossipInfo.name and gossipInfo.name:lower():find("|cff0008e8(", 1, true) then
 				return C_GossipInfo.SelectOption(gossipInfo.gossipOptionID)
 			end
@@ -842,9 +807,8 @@ function AutoTurnIn:QUEST_DETAIL()
 		if self:AllowedToHandle() and self:isAppropriateQuest() and (not db.completeonly) then
 			--ignore trivial quests
 			if (not C_QuestLog.IsQuestTrivial(GetQuestID()) or db.trivial) then
-				-- QuestInfo* 属于任务框体(安全帧)的子元素，直接操作会污染任务框体，走 securecall。
-				securecall(QuestInfoDescriptionText.SetAlphaGradient, QuestInfoDescriptionText, 0, 5000)
-				securecall(QuestInfoDescriptionText.SetAlpha, QuestInfoDescriptionText, 1)
+				QuestInfoDescriptionText:SetAlphaGradient(0, 5000)
+				QuestInfoDescriptionText:SetAlpha(1)
 				AcceptQuest()
 				return
 			end
@@ -860,7 +824,7 @@ function AutoTurnIn:QUEST_DETAIL()
 					local levelFormat = "[%d] %s"
 					--trivial display
 					if C_QuestLog.IsQuestTrivial(qid) then text = TRIVIAL_QUEST_DISPLAY:format(text) end
-					securecall(QuestInfoTitleHeader.SetText, QuestInfoTitleHeader, levelFormat:format(level, text))
+					QuestInfoTitleHeader:SetText(levelFormat:format(level, text))
 				else
 					if (not not trivialNoText[qid]) then
 						trivialNoText[qid] = true
@@ -960,9 +924,6 @@ function AutoTurnIn:swapEquip(itemLink)
 	end
 end
 
--- rewardIndex is calculated in AutoTurnIn:QUEST_COMPLETE, ot just '1' if there is just a single reward
--- turns in the quest and prints reward text if `showrewardtext` option is set.
--- equips received reward if such option selected
 function AutoTurnIn:TurnInQuest(rewardIndex)
 	if (db.showrewardtext) then
 		self:Print((UnitName("target") and UnitName("target") or '')..'\n', GetRewardText())
@@ -1042,13 +1003,6 @@ function AutoTurnIn:LootMostExpensive()
 		self:TurnInQuest(index)
 	end
 end
-
---[[
-iterates all rewards and compares with chosen stats and types. If only one appropriate item found then it accepted and quest is turned in.
-if more than one suitable item found then item list is shown in a chat window and addons return control to player.
-
-@returns 'true' if one or more suitable reward is found, 'false' otherwise ]]--
--- tables are declared here to optimize memory model. Said that in current implementation it's cheaper to wipe than to create.
 
 AutoTurnIn.found, AutoTurnIn.stattable = {}, {}
 function AutoTurnIn:CompleteQuestLootingNeeded()
@@ -1220,7 +1174,9 @@ function AutoTurnIn:itemPoints(link)
 		local OkBySecondary = not next(db.secondary) -- true if table is empty
 		if (not (OkByStat and OkBySecondary)) then
 			wipe(self.stattable)
-			GetItemStats(link, self.stattable)
+			for k, v in pairs(C_Item.GetItemStats(link)) do
+				self.stattable[k] = v
+			end
 			for stat, value in pairs(self.stattable) do
 				if (db.stat[stat]) then
 					points = points + (5 * value)
@@ -1276,7 +1232,7 @@ function AutoTurnIn:QUEST_COMPLETE()
 					local link = GetQuestItemLink("choice", i)
 					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
-					if (link and db.artifactpowertoggle and C_Item.IsArtifactPowerItem(itemID)) then
+					if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
 						return
 					end
@@ -1326,30 +1282,25 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 		return
 	end
 
-	-- 按钮不能创建在 QuestFrame / GossipFrame(安全帧)下，否则会污染任务框体。
-	-- 改为挂到 UIParent，用 SetPoint 锚定到目标框体以跟随其位置；
-	-- 显隐由 Show/Hide 刷新钩子(RefreshQuestFrameState/RefreshGossipFrameState)控制。
 	if (not self.IgnoreButton[frame]) then
 		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												UIParent,
+												GlobalFrame,
 												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])
-		self.IgnoreButton[frame]:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -20)
+		self.IgnoreButton[frame]:SetPoint("TOPLEFT", 90, -18)
 	end
 
 	local IgnoreButton = self.IgnoreButton[frame]
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
-	IgnoreButton:SetShown(true)
 	IgnoreButton:SetScript("OnClick", function(self)
 		local guid = AutoTurnIn:GetNPCGUID()
 		db.IGNORED_NPC[guid] = self:GetChecked() and questNPCName or nil
 	end)
 	if (AutoTurnIn:IsDefaultIgnoredNPC()) then
 		IgnoreButton:Disable()
-		-- GameTooltip 是保护框体，从插件上下文直接操作会污染它，全部走 securecall。
-		securecall(GameTooltip.SetOwner, GameTooltip, IgnoreButton, "ANCHOR_RIGHT");
-		securecall(GameTooltip.SetText, GameTooltip, L["cantstopignore"]);
-		securecall(GameTooltip.Show, GameTooltip);
+		GameTooltip:SetOwner(IgnoreButton, "ANCHOR_RIGHT");
+		GameTooltip:SetText(L["cantstopignore"]);
+		GameTooltip:Show()
 	else
 		IgnoreButton:Enable()
 	end
@@ -1359,8 +1310,6 @@ function AutoTurnIn:IsWantedQuest(questId)
        return not not ptable.defaults.profile.WANTED_QUESTS[questId]
 end
 
--- gossip and quest interaction goes through a sequence of windows: gossip [shows a list of available quests] - quest[describes specified quest]
--- sometimes some parts of this chain is skipped. For example, priest in Honor Hold show quest window directly. This is a trick to handle 'toggle key'
 local function IsSecretValue(value)
 	return issecretvalue and issecretvalue(value)
 end
@@ -1375,11 +1324,7 @@ local function RefreshQuestFrameState()
 		AutoTurnIn:ShowIgnoreButton("quest")
 	else
 		AutoTurnIn.allowed = nil
-		local btn = AutoTurnIn.IgnoreButton and AutoTurnIn.IgnoreButton["quest"]
-		if btn then
-			btn:SetShown(false)
-		end
-		securecall(GameTooltip.Hide, GameTooltip)
+		GameTooltip:Hide()
 	end
 end
 
@@ -1393,11 +1338,7 @@ local function RefreshGossipFrameState()
 		AutoTurnIn:ShowIgnoreButton("gossip")
 	else
 		AutoTurnIn.allowed = nil
-		local btn = AutoTurnIn.IgnoreButton and AutoTurnIn.IgnoreButton["gossip"]
-		if btn then
-			btn:SetShown(false)
-		end
-		securecall(GameTooltip.Hide, GameTooltip)
+		GameTooltip:Hide()
 	end
 end
 
@@ -1411,20 +1352,12 @@ end
 
 
 hooksecurefunc(QuestFrame, "Hide", DeferQuestFrameRefresh)
---GossipFrame sets allowed to true, after that 'toggle key' doesn't work
 hooksecurefunc(GossipFrame, "Hide", DeferGossipFrameRefresh)
---GossipFrame should show ignore button too
 hooksecurefunc(QuestFrame, "Show", DeferQuestFrameRefresh)
 hooksecurefunc(GossipFrame, "Show", DeferGossipFrameRefresh)
 
-
---[[
-----------------------------------------------------------------------------------------------------------------------------
-H E L P E R S 
---]]
 function AutoTurnIn:dump(o)
 	DevTools_Dump(o, "value");
-	-- self:Print(self:_dump(o))
 end
 
 function AutoTurnIn:_dump(o)
@@ -1451,14 +1384,6 @@ function AutoTurnIn:DebugPrint(...)
 	end
 end
 
--- /run local a=UnitGUID("npc"); for word in a:gmatch("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") do print(word) end
--- https://www.townlong-yak.com/
-
-
---[[
-	DATA BROKER STRUCTURES
---]]
--- see https://github.com/tekkub/libdatabroker-1-1/wiki/api
 function AutoTurnIn:LibDataStructure()
 	if not AutoTurnIn.ldb then
 		local LDB = LibStub:GetLibrary("LibDataBroker-1.1", true)
@@ -1486,7 +1411,6 @@ function AutoTurnIn:LibDataStructure()
 end
 
 function AutoTurnIn:ShowOptions(args)
-	-- too much things became tainted if called in combat.
 	if InCombatLockdown() then return end
 
 	local arg1 = AutoTurnIn:GetArgs(args, 1)
@@ -1511,19 +1435,4 @@ function AutoTurnIn:ShowOptions(args)
 			self:Print("Nothing to replay")
 		end		
 	end
-
-	-- update from May 2024: now there is sort of Settings.OpenToCategory() and "See Blizzard_ImplementationReadme.lua for recommended setup."
-	-- if (InterfaceOptionsFrame:IsVisible() and InterfaceOptionsFrameAddOns.selection) then
-	-- 	if (InterfaceOptionsFrameAddOns.selection:GetName() == AutoTurnIn.OptionsPanel:GetName()) then --"AutoTurnInOptionsPanel"
-	-- 		InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.RewardPanel)
-	-- 	elseif (InterfaceOptionsFrameAddOns.selection:GetName() == AutoTurnIn.RewardPanel:GetName() ) then --"AutoTurnInRewardPanel"
-	-- 	-- it used to be a cancel. But BlizzardUI contains weird bug which taints all the interface if InterfaceOptionsFrameCancel:Click() called
-	-- 		InterfaceOptionsFrameOkay:Click()
-	-- 	end
-	-- else
-	-- 	-- http://wowpedia.org/Patch_5.3.0/API_changes double call is a workaround
-	-- 	InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.OptionsPanel)
-	-- 	InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.OptionsPanel)
-	-- end
 end
--- DevTools_DumpCommand("C_GossipInfo.GetAvailableQuests()")

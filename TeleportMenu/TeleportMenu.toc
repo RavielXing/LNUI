@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][管理]|r Teleport Menu
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 传送菜单
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 傳送菜單
@@ -13,7 +13,7 @@
 ## Notes-zhCN: 主菜单显示炉石玩具和各种传送按钮等。
 ## Notes-ruRU: Добавляет кнопки в игровое меню (клавиша Esc), чтобы быстро и легко использовать камни возвращения и телепорты.
 ## Author: Justwait
-## Version: v13.1-2-gb59efcf
+## Version: v13.1-3
 ## SavedVariables: TeleportMenuDB
 ## SavedVariablesPerCharacter: TeleportMenuCharDB
 ## OptionalDeps: Masque

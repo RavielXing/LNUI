@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][团队]|r Laonong Pack Extension
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 老农整合包扩展
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 老農整合包擴展

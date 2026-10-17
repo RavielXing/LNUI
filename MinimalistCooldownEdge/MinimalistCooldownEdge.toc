@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][战斗]|r MinimalistCooldownEdge
 ## Title-zhCN:|cff19CCF9[LNui][战斗]|r 技能冷却计时
 ## Title-zhTW:|cff19CCF9[LNui][戰鬥]|r 技能冷卻計時
@@ -7,14 +7,16 @@
 ## Category: 战斗
 ## Category-zhCN: 战斗
 ## Category-zhTW: 戰鬥
-## AllowLoadGameType: mainline
+## AllowLoadGameType: mainline, camelot
 ## Notes: Clean cooldowns with category-specific styles.
 ## Author: Anahkas
-## Version: 4.6.4
+## Version: 4.7.0-beta.1
 ## X-Curse-Project-ID: 1443896
 ## SavedVariables: MinimalistCooldownEdgeDB_v2
+## OptionalDeps: LibSharedMedia-3.0, Bartender4, ElvUI, HealerCC, MiniAuras, sArena_Reloaded, TellMeWhen, ShinyAuras, MyDRs, CooldownManagerCentered, mUI, BetterBlizzFrames, BetterBlizzPlates, Shackled
 
 # Libraries
+ClientCompat.lua
 Libs\Ace3\LibStub\LibStub.lua
 Libs\Ace3\CallbackHandler-1.0\CallbackHandler-1.0.xml
 Libs\Ace3\AceAddon-3.0\AceAddon-3.0.xml

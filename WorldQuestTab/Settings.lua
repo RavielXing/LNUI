@@ -167,7 +167,7 @@ function _M.WQT_SettingsQuestListMixin:OnLoad()
 	 end;
 
 	self.Preview.Update = function(frame, questInfo, shouldShowZone)
-		_M.WQT_ListButtonMixin.Update(frame, questInfo, shouldShowZone);
+		_M.WQT_ListButtonMixin.Update(frame, questInfo, shouldShowZone, 1);
 		frame.TrackedBorder:Hide();
 		frame.Highlight:Hide();
 	end;
@@ -1333,6 +1333,12 @@ function _M.WQT_SettingsFrameMixin:Init()
 			local data = category:AddCheckbox("QUEST_LIST_TYPE", _L:Get("SHOW_TYPE"), _L:Get("SHOW_TYPE_TT"));
 			data:SetGetValueFunction(function() return WQT.settings.list.typeIcon; end);
 			data:SetValueChangedFunction(function(value) WQT.settings.list.typeIcon = value; end);
+		end
+
+		do -- Quest Numbers (single switch for list + tracker + map)
+			local data = category:AddCheckbox("QUEST_LIST_INDEX", _L:Get("TASK_NUMBER"), _L:Get("TASK_NUMBER_TT"));
+			data:SetGetValueFunction(function() return WQT.settings.list.index; end);
+			data:SetValueChangedFunction(function(value) WQT.settings.list.index = value; end);
 		end
 
 		do -- Faction Icon

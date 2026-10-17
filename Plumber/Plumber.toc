@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][管理]|r Plumber
 ## Title-zhCN:|cff19CCF9[LNui][管理]|r 便捷小工具插件
 ## Title-zhTW:|cff19CCF9[LNui][管理]|r 便捷小工具插件
@@ -7,15 +7,17 @@
 ## Category: 管理
 ## Category-zhCN: 管理
 ## Category-zhTW: 管理
-## Version: 1.9.6 c
+## Version: 1.9.6 d
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
 ## Notes-frFR: Fournit diverses améliorations d'ergonomie.|n|nOuvrez les paramètres avec la commande :|n/plumber
 ## Author: Raenore, Peterodox
 ## SavedVariables: PlumberDB, PlumberDevData, PlumberStorage
 ## SavedVariablesPerCharacter: PlumberDB_PC
-## X-Game: [Game]
-## X-Family: [Family]
+## X-GameType: Camelot [AllowLoadGameType camelot]
+## X-GameType: Standard [AllowLoadGameType standard]
+## X-GameType: Mists [AllowLoadGameType mists]
+
 
 Initialization.lua
 Locales\Localization.xml
@@ -51,7 +53,7 @@ Modules\QuickSlot.xml [AllowLoadGameType standard, camelot]
 Modules\QuestAreaTrigger.lua [AllowLoadGameType standard]
 Modules\Dreamseed.lua [AllowLoadGameType standard]
 #Modules\EventMap.lua [AllowLoadGameType standard]
-#Modules\MapPin.xml [AllowLoadGameType standard]
+Modules\MapPin.xml [AllowLoadGameType standard, camelot]
 Modules\RareAnnouncement.lua [AllowLoadGameType standard]
 Modules\PlayerChoiceUI.lua [AllowLoadGameType standard]
 Modules\Lockpicking.lua [AllowLoadGameType standard]

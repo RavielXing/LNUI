@@ -90,7 +90,7 @@ map.nodes[40906760] = RitualCollectible({
 ------------------------------- PARENT MAP ENTRY ------------------------------
 -------------------------------------------------------------------------------
 
-zulaman.nodes[66507600] = Node({
+zulaman.nodes[29567930] = Node({
     label = L['ritual_site_broken_throne'],
     note = L['broken_throne_entry_note'],
     icon = 'portal_pp',

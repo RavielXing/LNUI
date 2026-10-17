@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][PVP]|r BattleGroundEnemiesFixed
 ## Title-zhCN:|cff19CCF9[LNui][PVP]|r PVP战场框体
 ## Title-zhTW:|cff19CCF9[LNui][PVP]|r PVP戰場框體
@@ -8,11 +8,11 @@
 ## Category: PVP
 ## Category-zhCN: PVP
 ## Category-zhTW: PVP
-## Version: 12.1.0.5
+## Version: 12.1.5
 ## Author: RBGDEV
 ## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB
-## OptionalDeps: Ace3, LibStub, LibRaces-1.0, UTF8, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets
+## OptionalDeps: Blizzard_UnitFrame, Ace3, LibStub, LibRaces-1.0, UTF8, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets
 ## X-Curse-Project-ID: 1444858
 ## X-Wago-ID: kNM3PmKz
 ## X-WoWI-ID: 27022

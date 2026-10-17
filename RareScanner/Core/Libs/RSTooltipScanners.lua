@@ -55,7 +55,7 @@ function RSTooltipScanners.ScanNpcName(npcID, callback)
 	local tooltipData = C_TooltipInfo.GetHyperlink('unit:Creature-0-0-0-0-' .. id .. '-0')
 	if (tooltipData and tooltipData.lines and tooltipData.lines[1]) then
 		local name = tooltipData.lines[1].leftText
-		if (name and name ~= "" and not issecretvalue(name)) then
+		if (not issecretvalue(name) and name and name ~= "") then
 			if (rareNamesDB) then
 				rareNamesDB[id] = name
 			end

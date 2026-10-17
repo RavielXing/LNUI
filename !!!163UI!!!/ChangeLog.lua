@@ -59,7 +59,28 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月16日更新内容][591版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月18日更新内容][593版]：|r
+1.大米路线规划(MythicDungeonTools)升级到6.3.8
+2.AFK屏保(AFKS)升级到1.11.5
+3.自动交接任务(AutoTurnIn)升级到12.0.5
+4.Cell团队框架(Cell)升级到309_MiliUI
+5.冷却管理器(Coolinator)升级到160
+6.全职业天赋汇总(MurlokExport) 升级到20261017.025446
+7.传送菜单(TeleportMenu)升级到13.1-3
+8.家宅装饰清单(HomeBound)升级到1.60_CN
+9.地图标记(HandyNotes)各模块升级到162
+10.商人界面扩展(Krowi_ExtendedVendorUI)各模块升级到22.2
+11.坐骑收集日志(MCL)升级到3.13.9
+12.姓名板助手(Platynator)升级到510
+13.便捷小工具插件(Plumber)升级到1.9.6-d
+14.稀有精英探测(RareScanner)升级到12.1.5.1
+15.世界任务增强(WorldQuestTab)新增“任务数字编号”显示
+16.老农工具箱(LNui)升级到20261017
+17.客人订单助手(DFCN_PatronOffers)升级到1.93
+18.批量购买(BuyEmAll)升级到20261017
+19.库文件(!!!Libs)升级到20261017
+
+|cff19CCF9[2026年10月16日更新内容][591、592版]：|r
 1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
 |cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
 2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6

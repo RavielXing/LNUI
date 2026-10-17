@@ -287,6 +287,14 @@ end
 -- Scanner filters database
 ---============================================================================
 
+function RSConfigDB.IsTelemetryEnabled()
+	return private.db.general.telemetry
+end
+
+function RSConfigDB.SetTelemetryEnabled(value)
+	private.db.general.telemetry = value
+end
+
 function RSConfigDB.IsScanningInInstances()
 	return private.db.general.scanInstances
 end
@@ -349,6 +357,14 @@ end
 
 function RSConfigDB.SetScanningSoftInteract(value)
 	private.db.general.scanSoftInteract = value
+end
+
+function RSConfigDB.IsScanningClassSkills()
+	return private.db.general.scanClassSkills
+end
+
+function RSConfigDB.SetScanningClassSkills(value)
+	private.db.general.scanClassSkills = value
 end
 
 function RSConfigDB.IsPingingTarget()
@@ -1948,6 +1964,14 @@ end
 
 function RSConfigDB.SetShowingTooltipsSeen(value)
 	private.db.map.tooltipsSeen = value
+end
+
+function RSConfigDB.IsShowingTooltipsRespawn()
+	return private.db.map.tooltipsRespawn
+end
+
+function RSConfigDB.SetShowingTooltipsRespawn(value)
+	private.db.map.tooltipsRespawn = value
 end
 
 function RSConfigDB.IsShowingTooltipsState()

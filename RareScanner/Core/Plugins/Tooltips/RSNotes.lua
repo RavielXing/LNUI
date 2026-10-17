@@ -268,6 +268,9 @@ local function GetRawNote(entityID, mapID, minieventID)
 	-- NPCs that require a temple incursion
 	elseif (RSUtils.Contains(RSConstants.RARES_TEMPLE_INCURSION, entityID))	then
 		return AL["NOTE_TEMPLE_INCURSION"]
+	-- Containers secret in Kindo'jan's Labyrinth
+	elseif (RSUtils.Contains(RSConstants.ANCIENT_TREASURES_SECRET , entityID))	then
+		return AL["NOTE_ANCIENT_TREASURES_SECRET"]
 	end
 end
 

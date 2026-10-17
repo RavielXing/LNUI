@@ -442,6 +442,59 @@ function RSNpcDB.GetInternalNpcInfo(npcID)
 	return nil
 end
 
+---============================================================================
+-- NPC Spawn Info database
+---============================================================================
+
+function RSNpcDB.GetNpcSpawnInfo(npcID)
+	if (npcID and private.NPC_SPAWN_INFO) then
+		return private.NPC_SPAWN_INFO[npcID]
+	end
+
+	return nil
+end
+
+--- The respawn of the NPC is already known for sure, so the telemetry doesn't have to learn it
+function RSNpcDB.IsNpcSpawnFinal(npcID)
+	local spawnInfo = RSNpcDB.GetNpcSpawnInfo(npcID)
+	if (spawnInfo and spawnInfo.final) then
+		return true
+	end
+
+	return false
+end
+
+function RSNpcDB.IsNpcManualEvent(npcID)
+	local spawnInfo = RSNpcDB.GetNpcSpawnInfo(npcID)
+	if (spawnInfo and spawnInfo.event) then
+		return true
+	end
+
+	return false
+end
+
+function RSNpcDB.GetNpcRespawnRange(npcID)
+	local spawnInfo = RSNpcDB.GetNpcSpawnInfo(npcID)
+	if (spawnInfo) then
+		if (spawnInfo.exact) then
+			return spawnInfo.exact, spawnInfo.exact
+		elseif (spawnInfo.min or spawnInfo.max) then
+			return spawnInfo.min, spawnInfo.max
+		end
+	end
+
+	return nil, nil
+end
+
+function RSNpcDB.GetNpcSchedule(npcID)
+	local spawnInfo = RSNpcDB.GetNpcSpawnInfo(npcID)
+	if (spawnInfo and spawnInfo.onTime) then
+		return spawnInfo.onTime
+	end
+
+	return nil
+end
+
 function RSNpcDB.GetInternalNpcInfoByMapID(npcID, mapID)
 	if (npcID and mapID) then
 		if (RSNpcDB.IsInternalNpcMultiZone(npcID)) then

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 591
+    local version = 593
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,40 +226,26 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月16日更新内容][591版]：|r
-1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
-|cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
-2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6
-3.交易记录助手(MailLogger)升级到2.1.5
-4.大米路线规划(MythicDungeonTools)升级到6.3.6
-5.姓名板助手(Platynator)升级到507
-6.便捷小工具插件(Plumber)升级到1.9.6-c
-7.法术警报上计时(SpellAlertTimer)升级到20261015
-8.老农工具箱(LNui)升级到20261015
-9.客人订单助手(DFCN_PatronOffers)升级到1.92
-10.拍卖小助手(Auctionator)升级到341
-11.背包增强插件(Baganator)升级到837
-12.游戏界面移动(BlizzMove)升级到3.8.5
-13.任务指南(BtWQuests)升级到2.65.0
-14.冷却管理器(Coolinator)升级到157
-15.魔兽集合石(GroupFinder)升级到3.0.10
-16.大米战利品查询(KeystoneLoot)升级到2.18.4
-17.坐骑收集日志(MCL)升级到3.13.8
-18.团长工具(MRT)升级到5335
-19.技能栏保存(Myslot)升级到6.2.1
-20.装备比较评分(Pawn)升级到2.13.17
-21.求装备助手(PersonalLootHelper)升级到2.48
-22.稀有精英探测(RareScanner)升级到12.1.5
-23.背包物品同步(Syndicator)升级到287
-24.全地图NPC标记(RoyMapGuide)升级到1.7.2
-25.装备绿字百分比(MidnightRatings)升级到1.7.17
-26.世界任务增强(WorldQuestTab)升级到12.1.05
-27.Cell团队框架(Cell)升级到308_MiliUI
-28.地图标记(HandyNotes)各模块升级到158
-29.装备装等观察(ItemInfoOverlay)升级到2.4.23-1
-30.老农聊天条(LNuiChat)升级到20261016
-31.装备升級提示(ItemUpgradeTip)升级到4.3.2
-32.进一步优化和修复一些已知的Bug
+        content:SetText([[|cff19CCF9[2026年10月18日更新内容][593版]：|r
+1.大米路线规划(MythicDungeonTools)升级到6.3.8
+2.AFK屏保(AFKS)升级到1.11.5
+3.自动交接任务(AutoTurnIn)升级到12.0.5
+4.Cell团队框架(Cell)升级到309_MiliUI
+5.冷却管理器(Coolinator)升级到160
+6.全职业天赋汇总(MurlokExport) 升级到20261017.025446
+7.传送菜单(TeleportMenu)升级到13.1-3
+8.家宅装饰清单(HomeBound)升级到1.60_CN
+9.地图标记(HandyNotes)各模块升级到162
+10.商人界面扩展(Krowi_ExtendedVendorUI)各模块升级到22.2
+11.坐骑收集日志(MCL)升级到3.13.9
+12.姓名板助手(Platynator)升级到510
+13.便捷小工具插件(Plumber)升级到1.9.6-d
+14.稀有精英探测(RareScanner)升级到12.1.5.1
+15.世界任务增强(WorldQuestTab)新增“任务数字编号”显示
+16.老农工具箱(LNui)升级到20261017
+17.客人订单助手(DFCN_PatronOffers)升级到1.93
+18.批量购买(BuyEmAll)升级到20261017
+19.库文件(!!!Libs)升级到20261017
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

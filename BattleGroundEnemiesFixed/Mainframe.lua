@@ -13,8 +13,7 @@ local pairs = pairs
 local type = type
 
 local CreateFrame = CreateFrame
-local GetArenaOpponentSpec = GetArenaOpponentSpec
-local GetSpecializationInfoByID = GetSpecializationInfoByID
+local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization or GetSpecialization
 local InCombatLockdown = InCombatLockdown
 local UnitGUID = UnitGUID
 local UnitRace = UnitRace
@@ -27,7 +26,6 @@ local table_insert = table.insert
 local table_remove = table.remove
 
 local HasSpeccs = not not GetSpecialization
-
 
 local testEvents = {
   ---@param mainFrame MainFrame
@@ -133,6 +131,7 @@ local testEvents = {
 }
 
 local function CreateMainFrame(playerType)
+
   local mainframe =
     CreateFrame("Button", "BGE" .. playerType, UIParent, "SecureActionButtonTemplate, SecureHandlerEnterLeaveTemplate")
 
@@ -219,7 +218,6 @@ local function CreateMainFrame(playerType)
   mainframe:InitializeAllPlayerSources()
 
   function mainframe:RemoveAllPlayersFromAllSources()
-
     self:InitializeAllPlayerSources()
     self.RealPlayerCount = nil
     self:AfterPlayerSourceUpdate()
@@ -311,6 +309,10 @@ local function CreateMainFrame(playerType)
               local t = Mixin({}, arenaEnemy)
               t.name = playerName
 
+              -- Once UnitName reveals an exact identity, enrich this arena-slot
+              -- row from the matching scoreboard row. Never infer identity from
+              -- class/spec: duplicate specs are common and talentSpec is secret
+              -- during an active match.
               local scoreInfo = arenaEnemy.name and findBattleFieldScoreByName(scoreboardEnemies, arenaEnemy.name)
               if scoreInfo then
                 t.raceName = scoreInfo.raceName
@@ -508,6 +510,15 @@ local function CreateMainFrame(playerType)
     self.playerTypeConfig = BattleGroundEnemies.db.profile[self.PlayerType]
     local maxNumPlayers
 
+    -- In test mode, resolve the bracket from the test-mode SLIDER, not
+    -- instance info and not the built-button count: the two sides build
+    -- different body counts (allies reserve a slot for the user's own
+    -- button, which doesn't exist out in the world), so keying off
+    -- NumPlayers made the ALLY side resolve slider-1 while enemies resolved
+    -- the slider -- custom point-brackets (e.g. 10-10) then matched enemies
+    -- but never allies. NOTE: read the addon-global
+    -- BattleGroundEnemies.Testmode table -- self.Testmode is the mainframe's
+    -- own unrelated field and would silently resolve nil here.
     if BattleGroundEnemies:IsTestmodeActive() then
       maxNumPlayers = BattleGroundEnemies.Testmode.PlayerCountTestmode or 10
     elseif BattleGroundEnemies.states.real.isInArena then
@@ -515,17 +526,47 @@ local function CreateMainFrame(playerType)
       -- returns the map capacity, not the bracket size. Use actual player count instead.
       maxNumPlayers = math_max(self.RealPlayerCount or 0, self.NumPlayers or 0)
     elseif BattleGroundEnemies.states.real.isInBattleground then
+      -- BG: use instance max players for profile selection so the frame stays
+      -- visible when enemies are still loading (e.g., Training Grounds).
+      -- GetCorrectedMaxPlayers fixes GetInstanceInfo's mis-reports (epics report
+      -- the TOTAL 80 instead of the 40-per-team bracket size, Solo Blitz, etc.)
+      -- so we don't trip the ">40 -> no profile" guard below. It returns 0 when
+      -- nothing is known yet (instanceID nil during load) -> fall back to the
+      -- live player counts.
       local instanceMaxPlayers = BattleGroundEnemies:GetCorrectedMaxPlayers()
       if instanceMaxPlayers and instanceMaxPlayers > 0 then
         if instanceMaxPlayers > 40 then
+          -- >40 = GetInstanceInfo reported the epic TOTAL (a single team is never
+          -- >40, user-confirmed), so this IS an epic regardless of the map -- and
+          -- every epic is 16-40 per team. Default to the top bracket: clamp to 40,
+          -- which matches the 16-40 profile (or whatever custom bracket covers 40).
+          -- This is never a wrong bracket (it really is an epic) and never blanks.
+          -- Curated epics never reach here (the corrections table pins them to 40);
+          -- this only covers an unlisted/future epic map.
           maxNumPlayers = 40
         else
           maxNumPlayers = instanceMaxPlayers
         end
       else
+        -- 0 = GetInstanceInfo hasn't settled yet (the brief load window). We have
+        -- NO trustworthy bracket, and we will NOT guess from the live count -- a
+        -- partially-loaded roster would pick a wrong SMALL bracket (e.g. 1-5/6-15
+        -- for a true 40v40) on entry. Per "never show the wrong profile; prefer no
+        -- enemies", show "no profile" until GetInstanceInfo resolves; self-heals
+        -- via UBS every combat tick + the +5s SelectPlayerCountProfile(true) /
+        -- GROUP_ROSTER_UPDATE (Main.lua ~5532). NOTE: the map's per-team cap (not
+        -- the live joined-count) drives the bracket once settled, so enemies show
+        -- as they JOIN under the correct bracket -- nothing waits for a full lobby.
         return self:NoActivePlayercountProfile()
       end
     else
+      -- Not in any PvP instance (open world / city). No player-count bracket
+      -- applies, so force "no profile" rather than reading GetInstanceInfo --
+      -- which out in the world returns a meaningless small maxPlayers (~5) that
+      -- otherwise shows up as a phantom "1-5" bracket. The container is Disabled
+      -- here regardless; this just keeps the bracket reading consistently as
+      -- "no profile" out of an instance (and lets the enemy bracket, which UBS
+      -- can't re-settle in the city, reset cleanly on leaving a match).
       return self:NoActivePlayercountProfile()
     end
     if not maxNumPlayers then
@@ -559,6 +600,18 @@ local function CreateMainFrame(playerType)
 
     if #foundProfilesForPlayerCount == 0 then
       self:NoActivePlayercountProfile()
+      -- Custom-profile gap hint. When this side has CUSTOM player-count profiles
+      -- enabled (the 1-5 / 6-15 / 16-40 defaults are off) and NONE of them cover
+      -- the current size, frames silently don't show -- which is confusing. Tell
+      -- the user why and how to fix it. Conditions:
+      --   * self.playerTypeConfig.Enabled -- only warn for a side the user
+      --     actually wants shown (a disabled Allies/Enemies side stays silent
+      --     even if it has custom profiles configured).
+      --   * CustomPlayerCountConfigsEnabled -- the defaults cover every size
+      --     1-40, so a gap is only possible in custom mode.
+      --   * not self._warnedNoCustomProfile -- throttle to once per game (the
+      --     flag is reset on entering a BG/arena in PLAYER_ENTERING_WORLD; a
+      --     /reload clears it too, so it re-fires).
       if
         self.playerTypeConfig.Enabled
         and self.playerTypeConfig.CustomPlayerCountConfigsEnabled
@@ -602,6 +655,17 @@ local function CreateMainFrame(playerType)
     end
   end
 
+  -- Config-derived "should this container be shown for the current bracket".
+  -- Timing-safe, unlike self.enabled: it reads only playerTypeConfig /
+  -- playerCountConfig (set synchronously by SelectPlayerCountProfile, which is
+  -- NOT combat-deferred) plus the main-addon enabled flag (set synchronously by
+  -- BattleGroundEnemies:Enable). self.enabled, by contrast, LAGS in combat --
+  -- mainframe:Enable and ApplyPlayerCountProfileSettings both early-return via
+  -- QueueForUpdateAfterCombat BEFORE updating self.enabled / calling
+  -- CheckEnableState while InCombatLockdown() is true. The ghost-frame BUILD
+  -- gates (GROUP_ROSTER_UPDATE / UBS / CreateArenaEnemies) use THIS, so an
+  -- in-combat instance entry or mid-match /reload still builds the right
+  -- rosters instead of reading a stale/nil enabled flag and building nothing.
   function mainframe:ShouldBeEnabled()
     return (
       BattleGroundEnemies.enabled
@@ -651,6 +715,13 @@ local function CreateMainFrame(playerType)
       return
     end
 
+    -- Wait for faction to be authoritatively set by UBS / PEW (via the
+    -- user's own scoreboard-row GUID lookup). No defensive guess here —
+    -- "Alliance" / "Horde" labels would be wrong for mercs and for users
+    -- whose home faction differs from their assigned team. Better to
+    -- briefly show nothing than the wrong label. UBS will trigger another
+    -- UpdatePlayerCountText via SetAllyFaction's change-callback when it
+    -- gets a value.
     if BattleGroundEnemies.EnemyFaction == nil then
       self.PlayerCount:Hide()
       return
@@ -730,8 +801,19 @@ local function CreateMainFrame(playerType)
     self.Target = nil
 
     local TimeSinceLastOnUpdate = 0
+    -- 0.3s per button (was 0.2s, before that 0.1s). Shared by both the
+    -- enemy and ally OnUpdate handlers below. UpdateAll's health/power data
+    -- is already driven by UNIT_HEALTH / UNIT_POWER_FREQUENT push events;
+    -- this ticker is a safety-net poll (mainly for range-indicator state and
+    -- compound tokens). 0.3s matches ScanTargets' in-combat cadence so the
+    -- two polling systems tick at the same floor rate; further cuts the
+    -- UpdateAll call volume (the single biggest CPU line in epic BG combat)
+    -- at the cost of ~100ms extra range-indicator latency (imperceptible).
     local UpdatePeriod = 0.3 --update every 0.3 seconds
 
+    -- Initial range state: enemies start out-of-range, allies start in-range.
+    -- Note: UpdateRange may no-op if self.config is nil (not yet set by ApplyButtonSettings).
+    -- SetAlpha(0.55) is a safety net so enemies don't appear full-brightness before config loads.
     if playerButton.PlayerIsEnemy then
       playerButton:SetAlpha(0.55)
       playerButton:UpdateRange(false)
@@ -789,11 +871,32 @@ local function CreateMainFrame(playerType)
 
   function mainframe:RemovePlayer(playerButton)
     if playerButton == BattleGroundEnemies.UserButton then
+      -- Keep the player's own button stable across roster churn WHILE the ally
+      -- container is enabled (the original "don't remove the player itself"
+      -- intent -- avoids flicker when a teammate join/leave rebuilds the list).
+      -- But RemovePlayer is the ONLY teardown path, so an unconditional skip
+      -- made the self-button impossible to remove: with allies DISABLED for the
+      -- bracket (or the addon disabled while leaving to the city), the #1/#5
+      -- teardown calls RemovePlayer on it and this guard bailed, so it persisted
+      -- as a lone ghost ally frame across BG -> city -> BG. Gate the skip on
+      -- ShouldBeEnabled (config-derived, combat-safe) so the self-button is kept
+      -- only while allies should be shown, and torn down otherwise. Clear the
+      -- now-stale UserButton ref so target/focus logic doesn't touch a recycled
+      -- button (re-tagged by UpdateAllUnitIDs on the next enabled build).
       if self:ShouldBeEnabled() then
         return
       end
       BattleGroundEnemies.UserButton = false
     end -- dont remove the Player itself (only while allies are enabled)
+
+    -- if BattleGroundEnemies.LogButtonEvent then
+    --   BattleGroundEnemies:LogButtonEvent(
+    --     "REMOVE",
+    --     self.PlayerType,
+    --     playerButton,
+    --     "combat=" .. tostring(InCombatLockdown())
+    --   )
+    -- end
 
     local targetEnemyButton = playerButton.Target
     if targetEnemyButton then -- if that no longer exiting ally targeted something update the button of its target
@@ -914,6 +1017,9 @@ local function CreateMainFrame(playerType)
     local columns = config.BarColumns
 
     local barHeight = config.BarHeight
+    -- Spec Name (when enabled) makes each button taller by the spec text height
+    -- in ApplyButtonSettings; add the same amount to the row pitch so the taller
+    -- buttons don't overlap. Returns 0 when the module is disabled.
     if BattleGroundEnemies.GetSpecNameReservedHeight then
       barHeight = barHeight + BattleGroundEnemies:GetSpecNameReservedHeight(config)
     end
@@ -993,6 +1099,16 @@ local function CreateMainFrame(playerType)
 
   function mainframe:BeforePlayerUpdate()
     wipe(self.NewPlayersDetails)
+    -- Reset all buttons' "claimed-this-tick" status to 2 (carried-over /
+    -- unclaimed). The CreateOrRemovePlayerButtons combat-deferred path
+    -- early-returns mid-loop and does NOT reset claimed buttons (status=1)
+    -- back to 2 in that case. Without this, on the next tick's Stage 3
+    -- those stuck-at-1 buttons are excluded from match candidacy
+    -- (`btn.status ~= 1` filter), so source rows fall through to
+    -- PENDING_NEW and we create duplicate buttons on top of stuck ones.
+    -- Doing the reset here, at the start of every AfterPlayerSourceUpdate,
+    -- means each tick begins with a clean slate regardless of whether the
+    -- previous tick fully completed its cleanup.
     for i = 1, #self.PlayerList do
       self.PlayerList[i].status = 2
     end
@@ -1024,11 +1140,22 @@ local function CreateMainFrame(playerType)
     end
 
     local playerDetails = {
+      -- Canonicalize PlayerName to "Name-Realm" form. PVPScoreInfo.name and
+      -- GetRaidRosterInfo return short "Name" for same-realm players; chat
+      -- messages always emit "Name-Realm". Storing under canonical form
+      -- means Players[] lookups work uniformly. See BattleGroundEnemies:CanonicalName
+      -- in Main.lua for rationale.
       PlayerName = playerName,
       PlayerClass = string.upper(classToken), --apparently it can happen that we get a lowercase "druid" from GetBattlefieldScore() in TBCC, IsTBCC
       PlayerClassColor = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[classToken],
       PlayerRace = race or "Unknown", -- store localized race name directly (merc-mode safe)
       PlayerSpecName = spec, --set to false since we use Mixin() and Mixin doesnt mixin nil values and therefore we dont overwrite values with nil
+      -- LIVE spec exactly as the source delivered it (scoreboard talentSpec for
+      -- real players, GetSpecializationInfoByID for test-mode fakes). Secret
+      -- mid-match; pure pass-through. The harvest seeder below may overwrite
+      -- PlayerSpecName (which feeds role/icon logic) with the stale
+      -- last-seen spec — this field is NEVER touched by harvest, so display-only
+      -- consumers (Spec Name module) always render the CURRENT match's spec.
       PlayerSpecNameScoreboard = spec,
       PlayerRole = (specData and specData.roleID) -- 1st priority: spec-based role
         or (additionalData and additionalData.groupRole) -- 2nd priority: group role (allies only)
@@ -1041,14 +1168,35 @@ local function CreateMainFrame(playerType)
     if additionalData then
       Mixin(playerDetails, additionalData)
     end
+
+    -- Find existing button for this scoreboard entry. Each button can be
+    -- claimed (status=1) at most once per tick — all matching paths honor
+    -- the status check so exact name and arena-slot continuity cannot collide
+    -- on one button.
+    --
+    -- Stage 1: exact canonical-name lookup.
+    -- Stage 2: structural arena-slot continuity for arena roster rows.
+    -- Non-arena rows only reuse a button through exact canonical identity.
     local playerButton
     if name then
+      -- Canonicalize lookup key: Players[] stores under "Name-Realm" form
+      -- (CanonicalName at storage above). PVPScoreInfo.name is short for
+      -- same-realm, so it must be canonicalized before lookup.
       local btn = self.Players[playerName]
+      -- Must check status so the same button doesn't get claimed twice in
+      -- one tick. Without this,
+      -- two rows that resolve to the same button mutate each other's data
+      -- and the "loser" row's player never materializes anywhere.
       if btn and btn.status ~= 1 then
         playerButton = btn
       end
     end
     if not playerButton and arenaSlot and self.PlayerList then
+      -- Startup placeholders and revealed names describe the same secure arena
+      -- slot. Reuse that slot's button so an identity reveal never creates a
+      -- duplicate frame. Slot continuity is structural, not proof that the
+      -- same player survived a Solo Shuffle round, so it is intentionally not
+      -- a strong identity match for preserving player-specific metadata.
       for i = 1, #self.PlayerList do
         local btn = self.PlayerList[i]
         if btn.status ~= 1 and btn.PlayerDetails and btn.PlayerDetails.PlayerArenaUnitID == arenaSlot then
@@ -1057,8 +1205,19 @@ local function CreateMainFrame(playerType)
         end
       end
     end
+    -- Preserve fields we set on the button after its initial creation —
+    -- these are NOT provided by the scoreboard, so a wholesale PlayerDetails
+    -- swap would wipe them. Specifically this was the "click works once"
+    -- bug: PlayerArenaUnitID gets set by ArenaOpponentShown when the flag
+    -- carrier's arena token arrives, then the next UPDATE_BATTLEFIELD_SCORE
+    -- rebuilds PlayerDetails from scoreboard, nukes PlayerArenaUnitID, and
+    -- SetBindings clears the secure unit/type1/type2 attributes.
     if playerButton and playerButton.PlayerDetails then
       local pd = playerButton.PlayerDetails
+      -- BG objective tokens are not present in scoreboard rows, so preserve
+      -- that mirror there. A live true-arena row without prep-specialization
+      -- data can also arrive through the scoreboard; preserve its exact slot
+      -- only while UnitName confirms that arenaN still names this same row.
       local oldArenaSlot = pd.PlayerArenaUnitID
       local exactArenaSlotStillOwnsRow = BattleGroundEnemies.states.real.isInArena
         and oldArenaSlot
@@ -1071,12 +1230,19 @@ local function CreateMainFrame(playerType)
         playerDetails.PlayerArenaUnitID = oldArenaSlot
       end
     end
+
+    -- Stored history supplies spec and derived role when the live scoreboard
+    -- fields are secret. For PlayerSpecName / PlayerRole this is the only
+    -- mid-match source —
+    -- talentSpec/roleAssigned are SecretInActivePvPMatch on the scoreboard.
     do
       local history = BattleGroundEnemies.db
         and BattleGroundEnemies.db.global
         and BattleGroundEnemies.db.global.PlayerHistory
         and BattleGroundEnemies.db.global.PlayerHistory[playerDetails.PlayerName]
       if history then
+        -- Spec seeding also recomputes PlayerRole via spec→roleID, since
+        -- the original PlayerRole calculation above ran with spec=secret.
         local specStillEmpty = playerDetails.PlayerSpecName == nil
           or playerDetails.PlayerSpecName == false
           or (issecretvalue and issecretvalue(playerDetails.PlayerSpecName))
@@ -1101,6 +1267,10 @@ local function CreateMainFrame(playerType)
       local currentDetails = playerButton.PlayerDetails
       local detailsChanged = false
 
+      -- Both sides of the compare must be non-secret — post-12.0.5 many
+      -- fields (name, guid, talentSpec, honorLevel, roleAssigned) can be
+      -- secret on either side depending on whether we're comparing a
+      -- lobby-parsed PlayerDetails against a mid-match-parsed one.
       for k, v in pairs(playerDetails) do
         local cv = currentDetails[k]
         if not (issecretvalue and (issecretvalue(v) or issecretvalue(cv))) then
@@ -1122,6 +1292,10 @@ local function CreateMainFrame(playerType)
           end
         end
       end
+      -- Re-key self.Players when this button's name changes. Without this,
+      -- the dict accumulates stale keys (pointing to buttons that no longer
+      -- have that name) and fresh rows for other players can't find their
+      -- real button via Stage 1 name lookup.
       local oldName = currentDetails and currentDetails.PlayerName
       local newName = playerDetails.PlayerName
       if oldName and self.Players[oldName] == playerButton and oldName ~= newName then
@@ -1130,12 +1304,24 @@ local function CreateMainFrame(playerType)
       if newName then
         self.Players[newName] = playerButton
       end
+
+      -- Secret fields are invisible to the two compare loops above (both skip
+      -- any secret side), so a live spec ARRIVING from the scoreboard (empty ->
+      -- present secret) never flips detailsChanged — the Spec Name module would
+      -- stay blank until some unrelated field changed. Detect the transition via
+      -- PRESENCE only: type() is safe on secrets and returns "string" for a
+      -- present spec (same idiom SpecName:SetSpec uses). Mid-match steady state
+      -- is string -> string (a fresh secret each tick), so this fires once per
+      -- player when their spec first lands, not on every score tick.
       local oldSpecPresent = type(currentDetails and currentDetails.PlayerSpecNameScoreboard) == "string"
       local newSpecPresent = type(playerDetails.PlayerSpecNameScoreboard) == "string"
       if oldSpecPresent ~= newSpecPresent then
         detailsChanged = true
       end
 
+      -- SecretDisplayName itself cannot be compared. Arena source rebuilds are
+      -- infrequent and may represent a new occupant in the same slot, so always
+      -- refresh modules for structural arena rows.
       if arenaSlot then
         detailsChanged = true
       end
@@ -1148,8 +1334,23 @@ local function CreateMainFrame(playerType)
 
       playerButton.status = 1 --1 means found, already existing
 
+      -- if BattleGroundEnemies.LogButtonEvent then
+      --   BattleGroundEnemies:LogButtonEvent("MATCH", self.PlayerType, playerButton, matchStage)
+      -- end
     else
       table.insert(self.NewPlayersDetails, playerDetails)
+
+      -- if BattleGroundEnemies.LogButtonEvent then
+      --   -- Build a temporary button-shaped object so the logger gets the
+      --   -- name/class/race fields. Reuse the same playerDetails we just
+      --   -- inserted into NewPlayersDetails.
+      --   BattleGroundEnemies:LogButtonEvent(
+      --     "PENDING_NEW",
+      --     self.PlayerType,
+      --     { PlayerDetails = playerDetails },
+      --     "pending_count=" .. #self.NewPlayersDetails
+      --   )
+      -- end
     end
   end
 
@@ -1193,6 +1394,16 @@ local function CreateMainFrame(playerType)
       BlizzardsSortOrder[CLASS_SORT_ORDER[i]] = i --key = ENGLISH CLASS NAME, value = number
     end
 
+    -- Build the 6-tier role ordering from the user's 3-role setting.
+    -- The UI dropdown only exposes TANK / HEALER / DAMAGER. Internally
+    -- we expand the "TANK" slot into three sub-tiers in Blizzard's order
+    -- (MAINTANK → MAINASSIST → TANK) and always append NONE as the last
+    -- tier (not user-exposed). This matches Blizzard's CRFSort_Role priority.
+    --
+    -- Example: RoleSortingOrder = "HEALER_TANK_DAMAGER" →
+    --   HEALER=1, MAINTANK=2, MAINASSIST=3, TANK=4, DAMAGER=5, NONE=6
+    -- Example: "TANK_HEALER_DAMAGER" →
+    --   MAINTANK=1, MAINASSIST=2, TANK=3, HEALER=4, DAMAGER=5, NONE=6
     local function buildRoleTiers()
       local parts = { strsplit("_", BattleGroundEnemies.db.profile.RoleSortingOrder or "HEALER_TANK_DAMAGER") }
       local tiers = {}
@@ -1220,6 +1431,14 @@ local function CreateMainFrame(playerType)
       return tiers
     end
 
+    -- Blizzard's chain for picking a player's effective role (CRFSort_Role):
+    --   1) Raid-assigned role (GetRaidRosterInfo 10th return: "MAINTANK" or
+    --      "MAINASSIST") — wins if present. Ally-only, non-secret.
+    --   2) UnitGroupRolesAssigned result stored in PlayerRole (TANK / HEALER /
+    --      DAMAGER / NONE), derived upstream from specData or groupRole. For
+    --      enemies this can fall back to PVPScoreInfo.roleAssigned, which is
+    --      still secret in active match — keep the issecretvalue guard.
+    --   3) Otherwise NONE.
     local function effectiveRole(details)
       local raid = details.raidRole
       if raid == "MAINTANK" or raid == "MAINASSIST" then
@@ -1340,6 +1559,12 @@ local function CreateMainFrame(playerType)
         table.insert(newPlayerOrder, self.PlayerList[i])
       end
 
+      -- Allies sort by role tier → name (UnitGroupRolesAssigned, raid/party
+      -- UnitClass, and ally names are all non-secret). BG enemies sort by
+      -- class tier → name — both PVPScoreInfo.classToken and .name are
+      -- NeverSecret per Blizzard's API docs. Enemy role is NOT used in the
+      -- comparator: talentSpec / roleAssigned remain secret in active match,
+      -- which would taint role-based compares.
       if BattleGroundEnemies.states.real.isInArena then
         if self.PlayerType == BattleGroundEnemies.consts.PlayerTypes.Enemies then
           local usePlayerSortingByArenaUnitID = true
@@ -1435,13 +1660,27 @@ end
 ---@class BattleGroundEnemies.Allies: MainFrame
 BattleGroundEnemies.Allies = CreateMainFrame(BattleGroundEnemies.consts.PlayerTypes.Allies)
 
+-- Direct unit-token → ally button map. Rebuilt by UpdateAllUnitIDs after
+-- GROUP_ROSTER_UPDATE. Allies are driven exclusively by stable raidN/partyN/
+-- player tokens without scoreboard or cross-side identity inference.
 BattleGroundEnemies.Allies.tokenToButton = {}
 
+-- Resolve any incoming unitID to an ally button, or nil if not one of ours.
+-- Fast path: direct token lookup (covers party/raid/player event tokens).
+-- Fallback: exact canonical UnitName match through the shared 12.1 helper
+-- for arbitrary player tokens (target, focus, nameplateN, mouseover, etc.).
+-- Never touches the enemy matcher.
 function BattleGroundEnemies.Allies:GetAllyButtonByUnitID(unitID)
   if not unitID then
     return nil
   end
-
+  -- Same non-player rejection as the enemy matcher: pets / NPCs / totems
+  -- must never resolve to a player button. Without this, a pet whose name
+  -- collides with an ally would false-match via the name fallback below.
+  -- UnitIsPlayer isn't in the restricted-token family and Blizzard calls it
+  -- bare everywhere — it returns nil (not an error) on a compound token. Only
+  -- reject on EXPLICIT false; nil/secret falls through so we don't accidentally
+  -- drop a confirmed ally.
   local isPlayer = UnitIsPlayer(unitID)
   if isPlayer == false then
     return nil
@@ -1670,6 +1909,10 @@ function BattleGroundEnemies.Enemies:CreateArenaEnemies()
   if not BattleGroundEnemies.states.real.isInArena then
     return
   end
+
+  -- Select the bracket from the live/prep opponent count before reconciling
+  -- scoreboard rows. Check the configuration directly because self.enabled
+  -- can lag while combat prevents frame updates.
   local opponentCount = (GetNumArenaOpponents and GetNumArenaOpponents()) or 0
   if opponentCount == 0 and GetNumArenaOpponentSpecs then
     opponentCount = GetNumArenaOpponentSpecs() or 0
@@ -1677,49 +1920,13 @@ function BattleGroundEnemies.Enemies:CreateArenaEnemies()
   if opponentCount > 0 then
     self:SetRealPlayerCount(opponentCount)
     if not self:ShouldBeEnabled() then
+      -- Clear every source so the scoreboard fallback cannot rebuild disabled rows.
       self:RemoveAllPlayersFromAllSources()
       return
     end
   end
 
   self:BeforePlayerSourceUpdate(BattleGroundEnemies.consts.PlayerSources.ArenaPlayers)
-  for i = 1, 15 do --we can have 15 enemies in the Arena Brawl Packed House
-    local unitID = "arena" .. i
-
-    local _, classToken, specName
-    if GetArenaOpponentSpec and GetSpecializationInfoByID then --HasSpeccs
-      local specID, gender = GetArenaOpponentSpec(i)
-
-      if specID and specID > 0 then
-        _, specName, _, _, _, classToken, _ = GetSpecializationInfoByID(specID, gender)
-      end
-    elseif WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then
-      -- Legacy clients without arena specialization data still need the old
-      -- class fallback. On 12.1 mainline UnitClass is identity-restricted for
-      -- hostile units, so never probe it there.
-      classToken = select(2, UnitClass(unitID))
-    end
-
-    if classToken then
-      local playerName = BattleGroundEnemies:GetCanonicalUnitName(unitID)
-      -- During arena startup the name may still be secret. Keep that value
-      -- display-only while arenaN remains the structural roster key.
-      local secretDisplayName
-      if not playerName then
-        local rawName, rawServer = UnitName(unitID)
-        if issecretvalue and (issecretvalue(rawName) or issecretvalue(rawServer)) then
-          secretDisplayName = rawName
-        end
-      end
-
-      self:AddPlayerToSource(BattleGroundEnemies.consts.PlayerSources.ArenaPlayers, {
-        name = playerName,
-        classToken = classToken,
-        specName = specName,
-        additionalData = { PlayerArenaUnitID = unitID, SecretDisplayName = secretDisplayName },
-      })
-    end
-  end
 
   self:AfterPlayerSourceUpdate()
 
@@ -1769,6 +1976,11 @@ function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_ADDED(unitID)
 end
 
 function BattleGroundEnemies.Enemies:NAME_PLATE_UNIT_REMOVED(unitID)
+  -- Can't use GetPlayerbuttonByUnitID here because the unit may already be invalid
+  -- (UnitExists returns false after nameplate removal). Instead, scan buttons directly
+  -- to find which one has this nameplate stored.
+  -- 12.0.5: iterate PlayerList (not pairs(self.Players)) so secret-named
+  -- buttons are visible — self.Players only holds non-secret-named entries.
   if self.PlayerList then
     for i = 1, #self.PlayerList do
       local btn = self.PlayerList[i]
@@ -1811,9 +2023,21 @@ function BattleGroundEnemies.Enemies:PLAYER_FOCUS_CHANGED()
 end
 
 function BattleGroundEnemies.Enemies:UPDATE_MOUSEOVER_UNIT()
+  -- Persistently attach the Mouseover UnitID to the matched button (and
+  -- detach it from any prior button). Sibling handler at
+  -- BattleGroundEnemies:UPDATE_MOUSEOVER_UNIT in Main.lua does a one-shot
+  -- snapshot read of health/power via UpdateAll. Don't consolidate — these
+  -- handlers update different abstractions.
   UpdateUnitIDForToken(self, "Mouseover", "mouseover")
 end
 
+-- SoftEnemy election rides the soft-ENEMY event and token (was
+-- PLAYER_SOFT_INTERACT_CHANGED + "softinteract"): every writer and WoW push
+-- event uses "softenemy" (Main.lua PLAYER_SOFT_ENEMY_CHANGED handler,
+-- UNIT_HEALTH("softenemy") events), so under the elected-token write gate the
+-- old "softinteract" election could never match a write — and worse, it only
+-- refreshed at soft-INTERACT cadence while the soft-enemy unit swings on
+-- soft-ENEMY events, leaving a stale election the sweep would paint through.
 function BattleGroundEnemies.Enemies:PLAYER_SOFT_ENEMY_CHANGED()
   UpdateUnitIDForToken(self, "SoftEnemy", "softenemy")
 end
@@ -1983,6 +2207,12 @@ end
 BattleGroundEnemies.Enemies:RegisterEvent("PLAYER_TARGET_CHANGED")
 BattleGroundEnemies.Enemies:RegisterEvent("UNIT_TARGET")
 
+-- UNIT_DIED: fires for any unit death, payload is unitGUID (secret under
+-- PvP identity restrictions per SecretWhenUnitIdentityRestricted flag in
+-- the Blizzard API docs). We ignore the GUID entirely and instead sweep
+-- every button with a live unit token, calling UnitIsDeadOrGhost on each.
+-- Catches deaths where the nameplate despawned before UNIT_HEALTH fired
+-- with dead status, which was the old reliable detection path.
 function BattleGroundEnemies.Enemies:UNIT_DIED()
   if not self.PlayerList then
     return

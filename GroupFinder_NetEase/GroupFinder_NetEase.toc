@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][团队]|r NetEase Activity
 ## Title-zhCN:|cff19CCF9[LNui][团队]|r 网易新兵活动
 ## Title-zhTW:|cff19CCF9[LNui][團隊]|r 網易新兵活動

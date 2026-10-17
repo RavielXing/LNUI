@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120105,120107
 ## Title:|cff19CCF9[LNui][商业]|r Extended Vendor UI
 ## Title-zhCN:|cff19CCF9[LNui][商业]|r 商人界面扩展
 ## Title-zhTW:|cff19CCF9[LNui][商業]|r 商人界面拓展
@@ -9,7 +9,7 @@
 ## Category-zhTW: 商業
 ## X-Prefix: KrowiEVU
 ## X-Acronym: KEVU
-## Version: 22.1
+## Version: 22.2
 ## Author: Krowi-Frostmane EU
 ## LoadWith: Blizzard_MerchantFrame
 ## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug

@@ -9,6 +9,7 @@ if not Data.L then
   print("|cffff0000BattleGroundEnemiesFixed|r: Locales.lua failed to load. Reinstall the addon.")
 end
 local L = Data.L
+local IsForever = Data.IsForever
 local LSM = LibStub("LibSharedMedia-3.0")
 
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
@@ -22,6 +23,7 @@ local math_min = math.min
 local pairs = pairs
 -- local print = print
 local time = time
+local tonumber = tonumber
 local type = type
 local unpack = unpack
 
@@ -34,12 +36,14 @@ local GetBattlefieldTeamInfo = GetBattlefieldTeamInfo
 local GetNumBattlefieldScores = GetNumBattlefieldScores
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
+local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization or GetSpecialization
 local GetSpellName = C_Spell and C_Spell.GetSpellName or GetSpellName
 local InCombatLockdown = InCombatLockdown
 local IsInInstance = IsInInstance
 local IsInRaid = IsInRaid
 local RequestBattlefieldScoreData = RequestBattlefieldScoreData
 local SetBattlefieldScoreFaction = SetBattlefieldScoreFaction
+local UnitClassBase = UnitClassBase
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
 local UnitGUID = UnitGUID
@@ -73,7 +77,6 @@ LSM:Register("statusbar", "UI-StatusBar", "Interface\\TargetingFrame\\UI-StatusB
 
 ---@class BattleGroundEnemies: frame
 BattleGroundEnemies = CreateFrame("Frame", "BattleGroundEnemies", UIParent)
-
 local BattleGroundEnemies = BattleGroundEnemies
 BattleGroundEnemies.Counter = {}
 
@@ -116,8 +119,7 @@ function BattleGroundEnemies:GetCanonicalUnitName(unitID)
   if type(name) ~= "string" or name == "" then
     return nil
   end
-  -- Blizzard's own raid UI treats this UnitName placeholder as unresolved,
-  -- not as player identity.
+
   if name == UNKNOWNOBJECT then
     return nil
   end
@@ -127,6 +129,19 @@ function BattleGroundEnemies:GetCanonicalUnitName(unitID)
     return self:CanonicalName(name .. UnitNameSeparator .. server)
   end
   return self:CanonicalName(name)
+end
+
+function BattleGroundEnemies.GetArenaOpponentIndex(playerButton)
+  if
+    not BattleGroundEnemies.states.real.isInArena
+    or BattleGroundEnemies:IsTestmodeActive()
+    or not playerButton.PlayerIsEnemy
+  then
+    return nil
+  end
+  local details = playerButton.PlayerDetails
+  local unitID = details and details.PlayerArenaUnitID
+  return unitID and tonumber(unitID:match("^arena(%d+)$"))
 end
 
 BattleGroundEnemies._scoreboardFaction = -1
@@ -148,8 +163,6 @@ BattleGroundEnemies.consts.PlayerTypes = {
   Enemies = "Enemies",
 }
 
--- Battleground max player corrections (GetInstanceInfo returns wrong values for some BGs)
--- Maps instance ID to correct max players per team
 local bgMaxPlayerCorrections = {
   -- Classic/Legacy IDs (may still be used in some contexts)
   [443] = 10, -- Warsong Gulch (Classic)
@@ -552,8 +565,8 @@ do
       local name, classToken, specName
 
       if HasSpeccs then
-        local randomSpec
-        randomSpec = Data.RolesToSpec[role][math_random(1, #Data.RolesToSpec[role])]
+        local specs = Data.RolesToSpec[IsForever and "DAMAGER" or role]
+        local randomSpec = specs[math_random(1, #specs)]
         classToken = randomSpec.classToken
         specName = randomSpec.specName
       else
@@ -645,6 +658,7 @@ function BattleGroundEnemies:EnableTestMode()
   self.Allies._warnedNoCustomProfile = nil
   self.Enemies._warnedNoCustomProfile = nil
   self:SetupTestmode()
+
   self:ApplyAllSettings()
 
   self.Allies:OnTestmodeEnabled()
@@ -816,6 +830,8 @@ local function ApplyFontStringSettings(fs, settings, isCooldown)
     fontObj:SetShadowOffset(0, 0)
   end
 
+  -- SetFontObject resets justify/wordwrap/text color to the object's defaults,
+  -- so every per-fontstring override below MUST be applied AFTER this call.
   fs:SetFontObject(fontObj)
 
   --idk why, but without this the SetJustifyH and SetJustifyV dont seem to work sometimes even tho GetJustifyH returns the new, correct value
@@ -984,7 +1000,6 @@ function BattleGroundEnemies:Disable()
   end
   self.Allies:Disable()
   self.Enemies:Disable()
-
   self.Allies:RemoveAllPlayersFromAllSources()
   self.Enemies:RemoveAllPlayersFromAllSources()
 end
@@ -1010,7 +1025,6 @@ function BattleGroundEnemies:Enable()
   end
   self.Allies:CheckEnableState()
   self.Enemies:CheckEnableState()
-
   self:GROUP_ROSTER_UPDATE()
 end
 
@@ -1039,6 +1053,7 @@ end
 
 local function PVPMatchScoreboard_OnHide()
   if PVPMatchScoreboard.selectedTab ~= 1 then
+    -- user was looking at another tab than all players
     SetBattlefieldScoreFaction() -- request a UPDATE_BATTLEFIELD_SCORE
   end
 end
@@ -1107,9 +1122,13 @@ function BattleGroundEnemies:PLAYER_LOGIN()
 
   self:GROUP_ROSTER_UPDATE() --Scan again, the user could have reloaded the UI so GROUP_ROSTER_UPDATE didnt fire
 
+  -- Register permanently so the combat lockdown queue always drains,
+  -- even after UnregisterEvents() runs during Disable().
   self:RegisterEvent("PLAYER_REGEN_ENABLED")
   self:RegisterEvent("PLAYER_REGEN_DISABLED")
 
+  -- Secure-action block diagnostics (logged only under /bge debug). Cheap —
+  -- these fire only when a protected action is actually denied.
   self:RegisterEvent("ADDON_ACTION_BLOCKED")
   self:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 
@@ -1167,11 +1186,6 @@ function BattleGroundEnemies:OnetimeDebug(...)
   end
   sentDebugMessages[message] = true
 end
-
--- function BattleGroundEnemies:EnableDebugging()
---   self.db.profile.Debug = true
---   self:NotifyChange()
--- end
 
 local sentMessages = {}
 function BattleGroundEnemies:OnetimeInformation(...)
@@ -1979,8 +1993,6 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
   local states = self:GetActiveStates()
   local isObjectiveMap = states and IsObjectiveBG(states.currentMapId)
 
-  -- In objective BGs, ONLY process arena units - skip target/raid/nameplate/etc entirely
-  -- This prevents duplicate trinket display when the same spell triggers for multiple unit types
   if isObjectiveMap and not isArenaUnit then
     return
   end
@@ -1989,10 +2001,6 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
   if isArenaUnit then
     playerButton = self.ArenaIDToPlayerButton[unitID]
   end
-
-  -- Fall back to exact-name matching, but not in objective BGs for arena units.
-  -- In objective BGs, arena tokens are only assigned to flag/orb carriers, so if not in
-  -- ArenaIDToPlayerButton, this player doesn't have an objective and shouldn't get trinket updates
   if not playerButton then
     if not (isArenaUnit and isObjectiveMap) then
       playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
@@ -2000,11 +2008,6 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
   end
 
   local spellId, itemID = ...
-
-  -- Cache the spell data keyed by unitID. This handles the race condition where
-  -- ARENA_CROWD_CONTROL_SPELL_UPDATE fires before the ally button has its unitID assigned
-  -- (common for "player" which Blizzard fires automatically on zone-in). When the button
-  -- registers its unitID later, it checks this cache and applies the icon immediately.
   self._ccSpellCache = self._ccSpellCache or {}
   if unitID then
     self._ccSpellCache[unitID] = { spellId = spellId, itemID = itemID }
@@ -2024,8 +2027,6 @@ function BattleGroundEnemies:ARENA_CROWD_CONTROL_SPELL_UPDATE(unitID, ...)
   --end
 end
 
---fires when a arenaX enemy used a trinket or racial to break cc, C_PvP.GetArenaCrowdControlInfo(unitID) shoudl be called afterwards to get used CCs
---this event is kinda stupid, it doesn't say which unit used which cooldown, it justs says that somebody used some sort of trinket
 function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
   local states = self:GetActiveStates()
   local isObjectiveMap = states and IsObjectiveBG(states.currentMapId)
@@ -2040,9 +2041,6 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
       playerButton = self.ArenaIDToPlayerButton[unitID]
     end
 
-    -- Fall back to exact-name matching, but not in objective BGs for arena units.
-    -- In objective BGs, arena tokens are only assigned to flag/orb carriers, so if not in
-    -- ArenaIDToPlayerButton, this player doesn't have an objective and shouldn't get trinket updates
     if not playerButton then
       if not (isArenaUnit and isObjectiveMap) then
         playerButton = self:GetPlayerbuttonByUnitID(unitID, "Enemies")
@@ -2052,6 +2050,9 @@ function BattleGroundEnemies:ARENA_COOLDOWNS_UPDATE(unitID)
     if playerButton then
       local gotRealData = playerButton:UpdateCrowdControlCooldown(unitID)
       if not gotRealData then
+        -- API returned nothing (taint-restricted, not in arena, etc.)
+        -- Use a fake cooldown since we know THIS specific unit triggered the event.
+        -- StartFakeCooldown() guards against re-triggers internally.
         playerButton:ApplyFakeTrinketCooldown()
       end
     end
@@ -2210,6 +2211,9 @@ function BattleGroundEnemies:Debug(...)
   end
   local msg = table.concat(parts, " ")
   print("|cff33ff99[BGE debug]|r", msg)
+  -- Persist to the SavedVariables ring buffer (BattleGroundEnemiesDB.global.debugLog)
+  -- so issues survive past chat scrollback / a crash — review with /bge debug dump,
+  -- or read the SV file off disk. Scoped to this addon's own DB.
   local log = self.db.global.debugLog
   if not log then
     log = {}
@@ -2355,11 +2359,17 @@ function BattleGroundEnemies:ResetAllDeadStates()
         if playerButton.isDead then
           playerButton:PlayerIsAlive()
         end
+        -- Push synthetic 100% directly via UpdateHealth (bypassing
+        -- UNIT_HEALTH, which is blocked by the betweenRounds guard).
+        -- The 3-second timer will clear betweenRounds and re-query
+        -- real health once units have respawned.
         playerButton:UpdateHealth(nil, 1, 0, 100, 1)
         -- Clear stale raid target icons — players swap sides between
         -- rounds so old markers are no longer valid.
         playerButton.RaidTargetIconIndex = nil
         playerButton:DispatchEvent("UpdateRaidTargetIcon", nil)
+        -- Clear trinket icons — players swap sides between rounds
+        -- so an ally's trinket shouldn't carry over to their enemy button.
         if playerButton.Trinket then
           playerButton.Trinket:Reset()
         end
@@ -2375,6 +2385,8 @@ function BattleGroundEnemies:UNIT_TARGET(unitID)
     playerButton:UpdateTarget()
   end
 
+  -- Enhancement: Snapshot update for the unit being targeted
+  -- Restriction: Only check targets of friendly players (party/raid) to avoid secret value crashes for nameplates
   if string.find(unitID, "^party") or string.find(unitID, "^raid") or unitID == "player" then
     local targetUnitID = unitID .. "target"
     if UnitExists(targetUnitID) then
@@ -2744,6 +2756,8 @@ function BattleGroundEnemies:PVP_MATCH_STATE_CHANGED()
     self:HarvestPlayerHistory()
 
     if state == Enum.PvPMatchState.PostRound then
+      -- Clear cached trinket spells so stale data from the previous round
+      -- doesn't get applied to buttons that swap sides in solo shuffle.
       self._ccSpellCache = nil
 
       self:ResetAllDeadStates()
@@ -2765,14 +2779,12 @@ function BattleGroundEnemies:HarvestPlayerHistory()
   end
   db.PlayerHistory = db.PlayerHistory or {}
   self._harvestedThisMatch = self._harvestedThisMatch or {}
-
   if self._scoreboardFaction ~= -1 then
     self._reassertingScoreboard = true
     self._scoreboardFaction = -1
     SetBattlefieldScoreFaction(-1)
     self._reassertingScoreboard = false
   end
-
   local nameToButton = {}
   for _, mf in ipairs({ self.Enemies, self.Allies }) do
     if mf and mf.Players then
@@ -2797,7 +2809,6 @@ function BattleGroundEnemies:HarvestPlayerHistory()
       local key = self:CanonicalName(scoreInfo.name)
       if key and not self._harvestedThisMatch[key] then
         local existing = db.PlayerHistory[key] or {}
-
         local LEGACY_TO_MODERN_SEX = { [1] = 2, [2] = 0, [3] = 1 }
         local sex, realm, guild, powerType
         local btn = nameToButton[key]
@@ -2807,8 +2818,6 @@ function BattleGroundEnemies:HarvestPlayerHistory()
             sex = g -- already modern enum
           end
           local gn = btn.PlayerDetails.GuildName
-          -- `gn ~= nil` (not `if gn`) so `false` (confirmed guildless)
-          -- is captured as a real value, not skipped as falsy.
           if gn ~= nil and not (issecretvalue and issecretvalue(gn)) then
             guild = gn
           end
@@ -2817,13 +2826,9 @@ function BattleGroundEnemies:HarvestPlayerHistory()
             powerType = pt
           end
         end
-        -- GetPlayerInfoByGUID: realm always; sex only if button source
-        -- didn't have it. Convert legacy → modern.
         if scoreInfo.guid and not (issecretvalue and issecretvalue(scoreInfo.guid)) then
           local ok, _, _, _, _, gpiSex, _, rl = pcall(GetPlayerInfoByGUID, scoreInfo.guid)
           if ok then
-            -- realm is declared above; intentional realm-or-rl fallback, not uninitialized
-            -- luacheck: ignore 321
             realm = realm or rl
             if not sex and gpiSex then
               sex = LEGACY_TO_MODERN_SEX[gpiSex] or gpiSex
@@ -2874,21 +2879,15 @@ function BattleGroundEnemies:HarvestRaidRoster()
     if not UnitExists(unit) then
       return
     end
-    -- Real player characters only — skip pets, NPCs, vehicles.
     local isPlayer = UnitIsPlayer(unit)
     if not isPlayer then
       return
     end
     local guid = UnitGUID(unit)
-    -- Real-player GUIDs are exactly "Player-{realmID}-{characterHex}". Bot
-    -- GUIDs in comp stomp / Brawl have extra segments and would pollute
-    -- PlayerHistory if accepted.
     if type(guid) ~= "string" or guid:match("^Player%-%d+%-[%dA-Fa-f]+$") == nil then
       return
     end
 
-    -- Use the same canonical Name-Realm key as live row identity and
-    -- HarvestPlayerHistory.
     local key = self:GetCanonicalUnitName(unit)
     if not key then
       return
@@ -2896,7 +2895,7 @@ function BattleGroundEnemies:HarvestRaidRoster()
 
     local existing = db.PlayerHistory[key] or {}
 
-    local _, classToken = UnitClassBase(unit)
+    local classToken = UnitClassBase(unit)
     local raceName = UnitRace(unit) -- 1st return: localized; matches scoreboard.raceName
     if not classToken and not raceName then
       return
@@ -2944,7 +2943,6 @@ function BattleGroundEnemies:HarvestRaidRoster()
       harvestUnit("raid" .. i)
     end
   elseif IsInGroup() then
-    -- party1..N (excludes self; "player" was already harvested above)
     local n = (GetNumGroupMembers() or 0) - 1
     for i = 1, n do
       harvestUnit("party" .. i)
@@ -3016,7 +3014,7 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
       end
 
       if raidNames and next(raidNames) then
-        local REQUIRED_PEERS = 2
+        local REQUIRED_PEERS = self.states.real.isInArena and GetNumGroupMembers() == 2 and 1 or 2
         local agreed = 0
         for i = 1, GetNumBattlefieldScores() do
           local row = C_PvP.GetScoreInfo(i)
@@ -3028,8 +3026,6 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
                 break
               end
             else
-              -- Disagreement: at least one peer says different team.
-              -- Don't commit; retry next tick.
               break
             end
           end
@@ -3037,11 +3033,9 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
       end
     end
   end
-
   if self.AllyFaction == nil then
     return
   end
-
   self:UpdateFriendlyScoreboardSpecs()
 
   local _, _, _, _, numEnemies = GetBattlefieldTeamInfo(self.EnemyFaction)
@@ -3049,7 +3043,6 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   if numEnemies then
     self.Enemies:SetRealPlayerCount(numEnemies)
   end
-
   if not self.Enemies:ShouldBeEnabled() then
     if not self.Enemies._disabledTeardownDone then
       self.Enemies:RemoveAllPlayersFromAllSources()
@@ -3097,7 +3090,6 @@ function BattleGroundEnemies:UPDATE_BATTLEFIELD_SCORE()
   if grew and self.GROUP_ROSTER_UPDATE then
     self:GROUP_ROSTER_UPDATE()
   end
-
   if self.RefreshObjectiveCarriers then
     self:RefreshObjectiveCarriers()
   end
@@ -3129,7 +3121,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
           name = self:GetCanonicalUnitName("raid" .. i)
         end
 
-        -- Use the same canonical identity for the self comparison and allies.
         if type(name) == "string" and self:CanonicalName(name) == self.UserDetails.PlayerName then
           selfRaidRole = role
         elseif type(name) == "string" and rank and classToken then
@@ -3138,7 +3129,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
         end
       end
     else
-      -- we are in a party, 5 man group — no raid-assigned roles exist here.
       for i = 1, numGroupMembers do
         local unitID = "party" .. i
         local name = self:GetCanonicalUnitName(unitID)
@@ -3170,14 +3160,12 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
 
   self:UpdateFriendlyScoreboardSpecs()
 
-  -- unitIDs are now assigned — refresh raid target icons on ally buttons
   if self.Allies.Players then
     for _, allyButton in pairs(self.Allies.Players) do
       allyButton:UpdateRaidTargetIcon()
     end
   end
 
-  -- unitIDs are now assigned — refresh trinket icons if we're in an arena.
   _, instanceType = IsInInstance()
   if instanceType == "arena" then
     self:ARENA_COOLDOWNS_UPDATE()
@@ -3193,8 +3181,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
       self.allyRosterRetryTimer = C_Timer.NewTicker(1, function()
         retries = retries + 1
         self:GROUP_ROSTER_UPDATE()
-        -- The recursive call may have already cancelled the timer (all members found),
-        -- so guard before accessing it again.
         if self.allyRosterRetryTimer and retries >= 30 then
           self.allyRosterRetryTimer:Cancel()
           self.allyRosterRetryTimer = nil
@@ -3202,7 +3188,6 @@ function BattleGroundEnemies:GROUP_ROSTER_UPDATE()
       end)
     end
   else
-    -- All members found, cancel any pending retry
     if self.allyRosterRetryTimer then
       self.allyRosterRetryTimer:Cancel()
       self.allyRosterRetryTimer = nil
@@ -3268,7 +3253,6 @@ function BattleGroundEnemies:PLAYER_ENTERING_WORLD()
         end
 
         self:UPDATE_BATTLEFIELD_SCORE() --trigger the function again because since 10.0.0 UPDATE_BATTLEFIELD_SCORE doesnt fire reguralry anymore and RequestBattlefieldScore doesnt trigger the event
-
         self.Allies:SelectPlayerCountProfile(true)
         self:GROUP_ROSTER_UPDATE()
       end)
