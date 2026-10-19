@@ -80,6 +80,7 @@ function cellPrototype:SetupCell(cell, args)
 		end
 	end)
 	self.pin.POI = POI
+	self.pin.groupPin = parentPin
 	self.pin.Texture:SetTexture(POI.Texture)
 	self.pin.IconTexture:SetAtlas(POI.iconAtlas)
 	self.pin.Texture:SetScale(0.7)

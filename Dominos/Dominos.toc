@@ -31,14 +31,11 @@ core\fadeManager.lua
 core\overrideController.lua [ExcludeLoadGameType vanilla]
 core\tooltipController.lua
 core\blizzardHider.lua [ExcludeLoadGameType cata, wrath]
-core\blizzardHider.classic.lua [AllowLoadGameType cata, wrath]
 # builtin bars
 bars\actionBar\bindings.lua [AllowLoadGameType mainline]
 bars\actionBar\flyout.lua [AllowLoadGameType mists]
 bars\actionBar\button.lua [ExcludeLoadGameType cata, wrath]
-bars\actionBar\button.classic.lua [AllowLoadGameType cata, wrath]
 bars\actionBar\buttons.lua [ExcludeLoadGameType cata, wrath]
-bars\actionBar\buttons.classic.lua [AllowLoadGameType cata, wrath]
 bars\actionBar\bar.lua
 bars\actionBar\menu.lua
 bars\actionBar\bars.lua

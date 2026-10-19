@@ -3161,6 +3161,38 @@ private.CONTAINER_GUIDE = {
 		[RSConstants.ENTRANCE..1] = { x = 0.4437, y = 0.5096 };
 		[RSConstants.ENTRANCE..2] = { x = 0.3405, y = 0.3696 };
 	}; --Ancient Treasure
+	["6766262647"] = {
+		[RSConstants.ENTRANCE] = { x = 0.3506, y = 0.6470 };
+	}; --Ancient Treasure
+	["6766272647"] = {
+		[RSConstants.ENTRANCE] = { x = 0.3506, y = 0.6470 };
+	}; --Ancient Treasure
+	["6766502647"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.4437, y = 0.5096 };
+		[RSConstants.ENTRANCE..2] = { x = 0.5465, y = 0.3695 };
+	}; --Ancient Treasure
+	["6766522647"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.4437, y = 0.5096 };
+		[RSConstants.ENTRANCE..2] = { x = 0.5465, y = 0.3695 };
+	}; --Ancient Treasure
+	["6766682647"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5368, y = 0.6477 };
+	}; --Ancient Treasure
+	["6766642647"] = {
+		[RSConstants.ENTRANCE] = { x = 0.5368, y = 0.6477 };
+	}; --Ancient Treasure
+	["6766352647"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.3506, y = 0.6470 };
+		[RSConstants.ENTRANCE..2] = { x = 0.2554, y = 0.5284 };
+	}; --Ancient Treasure
+	["6766362647"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.3506, y = 0.6470 };
+		[RSConstants.ENTRANCE..2] = { x = 0.2554, y = 0.5284 };
+	}; --Ancient Treasure
+	["6766332647"] = {
+		[RSConstants.ENTRANCE..1] = { x = 0.3506, y = 0.6470 };
+		[RSConstants.ENTRANCE..2] = { x = 0.2554, y = 0.5284 };
+	}; --Ancient Treasure
 }
 
 ---============================================================================

@@ -15,7 +15,6 @@
 ## SavedVariables: TeleportAnnouncerDB
 ## X-Curse-Project-ID: 1226712
 
-Libs\libs.xml
 Data.lua
 TeleportAnnouncer.lua
 Locales\locales.xml

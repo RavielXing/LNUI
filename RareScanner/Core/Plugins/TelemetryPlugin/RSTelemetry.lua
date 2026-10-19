@@ -14,6 +14,7 @@ local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSTelemetryEngine = private.ImportLib("RareScannerTelemetryEngine")
 local RSTelemetryComm = private.ImportLib("RareScannerTelemetryComm")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
+local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 local RSUtils = private.ImportLib("RareScannerUtils")
@@ -23,9 +24,24 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 -- Validation & Status
 ---============================================================================
 
+local heartbeat = nil
+
 function RSTelemetry.InitializeComm()
 	if (RSConfigDB.IsTelemetryEnabled()) then
+		-- The time that the player is offline is needed to know which respawns are reliable
+		RSTelemetryDB.RegisterLogin()
+		if (not heartbeat) then
+			heartbeat = C_Timer.NewTicker(RSConstants.TELEMETRY_HEARTBEAT_SECONDS, RSTelemetryDB.UpdateLastOnline)
+		end
+
 		RSTelemetryComm.Initialize()
+	end
+end
+
+function RSTelemetry.OnLogout()
+	-- The option can't be read here: AceDB removes the default values of the profile when the game closes
+	if (heartbeat) then
+		RSTelemetryDB.UpdateLastOnline()
 	end
 end
 
@@ -36,7 +52,31 @@ function RSTelemetry.OnGroupRosterUpdate()
 end
 
 function RSTelemetry.DisableComm()
+	if (heartbeat) then
+		heartbeat:Cancel()
+		heartbeat = nil
+	end
+
 	RSTelemetryComm.Disable()
+end
+
+local npcsOnlyInInstances = {}
+
+local function IsNpcOnlyInInstances(npcID, npcInfo)
+	if (npcsOnlyInInstances[npcID] == nil) then
+		local zoneIDs = type(npcInfo.zoneID) == "table" and npcInfo.zoneID or { [npcInfo.zoneID] = true }
+		local onlyInInstances = next(zoneIDs) ~= nil
+		for zoneID in pairs(zoneIDs) do
+			if (not RSMapDB.IsMapInAnyContinent(zoneID, RSConstants.TELEMETRY_IGNORED_CONTINENTS)) then
+				onlyInInstances = false
+				break
+			end
+		end
+
+		npcsOnlyInInstances[npcID] = onlyInInstances
+	end
+
+	return npcsOnlyInInstances[npcID]
 end
 
 --- Checks whether a NPC is supported by the addon for telemetry tracking
@@ -53,6 +93,11 @@ function RSTelemetry.IsNpcSupported(npcID)
 
 	-- Custom NPCs of the player are not tracked
 	if (npcInfo.custom) then
+		return false
+	end
+
+	-- The rares of instances don't have a respawn time
+	if (IsNpcOnlyInInstances(npcID, npcInfo)) then
 		return false
 	end
 
@@ -372,6 +417,15 @@ function RSTelemetry.CreateMaintenanceRoutine()
 	return maintenanceRoutine
 end
 
+local function RequestSync()
+	local isGuildAsked, isGroupAsked = RSTelemetryComm.ForceSync()
+	if (isGuildAsked or isGroupAsked) then
+		RSLogger:PrintTelemetryDebugMessage(string.format("Petición de datos enviada a: %s%s.", isGuildAsked and "hermandad " or "", isGroupAsked and "grupo" or ""))
+	else
+		RSLogger:PrintTelemetryDebugMessage("No se ha enviado ninguna petición (sin hermandad ni grupo, o el chat está restringido).")
+	end
+end
+
 -- The reports for development are only available in debug mode
 local DEBUG_REPORTS = {
 	[RSConstants.CMD_TELEMETRY_STATS] = PrintStats,
@@ -382,6 +436,7 @@ local DEBUG_REPORTS = {
 	[RSConstants.CMD_TELEMETRY_PROPOSALS] = PrintProposals,
 	[RSConstants.CMD_TELEMETRY_SIMSYNC] = SimulateSync,
 	[RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR] = ClearSimulatedSync,
+	[RSConstants.CMD_TELEMETRY_SYNC] = RequestSync,
 }
 
 function RSTelemetry.PrintReport(argument)

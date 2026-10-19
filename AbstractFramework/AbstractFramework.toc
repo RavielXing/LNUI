@@ -16,22 +16,12 @@
 
 # libs
 Libs\utf8.lua
-Libs\LibStub\LibStub.lua
-Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
 Libs\base64.lua
 Libs\json.lua
 Libs\md5.lua
 Libs\sha256.lua
 Libs\qrcode.lua
 Libs\FAIAP.lua
-Libs\TaintLess\TaintLess.xml
-Libs\LibSharedMedia-3.0\lib.xml
-Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.xml
-Libs\AceComm-3.0\AceComm-3.0.xml
-Libs\LibSerialize\lib.xml
-Libs\LibDeflate\lib.xml
-Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
-Libs\LibDBIcon-1.0\lib.xml
 
 # init
 Init.lua

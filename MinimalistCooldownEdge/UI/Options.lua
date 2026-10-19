@@ -710,6 +710,12 @@ local function BuildPlayerAuraTypeOptions(typeKey, title, order)
             typographyHeader = {
                 type = "header", name = L["Typography (Cooldown Numbers)"], order = 1,
             },
+            fitTextToFrame = {
+                type = "toggle", order = 3.5, width = "full",
+                name = L["Shrink text to fit icons"], desc = L["FIT_TEXT_DESC"],
+                get = PlayerAuraTypeGet(typeKey, "fitTextToFrame", false),
+                set = PlayerAuraTypeSet(typeKey, "fitTextToFrame"),
+            },
             font = {
                 type = "select", order = 2, width = 1.5,
                 name = L["Font Face"], values = GetFontOptions,
@@ -1163,6 +1169,12 @@ local function CreateCategoryOptions(order, name, key, desc)
                 type = "group", name = "|cffffd100" .. L["Typography (Cooldown Numbers)"] .. "|r",
                 inline = true, order = 10, disabled = disabledFn,
                 args = {
+                    fitTextToFrame = {
+                        type = "toggle", order = 3.5, width = "full",
+                        name = L["Shrink text to fit icons"], desc = L["FIT_TEXT_DESC"],
+                        get = CatGet(key, "fitTextToFrame", false),
+                        set = CatSet(key, "fitTextToFrame"),
+                    },
                     font = {
                         type = "select", order = 1, width = 1.5,
                         name = L["Font Face"], values = GetFontOptions,

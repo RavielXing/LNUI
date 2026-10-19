@@ -1,3 +1,5 @@
+local ADDON_NAME = ...
+
 -------------------------------------------------------------
 -- StatDiminishing
 -- 一、属性递减模块:角色面板悬停属性时显示当前的递减档位与惩罚
@@ -42,10 +44,11 @@ if locale == "zhCN" then
 		cmdOff      = "|cffff0000StatDiminishing: 已关闭|r",
 		cmdOnNow    = "StatDiminishing: 当前已开启",
 		cmdOffNow   = "StatDiminishing: 当前已关闭",
-		cmdUsage    = "用法:/sd切换开关|on开|off关|status查状态|config开速度模块设置",
+		cmdUsage    = "用法:/sd切换开关||on开||off关||status查状态||config开速度模块设置",
 		move        = "移动速度",
 		glide       = "驭空术速度",
 		title       = "速度模块设置",
+		addonName   = "属性溢出提示",
 		speedOn     = "启用速度模块",
 		sectionPane = "角色面板",
 		paneSpeed   = "在强化属性里显示移动速度",
@@ -58,6 +61,7 @@ if locale == "zhCN" then
 		hudOutline  = "文字描边",
 		hudLocked   = "锁定位置(取消勾选后就能直接拖)",
 		hudReset    = "重置位置",
+		openConfig  = "打开设置",
 		close       = "关闭",
 	}
 elseif locale == "zhTW" then
@@ -69,10 +73,11 @@ elseif locale == "zhTW" then
 		cmdOff      = "|cffff0000StatDiminishing: 已關閉|r",
 		cmdOnNow    = "StatDiminishing: 目前為開啟",
 		cmdOffNow   = "StatDiminishing: 目前為關閉",
-		cmdUsage    = "用法:/sd切換開關|on開|off關|status查狀態|config開速度模組設定",
+		cmdUsage    = "用法:/sd切換開關||on開||off關||status查狀態||config開速度模組設定",
 		move        = "移動速度",
 		glide       = "飛龍騎術速度",
 		title       = "速度模組設定",
+		addonName   = "屬性溢出提示",
 		speedOn     = "啟用速度模組",
 		sectionPane = "角色資訊",
 		paneSpeed   = "在強化屬性裡顯示移動速度",
@@ -85,6 +90,7 @@ elseif locale == "zhTW" then
 		hudOutline  = "文字描邊",
 		hudLocked   = "鎖定位置(取消勾選後就能直接拖)",
 		hudReset    = "重設位置",
+		openConfig  = "開啟設定",
 		close       = "關閉",
 	}
 else
@@ -100,6 +106,7 @@ else
 		move        = "Movement Speed",
 		glide       = "Skyriding Speed",
 		title       = "Speed Module",
+		addonName   = "StatDiminishing",
 		speedOn     = "Enable speed module",
 		sectionPane = "Character info",
 		paneSpeed   = "Show movement speed in Enhancements",
@@ -112,6 +119,7 @@ else
 		hudOutline  = "Text outline",
 		hudLocked   = "Lock position (uncheck to drag)",
 		hudReset    = "Reset position",
+		openConfig  = "Open settings",
 		close       = "Close",
 	}
 end
@@ -144,19 +152,7 @@ local RowOnEnter
 -------------------------------------------------------------
 -- 一、属性递减模块
 -------------------------------------------------------------
-local CONV = {
-	Haste   = { 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 2.923638162, 3.06982007, 3.216001978, 3.362183886, 3.508365794, 3.654547702, 3.80072961, 3.946911518, 4.093093426, 4.239275334, 4.283081179, 4.328767379, 4.37638382, 4.425982836, 4.477619303, 4.531350734, 4.587237394, 4.6453424, 4.705731852, 4.768474943, 4.833644101, 4.901315118, 4.971567301, 5.044483622, 5.120150876, 5.198659856, 5.280105527, 5.364587216, 5.452208807, 5.543078954, 5.637311296, 5.735024692, 5.836343461, 5.941397644, 6.050323267, 6.163262635, 6.280364625, 6.401785008, 6.527686779, 6.658240515, 6.793624739, 6.934026317, 7.079640869, 7.230673208, 7.387337794, 7.549859225, 7.718472748, 7.893424797, 8.074973567, 8.263389617, 8.458956505, 8.661971461, 8.8727461, 9.09160717, 9.31889735, 9.554976083, 9.800220469, 10.0550262, 10.31980856, 10.59500345, 10.69418334, 10.79429165, 10.89533707, 10.99732838, 11.10027443, 11.20418416, 11.30906659, 11.41493083, 11.52178606, 11.62964156, 12.99342144, 14.51712849, 16.21951696, 18.12154041, 20.24660954, 22.62088037, 25.27357619, 28.23734722, 31.5486725, 44 },
-	Crit    = { 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.209357346, 3.362183886, 3.515010426, 3.667836966, 3.820663507, 3.973490047, 4.126316587, 4.279143127, 4.431969668, 4.477766688, 4.525529532, 4.575310357, 4.627163874, 4.681147453, 4.737321222, 4.795748184, 4.856494328, 4.919628754, 4.985223804, 5.053355196, 5.124102169, 5.197547633, 5.273778332, 5.352885007, 5.434962577, 5.520110324, 5.608432089, 5.70003648, 5.795037088, 5.893552718, 5.995707632, 6.1016318, 6.211461173, 6.325337961, 6.443410936, 6.565835744, 6.692775235, 6.824399815, 6.960887811, 7.102425863, 7.249209331, 7.401442727, 7.559340172, 7.723125876, 7.893034645, 8.069312419, 8.252216833, 8.442017821, 8.638998236, 8.843454528, 9.055697437, 9.276052741, 9.504862042, 9.742483593, 9.989293177, 10.24568504, 10.51207285, 10.78889076, 11.07659452, 11.18028258, 11.28494127, 11.39057967, 11.49720694, 11.60483236, 11.71346526, 11.82311507, 11.93379132, 12.04550361, 12.15826163, 13.58403151, 15.17699796, 16.95676773, 18.94524679, 21.16690997, 23.6491022, 26.42237511, 29.520863, 32.98270306, 46 },
-	Mastery = { 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.056530805, 3.209357346, 3.362183886, 3.515010426, 3.667836966, 3.820663507, 3.973490047, 4.126316587, 4.279143127, 4.431969668, 4.477766688, 4.525529532, 4.575310357, 4.627163874, 4.681147453, 4.737321222, 4.795748184, 4.856494328, 4.919628754, 4.985223804, 5.053355196, 5.124102169, 5.197547633, 5.273778332, 5.352885007, 5.434962577, 5.520110324, 5.608432089, 5.70003648, 5.795037088, 5.893552718, 5.995707632, 6.1016318, 6.211461173, 6.325337961, 6.443410936, 6.565835744, 6.692775235, 6.824399815, 6.960887811, 7.102425863, 7.249209331, 7.401442727, 7.559340172, 7.723125876, 7.893034645, 8.069312419, 8.252216833, 8.442017821, 8.638998236, 8.843454528, 9.055697437, 9.276052741, 9.504862042, 9.742483593, 9.989293177, 10.24568504, 10.51207285, 10.78889076, 11.07659452, 11.18028258, 11.28494127, 11.39057967, 11.49720694, 11.60483236, 11.71346526, 11.82311507, 11.93379132, 12.04550361, 12.15826163, 13.58403151, 15.17699796, 16.95676773, 18.94524679, 21.16690997, 23.6491022, 26.42237511, 29.520863, 32.98270306, 46 },
-	Vers    = { 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.58810138, 3.767506449, 3.946911518, 4.126316587, 4.305721656, 4.485126725, 4.664531794, 4.843936863, 5.023341932, 5.202747001, 5.25650872, 5.312578146, 5.371016506, 5.431888026, 5.495260053, 5.561203174, 5.629791347, 5.701102037, 5.775216363, 5.852219248, 5.932199578, 6.015250372, 6.101468961, 6.190957172, 6.28382153, 6.38017346, 6.480129511, 6.583811583, 6.691347172, 6.802869625, 6.918518409, 7.038439394, 7.162785157, 7.29171529, 7.425396737, 7.564004143, 7.707720221, 7.856736146, 8.011251956, 8.171476996, 8.337630361, 8.509941389, 8.688650158, 8.874008028, 9.066278202, 9.265736322, 9.4726711, 9.687384978, 9.910194833, 10.14143271, 10.38144662, 10.63060134, 10.8892793, 11.15788153, 11.43682857, 11.72656156, 12.0275433, 12.34025943, 12.66521959, 13.00295878, 13.12467955, 13.24753975, 13.37155004, 13.4967212, 13.62306408, 13.75058965, 13.879309, 14.00923329, 14.1403738, 14.27274192, 15.94647177, 17.81647587, 19.90577082, 22.24007232, 24.8481117, 27.76198954, 31.01757078, 34.65492613, 38.71882534, 54 },
-}
-
--- 三属性(吸血/闪避/速度)换算表,来自simc的item_scaling.inc
-local CONV_TERT = {
-	Leech     = { 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.584861654, 4.814104737, 5.04334782, 5.272590902, 5.501833985, 5.731077068, 5.96032015, 6.189563233, 6.418806316, 6.648049399, 6.716745909, 6.788391199, 6.863063502, 6.940844888, 7.021821412, 7.106083269, 7.193724963, 7.284845479, 7.37954847, 7.47794245, 7.580140996, 7.68626297, 7.79643274, 7.91078042, 8.029442126, 8.152560239, 8.280283682, 8.412768221, 8.550176769, 8.692679715, 8.84045527, 8.993689828, 9.152578349, 9.317324759, 9.488142379, 9.665254371, 9.848894204, 10.03930616, 10.23674585, 10.44148076, 10.65379087, 10.87396922, 11.10232257, 11.33917212, 11.58485418, 11.83972097, 12.10414141, 12.37850195, 12.66320749, 12.95868233, 13.26537115, 13.58374006, 13.91427773, 14.25749658, 14.613934, 14.98415366, 15.36874693, 15.76833435, 16.18356716, 16.61512895, 16.77066326, 16.92765353, 17.08611339, 17.24605659, 17.40749702, 17.5704487, 17.73492577, 17.90094251, 18.06851333, 18.23765278, 20.37633812, 22.76582191, 25.43551468, 28.41827584, 31.75081818, 35.47415968, 39.63412842, 44.2819266, 49.47476082, 69.00098495 },
-	Avoidance = { 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.445259549, 2.567522526, 2.689785504, 2.812048481, 2.934311459, 3.056574436, 3.178837414, 3.301100391, 3.423363368, 3.545626346, 3.582264485, 3.620475306, 3.660300534, 3.70178394, 3.74497142, 3.789911077, 3.836653313, 3.885250922, 3.935759184, 3.988235973, 4.042741865, 4.099340251, 4.158097461, 4.219082891, 4.282369134, 4.348032127, 4.416151297, 4.486809718, 4.560094277, 4.636095848, 4.714909477, 4.796634575, 4.881375119, 4.969239871, 5.060342602, 5.154802331, 5.252743575, 5.354296618, 5.459597785, 5.56878974, 5.682021798, 5.799450249, 5.921238704, 6.047558463, 6.178588896, 6.314517852, 6.455542084, 6.601867705, 6.753710662, 6.911297244, 7.074864612, 7.244661363, 7.420948123, 7.603998176, 7.794098131, 7.991548617, 8.196665031, 8.409778322, 8.631235818, 8.861402106, 8.94435374, 9.028081885, 9.112593809, 9.19789685, 9.283998413, 9.370905974, 9.458627076, 9.547169336, 9.636540441, 9.726748149, 10.86738033, 12.14177169, 13.56560783, 15.15641378, 16.9337697, 18.91955183, 21.13820182, 23.61702752, 26.3865391, 36.80052531 },
-	Speed     = { 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.764143609, 0.802350789, 0.84055797, 0.87876515, 0.916972331, 0.955179511, 0.993386692, 1.031593872, 1.069801053, 1.108008233, 1.119457652, 1.131398533, 1.143843917, 1.156807481, 1.170303569, 1.184347211, 1.19895416, 1.214140913, 1.229924745, 1.246323742, 1.263356833, 1.281043828, 1.299405457, 1.318463403, 1.338240354, 1.35876004, 1.38004728, 1.402128037, 1.425029461, 1.448779953, 1.473409212, 1.498948305, 1.525429725, 1.55288746, 1.581357063, 1.610875728, 1.641482367, 1.673217693, 1.706124308, 1.740246794, 1.775631812, 1.812328203, 1.850387095, 1.88986202, 1.93080903, 1.973286829, 2.017356901, 2.063083658, 2.110534582, 2.159780389, 2.210895191, 2.263956676, 2.319046288, 2.37624943, 2.435655666, 2.497358943, 2.561457822, 2.628055726, 2.697261193, 2.769188158, 2.795110544, 2.821275589, 2.847685565, 2.874342766, 2.901249504, 2.928408117, 2.955820961, 2.983490418, 3.011418888, 3.039608797, 3.396056354, 3.794303652, 4.239252446, 4.736379307, 5.29180303, 5.912359947, 6.605688069, 7.3803211, 8.24579347, 11.50016416 },
-}
+-- 换算系数不再手抄:运行时问 GetCombatRatingBonusForCombatRatingValue(见 GetTrueRating)
 
 -- 三属性递减档位:10%以内不扣,往上按20%/40%/60%扣,有效值49%封顶
 local BRACKETS_TERT = {
@@ -178,13 +174,13 @@ local BRACKETS = {
 }
 
 local STATS = {
-	[CR_CRIT_SPELL]              = { conv = "Crit",      tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_CRITICAL_STRIKE) end },
-	[CR_HASTE_SPELL]             = { conv = "Haste",     tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_HASTE) end },
-	[CR_MASTERY]                 = { conv = "Mastery",   tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_MASTERY) end },
-	[CR_VERSATILITY_DAMAGE_DONE] = { conv = "Vers",      tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_VERSATILITY) end },
-	[CR_LIFESTEAL]               = { conv = "Leech",     tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_LIFESTEAL) end },
-	[CR_AVOIDANCE]               = { conv = "Avoidance", tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_AVOIDANCE) end },
-	[CR_SPEED]                   = { conv = "Speed",     tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_SPEED) end },
+	[CR_CRIT_SPELL]              = { tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_CRITICAL_STRIKE) end },
+	[CR_HASTE_SPELL]             = { tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_HASTE) end },
+	[CR_MASTERY]                 = { tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_MASTERY) end },
+	[CR_VERSATILITY_DAMAGE_DONE] = { tert = false, fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_VERSATILITY) end },
+	[CR_LIFESTEAL]               = { tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_LIFESTEAL) end },
+	[CR_AVOIDANCE]               = { tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_AVOIDANCE) end },
+	[CR_SPEED]                   = { tert = true,  fmt = function() return format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_SPEED) end },
 }
 
 local STAT_ORDER = {
@@ -211,6 +207,8 @@ end
 local progressBar = nil
 local progressBarBG = nil
 local barShownTooltips = {}
+-- 当前这个提示认定的是哪项属性(属性变了刷新时直接用它)
+local shownStatId
 
 local function GetProgressBar()
 	if not progressBar then
@@ -311,6 +309,7 @@ end
 
 GameTooltip:HookScript("OnHide", function()
 	barShownTooltips[GameTooltip] = nil
+	shownStatId = nil
 	if progressBar then progressBar:Hide() end
 end)
 local function GetTrueRating(statId)
@@ -318,13 +317,13 @@ local function GetTrueRating(statId)
 	if not rating or (issecretvalue and issecretvalue(rating)) then
 		return
 	end
-	local level = math.max(UnitLevel("player"), 1)
 	local info = STATS[statId]
-	local convTable = info.tert and CONV_TERT or CONV
 	local brackets = info.tert and BRACKETS_TERT or BRACKETS
-	-- 表是按等级索引的,这级没有就直接不显示,拿别的等级凑只会算错
-	local conv = convTable[info.conv][level]
-	if not conv then return end
+	-- 换算系数直接问暴雪要:1点评级在任何等级都落在第一档以内(旧表里1级速度也才1.31%),不受递减影响
+	-- 拿不到(没有这个API、返回0、或者受限场景给了secret)就整行不显示,跟以前"这级没表"同一个口径
+	local bonus = GetCombatRatingBonusForCombatRatingValue and GetCombatRatingBonusForCombatRatingValue(statId, 1)
+	if not bonus or (issecretvalue and issecretvalue(bonus)) or bonus == 0 then return end
+	local conv = 1 / bonus
 
 	local percent = rating / conv
 	local bracketRating, bracketMax, bracketPenalty = 0, 0, 0
@@ -356,27 +355,37 @@ local function IsBadSource(tooltip)
 	return name:find("Merchant") or name:find("Profession") or name:find("Container") or name:find("Bank")
 end
 
-local function IsStatRow(tooltip)
-	local owner = tooltip:GetOwner()
-	if not owner then return false end
-	-- 速度模块自己插的"移动速度"那行不算属性行
-	if RowOnEnter and owner.onEnterFunc == RowOnEnter then return false end
-	-- 角色面板的属性行/专精行才有这些字段,普通法术/技能tooltip的owner没有
-	return owner.onEnterFunc ~= nil or owner.tooltip ~= nil or owner.tooltip2 ~= nil
+-- 速度模块自己插的"移动速度"那行不算属性行
+local function IsOwnPaneRow(owner)
+	return RowOnEnter and owner.onEnterFunc == RowOnEnter
 end
 
--- 认第一行是哪个属性;skipId跳过另一条路管的那项(精通走OnTooltipSetSpell,得单独处理)
+-- 后备判据:角色面板的属性行/专精行才有这些字段,普通法术/技能tooltip的owner没有
+local function IsStatRow(owner)
+	-- tooltip可能是暴雪拿secret值拼出来的字符串,只能判真假不能比较(哪怕是跟nil比)
+	return (owner.onEnterFunc or owner.tooltip or owner.tooltip2) and true or false
+end
+
+local function StartsWith(text, prefix)
+	return text:sub(1, #prefix) == prefix
+end
+
+-- 后备判据:认第一行是哪个属性;skipId跳过另一条路管的那项(精通走OnTooltipSetSpell,得单独处理)
+-- 只认开头:暴雪的属性行是"高亮色码+属性名"开头(PaperDollFrame_SetCritChance那几处拼法),
+-- 精通那条路第一行是专精精通的法术名,本身就以属性名开头;两种都拿暴雪自己的全局拼,不数字节
 local function FindStatId(skipId)
 	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
 	if not text or issecretvalue(text) then return end
 
 	text = text:gsub("^%s+", "")
+	local code = HIGHLIGHT_FONT_COLOR_CODE
 
 	for _, statId in ipairs(STAT_ORDER) do
 		local statName = STAT_NAMES[statId]
 		if statId ~= skipId and statName then
-			local s = text:find(statName, 1, true)
-			if s and s <= 11 then return statId end
+			if StartsWith(text, statName) or (code and StartsWith(text, code .. statName)) then
+				return statId
+			end
 		end
 	end
 end
@@ -389,15 +398,174 @@ local function ApplyStat(tooltip, statId)
 	end
 end
 
+-------------------------------------------------------------
+-- 属性行判定(O-002):结构判据首选,文字匹配只当后备
+-- 结构判据:暴雪刷新属性面板时按名字调PaperDollFrame_SetXxx给帧写值
+-- (PAPERDOLL_STATINFO里的updateFunc是闭包,运行时才查全局),挂在后面就知道"哪个帧是哪个属性"
+-- 只写插件自己的表,不往暴雪的帧上写字段
+-------------------------------------------------------------
+local STAT_SETTERS = {
+	PaperDollFrame_SetCritChance  = CR_CRIT_SPELL,
+	PaperDollFrame_SetHaste       = CR_HASTE_SPELL,
+	PaperDollFrame_SetMastery     = CR_MASTERY,
+	PaperDollFrame_SetVersatility = CR_VERSATILITY_DAMAGE_DONE,
+	PaperDollFrame_SetLifesteal   = CR_LIFESTEAL,
+	PaperDollFrame_SetAvoidance   = CR_AVOIDANCE,
+	PaperDollFrame_SetSpeed       = CR_SPEED,
+}
+local PROBE_STATINFO_KEYS = { "CRITCHANCE", "HASTE", "MASTERY", "VERSATILITY", "LIFESTEAL", "AVOIDANCE", "SPEED" }
+
+-- expect:上一次PaperDollFrame_UpdateStats刷出来的"帧 -> 属性";claimed:这一轮哪些属性在面板上有正主
+local expect, expectNext, claimed = {}, {}, {}
+local probeHooks, probeUpdates = 0, 0
+
+-- 刷完被放回池子的帧(最后预取的那一个),它身上的记录作废;池子不认识就当还在用
+local function IsReleased(frame)
+	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
+	if not (pool and pool.IsActive) then return false end
+	local ok, active = pcall(pool.IsActive, pool, frame)
+	return ok and not active
+end
+
+-- 暴雪的面板函数没加载就等下次再挂(每次判定和打印探针时都会再试)
+local function HookStatFrames()
+	if probeHooks > 0 or type(PaperDollFrame_UpdateStats) ~= "function" then return end
+	-- 暴雪的每个updateFunc都会调它:属性为0被hideAt藏掉的帧会原样挪给下一项(比如速度为0时坦克的躲闪行),
+	-- 先把上一项的记录抹掉,下面7个setter的后挂再写上自己的;只防复用,不计进hooks=x/8
+	if type(PaperDollFrame_SetLabelAndText) == "function" then
+		hooksecurefunc("PaperDollFrame_SetLabelAndText", function(statFrame) expectNext[statFrame] = nil end)
+	end
+	for name, statId in pairs(STAT_SETTERS) do
+		if type(_G[name]) == "function" then
+			hooksecurefunc(name, function(statFrame) expectNext[statFrame] = statId end)
+			probeHooks = probeHooks + 1
+		end
+	end
+	hooksecurefunc("PaperDollFrame_UpdateStats", function()
+		-- 先算右边: 这一轮记的表上位, 上一轮的清空了留着下轮用
+		expect, expectNext = expectNext, wipe(expect)
+		wipe(claimed)
+		for frame, statId in pairs(expect) do
+			if IsReleased(frame) then
+				expect[frame] = nil
+			else
+				claimed[statId] = true
+			end
+		end
+		probeUpdates = probeUpdates + 1
+	end)
+	probeHooks = probeHooks + 1
+end
+HookStatFrames()
+
+-- 这个提示归哪项属性管,nil就是不归我们管
+-- 结构判据说了算;它说不上话(这一行不在expect里)才轮到文字:
+--   面板还没刷新过(expect是空的),或者这项属性的setter被别的插件整个换掉、挂不上了
+-- 文字认出来的属性要是这一轮已经有正主,这一行就是别的插件仿的,不认
+local function ResolveStatId(tooltip, skipId)
+	local owner = tooltip:GetOwner()
+	if not owner or IsOwnPaneRow(owner) then return end
+
+	local statId = expect[owner]
+	if statId then
+		if statId ~= skipId then return statId end
+		return
+	end
+
+	if IsBadSource(tooltip) or not IsStatRow(owner) then return end
+	statId = FindStatId(skipId)
+	if statId and claimed[statId] then return end
+	return statId
+end
+
+-------------------------------------------------------------
+-- 探针:只记数、不改行为;拿结构判据对后备那套文字匹配,看结构判据失效那天后备还接不接得住
+-- 用法: /run StatDiminishing_Probe() 打印; /run StatDiminishing_Probe(true) 清零
+-------------------------------------------------------------
+local probe = {}
+
+local function ResetProbe()
+	probe.paneHits, probe.expectHits, probe.agree, probe.miss, probe.stray = 0, 0, 0, 0, 0
+	probe.lastMiss, probe.lastStray = nil, nil
+end
+ResetProbe()
+
+-- 第一行原文; 把|换成||, 打印出来能看到颜色码本身
+local function ProbeLine1()
+	local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
+	if not text then return "nil" end
+	if issecretvalue(text) then return "<secret>" end
+	return (text:gsub("|", "||"))
+end
+
+local function ProbeRecord(tooltip, skipId)
+	HookStatFrames()
+	local owner = tooltip:GetOwner()
+	if not owner then return end
+	local expected = expect[owner]
+	-- 后备那套单独再跑一遍,不带claimed过滤,看它自己的本事
+	local statId
+	if not IsOwnPaneRow(owner) and not IsBadSource(tooltip) and IsStatRow(owner) then
+		statId = FindStatId(skipId)
+	end
+	if not expected and not statId then return end
+
+	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
+	if pool and pool:IsActive(owner) then probe.paneHits = probe.paneHits + 1 end
+
+	if expected then
+		probe.expectHits = probe.expectHits + 1
+		if statId == expected then
+			probe.agree = probe.agree + 1
+		elseif expected ~= skipId then
+			-- 结构上是属性行, 后备没认出来(或认错了)
+			probe.miss = probe.miss + 1
+			probe.lastMiss = format("want=%d got=%s line1=%s", expected, tostring(statId), ProbeLine1())
+		end
+	elseif probeUpdates > 0 then
+		-- 后备认出来了, 结构上却不是这一轮刷出来的属性行
+		probe.stray = probe.stray + 1
+		local name = owner.GetName and owner:GetName()
+		probe.lastStray = format("got=%d owner=%s line1=%s", statId, tostring(name), ProbeLine1())
+	end
+end
+
+function StatDiminishing_Probe(reset)
+	HookStatFrames()
+	if reset then
+		ResetProbe()
+		print("StatDiminishing probe: reset")
+		return
+	end
+	local names = 0
+	for _ in pairs(STAT_NAMES) do names = names + 1 end
+	local infos = 0
+	if type(PAPERDOLL_STATINFO) == "table" then
+		for _, key in ipairs(PROBE_STATINFO_KEYS) do
+			if PAPERDOLL_STATINFO[key] then infos = infos + 1 end
+		end
+	end
+	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
+	print(format("StatDiminishing probe: hooks=%d/8 updates=%d names=%d/7 statinfo=%d/7 pool=%s",
+		probeHooks, probeUpdates, names, infos, pool and "yes" or "no"))
+	print(format("  paneHits=%d expectHits=%d agree=%d miss=%d stray=%d",
+		probe.paneHits, probe.expectHits, probe.agree, probe.miss, probe.stray))
+	if probe.lastMiss then print("  lastMiss: " .. probe.lastMiss) end
+	if probe.lastStray then print("  lastStray: " .. probe.lastStray) end
+end
+
 local function ProcessTooltip(tooltip, skipId)
 	if not Enabled() then return end
 	if tooltip ~= GameTooltip then return end
-	if IsBadSource(tooltip) or not IsStatRow(tooltip) then return end
 
-	local statId = FindStatId(skipId)
+	HookStatFrames()
+	local statId = ResolveStatId(tooltip, skipId)
 	if statId then
+		shownStatId = statId
 		ApplyStat(tooltip, statId)
 	end
+	-- 探针只记数, 它出错也不能连累上面的正经活
+	pcall(ProbeRecord, tooltip, skipId)
 end
 
 -- 精通是OnTooltipSetSpell触发的,别的属性是OnShow
@@ -418,18 +586,18 @@ local function RefreshDrInfo()
 	if not barShownTooltips[GameTooltip] then return end -- 没给这提示加过行,别管
 	if not FindDrLine(GameTooltip) then return end
 
-	local statId = FindStatId(nil)
-	if statId then
-		ApplyStat(GameTooltip, statId)
+	-- 用显示时认定的那项,不从owner重新认:暴雪刷新面板会把帧全放回池子再取,刷完同一个帧可能换了属性,提示却还是刚才那项
+	if shownStatId then
+		ApplyStat(GameTooltip, shownStatId)
 	end
 end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("COMBAT_RATING_UPDATE")
-events:RegisterEvent("UNIT_STATS")
+-- 只要player的,省掉OnEvent里那次过滤
+events:RegisterUnitEvent("UNIT_STATS", "player")
 events:RegisterEvent("PLAYER_LEVEL_UP")
-events:SetScript("OnEvent", function(_, event, unit)
-	if event == "UNIT_STATS" and unit ~= "player" then return end
+events:SetScript("OnEvent", function(_, event)
 	RefreshDrInfo()
 end)
 
@@ -487,9 +655,6 @@ local SPEED_PERCENT_0 = {
 		{ breakpoint = 0, abbreviation = "%", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false },
 	},
 }
-
--- 描边只有细(1像素)和粗(2像素)两档,对应暴雪自己的OUTLINE和THICKOUTLINE
-local OUTLINE_FLAGS = { "OUTLINE", "THICKOUTLINE" }
 
 local HUD_WIDTH, HUD_HEIGHT = 150, 26
 
@@ -616,6 +781,7 @@ end
 
 -- 描边开关和描边层的偏移(字体的OUTLINE标志在NewText里设过一次就不动了)
 local function ApplyStyle()
+	-- outlineShift是调试用的隐藏键,不在DEFAULTS里也不进设置面板
 	local shift = tonumber(StatDiminishing_GetSpeedOpt("outlineShift")) or OUTLINE_SHIFT
 	outlineOn = StatDiminishing_GetSpeedOpt("outline") and true or false
 	ApplyColor()
@@ -729,8 +895,11 @@ local function UpdateSpeedHud()
 	end
 end
 
+-- 节拍器不挂在hud底下: hud一藏OnUpdate就停,落地后没人把它叫醒
+-- 常驻跑,UpdateSpeedHud自己在不该显示的时候早退
+local ticker = CreateFrame("Frame")
 local elapsed = 0
-hud:SetScript("OnUpdate", function(_, delta)
+ticker:SetScript("OnUpdate", function(_, delta)
 	elapsed = elapsed + delta
 	if elapsed < 0.15 then return end
 	elapsed = 0
@@ -859,11 +1028,21 @@ watcher:RegisterEvent("PLAYER_LOGIN")
 watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
 watcher:RegisterEvent("ADDON_LOADED")
 watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
-watcher:SetScript("OnEvent", function(self, event)
+watcher:RegisterEvent("PLAYER_IS_GLIDING_CHANGED")
+watcher:SetScript("OnEvent", function(self, event, arg1)
 	if event == "PLAYER_LOGIN" then
 		StatDiminishing_RefreshSpeedHud()
 	elseif event == "ADDON_LOADED" then
-		StatDiminishing_RefreshSpeedHud()
+		-- 只认自己的: 别的插件加载时也刷一次的话, 会把拖到一半的悬浮窗拉回存档位置
+		if arg1 == ADDON_NAME then
+			-- 存档到这一刻才载入,文件开头那次类型判断看到的永远是nil
+			if type(StatDiminishingDB) ~= "table" then StatDiminishingDB = {} end
+			StatDiminishing_RefreshSpeedHud()
+		end
+	elseif event == "PLAYER_IS_GLIDING_CHANGED" then
+		-- 起飞/落地那一下立刻换行,不用等节拍器
+		UpdateSpeedHud()
+		return
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		-- 战斗中跳过的那次面板重建,出了战斗补上
 		RefreshStatsPane()
@@ -1033,6 +1212,13 @@ local function MakeColorRow(text, keyR, keyG, keyB, level)
 	swatch:SetScript("OnClick", function()
 		if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then return end
 		local oldR, oldG, oldB = StatDiminishing_GetSpeedOpt(keyR), StatDiminishing_GetSpeedOpt(keyG), StatDiminishing_GetSpeedOpt(keyB)
+		-- 取色器是全局共用的: 层级改在它身上, 关的时候得还回去, 不然别的插件和暴雪自己打开时也跟着变
+		if not ColorPickerFrame.sdOriginalStrata then
+			ColorPickerFrame.sdOriginalStrata = ColorPickerFrame:GetFrameStrata()
+			ColorPickerFrame:HookScript("OnHide", function(self)
+				self:SetFrameStrata(self.sdOriginalStrata)
+			end)
+		end
 		ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
 		ColorPickerFrame:SetupColorPickerAndShow({
 			r = oldR, g = oldG, b = oldB,
@@ -1157,4 +1343,34 @@ function StatDiminishing_ToggleConfig()
 	else
 		StatDiminishing_OpenConfig()
 	end
+end
+
+-------------------------------------------------------------
+-- 暴雪设置界面里的入口
+-- 面板是独立弹窗(固定尺寸+自带背景和关闭按钮), 挂进设置画布会被SetAllPoints拉变形,
+-- 所以这里只放个按钮, 点了还是开原来那个面板
+-- Settings来自Blizzard_Settings_Shared, 万一它比插件晚加载就等它的ADDON_LOADED
+-------------------------------------------------------------
+local function RegisterBlizzardOptions()
+	if not (Settings and Settings.RegisterCanvasLayoutCategory) then return false end
+
+	local holder = CreateFrame("Frame", nil, UIParent)
+	holder.name = L.title
+
+	local open = CreateFrame("Button", nil, holder, "UIPanelButtonTemplate")
+	open:SetSize(160, 24)
+	open:SetPoint("TOPLEFT", 16, -16)
+	open:SetText(L.openConfig)
+	open:SetScript("OnClick", StatDiminishing_OpenConfig)
+
+	Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(holder, L.addonName))
+	return true
+end
+
+if not RegisterBlizzardOptions() then
+	local waiter = CreateFrame("Frame")
+	waiter:RegisterEvent("ADDON_LOADED")
+	waiter:SetScript("OnEvent", function(self)
+		if RegisterBlizzardOptions() then self:UnregisterEvent("ADDON_LOADED") end
+	end)
 end

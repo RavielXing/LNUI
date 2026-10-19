@@ -13,10 +13,6 @@
 ## SavedVariables: hb_settings, dbHB
 ## AddonCompartmentFunc: HomeBound_OnAddonCompartmentClick
 
-Libs\LibStub.lua
-Libs\CallbackHandler-1.0.lua
-Libs\LibDataBroker-1.1.lua
-Libs\LibDBIcon-1.0.lua
 localization.lua
 db.lua
 blueprints.lua

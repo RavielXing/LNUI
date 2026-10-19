@@ -87,16 +87,20 @@ local function UpdateQuestsDistance()
         end
 
         -- 12.1: 限制强制刷新频率，最多每 1 秒一次
+        -- 12.1.5: ObjectiveTracker 更新链带 secret-aura 守卫（WoWUIBugs #882）。
+        -- 从不安全上下文直接调用 ObjectiveTracker_Update / UpdatePOIs 会污染
+        -- 整条更新链（LayoutContents -> ShouldShowMawBuffs -> 读光环被拒），
+        -- 导致任务追踪器永久停止刷新。必须用 securecall 在受保护环境中触发。
         if ObjectiveTrackerFrame and ObjectiveTrackerFrame:IsVisible() and not InCombatLockdown() then
             if not frame.nextForcedUpdate or GetTime() > frame.nextForcedUpdate then
                 frame.nextForcedUpdate = GetTime() + 1.0
                 AbyQuestWatchSortUpdate = 1
-                ObjectiveTracker_Update(OBJECTIVE_TRACKER_UPDATE_MODULE_QUEST)
+                securecall(ObjectiveTracker_Update, OBJECTIVE_TRACKER_UPDATE_MODULE_QUEST)
                 AbyQuestWatchSortUpdate = nil
                 if QuestObjectiveTracker_UpdatePOIs then
-                    QuestObjectiveTracker_UpdatePOIs()
+                    securecall(QuestObjectiveTracker_UpdatePOIs)
                 elseif QUEST_TRACKER_MODULE and QUEST_TRACKER_MODULE.UpdatePOIs then
-                    QUEST_TRACKER_MODULE:UpdatePOIs()
+                    securecall(QUEST_TRACKER_MODULE.UpdatePOIs, QUEST_TRACKER_MODULE)
                 end
             end
         end

@@ -48,6 +48,7 @@ end
 
 CoreDependCall("Blizzard_ChallengesUI", function()
     if U1DBG and U1DBG.hideAbyGuildBest then return end
+    if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
 
     --======================================================
     -- 本周大秘境面板显示
@@ -223,6 +224,9 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     local updateTimer = nil
 
     local function ShowAndUpdatePanel()
+        if U1GetCfgValue and not U1GetCfgValue("LNui", "MythicScore/MythicWeekPanel", true) then
+            return
+        end
         if not MPDisplay:IsShown() then
             MPDisplay:Show()
         end
@@ -345,6 +349,7 @@ end
 始终显示本周史诗地下城记录 (宝库提示)
 ---------------------------------------------------------------]]
 CoreDependCall("Blizzard_WeeklyRewards", function()
+    if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
     local function showAllMythicHistory()
         local runHistory = C_MythicPlus.GetRunHistory(false, true);
         if #runHistory > 0 then
@@ -426,6 +431,7 @@ end)
 大米分数显示 --abyuiPW
 ---------------------------------------------------------------]]
 CoreDependCall("Blizzard_ChallengesUI", function()
+    if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
     local SHORT_NAMES = {
         [588] = "|CFFFFD100毒牙|r",
         [586] = "|CFFFFD100纳洛|r",
@@ -613,6 +619,7 @@ end)
 --第一次打开PVE界面跳到大米窗口
 local first = true
 hooksecurefunc("PVEFrame_ToggleFrame", function()
+    if U1GetCfgValue and not U1GetCfgValue(addonName, 'MythicScore') then return end
     if first and not InCombatLockdown() and PVEFrameTab3 and PVEFrameTab3:IsEnabled() then
         local info = C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player")
         if info and (info.currentSeasonScore or 0) >= 1500 then

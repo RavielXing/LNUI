@@ -460,7 +460,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			tooltipsState = true,
 			tooltipsCounters = true,
 			tooltipsSeen = true,
-			tooltipsRespawn = true,
+			tooltipsRespawn = false,
 			tooltipsCommands = true,
 			tooltipsExtraInfo = true,
 			tooltipsFilterState = true,
@@ -604,6 +604,7 @@ RSConstants.CMD_TELEMETRY_STATS_RESET = "stats reset"
 RSConstants.CMD_TELEMETRY_PROPOSALS = "proposals"
 RSConstants.CMD_TELEMETRY_SIMSYNC = "simsync"
 RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR = "simsync clear"
+RSConstants.CMD_TELEMETRY_SYNC = "sync"
 
 ---============================================================================
 -- AtlasNames
@@ -832,7 +833,7 @@ RSConstants.RARES_RITUAL_SITES_4 = {260203,260204,263897,263490}
 RSConstants.RARES_RITUAL_SITES_8 = {259971,260209,263463,263361}
 RSConstants.CONTAINERS_COILED_ISLE_CHAPTER2 = {644791,642021,642322,644681}
 RSConstants.RARES_TEMPLE_INCURSION = {260898,260900,260897,260903}
-RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639,676660,676658,676646,676647,676623,676622,676632,676630,676651,676637,676621,676666,676631,676641,676642}
+RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639,676660,676658,676646,676647,676623,676622,676632,676630,676651,676637,676621,676666,676631,676641,676642,676627,676626,676652,676650,676668,676664,676633,676636,676635}
 RSConstants.ANCIENT_TREASURES_SECRET = {676651,676637,676621,676666,676631}
 
 -- NPCs that spawn after completing an event
@@ -1414,13 +1415,18 @@ end
 RSConstants.DEBUG_TELEMETRY_LOOPBACK = false -- Processes the own messages, to test the communications without other players
 
 -- Telemetry limits (in seconds, except the sample limits)
-RSConstants.TELEMETRY_VERSION = 3
+RSConstants.TELEMETRY_VERSION = 4 -- 4: the samples with the offline gap are marked, so the data of the version 3 (without the mark) is discarded
 RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS = 30
 RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS = 604800 -- 7 days
 RSConstants.TELEMETRY_MAX_SAMPLES_PER_NPC = 50
 RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 -- respawns needed to ignore the maximums that are too far from the median
 RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median multiplied by this are ignored
 RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
+RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
+RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than this is not saved (quick reconnections)
+RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 -- offline time between a death and a spawn that always makes the respawn unreliable (the samples are marked and not used for the estimation)
+RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 -- it is also unreliable if the player was offline at least this part of the respawn measured
+RSConstants.TELEMETRY_HEARTBEAT_SECONDS = 300 -- the last time online is saved every 5 minutes, in case the game closes badly
 RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5
 RSConstants.TELEMETRY_OVERDUE_GRACE_SECONDS = 300
 RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
@@ -1430,7 +1436,7 @@ RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60 -- a creature that just spawn
 RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS = 1
 
 -- Telemetry communications
-RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry"
+RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry2"
 RSConstants.TELEMETRY_COMM_SEND_DELAY = 3 -- seconds before sending, to group several items in one message
 RSConstants.TELEMETRY_COMM_SEND_JITTER = 6 -- random seconds added, so players that see the same event don't all send it at once
 RSConstants.TELEMETRY_COMM_MAX_LENGTH = 230 -- the limit of a message is 255 characters

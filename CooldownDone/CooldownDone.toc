@@ -18,7 +18,6 @@
 ## AddonCompartmentFunc: CooldownDone_OnAddonCompartmentClick
 ## X-Curse-Project-ID: 1250689
 
-Libs\libs.xml
 CooldownDone.lua
 SettingControls.xml
 Locales\locales.xml

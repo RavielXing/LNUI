@@ -67,6 +67,25 @@ function RSMapDB.GetContinentInfo(mapID)
 	return nil
 end
 
+function RSMapDB.IsMapInAnyContinent(mapID, continentIDs)
+	for _, continentID in ipairs(continentIDs) do
+		local continentInfo = RSMapDB.GetContinentInfo(continentID)
+		if (continentInfo) then
+			if (RSUtils.Contains(continentInfo.zones, mapID)) then
+				return true
+			end
+
+			for parentMapID, childMapIDs in pairs(private.SUBZONES_IDS) do
+				if (RSUtils.Contains(childMapIDs, mapID) and RSUtils.Contains(continentInfo.zones, parentMapID)) then
+					return true
+				end
+			end
+		end
+	end
+
+	return false
+end
+
 function RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID)
 	local mapIDs = {}
 	

@@ -19,7 +19,8 @@ AceComm:Embed(RSTelemetryComm)
 -- Messages
 -- A message groups several items separated by "|". Each item has its fields separated by ",":
 --   Kill:   K,npcID,deathTime,shardID,mapID,spawnTime     (spawnTime is when the creature that died spawned, 0 if unknown)
---   Sample: S,npcID,spawnTime,respawnSeconds,shardID     (respawnSeconds is empty if the death is unknown)
+--   Sample: S,npcID,spawnTime,respawnSeconds,shardID[,1][,offlineSeconds]  (respawnSeconds is empty if the death is unknown, 1 if the
+--     respawn is not reliable because the sender was offline in between, and the seconds that he was offline; the shard is 0-0-0 if unknown)
 --   Request: Q                                           (asks the guild when connecting, or the group when joining it, for recent samples)
 --   Claim:   C,requesterHash                              (a member says that he will answer the request)
 ---============================================================================
@@ -254,10 +255,19 @@ function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
 	})
 end
 
+--- The optional fields of a sample: the mark of the offline time and the seconds offline (the mark is empty if there is no mark)
+local function GetOfflineFields(sample)
+	if (sample.offline) then
+		return string.format(",%s,%d", sample.gap and "1" or "", sample.offline)
+	end
+
+	return sample.gap and ",1" or ""
+end
+
 function RSTelemetryComm.SendSample(npcID, sample, shardID)
 	local respawnSeconds = sample.deathTime and (sample.spawnTime - sample.deathTime) or ""
 	QueueItem({
-		text = string.format("%s,%d,%d,%s,%s", ITEM_SAMPLE, npcID, sample.spawnTime, respawnSeconds, shardID),
+		text = string.format("%s,%d,%d,%s,%s%s", ITEM_SAMPLE, npcID, sample.spawnTime, respawnSeconds, shardID, GetOfflineFields(sample)),
 		key = GetSampleKey(npcID, sample.spawnTime, sample.deathTime ~= nil),
 		covered = {},
 		sentTo = {},
@@ -320,7 +330,7 @@ local function IsGlobalLimitAllowed(itemCount)
 end
 
 -- The context has the name of the sender, how the message was sent and if it is a dry run
-local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, context)
+local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, isGap, offlineSeconds, context)
 	local isDryRun = context.isDryRun
 	if (not IsNpcSupported(npcID) or not RSTelemetryDB.IsValidShardID(shardID)) then
 		RSTelemetryDB.IncreaseStat(isDryRun and "loopbackInvalid" or "rejectedInvalid")
@@ -343,6 +353,9 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		spawnTime = spawnTime,
 		deathTime = respawnSeconds and (spawnTime - respawnSeconds) or nil,
 		sender = sender,
+		gap = isGap or nil,
+		offline = offlineSeconds,
+		shard = shardID ~= UNKNOWN_SHARD and shardID or nil,
 	}
 
 	-- If the NPC has respawned in that shard, the kill that we knew is not valid anymore
@@ -351,6 +364,9 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		-- A creature without death completes its respawn with the death that we know
 		if (not sample.deathTime and not IsRespawnTooLong(npcID, spawnTime - knownKill.timestamp)) then
 			sample.deathTime = knownKill.timestamp
+			local isGapChain, offlineSecondsChain = RSTelemetryDB.HasOfflineGap(knownKill.timestamp, spawnTime)
+			sample.gap = isGapChain or nil
+			sample.offline = offlineSecondsChain > 0 and offlineSecondsChain or nil
 			RSTelemetryDB.IncreaseStat("chainsCompleted")
 		end
 		RSTelemetryDB.ClearKill(shardID, npcID)
@@ -382,7 +398,7 @@ local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, 
 
 	-- The creature that died spawned after the kill that we knew, so we can calculate its respawn
 	if (spawnTime and spawnTime < deathTime) then
-		ReceiveSample(sender, npcID, spawnTime, nil, shardID, context)
+		ReceiveSample(sender, npcID, spawnTime, nil, shardID, false, nil, context)
 	end
 
 	-- Ignore the kills that we already know
@@ -443,6 +459,7 @@ function RSTelemetryComm.RequestSync()
 	StartSyncWindow()
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_REQUEST, "GUILD", nil, "BULK")
 	RSTelemetryDB.IncreaseStat("syncRequestsSent")
+	return true
 end
 
 local lastGroupRequestTime = nil
@@ -477,6 +494,15 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 	StartSyncWindow()
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_REQUEST, distribution, nil, "BULK")
 	RSTelemetryDB.IncreaseStat("syncRequestsSent")
+	return true
+end
+
+--- Development only (DEBUG_MODE): asks the guild and the group now, without waiting for the cooldowns.
+-- Returns whether the guild was asked and whether the group was asked
+function RSTelemetryComm.ForceSync()
+	lastGroupRequestTime = nil
+	RSTelemetryDB.SetLastSyncRequest(0, nil)
+	return RSTelemetryComm.RequestSync() == true, RSTelemetryComm.RequestGroupSync() == true
 end
 
 --- Called when the members of the group change. It only asks when the player was not in a group
@@ -580,7 +606,7 @@ local function RespondToRequest(requesterHash)
 	local recentSamples = RSTelemetryDB.GetRecentRespawnSamples(RSConstants.TELEMETRY_SYNC_MAX_ITEMS, RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER, requesterHash)
 	for _, recentSample in ipairs(recentSamples) do
 		local sample = recentSample.sample
-		table.insert(texts, string.format("%s,%d,%d,%d,%s", ITEM_SAMPLE, recentSample.npcID, sample.spawnTime, sample.spawnTime - sample.deathTime, UNKNOWN_SHARD))
+		table.insert(texts, string.format("%s,%d,%d,%d,%s%s", ITEM_SAMPLE, recentSample.npcID, sample.spawnTime, sample.spawnTime - sample.deathTime, sample.shard or UNKNOWN_SHARD, GetOfflineFields(sample)))
 	end
 	if (#texts == 0) then
 		return
@@ -681,7 +707,7 @@ local function IsRequestDistribution(distribution)
 end
 
 local function ReceiveItem(sender, text, context)
-	local itemType, npcIDText, timeText, field4, field5, field6 = strsplit(",", text)
+	local itemType, npcIDText, timeText, field4, field5, field6, field7 = strsplit(",", text)
 
 	-- Requests and claims are only valid in the guild and group channels
 	if (itemType == ITEM_REQUEST or itemType == ITEM_CLAIM) then
@@ -734,7 +760,15 @@ local function ReceiveItem(sender, text, context)
 			return
 		end
 
-		ReceiveSample(sender, npcID, timestamp, respawnSeconds, field5, context)
+		-- The sixth field is optional: 1 if the sender was offline between the death and the spawn.
+		-- The seventh is also optional: the seconds that he was offline
+		local offlineSeconds = ParseNumber(field7)
+		if ((field6 ~= nil and field6 ~= "" and field6 ~= "1") or not IsValidOptionalNumber(field7, offlineSeconds)) then
+			RSTelemetryDB.IncreaseStat("rejectedInvalid")
+			return
+		end
+
+		ReceiveSample(sender, npcID, timestamp, respawnSeconds, field5, field6 == "1", offlineSeconds, context)
 	end
 end
 

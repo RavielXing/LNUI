@@ -589,6 +589,294 @@ local function HookMouseEvents(frame)
 end
 
 -- ==========================================
+-- 3D 头像模式（参考 TUnitFrame / 大脚插件）
+-- 玩家、目标、小队框架：用 PlayerModel 实时 3D 模型替换 2D 平面头像
+-- 无需设置，加载即生效；目标/队员不可见时自动回退 2D 头像
+-- ==========================================
+
+local tx3dPlayerModel
+local tx3dTargetModel
+local tx3dPartyModels = {}
+
+-- 读取 LNui 设置：子选项 "touxiang/3dportrait"（3D头像显示），默认关闭
+local function Is3DPortraitEnabled()
+    if U1GetCfgValue then
+        return U1GetCfgValue("LNui", "touxiang/3dportrait", true) == true
+    end
+    return false
+end
+
+-- 查找框架上的 2D 头像贴图（兼容多种框架结构）
+local function FindPortraitTexture(frame)
+    if not frame then return nil end
+    -- 玩家/目标框架的新版结构
+    if frame == PlayerFrame and PlayerFrame.PlayerFrameContainer then
+        local p = PlayerFrame.PlayerFrameContainer.PlayerPortrait
+        if p and p:IsObjectType("Texture") then return p end
+    end
+    if frame == TargetFrame and TargetFrame.TargetFrameContainer then
+        local p = TargetFrame.TargetFrameContainer.Portrait
+        if p and p:IsObjectType("Texture") then return p end
+    end
+    -- 常规命名查找
+    local candidates = { frame.Portrait, frame.portrait }
+    local name = frame:GetName()
+    if name then
+        candidates[#candidates + 1] = _G[name .. "Portrait"]
+    end
+    for _, tex in ipairs(candidates) do
+        if tex and tex:IsObjectType("Texture") then
+            return tex
+        end
+    end
+    -- 兜底：扫描直接子贴图里名字含 Portrait 的贴图（排除背景/圆环）
+    for i = 1, frame:GetNumRegions() do
+        local region = select(i, frame:GetRegions())
+        if region and region:IsObjectType("Texture") then
+            local rname = region:GetName() or ""
+            if rname:find("Portrait") and not rname:find("Background") and not rname:find("Ring") then
+                return region
+            end
+        end
+    end
+    return nil
+end
+
+local Update3DPortrait
+
+-- 判断 3D 模型是否真正加载出画面（GetModelFileID 返回 0/nil 表示模型数据尚未就绪）
+local function ModelLoaded(model)
+    local ok, fileID = pcall(function() return model:GetModelFileID() end)
+    if ok and type(fileID) == "number" and fileID ~= 0 then
+        return true
+    end
+    return false
+end
+
+-- 3D 模型暂时无法加载时（副本/地下堡等环境），有限次数自动重试，之后等待事件触发
+local TX3D_RETRY_LIMIT = 5
+local TX3D_RETRY_INTERVAL = 1.5
+
+local function Schedule3DRetry(model)
+    if model._tx3dRetryCount == nil then model._tx3dRetryCount = 0 end
+    if model._tx3dRetryCount >= TX3D_RETRY_LIMIT then return end
+    if model._tx3dRetryPending then return end
+    model._tx3dRetryCount = model._tx3dRetryCount + 1
+    model._tx3dRetryPending = true
+    C_Timer.After(TX3D_RETRY_INTERVAL, function()
+        model._tx3dRetryPending = nil
+        if not model.frame then return end
+        local unit = model.unit
+        if unit and (unit == "player" or (UnitExists(unit) and UnitIsVisible(unit))) then
+            Update3DPortrait(model)
+        end
+    end)
+end
+
+-- 创建 3D 模型并挂到指定框架（每个框架只创建一次）
+local function Create3DPortrait(unit, frame, defaultSize, anchorPoint, ax, ay)
+    local portrait = FindPortraitTexture(frame)
+    local model = CreateFrame("PlayerModel", nil, frame)
+    model.unit = unit
+    model.frame = frame
+    model.active = false
+
+    -- 尺寸：略小于 2D 头像贴图，为头像边框留出边缘，3D 画面不会超出边框显示区域
+    -- （参考 TUnitFrame 模板：带边框头像 58x58、内部模型 47x47，模型约为边框的 80%）
+    local FIT = 0.8
+    local w, h
+    if portrait then
+        w, h = portrait:GetSize()
+    end
+    if not w or w <= 0 then
+        w, h = defaultSize, defaultSize
+    end
+    model:SetSize(w * FIT, h * FIT)
+
+    -- 位置：对准 2D 头像贴图的中心（找不到时用默认偏移）
+    local anchored = false
+    if portrait then
+        local pcx, pcy = portrait:GetCenter()
+        local fcx, fcy = frame:GetCenter()
+        if pcx and pcy and fcx and fcy then
+            model:SetPoint("CENTER", frame, "CENTER", pcx - fcx, pcy - fcy)
+            anchored = true
+        end
+    end
+    if not anchored then
+        model:SetPoint(anchorPoint or "TOPLEFT", frame, anchorPoint or "TOPLEFT", ax or 0, ay or 0)
+    end
+
+    -- 层级：放在框架内容之下、背景之上（参考 TUnitFrame）
+    model:SetFrameStrata("BACKGROUND")
+    model:SetFrameLevel(math.max(frame:GetFrameLevel() - 1, 0))
+
+    -- 记录 2D 头像贴图：显示模型时隐藏，回退时恢复
+    model.portrait = portrait
+    if portrait and not portrait._tx3dGuarded then
+        portrait._tx3dGuarded = true
+        hooksecurefunc(portrait, "Show", function(self)
+            if model.active then self:Hide() end
+        end)
+        hooksecurefunc(portrait, "SetShown", function(self, shown)
+            if shown and model.active then self:Hide() end
+        end)
+    end
+
+    -- 事件驱动刷新（参考 TUnitFrame）
+    model:SetScript("OnEvent", function(self, event, ...)
+        local arg1 = ...
+        if event == "PLAYER_TARGET_CHANGED" then
+            if self.unit == "target" then Update3DPortrait(self) end
+        elseif event == "UNIT_MODEL_CHANGED" or event == "UNIT_PORTRAIT_UPDATE" then
+            if arg1 == self.unit then Update3DPortrait(self) end
+        elseif event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBER_ENABLE" then
+            if self.unit and self.unit:match("^party%d$") then Update3DPortrait(self) end
+        end
+    end)
+    model:RegisterEvent("UNIT_MODEL_CHANGED")
+    model:RegisterEvent("UNIT_PORTRAIT_UPDATE")
+    if unit == "target" then
+        model:RegisterEvent("PLAYER_TARGET_CHANGED")
+    elseif unit and unit:match("^party%d$") then
+        model:RegisterEvent("GROUP_ROSTER_UPDATE")
+        model:RegisterEvent("PARTY_MEMBER_ENABLE")
+    end
+
+    return model
+end
+
+-- 刷新单个 3D 头像：单位可见则显示模型并隐藏 2D，否则回退 2D 头像
+Update3DPortrait = function(model)
+    if not model or not model.frame then return end
+    -- 未启用3D头像时：隐藏模型并恢复 2D 头像
+    if not Is3DPortraitEnabled() then
+        model.active = false
+        model:Hide()
+        if model.portrait then model.portrait:Show() end
+        return
+    end
+    local unit = model.unit
+    local showModel = (unit == "player") or (UnitExists(unit) and UnitIsVisible(unit))
+    if showModel then
+        model.active = true
+        model:Show()
+        if model.portrait then model.portrait:Hide() end
+        local ok = pcall(function()
+            model:ClearModel()
+            model:SetUnit(unit)
+        end)
+        if ok then
+            -- TUnitFrame 式相机回退：camera 0 无效时切换 camera 1
+            local x1, y1, z1 = model:GetCameraPosition()
+            pcall(function() model:SetCamera(0) end)
+            local x2, y2, z2 = model:GetCameraPosition()
+            if x1 and y1 and z1 and x1 == x2 and y1 == y2 and z1 == z2 then
+                pcall(function() model:SetCamera(1) end)
+            end
+        end
+        -- 3D 模型实际未加载（副本/地下堡等环境常见）：自动回退 2D 头像并稍后重试
+        if not ModelLoaded(model) then
+            model.active = false
+            model:Hide()
+            if model.portrait then model.portrait:Show() end
+            Schedule3DRetry(model)
+        else
+            model._tx3dRetryCount = 0
+        end
+    else
+        -- 单位不可见：回退 2D 头像
+        model.active = false
+        model:Hide()
+        if model.portrait then model.portrait:Show() end
+    end
+end
+
+-- 获取/创建小队成员模型（池化框架复用，按 frame 缓存）
+local function GetOrCreatePartyModel(frame)
+    if not Is3DPortraitEnabled() then return nil end
+    local model = tx3dPartyModels[frame]
+    if not model then
+        model = Create3DPortrait(frame.unit or "party", frame, 40, "TOPLEFT", 8, -8)
+        tx3dPartyModels[frame] = model
+    end
+    if frame.unit and frame.unit ~= model.unit then
+        model.unit = frame.unit
+    end
+    return model
+end
+
+-- 刷新全部小队成员 3D 头像
+local function RefreshParty3DPortraits()
+    if not PartyFrame then return end
+    local frames = {}
+    if PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            frames[#frames + 1] = frame
+        end
+    else
+        for i = 1, 5 do
+            local f = _G["PartyMemberFrame" .. i]
+            if f then frames[#frames + 1] = f end
+        end
+    end
+    for _, frame in ipairs(frames) do
+        local unit = frame.unit
+        if unit and unit:match("^party%d$") then
+            local model = GetOrCreatePartyModel(frame)
+            if model then
+                model.unit = unit
+                Update3DPortrait(model)
+            end
+        end
+    end
+end
+
+-- 小队框架 OnShow 时刷新 3D 头像（成员进出/换人时自动处理）
+local function HookParty3DOnShow()
+    if not PartyFrame or not Is3DPortraitEnabled() then return end
+    local function hookOne(frame)
+        if frame and not frame._tx3dParty3DHooked then
+            frame._tx3dParty3DHooked = true
+            frame:HookScript("OnShow", function(self)
+                if self.unit and self.unit:match("^party%d$") then
+                    local model = GetOrCreatePartyModel(self)
+                    model.unit = self.unit
+                    Update3DPortrait(model)
+                end
+            end)
+        end
+    end
+    if PartyFrame.PartyMemberFramePool then
+        for frame in PartyFrame.PartyMemberFramePool:EnumerateActive() do
+            hookOne(frame)
+        end
+    else
+        for i = 1, 5 do
+            hookOne(_G["PartyMemberFrame" .. i])
+        end
+    end
+end
+
+-- 刷新所有 3D 头像（玩家/目标/小队）
+local function RefreshAll3DPortraits()
+    if tx3dPlayerModel then Update3DPortrait(tx3dPlayerModel) end
+    if tx3dTargetModel then Update3DPortrait(tx3dTargetModel) end
+    RefreshParty3DPortraits()
+end
+
+-- 初始化：为玩家/目标框架创建 3D 模型（幂等，可重复调用）
+local function Init3DPortraits()
+    if not Is3DPortraitEnabled() then return end
+    if not tx3dPlayerModel and PlayerFrame then
+        tx3dPlayerModel = Create3DPortrait("player", PlayerFrame, 42, "TOPLEFT", 24, -19)
+    end
+    if not tx3dTargetModel and TargetFrame then
+        tx3dTargetModel = Create3DPortrait("target", TargetFrame, 42, "TOPRIGHT", -26, -19)
+    end
+end
+
+-- ==========================================
 -- 主事件处理框架
 -- ==========================================
 
@@ -609,6 +897,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     local unit = ...
     
     if event == "PLAYER_LOGIN" then
+        Init3DPortraits()
         AddTradeIconToTargetFrame()
         
         if TargetFrame then
@@ -636,11 +925,16 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             SetupPartyFrameText()
             
             ApplyFontToAllFrames()
+            
+            -- 3D 头像：登录后刷新一次，确保模型加载
+            HookParty3DOnShow()
+            RefreshAll3DPortraits()
         end)
         
     elseif event == "PLAYER_TARGET_CHANGED" then
         ColorUnitHealthBar("target")
         ColorUnitHealthBar("targettarget")
+        if tx3dTargetModel then Update3DPortrait(tx3dTargetModel) end
         local targetHealth = GetTargetHealthBar()
         local targetMana = GetTargetManaBar()
         if targetHealth then SetStatusBarTextFont(targetHealth) end
@@ -666,6 +960,10 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             end
             HookPartyFrames()
             SetupPartyFrameText()
+
+            -- 3D 头像：小队成员变化后刷新
+            HookParty3DOnShow()
+            RefreshParty3DPortraits()
         end)
         
     elseif event == "UNIT_NAME_UPDATE" then
@@ -712,6 +1010,10 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     -- 新增：处理进入/离开PVP实例时的图标状态切换
     elseif event == "PLAYER_ENTERING_WORLD" then
         C_Timer.After(1.5, function()
+            -- 3D 头像：进入世界/切换场景后重建并刷新
+            Init3DPortraits()
+            RefreshAll3DPortraits()
+            
             if TargetFrame and TargetFrame.icon then
                 -- 进入PVP实例时强制隐藏，离开后可正常显示
                 if IsInPVPInstance() then
@@ -736,6 +1038,7 @@ end)
 if TargetFrame then
     TargetFrame:HookScript("OnShow", function()
         ColorUnitHealthBar("target")
+        if tx3dTargetModel then Update3DPortrait(tx3dTargetModel) end
     end)
 end
 

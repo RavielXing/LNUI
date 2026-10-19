@@ -16,7 +16,6 @@
 ## AddonCompartmentFunc: WaypointUIAPI_OpenSettingsUI
 
 packages\packages.xml
-libs\libs.xml
 
 Fonts.lua
 Preload.lua

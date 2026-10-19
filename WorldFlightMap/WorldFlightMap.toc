@@ -13,7 +13,6 @@
 ## Author: Semlar
 ## Version: v20260918
 
-Libs\LibStub.lua
 Libs\LibShowUIPanel-1.0.lua
 
 LinePool.lua

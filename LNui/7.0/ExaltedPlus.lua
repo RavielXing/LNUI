@@ -245,7 +245,12 @@ U1PLUG["ExaltedPlus"] = function()
         local watchedFactionData = C_Reputation.GetWatchedFactionData()
         local oldName = watchedFactionData and watchedFactionData.name
 
-        if UnitLevel("player") == MAX_PLAYER_LEVEL and not isGuild and oldName ~= faction then
+        -- 修复: 读取子选项"满级后自动追踪刚提升的声望"(autotrace)，
+        -- 关闭该选项后不再自动追踪刚提升的声望。
+        local autoTrace = U1GetCfgValue and U1GetCfgValue("LNui", "ExaltedPlus/autotrace", true)
+        if autoTrace == nil then autoTrace = true end -- 读取失败时按默认开启处理
+
+        if autoTrace and UnitLevel("player") == MAX_PLAYER_LEVEL and not isGuild and oldName ~= faction then
             -- 12.1: 优先使用 ID 设置，避免按索引的不可靠性
             if SetWatchedFactionByID then
                 SetWatchedFactionByID(info.id)

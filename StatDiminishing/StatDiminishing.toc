@@ -11,7 +11,7 @@
 ## Notes-zhCN: 在角色面板显示属性递减档位，并附带移动速度读数与速度悬浮窗。
 ## Notes-zhTW: 在角色資訊顯示屬性遞減檔位，並附帶移動速度讀數與速度浮動視窗。
 ## Author: heilongv
-## Version: 1.6
+## Version: 1.7
 ## X-Curse-Project-ID: 1600258
 ## SavedVariables: StatDiminishingDB
 

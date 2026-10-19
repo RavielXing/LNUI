@@ -16,7 +16,6 @@
 ## OptionalDeps: LibSharedMedia-3.0, Titan, KeystoneLoot
 ## SavedVariables: GroupFinderDB, GroupFinderArchiveCache, GroupFinderNetEaseIdentityDB
 
-Libs/LibStub/LibStub.lua
 
 Code/Core/Shared/Namespace.lua
 Code/Core/Shared/Compat.lua

@@ -61,8 +61,14 @@ self:RegisterEvent('QUEST_WATCH_LIST_CHANGED')
 self:RegisterUnitEvent('UNIT_QUEST_LOG_CHANGED', 'player')
 
 -- ENSURE THE DISPLAY IS UPDATED WHEN THE UI ELEMENT IS SHOWN
+-- 12.1.5: Header 的 OnShow 会在 ObjectiveTracker 更新链内触发（WoWUIBugs #882）。
+-- 钩子内同步执行插件代码会污染该更新链（secret aura 守卫拒绝读取光环，
+-- LayoutContents 抛错后追踪器永久停止刷新）。延迟到 C_Timer 回调执行，
+-- 让插件代码退出暴雪更新链，只读逻辑在干净上下文中运行。
 if QuestObjectiveTracker and QuestObjectiveTracker.Header then
-QuestObjectiveTracker.Header:HookScript("OnShow", function() self:OnShow() end)
+QuestObjectiveTracker.Header:HookScript("OnShow", function()
+C_Timer.After(0, function() self:OnShow() end)
+end)
 end
 
 -- INITIALIZE THE QUEST COUNT ON LOAD

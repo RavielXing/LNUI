@@ -1,3 +1,23 @@
+--[[
+	Quest level display (quest log + objective tracker watchframe).
+
+	Reworked to be taint-safe against the 12.1.5 ObjectiveTracker secret-aura
+	guard, see https://github.com/Stanzilla/WoWUIBugs/issues/882.
+
+	Problem: the old implementation hooked ObjectiveTracker module methods
+	(GetBlock and FontString SetText). Those hooks run synchronously inside the
+	secure ObjectiveTracker Update/LayoutContents call stack, which marks that
+	path as "tainted by AutoTurnIn". Whenever C_Secrets.ShouldAurasBeSecret()
+	returns true, ShouldShowMawBuffs() -> C_UnitAuras.GetAuraDataByIndex() is
+	then rejected with "Auras cannot be accessed when secret while tainted by
+	'AutoTurnIn'", which errors out LayoutContents and permanently stops the
+	objective tracker from updating.
+
+	Fix: level/tag text is now applied from a lightweight addon-owned OnUpdate
+	frame. No AutoTurnIn code ever runs inside the ObjectiveTracker update
+	path, so the tracker's call stack stays clean.
+]]--
+
 AutoTurnIn.QuestLevelFormat = "[%d] %s"
 AutoTurnIn.WatchFrameLevelFormat = "[%d%s%s] %s"
 AutoTurnIn.QuestTypesIndex = {
@@ -12,10 +32,13 @@ AutoTurnIn.QuestTypesIndex = {
 	[102] = "a",       -- Account
 }
 
-local hookedText = setmetatable({}, {__mode = "k"})
-local hookedPools = setmetatable({}, {__mode = "k"})
-local hookedModules = setmetatable({}, {__mode = "k"})
-local questLevelEvents
+-- Only quest modules: achievement IDs can also match IDs in the quest log.
+local WATCH_MODULES = {
+	"QuestObjectiveTracker",
+	"CampaignQuestObjectiveTracker",
+	"WorldQuestObjectiveTracker",
+	"BonusObjectiveTracker",
+}
 
 local function IsSecret(value)
 	return issecretvalue and issecretvalue(value)
@@ -58,32 +81,25 @@ local function FormatQuestTitle(questID, text, watched)
 	return AutoTurnIn.QuestLevelFormat:format(level, text)
 end
 
-local function HookTitleText(fontString, getQuestID, watched)
-	if not fontString or hookedText[fontString] then
+local function ApplyTitle(fontString, questID, watched)
+	if not fontString or IsSecret(questID) or type(questID) ~= "number" or questID <= 0 then
 		return
 	end
-	hookedText[fontString] = true
-	local updating, previousQuestID, previousText, previousResult
-	hooksecurefunc(fontString, "SetText", function(_, text)
-		if updating or IsSecret(text) or type(text) ~= "string" or text == "" then
-			return
-		end
-		local questID = getQuestID()
-		if IsSecret(questID) then
-			return
-		end
-		local originalText = text
-		if questID == previousQuestID and text == previousResult then
-			originalText = previousText
-		end
-		local result = FormatQuestTitle(questID, originalText, watched)
-		previousQuestID, previousText, previousResult = questID, originalText, result
-		if result ~= text then
-			updating = true
-			fontString:SetText(result)
-			updating = false
-		end
-	end)
+
+	local text = fontString:GetText()
+	if not text or text == "" then
+		return
+	end
+
+	-- Already carries a [level...] prefix (ours or another addon's): leave it.
+	if text:find("^%s*%[%d+[^%]]*%]") then
+		return
+	end
+
+	local result = FormatQuestTitle(questID, text, watched)
+	if result and result ~= text then
+		fontString:SetText(result)
+	end
 end
 
 local function GetQuestTitlePool()
@@ -92,64 +108,50 @@ local function GetQuestTitlePool()
 	return (scrollFrame and scrollFrame.titleFramePool) or (questsFrame and questsFrame.titleFramePool)
 end
 
-function AutoTurnIn:ShowQuestLevelInLog()
-	local pool = GetQuestTitlePool()
-	if not pool then
+local function RefreshQuestLevels()
+	local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+	if not (profile and profile.enabled) then
 		return
 	end
-	for button in pool:EnumerateActive() do
-		HookTitleText(button.Text, function()
-			return button.questID
-		end, false)
-	end
-end
 
-local function HookTrackerBlock(module, id, template)
-	local block = module:GetExistingBlock(id, template)
-	if block then
-		HookTitleText(block.HeaderText, function()
-			return block.id
-		end, true)
+	if profile.questlevel then
+		local pool = GetQuestTitlePool()
+		if pool and pool.EnumerateActive then
+			for button in pool:EnumerateActive() do
+				ApplyTitle(button.Text, button.questID, false)
+			end
+		end
 	end
-end
 
-function AutoTurnIn:ShowQuestLevelInWatchFrame()
-	-- Only quest modules: achievement IDs can also match IDs in the quest log.
-	local moduleNames = {"QuestObjectiveTracker", "CampaignQuestObjectiveTracker", "WorldQuestObjectiveTracker", "BonusObjectiveTracker"}
-	for _, name in ipairs(moduleNames) do
-		local module = _G[name]
-		if module and module.GetBlock and module.GetExistingBlock and not hookedModules[module] then
-			hookedModules[module] = true
-			-- GetBlock runs before SetHeader measures the text and lays out objectives.
-			hooksecurefunc(module, "GetBlock", HookTrackerBlock)
-			if module.EnumerateActiveBlocks then
-				module:EnumerateActiveBlocks(function(block)
-					HookTrackerBlock(module, block.id, block.template)
-				end)
+	if profile.watchlevel then
+		for _, name in ipairs(WATCH_MODULES) do
+			local module = _G[name]
+			if module and module.EnumerateActiveBlocks then
+				for block in module:EnumerateActiveBlocks() do
+					ApplyTitle(block.HeaderText, block.id, true)
+				end
 			end
 		end
 	end
 end
 
-function AutoTurnIn:QuestLevelHooks()
-	local pool = GetQuestTitlePool()
-	if pool and not hookedPools[pool] then
-		hookedPools[pool] = true
-		-- Attach to new rows before Blizzard sets their titles and measures them.
-		hooksecurefunc(pool, "Acquire", function()
-			AutoTurnIn:ShowQuestLevelInLog()
-		end)
-		self:ShowQuestLevelInLog()
+-- Runs on our own frame only, never inside Blizzard's ObjectiveTracker update
+-- path. Blizzard re-sets the titles on every tracker update, so we re-apply
+-- the level prefix shortly afterwards; the prefix guard above prevents
+-- double-formatting.
+local updater = CreateFrame("Frame")
+local elapsedSinceLast = 0
+updater:SetScript("OnUpdate", function(_, elapsed)
+	elapsedSinceLast = elapsedSinceLast + elapsed
+	if elapsedSinceLast < 0.1 then
+		return
 	end
-	self:ShowQuestLevelInWatchFrame()
+	elapsedSinceLast = 0
+	RefreshQuestLevels()
+end)
 
-	-- These UI addons can load after AutoTurnIn. Keep this separate from the
-	-- automation events, which are unregistered when the addon is disabled.
-	if not questLevelEvents then
-		questLevelEvents = CreateFrame("Frame")
-		questLevelEvents:RegisterEvent("ADDON_LOADED")
-		questLevelEvents:SetScript("OnEvent", function()
-			AutoTurnIn:QuestLevelHooks()
-		end)
-	end
+function AutoTurnIn:QuestLevelHooks()
+	-- The updater frame is created at load time and re-scans pools/modules on
+	-- every tick, so UI addons that load later are picked up automatically.
+	updater:Show()
 end

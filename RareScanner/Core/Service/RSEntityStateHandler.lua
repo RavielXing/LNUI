@@ -349,7 +349,7 @@ function RSEntityStateHandler.SetContainerOpen(containerID, loadingAddon, fromRe
 		
 		-- Refresh minimap
 		if (not loadingAddon) then
-			if (RSContainerDB.IsMultiZoneSpawn(containerID)) then
+			if (RSContainerDB.IsRepeatable(containerID)) then
 				if (x and y) then
 					RSMinimap.HideIcon(containerID, x, y)
 				end

@@ -59,8 +59,26 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月18日更新内容][593版]：|r
-1.大米路线规划(MythicDungeonTools)升级到6.3.8
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月20日更新内容][595版]：|r
+1.老农工具箱(LNui)升级到20261018
+|cff959697  -- 原生头像增强 设置，新增：3D头像显示，默认关闭
+  -- 史诗钥石界面增强 设置，新增：本周大秘境面板显示，默认开启|r
+2.属性溢出提示(StatDiminishing)升级到1.7
+3.Cell团队框架(Cell)升级到310_MiliUI
+4.技能冷却计时(MinimalistCooldownEdge)升级到4.7.0
+5.背包增强插件(Baganator)升级到838
+6.冷却管理器(Coolinator)升级到161
+7.地图标记(HandyNotes)各模块升级到165
+8.装备装等观察(ItemInfoOverlay)升级到2.4.23-2
+9.大米战利品查询(KeystoneLoot)升级到2.19.0
+10.全职业天赋汇总(MurlokExport) 升级到20261019.030942
+11.姓名板助手(Platynator)升级到513
+12.稀有精英探测(RareScanner)升级到12.1.5.3
+13.老农插件中心(!!!163UI!!!)升级到20261019
+14.修复一些已知的问题
+
+|cff19CCF9[2026年10月18日更新内容][594版]：|r
+1.大米路线规划(MythicDungeonTools)升级到6.3.9
 2.AFK屏保(AFKS)升级到1.11.5
 3.自动交接任务(AutoTurnIn)升级到12.0.5
 4.Cell团队框架(Cell)升级到309_MiliUI
@@ -68,19 +86,20 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月18日更新内容]
 6.全职业天赋汇总(MurlokExport) 升级到20261017.025446
 7.传送菜单(TeleportMenu)升级到13.1-3
 8.家宅装饰清单(HomeBound)升级到1.60_CN
-9.地图标记(HandyNotes)各模块升级到162
+9.地图标记(HandyNotes)各模块升级到163
 10.商人界面扩展(Krowi_ExtendedVendorUI)各模块升级到22.2
 11.坐骑收集日志(MCL)升级到3.13.9
-12.姓名板助手(Platynator)升级到510
+12.姓名板助手(Platynator)升级到512
 13.便捷小工具插件(Plumber)升级到1.9.6-d
-14.稀有精英探测(RareScanner)升级到12.1.5.1
+14.稀有精英探测(RareScanner)升级到12.1.5.2
 15.世界任务增强(WorldQuestTab)新增“任务数字编号”显示
-16.老农工具箱(LNui)升级到20261017
+16.老农工具箱(LNui)升级到20261018
 17.客人订单助手(DFCN_PatronOffers)升级到1.93
 18.批量购买(BuyEmAll)升级到20261017
 19.库文件(!!!Libs)升级到20261017
+20.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.7
 
-|cff19CCF9[2026年10月16日更新内容][591、592版]：|r
+|cff19CCF9[2026年10月16日更新内容][591-593版]：|r
 1.全职业天赋汇总(MurlokExport) 替换 毕业装备查询(GearInsight功能愈发杂乱，哎) 
 |cff959697  -- Interface\AddOns 里，如有 GearInsight相关文件夹，请删除|r
 2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.6

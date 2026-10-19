@@ -584,7 +584,9 @@ function RSExplorerFilters:Initialize(mainFrame)
 		self.FilterDropDown:SetUpdateCallback(function() mainFrame:Refresh() end)
 		
 		self.ContinentDropDown:SetDefaultText(AL["EXPLORER_NO_RESULTS"])
-		PopulateContinentDropDown(self.mainFrame, self.ContinentDropDown)
+		PopulateContinentDropDown(self.mainFrame, self.ContinentDropDown, function()
+			mainFrame.RareNPCList:RefreshDataProvider()
+		end)
 		self.ContinentDropDown:SetupMenu(ContinentDropDownMenu_SetupMenu)
 		
 		self.LockCurrentZoneCheckButton.Text:SetText(AL["EXPLORER_LOCK_CURRENT_ZONE"])
@@ -687,8 +689,6 @@ function RSExplorerRareList:Initialize(mainFrame)
 	self.dataProvider = CreateDataProvider()
 	self.dataProvider:SetSortComparator(RSExplorerRareList_Sort)
 	self.scrollBox:SetDataProvider(self.dataProvider);
-	
-	self:RefreshDataProvider();
 end
 
 local function ToggleButtonTexture(activeTextures, texture, hasMissingType)
@@ -1982,8 +1982,8 @@ function RSExplorerMixin:Initialize()
 		filters[string.format(RSConstants.EXPLORER_FILTER_DROP_CUSTOM, groupKey)] = RSConfigDB.IsSearchingCustom(groupKey)
 	end
 	
-	self.Filters:Initialize(self);
 	self.RareNPCList:Initialize(self);
+	self.Filters:Initialize(self);
 	self.Control:Initialize(self);
 	self.CustomLoot:Initialize(self);
 	self.initialized = true

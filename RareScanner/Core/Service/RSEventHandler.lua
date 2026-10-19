@@ -1022,6 +1022,8 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnUnitDied(unitGUID)
 	elseif (event == "GROUP_ROSTER_UPDATE") then
 		RSTelemetry.OnGroupRosterUpdate()
+	elseif (event == "PLAYER_LOGOUT") then
+		RSTelemetry.OnLogout()
 	elseif (event == "UNIT_AURA") then
 		local unitTarget, updateInfo = ...
 		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
@@ -1038,10 +1040,12 @@ function RSEventHandler.RefreshTelemetry()
 	if (RSConfigDB.IsTelemetryEnabled()) then
 		scannerButton:RegisterEvent("UNIT_DIED")
 		scannerButton:RegisterEvent("GROUP_ROSTER_UPDATE")
+		scannerButton:RegisterEvent("PLAYER_LOGOUT")
 		RSTelemetry.InitializeComm()
 	else
 		scannerButton:UnregisterEvent("UNIT_DIED")
 		scannerButton:UnregisterEvent("GROUP_ROSTER_UPDATE")
+		scannerButton:UnregisterEvent("PLAYER_LOGOUT")
 		RSTelemetry.DisableComm()
 	end
 end

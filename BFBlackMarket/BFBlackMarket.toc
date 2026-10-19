@@ -17,7 +17,6 @@
 ## X-Wago-ID: aNDmPg6o
 ## X-ModUs-UID: 7
 
-Libs\LibStub\LibStub.lua
 Libs\LibRealmInfoCN\LibRealmInfoCN.lua
 
 Locales\LoadLocales.xml

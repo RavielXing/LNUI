@@ -7,16 +7,11 @@
 ## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 510
+## Version: 513
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Platynator_AddonCompartmentCallback
-
-Libs\LibStub\LibStub.lua
-Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
-Libs\LibSharedMedia-3.0\lib.xml
-Libs\LibRangeCheck-3.0\LibRangeCheck-3.0.lua
 
 Locales.lua
 

@@ -17,7 +17,9 @@ local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 --   telemetry.npcs[npcID]               = { samples }
 --   telemetry.recentKills[shardID][npcID] = { timestamp, mapID }
 --
--- Sample: { spawnTime, deathTime (optional), mapID, sender (only if it was received from another player) }
+-- Sample: { spawnTime, deathTime (optional), mapID, sender (only if it was received from another player), gap (true if the player
+-- was offline between the death and the spawn, so the respawn is not used for the estimation), shard (where the creature was seen,
+-- to separate the layers), offline (seconds that the player was offline between the death and the spawn, if any) }
 -- All the timestamps are server time (GetServerTime)
 
 local MAX_KILL_CACHE_AGE = RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS
@@ -65,6 +67,68 @@ local function GetTelemetry()
 	end
 
 	return telemetry
+end
+
+---============================================================================
+-- Offline time. A respawn measured with the player offline in between can include many cycles
+---============================================================================
+
+--- Called when the telemetry starts (login). If the player was offline for a long time, the interval is saved
+function RSTelemetryDB.RegisterLogin()
+	local telemetry = GetTelemetry()
+	if (not telemetry) then
+		return
+	end
+
+	-- A wrong clock would save a false interval
+	local now = GetServerTime()
+	if (not IsFiniteNumber(now) or now <= 0) then
+		return
+	end
+
+	telemetry.offline = telemetry.offline or {}
+	if (IsFiniteNumber(telemetry.lastOnline) and telemetry.lastOnline > 0 and (now - telemetry.lastOnline) >= RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS) then
+		table.insert(telemetry.offline, { from = telemetry.lastOnline, to = now })
+	end
+
+	-- The intervals older than the kills are not needed
+	for index = #telemetry.offline, 1, -1 do
+		local interval = telemetry.offline[index]
+		if (type(interval) ~= "table" or not IsFiniteNumber(interval.to) or (now - interval.to) > MAX_KILL_CACHE_AGE) then
+			table.remove(telemetry.offline, index)
+		end
+	end
+
+	telemetry.lastOnline = now
+end
+
+function RSTelemetryDB.UpdateLastOnline()
+	local telemetry = GetTelemetry()
+	local now = GetServerTime()
+	if (telemetry and IsFiniteNumber(now) and now > 0) then
+		telemetry.lastOnline = now
+	end
+end
+
+--- Returns true if the respawn between the two times is not reliable because the player was offline: a long time
+-- or at least a part of the respawn (offline for half of it means that a whole cycle could have been missed).
+-- It also returns the seconds that the player was offline
+function RSTelemetryDB.HasOfflineGap(fromTime, toTime)
+	local telemetry = GetTelemetry()
+	if (not telemetry or type(telemetry.offline) ~= "table") then
+		return false, 0
+	end
+
+	local offlineSeconds = 0
+	for _, interval in ipairs(telemetry.offline) do
+		if (type(interval) == "table" and IsFiniteNumber(interval.from) and IsFiniteNumber(interval.to)) then
+			offlineSeconds = offlineSeconds + math.max(0, math.min(toTime, interval.to) - math.max(fromTime, interval.from))
+		end
+	end
+
+	offlineSeconds = math.floor(offlineSeconds)
+	local isGap = offlineSeconds >= RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS or (offlineSeconds > 0 and offlineSeconds >= (toTime - fromTime) * RSConstants.TELEMETRY_OFFLINE_GAP_RATIO)
+	return isGap, offlineSeconds
 end
 
 ---============================================================================
@@ -236,6 +300,18 @@ local function IsValidSampleFormat(npcID, sample)
 		return false
 	end
 
+	if (sample.gap ~= nil and sample.gap ~= true) then
+		return false
+	end
+
+	if (sample.shard ~= nil and not RSTelemetryDB.IsValidShardID(sample.shard)) then
+		return false
+	end
+
+	if (sample.offline ~= nil and (not IsFiniteNumber(sample.offline) or sample.offline <= 0 or sample.offline ~= math.floor(sample.offline) or sample.offline > RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS)) then
+		return false
+	end
+
 	if (not IsFiniteNumber(sample.spawnTime) or sample.spawnTime <= 0) then
 		return false
 	end
@@ -279,6 +355,16 @@ end
 --- Returns the reason why a new sample is not valid, or nil if it is valid
 local function GetSampleRejectionReason(npcID, sample)
 	if (not IsValidSampleFormat(npcID, sample)) then
+		-- The respawn out of the limits is the most common case, so it has its own reason (for the statistics)
+		if (type(sample) == "table" and IsFiniteNumber(sample.spawnTime) and IsFiniteNumber(sample.deathTime)) then
+			local respawnSeconds = sample.spawnTime - sample.deathTime
+			if (respawnSeconds < RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS) then
+				return "respawnTooShort"
+			elseif (respawnSeconds > RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS) then
+				return "respawnTooLong"
+			end
+		end
+
 		return "format"
 	end
 
@@ -304,7 +390,8 @@ function RSTelemetryDB.IsValidSample(npcID, sample)
 	return GetSampleRejectionReason(npcID, sample) == nil
 end
 
--- Samples without death time are less valuable (they can't measure a respawn), so they are removed first
+-- Samples without death time are less valuable (they can't measure a respawn), and the marked ones are not used in the game,
+-- so they are removed first
 local function RemoveOldestSample(npcSamples)
 	for index, sample in ipairs(npcSamples) do
 		if (not sample.deathTime) then
@@ -313,10 +400,17 @@ local function RemoveOldestSample(npcSamples)
 		end
 	end
 
+	for index, sample in ipairs(npcSamples) do
+		if (sample.gap) then
+			table.remove(npcSamples, index)
+			return
+		end
+	end
+
 	table.remove(npcSamples, 1)
 end
 
--- Returns true if the sample was added, or false and the reason (format, implausible, future, tooOld, duplicate, senderLimit)
+-- Returns true if the sample was added, or false and the reason (format, respawnTooShort, respawnTooLong, implausible, future, tooOld, duplicate, senderLimit)
 function RSTelemetryDB.AddSample(npcID, sample)
 	local telemetry = GetTelemetry()
 	if (not telemetry) then
@@ -354,7 +448,13 @@ function RSTelemetryDB.AddSample(npcID, sample)
 		deathTime = sample.deathTime,
 		mapID = sample.mapID,
 		sender = sample.sender,
+		gap = sample.gap,
+		shard = sample.shard,
+		offline = sample.offline,
 	})
+	if (sample.gap) then
+		RSTelemetryDB.IncreaseStat("samplesWithGap")
+	end
 
 	-- In debug mode all the samples are kept, to build the data of the database
 	if (not RSConstants.DEBUG_MODE and #npcSamples > RSConstants.TELEMETRY_MAX_SAMPLES_PER_NPC) then
@@ -405,6 +505,14 @@ function RSTelemetryDB.SetLastSyncRequest(timestamp, guildName)
 	end
 end
 
+local function IsBetterSample(sample, otherSample)
+	if (sample.gap ~= otherSample.gap) then
+		return not sample.gap
+	end
+
+	return sample.spawnTime > otherSample.spawnTime
+end
+
 --- Returns the newest respawns measured, as a list of { npcID, sample }. It doesn't matter if they were measured by
 -- this player or received from others. A NPC can't have more than maxPerNpc samples in the list, so there is variety,
 -- and the samples received from excludedSender are not included
@@ -420,8 +528,9 @@ function RSTelemetryDB.GetRecentRespawnSamples(maxCount, maxPerNpc, excludedSend
 		local newestSamples = {}
 		for _, sample in ipairs(npcData.samples) do
 			if (sample.deathTime and (not excludedSender or sample.sender ~= excludedSender)) then
+				-- The samples that are not marked go first, then the newest ones
 				local position = #newestSamples + 1
-				while (position > 1 and newestSamples[position - 1].spawnTime < sample.spawnTime) do
+				while (position > 1 and IsBetterSample(sample, newestSamples[position - 1])) do
 					position = position - 1
 				end
 

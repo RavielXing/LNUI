@@ -10,7 +10,7 @@
 ## Author: warbaby(爱不易)
 ## SavedVariables: U1DBG
 ## SavedVariablesPerCharacter: U1DB
-## Version: v20261011
+## Version: v20261019
 
 RunFirst.lua
 
@@ -24,6 +24,7 @@ Core\Dev.lua
 Core\Core.lua
 Core\UI\UI.xml
 
+Deprecated\!MapTooltipTaintFix.lua
 Deprecated\PatchFix.lua
 Deprecated\Deprecated_9.0.lua
 Deprecated\Deprecated_10_0.xml

@@ -114,15 +114,7 @@ end
 
 local questTitles = {}
 
-function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
-	-- Clear previous list
-	wipe(MapPOIs)
-
-	-- Skip if zone filtered
-	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
-		return
-	end
-
+local function RefreshQuestTitles(mapID)
 	-- Extract world quests in the area.
 	local questsOnMap = C_TaskQuest.GetQuestsOnMap(mapID)
 	wipe(questTitles)
@@ -134,6 +126,18 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 			end
 		end
 	end
+end
+
+function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
+	-- Clear previous list
+	wipe(MapPOIs)
+
+	-- Skip if zone filtered
+	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
+		return
+	end
+
+	RefreshQuestTitles(mapID)
 
 	-- Extract ingame vignettes
 	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
@@ -237,6 +241,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 							end
 							
 							if (not alreadyAdded) then
+								POI.isRecentlySeenSpot = true
 								tinsert(MapPOIs,POI)
 							end
 						end
@@ -255,6 +260,26 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 	end
 
 	return MapPOIs
+end
+
+-- POI of a single entity with the same filters as GetMapPOIs
+function RSMap.GetMapEntityPOI(entityID, mapID, onWorldMap, onMiniMap)
+	-- Skip if zone filtered
+	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
+		return
+	end
+
+	RefreshQuestTitles(mapID)
+	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
+	local areaPOIs = GetAreaPOIsForPlayerByMapIDCached(mapID);
+
+	if (RSNpcDB.GetInternalNpcInfoByMapID(entityID, mapID)) then
+		return RSNpcPOI.GetMapNpcPOI(entityID, mapID, questTitles, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
+	elseif (RSContainerDB.GetInternalContainerInfoByMapID(entityID, mapID)) then
+		return RSContainerPOI.GetMapContainerPOI(entityID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
+	elseif (RSEventDB.GetInternalEventInfoByMapID(entityID, mapID)) then
+		return RSEventPOI.GetMapEventPOI(entityID, mapID, vignetteGUIDs, areaPOIs, onWorldMap, onMiniMap)
+	end
 end
 
 function RSMap.GetWorldMapPOI(objectGUID, vignetteInfo, mapID)

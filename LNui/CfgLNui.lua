@@ -108,16 +108,28 @@ U1RegisterAddon("LNui", {
 
     {
         var = "touxiang",
-        text = LOCALE_zhCN and "游戏原生头像美化" or "游戲原生頭像美化",
+        text = LOCALE_zhCN and "原生头像增强" or "原生頭像增强",
         default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
-        tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、万亿简写、点击交易、精英头像、隐藏元素等。" or "說明`原生頭像職業顏色、材質替換、萬億簡寫、點擊交易、精英頭像、隱藏元素等。",
+        tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、万亿简写、点击交易、精英头像、隐藏元素等。`可设置3D头像显示。" or "說明`原生頭像職業顏色、材質替換、萬億簡寫、點擊交易、精英頭像、隱藏元素等。`可設置3D頭像顯示。",
+        {
+            var = "3dportrait",
+            default = false,
+            text = LOCALE_zhCN and "3D头像显示" or "3D頭像顯示",
+            tip = LOCALE_zhCN and "说明`将玩家、目标、小队框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
+        },
     },
 
     {
-        var = "MythicScore", text = LOCALE_zhCN and "史诗钥石界面直接显示分数" or "史诗钥石界面直接显示分数", default = true,
+        var = "MythicScore", text = LOCALE_zhCN and "史诗钥石界面增强" or "史詩鑰石介面增強", default = true,
+        {
+            var = "MythicWeekPanel",
+            default = true,
+            text = LOCALE_zhCN and "本周大秘境面板显示" or "本周大秘境面板显示",
+            tip = LOCALE_zhCN and "说明`在史诗钥石界面右侧显示本周大秘境完成记录面板。" or "說明`在史詩鑰石介面右側顯示本週大祕境完成記錄面板。",
+        },
     },
 
     {
@@ -280,16 +292,6 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`打开拾取界面的瞬间捡起里面所有东西(只在开启自动拾取时有效)。" or "说明`打開拾取界面的瞬間撿起裏面所有東西(只在開啟自動拾取時有效)。",
     },
 
-    -- {
-        -- var = "zZ_Bufftimes",
-        -- text = LOCALE_zhCN and "Buff时间显示" or "Buff時間顯示",
-        -- default = true,
-        -- callback = function(cfg, v, loading)
-            -- load(cfg, v, loading, nil, nil, cfg.text)
-        -- end,
-        -- tip = LOCALE_zhCN and "说明`在右上角Buff时间显示。" or "说明`在右上角Buff時間顯示。",
-    -- },
-
     {
         var = "CastBar",
         text = LOCALE_zhCN and "原生施法条增强" or "原生施法條增強",
@@ -354,20 +356,6 @@ U1RegisterAddon("LNui", {
         var = "bfautorelease",
         default = false,
         text = LOCALE_zhCN and "战场中自动释放灵魂" or "战场中自动释放灵魂",
-    },
-
-    {
-        var = "map_raid_color",
-        default = true,
-        text = LOCALE_zhCN and "地图队友图标颜色" or "地图队友图标颜色",
-        tip = LOCALE_zhCN and "说明`大地图和小地图上的队友圆点显示为起职业颜色" or "说明`大地图和小地图上的队友圆点显示为起职业颜色",
-        reload = 1,
-        callback = function(cfg, v, loading)
-            local mod = U1PLUGIN_ColorRostersOnMap
-            if(mod and mod.Init) then
-                return mod:Init()
-            end
-        end,
     },
 
     {

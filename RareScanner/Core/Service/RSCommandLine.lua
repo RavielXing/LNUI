@@ -75,7 +75,7 @@ function RSCommandLine.PrintHelp()
 		-- The options for development are only shown in debug mode
 		local arguments = "[npcID]"
 		if (RSConstants.DEBUG_MODE) then
-			arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_STATS.."|"..RSConstants.CMD_TELEMETRY_STATS_RESET.."|"..RSConstants.CMD_TELEMETRY_PROPOSALS.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR.."]"
+			arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_STATS.."|"..RSConstants.CMD_TELEMETRY_STATS_RESET.."|"..RSConstants.CMD_TELEMETRY_PROPOSALS.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR.."|"..RSConstants.CMD_TELEMETRY_SYNC.."]"
 		end
 		PrintHelpCommand(RSConstants.CMD_TELEMETRY, "CMD_HELP_TELEMETRY", arguments)
 	end

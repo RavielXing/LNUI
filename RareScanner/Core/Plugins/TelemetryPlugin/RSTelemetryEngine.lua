@@ -115,12 +115,16 @@ local function RecordSpawn(npcID, shardID, spawnUID, mapID)
 	local sample = {
 		spawnTime = spawnTime,
 		mapID = mapID or C_Map.GetBestMapForUnit("player"),
+		shard = shardID,
 	}
 
 	local lastKill = RSTelemetryDB.GetKill(shardID, npcID)
 	if (lastKill and spawnTime > lastKill.timestamp) then
 		if (not RSTelemetryEngine.IsRespawnTooLong(npcID, spawnTime - lastKill.timestamp)) then
 			sample.deathTime = lastKill.timestamp
+			local isGap, offlineSeconds = RSTelemetryDB.HasOfflineGap(lastKill.timestamp, spawnTime)
+			sample.gap = isGap or nil
+			sample.offline = offlineSeconds > 0 and offlineSeconds or nil
 		else
 			RSTelemetryDB.IncreaseStat("creaturesUnpaired_tooLong")
 			RSLogger:PrintTelemetryDebugMessage(string.format("Criatura sin emparejar: NPC [%s] en Shard [%s]. Pasaron %s seg desde la muerte guardada, demasiado para el respawn conocido.", npcID, shardID, spawnTime - lastKill.timestamp))
@@ -509,7 +513,8 @@ local function GetObservedRespawns(samples)
 	local respawns = {}
 	local lastRespawn, lastSpawnTime = nil, nil
 	for _, sample in ipairs(samples) do
-		if (sample.deathTime) then
+		-- A respawn measured with the player offline in between is not reliable
+		if (sample.deathTime and not sample.gap) then
 			table.insert(respawns, sample.spawnTime - sample.deathTime)
 
 			-- The samples are not always in order (the ones received can arrive late)

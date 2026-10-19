@@ -713,7 +713,7 @@ end
 -- Containers with multi spawn spots
 ---============================================================================
 
-function RSContainerDB.IsMultiZoneSpawn(containerID)
+function RSContainerDB.IsRepeatable(containerID)
 	local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
 	if (containerInfo and containerInfo.repeatable) then
 		return true

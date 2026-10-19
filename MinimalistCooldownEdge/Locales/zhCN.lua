@@ -1,6 +1,9 @@
 -- zhCN.lua (Simplified Chinese)
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "zhCN")
 if not L then return end
+L["Shrink text to fit icons"] = "缩小文字以适应图标"
+L["FIT_TEXT_DESC"] = "将配置的文字大小视为最大值，并在小图标上缩小计时文字。使用固定计时器样本，因此倒计时变化时文字大小保持稳定。"
+
 L["MINIAURAS_COUNTDOWN_COLORS_NOTICE"] = "MiniAuras 拥有倒计时阈值颜色。请在 MiniAuras > 杂项 > 倒计时颜色中配置。"
 L["MYDRS_SWIPE_ALPHA_DESC"] = "0% = 透明，100% = 全黑。在此分类启用时替换 MyDRs 冷却滑动透明度设置；100% 与 MyDRs 自身绘制的滑动效果一致。"
 L["MINIAURAS_SWIPE_ALPHA_DESC"] = "0% = 透明，100% = 全黑。应用于每个 MiniAuras 模块组；80% 与 MiniAuras 自身绘制的滑动效果一致。"

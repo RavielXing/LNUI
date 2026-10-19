@@ -882,6 +882,7 @@ local function CategoryDefaults(categoryKey, enabled, fontSize)
         enabled = enabled,
         font = defaults.Font,
         fontSize = fontSize or defaults.FontSize,
+        fitTextToFrame = false,
         fontStyle = defaults.FontStyle,
         textColor = CopyTable(defaults.TextColor),
         textAnchor = defaults.TextAnchor,
@@ -908,6 +909,7 @@ end
 local PLAYER_AURA_STYLE_FIELDS = {
     "font",
     "fontSize",
+    "fitTextToFrame",
     "fontStyle",
     "textColor",
     "timerInsideIcon",
