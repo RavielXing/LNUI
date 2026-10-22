@@ -1554,6 +1554,13 @@ layoutRosterRow = function(page, row)
 	if not (widgets and layout) then
 		return
 	end
+	-- Native ScrollBox rows keep their widgets while binding new identities.
+	-- Column geometry belongs to the page's immutable resolved layout; data,
+	-- roles and action state are still rebound below for every new identity.
+	if row._gfRosterLayout == layout and row._gfRosterCompact == page.compact then
+		return
+	end
+	row._gfRosterLayout, row._gfRosterCompact = layout, page.compact
 
 	local contentY = GF.LIST_ROW_STYLE.contentOffsetY
 	local function applyColumn(frame, column, height, offsetY)

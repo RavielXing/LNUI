@@ -62,6 +62,7 @@ local handlingLfgAvailabilityUpdate = false
 local seasonCatalogReadinessTicket = 0
 local seasonCatalogRetryDelays = { 0, 0.75, 2, 5 }
 local runtimeInitialized = false
+local allowedLoginHandled = false
 local restrictedLauncherInitialized = false
 local runtimeEventsActive = false
 local playerLoginHandled = false
@@ -168,8 +169,8 @@ local function evaluateRuntimePolicy()
 	return status, reason
 end
 
-local function showRuntimePolicyDialog(status, reason)
-	return call(GF.RuntimePolicyDialog, "Show", status, reason)
+local function showRuntimePolicyDialog(status, reason, automatic)
+	return call(GF.RuntimePolicyDialog, "Show", status, reason, automatic)
 end
 
 local function initializeAllowedRuntime()
@@ -183,6 +184,7 @@ local function initializeAllowedRuntime()
 	call(GF.Availability, "Init")
 	GF.InitDB()
 	call(GF.WorkspaceUIModule, "EnsureEnabled")
+	call(GF.RaidSeekingChannelDisplay, "Init")
 	call(GF.RaidSeekingChannelNoticeFilter, "Init")
 	call(GF.RaidSeekingChannelListFilter, "Init")
 	call(GF.RaidSeekingChatService, "Start")
@@ -232,6 +234,7 @@ local function initializeRestrictedLauncher()
 	-- minimum dependency needed to restore the launcher's scale and position;
 	-- no Group Finder business service or business event is activated here.
 	GF.InitDB()
+	call(GF.MinimapButton, "Init")
 	call(GF.FloatButton, "SetRuntimePolicyRestricted", true)
 	call(GF.FloatButton, "Init")
 	restrictedLauncherInitialized = true
@@ -377,15 +380,18 @@ end
 
 function handlers.PLAYER_LOGIN()
 	local status, reason = evaluateRuntimePolicy()
+	if status == "pending" then return false end
 	if status ~= "allowed" then
 		if status == "denied" then
 			initializeRestrictedLauncher()
 		else
-			showRuntimePolicyDialog(status, reason)
+			showRuntimePolicyDialog(status, reason, true)
 		end
 		return false
 	end
 	initializeAllowedRuntime()
+	if allowedLoginHandled then return true end
+	allowedLoginHandled = true
 	return handleAllowedPlayerLogin()
 end
 

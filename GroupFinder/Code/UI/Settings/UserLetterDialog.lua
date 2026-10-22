@@ -27,13 +27,13 @@ function Dialog:Show()
 		f:HookScript("OnShow", function()
 			if not self._shown then
 				self._shown = true
-				GF.UI.PlayUISound("pageTurn")
+				GF.UI.PlayUISound("open")
 			end
 		end)
 		f:HookScript("OnHide", function()
 			if self._shown then
 				self._shown = nil
-				GF.UI.PlayUISound("pageTurn")
+				GF.UI.PlayUISound("close")
 			end
 			if GF.UI.CancelSmoothWheelScrolling then
 				GF.UI.CancelSmoothWheelScrolling(f.noticeScroll)

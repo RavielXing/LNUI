@@ -294,6 +294,8 @@ local function isMinimapButtonEnabled()
 end
 
 function GF.HandleMinimapClick(mouseButton)
+	local lifecycle = GF.RuntimeLifecycle
+	if lifecycle and not lifecycle:RequestAccess() then return end
 	local state = getLauncherState()
 	if not state then
 		return

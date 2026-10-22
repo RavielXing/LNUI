@@ -41,12 +41,26 @@ local PRESENCE_CHOICE_TEXT_SIZE = 11
 local MATCH_SLOT_SIZE = GF.MPLUS_BROWSE_PROJECTION_SLOT_SIZE or 20
 local MATCH_ROLE_ICON_SIZE =
 	GF.MPLUS_BROWSE_ROLE_PROJECTION_ICON_SIZE or 20
-local MATCH_SPEC_ICON_SIZE =
-	GF.MPLUS_BROWSE_SPEC_PROJECTION_ICON_SIZE or 18
-local MATCH_SPEC_ICON_INSET =
-	GF.MPLUS_BROWSE_SPEC_PROJECTION_ICON_INSET or 2.25
 local MATCH_ICON_START_GAP = GF.MPLUS_BROWSE_PROJECTION_START_GAP or 5
 local MATCH_ICON_GAP = GF.MPLUS_BROWSE_PROJECTION_ICON_GAP or 1
+local REQUIRED_SPEC_VISIBLE_COUNT = 4
+local REQUIRED_SPEC_STACK_ALPHA = { 0.90, 0.80, 0.70 }
+local REQUIRED_SPEC_STACK_OFFSET_X = 3
+local REQUIRED_SPEC_STACK_SIZE_STEP = 3
+local REQUIRED_SPEC_STACK_RING_ALPHA = 0.90
+local PROJECTION_TRANSITION_DURATION = 0.18
+local PROJECTION_TRANSITION_SCALE = 0.82
+local REQUIRED_SPEC_FIELD_H = MATCH_SLOT_SIZE
+local REQUIRED_SPEC_ICON_SIZE = GF.MPLUS_BROWSE_SPEC_PROJECTION_ICON_SIZE or 18
+local REQUIRED_SPEC_ICON_INSET = GF.MPLUS_BROWSE_SPEC_PROJECTION_ICON_INSET or 2.25
+local REQUIRED_SPEC_FIELD_INSET = (MATCH_SLOT_SIZE - REQUIRED_SPEC_ICON_SIZE) / 2
+local REQUIRED_SPEC_SLOT_PITCH = MATCH_SLOT_SIZE + MATCH_ICON_GAP
+local REQUIRED_SPEC_ARROW_RESERVE = MATCH_SLOT_SIZE
+-- Selector-only chevron: half the native MinimalScrollBar stepper's 17x11
+-- aspect, leaving the original fifth slot and its click target unchanged.
+local REQUIRED_SPEC_ARROW_ATLAS = "minimal-scrollbar-arrow-bottom"
+local REQUIRED_SPEC_ARROW_W, REQUIRED_SPEC_ARROW_H = 8.5, 5.5
+local REQUIRED_SPEC_ARROW_COLOR = { 165 / 255, 150 / 255, 108 / 255, 1 }
 local MATCH_LABEL_W = GF.MPLUS_BROWSE_MATCH_LABEL_W or 24
 local MATCH_LABEL_FIT_W = GF.MPLUS_BROWSE_MATCH_LABEL_FIT_W
 	or math.max(1, MATCH_LABEL_W - 1)
@@ -534,12 +548,11 @@ local function attachMatchCheckTooltip(
 		end
 		GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 		GameTooltip:ClearLines()
-		local term = localized(termKey, termFallback)
-		local text = localized(
-			tooltipKey,
-			fallbackText,
-			wrapTextInColor(term, GREEN_FONT_COLOR)
-		)
+		local text = localized(tooltipKey, fallbackText)
+		if termKey then
+			local term = localized(termKey, termFallback)
+			text = localized(tooltipKey, fallbackText, wrapTextInColor(term, GREEN_FONT_COLOR))
+		end
 		if GameTooltip_AddNormalLine then
 			GameTooltip_AddNormalLine(GameTooltip, text, true)
 		else
@@ -659,6 +672,7 @@ end
 
 local function createPresenceChoice(parent, width, height, text)
 	local choice = CreateFrame("CheckButton", nil, parent)
+	if GF.UI.InstallCheckButtonSounds then GF.UI.InstallCheckButtonSounds(choice) end
 	choice:SetSize(width, height)
 	local indicator = createRoleFilterCheck(choice)
 	indicator:EnableMouse(false)
@@ -1043,58 +1057,18 @@ local function sortMembersByRole(members)
 	return sorted, sortedRoles
 end
 
-local function resolveMemberSpecializationIcon(member)
-	member = type(member) == "table" and member or {}
-	local source = member
-	local isLocal = member.isCurrent == true
-		or member.unit == "player"
-		or (member.unit and UnitIsUnit
-			and UnitIsUnit(member.unit, "player"))
-	if isLocal and not (member.specID or member.specName) then
-		local current = getLocalMemberProjection()
-		source = {
-			specID = current.specID,
-			specName = current.specName,
-			specIcon = current.specIcon,
-			classFile = member.classFile
-				or member.classFilename
-				or member.class
-				or current.classFile,
-			primaryRole = member.primaryRole
-				or member.role
-				or current.primaryRole,
-			role = member.role or current.role,
-		}
-	end
-	if GF.UI.ResolveSpecializationIcon then
-		local icon, _, resolvedClassFile = GF.UI.ResolveSpecializationIcon({
-			specID = source.specID,
-			specName = source.specName,
-			classFile = source.classFile
-				or source.classFilename
-				or source.class,
-			fallbackIcon = (source.specID or source.specName)
-				and source.specIcon or nil,
-			role = source.primaryRole or source.role,
-		})
-		if icon then
-			return icon, resolvedClassFile
-		end
-	end
-	local classFile = source.classFile
-		or source.classFilename
-		or source.class
-	if GF.UI.ResolveClassIcon then
-		local icon = GF.UI.ResolveClassIcon(classFile)
-		if icon then
-			return icon, classFile
-		end
-	end
-	return nil, classFile
-end
-
 function Panel:GetController()
 	return GF.MythicPlusBrowseFilter
+end
+
+function Panel:OnControllerChanged(state, reason)
+	local frame = self.frame
+	if not frame or not (frame.IsVisible and frame:IsVisible()) then
+		self._dungeonDisplayReady = nil
+		self._dungeonDisplaySource = nil
+		return
+	end
+	self:Refresh(state, reason)
 end
 
 function Panel:BindController()
@@ -1105,7 +1079,7 @@ function Panel:BindController()
 		local roster = GF.MythicPlusRosterCache
 		if roster and type(roster.AddListener) == "function" then
 			local ok = pcall(roster.AddListener, roster, function()
-				Panel:Refresh()
+				Panel:OnControllerChanged(nil, "roster")
 			end)
 			self._rosterListenerBound = ok == true
 		end
@@ -1113,10 +1087,11 @@ function Panel:BindController()
 	if not controller or self._boundController == controller then
 		return
 	end
+	self._dungeonDisplayReady, self._dungeonDisplaySource = nil, nil
 	self._boundController = controller
 	if type(controller.AddListener) == "function" then
-		local ok, token = pcall(controller.AddListener, controller, function()
-			Panel:Refresh()
+		local ok, token = pcall(controller.AddListener, controller, function(state, reason)
+			Panel:OnControllerChanged(state, reason)
 		end)
 		if ok then
 			self._controllerListenerToken = token
@@ -1166,7 +1141,8 @@ function Panel:GetState()
 	end
 	self._fallbackState = self._fallbackState or {
 		matchPartyRoles = false,
-		matchPartySpecs = false,
+		requiredSpecsEnabled = false,
+		requiredSpecIDs = {},
 		minOpenSlots = 1,
 		leaderScoreMin = 0,
 	}
@@ -1308,13 +1284,24 @@ function Panel:SetMatchPartyRoles(enabled)
 	)
 end
 
-function Panel:SetMatchPartySpecs(enabled)
-	self:SetStateValue(
-		"SetMatchPartySpecs",
-		"matchPartySpecs",
-		enabled == true,
-		enabled == true
-	)
+function Panel:ChangeRequiredSpecs(methodName, ...)
+	local controller = self:GetController()
+	if controller and type(controller[methodName]) == "function" then
+		controller[methodName](controller, ...)
+	end
+	self:Refresh()
+	local advanced = GF.FilterPanel
+	if advanced and advanced:IsShown() then advanced:RebuildIfNeeded(false) end
+end
+
+function Panel:SetRequiredSpecsEnabled(enabled)
+	local selected = self:GetState().requiredSpecIDs or {}
+	if enabled and not next(selected) then
+		self.matchSpecRow.check:SetChecked(false)
+		self.matchSpecRow.dropdown:OpenMenu()
+		return
+	end
+	self:ChangeRequiredSpecs("SetRequiredSpecsEnabled", enabled)
 end
 
 function Panel:SetRolePresence(role, mode)
@@ -1362,7 +1349,8 @@ function Panel:Reset()
 	end
 	self._fallbackState = {
 		matchPartyRoles = false,
-		matchPartySpecs = false,
+		requiredSpecsEnabled = false,
+		requiredSpecIDs = {},
 		minOpenSlots = 1,
 		leaderScoreMin = 0,
 		selectedDungeonKeys = nil,
@@ -1455,13 +1443,22 @@ function Panel:SetSearchButtonState(enabled, searching, label)
 	end
 end
 
-function Panel:GetDungeonDropdownText(state)
-	local options = self:GetDungeonOptions()
+local function isDisplayDungeonSelected(panel, key, state)
+	-- A supplied display snapshot has already been normalized by the owner.
+	-- Click handlers deliberately keep calling IsDungeonSelected without it.
+	if type(state) == "table" then
+		return state.selectedDungeonKeys == nil or tableContainsKey(state.selectedDungeonKeys, key)
+	end
+	return panel:IsDungeonSelected(key)
+end
+
+function Panel:GetDungeonDropdownText(state, options)
+	options = options or self:GetDungeonOptions()
 	local selectedCount = 0
 	local selectedLabel
 	for index, option in ipairs(options) do
 		local key = optionKey(option, index)
-		if self:IsDungeonSelected(key, state) then
+		if isDisplayDungeonSelected(self, key, state) then
 			selectedCount = selectedCount + 1
 			selectedLabel = optionLabel(option, index)
 		end
@@ -1488,12 +1485,12 @@ function Panel:GetDungeonDropdownText(state)
 	return label
 end
 
-function Panel:GetDungeonFooterText(state)
-	local options = self:GetDungeonOptions()
+function Panel:GetDungeonFooterText(state, options)
+	options = options or self:GetDungeonOptions()
 	local selectedLabels = {}
 	for index, option in ipairs(options) do
 		local key = optionKey(option, index)
-		if self:IsDungeonSelected(key, state) then
+		if isDisplayDungeonSelected(self, key, state) then
 			selectedLabels[#selectedLabels + 1] = optionLabel(option, index)
 		end
 	end
@@ -1506,7 +1503,7 @@ function Panel:GetDungeonFooterText(state)
 	)
 end
 
-function Panel:UpdateDungeonFooter(state)
+function Panel:UpdateDungeonFooter(state, label)
 	local subtitle = GF.SubtitleBar
 	if not subtitle or not subtitle.IsMythicPlusSidebarMode
 		or not subtitle:IsMythicPlusSidebarMode()
@@ -1514,10 +1511,10 @@ function Panel:UpdateDungeonFooter(state)
 	then
 		return
 	end
-	subtitle:SetCategoryLabel(self:GetDungeonFooterText(state))
+	subtitle:SetCategoryLabel(label or self:GetDungeonFooterText(state))
 end
 
-function Panel:UpdateDungeonDropdown(state, hasDungeonOptions)
+function Panel:UpdateDungeonDropdown(state, hasDungeonOptions, label)
 	hasDungeonOptions = hasDungeonOptions == true
 	if self.dungeonBlockTitle then
 		self.dungeonBlockTitle:SetTextColor(unpack(
@@ -1530,7 +1527,7 @@ function Panel:UpdateDungeonDropdown(state, hasDungeonOptions)
 	end
 	setDropdownText(
 		self.dungeonDropdown,
-		self:GetDungeonDropdownText(state)
+		label or self:GetDungeonDropdownText(state)
 	)
 	if self.dungeonDropdown and self.dungeonDropdown.GenerateMenu then
 		self.dungeonDropdown:GenerateMenu()
@@ -1554,23 +1551,6 @@ function Panel:EnsureMatchProjectionIcon(row, pool, index, iconSize)
 	icon:SetSize(iconSize, iconSize)
 	pool[index] = icon
 	return icon
-end
-
-function Panel:LayoutMatchProjectionIcons(row, pool, iconSize)
-	for index = 1, MAX_PROJECTION_MEMBERS do
-		local icon = self:EnsureMatchProjectionIcon(
-			row,
-			pool,
-			index,
-			iconSize
-		)
-		icon:ClearAllPoints()
-		-- Binding owns artwork size; both full and inset icons share the slot center.
-		local offset = MATCH_ICON_START_GAP
-			+ (index - 1) * (MATCH_SLOT_SIZE + MATCH_ICON_GAP)
-			+ MATCH_SLOT_SIZE / 2
-		icon:SetPoint("CENTER", row.label, "RIGHT", offset, 0)
-	end
 end
 
 function Panel:SetProjectionAtlas(
@@ -1607,79 +1587,380 @@ function Panel:SetProjectionAtlas(
 	return applied == true
 end
 
-function Panel:UpdatePartyProjection(interactionEnabled)
-	if not (self.matchRoleRow and self.matchSpecRow) then
+local function refreshRequiredSpecDropdownStyle(dropdown)
+	if not dropdown._gfRequiredSpecField then return end
+	local enabled = dropdown:IsEnabled()
+	local highlighted = enabled and (
+		(dropdown.IsOver and dropdown:IsOver())
+		or (dropdown.IsMenuOpen and dropdown:IsMenuOpen())
+	)
+	-- Color feedback only: do not put another rectangular surface on the card.
+	local arrow = dropdown._gfRequiredSpecArrow
+	setIconEnabledVisual(arrow, enabled)
+	if arrow and enabled then
+		arrow:SetVertexColor(unpack(highlighted and STYLE.bodyColor or REQUIRED_SPEC_ARROW_COLOR))
+	end
+end
+
+local function paintProjectionNode(row, node)
+	if node.paintedAlpha ~= node.alpha then
+		node.host:SetAlpha(node.alpha)
+		node.paintedAlpha = node.alpha
+	end
+	local anchor = row.selectionField or row.label
+	if node.paintedX ~= node.x or node.paintedAnchor ~= anchor then
+		node.icon:ClearAllPoints()
+		node.icon:SetPoint("CENTER", anchor, row.selectionField and "LEFT" or "RIGHT", node.x, 0)
+		node.paintedX, node.paintedAnchor = node.x, anchor
+	end
+	local options = node.options
+	if node.paintedSize == node.size and node.paintedOptions == options then return end
+	node.paintedSize, node.paintedOptions = node.size, options
+	if not options then
+		node.icon:SetSize(node.size, node.size)
 		return
 	end
-	interactionEnabled = interactionEnabled == true
-	local members, memberRoles = sortMembersByRole(self:GetApplicantMembers())
-	self.matchRoleRow.projectionIcons = self.matchRoleRow.projectionIcons or {}
-	self.matchSpecRow.projectionIcons = self.matchSpecRow.projectionIcons or {}
-	local emptyAtlas = GF.ROLE_ICON_ATLAS and GF.ROLE_ICON_ATLAS.DEFAULT
-	for index = 1, MAX_PROJECTION_MEMBERS do
-		local member = members[index]
-		local roleIcon = self:EnsureMatchProjectionIcon(
-			self.matchRoleRow,
-			self.matchRoleRow.projectionIcons,
-			index,
-			MATCH_ROLE_ICON_SIZE
-		)
-		local role = member and memberRoles[index] or nil
-		local roleAtlas = role and GF.ROLE_ICON_ATLAS
-			and GF.ROLE_ICON_ATLAS[role] or emptyAtlas
-		self:SetProjectionAtlas(
-			roleIcon,
-			roleAtlas or emptyAtlas,
-			interactionEnabled,
-			member == nil or role == "DEFAULT" or role == "NONE",
-			MATCH_ROLE_ICON_SIZE
-		)
+	options.outerSize = node.size
+	options.size = node.size * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8)
+	options.iconInset = REQUIRED_SPEC_ICON_INSET * node.size / REQUIRED_SPEC_ICON_SIZE
+	if node.specialization and GF.UI.LayoutSpecializationIcon then
+		GF.UI.LayoutSpecializationIcon(node.icon, options)
+	else
+		local size = node.specialization and options.size or node.size
+		node.icon:SetSize(size, size)
+	end
+end
 
-		local specIcon = self:EnsureMatchProjectionIcon(
-			self.matchSpecRow,
-			self.matchSpecRow.projectionIcons,
-			index,
-			MATCH_SPEC_ICON_SIZE
-		)
-		local resolvedIcon
-		local resolvedClassFile
-		if member then
-			resolvedIcon, resolvedClassFile =
-				resolveMemberSpecializationIcon(member)
+local function releaseProjectionNode(node)
+	node.host:Hide()
+	if GF.UI.ClearSpecializationIcon then GF.UI.ClearSpecializationIcon(node.icon) end
+	node.icon:Hide()
+	node.id, node.motion, node.options = nil, nil, nil
+	node.paintedX, node.paintedAnchor, node.paintedAlpha = nil, nil, nil
+	node.paintedSize, node.paintedOptions = nil, nil
+end
+
+local function finishProjectionNode(row, node)
+	node.motion = nil
+	node.x, node.size, node.alpha = node.targetX, node.targetSize, node.targetAlpha
+	if node.alpha == 0 then releaseProjectionNode(node) else paintProjectionNode(row, node) end
+end
+
+local function setEmptyProjectionShown(row)
+	for index, icon in ipairs(row.emptyIcons or {}) do
+		local shown = index > (row.specSelectionCount or 0)
+		local x = MATCH_SLOT_SIZE / 2 + (index - 1) * REQUIRED_SPEC_SLOT_PITCH
+		if shown then
+			-- Keep unoccupied slots visible during edits, but wait until moving
+			-- or retiring artwork has cleared this slot before restoring its dot.
+			for _, node in ipairs(row.projectionNodes or {}) do
+				if node.id and node.alpha > 0 and math.abs(node.x - x) < (node.size + MATCH_SLOT_SIZE) / 2 then
+					shown = false
+					break
+				end
+			end
 		end
-		local applied = resolvedIcon and GF.UI.SetSpecializationIcon
-			and GF.UI.SetSpecializationIcon(specIcon, resolvedIcon, {
-				ringStyle = GF.CLASS_SPECIALIZATION_RING_STYLE,
-				size = MATCH_SPEC_ICON_SIZE * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8),
-				iconInset = MATCH_SPEC_ICON_INSET,
-				outerSize = MATCH_SPEC_ICON_SIZE,
-				classFile = resolvedClassFile,
-				disabled = not interactionEnabled,
-				preserveDisabledAlpha = not interactionEnabled,
-			})
-		if applied then
-			specIcon:SetAlpha(1)
-			specIcon:Show()
-		else
-			self:SetProjectionAtlas(
-				specIcon,
-				emptyAtlas,
-				interactionEnabled,
-				true,
-				MATCH_SPEC_ICON_SIZE
-			)
+		icon:SetShown(shown)
+	end
+end
+
+local function updateProjectionMotion(row, elapsed)
+	local moving = false
+	for _, node in ipairs(row.projectionNodes) do
+		if node.motion then
+			node.elapsed = node.elapsed + math.max(0, elapsed)
+			local progress = math.min(1, node.elapsed / PROJECTION_TRANSITION_DURATION)
+			if progress == 1 then
+				finishProjectionNode(row, node)
+			else
+				local eased = progress * progress * (3 - 2 * progress)
+				local pulse = node.pulse and 4 * progress * (1 - progress) or 0
+				node.x = node.fromX + (node.targetX - node.fromX) * eased
+				node.size = (node.fromSize + (node.targetSize - node.fromSize) * eased) * (1 - 0.08 * pulse)
+				node.alpha = (node.fromAlpha + (node.targetAlpha - node.fromAlpha) * eased) * (1 - 0.18 * pulse)
+				paintProjectionNode(row, node)
+				moving = true
+			end
 		end
 	end
-	self:LayoutMatchProjectionIcons(
-		self.matchRoleRow,
-		self.matchRoleRow.projectionIcons,
-		MATCH_ROLE_ICON_SIZE
-	)
-	self:LayoutMatchProjectionIcons(
-		self.matchSpecRow,
-		self.matchSpecRow.projectionIcons,
-		MATCH_SPEC_ICON_SIZE
-	)
+	if not moving then
+		row.projectionDriver:SetScript("OnUpdate", nil)
+	end
+	setEmptyProjectionShown(row)
+end
+
+local function settleProjectionMotion(row)
+	if not (row and row.projectionDriver) then return end
+	row.projectionDriver:SetScript("OnUpdate", nil)
+	for _, node in ipairs(row.projectionNodes) do
+		if node.id then finishProjectionNode(row, node) end
+	end
+	setEmptyProjectionShown(row)
+	row.projectionReady = false
+end
+
+local function targetProjectionNode(row, node, x, size, alpha, animate)
+	if not animate then
+		node.targetX, node.targetSize, node.targetAlpha = x, size, alpha
+		finishProjectionNode(row, node)
+	elseif node.targetX ~= x or node.targetSize ~= size or node.targetAlpha ~= alpha then
+		-- Retarget from the currently painted geometry, including interrupted fades.
+		node.fromX, node.fromSize, node.fromAlpha = node.x, node.size, node.alpha
+		node.targetX, node.targetSize, node.targetAlpha = x, size, alpha
+		node.elapsed, node.motion = 0, true
+		node.pulse = alpha > 0 and node.alpha > 0 and node.x ~= x
+	end
+end
+
+local function acquireProjectionNode(row, id, wanted)
+	local free, retiring
+	for _, node in ipairs(row.projectionNodes) do
+		if node.id == id then return node end
+		if not node.id then free = free or node end
+		if node.id and not wanted[node.id] and (not retiring or node.alpha < retiring.alpha) then
+			retiring = node
+		end
+	end
+	local node = free
+	if not node and #row.projectionNodes >= row.projectionLimit * 2 then
+		-- Bound rapid churn to the visible targets plus the same number retiring.
+		node = retiring
+		releaseProjectionNode(node)
+	end
+	if not node then
+		local parent = row.selectionField or row
+		local host = CreateFrame("Frame", nil, parent)
+		host:SetAllPoints(parent)
+		node = { host = host, icon = host:CreateTexture(nil, "ARTWORK") }
+		row.projectionNodes[#row.projectionNodes + 1] = node
+	end
+	node.id = id
+	node.atlas, node.active = nil, nil
+	node.x, node.size, node.alpha = nil, nil, nil
+	node.targetX, node.targetSize, node.targetAlpha = nil, nil, nil
+	return node
+end
+
+local function ensureProjectionMotion(row, limit)
+	if row.projectionDriver then return end
+	row.projectionNodes, row.projectionIcons, row.projectionLimit = {}, {}, limit
+	row.projectionDriver = CreateFrame("Frame", nil, row.selectionField or row)
+	row.projectionDriver:SetScript("OnHide", function() settleProjectionMotion(row) end)
+	row.projectionUpdate = function(_, elapsed) updateProjectionMotion(row, elapsed) end
+end
+
+function Panel:UpdatePartyProjection(interactionEnabled)
+	local row = self.matchRoleRow
+	if not row then return end
+	interactionEnabled = interactionEnabled == true
+	ensureProjectionMotion(row, MAX_PROJECTION_MEMBERS)
+	local members, memberRoles = sortMembersByRole(self:GetApplicantMembers())
+	local visible = row:IsVisible()
+	local animate = visible and row.projectionReady and interactionEnabled
+		and row.projectionActive == interactionEnabled
+	local entries, wanted, occurrences = {}, {}, {}
+	local emptyAtlas = GF.ROLE_ICON_ATLAS and GF.ROLE_ICON_ATLAS.DEFAULT
+	for index = 1, MAX_PROJECTION_MEMBERS do
+		local role = members[index] and memberRoles[index] or nil
+		local atlas = role and GF.ROLE_ICON_ATLAS and GF.ROLE_ICON_ATLAS[role]
+		local empty = not atlas or role == "DEFAULT" or role == "NONE"
+		local id
+		if empty then
+			-- Empty dots belong to their slot; identical role glyphs match by occurrence.
+			id = "EMPTY:" .. index
+		else
+			occurrences[role] = (occurrences[role] or 0) + 1
+			id = role .. ":" .. occurrences[role]
+		end
+		entries[index] = { id = id, atlas = atlas or emptyAtlas, empty = empty }
+		wanted[id] = true
+	end
+	for index, entry in ipairs(entries) do
+		local node = acquireProjectionNode(row, entry.id, wanted)
+		local x = MATCH_ICON_START_GAP + (index - 1) * (MATCH_SLOT_SIZE + MATCH_ICON_GAP)
+			+ MATCH_SLOT_SIZE / 2
+		row.projectionIcons[index] = node.icon
+		node.host:SetFrameLevel(row:GetFrameLevel() + 1)
+		node.host:Show()
+		if not node.x then
+			node.x, node.size, node.alpha = x, MATCH_ROLE_ICON_SIZE * PROJECTION_TRANSITION_SCALE, 0
+		end
+		if node.atlas ~= entry.atlas or node.active ~= interactionEnabled then
+			self:SetProjectionAtlas(node.icon, entry.atlas, interactionEnabled, entry.empty, node.size)
+			node.atlas, node.active = entry.atlas, interactionEnabled
+		end
+		paintProjectionNode(row, node)
+		targetProjectionNode(row, node, x, MATCH_ROLE_ICON_SIZE, 1, animate)
+	end
+	for _, node in ipairs(row.projectionNodes) do
+		if node.id and not wanted[node.id] then
+			node.host:SetFrameLevel(row:GetFrameLevel())
+			if node.targetAlpha ~= 0 or not animate then
+				targetProjectionNode(row, node, node.x, node.size * PROJECTION_TRANSITION_SCALE, 0, animate)
+			end
+		end
+	end
+	row.projectionReady, row.projectionActive = visible, interactionEnabled
+	row.projectionDriver:SetScript("OnUpdate", row.projectionUpdate)
+	updateProjectionMotion(row, 0)
+end
+
+function Panel:UpdateRequiredSpecProjection(state, interactionEnabled)
+	local row = self.matchSpecRow
+	local view = GF.UI.SpecializationFilterDropdown
+	if not (row and row.dropdown and view) then return end
+	state = state or self:GetState()
+	if interactionEnabled == nil then interactionEnabled = self._filterInteractionEnabled end
+	local entries = view:GetSelectedSpecs(state.requiredSpecIDs or {})
+	local active = interactionEnabled and state.requiredSpecsEnabled == true
+	ensureProjectionMotion(row, REQUIRED_SPEC_VISIBLE_COUNT + #REQUIRED_SPEC_STACK_ALPHA)
+	if not row.stackRingStyle then
+		row.stackHosts, row.stackIcons = {}, {}
+		row.stackRingStyle = {}
+		for key, value in pairs(GF.CLASS_SPECIALIZATION_RING_STYLE) do
+			row.stackRingStyle[key] = value
+		end
+		-- Keep class tint and native geometry, without the bright ADD inner rim.
+		row.stackRingStyle.innerInset = 0
+	end
+	local visible = row.selectionField:IsVisible()
+	local animate = visible and row.projectionReady and interactionEnabled == true
+	-- Pausing/graying is immediate; adding the first or removing the last still animates.
+	if row.projectionActive ~= active and not row.specSelectionEmpty and #entries > 0 then animate = false end
+	local wanted = {}
+	local count = math.min(#entries, REQUIRED_SPEC_VISIBLE_COUNT + #REQUIRED_SPEC_STACK_ALPHA)
+	for index = 1, count do wanted[entries[index].id] = true end
+	for _, pool in ipairs({ row.projectionIcons, row.stackIcons, row.stackHosts }) do
+		for index = #pool, 1, -1 do pool[index] = nil end
+	end
+	for index = 1, count do
+		local entry = entries[index]
+		local layer = math.max(0, index - REQUIRED_SPEC_VISIBLE_COUNT)
+		local node = acquireProjectionNode(row, entry.id, wanted)
+		local pool = layer > 0 and row.stackIcons or row.projectionIcons
+		local iconSize = REQUIRED_SPEC_ICON_SIZE - layer * REQUIRED_SPEC_STACK_SIZE_STEP
+		local x = REQUIRED_SPEC_FIELD_INSET
+			+ (math.min(index, REQUIRED_SPEC_VISIBLE_COUNT) - 1) * REQUIRED_SPEC_SLOT_PITCH
+			+ REQUIRED_SPEC_ICON_SIZE / 2 + layer * REQUIRED_SPEC_STACK_OFFSET_X
+		local icon = node.icon
+		pool[layer > 0 and layer or index] = icon
+		if layer > 0 then row.stackHosts[layer] = node.host end
+		node.host:SetFrameLevel(row.selectionField:GetFrameLevel() + #REQUIRED_SPEC_STACK_ALPHA - layer + 1)
+		node.host:Show()
+		if not node.x then
+			node.x, node.size, node.alpha = x, iconSize * PROJECTION_TRANSITION_SCALE, 0
+		end
+		if not node.options or node.texture ~= entry.icon or node.classFile ~= entry.classFile
+			or node.layer ~= layer or node.active ~= active then
+			local options = {
+				ringStyle = layer > 0 and row.stackRingStyle or GF.CLASS_SPECIALIZATION_RING_STYLE,
+				size = node.size * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8),
+				iconInset = REQUIRED_SPEC_ICON_INSET * node.size / REQUIRED_SPEC_ICON_SIZE,
+				outerSize = node.size,
+				classFile = entry.classFile,
+				disabled = not active,
+				preserveDisabledAlpha = true,
+				glowAlpha = layer > 0 and REQUIRED_SPEC_STACK_RING_ALPHA or nil,
+			}
+			local applied = entry.icon and GF.UI.SetSpecializationIcon
+				and GF.UI.SetSpecializationIcon(icon, entry.icon, options)
+			if not applied then
+				self:SetProjectionAtlas(icon, GF.ROLE_ICON_ATLAS.DEFAULT, active, true, iconSize)
+			else
+				if layer > 0 and GF.UI.SetSpecializationIconHovered then
+					-- Apply the renderer's idle ring opacity without changing primary icons.
+					GF.UI.SetSpecializationIconHovered(icon, false, options)
+				end
+				icon:SetAlpha(1)
+				icon:Show()
+			end
+			options.updateColor = false
+			node.options, node.specialization = options, applied
+			node.texture, node.classFile, node.layer, node.active = entry.icon, entry.classFile, layer, active
+		end
+		paintProjectionNode(row, node)
+		targetProjectionNode(row, node, x, iconSize, REQUIRED_SPEC_STACK_ALPHA[layer] or 1, animate)
+	end
+	for _, node in ipairs(row.projectionNodes) do
+		if node.id and not wanted[node.id] then
+			-- Keep the old picture alive until it has faded out; never swap slot textures.
+			node.host:SetFrameLevel(row.selectionField:GetFrameLevel())
+			if node.targetAlpha ~= 0 or not animate then
+				targetProjectionNode(row, node, node.x,
+					node.size * PROJECTION_TRANSITION_SCALE, 0, animate)
+			end
+		end
+	end
+	row.specSelectionEmpty = #entries == 0
+	row.specSelectionCount = #entries
+	row.projectionReady, row.projectionActive = visible, active
+	local emptyActive, emptyAtlas = interactionEnabled == true, GF.ROLE_ICON_ATLAS.DEFAULT
+	if row.emptyProjectionActive ~= emptyActive or row.emptyProjectionAtlas ~= emptyAtlas then
+		for _, icon in ipairs(row.emptyIcons) do
+			self:SetProjectionAtlas(icon, emptyAtlas, emptyActive, true, MATCH_ROLE_ICON_SIZE)
+		end
+		row.emptyProjectionActive, row.emptyProjectionAtlas = emptyActive, emptyAtlas
+	end
+	row.projectionDriver:SetScript("OnUpdate", row.projectionUpdate)
+	updateProjectionMotion(row, 0)
+	refreshRequiredSpecDropdownStyle(row.dropdown)
+end
+
+function Panel:CreateRequiredSpecDropdown()
+	local row = self.matchSpecRow
+	local dropdown = GF.UI.CreateDropdownButton(row)
+	row.dropdown = dropdown
+	-- The label, flat icon row and arrow form one click target. The round
+	-- checkbox remains separate and is the only tooltip owner.
+	dropdown:SetSize(MATCH_ROW_CONTENT_W - MATCH_CHECK_W - MATCH_CHECK_LABEL_GAP, MATCH_ROW_H)
+	dropdown:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+	if dropdown.Background then dropdown.Background:Hide() end
+	if dropdown.Text then dropdown.Text:Hide() end
+	if dropdown.Arrow then dropdown.Arrow:Hide() end
+	local field = CreateFrame("Frame", nil, dropdown)
+	row.selectionField = field
+	dropdown._gfRequiredSpecField = field
+	field:SetHeight(REQUIRED_SPEC_FIELD_H)
+	field:SetPoint("LEFT", row.label, "RIGHT", MATCH_ICON_START_GAP, 0)
+	field:SetPoint("RIGHT", dropdown, "RIGHT", 0, 0)
+	-- Keep native menu/state ownership; its framed arrow stays hidden. This
+	-- native open chevron occupies the last original projection slot.
+	local arrow = field:CreateTexture(nil, "OVERLAY")
+	GF.UI.TrySetAtlas(arrow, REQUIRED_SPEC_ARROW_ATLAS, false)
+	arrow:SetSize(REQUIRED_SPEC_ARROW_W, REQUIRED_SPEC_ARROW_H)
+	arrow:SetPoint("CENTER", field, "RIGHT", -REQUIRED_SPEC_ARROW_RESERVE / 2, 0)
+	dropdown._gfRequiredSpecArrow = arrow
+	if hooksecurefunc and dropdown.OnButtonStateChanged then
+		hooksecurefunc(dropdown, "OnButtonStateChanged", refreshRequiredSpecDropdownStyle)
+	else
+		for _, event in ipairs({ "OnEnter", "OnLeave", "OnEnable", "OnDisable", "OnShow" }) do
+			dropdown:HookScript(event, refreshRequiredSpecDropdownStyle)
+		end
+	end
+	refreshRequiredSpecDropdownStyle(dropdown)
+
+	row.emptyIcons = {}
+	for index = 1, REQUIRED_SPEC_VISIBLE_COUNT do
+		local icon = self:EnsureMatchProjectionIcon(field, row.emptyIcons, index, MATCH_ROLE_ICON_SIZE)
+		icon:SetPoint("CENTER", field, "LEFT",
+			MATCH_SLOT_SIZE / 2 + (index - 1) * REQUIRED_SPEC_SLOT_PITCH, 0)
+		icon:Hide()
+	end
+	self:BindRequiredSpecMenu()
+end
+
+function Panel:BindRequiredSpecMenu()
+	local row = self.matchSpecRow
+	local view = GF.UI.SpecializationFilterDropdown
+	if not (row and row.dropdown and view) then return end
+	view:Bind(row.dropdown, {
+		title = localized("FILTER_REQUIRED_SPECS", "需求专精"),
+		animate = true,
+		getSelected = function() return self:GetState().requiredSpecIDs or {} end,
+		toggle = function(id) self:ChangeRequiredSpecs("ToggleRequiredSpec", id) end,
+		clear = function() self:ChangeRequiredSpecs("ClearRequiredSpecs") end,
+		renderSummary = function() self:UpdateRequiredSpecProjection() end,
+	})
 end
 
 function Panel:IsFilterInteractionEnabled(state)
@@ -1710,6 +1991,12 @@ function Panel:ApplyFilterInteractionState(enabled, state)
 			row.check:SetEnabled(enabled)
 			setEnabledTextColor(row.label, enabled, STYLE.bodyColor)
 		end
+	end
+	local specDropdown = self.matchSpecRow and self.matchSpecRow.dropdown
+	if specDropdown then
+		specDropdown:SetEnabled(enabled)
+		if not enabled and specDropdown.CloseMenu then specDropdown:CloseMenu() end
+		refreshRequiredSpecDropdownStyle(specDropdown)
 	end
 	setEnabledTextColor(self.matchBlockTitle, enabled)
 	if self.matchBlock then
@@ -1818,7 +2105,24 @@ function Panel:ApplyFilterInteractionState(enabled, state)
 	end
 end
 
-function Panel:Refresh(state)
+local function dungeonDisplaySource()
+	local scope = GF.MythicPlusLFGScope
+	local read = scope and (scope.GetDungeonOptions or scope.GetDungeons)
+	if type(read) ~= "function" then return end
+	local ok, options = pcall(read, scope)
+	if ok and type(options) == "table" then return options end
+end
+
+local function sameDungeonDisplaySelection(panel, state)
+	local selected, previous = state.selectedDungeonKeys, panel._dungeonDisplaySelection
+	if selected == nil then return panel._dungeonDisplayAllSelected == true end
+	if panel._dungeonDisplayAllSelected or not previous then return false end
+	for key, value in pairs(selected) do if previous[key] ~= value then return false end end
+	for key, value in pairs(previous) do if selected[key] ~= value then return false end end
+	return true
+end
+
+function Panel:Refresh(state, reason)
 	if not self.frame then
 		return
 	end
@@ -1826,7 +2130,8 @@ function Panel:Refresh(state)
 	state = type(state) == "table" and state or self:GetState()
 
 	local roleMatchEnabled = normalizeBool(state.matchPartyRoles)
-	local specMatchEnabled = normalizeBool(state.matchPartySpecs)
+	local specMatchEnabled = normalizeBool(state.requiredSpecsEnabled)
+		and next(state.requiredSpecIDs or {}) ~= nil
 	if self.matchRoleRow then
 		self.matchRoleRow.check:SetChecked(roleMatchEnabled)
 	end
@@ -1852,12 +2157,31 @@ function Panel:Refresh(state)
 	if self.scoreRow and not self.scoreRow.input:HasFocus() then
 		self.scoreRow.input:SetText(tostring(normalizeNumber(state.leaderScoreMin, 9999)))
 	end
-	local hasDungeonOptions = self:HasDungeonOptions()
-	self:UpdateDungeonDropdown(state, hasDungeonOptions)
-	self:UpdateDungeonFooter(state)
+	-- Only roster-only events can retain dungeon display work. The scope's
+	-- current array identity also catches late catalog/availability recovery;
+	-- unknown sources, manual refreshes and selection changes rebuild normally.
+	local source = reason == "roster" and self._dungeonDisplayReady and dungeonDisplaySource()
+	local reuseDungeons = source and source == self._dungeonDisplaySource
+		and sameDungeonDisplaySelection(self, state)
+	if not reuseDungeons then
+		local options = self:GetDungeonOptions()
+		local label = self:GetDungeonDropdownText(state, options)
+		local footer = self:GetDungeonFooterText(state, options)
+		self._dungeonDisplayLabel = label
+		self._dungeonDisplayReady = true
+		local previous = self._dungeonDisplaySelection or {}
+		for key in pairs(previous) do previous[key] = nil end
+		for key, value in pairs(state.selectedDungeonKeys or {}) do previous[key] = value end
+		self._dungeonDisplaySelection = previous
+		self._dungeonDisplayAllSelected = state.selectedDungeonKeys == nil
+		self:UpdateDungeonDropdown(state, self:HasDungeonOptions(), label)
+		self:UpdateDungeonFooter(state, footer)
+		self._dungeonDisplaySource = dungeonDisplaySource()
+	end
 	local interactionEnabled = self:IsFilterInteractionEnabled(state)
 	self:ApplyFilterInteractionState(interactionEnabled, state)
 	self:UpdatePartyProjection(interactionEnabled)
+	self:UpdateRequiredSpecProjection(state, interactionEnabled)
 end
 
 function Panel:SetupDungeonMenu()
@@ -1866,6 +2190,7 @@ function Panel:SetupDungeonMenu()
 	end
 	if self.dungeonDropdown.SetSelectionText then
 		self.dungeonDropdown:SetSelectionText(function()
+			if Panel._dungeonDisplayReady then return Panel._dungeonDisplayLabel end
 			return Panel:GetDungeonDropdownText()
 		end)
 	end
@@ -1905,7 +2230,7 @@ function Panel:SetupDungeonMenu()
 			local key = optionKey(option, index)
 			local label = optionLabel(option, index)
 			local dungeonKey = key
-			root:CreateCheckbox(label, function()
+			local checkbox = root:CreateCheckbox(label, function()
 				return Panel:IsDungeonSelected(dungeonKey)
 			end, function()
 				Panel:SetDungeonSelected(
@@ -1916,6 +2241,9 @@ function Panel:SetupDungeonMenu()
 					return MenuResponse.Refresh
 				end
 			end)
+			if checkbox and checkbox.SetEnabled then
+				checkbox:SetEnabled(option.available ~= false)
+			end
 		end
 	end)
 end
@@ -2014,12 +2342,12 @@ function Panel:CreateMatchBlock(parent)
 	self.matchSpecRow = createMatchRow(block, -MATCH_SPEC_ROW_TOP, localized(
 		"MPLUS_BROWSE_FILTER_MATCH_SPECS",
 		"专精"
-	), "MPLUS_BROWSE_FILTER_MATCH_SPECS_TOOLTIP",
-		"按照队内成员%s匹配",
-		"MPLUS_BROWSE_FILTER_MATCH_SPECS_TOOLTIP_TERM",
-		"专精", function(enabled)
-		Panel:SetMatchPartySpecs(enabled)
+	), "FILTER_TIP_REQUIRED_SPECS",
+		"只显示队内含任一所选专精的队伍。",
+		nil, nil, function(enabled)
+		Panel:SetRequiredSpecsEnabled(enabled)
 	end)
+	self:CreateRequiredSpecDropdown()
 	return section
 end
 
@@ -2261,10 +2589,12 @@ function Panel:CreateActionBlock(parent)
 	return block
 end
 
-function Panel:Layout()
+function Panel:Layout(force)
 	if not (self.frame and self.layoutBlocks) or self._layoutBusy then
 		return
 	end
+	local width, height = self.frame:GetWidth(), self.frame:GetHeight()
+	if force == false and width == self._layoutWidth and height == self._layoutHeight then return end
 	self._layoutBusy = true
 	local contentTop = -(HEADER_TOP_OFFSET - HEADER_H - CONTENT_TOP_GAP)
 	local topOffset = -contentTop
@@ -2305,6 +2635,7 @@ function Panel:Layout()
 		self._layoutThresholdDivider()
 	end
 
+	self._layoutWidth, self._layoutHeight = width, height
 	self._layoutBusy = nil
 end
 
@@ -2334,16 +2665,23 @@ function Panel:Init(host)
 		{ frame = self.actionBlock, height = ACTION_BLOCK_H },
 	}
 	self.frame:SetScript("OnSizeChanged", function()
-		Panel:Layout()
+		Panel:Layout(false)
 	end)
 	self:Layout()
 
 	self.frame:SetScript("OnShow", function()
 		Panel:BindController()
-		Panel:Layout()
+		Panel:Layout(false)
 		Panel:Refresh()
 	end)
 	self.frame:SetScript("OnHide", function()
+		Panel._dungeonDisplayReady = nil
+		Panel._dungeonDisplaySource = nil
+		settleProjectionMotion(Panel.matchRoleRow)
+		settleProjectionMotion(Panel.matchSpecRow)
+		if Panel.matchSpecRow and Panel.matchSpecRow.dropdown then
+			Panel.matchSpecRow.dropdown:CloseMenu()
+		end
 		if Panel.openSlotsRow and Panel.openSlotsRow.input then
 			Panel.openSlotsRow.input:ClearFocus()
 		end
@@ -2483,6 +2821,7 @@ function Panel:RefreshLocale()
 				or "重置"
 		)
 	end
+	self:BindRequiredSpecMenu()
 	self:Refresh()
 end
 

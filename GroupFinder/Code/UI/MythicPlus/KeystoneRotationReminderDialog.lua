@@ -43,10 +43,7 @@ local function resizeForText(frame)
 end
 
 local function playNoticeSound()
-	local soundPath = GF.TOP_NOTICE_TOAST_SOUND
-	if PlaySoundFile and type(soundPath) == "string" and soundPath ~= "" then
-		pcall(PlaySoundFile, soundPath, "Master")
-	end
+	if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
 end
 
 local function formatText(template, ...)
@@ -96,6 +93,7 @@ local function ensureFrame()
 	local L = GF.L or {}
 	local frame = UI.CreateSatelliteSettingsFrame({
 		name = DIALOG_NAME,
+		popupMotion = { preset = "dialog", openSound = false },
 		width = DIALOG_MIN_WIDTH,
 		height = STYLE.HEIGHT or 176,
 		title = L.MPLUS_KEYSTONE_ROTATION_DIALOG_TITLE

@@ -876,6 +876,7 @@ GF.locale_zhTW = {
 	MPLUS_BROWSE_FILTER_MATCH_TITLE = "快速篩選模式",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES = "職責",
 	MPLUS_BROWSE_FILTER_MATCH_SPECS = "專精",
+	MPLUS_BROWSE_FILTER_SELECT_SPECS = "選擇專精",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES_TOOLTIP = "按照隊內成員%s配對",
 	MPLUS_BROWSE_FILTER_MATCH_SPECS_TOOLTIP = "按照隊內成員%s配對",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES_TOOLTIP_TERM = "職責",
@@ -930,6 +931,16 @@ GF.locale_zhTW = {
 	FILTER_RAID_ROLES = "職責過濾",
 	FILTER_MPLUS_SCORE = "隊長分數",
 	FILTER_MATCH_ROLE = "職責匹配",
+	FILTER_SPECIALIZATIONS = "專精篩選",
+	FILTER_REQUIRED_SPECS = "需求專精",
+	FILTER_EXCLUDED_SPECS = "過濾專精",
+	FILTER_SPECS_SELECTED = "已選 %d 個專精",
+	FILTER_SPECS_EMPTY = "未選擇",
+	FILTER_SPECS_MULTI = "可複選",
+	FILTER_SPECS_CLEAR = "清空",
+	FILTER_SPECS_UNAVAILABLE = "專精資料暫不可用",
+	FILTER_TIP_REQUIRED_SPECS = "只顯示隊內含任一所選專精的隊伍。",
+	FILTER_TIP_EXCLUDED_SPECS = "隱藏隊內含任一所選專精的隊伍。",
 	FILTER_NOT_DECLINED = "封鎖已拒隊伍",
 	FILTER_BLOODLUST = "嗜血職責",
 	FILTER_BLOODLUST_NONE = "不篩選",
@@ -1547,6 +1558,26 @@ GF.locale_zhTW = {
 	USAGE_DETAIL_NOTICE_TITLE = "更新紀錄",
 	USAGE_DETAIL_NOTICE_EMPTY = "無通知",
 	USAGE_DETAIL_NOTICE_ENTRIES = {
+		{
+			version = "3.0.12",
+			lines = {
+				"新增：大秘境與集合石賽季副本支援需求專精和過濾專精，選擇依角色儲存。",
+				"修復：進階過濾和大秘境篩選在成員變動、模式切換、重設及資料不完整時判斷不準確的問題。",
+				"修復：角色頁人物模型未及時更新外觀的問題。",
+				"修復：主視窗邊框與內容顯示不同步的問題。",
+				"優化：減少介面重新整理、切頁和清單捲動中的重複處理與暫時記憶體配置。",
+			},
+		},
+		{
+			version = "3.0.11",
+			lines = {
+				"修復：換季及資料分步恢復時，副本選擇可能被提前清空或錯誤遷移的問題。",
+				"修復：多選副本搜尋可能遺漏隊伍，並在隊伍資料恢復或單筆更新後及時重新判斷和顯示。",
+				"修復：主視窗過度拉伸、調整縮放或切換解析度後可能超出螢幕的問題，小螢幕下自動適配顯示範圍。",
+				"修復：懸浮入口和頂部動效提示可能遮擋滑鼠提示框的問題。",
+				"優化：持續最佳化記憶體使用及已知互動細節。",
+			},
+		},
 		{
 			version = "3.0.10",
 			lines = {

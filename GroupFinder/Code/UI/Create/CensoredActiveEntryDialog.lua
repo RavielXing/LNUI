@@ -26,7 +26,6 @@ local DIALOG_BUTTON_WIDTH = 96
 local DIALOG_BUTTON_HEIGHT = GF.PANEL_BUTTON_H or 22
 local DIALOG_BUTTON_GAP = 20
 local DIALOG_BUTTON_FONT_SIZE = GF.PANEL_CONFIRM_BUTTON_FONT_SIZE or 14
-local DIALOG_MAIN_WINDOW_ALPHA = 0.64
 
 local function getPresentationState()
 	local listing = GF.RecruitmentSession
@@ -105,27 +104,12 @@ local function applyButtonFontSize(button, size)
 end
 
 local function setMainWindowAlpha(dialog, transparent)
-	local mainFrame = GF.MainFrame and GF.MainFrame.frame
-	if not (mainFrame and mainFrame.SetAlpha) then
-		return
-	end
-	if transparent then
-		local mainController = GF.MainFrame
-		if mainController and mainController.CanApplyPresentationAlpha
-			and not mainController:CanApplyPresentationAlpha()
-		then
-			return
-		end
-		if dialog._previousMainAlpha == nil then
-			dialog._previousMainAlpha = mainFrame.GetAlpha
-				and mainFrame:GetAlpha() or 1
-		end
-		mainFrame:SetAlpha(DIALOG_MAIN_WINDOW_ALPHA)
-	elseif dialog._previousMainAlpha ~= nil then
-		local previous = tonumber(dialog._previousMainAlpha) or 1
-		dialog._previousMainAlpha = nil
-		mainFrame:SetAlpha(previous)
-	end
+	local controller = GF.MainFrame
+	local mainFrame = controller and controller.frame
+	if not mainFrame then return end
+	if transparent and controller.CanApplyPresentationAlpha
+		and not controller:CanApplyPresentationAlpha() then return end
+	GF.UI.SetPanelDimmed(mainFrame, dialog, transparent)
 end
 
 local function layoutDialog(dialog)

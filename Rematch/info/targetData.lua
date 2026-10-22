@@ -2,29 +2,6 @@ local _,rematch = ...
 local L = rematch.localization
 rematch.targetData = {}
 
---[[
-    This file contains the raw data for all notable targets: tamers, pet dungeons, world quests, etc.
-
-    The format of each record in rematch.targetData.notableTargets:
-        headerID: mapID if a number, or named string otherwise; the target list headers
-        npcID: the npcID of the target
-        mapID: the mapID the target is in (at the most "zoomed-in" level)
-        expansionID: the expansion the battle is associated with (pre-MoP) or added (MoP and above)
-        questID: (optional) the questID of the quest the npc is associated with (can be nil)
-        pet1: the link-formatted string ("battlepet:speciesID:level:rarity:health:power:speed") of the first pet
-        pet2: (optional) the link-formatted string of the second pet
-        pet3: (optional) the link-formatted string of the third pet
-
-    For new targets, travel to the target, target it, and then enter a battle. Once opponent pets load:
-        /rematch targetdata
-    This will generate a formatted string to paste into this file. It will not fill in expansionID or questID,
-    those need to be manually added. Also if the target is in a dungeon/subzone, the headerID may need adjusted
-    (or the mapID); most of the time they're the same but they can be different.
-]]
-
--- the order of targets in this table is the order they will be listed. generally it should be most recent
--- content first, though one-off additions like Anthea added to Pandaria in the Shadowlands expansions is
--- added to the top of the Pandaria targets.
 rematch.targetData.notableTargets = {
     -- Isle of Dorn (2248)
     {2248,223446,2248,10,nil,"battlepet:4551:25:4:1587:297:297","battlepet:4550:25:3:1481:276:276","battlepet:4549:25:3:1481:374:276"}, -- Isle of Dorn, Collector Dyna

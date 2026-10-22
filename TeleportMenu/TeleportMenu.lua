@@ -560,35 +560,13 @@ end
 -- Loading
 --------------------------------------
 
-local function checkItemsLoaded(self)
-	if self.continuableContainer then
-		self.continuableContainer:Cancel()
-	end
-
-	self.continuableContainer = ContinuableContainer:Create()
-
-	local function LoadItems(itemTable)
-		for id, _ in ipairs(itemTable) do
-			self.continuableContainer:AddContinuable(Item:CreateFromItemID(id))
-		end
-	end
-
-	LoadItems(tpm.Wormholes)
-	LoadItems(tpm.Hearthstones)
-	LoadItems(tpm.ItemTeleports)
-
-	local allLoaded = true
-	local function OnItemsLoaded()
-		if allLoaded then
-			tpm:Setup()
-			tpm:LoadOptions()
-			self:UnregisterEvent("ADDON_LOADED")
-		else
-			checkItemsLoaded(self)
-		end
-	end
-
-	allLoaded = self.continuableContainer:ContinueOnLoad(OnItemsLoaded)
+-- 登录初始化。原 checkItemsLoaded 用 ipairs 遍历 { [id]=true } 哈希表（Wormholes /
+-- Hearthstones / ItemTeleports 均无连续整数键），实际一个物品都不会加载，纯空转，
+-- 真正的物品数据加载在 Options.lua 的 SourceItemTeleportScrollBoxes（已改为懒加载）。
+-- 因此这里直接做 UI 初始化，不再创建无用的 ContinuableContainer。
+local function OnPlayerLogin()
+	tpm:Setup()
+	tpm:LoadOptions()
 end
 
 -- Recomputes which toy/item-gated teleports are currently available and
@@ -654,18 +632,32 @@ function events:ADDON_LOADED(...)
 end
 
 function events:PLAYER_LOGIN()
-	checkItemsLoaded(f)
+	OnPlayerLogin()
 	f:UnregisterEvent("PLAYER_LOGIN")
 end
 
+-- 登录/换图/拾取期间 TOYS_UPDATED 与 BAG_UPDATE_DELAYED 会连续触发，每次都会触发
+-- RefreshAvailableTeleports -> ReloadFrames 全量重建按钮（每个 item/toy 按钮的图标
+-- 都要走 Item 加载）。把 0.35s 内的连续触发合并为一次，避免重复重建造成的内存/CPU 峰值。
+local refreshScheduled = false
+local function ScheduleItemRefresh()
+	if refreshScheduled then
+		return
+	end
+	refreshScheduled = true
+	C_Timer.After(0.35, function()
+		refreshScheduled = false
+		tpm:SyncItemPossession()
+		tpm:RefreshAvailableTeleports()
+	end)
+end
+
 function events:TOYS_UPDATED()
-	tpm:SyncItemPossession()
-	tpm:RefreshAvailableTeleports()
+	ScheduleItemRefresh()
 end
 
 function events:BAG_UPDATE_DELAYED()
-	tpm:SyncItemPossession()
-	tpm:RefreshAvailableTeleports()
+	ScheduleItemRefresh()
 end
 
 -- Debug Functions

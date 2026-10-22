@@ -675,6 +675,7 @@ function Presenter:ProjectControlState(view, arguments)
 	local panel = arguments.panel or browsePanel()
 	local capability = self:ProjectSearchCapability(view, arguments)
 	local interaction = capability.interaction
+	local selection = capability.selection
 	local searchable = capability.searchable
 	local pending = capability.pending
 	local cooldown = capability.cooldown
@@ -707,7 +708,9 @@ function Presenter:ProjectControlState(view, arguments)
 			and (locale.REFRESH or "Refresh")
 			or (locale.SEARCH or "Search"),
 		resetEnabled = self:IsBrowseMode(view) and not interaction.leaderLookup,
-		filterEnabled = interaction.enabled and searchable and not interaction.leaderLookup,
+		filterEnabled = interaction.enabled and searchable and not interaction.leaderLookup
+			and type(selection) == "table"
+			and not selection.quickSearchRoot and not selection.favoriteInstancesRoot,
 		signUpEnabled = signUpEnabled,
 		quickJoinEnabled = self:IsQuickJoinEnabled(),
 		autoJoinEnabled = self:IsAutoJoinEnabled(),
@@ -865,7 +868,7 @@ function Presenter:GetFilterClient(spec)
 		return {}
 	end
 	local ok, values = pcall(
-		filter.GetClientFilters, filter, spec.clientKey)
+		filter.GetClientFilters, filter, spec.clientKey, spec)
 	return ok and type(values) == "table" and values or {}
 end
 
@@ -1022,7 +1025,10 @@ function Presenter:SaveFilterClient(spec, values)
 	then
 		return false
 	end
-	filter:SaveCategoryClientFilters(spec.clientKey, values)
+	filter:SaveCategoryClientFilters(spec.clientKey, values, spec)
+	if spec.showSpecializationFilters then
+		invoke(GF.MythicPlusBrowseFilterPanel, "Refresh")
+	end
 	if type(filter.ApplyClientFilterRefresh) == "function" then
 		filter:ApplyClientFilterRefresh()
 	end
@@ -1048,12 +1054,14 @@ end
 function Presenter:ResetFilter(selection, renderReset)
 	selection = selection or self:GetFilterSelection()
 	local filter = GF.Filter
-	if selection and filter and type(filter.ResetCategory) == "function" then
+	if (selection or self:ResolveFilterSpec(selection))
+		and filter and type(filter.ResetCategory) == "function" then
 		filter:ResetCategory(selection)
 	end
 	if type(renderReset) == "function" then
 		renderReset()
 	end
+	invoke(GF.MythicPlusBrowseFilterPanel, "Refresh")
 	return self:ApplyFilterRefresh()
 end
 

@@ -1407,27 +1407,12 @@ function ApplicantCharacterInfo.hideApplicantCharacterInfoRows(frame)
 end
 
 local function setMainWindowDimmed(dialog, dimmed)
-	local mainController = GF.MainFrame
-	local mainFrame = mainController and mainController.frame
-	if not (mainFrame and mainFrame.SetAlpha) then
-		return
-	end
-	if dimmed then
-		if mainController.CanApplyPresentationAlpha
-			and not mainController:CanApplyPresentationAlpha()
-		then
-			return
-		end
-		if dialog._previousMainAlpha == nil then
-			dialog._previousMainAlpha = mainFrame.GetAlpha
-				and mainFrame:GetAlpha() or 1
-		end
-		mainFrame:SetAlpha(ApplicantCharacterInfo.MAIN_WINDOW_DIM_ALPHA)
-	elseif dialog._previousMainAlpha ~= nil then
-		local previous = tonumber(dialog._previousMainAlpha) or 1
-		dialog._previousMainAlpha = nil
-		mainFrame:SetAlpha(previous)
-	end
+	local controller = GF.MainFrame
+	local mainFrame = controller and controller.frame
+	if not mainFrame then return end
+	if dimmed and controller.CanApplyPresentationAlpha
+		and not controller:CanApplyPresentationAlpha() then return end
+	GF.UI.SetPanelDimmed(mainFrame, dialog, dimmed)
 end
 
 local function applyDialogTopLayer(dialog)

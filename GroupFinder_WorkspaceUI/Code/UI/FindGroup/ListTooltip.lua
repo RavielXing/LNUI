@@ -91,21 +91,11 @@ local function getColorRGB(color)
 	end
 end
 
-local function makeTooltipColor(color, fallbackR, fallbackG, fallbackB)
-	local r, g, b = getColorRGB(color)
-	r, g, b = r or fallbackR or 1, g or fallbackG or 1, b or fallbackB or 1
-	if CreateColor then
-		return CreateColor(r, g, b, 1)
-	end
-	return {
-		r = r,
-		g = g,
-		b = b,
-		GetRGB = function(self)
-			return self.r, self.g, self.b
-		end,
-	}
+local function tooltipColorRGB(color)
+	return color.r, color.g, color.b
 end
+
+local GOLD_TOOLTIP_COLOR = { r = GOLD_R, g = GOLD_G, b = GOLD_B, GetRGB = tooltipColorRGB }
 
 local function getTooltipFontString(tooltip, suffix, lineIndex)
 	if not tooltip or not suffix or not lineIndex then
@@ -144,20 +134,28 @@ local function addColoredDoubleLine(tooltip, label, value, rightColor)
 	if not tooltip or not label or value == nil then
 		return
 	end
-	local scoreColor = makeTooltipColor(rightColor, 1, 1, 1)
+	local r, g, b = getColorRGB(rightColor)
+	r, g, b = r or 1, g or 1, b or 1
 	if GameTooltip_AddColoredDoubleLine then
+		-- Blizzard reads GetRGB synchronously. Keep one scalar adapter per
+		-- tooltip, without retaining or mutating the source ColorMixin.
+		local scoreColor = tooltip._gfDoubleLineColor
+		if not scoreColor then
+			scoreColor = { GetRGB = tooltipColorRGB }
+			tooltip._gfDoubleLineColor = scoreColor
+		end
+		scoreColor.r, scoreColor.g, scoreColor.b = r, g, b
 		GameTooltip_AddColoredDoubleLine(
 			tooltip,
 			tostring(label),
 			tostring(value),
-			makeTooltipColor(nil, GOLD_R, GOLD_G, GOLD_B),
+			GOLD_TOOLTIP_COLOR,
 			scoreColor,
 			false
 		)
 		return
 	end
-	local r, g, b = getColorRGB(scoreColor)
-	tooltip:AddDoubleLine(tostring(label), tostring(value), GOLD_R, GOLD_G, GOLD_B, r or 1, g or 1, b or 1)
+	tooltip:AddDoubleLine(tostring(label), tostring(value), GOLD_R, GOLD_G, GOLD_B, r, g, b)
 end
 
 local function addLeaderScoreLine(tooltip, label, scoreText, scoreColor)

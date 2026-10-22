@@ -9,6 +9,11 @@ local function accessible(value)
 	return not GF.Compat or GF.Compat.IsAccessibleValue(value)
 end
 
+local function readableTable(value)
+	return accessible(value) and type(value) == "table"
+		and (not canaccesstable or canaccesstable(value))
+end
+
 local function writable(frame)
 	return accessible(frame) and frame
 		and not (frame.IsForbidden and frame:IsForbidden())
@@ -37,9 +42,13 @@ end
 
 function Filter:UpdateRow(button, record)
 	if not writable(button) then return end
-	if isTarget(button) then
+	local target = isTarget(button)
+	if target == nil then return end
+	if target then
 		local height = button:GetHeight()
-		if not accessible(height) or type(height) ~= "number" then return end
+		if not accessible(height) or type(height) ~= "number"
+			or height ~= height or height == math.huge or height < 0
+			or (height == 0 and not record.height) then return end
 		record.height = record.height or height
 		button:SetHeight(0)
 		button:Hide()
@@ -112,12 +121,12 @@ function Filter:Install()
 	if not hook(state, "addHook", list, "AddTextChannelButton", function(target)
 		if not state.ready then return end
 		local buttons = target.buttons
-		if accessible(buttons) and type(buttons) == "table" then self:AttachRow(state, buttons[#buttons]) end
+		if readableTable(buttons) then self:AttachRow(state, buttons[#buttons]) end
 	end) then return end
 	state.ready = true
 	-- Also cover a channel UI that was already constructed before allowed startup.
 	local buttons = list.buttons
-	if accessible(buttons) and type(buttons) == "table" then
+	if readableTable(buttons) then
 		for _, button in ipairs(buttons) do
 			if isTarget(button) then self:AttachRow(state, button) end
 		end

@@ -1431,6 +1431,7 @@ end
 
 local function invalidateFilterJobs(owner)
 	owner._filterToken = (owner._filterToken or 0) + 1
+	owner._activeFilterJob = nil
 	finishOwnedFilterScanBatch(owner)
 	if owner._activeListFilterPass then
 		releaseFilterPass(owner, owner._activeListFilterPass)
@@ -1447,7 +1448,9 @@ local function invalidateAsyncJobs(owner)
 end
 
 function Result:InvalidateAsyncJobs()
+	local interrupted = self._activeFilterJob ~= nil or self._activeSortJob ~= nil
 	invalidateAsyncJobs(self)
+	return interrupted
 end
 
 function Result:BeginActivityInfoReadPass()
@@ -1567,12 +1570,15 @@ local function filterContext()
 		selection = GF.FindGroupTab:GetSelection()
 	end
 	local spec
-	if selection and GF.FilterSpec then
-		spec = GF.FilterSpec:ResolveSpec(selection)
+	if GF.FilterSpec and type(GF.FilterSpec.ResolveSpec) == "function" then
+		local resolved = GF.FilterSpec:ResolveSpec(selection)
+		if selection or (resolved and resolved.isMythicPlusBrowse == true) then
+			spec = resolved
+		end
 	end
 	local client
 	if spec and GF.Filter then
-		client = GF.Filter:GetClientFilters(spec.clientKey)
+		client = GF.Filter:GetClientFilters(spec.clientKey, spec)
 	end
 	local database
 	if GF.Filter and GF.Filter.GetGlobalFilters then
@@ -1629,6 +1635,11 @@ local function refreshEntryPayload(entry, info)
 	end
 	entry.info = mergeStableText(entry.info, info)
 	hydrateActivity(entry, entry.info)
+	-- A fresh result payload cannot validate the previously hydrated roster.
+	-- Local re-filtering must observe members that joined, left or changed spec.
+	entry.players = nil
+	entry.hasLeaver = nil
+	entry._memberCountsLoaded = nil
 	resetDisplayCounts(entry)
 	resetBlockedIdentity(entry)
 end
@@ -1831,6 +1842,7 @@ local function finishFilterJob(job)
 		finishOwnedFilterScanBatch(job.owner, job.token)
 		return
 	end
+	if job.owner._activeFilterJob == job then job.owner._activeFilterJob = nil end
 	job.owner.resultIDs = job.output
 	job.owner.total = #job.output
 	job.owner:PruneSortInfoCache()
@@ -1951,7 +1963,7 @@ function Result:RunPostFilterPass(raw, onComplete)
 		source,
 		self.resultIDs
 	)
-	runFilterBatch({
+	local job = {
 		owner = self,
 		token = token,
 		input = source,
@@ -1970,7 +1982,9 @@ function Result:RunPostFilterPass(raw, onComplete)
 			applicationSet = applicationSet,
 		},
 		callback = onComplete,
-	})
+	}
+	self._activeFilterJob = job
+	runFilterBatch(job)
 end
 
 function Result:ApplyPostFilters(onComplete)

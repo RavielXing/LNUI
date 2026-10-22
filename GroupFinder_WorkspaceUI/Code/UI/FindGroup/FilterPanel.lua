@@ -108,6 +108,9 @@ local function resetFilterControls(content)
 		widget._gfDynamicTipActive = nil
 		if widget.Hide then widget:Hide() end
 		if widget._gfFilterDropdown then
+			if widget._gfSpecFilterDefinition then
+				GF.UI.SpecializationFilterDropdown:Release(widget)
+			end
 			if widget._gfFilterMultiDropdown and widget.SetSelectionText then
 				widget:SetSelectionText(emptyFilterSelection)
 			end
@@ -205,8 +208,7 @@ local function applyFilterOptionTextStyle(fs, checked, enabled)
 	end
 end
 
-local function styleFilterOptionRow(row, cb, tipKey, title)
-	attachTip(row, tipKey, title)
+local function styleFilterOptionRow(row, cb)
 	if not row or row._gfFilterRowStyled then
 		return
 	end
@@ -505,8 +507,9 @@ local function showFilterTip(owner, title, tip, placement)
 	GF.UI.ShowGameTooltip()
 end
 
-local function hideFilterTip()
-	if not GameTooltip then
+local function hideFilterTip(owner)
+	owner._gfDynamicTipActive = nil
+	if not GameTooltip or not GameTooltip:IsOwned(owner) then
 		return
 	end
 	if GameTooltip.SetMinimumWidth then
@@ -515,13 +518,14 @@ local function hideFilterTip()
 	GameTooltip:Hide()
 end
 
-function attachTip(widget, tipKey, title, placement)
-	if not widget then
-		return
-	end
-	widget._gfFilterTip = tipKey and { key = tipKey, title = title, placement = placement } or nil
-	if widget._gfFilterTipHooked or not (tipKey and GameTooltip) then return end
+local function bindFilterTip(widget)
+	if widget._gfFilterTipHooked or not GameTooltip then return end
 	widget:HookScript("OnEnter", function(self)
+		if self._gfRefreshDynamicTip then
+			self._gfDynamicTipActive = true
+			self:_gfRefreshDynamicTip()
+			return
+		end
 		local tip = self._gfFilterTip
 		local text = tip and (GF.L or {})[tip.key]
 		if type(text) == "string" and text ~= "" then
@@ -529,11 +533,22 @@ function attachTip(widget, tipKey, title, placement)
 		end
 	end)
 	widget:HookScript("OnLeave", hideFilterTip)
+	widget:HookScript("OnHide", hideFilterTip)
 	widget._gfFilterTipHooked = true
 end
 
+function attachTip(widget, tipKey, title, placement)
+	if not widget then return end
+	widget._gfRefreshDynamicTip = nil
+	widget._gfFilterTip = tipKey and { key = tipKey, title = title, placement = placement } or nil
+	if tipKey then bindFilterTip(widget) end
+end
+
 local function refreshDynamicFilterTip(self)
-	if self._gfRefreshDynamicTip then self:_gfRefreshDynamicTip() end
+	if self._gfDynamicTipActive and self._gfRefreshDynamicTip
+		and GameTooltip and GameTooltip:IsOwned(self) then
+		self:_gfRefreshDynamicTip()
+	end
 end
 
 local function attachDynamicTip(widget, titleFn, tipFn, placement)
@@ -548,18 +563,7 @@ local function attachDynamicTip(widget, titleFn, tipFn, placement)
 			showFilterTip(self, title, tip, placement)
 		end
 	end
-	if widget._gfDynamicTipHooked then return end
-	widget:HookScript("OnEnter", function(self)
-		if self._gfRefreshDynamicTip then
-			self._gfDynamicTipActive = true
-			refreshDynamicFilterTip(self)
-		end
-	end)
-	widget:HookScript("OnLeave", function(self)
-		self._gfDynamicTipActive = nil
-		hideFilterTip()
-	end)
-	widget._gfDynamicTipHooked = true
+	bindFilterTip(widget)
 end
 
 local function updateFilterCheckButton(cb)
@@ -616,7 +620,7 @@ local function styleCheckCell(parent, hitTarget, cb, label, labelText, tipKey, g
 	local checked = isFilterEnabled(getter())
 	cb:SetChecked(checked)
 	applyFilterOptionTextStyle(label, checked, not cb.IsEnabled or cb:IsEnabled())
-	styleFilterOptionRow(hitTarget, cb, tipKey, labelText)
+	styleFilterOptionRow(hitTarget, cb)
 	GF.UI.StyleFilterCheckButton(cb, { label = label, updateLabel = applyFilterOptionTextStyle })
 	attachTip(cb, tipKey, labelText)
 	registerCheckSync(parent, cb, getter)
@@ -758,7 +762,6 @@ local function addRangeRow(parent, label, y, client, enKey, minKey, maxKey, tipK
 	end
 	local minBox = createNumberInput(row, client[minKey], 4)
 	minBox:SetPoint("RIGHT", row, "RIGHT", -4 - RANGE_BOX_W - RANGE_DASH_W - 2 * RANGE_DASH_INSET_X, 0)
-	attachTip(minBox, tipKey, label)
 	local dash = acquireFilterFontString(row, "GameFontHighlightSmall")
 	dash:SetPoint("LEFT", minBox, "RIGHT", RANGE_DASH_INSET_X, 0)
 	dash:SetWidth(RANGE_DASH_W)
@@ -767,7 +770,6 @@ local function addRangeRow(parent, label, y, client, enKey, minKey, maxKey, tipK
 	applyFilterTextStyle(dash)
 	local maxBox = createNumberInput(row, client[maxKey], 4)
 	maxBox:SetPoint("LEFT", dash, "RIGHT", RANGE_DASH_INSET_X, 0)
-	attachTip(maxBox, tipKey, label)
 	local function commit()
 		local enabled = toFilterBool(cb:GetChecked())
 		local minimum = tonumber(minBox:GetText()) or 0
@@ -845,7 +847,6 @@ local function addRoleThresholdRow(parent, label, y, client, enKey, minKey, maxK
 	decrementBtn:SetPoint("RIGHT", thresholdBox, "LEFT", -ROLE_THRESHOLD_BUTTON_GAP, 0)
 	local incrementBtn = createRoleThresholdStepButton(row, "right")
 	incrementBtn:SetPoint("LEFT", thresholdBox, "RIGHT", ROLE_THRESHOLD_BUTTON_GAP, 0)
-	local tipWidgets = {}
 	local function roleTip()
 		local L = GF.L or {}
 		local template = L[tipKey]
@@ -856,13 +857,6 @@ local function addRoleThresholdRow(parent, label, y, client, enKey, minKey, maxK
 		local coloredValue = string.format("|cff00ff00%d|r", value)
 		local ok, text = pcall(string.format, template, coloredValue)
 		return ok and text or template
-	end
-	local function refreshActiveRoleTips()
-		for _, widget in ipairs(tipWidgets) do
-			if widget and widget._gfDynamicTipActive and widget._gfRefreshDynamicTip then
-				widget:_gfRefreshDynamicTip()
-			end
-		end
 	end
 	local function setThreshold(value, save)
 		local threshold = normalizeRoleThreshold(value)
@@ -877,7 +871,7 @@ local function addRoleThresholdRow(parent, label, y, client, enKey, minKey, maxK
 		end
 		updateFilterCheckButton(cb)
 		updateRoleThresholdStepButtons(decrementBtn, incrementBtn, threshold)
-		refreshActiveRoleTips()
+		refreshDynamicFilterTip(cb)
 	end
 	local function commit()
 		setThreshold(thresholdBox:GetText(), true)
@@ -893,15 +887,10 @@ local function addRoleThresholdRow(parent, label, y, client, enKey, minKey, maxK
 	end)
 	bindNumberCommit(thresholdBox, commit)
 	styleCheckCell(parent, row, cb, fs, label, nil, enabledGetter)
-	attachDynamicTip(row, label, roleTip)
-	attachDynamicTip(thresholdBox, label, roleTip)
 	attachDynamicTip(cb, label, roleTip)
-	attachDynamicTip(decrementBtn, label, roleTip)
-	attachDynamicTip(incrementBtn, label, roleTip)
-	tipWidgets = { row, thresholdBox, cb, decrementBtn, incrementBtn }
 	if not thresholdBox._gfDynamicTipTextHooked then
-		thresholdBox:HookScript("OnTextChanged", function(self)
-			if self._gfDynamicTipActive then refreshDynamicFilterTip(self) end
+		thresholdBox:HookScript("OnTextChanged", function()
+			refreshDynamicFilterTip(cb)
 		end)
 		thresholdBox._gfDynamicTipTextHooked = true
 	end
@@ -980,7 +969,7 @@ local function createRoleFilterModeDropdown(parent, client, onSave, tipTitle)
 	return dd
 end
 
-local function addCompactSectionDropdownHeader(parent, title, y, dropdown, tipKey)
+local function addCompactSectionDropdownHeader(parent, title, y, dropdown)
 	local fs = acquireFilterFontString(parent, "GameFontNormal")
 	local titleY = y == -FILTER_CONTENT_TOP_PADDING and y or y - SECTION_TOP_GAP
 	local dropdownTopY = titleY + (FILTER_COMPACT_HEADER_DROPDOWN_H - SECTION_TITLE_H) / 2
@@ -998,7 +987,6 @@ local function addCompactSectionDropdownHeader(parent, title, y, dropdown, tipKe
 
 	dropdown:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, dropdownTopY)
 	fs:SetPoint("TOPRIGHT", dropdown, "TOPLEFT", -6, 0)
-	attachTip(fs, tipKey, title)
 
 	-- Reserve the independent 24px dropdown height.
 	-- Reserve its full height so the first option cannot overlap its lower edge.
@@ -1008,7 +996,7 @@ end
 local function addRoleFilterModeHeader(parent, title, y, client, onSave)
 	local dropdown = createRoleFilterModeDropdown(parent, client, onSave, title)
 	return addCompactSectionDropdownHeader(
-		parent, title, y, dropdown, "FILTER_TIP_ROLE_MODE")
+		parent, title, y, dropdown)
 end
 
 local function pcallFirst(fn, ...)
@@ -1128,6 +1116,141 @@ function FP:OnFocusSyncUpdate()
 	end
 end
 
+local function installFilterPanelMotion(owner, frame)
+	-- Share the specialization menu's tuning, without the generic dialog's
+	-- vertical reveal or a second animation/sound owner.
+	local style = GF.SPECIALIZATION_FILTER_STYLE.motion
+	local motion = { style = style, offset = 0, alpha = 1, direction = 1 }
+	local nativeHide = frame.Hide
+	local driver = CreateFrame("Frame", nil, frame)
+	motion.driver = driver
+	-- Keep only blank records between exits; the pool follows this panel's
+	-- control high-water mark without retaining retired widget references.
+	local suspendedInput, inputPool = {}, {}
+	local inputMethods = {
+		{ "IsMouseClickEnabled", "EnableMouseClicks" },
+		{ "IsMouseMotionEnabled", "EnableMouseMotion" },
+		{ "IsMouseWheelEnabled", "EnableMouseWheel" },
+	}
+	local function restoreInput()
+		for index = 1, #suspendedInput do
+			local entry = suspendedInput[index]
+			for methodIndex, pair in ipairs(inputMethods) do
+				if entry[methodIndex + 3] then
+					entry.frame[pair[2]](entry.frame, entry[methodIndex])
+				end
+				entry[methodIndex], entry[methodIndex + 3] = nil, nil
+			end
+			entry.frame = nil
+			suspendedInput[index] = nil
+		end
+	end
+	local suspendInput
+	local function suspendChildren(...)
+		for index = 1, select("#", ...) do suspendInput((select(index, ...))) end
+	end
+	suspendInput = function(widget)
+		if widget.CloseMenu then widget:CloseMenu() end
+		if widget.IsObjectType and widget:IsObjectType("EditBox") then widget:ClearFocus() end
+		local index = #suspendedInput + 1
+		local entry = inputPool[index]
+		if not entry then entry = {}; inputPool[index] = entry end
+		entry.frame = widget
+		suspendedInput[index] = entry
+		for methodIndex, pair in ipairs(inputMethods) do
+			local read, write = pair[1], pair[2]
+			if widget[read] and widget[write] then
+				entry[methodIndex] = widget[read](widget)
+				entry[methodIndex + 3] = true
+				widget[write](widget, false)
+			end
+		end
+		if widget.GetChildren then suspendChildren(widget:GetChildren()) end
+	end
+	local function centerX(widget)
+		if not (widget and widget.GetCenter and widget.GetEffectiveScale) then return end
+		local x, scale = widget:GetCenter(), widget:GetEffectiveScale()
+		if issecretvalue and (issecretvalue(x) or issecretvalue(scale)) then return end
+		if type(x) == "number" and type(scale) == "number" then return x * scale end
+	end
+	local function render()
+		frame:SetPoint("TOPLEFT", owner.mainFrame, "TOPRIGHT", 2 + motion.offset, 0)
+		frame:SetPoint("BOTTOMLEFT", owner.mainFrame, "BOTTOMRIGHT", 2 + motion.offset, 0)
+		frame:SetAlpha(motion.alpha)
+		if GF.WorkspaceBar and GF.WorkspaceBar.SyncFilterMotion then
+			GF.WorkspaceBar:SyncFilterMotion(frame, motion)
+		end
+	end
+	function motion:Reset()
+		driver:SetScript("OnUpdate", nil)
+		self.target, self.pending = nil, nil
+		self.offset, self.alpha = 0, 1
+		restoreInput()
+		render()
+	end
+	function motion:HideImmediately()
+		driver:SetScript("OnUpdate", nil)
+		self.offset, self.alpha = 0, 0
+		render()
+		nativeHide(frame)
+		self:Reset()
+	end
+	local function advance(_, elapsed)
+		local main = owner.mainFrame
+		if main and main.IsShown and not main:IsShown() then
+			motion:HideImmediately()
+			return
+		end
+		if motion.pending then
+			-- Satellite scaling and screen clamping finish in native OnShow.
+			local x, mainX = centerX(frame), centerX(main)
+			motion.direction = x and mainX and x < mainX and -1 or 1
+			motion.offset = -style.distance * motion.direction
+			motion.fromOffset, motion.pending = motion.offset, nil
+		end
+		motion.elapsed = math.min(motion.duration, motion.elapsed + elapsed)
+		local progress = motion.duration > 0 and motion.elapsed / motion.duration or 1
+		local eased = 1 - (1 - progress) ^ 3
+		local targetOffset = motion.target == 1 and 0 or -style.distance * motion.direction
+		motion.offset = motion.fromOffset + (targetOffset - motion.fromOffset) * eased
+		motion.alpha = motion.fromAlpha + (motion.target - motion.fromAlpha) * eased
+		render()
+		if progress >= 1 then
+			if motion.target == 0 then motion:HideImmediately() else motion:Reset() end
+		end
+	end
+	local function transition(target)
+		motion.fromOffset, motion.fromAlpha = motion.offset, motion.alpha
+		motion.target, motion.elapsed = target, 0
+		motion.duration = target == 1 and style.openDuration or style.closeDuration
+		driver:SetScript("OnUpdate", advance)
+	end
+	function motion:Open(fresh)
+		if self.target == 1 then return end
+		restoreInput()
+		if fresh then
+			self.offset, self.alpha, self.pending = 0, 0, true
+			render()
+		end
+		transition(1)
+	end
+	function motion:Close()
+		local main = owner.mainFrame
+		if not frame:IsShown() or self.alpha == 0 or (main and main.IsShown and not main:IsShown()) then
+			self:HideImmediately()
+			return
+		end
+		if self.target == 0 then return end
+		suspendInput(frame)
+		transition(0)
+	end
+	function motion:IsClosing() return self.target == 0 end
+	-- X, toggle and UISpecialFrames Escape all use the same lifecycle.
+	frame.Hide = function() owner:Hide() end
+	frame:HookScript("OnHide", function() motion:Reset() end)
+	return motion
+end
+
 local function createFilterPanelFrame(mainFrame, title)
 	local frame = CreateFrame("Frame", "GroupFinderAddonFilterFrame", UIParent, "SettingsFrameTemplate")
 	frame:SetSize(PANEL_W, mainFrame:GetHeight())
@@ -1136,6 +1259,7 @@ local function createFilterPanelFrame(mainFrame, title)
 	frame:Hide()
 	GF.UI.InstallSatelliteFrame(frame, {
 		levelOffset = 0, raise = false, toplevel = true, followMainRaise = true,
+		popupMotion = false,
 	})
 	GF.UI.ApplySettingsFrameChrome(frame, title)
 	GF.UI.InstallBodyBackground(frame, { layout = "filter", style = "panelBackplate" })
@@ -1256,6 +1380,7 @@ function FP:Init(mainFrame)
 	local L = GF.L or {}
 	local frame = createFilterPanelFrame(mainFrame, L.FILTER_ADVANCED or "Filter")
 	self.frame = frame
+	self.motion = installFilterPanelMotion(self, frame)
 	frame._gfOnSatelliteFrameLayersApplied = function()
 		FP:SyncFrameLevels()
 		if GF.WorkspaceBar and GF.WorkspaceBar.RefreshAnchor then
@@ -1436,7 +1561,7 @@ local function addChoiceDropdownHeader(parent, y, definition)
 	local dropdown = createChoiceDropdown(parent, definition, 104,
 		FILTER_COMPACT_HEADER_DROPDOWN_H)
 	return addCompactSectionDropdownHeader(
-		parent, definition.title, y, dropdown, definition.tipKey)
+		parent, definition.title, y, dropdown)
 end
 
 local function multiSelectRefreshResponse()
@@ -1566,6 +1691,58 @@ local function sequentialValues(first, last)
 	return values
 end
 
+local function addSpecializationFilter(parent, y, definition, client, save)
+	local row = createFilterRow(parent, y, nil, "specializationFilterRow")
+	local cb, label = createCheckCell(row, definition.title, getSingleValueLabelWidth())
+	local dropdown = acquireFilterDropdown(row, "specializationDropdown", function()
+		return GF.UI.CreateDropdownButton(row)
+	end)
+	dropdown._gfFilterMultiDropdown = true
+	dropdown:SetSize(104, FILTER_COMPACT_HEADER_DROPDOWN_H)
+	dropdown:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+	label:SetPoint("RIGHT", dropdown, "LEFT", -6, 0)
+	local function getSelected()
+		local values = client[definition.valuesKey]
+		return type(values) == "table" and values or {}
+	end
+	local function enabled() return client[definition.enabledKey] == true end
+	local view = GF.UI.SpecializationFilterDropdown
+	local function refresh()
+		cb:SetChecked(enabled())
+		updateFilterCheckButton(cb)
+		view:Refresh(dropdown)
+	end
+	cb:SetScript("OnClick", function()
+		client[definition.enabledKey] = toFilterBool(cb:GetChecked())
+		save()
+		refresh()
+	end)
+	styleCheckCell(parent, row, cb, label, definition.title, definition.tip, enabled)
+	view:Bind(dropdown, {
+		title = definition.title,
+		animate = true,
+		getSelected = getSelected,
+		toggle = function(id)
+			local updated = GF.FilterEngine:ToggleSpecializationFilter(client, definition.valuesKey, id)
+			for field, value in pairs(updated) do client[field] = value end
+			save()
+			-- A selection can move out of the opposite dropdown. Refresh both
+			-- summaries and enable checks without rebuilding the open menu.
+			for _, entry in ipairs(parent._gfSync.dropdowns) do
+				if entry.dd._gfSpecFilterDefinition then entry.syncFn() end
+			end
+		end,
+		clear = function()
+			client[definition.valuesKey] = {}
+			client[definition.enabledKey] = false
+			save()
+			refresh()
+		end,
+	})
+	registerDropdownSync(parent, dropdown, nil, refresh)
+	return y - CHECKBOX_ROW_H
+end
+
 local function boundAccessors(target, key, save, invert)
 	local function getValue()
 		if invert then
@@ -1661,7 +1838,6 @@ local function addGroupMinimumItemLevelAdmission(parent, y, target, key, save)
 		refreshStatus()
 	end)
 	styleCheckCell(parent, row, cb, label, labelText, tipKey, getter)
-	attachTip(value, tipKey, labelText)
 	local sync = parent._gfSync
 	if sync then
 		sync.statuses[#sync.statuses + 1] = refreshStatus
@@ -1892,6 +2068,20 @@ function FP:BuildContent()
 				self:RebuildIfNeeded(true)
 			end,
 		})
+	end
+
+	if spec and spec.showSpecializationFilters then
+		y = addSectionTitle(parent, L.FILTER_SPECIALIZATIONS or "Specializations", y)
+		y = addSpecializationFilter(parent, y, {
+			title = L.FILTER_REQUIRED_SPECS or "Required specs",
+			valuesKey = "requiredSpecIDs", enabledKey = "requiredSpecsEnabled",
+			tip = "FILTER_TIP_REQUIRED_SPECS",
+		}, self.client, saveClient)
+		y = addSpecializationFilter(parent, y, {
+			title = L.FILTER_EXCLUDED_SPECS or "Excluded specs",
+			valuesKey = "excludedSpecIDs", enabledKey = "excludedSpecsEnabled",
+			tip = "FILTER_TIP_EXCLUDED_SPECS",
+		}, self.client, saveClient)
 	end
 
 	local showRequirements = spec and (spec.showMatchRole or spec.showNeedsMyClass or spec.showHasTankHeal)
@@ -2193,19 +2383,16 @@ function FP:AnchorToMain()
 	end
 	frame:SetHeight(main:GetHeight())
 	frame:ClearAllPoints()
-	frame:SetPoint("TOPLEFT", main, "TOPRIGHT", 2, 0)
-	frame:SetPoint("BOTTOMLEFT", main, "BOTTOMRIGHT", 2, 0)
+	local offset = self.motion and self.motion.offset or 0
+	frame:SetPoint("TOPLEFT", main, "TOPRIGHT", 2 + offset, 0)
+	frame:SetPoint("BOTTOMLEFT", main, "BOTTOMRIGHT", 2 + offset, 0)
 	if GF.UI and GF.UI.ApplySatelliteFrameLayers then
 		GF.UI.ApplySatelliteFrameLayers()
 	end
 end
 
 function FP:Toggle()
-	self:Init(self.mainFrame or (GF.MainFrame and GF.MainFrame.frame))
-	if not self.frame then
-		return
-	end
-	local action = self.frame:IsShown() and self.Hide or self.Show
+	local action = self:IsShown() and self.Hide or self.Show
 	action(self)
 end
 
@@ -2219,13 +2406,19 @@ local function prepareFilterPanelForShow(panel, frame)
 end
 
 function FP:Show()
+	local projection = ControlsPresenter:ProjectControlState(GF.SubtitleBar)
+	if not projection.filterEnabled then
+		self:Hide()
+		return
+	end
 	self:Init(self.mainFrame or (GF.MainFrame and GF.MainFrame.frame))
 	local frame = self.frame
 	if not frame then
 		return
 	end
-	local shouldPlaySound = not frame:IsShown()
+	local shouldPlaySound = not self:IsShown()
 	prepareFilterPanelForShow(self, frame)
+	if shouldPlaySound and self.motion then self.motion:Open(not frame:IsShown()) end
 	frame:Show()
 	if shouldPlaySound and GF.UI and GF.UI.PlayUISound then
 		GF.UI.PlayUISound("open")
@@ -2237,8 +2430,8 @@ function FP:Hide()
 	if not frame then
 		return
 	end
-	local shouldPlaySound = frame:IsShown()
-	frame:Hide()
+	local shouldPlaySound = self:IsShown()
+	if self.motion then self.motion:Close() else frame:Hide() end
 	if shouldPlaySound and GF.UI and GF.UI.PlayUISound then
 		GF.UI.PlayUISound("close")
 	end
@@ -2249,5 +2442,5 @@ function FP:IsShown()
 	if not frame then
 		return nil
 	end
-	return frame:IsShown()
+	return frame:IsShown() and not (self.motion and self.motion:IsClosing())
 end

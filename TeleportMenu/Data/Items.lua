@@ -190,8 +190,11 @@ function tpm:UpdateAvailableItemTeleports()
 	local AvailableItemTeleports = {}
 
 	for id, _ in pairs(tpm.ItemTeleports) do
-		local isToy = select(1, C_ToyBox.GetToyInfo(id)) ~= nil
+		-- 先做低成本判定：只有"已拥有 + 可用 + 已启用"的物品才查询玩具信息。
+		-- 原实现无条件对 130+ 个物品调用 C_ToyBox.GetToyInfo，数据未缓存时会触发
+		-- 大量玩具数据加载，是登录后内存飙高、随后才回落的原因之一。
 		if tpm:IsItemTeleportOwned(id) and tpm:CanUseItemTeleport(id) and tpm:GetOptions()[id] == true then
+			local isToy = select(1, C_ToyBox.GetToyInfo(id)) ~= nil
 			cachedToys[id] = isToy
 			table.insert(AvailableItemTeleports, id)
 		end

@@ -103,8 +103,7 @@ local function getKeystoneLinkFields(keystoneLink)
 	return fields
 end
 
-local function resolveDisplayLevelAndTrack(keystoneLink, fallbackLevel)
-	local fields = getKeystoneLinkFields(keystoneLink)
+local function resolveDisplayLevelAndTrack(fields, fallbackLevel)
 	if type(fields) ~= "table" then
 		return tonumber(fallbackLevel), nil
 	end
@@ -131,8 +130,7 @@ local function resolveDisplayLevelAndTrack(keystoneLink, fallbackLevel)
 	return tonumber(fallbackLevel), nil
 end
 
-local function resolveChallengeModeID(keystoneLink, fallbackChallengeModeID)
-	local fields = getKeystoneLinkFields(keystoneLink)
+local function resolveChallengeModeID(fields, fallbackChallengeModeID)
 	local linkChallengeModeID = fields and tonumber(fields[2])
 	if linkChallengeModeID and linkChallengeModeID > 0 then
 		return linkChallengeModeID
@@ -229,14 +227,15 @@ function Cache:Refresh(reason)
 	end
 	local ownedChallengeModeID, ownedLevel = challengeModeID, level
 	local keystoneLink, bagScanReady = scanKeystoneLink()
-	challengeModeID = resolveChallengeModeID(keystoneLink, challengeModeID)
-	local displayLevel, keyUpgradeTrack = resolveDisplayLevelAndTrack(keystoneLink, level)
+	-- All three interpretations use this sample's link; do not retain it across refreshes.
+	local fields = getKeystoneLinkFields(keystoneLink)
+	challengeModeID = resolveChallengeModeID(fields, challengeModeID)
+	local displayLevel, keyUpgradeTrack = resolveDisplayLevelAndTrack(fields, level)
 	if displayLevel and displayLevel > 0 then
 		level = displayLevel
 	end
 	-- UI may use the bag's newer value while the owned-key APIs catch up. Chat
 	-- needs independent agreement; never erase that disagreement by fallback.
-	local fields = getKeystoneLinkFields(keystoneLink)
 	local linkLevel = fields and tonumber(fields[3])
 	local announcementReady = keystoneLink ~= nil
 		and ownedChallengeModeID ~= nil and ownedChallengeModeID > 0

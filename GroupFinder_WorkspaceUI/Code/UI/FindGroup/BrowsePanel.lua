@@ -60,8 +60,7 @@ local function clearReusableTable(values)
 end
 
 local function selectionFilterContext(selection)
-	local spec = selection
-		and ControlsPresenter:ResolveFilterSpec(selection) or nil
+	local spec = ControlsPresenter:ResolveFilterSpec(selection)
 	return spec,
 		spec and ControlsPresenter:GetFilterClient(spec) or nil,
 		ControlsPresenter:GetFilterGlobal(spec)
@@ -948,7 +947,12 @@ function Panel:OnSearchResultUpdated(resultID)
 	end
 	local membership = GF.Search and GF.Search.RevalidateAggregatedResult
 		and GF.Search:RevalidateAggregatedResult(resultID) or nil
-	if membership == "removed" then
+	local resultState = GF.Result
+	local belongsToSnapshot = resultState and resultState:IsFrozenResult(resultID)
+	if membership == "removed" or membership == "added"
+		or (not belongsToSnapshot
+			and (membership == "matched" or membership == "unknown"))
+	then
 		self._resolvedResultToken = nil
 		self:UpdateSearchHint()
 		if self:ShouldProcessSearchUpdates() then
@@ -962,8 +966,6 @@ function Panel:OnSearchResultUpdated(resultID)
 		end
 		return
 	end
-	local resultState = GF.Result
-	local belongsToSnapshot = resultState and resultState:IsFrozenResult(resultID)
 	if not belongsToSnapshot then
 		return
 	end
@@ -2002,7 +2004,7 @@ function Panel:OnBrowseShown()
 	self:CancelListenHoldTimer()
 	self:RequestRaidProgressRefresh(0)
 	local expired = self._listenHoldExpired
-	local reapplyClientFilters = self._clientFiltersDirty == true
+	local reapplyClientFilters = self._clientFiltersDirty == true or expired == true
 	self._clientFiltersDirty = nil
 	local resumedSearch = self:ResumeSearchListening()
 	if self._resultsDirty then
@@ -2088,9 +2090,14 @@ function Panel:OnBrowseHidden()
 	self:DiscardManualDeclineRefresh()
 	local retainsResults = not abandonedPendingSearch
 		and self:HasRefreshableBrowseSource()
+	local pendingResultUpdate = self._pendingFullRefresh == true
+		or self._refreshDebounce ~= nil or self._rowUpdateTimer ~= nil
+		or (self._pendingRowUpdates and next(self._pendingRowUpdates) ~= nil)
 	if GF.Result and type(GF.Result.InvalidateAsyncJobs) == "function" then
-		GF.Result:InvalidateAsyncJobs()
-		if retainsResults then
+		local interrupted = GF.Result:InvalidateAsyncJobs()
+		-- Completed projections need no new filter/sort pass on an ordinary
+		-- tab visit. An older owner with no report remains conservative.
+		if retainsResults and interrupted ~= false then
 			self._clientFiltersDirty = true
 		end
 	end
@@ -2112,6 +2119,11 @@ function Panel:OnBrowseHidden()
 		"CancelSearchCooldownTimer",
 	}) do
 		self[method](self)
+	end
+	if retainsResults and pendingResultUpdate then
+		-- CancelRefreshTimer releases the queued row IDs and debounce. Preserve
+		-- their invalidation so a quick tab switch cannot consume a real update.
+		self._resultsDirty, self._pendingFullRefresh = true, true
 	end
 	self:EndSearchUI()
 end
@@ -2213,11 +2225,34 @@ end
 
 -- Layout -------------------------------------------------------------------
 
+local function browseViewportGeometry(panel)
+	local list = panel.scrollList
+	local box = list and list.GetScrollBox and list:GetScrollBox()
+	if not (box and box.GetWidth and box.GetHeight) then return end
+	local width, height = box:GetWidth(), box:GetHeight()
+	if not (width and width > 1 and height and height > 1) then return end
+	local rowHeight = GF.GetBrowseRowH and GF.GetBrowseRowH() or GF.BROWSE_ROW_H or 34
+	return box, width, height, rowHeight
+end
+
+local function browseViewportIsCurrent(panel, box, width, height, rowHeight, signature)
+	return box ~= nil and signature ~= nil and panel._layoutViewport == box
+		and panel._layoutViewportW == width and panel._layoutViewportH == height
+		and panel._layoutViewportRowH == rowHeight
+		and panel._layoutViewportSig == signature
+end
+
 function Panel:RefreshScrollViewport()
 	local list = self.scrollList
+	local box, width, height, rowHeight = browseViewportGeometry(self)
+	local signature = box and self:GetRelayoutSig() or nil
+	if browseViewportIsCurrent(self, box, width, height, rowHeight, signature) then return end
 	if list and list.dataProvider and list.RetainScrollPosition then
 		list:RetainScrollPosition()
 	end
+	self._layoutViewport, self._layoutViewportW, self._layoutViewportH,
+		self._layoutViewportRowH = browseViewportGeometry(self)
+	self._layoutViewportSig = self._layoutViewport and self:GetRelayoutSig() or nil
 end
 
 function Panel:UpdateScrollWidth()
@@ -2259,6 +2294,24 @@ function Panel:ScheduleRelayout()
 end
 
 function Panel:RefreshLayoutIfReady(attempt)
+	if (tonumber(attempt) or 0) > 5 then return end
+	local mainWindow = GF.MainFrame and GF.MainFrame.frame
+	if mainWindow and mainWindow:IsShown()
+		and (not self.parent or self.parent:IsShown())
+		and not (self._frameResizing or GF._frameResizing)
+	then
+		local box, width, height, rowHeight = browseViewportGeometry(self)
+		if box then
+			local signature = self:GetRelayoutSig()
+			if signature and signature == self._relayoutSig
+				and browseViewportIsCurrent(self, box, width, height, rowHeight, signature)
+			then return end
+			-- Rebuild reassigns the native provider and rebinds visible rows.
+			-- Stable tab visits need neither; real changes get one layout pass.
+			self:Relayout({ force = true })
+			return
+		end
+	end
 	if GF.UI and GF.UI.RefreshListLayoutIfReady then
 		GF.UI.RefreshListLayoutIfReady(self, attempt)
 	end
@@ -3295,7 +3348,7 @@ function Panel:SignUp()
 end
 
 function Panel:Show()
-	if GF.ApplicationService then GF.ApplicationService:ReconcileApplications(true) end
+	if GF.ApplicationService then GF.ApplicationService:ReconcileApplications(true, false) end
 	if self.parent then
 		self.parent:Show()
 	end

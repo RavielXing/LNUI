@@ -12,7 +12,7 @@ function GF.UI.CreateCountTransition(parent, onTextChanged)
 	local driver = CreateFrame("Frame", nil, parent)
 	driver:SetAllPoints(parent)
 	local states = {}
-	local fadeOut, fadeIn = 0.07, 0.13
+	local fadeOut, fadeIn = GF.UI_MOTION.count.fadeOut, GF.UI_MOTION.count.fadeIn
 	local function paint(text, state)
 		text:SetText(state.target)
 		state.value = state.target
@@ -1796,25 +1796,107 @@ end
 
 -- 列表行背景渲染见 RowBackground.lua。
 -- 职业与专精图标渲染见 SpecializationIcon.lua。
-local UI_SOUND_BY_KIND = {
-	open = "IG_CHARACTER_INFO_OPEN",
-	close = "IG_CHARACTER_INFO_CLOSE",
-	tab = "IG_CHARACTER_INFO_TAB",
-	pageTurn = "IG_ABILITY_PAGE_TURN",
-	check = "IG_MAINMENU_OPTION_CHECKBOX_ON",
-	cancelQueue = "LFG_DENIED",
-	success = "UI_SCENARIO_STAGE_END",
-}
+local UI_SOUND_BY_KIND = GF.UI_SOUND_KITS
+
+local function resolveUISoundKit(value)
+	if type(value) == "number" then return value end
+	if type(value) == "string" then return _G.SOUNDKIT and _G.SOUNDKIT[value] end
+end
+
+local function getUISoundKit(kind)
+	local entry = UI_SOUND_BY_KIND[kind or ""]
+	if type(entry) == "table" then
+		for _, value in ipairs(entry) do
+			local sound = resolveUISoundKit(value)
+			if sound then return sound end
+		end
+	else
+		return resolveUISoundKit(entry)
+	end
+end
+GF.UI.GetUISoundKit = getUISoundKit
 
 function GF.UI.PlayUISound(kind)
 	if not PlaySound then
-		return
+		return false
 	end
-	local key = UI_SOUND_BY_KIND[kind or ""]
-	local sound = key and _G.SOUNDKIT and _G.SOUNDKIT[key]
+	local sound = getUISoundKit(kind)
 	if sound then
-		pcall(PlaySound, sound)
+		local ok, played, handle = pcall(PlaySound, sound, GF.UI_SOUND_STYLE.kitChannel)
+		return ok and played == true, ok and handle or nil
 	end
+	return false
+end
+
+-- Only addon-owned surfaces, or a currently acquired addon menu, call this.
+-- Released native menu frames keep no active sound lease for later pool users.
+function GF.UI.SetPopupSoundShown(frame, shown, options)
+	if not frame then return end
+	options = options or frame._gfPopupSoundOptions or {}
+	if options.sound == false or frame._gfPopupSoundShown == shown then return end
+	if not shown and not frame._gfPopupSoundShown then return end
+	frame._gfPopupSoundShown = shown
+	local kind
+	if shown then kind = options.openSound else kind = options.closeSound end
+	if kind ~= false then GF.UI.PlayUISound(kind or (shown and "open" or "close")) end
+end
+
+function GF.UI.InstallPopupSounds(frame, options)
+	if not (frame and type(frame.HookScript) == "function") then return false end
+	frame._gfPopupSoundOptions = options or {}
+	if frame._gfPopupSoundsInstalled then return true end
+	frame._gfPopupSoundsInstalled = true
+	frame:HookScript("OnShow", function(owner)
+		GF.UI.SetPopupSoundShown(owner, true)
+	end)
+	frame:HookScript("OnHide", function(owner)
+		GF.UI.SetPopupSoundShown(owner, false)
+	end)
+	return true
+end
+
+function GF.UI.PlayCheckButtonSound(button, checked)
+	if button and button.IsEnabled and not button:IsEnabled() then return false end
+	if checked == nil then
+		if not (button and type(button.GetChecked) == "function") then return false end
+		checked = button:GetChecked()
+	end
+	if issecretvalue and issecretvalue(checked) then return false end
+	return GF.UI.PlayUISound(checked and "check" or "uncheck")
+end
+
+local function playCheckButtonClickSound(button, mouseButton, down)
+	if down or (mouseButton and mouseButton ~= "LeftButton") then return end
+	GF.UI.PlayCheckButtonSound(nil, button:GetChecked())
+end
+
+-- These are addon-owned controls. Keep feedback in their final click handler:
+-- a later SetScript replaces an earlier extrinsic HookScript on the client.
+local function installOwnedClickSound(button, play)
+	if not (button and type(button.SetScript) == "function") then return false end
+	if button._gfClickSoundSetScript then return true end
+	local nativeSetScript = button.SetScript
+	button._gfClickSoundSetScript = nativeSetScript
+	button.SetScript = function(self, event, callback, ...)
+		if event == "OnClick" and callback then
+			local onClick = callback
+			callback = function(control, mouseButton, down, ...)
+				local audible = not down
+					and (not mouseButton or mouseButton == "LeftButton")
+					and (not control.IsEnabled or control:IsEnabled())
+				onClick(control, mouseButton, down, ...)
+				if audible then play(control, mouseButton, down) end
+			end
+		end
+		return nativeSetScript(self, event, callback, ...)
+	end
+	local onClick = button.GetScript and button:GetScript("OnClick")
+	button:SetScript("OnClick", onClick or function() end)
+	return true
+end
+
+function GF.UI.InstallCheckButtonSounds(button)
+	return installOwnedClickSound(button, playCheckButtonClickSound)
 end
 
 local function snapCheckTexture(texture)
@@ -2080,6 +2162,7 @@ function GF.UI.StyleFilterCheckButton(cb, opts)
 		return cb
 	end
 	opts = opts or {}
+	GF.UI.InstallCheckButtonSounds(cb)
 	local size = opts.size or 20
 	local width = opts.width or size
 	local height = opts.height or size
@@ -2554,6 +2637,19 @@ function GF.UI.InstallPanelBackplate(panel)
 	local decorativeBackground = panel:CreateTexture(nil, "BACKGROUND", nil, -7)
 	local borderFrame = CreateFrame("Frame", nil, panel)
 	local border = borderFrame:CreateTexture(nil, "ARTWORK")
+	-- Atlas assignment may return before its pixels finish streaming. Load
+	-- this fixed chrome during hidden construction so it cannot pop in after
+	-- the rest of the window has already started its shared reveal.
+	for _, texture in ipairs({ decorativeBackground, border }) do
+		if type(texture.SetBlockingLoadsRequested) == "function" then
+			texture:SetBlockingLoadsRequested(true)
+		end
+	end
+	-- These stretched surfaces move together with the window. Independent
+	-- pixel rounding on the thin border can blink at fractional UI positions.
+	for _, texture in ipairs({ background, decorativeBackground, border }) do
+		setNativeAtlasSampling(texture, false)
+	end
 	panel._gfPanelBackground = background
 	panel._gfPanelDecorativeBackground = decorativeBackground
 	panel._gfPanelBorderFrame = borderFrame
@@ -2659,6 +2755,17 @@ local function syncExternalChromeFrameLevel(backgroundFrame, backgroundParent, o
 	end
 end
 
+local function defaultBrowseChromeParent(owner)
+	local main = GF.MainFrame
+	if not main then return owner end
+	local page, ancestor = main.pageContentHost, owner
+	while page and ancestor do
+		if ancestor == page then return page end
+		ancestor = type(ancestor.GetParent) == "function" and ancestor:GetParent() or nil
+	end
+	return main.layoutHost or owner
+end
+
 function GF.UI.InstallBrowseHeaderChrome(frame, opts)
 	if not frame or frame._gfBrowseHeaderChrome then
 		return
@@ -2666,7 +2773,7 @@ function GF.UI.InstallBrowseHeaderChrome(frame, opts)
 	opts = type(opts) == "table" and opts or {}
 	frame._gfBrowseHeaderChrome = true
 	local owner = frame:GetParent() or frame
-	local backgroundParent = opts.backgroundParent or (GF.MainFrame and GF.MainFrame.layoutHost) or owner
+	local backgroundParent = opts.backgroundParent or defaultBrowseChromeParent(owner)
 	local backgroundFrame = CreateFrame("Frame", nil, backgroundParent)
 	local backgroundInsetLeft = opts.backgroundInsetLeft
 	if backgroundInsetLeft == nil then
@@ -2730,7 +2837,7 @@ function GF.UI.InstallBrowseControlBarChrome(frame, opts)
 	opts = opts or {}
 	frame._gfBrowseControlChrome = true
 	local owner = frame:GetParent() or frame
-	local backgroundParent = opts.backgroundParent or (GF.MainFrame and GF.MainFrame.layoutHost) or owner
+	local backgroundParent = opts.backgroundParent or defaultBrowseChromeParent(owner)
 	local localParent = opts.clipWithOwner and frame or backgroundParent
 	local backgroundFrame = CreateFrame("Frame", nil, localParent)
 	local leftInset = opts.leftInset
@@ -3506,7 +3613,7 @@ function GF.UI.ApplyEmptyPromptFont(fontString, template)
 end
 
 local DEFAULT_PENDING_SPINNER_SIZE = 18
-local DEFAULT_PENDING_SPINNER_DURATION = 2
+local DEFAULT_PENDING_SPINNER_DURATION = GF.UI_MOTION.spinner.rotationDuration
 local pendingSpinnerSyncStartTime
 local pendingSpinnerDriver
 local pendingSpinnerDriverCount = 0
@@ -4013,6 +4120,7 @@ function GF.UI.CreateFilterStepButton(parent, direction, opts)
 		iconHeight = opts.arrowHeight or GF.FILTER_STEP_ARROW_H or 11,
 		iconOffsetX = offsetX,
 	})
+	installOwnedClickSound(button, function() GF.UI.PlayUISound("check") end)
 	return button
 end
 
@@ -4224,6 +4332,31 @@ end
 
 function GF.UI.CreateDropdownButton(parent)
 	local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+	-- Native DropdownButton toggles on mouse-down. Sound only that gesture;
+	-- hover, OpenMenu, selection refresh and automatic closure stay silent.
+	if dropdown.HookScript then
+		dropdown:HookScript("OnMouseDown", function(button, mouseButton)
+			if mouseButton ~= "LeftButton"
+				or (button.IsEnabled and not button:IsEnabled())
+				or (IsShiftKeyDown and IsShiftKeyDown())
+			then return end
+			GF.UI.PlayUISound("check")
+		end)
+	end
+	local events = DropdownButtonMixin and DropdownButtonMixin.Event
+	if events and dropdown.TriggerEvent
+		and dropdown.OnMenuOpened and dropdown.OnMenuClosed
+	then
+		-- Browsing/closing a selector is silent; selecting an item retains its
+		-- own click/check feedback. Preserve the native event contract on our
+		-- instance without changing the shared mixin or selection sounds.
+		dropdown.OnMenuOpened = function(button)
+			button:TriggerEvent(events.OnMenuOpen, button)
+		end
+		dropdown.OnMenuClosed = function(button, menu, reason)
+			button:TriggerEvent(events.OnMenuClose, button, menu, reason)
+		end
+	end
 	local font = GF.Font
 	if font and font.TrackDropdownButton then
 		font.TrackDropdownButton(dropdown)
@@ -4955,43 +5088,7 @@ end
 -- second) plus a small positional settle.  The opening motion here follows
 -- that cadence: most of the visual change happens early, while the final few
 -- pixels decelerate gently into the anchored position.
-local POPUP_MOTION_PRESETS = {
-	dialog = {
-		duration = 0.18,
-		alphaFrom = 0,
-		-- NineSlice and sliced custom borders develop visible seams while the
-		-- parent is scaled between fractional pixels. Keep the final geometry
-		-- from frame one and express the reveal with opacity and translation.
-		scaleFrom = 1,
-		translateX = 0,
-		translateY = -12,
-		origin = "CENTER",
-	},
-	menu = {
-		duration = 0.50,
-		alphaFrom = 0,
-		scaleFrom = 1,
-		translateX = 0,
-		translateY = 7,
-		origin = "TOPLEFT",
-	},
-	flyout = {
-		duration = 0.15,
-		alphaFrom = 0,
-		scaleFrom = 1,
-		translateX = -10,
-		translateY = 0,
-		origin = "TOPLEFT",
-	},
-	resultRow = {
-		duration = 0.18,
-		alphaFrom = 0,
-		scaleFrom = 1,
-		translateX = 0,
-		translateY = -6,
-		origin = "CENTER",
-	},
-}
+local POPUP_MOTION_PRESETS = GF.UI_MOTION.popup
 
 local popupOpenAnimations = setmetatable({}, { __mode = "k" })
 local popupMenuTweenTokens = setmetatable({}, { __mode = "k" })
@@ -5203,6 +5300,20 @@ local function playPopupAnimationGroup(group)
 	return ok == true
 end
 
+local function inheritsWindowFloatMotion(frame)
+	local main = GF.MainFrame and GF.MainFrame.frame
+	local parent = frame and frame.GetParent and frame:GetParent()
+	while parent do
+		-- The main shell is published before its lazy contents and controller
+		-- are built. Include that cold path without allocating child animations.
+		if parent == main or parent._gfWindowMotion then
+			return true
+		end
+		parent = parent.GetParent and parent:GetParent()
+	end
+	return false
+end
+
 function GF.UI.PlayPopupOpenAnimation(frame, options)
 	if not frame then
 		return false
@@ -5214,7 +5325,27 @@ function GF.UI.PlayPopupOpenAnimation(frame, options)
 		if options.groupFinderOwned ~= true then
 			return false
 		end
+		-- Motion never opts a menu into window-style sounds. Only a surface
+		-- with an explicit sound owner may request that separate feedback.
+		if options.sound == true then
+			GF.UI.SetPopupSoundShown(frame, true, options)
+			if type(frame.HookScript) == "function" and not frame._gfMenuSoundHideInstalled then
+				frame._gfMenuSoundHideInstalled = true
+				frame:HookScript("OnHide", function(owner)
+					GF.UI.SetPopupSoundShown(owner, false)
+				end)
+			end
+		end
 		return playNativeMenuOpenAlphaTween(frame, options)
+	end
+	if type(options) == "table" and options.preset == "flyout" and options.sound == true then
+		GF.UI.InstallPopupSounds(frame, options)
+		GF.UI.SetPopupSoundShown(frame, true, options)
+	end
+	-- A window's contents inherit its one alpha/position timeline. Native
+	-- menus and satellite windows outside that tree retain their own reveal.
+	if inheritsWindowFloatMotion(frame) then
+		return false
 	end
 	local state = popupOpenAnimations[frame]
 	local group = state and state.group
@@ -5258,6 +5389,9 @@ function GF.UI.InstallPopupOpenAnimation(frame, options)
 		return false
 	end
 	frame._gfPopupOpenMotionOptions = options
+	if not options or (options.preset or "dialog") == "dialog" then
+		GF.UI.InstallPopupSounds(frame, options)
+	end
 	if frame._gfPopupOpenMotionInstalled then
 		return true
 	end
@@ -5288,6 +5422,7 @@ function GF.UI.InstallMenuOpenAnimation(rootDescription, options)
 	end)
 	if type(rootDescription.AddMenuReleasedCallback) == "function" then
 		rootDescription:AddMenuReleasedCallback(function(menuFrame)
+			if options.sound == true then GF.UI.SetPopupSoundShown(menuFrame, false, options) end
 			GF.UI.StopPopupOpenAnimation(menuFrame)
 		end)
 	end
@@ -5347,17 +5482,44 @@ function GF.UI.ApplySatelliteFrameLayers(strataOverride)
 		or (GF.GetFrameStrata and GF.GetFrameStrata())
 		or "MEDIUM"
 	local mainLevel = mainFrame and mainFrame.GetFrameLevel and mainFrame:GetFrameLevel()
+	-- A background drawer's entire content and shade belong below the main
+	-- window. Reserve enough levels once, instead of fading the whole drawer.
+	if mainLevel and GF.UI.GetPanelContentTop then
+		for _, f in ipairs(satelliteFrames) do
+			if (f._gfLevelOffset or 5) < 0 and f._gfPanelDimmer
+				and f._gfPanelDimmer.active then
+				local span = GF.UI.GetPanelContentTop(f) - f:GetFrameLevel() + 1
+				if mainLevel < span + 3 then
+					mainLevel = span + 3
+					mainFrame:SetFrameLevel(mainLevel)
+				end
+			end
+		end
+	end
+	local mainShadeTop = mainLevel
+	if mainFrame and mainFrame._gfPanelDimmer and mainFrame._gfPanelDimmer.active then
+		mainShadeTop = GF.UI.RefreshPanelDimmer(mainFrame)
+	end
 	for i = 1, #satelliteFrames do
 		local f = satelliteFrames[i]
 		if f and f.SetFrameStrata then
 			f:SetFrameStrata(strata)
 		end
 		if f and f.SetFrameLevel and mainLevel then
-			f:SetFrameLevel(mainLevel + (f._gfLevelOffset or 5))
+			local offset = f._gfLevelOffset or 5
+			local level = mainLevel + offset
+			if offset > 0 and mainShadeTop then
+				level = math.max(level, mainShadeTop + offset)
+			elseif offset < 0 and f._gfPanelDimmer and f._gfPanelDimmer.active then
+				local span = GF.UI.GetPanelContentTop(f) - f:GetFrameLevel() + 1
+				level = mainLevel - span - 2
+			end
+			f:SetFrameLevel(level)
 		end
 		if f and f._gfOnSatelliteFrameLayersApplied then
 			f:_gfOnSatelliteFrameLayersApplied(strata, mainLevel)
 		end
+		if f and GF.UI.RefreshPanelDimmer then GF.UI.RefreshPanelDimmer(f) end
 	end
 end
 
@@ -5428,9 +5590,11 @@ function GF.UI.InstallSatelliteFrame(frame, opts)
 	if frame.SetToplevel then
 		frame:SetToplevel(options.toplevel ~= false)
 	end
-	GF.UI.InstallPopupOpenAnimation(frame, options.popupMotion or {
-		preset = "dialog",
-	})
+	if options.popupMotion ~= false then
+		GF.UI.InstallPopupOpenAnimation(frame, options.popupMotion or {
+			preset = "dialog",
+		})
+	end
 	GF.UI.RegisterSatelliteFrame(frame)
 	if frame._gfSatelliteStackingInstalled then
 		return
@@ -5536,6 +5700,16 @@ end
 function GF.UI.InstallWindowFloatMotion(f, options)
 	if f._gfWindowMotion then return f._gfWindowMotion end
 	options = options or {}
+	-- Fade the completed window image once, rather than every overlapping
+	-- material separately. Otherwise the fading black backing exposes the
+	-- normally occluded decoration in the middle of an entrance/exit.
+	-- Configure only at installation, as in WowChat's whole-window alpha path.
+	if type(f.SetFlattensRenderLayers) == "function"
+		and type(f.SetIsFrameBuffer) == "function"
+	then
+		f:SetFlattensRenderLayers(true)
+		f:SetIsFrameBuffer(true)
+	end
 	local style = options.style or GF.WINDOW_FLOAT_MOTION_STYLE
 	local nativeHide, nativeSetAlpha = f.Hide, f.SetAlpha
 	local motion = { value = 1, target = 1, active = false }
@@ -5569,8 +5743,18 @@ function GF.UI.InstallWindowFloatMotion(f, options)
 		GF.UI.SuppressNextPopupOpenAnimation(f)
 	end
 	function motion:HideImmediately()
-		self:Reset()
+		-- Never restore opaque/resting state while the subtree is still shown.
+		-- Restore only its saved anchor before native OnHide persists layout.
+		driver:SetScript("OnUpdate", nil)
+		self.active = false
+		nativeSetAlpha(f, 0)
+		local anchor = self.anchor
+		if anchor then
+			f:SetPoint(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5])
+			self.anchor = nil
+		end
 		nativeHide(f)
+		self:Reset()
 	end
 	local function finish()
 		driver:SetScript("OnUpdate", nil)
@@ -5597,7 +5781,9 @@ function GF.UI.InstallWindowFloatMotion(f, options)
 		if not motion.active and not motion.anchor then captureAnchor() end
 		motion.from, motion.target, motion.elapsed = motion.value, target, 0
 		local duration = target == 1 and style.openDuration or style.closeDuration
-		motion.duration = duration * math.abs(target - motion.value)
+		-- Like WowKit, a reversal starts from the current pose and gets the
+		-- full compact duration, avoiding an abrupt near-end snap.
+		motion.duration = duration
 		motion.active = true
 		if motion.duration == 0 then finish(); return end
 		driver:SetScript("OnUpdate", advance)
@@ -6224,5 +6410,123 @@ function GF.UI.AttachResizeController(frame, opts)
 	installResizeHandleStyle(handle, frame)
 	controller.handle = handle
 	frame._gfResizeController = controller
+	return controller
+end
+
+-- Main-window-only viewport policy. Keep the content's logical minimum size;
+-- on a smaller display cap its rendered scale instead of crushing its layout.
+function GF.UI.InstallMainWindowScreenBounds(frame)
+	if frame._gfScreenBounds then return frame._gfScreenBounds end
+	local controller = {}
+	local driver = CreateFrame("Frame")
+	controller.driver = driver
+	frame._gfScreenBounds = controller
+	local function number(value)
+		if issecretvalue and issecretvalue(value) then return nil end
+		if canaccessvalue and not canaccessvalue(value) then return nil end
+		if type(value) ~= "number" or value ~= value
+			or value == math.huge or value == -math.huge then return nil end
+		return value
+	end
+	local function positive(value)
+		value = number(value)
+		return value and value > 0 and value or nil
+	end
+	local function protectedInCombat()
+		return InCombatLockdown and InCombatLockdown()
+			and frame.IsProtected and frame:IsProtected()
+	end
+	function controller:Queue(scale)
+		self.pendingScale = scale
+		-- Coalesce display events and wait until UIParent has its new dimensions.
+		-- The driver has no hidden parent, so a closed main window also updates.
+		driver:SetScript("OnUpdate", function()
+			driver:SetScript("OnUpdate", nil)
+			local pending = self.pendingScale
+			self.pendingScale = nil
+			self:Apply(pending)
+		end)
+	end
+	function controller:Apply(requestedScale)
+		if self.applying then return true end
+		local scale = positive(requestedScale or (GF.GetPanelScale and GF.GetPanelScale()) or 1)
+		if not scale or (frame.IsForbidden and frame:IsForbidden()) then return false end
+		if protectedInCombat() then
+			self.pendingScale = scale
+			driver:RegisterEvent("PLAYER_REGEN_ENABLED")
+			return false
+		end
+		-- An entrance/exit animation owns its temporary anchor. Let it finish so
+		-- fitting cannot cancel a close or save an animated offset as a position.
+		if frame._gfWindowMotion and frame._gfWindowMotion.active then
+			self:Queue(scale)
+			return false
+		end
+		if self.pendingLayout then
+			self.pendingLayout = nil
+			GF.ApplyFrameLayout(frame)
+			return true
+		end
+		local parent = frame:GetParent()
+		if not (UIParent and parent) then return false end
+		local screenW, screenH = positive(UIParent:GetWidth()), positive(UIParent:GetHeight())
+		local rootScale = positive(UIParent:GetEffectiveScale())
+		local parentScale = positive(parent:GetEffectiveScale())
+		local width, height = positive(frame:GetWidth()), positive(frame:GetHeight())
+		local currentScale = positive(frame:GetScale())
+		if not (screenW and screenH and rootScale and parentScale and width and height and currentScale) then
+			return false
+		end
+		local insets = GF.FRAME_SCREEN_INSETS
+		local minW, minH = GF.FRAME_MIN_W, GF.FRAME_MIN_H
+		local horizontal = insets.left + insets.right
+		local vertical = insets.top + insets.bottom
+		local availableW = positive(screenW * rootScale / parentScale)
+		local availableH = positive(screenH * rootScale / parentScale)
+		if not (availableW and availableH) then return false end
+		scale = math.min(scale, availableW / (minW + horizontal), availableH / (minH + vertical))
+		if not positive(scale) then return false end
+		local maxW = positive(availableW / scale - horizontal)
+		local maxH = positive(availableH / scale - vertical)
+		if not (maxW and maxH) then return false end
+		maxW, maxH = math.max(minW, maxW), math.max(minH, maxH)
+		local newW = math.max(minW, math.min(width, maxW))
+		local newH = math.max(minH, math.min(height, maxH))
+		self.applying = true
+		-- Offset signs match EditModeSystemMixin: enlarge the native clamp rect
+		-- to include the portrait and the entire bottom-right resize handle.
+		frame:SetClampRectInsets(-insets.left, insets.right, insets.top, -insets.bottom)
+		frame:SetClampedToScreen(true)
+		local resized = math.abs(width - newW) > 0.001 or math.abs(height - newH) > 0.001
+		-- Expand/remove old bounds before setting a new size, then install the
+		-- current bounds in both the native frame and PanelResizeButtonMixin.
+		frame:SetResizeBounds(minW, minH)
+		if math.abs(currentScale - scale) > 0.00001 then frame:SetScale(scale) end
+		if resized then frame:SetSize(newW, newH) end
+		frame:SetResizeBounds(minW, minH, maxW, maxH)
+		local handle = frame._gfResizeController and frame._gfResizeController.handle
+		if handle then
+			handle:SetMaxWidth(maxW)
+			handle:SetMaxHeight(maxH)
+		end
+		if resized and GF.SaveFrameLayout then GF.SaveFrameLayout(frame) end
+		self.applying = nil
+		self.pendingScale = nil
+		driver:UnregisterEvent("PLAYER_REGEN_ENABLED")
+		return true
+	end
+	for _, event in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_ENTERING_WORLD" }) do
+		driver:RegisterEvent(event)
+	end
+	driver:SetScript("OnEvent", function(_, event)
+		if event == "PLAYER_REGEN_ENABLED" then
+			driver:UnregisterEvent(event)
+			controller:Queue(controller.pendingScale)
+		else
+			controller:Queue()
+		end
+	end)
+	frame:HookScript("OnShow", function() controller:Apply() end)
+	controller:Apply()
 	return controller
 end

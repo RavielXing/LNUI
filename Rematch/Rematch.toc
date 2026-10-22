@@ -10,9 +10,11 @@
 ## Category-zhTW: 界面
 ## Notes: A pet journal alternative for managing pets and teams
 ## Author: Gello
-## Version: 5.3.1
+## Version: 6.0.0
 ## SavedVariables: Rematch5Settings, Rematch5SavedTeams, Rematch5SavedGroups, Rematch5SavedTargets, Rematch4Saved, Rematch4Settings, RematchSaved, RematchSettings
 ## AddonCompartmentFunc: RematchToggleWindow
+
+main\compat.lua
 
 localization\localization.lua
 localization\localization-zhTW.lua

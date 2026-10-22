@@ -91,6 +91,7 @@ local state = {
 	nextRefresherID = 0,
 	tactical = {},
 }
+local cachedRefreshPlan
 
 local function isNetEaseActivityAvailable()
 	local activity = GF.NetEaseActivity
@@ -1885,6 +1886,7 @@ function Presenter:RegisterRefresher(callback, options)
 		categoryID = options and options.categoryID or nil,
 	}
 	state.refresherOrder[#state.refresherOrder + 1] = token
+	cachedRefreshPlan = nil
 	return token
 end
 
@@ -1893,6 +1895,7 @@ function Presenter:UnregisterRefresher(token)
 		return false
 	end
 	state.refreshers[token] = nil
+	cachedRefreshPlan = nil
 	return true
 end
 
@@ -1914,8 +1917,25 @@ function Presenter:PlanViewRefresh(request)
 	return plan
 end
 
+local planViewRefresh = Presenter.PlanViewRefresh
+
 function Presenter:RefreshView(request)
-	local plan = self:PlanViewRefresh(request)
+	local plan
+	if self.PlanViewRefresh ~= planViewRefresh then
+		-- Preserve custom providers, whose output may depend on other state.
+		plan = self:PlanViewRefresh(request)
+	else
+		local fieldID, categoryID = request and request.fieldID, request and request.categoryID
+		local cached = cachedRefreshPlan
+		if cached and cached.fieldID == fieldID and cached.categoryID == categoryID then
+			plan = cached.callbacks
+		else
+			plan = planViewRefresh(self, request)
+			-- Only the last dispatch shape is retained. Subscription changes
+			-- discard it; in-flight calls keep their original callback snapshot.
+			cachedRefreshPlan = { fieldID = fieldID, categoryID = categoryID, callbacks = plan }
+		end
+	end
 	for index = 1, #plan do
 		plan[index](request or {})
 	end
@@ -2084,6 +2104,7 @@ function Presenter:ResolveTacticalSelectionPrompt(action, currentID)
 end
 
 function Presenter:ResetRuntimeState()
+	cachedRefreshPlan = nil
 	state.selectedCategoryID = CATEGORY_IDS[1]
 	state.categoryScrollOffsets = {}
 	state.drafts = {}

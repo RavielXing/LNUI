@@ -778,9 +778,13 @@ function Service:GetReplacementState(resultID)
 	return GetTime() >= request.deadline and "waiting_confirm" or "auto_cancelling", intent
 end
 
-function Service:ReconcileApplications(force)
+function Service:ReconcileApplications(force, notifyUnchanged)
 	if self._reconcilingApplications then return end
 	self._reconcilingApplications = true
+	local hadPendingActions = self._replacementIntent ~= nil
+		or (self._cancelRequests and next(self._cancelRequests) ~= nil)
+		or (self._applyRequests and next(self._applyRequests) ~= nil)
+		or (self._acceptRequests and next(self._acceptRequests) ~= nil)
 	local now = GetTime()
 	local ids = self:ReadApplicationIDs()
 	local members, observed = {}, {}
@@ -884,7 +888,12 @@ function Service:ReconcileApplications(force)
 		end)
 	end
 	self._reconcilingApplications = nil
-	if changed or force or actionChanged then self:NotifyApplicationChanged() end
+	-- A page can force fresh observations and restart bounded recovery without
+	-- republishing a settled, unchanged list. Unknown state and local actions
+	-- retain forced feedback; existing force callers keep their old behavior.
+	if changed or actionChanged
+		or (force and (notifyUnchanged ~= false or needsRead or hadPendingActions))
+	then self:NotifyApplicationChanged() end
 end
 
 -- Retained only as a compatibility entry point. A visual callback is never

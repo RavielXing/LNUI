@@ -38,7 +38,7 @@ local function queueRefresh(workspace)
 	local function run()
 		workspace.refreshQueued = nil
 		if workspace.refreshDirty then
-			workspace:RefreshCurrent()
+			workspace:RefreshCurrent(true)
 		end
 	end
 	if C_Timer and C_Timer.After then
@@ -165,7 +165,7 @@ function MW:RefreshLocale()
 	end
 end
 
-function MW:RefreshCurrent()
+function MW:RefreshCurrent(fromNotification)
 	local page = getVisiblePage(self)
 	if not page then
 		self.refreshDirty = true
@@ -173,7 +173,7 @@ function MW:RefreshCurrent()
 	end
 	self.refreshDirty = nil
 	self.refreshReason = nil
-	page:RefreshView()
+	page:RefreshView(fromNotification)
 end
 
 function MW:QueueRefreshAfterShow()
@@ -185,6 +185,11 @@ end
 function MW:QueueRefreshCurrent(reason, service)
 	self.refreshDirty = true
 	self.refreshReason = reason or self.refreshReason
+	-- Preserve every source in a coalesced batch, including hidden pages. A
+	-- later teleport notification must not erase an earlier data invalidation.
+	for _, page in pairs(self.pages or {}) do
+		if page.Invalidate then page:Invalidate(service) end
+	end
 	local overlay = self.bestRunsPanel
 	if overlay and overlay:IsShown() then
 		overlay:Invalidate(service)

@@ -438,7 +438,13 @@ local function layoutRow(row, layout, width)
 	row.DateFrame:ClearAllPoints()
 	row.DateFrame:SetPoint("LEFT", row, "LEFT", offsetX + layout.updated.x, 0)
 	row.DateFrame:SetSize(layout.updated.width, ROW_HEIGHT)
-	local action = { x = offsetX + layout.action.x, width = layout.action.width }
+	local action = row._gfManagementActionLayout
+	if not action then
+		action = {}
+		row._gfManagementActionLayout = action
+	end
+	-- Geometry only: both button pairs read the current values immediately.
+	action.x, action.width = offsetX + layout.action.x, layout.action.width
 	GF.UI.LayoutPlayerManagementActions(row, row.EditButton, row.RemoveButton, action, ROW_STYLE.contentOffsetY)
 	GF.UI.LayoutPlayerManagementActions(row, row.SaveButton, row.CancelButton, action, ROW_STYLE.contentOffsetY)
 end

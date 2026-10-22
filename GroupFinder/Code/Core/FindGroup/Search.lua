@@ -131,6 +131,7 @@ local function mergeNormalizedScopes(scopes, finalForNative)
 					preferredFilters = scope.preferredFilters,
 					navKind = scope.navKind,
 					questID = scope.questID,
+					advancedFilter = scope.advancedFilter,
 					archiveAggregateSearch =
 						scope.archiveAggregateSearch == true,
 					_exact = exact,
@@ -806,22 +807,26 @@ local function removeResultID(resultIDs, targetID)
 	return false
 end
 
-function Search:RevalidateAggregatedResult(resultID)
-	local aggregate = self.aggregate
-	local unknown = aggregate and aggregate.unknownActivityResultIDs
-	local activitySet = aggregate and aggregate.activitySet
-	if not (resultID and unknown and unknown[resultID] and activitySet) then
-		return nil
-	end
+local function revalidateAggregateMember(owner, aggregate, resultID)
+	if owner.aggregate ~= aggregate or owner.inFlight then return nil end
 	local info = getSearchResultInfo(resultID)
-	local membership = resultMatchesActivitySet(info, activitySet)
-	if membership == nil then
-		return "unknown"
-	end
-	unknown[resultID] = nil
-	if membership then
+	if owner.aggregate ~= aggregate or owner.inFlight then return nil end
+	local membership = resultMatchesActivitySet(info, aggregate.activitySet)
+	local unknown = aggregate.unknownActivityResultIDs or {}
+	aggregate.unknownActivityResultIDs = unknown
+	unknown[resultID] = membership == nil and true or nil
+	if membership ~= false then
 		aggregate.infoByID[resultID] = compactCapturedInfo(info, resultID)
-		return "matched"
+		aggregate.memberCountsByID[resultID] = nil
+		for _, candidate in ipairs(aggregate.resultIDs) do
+			if candidate == resultID then
+				return membership == true and "matched" or "unknown"
+			end
+		end
+		aggregate.resultIDs[#aggregate.resultIDs + 1] = resultID
+		aggregate.total = #aggregate.resultIDs
+		publishAggregateAliases(owner, aggregate)
+		return "added"
 	end
 	if not removeResultID(aggregate.resultIDs, resultID) then
 		return "resolved"
@@ -829,25 +834,46 @@ function Search:RevalidateAggregatedResult(resultID)
 	aggregate.infoByID[resultID] = nil
 	aggregate.memberCountsByID[resultID] = nil
 	aggregate.total = #aggregate.resultIDs
-	publishAggregateAliases(self, aggregate)
+	publishAggregateAliases(owner, aggregate)
 	return "removed"
+end
+
+function Search:RevalidateAggregatedResult(resultID)
+	local aggregate = self.aggregate
+	if not (resultID and aggregate and aggregate.activitySet) or self.inFlight then
+		return nil
+	end
+	-- An excluded result can change activities later. Validate it against the
+	-- current native store (including keyword filtering), not only the old
+	-- unknown/frozen subset. Late events cannot introduce foreign result IDs.
+	local _, nativeIDs, readOK = readCurrentResultIDs()
+	if readOK ~= true then return nil end
+	for _, candidate in ipairs(nativeIDs) do
+		if candidate == resultID then
+			return revalidateAggregateMember(self, aggregate, resultID)
+		end
+	end
+	return nil
 end
 
 function Search:RevalidateUnknownAggregatedResults()
 	local aggregate = self.aggregate
 	local unknown = aggregate and aggregate.unknownActivityResultIDs
-	if not unknown then
+	if not (unknown and next(unknown) and aggregate.activitySet) or self.inFlight then
 		return false
 	end
-	local resultIDs = {}
-	for resultID in pairs(unknown) do
-		resultIDs[#resultIDs + 1] = resultID
-	end
+	-- Share one native membership read for a hydration batch; a protected page
+	-- may contain many unknown rows, but must not reread the whole store per row.
+	local _, nativeIDs, readOK = readCurrentResultIDs()
+	if readOK ~= true then return false end
 	local changed = false
-	for _, resultID in ipairs(resultIDs) do
-		local status = self:RevalidateAggregatedResult(resultID)
-		if status == "matched" or status == "removed" or status == "resolved" then
-			changed = true
+	for _, resultID in ipairs(nativeIDs) do
+		if unknown[resultID] then
+			local status = revalidateAggregateMember(self, aggregate, resultID)
+			if status == "matched" or status == "removed" or status == "resolved"
+				or status == "added" then
+				changed = true
+			end
 		end
 	end
 	return changed

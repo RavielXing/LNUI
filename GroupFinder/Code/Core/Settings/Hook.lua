@@ -93,6 +93,10 @@ function GF.Hook.Refresh()
 	if tooltipGuard and type(tooltipGuard.Install) == "function" then
 		tooltipGuard:Install()
 	end
+	local queueEye = GF.NativeQueueEyeProxy
+	if queueEye and type(queueEye.Refresh) == "function" then
+		queueEye:Refresh()
+	end
 	local router = getRouter()
 	if not router then
 		return

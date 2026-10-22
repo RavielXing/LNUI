@@ -188,22 +188,37 @@ local function layoutActionStrip(card, width)
 	end
 end
 
+local function raiseControl(control, level)
+	if control and type(control.SetFrameLevel) == "function" then
+		control:SetFrameLevel(level)
+	end
+end
+
 local function raiseActionControls(card)
 	if card == nil or type(card.GetFrameLevel) ~= "function" then
 		return
 	end
 	local base = card:GetFrameLevel() or 1
-	for control, offset in pairs({
-		[card.viewBar] = 20,
-		[card.acceptBar] = 20,
-		[card.declineBar] = 20,
-		[card.view] = 21,
-		[card.accept] = 21,
-		[card.decline] = 21,
-	}) do
-		if control and type(control.SetFrameLevel) == "function" then
-			control:SetFrameLevel(base + offset)
-		end
+	raiseControl(card.viewBar, base + 20)
+	raiseControl(card.acceptBar, base + 20)
+	raiseControl(card.declineBar, base + 20)
+	raiseControl(card.view, base + 21)
+	raiseControl(card.accept, base + 21)
+	raiseControl(card.decline, base + 21)
+end
+
+local function refreshActionEnabled(button, enabled)
+	button:SetEnabled(enabled == true)
+	if type(button.RefreshApplicantActionState) == "function" then
+		button:RefreshApplicantActionState()
+	end
+end
+
+local function submitCardAction(card, action)
+	local data = card._gfApplicantActionData
+	local presenter = RosterPresenter or GF.ApplicantRosterPresenter
+	if data and presenter and type(presenter.SubmitApplicantAction) == "function" then
+		presenter.SubmitApplicantAction(GF.ApplicantsPanel, data, action)
 	end
 end
 
@@ -301,6 +316,8 @@ function AC:Create(parent, existingFrame)
 			presenter.OpenMemberCharacterInfo(card._viewMember)
 		end
 	end)
+	card.accept:SetScript("OnClick", function() submitCardAction(card, "invite") end)
+	card.decline:SetScript("OnClick", function() submitCardAction(card, "decline") end)
 
 	card._gfInited = true
 	return card
@@ -353,7 +370,8 @@ end
 
 function AC:ReleaseMembers(card)
 	card._viewMember = nil
-	for _, member in ipairs(card.members) do
+	card._gfApplicantActionData = nil
+	for index, member in ipairs(card.members) do
 		if member.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
 			GF.UI.StopPendingSpinner(member.typeSpinner)
 		end
@@ -362,8 +380,8 @@ function AC:ReleaseMembers(card)
 		member.applicantID = nil
 		member.memberIdx = nil
 		card.memberPool[#card.memberPool + 1] = member
+		card.members[index] = nil
 	end
-	card.members = {}
 end
 
 function AC:SetData(card, data, width, elementData)
@@ -406,6 +424,7 @@ function AC:SetData(card, data, width, elementData)
 		groupVisualState = isGroupedElement(elementData) and getGroupVisualState(data) or nil,
 	})
 	card._viewMember = member
+	card._gfApplicantActionData = data
 
 	if card.newBg then
 		card.newBg:SetShown(data.isNew == true and groupIndex(elementData) == 1)
@@ -418,21 +437,6 @@ function AC:SetData(card, data, width, elementData)
 	end
 
 	self:ApplyActionState(card, data, width, elementData)
-
-	card.accept:SetScript("OnClick", function()
-		local presenter = RosterPresenter or GF.ApplicantRosterPresenter
-		if presenter and type(presenter.SubmitApplicantAction) == "function" then
-			presenter.SubmitApplicantAction(
-				GF.ApplicantsPanel, data, "invite")
-		end
-	end)
-	card.decline:SetScript("OnClick", function()
-		local presenter = RosterPresenter or GF.ApplicantRosterPresenter
-		if presenter and type(presenter.SubmitApplicantAction) == "function" then
-			presenter.SubmitApplicantAction(
-				GF.ApplicantsPanel, data, "decline")
-		end
-	end)
 
 	card:Show()
 	if fadeToken ~= nil
@@ -503,15 +507,8 @@ function AC:ApplyActionState(card, data, width, elementData)
 	card.decline._declineBlockReason = projection.declineBlockReason
 	card.accept._actionTooltip = projection.inviteTooltip
 	card.decline._actionTooltip = projection.declineTooltip
-	for _, state in ipairs({
-		{ button = card.accept, enabled = projection.inviteEnabled },
-		{ button = card.decline, enabled = projection.declineEnabled },
-	}) do
-		state.button:SetEnabled(state.enabled == true)
-		if type(state.button.RefreshApplicantActionState) == "function" then
-			state.button:RefreshApplicantActionState()
-		end
-	end
+	refreshActionEnabled(card.accept, projection.inviteEnabled)
+	refreshActionEnabled(card.decline, projection.declineEnabled)
 	if type(card.view.RefreshApplicantActionState) == "function" then
 		card.view:RefreshApplicantActionState()
 	end

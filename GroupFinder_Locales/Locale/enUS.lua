@@ -879,6 +879,7 @@ GF.locale_enUS = {
 	MPLUS_BROWSE_FILTER_MATCH_TITLE = "Quick Filter Mode",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES = "Role",
 	MPLUS_BROWSE_FILTER_MATCH_SPECS = "Spec",
+	MPLUS_BROWSE_FILTER_SELECT_SPECS = "Choose specs",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES_TOOLTIP = "Match by party members' %s.",
 	MPLUS_BROWSE_FILTER_MATCH_SPECS_TOOLTIP = "Match by party members' %s.",
 	MPLUS_BROWSE_FILTER_MATCH_ROLES_TOOLTIP_TERM = "roles",
@@ -933,6 +934,16 @@ GF.locale_enUS = {
 	FILTER_RAID_ROLES = "Role Filter",
 	FILTER_MPLUS_SCORE = "Leader Rating",
 	FILTER_MATCH_ROLE = "Role Match",
+	FILTER_SPECIALIZATIONS = "Specializations",
+	FILTER_REQUIRED_SPECS = "Required specs",
+	FILTER_EXCLUDED_SPECS = "Excluded specs",
+	FILTER_SPECS_SELECTED = "%d specs selected",
+	FILTER_SPECS_EMPTY = "None selected",
+	FILTER_SPECS_MULTI = "Multiple selections",
+	FILTER_SPECS_CLEAR = "Clear",
+	FILTER_SPECS_UNAVAILABLE = "Specializations unavailable",
+	FILTER_TIP_REQUIRED_SPECS = "Show groups containing any selected specialization.",
+	FILTER_TIP_EXCLUDED_SPECS = "Hide groups containing any selected specialization.",
 	FILTER_NOT_DECLINED = "Hide declined groups",
 	FILTER_BLOODLUST = "Bloodlust",
 	FILTER_BLOODLUST_NONE = "No Filter",
@@ -1550,6 +1561,26 @@ GF.locale_enUS = {
 	USAGE_DETAIL_NOTICE_TITLE = "Changelog",
 	USAGE_DETAIL_NOTICE_EMPTY = "No notices",
 	USAGE_DETAIL_NOTICE_ENTRIES = {
+		{
+			version = "3.0.12",
+			lines = {
+				"Added: Required and excluded specialization filters for Mythic+ and Meeting Stone seasonal dungeons, with selections saved per character.",
+				"Fixed: Inaccurate advanced and Mythic+ filtering after member changes, mode switches, resets, or when data was incomplete.",
+				"Fixed: Character-page models could fail to update their appearance promptly.",
+				"Fixed: The main window border and contents could appear out of sync.",
+				"Improved: Reduced repeated processing and temporary memory allocations during UI refreshes, page switches, and list scrolling.",
+			},
+		},
+		{
+			version = "3.0.11",
+			lines = {
+				"Fixed: Dungeon selections could be cleared too early or migrated incorrectly when seasons changed or data recovered in stages.",
+				"Fixed: Searching multiple dungeons could omit groups. Group eligibility and display now update promptly when data recovers or an individual result changes.",
+				"Fixed: The main window could extend beyond the screen after excessive resizing, UI scaling changes, or resolution changes. It now automatically fits the available display area on small screens.",
+				"Fixed: The floating launcher and animated notifications at the top could cover tooltips.",
+				"Improved: Continued memory optimizations and refinements to known interaction details.",
+			},
+		},
 		{
 			version = "3.0.10",
 			lines = {

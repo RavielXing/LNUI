@@ -60,6 +60,48 @@ local function buildDungeon(instance, index)
 	}
 end
 
+-- Menu membership follows the Guide, independently of live LFG permission.
+-- Journal IDs survive missing/replaced activity groups; legacyKey is migration
+-- metadata only and must never authorize search or creation.
+local function buildDungeonOption(instance, dungeon, index)
+	local journalID = tonumber(instance.journalInstanceID)
+	local mapID = tonumber(instance.instanceMapID or instance.mapID)
+	local key = journalID and ("journal:" .. journalID)
+		or mapID and ("map:" .. mapID)
+		or dungeon and dungeon.key
+	if not key then
+		return nil
+	end
+	return {
+		key = key,
+		legacyKey = instance.groupID and ("season:" .. instance.groupID)
+			or dungeon and dungeon.key,
+		orderIndex = tonumber(instance.orderIndex) or index,
+		label = instance.label,
+		groupID = dungeon and dungeon.groupID,
+		activityID = dungeon and dungeon.activityID,
+		activityIDs = dungeon and dungeon.activityIDs or {},
+		available = dungeon ~= nil,
+		mapID = tonumber(instance.mapID),
+		instanceMapID = tonumber(instance.instanceMapID),
+		visualTexture = instance.visualTexture,
+		visualTexCoords = instance.visualTexCoords,
+		visualSource = instance.visualSource,
+	}
+end
+
+local function currentSeasonID()
+	if not (C_MythicPlus and C_MythicPlus.GetCurrentSeason) then
+		return nil
+	end
+	local ok, seasonID = pcall(function()
+		local value = tonumber(C_MythicPlus.GetCurrentSeason())
+		return value and value > 0 and value < math.huge
+			and value % 1 == 0 and value or nil
+	end)
+	return ok and seasonID or nil
+end
+
 function Scope:BuildSnapshot()
 	local instances = GF.NavCatalog and GF.NavCatalog.GetSeasonInstances
 		and GF.NavCatalog.GetSeasonInstances("dungeon") or {}
@@ -67,13 +109,19 @@ function Scope:BuildSnapshot()
 		return self.snapshot
 	end
 
+	local seasonID = currentSeasonID()
 	local dungeons = {}
+	local options = {}
 	local activityIDs = {}
 	local activityIDSet = {}
 	local byActivityID = {}
 	local byGroupID = {}
 	for index, instance in ipairs(instances) do
 		local dungeon = buildDungeon(instance, index)
+		local option = buildDungeonOption(instance, dungeon, index)
+		if option then
+			options[#options + 1] = option
+		end
 		if dungeon then
 			dungeons[#dungeons + 1] = dungeon
 			if dungeon.groupID then
@@ -91,6 +139,8 @@ function Scope:BuildSnapshot()
 	table.sort(activityIDs)
 	self.snapshot = {
 		source = instances,
+		seasonID = seasonID,
+		options = options,
 		dungeons = dungeons,
 		activityIDs = activityIDs,
 		activityIDSet = activityIDSet,
@@ -102,6 +152,48 @@ end
 
 function Scope:Invalidate()
 	self.snapshot = nil
+end
+
+-- A season number and a non-empty Guide can arrive in different updates.
+-- Only confirm selection migration when the ready challenge catalog and Guide
+-- describe the same map set. This is a structural check, never LFG permission.
+local function confirmedSelectionSeasonID(snapshot)
+	local season = GF.MythicPlusSeason
+	if not (snapshot.seasonID and season and season.GetSeasonID
+		and season.GetStatus and season.GetDungeons)
+		or season:GetSeasonID() ~= snapshot.seasonID
+		or season:GetStatus() ~= "ready"
+	then
+		return nil
+	end
+	local maps, remaining = {}, 0
+	for _, dungeon in ipairs(season:GetDungeons()) do
+		local mapID = tonumber(dungeon.instanceMapID or dungeon.mapID)
+		if not mapID or mapID <= 0 or mapID >= math.huge
+			or mapID % 1 ~= 0 then return nil end
+		if maps[mapID] == nil then
+			maps[mapID] = false
+			remaining = remaining + 1
+		end
+	end
+	if remaining == 0 then return nil end
+	for _, option in ipairs(snapshot.options) do
+		local mapID = tonumber(option.instanceMapID or option.mapID)
+		if not mapID or maps[mapID] == nil then return nil end
+		if maps[mapID] == false then
+			maps[mapID] = true
+			remaining = remaining - 1
+		end
+	end
+	return remaining == 0 and snapshot.seasonID or nil
+end
+
+function Scope:GetDungeonOptions()
+	local snapshot = self:BuildSnapshot()
+	-- Read readiness outside the cached snapshot: a status-only publication can
+	-- finish recovery without changing the Guide table or its content revision.
+	local ok, seasonID = pcall(confirmedSelectionSeasonID, snapshot)
+	return snapshot.options, ok and seasonID or nil
 end
 
 function Scope:GetDungeons()

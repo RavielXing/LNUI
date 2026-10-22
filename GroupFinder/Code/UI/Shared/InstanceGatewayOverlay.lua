@@ -7,9 +7,9 @@ local Overlay = GF.InstanceGatewayOverlay
 
 local IDLE_PRESENTATION_ALPHA = 0.46
 local ACTIVE_ALPHA = 1
-local FADE_ALPHA_PER_SECOND = 2.2
-local PRESENTATION_ALPHA_PER_SECOND = 3.4
-local SELECTION_SLIDE_PER_SECOND = 12
+local FADE_ALPHA_PER_SECOND = GF.UI_MOTION.gateway.fadeAlphaPerSecond
+local PRESENTATION_ALPHA_PER_SECOND = GF.UI_MOTION.gateway.presentationAlphaPerSecond
+local SELECTION_SLIDE_PER_SECOND = GF.UI_MOTION.gateway.selectionSlidePerSecond
 local FADE_EPSILON = 0.01
 local TITLE_HEIGHT = 24
 local TITLE_GAP = 5
@@ -31,7 +31,7 @@ local HOVER_BACKDROP_HEIGHT = 180
 local HOVER_CAPTURE_OUTSET_X = 64
 local HOVER_CAPTURE_OUTSET_Y = 18
 local HOVER_OPTION_GLOW_ALPHA = 0.82
-local CLICK_PULSE_DURATION = 0.18
+local CLICK_PULSE_DURATION = GF.UI_MOTION.gateway.clickPulseDuration
 
 local function now()
 	return GetTime and GetTime() or 0
@@ -893,11 +893,6 @@ end
 local function playOptionClickSound()
 	if GF.UI and type(GF.UI.PlayUISound) == "function" then
 		GF.UI.PlayUISound("check")
-		return
-	end
-	local sound = SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
-	if sound and type(PlaySound) == "function" then
-		pcall(PlaySound, sound)
 	end
 end
 

@@ -198,7 +198,7 @@ local ITEM_IDS = {
 	275911, 279520, 279522, 279523, 279525, 282183, 281223, 279345,
 	279288, 279287, 280458, 275899, 277137, 275986, 276624, 275822,
 	275726, 275728, 275919, 276104, 275918, 279574,	275917,	281223,
-	269029, 271631, 274714,
+	269029, 271631, 274714, 277283,
 }
 
 local QUEST_RESTRICTED_ITEMS = {
@@ -5041,8 +5041,6 @@ end
 
 local SummaryFrame = CreateFrame("Frame", "PatronOffersSummary", UIParent)
 SummaryFrame:SetSize(SUMMARY_TOTAL_WIDTH, 300)
-SummaryFrame:EnableKeyboard(true)
-SummaryFrame:SetPropagateKeyboardInput(true)
 if DFCN_PatronOffersDB.summaryFramePosition then
 	SummaryFrame:SetPoint(unpack(DFCN_PatronOffersDB.summaryFramePosition))
 else

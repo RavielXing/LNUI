@@ -13,10 +13,8 @@ local function appendSignatureField(parts, label, value)
 	parts[#parts + 1] = value == nil and "" or tostring(value)
 end
 
-local function buildSemanticSignature(dungeons, status, source, seasonID)
+local function buildCatalogSignature(dungeons, seasonID)
 	local parts = {}
-	appendSignatureField(parts, "status", status)
-	appendSignatureField(parts, "source", source)
 	appendSignatureField(parts, "seasonID", seasonID)
 	appendSignatureField(parts, "dungeonCount", #dungeons)
 	for dungeonIndex, dungeon in ipairs(dungeons) do
@@ -113,6 +111,10 @@ function Season:GetSeasonID()
 	return self.seasonID
 end
 
+function Season:GetCatalogRevision()
+	return self.catalogRevision
+end
+
 function Season:CancelReadinessRetries()
 	self.readinessRetryTicket = (self.readinessRetryTicket or 0) + 1
 	self.readinessRetryActive = nil
@@ -174,6 +176,15 @@ function Season:RequestRefresh(reason)
 	end
 end
 
+local function invalidateNavigationCatalog(owner)
+	local revision = owner.GetCatalogRevision and owner:GetCatalogRevision()
+	if (revision == nil or revision ~= owner._navigationCatalogRevision)
+		and GF.NavData and GF.NavData.ClearBuildCaches then
+		GF.NavData.ClearBuildCaches()
+		owner._navigationCatalogRevision = revision
+	end
+end
+
 function Season:Refresh(reason)
 	local dungeons, context = Catalog.Build(self)
 	Association.Apply(dungeons)
@@ -203,9 +214,15 @@ function Season:Refresh(reason)
 	else
 		status = "stale"
 	end
-	local signature = buildSemanticSignature(
-		dungeons, status, context.source, context.seasonID)
-	local changed = signature ~= self.semanticSignature
+	local signature = buildCatalogSignature(dungeons, context.seasonID)
+	local catalogChanged = signature ~= self.catalogSignature
+	-- Readiness/source transitions still notify all consumers, but do not
+	-- invalidate the navigation input when every catalog field is unchanged.
+	local changed = catalogChanged or status ~= self.status
+		or context.source ~= self.source
+	if catalogChanged then
+		self.catalogRevision = (self.catalogRevision or 0) + 1
+	end
 
 	self.dungeons = dungeons
 	self.byChallengeModeID = byChallengeModeID
@@ -215,7 +232,7 @@ function Season:Refresh(reason)
 	self.seasonID = context.seasonID
 	self.updatedAt = Util.Now()
 	self.reason = reason
-	self.semanticSignature = signature
+	self.catalogSignature = signature
 
 	local needsRetry = context.nativeAPIAvailable
 		and (not context.seasonID
@@ -227,6 +244,11 @@ function Season:Refresh(reason)
 		self:CancelReadinessRetries()
 	end
 	if changed then
+		-- Association may have consumed the previous navigation generation.
+		-- Publish current season inputs, then invalidate before ANY subscriber
+		-- can normalize and persist choices against that previous catalog.
+		-- Readiness/source-only changes still reuse the same content revision.
+		invalidateNavigationCatalog(self)
 		Util.Notify(self, reason or "refresh")
 	end
 	return needsRetry

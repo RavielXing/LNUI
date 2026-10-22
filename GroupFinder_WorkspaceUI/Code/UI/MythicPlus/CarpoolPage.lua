@@ -135,18 +135,33 @@ function CarpoolPage:Create(parent)
 		self.carpool:RefreshLocale()
 	end
 
-	function page:RefreshView()
-		self:Layout()
+	function page:Invalidate(service)
+		self.carpoolRefreshPending = true
+		if not service or service ~= GF.MythicPlusTeleportService then
+			self.carpoolDataDirty = true
+		end
+	end
+
+	function page:RefreshView(fromNotification)
+		local teleportOnly = fromNotification == true and self.carpoolRefreshPending
+			and not self.carpoolDataDirty and self.carpoolDisplayValid
+		self.carpoolRefreshPending, self.carpoolDataDirty = nil, nil
+		if not teleportOnly then
+			self.carpoolDisplayValid = nil
+			self:Layout()
+		end
 		if self.raidSilent then
 			self.group.frame:Hide()
 		elseif self.targetProgress > 0 or self.progress > 0 then
 			self.group:RefreshView()
 			self.group.frame:Show()
 		end
-		if self.targetProgress < 2 or self.progress < 2 then
+		-- The right pane announces keys and has no teleport state to repaint.
+		if not teleportOnly and (self.targetProgress < 2 or self.progress < 2) then
 			self.carpool:RefreshView()
 			self.carpool.frame:Show()
 		end
+		self.carpoolDisplayValid = true
 	end
 
 	function page:Show()
@@ -162,6 +177,7 @@ function CarpoolPage:Create(parent)
 		page:ApplyLayoutProgress(page.progress or 0)
 	end)
 	page.frame:SetScript("OnHide", function()
+		page.carpoolDisplayValid = nil
 		page:StopLayoutTransition()
 		page:ApplyLayoutProgress(page.targetProgress or 0)
 	end)

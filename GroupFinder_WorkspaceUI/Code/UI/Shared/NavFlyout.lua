@@ -472,7 +472,7 @@ local function panelLayoutSig(navTree, children, contentW)
 	return table.concat(fields, SIG_SEP)
 end
 
-local function measureLabelWidth(panel, text)
+local function measureLabelWidth(panel, text, refreshFont)
 	if not panel then
 		return 0
 	end
@@ -480,7 +480,9 @@ local function measureLabelWidth(panel, text)
 		panel.measureLabel = GF.UI.CreateFontString(panel, "BACKGROUND", "GameFontNormal")
 		panel.measureLabel:Hide()
 	end
-	GF.Font.ApplyToFontString(panel.measureLabel, "GameFontNormal")
+	if refreshFont then
+		GF.Font.ApplyToFontString(panel.measureLabel, "GameFontNormal")
+	end
 	panel.measureLabel:SetText(text or "")
 	return panel.measureLabel:GetStringWidth() or 0
 end
@@ -493,7 +495,9 @@ local function resolvePanelWidth(panel, children)
 	local hasLoadingSpinner = false
 	for i = 1, #(children or {}) do
 		local n = children[i]
-		maxLabelW = math.max(maxLabelW, measureLabelWidth(panel, n and n.label))
+		-- All labels share this one measuring FontString. Refresh its current
+		-- font once per pass, while still measuring every label immediately.
+		maxLabelW = math.max(maxLabelW, measureLabelWidth(panel, n and n.label, i == 1))
 		if nodeCanExpand(n) then
 			hasExpandable = true
 		end
@@ -1678,11 +1682,17 @@ end
 function NF:OnRowClick(row)
 	local node = row and row.nodeData
 	local provider = node and node._gfNavSelectionProvider
+	local activated
 	if provider and provider.SelectFlyoutChoice then
-		return provider:SelectFlyoutChoice(node)
+		activated = provider:SelectFlyoutChoice(node)
+	else
+		local owner = presenter()
+		activated = owner and owner:ActivateFlyoutRow(row) or false
 	end
-	local owner = presenter()
-	return owner and owner:ActivateFlyoutRow(row) or false
+	if activated and GF.UI and GF.UI.PlayUISound then
+		GF.UI.PlayUISound("check")
+	end
+	return activated
 end
 
 function NF:CancelQuickSearchHover()

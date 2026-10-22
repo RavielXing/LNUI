@@ -203,7 +203,7 @@ function Gateway:StartSearch(scope)
 		scope.preferredFilters or Enum.LFGListFilter.PvE,
 		languages,
 		nil,
-		nil,
+		scope.advancedFilter,
 		scope.activityIDsFilter
 	)
 	if not ok and scope.questID ~= nil then

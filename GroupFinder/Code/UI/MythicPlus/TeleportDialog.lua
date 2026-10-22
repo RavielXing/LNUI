@@ -22,7 +22,6 @@ local MESSAGE_LINE_SPACING = SHARED_DIALOG_STYLE.TELEPORT_TEXT_LINE_GAP or 7
 local MESSAGE_FIT_WIDTH = DIALOG_WIDTH
 	- ((SHARED_DIALOG_STYLE.CONTENT_INSET_X or 36) * 2)
 local MESSAGE_MIN_FONT_SIZE = SHARED_DIALOG_STYLE.MIN_FITTED_TEXT_SIZE or 10
-local MAIN_WINDOW_ALPHA = 0.64
 local MODE_PREVIEW = "preview"
 local MODE_GROUP_READY = "group-ready"
 local MODE_FOLLOW = "follow"
@@ -32,15 +31,9 @@ local function playPromptSound()
 		pcall(StopSound, Dialog.soundHandle)
 	end
 	Dialog.soundHandle = nil
-	local soundPath = GF.TOP_NOTICE_TOAST_SOUND
-	if type(PlaySoundFile) ~= "function"
-		or type(soundPath) ~= "string"
-		or soundPath == ""
-	then
-		return false
-	end
-	local ok, played, handle = pcall(PlaySoundFile, soundPath, "Master")
-	if not ok or played ~= true then
+	if not (GF.UI and GF.UI.PlayUISound) then return false end
+	local played, handle = GF.UI.PlayUISound("open")
+	if played ~= true then
 		return false
 	end
 	if type(handle) == "number" then
@@ -124,36 +117,19 @@ end
 
 local function setMainWindowDimmed(frame, dimmed)
 	local mainWindow = getMainWindow()
-	if not mainWindow then
-		return
-	end
+	if not mainWindow then return end
+	local controller = GF.MainFrame
 	if dimmed then
-		local mainController = GF.MainFrame
-		if mainController and mainController.CanApplyPresentationAlpha
-			and not mainController:CanApplyPresentationAlpha()
-		then
-			return
-		end
-		if mainWindow.IsShown and not mainWindow:IsShown() then
-			return
-		end
-		if frame._gfPreviousMainAlpha == nil then
-			-- GetAlpha includes the entrance/exit animation's current multiplier.
-			-- Restore the resting opacity, so dismissing a prompt mid-animation
-			-- cannot turn a transient transparent pose into the permanent alpha.
-			local motion = mainWindow._gfWindowMotion
-			frame._gfPreviousMainAlpha = motion and motion.baseAlpha
-				or (mainWindow.GetAlpha and mainWindow:GetAlpha() or 1)
-		end
-		mainWindow:SetAlpha(MAIN_WINDOW_ALPHA)
+		if controller.CanApplyPresentationAlpha
+			and not controller:CanApplyPresentationAlpha() then return end
+		if not mainWindow:IsShown() then return end
+		frame._gfMainDimmed = true
+	elseif not frame._gfMainDimmed then
 		return
+	else
+		frame._gfMainDimmed = nil
 	end
-	if frame._gfPreviousMainAlpha == nil then
-		return
-	end
-	local previousAlpha = tonumber(frame._gfPreviousMainAlpha) or 1
-	frame._gfPreviousMainAlpha = nil
-	mainWindow:SetAlpha(previousAlpha)
+	GF.UI.SetPanelDimmed(mainWindow, frame, dimmed)
 end
 
 local function activateDialogFrame(frame)
@@ -214,9 +190,8 @@ local function activateMouseFocus(frame)
 	local createDrawer = GF.CreateDrawer
 	local drawerFrame = createDrawer and createDrawer.frame
 	if drawerFrame and regionBelongsToFrame(focus, drawerFrame) then
-		-- The drawer owns its own main-window alpha projection. Drop the
-		-- teleport snapshot without restoring it before handing off focus.
-		frame._gfPreviousMainAlpha = nil
+		-- Release only our shade lease; the drawer owns its own focus projection.
+		setMainWindowDimmed(frame, false)
 		if type(createDrawer.ActivateDrawer) == "function" then
 			createDrawer:ActivateDrawer()
 		end
@@ -258,6 +233,7 @@ function Dialog:EnsureFrame()
 	local L = GF.L or {}
 	local frame = GF.UI.CreateSatelliteSettingsFrame({
 		name = DIALOG_NAME,
+		popupMotion = { preset = "dialog", openSound = false },
 		width = DIALOG_WIDTH,
 		height = DIALOG_HEIGHT,
 		title = L.MPLUS_TELEPORT_DIALOG_TITLE or "Follow Teleport",

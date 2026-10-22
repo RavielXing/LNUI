@@ -218,15 +218,17 @@ local function activityIDs(info, entry, context)
 		context._activityIDSet = seen
 	end
 	local snapshot = GF.SearchResultSnapshot
+	local identityReadFailed = false
 	if snapshot and type(snapshot.GetActivityIDs) == "function" then
-		local ok, resolved = pcall(
+		local ok, resolved, complete = pcall(
 			snapshot.GetActivityIDs, info, entry, ids, seen)
 		if ok and type(resolved) == "table" then
 			if context then
 				context._activityIDs = resolved
 			end
-			return resolved
+			return resolved, complete ~= false
 		end
+		identityReadFailed = true
 	end
 	appendActivityID(ids, seen, read(info, "activityID"))
 	local multiple = read(info, "activityIDs")
@@ -236,7 +238,7 @@ local function activityIDs(info, entry, context)
 		end
 	end
 	appendActivityID(ids, seen, read(entry, "activityID"))
-	return ids
+	return ids, not identityReadFailed
 end
 
 local function activityInfo(context)
@@ -471,7 +473,9 @@ local function matchesActivitySelection(context)
 				return true
 			end
 		end
-		if readable then
+		-- A readable nonmatch cannot exclude another, unreadable activity.
+		-- Keep unknown membership until a later result update can resolve it.
+		if readable and context.activityIDsComplete ~= false then
 			return false
 		end
 	end
@@ -486,7 +490,10 @@ local function matchesActivitySelection(context)
 			pass.activityDatabase,
 			context.activityIDs,
 			pass.dungeonActivityItems)
-		if ok and matches == false then
+		if ok and matches == false and (
+			pass.activityDatabase and pass.activityDatabase.filterDungeonNone == true
+			or context.activityIDsComplete ~= false and #context.activityIDs > 0)
+		then
 			return false
 		end
 	end
@@ -499,7 +506,10 @@ local function matchesActivitySelection(context)
 			pass.activityDatabase,
 			context.activityIDs,
 			pass.raidActivityItems)
-		if ok and matches == false then
+		if ok and matches == false and (
+			pass.activityDatabase and pass.activityDatabase.filterRaidNone == true
+			or context.activityIDsComplete ~= false and #context.activityIDs > 0)
+		then
 			return false
 		end
 	end
@@ -602,7 +612,7 @@ local function roleChecksPass(context)
 	anyEnabled, anyPassed, allPassed = mergeRoleCheck(
 		anyEnabled, anyPassed, allPassed,
 		plan.showMatchRole and client.matchMyRole == true,
-		partyFits(context, false))
+		partyFits(context))
 	anyEnabled, anyPassed, allPassed = mergeRoleCheck(
 		anyEnabled, anyPassed, allPassed,
 		plan.showNeedsMyClass and client.needsMyClass == true,
@@ -659,28 +669,7 @@ local function roleChecksPass(context)
 	return allPassed
 end
 
-local function specializationRole(member)
-	local role = normalizeRole(read(member, "specRole"))
-	if role then
-		return role
-	end
-	local specID = numeric(read(member, "specID"))
-	local cache = GF.MythicPlusSpecializationCache
-	if specID and cache and type(cache.GetInfo) == "function" then
-		local info = invoke(cache, "GetInfo", specID)
-		role = normalizeRole(info and info.specRole)
-		if role then
-			return role
-		end
-	end
-	return playerRole(member)
-end
-
-local function memberRoleChoices(member, useSpecialization)
-	if useSpecialization then
-		local role = specializationRole(member)
-		return role and { role } or nil
-	end
+local function memberRoleChoices(member)
 	local assigned = normalizeRole(read(member, "assignedRole"))
 	if assigned then
 		return { assigned }
@@ -722,13 +711,13 @@ local function assignRoles(requirements, capacities, index)
 	return false
 end
 
-local function buildPartyRequirements(members, useSpecialization)
+local function buildPartyRequirements(members)
 	if type(members) ~= "table" or #members == 0 then
 		return nil, nil
 	end
 	local requirements, rolesNeeded = {}, {}
 	for _, member in ipairs(members) do
-		local choices = memberRoleChoices(member, useSpecialization)
+		local choices = memberRoleChoices(member)
 		if choices then
 			requirements[#requirements + 1] = choices
 			for _, role in ipairs(choices) do
@@ -745,12 +734,10 @@ local function buildPartyRequirements(members, useSpecialization)
 	return requirements, rolesNeeded
 end
 
-partyFits = function(context, useSpecialization)
+partyFits = function(context)
 	local pass = context.pass
-	local requirements = useSpecialization
-		and pass.partySpecRequirements or pass.partyRoleRequirements
-	local rolesNeeded = useSpecialization
-		and pass.partySpecRolesNeeded or pass.partyRoleRolesNeeded
+	local requirements = pass.partyRoleRequirements
+	local rolesNeeded = pass.partyRoleRolesNeeded
 	if type(requirements) ~= "table" or #requirements == 0 then
 		return true
 	end
@@ -766,15 +753,71 @@ partyFits = function(context, useSpecialization)
 	return assignRoles(requirements, capacities, 1)
 end
 
+local function selectedSpecializations(client, enabledKey, valuesKey)
+	local selected = client[valuesKey]
+	if client[enabledKey] == true and type(selected) == "table" then
+		for id, enabled in pairs(selected) do
+			if numeric(id) and enabled == true then return selected end
+		end
+	end
+end
+
+local function specializationIndex(pass)
+	if pass.specializationIndex then return pass.specializationIndex end
+	local index = { byID = {}, byClass = {} }
+	local catalog = invoke(GF.RaidRecruitmentNeeds, "GetCatalog")
+	for _, class in ipairs(type(catalog) == "table" and catalog or {}) do
+		local names = {}
+		index.byClass[class.classFile] = names
+		for _, spec in ipairs(class.specs or {}) do
+			index.byID[spec.id] = class.classFile
+			names[spec.name] = spec.id
+		end
+	end
+	pass.specializationIndex = index
+	return index
+end
+
+local function specializationConditionsPass(context)
+	if not context.plan.showSpecializationFilters then return true end
+	local client = context.client
+	local required = selectedSpecializations(client, "requiredSpecsEnabled", "requiredSpecIDs")
+	local excluded = selectedSpecializations(client, "excludedSpecsEnabled", "excludedSpecIDs")
+	if not required and not excluded then return true end
+	local index = specializationIndex(context.pass)
+	local players, complete = resultPlayers(context)
+	local requiredFound = false
+	for _, player in ipairs(players or {}) do
+		local class = playerClass(player)
+		local id = numeric(read(player, "specID"))
+		if not id or not class or index.byID[id] ~= class then
+			local names = class and index.byClass[class]
+			local name = text(read(player, "specName"))
+			id = names and name and names[name] or nil
+		end
+		if id then
+			if excluded and excluded[id] == true then return false end
+			if required and required[id] == true then requiredFound = true end
+		else
+			-- Missing/secret specialization data is not evidence of absence.
+			complete = false
+		end
+	end
+	if required and not requiredFound and complete then
+		for id, enabled in pairs(required) do
+			if enabled == true and not index.byID[id] then return true end
+		end
+		return false
+	end
+	return true
+end
+
 local function mythicConditionsPass(context)
 	if not context.plan.isMythicPlusBrowse then
 		return true
 	end
 	local client = context.client
-	if client.matchPartyRoles == true and not partyFits(context, false) then
-		return false
-	end
-	if client.matchPartySpecs == true and not partyFits(context, true) then
+	if client.matchPartyRoles == true and not partyFits(context) then
 		return false
 	end
 	for _, definition in ipairs(MYTHIC_ROLE_DEFINITIONS) do
@@ -870,6 +913,7 @@ local function categoryConditionsPass(context)
 		return true
 	end
 	if not matchesDifficulty(context) or not roleChecksPass(context)
+		or not specializationConditionsPass(context)
 		or not mythicConditionsPass(context) or declinedIsHidden(context)
 	then
 		return false
@@ -1165,8 +1209,7 @@ local RESULT_PREDICATES = {
 }
 
 local function collectApplicantMembers(client)
-	if not (client.matchMyRole == true or client.matchPartyRoles == true
-		or client.matchPartySpecs == true)
+	if not (client.matchMyRole == true or client.matchPartyRoles == true)
 	then
 		return nil
 	end
@@ -1226,6 +1269,7 @@ local function resetResultContext(context, releaseBuffers)
 	context.database = nil
 	context.pass = nil
 	context.activityIDs = nil
+	context.activityIDsComplete = nil
 	context.activityResolved = nil
 	context.activity = nil
 	context.countsResolved = nil
@@ -1261,8 +1305,7 @@ function ListFilter:ReleasePassContext(pass)
 	pass.currentClass = nil
 	pass.partyRoleRequirements = nil
 	pass.partyRoleRolesNeeded = nil
-	pass.partySpecRequirements = nil
-	pass.partySpecRolesNeeded = nil
+	pass.specializationIndex = nil
 	pass.groupMinimumItemLevel = nil
 	pass._resultContext = resetResultContext(pass._resultContext, true)
 	return pass
@@ -1285,11 +1328,7 @@ function ListFilter:CreatePassContext(spec, client, database, reusable)
 	pass.applicantMembers = collectApplicantMembers(pass.client)
 	if pass.client.matchMyRole == true or pass.client.matchPartyRoles == true then
 		pass.partyRoleRequirements, pass.partyRoleRolesNeeded =
-			buildPartyRequirements(pass.applicantMembers, false)
-	end
-	if pass.client.matchPartySpecs == true then
-		pass.partySpecRequirements, pass.partySpecRolesNeeded =
-			buildPartyRequirements(pass.applicantMembers, true)
+			buildPartyRequirements(pass.applicantMembers)
 	end
 	if pass.plan.showDungeonActivities then
 		captureActivityItems(pass, "GetDungeonActivityItems", "dungeonActivityItems")
@@ -1367,7 +1406,7 @@ function ListFilter:ShouldShowResult(
 	context.client = pass.client
 	context.database = pass.database
 	context.pass = pass
-	context.activityIDs = activityIDs(info, entry, context)
+	context.activityIDs, context.activityIDsComplete = activityIDs(info, entry, context)
 	for _, predicate in ipairs(RESULT_PREDICATES) do
 		local ok, accepted = pcall(predicate, context)
 		if ok and accepted == false then
@@ -1383,8 +1422,12 @@ local function refreshGenericRoleMatchAfterRosterChange()
 	if workspace == GF.WORKSPACE_MYTHIC_PLUS then
 		return
 	end
-	workspace = workspace or GF.WORKSPACE_MEETING_STONE or "standard"
-	local filters = invoke(GF.Filter, "GetClientFilters", workspace)
+	local selection = invoke(GF.FindGroupTab, "GetSelection")
+	local spec = invoke(GF.FilterSpec, "ResolveSpec", selection)
+	if type(spec) ~= "table" or spec.showMatchRole ~= true then
+		return
+	end
+	local filters = invoke(GF.Filter, "GetClientFilters", spec.clientKey, spec)
 	if type(filters) == "table" and filters.matchMyRole == true then
 		invoke(GF.Filter, "ApplyClientFilterRefresh")
 	end

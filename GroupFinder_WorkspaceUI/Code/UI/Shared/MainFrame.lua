@@ -210,8 +210,8 @@ local function createRoleButton(parent, spec, onClick)
 		end
 		local checked = self.checkButton:GetChecked() == true
 		self.checkButton:SetChecked(not checked)
-		if PlaySound then
-			PlaySound((not checked) and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
+		if GF.UI and GF.UI.PlayUISound then
+			GF.UI.PlayUISound(not checked and "check" or "uncheck")
 		end
 		if onClick then
 			onClick(self.checkButton, "LeftButton")
@@ -474,6 +474,9 @@ local function createWindowShell(owner, locale)
 	local templates = { "PortraitFrameTemplate", "SettingsFrameTemplate", "DefaultPanelTemplate" }
 	local frame = GF.UI.CreateFrameWithTemplateOptions(
 		"Frame", "GroupFinderAddonFrame", UIParent, templates)
+	-- Native frames start shown. Keep every child hidden while the shell and
+	-- lazy content are built; only ShowFrame owns the first visible OnShow.
+	frame:Hide()
 	owner.frame = frame
 	frame.frame = frame
 	frame:SetSize(GF.FRAME_W, GF.FRAME_H)
@@ -695,15 +698,25 @@ local function createContentHosts(owner, horizontalPadding, topPadding, bottomPa
 	createFooter(owner)
 	createHeaderActions(owner)
 
-	local navigation = CreateFrame("Frame", nil, backplate)
-	navigation:SetPoint("TOPLEFT", backplate, "TOPLEFT", horizontalPadding, -topPadding)
-	navigation:SetPoint("BOTTOMLEFT", backplate, "BOTTOMLEFT", horizontalPadding, bottomPadding)
+	-- Page contents share one pose; the fixed backing, gold rim and tabs stay
+	-- outside it. Preserve the old absolute levels and resting geometry.
+	local pageContentHost = CreateFrame("Frame", nil, backplate)
+	pageContentHost:SetFrameLevel(backplate:GetFrameLevel())
+	pageContentHost:SetPoint("TOPLEFT", backplate, "TOPLEFT", 0, 0)
+	pageContentHost:SetSize(backplate:GetSize())
+	backplate:HookScript("OnSizeChanged", function(_, width, height)
+		pageContentHost:SetSize(width, height)
+	end)
+	owner.pageContentHost = pageContentHost
+	local navigation = CreateFrame("Frame", nil, pageContentHost)
+	navigation:SetPoint("TOPLEFT", pageContentHost, "TOPLEFT", horizontalPadding, -topPadding)
+	navigation:SetPoint("BOTTOMLEFT", pageContentHost, "BOTTOMLEFT", horizontalPadding, bottomPadding)
 	navigation:SetWidth(GF.GetNavWidth())
 	navigation:SetClipsChildren(true)
 	navigation:SetFrameLevel(backplate:GetFrameLevel() + 5)
 	owner.navHost = navigation
 
-	local clip = CreateFrame("Frame", nil, backplate)
+	local clip = CreateFrame("Frame", nil, pageContentHost)
 	clip:SetClipsChildren(true)
 	clip:SetFrameLevel(backplate:GetFrameLevel() + 5)
 	local content = GF.UI.CreateContentPanel(clip)
@@ -714,7 +727,7 @@ local function createContentHosts(owner, horizontalPadding, topPadding, bottomPa
 	body:SetFrameLevel(content:GetFrameLevel() + 1)
 	owner.contentClip, owner.content, owner.contentBody = clip, content, body
 
-	local auxiliaryClip = CreateFrame("Frame", nil, backplate)
+	local auxiliaryClip = CreateFrame("Frame", nil, pageContentHost)
 	auxiliaryClip:SetClipsChildren(true)
 	auxiliaryClip:SetFrameLevel(backplate:GetFrameLevel() + 5)
 	auxiliaryClip:Hide()
@@ -726,7 +739,7 @@ local function createContentHosts(owner, horizontalPadding, topPadding, bottomPa
 	owner.auxContentClip, owner.auxContent, owner.auxContentBody = auxiliaryClip, auxiliary, auxiliaryBody
 	owner:LayoutAuxContent()
 
-	local block = CreateFrame("Frame", nil, backplate)
+	local block = CreateFrame("Frame", nil, pageContentHost)
 	block:SetClipsChildren(true)
 	block:SetFrameLevel(backplate:GetFrameLevel() + 5)
 	block:Hide()
@@ -781,6 +794,7 @@ local function finishWindowInitialization(owner)
 		onResize = onMainResizeProgress,
 		onResizeStopped = onMainResizeStopped,
 	})
+	GF.UI.InstallMainWindowScreenBounds(owner.frame)
 	owner.frame:Hide()
 	if UISpecialFrames then
 		tinsert(UISpecialFrames, owner.frame:GetName())
@@ -1083,7 +1097,7 @@ function MF:LayoutAuxContent()
 		or self._auxContentLayoutApplied then
 		return
 	end
-	local host = self.layoutHost or self.frame
+	local host = self.pageContentHost or self.layoutHost or self.frame
 	if host == nil then
 		return
 	end
@@ -1107,7 +1121,16 @@ function MF:LayoutBlockContent()
 		return
 	end
 	block:ClearAllPoints()
-	block:SetAllPoints(anchor)
+	if self.pageContentHost then
+		block:SetPoint("TOPLEFT", self.pageContentHost, "TOPLEFT",
+			GF.MAIN_PANEL_BACKPLATE_BG_INSET_LEFT or 5,
+			-(GF.MAIN_PANEL_BACKPLATE_BG_INSET_TOP or 2))
+		block:SetPoint("BOTTOMRIGHT", self.pageContentHost, "BOTTOMRIGHT",
+			-(GF.MAIN_PANEL_BACKPLATE_BG_INSET_RIGHT or 5),
+			GF.MAIN_PANEL_BACKPLATE_BG_INSET_BOTTOM or 10)
+	else
+		block:SetAllPoints(anchor)
+	end
 end
 
 function MF:NavWidthDragBegin()
@@ -1165,7 +1188,7 @@ function MF:LayoutContent(fullWidth)
 	if clip == nil or content == nil or frame == nil or navigation == nil then
 		return
 	end
-	local layoutHost = self.layoutHost or frame
+	local layoutHost = self.pageContentHost or self.layoutHost or frame
 	local padX = GF.MAIN_PANEL_CONTENT_PADDING_X or GF.FRAME_PAD or 4
 	local padTop = GF.MAIN_PANEL_CONTENT_PADDING_TOP or (GF.FRAME_TITLE_TOP + 2)
 	local padBottom = GF.MAIN_PANEL_CONTENT_PADDING_BOTTOM or GF.FRAME_CONTENT_BOTTOM

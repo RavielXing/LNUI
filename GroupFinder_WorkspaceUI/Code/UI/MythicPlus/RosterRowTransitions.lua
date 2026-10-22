@@ -25,9 +25,7 @@ end
 
 function Controller:Paint()
 	if self.page.scrollList then
-		self.page.scrollList:ForEachFrame(function(row)
-			if row._gfData then self:BindRow(row, row._gfData) end
-		end)
+		self.page.scrollList:ForEachFrame(self.paintRow)
 	end
 end
 
@@ -128,6 +126,9 @@ function Transitions.Create(page)
 	local self = setmetatable({ page = page, states = {}, order = {},
 		style = GF.MYTHIC_PLUS_ROSTER_ROW_TRANSITION_STYLE,
 		driver = CreateFrame("Frame", nil, page.frame) }, Controller)
+	self.paintRow = function(row)
+		if row._gfData then self:BindRow(row, row._gfData) end
+	end
 	self.onUpdate = function(_, elapsed) self:Tick(elapsed) end
 	page.frame:HookScript("OnHide", function() self:Finish() end)
 	page.frame:HookScript("OnShow", function()

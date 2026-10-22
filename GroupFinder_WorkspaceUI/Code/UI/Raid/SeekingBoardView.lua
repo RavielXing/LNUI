@@ -291,6 +291,23 @@ function View:SetFeedback(message, failed, busy)
 end
 
 function View:ResolveColumns(width)
+	local cached = self.columnLayoutState
+	local columns = S.columns
+	local unchanged = cached and cached.valid and cached.width == width and #cached.columns == #columns
+	if unchanged then
+		for index, column in ipairs(columns) do
+			local previous = cached.columns[index]
+			if previous.key ~= column.key or previous.width ~= column.width or previous.weight ~= column.weight then
+				unchanged = false; break
+			end
+		end
+	end
+	if unchanged then
+		self.layout = cached.positions
+		return cached.model
+	end
+	cached = cached or { columns = {} }
+	cached.valid = nil
 	local fixed = 0
 	for _, column in ipairs(S.columns) do fixed = fixed + (column.width or 0) end
 	local flexible = math.max(0, width - fixed)
@@ -303,7 +320,15 @@ function View:ResolveColumns(width)
 		layout.active[index], layout.byId[column.key] = column.key, self.layout[index]
 		layout.headerLayout[index] = { width = columnWidth }
 		x = x + columnWidth
+		local input = cached.columns[index] or {}
+		input.key, input.width, input.weight = column.key, column.width, column.weight
+		cached.columns[index] = input
 	end
+	for index = #columns + 1, #cached.columns do cached.columns[index] = nil end
+	-- Keep only the current geometry and scalar inputs. Width/style misses
+	-- still publish a new model, so previously consumed models stay stable.
+	cached.width, cached.positions, cached.model, cached.valid = width, self.layout, layout, true
+	self.columnLayoutState = cached
 	return layout
 end
 

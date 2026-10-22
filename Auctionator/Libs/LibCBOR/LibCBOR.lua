@@ -1,8 +1,3 @@
--- Modified by plusmouse for World of Warcraft addons
---
--- Concise Binary Object Representation (CBOR)
--- RFC 7049
-
 local LibCBOR
 if not LibStub then
   LibCBOR = {}
@@ -192,14 +187,6 @@ end
 encoder["nil"] = function() return "\246"; end
 
 function encoder.table(t)
-  -- the table is encoded as an array iff when we iterate over it,
-  -- we see successive integer keys starting from 1.  The lua
-  -- language doesn't actually guarantee that this will be the case
-  -- when we iterate over a table with successive integer keys, but
-  -- due an implementation detail in PUC Rio Lua, this is what we
-  -- usually observe.  See the Lua manual regarding the # (length)
-  -- operator.  In the case that this does not happen, we will fall
-  -- back to a map with integer keys, which becomes a bit larger.
   local array, map, i = { integer(#t, 128) }, { "\191" }, 1
   local is_array = true;
   for k, v in pairs(t) do

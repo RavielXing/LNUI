@@ -220,13 +220,15 @@ local function renderRow(row, entry)
 		row.banner:SetPoint("TOPLEFT")
 		row.banner:SetPoint("BOTTOMRIGHT", 0, STYLE.gap)
 		row.banner:SetScript("OnClick", function(button, mouseButton)
+			local activated
 			if Panel:IsCreateMode() then
-				Panel:OpenDifficultyFlyout(button, button.entry.key)
+				activated = Panel:OpenDifficultyFlyout(button, button.entry.key)
 			elseif mouseButton == "RightButton" or button.entry.key == "season_raid" then
-				Panel:Select(button.entry.key)
+				activated = Panel:Select(button.entry.key)
 			else
-				Panel:OpenDifficultyFlyout(button, button.entry.key)
+				activated = Panel:OpenDifficultyFlyout(button, button.entry.key)
 			end
+			if activated and UI.PlayUISound then UI.PlayUISound("check") end
 		end)
 		row.banner:HookScript("OnHide", closeAnchoredFlyout)
 	end

@@ -311,6 +311,67 @@ function Engine:NormalizeClient(defaults, stored)
 	return output
 end
 
+local SPECIALIZATION_ENABLED_KEYS = {
+	requiredSpecIDs = "requiredSpecsEnabled",
+	excludedSpecIDs = "excludedSpecsEnabled",
+}
+
+local function validSpecializationID(id)
+	return type(id) == "number" and id > 0 and id < math.huge and id % 1 == 0
+end
+
+function Engine:NormalizeSpecializationFilters(values)
+	values = type(values) == "table" and values or {}
+	local output = {
+		requiredSpecsEnabled = values.requiredSpecsEnabled == true,
+		excludedSpecsEnabled = values.excludedSpecsEnabled == true,
+	}
+	for _, key in ipairs({ "requiredSpecIDs", "excludedSpecIDs" }) do
+		local selected = {}
+		for id, enabled in pairs(type(values[key]) == "table" and values[key] or {}) do
+			if validSpecializationID(id) and enabled == true then
+				selected[id] = true
+			end
+		end
+		output[key] = selected
+	end
+	-- Older saves have no last-edited side. Preserve the only enabled side;
+	-- otherwise retain the previous exclusion precedence.
+	local winner = output.requiredSpecsEnabled and not output.excludedSpecsEnabled
+		and "requiredSpecIDs" or "excludedSpecIDs"
+	local loser = winner == "requiredSpecIDs" and "excludedSpecIDs" or "requiredSpecIDs"
+	local repaired = false
+	for id in pairs(output[winner]) do
+		if output[loser][id] then
+			output[loser][id] = nil
+			repaired = true
+		end
+	end
+	if repaired and not next(output[loser]) then
+		output[SPECIALIZATION_ENABLED_KEYS[loser]] = false
+	end
+	return output, repaired
+end
+
+function Engine:ToggleSpecializationFilter(values, key, id)
+	local output = self:NormalizeSpecializationFilters(values)
+	if not SPECIALIZATION_ENABLED_KEYS[key] or not validSpecializationID(id) then
+		return output
+	end
+	local other = key == "requiredSpecIDs" and "excludedSpecIDs" or "requiredSpecIDs"
+	if output[key][id] then
+		output[key][id] = nil
+	else
+		output[key][id] = true
+		output[other][id] = nil
+		if not next(output[other]) then
+			output[SPECIALIZATION_ENABLED_KEYS[other]] = false
+		end
+	end
+	output[SPECIALIZATION_ENABLED_KEYS[key]] = next(output[key]) ~= nil
+	return output
+end
+
 function Engine:CompactClient(defaults, values)
 	if type(values) ~= "table" then
 		return nil

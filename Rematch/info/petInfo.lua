@@ -3,155 +3,11 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 
---[[
-
-    Rematch refers to pets as a single number or string, depending on their context. This reference,
-    called a petID, can be one of nine idTypes:
-
-        idType      example petID value    description
-        ----------  ---------------------  -----------------------------------
-        "pet"       "Battle-0-0000000etc"  a player-owned pet in the journal
-        "species"   42                     speciesID species number
-        "leveling"  0                      leveling slot
-        "ignored"   "ignored"              ignored slot
-        "link"      "battlepet:42:25:etc"  linked pet
-        "battle"    "battle:2:1"           pet in battle (battle:owner:index)
-        "random"    "random:10"            random mechanical pet (random:0 for any pet type)
-        "unnotable" "unnotable:npcID"      pet of a target not in targetData's notableTargets
-        "empty"     nil or "blank"         no pet
-        "unknown"   (anything else)        indecipherable/undefined pet
-
-    To simplify getting information about these different types of pets, to eliminate the scattered
-    code to independently call the various API through C_PetJournal and C_PetBattles, and to reduce
-    redundant API calls for information already retrieved (or information not used!), this module
-    encapsulates a "front end" for information about pets.
-
-    To use, fetch a petID to make it the pet of interest (which can be any of the above strings or numbers):
-
-        petInfo:Fetch(petID)
-
-    After a pet of interest is fetched, simply index the stat you want:
-
-        print(petInfo.name,"is level",petInfo.level,"and breed",petInfo.breedName)
-
-    The stat can be any of these:
-
-        petID: this is the pet reference Fetched (string, number, link, etc)
-        idType: "pet" "species" "leveling" "ignored" "link" "battle" "random" or "unknown" (string)
-        speciesID: numeric speciesID of the pet (integer)
-        customName: user-renamed pet name (string)
-        speciesName: name of the species (string)
-        name: customName if defined, speciesName otherwise (string)
-        level: whole level 1-25 (integer)
-        xp: amount of xp in current level (integer)
-        maxXp: total xp to reach next level (integer)
-        fullLevel: level+xp/maxXp (float)
-        displayID: id of the pet's skin (integer)
-        isFavorite: whether pet is favorited (bool)
-        icon: fileID of pet's icon or specific filename (integer or string)
-        petType: numeric type of pet 1-10 (integer)
-        creatureID: npcID of summoned pet (integer)
-        sourceText: formatted text about where pet is from (string)
-        loreText: "back of the card" lore (string)
-        isWild: whether the pet is found in the wild (bool)
-        canBattle: whether pet can battle (bool)
-        isTradable: whether pet can be caged (bool)
-        isUnique: whether only one of pet can be learned (bool)
-        isObtainable: whether this pet is in the journal (bool)
-        health: current health of the pet (integer)
-        maxHealth: maximum health of the pet (integer)
-        power: power stat of the pet (integer)
-        speed: speed stat of the pet (integer)
-        rarity: rarity 1-4 of pet (integer)
-        isDead: whether the pet is dead (bool)
-        isInjured: whether the pet has less than max health (bool)
-        isSummonable: whether the pet can be summoned (bool)
-        summonError: the error ID why a pet can't be summoned
-        summonErrorText: the error text why a pet can't be summoned
-        summonShortError: shortened text of why a pet can't be summoned (for pet card stat)
-        isRevoked: whether the pet is revoked (bool)
-        abilityList: table of pet's abilities (table)
-        levelList: table of pet's ability levels (table)
-        valid: whether the petID is valid and petID is not missing (bool)
-        owned: whether the petID is a valid pet owned by the player (bool)
-        count: number of pet the player owns (integer)
-        maxCount: maximum number of this pet the player can own (integer)
-        countColor: hex color code for pet count (white for 0, green for count<max, red for count=max)
-        hasBreed: whether pet can battle and there's a breed source (bool)
-        breedID: 3-12 for known breeds, 0 for unknown breed, nil for n/a (integer)
-        breedName: text version of breed like P/P or S/B (string)
-        possibleBreedIDs: list of breedIDs possible for the pet's species (table)
-        possibleBreedNames: list of breedNames possible for the pet's species (table)
-        numPossibleBreeds: number of known breeds for the pet (integer)
-        needsFanfare: whether a pet is wrapped (bool)
-        battleOwner: whether ally(1) or enemy(2) pet in battle (integer)
-        battleIndex: 1-3 index of pet in battle (integer)
-        isSlotted: whether pet is slotted (bool)
-        inTeams: whether pet is in any teams (pet and species idTypes only) (bool)
-        numTeams: number of teams the pet belongs to (pet and species only) (integer)
-        sourceID: the source index (1=Drop, 2=Quest, 3=Vendor, etc) of the pet (integer)
-        moveset: the exact moveset of the pet ("123,456,etc") (string)
-        speciesAt25: whether the pet has a version at level 25 (bool)
-        hasNotes: whether the pet has notes (bool)
-        notes: the text of the pet's notes (string)
-        isLeveling: whether the pet is in the queue (bool)
-        isSummoned: whether the pet is currently summoned (bool)
-        expansionID: the numeric index of the expansion the pet is from: 0=classic, 1=BC, 2=WotLK, etc. (integer)
-        expansionName: the name of the expansion the pet is from (string)
-        isSpecialType: whether the petid is a leveling, random or ignored (bool)
-        passive: the "racial" or passive text of the pet type (string)
-        shortHealthStatus: the numeric health at max health, or percent if injured, or DEAD if dead
-        longHealthStatus: a hp/maxHp (percent%) description of pet health
-        npcID: the npcID of the target for an unnotable petID
-        tint: either "red" for revoked/wrong-faction pets, "grey" for otherwise unsummonable, nil for no tint
-        strongVs: a table of [ability]=petType of attacks that do increased damage (table)
-        toughVs: the petType of attack that this pet takes reduced damage from (integer)
-        vulnerableVs: the petType of attack that this pet takes increased damage from (integeter)
-        formattedName: name of pet with color codes for its rarity
-        isStickied: whether the pet is temporarily stickied to top of pet list (wrapped) (bool)
-
-    If a separate petInfo is needed (such as doing a comparison of one pet against another), then you can
-    create a new petInfo with a :Create() from any other petInfo:
-
-        local myPetInfo = rematch.petInfo:Create()
-
-    At the end of this file, rematch.altInfo is created as an alternative to rematch.petInfo for this purpose.
-
-    How it works:
-
-        petInfo:Fetch(petID) will check if the petID is different from the last-fetched pet. If so,
-        it will wipe the existing information and store the petID and idType within the table, ready
-        for stats to be queried/indexed.
-
-        The created petInfo table has a __index metamethod to look up indexes that don't exist.
-
-        If a petInfo[stat] has no value, the __index metamethod will call the appropriate API
-        (depending on the idType of the pet) and fill in its value. Future references to petInfo[stat]
-        will have a value and not invoke a __index.
-
-    Also:
-
-        The script filter system has its own petInfo that's already fetched for each pet. Script filters
-        do not need to fetch a the current pet.
-
-        petInfo:Reset() will force a wipe of information.
-
-        When the petID is guaranteed to be from the journal (either a valid, owned petID string or
-        speciesID), Fetch(petID,true) will skip the test of its type to improve performance.
-
-        link format: "battlepet:<speciesID>:<level>:<rarity>:<health>:<power>:<speed>"
-]]
-
-
--- if an alternate petInfo needs made, use: local altInfo = rematch.petInfo:Create()
-
 local GetPetInfoByPetID = C_PetJournal.GetPetInfoByPetID
 local GetPetInfoBySpeciesID = C_PetJournal.GetPetInfoBySpeciesID
 
--- local functions defined here
 local fillInfoByPetID, fillInfoBySpeciesID, getIDType, fetch, reset, lookup, create
 
--- each stat comes from a function. this table says what function populates each stat
 local stats = {
     speciesID="General", customName="General", level="General", xp="General", maxXp="General",
     displayID="General", isFavorite="General", speciesName="General", name="General", icon="General",
@@ -190,17 +46,11 @@ local stats = {
     formattedName="FormattedName",
     isStickied="Stickied",
 }
--- and each function is a member of this table, called during a lookup to populate the above stats
+
 local funcs = {}
--- the General func has to deal with 7 idTypes separately, so it has subfuncs broken out into the following table
 local generalSubFuncs
--- indexed by petInfo reference, this contains tables like abilityList and fetchedFuncs reused to reduce garbage
 local reusedTables = {}
 
---[[ stat-pulling funcs ]]
-
--- the majority of information about a pet will come from the General function, which is broken up
--- by idTypes in generalSubFuncs to make lookups a little quicker
 function funcs:General()
     local idType = self.idType
     if idType and generalSubFuncs[idType] then
@@ -211,12 +61,11 @@ function funcs:General()
     end
 end
 
--- verifies the pet contains information (not a server-reassigned petID or bad speciesID) and if it's owned
 function funcs:Valid()
     local idType = self.idType
-    if idType=="pet" and self.speciesID then -- if speciesID read ok then "pet" petID is functional
+    if idType=="pet" and self.speciesID then
         self.isValid = true
-        self.isOwned = true -- owned is only true if regular petID is a "Battle-0-etc" petID
+        self.isOwned = true
     elseif (idType=="species" and self.name) or (idType=="leveling" or idType=="ignored" or idType=="random" or idType=="unnotable") or (idType=="link" and self.name) or (idType=="battle" and self.name) then
         self.isValid = true
         self.isOwned = false
@@ -226,7 +75,6 @@ function funcs:Valid()
     end
 end
 
--- gets rarity, health, power and speed stats if possible
 function funcs:Stats()
     local idType = self.idType
     local rarity,health,maxHealth,power,speed
@@ -235,13 +83,13 @@ function funcs:Stats()
     elseif idType=="link" then
         rarity,health,power,speed = self.petID:match("battlepet:%d+:%d+:(%d+):(%d+):(%d+):(%d+)")
         if rarity then
-            rarity = tonumber(rarity)+1 -- links are 0-3 rarity intead of 1-4
+            rarity = tonumber(rarity)+1
             health = tonumber(health)
             maxHealth = tonumber(health)
             power = tonumber(power)
             speed = tonumber(speed)
         end
-    elseif idType=="battle" then -- pets in a battle fetch live stats (but note values cache!)
+    elseif idType=="battle" then
         local owner = self.battleOwner
         local index = self.battleIndex
         if C_PetBattles.GetPetSpeciesID(owner,index) then
@@ -291,7 +139,6 @@ function funcs:Status()
     end
 end
 
--- intended for journal listing that probably only happens when updating display
 function funcs:Other()
     if self.idType=="pet" then
         local petID = self.petID
@@ -300,13 +147,11 @@ function funcs:Other()
     end
 end
 
--- isSummonable moved to this for new GetPetSummonInfo
 function funcs:SummonInfo()
     if self.idType=="pet" then
         local isSummonable, error, errorText = C_PetJournal.GetPetSummonInfo(self.petID)
         if not isSummonable and error==Enum.PetJournalError.PetIsDead then
             isSummonable = true -- treating summonable pets that are just dead as summonable
-            -- (if there's another reason it's unsummonable, then it's unlikely it could be dead too)
         end
         self.isSummonable = isSummonable
         self.summonError = error
@@ -315,12 +160,10 @@ function funcs:SummonInfo()
     end
 end
 
--- whether the pet is currently summoned
 function funcs:IsSummoned()
     self.isSummoned = C_PetJournal.GetSummonedPetGUID() == self.petID
 end
 
--- fills petInfo.abilityList and petInfo.levelList tables
 function funcs:Abilities()
     if self.speciesID then
         local abilityList = reusedTables[self].abilityList
@@ -331,7 +174,6 @@ function funcs:Abilities()
     end
 end
 
--- fills petInfo.usableAbilities to be a lookup table of abilities the pet can use at their current level
 function funcs:UsableAbilities()
     local usableAbilities = reusedTables[self].usableAbilities
     wipe(usableAbilities)
@@ -349,7 +191,6 @@ function funcs:UsableAbilities()
     self.usableAbilities = usableAbilities
 end
 
--- fills petInfo.strongVs table indexed by abilityID and the petType the ability is strong against
 function funcs:StrongVs()
     local strongVs = reusedTables[self].strongVs
     local abilityList = self.abilityList
@@ -357,7 +198,7 @@ function funcs:StrongVs()
     if abilityList then
         for _,abilityID in ipairs(abilityList) do
             local _,_,_,_,_,_,abilityType,noHints = C_PetBattles.GetAbilityInfoByID(abilityID)
-            if not noHints and abilityType then -- skipping self heals and such that don't attack
+            if not noHints and abilityType then
                 strongVs[abilityID] = C.HINTS_OFFENSE[abilityType][1]
             end
         end
@@ -365,14 +206,12 @@ function funcs:StrongVs()
     self.strongVs = strongVs
 end
 
--- sets toughVs to the pet type the pet is tough against ()
 function funcs:ToughVs()
     local hint = C.HINTS_DEFENSE[self.petType]
     self.toughVs = hint and hint[2]
     self.vulnerableVs = hint and hint[1]
 end
 
--- gets the current number of collected versions of the pet and the max allowed copies
 function funcs:Count()
     if self.speciesID then
         local count,maxCount = C_PetJournal.GetNumCollectedInfo(self.speciesID)
@@ -387,7 +226,6 @@ function funcs:Count()
     end
 end
 
--- gets the pet's level plus their xp/maxXp, so a level 23 pet at 45% towards level 24 is fullLevel 23.45
 function funcs:FullLevel()
     local xp = self.xp
     if xp then
@@ -397,7 +235,6 @@ function funcs:FullLevel()
     end
 end
 
--- suffix is not localized and used for icon names (Water in Pet_Type_Water), petTypeName is the localized name of the pet type (Aquatic)
 function funcs:Suffix()
     local petType = self.petType
     if petType then
@@ -406,7 +243,6 @@ function funcs:Suffix()
     end
 end
 
--- pulls battleOwner and battleIndex from the "battle" petID
 function funcs:Battle()
     if self.idType=="battle" then
        local owner,index = self.petID:match("battle:(%d):(%d)")
@@ -415,13 +251,11 @@ function funcs:Battle()
     end
 end
 
- -- whether the pet is slotted
 function funcs:Slotted()
     local idType = self.idType
     self.isSlotted = (idType=="pet" and C_PetJournal.PetIsSlotted(self.petID)) or (idType=="battle" and self.battleOwner==1)
 end
 
--- the breed of an owned pet in the journal, a link or in battle
 function funcs:Breed()
     local source = rematch.breedInfo:GetBreedSource()
     local idType = self.idType
@@ -454,7 +288,6 @@ function funcs:Breed()
     end
 end
 
--- the possible breeds of the pet's species
 function funcs:PossibleBreeds()
     local possibleBreedIDs = reusedTables[self].possibleBreedIDs
     local possibleBreedNames = reusedTables[self].possibleBreedNames
@@ -463,7 +296,7 @@ function funcs:PossibleBreeds()
     local source = rematch.breedInfo:GetBreedSource()
     local speciesID = self.speciesID
     if source and type(speciesID)=="number" and self.canBattle then
-        local data -- table to contain possible breeds
+        local data
         if source=="BattlePetBreedID" then
             if not BPBID_Arrays.BreedsPerSpecies then
                 BPBID_Arrays.InitializeArrays()
@@ -472,7 +305,6 @@ function funcs:PossibleBreeds()
         elseif source=="PetTracker" then
             data = PetTracker.SpecieBreeds[speciesID]
         end
-        -- if there's a table of breeds, copy them to possibleBreeds
         if data and type(data)=="table" then
             for _,breed in ipairs(data) do
                 tinsert(possibleBreedIDs,breed)
@@ -485,7 +317,6 @@ function funcs:PossibleBreeds()
     end
 end
 
--- a moveset is the exact abilities (AND their order) of a pet
 function funcs:Moveset()
     if type(self.abilityList)=="table" then
         self.moveset = table.concat(self.abilityList,",")
@@ -494,12 +325,10 @@ function funcs:Moveset()
     end
 end
 
--- isSpeciesAt25 is true if there's a version of this pet's species at level 25
 function funcs:SpeciesAt25()
     self.isSpeciesAt25 = rematch.collectionInfo:IsSpeciesAt25(self.speciesID)
 end
 
--- isMovesetAt25 is true if there's a pet of any species with this moveset at level 25
 function funcs:MovesetAt25()
     self.isMovesetAt25 = rematch.collectionInfo:IsMovesetAt25(self.moveset)
 end
@@ -510,7 +339,6 @@ function funcs:Notes()
     self.hasNotes = notes and true or false
 end
 
--- sets expansionID and expansionName to describe the expansion the pet is from
 function funcs:Expansion()
     local expansionID = rematch.speciesInfo:GetExpansion(self.speciesID)
     if expansionID then
@@ -519,25 +347,21 @@ function funcs:Expansion()
     end
 end
 
--- sourceID is 1=Drop, 2=Quest, 3=Vendor, etc.
 function funcs:Source()
     self.sourceID = rematch.speciesInfo:GetSourceID(self.speciesID)
 end
 
--- whether the petID is in a team and how many teams
 function funcs:Teams()
     local numTeams = rematch.savedTeams and rematch.savedTeams:GetNumTeamsWithPet(self.petID) or 0
     self.inTeams = numTeams > 0
     self.numTeams = numTeams
 end
 
--- whether the pet is not an actual pet but a special non-pet type
 function funcs:Special()
     local idType = self.idType
     self.isSpecialType = idType=="leveling" or idType=="random" or idType=="ignored" or idType=="unnotable"
 end
 
--- the passive or racial text for the pet type
 function funcs:Passive()
     local petType = self.petType
     if petType and not self.isSpecialType then
@@ -545,7 +369,6 @@ function funcs:Passive()
     end
 end
 
--- the numeric 1-8 marker assigned to the speciesID
 function funcs:PetMarker()
     local speciesID = self.speciesID
     if speciesID then
@@ -553,21 +376,16 @@ function funcs:PetMarker()
     end
 end
 
--- tint is "red" if the pet is unsummonable and owned (revoked or wrong faction), or "grey" if
--- otherwise unsummonable (uncollected speciesID) or nil if no tint
 function funcs:Tint()
     if not self.isSummonable and not self.isSpecialType then
         self.tint = self.isOwned and "red" or "grey"
     end
 end
 
--- true/false if pet is in the leveling queue
--- note: if queue is mid-process, this is unreliable; check the settings.LevelingQueue then
 function funcs:IsLeveling()
     self.isLeveling = rematch.queue:IsPetLeveling(self.petID)
 end
 
--- returns the pet name with color codes
 function funcs:FormattedName()
     if settings.ColorPetNames then
         local color = self.color
@@ -581,11 +399,6 @@ function funcs:Stickied()
     self.isStickied = rematch.sort:IsPetIDStickied(self.petID)
 end
 
-------------------------------------------------------------------------------------------------
-
---[[ helper funcs (these are declared local at the top here) ]]
-
--- lookup table of sub-functions to fill General stats depending on the pet's idType
 generalSubFuncs = {
     pet =       function(self)
                     fillInfoByPetID(self,self.petID)
@@ -649,7 +462,6 @@ generalSubFuncs = {
                 end,
 }
 
--- used in General functions to gather info by petID (BattlePet-0-000etc)
 function fillInfoByPetID(self,petID)
     local speciesID, customName, speciesName -- prevent a __index lookup if petID is invalid or not renamed
     local canBattle, level, xp, maxXp
@@ -671,13 +483,11 @@ function fillInfoByPetID(self,petID)
     self.canBattle = canBattle
 end
 
--- used in General functions to gather info by speciesID (42)
 function fillInfoBySpeciesID(self,speciesID)
     local speciesName,icon -- prevent a __index lookup if speciesID is invalid
     speciesName,icon,self.petType,self.creatureID,self.sourceText,
     self.loreText,self.isWild,self.canBattle,self.isTradable,self.isUnique,
     self.isObtainable,self.displayID = GetPetInfoBySpeciesID(speciesID)
-    -- when speciesID is invalid, it returns the GetPetInfoBySpeciesID function now for some reason
     if type(speciesName)=="function" then -- nil everything if
         speciesName = nil
         icon = nil
@@ -691,8 +501,6 @@ function fillInfoBySpeciesID(self,speciesID)
     end
 end
 
--- used by fetch, getIDType takes a petID and returns what type of id it is. one of:
--- "pet" "species" "leveling" "ignored" "link" "battle" "random" "ignored" or "unknown"
 function getIDType(petID,forJournal)
     local idType = type(petID)
     if forJournal then
@@ -729,9 +537,6 @@ function getIDType(petID,forJournal)
     return "unknown" -- if we reached here, no idea what this petID is!
 end
 
--- fetch makes a petID the "pet of interest." it can be a full petID, a speciesID, link, etc.
--- if fromJournal is true, then this petID is trusted to be an owned petID or a speciesID.
--- the same petID can be fetched multiple times and it will not duplicate the work to get info
 function fetch(self,petID,fromJournal)
     if petID~=self.petID or not petID then -- nils are okay (they're unknown; need 'not petID' if nil~=nil)
         reset(self)
@@ -741,9 +546,6 @@ function fetch(self,petID,fromJournal)
     return self -- initially, only the given petID and its idType are known
 end
 
--- resets a petInfo, called when a new pet is fetched. it's also a good idea to call this at the start
--- of an update in case any pets changed attributes since the petInfo stat was last fetched. (by design,
--- API calls are not re-run for the same pet, it uses the cached value.)
 function reset(self)
     wipe(self)
     for _,tbl in pairs(reusedTables[self]) do
@@ -765,8 +567,6 @@ function lookup(self,stat)
     return rawget(self,stat) -- and return the value now, either already cached or just-pulled value
 end
 
--- creates a new petInfo if needed (rematch.petInfo is the primary one. rematch.petInfo (or any
--- petInfo can spawn a new one with petInfo:Create()))
 function create()
     local info = {}
     reusedTables[info] = {
@@ -785,7 +585,5 @@ function create()
     return info
 end
 
--- create the main petInfo used throughout the addon
 rematch.petInfo = create()
--- creating an alternate one in case we need to fetch two concurrently (comparing others)
 rematch.altInfo = rematch.petInfo:Create()

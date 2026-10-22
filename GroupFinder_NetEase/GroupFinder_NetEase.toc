@@ -10,12 +10,17 @@
 ## Category-zhTW: 團隊
 ## Notes-zhCN: 按需加载的网易新兵活动与玩家身份查询组件。
 ## Author: gaicas
-## Version: 3.0.10
+## Version: 3.0.12
 ## IconAtlas: shop-icon-housing-all-up
 ## Dependencies: GroupFinder
 ## LoadOnDemand: 1
 
 Bootstrap.lua
+Libs/CallbackHandler-1.0/CallbackHandler-1.0.xml
+Libs/AceTimer-3.0/AceTimer-3.0.xml
+Libs/AceEvent-3.0/AceEvent-3.0.xml
+Libs/AceComm-3.0/AceComm-3.0.xml
+Libs/AceSerializer-3.0/AceSerializer-3.0.xml
 Libs/NetEaseBase64-1.0/NetEaseBase64-1.0.xml
 Libs/NetEaseSocketMiddleware-2.0/NetEaseSocketMiddleware-2.0.xml
 Libs/NetEaseBroadMiddleware-2.0/NetEaseBroadMiddleware-2.0.xml

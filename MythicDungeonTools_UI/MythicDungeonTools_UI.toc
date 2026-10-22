@@ -10,15 +10,14 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Author: Nnoggie
-## Version: 6.3.9
+## Version: 6.3.10
 ## Notes: Load-on-demand interface for Mythic Dungeon Tools
-## Dependencies: MythicDungeonTools
 ## LoadOnDemand: 1
 
 ..\MythicDungeonTools\libs\load_libs.xml
 Bootstrap.lua
 ..\MythicDungeonTools\locales.xml
-..\MythicDungeonTools\AceGUIWidgets\load_widgets.xml
+Kit\load_kit.xml
 ..\MythicDungeonTools\Utility.lua
 ..\MythicDungeonTools\Core\SavedVariables.lua
 ..\MythicDungeonTools\MythicDungeonTools.lua

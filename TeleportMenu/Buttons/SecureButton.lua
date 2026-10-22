@@ -25,7 +25,19 @@ local secureButtonsPool = {}
 
 function SecureButton:SetTextureByItemId(frame, itemId)
 	frame.icon:SetTexture(DEFAULT_ICON) -- Temp while loading
-	local item = Item:CreateFromItemID(tonumber(itemId))
+
+	local id = tonumber(itemId)
+	-- 物品数据已在客户端缓存时直接同步设置图标，跳过 Item 异步加载。
+	-- 登录后重建按钮（开/关 Esc 菜单、TOYS_UPDATED 等）会反复调用本函数，
+	-- 数据一旦被加载过（悬停、开包、懒加载的物品源等），此处即可零开销返回。
+	local cachedIcon = C_Item.GetItemIconByID(id)
+	if cachedIcon and cachedIcon ~= "" then
+		frame.pendingIconItem = nil
+		frame.icon:SetTexture(cachedIcon)
+		return
+	end
+
+	local item = Item:CreateFromItemID(id)
 	frame.pendingIconItem = item
 	item:ContinueOnItemLoad(function()
 		if frame.pendingIconItem ~= item then

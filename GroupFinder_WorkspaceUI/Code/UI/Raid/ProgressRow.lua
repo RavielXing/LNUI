@@ -19,17 +19,29 @@ local function progressText(parent, fontFlags)
 	return value
 end
 
+local DEFAULT_PROGRESS_COORDS = { 0, 1, 0, 1 }
 local function renderProgressBackground(row, group, width)
 	local height, imageWidth = S.progressRowHeight, math.min(S.targetImageWidth, width)
 	local margin = GF.CONTROL_FRAME_DISPLAY_MARGIN
+	local cached = row.progressBackgroundState
 	if width <= margin * 2 then
+		if cached then cached.valid = nil end
 		for _, piece in ipairs(row.backgroundPieces) do piece:Hide() end
 		return
 	end
-	local xs = { 0, margin, width - margin, width }
-	local coords = group.texCoords or { 0, 1, 0, 1 }
+	local coords = group.texCoords or DEFAULT_PROGRESS_COORDS
 	local center = (coords[3] + coords[4]) / 2
 	local cropHeight = (coords[4] - coords[3]) * math.min(1, height / S.targetImageHeight)
+	if cached and cached.valid and cached.width == width and cached.height == height
+		and cached.imageWidth == imageWidth and cached.margin == margin and cached.texture == group.texture
+		and cached.u1 == coords[1] and cached.u2 == coords[2] and cached.center == center and cached.cropHeight == cropHeight then
+		return
+	end
+	cached = cached or {}
+	cached.valid = nil
+	row.progressBackgroundState = cached
+	local applied = true
+	local xs = { 0, margin, width - margin, width }
 	for i = 1, 3 do
 		local piece = row.backgroundPieces[i]
 		if not piece then
@@ -50,7 +62,7 @@ local function renderProgressBackground(row, group, width)
 		piece.edgeMask:SetSize(xs[i + 1] - xs[i], height)
 		piece:ClearAllPoints(); piece:SetPoint("TOPLEFT", row, "TOPLEFT", xs[i], 0)
 		piece:SetSize(math.max(1, right - xs[i]), height)
-		piece:SetTexture(group.texture)
+		if piece:SetTexture(group.texture) == false then applied = false end
 		if group.texture and right > xs[i] then
 			piece:SetTexCoord(coords[1] + (coords[2] - coords[1]) * xs[i] / imageWidth,
 				coords[1] + (coords[2] - coords[1]) * right / imageWidth,
@@ -62,6 +74,11 @@ local function renderProgressBackground(row, group, width)
 		else piece:SetTexCoord(0, 1, 0, 1) end
 		piece:SetShown(group.texture ~= nil and right > xs[i])
 	end
+	-- Only scalar presentation inputs are retained. A failed native texture
+	-- application must retry even when the next render has identical inputs.
+	cached.width, cached.height, cached.imageWidth, cached.margin = width, height, imageWidth, margin
+	cached.texture, cached.u1, cached.u2 = group.texture, coords[1], coords[2]
+	cached.center, cached.cropHeight, cached.valid = center, cropHeight, applied
 end
 
 local function hideProgressTooltip(row)

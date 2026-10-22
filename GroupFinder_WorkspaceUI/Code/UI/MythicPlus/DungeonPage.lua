@@ -1071,7 +1071,7 @@ local function createTile(parent)
 	local selectedBorderFade = selectedBorderFadeIn:CreateAnimation("Alpha")
 	selectedBorderFade:SetFromAlpha(0)
 	selectedBorderFade:SetToAlpha(1)
-	selectedBorderFade:SetDuration(0.18)
+	selectedBorderFade:SetDuration(GF.UI_MOTION.dungeon.selectedBorderFadeDuration)
 	selectedBorderFade:SetSmoothing("OUT")
 	selectedBorderFadeIn:SetScript("OnFinished", function()
 		selectedBorder:SetAlpha(1)
@@ -1496,15 +1496,49 @@ function DungeonPage:Create(parent)
 	page.frame:HookScript("OnSizeChanged", layout)
 
 	function page:RefreshLocale()
+		self.teleportRefreshOnly = false
 		self.emptyText:SetText((GF.L and GF.L.MPLUS_TOOLTIP_SEASON_UNAVAILABLE)
 			or "无法加载当前赛季。")
 	end
 
-	function page:RefreshView()
-		local sourceDungeons = GF.MythicPlusSeason and GF.MythicPlusSeason:GetDungeons() or {}
-		local bestRuns = getBestRuns()
-		local holders = getKeyHolders()
-		local dungeons = {}
+	function page:Invalidate(service)
+		-- Only a batch made entirely of teleport notifications can reuse the
+		-- current display projection. Unknown and all data sources rebuild it.
+		self.teleportRefreshOnly = self.teleportRefreshOnly ~= false
+			and service ~= nil and service == GF.MythicPlusTeleportService
+	end
+	page.frame:HookScript("OnHide", function()
+		page.teleportRefreshOnly = false
+	end)
+
+	function page:RefreshView(fromNotification)
+		local dungeons = self.displayDungeons
+		local teleportOnly = fromNotification == true
+			and self.teleportRefreshOnly == true and dungeons ~= nil
+		-- Consume before reading/binding, so reentrant data notifications survive.
+		self.teleportRefreshOnly = nil
+		if not teleportOnly then
+			local sourceDungeons = GF.MythicPlusSeason and GF.MythicPlusSeason:GetDungeons() or {}
+			local bestRuns = getBestRuns()
+			local holders = getKeyHolders()
+			dungeons = {}
+			for sourceOrder, dungeon in ipairs(sourceDungeons) do
+				local data = {}
+				for key, value in pairs(dungeon) do
+					data[key] = value
+				end
+				data.sourceOrder = sourceOrder
+				data.bestRun = dungeon.challengeModeID and bestRuns[tonumber(dungeon.challengeModeID)] or nil
+				data.keyHolders = dungeon.challengeModeID and holders[tonumber(dungeon.challengeModeID)] or nil
+				dungeons[#dungeons + 1] = data
+			end
+			local sorter = GF.MythicPlusSeasonDungeonSort
+			if sorter and sorter.Sort then
+				dungeons = sorter:Sort(dungeons)
+			end
+			-- One current list only; replaced on data changes, never keyed by history.
+			self.displayDungeons = dungeons
+		end
 		local teleportService = GF.MythicPlusTeleportService
 		local activeTeleportChallengeModeID = teleportService
 			and teleportService.GetActiveChallengeModeID
@@ -1517,14 +1551,7 @@ function DungeonPage:Create(parent)
 		local shouldPlayInterrupt = interruptSerial ~= nil
 			and interruptSerial ~= self.lastTeleportInterruptSerial
 
-		for sourceOrder, dungeon in ipairs(sourceDungeons) do
-			local data = {}
-			for key, value in pairs(dungeon) do
-				data[key] = value
-			end
-			data.sourceOrder = sourceOrder
-			data.bestRun = dungeon.challengeModeID and bestRuns[tonumber(dungeon.challengeModeID)] or nil
-			data.keyHolders = dungeon.challengeModeID and holders[tonumber(dungeon.challengeModeID)] or nil
+		for _, data in ipairs(dungeons) do
 			if teleportService then
 				data.teleportStatus = teleportService:GetStatus(data)
 				data.teleportSelected = activeTeleportChallengeModeID
@@ -1535,18 +1562,15 @@ function DungeonPage:Create(parent)
 				data.teleportInterruptSerial = data.teleportInterrupted
 					and interruptSerial or nil
 			end
-			dungeons[#dungeons + 1] = data
-		end
-		local sorter = GF.MythicPlusSeasonDungeonSort
-		if sorter and sorter.Sort then
-			dungeons = sorter:Sort(dungeons)
 		end
 
 		while #self.tiles < #dungeons do
 			self.tiles[#self.tiles + 1] = createTile(self.frame)
 		end
 		self.visibleTileCount = #dungeons
-		layout()
+		-- Native size changes still run layout through OnSizeChanged. A status
+		-- notification changes neither the card order nor its geometry.
+		if not teleportOnly then layout() end
 		for index, tile in ipairs(self.tiles) do
 			if dungeons[index] then
 				bindTile(tile, dungeons[index])

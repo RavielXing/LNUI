@@ -160,16 +160,18 @@ local function sortTimestamp(value)
 	if type(value) == "number" and value > 0 and value < math.huge then return value end
 end
 
-function Service:List(query, updatedSortDirection)
+function Service:List(query, updatedSortDirection, includeTotal)
 	query = (text(query) or ""):lower()
-	local out = {}
+	local out, total = {}, 0
 	for key, record in pairs(records() or {}) do
 		local entry = type(record) == "table" and self:Get(record.name)
-		if entry and entry.key == key
-			and (query == "" or entry.name:lower():find(query, 1, true)
+		if entry and entry.key == key then
+			if includeTotal then total = total + 1 end
+			if query == "" or entry.name:lower():find(query, 1, true)
 				or entry.note:lower():find(query, 1, true)
-				or (entry.contactInfo or ""):lower():find(query, 1, true)) then
-			out[#out + 1] = entry
+				or (entry.contactInfo or ""):lower():find(query, 1, true) then
+				out[#out + 1] = entry
+			end
 		end
 	end
 	local descending = updatedSortDirection ~= "asc"
@@ -184,6 +186,9 @@ function Service:List(query, updatedSortDirection)
 		end
 		return a.key < b.key
 	end)
+	-- Optional display metadata shares this read; ordinary callers retain
+	-- the existing single-result contract and detached row array.
+	if includeTotal then return out, total end
 	return out
 end
 

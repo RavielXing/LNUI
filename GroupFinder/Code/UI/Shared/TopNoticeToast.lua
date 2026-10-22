@@ -6,11 +6,11 @@ local Toast = GF.TopNoticeToast
 local TOAST_W = 418
 local TOAST_H = 72
 local TOAST_TOP_OFFSET_Y = -190
-local TOAST_DISPLAY_SECONDS = 3.8
-local TOAST_LONG_DISPLAY_SECONDS = 5.0
-local TOAST_FADE_SECONDS = 0.35
-local REVEAL_SECONDS = 0.5
-local CONTENT_REVEAL_SECONDS = 0.33
+local TOAST_DISPLAY_SECONDS = GF.UI_MOTION.toast.displaySeconds
+local TOAST_LONG_DISPLAY_SECONDS = GF.UI_MOTION.toast.longDisplaySeconds
+local TOAST_FADE_SECONDS = GF.UI_MOTION.toast.fadeSeconds
+local REVEAL_SECONDS = GF.UI_MOTION.toast.revealSeconds
+local CONTENT_REVEAL_SECONDS = GF.UI_MOTION.toast.contentRevealSeconds
 local TEXT_SAFE_W = 300
 -- The native line centers land at +28.5 and -37.5 inside the 72 px root.
 -- A -4 px optical offset centers the visible title between them without the
@@ -27,7 +27,6 @@ local JOIN_SUBTITLE_OFFSET_Y = -20
 local JOIN_SUBTITLE_HEIGHT = 18
 local JOIN_SUBTITLE_SIZE = 18
 local JOIN_SUBTITLE_MIN_SIZE = 12
-local FALLBACK_SOUND = "IG_MAINMENU_OPTION_CHECKBOX_ON"
 local FALLBACK_ATLAS = "evergreen-scenario-TitleBG"
 local SCENARIO_BLACK_ATLAS = "evergreen-scenario-black-background"
 local SCENARIO_LINE_TOP_ATLAS = "evergreen-scenario-line-top"
@@ -273,17 +272,15 @@ local function playToastSound()
 	local soundPath = GF.TOP_NOTICE_TOAST_SOUND
 		or GF.JOIN_ANNOUNCE_TOAST_SOUND
 	if PlaySoundFile and type(soundPath) == "string" and soundPath ~= "" then
-		local ok, success, handle = pcall(PlaySoundFile, soundPath, "Master")
+		local ok, success, handle = pcall(PlaySoundFile, soundPath, GF.UI_SOUND_STYLE.fileChannel)
 		if ok and rememberSoundHandle(success, handle) then
 			return true
 		end
 	end
 	if PlaySound and _G.SOUNDKIT then
-		local soundKit = _G.SOUNDKIT.UI_SCENARIO_STAGE_END
-			or _G.SOUNDKIT.UI_SCENARIO_ENDING
-			or _G.SOUNDKIT[FALLBACK_SOUND]
+		local soundKit = GF.UI.GetUISoundKit("noticeFallback")
 		if soundKit then
-			local ok, success, handle = pcall(PlaySound, soundKit)
+			local ok, success, handle = pcall(PlaySound, soundKit, GF.UI_SOUND_STYLE.kitChannel)
 			if ok then
 				rememberSoundHandle(success, handle)
 				return success == true
@@ -445,7 +442,8 @@ function Toast:Init()
 	local frame = CreateFrame("Frame", "GroupFinderTopNoticeToast", UIParent)
 	frame:SetSize(TOAST_W, TOAST_H)
 	frame:SetPoint("TOP", UIParent, "TOP", 0, TOAST_TOP_OFFSET_Y)
-	frame:SetFrameStrata("TOOLTIP")
+	-- Overlay ordinary windows without obscuring native hover tooltips.
+	frame:SetFrameStrata("FULLSCREEN_DIALOG")
 	frame:SetFrameLevel(5000)
 	frame:EnableMouse(false)
 	frame:SetAlpha(1)

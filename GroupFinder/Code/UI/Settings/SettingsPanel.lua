@@ -1388,7 +1388,9 @@ local function installSettingsSliderStableThumbDrag(sliderControl)
 		if math.abs(deltaX) <= 0.01 and math.abs(deltaY) <= 0.01 then return end
 		if anchor.wasClamped == nil then
 			anchor.wasClamped = frame:IsClampedToScreen()
-			frame:SetClampedToScreen(false)
+			-- Screen fitting takes priority at an edge; keep the frozen value axis
+			-- and cursor compensation, but never release the main window's clamp.
+			if not frame._gfScreenBounds then frame:SetClampedToScreen(false) end
 			-- Unclamping may itself resolve an old off-screen anchor.
 			thumbX, thumbY = thumb:GetCenter()
 			if not (thumbX and thumbY) then return end
@@ -2941,8 +2943,14 @@ function SP:ShowInterfaceLocaleReloadPrompt()
 		-- keeps 30 units of horizontal inset on each side, including text scaling.
 		wide = true,
 		wideText = true,
-		OnShow = installInterfaceLocalePopupLayout,
-		OnHide = restoreInterfaceLocalePopupLayout,
+		OnShow = function(dialog)
+			installInterfaceLocalePopupLayout(dialog)
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+		end,
+		OnHide = function(dialog)
+			restoreInterfaceLocalePopupLayout(dialog)
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
+		end,
 		OnAccept = function()
 			if Presenter:ProjectReloadHint("interfaceLocale").required and type(ReloadUI) == "function" then ReloadUI() end
 		end,
@@ -3308,6 +3316,9 @@ local function createSettingsCategoryButton(self, definition, index)
 	button.hit:RegisterForClicks("LeftButtonUp")
 	button.hit:SetFrameLevel(button:GetFrameLevel() + 8)
 	button.hit:SetScript("OnClick", function()
+		if GF.UI and GF.UI.PlayUISound then
+			GF.UI.PlayUISound("tab")
+		end
 		SP:SelectCategory(definition.id)
 	end)
 	button.hit:SetScript("OnEnter", function()
@@ -3553,8 +3564,14 @@ local function ensureResetPopup()
 		text = "%s",
 		button1 = confirmLabel,
 		button2 = L.CANCEL or CANCEL or "Cancel",
-		OnShow = installResetPopupLayout,
-		OnHide = restoreResetPopupLayout,
+		OnShow = function(dialog)
+			installResetPopupLayout(dialog)
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+		end,
+		OnHide = function(dialog)
+			restoreResetPopupLayout(dialog)
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
+		end,
 		OnAccept = function(_, categoryID)
 			SP:ResetCategoryDefaults(categoryID)
 		end,

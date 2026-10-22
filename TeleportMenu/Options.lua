@@ -476,10 +476,23 @@ function tpm:LoadOptions()
 		container:SetPoint("BOTTOMRIGHT", teleportFiltersFrame, nil, -4, 0)
 		container:Hide()
 
-		tpm:SourceItemTeleportScrollBoxes(function()
-			loader:Hide()
-			container:Show()
-		end)
+		-- 懒加载：物品数据改为"首次打开『传送过滤』设置页"时才加载。
+		-- 原逻辑在登录时（LoadOptions）就对 ItemTeleports 全表 130+ 个物品逐个
+		-- Item:CreateFromItemID 并等待全部加载，是登录后内存飙高、随后才回落的主因。
+		local sourcesLoaded = false
+		local function LoadFilterSourcesOnce()
+			if sourcesLoaded then
+				return
+			end
+			sourcesLoaded = true
+			loader:Show()
+			tpm:SourceItemTeleportScrollBoxes(function()
+				loader:Hide()
+				container:Show()
+			end)
+		end
+
+		teleportFiltersFrame:HookScript("OnShow", LoadFilterSourcesOnce)
 
 		local function IsItemEnabled(id)
 			return db[id] == true

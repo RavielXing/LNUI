@@ -208,6 +208,7 @@ local function blankCapabilities()
 		showDungeonActivities = false,
 		showRaidActivities = false,
 		showBloodlust = false,
+		showSpecializationFilters = false,
 		showMatchRole = false,
 		showNeedsMyClass = false,
 		showHasTankHeal = false,
@@ -238,6 +239,9 @@ local function projectCapabilities(plan, sourceSelection)
 	local groupedPve = isDungeon or isRaid or isDelve
 
 	caps.showNotDeclined = true
+	caps.showSpecializationFilters = plan.isMythicPlusBrowse
+		or (plan.workspaceID == (GF.WORKSPACE_MEETING_STONE or "standard")
+			and plan.isSeasonDungeon)
 	caps.showBloodlust = groupedPve and atMax
 	caps.showMatchRole = groupedPve and atMax
 	caps.showNeedsMyClass = groupedPve and atMax
@@ -334,12 +338,18 @@ local function enabledRange(values, enabledKey)
 	return type(values) == "table" and values[enabledKey] == true
 end
 
+local function hasSpecializationConditions(client)
+	return (client.requiredSpecsEnabled == true
+		and type(client.requiredSpecIDs) == "table" and next(client.requiredSpecIDs) ~= nil)
+		or (client.excludedSpecsEnabled == true
+		and type(client.excludedSpecIDs) == "table" and next(client.excludedSpecIDs) ~= nil)
+end
+
 local function hasMythicPlusConditions(client)
 	if type(client) ~= "table" then
 		return false
 	end
 	return client.matchPartyRoles == true
-		or client.matchPartySpecs == true
 		or client.tankPresence ~= nil
 		or client.healerPresence ~= nil
 		or client.damagerPresence ~= nil
@@ -355,6 +365,9 @@ function FilterSpec:HasActiveClientFilters(spec, client)
 		return false
 	end
 	if spec.isMythicPlusBrowse and hasMythicPlusConditions(client) then
+		return true
+	end
+	if spec.showSpecializationFilters and hasSpecializationConditions(client) then
 		return true
 	end
 	if spec.showDungeonDifficulty and client.dungeonDiffEn == true then
@@ -447,7 +460,7 @@ local function filterCall(methodName, db)
 end
 
 function FilterSpec:NeedsDungeonActivityPostFilter()
-	-- Seasonal activity selection is persisted at the account root, not in the
+	-- Seasonal activity selection is persisted for the current character, outside the
 	-- semantic global-filter bucket supplied to the other predicates.
 	return filterCall("HasActiveDungeonActivityFilter")
 end

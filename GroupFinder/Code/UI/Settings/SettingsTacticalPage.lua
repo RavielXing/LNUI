@@ -1086,6 +1086,9 @@ local function ensureTacticalUnsavedPopup()
 	end
 	local L = GF.L or {}
 	StaticPopupDialogs[TACTICAL_UNSAVED_POPUP] = {
+		OnShow = function()
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+		end,
 		text = L.SET_MPLUS_TACTICAL_UNSAVED_CONFIRM
 			or "The current tactical announcement has unsaved changes.",
 		button1 = L.SET_MPLUS_TACTICAL_SAVE_AND_SWITCH
@@ -1108,6 +1111,7 @@ local function ensureTacticalUnsavedPopup()
 			)
 		end,
 		OnHide = function()
+			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
 			Presenter:ClearTacticalSelectionPrompt()
 		end,
 		timeout = 0,

@@ -244,6 +244,44 @@ function WB:RelayoutTabs()
 	self:RefreshStates()
 end
 
+local function readableNumber(value)
+	if issecretvalue and issecretvalue(value) then return false end
+	return type(value) == "number" and value == value and math.abs(value) < math.huge
+end
+
+local function screenCorner(frame)
+	if not (frame.GetRight and frame.GetTop and frame.GetEffectiveScale) then return end
+	local x, y, scale = frame:GetRight(), frame:GetTop(), frame:GetEffectiveScale()
+	if not (readableNumber(x) and readableNumber(y) and readableNumber(scale) and scale > 0) then return end
+	return x * scale, y * scale
+end
+
+local function anchorFollowingFilter(owner, host)
+	local motion = owner.filterMotion
+	if host ~= owner.filterMotionHost or not motion then return false end
+	local progress = motion.alpha
+	if progress >= 1 then return false end
+	local frame, main = owner.frame, owner.mainFrame
+	local x, y = 0, 0
+	if progress > 0 then
+		local hostX, hostY = screenCorner(host)
+		local mainX, mainY = screenCorner(main)
+		local scale = frame:GetEffectiveScale()
+		if not (hostX and mainX and readableNumber(scale) and scale > 0) then return false end
+		x, y = (hostX - mainX) * progress / scale, (hostY - mainY) * progress / scale
+	end
+	frame:SetPoint("TOPLEFT", main, "TOPRIGHT", x,
+		y + (GF.WORKSPACE_TAB_TOP_OFFSET or -64))
+	return true
+end
+
+-- The panel owns the only clock/easing. Reusing its current visible fraction
+-- keeps a reversal, resize or moving/clamped host continuous in both windows.
+function WB:SyncFilterMotion(host, motion)
+	self.filterMotionHost, self.filterMotion = host, motion
+	if self.rightAnchorHost == host then self:RefreshAnchor() end
+end
+
 function WB:AnchorToHost(host)
 	local frame, mainFrame = self.frame, self.mainFrame
 	if not (frame and mainFrame) then
@@ -252,6 +290,7 @@ function WB:AnchorToHost(host)
 	self.rightAnchorHost = host or mainFrame
 	local position = getTabPosition()
 	host = position == "right" and self.rightAnchorHost or mainFrame
+	if host == self.filterMotionHost and host.IsShown and not host:IsShown() then host = mainFrame end
 	self.anchorHost = host
 	frame:ClearAllPoints()
 	if position == "left" then
@@ -260,7 +299,7 @@ function WB:AnchorToHost(host)
 	elseif position == "bottom" then
 		frame:SetPoint("TOPLEFT", mainFrame, "BOTTOMLEFT",
 			GF.WORKSPACE_TAB_BOTTOM_OFFSET_X or 24, 0)
-	else
+	elseif not anchorFollowingFilter(self, host) then
 		frame:SetPoint("TOPLEFT", host, "TOPRIGHT", 0,
 			GF.WORKSPACE_TAB_TOP_OFFSET or -64)
 	end

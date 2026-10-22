@@ -41,6 +41,41 @@ local function copyScope(scope)
 	return out
 end
 
+local function mythicSearchFilter(activityIDs)
+	local groups, seen = {}, {}
+	local complete = true
+	for _, activityID in ipairs(activityIDs) do
+		-- Derive server group IDs only from this request's authorized activities.
+		-- If any mapping is unavailable, never submit a partial group whitelist.
+		local ok, groupID = pcall(function()
+			local info = safeActivityInfo(activityID)
+			local id = info and tonumber(info.groupFinderActivityGroupID)
+			if info and info.categoryID == GF.CAT_DUNGEON
+				and info.isMythicPlusActivity == true
+				and id and id > 0 and id < math.huge and id % 1 == 0 then
+				return id
+			end
+		end)
+		if not ok or not groupID then
+			complete = false
+		elseif not seen[groupID] then
+			seen[groupID] = true
+			groups[#groups + 1] = groupID
+		end
+	end
+	table.sort(groups)
+	return {
+		activities = complete and groups or {},
+		difficultyNormal = false, difficultyHeroic = false,
+		difficultyMythic = false, difficultyMythicPlus = true,
+		needsTank = false, needsHealer = false, needsDamage = false,
+		needsMyClass = false, hasTank = false, hasHealer = false,
+		minimumRating = 0,
+		generalPlaystyle1 = true, generalPlaystyle2 = true,
+		generalPlaystyle3 = true, generalPlaystyle4 = true,
+	}
+end
+
 function Policy:NormalizeWorkspaceID(workspaceID)
 	if workspaceID == GF.WORKSPACE_RAID then
 		return GF.WORKSPACE_RAID
@@ -237,5 +272,6 @@ function Policy:ConstrainSearchScopes(workspaceID, selection, scopes)
 	-- Search's final scope normalization keeps a single target native-exact;
 	-- multiple targets become one category request plus a local projection.
 	template.resultActivityIDsFilter = targetIDs
+	template.advancedFilter = mythicSearchFilter(targetIDs)
 	return { template }
 end

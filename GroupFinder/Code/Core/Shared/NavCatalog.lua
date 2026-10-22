@@ -1463,7 +1463,12 @@ local function buildRuntimeEntries(kind, filterSets, options)
 	local groupStates = {}
 	local availableGroupsByFilter = {}
 	local seenActivities = {}
-	local topLevelActivitiesByFilter = {}
+	local topLevelActivitiesByFilter = exactFilters and EMPTY or {}
+	-- Exact catalogs consume each filter once, in order. Their merged IDs and
+	-- deduplication set are build-local scratch, never part of an entry/lookup.
+	-- Archives still retain each merged list for later candidate authorization.
+	local exactTopLevelActivities = exactFilters and {} or nil
+	local topLevelActivitySeen = {}
 	local catalogActivitiesScannedByFilter = {}
 	local boundaryMatchesByActivity = {}
 	local entries = {}
@@ -1502,7 +1507,10 @@ local function buildRuntimeEntries(kind, filterSets, options)
 		if cached then
 			return cached
 		end
-		local activities, seen = {}, {}
+		local activities = exactTopLevelActivities or {}
+		if exactTopLevelActivities then clearTable(activities) end
+		local seen = topLevelActivitySeen
+		clearTable(seen)
 		mergeActivityList(activities, seen,
 			getAvailableActivities(meta.categoryID, 0, filterFlags))
 		mergeActivityList(activities, seen,
@@ -1513,7 +1521,9 @@ local function buildRuntimeEntries(kind, filterSets, options)
 		-- even when both three-argument category-level calls omit them.
 		mergeActivityList(activities, seen,
 			getAvailableActivities(meta.categoryID, nil, filterFlags, ""))
-		topLevelActivitiesByFilter[filterFlags] = activities
+		if not exactFilters then
+			topLevelActivitiesByFilter[filterFlags] = activities
+		end
 		return activities
 	end
 

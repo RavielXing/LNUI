@@ -91,7 +91,9 @@ end
 local function normalizeClient(client)
 	client = type(client) == "table" and client or {}
 	client.matchPartyRoles = client.matchPartyRoles == true
-	client.matchPartySpecs = client.matchPartySpecs == true
+	-- Retire the old party-spec role-capacity shortcut. Do not translate it
+	-- into a required specialization or infer selections from the party.
+	client.matchPartySpecs = nil
 	client.tankPresence = normalizePresence(client.tankPresence)
 	client.healerPresence = normalizePresence(client.healerPresence)
 	client.damagerPresence = normalizePresence(client.damagerPresence)
@@ -116,10 +118,11 @@ end
 
 local function rawDungeonOptions()
 	local scope = GF.MythicPlusLFGScope
-	if not (scope and type(scope.GetDungeons) == "function") then
+	local readOptions = scope and (scope.GetDungeonOptions or scope.GetDungeons)
+	if type(readOptions) ~= "function" then
 		return {}
 	end
-	local ok, dungeons = pcall(scope.GetDungeons, scope)
+	local ok, dungeons, seasonID = pcall(readOptions, scope)
 	if not ok or type(dungeons) ~= "table" then
 		return {}
 	end
@@ -149,6 +152,8 @@ local function rawDungeonOptions()
 			end
 			options[#options + 1] = {
 				key = key,
+				legacyKey = dungeon.legacyKey,
+				available = dungeon.available,
 				orderIndex = tonumber(dungeon.orderIndex) or index,
 				label = dungeon.label
 					or (dungeon.source and dungeon.source.name)
@@ -170,10 +175,10 @@ local function rawDungeonOptions()
 		end
 		return left.key < right.key
 	end)
-	return options
+	return options, seasonID, type(scope.GetDungeonOptions) == "function"
 end
 
-local function normalizeSelectedKeys(selected, options)
+local function normalizeSelectedKeys(selected, options, preserveUnknown)
 	if selected == nil then
 		return nil
 	end
@@ -186,7 +191,10 @@ local function normalizeSelectedKeys(selected, options)
 
 	local valid = {}
 	for _, option in ipairs(options) do
-		valid[option.key] = true
+		valid[option.key] = option.key
+		if option.legacyKey then
+			valid[option.legacyKey] = option.key
+		end
 	end
 	local normalized = {}
 	local originalCount = 0
@@ -202,6 +210,8 @@ local function normalizeSelectedKeys(selected, options)
 			candidate = tostring(candidate)
 			originalCount = originalCount + 1
 			if valid[candidate] then
+				normalized[valid[candidate]] = true
+			elseif preserveUnknown then
 				normalized[candidate] = true
 			end
 		end
@@ -211,12 +221,12 @@ local function normalizeSelectedKeys(selected, options)
 	for _ in pairs(normalized) do
 		selectedCount = selectedCount + 1
 	end
-	if selectedCount == #options then
+	if not preserveUnknown and selectedCount == #options then
 		return nil
 	end
 	-- A non-empty custom selection whose complete key set disappeared is a
 	-- season rollover, not an intentional "select none" state.
-	if originalCount > 0 and selectedCount == 0 then
+	if not preserveUnknown and originalCount > 0 and selectedCount == 0 then
 		return nil
 	end
 	return normalized
@@ -244,6 +254,12 @@ end
 
 function Filter:Notify(reason)
 	self.revision = (self.revision or 0) + 1
+	-- Before the workspace is loaded there is no consumer for this display
+	-- snapshot. GetState would normalize selection by building the LFG catalog.
+	-- Actual reads and season changes still validate against the current scope.
+	if not self.listeners or #self.listeners == 0 then
+		return
+	end
 	local state = self:GetState()
 	for _, callback in ipairs(self.listeners or {}) do
 		pcall(callback, state, reason)
@@ -265,12 +281,20 @@ end
 
 function Filter:NormalizeDungeonSelection(notify)
 	local client = normalizeClient(readClient())
-	local normalized = normalizeSelectedKeys(
-		client.selectedDungeonKeys, rawDungeonOptions())
-	if selectedKeysEqual(client.selectedDungeonKeys, normalized) then
+	local options, seasonID, structural = rawDungeonOptions()
+	local oldSeasonID = tonumber(client.selectedDungeonSeasonID)
+	local seasonChanged = seasonID and oldSeasonID and seasonID ~= oldSeasonID
+	-- An incomplete publication is not a season change. Keep unresolved keys,
+	-- including legacy group keys, until their Guide association can be read.
+	local normalized = normalizeSelectedKeys(client.selectedDungeonKeys,
+		options, structural and not seasonChanged)
+	local stampSeason = seasonID and #options > 0 and seasonID or oldSeasonID
+	if selectedKeysEqual(client.selectedDungeonKeys, normalized)
+		and stampSeason == oldSeasonID then
 		return false
 	end
 	client.selectedDungeonKeys = normalized
+	client.selectedDungeonSeasonID = stampSeason
 	saveClient(client)
 	if notify == true then
 		self:Notify("dungeons")
@@ -284,7 +308,8 @@ function Filter:GetState()
 	normalizeNewbieActivity(client)
 	return {
 		matchPartyRoles = client.matchPartyRoles,
-		matchPartySpecs = client.matchPartySpecs,
+		requiredSpecsEnabled = client.requiredSpecsEnabled == true,
+		requiredSpecIDs = copyTable(client.requiredSpecIDs) or {},
 		tankPresence = client.tankPresence,
 		healerPresence = client.healerPresence,
 		damagerPresence = client.damagerPresence,
@@ -360,7 +385,8 @@ function Filter:IsDungeonSelected(key)
 	end
 	local found = false
 	for _, option in ipairs(rawDungeonOptions()) do
-		if option.key == key then
+		if option.key == key or option.legacyKey == key then
+			key = option.key
 			found = true
 			break
 		end
@@ -402,10 +428,12 @@ function Filter:SetDungeonSelected(key, enabled)
 	if not key then
 		return false
 	end
-	local options = rawDungeonOptions()
+	self:NormalizeDungeonSelection(false)
+	local options, _, structural = rawDungeonOptions()
 	local valid = {}
 	for _, option in ipairs(options) do
 		valid[option.key] = true
+		if option.legacyKey == key then key = option.key end
 	end
 	if not valid[key] then
 		return false
@@ -426,7 +454,7 @@ function Filter:SetDungeonSelected(key, enabled)
 		return false
 	end
 	selected[key] = nextEnabled and true or nil
-	client.selectedDungeonKeys = normalizeSelectedKeys(selected, options)
+	client.selectedDungeonKeys = normalizeSelectedKeys(selected, options, structural)
 	saveClient(client)
 	self:Notify("dungeons")
 	return true
@@ -464,10 +492,12 @@ function Filter:SelectOnlyDungeon(key)
 	if not key then
 		return false
 	end
-	local options = rawDungeonOptions()
+	self:NormalizeDungeonSelection(false)
+	local options, _, structural = rawDungeonOptions()
 	local found = false
 	for _, option in ipairs(options) do
-		if option.key == key then
+		if option.key == key or option.legacyKey == key then
+			key = option.key
 			found = true
 			break
 		end
@@ -476,7 +506,7 @@ function Filter:SelectOnlyDungeon(key)
 		return false
 	end
 
-	local selected = normalizeSelectedKeys({ [key] = true }, options)
+	local selected = normalizeSelectedKeys({ [key] = true }, options, structural)
 	local client = normalizeClient(readClient())
 	if not selectedKeysEqual(client.selectedDungeonKeys, selected) then
 		client.selectedDungeonKeys = selected
@@ -525,8 +555,26 @@ function Filter:SetMatchPartyRoles(enabled)
 	return setBoolean("matchPartyRoles", enabled)
 end
 
-function Filter:SetMatchPartySpecs(enabled)
-	return setBoolean("matchPartySpecs", enabled)
+function Filter:SetRequiredSpecsEnabled(enabled)
+	local client = normalizeClient(readClient())
+	enabled = enabled == true and type(client.requiredSpecIDs) == "table"
+		and next(client.requiredSpecIDs) ~= nil
+	return setBoolean("requiredSpecsEnabled", enabled)
+end
+
+function Filter:ToggleRequiredSpec(id)
+	local client = normalizeClient(readClient())
+	local updated = GF.FilterEngine:ToggleSpecializationFilter(client, "requiredSpecIDs", id)
+	for field, value in pairs(updated) do client[field] = value end
+	saveClient(client)
+	self:Notify("filter")
+end
+
+function Filter:ClearRequiredSpecs()
+	local client = normalizeClient(readClient())
+	client.requiredSpecIDs, client.requiredSpecsEnabled = {}, false
+	saveClient(client)
+	self:Notify("filter")
 end
 
 function Filter:SetMinimumOpenSlots(value)
@@ -556,7 +604,10 @@ end
 function Filter:HasActiveFilters()
 	local client = normalizeClient(readClient())
 	return client.matchPartyRoles
-		or client.matchPartySpecs
+		or (client.requiredSpecsEnabled == true
+			and type(client.requiredSpecIDs) == "table" and next(client.requiredSpecIDs) ~= nil)
+		or (client.excludedSpecsEnabled == true
+			and type(client.excludedSpecIDs) == "table" and next(client.excludedSpecIDs) ~= nil)
 		or client.tankPresence ~= nil
 		or client.healerPresence ~= nil
 		or client.damagerPresence ~= nil

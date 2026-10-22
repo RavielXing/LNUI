@@ -135,6 +135,9 @@ local function createFlyOutFrame(side, key)
 
 		function flyOutFrame:Recycle()
 			self.key = nil
+			-- 懒构建字段随帧一起回收，下次复用时重新构建
+			self.childrenBuilt = nil
+			self.buildChildren = nil
 			self:ClearAllPoints()
 			self:Hide()
 			table.insert(flyOutFramesPool, self)
@@ -186,36 +189,48 @@ function Flyout:Create(flyoutData, side)
 	local button = createFlyOutButton(flyOutFrame, flyoutData, nil, side)
 	button:SetPoint("LEFT", ButtonFrame, "TOPRIGHT", 0, yOffset)
 
+	-- 懒构建：子按钮改为"首次展开 flyout"（悬停主按钮触发 Show）时才创建，
+	-- 菜单打开时只创建主按钮。法师全学 + 全版本英雄之路可达 100+ 个子按钮，
+	-- 每个都要图标纹理/冷却框架/字体串，全量提前创建是首次开菜单内存与 CPU 峰值的一大来源。
 	local childButtons = {}
-	local flyoutsCreated = 0
-	local rowNr = 1
-	local inverse = db["Teleports:Mage:Reverse"] and flyoutData.subtype == "mage"
-	local start, endLoop, step = 1, spells, 1
-	if inverse then -- Inverse loop params
-		start, endLoop, step = spells, 1, -1
-	end
-	for i = start, endLoop, step do
-		local spellId = select(1, GetFlyoutSlotInfo(flyoutData.id, i))
-		if IsSpellKnown(spellId) then
-			if flyoutsCreated == db["Flyout:Max_Per_Row"] then
-				flyoutsCreated = 0
-				rowNr = rowNr + 1
-			end
-			flyoutsCreated = flyoutsCreated + 1
-			local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "spell", tpm:GetShortName(spellId), spellId)
-			local offsetY = (rowNr - 1) * - globalHeight
-			local offsetX = globalWidth * flyoutsCreated
-			if side == "LEFT" then
-				offsetX = -globalWidth * flyoutsCreated
-			end
-			flyOutButton:SetPoint(side == "LEFT" and "TOPRIGHT" or "TOPLEFT", flyOutFrame, side == "LEFT" and "TOPRIGHT" or "TOPLEFT", offsetX, offsetY)
-			table.insert(childButtons, flyOutButton)
+	flyOutFrame.buildChildren = function()
+		local flyoutsCreated = 0
+		local rowNr = 1
+		local inverse = db["Teleports:Mage:Reverse"] and flyoutData.subtype == "mage"
+		local start, endLoop, step = 1, spells, 1
+		if inverse then -- Inverse loop params
+			start, endLoop, step = spells, 1, -1
 		end
-	end
+		for i = start, endLoop, step do
+			local spellId = select(1, GetFlyoutSlotInfo(flyoutData.id, i))
+			if IsSpellKnown(spellId) then
+				if flyoutsCreated == db["Flyout:Max_Per_Row"] then
+					flyoutsCreated = 0
+					rowNr = rowNr + 1
+				end
+				flyoutsCreated = flyoutsCreated + 1
+				local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "spell", tpm:GetShortName(spellId), spellId)
+				local offsetY = (rowNr - 1) * - globalHeight
+				local offsetX = globalWidth * flyoutsCreated
+				if side == "LEFT" then
+					offsetX = -globalWidth * flyoutsCreated
+				end
+				flyOutButton:SetPoint(side == "LEFT" and "TOPRIGHT" or "TOPLEFT", flyOutFrame, side == "LEFT" and "TOPRIGHT" or "TOPLEFT", offsetX, offsetY)
+				table.insert(childButtons, flyOutButton)
+			end
+		end
 
-	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
-	flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
-	button.childButtons = childButtons
+		local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
+		flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+		button.childButtons = childButtons
+	end
+	flyOutFrame:SetScript("OnShow", function(self)
+		if not self.childrenBuilt then
+			self.childrenBuilt = true
+			self.buildChildren()
+		end
+	end)
+
 	return button
 end
 
@@ -237,22 +252,34 @@ function Flyout:CreateSeasonal()
 	local button = createFlyOutButton(flyOutFrame, seasonalFlyOutData, tooltipData, "RIGHT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
 
-	local flyoutsCreated = 0
-	local rowNr = 1
-	for _, spellId in ipairs(availableSeasonalTeleports) do
-		if IsSpellKnown(spellId) then
-			if flyoutsCreated == db["Flyout:Max_Per_Row"] then
-				flyoutsCreated = 0
-				rowNr = rowNr + 1
+	-- 懒构建：赛季副本子按钮首次展开时才创建（见 Flyout:Create 的说明）
+	local childButtons = {}
+	flyOutFrame.buildChildren = function()
+		local flyoutsCreated = 0
+		local rowNr = 1
+		for _, spellId in ipairs(availableSeasonalTeleports) do
+			if IsSpellKnown(spellId) then
+				if flyoutsCreated == db["Flyout:Max_Per_Row"] then
+					flyoutsCreated = 0
+					rowNr = rowNr + 1
+				end
+				flyoutsCreated = flyoutsCreated + 1
+				local text = tpm:GetIconText(spellId)
+				local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "spell", text, spellId)
+				flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+				table.insert(childButtons, flyOutButton)
 			end
-			flyoutsCreated = flyoutsCreated + 1
-			local text = tpm:GetIconText(spellId)
-			local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "spell", text, spellId)
-			flyOutButton:SetPoint("TOPLEFT", flyOutFrame, "TOPLEFT", globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
 		end
+		local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
+		flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+		button.childButtons = childButtons
 	end
-	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
-	flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+	flyOutFrame:SetScript("OnShow", function(self)
+		if not self.childrenBuilt then
+			self.childrenBuilt = true
+			self.buildChildren()
+		end
+	end)
 
 	return button
 end
@@ -273,19 +300,31 @@ function Flyout:CreateWormholes(flyoutData)
 	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "profession", id = 202 }, "LEFT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
-	local flyoutsCreated = 0
-	local rowNr = 1
-	for _, wormholeId in ipairs(usableWormholes) do
-		if flyoutsCreated == db["Flyout:Max_Per_Row"] then
-			flyoutsCreated = 0
-			rowNr = rowNr + 1
+	-- 懒构建：虫洞子按钮首次展开时才创建（见 Flyout:Create 的说明）
+	local childButtons = {}
+	flyOutFrame.buildChildren = function()
+		local flyoutsCreated = 0
+		local rowNr = 1
+		for _, wormholeId in ipairs(usableWormholes) do
+			if flyoutsCreated == db["Flyout:Max_Per_Row"] then
+				flyoutsCreated = 0
+				rowNr = rowNr + 1
+			end
+			flyoutsCreated = flyoutsCreated + 1
+			local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "toy", nil, wormholeId)
+			flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+			table.insert(childButtons, flyOutButton)
 		end
-		flyoutsCreated = flyoutsCreated + 1
-		local flyOutButton = tpm.SecureButton:Create(flyOutFrame, "toy", nil, wormholeId)
-		flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+		local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
+		flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+		button.childButtons = childButtons
 	end
-	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
-	flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+	flyOutFrame:SetScript("OnShow", function(self)
+		if not self.childrenBuilt then
+			self.childrenBuilt = true
+			self.buildChildren()
+		end
+	end)
 
 	return button
 end
@@ -305,21 +344,33 @@ function Flyout:CreateItemTeleports(flyoutData)
 	local button = createFlyOutButton(flyOutFrame, flyoutData, { type = "item_teleports" }, "LEFT")
 	button:SetPoint("LEFT", TeleportMeButtonsFrameLeft, "TOPRIGHT", 0, yOffset)
 
-	local flyoutsCreated = 0
-	local rowNr = 1
-	for _, itemTeleportId in ipairs(tpm.AvailableItemTeleports) do
-		if flyoutsCreated == db["Flyout:Max_Per_Row"] then
-			flyoutsCreated = 0
-			rowNr = rowNr + 1
+	-- 懒构建：物品传送子按钮首次展开时才创建（见 Flyout:Create 的说明）
+	local childButtons = {}
+	flyOutFrame.buildChildren = function()
+		local flyoutsCreated = 0
+		local rowNr = 1
+		for _, itemTeleportId in ipairs(tpm.AvailableItemTeleports) do
+			if flyoutsCreated == db["Flyout:Max_Per_Row"] then
+				flyoutsCreated = 0
+				rowNr = rowNr + 1
+			end
+			flyoutsCreated = flyoutsCreated + 1
+			local isToy = tpm:IsToyTeleport(itemTeleportId)
+			local flyOutButton = tpm.SecureButton:Create(flyOutFrame, isToy and "toy" or "item", nil, itemTeleportId)
+			flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
+			table.insert(childButtons, flyOutButton)
 		end
-		flyoutsCreated = flyoutsCreated + 1
-		local isToy = tpm:IsToyTeleport(itemTeleportId)
-		local flyOutButton = tpm.SecureButton:Create(flyOutFrame, isToy and "toy" or "item", nil, itemTeleportId)
-		flyOutButton:SetPoint("TOPRIGHT", flyOutFrame, "TOPRIGHT", -globalWidth * flyoutsCreated, (rowNr - 1) * - globalHeight)
-	end
 
-	local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
-	flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+		local frameWidth = rowNr > 1 and globalWidth * (db["Flyout:Max_Per_Row"] + 1) or globalWidth * (flyoutsCreated + 1)
+		flyOutFrame:SetSize(frameWidth, globalHeight * rowNr)
+		button.childButtons = childButtons
+	end
+	flyOutFrame:SetScript("OnShow", function(self)
+		if not self.childrenBuilt then
+			self.childrenBuilt = true
+			self.buildChildren()
+		end
+	end)
 
 	return button
 end

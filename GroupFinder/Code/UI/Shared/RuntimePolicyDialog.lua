@@ -278,7 +278,9 @@ local function ensureFrame()
 	return frame
 end
 
-function Dialog:Show(status)
+function Dialog:Show(status, reason, automatic)
+	local library = LibStub and LibStub:GetLibrary("LibGaicasAccessPolicy-1.0", true)
+	if library then return library:ShowNotice("GroupFinder", automatic) end
 	local frame = ensureFrame()
 	if not frame then
 		return false

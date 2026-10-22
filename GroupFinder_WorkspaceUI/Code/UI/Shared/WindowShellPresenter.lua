@@ -474,6 +474,49 @@ function Presenter:BuildPageSwitchPlan(tabID)
 	}
 end
 
+local function renderPageTransition(state, progress)
+	local eased = 1 - (1 - progress) ^ 3
+	state.alpha = state.fromAlpha + (1 - state.fromAlpha) * eased
+	state.offsetY = state.fromOffsetY * (1 - eased)
+	state.host:SetAlpha(state.alpha)
+	state.host:SetPoint("TOPLEFT", state.anchor, "TOPLEFT", 0, state.offsetY)
+end
+
+function Presenter:StopPageTransition()
+	local state = self._pageTransition
+	if not state then return end
+	self._pageTransition = nil
+	state.host:SetScript("OnUpdate", nil)
+	state.host:SetAlpha(1)
+	state.host:SetPoint("TOPLEFT", state.anchor, "TOPLEFT", 0, 0)
+	return state
+end
+
+function Presenter:PlayPageTransition(previous)
+	local view = viewOf(self)
+	local host = view.pageContentHost
+	local style = GF.UI_MOTION and GF.UI_MOTION.page
+	local windowMotion = view.frame and view.frame._gfWindowMotion
+	if not host or not style or style.duration <= 0
+		or not self:IsUserVisible() or view._initializingWindow == true
+		or self._firstPresentationGate ~= nil
+		or (windowMotion and windowMotion.active)
+	then return end
+	local state = {
+		host = host, anchor = host:GetParent(), elapsed = 0,
+		fromAlpha = previous and previous.alpha or style.alphaFrom,
+		fromOffsetY = previous and previous.offsetY or style.offsetY,
+	}
+	self._pageTransition = state
+	renderPageTransition(state, 0)
+	host:SetScript("OnUpdate", function(_, elapsed)
+		if self._pageTransition ~= state then return end
+		state.elapsed = math.min(style.duration, state.elapsed + elapsed)
+		renderPageTransition(state, state.elapsed / style.duration)
+		if state.elapsed >= style.duration then self:StopPageTransition() end
+	end)
+end
+
 local function leaveCreatePanel()
 	if GF.CreatePanel and GF.CreatePanel.LeaveTab then
 		GF.CreatePanel:LeaveTab()
@@ -485,6 +528,11 @@ end
 function Presenter:ApplyPageSwitchPlan(plan, opts)
 	local view = viewOf(self)
 	opts = opts or {}
+	local workspaceID = invoke(view, "GetCurrentWorkspaceID")
+	local key = tostring(workspaceID) .. ":" .. tostring(plan.tabID)
+	local changed = self._projectedPageKey ~= nil and self._projectedPageKey ~= key
+	local previousPose
+	if changed then previousPose = self:StopPageTransition() end
 	self._createPresentationRefresh = nil
 	if not plan.showNavigation then
 		invoke(GF.NavFlyout, "HideAll")
@@ -596,6 +644,8 @@ function Presenter:ApplyPageSwitchPlan(plan, opts)
 			end
 		end)
 	end
+	self._projectedPageKey = key
+	if changed then self:PlayPageTransition(previousPose) end
 	return true
 end
 
@@ -2129,7 +2179,9 @@ function Presenter:FinishFirstPresentationGate(ticket, completed)
 			end
 		end
 		self._presentationReadyByKey = ready
+		local windowMotion = state.frame and state.frame._gfWindowMotion
 		if state.restartDrawerPopup == true
+			and not (windowMotion and windowMotion.active)
 			and isFrameShown(state.drawerFrame)
 			and GF.UI and GF.UI.PlayPopupOpenAnimation
 		then
@@ -2376,6 +2428,7 @@ function Presenter:ApplyHideSideEffects()
 end
 
 function Presenter:OnViewHidden()
+	self:StopPageTransition()
 	local frame = viewOf(self).frame
 	if frame and frame._gfWindowMotion then frame._gfWindowMotion:Reset() end
 	if self:IsSurfacePreloadActive() then

@@ -1700,6 +1700,7 @@ function Panel:LayoutActivityContents(shown, waiting, width, entries)
 	block:SetHeight(math.max(1, height)); block:SetShown(count > 0)
 	local y = S.activityContentTopInset + (count > 0 and height + S.blockGap or 0)
 	local emptyTop = y
+	local groups = service():GroupActivities(shown and shown.activityIDs, self.activityOptions)
 	for _, key in ipairs({ "TARGETS", "MEMBERS", "PROGRESS", "NOTE" }) do
 		local block = self.activityBlocks[key]
 		local blockWidth = width
@@ -1715,7 +1716,6 @@ function Panel:LayoutActivityContents(shown, waiting, width, entries)
 		local bodyHeight = 0
 		if key == "TARGETS" then
 			block.body:Hide()
-			local groups = service():GroupActivities(shown and shown.activityIDs, self.activityOptions)
 			for i, group in ipairs(groups) do
 				self:RenderTargetRow(i, group, block, width, titleHeight + (i - 1) * (S.targetRowHeight + S.targetRowGap))
 				self:AddActivityAppearance(self.targetTiles[i], "target:" .. group.key, i == 1 and block.title or nil)
@@ -1725,7 +1725,6 @@ function Panel:LayoutActivityContents(shown, waiting, width, entries)
 		elseif key == "MEMBERS" then
 			block.body:Hide()
 			local members = shown and shown.members or {}
-			local groups = service():GroupActivities(shown and shown.activityIDs, self.activityOptions)
 			local activityInfo = { categoryID = GF.CAT_RAID, isCurrentRaidActivity = true,
 				fullName = #groups == 1 and groups[1].name or label("APPLICANT_RAID_PROGRESS_TITLE") }
 			local itemWidth, specWidth, roleWidth = S.memberItemLevelWidth, S.memberIconSize, S.memberRoleIconSize

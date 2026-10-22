@@ -35,21 +35,12 @@ local function applyButtonFontSize(button, size)
 end
 
 local function setMainWindowAlpha(dialog, transparent)
-	local mainFrame = GF.MainFrame and GF.MainFrame.frame
-	if not (mainFrame and mainFrame.SetAlpha) then
-		return
-	end
-	if transparent then
-		if dialog._previousMainAlpha == nil then
-			dialog._previousMainAlpha = mainFrame.GetAlpha
-				and mainFrame:GetAlpha() or 1
-		end
-		mainFrame:SetAlpha(STYLE.mainAlpha)
-	elseif dialog._previousMainAlpha ~= nil then
-		local previous = tonumber(dialog._previousMainAlpha) or 1
-		dialog._previousMainAlpha = nil
-		mainFrame:SetAlpha(previous)
-	end
+	local controller = GF.MainFrame
+	local mainFrame = controller and controller.frame
+	if not mainFrame then return end
+	if transparent and controller.CanApplyPresentationAlpha
+		and not controller:CanApplyPresentationAlpha() then return end
+	GF.UI.SetPanelDimmed(mainFrame, dialog, transparent)
 end
 
 local function layoutDialog(dialog)

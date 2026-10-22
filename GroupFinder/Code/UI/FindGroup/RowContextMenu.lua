@@ -20,15 +20,14 @@ local ROW_CTX_TITLE_DIVIDER_VISUAL_OFFSET_Y = 2
 local ROW_CTX_TITLE_DIVIDER_ACTION_GAP = 2
 
 local function closeMenu()
-	local manager = Menu and type(Menu.GetManager) == "function"
-		and Menu.GetManager() or nil
-	if manager and type(manager.CloseMenus) == "function" then
-		manager:CloseMenus()
-		return
+	local lease = RCM._activeMenuLease
+	if lease and not lease.released and lease.menu
+		and type(lease.close) == "function"
+	then
+		local ok = pcall(lease.close, lease.menu)
+		return ok
 	end
-	if type(CloseMenus) == "function" then
-		CloseMenus()
-	end
+	return false
 end
 
 local function getRowDisplayTitle(row)
@@ -127,14 +126,18 @@ end
 
 function RCM:ShowMenu(menuItems, options)
 	options = type(options) == "table" and options or {}
+	closeMenu() -- Only the previous instance owned by this adapter.
 	self._activeMenuToken = (self._activeMenuToken or 0) + 1
 	local menuToken = self._activeMenuToken
+	local lease = {}
+	self._activeMenuLease = nil
 	self._activeResultID = options.resultID
 	local requestedOnClose = type(options.onClose) == "function"
 		and options.onClose or nil
 	local function onClose()
 		if self._activeMenuToken == menuToken then
 			self._activeResultID = nil
+			self._activeMenuLease = nil
 		end
 		if requestedOnClose then
 			requestedOnClose()
@@ -146,6 +149,7 @@ function RCM:ShowMenu(menuItems, options)
 			return
 		end
 		released = true
+		lease.released = true
 		if onClose then
 			onClose()
 		end
@@ -154,7 +158,6 @@ function RCM:ShowMenu(menuItems, options)
 		finishMenu()
 		return false
 	end
-	closeMenu()
 	local releaseRegistered = false
 	local motionRegistered = false
 	local owner = options.owner or options.anchorFrame or UIParent
@@ -167,9 +170,18 @@ function RCM:ShowMenu(menuItems, options)
 				rootDescription,
 				{ preset = "menu", groupFinderOwned = true })
 		end
-		if onClose and type(rootDescription.AddMenuReleasedCallback) == "function" then
+		if type(rootDescription.AddMenuAcquiredCallback) == "function" then
+			rootDescription:AddMenuAcquiredCallback(function(acquiredMenu)
+				-- The root is acquired before its submenus. Only its release ends
+				-- this lease; closing a submenu must not discard the root.
+				if not lease.menu then lease.menu = acquiredMenu end
+			end)
+		end
+		if type(rootDescription.AddMenuReleasedCallback) == "function" then
 			releaseRegistered = true
-			rootDescription:AddMenuReleasedCallback(finishMenu)
+			rootDescription:AddMenuReleasedCallback(function(releasedMenu)
+				if not lease.menu or releasedMenu == lease.menu then finishMenu() end
+			end)
 		end
 		for itemIndex = 1, #(menuItems or {}) do
 			createNativeMenuItem(rootDescription, menuItems[itemIndex])
@@ -179,7 +191,17 @@ function RCM:ShowMenu(menuItems, options)
 		finishMenu()
 		return false
 	end
-	if not motionRegistered and GF.UI and GF.UI.PlayPopupOpenAnimation then
+	if releaseRegistered and not lease.released
+		and self._activeMenuToken == menuToken
+		and type(menu.Close) == "function"
+	then
+		lease.menu, lease.close = menu, menu.Close
+		self._activeMenuLease = lease
+	end
+	if releaseRegistered and not lease.released
+		and self._activeMenuToken == menuToken
+		and not motionRegistered and GF.UI and GF.UI.PlayPopupOpenAnimation
+	then
 		GF.UI.PlayPopupOpenAnimation(
 			menu,
 			{ preset = "menu", groupFinderOwned = true })
@@ -194,9 +216,7 @@ function RCM:CloseForResult(resultID)
 	if resultID == nil or self._activeResultID ~= resultID then
 		return false
 	end
-	self._activeResultID = nil
-	closeMenu()
-	return true
+	return closeMenu()
 end
 
 local function appendMenuItem(items, item)

@@ -13,7 +13,6 @@ local TEXT_WIDTH_TOLERANCE = 4
 local DIALOG_BUTTON_WIDTH = 110
 local DIALOG_BUTTON_GAP = 12
 local DIALOG_BOTTOM_INSET = STYLE.CONTENT_BOTTOM_INSET or 18
-local DIALOG_MAIN_WINDOW_ALPHA = 0.64
 local DIALOG_FRAME_LEVEL = 1000
 local DIALOG_SPINNER_SIZE = 32
 
@@ -62,21 +61,12 @@ local function resizeForText(frame)
 end
 
 local function setMainWindowAlpha(frame, transparent)
-	local mainFrame = GF.MainFrame and GF.MainFrame.frame
-	if not (mainFrame and type(mainFrame.SetAlpha) == "function") then
-		return
-	end
-	if transparent then
-		if frame._previousMainAlpha == nil then
-			frame._previousMainAlpha = type(mainFrame.GetAlpha) == "function"
-				and mainFrame:GetAlpha() or 1
-		end
-		mainFrame:SetAlpha(DIALOG_MAIN_WINDOW_ALPHA)
-	elseif frame._previousMainAlpha ~= nil then
-		local previous = tonumber(frame._previousMainAlpha) or 1
-		frame._previousMainAlpha = nil
-		mainFrame:SetAlpha(previous)
-	end
+	local controller = GF.MainFrame
+	local mainFrame = controller and controller.frame
+	if not mainFrame then return end
+	if transparent and controller.CanApplyPresentationAlpha
+		and not controller:CanApplyPresentationAlpha() then return end
+	GF.UI.SetPanelDimmed(mainFrame, frame, transparent)
 end
 
 local function applyTopLayer(frame)

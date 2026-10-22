@@ -44,8 +44,8 @@ CharacterPage.DRAG = {
 	insertHitWidth = 18,
 	insertLineWidth = 10,
 	swapAlpha = 0.4,
-	fadeOutDuration = 0.14,
-	fadeInDuration = 0.18,
+	fadeOutDuration = GF.UI_MOTION.character.dragFadeOut,
+	fadeInDuration = GF.UI_MOTION.character.dragFadeIn,
 }
 local CURRENT_TO_WARBAND_TITLE_DISTANCE = TITLE_HEIGHT
 	+ TITLE_TO_CARD_GAP
@@ -255,8 +255,8 @@ local BEST_RUNS_STYLE = {
 	sectionGap = 16,
 	titleWidth = 267,
 	titleHeight = 54,
-	titleSweepPeriod = 3.5,
-	titleSweepSeconds = 0.75,
+	titleSweepPeriod = GF.UI_MOTION.seasonRating.titleSweepPeriod,
+	titleSweepSeconds = GF.UI_MOTION.seasonRating.titleSweepSeconds,
 	summaryWidth = 224,
 	summaryHeight = 26,
 	summaryGap = 12,
@@ -268,8 +268,8 @@ local BEST_RUNS_STYLE = {
 	closeWidth = 168,
 	closeHeight = 168 * 54 / 203,
 	closeBottomInset = 8,
-	closeHoverInSeconds = 0.18,
-	closeHoverOutSeconds = 0.22,
+	closeHoverInSeconds = GF.UI_MOTION.seasonRating.closeHoverInSeconds,
+	closeHoverOutSeconds = GF.UI_MOTION.seasonRating.closeHoverOutSeconds,
 	portraitBorderAtlas = "SpecDial_Outer_TitanLineRing",
 	portraitGlowAtlas = "UI-Frame-CypherChoice-Portrait-FX-GoldGlow",
 	portraitBackAtlas = "ui-frame-cypherchoice-portrait-fx-back-common",
@@ -299,12 +299,12 @@ local BEST_RUNS_STYLE = {
 	dungeonIconSize = 54,
 	portraitRingSize = 62,
 	backdropAlpha = 0.30,
-	panelTravel = 24,
-	panelFadeInSeconds = 0.26,
-	panelFadeOutSeconds = 0.20,
-	cardRevealSeconds = 0.20,
-	cardRevealStagger = 0.035,
-	cardRevealTravel = 10,
+	panelTravel = GF.UI_MOTION.seasonRating.panelTravel,
+	panelFadeInSeconds = GF.UI_MOTION.seasonRating.panelFadeInSeconds,
+	panelFadeOutSeconds = GF.UI_MOTION.seasonRating.panelFadeOutSeconds,
+	cardRevealSeconds = GF.UI_MOTION.seasonRating.cardRevealSeconds,
+	cardRevealStagger = GF.UI_MOTION.seasonRating.cardRevealStagger,
+	cardRevealTravel = GF.UI_MOTION.seasonRating.cardRevealTravel,
 	-- Keep the score separate from the footer, near the native choice button.
 	timeCenterY = -216,
 	timeHeight = 16,
@@ -1028,15 +1028,15 @@ CharacterPage.MANAGEMENT = {
 	deleteCornerInsetX = 7,
 	deleteCornerInsetY = 9,
 	deleteHiddenScale = 0.72,
-	deleteEnterDuration = 0.18,
-	deleteExitDuration = 0.14,
+	deleteEnterDuration = GF.UI_MOTION.character.deleteEnter,
+	deleteExitDuration = GF.UI_MOTION.character.deleteExit,
 	cardAlpha = 0.35,
-	cardDuration = 0.18,
+	cardDuration = GF.UI_MOTION.character.cardFade,
 	ringThickness = 1,
 	fillGap = 1,
 	maskTexture = "Interface\\CharacterFrame\\TempPortraitAlphaMask",
-	sectionDuration = 0.22,
-	sectionSlide = 12,
+	sectionDuration = GF.UI_MOTION.character.sectionDuration,
+	sectionSlide = GF.UI_MOTION.character.sectionSlide,
 }
 
 function CharacterPage:SetManagementVisual(page, owner, target, paint, duration, immediate, easing)
@@ -1267,7 +1267,15 @@ function CharacterPage:SetCharacterDeleteMode(page, enabled)
 	page._deleteMode = enabled == true
 	if page._deleteMode then
 		if GameTooltip then GameTooltip:Hide() end
-		if Menu and Menu.GetManager then Menu.GetManager():CloseMenus() end
+		local function closeCardMenu(card)
+			local dropdown = card and card.TalentDropdown
+			if dropdown and type(dropdown.CloseMenu) == "function" then
+				pcall(dropdown.CloseMenu, dropdown)
+			end
+		end
+		closeCardMenu(page.currentCard)
+		closeCardMenu(page.weeklyCard)
+		for _, card in ipairs(page.cards or {}) do closeCardMenu(card) end
 		if page.bestRunsPanel then page.bestRunsPanel:Hide() end
 	end
 	self:RefreshCharacterDeleteKeyboard(page)
@@ -1683,6 +1691,11 @@ do
 		model._gfAppearanceDirty = nil
 		-- Preserve the character page's live shapeshift form, including druid forms.
 		local ok, success = pcall(model.SetUnit, model, "player", false, false)
+		if ok and success then
+			-- Rebinding the same unit can retain its cached appearance. RefreshUnit
+			-- explicitly reloads it and has no success return value.
+			ok = pcall(model.RefreshUnit, model)
+		end
 		if not ok or not success then
 			model:ClearModel()
 			model:SetAlpha(0)
@@ -1868,6 +1881,7 @@ local function createCharacterCheckButton(
 	visualOptions
 )
 	local button = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+	if GF.UI.InstallCheckButtonSounds then GF.UI.InstallCheckButtonSounds(button) end
 	button:SetSize(width, 22)
 	installCharacterCheckVisual(
 		button,
@@ -4153,13 +4167,9 @@ local function formatRunDuration(milliseconds)
 end
 
 local function playBestRunsPanelSound(soundType)
-	if not (PlaySound and SOUNDKIT) then
-		return
+	if GF.UI and GF.UI.PlayUISound then
+		GF.UI.PlayUISound(soundType == "open" and "seasonRatingOpen" or "seasonRatingClose")
 	end
-	local soundID = soundType == "open"
-		and SOUNDKIT.UI_PLAYER_CHOICE_CYPHER_SHOW_POWERS
-		or SOUNDKIT.UI_PLAYER_CHOICE_CYPHER_HIDE_POWERS
-	if soundID then PlaySound(soundID) end
 end
 
 local function setBestRunsAtlas(texture, atlas, width, height)
@@ -4174,7 +4184,7 @@ local function createBestRunsFade(region)
 	local group = region:CreateAnimationGroup()
 	local alpha = group:CreateAnimation("Alpha")
 	alpha:SetOrder(1)
-	alpha:SetDuration(0.18)
+	alpha:SetDuration(GF.UI_MOTION.seasonRating.fadeDuration)
 	alpha:SetSmoothing("OUT")
 	group.Alpha = alpha
 	group:SetScript("OnFinished", function()
@@ -4239,7 +4249,7 @@ local function installBestRunsCardStyle(row)
 	local group = row:CreateAnimationGroup()
 	local progress = group:CreateAnimation("Animation")
 	progress:SetOrder(1)
-	progress:SetDuration(0.24)
+	progress:SetDuration(GF.UI_MOTION.seasonRating.stateDuration)
 	progress:SetSmoothing("OUT")
 	group.Progress = progress
 	group:SetScript("OnUpdate", function()
@@ -6550,7 +6560,14 @@ function CharacterPage:Create(parent)
 		end
 	end
 
-	function page:RefreshView()
+	function page:Invalidate(service)
+		self.characterRefreshPending = true
+		if not service or service ~= GF.MythicPlusTeleportService then
+			self.characterDataDirty = true
+		end
+	end
+
+	function page:RefreshView(fromNotification)
 		if self._deleteTransition then return end
 		local transition = self.carpoolTransition
 		if transition and transition.phase == "fadeOut" then
@@ -6568,6 +6585,17 @@ function CharacterPage:Create(parent)
 			self.characterDrag.refreshQueued = true
 			return
 		end
+		local teleportOnly = fromNotification == true and self.characterRefreshPending
+			and not self.characterDataDirty and self.characterDisplayValid
+		self.characterRefreshPending, self.characterDataDirty = nil, nil
+		if teleportOnly then
+			-- Warband cards announce keys; only the current card has a teleport.
+			-- Keep its existing display data, but always recheck the live service
+			-- and secure-button state through the original binding path.
+			setTeleportVisual(self.currentCard.TeleportButton, self.currentCard._gfData)
+			return
+		end
+		self.characterDisplayValid = nil
 		self:CancelCharacterDrag()
 		GF.UI.CancelSmoothWheelScrolling(self.scroll)
 		local current = GF.MythicPlusCharacterStore and GF.MythicPlusCharacterStore:GetCurrent()
@@ -6656,6 +6684,7 @@ function CharacterPage:Create(parent)
 		CharacterPage:RefreshCharacterSectionTargets(self)
 		layout()
 		CharacterPage:RefreshCharacterManagement(self)
+		self.characterDisplayValid = true
 		transition = self.carpoolTransition
 		if transition and transition.phase == "refresh" then
 			local destinationCard
@@ -6691,6 +6720,7 @@ function CharacterPage:Create(parent)
 		CharacterPage:LayoutCharacterSections(page)
 	end)
 	page.frame:HookScript("OnHide", function()
+		page.characterDisplayValid = nil
 		CharacterPage:RefreshCharacterSectionTargets(page)
 		CharacterPage:LayoutCharacterSections(page)
 		CharacterPage:SetCharacterDeleteMode(page, false)

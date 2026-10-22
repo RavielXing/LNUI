@@ -1,5 +1,73 @@
 local _, GF = ...
 
+-- 面板动效统一调节入口：时间单位为秒，位移为 UI 单位。
+-- 原有公开样式在下方引用这些值；特殊美术循环仍由各自 STYLE 持有。
+-- 修改后重载生效，不在运行期替换表或混入业务超时／刷新间隔。
+GF.UI_MOTION = {
+	-- WowKit drawer: cubic ease-out entrance, quadratic exit, six-unit travel.
+	window = { openDuration = 0.18, closeDuration = 0.12, offsetY = -6 },
+	page = { duration = 0.14, alphaFrom = 0.4, offsetY = -4 },
+	popup = {
+		-- Keep sliced borders at their final size to avoid fractional seams.
+		dialog = { duration = 0.18, alphaFrom = 0, scaleFrom = 1,
+			translateX = 0, translateY = -12, origin = "CENTER" },
+		menu = { duration = 0.50, alphaFrom = 0, scaleFrom = 1,
+			translateX = 0, translateY = 7, origin = "TOPLEFT" },
+		flyout = { duration = 0.15, alphaFrom = 0, scaleFrom = 1,
+			translateX = -10, translateY = 0, origin = "TOPLEFT" },
+		resultRow = { duration = 0.18, alphaFrom = 0, scaleFrom = 1,
+			translateX = 0, translateY = -6, origin = "CENTER" },
+	},
+	button = { smallFade = 0.16, panelFade = 0.16, stepperFade = 0.18 },
+	count = { fadeOut = 0.07, fadeIn = 0.13 },
+	spinner = { rotationDuration = 2 },
+	resizeHandle = { fadeDuration = 0.25 },
+	navigation = { resizeDuration = 0.20, clearReleaseDuration = 0.12, clearFadeDuration = 0.18 },
+	floating = { expandDuration = 0.5, collapseDuration = 0.2,
+		statusDelay = 0.25, statusDuration = 0.18,
+		effectFadeIn = 0.2, effectFadeOut = 0.2, restrictedFadeDuration = 0.18 },
+	toast = { displaySeconds = 3.8, longDisplaySeconds = 5.0,
+		fadeSeconds = 0.35, revealSeconds = 0.5, contentRevealSeconds = 0.33 },
+	gateway = { fadeAlphaPerSecond = 2.2, presentationAlphaPerSecond = 3.4,
+		selectionSlidePerSecond = 12, clickPulseDuration = 0.18 },
+	browse = { rowBackgroundFade = 0.24, rowTextFade = 0.18,
+		loadingStep = 0.28, loadingFadeIn = 0.16, loadingHold = 0.4, loadingFadeOut = 0.45 },
+	character = { hoverFadeIn = 0.16, hoverFadeOut = 0.22,
+		dragFadeOut = 0.14, dragFadeIn = 0.18, deleteEnter = 0.18, deleteExit = 0.14,
+		cardFade = 0.18, sectionDuration = 0.22, sectionSlide = 12 },
+	seasonRating = { titleSweepPeriod = 3.5, titleSweepSeconds = 0.75,
+		closeHoverInSeconds = 0.18, closeHoverOutSeconds = 0.22,
+		panelTravel = 24, panelFadeInSeconds = 0.26, panelFadeOutSeconds = 0.20,
+		cardRevealSeconds = 0.20, cardRevealStagger = 0.035, cardRevealTravel = 10,
+		fadeDuration = 0.18, stateDuration = 0.24 },
+	dungeon = { selectedBorderFadeDuration = 0.18 },
+}
+
+-- 面板交互音效：SOUNDKIT 键名、数字 SoundKitID、按顺序降级的键名数组，
+-- 或 false（静音）。通知文件路径／申请及聊天策略沿原有专用常量维护。
+GF.UI_SOUND_KITS = {
+	-- Same pair as WowKit.UIConstants.sounds.panelOpen / panelClose.
+	open = 170269,
+	close = 170273,
+	-- WowChat.UI:PlaySideTabSound (native SoundKit 62538).
+	tab = "UI_TRANSMOG_ITEM_CLICK",
+	pageTurn = "IG_ABILITY_PAGE_TURN",
+	check = "IG_MAINMENU_OPTION_CHECKBOX_ON",
+	uncheck = "IG_MAINMENU_OPTION_CHECKBOX_OFF",
+	cancelQueue = "LFG_DENIED",
+	success = "UI_SCENARIO_STAGE_END",
+	aboutOpen = 170269,
+	aboutClose = 170273,
+	seasonRatingOpen = 170269,
+	seasonRatingClose = 170273,
+	noticeFallback = { "UI_SCENARIO_STAGE_END", "UI_SCENARIO_ENDING", "IG_MAINMENU_OPTION_CHECKBOX_ON" },
+}
+GF.UI_SOUND_STYLE = {
+	-- nil follows the client's default SFX channel, preserving existing behavior.
+	kitChannel = nil,
+	fileChannel = "Master",
+}
+
 GF.FRAME_W_LEGACY_DEFAULT = 1024
 GF.FRAME_PREVIOUS_DEFAULT_W = 1120
 GF.FRAME_PREVIOUS_NAV_DEFAULT_H = 550
@@ -8,6 +76,8 @@ GF.FRAME_W = 1220
 GF.FRAME_H = 597
 GF.FRAME_MIN_W = GF.FRAME_W
 GF.FRAME_MIN_H = GF.FRAME_H
+-- Include the portrait above the title and the resize handle outside the corner.
+GF.FRAME_SCREEN_INSETS = { left = 12, right = 12, top = 32, bottom = 12 }
 -- Blizzard_DamageMeter/DamageMeterSourceWindow.xml (right-side detail window).
 GF.FRAME_RESIZE_HANDLE_STYLE = {
 	normalAtlas = "damagemeters-scalehandle",
@@ -17,7 +87,7 @@ GF.FRAME_RESIZE_HANDLE_STYLE = {
 	-- Compensate the atlas padding so its visible corner meets our metal border.
 	offsetX = 9,
 	offsetY = -8,
-	fadeDuration = 0.25,
+	fadeDuration = GF.UI_MOTION.resizeHandle.fadeDuration,
 }
 GF.FRAME_FOOTER_LAYOUT_VERSION = 3
 GF.FRAME_NAV_LAYOUT_VERSION = 2
@@ -180,11 +250,11 @@ GF.MAIN_WINDOW_EYE_SCALE = 1.378 -- 1.3 * 1.06
 GF.MAIN_WINDOW_EYE_HOST_SIZE = 68
 GF.MAIN_WINDOW_EYE_BACKGROUND_SIZE = 54
 GF.MAIN_WINDOW_EYE_BACKGROUND_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-GF.ADDON_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Logo\\GroupFinderIcon.png"
-GF.ADDON_MENU_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Logo\\GroupFinder.png"
--- Chat badge: Art/Icon/GroupFinder.tga, referenced without an extension.
--- A .png suffix can be mistaken for a domain by another addon's URL parser.
-GF.ADDON_CHAT_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Icon\\GroupFinder"
+GF.ADDON_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Logo\\GFIcon.png"
+GF.ADDON_MENU_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Logo\\GroupFinder.tga"
+-- Chat shares Art/Logo/GroupFinder.tga, referenced without an extension.
+-- A texture suffix can be mistaken for a domain by another addon's URL parser.
+GF.ADDON_CHAT_LOGO_TEXTURE = "Interface\\AddOns\\GroupFinder\\Art\\Logo\\GroupFinder"
 GF.ADDON_CHAT_LOGO_SCALE = 1.25
 GF.BROWSE_RAID_PROGRESS_COLORS = {
 	killed = "|cffff0000", clear = "|cff00ff00",
@@ -295,6 +365,8 @@ GF.TITLE_ACTION_BUTTON_GAP = 2
 -- Release dates are shared by all locales; keep in sync with Docs/CHANGELOG.md.
 -- 1.0.0/1.0.1 predate its release headings; see release commits below.
 GF.CHANGELOG_RELEASE_DATES = {
+	["3.0.12"] = "2026-10-21",
+	["3.0.11"] = "2026-10-20",
 	["3.0.10"] = "2026-10-14",
 	["3.0.9"] = "2026-10-09",
 	["3.0.8"] = "2026-10-07",
@@ -377,7 +449,7 @@ GF.CHANGELOG_RELEASE_DATES = {
 	["0.2.0"] = "2026-06-16",
 	["0.1.0"] = "2026-06-16",
 }
-GF.WINDOW_FLOAT_MOTION_STYLE = { openDuration = 0.26, closeDuration = 0.20, offsetY = -18 }
+GF.WINDOW_FLOAT_MOTION_STYLE = GF.UI_MOTION.window
 GF.ABOUT_STYLE = {
 	-- Shared by the About window and standalone user letter.
 	backgroundColor = { 5 / 255, 4 / 255, 2 / 255 },
@@ -552,8 +624,8 @@ GF.COMMON_TITLE_BUTTON_CLOSE_GLYPH_OFFSET_Y = 0
 GF.COMMON_TITLE_BUTTON_PRESSED_OFFSET_X = 1
 GF.COMMON_TITLE_BUTTON_PRESSED_OFFSET_Y = -1
 GF.COMMON_TITLE_BUTTON_DISABLED_GLYPH_ALPHA = 0.5
-GF.COMMON_SMALL_BUTTON_FADE_DURATION = 0.16
-GF.COMMON_PANEL_BUTTON_FADE_DURATION = 0.16
+GF.COMMON_SMALL_BUTTON_FADE_DURATION = GF.UI_MOTION.button.smallFade
+GF.COMMON_PANEL_BUTTON_FADE_DURATION = GF.UI_MOTION.button.panelFade
 GF.COMMON_TITLE_BUTTON_HOVER_GLOW_ALPHA = 0
 GF.COMMON_TITLE_BUTTON_CLOSE_HOVER_GLOW_ALPHA =
 	GF.COMMON_TITLE_BUTTON_HOVER_GLOW_ALPHA
@@ -737,8 +809,8 @@ GF.MYTHIC_PLUS_FRAME_ATLASES = {
 	label = "shop-card-label-bg",
 }
 GF.MYTHIC_PLUS_CHARACTER_CARD_HOVER_STYLE = {
-	fadeInDuration = 0.16,
-	fadeOutDuration = 0.22,
+	fadeInDuration = GF.UI_MOTION.character.hoverFadeIn,
+	fadeOutDuration = GF.UI_MOTION.character.hoverFadeOut,
 	glowAlpha = 0.74,
 }
 GF.MYTHIC_PLUS_WEEKLY_REWARD_BLOCK_ATLAS = "house-upgrade-reward-large-tile-bg"
@@ -949,7 +1021,7 @@ GF.COMMON_SCROLLBAR_BACK_REGIONS = GF.SETTINGS_SLIDER_BACK_REGIONS
 GF.COMMON_SCROLLBAR_FORWARD_REGIONS = GF.SETTINGS_SLIDER_FORWARD_REGIONS
 GF.COMMON_SCROLLBAR_STEPPER_SIZE = 16
 GF.COMMON_SCROLLBAR_STEPPER_ROTATION = math.pi * 1.5
-GF.COMMON_SCROLLBAR_STEPPER_FADE_DURATION = 0.18
+GF.COMMON_SCROLLBAR_STEPPER_FADE_DURATION = GF.UI_MOTION.button.stepperFade
 GF.COMMON_SCROLLBAR_TRACK_REGION = GF.COMMON_ATLAS_REGIONS.scrollBarTrack
 GF.COMMON_SCROLLBAR_THUMB_REGIONS = {
 	normal = GF.COMMON_ATLAS_REGIONS.scrollBarThumbNormal,
@@ -992,9 +1064,9 @@ GF.FLOATING_STYLE = {
 	eyeContentSize = 34, eyeContentOffsetY = -1,
 	statusIconSize = 20, statusIconInset = 14,
 	applicantOffset = -67.5 * 172 / 320, groupOffset = 66 * 172 / 320,
-	expandDuration = 0.5, collapseDuration = 0.2,
-	statusDelay = 0.25, statusDuration = 0.18,
-	effectFadeIn = 0.2, effectFadeOut = 0.2,
+	expandDuration = GF.UI_MOTION.floating.expandDuration, collapseDuration = GF.UI_MOTION.floating.collapseDuration,
+	statusDelay = GF.UI_MOTION.floating.statusDelay, statusDuration = GF.UI_MOTION.floating.statusDuration,
+	effectFadeIn = GF.UI_MOTION.floating.effectFadeIn, effectFadeOut = GF.UI_MOTION.floating.effectFadeOut,
 }
 GF.FLOAT_MESSAGE_ALERT_STYLE = {
 	fps = 30, canvasSize = 130, scale = 172 / 320,
@@ -1525,10 +1597,10 @@ GF.BROWSE_LOADING_ICON_WIDTH = GF.BROWSE_LOADING_ICON_SIZE
 GF.BROWSE_LOADING_ICON_HEIGHT = GF.BROWSE_LOADING_ICON_SIZE
 GF.BROWSE_LOADING_ICON_GAP = 6
 GF.BROWSE_LOADING_TEXT_GAP = 7
-GF.BROWSE_LOADING_STEP_SECONDS = 0.28
-GF.BROWSE_LOADING_FADE_IN_SECONDS = 0.16
-GF.BROWSE_LOADING_HOLD_SECONDS = 0.4
-GF.BROWSE_LOADING_FADE_OUT_SECONDS = 0.45
+GF.BROWSE_LOADING_STEP_SECONDS = GF.UI_MOTION.browse.loadingStep
+GF.BROWSE_LOADING_FADE_IN_SECONDS = GF.UI_MOTION.browse.loadingFadeIn
+GF.BROWSE_LOADING_HOLD_SECONDS = GF.UI_MOTION.browse.loadingHold
+GF.BROWSE_LOADING_FADE_OUT_SECONDS = GF.UI_MOTION.browse.loadingFadeOut
 GF.ROW_BACKGROUND_ATLAS = "UI-QuestTracker-Secondary-Objective-Header"
 GF.ROW_BACKGROUND_FALLBACK_TEXTURE = GF.WHITE_TEXTURE
 GF.ROW_BACKGROUND_SOURCE_WIDTH = 564
@@ -1603,8 +1675,8 @@ GF.BROWSE_ROW_BACKGROUND_ALPHA = 0.92
 GF.BROWSE_ROW_BACKGROUND_CROP_BOTTOM_PIXELS = GF.LIST_ROW_STYLE.background.cropBottomPixels
 -- Align row content with the cropped native background's visual center.
 GF.BROWSE_ROW_CONTENT_OFFSET_Y = GF.LIST_ROW_STYLE.contentOffsetY
-GF.BROWSE_ROW_BACKGROUND_FADE_SECONDS = 0.24
-GF.BROWSE_ROW_TEXT_FADE_SECONDS = 0.18
+GF.BROWSE_ROW_BACKGROUND_FADE_SECONDS = GF.UI_MOTION.browse.rowBackgroundFade
+GF.BROWSE_ROW_TEXT_FADE_SECONDS = GF.UI_MOTION.browse.rowTextFade
 GF.BROWSE_BLOCKLIST_RETIRE_SECONDS = 0.28
 GF.BROWSE_EXPIRED_RETIRE_GRAY_SECONDS = 0.30
 GF.BROWSE_EXPIRED_RETIRE_FADE_SECONDS = 0.50
@@ -1713,6 +1785,20 @@ GF.FILTER_SCROLL_STYLE = {
 	-- of the atlas rectangle; the remaining shadow/transparent tail is not chrome.
 	headerBottomEdge = 76 / 150,
 }
+
+GF.SPECIALIZATION_FILTER_STYLE = {
+	menuWidth = 372,
+	inset = 8, classWidth = 72, columnWidths = { 114, 92, 80 }, columns = 3, rowHeight = 26,
+	headerHeight = 28, footerHeight = 30, visibleRows = 8,
+	checkSize = 18, checkMarkSize = 16, checkMinPixels = 12, checkIdleAlpha = 0.7,
+	roleIconSize = 18, textGap = 5,
+	motion = { distance = 12, openDuration = 0.18, closeDuration = 0.14 },
+	scrollbarWidth = 8, scrollbarGap = 2, contentEdgePadding = 2, edgeFade = 24,
+	titleFontSize = 16, bodyFontSize = 15, metaFontSize = 13, minFontSize = 13,
+	dividerHeight = 1,
+	dividerColor = GF.MPLUS_BROWSE_THRESHOLD_DIVIDER_COLOR,
+	dividerAlpha = GF.MPLUS_BROWSE_THRESHOLD_DIVIDER_CORE_ALPHA,
+}
 GF.FILTER_SCROLLBAR_WIDTH = 8
 GF.FILTER_SCROLLBAR_RIGHT_INSET = 8
 GF.FILTER_SCROLLBAR_TOP_INSET = 8
@@ -1796,14 +1882,14 @@ GF.NAV_QUICK_SEARCH_ICON_ATLAS = "common-search-magnifyingglass"
 GF.NAV_QUICK_SEARCH_ICON_TEXTURE = "Interface\\Common\\UI-Searchbox-Icon"
 GF.NAV_QUICK_SEARCH_ICON_SIZE = 14
 GF.NAV_QUICK_SEARCH_ICON_GAP = 3
-GF.NAV_SEARCH_RESIZE_DURATION = 0.20
+GF.NAV_SEARCH_RESIZE_DURATION = GF.UI_MOTION.navigation.resizeDuration
 GF.NAV_QUICK_SEARCH_CLEAR_ATLAS = "common-icon-delete"
 GF.NAV_QUICK_SEARCH_CLEAR_SIZE = 22
 GF.NAV_QUICK_SEARCH_CLEAR_ICON_SIZE = 16
 GF.NAV_QUICK_SEARCH_CLEAR_GAP = 4
 GF.NAV_QUICK_SEARCH_CLEAR_PRESSED_SCALE = 0.82
-GF.NAV_QUICK_SEARCH_CLEAR_RELEASE_DURATION = 0.12
-GF.NAV_QUICK_SEARCH_CLEAR_FADE_DURATION = 0.18
+GF.NAV_QUICK_SEARCH_CLEAR_RELEASE_DURATION = GF.UI_MOTION.navigation.clearReleaseDuration
+GF.NAV_QUICK_SEARCH_CLEAR_FADE_DURATION = GF.UI_MOTION.navigation.clearFadeDuration
 GF.FAVORITE_INSTANCE_ICON_ATLAS = "campcollection-icon-star"
 GF.FAVORITE_INSTANCE_ICON_SIZE = 14
 GF.FAVORITE_INSTANCE_ICON_GAP = 3
@@ -1964,6 +2050,8 @@ GF.RAID_CREATE_DRAWER_STYLE = {
 }
 GF.CREATE_DRAWER_AVOID_ALPHA = 0.64
 GF.CREATE_DRAWER_MAIN_ALPHA = GF.CREATE_DRAWER_AVOID_ALPHA
+-- Black shade above an opaque panel; never changes the panel's own alpha.
+GF.PANEL_DIM_STYLE = { brightness = 0.55, fadeIn = 0.12, fadeOut = 0.12 }
 publishConstants({
 	CREATE_WHEEL_ROW_H = 24,
 	LIST_REFRESH_DEBOUNCE = 0.2,
@@ -2248,9 +2336,6 @@ GF.WORKSPACE_TAB_ICON_SIZE = 18
 GF.WORKSPACE_TAB_ICON_OFFSET_X = -3
 GF.WORKSPACE_TAB_ICON_OFFSET_Y = 0
 GF.WORKSPACE_TAB_TOOLTIP_GAP = 4
-GF.WORKSPACE_TAB_BETA_BADGE_SCALE = 0.8
-GF.WORKSPACE_TAB_BETA_BADGE_OFFSET_X = -6
-GF.WORKSPACE_TAB_BETA_BADGE_OFFSET_Y = -4
 GF.WORKSPACE_TAB_NORMAL_ATLAS = "common-sidetab"
 GF.WORKSPACE_TAB_SELECTED_ATLAS = "common-sidetab-selected"
 GF.WORKSPACE_TAB_HOVER_ATLAS = "common-sidetab-hover"

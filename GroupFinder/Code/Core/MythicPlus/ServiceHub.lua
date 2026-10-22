@@ -213,12 +213,8 @@ function Hub:Init()
 			if GF.MythicPlusTeleportService then
 				GF.MythicPlusTeleportService:RequestRefresh("season")
 			end
-			-- The stable season roster is also the navigation identity source.
-			-- Rebuild after an asynchronous Challenge Mode catalog refresh so a
-			-- cold-login placeholder tree cannot outlive the data that replaces it.
-			if GF.NavData and GF.NavData.ClearBuildCaches then
-				GF.NavData.ClearBuildCaches()
-			end
+			-- Season prepares navigation before notifying any subscriber; do not
+			-- invalidate again after earlier subscribers have rebuilt it.
 			if GF.MainFrame and GF.MainFrame.OnAvailabilityUpdate then
 				GF.MainFrame:OnAvailabilityUpdate()
 			end

@@ -59,7 +59,22 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月20日更新内容][595版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月22日更新内容][596版]：|r
+1.客人订单助手(DFCN_PatronOffers)升级到1.93
+2.冷却管理器(Coolinator)升级到163
+3.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.9
+4.魔兽集合石(GroupFinder)升级到3.0.12
+5.全职业天赋汇总(MurlokExport) 升级到20261021.031319
+6.姓名板助手(Platynator)升级到514
+7.任务导航线(WaypointUI)升级到1.7.4
+8.传送菜单(TeleportMenu)自行优化内存占用过高的的问题
+9.原生头像3D显示效果优化
+10.地图标记(HandyNotes)各模块升级到166
+11.大米路线规划(MythicDungeonTools)升级到6.3.10
+12.宠物战队(Rematch) 升级到6.0.0
+13.Cell团队框架(Cell)升级到312_MiliUI
+
+|cff19CCF9[2026年10月20日更新内容][595版]：|r
 1.老农工具箱(LNui)升级到20261018
 |cff959697  -- 原生头像增强 设置，新增：3D头像显示，默认关闭
   -- 史诗钥石界面增强 设置，新增：本周大秘境面板显示，默认开启|r

@@ -1363,10 +1363,6 @@ end
 local function playNavigationSound()
 	if GF.UI and GF.UI.PlayUISound then
 		GF.UI.PlayUISound("check")
-	elseif PlaySound and SOUNDKIT
-		and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
-	then
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 	end
 end
 

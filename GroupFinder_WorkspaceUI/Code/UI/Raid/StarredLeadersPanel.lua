@@ -81,19 +81,16 @@ end
 
 function Panel:ReleaseEditorFocus()
 	local main = self.editorMainFrame
-	local alpha = self.editorMainAlpha
-	self.editorMainFrame, self.editorMainAlpha = nil, nil
-	if main and alpha then main:SetAlpha(alpha) end
+	self.editorMainFrame = nil
+	if main then UI.SetPanelDimmed(main, self, false) end
 end
 
 function Panel:ActivateEditorFocus()
 	local main = GF.MainFrame and GF.MainFrame.frame
 	if main and main:IsShown() and (not GF.MainFrame.CanApplyPresentationAlpha
 		or GF.MainFrame:CanApplyPresentationAlpha()) then
-		if not self.editorMainFrame then
-			self.editorMainFrame, self.editorMainAlpha = main, main:GetAlpha()
-		end
-		main:SetAlpha(math.min(self.editorMainAlpha, EDITOR_STYLE.mainAlpha))
+		self.editorMainFrame = main
+		UI.SetPanelDimmed(main, self, true)
 	end
 	UI.ApplySatelliteFrameLayers()
 	UI.RaiseFrame(self.editor)
@@ -340,19 +337,23 @@ end
 
 local layoutActionButtons = UI.LayoutPlayerManagementActions
 
+local function layoutTextCell(row, text, key, layout, contentY)
+	local column = layout.byId[key]
+	local prefixWidth = key == "player"
+		and GF.STARRED_LEADER_ICON_SIZE + STYLE.classIconSize + GF.STARRED_LEADER_ICON_GAP * 2 or 0
+	text:ClearAllPoints()
+	text:SetPoint("LEFT", row, "LEFT", column.x + STYLE.textInset + prefixWidth, contentY)
+	text:SetSize(math.max(1, column.width - STYLE.textInset * 2 - prefixWidth), GF.LIST_ROW_STYLE.contentHeight)
+end
+
 local function layoutRow(row)
 	local layout = Panel.columnLayout
 	if not layout then return end
 	local contentY = GF.LIST_ROW_STYLE.contentOffsetY
-	for key, text in pairs({ player = row.nameText, contact = row.contactText, note = row.noteText,
-		updated = row.updatedText }) do
-		local column = layout.byId[key]
-		local prefixWidth = key == "player"
-			and GF.STARRED_LEADER_ICON_SIZE + STYLE.classIconSize + GF.STARRED_LEADER_ICON_GAP * 2 or 0
-		text:ClearAllPoints()
-		text:SetPoint("LEFT", row, "LEFT", column.x + STYLE.textInset + prefixWidth, contentY)
-		text:SetSize(math.max(1, column.width - STYLE.textInset * 2 - prefixWidth), GF.LIST_ROW_STYLE.contentHeight)
-	end
+	layoutTextCell(row, row.nameText, "player", layout, contentY)
+	layoutTextCell(row, row.contactText, "contact", layout, contentY)
+	layoutTextCell(row, row.noteText, "note", layout, contentY)
+	layoutTextCell(row, row.updatedText, "updated", layout, contentY)
 	row.starIcon:ClearAllPoints()
 	row.starIcon:SetPoint("LEFT", row, "LEFT", layout.byId.player.x + STYLE.textInset, contentY)
 	row.classIcon:ClearAllPoints()
@@ -714,7 +715,7 @@ function Panel:Refresh(resetScroll)
 	if self.editor and self.editor:IsShown() then self:RefreshEditor() end
 	if not self.frame or not self.frame:IsShown() then return end
 	local query = self.searchEdit:GetText()
-	local entries = service():List(query, self.updatedSortDirection)
+	local entries, total = service():List(query, self.updatedSortDirection, query ~= "")
 	local presence, classes, whispers = service():GetPresenceSnapshot()
 	for _, entry in ipairs(entries) do
 		entry.presence = service():GetPresence(entry.name, presence)
@@ -726,7 +727,7 @@ function Panel:Refresh(resetScroll)
 	else
 		service():SortByPresence(entries, self.statusSortDirection)
 	end
-	local total = query == "" and #entries or #service():List()
+	total = total or (query == "" and #entries or #service():List())
 	self.heading:SetText(string.format(label("STARRED_TITLE_FMT"), total))
 	self.hint:SetText(label("STARRED_HINT"))
 	self.add:SetText(label("STARRED_MANUAL_ADD"))

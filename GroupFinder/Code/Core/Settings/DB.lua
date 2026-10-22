@@ -829,9 +829,13 @@ function GF.ApplyPanelScale(requestedScale)
 	end
 
 	local appliedAll = true
+	local boundedMainApplied = true
 	for i = 1, #targets do
 		local frame = targets[i]
-		if not GF.TryApplyPanelScaleToFrame(frame, scale) then
+		if frame._gfScreenBounds then
+			-- This controller owns screen fitting and its combat/motion retry.
+			if not frame._gfScreenBounds:Apply(scale) then boundedMainApplied = false end
+		elseif not GF.TryApplyPanelScaleToFrame(frame, scale) then
 			appliedAll = false
 		end
 	end
@@ -847,7 +851,7 @@ function GF.ApplyPanelScale(requestedScale)
 		return false
 	end
 	clearPendingPanelScale()
-	return true
+	return boundedMainApplied
 end
 
 function GF.ClampNavWidth(w)
@@ -887,6 +891,9 @@ function GF.SaveFrameLayout(frame)
 	if not frame then
 		return
 	end
+	if frame._gfScreenBounds and not frame._gfScreenBounds:Apply() then
+		return
+	end
 	local point, _, relativePoint, offsetX, offsetY = frame:GetPoint(1)
 	local db = GF.GetDB()
 	if type(point) == "string" then
@@ -900,11 +907,19 @@ function GF.ApplyFrameLayout(frame)
 	if not frame then
 		return
 	end
+	if frame._gfScreenBounds and (isProtectedFrameInCombat(frame)
+		or (frame._gfWindowMotion and frame._gfWindowMotion.active)) then
+		frame._gfScreenBounds.pendingLayout = true
+		frame._gfScreenBounds:Apply()
+		return
+	end
 	local db = GF.GetDB()
 	local width, height = normalizeFrameSize(db.frameW, db.frameH)
 	db.frameW, db.frameH = width, height
 	frame:SetSize(width, height)
-	frame:SetClampRectInsets(0, 0, 0, 40)
+	if not frame._gfScreenBounds then
+		frame:SetClampRectInsets(0, 0, 0, 0)
+	end
 	frame:ClearAllPoints()
 	if db.frameX and db.frameY and db.framePoint then
 		local relativePoint = db.frameRelPoint or db.framePoint
@@ -912,6 +927,7 @@ function GF.ApplyFrameLayout(frame)
 	else
 		frame:SetPoint("CENTER")
 	end
+	if frame._gfScreenBounds then frame._gfScreenBounds:Apply() end
 end
 
 function GF.IsValidFrameStrata(str)

@@ -23,7 +23,6 @@ local BUTTON_GAP = 14
 local BOTTOM_INSET = STYLE.CONTENT_BOTTOM_INSET or 18
 local DIALOG_BACKGROUND_COLOR = { 0.012, 0.01, 0.008, 1 }
 local NOTE_TEXT_COLOR = { 0.68, 0.66, 0.60, 1 }
-local DIM_ALPHA = 0.64
 local DIALOG_FRAME_LEVEL = 1000
 
 local function localeText(key, fallback)
@@ -64,20 +63,12 @@ local function applyTextRole(
 end
 
 local function setMainWindowDimmed(frame, dimmed)
-	local mainFrame = GF.MainFrame and GF.MainFrame.frame
-	if not (mainFrame and type(mainFrame.SetAlpha) == "function") then
-		return
-	end
-	if dimmed then
-		if frame._previousMainAlpha == nil then
-			frame._previousMainAlpha = mainFrame.GetAlpha
-				and mainFrame:GetAlpha() or 1
-		end
-		mainFrame:SetAlpha(DIM_ALPHA)
-	elseif frame._previousMainAlpha ~= nil then
-		mainFrame:SetAlpha(frame._previousMainAlpha)
-		frame._previousMainAlpha = nil
-	end
+	local controller = GF.MainFrame
+	local mainFrame = controller and controller.frame
+	if not mainFrame then return end
+	if dimmed and controller.CanApplyPresentationAlpha
+		and not controller:CanApplyPresentationAlpha() then return end
+	GF.UI.SetPanelDimmed(mainFrame, frame, dimmed)
 end
 
 local function setCreateDrawerSuspended(frame, suspended)

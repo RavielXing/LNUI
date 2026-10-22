@@ -42,8 +42,14 @@ local function copyList(list, fields, limit)
 	return result
 end
 
+-- Fixed private schemas are read-only; copied records remain independent.
+local RUN_FIELDS = { "mapID", "level" }
+local WORLD_TIER_FIELDS = { "difficulty", "numPoints" }
+local COUNT_FIELDS = { "heroicCount", "mythicCount", "mythicPlusCount" }
+local ROW_IDENTITY_FIELDS = { "progress", "threshold", "activityID", "activityIndex", "activityLevel", "activityTierID" }
 local SLOT_NUMBERS = { "itemLevel", "upgradeItemLevel", "nextLevel", "difficultyID", "nextDifficultyID" }
 local ENCOUNTER_FIELDS = { "encounterID", "instanceID", "bestDifficulty", "uiOrder" }
+local DETAIL_FIELDS = { "seasonText", "runs", "worldTiers", "heroicCount", "mythicCount", "mythicPlusCount" }
 
 -- Every persisted field is a plain, bounded copy. No links, reward objects,
 -- frames, claim state, or native tables are retained.
@@ -51,9 +57,9 @@ function Details:Copy(data)
 	if not public(data) or type(data) ~= "table"
 		or not public(data.version) or data.version ~= 1 then return nil end
 	local copy = { version = 1, slots = {}, seasonText = text(data.seasonText) }
-	copy.runs = copyList(data.runs, { "mapID", "level" }, 64)
-	copy.worldTiers = copyList(data.worldTiers, { "difficulty", "numPoints" }, 64)
-	for _, field in ipairs({ "heroicCount", "mythicCount", "mythicPlusCount" }) do
+	copy.runs = copyList(data.runs, RUN_FIELDS, 64)
+	copy.worldTiers = copyList(data.worldTiers, WORLD_TIER_FIELDS, 64)
+	for _, field in ipairs(COUNT_FIELDS) do
 		copy[field] = number(data[field])
 	end
 	if public(data.slots) and type(data.slots) == "table" then
@@ -73,6 +79,33 @@ function Details:Copy(data)
 	return copy
 end
 
+-- Inspect whether old details can fill a missing field. When fresh details
+-- already contain every available field, cloning the old run/encounter lists
+-- would produce a second copy that Merge never uses.
+local function needsOldDetails(fresh, old)
+	if not public(old) or type(old) ~= "table"
+		or not public(old.version) or old.version ~= 1 then return false end
+	for _, field in ipairs(DETAIL_FIELDS) do
+		if fresh[field] == nil then
+			local value = old[field]
+			if public(value) and value ~= nil then return true end
+		end
+	end
+	if public(old.slots) and type(old.slots) == "table" then
+		for i = 1, 3 do
+			local a, b = fresh.slots[i], old.slots[i]
+			if public(b) and type(b) == "table" then
+				if not a then return true end
+				if not a.rewardInfoReady and public(b.rewardInfoReady)
+					and b.rewardInfoReady == true then return true end
+				if not a.encounters and public(b.encounters)
+					and type(b.encounters) == "table" then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- Reuse unavailable detail fields only while the entire observed row is
 -- unchanged. Never attach an old difficulty/reward to new progress or weeks.
 function Details:Merge(freshRow, oldRow)
@@ -81,14 +114,15 @@ function Details:Merge(freshRow, oldRow)
 		or freshRow.displaySeasonID ~= oldRow.displaySeasonID then return fresh end
 	for i = 1, 3 do
 		local a, b = freshRow.slots[i], oldRow.slots[i]
-		for _, field in ipairs({ "progress", "threshold", "activityID", "activityIndex", "activityLevel", "activityTierID" }) do
+		for _, field in ipairs(ROW_IDENTITY_FIELDS) do
 			if a[field] ~= b[field] then return fresh end
 		end
 	end
+	if fresh and not needsOldDetails(fresh, oldRow.details) then return fresh end
 	local old = self:Copy(oldRow.details)
 	if not old then return fresh end
 	if not fresh then return old end
-	for _, field in ipairs({ "seasonText", "runs", "worldTiers", "heroicCount", "mythicCount", "mythicPlusCount" }) do
+	for _, field in ipairs(DETAIL_FIELDS) do
 		if fresh[field] == nil then fresh[field] = old[field] end
 	end
 	for i = 1, 3 do
@@ -115,7 +149,7 @@ function Details:Capture(key, slots, runs, historyReady, getRewardLevels)
 		data.seasonText = text(call(PVPUtil and PVPUtil.GetCurrentSeasonText))
 	elseif key == "dungeons" then
 		if historyReady then
-			data.runs = copyList(runs, { "mapID", "level" }, 64)
+			data.runs = copyList(runs, RUN_FIELDS, 64)
 			if data.runs then
 				table.sort(data.runs, function(a, b)
 					if a.level ~= b.level then return a.level > b.level end
@@ -130,7 +164,7 @@ function Details:Capture(key, slots, runs, historyReady, getRewardLevels)
 		local worldType = Enum and Enum.WeeklyRewardChestThresholdType and Enum.WeeklyRewardChestThresholdType.World
 		if worldType then
 			data.worldTiers = copyList(call(api.GetSortedProgressForActivity, worldType, true),
-				{ "difficulty", "numPoints" }, 64)
+				WORLD_TIER_FIELDS, 64)
 		end
 	end
 	for index, slot in ipairs(slots) do

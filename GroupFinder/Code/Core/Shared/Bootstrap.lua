@@ -17,3 +17,4 @@ dispatcher:SetScript("OnEvent", function(_, eventName, ...)
 end)
 
 lifecycle:InstallGlobalFacade()
+if GF.RuntimePolicy and GF.RuntimePolicy.Attach then GF.RuntimePolicy:Attach() end

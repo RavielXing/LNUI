@@ -327,6 +327,8 @@ local function makeAccountDefaults()
 		rangeMplusScoreMax = 0,
 		filterGlobalByBucket = {},
 		filterClientByCategory = {},
+		filterActivitiesByCharacter = {},
+		filterSpecsByCharacter = {},
 		filterClientBucketMigrated = {},
 		browseColumnPresetVersion = GF.BROWSE_COLUMN_PRESET_VERSION or 2,
 		applicantColumnPresetVersion = GF.APPLICANT_COLUMN_PRESET_VERSION or 1,
@@ -450,6 +452,7 @@ local SAVED_SHAPE = {
 		"showFriendGroups", "showGuildGroups", "showHousewarmingGroups",
 		"filterGlobalByBucket", "filterGlobalLegacyMigrated",
 		"filterClientByCategory", "filterClientBucketMigrated",
+		"filterActivitiesByCharacter", "filterSpecsByCharacter",
 		"filterDungeonActivities", "filterDungeonActivityKeys",
 		"filterDungeonNone", "filterRaidActivities", "filterRaidActivityKeys",
 		"filterRaidNone",
@@ -618,6 +621,85 @@ function Schema:NormalizeTeleportPromptSettings(settings)
 	return settings
 end
 
+-- GetMythicPlusDB also normalizes already-valid saved state during startup.
+-- Reuse its owned arrays when every entry is canonical; malformed or shared
+-- arrays still take the original repair path below. Recheck contents each time
+-- so in-place edits cannot leave a cached "valid" flag stale.
+local function hasNormalizedCharacterOrder(order)
+	local carpool, other = order.carpool, order.other
+	if type(carpool) ~= "table" or type(other) ~= "table"
+		or carpool == other or getmetatable(carpool) ~= nil or getmetatable(other) ~= nil
+	then return false end
+	local seen
+	for groupIndex = 1, 2 do
+		local source = groupIndex == 1 and carpool or other
+		local length, count = #source, 0
+		for key, value in pairs(source) do
+			if type(key) ~= "number" or key < 1 or key > length or key % 1 ~= 0
+				or type(value) ~= "string" or value == "" or (seen and seen[value])
+			then return false end
+			seen = seen or {}
+			seen[value] = true
+			count = count + 1
+		end
+		if count ~= length then return false end
+	end
+	return true
+end
+
+function Schema:GetCharacterActivityFilters(database, characterKey, kind, create)
+	if type(database) ~= "table" or type(characterKey) ~= "string"
+		or (type(issecretvalue) == "function" and issecretvalue(characterKey))
+		or characterKey == ""
+		or (kind ~= "dungeon" and kind ~= "raid" and kind ~= "mythic_plus")
+	then
+		return nil
+	end
+	local migration = GF.LegacySettingsMigration
+	if migration and migration.UpgradeCharacterActivityFilters then
+		migration:UpgradeCharacterActivityFilters(database, characterKey)
+	end
+	local root = database.filterActivitiesByCharacter
+	if type(root) ~= "table" then
+		if not create then return nil end
+		root = {}
+		database.filterActivitiesByCharacter = root
+	end
+	local character = root[characterKey]
+	if type(character) ~= "table" then
+		if not create then return nil end
+		character = {}
+		root[characterKey] = character
+	end
+	local bucket = character[kind]
+	if type(bucket) ~= "table" then
+		if not create then return nil end
+		bucket = {}
+		character[kind] = bucket
+	end
+	return bucket
+end
+
+function Schema:GetCharacterSpecializationFilters(database, characterKey, create)
+	if type(database) ~= "table" or type(characterKey) ~= "string"
+		or (type(issecretvalue) == "function" and issecretvalue(characterKey))
+		or characterKey == ""
+	then
+		return nil
+	end
+	local root = database.filterSpecsByCharacter
+	if type(root) ~= "table" then
+		if not create then return nil end
+		root = {}
+		database.filterSpecsByCharacter = root
+	end
+	if type(root[characterKey]) ~= "table" then
+		if not create then return nil end
+		root[characterKey] = {}
+	end
+	return root[characterKey]
+end
+
 function Schema:NormalizeMythicPlus(database)
 	if type(database) ~= "table" then
 		return nil
@@ -642,29 +724,31 @@ function Schema:NormalizeMythicPlus(database)
 		mythicPlus.characterOrder = {}
 	end
 	local characterOrder = mythicPlus.characterOrder
-	local seenCharacterKeys = {}
-	for _, groupKey in ipairs({ "carpool", "other" }) do
-		local source = type(characterOrder[groupKey]) == "table"
-			and characterOrder[groupKey] or {}
-		local numericKeys = {}
-		for key in pairs(source) do
-			if type(key) == "number" and key > 0 and key % 1 == 0 then
-				numericKeys[#numericKeys + 1] = key
+	if not hasNormalizedCharacterOrder(characterOrder) then
+		local seenCharacterKeys = {}
+		for _, groupKey in ipairs({ "carpool", "other" }) do
+			local source = type(characterOrder[groupKey]) == "table"
+				and characterOrder[groupKey] or {}
+			local numericKeys = {}
+			for key in pairs(source) do
+				if type(key) == "number" and key > 0 and key % 1 == 0 then
+					numericKeys[#numericKeys + 1] = key
+				end
 			end
-		end
-		table.sort(numericKeys)
-		local normalized = {}
-		for _, key in ipairs(numericKeys) do
-			local characterKey = source[key]
-			if type(characterKey) == "string"
-				and characterKey ~= ""
-				and not seenCharacterKeys[characterKey]
-			then
-				seenCharacterKeys[characterKey] = true
-				normalized[#normalized + 1] = characterKey
+			table.sort(numericKeys)
+			local normalized = {}
+			for _, key in ipairs(numericKeys) do
+				local characterKey = source[key]
+				if type(characterKey) == "string"
+					and characterKey ~= ""
+					and not seenCharacterKeys[characterKey]
+				then
+					seenCharacterKeys[characterKey] = true
+					normalized[#normalized + 1] = characterKey
+				end
 			end
+			characterOrder[groupKey] = normalized
 		end
-		characterOrder[groupKey] = normalized
 	end
 	for key in pairs(characterOrder) do
 		if key ~= "carpool" and key ~= "other" then
@@ -1018,6 +1102,8 @@ end
 
 local SETTINGS_CATEGORY_DEFAULT_KEYS = {
 	appearance = {
+		-- Reset stretched/off-screen windows through the same layout path used on open.
+		"frameW", "frameH", "framePoint", "frameRelPoint", "frameX", "frameY",
 		"showFloatButton", "lockFloatButton", "floatPoint", "floatRelPoint",
 		"floatX", "floatY", "floatScalePct", "showMinimap", "minimapSquareOrbit", "preferOpen",
 		"workspaceTabPosition",
@@ -1343,6 +1429,7 @@ function Schema:NormalizeRoot(database, context)
 
 	for _, key in ipairs({
 		"filterClientByCategory", "filterGlobalByBucket",
+		"filterActivitiesByCharacter", "filterSpecsByCharacter",
 		"filterClientBucketMigrated", "versionDiscovery",
 		"settingsFeatureSeenVersions",
 	}) do
@@ -1382,6 +1469,7 @@ function Schema:NormalizeRoot(database, context)
 	local characterKey = context
 		and type(context.getCurrentCharacterKey) == "function"
 		and context.getCurrentCharacterKey() or nil
+	self:GetCharacterActivityFilters(database, characterKey, "dungeon", false)
 	self:NormalizeFavoriteInstances(database, characterKey)
 	self:NormalizeFavoriteInstanceOrders(database)
 	self:NormalizeRecentInstances(database)

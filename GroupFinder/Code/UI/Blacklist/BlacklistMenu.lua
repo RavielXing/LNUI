@@ -18,6 +18,8 @@ local NATIVE_PLAYER_MENU_TAGS = {
 }
 local nativeUnitMenuRestrictionPending = false
 local nativeUnitMenuRegistrationDepth = 0
+local enhancedNativeMenus = setmetatable({}, { __mode = "k" })
+local enhancedNativeDescriptions = setmetatable({}, { __mode = "k" })
 
 local function isAccessibleValue(value)
 	if type(canaccessvalue) == "function" then
@@ -843,6 +845,30 @@ local function isUnitMenuRestricted()
 	return not ok or restricted == true
 end
 
+local function trackEnhancedNativeMenu(rootDescription)
+	if enhancedNativeDescriptions[rootDescription] then
+		return
+	end
+	-- Track the acquired proxy, not a tag or pooled frame. A late release from
+	-- another description must not erase a newer menu's ownership.
+	local leases = setmetatable({}, { __mode = "k" })
+	rootDescription:AddMenuAcquiredCallback(function(menu)
+		if menu and type(menu.Close) == "function" then
+			local lease = { close = menu.Close }
+			leases[menu] = lease
+			enhancedNativeMenus[menu] = lease
+		end
+	end)
+	rootDescription:AddMenuReleasedCallback(function(menu)
+		local lease = leases[menu]
+		leases[menu] = nil
+		if enhancedNativeMenus[menu] == lease then
+			enhancedNativeMenus[menu] = nil
+		end
+	end)
+	enhancedNativeDescriptions[rootDescription] = true
+end
+
 local function appendNativePlayerActions(
 	rootDescription,
 	playerName,
@@ -854,7 +880,9 @@ local function appendNativePlayerActions(
 		or not (GF.UI
 			and type(GF.UI.ShowCharacterNameCopyDialog) == "function")
 		or not (rootDescription
-			and type(rootDescription.CreateButton) == "function")
+			and type(rootDescription.CreateButton) == "function"
+			and type(rootDescription.AddMenuAcquiredCallback) == "function"
+			and type(rootDescription.AddMenuReleasedCallback) == "function")
 	then
 		return
 	end
@@ -875,9 +903,12 @@ local function appendNativePlayerActions(
 	for _, action in ipairs(plan.actions or {}) do
 		local callback = contextActionCallback(plan, action)
 		if callback then
-			rootDescription:CreateButton(
+			local item = rootDescription:CreateButton(
 				contextActionLabel(action),
 				callback)
+			if item then
+				trackEnhancedNativeMenu(rootDescription)
+			end
 		end
 	end
 end
@@ -1037,13 +1068,17 @@ local function supportsCombatRestrictionLifecycle()
 	return ok and valid == true
 end
 
-local function closeOpenNativeMenus()
-	if not (Menu and type(Menu.GetManager) == "function") then
-		return
+local function closeEnhancedNativeMenus()
+	-- Closing one menu can release its submenus and reuse pooled frames. Freeze
+	-- the current leases, then recheck each before invoking its specific Close.
+	local pending = {}
+	for menu, lease in pairs(enhancedNativeMenus) do
+		pending[#pending + 1] = { menu = menu, lease = lease }
 	end
-	local ok, manager = pcall(Menu.GetManager)
-	if ok and manager and type(manager.CloseMenus) == "function" then
-		pcall(manager.CloseMenus, manager)
+	for _, entry in ipairs(pending) do
+		if enhancedNativeMenus[entry.menu] == entry.lease then
+			pcall(entry.lease.close, entry.menu)
+		end
 	end
 end
 
@@ -1073,9 +1108,9 @@ function BlacklistMenu:InstallNativeMenuCombatLifecycle()
 				-- Menu.ModifyMenu callback immediately replays it against Blizzard's
 				-- last generated description, which can carry addon ownership into
 				-- the next protected unit-menu action. The callback-level lockdown
-				-- guard suppresses injection while restricted; closing here discards
-				-- any menu that was generated before the restriction activated.
-				closeOpenNativeMenus()
+				-- guard suppresses injection while restricted. Only close open menus
+				-- that actually received our actions; unrelated Blizzard menus stay.
+				closeEnhancedNativeMenus()
 			elseif state == Enum.AddOnRestrictionState.Inactive then
 				nativeUnitMenuRestrictionPending = false
 				if not BlacklistMenu._nativeMenusRegistered then
@@ -1088,7 +1123,7 @@ function BlacklistMenu:InstallNativeMenuCombatLifecycle()
 			end
 		elseif event == "PLAYER_REGEN_DISABLED" then
 			nativeUnitMenuRestrictionPending = true
-			closeOpenNativeMenus()
+			closeEnhancedNativeMenus()
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			nativeUnitMenuRestrictionPending = false
 			if not BlacklistMenu._nativeMenusRegistered then

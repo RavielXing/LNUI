@@ -63,6 +63,11 @@ local function headerTextWidth(text)
 	-- A recycled FontString's bounded width can still reflect its previous layout.
 	return math.ceil(text:GetUnboundedStringWidth()) + 1
 end
+local BUBBLE_BORDER_KEYS = { "topLeft", "top", "topRight", "left", "right", "bottomLeft", "bottom", "bottomRight" }
+local function tintBubbleTexture(texture, leader, r, g, b)
+	texture:SetDesaturated(not leader)
+	texture:SetVertexColor(r, g, b, 1)
+end
 local function layoutBubble(bubble, leader, classColor)
 	-- Match the supplemental-note input's active nine-slice, including its authored gold.
 	local chrome = UI.ApplyFilterMultilineInputChrome(bubble, "focus")
@@ -71,14 +76,10 @@ local function layoutBubble(bubble, leader, classColor)
 	if not leader and classColor then
 		r, g, b = classColor.r, classColor.g, classColor.b
 	end
-	local function tint(texture)
-		texture:SetDesaturated(not leader)
-		texture:SetVertexColor(r, g, b, 1)
+	for _, key in ipairs(BUBBLE_BORDER_KEYS) do
+		tintBubbleTexture(chrome.border[key], leader, r, g, b)
 	end
-	for _, key in ipairs({ "topLeft", "top", "topRight", "left", "right", "bottomLeft", "bottom", "bottomRight" }) do
-		tint(chrome.border[key])
-	end
-	tint(chrome.center)
+	tintBubbleTexture(chrome.center, leader, r, g, b)
 end
 local function setTabPressed(tab, pressed)
 	tab.pressed = pressed or nil

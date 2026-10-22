@@ -705,9 +705,7 @@ function SB:AcceptAutoCompleteActivity(activityID)
 		end
 	end
 
-	if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-	elseif GF.UI and GF.UI.PlayUISound then
+	if GF.UI and GF.UI.PlayUISound then
 		GF.UI.PlayUISound("check")
 	end
 
@@ -1734,13 +1732,18 @@ end
 
 
 function SB:UpdateFilterState()
-	local button = self.filterBtn
-	if not button then
-		return
-	end
 	local canFilter =
 		ControlsPresenter:ProjectControlState(self).filterEnabled
-	button:SetEnabled(canFilter)
+	local button = self.filterBtn
+	if button then
+		button:SetEnabled(canFilter)
+	end
+	local filterPanel = GF.FilterPanel
+	if not canFilter and filterPanel and filterPanel.IsShown
+		and filterPanel:IsShown() and filterPanel.Hide
+	then
+		filterPanel:Hide()
+	end
 end
 
 

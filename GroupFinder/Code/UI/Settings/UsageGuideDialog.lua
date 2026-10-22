@@ -183,7 +183,7 @@ local function getAddonVersion()
 	if type(version) == "string" and version ~= "" then
 		return version
 	end
-	return "3.0.10"
+	return "3.0.12"
 end
 
 local function setFont(fs, template, size, flags)
@@ -1708,17 +1708,8 @@ local function refreshContent(f)
 end
 
 local function playDialogSound(kind)
-	if not PlaySound or not SOUNDKIT then
-		return
-	end
-	local sound
-	if kind == "open" then
-		sound = SOUNDKIT.IG_QUEST_LOG_OPEN or SOUNDKIT.IG_CHARACTER_INFO_OPEN
-	else
-		sound = SOUNDKIT.IG_QUEST_LOG_CLOSE or SOUNDKIT.IG_CHARACTER_INFO_CLOSE
-	end
-	if sound then
-		pcall(PlaySound, sound)
+	if GF.UI and GF.UI.PlayUISound then
+		GF.UI.PlayUISound(kind == "open" and "aboutOpen" or "aboutClose")
 	end
 end
 
@@ -1986,6 +1977,7 @@ local function ensureFrame()
 	local L = GF.L or {}
 	local frameOptions = {
 		name = "GroupFinderAddonUsageGuideDialog",
+		popupMotion = { preset = "dialog", sound = false },
 		width = LAYOUT.DIALOG_W,
 		height = LAYOUT.DIALOG_H + LAYOUT.ABOUT_LETTER_SPACE - GF.ABOUT_STYLE.header.heightReduction,
 		title = L.USAGE_GUIDE_TITLE or "Addon details",
@@ -2196,6 +2188,7 @@ end
 function UGD:CreateUserLetterFrame(onClose)
 	local f = GF.UI.CreateSatelliteSettingsFrame({
 		name = "GroupFinderAddonUserLetterDialog",
+		popupMotion = { preset = "dialog", sound = false },
 		width = LAYOUT.DIALOG_W,
 		height = LAYOUT.DIALOG_H,
 		title = GF.UserLetter.TITLE,

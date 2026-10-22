@@ -116,7 +116,7 @@ U1RegisterAddon("LNui", {
         tip = LOCALE_zhCN and "说明`原生头像职业颜色、材质替换、万亿简写、点击交易、精英头像、隐藏元素等。`可设置3D头像显示。" or "說明`原生頭像職業顏色、材質替換、萬億簡寫、點擊交易、精英頭像、隱藏元素等。`可設置3D頭像顯示。",
         {
             var = "3dportrait",
-            default = false,
+            default = true,
             text = LOCALE_zhCN and "3D头像显示" or "3D頭像顯示",
             tip = LOCALE_zhCN and "说明`将玩家、目标、小队框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
         },

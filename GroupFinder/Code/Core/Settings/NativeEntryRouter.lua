@@ -43,7 +43,7 @@ local function selectGFTab(tabID)
 	end
 end
 
-function Router:OpenGroupFinderFromPremadeEntry(toggle)
+function Router:OpenGroupFinderFromPremadeEntry(toggle, options)
 	if not GF.MainFrame then
 		return false
 	end
@@ -57,7 +57,9 @@ function Router:OpenGroupFinderFromPremadeEntry(toggle)
 		or (not GF.MainFrame.IsUserVisible
 			and frame and frame:IsShown())
 	if toggle and userVisible and currentTab == targetTab then
-		self:DismissNativePVEFrame()
+		if not (options and options.preserveNativePanel) then
+			self:DismissNativePVEFrame()
+		end
 		GF.MainFrame:HideFrame()
 		return true
 	end
@@ -91,7 +93,9 @@ function Router:OpenGroupFinderFromPremadeEntry(toggle)
 			end
 		end)
 	end
-	self:DismissNativePVEFrame()
+	if not (options and options.preserveNativePanel) then
+		self:DismissNativePVEFrame()
+	end
 	return true
 end
 
@@ -233,6 +237,106 @@ function Router:OnNativeOpenBestWindow(toggle)
 		return self:QueuePVEEntryRoute("open_best", toggle)
 	end
 	return false
+end
+
+local function accessibleTable(value)
+	local compat = GF.Compat
+	return compat and type(compat.IsAccessibleTable) == "function"
+		and compat.IsAccessibleTable(value) == true
+end
+
+local function hasPVEFilter(filters)
+	if not isAccessibleExactValue(filters, filters) or type(filters) ~= "number"
+		or not (bit and bit.band and Enum and Enum.LFGListFilter)
+	then
+		return false
+	end
+	return bit.band(filters, Enum.LFGListFilter.PvE) ~= 0
+end
+
+local function nativeQueueHasPVEPremadeTarget()
+	-- Match the native eye's precedence, including its battlefield override.
+	-- nil is the documented-by-FrameXML no-active-battlefield return here.
+	if type(QueueStatus_InActiveBattlefield) ~= "function"
+		or type(IsInLFDBattlefield) ~= "function"
+		or not isAccessibleExactValue(IsInLFDBattlefield(), false)
+	then
+		return false
+	end
+	local battlefield = QueueStatus_InActiveBattlefield()
+	if not isAccessibleExactValue(battlefield, nil)
+		and not isAccessibleExactValue(battlefield, false)
+	then
+		return false
+	end
+	local api, listing = C_LFGList, GF.RecruitmentSession
+	if not (api and api.GetActivityInfoTable and api.GetApplications and api.GetApplicationInfo
+		and listing and listing.ReadActiveState and listing.GetActiveActivityID)
+	then
+		return false
+	end
+	local active = listing:ReadActiveState()
+	if isAccessibleExactValue(active, true) then
+		local id = listing:GetActiveActivityID()
+		if not isAccessibleExactValue(id, id) or type(id) ~= "number" then
+			return false
+		end
+		local info = api.GetActivityInfoTable(id)
+		return accessibleTable(info) and hasPVEFilter(info.filters)
+	elseif not isAccessibleExactValue(active, false) then
+		return false
+	end
+	local applications = api.GetApplications()
+	if not accessibleTable(applications) then return false end
+	for _, id in ipairs(applications) do
+		if not isAccessibleExactValue(id, id) or type(id) ~= "number" then
+			return false
+		end
+		local _, status = api.GetApplicationInfo(id)
+		if isAccessibleExactValue(status, "applied")
+			or isAccessibleExactValue(status, "invited")
+		then
+			-- Without an active listing Blizzard uses its last native filter.
+			return LFGListFrame and hasPVEFilter(LFGListFrame.baseFilters) or false
+		elseif not isAccessibleExactValue(status, status) then
+			return false
+		end
+	end
+	return false
+end
+
+function Router:CanRouteQueueEye()
+	-- Eligibility is passive: never load UI, repair addons, or open a dialog.
+	local ok, allowed = pcall(function()
+		local policy, module = GF.RuntimePolicy, GF.WorkspaceUIModule
+		if self:ShouldPreferOpen() ~= true or self:ShouldUseNativeOpenBestWindow()
+			or not (policy and policy.IsAllowed and policy:IsAllowed() == true)
+			or not (module and module:IsAvailable() == true)
+			or not (GF.MainFrame and type(GF.MainFrame.OpenRoute) == "function")
+		then
+			return false
+		end
+		local listing = GF.RecruitmentSession
+		if listing and listing.GetActiveCensoredState then
+			local state = listing:GetActiveCensoredState()
+			if not accessibleTable(state)
+				or not isAccessibleExactValue(state.state, state.state)
+				or isAccessibleExactValue(state.state, listing.ACTIVE_CENSOR_STATE_UNKNOWN)
+			then return false end
+		end
+		if GF.Availability and GF.Availability.GetBlockMessage
+			and GF.Availability:GetBlockMessage() ~= nil then return false end
+		return nativeQueueHasPVEPremadeTarget()
+	end)
+	return ok and allowed == true
+end
+
+function Router:RouteQueueEyeProxy()
+	if not self:CanRouteQueueEye() then return false, "ineligible" end
+	self:CancelPendingPVEEntryRoute()
+	-- This path has not opened Blizzard's panel. It must not dismiss an
+	-- unrelated PvP panel that happens to share PVEFrame.
+	return self:OpenGroupFinderFromPremadeEntry(true, { preserveNativePanel = true })
 end
 
 local function readableQuestID(value)

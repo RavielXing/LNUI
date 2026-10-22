@@ -37,6 +37,29 @@ local function clone(value)
 	return Engine:Copy(value)
 end
 
+local function characterActivityStorage(kind, create)
+	local schema = GF.SettingsSchema
+	local characterKey = GF.GetCurrentCharacterKey and GF.GetCurrentCharacterKey()
+	if schema and schema.GetCharacterActivityFilters then
+		return schema:GetCharacterActivityFilters(getDB(), characterKey, kind, create)
+	end
+	return nil
+end
+
+local function characterSpecializationStorage(create)
+	local schema = GF.SettingsSchema
+	local characterKey = GF.GetCurrentCharacterKey and GF.GetCurrentCharacterKey()
+	if schema and schema.GetCharacterSpecializationFilters then
+		return schema:GetCharacterSpecializationFilters(getDB(), characterKey, create)
+	end
+end
+
+local function activityDatabase(kind, db)
+	-- Explicit snapshots belong to the filtering pass, and must stay frozen.
+	if type(db) == "table" and db ~= getDB() then return db end
+	return characterActivityStorage(kind, false) or {}
+end
+
 local function safeValue(callback, ...)
 	if type(callback) ~= "function" then
 		return nil
@@ -87,19 +110,67 @@ local function migrateClientBucket(db, key)
 	return buckets
 end
 
-function Filter:GetClientFilters(key)
+local function usesSpecializationFilters(key, spec)
+	return key == (GF.WORKSPACE_MYTHIC_PLUS or "mythic_plus")
+		or (key == "dungeon" and spec and spec.showSpecializationFilters == true)
+end
+
+function Filter:GetClientFilters(key, spec)
 	key = key or "other"
 	local db = getDB()
 	local buckets = migrateClientBucket(db, key)
-	return Engine:NormalizeClient(GF.clientFilterDefaults, buckets[key])
+	local client = Engine:NormalizeClient(GF.clientFilterDefaults, buckets[key])
+	if key == (GF.WORKSPACE_MYTHIC_PLUS or "mythic_plus") then
+		local selected = characterActivityStorage("mythic_plus", false) or {}
+		client.selectedDungeonKeys = clone(selected.selectedDungeonKeys)
+		client.selectedDungeonSeasonID = selected.selectedDungeonSeasonID
+	end
+	if usesSpecializationFilters(key, spec) then
+		local characterSpecs = characterSpecializationStorage(false)
+		local specFilters, repaired = Engine:NormalizeSpecializationFilters(characterSpecs)
+		if repaired then replaceContents(characterSpecs, specFilters) end
+		for field, value in pairs(specFilters) do
+			client[field] = value
+		end
+	end
+	return client
 end
 
-function Filter:SaveCategoryClientFilters(key, values)
+function Filter:SaveCategoryClientFilters(key, values, spec)
 	if not key or type(values) ~= "table" then
 		return
 	end
 	local buckets = ensureClientStorage(getDB())
-	buckets[key] = Engine:CompactClient(GF.clientFilterDefaults, values)
+	local compact = Engine:CompactClient(GF.clientFilterDefaults, values)
+	if usesSpecializationFilters(key, spec) then
+		local specFilters = Engine:NormalizeSpecializationFilters(values)
+		local characterSpecs = characterSpecializationStorage(true)
+		if characterSpecs then replaceContents(characterSpecs, specFilters) end
+		-- These fields never fall back to an account bucket, even before login
+		-- has supplied a stable character identity.
+		for field in pairs(specFilters) do
+			if compact then compact[field] = nil end
+		end
+	end
+	if key == (GF.WORKSPACE_MYTHIC_PLUS or "mythic_plus") then
+		local selected = characterActivityStorage("mythic_plus", true)
+		if selected then
+			selected.selectedDungeonKeys = clone(values.selectedDungeonKeys)
+			selected.selectedDungeonSeasonID = values.selectedDungeonSeasonID
+			if compact then
+				compact.selectedDungeonKeys = nil
+				compact.selectedDungeonSeasonID = nil
+			end
+		else
+			-- Keep only pre-existing migration input while identity is pending;
+			-- never publish a new character selection into the account bucket.
+			local pending = buckets[key] or {}
+			compact = compact or {}
+			compact.selectedDungeonKeys = clone(pending.selectedDungeonKeys)
+			compact.selectedDungeonSeasonID = pending.selectedDungeonSeasonID
+		end
+	end
+	buckets[key] = compact and next(compact) and compact or nil
 end
 
 function Filter:GetMythicPlusBrowseFilters()
@@ -224,36 +295,38 @@ function Filter:GetRaidActivityItems()
 		or fallbackCatalog(GF.CAT_RAID, filters)
 end
 
-local function setStoredList(field, values)
-	getDB()[field] = values == nil and nil or clone(values)
+local function setStoredList(kind, field, values)
+	local db = characterActivityStorage(kind, true)
+	if db then db[field] = clone(values) end
 end
 
 function Filter:SetPersistedActivities(values)
-	setStoredList("filterDungeonActivities", values)
+	setStoredList("dungeon", "filterDungeonActivities", values)
 end
 
 function Filter:SetPersistedActivityKeys(values)
-	setStoredList("filterDungeonActivityKeys", values)
+	setStoredList("dungeon", "filterDungeonActivityKeys", values)
 end
 
 function Filter:SetPersistedRaidActivities(values)
-	setStoredList("filterRaidActivities", values)
+	setStoredList("raid", "filterRaidActivities", values)
 end
 
 function Filter:SetPersistedRaidActivityKeys(values)
-	setStoredList("filterRaidActivityKeys", values)
+	setStoredList("raid", "filterRaidActivityKeys", values)
 end
 
 local function allDisabled(kind, db)
 	local storage = ACTIVITY_STORAGE[kind]
-	db = type(db) == "table" and db or getDB()
+	db = activityDatabase(kind, db)
 	return storage and db[storage.none] == true or false
 end
 
 local function setAllDisabled(kind, disabled)
 	local storage = ACTIVITY_STORAGE[kind]
-	if storage then
-		getDB()[storage.none] = disabled and true or nil
+	local db = characterActivityStorage(kind, true)
+	if storage and db then
+		db[storage.none] = disabled and true or nil
 	end
 end
 
@@ -275,7 +348,7 @@ end
 
 local function activityState(kind, db)
 	local storage = ACTIVITY_STORAGE[kind]
-	db = type(db) == "table" and db or getDB()
+	db = activityDatabase(kind, db)
 	if db[storage.none] == true then
 		return { none = true }
 	end
@@ -293,7 +366,7 @@ function Filter:GetActivityFilterSnapshot(kind)
 	if not storage then
 		return {}
 	end
-	local db = getDB()
+	local db = activityDatabase(kind)
 	return {
 		[storage.none] = db[storage.none] == true and true or nil,
 		[storage.keys] = db[storage.keys] == nil
@@ -318,9 +391,16 @@ local function applyPlanPersistence(kind, plan, db)
 end
 
 local function activityPlan(kind, items, db)
-	db = type(db) == "table" and db or getDB()
-	local plan = Engine:BuildActivityPlan(items, activityState(kind, db))
-	applyPlanPersistence(kind, plan, db)
+	local snapshot = type(db) == "table" and db ~= getDB()
+	local values = activityDatabase(kind, db)
+	local plan = Engine:BuildActivityPlan(items, activityState(kind, values))
+	if snapshot then
+		applyPlanPersistence(kind, plan, values)
+	elseif plan and plan.persistence
+		and (plan.persistence.writeKeys or plan.persistence.clearLegacy) then
+		local target = characterActivityStorage(kind, true)
+		if target then applyPlanPersistence(kind, plan, target) end
+	end
 	return plan
 end
 
@@ -351,7 +431,8 @@ end
 
 local function setStoredSelection(kind, options, groupID, enabled, items)
 	local storage = ACTIVITY_STORAGE[kind]
-	local db = getDB()
+	local db = characterActivityStorage(kind, true)
+	if not db then return end
 	local state = {
 		none = db[storage.none] == true,
 		hasKeys = true,
@@ -405,7 +486,7 @@ function Filter:MatchesRaidActivityFilter(db, activityIDs, items)
 		activityPlan("raid", items, db), activityIDs)
 end
 
-function Filter:ResetAdvancedOptions()
+function Filter:ResetAdvancedOptions(spec)
 	local native = safeValue(C_LFGList and C_LFGList.GetAdvancedFilter)
 	if type(native) ~= "table" then
 		return
@@ -425,19 +506,27 @@ function Filter:ResetAdvancedOptions()
 		native.difficultyMythic = true
 		native.difficultyMythicPlus = true
 	end
-	self:SetAllDungeonGroupsDisabled(false)
-	self:SetPersistedActivities(nil)
-	self:SetPersistedActivityKeys(nil)
-	self:SetAllRaidGroupsDisabled(false)
-	self:SetPersistedRaidActivities(nil)
-	self:SetPersistedRaidActivityKeys(nil)
+	-- Category resets clear only the visible activity selection below. Keep
+	-- the legacy no-argument reset-all contract for external callers.
+	if spec == nil then
+		self:SetAllDungeonGroupsDisabled(false)
+		self:SetPersistedActivities(nil)
+		self:SetPersistedActivityKeys(nil)
+		self:SetAllRaidGroupsDisabled(false)
+		self:SetPersistedRaidActivities(nil)
+		self:SetPersistedRaidActivityKeys(nil)
+	end
 	if C_LFGList and type(C_LFGList.SaveAdvancedFilter) == "function" then
 		pcall(C_LFGList.SaveAdvancedFilter, native)
 	end
 end
 
-function Filter:ResetCategoryClient(key)
+function Filter:ResetCategoryClient(key, spec)
 	local db = getDB()
+	if usesSpecializationFilters(key, spec) then
+		self:SaveCategoryClientFilters(key, {}, spec)
+		return
+	end
 	if key and type(db.filterClientByCategory) == "table" then
 		db.filterClientByCategory[key] = nil
 	end
@@ -466,9 +555,9 @@ function Filter:ResetVisibleGlobalFilters(spec)
 end
 
 function Filter:ResetCategory(selection)
-	local spec = selection and GF.FilterSpec
+	local spec = GF.FilterSpec
 		and GF.FilterSpec:ResolveSpec(selection) or nil
-	if not spec then
+	if not spec or (selection == nil and spec.isMythicPlusBrowse ~= true) then
 		return
 	end
 	local preservedDifficulty
@@ -479,16 +568,16 @@ function Filter:ResetCategory(selection)
 			preservedDifficulty[key] = current[key]
 		end
 	end
-	self:ResetCategoryClient(spec.clientKey)
+	self:ResetCategoryClient(spec.clientKey, spec)
 	if preservedDifficulty then
-		local reset = self:GetClientFilters(spec.clientKey)
+		local reset = self:GetClientFilters(spec.clientKey, spec)
 		for key, value in pairs(preservedDifficulty) do
 			reset[key] = value
 		end
-		self:SaveCategoryClientFilters(spec.clientKey, reset)
+		self:SaveCategoryClientFilters(spec.clientKey, reset, spec)
 	end
 	if spec.layoutTier == "api_max" then
-		self:ResetAdvancedOptions()
+		self:ResetAdvancedOptions(spec)
 	end
 	self:ResetVisibleGlobalFilters(spec)
 end

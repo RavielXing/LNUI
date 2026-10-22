@@ -437,10 +437,12 @@ end
 
 local layoutCache = {}
 local layoutCacheEntries = 0
+local stateSnapshots = {}
 
 function ColumnLayoutModel:InvalidateCache()
 	layoutCache = {}
 	layoutCacheEntries = 0
+	stateSnapshots = {}
 end
 
 function ColumnLayoutModel:GetProfileIDs()
@@ -714,8 +716,6 @@ end
 local function stateSnapshot(profile)
 	local schema, canonical = schemaFor(profile)
 	local db = database()
-	local order = ownedOrder(db, canonical, schema)
-	local visible = ownedVisibility(db, canonical, schema)
 	local fontScale = 100
 	if type(GF.GetFontScalePct) == "function" then
 		local ok, value = pcall(GF.GetFontScalePct)
@@ -723,9 +723,23 @@ local function stateSnapshot(profile)
 			fontScale = value
 		end
 	end
+	local raidProgress = isRaidProgressProfile(canonical) == true
+	local raidLeader = isRaidLeaderProfile(canonical) == true
+	local cached = stateSnapshots[canonical]
+	-- At most the three canonical profiles. Keep checking current contents:
+	-- external callers may replace the DB or edit a saved table in place.
+	if cached and cached.fontScale == fontScale
+		and cached.raidProgress == raidProgress and cached.raidLeader == raidLeader
+		and sameDenseArray(rawOrder(db, canonical), cached.order)
+		and sameVisibility(rawVisibility(db, canonical), cached.visible, schema)
+	then
+		return cached
+	end
+	local order = ownedOrder(db, canonical, schema)
+	local visible = ownedVisibility(db, canonical, schema)
 	local signature = { canonical, "font=" .. tostring(fontScale) }
-	if isRaidProgressProfile(canonical) then signature[#signature + 1] = "raid-progress" end
-	if isRaidLeaderProfile(canonical) then signature[#signature + 1] = "raid-leader" end
+	if raidProgress then signature[#signature + 1] = "raid-progress" end
+	if raidLeader then signature[#signature + 1] = "raid-leader" end
 	for _, columnID in ipairs(order) do
 		local definition = schema.byId[columnID]
 		signature[#signature + 1] = table.concat({
@@ -735,13 +749,18 @@ local function stateSnapshot(profile)
 			tostring(definition.weight),
 		}, ",")
 	end
-	return {
+	local snapshot = {
 		profile = canonical,
 		schema = schema,
 		order = order,
 		visible = visible,
 		signature = table.concat(signature, ";"),
+		fontScale = fontScale,
+		raidProgress = raidProgress,
+		raidLeader = raidLeader,
 	}
+	stateSnapshots[canonical] = snapshot
+	return snapshot
 end
 
 function ColumnLayoutModel:BuildActiveIds(profile)

@@ -12,10 +12,13 @@
 ## Notes-zhTW: |cff00ff00GroupFinder|r|n穩定、高效、功能全面的集合石工具。
 ## Notes-ruRU: |cff00ff00GroupFinder|r|nНадежный и удобный инструмент поиска заранее созданных групп.
 ## Author: gaicas
-## Version: 3.0.10
+## Version: 3.0.12
 ## OptionalDeps: LibSharedMedia-3.0, Titan, KeystoneLoot
 ## SavedVariables: GroupFinderDB, GroupFinderArchiveCache, GroupFinderNetEaseIdentityDB
 
+Libs/LibGaicasAccessPolicy-1.0/Core.lua
+Libs/LibGaicasAccessPolicy-1.0/Dialog.lua
+Libs/LibGaicasAccessPolicy-1.0/Data.lua
 
 Code/Core/Shared/Namespace.lua
 Code/Core/Shared/Compat.lua
@@ -136,6 +139,7 @@ Code/Core/FindGroup/FavoriteInstances.lua
 Code/Core/Settings/NativeEntryRouter.lua
 Code/Core/Settings/Hook.lua
 Code/UI/Shared/Util.lua
+Code/UI/Shared/PanelDimming.lua
 Code/UI/Shared/InstanceGatewayTemplates.xml
 Code/UI/Shared/InstanceGatewayOverlay.lua
 Code/UI/Shared/InstanceGatewayEditMode.lua
@@ -166,9 +170,11 @@ Code/UI/Create/ApplicantRosterPresenter.lua
 Code/UI/Create/ApplicantsPanel.lua
 Code/UI/Raid/SeekingChatSoundBridge.lua
 Code/UI/Raid/SeekingChatWhisperPopBridge.lua
+Code/UI/Raid/SeekingChannelDisplay.lua
 Code/UI/Raid/SeekingChannelNoticeFilter.lua
 Code/UI/Raid/SeekingChannelListFilter.lua
 Code/UI/Settings/MinimapButton.lua
+Code/UI/Settings/NativeQueueEyeProxy.lua
 Code/UI/Settings/FloatMessageAlert.lua
 Code/UI/Settings/FloatButton.lua
 Code/UI/Settings/TitanPanel.lua

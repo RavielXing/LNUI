@@ -21,6 +21,7 @@ local effects = {
 local chromeState = "idle"
 local floatingContextMenuOpen = false
 local floatingContextMenuToken = 0
+local floatingContextMenuLease
 local contentHost
 local icon
 local floatingEye
@@ -60,7 +61,7 @@ local TOOLTIP_ROLE_ORDER = { "TANK", "HEALER", "DAMAGER" }
 local FLOAT_TOOLTIP_OFFSET_Y = -(GF.TOOLTIP_BUTTON_TOP_GAP or 4)
 local TEAMUP_ATLASES = GF.TEAMUP_INLINE_ATLASES or {}
 local FLOAT_RESTRICTED_ALPHA = 0.15
-local FLOAT_RESTRICTED_FADE_DURATION = 0.18
+local FLOAT_RESTRICTED_FADE_DURATION = GF.UI_MOTION.floating.restrictedFadeDuration
 local STATUS_FADE_DURATION = STYLE.statusDuration
 local STATUS_FADE_DELAY = STYLE.statusDelay
 
@@ -77,8 +78,8 @@ local function syncFloatingLayerLevels()
 	if not btn then
 		return
 	end
-	-- Keep the launcher above ordinary windows after every satellite refresh.
-	btn:SetFrameStrata("TOOLTIP")
+	-- Stay above ordinary windows while reserving TOOLTIP for hover information.
+	btn:SetFrameStrata("FULLSCREEN_DIALOG")
 	local baseLevel = btn:GetFrameLevel() or 0
 	if visualHost then
 		visualHost:SetFrameLevel(baseLevel + 1)
@@ -609,19 +610,19 @@ local function resetChrome()
 	setAlertEffects(false, false, true)
 end
 
-local function closeFloatingContextMenu()
-	if CloseDropDownMenus then
-		CloseDropDownMenus()
+local function closeFloatingContextMenu(expectedToken)
+	local lease = floatingContextMenuLease
+	if lease and lease.token == floatingContextMenuToken
+		and (expectedToken == nil or expectedToken == lease.token)
+	then
+		local ok = pcall(lease.close, lease.menu)
+		return ok
 	end
-	if CloseMenus then
-		CloseMenus()
-	end
+	return false
 end
 
 local function dismissFloatingTransientUI()
 	if floatingContextMenuOpen then
-		floatingContextMenuToken = floatingContextMenuToken + 1
-		floatingContextMenuOpen = false
 		closeFloatingContextMenu()
 	end
 	if btn and GameTooltip then
@@ -644,9 +645,11 @@ local function finishFloatingContextMenu(token)
 		return
 	end
 	floatingContextMenuOpen = false
+	floatingContextMenuLease = nil
 end
 
 local function createAnchoredFloatingContextMenu(generator)
+	local menuToken = floatingContextMenuToken
 	if not (MenuUtil and type(MenuUtil.CreateRootMenuDescription) == "function")
 		or not (MenuVariants and type(MenuVariants.GetDefaultContextMenuMixin) == "function")
 		or not (AnchorUtil and type(AnchorUtil.CreateAnchor) == "function")
@@ -679,15 +682,14 @@ local function createAnchoredFloatingContextMenu(generator)
 		return nil
 	end
 	local menu = manager:OpenMenu(btn, rootDescription, anchor)
-	if menu and not motionRegistered
+	if menu and floatingContextMenuOpen and menuToken == floatingContextMenuToken
+		and type(rootDescription.AddMenuReleasedCallback) == "function"
+		and not motionRegistered
 		and GF.UI and GF.UI.PlayPopupOpenAnimation
 	then
 		GF.UI.PlayPopupOpenAnimation(
 			menu,
 			{ preset = "menu", groupFinderOwned = true })
-	end
-	if menu and PlaySound and SOUNDKIT then
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 	end
 	return menu
 end
@@ -701,13 +703,21 @@ local function showActiveListingContextMenu()
 	GameTooltip_Hide()
 	floatingContextMenuToken = floatingContextMenuToken + 1
 	local menuToken = floatingContextMenuToken
+	local lease = { token = menuToken }
 	floatingContextMenuOpen = true
 	local releaseRegistered = false
 	local menu = createAnchoredFloatingContextMenu(function(_, rootDescription)
+		if type(rootDescription.AddMenuAcquiredCallback) == "function" then
+			rootDescription:AddMenuAcquiredCallback(function(acquiredMenu)
+				if not lease.menu then lease.menu = acquiredMenu end
+			end)
+		end
 		if type(rootDescription.AddMenuReleasedCallback) == "function" then
 			releaseRegistered = true
-			rootDescription:AddMenuReleasedCallback(function()
-				finishFloatingContextMenu(menuToken)
+			rootDescription:AddMenuReleasedCallback(function(releasedMenu)
+				if not lease.menu or releasedMenu == lease.menu then
+					finishFloatingContextMenu(menuToken)
+				end
 			end)
 		end
 		rootDescription:CreateTitle(getActiveListingTitle())
@@ -720,7 +730,7 @@ local function showActiveListingContextMenu()
 		rootDescription:CreateButton(
 			LFG_LIST_VIEW_GROUP or L.VIEW_LISTING or "View Group",
 			function()
-				closeFloatingContextMenu()
+				closeFloatingContextMenu(menuToken)
 				if GF.MainFrame and GF.MainFrame.OpenCreateTab then
 					GF.MainFrame:OpenCreateTab()
 				end
@@ -729,7 +739,7 @@ local function showActiveListingContextMenu()
 		local unlistButton = rootDescription:CreateButton(
 			UNLIST_MY_GROUP or L.REMOVE_LISTING or "Delist",
 			function()
-				closeFloatingContextMenu()
+				closeFloatingContextMenu(menuToken)
 				if GF.RecruitmentSession and GF.RecruitmentSession.Remove then
 					GF.RecruitmentSession:Remove()
 				end
@@ -741,6 +751,13 @@ local function showActiveListingContextMenu()
 	if not menu then
 		finishFloatingContextMenu(menuToken)
 		return false
+	end
+	if releaseRegistered and floatingContextMenuOpen
+		and menuToken == floatingContextMenuToken
+		and type(menu.Close) == "function"
+	then
+		lease.menu, lease.close = menu, menu.Close
+		floatingContextMenuLease = lease
 	end
 	if not releaseRegistered then
 		finishFloatingContextMenu(menuToken)
@@ -1468,6 +1485,7 @@ function FB:Init()
 		installSatellite(btn, {
 			levelOffset = 8,
 			scaleWithPanel = false,
+			popupMotion = { preset = "dialog", sound = false },
 		})
 	end
 

@@ -88,3 +88,49 @@ function Migration:UpgradeCharacterItemLevel(database, resolveSettings, normaliz
 	database.defaultRequiredItemLevel = nil
 	return true
 end
+
+local ACTIVITY_FIELDS = {
+	dungeon = { "filterDungeonNone", "filterDungeonActivityKeys", "filterDungeonActivities" },
+	raid = { "filterRaidNone", "filterRaidActivityKeys", "filterRaidActivities" },
+	mythic_plus = { "selectedDungeonKeys", "selectedDungeonSeasonID" },
+}
+
+function Migration:UpgradeCharacterActivityFilters(database, characterKey)
+	if type(database) ~= "table" or type(characterKey) ~= "string"
+		or (type(issecretvalue) == "function" and issecretvalue(characterKey))
+		or characterKey == ""
+	then
+		-- Do not consume the account selection until a stable owner is known.
+		return false
+	end
+	local changed = false
+	for kind, fields in pairs(ACTIVITY_FIELDS) do
+		local source = kind == "mythic_plus"
+			and type(database.filterClientByCategory) == "table"
+			and database.filterClientByCategory.mythic_plus or nil
+		if kind ~= "mythic_plus" then source = database end
+		if type(source) == "table" then
+			local hasLegacy = false
+			for _, field in ipairs(fields) do
+				if source[field] ~= nil then hasLegacy = true end
+			end
+			if hasLegacy then
+				if type(database.filterActivitiesByCharacter) ~= "table" then
+					database.filterActivitiesByCharacter = {}
+				end
+				local root = database.filterActivitiesByCharacter
+				if type(root[characterKey]) ~= "table" then root[characterKey] = {} end
+				local character = root[characterKey]
+				-- An existing empty bucket is an explicit all-selection too.
+				local migrate = type(character[kind]) ~= "table"
+				if migrate then character[kind] = {} end
+				for _, field in ipairs(fields) do
+					if migrate then character[kind][field] = source[field] end
+					source[field] = nil
+				end
+				changed = true
+			end
+		end
+	end
+	return changed
+end

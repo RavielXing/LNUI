@@ -1646,16 +1646,11 @@ function AMB:LayoutMember(row)
 	local rowW = row:GetWidth() or 400
 	row._columnLayout = resolveLayout(rowW)
 
-	local textCells = {
-		{ row.typeText, "type" },
-		{ row.title, "name" },
-		{ row.detail, "detail" },
-		{ row.classText, "class" },
-		{ row.ilvlText, "ilvl" },
-	}
-	for _, cell in ipairs(textCells) do
-		placeTextCell(row, cell[1], cell[2])
-	end
+	placeTextCell(row, row.typeText, "type")
+	placeTextCell(row, row.title, "name")
+	placeTextCell(row, row.detail, "detail")
+	placeTextCell(row, row.classText, "class")
+	placeTextCell(row, row.ilvlText, "ilvl")
 	placeIconCell(row, row.specIcon, "class", getSpecIconSize())
 	if GF.UI and GF.UI.LayoutSpecializationIcon then
 		GF.UI.LayoutSpecializationIcon(row.specIcon, {
@@ -2020,15 +2015,18 @@ function AMB:LayoutIconsAfterTitle(member, memberData)
 end
 
 function AMB:UpdateRoles(member, memberData)
-	local roleNames = { memberData.role1, memberData.role2, memberData.role3 }
+	local role1, role2, role3 = memberData.role1, memberData.role2, memberData.role3
 	local mayEdit = canAssignRoles()
 		and memberData.grayed ~= true
 		and memberData.noTouchy ~= true
-	local visibleButtons = {}
+	local visibleCount = 0
 	local iconSize = getRoleIconSize()
 	for slot = 1, #member.roleBtns do
 		local button = member.roleBtns[slot]
-		local roleName = roleNames[slot]
+		local roleName
+		if slot == 1 then roleName = role1
+		elseif slot == 2 then roleName = role2
+		elseif slot == 3 then roleName = role3 end
 		button.memberIdx, button.role = memberData.memberIdx, roleName
 		local shouldShow = roleName ~= nil and memberData.grayed ~= true
 		button:SetShown(shouldShow)
@@ -2042,19 +2040,24 @@ function AMB:UpdateRoles(member, memberData)
 			button.normal:SetAlpha(iconAlpha)
 			button.highlight:SetAlpha(iconAlpha)
 			button:SetEnabled(mayEdit and not isAssigned)
-			visibleButtons[#visibleButtons + 1] = button
+			visibleCount = visibleCount + 1
 		else
 			button:ClearAllPoints()
 		end
 	end
-	local count = #visibleButtons
-	if count > 0 then
-		local occupiedWidth = iconSize * count + ROLE_ICON_GAP * math.max(0, count - 1)
+	if visibleCount > 0 then
+		local occupiedWidth = iconSize * visibleCount + ROLE_ICON_GAP * math.max(0, visibleCount - 1)
 		local hostWidth = member.roles and member.roles:GetWidth() or ROLE_W
 		local left = math.max(0, (hostWidth - occupiedWidth) * 0.5)
-		for index, button in ipairs(visibleButtons) do
-			local offset = left + (index - 1) * (iconSize + ROLE_ICON_GAP)
-			button:SetPoint("LEFT", member.roles, "LEFT", offset, 0)
+		local index = 0
+		-- The existing controls already carry this binding's role. Keep their
+		-- order without constructing a second array of visible buttons.
+		for _, button in ipairs(member.roleBtns) do
+			if button.role ~= nil and memberData.grayed ~= true then
+				local offset = left + index * (iconSize + ROLE_ICON_GAP)
+				button:SetPoint("LEFT", member.roles, "LEFT", offset, 0)
+				index = index + 1
+			end
 		end
 	end
 end

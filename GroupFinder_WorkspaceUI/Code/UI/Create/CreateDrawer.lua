@@ -129,10 +129,6 @@ local function activateCreateChannel()
 	return false
 end
 
-local function getAvoidAlpha()
-	return GF.CREATE_DRAWER_AVOID_ALPHA or GF.CREATE_DRAWER_MAIN_ALPHA or 0.64
-end
-
 local function canRestoreHiddenAlpha(frame, dimmed, allowHiddenRestore)
 	return allowHiddenRestore == true
 		and dimmed ~= true
@@ -152,7 +148,7 @@ function CD:SetMainFrameDimmed(dimmed, allowHiddenRestore)
 	then
 		return false
 	end
-	mainFrame:SetAlpha(dimmed and getAvoidAlpha() or 1)
+	GF.UI.SetPanelDimmed(mainFrame, self, dimmed)
 	return true
 end
 
@@ -166,7 +162,7 @@ function CD:SetDrawerDimmed(dimmed, allowHiddenRestore)
 	then
 		return false
 	end
-	self.frame:SetAlpha(dimmed and getAvoidAlpha() or 1)
+	GF.UI.SetPanelDimmed(self.frame, self, dimmed)
 	return true
 end
 
@@ -222,6 +218,7 @@ local function applyForeground(drawer, foreground)
 		GF.UI.RaiseFrame(raiseTarget)
 	end
 	drawer:SyncChildFrameLevels()
+	GF.UI.ApplySatelliteFrameLayers()
 	return true
 end
 
@@ -301,6 +298,7 @@ function CD:Init(content, contentBody)
 	end)
 	GF.UI.InstallSatelliteFrame(self.frame, {
 		levelOffset = 10,
+		popupMotion = { preset = "dialog", sound = false },
 		raise = true,
 		toplevel = true,
 	})
