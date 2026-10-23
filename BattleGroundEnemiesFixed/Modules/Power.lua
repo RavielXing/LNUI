@@ -4,10 +4,15 @@ local Data = select(2, ...)
 local BattleGroundEnemies = BattleGroundEnemies
 local LSM = LibStub("LibSharedMedia-3.0")
 local L = Data.L
+local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
+local GetActiveMatchState = C_PvP.GetActiveMatchState
+local PvPMatchState = Enum.PvPMatchState
+local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+local ArenaUnitExists = IsRetail and ArenaUtil.UnitExists
+local After = C_Timer.After
 
 local PowerBarColor = PowerBarColor --table
-local UnitPower = UnitPower
-local UnitPowerMax = UnitPowerMax
+local UnitPowerPercent = UnitPowerPercent
 local UnitPowerType = UnitPowerType
 local math_random = math.random
 
@@ -39,28 +44,12 @@ local function powerUpdateImpl(self, unitID, powerToken)
       self:CheckForNewPowerColor(powerToken)
     end
 
-    -- Secret Value Passthrough:
-    -- UnitPower / UnitPowerMax return secret values in Rated PvP.
-    -- We must NOT do math (cur / max * 100) or comparisons (if cur > 50).
-    -- We just pass them blindly to the status bar.
-    local cur = UnitPower(unitID, powerType)
-    local max = UnitPowerMax(unitID, powerType)
-
-    -- Keep-prior-on-nil: in 12.0.7 a restricted/stale token (nameplateNtarget,
-    -- arenaNtarget, a detached self.unitID) no longer errors from UnitPower/
-    -- UnitPowerMax — it returns nil. Pre-12.0.7 that error aborted this function
-    -- via the outer pcall in UpdatePower, leaving the bar's last fill intact; the
-    -- old `or 0`/`or 1` fallback would instead drive the bar to empty (visible
-    -- flicker-to-zero). Mirror the HealthBar keep-prior guard (the "fix health
-    -- resetting" fix). A secret value is truthy, so `not cur` distinguishes a
-    -- genuine nil from a secret without tainting; a real 0 (empty energy/rage) is
-    -- also truthy and still renders.
-    if not cur or not max then
+    -- Keep the fixed 0–1 range; pass the possibly secret fraction directly through.
+    local percent = UnitPowerPercent(unitID, powerType)
+    if not percent then
       return
     end
-
-    self:UpdateMinMaxValues(max)
-    self:SetValue(cur)
+    self:SetValue(percent)
   else
     if BattleGroundEnemies.states.testmodeActive then
       self:SetValue(math_random(0, 100) / 100)
@@ -68,11 +57,9 @@ local function powerUpdateImpl(self, unitID, powerToken)
       -- No unitID: reset to presumptive value based on resource type
       if self.powerToken and fullByDefault[self.powerToken] then
         self:SetMinMaxValues(0, 1)
-        self.maxValue = 1
         self:SetValue(1)
       else
         self:SetMinMaxValues(0, 1)
-        self.maxValue = 1
         self:SetValue(0)
       end
     end
@@ -150,26 +137,33 @@ local power = BattleGroundEnemies:NewButtonModule({
   attachSettingsToButton = false,
 })
 
+local function refreshArenaPowerVisibility(unitID)
+  for _, playerButton in ipairs(BattleGroundEnemies.Enemies.PlayerList) do
+    local arenaIndex = GetArenaOpponentIndex(playerButton)
+    if arenaIndex and unitID == "arena" .. arenaIndex and playerButton.Power.Enabled then
+      playerButton.Power:UpdateArenaVisibility()
+    end
+  end
+end
+
+if IsRetail then
+  power:RegisterEvent("ARENA_OPPONENT_UPDATE")
+  power:SetScript("OnEvent", function(_, _, unitID)
+    -- Let Blizzard's ArenaUtil process its unseen override before reading it.
+    After(0, function()
+      refreshArenaPowerVisibility(unitID)
+    end)
+  end)
+end
+
 function power:AttachToPlayerButton(playerButton)
   playerButton.Power = CreateFrame("StatusBar", nil, playerButton)
   playerButton.Power:SetMinMaxValues(0, 1)
-  playerButton.Power.maxValue = 1
 
   --playerButton.Power.Background = playerButton.Power:CreateTexture(nil, 'BACKGROUND', nil, 2)
   playerButton.Power.Background = playerButton.Power:CreateTexture(nil, "BACKGROUND", nil, 2)
   playerButton.Power.Background:SetAllPoints()
   playerButton.Power.Background:SetTexture("Interface/Buttons/WHITE8X8")
-
-  function playerButton.Power:UpdateMinMaxValues(max)
-    -- `max` (UnitPowerMax of an enemy) can be a SECRET value in instanced PvP.
-    -- The old code compared it (max == self.maxValue) to skip redundant updates,
-    -- wrapped in pcall. But comparing a secret EMITS taint and is blocked, and
-    -- pcall does NOT suppress that taint — it only swallowed the error while the
-    -- taint (and its 50k+ taint.log spam) still happened. StatusBar:SetMinMaxValues
-    -- accepts secret values, so drop the comparison entirely and pass it through.
-    self:SetMinMaxValues(0, max)
-    self.maxValue = max
-  end
 
   function playerButton.Power:CheckForNewPowerColor(powerToken)
     if not powerToken then
@@ -214,6 +208,17 @@ function power:AttachToPlayerButton(playerButton)
     pcall(powerUpdateImpl, self, unitID, powerToken)
   end
 
+  function playerButton.Power:ShouldShowInArena()
+    local arenaIndex = GetArenaOpponentIndex(playerButton)
+    return not arenaIndex or (GetActiveMatchState() == PvPMatchState.Engaged
+      and (not IsRetail or ArenaUnitExists("arena" .. arenaIndex)))
+  end
+
+  function playerButton.Power:UpdateArenaVisibility()
+    self:SetShown(self:ShouldShowInArena())
+    playerButton:UpdateHealthBarLayout()
+  end
+
   function playerButton.Power:ApplyAllSettings()
     if not self.config then
       return
@@ -221,6 +226,7 @@ function power:AttachToPlayerButton(playerButton)
     self.classConfirmedToken = nil -- reset for fresh class lookup
     -- power
     self:SetHeight(self.config.Height or 0.01)
+    self:UpdateArenaVisibility()
 
     self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture)) --self.healthBar:SetStatusBarTexture(137012)
     self.Background:SetVertexColor(unpack(self.config.Background))
@@ -240,6 +246,7 @@ function power:AttachToPlayerButton(playerButton)
     else
       self:SetHeight(0.01)
     end
+    playerButton:UpdateHealthBarLayout()
 
     local powerToken
 
@@ -262,11 +269,9 @@ function power:AttachToPlayerButton(playerButton)
     -- Set presumptive fill: resources that regen passively start full, others start empty
     if powerToken and fullByDefault[powerToken] then
       self:SetMinMaxValues(0, 1)
-      self.maxValue = 1
       self:SetValue(1)
     else
       self:SetMinMaxValues(0, 1)
-      self.maxValue = 1
       self:SetValue(0)
     end
   end

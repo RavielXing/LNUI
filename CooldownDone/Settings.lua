@@ -200,6 +200,19 @@ function CooldownDone:removeAddedAura(control)
     end
 end
 
+local function sortedSpells(spells)
+    local entries = {}
+    for _, spell in pairs(spells) do
+        entries[#entries + 1] = spell
+    end
+    table.sort(entries, function(a, b)
+        local left, right = a.name:lower(), b.name:lower()
+        if left == right then return a.id < b.id end
+        return left < right
+    end)
+    return entries
+end
+
 function CooldownDone:prepareSettings()
     local voiceIDOptions = {}
     local voiceIDDefault = nil
@@ -224,7 +237,11 @@ function CooldownDone:prepareSettings()
                 tooltip = L["EnableTooltip"],
                 key = "CooldownDone.enable",
                 default = true,
+                onValueChanged = function(enabled)
+                    self:onEnableChanged(enabled)
+                end,
             },
+            --[[
             {
                 controlType = CONTROL_TYPE.CHECKBOX,
                 settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -233,6 +250,7 @@ function CooldownDone:prepareSettings()
                 key = "CooldownDone.debug",
                 default = false,
             },
+            ]]
             {
                 controlType = CONTROL_TYPE.EDITBOX,
                 settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -312,7 +330,7 @@ function CooldownDone:prepareSettings()
         controlType = CONTROL_TYPE.SECTION_HEADER,
         name = L["SpellList"],
     })
-    for _, spell in pairs(self.spellBookSpells) do
+    for _, spell in ipairs(sortedSpells(self.spellBookSpells)) do
         local keyCheckbox = string.format("CooldownDone.spell.%s.enable", spell.id)
         local keyEditbox = string.format("CooldownDone.spell.%s.name", spell.id)
         local name = formatNameIdTexture(spell.name, spell.id, spell.texture)
@@ -323,6 +341,9 @@ function CooldownDone:prepareSettings()
             tooltip = ENABLE .. "/" .. DISABLE,
             key = keyCheckbox,
             default = false,
+            onValueChanged = function(enabled)
+                if not enabled then self:cancelCooldown(spell.id) end
+            end,
             template = "CDDSettingsCheckboxEditboxControlTemplate",
             editbox = {
                 controlType = CONTROL_TYPE.EDITBOX,
@@ -338,7 +359,7 @@ function CooldownDone:prepareSettings()
         controlType = CONTROL_TYPE.SECTION_HEADER,
         name = L["EquippedItemList"],
     })
-    for _, spell in pairs(self.equippedItemSpells) do
+    for _, spell in ipairs(sortedSpells(self.equippedItemSpells)) do
         local keyCheckbox = string.format("CooldownDone.spell.%s.enable", spell.id)
         local keyEditbox = string.format("CooldownDone.spell.%s.name", spell.id)
         local itemName = formatNameIdTexture(spell.itemName, spell.itemID, spell.itemTexture)
@@ -350,6 +371,9 @@ function CooldownDone:prepareSettings()
             tooltip = spellName .. "\n" .. ENABLE .. "/" .. DISABLE,
             key = keyCheckbox,
             default = false,
+            onValueChanged = function(enabled)
+                if not enabled then self:cancelCooldown(spell.id) end
+            end,
             template = "CDDSettingsCheckboxEditboxControlTemplate",
             editbox = {
                 controlType = CONTROL_TYPE.EDITBOX,

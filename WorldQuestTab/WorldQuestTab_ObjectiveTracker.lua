@@ -132,7 +132,6 @@ local function CollectMapQuestPins()
 		if (questId and pin.Display) then
 			ResetPOIIndex(pin);
 
-			-- World quests keep their original icons (no index number)
 			if (IsWorldQuest(questId)) then
 				return;
 			end
@@ -265,6 +264,10 @@ local function EnumerateVisibleQuestModules()
 end
 
 local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
+	if (not ObjectiveTrackerFrame or not ObjectiveTrackerFrame:IsShown()) then
+		return;
+	end
+
 	local bFoundQuestsOnMap = #questsOnMapFound > 0;
 	local questIdToButton = {};
 	local questIndex = 0;
@@ -272,10 +275,12 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 	if (not WQT.settings.list.index) then
 		for _, moduleFrame in ipairs(EnumerateVisibleQuestModules()) do
 			local contentsFrame = moduleFrame.ContentsFrame;
-			for _, child in ipairs({contentsFrame:GetChildren()}) do
-				local poiButton = child.poiButton;
-				if (poiButton and poiButton.Display) then
-					HideIndexText(poiButton.Display);
+			if (contentsFrame) then
+				for _, child in ipairs({contentsFrame:GetChildren()}) do
+					local poiButton = child.poiButton;
+					if (poiButton and poiButton.Display) then
+						HideIndexText(poiButton.Display);
+					end
 				end
 			end
 		end
@@ -284,21 +289,22 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 
 	for _, moduleFrame in ipairs(EnumerateVisibleQuestModules()) do
 		local contentsFrame = moduleFrame.ContentsFrame;
-		for _, child in ipairs({contentsFrame:GetChildren()}) do
-			local poiButton = child.poiButton;
-			if (poiButton and poiButton.Display and poiButton.Display.Icon) then
-				if (child.poiQuestID and child.poiQuestID > 0 and not child.poiIsComplete) then
-					if (IsWorldQuest(child.poiQuestID)) then
-						-- World quests keep their original icons (no index number)
-						HideIndexText(poiButton.Display);
-					elseif (bFoundQuestsOnMap) then
-						questIdToButton[child.poiQuestID] = poiButton;
+		if (contentsFrame) then
+			for _, child in ipairs({contentsFrame:GetChildren()}) do
+				local poiButton = child.poiButton;
+				if (poiButton and poiButton.Display and poiButton.Display.Icon) then
+					if (child.poiQuestID and child.poiQuestID > 0 and not child.poiIsComplete) then
+						if (IsWorldQuest(child.poiQuestID)) then
+							HideIndexText(poiButton.Display);
+						elseif (bFoundQuestsOnMap) then
+							questIdToButton[child.poiQuestID] = poiButton;
+						else
+							questIndex = questIndex + 1;
+							SetIndexText(poiButton.Display, questIndex);
+						end
 					else
-						questIndex = questIndex + 1;
-						SetIndexText(poiButton.Display, questIndex);
+						HideIndexText(poiButton.Display);
 					end
-				else
-					HideIndexText(poiButton.Display);
 				end
 			end
 		end
@@ -317,66 +323,97 @@ end
 local function UpdateEnumeration()
 	local questsOnMapFound = {};
 
-	if (WQT.settings.list.index) then
-		questsOnMapFound = CollectMapQuestPins();
-		for i = 1, #questsOnMapFound do
-			local entry = questsOnMapFound[i];
-			for _, pin in ipairs(entry.pins) do
-				SetPOIIndex(pin, i);
+	local bMapShown = WorldMapFrame and WorldMapFrame:IsShown();
+
+	if (bMapShown) then
+		if (WQT.settings.list.index) then
+			questsOnMapFound = CollectMapQuestPins();
+			for i = 1, #questsOnMapFound do
+				local entry = questsOnMapFound[i];
+				for _, pin in ipairs(entry.pins) do
+					SetPOIIndex(pin, i);
+				end
 			end
+		else
+			EnumerateQuestPins(function(pin)
+				ResetPOIIndex(pin);
+			end);
 		end
-	else
-		EnumerateQuestPins(function(pin)
-			ResetPOIIndex(pin);
-		end);
+
+		UpdateQuestLogIndexes(questsOnMapFound);
 	end
 
-	UpdateQuestLogIndexes(questsOnMapFound);
 	UpdateObjectiveTrackerIndexes(questsOnMapFound);
 end
 
 WQT_ObjectiveTrackerIndex.Update = UpdateEnumeration;
 addon.WQT_ObjectiveTrackerIndex = WQT_ObjectiveTrackerIndex;
 
+local updateScheduled = false;
+local reportedUpdateError = false;
+
+local function ScheduleUpdate(delay)
+	if (updateScheduled) then
+		return;
+	end
+	updateScheduled = true;
+
+	C_Timer.After(delay or 0, function()
+		updateScheduled = false;
+
+		local ok, err = pcall(UpdateEnumeration);
+		if (not ok and not reportedUpdateError) then
+			reportedUpdateError = true;
+			geterrorhandler()(err);
+		end
+	end);
+end
+
 local eventFrame = CreateFrame("Frame");
 eventFrame:RegisterEvent("QUEST_LOG_UPDATE");
 eventFrame:RegisterEvent("PLAYER_LOGIN");
 eventFrame:SetScript("OnEvent", function(_, event)
 	if (event == "PLAYER_LOGIN") then
-		C_Timer.After(1, UpdateEnumeration);
+		ScheduleUpdate(1);
 	else
-		C_Timer.After(0, UpdateEnumeration);
+		ScheduleUpdate(0);
 	end
 end);
 
 EventRegistry:RegisterCallback("Supertracking.OnChanged", function()
-	C_Timer.After(0, UpdateEnumeration);
+	ScheduleUpdate(0);
 end);
 
 EventRegistry:RegisterCallback("WorldMapOnShow", function()
-	C_Timer.After(0, UpdateEnumeration);
+	ScheduleUpdate(0);
 end);
 EventRegistry:RegisterCallback("WorldMapMaximized", function()
-	C_Timer.After(0, UpdateEnumeration);
+	ScheduleUpdate(0);
 end);
 EventRegistry:RegisterCallback("WorldMapMinimized", function()
-	C_Timer.After(0, UpdateEnumeration);
+	ScheduleUpdate(0);
 end);
 
 if (ObjectiveTrackerFrame) then
-	ObjectiveTrackerFrame:HookScript("OnShow", function()
-		C_Timer.After(0, UpdateEnumeration);
+	hooksecurefunc(ObjectiveTrackerFrame, "Show", function()
+		ScheduleUpdate(0);
+	end);
+end
+
+if (ObjectiveTrackerManager and ObjectiveTrackerManager.UpdateAll) then
+	hooksecurefunc(ObjectiveTrackerManager, "UpdateAll", function()
+		ScheduleUpdate(0);
 	end);
 end
 
 if (QuestMapFrame) then
-	QuestMapFrame:HookScript("OnShow", function()
-		C_Timer.After(0, UpdateEnumeration);
+	hooksecurefunc(QuestMapFrame, "Show", function()
+		ScheduleUpdate(0);
 	end);
 end
 
 WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged", function(_, categoryID, tag)
-	if (tag == "TRACKER_INDEX" or tag == "MAP_INDEX") then
-		C_Timer.After(0, UpdateEnumeration);
+	if (tag == "QUEST_LIST_INDEX" or tag == "TRACKER_INDEX" or tag == "MAP_INDEX") then
+		ScheduleUpdate(0);
 	end
 end);

@@ -1562,6 +1562,12 @@ GF.locale_enUS = {
 	USAGE_DETAIL_NOTICE_EMPTY = "No notices",
 	USAGE_DETAIL_NOTICE_ENTRIES = {
 		{
+			version = "3.0.13",
+			lines = {
+				"Fixed: Some known issues.",
+			},
+		},
+		{
 			version = "3.0.12",
 			lines = {
 				"Added: Required and excluded specialization filters for Mythic+ and Meeting Stone seasonal dungeons, with selections saved per character.",

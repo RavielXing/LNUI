@@ -3,10 +3,10 @@ local ADDON_NAME, TeleportAnnouncer = ...
 TeleportAnnouncer.Locale = {}
 local L = TeleportAnnouncer.Locale
 
-local C_Spell_GetSpellInfo, C_Spell_GetSpellLink = C_Spell.GetSpellInfo, C_Spell.GetSpellLink
+local C_Spell_GetSpellLink = C_Spell.GetSpellLink
 local C_Item_GetItemInfo = C_Item.GetItemInfo
 local C_ChatInfo_SendChatMessage = C_ChatInfo.SendChatMessage
-local IsInGroup, UnitInRaid, UnitInParty, UnitInBattleground, IsPartyLFG = IsInGroup, UnitInRaid, UnitInParty, UnitInBattleground, IsPartyLFG
+local IsInGroup, IsInRaid = IsInGroup, IsInRaid
 
 local function getConfigByKey(key, default)
     if TeleportAnnouncerDB and TeleportAnnouncerDB[key] ~= nil then
@@ -17,57 +17,27 @@ end
 
 local function sendMessage(message)
     local channel = nil
-    if UnitInBattleground("player") then
+    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
         channel = "INSTANCE_CHAT"
-    elseif UnitInRaid("player") then
-        if IsPartyLFG() then
-            channel = "INSTANCE_CHAT"
-        else
-            local announceChannel = getConfigByKey("AnnounceChannel", 1)
-            channel = announceChannel == 1 and "RAID" or "PARTY"
-        end
-    elseif UnitInParty("player") then
-        channel = IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT" or "PARTY"
+    elseif IsInRaid(LE_PARTY_CATEGORY_HOME) then
+        local announceChannel = getConfigByKey("AnnounceChannel", 1)
+        channel = announceChannel == 1 and "RAID" or "PARTY"
+    elseif IsInGroup(LE_PARTY_CATEGORY_HOME) then
+        channel = "PARTY"
     end
-    -- print(message, channel)
     if channel then
         C_ChatInfo_SendChatMessage(message, channel)
+        return true
     end
 end
 
--- local lastAnnounceTime, currentTime = 0, nil
-function TeleportAnnouncer:announceSpell(spellID, isSucceeded)
+local handledCasts, lastAnnounceTimes = {}, {}
+local ANNOUNCE_INTERVAL = 2
+local CAST_HISTORY_SECONDS = 120
+
+function TeleportAnnouncer:announceSpell(spellID, isSucceeded, castGUID)
     local teleportData = TeleportAnnouncer.teleportSpells[spellID]
     if not teleportData then return end
-
-    -- 传送门：根据 AnnounceTiming 设置决定通报时机
-    if teleportData.portal then
-        local announcePortal = getConfigByKey("AnnouncePortal", true)
-        if not announcePortal then return end
-        
-        local announceTiming = getConfigByKey("AnnounceTiming", 1)
-        
-        -- 根据设置决定通报时机
-        if announceTiming == 2 then
-            -- 施法结束时通报
-            if not isSucceeded then return end
-        else
-            -- 施法开始时通报
-            if isSucceeded then return end
-        end
-        
-        local destination = L[string.format("spell_%s", spellID)] or ""
-        local messageTemplate = (announceTiming == 1) and L["PortalOpening"] or L["PortalOpened"]
-        local message = string.format(messageTemplate, destination)
-        sendMessage(message)
-        return
-    end
-
-    -- currentTime = time()
-    -- if currentTime - lastAnnounceTime <= 1 then
-    --     return
-    -- end
-    -- lastAnnounceTime = currentTime
 
     local onlyKeystone = getConfigByKey("OnlyKeystone", false)
     if onlyKeystone and not teleportData.keystone then return end
@@ -78,17 +48,21 @@ function TeleportAnnouncer:announceSpell(spellID, isSucceeded)
     local announceTiming = getConfigByKey("AnnounceTiming", 1)
     if announceTiming == 2 and not isSucceeded then return end
 
+    local now = GetTime()
+    for guid, timestamp in pairs(handledCasts) do
+        if now - timestamp > CAST_HISTORY_SECONDS then
+            handledCasts[guid] = nil
+        end
+    end
+    if castGUID and handledCasts[castGUID] then return end
+    -- Also remember throttled casts so their success event cannot announce later.
+    if castGUID then handledCasts[castGUID] = now end
+    if lastAnnounceTimes[spellID] and now - lastAnnounceTimes[spellID] < ANNOUNCE_INTERVAL then return end
+
     local doNotShowItem = getConfigByKey("DoNotShowItem", false)
 
-    local messageTemplateUse = announceTiming == 1 and L["UsingAndHeadingTo"] or L["UsedAndArrivedAt"]
-    local messageTemplateCast = announceTiming == 1 and L["CastingAndHeadingTo"] or L["CastAndArrivedAt"]
-    if isSucceeded and announceTiming == 1 then
-        local spellInfo = C_Spell_GetSpellInfo(spellID)
-        if not spellInfo then return end
-        if spellInfo.castTime ~= 0 then return end
-        messageTemplateUse = L["UsedAndArrivedAt"]
-        messageTemplateCast = L["CastAndArrivedAt"]
-    end
+    local messageTemplateUse = isSucceeded and L["UsedAndHeadingTo"] or L["UsingAndHeadingTo"]
+    local messageTemplateCast = isSucceeded and L["CastAndHeadingTo"] or L["CastingAndHeadingTo"]
 
     local message
     local destination = L[string.format("spell_%s", spellID)] or ""
@@ -97,15 +71,18 @@ function TeleportAnnouncer:announceSpell(spellID, isSucceeded)
             message = string.format(messageTemplateUse, TeleportAnnouncer.teleportItems[spellID], destination)
         elseif teleportData.item then
             local _, itemLink = C_Item_GetItemInfo(teleportData.item)
-            itemLink = itemLink or L["UnknownItem"]
-            message = string.format(messageTemplateUse, itemLink, destination)
+            if itemLink then
+                message = string.format(messageTemplateUse, itemLink, destination)
+            end
         end
     end
     if not message then
         local spellLink = C_Spell_GetSpellLink(spellID) or L["UnknownSpell"]
         message = string.format(messageTemplateCast, spellLink, destination)
     end
-    sendMessage(message)
+    if sendMessage(message) then
+        lastAnnounceTimes[spellID] = now
+    end
 end
 
 local frame = CreateFrame("Frame")
@@ -123,11 +100,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
     elseif event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_EQUIPMENT_CHANGED" then
         TeleportAnnouncer:buildTeleportItems()
+        if event == "PLAYER_ENTERING_WORLD" then
+            self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        end
     elseif event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_SUCCEEDED" then
         local unitTarget, castGUID, spellID = ...
         if unitTarget == "player" and castGUID then
-            TeleportAnnouncer:announceSpell(spellID, event == "UNIT_SPELLCAST_SUCCEEDED")
+            TeleportAnnouncer:announceSpell(spellID, event == "UNIT_SPELLCAST_SUCCEEDED", castGUID)
         end
     end
 end)
-

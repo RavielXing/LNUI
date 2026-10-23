@@ -1,6 +1,7 @@
 U1PLUG["minimapdifficulty"] = function()
 
 ------小地图显示副本难度-代码来自：EKE------
+------12.1.5 修复版：①未收录难度ID兜底显示官方名 ②公会队伍判定加固------
 
 local G = {}
 local _, playerClass = UnitClass("player")
@@ -84,7 +85,13 @@ local DifficultyTAG = {
     [153] = "海岛",
     [167] = "托加斯特",
     [205] = "追随者",
-    [208] = "地下堡"
+    [208] = "地下堡",
+    -- [12.1.5新增内容] Kith'ix 团本"故事模式"、Kindo'jan 迷宫、兽穴(World/普通/英雄/史诗)
+    -- 均使用了本表未收录的新难度ID（数值在 25 之上），未收录前会自动走下方
+    -- GetDifficultyInfo 官方本地化名称兜底，不再固定显示"挑战"。
+    -- 若想给它们补中文短标签：进对应副本后执行
+    --   /run print(select(3, GetInstanceInfo()))
+    -- 把打印出的难度ID按上面格式补进本表即可，例如 [xxx] = "迷宫",
 }
 
 -- 文本颜色常量
@@ -92,11 +99,17 @@ local COLOR_WHITE = {1, 1, 1}
 local COLOR_GREEN = {0.25, 1, 0.25}
 
 -- 判定是否为公会队伍。
--- 优先使用暴雪 API（如果当前版本仍存在）；否则手动统计同公会成员，
--- 达到队伍人数 80%（5人本4/5、10团8/10、25团20/25）视为公会队伍。
+-- [修复点2] 手动统计为主：12.x 暴雪收紧公会API后 IsInGuildParty 不可靠
+-- （缺失/报错/对超过25人的公会团队返回false 均有反馈），因此改为：
+--   IsInGuildParty 仅在返回 true 时直接采信（加速）；返回 false/nil/报错
+--   一律继续走下方手动统计（与暴雪公会成就口径一致：同公会 >= 队伍80%），
+--   且对任意人数团队（含 26 人以上的弹性团）都成立。
 local function IsGuildParty()
     if type(IsInGuildParty) == "function" then
-        return IsInGuildParty() and true or false
+        local ok, res = pcall(IsInGuildParty)
+        if ok and res then
+            return true
+        end
     end
 
     if not IsInGroup() then return false end
@@ -136,14 +149,27 @@ local function styleDifficulty(self)
     -- 避免进出副本事件风暴时每次都调用该 C API
     local mplus = ""
     if difficulty == 8 then
-        mplus = select(1, C_ChallengeMode.GetActiveKeystoneInfo()) or ""
+        -- pcall 兜底：防止暴雪后续改名/移除该 C API 时，本函数中途报错导致整帧标签空白
+        local ok, key = pcall(function() return select(1, C_ChallengeMode.GetActiveKeystoneInfo()) end)
+        mplus = ok and key or ""
     end
 
-    local tag = DifficultyTAG[difficulty] or "挑战"
+    -- [修复点1] 中文短标签优先；未收录的新难度ID（12.1.5 的迷宫/兽穴/故事模式等，
+    -- 数值在 25 之上）取官方本地化名称兜底，不再统一显示成"挑战"。
+    -- GetDifficultyInfo(id) 的第1个返回值即本地化难度名（如 zhCN 的"史诗"/"故事模式"）。
+    local tag = DifficultyTAG[difficulty]
+    if not tag then
+        local ok, name = pcall(GetDifficultyInfo, difficulty)
+        tag = (ok and name) or "挑战"
+    end
     if difficulty == 8 then
         tag = "大米" .. mplus
     elseif difficulty == 14 or difficulty == 15 or difficulty == 17 then
-        tag = num .. tag
+        -- num = GetInstanceInfo 第9个返回值 instanceGroupSize（弹性团实际人数，
+        -- 12.1.5 Kith'ix 史诗为 15~25 人弹性，老内容可到 26~30 人）。
+        -- 加 nil 防护：万一该返回值在某个版本为空，避免 "attempt to concatenate nil"
+        -- 报错导致整帧标签不刷新（表现为"不显示"）。
+        tag = (num and (num .. tag)) or tag
     end
 
     -- 每次刷新都实时查询公会队伍状态
@@ -212,6 +238,8 @@ Diff:SetScript("OnLeave", function(self)
 end)
 
 -- 注册事件
+-- [加固] GUILD_PARTY_STATE_UPDATED 若在 12.x 被移除，注册无效事件可能引发告警/报错，
+-- 用 C_EventUtils.IsEventValid 先校验；其余核心事件不变
 Diff:RegisterEvent("PLAYER_ENTERING_WORLD")
 Diff:RegisterEvent("PLAYER_DIFFICULTY_CHANGED")
 Diff:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
@@ -219,7 +247,9 @@ Diff:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 Diff:RegisterEvent("CHALLENGE_MODE_START")
 Diff:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 Diff:RegisterEvent("CHALLENGE_MODE_RESET")
-Diff:RegisterEvent("GUILD_PARTY_STATE_UPDATED")  -- 公会队伍状态变化（队员进出时及时刷新）
+if C_EventUtils and C_EventUtils.IsEventValid("GUILD_PARTY_STATE_UPDATED") then
+    Diff:RegisterEvent("GUILD_PARTY_STATE_UPDATED")  -- 公会队伍状态变化（队员进出时及时刷新）
+end
 Diff:RegisterEvent("GROUP_ROSTER_UPDATE")         -- 队伍成员变化时也刷新一次
 Diff:SetScript("OnEvent", styleDifficulty)
 

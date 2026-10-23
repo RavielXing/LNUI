@@ -108,6 +108,44 @@ local function lfgDispatchIsSuspended()
 		and availability:ShouldProcessLfgEvent() ~= true
 end
 
+local floatingStatusRefresh
+local floatingStatusReadOffsets = { 0, 0.2, 0.5, 1, 2, 5 }
+
+local function refreshFloatingApplicationStatus()
+	call(GF.FloatButton, "RefreshAlert")
+	if not (GF.FloatButton and GF.FloatButton.RefreshAlert
+		and C_Timer and type(C_Timer.NewTimer) == "function") then return end
+	-- Native applicant events can run before the active totals settle. Keep
+	-- recovery independent of the workspace and of management permissions.
+	-- Coalesce same-frame bursts; a later event starts a fresh bounded window.
+	local previous = floatingStatusRefresh
+	if previous and previous.index == 1 then return end
+	if previous then call(previous.timer, "Cancel") end
+	local batch = { index = 1 }
+	floatingStatusRefresh = batch
+	local function reread()
+		if floatingStatusRefresh ~= batch then return end
+		batch.timer = nil
+		if lfgDispatchIsSuspended() then
+			floatingStatusRefresh = nil
+			return
+		end
+		-- Only project current native counts. Never decrement a remembered
+		-- count or replay an old rejection over a newer application.
+		call(GF.FloatButton, "RefreshAlert")
+		if floatingStatusRefresh ~= batch then return end
+		batch.index = batch.index + 1
+		local offset = floatingStatusReadOffsets[batch.index]
+		if not offset then
+			floatingStatusRefresh = nil
+			return
+		end
+		batch.timer = C_Timer.NewTimer(
+			offset - floatingStatusReadOffsets[batch.index - 1], reread)
+	end
+	batch.timer = C_Timer.NewTimer(0, reread)
+end
+
 local function refreshAvailabilityProjection(snapshot)
 	-- Availability owns the chat-lockdown state and native-control release.
 	-- RuntimeLifecycle owns the recovery edge so leaving a restricted scene
@@ -496,7 +534,7 @@ function handlers.LFG_LIST_APPLICATION_STATUS_UPDATED(resultID, newStatus, oldSt
 	end
 	call(GF.FindGroupTab, "OnApplicationStatusUpdated", resultID, newStatus)
 	call(GF.JoinAnnounce, "OnApplicationStatusUpdated", resultID, newStatus)
-	call(GF.FloatButton, "RefreshAlert")
+	refreshFloatingApplicationStatus()
 	refreshCreateQueueHint()
 end
 
@@ -664,6 +702,7 @@ function handlers.LFG_LIST_APPLICANT_LIST_UPDATED()
 		"LFG_LIST_APPLICANT_LIST_UPDATED")
 	call(GF.MythicPlusCarpoolView, "OnApplicantRolesChanged",
 		"LFG_LIST_APPLICANT_LIST_UPDATED")
+	refreshFloatingApplicationStatus()
 	call(GF.RaidSeekingChatService, "OnApplicantsChanged")
 end
 
@@ -683,7 +722,7 @@ function handlers.LFG_LIST_APPLICANT_UPDATED(applicantID)
 	end
 	call(GF.MythicPlusCarpoolView, "OnApplicantRolesChanged",
 		"LFG_LIST_APPLICANT_UPDATED")
-	call(GF.FloatButton, "RefreshAlert")
+	refreshFloatingApplicationStatus()
 	call(GF.RaidSeekingChatService, "OnApplicantsChanged")
 end
 

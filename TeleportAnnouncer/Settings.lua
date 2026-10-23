@@ -46,18 +46,10 @@ function TeleportAnnouncer:prepareDBAndSettings()
             {
                 controlType = CONTROL_TYPE.CHECKBOX,
                 settingType = SETTING_TYPE.ADDON_VARIABLE,
-                name = L["AnnouncePortalName"],
-                tooltip = L["AnnouncePortalTooltip"],
-                key = "AnnouncePortal",
-                default = true
-            },
-            {
-                controlType = CONTROL_TYPE.CHECKBOX,
-                settingType = SETTING_TYPE.ADDON_VARIABLE,
                 name = L["OnlyKeystoneName"],
                 tooltip = L["OnlyKeystoneTooltip"],
                 key = "OnlyKeystone",
-                default = true--lnui
+                default = false
             },
             {
                 controlType = CONTROL_TYPE.CHECKBOX,
@@ -65,7 +57,7 @@ function TeleportAnnouncer:prepareDBAndSettings()
                 name = L["IgnoreHeartstoneName"],
                 tooltip = L["IgnoreHeartstoneTooltip"],
                 key = "IgnoreHeartstone",
-                default = false
+                default = true--lnui
             },
         }
     }
@@ -73,6 +65,10 @@ function TeleportAnnouncer:prepareDBAndSettings()
 
     _G.SLASH_TELEPORTANNOUNCER1 = "/ta";
     _G.SlashCmdList["TELEPORTANNOUNCER"] = function()
+        if InCombatLockdown() then
+            print("|cffff0000" .. ERR_NOT_IN_COMBAT .. "|r")
+            return
+        end
         Settings.OpenToCategory(category:GetID())
     end
 end

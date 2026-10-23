@@ -9,7 +9,8 @@
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
 ## Author: StormFX, JJSheets
-## Version: 12.1.0
+## Version: 12.1.5-Beta
+## OptionalDeps: Ace3, AceGUI-3.0_SFX-Widgets, LibDBIcon-1.0, LibDualSpec-1.0
 ## SavedVariables: MasqueDB
 ## Notes: A skinning engine for button-based add-ons.
 ## Notes-deDE: Eine Engine, um das Erscheinungsbild von schaltflächenbasierte Add-ons anzupassen.
@@ -33,7 +34,9 @@
 Libs\Libs.xml
 
 # Locales
-Locales\Locales.xml
+Locales\Locales.lua
+Locales\zhCN.lua [AllowLoadTextLocale zhCN]
+Locales\zhTW.lua [AllowLoadTextLocale zhTW]
 
 # Add-On
 Masque.lua

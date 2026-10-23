@@ -1,6 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\FrameXML\UI.xsd">
-    <Include file="Deprecated_10_0.lua"/>
     <CheckButton name="TabButtonTemplate" virtual="true" inherits="PanelTopTabButtonTemplate"/>
     <CheckButton name="OptionsCheckButtonTemplate" virtual="true" inherits="InterfaceOptionsCheckButtonTemplate"/>
     <Button name="OptionsButtonTemplate" inherits="UIPanelButtonTemplate" virtual="true"><Size x="90" y="21"/></Button>

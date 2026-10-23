@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 596
+    local version = 600
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,20 +226,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月22日更新内容][596版]：|r
-1.客人订单助手(DFCN_PatronOffers)升级到1.93
-2.冷却管理器(Coolinator)升级到163
-3.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.9
-4.魔兽集合石(GroupFinder)升级到3.0.12
-5.全职业天赋汇总(MurlokExport) 升级到20261021.031319
-6.姓名板助手(Platynator)升级到514
-7.任务导航线(WaypointUI)升级到1.7.4
-8.传送菜单(TeleportMenu)自行优化内存占用过高的的问题
-9.原生头像3D显示效果优化
-10.地图标记(HandyNotes)各模块升级到166
-11.大米路线规划(MythicDungeonTools)升级到6.3.10
-12.宠物战队(Rematch) 升级到6.0.0
-13.Cell团队框架(Cell)升级到312_MiliUI
+        content:SetText([[|cff19CCF9[2026年10月23日更新内容][600版]：|r
+1.客人订单助手(DFCN_PatronOffers)升级到1.94
+2.库文件(!!!Libs)升级到20261022
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.2
+4.魔兽集合石(GroupFinder)升级到3.0.13
+5.商人界面扩展(Krowi_ExtendedVendorUI)升级到24.0
+6.按钮美化(Masque)升级到12.1.5-Beta
+7.全职业天赋汇总(MurlokExport) 升级到20261022.031142
+8.大米路线规划(MythicDungeonTools)升级到6.3.16
+9.装备比较评分(Pawn)升级到2.14.0
+10.老农工具箱(LNui)升级到20261022
+11.坐骑收集日志(MCL)升级到3.13.10
+12.CD就绪(CooldownDone)升级到2.1.0
+13.传送门通报(TeleportAnnouncer)升级到1.9.0
+14.世界任务增强(WorldQuestTab)尝试解决任务列表卡进度的污染问题
+|cff959697  -- 任务列表卡进度的根源在暴雪（ShouldShowMawBuffs`无保护读取光环），任何插件污染到任务列表更新链都会触发。本次修复确保(WorldQuestTab)不再成为污染源；若任务列表仍偶发卡住，那是其他插件或宏触发的暴雪bug，/RL重载界面即可恢复|r
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

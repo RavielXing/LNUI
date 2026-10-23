@@ -319,8 +319,6 @@ local function UpdateTargetFrameSpecialEffects()
                       TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and 
                       TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
     if not healthBar then return end
-    local bossPortrait = TargetFrame.TargetFrameContainer and 
-                         TargetFrame.TargetFrameContainer.BossPortraitFrameTexture
 
     if UnitExists(unit) and UnitIsPlayer(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
         local classColor = GetClassColor(unit)
@@ -329,19 +327,6 @@ local function UpdateTargetFrameSpecialEffects()
             if targetBackgroundTexture then
                 targetBackgroundTexture:SetColorTexture(r, g, b, 1)
             end
-            if bossPortrait then
-                bossPortrait:SetAtlas("UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold", 
-                                       TextureKitConstants and TextureKitConstants.UseAtlasSize)
-                bossPortrait:SetPoint("TOPRIGHT", -11, -8)
-                bossPortrait:Show()
-                bossPortrait:SetDesaturated(true)
-                bossPortrait:SetVertexColor(r, g, b, 1)
-            end
-        end
-    else
-        if bossPortrait then
-            bossPortrait:SetDesaturated(false)
-            bossPortrait:SetVertexColor(1, 1, 1, 1)
         end
     end
 end
@@ -462,7 +447,6 @@ local function ColorUnitHealthBar(unit)
 end
 
 -- === 添加职业图标及点击交易功能 ===
--- 修改：在PVP环境下自动禁用此功能
 local function AddTradeIconToTargetFrame()
     if not TargetFrame then return end
     

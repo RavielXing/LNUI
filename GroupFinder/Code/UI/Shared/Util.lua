@@ -5342,9 +5342,11 @@ function GF.UI.PlayPopupOpenAnimation(frame, options)
 		GF.UI.InstallPopupSounds(frame, options)
 		GF.UI.SetPopupSoundShown(frame, true, options)
 	end
-	-- A window's contents inherit its one alpha/position timeline. Native
-	-- menus and satellite windows outside that tree retain their own reveal.
-	if inheritsWindowFloatMotion(frame) then
+	-- Ordinary contents inherit the window's reveal. Hover flyouts open later
+	-- as independent surfaces even when their parent is the main window.
+	if not (type(options) == "table" and options.preset == "flyout")
+		and inheritsWindowFloatMotion(frame)
+	then
 		return false
 	end
 	local state = popupOpenAnimations[frame]

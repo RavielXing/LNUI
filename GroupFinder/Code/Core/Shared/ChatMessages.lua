@@ -75,16 +75,16 @@ function GF.ShowLoginMessage()
 	-- selected. These two short records do not load another full resource set.
 	local L
 	if localeKey == "zhCN" then
-		L = { ADDON_NAME = "魔兽集合石", LOGIN_COMMUNITY_MESSAGE = "拒绝无谓争吵，回归理性探讨；共同抵制 NGA，让社区重归清朗。" }
+		L = { ADDON_NAME = "魔兽集合石", LOGIN_COMMUNITY_MESSAGE = "网暴不参与，谣言不传递；远离 NGA，从你我做起！" }
 	elseif localeKey == "zhTW" then
-		L = { ADDON_NAME = "魔獸集合石", LOGIN_COMMUNITY_MESSAGE = "拒絕無謂爭吵，回歸理性探討；共同抵制 NGA，讓社區重歸清朗。" }
+		L = { ADDON_NAME = "魔獸集合石", LOGIN_COMMUNITY_MESSAGE = "網暴不參與，謠言不傳遞；遠離 NGA，從你我做起！" }
 	end
 	local message = L and L.LOGIN_COMMUNITY_MESSAGE
 	local frame = DEFAULT_CHAT_FRAME
 	if not message or message == "" or not (frame and frame.AddMessage) then
 		return false
 	end
-	local text = colorWrap(GF.CHAT_ADDON_PREFIX_COLOR_CODE, "【" .. L.ADDON_NAME .. "】")
+	local text = colorWrap(GF.CHAT_ADDON_PREFIX_COLOR_CODE, "[" .. L.ADDON_NAME .. "] ")
 		.. colorWrap("|cff00e5ff", message)
 	frame:AddMessage(text)
 	return true

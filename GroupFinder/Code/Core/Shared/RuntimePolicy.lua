@@ -1,5 +1,6 @@
 local _, GF = ...
 local Lib = LibStub and LibStub:GetLibrary("LibGaicasAccessPolicy-1.0", true)
+if Lib and (type(Lib.CODE_VERSION) ~= "number" or Lib.CODE_VERSION < 2) then Lib = nil end
 local Policy = {}
 GF.RuntimePolicy = Policy
 

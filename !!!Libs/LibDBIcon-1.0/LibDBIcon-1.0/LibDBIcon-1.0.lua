@@ -1,5 +1,12 @@
+--@curseforge-project-slug: libdbicon-1-0@
+-----------------------------------------------------------------------
+-- LibDBIcon-1.0
+--
+-- Allows addons to easily create a lightweight minimap icon as an alternative to heavier LDB displays.
+--
+
 local DBICON10 = "LibDBIcon-1.0"
-local DBICON10_MINOR = 56
+local DBICON10_MINOR = 57 -- Bump on changes
 if not LibStub then error(DBICON10 .. " requires LibStub.") end
 local ldb = LibStub("LibDataBroker-1.1", true)
 if not ldb then error(DBICON10 .. " requires LibDataBroker-1.1.") end
@@ -308,6 +315,8 @@ local function createButton(name, object, db, customCompartmentIcon)
 	lib.callbacks:Fire("LibDBIcon_IconCreated", button, name) -- Fire 'Icon Created' callback
 end
 
+-- Wait a bit with the initial positioning to let any GetMinimapShape addons
+-- load up.
 if not lib.loggedIn then
 	local frame = CreateFrame("Frame")
 	frame:SetScript("OnEvent", function(self)
@@ -346,6 +355,10 @@ do
 	Minimap:HookScript("OnEnter", OnMinimapEnter)
 	Minimap:HookScript("OnLeave", OnMinimapLeave)
 end
+
+--------------------------------------------------------------------------------
+-- Button API
+--
 
 function lib:Register(name, object, db, customCompartmentIcon)
 	if not object.icon then error("Can't register LDB objects without icons set!") end
@@ -481,10 +494,11 @@ end
 function lib:ResetButtonHighlightTexture(name)
 	local button = lib:GetMinimapButton(name)
 	if button then
-		button:SetHighlightTexture(136477)
+		button:SetHighlightTexture(136477) --"Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
 	end
 end
 
+-- Border configuration
 function lib:RemoveButtonBorder(name)
 	local button = lib:GetMinimapButton(name)
 	if button.border then
@@ -515,8 +529,8 @@ function lib:ResetButtonBorder(name)
 		button.border:Show()
 		button.border:ClearAllPoints()
 		button.border:SetPoint("TOPLEFT", 0, 0)
-		button.border:SetTexture(136430)
-		if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		button.border:SetTexture(136430) --"Interface\\Minimap\\MiniMap-TrackingBorder"
+		if lib:IsButtonCompartmentAvailable() then
 			button.border:SetSize(50, 50)
 		else
 			button.border:SetSize(53, 53)
@@ -554,8 +568,8 @@ function lib:ResetButtonBackground(name)
 	if button.background then
 		button.background:Show()
 		button.background:ClearAllPoints()
-		button.background:SetTexture(136467)
-		if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		button.background:SetTexture(136467) --"Interface\\Minimap\\UI-Minimap-Background"
+		if lib:IsButtonCompartmentAvailable() then
 			button.background:SetSize(24, 24)
 			button.background:SetPoint("CENTER", 0, 0)
 		else
@@ -565,6 +579,7 @@ function lib:ResetButtonBackground(name)
 	end
 end
 
+-- Icon Configuration
 function lib:SetButtonIcon(name, iconTexture, size, framePoint, offsetX, offsetY)
 	local button = lib:GetMinimapButton(name)
 	if button.icon then
@@ -589,7 +604,7 @@ function lib:ResetButtonIcon(name)
 		button.icon:UpdateCoord()
 		local r, g, b = button.icon:GetVertexColor()
 		button.icon:SetVertexColor(button.dataObject.iconR or r, button.dataObject.iconG or g, button.dataObject.iconB or b)
-		if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		if lib:IsButtonCompartmentAvailable() then
 			button.icon:SetSize(18, 18)
 			button.icon:ClearAllPoints()
 			button.icon:SetPoint("CENTER")
@@ -601,9 +616,17 @@ function lib:ResetButtonIcon(name)
 	end
 end
 
-function lib:IsButtonCompartmentAvailable()
-	if AddonCompartmentFrame then
+--------------------------------------------------------------------------------
+-- Addon Compartment API
+--
+
+if AddonCompartmentFrame then
+	function lib:IsButtonCompartmentAvailable()
 		return true
+	end
+else
+	function lib:IsButtonCompartmentAvailable()
+		return false
 	end
 end
 
@@ -658,6 +681,10 @@ function lib:RemoveButtonFromCompartment(buttonName)
 	end
 end
 
+--------------------------------------------------------------------------------
+-- Upgrades
+--
+
 for name, button in next, lib.objects do
 	local db = button.db
 	if not db or not db.lock then
@@ -681,8 +708,8 @@ for name, button in next, lib.objects do
 		button.fadeOut:SetToFinalAlpha(true)
 	end
 end
-lib:SetButtonRadius(lib.radius)
-if lib.notCreated then
+lib:SetButtonRadius(lib.radius) -- Upgrade to 40
+if lib.notCreated then -- Upgrade to 50
 	for name in next, lib.notCreated do
 		createButton(name, lib.notCreated[name][1], lib.notCreated[name][2])
 	end

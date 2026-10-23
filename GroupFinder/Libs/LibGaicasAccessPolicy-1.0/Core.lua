@@ -1,5 +1,5 @@
 -- Shared, release-bound character access policy. No SavedVariables or network traffic.
-local MAJOR, MINOR = "LibGaicasAccessPolicy-1.0", 1
+local MAJOR, MINOR = "LibGaicasAccessPolicy-1.0", 2
 if not LibStub or type(LibStub.NewLibrary) ~= "function" then return end
 local Lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not Lib then return end
@@ -221,32 +221,55 @@ function Lib:HashIdentity(identity)
 end
 
 local DATASET = "gaicas-character-realm-v1"
+local CONTEXT = "gaicas.com/addon-access-policy"
+local MINIMUM_REVISION = 2026102102
+local signatureCache = {}
 local function integer(value)
     return type(value) == "number" and value >= 0 and value < 9007199254740992
         and value == math.floor(value)
 end
 
+local function digestString(value, length)
+    return type(value) == "string" and #value == length and not value:find("[^0-9a-f]")
+end
+local function decimal(value) return string.format("%.0f", value) end
 function Lib:ValidateSnapshot(data)
-    if type(data) ~= "table" or data.dataset ~= DATASET or data.schema ~= 1
-        or not integer(data.revision) or not integer(data.minimumCode)
+    if type(data) ~= "table" or data.dataset ~= DATASET or data.schema ~= 2
+        or data.context ~= CONTEXT or data.algorithm ~= "RSA-PSS-SHA256-2048"
+        or not integer(data.revision) or data.revision < MINIMUM_REVISION
+        or not integer(data.minimumCode) or data.minimumCode < 2
         or data.minimumCode > self.CODE_VERSION or type(data.label) ~= "string"
-        or not integer(data.count) or type(data.entries) ~= "table" then
+        or #data.label < 1 or #data.label > 40 or data.label:find("[^0-9A-Za-z._-]")
+        or not integer(data.count) or data.count > 2048 or type(data.entries) ~= "table"
+        or not digestString(data.setDigest, 64) or not digestString(data.manifestDigest, 64)
+        or not digestString(data.signature, 512) or type(data.keyId) ~= "string" then
         return false, "unsupported-policy-format"
     end
+    if type(self.GetTrustedKey) ~= "function" or type(self.VerifyRSAPSS) ~= "function"
+        or self.signatureVerifierVersion ~= 2 then return false, "signature-verifier-missing" end
+    local key = self:GetTrustedKey(data.keyId)
+    if not key then return false, "untrusted-signing-key" end
     local entries = {}
     for digest, enabled in pairs(data.entries) do
-        if type(digest) ~= "string" or #digest ~= 64 or digest:find("[^0-9a-f]")
-            or enabled ~= true then return false, "invalid-entry" end
+        if not digestString(digest, 64) or enabled ~= true then return false, "invalid-entry" end
         entries[#entries + 1] = digest
+        if #entries > 2048 then return false, "too-many-entries" end
     end
     if #entries ~= data.count then return false, "entry-count-mismatch" end
     table.sort(entries)
     local digest, reason = self:SHA256(table.concat(entries))
     if not digest then return false, reason end
     if digest ~= data.setDigest then return false, "entry-set-mismatch" end
-    local manifest = table.concat({data.dataset, data.schema, data.revision,
-        data.label, data.minimumCode, data.count, data.setDigest}, "\n")
+    local manifest = table.concat({data.context, decimal(data.schema), data.dataset,
+        decimal(data.revision), data.label, decimal(data.minimumCode), decimal(data.count),
+        data.setDigest, data.keyId, data.algorithm}, "\n")
     if self:SHA256(manifest) ~= data.manifestDigest then return false, "manifest-mismatch" end
+    local proof = manifest .. data.signature .. key
+    if not signatureCache[proof] then
+        if not self:VerifyRSAPSS(key, data.signature, manifest) then return false, "invalid-policy-signature" end
+        -- Verification is once per distinct authenticated payload, not per addon.
+        if not signatureCache.full then signatureCache[proof] = true; signatureCache.full = true end
+    end
     return true
 end
 
@@ -259,7 +282,7 @@ function Lib:RegisterSnapshot(provider, data)
     end
     local copy = {}
     for _, key in ipairs({"dataset", "schema", "revision", "label", "minimumCode",
-        "count", "setDigest", "manifestDigest"}) do copy[key] = data[key] end
+        "count", "setDigest", "manifestDigest", "context", "algorithm", "keyId", "signature"}) do copy[key] = data[key] end
     if type(data.entries) == "table" then
         copy.entries = {}
         for key, value in pairs(data.entries) do copy.entries[key] = value end
@@ -284,30 +307,42 @@ local function selectSnapshot()
     local selected
     for _, candidate in ipairs(S.candidates) do
         local data = candidate.data
-        if not integer(data.revision) then return nil, "invalid-policy-revision" end
-        if not selected or data.revision > selected.revision then selected = data end
-    end
-    if not selected then return nil, "missing-policy-data" end
-    for _, candidate in ipairs(S.candidates) do
-        local data = candidate.data
-        if data.revision == selected.revision then
+        -- Legacy unsigned copies cannot authorize, outrank, or poison a signed set.
+        if data.schema ~= 1 then
             local valid, reason = Lib:ValidateSnapshot(data)
             if not valid then return nil, reason end
-            if data.manifestDigest ~= selected.manifestDigest then return nil, "policy-version-conflict" end
+            if not selected or data.revision > selected.revision then selected = data
+            elseif data.revision == selected.revision and data.manifestDigest ~= selected.manifestDigest then
+                return nil, "policy-version-conflict"
+            end
         end
     end
+    if not selected then return nil, "missing-signed-policy" end
     return selected
 end
 
 local function inCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() == true
+    if type(InCombatLockdown) ~= "function" then return true end
+    local ok, value = pcall(InCombatLockdown)
+    if not ok then return true end
+    if type(issecretvalue) == "function" then
+        local readable, secret = pcall(issecretvalue, value)
+        if not readable or secret == true then return true end
+    end
+    if type(canaccessvalue) == "function" then
+        local readable, accessible = pcall(canaccessvalue, value)
+        if not readable or accessible == false then return true end
+    end
+    return value ~= false and value ~= nil
 end
 
 function Lib:GetStatus(addon)
     local client = addon and S.clients[addon]
+    if S.frozen and S.snapshot and S.snapshot.schema ~= 2 then return "invalid", "reload-required" end
     if client and client.failure then return "invalid", client.failure end
     if addon and S.lateProviders and S.lateProviders[addon] then return "invalid", "reload-required" end
-    if S.status == "allowed" and client and client.outOfCombat and inCombat() and not client.delivered then
+    if client and ((S.status == "allowed" and client.outOfCombat) or (S.status == "denied" and client.deferDenied))
+        and not client.delivered and inCombat() then
         return "pending", "combat-initialization-deferred"
     end
     return S.status, S.reason
@@ -354,7 +389,7 @@ function Lib:RegisterAddon(addon, options)
         "Access policy requires an addon ID and an onReady callback")
     if S.clients[addon] then return false end
     S.clients[addon] = {callback = options.onReady, outOfCombat = options.outOfCombat == true,
-        title = options.title or addon, icon = options.icon}
+        title = options.title or addon, icon = options.icon, deferDenied = options.deferDenied == true, collectionOnly = options.collectionOnly == true}
     S.order[#S.order + 1] = addon
     if S.status ~= "pending" then deliver() end
     return true

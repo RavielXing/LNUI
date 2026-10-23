@@ -9,6 +9,7 @@ local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 local GetClassAtlas = GetClassAtlas
 local UpdateArenaOpponentSpecDisplay = UnitFrameUtil and UnitFrameUtil.UpdateArenaOpponentSpecDisplay
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
+local GetBoundArenaOpponent = BattleGroundEnemies.GetBoundArenaOpponent
 
 local generalDefaults = {
   showSpecIfExists = true,
@@ -252,6 +253,12 @@ local function attachToPlayerButton(playerButton)
       return false
     end
 
+    if GetBoundArenaOpponent(BattleGroundEnemies, unitID) == playerButton then
+      self.LiveCCVerifiedUnit = unitID
+      self:SetLiveCCUnit(unitID, forceRefresh)
+      return true
+    end
+
     local expectedName = playerButton.PlayerDetails and playerButton.PlayerDetails.PlayerName
     local exactName = BattleGroundEnemies:GetCanonicalUnitName(unitID)
     local expectedNameIsUsable = type(expectedName) == "string"
@@ -323,8 +330,8 @@ local function attachToPlayerButton(playerButton)
       frame.PriorityIcon:Show()
       local iconToShow = highestPrioritySpell.icon or GetSpellTexture(118)
       frame.PriorityIcon:SetTexture(iconToShow)
-      frame.Cooldown:SetCooldown(
-        highestPrioritySpell.expirationTime - highestPrioritySpell.duration,
+      frame.Cooldown:SetCooldownFromExpirationTime(
+        highestPrioritySpell.expirationTime,
         highestPrioritySpell.duration
       )
     else

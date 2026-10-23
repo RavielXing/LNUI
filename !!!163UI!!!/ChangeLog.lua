@@ -59,7 +59,24 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月22日更新内容][596版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月23日更新内容][600版]：|r
+1.客人订单助手(DFCN_PatronOffers)升级到1.94
+2.库文件(!!!Libs)升级到20261022
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.2
+4.魔兽集合石(GroupFinder)升级到3.0.13
+5.商人界面扩展(Krowi_ExtendedVendorUI)升级到24.0
+6.按钮美化(Masque)升级到12.1.5-Beta
+7.全职业天赋汇总(MurlokExport) 升级到20261022.031142
+8.大米路线规划(MythicDungeonTools)升级到6.3.16
+9.装备比较评分(Pawn)升级到2.14.0
+10.老农工具箱(LNui)升级到20261022
+11.坐骑收集日志(MCL)升级到3.13.10
+12.CD就绪(CooldownDone)升级到2.1.0
+13.传送门通报(TeleportAnnouncer)升级到1.9.0
+14.世界任务增强(WorldQuestTab)尝试解决任务列表卡进度的污染问题
+|cff959697  -- 任务列表卡进度的根源在暴雪（ShouldShowMawBuffs`无保护读取光环），任何插件污染到任务列表更新链都会触发。本次修复确保(WorldQuestTab)不再成为污染源；若任务列表仍偶发卡住，那是其他插件或宏触发的暴雪bug，/RL重载界面即可恢复|r
+
+|cff19CCF9[2026年10月22日更新内容][596-599版]：|r
 1.客人订单助手(DFCN_PatronOffers)升级到1.93
 2.冷却管理器(Coolinator)升级到163
 3.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.9

@@ -6,6 +6,7 @@ CooldownDone.auras = {}
 CooldownDone.addedAuras = {}
 CooldownDone.auraSoundIDs = {}
 CooldownDone.cooldownFrames = {}
+CooldownDone.pendingCooldownUpdates = {}
 CooldownDone.Locale = {}
 CooldownDone.specialSpellIdGroups = {
     [-1] = {
@@ -42,7 +43,7 @@ local function prepareDB()
 end
 
 function CooldownDone:debug(val)
-    if not CooldownDoneDB or not CooldownDoneDB["CooldownDone.debug"] then return end
+    if true or not CooldownDoneDB or not CooldownDoneDB["CooldownDone.debug"] then return end
     print("CDD(" .. GetTime() .. "): " .. val)
 end
 
@@ -66,10 +67,10 @@ function CooldownDone:getPlayerSpellBookSpells()
             end
         end
     end
-    table.sort(self.spellBookSpells, function(a, b) return a.name:lower() < b.name:lower() end)
 end
 
 local function addAuraSound(trigger, spellID, soundFileIDOrName)
+    if CooldownDoneDB and CooldownDoneDB["CooldownDone.enable"] == false then return end
     if soundFileIDOrName == nil or soundFileIDOrName == "" then
         return
     end
@@ -94,6 +95,15 @@ function CooldownDone:getAuras()
         C_UnitAuras_RemoveAuraSound(auraSoundID)
     end
     table.wipe(self.auraSoundIDs)
+    local pendingSounds = {}
+    local function queueAuraSound(trigger, spellID, value, sourceID)
+        local key = tostring(trigger) .. "-" .. spellID
+        local previous = pendingSounds[key]
+        if not previous or sourceID == spellID or
+            (previous.sourceID ~= spellID and sourceID > previous.sourceID) then
+            pendingSounds[key] = {trigger = trigger, spellID = spellID, value = value, sourceID = sourceID}
+        end
+    end
     local auraID, showAuraID
     for k, v in pairs(CooldownDoneCharDB) do
         auraID = tonumber(k:match("CooldownDone.aura.([-]?[%d]+).name"))
@@ -108,10 +118,10 @@ function CooldownDone:getAuras()
             end
             if self.specialSpellIdGroups[auraID] then
                 for _, innerAuraID in pairs(self.specialSpellIdGroups[auraID]) do
-                    addAuraSound(Enum_UnitAuraSoundTrigger_Removed, innerAuraID, v)
+                    queueAuraSound(Enum_UnitAuraSoundTrigger_Removed, innerAuraID, v, auraID)
                 end
             else
-                addAuraSound(Enum_UnitAuraSoundTrigger_Removed, auraID, v)
+                queueAuraSound(Enum_UnitAuraSoundTrigger_Removed, auraID, v, auraID)
             end
         end
         auraID = tonumber(k:match("CooldownDone.addedaura.([-]?[%d]+).name"))
@@ -126,12 +136,15 @@ function CooldownDone:getAuras()
             end
             if self.specialSpellIdGroups[auraID] then
                 for _, innerAuraID in pairs(self.specialSpellIdGroups[auraID]) do
-                    addAuraSound(Enum_UnitAuraSoundTrigger_Added, innerAuraID, v)
+                    queueAuraSound(Enum_UnitAuraSoundTrigger_Added, innerAuraID, v, auraID)
                 end
             else
-                addAuraSound(Enum_UnitAuraSoundTrigger_Added, auraID, v)
+                queueAuraSound(Enum_UnitAuraSoundTrigger_Added, auraID, v, auraID)
             end
         end
+    end
+    for _, sound in pairs(pendingSounds) do
+        addAuraSound(sound.trigger, sound.spellID, sound.value)
     end
 end
 
@@ -146,7 +159,7 @@ function CooldownDone:getEquippedItemSpells(prepareSettings)
     end
     for containerIndex = BACKPACK_CONTAINER, NUM_BAG_SLOTS do
         for slotIndex = 1, C_Container.GetContainerNumSlots(containerIndex) do
-            itemID = C_Container.GetContainerItemID(containerIndex, slotIndex)
+            local itemID = C_Container.GetContainerItemID(containerIndex, slotIndex)
             if itemID then
                 table.insert(itemIDs, {itemID = itemID, from = "container"})
             end
@@ -171,7 +184,6 @@ function CooldownDone:getEquippedItemSpells(prepareSettings)
             end
             itemLoadCount = itemLoadCount + 1
             if itemLoadCount >= #itemIDs then
-                table.sort(self.equippedItemSpells, function(a, b) return a.name:lower() < b.name:lower() end)
                 if prepareSettings then
                     self:prepareSettings()
                 end
@@ -215,15 +227,38 @@ function CooldownDone:speakTTS(text, typeStr)
     C_VoiceChat_SpeakText(ttsVoiceID, textPrepend .. " " .. text .. " " .. textAppend, ttsRate, ttsVolume, true)
 end
 
-function CooldownDone:UNIT_SPELLCAST_SUCCEEDED(spellID, immediately)
+function CooldownDone:cancelCooldown(spellID)
+    self.pendingCooldownUpdates[spellID] = nil
+    local cooldownFrame = self.cooldownFrames[spellID]
+    if cooldownFrame then
+        cooldownFrame.chargeDoneToken = nil
+        cooldownFrame.chargeWasRecharging = nil
+        cooldownFrame.chargeWasUnavailable = nil
+        cooldownFrame:SetScript("OnCooldownDone", nil)
+        cooldownFrame:Clear()
+    end
+end
+
+function CooldownDone:onEnableChanged(enabled)
+    self:getAuras()
+    if not enabled then
+        table.wipe(self.pendingCooldownUpdates)
+        for spellID in pairs(self.cooldownFrames) do
+            self:cancelCooldown(spellID)
+        end
+    end
+end
+
+function CooldownDone:UNIT_SPELLCAST_SUCCEEDED(spellID, immediately, fromChargeUpdate)
     if not CooldownDoneDB or not CooldownDoneDB["CooldownDone.enable"] then return end
     local key = string.format("CooldownDone.spell.%s.enable", spellID)
     if not CooldownDoneCharDB or not CooldownDoneCharDB[key] then return end
 
     local function setCooldown(spellID)
+        if not CooldownDoneDB["CooldownDone.enable"] or not CooldownDoneCharDB[key] then return end
         local isEquippedItemSpell, isChargedSpell = false, false
         local name = ""
-        local spellCooldownDuration
+        local spellCooldownDuration, chargeInfo
         for _, spell in pairs(self.equippedItemSpells) do
             if tonumber(spellID) == tonumber(spell.id) then
                 isEquippedItemSpell = true
@@ -236,13 +271,38 @@ function CooldownDone:UNIT_SPELLCAST_SUCCEEDED(spellID, immediately)
         end
         if not isEquippedItemSpell then
             local spellChargeDuration = C_Spell_GetSpellChargeDuration(spellID)
-            if spellChargeDuration then
+            chargeInfo = spellChargeDuration and C_Spell.GetSpellCharges(spellID)
+            if spellChargeDuration and chargeInfo and chargeInfo.maxCharges > 1 then
                 isChargedSpell = true
                 spellCooldownDuration = spellChargeDuration
             else
-                spellCooldownDuration = C_Spell_GetSpellCooldownDuration(spellID)
+                spellCooldownDuration = C_Spell_GetSpellCooldownDuration(spellID, true)
             end
             name = C_Spell_GetSpellName(spellID) or L["UnknownSpell"]
+            local trackedFrame = self.cooldownFrames[spellID]
+            if fromChargeUpdate and isChargedSpell and trackedFrame
+                and trackedFrame:GetScript("OnCooldownDone") then
+                local cooldownInfo = C_Spell.GetSpellCooldown(spellID)
+                if (trackedFrame.chargeWasUnavailable and cooldownInfo and not cooldownInfo.isActive)
+                    or (trackedFrame.chargeWasRecharging and not chargeInfo.isActive) then
+                    trackedFrame:GetScript("OnCooldownDone")(trackedFrame)
+                    return
+                end
+            end
+            if immediately and not isChargedSpell and trackedFrame
+                and trackedFrame:GetScript("OnCooldownDone") then
+                local cooldownInfo = C_Spell.GetSpellCooldown(spellID)
+                if cooldownInfo and not cooldownInfo.isActive then
+                    local onCooldownDone = trackedFrame:GetScript("OnCooldownDone")
+                    onCooldownDone(trackedFrame)
+                    self:cancelCooldown(spellID)
+                    return
+                end
+            end
+        end
+        if not spellCooldownDuration then
+            self:cancelCooldown(spellID)
+            return
         end
         local keyName = string.format("CooldownDone.spell.%s.name", spellID)
         if CooldownDoneCharDB and CooldownDoneCharDB[keyName] and CooldownDoneCharDB[keyName] ~= "" then
@@ -255,25 +315,45 @@ function CooldownDone:UNIT_SPELLCAST_SUCCEEDED(spellID, immediately)
             self.cooldownFrames[spellID]:SetHideCountdownNumbers(true)
             self.cooldownFrames[spellID]:SetSize(1, 1)
             self.cooldownFrames[spellID]:SetAlpha(0)
-            self.cooldownFrames[spellID]:Hide()
+            self.cooldownFrames[spellID]:SetPoint("TOPLEFT", UIParent, "TOPLEFT")
         end
         local cooldownFrame = self.cooldownFrames[spellID]
+        local function onCooldownDone()
+            cooldownFrame:SetScript("OnCooldownDone", nil)
+            if CooldownDoneCharDB[key] then
+                self:speakTTS(cooldownFrame.CooldownDoneTTSName)
+            end
+            if isChargedSpell then
+                cooldownFrame.chargeWasUnavailable = nil
+                local doneToken = {}
+                cooldownFrame.chargeDoneToken = doneToken
+                C_Timer.After(0.02, function()
+                    if cooldownFrame.chargeDoneToken ~= doneToken then return end
+                    cooldownFrame.chargeDoneToken = nil
+                    local currentInfo = C_Spell.GetSpellCharges(spellID)
+                    if currentInfo and currentInfo.isActive then
+                        self:UNIT_SPELLCAST_SUCCEEDED(spellID, true)
+                    end
+                end)
+            end
+        end
         cooldownFrame.isChargedSpell = isChargedSpell
         cooldownFrame.CooldownDoneTTSName = name
+        cooldownFrame.chargeDoneToken = nil
+        cooldownFrame.chargeWasRecharging = isChargedSpell and chargeInfo.isActive or nil
+        if not isChargedSpell then cooldownFrame.chargeWasUnavailable = nil end
+        cooldownFrame:SetScript("OnCooldownDone", nil)
         cooldownFrame:Clear()
         cooldownFrame:SetCooldownFromDurationObject(spellCooldownDuration, true)
-        if not cooldownFrame:IsVisible() and cooldownFrame:GetScript("OnCooldownDone") then
-            self:speakTTS(cooldownFrame.CooldownDoneTTSName)
-            cooldownFrame:SetScript("OnCooldownDone", nil)
-        else
-            cooldownFrame:SetScript("OnCooldownDone", function()
-                self:speakTTS(cooldownFrame.CooldownDoneTTSName)
-                cooldownFrame:SetScript("OnCooldownDone", nil)
-            end)
-        end
+        cooldownFrame:Show()
+        cooldownFrame:SetScript("OnCooldownDone", onCooldownDone)
     end
 
+    local token = {}
+    self.pendingCooldownUpdates[spellID] = token
     C_Timer.After(immediately and 0.01 or 0.5, function()
+        if self.pendingCooldownUpdates[spellID] ~= token then return end
+        self.pendingCooldownUpdates[spellID] = nil
         setCooldown(spellID)
     end)
 end
@@ -283,30 +363,28 @@ function CooldownDone:SPELL_UPDATE_COOLDOWN(spellID)
     if spellID then
         local key = string.format("CooldownDone.spell.%s.enable", spellID)
         if not CooldownDoneCharDB[key] then return end
+        local cooldownInfo = C_Spell.GetSpellCooldown(spellID)
+        if cooldownInfo and cooldownInfo.isOnGCD then return end
         CooldownDone:debug("SUC " .. spellID)
-        if self.cooldownFrames[spellID] then
-            if self.cooldownFrames[spellID]:GetScript("OnCooldownDone") then
-                self:UNIT_SPELLCAST_SUCCEEDED(spellID, true)
-            end
+        local cooldownFrame = self.cooldownFrames[spellID]
+        if cooldownFrame and cooldownFrame.isChargedSpell and cooldownInfo
+            and cooldownInfo.isActive then
+            cooldownFrame.chargeWasUnavailable = true
+        end
+        if cooldownFrame and cooldownFrame:GetScript("OnCooldownDone") then
+            self:UNIT_SPELLCAST_SUCCEEDED(spellID, true, cooldownFrame.isChargedSpell)
         end
         return
     end
 end
 
 function CooldownDone:SPELL_UPDATE_CHARGES()
+    if not CooldownDoneDB or not CooldownDoneDB["CooldownDone.enable"] then return end
     if not CooldownDoneCharDB then return end
-    for k, v in pairs(CooldownDoneCharDB) do
-        if v then
-            local spellID = k:match("CooldownDone.spell.([%d]+).enable")
-            if spellID and tonumber(spellID) > 0 then
-                spellID = tonumber(spellID)
-                if self.cooldownFrames[spellID] then
-                    CooldownDone:debug("SUCH " .. spellID)
-                    if self.cooldownFrames[spellID].isChargedSpell and self.cooldownFrames[spellID]:GetScript("OnCooldownDone") then
-                        self:UNIT_SPELLCAST_SUCCEEDED(spellID, true)
-                    end
-                end
-            end
+    for spellID, cooldownFrame in pairs(self.cooldownFrames) do
+        if cooldownFrame.isChargedSpell
+            and cooldownFrame:GetScript("OnCooldownDone") then
+            self:UNIT_SPELLCAST_SUCCEEDED(spellID, true, true)
         end
     end
 end

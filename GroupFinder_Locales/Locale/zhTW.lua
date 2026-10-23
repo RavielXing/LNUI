@@ -371,7 +371,7 @@ GF.locale_zhTW = {
 	BINDING_RAID_SQUARE = "求組廣場",
 	ADDON_NAME = "魔獸集合石",
 	LOGIN_COMMUNITY_MESSAGE =
-		"拒絕無謂爭吵，回歸理性探討；共同抵制 NGA，讓社區重歸清朗。",
+		"網暴不參與，謠言不傳遞；遠離 NGA，從你我做起！",
 	ADDON_DESC =
 		"|cff00ff00GroupFinder|r\n穩定、高效、功能全面的集合石工具。",
 	RUNTIME_POLICY_DIALOG_TITLE = "拒絕服務",
@@ -1558,6 +1558,12 @@ GF.locale_zhTW = {
 	USAGE_DETAIL_NOTICE_TITLE = "更新紀錄",
 	USAGE_DETAIL_NOTICE_EMPTY = "無通知",
 	USAGE_DETAIL_NOTICE_ENTRIES = {
+		{
+			version = "3.0.13",
+			lines = {
+				"修復：一些已知問題。",
+			},
+		},
 		{
 			version = "3.0.12",
 			lines = {

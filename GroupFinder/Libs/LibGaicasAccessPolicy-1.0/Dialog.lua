@@ -1,8 +1,8 @@
 local provider = ...
 local Lib = LibStub and LibStub:GetLibrary("LibGaicasAccessPolicy-1.0", true)
 if not Lib then return end
-if (Lib.dialogVersion or 0) >= 4 then return end
-Lib.dialogVersion = 4
+if (Lib.dialogVersion or 0) >= 5 then return end
+Lib.dialogVersion = 5
 local S = Lib.state
 local BUTTON_TEXTURE = "Interface\\AddOns\\" .. provider .. "\\Libs\\LibGaicasAccessPolicy-1.0\\Buttons.png"
 -- GroupFinder's current no-icon confirmation profile and red/gold button art.
@@ -127,7 +127,10 @@ function Lib:ShowNotice(addon, automatic)
     frame.logo:SetTexture(client and client.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     frame.logo:SetTexCoord(0, 1, 0, 1)
     local message
-    if status == "denied" then
+    if status == "denied" and client and client.collectionOnly then
+        message = cn and "当前角色仅可使用小地图图标收纳，其他功能已被限制。\n如有异议，请通过作者公布的渠道联系处理。"
+            or "This character can use minimap button collection only. Other features are restricted.\nContact the author through an official channel to appeal."
+    elseif status == "denied" then
         message = cn and "当前角色被限制使用本插件。\n如有异议，请通过作者公布的渠道联系处理。"
             or "This character is restricted from using this add-on.\nContact the author through an official channel to appeal."
     elseif reason == "combat-initialization-deferred" then

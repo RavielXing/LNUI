@@ -177,7 +177,6 @@ TeleportAnnouncer.teleportSpells = {
     [448126] = {}, --虫洞发生器：卡兹阿加
 
     --法师
-    [1259190] = {}, --传送：多恩诺嘉尔
     [446540] = {}, --传送：多恩诺嘉尔
     [395277] = {}, --传送：瓦德拉肯
     [344587] = {}, --传送：奥利波斯
@@ -206,34 +205,6 @@ TeleportAnnouncer.teleportSpells = {
     [132621] = {}, --传送：锦绣谷
     [176242] = {}, --传送：战争之矛
 
-    --传送门
-    [11417] = {portal = true}, --传送门：奥格瑞玛
-    [11418] = {portal = true}, --传送门：幽暗城
-    [11420] = {portal = true}, --传送门：雷霆崖
-    [32267] = {portal = true}, --传送门：银月城（燃烧的远征）
-    [49361] = {portal = true}, --传送门：斯通纳德
-    [35717] = {portal = true}, --传送门：沙塔斯
-    [53142] = {portal = true}, --传送门：达拉然 - 诺森德
-    [88346] = {portal = true}, --传送门：托尔巴拉德
-    [132626] = {portal = true}, --传送门：锦绣谷
-    [176244] = {portal = true}, --传送门：战争之矛
-    [224871] = {portal = true}, --传送门：达拉然 - 破碎群岛
-    [281402] = {portal = true}, --传送门：达萨罗
-    [344597] = {portal = true}, --传送门：奥利波斯
-    [395289] = {portal = true}, --传送门：瓦德拉肯
-    [446534] = {portal = true}, --传送门：多恩诺嘉尔
-    [1259194] = {portal = true}, --传送门：银月城
-    [10059] = {portal = true}, --传送门：暴风城
-    [11416] = {portal = true}, --传送门：铁炉堡
-    [11419] = {portal = true}, --传送门：达纳苏斯
-    [32266] = {portal = true}, --传送门：埃索达
-    [49360] = {portal = true}, --传送门：塞拉摩
-    [33691] = {portal = true}, --传送门：沙塔斯
-    [88345] = {portal = true}, --传送门：托尔巴拉德
-    [132620] = {portal = true}, --传送门：锦绣谷
-    [176246] = {portal = true}, --传送门：暴风之盾
-    [281400] = {portal = true}, --传送门：伯拉勒斯
-
     --德鲁伊
     [18960] = {}, --传送：月光林地
     [193753] = {}, --梦境行者
@@ -259,8 +230,6 @@ TeleportAnnouncer.teleportSpells = {
     [136258] = {item = 91860}, --暴风城传送门碎片
     [136259] = {item = 91850}, --奥格瑞玛传送门碎片
     [151895] = {item = 107441}, --血槌炉渣矿井传送门
-    [197104] = {item = 132119}, --奥格瑞玛传送石
-    [197104] = {item = 147879}, --先知的指引石
     [197107] = {item = 132120}, --暴风城传送石
     [216138] = {item = 138448}, --马戈斯的徽记
     [220746] = {item = 139590}, --传送卷轴：拉文霍德
@@ -302,19 +271,22 @@ TeleportAnnouncer.teleportSpells = {
 }
 
 TeleportAnnouncer.teleportItems = {}
+local teleportItemsGeneration = 0
 function TeleportAnnouncer:buildTeleportItems()
+    teleportItemsGeneration = teleportItemsGeneration + 1
+    local generation = teleportItemsGeneration
     table.wipe(TeleportAnnouncer.teleportItems)
     for inventorySlotID = INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
         local itemID = GetInventoryItemID("player", inventorySlotID)
         if itemID then
             local item = Item:CreateFromItemID(itemID)
             item:ContinueOnItemLoad(function()
+                if generation ~= teleportItemsGeneration or GetInventoryItemID("player", inventorySlotID) ~= itemID then return end
                 local _, spellID = C_Item.GetItemSpell(itemID)
-                if spellID then
+                if spellID and TeleportAnnouncer.teleportSpells[spellID] then
                     TeleportAnnouncer.teleportItems[spellID] = GetInventoryItemLink("player", inventorySlotID)
                 end
             end)
         end
     end
 end
-
