@@ -355,7 +355,7 @@ local CLASS_ROLE_AVAILABILITY = {
 }
 local function createText(parent, template, size, flags)
 	template = template or "GameFontHighlight"
-	local text = GF.UI.CreateFontString(parent, "OVERLAY", template)
+	local text = GF.GFUI.CreateFontString(parent, "OVERLAY", template)
 	text._gfFontSizeOverride = tonumber(size) or 12
 	text._gfFontFlagsOverride = flags or ""
 	if GF.Font and GF.Font.ApplyToFontString then
@@ -551,8 +551,8 @@ local function createStretchLayer(parent, atlas, layer, subLevel, options)
 			nil,
 			subLevel or 0
 		)
-		if GF.UI.SetNativeAtlasSampling then
-			GF.UI.SetNativeAtlasSampling(texture, true)
+		if GF.GFUI.SetNativeAtlasSampling then
+			GF.GFUI.SetNativeAtlasSampling(texture, true)
 		end
 		return texture
 	end
@@ -565,11 +565,11 @@ local function createStretchLayer(parent, atlas, layer, subLevel, options)
 		displayCapWidth = options.displayCapWidth,
 		insets = options.insets,
 	}
-	local atlasInfo = GF.UI.GetNativeAtlasInfo
-		and GF.UI.GetNativeAtlasInfo(atlas)
+	local atlasInfo = GF.GFUI.GetNativeAtlasInfo
+		and GF.GFUI.GetNativeAtlasInfo(atlas)
 	local sourceCapRatio = tonumber(options.sourceCapRatio)
 		or FRAME_SOURCE_CAP_RATIO
-	if atlasInfo and GF.UI.SetNativeAtlasPieceRegion then
+	if atlasInfo and GF.GFUI.SetNativeAtlasPieceRegion then
 		local sourceWidth = tonumber(atlasInfo.logicalWidth) or 0
 		local sourceCapWidth = sourceWidth * sourceCapRatio
 		local capRatio = sourceWidth > 0 and sourceCapWidth / sourceWidth or 0
@@ -584,7 +584,7 @@ local function createStretchLayer(parent, atlas, layer, subLevel, options)
 			local applied = true
 			for _, key in ipairs(STRETCH_LAYER_KEYS) do
 				local range = ranges[key]
-				applied = GF.UI.SetNativeAtlasPieceRegion(
+				applied = GF.GFUI.SetNativeAtlasPieceRegion(
 					pieces[key],
 					atlasInfo,
 					range[1],
@@ -602,7 +602,7 @@ local function createStretchLayer(parent, atlas, layer, subLevel, options)
 	if not pieces.atlasInfo then
 		pieces.left:SetTexture(nil)
 		pieces.right:SetTexture(nil)
-		GF.UI.TrySetAtlas(pieces.center, atlas, false)
+		GF.GFUI.TrySetAtlas(pieces.center, atlas, false)
 	end
 	layoutStretchLayer(pieces)
 	return pieces
@@ -769,7 +769,7 @@ local function createCharacterControlBackdrop(parent)
 		end
 		local state = self.controlState or "normal"
 		local atlas = self.hovered and state ~= "disabled" and style.hoverAtlas or style.atlas
-		local info = GF.UI.GetNativeAtlasInfo(atlas)
+		local info = GF.GFUI.GetNativeAtlasInfo(atlas)
 		if info and self.chromeInfo == info and self.chromeWidth == width
 			and self.chromeHeight == height and self.chromeState == state
 		then
@@ -779,7 +779,7 @@ local function createCharacterControlBackdrop(parent)
 		-- middles and the center stretch; resizing cannot flatten the chamfers.
 		local corner = math.max(1, math.min(style.cornerSize * height
 			/ style.referenceHeight, width * 0.45, height * 0.45))
-		local chrome = info and GF.UI.ApplyControlCardChrome(self, {
+		local chrome = info and GF.GFUI.ApplyControlCardChrome(self, {
 			atlas = atlas, atlasInfo = info,
 			sliceRatios = style.sliceRatios,
 			displayMargins = { left = corner, right = corner,
@@ -801,7 +801,7 @@ local function createCharacterControlBackdrop(parent)
 			self.chromeWidth, self.chromeHeight, self.chromeState = width, height, state
 		else
 			self.chromeInfo = nil
-			GF.UI.SetControlCardChromeShown(self, false)
+			GF.GFUI.SetControlCardChromeShown(self, false)
 		end
 	end
 	function backdrop:SetControlState(pressed, enabled)
@@ -847,7 +847,7 @@ local function createSectionTitle(parent, text)
 	if background.SetTexelSnappingBias then
 		background:SetTexelSnappingBias(0)
 	end
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		background,
 		GF.BROWSE_HEADER_BACKGROUND_ATLAS,
 		false)
@@ -892,11 +892,11 @@ function CharacterPage:CreateCharacterGroupDropZone(parent)
 end
 
 function CharacterPage:SetResolvedClassIcon(texture, classFile)
-	local iconInfo = GF.UI.ResolveClassIcon
-		and GF.UI.ResolveClassIcon(classFile)
+	local iconInfo = GF.GFUI.ResolveClassIcon
+		and GF.GFUI.ResolveClassIcon(classFile)
 	local applied = iconInfo
 		and iconInfo.atlas
-		and GF.UI.TrySetAtlas(texture, iconInfo.atlas, false)
+		and GF.GFUI.TrySetAtlas(texture, iconInfo.atlas, false)
 	if applied then
 		texture:SetTexCoord(0, 1, 0, 1)
 	elseif iconInfo and iconInfo.texture then
@@ -1148,7 +1148,7 @@ function CharacterPage:InstallManagementButtonFeedback(page, button)
 	button:HookScript("OnMouseDown", function(_, mouseButton)
 		if mouseButton == "LeftButton" and button:IsEnabled() and not button._gfManagementPressed then
 			button._gfManagementPressed = true
-			GF.UI.PlayUISound("check")
+			GF.GFUI.PlayUISound("check")
 		end
 		self:RefreshManagementButtonFeedback(page, button)
 	end)
@@ -1373,7 +1373,7 @@ function CharacterPage:CreateCharacterDeleteButton(page, card)
 	button.Fill:SetPoint("CENTER", visual, "CENTER")
 	-- Sample the shared confirmation button's red body, excluding its gold rim.
 	local red = GF.COMMON_BUTTON_REGIONS.normal
-	GF.UI.SetPixelTextureRegion(button.Fill, GF.COMMON_BUTTON_TEXTURE,
+	GF.GFUI.SetPixelTextureRegion(button.Fill, GF.COMMON_BUTTON_TEXTURE,
 		{ red[1] + math.floor(red[3] / 2), red[2] + 8, 1, red[4] - 16 },
 		GF.COMMON_ATLAS_WIDTH, GF.COMMON_ATLAS_HEIGHT)
 	local mask = visual:CreateMaskTexture()
@@ -1385,8 +1385,8 @@ function CharacterPage:CreateCharacterDeleteButton(page, card)
 	button.Ring = visual:CreateTexture(nil, "ARTWORK")
 	button.Ring:SetBlendMode("BLEND")
 	local function applyRingAtlas(atlas)
-		return GF.UI.GetNativeAtlasInfo(atlas) ~= nil
-			and GF.UI.TrySetAtlas(button.Ring, atlas, false, nil, true)
+		return GF.GFUI.GetNativeAtlasInfo(atlas) ~= nil
+			and GF.GFUI.TrySetAtlas(button.Ring, atlas, false, nil, true)
 	end
 	button.Ring:SetShown(applyRingAtlas(ringStyle.atlas)
 		or (ringStyle.fallbackAtlas and applyRingAtlas(ringStyle.fallbackAtlas)) or false)
@@ -1397,7 +1397,7 @@ function CharacterPage:CreateCharacterDeleteButton(page, card)
 	button.Icon = visual:CreateTexture(nil, "OVERLAY")
 	button.Icon:SetSize(10, 10)
 	button.Icon:SetPoint("CENTER", visual, "CENTER")
-	GF.UI.SetPixelTextureRegion(button.Icon, GF.COMMON_TITLE_BUTTON_TEXTURE,
+	GF.GFUI.SetPixelTextureRegion(button.Icon, GF.COMMON_TITLE_BUTTON_TEXTURE,
 		GF.COMMON_TITLE_BUTTON_CLOSE_GLYPH_REGION, GF.COMMON_ATLAS_WIDTH, GF.COMMON_ATLAS_HEIGHT)
 	self:InstallManagementButtonFeedback(page, button)
 	button:SetScript("OnClick", function() self:RequestCharacterDeletion(page, card) end)
@@ -1414,7 +1414,7 @@ function CharacterPage:InitializeCharacterManagement(page)
 	local atlas = GF.NAV_QUICK_SEARCH_CLEAR_ATLAS or "common-icon-delete"
 	button.Icon = button:CreateTexture(nil, "ARTWORK")
 	button.Icon:SetAllPoints(button)
-	GF.UI.TrySetAtlas(button.Icon, atlas, false)
+	GF.GFUI.TrySetAtlas(button.Icon, atlas, false)
 	button.Icon:SetDesaturated(true)
 	button:SetScript("OnClick", function()
 		self:SetCharacterDeleteMode(page, not page._deleteMode)
@@ -1422,7 +1422,7 @@ function CharacterPage:InitializeCharacterManagement(page)
 	end)
 	button:SetScript("OnEnter", function(owner)
 		if page._deleteMode then return end
-		GF.UI.BeginGameTooltipAbove(owner)
+		GF.GFUI.BeginGameTooltipAbove(owner)
 		GameTooltip:SetText((GF.L or {})[page._deleteMode
 			and "MPLUS_CHARACTER_DELETE_DONE" or "MPLUS_CHARACTER_MANAGE"]
 			or (page._deleteMode and "退出删除模式" or "管理战团角色"), 1, 0.82, 0)
@@ -1559,7 +1559,7 @@ local function createScrollContainer(parent, onSizeChanged)
 	content:SetSize(math.max(scrollFrame:GetWidth() or 0, 1), 1)
 	scrollFrame:SetScrollChild(content)
 
-	local scrollBar = GF.UI.CreateFrameWithTemplateOptions("EventFrame", nil, parent, {
+	local scrollBar = GF.GFUI.CreateFrameWithTemplateOptions("EventFrame", nil, parent, {
 		"MinimalScrollBar",
 	})
 	if not scrollBar or (not scrollBar.SetValue and not scrollBar.SetScrollPercentage) then
@@ -1573,8 +1573,8 @@ local function createScrollContainer(parent, onSizeChanged)
 	local useNative = scrollBar.Init and ScrollUtil and ScrollUtil.InitScrollFrameWithScrollBar
 	if useNative then
 		ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar)
-		if GF.UI.ApplyCommonScrollBarSkin then
-			GF.UI.ApplyCommonScrollBarSkin(scrollBar)
+		if GF.GFUI.ApplyCommonScrollBarSkin then
+			GF.GFUI.ApplyCommonScrollBarSkin(scrollBar, { sharedStepperFade = true })
 		end
 	end
 
@@ -1600,7 +1600,7 @@ local function createScrollContainer(parent, onSizeChanged)
 		syncing = nil
 	end
 	local function updateRange()
-		GF.UI.CancelSmoothWheelScrolling(scrollFrame)
+		GF.GFUI.CancelSmoothWheelScrolling(scrollFrame)
 		-- Preserve the actual pixel offset before native range callbacks adjust
 		-- percentages; an old percentage against a new range shifts the viewport.
 		local current = getValue()
@@ -1628,7 +1628,7 @@ local function createScrollContainer(parent, onSizeChanged)
 	scrollFrame._gfUpdateRange = updateRange
 	scrollFrame._gfGetScrollValue = getValue
 	scrollFrame._gfSetScrollValue = function(value)
-		GF.UI.CancelSmoothWheelScrolling(scrollFrame)
+		GF.GFUI.CancelSmoothWheelScrolling(scrollFrame)
 		applyValue(value)
 	end
 	scrollFrame._gfGetScrollRange = function()
@@ -1650,8 +1650,8 @@ local function createScrollContainer(parent, onSizeChanged)
 		end)
 	end
 	scrollFrame._gfWheelRowH = UI.ROSTER_ROW_HEIGHT
-	GF.UI.BindSmoothWheelScrolling(scrollFrame)
-	GF.UI.BindSmoothWheelScrollBar(scrollFrame, scrollBar)
+	GF.GFUI.BindSmoothWheelScrolling(scrollFrame)
+	GF.GFUI.BindSmoothWheelScrollBar(scrollFrame, scrollBar)
 	scrollFrame:SetScript("OnSizeChanged", function()
 		content:SetWidth(math.max(scrollFrame:GetWidth() or 0, 1))
 		if onSizeChanged then
@@ -1659,8 +1659,8 @@ local function createScrollContainer(parent, onSizeChanged)
 		end
 		updateRange()
 	end)
-	if GF.UI.BindScrollFrameEdgeFade then
-		GF.UI.BindScrollFrameEdgeFade(scrollFrame, content, GF.MYTHIC_PLUS_SCROLL_EDGE_FADE)
+	if GF.GFUI.BindScrollFrameEdgeFade then
+		GF.GFUI.BindScrollFrameEdgeFade(scrollFrame, content, GF.MYTHIC_PLUS_SCROLL_EDGE_FADE)
 	end
 	content:HookScript("OnSizeChanged", updateRange)
 	return scrollFrame, content, scrollBar
@@ -1782,8 +1782,8 @@ local function syncCharacterCheckVisual(button, hovered)
 	indicator:SetEnabled(enabled)
 	indicator:SetChecked(checked)
 	indicator:SetAlpha(GF.MYTHIC_PLUS_CHARACTER_CHECK_STYLE.alpha[state])
-	if GF.UI.SetFilterCheckButtonHovered then
-		GF.UI.SetFilterCheckButtonHovered(
+	if GF.GFUI.SetFilterCheckButtonHovered then
+		GF.GFUI.SetFilterCheckButtonHovered(
 			indicator,
 			enabled and hovered == true
 		)
@@ -1826,7 +1826,7 @@ local function installCharacterCheckVisual(button, size, offsetY, visualOptions)
 	}) do
 		hideNativeCheckButtonTexture(texture)
 	end
-	local indicator = GF.UI.CreateFilterCheckButton(button, {
+	local indicator = GF.GFUI.CreateFilterCheckButton(button, {
 		size = size,
 		markSize = GF.MYTHIC_PLUS_CHARACTER_CHECK_STYLE.markSize,
 		atlasStates = GF.MYTHIC_PLUS_CHARACTER_CHECK_STYLE.atlasStates,
@@ -1847,7 +1847,7 @@ local function installCharacterCheckVisual(button, size, offsetY, visualOptions)
 	background:SetVertexColor(unpack(backgroundStyle.color))
 	background:SetPoint("TOPLEFT", indicator, "TOPLEFT", inset, -inset)
 	background:SetPoint("BOTTOMRIGHT", indicator, "BOTTOMRIGHT", -inset, inset)
-	GF.UI.SetNativeAtlasSampling(background, false)
+	GF.GFUI.SetNativeAtlasSampling(background, false)
 	button._gfCharacterCheckBackground = background
 
 	button._gfCharacterCheckOriginalSetChecked = button.SetChecked
@@ -1881,7 +1881,7 @@ local function createCharacterCheckButton(
 	visualOptions
 )
 	local button = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-	if GF.UI.InstallCheckButtonSounds then GF.UI.InstallCheckButtonSounds(button) end
+	if GF.GFUI.InstallCheckButtonSounds then GF.GFUI.InstallCheckButtonSounds(button) end
 	button:SetSize(width, 22)
 	installCharacterCheckVisual(
 		button,
@@ -2001,8 +2001,8 @@ function TalentLoadoutUI.GetSpecializationIcon(option)
 	if option and option.icon then
 		return option.icon
 	end
-	if GF.UI and GF.UI.ResolveSpecializationIcon then
-		return GF.UI.ResolveSpecializationIcon({
+	if GF.GFUI and GF.GFUI.ResolveSpecializationIcon then
+		return GF.GFUI.ResolveSpecializationIcon({
 			specID = option and option.specID,
 			specName = option and option.name,
 		})
@@ -2130,7 +2130,7 @@ function TalentLoadoutUI.ShowSpecializationTooltip(button)
 end
 
 function TalentLoadoutUI.UpdateSpecializationHover(button, hovered)
-	if not (button and GF.UI and GF.UI.SetSpecializationIconHovered) then
+	if not (button and GF.GFUI and GF.GFUI.SetSpecializationIconHovered) then
 		return
 	end
 	local options = button._gfSpecializationVisualOptions
@@ -2142,7 +2142,7 @@ function TalentLoadoutUI.UpdateSpecializationHover(button, hovered)
 	if not canHover then
 		button:SetScript("OnUpdate", nil)
 		button._gfSpecializationHoverFade = nil
-		GF.UI.SetSpecializationIconHovered(button.Icon, false, options)
+		GF.GFUI.SetSpecializationIconHovered(button.Icon, false, options)
 		return
 	end
 	if hovered == nil then
@@ -2162,7 +2162,7 @@ function TalentLoadoutUI.UpdateSpecializationHover(button, hovered)
 	end
 	-- Rebinding resets the ring, so restore the displayed blend without
 	-- restarting its clock when the cursor remains over the same button.
-	GF.UI.SetSpecializationIconHovered(
+	GF.GFUI.SetSpecializationIconHovered(
 		button.Icon, target == 1, options, fade.value)
 	button:SetScript("OnUpdate", fade.value ~= target
 		and TalentLoadoutUI.AdvanceSpecializationHover or nil)
@@ -2180,7 +2180,7 @@ function TalentLoadoutUI.AdvanceSpecializationHover(button, elapsed)
 	local eased = progress * progress * (3 - 2 * progress)
 	fade.value = progress == 1 and fade.target
 		or fade.from + (fade.target - fade.from) * eased
-	GF.UI.SetSpecializationIconHovered(button.Icon, fade.target == 1,
+	GF.GFUI.SetSpecializationIconHovered(button.Icon, fade.target == 1,
 		button._gfSpecializationVisualOptions, fade.value)
 	if progress == 1 then
 		button:SetScript("OnUpdate", nil)
@@ -2348,10 +2348,10 @@ function TalentLoadoutUI.ApplySpecializationTransition(card)
 			activeAmount = progress
 		end
 		if activeAmount ~= nil then
-			if GF.UI
-				and GF.UI.SetSpecializationIconTransition
+			if GF.GFUI
+				and GF.GFUI.SetSpecializationIconTransition
 			then
-				GF.UI.SetSpecializationIconTransition(
+				GF.GFUI.SetSpecializationIconTransition(
 					button.Icon,
 					activeAmount,
 					button._gfSpecializationVisualOptions
@@ -2454,7 +2454,7 @@ function TalentLoadoutUI.UpdateSpecializations(card)
 			button._gfSpecializationIndex = index
 			button._gfSpecializationActive = active
 			local icon = TalentLoadoutUI.GetSpecializationIcon(option)
-			if icon and GF.UI and GF.UI.SetSpecializationIcon then
+			if icon and GF.GFUI and GF.GFUI.SetSpecializationIcon then
 				local visualOptions = {
 					size = TalentLoadoutUI.SPEC_ICON_SIZE,
 					outerSize = TalentLoadoutUI.SPEC_BUTTON_SIZE,
@@ -2465,7 +2465,7 @@ function TalentLoadoutUI.UpdateSpecializations(card)
 					disabled = not active,
 				}
 				button._gfSpecializationVisualOptions = visualOptions
-				GF.UI.SetSpecializationIcon(
+				GF.GFUI.SetSpecializationIcon(
 					button.Icon,
 					icon,
 					visualOptions
@@ -2483,8 +2483,8 @@ function TalentLoadoutUI.UpdateSpecializations(card)
 			button._gfSpecializationIndex = nil
 			button._gfSpecializationActive = nil
 			button._gfSpecializationVisualOptions = nil
-			if GF.UI and GF.UI.ClearSpecializationIcon then
-				GF.UI.ClearSpecializationIcon(button.Icon)
+			if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+				GF.GFUI.ClearSpecializationIcon(button.Icon)
 			else
 				button.Icon:Hide()
 			end
@@ -2649,7 +2649,7 @@ local function createTeleportButton(parent, actionKind)
 	end
 	button.Backdrop = createCharacterControlBackdrop(button)
 	local icon = button:CreateTexture(nil, "OVERLAY")
-	GF.UI.SetNativeAtlasSampling(icon, false)
+	GF.GFUI.SetNativeAtlasSampling(icon, false)
 	button.Icon = icon
 	button._gfCharacterAction = actionKind
 	if actionKind == "announce" then
@@ -2670,7 +2670,7 @@ local function createTeleportButton(parent, actionKind)
 			)
 			self.Backdrop:SetControlState(active, self._announceEnabled == true)
 		end
-		if not GF.UI.TrySetAtlas(
+		if not GF.GFUI.TrySetAtlas(
 			icon,
 			GF.MYTHIC_PLUS_KEYSTONE_ANNOUNCE_ATLAS,
 			false
@@ -2729,7 +2729,7 @@ local function createTeleportButton(parent, actionKind)
 		button.Backdrop:BindHover()
 		return button
 	end
-	GF.UI.TrySetAtlas(icon, GF.MYTHIC_PLUS_TELEPORT_ICON_ATLAS, false)
+	GF.GFUI.TrySetAtlas(icon, GF.MYTHIC_PLUS_TELEPORT_ICON_ATLAS, false)
 	button._teleportVisualState = "unavailable"
 	button:SetScript("OnMouseDown", function(self, mouseButton)
 		if mouseButton == "LeftButton"
@@ -2935,7 +2935,7 @@ local function createCharacterCard(parent, isCurrent)
 		portrait.Mask = mask
 
 		local border = portrait:CreateTexture(nil, "OVERLAY")
-		if GF.UI.TrySetAtlas(border, "spellbook-item-iconframe", false) then
+		if GF.GFUI.TrySetAtlas(border, "spellbook-item-iconframe", false) then
 			border:SetSize(52 * portraitScale, 48 * portraitScale)
 			border:SetPoint("CENTER", portrait, "CENTER", 0, 0)
 		else
@@ -2949,11 +2949,11 @@ local function createCharacterCard(parent, isCurrent)
 		border:SetVertexColor(1, 1, 1, 1)
 		portrait.Border = border
 		function portrait:SetClass(classFile)
-			local iconInfo = GF.UI.ResolveClassIcon
-				and GF.UI.ResolveClassIcon(classFile)
+			local iconInfo = GF.GFUI.ResolveClassIcon
+				and GF.GFUI.ResolveClassIcon(classFile)
 			local applied = iconInfo
 				and iconInfo.atlas
-				and GF.UI.TrySetAtlas(self.Icon, iconInfo.atlas, false)
+				and GF.GFUI.TrySetAtlas(self.Icon, iconInfo.atlas, false)
 			if applied then
 				self.Icon:SetTexCoord(0, 1, 0, 1)
 			elseif iconInfo and iconInfo.texture then
@@ -3094,7 +3094,7 @@ local function createCharacterCard(parent, isCurrent)
 	end
 
 	if isCurrent then
-		local dropdown = GF.UI.CreateDropdownButton(roleSection)
+		local dropdown = GF.GFUI.CreateDropdownButton(roleSection)
 		keepCardFontSize(
 			dropdown and dropdown.Text,
 			dropdown and dropdown.Text and dropdown.Text._gfFontTemplate
@@ -3572,7 +3572,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 
 	local background = block:CreateTexture(nil, "BACKGROUND", nil, 0)
 	background:SetAllPoints(block)
-	if not GF.UI.TrySetAtlas(background, WEEKLY_REWARD_BLOCK_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(background, WEEKLY_REWARD_BLOCK_ATLAS, false) then
 		background:SetColorTexture(0.055, 0.045, 0.028, 0.96)
 	end
 	block.Background = background
@@ -3592,7 +3592,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 
 	local iconBackground = iconFrame:CreateTexture(nil, "BACKGROUND", nil, 0)
 	iconBackground:SetAllPoints(iconFrame)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		iconBackground,
 		WEEKLY_REWARD_ICON_BACKGROUND_ATLAS,
 		false
@@ -3604,7 +3604,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	local disabledCenter = iconFrame:CreateTexture(nil, "ARTWORK", nil, 1)
 	disabledCenter:SetPoint("CENTER", iconFrame, "CENTER", 0, 0)
 	disabledCenter:SetSize(30, 30)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		disabledCenter,
 		WEEKLY_REWARD_DISABLED_CENTER_ATLAS,
 		false
@@ -3618,7 +3618,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	fallbackEffect:SetPoint("CENTER", iconFrame, "CENTER", 0, 1)
 	fallbackEffect:SetSize(34, 34)
 	fallbackEffect:SetBlendMode("ADD")
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		fallbackEffect,
 		WEEKLY_REWARD_EFFECT_ATLAS,
 		false
@@ -3648,7 +3648,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 
 	local iconOverlay = iconFrame:CreateTexture(nil, "OVERLAY", nil, 2)
 	iconOverlay:SetAllPoints(iconFrame)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		iconOverlay,
 		WEEKLY_REWARD_ICON_OVERLAY_ATLAS,
 		false
@@ -3674,7 +3674,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	divider:SetPoint("TOPRIGHT", block, "TOPRIGHT",
 		-WEEKLY_REWARD_CONTENT_RIGHT, -24)
 	divider:SetHeight(1)
-	if not GF.UI.TrySetAtlas(divider, WEEKLY_REWARD_DIVIDER_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(divider, WEEKLY_REWARD_DIVIDER_ATLAS, false) then
 		divider:SetColorTexture(0.85, 0.60, 0.08, 0.34)
 	end
 	block.Divider = divider
@@ -3692,7 +3692,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	arrow:SetPoint("LEFT", rewardRow, "LEFT",
 		WEEKLY_REWARD_LABEL_WIDTH + WEEKLY_REWARD_DETAIL_GAP, 0)
 	arrow:SetSize(10, 8)
-	if not GF.UI.TrySetAtlas(arrow, WEEKLY_REWARD_ARROW_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(arrow, WEEKLY_REWARD_ARROW_ATLAS, false) then
 		arrow:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
 		arrow:SetTexCoord(0.18, 0.82, 0.18, 0.82)
 	end
@@ -3720,7 +3720,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	local flag = block:CreateTexture(nil, "OVERLAY", nil, 3)
 	flag:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, 1)
 	flag:SetSize(WEEKLY_REWARD_FLAG_WIDTH, WEEKLY_REWARD_FLAG_HEIGHT)
-	if not GF.UI.TrySetAtlas(flag, WEEKLY_REWARD_FLAG_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(flag, WEEKLY_REWARD_FLAG_ATLAS, false) then
 		flag:SetTexture(GF.WHITE_TEXTURE)
 		flag:SetVertexColor(0.10, 0.42, 0.06, 0.96)
 	end
@@ -3730,7 +3730,7 @@ local function createWeeklyRewardBlock(parent, threshold)
 	local checkmark = block:CreateTexture(nil, "OVERLAY", nil, 4)
 	checkmark:SetPoint("CENTER", flag, "CENTER", -1, 4)
 	checkmark:SetSize(14, 14)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		checkmark,
 		WEEKLY_REWARD_COMPLETE_ATLAS,
 		false
@@ -3928,7 +3928,7 @@ local function createWeeklyCard(parent)
 	countTag:SetFrameLevel((card:GetFrameLevel() or 0) + 2)
 	local countBackground = countTag:CreateTexture(nil, "BACKGROUND", nil, 0)
 	countBackground:SetAllPoints(countTag)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		countBackground,
 		WEEKLY_TIMER_BACKGROUND_ATLAS,
 		false
@@ -3948,7 +3948,7 @@ local function createWeeklyCard(parent)
 	local countClock = countTag:CreateTexture(nil, "ARTWORK", nil, 1)
 	countClock:SetPoint("LEFT", countGroup, "LEFT", 0, -1)
 	countClock:SetSize(WEEKLY_COUNT_CLOCK_SIZE, WEEKLY_COUNT_CLOCK_SIZE)
-	if not GF.UI.TrySetAtlas(countClock, WEEKLY_TIMER_CLOCK_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(countClock, WEEKLY_TIMER_CLOCK_ATLAS, false) then
 		countClock:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_02")
 		countClock:SetTexCoord(0.10, 0.90, 0.10, 0.90)
 	end
@@ -4167,14 +4167,14 @@ local function formatRunDuration(milliseconds)
 end
 
 local function playBestRunsPanelSound(soundType)
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound(soundType == "open" and "seasonRatingOpen" or "seasonRatingClose")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound(soundType == "open" and "seasonRatingOpen" or "seasonRatingClose")
 	end
 end
 
 local function setBestRunsAtlas(texture, atlas, width, height)
 	texture:SetSize(width, height)
-	local applied = GF.UI.SetAtlasFit(texture, atlas, width, height)
+	local applied = GF.GFUI.SetAtlasFit(texture, atlas, width, height)
 	texture:SetShown(applied == true)
 	return applied
 end
@@ -4450,6 +4450,7 @@ end
 
 local function createBestRunRow(parent, panel)
 	local row = CreateFrame("Frame", nil, parent)
+	row:SetFrameLevel(parent:GetFrameLevel() + 1)
 	row:SetSize(BEST_RUNS_CARD_WIDTH, BEST_RUNS_CARD_HEIGHT)
 	row:Hide()
 	local cardArt = row:CreateTexture(nil, "BACKGROUND")
@@ -4493,6 +4494,7 @@ local function createBestRunRow(parent, panel)
 	row.PortraitBack = portraitBack
 
 	local dungeonIconHost = CreateFrame("Button", nil, row, "InsecureActionButtonTemplate")
+	dungeonIconHost:SetFrameLevel(row:GetFrameLevel() + 1)
 	dungeonIconHost:RegisterForClicks("AnyUp", "AnyDown")
 	panel:EnableRightButtonPassthrough(dungeonIconHost)
 	dungeonIconHost:SetHitRectInsets(-3, -3, -3, -3)
@@ -4510,7 +4512,7 @@ local function createBestRunRow(parent, panel)
 
 	local dungeonIcon = dungeonIconHost:CreateTexture(nil, "BORDER")
 	dungeonIcon:SetAllPoints(dungeonIconHost)
-	GF.UI.SetNativeAtlasSampling(dungeonIcon, true)
+	GF.GFUI.SetNativeAtlasSampling(dungeonIcon, true)
 	row.DungeonIcon = dungeonIcon
 
 	local dungeonIconMask = dungeonIconHost:CreateMaskTexture(nil, "ARTWORK")
@@ -4704,7 +4706,7 @@ end
 
 local function setBestRunsPanelMainWindowHidden(panel, hidden)
 	local mainController = GF.MainFrame
-	local mainFrame = GF.UI and GF.UI.GetMainFrame and GF.UI.GetMainFrame()
+	local mainFrame = GF.GFUI and GF.GFUI.GetMainFrame and GF.GFUI.GetMainFrame()
 	if not mainFrame then
 		return
 	end
@@ -5038,6 +5040,7 @@ local function createBestRunsPanel(ownerCard)
 	applyBestRunsPanelBackplate(panel)
 
 	local rowsContainer = CreateFrame("Frame", nil, panel)
+	rowsContainer:SetFrameLevel(panel:GetFrameLevel() + 1)
 	rowsContainer:SetPoint("TOP", panel, "TOP", 0, -BEST_RUNS_PANEL_HEADER_HEIGHT)
 	panel.RowsContainer = rowsContainer
 
@@ -5110,6 +5113,16 @@ local function createBestRunsPanel(ownerCard)
 	panel.Close = close
 
 	panel.Rows = {}
+	function panel:ApplyControlLayers()
+		local level = self:GetFrameLevel()
+		self.RowsContainer:SetFrameLevel(level + 1)
+		self.Close:SetFrameLevel(level + 20)
+		for _, row in ipairs(self.Rows) do
+			row:SetFrameLevel(level + 2)
+			row.DungeonIconHost:SetFrameLevel(level + 3)
+			row.DungeonIconHost.BestLevelFrame:SetFrameLevel(level + 9)
+		end
+	end
 
 	local empty = createCardText(rowsContainer, "GameFontHighlight", 14, "")
 	empty:SetPoint("TOP", rowsContainer, "TOP", 0, -18)
@@ -5251,6 +5264,7 @@ local function createBestRunsPanel(ownerCard)
 		if self.Raise then
 			self:Raise()
 		end
+		self:ApplyControlLayers()
 	end
 
 	function panel:RefreshTeleports()
@@ -5318,7 +5332,7 @@ local function createWeeklyBestRunsButton(parent, panel, getCharacterData)
 			atlas = WEEKLY_BEST_BUTTON_INACTIVE_ATLAS
 		end
 		self.Icon:SetVertexColor(1, 1, 1, 1)
-		if not GF.UI.TrySetAtlas(self.Icon, atlas, false) then
+		if not GF.GFUI.TrySetAtlas(self.Icon, atlas, false) then
 			self.Icon:SetTexture(GF.WHITE_TEXTURE)
 			if atlas == WEEKLY_BEST_BUTTON_ACTIVE_ATLAS then
 				self.Icon:SetVertexColor(1, 0.82, 0, 1)
@@ -5480,7 +5494,7 @@ function CharacterPage:Create(parent)
 		page.dragGhost._gfMythicCharacterHover.frame:Hide()
 	end
 	page.dropLine = page.content:CreateTexture(nil, "OVERLAY", nil, 7)
-	if GF.UI.TrySetAtlas(
+	if GF.GFUI.TrySetAtlas(
 		page.dropLine,
 		CharacterPage.DRAG.insertAtlas,
 		false)
@@ -5522,7 +5536,7 @@ function CharacterPage:Create(parent)
 	page.emptySpinner:SetPoint("CENTER", page.emptyContainer, "CENTER", 0, 17)
 	page.emptySpinner:SetSize(40, 40)
 	page.emptySpinner.Ring = page.emptySpinner:CreateTexture(nil, "ARTWORK")
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		page.emptySpinner.Ring,
 		"plunderstorm-glues-queue-pending-spinner-back",
 		false
@@ -5535,7 +5549,7 @@ function CharacterPage:Create(parent)
 	page.emptySpinner.IconAnimations = {}
 	for phaseIndex, atlas in ipairs(CharacterPage.EMPTY_SQUAD_ICON_ATLASES) do
 		local icon = page.emptySpinner:CreateTexture(nil, "OVERLAY")
-		if not GF.UI.TrySetAtlas(icon, atlas, false) then
+		if not GF.GFUI.TrySetAtlas(icon, atlas, false) then
 			icon:SetTexture(
 				"Interface\\FriendsFrame\\UI-Toast-FriendOnlineIcon"
 			)
@@ -6100,7 +6114,7 @@ function CharacterPage:Create(parent)
 		if not canMoveCharacter(data) then
 			return
 		end
-		GF.UI.CancelSmoothWheelScrolling(self.scroll)
+		GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 		local grabPhysicalX = pending and pending.grabPhysicalX
 		local grabPhysicalY = pending and pending.grabPhysicalY
 		local sourcePhysicalWidth = pending and pending.sourcePhysicalWidth
@@ -6597,7 +6611,7 @@ function CharacterPage:Create(parent)
 		end
 		self.characterDisplayValid = nil
 		self:CancelCharacterDrag()
-		GF.UI.CancelSmoothWheelScrolling(self.scroll)
+		GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 		local current = GF.MythicPlusCharacterStore and GF.MythicPlusCharacterStore:GetCurrent()
 		bindCharacterCard(self.currentCard, current or {})
 		bindWeeklyCard(self.weeklyCard)

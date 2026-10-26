@@ -428,7 +428,7 @@ local function contextActionCallback(plan, action)
 			if not menuEnhancementIsEnabled() then
 				return
 			end
-			GF.UI.ShowCharacterNameCopyDialog(
+			GF.GFUI.ShowCharacterNameCopyDialog(
 				plan.copyPlayerName or plan.playerName)
 		end
 	end
@@ -498,7 +498,7 @@ local function ensureBlacklistDialog()
 	if BlacklistMenu.dialog then
 		return BlacklistMenu.dialog
 	end
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if not (UI and type(UI.CreateSatelliteSettingsFrame) == "function"
 		and type(UI.CreatePlayerContextDialogContentHost) == "function"
 		and type(UI.CreateSelectableCopyInput) == "function"
@@ -623,7 +623,7 @@ local function ensureBlacklistDialog()
 end
 
 local function presentBlacklistDialog(dialog, data)
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if not (dialog and UI and type(UI.PresentSatelliteFrame) == "function") then
 		return false
 	end
@@ -678,7 +678,7 @@ function BlacklistMenu:RefreshLocale()
 	dialog.confirmButton:SetText(L.BLOCK_NOTE_CONFIRM or "确认")
 	dialog.cancelButton:SetText(L.BLOCK_NOTE_CANCEL or "取消")
 	dialog.errorText:SetText(dialog.errorKey and L[dialog.errorKey] or "")
-	GF.UI.SetPlayerManagementDialogTitle(dialog, title)
+	GF.GFUI.SetPlayerManagementDialogTitle(dialog, title)
 	if GF.Font and GF.Font.SetFitWidth then
 		GF.Font.SetFitWidth(dialog.messageLine1, dialogInputWidth(), FORM_STYLE.noticeMinFontSize)
 		for _, text in ipairs({ dialog.nameLabel, dialog.noteLabel }) do
@@ -689,9 +689,9 @@ function BlacklistMenu:RefreshLocale()
 			GF.Font.SetFitWidth(dialog[field .. "Placeholder"], dialogInputWidth() - inset * 2, FORM_STYLE.minFontSize)
 		end
 	end
-	GF.UI.RefreshPlayerManagementDialogButton(dialog.confirmButton)
-	GF.UI.RefreshPlayerManagementDialogButton(dialog.cancelButton)
-	GF.UI.LayoutPlayerManagementDialog(dialog, dialog.messageLine1, {
+	GF.GFUI.RefreshPlayerManagementDialogButton(dialog.confirmButton)
+	GF.GFUI.RefreshPlayerManagementDialogButton(dialog.cancelButton)
+	GF.GFUI.LayoutPlayerManagementDialog(dialog, dialog.messageLine1, {
 		{ label = dialog.nameLabel, input = dialog.nameInput, shown = data.manual == true },
 		{ label = dialog.noteLabel, labelShown = false, input = dialog.noteInput, height = FORM_STYLE.noteHeight },
 	}, dialog.errorText, FORM_STYLE)
@@ -791,8 +791,8 @@ local function showRosterContextMenu(
 		or mouseButton ~= "RightButton"
 		or not (GF.RowContextMenu
 			and type(GF.RowContextMenu.ShowMenu) == "function")
-		or not (GF.UI
-			and type(GF.UI.ShowCharacterNameCopyDialog) == "function")
+		or not (GF.GFUI
+			and type(GF.GFUI.ShowCharacterNameCopyDialog) == "function")
 	then
 		return false
 	end
@@ -877,8 +877,8 @@ local function appendNativePlayerActions(
 	copyPlayerName)
 	if not playerName
 		or type(isSelf) ~= "boolean"
-		or not (GF.UI
-			and type(GF.UI.ShowCharacterNameCopyDialog) == "function")
+		or not (GF.GFUI
+			and type(GF.GFUI.ShowCharacterNameCopyDialog) == "function")
 		or not (rootDescription
 			and type(rootDescription.CreateButton) == "function"
 			and type(rootDescription.AddMenuAcquiredCallback) == "function"

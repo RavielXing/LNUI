@@ -31,9 +31,15 @@ local function playPromptSound()
 		pcall(StopSound, Dialog.soundHandle)
 	end
 	Dialog.soundHandle = nil
-	if not (GF.UI and GF.UI.PlayUISound) then return false end
-	local played, handle = GF.UI.PlayUISound("open")
-	if played ~= true then
+	local soundPath = GF.TOP_NOTICE_TOAST_SOUND
+	if type(PlaySoundFile) ~= "function"
+		or type(soundPath) ~= "string"
+		or soundPath == ""
+	then
+		return false
+	end
+	local ok, played, handle = pcall(PlaySoundFile, soundPath, "Master")
+	if not ok or played ~= true then
 		return false
 	end
 	if type(handle) == "number" then
@@ -49,8 +55,8 @@ local function styleFontString(fontString, template)
 end
 
 local function styleDialogText(fontString, role)
-	if GF.UI.ApplyPlayerContextDialogTextStyle then
-		GF.UI.ApplyPlayerContextDialogTextStyle(fontString, role)
+	if GF.GFUI.ApplyPlayerContextDialogTextStyle then
+		GF.GFUI.ApplyPlayerContextDialogTextStyle(fontString, role)
 		return
 	end
 	local accent = role == "accent"
@@ -87,7 +93,7 @@ local function createDialogButton(parent, name, secure)
 		secure and "InsecureActionButtonTemplate" or nil)
 	button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
 
-	local label = GF.UI.CreateFontString(
+	local label = GF.GFUI.CreateFontString(
 		button,
 		"OVERLAY",
 		"GameFontNormal")
@@ -98,8 +104,8 @@ local function createDialogButton(parent, name, secure)
 	UI.ApplyMythicPlusButtonSkin(button, {
 		label = label,
 	})
-	if GF.UI.ApplyPlayerContextDialogButtonFont then
-		GF.UI.ApplyPlayerContextDialogButtonFont(button)
+	if GF.GFUI.ApplyPlayerContextDialogButtonFont then
+		GF.GFUI.ApplyPlayerContextDialogButtonFont(button)
 	else
 		label._gfFontSizeOverride = SHARED_DIALOG_STYLE.BUTTON_FONT_SIZE or 15
 		styleFontString(label, "GameFontNormal")
@@ -129,13 +135,13 @@ local function setMainWindowDimmed(frame, dimmed)
 	else
 		frame._gfMainDimmed = nil
 	end
-	GF.UI.SetPanelDimmed(mainWindow, frame, dimmed)
+	GF.GFUI.SetPanelDimmed(mainWindow, frame, dimmed)
 end
 
 local function activateDialogFrame(frame)
 	setMainWindowDimmed(frame, true)
-	if GF.UI and GF.UI.RaiseFrame then
-		GF.UI.RaiseFrame(frame)
+	if GF.GFUI and GF.GFUI.RaiseFrame then
+		GF.GFUI.RaiseFrame(frame)
 	elseif frame and frame.Raise then
 		frame:Raise()
 	end
@@ -217,8 +223,8 @@ local function clearFollowParticipants(frame)
 end
 
 local function centerDialog(frame)
-	if GF.UI.CenterOnUIParent then
-		GF.UI.CenterOnUIParent(frame, DIALOG_SCREEN_OFFSET_Y)
+	if GF.GFUI.CenterOnUIParent then
+		GF.GFUI.CenterOnUIParent(frame, DIALOG_SCREEN_OFFSET_Y)
 	else
 		frame:ClearAllPoints()
 		frame:SetPoint("CENTER", UIParent, "CENTER", 0, DIALOG_SCREEN_OFFSET_Y)
@@ -231,7 +237,7 @@ function Dialog:EnsureFrame()
 	end
 
 	local L = GF.L or {}
-	local frame = GF.UI.CreateSatelliteSettingsFrame({
+	local frame = GF.GFUI.CreateSatelliteSettingsFrame({
 		name = DIALOG_NAME,
 		popupMotion = { preset = "dialog", openSound = false },
 		width = DIALOG_WIDTH,
@@ -310,9 +316,9 @@ function Dialog:EnsureFrame()
 			frame:Hide()
 		end)
 	end
-	frame.ContentHost = GF.UI.CreatePlayerContextDialogContentHost(frame)
+	frame.ContentHost = GF.GFUI.CreatePlayerContextDialogContentHost(frame)
 
-	local message = GF.UI.CreateFontString(
+	local message = GF.GFUI.CreateFontString(
 		frame,
 		"OVERLAY",
 		"GameFontHighlight")
@@ -337,7 +343,7 @@ function Dialog:EnsureFrame()
 	styleDialogText(message, "primary")
 	frame.Message = message
 
-	local prompt = GF.UI.CreateFontString(
+	local prompt = GF.GFUI.CreateFontString(
 		frame,
 		"OVERLAY",
 		"GameFontNormal")

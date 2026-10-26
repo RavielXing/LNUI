@@ -268,7 +268,7 @@ GF.ADDON_SOUNDS_PATH = "Interface\\AddOns\\GroupFinder\\Sounds\\"
 -- Packed by Tools/build_gf_atlas.py; all regions retain their source pixels.
 GF.GF_ATLAS_TEXTURE = GF.ADDON_ART_UI_PATH .. "GFatlas.png"
 GF.GF_ATLAS_WIDTH = 396
-GF.GF_ATLAS_HEIGHT = 330
+GF.GF_ATLAS_HEIGHT = 388
 GF.COMMON_ATLAS_TEXTURE = GF.GF_ATLAS_TEXTURE
 GF.COMMON_ATLAS_WIDTH = GF.GF_ATLAS_WIDTH
 GF.COMMON_ATLAS_HEIGHT = GF.GF_ATLAS_HEIGHT
@@ -307,6 +307,9 @@ GF.COMMON_ATLAS_REGIONS = {
 	scrollBarTrack = { 346, 137, 12, 121 },
 }
 GF.GF_ATLAS_REGIONS = {
+	applicantBubble = { 2, 334, 52, 52 },
+	applicantBubbleTip = { 58, 334, 24, 14 },
+	applicantPortrait = { 86, 334, 38, 38 },
 	chakram = { 2, 2, 256, 256 },
 }
 for name, region in pairs(GF.COMMON_ATLAS_REGIONS) do
@@ -365,6 +368,8 @@ GF.TITLE_ACTION_BUTTON_GAP = 2
 -- Release dates are shared by all locales; keep in sync with Docs/CHANGELOG.md.
 -- 1.0.0/1.0.1 predate its release headings; see release commits below.
 GF.CHANGELOG_RELEASE_DATES = {
+	["3.1.1"] = "2026-10-25",
+	["3.1.0"] = "2026-10-23",
 	["3.0.13"] = "2026-10-22",
 	["3.0.12"] = "2026-10-21",
 	["3.0.11"] = "2026-10-20",
@@ -2402,4 +2407,48 @@ GF.RAID_LEADER_LOOKUP_STYLE = {
 	backgroundColor = GF.RAID_SEEKING_CHAT_STYLE.statusColor,
 	height = 30, footerGap = 2, inset = 8, gap = 8,
 	buttonHeight = GF.PANEL_BUTTON_H,
+}
+
+GF.INDEPENDENT_EDITOR_STYLE = {
+	width = 352, inset = 18, gap = 16, titleSize = 16, titleHeight = 22,
+	bodySize = 12, noteSize = 11, textGap = 4, contentGap = 12,
+	rowHeight = 26, rowGap = 8, labelWidth = 88, columnGap = 12,
+	actionGap = 14, buttonGap = 12,
+}
+
+-- Blizzard EditModeSystemSelectionLayout art only, without a native system mixin.
+GF.NATIVE_EDIT_SELECTION_STYLE = {
+	inset = 4, hoverAlpha = 0.4,
+	highlightKit = "editmode-actionbar-highlight", selectedKit = "editmode-actionbar-selected",
+	layout = {
+		TopLeftCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = 8 },
+		TopRightCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = 8 },
+		BottomLeftCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = -8 },
+		BottomRightCorner = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = -8 },
+		TopEdge = { atlas = "_%s-NineSlice-EdgeTop" }, BottomEdge = { atlas = "_%s-NineSlice-EdgeBottom" },
+		LeftEdge = { atlas = "!%s-NineSlice-EdgeLeft" }, RightEdge = { atlas = "!%s-NineSlice-EdgeRight" },
+		Center = { atlas = "%s-NineSlice-Center", x = -8, y = 8, x1 = 8, y1 = -8 },
+	},
+}
+
+-- Recruitment notifications and their independent editing preview.
+GF.FLOATING_APPLICANT_STYLE = {
+	-- Locale faces from Blizzard_Fonts_Shared/Shared/Fonts.xml (tooltip fonts).
+	-- Fixed typography is local to this notification skin; launcher scale still applies.
+	fontPaths = { zhCN = "Fonts\\ARHei.ttf", zhTW = "Fonts\\bHEI00M.TTF",
+		ruRU = "Fonts\\FRIZQT___CYR.TTF", koKR = "Fonts\\2002.TTF" },
+	width = 368, inset = 14, gap = 10, launcherGap = 8, scrollEdgeFade = 48,
+	-- Permanent center lane for the launcher tooltip; hover never moves cards.
+	tooltipLaneHeight = 88,
+	editor = GF.INDEPENDENT_EDITOR_STYLE,
+	topInset = 12, bottomInset = 10, memberGap = 14, footerGap = 9,
+	memberHeight = 45, groupHeaderHeight = 22, footerHeight = 27,
+	portraitSize = 45, portraitAtlas = "spellbook-item-iconframe",
+	portraitMask = "Interface\\FrameGeneral\\UIFrameIconMask",
+	fontSize = 15, detailFontSize = 12, metricWidth = 86,
+	actionSize = 24, actionIconSize = 14, actionGap = 11, actionTextGap = 4,
+	dividerAtlas = "UI-LFG-DividerLine", dividerHeight = 4,
+	bubbleSliceMargin = 10, tooltipGap = 12, screenInset = 12,
+	motion = { enter = 0.22, reflow = 0.22, exit = 0.16,
+		clear = 0.18, joinedHold = 0.65, enterOffset = 12 },
 }

@@ -338,6 +338,7 @@ local function makeAccountDefaults()
 		workspaceTabPosition = GF.WORKSPACE_TAB_POSITION_DEFAULT or "right",
 		panelScalePct = GF.PANEL_SCALE_DEFAULT_PCT or 100,
 		floatScalePct = GF.FLOAT_SCALE_DEFAULT_PCT or 100,
+		applicantBubbleGrowth = "DOWN",
 		fontScalePct = 110 or GF.FONT_SCALE_DEFAULT_PCT,--lnui
 		listBackgroundAlphaPct =
 			GF.LIST_BACKGROUND_NORMAL_ALPHA_DEFAULT_PCT or 30,
@@ -359,7 +360,7 @@ local function makeAccountDefaults()
 		"sameFactionOnly", "filterRoleMatchAll", "rangeMplusScoreEn",
 		"groupMinimumItemLevelAdmission",
 		"autoInviteDefaultEnabled", "autoInviteMemberLimitEnabled", "autoInviteEnabled",
-		"neteaseIdentityEnabled",
+		"neteaseIdentityEnabled", "applicantBubblesEnabled",
 	}, false)
 	assignSameValue(defaults, {
 		"preferOpen", "showFloatButton", "showMinimap", "autoAcceptInvite",
@@ -414,6 +415,7 @@ local SAVED_SHAPE = {
 		"showMinimap", "minimapAngle", "minimapSquareOrbit", "minimapIcon",
 		"showFloatButton", "lockFloatButton", "floatPoint", "floatRelPoint",
 		"floatX", "floatY", "floatScalePct", "preferOpen",
+		"applicantBubbleX", "applicantBubbleY", "applicantBubbleGrowth", "applicantBubblesEnabled",
 	},
 	instanceGateway = {
 		"instanceGatewayEnabled", "instanceGatewayPoint",
@@ -1106,6 +1108,7 @@ local SETTINGS_CATEGORY_DEFAULT_KEYS = {
 		"frameW", "frameH", "framePoint", "frameRelPoint", "frameX", "frameY",
 		"showFloatButton", "lockFloatButton", "floatPoint", "floatRelPoint",
 		"floatX", "floatY", "floatScalePct", "showMinimap", "minimapSquareOrbit", "preferOpen",
+		"applicantBubbleX", "applicantBubbleY", "applicantBubbleGrowth", "applicantBubblesEnabled",
 		"workspaceTabPosition",
 		"instanceGatewayEnabled", "instanceGatewayPoint", "instanceGatewayRelPoint",
 		"instanceGatewayX", "instanceGatewayY",
@@ -1189,7 +1192,7 @@ local BOOLEAN_KEYS = {
 	"hideVoice", "hideCrossRealm", "sameFactionOnly", "filterRoleMatchAll",
 	"rangeMplusScoreEn", "autoInviteDefaultEnabled", "autoInviteMemberLimitEnabled", "autoInviteEnabled",
 	"groupMinimumItemLevelAdmission",
-	"preferOpen", "showFloatButton", "showMinimap", "autoAcceptInvite",
+	"preferOpen", "showFloatButton", "showMinimap", "autoAcceptInvite", "applicantBubblesEnabled",
 	"joinAnnounceEnabled", "menuEnhancementEnabled", "blacklistEnabled",
 	"instanceGatewayEnabled",
 	"showBlacklistChatNotice", "neteaseIdentityEnabled",
@@ -1386,6 +1389,11 @@ function Schema:NormalizeRoot(database, context)
 		GF.AUTO_INVITE_MEMBER_LIMIT_MAX or 40)
 	database.panelScalePct = self:ClampPanelScalePct(database.panelScalePct)
 	database.floatScalePct = self:ClampFloatScalePct(database.floatScalePct)
+	database.applicantBubbleGrowth = database.applicantBubbleGrowth == "UP" and "UP" or "DOWN"
+	local bubbleX, bubbleY = toFiniteNumber(database.applicantBubbleX), toFiniteNumber(database.applicantBubbleY)
+	if not bubbleX or not bubbleY then bubbleX, bubbleY = nil, nil end
+	database.applicantBubbleX = bubbleX and math.max(0, math.min(1, bubbleX))
+	database.applicantBubbleY = bubbleY and math.max(0, math.min(1, bubbleY))
 	database.fontScalePct = self:ClampFontScalePct(database.fontScalePct)
 	database.listBackgroundAlphaPct = self:ClampListBackgroundAlphaPct(
 		database.listBackgroundAlphaPct)

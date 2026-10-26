@@ -78,7 +78,7 @@ end
 
 function ApplicantRosterAdapter.Create(panel, parent, options)
 	local config = type(options) == "table" and options or {}
-	local listType = GF.UI and (GF.UI.VirtualList or GF.UI.ScrollList)
+	local listType = GF.GFUI and GF.GFUI.VirtualList
 	if not (listType and type(listType.Create) == "function") then
 		return nil
 	end

@@ -16,11 +16,6 @@
 ## X-Curse-Project-ID: 42647
 ## X-WoWI-ID: 21391
 
-#@no-lib-strip@
-
-
-#@end-no-lib-strip@
-
 Locales\enUS.lua
 Locales\zhCN.lua
 Locales\zhTW.lua

@@ -811,6 +811,7 @@ local function Create3DHost(frame, unit)
         stableTime = 0, checkElapsed = 0,
         retryCount = 0, retryPending = nil,
         activateTime = 0, loadedUnit = nil, loadedGUID = nil, portraitHiddenByUs = false,
+        occluded = false,  -- 被覆盖界面（角色框/幻化框等）遮挡中，临时回退 2D
     }
     model._tx3dInfo = info
     host:Hide()
@@ -988,6 +989,12 @@ end
 -- 刷新单个 3D 头像：未启用/单位不可见时回退 2D，可见则加载模型并等待就绪
 Update3DPortrait = function(info)
     if not info or not info.host then return end
+    -- 被覆盖界面遮挡时（角色框/幻化框等与头像区域重叠）：保持 2D 头像，
+    -- 防止 3D FrameBuffer 合成内容穿透显示在界面之上
+    if info.occluded then
+        Deactivate3D(info)
+        return
+    end
     if not Is3DPortraitEnabled() then
         Deactivate3D(info)
         return
@@ -1037,6 +1044,138 @@ Update3DPortrait = function(info)
             info.model:ClearModel()
             info.model:SetUnit(unit)
             info.model:SetPortraitZoom(1)
+        end)
+    end
+end
+
+-- ==========================================
+-- 3D 头像遮挡处理（修复 12.1.x：FrameBuffer 合成穿透覆盖界面）
+--
+-- 现象：打开角色框（C键）、幻化框等界面时，3D 头像的黑色轮廓/黑底
+-- 会穿透显示在界面之上。原因是 3D 头像使用 FrameBuffer 合成，其合成
+-- 结果在当前版本中会渲染在普通覆盖界面之上。
+-- 方案：当覆盖界面与 3D 头像区域真正重叠时，临时回退原生 2D 头像；
+--       界面关闭或移开后自动恢复 3D。仅在重叠时生效，不影响其他情况。
+-- ==========================================
+
+-- 覆盖界面名单（按需增补；与头像区域做重叠判定，仅重叠时生效）
+local TX3D_OVERLAY_FRAMES = {
+    "CharacterFrame",      -- 角色框（C键）
+    "WardrobeFrame",       -- 幻化/外观框
+    "TransmogFrame",       -- 旧版幻化框（兼容，现代版本不存在则自动跳过）
+    "InspectFrame",        -- 查看目标
+    "DressingRoomFrame",   -- 试衣间
+    "VoidStorageFrame",    -- 虚空仓库
+    "BankFrame",           -- 银行
+    "GuildBankFrame",      -- 公会银行
+    "MailFrame",           -- 邮箱
+    "FriendsFrame",        -- 好友列表
+    "GuildFrame",          -- 公会面板
+    "PetJournalFrame",     -- 宠物手册
+    "CollectionsJournal",  -- 收藏册
+    "AuctionHouseFrame",   -- 拍卖行
+    "SpellbookFrame",      -- 法术书
+    "AchievementsFrame",   -- 成就
+    "QuestLogFrame",       -- 任务日志
+    "CalendarFrame",       -- 日历
+    "EncounterJournal",    -- 冒险指南
+}
+
+-- 周期刷新计时器句柄（避免重复创建）
+local TX3D_OCCLUSION_TICKER
+
+-- 安全获取框架屏幕矩形（left, bottom, width, height；不可见或失败返回 nil）
+local function GetFrameScreenRect(f)
+    if not f or (f.IsShown and not f:IsShown()) then return nil end
+    local ok, l, b, w, h = pcall(f.GetRect, f)
+    if ok and type(l) == "number" and type(b) == "number"
+       and type(w) == "number" and type(h) == "number" then
+        return l, b, w, h
+    end
+    -- 兜底：GetRect 不可用时改用 GetLeft/GetBottom/GetWidth/GetHeight
+    local ok2, left = pcall(f.GetLeft, f)
+    local ok3, bottom = pcall(f.GetBottom, f)
+    local ok4, width = pcall(f.GetWidth, f)
+    local ok5, height = pcall(f.GetHeight, f)
+    if ok2 and ok3 and ok4 and ok5 and type(left) == "number" then
+        return left, bottom, width, height
+    end
+    return nil
+end
+
+-- 两个屏幕矩形是否重叠（屏幕坐标 y 向上）
+local function RectsOverlap(l1, b1, w1, h1, l2, b2, w2, h2)
+    if not (l1 and b1 and w1 and h1 and l2 and b2 and w2 and h2) then return false end
+    local r1, t1 = l1 + w1, b1 + h1
+    local r2, t2 = l2 + w2, b2 + h2
+    return not (r1 <= l2 or r2 <= l1 or t1 <= b2 or t2 <= b1)
+end
+
+-- 判断某个 3D 头像是否被任一覆盖界面遮挡
+-- 矩形取 3D 头像宿主；宿主隐藏（回退 2D 中）时改取原生头像贴图区域
+local function IsHostOccluded(info)
+    if not info then return false end
+    local hl, hb, hw, hh = GetFrameScreenRect(info.host)
+    if not hl then
+        hl, hb, hw, hh = GetFrameScreenRect(info.portrait)
+    end
+    if not hl then return false end
+    for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
+        local win = _G[name]
+        if win and win:IsShown() then
+            local wl, wb, ww, wh = GetFrameScreenRect(win)
+            if wl and RectsOverlap(hl, hb, hw, hh, wl, wb, ww, wh) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- 按遮挡状态切换：被遮挡 → 回退 2D；解除遮挡 → 恢复 3D
+local function UpdateHostOcclusion(info)
+    if not info or not info.host then return end
+    local occluded = IsHostOccluded(info)
+    if occluded and not info.occluded then
+        info.occluded = true
+        Deactivate3D(info)
+    elseif not occluded and info.occluded then
+        info.occluded = false
+        Update3DPortrait(info)
+    end
+end
+
+-- 刷新全部 3D 头像的遮挡状态（玩家/目标/目标的目标/小队）
+local function RefreshAll3DOcclusion()
+    UpdateHostOcclusion(tx3dPlayerModel)
+    UpdateHostOcclusion(tx3dTargetModel)
+    UpdateHostOcclusion(tx3dToTModel)
+    for _, info in pairs(tx3dPartyModels) do
+        UpdateHostOcclusion(info)
+    end
+end
+
+-- 给覆盖界面挂 OnShow/OnHide/OnSizeChanged 钩子（幂等；晚加载的框架
+-- 由周期刷新补挂）。事件触发即时判定，周期刷新兜底（窗口拖动/移动等）。
+local function HookOverlayWindows()
+    for _, name in ipairs(TX3D_OVERLAY_FRAMES) do
+        local win = _G[name]
+        if win and not win._tx3dOverlayHooked then
+            win._tx3dOverlayHooked = true
+            win:HookScript("OnShow", RefreshAll3DOcclusion)
+            win:HookScript("OnHide", RefreshAll3DOcclusion)
+            win:HookScript("OnSizeChanged", RefreshAll3DOcclusion)
+        end
+    end
+end
+
+-- 初始化：登录后立即挂接并启动周期刷新（0.5 秒一次，开销极小）
+local function Init3DOcclusion()
+    HookOverlayWindows()
+    if not TX3D_OCCLUSION_TICKER then
+        TX3D_OCCLUSION_TICKER = C_Timer.NewTicker(0.5, function()
+            HookOverlayWindows()
+            RefreshAll3DOcclusion()
         end)
     end
 end
@@ -1173,6 +1312,7 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
     
     if event == "PLAYER_LOGIN" then
         Init3DPortraits()
+        Init3DOcclusion()
         AddTradeIconToTargetFrame()
         
         if TargetFrame then
@@ -1298,6 +1438,8 @@ mainFrame:SetScript("OnEvent", function(self, event, ...)
             Init3DPortraits()
             HookToT3DOnShow()
             RefreshAll3DPortraits()
+            Init3DOcclusion()
+            RefreshAll3DOcclusion()
             
             if TargetFrame and TargetFrame.icon then
                 -- 进入PVP实例时强制隐藏，离开后可正常显示
@@ -1353,7 +1495,7 @@ local numberFormatConfig = CreateAbbreviateConfig({
     },
     {
         breakpoint = 1e9,
-        abbreviation = LOCALE_zhCN and "億" or "億",
+        abbreviation = LOCALE_zhCN and "亿" or "億",
         significandDivisor = 1e7,
         fractionDivisor = 10,
         abbreviationIsGlobal = false

@@ -1,13 +1,3 @@
---[[--------------------------------------------------------------------
-	LibRealmInfo
-	World of Warcraft library for obtaining information about realms.
-	Copyright 2014-2019 Phanx <addons@phanx.net>
-	Zlib license. Standalone distribution strongly discouraged.
-	https://github.com/phanx-wow/LibRealmInfo
-	https://wow.curseforge.com/projects/librealminfo
-	https://www.wowinterface.com/downloads/info22987-LibRealmInfo
-----------------------------------------------------------------------]]
-
 local MAJOR, MINOR = "LibRealmInfo", 17
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
@@ -63,8 +53,6 @@ function lib:GetCurrentRegion()
 	debug("GetCurrentRegion: could not identify region based on player GUID", guid)
 end
 
-------------------------------------------------------------------------
-
 local validRegions = { US = true, EU = true, CN = true, KR = true, TW = true }
 
 function lib:GetRealmInfo(name, region)
@@ -95,8 +83,6 @@ function lib:GetRealmInfo(name, region)
 	debug("No info found for realm", name, "in region", region)
 end
 
-------------------------------------------------------------------------
-
 function lib:GetRealmInfoByID(id)
 	debug("GetRealmInfoByID", id)
 	id = tonumber(id)
@@ -114,8 +100,6 @@ function lib:GetRealmInfoByID(id)
 	debug("No info found for realm ID", name)
 end
 
-------------------------------------------------------------------------
-
 function lib:GetRealmInfoByGUID(guid)
 	assert(type(guid) == "string", "Usage: GetRealmInfoByGUID(guid)")
 	if not strmatch(guid, "^Player%-") then
@@ -127,8 +111,6 @@ function lib:GetRealmInfoByGUID(guid)
 	end
 	return self:GetRealmInfo(realm)
 end
-
-------------------------------------------------------------------------
 
 function lib:GetRealmInfoByUnit(unit)
 	assert(type(unit) == "string", "Usage: GetRealmInfoByUnit(unit)")
@@ -145,9 +127,6 @@ function Unpack()
 	debug("Unpacking data...")
 
 	for id, info in pairs(realmData) do
-		-- Aegwynn,PvE,enUS,US,CST
-		-- Nathrezim,PvE,deDE,EU
-		-- Азурегос,PvE,ruRU,EU,Azuregos
 		local name, rules, locale, region, timezone = strsplit(",", info)
 
 		local englishName
@@ -163,9 +142,9 @@ function Unpack()
 			rules = string.upper(rules),
 			locale = locale,
 			region = region,
-			timezone = timezone, -- only for realms in US region
-			englishName = englishName, -- only for realms with non-Latin names
-			englishNameForAPI = getNameForAPI(englishName), -- only for realms with non-Latin names
+			timezone = timezone,
+			englishName = englishName,
+			englishNameForAPI = getNameForAPI(englishName),
 		}
 	end
 
@@ -175,7 +154,6 @@ function Unpack()
 		local region = table.remove(connectedRealms, 1)
 
 		if not realmData[connectionID] then
-			-- nameless server used to host connected realms
 			table.insert(connectedRealms, connectionID)
 			realmData[connectionID] = {
 				region = region,
@@ -190,7 +168,6 @@ function Unpack()
 		end
 	end
 
-	-- Partial workaround for missing Chinese connected realm data:
 	local autoCompleteRealms = GetAutoCompleteRealms()
 	if #autoCompleteRealms > 0 then
 		local autoCompleteIDs = {}
@@ -220,8 +197,6 @@ function Unpack()
 
 	debug("Done unpacking data.")
 end
-
-------------------------------------------------------------------------
 
 realmData = {
 [1]="Lightbringer,PvE,enUS,US,PST",
@@ -1140,7 +1115,6 @@ realmData = {
 [3757]="时光之穴,PvE,zhCN,CN,Caverns of Time",
 [3941]="苏拉玛,PvE,zhCN,CN,Suramar",
 [3944]="瓦里安,PvE,zhCN,CN,Varian",
-	-- {{ Classic Realm Data, Manually Compiled. I take no responsibility for inaccurate/Outdated information, Please report any inconsistencies to me :) Translated Chinese Names may also differ from what Blizzard calls the server.
 [4372]="Atiesh,PvE,enUS,US,PST",
 [4373]="Mzrael,PvE,enUS,US,PST",
 [4374]="Old Blanchy,PvE,enUS,US,PST",
@@ -1649,8 +1623,6 @@ connectionData = {
 "3941,CN,3941",
 "3944,CN,3944",
 }
-
-------------------------------------------------------------------------
 
 if standalone then
 	LRI_RealmData = realmData

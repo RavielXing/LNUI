@@ -140,7 +140,7 @@ local function layoutActionStrip(card, width)
 	local centerY = (-(card:GetHeight() or rowH()) * 0.5) + ROW_CONTENT_OFFSET_Y
 	local actionsCol = layout.byId.actions
 	if actionsCol == nil then
-		GF.UI.LayoutApplicantActionButtons(card, card.viewBar, card.acceptBar, card.declineBar,
+		GF.GFUI.LayoutApplicantActionButtons(card, card.viewBar, card.acceptBar, card.declineBar,
 			width - RIGHT_PAD - ACTION_BUTTON_SIZE * 1.5 - GF.APPLICANT_ACTION_BUTTON_GAP, true)
 		return
 	end
@@ -148,7 +148,7 @@ local function layoutActionStrip(card, width)
 	local showsView = card.view and card.view:IsShown()
 	local showsGroupButtons = card.accept:IsShown() or card.decline:IsShown()
 	local showsStatus = card.status and card.status:IsShown()
-	GF.UI.LayoutApplicantActionButtons(card, card.viewBar, card.acceptBar, card.declineBar,
+	GF.GFUI.LayoutApplicantActionButtons(card, card.viewBar, card.acceptBar, card.declineBar,
 		actionCenterX, showsView and (showsGroupButtons or isGroupedElement(card._elementData)))
 	local spinner = card.spinner
 	if spinner ~= nil then
@@ -241,9 +241,9 @@ local function installActionHover(button, reasonField)
 		setActionButtonHover(owner, true)
 		local reason = reasonField and owner[reasonField] or nil
 		if reason ~= nil then
-			GF.UI.ShowApplicantBlockTooltip(owner, reason)
+			GF.GFUI.ShowApplicantBlockTooltip(owner, reason)
 		elseif owner._actionTooltip ~= nil then
-			GF.UI.ShowSimpleTooltipAbove(owner, owner._actionTooltip)
+			GF.GFUI.ShowSimpleTooltipAbove(owner, owner._actionTooltip)
 		end
 	end)
 	button:HookScript("OnLeave", function(owner)
@@ -280,23 +280,23 @@ function AC:Create(parent, existingFrame)
 	card.members = {}
 	card.memberPool = {}
 
-	local status = GF.UI.CreateFontString(card, "OVERLAY", "GameFontNormalSmall")
+	local status = GF.GFUI.CreateFontString(card, "OVERLAY", "GameFontNormalSmall")
 	status._gfFontSizeOverride = GF.LIST_ROW_STYLE and GF.LIST_ROW_STYLE.textSize or 13
 	if GF.Font and GF.Font.ApplyToFontString then GF.Font.ApplyToFontString(status, "GameFontNormalSmall") end
 	status:SetJustifyH("RIGHT")
 	status:Hide()
 	card.status = status
 
-	local spinner = GF.UI and GF.UI.CreatePendingSpinner
-		and GF.UI.CreatePendingSpinner(card, 24)
+	local spinner = GF.GFUI and GF.GFUI.CreatePendingSpinner
+		and GF.GFUI.CreatePendingSpinner(card, 24)
 		or CreateFrame("Frame", nil, card, "SpinnerTemplate")
 	spinner:SetSize(24, 24)
 	spinner:Hide()
 	card.spinner = spinner
 
-	local viewBar, viewButton = GF.UI.CreateApplicantViewButton(card)
-	local declineBar, declineButton = GF.UI.CreateApplicantDeclineButton(card)
-	local acceptBar, acceptButton = GF.UI.CreateApplicantInviteButton(card)
+	local viewBar, viewButton = GF.GFUI.CreateApplicantViewButton(card)
+	local declineBar, declineButton = GF.GFUI.CreateApplicantDeclineButton(card)
+	local acceptBar, acceptButton = GF.GFUI.CreateApplicantInviteButton(card)
 	card.viewBar, card.view = viewBar, viewButton
 	card.declineBar, card.decline = declineBar, declineButton
 	card.acceptBar, card.accept = acceptBar, acceptButton
@@ -372,8 +372,8 @@ function AC:ReleaseMembers(card)
 	card._viewMember = nil
 	card._gfApplicantActionData = nil
 	for index, member in ipairs(card.members) do
-		if member.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(member.typeSpinner)
+		if member.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(member.typeSpinner)
 		end
 		member:Hide()
 		member:ClearAllPoints()
@@ -470,13 +470,13 @@ function AC:ApplyActionState(card, data, width, elementData)
 	card.declineBar:SetSize(ACTION_BUTTON_SIZE, ACTION_BUTTON_SIZE)
 	card.viewBar:SetSize(ACTION_BUTTON_SIZE, ACTION_BUTTON_SIZE)
 	if projection.showSpinner then
-		if GF.UI and GF.UI.StartPendingSpinner then
-			GF.UI.StartPendingSpinner(card.spinner, 24)
+		if GF.GFUI and GF.GFUI.StartPendingSpinner then
+			GF.GFUI.StartPendingSpinner(card.spinner, 24)
 		else
 			card.spinner:Show()
 		end
-	elseif GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(card.spinner)
+	elseif GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(card.spinner)
 	else
 		card.spinner:Hide()
 	end

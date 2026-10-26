@@ -1,7 +1,7 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-local UI, P, S = GF.UI, GF.RaidSeekingProtocol, GF.RAID_SEEKING_STYLE
+local UI, P, S = GF.GFUI, GF.RaidSeekingProtocol, GF.RAID_SEEKING_STYLE
 local ProgressRow = {}
 GF.RaidSeekingProgressRow = ProgressRow
 local function label(key) return (GF.L or {})["SEEK_" .. key] or (GF.L or {})[key] or key end

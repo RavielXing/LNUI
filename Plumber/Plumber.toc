@@ -18,7 +18,6 @@
 ## X-GameType: Standard [AllowLoadGameType standard]
 ## X-GameType: Mists [AllowLoadGameType mists]
 
-
 Initialization.lua
 Locales\Localization.xml
 API.lua

@@ -948,6 +948,7 @@ function Result:GetDisplayMemberCounts(entry)
 		else
 			counts = callFirst(C_LFGList.GetSearchResultMemberCounts, resultID)
 		end
+		counts = Snapshot.CompactMemberCounts(counts)
 		if type(counts) == "table" and self._refreshMemberCountsByID then
 			self._refreshMemberCountsByID[resultID] = counts
 		end
@@ -970,14 +971,15 @@ local function populateCountDefaults(entry)
 	end
 end
 
-local function playersFor(resultID, count)
+local function playersFor(resultID, count, sampledPlayers)
 	local players = {}
 	local leaverFound = false
 	if not (resultID and C_LFGList and C_LFGList.GetSearchResultPlayerInfo) then
 		return players, leaverFound
 	end
 	for memberIndex = 1, snapshotNumber(count) or 0 do
-		local player = nativePlayerInfo(resultID, memberIndex)
+		local player = sampledPlayers and sampledPlayers[memberIndex]
+			or nativePlayerInfo(resultID, memberIndex)
 		if player then
 			players[#players + 1] = player
 			leaverFound = leaverFound or snapshotTrue(player, "isLeaver")
@@ -986,7 +988,7 @@ local function playersFor(resultID, count)
 	return players, leaverFound
 end
 
-local function leaderFor(resultID, count)
+local function leaderFor(resultID, count, sampledPlayers)
 	if not resultID then
 		return nil
 	end
@@ -995,10 +997,34 @@ local function leaderFor(resultID, count)
 		local current = Result:GetAuthoritativeSearchResultInfo(resultID)
 		memberCount = snapshotNumber(current, "numMembers") or 0
 	end
+	if memberCount <= 0 then return nil end
+	-- A full roster consumes this call's indexed samples below. Count-only rows
+	-- can read the native leader directly, retaining the old scan as fallback.
+	local getter = not sampledPlayers and C_LFGList
+		and C_LFGList.GetSearchResultLeaderInfo
+	if type(getter) == "function"
+		and Result:IsLiveSearchResultInfoAuthoritative(resultID)
+	then
+		local memory = GF.SearchMemoryDiagnostics
+		local leader
+		if memory and memory.current then
+			memory:Add("playerInfoReads", 1)
+		end
+		if memory and memory.current and memory.MeasureFirstReturn then
+			leader = memory:MeasureFirstReturn(
+				"playerInfo", callFirst, getter, resultID)
+		else
+			leader = callFirst(getter, resultID)
+		end
+		if type(leader) == "table" and snapshotTrue(leader, "isLeader") then
+			return leader
+		end
+	end
 	local firstNamed
 	for memberIndex = 1, memberCount do
 		local player = nativePlayerInfo(resultID, memberIndex)
 		if player then
+			if sampledPlayers then sampledPlayers[memberIndex] = player end
 			if snapshotTrue(player, "isLeader") then
 				return player
 			end
@@ -1133,6 +1159,7 @@ local function sortingMemberCounts(owner, resultID)
 	else
 		counts = callFirst(C_LFGList.GetSearchResultMemberCounts, resultID)
 	end
+	counts = Snapshot.CompactMemberCounts(counts)
 	if type(counts) == "table" and owner._refreshMemberCountsByID then
 		owner._refreshMemberCountsByID[resultID] = counts
 	end
@@ -3038,6 +3065,44 @@ local function findLeader(players)
 	return nil
 end
 
+local function isColdMemberCandidate(entry)
+	local count = snapshotNumber(entry.info, "numMembers")
+	local capacity = snapshotNumber(entry.activity, "maxNumPlayers")
+	return entry.categoryID == GF.CAT_DUNGEON and count and count > 1
+		and capacity and capacity <= 5 and count < capacity
+		and not entry._gfRetainedCurrent and not entry._gfRetainedDecline
+		and not entry._gfJoinedApplicationSupplement
+		and not snapshotTrue(entry.info, "isDelisted")
+end
+
+local function canCompactMemberDetails(entry)
+	if not isColdMemberCandidate(entry) then return false end
+	local censored, censoredState = Snapshot.ReadField(entry.info, "censored")
+	local _, delistedState = Snapshot.ReadField(entry.info, "isDelisted")
+	if censored == true or (censoredState ~= "value" and censoredState ~= "missing")
+		or (delistedState ~= "value" and delistedState ~= "missing") then return false end
+	if GF.IsCurrentGroupSearchResult
+		and GF.IsCurrentGroupSearchResult(entry.info, entry.resultID) then return false end
+	-- Use the application owner's conservative state, including local pending
+	-- actions and unreadable native responses. Uncertainty preserves full data.
+	local apply = GF.Apply
+	local state = apply and apply.GetApplicationState
+		and apply:GetApplicationState(entry.resultID, entry.info)
+	return state and state.known == true and not state.isApplication
+		and not state.pendingStatus and not state.actionState
+end
+
+local function canTrackMemberDetails(entry)
+	local panel = GF.BrowsePanel
+	return panel and panel.CanMaintainMemberDetails and panel:CanMaintainMemberDetails()
+		and isColdMemberCandidate(entry)
+end
+
+function Result:CompactColdMemberDetails(protected)
+	if self._activeFilterJob or self._activeSortJob then return false, 0 end
+	return Repository:CompactColdMembers(protected, canCompactMemberDetails)
+end
+
 function Result:GetEntry(index, options)
 	options = options or {}
 	local resultID = self:GetResultID(index)
@@ -3048,6 +3113,8 @@ function Result:GetEntry(index, options)
 	if not entry then
 		return nil
 	end
+	local loadPlayers = options.loadPlayers
+	local sampledPlayers
 
 	if options.loadLeader then
 		local info = entry.info
@@ -3063,22 +3130,31 @@ function Result:GetEntry(index, options)
 		if not entry.leader or projectedLeaderName == nil
 			or projectedLeaderName == ""
 		then
+			if loadPlayers == nil then
+				loadPlayers = self:ShouldLoadPlayersForEntry(entry)
+			end
+			-- Only this synchronous read owns the samples. Never reuse them across
+			-- native updates, searches, or another result's member indices.
+			if loadPlayers and not entry.players then sampledPlayers = {} end
 			entry.leader = leaderFor(
-				resultID, snapshotNumber(info, "numMembers"))
+				resultID, snapshotNumber(info, "numMembers"), sampledPlayers)
 		end
 		updateLeaderName(info, entry.leader)
 	end
 
-	local loadPlayers = options.loadPlayers
 	if loadPlayers == nil then
 		loadPlayers = self:ShouldLoadPlayersForEntry(entry)
 	end
 	if loadPlayers and not entry.players then
 		entry.players, entry.hasLeaver = playersFor(
-			resultID, snapshotNumber(entry.info, "numMembers"))
+			resultID, snapshotNumber(entry.info, "numMembers"), sampledPlayers)
 		entry.leader = entry.leader or findLeader(entry.players)
 		updateLeaderName(entry.info, entry.leader)
 	end
+	local panel = GF.BrowsePanel
+	if loadPlayers and entry.players and panel
+		and Repository:TouchMemberDetails(entry, canTrackMemberDetails)
+	then panel:RequestMemberCacheMaintenance() end
 	return entry
 end
 
@@ -3181,6 +3257,7 @@ function Result:ShouldLoadPlayers(index)
 end
 
 function Result:InvalidateAllPlayerCache()
+	Repository:ResetMemberRecency()
 	for _, entry in pairs(self.entryCache or {}) do
 		if type(entry) == "table" then
 			entry.players = nil
@@ -3199,6 +3276,7 @@ function Result:InvalidateAllBlockedMemberCache()
 end
 
 function Result:InvalidateEntryMembers(resultID)
+	Repository:ForgetMemberDetails(resultID)
 	local entry = resultID and self.entryCache and self.entryCache[resultID]
 	if not entry then
 		return

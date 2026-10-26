@@ -27,33 +27,33 @@ function Dialog:Show()
 		f:HookScript("OnShow", function()
 			if not self._shown then
 				self._shown = true
-				GF.UI.PlayUISound("open")
+				GF.GFUI.PlayUISound("open")
 			end
 		end)
 		f:HookScript("OnHide", function()
 			if self._shown then
 				self._shown = nil
-				GF.UI.PlayUISound("close")
+				GF.GFUI.PlayUISound("close")
 			end
-			if GF.UI.CancelSmoothWheelScrolling then
-				GF.UI.CancelSmoothWheelScrolling(f.noticeScroll)
+			if GF.GFUI.CancelSmoothWheelScrolling then
+				GF.GFUI.CancelSmoothWheelScrolling(f.noticeScroll)
 			end
 		end)
 	end
 	if f:IsShown() then
 		if f.letterMotion:IsClosing() then f.letterMotion:Open(false) end
-		GF.UI.RaiseFrame(f)
+		GF.GFUI.RaiseFrame(f)
 		return true
 	end
 	about:RefreshUserLetterFrame(f)
-	if GF.UI.CancelSmoothWheelScrolling then
-		GF.UI.CancelSmoothWheelScrolling(f.noticeScroll)
+	if GF.GFUI.CancelSmoothWheelScrolling then
+		GF.GFUI.CancelSmoothWheelScrolling(f.noticeScroll)
 	end
 	f.noticeScroll:SetVerticalScroll(0)
-	GF.UI.CenterOnUIParent(f, 0)
-	GF.UI.SuppressNextPopupOpenAnimation(f)
+	GF.GFUI.CenterOnUIParent(f, 0)
+	GF.GFUI.SuppressNextPopupOpenAnimation(f)
 	f:Show()
-	GF.UI.RaiseFrame(f)
+	GF.GFUI.RaiseFrame(f)
 	f.letterMotion:Open(true)
 	return true
 end

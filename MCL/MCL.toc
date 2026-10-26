@@ -17,7 +17,6 @@
 ## Description-zhTW: 一個用於記錄坐騎收集的工具，類似於Simple Armory。
 ## AddonCompartmentFunc: MCL_OnAddonCompartmentClick
 
-libs\load_libs.xml
 locales\Locales.xml
 core\locales.lua
 core\button.xml

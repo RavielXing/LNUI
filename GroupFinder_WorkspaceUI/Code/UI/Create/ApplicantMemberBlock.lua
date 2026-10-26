@@ -395,12 +395,12 @@ local function layoutTypeCell(row, kind, text)
 		if row.typeSpinner then
 			row.typeSpinner:ClearAllPoints()
 			row.typeSpinner:SetPoint("CENTER", row.typeGroup, "CENTER", 0, 0)
-			GF.UI.StartPendingSpinner(row.typeSpinner, getTypeStatusIconSize())
+			GF.GFUI.StartPendingSpinner(row.typeSpinner, getTypeStatusIconSize())
 		end
 		return
 	end
-	if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(row.typeSpinner)
+	if row.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(row.typeSpinner)
 	end
 	if not text or text == "" then
 		if row.typeGroup then
@@ -444,7 +444,7 @@ local function layoutTypeCell(row, kind, text)
 		row.typeText:SetJustifyH(isLevelLabel and "CENTER" or "LEFT")
 		row.typeText:SetJustifyV("MIDDLE")
 		row.typeText:Show()
-		GF.UI.SetEllipsisText(row.typeText, text, slotW)
+		GF.GFUI.SetEllipsisText(row.typeText, text, slotW)
 		return
 	end
 	local group = row.typeGroup
@@ -462,7 +462,7 @@ local function layoutTypeCell(row, kind, text)
 	row.typeText:SetAllPoints(group)
 	row.typeText:SetJustifyH("CENTER")
 	row.typeText:SetJustifyV("MIDDLE")
-	GF.UI.SetEllipsisText(row.typeText, text or "", col.width)
+	GF.GFUI.SetEllipsisText(row.typeText, text or "", col.width)
 end
 
 local function placeIconCell(row, texture, colID, size)
@@ -505,8 +505,8 @@ local function getSpecIconTexture(memberData)
 	if not memberData then
 		return nil
 	end
-	if GF.UI and GF.UI.ResolveSpecializationIcon then
-		return GF.UI.ResolveSpecializationIcon({
+	if GF.GFUI and GF.GFUI.ResolveSpecializationIcon then
+		return GF.GFUI.ResolveSpecializationIcon({
 			specID = memberData.specID,
 			specName = memberData.specName or memberData.specText,
 			classFile = memberData.class,
@@ -517,8 +517,8 @@ local function getSpecIconTexture(memberData)
 end
 
 local function createRowOverlayPieces(row, subLevel)
-	local pieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(row, "BORDER", subLevel or -1)
+	local pieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(row, "BORDER", subLevel or -1)
 		or nil
 	if not (pieces and pieces.left and pieces.middle and pieces.right) then
 		pieces = {}
@@ -530,8 +530,8 @@ local function createRowOverlayPieces(row, subLevel)
 end
 
 local function setRowOverlayShown(pieces, shown)
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(pieces, shown == true)
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(pieces, shown == true)
 		return
 	end
 	for _, piece in pairs(pieces or {}) do
@@ -542,10 +542,10 @@ local function setRowOverlayShown(pieces, shown)
 end
 
 local function applyRowOverlayPieces(row, pieces, color)
-	if not (row and pieces and GF.UI and GF.UI.ApplyRowBackgroundPieces) then
+	if not (row and pieces and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces) then
 		return false
 	end
-	return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 		state = "normal",
 		mode = "full",
 		profile = GF.LIST_ROW_STYLE and GF.LIST_ROW_STYLE.background,
@@ -783,8 +783,8 @@ local function playRowBackgroundPiecesFade(pieces, alpha)
 end
 
 local function createRowBackgroundPieces(row, subLevel)
-	local pieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or -2)
+	local pieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or -2)
 		or nil
 	if not (pieces and pieces.left and pieces.middle and pieces.right) then
 		pieces = {}
@@ -837,8 +837,8 @@ local function applyRowBackgroundTexture(row, pieces, state, mode)
 	end
 	mode = mode or "full"
 	state = state or "normal"
-	if GF.UI and GF.UI.ApplyRowBackgroundPieces then
-		return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	if GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces then
+		return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 			state = state,
 			mode = mode,
 			profile = GF.LIST_ROW_STYLE and GF.LIST_ROW_STYLE.background,
@@ -1341,7 +1341,7 @@ local function showMplusApplicantMemberTooltip(member, memberData)
 	local currentDungeon = d.currentDungeon or d
 	local bestOverall = d.bestOverallScore
 
-	GF.UI.BeginGameTooltip(member, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(member, "ANCHOR_RIGHT")
 	if GameTooltip.ClearLines then
 		GameTooltip:ClearLines()
 	end
@@ -1386,7 +1386,7 @@ local function showMplusApplicantMemberTooltip(member, memberData)
 		GameTooltip:AddLine(" ")
 		GameTooltip:AddLine(blacklistLine, 1, 0.08, 0.05, true)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 	return true
 end
 
@@ -1394,7 +1394,7 @@ local function beginApplicantMemberTooltip(member, memberData, showFactionIcon)
 	if not (member and memberData and GameTooltip) then
 		return nil
 	end
-	GF.UI.BeginGameTooltip(member, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(member, "ANCHOR_RIGHT")
 	if GameTooltip.ClearLines then
 		GameTooltip:ClearLines()
 	end
@@ -1475,7 +1475,7 @@ function AMB:ShowStandardTooltip(member, memberData)
 		GameTooltip:AddLine(" ")
 		GameTooltip:AddLine(blacklistLine, 1, 0.08, 0.05, true)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 	return true
 end
 
@@ -1542,7 +1542,7 @@ local function showPvpApplicantMemberTooltip(member, memberData)
 		GameTooltip:AddLine(" ")
 		addTooltipDoubleLine(tooltipLocaleText("APPLICANT_TIP_PVP_RATING_PREFIX", "PvP Rating: "), pvpText, TOOLTIP_LABEL_COLOR, TOOLTIP_TEXT_COLOR)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 	return true
 end
 
@@ -1558,7 +1558,7 @@ local function showNonMplusTestApplicantMemberTooltip(member, memberData)
 	end
 	addApplicantTypeLines(memberData)
 	addApplicantCommentAndBlacklist(member, memberData)
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 	return true
 end
 
@@ -1578,7 +1578,7 @@ local function showTestApplicantMemberTooltip(member, memberData)
 	if showNonMplusTestApplicantMemberTooltip(member, memberData) then
 		return
 	end
-	GF.UI.BeginGameTooltip(member, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(member, "ANCHOR_RIGHT")
 	local title = memberData.displayName or memberData.name or member._nameText or ""
 	GameTooltip:SetText(title, 1, 1, 1, 1, true)
 	if memberData.specText and memberData.specText ~= "" then
@@ -1601,7 +1601,7 @@ local function showTestApplicantMemberTooltip(member, memberData)
 	if blacklistLine then
 		GameTooltip:AddLine(blacklistLine, 1, 0.08, 0.05, true)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function showApplicantMemberTooltip(member)
@@ -1639,6 +1639,12 @@ local function showApplicantMemberTooltip(member)
 	end
 end
 
+-- Reuse the complete create-recruitment tooltip, including all activity routes.
+-- Floating callers apply their own right-of-pointer anchor after composition.
+function AMB:ShowTooltip(member)
+	return showApplicantMemberTooltip(member)
+end
+
 function AMB:LayoutMember(row)
 	if not row or not row.title then
 		return
@@ -1652,8 +1658,8 @@ function AMB:LayoutMember(row)
 	placeTextCell(row, row.classText, "class")
 	placeTextCell(row, row.ilvlText, "ilvl")
 	placeIconCell(row, row.specIcon, "class", getSpecIconSize())
-	if GF.UI and GF.UI.LayoutSpecializationIcon then
-		GF.UI.LayoutSpecializationIcon(row.specIcon, {
+	if GF.GFUI and GF.GFUI.LayoutSpecializationIcon then
+		GF.GFUI.LayoutSpecializationIcon(row.specIcon, {
 			size = getSpecIconSize() * GF.LIST_SPECIALIZATION_ICON_SCALE,
 			outerSize = getSpecIconSize(), ringStyle = GF.CLASS_SPECIALIZATION_RING_STYLE,
 		})
@@ -1779,7 +1785,7 @@ function AMB:ShowContextMenu(row)
 			text = L.APPLICANT_COPY_NAME or "复制角色名",
 			disabled = not hasName,
 			func = function()
-				GF.UI.ShowCharacterNameCopyDialog(name)
+				GF.GFUI.ShowCharacterNameCopyDialog(name)
 			end,
 		},
 		{
@@ -1830,7 +1836,7 @@ end
 local memberRowOps = {}
 
 function memberRowOps.CreateSingleLineText(owner, template, horizontal)
-	local text = GF.UI.CreateFontString(owner, "OVERLAY", template)
+	local text = GF.GFUI.CreateFontString(owner, "OVERLAY", template)
 	text._gfFontSizeOverride = GF.LIST_ROW_STYLE and GF.LIST_ROW_STYLE.textSize or 13
 	if GF.Font and GF.Font.ApplyToFontString then GF.Font.ApplyToFontString(text, template) end
 	text:SetJustifyH(horizontal or "CENTER")
@@ -1973,8 +1979,8 @@ function AMB:Create(parent)
 	if row.typeIcon.SetSnapToPixelGrid then
 		row.typeIcon:SetSnapToPixelGrid(false)
 	end
-	row.typeSpinner = GF.UI and GF.UI.CreatePendingSpinner
-		and GF.UI.CreatePendingSpinner(typeGroup, getTypeStatusIconSize()) or nil
+	row.typeSpinner = GF.GFUI and GF.GFUI.CreatePendingSpinner
+		and GF.GFUI.CreatePendingSpinner(typeGroup, getTypeStatusIconSize()) or nil
 	if row.typeSpinner then
 		row.typeSpinner:Hide()
 	end
@@ -2198,7 +2204,7 @@ local function setScoreParts(member, parts)
 	for i, fs in ipairs(member.scoreTexts or {}) do
 		local text = parts and parts[i] or ""
 		if text and text ~= "" then
-			GF.UI.SetEllipsisText(fs, text, fs:GetWidth())
+			GF.GFUI.SetEllipsisText(fs, text, fs:GetWidth())
 		else
 			fs:SetText("")
 		end
@@ -2216,7 +2222,7 @@ function memberRowOps.SetEllipsisOrClear(fontString, text, width)
 		fontString:SetText("")
 		return false
 	end
-	GF.UI.SetEllipsisText(fontString, tostring(text), width)
+	GF.GFUI.SetEllipsisText(fontString, tostring(text), width)
 	return true
 end
 
@@ -2228,8 +2234,8 @@ function AMB:RefreshType(member, memberData)
 	if typeText ~= "" or member._typeKind == GF.NETEASE_IDENTITY_LOADING then
 		layoutTypeCell(member, member._typeKind, typeText)
 	else
-		if member.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(member.typeSpinner)
+		if member.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(member.typeSpinner)
 		end
 		if member.typeGroup then
 			member.typeGroup:Hide()
@@ -2250,8 +2256,8 @@ function AMB:SetData(member, applicantID, memberData, opts)
 	end
 	if not memberData then
 		resetApplicantRowBackgroundTransition(member)
-		if member.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(member.typeSpinner)
+		if member.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(member.typeSpinner)
 		end
 		return
 	end
@@ -2300,8 +2306,8 @@ function AMB:SetData(member, applicantID, memberData, opts)
 	member._specIconRole = specRole
 	member._specIconClass = specClassFile
 	if specIcon then
-		if GF.UI and GF.UI.SetSpecializationIcon then
-			GF.UI.SetSpecializationIcon(member.specIcon, specIcon, {
+		if GF.GFUI and GF.GFUI.SetSpecializationIcon then
+			GF.GFUI.SetSpecializationIcon(member.specIcon, specIcon, {
 				classFile = specClassFile or memberData.class,
 				role = memberData.assignedRole or memberData.role or specRole,
 				size = getSpecIconSize() * GF.LIST_SPECIALIZATION_ICON_SCALE,
@@ -2319,16 +2325,16 @@ function AMB:SetData(member, applicantID, memberData, opts)
 		member.classText:SetText("")
 		member.classText:Hide()
 	elseif specializationText ~= "" then
-		if GF.UI and GF.UI.ClearSpecializationIcon then
-			GF.UI.ClearSpecializationIcon(member.specIcon)
+		if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+			GF.GFUI.ClearSpecializationIcon(member.specIcon)
 		else
 			member.specIcon:Hide()
 		end
 		member.classText:Show()
 		memberRowOps.SetEllipsisOrClear(member.classText, specializationText, self:GetColWidth(member, "class"))
 	else
-		if GF.UI and GF.UI.ClearSpecializationIcon then
-			GF.UI.ClearSpecializationIcon(member.specIcon)
+		if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+			GF.GFUI.ClearSpecializationIcon(member.specIcon)
 		else
 			member.specIcon:Hide()
 		end
@@ -2417,8 +2423,8 @@ function AMB:LayoutOnly(member, width)
 		setTypeTextColor(member.typeText, member._layoutMemberData)
 		layoutTypeCell(member, member._typeKind, member._typeText)
 	else
-		if member.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(member.typeSpinner)
+		if member.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(member.typeSpinner)
 		end
 		if member.typeGroup then
 			member.typeGroup:Hide()
@@ -2435,9 +2441,9 @@ function AMB:LayoutOnly(member, width)
 		self:GetColWidth(member, "detail"))
 	if member._specIcon or (member._classText and member._classText ~= "") then
 		if member._specIcon then
-			if GF.UI and GF.UI.SetSpecializationIcon then
+			if GF.GFUI and GF.GFUI.SetSpecializationIcon then
 				local memberData = member._layoutMemberData or {}
-				GF.UI.SetSpecializationIcon(member.specIcon, member._specIcon, {
+				GF.GFUI.SetSpecializationIcon(member.specIcon, member._specIcon, {
 					classFile = member._specIconClass or memberData.class,
 					role = memberData.assignedRole or memberData.role or member._specIconRole,
 					size = getSpecIconSize() * GF.LIST_SPECIALIZATION_ICON_SCALE,
@@ -2452,8 +2458,8 @@ function AMB:LayoutOnly(member, width)
 			member.classText:SetText("")
 			member.classText:Hide()
 		else
-			if GF.UI and GF.UI.ClearSpecializationIcon then
-				GF.UI.ClearSpecializationIcon(member.specIcon)
+			if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+				GF.GFUI.ClearSpecializationIcon(member.specIcon)
 			else
 				member.specIcon:Hide()
 			end
@@ -2462,8 +2468,8 @@ function AMB:LayoutOnly(member, width)
 		end
 	else
 		if member.specIcon then
-			if GF.UI and GF.UI.ClearSpecializationIcon then
-				GF.UI.ClearSpecializationIcon(member.specIcon)
+			if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+				GF.GFUI.ClearSpecializationIcon(member.specIcon)
 			else
 				member.specIcon:Hide()
 			end

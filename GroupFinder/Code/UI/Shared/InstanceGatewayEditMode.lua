@@ -55,7 +55,7 @@ end
 function EditMode:GetSnapCandidates()
 	local manager, magnetism = EditModeManagerFrame, EditModeMagnetismManager
 	local frame = GF.InstanceGatewayOverlay and GF.InstanceGatewayOverlay.frame
-	if not self.dragging or not self.editing or inCombat() or not frame
+	if self.standalone or not self.dragging or not self.editing or inCombat() or not frame
 		or not manager or not manager:IsShown() or not manager:IsEditModeActive()
 		or not manager.IsSnapEnabled or not manager:IsSnapEnabled()
 		or not magnetism or not magnetism.GetMagneticFrameInfos
@@ -144,22 +144,69 @@ function EditMode:ApplySnap(candidates)
 end
 
 function EditMode:CanOpen()
-	return not inCombat() and ShowUIPanel ~= nil and EditModeManagerFrame ~= nil
-		and EditModeManagerFrame.CanEnterEditMode ~= nil
-		and EditModeManagerFrame:CanEnterEditMode() == true
+	return not inCombat() and GF.InstanceGatewayOverlay ~= nil
 end
 
 function EditMode:Open()
-	if not self:CanOpen() then
-		return false
-	end
+	if not self:CanOpen() then return false end
+	if self.standalone then self:Select(); return true end
 	self:Init()
-	ShowUIPanel(EditModeManagerFrame)
+	local bubbles = GF.FloatingApplicantEditMode
+	if bubbles and bubbles.standalone then bubbles:Close(false) end
+	self.draft = { GF.InstanceGatewayService:GetPosition() }
+	self.standalone = true
 	self:Sync()
-	if self.editing and GF.MainFrame and GF.MainFrame.HideFrame then
-		GF.MainFrame:HideFrame(true)
+	local main = GF.MainFrame
+	self.restoreMain = main and main.IsUserVisible and main:IsUserVisible()
+	if main and main.HideFrame then main:HideFrame(true) end
+	local frame = main and main.frame
+	if frame and self.mainFrame ~= frame then
+		self.mainFrame = frame
+		frame:HookScript("OnShow", function() if self.standalone then self:Close(false) end end)
 	end
+	self:Select()
 	return self.editing == true
+end
+
+function EditMode:Close(restore)
+	if not self.standalone then return end
+	self:StopDragging(false, true)
+	local restoreMain = self.restoreMain and restore ~= false and not inCombat()
+	self.standalone, self.editing, self.draft, self.restoreMain = nil, false, nil, nil
+	if self.panel then self.panel:Hide() end
+	if self.selection then self.selection:Hide() end
+	GF.InstanceGatewayOverlay:SetEditing(false)
+	GF.InstanceGatewayOverlay:ApplyPosition()
+	if restoreMain and GF.MainFrame and GF.MainFrame.ShowFrame then GF.MainFrame:ShowFrame() end
+end
+
+function EditMode:EnsurePanel()
+	if self.panel then return end
+	self.panel = GF.GFUI.CreateIndependentEditorPanel({
+		title = GF.L.SET_SECTION_INSTANCE_GATEWAY, hint = GF.L.SET_INSTANCE_GATEWAY_EDIT_HELP,
+		fontPath = GF.FloatingApplicantView and GF.FloatingApplicantView:GetFontPath() or STANDARD_TEXT_FONT,
+		onClose = function() self:Close() end,
+		onReset = function() self:ResetPosition() end,
+		onSave = function() if self:Save() then self:Close() end end,
+	})
+end
+
+function EditMode:Select()
+	if not self.editing or inCombat() then return end
+	self.selection:ShowSelected()
+	if not self.standalone then return end
+	self:EnsurePanel()
+	self.panel.position:SetText(self.draft[1] and GF.L.FLOAT_APPLICANT_EDIT_CUSTOM or GF.L.INSTANCE_GATEWAY_EDIT_DEFAULT)
+	self.panel:Show()
+	GF.GFUI.PlaceIndependentEditorPanel(self.panel, GF.InstanceGatewayOverlay.frame)
+end
+
+function EditMode:Save()
+	if not self.standalone or inCombat() then return false end
+	self:StopDragging()
+	local owner = GF.InstanceGatewayService
+	if self.draft[1] then return owner:SetPosition(unpack(self.draft)) end
+	return owner:ClearPosition()
 end
 
 function EditMode:StartDragging()
@@ -169,13 +216,14 @@ function EditMode:StartDragging()
 	end
 	self._rootGeometry = self._rootGeometry or setmetatable({ frame = UIParent }, { __index = SnapGeometry })
 	self.dragging = true
+	if self.panel then self.panel:Hide() end
 	overlay.frame:StartMoving()
-	if self.selection then
+	if self.selection and not self.standalone then
 		self.selection:SetScript("OnUpdate", function() EditMode:RefreshSnapPreview() end)
 	end
 end
 
-function EditMode:StopDragging(applySnap)
+function EditMode:StopDragging(applySnap, cancel)
 	self:ClearSnapPreview()
 	if self.selection then self.selection:SetScript("OnUpdate", nil) end
 	if not self.dragging then
@@ -190,14 +238,28 @@ function EditMode:StopDragging(applySnap)
 	if applySnap then self:ApplySnap(self:GetSnapCandidates()) end
 	self.dragging = nil
 	frame:SetUserPlaced(false)
-	GF.InstanceGatewayOverlay:SavePosition()
+	if self.standalone then
+		if not cancel then
+			local captured = { GF.InstanceGatewayOverlay:CapturePosition() }
+			if captured[1] then self.draft = captured end
+		end
+		GF.InstanceGatewayOverlay:ApplyPosition()
+	else
+		GF.InstanceGatewayOverlay:SavePosition()
+	end
 end
 
 function EditMode:ResetPosition()
 	if not self.editing or inCombat() then
 		return
 	end
-	self:StopDragging()
+	self:StopDragging(false, true)
+	if self.standalone then
+		self.draft = {}
+		GF.InstanceGatewayOverlay:ApplyPosition()
+		self:Select()
+		return
+	end
 	if GF.InstanceGatewayService then
 		GF.InstanceGatewayService:ClearPosition()
 	end
@@ -207,37 +269,24 @@ function EditMode:ResetPosition()
 end
 
 function EditMode:EnsureSelection(frame)
-	if self.selection or not EditModeSystemSelectionMixin then
-		return self.selection
-	end
-	local selection = CreateFrame("Frame", nil, frame, "EditModeSystemSelectionTemplate")
+	if self.selection then return self.selection end
+	local selection = GF.GFUI.CreateIndependentEditSelection(frame, "GroupFinderInstanceGatewayEditSelection",
+		GF.NATIVE_EDIT_SELECTION_STYLE)
 	self.selection = selection
-	selection:SetAllPoints(frame)
-	selection:SetFrameStrata("HIGH")
+	if UISpecialFrames then table.insert(UISpecialFrames, "GroupFinderInstanceGatewayEditSelection") end
+	selection:SetFrameStrata("DIALOG")
 	selection:SetFrameLevel(frame:GetFrameLevel() + 10)
-	selection:SetSystem({ GetSystemName = function()
-		return GF.L and GF.L.SET_SECTION_INSTANCE_GATEWAY or "Instance difficulty overlay"
-	end })
-	-- Keep the real preview readable inside the native editing outline. The
-	-- native default label/tooltip would cover it and can hide foreign tooltips.
-	selection.UpdateLabelVisibility = function(self)
-		self.Label:Hide()
-		if self.Center then self.Center:SetAlpha(0) end
-		if self.MouseOverHighlight.Center then self.MouseOverHighlight.Center:SetAlpha(0) end
-	end
-	selection.CheckShowInstructionalTooltip = function() end
-	selection.HideInstructionalTooltip = function() end
 	selection:SetScript("OnMouseDown", function(self, button)
 		if EditMode.editing and not inCombat() and button == "LeftButton" then
-			self:ShowSelected()
+			EditMode:Select()
 		end
 	end)
 	selection:SetScript("OnMouseUp", function(_, button)
 		if button == "RightButton" then EditMode:ResetPosition() end
 	end)
 	selection:SetScript("OnDragStart", function() EditMode:StartDragging() end)
-	selection:SetScript("OnDragStop", function() EditMode:StopDragging(true) end)
-	selection:SetScript("OnHide", function() EditMode:StopDragging() end)
+	selection:SetScript("OnDragStop", function() EditMode:StopDragging(true); if EditMode.standalone then EditMode:Select() end end)
+	selection:SetScript("OnHide", function() if EditMode.standalone and EditMode.editing then EditMode:Close() else EditMode:StopDragging() end end)
 	selection:Hide()
 	return selection
 end
@@ -257,10 +306,16 @@ end
 function EditMode:Sync()
 	self:BindManager()
 	local manager = EditModeManagerFrame
-	local editing = manager and manager:IsShown() and manager:IsEditModeActive()
+	if self.standalone and inCombat() then self:Close(false); return end
+	local editing = (self.standalone or manager and manager:IsShown() and manager:IsEditModeActive())
 		and not inCombat() or false
 	local overlay = GF.InstanceGatewayOverlay
-	if not overlay or (self.editing == true) == editing then
+	if not overlay then return end
+	if (self.editing == true) == editing then
+		if self.standalone and not self.dragging then
+			overlay:ApplyPosition()
+			if self.panel then GF.GFUI.PlaceIndependentEditorPanel(self.panel, overlay.frame) end
+		end
 		return
 	end
 	if not editing then
@@ -280,12 +335,17 @@ function EditMode:Init()
 		return
 	end
 	self.initialized = true
-	EventRegistry:RegisterCallback("EditMode.Enter", self.Sync, self)
+	EventRegistry:RegisterCallback("EditMode.Enter", function(owner)
+		if owner.standalone then owner:Close(false) end
+		owner:Sync()
+	end, self)
 	EventRegistry:RegisterCallback("EditMode.Exit", self.Sync, self)
 	local events = CreateFrame("Frame")
 	self.events = events
 	events:RegisterEvent("ADDON_LOADED")
 	events:RegisterEvent("PLAYER_LOGIN")
+	events:RegisterEvent("DISPLAY_SIZE_CHANGED")
+	events:RegisterEvent("UI_SCALE_CHANGED")
 	events:RegisterEvent("PLAYER_REGEN_DISABLED")
 	events:RegisterEvent("PLAYER_REGEN_ENABLED")
 	events:SetScript("OnEvent", function(_, event, addon)

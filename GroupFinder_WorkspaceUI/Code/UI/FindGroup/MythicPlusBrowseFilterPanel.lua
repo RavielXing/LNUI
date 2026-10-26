@@ -198,19 +198,19 @@ local function showLeaderScoreTooltip(owner)
 		owner
 		and GameTooltip
 		and GameTooltip.SetText
-		and GF.UI.BeginGameTooltipAbove
-		and GF.UI.ShowGameTooltip
+		and GF.GFUI.BeginGameTooltipAbove
+		and GF.GFUI.ShowGameTooltip
 	) then
 		return
 	end
-	GF.UI.BeginGameTooltipAbove(owner, "LEFT")
+	GF.GFUI.BeginGameTooltipAbove(owner, "LEFT")
 	local r, g, b = 1, 0.82, 0
 	local baseColor = NORMAL_FONT_COLOR
 	if baseColor and baseColor.GetRGB then
 		r, g, b = baseColor:GetRGB()
 	end
 	GameTooltip:SetText(getLeaderScoreTooltipText(), r, g, b, 1, true)
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function applyFontSize(fontString, template, size)
@@ -324,8 +324,8 @@ local function setCardChromeEnabledVisual(frame, enabled)
 	if not frame then
 		return
 	end
-	if GF.UI.SetControlCardChromeEnabledVisual then
-		GF.UI.SetControlCardChromeEnabledVisual(frame, enabled, {
+	if GF.GFUI.SetControlCardChromeEnabledVisual then
+		GF.GFUI.SetControlCardChromeEnabledVisual(frame, enabled, {
 			disabledTint = CHECK_DISABLED_TINT,
 			alpha = 1,
 		})
@@ -348,10 +348,10 @@ local function setInputEnabled(input, enabled)
 	if input.EnableMouse then
 		input:EnableMouse(enabled)
 	end
-	if GF.UI.SetFilterNumberBoxVisualEnabled then
-		GF.UI.SetFilterNumberBoxVisualEnabled(input, enabled)
-	elseif GF.UI.UpdateFilterNumberBox then
-		GF.UI.UpdateFilterNumberBox(input)
+	if GF.GFUI.SetFilterNumberBoxVisualEnabled then
+		GF.GFUI.SetFilterNumberBoxVisualEnabled(input, enabled)
+	elseif GF.GFUI.UpdateFilterNumberBox then
+		GF.GFUI.UpdateFilterNumberBox(input)
 	end
 end
 
@@ -451,8 +451,8 @@ local function createCardBlock(parent, height)
 	end
 	block._gfLayoutX = CARD_FRAME_LAYOUT_X
 	block._gfLayoutWidth = CARD_FRAME_W
-	if GF.UI.ApplyControlCardChrome then
-		GF.UI.ApplyControlCardChrome(block, {
+	if GF.GFUI.ApplyControlCardChrome then
+		GF.GFUI.ApplyControlCardChrome(block, {
 			state = "normal",
 			displayMargin = GF.CONTROL_FRAME_DISPLAY_MARGIN or 8,
 		})
@@ -463,7 +463,7 @@ end
 local function createSectionTitle(parent, text, horizontalInset)
 	horizontalInset = tonumber(horizontalInset) or 0
 	local titleInset = GF.MPLUS_LFG_SIDEBAR_SECTION_TITLE_INSET_X or 2
-	local title = GF.UI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
+	local title = GF.GFUI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOPLEFT", parent, "TOPLEFT", titleInset + horizontalInset, 0)
 	title:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(titleInset + horizontalInset), 0)
 	title:SetHeight(SECTION_TITLE_H)
@@ -486,7 +486,7 @@ end
 
 local function createSmallCheck(parent, opts)
 	opts = type(opts) == "table" and opts or {}
-	return GF.UI.CreateFilterCheckButton(parent, {
+	return GF.GFUI.CreateFilterCheckButton(parent, {
 		size = opts.size or SMALL_CHECK_SIZE,
 		width = opts.width,
 		height = opts.height,
@@ -526,8 +526,8 @@ local function createRoleTexture(parent, role)
 	texture:SetSize(ROLE_ICON_SIZE, ROLE_ICON_SIZE)
 	local atlas = GF.ROLE_ICON_ATLAS and GF.ROLE_ICON_ATLAS[role]
 	if atlas then
-		if GF.UI.TrySetAtlas then
-			GF.UI.TrySetAtlas(texture, atlas, false)
+		if GF.GFUI.TrySetAtlas then
+			GF.GFUI.TrySetAtlas(texture, atlas, false)
 		elseif texture.SetAtlas then
 			pcall(texture.SetAtlas, texture, atlas, false)
 		end
@@ -597,7 +597,7 @@ local function createMatchRow(
 		onClick(self:GetChecked() == true)
 	end)
 
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	label:SetPoint(
 		"LEFT",
 		check,
@@ -640,8 +640,8 @@ local function updatePresenceChoice(choice)
 	if choice.indicator then
 		choice.indicator:SetEnabled(enabled)
 		choice.indicator:SetChecked(checked)
-		if GF.UI.SetFilterCheckButtonHovered then
-			GF.UI.SetFilterCheckButtonHovered(
+		if GF.GFUI.SetFilterCheckButtonHovered then
+			GF.GFUI.SetFilterCheckButtonHovered(
 				choice.indicator,
 				enabled and choice._gfHovered and not checked
 			)
@@ -672,13 +672,13 @@ end
 
 local function createPresenceChoice(parent, width, height, text)
 	local choice = CreateFrame("CheckButton", nil, parent)
-	if GF.UI.InstallCheckButtonSounds then GF.UI.InstallCheckButtonSounds(choice) end
+	if GF.GFUI.InstallCheckButtonSounds then GF.GFUI.InstallCheckButtonSounds(choice) end
 	choice:SetSize(width, height)
 	local indicator = createRoleFilterCheck(choice)
 	indicator:EnableMouse(false)
 	-- The keybind atlas is optically shifted inside its logical click target.
 	indicator:SetPoint("LEFT", choice, "LEFT", -MATCH_CHECK_ATLAS_OFFSET_X, 0)
-	local label = GF.UI.CreateFontString(choice, "OVERLAY", "GameFontHighlightSmall")
+	local label = GF.GFUI.CreateFontString(choice, "OVERLAY", "GameFontHighlightSmall")
 	local labelX = MATCH_CHECK_W + STYLE.roleChoiceLabelGap
 	label:SetPoint("LEFT", choice, "LEFT", labelX, 0)
 	label:SetSize(math.max(1, width - labelX), height)
@@ -714,7 +714,7 @@ local function createPresenceRow(parent, definition, width, height)
 	icon:SetSize(ROLE_CARD_ICON_SIZE, ROLE_CARD_ICON_SIZE)
 	icon:SetPoint("LEFT", row, "LEFT", 0, 0)
 
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	label:SetPoint("LEFT", icon, "RIGHT", STYLE.roleIconLabelGap, 0)
 	label:SetSize(STYLE.roleNameWidth, STYLE.roleNameHeight)
 	label:SetJustifyH("LEFT")
@@ -756,7 +756,7 @@ local function createNumberColumn(
 	row:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
 	row:SetSize(width, THRESHOLD_BLOCK_H)
 
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	label:SetPoint("TOP", row, "TOP", 0, -THRESHOLD_LABEL_TOP_INSET)
 	label:SetWidth(math.max(1, width - 4))
 	label:SetHeight(SECTION_TITLE_H)
@@ -767,13 +767,13 @@ local function createNumberColumn(
 	applyFontSize(label, "GameFontHighlightSmall", FILTER_LABEL_TEXT_SIZE)
 	fitFontToWidth(label, math.max(1, width - 4), 8)
 
-	local input = GF.UI.CreateInputBox(
+	local input = GF.GFUI.CreateInputBox(
 		row,
 		inputWidth,
 		THRESHOLD_CONTROL_H
 	)
-	if GF.UI.StyleFilterNumberBox then
-		GF.UI.StyleFilterNumberBox(input, {
+	if GF.GFUI.StyleFilterNumberBox then
+		GF.GFUI.StyleFilterNumberBox(input, {
 			width = inputWidth,
 			height = THRESHOLD_CONTROL_H,
 			disabledTint = CHECK_DISABLED_TINT,
@@ -815,7 +815,7 @@ local function createOpenSlotsColumn(parent, x, width, inputWidth, onCommit)
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
 	row:SetSize(width, THRESHOLD_BLOCK_H)
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	label:SetPoint("TOP", row, "TOP", 0, -THRESHOLD_LABEL_TOP_INSET)
 	label:SetWidth(math.max(1, width - 4))
 	label:SetHeight(SECTION_TITLE_H)
@@ -834,7 +834,7 @@ local function createOpenSlotsColumn(parent, x, width, inputWidth, onCommit)
 	local controlOffsetX = math.floor((width - controlWidth) / 2)
 	local stepButtonOffsetY =
 		GF.MPLUS_BROWSE_THRESHOLD_STEP_BUTTON_OFFSET_Y or -0.5
-	local decrement = GF.UI.CreateFilterStepButton(row, "left", {
+	local decrement = GF.GFUI.CreateFilterStepButton(row, "left", {
 		size = buttonWidth,
 		arrowWidth = GF.FILTER_STEP_ARROW_W or 88 / 13,
 		arrowHeight = GF.FILTER_STEP_ARROW_H or 11,
@@ -847,13 +847,13 @@ local function createOpenSlotsColumn(parent, x, width, inputWidth, onCommit)
 		THRESHOLD_CONTROL_BOTTOM + stepButtonOffsetY
 	)
 
-	local input = GF.UI.CreateInputBox(
+	local input = GF.GFUI.CreateInputBox(
 		row,
 		inputWidth,
 		THRESHOLD_CONTROL_H
 	)
-	if GF.UI.StyleFilterNumberBox then
-		GF.UI.StyleFilterNumberBox(input, {
+	if GF.GFUI.StyleFilterNumberBox then
+		GF.GFUI.StyleFilterNumberBox(input, {
 			width = inputWidth,
 			height = THRESHOLD_CONTROL_H,
 			disabledTint = CHECK_DISABLED_TINT,
@@ -873,7 +873,7 @@ local function createOpenSlotsColumn(parent, x, width, inputWidth, onCommit)
 	input:SetMaxLetters(1)
 	input:SetJustifyH("CENTER")
 
-	local increment = GF.UI.CreateFilterStepButton(row, "right", {
+	local increment = GF.GFUI.CreateFilterStepButton(row, "right", {
 		size = buttonWidth,
 		arrowWidth = GF.FILTER_STEP_ARROW_W or 88 / 13,
 		arrowHeight = GF.FILTER_STEP_ARROW_H or 11,
@@ -1433,8 +1433,8 @@ function Panel:SetSearchButtonState(enabled, searching, label)
 			and self._onSearch ~= nil
 			and self._filterInteractionEnabled ~= false
 	)
-	if GF.UI.SetButtonPendingSpinner then
-		GF.UI.SetButtonPendingSpinner(
+	if GF.GFUI.SetButtonPendingSpinner then
+		GF.GFUI.SetButtonPendingSpinner(
 			self.fallbackSearchButton,
 			searching == true
 				and self._filterInteractionEnabled ~= false,
@@ -1532,8 +1532,8 @@ function Panel:UpdateDungeonDropdown(state, hasDungeonOptions, label)
 	if self.dungeonDropdown and self.dungeonDropdown.GenerateMenu then
 		self.dungeonDropdown:GenerateMenu()
 	end
-	if GF.UI.ApplyDropdownDisabledVisual then
-		GF.UI.ApplyDropdownDisabledVisual(
+	if GF.GFUI.ApplyDropdownDisabledVisual then
+		GF.GFUI.ApplyDropdownDisabledVisual(
 			self.dungeonDropdown,
 			not hasDungeonOptions,
 			GF.CREATE_MANAGER_DISABLED_VISUAL,
@@ -1563,12 +1563,12 @@ function Panel:SetProjectionAtlas(
 	if not icon then
 		return false
 	end
-	if GF.UI.ClearSpecializationIcon then
-		GF.UI.ClearSpecializationIcon(icon)
+	if GF.GFUI.ClearSpecializationIcon then
+		GF.GFUI.ClearSpecializationIcon(icon)
 	end
 	icon:SetSize(iconSize, iconSize)
-	local applied = atlas and GF.UI.TrySetAtlas
-		and GF.UI.TrySetAtlas(icon, atlas, false)
+	local applied = atlas and GF.GFUI.TrySetAtlas
+		and GF.GFUI.TrySetAtlas(icon, atlas, false)
 	if not applied and atlas and icon.SetAtlas then
 		local ok, result = pcall(icon.SetAtlas, icon, atlas, false)
 		applied = ok and result ~= false
@@ -1623,8 +1623,8 @@ local function paintProjectionNode(row, node)
 	options.outerSize = node.size
 	options.size = node.size * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8)
 	options.iconInset = REQUIRED_SPEC_ICON_INSET * node.size / REQUIRED_SPEC_ICON_SIZE
-	if node.specialization and GF.UI.LayoutSpecializationIcon then
-		GF.UI.LayoutSpecializationIcon(node.icon, options)
+	if node.specialization and GF.GFUI.LayoutSpecializationIcon then
+		GF.GFUI.LayoutSpecializationIcon(node.icon, options)
 	else
 		local size = node.specialization and options.size or node.size
 		node.icon:SetSize(size, size)
@@ -1633,7 +1633,7 @@ end
 
 local function releaseProjectionNode(node)
 	node.host:Hide()
-	if GF.UI.ClearSpecializationIcon then GF.UI.ClearSpecializationIcon(node.icon) end
+	if GF.GFUI.ClearSpecializationIcon then GF.GFUI.ClearSpecializationIcon(node.icon) end
 	node.icon:Hide()
 	node.id, node.motion, node.options = nil, nil, nil
 	node.paintedX, node.paintedAnchor, node.paintedAlpha = nil, nil, nil
@@ -1807,7 +1807,7 @@ end
 
 function Panel:UpdateRequiredSpecProjection(state, interactionEnabled)
 	local row = self.matchSpecRow
-	local view = GF.UI.SpecializationFilterDropdown
+	local view = GF.GFUI.SpecializationFilterDropdown
 	if not (row and row.dropdown and view) then return end
 	state = state or self:GetState()
 	if interactionEnabled == nil then interactionEnabled = self._filterInteractionEnabled end
@@ -1862,14 +1862,14 @@ function Panel:UpdateRequiredSpecProjection(state, interactionEnabled)
 				preserveDisabledAlpha = true,
 				glowAlpha = layer > 0 and REQUIRED_SPEC_STACK_RING_ALPHA or nil,
 			}
-			local applied = entry.icon and GF.UI.SetSpecializationIcon
-				and GF.UI.SetSpecializationIcon(icon, entry.icon, options)
+			local applied = entry.icon and GF.GFUI.SetSpecializationIcon
+				and GF.GFUI.SetSpecializationIcon(icon, entry.icon, options)
 			if not applied then
 				self:SetProjectionAtlas(icon, GF.ROLE_ICON_ATLAS.DEFAULT, active, true, iconSize)
 			else
-				if layer > 0 and GF.UI.SetSpecializationIconHovered then
+				if layer > 0 and GF.GFUI.SetSpecializationIconHovered then
 					-- Apply the renderer's idle ring opacity without changing primary icons.
-					GF.UI.SetSpecializationIconHovered(icon, false, options)
+					GF.GFUI.SetSpecializationIconHovered(icon, false, options)
 				end
 				icon:SetAlpha(1)
 				icon:Show()
@@ -1908,7 +1908,7 @@ end
 
 function Panel:CreateRequiredSpecDropdown()
 	local row = self.matchSpecRow
-	local dropdown = GF.UI.CreateDropdownButton(row)
+	local dropdown = GF.GFUI.CreateDropdownButton(row)
 	row.dropdown = dropdown
 	-- The label, flat icon row and arrow form one click target. The round
 	-- checkbox remains separate and is the only tooltip owner.
@@ -1926,7 +1926,7 @@ function Panel:CreateRequiredSpecDropdown()
 	-- Keep native menu/state ownership; its framed arrow stays hidden. This
 	-- native open chevron occupies the last original projection slot.
 	local arrow = field:CreateTexture(nil, "OVERLAY")
-	GF.UI.TrySetAtlas(arrow, REQUIRED_SPEC_ARROW_ATLAS, false)
+	GF.GFUI.TrySetAtlas(arrow, REQUIRED_SPEC_ARROW_ATLAS, false)
 	arrow:SetSize(REQUIRED_SPEC_ARROW_W, REQUIRED_SPEC_ARROW_H)
 	arrow:SetPoint("CENTER", field, "RIGHT", -REQUIRED_SPEC_ARROW_RESERVE / 2, 0)
 	dropdown._gfRequiredSpecArrow = arrow
@@ -1951,7 +1951,7 @@ end
 
 function Panel:BindRequiredSpecMenu()
 	local row = self.matchSpecRow
-	local view = GF.UI.SpecializationFilterDropdown
+	local view = GF.GFUI.SpecializationFilterDropdown
 	if not (row and row.dropdown and view) then return end
 	view:Bind(row.dropdown, {
 		title = localized("FILTER_REQUIRED_SPECS", "需求专精"),
@@ -2033,12 +2033,12 @@ function Panel:ApplyFilterInteractionState(enabled, state)
 			self.openSlotsRow.input:SetText(tostring(openSlots))
 		end
 		setInputEnabled(self.openSlotsRow.input, enabled)
-		if GF.UI.SetFilterStepButtonPreserveDisabledAlpha then
-			GF.UI.SetFilterStepButtonPreserveDisabledAlpha(
+		if GF.GFUI.SetFilterStepButtonPreserveDisabledAlpha then
+			GF.GFUI.SetFilterStepButtonPreserveDisabledAlpha(
 				self.openSlotsRow.decrement,
 				not enabled
 			)
-			GF.UI.SetFilterStepButtonPreserveDisabledAlpha(
+			GF.GFUI.SetFilterStepButtonPreserveDisabledAlpha(
 				self.openSlotsRow.increment,
 				not enabled
 			)
@@ -2080,8 +2080,8 @@ function Panel:ApplyFilterInteractionState(enabled, state)
 		self.searchPlaceholder:SetTextColor(unpack(placeholderColor))
 	end
 	if self.fallbackSearchButton then
-		if GF.UI.SetCommonPanelButtonPreserveDisabledAlpha then
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+		if GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha then
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				self.fallbackSearchButton,
 				not enabled
 			)
@@ -2254,13 +2254,13 @@ function Panel:CreateHeader(host)
 	self.header:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, HEADER_TOP_OFFSET)
 	self.header:SetHeight(HEADER_H)
 	self.header:SetFrameLevel(host:GetFrameLevel() + 4)
-	if GF.UI.InstallBrowseHeaderChrome then
-		GF.UI.InstallBrowseHeaderChrome(self.header, {
+	if GF.GFUI.InstallBrowseHeaderChrome then
+		GF.GFUI.InstallBrowseHeaderChrome(self.header, {
 			backgroundInsetLeft = 0,
 		})
 	end
 
-	self.headerTitle = GF.UI.CreateFontString(self.header, "OVERLAY", "GameFontNormal")
+	self.headerTitle = GF.GFUI.CreateFontString(self.header, "OVERLAY", "GameFontNormal")
 	self.headerTitle:SetPoint(
 		"TOPLEFT",
 		self.header,
@@ -2303,7 +2303,7 @@ function Panel:CreateDungeonBlock(parent)
 	)
 	self.dungeonDropdownHost = dropdownHost
 
-	local dropdown = GF.UI.CreateDropdownButton(dropdownHost)
+	local dropdown = GF.GFUI.CreateDropdownButton(dropdownHost)
 	dropdown:SetAllPoints(dropdownHost)
 	self.dungeonDropdown = dropdown
 	self:SetupDungeonMenu()
@@ -2504,7 +2504,7 @@ function Panel:CreateSearchBlock(parent)
 		0
 	)
 
-	self.searchPlaceholder = GF.UI.CreateFontString(
+	self.searchPlaceholder = GF.GFUI.CreateFontString(
 		self.searchBoxHost,
 		"OVERLAY",
 		"GameFontDisableSmall"
@@ -2533,8 +2533,8 @@ function Panel:CreateActionBlock(parent)
 	footer:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
 	footer:SetHeight(ACTION_STYLE.footerHeight)
 	footer:SetFrameLevel(parent:GetFrameLevel() + 1)
-	if GF.UI.InstallBrowseControlBarChrome then
-		GF.UI.InstallBrowseControlBarChrome(footer, {
+	if GF.GFUI.InstallBrowseControlBarChrome then
+		GF.GFUI.InstallBrowseControlBarChrome(footer, {
 			backgroundParent = footer,
 			leftInset = 0,
 			rightInset = 0,
@@ -2566,7 +2566,7 @@ function Panel:CreateActionBlock(parent)
 	)
 	self.searchButtonHost:SetSize(ACTION_BUTTON_W, ACTION_BLOCK_H)
 
-	self.fallbackSearchButton = GF.UI.CreatePanelButton(
+	self.fallbackSearchButton = GF.GFUI.CreatePanelButton(
 		self.searchButtonHost,
 		(GF.L and GF.L.SEARCH) or "搜索",
 		ACTION_BUTTON_W
@@ -2577,7 +2577,7 @@ function Panel:CreateActionBlock(parent)
 	end)
 	self.fallbackSearchButton:SetEnabled(false)
 
-	self.fallbackResetButton = GF.UI.CreatePanelButton(
+	self.fallbackResetButton = GF.GFUI.CreatePanelButton(
 		self.resetButtonHost,
 		(GF.L and (GF.L.RESET or GF.L.FILTER_RESET)) or "重置",
 		ACTION_BUTTON_W

@@ -132,11 +132,11 @@ CoreDependCall("Blizzard_ChallengesUI", function()
 
         local lines = {}
         table.insert(lines, string.format("|cffff8f00本周:|r |cffffffff%d|r次 (|cff00ff00%d|r限)", total, completed))
-        table.insert(lines, string.format("|cffffaa00最高:|r |cffffffff%d|r", bestLevel))
+        table.insert(lines, string.format("|cffffaa00最高:|r |cff00ff00%d|r", bestLevel))
         table.insert(lines, "")
 
         for id, data in pairs(dungeonData) do
-            table.insert(lines, string.format("|cff19CCF9%s|r |cffffaa00(|r|cffffffff%d|r|cffffaa00次, |r|cff00ff00%d|r|cffffaa00限, 最高%d层)|r", 
+            table.insert(lines, string.format("|cff19CCF9%s|r |cffffaa00(|r|cffffffff%d|r|cffffaa00次, |r|cff00ff00%d|r|cffffaa00限, 最高|cff00ff00%d|r层)|r", 
                 data.name, #data.runs, data.completed, data.best))
             
             table.sort(data.runs, function(a, b)

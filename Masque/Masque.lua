@@ -82,7 +82,7 @@ Core.WOW_VERSION = WOW_VERSION
 Core.WOW_RETAIL = WOW_RETAIL
 
 -- Add-On Info
-Core.Version = "12.1.5-Beta"
+Core.Version = "12.1.5"
 Core.Discord = "https://discord.gg/7MTWRgDzz8"
 
 Core.Authors = {

@@ -210,8 +210,8 @@ local function createRoleButton(parent, spec, onClick)
 		end
 		local checked = self.checkButton:GetChecked() == true
 		self.checkButton:SetChecked(not checked)
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound(not checked and "check" or "uncheck")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound(not checked and "check" or "uncheck")
 		end
 		if onClick then
 			onClick(self.checkButton, "LeftButton")
@@ -453,7 +453,7 @@ local function onMainResizeStopped(frame)
 end
 
 local function mainWindowMouseDown(frame)
-	GF.UI.RaiseFrame(frame)
+	GF.GFUI.RaiseFrame(frame)
 	local tabID = activateMainFrameFocus()
 	local clearOptions = tabID == GF.TAB_BROWSE and { preserveSelectedRoot = true } or nil
 	invoke(GF.NavTree, "ClearActiveRoot", nil, clearOptions)
@@ -472,7 +472,7 @@ local createTitleAboutButton
 
 local function createWindowShell(owner, locale)
 	local templates = { "PortraitFrameTemplate", "SettingsFrameTemplate", "DefaultPanelTemplate" }
-	local frame = GF.UI.CreateFrameWithTemplateOptions(
+	local frame = GF.GFUI.CreateFrameWithTemplateOptions(
 		"Frame", "GroupFinderAddonFrame", UIParent, templates)
 	-- Native frames start shown. Keep every child hidden while the shell and
 	-- lazy content are built; only ShowFrame owns the first visible OnShow.
@@ -489,8 +489,8 @@ local function createWindowShell(owner, locale)
 	frame:SetScript("OnHide", mainWindowHidden)
 	GF.ApplyFrameLayout(frame)
 
-	GF.UI.ApplySettingsFrameChrome(frame, locale.ADDON_NAME or "GroupFinder")
-	GF.UI.InstallMainWindowSkin(frame)
+	GF.GFUI.ApplySettingsFrameChrome(frame, locale.ADDON_NAME or "GroupFinder")
+	GF.GFUI.InstallMainWindowSkin(frame)
 	local generatedName = (frame:GetName() or "") .. "CloseButton"
 	local closeButton = frame.ClosePanelButton or frame.CloseButton or _G[generatedName]
 	if closeButton == nil then
@@ -499,8 +499,8 @@ local function createWindowShell(owner, locale)
 	end
 	frame.ClosePanelButton = closeButton
 	closeButton:Show()
-	if GF.UI.ApplyCommonCloseButtonSkin then
-		GF.UI.ApplyCommonCloseButtonSkin(closeButton)
+	if GF.GFUI.ApplyCommonCloseButtonSkin then
+		GF.GFUI.ApplyCommonCloseButtonSkin(closeButton)
 	end
 	closeButton:SetScript("OnClick", function()
 		MF:HideFrame()
@@ -509,21 +509,21 @@ local function createWindowShell(owner, locale)
 	-- SetScript 覆盖主窗口独有的背景与 X 高光状态链。
 	closeButton:HookScript("OnEnter", function(button)
 		local text = (GF.L or {}).CLOSE or CLOSE or "Close"
-		GF.UI.BeginGameTooltip(button, "ANCHOR_RIGHT")
+		GF.GFUI.BeginGameTooltip(button, "ANCHOR_RIGHT")
 		GameTooltip:SetText(text, 1, 0.82, 0)
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	closeButton:HookScript("OnLeave", GameTooltip_Hide)
 	createTitleAboutButton(owner, closeButton)
 
-	local dragBar = GF.UI.SetupTitleDragBar(frame, GF.SaveFrameLayout, function()
+	local dragBar = GF.GFUI.SetupTitleDragBar(frame, GF.SaveFrameLayout, function()
 		invoke(GF.NavFlyout, "ReanchorOpenPanelPositions")
 	end)
 	if dragBar then
 		dragBar:HookScript("OnMouseDown", activateMainFrameFocus)
 	end
-	if GF.UI.InstallRecruitEyeLogo then
-		GF.UI.InstallRecruitEyeLogo(frame)
+	if GF.GFUI.InstallRecruitEyeLogo then
+		GF.GFUI.InstallRecruitEyeLogo(frame)
 	end
 	owner:CreateRoleSelectionButtons()
 end
@@ -548,7 +548,7 @@ createTitleAboutButton = function(owner, closeButton)
 		"LEFT",
 		-(GF.TITLE_ACTION_BUTTON_GAP or 2),
 		0)
-	GF.UI.ApplyCommonTitleActionButtonSkin(aboutButton, {
+	GF.GFUI.ApplyCommonTitleActionButtonSkin(aboutButton, {
 		iconTexture = GF.TITLE_ABOUT_BUTTON_ICON_TEXTURE
 			or GF.COMMON_ATLAS_TEXTURE,
 		iconTexCoords = GF.TITLE_ABOUT_BUTTON_ICON_TEXCOORD,
@@ -563,7 +563,7 @@ createTitleAboutButton = function(owner, closeButton)
 	versionBadge:SetSize(
 		GF.VERSION_DISCOVERY_BADGE_SIZE or 11,
 		GF.VERSION_DISCOVERY_BADGE_SIZE or 11)
-	if not (GF.UI.TrySetAtlas and GF.UI.TrySetAtlas(
+	if not (GF.GFUI.TrySetAtlas and GF.GFUI.TrySetAtlas(
 		versionBadge,
 		GF.VERSION_DISCOVERY_BADGE_ATLAS
 			or "communities-icon-notification",
@@ -583,7 +583,7 @@ createTitleAboutButton = function(owner, closeButton)
 		local text = (GF.L or {}).USAGE_GUIDE_BTN
 			or (GF.L or {}).USAGE_GUIDE_TITLE
 			or "About"
-		GF.UI.BeginGameTooltip(button, "ANCHOR_RIGHT")
+		GF.GFUI.BeginGameTooltip(button, "ANCHOR_RIGHT")
 		GameTooltip:SetText(text, 1, 0.82, 0)
 		local versionService = GF.VersionDiscoveryService
 		local status = versionService and versionService.GetStatus
@@ -594,7 +594,7 @@ createTitleAboutButton = function(owner, closeButton)
 					or "New version found: |cff00ff00%s|r",
 				status.discoveredVersion), 1, 0.82, 0, true)
 		end
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	aboutButton:HookScript("OnLeave", function()
 		GameTooltip_Hide()
@@ -673,9 +673,9 @@ local function createHeaderActions(owner)
 		owner[field] = button
 		owner.headerActionButtons[#owner.headerActionButtons + 1] = button
 	end
-	addButton("greatVaultButton", GF.UI.CreateGreatVaultButton)
-	addButton("keystoneLootButton", GF.UI.CreateKeystoneLootButton)
-	addButton("seasonRatingButton", GF.UI.CreateSeasonRatingButton)
+	addButton("greatVaultButton", GF.GFUI.CreateGreatVaultButton)
+	addButton("keystoneLootButton", GF.GFUI.CreateKeystoneLootButton)
+	addButton("seasonRatingButton", GF.GFUI.CreateSeasonRatingButton)
 	if owner.keystoneLootButton then
 		local function relayout() layoutHeaderActions(owner) end
 		owner.keystoneLootButton:HookScript("OnShow", relayout)
@@ -692,7 +692,7 @@ end
 
 local function createContentHosts(owner, horizontalPadding, topPadding, bottomPadding)
 	local frame = owner.frame
-	local backplate = GF.UI.CreatePanelBackplate(frame)
+	local backplate = GF.GFUI.CreatePanelBackplate(frame)
 	owner.panelBackplate, owner.layoutHost = backplate, backplate
 	frame.panelBackplate = backplate
 	createFooter(owner)
@@ -719,7 +719,7 @@ local function createContentHosts(owner, horizontalPadding, topPadding, bottomPa
 	local clip = CreateFrame("Frame", nil, pageContentHost)
 	clip:SetClipsChildren(true)
 	clip:SetFrameLevel(backplate:GetFrameLevel() + 5)
-	local content = GF.UI.CreateContentPanel(clip)
+	local content = GF.GFUI.CreateContentPanel(clip)
 	local contentInset = -math.min(0, GF.LFG_LIST_CHROME_LEFT_INSET or 0)
 	content:SetPoint("TOPLEFT", clip, "TOPLEFT", contentInset, 0)
 	content:SetPoint("BOTTOMRIGHT", clip, "BOTTOMRIGHT", 0, 0)
@@ -731,7 +731,7 @@ local function createContentHosts(owner, horizontalPadding, topPadding, bottomPa
 	auxiliaryClip:SetClipsChildren(true)
 	auxiliaryClip:SetFrameLevel(backplate:GetFrameLevel() + 5)
 	auxiliaryClip:Hide()
-	local auxiliary = GF.UI.CreateContentPanel(auxiliaryClip)
+	local auxiliary = GF.GFUI.CreateContentPanel(auxiliaryClip)
 	auxiliary:SetAllPoints(auxiliaryClip)
 	local auxiliaryBody = CreateFrame("Frame", nil, auxiliary)
 	auxiliaryBody:SetAllPoints(auxiliary)
@@ -773,13 +773,13 @@ local function initializeWindowSurfaces(owner, initialRoute)
 end
 
 local function createFooterStatus(owner)
-	local activity = GF.UI.CreateFontString(owner.footerHost, "OVERLAY", "GameFontDisableSmall")
+	local activity = GF.GFUI.CreateFontString(owner.footerHost, "OVERLAY", "GameFontDisableSmall")
 	activity:SetPoint("RIGHT", owner.footerHost, "RIGHT", -(GF.ACTIVITY_COUNT_RIGHT or 28), 0)
 	activity:SetJustifyH("RIGHT")
 	activity:Hide()
 	owner.activityCount = activity
 
-	local hint = GF.UI.CreateFontString(owner.footerHost, "OVERLAY", "GameFontHighlight")
+	local hint = GF.GFUI.CreateFontString(owner.footerHost, "OVERLAY", "GameFontHighlight")
 	hint:SetPoint("CENTER", owner.footerHost, "CENTER", 48, 0)
 	hint:SetTextColor(1, 0.82, 0)
 	hint:SetJustifyH("CENTER")
@@ -788,13 +788,13 @@ local function createFooterStatus(owner)
 end
 
 local function finishWindowInitialization(owner)
-	GF.UI.AttachResizeController(owner.frame, {
+	GF.GFUI.AttachResizeController(owner.frame, {
 		minW = GF.FRAME_MIN_W,
 		minH = GF.FRAME_MIN_H,
 		onResize = onMainResizeProgress,
 		onResizeStopped = onMainResizeStopped,
 	})
-	GF.UI.InstallMainWindowScreenBounds(owner.frame)
+	GF.GFUI.InstallMainWindowScreenBounds(owner.frame)
 	owner.frame:Hide()
 	if UISpecialFrames then
 		tinsert(UISpecialFrames, owner.frame:GetName())
@@ -1271,13 +1271,13 @@ function MF:RefreshListingPanels()
 end
 
 function MF:RefreshRecruitEyeLogo(hasActive)
-	if not self.frame or not GF.UI or not GF.UI.SetRecruitEyeLogoActive then
+	if not self.frame or not GF.GFUI or not GF.GFUI.SetRecruitEyeLogoActive then
 		return
 	end
 	if hasActive == nil then
 		hasActive = self:HasActiveListing()
 	end
-	GF.UI.SetRecruitEyeLogoActive(self.frame, hasActive == true)
+	GF.GFUI.SetRecruitEyeLogoActive(self.frame, hasActive == true)
 end
 
 function MF:CancelRecruitmentEventBatch()
@@ -1503,7 +1503,7 @@ function MF:RefreshLocale()
 	invoke(GF.RaidSeekingPanel, "Refresh", true)
 	local L = GF.L or {}
 	if self.frame then
-		GF.UI.ApplySettingsFrameChrome(self.frame, L.ADDON_NAME or "GroupFinder")
+		GF.GFUI.ApplySettingsFrameChrome(self.frame, L.ADDON_NAME or "GroupFinder")
 	end
 	-- Header labels are late-bound locale values. Repaint every created shared
 	-- header immediately, including hidden/cold surfaces whose layout cannot run.
@@ -1515,11 +1515,11 @@ function MF:RefreshLocale()
 	then
 		GF.BlacklistConfirmDialog:RefreshLocale()
 	end
-	if self.greatVaultButton and GF.UI.RefreshGreatVaultButton then
-		GF.UI.RefreshGreatVaultButton(self.greatVaultButton, true)
+	if self.greatVaultButton and GF.GFUI.RefreshGreatVaultButton then
+		GF.GFUI.RefreshGreatVaultButton(self.greatVaultButton, true)
 	end
-	if self.keystoneLootButton and GF.UI.RefreshKeystoneLootButton then
-		GF.UI.RefreshKeystoneLootButton(self.keystoneLootButton, true)
+	if self.keystoneLootButton and GF.GFUI.RefreshKeystoneLootButton then
+		GF.GFUI.RefreshKeystoneLootButton(self.keystoneLootButton, true)
 	end
 	if GF.TabBar and GF.TabBar.RefreshLocale then
 		GF.TabBar:RefreshLocale()

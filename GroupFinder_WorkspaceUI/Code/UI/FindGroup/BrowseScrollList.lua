@@ -8,6 +8,19 @@ local ACTION_ELEMENT_KIND = "quick_create"
 local CENSORED_DEBUG_ELEMENT_KIND = "censored_debug"
 local CURRENT_GROUP_ELEMENT_KIND = "current_group"
 local TEAM_LIST_DEBUG_ELEMENT_KIND = "team_list_debug"
+local FREE_RESULT_ELEMENT_LIMIT = 128
+
+local function trimFreeResultElements(cache, freeElements)
+	local count = #freeElements
+	if count <= FREE_RESULT_ELEMENT_LIMIT then return end
+	-- Trim only after the new projection has reused every object it needs.
+	-- Replacing the idle array also releases its historical array capacity.
+	local retained = {}
+	for index = count - FREE_RESULT_ELEMENT_LIMIT + 1, count do
+		retained[#retained + 1] = freeElements[index]
+	end
+	cache.freeElements = retained
+end
 
 local function resultProjectionKey(resultID)
 	return "result:" .. tostring(resultID)
@@ -212,6 +225,7 @@ function BrowseScrollList.BuildElements(resultIDs, action, cache, currentGroupEl
 		end
 	end
 	if type(resultIDs) ~= "table" then
+		trimFreeResultElements(cache, freeElements)
 		if cache.actionElement then
 			cache.actionElement.kind = nil
 			cache.actionElement.action = nil
@@ -307,6 +321,7 @@ function BrowseScrollList.BuildElements(resultIDs, action, cache, currentGroupEl
 		cache.actionElement.action = nil
 		cache.actionElement.resultCount = nil
 	end
+	trimFreeResultElements(cache, freeElements)
 	return elements, cache
 end
 
@@ -356,8 +371,8 @@ function BrowseScrollList.ResetResultRowIntro(row)
 		return false
 	end
 	local hadIdentity = row._gfResultRowIntroIdentity ~= nil
-	if hadIdentity and GF.UI and GF.UI.StopPopupOpenAnimation then
-		GF.UI.StopPopupOpenAnimation(row)
+	if hadIdentity and GF.GFUI and GF.GFUI.StopPopupOpenAnimation then
+		GF.GFUI.StopPopupOpenAnimation(row)
 	end
 	row._gfResultRowIntroIdentity = nil
 	return hadIdentity
@@ -386,11 +401,11 @@ function BrowseScrollList.PlayResultRowIntro(row, elementData, panel)
 		row._gfResultRowIntroIdentity = identity
 	end
 	if not shouldPlay
-		or not (GF.UI and GF.UI.PlayPopupOpenAnimation)
+		or not (GF.GFUI and GF.GFUI.PlayPopupOpenAnimation)
 	then
 		return false
 	end
-	return GF.UI.PlayPopupOpenAnimation(row, { preset = "resultRow" })
+	return GF.GFUI.PlayPopupOpenAnimation(row, { preset = "resultRow" })
 end
 
 function BrowseScrollList.BindResultRow(row, elementData, panel, opts)
@@ -561,7 +576,7 @@ local function ensureActionRow(row)
 		return
 	end
 	row._gfBrowseActionRow = true
-	local button = GF.UI.CreatePanelButton(
+	local button = GF.GFUI.CreatePanelButton(
 		row,
 		"",
 		GF.BROWSE_EMPTY_ACTION_MIN_WIDTH or 120

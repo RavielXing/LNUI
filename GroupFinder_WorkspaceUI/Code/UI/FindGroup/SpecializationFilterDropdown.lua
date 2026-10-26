@@ -2,8 +2,8 @@ local _, GF = ...
 GF = GF.GF or GF
 
 local View = {}
-GF.UI.SpecializationFilterDropdown = View
-local UI = GF.UI
+GF.GFUI.SpecializationFilterDropdown = View
+local UI = GF.GFUI
 local STYLE = GF.SPECIALIZATION_FILTER_STYLE
 
 local closingPicker

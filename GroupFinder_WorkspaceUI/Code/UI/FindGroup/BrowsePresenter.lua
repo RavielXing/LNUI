@@ -192,7 +192,7 @@ function Presenter:ProjectSelectionLabel(selection)
 				activity = value
 			end
 		end
-		local ui = GF.UI
+		local ui = GF.GFUI
 		if ui and type(ui.GetCategoryTitle) == "function" then
 			return ui.GetCategoryTitle(selection.categoryID, activity)
 		end

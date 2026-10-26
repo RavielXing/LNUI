@@ -119,7 +119,7 @@ local PAGE_DESC = {
 	["tags"] = L["Advanced tag management, allows you to add your own custom tags."],
 	["filter"] = L["Simple aura filtering by whitelists and blacklists."],
 }
-local INDICATOR_NAMES = {["questBoss"] = L["Quest Boss"], ["leader"] = L["Leader / Assist"], ["lfdRole"] = L["Class Role"], ["masterLoot"] = L["Master Looter"], ["pvp"] = L["PvP Flag"], ["raidTarget"] = L["Raid Target"], ["ready"] = L["Ready Status"], ["role"] = L["Raid Role"], ["status"] = L["Combat Status"], ["class"] = L["Class Icon"], ["resurrect"] = L["Resurrect Status"], ["sumPending"] = L["Summon Pending"], ["phase"] = L["Other Party/Phase Status"], ["petBattle"] = L["Pet Battle"], ["arenaSpec"] = L["Arena Spec"], ["happiness"] = L["Pet Happiness"]}
+local INDICATOR_NAMES = {["questBoss"] = L["Quest Boss"], ["leader"] = L["Leader / Assist"], ["lfdRole"] = L["Class Role"], ["masterLoot"] = L["Master Looter"], ["pvp"] = L["PvP Flag"], ["raidTarget"] = L["Raid Target"], ["ready"] = L["Ready Status"], ["role"] = L["Raid Role"], ["status"] = L["Combat Status"], ["class"] = L["Class Icon"], ["resurrect"] = L["Resurrect Status"], ["sumPending"] = L["Summon Pending"], ["phase"] = L["Other Party/Phase Status"], ["petBattle"] = L["Pet Battle"], ["arenaSpec"] = L["Arena Spec"], ["happiness"] = L["Pet Happiness"], ["dispel"] = L["Dispel Type"]}
 local AREA_NAMES = {["arena"] = L["Arenas"],["none"] = L["Everywhere else"], ["party"] = L["Party instances"], ["pvp"] = L["Battleground"], ["raid"] = L["Raid instances"], ["neighborhood"] = L["Neighborhood"]}
 local INDICATOR_DESC = {
 		["leader"] = L["Crown indicator for group leader or assistants."], ["lfdRole"] = L["Role the unit is playing."],
@@ -127,7 +127,8 @@ local INDICATOR_DESC = {
 		["raidTarget"] = L["Raid target indicator."], ["ready"] = L["Ready status of group members."], ["phase"] = L["Shows when a party member is in a different phase or another group."],
 		["questBoss"] = L["Shows that a NPC is a boss for a quest."], ["petBattle"] = L["Shows what kind of pet the unit is for pet battles."], ["happiness"] = L["Indicator for the current pet happiness."],
 		["role"] = L["Raid role indicator, adds a shield indicator for main tanks and a sword icon for main assists."], ["status"] = L["Status indicator, shows if the unit is currently in combat. For the player it will also show if you are rested."], ["class"] = L["Class icon for players."],
-		["arenaSpec"] = L["Talent spec of your arena opponents."]
+		["arenaSpec"] = L["Talent spec of your arena opponents."],
+		["dispel"] = L["Blizzard icon for the dispel type of the first dispellable aura, debuffs on friendly units and purgeable buffs on hostile ones."]
 }
 local TAG_GROUPS = {["classification"] = L["Classifications"], ["health"] = L["Health"], ["misc"] = L["Miscellaneous"], ["playerthreat"] = L["Player threat"], ["power"] = L["Power"], ["status"] = L["Status"], ["threat"] = L["Threat"], --[==[["raid"] = L["Raid"],]==] ["classspec"] = L["Class Specific"], ["classtimer"] = L["Class Timer"]}
 
@@ -1510,6 +1511,14 @@ local function loadGeneralOptions()
 								values = getMediaData,
 								arg = "bars.texture",
 							},
+							smooth = {
+								order = 5,
+								type = "toggle",
+								name = L["Smooth bars"],
+								desc = L["Health, power and heal prediction bars ease toward their new value instead of snapping to it."],
+								set = function(info, value) ShadowUF.db.profile.bars.smooth = value end,
+								get = function(info) return ShadowUF.db.profile.bars.smooth end,
+							},
 							spacing = {
 								order = -0.5,
 								type = "range",
@@ -1922,6 +1931,20 @@ local function loadGeneralOptions()
 								name = L["Cast uninterruptible"],
 								desc = L["Color used when a cast cannot be interrupted, this is only used for PvE mobs."],
 								arg = "castColors.uninterruptible",
+							},
+							important = {
+								order = 6,
+								type = "color",
+								name = L["Important cast"],
+								desc = L["Color used when the game flags a cast as important, for example a spell that is lethal if not interrupted."],
+								arg = "castColors.important",
+							},
+							importantUninterruptible = {
+								order = 7,
+								type = "color",
+								name = L["Important cast uninterruptible"],
+								desc = L["Color used when an important cast cannot be interrupted."],
+								arg = "castColors.importantUninterruptible",
 							},
 						},
 					},
@@ -2805,7 +2828,7 @@ local function loadUnitOptions()
 			["PLAYER|BIG_DEFENSIVE"] = L["Only shows major defensive cooldowns that you activated yourself."],
 			["EXTERNAL_DEFENSIVE"] = L["Only shows defensive buffs received from another player (Pain Suppression, Ironbark, Life Cocoon, etc.)."],
 			["PLAYER|EXTERNAL_DEFENSIVE"] = L["Only shows external defensives that you cast on someone."],
-			["RAID_PLAYER_DISPELLABLE"] = L["Only shows buffs that someone in your group can purge, steal or dispel."],
+			["RAID_PLAYER_DISPELLABLE"] = L["Only shows buffs that you can purge or steal."],
 			["DISPELLABLE"] = L["Only shows auras that have a dispel type, whether or not anyone in your group can dispel them."],
 			["RAID_IN_COMBAT"] = L["Buffs flagged by Blizzard to show on raid frames in combat, HoTs mostly."],
 			["PLAYER|RAID_IN_COMBAT"] = L["Your buffs flagged to show on raid frames in combat."],
@@ -2815,7 +2838,6 @@ local function loadUnitOptions()
 			["ALL"] = L["Shows all debuffs on the unit without any filtering."],
 			["PLAYER"] = L["Only shows debuffs you applied yourself."],
 			["RAID"] = L["Only shows debuffs that you can dispel."],
-			["RAID_PLAYER_DISPELLABLE"] = L["Only shows debuffs that someone in your group can dispel (you, when solo)."],
 			["DISPELLABLE"] = L["Only shows auras that have a dispel type, whether or not anyone in your group can dispel them."],
 			["CROWD_CONTROL"] = L["Only shows crowd control effects (Stun, Root, Silence, Fear, Polymorph, Cyclone, etc.)."],
 			["IMPORTANT"] = L["Only shows debuffs marked as important by Blizzard. Server-maintained list."],
@@ -2842,7 +2864,6 @@ local function loadUnitOptions()
 			["ALL"] = L["All Auras"],
 			["PLAYER"] = L["My Auras"],
 			["RAID"] = L["Dispellable by me"],
-			["RAID_PLAYER_DISPELLABLE"] = L["Dispellable by group"],
 			["DISPELLABLE"] = L["Any dispellable"],
 			["CROWD_CONTROL"] = L["Crowd control effects"],
 			["IMPORTANT"] = L["Important auras"],
@@ -4241,6 +4262,30 @@ local function loadUnitOptions()
 				hidden = false,
 				arg = "indicators.$parent.enabled",
 			},
+			mode = {
+				order = 0.2,
+				type = "select",
+				name = L["Dispel filter"],
+				values = {["PLAYER_DISPELLABLE"] = L["Dispellable by me"], ["DISPELLABLE"] = L["Any dispellable"]},
+				hidden = function(info) return info[#(info) - 1] ~= "dispel" end,
+				arg = "indicators.$parent.mode",
+			},
+			perType = {
+				order = 0.4,
+				type = "toggle",
+				name = L["One icon per dispel type"],
+				desc = L["Fixed icon slots for Magic, Curse, Disease, Poison, Bleed and Enrage instead of a single icon for the first dispellable aura."],
+				hidden = function(info) return info[#(info) - 1] ~= "dispel" end,
+				arg = "indicators.$parent.perType",
+			},
+			growth = {
+				order = 0.5,
+				type = "select",
+				name = L["Growth"],
+				values = {["LEFT"] = L["Left"], ["RIGHT"] = L["Right"], ["UP"] = L["Up"], ["DOWN"] = L["Down"]},
+				hidden = function(info) return info[#(info) - 1] ~= "dispel" or not getVariable(info[2], "indicators", "dispel", "perType") end,
+				arg = "indicators.$parent.growth",
+			},
 			sep1 = {
 				order = 1,
 				type = "description",
@@ -4504,7 +4549,7 @@ local function loadUnitOptions()
 								type = "select",
 								name = L["On curable debuff"],
 								desc = L["Highlight units that are debuffed with something you can cure."],
-								values = {[""] = L["Disabled"], ["PLAYER_DISPELLABLE"] = L["Dispellable by me"], ["RAID_PLAYER_DISPELLABLE"] = L["Dispellable by my group"], ["DISPELLABLE"] = L["Any dispellable"]},
+								values = {[""] = L["Disabled"], ["PLAYER_DISPELLABLE"] = L["Dispellable by me"], ["DISPELLABLE"] = L["Any dispellable"]},
 								arg = "highlight.debuff",
 								get = function(info)
 									local value = getUnit(info)
@@ -5996,7 +6041,7 @@ local function loadUnitOptions()
 								type = "select",
 								name = L["Color on curable debuff"],
 								desc = L["Changes the health bar to the color of any curable debuff."],
-								values = {[""] = L["Disabled"], ["PLAYER_DISPELLABLE"] = L["Dispellable by me"], ["RAID_PLAYER_DISPELLABLE"] = L["Dispellable by my group"], ["DISPELLABLE"] = L["Any dispellable"]},
+								values = {[""] = L["Disabled"], ["PLAYER_DISPELLABLE"] = L["Dispellable by me"], ["DISPELLABLE"] = L["Any dispellable"]},
 								arg = "healthBar.colorDispel",
 								get = function(info)
 									local value = getUnit(info)
@@ -9620,6 +9665,12 @@ end
 
 local defaultToggles
 function Config:Open()
+	-- The full options build does not fit the combat script budget, the first open waits for regen
+	if( not registered and InCombatLockdown() ) then
+		ShadowUF:DeferUntilRegen("openConfig", function() Config:Open() end, L["The configuration will open after combat."])
+		return
+	end
+
 	AceDialog = AceDialog or LibStub("AceConfigDialog-3.0")
 	AceRegistry = AceRegistry or LibStub("AceConfigRegistry-3.0")
 	registerSpellEditBox()

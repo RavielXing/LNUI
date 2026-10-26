@@ -1551,8 +1551,8 @@ function Session:GetActiveActivityTitle()
 			categoryID = node.categoryID
 		end
 	end
-	if GF.UI and type(GF.UI.GetCategoryTitle) == "function" then
-		return GF.UI.GetCategoryTitle(categoryID, activity)
+	if GF.GFUI and type(GF.GFUI.GetCategoryTitle) == "function" then
+		return GF.GFUI.GetCategoryTitle(categoryID, activity)
 	end
 	return activity.fullName or activity.shortName or ""
 end

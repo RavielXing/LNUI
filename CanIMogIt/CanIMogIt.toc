@@ -28,7 +28,7 @@
 ## X-Wago-ID: Qb6mg9GP
 ## SavedVariables: CanIMogItOptions
 ## OptionalDeps: AdiBags, ArkInventory, ElvUI, LiteBag, Bagnon, cargBags_Nivaya, Auctionator
-embeds.xml
+
 core.lua
 Locale\_locales.xml
 constants.lua

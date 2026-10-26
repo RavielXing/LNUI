@@ -39,8 +39,8 @@ end
 
 local function applyTextRole(
 	fontString, role, justifyH, wordWrap, maxLines, fontSize)
-	if GF.UI and GF.UI.ApplyPlayerContextDialogTextStyle then
-		GF.UI.ApplyPlayerContextDialogTextStyle(fontString, role)
+	if GF.GFUI and GF.GFUI.ApplyPlayerContextDialogTextStyle then
+		GF.GFUI.ApplyPlayerContextDialogTextStyle(fontString, role)
 	end
 	if fontSize then
 		fontString._gfFontSizeOverride = fontSize
@@ -68,7 +68,7 @@ local function setMainWindowDimmed(frame, dimmed)
 	if not mainFrame then return end
 	if dimmed and controller.CanApplyPresentationAlpha
 		and not controller:CanApplyPresentationAlpha() then return end
-	GF.UI.SetPanelDimmed(mainFrame, frame, dimmed)
+	GF.GFUI.SetPanelDimmed(mainFrame, frame, dimmed)
 end
 
 local function setCreateDrawerSuspended(frame, suspended)
@@ -88,6 +88,12 @@ local function setCreateDrawerSuspended(frame, suspended)
 	end
 end
 
+local function applyControlLayer(control, level)
+	if not control then return end
+	control:SetFrameStrata("DIALOG")
+	control:SetFrameLevel(level)
+end
+
 local function applyTopLayer(frame)
 	if frame.SetFrameStrata then
 		frame:SetFrameStrata("DIALOG")
@@ -95,12 +101,16 @@ local function applyTopLayer(frame)
 	if frame.SetFrameLevel then
 		frame:SetFrameLevel(DIALOG_FRAME_LEVEL)
 	end
-	if frame.ClosePanelButton and frame.ClosePanelButton.SetFrameLevel then
-		frame.ClosePanelButton:SetFrameLevel(DIALOG_FRAME_LEVEL + 20)
-	end
 	if frame.Raise then
 		frame:Raise()
 	end
+	-- Raise may change the root level; establish input layers afterwards.
+	local controlLevel = frame:GetFrameLevel() + 20
+	applyControlLayer(frame.ClosePanelButton, controlLevel)
+	applyControlLayer(frame.characterButton, controlLevel)
+	applyControlLayer(frame.warbandButton, controlLevel)
+	applyControlLayer(frame.nameInput, controlLevel)
+	applyControlLayer(frame.nameEdit, controlLevel + 1)
 end
 
 local function updatePlaceholder(frame)
@@ -118,8 +128,8 @@ local function refreshFrame(frame)
 	local title = updating
 		and localeText("FAVORITE_ACTIVITY_DIALOG_UPDATE_TITLE", "Update Favorite")
 		or localeText("FAVORITE_ACTIVITY_DIALOG_ADD_TITLE", "Add to Activity Favorites")
-	if GF.UI and GF.UI.ApplySettingsFrameChrome then
-		GF.UI.ApplySettingsFrameChrome(frame, title)
+	if GF.GFUI and GF.GFUI.ApplySettingsFrameChrome then
+		GF.GFUI.ApplySettingsFrameChrome(frame, title)
 	end
 	local activityName = frame._activityName or ""
 	frame.activityValue:SetText(activityName)
@@ -157,7 +167,7 @@ local function ensureFrame()
 	if Dialog.frame then
 		return Dialog.frame
 	end
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if not (UI and UI.CreateSatelliteSettingsFrame
 		and UI.CreateFontString and UI.CreatePanelButton
 		and UI.CreateSelectableCopyInput)
@@ -324,6 +334,7 @@ local function ensureFrame()
 	end)
 
 	Dialog.frame = frame
+	applyTopLayer(frame)
 	refreshFrame(frame)
 	return frame
 end
@@ -345,8 +356,8 @@ function Dialog:Show(options)
 	frame._onSelectScope = options.onSelectScope
 	frame.nameEdit:SetText(options.customName or "")
 	refreshFrame(frame)
-	if GF.UI and GF.UI.PresentSatelliteFrame then
-		GF.UI.PresentSatelliteFrame(frame, {
+	if GF.GFUI and GF.GFUI.PresentSatelliteFrame then
+		GF.GFUI.PresentSatelliteFrame(frame, {
 			centerOnUIParent = true,
 			offsetY = 20,
 			refreshBackground = true,

@@ -326,7 +326,7 @@ function FieldModule.Install(CP, dependencies)
 		if not state then
 			return false
 		end
-		GF.UI.RestoreCommonScrollBarSkin(bar)
+		GF.GFUI.RestoreCommonScrollBarSkin(bar)
 		restoreFrameLayout(track, state.trackLayout, false)
 		restoreFrameLayout(bar, state.barLayout, false)
 		setWidgetShown(back, state.backShown)
@@ -355,7 +355,7 @@ function FieldModule.Install(CP, dependencies)
 				forwardShown = widgetShown(forward),
 			}
 		end
-		GF.UI.ApplyCommonScrollBarSkin(bar, { bodyOnly = true })
+		GF.GFUI.ApplyCommonScrollBarSkin(bar, { bodyOnly = true })
 		bar:ClearAllPoints()
 		bar:SetPoint(
 			"TOPRIGHT",
@@ -679,10 +679,10 @@ function FieldModule.Install(CP, dependencies)
 			and CP.IsCreateManagerSurface
 			and CP:IsCreateManagerSurface()
 		if frame
-			and GF.UI
-			and GF.UI.SetControlCardChromeEnabledVisual
+			and GF.GFUI
+			and GF.GFUI.SetControlCardChromeEnabledVisual
 		then
-			GF.UI.SetControlCardChromeEnabledVisual(frame, enabled, {
+			GF.GFUI.SetControlCardChromeEnabledVisual(frame, enabled, {
 				disabledTint = createManagerDisabled
 					and CREATE_FORM_DISABLED_ATLAS_TINT
 					or 1,
@@ -723,7 +723,7 @@ function FieldModule.Install(CP, dependencies)
 			textColor[3] or 1,
 			textColor[4] or 1
 		)
-		local chrome = GF.UI.ApplyFilterInputChrome(
+		local chrome = GF.GFUI.ApplyFilterInputChrome(
 			box,
 			active and "hover" or "normal"
 		)
@@ -735,7 +735,7 @@ function FieldModule.Install(CP, dependencies)
 			return
 		end
 		enabled = enabled ~= false
-		local chrome = GF.UI.ApplyFilterInputChrome(
+		local chrome = GF.GFUI.ApplyFilterInputChrome(
 			frame,
 			active and "hover" or "normal"
 		)
@@ -747,7 +747,7 @@ function FieldModule.Install(CP, dependencies)
 			return
 		end
 		enabled = enabled ~= false
-		local chrome = GF.UI.ApplyFilterMultilineInputChrome(
+		local chrome = GF.GFUI.ApplyFilterMultilineInputChrome(
 			frame,
 			active and "hover" or "normal",
 			{

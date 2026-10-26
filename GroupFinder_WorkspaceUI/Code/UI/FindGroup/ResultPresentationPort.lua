@@ -927,7 +927,13 @@ function Port:GetMemberCounts(resultID, entry)
 		and snapshot.GetMemberCounts(resultID, entry) or nil
 end
 
-function Port:GetPlayers(resultID, info, entry)
+local PLAYER_PROJECTION_FIELDS = {
+	"name", "displayName", "assignedRole", "role", "specName",
+	"specText", "specID", "specializationID",
+	"classFilename", "classFileName", "classFile", "isLeader", "isLeaver",
+}
+
+local function projectPlayers(resultID, info, entry, prepareTooltip)
 	local snapshot = snapshotService()
 	local players, complete
 	if snapshot and type(snapshot.GetPlayers) == "function" then
@@ -937,25 +943,29 @@ function Port:GetPlayers(resultID, info, entry)
 		return {}, complete
 	end
 	local projected = {}
+	local tooltipMembers = prepareTooltip and {} or nil
 	for index = 1, accessibleArrayLength(players) or 0 do
 		local player = readField(players, index)
 		if type(player) == "table" then
 			local member = {}
-			for _, field in ipairs({
-				"name", "displayName", "assignedRole", "role", "specName",
-				"specText", "specID", "specializationID",
-				"classFilename", "classFileName", "classFile", "isLeader",
-				"isLeaver",
-			}) do
+			local tooltipMember = tooltipMembers and {} or nil
+			for _, field in ipairs(PLAYER_PROJECTION_FIELDS) do
 				local value, state = readField(player, field)
 				if state == "value" then
 					member[field] = value
+					if tooltipMember then tooltipMember[field] = value end
 				end
 			end
 			projected[#projected + 1] = member
+			if tooltipMembers then tooltipMembers[#projected] = tooltipMember end
 		end
 	end
-	return projected, complete
+	return projected, complete, tooltipMembers
+end
+
+function Port:GetPlayers(resultID, info, entry)
+	local players, complete = projectPlayers(resultID, info, entry)
+	return players, complete
 end
 
 local function roleSnapshotNumber(value)
@@ -1095,8 +1105,8 @@ local function sortTooltipMembers(members)
 	return members
 end
 
-function Port:BuildTooltipMemberPresentation(info, players)
-	local members, blockedMembers = {}, {}
+local function buildTooltipMemberPresentation(info, players, preparedMembers)
+	local members, blockedMembers = preparedMembers or {}, {}
 	local leaderClassFilename
 	local hasLeaver = false
 	local blocklist = GF.Blocklist
@@ -1106,9 +1116,10 @@ function Port:BuildTooltipMemberPresentation(info, players)
 	for index = 1, #(players or {}) do
 		local source = players[index]
 		if type(source) == "table" then
-			local member = {}
-			for key, value in pairs(source) do
-				member[key] = value
+			local member = preparedMembers and preparedMembers[index]
+			if not member then
+				member = {}
+				for key, value in pairs(source) do member[key] = value end
 			end
 			member.displayName = member.displayName
 				or shortDisplayName(member.name)
@@ -1128,12 +1139,16 @@ function Port:BuildTooltipMemberPresentation(info, players)
 					blockedMembers[#blockedMembers + 1] = member
 				end
 			end
-			members[#members + 1] = member
+			if not preparedMembers then members[#members + 1] = member end
 		end
 	end
 	sortTooltipMembers(members)
 	sortTooltipMembers(blockedMembers)
 	return members, leaderClassFilename, hasLeaver, blockedMembers
+end
+
+function Port:BuildTooltipMemberPresentation(info, players)
+	return buildTooltipMemberPresentation(info, players)
 end
 
 function Port:GetCompletedEncounters(resultID)
@@ -1340,9 +1355,12 @@ function Port:BuildTooltipSnapshot(resultID, application)
 	if not activity then
 		return nil, "missing_activity"
 	end
-	local players, playersComplete = self:GetPlayers(resultID, info, entry)
+	-- Produce separate raw/display projections in one safe field-read pass.
+	-- Sorting and annotating display members cannot mutate players or the cache.
+	local players, playersComplete, preparedMembers = projectPlayers(
+		resultID, info, entry, true)
 	local members, leaderClassFilename, hasLeaver, blockedMembers =
-		self:BuildTooltipMemberPresentation(info, players)
+		buildTooltipMemberPresentation(info, players, preparedMembers)
 	local friendNames, friendRelationships, friendLists = self:GetFriendNames(
 		resultID, info, players, playersComplete)
 	if not source and friendLists and results and results.ConfirmSocialMemberInfo then

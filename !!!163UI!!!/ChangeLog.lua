@@ -59,7 +59,22 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月23日更新内容][600版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月26日更新内容][601版]：|r
+1.冷却管理器(Coolinator)升级到165
+2.魔兽集合石(GroupFinder)升级到3.1.1
+3.大米路线规划(MythicDungeonTools)升级到6.3.22
+4.按钮美化(Masque)升级到12.1.5
+5.Cell团队框架(Cell)升级到313_MiliUI
+6.老农工具箱(LNui)修复
+7.姓名板助手(Platynator)升级到521
+8.地图标记(HandyNotes)各模块升级到167
+9.全职业天赋汇总(MurlokExport) 升级到20261025.030620
+10.SUF头像增强(ShadowedUnitFrames)升级到4.6.14
+11.装备装等观察(ItemInfoOverlay)装备列表新增“晋升毒液锻造”图标
+12.右键菜单增强(EnhancedMenu)能在副本中使用了
+13.家宅装饰清单(HomeBound)升级到1.61_CN
+
+|cff19CCF9[2026年10月23日更新内容][600版]：|r
 1.客人订单助手(DFCN_PatronOffers)升级到1.94
 2.库文件(!!!Libs)升级到20261022
 3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.5.2

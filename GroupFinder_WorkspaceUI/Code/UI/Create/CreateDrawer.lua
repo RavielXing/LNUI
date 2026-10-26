@@ -148,7 +148,7 @@ function CD:SetMainFrameDimmed(dimmed, allowHiddenRestore)
 	then
 		return false
 	end
-	GF.UI.SetPanelDimmed(mainFrame, self, dimmed)
+	GF.GFUI.SetPanelDimmed(mainFrame, self, dimmed)
 	return true
 end
 
@@ -162,7 +162,7 @@ function CD:SetDrawerDimmed(dimmed, allowHiddenRestore)
 	then
 		return false
 	end
-	GF.UI.SetPanelDimmed(self.frame, self, dimmed)
+	GF.GFUI.SetPanelDimmed(self.frame, self, dimmed)
 	return true
 end
 
@@ -209,16 +209,16 @@ local function applyForeground(drawer, foreground)
 	end
 	drawer:SetMainFrameDimmed(drawerWins)
 	drawer:SetDrawerDimmed(not drawerWins)
-	if GF.UI and GF.UI.ApplySatelliteFrameLayers then
-		GF.UI.ApplySatelliteFrameLayers()
+	if GF.GFUI and GF.GFUI.ApplySatelliteFrameLayers then
+		GF.GFUI.ApplySatelliteFrameLayers()
 	end
 	local raiseTarget = drawerWins and drawer.frame
 		or (drawer.mainFrame or (GF.MainFrame and GF.MainFrame.frame))
-	if raiseTarget and GF.UI and GF.UI.RaiseFrame then
-		GF.UI.RaiseFrame(raiseTarget)
+	if raiseTarget and GF.GFUI and GF.GFUI.RaiseFrame then
+		GF.GFUI.RaiseFrame(raiseTarget)
 	end
 	drawer:SyncChildFrameLevels()
-	GF.UI.ApplySatelliteFrameLayers()
+	GF.GFUI.ApplySatelliteFrameLayers()
 	return true
 end
 
@@ -296,14 +296,14 @@ function CD:Init(content, contentBody)
 	self.frame:HookScript("OnMouseDown", function()
 		CD:ActivateDrawer()
 	end)
-	GF.UI.InstallSatelliteFrame(self.frame, {
+	GF.GFUI.InstallSatelliteFrame(self.frame, {
 		levelOffset = 10,
 		popupMotion = { preset = "dialog", sound = false },
 		raise = true,
 		toplevel = true,
 	})
 	self._drawerLevelOffset = self.frame._gfLevelOffset or 10
-	local dragBar = GF.UI.SetupTitleDragBar(self.frame, function()
+	local dragBar = GF.GFUI.SetupTitleDragBar(self.frame, function()
 		state.userPositioned = true
 		syncCompatibilityFields()
 		CD:ApplyDrawerForeground()
@@ -314,9 +314,9 @@ function CD:Init(content, contentBody)
 			CD:ActivateDrawer()
 		end)
 	end
-	GF.UI.ApplySettingsFrameChrome(self.frame, L.TAB_CREATE or "Create Listing")
+	GF.GFUI.ApplySettingsFrameChrome(self.frame, L.TAB_CREATE or "Create Listing")
 	applyDrawerTitleStyle(self.frame)
-	GF.UI.InstallBodyBackground(self.frame, {
+	GF.GFUI.InstallBodyBackground(self.frame, {
 		layout = "filter",
 		style = "panelBackplate",
 	})
@@ -356,8 +356,8 @@ function CD:Init(content, contentBody)
 	)
 	self.footer:SetHeight(footerH)
 	self.footer:SetFrameLevel(contentLevel)
-	if GF.UI.InstallBrowseControlBarChrome then
-		GF.UI.InstallBrowseControlBarChrome(self.footer, {
+	if GF.GFUI.InstallBrowseControlBarChrome then
+		GF.GFUI.InstallBrowseControlBarChrome(self.footer, {
 			backgroundParent = self.footer,
 			leftInset = 0,
 			rightInset = 0,
@@ -431,14 +431,14 @@ function CD:ResumeFromModal(owner)
 	end
 	state.phase = PHASE_OPEN
 	syncCompatibilityFields()
-	local popupMotionSuppressed = GF.UI
-		and GF.UI.SuppressNextPopupOpenAnimation
-		and GF.UI.SuppressNextPopupOpenAnimation(self.frame) == true
+	local popupMotionSuppressed = GF.GFUI
+		and GF.GFUI.SuppressNextPopupOpenAnimation
+		and GF.GFUI.SuppressNextPopupOpenAnimation(self.frame) == true
 	self.frame:Show()
-	if not popupMotionSuppressed and GF.UI
-		and GF.UI.StopPopupOpenAnimation
+	if not popupMotionSuppressed and GF.GFUI
+		and GF.GFUI.StopPopupOpenAnimation
 	then
-		GF.UI.StopPopupOpenAnimation(self.frame)
+		GF.GFUI.StopPopupOpenAnimation(self.frame)
 	end
 	self:ApplyDrawerForeground()
 	self:Layout()
@@ -479,7 +479,7 @@ function CD:SyncActivityTitle()
 		return
 	end
 	local title = FormPresenter:GetDrawerTitle(GF.CreatePanel, GF.L)
-	GF.UI.ApplySettingsFrameChrome(self.frame, title)
+	GF.GFUI.ApplySettingsFrameChrome(self.frame, title)
 	applyDrawerTitleStyle(self.frame)
 end
 
@@ -799,22 +799,22 @@ function CD:Open(opts)
 	self:SyncActivityTitle()
 	if self.frame then
 		local popupMotionSuppressed = false
-		local applyBackground = GF.UI and GF.UI.ApplyBodyBackground
+		local applyBackground = GF.GFUI and GF.GFUI.ApplyBodyBackground
 		if type(applyBackground) == "function" then
 			applyBackground(self.frame)
 		end
-		if suppressOuterPopupMotion and not wasShown and GF.UI
-			and GF.UI.SuppressNextPopupOpenAnimation
+		if suppressOuterPopupMotion and not wasShown and GF.GFUI
+			and GF.GFUI.SuppressNextPopupOpenAnimation
 		then
 			popupMotionSuppressed =
-				GF.UI.SuppressNextPopupOpenAnimation(self.frame) == true
+				GF.GFUI.SuppressNextPopupOpenAnimation(self.frame) == true
 		end
 		self.frame:Show()
 		if (presentationTicket or (suppressOuterPopupMotion and not wasShown
-			and not popupMotionSuppressed)) and GF.UI
-			and GF.UI.StopPopupOpenAnimation
+			and not popupMotionSuppressed)) and GF.GFUI
+			and GF.GFUI.StopPopupOpenAnimation
 		then
-			GF.UI.StopPopupOpenAnimation(self.frame)
+			GF.GFUI.StopPopupOpenAnimation(self.frame)
 		end
 	end
 	if occupied then
@@ -830,8 +830,8 @@ function CD:Open(opts)
 	if openPlan.mode == FormPresenter.MODE_CREATE and not occupied then
 		invoke(panel, "MarkProtectedCreateDraftPresented")
 	end
-	if not wasShown and not opts.silent and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("open")
+	if not wasShown and not opts.silent and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("open")
 	end
 	if presentationTicket and mainController
 		and mainController.ScheduleFirstPresentationGate
@@ -896,8 +896,8 @@ function CD:Close(force)
 	state.foreground = FOREGROUND_DRAWER
 	state.userPositioned = false
 	syncCompatibilityFields()
-	if wasShown and not force and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("close")
+	if wasShown and not force and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("close")
 	end
 	return wasShown
 end

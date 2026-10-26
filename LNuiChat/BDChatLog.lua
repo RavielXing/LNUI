@@ -1,7 +1,6 @@
 -- 作者: LengKu  更新日期: 0527
 -- 插件名称: BDChatlog 聊天日志
 -- https://nga.178.com/read.php?tid=46478931
--- 内存优化版：限制缓存上限、弱引用战网缓存、抑制器键值裁剪、延迟队列上限、搜索分页、清理空表
 
 local addonName = ...
 
@@ -519,7 +518,7 @@ local suppressStatePool = {}
 local suppressSweepAt = {}
 local CL_lockdownLastSeenAt
 local CL_lockdownNoticeNeedsNormal
-local CL_LOCKDOWN_NOTICE = "|cffff9900[BDChatLog]|r：|cffffff00当前环境暂时限制了信息获取，受限解除后将尝试恢复 密语/队团/公会 等聊天内容。|r"
+local CL_LOCKDOWN_NOTICE = "|cff19CCF9[老农聊天条]|r：|cffffff00当前环境暂时限制了信息获取，受限解除后将尝试恢复 密语/队团/公会 等聊天内容。|r"
 local CL_RecordLockdownNotice
 local CL_ResetLockdownNoticeIfReady
 
@@ -642,7 +641,7 @@ for i = 1, NUM_CHAT_WINDOWS do
             -- 【12.1.5】受保护消息占位符：标记后用灰色醒目显示，便于与普通消息区分
             local isProtectedPlaceholder = (text == CL_SECRET_PLACEHOLDER)
             if state.count == 4 then
-                text = "|cffff9900[BDChatLog]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复|r" .. text ..
+                text = "|cff19CCF9[老农聊天条]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复|r" .. text ..
                 "|cffffff00，防止存档刷屏。|r"
             end
 
@@ -1867,7 +1866,7 @@ local function CL_EnsureMainFrame()
         local deleted = #toDelete
         local keyword = sr.keyword or ""
         print(string.format(
-            "|cffff9900[BDChatLog]|r：已删除搜索命中 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r 的共 |cffFF8C8C%d|r 条日志。",
+            "|cff19CCF9[老农聊天条]|r：已删除搜索命中 |cffFF6600>>|r|cffffffff%s|r|cffFF6600<<|r 的共 |cffFF8C8C%d|r 条日志。",
             keyword,
             deleted
         ))

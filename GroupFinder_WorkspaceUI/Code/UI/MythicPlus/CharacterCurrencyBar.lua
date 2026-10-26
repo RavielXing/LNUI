@@ -9,7 +9,7 @@ local function layoutIconBorder(frame, size)
 	if frame.borderSize == size then return end
 	local style = GF.MYTHIC_PLUS_CHARACTER_CONTROL_STYLE
 	local corner = style.cornerSize * size / style.referenceHeight
-	local border = GF.UI.ApplyControlFrameBorder(frame, {
+	local border = GF.GFUI.ApplyControlFrameBorder(frame, {
 		atlas = style.atlas, sliceRatios = style.sliceRatios,
 		displayMargins = { left = corner, right = corner, top = corner, bottom = corner },
 		layer = "OVERLAY", subLevel = 0, color = style.normal,

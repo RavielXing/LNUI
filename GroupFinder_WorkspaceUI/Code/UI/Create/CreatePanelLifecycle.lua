@@ -128,14 +128,14 @@ function Lifecycle.Install(CP, dependencies)
 	end
 
 	local function createFormTitle(parent, text)
-		local label = GF.UI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
+		local label = GF.GFUI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
 		label:SetText(text)
 		applyCreateTitleTextStyle(label)
 		return label
 	end
 
 	local function createPlaceholder(parent, verticalAlignment)
-		local placeholder = GF.UI.CreateFontString(
+		local placeholder = GF.GFUI.CreateFontString(
 			parent,
 			"OVERLAY",
 			"GameFontDisableSmall"
@@ -158,7 +158,7 @@ function Lifecycle.Install(CP, dependencies)
 		local editBox = CreateFrame("EditBox", nil, parent, "LFGListEditBoxTemplate")
 		editBox:SetPoint("TOPLEFT", anchor, "TOPLEFT")
 		editBox:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT")
-		GF.UI.TrackEditBox(editBox, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(editBox, "GameFontHighlightSmall")
 		if numeric == true then
 			editBox:SetNumeric(true)
 		end
@@ -202,21 +202,21 @@ function Lifecycle.Install(CP, dependencies)
 
 	local function addOptionHover(check, titleProvider, tipProvider)
 		check:SetScript("OnEnter", function(button)
-			GF.UI.SetFilterCheckButtonHovered(button, true)
+			GF.GFUI.SetFilterCheckButtonHovered(button, true)
 			showCreateOptionTooltip(button, titleProvider(), tipProvider())
 		end)
 		check:SetScript("OnLeave", function(button)
-			GF.UI.SetFilterCheckButtonHovered(button, false)
+			GF.GFUI.SetFilterCheckButtonHovered(button, false)
 			GameTooltip_Hide()
 		end)
 	end
 
 	local function createFormOption(parent, text, titleProvider, tipProvider)
-		local check = GF.UI.CreateFilterCheckButton(parent, {
+		local check = GF.GFUI.CreateFilterCheckButton(parent, {
 			size = CREATE_CHECK_SIZE,
 			markSize = 16,
 		})
-		local label = GF.UI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
+		local label = GF.GFUI.CreateFontString(parent, "OVERLAY", "GameFontNormal")
 		label:SetPoint("LEFT", check, "RIGHT", CREATE_CHECK_LABEL_GAP, 0)
 		label:SetJustifyH("LEFT")
 		label:SetText(text)
@@ -227,7 +227,7 @@ function Lifecycle.Install(CP, dependencies)
 
 	local function createFormScroll(panel, parent)
 		local footer = getCreateDrawerFooter(parent)
-		local scroll = GF.UI.CreateScrollFrame(parent, {
+		local scroll = GF.GFUI.CreateScrollFrame(parent, {
 			rowHeight = GF.CREATE_WHEEL_ROW_H or 24,
 		})
 		if footer ~= nil then
@@ -257,11 +257,11 @@ function Lifecycle.Install(CP, dependencies)
 				-(GF.CONTENT_SCROLL_INSET_R or 18),
 				BUTTON_BAR_H
 			)
-			panel.scrollBar = GF.UI.CreateContentScrollBar(scroll, parent)
+			panel.scrollBar = GF.GFUI.CreateContentScrollBar(scroll, parent)
 		end
 		scroll:SetFrameLevel(parent:GetFrameLevel() + 2)
-		if GF.UI.BindSmoothWheelScrolling then
-			GF.UI.BindSmoothWheelScrolling(scroll)
+		if GF.GFUI.BindSmoothWheelScrolling then
+			GF.GFUI.BindSmoothWheelScrolling(scroll)
 		end
 		return scroll, footer
 	end
@@ -271,17 +271,17 @@ function Lifecycle.Install(CP, dependencies)
 		local bottom = footer and (GF.FILTER_FOOTER_BUTTON_OFFSET_Y or 12)
 			or LIST_BTN_BOTTOM
 		local halfSpan = math.floor((LIST_BTN_W + LIST_BTN_GAP) / 2)
-		panel.listBtn = GF.UI.CreatePanelButton(
+		panel.listBtn = GF.GFUI.CreatePanelButton(
 			host,
 			labels.CREATE_LISTING or "List Group",
 			LIST_BTN_W
 		)
-		panel.removeBtn = GF.UI.CreatePanelButton(
+		panel.removeBtn = GF.GFUI.CreatePanelButton(
 			host,
 			labels.REMOVE_LISTING or "Remove",
 			LIST_BTN_W
 		)
-		panel.favoriteBtn = GF.UI.CreatePanelButton(
+		panel.favoriteBtn = GF.GFUI.CreatePanelButton(
 			host,
 			labels.FAVORITE_ACTIVITY_ADD_BUTTON or "Add Favorite",
 			LIST_BTN_W
@@ -293,14 +293,14 @@ function Lifecycle.Install(CP, dependencies)
 		panel.favoriteBtn:SetScript("OnClick", function()
 			CP:OpenFavoriteActivityDialog()
 		end)
-		GF.UI.AttachActionGuard(panel.listBtn, {
+		GF.GFUI.AttachActionGuard(panel.listBtn, {
 			capability = "listing_leader",
 			tooltipPlacement = "aboveLeft",
 			onClick = function()
 				CP:SubmitListing()
 			end,
 		})
-		GF.UI.AttachActionGuard(panel.removeBtn, {
+		GF.GFUI.AttachActionGuard(panel.removeBtn, {
 			capability = "listing_leader",
 			tooltipPlacement = "aboveLeft",
 			onClick = function()
@@ -320,7 +320,7 @@ function Lifecycle.Install(CP, dependencies)
 	end
 
 	local function prepareFormRoot(panel, parent, labels)
-		panel.title = GF.UI.CreateFontString(parent, "OVERLAY", "QuestFont_Huge")
+		panel.title = GF.GFUI.CreateFontString(parent, "OVERLAY", "QuestFont_Huge")
 		panel.title:SetPoint("TOPLEFT", parent, "TOPLEFT", CREATE_PAD, -8)
 		panel.title:Hide()
 		local footer
@@ -447,7 +447,7 @@ function Lifecycle.Install(CP, dependencies)
 		nameEdit:SetTextColor(1, 0.96, 0.86, 1)
 		nameEdit:SetShadowColor(0, 0, 0, 0.85)
 		nameEdit:SetShadowOffset(1, -1)
-		GF.UI.TrackEditBox(nameEdit, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(nameEdit, "GameFontHighlightSmall")
 		nameEdit:SetScript("OnEditFocusGained", function(self)
 			CP:RefreshCensoredDebugNameVisual(self)
 		end)
@@ -488,7 +488,7 @@ function Lifecycle.Install(CP, dependencies)
 		descriptionEdit:SetTextColor(1, 0.96, 0.86, 1)
 		descriptionEdit:SetShadowColor(0, 0, 0, 0.85)
 		descriptionEdit:SetShadowOffset(1, -1)
-		GF.UI.TrackEditBox(descriptionEdit, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(descriptionEdit, "GameFontHighlightSmall")
 		descriptionEdit:SetScript("OnEditFocusGained", function(self)
 			CP:RefreshCensoredDebugDescriptionVisual(self)
 		end)
@@ -549,7 +549,7 @@ function Lifecycle.Install(CP, dependencies)
 			DROPDOWN_LEFT_NUDGE,
 			0
 		)
-		panel.playDropdown = GF.UI.CreateDropdownButton(form)
+		panel.playDropdown = GF.GFUI.CreateDropdownButton(form)
 		panel:ApplyPlaystyleDropdownLayout()
 		panel:SetupPlaystyleDropdown()
 
@@ -1261,12 +1261,12 @@ function Lifecycle.Install(CP, dependencies)
 		local preserveDisabledButtonAlpha =
 			projection.preserveDisabledButtonAlpha
 			and CREATE_MANAGER_DISABLED_VISUAL.preserveButtonAlpha ~= false
-		if GF.UI and GF.UI.SetCommonPanelButtonPreserveDisabledAlpha then
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+		if GF.GFUI and GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha then
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				self.listBtn,
 				preserveDisabledButtonAlpha
 			)
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				self.removeBtn,
 				preserveDisabledButtonAlpha
 			)
@@ -1313,13 +1313,13 @@ function Lifecycle.Install(CP, dependencies)
 				end
 			end)
 			button:SetScript("OnEnter", function(self)
-				if GF.UI.SetCommonPanelButtonHovered then
-					GF.UI.SetCommonPanelButtonHovered(self, true)
+				if GF.GFUI.SetCommonPanelButtonHovered then
+					GF.GFUI.SetCommonPanelButtonHovered(self, true)
 				end
 			end)
 			button:SetScript("OnLeave", function(self)
-				if GF.UI.SetCommonPanelButtonHovered then
-					GF.UI.SetCommonPanelButtonHovered(self, false)
+				if GF.GFUI.SetCommonPanelButtonHovered then
+					GF.GFUI.SetCommonPanelButtonHovered(self, false)
 				end
 				if GameTooltip then
 					GameTooltip:Hide()

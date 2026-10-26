@@ -499,7 +499,6 @@ function Presenter:MarkApplicantActionSubmitted(applicantID, action)
 	end
 	if providerReadable == true
 		and not applicantIDInList(applicantIDs, applicantID)
-		and self.scrollList
 	then
 		-- DeclineApplicant may emit the list event synchronously before its Lua call
 		-- returns.  Reconcile once after the caller records successful submission so
@@ -1688,6 +1687,7 @@ function Presenter:ReconcileApplicantRosterState()
 	for _, candidate in ipairs(changes) do
 		changed = self:ProjectRosterApplicantJoined(candidate) or changed
 	end
+	if changed then self:UpdateInviteState() end
 	return changed
 end
 
@@ -1773,13 +1773,18 @@ local function refreshVisibleApplicantAction(card)
 	local acceptButton = card.accept
 	local reason = acceptButton and acceptButton._inviteBlockReason
 	if reason and acceptButton:IsMouseOver() then
-		GF.UI.ShowApplicantBlockTooltip(acceptButton, reason)
+		GF.GFUI.ShowApplicantBlockTooltip(acceptButton, reason)
 	end
 end
 
 function Presenter:UpdateInviteState()
 	if self.scrollList then
 		self:ForEachVisibleRow(refreshVisibleApplicantAction)
+	end
+	-- The floating view consumes this same roster and action transaction, including
+	-- while the workspace has never been constructed. It owns no applicant API state.
+	if self == GF.ApplicantsPanel and GF.FloatingApplicants then
+		GF.FloatingApplicants:RefreshFromRoster(self)
 	end
 end
 
@@ -2205,6 +2210,8 @@ end
 function Presenter:RebuildApplicantElements(opts)
 	opts = opts or {}
 	if not self.scrollList then
+		self._applicantElementsDirty = true
+		self:UpdateInviteState()
 		return
 	end
 	self.totalCount = #(self.applicantIDs or {})
@@ -2522,9 +2529,6 @@ function Presenter:OnApplicantListUpdated(opts)
 		GF.EnsureBlizzardAddons()
 	end
 	self:UpdateManageState()
-	if not self.scrollList then
-		return
-	end
 	if presenterHasAuthoritativeListing
 		and not presenterHasAuthoritativeListing()
 		and not hasEnabledApplicantTestData()

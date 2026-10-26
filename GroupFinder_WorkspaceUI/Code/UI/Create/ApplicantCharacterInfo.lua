@@ -1170,14 +1170,14 @@ function ApplicantCharacterInfo.applyProfilePanelStyle(panel)
 	if panel.SetBackdrop then
 		panel:SetBackdrop(nil)
 	end
-	if GF.UI and GF.UI.ApplyControlCardChrome then
-		local chrome = GF.UI.ApplyControlCardChrome(panel, {
+	if GF.GFUI and GF.GFUI.ApplyControlCardChrome then
+		local chrome = GF.GFUI.ApplyControlCardChrome(panel, {
 			state = "normal",
 			displayMargin = GF.CONTROL_FRAME_DISPLAY_MARGIN or 8,
 		})
 		if chrome then
-			if GF.UI.SetControlCardChromeShown then
-				GF.UI.SetControlCardChromeShown(panel, true)
+			if GF.GFUI.SetControlCardChromeShown then
+				GF.GFUI.SetControlCardChromeShown(panel, true)
 			end
 			return true
 		end
@@ -1206,9 +1206,9 @@ local function applyProfileDividerStyle(divider)
 		return false
 	end
 	local color = GF.BROWSE_HEADER_TEXT_COLOR or { 1, 0.82, 0, 1 }
-	local hasAtlas = GF.UI
-		and GF.UI.TrySetAtlas
-		and GF.UI.TrySetAtlas(
+	local hasAtlas = GF.GFUI
+		and GF.GFUI.TrySetAtlas
+		and GF.GFUI.TrySetAtlas(
 			divider,
 			ApplicantCharacterInfo.PROFILE_DIVIDER_ATLAS,
 			false)
@@ -1242,7 +1242,7 @@ end
 function ApplicantCharacterInfo.createApplicantCharacterInfoRow(parent)
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetSize(ApplicantCharacterInfo.CONTENT_W, ApplicantCharacterInfo.ROW_H)
-	row.label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	row.label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	row.label:SetPoint("LEFT", row, "LEFT", ApplicantCharacterInfo.PANEL_PAD_X, 0)
 	row.label:SetSize(ApplicantCharacterInfo.LABEL_W, ApplicantCharacterInfo.ROW_H)
 	row.label:SetJustifyH("LEFT")
@@ -1251,7 +1251,7 @@ function ApplicantCharacterInfo.createApplicantCharacterInfoRow(parent)
 	end
 	applyFontStringSizeOverride(row.label, "GameFontHighlightSmall", 14, "")
 
-	row.value = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	row.value = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	row.value:SetPoint("RIGHT", row, "RIGHT", 0, 0)
 	row.value:SetSize(ApplicantCharacterInfo.VALUE_W, ApplicantCharacterInfo.ROW_H)
 	row.value:SetJustifyH("RIGHT")
@@ -1259,7 +1259,7 @@ function ApplicantCharacterInfo.createApplicantCharacterInfoRow(parent)
 		row.value:SetWordWrap(false)
 	end
 	applyFontStringSizeOverride(row.value, "GameFontHighlightSmall", 14, "")
-	row.runResult = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
+	row.runResult = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlightSmall")
 	row.runResult:SetSize(ApplicantCharacterInfo.RUN_STATUS_W, ApplicantCharacterInfo.ROW_H)
 	row.runResult:SetJustifyH("RIGHT")
 	if row.runResult.SetWordWrap then
@@ -1412,7 +1412,13 @@ local function setMainWindowDimmed(dialog, dimmed)
 	if not mainFrame then return end
 	if dimmed and controller.CanApplyPresentationAlpha
 		and not controller:CanApplyPresentationAlpha() then return end
-	GF.UI.SetPanelDimmed(mainFrame, dialog, dimmed)
+	GF.GFUI.SetPanelDimmed(mainFrame, dialog, dimmed)
+end
+
+local function applyControlLayer(control, level)
+	if not control then return end
+	control:SetFrameStrata("DIALOG")
+	control:SetFrameLevel(level)
 end
 
 local function applyDialogTopLayer(dialog)
@@ -1425,14 +1431,16 @@ local function applyDialogTopLayer(dialog)
 	if dialog.SetFrameLevel then
 		dialog:SetFrameLevel(ApplicantCharacterInfo.DIALOG_FRAME_LEVEL)
 	end
-	local closeButton = dialog.ClosePanelButton
-	if closeButton and closeButton.SetFrameLevel then
-		closeButton:SetFrameLevel(
-			ApplicantCharacterInfo.DIALOG_FRAME_LEVEL + 20)
-	end
 	if dialog.Raise then
 		dialog:Raise()
 	end
+	local controlLevel = dialog:GetFrameLevel() + 20
+	applyControlLayer(dialog.ClosePanelButton, controlLevel)
+	applyControlLayer(dialog.closeButton, controlLevel)
+	applyControlLayer(dialog.wclInput, controlLevel)
+	applyControlLayer(dialog.wclEdit, controlLevel + 1)
+	applyControlLayer(dialog.armoryInput, controlLevel)
+	applyControlLayer(dialog.armoryEdit, controlLevel + 1)
 end
 
 local function ensureApplicantCharacterInfoDialog()
@@ -1440,7 +1448,7 @@ local function ensureApplicantCharacterInfoDialog()
 		return ApplicantCharacterInfo.characterInfoDialog
 	end
 	local L = GF.L or {}
-	local dialog = GF.UI.CreateSatelliteSettingsFrame({
+	local dialog = GF.GFUI.CreateSatelliteSettingsFrame({
 		name = "GroupFinderAddonApplicantCharacterInfoDialog",
 		width = ApplicantCharacterInfo.DIALOG_W,
 		height = ApplicantCharacterInfo.DIALOG_MIN_H,
@@ -1448,8 +1456,8 @@ local function ensureApplicantCharacterInfoDialog()
 		levelOffset = 18,
 		backgroundColor = ApplicantCharacterInfo.DIALOG_BACKGROUND_COLOR,
 	})
-	if GF.UI.RegisterSatellitePanelSkin then
-		GF.UI.RegisterSatellitePanelSkin(dialog)
+	if GF.GFUI.RegisterSatellitePanelSkin then
+		GF.GFUI.RegisterSatellitePanelSkin(dialog)
 	end
 	dialog._gfFollowMainFrameRaise = true
 	dialog._gfOnSatelliteFrameLayersApplied = function(self)
@@ -1470,27 +1478,27 @@ local function ensureApplicantCharacterInfoDialog()
 		dialog.profileRows[i] = ApplicantCharacterInfo.createApplicantCharacterInfoRow(dialog.profilePanel)
 	end
 
-	dialog.wclLabel = GF.UI.CreateFontString(dialog, "OVERLAY", "GameFontNormal")
+	dialog.wclLabel = GF.GFUI.CreateFontString(dialog, "OVERLAY", "GameFontNormal")
 	dialog.wclLabel:SetPoint("TOPLEFT", dialog, "TOPLEFT", ApplicantCharacterInfo.CONTENT_X, -92)
 	dialog.wclLabel:SetText(L.APPLICANT_COPY_WCL_LINK or "复制 WCL 链接")
 	applyFontStringSizeOverride(dialog.wclLabel, "GameFontNormal", 13, "")
 
-	dialog.wclInput, dialog.wclEdit = GF.UI.CreateSelectableCopyInput(dialog, ApplicantCharacterInfo.CONTENT_W)
+	dialog.wclInput, dialog.wclEdit = GF.GFUI.CreateSelectableCopyInput(dialog, ApplicantCharacterInfo.CONTENT_W)
 	dialog.wclInput:SetPoint("TOPLEFT", dialog.wclLabel, "BOTTOMLEFT", 0, -6)
 	dialog.wclEdit:SetJustifyH("LEFT")
-	GF.UI.ConfigureReadonlyCopyEdit(dialog, dialog.wclInput, dialog.wclEdit)
+	GF.GFUI.ConfigureReadonlyCopyEdit(dialog, dialog.wclInput, dialog.wclEdit)
 
-	dialog.armoryLabel = GF.UI.CreateFontString(dialog, "OVERLAY", "GameFontNormal")
+	dialog.armoryLabel = GF.GFUI.CreateFontString(dialog, "OVERLAY", "GameFontNormal")
 	dialog.armoryLabel:SetPoint("TOPLEFT", dialog.wclInput, "BOTTOMLEFT", 0, -12)
 	dialog.armoryLabel:SetText(L.APPLICANT_COPY_ARMORY_LINK or "复制英雄榜信息")
 	applyFontStringSizeOverride(dialog.armoryLabel, "GameFontNormal", 13, "")
 
-	dialog.armoryInput, dialog.armoryEdit = GF.UI.CreateSelectableCopyInput(dialog, ApplicantCharacterInfo.CONTENT_W)
+	dialog.armoryInput, dialog.armoryEdit = GF.GFUI.CreateSelectableCopyInput(dialog, ApplicantCharacterInfo.CONTENT_W)
 	dialog.armoryInput:SetPoint("TOPLEFT", dialog.armoryLabel, "BOTTOMLEFT", 0, -6)
 	dialog.armoryEdit:SetJustifyH("LEFT")
-	GF.UI.ConfigureReadonlyCopyEdit(dialog, dialog.armoryInput, dialog.armoryEdit)
+	GF.GFUI.ConfigureReadonlyCopyEdit(dialog, dialog.armoryInput, dialog.armoryEdit)
 
-	dialog.closeButton = GF.UI.CreatePanelButton(dialog, CLOSE or "Close", GF.PANEL_BUTTON_STANDARD_W or 72)
+	dialog.closeButton = GF.GFUI.CreatePanelButton(dialog, CLOSE or "Close", GF.PANEL_BUTTON_STANDARD_W or 72)
 	dialog.closeButton:SetPoint("TOP", dialog.armoryInput, "BOTTOM", 0, -14)
 	centerPanelButtonText(dialog.closeButton)
 	dialog.closeButton:SetScript("OnClick", function()
@@ -1498,18 +1506,20 @@ local function ensureApplicantCharacterInfoDialog()
 	end)
 	dialog:HookScript("OnShow", function(self)
 		setMainWindowDimmed(self, true)
+		applyDialogTopLayer(self)
 	end)
 	dialog:HookScript("OnHide", function(self)
 		setMainWindowDimmed(self, false)
 	end)
 
 	ApplicantCharacterInfo.characterInfoDialog = dialog
+	applyDialogTopLayer(dialog)
 	return dialog
 end
 
 local function raiseApplicantDialogToTop(dialog)
-	if GF.UI and GF.UI.ApplySatelliteFrameLayers then
-		GF.UI.ApplySatelliteFrameLayers()
+	if GF.GFUI and GF.GFUI.ApplySatelliteFrameLayers then
+		GF.GFUI.ApplySatelliteFrameLayers()
 	end
 	applyDialogTopLayer(dialog)
 end
@@ -1521,7 +1531,7 @@ local function openApplicantCharacterInfoDialog(name, links, memberData)
 	end
 	local L = GF.L or {}
 	local dialog = ensureApplicantCharacterInfoDialog()
-	GF.UI.PresentSatelliteFrame(dialog, {
+	GF.GFUI.PresentSatelliteFrame(dialog, {
 		title = L.APPLICANT_CHARACTER_INFO_TITLE or "角色信息",
 		offsetY = 20,
 		prepare = function(frame)

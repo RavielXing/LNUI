@@ -31,7 +31,7 @@ local function tintGold(target, color)
 end
 
 local function applyAtlas(target, atlas, crop)
-	local info = GF.UI.GetNativeAtlasInfo(atlas)
+	local info = GF.GFUI.GetNativeAtlasInfo(atlas)
 	if not info then target:Hide(); return false end
 	local applied
 	if crop then
@@ -46,7 +46,7 @@ local function applyAtlas(target, atlas, crop)
 				info.top + height * crop[3], info.top + height * crop[4])
 		end
 	else
-		applied = GF.UI.TrySetAtlas(target, atlas, false, "TRILINEAR", true)
+		applied = GF.GFUI.TrySetAtlas(target, atlas, false, "TRILINEAR", true)
 	end
 	target:SetShown(applied == true)
 	return applied == true, info

@@ -130,7 +130,7 @@ local function makeRootRow(parent, name)
 		row[layer[1]] = texture
 	end
 
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontNormal")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontNormal")
 	label:SetDrawLayer("OVERLAY", 7)
 	label:SetPoint("LEFT", row, "LEFT", 8, 0)
 	label:SetJustifyH("LEFT")
@@ -294,7 +294,7 @@ function NavTree:SyncAfterHostWidth(navWidth)
 		content:SetWidth(adjustedWidth)
 	end
 	if divider then
-		GF.UI.LayoutNavColumnDivider(divider)
+		GF.GFUI.LayoutNavColumnDivider(divider)
 	end
 	self:LayoutRows()
 	if flyout then
@@ -320,8 +320,8 @@ function NavTree:Init(host)
 	self.content = content
 
 	local divider = CreateFrame("Frame", nil, host)
-	GF.UI.InstallNavColumnDivider(divider)
-	GF.UI.LayoutNavColumnDivider(divider)
+	GF.GFUI.InstallNavColumnDivider(divider)
+	GF.GFUI.LayoutNavColumnDivider(divider)
 	divider:SetAlpha(1)
 	createResizeGrip(divider)
 	self.dividerHost = divider

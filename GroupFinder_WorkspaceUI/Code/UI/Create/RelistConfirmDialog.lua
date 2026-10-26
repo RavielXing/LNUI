@@ -66,7 +66,15 @@ local function setMainWindowAlpha(frame, transparent)
 	if not mainFrame then return end
 	if transparent and controller.CanApplyPresentationAlpha
 		and not controller:CanApplyPresentationAlpha() then return end
-	GF.UI.SetPanelDimmed(mainFrame, frame, transparent)
+	GF.GFUI.SetPanelDimmed(mainFrame, frame, transparent)
+end
+
+local function applyActionLayer(button, level)
+	if not button then
+		return
+	end
+	button:SetFrameStrata("DIALOG")
+	button:SetFrameLevel(level)
 end
 
 local function applyTopLayer(frame)
@@ -76,17 +84,20 @@ local function applyTopLayer(frame)
 	if type(frame.SetFrameLevel) == "function" then
 		frame:SetFrameLevel(DIALOG_FRAME_LEVEL)
 	end
-	local closeButton = frame.ClosePanelButton
-	if closeButton and type(closeButton.SetFrameLevel) == "function" then
-		closeButton:SetFrameLevel(DIALOG_FRAME_LEVEL + 20)
-	end
 	if type(frame.Raise) == "function" then
 		frame:Raise()
 	end
+	-- These controls are created after the dialog is first raised. Explicitly
+	-- keep their hit regions above its mouse-enabled body, using the final level
+	-- after Raise rather than assuming the children inherited the configured one.
+	local actionLevel = frame:GetFrameLevel() + 20
+	applyActionLayer(frame.ClosePanelButton, actionLevel)
+	applyActionLayer(frame.repostButton, actionLevel)
+	applyActionLayer(frame.cancelButton, actionLevel)
 end
 
 local function setPendingPresentation(frame, pending)
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if frame.line1 and frame.line1.SetShown then
 		frame.line1:SetShown(not pending)
 	end
@@ -113,7 +124,7 @@ local function refreshFrame(frame)
 	if frame == nil then
 		return
 	end
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if UI and UI.ApplySettingsFrameChrome then
 		UI.ApplySettingsFrameChrome(
 			frame,
@@ -159,7 +170,7 @@ local function ensureFrame()
 	if Dialog.frame then
 		return Dialog.frame
 	end
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if not (UI
 		and type(UI.CreateSatelliteSettingsFrame) == "function"
 		and type(UI.CreatePlayerContextDialogContentHost) == "function"
@@ -310,6 +321,7 @@ local function ensureFrame()
 		applyTopLayer(self)
 	end)
 	Dialog.frame = frame
+	applyTopLayer(frame)
 	refreshFrame(frame)
 	return frame
 end
@@ -326,7 +338,7 @@ function Dialog:Show(generation, ready)
 	self._shownGeneration = generation
 	refreshFrame(frame)
 	if not wasShown then
-		GF.UI.PresentSatelliteFrame(frame, {
+		GF.GFUI.PresentSatelliteFrame(frame, {
 			centerOnUIParent = true,
 			offsetY = 20,
 			refreshBackground = true,

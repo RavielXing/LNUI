@@ -82,20 +82,20 @@ local function trySetTextureAtlas(texture, atlas)
 end
 
 local function CreateApplicationPendingSpinner(parent)
-	if GF.UI and GF.UI.CreatePendingSpinner then
-		return GF.UI.CreatePendingSpinner(parent, APPLICATION_PENDING_SPINNER_SIZE)
+	if GF.GFUI and GF.GFUI.CreatePendingSpinner then
+		return GF.GFUI.CreatePendingSpinner(parent, APPLICATION_PENDING_SPINNER_SIZE)
 	end
 end
 
 local function StopApplicationPendingSpinner(spinner)
-	if GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(spinner)
+	if GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(spinner)
 	end
 end
 
 local function StartApplicationPendingSpinner(spinner)
-	if GF.UI and GF.UI.StartPendingSpinner then
-		GF.UI.StartPendingSpinner(spinner, APPLICATION_PENDING_SPINNER_SIZE)
+	if GF.GFUI and GF.GFUI.StartPendingSpinner then
+		GF.GFUI.StartPendingSpinner(spinner, APPLICATION_PENDING_SPINNER_SIZE)
 	end
 end
 
@@ -105,7 +105,7 @@ local function StopApplicationFeedbackTimer(row)
 end
 
 local function UpdateApplicationCancelButtonState(button)
-	GF.UI.RefreshCommonTitleActionButtonSkin(button)
+	GF.GFUI.RefreshCommonTitleActionButtonSkin(button)
 end
 
 local function CreateApplicationCancelButton(parent)
@@ -187,7 +187,7 @@ local function CreateApplicationCancelButton(parent)
 			if onEnter then onEnter(self) end
 		end
 	end)
-	local skin = GF.UI.ApplyCommonSmallButtonSkin(button, icon, {
+	local skin = GF.GFUI.ApplyCommonSmallButtonSkin(button, icon, {
 		iconWidth = APPLICATION_CANCEL_BUTTON_ICON_SIZE,
 		iconHeight = APPLICATION_CANCEL_BUTTON_ICON_SIZE,
 	})
@@ -297,6 +297,33 @@ local function isSecretLfgText(text)
 	return ok and secret == true
 end
 
+-- Inspect the actual region, rather than remembering the last caller's text:
+-- pooled rows and other presentation paths may have written it in the meantime.
+local function hasOrdinaryText(fontString, text)
+	if isSecretLfgText(text) or type(text) ~= "string" or not fontString.GetText then
+		return false
+	end
+	local current = fontString:GetText()
+	return not isSecretLfgText(current) and current == text
+end
+
+local function setOrdinaryText(fontString, text)
+	if not hasOrdinaryText(fontString, text) then fontString:SetText(text) end
+end
+
+local function hasOrdinaryEllipsis(fontString, text, width)
+	if not hasOrdinaryText(fontString, text) or not fontString.CanWordWrap
+		or not fontString.GetMaxLines or not fontString.GetWidth
+	then return false end
+	local wrap, lines = fontString:CanWordWrap(), fontString:GetMaxLines()
+	if isSecretLfgText(wrap) or isSecretLfgText(lines) or wrap ~= false or lines ~= 1 then
+		return false
+	end
+	local currentWidth = fontString:GetWidth()
+	if isSecretLfgText(currentWidth) or isSecretLfgText(width) then return false end
+	return not width or width <= 0 or currentWidth == width
+end
+
 local function hasRenderableListingComment(comment)
 	local port = presentationPort()
 	if port and port.HasRenderableComment then
@@ -358,10 +385,12 @@ local function setRowEllipsis(fontString, text, width)
 			fontString:SetWidth(width)
 		end
 		fontString:SetText(text)
-	elseif GF.UI and GF.UI.SetEllipsisText then
-		GF.UI.SetEllipsisText(fontString, text, width)
+	elseif GF.GFUI and GF.GFUI.SetEllipsisText then
+		if not hasOrdinaryEllipsis(fontString, text, width) then
+			GF.GFUI.SetEllipsisText(fontString, text, width)
+		end
 	else
-		fontString:SetText(text or "")
+		setOrdinaryText(fontString, text or "")
 	end
 end
 
@@ -919,8 +948,8 @@ local function applyUnavailableRowContentColor(row)
 end
 
 local function createRowOverlayPieces(row, subLevel)
-	local pieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(row, "BORDER", subLevel or -1)
+	local pieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(row, "BORDER", subLevel or -1)
 		or nil
 	if not (pieces and pieces.left and pieces.middle and pieces.right) then
 		pieces = {}
@@ -932,8 +961,8 @@ local function createRowOverlayPieces(row, subLevel)
 end
 
 local function setRowOverlayShown(pieces, shown)
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(pieces, shown == true)
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(pieces, shown == true)
 		return
 	end
 	for _, piece in pairs(pieces or {}) do
@@ -944,10 +973,10 @@ local function setRowOverlayShown(pieces, shown)
 end
 
 local function applyRowOverlayPieces(row, pieces, color)
-	if not (row and pieces and GF.UI and GF.UI.ApplyRowBackgroundPieces) then
+	if not (row and pieces and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces) then
 		return false
 	end
-	return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 		state = "normal",
 		mode = "full",
 		profile = GF.LIST_ROW_STYLE and GF.LIST_ROW_STYLE.background,
@@ -1055,8 +1084,8 @@ local function getRowBackgroundAlpha(state)
 end
 
 local function createBrowseRowBackgroundPieces(row, subLevel)
-	local pieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or -2)
+	local pieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or -2)
 		or nil
 	if not (pieces and pieces.left and pieces.middle and pieces.right) then
 		pieces = {}
@@ -1071,8 +1100,8 @@ local function createBrowseRowBackgroundPieces(row, subLevel)
 end
 
 local function setBrowseRowBackgroundPiecesShown(pieces, shown)
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(pieces, shown)
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(pieces, shown)
 		return
 	end
 	for _, piece in pairs(pieces or {}) do
@@ -1317,8 +1346,8 @@ local function getBrowseRowBackgroundOptions(row, state)
 end
 
 local function applyBrowseRowBackgroundPieces(row, pieces, state)
-	if GF.UI and GF.UI.ApplyRowBackgroundPieces then
-		return GF.UI.ApplyRowBackgroundPieces(row, pieces, getBrowseRowBackgroundOptions(row, state))
+	if GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces then
+		return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, getBrowseRowBackgroundOptions(row, state))
 	end
 	local color = GF.GetListBackgroundColor and GF.GetListBackgroundColor(state) or nil
 	for _, piece in pairs(pieces or {}) do
@@ -1432,8 +1461,8 @@ function LR:DetachRow(row, options)
 		StopApplicationFeedbackTimer(row)
 		StopApplicationPendingSpinner(row.appSpinner)
 		stopBrowseRowTextTransitions(row)
-		if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(row.typeSpinner)
+		if row.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(row.typeSpinner)
 		end
 		if row.appCancel then
 			row.appCancel._gfCancelInteraction = nil
@@ -1450,8 +1479,8 @@ function LR:DetachRow(row, options)
 		end
 		row.voiceIcon:Hide()
 	end
-	if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(row.typeSpinner)
+	if row.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(row.typeSpinner)
 	end
 	local managedByScrollBox = type(row.GetElementData) == "function"
 	if not managedByScrollBox then
@@ -1473,15 +1502,15 @@ function LR:ReleaseRow(row)
 	if row.appCancelHost then row.appCancelHost:Hide() end
 	if row.appRetry then row.appRetry:Hide(); row.appRetry._intent = nil end
 	if row.appCancel then row.appCancel:Hide(); row.appCancel._gfCancelInteraction = nil end
-	if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(row.typeSpinner)
+	if row.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(row.typeSpinner)
 	end
 	if self.ResetExpiredRemovalFade then
 		self:ResetExpiredRemovalFade(row)
 	end
 	if row._gfResultRowIntroIdentity ~= nil then
-		if GF.UI and GF.UI.StopPopupOpenAnimation then
-			GF.UI.StopPopupOpenAnimation(row)
+		if GF.GFUI and GF.GFUI.StopPopupOpenAnimation then
+			GF.GFUI.StopPopupOpenAnimation(row)
 		end
 		row._gfResultRowIntroIdentity = nil
 	end
@@ -1622,9 +1651,60 @@ local function getResultTypeLabel(resultType)
 	return ""
 end
 
+local TEXT_WIDTH_CACHE_LIMIT = 16
+
+local function ordinaryWidthCache(fontString, text)
+	if isSecretLfgText(text) or type(text) ~= "string" or not fontString.GetFont
+		or not fontString.IsAnchoringSecret then return end
+	local anchoringSecret = fontString:IsAnchoringSecret()
+	if isSecretLfgText(anchoringSecret) or anchoringSecret ~= false then return end
+	local path, size, flags = fontString:GetFont()
+	local spacing, scale, textScale = 0, 1, 1
+	if fontString.GetSpacing then spacing = fontString:GetSpacing() end
+	if fontString.GetEffectiveScale then scale = fontString:GetEffectiveScale() end
+	if fontString.GetTextScale then textScale = fontString:GetTextScale() end
+	if isSecretLfgText(path) or isSecretLfgText(size) or isSecretLfgText(flags)
+		or isSecretLfgText(spacing) or isSecretLfgText(scale) or isSecretLfgText(textScale)
+	then return end
+	if not path or type(size) ~= "number" or not (size > 0 and size < math.huge)
+		or type(spacing) ~= "number" or not (spacing > -math.huge and spacing < math.huge)
+		or type(scale) ~= "number" or not (scale > 0 and scale < math.huge)
+		or type(textScale) ~= "number" or not (textScale > 0 and textScale < math.huge)
+	then return end
+	local cache = fontString._gfOrdinaryTextWidths
+	if not cache then
+		cache = { values = {}, keys = {}, cursor = 0 }
+		fontString._gfOrdinaryTextWidths = cache
+	end
+	if cache.path ~= path or cache.size ~= size or cache.flags ~= flags
+		or cache.spacing ~= spacing or cache.scale ~= scale or cache.textScale ~= textScale
+	then
+		clearReusableTable(cache.values)
+		clearReusableTable(cache.keys)
+		cache.cursor = 0
+		cache.path, cache.size, cache.flags = path, size, flags
+		cache.spacing, cache.scale, cache.textScale = spacing, scale, textScale
+	end
+	return cache
+end
+
 local function measureTypeLabel(fontString, text)
 	if fontString.GetUnboundedStringWidthForText then
-		return fontString:GetUnboundedStringWidthForText(text or "") or 0
+		local value = text or ""
+		local cache = ordinaryWidthCache(fontString, value)
+		local width = cache and cache.values[value]
+		if width ~= nil then return width end
+		width = fontString:GetUnboundedStringWidthForText(value)
+		-- A hidden/unready or secret measurement must be read again next time.
+		if cache and not isSecretLfgText(width) and type(width) == "number"
+			and width > 0 and width < math.huge
+		then
+			local slot = cache.cursor % TEXT_WIDTH_CACHE_LIMIT + 1
+			local previous = cache.keys[slot]
+			if previous then cache.values[previous] = nil end
+			cache.cursor, cache.keys[slot], cache.values[value] = slot, value, width
+		end
+		return width or 0
 	end
 
 	local previousText = fontString:GetText()
@@ -1748,26 +1828,26 @@ local function paintTypeCol(row, col, dc)
 			row.typeIcon:Hide()
 		end
 		if row.typeText then
-			row.typeText:SetText("")
+			setOrdinaryText(row.typeText, "")
 			row.typeText:Hide()
 		end
 		if row.typeSpinner and col then
 			row.typeSpinner:ClearAllPoints()
 			row.typeSpinner:SetPoint(
 				"CENTER", row, "LEFT", col.x + (col.width / 2), getRowContentOffsetY())
-			GF.UI.StartPendingSpinner(row.typeSpinner, getTypeIconSize())
+			GF.GFUI.StartPendingSpinner(row.typeSpinner, getTypeIconSize())
 		end
 		return
 	end
-	if row.typeSpinner and GF.UI and GF.UI.StopPendingSpinner then
-		GF.UI.StopPendingSpinner(row.typeSpinner)
+	if row.typeSpinner and GF.GFUI and GF.GFUI.StopPendingSpinner then
+		GF.GFUI.StopPendingSpinner(row.typeSpinner)
 	end
 	if not resultType or text == "" then
 		if row.typeIcon then
 			row.typeIcon:Hide()
 		end
 		if row.typeText then
-			row.typeText:SetText("")
+			setOrdinaryText(row.typeText, "")
 			row.typeText:Hide()
 		end
 		return
@@ -1779,7 +1859,7 @@ local function paintTypeCol(row, col, dc)
 		return
 	end
 	fontString:Show()
-	fontString:SetText(text)
+	setOrdinaryText(fontString, text)
 	fontString:SetJustifyH("LEFT")
 	local typeDisabledColor = dc
 	if resultType == GF.RESULT_TYPE_CURRENT_GROUP then
@@ -1854,7 +1934,7 @@ local function paintRowFromCache(row, opts)
 	if typeCol then
 		paintTypeCol(row, typeCol, dc)
 	else
-		row.typeText:SetText("")
+		setOrdinaryText(row.typeText, "")
 		row.typeText:Hide()
 		row.typeIcon:Hide()
 	end
@@ -1957,7 +2037,7 @@ local ROW_TEXT_FIELDS = {
 }
 
 local function createOneLineText(row, template, justify)
-	local fontString = GF.UI.CreateFontString(row, "OVERLAY", template)
+	local fontString = GF.GFUI.CreateFontString(row, "OVERLAY", template)
 	fontString:SetJustifyH(justify or "LEFT")
 	fontString:SetMaxLines(1)
 	fontString:SetWordWrap(false)
@@ -2122,8 +2202,8 @@ function LR:Create(parent, index, existingRow)
 	end
 	local initialTypeIconSize = getTypeIconSize()
 	row.typeIcon:SetSize(initialTypeIconSize, initialTypeIconSize)
-	row.typeSpinner = GF.UI and GF.UI.CreatePendingSpinner
-		and GF.UI.CreatePendingSpinner(row, initialTypeIconSize) or nil
+	row.typeSpinner = GF.GFUI and GF.GFUI.CreatePendingSpinner
+		and GF.GFUI.CreatePendingSpinner(row, initialTypeIconSize) or nil
 	if row.typeSpinner then
 		row.typeSpinner:Hide()
 	end
@@ -2893,9 +2973,9 @@ function LR:PlayExpiredRemovalFade(row, retirement)
 		return true
 	end
 	if row._gfResultRowIntroIdentity ~= nil
-		and GF.UI and GF.UI.StopPopupOpenAnimation
+		and GF.GFUI and GF.GFUI.StopPopupOpenAnimation
 	then
-		GF.UI.StopPopupOpenAnimation(row)
+		GF.GFUI.StopPopupOpenAnimation(row)
 		row._gfResultRowIntroIdentity = nil
 	end
 	self:ResetExpiredRemovalFade(row)

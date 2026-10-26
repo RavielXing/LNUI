@@ -30,7 +30,7 @@ function GF.MythicPlusCarpoolDivider.Create(parent, style)
 	local line = host:CreateTexture(nil, "BORDER")
 	line:SetAllPoints(host)
 	line:SetBlendMode("BLEND")
-	GF.UI.SetNativeAtlasSampling(line, false)
+	GF.GFUI.SetNativeAtlasSampling(line, false)
 	host.pieces = { line }
 	local ornamentStyle = style.ornament
 	local ornament = host:CreateTexture(nil, "OVERLAY")
@@ -38,7 +38,7 @@ function GF.MythicPlusCarpoolDivider.Create(parent, style)
 	ornament:SetDesaturated(true)
 	local tint = ornamentStyle.color
 	ornament:SetVertexColor(tint[1], tint[2], tint[3], tint[4])
-	GF.UI.SetNativeAtlasSampling(ornament, false)
+	GF.GFUI.SetNativeAtlasSampling(ornament, false)
 	ornament:Hide()
 	host.ornament = ornament
 	local ornamentLoaded = false
@@ -49,13 +49,13 @@ function GF.MythicPlusCarpoolDivider.Create(parent, style)
 
 	function host:Layout(centerX)
 		if not ornamentLoaded then
-			ornamentLoaded = GF.UI.TrySetAtlas(ornament, ornamentStyle.atlas, true)
+			ornamentLoaded = GF.GFUI.TrySetAtlas(ornament, ornamentStyle.atlas, true)
 			ornament:SetShown(ornamentLoaded)
 		end
-		local info = GF.UI.GetNativeAtlasInfo(style.atlas)
+		local info = GF.GFUI.GetNativeAtlasInfo(style.atlas)
 		if info and appliedInfo ~= info then
 			local region = style.lineRegion
-			if GF.UI.SetNativeAtlasPieceRegion(line, info,
+			if GF.GFUI.SetNativeAtlasPieceRegion(line, info,
 				region[1], region[2], region[3], region[4], true, false)
 			then
 				appliedInfo = info

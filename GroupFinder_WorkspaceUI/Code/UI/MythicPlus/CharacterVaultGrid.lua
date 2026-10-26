@@ -31,16 +31,16 @@ end
 local function showCategoryTooltip(category)
 	if not GameTooltip then return end
 	local definition = category.rowDefinition
-	GF.UI.BeginGameTooltipAbove(category)
+	GF.GFUI.BeginGameTooltipAbove(category)
 	GameTooltip:SetPoint("BOTTOM", category.Icon, "TOP", 0, GF.TOOLTIP_BUTTON_TOP_GAP or 4)
 	GameTooltip:SetText(text(definition.label, definition.fallback), 1, 0.82, 0)
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function refreshCategory(category)
 	local definition = category.rowDefinition
 	local style = GF.MYTHIC_PLUS_VAULT_CATEGORY_STYLE
-	local ready = GF.UI.TrySetAtlas(category.Icon, style.atlases[definition.key], false)
+	local ready = GF.GFUI.TrySetAtlas(category.Icon, style.atlases[definition.key], false)
 	local tint = style.tints[definition.key]
 	category.Icon:SetDesaturated(tint ~= nil)
 	if tint then

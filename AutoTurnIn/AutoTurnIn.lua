@@ -1231,7 +1231,8 @@ function AutoTurnIn:QUEST_COMPLETE()
 					local link = GetQuestItemLink("choice", i)
 					local itemID = link and link:match("%b::"):gsub(":", "") or self.ERRORVALUE
 
-					if (link and db.artifactpowertoggle and IsArtifactPowerItem(itemID)) then
+					-- IsArtifactPowerItem is a Legion-era API, removed in current retail, so guard against nil --lnui
+					if (link and db.artifactpowertoggle and IsArtifactPowerItem and IsArtifactPowerItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
 						return
 					end

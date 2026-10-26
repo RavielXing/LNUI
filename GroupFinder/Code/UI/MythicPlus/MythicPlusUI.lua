@@ -378,7 +378,7 @@ function UI.AnchorWorkspaceScrollBar(scrollBar, owner)
 end
 
 local function createFontString(parent, template)
-	local text = GF.UI.CreateFontString(parent, "OVERLAY", template or "GameFontHighlight")
+	local text = GF.GFUI.CreateFontString(parent, "OVERLAY", template or "GameFontHighlight")
 	text:SetWordWrap(false)
 	text:SetJustifyV("MIDDLE")
 	return text
@@ -477,8 +477,8 @@ local function getRosterCharacterIcon(data)
 	then
 		return cachedSpecIcon, classValue
 	end
-	if GF.UI and GF.UI.ResolveClassIcon then
-		return GF.UI.ResolveClassIcon(classValue)
+	if GF.GFUI and GF.GFUI.ResolveClassIcon then
+		return GF.GFUI.ResolveClassIcon(classValue)
 	end
 	return nil, classValue
 end
@@ -516,14 +516,14 @@ function UI.FormatRating(value, state)
 end
 
 function UI.UpdateMythicPlusButtonSkin(button)
-	if GF.UI and GF.UI.RefreshCommonPanelButtonSkin then
-		GF.UI.RefreshCommonPanelButtonSkin(button)
+	if GF.GFUI and GF.GFUI.RefreshCommonPanelButtonSkin then
+		GF.GFUI.RefreshCommonPanelButtonSkin(button)
 	end
 end
 
 function UI.ApplyMythicPlusButtonSkin(button, options)
-	if GF.UI and GF.UI.ApplyCommonPanelButtonSkin then
-		GF.UI.ApplyCommonPanelButtonSkin(button, options)
+	if GF.GFUI and GF.GFUI.ApplyCommonPanelButtonSkin then
+		GF.GFUI.ApplyCommonPanelButtonSkin(button, options)
 	end
 end
 
@@ -695,8 +695,8 @@ local function setRosterRowHover(row, shown)
 		return
 	end
 	row._gfRosterHoverShown = shown == true and not row._gfRosterRetiring
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(
 			widgets.hoverPieces,
 			row._gfRosterHoverShown)
 		return
@@ -728,7 +728,7 @@ local function getRosterRowVisualState(page, data)
 end
 
 local function applyRosterRowAtlas(row, pieces, state, usage)
-	if not (row and pieces and GF.UI and GF.UI.ApplyRowBackgroundPieces) then
+	if not (row and pieces and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces) then
 		return false
 	end
 	local page = row._gfMPlusRosterPage
@@ -764,7 +764,7 @@ local function applyRosterRowAtlas(row, pieces, state, usage)
 			and GF.GetListBackgroundAlpha(state)
 			or (GF.BROWSE_ROW_BACKGROUND_ALPHA or 0.92)
 	end
-	return GF.UI.ApplyRowBackgroundPieces(row, pieces, options)
+	return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, options)
 end
 
 local function setRosterRowVisualState(row, state)
@@ -1014,8 +1014,8 @@ local function prepareRosterRowTooltip(owner)
 	if not (owner and GameTooltip) then
 		return nil
 	end
-	if GF.UI and GF.UI.BeginGameTooltip then
-		GF.UI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
+	if GF.GFUI and GF.GFUI.BeginGameTooltip then
+		GF.GFUI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
 	else
 		GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	end
@@ -1133,8 +1133,8 @@ local function showRosterRowTooltip(row, anchor)
 		and GF.MythicPlusSeason.GetDungeons
 		and GF.MythicPlusSeason:GetDungeons()
 		or {}
-	if GF.UI and GF.UI.ApplyGameTooltipFont then
-		GF.UI.ApplyGameTooltipFont(tooltip)
+	if GF.GFUI and GF.GFUI.ApplyGameTooltipFont then
+		GF.GFUI.ApplyGameTooltipFont(tooltip)
 	end
 	-- Do not use GameTooltip_InsertFrame here. Once its child is anchored to a
 	-- tooltip line, Retail can classify the child's geometry as secret; the
@@ -1145,8 +1145,8 @@ local function showRosterRowTooltip(row, anchor)
 		runsByMapID,
 		bestRuns,
 		hasCachedBestRuns)
-	if GF.UI and GF.UI.ShowGameTooltip then
-		GF.UI.ShowGameTooltip(tooltip)
+	if GF.GFUI and GF.GFUI.ShowGameTooltip then
+		GF.GFUI.ShowGameTooltip(tooltip)
 	else
 		tooltip:Show()
 	end
@@ -1159,7 +1159,7 @@ function UI.CreateRosterKeystoneAnnouncement(parent, row)
 	button:RegisterForClicks("LeftButtonUp")
 	button.Icon = button:CreateTexture(nil, "OVERLAY")
 	button.Icon:SetSize(18, 18)
-	if not GF.UI.TrySetAtlas(button.Icon, GF.MYTHIC_PLUS_KEYSTONE_ANNOUNCE_ATLAS, false) then
+	if not GF.GFUI.TrySetAtlas(button.Icon, GF.MYTHIC_PLUS_KEYSTONE_ANNOUNCE_ATLAS, false) then
 		button.Icon:SetTexture("Interface\\Icons\\INV_Misc_Horn_01")
 		button.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	end
@@ -1248,9 +1248,9 @@ end
 
 local function stopRosterRatingSpinner(widgets)
 	if widgets and widgets.ratingSpinner
-		and GF.UI and GF.UI.StopPendingSpinner
+		and GF.GFUI and GF.GFUI.StopPendingSpinner
 	then
-		GF.UI.StopPendingSpinner(widgets.ratingSpinner)
+		GF.GFUI.StopPendingSpinner(widgets.ratingSpinner)
 	end
 end
 
@@ -1264,11 +1264,11 @@ local function updateRosterRatingCell(row, data)
 	local canShowSpinner = pending
 		and not row._gfRosterRetiring
 		and widgets.ratingSpinner
-		and GF.UI
-		and GF.UI.StartPendingSpinner
+		and GF.GFUI
+		and GF.GFUI.StartPendingSpinner
 	if canShowSpinner then
 		widgets.rating:SetText("")
-		GF.UI.StartPendingSpinner(widgets.ratingSpinner, 18)
+		GF.GFUI.StartPendingSpinner(widgets.ratingSpinner, 18)
 	else
 		stopRosterRatingSpinner(widgets)
 		widgets.rating:SetText(UI.FormatRating(rating, data.ratingState))
@@ -1300,11 +1300,11 @@ local function createRosterRow(page, row)
 		setRosterRowHover(self, false)
 	end)
 
-	local backgroundPieces = GF.UI.CreateRowBackgroundPieces(
+	local backgroundPieces = GF.GFUI.CreateRowBackgroundPieces(
 		row,
 		"BACKGROUND",
 		-2)
-	local hoverPieces = GF.UI.CreateRowBackgroundPieces(
+	local hoverPieces = GF.GFUI.CreateRowBackgroundPieces(
 		row,
 		"BORDER",
 		-1)
@@ -1400,8 +1400,8 @@ local function createRosterRow(page, row)
 	rating:SetAllPoints()
 	rating:SetJustifyH("CENTER")
 	setFontSize(rating, GF.LIST_ROW_STYLE.textSize)
-	local ratingSpinner = GF.UI and GF.UI.CreatePendingSpinner
-		and GF.UI.CreatePendingSpinner(ratingContainer, 18)
+	local ratingSpinner = GF.GFUI and GF.GFUI.CreatePendingSpinner
+		and GF.GFUI.CreatePendingSpinner(ratingContainer, 18)
 	if ratingSpinner then
 		ratingSpinner:SetPoint("CENTER", ratingContainer, "CENTER", 0, 0)
 	end
@@ -1413,7 +1413,7 @@ local function createRosterRow(page, row)
 	for _, roleKey in ipairs(ServiceUtil.ROLE_ORDER) do
 		local role = rolesContainer:CreateTexture(nil, "OVERLAY")
 		role:SetSize(classIconSize, classIconSize)
-		GF.UI.TrySetAtlas(role, UI.GetRoleAtlas(roleKey), false)
+		GF.GFUI.TrySetAtlas(role, UI.GetRoleAtlas(roleKey), false)
 		role:SetVertexColor(1, 1, 1, 0.95)
 		role:Hide()
 		roles[roleKey] = role
@@ -1438,7 +1438,7 @@ local function createRosterRow(page, row)
 		teleportButton:SetSize(18, 18)
 		teleportButton:RegisterForClicks("AnyUp", "AnyDown")
 		teleport = teleportButton:CreateTexture(nil, "OVERLAY")
-		GF.UI.TrySetAtlas(teleport, GF.MYTHIC_PLUS_TELEPORT_ICON_ATLAS, false)
+		GF.GFUI.TrySetAtlas(teleport, GF.MYTHIC_PLUS_TELEPORT_ICON_ATLAS, false)
 		teleportButton.Icon = teleport
 		teleportButton._gfTeleportVisualState = "unavailable"
 		applyRosterTeleportVisual(teleportButton, false)
@@ -1496,8 +1496,8 @@ local function createRosterRow(page, row)
 			if not row._gfRosterRetiring and service and service.Execute
 				and actionButton._gfActionPreviewOnly ~= true
 			then
-				if GF.UI and GF.UI.PlayUISound then
-					GF.UI.PlayUISound("check")
+				if GF.GFUI and GF.GFUI.PlayUISound then
+					GF.GFUI.PlayUISound("check")
 				end
 				service:Execute(row._gfData, actionButton._gfActionID)
 			end
@@ -1621,8 +1621,8 @@ local function bindRosterRow(page, row, data)
 	widgets.leaderIcon:SetPoint("CENTER", widgets.nameContainer, "LEFT",
 		ROSTER_CHARACTER_ICON_INSET_LEFT + classIconSize / 2,
 		classIconSize / 2 + ROSTER_LEADER_ICON_OFFSET_Y)
-	local hasClassIcon = characterIcon and GF.UI and GF.UI.SetSpecializationIcon
-		and GF.UI.SetSpecializationIcon(widgets.classIcon, characterIcon, {
+	local hasClassIcon = characterIcon and GF.GFUI and GF.GFUI.SetSpecializationIcon
+		and GF.GFUI.SetSpecializationIcon(widgets.classIcon, characterIcon, {
 			size = classIconSize * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8),
 			outerSize = classIconSize,
 			ringStyle = GF.CLASS_SPECIALIZATION_RING_STYLE,
@@ -1643,8 +1643,8 @@ local function bindRosterRow(page, row, data)
 		widgets.name:SetPoint("RIGHT", widgets.nameContainer, "RIGHT", 0, 0)
 	else
 		widgets.leaderIcon:Hide()
-		if GF.UI and GF.UI.ClearSpecializationIcon then
-			GF.UI.ClearSpecializationIcon(widgets.classIcon)
+		if GF.GFUI and GF.GFUI.ClearSpecializationIcon then
+			GF.GFUI.ClearSpecializationIcon(widgets.classIcon)
 		else
 			widgets.classIcon:SetTexture(nil)
 			widgets.classIcon:Hide()
@@ -1849,8 +1849,8 @@ function UI.CreateRosterPage(parent, options)
 	page.header:SetPoint("TOPRIGHT", page.frame, "TOPRIGHT",
 		-UI.ROSTER_HEADER_INSET_RIGHT, -UI.ROSTER_HEADER_INSET_TOP)
 	page.header:SetHeight(UI.ROSTER_HEADER_HEIGHT)
-	if GF.UI and GF.UI.InstallBrowseHeaderChrome then
-		GF.UI.InstallBrowseHeaderChrome(page.header, {
+	if GF.GFUI and GF.GFUI.InstallBrowseHeaderChrome then
+		GF.GFUI.InstallBrowseHeaderChrome(page.header, {
 			backgroundInsetLeft = 0,
 			-- Keep roster chrome inside its pane so split-page clipping, fading
 			-- and hiding also apply to the header background.
@@ -1890,7 +1890,7 @@ function UI.CreateRosterPage(parent, options)
 	page.columnHeaderBar:SetPoint("BOTTOMRIGHT", page.header, "BOTTOMRIGHT",
 		-UI.ROSTER_ROWS_PADDING_RIGHT, UI.ROSTER_HEADER_CONTENT_OFFSET_Y)
 
-	page.scrollList = GF.UI.ScrollList.Create(page.itemList, {
+	page.scrollList = GF.GFUI.VirtualList.Create(page.itemList, {
 		assignedKey = "elementKey",
 		barParent = page.frame,
 		barOffsetX = GF.SETTINGS_SCROLLBAR_GAP or 2,
@@ -1948,8 +1948,8 @@ function UI.CreateRosterPage(parent, options)
 	page.emptyText:SetPoint("CENTER", page.scrollList and page.scrollList:GetScrollBox() or page.itemList, "CENTER")
 	page.emptyText:SetJustifyH("CENTER")
 	page.emptyText:SetTextColor(1, 0.82, 0, 1)
-	if GF.UI and GF.UI.ApplyEmptyPromptFont then
-		GF.UI.ApplyEmptyPromptFont(page.emptyText, "GameFontDisable")
+	if GF.GFUI and GF.GFUI.ApplyEmptyPromptFont then
+		GF.GFUI.ApplyEmptyPromptFont(page.emptyText, "GameFontDisable")
 	end
 	page.rowTransitions = GF.MythicPlusRosterRowTransitions.Create(page)
 

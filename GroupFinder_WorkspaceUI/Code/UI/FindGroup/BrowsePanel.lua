@@ -139,7 +139,7 @@ function Panel:EnsureLoadingAnimation()
 	for position = 1, count do
 		local icon = animation:CreateTexture(nil, "ARTWORK")
 		local atlas = (GF.BROWSE_LOADING_TEAMUP_ATLASES or {})[position]
-		if not GF.UI.SetAtlasFit(icon, atlas, iconWidth, iconHeight) then
+		if not GF.GFUI.SetAtlasFit(icon, atlas, iconWidth, iconHeight) then
 			icon:SetAtlas(atlas)
 			icon:SetSize(iconWidth, iconHeight)
 		end
@@ -184,8 +184,8 @@ function Panel:ApplyEmptyPromptStyle()
 		return
 	end
 	self.empty:SetTextColor(1, 0.82, 0, 1)
-	if GF.UI and GF.UI.ApplyEmptyPromptFont then
-		GF.UI.ApplyEmptyPromptFont(self.empty, "GameFontHighlight")
+	if GF.GFUI and GF.GFUI.ApplyEmptyPromptFont then
+		GF.GFUI.ApplyEmptyPromptFont(self.empty, "GameFontHighlight")
 	end
 end
 
@@ -307,7 +307,7 @@ local function probeFontString()
 	end
 	local frame = CreateFrame("Frame")
 	frame:Hide()
-	frame.text = GF.UI.CreateFontString(frame, "ARTWORK", "GameFontNormal")
+	frame.text = GF.GFUI.CreateFontString(frame, "ARTWORK", "GameFontNormal")
 	NameProbe.frame = frame
 	return frame.text
 end
@@ -422,6 +422,64 @@ end
 
 function Panel:SetSelectedRow(row)
 	return Presenter:SetSelectedRow(self, row)
+end
+
+-- This maintenance belongs to the visible ordinary dungeon browser only.
+-- No frame/update driver is created, and no roster is cleared on eviction.
+function Panel:CanMaintainMemberDetails()
+	local parent, selection = self.parent, self.selection
+	return parent and parent.IsVisible and parent:IsVisible()
+		and self.scrollList and self.scrollList.ForEachFrame
+		and selection and selection.categoryID == GF.CAT_DUNGEON
+		and not selection._gfQuestSearch and not self.awaitingGFSearch
+		and not self._teamListDebugPreview and not self._censoredDebugPreview
+		and self.activeSearchKey and self.activeSearchKey == self:GetSelectionKey()
+end
+
+function Panel:CancelMemberCacheMaintenance()
+	stopTimer(self, "_memberCacheTimer")
+end
+
+function Panel:RequestMemberCacheMaintenance()
+	if self._memberCacheTimer or not self:CanMaintainMemberDetails()
+		or not (C_Timer and C_Timer.NewTimer) then return end
+	local repository = GF.ResultRepository
+	local revision, token = repository:GetSourceRevision(), self._searchToken
+	self._memberCacheTimer = C_Timer.NewTimer(0.05, function()
+		self._memberCacheTimer = nil
+		if revision ~= repository:GetSourceRevision() or token ~= self._searchToken
+			or not self:CanMaintainMemberDetails() then return end
+		-- In-flight refresh/filter work may hold records without a visible row.
+		if self._rowUpdateFilterPass or self._refreshDebounce or self._rowUpdateTimer
+			or self._pendingFullRefresh or self._resultsDirty
+			or self._pendingRowUpdates and next(self._pendingRowUpdates) then return end
+		local protected = clearReusableTable(self._memberCacheProtected)
+		self._memberCacheProtected = protected
+		-- Pin native applications before consulting per-result state; cache
+		-- maintenance must not advance their observation/countdown lifecycle.
+		local applications = GF.ApplicationService
+		local applicationIDs = applications and applications.ReadApplicationIDs
+			and applications:ReadApplicationIDs()
+		if not applicationIDs then return end
+		for _, id in ipairs(applicationIDs) do protected[id] = true end
+		self:ForEachVisibleRow(function(row)
+			if row.resultID then protected[row.resultID] = true end
+		end)
+		if self.selectedResultID then protected[self.selectedResultID] = true end
+		if self._selectedRow and self._selectedRow.resultID then
+			protected[self._selectedRow.resultID] = true
+		end
+		local tooltipOwner = GameTooltip and GameTooltip.GetOwner and GameTooltip:GetOwner()
+		if tooltipOwner and tooltipOwner.resultID then protected[tooltipOwner.resultID] = true end
+		local menu = GF.RowContextMenu
+		if menu and menu._activeResultID then protected[menu._activeResultID] = true end
+		for _, exit in pairs(self.scrollList.exitingRows or {}) do
+			if exit.row and exit.row.resultID then protected[exit.row.resultID] = true end
+		end
+		for id in pairs(self._automaticResultOrderLocks or {}) do protected[id] = true end
+		local more = GF.Result:CompactColdMemberDetails(protected)
+		if more then self:RequestMemberCacheMaintenance() end
+	end)
 end
 
 function Panel:ClearSelectionForResultID(resultID)
@@ -2043,9 +2101,11 @@ function Panel:OnBrowseShown()
 	if not repaired then
 		self:RefreshLayoutIfReady()
 	end
+	self:RequestMemberCacheMaintenance()
 end
 
 function Panel:OnBrowseHidden()
+	self:CancelMemberCacheMaintenance()
 	self:EndRaidLeaderLookup()
 	self:CancelRaidProgressRefresh()
 	if self._censoredDebugPreview == true then
@@ -2312,8 +2372,8 @@ function Panel:RefreshLayoutIfReady(attempt)
 			return
 		end
 	end
-	if GF.UI and GF.UI.RefreshListLayoutIfReady then
-		GF.UI.RefreshListLayoutIfReady(self, attempt)
+	if GF.GFUI and GF.GFUI.RefreshListLayoutIfReady then
+		GF.GFUI.RefreshListLayoutIfReady(self, attempt)
 	end
 end
 
@@ -2340,8 +2400,8 @@ function Panel:RelayoutRows()
 	self:CancelRelayoutDebounce()
 	self:RelayoutVisibleRows()
 	self:RefreshScrollViewport()
-	if GF.UI and GF.UI.CommitRelayoutSig then
-		GF.UI.CommitRelayoutSig(self)
+	if GF.GFUI and GF.GFUI.CommitRelayoutSig then
+		GF.GFUI.CommitRelayoutSig(self)
 	end
 end
 
@@ -2384,7 +2444,7 @@ local function createBrowseScroll(panel, parent)
 end
 
 local function createEmptyLabel(parent, scrollBox)
-	local label = GF.UI.CreateFontString(parent, "OVERLAY", "GameFontHighlight")
+	local label = GF.GFUI.CreateFontString(parent, "OVERLAY", "GameFontHighlight")
 	label:SetPoint("CENTER", scrollBox, "CENTER", 0, 0)
 	label:SetText((GF.L and GF.L.NO_RESULTS) or "")
 	return label
@@ -2394,7 +2454,7 @@ function Panel:Init(parent)
 	if self.scrollList then
 		return
 	end
-	if not (GF.UI.ScrollList and GF.UI.ScrollList.IsAvailable()) then
+	if not (GF.GFUI.VirtualList and GF.GFUI.VirtualList.IsAvailable()) then
 		return
 	end
 	self.parent, self.selection = parent, nil
@@ -2451,7 +2511,7 @@ function Panel:Init(parent)
 	self.empty = createEmptyLabel(parent, scrollBox)
 	self:ApplyEmptyPromptStyle()
 	self.empty:Hide()
-	self.emptyActionButton = GF.UI.CreatePanelButton(
+	self.emptyActionButton = GF.GFUI.CreatePanelButton(
 		parent,
 		"",
 		GF.BROWSE_EMPTY_ACTION_MIN_WIDTH or 120
@@ -2588,6 +2648,7 @@ end
 
 function Panel:ClearRowDisplay(options)
 	options = options or {}
+	self:CancelMemberCacheMaintenance()
 	self:CancelRefreshTimer()
 	self:CancelFailedResultBindings()
 	self._selectedRow, self.selectedResult, self.selectedResultID = nil, nil, nil

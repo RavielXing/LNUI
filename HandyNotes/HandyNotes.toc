@@ -17,10 +17,6 @@
 ## X-Wago-ID: mNwQMlKo
 ## SavedVariables: HandyNotesDB, HandyNotes_HandyNotesDB
 
-# Library files
-#@no-lib-strip@
-#@end-no-lib-strip@
-
 # Locale files
 Locales\Locale-enUS.lua
 Locales\Locale-zhCN.lua

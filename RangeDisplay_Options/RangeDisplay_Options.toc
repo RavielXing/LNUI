@@ -17,8 +17,5 @@
 ## X-License: Public Domain
 ## X-RelSite-WoWI: 7297
 
-#@no-lib-strip@
-#@end-no-lib-strip@
-
 localizations.lua
 Options.lua

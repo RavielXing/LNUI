@@ -591,8 +591,8 @@ local function updateTacticalListScrolling(owner)
 		and scroll.GetVerticalScroll
 		and (scroll:GetVerticalScroll() or 0) ~= 0
 	then
-		if GF.UI.CancelSmoothWheelScrolling then
-			GF.UI.CancelSmoothWheelScrolling(scroll)
+		if GF.GFUI.CancelSmoothWheelScrolling then
+			GF.GFUI.CancelSmoothWheelScrolling(scroll)
 		end
 		scroll:SetVerticalScroll(0)
 	end
@@ -676,9 +676,9 @@ local function createTacticalRowPieces(
 	subLevel,
 	blendMode
 )
-	local pieces = GF.UI
-		and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(
+	local pieces = GF.GFUI
+		and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(
 			row,
 			layer,
 			subLevel
@@ -711,8 +711,8 @@ local function createTacticalRowOverlayPieces(row, subLevel)
 end
 
 local function setTacticalRowOverlayShown(pieces, shown)
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(
 			pieces,
 			shown == true
 		)
@@ -728,12 +728,12 @@ end
 local function applyTacticalRowOverlay(row, pieces, color)
 	if not (row
 		and pieces
-		and GF.UI
-		and GF.UI.ApplyRowBackgroundPieces)
+		and GF.GFUI
+		and GF.GFUI.ApplyRowBackgroundPieces)
 	then
 		return false
 	end
-	return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 		profile = GF.TACTICAL_ROW_BACKGROUND_PROFILE or ROW_STYLE.background,
 		atlas = GF.ROW_BACKGROUND_ATLAS
 			or "UI-QuestTracker-Secondary-Objective-Header",
@@ -751,12 +751,12 @@ end
 local function applyTacticalRowBase(row, pieces)
 	if not (row
 		and pieces
-		and GF.UI
-		and GF.UI.ApplyRowBackgroundPieces)
+		and GF.GFUI
+		and GF.GFUI.ApplyRowBackgroundPieces)
 	then
 		return false
 	end
-	return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 		profile = GF.TACTICAL_ROW_BACKGROUND_PROFILE or ROW_STYLE.background,
 		atlas = GF.ROW_BACKGROUND_ATLAS
 			or "UI-QuestTracker-Secondary-Objective-Header",
@@ -815,9 +815,9 @@ function Page:UpdateTacticalDungeonRows()
 				atlas = TACTICAL_READY_ATLAS
 			end
 			if atlas
-				and GF.UI
-				and GF.UI.TrySetAtlas
-				and GF.UI.TrySetAtlas(
+				and GF.GFUI
+				and GF.GFUI.TrySetAtlas
+				and GF.GFUI.TrySetAtlas(
 					row.statusIcon,
 					atlas,
 					false
@@ -1087,7 +1087,7 @@ local function ensureTacticalUnsavedPopup()
 	local L = GF.L or {}
 	StaticPopupDialogs[TACTICAL_UNSAVED_POPUP] = {
 		OnShow = function()
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("open") end
 		end,
 		text = L.SET_MPLUS_TACTICAL_UNSAVED_CONFIRM
 			or "The current tactical announcement has unsaved changes.",
@@ -1111,7 +1111,7 @@ local function ensureTacticalUnsavedPopup()
 			)
 		end,
 		OnHide = function()
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("close") end
 			Presenter:ClearTacticalSelectionPrompt()
 		end,
 		timeout = 0,
@@ -1238,7 +1238,7 @@ function Page:RebuildTacticalDungeonList(
 				false
 			)
 
-			local label = GF.UI.CreateFontString(
+			local label = GF.GFUI.CreateFontString(
 				row,
 				"OVERLAY",
 				"GameFontHighlightSmall"
@@ -1353,11 +1353,11 @@ function Page:RebuildTacticalDungeonList(
 	if self.tacticalEmptyLabel then
 		self.tacticalEmptyLabel:SetShown(#ordered == 0)
 	end
-	if GF.UI
-		and GF.UI.UpdateScrollFrame
+	if GF.GFUI
+		and GF.GFUI.UpdateScrollFrame
 		and self.tacticalListScroll
 	then
-		GF.UI.UpdateScrollFrame(self.tacticalListScroll)
+		GF.GFUI.UpdateScrollFrame(self.tacticalListScroll)
 	end
 	updateTacticalListScrolling(self)
 
@@ -1421,7 +1421,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		owner.tacticalListPanel
 	)
 
-	owner.tacticalListScroll = GF.UI.CreateScrollFrame(
+	owner.tacticalListScroll = GF.GFUI.CreateScrollFrame(
 		owner.tacticalListPanel,
 		{ rowHeight = LAYOUT.rowH }
 	)
@@ -1452,7 +1452,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		owner.tacticalListBody
 	)
 	owner.tacticalListScrollBar =
-		GF.UI.BindMinimalScrollBar(
+		GF.GFUI.BindMinimalScrollBar(
 			owner.tacticalListScroll,
 			2,
 			owner.tacticalListPanel,
@@ -1483,11 +1483,11 @@ function Page.Build(owner, tacticalPage, tacticalY)
 	owner.tacticalListScroll._gfWheelAllow = function()
 		return owner._tacticalListScrollable == true
 	end
-	if GF.UI.BindSmoothWheelScrolling then
-		GF.UI.BindSmoothWheelScrolling(owner.tacticalListScroll)
+	if GF.GFUI.BindSmoothWheelScrolling then
+		GF.GFUI.BindSmoothWheelScrolling(owner.tacticalListScroll)
 	end
-	if GF.UI.BindScrollFrameEdgeFade then
-		GF.UI.BindScrollFrameEdgeFade(owner.tacticalListScroll, owner.tacticalListBody, GF.SETTINGS_SCROLL_EDGE_FADE)
+	if GF.GFUI.BindScrollFrameEdgeFade then
+		GF.GFUI.BindScrollFrameEdgeFade(owner.tacticalListScroll, owner.tacticalListBody, GF.SETTINGS_SCROLL_EDGE_FADE)
 	end
 	owner.tacticalListScroll:HookScript(
 		"OnSizeChanged",
@@ -1496,7 +1496,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		end
 	)
 
-	owner.tacticalEmptyLabel = GF.UI.CreateFontString(
+	owner.tacticalEmptyLabel = GF.GFUI.CreateFontString(
 		owner.tacticalListPanel,
 		"OVERLAY",
 		"GameFontDisableSmall"
@@ -1559,7 +1559,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		owner.tacticalEditorPanel
 	)
 
-	owner.tacticalDungeonName = GF.UI.CreateFontString(
+	owner.tacticalDungeonName = GF.GFUI.CreateFontString(
 		owner.tacticalEditorPanel,
 		"OVERLAY",
 		"GameFontNormalLarge"
@@ -1599,7 +1599,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		11
 	)
 
-	local tacticalScope = GF.UI.CreateFontString(
+	local tacticalScope = GF.GFUI.CreateFontString(
 		owner.tacticalEditorPanel,
 		"OVERLAY",
 		"GameFontHighlightSmall"
@@ -1644,7 +1644,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		10
 	)
 
-	owner.tacticalManualBroadcastButton = GF.UI.CreatePanelButton(
+	owner.tacticalManualBroadcastButton = GF.GFUI.CreatePanelButton(
 		owner.tacticalEditorPanel,
 		L.SET_MPLUS_TACTICAL_MANUAL_BROADCAST
 			or "Manual broadcast",
@@ -1683,7 +1683,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 	)
 
 	owner.tacticalManualChannelDropdown =
-		GF.UI.CreateDropdownButton(owner.tacticalEditorPanel)
+		GF.GFUI.CreateDropdownButton(owner.tacticalEditorPanel)
 	owner.tacticalManualChannelDropdown:SetSize(
 		TACTICAL_MANUAL_DROPDOWN_W,
 		DD_H
@@ -1695,7 +1695,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		-LAYOUT.editorInset,
 		-40
 	)
-	owner.tacticalManualChannelLabel = GF.UI.CreateFontString(
+	owner.tacticalManualChannelLabel = GF.GFUI.CreateFontString(
 		owner.tacticalEditorPanel,
 		"OVERLAY",
 		"GameFontHighlightSmall"
@@ -1772,7 +1772,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		if box.SetMaxBytes then
 			box:SetMaxBytes(TACTICAL_INPUT_MAX_BYTES)
 		end
-		GF.UI.TrackEditBox(box, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(box, "GameFontHighlightSmall")
 		dependencies.styleSettingsNumberBox(
 			box,
 			DD_W,
@@ -1824,7 +1824,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 			L.SET_MPLUS_TACTICAL_INPUT_HINT or ""
 		)
 
-		local placeholder = GF.UI.CreateFontString(
+		local placeholder = GF.GFUI.CreateFontString(
 			box,
 			"OVERLAY",
 			"GameFontDisableSmall"
@@ -1858,7 +1858,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 			9
 		)
 
-		local byteCounter = GF.UI.CreateFontString(
+		local byteCounter = GF.GFUI.CreateFontString(
 			box,
 			"OVERLAY",
 			"GameFontDisableSmall"
@@ -1884,7 +1884,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 	owner.tacticalMessageBox = owner.tacticalMessageBoxes[1]
 	owner.tacticalPlaceholder = owner.tacticalPlaceholders[1]
 
-	local tacticalHint = GF.UI.CreateFontString(
+	local tacticalHint = GF.GFUI.CreateFontString(
 		owner.tacticalEditorPanel,
 		"OVERLAY",
 		"GameFontHighlightSmall"
@@ -1921,7 +1921,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		L.SET_MPLUS_TACTICAL_HINT or ""
 	)
 
-	owner.tacticalEditorStatus = GF.UI.CreateFontString(
+	owner.tacticalEditorStatus = GF.GFUI.CreateFontString(
 		owner.tacticalEditorPanel,
 		"OVERLAY",
 		"GameFontHighlightSmall"
@@ -1947,7 +1947,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 
 	local tacticalButtonWidth =
 		GF.PANEL_BUTTON_STANDARD_W or 72
-	owner.tacticalClearButton = GF.UI.CreatePanelButton(
+	owner.tacticalClearButton = GF.GFUI.CreatePanelButton(
 		owner.tacticalEditorPanel,
 		L.SET_MPLUS_SETTING_CLEAR or "Clear",
 		tacticalButtonWidth
@@ -1985,7 +1985,7 @@ function Page.Build(owner, tacticalPage, tacticalY)
 		owner.tacticalClearButton,
 		L.SET_MPLUS_TACTICAL_CLEAR_HINT or ""
 	)
-	owner.tacticalConfirmButton = GF.UI.CreatePanelButton(
+	owner.tacticalConfirmButton = GF.GFUI.CreatePanelButton(
 		owner.tacticalEditorPanel,
 		L.SET_MPLUS_SETTING_CONFIRM or "Confirm",
 		tacticalButtonWidth

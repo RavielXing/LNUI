@@ -1,8 +1,3 @@
-<!--
-    Copyright (c) 2023 Krowi
-    Licensed under the terms of the LICENSE file in this repository.
- -->
-
 <Ui>
 	<Script file='enUS.lua'/>
 	<Script file='zhCN.lua'/>

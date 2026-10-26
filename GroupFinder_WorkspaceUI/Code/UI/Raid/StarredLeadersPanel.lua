@@ -3,13 +3,16 @@ GF = GF.GF or GF
 
 GF.StarredLeadersPanel = {}
 local Panel = GF.StarredLeadersPanel
-local UI = GF.UI
+local UI = GF.GFUI
 local STYLE = GF.STARRED_LEADERS_STYLE
 local EDITOR_STYLE = GF.PLAYER_MANAGEMENT_DIALOG_STYLE
 local TABLE_STYLE = GF.PLAYER_MANAGEMENT_STYLE
 local DIALOG_STYLE = GF.PLAYER_CONTEXT_DIALOG_STYLE
 local function label(key) return (GF.L or {})[key] or key end
 local function service() return GF.StarredLeaders end
+
+-- The panel owns its GFUI scheduler; row press feedback remains independent.
+local createIconTransitionScheduler = GF.GFUI.CreateAtlasTransitionScheduler
 
 function Panel:CancelClearConfirmation()
 	local request = self.clearRequest
@@ -444,6 +447,10 @@ end
 
 local function renderRow(row, entry)
 	if not row.nameText then
+		if not Panel._iconTransitionScheduler then
+			Panel._iconTransitionScheduler = createIconTransitionScheduler(Panel.frame)
+		end
+		local scheduler = Panel._iconTransitionScheduler
 		row.backgroundPieces = UI.CreateRowBackgroundPieces(row, "BACKGROUND", -1)
 		row.hoverPieces = UI.CreateRowBackgroundPieces(row, "BORDER", 3)
 		for _, piece in pairs(row.hoverPieces) do piece:SetBlendMode("ADD") end
@@ -463,14 +470,14 @@ local function renderRow(row, entry)
 		row.statusIcon:SetSize(STYLE.statusIconSize, STYLE.statusIconSize)
 		row.statusIcon:SetPoint("CENTER", row.statusHolder, "CENTER", 0, 0)
 		row.statusIcon:SetVertexColor(1, 1, 1, 1)
-		row.statusTransition = UI.CreateAtlasTransition(row.statusIcon, STYLE.stateTransitionDuration)
+		row.statusTransition = UI.CreateAtlasTransition(row.statusIcon, STYLE.stateTransitionDuration, nil, nil, scheduler)
 		row.updatedText = UI.CreateFontString(row, "OVERLAY", "GameFontDisableSmall")
 		row.remove = UI.CreatePlayerManagementButton(row, label("BLOCKLIST_REMOVE"))
 		row.edit = UI.CreatePlayerManagementButton(row, label("BLOCKLIST_EDIT"))
 		row.whisperHolder, row.whisper = UI.CreateApplicantWhisperButton(row, true,
 			STYLE.whisperAtlas, STYLE.whisperDisabledAtlas, false)
 		row.whisperTransition = UI.EnableApplicantActionAtlasTransition(row.whisper,
-			STYLE.whisperTransitionDuration, STYLE.whisperBlendOverlap)
+			STYLE.whisperTransitionDuration, STYLE.whisperBlendOverlap, scheduler)
 		row.whisper:RegisterForClicks("LeftButtonUp")
 		for _, text in ipairs({ row.nameText, row.contactText, row.noteText, row.updatedText }) do
 			text._gfFontSizeOverride = GF.LIST_ROW_STYLE.textSize

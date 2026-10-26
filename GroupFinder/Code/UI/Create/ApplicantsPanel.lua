@@ -204,7 +204,7 @@ local function setHeaderRefreshButtonEnabled(button, enabled)
 	end
 	enabled = enabled == true
 	button:SetEnabled(enabled)
-	GF.UI.SetHeaderRefreshIconState(
+	GF.GFUI.SetHeaderRefreshIconState(
 		button,
 		enabled and BUTTON_VISUAL_STATE.NORMAL or BUTTON_VISUAL_STATE.DISABLED
 	)
@@ -293,8 +293,8 @@ local function applyAutoInviteState(panel)
 	local taskAutomatic = state.isTaskAutoInvite == true
 		and state.checked == true
 	check:SetEnabled(true)
-	if GF.UI and GF.UI.SetFilterCheckButtonVisualEnabled then
-		GF.UI.SetFilterCheckButtonVisualEnabled(
+	if GF.GFUI and GF.GFUI.SetFilterCheckButtonVisualEnabled then
+		GF.GFUI.SetFilterCheckButtonVisualEnabled(
 			check, canToggle or taskAutomatic)
 	elseif check.SetDesaturated then
 		check:SetDesaturated(not (canToggle or taskAutomatic))
@@ -372,7 +372,7 @@ local function requestListingBump()
 end
 
 local function showListingBumpTooltip(button)
-	GF.UI.BeginGameTooltipAbove(button, "LEFT")
+	GF.GFUI.BeginGameTooltipAbove(button, "LEFT")
 	local L = GF.L or {}
 	local listing = GF.RecruitmentSession
 	local state = listing and listing.GetActiveCensoredPresentationState
@@ -384,14 +384,14 @@ local function showListingBumpTooltip(button)
 	local safeRelistUnavailable = listing
 		and listing.HasSafeRelistSubmission
 		and listing:HasSafeRelistSubmission() ~= true
-	GF.UI.SetTooltipText(blocked
+	GF.GFUI.SetTooltipText(blocked
 		and (L.CENSORED_ACTIVE_ENTRY_BUMP_BLOCKED_TOOLTIP
 			or "This group is pending Blizzard review and cannot be relisted yet.")
 		or safeRelistUnavailable
 		and (L.BUMP_LISTING_SAFE_SNAPSHOT_UNAVAILABLE_TOOLTIP
 			or "This listing has no safe relist snapshot. Recreate it with GroupFinder first.")
 		or (L.BUMP_LISTING_TIP or ""))
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function toggleAutoInvite(button)
@@ -458,7 +458,7 @@ local function onApplicantListSizeChanged(box, width, height)
 end
 
 function AP:Init(parent)
-	local scrollAPI = GF.UI and GF.UI.ScrollList
+	local scrollAPI = GF.GFUI and GF.GFUI.VirtualList
 	if self.scrollList or not (scrollAPI and scrollAPI.IsAvailable()) then
 		return
 	end
@@ -471,8 +471,8 @@ function AP:Init(parent)
 	self.columnHeaderHost:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(GF.CONTENT_SCROLL_INSET_R or 18), GF.BROWSE_HEADER_TOP_OFFSET or -20)
 	self.columnHeaderHost:SetHeight(HEADER_H)
 	self.columnHeaderHost:SetFrameLevel(parent:GetFrameLevel() + (GF.LFG_LIST_CHROME_FRAME_LEVEL_OFFSET or 30))
-	if GF.UI and GF.UI.InstallBrowseHeaderChrome then
-		GF.UI.InstallBrowseHeaderChrome(self.columnHeaderHost, {
+	if GF.GFUI and GF.GFUI.InstallBrowseHeaderChrome then
+		GF.GFUI.InstallBrowseHeaderChrome(self.columnHeaderHost, {
 			frameLevelOwner = self.columnHeaderHost, frameLevelOffset = 0,
 			backgroundInsetLeft = GF.LFG_LIST_HEADER_BACKGROUND_INSET_L,
 		})
@@ -483,9 +483,9 @@ function AP:Init(parent)
 	self.refreshBtn:SetFrameLevel(parent:GetFrameLevel() + 35)
 	self.refreshBtn:RegisterForClicks("LeftButtonUp")
 	local refreshIcon = self.refreshBtn:CreateTexture(nil, "OVERLAY")
-	GF.UI.SetRefreshIconAtlas(refreshIcon)
+	GF.GFUI.SetRefreshIconAtlas(refreshIcon)
 	self.refreshBtn.Icon = refreshIcon
-	GF.UI.SetHeaderRefreshIconState(
+	GF.GFUI.SetHeaderRefreshIconState(
 		self.refreshBtn,
 		BUTTON_VISUAL_STATE.NORMAL,
 		GF.APPLICANT_HEADER_REFRESH_BUTTON_OFFSET_Y or 0
@@ -505,10 +505,10 @@ function AP:Init(parent)
 		end
 	end)
 	-- Install shared click feedback after SetScript so it is not replaced.
-	GF.UI.InstallHeaderRefreshIconHoverGlow(self.refreshBtn)
+	GF.GFUI.InstallHeaderRefreshIconHoverGlow(self.refreshBtn)
 	self.refreshBtn:HookScript("OnEnter", function(btn)
 		local locale = GF.L or {}
-		GF.UI.BeginGameTooltip(btn, "ANCHOR_RIGHT")
+		GF.GFUI.BeginGameTooltip(btn, "ANCHOR_RIGHT")
 		GameTooltip:ClearLines()
 		GameTooltip:AddLine(
 			locale.REFRESH_LISTING or "刷新列表", 1, 0.82, 0, true)
@@ -516,7 +516,7 @@ function AP:Init(parent)
 			locale.REFRESH_LISTING_TIP
 				or "刷新当前招募的申请者列表",
 			1, 1, 1, true)
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	self.refreshBtn:HookScript("OnLeave", function(btn)
 		if GameTooltip and GameTooltip:GetOwner() == btn then
@@ -530,8 +530,8 @@ function AP:Init(parent)
 	self.footer:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
 	self.footer:SetHeight(FOOTER_H)
 	self.footer:SetFrameLevel(parent:GetFrameLevel() + (GF.LFG_LIST_CHROME_FRAME_LEVEL_OFFSET or 30))
-	if GF.UI and GF.UI.InstallBrowseControlBarChrome then
-		GF.UI.InstallBrowseControlBarChrome(self.footer, {
+	if GF.GFUI and GF.GFUI.InstallBrowseControlBarChrome then
+		GF.GFUI.InstallBrowseControlBarChrome(self.footer, {
 			frameLevelOwner = self.footer, frameLevelOffset = 0,
 			clipWithOwner = true,
 			leftInset = GF.LFG_LIST_CHROME_LEFT_INSET,
@@ -541,9 +541,9 @@ function AP:Init(parent)
 	self.toolbar = CreateFrame("Frame", nil, self.footer)
 	self.toolbar:SetAllPoints(self.footer)
 
-	self.editBtn = GF.UI.CreatePanelButton(self.toolbar, L.EDIT_LISTING or "Edit", MANAGE_BUTTON_W)
+	self.editBtn = GF.GFUI.CreatePanelButton(self.toolbar, L.EDIT_LISTING or "Edit", MANAGE_BUTTON_W)
 	self.editBtn:SetPoint("LEFT", self.toolbar, "LEFT", LEFT_PAD, controlCenterY())
-	GF.UI.AttachActionGuard(self.editBtn, {
+	GF.GFUI.AttachActionGuard(self.editBtn, {
 		capability = "listing_leader",
 		tooltipPlacement = "aboveLeft",
 		onClick = function()
@@ -574,9 +574,9 @@ function AP:Init(parent)
 		end,
 	})
 
-	self.removeBtn = GF.UI.CreatePanelButton(self.toolbar, L.REMOVE_LISTING or "Remove", MANAGE_BUTTON_W)
+	self.removeBtn = GF.GFUI.CreatePanelButton(self.toolbar, L.REMOVE_LISTING or "Remove", MANAGE_BUTTON_W)
 	self.removeBtn:SetPoint("RIGHT", self.toolbar, "RIGHT", -RIGHT_PAD, controlCenterY())
-	GF.UI.AttachActionGuard(self.removeBtn, {
+	GF.GFUI.AttachActionGuard(self.removeBtn, {
 		capability = "listing_leader",
 		tooltipPlacement = "aboveLeft",
 		onClick = function()
@@ -584,10 +584,10 @@ function AP:Init(parent)
 		end,
 	})
 
-	local bumpButton = GF.UI.CreatePanelButton(self.toolbar, L.BUMP_LISTING or "Relist", MANAGE_BUTTON_W)
+	local bumpButton = GF.GFUI.CreatePanelButton(self.toolbar, L.BUMP_LISTING or "Relist", MANAGE_BUTTON_W)
 	bumpButton:SetPoint("RIGHT", self.removeBtn, "LEFT", -6, 0)
 	self.bumpBtn = bumpButton
-	GF.UI.AttachActionGuard(bumpButton, {
+	GF.GFUI.AttachActionGuard(bumpButton, {
 		capability = "listing_leader",
 		tooltipPlacement = "aboveLeft",
 		onClick = requestListingBump,
@@ -599,7 +599,7 @@ function AP:Init(parent)
 	autoCheck:SetSize(autoCheckSize, autoCheckSize)
 	autoCheck:SetPoint("LEFT", self.toolbar, "LEFT", LEFT_PAD, controlCenterY())
 	self.autoCheck = autoCheck
-	local autoLabel = GF.UI.CreateFontString(self.toolbar, "OVERLAY", "GameFontNormal")
+	local autoLabel = GF.GFUI.CreateFontString(self.toolbar, "OVERLAY", "GameFontNormal")
 	autoLabel:SetText(L.AUTO_ACCEPT or "Auto invite")
 	autoLabel:SetPoint("LEFT", autoCheck, "RIGHT", GF.SUBTITLE_OPTION_TEXT_GAP or 1, 0)
 	self.autoLabel = autoLabel
@@ -608,8 +608,8 @@ function AP:Init(parent)
 		AP:ShowAutoAcceptTooltip()
 	end)
 	autoCheck:SetScript("OnLeave", hideGameTooltip)
-	if GF.UI and GF.UI.StyleFilterCheckButton then
-		GF.UI.StyleFilterCheckButton(autoCheck, { size = autoCheckSize })
+	if GF.GFUI and GF.GFUI.StyleFilterCheckButton then
+		GF.GFUI.StyleFilterCheckButton(autoCheck, { size = autoCheckSize })
 	end
 
 	local roleSummaryParent = (GF.MainFrame and GF.MainFrame.footerHost)
@@ -685,7 +685,7 @@ function AP:Init(parent)
 		self:RelayoutVisibleRows()
 	end, { reserveGutter = true })
 
-	local emptyPrompt = GF.UI.CreateFontString(self.listBody, "OVERLAY", "GameFontHighlight")
+	local emptyPrompt = GF.GFUI.CreateFontString(self.listBody, "OVERLAY", "GameFontHighlight")
 	emptyPrompt:SetPoint("CENTER", scrollBox, "CENTER")
 	emptyPrompt:SetJustifyH("CENTER")
 	emptyPrompt:SetWordWrap(true)
@@ -937,7 +937,7 @@ function AP:ScheduleRelayout()
 end
 
 function AP:RefreshLayoutIfReady(attempt)
-	GF.UI.RefreshListLayoutIfReady(self, attempt)
+	GF.GFUI.RefreshListLayoutIfReady(self, attempt)
 end
 
 function AP:GetRelayoutSig()
@@ -964,7 +964,7 @@ local function applyApplicantRelayoutPipeline(panel)
 	panel:LayoutColumnHeaders()
 	panel:RelayoutVisibleRows()
 	panel:RefreshScrollViewport()
-	GF.UI.CommitRelayoutSig(panel)
+	GF.GFUI.CommitRelayoutSig(panel)
 end
 
 function AP:RelayoutVisibleRows()
@@ -1130,17 +1130,17 @@ function AP:ShowAutoAcceptTooltip()
 	if not tooltipText or tooltipText == "" then
 		return
 	end
-	GF.UI.BeginGameTooltipAbove(owner, "LEFT")
+	GF.GFUI.BeginGameTooltipAbove(owner, "LEFT")
 	if tooltipTitle then
-		GF.UI.SetTooltipText(tooltipTitle)
+		GF.GFUI.SetTooltipText(tooltipTitle)
 		GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
 		if tooltipHint and tooltipHint ~= "" then
 			GameTooltip:AddLine(tooltipHint, 0, 1, 0, true)
 		end
 	else
-		GF.UI.SetTooltipText(tooltipText)
+		GF.GFUI.SetTooltipText(tooltipText)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 function AP:ApplyEmptyPromptStyle()
@@ -1148,8 +1148,8 @@ function AP:ApplyEmptyPromptStyle()
 		return
 	end
 	self.empty:SetTextColor(1, 0.82, 0, 1)
-	if GF.UI and GF.UI.ApplyEmptyPromptFont then
-		GF.UI.ApplyEmptyPromptFont(self.empty, "GameFontHighlight")
+	if GF.GFUI and GF.GFUI.ApplyEmptyPromptFont then
+		GF.GFUI.ApplyEmptyPromptFont(self.empty, "GameFontHighlight")
 	end
 end
 
@@ -1176,7 +1176,7 @@ function AP:EnsureLoadingAnimation()
 	if not parent then
 		return nil
 	end
-	local frame = GF.UI.CreateTeamUpLoadingAnimation(parent)
+	local frame = GF.GFUI.CreateTeamUpLoadingAnimation(parent)
 	self.loadingAnimation = frame
 	return frame
 end

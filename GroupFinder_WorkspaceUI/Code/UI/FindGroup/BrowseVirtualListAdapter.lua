@@ -11,7 +11,7 @@ GF.BrowseVirtualListAdapter = Adapter
 Adapter.IDENTITY_FIELD = "projectionKey"
 
 local function virtualListOwner()
-	local ui = GF.UI
+	local ui = GF.GFUI
 	return ui and ui.VirtualList or nil
 end
 

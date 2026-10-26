@@ -226,13 +226,13 @@ local function showCreateOptionTooltip(owner, title, text)
 	if not owner or not text or text == "" or not GameTooltip then
 		return
 	end
-	GF.UI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
 	GameTooltip:ClearLines()
 	if title and title ~= "" then
 		GameTooltip:AddLine(title, 1, 0.82, 0, true)
 	end
 	GameTooltip:AddLine(text, 1, 1, 1, true)
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local Fields = GF.CreatePanelFields.Install(CP, {
@@ -551,12 +551,12 @@ function CP:SetMythicPlusSidebarMode(enabled)
 			self.playDropdown,
 			false
 		)
-		if GF.UI and GF.UI.SetCommonPanelButtonPreserveDisabledAlpha then
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+		if GF.GFUI and GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha then
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				self.listBtn,
 				false
 			)
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				self.removeBtn,
 				false
 			)
@@ -1346,7 +1346,7 @@ function CP:UpdateScrollLayout()
 	self:UpdateFieldLayout()
 	local contentHeight = self:MeasureFormBodyHeight()
 	body:SetHeight(contentHeight)
-	GF.UI.UpdateScrollFrame(scroll)
+	GF.GFUI.UpdateScrollFrame(scroll)
 	updateCreateScrollBar(self)
 
 	local viewportHeight = tonumber(scroll:GetHeight()) or 0
@@ -1357,8 +1357,8 @@ function CP:UpdateScrollLayout()
 		local maximum = tonumber(scroll:GetVerticalScrollRange()) or 0
 		targetOffset = math.min(targetOffset, maximum)
 	end
-	if GF.UI.CancelSmoothWheelScrolling then
-		GF.UI.CancelSmoothWheelScrolling(scroll)
+	if GF.GFUI.CancelSmoothWheelScrolling then
+		GF.GFUI.CancelSmoothWheelScrolling(scroll)
 	end
 	scroll:SetVerticalScroll(math.max(0, targetOffset))
 	return true
@@ -1612,7 +1612,7 @@ function CP:EnsureBlockedOverlay()
 	overlay:SetAllPoints(self.parent)
 	overlay:EnableMouse(false)
 
-	local text = GF.UI.CreateFontString(overlay, "OVERLAY", "GameFontNormalLarge")
+	local text = GF.GFUI.CreateFontString(overlay, "OVERLAY", "GameFontNormalLarge")
 	text:SetPoint("CENTER", overlay, "CENTER", 0, 18)
 	text:SetJustifyH("CENTER")
 	text:SetWordWrap(true)
@@ -1638,7 +1638,7 @@ function CP:EnsureBlockedOverlay()
 	for index = 1, iconCount do
 		local icon = animation:CreateTexture(nil, "ARTWORK")
 		local atlas = (GF.BROWSE_LOADING_TEAMUP_ATLASES or {})[index]
-		if not GF.UI.SetAtlasFit(icon, atlas, iconWidth, iconHeight) then
+		if not GF.GFUI.SetAtlasFit(icon, atlas, iconWidth, iconHeight) then
 			icon:SetAtlas(atlas)
 			icon:SetSize(iconWidth, iconHeight)
 		end
@@ -2328,7 +2328,7 @@ function CP:InstallBlizzardFieldScripts(ec)
 	end
 	local nameBox = ec.Name
 	if nameBox ~= nil then
-		GF.UI.TrackEditBox(nameBox, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(nameBox, "GameFontHighlightSmall")
 		nameBox:HookScript("OnTextChanged", function(box)
 			Fields.syncEditInstructions(box)
 			safeUpdateEntryCreationValidState(ec)
@@ -2340,7 +2340,7 @@ function CP:InstallBlizzardFieldScripts(ec)
 	local descriptionBox = ec.Description and ec.Description.EditBox
 	if descriptionBox ~= nil then
 		Fields.initializeDescriptionCursorState(ec)
-		GF.UI.TrackEditBox(descriptionBox, "GameFontHighlightSmall")
+		GF.GFUI.TrackEditBox(descriptionBox, "GameFontHighlightSmall")
 		descriptionBox:HookScript("OnTextChanged", function(box, userTyped)
 			Fields.safeDescriptionTextChanged(box, userTyped)
 			CP:UpdateManageState()

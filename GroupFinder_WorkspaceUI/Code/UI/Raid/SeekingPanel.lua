@@ -1,7 +1,7 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-local UI, P = GF.UI, GF.RaidSeekingProtocol
+local UI, P = GF.GFUI, GF.RaidSeekingProtocol
 local S = GF.RAID_SEEKING_STYLE
 local FORM_STATE_EVENTS = {
 	GROUP_ROSTER_UPDATE = true, GROUP_JOINED = true, GROUP_LEFT = true,
@@ -1418,7 +1418,7 @@ function Panel:InitActivityScrollBar()
 	bar:SetPoint("BOTTOMRIGHT", self.activityCard, "BOTTOMRIGHT", -S.activityScrollRightInset, S.activityScrollEdgeInset)
 	bar:SetWidth(S.activityScrollBarWidth)
 	bar:SetFrameLevel(self.activityContent:GetFrameLevel() + 10)
-	UI.ApplyCommonScrollBarSkin(bar)
+	UI.ApplyCommonScrollBarSkin(bar, { sharedStepperFade = true })
 	bar:SetHideIfUnscrollable(false)
 	bar:SetInterpolateScroll(false)
 	bar:RegisterCallback("OnScroll", function(_, percentage)

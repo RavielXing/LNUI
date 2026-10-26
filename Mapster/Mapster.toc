@@ -17,12 +17,6 @@
 ## X-Curse-Project-ID: 14376
 ## X-WoWI-ID: 8306
 
-#@no-lib-strip@
-
-
-
-#@end-no-lib-strip@
-
 Locale\locale.xml
 
 Mapster.lua

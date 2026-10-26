@@ -17,6 +17,11 @@ local MESSAGE_FONT_SIZE = 14
 local ACTION_FONT_SIZE = 12
 local MESSAGE_LINE_SPACING = 4
 
+local function applyControlLayers(frame)
+	frame.acceptButton:SetFrameStrata("DIALOG")
+	frame.acceptButton:SetFrameLevel(frame:GetFrameLevel() + 20)
+end
+
 local function T(key, fallback)
 	local locale = GF.L or {}
 	return locale[key] or fallback or key
@@ -84,8 +89,8 @@ local function trySetAtlas(texture, atlas, useAtlasSize)
 	if not texture then
 		return false
 	end
-	if GF.UI and type(GF.UI.TrySetAtlas) == "function"
-		and GF.UI.TrySetAtlas(texture, atlas, useAtlasSize == true)
+	if GF.GFUI and type(GF.GFUI.TrySetAtlas) == "function"
+		and GF.GFUI.TrySetAtlas(texture, atlas, useAtlasSize == true)
 	then
 		return true
 	end
@@ -176,7 +181,7 @@ local function ensureFrame()
 	centerFrame(frame)
 	frame:Hide()
 
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if UI and type(UI.ApplyStaticPopupFrameArt) == "function" then
 		UI.ApplyStaticPopupFrameArt(frame)
 	end
@@ -256,6 +261,7 @@ local function ensureFrame()
 		frame:Hide()
 	end)
 	frame.acceptButton = button
+	applyControlLayers(frame)
 
 	if UI and type(UI.InstallPopupOpenAnimation) == "function" then
 		UI.InstallPopupOpenAnimation(frame, { preset = "dialog" })
@@ -311,6 +317,7 @@ function Dialog:Show(status, reason, automatic)
 	if frame.Raise then
 		frame:Raise()
 	end
+	applyControlLayers(frame)
 	self.status = status
 	self.shown = true
 	return frame:IsShown() == true

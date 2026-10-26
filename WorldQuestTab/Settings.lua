@@ -1178,14 +1178,6 @@ function _M.WQT_SettingsFrameMixin:Init()
 			end
 		end
 
-		-- do -- 
-		-- 	StartVersionCategory("");
-		-- 	AddSection(ChangelogSections.Intro, { });
-		-- 	AddSection(ChangelogSections.New, { });
-		-- 	AddSection(ChangelogSections.Changes, { });
-		-- 	AddSection(ChangelogSections.Fixes, { });
-		-- end
-
 		do -- 12.1.05
 			StartVersionCategory("12.1.05");
 			AddSection(ChangelogSections.Intro, {

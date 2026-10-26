@@ -8,7 +8,7 @@
 ## Category-zhCN: 团队
 ## Category-zhTW: 團隊
 ## Author: gaicas
-## Version: 3.0.13
+## Version: 3.1.1
 ## IconAtlas: shop-icon-housing-all-up
 ## Notes: Required workspace views for GroupFinder. Automatically enabled by the main addon; loaded on the first window action.
 ## Notes-zhCN: 魔兽集合石主界面的必需模块，包含寻找团队、创建招募、团本求组和大秘境等页面。主插件自动启用，首次打开主界面时加载。

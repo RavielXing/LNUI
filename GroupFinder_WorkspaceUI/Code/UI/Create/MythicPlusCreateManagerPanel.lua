@@ -620,13 +620,13 @@ function Panel:CreateHeader(host)
 	)
 	self.header:SetHeight(HEADER_H)
 	self.header:SetFrameLevel(host:GetFrameLevel() + 4)
-	if GF.UI.InstallBrowseHeaderChrome then
-		GF.UI.InstallBrowseHeaderChrome(self.header, {
+	if GF.GFUI.InstallBrowseHeaderChrome then
+		GF.GFUI.InstallBrowseHeaderChrome(self.header, {
 			backgroundInsetLeft = 0,
 		})
 	end
 
-	self.headerTitle = GF.UI.CreateFontString(
+	self.headerTitle = GF.GFUI.CreateFontString(
 		self.header,
 		"OVERLAY",
 		"GameFontNormal"
@@ -662,7 +662,7 @@ function Panel:CreateDungeonBlock(parent)
 	block:SetSize(PANEL_CONTENT_W, DUNGEON_BLOCK_H)
 	local titleInset = GF.MPLUS_LFG_SIDEBAR_SECTION_TITLE_INSET_X or 2
 
-	self.dungeonTitle = GF.UI.CreateFontString(
+	self.dungeonTitle = GF.GFUI.CreateFontString(
 		block,
 		"OVERLAY",
 		"GameFontNormal"
@@ -691,7 +691,7 @@ function Panel:CreateDungeonBlock(parent)
 	)
 	self.dungeonDropdownHost:SetSize(SIDEBAR_CONTROL_W, CONTROL_H)
 
-	self.dungeonDropdown = GF.UI.CreateDropdownButton(
+	self.dungeonDropdown = GF.GFUI.CreateDropdownButton(
 		self.dungeonDropdownHost
 	)
 	self.dungeonDropdown:SetAllPoints(self.dungeonDropdownHost)

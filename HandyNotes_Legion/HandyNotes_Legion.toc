@@ -8,13 +8,12 @@
 ## Category: 地图
 ## Category-zhCN: 地图
 ## Category-zhTW: 地圖
-## Version:166
+## Version:167
 ## Notes: Legion Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes
 ## X-Embeds: Ace3
 ## SavedVariables: HandyNotes_LegionDB
 
-embeds.xml
 core\core.xml
 plugin.xml

@@ -21,9 +21,6 @@
 ## X-Category: Quest
 ## X-Embeds: Ace3
 
-# Ace3 libraries are provided by the shared !!!Libs addon (LNui ecosystem).
-
-
 loc\localization_EN.lua
 loc\localization_CN.lua
 loc\localization_TW.lua

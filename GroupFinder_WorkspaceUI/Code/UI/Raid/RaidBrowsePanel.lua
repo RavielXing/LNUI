@@ -3,7 +3,7 @@ GF = GF.GF or GF
 
 GF.RaidBrowsePanel = {}
 local Panel = GF.RaidBrowsePanel
-local UI = GF.UI
+local UI = GF.GFUI
 local STYLE = GF.RAID_BROWSE_PANEL_STYLE
 local function text(key) return (GF.L or {})[key] or key end
 

@@ -52,8 +52,6 @@ function addonTable.Core.Initialize()
 
   addonTable.Core.MigrateSettings()
 
-  addonTable.Assets.Initialize()
-
   addonTable.CustomiseDialog.Initialize()
   addonTable.Designer.Initialize()
 
@@ -62,6 +60,18 @@ function addonTable.Core.Initialize()
   addonTable.State.UsingMasque = C_AddOns.IsAddOnLoaded("Masque") and addonTable.Config.Get(addonTable.Config.Options.USE_MASQUE)
 
   addonTable.Skins.Initialize()
+end
+
+-- lnui: 提前定义，避免在 163UI 运行时加载（登录已完成）时，
+-- 事件回调先于本文件末尾的定义执行，导致 "attempt to call a nil value"
+function addonTable.Core.GetCurrentDesign()
+  local spec = addonTable.Utilities.GetSpecID()
+  local assignment = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)[spec]
+  local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)
+  if not designs[spec] then
+    return
+  end
+  return designs[spec][assignment or addonTable.Constants.DefaultName]
 end
 
 local function TriggerUpdate()
@@ -143,14 +153,15 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   end
 end)
 
-local function PlayerLoginInitialization()
-  -- When loaded mid-session (e.g. toggled on from an addon manager while already
-  -- logged in), ContinueOnPlayerLogin runs this callback synchronously during
-  -- this file's load, before later TOC files (ApplyLayout.lua etc.) have defined
-  -- their functions. If any dependency is still missing, retry next frame so the
-  -- whole addon is loaded first.
+-- lnui: 163UI 在登录完成后勾选启用本插件时，登录已结束，
+-- ContinueOnPlayerLogin 会在本文件主代码块执行期间就同步调用回调，
+-- 而此时 GetCDMOrderAurasOnly(ApplyLayout.lua)、GetCurrentDesign(本文件末尾) 等
+-- 尚未定义，会直接报 "attempt to call a nil value" 并中断加载。
+-- 因此把回调主体延迟一帧执行：C_AddOns.LoadAddOn 是同步的，
+-- 等下一帧时钟回调时全部文件必然已加载完毕。
+local function OnPlayerLoginFinished()
   if not addonTable.Core.GetCDMOrderAurasOnly or not addonTable.Core.GetCurrentDesign then
-    C_Timer.After(0, PlayerLoginInitialization)
+    C_Timer.After(0, OnPlayerLoginFinished)
     return
   end
 
@@ -168,8 +179,7 @@ local function PlayerLoginInitialization()
   addonTable.Display.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.LayoutManagerNextMixin)
   addonTable.Designer.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.LayoutManagerMixin)
 end
-
-EventUtil.ContinueOnPlayerLogin(PlayerLoginInitialization)
+EventUtil.ContinueOnPlayerLogin(OnPlayerLoginFinished)
 
 local startupFrame = CreateFrame("Frame")
 startupFrame:RegisterEvent("VARIABLES_LOADED")
@@ -191,16 +201,6 @@ startupFrame:SetScript("OnEvent", function(_, eventName)
     addonTable.CallbackRegistry:TriggerEvent("Layout")
   end
 end)
-
-function addonTable.Core.GetCurrentDesign()
-  local spec = addonTable.Utilities.GetSpecID()
-  local assignment = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)[spec]
-  local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)
-  if not designs[spec] then
-    return
-  end
-  return designs[spec][assignment or addonTable.Constants.DefaultName]
-end
 
 function Coolinator_AddonCompartmentCallback()
   addonTable.CustomiseDialog.Toggle()

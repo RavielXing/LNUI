@@ -496,16 +496,16 @@ end
 function GF.ApplyPanelSkin(panelSkin)
 	local mainFrame = GF.MainFrame
 	local frame = mainFrame and (mainFrame.frame or mainFrame)
-	if not (frame and GF.UI and GF.UI.ApplyMainWindowBodySkin) then
+	if not (frame and GF.GFUI and GF.GFUI.ApplyMainWindowBodySkin) then
 		return false
 	end
 	if panelSkin == nil then
 		panelSkin = GF.GetPanelSkin()
 	end
 	local applied, resolvedSkin =
-		GF.UI.ApplyMainWindowBodySkin(frame, panelSkin)
-	if GF.UI.ApplySatellitePanelSkins then
-		GF.UI.ApplySatellitePanelSkins(panelSkin)
+		GF.GFUI.ApplyMainWindowBodySkin(frame, panelSkin)
+	if GF.GFUI.ApplySatellitePanelSkins then
+		GF.GFUI.ApplySatellitePanelSkins(panelSkin)
 	end
 	if GF.UsageGuideDialog and GF.UsageGuideDialog.RefreshTheme then
 		GF.UsageGuideDialog:RefreshTheme(panelSkin)
@@ -840,8 +840,8 @@ function GF.ApplyPanelScale(requestedScale)
 		end
 	end
 
-	if GF.UI and GF.UI.ApplySatelliteFrameScale then
-		local satellitesApplied = GF.UI.ApplySatelliteFrameScale(scale)
+	if GF.GFUI and GF.GFUI.ApplySatelliteFrameScale then
+		local satellitesApplied = GF.GFUI.ApplySatelliteFrameScale(scale)
 		if satellitesApplied == false then
 			appliedAll = false
 		end
@@ -964,7 +964,7 @@ function GF.ApplyFrameStrata(strata)
 			frame:SetFrameStrata(resolved)
 		end
 	end
-	if GF.UI and GF.UI.ApplySatelliteFrameLayers then
-		GF.UI.ApplySatelliteFrameLayers(resolved)
+	if GF.GFUI and GF.GFUI.ApplySatelliteFrameLayers then
+		GF.GFUI.ApplySatelliteFrameLayers(resolved)
 	end
 end

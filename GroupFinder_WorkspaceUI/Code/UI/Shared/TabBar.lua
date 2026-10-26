@@ -31,11 +31,11 @@ end
 
 local function refreshUnreadGlows(self)
 	local chat = GF.RaidSeekingChatService
-	if not (chat and chat.HasUnread and GF.UI.SetNativeTabUnread) then return end
+	if not (chat and chat.HasUnread and GF.GFUI.SetNativeTabUnread) then return end
 	local seek = self.tabs and self.tabs[GF.TAB_RAID_SEEK]
 	local square = self.tabs and self.tabs[GF.TAB_RAID_SQUARE]
-	if seek then GF.UI.SetNativeTabUnread(seek, chat:HasUnread("seeking")) end
-	if square then GF.UI.SetNativeTabUnread(square, chat:HasUnread("board")) end
+	if seek then GF.GFUI.SetNativeTabUnread(seek, chat:HasUnread("seeking")) end
+	if square then GF.GFUI.SetNativeTabUnread(square, chat:HasUnread("board")) end
 end
 
 function TB:Init(mainFrame, opts)
@@ -62,14 +62,14 @@ function TB:Init(mainFrame, opts)
 	local names = getTabNames()
 	local router = workspaceRouter()
 	for _, tabID in ipairs(router:GetAllTabIDs()) do
-		local tab = GF.UI.CreateNativeTabButton(self.tabsBar, names[tabID] or tostring(tabID), tabID)
+		local tab = GF.GFUI.CreateNativeTabButton(self.tabsBar, names[tabID] or tostring(tabID), tabID)
 		tab._gfUnreadGlowFrameLevel = unreadGlowFrameLevel
 		tab:SetID(tabID)
 		if (tabID == GF.TAB_MPLUS_CHARACTER
 			or tabID == GF.TAB_MPLUS_DUNGEON)
-			and GF.UI.InstallVersionedNewFeatureBadge
+			and GF.GFUI.InstallVersionedNewFeatureBadge
 		then
-			GF.UI.InstallVersionedNewFeatureBadge(tab, tab.Text, {
+			GF.GFUI.InstallVersionedNewFeatureBadge(tab, tab.Text, {
 				introducedInVersion = "2.1.6",
 				hideAtVersion = "2.1.7",
 			})
@@ -144,8 +144,8 @@ function TB:RefreshLocale()
 	end
 	local names = getTabNames(self:GetWorkspace())
 	for tabID, tab in pairs(self.tabs) do
-		if tab and GF.UI and GF.UI.SetNativeTabText then
-			GF.UI.SetNativeTabText(tab, names[tabID] or tostring(tabID))
+		if tab and GF.GFUI and GF.GFUI.SetNativeTabText then
+			GF.GFUI.SetNativeTabText(tab, names[tabID] or tostring(tabID))
 		end
 	end
 	self:RelayoutTabs()
@@ -162,8 +162,8 @@ end
 function TB:RefreshTabStates()
 	local current = self:GetCurrent()
 	for tabID, tab in pairs(self.tabs or {}) do
-		if tab and GF.UI.SetNativeTabSelected then
-			GF.UI.SetNativeTabSelected(tab, tabID == current)
+		if tab and GF.GFUI.SetNativeTabSelected then
+			GF.GFUI.SetNativeTabSelected(tab, tabID == current)
 			local enabled = self:IsTabAvailable(tabID)
 			if tab.SetEnabled then tab:SetEnabled(enabled and tabID ~= current) end
 			if not enabled and tab.Text then tab.Text:SetTextColor(0.5, 0.5, 0.5) end
@@ -192,8 +192,8 @@ function TB:Select(tabID, opts)
 			or (not self.mainFrame.IsUserVisible
 				and self.mainFrame.frame.IsShown
 				and self.mainFrame.frame:IsShown()))
-		and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("tab")
+		and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("tab")
 	end
 	if self.mainFrame and self.mainFrame.OnTabChanged then
 		self.mainFrame:OnTabChanged(tabID, opts)

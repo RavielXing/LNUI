@@ -31,10 +31,10 @@ local CATEGORY_SPECS = {
 		descriptionKeys = { "SET_SECTION_VISUAL_FONT_DESC" },
 		description = "Adjust window appearance, text, floating windows, and how you open GroupFinder.",
 		newFeature = {
-			featureID = "instanceGateway",
+			featureID = "applicantBubbles",
 			revision = 1,
-			introducedInVersion = "2.2.1",
-			hideAtVersion = "2.2.2",
+			-- User-requested callout: keep until explicitly withdrawn.
+			persistent = true,
 		},
 	},
 	party_list = {
@@ -295,6 +295,21 @@ local FIELD_SPECS = {
 			return writeRoot("showFloatButton", value == true)
 		end,
 		refresh = { "float-visibility" },
+	}),
+	applicantBubblesEnabled = rootField("applicantBubblesEnabled", "appearance", {
+		read = function()
+			local service = launcher()
+			if service and service.AreApplicantBubblesEnabled then return service:AreApplicantBubblesEnabled() end
+			local db = database()
+			return db ~= nil and db.applicantBubblesEnabled == true
+		end,
+		write = function(value)
+			local service = launcher()
+			if service and service.SetApplicantBubblesEnabled then service:SetApplicantBubblesEnabled(value == true)
+				return service:AreApplicantBubblesEnabled() end
+			return writeRoot("applicantBubblesEnabled", value == true)
+		end,
+		refresh = { "applicant-bubbles" },
 	}),
 	instanceGatewayEnabled = rootField("instanceGatewayEnabled", "appearance", {
 		read = function()
@@ -1066,6 +1081,12 @@ local OPTION_FACTORIES = {
 }
 
 local ACTION_SPECS = {
+	applicantBubbleEdit = {
+		available = function()
+			return GF.FloatingApplicantEditMode and GF.FloatingApplicantEditMode:CanOpen()
+		end,
+		run = function() return GF.FloatingApplicantEditMode:Open() end,
+	},
 	instanceGatewayEdit = {
 		available = function()
 			return GF.InstanceGatewayEditMode
@@ -1453,8 +1474,8 @@ local function validNewFeatureSpec(spec)
 		and spec.revision >= 1
 		and spec.revision < math.huge
 		and spec.revision == math.floor(spec.revision)
-		and type(spec.introducedInVersion) == "string"
-		and type(spec.hideAtVersion) == "string"
+		and (spec.persistent == true or (type(spec.introducedInVersion) == "string"
+			and type(spec.hideAtVersion) == "string"))
 end
 
 local function compareFeatureVersions(compare, left, right)
@@ -1491,6 +1512,7 @@ local function isNewFeatureVersionEligible(spec)
 end
 
 function Presenter:ShouldShowNewFeature(spec)
+	if validNewFeatureSpec(spec) and spec.persistent == true then return true end
 	-- Keep the native badge visible for the entire declared release window.
 	-- Setting interaction is intentionally not an acknowledgement signal.
 	return isNewFeatureVersionEligible(spec)
@@ -1550,6 +1572,10 @@ local REFRESH_STEPS = {
 	end,
 	["float-visibility"] = function()
 		invoke(GF.FloatButton, "Apply")
+	end,
+	["applicant-bubbles"] = function()
+		local floating = GF.FloatingApplicants
+		if floating and floating.launcher then floating:SyncVisibility(floating.launcher, floating.suspended) end
 	end,
 	["instance-gateway"] = function()
 		invoke(GF.InstanceGatewayService, "Refresh", "settings")

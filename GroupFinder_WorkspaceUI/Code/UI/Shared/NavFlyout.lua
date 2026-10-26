@@ -47,7 +47,7 @@ local function invoke(owner, methodName, ...)
 end
 
 local function playFlyoutOpenAnimation(panel, panelIndex)
-	if GF.UI and GF.UI.PlayPopupOpenAnimation then
+	if GF.GFUI and GF.GFUI.PlayPopupOpenAnimation then
 		local options = { preset = "flyout" }
 		if panel._anchorRow and panel._anchorRow._gfNavStandaloneAnchor then
 			-- Settle from the content side without crossing the divider.
@@ -59,7 +59,7 @@ local function playFlyoutOpenAnimation(panel, panelIndex)
 			options.translateX = 0
 			options.translateY = 9
 		end
-		GF.UI.PlayPopupOpenAnimation(panel, options)
+		GF.GFUI.PlayPopupOpenAnimation(panel, options)
 	end
 end
 
@@ -196,7 +196,7 @@ local function applyFlyoutPanelVisibleHeight(panel, height, resetScroll)
 	if resetScroll then
 		panel.scroll:SetVerticalScroll(0)
 	end
-	GF.UI.UpdateScrollFrame(panel.scroll)
+	GF.GFUI.UpdateScrollFrame(panel.scroll)
 	local range = panel.scroll.GetVerticalScrollRange and (panel.scroll:GetVerticalScrollRange() or 0) or 0
 	if range <= 0 then
 		panel.scroll:SetVerticalScroll(0)
@@ -477,7 +477,7 @@ local function measureLabelWidth(panel, text, refreshFont)
 		return 0
 	end
 	if not panel.measureLabel then
-		panel.measureLabel = GF.UI.CreateFontString(panel, "BACKGROUND", "GameFontNormal")
+		panel.measureLabel = GF.GFUI.CreateFontString(panel, "BACKGROUND", "GameFontNormal")
 		panel.measureLabel:Hide()
 	end
 	if refreshFont then
@@ -539,8 +539,8 @@ local function ensureFlyoutRowParts(row, prefix, drawLayer, subLevel)
 	end
 	local partsKey = prefix .. "Parts"
 	if not row[partsKey] then
-		if GF.UI and GF.UI.CreateRowBackgroundPieces then
-			row[partsKey] = GF.UI.CreateRowBackgroundPieces(row, drawLayer or "BORDER", subLevel or 2)
+		if GF.GFUI and GF.GFUI.CreateRowBackgroundPieces then
+			row[partsKey] = GF.GFUI.CreateRowBackgroundPieces(row, drawLayer or "BORDER", subLevel or 2)
 		else
 			row[partsKey] = {
 				left = row:CreateTexture(nil, drawLayer or "BORDER", nil, subLevel or 2),
@@ -571,10 +571,10 @@ end
 
 local function layoutFlyoutRowParts(row, prefix, insetX, drawLayer, subLevel)
 	local parts = ensureFlyoutRowParts(row, prefix, drawLayer, subLevel)
-	if not (parts and GF.UI and GF.UI.ApplyRowBackgroundPieces) then
+	if not (parts and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces) then
 		return
 	end
-	local _, layout = GF.UI.ApplyRowBackgroundPieces(row, parts, {
+	local _, layout = GF.GFUI.ApplyRowBackgroundPieces(row, parts, {
 		atlas = GF.NAV_FLYOUT_HIGHLIGHT_ATLAS or GF.ROW_BACKGROUND_ATLAS,
 		profile = GF.NAV_FLYOUT_ROW_BACKGROUND_PROFILE or ROW_STYLE.background,
 		mode = "full",
@@ -708,10 +708,10 @@ end
 
 local function showDisabledTooltip(owner, node, navTree)
 	local text = disabledTooltipText(node, navTree)
-	if not text or not (GF.UI and GF.UI.BeginGameTooltip) or not GameTooltip then
+	if not text or not (GF.GFUI and GF.GFUI.BeginGameTooltip) or not GameTooltip then
 		return false
 	end
-	GF.UI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetText(text, 1, 0.82, 0, 1, true)
 	GameTooltip:Show()
 	return true
@@ -719,10 +719,11 @@ end
 
 local function createFavoriteOrderButton(row, direction)
 	local button = CreateFrame("Button", nil, row)
-	if GF.UI and GF.UI.ApplyCommonArrowButtonSkin then
-		GF.UI.ApplyCommonArrowButtonSkin(button, direction, {
+	if GF.GFUI and GF.GFUI.ApplyCommonArrowButtonSkin then
+		GF.GFUI.ApplyCommonArrowButtonSkin(button, direction, {
 			hitSize = FAVORITE_REORDER_BUTTON_SIZE,
 			visualSize = 16,
+			sharedArrowFade = true,
 		})
 	else
 		button:SetSize(FAVORITE_REORDER_BUTTON_SIZE, FAVORITE_REORDER_BUTTON_SIZE)
@@ -737,10 +738,10 @@ local function createFavoriteOrderButton(row, direction)
 		end
 	end)
 	button:SetScript("OnEnter", function(owner)
-		if not (GF.UI and GF.UI.BeginGameTooltip and GameTooltip) then
+		if not (GF.GFUI and GF.GFUI.BeginGameTooltip and GameTooltip) then
 			return
 		end
-		GF.UI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
+		GF.GFUI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
 		local L = GF.L or {}
 		GameTooltip:SetText(direction < 0
 			and (L.FAVORITE_INSTANCE_MOVE_UP or "Move Up")
@@ -824,8 +825,8 @@ local function layoutFlyoutRow(row, n, navTree)
 		local iconSize = GF.FAVORITE_INSTANCE_ICON_SIZE or 14
 		local atlas = GF.FAVORITE_INSTANCE_ICON_ATLAS
 			or "campcollection-icon-star"
-		local hasIcon = GF.UI and GF.UI.SetAtlasFit
-			and GF.UI.SetAtlasFit(favoriteIcon, atlas, iconSize, iconSize)
+		local hasIcon = GF.GFUI and GF.GFUI.SetAtlasFit
+			and GF.GFUI.SetAtlasFit(favoriteIcon, atlas, iconSize, iconSize)
 		if hasIcon then
 			favoriteIcon:SetDesaturated(disabled)
 			favoriteIcon:SetAlpha(disabled and 0.55 or 1)
@@ -850,8 +851,8 @@ local function layoutFlyoutRow(row, n, navTree)
 	local loadingSpinner = row.loadingSpinner
 	local loadingLabelCentered = false
 	if n.navLoading == true then
-		if not loadingSpinner and GF.UI and GF.UI.CreatePendingSpinner then
-			loadingSpinner = GF.UI.CreatePendingSpinner(
+		if not loadingSpinner and GF.GFUI and GF.GFUI.CreatePendingSpinner then
+			loadingSpinner = GF.GFUI.CreatePendingSpinner(
 				row, FLYOUT_LOADING_SPINNER_SIZE)
 			row.loadingSpinner = loadingSpinner
 		end
@@ -861,13 +862,13 @@ local function layoutFlyoutRow(row, n, navTree)
 			loadingSpinner:ClearAllPoints()
 			loadingSpinner:SetPoint(
 				"RIGHT", label, "LEFT", -FLYOUT_LOADING_SPINNER_GAP, 0)
-			GF.UI.StartPendingSpinner(
+			GF.GFUI.StartPendingSpinner(
 				loadingSpinner, FLYOUT_LOADING_SPINNER_SIZE)
 			loadingLabelCentered = true
 		end
 	elseif loadingSpinner then
-		if GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(loadingSpinner)
+		if GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(loadingSpinner)
 		else
 			loadingSpinner:Hide()
 		end
@@ -962,8 +963,8 @@ local function createFlyoutGoldenDivider(parent, alpha)
 
 	local texture = slot:CreateTexture(nil, "ARTWORK")
 	local color = GF.HEADER_ACCENT_COLOR or { 1, 0.82, 0, 1 }
-	local hasAtlas = GF.UI and GF.UI.TrySetAtlas
-		and GF.UI.TrySetAtlas(texture, FLYOUT_GOLDEN_DIVIDER_ATLAS, true)
+	local hasAtlas = GF.GFUI and GF.GFUI.TrySetAtlas
+		and GF.GFUI.TrySetAtlas(texture, FLYOUT_GOLDEN_DIVIDER_ATLAS, true)
 	texture:ClearAllPoints()
 	if not hasAtlas then
 		texture:SetColorTexture(
@@ -1114,7 +1115,7 @@ local function ensureQuickSearchHeader(panel)
 	header:SetHeight(QUICK_SEARCH_HEADER_HEIGHT)
 	header:SetFrameLevel(panel:GetFrameLevel() + 3)
 
-	local title = GF.UI.CreateFontString(header, "OVERLAY", "GameFontNormal")
+	local title = GF.GFUI.CreateFontString(header, "OVERLAY", "GameFontNormal")
 	local clearSize = GF.NAV_QUICK_SEARCH_CLEAR_SIZE or 22
 	local titleInset = clearSize + (GF.NAV_QUICK_SEARCH_CLEAR_GAP or 4)
 	title:SetPoint("TOPLEFT", header, "TOPLEFT", titleInset, 0)
@@ -1160,12 +1161,12 @@ local function ensureQuickSearchHeader(panel)
 			and panel._quickSearchMode and not panel._favoriteSearchMode
 			and invoke(presenter(), "ClearQuickSearchHistory", panel)
 		then
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("check") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("check") end
 		end
 	end)
 	clearButton:SetScript("OnEnter", function(button)
-		if button:IsEnabled() and GF.UI and GF.UI.BeginGameTooltip and GameTooltip then
-			GF.UI.BeginGameTooltip(button, "ANCHOR_RIGHT")
+		if button:IsEnabled() and GF.GFUI and GF.GFUI.BeginGameTooltip and GameTooltip then
+			GF.GFUI.BeginGameTooltip(button, "ANCHOR_RIGHT")
 			GameTooltip:SetText((GF.L or {}).QUICK_SEARCH_CLEAR_HISTORY
 				or "Clear search history", 1, 0.82, 0, 1, true)
 			GameTooltip:Show()
@@ -1192,8 +1193,8 @@ local function ensureQuickSearchHeader(panel)
 		"TOPRIGHT", dividerTop, "BOTTOMRIGHT", 0,
 		-QUICK_SEARCH_TOP_DIVIDER_TO_BOX_GAP)
 	searchBox:SetHeight(QUICK_SEARCH_BOX_HEIGHT)
-	if GF.UI and GF.UI.StyleBrowseSearchBox then
-		GF.UI.StyleBrowseSearchBox(
+	if GF.GFUI and GF.GFUI.StyleBrowseSearchBox then
+		GF.GFUI.StyleBrowseSearchBox(
 			searchBox,
 			(GF.L or {}).QUICK_SEARCH_PLACEHOLDER or "Enter an instance name")
 	end
@@ -1271,7 +1272,7 @@ local function ensureFavoriteReorderFooter(panel)
 	divider:SetPoint("TOPLEFT", footer, "TOPLEFT", 0, 0)
 	divider:SetPoint("TOPRIGHT", footer, "TOPRIGHT", 0, 0)
 
-	local hint = GF.UI.CreateFontString(footer, "OVERLAY", "GameFontNormalSmall")
+	local hint = GF.GFUI.CreateFontString(footer, "OVERLAY", "GameFontNormalSmall")
 	hint:SetPoint(
 		"TOPLEFT", divider, "BOTTOMLEFT", 0,
 		-FAVORITE_REORDER_HINT_TOP_GAP)
@@ -1288,14 +1289,14 @@ local function ensureFavoriteReorderFooter(panel)
 		GF.Font.Track(hint, "GameFontNormalSmall")
 	end
 
-	local cancelButton = GF.UI.CreatePanelButton(
+	local cancelButton = GF.GFUI.CreatePanelButton(
 		footer, "", FAVORITE_REORDER_ACTION_BUTTON_WIDTH)
 	cancelButton:SetHeight(FAVORITE_REORDER_ACTION_BUTTON_HEIGHT)
 	cancelButton:SetPoint(
 		"TOPRIGHT", hint, "BOTTOM",
 		-(FAVORITE_REORDER_ACTION_BUTTON_GAP / 2),
 		-FAVORITE_REORDER_HINT_BUTTON_GAP)
-	local doneButton = GF.UI.CreatePanelButton(
+	local doneButton = GF.GFUI.CreatePanelButton(
 		footer, "", FAVORITE_REORDER_ACTION_BUTTON_WIDTH)
 	doneButton:SetHeight(FAVORITE_REORDER_ACTION_BUTTON_HEIGHT)
 	doneButton:SetPoint(
@@ -1689,8 +1690,8 @@ function NF:OnRowClick(row)
 		local owner = presenter()
 		activated = owner and owner:ActivateFlyoutRow(row) or false
 	end
-	if activated and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("check")
+	if activated and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("check")
 	end
 	return activated
 end
@@ -1813,8 +1814,8 @@ function NF:OpenRowContextMenu(row)
 	local motionRegistered = false
 	local menu = MenuUtil.CreateContextMenu(hitTarget, function(_, rootDescription)
 		rootDescription:SetTag("MENU_GROUPFINDER_FAVORITE_INSTANCE")
-		if GF.UI and GF.UI.InstallMenuOpenAnimation then
-			motionRegistered = GF.UI.InstallMenuOpenAnimation(
+		if GF.GFUI and GF.GFUI.InstallMenuOpenAnimation then
+			motionRegistered = GF.GFUI.InstallMenuOpenAnimation(
 				rootDescription,
 				{ preset = "menu", groupFinderOwned = true })
 		end
@@ -1831,9 +1832,9 @@ function NF:OpenRowContextMenu(row)
 		reorder:SetEnabled(navigation:GetFavoriteCount() > 1)
 	end)
 	if menu and not motionRegistered
-		and GF.UI and GF.UI.PlayPopupOpenAnimation
+		and GF.GFUI and GF.GFUI.PlayPopupOpenAnimation
 	then
-		GF.UI.PlayPopupOpenAnimation(
+		GF.GFUI.PlayPopupOpenAnimation(
 			menu,
 			{ preset = "menu", groupFinderOwned = true })
 	end
@@ -1910,8 +1911,8 @@ local function invalidateFlyoutRow(row)
 		row.favoriteIcon:Hide()
 	end
 	if row.loadingSpinner then
-		if GF.UI and GF.UI.StopPendingSpinner then
-			GF.UI.StopPendingSpinner(row.loadingSpinner)
+		if GF.GFUI and GF.GFUI.StopPendingSpinner then
+			GF.GFUI.StopPendingSpinner(row.loadingSpinner)
 		else
 			row.loadingSpinner:Hide()
 		end
@@ -1983,7 +1984,7 @@ local function createPanel(parent, index)
 	panel:Hide()
 	applyFlyoutPanelChrome(panel)
 
-	local scroll = GF.UI.CreateScrollFrame(panel, { rowHeight = GF.NAV_WHEEL_ROW_H or 28 })
+	local scroll = GF.GFUI.CreateScrollFrame(panel, { rowHeight = GF.NAV_WHEEL_ROW_H or 28 })
 	scroll:SetFrameLevel(panel:GetFrameLevel() + 2)
 	local content = CreateFrame("Frame", nil, scroll)
 	scroll:SetScrollChild(content)

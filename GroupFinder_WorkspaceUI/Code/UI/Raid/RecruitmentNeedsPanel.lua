@@ -11,7 +11,7 @@ function View:ShouldShow(panel)
 end
 
 function View:Create(panel)
-	return GF.UI.ClassSpecSelector:Create(panel.formBody, {
+	return GF.GFUI.ClassSpecSelector:Create(panel.formBody, {
 		titleKey = "RAID_REQUIRED_CLASSES",
 		emptySelectionHintKey = "RAID_REQUIRED_SPECS_EMPTY",
 		selectionHintKey = "RAID_REQUIRED_SPECS_POLICY_HINT",

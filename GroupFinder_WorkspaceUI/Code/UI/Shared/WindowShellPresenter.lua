@@ -2183,9 +2183,9 @@ function Presenter:FinishFirstPresentationGate(ticket, completed)
 		if state.restartDrawerPopup == true
 			and not (windowMotion and windowMotion.active)
 			and isFrameShown(state.drawerFrame)
-			and GF.UI and GF.UI.PlayPopupOpenAnimation
+			and GF.GFUI and GF.GFUI.PlayPopupOpenAnimation
 		then
-			pcall(GF.UI.PlayPopupOpenAnimation, state.drawerFrame,
+			pcall(GF.GFUI.PlayPopupOpenAnimation, state.drawerFrame,
 				state.drawerFrame._gfPopupOpenMotionOptions)
 		end
 	end
@@ -2331,8 +2331,8 @@ function Presenter:ShowFrame(route)
 		end
 	end
 	local motion = frame._gfWindowMotion
-	if not motion and GF.UI.InstallWindowFloatMotion then
-		motion = GF.UI.InstallWindowFloatMotion(frame, {
+	if not motion and GF.GFUI.InstallWindowFloatMotion then
+		motion = GF.GFUI.InstallWindowFloatMotion(frame, {
 			multiplyAlpha = true,
 			isPaused = function() return self._firstPresentationGate ~= nil end,
 			hideImmediately = function()
@@ -2342,7 +2342,7 @@ function Presenter:ShowFrame(route)
 	end
 	local returning = self._everShown == true
 	self._everShown = true
-	GF.UI.ApplySettingsFrameChrome(
+	GF.GFUI.ApplySettingsFrameChrome(
 		frame, (GF.L or {}).ADDON_NAME or "GroupFinder")
 	invoke(view, "RefreshRecruitEyeLogo")
 	if not GF.navTree and not returning then
@@ -2389,8 +2389,8 @@ function Presenter:ShowFrame(route)
 	end
 	if not wasShown and self._suppressNextShowSound then
 		self._suppressNextShowSound = nil
-	elseif not wasShown and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("open")
+	elseif not wasShown and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("open")
 	end
 	invoke(view, "SetZoneListenerEnabled", true)
 	if not wasShown then
@@ -2445,8 +2445,8 @@ function Presenter:OnViewHidden()
 		self:ApplyHideSideEffects()
 		if self._suppressNextHideSound then
 			self._suppressNextHideSound = nil
-		elseif GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("close")
+		elseif GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("close")
 		end
 	end
 	invoke(GF.FloatButton, "RefreshAlert")

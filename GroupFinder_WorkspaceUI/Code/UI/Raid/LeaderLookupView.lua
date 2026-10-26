@@ -88,7 +88,7 @@ end
 
 function View.Create(panel, parent)
 	local self = setmetatable({ panel = panel }, View)
-	local style, ui = GF.RAID_LEADER_LOOKUP_STYLE, GF.UI
+	local style, ui = GF.RAID_LEADER_LOOKUP_STYLE, GF.GFUI
 	local frame = CreateFrame("Frame", nil, parent)
 	self.frame = frame
 	frame:Hide()

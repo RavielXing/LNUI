@@ -43,7 +43,12 @@ local function resizeForText(frame)
 end
 
 local function playNoticeSound()
-	if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+	local soundPath = GF.TOP_NOTICE_TOAST_SOUND
+	if type(PlaySoundFile) == "function"
+		and type(soundPath) == "string" and soundPath ~= ""
+	then
+		pcall(PlaySoundFile, soundPath, "Master")
+	end
 end
 
 local function formatText(template, ...)
@@ -83,7 +88,7 @@ local function ensureFrame()
 	if Dialog.frame then
 		return Dialog.frame
 	end
-	local UI = GF.UI
+	local UI = GF.GFUI
 	if not (UI and UI.CreateSatelliteSettingsFrame
 		and UI.CreatePlayerContextDialogContentHost
 		and UI.CreatePanelButton)
@@ -184,7 +189,7 @@ local function present(projection)
 	local L = GF.L or {}
 	local shouldCenter = not frame:IsShown()
 		or frame._projectionToken ~= current.token
-	GF.UI.ApplySettingsFrameChrome(
+	GF.GFUI.ApplySettingsFrameChrome(
 		frame,
 		L.MPLUS_KEYSTONE_ROTATION_DIALOG_TITLE or "钥石置换提醒")
 	local rawDungeonName = current.ownedDungeonName
@@ -222,13 +227,13 @@ local function present(projection)
 		(frame.ackButton:GetWidth() or 72) - 12)
 	frame._projectionToken = current.token
 	if shouldCenter then
-		GF.UI.PresentSatelliteFrame(frame, {
+		GF.GFUI.PresentSatelliteFrame(frame, {
 			centerOnUIParent = true,
 			offsetY = 20,
 		})
 	else
-		if GF.UI.ApplyBodyBackground then
-			GF.UI.ApplyBodyBackground(frame)
+		if GF.GFUI.ApplyBodyBackground then
+			GF.GFUI.ApplyBodyBackground(frame)
 		end
 		frame:Show()
 	end

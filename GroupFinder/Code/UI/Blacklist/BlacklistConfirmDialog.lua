@@ -5,6 +5,14 @@ GF.BlacklistConfirmDialog = Dialog
 
 local STYLE = GF.PLAYER_MANAGEMENT_CONFIRM_STYLE
 
+local function applyControlLayers(dialog)
+	local level = dialog:GetFrameLevel() + 20
+	dialog.YesButton:SetFrameStrata(STYLE.frameStrata)
+	dialog.YesButton:SetFrameLevel(level)
+	dialog.NoButton:SetFrameStrata(STYLE.frameStrata)
+	dialog.NoButton:SetFrameLevel(level)
+end
+
 local function T(key, fallback)
 	local locale = GF.L or {}
 	return locale[key] or fallback or key
@@ -40,7 +48,7 @@ local function setMainWindowAlpha(dialog, transparent)
 	if not mainFrame then return end
 	if transparent and controller.CanApplyPresentationAlpha
 		and not controller:CanApplyPresentationAlpha() then return end
-	GF.UI.SetPanelDimmed(mainFrame, dialog, transparent)
+	GF.GFUI.SetPanelDimmed(mainFrame, dialog, transparent)
 end
 
 local function layoutDialog(dialog)
@@ -112,8 +120,8 @@ local function refreshDialogLocale(dialog)
 end
 
 local function playCheckSound()
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("check")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("check")
 	end
 end
 
@@ -129,8 +137,8 @@ local function createDialog()
 	dialog:SetToplevel(true)
 	dialog:EnableMouse(true)
 	dialog:Hide()
-	if GF.UI and GF.UI.ApplyStaticPopupFrameArt then
-		GF.UI.ApplyStaticPopupFrameArt(dialog)
+	if GF.GFUI and GF.GFUI.ApplyStaticPopupFrameArt then
+		GF.GFUI.ApplyStaticPopupFrameArt(dialog)
 	end
 	dialog.Icon = dialog:CreateTexture(nil, "ARTWORK")
 	dialog.Icon:SetSize(STYLE.iconSize, STYLE.iconSize)
@@ -142,11 +150,11 @@ local function createDialog()
 	dialog.Message:SetWordWrap(true)
 	dialog.Message:SetNonSpaceWrap(true)
 	dialog.Message:SetMaxLines(0)
-	dialog.YesButton = GF.UI.CreatePanelButton(
+	dialog.YesButton = GF.GFUI.CreatePanelButton(
 		dialog, T("BLOCKLIST_CONFIRM_YES", "Yes"), STYLE.buttonWidth)
 	dialog.YesButton:SetSize(STYLE.buttonWidth, STYLE.buttonHeight)
 	applyButtonFontSize(dialog.YesButton, STYLE.buttonFontSize)
-	dialog.NoButton = GF.UI.CreatePanelButton(
+	dialog.NoButton = GF.GFUI.CreatePanelButton(
 		dialog, T("BLOCKLIST_CONFIRM_NO", "No"), STYLE.buttonWidth)
 	dialog.NoButton:SetSize(STYLE.buttonWidth, STYLE.buttonHeight)
 	applyButtonFontSize(dialog.NoButton, STYLE.buttonFontSize)
@@ -170,6 +178,7 @@ local function createDialog()
 	dialog:SetScript("OnShow", function(self)
 		layoutDialog(self)
 		setMainWindowAlpha(self, true)
+		applyControlLayers(self)
 		if self.EnableKeyboard then
 			self:EnableKeyboard(true)
 		end
@@ -195,9 +204,10 @@ local function createDialog()
 			self:Hide()
 		end
 	end)
-	if GF.UI and GF.UI.InstallPopupOpenAnimation then
-		GF.UI.InstallPopupOpenAnimation(dialog, { preset = STYLE.animationPreset })
+	if GF.GFUI and GF.GFUI.InstallPopupOpenAnimation then
+		GF.GFUI.InstallPopupOpenAnimation(dialog, { preset = STYLE.animationPreset })
 	end
+	applyControlLayers(dialog)
 	return dialog
 end
 
@@ -221,6 +231,7 @@ function Dialog:Show(options)
 	if dialog.Raise then
 		dialog:Raise()
 	end
+	applyControlLayers(dialog)
 	return true
 end
 

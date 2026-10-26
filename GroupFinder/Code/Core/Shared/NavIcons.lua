@@ -124,7 +124,7 @@ local function navTextColor(row, disabled, selected, hover, dimmed)
 end
 
 local function setNavExpanderBackgroundState(texture, visualState)
-	GF.UI.SetCommonSmallButtonVisualState(texture, visualState)
+	GF.GFUI.SetCommonSmallButtonVisualState(texture, visualState)
 end
 
 local function setNavExpanderGlyphTexCoord(texture, coords)
@@ -155,7 +155,7 @@ local function setupNavExpander(row)
 		row.expander = CreateFrame("Button", nil, row)
 		row.expander:SetFrameLevel(row:GetFrameLevel())
 		row.expander:SetSize(NAV_EXPANDER_SIZE, NAV_EXPANDER_SIZE)
-		local skin = GF.UI.ApplyCommonSmallButtonSkin(row.expander, row.expanderGlyph, { transitionDuration = 0 })
+		local skin = GF.GFUI.ApplyCommonSmallButtonSkin(row.expander, row.expanderGlyph, { transitionDuration = 0 })
 		skin.background:SetDrawLayer("OVERLAY", 3)
 		row.expander:EnableMouse(false)
 		row.expander:SetMotionScriptsWhileDisabled(false)

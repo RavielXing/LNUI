@@ -38,6 +38,19 @@ local ITEM_UPGRADE_WIDTH_TEXT = {
     [3] = "6/6",
 }
 
+-- 赛季晋升锻造数据库 (S1: 晋升虚空铸造 / S2: 晋升毒液铸造)
+-- key   = 物品链接中的 bonusID
+-- tier  = "myth"(史诗) / "hero"(英雄)
+-- iconItemID = 用于显示图标的物品ID (通过 C_Item.GetItemIconByID 取图标)
+local ASCENSION_FORGING_DATABASE = {
+    -- 至暗之夜S1: 晋升虚空铸造
+    [13654] = { tier = "myth", iconItemID = 268552 },   -- 史诗
+    [13653] = { tier = "hero", iconItemID = 268552 },   -- 英雄
+    -- 至暗之夜S2: 晋升毒液锻造 (史诗/英雄 bonusID, 图标物品ID = 280562)
+    [12856] = { tier = "myth", iconItemID = 280562 },   -- 史诗 (已确认: 锻造件对比 12852 → 12856)
+    [12855] = { tier = "hero", iconItemID = 280562 },   -- 英雄 (按S1规律 史诗-1 推断, 待英雄锻造件验证)
+}
+
 local STAT_ICONS_STYLE = {
     ["Armory"] = {
         { type = "texture", r = 224/255, g =  28/255, b =  28/255, texture = "Interface\\AddOns\\ItemInfoOverlay\\Media\\icon\\stats_Armory\\crit.png", border = true },
@@ -280,7 +293,8 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
             else
                 self.ItemUpgrade:SetText("["..ITEM_UPGRADE_WIDTH_TEXT[Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK_STYLE)].."]")
             end
-            itemUpgradeWidth = self.ItemUpgrade:GetUnboundedStringWidth()
+            -- +20: 为晋升锻造图标(16px)预留宽度, 避免内容超出框架
+            itemUpgradeWidth = self.ItemUpgrade:GetUnboundedStringWidth() + 20
             self.ItemUpgrade:SetText(temp)
         end
 
@@ -306,6 +320,30 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         end
         self.ItemLink:SetWidth(itemLinkWidth)
     end
+end
+
+-- 检测物品是否属于赛季晋升锻造 (返回 ASCENSION_FORGING_DATABASE 中的数据或 nil)
+local function GetAscensionForging(itemLink)
+    local itemLinkData = Utils.GetItemLinkDataTable(itemLink)
+    if itemLinkData and itemLinkData.bonusIDs then
+        for _, bonusID in pairs(itemLinkData.bonusIDs) do
+            local forging = ASCENSION_FORGING_DATABASE[bonusID]
+            if forging then
+                return forging
+            end
+        end
+    end
+end
+
+-- 生成晋升锻造图标文本 (|T图标:16:16:0:0|t ), 非锻造装备返回空串
+local function GetAscensionIconText(forging)
+    if forging then
+        local icon = C_Item.GetItemIconByID(forging.iconItemID)
+        if icon then
+            return "|T"..icon..":16:16:0:0|t "
+        end
+    end
+    return ""
 end
 
 function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, itemLink, itemLevel)
@@ -337,7 +375,19 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
 
         if Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) then
             local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
-            if itemUpgradeInfo and itemUpgradeInfo.trackString then
+
+            -- 赛季晋升锻造检测 (S1: 晋升虚空铸造 / S2: 晋升毒液铸造)
+            local ascensionForging = GetAscensionForging(itemLink)
+            local ascensionIconText = GetAscensionIconText(ascensionForging)
+
+            if ascensionForging then
+                -- 晋升锻造装备: [史诗]/[英雄] + 图标 (图标在文字后, 不显示轨道等级)
+                -- 装备名用窄宽度, 让 [史诗]+图标 落在面板内预留的升级区, 避免超出框架
+                -- 文字不加前导空格, 与上下行 [神话 6/6] 的 "[" 对齐
+                self.ItemLink:SetWidth(itemLinkWidth)
+                local ascensionText = ascensionForging.tier == "myth" and "[史诗] " or "[英雄] "
+                self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(ascensionText, itemLink)..ascensionIconText)
+            elseif itemUpgradeInfo and itemUpgradeInfo.trackString then
                 self.ItemLink:SetWidth(itemLinkWidth)
 
                 local level = itemUpgradeInfo.currentLevel.."/"..itemUpgradeInfo.maxLevel
@@ -363,6 +413,7 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
                     itemUpgradeText = "["..itemUpgradeText.."]"
                 end
 
+                -- 普通升级路线: 只显示轨道文字
                 self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(itemUpgradeText, itemLink))
             elseif string.find(itemLink, "|A:") then
                 -- 分离制造物品的品质图标

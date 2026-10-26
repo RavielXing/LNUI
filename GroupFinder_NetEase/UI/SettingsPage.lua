@@ -74,7 +74,7 @@ function Page:Build(SP, context)
 		end
 		item = {}
 		item.icon = row:CreateTexture(nil, "ARTWORK")
-		item.body = GF.UI.CreateFontString(
+		item.body = GF.GFUI.CreateFontString(
 			row, "OVERLAY", "GameFontHighlightSmall")
 		item.body:SetJustifyH("LEFT")
 		item.body:SetJustifyV("TOP")
@@ -358,8 +358,8 @@ function Page:Build(SP, context)
 			and anchorControl:GetWidth() or OPTIONS_CHECK_BUTTON_SIZE
 		local statusGlyphCenterX = math.max(0, anchorWidth or 0) / 2
 		local statusSpinner
-		if GF.UI and type(GF.UI.CreatePendingSpinner) == "function" then
-			statusSpinner = GF.UI.CreatePendingSpinner(control, 18)
+		if GF.GFUI and type(GF.GFUI.CreatePendingSpinner) == "function" then
+			statusSpinner = GF.GFUI.CreatePendingSpinner(control, 18)
 			if statusSpinner then
 				statusSpinner:SetPoint(
 					"CENTER", control, "LEFT", statusGlyphCenterX, 0)
@@ -374,7 +374,7 @@ function Page:Build(SP, context)
 			TextureKitConstants
 				and TextureKitConstants.IgnoreAtlasSize)
 		statusDot:SetDesaturated(true)
-		local statusRefreshButton = GF.UI.CreatePanelButton(
+		local statusRefreshButton = GF.GFUI.CreatePanelButton(
 			control,
 			(GF.L and GF.L.SET_NETEASE_API_STATUS_REFRESH) or "重新查询",
 			GF.NETEASE_API_STATUS_BUTTON_W)
@@ -401,7 +401,7 @@ function Page:Build(SP, context)
 			nil,
 			fitStatusRefreshButton)
 
-		local statusText = GF.UI.CreateFontString(
+		local statusText = GF.GFUI.CreateFontString(
 			control, "OVERLAY", "GameFontHighlightSmall")
 		statusText:SetPoint("LEFT", statusDot, "RIGHT", 6, 0)
 		statusText:SetPoint("RIGHT", statusRefreshButton, "LEFT", -12, 0)
@@ -474,20 +474,20 @@ function Page:Build(SP, context)
 				statusDot:Hide()
 				statusText:Hide()
 				if statusSpinner and row:IsShown()
-					and GF.UI
-					and type(GF.UI.StartPendingSpinner) == "function"
+					and GF.GFUI
+					and type(GF.GFUI.StartPendingSpinner) == "function"
 				then
-					GF.UI.StartPendingSpinner(statusSpinner, 18)
+					GF.GFUI.StartPendingSpinner(statusSpinner, 18)
 				end
 				return
 			end
 			statusRefreshButton:SetText(
 				locale.SET_NETEASE_API_STATUS_REFRESH or "重新查询")
 			fitStatusRefreshButton(statusRefreshButton)
-			if statusSpinner and GF.UI
-				and type(GF.UI.StopPendingSpinner) == "function"
+			if statusSpinner and GF.GFUI
+				and type(GF.GFUI.StopPendingSpinner) == "function"
 			then
-				GF.UI.StopPendingSpinner(statusSpinner)
+				GF.GFUI.StopPendingSpinner(statusSpinner)
 			end
 			statusDot:Show()
 			statusText:Show()
@@ -564,10 +564,10 @@ function Page:Build(SP, context)
 		end)
 		row:SetScript("OnHide", function()
 			stopStatusTicker()
-			if statusSpinner and GF.UI
-				and type(GF.UI.StopPendingSpinner) == "function"
+			if statusSpinner and GF.GFUI
+				and type(GF.GFUI.StopPendingSpinner) == "function"
 			then
-				GF.UI.StopPendingSpinner(statusSpinner)
+				GF.GFUI.StopPendingSpinner(statusSpinner)
 			end
 		end)
 		refreshStatus()

@@ -14,7 +14,4 @@
 ## LoadOnDemand: true
 ## Group: ShadowedUnitFrames
 
-#@no-lib-strip@
-#@end-no-lib-strip@
-
 config.lua

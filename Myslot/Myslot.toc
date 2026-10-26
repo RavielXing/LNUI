@@ -26,9 +26,6 @@
 ## SavedVariables: MyslotExports
 ## SavedVariablesPerCharacter: MyslotSettings
 
-
-
-
 libs\base64.lua
 libs\crc32.lua
 libs\lua-pb\lua-pb.xml

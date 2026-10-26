@@ -2,8 +2,8 @@ local _, GF = ...
 GF = GF.GF or GF
 
 local View = {}
-GF.UI.ClassSpecSelector = View
-local UI = GF.UI
+GF.GFUI.ClassSpecSelector = View
+local UI = GF.GFUI
 local STYLE = GF.RAID_RECRUITMENT_NEEDS_STYLE
 local ROLES = {
 	{ role = "TANK", label = "MPLUS_ROLE_TANK_TITLE" },

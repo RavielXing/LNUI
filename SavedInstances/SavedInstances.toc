@@ -22,7 +22,6 @@
 ## LoadManagers: AddonLoader
 
 # external code + initialization
-embeds.xml
 Init.lua
 Locales\Locale.lua
 

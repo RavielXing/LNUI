@@ -5,6 +5,7 @@ GF.LauncherStateService = Service
 
 Service.SURFACE_MINIMAP = "minimap"
 Service.SURFACE_FLOAT = "float"
+Service.SURFACE_APPLICANTS = "applicants"
 
 Service.INTENT_NONE = "none"
 Service.INTENT_OPEN_BROWSE = "open-browse"
@@ -232,6 +233,45 @@ function Service:SetFloatPosition(point, relativePoint, offsetX, offsetY, reason
 end
 
 Service.SaveFloatPosition = Service.SetFloatPosition
+
+function Service:AreApplicantBubblesEnabled()
+	local db = getDatabase()
+	return db ~= nil and db.applicantBubblesEnabled == true
+end
+
+function Service:SetApplicantBubblesEnabled(enabled)
+	local db = getDatabase()
+	if not db then return false end
+	enabled = enabled == true
+	local changed = self:AreApplicantBubblesEnabled() ~= enabled
+	db.applicantBubblesEnabled = enabled
+	if changed then self:NotifyChanged("applicant-visibility", self.SURFACE_APPLICANTS) end
+	return changed
+end
+
+-- Screen fractions describe the first single-card preview's top-left corner.
+-- An unset position follows the launcher with permanent space for its tooltip.
+function Service:GetApplicantLayout()
+	local db = getDatabase() or {}
+	local x, y = toFiniteNumber(db.applicantBubbleX), toFiniteNumber(db.applicantBubbleY)
+	if not x or not y then x, y = nil, nil end
+	return { x = x and math.max(0, math.min(1, x)), y = y and math.max(0, math.min(1, y)),
+		growth = db.applicantBubbleGrowth == "UP" and "UP" or "DOWN" }
+end
+
+function Service:SetApplicantLayout(layout)
+	local db = getDatabase()
+	if not db or type(layout) ~= "table" then return false end
+	local x, y = toFiniteNumber(layout.x), toFiniteNumber(layout.y)
+	if not x or not y then x, y = nil, nil end
+	x, y = x and math.max(0, math.min(1, x)), y and math.max(0, math.min(1, y))
+	local growth = layout.growth == "UP" and "UP" or "DOWN"
+	local changed = db.applicantBubbleX ~= x or db.applicantBubbleY ~= y
+		or (db.applicantBubbleGrowth or "DOWN") ~= growth
+	db.applicantBubbleX, db.applicantBubbleY, db.applicantBubbleGrowth = x, y, growth
+	if changed then self:NotifyChanged("applicant-layout", self.SURFACE_APPLICANTS) end
+	return changed
+end
 
 function Service:ClearFloatPosition(reason)
 	local database = getDatabase()

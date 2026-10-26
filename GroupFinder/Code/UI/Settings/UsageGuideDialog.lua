@@ -95,6 +95,7 @@ UGD.AUTHOR_WHISPER_TARGET = UGD.AUTHOR_CHARACTER
 	.. "-" .. UGD.AUTHOR_REALM
 
 local NOTICE_CATEGORY_ORDER = {
+	"thanks",
 	"renamed",
 	"new",
 	"fixed",
@@ -104,6 +105,12 @@ local NOTICE_CATEGORY_ORDER = {
 }
 
 local NOTICE_CATEGORY_PREFIXES = {
+	thanks = {
+		"致谢：",
+		"致謝：",
+		"Thanks:",
+		"Благодарности:",
+	},
 	renamed = {
 		"更名：",
 		"Renamed:",
@@ -183,7 +190,7 @@ local function getAddonVersion()
 	if type(version) == "string" and version ~= "" then
 		return version
 	end
-	return "3.0.13"
+	return "3.1.1"
 end
 
 local function setFont(fs, template, size, flags)
@@ -263,7 +270,7 @@ local function showSystemTitle(f)
 end
 
 local function createText(parent, template, size, color, flags)
-	local fs = GF.UI.CreateFontString(parent, "ARTWORK", template or "GameFontHighlight")
+	local fs = GF.GFUI.CreateFontString(parent, "ARTWORK", template or "GameFontHighlight")
 	setFont(fs, template or "GameFontHighlight", size or 12, flags or "")
 	colorText(fs, color or STYLE.BODY_TEXT)
 	return fs
@@ -335,8 +342,8 @@ function AboutCard.CreateSurface(panel)
 	end
 	function art:Refresh()
 		local spec = GF.ABOUT_STYLE.frame
-		local info = GF.UI.GetNativeAtlasInfo(GF.MYTHIC_PLUS_FRAME_ATLASES.border)
-		local edges = GF.UI.ApplyControlFrameBorder(panel, {
+		local info = GF.GFUI.GetNativeAtlasInfo(GF.MYTHIC_PLUS_FRAME_ATLASES.border)
+		local edges = GF.GFUI.ApplyControlFrameBorder(panel, {
 			atlas = GF.MYTHIC_PLUS_FRAME_ATLASES.border, atlasInfo = info,
 			sliceRatios = { left = spec.sourceCap / spec.sourceWidth, right = 1 - spec.sourceCap / spec.sourceWidth,
 				top = spec.sourceCap / spec.sourceHeight, bottom = 1 - spec.sourceCap / spec.sourceHeight },
@@ -431,7 +438,7 @@ local function createAboutHeading(panel)
 end
 
 local function createAboutScroll(panel, left, right, top, bottom)
-	local scroll = GF.UI.CreateScrollFrame(panel, { rowHeight = 24 })
+	local scroll = GF.GFUI.CreateScrollFrame(panel, { rowHeight = 24 })
 	scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", left, -top)
 	-- This card has fixed logical dimensions. Resolve its viewport even while
 	-- the dialog is hidden and has not yet been anchored to the main window.
@@ -439,7 +446,7 @@ local function createAboutScroll(panel, left, right, top, bottom)
 	local body = CreateFrame("Frame", nil, scroll)
 	body:SetSize(panel:GetWidth() - left - right, 1)
 	scroll:SetScrollChild(body)
-	local bar = GF.UI.BindMinimalScrollBar(scroll, GF.ABOUT_STYLE.info.scrollBarGap, panel, true)
+	local bar = GF.GFUI.BindMinimalScrollBar(scroll, GF.ABOUT_STYLE.info.scrollBarGap, panel, true)
 	bar:SetWidth(8)
 	-- Own visibility from measured content, not native subpixel range noise.
 	bar._gfHideIfUnscrollable = nil
@@ -447,10 +454,10 @@ local function createAboutScroll(panel, left, right, top, bottom)
 	bar:SetScrollAllowed(false)
 	bar:Hide()
 	scroll._gfWheelAllow = function() return scroll._gfInfoScrollable == true end
-	GF.UI.BindSmoothWheelScrolling(scroll)
-	GF.UI.BindSmoothWheelScrollBar(scroll, bar)
-	if GF.UI.BindScrollFrameEdgeFade then
-		GF.UI.BindScrollFrameEdgeFade(scroll, body, GF.SETTINGS_SCROLL_EDGE_FADE)
+	GF.GFUI.BindSmoothWheelScrolling(scroll)
+	GF.GFUI.BindSmoothWheelScrollBar(scroll, bar)
+	if GF.GFUI.BindScrollFrameEdgeFade then
+		GF.GFUI.BindScrollFrameEdgeFade(scroll, body, GF.SETTINGS_SCROLL_EDGE_FADE)
 	end
 	return scroll, body, bar
 end
@@ -465,7 +472,7 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 	viewport:SetClipsChildren(true)
 	viewport:SetPoint("TOPLEFT", panel.HeadingBackground, "BOTTOMLEFT",
 		horizontalInset - GF.ABOUT_STYLE.headingInset - outset, 0)
-	local scroll = GF.UI.CreateScrollFrame(viewport, { rowHeight = GF.SETTINGS_WHEEL_ROW_H })
+	local scroll = GF.GFUI.CreateScrollFrame(viewport, { rowHeight = GF.SETTINGS_WHEEL_ROW_H })
 	-- Extend only the decoration clip; input geometry and text width stay put.
 	if outset > 0 then
 		scroll:SetPoint("TOPLEFT", viewport, "TOPLEFT", outset, 0)
@@ -488,7 +495,7 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 		body:SetPoint("TOPLEFT", viewport, "TOPLEFT", outset, 0)
 	end
 	scroll:SetScrollChild(extent)
-	local bar = GF.UI.BindMinimalScrollBar(scroll, GF.SETTINGS_SCROLLBAR_GAP, panel, true)
+	local bar = GF.GFUI.BindMinimalScrollBar(scroll, GF.SETTINGS_SCROLLBAR_GAP, panel, true)
 	bar:SetWidth(GF.SETTINGS_SCROLLBAR_WIDTH)
 	bar:ClearAllPoints()
 	bar:SetPoint("TOPRIGHT", panel.HeadingBackground, "BOTTOMRIGHT",
@@ -532,7 +539,7 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 		if extent ~= body then extent:SetSize(width, height) end
 		local range = math.max(0, height - scroll:GetHeight())
 		if scroll:GetVerticalScroll() > range then scroll:SetVerticalScroll(range) end
-		GF.UI.UpdateScrollFrame(scroll)
+		GF.GFUI.UpdateScrollFrame(scroll)
 		self:RefreshEdgeFade()
 	end
 
@@ -547,7 +554,7 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 		self.scrollable = self.layout(self.fullWidth) > self.viewportHeight
 			+ GF.PLAYER_MANAGEMENT_STYLE.scrollBarOverflowEpsilon
 		if reset then
-			GF.UI.CancelSmoothWheelScrolling(scroll)
+			GF.GFUI.CancelSmoothWheelScrolling(scroll)
 			scroll:SetVerticalScroll(0)
 		end
 		bar:SetScrollAllowed(self.scrollable)
@@ -557,7 +564,7 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 	end
 
 	view:LayoutAtInset(0)
-	view.dynamic = GF.UI.BindDynamicScrollBar(scroll, bar, {
+	view.dynamic = GF.GFUI.BindDynamicScrollBar(scroll, bar, {
 		gutter = math.max(0, GF.SETTINGS_VISIBLE_CONTENT_INSET_R - horizontalInset),
 		duration = GF.PLAYER_MANAGEMENT_STYLE.scrollBarDuration,
 		isScrollable = function() return view.scrollable == true end,
@@ -573,8 +580,8 @@ function AboutCard.CreateScroll(panel, horizontalInset, edgeFadeLength, backgrou
 			or view.viewportHeight ~= viewport:GetHeight() then view:Refresh() end
 	end)
 	scroll._gfWheelAllow = function() return view.scrollable == true end
-	GF.UI.BindSmoothWheelScrolling(scroll)
-	GF.UI.BindSmoothWheelScrollBar(scroll, bar)
+	GF.GFUI.BindSmoothWheelScrolling(scroll)
+	GF.GFUI.BindSmoothWheelScrollBar(scroll, bar)
 	return view
 end
 
@@ -672,10 +679,10 @@ local function refreshInformationLayout(f)
 	local scrollable = y > viewportHeight + GF.PLAYER_MANAGEMENT_STYLE.scrollBarOverflowEpsilon
 	f.infoScroll._gfInfoScrollable = scrollable
 	local range = scrollable and math.max(0, contentHeight - viewportHeight) or 0
-	if not scrollable then GF.UI.CancelSmoothWheelScrolling(f.infoScroll) end
+	if not scrollable then GF.GFUI.CancelSmoothWheelScrolling(f.infoScroll) end
 	if f.infoScroll:GetVerticalScroll() > range then f.infoScroll:SetVerticalScroll(range) end
 	f.infoScrollBar:SetScrollAllowed(scrollable)
-	GF.UI.UpdateScrollFrame(f.infoScroll)
+	GF.GFUI.UpdateScrollFrame(f.infoScroll)
 	f.infoScrollBar:SetShown(scrollable)
 end
 
@@ -942,14 +949,14 @@ local function createNoticeVersionSurface(header)
 	interior:SetPoint("TOPLEFT", header, "TOPLEFT", style.interiorLeft, -style.interiorTop)
 	interior:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", -style.interiorRight, style.interiorBottom)
 	header.Interior = interior
-	local info = GF.UI.GetNativeAtlasInfo(style.atlas)
+	local info = GF.GFUI.GetNativeAtlasInfo(style.atlas)
 	if not info then return end
 	local cap = style.sourceCap / style.sourceWidth
 	for _, piece in ipairs({ { "Left", 0, cap }, { "Center", cap, 1 - cap }, { "Right", 1 - cap, 1 } }) do
 		local texture = header:CreateTexture(nil, "BACKGROUND", nil, 0)
-		GF.UI.SetNativeAtlasPieceRegion(texture, info, piece[2], piece[3],
+		GF.GFUI.SetNativeAtlasPieceRegion(texture, info, piece[2], piece[3],
 			0, 1 - style.cropBottom / style.sourceHeight, true, false)
-		GF.UI.SetNativeAtlasSampling(texture, false)
+		GF.GFUI.SetNativeAtlasSampling(texture, false)
 		texture:ClearTextureSlice()
 		header[piece[1]] = texture
 	end
@@ -1447,7 +1454,7 @@ function UGD:ShowAuthorTooltip(button, status, isFriend)
 	local statusColor = status == "online" and GREEN_FONT_COLOR or GRAY_FONT_COLOR
 	local statusR, statusG, statusB = statusColor:GetRGB()
 	local nameColor = GF.ABOUT_STYLE.info.valueColor
-	GF.UI.BeginGameTooltip(button, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(button, "ANCHOR_RIGHT")
 	tooltip:SetText(L.USAGE_DETAIL_AUTHOR_CONTACT_TITLE or "Contact author", 1, 0.82, 0)
 	tooltip:AddDoubleLine(self.AUTHOR_WHISPER_TARGET, L[statusKey] or status or "unknown",
 		nameColor[1], nameColor[2], nameColor[3], statusR, statusG, statusB)
@@ -1455,7 +1462,7 @@ function UGD:ShowAuthorTooltip(button, status, isFriend)
 		style.hintColor[1], style.hintColor[2], style.hintColor[3], true)
 	-- Three real rows; spacing and padding own the gaps, not empty text rows.
 	applyAuthorTooltipPresentation(tooltip)
-	GF.UI.ShowGameTooltip(tooltip)
+	GF.GFUI.ShowGameTooltip(tooltip)
 end
 
 function UGD:ContactAuthor()
@@ -1542,13 +1549,13 @@ local function createAuthorContactVisual(f)
 	f.authorStatusIcon:SetVertexColor(1, 1, 1, 1)
 	-- Reuse the starred cross-fade and rebound timing with author-specific compression.
 	-- Visual offline state remains clickable so every contact attempt responds.
-	f.authorStatusTransition = GF.UI.CreateAtlasTransition(f.authorStatusIcon,
+	f.authorStatusTransition = GF.GFUI.CreateAtlasTransition(f.authorStatusIcon,
 		style.whisperTransitionDuration, style.whisperAtlas, style.whisperBlendOverlap)
 	f.authorPressOptions = {
 		pressedScale = GF.ABOUT_STYLE.author.whisperPressedScale,
 		releaseDuration = style.actionPressMotion.releaseDuration,
 	}
-	f.authorPressFeedback = GF.UI.BindIconPressFeedback(f.authorContactButton,
+	f.authorPressFeedback = GF.GFUI.BindIconPressFeedback(f.authorContactButton,
 		f.authorStatusIcon, f.authorPressOptions)
 	f.authorContactButton:HookScript("OnHide", function() f.authorStatusTransition:Reset() end)
 	f.authorStatusFrame:Hide()
@@ -1595,7 +1602,7 @@ local function refreshUserLetterLayout(button)
 	local _, actionFontSize = button.Action:GetFont()
 	local actionScale = actionFontSize / style.actionSize
 	local arrowSize, arrowGap = style.arrowSize * actionScale, style.arrowGap * actionScale
-	GF.UI.SetAtlasFit(button.Arrow, style.arrowAtlas, arrowSize, arrowSize)
+	GF.GFUI.SetAtlasFit(button.Arrow, style.arrowAtlas, arrowSize, arrowSize)
 	local actionWidth = width - style.actionInset * 2 - arrowSize - arrowGap
 	button.Action:SetWidth(actionWidth)
 	button.Action:SetWidth(math.min(actionWidth, math.ceil(getTextWidth(button.Action, actionWidth))))
@@ -1621,13 +1628,13 @@ local function refreshUserLetterLayout(button)
 			button.Icon:Hide()
 			titleTop = style.compactInset
 		end
-		GF.UI.SetAtlasFit(button.Icon, style.iconAtlas, style.compactIconSize, style.compactIconSize)
+		GF.GFUI.SetAtlasFit(button.Icon, style.iconAtlas, style.compactIconSize, style.compactIconSize)
 		button.Icon:SetPoint("TOP", button, "TOP", style.iconOffsetX * style.compactIconSize,
 			-style.compactInset + style.iconOffsetY * style.compactIconSize)
 		button.Title:SetPoint("TOPLEFT", button, "TOPLEFT", style.inset, -titleTop)
 		button.Title:SetJustifyH("CENTER")
 	else
-		GF.UI.SetAtlasFit(button.Icon, style.iconAtlas, style.iconSize, style.iconSize)
+		GF.GFUI.SetAtlasFit(button.Icon, style.iconAtlas, style.iconSize, style.iconSize)
 		button.Icon:SetPoint("LEFT", button, "TOPLEFT", style.inset + style.iconOffsetX * style.iconSize,
 			-headerTop - headerHeight / 2 + style.iconOffsetY * style.iconSize)
 		button.Title:SetPoint("TOPLEFT", button, "TOPLEFT", titleLeft,
@@ -1708,8 +1715,8 @@ local function refreshContent(f)
 end
 
 local function playDialogSound(kind)
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound(kind == "open" and "aboutOpen" or "aboutClose")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound(kind == "open" and "aboutOpen" or "aboutClose")
 	end
 end
 
@@ -1881,7 +1888,7 @@ local function createNoticeBox(f)
 		-LAYOUT.INFO_BOX_INSET_X + LAYOUT.INFO_BOX_OFFSET_X,
 		LAYOUT.INFO_BOX_BOTTOM_Y)
 	f.noticeBox:SetHeight(LAYOUT.INFO_BOX_H)
-	f.noticeScroll = GF.UI.CreateScrollFrame(f.noticeBox, { rowHeight = 20 })
+	f.noticeScroll = GF.GFUI.CreateScrollFrame(f.noticeBox, { rowHeight = 20 })
 	f.noticeScroll:SetPoint(
 		"TOPLEFT",
 		f.noticeBox,
@@ -1901,7 +1908,7 @@ local function createNoticeBox(f)
 		LAYOUT.NOTICE_SCROLL_H)
 	f.noticeScroll:SetScrollChild(f.noticeBody)
 	f.noticeScrollBar =
-		GF.UI.BindMinimalScrollBar(
+		GF.GFUI.BindMinimalScrollBar(
 			f.noticeScroll,
 			LAYOUT.NOTICE_SCROLLBAR_GAP,
 			f.noticeBox,
@@ -1909,11 +1916,11 @@ local function createNoticeBox(f)
 	if f.noticeScrollBar then
 		f.noticeScrollBar:SetWidth(LAYOUT.NOTICE_SCROLLBAR_W)
 	end
-	if GF.UI.BindSmoothWheelScrolling then
-		GF.UI.BindSmoothWheelScrolling(f.noticeScroll)
+	if GF.GFUI.BindSmoothWheelScrolling then
+		GF.GFUI.BindSmoothWheelScrolling(f.noticeScroll)
 	end
-	if GF.UI.BindScrollFrameEdgeFade then
-		GF.UI.BindScrollFrameEdgeFade(f.noticeScroll, f.noticeBody, GF.ABOUT_STYLE.scrollEdgeFade)
+	if GF.GFUI.BindScrollFrameEdgeFade then
+		GF.GFUI.BindScrollFrameEdgeFade(f.noticeScroll, f.noticeBody, GF.ABOUT_STYLE.scrollEdgeFade)
 	end
 end
 
@@ -1962,7 +1969,7 @@ local function refreshAboutScrollBarsAfterOpen(f)
 end
 
 local function installAboutMotion(f)
-	f.aboutMotion = GF.UI.InstallWindowFloatMotion(f, {
+	f.aboutMotion = GF.GFUI.InstallWindowFloatMotion(f, {
 		style = GF.ABOUT_STYLE.motion,
 		onOpened = refreshAboutScrollBarsAfterOpen,
 	})
@@ -1986,13 +1993,13 @@ local function ensureFrame()
 			UGD:Hide()
 		end,
 	}
-	local f = GF.UI.CreateSatelliteSettingsFrame(frameOptions)
+	local f = GF.GFUI.CreateSatelliteSettingsFrame(frameOptions)
 	f._gfIgnoreFontScale = true
 	installAboutMotion(f)
 	applyDialogBackground(f)
 	showSystemTitle(f)
 	f:HookScript("OnHide", function()
-		GF.UI.StopPopupOpenAnimation(f)
+		GF.GFUI.StopPopupOpenAnimation(f)
 		if UGD._shown then
 			UGD._shown = nil
 			playDialogSound("close")
@@ -2032,7 +2039,7 @@ local function ensureFrame()
 	f.authorContactButton:RegisterForClicks("LeftButtonUp")
 	f.authorContactButton:SetScript("OnClick", function(_, mouseButton)
 		if mouseButton ~= "LeftButton" then return end
-		GF.UI.PlayUISound("check")
+		GF.GFUI.PlayUISound("check")
 		UGD:ContactAuthor()
 	end)
 	local function refreshAuthorTooltip(button)
@@ -2149,7 +2156,7 @@ function UGD:RefreshLocale()
 		return
 	end
 	local L = GF.L or {}
-	GF.UI.ApplySettingsFrameChrome(frame, L.USAGE_GUIDE_TITLE or "Addon details")
+	GF.GFUI.ApplySettingsFrameChrome(frame, L.USAGE_GUIDE_TITLE or "Addon details")
 	showSystemTitle(frame)
 	refreshContent(frame)
 end
@@ -2169,13 +2176,13 @@ function UGD:Show()
 		refreshContent(f)
 		return
 	end
-	GF.UI.ApplySettingsFrameChrome(f, L.USAGE_GUIDE_TITLE or "Addon details")
+	GF.GFUI.ApplySettingsFrameChrome(f, L.USAGE_GUIDE_TITLE or "Addon details")
 	showSystemTitle(f)
 	applyDialogBackground(f)
-	GF.UI.CenterOnUIParent(f, 0)
+	GF.GFUI.CenterOnUIParent(f, 0)
 	refreshContent(f)
 	hideMainFrameForDialog()
-	GF.UI.SuppressNextPopupOpenAnimation(f)
+	GF.GFUI.SuppressNextPopupOpenAnimation(f)
 	f:Show()
 	self._shown = true
 	f.aboutMotion:Open(true)
@@ -2186,7 +2193,7 @@ end
 -- Reuse About's art, geometry, fonts and scrollbar without creating its
 -- author/social controls, introduction, shortcut or changelog rows.
 function UGD:CreateUserLetterFrame(onClose)
-	local f = GF.UI.CreateSatelliteSettingsFrame({
+	local f = GF.GFUI.CreateSatelliteSettingsFrame({
 		name = "GroupFinderAddonUserLetterDialog",
 		popupMotion = { preset = "dialog", sound = false },
 		width = LAYOUT.DIALOG_W,
@@ -2195,7 +2202,7 @@ function UGD:CreateUserLetterFrame(onClose)
 		levelOffset = 10,
 		onClose = onClose,
 	})
-	f.letterMotion = GF.UI.InstallWindowFloatMotion(f, { style = GF.ABOUT_STYLE.motion })
+	f.letterMotion = GF.GFUI.InstallWindowFloatMotion(f, { style = GF.ABOUT_STYLE.motion })
 	applyDialogBackground(f)
 	showSystemTitle(f)
 	createBrandHeader(f)
@@ -2212,14 +2219,14 @@ function UGD:CreateUserLetterFrame(onClose)
 		LAYOUT.TITLE_BAND_TOP_Y + LAYOUT.BRAND_TOP - 42 - LAYOUT.TITLE_DESC_GAP)
 	f.noticeBox:SetPoint("BOTTOMRIGHT", f.content, "BOTTOMRIGHT",
 		-LAYOUT.INFO_BOX_INSET_X + LAYOUT.INFO_BOX_OFFSET_X, 48)
-	f.readButton = GF.UI.CreatePanelButton(f, "", 120)
+	f.readButton = GF.GFUI.CreatePanelButton(f, "", 120)
 	f.readButton:SetHeight(GF.PANEL_BUTTON_H)
 	f.readButton:SetPoint("BOTTOM", f, "BOTTOM", 0, 16)
 	return f
 end
 
 function UGD:RefreshUserLetterFrame(f)
-	GF.UI.ApplySettingsFrameChrome(f, GF.UserLetter.TITLE)
+	GF.GFUI.ApplySettingsFrameChrome(f, GF.UserLetter.TITLE)
 	showSystemTitle(f)
 	applyDialogBackground(f)
 	refreshPanelTheme(f)
@@ -2267,7 +2274,7 @@ function UGD:RefreshUserLetterFrame(f)
 			fs:SetPoint("TOPLEFT", f.noticeBody, "TOPLEFT", 0, y)
 			height = math.ceil(fs:GetStringHeight())
 			fs:SetHeight(height + 2)
-			if block.signature and GF.UI.SetAtlasFit(f.letterWaxSeal,
+			if block.signature and GF.GFUI.SetAtlasFit(f.letterWaxSeal,
 				GF.USER_LETTER_WAX_SEAL_ATLAS,
 				GF.USER_LETTER_WAX_SEAL_SIZE, GF.USER_LETTER_WAX_SEAL_SIZE)
 			then
@@ -2283,5 +2290,5 @@ function UGD:RefreshUserLetterFrame(f)
 	end
 	f.noticeBody:SetSize(LAYOUT.NOTICE_TEXT_W,
 		math.max(f.noticeScroll:GetHeight(), -y))
-	GF.UI.UpdateScrollFrame(f.noticeScroll)
+	GF.GFUI.UpdateScrollFrame(f.noticeScroll)
 end

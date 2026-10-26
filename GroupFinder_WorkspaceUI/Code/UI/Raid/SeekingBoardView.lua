@@ -1,7 +1,7 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-local UI, P = GF.UI, GF.RaidSeekingProtocol
+local UI, P = GF.GFUI, GF.RaidSeekingProtocol
 local S, C = GF.RAID_SEEKING_BOARD_STYLE, GF.RAID_SEEKING_STYLE
 local View = {}
 View.__index = View

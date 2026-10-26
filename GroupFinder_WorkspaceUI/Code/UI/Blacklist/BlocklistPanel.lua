@@ -66,7 +66,7 @@ local function setFontSize(fontString, size)
 end
 
 local function createLabel(parent, text, size, justify)
-	local label = GF.UI.CreateFontString(parent, "OVERLAY", "GameFontHighlight")
+	local label = GF.GFUI.CreateFontString(parent, "OVERLAY", "GameFontHighlight")
 	label:SetText(text or "")
 	label:SetJustifyH(justify or "LEFT")
 	label:SetJustifyV("MIDDLE")
@@ -86,7 +86,7 @@ local function styleBlacklistInputBox(editBox)
 	if editBox.SetTextInsets then
 		editBox:SetTextInsets(10, 10, 0, 0)
 	end
-	GF.UI.StyleFilterNumberBox(editBox, {
+	GF.GFUI.StyleFilterNumberBox(editBox, {
 		height = NOTE_INPUT_HEIGHT,
 		justifyH = "LEFT",
 		enabledTextColor = { 1, 0.96, 0.86, 1 },
@@ -153,7 +153,7 @@ local function showEntryTooltip(anchor, entry)
 	end
 	local note = tostring(entry.note or "")
 	local headingColor = TOOLTIP_STYLE.heading
-	GF.UI.BeginGameTooltip(anchor, "ANCHOR_RIGHT")
+	GF.GFUI.BeginGameTooltip(anchor, "ANCHOR_RIGHT")
 	GameTooltip:ClearLines()
 	GameTooltip:AddLine(entry.displayName or entry.name or entry.key or "",
 		headingColor[1], headingColor[2], headingColor[3], true)
@@ -170,7 +170,7 @@ local function showEntryTooltip(anchor, entry)
 	local noteColor = note ~= "" and TOOLTIP_STYLE.note or TOOLTIP_STYLE.empty
 	GameTooltip:AddLine(note ~= "" and note or T("BLOCKLIST_NO_NOTE", "No note"),
 		noteColor[1], noteColor[2], noteColor[3], true)
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function hideTooltip()
@@ -180,8 +180,8 @@ local function hideTooltip()
 end
 
 local function createRowBackgroundPieces(row, subLevel)
-	local pieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or 0)
+	local pieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(row, "BACKGROUND", subLevel or 0)
 		or nil
 	if not (pieces and pieces.left and pieces.middle and pieces.right) then
 		pieces = {}
@@ -193,8 +193,8 @@ local function createRowBackgroundPieces(row, subLevel)
 end
 
 local function applyRowBackgroundPieces(row, pieces)
-	if GF.UI and GF.UI.ApplyRowBackgroundPieces then
-		return GF.UI.ApplyRowBackgroundPieces(row, pieces, {
+	if GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces then
+		return GF.GFUI.ApplyRowBackgroundPieces(row, pieces, {
 			profile = ROW_STYLE.background,
 			state = "red",
 			mode = "full",
@@ -239,14 +239,14 @@ end
 
 local function applyRowHoverPieces(row)
 	if not (row and row.HoverPieces
-		and GF.UI and GF.UI.ApplyRowBackgroundPieces)
+		and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces)
 	then
 		return false
 	end
 	local color = GF.GetListBackgroundOverlayColor
 		and GF.GetListBackgroundOverlayColor("red", "hover")
 		or { 1, 0.08, 0.05, 0.18 }
-	return GF.UI.ApplyRowBackgroundPieces(row, row.HoverPieces, {
+	return GF.GFUI.ApplyRowBackgroundPieces(row, row.HoverPieces, {
 		profile = ROW_STYLE.background,
 		state = "red",
 		mode = "full",
@@ -260,8 +260,8 @@ end
 
 local function setRowHover(row, shown)
 	row._hoverShown = shown == true
-	if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-		GF.UI.SetRowBackgroundPiecesShown(row.HoverPieces, row._hoverShown)
+	if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+		GF.GFUI.SetRowBackgroundPiecesShown(row.HoverPieces, row._hoverShown)
 		return
 	end
 	for _, piece in pairs(row.HoverPieces or {}) do
@@ -292,7 +292,7 @@ local function layoutReasonBadge(reasonFrame)
 end
 
 local function createActionButton(parent, text)
-	return GF.UI.CreatePlayerManagementButton(parent, text)
+	return GF.GFUI.CreatePlayerManagementButton(parent, text)
 end
 
 local function setActionButtonClick(button, handler)
@@ -300,8 +300,8 @@ local function setActionButtonClick(button, handler)
 		return
 	end
 	button:SetScript("OnClick", function(...)
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("check")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("check")
 		end
 		if handler then
 			handler(...)
@@ -321,8 +321,8 @@ local function createReasonFrame(parent)
 	reasonFrame.Background = reasonFrame:CreateTexture(nil, "BACKGROUND")
 	reasonFrame.Background:SetAllPoints(reasonFrame)
 	-- Retain the atlas's native slice data while fitting the existing label frame.
-	if not (GF.UI.GetNativeAtlasInfo and GF.UI.GetNativeAtlasInfo(BADGE_STYLE.atlas)
-		and GF.UI.TrySetAtlas(reasonFrame.Background, BADGE_STYLE.atlas, false)) then
+	if not (GF.GFUI.GetNativeAtlasInfo and GF.GFUI.GetNativeAtlasInfo(BADGE_STYLE.atlas)
+		and GF.GFUI.TrySetAtlas(reasonFrame.Background, BADGE_STYLE.atlas, false)) then
 		reasonFrame.Background:SetTexture(WHITE)
 		reasonFrame.Background:SetVertexColor(unpack(BADGE_STYLE.fallbackColor))
 	end
@@ -347,7 +347,7 @@ local function initializeRow(row)
 	row.BackgroundPieces = createRowBackgroundPieces(row, -1)
 	applyRowBackgroundPieces(row, row.BackgroundPieces)
 
-	row.HoverPieces = GF.UI.CreateRowBackgroundPieces(row, "BORDER", 3)
+	row.HoverPieces = GF.GFUI.CreateRowBackgroundPieces(row, "BORDER", 3)
 	for _, piece in pairs(row.HoverPieces) do
 		if piece.SetBlendMode then
 			piece:SetBlendMode("ADD")
@@ -373,7 +373,7 @@ local function initializeRow(row)
 	row.NoteBox:SetJustifyH("LEFT")
 	row.NoteBox:SetJustifyV("MIDDLE")
 	row.NoteBox._gfFontSizeOverride = ROW_STYLE.textSize
-	GF.UI.TrackEditBox(row.NoteBox, "GameFontHighlightSmall")
+	GF.GFUI.TrackEditBox(row.NoteBox, "GameFontHighlightSmall")
 	styleBlacklistInputBox(row.NoteBox)
 	row.NoteBox:Hide()
 	row.DateFrame = CreateFrame("Frame", nil, row)
@@ -445,8 +445,8 @@ local function layoutRow(row, layout, width)
 	end
 	-- Geometry only: both button pairs read the current values immediately.
 	action.x, action.width = offsetX + layout.action.x, layout.action.width
-	GF.UI.LayoutPlayerManagementActions(row, row.EditButton, row.RemoveButton, action, ROW_STYLE.contentOffsetY)
-	GF.UI.LayoutPlayerManagementActions(row, row.SaveButton, row.CancelButton, action, ROW_STYLE.contentOffsetY)
+	GF.GFUI.LayoutPlayerManagementActions(row, row.EditButton, row.RemoveButton, action, ROW_STYLE.contentOffsetY)
+	GF.GFUI.LayoutPlayerManagementActions(row, row.SaveButton, row.CancelButton, action, ROW_STYLE.contentOffsetY)
 end
 
 local function beginRowEdit(widgets, row, entry)
@@ -615,7 +615,7 @@ local function relayoutVisibleRows(widgets)
 end
 
 local function createVirtualList(parent, widgets)
-	local owner = GF.UI and GF.UI.VirtualList
+	local owner = GF.GFUI and GF.GFUI.VirtualList
 	if not owner or type(owner.Create) ~= "function" then
 		return nil
 	end
@@ -638,8 +638,8 @@ local function createVirtualList(parent, widgets)
 	end
 	local scrollFrame = list:GetScrollBox()
 	local scrollBar = list:GetScrollBar()
-	if scrollBar and GF.UI.ApplyCommonScrollBarSkin then
-		GF.UI.ApplyCommonScrollBarSkin(scrollBar)
+	if scrollBar and GF.GFUI.ApplyCommonScrollBarSkin then
+		GF.GFUI.ApplyCommonScrollBarSkin(scrollBar)
 	end
 	if ScrollUtil and type(ScrollUtil.AddInitializedFrameCallback) == "function" then
 		ScrollUtil.AddInitializedFrameCallback(
@@ -672,7 +672,7 @@ local function applyHeaderLayout(widgets)
 end
 
 local function addColumnHeader(blockNav, widgets)
-	GF.UI.InstallBrowseHeaderChrome(blockNav, { backgroundInsetLeft = 0 })
+	GF.GFUI.InstallBrowseHeaderChrome(blockNav, { backgroundInsetLeft = 0 })
 	local header = GF.ColumnHeaderBar:Create(blockNav, {
 		mode = "custom", profile = "blacklist", contentHeight = HEADER_HEIGHT,
 		alignColumns = true,
@@ -766,7 +766,7 @@ function BP:Init(parent)
 	end
 	self.parent = parent
 	self.blockContent = parent
-	local footer = GF.UI.CreatePlayerManagementFooter(parent)
+	local footer = GF.GFUI.CreatePlayerManagementFooter(parent)
 	self.footer = footer
 	footer.searchEdit:HookScript("OnTextChanged", function()
 		if GF.BlacklistPresenter then GF.BlacklistPresenter:CancelNoteEdit() end
@@ -812,15 +812,15 @@ function BP:Init(parent)
 	if scrollFrame and scrollFrame.SetClipsChildren then
 		scrollFrame:SetClipsChildren(true)
 	end
-	local empty = GF.UI.CreateFontString(blocklist, "OVERLAY", "GameFontDisable")
+	local empty = GF.GFUI.CreateFontString(blocklist, "OVERLAY", "GameFontDisable")
 	empty:SetPoint("LEFT", blocklist, "LEFT", 0, 0)
 	empty:SetPoint("RIGHT", blocklist, "RIGHT", 0, 0)
 	empty:SetHeight(32)
 	empty:SetJustifyH("CENTER")
 	empty:SetJustifyV("MIDDLE")
 	empty:SetTextColor(1, 0.82, 0, 1)
-	if GF.UI and GF.UI.ApplyEmptyPromptFont then
-		GF.UI.ApplyEmptyPromptFont(empty, "GameFontDisable")
+	if GF.GFUI and GF.GFUI.ApplyEmptyPromptFont then
+		GF.GFUI.ApplyEmptyPromptFont(empty, "GameFontDisable")
 	end
 	widgets.blockContent = parent
 	widgets.blockNav = blockNav

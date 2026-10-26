@@ -13,7 +13,6 @@
 ## Notes-zhCN: 轻量级饰品装备管理
 ## SavedVariablesPerCharacter: AQSV
 
-Libs\embeds.xml
 bindings.xml
 localization.lua
 base.lua

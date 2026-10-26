@@ -341,7 +341,7 @@ local function onLoad(self)
 	self.registry = {
 		id = TITAN_ID,
 		category = "Information",
-		version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(GF.addonName or "GroupFinder", "Version") or "3.0.13",
+		version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(GF.addonName or "GroupFinder", "Version") or "3.1.1",
 		menuText = getDisplayName(),
 		menuTextFunction = prepareMenu,
 		buttonTextFunction = getButtonText,

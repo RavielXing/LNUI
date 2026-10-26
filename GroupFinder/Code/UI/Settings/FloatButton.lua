@@ -142,7 +142,7 @@ end
 -- Delegate to the early shared helper, which is also safe for views loaded
 -- before this launcher module.
 function FB:GetDefaultPosition()
-	return GF.UI.GetDefaultFloatingButtonPosition()
+	return GF.GFUI.GetDefaultFloatingButtonPosition()
 end
 
 local function restorePosition()
@@ -672,8 +672,8 @@ local function createAnchoredFloatingContextMenu(generator)
 	else
 		generator(btn, rootDescription)
 	end
-	local motionRegistered = GF.UI and GF.UI.InstallMenuOpenAnimation
-		and GF.UI.InstallMenuOpenAnimation(
+	local motionRegistered = GF.GFUI and GF.GFUI.InstallMenuOpenAnimation
+		and GF.GFUI.InstallMenuOpenAnimation(
 			rootDescription,
 			{ preset = "menu", groupFinderOwned = true })
 	local anchor = AnchorUtil.CreateAnchor("TOP", btn, "BOTTOM", 0, 0)
@@ -685,9 +685,9 @@ local function createAnchoredFloatingContextMenu(generator)
 	if menu and floatingContextMenuOpen and menuToken == floatingContextMenuToken
 		and type(rootDescription.AddMenuReleasedCallback) == "function"
 		and not motionRegistered
-		and GF.UI and GF.UI.PlayPopupOpenAnimation
+		and GF.GFUI and GF.GFUI.PlayPopupOpenAnimation
 	then
-		GF.UI.PlayPopupOpenAnimation(
+		GF.GFUI.PlayPopupOpenAnimation(
 			menu,
 			{ preset = "menu", groupFinderOwned = true })
 	end
@@ -1013,8 +1013,8 @@ local function showTooltip(owner)
 		0.78, 0.78, 0.78,
 		1, 1, 1
 	)
-	if GF.UI and GF.UI.ShowGameTooltip then
-		GF.UI.ShowGameTooltip()
+	if GF.GFUI and GF.GFUI.ShowGameTooltip then
+		GF.GFUI.ShowGameTooltip()
 	else
 		GameTooltip:Show()
 	end
@@ -1054,6 +1054,7 @@ function FB:RefreshAlert(snapshot)
 		return
 	end
 	if self._runtimePolicyRestricted == true then
+		if GF.FloatingApplicants then GF.FloatingApplicants:SyncVisibility(btn, true) end
 		syncFloatingLayerLevels()
 		resetChrome()
 		setFloatingLogoActive(false)
@@ -1061,6 +1062,9 @@ function FB:RefreshAlert(snapshot)
 		setStatusTextShown(groupText, false, 0)
 		layoutContent(true)
 		return
+	end
+	if GF.FloatingApplicants and (self._runtimePolicyRestricted or isPremadeRestricted()) then
+		GF.FloatingApplicants:SyncVisibility(btn, true)
 	end
 	local shown = btn:IsShown()
 	updateRestrictedVisualState(snapshot, not shown)
@@ -1093,6 +1097,9 @@ function FB:RefreshAlert(snapshot)
 	layoutContent(showIdle)
 	if btn and GameTooltip and GameTooltip:IsOwned(btn) then
 		showTooltip(btn)
+	end
+	if GF.FloatingApplicants then
+		GF.FloatingApplicants:SyncVisibility(btn, self._runtimePolicyRestricted or isPremadeRestricted() or petBattleSuppressed)
 	end
 	refreshTitanPanel()
 end
@@ -1350,7 +1357,7 @@ function FB:Init()
 		cap:SetTexCoord(mirrored and 1 or STYLE.panelBodyU, mirrored and STYLE.panelBodyU or 1, 0, 1)
 		local statusIcon = panel:CreateTexture(nil, "ARTWORK")
 		local atlas = TEAMUP_ATLASES[mirrored and "applicant" or "group"]
-		GF.UI.SetAtlasFit(statusIcon, atlas, STYLE.statusIconSize, STYLE.statusIconSize)
+		GF.GFUI.SetAtlasFit(statusIcon, atlas, STYLE.statusIconSize, STYLE.statusIconSize)
 		statusIcon:SetPoint("CENTER", panel, mirrored and "LEFT" or "RIGHT",
 			mirrored and STYLE.statusIconInset or -STYLE.statusIconInset, 0)
 		sidePanels[index] = { clip = clip, frame = panel, mirrored = mirrored }
@@ -1400,7 +1407,7 @@ function FB:Init()
 	contentHost:SetSize(STATUS_MAX_W, FRAME_H)
 	contentHost:SetPoint("CENTER", btn, "CENTER", STATUS_CENTER_OFFSET_X, 0)
 
-	if GF.UI and GF.UI.TryLoadQueueStatusFrameUI and GF.UI.TryLoadQueueStatusFrameUI() then
+	if GF.GFUI and GF.GFUI.TryLoadQueueStatusFrameUI and GF.GFUI.TryLoadQueueStatusFrameUI() then
 		local ok, eye = pcall(CreateFrame, "Frame", nil, backHost, "EyeTemplate")
 		if ok and eye then
 			floatingEye = eye
@@ -1424,26 +1431,27 @@ function FB:Init()
 	statusHost:SetHeight(FRAME_H)
 	statusHost:SetAlpha(0)
 
-	applicantText = GF.UI.CreateFontString(statusHost, "ARTWORK", "GameFontHighlightSmall")
+	applicantText = GF.GFUI.CreateFontString(statusHost, "ARTWORK", "GameFontHighlightSmall")
 	if applicantText then
 		applicantText:SetTextColor(1, 1, 1)
 		applicantText:SetJustifyH("CENTER")
 		applicantText:SetJustifyV("MIDDLE")
 	end
 
-	groupText = GF.UI.CreateFontString(statusHost, "ARTWORK", "GameFontHighlightSmall")
+	groupText = GF.GFUI.CreateFontString(statusHost, "ARTWORK", "GameFontHighlightSmall")
 	if groupText then
 		groupText:SetTextColor(1, 1, 1)
 		groupText:SetJustifyH("CENTER")
 		groupText:SetJustifyV("MIDDLE")
 	end
-	if GF.UI.CreateCountTransition then
-		countTransition = GF.UI.CreateCountTransition(statusHost, function(text)
+	if GF.GFUI.CreateCountTransition then
+		countTransition = GF.GFUI.CreateCountTransition(statusHost, function(text)
 			-- Keep the centered anchor, including when the new value gains digits.
 			text:SetWidth(math.max(18, getTextWidth(text, 8)))
 		end)
 	end
 
+	if GF.FloatingApplicants then GF.FloatingApplicants:Attach(btn) end
 	btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	btn:RegisterForDrag("LeftButton")
 
@@ -1480,7 +1488,7 @@ function FB:Init()
 	end
 
 	btn._gfOnSatelliteFrameLayersApplied = syncFloatingLayerLevels
-	local installSatellite = GF.UI and GF.UI.InstallSatelliteFrame
+	local installSatellite = GF.GFUI and GF.GFUI.InstallSatelliteFrame
 	if installSatellite then
 		installSatellite(btn, {
 			levelOffset = 8,

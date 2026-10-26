@@ -1,8 +1,8 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-GF.UI = GF.UI or {}
-local UI = GF.UI
+GF.GFUI = GF.GFUI or {}
+local UI = GF.GFUI
 
 local function applyVaultIcon(icon, atlas)
 	-- SetAtlas has no success return, so check availability before assigning it.

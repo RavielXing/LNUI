@@ -165,8 +165,8 @@ function RCM:ShowMenu(menuItems, options)
 		if type(rootDescription.SetTag) == "function" then
 			rootDescription:SetTag("MENU_GROUPFINDER_CONTEXT")
 		end
-		if GF.UI and GF.UI.InstallMenuOpenAnimation then
-			motionRegistered = GF.UI.InstallMenuOpenAnimation(
+		if GF.GFUI and GF.GFUI.InstallMenuOpenAnimation then
+			motionRegistered = GF.GFUI.InstallMenuOpenAnimation(
 				rootDescription,
 				{ preset = "menu", groupFinderOwned = true })
 		end
@@ -200,9 +200,9 @@ function RCM:ShowMenu(menuItems, options)
 	end
 	if releaseRegistered and not lease.released
 		and self._activeMenuToken == menuToken
-		and not motionRegistered and GF.UI and GF.UI.PlayPopupOpenAnimation
+		and not motionRegistered and GF.GFUI and GF.GFUI.PlayPopupOpenAnimation
 	then
-		GF.UI.PlayPopupOpenAnimation(
+		GF.GFUI.PlayPopupOpenAnimation(
 			menu,
 			{ preset = "menu", groupFinderOwned = true })
 	end
@@ -247,7 +247,7 @@ local function canCopyCharacterName(name)
 	if type(issecretvalue) == "function" and issecretvalue(name) then
 		return false
 	end
-	return GF.UI and type(GF.UI.ShowCharacterNameCopyDialog) == "function"
+	return GF.GFUI and type(GF.GFUI.ShowCharacterNameCopyDialog) == "function"
 end
 
 local function blocklistIsEnabled()
@@ -326,7 +326,7 @@ function RCM:BuildMenuItems(row, index, resultID, info)
 		disabled = not copyAllowed,
 		func = function()
 			if copyAllowed then
-				GF.UI.ShowCharacterNameCopyDialog(leaderName)
+				GF.GFUI.ShowCharacterNameCopyDialog(leaderName)
 			end
 		end,
 	})
@@ -418,7 +418,7 @@ function RCM:BuildCurrentGroupMenuItems(row, elementData)
 		disabled = not copyAllowed,
 		func = function()
 			if copyAllowed then
-				GF.UI.ShowCharacterNameCopyDialog(leaderName)
+				GF.GFUI.ShowCharacterNameCopyDialog(leaderName)
 			end
 		end,
 	})

@@ -4,20 +4,7 @@ local F = EM.funcs
 
 local LRI = LibStub("LibRealmInfo")
 
--- function F:URLEncode(obj)
---     local currentIndex = 1
---     local charArray = {}
---     while currentIndex <= #obj do
---         local char = string.byte(obj, currentIndex)
---         charArray[currentIndex] = char
---         currentIndex = currentIndex + 1
---     end
---     local converchar = ""
---     for _, char in ipairs(charArray) do
---         converchar = converchar..string.format("%%%X", char)
---     end
---     return converchar
--- end
+local IsSecret = issecretvalue or function() return false end
 
 StaticPopupDialogs["ENHANCED_MENU_COPY_URL"] = {
     text = L["PRESS_TO_COPY"],
@@ -30,10 +17,10 @@ StaticPopupDialogs["ENHANCED_MENU_COPY_URL"] = {
     EditBoxOnEscapePressed = function(self)
         self:GetParent():Hide()
     end,
-    OnShow = function(self)
-		local editBox = self.GetEditBox and self:GetEditBox() or self.editBox
-		local text = self.GetTextFontString and self:GetTextFontString() or self.text
-        editBox:SetText(text.text_arg2)
+    OnShow = function(self, data)
+        local editBox = self.EditBox or self.editBox
+        local value = data or self.data or self.text_arg1 or self.text_arg2 or ""
+        editBox:SetText(value)
         editBox:HighlightText()
         editBox:SetScript("OnKeyDown", function(_, key)
             if key == "C" and IsControlKeyDown() then
@@ -47,6 +34,11 @@ StaticPopupDialogs["ENHANCED_MENU_COPY_URL"] = {
 }
 
 function F:ShowArmoryURL(characterName, realmName)
+	if IsSecret(characterName) or IsSecret(realmName) then
+		StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, string.format("%s-%s", characterName, realmName))
+		return
+	end
+
     local id, name, nameForAPI, rules, locale, battlegroup, region, timezone, connectedIDs, englishName, englishNameForAPI = LRI:GetRealmInfo(realmName)
 
     region = strlower(region)
@@ -61,18 +53,28 @@ function F:ShowArmoryURL(characterName, realmName)
     else
         armory = "https://worldofwarcraft.com/"..locale.."/character/"..region.."/"..realmName.."/"..characterName
     end
-    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, armory)
+    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, armory)
 end
 
 function F:ShowWCLURL(characterName, realmName)
+	if IsSecret(characterName) or IsSecret(realmName) then
+		StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, string.format("%s-%s", characterName, realmName))
+		return
+	end
+
     local id, name, nameForAPI, rules, locale, battlegroup, region, timezone, connectedIDs, englishName, englishNameForAPI = LRI:GetRealmInfo(realmName)
 
     region = strlower(region)
     local wcl = "https://"..region..".warcraftlogs.com/character/"..region.."/"..realmName.."/"..characterName
-    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, wcl)
+    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, wcl)
 end
 
 function F:ShowRaiderIO(characterName, realmName)
+	if IsSecret(characterName) or IsSecret(realmName) then
+		StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, string.format("%s-%s", characterName, realmName))
+		return
+	end
+
     local id, name, nameForAPI, rules, locale, battlegroup, region, timezone, connectedIDs, englishName, englishNameForAPI = LRI:GetRealmInfo(realmName)
 
     region = strlower(region)
@@ -80,22 +82,26 @@ function F:ShowRaiderIO(characterName, realmName)
     realmName = strlower(string.gsub(realmName, " ", "-"))
 
     local rio = "https://raider.io/characters/"..region.."/"..realmName.."/"..characterName
-    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, rio)
+    StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, rio)
 end
 
 function F:ShowName(characterName, realmName)
-    local _, name, nameForAPI = LRI:GetRealmInfo(realmName)
-    local fullName = characterName.."-"..nameForAPI
+	local fullName
+	if IsSecret(characterName) or IsSecret(realmName) then
+		fullName = string.format("%s-%s", characterName, realmName)
+	else
+		local _, name, nameForAPI = LRI:GetRealmInfo(realmName)
+		fullName = string.format("%s-%s", characterName, nameForAPI)
+	end
 
-    if SendMailNameEditBox and SendMailNameEditBox:IsVisible() then
+    if not IsSecret(fullName) and SendMailNameEditBox and SendMailNameEditBox:IsVisible() then
         SendMailNameEditBox:SetText(fullName)
         SendMailNameEditBox:HighlightText()
     else
-        StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, fullName)
+        StaticPopup_Show("ENHANCED_MENU_COPY_URL", nil, nil, fullName)
     end
 end
 
--- ConfirmGuildInvitePopupDialog -- by q3fuba
 StaticPopupDialogs["ENHANCED_MENU_CONFIRM_GUILD_INVITE"] = {
     text = "",
     button1 = YES,
@@ -106,8 +112,13 @@ StaticPopupDialogs["ENHANCED_MENU_CONFIRM_GUILD_INVITE"] = {
     hideOnEscape = 1,
 }
 function F:ConfirmGuildInvite(characterName, realmName)
+    if IsSecret(characterName) or IsSecret(realmName) then
+        C_GuildInfo.Invite(string.format("%s-%s", characterName, realmName))
+        return
+    end
+
     local _, name, nameForAPI = LRI:GetRealmInfo(realmName)
-    local fullName = characterName.."-"..nameForAPI
+    local fullName = string.format("%s-%s", characterName, nameForAPI)
 
     StaticPopupDialogs["ENHANCED_MENU_CONFIRM_GUILD_INVITE"].text = CHAT_GUILD_INVITE_SEND .. "\n" .. fullName
     StaticPopupDialogs["ENHANCED_MENU_CONFIRM_GUILD_INVITE"].OnAccept = function() GuildInvite(fullName) end

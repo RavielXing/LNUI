@@ -18,7 +18,6 @@
 
 Data\Export.lua
 
-
 Locales\Localization.xml
 Frames\Options.xml
 Frames\ClassList.xml
@@ -33,6 +32,3 @@ Frames\AuctionHouse.xml
 
 Core\MinimapButton.lua
 Core\Init.lua
-
-## todos: 
-## pvp talents all from bnet

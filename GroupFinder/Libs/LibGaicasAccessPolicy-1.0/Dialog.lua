@@ -1,8 +1,8 @@
 local provider = ...
 local Lib = LibStub and LibStub:GetLibrary("LibGaicasAccessPolicy-1.0", true)
 if not Lib then return end
-if (Lib.dialogVersion or 0) >= 5 then return end
-Lib.dialogVersion = 5
+if (Lib.dialogVersion or 0) >= 6 then return end
+Lib.dialogVersion = 6
 local S = Lib.state
 local BUTTON_TEXTURE = "Interface\\AddOns\\" .. provider .. "\\Libs\\LibGaicasAccessPolicy-1.0\\Buttons.png"
 -- GroupFinder's current no-icon confirmation profile and red/gold button art.
@@ -72,6 +72,11 @@ local function createCloseButton(frame)
     return button
 end
 
+local function applyControlLayers(frame)
+    frame.close:SetFrameStrata("DIALOG")
+    frame.close:SetFrameLevel(frame:GetFrameLevel() + 20)
+end
+
 local function ensureDialog()
     if S.dialog then return S.dialog end
     local frame = CreateFrame("Frame", "GaicasAccessPolicyDialog", UIParent)
@@ -106,6 +111,7 @@ local function ensureDialog()
     frame.detail:SetPoint("TOPRIGHT", frame.message, "BOTTOMRIGHT", 0, -10)
     frame.detail:SetJustifyH("CENTER")
     frame.close = createCloseButton(frame)
+    applyControlLayers(frame)
     -- Real visibility transitions cover button, Escape and external hides once.
     frame:SetScript("OnShow", function() playSound("IG_CHARACTER_INFO_OPEN") end)
     frame:SetScript("OnHide", function() playSound("IG_CHARACTER_INFO_CLOSE") end)
@@ -164,6 +170,7 @@ function Lib:ShowNotice(addon, automatic)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     frame:Show()
     if frame.Raise then frame:Raise() end
+    applyControlLayers(frame)
     return true
 end
 

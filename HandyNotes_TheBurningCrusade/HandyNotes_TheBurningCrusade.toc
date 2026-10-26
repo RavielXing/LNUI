@@ -15,6 +15,5 @@
 ## X-Embeds: Ace3
 ## SavedVariables: HandyNotes_TheBurningCrusadeDB
 
-embeds.xml
 core\core.xml
 plugin.xml

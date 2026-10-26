@@ -1,7 +1,7 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-local UI, P = GF.UI, GF.RaidSeekingProtocol
+local UI, P = GF.GFUI, GF.RaidSeekingProtocol
 local S = GF.RAID_SEEKING_CHAT_STYLE
 local View = {}
 View.__index = View
@@ -119,11 +119,13 @@ function View.Create(panel)
 	self.previous = CreateFrame("Button", nil, self.tabBar)
 	UI.ApplyCommonArrowButtonSkin(self.previous, -1, {
 		hitSize = S.tabArrowWidth, visualSize = GF.SETTINGS_SLIDER_STEPPER_SIZE, rotation = 0,
+		sharedArrowFade = true,
 	})
 	self.previous:SetPoint("LEFT"); self.previous:SetScript("OnClick", function() self:Page(-1) end)
 	self.next = CreateFrame("Button", nil, self.tabBar)
 	UI.ApplyCommonArrowButtonSkin(self.next, 1, {
 		hitSize = S.tabArrowWidth, visualSize = GF.SETTINGS_SLIDER_STEPPER_SIZE, rotation = 0,
+		sharedArrowFade = true,
 	})
 	self.next:SetPoint("RIGHT"); self.next:SetScript("OnClick", function() self:Page(1) end)
 	self.tabBar:EnableMouseWheel(true)
@@ -498,7 +500,7 @@ function View:InitScrollBar()
 	self.scrollBar = bar; self.scroll.ScrollBar = bar
 	self:LayoutScrollBarBounds()
 	bar:SetWidth(S.scrollBarWidth); bar:SetFrameLevel(self.scroll:GetFrameLevel() + 10)
-	UI.ApplyCommonScrollBarSkin(bar)
+	UI.ApplyCommonScrollBarSkin(bar, { sharedStepperFade = true })
 	bar:SetHideIfUnscrollable(false); bar:SetInterpolateScroll(false)
 	bar:RegisterCallback("OnScroll", function(_, percentage)
 		if not self.scrollSyncing and self.scrollTarget == 1 and self.scrollProgress == 1 and self:IsPresenceInteractive() then

@@ -20,9 +20,6 @@
 ## X-LoadOn-Mailbox: true
 ## X-Email: jonny AT jmbg DOT net
 
-#@no-lib-strip@
-#@end-no-lib-strip@
-
 Localization.lua
 Postal.lua
 

@@ -218,13 +218,13 @@ local SECTION_CONTROL_INSET_R = OPTIONS_ACTION_BUTTON_RIGHT_INSET
 local SETTINGS_ACTIVITY_BADGE_LABEL_RESERVE = 62
 
 local function createSettingsDropdown(parent)
-	return GF.UI.CreateDropdownButton(parent)
+	return GF.GFUI.CreateDropdownButton(parent)
 end
 
 local function setSettingsInputAtlasState(frame, state, value)
-	return GF.UI
-		and GF.UI.ApplyFilterSquareControlChrome
-		and GF.UI.ApplyFilterSquareControlChrome(frame, state, {
+	return GF.GFUI
+		and GF.GFUI.ApplyFilterSquareControlChrome
+		and GF.GFUI.ApplyFilterSquareControlChrome(frame, state, {
 			atlasStates = SETTINGS_INPUT_ATLAS_STATES,
 			layer = "BACKGROUND",
 			subLevel = -6,
@@ -324,7 +324,7 @@ local function updateSettingsNumberBox(box)
 		return
 	end
 	local active = box:HasFocus() or box._gfSettingsInputHovered
-	GF.UI.ApplyFilterInputChrome(box, active and "hover" or "normal")
+	GF.GFUI.ApplyFilterInputChrome(box, active and "hover" or "normal")
 end
 
 local activeSettingsNumberBox
@@ -505,7 +505,7 @@ local function bindSettingsTextFit(frame, label, horizontalInsets, minimumSize)
 	updateFit(frame)
 end
 
-local createOptionsTitleDivider = GF.UI.CreateOptionsTitleDivider
+local createOptionsTitleDivider = GF.GFUI.CreateOptionsTitleDivider
 local SETTINGS_HEADER_DIVIDER_COLOR = GF.SETTINGS_HEADER_DIVIDER_COLOR
 	or { 205 / 255, 180 / 255, 119 / 255, 1 }
 
@@ -513,18 +513,18 @@ local function setSettingsControlFramePanelShown(frame, shown)
 	if not frame then
 		return
 	end
-	if GF.UI and GF.UI.SetControlCardChromeShown then
-		GF.UI.SetControlCardChromeShown(frame, shown == true)
-	elseif GF.UI and GF.UI.SetControlFrameBorderShown then
-		GF.UI.SetControlFrameBorderShown(frame, shown == true)
+	if GF.GFUI and GF.GFUI.SetControlCardChromeShown then
+		GF.GFUI.SetControlCardChromeShown(frame, shown == true)
+	elseif GF.GFUI and GF.GFUI.SetControlFrameBorderShown then
+		GF.GFUI.SetControlFrameBorderShown(frame, shown == true)
 	end
 end
 
 local function applySettingsControlFramePanelStyle(frame)
 	if not (
 		frame
-		and GF.UI
-		and GF.UI.ApplyControlCardChrome
+		and GF.GFUI
+		and GF.GFUI.ApplyControlCardChrome
 	) then
 		return false
 	end
@@ -532,7 +532,7 @@ local function applySettingsControlFramePanelStyle(frame)
 		frame:SetBackdrop(nil)
 	end
 
-	local chrome = GF.UI.ApplyControlCardChrome(frame, {
+	local chrome = GF.GFUI.ApplyControlCardChrome(frame, {
 		state = "normal",
 		displayMargin = GF.CONTROL_FRAME_DISPLAY_MARGIN or 8,
 	})
@@ -607,7 +607,7 @@ local function createSettingsSection(parent, label, y)
 
 	local titleBg = titleBgHost:CreateTexture(nil, "BACKGROUND", nil, 1)
 	titleBg:SetAllPoints(titleBgHost)
-	local hasTitleAtlas = GF.UI and GF.UI.TrySetAtlas and GF.UI.TrySetAtlas(titleBg, GF.BROWSE_HEADER_BACKGROUND_ATLAS or "housefinder_header-bg-gradient", false)
+	local hasTitleAtlas = GF.GFUI and GF.GFUI.TrySetAtlas and GF.GFUI.TrySetAtlas(titleBg, GF.BROWSE_HEADER_BACKGROUND_ATLAS or "housefinder_header-bg-gradient", false)
 	if hasTitleAtlas then
 		titleBg:SetVertexColor(1, 1, 1, 1)
 	else
@@ -621,7 +621,7 @@ local function createSettingsSection(parent, label, y)
 	applyHorizontalBlackMask(leftFade, OPTIONS_TITLE_LEFT_FADE_ALPHA, 0)
 	leftFade:Hide()
 
-	local titleText = GF.UI.CreateFontString(title, "OVERLAY", "GameFontNormal")
+	local titleText = GF.GFUI.CreateFontString(title, "OVERLAY", "GameFontNormal")
 	titleText._gfFontSizeOverride = OPTIONS_LABEL_TEXT_SIZE
 	titleText._gfFontFlagsOverride = "OUTLINE"
 	styleSettingsLabel(titleText, "GameFontNormal")
@@ -692,6 +692,7 @@ local function installSettingsNewFeatureBadge(row, spec, label)
 	local declaredSpec = {
 		featureID = spec.featureID,
 		revision = spec.revision,
+		persistent = spec.persistent,
 		introducedInVersion = spec.introducedInVersion,
 		hideAtVersion = spec.hideAtVersion,
 	}
@@ -752,7 +753,7 @@ local function installSettingsActivityBadge(row, label, spec)
 	endedBackground:SetAllPoints()
 	endedBackground:SetTexture(WHITE)
 	endedBackground:SetVertexColor(0.25, 0.25, 0.25, 0.9)
-	local endedText = GF.UI.CreateFontString(
+	local endedText = GF.GFUI.CreateFontString(
 		endedBadge, "OVERLAY", "GameFontNormalSmall")
 	endedText:SetPoint("CENTER", endedBadge, "CENTER", 0, 0)
 	endedText:SetJustifyH("CENTER")
@@ -812,7 +813,7 @@ local function addSettingsRow(section, labelText, tooltip, opts)
 
 	local labelIndent = opts.labelIndent or 0
 	local labelWidth = math.max(20, opts.labelWidth or (SECTION_LABEL_W - labelIndent))
-	local label = GF.UI.CreateFontString(row, "OVERLAY", "GameFontHighlight")
+	local label = GF.GFUI.CreateFontString(row, "OVERLAY", "GameFontHighlight")
 	label:SetPoint("LEFT", row, "TOPLEFT", SECTION_LABEL_X + labelIndent, -controlH / 2)
 	label:SetSize(labelWidth, OPTIONS_ROW_HEIGHT)
 	label:SetJustifyH("LEFT")
@@ -905,7 +906,7 @@ local function createVisualSettingsGroup(section, labelText)
 	group:SetHeight(1)
 	applyVisualGroupPanelStyle(group)
 
-	local header = GF.UI.CreateCardHeader(group, labelText, SETTINGS_HEADER_DIVIDER_COLOR)
+	local header = GF.GFUI.CreateCardHeader(group, labelText, SETTINGS_HEADER_DIVIDER_COLOR)
 	group.header, group.accent = header, header.accent
 	local title = header.title
 	SP.LocaleBinding:BindText(
@@ -960,12 +961,12 @@ local function showSettingsTooltip(owner, text)
 		end
 		source = source.GetParent and source:GetParent()
 	end
-	GF.UI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
-	GF.UI.SetTooltipText(title and title ~= "" and title or text)
+	GF.GFUI.BeginGameTooltip(owner, "ANCHOR_RIGHT")
+	GF.GFUI.SetTooltipText(title and title ~= "" and title or text)
 	if title and title ~= "" then
 		GameTooltip:AddLine(text, 1, 1, 1, true)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function bindSettingsControlTooltip(control, tooltip)
@@ -1551,8 +1552,8 @@ local function installSettingsSliderStableThumbDrag(sliderControl)
 				}
 			end
 		end
-		if scroll and GF.UI.CancelSmoothWheelScrolling then
-			GF.UI.CancelSmoothWheelScrolling(scroll)
+		if scroll and GF.GFUI.CancelSmoothWheelScrolling then
+			GF.GFUI.CancelSmoothWheelScrolling(scroll)
 		end
 		slider._gfSettingsSliderPressed = true
 		updateSettingsSliderVisuals(sliderControl)
@@ -1570,16 +1571,16 @@ local function skinSettingsCheckButton(button)
 	if not button then
 		return
 	end
-	if GF.UI and GF.UI.StyleFilterCheckButton then
-		GF.UI.StyleFilterCheckButton(button, { size = OPTIONS_CHECK_BUTTON_SIZE })
+	if GF.GFUI and GF.GFUI.StyleFilterCheckButton then
+		GF.GFUI.StyleFilterCheckButton(button, { size = OPTIONS_CHECK_BUTTON_SIZE })
 	else
 		button:SetSize(OPTIONS_CHECK_BUTTON_SIZE, OPTIONS_CHECK_BUTTON_SIZE)
 	end
 end
 
 local function createSettingsCheckButton(parent)
-	if GF.UI and GF.UI.CreateFilterCheckButton then
-		return GF.UI.CreateFilterCheckButton(parent, { size = OPTIONS_CHECK_BUTTON_SIZE })
+	if GF.GFUI and GF.GFUI.CreateFilterCheckButton then
+		return GF.GFUI.CreateFilterCheckButton(parent, { size = OPTIONS_CHECK_BUTTON_SIZE })
 	end
 	local cb = CreateFrame("CheckButton", nil, parent)
 	skinSettingsCheckButton(cb)
@@ -1591,14 +1592,14 @@ local function getCheckButtonBool(button)
 end
 
 local function updateSettingsCheckButton(button)
-	if GF.UI and GF.UI.UpdateFilterCheckButton then
-		GF.UI.UpdateFilterCheckButton(button)
+	if GF.GFUI and GF.GFUI.UpdateFilterCheckButton then
+		GF.GFUI.UpdateFilterCheckButton(button)
 	end
 end
 
 local function setSettingsCheckButtonHovered(button, hovered)
-	if GF.UI and GF.UI.SetFilterCheckButtonHovered then
-		GF.UI.SetFilterCheckButtonHovered(button, hovered)
+	if GF.GFUI and GF.GFUI.SetFilterCheckButtonHovered then
+		GF.GFUI.SetFilterCheckButtonHovered(button, hovered)
 	else
 		updateSettingsCheckButton(button)
 	end
@@ -1655,7 +1656,7 @@ local function addSettingsTrailingText(row, widget, opts)
 		local rightInset = opts.trailingTextRightInset or 0
 		local textInsets = (widget:GetWidth() or 0) + gap + rightInset
 			+ (opts.controlIndent or 0)
-		local trailingText = GF.UI.CreateFontString(
+		local trailingText = GF.GFUI.CreateFontString(
 			control,
 			"OVERLAY",
 			"GameFontDisableSmall"
@@ -1806,7 +1807,7 @@ local function addTwoColumnSettingsRow(section, leftCfg, rightCfg)
 			bindSettingsCheckButtonTooltip(widget, cfg.tooltip or "")
 		end
 
-		local label = GF.UI.CreateFontString(cell, "OVERLAY", "GameFontHighlight")
+		local label = GF.GFUI.CreateFontString(cell, "OVERLAY", "GameFontHighlight")
 		label:SetPoint("LEFT", cell, "LEFT", labelX, 0)
 		label:SetWidth(labelWidth)
 		label:SetHeight(OPTIONS_ROW_HEIGHT)
@@ -1950,7 +1951,7 @@ local function addIntSliderRow(section, cfg)
 			sliderControl:SetPoint("RIGHT", control, "RIGHT", -(cfg.controlRightOffset or 0), 0)
 		end
 	else
-		valueFs = GF.UI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
+		valueFs = GF.GFUI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
 		valueFs:SetWidth(58)
 		valueFs:SetJustifyH("LEFT")
 		valueFs:SetTextColor(1, 0.82, 0, 1)
@@ -2101,7 +2102,7 @@ local function createSettingsResetButton(parent, tooltip)
 	button:SetSize(OPTIONS_LIST_STYLE_RESET_SIZE, OPTIONS_LIST_STYLE_RESET_SIZE)
 	setSettingsInputAtlasState(button, "normal")
 	local icon = button:CreateTexture(nil, "OVERLAY")
-	GF.UI.SetRefreshIconAtlas(icon, OPTIONS_LIST_STYLE_RESET_ICON_SIZE)
+	GF.GFUI.SetRefreshIconAtlas(icon, OPTIONS_LIST_STYLE_RESET_ICON_SIZE)
 	icon:SetPoint("CENTER", button, "CENTER",
 		OPTIONS_LIST_STYLE_RESET_ICON_OFFSET_X, OPTIONS_LIST_STYLE_RESET_ICON_OFFSET_Y)
 	button.Icon = icon
@@ -2113,8 +2114,8 @@ local function createSettingsResetButton(parent, tooltip)
 		local tooltipText =
 			SP.LocaleBinding:Resolve(self._gfTooltip)
 		if tooltipText ~= ""
-			and GF.UI
-			and GF.UI.ShowGameTooltip
+			and GF.GFUI
+			and GF.GFUI.ShowGameTooltip
 		then
 			showSettingsTooltip(
 				self,
@@ -2195,7 +2196,7 @@ local function addListBackgroundStyleRow(section, cfg)
 	local resetColorButton = createSettingsResetButton(control, (GF.L and GF.L.SET_LIST_BACKGROUND_RESET_COLOR) or "恢复默认颜色")
 	resetColorButton:SetPoint("LEFT", colorButton, "RIGHT", 6, 0)
 
-	local alphaLabel = GF.UI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
+	local alphaLabel = GF.GFUI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
 	alphaLabel:SetPoint("LEFT", resetColorButton, "RIGHT", 12, 0)
 	alphaLabel:SetWidth(48)
 	alphaLabel:SetJustifyH("LEFT")
@@ -2222,7 +2223,7 @@ local function addListBackgroundStyleRow(section, cfg)
 	alphaSliderControl._gfSettingsTooltipLabel = alphaLabel
 	bindSettingsSliderTooltip(alphaSliderControl, "", "percent")
 
-	local valueFs = GF.UI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
+	local valueFs = GF.GFUI.CreateFontString(control, "OVERLAY", "GameFontHighlight")
 	valueFs:SetWidth(48)
 	valueFs:SetJustifyH("RIGHT")
 	valueFs:SetTextColor(1, 0.82, 0, 1)
@@ -2237,14 +2238,14 @@ local function addListBackgroundStyleRow(section, cfg)
 	valueFs:SetPoint("RIGHT", preview, "LEFT", -10, 0)
 	alphaSliderControl:SetPoint("RIGHT", valueFs, "LEFT", -10, 0)
 	preview:RegisterForClicks("LeftButtonUp")
-	preview.backgroundPieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(preview, "BACKGROUND", -2)
+	preview.backgroundPieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(preview, "BACKGROUND", -2)
 		or nil
-	preview.hoverPieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(preview, "BORDER", -1)
+	preview.hoverPieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(preview, "BORDER", -1)
 		or nil
-	preview.selectedPieces = GF.UI and GF.UI.CreateRowBackgroundPieces
-		and GF.UI.CreateRowBackgroundPieces(preview, "BORDER", 1)
+	preview.selectedPieces = GF.GFUI and GF.GFUI.CreateRowBackgroundPieces
+		and GF.GFUI.CreateRowBackgroundPieces(preview, "BORDER", 1)
 		or nil
 	for _, pieces in ipairs({ preview.hoverPieces, preview.selectedPieces }) do
 		for _, piece in pairs(pieces or {}) do
@@ -2253,7 +2254,7 @@ local function addListBackgroundStyleRow(section, cfg)
 			end
 		end
 	end
-	local previewText = GF.UI.CreateFontString(preview, "OVERLAY", "GameFontHighlight")
+	local previewText = GF.GFUI.CreateFontString(preview, "OVERLAY", "GameFontHighlight")
 	previewText:SetPoint("LEFT", preview, "LEFT", 12, GF.LIST_ROW_STYLE.contentOffsetY)
 	previewText:SetPoint("RIGHT", preview, "RIGHT", -12, GF.LIST_ROW_STYLE.contentOffsetY)
 	previewText:SetHeight(math.max(1, preview:GetHeight() - 2 * math.abs(GF.LIST_ROW_STYLE.contentOffsetY)))
@@ -2281,8 +2282,8 @@ local function addListBackgroundStyleRow(section, cfg)
 	)
 
 	local function setPreviewPiecesShown(pieces, shown)
-		if GF.UI and GF.UI.SetRowBackgroundPiecesShown then
-			GF.UI.SetRowBackgroundPiecesShown(pieces, shown == true)
+		if GF.GFUI and GF.GFUI.SetRowBackgroundPiecesShown then
+			GF.GFUI.SetRowBackgroundPiecesShown(pieces, shown == true)
 			return
 		end
 		for _, piece in pairs(pieces or {}) do
@@ -2293,13 +2294,13 @@ local function addListBackgroundStyleRow(section, cfg)
 	end
 
 	local function applyPreviewOverlay(pieces, usage)
-		if not (pieces and GF.UI and GF.UI.ApplyRowBackgroundPieces) then
+		if not (pieces and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces) then
 			return
 		end
 		local color = GF.GetListBackgroundOverlayColor
 			and GF.GetListBackgroundOverlayColor(state, usage)
 			or { 1, 0.82, 0, usage == "hover" and 0.13 or 0.82 }
-		GF.UI.ApplyRowBackgroundPieces(preview, pieces, {
+		GF.GFUI.ApplyRowBackgroundPieces(preview, pieces, {
 			profile = GF.LIST_ROW_STYLE.background,
 			state = "normal",
 			mode = "full",
@@ -2323,8 +2324,8 @@ local function addListBackgroundStyleRow(section, cfg)
 		local style = getListBackgroundStyle(styleKey)
 		setTextureColor(colorButton.swatch, style.r or 1, style.g or 1, style.b or 1, 1)
 		valueFs:SetText(string.format("%d%%", style.alphaPct or 100))
-		if preview.backgroundPieces and GF.UI and GF.UI.ApplyRowBackgroundPieces then
-			GF.UI.ApplyRowBackgroundPieces(preview, preview.backgroundPieces, {
+		if preview.backgroundPieces and GF.GFUI and GF.GFUI.ApplyRowBackgroundPieces then
+			GF.GFUI.ApplyRowBackgroundPieces(preview, preview.backgroundPieces, {
 				profile = GF.LIST_ROW_STYLE.background,
 				state = state,
 				mode = "full",
@@ -2402,7 +2403,7 @@ local function addIntInputRow(section, cfg)
 	box:SetTextColor(1, 0.92, 0.64, 1)
 	box:SetShadowColor(0, 0, 0, 0.85)
 	box:SetShadowOffset(1, -1)
-	GF.UI.TrackEditBox(box, "GameFontHighlightSmall")
+	GF.GFUI.TrackEditBox(box, "GameFontHighlightSmall")
 
 	local function normalize(raw)
 		if cfg.clamp then
@@ -2479,7 +2480,7 @@ local function addSettingsActionRow(section, cfg)
 	cfg = cfg or {}
 	local row, control, label = addSettingsRow(
 		section, cfg.label or "", cfg.tooltip)
-	local button = GF.UI.CreatePanelButton(
+	local button = GF.GFUI.CreatePanelButton(
 		control,
 		cfg.buttonText or "",
 		GF.PANEL_BUTTON_STANDARD_W or 72)
@@ -2535,7 +2536,7 @@ local function addSettingsTextActionRow(section, cfg)
 
 	local clearButton
 	if cfg.allowClear == true then
-		clearButton = GF.UI.CreatePanelButton(control, cfg.clearText or "", buttonWidth)
+		clearButton = GF.GFUI.CreatePanelButton(control, cfg.clearText or "", buttonWidth)
 		clearButton:SetPoint("RIGHT", control, "RIGHT", 0, 0)
 		fitSettingsText(
 			clearButton:GetFontString(),
@@ -2558,7 +2559,7 @@ local function addSettingsTextActionRow(section, cfg)
 		)
 	end
 
-	local confirmButton = GF.UI.CreatePanelButton(control, cfg.confirmText or "", buttonWidth)
+	local confirmButton = GF.GFUI.CreatePanelButton(control, cfg.confirmText or "", buttonWidth)
 	fitSettingsText(
 		confirmButton:GetFontString(),
 		math.max(1, confirmButton:GetWidth() - 12),
@@ -2585,7 +2586,7 @@ local function addSettingsTextActionRow(section, cfg)
 	box:SetAutoFocus(false)
 	box:SetMultiLine(false)
 	box:SetText("")
-	GF.UI.TrackEditBox(box, "GameFontHighlightSmall")
+	GF.GFUI.TrackEditBox(box, "GameFontHighlightSmall")
 	styleSettingsNumberBox(box, DD_W, DD_H, false)
 	box:SetJustifyH("LEFT")
 	if box.SetTextInsets then
@@ -2596,7 +2597,7 @@ local function addSettingsTextActionRow(section, cfg)
 	box:SetPoint("RIGHT", confirmButton, "LEFT", -buttonGap, 0)
 	box:SetHeight(DD_H)
 
-	local placeholder = GF.UI.CreateFontString(box, "OVERLAY", "GameFontDisableSmall")
+	local placeholder = GF.GFUI.CreateFontString(box, "OVERLAY", "GameFontDisableSmall")
 	placeholder:SetPoint("LEFT", box, "LEFT", 8, 0)
 	placeholder:SetPoint("RIGHT", box, "RIGHT", -8, 0)
 	placeholder:SetHeight(DD_H)
@@ -2945,11 +2946,11 @@ function SP:ShowInterfaceLocaleReloadPrompt()
 		wideText = true,
 		OnShow = function(dialog)
 			installInterfaceLocalePopupLayout(dialog)
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("open") end
 		end,
 		OnHide = function(dialog)
 			restoreInterfaceLocalePopupLayout(dialog)
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("close") end
 		end,
 		OnAccept = function()
 			if Presenter:ProjectReloadHint("interfaceLocale").required and type(ReloadUI) == "function" then ReloadUI() end
@@ -3088,7 +3089,7 @@ local function bindSettingsScrollBar(panel)
 		-layout.pageHeaderH - layout.scrollBarTopInset)
 	bar:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -layout.scrollBarRightInset,
 		bottomInset + layout.scrollBarBottomInset)
-	panel._settingsScrollBar = GF.UI.BindDynamicScrollBar(scroll, bar, {
+	panel._settingsScrollBar = GF.GFUI.BindDynamicScrollBar(scroll, bar, {
 		gutter = layout.scrollBarGutter,
 		duration = GF.PLAYER_MANAGEMENT_STYLE.scrollBarDuration,
 		isScrollable = function() return panel._settingsScrollable == true end,
@@ -3174,7 +3175,7 @@ function SP:UpdateScroll()
 		activePage:SetHeight(bodyH)
 	end
 	updateSettingsScrollBar(self, bodyH, scrollH)
-	GF.UI.UpdateScrollFrame(self.scroll)
+	GF.GFUI.UpdateScrollFrame(self.scroll)
 	self._updatingScroll = false
 end
 
@@ -3316,8 +3317,8 @@ local function createSettingsCategoryButton(self, definition, index)
 	button.hit:RegisterForClicks("LeftButtonUp")
 	button.hit:SetFrameLevel(button:GetFrameLevel() + 8)
 	button.hit:SetScript("OnClick", function()
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("tab")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("tab")
 		end
 		SP:SelectCategory(definition.id)
 	end)
@@ -3430,8 +3431,8 @@ function SP:SelectCategory(categoryID)
 		return
 	end
 	categoryID = route.id
-	if GF.UI.CancelSmoothWheelScrolling then
-		GF.UI.CancelSmoothWheelScrolling(self.scroll)
+	if GF.GFUI.CancelSmoothWheelScrolling then
+		GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 	end
 
 	local previousID = route.previousID
@@ -3566,11 +3567,11 @@ local function ensureResetPopup()
 		button2 = L.CANCEL or CANCEL or "Cancel",
 		OnShow = function(dialog)
 			installResetPopupLayout(dialog)
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("open") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("open") end
 		end,
 		OnHide = function(dialog)
 			restoreResetPopupLayout(dialog)
-			if GF.UI and GF.UI.PlayUISound then GF.UI.PlayUISound("close") end
+			if GF.GFUI and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("close") end
 		end,
 		OnAccept = function(_, categoryID)
 			SP:ResetCategoryDefaults(categoryID)
@@ -3632,8 +3633,8 @@ function SP:RefreshLocale()
 	if not self.parent or not self.scroll then
 		return
 	end
-	if GF.UI.CancelSmoothWheelScrolling then
-		GF.UI.CancelSmoothWheelScrolling(self.scroll)
+	if GF.GFUI.CancelSmoothWheelScrolling then
+		GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 	end
 	self:CaptureTacticalDraft()
 	local selectedCategoryID = Presenter:GetSelectedCategory(GF.L)
@@ -3778,8 +3779,8 @@ function SP:Init(parent)
 	-- change which region wins the overlap.
 	self.menuDivider =
 		CreateFrame("Frame", nil, self.contentHost)
-	if GF.UI and GF.UI.InstallNavColumnDivider then
-		GF.UI.InstallNavColumnDivider(self.menuDivider)
+	if GF.GFUI and GF.GFUI.InstallNavColumnDivider then
+		GF.GFUI.InstallNavColumnDivider(self.menuDivider)
 	end
 	self.menuDivider:SetPoint(
 		"TOP",
@@ -3851,7 +3852,7 @@ function SP:Init(parent)
 		-SETTINGS_INIT_LAYOUT.pageHeaderRuleInsetX,
 		0)
 
-	self.resetDefaultsBtn = GF.UI.CreatePanelButton(
+	self.resetDefaultsBtn = GF.GFUI.CreatePanelButton(
 		self.pageHeader,
 		L.SET_RESET_ALL or "Reset defaults",
 		GF.PANEL_BUTTON_STANDARD_W or 72)
@@ -3890,7 +3891,7 @@ function SP:Init(parent)
 		end
 	end)
 
-	self.pageTitle = GF.UI.CreateFontString(
+	self.pageTitle = GF.GFUI.CreateFontString(
 		self.pageHeader,
 		"OVERLAY",
 		"GameFontNormalLarge")
@@ -3911,7 +3912,7 @@ function SP:Init(parent)
 	self.pageTitle._gfFitMinimumSize = 12
 	styleSettingsLabel(self.pageTitle, "GameFontNormalLarge")
 
-	self.pageDescription = GF.UI.CreateFontString(
+	self.pageDescription = GF.GFUI.CreateFontString(
 		self.pageHeader,
 		"OVERLAY",
 		"GameFontHighlightSmall")
@@ -3956,7 +3957,7 @@ function SP:Init(parent)
 		updatePageHeaderTextLayout)
 	updatePageHeaderTextLayout()
 
-	self.scroll = GF.UI.CreateScrollFrame(
+	self.scroll = GF.GFUI.CreateScrollFrame(
 		self.contentHost,
 		{ rowHeight = GF.SETTINGS_WHEEL_ROW_H or 24 })
 	self.scroll:SetPoint(
@@ -3977,7 +3978,7 @@ function SP:Init(parent)
 	self.body = scrollBody
 	self.scroll:SetScrollChild(scrollBody)
 	scrollBody:SetSize(1, 1)
-	self.scrollBar = GF.UI.BindMinimalScrollBar(
+	self.scrollBar = GF.GFUI.BindMinimalScrollBar(
 		self.scroll,
 		SETTINGS_INIT_LAYOUT.scrollBarGap,
 		self.contentHost,
@@ -3986,8 +3987,8 @@ function SP:Init(parent)
 	self.scroll._gfWheelAllow = function()
 		return self._settingsScrollable == true
 	end
-	if GF.UI.BindSmoothWheelScrolling then
-		GF.UI.BindSmoothWheelScrolling(self.scroll, {
+	if GF.GFUI.BindSmoothWheelScrolling then
+		GF.GFUI.BindSmoothWheelScrolling(self.scroll, {
 			speed = 10,
 			epsilon = 0.05,
 		})
@@ -4111,20 +4112,35 @@ function SP:Init(parent)
 
 	section, visualGroup = createSingleCardSettingsSection(
 		appearancePage,
-		L.SET_SECTION_INSTANCE_GATEWAY or "Instance Difficulty Overlay",
+		L.FLOAT_APPLICANT_EDIT_TITLE or "Applicant bubbles",
 		y)
 	installSettingsNewFeatureBadge(
 		visualGroup,
 		Presenter:GetCategoryInfo("appearance").newFeature)
+	addCheckRow(visualGroup, L.SET_APPLICANT_BUBBLES or "Show applicant bubbles",
+		L.SET_APPLICANT_BUBBLES_HINT or "", "applicantBubblesEnabled")
+	addSettingsActionRow(visualGroup, {
+		label = L.SET_APPLICANT_BUBBLES_EDIT or "Edit applicant bubbles",
+		tooltip = L.SET_APPLICANT_BUBBLES_EDIT_HINT or "",
+		buttonText = L.SET_APPLICANT_BUBBLES_EDIT_BUTTON or "Edit mode",
+		actionID = "applicantBubbleEdit",
+		onClick = function() Presenter:InvokeAction("applicantBubbleEdit") end,
+	})
+	y = finishSingleCardSettingsSection(section, visualGroup, y)
+
+	section, visualGroup = createSingleCardSettingsSection(
+		appearancePage,
+		L.SET_SECTION_INSTANCE_GATEWAY or "Instance Difficulty Overlay",
+		y)
 	addCheckRow(
 		visualGroup,
 		L.SET_INSTANCE_GATEWAY or "Show difficulty overlay",
 		L.SET_INSTANCE_GATEWAY_HINT or "",
 		"instanceGatewayEnabled")
 	addSettingsActionRow(visualGroup, {
-		label = L.SET_INSTANCE_GATEWAY_POSITION or "Adjust overlay position",
+		label = L.SET_INSTANCE_GATEWAY_POSITION or "Edit difficulty overlay",
 		tooltip = L.SET_INSTANCE_GATEWAY_POSITION_HINT or "",
-		buttonText = L.SET_INSTANCE_GATEWAY_POSITION_BUTTON or "Adjust position",
+		buttonText = L.SET_INSTANCE_GATEWAY_POSITION_BUTTON or "Edit mode",
 		actionID = "instanceGatewayEdit",
 		onClick = function()
 			Presenter:InvokeAction("instanceGatewayEdit")
@@ -4170,7 +4186,7 @@ function SP:Init(parent)
 		L.SET_JOIN_ANNOUNCE or "Group joined alert",
 		L.SET_JOIN_ANNOUNCE_HINT or "",
 		"joinAnnounceEnabled")
-	self.joinAnnouncePreviewBtn = GF.UI.CreatePanelButton(joinAnnounceRow.control, L.SET_JOIN_ANNOUNCE_PREVIEW or "Preview", joinAnnouncePreviewW)
+	self.joinAnnouncePreviewBtn = GF.GFUI.CreatePanelButton(joinAnnounceRow.control, L.SET_JOIN_ANNOUNCE_PREVIEW or "Preview", joinAnnouncePreviewW)
 	self.joinAnnouncePreviewBtn:SetPoint("RIGHT", joinAnnounceRow.control, "RIGHT", 0, 0)
 	fitSettingsText(
 		self.joinAnnouncePreviewBtn:GetFontString(),
@@ -4193,7 +4209,7 @@ function SP:Init(parent)
 	end)
 	local function addTeleportPreviewButton(
 		row, actionID, failureKeys, fallbacks)
-		local button = GF.UI.CreatePanelButton(
+		local button = GF.GFUI.CreatePanelButton(
 			row.control,
 			L.SET_MPLUS_TELEPORT_PREVIEW or "Preview",
 			GF.PANEL_BUTTON_STANDARD_W or 72)
@@ -4296,7 +4312,7 @@ function SP:Init(parent)
 			L.SET_MPLUS_KEYSTONE_ROTATION_REMINDER_HINT or "")
 	self.mythicPlusKeystoneRotationReminderCheck = reminderCheck
 	self.mythicPlusKeystoneRotationReminderPreviewButton =
-		GF.UI.CreatePanelButton(
+		GF.GFUI.CreatePanelButton(
 			reminderRow.control,
 			L.SET_MPLUS_KEYSTONE_ROTATION_PREVIEW or "Preview",
 			GF.PANEL_BUTTON_STANDARD_W or 72)
@@ -4439,7 +4455,7 @@ function SP:Init(parent)
 	self.memberTooltipModeDropdown = listingRow.rightControl
 	self:SetupMemberTooltipModeDropdown()
 	local listingDivider = sectionGroup.panel:CreateTexture(nil, "ARTWORK")
-	if not GF.UI.TrySetAtlas(listingDivider, GF.TABLE_HEADER_STYLE.dividerAtlas, false) then
+	if not GF.GFUI.TrySetAtlas(listingDivider, GF.TABLE_HEADER_STYLE.dividerAtlas, false) then
 		listingDivider:Hide()
 	end
 	listingDivider:SetDesaturated(true)
@@ -4597,8 +4613,8 @@ function SP:Init(parent)
 	self._lastLayoutW = 0
 
 	self.scroll:SetScript("OnSizeChanged", handleSettingsScrollSizeChanged)
-	if GF.UI.BindScrollFrameEdgeFade then
-		GF.UI.BindScrollFrameEdgeFade(self.scroll, self.body, GF.SETTINGS_SCROLL_EDGE_FADE)
+	if GF.GFUI.BindScrollFrameEdgeFade then
+		GF.GFUI.BindScrollFrameEdgeFade(self.scroll, self.body, GF.SETTINGS_SCROLL_EDGE_FADE)
 	end
 
 	Presenter:InitializeView()
@@ -4617,8 +4633,8 @@ local function restoreSelectedCategoryOffset(panel)
 	if not setOffset or not categoryID then
 		return
 	end
-	if GF.UI.CancelSmoothWheelScrolling then
-		GF.UI.CancelSmoothWheelScrolling(scroll)
+	if GF.GFUI.CancelSmoothWheelScrolling then
+		GF.GFUI.CancelSmoothWheelScrolling(scroll)
 	end
 	setOffset(scroll, Presenter:GetCategoryScroll(categoryID))
 end

@@ -1,7 +1,7 @@
 local _, GF = ...
 
-GF.UI = GF.UI or {}
-local UI = GF.UI
+GF.GFUI = GF.GFUI or {}
+local UI = GF.GFUI
 local SHARED_DIALOG_STYLE = GF.PLAYER_CONTEXT_DIALOG_STYLE or {}
 
 local CHARACTER_NAME_COPY_DIALOG_STYLE = {

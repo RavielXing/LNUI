@@ -772,8 +772,8 @@ function Presenter:GetDrawerTitle(panel, labels)
 		local selected = panel and panel.selection or self.selection
 		if selected and selected.activityID and not selected.customBucket then
 			local activity = self:ActivityInfo(selected, selected.activityID)
-			if GF.UI and type(GF.UI.GetCategoryTitle) == "function" then
-				title = GF.UI.GetCategoryTitle(selected.categoryID, activity)
+			if GF.GFUI and type(GF.GFUI.GetCategoryTitle) == "function" then
+				title = GF.GFUI.GetCategoryTitle(selected.categoryID, activity)
 			end
 		else
 			title = selected and selected.label

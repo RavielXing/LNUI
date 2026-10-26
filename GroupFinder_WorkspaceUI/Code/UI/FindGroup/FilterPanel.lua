@@ -82,7 +82,7 @@ end
 
 local function acquireFilterFontString(parent, template)
 	local fs = acquireFilterControl(parent, "font:" .. template, function()
-		return GF.UI.CreateFontString(parent, "OVERLAY", template)
+		return GF.GFUI.CreateFontString(parent, "OVERLAY", template)
 	end)
 	if fs.SetWidth then fs:SetWidth(0) end
 	if fs.SetHeight then fs:SetHeight(0) end
@@ -109,7 +109,7 @@ local function resetFilterControls(content)
 		if widget.Hide then widget:Hide() end
 		if widget._gfFilterDropdown then
 			if widget._gfSpecFilterDefinition then
-				GF.UI.SpecializationFilterDropdown:Release(widget)
+				GF.GFUI.SpecializationFilterDropdown:Release(widget)
 			end
 			if widget._gfFilterMultiDropdown and widget.SetSelectionText then
 				widget:SetSelectionText(emptyFilterSelection)
@@ -223,7 +223,7 @@ local function styleFilterOptionRow(row, cb)
 			and (not cb.IsEnabled or cb:IsEnabled())
 		local hovered = enabled
 			and (hasMouseMotionFocus(row) or hasMouseMotionFocus(cb))
-		GF.UI.SetFilterCheckButtonHovered(cb, hovered)
+		GF.GFUI.SetFilterCheckButtonHovered(cb, hovered)
 	end
 	local function refreshCheckHoverNow()
 		hoverRevision = hoverRevision + 1
@@ -246,7 +246,7 @@ local function styleFilterOptionRow(row, cb)
 	end
 	local function clearCheckHover()
 		hoverRevision = hoverRevision + 1
-		GF.UI.SetFilterCheckButtonHovered(cb, false)
+		GF.GFUI.SetFilterCheckButtonHovered(cb, false)
 	end
 	row:EnableMouse(true)
 	row:SetScript("OnMouseUp", function(_, button)
@@ -298,7 +298,7 @@ local function updateFilterNumberBox(box)
 		return
 	end
 	local active = box:HasFocus() or box._gfFilterInputHovered
-	GF.UI.ApplyFilterInputChrome(box, active and "hover" or "normal")
+	GF.GFUI.ApplyFilterInputChrome(box, active and "hover" or "normal")
 end
 
 local activeFilterNumberBox
@@ -451,7 +451,7 @@ local function addSectionTitle(parent, text, y, action)
 	local hasAction = action and action.text and type(action.onClick) == "function"
 	if hasAction then
 		local button = acquireFilterControl(parent, "sectionAction", function()
-			return GF.UI.CreatePanelButton(parent, action.text, FILTER_SECTION_ACTION_BUTTON_W)
+			return GF.GFUI.CreatePanelButton(parent, action.text, FILTER_SECTION_ACTION_BUTTON_W)
 		end)
 		button._gfFilterClickable = true
 		button:SetText(action.text)
@@ -470,11 +470,11 @@ end
 
 local function beginFilterTooltip(owner, placement)
 	local above = placement == "aboveRight" or placement == "aboveLeft"
-	if above and GF.UI.BeginGameTooltipAbove then
+	if above and GF.GFUI.BeginGameTooltipAbove then
 		local side = placement == "aboveRight" and "RIGHT" or "LEFT"
-		GF.UI.BeginGameTooltipAbove(owner, side)
+		GF.GFUI.BeginGameTooltipAbove(owner, side)
 	else
-		GF.UI.BeginGameTooltip(owner, "ANCHOR_LEFT")
+		GF.GFUI.BeginGameTooltip(owner, "ANCHOR_LEFT")
 	end
 end
 
@@ -492,9 +492,9 @@ local function showFilterTip(owner, title, tip, placement)
 	if GameTooltip.SetMinimumWidth then
 		GameTooltip:SetMinimumWidth(FILTER_TOOLTIP_MIN_W)
 	end
-	local goldR = GF.UI.TOOLTIP_GOLD_R or 1
-	local goldG = GF.UI.TOOLTIP_GOLD_G or 0.82
-	local goldB = GF.UI.TOOLTIP_GOLD_B or 0
+	local goldR = GF.GFUI.TOOLTIP_GOLD_R or 1
+	local goldG = GF.GFUI.TOOLTIP_GOLD_G or 0.82
+	local goldB = GF.GFUI.TOOLTIP_GOLD_B or 0
 	local hasTitle = title and title ~= ""
 	if hasTitle then
 		GameTooltip:SetText(title, goldR, goldG, goldB, 1, true)
@@ -504,7 +504,7 @@ local function showFilterTip(owner, title, tip, placement)
 	if hasTitle then
 		addFilterTooltipLines(tip)
 	end
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function hideFilterTip(owner)
@@ -567,8 +567,8 @@ local function attachDynamicTip(widget, titleFn, tipFn, placement)
 end
 
 local function updateFilterCheckButton(cb)
-	if GF.UI and GF.UI.UpdateFilterCheckButton then
-		GF.UI.UpdateFilterCheckButton(cb)
+	if GF.GFUI and GF.GFUI.UpdateFilterCheckButton then
+		GF.GFUI.UpdateFilterCheckButton(cb)
 	end
 end
 
@@ -587,8 +587,8 @@ local function createFilterRow(parent, y, width, kind)
 end
 
 local function setOptionLabelText(labelWidget, text, maxWidth)
-	if maxWidth and GF.UI and GF.UI.SetEllipsisText then
-		GF.UI.SetEllipsisText(labelWidget, text, math.max(1, maxWidth))
+	if maxWidth and GF.GFUI and GF.GFUI.SetEllipsisText then
+		GF.GFUI.SetEllipsisText(labelWidget, text, math.max(1, maxWidth))
 	else
 		labelWidget:SetText(text)
 	end
@@ -596,7 +596,7 @@ end
 
 local function createCheckCell(container, labelText, maxLabelWidth)
 	local cb = acquireFilterControl(container, "check", function()
-		return GF.UI.CreateFilterCheckButton(container)
+		return GF.GFUI.CreateFilterCheckButton(container)
 	end)
 	cb._gfFilterClickable = true
 	cb:SetPoint("TOPLEFT", container, "TOPLEFT", FILTER_CHECK_OFFSET_X, -FILTER_CHECK_OFFSET_Y)
@@ -621,7 +621,7 @@ local function styleCheckCell(parent, hitTarget, cb, label, labelText, tipKey, g
 	cb:SetChecked(checked)
 	applyFilterOptionTextStyle(label, checked, not cb.IsEnabled or cb:IsEnabled())
 	styleFilterOptionRow(hitTarget, cb)
-	GF.UI.StyleFilterCheckButton(cb, { label = label, updateLabel = applyFilterOptionTextStyle })
+	GF.GFUI.StyleFilterCheckButton(cb, { label = label, updateLabel = applyFilterOptionTextStyle })
 	attachTip(cb, tipKey, labelText)
 	registerCheckSync(parent, cb, getter)
 end
@@ -732,7 +732,7 @@ local function createNumberInput(parent, value, maxLetters)
 	box:SetNumeric(true)
 	box:SetMaxLetters(maxLetters or 4)
 	box:SetText(tostring(value or 0))
-	GF.UI.TrackEditBox(box, "GameFontHighlightSmall")
+	GF.GFUI.TrackEditBox(box, "GameFontHighlightSmall")
 	styleFilterNumberBox(box)
 	return box
 end
@@ -821,7 +821,7 @@ end
 
 local function createRoleThresholdStepButton(parent, direction)
 	local button = acquireFilterControl(parent, "step:" .. direction, function()
-		return GF.UI.CreateFilterStepButton(parent, direction, {
+		return GF.GFUI.CreateFilterStepButton(parent, direction, {
 			size = ROLE_THRESHOLD_BUTTON_SIZE or RANGE_BOX_H,
 			arrowWidth = ROLE_THRESHOLD_ARROW_W,
 			arrowHeight = ROLE_THRESHOLD_ARROW_H,
@@ -932,7 +932,7 @@ end
 local function createRoleFilterModeDropdown(parent, client, onSave, tipTitle)
 	local L = GF.L or {}
 	local dd = acquireFilterDropdown(parent, "roleDropdown", function()
-		return GF.UI.CreateDropdownButton(parent)
+		return GF.GFUI.CreateDropdownButton(parent)
 	end)
 	dd:SetSize(104, 24)
 	local function currentMode()
@@ -1111,8 +1111,8 @@ function FP:OnFocusSyncUpdate()
 		return
 	end
 	self._focusMouseDownActive = true
-	if GF.UI and GF.UI.RaiseMainFrameSatelliteGroup then
-		GF.UI.RaiseMainFrameSatelliteGroup()
+	if GF.GFUI and GF.GFUI.RaiseMainFrameSatelliteGroup then
+		GF.GFUI.RaiseMainFrameSatelliteGroup()
 	end
 end
 
@@ -1257,12 +1257,12 @@ local function createFilterPanelFrame(mainFrame, title)
 	frame:SetClampedToScreen(true)
 	frame:EnableMouse(true)
 	frame:Hide()
-	GF.UI.InstallSatelliteFrame(frame, {
+	GF.GFUI.InstallSatelliteFrame(frame, {
 		levelOffset = 0, raise = false, toplevel = true, followMainRaise = true,
 		popupMotion = false,
 	})
-	GF.UI.ApplySettingsFrameChrome(frame, title)
-	GF.UI.InstallBodyBackground(frame, { layout = "filter", style = "panelBackplate" })
+	GF.GFUI.ApplySettingsFrameChrome(frame, title)
+	GF.GFUI.InstallBodyBackground(frame, { layout = "filter", style = "panelBackplate" })
 	return frame
 end
 
@@ -1274,7 +1274,7 @@ local function installFilterFooter(owner, contentLevel, footerHeight, bottomInse
 	footer:SetPoint("BOTTOMRIGHT", owner.frame, "BOTTOMRIGHT", rightInset, bottomInset)
 	footer:SetHeight(footerHeight)
 	footer:SetFrameLevel(contentLevel)
-	if GF.UI.InstallBrowseControlBarChrome then
+	if GF.GFUI.InstallBrowseControlBarChrome then
 		local chromeOptions = {
 			backgroundParent = footer,
 			leftInset = 0,
@@ -1282,7 +1282,7 @@ local function installFilterFooter(owner, contentLevel, footerHeight, bottomInse
 			height = GF.BROWSE_CONTROL_BACKGROUND_H or GF.SUBTITLE_HEADER_H or 26,
 			topOffset = GF.BROWSE_CONTROL_BACKGROUND_OFFSET_Y or 0,
 		}
-		GF.UI.InstallBrowseControlBarChrome(footer, chromeOptions)
+		GF.GFUI.InstallBrowseControlBarChrome(footer, chromeOptions)
 	end
 	owner.footer = footer
 end
@@ -1294,7 +1294,7 @@ local function updateFilterScrollLayout(self)
 	local width = math.max(1, scroll:GetWidth())
 	body:SetSize(width, content and content:GetHeight() or 1)
 	if content then content:SetWidth(width) end
-	GF.UI.UpdateScrollFrame(scroll)
+	GF.GFUI.UpdateScrollFrame(scroll)
 	if self._filterScrollBar then self._filterScrollBar.Refresh() end
 	self._updatingScrollLayout = nil
 end
@@ -1316,7 +1316,7 @@ local function installFilterScroll(owner, contentLevel)
 	bounds:SetPoint("RIGHT", owner.frame, "RIGHT", -FILTER_SCROLL_STYLE.insetX, 0)
 	owner.scrollBounds = bounds
 
-	local scroll = GF.UI.CreateScrollFrame(owner.frame, { rowHeight = GF.SETTINGS_WHEEL_ROW_H })
+	local scroll = GF.GFUI.CreateScrollFrame(owner.frame, { rowHeight = GF.SETTINGS_WHEEL_ROW_H })
 	scroll:SetFrameLevel(contentLevel)
 	scroll:SetPoint("TOPLEFT", bounds, "TOPLEFT", 0, 0)
 	scroll:SetPoint("BOTTOMRIGHT", bounds, "BOTTOMRIGHT", 0, 0)
@@ -1325,7 +1325,7 @@ local function installFilterScroll(owner, contentLevel)
 	body:SetSize(math.max(1, scroll:GetWidth()), 1)
 	body:SetFrameLevel(contentLevel + 1)
 	scroll:SetScrollChild(body)
-	local bar = GF.UI.BindMinimalScrollBar(scroll, 0, owner.frame, true)
+	local bar = GF.GFUI.BindMinimalScrollBar(scroll, 0, owner.frame, true)
 	bar:SetWidth(GF.FILTER_SCROLLBAR_WIDTH)
 	bar:ClearAllPoints()
 	bar:SetPoint("TOP", bounds, "TOP", 0, -GF.FILTER_SCROLLBAR_TOP_INSET)
@@ -1336,10 +1336,10 @@ local function installFilterScroll(owner, contentLevel)
 		return scroll:GetHeight() > 0 and body:GetHeight() > scroll:GetHeight()
 	end
 	scroll._gfWheelAllow = scrollable
-	GF.UI.BindSmoothWheelScrolling(scroll)
-	GF.UI.BindSmoothWheelScrollBar(scroll, bar)
-	GF.UI.BindScrollFrameEdgeFade(scroll, body, FILTER_SCROLL_STYLE.edgeFade)
-	owner._filterScrollBar = GF.UI.BindDynamicScrollBar(scroll, bar, {
+	GF.GFUI.BindSmoothWheelScrolling(scroll)
+	GF.GFUI.BindSmoothWheelScrollBar(scroll, bar)
+	GF.GFUI.BindScrollFrameEdgeFade(scroll, body, FILTER_SCROLL_STYLE.edgeFade)
+	owner._filterScrollBar = GF.GFUI.BindDynamicScrollBar(scroll, bar, {
 		gutter = GF.SETTINGS_SCROLLBAR_GUTTER,
 		duration = GF.PLAYER_MANAGEMENT_STYLE.scrollBarDuration,
 		isScrollable = scrollable,
@@ -1354,12 +1354,12 @@ local function installFilterScroll(owner, contentLevel)
 end
 
 local function createFooterCommand(owner, definition, contentLevel, buttonWidth, centerOffset, bottomOffset)
-	local button = GF.UI.CreatePanelButton(owner.footer, definition.text, buttonWidth)
+	local button = GF.GFUI.CreatePanelButton(owner.footer, definition.text, buttonWidth)
 	button:SetFrameLevel(contentLevel + 8)
 	button:SetPoint("BOTTOM", owner.footer, "BOTTOM", definition.side * centerOffset, bottomOffset)
 	button:SetScript("OnClick", function()
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("check")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("check")
 		end
 		definition.callback()
 	end)
@@ -1510,7 +1510,7 @@ function FP:ActivateContent(content, spec, key)
 	self.client = replaceTableContents(content._gfClient, latest)
 	content._gfClient = self.client
 	self.content, self._specKey = content, key
-	GF.UI.CancelSmoothWheelScrolling(self.scroll)
+	GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 	content:Show()
 	self:SyncContentValues()
 	updateFilterScrollLayout(self)
@@ -1526,7 +1526,7 @@ end
 
 local function createChoiceDropdown(parent, definition, width, height)
 	local dropdown = acquireFilterDropdown(parent, "choiceDropdown", function()
-		return GF.UI.CreateDropdownButton(parent)
+		return GF.GFUI.CreateDropdownButton(parent)
 	end)
 	dropdown:SetSize(width or PANEL_W - 40, height or 26)
 	local function refreshLabel()
@@ -1618,7 +1618,7 @@ end
 
 local function addMultiSelectDropdown(parent, y, definition)
 	local dropdown = acquireFilterDropdown(parent, "multiDropdown", function()
-		return GF.UI.CreateDropdownButton(parent)
+		return GF.GFUI.CreateDropdownButton(parent)
 	end)
 	dropdown._gfFilterMultiDropdown = true
 	dropdown:SetSize(PANEL_W - 40, 26)
@@ -1695,7 +1695,7 @@ local function addSpecializationFilter(parent, y, definition, client, save)
 	local row = createFilterRow(parent, y, nil, "specializationFilterRow")
 	local cb, label = createCheckCell(row, definition.title, getSingleValueLabelWidth())
 	local dropdown = acquireFilterDropdown(row, "specializationDropdown", function()
-		return GF.UI.CreateDropdownButton(row)
+		return GF.GFUI.CreateDropdownButton(row)
 	end)
 	dropdown._gfFilterMultiDropdown = true
 	dropdown:SetSize(104, FILTER_COMPACT_HEADER_DROPDOWN_H)
@@ -1706,7 +1706,7 @@ local function addSpecializationFilter(parent, y, definition, client, save)
 		return type(values) == "table" and values or {}
 	end
 	local function enabled() return client[definition.enabledKey] == true end
-	local view = GF.UI.SpecializationFilterDropdown
+	local view = GF.GFUI.SpecializationFilterDropdown
 	local function refresh()
 		cb:SetChecked(enabled())
 		updateFilterCheckButton(cb)
@@ -1818,8 +1818,8 @@ local function addGroupMinimumItemLevelAdmission(parent, y, target, key, save)
 	end
 	local function refreshStatus()
 		value:SetText(groupMinimumItemLevelText())
-		if GF.UI and GF.UI.ApplyFilterInputChrome then
-			GF.UI.ApplyFilterInputChrome(
+		if GF.GFUI and GF.GFUI.ApplyFilterInputChrome then
+			GF.GFUI.ApplyFilterInputChrome(
 				status,
 				isFilterEnabled(getter()) and "checked" or "normal",
 				{
@@ -2333,7 +2333,7 @@ function FP:RebuildIfNeeded(force)
 	if self.content then
 		self.content:Hide()
 	end
-	GF.UI.CancelSmoothWheelScrolling(self.scroll)
+	GF.GFUI.CancelSmoothWheelScrolling(self.scroll)
 	local content = self.content or CreateFrame("Frame", nil, self.scrollBody)
 	content:SetPoint("TOPLEFT", self.scrollBody, "TOPLEFT", 0, 0)
 	content:SetWidth(math.max(1, self.scroll:GetWidth()))
@@ -2359,8 +2359,8 @@ function FP:OnGroupMinimumItemLevelChanged()
 end
 
 local function setSearchButtonPending(button, pending)
-	if GF.UI and GF.UI.SetButtonPendingSpinner then
-		GF.UI.SetButtonPendingSpinner(button, pending, pending and (GF.SEARCH_BUTTON_PENDING_SPINNER_SIZE or 18) or nil)
+	if GF.GFUI and GF.GFUI.SetButtonPendingSpinner then
+		GF.GFUI.SetButtonPendingSpinner(button, pending, pending and (GF.SEARCH_BUTTON_PENDING_SPINNER_SIZE or 18) or nil)
 	end
 end
 
@@ -2386,8 +2386,8 @@ function FP:AnchorToMain()
 	local offset = self.motion and self.motion.offset or 0
 	frame:SetPoint("TOPLEFT", main, "TOPRIGHT", 2 + offset, 0)
 	frame:SetPoint("BOTTOMLEFT", main, "BOTTOMRIGHT", 2 + offset, 0)
-	if GF.UI and GF.UI.ApplySatelliteFrameLayers then
-		GF.UI.ApplySatelliteFrameLayers()
+	if GF.GFUI and GF.GFUI.ApplySatelliteFrameLayers then
+		GF.GFUI.ApplySatelliteFrameLayers()
 	end
 end
 
@@ -2397,7 +2397,7 @@ function FP:Toggle()
 end
 
 local function prepareFilterPanelForShow(panel, frame)
-	local applyBackground = GF.UI and GF.UI.ApplyBodyBackground
+	local applyBackground = GF.GFUI and GF.GFUI.ApplyBodyBackground
 	panel:AnchorToMain()
 	panel:RebuildIfNeeded(false)
 	if type(applyBackground) == "function" then
@@ -2420,8 +2420,8 @@ function FP:Show()
 	prepareFilterPanelForShow(self, frame)
 	if shouldPlaySound and self.motion then self.motion:Open(not frame:IsShown()) end
 	frame:Show()
-	if shouldPlaySound and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("open")
+	if shouldPlaySound and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("open")
 	end
 end
 
@@ -2432,8 +2432,8 @@ function FP:Hide()
 	end
 	local shouldPlaySound = self:IsShown()
 	if self.motion then self.motion:Close() else frame:Hide() end
-	if shouldPlaySound and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("close")
+	if shouldPlaySound and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("close")
 	end
 end
 

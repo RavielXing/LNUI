@@ -2,7 +2,6 @@ local Settings = Settings;
 local InterfaceOptions_AddCategory = _G.InterfaceOptions_AddCategory;
 if InterfaceOptions_AddCategory == nil then
 	function InterfaceOptions_AddCategory(frame, addOn, position)
-		-- cancel is no longer a default option. May add menu extension for this.
 		frame.OnCommit = frame.okay;
 		frame.OnDefault = frame.default;
 		frame.OnRefresh = frame.refresh;
@@ -31,8 +30,6 @@ if InterfaceOptionsFrame_OpenToCategory == nil then
 		end
 	end
 end
-
---  fuck BugGrabber embeded in the fucking idots Decursive
 
     local tostring = tostring;
 
@@ -72,12 +69,6 @@ end
 
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata;
 
--- 12.1适配(Secret Values)：EditBox:SetText() 的 secret 参数仅允许在“未污染执行上下文”传入
--- (引擎标记 SecretArguments = "AllowedWhenUntainted")；而错误消息/调用堆栈/debuglocals 内容在受限
--- 上下文中会是 secret 值。插件在污染路径(小地图按钮 OnClick -> OnShow -> 列表更新)里直接调用
--- EditBox:SetText 会报 "Secret values are only allowed during untainted execution for this argument"。
--- 用 securecallfunction 让该 C 方法在其原生(未污染)安全上下文执行即可合法通过检查。
--- 注：FontString:SetText 标记为 AllowedWhenTainted，无此限制，故列表项 ButtonText:SetText 无需处理。
 local BaudSafeEditBoxSetText;
 do
     local secureCall = securecallfunction or securecall;
@@ -88,7 +79,6 @@ do
         if method then
             local ok = pcall(secureCall, method, editBox, text);
             if not ok then
-                -- 兜底：即便失败也不再向外抛出，避免被错误处理器二次捕获形成自循环
                 pcall(method, editBox, text);
             end
         end
@@ -155,7 +145,6 @@ local function BaudErrorFrameEditBoxUpdate()
         BaudErrorFrameEditBox.TextShown = "";
     end
     BaudSafeEditBoxSetText(BaudErrorFrameEditBox, BaudErrorFrameEditBox.TextShown);
-    --BaudErrorFrameDetailScrollFrame:UpdateScrollChildRect();
 end
 
 local function BaudErrorFrameShowError(Error)
@@ -171,7 +160,6 @@ local function BaudErrorFrameAdd(Error, Retrace)
     if Error then
         if Error:find("StaticPopup%.lua:[0-9]+: bad argument #2 to 'SetFormattedText' %(number expected, got nil%)") then return end
         if Error:find("SetPoint would result in anchor family connection") then return end
-        -- 12.1适配：过滤本插件自身因 secret 限制产生的 SetText 报错，防止错误收集器收集自己导致无限自循环
         if Error:find("BaudErrorFrame%.lua:[0-9]+: bad argument #1 to 'SetText'") and Error:find("Secret values are only allowed during untainted execution") then return end
     end
     for Key, Value in pairs(ErrorList)do
@@ -188,8 +176,7 @@ local function BaudErrorFrameAdd(Error, Retrace)
     else
         tinsert(QueueError, Error);
     end
-    
-    -- 12.0适配：debugstack/debuglocals在受限环境中可能被限制，使用pcall保护
+
     local error = {Error=Error, Count=1, Stack="", locals={} }
     tinsert(ErrorList, error);
     
@@ -212,11 +199,6 @@ local function BaudErrorFrameAdd(Error, Retrace)
     end
 
     BaudErrorFrameMinimapCount:SetText(#ErrorList - (BaudErrorFrame.lastCount or 0));
---去掉触发报错，小地图图标闪烁
-    -- if U1MMB_ShouldCollect and U1MMB_ShouldCollect("LibDBIcon10_BaudErrorFrame") and _G[U1_FRAME_NAME] and not _G[U1_FRAME_NAME]:IsVisible() and LibDBIcon10_U1MMB then
-        -- U1_MMBStartFlash()
-        -- U1_MMBCollect(LibDBIcon10_BaudErrorFrame)
-    -- end
 
     LibDBIcon10_BaudErrorFrame:Show();
     BaudErrorFrameScrollBar_Update();
@@ -260,13 +242,14 @@ local function BaudErrorFrameMinimapButton_Create()
 
     local count = LibDBIcon10_BaudErrorFrame:CreateFontString("BaudErrorFrameMinimapCount", "OVERLAY", "GameFontRedSmall")
     count:SetPoint("CENTER", -1, 2)
-    count:SetTextColor(0, 1, 0)  -- 改为绿色
+    count:SetTextColor(0, 1, 0)
 end
 
 local EventFuncs;
 EventFuncs = {
     ADDON_LOADED = function(addon)
         if addon == AddonName then
+            C_CVar.SetCVar("scriptErrors", "0");
             Config = BaudErrorFrameConfig;
             if(type(Config)~="table")then
                 Config = {
@@ -289,7 +272,6 @@ EventFuncs = {
             end
             BaudErrorFrameMinimapButton_Create();
             if(Config.Sound == nil)then
-                --Backwards compatability
                 Config.Sound = BaudErrorFrameSound or DefaultSound;
             end
             BaudErrorFrameSoundEditBox:SetText(Config.Sound);
@@ -356,7 +338,6 @@ function BaudErrorFrame_OnLoad(self)
         EventFuncs[event](...);
     end);
     seterrorhandler(BaudErrorFrameHandler);
-    -- 12.1适配：直接拦截并隐藏"插件已被禁用"的弹窗
     hooksecurefunc("StaticPopup_Show", function(which, arg1, arg2, data)
         if which == "ADDON_ACTION_FORBIDDEN" or which == "MACRO_ACTION_FORBIDDEN" then
             StaticPopup_Hide(which);
@@ -407,7 +388,6 @@ function BaudErrorFrameClearButton_OnClick(self)
     end
     BaudErrorFrame.lastCount = 0;
     BaudErrorFrameMinimapCount:SetText("");
-    --BaudErrorFrameMinimapButton:Hide();
     self:GetParent():Hide();
 end
 function BaudErrorFrameScrollBar_Update()
@@ -442,8 +422,6 @@ function BaudErrorFrameScrollBar_Update()
     BaudErrorFrameEditBoxUpdate();
 end
 function BaudErrorFrameEditBox_OnTextChanged(self)
-    -- 12.1适配：GetText()/TextShown 可能为 secret 值，直接 ~= 比较会触发 secret 比较报错；
-    -- 用 pcall 包裹比较，失败或不一致时经安全 SetText 恢复为受控文本
     local ok, same = pcall(function() return self:GetText() == self.TextShown end);
     if not ok or not same then
         BaudSafeEditBoxSetText(self, self.TextShown);
@@ -468,7 +446,6 @@ function BaudErrorFrameOptions_OnLoad(self)
         BaudErrorFrameSoundEditBox:SetText(Config.Sound);
         BaudErrorFrameSoundEditBox:SetCursorPosition(0);
     end
-    --self.refresh = BaudManifestOptions_OnShow;
     InterfaceOptions_AddCategory(self);
 
     SlashCmdList["BaudErrorFrame"] = function()

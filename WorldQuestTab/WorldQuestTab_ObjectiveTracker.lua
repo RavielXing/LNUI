@@ -214,38 +214,39 @@ local function UpdateQuestLogIndexes(questsOnMapFound)
 	end
 end
 
-local function GetOrCreateIndexText(display)
-	if (display.WQTIndexText) then
-		return display.WQTIndexText;
+local function GetOrCreateIndexText(poiButton)
+	if (poiButton.WQTIndexText) then
+		return poiButton.WQTIndexText;
 	end
 
-	local text = display:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+	local text = poiButton:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	local font, size = GameFontNormal:GetFont();
 	text:SetFont(font, size, "OUTLINE");
 	text:SetTextColor(1, 0.82, 0, 1);
 	text:ClearAllPoints();
-	text:SetPoint("CENTER", display, "CENTER", 0, 0);
+	-- 参照物改为按钮本体 poiButton；原先锚 display 中心，display 相对按钮有偏移导致数字左偏
+	text:SetPoint("CENTER", poiButton, "CENTER", 1, 0);
 	text:Hide();
 
-	display.WQTIndexText = text;
+	poiButton.WQTIndexText = text;
 	return text;
 end
 
-local function HideIndexText(display)
-	if (display and display.WQTIndexText) then
-		display.WQTIndexText:Hide();
+local function HideIndexText(poiButton)
+	if (poiButton and poiButton.WQTIndexText) then
+		poiButton.WQTIndexText:Hide();
 	end
-	if (display and display.Icon) then
-		display.Icon:Show();
+	if (poiButton and poiButton.Display and poiButton.Display.Icon) then
+		poiButton.Display.Icon:Show();
 	end
 end
 
-local function SetIndexText(display, index)
-	if (not display) then return; end
-	if (display.Icon) then
-		display.Icon:Hide();
+local function SetIndexText(poiButton, index)
+	if (not poiButton) then return; end
+	if (poiButton.Display and poiButton.Display.Icon) then
+		poiButton.Display.Icon:Hide();
 	end
-	local text = GetOrCreateIndexText(display);
+	local text = GetOrCreateIndexText(poiButton);
 	text:SetText(index);
 	text:Show();
 end
@@ -279,7 +280,7 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 				for _, child in ipairs({contentsFrame:GetChildren()}) do
 					local poiButton = child.poiButton;
 					if (poiButton and poiButton.Display) then
-						HideIndexText(poiButton.Display);
+						HideIndexText(poiButton);
 					end
 				end
 			end
@@ -295,15 +296,15 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 				if (poiButton and poiButton.Display and poiButton.Display.Icon) then
 					if (child.poiQuestID and child.poiQuestID > 0 and not child.poiIsComplete) then
 						if (IsWorldQuest(child.poiQuestID)) then
-							HideIndexText(poiButton.Display);
+							HideIndexText(poiButton);
 						elseif (bFoundQuestsOnMap) then
 							questIdToButton[child.poiQuestID] = poiButton;
 						else
 							questIndex = questIndex + 1;
-							SetIndexText(poiButton.Display, questIndex);
+							SetIndexText(poiButton, questIndex);
 						end
 					else
-						HideIndexText(poiButton.Display);
+						HideIndexText(poiButton);
 					end
 				end
 			end
@@ -314,7 +315,7 @@ local function UpdateObjectiveTrackerIndexes(questsOnMapFound)
 		for i = 1, #questsOnMapFound do
 			local poiButton = questIdToButton[questsOnMapFound[i].questId];
 			if (poiButton) then
-				SetIndexText(poiButton.Display, i);
+				SetIndexText(poiButton, i);
 			end
 		end
 	end

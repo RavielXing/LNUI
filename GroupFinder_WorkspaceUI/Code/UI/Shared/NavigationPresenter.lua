@@ -1361,8 +1361,8 @@ local function resetSearchTermsWhenChangingRoot(oldKey, newKey)
 end
 
 local function playNavigationSound()
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("check")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("check")
 	end
 end
 

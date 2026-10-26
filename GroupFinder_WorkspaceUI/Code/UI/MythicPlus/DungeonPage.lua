@@ -107,7 +107,7 @@ local KEY_COLOR_IRON = "ffffd100"
 local KEY_COLOR_MYTHIC = "ff1eff00"
 
 local function createText(parent, template)
-	local text = GF.UI.CreateFontString(parent, "OVERLAY", template or "GameFontHighlight")
+	local text = GF.GFUI.CreateFontString(parent, "OVERLAY", template or "GameFontHighlight")
 	text:SetJustifyV("MIDDLE")
 	return text
 end
@@ -783,8 +783,8 @@ local function createNameBackground(tile)
 
 	local function createPiece()
 		local texture = tile:CreateTexture(nil, "ARTWORK", nil, 1)
-		if GF.UI.SetNativeAtlasSampling then
-			GF.UI.SetNativeAtlasSampling(texture, true)
+		if GF.GFUI.SetNativeAtlasSampling then
+			GF.GFUI.SetNativeAtlasSampling(texture, true)
 		end
 		return texture
 	end
@@ -795,14 +795,14 @@ local function createNameBackground(tile)
 	}
 	background.Pieces = pieces
 
-	local atlasInfo = GF.UI.GetNativeAtlasInfo
-		and GF.UI.GetNativeAtlasInfo(TILE_UI.nameBackgroundAtlas)
+	local atlasInfo = GF.GFUI.GetNativeAtlasInfo
+		and GF.GFUI.GetNativeAtlasInfo(TILE_UI.nameBackgroundAtlas)
 	local sourceWidth = atlasInfo and tonumber(atlasInfo.logicalWidth) or 0
 	local sourceCapWidth = sourceWidth * TILE_UI.nameBackgroundSourceCapRatio
 	local capRatio = sourceWidth > 0 and sourceCapWidth / sourceWidth or 0
 	if atlasInfo
 		and capRatio > 0 and capRatio < 0.5
-		and GF.UI.SetNativeAtlasPieceRegion
+		and GF.GFUI.SetNativeAtlasPieceRegion
 	then
 		local ranges = {
 			left = { 0, capRatio },
@@ -812,7 +812,7 @@ local function createNameBackground(tile)
 		local applied = true
 		for _, key in ipairs(NAME_BACKGROUND_PIECE_KEYS) do
 			local range = ranges[key]
-			applied = GF.UI.SetNativeAtlasPieceRegion(
+			applied = GF.GFUI.SetNativeAtlasPieceRegion(
 				pieces[key],
 				atlasInfo,
 				range[1],
@@ -831,7 +831,7 @@ local function createNameBackground(tile)
 	if not background.AtlasInfo then
 		pieces.left:SetTexture(nil)
 		pieces.right:SetTexture(nil)
-		if not GF.UI.TrySetAtlas(
+		if not GF.GFUI.TrySetAtlas(
 			pieces.center,
 			TILE_UI.nameBackgroundAtlas,
 			false
@@ -904,7 +904,7 @@ function DungeonPage.AttachPortalPresentation(tile, image, bestLevelFrame, scale
 		style.fallbackWidth,
 		style.fallbackHeight)
 	portalEffectFallback:SetBlendMode("ADD")
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		portalEffectFallback,
 		TILE_UI.portalEffectFallbackAtlas,
 		false)
@@ -1038,7 +1038,7 @@ local function createTile(parent)
 
 
 	local topMask = tile:CreateTexture(nil, "ARTWORK", nil, 1)
-	if not GF.UI.TrySetAtlas(topMask, TILE_UI.topMaskAtlas, false) then
+	if not GF.GFUI.TrySetAtlas(topMask, TILE_UI.topMaskAtlas, false) then
 		topMask:SetColorTexture(0, 0, 0, 0.72)
 	end
 	topMask:SetPoint("TOPLEFT", image, "TOPLEFT")
@@ -1048,19 +1048,19 @@ local function createTile(parent)
 	local nameBackground = createNameBackground(tile)
 
 	local border = tile:CreateTexture(nil, "ARTWORK", nil, 2)
-	GF.UI.TrySetAtlas(border, "campcollection-frame", false)
+	GF.GFUI.TrySetAtlas(border, "campcollection-frame", false)
 	border:SetPoint("TOPLEFT", tile, "TOPLEFT", TILE_BORDER_LEFT, TILE_BORDER_TOP)
 	border:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", TILE_BORDER_RIGHT, TILE_BORDER_BOTTOM)
 
 	local highlight = tile:CreateTexture(nil, "HIGHLIGHT")
-	GF.UI.TrySetAtlas(highlight, "campcollection-frame-hover", false)
+	GF.GFUI.TrySetAtlas(highlight, "campcollection-frame-hover", false)
 	highlight:SetPoint("TOPLEFT", tile, "TOPLEFT", TILE_BORDER_LEFT, TILE_BORDER_TOP)
 	highlight:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", TILE_BORDER_RIGHT, TILE_BORDER_BOTTOM)
 	highlight:SetBlendMode("ADD")
 	tile:SetHighlightTexture(highlight)
 
 	local selectedBorder = tile:CreateTexture(nil, "ARTWORK", nil, 3)
-	GF.UI.TrySetAtlas(selectedBorder, "campcollection-frame-hover", false)
+	GF.GFUI.TrySetAtlas(selectedBorder, "campcollection-frame-hover", false)
 	selectedBorder:SetPoint("TOPLEFT", tile, "TOPLEFT", TILE_BORDER_LEFT, TILE_BORDER_TOP)
 	selectedBorder:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", TILE_BORDER_RIGHT, TILE_BORDER_BOTTOM)
 	selectedBorder:SetBlendMode("ADD")
@@ -1142,7 +1142,7 @@ local function createTile(parent)
 	DungeonPage.AttachPortalPresentation(tile, image, bestLevelFrame)
 
 	local teleportBadge = tile:CreateTexture(nil, "OVERLAY", nil, 2)
-	if not GF.UI.TrySetAtlas(
+	if not GF.GFUI.TrySetAtlas(
 		teleportBadge,
 		GF.MYTHIC_PLUS_TELEPORT_ICON_ATLAS,
 		false)

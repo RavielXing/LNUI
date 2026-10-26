@@ -63,8 +63,8 @@ local function applyFont(fontString, template, size)
 end
 
 local function createFontString(parent, layer, template)
-	return GF.UI and GF.UI.CreateFontString
-		and GF.UI.CreateFontString(parent, layer, template)
+	return GF.GFUI and GF.GFUI.CreateFontString
+		and GF.GFUI.CreateFontString(parent, layer, template)
 		or parent:CreateFontString(nil, layer, template)
 end
 
@@ -120,12 +120,12 @@ local function layoutHoverBackdrop(backdrop, frame, frameWidth)
 end
 
 local function configureSelectionFrame(selection)
-	if not (GF.UI and GF.UI.ApplyControlCardChrome) then
+	if not (GF.GFUI and GF.GFUI.ApplyControlCardChrome) then
 		return false
 	end
 	-- Source cuts and display corners are separate: the shared atlas renderer
 	-- keeps four 8px corners fixed and stretches only the edges and center.
-	local chrome = GF.UI.ApplyControlCardChrome(selection, {
+	local chrome = GF.GFUI.ApplyControlCardChrome(selection, {
 		atlas = "house-chest-list-Item-active",
 		state = "highlighted",
 		displayMargin = GF.CONTROL_FRAME_DISPLAY_MARGIN,
@@ -891,8 +891,8 @@ function Overlay:ShowTitleTooltip(button)
 end
 
 local function playOptionClickSound()
-	if GF.UI and type(GF.UI.PlayUISound) == "function" then
-		GF.UI.PlayUISound("check")
+	if GF.GFUI and type(GF.GFUI.PlayUISound) == "function" then
+		GF.GFUI.PlayUISound("check")
 	end
 end
 
@@ -1206,7 +1206,7 @@ function Overlay:RefreshDefaultPosition()
 	local editor = GF.InstanceGatewayEditMode
 	local owner = service()
 	if not self.frame or not owner or (editor and editor.dragging)
-		or owner:GetPosition() ~= nil
+		or (not (editor and editor.standalone) and owner:GetPosition() ~= nil)
 	then
 		return false
 	end
@@ -1238,7 +1238,10 @@ function Overlay:ApplyPosition()
 		return
 	end
 	local point, relativePoint, x, y
-	if service() then
+	local editor = GF.InstanceGatewayEditMode
+	if editor and editor.standalone and editor.draft then
+		point, relativePoint, x, y = unpack(editor.draft)
+	elseif service() then
 		point, relativePoint, x, y = service():GetPosition()
 	end
 	frame:ClearAllPoints()
@@ -1246,32 +1249,26 @@ function Overlay:ApplyPosition()
 		frame:SetPoint(point, UIParent, relativePoint, x, y)
 	else
 		local defaultPoint, defaultRelativePoint, defaultX, defaultY =
-			GF.UI.GetDefaultInstanceGatewayPosition()
+			GF.GFUI.GetDefaultInstanceGatewayPosition()
 		frame:SetPoint(defaultPoint, UIParent, defaultRelativePoint, defaultX, defaultY)
 	end
 end
 
-function Overlay:SavePosition()
+function Overlay:CapturePosition()
 	local frame = self.frame
-	local owner = service()
-	if not (frame and owner and UIParent) then
-		return false
-	end
-	local centerX = frame:GetCenter()
-	local top = frame:GetTop()
-	local parentCenterX = UIParent:GetCenter()
-	local parentTop = UIParent:GetTop()
-	if not (centerX and top and parentCenterX and parentTop) then
-		return false
-	end
+	if not (frame and UIParent) then return end
+	local centerX, top = frame:GetCenter(), frame:GetTop()
+	local parentCenterX, parentTop = UIParent:GetCenter(), UIParent:GetTop()
+	if not (centerX and top and parentCenterX and parentTop) then return end
 	local relativeScale = UIParent:GetEffectiveScale() / frame:GetEffectiveScale()
-	-- Native dragging may choose LEFT/RIGHT or a corner. Keep the title's
-	-- top center stable when the preview and real difficulty layouts differ.
-	local x = centerX - parentCenterX * relativeScale
-	local y = top - parentTop * relativeScale
-	if owner:SetPosition("TOP", "TOP", x, y) ~= true then
-		return false
-	end
+	-- Keep the title's top center stable across differently sized previews.
+	return "TOP", "TOP", centerX - parentCenterX * relativeScale, top - parentTop * relativeScale
+end
+
+function Overlay:SavePosition()
+	local owner = service()
+	local point, relativePoint, x, y = self:CapturePosition()
+	if not point or not owner or owner:SetPosition(point, relativePoint, x, y) ~= true then return false end
 	self:ApplyPosition()
 	return true
 end

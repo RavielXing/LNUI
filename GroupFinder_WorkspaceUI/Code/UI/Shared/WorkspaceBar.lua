@@ -104,14 +104,14 @@ local function applyWorkspaceTabState(button, state)
 		button.Icon:SetDesaturated(true)
 		setIconColor(button.Icon, GF.WORKSPACE_TAB_NORMAL_ICON_COLOR)
 	end
-	if GF.UI.RefreshVersionedNewFeatureBadgeAnchor then
-		GF.UI.RefreshVersionedNewFeatureBadgeAnchor(button)
+	if GF.GFUI.RefreshVersionedNewFeatureBadgeAnchor then
+		GF.GFUI.RefreshVersionedNewFeatureBadgeAnchor(button)
 	end
 end
 
 local function showWorkspaceTooltip(button)
 	local L = GF.L or {}
-	GF.UI.BeginGameTooltip(button, "ANCHOR_NONE")
+	GF.GFUI.BeginGameTooltip(button, "ANCHOR_NONE")
 	GameTooltip:ClearAllPoints()
 	local gap = GF.WORKSPACE_TAB_TOOLTIP_GAP or 4
 	if button._gfWorkspacePosition == "left" then
@@ -124,7 +124,7 @@ local function showWorkspaceTooltip(button)
 	GameTooltip:SetText(button.tooltipText or getWorkspaceLabel(button.workspaceID),
 		1, 0.82, 0)
 
-	GF.UI.ShowGameTooltip()
+	GF.GFUI.ShowGameTooltip()
 end
 
 local function createWorkspaceButton(parent, index, workspaceID)
@@ -329,9 +329,9 @@ function WB:Init(mainFrame, controller, opts)
 	for index, workspaceID in ipairs(WORKSPACE_ORDER) do
 		local button = createWorkspaceButton(self.frame, index, workspaceID)
 		if workspaceID == GF.WORKSPACE_MYTHIC_PLUS
-			and GF.UI.InstallVersionedNewFeatureBadge
+			and GF.GFUI.InstallVersionedNewFeatureBadge
 		then
-			GF.UI.InstallVersionedNewFeatureBadge(button, button.Text, {
+			GF.GFUI.InstallVersionedNewFeatureBadge(button, button.Text, {
 				introducedInVersion = "2.1.6",
 				hideAtVersion = "2.1.7",
 			})
@@ -380,8 +380,8 @@ function WB:Select(workspaceID, opts)
 		db.workspaceMode = workspaceID
 	end
 	self:RefreshStates()
-	if previous ~= workspaceID and not opts.silent and GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("tab")
+	if previous ~= workspaceID and not opts.silent and GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("tab")
 	end
 	if self.controller and self.controller.OnWorkspaceChanged then
 		opts.targetTabID = transition.tabID

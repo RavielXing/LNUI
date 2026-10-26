@@ -155,8 +155,8 @@ local function tryAtlas(texture, atlas, useAtlasSize)
 	end
 	-- Pooled slots can retain specialization crops or class-sheet UVs. Role
 	-- atlases always use their full region, independent of the previous member.
-	if GF.UI and type(GF.UI.TrySetAtlas) == "function" then
-		return GF.UI.TrySetAtlas(texture, atlas, useAtlasSize == true, nil, true) == true
+	if GF.GFUI and type(GF.GFUI.TrySetAtlas) == "function" then
+		return GF.GFUI.TrySetAtlas(texture, atlas, useAtlasSize == true, nil, true) == true
 	end
 	if texture.SetAtlas then
 		return pcall(texture.SetAtlas, texture, atlas, useAtlasSize == true, nil, true) == true
@@ -197,7 +197,7 @@ end
 
 local function resolveSpecIcon(member)
 	if type(member) ~= "table"
-		or not (GF.UI and type(GF.UI.ResolveSpecializationIcon) == "function")
+		or not (GF.GFUI and type(GF.GFUI.ResolveSpecializationIcon) == "function")
 	then
 		return nil
 	end
@@ -214,7 +214,7 @@ local function resolveSpecIcon(member)
 		return cached.icon ~= false and cached.icon or nil,
 			cached.role, cached.classFile
 	end
-	local icon, specRole, resolvedClass = GF.UI.ResolveSpecializationIcon({
+	local icon, specRole, resolvedClass = GF.GFUI.ResolveSpecializationIcon({
 		classFile = classFile,
 		specID = member.specID or member.specializationID,
 		specName = member.specName or member.specText,
@@ -267,8 +267,8 @@ local function showRoleBadge(role, memberDisplayMode)
 end
 
 local function clearSpecializationTexture(texture)
-	if GF.UI and type(GF.UI.ClearSpecializationIcon) == "function" then
-		GF.UI.ClearSpecializationIcon(texture)
+	if GF.GFUI and type(GF.GFUI.ClearSpecializationIcon) == "function" then
+		GF.GFUI.ClearSpecializationIcon(texture)
 	end
 end
 
@@ -299,8 +299,8 @@ local function paintSpecSlot(slot, member, projection)
 	local role = memberRole(member) or specRole
 	local iconSize = select(1, memberMetrics())
 	if icon then
-		if GF.UI and type(GF.UI.SetSpecializationIcon) == "function" then
-			GF.UI.SetSpecializationIcon(slot.icon, icon, {
+		if GF.GFUI and type(GF.GFUI.SetSpecializationIcon) == "function" then
+			GF.GFUI.SetSpecializationIcon(slot.icon, icon, {
 				ringStyle = GF.CLASS_SPECIALIZATION_RING_STYLE,
 				classFile = classFile or memberClassFile(member),
 				role = role,
@@ -387,8 +387,8 @@ local function layoutCountFrame(frame)
 end
 
 local function createFontString(parent)
-	if GF.UI and type(GF.UI.CreateFontString) == "function" then
-		return GF.UI.CreateFontString(
+	if GF.GFUI and type(GF.GFUI.CreateFontString) == "function" then
+		return GF.GFUI.CreateFontString(
 			parent, "OVERLAY", "GameFontHighlightSmall")
 	end
 	return parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -488,8 +488,8 @@ local function layoutDisplay(display)
 				slot.icon:SetSize(iconSize, iconSize)
 				slot.icon:SetPoint(
 					"CENTER", host, "LEFT", (index - 1) * (iconSize + iconGap) + iconSize / 2, 0)
-				if GF.UI and type(GF.UI.LayoutSpecializationIcon) == "function" then
-					GF.UI.LayoutSpecializationIcon(slot.icon, {
+				if GF.GFUI and type(GF.GFUI.LayoutSpecializationIcon) == "function" then
+					GF.GFUI.LayoutSpecializationIcon(slot.icon, {
 						size = iconSize * (GF.LIST_SPECIALIZATION_ICON_SCALE or 0.8),
 						outerSize = iconSize,
 						ringStyle = GF.CLASS_SPECIALIZATION_RING_STYLE,
@@ -525,8 +525,8 @@ function RD:Create(parent, options)
 	display.roleCount = createCountFrame(display)
 	display.roleCount:Hide()
 	-- Only the recruitment footer opts in; pooled browse rows stay immediate.
-	if options and options.animateCounts and GF.UI and GF.UI.CreateCountTransition then
-		display.countTransition = GF.UI.CreateCountTransition(display.roleCount)
+	if options and options.animateCounts and GF.GFUI and GF.GFUI.CreateCountTransition then
+		display.countTransition = GF.GFUI.CreateCountTransition(display.roleCount)
 	end
 
 	display.meetingStoneRoles = CreateFrame("Frame", nil, display)

@@ -1,7 +1,0 @@
-## Interface: 120105,120107
-## Version: 2025/05/12
-## Title: Lib: RealmInfo(CN)
-## Author: enderneko
-
-LibStub\LibStub.lua
-LibRealmInfoCN.lua

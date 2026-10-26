@@ -51,8 +51,8 @@ local function setAtlas(texture, atlas, useAtlasSize)
 	if not (texture and type(atlas) == "string" and atlas ~= "") then
 		return false
 	end
-	if GF.UI and GF.UI.TrySetAtlas
-		and GF.UI.TrySetAtlas(texture, atlas, useAtlasSize == true)
+	if GF.GFUI and GF.GFUI.TrySetAtlas
+		and GF.GFUI.TrySetAtlas(texture, atlas, useAtlasSize == true)
 	then
 		applyToastBlendMode(texture, atlas)
 		texture:Show()
@@ -278,7 +278,7 @@ local function playToastSound()
 		end
 	end
 	if PlaySound and _G.SOUNDKIT then
-		local soundKit = GF.UI.GetUISoundKit("noticeFallback")
+		local soundKit = GF.GFUI.GetUISoundKit("noticeFallback")
 		if soundKit then
 			local ok, success, handle = pcall(PlaySound, soundKit, GF.UI_SOUND_STYLE.kitChannel)
 			if ok then
@@ -524,7 +524,7 @@ function Toast:Init()
 	if type(textHost.SetFrameLevel) == "function" and type(frame.GetFrameLevel) == "function" then
 		textHost:SetFrameLevel(frame:GetFrameLevel() + 2)
 	end
-	local text = GF.UI.CreateFontString(textHost, "OVERLAY", "Fancy30Font")
+	local text = GF.GFUI.CreateFontString(textHost, "OVERLAY", "Fancy30Font")
 	if text and type(text.SetDrawLayer) == "function" then
 		text:SetDrawLayer("OVERLAY", 7)
 	end
@@ -552,7 +552,7 @@ function Toast:Init()
 		text:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", SINGLE_LINE_SIZE, "")
 	end
 
-	local subtitle = GF.UI.CreateFontString(textHost, "OVERLAY", "Fancy30Font")
+	local subtitle = GF.GFUI.CreateFontString(textHost, "OVERLAY", "Fancy30Font")
 	if subtitle and type(subtitle.SetDrawLayer) == "function" then
 		subtitle:SetDrawLayer("OVERLAY", 7)
 	end

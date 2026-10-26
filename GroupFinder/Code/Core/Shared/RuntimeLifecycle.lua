@@ -251,6 +251,7 @@ local function initializeAllowedRuntime()
 	end
 	call(GF.MinimapButton, "Init")
 	call(GF.FloatButton, "Init")
+	call(GF.FloatingApplicantEditMode, "Init")
 	call(GF.TitanPanel, "Init")
 	GF.NavData.RequestRefresh()
 	runtimeInitialized = true
@@ -275,6 +276,7 @@ local function initializeRestrictedLauncher()
 	call(GF.MinimapButton, "Init")
 	call(GF.FloatButton, "SetRuntimePolicyRestricted", true)
 	call(GF.FloatButton, "Init")
+	call(GF.FloatingApplicantEditMode, "Init")
 	restrictedLauncherInitialized = true
 	return true
 end
@@ -601,6 +603,7 @@ function handlers.LFG_LIST_ACTIVE_ENTRY_UPDATE(createdNew)
 	local createdEventValue = createdNew
 	createdNew = createdEventValue == true
 	local listing = GF.RecruitmentSession
+	local manualRemoval = listing and listing.IsRemovalPending and listing:IsRemovalPending() == true
 	local hasActive = listing and listing.HasActive
 		and listing:HasActive() == true
 	-- Release ended recruitment's custom handle and native applicant glow
@@ -645,6 +648,7 @@ function handlers.LFG_LIST_ACTIVE_ENTRY_UPDATE(createdNew)
 		bumpResolved = true,
 		fromActiveEntryEvent = true,
 	})
+	call(GF.FloatingApplicants, "OnListingEvent", createdNew, manualRemoval)
 end
 
 function handlers.LFG_LIST_CENSORED_ACTIVE_ENTRY_UPDATE(isCensored)
@@ -700,6 +704,7 @@ function handlers.LFG_LIST_APPLICANT_LIST_UPDATED()
 		nil, "LFG_LIST_APPLICANT_LIST_UPDATED")
 	call(GF.MainFrame, "OnApplicantsUpdate",
 		"LFG_LIST_APPLICANT_LIST_UPDATED")
+	call(GF.FloatingApplicants, "OnListEvent")
 	call(GF.MythicPlusCarpoolView, "OnApplicantRolesChanged",
 		"LFG_LIST_APPLICANT_LIST_UPDATED")
 	refreshFloatingApplicationStatus()
@@ -734,6 +739,7 @@ local function refreshRosterSurfaces(_, event)
 	if lfgDispatchIsSuspended() then return end
 	call(GF.Apply, "OnGroupRosterChanged")
 	call(GF.MainFrame, "OnGroupRosterChanged", event)
+	call(GF.FloatingApplicants, "OnRosterEvent")
 	call(GF.JoinAnnounce, "OnGroupRosterChanged")
 	call(GF.FloatButton, "RefreshRosterTooltip")
 end

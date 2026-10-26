@@ -140,14 +140,14 @@ local function setHeaderRefreshButtonPending(button, pending)
 	end
 	pending = pending == true
 	button._gfHeaderRefreshPending = pending or nil
-	if GF.UI and GF.UI.SetButtonPendingSpinner then
-		GF.UI.SetButtonPendingSpinner(button, pending, GF.BROWSE_HEADER_REFRESH_PENDING_SPINNER_SIZE or GF.SEARCH_BUTTON_PENDING_SPINNER_SIZE or 18)
+	if GF.GFUI and GF.GFUI.SetButtonPendingSpinner then
+		GF.GFUI.SetButtonPendingSpinner(button, pending, GF.BROWSE_HEADER_REFRESH_PENDING_SPINNER_SIZE or GF.SEARCH_BUTTON_PENDING_SPINNER_SIZE or 18)
 	end
 	if button.Icon then
 		button.Icon:SetShown(not pending)
 		local state = pending and BUTTON_VISUAL_STATE.NORMAL
 			or ((button.IsEnabled and button:IsEnabled()) and BUTTON_VISUAL_STATE.NORMAL or BUTTON_VISUAL_STATE.DISABLED)
-		GF.UI.SetHeaderRefreshIconState(button, state)
+		GF.GFUI.SetHeaderRefreshIconState(button, state)
 	end
 	if pending and button.SetAlpha then
 		button:SetAlpha(1)
@@ -160,7 +160,7 @@ local function setHeaderRefreshButtonEnabled(button, enabled)
 	end
 	if button._gfHeaderRefreshPending then
 		button:Disable()
-		GF.UI.SetHeaderRefreshIconState(button, BUTTON_VISUAL_STATE.NORMAL)
+		GF.GFUI.SetHeaderRefreshIconState(button, BUTTON_VISUAL_STATE.NORMAL)
 		if button.SetAlpha then
 			button:SetAlpha(1)
 		end
@@ -171,7 +171,7 @@ local function setHeaderRefreshButtonEnabled(button, enabled)
 	else
 		button:Disable()
 	end
-	GF.UI.SetHeaderRefreshIconState(
+	GF.GFUI.SetHeaderRefreshIconState(
 		button,
 		enabled and BUTTON_VISUAL_STATE.NORMAL or BUTTON_VISUAL_STATE.DISABLED
 	)
@@ -335,7 +335,7 @@ local function createBrowseOptionCheck(parent, label, tooltip, onClick)
 	local size = GF.SUBTITLE_OPTION_CHECK_SIZE or 20
 	local textGap = GF.SUBTITLE_OPTION_TEXT_GAP or 1
 	btn:SetSize(size, size)
-	btn.Label = GF.UI.CreateFontString(btn, "OVERLAY", "GameFontNormal")
+	btn.Label = GF.GFUI.CreateFontString(btn, "OVERLAY", "GameFontNormal")
 	btn.Label._gfFontSizeOverride = GF.SUBTITLE_OPTION_TEXT_SIZE or 13
 	if GF.Font and GF.Font.ApplyToFontString then
 		GF.Font.ApplyToFontString(btn.Label, "GameFontNormal")
@@ -353,7 +353,7 @@ local function createBrowseOptionCheck(parent, label, tooltip, onClick)
 	end)
 	if tooltip and tooltip ~= "" then
 		btn:SetScript("OnEnter", function(self)
-			GF.UI.BeginGameTooltipAbove(self, "LEFT")
+			GF.GFUI.BeginGameTooltipAbove(self, "LEFT")
 			GameTooltip:ClearLines()
 			GameTooltip:AddLine(
 				self._gfTooltipTitle or "",
@@ -363,12 +363,12 @@ local function createBrowseOptionCheck(parent, label, tooltip, onClick)
 				true
 			)
 			GameTooltip:AddLine(self._gfTooltip or "", 1, 1, 1, true)
-			GF.UI.ShowGameTooltip()
+			GF.GFUI.ShowGameTooltip()
 		end)
 		btn:SetScript("OnLeave", GameTooltip_Hide)
 	end
-	if GF.UI and GF.UI.StyleFilterCheckButton then
-		GF.UI.StyleFilterCheckButton(btn, { size = size })
+	if GF.GFUI and GF.GFUI.StyleFilterCheckButton then
+		GF.GFUI.StyleFilterCheckButton(btn, { size = size })
 	end
 	btn:SetHitRectInsets(
 		0,
@@ -705,8 +705,8 @@ function SB:AcceptAutoCompleteActivity(activityID)
 		end
 	end
 
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("check")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("check")
 	end
 
 	if not mythicPlusMode then
@@ -978,9 +978,9 @@ function SB:AttachBlizzardSearchBox()
 	if GF.ElvUICompat then
 		GF.ElvUICompat.BeginInputBorrow(searchBox)
 	end
-	if GF.UI and GF.UI.StyleBrowseSearchBox then
+	if GF.GFUI and GF.GFUI.StyleBrowseSearchBox then
 		local L = GF.L or {}
-		GF.UI.StyleBrowseSearchBox(searchBox, L.SEARCH_PLACEHOLDER or "Search groups...")
+		GF.GFUI.StyleBrowseSearchBox(searchBox, L.SEARCH_PLACEHOLDER or "Search groups...")
 	end
 	self:RefreshSearchPlaceholder()
 
@@ -1081,8 +1081,8 @@ function SB:ReleaseBlizzardSearchBox()
 				restoreSearchBoxScripts(searchBox, self._searchBorrowReturnScripts)
 			end
 			if plan.restoreSearchInstructions then
-				if GF.UI.SetBrowseSearchBoxEnabledColors then
-					GF.UI.SetBrowseSearchBoxEnabledColors(searchBox)
+				if GF.GFUI.SetBrowseSearchBoxEnabledColors then
+					GF.GFUI.SetBrowseSearchBoxEnabledColors(searchBox)
 				end
 				restoreSearchInstructions(
 					searchBox,
@@ -1271,8 +1271,8 @@ function SB:Init(parent, topY)
 		local anchor = horizontalAnchors[index]
 		controlBar:SetPoint(anchor[1], parent, anchor[1], anchor[2], 0)
 	end
-	if GF.UI and GF.UI.InstallBrowseControlBarChrome then
-		GF.UI.InstallBrowseControlBarChrome(controlBar, {
+	if GF.GFUI and GF.GFUI.InstallBrowseControlBarChrome then
+		GF.GFUI.InstallBrowseControlBarChrome(controlBar, {
 			frameLevelOwner = controlBar, frameLevelOffset = 0,
 			clipWithOwner = true,
 			leftInset = GF.LFG_LIST_CHROME_LEFT_INSET,
@@ -1281,7 +1281,7 @@ function SB:Init(parent, topY)
 
 	local controlCenterY = GF.SUBTITLE_CONTROL_CENTER_OFFSET_Y or 0
 	local footerActionButtonWidth = GF.PANEL_BUTTON_STANDARD_W or 72
-	local filterButton = GF.UI.CreatePanelButton(
+	local filterButton = GF.GFUI.CreatePanelButton(
 		controlBar,
 		L.FILTER or "Filter",
 		footerActionButtonWidth
@@ -1295,13 +1295,13 @@ function SB:Init(parent, topY)
 		end
 	end)
 
-	local signUpButton = GF.UI.CreatePanelButton(
+	local signUpButton = GF.GFUI.CreatePanelButton(
 		controlBar,
 		L.SIGN_UP or "Sign Up",
 		footerActionButtonWidth
 	)
 	self.signUpBtn = signUpButton
-	local newbieSearchButton = GF.UI.CreatePanelButton(
+	local newbieSearchButton = GF.GFUI.CreatePanelButton(
 		controlBar,
 		L.SEARCH_NETEASE_NEWBIE_BUTTON or "搜索新兵",
 		footerActionButtonWidth)
@@ -1314,7 +1314,7 @@ function SB:Init(parent, topY)
 	newbieSearchButton:HookScript("OnEnter", function(button)
 		local locale = GF.L or {}
 		local projection = ControlsPresenter:ProjectNewbieSearchControl(SB)
-		GF.UI.BeginGameTooltipAbove(button, "LEFT")
+		GF.GFUI.BeginGameTooltipAbove(button, "LEFT")
 		GameTooltip:ClearLines()
 		if projection.unavailable == true then
 			local offline = projection.status == "offline"
@@ -1342,7 +1342,7 @@ function SB:Init(parent, topY)
 				.. "|r"
 			GameTooltip:AddLine(hint, 1, 1, 1, true)
 		end
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	newbieSearchButton:HookScript("OnLeave", function()
 		GameTooltip_Hide()
@@ -1377,7 +1377,7 @@ function SB:Init(parent, topY)
 
 	self.searchBox = nil
 
-	self.refreshBtn = GF.UI.CreatePanelButton(controlBar, L.SEARCH or "Search", GF.PANEL_BUTTON_TWO_CHAR_W)
+	self.refreshBtn = GF.GFUI.CreatePanelButton(controlBar, L.SEARCH or "Search", GF.PANEL_BUTTON_TWO_CHAR_W)
 	self.refreshBtn:SetPoint(
 		"LEFT",
 		self.searchHost,
@@ -1387,7 +1387,7 @@ function SB:Init(parent, topY)
 	)
 
 	self.refreshBtn:SetScript("OnClick", function()
-		local ui = GF.UI
+		local ui = GF.GFUI
 		if ui and ui.PlayUISound then
 			ui.PlayUISound("check")
 		end
@@ -1399,37 +1399,37 @@ function SB:Init(parent, topY)
 		end
 	end)
 	self.refreshBtn:HookScript("OnEnter", function(btn)
-		GF.UI.SetCommonPanelButtonHovered(btn, true)
+		GF.GFUI.SetCommonPanelButtonHovered(btn, true)
 		local LL = GF.L or {}
 		local label = SB:GetRefreshButtonLabel()
 		local isRefresh = label == (LL.REFRESH or "Refresh")
-		GF.UI.BeginGameTooltipAbove(btn, "LEFT")
+		GF.GFUI.BeginGameTooltipAbove(btn, "LEFT")
 		GameTooltip:ClearLines()
 		GameTooltip:AddLine(label, 1, 0.82, 0, true)
 		GameTooltip:AddLine(isRefresh and (LL.BROWSE_REFRESH_SEARCH_TIP or "重新检索队伍列表") or (LL.BROWSE_SEARCH_REFRESH_TIP or "检索队伍列表"), 1, 1, 1, true)
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	self.refreshBtn:HookScript("OnLeave", function(btn)
-		GF.UI.SetCommonPanelButtonHovered(btn, false)
+		GF.GFUI.SetCommonPanelButtonHovered(btn, false)
 		if GameTooltip:GetOwner() == btn then
 			GameTooltip:Hide()
 		end
 	end)
 
-	self.resetBtn = GF.UI.CreatePanelButton(self.frame, L.RESET or L.FILTER_RESET or "Reset", GF.PANEL_BUTTON_TWO_CHAR_W)
+	self.resetBtn = GF.GFUI.CreatePanelButton(self.frame, L.RESET or L.FILTER_RESET or "Reset", GF.PANEL_BUTTON_TWO_CHAR_W)
 	self.resetBtn:SetPoint("LEFT", self.refreshBtn, "RIGHT", GAP, 0)
 	self.resetBtn:SetScript("OnClick", function()
 		SB:ResetBrowse()
 	end)
 	self.resetBtn:HookScript("OnEnter", function(btn)
-		GF.UI.SetCommonPanelButtonHovered(btn, true)
+		GF.GFUI.SetCommonPanelButtonHovered(btn, true)
 		local LL = GF.L or {}
 		local tip = SB:IsMythicPlusSidebarMode()
 			and LL.MPLUS_BROWSE_FILTER_RESET_TIP
 			or LL.BROWSE_RESET_SEARCH_TIP
 		local title = btn:GetText() or LL.RESET
 			or LL.FILTER_RESET or "重置"
-		GF.UI.BeginGameTooltipAbove(btn, "LEFT")
+		GF.GFUI.BeginGameTooltipAbove(btn, "LEFT")
 		GameTooltip:ClearLines()
 		GameTooltip:AddLine(title, 1, 0.82, 0, true)
 		GameTooltip:AddLine(
@@ -1439,10 +1439,10 @@ function SB:Init(parent, topY)
 			1,
 			true
 		)
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	self.resetBtn:HookScript("OnLeave", function(btn)
-		GF.UI.SetCommonPanelButtonHovered(btn, false)
+		GF.GFUI.SetCommonPanelButtonHovered(btn, false)
 		if GameTooltip:GetOwner() == btn then
 			GameTooltip:Hide()
 		end
@@ -1467,7 +1467,7 @@ function SB:Init(parent, topY)
 	self.categoryHost:SetScript("OnEnter", function(owner)
 		local text = SB.categoryDisplayLabel or SB.selectionLabel
 		if text and text ~= "" then
-			GF.UI.ShowSimpleTooltipAbove(owner, text, "LEFT")
+			GF.GFUI.ShowSimpleTooltipAbove(owner, text, "LEFT")
 		end
 	end)
 	self.categoryHost:SetScript("OnLeave", GameTooltip_Hide)
@@ -1476,7 +1476,7 @@ function SB:Init(parent, topY)
 	self.categoryAccentRight = createCategoryAccent(self.categoryHost)
 	self.categoryAccentRight:SetPoint("CENTER", self.categoryHost, "RIGHT", 0, 0)
 
-	local categoryText = GF.UI.CreateFontString(
+	local categoryText = GF.GFUI.CreateFontString(
 		self.categoryHost,
 		"OVERLAY",
 		"GameFontHighlight"
@@ -1495,7 +1495,7 @@ function SB:Init(parent, topY)
 	categoryText:SetJustifyH("CENTER")
 	self.categoryHost:Hide()
 
-	local notice = GF.UI.CreateFontString(controlBar, "OVERLAY", "GameFontNormal")
+	local notice = GF.GFUI.CreateFontString(controlBar, "OVERLAY", "GameFontNormal")
 	self.browseNotice = notice
 	notice:SetTextColor(1, 0.82, 0)
 	notice:SetJustifyH("LEFT")
@@ -1511,8 +1511,8 @@ function SB:Init(parent, topY)
 	self.columnHeaderHost:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(GF.CONTENT_SCROLL_INSET_R or 18), GF.BROWSE_HEADER_TOP_OFFSET or -20)
 	self.columnHeaderHost:SetHeight(GF.SUBTITLE_HEADER_H or 22)
 	self.columnHeaderHost:SetFrameLevel(parent:GetFrameLevel() + (GF.LFG_LIST_CHROME_FRAME_LEVEL_OFFSET or 30))
-	if GF.UI and GF.UI.InstallBrowseHeaderChrome then
-		GF.UI.InstallBrowseHeaderChrome(self.columnHeaderHost, {
+	if GF.GFUI and GF.GFUI.InstallBrowseHeaderChrome then
+		GF.GFUI.InstallBrowseHeaderChrome(self.columnHeaderHost, {
 			frameLevelOwner = self.columnHeaderHost, frameLevelOffset = 0,
 			backgroundInsetLeft = GF.LFG_LIST_HEADER_BACKGROUND_INSET_L,
 		})
@@ -1522,9 +1522,9 @@ function SB:Init(parent, topY)
 	self.headerRefreshBtn:SetFrameLevel(parent:GetFrameLevel() + 35)
 	self.headerRefreshBtn:RegisterForClicks("LeftButtonUp")
 	local headerRefreshIcon = self.headerRefreshBtn:CreateTexture(nil, "OVERLAY")
-	GF.UI.SetRefreshIconAtlas(headerRefreshIcon)
+	GF.GFUI.SetRefreshIconAtlas(headerRefreshIcon)
 	self.headerRefreshBtn.Icon = headerRefreshIcon
-	GF.UI.SetHeaderRefreshIconState(self.headerRefreshBtn, BUTTON_VISUAL_STATE.NORMAL, 0)
+	GF.GFUI.SetHeaderRefreshIconState(self.headerRefreshBtn, BUTTON_VISUAL_STATE.NORMAL, 0)
 	self.headerRefreshBtn:SetScript("OnClick", function()
 		if GF.FindGroupTab and GF.FindGroupTab.DoManualRefresh then
 			GF.FindGroupTab:DoManualRefresh()
@@ -1533,10 +1533,10 @@ function SB:Init(parent, topY)
 		end
 	end)
 	-- Install shared click feedback after SetScript so it is not replaced.
-	GF.UI.InstallHeaderRefreshIconHoverGlow(self.headerRefreshBtn)
+	GF.GFUI.InstallHeaderRefreshIconHoverGlow(self.headerRefreshBtn)
 	self.headerRefreshBtn:HookScript("OnEnter", function(btn)
 		local locale = GF.L or {}
-		GF.UI.BeginGameTooltip(btn, "ANCHOR_RIGHT")
+		GF.GFUI.BeginGameTooltip(btn, "ANCHOR_RIGHT")
 		GameTooltip:ClearLines()
 		GameTooltip:AddLine(
 			locale.REFRESH_GROUP_LIST or "刷新队伍列表",
@@ -1545,7 +1545,7 @@ function SB:Init(parent, topY)
 			locale.REFRESH_GROUP_LIST_TIP
 				or "重新搜索寻找队伍列表",
 			1, 1, 1, true)
-		GF.UI.ShowGameTooltip()
+		GF.GFUI.ShowGameTooltip()
 	end)
 	self.headerRefreshBtn:HookScript("OnLeave", function(btn)
 		if GameTooltip:GetOwner() == btn then
@@ -1773,19 +1773,19 @@ function SB:IsBrowseInteractionEnabled()
 end
 
 function SB:ApplyMythicPlusDisabledAlphaPolicy(preserve)
-	if not (GF.UI and GF.UI.SetCommonPanelButtonPreserveDisabledAlpha) then
+	if not (GF.GFUI and GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha) then
 		return
 	end
 	if preserve == nil then
 		local projection = ControlsPresenter:ProjectInteraction(self)
 		preserve = projection.preserveDisabledAlpha
 	end
-	if GF.UI.SetBrowseSearchBoxDisabledColors and self.searchBox then
+	if GF.GFUI.SetBrowseSearchBoxDisabledColors and self.searchBox then
 		local disabledColor = preserve
 			and (GF.MPLUS_BROWSE_FILTER_DISABLED_TEXT_COLOR
 				or { 0.48, 0.47, 0.44, 1 })
 			or nil
-		GF.UI.SetBrowseSearchBoxDisabledColors(
+		GF.GFUI.SetBrowseSearchBoxDisabledColors(
 			self.searchBox,
 			disabledColor,
 			disabledColor
@@ -1793,7 +1793,7 @@ function SB:ApplyMythicPlusDisabledAlphaPolicy(preserve)
 	end
 	for _, button in ipairs({ self.refreshBtn, self.filterBtn, self.newbieSearchBtn }) do
 		if button then
-			GF.UI.SetCommonPanelButtonPreserveDisabledAlpha(
+			GF.GFUI.SetCommonPanelButtonPreserveDisabledAlpha(
 				button,
 				preserve
 			)
@@ -1841,9 +1841,9 @@ function SB:RefreshSearchPlaceholder()
 	local projection =
 		ControlsPresenter:ProjectSearchPlaceholder(self, hostWidth)
 	instructions:SetText(projection.text)
-	if GF.UI.SetBrowseSearchBoxEnabledColors then
+	if GF.GFUI.SetBrowseSearchBoxEnabledColors then
 		local style = self:IsMythicPlusSidebarMode() and GF.MPLUS_BROWSE_SIDEBAR_STYLE
-		GF.UI.SetBrowseSearchBoxEnabledColors(self.searchBox,
+		GF.GFUI.SetBrowseSearchBoxEnabledColors(self.searchBox,
 			style and style.bodyColor, style and style.mutedColor)
 	end
 
@@ -1939,9 +1939,9 @@ function SB:SetMythicPlusSidebarMode(active, opts)
 		end
 	end
 
-	if GF.UI and GF.UI.RefreshCommonPanelButtonSkin then
-		GF.UI.RefreshCommonPanelButtonSkin(self.refreshBtn)
-		GF.UI.RefreshCommonPanelButtonSkin(self.resetBtn)
+	if GF.GFUI and GF.GFUI.RefreshCommonPanelButtonSkin then
+		GF.GFUI.RefreshCommonPanelButtonSkin(self.refreshBtn)
+		GF.GFUI.RefreshCommonPanelButtonSkin(self.resetBtn)
 	end
 	if panel and panel.SetExternalSearchControlsAttached then
 		panel:SetExternalSearchControlsAttached(active)
@@ -2154,8 +2154,8 @@ refreshNewbieSearchButton = function(owner, showUnavailableNotice)
 			-GAP,
 			0)
 	end
-	if GF.UI and GF.UI.SetButtonPendingSpinner then
-		GF.UI.SetButtonPendingSpinner(
+	if GF.GFUI and GF.GFUI.SetButtonPendingSpinner then
+		GF.GFUI.SetButtonPendingSpinner(
 			button,
 			projection.pending == true,
 			projection.pending == true
@@ -2170,8 +2170,8 @@ refreshNewbieSearchButton = function(owner, showUnavailableNotice)
 	if not button.IsEnabled or button:IsEnabled() ~= interactionEnabled then
 		button:SetEnabled(interactionEnabled)
 	end
-	if GF.UI and GF.UI.RefreshCommonPanelButtonSkin then
-		GF.UI.RefreshCommonPanelButtonSkin(button)
+	if GF.GFUI and GF.GFUI.RefreshCommonPanelButtonSkin then
+		GF.GFUI.RefreshCommonPanelButtonSkin(button)
 	end
 	if active then
 		local status = projection.status
@@ -2312,8 +2312,8 @@ function SB:ResetBrowse()
 	if GF.FindGroupTab and GF.FindGroupTab.ResetBrowsePage then
 		GF.FindGroupTab:ResetBrowsePage()
 	end
-	if GF.UI and GF.UI.PlayUISound then
-		GF.UI.PlayUISound("check")
+	if GF.GFUI and GF.GFUI.PlayUISound then
+		GF.GFUI.PlayUISound("check")
 	end
 	self:UpdateRefreshButtonState()
 	self:UpdateResetButtonState()
@@ -2337,8 +2337,8 @@ function SB:UpdateRefreshButtonState(searching)
 		searching = searching == true,
 	})
 	self.refreshBtn:SetText(projection.refreshLabel)
-	if GF.UI and GF.UI.SetButtonPendingSpinner then
-		GF.UI.SetButtonPendingSpinner(
+	if GF.GFUI and GF.GFUI.SetButtonPendingSpinner then
+		GF.GFUI.SetButtonPendingSpinner(
 			self.refreshBtn,
 			projection.refreshPending == true,
 			projection.refreshPending

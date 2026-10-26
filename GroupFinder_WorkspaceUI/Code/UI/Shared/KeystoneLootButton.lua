@@ -1,8 +1,8 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-GF.UI = GF.UI or {}
-local UI = GF.UI
+GF.GFUI = GF.GFUI or {}
+local UI = GF.GFUI
 
 local ADDON_NAME = GF.KEYSTONE_LOOT_ADDON_NAME or "KeystoneLoot"
 local READY = "ready"

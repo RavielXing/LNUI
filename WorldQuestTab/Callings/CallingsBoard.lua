@@ -111,7 +111,6 @@ function _M.WQT_CallingsBoardMixin:OnEvent(event, ...)
 end
 
 function _M.WQT_CallingsBoardMixin:OnShow()
-	-- Guarantee this thing gets updated whenever it's presented
 	self:Update();
 	self:RequestUpdate();
 end
@@ -166,13 +165,11 @@ end
 
 function _M.WQT_CallingsBoardMixin:ProcessCallings(callings)
 	if (self.isUpdating) then
-		-- 1 Update at a time, ty
 		return;
 	end
 	self.isUpdating = true;
 
 	self.callings = callings;
-	-- Better safe than error
 	if (not callings or not self.covenantData) then 
 		self.isUpdating = false;
 		return; 
@@ -204,7 +201,6 @@ function _M.WQT_CallingsBoardMixin:PlaceDisplays()
 		x = x + width * (i-1);
 		
 		if (display.calling and not display.calling.questID) then
-			-- Not risking Constants.Callings.MaxCallings 
 			display.calling.index = MAX_CALLINGS - numInactive;
 			numInactive = numInactive + 1;
 		end
@@ -215,7 +211,6 @@ end
 
 function _M.WQT_CallingsBoardMixin:UpdateVisibility()
 	if (not WQT.settings.general.sl_callingsBoard) then
-		-- If we're not welcome, don't show;
 		self:Hide();
 		return;
 	end
@@ -314,8 +309,7 @@ function _M.WQT_CallingsBoardDisplayMixin:Update()
 	
 	self.Bang:Hide();
 	self.Glow:Hide();
-	
-	-- If we have no calling data yet, just make it look like an empty one for now
+
 	if (not self.calling) then
 		local tempIcon = ("Interface/Pictures/Callings-%s-Head-Disable"):format(self.covenantData.textureKit);
 		self.Icon:SetTexture(tempIcon);

@@ -27,6 +27,16 @@ local DIALOG_BUTTON_HEIGHT = GF.PANEL_BUTTON_H or 22
 local DIALOG_BUTTON_GAP = 20
 local DIALOG_BUTTON_FONT_SIZE = GF.PANEL_CONFIRM_BUTTON_FONT_SIZE or 14
 
+local function applyControlLayers(dialog)
+	local level = dialog:GetFrameLevel() + 20
+	dialog.ModifyButton:SetFrameStrata("DIALOG")
+	dialog.ModifyButton:SetFrameLevel(level)
+	dialog.KeepButton:SetFrameStrata("DIALOG")
+	dialog.KeepButton:SetFrameLevel(level)
+	dialog.CloseButton:SetFrameStrata("DIALOG")
+	dialog.CloseButton:SetFrameLevel(level)
+end
+
 local function getPresentationState()
 	local listing = GF.RecruitmentSession
 	if listing and listing.GetActiveCensoredPresentationState then
@@ -109,7 +119,7 @@ local function setMainWindowAlpha(dialog, transparent)
 	if not mainFrame then return end
 	if transparent and controller.CanApplyPresentationAlpha
 		and not controller:CanApplyPresentationAlpha() then return end
-	GF.UI.SetPanelDimmed(mainFrame, dialog, transparent)
+	GF.GFUI.SetPanelDimmed(mainFrame, dialog, transparent)
 end
 
 local function layoutDialog(dialog)
@@ -332,20 +342,20 @@ local function createDialog()
 		dialog:SetClipsChildren(false)
 	end
 	dialog:Hide()
-	if GF.UI and GF.UI.ApplyStaticPopupFrameArt then
-		GF.UI.ApplyStaticPopupFrameArt(dialog)
+	if GF.GFUI and GF.GFUI.ApplyStaticPopupFrameArt then
+		GF.GFUI.ApplyStaticPopupFrameArt(dialog)
 	end
 	dialog.Icon = dialog:CreateTexture(nil, "ARTWORK")
 	dialog.Icon:SetSize(DIALOG_ICON_SIZE, DIALOG_ICON_SIZE)
 	dialog.Icon:SetTexture(GF.CENSORED_RESULT_ICON_TEXTURE)
-	dialog.Title = GF.UI.CreateFontString(
+	dialog.Title = GF.GFUI.CreateFontString(
 		dialog, "OVERLAY", "GameFontHighlightLarge")
 	dialog.Title:SetJustifyH("CENTER")
 	dialog.Title:SetJustifyV("MIDDLE")
 	dialog.Title:SetWordWrap(false)
 	dialog.Title:SetTextColor(1, 1, 1, 1)
 	applyFontSize(dialog.Title, "GameFontHighlightLarge", 20)
-	dialog.Description = GF.UI.CreateFontString(
+	dialog.Description = GF.GFUI.CreateFontString(
 		dialog, "OVERLAY", "GameFontNormal")
 	dialog.Description:SetJustifyH("LEFT")
 	dialog.Description:SetJustifyV("MIDDLE")
@@ -354,21 +364,20 @@ local function createDialog()
 	dialog.Description:SetTextColor(0.82, 0.78, 0.68, 1)
 	dialog.Description:SetHeight(DIALOG_DESCRIPTION_MEASURE_HEIGHT)
 	applyFontSize(dialog.Description, "GameFontNormal", 14)
-	dialog.ModifyButton = GF.UI.CreatePanelButton(
+	dialog.ModifyButton = GF.GFUI.CreatePanelButton(
 		dialog, "", DIALOG_BUTTON_WIDTH)
 	dialog.ModifyButton:SetSize(DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT)
 	applyButtonFontSize(dialog.ModifyButton, DIALOG_BUTTON_FONT_SIZE)
-	dialog.KeepButton = GF.UI.CreatePanelButton(
+	dialog.KeepButton = GF.GFUI.CreatePanelButton(
 		dialog, "", DIALOG_BUTTON_WIDTH)
 	dialog.KeepButton:SetSize(DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT)
 	applyButtonFontSize(dialog.KeepButton, DIALOG_BUTTON_FONT_SIZE)
 	dialog.CloseButton = CreateFrame("Button", nil, dialog,
 		"UIPanelCloseButtonNoScripts")
 	dialog.CloseButton:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -7, -7)
-	dialog.CloseButton:SetFrameLevel(dialog:GetFrameLevel() + 20)
 	dialog.CloseButton:RegisterForClicks("LeftButtonUp")
-	if GF.UI and GF.UI.ApplyCommonCloseButtonSkin then
-		GF.UI.ApplyCommonCloseButtonSkin(dialog.CloseButton)
+	if GF.GFUI and GF.GFUI.ApplyCommonCloseButtonSkin then
+		GF.GFUI.ApplyCommonCloseButtonSkin(dialog.CloseButton)
 	end
 	dialog.ModifyButton:SetScript("OnClick", function()
 		local state = getPresentationState()
@@ -380,8 +389,8 @@ local function createDialog()
 		end
 		Dialog._automaticSuppressed = true
 		Dialog:Hide("modify")
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("check")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("check")
 		end
 		Dialog:BeginModify()
 	end)
@@ -395,20 +404,21 @@ local function createDialog()
 		end
 		Dialog._automaticSuppressed = true
 		Dialog:Hide("keep")
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("check")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("check")
 		end
 		Dialog:KeepOriginal()
 	end)
 	dialog.CloseButton:SetScript("OnClick", function()
-		if GF.UI and GF.UI.PlayUISound then
-			GF.UI.PlayUISound("check")
+		if GF.GFUI and GF.GFUI.PlayUISound then
+			GF.GFUI.PlayUISound("check")
 		end
 		Dialog:Dismiss()
 	end)
 	dialog:SetScript("OnShow", function(self)
 		layoutDialog(self)
 		setMainWindowAlpha(self, true)
+		applyControlLayers(self)
 		if self.SetPropagateKeyboardInput then
 			self:SetPropagateKeyboardInput(true)
 		end
@@ -433,10 +443,11 @@ local function createDialog()
 			self:SetPropagateKeyboardInput(true)
 		end
 	end)
-	if GF.UI and GF.UI.InstallPopupOpenAnimation then
-		GF.UI.InstallPopupOpenAnimation(dialog, { preset = "dialog" })
+	if GF.GFUI and GF.GFUI.InstallPopupOpenAnimation then
+		GF.GFUI.InstallPopupOpenAnimation(dialog, { preset = "dialog" })
 	end
 	refreshDialogLocale(dialog)
+	applyControlLayers(dialog)
 	return dialog
 end
 
@@ -481,6 +492,7 @@ function Dialog:Show(opts)
 	if dialog.Raise then
 		dialog:Raise()
 	end
+	applyControlLayers(dialog)
 	return true
 end
 

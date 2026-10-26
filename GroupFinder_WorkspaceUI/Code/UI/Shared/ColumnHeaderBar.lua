@@ -147,8 +147,8 @@ end
 local function createDividerFrame(parent)
 	local divider = CreateFrame("Frame", nil, parent)
 	local atlas = divider:CreateTexture(nil, "OVERLAY")
-	if GF.UI and GF.UI.TrySetAtlas
-		and GF.UI.TrySetAtlas(
+	if GF.GFUI and GF.GFUI.TrySetAtlas
+		and GF.GFUI.TrySetAtlas(
 			atlas,
 			STYLE.dividerAtlas or "GM-bgOpen-divider-vertical",
 			true)
@@ -284,7 +284,7 @@ local function paintSortArrow(bar, header, columnID, sortable)
 	local arrow = header.sortArrow
 	if not arrow and sortable and bar._getSortState then
 		arrow = header:CreateTexture(nil, "OVERLAY")
-		GF.UI.TrySetAtlas(arrow, STYLE.sortArrowAtlas, true)
+		GF.GFUI.TrySetAtlas(arrow, STYLE.sortArrowAtlas, true)
 		header.sortArrow = arrow
 	end
 	if arrow then
@@ -657,8 +657,8 @@ end
 local function openModernMenu(owner, entries)
 	local motionRegistered = false
 	local menu = MenuUtil.CreateContextMenu(owner or UIParent, function(_, root)
-		if GF.UI and GF.UI.InstallMenuOpenAnimation then
-			motionRegistered = GF.UI.InstallMenuOpenAnimation(
+		if GF.GFUI and GF.GFUI.InstallMenuOpenAnimation then
+			motionRegistered = GF.GFUI.InstallMenuOpenAnimation(
 				root, { preset = "menu", groupFinderOwned = true })
 		end
 		for _, descriptor in ipairs(entries) do
@@ -679,9 +679,9 @@ local function openModernMenu(owner, entries)
 		end
 	end)
 	if menu and not motionRegistered
-		and GF.UI and GF.UI.PlayPopupOpenAnimation
+		and GF.GFUI and GF.GFUI.PlayPopupOpenAnimation
 	then
-		GF.UI.PlayPopupOpenAnimation(
+		GF.GFUI.PlayPopupOpenAnimation(
 			menu, { preset = "menu", groupFinderOwned = true })
 	end
 	return menu

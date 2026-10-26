@@ -7,7 +7,7 @@ GF.MythicPlusCharacterRoleButton = RoleButton
 local function refresh(button)
 	local selected = button._available ~= false and button._cachedChecked == true
 	local atlas = GetIconForRole and GetIconForRole(button.NativeRole, not selected)
-	GF.UI.TrySetAtlas(button.RoleIcon, atlas or GF.ROLE_ICON_ATLAS[button.NativeRole], false)
+	GF.GFUI.TrySetAtlas(button.RoleIcon, atlas or GF.ROLE_ICON_ATLAS[button.NativeRole], false)
 	button.RoleIcon:SetDesaturated(not selected)
 	button.RoleIcon:SetVertexColor(1, 1, 1, 1)
 	button:SetAlpha(button._available ~= false and 1
@@ -52,7 +52,7 @@ function RoleButton:Create(parent, roleKey, title, description)
 				self:SetChecked(enabled)
 			end
 		end
-		if changed and GF.UI.PlayUISound then GF.UI.PlayUISound("check") end
+		if changed and GF.GFUI.PlayUISound then GF.GFUI.PlayUISound("check") end
 	end)
 	button:SetScript("OnEnter", function(self)
 		local locale = GF.L or {}

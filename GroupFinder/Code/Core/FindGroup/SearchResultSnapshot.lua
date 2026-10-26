@@ -143,6 +143,67 @@ function Snapshot.ReadField(owner, key)
 	return value, "value"
 end
 
+-- Cold browse rosters keep every field consumed by roles, tooltips, filters,
+-- social identities and integrations. Unknown/native protected payloads stay
+-- intact. Never mutate a record that an active consumer may still reference.
+local COLD_MEMBER_FIELDS = {
+	name = true, displayName = true, assignedRole = true, role = true,
+	primaryRole = true, specRole = true, specName = true, specText = true,
+	specID = true, specializationID = true, classFilename = true,
+	classFileName = true, classFile = true, class = true,
+	isLeader = true, isLeaver = true,
+}
+local COLD_MEMBER_UNUSED = { level = true, areaName = true, className = true, lfgRoles = true }
+
+local function compactMemberRoster(entry)
+	local players = entry.players
+	local count = Snapshot.ReadField(entry.info, "numMembers")
+	if isSecret(players) or type(players) ~= "table" or getmetatable(players) ~= nil
+		or type(count) ~= "number" or count < 2 or count > 5 or count ~= math.floor(count)
+	then return nil end
+	local slots = 0
+	for key in pairs(players) do
+		if isSecret(key) or type(key) ~= "number" or key < 1 or key > count
+			or key ~= math.floor(key) then return nil end
+		slots = slots + 1
+	end
+	if slots ~= count then return nil end
+	local compact, changed = {}, false
+	for index = 1, count do
+		local player = Snapshot.ReadField(players, index)
+		if type(player) ~= "table" or getmetatable(player) ~= nil then return nil end
+		local copy, omitted = {}, false
+		for key in pairs(player) do
+			if isSecret(key) or type(key) ~= "string"
+				or not (COLD_MEMBER_FIELDS[key] or COLD_MEMBER_UNUSED[key]) then return nil end
+			local value, state = Snapshot.ReadField(player, key)
+			if state ~= "value" then return nil end
+			if key == "lfgRoles" then
+				if type(value) ~= "table" or getmetatable(value) ~= nil then return nil end
+				for role in pairs(value) do
+					if isSecret(role) or (role ~= "tank" and role ~= "healer" and role ~= "dps") then return nil end
+					local flag = Snapshot.ReadField(value, role)
+					if type(flag) ~= "boolean" then return nil end
+				end
+			elseif type(value) ~= "string" and type(value) ~= "number" and type(value) ~= "boolean" then
+				return nil
+			end
+			if COLD_MEMBER_FIELDS[key] then copy[key] = value else omitted = true end
+		end
+		if player == entry.leader or player == entry._blockedMember or not omitted then
+			compact[index] = player
+		else
+			compact[index], changed = copy, true
+		end
+	end
+	return changed and compact or nil
+end
+
+function Snapshot.CompactMemberRoster(entry)
+	local ok, players = pcall(compactMemberRoster, entry)
+	return ok and players or nil
+end
+
 -- kstringLfgListSearch values are scoped to their native search result.  A
 -- current-group projection survives that result source, so capture the text as
 -- it is rendered while the source is still authoritative instead of retaining
@@ -491,6 +552,45 @@ function Snapshot.ResolveActivityCategory(activityID)
 	return nil, nil
 end
 
+-- Native class/role trees serve Blizzard's roster renderer. GF renders from
+-- member records instead. Project once at the native-read boundary so every
+-- cache shares the same smaller record without mutating the API's table.
+local function plainCountTable(value)
+	return not isSecret(value) and getmetatable(value) == nil
+		and (type(canaccesstable) ~= "function" or canaccesstable(value) == true)
+		and (type(issecrettable) ~= "function" or issecrettable(value) ~= true)
+end
+
+local function compactMemberCounts(counts)
+	if not plainCountTable(counts) then return counts end
+	local classes, classState = Snapshot.ReadField(counts, "classesByRole")
+	local leavers, leaverState = Snapshot.ReadField(counts, "leaversByClass")
+	if (classState ~= "missing" and (classState ~= "value" or type(classes) ~= "table"))
+		or (leaverState ~= "missing" and (leaverState ~= "value" or type(leavers) ~= "table"))
+	then return counts end
+	if classes == nil and leavers == nil then return counts end
+	if (classes and not plainCountTable(classes))
+		or (leavers and not plainCountTable(leavers)) then return counts end
+	local compact = {}
+	for key, value in pairs(counts) do
+		if isSecret(key) or isSecret(value)
+			or (type(issecretvaluekey) == "function" and issecretvaluekey(counts, key))
+		then return counts end
+		if key ~= "classesByRole" and key ~= "leaversByClass" then
+			-- Preserve all other fields verbatim, including future extensions.
+			compact[key] = value
+		end
+	end
+	return compact
+end
+
+function Snapshot.CompactMemberCounts(counts)
+	if type(counts) ~= "table" then return counts end
+	local ok, compact = pcall(compactMemberCounts, counts)
+	if not ok then return counts end
+	return compact
+end
+
 function Snapshot.GetMemberCounts(resultID, entry)
 	if type(entry) == "table"
 		and entry._displayCountsLoaded == true
@@ -512,6 +612,7 @@ function Snapshot.GetMemberCounts(resultID, entry)
 	if type(counts) ~= "table" then
 		return nil
 	end
+	counts = Snapshot.CompactMemberCounts(counts)
 	if type(entry) == "table" then
 		entry._displayCounts = counts
 		entry._displayCountsLoaded = true

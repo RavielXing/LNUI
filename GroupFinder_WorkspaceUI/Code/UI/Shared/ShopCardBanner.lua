@@ -1,7 +1,7 @@
 local _, GF = ...
 GF = GF.GF or GF
 
-local UI = GF.UI
+local UI = GF.GFUI
 local STYLE = GF.SHOP_CARD_BANNER_STYLE
 local Banner = {}
 UI.ShopCardBanner = Banner

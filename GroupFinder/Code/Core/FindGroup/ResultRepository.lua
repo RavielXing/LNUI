@@ -181,8 +181,90 @@ function Repository:GetSourceRevision()
 	return tonumber(self._sourceRevision) or 0
 end
 
+-- Only full rosters enter this LRU. Nodes contain the entry, not its roster,
+-- so invalidation never keeps an obsolete native member table alive.
+function Repository:ResetMemberRecency()
+	self._memberRecency = nil
+end
+
+local function unlinkMember(state, node)
+	local previous, following = node[2], node[3]
+	if previous then previous[3] = following else state.first = following end
+	if following then following[2] = previous else state.last = previous end
+	if state.cursor == node then state.cursor = following end
+end
+
+function Repository:TouchMemberDetails(entry, canTrack)
+	local players = entry and entry.players
+	if type(players) ~= "table" then return false end
+	local state = self._memberRecency
+	local id = entry.resultID
+	if self:GetEntry(id) ~= entry then return false end
+	if state and state.compact[players] then return false end
+	local node = state and state.nodes[id]
+	-- Cache hits only move a small node; native/protected field checks are
+	-- reserved for admission and actual compaction, outside the repaint path.
+	if not node and not canTrack(entry) then return false end
+	if not state then
+		state = { nodes = {}, compact = setmetatable({}, { __mode = "k" }), count = 0 }
+		self._memberRecency = state
+	end
+	if node then
+		if state.last == node then return state.count > 64 end
+		unlinkMember(state, node)
+		node[1] = entry
+	else
+		node = { entry }
+		state.nodes[id], state.count = node, state.count + 1
+	end
+	node[2], node[3] = state.last, nil
+	if state.last then state.last[3] = node else state.first = node end
+	state.last = node
+	state.cursor, state.remaining = nil, nil
+	return state.count > 64
+end
+
+function Repository:ForgetMemberDetails(resultID)
+	local state = self._memberRecency
+	local node = state and state.nodes[resultID]
+	if not node then return end
+	unlinkMember(state, node)
+	state.nodes[resultID], state.count = nil, state.count - 1
+end
+
+function Repository:CompactColdMembers(protected, canCompact)
+	local state = self._memberRecency
+	if not state or state.count <= 64 then return false, 0 end
+	if state.remaining == nil then state.cursor, state.remaining = state.first, state.count end
+	local scanned, attempted, changed = 0, 0, 0
+	while state.count > 64 and state.cursor and state.remaining > 0
+		and scanned < 8 and attempted < 2 do
+		local node = state.cursor
+		local entry, id = node[1], node[1].resultID
+		state.cursor, state.remaining = node[3], state.remaining - 1
+		scanned = scanned + 1
+		if self:GetEntry(id) ~= entry or not entry.players then
+			self:ForgetMemberDetails(id)
+		elseif not protected[id] then
+			attempted = attempted + 1
+			if canCompact(entry) then
+				local players = GF.SearchResultSnapshot.CompactMemberRoster(entry)
+				if players then
+					entry.players, state.compact[players] = players, true
+					changed = changed + 1
+				end
+			end
+			-- Failed/protected payloads keep their complete roster. Reconsider
+			-- them only on a subsequent real read, never in an idle retry loop.
+			self:ForgetMemberDetails(id)
+		end
+	end
+	return state.count > 64 and state.cursor ~= nil and state.remaining > 0, changed
+end
+
 function Repository:BeginSource(options)
 	options = options or {}
+	self:ResetMemberRecency()
 	if options.preserveCurrentGroupOrder ~= true then
 		self._currentGroupOrder = nil
 	else
@@ -249,6 +331,7 @@ function Repository:RememberEntry(resultID, entry)
 		return nil
 	end
 	self.entryCache = self.entryCache or {}
+	if self.entryCache[resultID] ~= entry then self:ForgetMemberDetails(resultID) end
 	self.entryCache[resultID] = entry
 	return entry
 end
@@ -257,6 +340,7 @@ end
 -- alone: those maps describe the authoritative source and may still be needed
 -- by the same refresh.  Removing membership is a separate operation below.
 function Repository:RemoveCachedRecord(resultID)
+	self:ForgetMemberDetails(resultID)
 	if self._raidProgressByID then self._raidProgressByID[resultID] = nil end
 	if self.entryCache then
 		self.entryCache[resultID] = nil
@@ -427,6 +511,7 @@ end
 
 function Repository:Reset(options)
 	options = options or {}
+	self:ResetMemberRecency()
 	self._currentGroupOrder = nil
 	self._sourceRevision = self:GetSourceRevision() + 1
 	self.total, self.rawTotal, self.apiFilteredTotal = 0, 0, 0
