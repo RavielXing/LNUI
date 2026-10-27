@@ -1,0 +1,458 @@
+
+BuildEnv(...)
+
+Activity = Addon:NewClass('Activity', BaseActivity)
+
+Activity:InitAttr{
+    'ID',
+    'Age',
+    'IsDelisted',
+
+    'LeaderShort',
+    'NumMembers',
+    'IsApplication',
+    'IsApplicationFinished',
+    'IsAnyFriend',
+
+    'ApplicationStatus',
+    'PendingStatus',
+    'ApplicationDuration',
+    'ApplicationExpiration',
+    'DisplayType',
+    'MaxMembers',
+    'IsMythicPlusActivity',
+    'LeaderScore',
+    'LeaderScoreInfo',
+	'LeaderPvpRating',
+	'PvpRating',
+    -- 挂牌要求的大秘境分数（搜索结果的requiredDungeonScore）。跟CurrentActivity里同一个字段同名。
+    'MythicPlusRating',
+    'LeaderFactionGroup',
+    'GeneralPlaystyle',
+
+    'CategoryID'
+}
+
+function Activity:Constructor(id)
+    self.killedBosses = {}
+    self.killedBossesKnown = false
+    self:SetID(id)
+end
+
+function Activity:GetRevision()
+    return self.revision
+end
+
+-- 队伍成员的版本号，这条结果每刷成功一次就加1，见Update末尾。
+-- 别拿revision当成员缓存键：age每秒变，会一直推revision，按它缓存等于每秒失效一次，
+-- 过滤器和成员列每轮都要重新向暴雪要一张成员表。
+function Activity:GetRosterVersion()
+    return self.rosterVersion or 0
+end
+
+-- 成员构成只在队伍变化时才变，列表却每重绘一次都要问一次暴雪（每次还新建一张表）。
+function Activity:GetMemberCounts()
+    if self.memberCountsRoster ~= self:GetRosterVersion() then
+        self.memberCountsRoster = self:GetRosterVersion()
+        self.memberCounts = C_LFGList.GetSearchResultMemberCounts(self:GetID())
+    end
+    return self.memberCounts
+end
+
+-- 过滤器和成员列共用FanList那份成员缓存，这一层别再存一份：FanList.GetMembers读不全（受限场景里一排false）
+-- 的结果不留档，这里存了会按rosterVersion钉死，离开受限后过滤器和成员列还一直拿着残缺的那份。
+-- 从Addon.FanList取，别写裸FanList：FanList.lua不调BuildEnv，跑在_G里，命名空间里没有FanList这个名字。
+-- FanList.lua在Cache之后才加载，所以只能用到时再取。GetMembers读不到时是nil，给个空表，别让调用方拿到nil。
+function Activity:GetMemberRoles()
+    return Addon.FanList.GetMembers(self) or {}
+end
+
+-- 队长职业（给队长名字上色），显示列每轮都要问，单独缓存，免得每次重画都为一行读一次成员表。
+-- 键用rosterVersion，队长换人一定跟着换号；别用revision，年龄每秒推它一次，等于每秒每行重读成员表。
+function Activity:GetLeaderClass()
+    local roster = self:GetRosterVersion()
+    -- 读不到（受限场景）就不记，下次再读。
+    if self.leaderClassRoster ~= roster or self.leaderClass == nil then
+        local _, class = LfgService:GetSearchResultMemberInfo(self:GetID(), 1)
+        self.leaderClass = class
+        self.leaderClassRoster = roster
+    end
+    return self.leaderClass
+end
+
+-- 队长名按职业上色（浏览列表的tooltip用）。
+function Activity:GetLeaderText()
+    return GetClassColoredText(self:GetLeaderClass(), self:GetLeader())
+end
+
+-- 好友名单变了以后重新确认一次"队里有好友"。只单向更新：队长在名单里就置true，否则不动原值。
+-- 这个字段本来来自暴雪给的队里好友数（Update里那三个计数），按队长在不在名单里反写的话，
+-- 队里有好友但队长不是好友的队伍会被频繁的好友、公会事件集体刷成没好友，标题的蓝色就没了。
+function Activity:RefreshFriendFlag(nameCache)
+    if not nameCache then
+        return
+    end
+    local leader = self:GetLeader()
+    if not leader then
+        return
+    end
+    -- 键规范跟buildFriendCache一致，整名走NormalizePlayerName，别截掉服务器再查，不然跨服好友和跨服公会成员查不到。
+    local full = NormalizePlayerName(leader)
+    if full and nameCache[full] then
+        self:SetIsAnyFriend(true)
+    end
+end
+
+-- Update返回三态，调用方（LfgService）只按真假看：true是刷成功了；UNSET是这次读不到（字段是secret或暴雪那一瞬查不到），
+-- 保持原样；false是队伍真没了（不在结果里、满员、下架），调用方会删掉它。
+-- 读不到必须给真值，跟真没了混在一起的话，一进受限场景整屏队伍就被清掉。
+local UNSET = setmetatable({}, { __tostring = function() return '<UNSET>' end })
+
+function Activity:Update()
+    local id = self:GetID()
+    local info = C_LFGList.GetSearchResultInfo(id)
+    if not info or issecretvalue(info) then
+        return UNSET
+    end
+    -- activityIDs是表，得用issecrettable判（元素也可能是secret），拿不到就跳过这次刷新。
+    local activityIDs = info.activityIDs
+    if type(activityIDs) ~= 'table' or issecrettable(activityIDs) or issecretvalue(activityIDs[1]) then
+        return UNSET
+    end
+    local activityId = activityIDs[1]
+    local title = info.name
+    local comment = info.comment
+    local voiceChat = info.voiceChat
+    local iLvl = info.requiredItemLevel
+    local honorLevel = info.requiredHonorLevel
+    local age = info.age
+    local numBNetFriends = info.numBNetFriends
+    local numCharFriends = info.numCharFriends
+    local numGuildMates = info.numGuildMates
+    local isDelisted = info.isDelisted
+    local leader = info.leaderName
+    local numMembers = info.numMembers
+    -- 9.1
+    local leaderOverallDungeonScore = info.leaderOverallDungeonScore
+    -- 当前副本评分子表跟别的字段一样在出口清洗：表或mapScore、finishedSuccess、bestRunLevel里有secret，
+    -- 或者mapScore不是数字，整张当读不到（nil），提示框走“无信息”那行。
+    local leaderDungeonScoreInfo = info.leaderDungeonScoreInfo
+    if issecrettable(leaderDungeonScoreInfo) or type(leaderDungeonScoreInfo) ~= 'table' then
+        leaderDungeonScoreInfo = nil
+    else
+        leaderDungeonScoreInfo = leaderDungeonScoreInfo[1]
+        if issecrettable(leaderDungeonScoreInfo) or type(leaderDungeonScoreInfo) ~= 'table'
+            or issecretvalue(leaderDungeonScoreInfo.mapScore) or type(leaderDungeonScoreInfo.mapScore) ~= 'number'
+            or issecretvalue(leaderDungeonScoreInfo.finishedSuccess) or issecretvalue(leaderDungeonScoreInfo.bestRunLevel) then
+            leaderDungeonScoreInfo = nil
+        end
+    end
+
+	-- 9.1.5
+	local leaderPvpRatingInfo = info.leaderPvpRatingInfo and info.leaderPvpRatingInfo[1] or nil
+	local leaderPvpRating = 0
+	local requiredPvpRating = info.requiredPvpRating
+    local requiredDungeonScore = info.requiredDungeonScore
+	if leaderPvpRatingInfo then
+		leaderPvpRating = leaderPvpRatingInfo.rating
+	end
+    local leaderFactionGroup = info.leaderFactionGroup
+    local generalPlaystyle = info.generalPlaystyle
+    local partyGUID = info.partyGUID
+
+    -- 受限场景里这些字段都可能是secret，拿去比较或当表键都会报错。
+    -- 读不到就按类型清掉：文本清成nil，计数和评分清成0，布尔清成false。跟Applicant:Constructor一样。
+    if issecretvalue(title) then title = nil end
+    if issecretvalue(comment) then comment = nil end
+    if issecretvalue(voiceChat) then voiceChat = nil end
+    if issecretvalue(iLvl) then iLvl = 0 end
+    if issecretvalue(honorLevel) then honorLevel = 0 end
+    if issecretvalue(age) then age = 0 end
+    if issecretvalue(numBNetFriends) then numBNetFriends = 0 end
+    if issecretvalue(numCharFriends) then numCharFriends = 0 end
+    if issecretvalue(numGuildMates) then numGuildMates = 0 end
+    if issecretvalue(isDelisted) then isDelisted = false end
+    if issecretvalue(leader) then leader = nil end
+    if issecretvalue(numMembers) then numMembers = 0 end
+    if issecretvalue(leaderOverallDungeonScore) then leaderOverallDungeonScore = 0 end
+    if issecretvalue(leaderPvpRating) then leaderPvpRating = 0 end
+    if issecretvalue(requiredPvpRating) then requiredPvpRating = 0 end
+    if issecretvalue(requiredDungeonScore) or type(requiredDungeonScore) ~= 'number' then requiredDungeonScore = 0 end
+    if issecretvalue(leaderFactionGroup) then leaderFactionGroup = nil end
+    if issecretvalue(generalPlaystyle) then generalPlaystyle = 0 end
+    -- 队伍的GUID只给“被拒按队伍记”用（GroupFilter.IsDeclinedHidden）。同一条结果它不会变，读不到就留着上次的。
+    if not issecretvalue(partyGUID) and type(partyGUID) == 'string' and partyGUID ~= '' then
+        self.partyGUID = partyGUID
+    end
+
+    if not activityId then
+        return false
+    end
+    if iLvl and iLvl < 0 then
+        iLvl = 0
+    end
+
+	local activityInfo = GetActivityInfo(activityId);
+	-- 拿不到活动定义表就跳过这一条：下面要读它好几个字段，报错的话上层那轮循环里这条往后全收不进来。
+	if not activityInfo then
+		return UNSET
+	end
+	local category = activityInfo.categoryID;
+	local group = activityInfo.groupFinderActivityGroupID;
+	local maxMembers = activityInfo.maxNumPlayers;
+	local displayType = activityInfo.displayType;
+	local isMythicPlusActivity = activityInfo.isMythicPlusActivity;
+
+    if maxMembers == numMembers or isDelisted then
+        return false
+    end
+	
+    local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
+
+    -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
+    -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
+    local changed = false
+    local function put(old, new)
+        if old == new then return old end
+        changed = true
+        return new
+    end
+
+    local leaderShort
+    if leader then
+        leaderShort = leader:match('^(.+)%-') or leader
+    end
+
+    local hasFriendInGroup = numBNetFriends > 0 or numCharFriends > 0 or numGuildMates > 0
+    -- 队员好友数为0时（常见于好友当队长），兜底查队长自己。
+    if not hasFriendInGroup and leader then
+        hasFriendInGroup = IsFriendOfLeader(leader)
+    end
+
+    self:SetLeaderShort(put(self:GetLeaderShort(), leaderShort))
+    self:SetActivityID(put(self:GetActivityID(), activityId))
+    self:SetGroupID(put(self:GetGroupID(), group))
+    self:SetVoiceChat(put(self:GetVoiceChat(), voiceChat ~= '' and voiceChat or nil))
+    self:SetItemLevel(put(self:GetItemLevel(), iLvl))
+    self:SetHonorLevel(put(self:GetHonorLevel(), honorLevel or 0))
+    self:SetAge(put(self:GetAge(), age))
+    self:SetIsDelisted(put(self:IsDelisted(), isDelisted))
+    self:SetLeader(put(self:GetLeader(), leader))
+    self:SetNumMembers(put(self:GetNumMembers(), numMembers))
+    self:SetMaxMembers(put(self:GetMaxMembers(), maxMembers > 0 and maxMembers or 40))
+    self:SetIsAnyFriend(put(self:IsAnyFriend(), hasFriendInGroup))
+
+    self:SetDisplayType(put(self:GetDisplayType(), displayType))
+
+    self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
+    self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
+        LFGListUtil_IsStatusInactive(appStatus) or LFGListUtil_IsStatusInactive(pendingStatus)))
+
+    self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
+    self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
+    self:SetApplicationDuration(put(self:GetApplicationDuration(), appDuration))
+    self:SetApplicationExpiration(GetTime() + appDuration)
+    self:SetIsMythicPlusActivity(put(self:IsMythicPlusActivity(), isMythicPlusActivity))
+    self:SetLeaderScore(put(self:GetLeaderScore(), leaderOverallDungeonScore or 0))
+    self:SetLeaderScoreInfo(put(self:GetLeaderScoreInfo(), leaderDungeonScoreInfo))
+	self:SetLeaderPvpRating(put(self:GetLeaderPvpRating(), leaderPvpRating))
+	self:SetPvpRating(put(self:GetPvpRating(), requiredPvpRating or 0))
+    self:SetMythicPlusRating(put(self:GetMythicPlusRating(), requiredDungeonScore))
+    self:SetLeaderFactionGroup(put(self:GetLeaderFactionGroup(), leaderFactionGroup))
+    self:SetGeneralPlaystyle(put(self:GetGeneralPlaystyle(), generalPlaystyle))
+
+    self:SetCategoryID(put(self:GetCategoryID(), category))
+
+    if changed then
+        -- 过滤缓存和排序键靠它判断要不要重算。
+        self.revision = (self.revision or 0) + 1
+    end
+
+    -- 每次刷成功都换成员版本号（Update只在整轮搜索和单条更新时跑，年龄变化不触发）。别拿人数、各职责人数、
+    -- 队长名的签名判成员变没变：同职责换人签名不变，成员列、职业过滤、粉丝标记会一直按走掉的人算。
+    -- 先换号再把这次的计数表记在新号名下，不然下次GetMemberCounts()会白拿一次。
+    local counts = C_LFGList.GetSearchResultMemberCounts(id)
+    self.rosterVersion = (self.rosterVersion or 0) + 1
+    self.memberCounts = counts
+    self.memberCountsRoster = self.rosterVersion
+
+    self:UpdateCustomData(comment, title)
+
+    wipe(self.killedBosses)
+    self.killedBossesKnown = false
+    -- 读不到和“一个都没击杀”要分开：没记录（nil）就是没击杀；只有返回的东西不是表/元素secret才算没读到。
+    -- 表本身可能被标成secret（12.1搜索数据），但元素是能读的普通名字，照旧收；只有元素secret/非字符串才当没读到。
+    local completedEncounters = C_LFGList.GetSearchResultEncounterInfo(id)
+    local known = completedEncounters == nil or type(completedEncounters) == 'table'
+    if type(completedEncounters) == 'table' then
+        for _, v in ipairs(completedEncounters) do
+            if type(v) ~= 'string' or issecretvalue(v) then
+                known = false
+                break
+            end
+            self.killedBosses[v] = true
+        end
+    end
+    if known then
+        self.killedBossesKnown = true
+    else
+        wipe(self.killedBosses)
+    end
+
+    -- 活动类型排序键跟着活动ID走，复用对象时要让它重算。
+    self._typeSortValue = nil
+    self:UpdateSortValue()
+
+    return true
+end
+
+function Activity:BaseSortHandler()
+    if not self._baseSortValue then
+        self:UpdateSortValue()
+    end
+    return self._baseSortValue
+end
+
+function Activity:GetTypeSortValue()
+    if not self._typeSortValue then
+        self._typeSortValue = format('%04x%04x',
+            0xFFFF - (ACTIVITY_ORDER.A[self:GetActivityID()] or ACTIVITY_ORDER.G[self:GetGroupID()] or 0),
+            self:GetActivityID()
+        )
+    end
+    return self._typeSortValue
+end
+
+function Activity:UpdateSortValue()
+    -- 好友队伍（过完过滤的）是6档，排在普通队伍（7）前面；已申请的照旧在最前。好友判在自己/在队里前面，
+    -- 自己开的或在队里的队伍里有好友，也落在6档。
+    self._statusSortValue = self:IsApplication() and (
+                            self:IsApplicationFinished() and 1 or 0) or
+                            self:IsDelisted() and 9 or
+                            self:IsAnyFriend() and 6 or
+                            self:IsSelf() and 2 or
+                            self:IsGoldLeader() and 4 or
+                            self:IsSilverLeader() and 5 or
+                            self:IsInActivity() and 3 or 7
+    self._baseSortValue = format('%d%04x%s%08x',
+        self._statusSortValue,
+        0xFFFF - self:GetItemLevel(),
+        self:GetTypeSortValue(),
+        self:GetID()
+    )
+end
+
+function Activity:IsInActivity()
+    return self:GetLeader() and IsInGroup(LE_PARTY_CATEGORY_HOME) and (UnitInRaid(self:GetLeader()) or UnitInParty(self:GetLeader()))
+end
+
+function Activity:IsSelf()
+    return self:GetLeader() and UnitIsUnit(self:GetLeader(), 'player')
+end
+
+-- 高级过滤那几项。Boss击杀数搬到团队副本面板了（现在是那里的BOSS过滤，GroupFilter.BossPasses），队长大秘境评分搬到大秘境面板了
+-- （GroupFilter.ScorePasses），这两项别再加回来：老存档每个分类下都可能还存着BossKilled、LeaderScore，
+-- 加回来就成了没有控件的隐形过滤。RequiredScore是挂牌要求分，不是队长分，跟LeaderScore不是一回事。
+local FILTERS = {
+    ItemLevel = function(activity)
+        return activity:GetItemLevel()
+    end,
+    RequiredScore = function(activity)
+        return activity:GetRequiredScore()
+    end,
+    Age = function(activity)
+        return activity:GetAge() / 60
+    end,
+    Members = function(activity)
+        return activity:GetNumMembers()
+    end,
+}
+
+
+function Activity:Match(filters)
+    for key, func in pairs(FILTERS) do
+        local filter = filters[key]
+        if filter and filter.enable then
+            local value = func(self)
+            if filter.min and filter.min ~= 0 and value < filter.min then
+                return false
+            end
+            if filter.max and filter.max ~= 0 and value > filter.max then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+function Activity:IsArenaActivity()
+    return IsUsePvPRating(self:GetActivityID())
+end
+
+-- 挂牌要求的分数：PvP活动是PvP评分要求，其它是大秘境分数要求。PvP的判据跟“分数”列一样用IsArenaActivity，
+-- 同一条队伍“要求”列、“分数”列、通用过滤“要求分数”三处不会一个当PvP一个当大秘境。
+function Activity:GetRequiredScore()
+    if self:IsArenaActivity() then
+        return self:GetPvpRating() or 0
+    end
+    return self:GetMythicPlusRating() or 0
+end
+
+function Activity:IsRequiredScoreValid()
+    if self:IsArenaActivity() then
+        return self:IsPvPRatingValid()
+    end
+    return self:IsMythicPlusRatingValid()
+end
+
+function Activity:IsPvPRatingValid()
+    local required = self:GetPvpRating()
+    if issecretvalue(required) then
+        return false
+    end
+    local pvpRating = GetPlayerPvPRating(self:GetActivityID())
+    -- 挂牌要求的评分存在PvpRating（小写vp，Update里写）；大写PvPRating是BaseActivity的字段，
+    -- 搜索结果那条路固定写0，比它的话永远够，分数列恒绿。
+    return pvpRating >= (required or 0)
+end
+
+-- 自己的大秘境总分够不够挂牌要求，跟创建页分数框上限取同一个数。
+function Activity:IsMythicPlusRatingValid()
+    local required = self:GetMythicPlusRating()
+    if issecretvalue(required) then
+        return false
+    end
+    local score = C_ChallengeMode.GetOverallDungeonScore()
+    return type(score) == 'number' and score >= (required or 0)
+end
+
+function Activity:IsItemLevelValid()
+    local required = self:GetItemLevel()
+    if issecretvalue(required) then
+        return false
+    end
+    local equipLevel = GetPlayerItemLevel(self:IsUseHonorLevel())
+    return equipLevel >= required
+end
+
+function Activity:IsUnusable()
+    local delisted, finished = self:IsDelisted(), self:IsApplicationFinished()
+    if issecretvalue(delisted) then delisted = false end
+    if issecretvalue(finished) then finished = false end
+    return delisted or finished
+end
+
+function Activity:IsBossKilled(name)
+    return self.killedBosses[name]
+end
+
+function Activity:IsGoldLeader()
+    local Leader = self:GetLeaderFullName() 
+    return APP_GLOD_LEADER_MAPS and APP_GLOD_LEADER_MAPS[Leader]
+end
+
+function Activity:IsSilverLeader()
+    local Leader = self:GetLeaderFullName() 
+    return APP_SILVER_LEADER_MAPS and APP_SILVER_LEADER_MAPS[Leader]
+end

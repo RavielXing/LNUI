@@ -1,0 +1,527 @@
+
+BuildEnv(...)
+
+-- 列表行
+
+local BrowseItem = Addon:NewClass('BrowseItem', GUI:GetClass('ItemButton'))
+
+function BrowseItem:Constructor()
+    self:SetCheckedTexture([[Interface\HelpFrame\HelpFrameButton-Highlight]])
+    self:GetCheckedTexture():SetTexCoord(0, 1, 0, 0.57)
+
+    self:SetHighlightTexture([[Interface\HelpFrame\HelpFrameButton-Highlight]], 'ADD')
+    self:GetHighlightTexture():SetTexCoord(0, 1, 0, 0.57)
+
+    local tLeft = self:CreateTexture(nil, 'BACKGROUND') do
+        tLeft:SetTexture([[Interface\AuctionFrame\UI-AuctionItemNameFrame]])
+        tLeft:SetTexCoord(0, 0.078125, 0, 1)
+        tLeft:SetWidth(10)
+        tLeft:SetPoint('TOPLEFT')
+        tLeft:SetPoint('BOTTOMLEFT')
+    end
+
+    local tRight = self:CreateTexture(nil, 'BACKGROUND') do
+        tRight:SetTexture([[Interface\AuctionFrame\UI-AuctionItemNameFrame]])
+        tRight:SetTexCoord(0.75, 0.828125, 0, 1)
+        tRight:SetWidth(10)
+        tRight:SetPoint('TOPRIGHT')
+        tRight:SetPoint('BOTTOMRIGHT')
+    end
+
+    local tMid = self:CreateTexture(nil, 'BACKGROUND') do
+        tMid:SetTexture([[Interface\AuctionFrame\UI-AuctionItemNameFrame]])
+        tMid:SetTexCoord(0.078125, 0.75, 0, 1)
+        tMid:SetPoint('TOPLEFT', tLeft, 'TOPRIGHT')
+        tMid:SetPoint('BOTTOMRIGHT', tRight, 'BOTTOMLEFT')
+    end
+end
+
+local RecentItem = Addon:NewClass('RecentItem', GUI:GetClass('ItemButton'))
+
+function RecentItem:Constructor()
+    local Bg = self:CreateTexture(nil, 'BACKGROUND') do
+        Bg:SetAllPoints(self)
+    end
+
+    local ht = self:CreateTexture(nil, 'HIGHLIGHT') do
+        ht:SetAllPoints(true)
+        ht:SetColorTexture(1, 0.82, 0, 0.3)
+    end
+
+    self.Bg = Bg
+end
+
+function RecentItem:SetID(i)
+    self:SuperCall('SetID', i)
+
+    local color = i%2 == 0 and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
+
+    self.Bg:SetColorTexture(color.r, color.g, color.b, 0.1)
+end
+
+local ApplicantItem = Addon:NewClass('ApplicantItem', GUI:GetClass('ItemButton'))
+
+-- 斑马纹逐行交替，取值跟“最近玩友”那列一致；块底只用来圈出一个申请人的整块，淡到几乎看不出。
+local STRIPE_ALPHA = 0.1
+local BLOCK_ALPHA = 0.02
+
+function ApplicantItem:Constructor()
+    self:SetCheckedTexture([[Interface\HelpFrame\HelpFrameButton-Highlight]])
+    self:GetCheckedTexture():SetTexCoord(0, 1, 0, 0.57)
+
+    self:SetHighlightTexture([[Interface\HelpFrame\HelpFrameButton-Highlight]], 'ADD')
+    self:GetHighlightTexture():SetTexCoord(0, 1, 0, 0.57)
+
+    local stripe = self:CreateTexture(nil, 'BACKGROUND') do
+        stripe:SetAllPoints(self)
+    end
+
+    local bg = self:CreateTexture(nil, 'BACKGROUND') do
+        bg:SetPoint('TOPLEFT', 0, -1)
+        bg:SetPoint('BOTTOMRIGHT', 0, 1)
+        bg:SetColorTexture(1, 1, 1, BLOCK_ALPHA)
+        bg:Hide()
+    end
+
+    self.stripe = stripe
+    self.bg = bg
+end
+
+-- 斑马纹按行号上色，每次绑数据都重上一遍，行被复用也不会留着上一次的颜色。
+function ApplicantItem:SetID(i)
+    self:SuperCall('SetID', i)
+
+    local color = i % 2 == 0 and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
+    self.stripe:SetColorTexture(color.r, color.g, color.b, STRIPE_ALPHA)
+end
+
+-- 把申请人自己那行和成员行圈成一组，一直盖到这组最后一个可见行。
+function ApplicantItem:SetBlockRange(endButton)
+    self.bg:SetPoint('BOTTOMRIGHT', endButton)
+    self.bg:Show()
+end
+
+function ApplicantItem:SetBackground(enable)
+    self.bg:SetShown(enable)
+end
+
+function ApplicantItem:IsBackgroundShown()
+    return self.bg:IsShown()
+end
+
+-- 单元格
+
+local RoleItem = Addon:NewClass('RoleItem', GUI:GetClass('DataGridViewGridItem'))
+
+function RoleItem:Constructor()
+    local function ButtonOnClick(object)
+        self:GetParent():FireHandler('OnRoleClick', object.role)
+    end
+
+    local RoleIcon1 = CreateFrame('Button', nil, self) do
+        GUI:Embed(RoleIcon1, 'Tooltip')
+        RoleIcon1:SetTooltipAnchor('ANCHOR_TOP')
+        RoleIcon1:SetSize(19, 19)
+        RoleIcon1:SetPoint('RIGHT', self, 'CENTER', -2, 0)
+        RoleIcon1:SetNormalTexture([[Interface\LFGFrame\UI-LFG-ICON-PORTRAITROLES]])
+        RoleIcon1:SetHighlightTexture([[Interface\LFGFrame\UI-LFG-ICON-PORTRAITROLES]], 'ADD')
+        RoleIcon1:SetScript('OnClick', ButtonOnClick)
+    end
+
+    local RoleIcon2 = CreateFrame('Button', nil, self) do
+        GUI:Embed(RoleIcon2, 'Tooltip')
+        RoleIcon2:SetTooltipAnchor('ANCHOR_TOP')
+        RoleIcon2:SetSize(19, 19)
+        RoleIcon2:SetPoint('LEFT', self, 'CENTER', 2, 0)
+        RoleIcon2:SetNormalTexture([[Interface\LFGFrame\UI-LFG-ICON-PORTRAITROLES]])
+        RoleIcon2:SetHighlightTexture([[Interface\LFGFrame\UI-LFG-ICON-PORTRAITROLES]], 'ADD')
+        RoleIcon2:SetScript('OnClick', ButtonOnClick)
+    end
+
+    self.RoleIcon1 = RoleIcon1
+    self.RoleIcon2 = RoleIcon2
+end
+
+function RoleItem:SetMember(applicant)
+    local assignedRole = applicant:IsAssignedRole()
+    local tank = applicant:IsTank()
+    local healer = applicant:IsHealer()
+    local damage = applicant:IsDamage()
+    local result = applicant:GetResult()
+    -- 不是队长/助理时职责图标只显示、不能点（管理页对他们不再整块盖住）。
+    local touchy = applicant:GetTouchy() and CanManageApplicants()
+
+    local role1 = tank and 'TANK' or (healer and 'HEALER' or (damage and 'DAMAGER'))
+    -- 三个职责都读不到（受限时被清成nil）就不画：拿nil取纹理坐标什么也不返回，SetTexCoord会报参数错。
+    if not role1 then
+        self.RoleIcon1:Hide()
+        self.RoleIcon2:Hide()
+        return
+    end
+
+    local RoleIcon1 = self.RoleIcon1 do
+        local RoleIcon1NormalTexture = RoleIcon1:GetNormalTexture()
+
+        RoleIcon1NormalTexture:SetTexCoord(GetTexCoordsForRoleSmallCircle(role1))
+        RoleIcon1NormalTexture:SetDesaturated(not result)
+
+        RoleIcon1:GetHighlightTexture():SetTexCoord(GetTexCoordsForRoleSmallCircle(role1))
+        RoleIcon1:SetEnabled(result and touchy and role1 ~= assignedRole)
+        RoleIcon1:SetAlpha(role1 == assignedRole and 1 or 0.3)
+        RoleIcon1:Show()
+        RoleIcon1:SetTooltip(SET_ROLE, _G[role1])
+
+        RoleIcon1.role = role1
+    end
+
+    local RoleIcon2 = self.RoleIcon2 do
+        local role2 = (tank and healer and 'HEALER') or ((tank or healer) and damage and 'DAMAGER')
+
+        RoleIcon2:SetShown(role2)
+
+        if not role2 then
+            return
+        end
+
+        local RoleIcon2NormalTexture = RoleIcon2:GetNormalTexture()
+        RoleIcon2NormalTexture:SetTexCoord(GetTexCoordsForRoleSmallCircle(role2))
+        RoleIcon2NormalTexture:SetDesaturated(not result)
+
+        RoleIcon2:GetHighlightTexture():SetTexCoord(GetTexCoordsForRoleSmallCircle(role2))
+        RoleIcon2:SetEnabled(result and touchy and role2 ~= assignedRole)
+        RoleIcon2:SetAlpha(role2 == assignedRole and 1 or 0.3)
+        RoleIcon2:SetTooltip(SET_ROLE, _G[role2])
+
+        RoleIcon2.role = role2
+    end
+end
+
+local OperationGrid = Addon:NewClass('OperationGrid', GUI:GetClass('DataGridViewGridItem'))
+
+function OperationGrid:Constructor()
+    -- 转圈由回调在真发出邀请/拒绝后再开（ApplicantPanel），这里先转的话被拦下时就一直转着。
+    local function ButtonOnClick(object)
+        self:GetParent():FireHandler(object.Handler)
+    end
+
+    local InviteButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+        InviteButton:SetSize(70, 22)
+        InviteButton:SetPoint('TOPLEFT', 10, -5)
+        InviteButton:SetScript('OnClick', ButtonOnClick)
+        InviteButton.Handler = 'OnInviteClick'
+    end
+
+    local DeclineButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+        DeclineButton:SetSize(24, 22)
+        DeclineButton:SetPoint('TOPLEFT', InviteButton, 'TOPRIGHT', 3, 0)
+        DeclineButton:SetPoint('BOTTOMLEFT', InviteButton, 'BOTTOMRIGHT', 3, 0)
+        DeclineButton:SetScript('OnClick', ButtonOnClick)
+        DeclineButton.Handler = 'OnDeclineClick'
+
+        local Icon = DeclineButton:CreateTexture(nil, 'ARTWORK')
+        Icon:SetPoint('CENTER')
+        Icon:SetAtlas('groupfinder-icon-redx', true)
+    end
+
+    local Spinner = CreateFrame('Frame', nil, self, 'LoadingSpinnerTemplate') do
+        Spinner:SetPoint('LEFT', DeclineButton, 'RIGHT', -5, 0)
+        Spinner:SetSize(32, 32)
+        Spinner.Anim:Play()
+        Spinner:Hide()
+    end
+
+    local StatusText = self:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall') do
+        StatusText:SetPoint('TOPLEFT', 10, -5)
+        StatusText:Show()
+    end
+
+    self.InviteButton = InviteButton
+    self.DeclineButton = DeclineButton
+    self.StatusText = StatusText
+    self.Spinner = Spinner
+end
+
+function OperationGrid:SetMember(applicant, activityID)
+    local status = applicant:GetStatus()
+    local numMembers = applicant:GetNumMembers()
+
+	-- 活动已解散或过期时拿不到info，按0走下面的无限人数分支，别去索引nil。
+	local activityInfo = GetActivityInfo(activityID);
+	local numAllowed = activityInfo and activityInfo.maxNumPlayers or 0;
+
+    if numAllowed == 0 then
+        numAllowed = MAX_RAID_MEMBERS
+    end
+
+    -- 单人挂牌时GetNumGroupMembers是0，挂牌的人自己也占一个位置。
+    local currentCount = math.max(GetNumGroupMembers(LE_PARTY_CATEGORY_HOME), 1)
+    local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
+    if issecretvalue(numInvited) then numInvited = 0 end
+
+    -- 邀请、拒绝只在一组的第一行给，而且得是队长/助理；不是的只看状态字，不给按钮。
+    local enable = self:GetParent():IsBackgroundShown() and CanManageApplicants()
+    self:SetInviteButton(enable, applicant:GetNumMembers())
+
+    if numMembers + currentCount > numAllowed then
+        self:SetText(LFG_LIST_GROUP_TOO_FULL)
+    elseif numMembers + currentCount + numInvited > numAllowed then
+        self:SetText(L['你的邀请已满。'])
+    elseif status == 'applied' then
+        self.DeclineButton:SetShown(enable)
+        self:SetSpinner(enable and applicant:GetPendingStatus())
+    else
+        self:SetText(INVITE_STATUS_NAMES[status])
+    end
+end
+
+function OperationGrid:SetInviteButton(enable, numMembers)
+    if enable then
+        self.InviteButton:Show()
+        self.InviteButton:SetPoint('BOTTOM', self:GetParent().bg, 'BOTTOM', 0, 5)
+        self.StatusText:SetPoint('BOTTOM', self:GetParent().bg, 'BOTTOM', 0, 5)
+        if numMembers > 1 then
+            self.InviteButton:SetFormattedText(LFG_LIST_INVITE_GROUP, numMembers)
+        else
+            self.InviteButton:SetText(INVITE)
+        end
+    else
+        self.InviteButton:SetPoint('BOTTOM', self, 'BOTTOM', 0, 5)
+        self.StatusText:SetPoint('BOTTOM', self, 'BOTTOM', 0, 5)
+        self.InviteButton:Hide()
+    end
+end
+
+function OperationGrid:SetSpinner(enable)
+    self.InviteButton:SetEnabled(not enable)
+    self.DeclineButton:SetEnabled(not enable)
+    self.Spinner:SetShown(enable)
+    self.StatusText:Hide()
+end
+
+function OperationGrid:SetText(text)
+    if self.InviteButton:IsShown() then
+        self.StatusText:Show()
+        self.StatusText:SetText(text)
+    end
+    self.InviteButton:Hide()
+    self.DeclineButton:Hide()
+    self.Spinner:Hide()
+end
+
+local SummaryGrid = Addon:NewClass('SummaryGrid', GUI:GetClass('DataGridViewGridItem'))
+
+function SummaryGrid:Constructor()
+    local ExpirationTime = self:CreateFontString(nil, 'ARTWORK', 'GameFontGreenSmall') do
+        ExpirationTime:SetWidth(35)
+        ExpirationTime:SetPoint('RIGHT', -35, 0)
+        ExpirationTime:Hide()
+        ExpirationTime:SetJustifyH('LEFT')
+    end
+
+    local PendingLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontGreenSmall') do
+        PendingLabel:SetText(LFG_LIST_PENDING)
+        PendingLabel:SetWidth(70)
+        PendingLabel:SetPoint('RIGHT', ExpirationTime, 'LEFT', -3, 0)
+        PendingLabel:Hide()
+        PendingLabel:SetJustifyH('RIGHT')
+    end
+
+    local CancelButton = CreateFrame('Button', nil, self, 'UIMenuButtonStretchTemplate') do
+        CancelButton:SetSize(26, 24)
+        CancelButton:SetPoint('RIGHT', -9, 0)
+        CancelButton:Hide()
+        CancelButton:SetScript('OnClick', function()
+            self:GetParent():FireHandler('OnItemDecline')
+        end)
+
+        local Icon = CancelButton:CreateTexture(nil, 'ARTWORK') do
+            Icon:SetAtlas('groupfinder-icon-redx', true)
+            Icon:SetPoint('CENTER')
+        end
+
+        CancelButton:SetScript('OnEnable', function()
+            Icon:SetDesaturated(false)
+        end)
+        CancelButton:SetScript('OnDisable', function()
+            Icon:SetDesaturated(true)
+        end)
+    end
+
+    local Spinner = CreateFrame('Frame', nil, self, 'LoadingSpinnerTemplate') do
+        Spinner:Hide()
+        Spinner:SetSize(48, 48)
+        Spinner:SetPoint('RIGHT', 0, 0)
+        Spinner:SetScript('OnShow', function(Spinner)
+            Spinner.Anim:Play()
+        end)
+        Spinner:SetScript('OnHide', function(Spinner)
+            Spinner.Anim:Stop()
+        end)
+    end
+
+    local VoiceChat = CreateFrame('Button', nil, self) do
+        VoiceChat:SetPoint('LEFT')
+        VoiceChat:SetSize(16, 14)
+        VoiceChat:SetScript('OnShow', function(VoiceChat)
+            VoiceChat:SetWidth(16)
+        end)
+        VoiceChat:SetScript('OnHide', function(VoiceChat)
+            VoiceChat:SetWidth(1)
+        end)
+        VoiceChat:SetScript('OnEnter', function(VoiceChat)
+            if not self.voiceChat then
+                return
+            end
+            GameTooltip:SetOwner(VoiceChat, 'ANCHOR_RIGHT')
+            GameTooltip:SetText(format(L['语音聊天：|cffffffff%s|r'], self.voiceChat))
+            GameTooltip:Show()
+        end)
+        VoiceChat:SetScript('OnLeave', GameTooltip_Hide)
+
+        local Icon = VoiceChat:CreateTexture(nil, 'ARTWORK') do
+            Icon:SetAllPoints(true)
+            Icon:SetAtlas('groupfinder-icon-voice')
+        end
+    end
+
+    local Summary = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightLeft') do
+        Summary:SetPoint('LEFT', VoiceChat, 'RIGHT', 1, 0)
+        Summary:SetPoint('RIGHT', -2, 0)
+        Summary:SetWordWrap(false)
+    end
+
+    self.VoiceChat = VoiceChat
+    self.ExpirationTime = ExpirationTime
+    self.PendingLabel = PendingLabel
+    self.CancelButton = CancelButton
+    self.Spinner = Spinner
+    self.Summary = Summary
+end
+
+function SummaryGrid:SetActivity(activity)
+    local appStatus, pendingStatus = activity:GetApplicationStatus(), activity:GetPendingStatus()
+    if issecretvalue(appStatus) then appStatus = nil end
+    if issecretvalue(pendingStatus) then pendingStatus = nil end
+    local expiration = activity:GetApplicationExpiration()
+    if issecretvalue(expiration) then expiration = nil end
+    local voiceChat = activity:GetVoiceChat()
+    if issecretvalue(voiceChat) then voiceChat = nil end
+
+    self.expiration = expiration
+    self.voiceChat = voiceChat
+    self.Spinner:SetShown(pendingStatus == 'applied')
+    -- comment是secret时SetText会中断整行格式化，先清空；secret文本本身读不出来。
+    local comment = activity:GetComment()
+    if issecretvalue(comment) then
+        self.Summary:SetText('')
+    else
+        self.Summary:SetText(comment or '')
+    end
+    -- 换字体对象会触发文字重排，状态没变就别换。
+    local delisted, finished = activity:IsDelisted(), activity:IsApplicationFinished()
+    if issecretvalue(delisted) then delisted = false end
+    if issecretvalue(finished) then finished = false end
+    local fontObject = (delisted or finished) and 'GameFontDisableLeft' or
+                           'GameFontHighlightLeft'
+    if self.appliedFontObject ~= fontObject then
+        self.appliedFontObject = fontObject
+        self.Summary:SetFontObject(fontObject)
+    end
+    self.CancelButton:SetEnabled(LFGListUtil_IsAppEmpowered())
+    self.CancelButton.tooltip = not LFGListUtil_IsAppEmpowered() and LFG_LIST_APP_UNEMPOWERED
+    self.VoiceChat:SetShown(voiceChat)
+
+    if pendingStatus == 'applied' and C_LFGList.GetRoleCheckInfo() then
+        self.PendingLabel:SetText(LFG_LIST_ROLE_CHECK)
+        self.PendingLabel:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif pendingStatus == 'cancelled' or appStatus == 'cancelled' or appStatus == 'failed' then
+        self.PendingLabel:SetText(LFG_LIST_APP_CANCELLED)
+        self.PendingLabel:SetTextColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif appStatus == 'declined' or appStatus == 'declined_full' or appStatus == 'declined_delisted' then
+        self.PendingLabel:SetText(LFG_LIST_APP_DECLINED)
+        self.PendingLabel:SetTextColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif appStatus == 'timedout' then
+        self.PendingLabel:SetText(LFG_LIST_APP_TIMED_OUT)
+        self.PendingLabel:SetTextColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif appStatus == 'invited' then
+        self.PendingLabel:SetText(LFG_LIST_APP_INVITED)
+        self.PendingLabel:SetTextColor(GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif appStatus == 'inviteaccepted' then
+        self.PendingLabel:SetText(LFG_LIST_APP_INVITE_ACCEPTED)
+        self.PendingLabel:SetTextColor(GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif appStatus == 'invitedeclined' then
+        self.PendingLabel:SetText(LFG_LIST_APP_INVITE_DECLINED)
+        self.PendingLabel:SetTextColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    elseif activity:IsApplication() and pendingStatus ~= 'applied' then
+        self.PendingLabel:SetText(LFG_LIST_PENDING)
+        self.PendingLabel:SetTextColor(GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+        self.PendingLabel:Show()
+        self.ExpirationTime:Show()
+        self.CancelButton:Show()
+    else
+        self.PendingLabel:Hide()
+        self.ExpirationTime:Hide()
+        self.CancelButton:Hide()
+    end
+
+    if self.ExpirationTime:IsShown() then
+        self.PendingLabel:SetPoint('RIGHT', self.ExpirationTime, 'LEFT', -3, 0);
+    else
+        self.PendingLabel:SetPoint('RIGHT', self.ExpirationTime, 'RIGHT', -3, 0);
+    end
+
+    if self.PendingLabel:IsShown() or self.Spinner:IsShown() then
+        self.Summary:SetPoint('RIGHT', self.PendingLabel, 'LEFT', -2, 0)
+    else
+        self.Summary:SetPoint('RIGHT', -2, 0)
+    end
+
+    local isApplication = activity:IsApplication()
+    if issecretvalue(isApplication) then isApplication = false end
+    if isApplication then
+        self:SetScript('OnUpdate', self.UpdateExpiration)
+    else
+        self:SetScript('OnUpdate', nil)
+    end
+end
+
+-- 每帧都会进来，但显示只精确到秒：字面只由剩下的整秒数决定（%d截掉小数，剩余时长不为负，截断就是向下取整），
+-- 整秒数没变就不写。按整秒数记，不按队伍记：这一格换绑到别的队伍时，整秒数一样字面就一样，不用另外作废。
+function SummaryGrid:UpdateExpiration()
+    local duration = 0
+    local now = GetTime()
+    if self.expiration and self.expiration > now then
+        duration = self.expiration - now;
+    end
+
+    local whole = math.floor(duration)
+    if whole == self.shownExpiration then
+        return
+    end
+    self.shownExpiration = whole
+
+    local minutes = math.floor(duration / 60);
+    local seconds = duration % 60;
+    self.ExpirationTime:SetFormattedText('%d:%.2d', minutes, seconds);
+end

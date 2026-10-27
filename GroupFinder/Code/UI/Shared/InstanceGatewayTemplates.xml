@@ -1,4 +1,0 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Frame name="GroupFinderInstanceGatewayMotionTemplate" virtual="true"
-		enableMouseClicks="false" enableMouseMotion="true" propagateMouseInput="Both"/>
-</Ui>

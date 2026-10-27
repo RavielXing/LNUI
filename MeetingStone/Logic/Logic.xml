@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Recent.lua"/>
+    <Script file="Restriction.lua"/>
+    <Script file="LfgService.lua"/>
+    <Script file="FanList.lua"/>
+    <Script file="ApplicantFilter.lua"/>
+    <Script file="GroupFilter.lua"/>
+</Ui>

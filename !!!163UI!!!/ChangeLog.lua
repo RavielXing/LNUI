@@ -59,13 +59,26 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月26日更新内容][601版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月27日更新内容][602版]：|r
+1.集合石，MeetingStone Foehn替换GroupFinder
+|cff959697  -- Interface\AddOns里，如有 GroupFinder开头的五个文件夹，请删除。|r
+2.老农插件中心(!!!163UI!!!)升级到20261026
+3.老农工具箱(LNui)升级到20261026
+4.战斗计时(163UI_CombatTimer)升级到20261026
+5.多米诺动作条(Dominos)升级到11.5.0
+6.技能冷却计时(MinimalistCooldownEdge)升级到4.7.2
+7.全职业天赋汇总(MurlokExport) 升级到20261026.030613
+8.大米路线规划(MythicDungeonTools)升级到6.3.23
+9.姓名板助手(Platynator)升级到522
+10.便捷小工具插件(Plumber)升级到1.9.7
+
+|cff19CCF9[2026年10月26日更新内容][601版]：|r
 1.冷却管理器(Coolinator)升级到165
 2.魔兽集合石(GroupFinder)升级到3.1.1
 3.大米路线规划(MythicDungeonTools)升级到6.3.22
 4.按钮美化(Masque)升级到12.1.5
 5.Cell团队框架(Cell)升级到313_MiliUI
-6.老农工具箱(LNui)修复
+6.老农工具箱(LNui)升级到20261025
 7.姓名板助手(Platynator)升级到521
 8.地图标记(HandyNotes)各模块升级到167
 9.全职业天赋汇总(MurlokExport) 升级到20261025.030620
@@ -235,248 +248,6 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月26日更新内容]
 7.背包增强插件(Baganator)升级到833
 8.老农插件中心(!!!163UI!!!)升级到20261002
 9.库文件(!!!Libs)升级到20261002
-
-|cff19CCF9[2026年9月30日更新内容][584版]：|r
-1.冷却管理器(Coolinator)升级到153
-2.毕业装备查询(GearInsight)升级到0.94.18
-3.技能栏保存(Myslot)升级到6.2.0
-4.稀有精英探测(RareScanner)升级到12.1.0.12
-5.大米计时增强(AngryKeystones)升级到0.33.1
-6.背包增强插件(Baganator)升级到832
-7.Cell团队框架(Cell)升级到305_MiliUI
-8.魔兽集合石(GroupFinder)升级到3.0.4
-9.SUF头像增强(ShadowedUnitFrames)升级到4.6.10
-
-|cff19CCF9[2026年9月28日更新内容][583版]：|r
-1.背包增强插件(Baganator)升级到831
-2.游戏界面移动(BlizzMove)升级到3.8.4
-3.多米诺动作条(Dominos)升级到11.4.0
-4.毕业装备查询(GearInsight)升级到0.94.15
-5.技能栏保存(Myslot)升级到6.1.1
-6.姓名板助手(Platynator)升级到492
-7.背包物品同步(Syndicator)升级到284
-8.SUF头像增强(ShadowedUnitFrames)升级到4.6.9
-9.家宅装饰清单(HomeBound)升级到1.57_CN
-10.坐骑收集日志(MCL)升级到3.13.5
-11.冷却管理器(Coolinator)升级到151
-12.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.2
-13.魔兽集合石(GroupFinder)升级到3.0.3
-14.大米战利品查询(KeystoneLoot)升级到2.18.2
-15.便捷小工具插件(Plumber)升级到1.9.6-b
-16.老农工具箱(LNui)升级到20260927
-|cff959697  -- 伤害统计窗口支持拖动标题栏调整位置，并可通过右下角标志缩放|r
-
-|cff19CCF9[2026年9月27日更新内容][582版]：|r
-1.Cell团队框架(Cell)升级到304_MiliUI
-2.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到2.0.0
-3.毕业装备查询(GearInsight)升级到0.94.4
-4.魔兽集合石(GroupFinder)升级到3.0.2
-5.任务导航线(WaypointUI)升级到1.7.3
-6.老农工具箱(LNui)升级到20260925
-7.背包增强插件(Baganator)升级到829
-8.大米战利品查询(KeystoneLoot)升级到2.18.1
-9.大米路线规划(MythicDungeonTools)升级到6.2.20
-10.距离提示(RangeDisplay)升级到6.3.6
-11.便捷小工具插件(Plumber)升级到1.9.6
-12.姓名板助手(Platynator)升级到489
-13.冷却管理器(Coolinator)升级到150
-14.SUF头像增强(ShadowedUnitFrames)升级到4.6.8
-15.全局结构性优化
-
-|cff19CCF9[2026年9月23日更新内容][579-581版]：|r
-1.集合石，GroupFinder替换MeetingStone
-|cff959697  -- MeetingStone内存占用过大，又无功能上的升级，已不适配当前需求，故下架。
-  -- Interface\AddOns里，如有 MeetingStone和MeetingStoneEX 文件夹，请删除。|r
-2.老农聊天条(LNuiChat)升级到20260922
-  |cff959697-- 新增 金色边框提示 开/关设置选项；
-  -- 新增 自动切换频道 开/关设置选项；
-  -- 新增 点击如：[5.世界] 等前缀，也能自动切换对应频道金色边框提示。
-  -- 新增 输入如：/y、/g 等命令，也能自动切换对应频道金色边框提示。|r
-3.智能快捷按钮(LiteBuff)升级到20260920
-4.拍卖小助手(Auctionator)升级到339
-5.背包增强插件(Baganator)升级到828
-6.毕业装备查询(GearInsight)升级到0.92.18
-7.大米战利品查询(KeystoneLoot)升级到2.18.0
-8.背包物品同步(Syndicator)升级到282
-9.任务导航线(WaypointUI)升级到1.7.2
-10.老农工具箱(LNui)升级到20260920
-11.战斗计时(163UI_CombatTimer)升级到20260920
-12.Cell团队框架(Cell)升级到303_MiliUI
-13.游戏界面移动(BlizzMove)升级到3.8.2
-14.大米路线规划(MythicDungeonTools)升级到6.2.18
-15.冷却管理器(Coolinator)升级到149
-16.坐骑收集增强(MountJournalEnhanced)升级到2.56.0
-17.稀有精英探测(RareScanner)升级到12.1.0.11
-18.幻化装备提示(CanIMogIt)升级到12.1.0v2.8.13
-19.一键换装(GearManagerEx)升级到202600922
-
-|cff19CCF9[2026年9月20日更新内容][577、578版]：|r
-1.老农聊天条(LNuiChat)升级到20260918
-  |cff959697-- 新增当前频道金色边框提示：当处于某个聊天频道时，该频道显示金色边框，用于标识当前所在频道；
-  -- 自动切换频道：当处于“说”“喊”等普通频道时，进入队伍或团队后，自动切换到对应的队伍或团队频道；当处于队伍或团队频道时，离开队伍或团队后，自动切换回“说”“喊”等普通频道；
-  -- 当处于大脚世界频道、公会频道、综合频道等频道时，进入或离开队伍/团队，均不更改当前频道；
-  -- Tab键切换频道去除密语频道。|r
-2.毕业装备查询(GearInsight)升级到0.92.0
-3.世界任务增强，WorldQuestTab替换WorldQuestTracker
-  |cff959697-- WorldQuestTracker会引起任务追踪进度条不更新问题，所以下架；
-  -- 世界任务列表，点击大地图界面外最下面的图标；
-  -- Interface\AddOns里，如有 WorldQuestTracker 文件夹，请删除。|r
-4.库文件(!!!Libs)升级到20260918
-5.拍卖小助手(Auctionator)升级到337
-6.背包增强插件(Baganator)升级到826
-7.冷却管理器(Coolinator)升级到147
-8.装备装等观察(ItemInfoOverlay)升级到2.4.20
-9.姓名板助手(Platynator)升级到488
-10.属性递减提示(StatDiminishing)升级到1.6
-11.背包物品同步(Syndicator)升级到281
-12.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.8
-
-|cff19CCF9[2026年9月17日更新内容][575、576版]：|r
-1.毕业装备查询(GearInsight)升级到0.90.4
-2.Cell团队框架(Cell)升级到302_MiliUI
-3.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.7
-4.地图标记(HandyNotes)各模块升级到156
-5.坐骑收集日志(MCL)升级到3.13.4
-6.稀有精英探测(RareScanner)升级到12.1.0.10
-7.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.0.4
-8.冷却管理器(Coolinator)升级到143
-9.大米战利品查询(KeystoneLoot)升级到2.17.0
-10.集合石(MeetingStone)升级到20260916
-11.背包增强插件(Baganator)升级到824
-
-|cff19CCF9[2026年9月15日更新内容][574版]：|r
-1.毕业装备查询(GearInsight)升级到0.90.1
-2.属性递减提示，StatDiminishing替换TrueStatValues（感谢 黑龙呀 @ QQ群）
-  |cff959697-- Interface\AddOns 里，如有 TrueStatValues 文件夹，请删除。|r
-3.拍卖小助手(Auctionator)升级到336
-4.Cell团队框架(Cell)升级到299_MiliUI
-5.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.6
-6.装备装等观察(ItemInfoOverlay)升级到2.4.19
-7.姓名板助手(Platynator)升级到485
-8.智能快捷按钮(LiteBuff)升级到20260914
-
-|cff19CCF9[2026年9月14日更新内容][573版]：|r
-1.Cell团队框架(Cell)“隐藏暴雪小队”，也能隐藏SUF头像增强的小队了
-2.毕业装备查询(GearInsight)升级到0.81.4
-3.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.5
-4.客人订单助手(DFCN_PatronOffers)升级到1.90
-5.自动交接任务(AutoTurnIn)升级到20260913
-6.集合石(MeetingStone)尝试减少内存占用
-7.背包物品同步(Syndicator)升级到279
-8.装备比较评分(Pawn)升级到2.13.16
-9.老农工具箱(LNui)升级到20260913
-10.老农插件中心(!!!163UI!!!)升级到20260913
-11.智能快捷按钮(LiteBuff)升级到20260913
-12.库文件(!!!Libs)升级到20260913
-13.任务导航线(WaypointUI)升级到1.7.1
-14.目标姓名板标记(TargetNameplateIndicator)升级到1.67
-
-|cff19CCF9[2026年9月12日更新内容][571、572版]：|r
-1.老农聊天条(LNuiChat)升级到20260912
-  |cff959697-- 新增“Ctrl + 鼠标右键” 按住拖动，可改变按钮顺序
-  -- “重置聊天条位置”升级为“初始化聊天条”|r
-2.背包增强插件(Baganator)升级到823
-3.毕业装备查询(GearInsight)升级到0.80.10
-4.大米战利品查询(KeystoneLoot)升级到2.16.1
-5.智能快捷按钮(LiteBuff)升级到20260912
-6.坐骑收集日志(MCL)升级到3.13.3
-7.背包物品同步(Syndicator)升级到278
-8.集合石(MeetingStone)升级到20260912
-
-|cff19CCF9[2026年9月11日更新内容][570版]：|r
-1.老农聊天条(LNuiChat)升级到20260911
-  |cff959697-- 修复Tab键切换频道卡住问题
-  -- 修复Tab键识别战网密语或角色密语频道问题|r
-2.毕业装备查询(GearInsight)升级到0.80.2
-3.装备装等观察(ItemInfoOverlay)升级到2.4.18
-4.团长工具(MRT)升级到5330
-5.修复一些已知的Bug
-
-|cff19CCF9[2026年9月10日更新内容][569版]：|r
-1.老农聊天条(LNuiChat)升级到20260908
-2.世界飞行地图(WorldFlightMap)升级到20260910
-3.毕业装备查询(GearInsight)升级到0.78.1
-4.大米战利品查询(KeystoneLoot)升级到2.16.0
-5.稀有精英探测(RareScanner)升级到12.1.0.9
-6.冷却管理器(Coolinator)升级到142
-7.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.3
-8.大米路线规划(MythicDungeonTools)升级到6.2.16
-9.便捷小工具插件(Plumber)升级到1.9.5-b
-10.幻化装备提示(CanIMogIt)升级到12.1.0v2.8.13-alpha1
-11.任务导航线(WaypointUI)升级到1.7.0
-12.智能快捷按钮(LiteBuff)升级到20260909
-13.Cell团队框架(Cell)升级到298_MiliUI
-
-|cff19CCF9[2026年9月7日更新内容][568版]：|r
-1.团员信息统计(AbyTeamStats)升级到20260907
-2.智能快捷按钮(LiteBuff)升级到20260907
-3.集合石(MeetingStone)升级到20260906
-  |cff959697-- 上述更新维护，感谢 黑龙呀 @ QQ群|r
-4.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.9.2
-5.自动交接任务(AutoTurnIn)升级到12.0.3
-6.大米战利品查询(KeystoneLoot)升级到2.15.1
-7.大米路线规划(MythicDungeonTools)升级到6.2.15
-8.求装备助手(PersonalLootHelper)升级到2.47
-9.姓名板助手(Platynator)升级到484
-10.错误提示增强(!BaudErrorFrame)升级到20260906
-11.根据票选结果：毕业装备查询(GearInsight，0.76.8版) 替换 全职业天赋汇总(MurlokExport)
-  |cff959697-- Interface\AddOns 里，如有 MurlokExport 文件夹，请删除。|r
-12.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.0.3
-13.地图标记(HandyNotes)各模块升级到155
-14.一键驱散(Decursive)回归
-15.冷却管理器(Coolinator)升级到141
-16.库文件(!!!Libs)升级到20260907
-17.家宅装饰清单(HomeBound)升级到1.56_CN
-
-|cff19CCF9[2026年9月5日更新内容][567版]：|r
-|cFFFFFF00为确保“老农整合包”的正常使用，请不要采用以下人员的配置分享：小趴菜买买、小鱼人买买、引子猪、战神黑旋风、唷哈哈吧、丰富之人、搞毛、花生没仁、yoyozmy、Even、木木、夏目玲子、小法哥哥、阿白。同时，敬告上述人员停止继续传播基于老农整合包的配置修改内容。感谢您的理解与支持。|r
-
-1.鼠标提示增强(TipTac)升级到26.09.03
-2.库文件(!!!Libs)升级到20260904
-3.冷却管理器(Coolinator)升级到140
-4.全职业天赋汇总(MurlokExport)升级到20260905.025119
-5.便捷小工具插件(Plumber)升级到1.9.5
-6.稀有精英探测(RareScanner)升级到12.1.0.8
-7.角色进度查询(SavedInstances)升级到12.1.0
-8.大米路线规划(MythicDungeonTools)升级到6.2.13
-9.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.8.9
-10.姓名板助手(Platynator)升级到482
-11.装备装等观察(ItemInfoOverlay)升级到2.4.17-1
-12.宠物战队(Rematch) （感谢 yongjiao888 @ NGA）
-13.坐骑收集增强(MountJournalEnhanced)回归
-  |cff959697-- MountsJournal已下架。请手动前往 Interface\AddOns 目录，删除 MountsJournal和MountsJournalUI 文件夹，以避免插件冲突。|r
-
-|cff19CCF9[2026年9月4日更新内容][565、566版]：|r
-1.法术警报上计时(SpellAlertTimer)升级到20260901
-2.姓名板助手(Platynator)升级到481
-3.大米路线规划(MythicDungeonTools)升级到6.2.12
-4.技能冷却计时(MinimalistCooldownEdge)升级到4.6.4
-5.坐骑收集日志(MCL)升级到3.13.2
-6.装备装等观察(ItemInfoOverlay)升级到2.4.16-6
-7.宠物战队(Rematch)升级到20260902
-8.客人订单助手(DFCN_PatronOffers)升级到1.89
-9.冷却管理器(Coolinator)升级到138
-10.大米战利品查询(KeystoneLoot)升级到2.15.0
-11.坐骑界面增强(MountsJournal)升级到12.1.6
-12.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.8.7
-13.库文件(!!!Libs)升级到20260903
-14.全职业天赋汇总(MurlokExport)升级到20260903.025036
-15.属性溢出提示(TrueStatValues)升级到1.5.7
-
-|cff19CCF9[2026年9月1日更新内容][563、564版]：|r
-1.姓名板助手(Platynator)升级到479
-2.鼠标提示增强(TipTac)升级到26.08.29
-3.老农工具箱(LNui)升级到20260829
-4.智能快捷按钮(LiteBuff)升级到20260829
-5.自动交接任务(AutoTurnIn)升级到12.0.0
-6.大米战利品查询(KeystoneLoot)升级到2.14.0
-7.冷却管理器(Coolinator)升级到137
-8.错误提示增强(!BaudErrorFrame)升级到20260830
-9.Cell团队框架(Cell)升级到297_MiliUI
-10.[神秘地瓜]副本语音助手(DiGuaTimelineAudioHelper)升级到1.8.4
-11.目标姓名板标记(TargetNameplateIndicator)升级到1.65
-12.老农插件中心(!!!163UI!!!)升级到20260830
-13.客人订单助手(DFCN_PatronOffers)升级到1.88
 
 |cffFF1A1A----------------没有更多内容了----------------|r
 ]])

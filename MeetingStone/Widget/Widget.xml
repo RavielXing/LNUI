@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Include file="Template.xml"/>
+    <Script file="CheckBox.lua"/>
+    <Script file="RangeCheckRow.lua"/>
+    <Script file="Items.lua"/>
+    <Script file="MemberRoles.lua"/>
+    <Script file="RefreshButton.lua"/>
+    <Script file="Cover.lua"/>
+    <Script file="FilterBox.lua"/>
+</Ui>

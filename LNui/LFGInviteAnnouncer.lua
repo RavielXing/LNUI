@@ -1,7 +1,6 @@
 U1PLUG["LFGInviteAnnouncer"] = function()
--- LFGInviteAnnouncer.lua
 
-local defaults = { x = 0, y = 350 }
+local defaults = { x = 0, y = 330 }
 local function GetDB()
     if not LFGInviteAnnouncerDB then
         LFGInviteAnnouncerDB = {}
@@ -78,11 +77,6 @@ local function ShowAnnounce(msg)
     end)
 end
 
--- 12.0/12.1 taint 防护：
--- LFG 数据接口（C_LFGList.GetSearchResultInfo 等）返回的字段可能是"受限值"(secret value)，
--- 直接在事件回调里同步读取会污染暴雪组队查找器的受保护执行路径，
--- 典型报错：attempt to perform boolean test on field 'censored' (a secret boolean value, while execution tainted by 'LNui')
--- 处理方式：延迟到事件派发之外执行 + pcall 包裹 + issecretvalue 判空（与 GroupFinder 插件同款防护写法）。
 local function IsSecretValue(v)
     return issecretvalue and issecretvalue(v)
 end

@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Object.lua"/>
+    <Script file="BaseActivity.lua"/>
+    <Script file="Activity.lua"/>
+    <Script file="CurrentActivity.lua"/>
+    <Script file="Applicant.lua"/>
+    <Script file="RecentPlayer.lua"/>
+    <Script file="RecentManager.lua"/>
+</Ui>

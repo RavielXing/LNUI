@@ -1,0 +1,34 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- Ace3、LibStub、LibDataBroker、LibDBIcon、LibWindow由整合包的!!!Libs提供（toc的Dependencies），
+         插件目录里没有这些文件，引用了只会每次登录报一串"Couldn't open"。出独立版时把下面两段解开 -->
+    <!--
+    <Script file="LibStub\LibStub.lua" />
+    <Include file="CallbackHandler-1.0\CallbackHandler-1.0.xml" />
+    <Include file="AceAddon-3.0\AceAddon-3.0.xml" />
+    <Include file="AceEvent-3.0\AceEvent-3.0.xml" />
+    <Include file="AceTimer-3.0\AceTimer-3.0.xml" />
+    <Include file="AceBucket-3.0\AceBucket-3.0.xml" />
+    <Include file="AceHook-3.0\AceHook-3.0.xml" />
+    <Include file="AceDB-3.0\AceDB-3.0.xml" />
+    <Include file="AceLocale-3.0\AceLocale-3.0.xml" />
+    <Include file="AceComm-3.0\AceComm-3.0.xml" />
+    <Include file="AceSerializer-3.0\AceSerializer-3.0.xml" />
+    <Include file="AceGUI-3.0\AceGUI-3.0.xml" />
+    <Include file="AceConfig-3.0\AceConfig-3.0.xml" />
+    -->
+    <!-- 不带LibShowUIPanel-1.0：没人调用它，它的战斗中代开面板在12.1已失效（代理框被SetForbidden），
+         剩下的两个ShowUIPanel/HideUIPanel后置钩子会在战斗里往别人的面板上写属性 -->
+
+    <Script file="Env\Env.lua" />
+    <Include file="LibClass-2.0\LibClass-2.0.xml" />
+    <Include file="LibInvoke-1.0\LibInvoke-1.0.xml" />
+    <Include file="LibModule-1.0\LibModule-1.0.xml" />
+
+    <Include file="NetEaseGUI-2.0\NetEaseGUI-2.0.xml" />
+
+    <!--
+    <Script file="LibDataBroker-1.1\LibDataBroker-1.1.lua" />
+    <Script file="LibDBIcon-1.0\LibDBIcon-1.0.lua" />
+    <Script file="LibWindow-1.1\LibWindow-1.1.lua" />
+    -->
+</Ui>

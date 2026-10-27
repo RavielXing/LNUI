@@ -7,13 +7,11 @@
 ## Category: 界面
 ## Category-zhCN: 界面
 ## Category-zhTW: 界面
-## Version: 521
+## Version: 522
 ## Author: plusmouse
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Platynator_AddonCompartmentCallback
-
-MouseMedia/embed.xml
 
 Locales.lua
 

@@ -1,0 +1,359 @@
+-- 存档门面：设置项、全局开关、活动配置、历史记录、最近玩友都从这里取。
+-- 屏蔽名单的读写在Logic\BlockMeta.lua，这里只转调。
+BuildEnv(...)
+
+Profile = Addon:NewModule('Profile', 'AceEvent-3.0')
+
+-- 存档版本。没有这个标记或者比它小的老存档，除了屏蔽名单一律换成默认，不逐项迁移；以后要再整份重置一次就把数加1。
+-- 别拿插件版本号字符串比大小：tonumber('1.0.1')是nil。
+-- 账号那两份（MEETINGSTONE_UI_DB、MEETINGSTONE_UI_E_POINTS）和角色那份（MEETINGSTONE_CHARACTER_DB）各记各的标记：
+-- 角色存档每个角色一份，用新版第一次登录哪个角色，就重置哪个角色的。
+local SAVE_VERSION = 1
+-- 屏蔽名单要留着。IGNORE_LIST是现在的格式；filters是更老的格式，NormBlockList会把它并进IGNORE_LIST再删掉，
+-- 这里先删了它，还没归一过的老名单就丢了。
+local KEEP_ACCOUNT_KEYS = { IGNORE_LIST = true, filters = true }
+-- 设置页「恢复全部默认设置」点了确认只在账号存档根上记这个标记、重载界面，清理留到下次加载在下面做，范围跟老存档重置一样，只多留最近玩友。
+-- 不当场清：重载下线时还可能有人往存档里写（主面板OnHide记坐标、最近玩友在MEETINGSTONE_DB_SHUTDOWN里落盘），清完又被写回一部分。
+local RESET_ALL_KEY = 'RESET_ALL_PENDING'
+
+-- 要在建存档库之前跑：存档库建好以后手里拿着存档的子表，这时再清就清不干净。
+-- 清的时候原表原地清（wipe），不换新表。
+-- 存档全局一律经_G读写：这个文件跑在共享环境表里，直接赋值会写进环境表而不是真_G，
+-- 存档库按_G[名字]取存档，取不到就另建一张，写进去的版本标记和之后的设置全都不进存档。
+local function ResetOldSaves()
+    local db = _G.MEETINGSTONE_UI_DB
+    if type(db) ~= 'table' then
+        db = {}
+        _G.MEETINGSTONE_UI_DB = db
+    end
+    -- 标记不在KEEP_ACCOUNT_KEYS里，清的时候一起清掉，只生效一次。
+    local resetAll = db[RESET_ALL_KEY] == true
+    if resetAll or (tonumber(db.saveVersion) or 0) < SAVE_VERSION then
+        for key in pairs(db) do
+            if not KEEP_ACCOUNT_KEYS[key] then
+                db[key] = nil
+            end
+        end
+        db.saveVersion = SAVE_VERSION
+        if type(_G.MEETINGSTONE_UI_E_POINTS) == 'table' then
+            wipe(_G.MEETINGSTONE_UI_E_POINTS)
+        end
+    end
+
+    local cdb = _G.MEETINGSTONE_CHARACTER_DB
+    if type(cdb) ~= 'table' then
+        cdb = {}
+        _G.MEETINGSTONE_CHARACTER_DB = cdb
+    end
+    -- 角色存档只拿得到当前角色这份：重载回来还是点按钮的那个角色，别的角色的不动。
+    if resetAll or (tonumber(cdb.saveVersion) or 0) < SAVE_VERSION then
+        -- 恢复全部默认留着最近玩友（备注存在每条记录里，一起留）；老存档升级照旧全清。
+        -- 这时存档库还没建，最近玩友在profiles[配置名].recent，配置名不一定是角色名，每份配置的都留，profileKeys跟着留才对得上。
+        local recents, profileKeys
+        if resetAll and type(cdb.profiles) == 'table' then
+            for name, profile in pairs(cdb.profiles) do
+                if type(profile) == 'table' and type(profile.recent) == 'table' then
+                    recents = recents or {}
+                    recents[name] = profile.recent
+                end
+            end
+            profileKeys = cdb.profileKeys
+        end
+        wipe(cdb)
+        cdb.saveVersion = SAVE_VERSION
+        if recents then
+            cdb.profiles = {}
+            for name, recent in pairs(recents) do
+                cdb.profiles[name] = { recent = recent }
+            end
+            if type(profileKeys) == 'table' then
+                cdb.profileKeys = profileKeys
+            end
+        end
+    end
+end
+
+-- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：浏览页底下那排FILTER_*和SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
+-- HIDE_DECLINED、AUTO_DECLINE_LOGIN_INVITE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
+-- IGNORE_TIPS_LOG默认是true，FILTER_MULTY默认false；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
+local function FillExtraDefaults()
+    local db = _G.MEETINGSTONE_UI_DB
+    for key, value in pairs(DEFAULT_CONFIG.extra) do
+        if type(value) ~= 'table' and db[key] == nil then
+            db[key] = value
+        end
+    end
+end
+
+function Profile:OnInitialize()
+    -- 会被调两次：InitMeetingStoneClass提前调一次（那时就要用存档），AceAddon后面再调一次。
+    -- 只能建一份存档库：同一份存档上两个实例各写各的，下线时互相覆盖，能把整张recent表冲掉。
+    if self.gdb then
+        return
+    end
+
+    ResetOldSaves()
+    -- 默认值在Main.lua开头的DEFAULT_CONFIG里。
+    self.gdb = LibStub('AceDB-3.0'):New('MEETINGSTONE_UI_DB', { global = DEFAULT_CONFIG.account }, true)
+    self.cdb = LibStub('AceDB-3.0'):New('MEETINGSTONE_CHARACTER_DB', { profile = DEFAULT_CONFIG.character })
+
+    self:NormBlockList()
+    FillExtraDefaults()
+
+    -- 老字段继续写：别的版本、别的模块还在读它。
+    self.cdb.profile.version = ADDON_VERSION
+
+    self.cdb.RegisterCallback(self, 'OnDatabaseShutdown')
+end
+
+-- 设置页「恢复全部默认设置」确认以后调：记标记、重载，下次加载由ResetOldSaves清。屏蔽名单（KEEP_ACCOUNT_KEYS）和最近玩友留着。
+function Profile:ResetAllAndReload()
+    _G.MEETINGSTONE_UI_DB[RESET_ALL_KEY] = true
+    ReloadUI()
+end
+
+function Profile:OnEnable()
+    local settings = {
+        'panel',
+        'panelLock',
+        'sound',
+        'packedPvp',
+    }
+
+    for _, key in ipairs(settings) do
+        self:SetSetting(key, self:GetSetting(key), true)
+    end
+end
+
+-- 存档根上的开关统一入口。读：缺键按DEFAULT_CONFIG.extra补上并写回（OnInitialize已经补过一遍，这里防的是之后被写成nil）。
+-- 写：写存档，发MEETINGSTONE_EXTRA_CHANGED（键、值），要跟着刷的界面自己收（浏览列表在BrowsePanel）。
+-- 热路径上的读（过滤器每条结果都判）可以照旧直接读MEETINGSTONE_UI_DB，默认值已经在OnInitialize补齐了。
+function Profile:GetExtra(key)
+    local db = _G.MEETINGSTONE_UI_DB
+    local value = db[key]
+    if value == nil then
+        value = DEFAULT_CONFIG.extra[key]
+        db[key] = value
+    end
+    return value
+end
+
+function Profile:SetExtra(key, value)
+    _G.MEETINGSTONE_UI_DB[key] = value
+    self:SendMessage('MEETINGSTONE_EXTRA_CHANGED', key, value)
+end
+
+function Profile:GetSetting(key)
+    return self.cdb.profile.settings[key]
+end
+
+function Profile:SetSetting(key, value, force)
+    if force or self.cdb.profile.settings[key] ~= value then
+        self.cdb.profile.settings[key] = value
+        self:SendMessage('MEETINGSTONE_SETTING_CHANGED', key, value, true)
+        self:SendMessage('MEETINGSTONE_SETTING_CHANGED_' .. key, value, true)
+    end
+end
+
+-- 键由调用方传，必须跟CreatePanel恢复时读的菜单项text（activityItem.text）一样，否则存了取不回。
+-- 别用GetName()当键：分类113的text是“名字 短名”，1574号活动的是“11层”，都跟GetName()对不上。
+-- 字段名也照读取方写：PvpRating（小写p）和DungeonScore。
+function Profile:SaveActivityProfile(activity, key)
+    self.gdb.global.ActivityProfiles.Voice = activity:GetVoiceChat()
+
+    self.gdb.global.ActivityProfiles[key or activity:GetName()] = {
+        ItemLevel    = activity:GetItemLevel(),
+        Summary      = activity:GetSummary(),
+        MinLevel     = activity:GetMinLevel(),
+        MaxLevel     = activity:GetMaxLevel(),
+        PvpRating    = activity:GetPvpRating(),
+        DungeonScore = activity:GetMythicPlusRating(),
+        HonorLevel   = activity:GetHonorLevel(),
+    }
+end
+
+-- 主键是菜单项text（存也用它），取不到再试活动名：老存档是按活动名存的，不能让那些设置丢了。
+-- activityId是稳的，拼出来的活动名也稳。
+function Profile:GetActivityProfile(activityType, activityId)
+    local profiles = self.gdb.global.ActivityProfiles
+    local profile = profiles[activityType]
+    if not profile and activityId then
+        profile = profiles[GetActivityName(activityId)]
+    end
+    return profile, profiles.Voice
+end
+
+-- 语言筛选、portal（大区门户）、脏话过滤都是玩家自己的客户端设置，插件不碰：
+-- 搜索时照读玩家那份语言筛选（见LfgService:Search），不替他改。
+
+
+-- 按挂牌记住的自动邀请开关；没记过返回nil，调用方沿用当前开关。
+function Profile:GetActivityAutoInvite(key)
+    if type(key) ~= 'string' then
+        return nil
+    end
+    return self.gdb.global.autoInviteByActivity[key]
+end
+
+function Profile:SetActivityAutoInvite(key, enabled)
+    if type(key) ~= 'string' then
+        return
+    end
+    self.gdb.global.autoInviteByActivity[key] = not not enabled
+end
+
+function Profile:GetGlobalOption(key)
+    return self.gdb.global[key]
+end
+
+-- 屏蔽名单（三条平行数组的读写和老存档归一）在Logic\BlockMeta.lua，方法还挂在Profile上。
+-- 那边不碰存档库，只认那三张表。
+
+-- 全局开关（建面板时取一次，之后靠SaveGlobalOption改）
+function Profile:GetGlobalPanelPos()
+    return self:GetGlobalOption('globalPanelPos')
+end
+
+function Profile:GetGlobalDataBrokerStorage()
+    if not self.gdb.global.dataBrokerStorage then
+        self.gdb.global.dataBrokerStorage = self.cdb.profile.settings.storage
+    end
+
+    return self.gdb.global.dataBrokerStorage
+end
+
+function Profile:GetProfileDataBrokerStorage()
+    return self.cdb.profile.settings.storage
+end
+
+function Profile:GetShowClassIco()
+    return self:GetGlobalOption('showclassico')
+end
+
+function Profile:GetClassIcoMsOnly()
+    return self:GetGlobalOption('classIcoMsOnly')
+end
+
+function Profile:GetShowSpecIco()
+    return self:GetGlobalOption('showspecico')
+end
+
+function Profile:GetShowSmRoleIco()
+    return self:GetGlobalOption('showSmRoleIco')
+end
+
+function Profile:GetShowWindClassIco()
+    return self:GetGlobalOption('showWindClassIco')
+end
+
+function Profile:GetEnableLeaderColor()
+    return self:GetGlobalOption('enableLeaderColor')
+end
+
+function Profile:GetMemberNameInTooltip()
+    return self:GetGlobalOption('memberNameInTooltip')
+end
+
+function Profile:SaveGlobalOption(key, value)
+    local needReload = {
+        ['showclassico']     = true,
+        ['classIcoMsOnly']   = true,
+        ['showWindClassIco'] = true,
+        ['globalPanelPos']    = true
+    }
+
+    self.gdb.global[key] = value
+    if key == 'globalPanelPos' then
+        if value == true then
+            local pos = DEFAULT_CONFIG.fallback.globalStorage
+            self.gdb.global.dataBrokerStorage = { point = pos.point, x = pos.x, y = pos.y }
+        else
+            self.cdb.profile.settings.storage = self.gdb.global.dataBrokerStorage
+        end
+    end
+    return needReload[key] == true
+end
+
+function Profile:GetCharacterDB()
+    return self.cdb
+end
+
+-- 搜索/创建的历史记录
+function Profile:GetLastSearchCode()
+    return self.cdb.profile.lastSearchCode or DEFAULT_CONFIG.fallback.lastSearchCode
+end
+
+-- 只记“上次选择”，下拉框选中时就记；搜索历史另由SaveSearchHistory在真发出搜索时记。
+function Profile:SetLastSearchCode(searchValue)
+    self.cdb.profile.lastSearchCode = searchValue
+end
+
+function Profile:SaveSearchHistory(searchValue)
+    local list = self.cdb.profile.searchHistoryList
+
+    tDeleteItem(list, searchValue)
+    tinsert(list, 1, searchValue)
+
+    RefreshHistoryMenuTable(ACTIVITY_FILTER_BROWSE)
+end
+
+function Profile:SaveCreateHistory(searchValue)
+    local list = self.cdb.profile.createHistoryList
+
+    tDeleteItem(list, searchValue)
+    tinsert(list, 1, searchValue)
+
+    RefreshHistoryMenuTable(ACTIVITY_FILTER_CREATE)
+end
+
+function Profile:GetHistoryList(isCreator)
+    if isCreator then
+        return self.cdb.profile.createHistoryList
+    else
+        return self.cdb.profile.searchHistoryList
+    end
+end
+
+function Profile:ClearHistory()
+    wipe(self.cdb.profile.createHistoryList)
+    wipe(self.cdb.profile.searchHistoryList)
+    wipe(self.cdb.profile.searchInputHistory)
+
+    RefreshHistoryMenuTable(ACTIVITY_FILTER_BROWSE)
+    RefreshHistoryMenuTable(ACTIVITY_FILTER_CREATE)
+end
+
+function Profile:GetRecentDB(activityCode)
+    if not self.cdb.profile.recent[activityCode] then
+        self.cdb.profile.recent[activityCode] = {}
+    end
+    return self.cdb.profile.recent[activityCode]
+end
+
+function Profile:SetRecentDB(activityCode, db)
+    self.cdb.profile.recent[activityCode] = db
+end
+
+function Profile:IterateRecentDB()
+    return pairs(self.cdb.profile.recent)
+end
+
+function Profile:OnDatabaseShutdown()
+    self:SendMessage('MEETINGSTONE_DB_SHUTDOWN')
+end
+
+-- 老字段照旧写：别的分支还在读它。
+function Profile:SaveLastVersion()
+    self.gdb.global.version = ADDON_VERSION
+    self.cdb.profile.version = ADDON_VERSION
+end
+
+
+function Profile:GetFilters(categoryId)
+    return self.gdb.global.filters[categoryId] or {}
+end
+
+function Profile:SetFilters(categoryId, filters)
+    self.gdb.global.filters[categoryId] = filters
+    self:SendMessage('MEETINGSTONE_FILTERS_UPDATE')
+end

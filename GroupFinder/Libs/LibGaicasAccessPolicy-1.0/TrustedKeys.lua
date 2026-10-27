@@ -1,7 +1,0 @@
--- Generated public keys only; private keys must never enter an addon.
-local Lib = LibStub and LibStub:GetLibrary("LibGaicasAccessPolicy-1.0", true)
-if not Lib or Lib.CODE_VERSION ~= 2 then return end
-local keys = {
-    ["gaicas-release-2026-10"] = "fcc2476bf958ff5619ba8ee8fdf32421f74c5b0c1eadd802101e304b8aa2c0f0a0d578e6873b849394e15692f275cd230a87eebc3e911b74d033e2f69aac4c103ca615e1f3f15f4ea1628c850715d6302221814cb5d9eebcd92a61ff6ce6108f998e9c954de488b4cac1ba8b878efec25dc14ee2f2499a60c9406a2e33b170c9c07e93b69a8993276434e415ec57d84545d032ed90a5178d7db27283ec93d7da52ae83c13d37bf17cea4f22a8ded164255c795f2cba7a56778f9e107049f5b3c9f452825ec1108d05cb491af5acf8095da704ed9e39b98e1217df26f30cb75090ed1ee5c3123049090ae8184015a8d37798e652ab1b45cfdba87a2aa49c25c4b",
-}
-function Lib:GetTrustedKey(id) return keys[id] end

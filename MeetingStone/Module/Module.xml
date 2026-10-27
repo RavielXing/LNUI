@@ -1,0 +1,16 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="MainPanel.lua"/>
+    <Script file="Tooltips.lua"/>
+    <Script file="BrowsePanel.lua"/>
+    <Script file="BrowseSearchBox.lua"/>
+    <Script file="AutoJoin.lua"/>
+    <Script file="LoginInviteGuard.lua"/>
+    <Script file="ManagerPanel.lua"/>
+    <Script file="ApplicantFilterPanel.lua"/>
+    <Script file="CreatePanel.lua"/>
+    <Script file="ApplicantPanel.lua"/>
+    <Script file="RecentPanel.lua"/>
+    <Script file="OptionPanel.lua"/>
+    <Script file="DataBroker.lua"/>
+    <Script file="BrowseFilter.lua"/>
+</Ui>

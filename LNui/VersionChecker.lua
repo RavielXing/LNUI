@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 601
+    local version = 602
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,20 +226,18 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月26日更新内容][601版]：|r
-1.冷却管理器(Coolinator)升级到165
-2.魔兽集合石(GroupFinder)升级到3.1.1
-3.大米路线规划(MythicDungeonTools)升级到6.3.22
-4.按钮美化(Masque)升级到12.1.5
-5.Cell团队框架(Cell)升级到313_MiliUI
-6.老农工具箱(LNui)修复
-7.姓名板助手(Platynator)升级到521
-8.地图标记(HandyNotes)各模块升级到167
-9.全职业天赋汇总(MurlokExport) 升级到20261025.030620
-10.SUF头像增强(ShadowedUnitFrames)升级到4.6.14
-11.装备装等观察(ItemInfoOverlay)装备列表新增“晋升毒液锻造”图标
-12.右键菜单增强(EnhancedMenu)能在副本中使用了
-13.家宅装饰清单(HomeBound)升级到1.61_CN
+        content:SetText([[|cff19CCF9[2026年10月27日更新内容][602版]：|r
+1.集合石，MeetingStone Foehn替换GroupFinder
+|cff959697  -- Interface\AddOns里，如有 GroupFinder开头的五个文件夹，请删除。|r
+2.老农插件中心(!!!163UI!!!)升级到20261026
+3.老农工具箱(LNui)升级到20261026
+4.战斗计时(163UI_CombatTimer)升级到20261026
+5.多米诺动作条(Dominos)升级到11.5.0
+6.技能冷却计时(MinimalistCooldownEdge)升级到4.7.2
+7.全职业天赋汇总(MurlokExport) 升级到20261026.030613
+8.大米路线规划(MythicDungeonTools)升级到6.3.23
+9.姓名板助手(Platynator)升级到522
+10.便捷小工具插件(Plumber)升级到1.9.7
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 
