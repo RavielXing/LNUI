@@ -1,11 +1,9 @@
--- 浏览页的过滤增强：赛季和职业面板、职责过滤、成员和分数勾选、行右键菜单、粉丝图标。
--- 整段包在Run()里，等存档和面板就绪后由文件末尾的加载门调起。屏蔽快捷键不在这里，在BlockList.lua末尾。
+-- 浏览页的过滤增强：赛季和职业面板、职责过滤、成员和分数勾选。
+-- 整段包在Run()里，等存档和面板就绪后由文件末尾的加载门调起。屏蔽快捷键不在这里，在BlockList.lua末尾；
+-- 行右键菜单在BrowseMenu.lua，粉丝图标在BrowseFanIcon.lua。
 BuildEnv(...)
 
 local function Run()
-    -- Addon、GUI在Main.lua加载时就放进命名空间了；FanList只有这个函数里用，取成局部，别往共享命名空间里写。
-    local FanList = Addon.FanList
-
     -- 各职业没选专精时客户端给的占位专精（Initial），名字是本地化的（简中“初始”），不能写死，
     -- 所以按职业取一次GetSpecializationInfoForClassID的第5项。职业列表会话内不变，提前取好，别逐条问GetClassInfo。
     local CLASS_ID_BY_FILE = {}
@@ -19,7 +17,7 @@ local function Run()
         end
     end
 
-    -- 这里一次装好赛季和职业面板、职责过滤、大秘境按钮和粉丝图标，中途任何一步抛错后面就全装不上，
+    -- 这里一次装好赛季和职业面板、职责过滤、大秘境按钮，中途任何一步抛错后面就全装不上，
     -- 界面上还看不出断在哪，改的时候留意顺序。
     local BrowsePanel = Addon:GetModule('BrowsePanel')
     local MainPanel = Addon:GetModule('MainPanel')
@@ -799,7 +797,7 @@ local function Run()
         extra:SetHeight(#extra.rows * EXTRA_ROW_HEIGHT)
     end
 
-    -- 队长大秘境评分：从通用过滤搬过来，还是那种两行的框（勾选框带字一行，两个数字框一行）。字有七个，
+    -- 队长大秘境评分：只管地下城分类，还是那种两行的框（勾选框带字一行，两个数字框一行）。字有七个，
     -- 做成单行那样数字框跟在字后面，右列就太宽了。高度跟FilterBox一样按60算，不按EXTRA_ROW_HEIGHT，
     -- 所以不进extra.rows（FinishExtra只认区间行和勾选行），接在那几行底下，建完把高和宽另外加给右列。
     -- 存在这组配置（key）的scoreOn、scoreMin、scoreMax，0或空那端不限，判定在GroupFilter.ScorePasses。
@@ -1283,78 +1281,6 @@ local function Run()
         end)
     end
 
-    -- 行右键菜单
-    function BrowsePanel:ToggleActivityMenu(anchor, activity)
-        local usable, reason = self:CheckSignUpStatus(activity)
-
-        GUI:ToggleMenu(anchor, {
-            {
-                text = activity:GetName(), isTitle = true, notCheckable = true
-            },
-            {
-                text = L['申请加入'],
-                func = function()
-                    self:SignUp(activity)
-                end,
-                disabled = not usable or activity:IsDelisted() or activity:IsApplication(),
-                -- 标题跟菜单项同字，只在有原因可说（申请不了）时带上，能申请时悬停什么都不弹。
-                tooltipTitle = reason and not (activity:IsDelisted() or activity:IsApplication()) and L['申请加入'],
-                tooltipText = reason,
-                tooltipWhileDisabled = true,
-                tooltipOnButton = true,
-            },
-            {
-                text = WHISPER_LEADER,
-                func = function()
-                    -- 同申请人右键的密语：先用新接口，旧名只在暴雪兼容层里有。
-                    (ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell)(activity:GetLeader())
-                end,
-                disabled = not activity:GetLeader(), -- or not activity:IsApplication(),
-                tooltipTitle = not activity:IsApplication() and WHISPER,
-                tooltipText = not activity:IsApplication() and LFG_LIST_MUST_SIGN_UP_TO_WHISPER,
-                tooltipOnButton = true,
-                tooltipWhileDisabled = true,
-            },
-            {
-                text = LFG_LIST_REPORT_GROUP_FOR,
-                func = function()
-                    -- 只打开举报框，跟暴雪自己的右键菜单一样。别顺手刷新暴雪那张藏着的搜索页：
-                    -- 刷的不是我们的列表，还会以插件身份改写暴雪搜索页的字段，受限时排序回调还会比较secret。
-                    LFGList_ReportListing(activity:GetID(), activity:GetLeader());
-                end,
-            },
-            {
-                text = L['屏蔽队长'],
-                func = function()
-                    Profile:Block(activity:GetLeader(), Profile.BLOCK_LEADER, L['队长'])
-                end,
-            },
-            {
-                text = L['屏蔽同标题玩家'],
-                func = function()
-                    local title = activity:GetSummary() -- or activity:GetComment()
-                    -- 拿不到标题就别往下走：secret会被清成nil，nil当表键会直接报“table index is nil”。
-                    -- 判空和提示都在Profile:BlockTitle里，Shift+左键走同一条路。
-                    if not title or title == '' then
-                        return
-                    end
-                    if MEETINGSTONE_UI_DB.IGNORE_TIPS_LOG then
-                        print(L['添加过滤：'], title)
-                    end
-                    Profile:BlockTitle(title)
-                end,
-            },
-            {
-                text = L['复制队长名字'],
-                func = function()
-                    local name = activity:GetLeader()
-                    GUI:CallUrlDialog(name)
-                end,
-            },
-            { text = CANCEL },
-        }, 'cursor')
-    end
-
     -- 列表右边那几个面板一次只开一个。
     function BrowsePanel:SwitchPanel(panel)
         local list = {
@@ -1372,151 +1298,10 @@ local function Run()
 
 
     BrowsePanel:InitSeasonFilter()
-
-    -- 粉丝图标
-    -- 队伍里有人在粉丝名单上（名单来自整合包）就给列表那行挂图标。
-    -- 没装整合包时整段不装（FanList.Enabled）：图标列不包、每行不判粉丝、悬停提示不挂。之后整合包才加载的，
-    -- FanList那边收到ADDON_LOADED再回调这里补装；名单就绪那一下会重画可见行，图标会出来。
-    local function InstallLaonong()
-        local LAONONG_ICON = [[Interface\AddOns\MeetingStone\Media\laonong]]
-
-        -- 名单版本：名单就绪时加1，让就绪前算出来的空结果自动作废，不用整张清空。
-        local laonongVersion = 1
-
-        local laonongCache = setmetatable({}, {__mode = "k"})
-
-        -- 粉丝名单要登录后过一会儿才填好，没好之前查不到人不算数，不能记进缓存，
-        -- 不然那些行会一直停在好友或战网图标上，永远轮不到粉丝图标。
-        local donatorsReady = false
-
-        -- 名单就绪只会走到一次：顺手把当前可见的那几行重画一遍，让登录时先画出来的旧图标当场纠正。
-        -- 别调Refresh()，它会把列表滚回顶部；buttons是公开接口，FireFormat只重算这一行。
-        local function SetDonatorsReady()
-            if donatorsReady then return end
-            donatorsReady = true
-            laonongVersion = laonongVersion + 1
-            if FanList then FanList.Invalidate() end
-            if not BrowsePanel or not BrowsePanel.ActivityList then return end
-            local buttons = BrowsePanel.ActivityList.buttons
-            if not buttons then return end
-            for i = 1, #buttons do
-                local row = buttons[i]
-                if row then row:FireFormat() end
-            end
-        end
-
-        -- 延迟调整合包的粉丝表接口填players，避免初始化冲突。
-        C_Timer.After(8, function()
-            if type(U1Donators) ~= "table" then
-                SetDonatorsReady()
-                return
-            end
-            if type(U1Donators.players) == "table" then
-                local n = 0
-                for _ in pairs(U1Donators.players) do n = n + 1; break end
-                if n > 0 then
-                    SetDonatorsReady()
-                    return
-                end
-            end
-            pcall(function()
-                local f
-                if U1Donators.CreateFrame then f = U1Donators:CreateFrame() end
-                if f then f:Hide() end
-            end)
-            -- 名单到这会儿要么本来就填好了，要么刚补填过，之后的判断可以记缓存了。
-            SetDonatorsReady()
-        end)
-
-        local function HasLaonongFan(activity)
-            if not activity then return false end
-            -- 缓存键用队伍成员版本号，别用revision：年龄字段每秒把revision推一次，用它等于每秒给每一行重算一遍，
-            -- 每次白读一张GetSearchResultInfo大表。成员名单本来就按rosterVersion缓存，按revision重算也不会更新鲜。
-            local rev
-            if activity.GetRosterVersion then rev = activity:GetRosterVersion() end
-            rev = rev or 0
-            local cache = laonongCache[activity]
-            -- 缓存一直有效，直到队伍成员变了（rosterVersion变）或名单就绪（version变）。
-            if cache then
-                if cache.rev == rev and cache.version == laonongVersion then return cache.fan end
-            else
-                cache = { rev = rev, version = laonongVersion, fan = false }
-                laonongCache[activity] = cache
-            end
-            -- 名单还没好时结果不算数，但也要按这支队记一次，不记的话每次重画都要把整队成员重查一遍。
-            if not donatorsReady then
-                return false
-            end
-
-            -- 成员名单走FanList（和tooltip共用一份缓存，一趟读全队），这里只做判定。
-            -- 队员名不带服务器，只能按名字查；队长的名字单独补一次，粉丝自己开的队才不会漏。
-            local names = FanList.GetMemberNames(activity)
-            -- 每次重算都从没有开始：只置真不置假的话，粉丝退队后图标一直挂着。
-            cache.fan = false
-            if names then
-                for i = 1, #names do
-                    if FanList.IsFanName(names[i]) then
-                        cache.fan = true
-                        break
-                    end
-                end
-            end
-            -- 成员表里队长那条不一定有名字；粉丝自己开的队要单独查一次队长，不然永远不亮。
-            -- 队长名也可能不带服务器，IsFan 会按玩家本服补，同服队长照样能认出来。
-            local leader = activity.GetLeader and activity:GetLeader()
-            if leader and FanList.IsFan(leader) then
-                cache.fan = true
-            end
-            -- 名单读全了才记版本。受限时成员读不到，残缺结果记下来的话，离开受限后只要这条结果没再刷新，
-            -- 图标就一直不出来。FanList那层也是同一条规矩：残缺结果不留档。
-            -- 已经是粉丝的队（队长命中）可以先记，成员表缺名字不妨碍这个结论。
-            local numMembers = activity.GetNumMembers and activity:GetNumMembers()
-            if cache.fan or (names and not issecretvalue(numMembers) and type(numMembers) == 'number' and #names >= numMembers) then
-                cache.rev, cache.version = rev, laonongVersion
-            else
-                cache.rev = nil
-            end
-            return cache.fan
-        end
-
-        -- 包装图标列的iconHandler：粉丝图标高于好友，低于自己、队伍、已申请、金牌、银牌。
-        local oldIconHandler = BrowsePanel.ActivityList.sortButtons[1].iconHandler
-        BrowsePanel.ActivityList.sortButtons[1].iconHandler = function(activity)
-            if activity:IsUnusable() then return end
-
-            -- 自己、队伍、已申请、金牌、银牌沿用原图标。
-            if activity:IsSelf() or activity:IsInActivity() or activity:IsApplication()
-                or activity:IsGoldLeader() or activity:IsSilverLeader() then
-                return oldIconHandler(activity)
-            end
-
-            -- 粉丝图标优先于好友和战网图标（同一个人两个身份时也走这里）。字体色不归它管，
-            -- 蓝色是核心在标题列按好友身份给的（IsAnyFriend），两边互不影响。
-            if HasLaonongFan(activity) then
-                return LAONONG_ICON, 0, 1, 0, 1
-            end
-
-            return oldIconHandler(activity)
-        end
-
-        -- 粉丝图标的tooltip。核心在同一个事件上挂了金银牌导师的tooltip，一个事件名只能存一个回调，
-        -- 所以先把原回调取出来，在新回调里接着调。
-        local ActivityList = BrowsePanel.ActivityList
-        local origGridEnter = ActivityList.events and ActivityList.events['OnGridEnter_@']
-        ActivityList:SetCallback('OnGridEnter_@', function(view, button, activity)
-            if origGridEnter then
-                origGridEnter(view, button, activity)
-            end
-            if activity:IsSelf() or activity:IsInActivity() or activity:IsApplication() then return end
-            if activity:IsGoldLeader() or activity:IsSilverLeader() then return end
-            if HasLaonongFan(activity) then
-                GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
-                GameTooltip:SetText(L['老农粉丝'], 1, 0.82, 0)
-                GameTooltip:Show()
-            end
-        end)
-    end
-    FanList.OnEnabled(InstallLaonong)
+    -- 浏览页切活动类型时（BrowsePanel的OnSelectChanged发）：大秘境/团本/PVP面板跟着换模式。
+    BrowsePanel:RegisterMessage('MEETINGSTONE_BROWSE_ACTIVITY_CHANGED', function()
+        BrowsePanel:UpdateSeasonFilterMode()
+    end)
 end
 
 -- 加载门：Run()要等存档全局加载、BrowsePanel.ActivityList建好，怎么等见Main.lua的Addon:OnLoadedReady。

@@ -1882,29 +1882,36 @@ end)
 ----------------------
 
 -- 隐藏玩家头像伤害治疗数字
-if PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain then
-    local hitIndicator = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator
-    if hitIndicator then
-        hitIndicator:Hide()
-        hitIndicator.Show = function() end
+-- 配置项：CfgLNui → 原生头像增强 → 隐藏玩家头像伤害治疗数字（默认开启）
+-- 开关状态动态读取：开启时拦截原生 Show/SetShown 并强制隐藏，关闭后立即恢复，无需重载界面
+local function IsPlayerHitNumberHidden()
+    if U1GetCfgValue then
+        return U1GetCfgValue("LNui", "touxiang/hidePlayerHitNumber", true) == true
     end
+    return true
 end
 
-if PetHitIndicator then
-    PetHitIndicator:Hide()
-    PetHitIndicator.Show = function() end
-end
-
--- 隐藏休息区动画
-if PlayerFrame_UpdateStatus then
-    hooksecurefunc("PlayerFrame_UpdateStatus", function()
-        if PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain then
-            local statusTexture = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.StatusTexture
-            if statusTexture then
-                statusTexture:Hide()
-            end
-        end
+local function HookHideHitNumber(region)
+    if not region or region._txHideHitNumberHooked then return end
+    region._txHideHitNumberHooked = true
+    hooksecurefunc(region, "Show", function(self)
+        if IsPlayerHitNumberHidden() then self:Hide() end
     end)
+    hooksecurefunc(region, "SetShown", function(self, shown)
+        if shown and IsPlayerHitNumberHidden() then self:Hide() end
+    end)
+end
+
+local hitIndicator = PlayerFrame
+    and PlayerFrame.PlayerFrameContent
+    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
+    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator
+HookHideHitNumber(hitIndicator)
+HookHideHitNumber(PetHitIndicator)
+
+if IsPlayerHitNumberHidden() then
+    if hitIndicator then hitIndicator:Hide() end
+    if PetHitIndicator then PetHitIndicator:Hide() end
 end
 
 -- 隐藏目标框体名字下的蓝色背景颜色

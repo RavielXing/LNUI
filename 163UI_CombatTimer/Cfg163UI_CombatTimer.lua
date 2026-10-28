@@ -23,6 +23,16 @@ U1RegisterAddon("163UI_CombatTimer", {
     end,
 
     {
+        text = LOCALE_zhCN and "锁定位置" or "鎖定位置",
+        var = "lock_position",
+        default = false,
+        callback = function(cfg, v, loading)
+            if U1CT_ApplyLockPosition then
+                U1CT_ApplyLockPosition(v)
+            end
+        end,
+    },
+    {
         text = LOCALE_zhCN and "提示文字位置" or "提示文字位置",
         var = "yoffset",
         type = "spin",

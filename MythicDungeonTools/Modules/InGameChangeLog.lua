@@ -2,26 +2,25 @@ local _, MDT = ...
 
 MDT.changeLog = {
   {
-    tag = "6.3.23",
-    date = "2026-10-25",
+    tag = "6.3.26",
+    date = "2026-10-28",
     notes = {
-      "\"Delete ALL routes\" in the route menu is now \"Delete multiple routes\", where you pick which routes to delete.",
+      "Updated Russian and German translations.",
+      "Long checkbox labels in Settings now wrap instead of being cut off.",
     },
   },
   {
-    tag = "6.3.22",
-    date = "2026-10-25",
+    tag = "6.3.25",
+    date = "2026-10-27",
     notes = {
-      "MDT can be dragged partly off screen again.",
+      "The enemy info card now hides as soon as the cursor leaves the enemy. Hold Ctrl to keep it open.",
     },
   },
   {
-    tag = "6.3.21",
-    date = "2026-10-24",
+    tag = "6.3.24",
+    date = "2026-10-26",
     notes = {
-      "Fixed dungeon short names that were translated word for word in several languages, such as Voidscar Arena in French and Temple of Sethraliss in French and German.",
-      "Enemy, spell and dungeon names now match the in-game names in all languages.",
-      "Fixed many mistranslated and inconsistent texts across all languages.",
+      "New Focus Marker option \"Only focus enemy units\", on by default.",
     },
   },
 }

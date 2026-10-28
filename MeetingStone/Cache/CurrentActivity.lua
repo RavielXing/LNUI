@@ -93,3 +93,33 @@ function CurrentActivity:GetCreateArguments(autoAccept)
     return createData	
 end
   
+--------------------------------------------------------------------------------
+-- 当前挂牌的缓存
+--------------------------------------------------------------------------------
+-- 当前活动只在挂牌变化时才变，但申请者列表每行重画都要取一次，每次重建对象、再解一遍备注太亏，所以按版本号缓存一份。
+-- 这里不收事件，作废由收挂牌事件的那几处调InvalidateActive：创建面板（挂牌变动、受限解除、数据锁解除）和最近玩友（挂牌变动）。
+-- 存在文件局部里，不挂在类上：类表是每个CurrentActivity对象的__index，挂上去对象也能读到。
+local activeRevision = 0
+local active
+
+function CurrentActivity:InvalidateActive()
+    activeRevision = activeRevision + 1
+end
+
+function CurrentActivity:GetActive()
+    if not C_LFGList.HasActiveEntryInfo() then
+        active = nil
+        return
+    end
+
+    if not active or active.entryRevision ~= activeRevision then
+        active = CurrentActivity:FromSystem(C_LFGList.GetActiveEntryInfo())
+        active.entryRevision = activeRevision
+    end
+    return active
+end
+
+-- 手里那份，不重建、不看版本：创建面板离开受限时拿它看是不是残缺版（hadSecret），再决定要不要作废。
+function CurrentActivity:PeekActive()
+    return active
+end

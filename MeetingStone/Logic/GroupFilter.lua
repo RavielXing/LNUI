@@ -228,7 +228,7 @@ local function ScoreInRange(score, config)
     return GroupFilter.InRange(score, low ~= 0 and low or nil, high ~= 0 and high or nil)
 end
 
--- 队长大秘境评分：只在地下城分类判。0或没填的那端不限，跟原来通用过滤里那一项一样；分数读不到（secret）不藏。
+-- 队长大秘境评分：只在地下城分类判。0或没填的那端不限；分数读不到（secret）不藏。
 function GroupFilter.ScorePasses(activity, config)
     if not config.scoreOn then
         return true

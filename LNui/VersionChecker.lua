@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 602
+    local version = 604
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,18 +226,22 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月27日更新内容][602版]：|r
-1.集合石，MeetingStone Foehn替换GroupFinder
-|cff959697  -- Interface\AddOns里，如有 GroupFinder开头的五个文件夹，请删除。|r
-2.老农插件中心(!!!163UI!!!)升级到20261026
-3.老农工具箱(LNui)升级到20261026
-4.战斗计时(163UI_CombatTimer)升级到20261026
-5.多米诺动作条(Dominos)升级到11.5.0
-6.技能冷却计时(MinimalistCooldownEdge)升级到4.7.2
-7.全职业天赋汇总(MurlokExport) 升级到20261026.030613
-8.大米路线规划(MythicDungeonTools)升级到6.3.23
-9.姓名板助手(Platynator)升级到522
-10.便捷小工具插件(Plumber)升级到1.9.7
+        content:SetText([[|cff19CCF9[2026年10月29日更新内容][604版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261028
+|cff959697  -- 开启“全账号共享插件启停”功能的角色，都能正确的同步插件启停状态。|r
+2.战斗计时(163UI_CombatTimer)新增“锁定位置”选项
+3.按钮美化(Masque)升级到12.1.6
+4.全职业天赋汇总(MurlokExport) 升级到20261027.033716
+5.大米路线规划(MythicDungeonTools)升级到6.3.26
+6.姓名板助手(Platynator)升级到523
+7.稀有精英探测(RareScanner)升级到12.1.5.4
+8.背包物品同步(Syndicator)升级到288
+9.集合石(MeetingStone)升级到1.2.0
+10.老农工具箱(LNui)升级到20261027
+11.冷却管理器(Coolinator)升级到166
+12.商人界面扩展(Krowi_ExtendedVendorUI)使用简化版
+13.库文件(!!!Libs)升级到20261028
+14.进一步优化和修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

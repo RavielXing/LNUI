@@ -196,6 +196,7 @@ L['已自动拒绝申请人：%s'] = 'Auto-declined applicant: %s'
 L['已自动拒绝一个组队邀请（进入游戏%d秒内）'] = 'Auto-declined a group invite (within %d seconds of entering the game)'
 L['自动拒绝没能执行，这次挂牌不再自动拒绝'] = 'Auto-decline was blocked; it stays off for this listing'
 L['小队已满，自动邀请暂停：请手动转为团队，转团后会继续邀请'] = 'Party is full, auto-invite paused: convert to a raid manually and it will continue'
+L['只有队长会自动邀请'] = 'Only the group leader auto-invites'
 
 -- 队伍/数据条
 L['活动总数'] = 'Total listings'
@@ -296,3 +297,36 @@ L['有一项功能没能装上（第%d项），错误：%s'] = 'A feature failed
 L['读取本赛季副本时出错：%s'] = 'Error while reading this season\'s dungeons: %s'
 L['本赛季团本名单临时取用整个资料片'] = 'Season raid list is temporarily showing every raid of this expansion'
 
+
+-- 浏览页右键：一键举报广告
+L['一键举报广告'] = 'Report as Advertisement'
+L['直接以广告理由提交，不能撤销'] = 'Submits the report as advertising right away. This cannot be undone.'
+L['这个客户端不能一键提交，会打开举报框'] = 'One-click reporting is not available on this client; the report window will open instead.'
+
+-- 右键菜单：英雄榜/WCL链接
+L['复制队长英雄榜链接'] = 'Copy Leader Armory Link'
+L['复制队长WCL链接'] = 'Copy Leader WCL Link'
+L['复制申请人英雄榜链接'] = 'Copy Applicant Armory Link'
+L['复制申请人WCL链接'] = 'Copy Applicant WCL Link'
+L['只支持国服角色'] = 'Only available for China-region characters'
+L['拿不到角色名字，无法生成链接'] = 'Character name is unavailable, cannot build the link'
+L['未知服务器，无法生成英雄榜链接'] = 'Unknown realm, cannot build the Armory link'
+L['右键菜单显示英雄榜链接'] = 'Armory link in right-click menus'
+L['队长和申请人的右键菜单里加“复制英雄榜链接”。WCL链接不受这个开关影响，一直都有。'] = 'Adds "Copy Armory Link" to the leader and applicant right-click menus. The WCL link is always shown and is not affected by this option.'
+
+-- 队友钥石
+L['显示队友钥石按钮'] = 'Show party keystone button'
+L['浏览页地下城分类下，刷新按钮左边加一个“队友钥石”按钮，悬停能看到小队成员的钥石。关掉后按钮不出现，也不收发钥石消息。'] = 'Adds a "Party Keystones" button left of Refresh under the Dungeons category; hover to see your party members\' keystones. When off, the button is hidden and no keystone messages are sent or answered.'
+L['队友钥石'] = 'Party Keystones'
+L['需要先组队'] = 'Join a party first'
+L['未知'] = 'Unknown'
+L['无钥石'] = 'No keystone'
+L['未知地下城'] = 'Unknown dungeon'
+L['当前场景不能请求队友钥石'] = 'Can\'t request party keystones right now'
+L['左键发送本人钥石信息'] = 'Left-click: send your keystone'
+L['右键同步钥石信息'] = 'Right-click: sync party keystones'
+L['我的钥石：%s +%d'] = 'My keystone: %s +%d'
+L['我没有钥石'] = 'I don\'t have a keystone'
+L['操作太频繁，稍后再试'] = 'Too soon, try again later'
+L['发送失败，稍后再试'] = 'Send failed, try again later'
+L['未响应'] = 'No reply'

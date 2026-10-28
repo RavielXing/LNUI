@@ -171,8 +171,8 @@ end
 
 -- reason只有失败事件才有，收到结果时是nil。
 function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
-    -- 受限场景（副本首领、大秘境、PvP、受限地图、聊天受限）里队伍信息是secret，读了就报错。
-    -- 其他集合石插件也一样，整轮结果都不收，列表冻在上一次的样子，离开受限再重搜（见Restriction.lua）。
+    -- 大秘境里队伍信息是secret，整轮都不收，列表冻在上一次的样子，离开后再重搜（见Restriction.lua）。
+    -- 其他场景放开，个别读不到的字段由Activity自己按secret判断跳过。
     if Restriction:IsRestricted() then
         self.skippedFullList = true
         -- 离开受限时面板关着就不会补搜，记成脏的，下次打开面板时MEETINGSTONE_OPEN会重搜。
@@ -222,6 +222,16 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
         end
     end
 
+    -- 聊天锁里（首领战、PvP对局）收到的这轮是残缺的：读不到的新队伍被丢掉，池里的旧对象停在旧值。
+    -- 跟大秘境里一样记skippedFullList，锁解除时浏览页按当前选择补搜一次；面板关着就记脏，下次打开时重搜。
+    -- 锁外收全了就销掉，之后的锁解除不凭空再搜。
+    if Restriction:IsDataLocked() then
+        self.skippedFullList = true
+        self.dirty = true
+    else
+        self.skippedFullList = nil
+    end
+
     self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', self:GetActivityCount())
     self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED', event == 'LFG_LIST_SEARCH_FAILED', reason)
 end
@@ -252,7 +262,7 @@ function LfgService:StartUpdateDrain()
         frame:Hide()
         self.drainFrame = frame
         frame:SetScript('OnUpdate', function()
-            -- 进了受限场景就停手，剩下的等解除受限后按新结果重来。
+            -- 进了大秘境就停手，剩下的等出来后再按新结果重来。
             if Restriction:IsRestricted() then
                 table.wipe(self.pendingUpdates)
                 frame:Hide()

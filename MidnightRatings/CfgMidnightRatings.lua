@@ -1,6 +1,6 @@
 U1RegisterAddon("MidnightRatings", {
     title = LOCALE_zhCN and "装备绿字百分比" or "裝備綠字百分比",
-    defaultEnable = 1,
+    defaultEnable = 0,
     load = 'LOGIN',
     tags = { TAG_ITEM },
     modifier = "男爵凯恩 @NGA 汉化",

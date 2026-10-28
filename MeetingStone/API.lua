@@ -262,15 +262,8 @@ function GetClassColoredText(class, text)
 end
 
 --------------------------------------------------------------------------------
--- 界面入口和杂项
+-- 杂项
 --------------------------------------------------------------------------------
-function ToggleCreatePanel(...)
-    MainPanel:SelectPanel(ManagerPanel)
-    if not CreatePanel:IsActivityCreated() then
-        CreatePanel:SelectActivity(...)
-    end
-end
-
 function ListToMap(list)
     local map = {}
     do

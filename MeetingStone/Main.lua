@@ -23,6 +23,10 @@ DEFAULT_CONFIG = {
         enableLeaderColor = true,
         -- 队伍提示里的队员行：显示名字（专精）还是职业（专精）。每次悬停现读，改了不用重载。
         memberNameInTooltip = true,
+        -- 队长、申请人右键菜单里的“复制英雄榜链接”。只管英雄榜，WCL那项始终有。开菜单时现读，改了不用重载。
+        enableArmoryLink  = true,
+        -- 浏览页地下城分类的“队友钥石”按钮。关了按钮和悬停提示都不出现，也不收发钥石消息（Logic/PartyKeystone.lua）。
+        enablePartyKeystone = false,
         filters           = {},
         -- 各挂牌上次用的自动邀请开关，键跟ActivityProfiles一样（菜单项的text）。
         -- 单独一张表：别的分叉认得ActivityProfiles里的字段，往里塞新键它们读不到，还会整条覆盖掉
@@ -41,7 +45,9 @@ DEFAULT_CONFIG = {
             ONLY_SHOW_SELF_GROUP = false,
         },
         minimap            = {
-            hide       = true,
+            -- 默认显示小地图图标，不做迁移；存档没有hide的按默认显示。
+            -- 不想要的在设置页关掉，那时存下的hide=true跟默认不一样，以后一直有效。
+            hide       = false,
             minimapPos = 192.68,
         },
         searchHistoryList  = {},
@@ -66,7 +72,7 @@ DEFAULT_CONFIG = {
             specs = {},
         },
         -- 浏览页大秘境、团队副本、PVP三个面板上那几行新过滤，默认全关；区间的数只是打开面板时框里显示的初值。
-        -- 队长大秘境评分从通用过滤搬过来，只管地下城分类；框里默认0-9999（等于不限），手清空也是不限。
+        -- 队长大秘境评分只在地下城分类；框里默认0-9999（等于不限），手清空也是不限。
         DUNGEON_GROUP_FILTER = {
             tankOn   = false, tankMin   = 0, tankMax   = 1,
             healerOn = false, healerMin = 0, healerMax = 1,

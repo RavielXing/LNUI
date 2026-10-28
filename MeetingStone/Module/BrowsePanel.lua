@@ -435,7 +435,7 @@ function BrowsePanel:OnInitialize()
             Button:SetSize(120, 22)
             Button:SetText(L['创建活动'])
             Button:SetScript('OnClick', function()
-                ToggleCreatePanel(self.ActivityDropdown:GetValue())
+                CreatePanel:OpenFor(self.ActivityDropdown:GetValue())
             end)
         end
 
@@ -492,11 +492,9 @@ function BrowsePanel:OnInitialize()
         ActivityDropdown:SetDefaultValue(0)
         ActivityDropdown:SetDefaultText(L['请选择活动类型'])
         ActivityDropdown:SetCallback('OnSelectChanged', function(_, data, ...)
-            -- 大秘境按钮在团队副本分类下换成团本。放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。
-            -- 方法在BrowseFilter登录后才装上，之前恢复上次搜索时也会走到这里。
-            if self.UpdateSeasonFilterMode then
-                self:UpdateSeasonFilterMode()
-            end
+            -- 跟着活动类型变的功能（过滤面板换模式、队友钥石按钮显隐）各自收这条消息，浏览页不用知道有哪些。
+            -- 放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。收消息的那边还没装上时（登录前恢复上次搜索）没人收，跟以前一样。
+            self:SendMessage('MEETINGSTONE_BROWSE_ACTIVITY_CHANGED')
             -- 下面SetValue会再发一次OnSelectChanged，那次的data不全，靠InSet()挡掉。
             if not self:InSet() then
                 -- 选中就记“上次选择”：冷却、受限时这次搜不出去，活动菜单一刷新会按它把下拉框选回去，
@@ -776,6 +774,7 @@ function BrowsePanel:OnInitialize()
     self:RegisterMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED')
     self:RegisterMessage('MEETINGSTONE_ACTIVITIES_RESULT_UPDATED')
     self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED')
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
 
     self:RegisterMessage('MEETINGSTONE_SETTING_CHANGED_packedPvp', 'LFG_LIST_AVAILABILITY_UPDATE')
 
@@ -831,6 +830,21 @@ function BrowsePanel:OnEnable()
         end)
     end
     self:UpdateFilters()
+end
+
+-- 首领战/PvP对局里收到的那轮结果是残缺的（LfgService记了skippedFullList），聊天锁解除时按当前选择补搜一次。
+-- 静默：不弹字、不挂“搜索中”遮罩，结果回来照常换列表；面板关着不搜，LfgService已经记脏，下次打开时重搜。
+-- 锁里没搜过就什么都不做；大秘境解除那条消息已经补搜过的，标记也清了，这里不会再搜第二次。
+function BrowsePanel:MEETINGSTONE_LFG_DATALOCK_RELEASED()
+    if not LfgService.skippedFullList then
+        return
+    end
+    LfgService.skippedFullList = nil
+    if MainPanel:IsVisible() then
+        self.autoSearching = true
+        self:Search()
+        self.autoSearching = nil
+    end
 end
 
 function BrowsePanel:LFG_LIST_AVAILABILITY_UPDATE()
@@ -1223,7 +1237,7 @@ function BrowsePanel:Search()
     if self.searchedInFrame then
         return Skip(self, 'frame')
     end
-    -- 受限场景里搜了也收不到结果（见Restriction.lua），别静默失败，把原因说清楚。
+    -- 大秘境里搜了也收不到结果（见Restriction.lua），别静默失败，把原因说清楚。
     -- 红字只在面板开着、玩家自己点的时候弹（刷新、换分类、回车）：面板没开（加载时菜单到了自动搜）、
     -- 打开面板那次自动搜都不弹，面板里那行受限提示已经说了。
     if Restriction:IsRestricted() then

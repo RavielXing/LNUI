@@ -45,10 +45,6 @@ function RSLootTooltip.HandleInputEvents(button, itemLink, itemClassID, itemSubC
 			RSConfigDB.SetItemFiltered(itemID, false)
 			RSLogger:PrintMessage(string.format(AL["LOOT_INDIVIDUAL_NOT_FILTERED"], itemLink))
 		end
-		-- Refresh options panel (if its being initialized)
-		if (private.loadFilteredItems) then
-			private.loadFilteredItems()
-		end
 	end
 end
 

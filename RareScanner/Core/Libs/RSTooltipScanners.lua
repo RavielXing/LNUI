@@ -430,3 +430,36 @@ end
 function RSTooltipScanners.ScanLoot(itemLink, value)
 	return ScanItem(C_TooltipInfo.GetHyperlink(itemLink), value)
 end
+
+-- Requirements not met are shown in red in the item tooltip
+local MIN_LEVEL_PATTERN = "^" .. ITEM_MIN_LEVEL:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%d", "%%d+")
+
+local function IsRedLine(color)
+	return color and color.r > 0.9 and color.g < 0.2 and color.b < 0.2
+end
+
+-- Returns a table with:
+-- isEquipable: the item can be equipped
+-- isUsable: the player meets every requirement of the item, except the level (no red lines in its tooltip)
+-- isMyLevel: the player meets the level requirement
+function RSTooltipScanners.GetItemRestrictions(itemID)
+	local restrictions = { isEquipable = C_Item.IsEquippableItem(itemID), isUsable = true, isMyLevel = true }
+	local tooltipData = C_TooltipInfo.GetItemByID(itemID)
+	if (not tooltipData) then
+		return restrictions
+	end
+
+	for _, line in ipairs(tooltipData.lines) do
+		local leftRed = IsRedLine(line.leftColor)
+		if (leftRed or IsRedLine(line.rightColor)) then
+			local text = leftRed and line.leftText
+			if (text and strfind(text, MIN_LEVEL_PATTERN)) then
+				restrictions.isMyLevel = false
+			else
+				restrictions.isUsable = false
+			end
+		end
+	end
+
+	return restrictions
+end

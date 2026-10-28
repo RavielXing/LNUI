@@ -510,7 +510,15 @@ end
 function scanner_button:DisplayMessages(entityID, name)
 	if (name) then
 		if (RSConfigDB.IsDisplayingRaidWarning()) then
-			RaidNotice_AddMessage(RaidWarningFrame, string.format(AL["ALARM_MESSAGE"], name), ChatTypeInfo["RAID_WARNING"], RSConstants.RAID_WARNING_SHOWING_TIME)
+			-- Avoids using RaidWarningFrame directly to avoid taint
+			if (not scanner_button.raidWarningFrame) then
+				local frame = CreateFrame("Frame", "RareScannerRaidWarningFrame", UIParent, "RaidWarningFrameTemplate")
+				frame:UnregisterAllEvents()
+				frame:SetPoint("TOP", RaidWarningFrame, "TOP")
+				scanner_button.raidWarningFrame = frame
+			end
+
+			scanner_button.raidWarningFrame:AddMessage(string.format(AL["ALARM_MESSAGE"], name), ChatTypeInfo["RAID_WARNING"], RSConstants.RAID_WARNING_SHOWING_TIME)
 		end
 
 		-- Print message in chat if user wants

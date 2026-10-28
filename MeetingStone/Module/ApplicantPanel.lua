@@ -237,7 +237,7 @@ local APPLICANT_LIST_HEADER = {
         class = Addon:GetClass('OperationGrid'),
         formatHandler = function(grid, applicant)
             -- 活动可能已经解散或过期，拿不到就跳过这次SetMember，别把0或nil当活动id传进去。
-            local activity = CreatePanel:GetCurrentActivity()
+            local activity = CurrentActivity:GetActive()
             if not activity then
                 return
             end
@@ -281,7 +281,7 @@ function ApplicantPanel:OnInitialize()
                 return
             end
             if self:Invite(applicant:GetID(), applicant:GetNumMembers()) then
-                grid:SetSpinner(true)
+                grid.Option:SetSpinner(true)
             end
         end)
         ApplicantList:SetCallback('OnDeclineClick', function(_, grid, applicant)
@@ -289,7 +289,7 @@ function ApplicantPanel:OnInitialize()
                 return
             end
             self:Decline(applicant:GetID(), applicant:GetStatus())
-            grid:SetSpinner(true)
+            grid.Option:SetSpinner(true)
         end)
         ApplicantList:SetCallback('OnItemEnter', function(_, _, applicant)
             MainPanel:OpenApplicantTooltip(applicant)
@@ -338,49 +338,51 @@ function ApplicantPanel:OnInitialize()
     self.allDirty = true
     -- 上次真正推给列表的那串对象（用来判要不要重画），以及当时的组队和已邀请人数。
     self.shownApplicants = {}
-    -- 自动邀请的两本账：在途（已发出、C侧还没计上）和本次挂牌期间试过的。
-    self.autoInvitePending = {}
-    self.autoInviteTried = {}
-    -- 申请人过滤：本次挂牌自动拒过的申请（只拒一次），和几处判定共用的成员暂存表。
-    self.autoDeclined = {}
+    -- 列表重建时取成员用的暂存表。自动邀请、自动拒绝的账和暂存表在ApplicantAuto.lua。
     self.listMembers = {}
-    self.declineMembers = {}
-    self.inviteMembers = {}
 
     -- 点名攒批晚0.2秒，名单事件和自动拒绝是即时的，这0.2秒里可能拿没标脏的列表旧对象判。
     -- 要错判得同时满足好几样：变的正好在复用六项以外、0.2秒内排到、判定结果还得不同。
     -- 概率太窄，先不处理；真要处理，就在点名时另挂一个不攒批的，只标脏、清只读缓存。
     self:RegisterBucketEvent('LFG_LIST_APPLICANT_UPDATED', 0.2, 'LFG_LIST_APPLICANT_UPDATED_BUCKET')
     self:RegisterEvent('LFG_LIST_APPLICANT_LIST_UPDATED')
+    -- 挂牌撤了：新申请提示看要不要熄。自动邀请、自动拒绝的账由ApplicantAuto自己收这个事件作废。
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', function()
-        -- 挂牌撤了，自动拒绝、自动邀请的账都作废：申请人编号在不同挂牌之间可能重复用。
         if not C_LFGList.HasActiveEntryInfo() then
-            wipe(self.autoDeclined)
-            self.autoDeclineStopped = nil
-            wipe(self.autoInvitePending)
-            wipe(self.autoInviteTried)
-            self.autoInviteRaidHinted = nil
             self:ClearNewPendingIfIdle()
         end
         self:MarkAllApplicantsDirty()
         self:UpdateApplicantsList()
     end)
+    -- 下面几处先重建列表，再发MEETINGSTONE_APPLICANTS_SETTLED让自动邀请、自动拒绝重判（ApplicantAuto收）。
+    -- 顺序由这里定：消息是同步派发的，发的时候列表已经按新数据重建完、过期标记已经清了（IsListStale），不靠两边注册事件的先后。
     -- 受限期间自动邀请整轮跳过；解除时暴雪不保证再发名单事件，等不到的话这批人一直没人邀（直到超时）。
-    -- 所以解除那一下补一轮，能不能真邀仍由UpdateAutoInvite自己重查（开关、队长、受限、空位）。
+    -- 所以解除那一下补一轮，能不能真邀仍由自动邀请自己重查（开关、队长、受限、空位）。
     -- 列表也整表重建一次：受限期间重建的行（名字清成nil、整表secret被跳过的条目）不会自己恢复，要等下一条申请人事件。
     self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED', function(_, restricted)
         if not restricted then
+            self.dataLockTouched = nil
             self:MarkAllApplicantsDirty()
             self:UpdateApplicantsList()
-            self:UpdateAutoInvite()
-            self:QueueAutoDecline()
+            self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
         end
+    end)
+    -- 首领战/PvP对局不冻结，但聊天锁里申请人字段照样是secret：整表secret的条目没进列表（partial），名字、职业读不到的行是残缺的，
+    -- 过滤开着时判不了的人也没邀、没拒。锁解除时照上面补一次：整表重建，再让自动邀请、自动拒绝各按真数据重判一轮。
+    -- 两本自动邀请的账不动（在途、试过照旧算）。锁里没碰过申请人就不补；大秘境解除时上面已经补过、标记清了，不重复。
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', function()
+        if not self.dataLockTouched then
+            return
+        end
+        self.dataLockTouched = nil
+        self:MarkAllApplicantsDirty()
+        self:UpdateApplicantsList()
+        self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
     end)
     -- 条件放宽了，原来被过滤挡下的人可能该邀了，自动邀请也补一轮（它自己会查开关、队长、受限、空位）。
     self:RegisterMessage('MEETINGSTONE_APPLICANT_FILTER_CHANGED', function()
         self:UpdateApplicantsList()
-        self:UpdateAutoInvite()
-        self:QueueAutoDecline()
+        self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
     end)
     -- 屏蔽名单改了，图标列的屏蔽标记跟着变。只要重画行，不用重读申请人；面板关着时列表在显示时自己会刷。
     self:RegisterMessage('MEETINGSTONE_BLOCK_CHANGED', function()
@@ -394,9 +396,6 @@ function ApplicantPanel:OnInitialize()
             self.ApplicantList:Refresh()
         end
     end)
-    -- 自动拒绝要是被暴雪拦了（要求硬件事件），不会报Lua错，只发这两个事件。收到就停这次挂牌的自动拒。
-    self:RegisterEvent('ADDON_ACTION_BLOCKED', 'OnAutoDeclineBlocked')
-    self:RegisterEvent('ADDON_ACTION_FORBIDDEN', 'OnAutoDeclineBlocked')
 
     self:SetScript('OnShow', self.OnShow)
 end
@@ -479,8 +478,7 @@ function ApplicantPanel:LFG_LIST_APPLICANT_LIST_UPDATED(_, hasNewPending, hasNew
     -- （状态变化会走APPLICANT_UPDATED那个桶点名）。
     self:UpdateApplicantsList()
     self:SendMessage('MEETINGSTONE_NEW_APPLICANT_STATUS_UPDATE')
-    self:UpdateAutoInvite()
-    self:QueueAutoDecline()
+    self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
 end
 
 function ApplicantPanel:OnShow()
@@ -568,7 +566,17 @@ local function GetMembers(out, id, info, activityID, isMythicPlusActivity, force
     return reread
 end
 
+-- 自动邀请、自动拒绝取成员走这里（只读那条路），跟列表同一个GetMembers；列表那份过期没过期由这边的标记认（IsListStale）。
+-- entry是GetActiveEntryInfo()那张表，活动编号和是不是大秘境从它取，跟列表重建时同一个取法。
+function ApplicantPanel:ReadMembers(out, id, info, entry)
+    return GetMembers(out, id, info, entry.activityIDs[1], SafeValue(entry.isMythicPlusActivity, false), self:IsListStale(id), true)
+end
+
 function ApplicantPanel:UpdateApplicantsList()
+    -- 申请人事件都走这里（面板关着也先到这）：锁里来过就记一笔，锁解除时补刷（见MEETINGSTONE_LFG_DATALOCK_RELEASED）。
+    if Restriction:IsDataLocked() then
+        self.dataLockTouched = true
+    end
     if not self:IsVisible() then
         -- 面板没开着就只记账，等打开时补。
         self.rebuildOnShow = true
@@ -687,6 +695,11 @@ local function GroupSize()
     return math.max(n, 1)
 end
 
+-- 自动邀请算空位也用这个（ApplicantAuto.lua）。
+function ApplicantPanel:GroupSize()
+    return GroupSize()
+end
+
 function ApplicantPanel:Invite(id, numMembers)
     if issecretvalue(numMembers) then numMembers = 1 end
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
@@ -722,7 +735,7 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
     local result = applicant:GetResult()
     if issecretvalue(result) then result = false end
 
-    GUI:ToggleMenu(button, {
+    local menu = {
         {
             text = name,
             isTitle = true,
@@ -765,292 +778,20 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
                 GUI:CallUrlDialog(copyName)
             end,
         },
-        {
-            text = CANCEL,
-        },
-    }, 'cursor')
+    }
+    CharacterLink.AppendMenuItems(menu, applicant:GetName(), L['复制申请人英雄榜链接'], L['复制申请人WCL链接'])
+    tinsert(menu, { text = CANCEL })
+    GUI:ToggleMenu(button, menu, 'cursor')
 end
 
 --------------------------------------------------------------------------------
--- 自动邀请
+-- 自动邀请、自动拒绝
 --------------------------------------------------------------------------------
--- 单轮最多邀几个、还有空位时下一轮的间隔、在途邀请多久没结果就算没成。
-local AUTO_INVITE_PER_PASS = 3
-local AUTO_INVITE_GAP = 0.3
-local AUTO_INVITE_TIMEOUT = 8
-
--- 摘掉不用再等的在途邀请：拿到结果的、离开名单的、等太久的。
--- 顺带把“试过”里已经离开名单的清掉，他撤了再申请还能被邀。
-function ApplicantPanel:SettleAutoInvite(applicants)
-    local now = GetTime()
-    local pending = self.autoInvitePending
-    local tried = self.autoInviteTried
-    local seen = {}
-    for _, id in ipairs(applicants) do
-        seen[id] = true
-    end
-
-    for id, rec in pairs(pending) do
-        if not seen[id] then
-            pending[id] = nil
-        else
-            local info = C_LFGList.GetApplicantInfo(id)
-            local status = info and info.applicationStatus
-            if issecretvalue(status) then
-                status = nil
-            end
-            if status and status ~= 'applied' then
-                -- C侧已经受理（invited等）或已经给了结果。
-                pending[id] = nil
-            elseif now - rec.t > AUTO_INVITE_TIMEOUT then
-                -- 等这么久还没消息就当没成，记进“试过”，不再对同一条反复发。
-                pending[id] = nil
-                tried[id] = true
-            end
-        end
-    end
-
-    for id in pairs(tried) do
-        if not seen[id] then
-            tried[id] = nil
-        end
-    end
-end
-
+-- 自动邀请/拒绝的方法在ApplicantAuto；这两个老名字保留转发，外部宿主、皮肤按旧名调用不断。
 function ApplicantPanel:UpdateAutoInvite()
-    -- 管理权跟管理页、自动拒绝、提示音同一套（CanManageApplicants），自动邀请只取其中队长那一半：
-    -- IsGroupLeader＝单人挂牌的自己，或组队时UnitIsGroupLeader('player', LE_PARTY_CATEGORY_HOME)。助理不自动邀。
-    if not (Profile:GetSetting('AUTO_INVITE_JOIN') and IsGroupLeader()) then
-        -- 关了开关或不再是队长：账目作废，别把这次的状态带到下一次挂牌。
-        wipe(self.autoInvitePending)
-        wipe(self.autoInviteTried)
-        self.autoInviteRaidHinted = nil
-        return
-    end
-    -- 受限场景里申请人信息是secret，不发邀请；解除时由MEETINGSTONE_RESTRICTION_CHANGED补一轮。
-    if Restriction:IsRestricted() then
-        return
-    end
-
-    local applicants = C_LFGList.GetApplicants() or {}
-    self:SettleAutoInvite(applicants)
-
-    -- 可邀空位＝人数上限－当前队伍人数－C侧已邀－在途（刚发出、C侧还没计上的）。
-    local activity = CreatePanel:GetCurrentActivity()
-    local activityInfo = activity and GetActivityInfo(activity:GetActivityID())
-    if not activityInfo then
-        return
-    end
-    local numAllowed = activityInfo.maxNumPlayers
-    if issecretvalue(numAllowed) then
-        numAllowed = 0
-    end
-    if numAllowed == 0 then
-        numAllowed = MAX_RAID_MEMBERS
-    end
-
-    local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
-    if issecretvalue(numInvited) then
-        numInvited = 0
-    end
-    local pendingCount = 0
-    for _, rec in pairs(self.autoInvitePending) do
-        pendingCount = pendingCount + rec.n
-    end
-
-    local free = numAllowed - GroupSize() - numInvited - pendingCount
-    if free <= 0 then
-        return
-    end
-    -- 团本挂牌、队伍还是小队时，小队最多5人，超出的邀请发不出去。不自动转团，塞不下的人跳过、
-    -- 不记“试过”（转团后还会邀），聊天框提示一次请手动转团。
-    local partyFree = free
-    if not IsInRaid(LE_PARTY_CATEGORY_HOME) then
-        partyFree = MAX_PARTY_MEMBERS + 1 - GroupSize() - numInvited - pendingCount
-    end
-
-    local sent = 0
-    for _, id in ipairs(applicants) do
-        if sent >= AUTO_INVITE_PER_PASS or free <= 0 then
-            break
-        end
-        if not self.autoInvitePending[id] and not self.autoInviteTried[id] and self:CheckCanInvite(id)
-            and self:PassesApplicantFilter(id) then
-            local info = C_LFGList.GetApplicantInfo(id)
-            local numMembers = info and info.numMembers
-            if issecretvalue(numMembers) or type(numMembers) ~= 'number' or numMembers < 1 then
-                numMembers = 1
-            end
-            -- 整组塞得下才邀：只剩一个空位时邀双人组就超员了。塞不下的不记“试过”，等有空位再说。
-            if numMembers <= free and numMembers > partyFree then
-                if not self.autoInviteRaidHinted then
-                    self.autoInviteRaidHinted = true
-                    System:Log(L['小队已满，自动邀请暂停：请手动转为团队，转团后会继续邀请'])
-                end
-            elseif numMembers <= free then
-                -- 先记账再邀：同一轮后面几个用的是准数，不会超员；失败也不重试。
-                self.autoInvitePending[id] = { n = numMembers, t = GetTime() }
-                self.autoInviteTried[id] = true
-                C_LFGList.InviteApplicant(id)
-                free = free - numMembers
-                partyFree = partyFree - numMembers
-                sent = sent + 1
-            end
-        end
-    end
-
-    -- 还有空位就过一小会儿再来一轮。这不是固定节流，是等C侧把已邀人数更新上来。
-    if sent > 0 and free > 0 then
-        self:ScheduleTimer('UpdateAutoInvite', AUTO_INVITE_GAP)
-    end
+    return ApplicantAuto:UpdateAutoInvite()
 end
 
-function ApplicantPanel:CheckCanInvite(id)
-    local applicantInfo = C_LFGList.GetApplicantInfo(id)
-    -- 申请人刚撤回时可能已经拿不到信息；受限场景里整张表可能是secret。
-    if not applicantInfo or issecrettable(applicantInfo) then
-        return
-    end
-    local status = applicantInfo.applicationStatus
-    local numMembers = applicantInfo.numMembers
-    if issecretvalue(numMembers) then numMembers = 1 end
-    if issecretvalue(status) then status = "" end
-    
-    -- 活动可能已经解散或过期，拿不到人数上限就当这次不能邀请。
-    local activity = CreatePanel:GetCurrentActivity()
-    local activityInfo = activity and GetActivityInfo(activity:GetActivityID())
-    if not activityInfo then
-        return
-    end
-    local numAllowed = activityInfo.maxNumPlayers;
-    if issecretvalue(numAllowed) then numAllowed = 0 end
-    
-    if numAllowed == 0 then
-        numAllowed = MAX_RAID_MEMBERS
-    end
-
-    local currentCount = GroupSize()
-    local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
-    if issecretvalue(numInvited) then numInvited = 0 end
-
-    if numMembers + currentCount + numInvited > numAllowed then
-        return
-    elseif status == 'applied' then
-        return true
-    end
-end
-
--- 申请人过滤开着时，自动邀请只邀判成放行的：命中的不邀（刚藏掉又被邀进来，或者跟自动拒绝抢同一个人），
--- 判不了的也不邀，自动的事宁可少做。没开过滤就不拦。
-function ApplicantPanel:PassesApplicantFilter(id)
-    local config = ApplicantFilter.GetConfig()
-    if not ApplicantFilter.IsActive(config) then
-        return true
-    end
-    local entry = C_LFGList.GetActiveEntryInfo()
-    local info = C_LFGList.GetApplicantInfo(id)
-    if not entry or not info or issecrettable(info) then
-        return false
-    end
-    GetMembers(self.inviteMembers, id, info, entry.activityIDs[1], SafeValue(entry.isMythicPlusActivity, false), self:IsListStale(id), true)
-    return ApplicantFilter.Judge(self.inviteMembers, config) == ApplicantFilter.PASS
-end
-
---------------------------------------------------------------------------------
--- 自动拒绝
---------------------------------------------------------------------------------
--- 一次拒一个，拒完隔这么久再看下一个。
-local AUTO_DECLINE_GAP = 0.2
-
--- 事件回调里只排队，真拒在定时器里。面板关着也照样跑：不挂在列表刷新那条链上，那条链面板不可见时直接返回。
 function ApplicantPanel:QueueAutoDecline()
-    -- 面板开着正在改条件时先停，关面板时会再发一次变更消息把这里叫起来。
-    if self.autoDeclineTimer or self.autoDeclineStopped or ApplicantFilterPanel:IsHoldingAutoDecline() then
-        return
-    end
-    local config = ApplicantFilter.GetConfig()
-    if not config.autoDecline or not ApplicantFilter.IsActive(config) then
-        return
-    end
-    self.autoDeclineTimer = self:ScheduleTimer('RunAutoDecline', AUTO_DECLINE_GAP)
-end
-
--- 挑出现在该自动拒绝的申请：还在等回复（applied、没有待定状态）、判成命中、成员里没有好友或公会、这次挂牌没拒过。
--- 状态每次现读，不用缓存里的对象（可能停在面板上次刷新时）；读到secret一律跳过。
--- first为真时返回第一个的编号和成员；否则返回一共多少人（打开自动拒绝前的确认框要显示）。
-function ApplicantPanel:FindDeclineTargets(first)
-    -- 受限时挂牌信息也可能是secret，确认框那条路不经过RunAutoDecline的检查，这里自己挡。
-    local entry = not Restriction:IsRestricted() and C_LFGList.HasActiveEntryInfo() and C_LFGList.GetActiveEntryInfo()
-    if not entry then
-        return not first and 0 or nil
-    end
-    local activityID = entry.activityIDs[1]
-    local isMythicPlusActivity = SafeValue(entry.isMythicPlusActivity, false)
-    local config = ApplicantFilter.GetConfig()
-    local members = self.declineMembers
-    local total = 0
-    for _, id in ipairs(C_LFGList.GetApplicants() or {}) do
-        local info = not self.autoDeclined[id] and C_LFGList.GetApplicantInfo(id)
-        if info and not issecrettable(info) then
-            local status, pending, numMembers = info.applicationStatus, info.pendingApplicationStatus, info.numMembers
-            if not issecretvalue(status) and not issecretvalue(pending) and not issecretvalue(numMembers)
-                and status == 'applied' and pending == nil and type(numMembers) == 'number' then
-                GetMembers(members, id, info, activityID, isMythicPlusActivity, self:IsListStale(id), true)
-                if ApplicantFilter.Judge(members, config) == ApplicantFilter.HIT and not ApplicantFilter.HasRelation(members) then
-                    if first then
-                        return id, members
-                    end
-                    total = total + numMembers
-                end
-            end
-        end
-    end
-    if not first then
-        return total
-    end
-end
-
-function ApplicantPanel:RunAutoDecline()
-    -- 定时器句柄留到最后才清：拒绝时暴雪可能当场发名单事件，那次排队看到句柄还在，就不会再排出第二个。
-    local declined = false
-    local config = ApplicantFilter.GetConfig()
-    if config.autoDecline and ApplicantFilter.IsActive(config) and not self.autoDeclineStopped
-        and not ApplicantFilterPanel:IsHoldingAutoDecline() and not Restriction:IsRestricted() and CanManageApplicants() then
-        local id, members = self:FindDeclineTargets(true)
-        if id then
-            local name = members[1] and members[1]:GetName()
-            -- 先记账再拒：同一条申请只拒一次，出错也不重试。
-            self.autoDeclined[id] = true
-            self.autoDeclining = true
-            local ok = pcall(C_LFGList.DeclineApplicant, id)
-            self.autoDeclining = nil
-            if ok and not self.autoDeclineStopped then
-                declined = true
-                if config.declineLog and name then
-                    System:Log(format(L['已自动拒绝申请人：%s'], name))
-                end
-            elseif not self.autoDeclineStopped then
-                self:StopAutoDecline()
-            end
-        end
-    end
-    self.autoDeclineTimer = nil
-    if declined then
-        self:QueueAutoDecline()
-    end
-end
-
-function ApplicantPanel:StopAutoDecline()
-    self.autoDeclineStopped = true
-    System:Log(L['自动拒绝没能执行，这次挂牌不再自动拒绝'])
-end
-
--- 事件当场发的话，autoDeclining还是真；万一晚一拍才到，就按被拦的函数名认。
-function ApplicantPanel:OnAutoDeclineBlocked(_, _, func)
-    if self.autoDeclineStopped then
-        return
-    end
-    if self.autoDeclining or (type(func) == 'string' and func:find('DeclineApplicant', 1, true)) then
-        self:StopAutoDecline()
-    end
+    return ApplicantAuto:QueueAutoDecline()
 end

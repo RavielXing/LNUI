@@ -419,7 +419,7 @@ function MainPanel:OpenApplicantTooltip(applicant)
     local progressions = RAID_PROGRESSION_LIST[activityID]
     local progressionValue = applicant:GetProgression()
     -- 活动可能已经解散或过期，拿不到就不显示副本经验。
-    local activity = CreatePanel:GetCurrentActivity()
+    local activity = CurrentActivity:GetActive()
     if progressions and progressionValue and activity then
         GameTooltip:AddSepatator()
         GameTooltip:AddDoubleLine(L['副本经验：'], activity:GetName())

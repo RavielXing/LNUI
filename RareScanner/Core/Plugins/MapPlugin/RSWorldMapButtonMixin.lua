@@ -784,7 +784,21 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end)
 			
 		-- Filter zone
-		local mapIDsWithNames = RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID)
+		local mapIDsWithNames = RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, true)
+
+		-- Filtering a map filters every map inside it
+		local function SetMapFiltered(filteredMapID, filtered)
+			local filteredMapIDs = RSMapDB.GetSubMapIDs(filteredMapID)
+			tinsert(filteredMapIDs, filteredMapID)
+			for _, id in ipairs(filteredMapIDs) do
+				if (filtered) then
+					RSConfigDB.SetZoneFiltered(id)
+				else
+					RSConfigDB.DeleteZoneFiltered(id)
+				end
+			end
+		end
+
 		if (RSUtils.GetTableLength(mapIDsWithNames) > 0) then
 			rootDescription:CreateDivider()
 			rootDescription:CreateTitle(AL["MAP_MENU_FILTER"])
@@ -803,14 +817,8 @@ function RSWorldMapButtonMixin:SetupMenu()
     				end
     			end
     			
-    			if (anySelected) then
-    				for mapID, _ in pairs (mapIDsWithNames) do
-	    				RSConfigDB.DeleteZoneFiltered(mapID)
-	    			end
-    			else
-    				for mapID, _ in pairs (mapIDsWithNames) do
-	    				RSConfigDB.SetZoneFiltered(mapID)
-	    			end
+    			for mapID, _ in pairs (mapIDsWithNames) do
+    				SetMapFiltered(mapID, not anySelected)
     			end
     
 				return MenuResponse.Refresh;
@@ -821,11 +829,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				local eventFilter = mapsFilterSubmenu:CreateCheckbox(mapName, 
 		    		function() return RSConfigDB.GetZoneFiltered(mapID) == nil end, 
 					function()
-						if (RSConfigDB.GetZoneFiltered(mapID)) then
-							RSConfigDB.DeleteZoneFiltered(mapID)
-						else
-							RSConfigDB.SetZoneFiltered(mapID)
-						end
+						SetMapFiltered(mapID, not RSConfigDB.GetZoneFiltered(mapID))
 					end)
 			end
 		end

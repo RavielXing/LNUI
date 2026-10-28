@@ -26,6 +26,7 @@ local RSMap = private.ImportLib("RareScannerMap")
 local RSNpcPOI = private.ImportLib("RareScannerNpcPOI")
 local RSContainerPOI = private.ImportLib("RareScannerContainerPOI")
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
+local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 
 -- Thirdparty
@@ -56,34 +57,83 @@ local function MapByName_Sort(mapIDs)
 	table.sort(mapIDs, comparison)
 end
 
+local explorerContinentOfMap = {}
+
+local function GetExplorerContinentOfMap(mapID)
+	-- It is called for every entity, so the result is cached
+	local continentID = explorerContinentOfMap[mapID]
+	if (continentID == nil) then
+		continentID = false
+
+		-- Dungeons, delves... only appear in their own section, not inside the zone where they are
+		for _, ownContinentID in ipairs(RSConstants.EXPLORER_OWN_SECTION_CONTINENTS) do
+			if (RSMapDB.IsMapInAnyContinent(mapID, { ownContinentID })) then
+				continentID = ownContinentID
+				break
+			end
+		end
+
+		-- Temporary versions of a zone (quests that can't be repeated) don't appear
+		if (not continentID and not RSMapDB.IsHiddenZone(mapID)) then
+			continentID = RSMapDB.GetContinentOfMap(mapID) or false
+		end
+
+		explorerContinentOfMap[mapID] = continentID
+	end
+
+	return continentID or nil
+end
+
+-- A map is available if it has results or it contains maps with results
+local function IsExplorerMapAvailable(continentID, mapID)
+	local mapIDs = currentContinentDropDownValues[continentID]
+	if (not mapIDs) then
+		return false
+	end
+
+	if (RSUtils.Contains(mapIDs, mapID)) then
+		return true
+	end
+
+	for _, listedMapID in ipairs(mapIDs) do
+		if (RSMapDB.IsMapInParentMap(mapID, listedMapID)) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function AddMapDropDownValue(mapID, continentDropDownValuesNotSorted)
+	local continentID = GetExplorerContinentOfMap(mapID)
+	if (continentID) then
+		if (not continentDropDownValuesNotSorted[continentID]) then
+			continentDropDownValuesNotSorted[continentID] = {}
+		end
+		if (not RSUtils.Contains(continentDropDownValuesNotSorted[continentID], mapID)) then
+			table.insert(continentDropDownValuesNotSorted[continentID], mapID)
+		end
+	end
+end
+
 local function AddContinentDropDownValue(entityID, entityInfo, continentDropDownValuesNotSorted, source)
 	if ((source == RSConstants.ITEM_SOURCE.NPC and RSNpcDB.IsInternalNpcMultiZone(entityID)) or (source == RSConstants.ITEM_SOURCE.CONTAINER and RSContainerDB.IsInternalContainerMultiZone(entityID))) then
 		for mapID, _ in pairs (entityInfo.zoneID) do
-			local continentID = RSMapDB.GetContinentOfMap(mapID)
-			if (continentID) then
-				if (not continentDropDownValuesNotSorted[continentID]) then
-					continentDropDownValuesNotSorted[continentID] = {}
-				end
-				if (not RSUtils.Contains(continentDropDownValuesNotSorted[continentID], mapID)) then
-					table.insert(continentDropDownValuesNotSorted[continentID], mapID)
-				end
-			end
+			AddMapDropDownValue(mapID, continentDropDownValuesNotSorted)
 		end
 	else
-		local continentID = RSMapDB.GetContinentOfMap(entityInfo.zoneID)
-		if (continentID) then
-			if (not continentDropDownValuesNotSorted[continentID]) then
-				continentDropDownValuesNotSorted[continentID] = {}
-			end
-			if (not RSUtils.Contains(continentDropDownValuesNotSorted[continentID], entityInfo.zoneID)) then
-				table.insert(continentDropDownValuesNotSorted[continentID], entityInfo.zoneID)
-			end
-		end
+		AddMapDropDownValue(entityInfo.zoneID, continentDropDownValuesNotSorted)
 	end
 end
 
 local function AddEntityContinentDropDownValue(entityID, entityInfo, continentDropDownValuesNotSorted, source)
 	local collectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source]
+
+	-- Ignoring the collectibles every entity is shown
+	if (filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES]) then
+		AddContinentDropDownValue(entityID, entityInfo, continentDropDownValuesNotSorted, source)
+		return
+	end
 
 	local alreadyAdded = false
 	if (not alreadyAdded and filters[RSConstants.EXPLORER_FILTER_DROP_MOUNTS] and collectionsLoot and collectionsLoot[entityID] and RSUtils.GetTableLength(collectionsLoot[entityID][RSConstants.ITEM_TYPE.MOUNT]) > 0) then
@@ -178,7 +228,7 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             local filtered = false
             
             -- Ignore if part of a disabled event
-            if (RSNpcDB.IsDisabledEvent(npcID)) then
+            if (not filters[RSConstants.EXPLORER_FILTER_TYPE_NPC] or RSNpcDB.IsDisabledEvent(npcID)) then
                 filtered = true
             end
             
@@ -208,7 +258,7 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             local filtered = false
             
             -- Ignore if part of a disabled event
-            if (RSContainerDB.IsDisabledEvent(containerID)) then
+            if (not filters[RSConstants.EXPLORER_FILTER_TYPE_CONTAINER] or RSContainerDB.IsDisabledEvent(containerID)) then
                 filtered = true
             end
             
@@ -252,11 +302,19 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             -- Gets players map ID
             local currentPlayerMapID = C_Map.GetBestMapForUnit("player")
             if (currentPlayerMapID) then
-                -- Gets players continent map ID
-                local currentPlayerContinentID = RSMapDB.GetContinentOfMap(currentPlayerMapID, true)
-                if (currentPlayerContinentID and RSUtils.Contains(continentsSorted, currentPlayerContinentID) and RSUtils.Contains(currentContinentDropDownValues[currentPlayerContinentID], currentPlayerMapID)) then
-                    RSConfigDB.SetExplorerContinentMapID(currentPlayerContinentID)
-                    RSConfigDB.SetExplorerMapID(currentPlayerMapID)
+                -- The map of the player, or the first one that contains it with results
+                local candidateMapIDs = { currentPlayerMapID }
+                for _, ancestorMapID in ipairs(RSMapDB.GetMapAncestors(currentPlayerMapID)) do
+                    table.insert(candidateMapIDs, ancestorMapID)
+                end
+
+                for _, candidateMapID in ipairs(candidateMapIDs) do
+                    local candidateContinentID = GetExplorerContinentOfMap(candidateMapID)
+                    if (candidateContinentID and IsExplorerMapAvailable(candidateContinentID, candidateMapID)) then
+                        RSConfigDB.SetExplorerContinentMapID(candidateContinentID)
+                        RSConfigDB.SetExplorerMapID(candidateMapID)
+                        break
+                    end
                 end
             end
         end
@@ -265,7 +323,7 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
         local previousContinentID = RSConfigDB.GetExplorerContinentMapID()
         local previousMapID = RSConfigDB.GetExplorerMapID()
 
-        if (previousContinentID and previousMapID and RSUtils.Contains(continentsSorted, previousContinentID) and RSUtils.Contains(currentContinentDropDownValues[previousContinentID], previousMapID)) then
+        if (previousContinentID and previousMapID and RSUtils.Contains(continentsSorted, previousContinentID) and IsExplorerMapAvailable(previousContinentID, previousMapID)) then
             continentDropDown:GenerateMenu()
             mainFrame:ShowContentPanels()
             mainFrame.ScanRequired:Hide()
@@ -298,11 +356,41 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
     end)
 end
 
+-- While ignoring the missing collectibles the collections filters are shown unchecked and disabled
+local function GetCollectionFilterValue(filterKey)
+	return not filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES] and filters[filterKey]
+end
+
+local function IsCollectionFilterEnabled()
+	return not filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES]
+end
+
 local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)	
 	-- Collections menu
 	local collectionsSubmenu = rootDescription:CreateButton(AL["EXPLORER_FILTER_COLLECTIONS"]);
+
+	-- Ignore missing collectibles
+	local ignoreCollectiblesFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_IGNORE_COLLECTIBLES"],
+		function(filterKey) return filters[filterKey] end,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES)
+	ignoreCollectiblesFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetIgnoreMissingCollectibles(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetIgnoreMissingCollectibles(true)
+			filters[filterKey] = true
+		end
+
+		return MenuResponse.Refresh;
+	end)
+	collectionsSubmenu:CreateDivider()
+
 	local mountsFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_MOUNTS"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey) 
 			-- Overriden by SetResponder
 		end,
@@ -318,9 +406,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 			
 		return MenuResponse.Refresh;
 	end)
+	mountsFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local petsFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_PETS"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -336,9 +425,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 			
 		return MenuResponse.Refresh;
 	end)
+	petsFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local toysFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_TOYS"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -354,9 +444,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 			
 		return MenuResponse.Refresh;
 	end)
+	toysFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local appearancesFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_APPEARANCES"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -376,9 +467,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		
 		return MenuResponse.Refresh;
 	end)
+	appearancesFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local appearancesClassFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_CLASS_APPEARANCES"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -394,10 +486,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		
 		return MenuResponse.Refresh;
 	end)
-	appearancesClassFilter:SetEnabled(function() return RSConfigDB.IsSearchingAppearances() end)
+	appearancesClassFilter:SetEnabled(function() return IsCollectionFilterEnabled() and RSConfigDB.IsSearchingAppearances() end)
 
 	local drakewatcherFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_DRAKEWATCHER"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -413,9 +505,10 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		
 		return MenuResponse.Refresh;
 	end)
+	drakewatcherFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local decorFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_DECOR"], 
-		function(filterKey) return filters[filterKey] end, 
+		GetCollectionFilterValue, 
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -431,13 +524,14 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		
 		return MenuResponse.Refresh;
 	end)
+	decorFilter:SetEnabled(IsCollectionFilterEnabled)
 	
 	local itemGroups = RSCollectionsDB.GetItemGroups()
 	if (itemGroups) then
 		for groupKey, groupName in pairs (itemGroups) do
 			if (RSCollectionsDB.HasGroupItems(groupKey)) then
 				local customFilter = collectionsSubmenu:CreateRadio(string.format(AL["EXPLORER_FILTER_CUSTOM"], groupName), 
-					function(filterKey) return filters[filterKey] end, 
+					GetCollectionFilterValue, 
 					function(filterKey)
 						-- Overriden by SetResponder
 					end,
@@ -453,12 +547,13 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 					
 					return MenuResponse.Refresh;
 				end)
+				customFilter:SetEnabled(IsCollectionFilterEnabled)
 			end
 		end
 	end
 
-	local missingAchievementFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_ACHIEVEMENT"], 
-		function(filterKey) return filters[filterKey] end, 
+	local missingAchievementFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_ACHIEVEMENT"],
+		GetCollectionFilterValue,
 		function(filterKey)
 			-- Overriden by SetResponder
 		end,
@@ -471,13 +566,72 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 			RSConfigDB.SetSearchingMissingAchievementCriteria(true)
 			filters[filterKey] = true
 		end
-		
+
+		return MenuResponse.Refresh;
+	end)
+	missingAchievementFilter:SetEnabled(IsCollectionFilterEnabled)
+
+	-- Entities without missing collectibles
+	local noCollectiblesFilter = collectionsSubmenu:CreateRadio(AL["EXPLORER_FILTER_WITHOUT_COLLECTIBLES"],
+		GetCollectionFilterValue,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES)
+	noCollectiblesFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetShowWithoutCollectibles(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetShowWithoutCollectibles(true)
+			filters[filterKey] = true
+		end
+
+		return MenuResponse.Refresh;
+	end)
+	noCollectiblesFilter:SetEnabled(IsCollectionFilterEnabled)
+
+	-- Type menu
+	local typeSubmenu = rootDescription:CreateButton(AL["EXPLORER_FILTER_TYPE"]);
+	local npcFilter = typeSubmenu:CreateRadio(AL["EXPLORER_FILTER_TYPE_NPC"],
+		function(filterKey) return filters[filterKey] end,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_TYPE_NPC)
+	npcFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetShowNpcs(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetShowNpcs(true)
+			filters[filterKey] = true
+		end
+
+		return MenuResponse.Refresh;
+	end)
+
+	local containerFilter = typeSubmenu:CreateRadio(AL["EXPLORER_FILTER_TYPE_CONTAINER"],
+		function(filterKey) return filters[filterKey] end,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_TYPE_CONTAINER)
+	containerFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetShowContainers(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetShowContainers(true)
+			filters[filterKey] = true
+		end
+
 		return MenuResponse.Refresh;
 	end)
 
 	-- State menu
 	local stateSubmenu = rootDescription:CreateButton(AL["EXPLORER_FILTER_STATE"]);
-	local deadFilter = stateSubmenu:CreateRadio(AL["EXPLORER_FILTER_DEAD"], 
+	local deadFilter = stateSubmenu:CreateRadio("|TInterface/RaidFrame/ReadyCheck-Ready:16|t "..AL["EXPLORER_FILTER_DEAD"],
 		function(filterKey) return filters[filterKey] end, 
 		function(filterKey) 
 			-- Overriden by SetResponder
@@ -495,7 +649,7 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		return MenuResponse.Refresh;
 	end)
 	
-	local filteredFilter = stateSubmenu:CreateRadio(AL["EXPLORER_FILTER_FILTERED"], 
+	local filteredFilter = stateSubmenu:CreateRadio("|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Opaque:16|t "..AL["EXPLORER_FILTER_FILTERED"],
 		function(filterKey) return filters[filterKey] end, 
 		function(filterKey) 
 			-- Overriden by SetResponder
@@ -513,28 +667,78 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 		return MenuResponse.Refresh;
 	end)
 	
-	local noCollectiblesFilter = stateSubmenu:CreateRadio(AL["EXPLORER_FILTER_WITHOUT_COLLECTIBLES"], 
-		function(filterKey) return filters[filterKey] end, 
-		function(filterKey) 
-			-- Overriden by SetResponder
-		end,
-		RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES)
-	noCollectiblesFilter:SetResponder(function(filterKey)
-		if (filters[filterKey]) then
-			RSConfigDB.SetShowWithoutCollectibles(false)
-			filters[filterKey] = nil
-		else
-			RSConfigDB.SetShowWithoutCollectibles(true)
-			filters[filterKey] = true
+end
+
+-- Every map is nested inside the maps that contain it (cave > zone)
+local function BuildMapsTree(mapIDs)
+	local nodes = {}
+	local rootMapIDs = {}
+
+	local function GetNode(mapID)
+		if (not nodes[mapID]) then
+			nodes[mapID] = { mapID = mapID, childMapIDs = {} }
 		end
+		return nodes[mapID]
+	end
+
+	for _, mapID in ipairs(mapIDs) do
+		GetNode(mapID)
+
+		local currentMapID = mapID
+		for _, parentMapID in ipairs(RSMapDB.GetMapAncestors(mapID)) do
+			local parentNode = GetNode(parentMapID)
+			if (not RSUtils.Contains(parentNode.childMapIDs, currentMapID)) then
+				table.insert(parentNode.childMapIDs, currentMapID)
+			end
+			currentMapID = parentMapID
+		end
+
+		if (not RSUtils.Contains(rootMapIDs, currentMapID)) then
+			table.insert(rootMapIDs, currentMapID)
+		end
+	end
+
+	MapByName_Sort(rootMapIDs)
+	return nodes, rootMapIDs
+end
+
+-- A map is marked if it is the selected one or contains it
+local function IsMapNodeSelected(nodes, mapID)
+	if (mapID == RSConfigDB.GetExplorerMapID()) then
+		return true
+	end
+
+	for _, childMapID in ipairs(nodes[mapID].childMapIDs) do
+		if (IsMapNodeSelected(nodes, childMapID)) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function AddMapToMenu(parentDescription, nodes, mapID, continentID, dropDown)
+	local description = parentDescription:CreateRadio(RSMapDB.GetMapName(mapID) or tostring(mapID), 
+		function(mapID) return IsMapNodeSelected(nodes, mapID) end, 
+		function(mapID) 
+			RSConfigDB.SetExplorerContinentMapID(continentID)
+			RSConfigDB.SetExplorerMapID(mapID)
 			
-		return MenuResponse.Refresh;
-	end)
+			-- Refresh list
+			dropDown:GetParent().mainFrame.RareNPCList:RefreshDataProvider()
+		end,
+		mapID)
+
+	-- Otherwise the menu doesn't close when selecting a map that has maps inside
+	description:SetShouldRespondIfSubmenu(true)
+
+	MapByName_Sort(nodes[mapID].childMapIDs)
+	for _, childMapID in ipairs(nodes[mapID].childMapIDs) do
+		AddMapToMenu(description, nodes, childMapID, continentID, dropDown)
+	end
 end
 
 local function ContinentDropDownMenu_SetupMenu(dropDown, rootDescription)
-	local collectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()[RSConstants.ITEM_SOURCE.NPC]
-	
 	local continentsSorted = { }
    	for continentID, _ in pairs(currentContinentDropDownValues) do
    		table.insert(continentsSorted, continentID)
@@ -551,23 +755,9 @@ local function ContinentDropDownMenu_SetupMenu(dropDown, rootDescription)
 				continentID)
 				
 			-- Maps submenu
-			for mapContinentID, mapIDs in pairs(currentContinentDropDownValues) do
-				if (continentID == mapContinentID) then
-					for _, mapID in ipairs (mapIDs) do
-						local mapName = RSMapDB.GetMapName(mapID)
-						
-						continentSubmenu:CreateRadio(mapName, 
-							function(mapID) return mapID == RSConfigDB.GetExplorerMapID() end, 
-							function(mapID) 
-								RSConfigDB.SetExplorerContinentMapID(continentID)
-			  					RSConfigDB.SetExplorerMapID(mapID)
-			  					
-			  					-- Refresh list
-			  					dropDown:GetParent().mainFrame.RareNPCList:RefreshDataProvider()
-							end,
-							mapID)
-			  		end
-				end
+			local nodes, rootMapIDs = BuildMapsTree(currentContinentDropDownValues[continentID])
+			for _, mapID in ipairs(rootMapIDs) do
+				AddMapToMenu(continentSubmenu, nodes, mapID, continentID, dropDown)
 			end
   		end
 	end
@@ -703,14 +893,24 @@ local function ToggleButtonTexture(activeTextures, texture, hasMissingType)
 	end
 end
 
-local function ToggleEntityState(element, elementData)
-	if (elementData.dead) then
-		element.Name:SetTextColor(0, 1, 1, 1)
-	elseif (elementData.filtered) then
-		element.Name:SetTextColor(0.83, 0.83, 0.83, 1)
+local COMPLETED_ICON = "|TInterface/RaidFrame/ReadyCheck-Ready:16|t "
+
+local function SetEntityName(element, elementData)
+	-- Completed icon in front of the name
+	local prefix = elementData.dead and COMPLETED_ICON or ""
+	element.Name:SetText(prefix .. elementData.name)
+	if (elementData.isContainer) then
+		element.Name:SetTextColor(1, 1, 1, 1)
 	else
 		element.Name:SetTextColor(1, 0.85, 0, 1)
 	end
+end
+
+local function ToggleEntityState(element, elementData)
+	SetEntityName(element, elementData)
+
+	-- Filtered icon above the name
+	element.StateIcon:SetShown(elementData.filtered)
 	
 	if (elementData.filtered) then
 		if (elementData.isNpc) then
@@ -756,8 +956,6 @@ function RSExplorerRareList:OnElementInitialize(element, elementData)
 	else
 		element.Selected:Hide()
 	end
-	
-	element.Name:SetText(elementData.name)
 	
 	if (elementData.isContainer) then
 		element.PortraitFrame.Treasure:Show()
@@ -898,6 +1096,15 @@ local function AddIcon(icon, texture, x, y, r, g, b)
 	icon:Show()
 end
 
+-- Information of the entity in the map, or in the subzone of the map where it is (if it has only one zone)
+local function GetEntityInfoInMap(isNpc, entityID, mapID)
+	if (isNpc) then
+		return RSNpcDB.GetInternalNpcInfoByMapID(entityID, mapID) or (RSNpcDB.IsInternalNpcMonoZone(entityID) and RSNpcDB.GetInternalNpcInfo(entityID)) or nil
+	end
+
+	return RSContainerDB.GetInternalContainerInfoByMapID(entityID, mapID) or (RSContainerDB.IsInternalContainerMonoZone(entityID) and RSContainerDB.GetInternalContainerInfo(entityID)) or nil
+end
+
 function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
     local element = self.scrollView:FindFrame(elementData);
     
@@ -914,19 +1121,20 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
    	end
     
     local mainFrame = self:GetParent()	
-	local internalInfo = {}
-	if (elementData.isNpc) then
-		internalInfo = RSNpcDB.GetInternalNpcInfoByMapID(elementData.entityID, self.mapID)
-	else
-		internalInfo = RSContainerDB.GetInternalContainerInfoByMapID(elementData.entityID, self.mapID)
+	local internalInfo = GetEntityInfoInMap(elementData.isNpc, elementData.entityID, self.mapID)
+	if (not internalInfo) then
+		return
 	end
-	
+
+	-- The map where the entity is, that can be a subzone of the selected one
+	local entityMapID = type(internalInfo.zoneID) == "number" and internalInfo.zoneID or self.mapID
+
 	-- Name
 	mainFrame.RareInfo.Name:SetText(elementData.name)
-	
+
 	-- Map
 	local mapFrame = mainFrame.RareInfo.Map
-	RSExplorerLoadMap(self.mapID, mapFrame)
+	RSExplorerLoadMap(entityMapID, mapFrame)
 	
 	-- Icons / Spawning points
 	mapFrame.overlayIconsPool:ReleaseAll()
@@ -944,9 +1152,9 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
 	mapFrame.iconsPool:ReleaseAll()
 	local entityPOI
 	if (elementData.isNpc) then
-		entityPOI = RSNpcPOI.GetNpcPOI(elementData.entityID, self.mapID, internalInfo, RSGeneralDB.GetAlreadyFoundEntity(elementData.entityID, RSConstants.NPC_VIGNETTE))
+		entityPOI = RSNpcPOI.GetNpcPOI(elementData.entityID, entityMapID, internalInfo,RSGeneralDB.GetAlreadyFoundEntity(elementData.entityID, RSConstants.NPC_VIGNETTE))
 	else
-		entityPOI = RSContainerPOI.GetContainerPOI(elementData.entityID, self.mapID, internalInfo, RSGeneralDB.GetAlreadyFoundEntity(elementData.entityID, RSConstants.CONTAINER_VIGNETTE))
+		entityPOI = RSContainerPOI.GetContainerPOI(elementData.entityID, entityMapID, internalInfo,RSGeneralDB.GetAlreadyFoundEntity(elementData.entityID, RSConstants.CONTAINER_VIGNETTE))
 	end
 	
 	if (entityPOI) then
@@ -976,6 +1184,9 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
 	self:AddItems(elementData, mainFrame.RareInfo.Appearances, RSConstants.ITEM_TYPE.APPEARANCE)
 	self:AddItems(elementData, mainFrame.RareInfo.Decor, RSConstants.ITEM_TYPE.DECOR)
 	
+	-- Loot list with drop chances
+	mainFrame.RareLoot:Refresh(elementData)
+
 	-- Refresh internal loot grid
 	mainFrame.RareInfo.Custom.grid = nil
 	
@@ -993,6 +1204,12 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
 end
 
 function RSExplorerRareList:AddEntityToDataProvider(entityID, entityInfo, entityName, source)
+	-- Ignoring the collectibles every entity is shown
+	if (filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES]) then
+		self:AddToDataProvider(entityID, entityInfo, entityName, source)
+		return
+	end
+
 	local collectionsLoot = RSCollectionsDB.GetAllEntitiesCollectionsLoot()[source]
 	local alreadyAdded = false
 	
@@ -1159,8 +1376,9 @@ function RSExplorerRareList:RefreshDataProvider()
 	
 	-- Load rare NPC list
 	for npcID, npcName in pairs(RSNpcDB.GetAllNpcNames()) do
-		if (RSNpcDB.IsInternalNpcInMap(npcID, self.mapID, false, true)) then
-			local npcInfo = RSNpcDB.GetInternalNpcInfoByMapID(npcID, self.mapID)
+		if (filters[RSConstants.EXPLORER_FILTER_TYPE_NPC] and RSNpcDB.IsInternalNpcInMap(npcID, self.mapID, true, true)) then
+			-- A NPC of one zone in a subzone of the selected map is not found by mapID
+			local npcInfo = GetEntityInfoInMap(true, npcID, self.mapID)
 			
 			if (npcInfo and npcInfo.displayID) then
 				local filtered = false
@@ -1185,8 +1403,8 @@ function RSExplorerRareList:RefreshDataProvider()
 	
 	-- Load container list
 	for containerID, _ in pairs(RSContainerDB.GetAllInternalContainerInfo()) do
-		if (RSContainerDB.IsInternalContainerInMap(containerID, self.mapID, false, true)) then
-			local containerInfo = RSContainerDB.GetInternalContainerInfoByMapID(containerID, self.mapID)
+		if (filters[RSConstants.EXPLORER_FILTER_TYPE_CONTAINER] and RSContainerDB.IsInternalContainerInMap(containerID, self.mapID, true, true)) then
+			local containerInfo = GetEntityInfoInMap(false, containerID, self.mapID)
 			
 			if (containerInfo) then
 				local filtered = false
@@ -1354,6 +1572,508 @@ function RSExplorerRareInfoLootItem_OnClick(self, button)
 			ChatEdit_LinkItem(self.itemID, item:GetItemLink())
 		end
 	end)
+end
+
+-----------------------------------------------------
+-- Rare loot list (with drop chances)
+-----------------------------------------------------
+
+RSExplorerRareLoot = { };
+
+local function RSExplorerRareLoot_Sort(e1, e2)
+	-- Order by quality
+	if (e1.quality ~= e2.quality) then
+		return e1.quality > e2.quality
+	end
+
+	-- Then by drop chance
+	if (e1.chance ~= e2.chance) then
+		return e1.chance > e2.chance
+	end
+
+	-- Otherwise by name
+	return strcmputf8i(e1.name, e2.name) < 0
+end
+
+function RSExplorerRareLoot:IsItemShown(item)
+	if (RSConfigDB.IsExplorerLootQualityHidden(item.quality)) then
+		return false
+	end
+
+	-- Equipment that doesn't improve what the player wears
+	if (RSConfigDB.IsExplorerLootHideNonUpgrades() and item.isGear and not item.upgrade) then
+		return false
+	end
+
+	if (RSConfigDB.IsExplorerLootOnlyEquipable() and not item.isEquipable) then
+		return false
+	end
+
+	if (RSConfigDB.IsExplorerLootOnlyUsable() and not item.isUsable) then
+		return false
+	end
+
+	if (RSConfigDB.IsExplorerLootOnlyMyLevel() and not item.isMyLevel) then
+		return false
+	end
+
+	if (not RSConfigDB.IsExplorerLootShowFiltered() and RSConfigDB.GetItemFiltered(item.itemID)) then
+		return false
+	end
+
+	-- Drop chance range
+	local minChance = RSConfigDB.GetExplorerLootMinChance()
+	if (minChance and item.chance < minChance) then
+		return false
+	end
+
+	local maxChance = RSConfigDB.GetExplorerLootMaxChance()
+	if (maxChance and item.chance > maxChance) then
+		return false
+	end
+
+	if (self.searchText ~= "" and not strfind(strlower(item.name), self.searchText, 1, true)) then
+		return false
+	end
+
+	return not RSConfigDB.IsExplorerLootCategoryHidden(item.classID .. "-" .. item.subClassID)
+end
+
+function RSExplorerRareLoot:ApplyFilters()
+	self.dataProvider:Flush()
+
+	local shownItems = {}
+	for _, item in ipairs(self.items) do
+		if (self:IsItemShown(item)) then
+			tinsert(shownItems, item)
+		end
+	end
+
+	self.dataProvider:InsertTable(shownItems)
+	self:UpdateFilterAllCheck()
+end
+
+-- The header check is marked when every item shown in the list is filtered individually
+function RSExplorerRareLoot:UpdateFilterAllCheck()
+	local allFiltered = false
+	for _, item in self.dataProvider:Enumerate() do
+		if (not RSConfigDB.GetItemFiltered(item.itemID)) then
+			allFiltered = false
+			break
+		end
+		allFiltered = true
+	end
+
+	self.FilterAllCheck:SetChecked(allFiltered)
+end
+
+-- Filters (or unfilters) individually all the items shown in the list
+function RSExplorerRareLoot:SetAllShownItemsFiltered(filtered)
+	for _, item in self.dataProvider:Enumerate() do
+		RSConfigDB.SetItemFiltered(item.itemID, filtered)
+	end
+
+	if (filtered and not RSConfigDB.IsExplorerLootShowFiltered()) then
+		self:ApplyFilters()
+	else
+		-- Nothing is added or removed, so the list keeps its scroll
+		self.scrollBox:ForEachFrame(function(element)
+			element.FilterCheck:SetChecked(filtered)
+		end)
+		self:UpdateFilterAllCheck()
+	end
+end
+
+function RSExplorerRareLoot:SetupFilterMenu(rootDescription)
+	-- Quality
+	local qualitySubmenu = rootDescription:CreateButton(AL["EXPLORER_LOOT_FILTER_QUALITY"])
+	for quality = Enum.ItemQuality.Poor, Enum.ItemQuality.Heirloom do
+		local name = ITEM_QUALITY_COLORS[quality].color:WrapTextInColorCode(private.ITEM_QUALITY[quality])
+		local qualityFilter = qualitySubmenu:CreateCheckbox(name,
+			function() return not RSConfigDB.IsExplorerLootQualityHidden(quality) end,
+			function()
+				-- Overriden by SetResponder
+			end)
+		qualityFilter:SetResponder(function()
+			RSConfigDB.SetExplorerLootQualityHidden(quality, not RSConfigDB.IsExplorerLootQualityHidden(quality))
+			self:ApplyFilters()
+			return MenuResponse.Refresh;
+		end)
+	end
+
+	-- Category / subcategory
+	local categorySubmenu = rootDescription:CreateButton(AL["EXPLORER_LOOT_FILTER_CATEGORY"])
+	local classIDs = {}
+	for classID, _ in pairs(private.ITEM_CLASSES) do
+		tinsert(classIDs, classID)
+	end
+	sort(classIDs)
+
+	for _, classID in ipairs(classIDs) do
+		local subClassKeys = {}
+		for _, subClassID in ipairs(private.ITEM_CLASSES[classID]) do
+			if (C_Item.GetItemSubClassInfo(classID, subClassID)) then
+				tinsert(subClassKeys, classID .. "-" .. subClassID)
+			end
+		end
+
+		-- The main category selects/unselects all its subcategories
+		local classFilter = categorySubmenu:CreateCheckbox(C_Item.GetItemClassInfo(classID),
+			function()
+				for _, key in ipairs(subClassKeys) do
+					if (RSConfigDB.IsExplorerLootCategoryHidden(key)) then
+						return false
+					end
+				end
+				return true
+			end,
+			function()
+				-- Overriden by SetResponder
+			end)
+		classFilter:SetResponder(function()
+			local anyHidden = false
+			for _, key in ipairs(subClassKeys) do
+				anyHidden = anyHidden or RSConfigDB.IsExplorerLootCategoryHidden(key)
+			end
+
+			for _, key in ipairs(subClassKeys) do
+				RSConfigDB.SetExplorerLootCategoryHidden(key, not anyHidden)
+			end
+			self:ApplyFilters()
+			return MenuResponse.Refresh;
+		end)
+
+		for _, subClassID in ipairs(private.ITEM_CLASSES[classID]) do
+			local subClassName = C_Item.GetItemSubClassInfo(classID, subClassID)
+			if (subClassName) then
+				local key = classID .. "-" .. subClassID
+				local subClassFilter = classFilter:CreateCheckbox(subClassName,
+					function() return not RSConfigDB.IsExplorerLootCategoryHidden(key) end,
+					function()
+						-- Overriden by SetResponder
+					end)
+				subClassFilter:SetResponder(function()
+					RSConfigDB.SetExplorerLootCategoryHidden(key, not RSConfigDB.IsExplorerLootCategoryHidden(key))
+					self:ApplyFilters()
+					return MenuResponse.Refresh;
+				end)
+			end
+		end
+	end
+
+	-- Lower item level
+	local lowerIlvlFilter = rootDescription:CreateCheckbox(AL["EXPLORER_LOOT_FILTER_LOWER_ILVL"],
+		function() return RSConfigDB.IsExplorerLootHideNonUpgrades() end,
+		function()
+			-- Overriden by SetResponder
+		end)
+	lowerIlvlFilter:SetResponder(function()
+		RSConfigDB.SetExplorerLootHideNonUpgrades(not RSConfigDB.IsExplorerLootHideNonUpgrades())
+		self:ApplyFilters()
+		return MenuResponse.Refresh;
+	end)
+
+	-- Is equipable
+	local equipableFilter = rootDescription:CreateCheckbox(AL["EXPLORER_LOOT_FILTER_EQUIPABLE"],
+		function() return RSConfigDB.IsExplorerLootOnlyEquipable() end,
+		function()
+			-- Overriden by SetResponder
+		end)
+	equipableFilter:SetResponder(function()
+		RSConfigDB.SetExplorerLootOnlyEquipable(not RSConfigDB.IsExplorerLootOnlyEquipable())
+		self:ApplyFilters()
+		return MenuResponse.Refresh;
+	end)
+
+	-- Is usable
+	local usableFilter = rootDescription:CreateCheckbox(AL["EXPLORER_LOOT_FILTER_USABLE"],
+		function() return RSConfigDB.IsExplorerLootOnlyUsable() end,
+		function()
+			-- Overriden by SetResponder
+		end)
+	usableFilter:SetResponder(function()
+		RSConfigDB.SetExplorerLootOnlyUsable(not RSConfigDB.IsExplorerLootOnlyUsable())
+		self:ApplyFilters()
+		return MenuResponse.Refresh;
+	end)
+
+	-- Is my level
+	local myLevelFilter = rootDescription:CreateCheckbox(AL["EXPLORER_LOOT_FILTER_MY_LEVEL"],
+		function() return RSConfigDB.IsExplorerLootOnlyMyLevel() end,
+		function()
+			-- Overriden by SetResponder
+		end)
+	myLevelFilter:SetResponder(function()
+		RSConfigDB.SetExplorerLootOnlyMyLevel(not RSConfigDB.IsExplorerLootOnlyMyLevel())
+		self:ApplyFilters()
+		return MenuResponse.Refresh;
+	end)
+
+	-- Show filtered items
+	local showFilteredFilter = rootDescription:CreateCheckbox(AL["EXPLORER_LOOT_FILTER_SHOW_FILTERED"],
+		function() return RSConfigDB.IsExplorerLootShowFiltered() end,
+		function()
+			-- Overriden by SetResponder
+		end)
+	showFilteredFilter:SetResponder(function()
+		RSConfigDB.SetExplorerLootShowFiltered(not RSConfigDB.IsExplorerLootShowFiltered())
+		self:ApplyFilters()
+		return MenuResponse.Refresh;
+	end)
+
+	-- Drop chance range
+	local function AddChanceBox(label, getter, setter)
+		local row = rootDescription:CreateTemplate("RSExplorerLootChanceFilterTemplate")
+		row:AddInitializer(function(frame)
+			frame.Label:SetText(label)
+			local value = getter()
+			frame.Value:SetText(value and tostring(value) or "")
+			frame.Value:SetScript("OnTextChanged", function(editBox, userInput)
+				if (userInput) then
+					-- Only digits and one decimal separator (dot or comma) are allowed
+					local text = editBox:GetText()
+					local clean = text:gsub("[^%d%.,]", "")
+					local separatorPos = clean:find("[%.,]")
+					if (separatorPos) then
+						clean = clean:sub(1, separatorPos) .. clean:sub(separatorPos + 1):gsub("[%.,]", "")
+					end
+					if (clean ~= text) then
+						local cursor = editBox:GetCursorPosition()
+						editBox:SetText(clean)
+						editBox:SetCursorPosition(math.max(0, cursor - (#text - #clean)))
+					end
+
+					-- Empty or invalid text means no limit
+					local number = tonumber((editBox:GetText():gsub(",", ".")))
+					setter(number and math.max(0, math.min(100, number)) or nil)
+					self:ApplyFilters()
+				end
+			end)
+			frame.Value:SetScript("OnEnterPressed", function(editBox)
+				editBox:ClearFocus()
+			end)
+		end)
+	end
+
+	AddChanceBox(AL["EXPLORER_LOOT_FILTER_CHANCE_MIN"], RSConfigDB.GetExplorerLootMinChance, RSConfigDB.SetExplorerLootMinChance)
+	AddChanceBox(AL["EXPLORER_LOOT_FILTER_CHANCE_MAX"], RSConfigDB.GetExplorerLootMaxChance, RSConfigDB.SetExplorerLootMaxChance)
+end
+
+function RSExplorerRareLoot:Initialize(mainFrame)
+	self.mainFrame = mainFrame
+	self.scrollView = CreateScrollBoxListLinearView();
+	self.scrollView:SetElementInitializer("RSExplorerLootListButtonTemplate", GenerateClosure(self.OnElementInitialize, self));
+	ScrollUtil.InitScrollBoxListWithScrollBar(self.scrollBox, self.scrollBar, self.scrollView);
+
+	self.dataProvider = CreateDataProvider()
+	self.dataProvider:SetSortComparator(RSExplorerRareLoot_Sort)
+	self.scrollBox:SetDataProvider(self.dataProvider);
+	self.items = {}
+	self.searchText = ""
+	self.SearchBox:HookScript("OnTextChanged", function(searchBox)
+		self.searchText = strlower(strtrim(searchBox:GetText()))
+		self:ApplyFilters()
+	end)
+	self.FilterAllCheck.tooltip = AL["EXPLORER_LOOT_FILTER_ALL_DESC"]
+	self.FilterAllCheck:SetScript("OnEnter", function(check)
+		self.mainFrame:ShowTooltip(check)
+	end)
+	self.FilterAllCheck:SetScript("OnLeave", function(check)
+		self.mainFrame:HideTooltip(check)
+	end)
+	self.FilterAllCheck:SetScript("OnClick", function(check)
+		self:SetAllShownItemsFiltered(check:GetChecked())
+	end)
+	self.FilterDropDown:SetText(AL["EXPLORER_FILTERS"])
+	self.FilterDropDown:SetupMenu(function(dropDown, rootDescription)
+		self:SetupFilterMenu(rootDescription)
+	end)
+end
+
+-- Tooltips used to compare items with the equipped ones
+local function EnsureCompareTooltips(tooltip)
+	if (not tooltip.shoppingTooltips) then
+		local compare1 = CreateFrame("GameTooltip", "RSExplorerCompareTooltip1", tooltip, "ShoppingTooltipTemplate")
+		local compare2 = CreateFrame("GameTooltip", "RSExplorerCompareTooltip2", tooltip, "ShoppingTooltipTemplate")
+		compare1:SetFrameStrata(tooltip:GetFrameStrata())
+		compare2:SetFrameStrata(tooltip:GetFrameStrata())
+		compare1:SetFrameLevel(tooltip:GetFrameLevel())
+		compare2:SetFrameLevel(tooltip:GetFrameLevel())
+		tooltip.shoppingTooltips = { compare1, compare2 }
+	end
+end
+
+-- Equipment slots where each inventory type can be equipped
+local EQUIP_SLOTS = {
+	INVTYPE_HEAD = { 1 },
+	INVTYPE_NECK = { 2 },
+	INVTYPE_SHOULDER = { 3 },
+	INVTYPE_CHEST = { 5 },
+	INVTYPE_ROBE = { 5 },
+	INVTYPE_WAIST = { 6 },
+	INVTYPE_LEGS = { 7 },
+	INVTYPE_FEET = { 8 },
+	INVTYPE_WRIST = { 9 },
+	INVTYPE_HAND = { 10 },
+	INVTYPE_FINGER = { 11, 12 },
+	INVTYPE_TRINKET = { 13, 14 },
+	INVTYPE_CLOAK = { 15 },
+	INVTYPE_WEAPON = { 16, 17 },
+	INVTYPE_2HWEAPON = { 16 },
+	INVTYPE_WEAPONMAINHAND = { 16 },
+	INVTYPE_RANGED = { 16 },
+	INVTYPE_RANGEDRIGHT = { 16 },
+	INVTYPE_WEAPONOFFHAND = { 17 },
+	INVTYPE_SHIELD = { 17 },
+	INVTYPE_HOLDABLE = { 17 },
+}
+
+-- Cheap check (no tooltips): the item level is higher than the equipped one of the same type
+local function IsUpgrade(itemID, itemLink)
+	local _, _, _, equipLoc, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+	local slots = EQUIP_SLOTS[equipLoc]
+	if (not slots) then
+		return false
+	end
+
+	local itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink)
+	if (not itemLevel) then
+		return false
+	end
+
+	local lowestEquippedLevel
+	for _, slot in ipairs(slots) do
+		local equippedLink = GetInventoryItemLink("player", slot)
+		if (equippedLink) then
+			-- Only compares with items of the same type (cloth with cloth, swords with swords...)
+			local _, _, _, _, _, equippedClassID, equippedSubClassID = C_Item.GetItemInfoInstant(equippedLink)
+			if (equippedClassID == classID and equippedSubClassID == subClassID) then
+				local equippedLevel = C_Item.GetDetailedItemLevelInfo(equippedLink) or 0
+				if (not lowestEquippedLevel or equippedLevel < lowestEquippedLevel) then
+					lowestEquippedLevel = equippedLevel
+				end
+			end
+		-- Empty slots count only for items that don't need proficiency (jewelry, cloaks, trinkets)
+		elseif (classID == 4 and (subClassID == 0 or equipLoc == "INVTYPE_CLOAK")) then
+			return true
+		end
+	end
+
+	return lowestEquippedLevel ~= nil and itemLevel > lowestEquippedLevel
+end
+
+function RSExplorerRareLoot:OnElementInitialize(element, elementData)
+	local _, _, _, _, icon = C_Item.GetItemInfoInstant(elementData.itemID)
+	element.Icon:SetTexture(icon)
+	element.Name:SetText(ITEM_QUALITY_COLORS[elementData.quality].color:WrapTextInColorCode(elementData.name))
+	element.Upgrade:SetShown(elementData.upgrade)
+
+	-- Individual filter (the same used by the world map tooltips)
+	local filterCheck = element.FilterCheck
+	filterCheck.tooltip = AL["EXPLORER_LOOT_FILTER_ITEM_DESC"]
+	filterCheck:SetChecked(RSConfigDB.GetItemFiltered(elementData.itemID))
+	filterCheck:SetScript("OnEnter", function(check)
+		self.mainFrame:ShowTooltip(check)
+	end)
+	filterCheck:SetScript("OnLeave", function(check)
+		self.mainFrame:HideTooltip(check)
+	end)
+	filterCheck:SetScript("OnClick", function(check)
+		RSConfigDB.SetItemFiltered(elementData.itemID, check:GetChecked())
+
+		-- Only the clicked item is removed, so the list keeps its scroll
+		if (check:GetChecked() and not RSConfigDB.IsExplorerLootShowFiltered()) then
+			self.dataProvider:Remove(elementData)
+		end
+		self:UpdateFilterAllCheck()
+	end)
+	if (elementData.chance > 0) then
+		element.Chance:SetText(elementData.chance .. "%")
+	else
+		element.Chance:SetText("")
+	end
+
+	element:SetScript("OnEnter", function(element)
+		local tooltip = self.mainFrame.Tooltip
+		EnsureCompareTooltips(tooltip)
+		tooltip:SetOwner(element, "ANCHOR_LEFT")
+		tooltip:SetHyperlink(elementData.link)
+		tooltip:Show()
+
+		-- Comparison with the equipped items while holding shift
+		element:RegisterEvent("MODIFIER_STATE_CHANGED")
+		if (IsShiftKeyDown()) then
+			GameTooltip_ShowCompareItem(tooltip)
+		end
+	end);
+	element:SetScript("OnLeave", function(element)
+		element:UnregisterEvent("MODIFIER_STATE_CHANGED")
+		local tooltip = self.mainFrame.Tooltip
+		EnsureCompareTooltips(tooltip)
+		GameTooltip_HideShoppingTooltips(tooltip)
+		tooltip:Hide()
+	end);
+	element:SetScript("OnEvent", function(_, event, key, down)
+		local tooltip = self.mainFrame.Tooltip
+		if (event == "MODIFIER_STATE_CHANGED" and (key == "LSHIFT" or key == "RSHIFT") and tooltip:IsShown()) then
+			if (down == 1) then
+				GameTooltip_ShowCompareItem(tooltip)
+			else
+				GameTooltip_HideShoppingTooltips(tooltip)
+			end
+		end
+	end);
+	element:SetScript("OnClick", function()
+		if (IsControlKeyDown()) then
+			DressUpLink(elementData.link)
+		elseif (IsShiftKeyDown()) then
+			ChatEdit_LinkItem(elementData.itemID, elementData.link)
+		end
+	end);
+end
+
+function RSExplorerRareLoot:Refresh(elementData)
+	self.items = {}
+	self.dataProvider:Flush()
+
+	local itemIDs
+	local chances = {}
+	if (elementData.isNpc) then
+		itemIDs = RSNpcDB.GetNpcLoot(elementData.entityID)
+		chances = RSNpcDB.GetNpcLootChance(elementData.entityID) or {}
+	else
+		itemIDs = RSContainerDB.GetContainerLoot(elementData.entityID)
+		chances = RSContainerDB.GetContainerLootChance(elementData.entityID) or {}
+	end
+
+	if (not itemIDs) then
+		return
+	end
+
+	-- Items info can be not cached yet, so the list is filled when all of them are loaded
+	local request = (self.request or 0) + 1
+	self.request = request
+	local pending = #itemIDs
+	local items = {}
+	for _, itemID in ipairs(itemIDs) do
+		local item = Item:CreateFromItemID(itemID)
+		item:ContinueOnItemLoad(function()
+			local _, _, _, equipLoc, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+			local name = item:GetItemName()
+			local link = item:GetItemLink()
+			local restrictions = RSTooltipScanners.GetItemRestrictions(itemID)
+
+			-- Items without data in the client cannot be shown
+			if (name and link and classID) then
+				tinsert(items, { itemID = itemID, name = name, link = link, quality = item:GetItemQuality() or 1, chance = tonumber(chances[itemID]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE, classID = classID, subClassID = subClassID, isGear = EQUIP_SLOTS[equipLoc] ~= nil, isEquipable = restrictions.isEquipable, isUsable = restrictions.isUsable, isMyLevel = restrictions.isMyLevel, upgrade = IsUpgrade(itemID, link) })
+			end
+			pending = pending - 1
+			if (pending == 0 and self.request == request) then
+				self.items = items
+				self:ApplyFilters()
+			end
+		end)
+	end
 end
 
 -----------------------------------------------------
@@ -1902,9 +2622,13 @@ end
 -- Explorer main frame
 -----------------------------------------------------
 
+local LOOT_PANEL_WIDTH = 270
+local LOOT_PANEL_ANIMATION_DURATION = 0.25
+
 RSExplorerMixin = { };
 
 function RSExplorerMixin:OnLoad()
+	self.collapsedWidth = self:GetWidth() - LOOT_PANEL_WIDTH
 	self.lootItemsPool = CreateFramePool("Button", self.RareInfo, "RSExplorerRareInfoLootItemTemplate");
 	self.RareInfo.Mounts.Texture:SetTexture("Interface\\AddOns\\RareScanner\\Media\\Textures\\MountsCorner.blp")
 	self.RareInfo.Mounts.Texture:SetVertexColor(1,1,1,0.5)
@@ -1951,8 +2675,63 @@ function RSExplorerMixin:ShowCustomLootPanels()
 	end
 end
 
+function RSExplorerMixin:UpdateLootButton()
+	local button = self.Filters.ToggleLootButton
+	if (self.lootCollapsed) then
+		button.Arrow:SetAtlas("common-icon-forwardarrow")
+		button.tooltip = AL["EXPLORER_SHOW_LOOT"]
+	else
+		button.Arrow:SetAtlas("common-icon-backarrow")
+		button.tooltip = AL["EXPLORER_HIDE_LOOT"]
+	end
+end
+
+-- Shrinks/expands the window keeping its left side in place and fades the loot panel
+function RSExplorerMixin:ToggleLootPanel()
+	self.lootCollapsed = not self.lootCollapsed
+	RSConfigDB.SetExplorerLootCollapsed(self.lootCollapsed)
+	self:UpdateLootButton()
+
+	if (not self.animationFrame) then
+		self.animationFrame = CreateFrame("Frame", nil, self)
+	end
+
+	local expand = not self.lootCollapsed
+	local startProgress = self.lootProgress or 1
+	local endProgress = expand and 1 or 0
+	local startWidth = self:GetWidth()
+	local collapsedWidth = self.collapsedWidth
+	local point, relativeTo, relativePoint, x, y = self:GetPoint()
+	local elapsed = 0
+
+	if (expand and self.RareInfo:IsShown()) then
+		self.RareLoot:Show()
+	end
+
+	self.animationFrame:SetScript("OnUpdate", function(_, delta)
+		elapsed = elapsed + delta
+		local t = math.min(elapsed / LOOT_PANEL_ANIMATION_DURATION, 1)
+		t = t * t * (3 - 2 * t)
+
+		local progress = startProgress + (endProgress - startProgress) * t
+		local width = collapsedWidth + LOOT_PANEL_WIDTH * progress
+		self.lootProgress = progress
+		self:SetWidth(width)
+		self:SetPoint(point, relativeTo, relativePoint, x + (width - startWidth) / 2, y)
+		self.RareLoot:SetAlpha(progress)
+
+		if (elapsed >= LOOT_PANEL_ANIMATION_DURATION) then
+			self.animationFrame:SetScript("OnUpdate", nil)
+			if (not expand) then
+				self.RareLoot:Hide()
+			end
+		end
+	end)
+end
+
 function RSExplorerMixin:HideContentPanels()
 	self.RareInfo:Hide()
+	self.RareLoot:Hide()
 	self.RareNPCList:Hide()
 	self.Filters:Hide()
 	self.Control:Hide()
@@ -1960,6 +2739,9 @@ end
 
 function RSExplorerMixin:ShowContentPanels()
 	self.RareInfo:Show()
+	if (not self.lootCollapsed) then
+		self.RareLoot:Show()
+	end
 	self.RareNPCList:Show()
 	self.Filters:Show()
 	self.Control:Show()
@@ -1975,17 +2757,34 @@ function RSExplorerMixin:Initialize()
 	filters[RSConstants.EXPLORER_FILTER_DROP_DECOR] = RSConfigDB.IsSearchingDecors()
 	filters[RSConstants.EXPLORER_FILTER_ACHIEVEMENT_CRITERIA] = RSConfigDB.IsSearchingMissingAchievementCriteria()
 	filters[RSConstants.EXPLORER_FILTER_DEAD] = RSConfigDB.IsShowDead()
+	filters[RSConstants.EXPLORER_FILTER_TYPE_NPC] = RSConfigDB.IsShowNpcs()
+	filters[RSConstants.EXPLORER_FILTER_TYPE_CONTAINER] = RSConfigDB.IsShowContainers()
 	filters[RSConstants.EXPLORER_FILTER_FILTERED] = RSConfigDB.IsShowFiltered()
 	filters[RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES] = RSConfigDB.IsShowWithoutCollectibles()
+	filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES] = RSConfigDB.IsIgnoreMissingCollectibles()
 	
 	for groupKey, _ in pairs(RSCollectionsDB.GetItemGroups()) do
 		filters[string.format(RSConstants.EXPLORER_FILTER_DROP_CUSTOM, groupKey)] = RSConfigDB.IsSearchingCustom(groupKey)
 	end
 	
+	-- Restores the loot panel state (without animation)
+	self.lootCollapsed = RSConfigDB.IsExplorerLootCollapsed()
+	if (self.lootCollapsed) then
+		local startWidth = self:GetWidth()
+		local point, relativeTo, relativePoint, x, y = self:GetPoint()
+		self.lootProgress = 0
+		self:SetWidth(self.collapsedWidth)
+		self:SetPoint(point, relativeTo, relativePoint, x + (self.collapsedWidth - startWidth) / 2, y)
+		self.RareLoot:SetAlpha(0)
+		self.RareLoot:Hide()
+	end
+
 	self.RareNPCList:Initialize(self);
+	self.RareLoot:Initialize(self);
 	self.Filters:Initialize(self);
 	self.Control:Initialize(self);
 	self.CustomLoot:Initialize(self);
+	self:UpdateLootButton()
 	self.initialized = true
 end
 
@@ -2004,9 +2803,13 @@ function RSExplorerMixin:OnShow()
 	end
 	-- change to player's zone
 	if (RSConfigDB.IsLockingCurrentMap()) then
+		-- Hides the previous map until the refresh selects the current one
+		if (self.initialized) then
+			self:HideContentPanels()
+		end
 		self:Refresh()
 	end
-	
+
 	self:Show()
 end
 

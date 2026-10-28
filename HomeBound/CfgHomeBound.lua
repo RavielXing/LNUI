@@ -3,7 +3,7 @@ U1RegisterAddon("HomeBound", {
     defaultEnable = 0,
     minimap = "LibDBIcon10_HomeBound",
     modifier = "电视卫 @NGA 汉化",
-    tags = { TAG_INTERFACE, TAG_GOOD },
+    tags = { TAG_INTERFACE },
     icon = 7252953,
     desc = LOCALE_zhCN and "收集家宅装饰时的最佳伴侣！电视卫士汉化版！" or "收集家宅裝飾時的最佳伴侶！電視衛士漢化版！",
     pics = 1,

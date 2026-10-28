@@ -512,7 +512,7 @@ private.CONTAINER_INFO = {
 	[245529] = { zoneID = 750, artID = { 775 }, x = 3237, y = 4175, overlay = { "3237-4175" }, reset = false, questID = { 40475 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[245545] = { zoneID = 750, artID = { 775 }, x = 1370, y = 5540, overlay = { "1370-5540" }, reset = false, questID = { 40491 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[257978] = { zoneID = 750, artID = { 775 }, x = 3190, y = 3840, overlay = { "3190-3840" }, reset = false, questID = { 44352 }, achievementID = { 11257 }, minieventID = 43 }; --Treasure Chest
-	[253974] = { zoneID = 751, artID = { 776 }, x = 6461, y = 7658, overlay = { "6461-7658" }, reset = true }; --null
+	[253974] = { zoneID = 752, artID = { 777 }, x = 6461, y = 7658, overlay = { "6461-7658" }, reset = true }; --null
 	[253981] = { zoneID = 761, artID = { 786 }, x = 6724, y = 4199, overlay = { "6724-4199" }, reset = true }; --Extravagant Chest
 	[271849] = { zoneID = 830, artID = { 855 }, x = 5859, y = 7986, overlay = { "5270-7610","5310-7310","5520-8110","5610-8020","5680-7220","5800-8050","5820-7180","5920-7350","6020-7600" }, questReset = true, questID = { 47753 } }; --Eredar War Supplies
 	[271850] = { zoneID = 830, artID = { 855 }, x = 4678, y = 7984, overlay = { "4593-6796","4040-7400","4060-7530","4110-7990","4160-8380","4240-8770","4270-7530","4280-8580","4380-6700","4380-6970","4400-8130","4410-8650","4580-7740","4590-7300","4640-8660","4650-8510","4660-8340","4680-7980","4830-7370","4980-7580" }, questReset = true, questID = { 47997 } }; --Eredar War Supplies
@@ -1376,15 +1376,15 @@ private.CONTAINER_INFO = {
 				[2199] = { x = 4970, y = 4850, artID = { 1805 }, overlay = { "4970-4850" } };
 			  }, reset = false, questID = { 75038 }, event = 3, minieventID = 8 }; --null
 	[376123] = { zoneID = {
-				[2026] = { x = 6230, y = 4330, artID = { 1709 }, overlay = { "6230-4330" } };
+				[2151] = { x = 6230, y = 4330, artID = { 1781 }, overlay = { "6230-4330" } };
 				[2118] = { x = 6226, y = 4321, artID = { 1709 }, overlay = { "6226-4321" } };
 			  }, reset = false, questID = { 65908 } }; --null
 	[376124] = { zoneID = {
-				[2026] = { x = 4200, y = 3450, artID = { 1709 }, overlay = { "4200-3450" } };
+				[2151] = { x = 4200, y = 3450, artID = { 1781 }, overlay = { "4200-3450" } };
 				[2118] = { x = 4201, y = 3450, artID = { 1709 }, overlay = { "4201-3450" } };
 			  }, reset = false, questID = { 65909 } }; --null
 	[377317] = { zoneID = {
-				[2026] = { x = 7110, y = 3730, artID = { 1709 }, overlay = { "7110-3730" } };
+				[2151] = { x = 7110, y = 3730, artID = { 1781 }, overlay = { "7110-3730" } };
 				[2118] = { x = 7110, y = 3727, artID = { 1709 }, overlay = { "7110-3727" } };
 			  }, reset = false, questID = { 66932 } }; --null
 	[375493] = { zoneID = 2027, artID = { 1710 }, x = 6558, y = 5026, overlay = { "6556-5031","6670-4930" }, reset = false, questID = { 65566 }, achievementID = { 15331 } }; --Ripened Protopear

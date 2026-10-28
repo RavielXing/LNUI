@@ -167,6 +167,47 @@ U1CT_SetClassIcon()
 
 CoreUIMakeMovable(U1CT)
 
+-- ===== 新增：锁定位置 =====
+-- 捕获框架注册的原始拖动脚本（OnMouseDown/OnDragStart/OnDragStop），供解锁时还原
+local U1CT_origMouseDown = U1CT:GetScript("OnMouseDown")
+local U1CT_origDragStart = U1CT:GetScript("OnDragStart")
+local U1CT_origDragStop  = U1CT:GetScript("OnDragStop")
+
+-- 应用锁定状态：locked=true 禁用拖动，false 恢复拖动
+function U1CT_ApplyLockPosition(locked)
+    if locked == nil then
+        locked = U1GetCfgValue(addon, "lock_position", true)
+    end
+
+    if locked then
+        -- 锁定：清空所有可能的拖动触发点（保留右键设置、悬浮提示）
+        U1CT:SetMovable(false)
+        U1CT:SetScript("OnMouseDown", nil)
+        U1CT:SetScript("OnDragStart", nil)
+        U1CT:SetScript("OnDragStop", nil)
+        U1CT:RegisterForDrag()
+        if CoreUIMakeUnMovable then
+            CoreUIMakeUnMovable(U1CT)
+        end
+    else
+        -- 解锁：还原框架原本的拖动能力
+        U1CT:SetMovable(true)
+        if U1CT_origMouseDown or U1CT_origDragStart then
+            U1CT:SetScript("OnMouseDown", U1CT_origMouseDown)
+            U1CT:SetScript("OnDragStart", U1CT_origDragStart)
+            U1CT:SetScript("OnDragStop", U1CT_origDragStop)
+            -- RegisterForDrag 类拖动需要重新注册左键
+            if U1CT_origDragStart then
+                U1CT:RegisterForDrag("LeftButton")
+            end
+        elseif CoreUIMakeMovable then
+            -- 极端兜底：未捕获到任何拖动脚本时重新走框架接口
+            CoreUIMakeMovable(U1CT)
+        end
+    end
+end
+U1CT_ApplyLockPosition()
+
 -- 计时器更新
 U1CT.onUpdate = function(self, elapsed)
     local now = GetTime()
@@ -368,6 +409,7 @@ initFrame:RegisterEvent("PLAYER_LOGIN")
 initFrame:SetScript("OnEvent", function()
     GetClassColor() -- 确保职业信息加载
     U1CT_SetClassIcon() -- 刷新职业图标
+    U1CT_ApplyLockPosition() -- 应用锁定位置设置
     U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
     U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
     U1CT:RegisterEvent("ENCOUNTER_START")

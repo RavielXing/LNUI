@@ -54,6 +54,20 @@ function P:Initialize()
     end
 
     P.Initialize = nil
+
+    -- lnui: 修复空转 bug — 初始化完成后立即下发共享配置
+    -- 原 bug: ApplySharedToCurrent 在 ADDON_LOADED 里调用,但此时 self.db 还是 nil
+    --         (P:Initialize 要等 VARIABLES_LOADED),导致 EnsureSharedProfile 直接 return nil
+    -- 修法: 把 ApplySharedToCurrent 放到 P:Initialize 末尾,确保 self.db 已就绪
+    -- 同时用 sharedSyncReady 抑制启动期反向写:ApplySharedToCurrent 会调 Enable/DisableAddOn,
+    -- 这些动作会触发 saveState hook,如果不抑制就会把启动状态反向写进 sharedProfile
+    -- 注意: 这里只设置 false,不设 true — 启动完全结束后(PLAYER_LOGIN)才解除抑制,
+    --       否则后续 processDefaultEnable 等启动逻辑里的 Enable/Disable 也会被误写
+    if U1DB and U1DB.shareAddonEnable then
+        U1.sharedSyncReady = false  -- 启动期抑制标志:false=不双写到 sharedProfile
+        self:ApplySharedToCurrent()
+        -- 不在此处设 true,等 PLAYER_LOGIN 事件里统一解除
+    end
 end
 
 function P:Show()
@@ -305,11 +319,23 @@ end
 -- 单条状态变更同步到 sharedProfile(供 U1Enable/DisableAddOn, saveState, U1ToggleAddon 调用)
 function P:SyncToSharedProfile(name, value)
     if not (U1DB and U1DB.shareAddonEnable) then return end
+    -- lnui: 启动期抑制标志 — ApplySharedToCurrent 下发期间不反向写,避免登录时
+    --       把当前角色状态覆盖回 sharedProfile(肥鱼 AI 指出的第二个 bug)
+    if U1.sharedSyncReady == false then return end
     if not name or type(name) ~= "string" then return end
     local prof = self:EnsureSharedProfile()
     if prof then
         prof.u1dbaddons = prof.u1dbaddons or {}
-        prof.u1dbaddons[name:lower()] = (value == 1 or value == true) and 1 or 0
+        local key = name:lower()
+        local newVal = (value == 1 or value == true) and 1 or 0
+        -- 只在实际值变化时更新 savedate(避免每次开关都刷新时间)
+        if prof.u1dbaddons[key] ~= newVal then
+            prof.u1dbaddons[key] = newVal
+            -- lnui: 修复 savedate 不更新 — 方案列表永远显示创建时间,玩家以为改不了
+            prof.savedate = time()
+            -- 保持 manual 列表按时间倒序
+            table.sort(self.db.manual, sortByDate)
+        end
     end
 end
 
@@ -413,6 +439,11 @@ eventFrame:SetScript('OnEvent', function(self, event)
             self:UnregisterEvent("VARIABLES_LOADED")
             P:Initialize()
         end
+        -- lnui: 启动完全结束,解除 sharedSyncReady 抑制标志
+        -- 整个启动期间(ADDON_LOADED → VARIABLES_LOADED → PLAYER_LOGIN)的
+        -- Enable/DisableAddOn 都不会反向写 sharedProfile,从这里开始玩家操作才双写
+        U1.sharedSyncReady = true
+
         local last_time = U1DB.last_logout_time
         -- ignore reload login event, and login soon after logout in 1 hour
         if last_time ~= "reload" and (last_time == nil or time() - last_time > 60 * 60) then

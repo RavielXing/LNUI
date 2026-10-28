@@ -133,8 +133,8 @@ function ManagerPanel:OnRosterChanged()
     if self:IsVisible() then
         ApplicantPanel:UpdateApplicantsList()
     end
-    ApplicantPanel:UpdateAutoInvite()
-    ApplicantPanel:QueueAutoDecline()
+    ApplicantAuto:UpdateAutoInvite()
+    ApplicantAuto:QueueAutoDecline()
 end
 
 -- 权限、遮罩、刷新按钮、只读提示，发MEETINGSTONE_PERMISSION_UPDATE。不碰申请人。

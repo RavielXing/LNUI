@@ -222,7 +222,7 @@ function ApplicantFilterPanel:Create()
     local scoreRadio, minBox, maxBox, dash = CreateRangeRow(L['分数过滤'], 'score')
 
     -- 自动拒绝：点一下直接开或关，不弹确认。开着时面板开着先停、关面板才按条件拒（IsHoldingAutoDecline），
-    -- 好友和公会成员照旧不拒（ApplicantPanel:FindDeclineTargets），名字里写明了。条件改过的确认在关面板时（下面的OnHide）。
+    -- 好友和公会成员照旧不拒（ApplicantAuto:FindDeclineTargets），名字里写明了。条件改过的确认在关面板时（下面的OnHide）。
     local autoRadio = CreateRadio(inset, L['自动拒绝被过滤的申请人（好友与公会除外）'])
     autoRadio:SetPoint('TOPLEFT', 10, y)
     autoRadio:SetScript('OnClick', function()
@@ -283,7 +283,7 @@ function ApplicantFilterPanel:Create()
             return
         end
         self.confirming = true
-        local count = ApplicantPanel:FindDeclineTargets(false)
+        local count = ApplicantAuto:FindDeclineTargets(false)
         GUI:CallMessageDialog(format(L['过滤条件改过了。按新条件继续自动拒绝的话，现在会拒绝 %d 人，确定吗？（取消会关掉自动拒绝）'], count),
             function(accepted)
                 self.confirming = nil

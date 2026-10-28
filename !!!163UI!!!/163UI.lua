@@ -1813,9 +1813,14 @@ function U1:ADDON_LOADED(event, name)
         hooksecurefunc(C_AddOns, "EnableAddOn",  function(name) saveState(name, 1) end)
         hooksecurefunc(C_AddOns, "DisableAddOn", function(name) saveState(name, 0) end)
 
-        -- 全账号共享启动时下发:本角色开关已开时,拉 sharedProfile 到当前角色(无 reload)
-        if U1DB and U1DB.shareAddonEnable and U1Profiles then
-            U1Profiles:ApplySharedToCurrent()
+        -- lnui: 修复"全局通用配置"空转 bug
+        -- 原 bug: 这里直接调 ApplySharedToCurrent(),但此时 U1Profiles.db 还是 nil
+        --        (P:Initialize 要等 VARIABLES_LOADED 事件),EnsureSharedProfile 里
+        --        `if not self.db then return nil end` 直接返回,登录时共享下发 100% 空转
+        -- 修法: 手动触发 P:Initialize()(幂等,已执行过则 P.Initialize 已为 nil 直接跳过),
+        --       P:Initialize 末尾会自动调用 ApplySharedToCurrent() 并带 sharedSyncReady 抑制
+        if U1Profiles and U1Profiles.Initialize then
+            U1Profiles:Initialize()
         end
         CoreFireEvent("DB_LOADED");
 

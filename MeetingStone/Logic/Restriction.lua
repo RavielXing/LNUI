@@ -5,22 +5,14 @@ BuildEnv(...)
 
 Restriction = Addon:NewModule('Restriction', 'AceEvent-3.0')
 
--- 只认会影响LFG数据的几类：副本首领、大秘境、PvP、受限地图、聊天受限。
--- Combat不算：野外随时进战斗，冻住列表纯属添乱，真读不了数据还有逐个值的secret判断挡着。
-local RESTRICTED_TYPES = { 'Encounter', 'ChallengeMode', 'PvPMatch', 'Map', 'Chat' }
+-- 只认大秘境：ChallengeMode在未完成M+期间Active，队伍信息会变secret。
+-- 普通/英雄/团本/地下堡/野外都能读，不按Map/Encounter/PvPMatch/Chat预冻；
+-- 真读不到的字段还有LfgService里逐个值的secret判断挡着。
+local RESTRICTED_TYPE = 'ChallengeMode'
 
-local function InChatMessagingLockdown()
-    local ci = C_ChatInfo
-    if ci and ci.InChatMessagingLockdown then
-        local ok, locked = pcall(ci.InChatMessagingLockdown)
-        return ok and locked == true
-    end
-    return false
-end
-
--- 这套API 12.0.0就有，没有就只看聊天受限那个布尔。
+-- 这套API 12.0.0就有，没有就当不受限。
 function Restriction:CanQueryState()
-    return Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.Chat ~= nil
+    return Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.ChallengeMode ~= nil
         and Enum.AddOnRestrictionState and Enum.AddOnRestrictionState.Inactive ~= nil
         and C_RestrictedActions and C_RestrictedActions.GetAddOnRestrictionState ~= nil
 end
@@ -34,28 +26,53 @@ function Restriction:IsTypeActive(restrictionType)
     return state ~= Enum.AddOnRestrictionState.Inactive
 end
 
--- 即将生效和已解除都会来这个事件，不逐类记账，整轮重算。
+-- 即将生效和已解除都会来这个事件，整轮重算。
 function Restriction:ADDON_RESTRICTION_STATE_CHANGED()
     self:Check()
 end
 
 function Restriction:Check()
-    local restricted = InChatMessagingLockdown()
+    local restricted = false
     if self:CanQueryState() then
-        for i = 1, #RESTRICTED_TYPES do
-            local restrictionType = Enum.AddOnRestrictionType[RESTRICTED_TYPES[i]]
-            if restrictionType and self:IsTypeActive(restrictionType) then
-                restricted = true
-                break
-            end
+        local restrictionType = Enum.AddOnRestrictionType[RESTRICTED_TYPE]
+        if restrictionType and self:IsTypeActive(restrictionType) then
+            restricted = true
         end
     end
 
+    local released = false
     if restricted ~= self.restricted then
         self.restricted = restricted
+        released = not restricted
         self:SendMessage('MEETINGSTONE_RESTRICTION_CHANGED', restricted)
     end
+
+    -- 数据锁只在从锁着变成没锁的那一下发消息。大秘境还冻着、或者这次刚发过解除受限的，不再发：
+    -- 解除受限那条消息各处已经整套补过了（重搜、重建列表、作废当前活动），再发一次就是重复补刷。
+    local dataLocked = self:IsDataLocked()
+    if self.dataLocked and not dataLocked and not restricted and not released then
+        self:SendMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
+    end
+    self.dataLocked = dataLocked
     return self.restricted
+end
+
+-- LFG数据锁：首领战、大秘境、PvP对局里聊天锁会开，这时GetActiveEntryInfo、GetApplicantInfo、GetSearchResultInfo等
+-- 五个接口的字段变secret（暴雪LFG接口文档标的SecretInChatMessagingLockdown）。只有大秘境冻结列表（上面那套），
+-- 别的场景照常收，读不到的字段逐个清掉；锁解除时发MEETINGSTONE_LFG_DATALOCK_RELEASED，让锁里读过残缺数据的地方静默补一次。
+-- 只是内部消息：不提示、不遮罩、不停自动邀请。查不了就当没锁；返回值是secret就当锁着（只有锁里才会这样）。
+function Restriction:IsDataLocked()
+    if not (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) then
+        return false
+    end
+    local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)
+    if not ok then
+        return false
+    end
+    if issecretvalue(locked) then
+        return true
+    end
+    return locked == true
 end
 
 function Restriction:IsRestricted()
@@ -72,12 +89,13 @@ end
 
 function Restriction:OnInitialize()
     self.restricted = false
+    self.dataLocked = false
 
     self:RegisterEvent('ADDON_RESTRICTION_STATE_CHANGED')
     self:RegisterEvent('PLAYER_LOGIN', 'Check')
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'Check')
     self:RegisterEvent('ZONE_CHANGED_NEW_AREA', 'Check')
-    -- 兜底：万一客户端没有上面的事件和API，脱战和切区域时也重算一下。
+    -- 兜底：万一客户端没有上面的事件和API，脱战和切区域时也重算一下。打完首领脱战也会再看一次数据锁。
     self:RegisterEvent('PLAYER_REGEN_ENABLED', 'Check')
 
     self:Check()

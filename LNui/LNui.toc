@@ -9,9 +9,7 @@
 ## Category-zhTW: 管理
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
 ## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB
-## Version: v20261026
-
-MouseMedia/embed.xml
+## Version: v20261027
 
 LNuiCompat.lua
 VersionChecker.lua

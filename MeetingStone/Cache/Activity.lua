@@ -149,7 +149,17 @@ function Activity:Update()
     end
 
 	-- 9.1.5
-	local leaderPvpRatingInfo = info.leaderPvpRatingInfo and info.leaderPvpRatingInfo[1] or nil
+	-- 队长PvP评分子表照上面那张一样清洗：表或第1项是secret（首领战/PvP对局里会）就当读不到，评分留0。
+	-- 直接取下标会报错，这一轮后面的队伍都收不进来。rating本身是secret的，下面跟别的字段一起清。
+	local leaderPvpRatingInfo = info.leaderPvpRatingInfo
+	if issecrettable(leaderPvpRatingInfo) or type(leaderPvpRatingInfo) ~= 'table' then
+		leaderPvpRatingInfo = nil
+	else
+		leaderPvpRatingInfo = leaderPvpRatingInfo[1]
+		if issecrettable(leaderPvpRatingInfo) or type(leaderPvpRatingInfo) ~= 'table' then
+			leaderPvpRatingInfo = nil
+		end
+	end
 	local leaderPvpRating = 0
 	local requiredPvpRating = info.requiredPvpRating
     local requiredDungeonScore = info.requiredDungeonScore

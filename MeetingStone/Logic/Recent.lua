@@ -261,9 +261,9 @@ function Recent:LFG_LIST_ACTIVE_ENTRY_UPDATE()
         -- 之后进组的人都不记进最近玩友，连续打钥匙正好会碰上。
         self:CancelTimer(self.clearActivityTimer)
         self.clearActivityTimer = nil
-        -- CreatePanel也在处理这个事件，回调顺序不定：先作废它的缓存，免得拿到改挂牌前的旧活动。
-        CreatePanel:InvalidateCurrentActivity()
-        self.activity = CreatePanel:GetCurrentActivity()
+        -- CreatePanel也在处理这个事件，回调顺序不定：先作废缓存，免得拿到改挂牌前的旧活动。
+        CurrentActivity:InvalidateActive()
+        self.activity = CurrentActivity:GetActive()
     else
         self:CancelTimer(self.clearActivityTimer)
         -- 回调里再确认一次确实没有活动条目，定时器排出去之后情况可能又变了。

@@ -353,5 +353,42 @@ U1RegisterAddon("!!!163UI!!!", {
                 ReloadUI()
             end,
         },
+        -- lnui: 全局通用配置(共享插件启停)开关 — per-character 开关
+        {
+            text = LOCALE_zhCN and "全局通用配置(共享插件启停)" or "全帳號通用配置(共用插件啟停)",
+            tip = LOCALE_zhCN and "说明`开启后，本角色的插件启停状态会与'全局通用配置'方案同步。`|cffffd100注意：这是当前角色的开关，不是全账号开关——每个角色需要单独开启。|r`开启时会先备份当前角色的插件状态，关闭时会恢复到开启前的状态。`在方案管理里，'全局通用配置'排在第一位，是受保护的基线方案。" or "說明`開啟後，本角色的插件啟停狀態會與'全帳號通用配置'方案同步。`|cffffd100注意：這是當前角色的開關，不是全帳號開關——每個角色需要單獨開啟。|r`開啟時會先備份當前角色的插件狀態，關閉時會恢復到開啟前的狀態。`在方案管理裏，'全帳號通用配置'排在第一位，是受保護的基線方案。",
+            getvalue = function() return U1DB and U1DB.shareAddonEnable and true or false end,
+            callback = function(cfg, v, loading)
+                if loading then return end
+                if v then
+                    U1DB.shareAddonEnable = true
+                    if U1Profiles then
+                        U1Profiles:BackupPreSharedAddons()
+                        U1.sharedSyncReady = false
+                        U1Profiles:ApplySharedToCurrent()
+                        U1.sharedSyncReady = true
+                    end
+                    U1Message(LOCALE_zhCN and "[共享启停]已开启全局通用配置，当前角色已与共享配置同步。" or "[共用啟停]已開啟全帳號通用配置，當前角色已與共用配置同步。")
+                else
+                    StaticPopupDialogs["U1163_SHARE_DISABLE"] = {
+                        text = LOCALE_zhCN and "关闭全局通用配置将恢复本角色开启前的插件状态，之后对共享配置的修改将不再影响本角色。确定关闭吗？" or "關閉全帳號通用配置將恢復本角色開啟前的插件狀態，之後對共用配置的修改將不再影響本角色。確定關閉嗎？",
+                        button1 = YES,
+                        button2 = NO,
+                        OnAccept = function()
+                            U1DB.shareAddonEnable = false
+                            if U1Profiles then
+                                U1Profiles:RestorePreSharedAddons()
+                            end
+                            U1Message(LOCALE_zhCN and "[共享启停]已关闭全局通用配置，本角色已恢复原始状态。" or "[共用啟停]已關閉全帳號通用配置，本角色已恢復原始狀態。")
+                        end,
+                        hideOnEscape = 1,
+                        timeout = 0,
+                        exclusive = 1,
+                        whileDead = 1,
+                    }
+                    StaticPopup_Show("U1163_SHARE_DISABLE")
+                end
+            end,
+        },
     },
 });

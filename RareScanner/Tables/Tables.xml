@@ -8,7 +8,6 @@
 	<Script file="EventInfoTables.lua"/>
 	<Script file="OthersInfoTables.lua"/>
 	<Script file="AchievementTables.lua"/>
-	<Script file="LootQuestsTables.lua"/>
 	<Script file="Conduits.lua"/>
 	<Script file="Mounts.lua"/>
 	<Script file="Pets.lua"/>
@@ -16,4 +15,6 @@
 	<Script file="DrakewatcherSpells.lua"/>
 	<Script file="MissingSources.lua"/>
 	<Script file="MapEntitiesTables.lua"/>
+	<Script file="NpcLootChanceTables.lua"/>
+	<Script file="ContainerLootChanceTables.lua"/>
 </Ui>

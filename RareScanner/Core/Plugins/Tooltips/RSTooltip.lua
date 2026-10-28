@@ -392,11 +392,15 @@ local function AddLootTooltip(tooltip, pin, isLink)
 	end
 	
 	local itemsIDs
+	local chances
 	if (pin.POI.isNpc) then
 		itemsIDs = RSNpcDB.GetNpcLoot(pin.POI.entityID)
+		chances = RSNpcDB.GetNpcLootChance(pin.POI.entityID)
 	elseif (pin.POI.isContainer) then
 		itemsIDs = RSContainerDB.GetContainerLoot(pin.POI.entityID)
+		chances = RSContainerDB.GetContainerLootChance(pin.POI.entityID)
 	end
+	chances = chances or {}
 
 	-- Apply loot filters
 	local itemsIDsFiltered = {}
@@ -410,13 +414,24 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		end
 	end
 		
-	-- Sort loot by Class and SubClass
-	table.sort(itemsIDsFiltered, function(a, b) 
-		if a[6] == b[6] then
-			return a[7] < b[7]
-		else
-			return a[6] < b[6] 
+	-- Sort loot by quality, then by drop chance and finally by name (same order as the explorer)
+	table.sort(itemsIDsFiltered, function(a, b)
+		local qualityA, qualityB = a[3] or 1, b[3] or 1
+		if (qualityA ~= qualityB) then
+			return qualityA > qualityB
 		end
+
+		local chanceA, chanceB = tonumber(chances[a[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE, tonumber(chances[b[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+		if (chanceA ~= chanceB) then
+			return chanceA > chanceB
+		end
+
+		local nameA, nameB = C_Item.GetItemNameByID(a[1]), C_Item.GetItemNameByID(b[1])
+		if (nameA and nameB and nameA ~= nameB) then
+			return strcmputf8i(nameA, nameB) < 0
+		end
+
+		return a[1] < b[1]
 	end)
 
 	-- Add loot to the tooltip

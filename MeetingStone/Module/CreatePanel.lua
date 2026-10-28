@@ -428,8 +428,11 @@ function CreatePanel:OnInitialize()
             if activityItem then
                 Profile:SetActivityAutoInvite(activityItem.text, AutoInvite:GetChecked())
             end
-            ApplicantPanel:UpdateAutoInvite()
+            ApplicantAuto:UpdateAutoInvite()
         end)
+        -- 不是队长时变灰（见UpdateAutoInviteState），灰着也要能悬停看说明：按钮禁用后默认不发OnEnter/OnLeave。
+        GUI:Embed(AutoInvite, 'Tooltip')
+        AutoInvite:SetMotionScriptsWhileDisabled(true)
     end
 	
     local SummaryWidget = GUI:GetClass('TitleWidget'):New(CreateWidget) do
@@ -525,8 +528,13 @@ function CreatePanel:OnInitialize()
     self:RegisterEvent('LFG_LIST_ENTRY_CREATION_FAILED')
     self:RegisterMessage('MEETINGSTONE_PERMISSION_UPDATE', 'ChooseWidget')
     self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED')
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED')
 
     self:RegisterMessage('MEETINGSTONE_SETTING_CHANGED_packedPvp', 'LFG_LIST_AVAILABILITY_UPDATE')
+    -- 队长换人、进出队伍、上下线时，自动邀请勾选框跟着灰/亮。
+    self:RegisterEvent('GROUP_ROSTER_UPDATE', 'UpdateAutoInviteState')
+    self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateAutoInviteState')
+    self:UpdateAutoInviteState()
 
     self:SetScript('OnShow', self.ChooseWidget)
 
@@ -779,7 +787,17 @@ function CreatePanel:RestoreAutoInvite(key)
     self.AutoInvite:SetChecked(enabled)
 end
 
+-- 自动邀请只认队长（IsGroupLeader，单人挂牌也算），助理、队员勾着也不邀。不是队长时勾选框保持原值、变灰，
+-- 悬停说明原因；当回队长就恢复可点。只动控件，不改AUTO_INVITE_JOIN和按活动记的开关。
+-- 团队助理的手动邀请/拒绝按钮跟这个无关，照旧按CanManageApplicants给。
+function CreatePanel:UpdateAutoInviteState()
+    local isLeader = IsGroupLeader() and true or false
+    self.AutoInvite:SetEnabled(isLeader)
+    self.AutoInvite:SetTooltip(not isLeader and L['只有队长会自动邀请'] or nil)
+end
+
 function CreatePanel:ChooseWidget()
+    self:UpdateAutoInviteState()
     local isLeader = IsGroupLeader()
     local isCreated = self:IsActivityCreated()
     local showCreate = isLeader or not isCreated
@@ -1007,7 +1025,7 @@ function CreatePanel:UpdateActivity()
         return
     end
 
-    local activity = self:GetCurrentActivity()
+    local activity = CurrentActivity:GetActive()
     if not activity then
         return
     end
@@ -1036,7 +1054,7 @@ function CreatePanel:UpdateActivityView()
     if not self.ViewBoardWidget:IsVisible() then
         return
     end
-    local activity = self:GetCurrentActivity()
+    local activity = CurrentActivity:GetActive()
     if not activity then
         return
     end
@@ -1110,26 +1128,9 @@ function CreatePanel:UpdateActivityView()
     end
 end
 
--- 当前活动只在挂牌变化时才变，但申请者列表每行重画都要调GetCurrentActivity，
--- 每次重建对象、再解一遍备注太亏，所以按版本号缓存一份。
-function CreatePanel:InvalidateCurrentActivity()
-    self.entryRevision = (self.entryRevision or 0) + 1
-end
-
+-- 当前挂牌的缓存在Cache/CurrentActivity.lua（CurrentActivity:GetActive）。这一行留给外部宿主、皮肤按老名字取。
 function CreatePanel:GetCurrentActivity()
-    if not C_LFGList.HasActiveEntryInfo() then
-        self.Activity = nil
-        return
-    end
-
-    local revision = self.entryRevision or 0
-    local activity = self.Activity
-    if not activity or activity.entryRevision ~= revision then
-        activity = CurrentActivity:FromSystem(C_LFGList.GetActiveEntryInfo())
-        activity.entryRevision = revision
-        self.Activity = activity
-    end
-    return activity
+    return CurrentActivity:GetActive()
 end
 
 --------------------------------------------------------------------------------
@@ -1139,13 +1140,20 @@ end
 -- 不管的话打完首领打开面板读到的还是它。离开受限时作废一次，按真实数据补表单和查看板。
 -- 缓存是干净对象就什么都不做，别冲掉用户正在填的表单。
 function CreatePanel:MEETINGSTONE_RESTRICTION_CHANGED(_, restricted)
-    if restricted or not (self.Activity and self.Activity.hadSecret) then
+    local cached = CurrentActivity:PeekActive()
+    if restricted or not (cached and cached.hadSecret) then
         return
     end
-    self:InvalidateCurrentActivity()
+    CurrentActivity:InvalidateActive()
     self:UpdateActivity()
     self:UpdateActivityView()
     self:UpdateControlState()
+end
+
+-- 首领战/PvP对局不冻结，但聊天锁里GetActiveEntryInfo照样按字段变secret：锁里来过一条申请人事件，缓存就是残缺版。
+-- 锁解除时照上面一样作废重建，不等挂牌变动；缓存是干净的（锁里没人读过、或大秘境解除时已经补过）就不动。
+function CreatePanel:MEETINGSTONE_LFG_DATALOCK_RELEASED()
+    self:MEETINGSTONE_RESTRICTION_CHANGED(nil, false)
 end
 
 function CreatePanel:LFG_LIST_AVAILABILITY_UPDATE()
@@ -1161,7 +1169,7 @@ function CreatePanel:LFG_LIST_ACTIVE_ENTRY_UPDATE(_, isCreated)
     if not isCreated and not relisting then
         self:ClearAllContent()
     end
-    self:InvalidateCurrentActivity()
+    CurrentActivity:InvalidateActive()
     self:ChooseWidget()
     -- 两种时候别重填，不然挂牌更新事件（比如有人申请）会冲掉用户刚打的字：屏蔽还没处理（用户正在暴雪创建页改标题）；
     -- 控件在暴雪那边且暴雪创建页开着（暴雪自己也只在进编辑模式时用LFGListEntryCreation_SetEditMode重填一次）。
@@ -1213,6 +1221,14 @@ end
 function CreatePanel:SelectActivity(value, summary)
     if not self:IsActivityCreated() then
         self.ActivityType:SetValue(value)
+    end
+end
+
+-- 从别的页跳过来创建（浏览页“没有找到”里的“创建活动”）：切到管理页，还没挂牌就把表单选到这个活动类型。
+function CreatePanel:OpenFor(...)
+    MainPanel:SelectPanel(ManagerPanel)
+    if not self:IsActivityCreated() then
+        self:SelectActivity(...)
     end
 end
 

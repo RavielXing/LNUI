@@ -116,8 +116,8 @@ function RSContainerDB.GetAllInternalContainerInfo()
 	return private.CONTAINER_INFO
 end
 
-function RSContainerDB.GetContainerIDsByMapID(mapID)
-	return RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_CONTAINER)
+function RSContainerDB.GetContainerIDsByMapID(mapID, includeSubmaps)
+	return RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_CONTAINER, includeSubmaps)
 end
 
 function RSContainerDB.GetInternalContainerInfo(containerID)
@@ -305,6 +305,14 @@ end
 -- Container Loot internal database
 ----- Stores Container loot included with the addon
 ---============================================================================
+
+function RSContainerDB.GetContainerLootChance(containerID)
+	if (containerID and private.CONTAINER_LOOT_CHANCE) then
+		return private.CONTAINER_LOOT_CHANCE[containerID]
+	end
+
+	return nil
+end
 
 function RSContainerDB.GetContainerLoot(containerID)
 	if (containerID) then
@@ -659,8 +667,8 @@ function RSContainerDB.GetContainerName(containerID)
 	return nil
 end
 
-function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID)
-	local containerIDs = RSContainerDB.GetContainerIDsByMapID(mapID)
+function RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID, includeSubmaps)
+	local containerIDs = RSContainerDB.GetContainerIDsByMapID(mapID, includeSubmaps)
 	local containerIDsWithNames = nil
 	
 	if (RSUtils.GetTableLength(containerIDs) > 0) then

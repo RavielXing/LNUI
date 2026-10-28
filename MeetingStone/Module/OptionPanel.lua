@@ -172,6 +172,7 @@ function SettingPanel:OnInitialize()
         ['showWindClassIco']  = true,
         ['enableLeaderColor'] = true,
         ['memberNameInTooltip'] = true,
+        ['enableArmoryLink']  = true,
         ['globalPanelPos']    = true
     }
 
@@ -255,6 +256,19 @@ function SettingPanel:OnInitialize()
                                 disabled = function()
                                     return not self.db.profile.settings.panel
                                 end
+                            },
+                            -- 全账号。改了要当场藏/露按钮、关掉时清缓存，所以不走globalOptions那套，自己写get/set。
+                            enablePartyKeystone = {
+                                type = 'toggle',
+                                name = L['显示队友钥石按钮'],
+                                desc = L['浏览页地下城分类下，刷新按钮左边加一个“队友钥石”按钮，悬停能看到小队成员的钥石。关掉后按钮不出现，也不收发钥石消息。'],
+                                width = 'full',
+                                order = order(),
+                                get = function() return Profile:GetGlobalOption('enablePartyKeystone') == true end,
+                                set = function(_, v)
+                                    Profile:SaveGlobalOption('enablePartyKeystone', v and true or false)
+                                    PartyKeystone:OnOptionChanged()
+                                end,
                             },
                             uiScale = {
                                 type = 'range',
@@ -389,6 +403,14 @@ function SettingPanel:OnInitialize()
                                 disabled = function()
                                     return not IsAddOnLoaded("ElvUI_WindTools")
                                 end
+                            },
+                            -- 全账号，走上面的globalOptions；开菜单时现读，不用重载。
+                            enableArmoryLink = {
+                                type = 'toggle',
+                                name = L['右键菜单显示英雄榜链接'],
+                                desc = L['队长和申请人的右键菜单里加“复制英雄榜链接”。WCL链接不受这个开关影响，一直都有。'],
+                                width = 'full',
+                                order = order(),
                             },
                         },
                     },

@@ -120,3 +120,29 @@ EventRegistry:RegisterCallback("MountJournal.OnShow", function()
         end
     end
 end, ADDON_NAME)
+
+-- ============================================================================
+-- [LNui][修复] 兼容"游戏内中途启用插件（不重载界面）"的场景
+-- 背景：插件初始为"未启用"状态时（DefaultState: Disabled），在登录后才通过
+--       !!!163UI!!! 控制中心勾选启用。163UI 走 C_AddOns.LoadAddOn 直接加载本插件，
+--       此时 PLAYER_ENTERING_WORLD 早在登录时已触发过、不会再触发，
+--       initialize() 永不执行，ADDON.settings 一直为 nil。
+--       之后打开坐骑界面，MountJournal.OnShow -> preloadUI/loadUI/postloadUI
+--       各 UI 模块读取 ADDON.settings.xxx 时，全部报
+--       "attempt to index field 'settings' (a nil value)"。
+-- 修复：检测到"已登录但从未初始化"时补跑 initialize()。延迟到下一帧执行，
+--       确保本插件所有 .lua 文件均已加载、各事件回调均已注册（否则 OnInit
+--       触发时 Settings.lua 的 settings 初始化回调还没挂上，等于白触发）。
+--       若 MountJournal 尚未加载，再挂 ADDON_LOADED 兜底补齐 OnJournalLoaded
+--       （与正常登录路径 line 93-95 的行为保持一致）。
+-- ============================================================================
+if not loggedIn and IsLoggedIn() then
+    C_Timer.After(0, function()
+        if not loggedIn and IsLoggedIn() then
+            initialize()
+            if not MountJournal then
+                ADDON.Events:RegisterFrameEventAndCallback("ADDON_LOADED", initialize, 'late-load')
+            end
+        end
+    end)
+end

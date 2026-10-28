@@ -20,7 +20,7 @@ U1RegisterAddon("LNui", {
     title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
     defaultEnable = 1,
     load = "NORMAL",
-    tags = { TAG_MANAGEMENT },
+    tags = { TAG_MANAGEMENT, TAG_GOOD },
     icon = [[Interface\AddOns\!!!163UI!!!\Textures\UI2-icon]],
     desc = LOCALE_zhCN and "各种贴心小功能" or "各种贴心小功能",
     nopic = 1,
@@ -119,6 +119,12 @@ U1RegisterAddon("LNui", {
             default = true,
             text = LOCALE_zhCN and "3D头像显示" or "3D頭像顯示",
             tip = LOCALE_zhCN and "说明`将玩家、目标、小队框架的2D平面头像替换为实时3D模型，单位不可见时自动回退2D头像。" or "說明`將玩家、目標、小隊框架的2D平面頭像替換為實時3D模型，單位不可見時自動回退2D頭像。",
+        },
+        {
+            var = "hidePlayerHitNumber",
+            default = true,
+            text = LOCALE_zhCN and "隐藏玩家头像伤害治疗数字" or "隱藏玩家頭像傷害治療數字",
+            tip = LOCALE_zhCN and "说明`隐藏玩家头像上受到的伤害/治疗数字（含宠物头像），默认开启。" or "說明`隱藏玩家頭像上受到的傷害/治療數字（含寵物頭像），默認開啟。",
         },
     },
 

@@ -41,6 +41,16 @@ private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Heirloom] = ITEM_QUALITY7_DESC,
 }
 
+-- Same qualities with the color of each one (used by the dropdowns)
+local function GetColoredItemQualities()
+	local qualities = {}
+	for quality, name in pairs(private.ITEM_QUALITY) do
+		qualities[quality] = ITEM_QUALITY_COLORS[quality].color:WrapTextInColorCode(name)
+	end
+
+	return qualities
+end
+
 -----------------------------------------------------------------------
 -- Item classes
 -----------------------------------------------------------------------
@@ -94,33 +104,63 @@ local function LoadSubcategoryCombo(mainClassID)
 	end
 end
 
-local function LoadFilteredItems()
-	for itemID, _ in pairs(RSConfigDB.GetAllFilteredItems()) do
-		local item = Item:CreateFromItemID(itemID)
-		item:ContinueOnItemLoad(function()
-			local itemLink = item:GetItemLink()
-			if (itemLink) then
-				options.args.filters.args.individual.args.filteredItems.values[itemID] = itemLink
-			end
-		end)
+-- Drop chance inputs: empty means no limit, otherwise a number between 0 and 100 (dot or comma as decimal separator)
+local CHANCE_PATTERN = "^%d*[%.,]?%d*$"
+
+local function ParseChance(value)
+	if (not value or value == "") then
+		return nil
 	end
+
+	return tonumber((value:gsub(",", ".")))
 end
 
-local function SearchItem(name)
-	if (name) then
-		for itemID, _ in pairs(RSConfigDB.GetAllFilteredItems()) do
-			local item = Item:CreateFromItemID(itemID)
-			item:ContinueOnItemLoad(function()
-				local itemName = item:GetItemName()
-				local itemLink = item:GetItemLink()
-				if (itemName and RSUtils.Contains(itemName,name) and itemLink) then
-					options.args.filters.args.individual.args.filteredItems.values[itemID] = itemLink
-				end
-			end)
-		end
-	else
-		LoadFilteredItems()
+local function GetChanceText(chance)
+	return chance and tostring(chance) or ""
+end
+
+-- Returns true if valid, or the error message to show
+local function ValidateChance(value, otherChance, isMin)
+	if (value == "") then
+		return true
 	end
+
+	local chance = ParseChance(value)
+	if (not chance or chance < 0 or chance > 100) then
+		return AL["LOOT_FILTER_CHANCE_RANGE_ERROR"]
+	end
+
+	if (otherChance) then
+		if (isMin and chance > otherChance) then
+			return AL["LOOT_FILTER_CHANCE_MIN_ERROR"]
+		elseif (not isMin and chance < otherChance) then
+			return AL["LOOT_FILTER_CHANCE_MAX_ERROR"]
+		end
+	end
+
+	return true
+end
+
+-- Items filtered individually (from the explorer, the tooltips or this panel) matching the search
+local function GetFilteredItems()
+	local items = {}
+	local search = private.loot_individual_filter_input
+	for itemID, _ in pairs(RSConfigDB.GetAllFilteredItems()) do
+		local itemName, itemLink, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemID)
+		if (itemLink) then
+			if (not search or search == "" or RSUtils.Contains(itemName, search)) then
+				items[itemID] = string.format("|T%s:16|t %s", icon or 134400, itemLink)
+			end
+		else
+			-- Not cached yet, it will be shown the next time the panel is refreshed
+			C_Item.RequestLoadItemDataByID(itemID)
+			if (not search or search == "") then
+				items[itemID] = string.format("[%s]", itemID)
+			end
+		end
+	end
+
+	return items
 end
 
 -----------------------------------------------------------------------
@@ -496,9 +536,6 @@ function RSLootOptions.GetLootOptions()
 									get = function(_, value) return private.loot_individual_filter_input end,
 									set = function(_, value)
 										private.loot_individual_filter_input = value
-										-- search
-										options.args.filters.args.individual.args.filteredItems.values = {}
-										SearchItem(value)
 									end,
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
@@ -508,7 +545,7 @@ function RSLootOptions.GetLootOptions()
 									type = "multiselect",
 									name = AL["LOOT_FILTER_ITEM_LIST"],
 									desc = nil,
-									values = {},
+									values = function() return GetFilteredItems() end,
 									get = function(_, itemID) return RSConfigDB.GetItemFiltered(itemID) end,
 									set = function(_, itemID, value)
 										RSConfigDB.SetItemFiltered(itemID, value)
@@ -529,7 +566,7 @@ function RSLootOptions.GetLootOptions()
 									type = "select",
 									name = AL["LOOT_MIN_QUALITY"],
 									desc = AL["LOOT_MIN_QUALITY_DESC"],
-									values = private.ITEM_QUALITY,
+									values = GetColoredItemQualities(),
 									get = function() return RSConfigDB.GetLootFilterMinQuality() end,
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMinQuality(value)
@@ -541,7 +578,7 @@ function RSLootOptions.GetLootOptions()
 									order = 1,
 									type = "toggle",
 									name = AL["LOOT_FILTER_NOT_EQUIPABLE"],
-									desc = AL["LOOT_FILTER_NOT_EQUIPABLE_DESC"],
+									desc = AL["LOOT_FILTER_NOT_EQUIPABLE_ITEMS_DESC"],
 									get = function() return RSConfigDB.IsFilteringLootByNotEquipableItems() end,
 									set = function(_, value)
 										RSConfigDB.SetFilteringLootByNotEquipableItems(value)
@@ -549,44 +586,20 @@ function RSLootOptions.GetLootOptions()
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
-								filterItemsCompletedQuest = {
+								filterNotUsable = {
 									order = 2,
 									type = "toggle",
-									name = AL["LOOT_FILTER_COMPLETED_QUEST"],
-									desc = AL["LOOT_FILTER_COMPLETED_QUEST_DESC"],
-									get = function() return RSConfigDB.IsFilteringLootByCompletedQuest() end,
+									name = AL["LOOT_FILTER_NOT_USABLE"],
+									desc = AL["LOOT_FILTER_NOT_USABLE_DESC"],
+									get = function() return RSConfigDB.IsFilteringLootByNotUsable() end,
 									set = function(_, value)
-										RSConfigDB.SetFilteringLootByCompletedQuest(value)
-									end,
-									width = "full",
-									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
-								},
-								filterNotMatchingClass = {
-									order = 3,
-									type = "toggle",
-									name = AL["LOOT_FILTER_NOT_MATCHING_CLASS"],
-									desc = AL["LOOT_FILTER_NOT_MATCHING_CLASS_DESC"],
-									get = function() return RSConfigDB.IsFilteringLootByNotMatchingClass() end,
-									set = function(_, value)
-										RSConfigDB.SetFilteringLootByNotMatchingClass(value)
-									end,
-									width = "full",
-									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
-								},
-								filterNotMatchingFaction = {
-									order = 4,
-									type = "toggle",
-									name = AL["LOOT_FILTER_NOT_MATCHING_FACTION"],
-									desc = AL["LOOT_FILTER_NOT_MATCHING_FACTION_DESC"],
-									get = function() return RSConfigDB.IsFilteringLootByNotMatchingFaction() end,
-									set = function(_, value)
-										RSConfigDB.SetFilteringLootByNotMatchingFaction(value)
+										RSConfigDB.SetFilteringLootByNotUsable(value)
 									end,
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 								filterAnimaItems = {
-									order = 5,
+									order = 3,
 									type = "toggle",
 									name = AL["LOOT_FILTER_ANIMA_ITEMS"],
 									desc = AL["LOOT_FILTER_ANIMA_ITEMS_DESC"],
@@ -598,7 +611,7 @@ function RSLootOptions.GetLootOptions()
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 								filterNotUsableConduits = {
-									order = 6,
+									order = 4,
 									type = "toggle",
 									name = AL["LOOT_FILTER_CONDUIT_ITEMS"],
 									desc = AL["LOOT_FILTER_CONDUIT_ITEMS_DESC"],
@@ -607,6 +620,34 @@ function RSLootOptions.GetLootOptions()
 										RSConfigDB.SetFilteringConduitItems(value)
 									end,
 									width = "full",
+									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
+								},
+								filterMinChance = {
+									order = 5,
+									type = "input",
+									name = AL["LOOT_FILTER_CHANCE_MIN"],
+									desc = AL["LOOT_FILTER_CHANCE_DESC"],
+									pattern = CHANCE_PATTERN,
+									usage = AL["LOOT_FILTER_CHANCE_RANGE_ERROR"],
+									validate = function(_, value) return ValidateChance(value, RSConfigDB.GetLootFilterMaxChance(), true) end,
+									get = function() return GetChanceText(RSConfigDB.GetLootFilterMinChance()) end,
+									set = function(_, value)
+										RSConfigDB.SetLootFilterMinChance(ParseChance(value))
+									end,
+									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
+								},
+								filterMaxChance = {
+									order = 6,
+									type = "input",
+									name = AL["LOOT_FILTER_CHANCE_MAX"],
+									desc = AL["LOOT_FILTER_CHANCE_DESC"],
+									pattern = CHANCE_PATTERN,
+									usage = AL["LOOT_FILTER_CHANCE_RANGE_ERROR"],
+									validate = function(_, value) return ValidateChance(value, RSConfigDB.GetLootFilterMinChance(), false) end,
+									get = function() return GetChanceText(RSConfigDB.GetLootFilterMaxChance()) end,
+									set = function(_, value)
+										RSConfigDB.SetLootFilterMaxChance(ParseChance(value))
+									end,
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 							},
@@ -634,8 +675,5 @@ function RSLootOptions.GetLootOptions()
 		customItemsPosition = customItemsPosition + 1
 	end
 	
-	-- Load filtered items
-	LoadFilteredItems()
-
 	return options
 end

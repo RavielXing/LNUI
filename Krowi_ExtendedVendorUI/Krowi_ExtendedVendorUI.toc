@@ -7,35 +7,11 @@
 ## Category: 商业
 ## Category-zhCN: 商业
 ## Category-zhTW: 商業
-## X-Prefix: KrowiEVU
-## X-Acronym: KEVU
-## Version: 24.0
-## Author: Krowi-Frostmane EU
-## LoadWith: Blizzard_MerchantFrame
-## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug
-## Notes: Extends the size of your Merchant Frame.
-## Notes-zhCN: 扩展商人商品界面，自定义筛选显示商品。
-## AddonCompartmentFuncOnEnter: KrowiEVU_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: KrowiEVU_OnAddonCompartmentLeave
-## AddonCompartmentFunc: KrowiEVU_OnAddonCompartmentClick
-## X-Slug: krowi-extended-vendor-ui
-## X-CurseForge-ID: 872787
-## X-Wago-ID: mNwQwWKo
-
-Libs\Files.xml
-
-Api\Files.xml
-
-Plugins\Files.xml
-
-Localization\Files.xml
+## Notes: Widens the merchant window to 4 columns x 5 rows, showing 20 items per page. No library dependency.
+## Notes-zhCN: 加宽商人界面，一页显示 20 件商品（默认 3 列 × 5 行）。无需任何库依赖，直接可用。
+## Version: 2.1.3
+## Author: Krowi_ExtendedVendorUI (originally Extended Vendor UI)
+## SavedVariables: Krowi_ExtendedVendorUIDB
+## AllowLoadGameType: mainline
 
 Krowi_ExtendedVendorUI.lua
-
-Options\Files.xml
-Libs\Krowi_Util\Icon.lua
-Icon.lua
-
-Filters.lua
-
-Gui\Files.xml

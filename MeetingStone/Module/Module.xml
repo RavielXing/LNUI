@@ -9,8 +9,15 @@
     <Script file="ApplicantFilterPanel.lua"/>
     <Script file="CreatePanel.lua"/>
     <Script file="ApplicantPanel.lua"/>
+    <!-- 自动邀请、自动拒绝：取成员、算队伍人数用ApplicantPanel的，排在它后面 -->
+    <Script file="ApplicantAuto.lua"/>
     <Script file="RecentPanel.lua"/>
     <Script file="OptionPanel.lua"/>
     <Script file="DataBroker.lua"/>
     <Script file="BrowseFilter.lua"/>
+    <!-- 从BrowseFilter拆出来的：行右键菜单、粉丝图标。粉丝图标的加载门要排在BrowseFilter的后面 -->
+    <Script file="BrowseMenu.lua"/>
+    <Script file="BrowseFanIcon.lua"/>
+    <!-- 队友钥石按钮挂在浏览页刷新按钮左边，要在BrowsePanel之后 -->
+    <Script file="PartyKeystoneFrame.lua"/>
 </Ui>

@@ -415,11 +415,11 @@ local function GetCustomNpcIDsByMapID(mapID)
 	return npcIDs
 end
 
-function RSNpcDB.GetNpcIDsByMapID(mapID, onlyWithoutVignette)
+function RSNpcDB.GetNpcIDsByMapID(mapID, onlyWithoutVignette, includeSubmaps)
 	local customNpcIDs = GetCustomNpcIDsByMapID(mapID)
 
 	-- Every NPC
-	local internalNpcIDs = RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_NPC) or {}
+	local internalNpcIDs = RSMapDB.GetEntitiesByMapID(mapID, RSConstants.MAP_ENTITY_NPC, includeSubmaps) or {}
 	if (not onlyWithoutVignette) then
 		return RSUtils.JoinTables(customNpcIDs, internalNpcIDs)
 	end
@@ -713,6 +713,14 @@ function RSNpcDB.GetInteralNpcLoot(npcID)
 	return nil
 end
 
+function RSNpcDB.GetNpcLootChance(npcID)
+	if (npcID and private.NPC_LOOT_CHANCE) then
+		return private.NPC_LOOT_CHANCE[npcID]
+	end
+
+	return nil
+end
+
 function RSNpcDB.GetNpcLoot(npcID)
 	if (npcID) then
 		RSLogger:PrintDebugMessageEntityID(npcID, string.format("NPC [%s]: Obeniendo su loot.", npcID))
@@ -889,8 +897,8 @@ function RSNpcDB.GetNpcName(npcID, refresh)
 	return nil
 end
 
-function RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID)
-	local npcIDs = RSNpcDB.GetNpcIDsByMapID(mapID)
+function RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID, includeSubmaps)
+	local npcIDs = RSNpcDB.GetNpcIDsByMapID(mapID, nil, includeSubmaps)
 	local npcIDsWithNames = nil
 	
 	if (RSUtils.GetTableLength(npcIDs) > 0) then

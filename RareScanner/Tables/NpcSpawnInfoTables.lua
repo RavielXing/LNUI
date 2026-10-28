@@ -4,7 +4,7 @@
 local FOLDER_NAME, private = ...
 
 ---============================================================================
--- RareScanner NPC Spawn Information Database
+-- NPC Spawn Information Database
 -- 
 -- Supported fields for each NPC entry:
 --   min    (number): Minimum respawn time in seconds (e.g. 1800 = 30m).
@@ -29,4 +29,23 @@ private.NPC_SPAWN_INFO = {
 	-- [npcID] = { onTime = 30 },
 	-- [npcID] = { onTime = 0 },
 	-- [npcID] = { onTime = { hours = { 19, 21 }, minutes = { 0 } } },
+	[257863] = { event = true },
+	[258254] = { event = true },
+	[255927] = { event = true },
+	[255087] = { event = true },
+	[255088] = { event = true },
+	[260897] = { event = true },
+	[260898] = { event = true },
+	[260900] = { event = true },
+	[260903] = { event = true },
+	[248823] = { event = true },
+	[248700] = { event = true },
+	[248068] = { event = true },
+	[248791] = { event = true },
+	[248459] = { event = true },
+	-- [242033] = { min = 300, max = 600 }, -- Tiny Vermin
+	-- [257906] = { min = 300, max = 600 }, -- Coin-Eye Skully
+	-- [258916] = { min = 300, max = 600 }, -- Garsecg <The Hull Render>
+	-- [258920] = { min = 300, max = 600 }, -- Nar'zira <The Omnilegent>
+	-- [263456] = { min = 300, max = 600 }, -- Szarith the Fanged
 }
