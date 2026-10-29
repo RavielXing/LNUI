@@ -135,7 +135,7 @@ end
 -- 被拒过的队伍要不要藏。只认对方拒绝（declined）；满员、撤牌被拒和邀请后自己拒、超时、取消都不算。
 -- 两种都算被拒：这一条的申请状态是declined；或者这支队伍（partyGUID）这次登录拒过我——团长撤下重挂后
 -- 换了结果ID、状态回到none，只看状态就又冒出来了。那张表LfgService只在内存里记，重登、/reload自然就没了。
--- 跟暴雪一样，记过的队伍我又去申请了也照样藏（暴雪拿记下的状态盖掉当前的）。
+-- 这里只答“算不算被拒过”，不管申请是不是正在进行：被拒后又申请了的那支，由浏览页过滤器在调这里之前放过去（BrowseFilter）。
 function GroupFilter.IsDeclinedHidden(activity)
     if MEETINGSTONE_UI_DB.HIDE_DECLINED ~= true then
         return false
@@ -145,6 +145,20 @@ function GroupFilter.IsDeclinedHidden(activity)
         return true
     end
     return LfgService:IsPartyDeclined(activity.partyGUID)
+end
+
+-- 写了说明的队伍要不要藏。只判有没有写：12.x的说明是kstring令牌，Lua里读不出字，别比内容、别做关键词。
+-- 没写是空串；聊天锁里说明是secret，Activity:Update已经清成nil。读不到就不藏，跟读不到人数不藏一个口径。
+-- 说明只从活动对象上取，别自己再调GetSearchResultInfo读一份：那份可能是secret，拿去比较会报错。
+function GroupFilter.IsDescribedHidden(activity)
+    if MEETINGSTONE_UI_DB.HIDE_DESCRIBED ~= true then
+        return false
+    end
+    local comment = activity:GetComment()
+    if type(comment) ~= 'string' or issecretvalue(comment) then
+        return false
+    end
+    return comment ~= ''
 end
 
 -- 职业过滤选了不要、四个嗜血职业的专精全选上，再开过滤无嗜血，就一个队伍都不剩。

@@ -21,8 +21,12 @@ DEFAULT_CONFIG = {
         classIcoMsOnly    = true,
         showWindClassIco  = false,
         enableLeaderColor = true,
-        -- 队伍提示里的队员行：显示名字（专精）还是职业（专精）。每次悬停现读，改了不用重载。
-        memberNameInTooltip = true,
+        -- 队伍提示里的队员行：显示名字（专精）还是职业（专精）。地下城（分类2）、团本（分类3）各一个开关，
+        -- 别的分类不出名字（Tooltips.lua）。每次悬停现读，改了不用重载。
+        memberNameInTooltipDungeon = true,
+        memberNameInTooltipRaid    = false,
+        -- 拆开之前的那一个开关。只给Profile:OnInitialize搬一次值用，不删、不再写。
+        memberNameInTooltip = false,
         -- 队长、申请人右键菜单里的“复制英雄榜链接”。只管英雄榜，WCL那项始终有。开菜单时现读，改了不用重载。
         enableArmoryLink  = true,
         -- 浏览页地下城分类的“队友钥石”按钮。关了按钮和悬停提示都不出现，也不收发钥石消息（Logic/PartyKeystone.lua）。
@@ -54,15 +58,21 @@ DEFAULT_CONFIG = {
         createHistoryList  = {},
         searchInputHistory = {},
         recent             = {},
+        -- 浏览页底栏的坦克、治疗、输出、多选-或，每个角色一份。读写走Profile:GetRoleFilter/SetRoleFilter。
+        -- 老存档在账号根上（MEETINGSTONE_UI_DB.FILTER_*），每个角色第一次加载时继承一次（Profile:OnInitialize）。
+        -- 同职过滤（FILTER_JOB）、队长0分（SCORE）还在下面extra里，账号共用。
+        roleFilters        = {
+            FILTER_TANK   = false,
+            FILTER_HEALTH = false,
+            FILTER_DAMAGE = false,
+            FILTER_MULTY  = false,
+        },
     },
     -- 原扩展的开关，直接存在MEETINGSTONE_UI_DB根上
     extra = {
         IGNORE_TIPS_LOG = true,
-        FILTER_MULTY    = false,
         MODIFIER_BLOCK  = false,
-        FILTER_TANK     = false,
-        FILTER_HEALTH   = false,
-        FILTER_DAMAGE   = false,
+        -- 坦克、治疗、输出、多选-或搬去character.roleFilters了，账号根上的老键留着不删（老版本、别的分叉还在读），也不再写。
         FILTER_JOB      = false,
         SCORE           = false,
         -- 大秘境面板的职业过滤，按专精存。specs是选中的专精（specID → true），职业圈按它推出来，不另存。
@@ -102,6 +112,11 @@ DEFAULT_CONFIG = {
         AUTO_DECLINE_LOGIN_INVITE = false,
         -- 过滤已拒绝队伍，开关在通用过滤面板上，全账号一个，所有分类都生效。哪些队伍拒过我不存档，只看这次登录里暴雪给的申请状态。
         HIDE_DECLINED = false,
+        -- 过滤所有写了说明的队伍，也在通用过滤面板上，全账号一个，所有分类都生效。只看写没写，不看写了什么（GroupFilter.IsDescribedHidden）。
+        HIDE_DESCRIBED = false,
+        -- 浏览页“置顶悬浮申请队伍”（设置页开关，默认开）：已申请的队伍（GetSortPin==0）固定在列表顶部一块区域，下拉时不滚出视野。
+        -- 关了恢复普通列表。BrowsePanel收MEETINGSTONE_EXTRA_CHANGED实时切换，不用重载。
+        PIN_APPLIED_GROUP = true,
         -- 管理活动页的申请人过滤。specs是选中的专精（specID → true），职责圈、职业圈都按它推出来，不另存。
         -- mode：need只留选中的，avoid藏掉选中的，默认avoid。declineLog：自动拒绝时要不要在聊天框出一行，面板上不放开关。
         APPLICANT_FILTER = {

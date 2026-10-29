@@ -73,9 +73,9 @@ local function ResetOldSaves()
     end
 end
 
--- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：浏览页底下那排FILTER_*和SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
--- HIDE_DECLINED、AUTO_DECLINE_LOGIN_INVITE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
--- IGNORE_TIPS_LOG默认是true，FILTER_MULTY默认false；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
+-- 存档根上的开关（DEFAULT_CONFIG.extra里不是表的那些：浏览页底下的FILTER_JOB和SCORE、IGNORE_TIPS_LOG、MODIFIER_BLOCK、
+-- HIDE_DECLINED、HIDE_DESCRIBED、AUTO_DECLINE_LOGIN_INVITE）缺的默认值，在OnInitialize一次补齐，别等哪个面板先跑：
+-- IGNORE_TIPS_LOG默认是true；没补的时候读到nil都当成关，但补的时候要写对。是表的那几项（过滤配置）走GetExtraConfig。
 local function FillExtraDefaults()
     local db = _G.MEETINGSTONE_UI_DB
     for key, value in pairs(DEFAULT_CONFIG.extra) do
@@ -83,6 +83,39 @@ local function FillExtraDefaults()
             db[key] = value
         end
     end
+end
+
+-- 提示框队员名字拆成地下城、团本两个开关：老开关开着两个都开，关着（或没有）就不写，让各自的默认值生效。
+-- 判“新开关写没写过”不能看值：AceDB建库时把默认值rawset进了global（copyDefaults），rawget也拿到false。
+-- 所以另记一个标记，它不在默认表里，写进去就一直留在存档里；有标记就不再搬，玩家之后关掉新开关不会被老开关打开。
+local MEMBER_NAME_SPLIT_KEY = 'memberNameInTooltipSplit'
+local function SplitMemberNameOption(global)
+    if global[MEMBER_NAME_SPLIT_KEY] then
+        return
+    end
+    if global.memberNameInTooltip == true then
+        global.memberNameInTooltipDungeon = true
+        global.memberNameInTooltipRaid = true
+    end
+    global[MEMBER_NAME_SPLIT_KEY] = true
+end
+
+-- 浏览页底栏的坦克、治疗、输出、多选-或改存角色：每个角色第一次加载新版时，把账号根上现在的值继承一次，
+-- 之后各改各的。跟上面一样不能拿“角色里有没有这个键”判：AceDB把默认的false rawset进了roleFilters，所以按角色存档里的标记判，
+-- 有标记就不再继承，改成false以后重载、换角色再回来都不会被账号的值盖回去。账号根上的老键只读，不删、不再写。
+local ROLE_FILTER_KEYS = { 'FILTER_TANK', 'FILTER_HEALTH', 'FILTER_DAMAGE', 'FILTER_MULTY' }
+local ROLE_FILTER_INHERITED_KEY = 'roleFiltersInherited'
+local function InheritRoleFilters(profile, account)
+    if profile[ROLE_FILTER_INHERITED_KEY] then
+        return
+    end
+    local filters = profile.roleFilters
+    for _, key in ipairs(ROLE_FILTER_KEYS) do
+        if type(account[key]) == 'boolean' then
+            filters[key] = account[key]
+        end
+    end
+    profile[ROLE_FILTER_INHERITED_KEY] = true
 end
 
 function Profile:OnInitialize()
@@ -99,6 +132,8 @@ function Profile:OnInitialize()
 
     self:NormBlockList()
     FillExtraDefaults()
+    SplitMemberNameOption(self.gdb.global)
+    InheritRoleFilters(self.cdb.profile, _G.MEETINGSTONE_UI_DB)
 
     -- 老字段继续写：别的版本、别的模块还在读它。
     self.cdb.profile.version = ADDON_VERSION
@@ -141,6 +176,23 @@ end
 function Profile:SetExtra(key, value)
     _G.MEETINGSTONE_UI_DB[key] = value
     self:SendMessage('MEETINGSTONE_EXTRA_CHANGED', key, value)
+end
+
+-- 浏览页底栏的坦克、治疗、输出、多选-或，每个角色一份（存档在角色的roleFilters里）。
+-- 写的时候照旧发MEETINGSTONE_EXTRA_CHANGED（键名不变），浏览列表还是BrowsePanel那条LIST_EXTRA去刷。
+function Profile:GetRoleFilter(key)
+    return self.cdb.profile.roleFilters[key] == true
+end
+
+function Profile:SetRoleFilter(key, value)
+    value = value and true or false
+    self.cdb.profile.roleFilters[key] = value
+    self:SendMessage('MEETINGSTONE_EXTRA_CHANGED', key, value)
+end
+
+-- 过滤器热路径用：每条搜索结果都判，直接读这张表，不走方法。这张表的引用整个会话不变（插件不切配置），值是现读的。
+function Profile:GetRoleFilters()
+    return self.cdb.profile.roleFilters
 end
 
 function Profile:GetSetting(key)
@@ -250,8 +302,12 @@ function Profile:GetEnableLeaderColor()
     return self:GetGlobalOption('enableLeaderColor')
 end
 
-function Profile:GetMemberNameInTooltip()
-    return self:GetGlobalOption('memberNameInTooltip')
+function Profile:GetMemberNameInTooltipDungeon()
+    return self:GetGlobalOption('memberNameInTooltipDungeon')
+end
+
+function Profile:GetMemberNameInTooltipRaid()
+    return self:GetGlobalOption('memberNameInTooltipRaid')
 end
 
 function Profile:SaveGlobalOption(key, value)

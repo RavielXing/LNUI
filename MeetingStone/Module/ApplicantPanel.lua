@@ -333,7 +333,10 @@ function ApplicantPanel:OnInitialize()
     self.ApplicantList = ApplicantList
 
     -- 申请者列表：逐条事件攒一个窗口再刷，只重读被改动过的申请人。
+    -- 两张表轮换：applicantList是交给列表的那张（列表按表头原地排它、行号就是它的下标，提示框、选中、邀请、拒绝都按行号回它取对象），
+    -- 重建一律写进buildList；判成要重画才换过去，不重画就不碰列表手里那张，免得表被重排了行却没重画、行号指到别人。
     self.applicantList = {}
+    self.buildList = {}
     self.dirtyApplicants = {}
     self.allDirty = true
     -- 上次真正推给列表的那串对象（用来判要不要重画），以及当时的组队和已邀请人数。
@@ -584,7 +587,8 @@ function ApplicantPanel:UpdateApplicantsList()
     end
     self.rebuildOnShow = nil
 
-    local list = wipe(self.applicantList)
+    -- 写进草稿表，别动列表手里那张（见OnInitialize）。
+    local list = wipe(self.buildList)
     local dirty = self.dirtyApplicants
     local allDirty = self.allDirty
     local activityID, isMythicPlusActivity
@@ -679,6 +683,8 @@ function ApplicantPanel:UpdateApplicantsList()
             shown[i] = nil
         end
         self.shownNumGroup, self.shownNumInvited = numGroup, numInvited
+        -- 换表和重画是一起的：草稿交给列表，列表原来那张下次当草稿。
+        self.applicantList, self.buildList = list, self.applicantList
         self.ApplicantList:SetItemList(list)
         self.ApplicantList:Refresh()
     end

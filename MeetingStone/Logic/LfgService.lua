@@ -147,7 +147,10 @@ function LfgService:_CacheActivity(id)
     self.activityPool[id] = activity
     self.activityPoolSeen[id] = self.activityPoolGen
 
-    if self.activityId and activity:GetActivityID() ~= self.activityId then
+    -- 搜的是某个具体活动时，别的活动的队伍不进列表；正在进行的申请（申请着、受邀待回）例外，切到哪个活动都留着、钉在最上面。
+    -- 申请一结束就跟别的队伍一样按活动挡掉。
+    if self.activityId and activity:GetActivityID() ~= self.activityId
+        and not (activity:IsApplication() and not activity:IsApplicationFinished()) then
         return
     end
 

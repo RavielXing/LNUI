@@ -103,6 +103,15 @@ function Activity:RefreshFriendFlag(nameCache)
     end
 end
 
+-- 申请算不算结束：暴雪那张结束表（LFGListUtil_IsStatusInactive）再加满员被拒、撤牌被拒。
+-- 只管“结束”（不再置顶、不再豁免屏蔽名单和隐藏已拒绝），不管“被拒”：被拒只认队长拒绝（GroupFilter.IsDeclinedHidden），
+-- 这两种不算。受邀（invited）不在里面，仍算进行中。
+-- 别在过滤器、排序里另写一份：置顶和例外读的都是IsApplicationFinished这一个字段，两份判据一分叉就对不上。
+-- 进来之前secret已经清掉了（appStatus清成'none'、pendingStatus清成nil），这里不再判。
+local function IsApplicationFinishedStatus(status)
+    return status == 'declined_full' or status == 'declined_delisted' or LFGListUtil_IsStatusInactive(status)
+end
+
 -- Update返回三态，调用方（LfgService）只按真假看：true是刷成功了；UNSET是这次读不到（字段是secret或暴雪那一瞬查不到），
 -- 保持原样；false是队伍真没了（不在结果里、满员、下架），调用方会删掉它。
 -- 读不到必须给真值，跟真没了混在一起的话，一进受限场景整屏队伍就被清掉。
@@ -218,6 +227,11 @@ function Activity:Update()
     end
 	
     local _, appStatus, pendingStatus, appDuration = C_LFGList.GetApplicationInfo(id)
+    -- 申请状态读不到（secret）就按没申请算：不进已申请那档、也不置顶，读得到了下一轮自然回来。
+    -- 不清的话下面拿它跟'none'比、拿时长做加法，这一条直接报错。
+    if issecretvalue(appStatus) then appStatus = 'none' end
+    if issecretvalue(pendingStatus) then pendingStatus = nil end
+    if issecretvalue(appDuration) then appDuration = 0 end
 
     -- 真变了才计revision：过滤缓存、排序键、图标缓存、行版本戳、tooltip都靠它判断要不要重算，
     -- 无条件加1会让它们每150毫秒全失效一次（一分钟七十多兆垃圾）。注意：数值变了一定要算变化，年龄和评分要显示。
@@ -256,7 +270,7 @@ function Activity:Update()
 
     self:SetIsApplication(put(self:IsApplication(), appStatus ~= 'none' or pendingStatus))
     self:SetIsApplicationFinished(put(self:IsApplicationFinished(),
-        LFGListUtil_IsStatusInactive(appStatus) or LFGListUtil_IsStatusInactive(pendingStatus)))
+        IsApplicationFinishedStatus(appStatus) or IsApplicationFinishedStatus(pendingStatus)))
 
     self:SetApplicationStatus(put(self:GetApplicationStatus(), appStatus))
     self:SetPendingStatus(put(self:GetPendingStatus(), pendingStatus))
@@ -323,6 +337,15 @@ function Activity:BaseSortHandler()
     return self._baseSortValue
 end
 
+-- 浏览列表的置顶档（DataGridView:MakeSortPin来取）：正在申请的是0，钉在最上面一块，不管按哪列排、升序降序；
+-- 其余都是1。跟状态档0是同一批队伍，在UpdateSortValue里一起算，不另读暴雪。
+function Activity:GetSortPin()
+    if not self._sortPin then
+        self:UpdateSortValue()
+    end
+    return self._sortPin
+end
+
 function Activity:GetTypeSortValue()
     if not self._typeSortValue then
         self._typeSortValue = format('%04x%04x',
@@ -344,6 +367,7 @@ function Activity:UpdateSortValue()
                             self:IsGoldLeader() and 4 or
                             self:IsSilverLeader() and 5 or
                             self:IsInActivity() and 3 or 7
+    self._sortPin = self._statusSortValue == 0 and 0 or 1
     self._baseSortValue = format('%d%04x%s%08x',
         self._statusSortValue,
         0xFFFF - self:GetItemLevel(),

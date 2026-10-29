@@ -46,7 +46,7 @@ local function GetLaonongFanNames(activity)
     return FanList.GetFanNamesText(activity)
 end
 
--- 队员行显示名字（设置里“提示框显示队员名字”）。去掉“-服务器”只为显示，row.name别改：粉丝判定、屏蔽要原名。
+-- 队员行显示名字（设置里“地下城/团本提示框显示队员名字”）。去掉“-服务器”只为显示，row.name别改：粉丝判定、屏蔽要原名。
 -- 读不到（nil、空串、secret）给nil，调用方退回职业名。LfgService出口已经把secret清成nil了，这里只是兜底。
 local function MemberDisplayName(m)
     local name = m.name
@@ -202,8 +202,15 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
         tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_AGE, SecondsToTime(activity:GetAge(), false, false, 1, false)))
     end
 
-    -- 开关每次悬停现读：改了下次悬停就换，不用重载。
-    local showName = Profile:GetMemberNameInTooltip()
+    -- 显示名字只认分类：地下城（2）、团本（3）各读自己的开关，别的分类两个都开着也不出名字。
+    -- 下面照旧按显示类型分两支画，开关只管职业换不换成名字。每次悬停现读：改了下次悬停就换，不用重载。
+    local category = activity:GetCategoryID()
+    local showName = false
+    if category == 2 then
+        showName = Profile:GetMemberNameInTooltipDungeon()
+    elseif category == 3 then
+        showName = Profile:GetMemberNameInTooltipRaid()
+    end
     if activity:GetDisplayType() == Enum.LFGListDisplayType.ClassEnumerate then
         tooltip:AddSepatator()
         tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_MEMBERS_SIMPLE, activity:GetNumMembers()))

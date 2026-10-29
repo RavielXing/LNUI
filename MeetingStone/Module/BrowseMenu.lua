@@ -50,7 +50,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
             text = L['一键举报广告'],
             func = function()
                 -- 暴雪自己右键菜单里的“举报广告”就是这么调的，只传searchResultID。不包pcall：
-                -- 受限时被拦下（ADDON_ACTION_BLOCKED）要让报错露出来，真机才看得出是哪种情况。
+                -- 受限时被拦下（ADDON_ACTION_BLOCKED）要让报错露出来，不然分不清是哪种情况。
                 if quickReport then
                     quickReport(activity:GetID())
                 else

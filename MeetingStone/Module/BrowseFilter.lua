@@ -39,6 +39,9 @@ local function Run()
     InitSavedData()
 
     -- 职责过滤
+    -- 坦克、治疗、输出、多选-或每个角色一份（Profile:GetRoleFilters）。这张表的引用整个会话不变，这里取一次，判的时候现读里面的值；
+    -- Run()在存档库建好以后才跑，取得到。同职过滤（FILTER_JOB）还是账号共用，照旧读存档根。
+    local ROLE_FILTERS = Profile:GetRoleFilters()
     -- 同职过滤拿玩家自己的职责去比，别写死'DAMAGER'：那样治疗和坦克勾了会把同职业输出的队也一起藏掉。
     -- takeover是新面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）：那几项主面板的开关不参与，
     -- 人数由新面板判，同一个量只在一处下结论。“多选-或”只在剩下的旧开关之间起作用。
@@ -59,10 +62,10 @@ local function Run()
                 end
             end
         end
-        local useTank = MEETINGSTONE_UI_DB.FILTER_TANK and not takeover.TANK
-        local useHealer = MEETINGSTONE_UI_DB.FILTER_HEALTH and not takeover.HEALER
-        local useDamage = MEETINGSTONE_UI_DB.FILTER_DAMAGE and not takeover.DAMAGER
-        if MEETINGSTONE_UI_DB.FILTER_MULTY then
+        local useTank = ROLE_FILTERS.FILTER_TANK and not takeover.TANK
+        local useHealer = ROLE_FILTERS.FILTER_HEALTH and not takeover.HEALER
+        local useDamage = ROLE_FILTERS.FILTER_DAMAGE and not takeover.DAMAGER
+        if ROLE_FILTERS.FILTER_MULTY then
             local show = false
             if not useTank and not useHealer and not useDamage then
                 show = true
@@ -91,10 +94,10 @@ local function Run()
         end
     end
     local function CheckPVPJobsFilter(data, hcount, dcount)
-        if MEETINGSTONE_UI_DB.FILTER_HEALTH and data.HEALER >= hcount then
+        if ROLE_FILTERS.FILTER_HEALTH and data.HEALER >= hcount then
             return false
         end
-        if (MEETINGSTONE_UI_DB.FILTER_TANK or MEETINGSTONE_UI_DB.FILTER_DAMAGE) and data.TANK + data.DAMAGER >= dcount then
+        if (ROLE_FILTERS.FILTER_TANK or ROLE_FILTERS.FILTER_DAMAGE) and data.TANK + data.DAMAGER >= dcount then
             return false
         end
         return true
@@ -109,13 +112,19 @@ local function Run()
         if leader == nil then
             return false
         end
+        -- 正在进行的申请（申请着、受邀待回，跟置顶档0同一批）不吃屏蔽名单和“隐藏已拒绝”：拉黑以前申请的、被拒后又申请的，都照常显示。
+        -- 只认“进行中”，不能拿IsApplication()：被拒的队它也是真，那样“隐藏已拒绝”就整个没用了。申请一结束（被拒、取消、超时）就恢复照判。
+        -- 两张表里的记录都不动。
+        if activity:IsApplication() and not activity:IsApplicationFinished() then
+            return true
+        end
         local leaderKey = Profile:BlockKey(leader)
         if leaderKey and BrowsePanel.IgnoreLeaderOnly[leaderKey] then
             -- 条目在用户点屏蔽时就写进去了（菜单、Ctrl点、最近玩友），这里不用再补。
             return false
         end
 
-        -- 我申请过、被对方拒了的队伍。得放在下面“已申请的永远显示”前面：被拒的队伍IsApplication()也是真，放后面永远走不到。
+        -- 我申请过、被对方拒了的队伍（正在申请的上面已经放过去了）。得放在下面“已申请的永远显示”前面：被拒的队伍IsApplication()也是真，放后面永远走不到。
         -- 好友的队伍也一样藏。
         if GroupFilter.IsDeclinedHidden(activity) then
             return false
@@ -125,6 +134,10 @@ local function Run()
         -- 自己开的、已在队里、已申请的永远显示，把自己那条藏起来没意义。
         if activity:IsSelf() or activity:IsInActivity() or activity:IsApplication() then
             return true
+        end
+        -- 写了说明的队伍放在免过滤后面：自己开的、已在队里、已申请的写了说明也照常显示。
+        if GroupFilter.IsDescribedHidden(activity) then
+            return false
         end
         -- 活动类型这道门谁都不能绕：选地下城就不该冒出团本。
         local activityItem = BrowsePanel.ActivityDropdown:GetItem()
@@ -1177,16 +1190,19 @@ local function Run()
 
     -- 成员和分数勾选
     -- 建好的框按存档键挂在MemberFilterBoxes上，置灰时要找回来（UpdateTakeover）。
-    -- 开关存在存档根上，读写走Profile:GetExtra/SetExtra；改了以后列表由BrowsePanel收MEETINGSTONE_EXTRA_CHANGED去刷。
-    local function CreateMemberFilter(self, point, MainPanel, x, text, DB_Name, tooltip)
+    -- perCharacter的（坦克、治疗、输出、多选-或）存在角色存档，读写走Profile:GetRoleFilter/SetRoleFilter；
+    -- 其余（同职过滤）存在账号存档根上，走Profile:GetExtra/SetExtra。两边写了都发MEETINGSTONE_EXTRA_CHANGED，列表由BrowsePanel收了去刷。
+    local function CreateMemberFilter(self, point, MainPanel, x, text, DB_Name, tooltip, perCharacter)
+        local get = perCharacter and Profile.GetRoleFilter or Profile.GetExtra
+        local set = perCharacter and Profile.SetRoleFilter or Profile.SetExtra
         local TCount = GUI:GetClass('CheckBox'):New(self)
         do
             TCount:SetSize(24, 24)
             TCount:SetPoint(point, MainPanel, x, 3)
             TCount:SetText(text)
-            TCount:SetChecked(Profile:GetExtra(DB_Name))
+            TCount:SetChecked(get(Profile, DB_Name))
             TCount:SetScript('OnClick', function()
-                Profile:SetExtra(DB_Name, not Profile:GetExtra(DB_Name))
+                set(Profile, DB_Name, not get(Profile, DB_Name))
             end)
         end
         if tooltip then
@@ -1253,11 +1269,11 @@ local function Run()
             self:SwitchPanel(self.AdvFilterPanel)
         end)
 
-        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 70, L['坦克'], 'FILTER_TANK', L["隐藏已有坦克职业的队伍，允许多选"])
-        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 130, L['治疗'], 'FILTER_HEALTH', L["隐藏已有治疗职业的队伍，允许多选"])
-        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 190, L['输出'], 'FILTER_DAMAGE', L["隐藏输出职业满的队伍，允许多选"])
+        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 70, L['坦克'], 'FILTER_TANK', L["隐藏已有坦克职业的队伍，允许多选"], true)
+        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 130, L['治疗'], 'FILTER_HEALTH', L["隐藏已有治疗职业的队伍，允许多选"], true)
+        CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 190, L['输出'], 'FILTER_DAMAGE', L["隐藏输出职业满的队伍，允许多选"], true)
         CreateMemberFilter(self, 'BOTTOMLEFT', MainPanel, 250, L['多选-"或"条件'], 'FILTER_MULTY',
-            L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'])
+            L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'], true)
 
         CreateMemberFilter(self, 'BOTTOM', MainPanel, 80, L['同职过滤'], 'FILTER_JOB',
             string.format(L["五人副本时，隐藏已有同职责%s的队伍"], UnitClass("player")))

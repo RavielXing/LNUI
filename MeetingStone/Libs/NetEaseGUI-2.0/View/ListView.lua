@@ -245,3 +245,15 @@ end
 function ListView:IsItemBoundRows()
     return self.itemBoundRows
 end
+
+-- 置顶冻结行：predicate返回true的、排在列表最前面的那几行，永远画在列表区顶部，滚动时不跟着走。
+-- 目前只有scrollbox引擎认这个开关（slots引擎不读），别的列表不调就完全没影响。
+function ListView:SetFrozenItemPredicate(predicate)
+    if type(predicate) ~= 'function' then
+        predicate = nil
+    end
+    if predicate ~= self.frozenPredicate then
+        self.frozenPredicate = predicate
+        self:Refresh()
+    end
+end

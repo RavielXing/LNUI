@@ -20,6 +20,7 @@ function ItemButton:Constructor(parent, highlightWithoutChecked)
     self:SetScript('OnEnter', self.OnEnter)
     self:SetScript('OnLeave', self.OnLeave)
     self:SetScript('OnDoubleClick', self.OnDoubleClick)
+    self:SetScript('OnMouseDown', self.OnMouseDown)
 end
 
 function ItemButton:FireHandler(name, ...)
@@ -57,6 +58,14 @@ function ItemButton:OnClick(button)
         end
     elseif button == 'RightButton' then
         self:FireHandler('OnItemMenu')
+    end
+end
+
+-- 按下那一刻发：OnClick要等抬起才发，按住的那一下列表刷新过的话，抬起时这一行可能已经是别的条目了。
+-- 只发左键，给双击报名认“按下时看到的是哪条”用（浏览页）。
+function ItemButton:OnMouseDown(button)
+    if button == 'LeftButton' then
+        self:FireHandler('OnItemMouseDown')
     end
 end
 

@@ -59,7 +59,15 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月29日更新内容][605版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月30日更新内容][606版]：|r
+1.集合石(MeetingStone)升级到1.3.1
+2.商人界面扩展(Krowi_ExtendedVendorUI)升级到20261029
+3.背包增强插件(Baganator)升级到839
+4.按钮美化(Masque)升级到12.1.7
+5.全职业天赋汇总(MurlokExport) 升级到20261029.041652
+6.姓名板助手(Platynator)升级到526
+
+|cff19CCF9[2026年10月29日更新内容][605版]：|r
 1.老农插件中心(!!!163UI!!!)升级到20261029
 |cff959697  -- 开启“全账号共享插件启停”功能的角色，都能正确的同步插件启停状态。|r
 2.战斗计时(163UI_CombatTimer)新增“锁定位置”选项

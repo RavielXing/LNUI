@@ -171,7 +171,8 @@ function SettingPanel:OnInitialize()
         ['classIcoMsOnly']    = true,
         ['showWindClassIco']  = true,
         ['enableLeaderColor'] = true,
-        ['memberNameInTooltip'] = true,
+        ['memberNameInTooltipDungeon'] = true,
+        ['memberNameInTooltipRaid'] = true,
         ['enableArmoryLink']  = true,
         ['globalPanelPos']    = true
     }
@@ -385,9 +386,17 @@ function SettingPanel:OnInitialize()
                                 order = order(),
                             },
                             -- 悬停时现读，改了下次悬停就生效，不进SaveGlobalOption的needReload。
-                            memberNameInTooltip = {
+                            -- 地下城、团本各一个，只管各自分类（Tooltips.lua），别的分类不出名字。
+                            memberNameInTooltipDungeon = {
                                 type = 'toggle',
-                                name = L['提示框显示队员名字'],
+                                name = L['地下城提示框显示队员名字'],
+                                desc = L['悬停地下城队伍时，队员那列显示角色名（专精）而不是职业'],
+                                width = 'full',
+                                order = order(),
+                            },
+                            memberNameInTooltipRaid = {
+                                type = 'toggle',
+                                name = L['团本提示框显示队员名字'],
                                 desc = L['开启后每名队员单独一行，团队人数多时提示框会比较长'],
                                 width = 'full',
                                 order = order(),
@@ -411,6 +420,17 @@ function SettingPanel:OnInitialize()
                                 desc = L['队长和申请人的右键菜单里加“复制英雄榜链接”。WCL链接不受这个开关影响，一直都有。'],
                                 width = 'full',
                                 order = order(),
+                            },
+                            -- 置顶悬浮申请队伍：默认开，键在存档根上（Profile:GetExtra/SetExtra，默认值由DEFAULT_CONFIG.extra补齐）。
+                            -- 改了实时生效：SetExtra发MEETINGSTONE_EXTRA_CHANGED，BrowsePanel收着切冻结判定并刷新列表，不用重载。
+                            pinAppliedGroup = {
+                                type = 'toggle',
+                                name = L['置顶悬浮申请队伍'],
+                                desc = L['已申请的队伍（等待回复、待处理、已邀请未接受）固定在列表顶部一块区域，下拉时不会滚出视野。关闭后恢复普通列表。'],
+                                width = 'full',
+                                order = order(),
+                                get = function() return Profile:GetExtra('PIN_APPLIED_GROUP') end,
+                                set = function(_, v) Profile:SetExtra('PIN_APPLIED_GROUP', v and true or false) end,
                             },
                         },
                     },

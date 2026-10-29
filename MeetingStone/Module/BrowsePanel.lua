@@ -88,6 +88,29 @@ local function GetStatusIcon(activity)
 end
 
 --------------------------------------------------------------------------------
+-- 置顶悬浮申请队伍（设置页开关，默认开）
+--------------------------------------------------------------------------------
+-- 已申请的队伍（等待回复、待处理、已邀请未接受）按GetSortPin==0钉在列表最上面一块，下拉时不滚出视野。
+-- 判定和插件自身的排序置顶档同源（Cache\Activity.lua的UpdateSortValue），开关关掉时恢复普通列表。
+local function IsPinnedActivity(activity)
+    return type(activity) == 'table' and activity.GetSortPin and activity:GetSortPin() == 0
+end
+
+-- 按设置页开关（MEETINGSTONE_UI_DB.PIN_APPLIED_GROUP）切冻结判定。SetFrozenItemPredicate传同一个函数引用时
+-- 不会触发重复刷新；开关真变了它自己会Refresh，所以这里不用再刷列表。
+function BrowsePanel:ApplyFrozenPin()
+    local list = self.ActivityList
+    if not list or not list.SetFrozenItemPredicate then
+        return
+    end
+    if Profile:GetExtra('PIN_APPLIED_GROUP') then
+        list:SetFrozenItemPredicate(IsPinnedActivity)
+    else
+        list:SetFrozenItemPredicate(nil)
+    end
+end
+
+--------------------------------------------------------------------------------
 -- 建面板
 --------------------------------------------------------------------------------
 function BrowsePanel:OnInitialize()
@@ -111,6 +134,8 @@ function BrowsePanel:OnInitialize()
         ActivityList:SetItemBoundRows(true)
         -- 内胆走暴雪原生回收，上面的行绑定在这个内胆下用不着，它本来就是行跟着数据走。
         ActivityList:SetEngine('scrollbox')
+        -- 已申请的队伍（等待回复、待处理、已邀请未接受）按GetSortPin==0钉在列表最上面一块，下拉时会跟着滚出视野。
+        -- 置顶冻结在面板建好（self.ActivityList赋值）后统一开（ApplyFrozenPin），开关在设置页，默认开，这里不再硬编码。
         ActivityList:SetItemList(LfgService:GetActivityList())
         ActivityList:SetSortHandler(function(activity)
             return activity:BaseSortHandler()
@@ -332,26 +357,30 @@ function BrowsePanel:OnInitialize()
         ActivityList:SetCallback('OnSelectChanged', function(_, _, activity)
             self:UpdateSignUpButton(activity)
         end)
-        -- 双击报名认的是第一下点的那支队伍。第二下拿到的是这一行此刻绑的队伍，两下之间列表刷新过（150毫秒一轮、
-        -- 单条更新改了排序），这一行可能已经换成别的队伍，直接报就报错了队。所以第一下记下来，第二下对不上就不报。
-        -- 记在OnItemClick上：所有左键单击都发它，包括按着修饰键、没选中的那种，双击报名的路不会漏。
-        -- 只有开着屏蔽快捷键时的Ctrl/Shift单击不发（BlockList截走了，第一下就是屏蔽），那时第二下也不报：
-        -- 刚屏蔽完列表一刷，这一行已经是下一支队伍。
-        ActivityList:SetCallback('OnItemClick', function(_, _, activity)
-            self.clickedActivity = activity
+        -- 双击报名只报“两下按下去时这一行都是它、现在还是它”的那支队伍。列表150毫秒刷一轮，置顶块、单条更新都会挪行，
+        -- 两下之间、或者按住还没抬起时这一行换了队伍，直接报就报错了队。
+        -- 记在按下（OnItemMouseDown）上，不记在OnItemClick上：
+        --   1. OnItemClick是抬起才发，按住那一下列表刷了，记下的就不是用户按下去时看到的那支；
+        --   2. 第二下会不会也发一次OnClick，暴雪没写明，记在OnItemClick上的话它一发，第一下就被第二下盖掉了。
+        -- 双击的第二下一定是最近一次按下，第一下就是再前一次，三处对上了才报；对不上就给提示，免得用户以为没点到再点一次。
+        -- 按下记录只是普通赋值，不加定时器、不碰刷新。
+        ActivityList:SetCallback('OnItemMouseDown', function(_, _, activity)
+            self.pressedBefore = self.pressedLast
+            self.pressedLast = activity or false
         end)
         ActivityList:SetCallback('OnItemDoubleClick', function(_, _, activity)
-            local clicked = self.clickedActivity
-            self.clickedActivity = nil
-            if not activity or activity ~= clicked then
-                return
-            end
+            -- 开着屏蔽快捷键时Ctrl/Shift双击：第一下就是屏蔽，第二下不报，也不提示。
             if MEETINGSTONE_UI_DB.MODIFIER_BLOCK and (IsControlKeyDown() or IsShiftKeyDown()) then
                 return
             end
-            if Private_EnableQuickJoin then
-                self:QuickApply(activity)
+            if not Private_EnableQuickJoin or not activity then
+                return
             end
+            if self.pressedBefore ~= activity or self.pressedLast ~= activity then
+                Restriction:NotifyBlocked(L['列表刚刷新，这一行换了队伍，请重新双击'])
+                return
+            end
+            self:QuickApply(activity)
         end)
         ActivityList:SetCallback('OnRefresh', function(ActivityList)
             local shownCount = ActivityList:GetShownCount()
@@ -521,8 +550,9 @@ function BrowsePanel:OnInitialize()
     local AdvFilterPanel = CreateFrame('Frame', nil, self, 'SimplePanelTemplate')
     do
         GUI:Embed(AdvFilterPanel, 'Refresh')
-        -- 高度352=标题26+首个过滤框上边距10+过滤框4*60+“过滤已拒绝队伍”“仅展示本阵营队伍”两行各24+底部按钮带26+2。
-        AdvFilterPanel:SetSize(200, 352)
+        -- 高度376=标题26+首个过滤框上边距10+过滤框4*60+“过滤已拒绝队伍”“过滤所有写了说明的队伍”“仅展示本阵营队伍”三行各24+底部按钮带26+2。
+        -- 宽度240：中文那行11个字，“过滤所有写了说明的队伍”按一字15~16像素算在200宽下会被截断。
+        AdvFilterPanel:SetSize(240, 376)
         AdvFilterPanel:SetPoint('TOPLEFT', MainPanel, 'TOPRIGHT', -2, -30)
         AdvFilterPanel:SetFrameLevel(ActivityList:GetFrameLevel() + 5)
         AdvFilterPanel:EnableMouse(true)
@@ -595,11 +625,30 @@ function BrowsePanel:OnInitialize()
         end)
     end
 
-    -- 仅展示本阵营队伍：接在“过滤已拒绝队伍”底下，左边对齐，跟着高级过滤面板一起显示隐藏。
+    -- 过滤所有写了说明的队伍：接在“过滤已拒绝队伍”底下。跟它一样全账号一个（MEETINGSTONE_UI_DB.HIDE_DESCRIBED）、所有活动类型都生效，
+    -- 判定在GroupFilter.IsDescribedHidden；勾没勾每次面板显示时再对一遍。
+    local describedCheckBox = GUI:GetClass('CheckBox'):New(AdvFilterPanel.Inset)
+    do
+        describedCheckBox:SetSize(24, 24)
+        describedCheckBox:SetPoint('TOPLEFT', declinedCheckBox, 'BOTTOMLEFT')
+        describedCheckBox:SetText(L['过滤所有写了说明的队伍'])
+        GUI:Embed(describedCheckBox, 'Tooltip')
+        describedCheckBox:SetTooltip(L['过滤所有写了说明的队伍'],
+            L['所有写了说明的队伍都会被屏蔽，开启后可以过滤大量广告队，但是肯定会误伤部分正常队伍'])
+        describedCheckBox:SetTooltipAnchor('ANCHOR_RIGHT')
+        describedCheckBox:SetScript('OnClick', function()
+            Profile:SetExtra('HIDE_DESCRIBED', describedCheckBox:GetChecked() and true or false)
+        end)
+        AdvFilterPanel:HookScript('OnShow', function()
+            describedCheckBox:SetChecked(Profile:GetExtra('HIDE_DESCRIBED') == true)
+        end)
+    end
+
+    -- 仅展示本阵营队伍：接在“过滤所有写了说明的队伍”底下，左边对齐，跟着高级过滤面板一起显示隐藏。
     local showGroupCheckBox = GUI:GetClass('CheckBox'):New(AdvFilterPanel.Inset)
     do
         showGroupCheckBox:SetSize(24, 24)
-        showGroupCheckBox:SetPoint('TOPLEFT', declinedCheckBox, 'BOTTOMLEFT')
+        showGroupCheckBox:SetPoint('TOPLEFT', describedCheckBox, 'BOTTOMLEFT')
         showGroupCheckBox:SetText(L['仅展示本阵营队伍'])
         showGroupCheckBox:SetChecked(not not Profile:GetSetting("ONLY_SHOW_SELF_GROUP"))
         showGroupCheckBox:SetScript("OnClick", function()
@@ -609,7 +658,7 @@ function BrowsePanel:OnInitialize()
     end
 
     -- 底栏只剩重置，居中，跟大秘境面板的重置一样宽。刷新用浏览页顶上那个。
-    -- 重置只清上面几个按活动类型存的框；“过滤已拒绝队伍”“仅展示本阵营队伍”是全账号、全角色的开关，不归它管。
+    -- 重置只清上面几个按活动类型存的框；“过滤已拒绝队伍”“过滤所有写了说明的队伍”“仅展示本阵营队伍”是全账号、全角色的开关，不归它管。
     local ResetFilterButton = CreateFrame('Button', nil, AdvFilterPanel, 'UIPanelButtonTemplate')
     do
         ResetFilterButton:SetSize(160, 22)
@@ -757,6 +806,8 @@ function BrowsePanel:OnInitialize()
     -- 挂到面板上的字段和事件订阅，最后接管借来的搜索框脚本
     self.AutoCompleteFrame = AutoCompleteFrame
     self.ActivityList = ActivityList
+    -- 列表建好就能开置顶冻结了：按设置页开关，默认开。
+    self:ApplyFrozenPin()
     self.ActivityDropdown = ActivityDropdown
     self.SignUpButton = SignUpButton
     self.SearchingBlocker = SearchingBlocker
@@ -791,9 +842,14 @@ function BrowsePanel:OnInitialize()
     -- 存档根上影响列表的开关改了（Profile:SetExtra发的）也一样刷。屏蔽提示、快捷键、登录拒邀请这几个不影响列表，不刷。
     local LIST_EXTRA = {
         FILTER_TANK = true, FILTER_HEALTH = true, FILTER_DAMAGE = true, FILTER_JOB = true, FILTER_MULTY = true,
-        SCORE = true, HIDE_DECLINED = true,
+        SCORE = true, HIDE_DECLINED = true, HIDE_DESCRIBED = true,
     }
     self:RegisterMessage('MEETINGSTONE_EXTRA_CHANGED', function(_, key)
+        if key == 'PIN_APPLIED_GROUP' then
+            -- 置顶悬浮开关：切冻结判定，SetFrozenItemPredicate内部会刷新列表，实时生效不用重载。
+            self:ApplyFrozenPin()
+            return
+        end
         if LIST_EXTRA[key] then
             self.ActivityList:InvalidateFilter()
             self.ActivityList:Refresh()

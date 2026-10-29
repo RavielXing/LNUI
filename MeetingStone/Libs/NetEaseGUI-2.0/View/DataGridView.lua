@@ -19,6 +19,8 @@ function DataGridView:Constructor()
     })
     -- 排序键的版本号：条目自己报了版本号且没变，这次排序就不用重算它的键。
     self.sortRevCache = setmetatable({}, {__mode = 'k'})
+    -- 置顶档，跟排序键同一个版本号失效，见MakeSortPin。
+    self.sortPinCache = setmetatable({}, {__mode = 'k'})
     self:SetCallback('OnItemCreated', self.OnItemCreated)
     self:SetCallback('OnItemFormatted', self.OnItemFormatted)
 end
@@ -26,6 +28,15 @@ end
 function DataGridView:InvalidateSortKeys()
     wipe(self.sortCache)
     wipe(self.sortRevCache)
+    wipe(self.sortPinCache)
+end
+
+-- 置顶档：条目实现了GetSortPin就按它分块，数小的块排在上面；没实现的、返回的不是数字的一律当1。
+-- 分块不进排序键：sortDesc会把整个键反转，写进键里的话一降序钉住的就翻到最底下去了。
+function DataGridView:MakeSortPin(object)
+    local getter = type(object) == 'table' and object.GetSortPin
+    local pin = getter and getter(object)
+    return type(pin) == 'number' and pin or 1
 end
 
 function DataGridView:MakeSortValue(object)
@@ -224,8 +235,9 @@ function DataGridView:Sort()
         return
     end
 
-    -- 重算排序键：报了版本号且没变的条目跳过，没版本号的照旧每次都算。
-    local cache, revCache = self.sortCache, self.sortRevCache
+    -- 重算排序键和置顶档：报了版本号且没变的条目跳过，没版本号的照旧每次都算。
+    local cache, revCache, pins = self.sortCache, self.sortRevCache, self.sortPinCache
+    local firstPin, mixed
     for i = 1, #itemList do
         local item = itemList[i]
         local getter = type(item) == 'table' and item.GetRevision
@@ -234,13 +246,35 @@ function DataGridView:Sort()
             if revCache[item] ~= revision then
                 revCache[item] = revision
                 cache[item] = self:MakeSortValue(item)
+                pins[item] = self:MakeSortPin(item)
             end
         else
             cache[item] = self:MakeSortValue(item)
+            pins[item] = self:MakeSortPin(item)
+        end
+        local pin = pins[item]
+        if firstPin == nil then
+            firstPin = pin
+        elseif pin ~= firstPin then
+            mixed = true
         end
     end
 
-    if self.sortDesc then
+    -- 大家同一档（没有钉住的，或者列表根本不报置顶）就照原来那样排，一点不变。
+    -- 有不同档时先比档（永远小的在上），同档再按当前列和升降序比。
+    if mixed then
+        local desc = self.sortDesc
+        sort(itemList, function(a, b)
+            local pa, pb = pins[a], pins[b]
+            if pa ~= pb then
+                return pa < pb
+            end
+            if desc then
+                return cache[a] > cache[b]
+            end
+            return cache[a] < cache[b]
+        end)
+    elseif self.sortDesc then
         sort(itemList, function(a, b)
             return cache[a] > cache[b]
         end)

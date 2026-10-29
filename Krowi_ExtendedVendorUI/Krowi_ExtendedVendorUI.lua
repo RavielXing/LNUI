@@ -13,7 +13,15 @@ local BUYBACK_X_BY_COLUMNS = {   -- 回购按钮 X 偏移（可调参数，键 =
 	[4] = 190,  -- 4 列
 }
 local BUYBACK_X_STEP       = 100 -- 未在上表列出的列数按 90 + (列数-3)×步长 外推（可调）
-local MERGE_MONEY_BG   = true  -- 底部「金币+货币」两个背景框合并为一个（设 false 恢复原生）
+
+-- ===== LNui 修改区：操作按钮（修理一件/修理所有/公会修理/出售垃圾）固定位置 =====
+-- 这些按钮是暴雪原生的，原生布局会根据"哪些按钮可见"动态重排，导致错位。
+-- 下面把它们绝对锚定到 MerchantFrame 底部左侧（金币栏上方），水平一字排开。
+local ACTION_BTN_START_X = 8    -- 第一个按钮距 MerchantFrame 左边距
+local ACTION_BTN_WIDTH   = 32   -- 每个按钮的占位宽度（按钮实际尺寸若不同，调这里即可改变按钮间距）
+local ACTION_BTN_GAP     = 4    -- 按钮之间的水平间距
+local ACTION_BTN_BOTTOM_Y = 28  -- 按钮距 MerchantFrame 底部的垂直偏移（正值=向上，即按钮底边距底部 28px）
+-- ==========================================================================
 
 local MAX_ITEMS        = MAX_COLUMNS * ROWS   -- 最多需要创建 30 个物品槽
 
@@ -140,6 +148,86 @@ local function PlaceSlot(slot, column, row, stepX, stepY)
 		geom.originY - (row - 1) * stepY)
 end
 
+------------------------------- LNui：固定操作按钮位置 -----------------------
+
+-- LNui：已知按钮名（按从左到右顺序）。公会修理按钮名随版本可能变化，
+-- 下面会自动扫描 MerchantFrame 下所有修理/出售/公会相关小图标按钮兜底。
+local KNOWN_ACTION_BTNS = {
+	"MerchantRepairItemButton",   -- 修理一件
+	"MerchantRepairAllButton",    -- 修理所有（个人金币）
+	-- 公会修理按钮名不确定，常见猜测名放这里，扫描到就用：
+	"MerchantRepairGuildButton",
+	"MerchantGuildRepairButton",
+	"GuildRepairButton",
+	"MerchantRepairAllGuildButton",
+	"MerchantSellAllJunkButton",  -- 出售所有垃圾
+}
+
+-- LNui：扫描 MerchantFrame 下所有 Button 子帧，把名字含 Repair/Sell/Junk/Guild
+-- 且尺寸在 20~50px 之间的小图标按钮收进来，避免漏掉暴雪新加的公会修理按钮。
+local function CollectActionButtons()
+	local found = {}
+	local seen  = {}
+
+	-- 1) 先按已知名收一遍
+	for _, name in ipairs(KNOWN_ACTION_BTNS) do
+		local btn = _G[name]
+		if btn and btn.GetObjectType and btn:GetObjectType() == "Button" then
+			found[#found + 1] = btn
+			seen[btn] = true
+		end
+	end
+
+	-- 2) 再扫描 MerchantFrame 的直接子按钮（暴雪原生按钮都是 MerchantFrame 的子帧）
+	for _, child in ipairs({ MerchantFrame:GetChildren() }) do
+		if child and not seen[child] and child.GetObjectType and child:GetObjectType() == "Button" then
+			local name = child.GetName and child:GetName() or ""
+			if name and name ~= "" then
+				local lower = name:lower()
+				-- 只收名字里含修理/出售/垃圾/公会关键词的小按钮
+				if lower:find("repair") or lower:find("sell") or lower:find("junk") or lower:find("guild") then
+					local w, h = child:GetSize()
+					if w and h and w >= 20 and w <= 50 and h >= 20 and h <= 50 then
+						found[#found + 1] = child
+						seen[child] = true
+					end
+				end
+			end
+		end
+	end
+
+	return found
+end
+
+-- 把所有修理/出售/公会修理按钮绝对锚定到左下角，水平一字排开。
+-- 不管哪个按钮可见、哪个隐藏，它们都待在自己的固定槽位，不再互相挤压。
+local function FixActionButtons()
+	local btns = CollectActionButtons()
+	for i, btn in ipairs(btns) do
+		-- LNui：锚定到 BOTTOMLEFT，距底部 ACTION_BTN_BOTTOM_Y 像素（往上）
+		btn:ClearAllPoints()
+		btn:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT",
+			ACTION_BTN_START_X + (i - 1) * (ACTION_BTN_WIDTH + ACTION_BTN_GAP),
+			ACTION_BTN_BOTTOM_Y)
+	end
+end
+
+-- LNui：修复 WoW 12.x 普通金币商人底部左边多出一个空货币框的问题。
+-- 无条件隐藏 MerchantExtraCurrencyInset（左边货币框）。
+-- 如果遇到真正需要代币交易的商人想显示这个框，把 HIDE_EXTRA_CURRENCY_INSET 改成 false。
+local HIDE_EXTRA_CURRENCY_INSET = true  -- true=隐藏左边空货币框；false=保持原生
+local function FixEmptyCurrencyInset()
+	if not HIDE_EXTRA_CURRENCY_INSET then return end
+	local leftInset = _G.MerchantExtraCurrencyInset
+	local leftBg    = _G.MerchantExtraCurrencyBg
+	if leftInset and leftInset:IsShown() then
+		leftInset:Hide()
+	end
+	if leftBg and leftBg:IsShown() then
+		leftBg:Hide()
+	end
+end
+
 ------------------------------- 商人页布局 -----------------------------------
 
 local function LayoutMerchantPage()
@@ -169,6 +257,11 @@ local function LayoutMerchantPage()
 			MerchantBuyBackItem:SetPoint("TOPRIGHT", anchorSlot, "BOTTOMRIGHT", buybackX, -53)
 		end
 	end
+
+	-- LNui：商人页每次刷新都重新固定操作按钮，防止暴雪重排
+	FixActionButtons()
+	-- LNui：普通金币商人隐藏左边多余的空货币框
+	FixEmptyCurrencyInset()
 end
 
 ------------------------------- 回购页布局 -----------------------------------
@@ -191,239 +284,9 @@ local function LayoutBuybackPage()
 			end
 		end
 	end
-end
 
-------------------------------- 底部货币/金币背景框合并 ---------------------------
-
-local MONEY_GAP  = 20   -- 有货币时，金币数字与货币框右缘的间距（原生约 14，可自行调整）
-local MONEY_DOWN = 0.5    -- 有货币时，金币数字相对原位再下移的像素（视觉对齐用，可自行调整）
-
-local mergedBg = {
-    active = false,
-    hasCurrency = false,
-    leftInset = nil,  leftBg = nil,      -- 左侧货币框
-    rightInset = nil, rightBg = nil,     -- 右侧金币框
-    rightFill = nil,                     -- 右侧框的 .Bg 填充纹理
-    moneyFrame = nil,                    -- 金币数字帧（有货币时左移用）
-    rightInsetPts = nil,
-    rightBgPts = nil,
-    rightFillPts = nil,
-    moneyPts = nil,
-    leftInsetLevel = nil,
-    tokenLevels = nil,
-}
-
-local mergeRetryFrame = nil
-local ScheduleMergeRetry
-local UpdateMergedMoneyBackground
-local function StopMergeRetry()
-    if mergeRetryFrame then
-        mergeRetryFrame:Hide()
-        mergeRetryFrame = nil
-    end
-end
-
-local function CapturePoints(region)
-    if not region then return nil end
-    local pts = {}
-    for i = 1, 32 do
-        local p1, p2, p3, p4, p5 = region:GetPoint(i)
-        if not p1 then break end
-        pts[#pts + 1] = { p1, p2, p3, p4, p5 }
-    end
-    return pts
-end
-
-local function RestorePoints(region, pts)
-    if not (region and pts) then return end
-    region:ClearAllPoints()
-    for _, p in ipairs(pts) do
-        if p[2] then
-            region:SetPoint(p[1], p[2], p[3], p[4] or 0, p[5] or 0)
-        else
-            region:SetPoint(p[1], p[4] or 0, p[5] or 0)
-        end
-    end
-end
-
-local function GetInsetFill(inset)
-    if not inset then return nil end
-    local bg = inset.Bg
-    if bg and bg:GetObjectType() == "Texture" then return bg end
-    for _, r in ipairs({ inset:GetRegions() }) do
-        if r:GetObjectType() == "Texture" and r:GetDrawLayer() == "BACKGROUND" then
-            return r
-        end
-    end
-    return nil
-end
-
-local function DeactivateMergedMoneyBackground()
-    StopMergeRetry()
-    if not mergedBg.active then return end
-
-    if mergedBg.leftInset then
-        if mergedBg.leftInset.Bg then mergedBg.leftInset.Bg:Show() end
-        if mergedBg.leftInset.NineSlice then mergedBg.leftInset.NineSlice:Show() end
-    end
-    if mergedBg.leftBg then mergedBg.leftBg:Show() end
-
-    RestorePoints(mergedBg.rightInset, mergedBg.rightInsetPts)
-    RestorePoints(mergedBg.rightBg, mergedBg.rightBgPts)
-    RestorePoints(mergedBg.rightFill, mergedBg.rightFillPts)
-    RestorePoints(mergedBg.moneyFrame, mergedBg.moneyPts)
-
-    if mergedBg.leftInset and mergedBg.leftInsetLevel then
-        mergedBg.leftInset:SetFrameLevel(mergedBg.leftInsetLevel)
-    end
-    if mergedBg.tokenLevels then
-        for name, level in pairs(mergedBg.tokenLevels) do
-            local t = _G[name]
-            if t then t:SetFrameLevel(level) end
-        end
-    end
-
-    mergedBg.active = false
-end
-
-UpdateMergedMoneyBackground = function()
-    if not MERGE_MONEY_BG then
-        DeactivateMergedMoneyBackground()
-        return
-    end
-
-    local rightInset = _G.MerchantMoneyInset
-    if not (rightInset and rightInset:IsShown()) then
-        DeactivateMergedMoneyBackground()
-        return
-    end
-
-    local leftInset   = _G.MerchantExtraCurrencyInset
-    local hasCurrency = leftInset and leftInset:IsShown()
-    local leftBg      = _G.MerchantExtraCurrencyBg
-    local rightBg     = _G.MerchantMoneyBg
-    local rightFill   = GetInsetFill(rightInset)
-    local moneyFrame  = _G.MerchantMoneyFrame
-    if not (rightBg and rightFill) then
-        DeactivateMergedMoneyBackground()
-        return
-    end
-
-    local frame = MerchantFrame
-    local fT, fB, fR = frame:GetTop(), frame:GetBottom(), frame:GetRight()
-    local rT, rB, rL, rR = rightInset:GetTop(), rightInset:GetBottom(), rightInset:GetLeft(), rightInset:GetRight()
-    local bT, bB, bL, bRr = rightBg:GetTop(), rightBg:GetBottom(), rightBg:GetLeft(), rightBg:GetRight()
-    local fT2, fB2, fL2, fR2 = rightFill:GetTop(), rightFill:GetBottom(), rightFill:GetLeft(), rightFill:GetRight()
-    if not (fT and fB and fR and rT and rB and rL and rR and bT and bB and bL and bRr and fT2 and fB2 and fL2 and fR2) then
-        ScheduleMergeRetry()
-        return
-    end
-    local mT, lT, lR
-    if hasCurrency and moneyFrame and leftInset then
-        mT = moneyFrame:GetTop()
-        lT, lR = leftInset:GetTop(), leftInset:GetRight()
-        if not (mT and lT and lR) then
-            ScheduleMergeRetry()
-            return
-        end
-    end
-
-    if not mergedBg.active then
-        mergedBg.rightInset  = rightInset
-        mergedBg.rightBg     = rightBg
-        mergedBg.rightFill   = rightFill
-        mergedBg.moneyFrame  = moneyFrame
-        mergedBg.leftInset   = leftInset
-        mergedBg.leftBg      = leftBg
-        mergedBg.rightInsetPts = CapturePoints(rightInset)
-        mergedBg.rightBgPts    = CapturePoints(rightBg)
-        mergedBg.rightFillPts  = CapturePoints(rightFill)
-        mergedBg.moneyPts      = CapturePoints(moneyFrame)
-        if leftInset then
-            mergedBg.leftInsetLevel = leftInset:GetFrameLevel()
-        end
-        mergedBg.tokenLevels = {}
-        for i = 1, 6 do
-            local t = _G["MerchantToken" .. i]
-            if t then
-                mergedBg.tokenLevels["MerchantToken" .. i] = t:GetFrameLevel()
-            end
-        end
-    end
-
-    if hasCurrency and leftInset then
-        if leftInset.Bg then leftInset.Bg:Hide() end
-        if leftInset.NineSlice then leftInset.NineSlice:Hide() end
-        if leftBg then leftBg:Hide() end
-    end
-
-    local rTop    = rT - fT
-    local rBottom = rB - fB
-    local rRight  = rR - fR
-    local bgTop    = rT - bT
-    local bgBottom = bB - rB
-    local bgLeft   = bL - rL
-    local bgRight  = rR - bRr
-    local fillTop    = rT - fT2
-    local fillBottom = fB2 - rB
-    local fillLeft   = fL2 - rL
-    local fillRight  = rR - fR2
-
-    rightInset:ClearAllPoints()
-    rightInset:SetPoint("TOP",    frame,     "TOP",    0, rTop)
-    rightInset:SetPoint("BOTTOM", frame,     "BOTTOM", 0, rBottom)
-    if hasCurrency and leftInset then
-        rightInset:SetPoint("LEFT", leftInset, "LEFT", 0, 0)   -- 有货币：覆盖货币框
-    else
-        rightInset:SetPoint("LEFT", frame, "LEFT", 0, 0)       -- 只有金币：覆盖整个底部
-    end
-    rightInset:SetPoint("RIGHT",  frame,     "RIGHT",  rRight, 0)
-
-    rightBg:ClearAllPoints()
-    rightBg:SetPoint("TOP",    rightInset, "TOP",    0, bgTop)
-    rightBg:SetPoint("BOTTOM", rightInset, "BOTTOM", 0, bgBottom)
-    rightBg:SetPoint("LEFT",   rightInset, "LEFT",   bgLeft, 0)
-    rightBg:SetPoint("RIGHT",  rightInset, "RIGHT",  bgRight, 0)
-    rightFill:ClearAllPoints()
-    rightFill:SetPoint("TOP",    rightInset, "TOP",    0, fillTop)
-    rightFill:SetPoint("BOTTOM", rightInset, "BOTTOM", 0, fillBottom)
-    rightFill:SetPoint("LEFT",   rightInset, "LEFT",   fillLeft, 0)
-    rightFill:SetPoint("RIGHT",  rightInset, "RIGHT",  fillRight, 0)
-
-    if hasCurrency and moneyFrame and leftInset then
-        moneyFrame:ClearAllPoints()
-        moneyFrame:SetPoint("TOP",  leftInset, "TOP",   0, mT - lT - MONEY_DOWN)
-        moneyFrame:SetPoint("LEFT", leftInset, "RIGHT", MONEY_GAP, 0)
-    end
-
-    local raiseLevel = rightInset:GetFrameLevel() + 1
-    if hasCurrency and leftInset and leftInset:GetFrameLevel() < raiseLevel then
-        leftInset:SetFrameLevel(raiseLevel)
-    end
-    for i = 1, 6 do
-        local t = _G["MerchantToken" .. i]
-        if t and t:GetFrameLevel() < raiseLevel then
-            t:SetFrameLevel(raiseLevel)
-        end
-    end
-
-    mergedBg.active = true
-    mergedBg.hasCurrency = hasCurrency
-    StopMergeRetry()
-end
-
-ScheduleMergeRetry = function()
-    if mergeRetryFrame then return end
-    mergeRetryFrame = CreateFrame("Frame")
-    local tries = 0
-    mergeRetryFrame:SetScript("OnUpdate", function(self, elapsed)
-        tries = tries + 1
-        if tries > 30 then
-            StopMergeRetry()
-            return
-        end
-        UpdateMergedMoneyBackground()
-    end)
+	-- LNui：回购页同样固定操作按钮
+	FixActionButtons()
 end
 
 ------------------------------- 初始化 ---------------------------------------
@@ -513,6 +376,7 @@ local function CreateColumnsButton()
 		GameTooltip:Hide()
 	end)
 
+	-- LNui：列数按钮保持在顶部原位
 	btn:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 60, -22)
 
 	columnsButton = btn
@@ -537,13 +401,11 @@ local function Initialize()
 	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
 		ApplyFrameWidth(GetWidthForColumns(columns))
 		LayoutMerchantPage()
-		UpdateMergedMoneyBackground()
 	end)
 
 	hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function()
 		ApplyFrameWidth(geom.frameWidth)
 		LayoutBuybackPage()
-		UpdateMergedMoneyBackground()
 	end)
 end
 
@@ -575,4 +437,3 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
 		end
 	end
 end)
-
