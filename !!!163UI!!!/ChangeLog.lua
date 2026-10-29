@@ -59,8 +59,8 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月29日更新内容][604版]：|r
-1.老农插件中心(!!!163UI!!!)升级到20261028
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月29日更新内容][605版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261029
 |cff959697  -- 开启“全账号共享插件启停”功能的角色，都能正确的同步插件启停状态。|r
 2.战斗计时(163UI_CombatTimer)新增“锁定位置”选项
 3.按钮美化(Masque)升级到12.1.6
@@ -71,12 +71,12 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年10月29日更新内容]
 8.背包物品同步(Syndicator)升级到288
 9.集合石(MeetingStone)升级到1.2.0
 10.老农工具箱(LNui)升级到20261027
-11.冷却管理器(Coolinator)升级到166
+11.冷却管理器(Coolinator)升级到167
 12.商人界面扩展(Krowi_ExtendedVendorUI)使用简化版
 13.库文件(!!!Libs)升级到20261028
 14.进一步优化和修复一些已知问题
 
-|cff19CCF9[2026年10月27日更新内容][602、603版]：|r
+|cff19CCF9[2026年10月27日更新内容][602-604版]：|r
 1.集合石，MeetingStone Foehn替换GroupFinder
 |cff959697  -- Interface\AddOns里，如有 GroupFinder开头的五个文件夹，请删除。|r
 2.老农插件中心(!!!163UI!!!)升级到20261026

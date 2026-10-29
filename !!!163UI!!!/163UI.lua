@@ -195,19 +195,23 @@ function U1SaveDBValue(cfg, value)
     -- 配合 U1CfgMakeCVarOption 的，强制保存设置，不清理
     if cfg.dontCompareDefaultWhenSave then
         U1DB.configs[cfg._path] = U1EncodeNIL(value);
-        return old
-    end
-    local has_default, default = U1LoadDBDefault(cfg)
-    if type(value) == "table" then
-        if has_default and type(default) == "table" and tcovers(value, default) and tcovers(default, value) then
+    else
+        local has_default, default = U1LoadDBDefault(cfg)
+        if type(value) == "table" then
+            if has_default and type(default) == "table" and tcovers(value, default) and tcovers(default, value) then
+                U1DB.configs[cfg._path] = nil
+            else
+                U1DB.configs[cfg._path] = value
+            end
+        elseif has_default and value == default then
             U1DB.configs[cfg._path] = nil
         else
-            U1DB.configs[cfg._path] = value
+            U1DB.configs[cfg._path] = U1EncodeNIL(value);
         end
-    elseif has_default and value == default then
-        U1DB.configs[cfg._path] = nil
-    else
-        U1DB.configs[cfg._path] = U1EncodeNIL(value);
+    end
+    -- lnui: 方案B —— 设置变更双写到全账号共享方案(规则同 SyncToSharedProfile:共享开启才写、启动期抑制)
+    if U1DB and U1DB.shareAddonEnable and U1Profiles and U1.sharedSyncReady ~= false and cfg and cfg._path then
+        U1Profiles:SyncConfigToSharedProfile(cfg, U1DB.configs[cfg._path])
     end
     return old
 end

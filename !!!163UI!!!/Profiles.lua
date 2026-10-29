@@ -255,7 +255,19 @@ function P:EnsureSharedProfile()
                 local prof = table.remove(self.db.manual, i)
                 table.insert(self.db.manual, 1, prof)
             end
-            return self.db.manual[1]
+            local prof1 = self.db.manual[1]
+            -- lnui: 方案B升级 —— 旧方案只共享插件启停(u1dbconfigs=false)，
+            -- 升级为同时共享插件设置，并以当前角色 configs 为基线填充快照(只做一次)
+            if not (prof1.config and prof1.config.u1dbconfigs) then
+                prof1.config = prof1.config or {}
+                prof1.config.u1dbconfigs = true
+                prof1.u1dbconfigs = prof1.u1dbconfigs or {}
+                if U1DB and U1DB.configs then
+                    prof1.u1dbconfigs = copyTable(U1DB.configs, prof1.u1dbconfigs)
+                end
+                prof1.savedate = time()
+            end
+            return prof1
         end
     end
 
@@ -263,10 +275,13 @@ function P:EnsureSharedProfile()
     local prof = self:NewProfile()
     prof.name = name
     prof.ptype = 'manual'
-    prof.config = { u1dbaddons = true, u1dbconfigs = false }
+    prof.config = { u1dbaddons = true, u1dbconfigs = true }
     prof.savedate = time()
     if U1DB and U1DB.addons then
         prof.u1dbaddons = copyTable(U1DB.addons, prof.u1dbaddons)
+    end
+    if U1DB and U1DB.configs then
+        prof.u1dbconfigs = copyTable(U1DB.configs, prof.u1dbconfigs)
     end
     table.insert(self.db.manual, 1, prof)
     return prof
@@ -314,6 +329,21 @@ function P:ApplySharedToCurrent()
     if applied > 0 then
         U1Message(format(LOCALE_zhCN and "[共享启停]已应用 %d 个插件的启停状态" or "[共用啟停]已套用 %d 個插件的啟停狀態", applied))
     end
+
+    -- lnui: 方案B —— 同步共享插件设置(仅覆盖共享方案中存在的键,保留角色独有设置)
+    if prof.u1dbconfigs then
+        U1DB.configs = U1DB.configs or {}
+        local synced = 0
+        for k, v in pairs(prof.u1dbconfigs) do
+            if U1DB.configs[k] ~= v then
+                U1DB.configs[k] = v
+                synced = synced + 1
+            end
+        end
+        if synced > 0 then
+            U1Message(format(LOCALE_zhCN and "[共享启停]已同步 %d 项插件设置" or "[共用啟停]已同步 %d 項插件設定", synced))
+        end
+    end
 end
 
 -- 单条状态变更同步到 sharedProfile(供 U1Enable/DisableAddOn, saveState, U1ToggleAddon 调用)
@@ -334,6 +364,29 @@ function P:SyncToSharedProfile(name, value)
             -- lnui: 修复 savedate 不更新 — 方案列表永远显示创建时间,玩家以为改不了
             prof.savedate = time()
             -- 保持 manual 列表按时间倒序
+            table.sort(self.db.manual, sortByDate)
+        end
+    end
+end
+
+-- lnui: 方案B —— 单条设置变更同步到 sharedProfile(供 U1SaveDBValue 调用)
+-- 规则与 SyncToSharedProfile 一致:共享开启才写,启动期(sharedSyncReady=false)不写,
+-- 值变化才更新 savedate;value==nil(等于默认值被清理)时同步删除共享方案中的键
+-- 注意:直接存原值(含 "_NIL" 编码),不要二次 U1EncodeNIL,否则显式 _NIL 会被误删
+function P:SyncConfigToSharedProfile(cfg, value)
+    if not (U1DB and U1DB.shareAddonEnable) then return end
+    if U1.sharedSyncReady == false then return end
+    if not cfg or not cfg._path then return end
+    local prof = self:EnsureSharedProfile()
+    if prof and prof.config and prof.config.u1dbconfigs then
+        prof.u1dbconfigs = prof.u1dbconfigs or {}
+        if prof.u1dbconfigs[cfg._path] ~= value then
+            if value == nil then
+                prof.u1dbconfigs[cfg._path] = nil
+            else
+                prof.u1dbconfigs[cfg._path] = value
+            end
+            prof.savedate = time()
             table.sort(self.db.manual, sortByDate)
         end
     end
@@ -370,6 +423,10 @@ function P:BackupPreSharedAddons()
     -- 只有在没备份过的情况下才备份(后续启动不能覆盖原始备份)
     if not U1DBG.preSharedBackup[key] then
         U1DBG.preSharedBackup[key] = copyTable(U1DB.addons, U1DBG.preSharedBackup[key])
+        -- lnui: 方案B —— 同时备份插件设置,关闭共享时能完整回到开启前状态
+        if U1DB.configs then
+            U1DBG.preSharedBackup[key].configs = copyTable(U1DB.configs, U1DBG.preSharedBackup[key].configs)
+        end
     end
 end
 
@@ -382,11 +439,16 @@ function P:RestorePreSharedAddons()
     if U1DBG.preSharedBackup[key] then
         -- 恢复 U1DB.addons = backup
         U1DB.addons = copyTable(U1DBG.preSharedBackup[key], U1DB.addons)
+        -- lnui: 方案B —— 同时恢复插件设置(与 addons 一致,回到开启前状态)
+        if U1DBG.preSharedBackup[key].configs then
+            U1DB.configs = U1DB.configs or {}
+            U1DB.configs = copyTable(U1DBG.preSharedBackup[key].configs, U1DB.configs)
+        end
         -- 根据恢复后的状态调暴雪 API(无 reload,已加载的不动)
         self:EnableOrDisableAddOn(U1DB.addons)
         -- 提示恢复了几条
         local n = 0
-        for _ in pairs(U1DBG.preSharedBackup[key]) do n = n + 1 end
+        for k in pairs(U1DBG.preSharedBackup[key]) do if k ~= "configs" then n = n + 1 end end
         U1DBG.preSharedBackup[key] = nil
         U1Message(format(LOCALE_zhCN and "[共享启停]已恢复本角色原始启停配置(%d 个插件)。" or "[共用啟停]已恢復本角色原始啟停配置(%d 個插件)。", n))
     end

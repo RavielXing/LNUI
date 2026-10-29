@@ -356,6 +356,7 @@ U1RegisterAddon("!!!163UI!!!", {
         -- lnui: 全局通用配置(共享插件启停)开关 — per-character 开关
         {
             text = LOCALE_zhCN and "全局通用配置(共享插件启停)" or "全帳號通用配置(共用插件啟停)",
+            type = "checkbox", -- 必须显式指定type：无var时deepInit会默认归一化为"button"(163UI.lua:1437)，而button控件没有CtlLoadValue，打开设置页会在Controls.lua:163报"attempt to call a nil value"
             tip = LOCALE_zhCN and "说明`开启后，本角色的插件启停状态会与'全局通用配置'方案同步。`|cffffd100注意：这是当前角色的开关，不是全账号开关——每个角色需要单独开启。|r`开启时会先备份当前角色的插件状态，关闭时会恢复到开启前的状态。`在方案管理里，'全局通用配置'排在第一位，是受保护的基线方案。" or "說明`開啟後，本角色的插件啟停狀態會與'全帳號通用配置'方案同步。`|cffffd100注意：這是當前角色的開關，不是全帳號開關——每個角色需要單獨開啟。|r`開啟時會先備份當前角色的插件狀態，關閉時會恢復到開啟前的狀態。`在方案管理裏，'全帳號通用配置'排在第一位，是受保護的基線方案。",
             getvalue = function() return U1DB and U1DB.shareAddonEnable and true or false end,
             callback = function(cfg, v, loading)

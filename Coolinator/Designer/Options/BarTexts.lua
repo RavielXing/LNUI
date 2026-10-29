@@ -190,7 +190,7 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
     local sizing = addonTable.Display.GetSizingForStatusBar(preview.bar, 0, 0)
     preview.bar.statusWidth, preview.bar.statusHeight = sizing.statusWidth, sizing.statusHeight
     preview.bar:SetSize(sizing.rawWidth, sizing.rawHeight)
-    preview.bar.statusBar:SetSize(sizing.statusWidth * preview.bar.lowerScale, sizing.statusHeight * preview.bar.lowerScale)--lnui
+    preview.bar.statusBar:SetSize(sizing.statusWidth * preview.bar.lowerScale, sizing.statusHeight * preview.bar.lowerScale)
     wrapper:SetSize(sizing.rawWidth, sizing.rawHeight)
     preview.bar.border:SetSize(sizing.borderWidth * preview.bar.lowerScale, sizing.borderHeight * preview.bar.lowerScale)
     preview.bar.borderWrapper:SetFrameLevel(preview.bar.statusBar:GetFrameLevel() + 1)

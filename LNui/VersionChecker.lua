@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 604
+    local version = 605
     local minVersion = 1.0
 
     local function InitDB()
@@ -226,8 +226,8 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年10月29日更新内容][604版]：|r
-1.老农插件中心(!!!163UI!!!)升级到20261028
+        content:SetText([[|cff19CCF9[2026年10月29日更新内容][605版]：|r
+1.老农插件中心(!!!163UI!!!)升级到20261029
 |cff959697  -- 开启“全账号共享插件启停”功能的角色，都能正确的同步插件启停状态。|r
 2.战斗计时(163UI_CombatTimer)新增“锁定位置”选项
 3.按钮美化(Masque)升级到12.1.6
@@ -238,7 +238,7 @@
 8.背包物品同步(Syndicator)升级到288
 9.集合石(MeetingStone)升级到1.2.0
 10.老农工具箱(LNui)升级到20261027
-11.冷却管理器(Coolinator)升级到166
+11.冷却管理器(Coolinator)升级到167
 12.商人界面扩展(Krowi_ExtendedVendorUI)使用简化版
 13.库文件(!!!Libs)升级到20261028
 14.进一步优化和修复一些已知问题

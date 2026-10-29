@@ -410,6 +410,10 @@ initFrame:SetScript("OnEvent", function()
     GetClassColor() -- 确保职业信息加载
     U1CT_SetClassIcon() -- 刷新职业图标
     U1CT_ApplyLockPosition() -- 应用锁定位置设置
+    -- lnui: 修复"关闭启用计时器后重载仍显示" — deepLoad 执行 Cfg 回调(CoreUIShowOrHide)时
+    --       163UI_CombatTimer 尚未加载,U1CT 还是 nil,被 CoreUI.lua 的 nil 保护静默跳过,
+    --       导致 U1CT 创建后从未按 timer 配置隐藏;在 PLAYER_LOGIN(全部插件加载完毕)补一次
+    CoreUIShowOrHide(U1CT, U1GetCfgValue(addon, "timer", true))
     U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
     U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
     U1CT:RegisterEvent("ENCOUNTER_START")

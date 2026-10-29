@@ -160,7 +160,8 @@ local function deepShow(addon, cfg, parent, disabled)
 				--[[if not ctl:CtlLoadValue(value) then
 					print("ctl:CtlLoadValue(value) error ")
 				end]]
-                ctl:CtlLoadValue(value)
+                -- 防御：无var且带getvalue的配置项可能被归一化为button/custom等无CtlLoadValue方法的控件，跳过加载避免整页崩溃
+                if ctl.CtlLoadValue then ctl:CtlLoadValue(value) end
             end
         end
     end

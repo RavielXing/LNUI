@@ -72,7 +72,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
     end
   end
   wrapper:SetDefaultSize(width, height)
-  wrapper:SetSize(width, height)--lnui
+  wrapper:SetSize(width, height)
 
   return wrapper
 end
